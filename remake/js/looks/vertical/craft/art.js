@@ -54,23 +54,21 @@ export function meterHtml(
     ${zone("keep", downEnd, keepFrom, keepTo, keepEnd, ["#898798", "#a7a4b5", "#c7c3d1"], "#fff", ["#c7c3d1", "#a7a4b5", "#898798"])}
     ${zone("up", keepEnd, upFrom, upTo, 1, ["#d59a7b", "#e99668"], "#ffe0aa", ["#ff9d61", "#ff7c53", "#ff604a"])}`;
   let guide = "";
-  if (rainbowStops.length) {
+  const [rainbowStop] = rainbowStops;
+  if (rainbowStop) {
+    const [from, to] = rainbowStop;
     const middle = (RI + RO) / 2;
-    const gradients = [];
+    const id = "vtc-pull-rainbow";
     // 弧の両端を色の始点と終点にする。半円の端にある細い区間にも全色が入る。
-    const colors = rainbowStops.map(([from, to], i) => {
-      const id = `vtc-pull-rainbow-${i}`;
-      gradients.push(pullRainbowGradient(id, [coords(from, middle), coords(to, middle)]));
-      return `<path class="z vtc-pull-rainbow" fill="url(#${id})" d="${sector(from, to)}"/>`;
-    }).join("");
+    const gradient = pullRainbowGradient(id, [coords(from, middle), coords(to, middle)]);
     // 虹の塗りで隠れた目盛りを、元と同じ角度に重ねる。
-    const lines = ticks.filter(at => rainbowStops.some(([from, to]) => from < at && at < to))
+    const lines = ticks.filter(at => from < at && at < to)
       .map(at => `M${point(at, RI)}L${point(at, RO)}`).join("");
-    const widest = rainbowStops.reduce((best, range) => range[1] - range[0] > best[1] - best[0] ? range : best);
-    const target = rainbowStops.some(([from, to]) => from < .5 && .5 < to) ? .5 : (widest[0] + widest[1]) / 2;
-    guide = `<defs>${gradients.join("")}</defs>${colors}
-      <g class="vtc-pull-target" transform="translate(${point(target, middle)})">
-        <circle class="vtc-pull-target-ring" r="5.2"/><circle class="vtc-pull-target-dot" r="1.7"/>
+    const markRadius = Math.min(5.2, (to - from) * Math.PI * middle / 2 - .7);
+    guide = `<defs>${gradient}</defs>
+      <path class="z vtc-pull-rainbow" fill="url(#${id})" d="${sector(from, to)}"/>
+      <g class="vtc-pull-target" transform="translate(${point((from + to) / 2, middle)})">
+        <circle class="vtc-pull-target-ring" r="${markRadius.toFixed(2)}"/><circle class="vtc-pull-target-dot" r="1.7"/>
       </g>
       <path class="vtc-pull-lines" fill="none" d="${lines}"/>`;
   }

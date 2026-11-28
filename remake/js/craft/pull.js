@@ -91,6 +91,8 @@ const dialPoint = (p, r) => {
 };
 const dialSector = (p0, p1, r0 = DIAL.r0, r1 = DIAL.r1) =>
   `M${dialPoint(p0, r1)}A${r1} ${r1} 0 0 1 ${dialPoint(p1, r1)}L${dialPoint(p1, r0)}A${r0} ${r0} 0 0 0 ${dialPoint(p0, r0)}Z`;
+const RAINBOW_STOP_WIDTH = { regular: .08, tutorial: .12, min: .04 };
+const RAINBOW_MISS_MARGIN = .003;
 
 /** 区間内で直線的に変わる到達温度を逆算し、止められる針の範囲へ戻す。 */
 function rainbowStopRanges(segments, [low, high], drift) {
@@ -151,7 +153,7 @@ export function careStartTemp(cs) {
 const MODES = {
   pull: {
     store: "pull", title: "吸い出し", min: 2, safe: 3, drift: false, serveLabel: "提供する",
-    hint: "右の上げ吸いで温度を上げ、左の下げ吸いで下げる。中央のキープは左寄りで微減、右寄りで微増。雨の日は熱が入りにくいので、温度が下がったら上げ吸いを増やそう。吸い終えてから次の針を止めよう。温度計は緑で合格、虹が理想だ。半円に虹が光ったら、そこに針を止めろ。低めと高めで表情が変わる葉もある。蒸らしで集中できたほど針はゆっくり動く",
+    hint: "右の上げ吸いで温度を上げ、左の下げ吸いで下げる。中央のキープは左寄りで微減、右寄りで微増。雨の日は熱が入りにくいので、温度が下がったら上げ吸いを増やそう。吸い終えてから次の針を止めよう。温度計は緑で合格、虹が理想だ。最適温を狙うなら、丸印のある虹に針を止めろ。吸えるのは5回までだ。低めと高めで表情が変わる葉もある。蒸らしで集中できたほど針はゆっくり動く",
     start: startTemp, focus: pullFocusFromSteam,
   },
   care: {
@@ -409,16 +411,19 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   let readoutKey = "", tagsKey = "";
   let deepHovered = false, deepFocused = false;
   const render = () => {
+    const canPull = running && !drawing && !finished && !failed && pulls < MAX_PULLS;
+    const showDestination = canPull && !gameClock.paused && !choosing;
+    updateRainbowAim(showDestination);
     thermometer.update(T);
     setBenchTemperature(cs, T);
-    const delta = deepHovered || deepFocused ? LESSON_TUNING.deepHeat : actionAt(pos).delta;
-    const predicted = clamp(T + pullHeat(delta),0,1);
-    thermometer.preview(running && !drawing && !finished ? predicted : null);
-    const showDestination = running && !drawing && !finished && !choosing;
+    const deep = deepHovered || deepFocused;
+    const delta = deep ? LESSON_TUNING.deepHeat : actionAt(pos).delta;
+    const predicted = predictPullTemperature(pos, pullHeat(delta), deep);
+    thermometer.preview(showDestination ? predicted : null);
     const [destWord, destTone] = temperatureWord(predicted);
     setText(destination, showDestination ? `止めると → ${destWord}` : "");
     setData(destination, "tone", showDestination ? destTone : "");
-    if (omen) setText(omen, !running || drawing || finished ? "" : isBurnt(predicted) ? "次の一口で焦げそうだ"
+    if (omen) setText(omen, !showDestination ? "" : isBurnt(predicted) ? "次の一口で焦げそうだ"
       : mode.drift && predicted <= COLD_OUT + .04 ? "冷え切る前に熱を戻したい"
       : predicted >= harshTemp ? "次の一口は熱が強すぎそうだ"
       : pulls + 1 > safeLimit && cs.leaf.hp <= 1 ? "これ以上吸うと、最後の葉が抜けそうだ"
@@ -451,10 +456,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     setText(serveStatus, drawing ? "吸引中" : remaining ? `あと${remaining}口` : "");
     setFlag(serveStatus, "hidden", !drawing && remaining === 0);
     setFlag(serveBtn, "disabled", !running || drawing || finished || pulls < mode.min || !!failed);
-    const canPull = running && !drawing && !finished && !failed && pulls < MAX_PULLS;
     setFlag(pullBtn, "disabled", !canPull);
     if (deepBtn) setFlag(deepBtn, "disabled", pullBtn.disabled);
-    if (rainbowAim) updateRainbowAim(canPull && !gameClock.paused);
   };
 
   // その一台がダメになったら、すぐに止めて結果へ進む。
@@ -486,7 +489,11 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       if (!gameClock.onPauseChange) raf = requestAnimationFrame(loop);
       return;
     }
-    pos += (dir * dt * 2) / period;
+    const next = pos + (dir * dt * 2) / period;
+    // コマ落ちで細い帯を飛び越えた時も、針が丸印のところを通るようにする。
+    if (rainbowStop && Math.min(pos, next) < rainbowStop[0] && Math.max(pos, next) > rainbowStop[1]) {
+      pos = (rainbowStop[0] + rainbowStop[1]) / 2;
+    } else pos = next;
     if (pos >= 1) { pos = 1; dir = -1; }
     if (pos <= 0) { pos = 0; dir = 1; }
     moveNeedle(pos);
@@ -519,12 +526,12 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const isJust = at >= from && at <= to;
     return { z, isJust, delta: pullDelta(z, at, isJust), critical: isJust && growthCritical(state, at - (from + to) / 2, to - from, { tutorial }) };
   };
-  function nextRainbowStops() {
+  function nextRainbowStop() {
     let nextBands = bands;
     if (pulls + 1 > safeLimit) {
       const leaf = { ...cs.leaf };
       applyLeafDamage(leaf, leafDamagePerPull(cs));
-      if (leaf.hp <= 0) return [];
+      if (leaf.hp <= 0) return null;
       nextBands = temperatureBands({ ...cs, leaf });
     }
     const segments = zones.flatMap(zone => {
@@ -535,19 +542,42 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       const tempAt = (at, isJust) => coreTemp + pullHeat(pullDelta(zone, at, isJust));
       return pieces.map(([start, end, isJust]) => [start, end, tempAt(start, isJust), tempAt(end, isJust)]);
     });
-    return rainbowStopRanges(segments, nextBands.rainbow, leafStopDrift(leafDamageRatio(cs.leaf), 1));
+    const ranges = rainbowStopRanges(segments, nextBands.rainbow, leafStopDrift(leafDamageRatio(cs.leaf), 1))
+      .filter(([from, to]) => to - from >= RAINBOW_STOP_WIDTH.min);
+    if (!ranges.length) return null;
+    // 維持できる時はキープを優先し、それ以外は止めやすい方をひとつ選ぶ。
+    const keep = ranges.find(([from, to]) => from < .5 && .5 < to);
+    const [from, to] = keep || ranges.reduce((widest, range) => range[1] - range[0] > widest[1] - widest[0] ? range : widest);
+    const half = (tutorial ? RAINBOW_STOP_WIDTH.tutorial : RAINBOW_STOP_WIDTH.regular) / 2;
+    if (to - from <= half * 2) return [from, to];
+    const mid = keep ? clamp(.5, from + half, to - half) : (from + to) / 2;
+    return [mid - half, mid + half];
   }
   // 吸い出しの温度は針を待つ間は一定。案内は押せる状態が切り替わった時だけ更新する。
-  let aiming = false;
+  let aiming = false, rainbowStop = null;
   function updateRainbowAim(ready) {
     if (!rainbowAim || ready === aiming) return;
     aiming = ready;
-    const stops = ready ? nextRainbowStops() : [];
-    rainbowAim.innerHTML = stops.map(([from, to]) =>
-      `<path fill="url(#${rainbowId})" d="${dialSector(from, to)}"/>`).join("");
-    setData(dial, "rainbowStops", stops.length ? JSON.stringify(stops) : "");
-    setData(dial, "rainbowTip", !stops.length ? "" : isRainbowTemperature(T, bands) ? "虹をキープ" : "虹を狙え");
-    setAttr(dial, "aria-label", stops.length ? "吸い出しのメーター。光った位置で針を止めると虹に届く" : "吸い出しのメーター");
+    rainbowStop = ready ? nextRainbowStop() : null;
+    if (rainbowStop) {
+      const [from, to] = rainbowStop;
+      const position = dialPoint((from + to) / 2, (DIAL.r0 + DIAL.r1) / 2);
+      rainbowAim.innerHTML = `<path fill="url(#${rainbowId})" d="${dialSector(from, to)}"/>
+        <g transform="translate(${position})"><circle r="8" fill="#1c1426" stroke="#fff0be" stroke-width="2"/>
+          <circle r="2.5" fill="#fff5dc"/></g>`;
+    } else rainbowAim.innerHTML = "";
+    setData(dial, "rainbowStops", rainbowStop ? JSON.stringify([rainbowStop]) : "");
+    setData(dial, "rainbowTip", !rainbowStop ? "" : isRainbowTemperature(T, bands) ? "虹をキープ" : "虹を狙え");
+    setAttr(dial, "aria-label", rainbowStop ? "吸い出しのメーター。光った位置で針を止めると虹に届く" : "吸い出しのメーター");
+  }
+  function predictPullTemperature(at, heat, deep, from = T) {
+    const temp = clamp(from + heat, 0, 1);
+    if (mode.drift || !isRainbowTemperature(temp, bands)) return temp;
+    if (!deep && rainbowStop && at >= rainbowStop[0] && at <= rainbowStop[1]) return temp;
+    // 丸印を外した一口も熱は動く。虹に届きそうなら、近い側の緑で止まる。
+    const [low, high] = bands.rainbow;
+    const cooler = T < low || (T <= high && temp < (low + high) / 2);
+    return cooler ? Math.max(ideal[0], low - RAINBOW_MISS_MARGIN) : Math.min(ideal[1], high + RAINBOW_MISS_MARGIN);
   }
   // 吸いすぎでフレーバーが傷む。文字は出さず、ダメージの音と揺れ、葉の傷みで伝える（TH27・TH28）。
   const damageLeaf = () => {
@@ -567,6 +597,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   };
   const doPull = async (at = pos, deep = false) => {
     if (state!==owner || failed || !running || drawing || finished || pulls >= MAX_PULLS || gameClock.paused) return;
+    updateRainbowAim(true);
     const before = T;
     // 葉が傷むほど、止めた針が狙いから少しずれて落ち着く（止まり方のズレ TH27）。傷が浅いうちはほぼ0。
     const landed = clamp(at + leafStopDrift(leafDamageRatio(cs.leaf), rand(-1, 1)), 0, 1);
@@ -590,7 +621,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const duration = autoSkill() ? 120 : DRAW_MS[z.id] * (deep ? 1.5 : 1);
     const heat = pullHeat(delta);
     if (mode.drift && heat > 0) carePullHeat += heat;
-    const from = coreTemp, to = clamp(from + heat, 0, 1), sway = T - coreTemp;
+    const from = coreTemp, sway = T - coreTemp;
+    const to = predictPullTemperature(at, heat, deep, from);
     const insuranceAtStart = !!cs.growthInsuranceUsed;
     play.dataset.draw = z.id;
     play.dispatchEvent(new CustomEvent("pull-inhale"));
@@ -851,6 +883,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         if (attackAim && pulls >= mode.min && inAttackRange(T, attackRange(bands))) break;
         if (attackAim && (at = planAttackPull()) != null) {
           // 先読みで見つけた吸い方の1口目
+        } else if (auto === "good" && !attackAim && rainbowStop) {
+          at = (rainbowStop[0] + rainbowStop[1]) / 2;
         } else if (auto === "good") {
           const goal = autoGoal(), diff = goal - T, response = Math.abs(heatDelta(cs, .18));
           const keep = clamp(.5 + diff / response, keepZone.from + .001, keepZone.to - .001);
