@@ -291,7 +291,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     <path class="dial-rim" d="${dialSector(0, 1)}"/>
     ${mode.drift ? "" : `<path fill="none" stroke="#110c18" stroke-width="2"
       d="${pullCells.slice(1).map(({ from }) => `M${dialPoint(from, DIAL.r0)}L${dialPoint(from, DIAL.r1)}`).join("")}"/>`}
-    ${renewal ? `<path class="pg-draw-arc" pathLength="1" d="M${dialPoint(0, DIAL.r1 + 12)}A${DIAL.r1 + 12} ${DIAL.r1 + 12} 0 0 1 ${dialPoint(1, DIAL.r1 + 12)}"/>` : ""}
+    ${renewal ? `<path class="pg-draw-arc" fill="none" pathLength="1" d="M${dialPoint(0, DIAL.r1 + 12)}A${DIAL.r1 + 12} ${DIAL.r1 + 12} 0 0 1 ${dialPoint(1, DIAL.r1 + 12)}"/>` : ""}
     <g class="pg-needle" data-test="pull-needle">
       <path class="needle-trail" d="M${DIAL.cx} ${DIAL.cy - 9}V${DIAL.cy - DIAL.r1 + 7}"/>
       <path class="needle-body" d="M${DIAL.cx - 3} ${DIAL.cy}L${DIAL.cx - 1.5} ${DIAL.cy - DIAL.r1 + 5}L${DIAL.cx + 1.5} ${DIAL.cy - DIAL.r1 + 5}L${DIAL.cx + 3} ${DIAL.cy}Z"/>

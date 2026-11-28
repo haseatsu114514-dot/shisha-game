@@ -9,14 +9,14 @@ const native = (page, name) => page.waitForFunction(name =>
   document.getElementById("stage").dataset.portraitScene === name &&
   getComputedStyle(document.getElementById("rotate-hint")).display === "none", name);
 const options = { viewport: tall, hasTouch: true, isMobile: true, reducedMotion: "reduce" };
-async function start(page) {
+async function start(page, progress = {}) {
   await page.waitForFunction(() => window.__verticalLook?.scene() === "title");
-  await page.evaluate(async () => {
+  await page.evaluate(async progress => {
     const { newGame } = await import("./js/core/state.js");
     const { clearScreen } = await import("./js/core/ui.js");
-    Object.assign(newGame(), { chapter: 2, phase: "daily", day: 18, slot: 1 });
+    Object.assign(newGame(), { chapter: 2, phase: "daily", day: 18, slot: 1 }, progress);
     clearScreen();
-  });
+  }, progress);
 }
 async function rotate(page, name) {
   await page.setViewportSize(wide);
@@ -94,6 +94,31 @@ await suite("portrait_live_scenes", async check => {
     await swap.tap();
     assert(await attack.isVisible());
   }, { ...options, viewport: { width: 320, height: 568 } });
+
+  await check("day-7-foil-choice-shows-complete-rig", async page => {
+    await start(page, { chapter: 1, day: 7, slot: 2 });
+    await page.evaluate(async () => {
+      const { runFullPractice } = await import("./js/craft/practice.js");
+      void runFullPractice({ kind: "midcheck", orderId: "naru_match" });
+    });
+    await native(page, "equipment");
+    await button(page, "opt-true").waitFor();
+    const equipment = await page.locator(".bench:not(.done) .bench-left").evaluate(left => {
+      const frame = left.getBoundingClientRect();
+      const speech = left.querySelector(".bench-audience").getBoundingClientRect();
+      return ["bowl", "tray", "stem", "base"].map(part => {
+        const art = left.querySelector(`.worker-${part}`);
+        const { top, right, bottom, left: x, width, height } = art.getBoundingClientRect();
+        return { part, visible: width > 0 && height > 0 && getComputedStyle(art).visibility === "visible",
+          fits: x >= frame.left && right <= frame.right && top >= frame.top && bottom <= frame.bottom,
+          clear: x >= speech.right || right <= speech.left || top >= speech.bottom || bottom <= speech.top };
+      });
+    });
+    assert(equipment.every(part => part.visible && part.fits && part.clear), JSON.stringify(equipment));
+    await button(page, "opt-true").tap();
+    await button(page, "opt-true").waitFor({ state: "detached" });
+    assert.equal(await page.locator(".naru-match-foil").count(), 0);
+  }, options);
 
   await check("vent-and-charcoal-commit-the-tapped-choices", async page => {
     await start(page);
