@@ -78,6 +78,7 @@ let settingsReady = null;
 let openVnConfig = null;
 let running = null;     // 再生中の会話の状態
 export const activeDialogueId = () => running?.currentId || "";
+export const activeSpeaker = () => running?.speaker || "";
 let autoMode = false;
 let skipMode = false;
 let autoFxGap = 0;
