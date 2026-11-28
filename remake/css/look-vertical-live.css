@@ -44,7 +44,7 @@
   position: relative; inset: auto; scale: 3.15; transform-origin: center;
 }
 #stage[data-portrait-scene="reel"] .reel-night .rw-bubble {
-  left: 50%; translate: -50% 0; max-width: 175px; white-space: normal; font-size: 11px;
+  left: 50%; translate: -50% 0; max-width: 175px; white-space: normal; font-size: 12px;
 }
 #stage[data-portrait-scene]:is([data-portrait-scene="equipment"],[data-portrait-scene="steam"]) .bench {
   position: absolute; inset: 0; width: auto; height: auto; display: grid;
