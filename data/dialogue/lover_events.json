@@ -230,6 +230,100 @@
       ]
     },
     {
+      "dialogue_id": "lover_tsumugi_lv3_b",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_tonari_inside.png",
+        "private_scene": true,
+        "hometown": true
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "帰り道、急な雨になった。傘は、つむぎが持ってきた一本だけだった。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "surprise",
+          "text": "……あ、すみません。私が、二本持ってくればよかったのに"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "一本でちょうどいいよ。入って"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "肩が触れるたびに、つむぎは半歩ずつ離れようとして、傘の外へはみ出した。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "つむぎちゃん、濡れてる"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……大丈夫です。……あ、だめ、見ないでください"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "白いブラウスが雨で張りついて、つむぎは慌ててスケッチブックを胸に抱えた。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "surprise",
+          "text": "……透けてないですか"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "見てないよ。ほら、これ"
+        },
+        {
+          "type": "show_cg",
+          "cg_id": "cg_tsumugi_lover_rain",
+          "portrait_only": true
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "黒いパーカーを脱いで、後ろから肩にかけた。つむぎは袖を握ったまま、固まっている。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……はじめさんの、匂いがします"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "洗ってあるはずだけど"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "smile",
+          "text": "……いえ。……あったかい、ほうです。……ずっと、借りててもいいですか"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "傘の下は、思ったより狭かった。雨音の中で、彼女の鼓動が聞こえそうだった。"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "smile",
+          "text": "……帰ったら、これ、絵に描きます。……顔は、赤くしないでおきます"
+        }
+      ]
+    },
+    {
       "dialogue_id": "lover_tsumugi_lv4",
       "metadata": {
         "bg": "res://assets/backgrounds/bg_toosu_park_day.png",
@@ -672,6 +766,85 @@
       ]
     },
     {
+      "dialogue_id": "lover_minto_lv3_b",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_shiori_room_day.png",
+        "private_scene": true,
+        "hometown": true
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "玄関に入った瞬間、背中がドアに当たった。栞さんの片手が、俺の耳の横の木に突かれている。"
+        },
+        {
+          "speaker": "minto",
+          "face": "ura_smug",
+          "text": "……やっと捕まえた。今日、何回、私のLIME既読スルーしたか数えてた？"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "三回……いや、二回です。忙しくて"
+        },
+        {
+          "type": "show_cg",
+          "cg_id": "cg_minto_lover_wall",
+          "portrait_only": true
+        },
+        {
+          "speaker": "minto",
+          "face": "ura_smug",
+          "text": "言い訳は、七つ上のお姉さんには通じません"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "顔が近い。ミントの匂いと、いつもより低い声。逃げ場は、ドアしかなかった。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……栞さん、近いです"
+        },
+        {
+          "speaker": "minto",
+          "face": "ura_normal",
+          "text": "近いよ。わざとだもん。……営業のみんとじゃ、こんなことできないでしょ"
+        },
+        {
+          "speaker": "minto",
+          "face": "ura_smile",
+          "text": "……ねえ、顔、赤い。年下のくせに"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "栞さんの手も、震えてますけど"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ドアについた指先が、ほんの少し揺れていた。栞さんは、一瞬だけ目を泳がせた。"
+        },
+        {
+          "speaker": "minto",
+          "face": "ura_surprise",
+          "text": "……気づかないでよ、そういうの"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
+        },
+        {
+          "speaker": "minto",
+          "face": "ura_smile",
+          "text": "……今日は、これでいいや。靴、脱いで。ご飯、できてるから"
+        }
+      ]
+    },
+    {
       "dialogue_id": "lover_minto_lv4",
       "metadata": {
         "bg": "res://assets/backgrounds/bg_shiori_room_day.png",
@@ -747,6 +920,81 @@
       ]
     },
     {
+      "dialogue_id": "lover_minto_lv4_b",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_shiori_room_day.png",
+        "private_scene": true,
+        "hometown": true
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "約束より十分早く着いた。呼び鈴を押すと、ドアの向こうでばたばたと音がした。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "開いたドアの隙間から、バスタオル一枚の栞さんが顔を出した。濡れた髪から、しずくが落ちた。"
+        },
+        {
+          "speaker": "minto",
+          "face": "ura_surprise",
+          "text": "え、なんで！？ ……宅配かと思って、そのまま出ちゃった"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "すみません。出直します"
+        },
+        {
+          "speaker": "minto",
+          "face": "ura_normal",
+          "text": "待って、動かないで。……あっ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ドアノブを持つ手の反対で、タオルの端が、ずるりと滑った。栞さんが、慌てて胸元を押さえる。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "見てません。見てないです。壁、見てます"
+        },
+        {
+          "speaker": "minto",
+          "face": "ura_normal",
+          "text": "……ほんとに？ ……お化粧もしてないの。顔も見ないで"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "じゃあ、どこを見ればいいんですか"
+        },
+        {
+          "speaker": "minto",
+          "face": "ura_smug",
+          "text": "……天井。三十秒だけ、天井"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "言われたとおりに天井を見る。ドアが閉まる音の後、衣擦れの音が続いた。"
+        },
+        {
+          "speaker": "minto",
+          "face": "ura_smile",
+          "text": "……もういいよ。上がって。……あんまり、こっち見ないでね"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "部屋着で出てきた栞さんの耳は、湯上がりのせいだけじゃなく、赤かった。"
+        }
+      ]
+    },
+    {
       "dialogue_id": "lover_minto_lv5",
       "metadata": {
         "bg": "res://assets/backgrounds/bg_shiori_room_day.png",
@@ -777,7 +1025,7 @@
         {
           "speaker": "minto",
           "face": "ura_smile",
-          "text": "……今日は、お化粧もしてないの。はじめくんの前なら、このままでいいかなって"
+          "text": "……今日も、お化粧してないの。はじめくんの前なら、このままでいいかなって"
         },
         {
           "speaker": "hajime",
@@ -892,7 +1140,12 @@
         {
           "speaker": "",
           "face": "",
-          "text": "言われたとおりに目を閉じる。唇が触れた。静かな、短い間だった。ミントの香りが、ほんの少しだけ残った。"
+          "text": "言われたとおりに目を閉じる。唇が触れた。静かな、短い間だった。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ミントの香りが、ほんの少しだけ残った。"
         },
         {
           "speaker": "minto",
@@ -1120,6 +1373,80 @@
         }
       ],
       "comment": "既存の絆読了・報酬を維持。営業中の接客とは分けた私的な時間として、二人の希望と距離を具体的に描く。"
+    },
+    {
+      "dialogue_id": "lover_rio_lv3_b",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_street_night.png",
+        "private_scene": true
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "新作のポーチを試すと言われて、凛想さんのショールームに寄った。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "奥の試着用カーテンの前で、声がした。"
+        },
+        {
+          "speaker": "rio",
+          "face": "normal",
+          "text": "ちょうどいいところに。そこの紙袋、取って。サイズ違いを持ってきた"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "紙袋を持ってカーテンを開けた。同時に、中から凛想さんが顔を出した。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "バスローブ姿で、髪にタオル。襟元が、少しだけ開いていた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "すみません。声が近かったので、てっきり"
+        },
+        {
+          "speaker": "rio",
+          "face": "normal",
+          "text": "……データ、取れた？"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "取ってません。目も閉じます"
+        },
+        {
+          "speaker": "rio",
+          "face": "smug",
+          "text": "閉じなくていい。見られて困るものは、着てない。……耳が熱いのは、湯気のせい"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "凛想さんは襟を直しながら、表情ひとつ変えなかった。耳だけが、はっきり赤かった。"
+        },
+        {
+          "speaker": "rio",
+          "face": "normal",
+          "text": "はじめくん。紙袋、こっちに渡して。……カーテンの内側に、入る気はある？"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "ないです。今日は、まだ"
+        },
+        {
+          "speaker": "rio",
+          "face": "smile",
+          "text": "……今日は、まだ。覚えておく"
+        }
+      ]
     },
     {
       "dialogue_id": "lover_rio_lv4",
@@ -1557,6 +1884,75 @@
       ]
     },
     {
+      "dialogue_id": "lover_ageha_lv3_b",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_street_night.png",
+        "private_scene": true
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "閉店後のソファ。あげはが、棚の上の白いクマに手を伸ばしていた。"
+        },
+        {
+          "speaker": "ageha",
+          "face": "normal",
+          "text": "ハジメっち、これ、一番上の。写真撮りたいから、ちょっと支えて"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "支えようと手を伸ばした瞬間、クマの山が崩れた。ぬいぐるみが雪崩のように降ってくる。"
+        },
+        {
+          "speaker": "ageha",
+          "face": "surprise",
+          "text": "わっ、ちょ、待っ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "気づくと、ソファの上で、ぬいぐるみの山に埋もれていた。あげはが、俺の上に乗っている。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "顔を上げた彼女の鼻先が、数センチの距離にあった。ツインテールの先が、頬をくすぐる。"
+        },
+        {
+          "speaker": "ageha",
+          "face": "surprise",
+          "text": "……うち、今、映えてなくね？"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "映えてる"
+        },
+        {
+          "speaker": "ageha",
+          "face": "serious",
+          "text": "……ちょっと、動かないで。心臓、聞こえるから"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "胸の下で、彼女の鼓動が速かった。クマの頭が一つ、二人の間でぽんと跳ねた。"
+        },
+        {
+          "speaker": "ageha",
+          "face": "normal",
+          "text": "……写真、撮らなくていいや。これ、ぜんぶ覚えとく"
+        },
+        {
+          "speaker": "ageha",
+          "face": "smile",
+          "text": "あと、あとで一緒に、クマ、片づけて。……もうちょっとだけ、このままで"
+        }
+      ]
+    },
+    {
       "dialogue_id": "lover_ageha_lv4",
       "metadata": {
         "bg": "res://assets/backgrounds/bg_ch2_ageha_closed_night.png",
@@ -1750,6 +2146,79 @@
       ]
     },
     {
+      "dialogue_id": "lover_ageha_lv5_b",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_ageha_room_night.png",
+        "private_scene": true
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "朝。台所の窓が、白くなっていた。あげはが、先に起きて立っていた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "いつもなら、真っ先にスマホを見て、それから指を確かめる朝だった。"
+        },
+        {
+          "speaker": "ageha",
+          "face": "serious",
+          "text": "……ハジメっち。うち、朝いちばんに、指、確かめるじゃん"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "うん。見てるよ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "後ろから腕を回して、肩に顎を乗せた。あげはの背中が、一瞬、強ばって、それからゆっくりほどけた。"
+        },
+        {
+          "type": "show_cg",
+          "cg_id": "cg_ageha_lover_backhug",
+          "portrait_only": true
+        },
+        {
+          "speaker": "ageha",
+          "face": "surprise",
+          "text": "……ちょっと、朝イチで、それは、ずるい"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "指、俺が見てる。……動いてる？"
+        },
+        {
+          "speaker": "ageha",
+          "face": "smile",
+          "text": "……動く。ぜんぶ、動く。ハジメっちの腕の中だと、ふるえてるのか、どきどきなのか分かんない"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "どっちでも、このままでいいよ"
+        },
+        {
+          "speaker": "ageha",
+          "face": "normal",
+          "text": "……うん。……ねえ、今日はスマホ、見ないで、このまま二分だけ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "彼女は後ろへ体を預けて、窓の白い光を、二人で見ていた。"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
+        }
+      ]
+    },
+    {
       "dialogue_id": "lover_mashiro_lv1",
       "metadata": {
         "bg": "res://assets/backgrounds/bg_home_night.png",
@@ -1914,6 +2383,104 @@
           "speaker": "mashiro",
           "face": "smile",
           "text": "うん。今度は、タイマーなしで借りるねぇ"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "lover_mashiro_lv2_b",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_mukai_attic.png",
+        "private_scene": true
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ムカイの屋根裏で、古い映画を流していた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "二本目の途中で、ましろちゃんが、そっと俺の膝に頭を乗せてきた。"
+        },
+        {
+          "speaker": "mashiro",
+          "face": "smile",
+          "text": "……ちょっとだけ、借りるねぇ。眠いだけだから"
+        },
+        {
+          "type": "show_cg",
+          "cg_id": "cg_mashiro_lover_lap",
+          "portrait_only": true
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "規則正しい寝息。……にしては、少し、揃いすぎている。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "頬にかかった髪を、そっと指でよける。指が耳のそばをかすめた時、まぶたが、ぴくりと動いた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "……ましろちゃん？"
+        },
+        {
+          "speaker": "mashiro",
+          "face": "smile",
+          "text": "……ねてるよぉ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "寝てる人は、返事しないよ"
+        },
+        {
+          "speaker": "mashiro",
+          "face": "surprise",
+          "text": "……あ"
+        },
+        {
+          "speaker": "mashiro",
+          "face": "smile",
+          "text": "……起きてたよぉ。はじめくんがどうするか、聴いてただけ"
+        },
+        {
+          "speaker": "mashiro",
+          "face": "normal",
+          "text": "毛布の音と、髪の音と……はじめくんが、息を止めた音"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "止めてないよ"
+        },
+        {
+          "speaker": "mashiro",
+          "face": "smile",
+          "text": "止めたよぉ。僕、耳はいいから"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "彼女は薄目のまま、くすくす笑った。膝の上の重みが、少しだけ増えた気がした。"
+        },
+        {
+          "speaker": "mashiro",
+          "face": "smile",
+          "text": "……もう少し、寝たふり、続けてもいい？ 髪、撫でてくれたらうれしいなぁ"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "指で髪をすくと、ましろちゃんは猫みたいに目を細めた。映画のエンドロールが、静かに流れていた。"
         }
       ]
     },
@@ -2106,6 +2673,80 @@
           "speaker": "mashiro",
           "face": "smile",
           "text": "お茶、もう一杯淹れようねぇ。まだ帰ってほしくないから"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "lover_mashiro_lv4_b",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_mukai_shop.png",
+        "private_scene": true
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "閉店後のmukai。ましろちゃんが、背伸びをして、高い棚のシロップ瓶に手を伸ばしていた。"
+        },
+        {
+          "speaker": "mashiro",
+          "face": "normal",
+          "text": "……もう少し。……あと少しで、届くのにぃ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "取るよ。動かないでね"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "後ろから腕を伸ばした。瓶に指が触れた時、背中が、胸に触れそうな距離にあった。"
+        },
+        {
+          "speaker": "mashiro",
+          "face": "surprise",
+          "text": "……近いよぉ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "ごめん、すぐ取るから"
+        },
+        {
+          "speaker": "mashiro",
+          "face": "smile",
+          "text": "……でも、動かないでね。そのままで"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ましろちゃんの肩が、すとんと力を抜いて、背中が胸に預けられた。シロップの甘い匂いがした。"
+        },
+        {
+          "speaker": "mashiro",
+          "face": "smile",
+          "text": "……あのね。僕、この棚、本当は、届くの"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "えっ"
+        },
+        {
+          "speaker": "mashiro",
+          "face": "smile",
+          "text": "うん。……でも、はじめくんが取ってくれるの、好きだから"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……ずるいな。ましろちゃん"
+        },
+        {
+          "speaker": "mashiro",
+          "face": "smile",
+          "text": "ふふ。……もう少しだけ、このまま、いてねぇ"
         }
       ]
     },
@@ -2554,6 +3195,87 @@
       ]
     },
     {
+      "dialogue_id": "lover_hiyori_lv2_b",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_axe_lounge_night.png",
+        "private_scene": true,
+        "hometown": true
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "後日。ひよりさんが、斧投げにもう一度行きたいと言った。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "受付の「儚い」演技は、どこかへ置いてきたらしい。"
+        },
+        {
+          "speaker": "hiyori",
+          "face": "normal",
+          "text": "今日は、青に入れたいの。もう、的に笑われたくない"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "構える背中が、少しだけ硬い。握りが、前に教わったときと逆になっていた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "握りが逆です。後ろから、直しますね"
+        },
+        {
+          "speaker": "hiyori",
+          "face": "surprise",
+          "text": "えっ、うしろ……"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "後ろに回って、手首にそっと手を添えた。腕ごと、ひよりさんの背中が胸に触れる。"
+        },
+        {
+          "speaker": "hiyori",
+          "face": "love_blush",
+          "text": "……今、背中、体温が……儚くない……",
+          "inner": "近い。近い。近い"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "力を抜いて。投げるときは、息を止めないで"
+        },
+        {
+          "speaker": "hiyori",
+          "face": "love_blush",
+          "text": "……耳元でしゃべらないで。全部、聞こえるから"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "斧が、真っすぐ飛んだ。的の中心に、鈍い音が響いた。"
+        },
+        {
+          "speaker": "hiyori",
+          "face": "smile",
+          "text": "えっ、入った！？ 入った！ 青！"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "振り返ったひよりさんの顔が、すぐ近くにあった。自分で気づいて、半歩だけ、遅れて離れた。"
+        },
+        {
+          "speaker": "hiyori",
+          "face": "love_blush",
+          "text": "……今のは、ナイスコーチ、の感謝。……手首、まだ、熱い"
+        }
+      ]
+    },
+    {
       "dialogue_id": "lover_hiyori_lv3",
       "metadata": {
         "bg": "res://assets/backgrounds/bg_station_walk_night.png",
@@ -2763,6 +3485,11 @@
           "inner": "五分で足りるわけない。延長前提"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_hiyori_lover_shoulder",
+          "portrait_only": true
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "肩に、ひよりさんの頭の重みが乗った。ポニーテールの先が、首元をくすぐる。"
@@ -2807,6 +3534,10 @@
           "speaker": "",
           "face": "",
           "text": "ひよりさんの手を握ると、小さく笑い声がした。肩の上の重みは、五分を過ぎても離れなかった。"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "hiyori",
@@ -3000,6 +3731,93 @@
       ]
     },
     {
+      "dialogue_id": "lover_samechan_lv2_b",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_rojiura_cinema.png",
+        "private_scene": true,
+        "min_chapter": 2,
+        "bgm": "sweets_or_sweets",
+        "bgm_on_speaker": "samechan",
+        "samechan_bond_level": 2
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "路地裏の小さな映画館。本物のサメ映画のレイトショーで、客は俺たちだけだった。"
+        },
+        {
+          "speaker": "samechan",
+          "face": "normal",
+          "text": "うむ。ここまでは序の口じゃ。本番は、水面の下が映る場面よ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "スクリーンが暗くなる。低い音が、足元から這い上がってきた。"
+        },
+        {
+          "speaker": "samechan",
+          "face": "surprise",
+          "text": "来た……来たのじゃ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "コロちゃんが、彼女の膝からぽとりと落ちた。拾う間もなく、彼女は俺の胸に顔を押しつけた。"
+        },
+        {
+          "type": "show_cg",
+          "cg_id": "cg_samechan_lover_cinema",
+          "portrait_only": true
+        },
+        {
+          "speaker": "samechan",
+          "face": "normal",
+          "text": "……見るでない。これは、怖いからではない。次の場面の解説のため、近くで聞こえるようにじゃ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "じゃあ、解説、お願いします"
+        },
+        {
+          "speaker": "samechan",
+          "face": "normal",
+          "text": "……うむ。あの影はな……"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "解説はすぐに途切れた。次の場面で、パーカーを握る手に力が入った。"
+        },
+        {
+          "speaker": "samechan",
+          "face": "surprise",
+          "text": "……今のは、解説ではない"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "はい。分かってます"
+        },
+        {
+          "speaker": "samechan",
+          "face": "normal",
+          "text": "……心臓の音が聞こえておる。お主のほうが、うるさい"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "拾い損ねたコロちゃんは、床に仰向けのまま、天井を見ていた。"
+        }
+      ]
+    },
+    {
       "dialogue_id": "lover_samechan_lv3",
       "metadata": {
         "bg": "res://assets/backgrounds/bg_street_night.png",
@@ -3063,6 +3881,85 @@
           }
         ]
       }
+    },
+    {
+      "dialogue_id": "lover_samechan_lv3_b",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_street_night.png",
+        "private_scene": true,
+        "min_chapter": 2,
+        "bgm": "sweets_or_sweets",
+        "bgm_on_speaker": "samechan",
+        "samechan_bond_level": 3
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "SHISHARKの閉店後。サメちゃんが、新しく入れたソファに、深く腰を沈めていた。"
+        },
+        {
+          "speaker": "samechan",
+          "face": "normal",
+          "text": "沈み具合は申し分ない。……が……立てぬ。腰が、ソファに飲まれておる"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "引き上げますよ。手、出して"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "手を引いた瞬間、ソファが彼女を吐き出した。勢いで、二人とも床に倒れ込む。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "気づくと、サメちゃんが、俺の上にいた。間に挟まったコロちゃんが、潰れている。"
+        },
+        {
+          "speaker": "samechan",
+          "face": "surprise",
+          "text": "……っ……！"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "大丈夫ですか。怪我は"
+        },
+        {
+          "speaker": "samechan",
+          "face": "surprise",
+          "text": "ないのじゃ。……見るでない。近いのじゃ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "鼻先が触れそうな距離で、青いメッシュの髪が、頬をくすぐった。耳まで真っ赤だった。"
+        },
+        {
+          "speaker": "samechan",
+          "face": "ventriloquism",
+          "text": "店主よ、顔が赤いぞ。熱でもあるのか",
+          "voice": "korochan"
+        },
+        {
+          "speaker": "samechan",
+          "face": "surprise",
+          "text": "コロちゃんは黙っておれ！"
+        },
+        {
+          "speaker": "samechan",
+          "face": "normal",
+          "text": "……今のは、事故じゃ。事故じゃが……すぐには、退かぬ。……腰が、立たぬのじゃ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "分かりました。ゆっくりでいいです"
+        }
+      ]
     },
     {
       "dialogue_id": "lover_samechan_lv4",
@@ -3741,6 +4638,418 @@
           "speaker": "",
           "face": "",
           "text": "握った手は、車の影に入るまで離れなかった。"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "lover_noor_lv5_b",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_dubai_dunes_dusk.png",
+        "private_scene": true
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "昼の熱は、砂からすっかり抜けていた。ヌールさんが、車から毛布を一枚だけ出してきた。"
+        },
+        {
+          "speaker": "noor",
+          "face": "normal",
+          "text": "父が積んだのは、一枚だけ。……たぶん、わざと"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "半分こですか"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "ハジメが寒いのが、一番困る。ほら、入って"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "毛布の中に、二人で並んで寝転んだ。肩が触れて、腕が触れて、体温が、すぐ隣にあった。"
+        },
+        {
+          "speaker": "noor",
+          "face": "normal",
+          "text": "……見て。あの星。国によって、名前が違うの"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "日本だと、何でしたっけ"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "聞かせて。ハジメの国の名前で、数えたい"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "星を一つずつ指して、日本の名前を教えた。ヌールさんは、一つずつ、小さく復唱した。"
+        },
+        {
+          "speaker": "noor",
+          "face": "normal",
+          "text": "……二つの時計の話、してもいい？"
+        },
+        {
+          "speaker": "noor",
+          "face": "normal",
+          "text": "日本は、もう朝。私は、今、夜の真ん中。……でも、この毛布の中だけは、同じ時間"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "そうですね。今は、同じです"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "彼女が向きを変えて、額が、肩にこつんと当たった。"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "……ハジメ。……今、数え間違えた。もう一回、最初から"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "毛布の中で、星の数は、いつまでも途中で終わった。"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "lover_tsumugi_lv4_b",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_toosu_park_day.png",
+        "private_scene": true
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "夕方になっても、つむぎはベンチを離れなかった。画面には、目と口だけの顔が残っている。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……あとは、輪郭です。輪郭は、確かめないと、描けません"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "確かめる？"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "serious",
+          "text": "……はい、……動かないでください"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "人差し指が、俺の頬にそっと触れた。耳の下から、顎の線へ。ゆっくり、ゆっくり。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "十センチ先で、つむぎの目が、指の動きだけを追っている。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……つむぎちゃん"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "surprise",
+          "text": "……あ……動いてもいいです。今のは、私が動けなくなっただけで"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "動かないほうが、描きやすい？"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……描きやすい、です。……でも、心臓の音がうるさくて、線が揺れます"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "タブレットの上で、輪郭の線は、少し揺れたまま引かれた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "揺れてても、いいと思う"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "smile",
+          "text": "……はい。揺れたところが、一番、はじめさんの顔なので"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "smile",
+          "text": "……指、まだ、熱いです、……今日は、もう描けません"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "完成した絵の、頬の線だけが、ほかの線より少し太かった。"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "lover_hiyori_lv3_b",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_tonari_inside_night.png",
+        "private_scene": true,
+        "hometown": true
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "閉店後のtonari。片づけを手伝ってくれていたひよりさんが、高い棚を見上げた。"
+        },
+        {
+          "speaker": "hiyori",
+          "face": "sad",
+          "text": "……あの瓶、取れないなあ。私みたいな、か弱い女には、きっと永遠に……",
+          "inner": "踏み台があれば届く"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "俺が取りますよ"
+        },
+        {
+          "speaker": "hiyori",
+          "face": "normal",
+          "text": "……待って。今日は自分で取る。か弱く、でも自分で"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "踏み台に乗ったひよりさんが、背伸びをした。細い指が、瓶の縁に届く。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ぐらり、と踏み台が傾いた。"
+        },
+        {
+          "speaker": "hiyori",
+          "face": "surprise",
+          "text": "あ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "落ちてくる体を、とっさに両腕で受け止めた。軽い。思ったより、ずっと近い。"
+        },
+        {
+          "type": "show_cg",
+          "cg_id": "cg_hiyori_lover_stool",
+          "portrait_only": true
+        },
+        {
+          "speaker": "hiyori",
+          "face": "surprise",
+          "text": "ぎゃっ"
+        },
+        {
+          "speaker": "hiyori",
+          "face": "surprise",
+          "text": "……違う。今のは、儚い悲鳴。『ぎゃっ』は、儚いほうの『ぎゃっ』で"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "そんな儚い悲鳴、初めて聞きました"
+        },
+        {
+          "speaker": "hiyori",
+          "face": "love_blush",
+          "text": "……手、離さなくていいの？ もう立てるけど",
+          "inner": "心臓、ばくばく言ってる。聞こえてない？"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "瓶は、無事ですか"
+        },
+        {
+          "speaker": "hiyori",
+          "face": "normal",
+          "text": "持ってる、……死守した"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "受け止めたのは、俺ですけど"
+        },
+        {
+          "speaker": "hiyori",
+          "face": "love_blush",
+          "text": "……ありがと。……ちょっとだけ、このまま、支えてて"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "立ち上がるまでの五秒が、五分みたいに長かった。"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
+        },
+        {
+          "speaker": "hiyori",
+          "face": "normal",
+          "text": "……閉店後の事故は、労災になりますか"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "労災は出ません。代わりに、お茶を淹れます"
+        },
+        {
+          "speaker": "hiyori",
+          "face": "smile",
+          "text": "安い、……いいけど"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "lover_noor_lv3_b",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_dubai_dunes_dusk.png",
+        "private_scene": true
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "写真のあと、ヌールさんは車から板を二枚下ろした。"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "最後に一本だけ。夕日の砂は、いちばん速いよ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "前に教わった構え、こうでしたよね"
+        },
+        {
+          "speaker": "noor",
+          "face": "normal",
+          "text": "ちょっと違う、……待って、直す"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "彼女が回り込み、俺の足の位置を靴の先で直そうとして、片足が砂に沈んだ。"
+        },
+        {
+          "speaker": "noor",
+          "face": "surprise",
+          "text": "あ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "傾いた体が、こちらへ倒れ込む。二人で、砂の上に転がった。"
+        },
+        {
+          "type": "show_cg",
+          "cg_id": "cg_noor_lover_tumble",
+          "portrait_only": true
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "気づくと、隣でうつ伏せのヌールさんが、頬に手を当てて、真っ赤な顔で笑っていた。"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "ごめん、ブレーキ忘れた"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "ガイドがブレーキを忘れるんですか"
+        },
+        {
+          "speaker": "noor",
+          "face": "surprise",
+          "text": "そこを突かないで！ ……ハジメの構えを見てたら、自分の足、忘れた"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "怪我は、ないですか"
+        },
+        {
+          "speaker": "noor",
+          "face": "normal",
+          "text": "砂だから、どこも痛くない。……ただ、顔が熱い。砂のせいにしていい？"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "夕日のせいにも、できます"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "両方にする"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "差し出した手を、彼女は一度つかみかけて、引っ込めた。それから、もう一度、しっかり握った。"
+        },
+        {
+          "speaker": "noor",
+          "face": "normal",
+          "text": "起こして。……あ、ちょっと待って。もう少しだけ、ここで空を見てから"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "砂の上に並んで、空を見た。夕日が、砂丘の稜線へ沈んでいく。"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "……今の、誰にも言わないでね。ガイドの威厳が"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "言いません。俺しか知らない転び方です"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "それ、ちょっとだけ、うれしい"
         }
       ]
     }

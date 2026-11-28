@@ -8,12 +8,17 @@ import { play, isPlaying } from "../vn/engine.js";
 
 let playing = false;
 const stages = [1, 2, 3, 4, 5].map(level => ({ level, id: `lover_samechan_lv${level}` }));
+// 他のヒロインと同じ追加b台本（lover_<id>_lv<N>_b。romance.js の loverMilestoneDue と同じ並び）。台本があれば、その段の本編の直後に読む（Issue #4468）。
+const stageOrder = () => stages.flatMap(stage => {
+  const extra = `${stage.id}_b`;
+  return DB.dialogues[extra] ? [stage, { level: stage.level, id: extra, extra: true }] : [stage];
+});
 const fragments = { 3: "samechan_future_private_swimming", 4: "samechan_future_private_name" };
 
 /** 恋人として実際に会った私的な場面で読む、最初の未読イベント。 */
 export function samechanMilestoneDue() {
   if (!state || (state.chapter || 1) < 2 || !(state.lovers || []).includes("samechan")) return null;
-  const next = stages.find(stage => !(state.loverEventsSeen || []).includes(stage.id));
+  const next = stageOrder().find(stage => !(state.loverEventsSeen || []).includes(stage.id));
   if (!next || (state.loveLevel.samechan || 1) < next.level || !DB.dialogues[next.id]?.lines?.length) return null;
   // 必要な原稿がない時は止まる。後段へ飛んで秘密や報酬を埋めない。
   const fragment = fragments[next.level];
@@ -39,8 +44,8 @@ export async function playSamechanMilestone({ signal = null } = {}) {
     // ギャラリーのルート記録「閲覧した段階」へも通知する（#3164 B。完読が確定したここでだけ通知するので、
     // 中断・キャンセルでは記録されない。recordRouteEvent 側で重複は排除される）
     try {
-      const stage = stages.find(entry => entry.id === id);
-      if (stage) recordRouteEvent("samechan", stage.level);
+      const stage = stageOrder().find(entry => entry.id === id);
+      if (stage) recordRouteEvent("samechan", stage.extra ? `${stage.level}b` : stage.level);
     } catch { /* 記録の失敗で節目の読了を妨げない */ }
     releaseLoveAffinity("samechan");
     const rewardKey = `_${id}_reward_done`;

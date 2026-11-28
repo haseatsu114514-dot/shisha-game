@@ -54,7 +54,10 @@ function lover(extra = {}) {
 // chapters/lover-entry.js と同じ決まり（今の絆Lvまでの最初の未読。読んだら保留の絆を解放）を、端末の画面なしで再現する。
 const io = (value, log) => {
   const next = () => {
-    for (let n = 1; n <= Math.min(5, value.loveLevel.mashiro || 0); n++) if (!value.loverEventsSeen.includes(`lover_mashiro_lv${n}`)) return `lover_mashiro_lv${n}`;
+    // 追加b台本（lover_mashiro_lv2_b・#4468）は、romance.js の loverMilestoneDue と同じく、その段の本編の直後に読む
+    for (let n = 1; n <= Math.min(5, value.loveLevel.mashiro || 0); n++) {
+      for (const id of [`lover_mashiro_lv${n}`, `lover_mashiro_lv${n}_b`]) if (DB.dialogues[id] && !value.loverEventsSeen.includes(id)) return id;
+    }
     return null;
   };
   return {
@@ -83,12 +86,17 @@ const io = (value, log) => {
     assert(mashiroTimeOpen(value, { milestoneDue: port.milestoneDue() }), `day ${days}`);
     assert.equal(await spendMashiroTime(port), true, `day ${days}`);
   }
-  assert.deepEqual(value.loverEventsSeen, [1, 2, 3, 4, 5].map(n => `lover_mashiro_lv${n}`), "節目は前の段から順に");
+  assert.deepEqual(value.loverEventsSeen, ["lover_mashiro_lv1", "lover_mashiro_lv2", "lover_mashiro_lv2_b", "lover_mashiro_lv3", "lover_mashiro_lv4", "lover_mashiro_lv4_b", "lover_mashiro_lv5"], "節目は前の段から順に（Lv2・Lv4 の直後に追加b）");
   assert.equal(value.loveLevel.mashiro, 5);
+  // 節目の日が増えた分（追加b台本・#4468）だけ短い場面の日が減るので、巡回が一周するまで過ごす日を足して確かめる
+  for (let extra = 0; log.filter(id => MASHIRO_TIME_SCENES.includes(id)).length < MASHIRO_TIME_SCENES.length && extra < 6; extra++) {
+    value.day++;
+    assert.equal(await spendMashiroTime(port), true, `extra day ${extra}`);
+  }
   const times = log.filter(id => MASHIRO_TIME_SCENES.includes(id));
-  assert(times.length > MASHIRO_TIME_SCENES.length, "巡回が一周するまで過ごす");
+  assert(times.length >= MASHIRO_TIME_SCENES.length, "巡回が一周するまで過ごす");
   assert.deepEqual(times, times.map((_, i) => MASHIRO_TIME_SCENES[i % MASHIRO_TIME_SCENES.length]), "短い場面は巡回する");
-  assert.equal(times.length, days - 1, "節目から始めた初日を除き、一日に一本");
+  assert.equal(times.length, days - 2, "節目から始めた初日と、Lv2 の追加b台本（#4468）を読んだ日を除き、一日に一本");
   assert.equal(value.flags[MASHIRO_TIME_FLAG].count, times.length);
   console.log(`  交際の初日から Lv5 の節目まで ${days} 日（一日に一度）`);
 }
