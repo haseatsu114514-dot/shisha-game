@@ -135,7 +135,7 @@
 #stage[data-portrait-scene="floor"] .tf-ticker { gap: 0; padding-block: 0; }
 #stage[data-portrait-scene="floor"] .tf-log { gap: 0; }
 #stage[data-portrait-scene="floor"] .tf-log p { line-height: 1; }
-#stage[data-portrait-scene="floor"] .tf-log p:last-child { white-space: normal; word-break: normal; overflow-wrap: anywhere; }
+#stage[data-portrait-scene="floor"] .tf-log p:last-child { white-space: normal; overflow-wrap: anywhere; }
 #stage[data-portrait-scene="floor"] :is(.tf-intro,.tf-pause,.tf-result,.tf-sheet) { width: 100%; max-width: 100%; max-height: 100%; overflow: auto; }
 #stage[data-portrait-scene="floor"] .tf-layer { overflow: auto; padding: 14px; }
 #stage[data-portrait-scene="floor"] .tf-intro-card { width: 100%; padding: 22px; }
