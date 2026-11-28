@@ -80,14 +80,14 @@ export function createTalkScene(frame) {
     if (!w || !h) return speaking;
     const pair = imgs.length >= 2;
     // 大きさは1人でも2人でも同じ（2026-11-29 オーナー「身長差を全部出して、サイズを変えないで」）。
-    // 基準はこれまでの2人のときの値: はじめ（spriteScale 1.0＝172cm）の本体の高さを絵の場所の 1.08 倍、足元を 1.28 倍の位置。
+    // 基準: はじめ（spriteScale 1.0＝172cm）の本体の高さを絵の場所の 1.18 倍、足元を 1.38 倍の位置（2026-11-29 オーナー「もう少し大きくして」。1人の旧基準 1.3 と2人の旧基準 1.08 の間）。
     // 相手が入ったり出たりしても大きさ・足元は動かず、左右の位置だけ変わる。第1章の連絡先交換・初回接客も同じ大きさのまま、
     // 横位置だけ少し内へ寄せて両端の腕を残す。背の高い人の頭が切れても、場面ごとに縮めない。
     const partner = CH1_TONARI_PAIR.get(dialogue);
     const tonariPair = partner && pair && imgs.some((img) => img.dataset.speaker === "sumi")
       && imgs.some((img) => img.dataset.speaker === partner);
-    const body = h * 1.08;
-    const feet = h * 1.28;
+    const body = h * 1.18;
+    const feet = h * 1.38;
     const slots = tonariPair ? [0.27, 0.72] : [0.24, 0.76];
     const keep = new Set();
     imgs.forEach((source, index) => {
