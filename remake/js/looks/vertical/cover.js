@@ -181,7 +181,7 @@ export function createCoverScene(frame, own) {
     const roots = state.preparation ? [] : [...(document.getElementById("fx")?.children || [])].filter((node) => !node.matches(HARMLESS));
     const cutin = roots.find((node) => node.matches(".cutin.art-intro"));
     const title = cutin ? null : readChapterTitle(roots);
-    const titleLoading = document.body.dataset.screen === "title" && roots.some((node) => node.matches(".vn-loading"));
+    const titleLoading = document.body.dataset.screen === "title" && !!state.preparation;
     frame.root.dataset.cover = cutin ? "cutin" : title ? "title" : gap ? "gap"
       : titleLoading ? "title-loading" : roots.some((node) => node.matches(".chapter-poem.has-panel")) ? "poem" : "cover";
     if (title) {
