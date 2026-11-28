@@ -78,7 +78,7 @@ let settingsReady = null;
 let openVnConfig = null;
 let running = null;     // 再生中の会話の状態
 export const activeDialogueId = () => running?.currentId || "";
-/** ページ分割・表示速度に関係なく、台本の main の行を指定する。 */
+/** ページ分割に関係なく、再生中の台本の主列の行を指定する。 */
 export const isActiveDialogueLine = (index) => !!running?.activeSeenKey && running.activeSeenKey === lineKey(running.currentId, "main", index);
 let autoMode = false;
 let skipMode = false;

@@ -268,17 +268,19 @@ export function mirrorBackground(host, { focusX = 50, focusY = 40, dialogueId = 
   const art = node?.querySelector(":scope > svg.scene-art");
   const wideStage = node?.dataset.sceneBg === "bg_tournament_stage.png" && (dialogueId === "ch1_tournament_opening" || wideTournamentStage);
   const kemuriya = node?.dataset.sceneBg === "kemurikusa.png" && (dialogueId === "ch1_naru_first" || dialogueId === "ch1_naru_promise");
+  const edenFirstVisit = node?.dataset.sceneBg === "bg_eden_shop.png" && dialogueId === "ch1_adam_first";
   const url = cssUrl(cs?.backgroundImage) || (wideStage ? art?.querySelector("image")?.getAttribute("href") || "" : "");
   const black = !node || node.classList.contains("black");
-  const sig = `${url}|${art ? art.outerHTML.length : 0}|${cs?.filter || ""}|${black}|${focusX},${focusY}|${wideStage},${kemuriya}`;
+  const sig = `${url}|${art ? art.outerHTML.length : 0}|${cs?.filter || ""}|${black}|${focusX},${focusY}|${wideStage},${kemuriya},${edenFirstVisit}`;
   if (host.dataset.sig === sig) return url;
   host.dataset.sig = sig;
   const layer = el("div.vt-bgimg");
   layer.classList.toggle("wide-stage", wideStage);
   layer.classList.toggle("kemuriya", kemuriya);
+  layer.classList.toggle("eden-first-visit", edenFirstVisit);
   if (url) {
     layer.style.backgroundImage = `url("${url}")`;
-    layer.style.backgroundPosition = `${kemuriya ? 79 : focusX}% ${focusY}%`;
+    if (!edenFirstVisit) layer.style.backgroundPosition = `${kemuriya ? 79 : focusX}% ${focusY}%`;
   }
   if (art) {
     const copy = art.cloneNode(true);

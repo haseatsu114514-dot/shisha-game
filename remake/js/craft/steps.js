@@ -184,7 +184,7 @@ export async function stepSetup(cs) {
 /** ロートスHMDで、アルミを付けて作るか選ぶ。既定はアルミなし（穴あけを飛ばす）。 */
 async function chooseFoilOption(cs) {
   const panel = stepPanel("setup", "機材 アルミ", lessonHint(cs, "setup", "ロートスはアルミなしで使える。アルミを足すと穴あけの工程が増える"));
-  const preview = el("div", [equipmentPreview(cs)]);
+  const preview = el(cs.practiceOrder === "naru_match" ? "div.naru-match-foil" : "div", [equipmentPreview(cs)]);
   panel.append(preview);
   cs.foilOptIn = await choose(panel, [
     { value: false, mark: foilMark(false), label: "アルミなしで作る", desc: "ロートスに直接のせる。穴あけはしない", auto: !cs.foilOptIn },
