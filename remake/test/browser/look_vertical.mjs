@@ -1362,13 +1362,13 @@ await suite("look_vertical", async (check) => {
     await start(.12);
     await ready.waitFor();
     assert.equal(await aim.count(), 0, "a cold mix outside one pull's reach has no rainbow guide");
-    assert.doesNotMatch(await page.locator(".vtc-say-text").textContent(), /光ったところ/);
+    assert.doesNotMatch(await page.locator(".vtc-say-text").textContent(), /虹を狙え|虹をキープ/);
 
-    for (const [temp, side, rainy] of [[.352, "up", true], [.54, "down", false]]) {
+    for (const [temp, side, rainy] of [[.387, "up", true], [.575, "down", false]]) {
       await start(temp, rainy);
       await ready.waitFor();
       await aim.waitFor();
-      assert.match(await page.locator(".vtc-say-text").textContent(), /虹を狙え/);
+      assert.equal(await page.locator(".vtc-say-text").textContent(), "虹を狙え");
       const ranges = await page.evaluate(() => {
         const dial = document.querySelector(".pull-dial");
         return { keepEnd: +dial.dataset.keepEnd, downEnd: +dial.dataset.downEnd, stops: JSON.parse(dial.dataset.rainbowStops) };
@@ -1376,6 +1376,13 @@ await suite("look_vertical", async (check) => {
       assert.equal(ranges.stops.length, 2, "the normal pull regions are separated by the stronger center of the zone");
       assert(ranges.stops.every(([from, to]) => side === "up" ? from > ranges.keepEnd : to < ranges.downEnd), JSON.stringify(ranges));
       assert.equal(await page.locator(".vtc-pull-rainbow").count(), ranges.stops.length);
+      const colorsStayInDial = await page.locator(".vtc-pull-rainbow").evaluateAll((paths, stops) =>
+        paths.every((path, i) => {
+          const [from, to] = stops[i], angle = Math.PI * (1 - (from + to) / 2);
+          const hasColor = radius => path.isPointInFill(new DOMPoint(100 + radius * Math.cos(angle), 100 - radius * Math.sin(angle)));
+          return !hasColor(58) && hasColor(63) && hasColor(90) && !hasColor(94);
+        }), ranges.stops);
+      assert(colorsStayInDial, "the rainbow fills the meter without spilling past its edges");
 
       await page.locator(".bench-guide").evaluate(guide => { guide.open = true; });
       await aim.waitFor({ state: "detached" });
@@ -1395,7 +1402,7 @@ await suite("look_vertical", async (check) => {
       await ready.waitFor();
       await aim.waitFor();
       assert.equal(await page.locator(t("vt-craft-thermo")).getAttribute("data-state"), "best");
-      assert.match(await page.locator(".vtc-say-text").textContent(), /虹をキープ/);
+      assert.equal(await page.locator(".vtc-say-text").textContent(), "虹をキープ");
       assert(await page.locator(".pull-dial").evaluate(dial =>
         JSON.parse(dial.dataset.rainbowStops).some(([from, to]) => from < .5 && to > .5)), "keeping the current temperature stays in the rainbow");
     }
@@ -1450,7 +1457,7 @@ await suite("look_vertical", async (check) => {
     const waterLive = await page.evaluate(() => document.querySelector("#screen .bench .bench-guide-tip > p").textContent);
     const waterSpots = [
       { target: ".vtc-bottle", say: "煙は水をくぐって冷える", live: waterLive },
-      { target: ".vtc-w-band, .vtc-w-mark", say: "量で吸い心地が変わるから、まずは目安に合わせろ", live: waterLive },
+      { target: ".vtc-w-band, .vtc-w-mark", say: "外側の帯を目安に、水面を合わせろ", live: waterLive },
       { target: `${t("vt-water-drain")}, ${t("vt-water-pour")}`, say: "注ぐときは長押し。こぼして戻してもいい" },
       { target: t("vt-water-ok"), say: "細い帯が理想だ。水位を合わせて決定", last: true },
     ];
@@ -1530,7 +1537,7 @@ await suite("look_vertical", async (check) => {
     });
     assert(evaluation.actual.seconds >= 3, "time includes pouring and draining");
     assert.deepEqual(evaluation.actual, evaluation.expected);
-    assert.doesNotMatch(await page.locator(".toast.water-level").textContent(), /\d+点|\d+(\.\d+)?秒/);
+    assert.equal(await page.locator(".toast.water-level").count(), 0, "there is no water commentary after confirmation");
   }, { ...TALL, pageEntry: entry });
 
   await check("craft-holes-in-the-shell", async (page) => {

@@ -11,10 +11,10 @@ globalThis.window = {};
 const naru = await import("../js/core/naru-finish.js");
 const attackBand = await import("../js/craft/attack-band.js");
 const { craftContext } = await import("../js/craft/context.js");
-const [{ DB }, conditions, life, coals, model, water, waterText, { judgeComment }, { improvementOf }, { gradeOf }, art] = await Promise.all([
+const [{ DB }, conditions, life, coals, model, water, { judgeComment }, { improvementOf }, { gradeOf }, art] = await Promise.all([
   import("../js/core/data.js"), import("../js/craft/conditions.js"), import("../js/craft/flavor-life.js"),
   import("../js/craft/coals.js"), import("../js/craft/temperature-model.js"), import("../js/craft/water.js"),
-  import("../js/craft/pull-water.js"), import("../js/craft/feedback.js"), import("../js/craft/advice.js"),
+  import("../js/craft/feedback.js"), import("../js/craft/advice.js"),
   import("../js/craft/common.js"), import("../js/craft/art.js"),
 ]);
 DB.flavorById = Object.fromEntries(JSON.parse(fs.readFileSync(new URL("../../data/flavors.json", import.meta.url))).flavors.map(f => [f.id, f]));
@@ -101,7 +101,7 @@ async function harness({ learned = false, noWobble = false, lessons = [] } = {})
     "./flavor-guide.js": { actualExpressionCard: () => "Recorded expression" },
     "./clock.js": { createCraftClock: () => ({ now: () => now, paused: false, dispose: noop }) },
     "./effect-visual.js": { effectVisible: () => false, effectBadge: noop, effectLine: noop, senseExtra: () => 0, effectTier: () => 0 },
-    "./water.js": water, "./pull-water.js": waterText,
+    "./water.js": water,
     // 制作の表示名と、心得の盤の効き目（盤を灯していない状態。#2166）
     "./context.js": { craftContext },
     "../core/state.js": { state: {} },

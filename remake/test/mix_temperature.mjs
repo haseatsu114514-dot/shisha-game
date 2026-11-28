@@ -16,9 +16,10 @@ const checkModel = (cs, expected, catalog, width = 1.04) => {
   near(bands.t, expected, "t");
   // 幅はモードごとの設定。緑と虹は配合の中心から高温側へ移動する。
   const tight = cs?.mode === "tutorial" ? 1 : BAND_TIGHTNESS;
-  bands.ideal.forEach((value, i) => near(value, .54 * expected + .02 + (i ? 1 : -1) * .12 * tight * width, "ideal"));
-  bands.optimal.forEach((value, i) => near(value, .54 * expected + .02 + (i ? 1 : -1) * .05 * tight * width, "optimal"));
-  near(bands.center, .54 * expected + .02, "center");
+  const center = .54 * expected + .055;
+  bands.ideal.forEach((value, i) => near(value, center + (i ? 1 : -1) * .12 * tight * width, "ideal"));
+  bands.optimal.forEach((value, i) => near(value, center + (i ? 1 : -1) * .05 * tight * width, "optimal"));
+  near(bands.center, center, "center");
   for (const band of [bands.ideal, bands.optimal]) assert(band.every(Number.isFinite) && band[1] > band[0] && band[0] > 0);
   return bands;
 };
@@ -29,14 +30,14 @@ const vanilla = checkModel({ mix: { vanilla: 12 } }, .8);
 const apple = checkModel({ mix: { double_apple: 12 } }, 1);
 const mint = checkModel({ mix: { mint: 12 } }, 1.2);
 assert.equal(BAND_TIGHTNESS, .7, "本番の適温帯の基準幅は0.7倍");
-near(vanilla.ideal[0], .36464); near(vanilla.ideal[1], .53936);
-near(vanilla.optimal[0], .4156); near(vanilla.optimal[1], .4884);
-near(mint.ideal[0], .58064); near(mint.ideal[1], .75536);
-near(mint.optimal[0], .6316); near(mint.optimal[1], .7044);
+near(vanilla.ideal[0], .39964); near(vanilla.ideal[1], .57436);
+near(vanilla.optimal[0], .4506); near(vanilla.optimal[1], .5234);
+near(mint.ideal[0], .61564); near(mint.ideal[1], .79036);
+near(mint.optimal[0], .6666); near(mint.optimal[1], .7394);
 // レッスンでは緑 ±.12、採点の最適温 ±.05 に道具の幅補正を掛ける。
 const lessonVanilla = checkModel({ mode: "tutorial", mix: { vanilla: 12 } }, .8);
-near(lessonVanilla.ideal[0], .3272); near(lessonVanilla.ideal[1], .5768);
-near(lessonVanilla.optimal[0], .4); near(lessonVanilla.optimal[1], .504);
+near(lessonVanilla.ideal[0], .3622); near(lessonVanilla.ideal[1], .6118);
+near(lessonVanilla.optimal[0], .435); near(lessonVanilla.optimal[1], .539);
 console.log("[mix temperature] PASS: every real flavor, including vanilla / AF apple / AF mint examples");
 
 checkModel({ mix: { vanilla: 9, mint: 3 } }, .9);
@@ -97,7 +98,7 @@ assert(mintHigh > mint.optimal[1], "採点の最適温より上にも虹が残�
 assert.equal(thermalBand(mintHigh, mint).id, "optimal");
 assert.equal(envAt(mintHigh, mint).fire, 0);
 assert.equal(thermalBand(mint.ideal[1] - .002, mint).id, "ready", "緑の上端近くは虹の外");
-assert.notEqual(thermalBand(.76, mint).id, "optimal", ".76 は緑の外");
+assert.notEqual(thermalBand(mint.ideal[1] + .004, mint).id, "optimal", "緑の上に出たら虹も終わる");
 assert(visualTemperature(.76, mint) > mint.ideal[1] && visualTemperature(.76, mint) < DANGER_TEMP);
 // 虹の幅は配合別の基準の70%。虹の端でも適合度は90以上。
 let rainbowCases = 0, sawFull = false, sawFocused = false;

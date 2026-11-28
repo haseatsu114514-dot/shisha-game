@@ -6,7 +6,7 @@ import { coalWarmth } from "./coals.js";
 // 基準帯は互換用の読み取り専用定数。一台の配合で上書きしない。
 /** 本番の適温帯と採点の最適温帯にかかる幅の倍率。IDEAL・OPTIMAL は温度計を写すための基準。 */
 export const BAND_TIGHTNESS = 0.7;
-const SERVING_HEAT_SHIFT = .02;
+const SERVING_HEAT_SHIFT = .055;
 const RAINBOW_WIDTH_FACTOR = .70;
 export const IDEAL = Object.freeze([0.42, 0.66]);
 export const OPTIMAL = Object.freeze([0.49, 0.59]);

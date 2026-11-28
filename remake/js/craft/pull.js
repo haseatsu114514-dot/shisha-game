@@ -39,7 +39,6 @@ import { createCraftClock } from "./clock.js";
 import { effectVisible, effectBadge, effectLine, effectTier } from "./effect-visual.js";
 import { waterComfort } from "./water.js";
 import { craftStageEnabled } from "./stage-layout.js";
-import { waterComfortLine } from "./pull-water.js";
 
 export { IDEAL } from "./conditions.js";
 const HOSE_PATH = "M25.5 21.5C18 25 9 26 7.5 33s8 9.5 15 7 9-1 9.5 2.5";
@@ -296,8 +295,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     <path class="dial-gloss" d="${dialSector(0, 1, DIAL.r1 - 18, DIAL.r1)}"/>
     ${[zones[0].to, zones[1].to].map((p) => `<path class="pg-divider" d="M${dialPoint(p, DIAL.r0 - 4)}L${dialPoint(p, DIAL.r1 + 2)}"/>`).join("")}
     ${zones.map((z) => `<g class="pg-zone z-${z.id}"><path class="pg-sense-extra"/><path class="pg-just"/></g>`).join("")}
-    <path class="dial-rim" d="${dialSector(0, 1)}"/>
     ${mode.drift ? "" : '<g class="pg-rainbow-aim"/>'}
+    <path class="dial-rim" d="${dialSector(0, 1)}"/>
     ${renewal ? `<path class="pg-draw-arc" pathLength="1" d="M${dialPoint(0, DIAL.r1 + 12)}A${DIAL.r1 + 12} ${DIAL.r1 + 12} 0 0 1 ${dialPoint(1, DIAL.r1 + 12)}"/>` : ""}
     <g class="pg-needle" data-test="pull-needle">
       <path class="needle-trail" d="M${DIAL.cx} ${DIAL.cy - 9}V${DIAL.cy - DIAL.r1 + 7}"/>
@@ -545,7 +544,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     aiming = ready;
     const stops = ready ? nextRainbowStops() : [];
     rainbowAim.innerHTML = stops.map(([from, to]) =>
-      `<path fill="url(#${rainbowId})" d="${dialSector(from, to, DIAL.r1 - 14, DIAL.r1)}"/>`).join("");
+      `<path fill="url(#${rainbowId})" d="${dialSector(from, to)}"/>`).join("");
     setData(dial, "rainbowStops", stops.length ? JSON.stringify(stops) : "");
     setData(dial, "rainbowTip", !stops.length ? "" : isRainbowTemperature(T, bands) ? "虹をキープ" : "虹を狙え");
     setAttr(dial, "aria-label", stops.length ? "吸い出しのメーター。光った位置で針を止めると虹に届く" : "吸い出しのメーター");
@@ -895,7 +894,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     if (mode.store === "pull") { cs.pullDone = true; recordNaruFinish(cs, bands, { automatic: !!autoSkill() }); refreshBench(); }
     tickerSay(text.ticker);
     const summary = [review?.()].filter(Boolean);
-    await resultCard(panel, { title: text.title, summary, lines: [text.line, waterComfortLine(cs.water), `${pulls}回吸った`, ...(cs.mixInfo?.ngReasons || [])], holdUntilExit: holdFailedResult });
+    await resultCard(panel, { title: text.title, summary, lines: [text.line, `${pulls}回吸った`, ...(cs.mixInfo?.ngReasons || [])], holdUntilExit: holdFailedResult });
     return true;
   }
 
@@ -938,7 +937,6 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         inRainbow ? "最適温に合わせられた" : inZone && bands.expressionWeight >= .999 ? "適温で、味の表情を整えられた" : inZone ? "適温に整えられた" : T > ideal[1] ? "少し熱いままだった" : "まだぬるかった",
         tasteCard,
         ...(cs.mixInfo?.ngReasons || []),
-        waterComfortLine(cs.water),
         `${pulls}回吸った`,
       ],
     });
@@ -954,7 +952,6 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         : T > ideal[1] ? cs.mode==="tournament" ? `熱いまま${context.recipient}に任せてしまった` : "まだ熱い。次は炭を減らすか、外寄りに置こう"
         : cs.mode==="tournament" ? `冷めたまま${context.recipient}に任せてしまった` : "まだぬるい。次は炭を多めに替えるか、内寄りに寄せよう",
       tasteCard,
-      waterComfortLine(cs.water),
       coals ? `消耗した炭を${coals}個${{ outer: "、外寄りに置いて", inner: "、内寄りに寄せて" }[cs.careCoals?.place] || ""}交換した` : "炭は交換せずに整えた",
       `${pulls}回吸った`,
     ],

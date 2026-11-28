@@ -1,6 +1,6 @@
 import { el } from "../core/util.js";
 import { buildVersioned } from "../core/asset-version.js";
-import { modal, toast } from "../core/ui.js";
+import { modal } from "../core/ui.js";
 import { state } from "../core/state.js";
 import { SE } from "../core/audio.js";
 import { stepPanel, benchRoot, craftTest, setBenchWater, explainTutorialStep, refreshBench } from "./session.js";
@@ -237,12 +237,5 @@ export async function stepWater(cs) {
   refreshBench();
   // 確定した水位を左の作業風景のボトル内部へ描く（本編・練習共通）。
   setBenchWater(cs);
-  const advice = {
-    ideal: "ステムがほどよく浸かった。すっきりした吸い心地になりそう",
-    shallow: "浅め。煙が冷えきらず、喉に当たるかも",
-    deep: "深め。吸い心地が重くなりそう",
-    none: "ステムが水に届いていない。煙が冷えないぞ",
-  }[waterComfort(cs.water).band];
-  toast(advice, { kind: "water-level" });
   return cs.water;
 }

@@ -61,7 +61,7 @@ export const pullView = {
       },
       coach(bench) {
         const tip = sourceDial?.parentElement?.dataset.rainbowTip;
-        return tip ? `${tip}。光ったところで針を止めろ` : bench.querySelector(".bench-hint")?.textContent || "";
+        return tip || bench.querySelector(".bench-hint")?.textContent || "";
       },
       thermo: () => ({ node: panel?.querySelector(".pull .thermo"), mode: "live" }),
       sync(next) {

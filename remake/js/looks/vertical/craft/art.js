@@ -31,10 +31,10 @@ export function meterHtml(
 ) {
   const C = 100, RO = 92, RI = 60;
   const pt = (t, r) => { const a = Math.PI * (1 - t); return [C + r * Math.cos(a), C - r * Math.sin(a)]; };
-  const band = (t0, t1, fill, inner = RI, outer = RO, cls = "z") => {
+  const band = (t0, t1, fill, cls = "z") => {
     if (t0 >= t1) return "";
-    const [x0, y0] = pt(t0, outer), [x1, y1] = pt(t1, outer), [x2, y2] = pt(t1, inner), [x3, y3] = pt(t0, inner);
-    return `<path class="${cls}" fill="${fill}" d="M${x0.toFixed(2)} ${y0.toFixed(2)}A${outer} ${outer} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}A${inner} ${inner} 0 0 0 ${x3.toFixed(2)} ${y3.toFixed(2)}Z"/>`;
+    const [x0, y0] = pt(t0, RO), [x1, y1] = pt(t1, RO), [x2, y2] = pt(t1, RI), [x3, y3] = pt(t0, RI);
+    return `<path class="${cls}" fill="${fill}" d="M${x0.toFixed(2)} ${y0.toFixed(2)}A${RO} ${RO} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}A${RI} ${RI} 0 0 0 ${x3.toFixed(2)} ${y3.toFixed(2)}Z"/>`;
   };
   const steps = (start, end, colors) => colors.map((color, i) => {
     const width = (end - start) / colors.length;
@@ -48,7 +48,7 @@ export function meterHtml(
     ${zone("down", 0, downFrom, downTo, downEnd, ["#438eff", "#529eef", "#63a9e5"], "#a9e1ff", ["#78b4df", "#91bddb"])}
     ${zone("keep", downEnd, keepFrom, keepTo, keepEnd, ["#898798", "#a7a4b5", "#c7c3d1"], "#fff", ["#c7c3d1", "#a7a4b5", "#898798"])}
     ${zone("up", keepEnd, upFrom, upTo, 1, ["#d59a7b", "#e99668"], "#ffe0aa", ["#ff9d61", "#ff7c53", "#ff604a"])}
-    ${rainbowStops.map(([from, to]) => band(from, to, `url(#${rainbowId})`, 83, 96, "vtc-pull-rainbow")).join("")}
+    ${rainbowStops.map(([from, to]) => band(from, to, `url(#${rainbowId})`, "z vtc-pull-rainbow")).join("")}
     ${withNeedle ? meterNeedle : ""}
   </svg>`;
 }

@@ -140,18 +140,16 @@
 /* 前板の下は流し台の下の戸棚（ステンレスの扉）で、いちばん下の段の上まで埋める */
 .vtc-cabinet { position: absolute; z-index: 1; left: -41.33%; width: 222.6%; top: calc(106.9% - 0.2 * var(--u)); height: calc(60 * var(--u)); pointer-events: none;
   background: linear-gradient(180deg, #00000066 0, transparent calc(0.8 * var(--u))), repeating-linear-gradient(90deg, transparent 0 calc(25% - 0.1 * var(--u)), #0000004d calc(25% - 0.1 * var(--u)) 25%), linear-gradient(180deg, #8a6e5c, #5a463d 40%, #2c2027); }
-/* 水面の色: 赤＝ステムに届いていない、緑＝ちょうど、金＝浅い・深い */
-.vtc-w-body { opacity: 0.94; } .vtc-w-deep { fill: #123f80; opacity: 0.22; }
-.vtc-w-surf { fill: none; stroke: #e8fbff; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.2s; }
-.vtc-water-pic[data-zone="none"] .vtc-w-surf { stroke: #ff8a8a; } .vtc-water-pic[data-zone="ideal"] .vtc-w-surf { stroke: #7df0b0; }
-.vtc-water-pic:is([data-zone="shallow"], [data-zone="deep"]) .vtc-w-surf { stroke: #ffe07a; }
+/* 水面の反射は白。目安に収まった状態は目安の帯と破線の色で示す。 */
+.vtc-w-body { opacity: 0.58; } .vtc-w-deep { fill: #293943; opacity: 0.18; }
+.vtc-w-surf { fill: none; stroke: #eaf5f4; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
 .vtc-w-band { fill: #7df0b0; opacity: 0.16; transition: opacity 0.2s; } .vtc-water-pic[data-zone="ideal"] .vtc-w-band { opacity: 0.32; }
 .vtc-w-precise { fill: #ffd37860; stroke: #ffdb8d; stroke-width: 3; stroke-dasharray: 12 8; }
 .vtc-w-line2 { fill: none; stroke: #fff6c8; stroke-width: 6; stroke-dasharray: 18 10; filter: drop-shadow(0 0 2px #0b0812) drop-shadow(0 0 5px #0b0812); }
 .vtc-water-pic[data-zone="ideal"] .vtc-w-line2 { stroke: #7df0b0; }
 .vtc-w-mark rect { fill: #120c1de6; stroke: #fff; stroke-width: 3; } .vtc-w-mark text { fill: #fff; font-size: 30px; font-weight: 800; text-anchor: middle; }
-.vtc-w-stream { opacity: 0.8; filter: drop-shadow(0 0 3px #bfeaff); } .vtc-w-stream.in { opacity: 1; }
-.vtc-w-spill { fill: #bfeaff; opacity: 0.85; filter: drop-shadow(0 0 3px #bfeaff); }
+.vtc-w-stream { opacity: 0.8; filter: drop-shadow(0 0 3px #c7d9dea6); } .vtc-w-stream.in { opacity: 1; }
+.vtc-w-spill { fill: #d5e4e7; opacity: 0.74; filter: drop-shadow(0 0 3px #c7d9dea6); }
 .vtc-w-bubbles circle { fill: #ffffff26; stroke: #e8fbff; stroke-width: 1.6; }
 .vtc-w-drops circle { fill: #e2f7ff; }
 /* こぼす・注ぐ・決定を同じ大きさで1段に（左下・真ん中・右下） */
@@ -529,7 +527,6 @@
 /* 試作の針の軸 (100,100) は viewBox (-6,-2,212,112) のこの位置。帯の上で針の層だけを回す。 */
 .vtc-pull-pointer { transform-origin:50% 91.07142857%; will-change:transform; }
 .vtc-pull-dial .z { stroke:#110c18; stroke-width:1; }
-.vtc-pull-rainbow { stroke:#1e162a; stroke-width:.75; }
 .vtc-pull-dial .needle path { fill:white; filter:drop-shadow(0 0 2px #ffc978); }
 .vtc-pull-actions button { color:white; font-size:calc(1.65 * var(--u)); }
 .vtc-pull-actions [data-test="vt-pull-stop"] { padding:calc(1.4 * var(--u)); align-content:center; gap:0; box-sizing:border-box; }

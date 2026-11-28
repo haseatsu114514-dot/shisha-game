@@ -121,10 +121,11 @@ await suite("mix-temperature", async check => {
 
       // The real timer, forecast and steam path retain exactly the selected preview.
       await page.evaluate(() => {
-        // ミントの虹に近い温度に着く気温にする（蒸らしは上限の10分）。
+        // 10分の蒸らしでミントの虹に近づくよう、暖かい日とふんわり詰めで検証する。
         Object.assign(QA.cs, { water: 0.5, steamSeconds: 600, steamVariation: { offset: 0, transfer: 1 },
-          environment: { rainy: false, ambientC: 33, humidityPercent: 52 }, place: "four", pack: "normal",
+          environment: { rainy: false, ambientC: 33, humidityPercent: 52 }, place: "four", pack: "fluffy",
           equip: { ...QA.cs.equip, charcoal: "cube_charcoal" },
+          coalTypes: Array(4).fill("cube_charcoal"),
           heat: { heatPower: 100, heatStability: 100, burnRisk: 0, aromaRetention: 100, score: 100 },
           holes: { total: 24, minimumComplete: true, evenness: 1, outerEven: 1, innerExcess: 0, inner: 2, score: 100 } });
         QA.run = QA.steps.stepSteamTime(QA.cs);
@@ -150,11 +151,13 @@ await suite("mix-temperature", async check => {
       await keep(page); await keep(page); await page.locator('[data-test="pull-serve"]').click();
       await page.locator('[data-test="step-next"]:enabled').waitFor();
       const result = await page.evaluate(() => ({ pull: QA.cs.pull,
+        target: QA.conditions.temperatureBands(QA.cs).optimal,
         expected: QA.conditions.pullResult(QA.cs.pull.temp, QA.cs.pull.pulls, QA.cs.pull.justs, QA.conditions.temperatureBands(QA.cs)),
         background: document.querySelector(".bench").dataset.thermalBand,
         inRainbow: QA.conditions.isRainbowTemperature(QA.cs.pull.temp, QA.conditions.temperatureBands(QA.cs)),
         score: QA.cs.arcade.parts.pull, strain: QA.cs.strain || 0 }));
-      assert.equal(result.pull.optimal, true); assert.equal(result.pull.inZone, true);
+      assert.equal(result.pull.optimal, true, JSON.stringify({ steam, pull: result.pull, target: result.target }));
+      assert.equal(result.pull.inZone, true);
       assert.equal(result.pull.score, result.expected.score);
       assert.equal(result.background, result.inRainbow ? "optimal" : "ready");
       assert.equal(result.pull.score, 100);
@@ -242,7 +245,7 @@ await suite("mix-temperature", async check => {
         return [a, b, c];
       });
       for (const row of changed) {
-        near(row.center, .56);
+        near(row.center, .595);
         for (const view of [row.meter, row.gauge]) { near(Number(view.idealLow), row.ideal[0]); near(Number(view.optimalHigh), row.optimal[1]); }
       }
       assert.notEqual(changed[0].meter.idealLow, changed[1].meter.idealLow);
