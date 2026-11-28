@@ -1080,8 +1080,8 @@
     "role": "heroine_local",
     "age": 25,
     "height_cm_range": [
-      161,
-      163
+      156,
+      158
     ],
     "nationality": "Japan",
     "affiliation": "地元企業の総務（社会人3年目）／tonariの元アルバイト",
@@ -1132,7 +1132,7 @@
       "sumi": "大学時代のtonari勤務からの知り合いで、実は心から尊敬する男性の師匠。序盤はその気持ちを深く語らず、素顔を知るスミさんの前で演技するのを恥ずかしがる。久しぶりのtonari帰還で変わらぬ優しさに涙し、感動エピソード終盤で初めて師匠を高く評価してはじめを励ます"
     },
     "asset_status": "#664で現在の11表情を再制作し、axe_throwとoffice_mukiiを追加。現在の12表情は普段と同じレースブラウスと黒スラックス、学生時代のstudent_smileのみミディアムヘアと店員服。全13表情の原画・生成指示・書き出し手順はasset_sources/portraits/hiyori-redesign-issue664/に保存。正式立ち絵は896×1200で人物高1000px。旧斧投げキャップ/Tシャツ案は不採用。",
-    "height_cm": 162,
+    "height_cm": 157,
     "spriteScale": 0.94,
     "intro_cutin": {
       "title": "儚げな元スタッフ",
