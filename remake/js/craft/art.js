@@ -44,10 +44,15 @@ export const FLAVOR_COLORS = {
   lychee: "#f2c6d0", nightside_earlgrey: "#8c7aa8",
 };
 
-export const pullRainbowGradient = id => `<linearGradient id="${id}" x1="0%" x2="100%" y1="0%" y2="65%">
-  <stop stop-color="#ff87a0"/><stop offset="25%" stop-color="#ffe99a"/><stop offset="50%" stop-color="#9cf4be"/>
-  <stop offset="75%" stop-color="#91deff"/><stop offset="100%" stop-color="#dbb7ff"/>
-</linearGradient>`;
+export function pullRainbowGradient(id, span) {
+  const [[x1, y1], [x2, y2]] = span || [["0%", "0%"], ["100%", "65%"]];
+  const units = span ? "userSpaceOnUse" : "objectBoundingBox";
+  return `<linearGradient id="${id}" gradientUnits="${units}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">
+    <stop stop-color="#ff617b"/><stop offset="18%" stop-color="#ffad57"/><stop offset="34%" stop-color="#ffe773"/>
+    <stop offset="51%" stop-color="#76e59e"/><stop offset="65%" stop-color="#57d9ea"/>
+    <stop offset="80%" stop-color="#7d94ff"/><stop offset="100%" stop-color="#cc80f5"/>
+  </linearGradient>`;
+}
 const CAT_COLORS = { cooling: "#7fe0c2", sweet: "#f0c890", fruit: "#f28a6a", spice: "#c06a3a", floral: "#d98ac0" };
 export const flavorColor = (id) => FLAVOR_COLORS[id] || CAT_COLORS[DB.flavorById[id]?.category] || "#c9a070";
 

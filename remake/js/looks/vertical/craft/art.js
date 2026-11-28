@@ -30,10 +30,11 @@ export function meterHtml(
   withNeedle = true, [downEnd, keepEnd] = [.27, .73], rainbowStops = [],
 ) {
   const C = 100, RO = 92, RI = 60;
-  const point = (at, radius) => {
+  const coords = (at, radius) => {
     const angle = Math.PI * (1 - at);
-    return `${(C + radius * Math.cos(angle)).toFixed(2)} ${(C - radius * Math.sin(angle)).toFixed(2)}`;
+    return [(C + radius * Math.cos(angle)).toFixed(2), (C - radius * Math.sin(angle)).toFixed(2)];
   };
+  const point = (at, radius) => coords(at, radius).join(" ");
   const sector = (from, to) =>
     `M${point(from, RO)}A${RO} ${RO} 0 0 1 ${point(to, RO)}L${point(to, RI)}A${RI} ${RI} 0 0 0 ${point(from, RI)}Z`;
   const ticks = [];
@@ -54,16 +55,21 @@ export function meterHtml(
     ${zone("up", keepEnd, upFrom, upTo, 1, ["#d59a7b", "#e99668"], "#ffe0aa", ["#ff9d61", "#ff7c53", "#ff604a"])}`;
   let guide = "";
   if (rainbowStops.length) {
-    const rainbowId = "vtc-pull-rainbow";
-    const colors = rainbowStops.map(([from, to]) =>
-      `<path class="z vtc-pull-rainbow" fill="url(#${rainbowId})" d="${sector(from, to)}"/>`).join("");
+    const middle = (RI + RO) / 2;
+    const gradients = [];
+    // 弧の両端を色の始点と終点にする。半円の端にある細い区間にも全色が入る。
+    const colors = rainbowStops.map(([from, to], i) => {
+      const id = `vtc-pull-rainbow-${i}`;
+      gradients.push(pullRainbowGradient(id, [coords(from, middle), coords(to, middle)]));
+      return `<path class="z vtc-pull-rainbow" fill="url(#${id})" d="${sector(from, to)}"/>`;
+    }).join("");
     // 虹の塗りで隠れた目盛りを、元と同じ角度に重ねる。
     const lines = ticks.filter(at => rainbowStops.some(([from, to]) => from < at && at < to))
       .map(at => `M${point(at, RI)}L${point(at, RO)}`).join("");
     const widest = rainbowStops.reduce((best, range) => range[1] - range[0] > best[1] - best[0] ? range : best);
     const target = rainbowStops.some(([from, to]) => from < .5 && .5 < to) ? .5 : (widest[0] + widest[1]) / 2;
-    guide = `<defs>${pullRainbowGradient(rainbowId)}</defs>${colors}
-      <g class="vtc-pull-target" transform="translate(${point(target, (RI + RO) / 2)})">
+    guide = `<defs>${gradients.join("")}</defs>${colors}
+      <g class="vtc-pull-target" transform="translate(${point(target, middle)})">
         <circle class="vtc-pull-target-ring" r="5.2"/><circle class="vtc-pull-target-dot" r="1.7"/>
       </g>
       <path class="vtc-pull-lines" fill="none" d="${lines}"/>`;
