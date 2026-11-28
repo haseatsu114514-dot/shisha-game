@@ -4266,6 +4266,22 @@
     },
     {
       "dialogue_id": "ch5_chain_kumicho_stone_1",
+      "branches": {
+        "before_cup": [
+          {
+            "speaker": "kumicho",
+            "face": "normal",
+            "text": "あんちゃん、その石な、今度は俺が動かしたんでさ"
+          }
+        ],
+        "after_cup": [
+          {
+            "speaker": "kumicho",
+            "face": "normal",
+            "text": "兄弟、その石な、今度は俺が動かしたんでさ"
+          }
+        ]
+      },
       "lines": [
         {
           "speaker": "",
@@ -4273,9 +4289,11 @@
           "text": "戸口の石が、いつもより通りへ出ていた。"
         },
         {
-          "speaker": "kumicho",
-          "face": "normal",
-          "text": "あんちゃん、その石な、今度は俺が動かしたんでさ"
+          "type": "condition",
+          "condition_type": "finale_seen",
+          "char_id": "kumicho",
+          "next_true": "after_cup",
+          "next_false": "before_cup"
         },
         {
           "speaker": "hajime",
@@ -4306,6 +4324,22 @@
     },
     {
       "dialogue_id": "ch5_chain_kumicho_stone_2",
+      "branches": {
+        "before_cup": [
+          {
+            "speaker": "kumicho",
+            "face": "normal",
+            "text": "あんちゃん、札の裏、見てくんな"
+          }
+        ],
+        "after_cup": [
+          {
+            "speaker": "kumicho",
+            "face": "normal",
+            "text": "兄弟、札の裏、見てくんな"
+          }
+        ]
+      },
       "lines": [
         {
           "speaker": "",
@@ -4313,9 +4347,11 @@
           "text": "白い札が戸口になく、石は店の内側にあった。"
         },
         {
-          "speaker": "kumicho",
-          "face": "normal",
-          "text": "あんちゃん、札の裏、見てくんな"
+          "type": "condition",
+          "condition_type": "finale_seen",
+          "char_id": "kumicho",
+          "next_true": "after_cup",
+          "next_false": "before_cup"
         },
         {
           "speaker": "hajime",
