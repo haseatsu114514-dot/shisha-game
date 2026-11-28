@@ -1353,15 +1353,21 @@ await suite("look_vertical", async (check) => {
 
   await check("pull-rainbow-guide-indicates-the-next-real-pull", async page => {
     await waitScene(page, "title");
-    const start = (temp, rainy = false) => runCraftStep(page, {
+    const start = (temp, rainy = false, mix = { vanilla: 12 }) => runCraftStep(page, {
       module: "./js/craft/pull.js", fn: "runPull", mode: "rehearsal",
-      setup: { mix: { vanilla: 12 }, steam: { temp, score: 100 }, environment: { rainy } },
+      setup: { mix, steam: { temp, score: 100 }, environment: { rainy } },
     });
     const ready = page.locator(t("vt-pull-stop") + ":enabled");
     const aim = page.locator(".vtc-pull-rainbow").first();
+    const target = page.locator(".vtc-pull-target");
+    const targetAt = () => target.evaluate(mark => {
+      const { e: x, f: y } = mark.transform.baseVal.getItem(0).matrix;
+      return 1 - Math.atan2(100 - y, x - 100) / Math.PI;
+    });
     await start(.12);
     await ready.waitFor();
     assert.equal(await aim.count(), 0, "a cold mix outside one pull's reach has no rainbow guide");
+    assert.equal(await target.count(), 0, "the target is only shown when reachable");
     assert.doesNotMatch(await page.locator(".vtc-say-text").textContent(), /虹を狙え|虹をキープ/);
 
     for (const [temp, side, rainy] of [[.387, "up", true], [.575, "down", false]]) {
@@ -1383,21 +1389,34 @@ await suite("look_vertical", async (check) => {
           return !hasColor(58) && hasColor(63) && hasColor(90) && !hasColor(94);
         }), ranges.stops);
       assert(colorsStayInDial, "the rainbow fills the meter without spilling past its edges");
+      const visibleLines = await page.locator(".vtc-pull-bands .meter").evaluate((svg, stops) => {
+        const dividers = svg.querySelector(".vtc-pull-lines");
+        const covered = [...svg.querySelectorAll("[data-zone] .z")].map(path => path.getPointAtLength(0)).filter(({ x, y }) => {
+          const at = 1 - Math.atan2(100 - y, x - 100) / Math.PI;
+          return stops.some(([from, to]) => from + .001 < at && at < to - .001);
+        });
+        return covered.length > 0 && covered.every(({ x, y }) =>
+          dividers.isPointInStroke(new DOMPoint(100 + (x - 100) * 76 / 92, 100 + (y - 100) * 76 / 92)));
+      }, ranges.stops);
+      assert(visibleLines, "the original dividers remain visible on the rainbow");
+      const position = await targetAt();
+      const [from, to] = [...ranges.stops].sort((a, b) => (b[1] - b[0]) - (a[1] - a[0]))[0];
+      assert(Math.abs(position - (from + to) / 2) < .001, "the target marks the middle of the widest reachable range");
 
       await page.locator(".bench-guide").evaluate(guide => { guide.open = true; });
       await aim.waitFor({ state: "detached" });
+      assert.equal(await target.count(), 0, "the target hides during instructions");
       await page.locator(".bench-guide").evaluate(guide => { guide.open = false; });
       await aim.waitFor();
-      await page.waitForFunction(() => {
+      await page.waitForFunction(at => {
         const dial = document.querySelector(".pull-dial");
         const stop = document.querySelector('[data-test="vt-pull-stop"]');
         if (!dial?.dataset.rainbowStops || !stop || stop.disabled) return false;
         const position = Number(dial.querySelector(".pg-needle").dataset.pos) / 100;
-        const within = JSON.parse(dial.dataset.rainbowStops).some(([from, to]) =>
-          position > from + .01 && position < to - .01);
+        const within = Math.abs(position - at) < .012;
         if (within) stop.click();
         return within;
-      });
+      }, position);
       await aim.waitFor({ state: "detached" });
       await ready.waitFor();
       await aim.waitFor();
@@ -1405,7 +1424,22 @@ await suite("look_vertical", async (check) => {
       assert.equal(await page.locator(".vtc-say-text").textContent(), "虹をキープ");
       assert(await page.locator(".pull-dial").evaluate(dial =>
         JSON.parse(dial.dataset.rainbowStops).some(([from, to]) => from < .5 && to > .5)), "keeping the current temperature stays in the rainbow");
+      assert(Math.abs(await targetAt() - .5) < .001, "the target centers on keep once the temperature is in the rainbow");
     }
+
+    await page.setViewportSize({ width: 320, height: 568 });
+    await start(.706, false, { mint: 12 });
+    await aim.waitFor();
+    assert(await page.locator(".pull-dial").evaluate(dial =>
+      JSON.parse(dial.dataset.rainbowStops).some(([from, to]) => to - from > .40)), "a wide reachable window still shows its full range");
+    assert(Math.abs(await targetAt() - .5) < .001, "one target remains clear inside the wide range");
+    const header = await page.evaluate(() => {
+      const box = selector => document.querySelector(selector).getBoundingClientRect();
+      const rank = box(".vtc-rank");
+      return { right: box(".vt-shell").right - rank.right,
+        gap: rank.left - box(".vtc-steps").right, step: box(".vtc-steps li.now").width };
+    });
+    assert(header.right >= 4 && header.right <= 6 && header.gap >= 20 && header.step >= 33, JSON.stringify(header));
   }, { ...TALL, pageEntry: entry });
 
   await check("drill-hole-help", async page => {
