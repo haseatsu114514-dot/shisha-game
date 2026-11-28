@@ -306,7 +306,7 @@ await suite("side-area", async check => {
     const inStage = await page.evaluate(() => [".bench-guide > summary", ".bench-top > .bench-appearance-button"].map((sel) => getComputedStyle(document.querySelector(`.bench ${sel}`)).visibility)
       .concat(getComputedStyle(document.querySelector(".bench-top > .craft-rank")).opacity));
     assert.deepEqual(inStage, ["hidden", "hidden", "0"]);
-    // ランク: まだ点が無い間は「—」。右の余白の下（切り欠きの帯より下）で、ステージに掛からない
+    // ランク: 開始時のDを右の余白の下（切り欠きの帯より下）に表示し、ステージに掛からない
     const rank = async () => page.evaluate(() => {
       const n = document.querySelector('[data-test="side-rank"]'), r = n.getBoundingClientRect(), stage = document.getElementById("stage").getBoundingClientRect();
       const img = n.querySelector("img");
@@ -314,7 +314,10 @@ await suite("side-area", async check => {
         width: r.width, inStage: document.querySelector(".bench-top > .craft-rank").dataset.grade };
     });
     const before = await rank();
-    assert.equal(before.hidden, false); assert.equal(before.grade, "unavailable"); assert.equal(before.src, "");
+    assert.equal(before.hidden, false);
+    assert.equal(before.inStage, "D");
+    assert.equal(before.grade, before.inStage);
+    assert.match(before.src, /rank-D\.webp$/);
     assert(before.left >= -0.5 && before.top >= 0.7 && before.bottom <= 0.5, JSON.stringify(before));
     // 点が付いたら同じ絵を大きく（帯の中のランクより大きい）
     await page.evaluate(() => QA.bench.rankHud.update({ grade: "A", progress: .5, artwork: { wide: "img/ui/craft-rank/rank-A.webp", compact: "img/ui/craft-rank/rank-A.webp" } }));
