@@ -39,11 +39,12 @@
 #stage[data-portrait-scene="reel"] .reel-night .rn-label {
   inset: 18% auto auto; justify-self: center; font-size: 25px;
 }
+#stage[data-portrait-scene="reel"] .reel-night .rn-label[data-hide-in-portrait] { display: none; }
 #stage[data-portrait-scene="reel"] .reel-night .reel-widget {
-  position: relative; inset: auto; scale: 2.3; transform-origin: center;
+  position: relative; inset: auto; scale: 3.15; transform-origin: center;
 }
 #stage[data-portrait-scene="reel"] .reel-night .rw-bubble {
-  left: 50%; translate: -50% 0; max-width: 215px; white-space: normal; font-size: 13px;
+  left: 50%; translate: -50% 0; max-width: 175px; white-space: normal; font-size: 11px;
 }
 #stage[data-portrait-scene]:is([data-portrait-scene="equipment"],[data-portrait-scene="steam"]) .bench {
   position: absolute; inset: 0; width: auto; height: auto; display: grid;

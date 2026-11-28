@@ -713,12 +713,14 @@ export function mountReel(host, { delay = 500 } = {}) {
 let current = Promise.resolve();
 
 /** 行動のあと: その場でスロットを見せてから次の場面へ進む */
-export async function presentNow({ label = "今夜のスロット" } = {}) {
+export async function presentNow({ label = "今夜のスロット", hideLabelInPortrait = false } = {}) {
   const owner = state;
   await current; // 昼の分の演出が途中なら、終わってから今夜の分を回す
   if (state !== owner) return;
   if (!state?.reel?.installed || !state.reel.pending?.length) return;
-  const host = el("div.reel-night", [el("div.rn-label", { text: label })]);
+  const caption = el("div.rn-label", { text: label });
+  caption.toggleAttribute("data-hide-in-portrait", hideLabelInPortrait);
+  const host = el("div.reel-night", [caption]);
   layers.fx.append(host);
   requestAnimationFrame(() => host.classList.add("show"));
   // フェードインした時点で今夜の回転を始めておく。前回の停止出目を見せて待たない。
