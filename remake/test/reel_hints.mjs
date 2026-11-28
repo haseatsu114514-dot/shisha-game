@@ -62,7 +62,7 @@ storage.clear();
     assert.equal(lampPatternFor({ ...big, role: "cherry", overlap: "big" }, seed), pattern);
     assert.equal(lampPatternFor({ ...big, role: "reg" }, seed), "gold");
   }
-  assert(counts.gold > 0.91 * 4096 && counts.gold < 0.96 * 4096);
+  assert(counts.gold > 0.77 * 4096 && counts.gold < 0.83 * 4096);
   assert(counts.ice > 0 && counts.ring > 0 && counts.rainbow > 0);
   for (const role of ["rare", "freeze"]) assert.equal(lampPatternFor({ ...big, role }, 1), "rainbow");
 }

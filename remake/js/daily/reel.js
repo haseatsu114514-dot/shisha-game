@@ -220,9 +220,9 @@ const PREMIUM_LAMP_PATTERNS = ["ice", "ring", "rainbow"];
 function lampPatternFor(result, seed) {
   if (result.role === "rare" || result.role === "freeze") return "rainbow";
   if (result.n < 0 || (result.role !== "big" && result.overlap !== "big")) return "gold";
-  // 通常BIGの1/16。役と停止目の乱数は使わず、同じ保留結果ならロード後も同じ光り方になる。
+  // 通常BIGの1/5。役と停止目の乱数は使わず、同じ保留結果ならロード後も同じ光り方になる。
   const pick = rngFor(seed ^ 0x2f64b9c5, result.n)();
-  return PREMIUM_LAMP_PATTERNS[Math.floor(pick * PREMIUM_LAMP_PATTERNS.length * 16)] ?? "gold";
+  return PREMIUM_LAMP_PATTERNS[Math.floor(pick * PREMIUM_LAMP_PATTERNS.length * 5)] ?? "gold";
 }
 
 // リール図柄: seven=赤7 / bar=BAR / bell=ベル / cherry=チェリー / replay=リプレイ(水の青) / smoke=煙（ジャグラーのぶどうの位置）/ pakki=パッキー柄（ピエロの位置）
