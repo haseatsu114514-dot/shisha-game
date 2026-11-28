@@ -42,7 +42,12 @@ const DOT_BACKGROUNDS_CH4 = [
   "bg_dubai_grand_smoke_stage", "bg_dubai_inn_day", "bg_dubai_inn_night", "bg_dubai_sheikh_residence",
   "bg_dubai_souq_day", "bg_dubai_street_night", "bg_fookah_dubai", "bg_tournament_dubai_dusk",
 ];
-export const DOT_BACKGROUNDS = new Set([...DOT_BACKGROUNDS_CH1, ...DOT_BACKGROUNDS_CH2, ...DOT_BACKGROUNDS_CH3, ...DOT_BACKGROUNDS_CH4].map(name => `${name}.png`));
+// 第5章（栞の部屋・シシャーク・開店の寄り）
+const DOT_BACKGROUNDS_CH5 = [
+  "bg_shiori_room_day", "bg_shiori_room_night", "bg_shishark",
+  "bg_shishark_preparing_night", "bg_tonari_opening_coal", "bg_tonari_customer_hands",
+];
+export const DOT_BACKGROUNDS = new Set([...DOT_BACKGROUNDS_CH1, ...DOT_BACKGROUNDS_CH2, ...DOT_BACKGROUNDS_CH3, ...DOT_BACKGROUNDS_CH4, ...DOT_BACKGROUNDS_CH5].map(name => `${name}.png`));
 
 /**
  * 解決済みの立ち絵（resolvePortrait の結果）をドット絵へ差し替える。

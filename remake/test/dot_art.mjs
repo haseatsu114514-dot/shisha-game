@@ -73,6 +73,7 @@ test('dot backgrounds cover listed places only, overcast uses the clear dot art'
   assert.equal(dot.dotBackgroundRel('bg_steve_shop.png'), 'backgrounds/dot/bg_steve_shop.webp');
   assert.equal(dot.dotBackgroundRel('bg_axe_lane.png'), null); // ミニゲームの当たり位置が絵に紐づく間は現行のまま
   assert.equal(dot.dotBackgroundRel('bg_dubai_street_night.png'), 'backgrounds/dot/bg_dubai_street_night.webp');
+  assert.equal(dot.dotBackgroundRel('bg_shishark.png'), 'backgrounds/dot/bg_shishark.webp');
   assert.equal(dot.dotBackgroundRel('bg_title.png'), null);
   assert.equal(dot.dotBackgroundRel(null), null);
 });
