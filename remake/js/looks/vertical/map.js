@@ -55,7 +55,7 @@ function readPins() {
       })),
       glyph: def?.glyph || [...name][0] || "・",
       area: def?.area || "",
-      cost: def?.cost && !pin.classList.contains("pin-locked") ? def.cost : 0,
+      cost: Number(pin.dataset.cost) || 0,
       x: parseFloat(pin.style.left) || 0,
       y: parseFloat(pin.style.top) || 0,
       speech: pin.getAttribute("aria-label") || name,

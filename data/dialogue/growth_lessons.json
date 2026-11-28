@@ -874,9 +874,11 @@
           "text": "神崎さん、教えてほしいことがあります。蒸らしのことで"
         },
         {
-          "speaker": "kumicho",
-          "face": "normal",
-          "text": "おう、あんちゃん。改まって、どうしやした"
+          "type": "condition",
+          "condition_type": "finale_seen",
+          "char_id": "kumicho",
+          "next_true": "after_cup",
+          "next_false": "before_cup"
         },
         {
           "speaker": "hajime",
@@ -951,6 +953,20 @@
         }
       ],
       "branches": {
+        "before_cup": [
+          {
+            "speaker": "kumicho",
+            "face": "normal",
+            "text": "おう、あんちゃん。改まって、どうしやした"
+          }
+        ],
+        "after_cup": [
+          {
+            "speaker": "kumicho",
+            "face": "normal",
+            "text": "おう、兄弟。改まって、どうしやした"
+          }
+        ],
         "zero_seen": [
           {
             "speaker": "hajime",

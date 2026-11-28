@@ -770,6 +770,36 @@
       "metadata": {
         "bg": "res://assets/backgrounds/bg_ch2_kumicho_entry.webp"
       },
+      "branches": {
+        "greeting_before_cup": [
+          {
+            "speaker": "kumicho",
+            "face": "normal",
+            "text": "おう、あんちゃん。東京へ発つって話は、聞いてやすぜ"
+          }
+        ],
+        "greeting_after_cup": [
+          {
+            "speaker": "kumicho",
+            "face": "normal",
+            "text": "おう、兄弟。東京へ発つって話は、聞いてやすぜ"
+          }
+        ],
+        "advice_before_cup": [
+          {
+            "speaker": "kumicho",
+            "face": "normal",
+            "text": "腕を見せるのは、そのあとでいい。あんちゃんなら、それで通りやす"
+          }
+        ],
+        "advice_after_cup": [
+          {
+            "speaker": "kumicho",
+            "face": "normal",
+            "text": "腕を見せるのは、そのあとでいい。兄弟なら、それで通りやす"
+          }
+        ]
+      },
       "lines": [
         {
           "speaker": "",
@@ -777,9 +807,11 @@
           "text": "神崎煙草店の暖簾をくぐると、神崎さんが炭の箱を棚へ戻していた。"
         },
         {
-          "speaker": "kumicho",
-          "face": "normal",
-          "text": "おう、あんちゃん。東京へ発つって話は、聞いてやすぜ"
+          "type": "condition",
+          "condition_type": "finale_seen",
+          "char_id": "kumicho",
+          "next_true": "greeting_after_cup",
+          "next_false": "greeting_before_cup"
         },
         {
           "speaker": "hajime",
@@ -817,9 +849,11 @@
           "text": "向こうの店に入ったら、まず店主に頭を下げなせえ。火の前じゃ、礼儀が先ですわ"
         },
         {
-          "speaker": "kumicho",
-          "face": "normal",
-          "text": "腕を見せるのは、そのあとでいい。あんちゃんなら、それで通りやす"
+          "type": "condition",
+          "condition_type": "finale_seen",
+          "char_id": "kumicho",
+          "next_true": "advice_after_cup",
+          "next_false": "advice_before_cup"
         },
         {
           "speaker": "hajime",
