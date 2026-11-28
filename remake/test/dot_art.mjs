@@ -14,7 +14,7 @@ const manifest = { portraitVariants: { new: {
 } } };
 const resolved = (folder, face, extra = {}) => ({ folder, face, style: 'new', rel: `sprites/x/${folder}_${face}.png`, h: .5, b: 0, ax: .5, aspect: .7, topOverhang: 0, ...extra });
 
-data.DB.manifest = { backgrounds: ['bg_street_day.png', 'bg_street_night.png', 'bg_steve_shop.png'], webp: [],
+data.DB.manifest = { backgrounds: ['bg_street_day.png', 'bg_street_night.png', 'bg_title.png'], webp: [],
   portraits: { tsumugi: { faces: ['normal', 'smile'], h: .8, b: 0, ax: .5, aspect: .75 } },
   portraitVariants: { new: { tsumugi: manifest.portraitVariants.new.tsumugi } } };
 data.DB.characters = { tsumugi: { spriteScale: .88, spriteScaleVariants: { new: .9 } } };
@@ -37,7 +37,7 @@ test('portrait and background switches work independently through data.js', () =
   assert.doesNotMatch(data.portraitInfo('tsumugi', 'smile', 'new').src, /\/dot\//);
   assert.equal(data.sceneBg('bg_street_day.png', 'day').url, 'img/backgrounds/dot/bg_street_day.webp');
   assert.equal(data.sceneBg('bg_street_day.png', 'night').url, 'img/backgrounds/dot/bg_street_night.webp');
-  assert.doesNotMatch(data.sceneBg('bg_steve_shop.png', 'day').url, /\/dot\//, 'places without dot art keep current art');
+  assert.doesNotMatch(data.sceneBg('bg_title.png', 'day').url, /\/dot\//, 'places without dot art keep current art');
   data.setDotArtSource(null);
   assert.doesNotMatch(data.sceneBg('bg_street_day.png', 'day').url, /\/dot\//);
 });
@@ -70,7 +70,7 @@ test('dot backgrounds cover listed places only, overcast uses the clear dot art'
   assert.equal(dot.dotBackgroundRel('bg_street_night.png'), 'backgrounds/dot/bg_street_night.webp');
   assert.equal(dot.dotBackgroundRel('bg_street_overcast_day.png'), 'backgrounds/dot/bg_street_day.webp');
   assert.equal(dot.dotBackgroundRel('bg_ramen_counter_night.png'), 'backgrounds/dot/bg_ramen_counter_night.webp');
-  assert.equal(dot.dotBackgroundRel('bg_steve_shop.png'), null);
+  assert.equal(dot.dotBackgroundRel('bg_steve_shop.png'), 'backgrounds/dot/bg_steve_shop.webp');
   assert.equal(dot.dotBackgroundRel('bg_axe_lane.png'), null); // ミニゲームの当たり位置が絵に紐づく間は現行のまま
   assert.equal(dot.dotBackgroundRel('bg_title.png'), null);
   assert.equal(dot.dotBackgroundRel(null), null);

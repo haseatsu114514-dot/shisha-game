@@ -27,7 +27,15 @@ const DOT_BACKGROUNDS_CH2 = [
   "bg_rojiura_cinema", "bg_rojiura_cinema_detective", "bg_rojiura_cinema_monster", "bg_rojiura_cinema_space", "bg_smoke_lab", "bg_smoke_lab_duel_day",
   "bg_station_walk_night", "bg_tokyo_benten_day", "bg_tokyo_benten_night", "bg_tokyo_park_day", "bg_tokyo_park_night", "bg_toosu_park_day", "bg_tournament_tokyo_day", "bg_tournament_yuzugaya_dusk",
 ];
-export const DOT_BACKGROUNDS = new Set([...DOT_BACKGROUNDS_CH1, ...DOT_BACKGROUNDS_CH2].map(name => `${name}.png`));
+// 第3章（東京駅・ホテル・各店・クラブ）
+const DOT_BACKGROUNDS_CH3 = [
+  "bg_ch3_hotel_night", "bg_ch3_saku_video", "bg_ch3_train_arrival", "bg_tokyo_station_day", "bg_tokyo_station_night", "bg_ageha_cafe_day",
+  "bg_ageha_room_night", "bg_ageha_shop", "bg_mukai_shop", "bg_mukai_shop_day", "bg_mukai_attic", "bg_mukai_backdoor_day",
+  "bg_mukai_backdoor_night", "bg_steve_shop", "bg_steve_shop_day", "bg_volk_shop", "bg_volk_shop_day", "bg_yohaku_shop",
+  "bg_yohaku_shop_day", "bg_longlong_shop", "bg_ryuji_shop", "bg_hideaway", "bg_club_seam", "bg_club_seam_entrance",
+  "bg_dj_red_room", "bg_fookah_tokyo",
+];
+export const DOT_BACKGROUNDS = new Set([...DOT_BACKGROUNDS_CH1, ...DOT_BACKGROUNDS_CH2, ...DOT_BACKGROUNDS_CH3].map(name => `${name}.png`));
 
 /**
  * 解決済みの立ち絵（resolvePortrait の結果）をドット絵へ差し替える。
