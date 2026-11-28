@@ -710,6 +710,18 @@ console.log("PASS: park day/night rotation, old saves, SAVE/LOAD and duplicate c
   for (const { scene: id, from } of HOME_CALLS) {
     const scene = byId[id];
     const lines = scene.lines.filter(line => line.type !== "sfx");
+    if (id === "ch3_home_call_kumicho_glasses") {
+      const index = lines.findIndex(line => line.type === "condition" && line.condition_type === "finale_seen");
+      assert(index >= 0, `${id}: the cup determines how Kanzaki addresses Hajime`);
+      const call = lines[index];
+      assert.equal(call.char_id, from);
+      const before = scene.branches[call.next_false];
+      assert.equal(before.length, 1);
+      assert.equal(before[0].speaker, from);
+      assert.match(before[0].text, /あんちゃん/);
+      assert.deepEqual(scene.branches[call.next_true], [{ ...before[0], text: before[0].text.replace("あんちゃん", "兄弟") }]);
+      lines.splice(index, 1, ...before);
+    }
     assert(lines.length >= 12, `${id}: a full scene, not a stub`);
     assert(lines.every(line => !line.type && typeof line.text === "string" && line.text.length > 0));
     assert.equal(scene.metadata, undefined, `${id}: no reward or background override`);

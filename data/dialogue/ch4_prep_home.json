@@ -246,6 +246,20 @@
         "bg": "res://assets/backgrounds/bg_ch2_kumicho_entry.webp"
       },
       "branches": {
+        "before_cup": [
+          {
+            "speaker": "kumicho",
+            "face": "normal",
+            "text": "おう、あんちゃん。今度は、ドバイだそうで"
+          }
+        ],
+        "after_cup": [
+          {
+            "speaker": "kumicho",
+            "face": "normal",
+            "text": "おう、兄弟。今度は、ドバイだそうで"
+          }
+        ],
         "bowed": [
           {
             "speaker": "kumicho",
@@ -266,9 +280,11 @@
           "text": "暖簾をくぐると、神崎さんがコンロの炭をトングで一つずつ返していた。"
         },
         {
-          "speaker": "kumicho",
-          "face": "normal",
-          "text": "おう、あんちゃん。今度は、ドバイだそうで"
+          "type": "condition",
+          "condition_type": "finale_seen",
+          "char_id": "kumicho",
+          "next_true": "after_cup",
+          "next_false": "before_cup"
         },
         {
           "speaker": "hajime",

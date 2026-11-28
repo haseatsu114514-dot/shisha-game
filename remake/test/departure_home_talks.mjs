@@ -103,7 +103,8 @@ for (const id of ADDED.flatMap(person => [`ch3_prep_${person}`, `ch4_prep_${pers
   const lines = [dialogue.lines, ...Object.values(dialogue.branches || {})].flat();
   assert(!/好き|恋人|付き合|デート|告白|彼女|彼氏/.test(text), `${id}: an everyday talk that does not move the romance`);
   // 1本 8〜12行（読む道筋ごと。分岐は片方だけ通る）
-  const path = dialogue.lines.filter(line => line.text).length;
+  const cupCalls = dialogue.lines.filter(line => line.type === "condition" && line.condition_type === "finale_seen");
+  const path = dialogue.lines.filter(line => line.text).length + cupCalls.length;
   assert(path >= 8 && path <= 12, `${id}: ${path} lines`);
   // 第3章の出発前は、はじめの味が遠い時期（ch3_prep_opening「無理に吸って確かめるな」）。誰も味の話をしない
   if (id.startsWith("ch3_")) assert(!/味/.test(text), `${id}: nobody talks about the taste before Tokyo`);
@@ -115,8 +116,20 @@ for (const id of ADDED.flatMap(person => [`ch3_prep_${person}`, `ch4_prep_${pers
   // 本心（inner）はひよりだけの演出
   assert(lines.every(line => !line.inner || line.speaker === "hiyori"), `${id}: inner is Hiyori's`);
   // 呼び名は characters.json の voice
-  const callsHajime = { tsumugi: "はじめさん", hiyori: "はじめくん", ageha: "ハジメっち", kumicho: "あんちゃん" }[person];
+  const callsHajime = { tsumugi: "はじめさん", hiyori: "はじめくん", ageha: "ハジメっち" }[person];
   if (callsHajime) assert(lines.some(line => line.speaker === person && line.text.includes(callsHajime)), `${id}: ${person} calls Hajime ${callsHajime}`);
+  if (person === "kumicho") {
+    assert.equal(cupCalls.length, id === "ch3_prep_kumicho" ? 2 : 1);
+    assert(!dialogue.lines.some(line => line.speaker === person && /あんちゃん|兄弟/.test(line.text)), id);
+    for (const call of cupCalls) {
+      assert.equal(call.char_id, person);
+      const before = dialogue.branches[call.next_false];
+      assert.equal(before.length, 1);
+      assert.equal(before[0].speaker, person);
+      assert.match(before[0].text, /あんちゃん/);
+      assert.deepEqual(dialogue.branches[call.next_true], [{ ...before[0], text: before[0].text.replace("あんちゃん", "兄弟") }]);
+    }
+  }
 }
 // 神崎が県大会の日に持ち点の表を見ていた話は第5章（ch2_kumicho_after_ch2）まで言わない。盃の喩えは「映画の話だ」でごまかす
 for (const id of ["ch3_prep_kumicho", "ch4_prep_kumicho"]) assert(!/持ち点|点数|表を見/.test(textOf(all[id])), id);
@@ -125,9 +138,10 @@ assert(/盃/.test(textOf(all.ch3_prep_kumicho)) && /映画の話だ/.test(textOf
 for (const id of ["ch3_prep_kuraudo", "ch4_prep_kuraudo"]) assert(!/健太|田中|笑顔|嘘|同士/.test(textOf(all[id])), id);
 // あげはの手の震え・前夜の点の話は、帰郷の再会（ch3_ageha_reunion）で本人が話す。第3章の出発前は約束の一台を帰郷まで残す
 assert(!/震え|点の話|前夜/.test(textOf(all.ch3_prep_ageha)) && /約束/.test(textOf(all.ch3_prep_ageha)));
-// 第4章の分岐は、第3章のその人の送り出し（クラウドはライブの夜も）を読んだかだけを見る
+// 第4章で第3章の話に触れる分岐は、その人の送り出し（クラウドはライブの夜も）の既読だけを見る。神崎の呼称は上で検査する。
 for (const person of ADDED) {
-  const flags = all[`ch4_prep_${person}`].lines.filter(line => line.type === "condition").map(line => line.flag);
+  const flags = all[`ch4_prep_${person}`].lines.filter(line => line.type === "condition"
+    && !(person === "kumicho" && line.condition_type === "finale_seen")).map(line => line.flag);
   const allowed = [`_talk_seen_ch3_prep_${person}`, ...(person === "kuraudo" ? ["_talk_seen_ch3_prep_kuraudo_live"] : [])];
   assert(flags.every(flag => allowed.includes(flag)), `ch4_prep_${person}: ${flags}`);
 }
@@ -138,13 +152,14 @@ assert(/顔/.test(all.ch4_prep_rio.branches.faces.map(line => line.text).join("\
 assert(talks.every(d => !/発つ前に、.+へ寄った/.test(d.lines[0].text || "")), "the openings are not one template");
 // 凛想が「吸ってる人の顔を見たことがない」と明かすのは固有会話 ch1_rio_fourth。読む前の分岐では理由を明かさない
 assert(!/見たことがない|見たことない/.test(all.ch3_prep_rio.branches.face_new.map(line => line.text).join("\n")), "ch3 Rio: the secret stays for ch1_rio_fourth");
-// 凛想の分岐は既存の記録だけを見る（新しい保存フラグを作らない）
+// 分岐は既存の記録だけを見る（新しい保存フラグを作らない）
 const conditions = talks.flatMap(d => [d.lines, ...Object.values(d.branches || {})].flat()).filter(line => line.type === "condition");
 for (const line of conditions) {
-  assert(["flag", "story_seen"].includes(line.condition_type), line.condition_type);
+  assert(["flag", "story_seen", "finale_seen"].includes(line.condition_type), line.condition_type);
   if (line.condition_type === "flag") assert(["_talk_seen_ch2_rio_taste", "_talk_seen_ch3_prep_rio", "_met_volk",
     ...ADDED.map(person => `_talk_seen_ch3_prep_${person}`), "_talk_seen_ch3_prep_kuraudo_live"].includes(line.flag), line.flag);
   if (line.condition_type === "story_seen") assert.equal(line.dialogue, "ch1_rio_fourth");
+  if (line.condition_type === "finale_seen") assert.equal(line.char_id, "kumicho");
 }
 
 // ---- ② アダム・みんと・凛想（実 spots.js） --------------------------------------------------

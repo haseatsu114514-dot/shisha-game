@@ -567,7 +567,7 @@
         { "speaker": "mashiro", "face": "normal", "text": "はじめくん、ここ、光るまで拭くとね" },
         { "speaker": "hajime", "face": "normal", "text": "あ、指が映ってる" },
         { "speaker": "mashiro", "face": "normal", "text": "うん。僕の指より、布の動きが速く見えるよぉ" },
-        { "speaker": "hajime", "face": "normal", "text": "そんなに速くは拭いてないですよね" },
+        { "speaker": "hajime", "face": "normal", "text": "そんなに速くは拭いてないよね" },
         { "speaker": "mashiro", "face": "smile", "text": "ふふ。もう拭けてるって、見てから分かった" }
       ]
     },
@@ -576,7 +576,7 @@
       "lines": [
         { "speaker": "", "face": "", "text": "mukaiの棚に、細い茶こしがかかっていた。" },
         { "speaker": "mashiro", "face": "normal", "text": "これ、穴の形が違うの。僕はこっちを先に取る" },
-        { "speaker": "hajime", "face": "normal", "text": "どうしてですか？" },
+        { "speaker": "hajime", "face": "normal", "text": "どうして？" },
         { "speaker": "mashiro", "face": "normal", "text": "ああ、取っ手が触りやすい。穴は今見たよ" },
         { "speaker": "hajime", "face": "normal", "text": "取る前に、手は分かってたんだ" },
         { "speaker": "mashiro", "face": "smile", "text": "うん。次もたぶん、同じのを取るよぉ" }
@@ -587,9 +587,9 @@
       "lines": [
         { "speaker": "", "face": "", "text": "裏口の戸の向こうで、てつこが伸びをした。" },
         { "speaker": "mashiro", "face": "normal", "text": "はじめくん、今の耳、見た？" },
-        { "speaker": "hajime", "face": "normal", "text": "動きましたね。扉の音かな" },
+        { "speaker": "hajime", "face": "normal", "text": "動いたね。扉の音かな" },
         { "speaker": "mashiro", "face": "normal", "text": "……湯が沸くときも、同じ方へ向くの" },
-        { "speaker": "hajime", "face": "normal", "text": "まだ音、聞こえませんけど" },
+        { "speaker": "hajime", "face": "normal", "text": "まだ音、聞こえないけど" },
         { "speaker": "mashiro", "face": "smile", "text": "僕も。てつこちゃんの耳を見てから、立つんだよぉ" }
       ]
     },
@@ -598,7 +598,7 @@
       "lines": [
         { "speaker": "", "face": "", "text": "ましろは空のカップを両手で引き寄せた。" },
         { "speaker": "mashiro", "face": "normal", "text": "紅茶のあと、匂いだけ残るでしょ" },
-        { "speaker": "hajime", "face": "normal", "text": "はい。底に顔を近づけると" },
+        { "speaker": "hajime", "face": "normal", "text": "うん。底に顔を近づけると" },
         { "speaker": "mashiro", "face": "normal", "text": "その時のカップが、僕はわりと好き" },
         { "speaker": "hajime", "face": "normal", "text": "ぬるくなってるのもいいな" },
         { "speaker": "mashiro", "face": "smile", "text": "うん。手が急がなくていいよぉ" }
@@ -609,9 +609,9 @@
       "lines": [
         { "speaker": "", "face": "", "text": "机の端に、茶の小さな缶が立っていた。" },
         { "speaker": "mashiro", "face": "normal", "text": "横に置くと転がるから、ここに立てたの" },
-        { "speaker": "hajime", "face": "normal", "text": "丸いラベルが、ちょうど顔の方を向いてますね" },
+        { "speaker": "hajime", "face": "normal", "text": "丸いラベルが、ちょうど顔の方を向いてるね" },
         { "speaker": "mashiro", "face": "normal", "text": "それで目が合うと、開けてみたくなるよぉ" },
-        { "speaker": "hajime", "face": "normal", "text": "今日は何の茶にします？" },
+        { "speaker": "hajime", "face": "normal", "text": "今日は何のお茶にする？" },
         { "speaker": "mashiro", "face": "smile", "text": "……この缶。今もこっちを向いてるから" }
       ]
     },
@@ -620,9 +620,9 @@
       "lines": [
         { "speaker": "", "face": "", "text": "ましろが、柔らかい布を折りたたんだ。" },
         { "speaker": "mashiro", "face": "normal", "text": "この布、裏はちょっと冷たいよぉ" },
-        { "speaker": "hajime", "face": "normal", "text": "本当だ。長く触ってると、同じになってきますね" },
+        { "speaker": "hajime", "face": "normal", "text": "本当だ。長く触ってると、同じになってくるね" },
         { "speaker": "mashiro", "face": "normal", "text": "うん。最初だけ分かるんだねぇ" },
-        { "speaker": "hajime", "face": "normal", "text": "机のどっちに置きます？" },
+        { "speaker": "hajime", "face": "normal", "text": "机のどっちに置く？" },
         { "speaker": "mashiro", "face": "smile", "text": "今日は冷たい方を上。次の人も触れるように" }
       ]
     },
@@ -631,7 +631,7 @@
       "lines": [
         { "speaker": "", "face": "", "text": "mukaiの裏口の光が、床を斜めに切った。" },
         { "speaker": "mashiro", "face": "normal", "text": "はじめくん、ここから見ると、床の木が明るいよ" },
-        { "speaker": "hajime", "face": "normal", "text": "……いつもより、節までよく見えますね" },
+        { "speaker": "hajime", "face": "normal", "text": "……いつもより、節までよく見えるね" },
         { "speaker": "mashiro", "face": "normal", "text": "てつこちゃんも見てる。あそこ、さっきまで暗かったの" },
         { "speaker": "hajime", "face": "normal", "text": "すぐ移動しそう" },
         { "speaker": "mashiro", "face": "smile", "text": "うん。光の方が先に動くから、しばらく見てるよぉ" }
@@ -642,9 +642,9 @@
       "lines": [
         { "speaker": "", "face": "", "text": "ましろは、窓辺の席でカップの向きを揃えた。" },
         { "speaker": "mashiro", "face": "normal", "text": "取っ手って、どっちへ向けたらいいかなぁ" },
-        { "speaker": "hajime", "face": "normal", "text": "俺は右です。ましろちゃんは？" },
+        { "speaker": "hajime", "face": "normal", "text": "俺は右かな。ましろちゃんは？" },
         { "speaker": "mashiro", "face": "normal", "text": "……両方の手を置いてから決めるよぉ" },
-        { "speaker": "hajime", "face": "normal", "text": "置いてみないと分からない日もありますね" },
+        { "speaker": "hajime", "face": "normal", "text": "置いてみないと分からない日もあるね" },
         { "speaker": "mashiro", "face": "smile", "text": "うん。空いてる方に、今度は缶も置こうかな" }
       ]
     }
