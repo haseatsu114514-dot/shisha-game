@@ -8,7 +8,7 @@ import { DB, portraitInfo } from "../../core/data.js";
 import { icon, mirrorBackground, textOf, cssUrl, placeOf } from "./frame.js";
 import { portraitStillUrl } from "./stills.js";
 import { FRAMES } from "../../vn/conversation-cutin.js";
-import { activeDialogueId } from "../../vn/engine.js";
+import { activeDialogueId, isActiveDialogueLine } from "../../vn/engine.js";
 
 const DEFAULT_ACC = "#c3b0ff";
 const CH1_PAKKI_DIALOGUES = new Set(["ch1_tournament_opening", "ch1_tournament_r1_end"]);
@@ -197,7 +197,10 @@ export function createTalkScene(frame) {
     const box = document.querySelector("#vn .vn-box");
     if (!box) return;
     // 上の絵: 背景と立ち絵（一枚絵の間は一枚絵だけ）
-    const url = mirrorBackground(bg, { dialogueId: activeDialogueId() });
+    const dialogueId = activeDialogueId();
+    // ROUND 2 で選手が審査席から下がる行だけ、舞台の四台を引きで見せる。
+    const wideTournamentStage = dialogueId === "tournament_craft_1_serve" && isActiveDialogueLine(0);
+    const url = mirrorBackground(bg, { dialogueId, wideTournamentStage });
     frame.setAmbient(url);
     syncCg();
     syncCutin();

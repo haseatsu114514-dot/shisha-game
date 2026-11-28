@@ -244,7 +244,7 @@ export function liveBackground() {
 }
 
 /** 背景の層を、縦の絵の場所へ写す（絵を覆う大きさに置き直す。店の台を重ねた SVG もそのまま写す）。 */
-export function mirrorBackground(host, { focusX = 50, focusY = 40, dialogueId = "" } = {}) {
+export function mirrorBackground(host, { focusX = 50, focusY = 40, dialogueId = "", wideTournamentStage = false } = {}) {
   const node = liveBackground();
   // 冒頭の2場面は背景画像ではなく、手元・煙・店内を重ねた舞台。
   if (node?.matches(".cold-open, .tonari-opening")) {
@@ -266,7 +266,7 @@ export function mirrorBackground(host, { focusX = 50, focusY = 40, dialogueId = 
   }
   const cs = node ? getComputedStyle(node) : null;
   const art = node?.querySelector(":scope > svg.scene-art");
-  const wideStage = node?.dataset.sceneBg === "bg_tournament_stage.png" && dialogueId === "ch1_tournament_opening";
+  const wideStage = node?.dataset.sceneBg === "bg_tournament_stage.png" && (dialogueId === "ch1_tournament_opening" || wideTournamentStage);
   const kemuriya = node?.dataset.sceneBg === "kemurikusa.png" && (dialogueId === "ch1_naru_first" || dialogueId === "ch1_naru_promise");
   const url = cssUrl(cs?.backgroundImage) || (wideStage ? art?.querySelector("image")?.getAttribute("href") || "" : "");
   const black = !node || node.classList.contains("black");
