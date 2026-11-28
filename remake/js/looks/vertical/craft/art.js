@@ -1,5 +1,5 @@
 // 縦試作と本編で共用する絵記号。
-import { pullRainbowGradient } from "../../../craft/art.js";
+import { PULL_DIAL_CELLS, pullHeatGradient, pullRainbowGradient, pullTargetStar } from "../../../craft/art.js";
 
 export const GENRES = {
   fruit: { name: "フルーティ", color: "#ff8f6b", icon: '<path d="M12 8.2c-1.7-1.3-4.7-1.1-6.1 1.1-1.6 2.5-.6 6.8 1.7 9.3 1.3 1.5 2.9 1.6 4.4.7 1.5.9 3.1.8 4.4-.7 2.3-2.5 3.3-6.8 1.7-9.3-1.4-2.2-4.4-2.4-6.1-1.1z" fill="currentColor"/><path d="M12 8.2c0-2.2 1-3.9 3.2-4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' },
@@ -45,24 +45,22 @@ export function meterHtml(
         `<stop offset="${offset}%" stop-color="${color}" stop-opacity="${opacity}"/>`).join("")}
     </linearGradient>`;
   };
-  const neutral = "#aeb4ca";
-  const zone = (name, start, from, to, end, [first, center, last], core) => {
-    const id = `vtc-pull-${name}`, coreId = `${id}-core`;
+  const heatId = "vtc-pull-heat";
+  const zone = (name, start, from, to, end, core) => {
+    const coreId = `vtc-pull-${name}-core`;
     return `<g data-zone="${name}">
-      <defs>${shade(id, start, end, [[0, first], [15, first], [50, center], [85, last], [100, last]])}
-        ${shade(coreId, from, to, [[12, core, 0], [42, core, .8], [58, core, .8], [88, core, 0]])}</defs>
-      <path class="z" fill="url(#${id})" d="${sector(start, end)}"/>
+      <defs>${shade(coreId, from, to, [[12, core, 0], [42, core, .45], [58, core, .45], [88, core, 0]])}</defs>
+      <path class="z" fill="url(#${heatId})" d="${sector(start, end)}"/>
       <path fill="url(#${coreId})" d="${sector(from, to)}"/>
     </g>`;
   };
   const dial = `
-    ${zone("down", 0, downFrom, downTo, downEnd, ["#438eff", "#75b5e7", neutral], "#e4f6ff")}
-    ${zone("keep", downEnd, keepFrom, keepTo, keepEnd, [neutral, "#d3cddd", neutral], "#fff")}
-    ${zone("up", keepEnd, upFrom, upTo, 1, [neutral, "#e99a6f", "#ff604a"], "#ffe6b2")}`;
-  // 目盛りは半円を等分する。吸い方・芯・虹の境界は本編の値で塗る。
-  const divisions = 19;
-  const lines = Array.from({ length: divisions - 1 }, (_, i) => {
-    const at = (i + 1) / divisions;
+    <defs>${pullHeatGradient(heatId, C - RO, C + RO)}</defs>
+    ${zone("down", 0, downFrom, downTo, downEnd, "#a5d8ff")}
+    ${zone("keep", downEnd, keepFrom, keepTo, keepEnd, "#cbb0ca")}
+    ${zone("up", keepEnd, upFrom, upTo, 1, "#ffca94")}`;
+  const lines = Array.from({ length: PULL_DIAL_CELLS - 1 }, (_, i) => {
+    const at = (i + 1) / PULL_DIAL_CELLS;
     return `M${point(at, RI)}L${point(at, RO)}`;
   }).join("");
   let guide = "", mark = "";
@@ -72,14 +70,11 @@ export function meterHtml(
     const id = "vtc-pull-rainbow";
     // 弧の両端を色の始点と終点にする。半円の端にある細い区間にも全色が入る。
     const gradient = pullRainbowGradient(id, [coords(from, middle), coords(to, middle)]);
-    const markRadius = Math.min(5.2, (to - from) * Math.PI * middle / 2 - .7);
     guide = `<defs>${gradient}</defs>
       <path class="vtc-pull-rainbow" fill="url(#${id})" d="${sector(from, to)}"/>`;
-    mark = `<g class="vtc-pull-target" transform="translate(${point((from + to) / 2, middle)})">
-        <circle class="vtc-pull-target-ring" r="${markRadius.toFixed(2)}"/><circle class="vtc-pull-target-dot" r="1.7"/>
-      </g>`;
+    mark = `<g class="vtc-pull-target" transform="translate(${point((from + to) / 2, middle)})">${pullTargetStar}</g>`;
   }
-  const label = "吸い出しのメーター" + (guide ? "。虹色の位置で針を止めると最適温に届く。丸印が狙い目" : "");
+  const label = "吸い出しのメーター" + (guide ? "。星のある目盛りで針を止めると最適温に届く" : "");
   return `<svg class="meter" viewBox="${meterViewBox}" role="img" aria-label="${label}">
     ${dial}${guide}
     <path class="vtc-pull-rim" fill="none" d="${sector(0, 1)}"/>

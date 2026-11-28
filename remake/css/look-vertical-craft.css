@@ -527,8 +527,6 @@
 /* 試作の針の軸 (100,100) は viewBox (-6,-2,212,112) のこの位置。帯の上で針の層だけを回す。 */
 .vtc-pull-pointer { transform-origin:50% 91.07142857%; will-change:transform; }
 .vtc-pull-dial :is(.vtc-pull-lines, .vtc-pull-rim) { stroke:#110c18; stroke-width:1; }
-.vtc-pull-target-ring { fill:#1c1426; stroke:#fff0be; stroke-width:1.4; }
-.vtc-pull-target-dot { fill:#fff5dc; }
 .vtc-pull-dial .needle path { fill:white; filter:drop-shadow(0 0 2px #ffc978); }
 .vtc-pull-actions button { color:white; font-size:calc(1.65 * var(--u)); }
 .vtc-pull-actions [data-test="vt-pull-stop"] { padding:calc(1.4 * var(--u)); align-content:center; gap:0; box-sizing:border-box; }
