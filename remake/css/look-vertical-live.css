@@ -46,6 +46,52 @@
 #stage[data-portrait-scene="reel"] .reel-night .rw-bubble {
   left: 50%; translate: -50% 0; max-width: 175px; white-space: normal; font-size: 12px;
 }
+#stage[data-portrait-scene="reel"] :is(.reel-widget, .rc-machine) .rw-machine::before {
+  z-index: 0;
+  background-image: url("../img/ui/pakki-slot/bezel-portrait.webp");
+}
+#stage[data-portrait-scene="reel"] :is(.rw-reel, .rc-reel) { z-index: 1; }
+#stage[data-portrait-scene="reel"] .rw-lever-arm {
+  right: calc(-13px * var(--slot-scale));
+  bottom: calc(9px * var(--slot-scale));
+  width: calc(21px * var(--slot-scale));
+  height: calc(52px * var(--slot-scale));
+  z-index: 3;
+  transform-origin: 43% 88%;
+  background: url("../img/ui/pakki-slot/lever-portrait.webp") center / contain no-repeat;
+}
+#stage[data-portrait-scene="reel"] .rw-lever-arm::before,
+#stage[data-portrait-scene="reel"] .rw-lever-arm::after,
+#stage[data-portrait-scene="reel"] .rw-lever-pivot { display: none; }
+#stage[data-portrait-scene="reel"] .lever-pull .rw-lever-arm { animation-name: rw-lever-portrait; }
+@keyframes rw-lever-portrait { 35% { transform: rotate(28deg); } }
+
+/* 揃え演出では筐体を一台だけ見せ、上下の文字を筐体の外に置く。 */
+#stage[data-portrait-scene="reel"] .reel-night:has(~ .reel-cutin.bonus) .reel-widget > :not(.rw-bubble) {
+  visibility: hidden;
+}
+#stage[data-portrait-scene="reel"] .reel-cutin.bonus .rc-board {
+  width: calc(100% - 56px);
+  z-index: 6;
+}
+#stage[data-portrait-scene="reel"] .rc-machine {
+  margin-inline: auto;
+  scale: 1.24;
+}
+#stage[data-portrait-scene="reel"] .rc-aim {
+  position: absolute;
+  inset: auto 0 calc(100% + 176px);
+  min-height: 0;
+  margin: 0;
+  font-size: 29px;
+  text-shadow: 0 2px 8px #090610;
+}
+#stage[data-portrait-scene="reel"] .rc-label {
+  position: absolute;
+  inset: calc(100% + 88px) 0 auto;
+  margin: 0;
+  font-size: 44px;
+}
 #stage[data-portrait-scene]:is([data-portrait-scene="equipment"],[data-portrait-scene="steam"]) .bench {
   position: absolute; inset: 0; width: auto; height: auto; display: grid;
   grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(180px, 26%) minmax(0,1fr); gap: 8px;
