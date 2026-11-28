@@ -399,6 +399,51 @@
           "speaker": "tsumugi",
           "face": "smile",
           "text": "捨てませんよ。ここまでの色も、ぜんぶ、私なので"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "彼女が画面の線を指でなぞって、そのまま顔を上げた。思ったより、近かった。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……はじめさん。お願いが、一つだけあります"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "うん。何でも言って"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "smile",
+          "text": "……キス、しても、いいですか。こういうのは描いたことがなくて、下書きがないんですけど"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "下書きなしで、いこう"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "おでこが触れそうな距離で、彼女のほうが先に目を閉じた。唇が触れて、すぐに離れる。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "テーブルの上で、新しい画面の細い線が、うすく光っていた。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "smile",
+          "text": "……線、はみ出しました。……消しません"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "消さなくていいよ"
         }
       ]
     },
@@ -818,6 +863,41 @@
           "speaker": "minto",
           "face": "ura_smile",
           "text": "ん……二人で作ろう。ミントの量は、私が決めるからね"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "クッションに背中を預けたまま見上げると、栞さんの顔が思ったより近かった。"
+        },
+        {
+          "speaker": "minto",
+          "face": "ura_normal",
+          "text": "……はじめくん。今、お化粧してないから、あんまり近くで見ないでね"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "見たいです。ずっと見てたい"
+        },
+        {
+          "speaker": "minto",
+          "face": "ura_smug",
+          "text": "……生意気。七つも下のくせに"
+        },
+        {
+          "speaker": "minto",
+          "face": "ura_smile",
+          "text": "一回だけ。お店のみんとじゃなくて、栞のぶん。……目、閉じて"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "言われたとおりに目を閉じる。唇が触れた。静かな、短い間だった。ミントの香りが、ほんの少しだけ残った。"
+        },
+        {
+          "speaker": "minto",
+          "face": "ura_smile",
+          "text": "……これは、お店では売らないやつ"
         }
       ]
     },
@@ -1626,6 +1706,46 @@
           "speaker": "",
           "face": "",
           "text": "やわらかい顔のまま、あげはは肩に頭を乗せた。今日は、写真を撮らなかった。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "肩の上で、あげはの呼吸がゆっくりになる。それから、ふっと止まった。"
+        },
+        {
+          "speaker": "ageha",
+          "face": "serious",
+          "text": "……ねえ、ハジメっち。ちょっとだけ、顔上げていい？ 心臓、また勝手にうるさいんだけど"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "どうぞ。俺も、似たようなもんだよ"
+        },
+        {
+          "speaker": "ageha",
+          "face": "normal",
+          "text": "……今から、撮れないやつ、してもいい？"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "撮らなくていいなら、いつでも"
+        },
+        {
+          "speaker": "ageha",
+          "face": "smile",
+          "text": "うち、手ふるえてるわ。笑わないでよ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "震える指を握ると、震えがひとつ、止まった。唇が触れる。短くて、静かな間だった。"
+        },
+        {
+          "speaker": "ageha",
+          "face": "normal",
+          "text": "……はー。保存できないじゃん。……ずっと覚えとくしかないやつ"
         }
       ]
     },
@@ -2687,6 +2807,57 @@
           "speaker": "",
           "face": "",
           "text": "ひよりさんの手を握ると、小さく笑い声がした。肩の上の重みは、五分を過ぎても離れなかった。"
+        },
+        {
+          "speaker": "hiyori",
+          "face": "normal",
+          "text": "……あのね。五分、過ぎてる。延滞、ちゃんと自己申告します"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ひよりさんがゆっくり身を起こした。後ろへ手をやって、ポニーテールのゴムを外す。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "髪が肩へほどけて落ちた。会社の誰も知らない、休憩室の髪だった。"
+        },
+        {
+          "speaker": "hiyori",
+          "face": "love_blush",
+          "text": "……職場ではね、絶対ほどかないの。ほどくと、ちゃんと儚いほうの顔になっちゃうから",
+          "inner": "今、顔、見られてる"
+        },
+        {
+          "speaker": "hiyori",
+          "face": "smile",
+          "text": "でも今日は、半透明じゃなくて、ここにいるほうで"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "ほどいた髪も、似合ってます。見られて、得した気分です"
+        },
+        {
+          "speaker": "hiyori",
+          "face": "love_blush",
+          "text": "……そういうの、ずるい。閉店後に言うやつじゃない"
+        },
+        {
+          "speaker": "hiyori",
+          "face": "normal",
+          "text": "……捕まえててって言ったでしょ。今度は、肩じゃなくて、こっち"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "顔が近づく。唇が触れて、静かに離れた。ほどけた髪が、頬をかすめた。"
+        },
+        {
+          "speaker": "hiyori",
+          "face": "smile",
+          "text": "……閉店、延長です"
         }
       ]
     },
@@ -3015,7 +3186,7 @@
           "speaker": "samechan",
           "face": "smile",
           "beat": 600,
-          "text": "……はじめさんが、好きです。面白い話ができない日も、隣にいてほしい"
+          "text": "……はじめくんが、好きです。面白い話ができない日も、隣にいてほしい"
         },
         {
           "speaker": "",
@@ -3071,6 +3242,36 @@
           "speaker": "samechan",
           "face": "surprise",
           "text": "……今のは、ずるいのじゃ"
+        },
+        {
+          "speaker": "samechan",
+          "face": "normal",
+          "text": "……ずるついでに、もう一つ。一度しか言わぬから、よく聞くのじゃぞ"
+        },
+        {
+          "speaker": "samechan",
+          "face": "smile",
+          "text": "……はじめ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "呼び捨ての二文字は、コロちゃんではなく、彼女自身の声だった。言い終えた耳が、赤くなっていた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "……今の、しまっておきます。大事に"
+        },
+        {
+          "speaker": "samechan",
+          "face": "surprise",
+          "text": "蒸し返すでない。次からは、いつもの呼び方に戻すのじゃ。節目の一度だけ、特別なのじゃ"
+        },
+        {
+          "speaker": "samechan",
+          "face": "smile",
+          "text": "……取っておくのじゃぞ"
         }
       ]
     },

@@ -80,6 +80,9 @@ const STILLS = [
   ["cg_ch5_tsumugi_sendoff", "new", "つむぎ・いってらっしゃい", "ch5_main", "ch5_match_day_arrival", { fresh: true, at: "表へ出ると、店先の黒板の前に" }],
   ["cg_noor_confession", "new", "ヌール・告白", "confession", "confession_noor_accept", { fresh: true, at: "小指が、今度は迷わずに絡んだ" }],
   ["cg_hiyori_lover_shoulder", "new", "ひより・肩を五分", "lover_events", "lover_hiyori_lv5", { fresh: true, at: "肩に、ひよりさんの頭の重みが乗った" }],
+  // ── 恋人Lv5のドキドキ強化（romance-doki。本編の台本にはまだ show_cg を入れていない。絵は asset_sources/romance-doki-20261129/） ──
+  ["cg_samechan_lover_name", "new", "サメちゃん・一度きりの「はじめ」", "lover_events", "lover_samechan_lv5", { fresh: true, at: "……ずるついでに", n: 6 }],
+  ["cg_ageha_lover_no_photo", "new", "あげは・撮れないやつ", "lover_events", "lover_ageha_lv5", { fresh: true, at: "……今から、撮れないやつ", n: 5 }],
   ["cg_minto_epilogue", "new", "栞・後日談", "ending", "epilogue_minto", { fresh: true, at: "味見用の皿を受け取ると" }],
   ["cg_tsumugi_epilogue", "new", "つむぎ・後日談", "ending", "epilogue_tsumugi", { fresh: true, at: "閉じたスケッチブックの上に" }],
   ["cg_rio_epilogue", "new", "凛想・後日談", "ending", "epilogue_rio", { fresh: true, at: "ショールームを閉めたあと" }],

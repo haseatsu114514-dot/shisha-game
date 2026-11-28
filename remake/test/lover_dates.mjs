@@ -143,7 +143,7 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
   const width = s => [...s].reduce((n, c) => n + (c.charCodeAt(0) < 128 ? 0.5 : 1), 0);
   for (const id of ids) {
     const topics = data.dates[id].topics;
-    assert.equal(topics?.length, 5, `${id}: five extra date topics`);
+    assert.equal(topics?.length, 6, `${id}: six extra date topics (6th = ドキドキ話題, 恋愛の甘さ強化)`);
     const seen = new Set();
     for (const topic of topics) {
       for (const field of ["mid", "close"]) assert.ok(topic[field]?.face && topic[field]?.text, `${id}: topic ${field}`);
@@ -158,14 +158,14 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
       assert.ok(!("arrive" in topic), `${id}: the arrival line stays the same`);
       seen.add(topic.mid.text);
     }
-    assert.equal(seen.size, 5, `${id}: every topic is different`);
-    // 読み終えるたびに一つ進み、6回で一周する。元の台本の arrive はいつも同じ
+    assert.equal(seen.size, 6, `${id}: every topic is different`);
+    // 読み終えるたびに一つ進み、7回で一周する。元の台本の arrive はいつも同じ
     const value = { flags: {} };
     const mids = [];
-    for (let n = 0; n < 7; n++) { const sc = dateTopic(id, value); mids.push(sc.mid.text); assert.equal(sc.arrive.text, data.dates[id].arrive.text); advanceDateTopic(id, value); }
-    assert.equal(new Set(mids.slice(0, 6)).size, 6, `${id}: six different conversations in a row`);
-    assert.equal(mids[6], mids[0], `${id}: then the cycle starts again`);
-    assert.equal(value.flags[dateTopicFlag(id)], 7);
+    for (let n = 0; n < 8; n++) { const sc = dateTopic(id, value); mids.push(sc.mid.text); assert.equal(sc.arrive.text, data.dates[id].arrive.text); advanceDateTopic(id, value); }
+    assert.equal(new Set(mids.slice(0, 7)).size, 7, `${id}: seven different conversations in a row`);
+    assert.equal(mids[7], mids[0], `${id}: then the cycle starts again`);
+    assert.equal(value.flags[dateTopicFlag(id)], 8);
     // 壊れた記録は最初の話題として読む
     assert.equal(dateTopic(id, { flags: { [dateTopicFlag(id)]: "x" } }).mid.text, data.dates[id].mid.text);
   }
@@ -173,5 +173,30 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
   assert.doesNotMatch(mashiroTopics, /わたし|私|はじめさん/, "Mashiro's topics keep her voice");
   assert.match(readFileSync(new URL("../js/daily/romance.js", import.meta.url), "utf8"), /if \(state !== owner \|\| !result \|\| result\.cancelled\) return false;\s*state\.lastDate\[id\] = state\.day;\s*advanceDateTopic\(id\)/);
   assert.match(readFileSync(new URL("../js/daily/samechan-date.js", import.meta.url), "utf8"), /advanceDateTopic\("samechan"\)/);
-  console.log("OK: date topics rotate through six conversations per lover (#4030)");
+  console.log("OK: date topics rotate through seven conversations per lover (#4030)");
+}
+
+// ---- 恋人Lv5の節目（ドキドキ強化）: 初キスは各ヒロイン一度きり／サメちゃんの「はじめ」は一度だけ／ひよりの髪ほどき ----
+{
+  const text = id => sceneText(milestones.find(scene => scene.dialogue_id === `lover_${id}_lv5`));
+  const kissWord = /キス|唇が触れ/;
+  for (const id of ["tsumugi", "minto", "rio", "ageha", "hiyori", "mashiro", "samechan", "noor"]) {
+    assert.match(text(id), kissWord, `${id} Lv5: first kiss`);
+    // 初キスはLv5が最初。Lv1〜4に前倒ししない（ヌールLv1の「唇の動き」は数える仕草なので除く）
+    for (let level = 1; level <= 4; level++) {
+      const early = sceneText(milestones.find(scene => scene.dialogue_id === `lover_${id}_lv${level}`));
+      assert.doesNotMatch(early, /キス|唇が触れ/, `${id} Lv${level}: no kiss before Lv5`);
+    }
+    // 直接的な描写はしない
+    assert.doesNotMatch(text(id), /舌|吐息|服を|脱/, `${id} Lv5: kiss stays quiet`);
+  }
+  const lvTexts = id => [1, 2, 3, 4, 5].map(level => milestones.find(scene => scene.dialogue_id === `lover_${id}_lv${level}`)).flatMap(scene => scene.lines.filter(line => line.speaker === id).map(line => line.text));
+  const bare = lvTexts("samechan").filter(line => /はじめ(?![くさ])/.test(line));
+  assert.equal(bare.length, 1, "samechan says 「はじめ」 exactly once across Lv1-5");
+  assert.ok(/はじめ(?![くさ])/.test(milestones.find(scene => scene.dialogue_id === "lover_samechan_lv5").lines.filter(line => line.speaker === "samechan").map(line => line.text).join("\n")), "samechan 「はじめ」 is in Lv5");
+  assert.doesNotMatch(text("samechan"), /はじめさん/, "samechan keeps はじめくん before the marked moment");
+  assert.match(text("hiyori"), /ポニーテールのゴムを外す/);
+  assert.match(text("hiyori"), /ほどけて落ち/);
+  assert.ok(!milestones.find(scene => scene.dialogue_id === "lover_hiyori_lv5").lines.some(line => line.type === "show_cg"), "hiyori hair-down is text only");
+  console.log("OK: Lv5 milestones: one quiet first kiss each, samechan's single はじめ, hiyori's hair-down (text only)");
 }
