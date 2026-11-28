@@ -1708,6 +1708,7 @@ await suite("look_vertical", async (check) => {
 
   await check("standing-portrait-size-is-the-same-solo-and-paired", async (page) => {
     // 縦の会話では、同じ人の大きさ・足元が1人のときと2人のときで同じこと（2026-11-29 オーナー「サイズを変えないで」）。
+    // 身長差は spriteScale の 1.0 からのずれの約6割（「6割くらいに縮めて」）。
     const play = (ids, tag) => page.evaluate(async ({ ids, tag }) => {
       const core = await import("./js/core/state.js");
       const { DB } = await import("./js/core/data.js");
@@ -1733,11 +1734,23 @@ await suite("look_vertical", async (check) => {
       }, ids.length, { timeout: 20000 });
       await page.waitForTimeout(550);
     };
-    const measure = (id) => page.evaluate((id) => {
+    const measure = (id) => page.evaluate(async (id) => {
       const img = document.querySelector(`.vt-actors img.vt-actor[data-id="${id}"]`);
-      const pic = document.querySelector(".vt-pic")?.getBoundingClientRect();
-      if (!img || !pic) return null;
-      return { height: parseFloat(img.style.height), top: parseFloat(img.style.top), left: parseFloat(img.style.left) };
+      const host = document.querySelector(".vt-actors");
+      if (!img || !host) return null;
+      const { portraitInfo } = await import("./js/core/data.js");
+      const info = portraitInfo(id, "normal") || {};
+      const c = { h: info.h || 0.9, b: info.b ?? 0.05, scale: info.scale || 1 };
+      const h = host.clientHeight;
+      const body = h * 1.18, feet = h * 1.38;
+      const compressed = 1 + (c.scale - 1) * 0.6;
+      const expectedH = body * compressed / c.h;
+      const expectedTop = (feet - body * compressed) - (1 - c.b - c.h) * expectedH;
+      const fullH = body * c.scale / c.h;
+      return {
+        height: parseFloat(img.style.height), top: parseFloat(img.style.top), left: parseFloat(img.style.left),
+        expectedH, expectedTop, fullH, rawScale: c.scale,
+      };
     }, id);
     const cases = [
       { id: "minto", partner: "hajime" },
@@ -1758,6 +1771,12 @@ await suite("look_vertical", async (check) => {
       assert.ok(Math.abs(solo.height - pair.height) <= 0.5, `${id}: height changed solo→pair ${JSON.stringify({ solo, pair })}`);
       assert.ok(Math.abs(solo.top - pair.top) <= 0.5, `${id}: foot line (style.top) changed solo→pair ${JSON.stringify({ solo, pair })}`);
       assert.ok(Math.abs(solo.left - pair.left) > 1, `${id}: expected horizontal shift when a partner appears ${JSON.stringify({ solo, pair })}`);
+      // 縦の身長差は spriteScale のずれの約6割（2026-11-29「6割くらいに縮めて」）。1人でも2人でも同じ式。
+      assert.ok(Math.abs(solo.height - solo.expectedH) <= 0.5, `${id}: height is not 60% compression ${JSON.stringify(solo)}`);
+      assert.ok(Math.abs(solo.top - solo.expectedTop) <= 0.5, `${id}: top is not 60% compression ${JSON.stringify(solo)}`);
+      if (Math.abs(solo.rawScale - 1) >= 0.04) {
+        assert.ok(Math.abs(solo.height - solo.fullH) > 1, `${id}: expected compressed height to differ from full spriteScale ${JSON.stringify(solo)}`);
+      }
     }
   }, { ...TALL, pageEntry: entry });
 }, { acknowledgeGrowth: false }); // 盤を自分で操作する（成長のお知らせを自動で閉じる仕組みは、開いた盤をすぐ閉じてしまう）

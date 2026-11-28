@@ -79,8 +79,9 @@ export function createTalkScene(frame) {
     castSig = sig;
     if (!w || !h) return speaking;
     const pair = imgs.length >= 2;
-    // 大きさは1人でも2人でも同じ（2026-11-29 オーナー「身長差を全部出して、サイズを変えないで」）。
-    // 基準: はじめ（spriteScale 1.0＝172cm）の本体の高さを絵の場所の 1.18 倍、足元を 1.38 倍の位置（2026-11-29 オーナー「もう少し大きくして」。1人の旧基準 1.3 と2人の旧基準 1.08 の間）。
+    // 大きさは1人でも2人でも同じ（2026-11-29 オーナー「サイズを変えないで」）。
+    // 基準: はじめ（spriteScale 1.0＝172cm）の本体の高さを絵の場所の 1.18 倍、足元を 1.38 倍の位置。
+    // 身長差は spriteScale の 1.0 からのずれの約6割だけ出す（2026-11-29「縦画面は身長差を6割くらいに縮めて」。effective = 1 + (spriteScale - 1) * 0.6）。
     // 相手が入ったり出たりしても大きさ・足元は動かず、左右の位置だけ変わる。第1章の連絡先交換・初回接客も同じ大きさのまま、
     // 横位置だけ少し内へ寄せて両端の腕を残す。背の高い人の頭が切れても、場面ごとに縮めない。
     const partner = CH1_TONARI_PAIR.get(dialogue);
@@ -96,7 +97,7 @@ export function createTalkScene(frame) {
       const info = portraitInfo(id, source.dataset.face || "normal") || {};
       const c = { h: info.h || 0.9, b: info.b ?? 0.05, ax: info.ax ?? 0.5, scale: info.scale || 1 };
       const aspect = source.naturalWidth / source.naturalHeight || 896 / 1200;
-      const scale = c.scale;
+      const scale = 1 + (c.scale - 1) * 0.6;
       // 煙の頭が人より広く、顔が低い。開会と準備のアナウンスでは高さを抑え、目と口をテロップの上へ（1人でも2人でも同じ大きさ）。
       const pakki = id === "pakki" && CH1_PAKKI_DIALOGUES.has(dialogue);
       const imgH = pakki ? Math.min(h * 0.64, w * 0.84) : body * scale / c.h;
