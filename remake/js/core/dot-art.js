@@ -35,7 +35,14 @@ const DOT_BACKGROUNDS_CH3 = [
   "bg_yohaku_shop_day", "bg_longlong_shop", "bg_ryuji_shop", "bg_hideaway", "bg_club_seam", "bg_club_seam_entrance",
   "bg_dj_red_room", "bg_fookah_tokyo",
 ];
-export const DOT_BACKGROUNDS = new Set([...DOT_BACKGROUNDS_CH1, ...DOT_BACKGROUNDS_CH2, ...DOT_BACKGROUNDS_CH3].map(name => `${name}.png`));
+// 第4章（ドバイ）
+const DOT_BACKGROUNDS_CH4 = [
+  "bg_dubai_airport_day", "bg_dubai_alley_cafe_night", "bg_dubai_cafe_day", "bg_dubai_cafe_salim_day",
+  "bg_dubai_camel_track_morning", "bg_dubai_dunes_day", "bg_dubai_dunes_dusk", "bg_dubai_festa",
+  "bg_dubai_grand_smoke_stage", "bg_dubai_inn_day", "bg_dubai_inn_night", "bg_dubai_sheikh_residence",
+  "bg_dubai_souq_day", "bg_dubai_street_night", "bg_fookah_dubai", "bg_tournament_dubai_dusk",
+];
+export const DOT_BACKGROUNDS = new Set([...DOT_BACKGROUNDS_CH1, ...DOT_BACKGROUNDS_CH2, ...DOT_BACKGROUNDS_CH3, ...DOT_BACKGROUNDS_CH4].map(name => `${name}.png`));
 
 /**
  * 解決済みの立ち絵（resolvePortrait の結果）をドット絵へ差し替える。
