@@ -9,7 +9,7 @@
 // 第2〜5章の日常（朝の小窓・地図・駅から隣町・場面カード・東京の地図の小窓・第5章の地図）も縦の外枠のまま。
 // 自動操作のブラウザの既定は旧版なので ?look=vertical を付けて選ぶ。
 import assert from "node:assert/strict";
-import { suite, baseURL, assertFits as assertControlsFit } from "./support.mjs";
+import { suite, baseURL } from "./support.mjs";
 import { arm, seedChapterTwoDaily, seedChapterThree, seedChapterFive } from "./look_chapter_seeds.mjs";
 
 const t = (id) => `[data-test="${id}"]`;
@@ -1184,31 +1184,26 @@ await suite("look_vertical", async (check) => {
     (await import(module))[fn](cs).then(() => { window.vtStepDone = true; }, (error) => { window.vtCraftError = String(error.stack || error); });
   }, { module, fn, mode, setup });
   await check("first-steam-dodge-guide-fits-in-portrait", async (page) => {
-    await page.evaluate(async () => {
-      const { newGame } = await import("./js/core/state.js");
-      const { clearScreen } = await import("./js/core/ui.js");
-      const { newSession, openBench } = await import("./js/craft/session.js");
-      const { runSteamDodge } = await import("./js/craft/steam.js");
-      const { TUTORIAL_STEPS } = await import("./js/chapters/ch1.js");
-      Object.assign(newGame(), { phase: "daily", chapter: 1, day: 1, slot: 0 });
-      clearScreen();
-      const cs = newSession("tutorial");
-      cs.steamSeconds = 300;
-      await openBench(cs, { steps: TUTORIAL_STEPS }).ready;
-      void runSteamDodge(cs);
+    await waitScene(page, "title");
+    await runCraftStep(page, {
+      module: "./js/craft/steam.js", fn: "runSteamDodge", setup: { steamSeconds: 300 },
     });
-    const stage = page.locator('#stage[data-portrait-scene="steam"]');
-    const guide = stage.locator(".bench-guide[open] .bench-guide-tip");
-    const close = guide.locator(t("bench-guide-close"));
-    await close.waitFor();
-    await assertControlsFit(page, `.bench-guide-tip, ${t("bench-guide-close")}`);
-    const panel = await guide.boundingBox(), frame = await stage.boundingBox();
-    assert(panel.width >= frame.width * 0.9, "The guide uses the portrait stage width");
-    assert(Math.abs(panel.x + panel.width / 2 - (frame.x + frame.width / 2)) <= 1, "The guide is centered");
-    assert.equal(await stage.locator(t("steam-clock")).textContent(), "05:00");
+    const shell = page.locator(`${t("vt-craft")}[data-step="dodge"]`);
+    const guide = shell.locator(t("vt-craft-tut"));
+    const close = guide.locator(t("vt-craft-tut-go"));
+    await guide.waitFor();
+    await expectSpot(page, { index: 1, count: 2, target: t("dodge-pad"), say: "ハートは画面やスティックのドラッグで動かせる" });
+    await nextSpot(page);
+    await expectSpot(page, { index: 2, count: 2, target: t("dodge-refresh"), say: "雑念が迫ったらリフレッシュだ", last: true });
+    const button = await close.boundingBox(), frame = await shell.boundingBox();
+    assert(button && frame && button.x >= frame.x && button.y >= frame.y
+      && button.x + button.width <= frame.x + frame.width && button.y + button.height <= frame.y + frame.height,
+    "The button to close the guide fits in the portrait screen");
+    assert.equal(await shell.locator(t("steam-clock")).textContent(), "05:00");
     await close.tap();
+    await guide.waitFor({ state: "hidden" });
     await page.waitForFunction(() => document.querySelector(".bench").dataset.helpPaused === "false");
-    assert.equal(await stage.locator(".bench-panel").evaluate(node => node.inert), false);
+    assert.equal(await page.locator("#screen .bench-panel").evaluate(node => node.inert), false);
   }, { ...TALL, pageEntry: entry, pageReadySelector: t("vt-title-new") });
   async function rotateBench(page) {
     await page.setViewportSize({ width: 844, height: 390 });
@@ -1896,12 +1891,8 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("vt-craft-tut-go")).tap();
     await page.waitForFunction(() => !document.querySelector("#screen .bench .bench-guide").open);
     await page.locator(t("vt-craft-tut")).waitFor({ state: "hidden" });
-    await page.locator(t("vt-heat-coal-0")).waitFor();
-    // 説明の間は外枠がまだ焼いていない炭を置いている。本編が炭を出し、外枠がそれを写すまで待つ
-    await page.waitForFunction(() => {
-      const live = document.querySelectorAll("#screen .heat .stove .coal").length;
-      return live > 0 && document.querySelectorAll(".vtc-coal").length === live;
-    });
+    // 説明中の仮の炭が消え、本編の炭を写したコンロに火が入るまで待つ。
+    await page.locator(".vtc-stove.on .vtc-coal").first().waitFor({ timeout: 15000 });
     const first = await page.evaluate(() => ({
       shell: document.querySelectorAll(".vtc-coal").length, live: document.querySelectorAll("#screen .heat .stove .coal").length,
       stove: document.querySelector(".vtc-stove > img").getAttribute("src"), hero: document.querySelector(".vtc-coal-hero > img").getAttribute("src"),
@@ -1911,9 +1902,8 @@ await suite("look_vertical", async (check) => {
     assert(first.stove.endsWith("img/ui/vertical-craft/ui-stove-zoom.webp") && first.hero.endsWith("img/ui/vertical-craft/craft-coal-hajime.webp"), JSON.stringify(first));
     assert.equal(first.now, "heat");
     assert.equal(first.coach, "全面が赤くなったら取れ");
-    // 数え終わるとコンロが点き、炭が焼けていく（外枠の炭の焼け具合は本編の炭と同じ）
+    // 炭が焼けていく（外枠の炭の焼け具合は本編の炭と同じ）
     await page.waitForFunction(() => document.querySelector("#screen .heat")?.getAttribute("aria-busy") === "false", null, { timeout: 15000 });
-    await page.waitForFunction(() => document.querySelector(".vtc-stove").classList.contains("on"));
     await page.waitForTimeout(500);
     const burn = await page.evaluate(() => [...document.querySelectorAll("#screen .heat .stove .coal")].map((live, i) => [
       Number(live.style.getPropertyValue("--red")), Number(document.querySelector(`[data-test="vt-heat-coal-${i}"]`).style.getPropertyValue("--red"))]));
