@@ -1018,6 +1018,17 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual(view.cards, ["fluffy", "normal", "firm"]);
     assert.equal(view.pressed, "normal");
     assert(view.bowl.endsWith("img/ui/vertical-craft/ui-bowl-normal.webp"), view.bowl);
+    // 詰め方の画面では温度計を出さず、空いた分でハガルを中央へ置く（加熱・蒸らしの温度計はそのまま）
+    const packLayout = await page.evaluate(() => {
+      const thermo = document.querySelector('[data-test="vt-craft-thermo"]');
+      const bowl = document.querySelector('[data-test="vt-pack-bowl"]');
+      const pic = bowl?.closest(".vtc-pic") || bowl?.parentElement;
+      const br = bowl.getBoundingClientRect(), pr = pic.getBoundingClientRect();
+      return { thermoHidden: !thermo || thermo.hidden || getComputedStyle(thermo).display === "none",
+        bowlCenterX: br.x + br.width / 2, picCenterX: pr.x + pr.width / 2 };
+    });
+    assert.equal(packLayout.thermoHidden, true, "thermometer stays hidden on the packing screen");
+    assert(Math.abs(packLayout.bowlCenterX - packLayout.picCenterX) <= 8, JSON.stringify(packLayout));
     // 札を押すと本編の選択肢が替わり、器の絵と説明も替わる
     await page.locator(t("vt-pack-card-fluffy")).tap();
     await page.waitForFunction(() => document.querySelector('#screen [data-test="opt-fluffy"]').getAttribute("aria-pressed") === "true");
