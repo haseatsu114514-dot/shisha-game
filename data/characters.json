@@ -5,6 +5,7 @@
     "name": "はじめ / 逢縁 はじめ（あいえん はじめ）",
     "role": "protagonist",
     "age": 22,
+    "height_cm": 172,
     "nationality": "Japan",
     "affiliation": "tonari（地元店）",
     "play_style": "「素直さ」",
@@ -40,6 +41,7 @@
     "name": "スミさん / 炭吉 丈一郎（すみよし じょういちろう）",
     "role": "mentor",
     "age": 46,
+    "height_cm": 182,
     "nationality": "Japan",
     "affiliation": "tonari（地元店）",
     "play_style": "「基本に忠実、かつ自由」",
@@ -77,6 +79,7 @@
     "name": "鳴切 亮太（なるぎれ りょうた / なる）",
     "role": "rival_ch1",
     "age": 23,
+    "height_cm": 176,
     "nationality": "Japan",
     "affiliation": "KEMURIYA",
     "play_style": "「甘さ（お菓子系）の追求」と「誠実な理論」",
@@ -101,6 +104,9 @@
       "face": "smile",
       "color": "#f0d8a0",
       "motion": "sharp"
+    },
+    "spriteScaleVariants": {
+      "new": 0.993
     }
   },
   {
@@ -110,6 +116,7 @@
     "name": "アダム / 吾妻 大夢（あづま だいむ）",
     "role": "rival_ch1",
     "age": 28,
+    "height_cm": 178,
     "nationality": "Japan",
     "affiliation": "EDEN",
     "play_style": "「ダブルアップル特化」",
@@ -126,7 +133,7 @@
       "28-year-old Japanese male, eccentric but lovable expression, stylish Eden shop outfit, surrounded by red and green apples and anise props, performing grandly while preparing a shisha bowl. Hair is green-apple green on HIS OWN LEFT and red-apple red on HIS OWN RIGHT: in a front-facing view SCREEN LEFT is red and SCREEN RIGHT is green. Keep those anatomical sides when he turns or appears in profile; do not divide a side view into arbitrary screen halves, and do not use blue for green. Preserve the adopted face, expression, pose, short hairstyle, plain white short-sleeved crew-neck T-shirt, long black waist apron and black trousers.",
       "Japanese double apple specialist, dramatic self-styled Adam persona, playful confidence, slightly messy private-life vibe, modern shisha lounge Eden background. Paired apples and corresponding EDEN or intro motifs are SCREEN LEFT red apple and SCREEN RIGHT green apple, aligned with front-facing Adam. Preserve adopted names, labels, lettering, poses, faces, clothing, composition and apple count; leave extra apples outside the pair and already-correct art unchanged."
     ],
-    "spriteScale": 1.03,
+    "spriteScale": 1.006,
     "intro_cutin": {
       "title": "ダブルアップルの伝道師",
       "display_name": "アダム",
@@ -144,6 +151,7 @@
     "lime_name": "みんと＠PEPPERMINT",
     "role": "rival_ch1",
     "age": "20（自称）",
+    "height_cm": 156,
     "nationality": "Japan",
     "affiliation": "PEPPERMINT",
     "play_style": "「客商売（魅せ方）の極意」",
@@ -188,7 +196,7 @@
       }
     },
     "spriteScaleVariants": {
-      "new": 0.931564,
+      "new": 0.898,
       "nanami": 0.929801
     }
   },
@@ -395,6 +403,7 @@
     "name": "王 煙楼（ワン・イェンロウ）",
     "role": "rival_ch4",
     "age": 58,
+    "height_cm": 165,
     "nationality": "Asia",
     "affiliation": "龍龍水煙所（ロンロン・シュイイェンスオ）店主／アジア圏シーシャ協会推薦",
     "play_style": "相手の呼吸を読む観察と、龍の煙",
@@ -411,7 +420,7 @@
       "58 year old chinese master craftsman with the dignity of an old martial artist, short (165cm) but proud upright stance, long white hair in a single long braid down the back, long white beard tied at the end, thick sharp white eyebrows, deep wrinkles, tanned skin, sharp yet calm eyes, large knotted craftsman hands",
       "veteran shisha grandmaster in a deep crimson high-collared martial arts long jacket with black frog-knot buttons and dark-gold smoke-swirl and shisha-bowl hem embroidery, short crimson half-cape with charcoal lining and ember-orange stitching, wide black sash wrapped by a coiled braided shisha hose with the brass mouthpiece hanging at the hip, loose black trousers and cloth shoes, arms folded, fiercely sizing up his opponent (2026-10-31 owner redesign #2068); wears the same crimson outfit at the eve-of-tournament party; no hermit staff, no talismans, no glowing aura, no yin-yang magic smoke"
     ],
-    "spriteScale": 0.96,
+    "spriteScale": 0.931,
     "intro_cutin": {
       "title": "マスターフーカー",
       "display_name": "王煙楼《ワン・イェンロウ》",
@@ -526,6 +535,7 @@
     "display_name": "あげは",
     "role": "rival_ch2",
     "age": 22,
+    "height_cm": 160,
     "nationality": "Japan",
     "affiliation": "MELTY PUFF（雇われ店長）",
     "play_style": "「バイブスと直感」",
@@ -608,6 +618,7 @@
     "display_name": "神崎竜二",
     "role": "rival_ch2",
     "age": 53,
+    "height_cm": 186,
     "nationality": "Japan",
     "affiliation": "神崎煙草店（表向き）",
     "play_style": "「スジを通す煙」",
@@ -646,6 +657,7 @@
     "name": "チャコール博士 / 火浦 理一（ひうら りいち）",
     "role": "judge_and_hidden_boss",
     "age": 38,
+    "height_cm": 175,
     "nationality": "Japan",
     "affiliation": "審査員兼研究者 / SMOKE LAB",
     "play_style": "「全てをデータで最適化する研究者」",
@@ -663,7 +675,7 @@
       "38 year old japanese male researcher, messy layered dark brown hair, black square-framed glasses, green eyes, short stubble on the chin, white open-collar button shirt with no tie, white lab coat with green and brown stains and three pens in the breast pocket, black belt, beige chino pants, black slide sandals without socks, gentle and slightly disheveled appearance, surrounded by shisha data equipment and clipboards",
       "analytical researcher character, warm intelligent eyes behind black square-framed glasses, messy dark brown hair, stained white lab coat over an open-collar white shirt with no tie, calm and approachable demeanor, shisha lab setting"
     ],
-    "spriteScale": 1.02,
+    "spriteScale": 1.001,
     "intro_cutin": {
       "title": "シーシャ機材発明家",
       "display_name": "チャコール博士《はかせ》",
@@ -716,6 +728,7 @@
     "name": "千須 豪（せんす ごう）",
     "role": "judge",
     "age": 45,
+    "height_cm": 178,
     "nationality": "Japan",
     "affiliation": "大会審査員長 / 大手シーシャチェーンC.STATION会長",
     "play_style": "N/A",
@@ -732,7 +745,7 @@
       "45s japanese business man, sharp and authoritative, short cleanly cut hair, wearing a very expensive tailored three-piece navy suit, examining a shisha with a critical and intimidating eye",
       "corporate executive judge, mature alpha male, silver tie and luxury watch, sitting imposingly at a judge's table, looking analytical but with a hidden passionate glint in his eyes, upscale lounge aesthetic"
     ],
-    "spriteScale": 1.03,
+    "spriteScale": 1.005,
     "intro_cutin": {
       "title": "C.STATION会長・審査員長",
       "display_name": "千須《せんす》 豪《ごう》",
@@ -779,6 +792,7 @@
     "name": "シェイク / シェイク・ナジュム・アル=ガリヤーン",
     "role": "rival_ch4",
     "age": 52,
+    "height_cm": 192,
     "nationality": "UAE",
     "affiliation": "ドバイ王族",
     "play_style": "「純金機材と至上の煙」",
@@ -795,7 +809,7 @@
       "52s middle eastern royalty, regal and commanding presence, wearing an immaculate white kandura and a golden-trimmed ghutra, smoking from an extravagant pure gold hookah, luxurious palace surroundings",
       "wealthy arab sheikh, neatly trimmed beard, majestic and wealthy aura, adorned with subtle but incredibly expensive jewelry, standing confidently next to a jeweled masterpiece shisha pipe"
     ],
-    "spriteScale": 1.06,
+    "spriteScale": 1.096,
     "intro_cutin": {
       "title": "砂漠の現王者",
       "display_name": "シェイク・ナジュム",
@@ -843,6 +857,7 @@
     "name": "ましろ / 黒葉 ましろ（くろは ましろ）",
     "role": "sub_character",
     "age": 22,
+    "height_cm": 155,
     "nationality": "Japan",
     "affiliation": "mukai（tonari姉妹店）",
     "play_style": "N/A",
@@ -859,7 +874,7 @@
       "22 year old japanese woman, pale ash-blonde hair in two long braids with soft bangs, sleepy half-lidded golden eyes, beige oversized knit cardigan over a white blouse with a small ribbon, long sage-green skirt, brown shoes, relaxed and gently sleepy, same-age peer vibe rather than older-sister type, refined high-resolution fine pixel-art style",
       "same young woman puffing a massive cloud of heavy cigar-scented smoke while looking completely unbothered and sweet, contrasting gap moe, boku-pronoun casual energy, peer-friend rather than older-sister"
     ],
-    "spriteScale": 0.9,
+    "spriteScale": 0.876,
     "intro_cutin": {
       "title": "mukaiの眠たげな店員",
       "display_name": "黒葉《くろは》 ましろ",
@@ -1080,8 +1095,8 @@
     "role": "heroine_local",
     "age": 25,
     "height_cm_range": [
-      156,
-      158
+      161,
+      163
     ],
     "nationality": "Japan",
     "affiliation": "地元企業の総務（社会人3年目）／tonariの元アルバイト",
@@ -1132,7 +1147,7 @@
       "sumi": "大学時代のtonari勤務からの知り合いで、実は心から尊敬する男性の師匠。序盤はその気持ちを深く語らず、素顔を知るスミさんの前で演技するのを恥ずかしがる。久しぶりのtonari帰還で変わらぬ優しさに涙し、感動エピソード終盤で初めて師匠を高く評価してはじめを励ます"
     },
     "asset_status": "#664で現在の11表情を再制作し、axe_throwとoffice_mukiiを追加。現在の12表情は普段と同じレースブラウスと黒スラックス、学生時代のstudent_smileのみミディアムヘアと店員服。全13表情の原画・生成指示・書き出し手順はasset_sources/portraits/hiyori-redesign-issue664/に保存。正式立ち絵は896×1200で人物高1000px。旧斧投げキャップ/Tシャツ案は不採用。",
-    "height_cm": 157,
+    "height_cm": 162,
     "spriteScale": 0.94,
     "intro_cutin": {
       "title": "儚げな元スタッフ",
@@ -1150,6 +1165,7 @@
     "display_name": "斧崎マキ",
     "role": "venue_host",
     "age": 34,
+    "height_cm": 178,
     "nationality": "Japan",
     "affiliation": "斧投げBar",
     "play_style": "豪快な職人気質",
@@ -1157,7 +1173,7 @@
     "visual_concepts": [
       "34歳の大柄な女性。短い赤茶の髪に銅色の一房、そばかす、琥珀色の目。錆赤の作業シャツ、濃茶の革エプロン、作業靴。"
     ],
-    "spriteScale": 1.035,
+    "spriteScale": 1.005,
     "intro_cutin": {
       "title": "斧投げBarの店主",
       "display_name": "斧崎《おのざき》 マキ",
@@ -1174,6 +1190,7 @@
     "display_name": "六角サイ",
     "role": "venue_host",
     "age": 28,
+    "height_cm": 178,
     "nationality": "Japan",
     "affiliation": "柚ヶ谷のボドゲカフェ",
     "play_style": "何が起きても同じ笑顔",
@@ -1181,7 +1198,7 @@
     "visual_concepts": [
       "28歳の細身の男性。黒髪の横分け、糸目、自然で柔らかな閉じた口の笑顔。眼鏡なし。深緑のベスト、生成りシャツ、炭色エプロン、小さな六角形の真鍮ピン。怖がらせる陰影や悪意のある笑いは付けない。"
     ],
-    "spriteScale": 1.035,
+    "spriteScale": 1.002,
     "intro_cutin": {
       "title": "笑顔のボドゲカフェ店長",
       "display_name": "六角《ろっかく》 サイ",
@@ -1198,6 +1215,7 @@
     "display_name": "針間ヨル",
     "role": "venue_host",
     "age": 41,
+    "height_cm": 174,
     "nationality": "Japan",
     "affiliation": "クラブSEAM",
     "play_style": "フロアを見てから次の曲を決める",
@@ -1212,7 +1230,8 @@
       "face": "normal",
       "color": "#8f6cf0",
       "motion": "soft"
-    }
+    },
+    "spriteScale": 0.984
   },
   {
     "id": "faris",
@@ -1221,6 +1240,7 @@
     "full_name": "ファーリス・ハサン",
     "role": "sub_character",
     "age": 24,
+    "height_cm": 183,
     "nationality": "UAE",
     "affiliation": "Dr.fookah ドバイ店（スタッフ）",
     "play_style": "客より先に笑う接客",
@@ -1249,6 +1269,7 @@
     "full_name": "ハリール・イブラヒム",
     "role": "sub_character",
     "age": 56,
+    "height_cm": 172,
     "nationality": "UAE",
     "affiliation": "ラクダレースの調教師（ファーリスの叔父）",
     "play_style": "声とムチだけ。あとはラクダにまかせる",
@@ -1277,6 +1298,7 @@
     "display_name": "ヌール",
     "role": "venue_host",
     "age": 27,
+    "height_cm": 168,
     "nationality": "UAE",
     "affiliation": "カフェ・オアシス（父のシーシャカフェ）と砂漠ツアーのデスク（ドバイ・宿の隣）",
     "play_style": "砂の上なら、負けないよ？",
@@ -1292,6 +1314,9 @@
       "face": "normal",
       "color": "#e39a48",
       "motion": "soft"
+    },
+    "spriteScaleVariants": {
+      "new": 0.959
     }
   },
   {

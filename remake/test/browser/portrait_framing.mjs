@@ -90,7 +90,13 @@ await suite('portrait-framing',async check=>{
       for(const id of inventory.classic){const tag=await scene(page,[id],'classic');await inspect(page,label,tag);}
       for(const [style,portraits] of Object.entries(inventory.variants))for(const [id,p] of Object.entries(portraits))for(const face of p.faces){const tag=await scene(page,[id],style,face);await inspect(page,label,tag);}
       for(const style of ['classic','new'])for(const ids of [['sumi','tsumugi'],['kumicho','mashiro'],['sumi','minto'],['naru','tsumugi'],['hiyori','adam']]){
-        const tag=await scene(page,ids,style);await inspect(page,label,tag);
+        const tag=await scene(page,ids,style);const rows=await inspect(page,label,tag);
+        // 2人が並んだとき、設定の身長差（倍率で約14cm以上）は頭の高さに残る。天井で別々に張り付いて消えない（立ち絵の身長そろえ）。
+        const scales=await page.evaluate(async({ids,style})=>{const {DB}=await import('./js/core/data.js');
+          return Object.fromEntries(ids.map(id=>[id,DB.characters[id]?.spriteScaleVariants?.[style]||DB.characters[id]?.spriteScale||1]));},{ids,style});
+        const [a,b]=ids.map(id=>rows.find(r=>r.speaker===id));
+        const [tall,short]=scales[ids[0]]>=scales[ids[1]]?[a,b]:[b,a];
+        if(Math.abs(scales[ids[0]]-scales[ids[1]])>=.08)assert.ok(short.top-tall.top>=20,`${tag}: height difference lost ${JSON.stringify({scales,tall:tall.top,short:short.top})}`);
       }
       }
       const tag=await scene(page,['sumi','tsumugi'],'new');

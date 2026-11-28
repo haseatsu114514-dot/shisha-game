@@ -1336,11 +1336,31 @@ function frame(img, p) {
   img.style.height = `${hPct}%`;
   img.style.bottom = `${-(p.b * hPct + sink * 100 + extra)}%`;
   img.style.setProperty("--ax", `${-(p.ax * 100)}%`);
+  // 同時に出る人の足元の高さをそろえるための記録（shareCeilingSink）。人だけが対象で、パッキー・てつこは独自の置き方のまま
+  portraitFrames.set(img, { base: p.b * hPct + sink * 100, extra, shared: !cat && !pakki });
+  if (img.parentElement) shareCeilingSink(img.parentElement);
+}
+
+/**
+ * 同時に出る人どうしの身長差を、設定の身長に近いまま画面に出す。
+ * 天井で頭が切れないための沈み込み（frame() の extra）は、背の高い人ほど大きい。人ごとに別々に沈めると、
+ * 背の高い人の頭が全員同じ高さに揃って身長差が消える（スミさん182cmとつむぎが並ぶと、つむぎも天井に張り付く高さに見える）。
+ * そこで背の高い人の沈み込みとの差だけ、低い人も下げる（足元の高さが共通になる）。
+ * ただし下げすぎると会話の箱に体が隠れて頭しか見えなくなるので、下げる量は SHARED_SINK_MAX（画面高さの%）まで。
+ * 1人だけのときは今までと同じ。
+ */
+const SHARED_SINK_MAX = 20;
+const portraitFrames = new WeakMap(); // img → { base, extra, shared }（frame() が書く）
+function shareCeilingSink(host) {
+  const shared = [...host.querySelectorAll("img")].map((img) => [img, portraitFrames.get(img)]).filter(([, f]) => f?.shared);
+  const common = Math.max(0, ...shared.map(([, f]) => f.extra));
+  for (const [img, f] of shared) img.style.bottom = `${-(f.base + f.extra + Math.min(common - f.extra, SHARED_SINK_MAX))}%`;
 }
 
 function layoutPortraits() {
   const imgs = [...dom.portraits.querySelectorAll("img")];
   dom.portraits.dataset.count = String(imgs.length);
+  shareCeilingSink(dom.portraits);
   for (const img of imgs) {
     const pos = imgs.length <= 1 ? "center" : img.dataset.slot === "0" ? "left" : "right";
     img.dataset.pos = pos;
