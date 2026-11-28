@@ -92,6 +92,27 @@
   #stage[data-portrait-scene] .bench .bench-progress { flex: 1 1 auto !important; }
   #stage[data-portrait-scene] .bench .bench-mode small { display: none !important; }
 }
+/* なるとの一台勝負のアルミ選択。はじめとスミさんの一言を左に寄せ、右に台を収める。 */
+@layer portrait-bench {
+  #stage[data-portrait-scene="equipment"] .bench:has(.naru-match-foil) {
+    grid-template-rows: auto clamp(264px, 26%, 346px) minmax(0,1fr) !important;
+  }
+}
+#stage[data-portrait-scene="equipment"] .bench:has(.naru-match-foil) .bench-worker-stage {
+  position: absolute; inset: 0; width: auto; height: auto;
+  transform: none; mask-image: none;
+}
+#stage[data-portrait-scene="equipment"] .bench:has(.naru-match-foil) .worker-actor {
+  inset: -12px auto auto -110px; height: 590px;
+  mask-image: linear-gradient(#000 40%, transparent 64%);
+}
+#stage[data-portrait-scene="equipment"] .bench:has(.naru-match-foil) .worker-equipment {
+  inset: auto auto 14px 75%; translate: -50% 0;
+  scale: .9; transform-origin: center bottom;
+}
+#stage[data-portrait-scene="equipment"] .bench:has(.naru-match-foil) .worker-appearance {
+  inset: 14px auto auto 45%; width: 16%;
+}
 #stage[data-portrait-scene="club"] :is(.sub-menu,.sub-panel) { max-width: 100%; width: 100%; max-height: 100%; overflow-y: auto; }
 #stage[data-portrait-scene="dj"] .dj-frame { width: 100%; height: 100%; inset: 0; }
 #stage[data-portrait-scene="floor"] .tonari-floor { --tf-pad-l: 10px; --tf-pad-r: 10px; --tf-side: 0px; }
@@ -199,6 +220,16 @@
     inset: 0 !important;
     background: url("../img/ui/craft-stage/counter-mat.webp") center bottom / 100% auto no-repeat !important;
     mask-image: linear-gradient(180deg, transparent 25%, #000 70%);
+  }
+  /* 横持ち用の左余白は使わず、縦の舞台の中央に説明を開く。 */
+  #stage[data-portrait-scene="steam"] .bench-guide[open] .bench-guide-tip {
+    position: fixed !important;
+    inset: 24px !important;
+    width: auto !important;
+    max-width: none !important;
+    height: fit-content !important;
+    max-height: calc(100% - 48px) !important;
+    margin: auto 0 !important;
   }
 }
 #stage[data-portrait-scene="floor"] .tf-slip { width: 100%; padding: 58px 18px 18px; }
