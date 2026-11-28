@@ -15,8 +15,10 @@ BGMは再生・切替・音量、表示は変更画面、ミニゲームは変�
 通しテストは全体の進行・セーブ互換への広い影響、局所確認で切り分けられない不具合、またはオーナーの明示依頼がある場合だけにする。
 必要な理由を短く伝えてから実行し、同じ変更で確認済みなら追加変更・失敗・未解決の懸念なしに繰り返さない。複数チャットでの重複も避ける。
 
+通常のプレビューは縦画面で起動する。既存のブラウザ回帰テストを実行するときは、テスト用サーバーを起動する。[ブラウザ回帰検証](../../../docs/tools/remake_browser_checks.md)
+
 ```bash
-python3 remake/tools/serve_preview.py --port 8123
+python3 remake/tools/serve_preview.py --port 8123 --test-source-stage
 node remake/test/<name>.mjs
 ```
 
