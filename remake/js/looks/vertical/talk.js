@@ -2,7 +2,7 @@
 // 送る・選ぶは本編の会話へ中継する（進行・判定・報酬・既読・LOG は本編のまま）。
 // 本文は本編の会話エンジンが、縦のテロップと同じ字数の幅で2行ずつにページを分ける（css/look-vertical.css が、縦画面の間だけ
 // 本編の .vn-text をテロップと同じ比の幅・字の大きさにする）。ここでは本編が今出しているページをそのまま写す。
-// 立ち位置: 1人は中央で少し寄り（身長差は半分だけ）、2人は左右（24%・76%）で身長差そのまま、話す側が手前で明るい。
+// 立ち位置: 1人は中央、2人は左右（24%・76%）。身長差は1人でも2人でも全部出す（大きさははじめ172cmを基準に固定。相手の出入りで大きさ・足元は変えない）。話す側が手前で明るい。
 import { el } from "../../core/util.js";
 import { DB, portraitInfo } from "../../core/data.js";
 import { icon, mirrorBackground, textOf, cssUrl, placeOf } from "./frame.js";
@@ -79,13 +79,15 @@ export function createTalkScene(frame) {
     castSig = sig;
     if (!w || !h) return speaking;
     const pair = imgs.length >= 2;
-    // 第1章の連絡先交換・初回接客では、両端の腕を残すため横幅に合わせて少し引く。
+    // 大きさは1人でも2人でも同じ（2026-11-29 オーナー「身長差を全部出して、サイズを変えないで」）。
+    // 基準はこれまでの2人のときの値: はじめ（spriteScale 1.0＝172cm）の本体の高さを絵の場所の 1.08 倍、足元を 1.28 倍の位置。
+    // 相手が入ったり出たりしても大きさ・足元は動かず、左右の位置だけ変わる。第1章の連絡先交換・初回接客も同じ大きさのまま、
+    // 横位置だけ少し内へ寄せて両端の腕を残す。背の高い人の頭が切れても、場面ごとに縮めない。
     const partner = CH1_TONARI_PAIR.get(dialogue);
     const tonariPair = partner && pair && imgs.some((img) => img.dataset.speaker === "sumi")
       && imgs.some((img) => img.dataset.speaker === partner);
-    const body = tonariPair ? Math.min(h * 0.90, w * 1.36) : h * (pair ? 1.08 : 1.3);
-    const feet = h * (tonariPair ? 1.07 : pair ? 1.28 : 1.46);
-    const safeTop = h * (pair ? 0.13 : 0.07); // 頭がこれより上へ行かない
+    const body = h * 1.08;
+    const feet = h * 1.28;
     const slots = tonariPair ? [0.27, 0.72] : [0.24, 0.76];
     const keep = new Set();
     imgs.forEach((source, index) => {
@@ -94,12 +96,12 @@ export function createTalkScene(frame) {
       const info = portraitInfo(id, source.dataset.face || "normal") || {};
       const c = { h: info.h || 0.9, b: info.b ?? 0.05, ax: info.ax ?? 0.5, scale: info.scale || 1 };
       const aspect = source.naturalWidth / source.naturalHeight || 896 / 1200;
-      const scale = pair ? c.scale : 1 + (c.scale - 1) * 0.5;
-      // 煙の頭が人より広く、顔が低い。開会と準備のアナウンスでは高さを抑え、目と口をテロップの上へ。
+      const scale = c.scale;
+      // 煙の頭が人より広く、顔が低い。開会と準備のアナウンスでは高さを抑え、目と口をテロップの上へ（1人でも2人でも同じ大きさ）。
       const pakki = id === "pakki" && CH1_PAKKI_DIALOGUES.has(dialogue);
-      const imgH = pakki ? Math.min(h * (pair ? 0.64 : 0.80), w * (pair ? 0.84 : 1.2)) : body * scale / c.h;
+      const imgH = pakki ? Math.min(h * 0.64, w * 0.84) : body * scale / c.h;
       const imgW = imgH * aspect;
-      const head = pakki ? h * 0.16 : Math.max(safeTop, feet - body * scale);
+      const head = pakki ? h * 0.16 : feet - body * scale;
       const top = head - (1 - c.b - c.h) * imgH;
       // 審査員の右に立つ開会カットでは、パッキーの広げた手が入るよう少し内へ寄せる。
       const rightHost = pakki && dialogue === "ch1_tournament_opening" && index === 1;
