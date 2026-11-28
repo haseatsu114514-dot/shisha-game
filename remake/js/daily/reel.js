@@ -1004,7 +1004,7 @@ function settleBonus({ result: b, done, owner }, fast, mode = "post") {
   const lineUp = bonusLine(isBig);
   if (fast || !alive()) { if (alive()) setStops(lineUp); state.reel.shown = lineUp; SE.fanfare(); return finish(); }
   // 揃え演出が reject しても finish を実行し、done（= 進行の再開）を保証する #1359
-  alignBonus(isBig, lineUp, b.zone, mode, lampPatternFor(b, reel.seed)).then(finish, (e) => { console.warn("[reel] alignBonus", e); finish(); });
+  alignBonus(isBig, lineUp, b, mode, lampPatternFor(b, reel.seed)).then(finish, (e) => { console.warn("[reel] alignBonus", e); finish(); });
 }
 
 // ボーナスの揃い目: 赤7・赤7 ＋ 右リールは「7の真下にBAR」の並びから BIG=7／REG=BAR
@@ -1049,8 +1049,20 @@ function mirrorBonusReels(largeStrips) {
   };
 }
 
-async function alignBonus(isBig, line, zone, mode, lampPattern) {
+function bonusExpBadge(xp, isBig) {
+  const stars = Array.from({ length: isBig ? 9 : 5 }, (_, index) => el("i", { style: { "--star": index } }));
+  return el("div.rc-exp", [
+    el("div.rc-exp-stars", { "aria-hidden": "true" }, stars),
+    el("output.rc-exp-count", [
+      el("span", { text: "EXP" }),
+      el("strong", { text: `+${xp}` }),
+    ]),
+  ]);
+}
+
+async function alignBonus(isBig, line, result, mode, lampPattern) {
   const owner = state;
+  const portrait = document.documentElement.dataset.look === "vertical";
   // 後告知は「もう1回転」: 小筐体のレバーをもう一度叩いて回し直す
   if (mode === "post" && alive()) {
     widget.classList.add("lever-pull");
@@ -1068,7 +1080,7 @@ async function alignBonus(isBig, line, zone, mode, lampPattern) {
   const bonus = isBig ? "big" : "reg";
   const labelText = el("span.rc-label-text", { text: "BONUS" });
   const label = el("div.rc-label", [labelText]);
-  if (document.documentElement.dataset.look === "vertical") {
+  if (portrait) {
     const marquee = el("img.rc-marquee", {
       alt: "", hidden: true, decoding: "async", draggable: "false",
       onload: () => label.classList.add("marquee-ready"),
@@ -1146,10 +1158,15 @@ async function alignBonus(isBig, line, zone, mode, lampPattern) {
     aim.textContent = isBig ? "赤7・赤7・赤7！！" : "赤7・赤7・BAR";
     labelText.textContent = isBig ? "BIG BONUS" : "REGULAR BONUS";
     if (isBig) SE.fanfare(); else SE.jingle();
-    if (zone) bubble("パッキータイム！", 2600);
+    if (result.zone) bubble("パッキータイム！", 2600);
     if (state === owner) {
       if (alive()) setStops(line);
       owner.reel.shown = line;
+      // 揃った時点の実増加を使う。精算済みの保留を再生しても applyReward は二重に加算しない。
+      if (portrait && result.expMode && cut.closest('#stage[data-portrait-scene="reel"]')) {
+        applyReward(result);
+        if (result.xp > 0) label.append(bonusExpBadge(result.xp, isBig));
+      }
     }
     await sleep(1600);
     cut.classList.add("out");

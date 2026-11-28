@@ -117,22 +117,26 @@
   to { transform: rotate(288deg) scale(1.1); }
 }
 
-/* 縦の揃え演出。図柄が揃った瞬間だけ、筐体の後ろで色ごとの光と煙を広げる。 */
+/* 縦の揃え演出。最後の停止で電飾と紙吹雪を広げ、その下に獲得EXPを出す。 */
 #stage[data-portrait-scene="reel"] .reel-night:has(~ .reel-cutin.bonus) .reel-widget > :not(.rw-bubble) {
   visibility: hidden;
 }
 #stage[data-portrait-scene="reel"] .reel-cutin.bonus {
   --bonus-art: url("../img/ui/pakki-slot/bonus-big-portrait.webp");
-  --bonus-light: #ffca6f;
-  --bonus-ink: #ffe7a1;
-  --bonus-art-width: 108%;
+  --bonus-light: #ffd06a;
+  --bonus-ink: #fff4cd;
+  --bonus-accent: #ee9b44;
+  --bonus-art-width: 110%;
+  --bonus-star-center: 4;
   overflow: clip;
 }
 #stage[data-portrait-scene="reel"] .reel-cutin.bonus[data-bonus="reg"] {
   --bonus-art: url("../img/ui/pakki-slot/bonus-reg-portrait.webp");
-  --bonus-light: #b4b7ff;
-  --bonus-ink: #e2e5ff;
-  --bonus-art-width: 92%;
+  --bonus-light: #8de9e2;
+  --bonus-ink: #e5fdfa;
+  --bonus-accent: #46b6b9;
+  --bonus-art-width: 94%;
+  --bonus-star-center: 2;
 }
 /* 回転中から背景に割り当てておき、揃うまでは透明にする。 */
 #stage[data-portrait-scene="reel"] .reel-cutin.bonus::before,
@@ -140,38 +144,39 @@
   content: "";
   position: absolute;
   left: 50%;
-  top: 51%;
+  top: 49%;
   translate: -50% -50%;
   pointer-events: none;
   opacity: 0;
 }
 #stage[data-portrait-scene="reel"] .reel-cutin.bonus::before {
   width: var(--bonus-art-width);
-  height: 96%;
+  height: 94%;
+  z-index: 1;
   background: var(--bonus-art) center / contain no-repeat;
   transform-origin: center 56%;
 }
 #stage[data-portrait-scene="reel"] .reel-cutin.bonus::after {
-  width: 66%;
-  aspect-ratio: 4 / 3;
-  border: 3px solid var(--bonus-ink);
-  border-radius: 50%;
-  box-shadow: 0 0 34px var(--bonus-light), inset 0 0 25px var(--bonus-light);
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  background: radial-gradient(ellipse, var(--bonus-light) 0%, transparent 68%);
 }
 #stage[data-portrait-scene="reel"] .reel-cutin.bonus:has(> .rc-board.done)::before {
   animation: vt-reel-bonus-burst 1.35s cubic-bezier(.16, .76, .35, 1) .12s both;
 }
 #stage[data-portrait-scene="reel"] .reel-cutin.bonus:has(> .rc-board.done)::after {
-  animation: vt-reel-bonus-ring .72s ease-out .12s both;
+  animation: vt-reel-party-light 1.47s ease-out both;
 }
 @keyframes vt-reel-bonus-burst {
   from { opacity: 0; transform: scale(.68); }
   17% { opacity: 1; }
-  to { opacity: .78; transform: scale(1.04); }
+  to { opacity: .94; transform: scale(1.04); }
 }
-@keyframes vt-reel-bonus-ring {
-  from { opacity: .9; transform: scale(.82); }
-  to { opacity: 0; transform: scale(1.7); }
+@keyframes vt-reel-party-light {
+  from { opacity: 0; transform: scale(.65); }
+  28% { opacity: .58; }
+  to { opacity: .28; transform: scale(1.14); }
 }
 #stage[data-portrait-scene="reel"] .reel-cutin.bonus .rc-board {
   width: calc(100% - 56px);
@@ -207,10 +212,11 @@
 #stage[data-portrait-scene="reel"] .rc-aim { display: none; }
 #stage[data-portrait-scene="reel"] .rc-label {
   position: absolute;
-  inset: calc(100% + 145px) 0 auto;
+  inset: calc(100% + 128px) 0 auto;
   display: grid;
   place-items: center;
-  width: min(100%, 430px);
+  gap: 12px;
+  width: min(100%, 440px);
   min-height: 96px;
   margin: 0 auto;
   font-size: 40px;
@@ -225,7 +231,9 @@
   display: block;
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 0 15px color-mix(in srgb, var(--bonus-light) 70%, transparent));
+  max-height: 139px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 5px #3518169e) drop-shadow(0 0 13px var(--bonus-light));
 }
 #stage[data-portrait-scene="reel"] .rc-label.marquee-ready .rc-label-text {
   position: absolute;
@@ -237,7 +245,7 @@
 }
 @keyframes vt-reel-marquee {
   from { opacity: 0; filter: brightness(.56); }
-  28% { opacity: 1; filter: brightness(1.22); }
+  28% { opacity: 1; filter: brightness(1.10); }
   to { opacity: 1; filter: brightness(1); }
 }
 #stage[data-portrait-scene="reel"] .rc-board.done .rc-reels::after {
@@ -253,6 +261,70 @@
 @keyframes vt-reel-payline {
   from { opacity: .7; background-position: 100% 0; }
   to { opacity: 0; background-position: 0 0; }
+}
+#stage[data-portrait-scene="reel"] .rc-exp {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+#stage[data-portrait-scene="reel"] .rc-exp-count {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 7px 23px;
+  border: 3px solid var(--bonus-accent);
+  border-radius: 18px;
+  background: linear-gradient(#fffdf8, #fff1c7);
+  box-shadow: 0 4px 0 #582a2163, 0 0 19px var(--bonus-light);
+  color: #533125;
+  line-height: 1;
+  font-weight: 800;
+  animation: vt-reel-exp-count .42s cubic-bezier(.19, 1.48, .46, 1) .52s both;
+}
+#stage[data-portrait-scene="reel"] .rc-exp-count span { font-size: 25px; letter-spacing: .08em; }
+#stage[data-portrait-scene="reel"] .rc-exp-count strong { font-size: 46px; font-variant-numeric: tabular-nums; }
+#stage[data-portrait-scene="reel"] .rc-exp-stars {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+#stage[data-portrait-scene="reel"] .rc-exp-stars i {
+  --star-spread: calc((var(--star) - var(--bonus-star-center)) * 45px);
+  --star-turn: calc((var(--star) - var(--bonus-star-center)) * 27deg);
+  position: absolute;
+  inset: -15px auto auto -15px;
+  width: 30px;
+  aspect-ratio: 1;
+  clip-path: polygon(50% 1%, 64% 34%, 100% 38%, 73% 62%, 80% 98%, 50% 80%, 20% 98%, 27% 62%, 0 38%, 36% 34%);
+  background: linear-gradient(145deg, #fff7ca 12%, #ffd356 44%, #ff992d);
+  animation: vt-reel-exp-star .94s ease-out calc(.14s + var(--star) * .029s) both;
+}
+#stage[data-portrait-scene="reel"] .rc-exp-stars i:nth-child(3n + 2) {
+  background: linear-gradient(145deg, #fff9d9, #60e5cb 57%, #29a6ba);
+}
+#stage[data-portrait-scene="reel"] .rc-exp-stars i:nth-child(3n + 3) {
+  background: linear-gradient(145deg, #fff6a8, #ff9a60 55%, #f45e49);
+}
+@keyframes vt-reel-exp-count {
+  from { opacity: 0; transform: translateY(11px) scale(.79); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes vt-reel-exp-star {
+  from { opacity: 0; transform: translate(0, -286px) scale(.28); }
+  42% { opacity: 1; transform: translate(var(--star-spread), -109px) rotate(var(--star-turn)); }
+  73% { opacity: 1; }
+  to { opacity: 0; transform: translate(0, 0) scale(.42); }
+}
+@media (orientation: portrait) and (min-aspect-ratio: 3 / 5) {
+  #stage[data-portrait-scene="reel"] .reel-cutin.bonus .rc-board {
+    transform: none;
+    translate: -50% -50%;
+    scale: .75;
+  }
+}
+@media (orientation: portrait) and (min-aspect-ratio: 4 / 5) {
+  #stage[data-portrait-scene="reel"] .reel-cutin.bonus .rc-board { scale: .58; }
 }
 /* 小役は全画面を切り替えず、筐体と吹き出しの色で短く知らせる。 */
 #stage[data-portrait-scene="reel"] .reel-widget:has(.rw-bubble.show:is(.bell-hit, .cherry-hit)) {
@@ -290,13 +362,15 @@
 @media (prefers-reduced-motion: reduce) {
   #stage[data-portrait-scene="reel"] .reel-cutin.bonus:has(> .rc-board.done)::before {
     animation: none;
-    opacity: .78;
+    opacity: .94;
   }
+  #stage[data-portrait-scene="reel"] .rc-exp-stars { display: none; }
   #stage[data-portrait-scene="reel"] .reel-cutin.bonus:has(> .rc-board.done)::after,
   #stage[data-portrait-scene="reel"] .rc-board.done .rc-reels::after {
     animation: none;
     opacity: 0;
   }
+  #stage[data-portrait-scene="reel"] .rc-exp-count,
   #stage[data-portrait-scene="reel"] .rc-board.done .rc-label,
   #stage[data-portrait-scene="reel"] [data-lamp-pattern].lamp-lit .rw-lamp-rays,
   #stage[data-portrait-scene="reel"] .reel-widget:has(.rw-bubble.show:is(.bell-hit, .cherry-hit))::before {
