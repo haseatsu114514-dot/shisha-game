@@ -124,6 +124,8 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 }
 .vt-shell[data-scene="cover"] .vt-bg { filter: brightness(0.38) saturate(0.85); transition: filter 0.4s; }
 .vt-shell[data-scene="cover"][data-cover="gap"] .vt-bg { filter: none; }
+/* タイトルからの読み込みでは、シーシャの受け皿からホースの先まで収める。 */
+.vt-shell[data-cover="title-loading"] .vt-bgimg { top: 10%; mask-image: linear-gradient(transparent, #000 16%); }
 .vt-shell[data-scene="sheet"] .vt-pic { filter: brightness(0.4) blur(calc(0.3 * var(--u))); }
 
 /* 上の表示 */
@@ -160,10 +162,10 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-cg > i { position: absolute; inset: 0; background-repeat: no-repeat; }
 .vt-cg-fill { background-size: cover; background-position: center; filter: blur(calc(2.4 * var(--u))) brightness(0.55); transform: scale(1.1); }
 .vt-cg-art { background-size: contain; background-position: 50% 42%; }
-/* 下描きは猫の顔と右端の色見本・小さなスケッチをまとめて読めるよう、左の余白を切って上に寄せる。 */
+/* 下描きは左の紙端と煙を残し、右の色見本と小さな猫も入る幅で上に寄せる。 */
 .vt-cg[data-cg="cg_ch1_tsumugi_sketch_wip"] .vt-cg-art {
-  background-size: clamp(100%, calc((var(--top-h) - 27 * var(--u)) * 16 / 9), 130%) auto;
-  background-position: 90% max(calc(4.8 * var(--u)), 13%);
+  background-size: clamp(100%, calc((var(--top-h) - 27 * var(--u)) * 16 / 9), 103%) auto;
+  background-position: 0% max(calc(4.8 * var(--u)), 13%);
 }
 /* 縦に作り直したスチル（2:3・js/looks/vertical/stills.js）: 幅いっぱいに、上をそろえて置く。下は帯の下へ溶かす（VPT12） */
 .vt-cg.tall .vt-cg-art { background-size: cover; background-position: 50% 0%; -webkit-mask-image: linear-gradient(180deg, #000 0, #000 82%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 82%, transparent 100%); }
@@ -443,7 +445,6 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 /* ───────── 覆い（場面転換・日付の札・章タイトル・詩） ───────── */
 .vt-cover-lines { position: absolute; left: calc(2.4 * var(--u)); right: calc(2.4 * var(--u)); top: 38%; transform: translateY(-50%); display: grid; justify-items: center; gap: calc(0.8 * var(--u)); text-align: center; pointer-events: none; text-shadow: 0 calc(0.3 * var(--u)) calc(1.6 * var(--u)) #000, 0 0 calc(0.6 * var(--u)) #000; }
 .vt-cover-lines[hidden] { display: none; }
-.vt-shell[data-cover="title-loading"] .vt-cover-lines { top: 27%; }
 .vt-cover-line { font-size: calc(1.8 * var(--u)); font-weight: 700; line-height: 1.6; letter-spacing: 0.06em; color: #f1ecf9; animation: vt-fade 0.5s ease-out backwards; }
 .vt-cover-line.big { font-family: var(--mincho); font-size: calc(3.4 * var(--u)); letter-spacing: 0.14em; }
 @keyframes vt-fade { from { opacity: 0; transform: translateY(calc(0.8 * var(--u))); } }

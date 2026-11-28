@@ -101,7 +101,9 @@ export function createTalkScene(frame) {
       const imgW = imgH * aspect;
       const head = pakki ? h * 0.16 : Math.max(safeTop, feet - body * scale);
       const top = head - (1 - c.b - c.h) * imgH;
-      const slot = pair ? slots[index] : 0.5;
+      // 審査員の右に立つ開会カットでは、パッキーの広げた手が入るよう少し内へ寄せる。
+      const rightHost = pakki && dialogue === "ch1_tournament_opening" && index === 1;
+      const slot = rightHost ? 0.70 : pair ? slots[index] : 0.5;
       let img = actors.querySelector(`img[data-id="${id}"]`);
       const src = source.currentSrc || source.src;
       if (!img) {

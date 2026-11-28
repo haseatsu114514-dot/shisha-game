@@ -9,8 +9,9 @@ export async function playTournamentArrival() {
   const roomAt = arrival.lines.findIndex(line => line.text?.startsWith("出場者控室に入る。"));
   if (roomAt < 0) throw new Error("Chapter 1 arrival: waiting-room entry is missing");
   await dialogueSequence(async () => {
-    await play(id, { toLine: roomAt });
+    // 会場の画像を待つ実時間を確保し、倍速でも直前の店舗背景のまま始まるのを防ぐ。
+    await play(id, { toLine: roomAt, unscaledBgWait: true });
     await maybeShuraba();
-    await play(id, { fromLine: roomAt });
+    await play(id, { fromLine: roomAt, unscaledBgWait: true });
   });
 }
