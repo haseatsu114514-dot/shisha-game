@@ -13,14 +13,21 @@ export const DOT_PORTRAITS = Object.freeze(Object.fromEntries([
   "dr_charcoal", "hiyori", "sensu", "salaryman", "uezono",
 ].map(id => [id, Object.freeze(["normal"])])));
 
-// 第1章の背景（時間帯の差分ごと）
-export const DOT_BACKGROUNDS = new Set([
+// 背景（時間帯の差分ごと）。章ごとに足していく
+const DOT_BACKGROUNDS_CH1 = [
   "peppermint", "bg_fookah_showroom", "bg_cafe_day", "bg_cafe_night", "bg_kannon_day",
   "bg_tonari_inside_day", "bg_tonari_inside_night", "bg_choizap_day", "bg_choizap_night",
   "kemurikusa", "bg_shop", "bg_street_day", "bg_street_night", "bg_eden_shop",
   "bg_c_station_day", "bg_c_station_night", "bg_c_station_lobby", "bg_home_day", "bg_home_night",
   "bg_tournament_stage",
-].map(name => `${name}.png`));
+];
+// 第2章の東京まわり。bg_axe_lane* は斧投げのミニゲームの当たり位置が絵の構図に紐づくため含めない
+const DOT_BACKGROUNDS_CH2 = [
+  "bg_axe_lounge_night", "bg_ch2_ageha_closed_night", "bg_ch2_venue_bench_night", "bg_kannon_night", "bg_kemurikusa_outside_night", "bg_ramen_counter_night",
+  "bg_rojiura_cinema", "bg_rojiura_cinema_detective", "bg_rojiura_cinema_monster", "bg_rojiura_cinema_space", "bg_smoke_lab", "bg_smoke_lab_duel_day",
+  "bg_station_walk_night", "bg_tokyo_benten_day", "bg_tokyo_benten_night", "bg_tokyo_park_day", "bg_tokyo_park_night", "bg_toosu_park_day", "bg_tournament_tokyo_day", "bg_tournament_yuzugaya_dusk",
+];
+export const DOT_BACKGROUNDS = new Set([...DOT_BACKGROUNDS_CH1, ...DOT_BACKGROUNDS_CH2].map(name => `${name}.png`));
 
 /**
  * 解決済みの立ち絵（resolvePortrait の結果）をドット絵へ差し替える。

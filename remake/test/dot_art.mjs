@@ -66,10 +66,13 @@ test('characters, costumes and missing metrics without dot art fall back to curr
   assert.equal(dot.applyDotPortrait(manifest, null), null);
 });
 
-test('dot backgrounds cover listed chapter-1 places only, overcast uses the clear dot art', () => {
+test('dot backgrounds cover listed places only, overcast uses the clear dot art', () => {
   assert.equal(dot.dotBackgroundRel('bg_street_night.png'), 'backgrounds/dot/bg_street_night.webp');
   assert.equal(dot.dotBackgroundRel('bg_street_overcast_day.png'), 'backgrounds/dot/bg_street_day.webp');
+  assert.equal(dot.dotBackgroundRel('bg_ramen_counter_night.png'), 'backgrounds/dot/bg_ramen_counter_night.webp');
   assert.equal(dot.dotBackgroundRel('bg_steve_shop.png'), null);
+  assert.equal(dot.dotBackgroundRel('bg_axe_lane.png'), null); // ミニゲームの当たり位置が絵に紐づく間は現行のまま
+  assert.equal(dot.dotBackgroundRel('bg_title.png'), null);
   assert.equal(dot.dotBackgroundRel(null), null);
 });
 
