@@ -50,6 +50,23 @@ for (const schema of [8, 9, core.SCHEMA]) for (const evidence of ["none", "insta
 }
 storage.clear();
 
+// BIGの光り方は演出専用。REGは金、専用プレミア役とフリーズは虹。
+{
+  const { lampPatternFor } = reel.core;
+  const big = { n: 0, role: "big", overlap: null };
+  const counts = { gold: 0, ice: 0, ring: 0, rainbow: 0 };
+  for (let seed = 1; seed <= 4096; seed++) {
+    const pattern = lampPatternFor(big, seed);
+    assert(Object.hasOwn(counts, pattern));
+    counts[pattern] += 1;
+    assert.equal(lampPatternFor({ ...big, role: "cherry", overlap: "big" }, seed), pattern);
+    assert.equal(lampPatternFor({ ...big, role: "reg" }, seed), "gold");
+  }
+  assert(counts.gold > 0.77 * 4096 && counts.gold < 0.83 * 4096);
+  assert(counts.ice > 0 && counts.ring > 0 && counts.rainbow > 0);
+  for (const role of ["rare", "freeze"]) assert.equal(lampPatternFor({ ...big, role }, 1), "rainbow");
+}
+
 // 専用リーチ目は実配列の中段位置。見本の n=-1 も有効で、決定的に選べる。
 const stripsBefore = JSON.stringify(reel.core.STRIPS);
 for (const n of [-1, 0, 1, 5, 20, 21, 127, 10000]) {

@@ -39,11 +39,346 @@
 #stage[data-portrait-scene="reel"] .reel-night .rn-label {
   inset: 18% auto auto; justify-self: center; font-size: 25px;
 }
+#stage[data-portrait-scene="reel"] .reel-night .rn-label[data-hide-in-portrait] { display: none; }
 #stage[data-portrait-scene="reel"] .reel-night .reel-widget {
-  position: relative; inset: auto; scale: 2.3; transform-origin: center;
+  position: relative; inset: auto; scale: 3.15; transform-origin: center;
 }
 #stage[data-portrait-scene="reel"] .reel-night .rw-bubble {
-  left: 50%; translate: -50% 0; max-width: 215px; white-space: normal; font-size: 13px;
+  left: 50%; translate: -50% 0; max-width: 175px; white-space: normal; font-size: 12px;
+  transform-origin: center bottom;
+}
+#stage[data-portrait-scene="reel"] .reel-night .rw-bubble::after { left: 50%; margin-left: -5px; }
+#stage[data-portrait-scene="reel"] :is(.reel-widget, .rc-machine) .rw-machine::before {
+  z-index: 0;
+  background-image: url("../img/ui/pakki-slot/bezel-portrait.webp");
+}
+#stage[data-portrait-scene="reel"] :is(.rw-reel, .rc-reel) { z-index: 1; }
+#stage[data-portrait-scene="reel"] .rw-lever-arm {
+  right: calc(-13px * var(--slot-scale));
+  bottom: calc(9px * var(--slot-scale));
+  width: calc(21px * var(--slot-scale));
+  height: calc(52px * var(--slot-scale));
+  z-index: 3;
+  transform-origin: 43% 88%;
+  background: url("../img/ui/pakki-slot/lever-portrait.webp") center / contain no-repeat;
+}
+#stage[data-portrait-scene="reel"] .rw-lever-arm::before,
+#stage[data-portrait-scene="reel"] .rw-lever-arm::after,
+#stage[data-portrait-scene="reel"] .rw-lever-pivot { display: none; }
+#stage[data-portrait-scene="reel"] .lever-pull .rw-lever-arm { animation-name: rw-lever-portrait; }
+@keyframes rw-lever-portrait { 35% { transform: rotate(28deg); } }
+
+/* 通常の告知は金の点灯。プレミアの動きは筐体上部のランプだけに載せる。 */
+#stage[data-portrait-scene="reel"] [data-lamp-pattern].lamp-lit {
+  --pakki-lamp-core: #fff4bf;
+  --pakki-lamp-edge: #c5892a;
+  --pakki-lamp-glow: #ffc963;
+}
+#stage[data-portrait-scene="reel"] [data-lamp-pattern="ice"].lamp-lit {
+  --pakki-lamp-core: #edfaff;
+  --pakki-lamp-edge: #3b9dc4;
+  --pakki-lamp-glow: #a5efff;
+}
+#stage[data-portrait-scene="reel"] [data-lamp-pattern="rainbow"].lamp-lit {
+  --pakki-lamp-core: #fff1f7;
+  --pakki-lamp-edge: #a454b2;
+  --pakki-lamp-glow: #e7aaff;
+}
+#stage[data-portrait-scene="reel"] [data-lamp-pattern].lamp-lit .rw-lamp.lit {
+  border-color: var(--pakki-lamp-core);
+  background: radial-gradient(circle at 37% 31%, var(--pakki-lamp-core), var(--pakki-lamp-edge) 78%);
+  box-shadow: 0 0 13px var(--pakki-lamp-glow);
+}
+#stage[data-portrait-scene="reel"] [data-lamp-pattern].lamp-lit .rw-lamp.lit::before,
+#stage[data-portrait-scene="reel"] [data-lamp-pattern].lamp-lit .rw-lamp.lit::after {
+  animation: none;
+  opacity: 0;
+}
+#stage[data-portrait-scene="reel"] [data-lamp-pattern].lamp-lit .rw-lamp-wrap::before {
+  opacity: .75;
+  box-shadow: 0 0 27px var(--pakki-lamp-glow);
+  animation: none;
+}
+#stage[data-portrait-scene="reel"] [data-lamp-pattern].lamp-lit .rw-lamp-rays {
+  background: repeating-conic-gradient(var(--pakki-lamp-glow) 0deg 7deg, transparent 7deg 30deg);
+  opacity: .78;
+  animation: none;
+}
+#stage[data-portrait-scene="reel"] [data-lamp-pattern="ring"].lamp-lit .rw-lamp-rays {
+  background: conic-gradient(from 0deg, #ffe7a7, transparent 24% 51%, #fff4c8 91%, #ffe7a7);
+  animation: vt-pakki-lamp-ring .7s ease-out both;
+}
+#stage[data-portrait-scene="reel"] [data-lamp-pattern="rainbow"].lamp-lit .rw-lamp-rays {
+  background: conic-gradient(#ff86c9, #ffd174, #a4f2cb, #91d2ff, #c4a7ff, #ff86c9);
+  animation: rw-rays 1.2s linear infinite;
+}
+@keyframes vt-pakki-lamp-ring {
+  from { transform: rotate(-70deg) scale(.76); }
+  to { transform: rotate(288deg) scale(1.1); }
+}
+
+/* 縦の揃え演出。最後の停止で電飾と紙吹雪を広げ、その下に獲得EXPを出す。 */
+#stage[data-portrait-scene="reel"] .reel-night:has(~ .reel-cutin.bonus) .reel-widget > :not(.rw-bubble) {
+  visibility: hidden;
+}
+#stage[data-portrait-scene="reel"] .reel-cutin.bonus {
+  --bonus-art: url("../img/ui/pakki-slot/bonus-big-portrait.webp");
+  --bonus-light: #ffd06a;
+  --bonus-ink: #fff4cd;
+  --bonus-accent: #ee9b44;
+  --bonus-art-width: 110%;
+  --bonus-star-center: 4;
+  overflow: clip;
+}
+#stage[data-portrait-scene="reel"] .reel-cutin.bonus[data-bonus="reg"] {
+  --bonus-art: url("../img/ui/pakki-slot/bonus-reg-portrait.webp");
+  --bonus-light: #8de9e2;
+  --bonus-ink: #e5fdfa;
+  --bonus-accent: #46b6b9;
+  --bonus-art-width: 94%;
+  --bonus-star-center: 2;
+}
+/* 回転中から背景に割り当てておき、揃うまでは透明にする。 */
+#stage[data-portrait-scene="reel"] .reel-cutin.bonus::before,
+#stage[data-portrait-scene="reel"] .reel-cutin.bonus::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 49%;
+  translate: -50% -50%;
+  pointer-events: none;
+  opacity: 0;
+}
+#stage[data-portrait-scene="reel"] .reel-cutin.bonus::before {
+  width: var(--bonus-art-width);
+  height: 94%;
+  z-index: 1;
+  background: var(--bonus-art) center / contain no-repeat;
+  transform-origin: center 56%;
+}
+#stage[data-portrait-scene="reel"] .reel-cutin.bonus::after {
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  background: radial-gradient(ellipse, var(--bonus-light) 0%, transparent 68%);
+}
+#stage[data-portrait-scene="reel"] .reel-cutin.bonus:has(> .rc-board.done)::before {
+  animation: vt-reel-bonus-burst 1.35s cubic-bezier(.16, .76, .35, 1) .12s both;
+}
+#stage[data-portrait-scene="reel"] .reel-cutin.bonus:has(> .rc-board.done)::after {
+  animation: vt-reel-party-light 1.47s ease-out both;
+}
+@keyframes vt-reel-bonus-burst {
+  from { opacity: 0; transform: scale(.68); }
+  17% { opacity: 1; }
+  to { opacity: .94; transform: scale(1.04); }
+}
+@keyframes vt-reel-party-light {
+  from { opacity: 0; transform: scale(.65); }
+  28% { opacity: .58; }
+  to { opacity: .28; transform: scale(1.14); }
+}
+#stage[data-portrait-scene="reel"] .reel-cutin.bonus .rc-board {
+  width: calc(100% - 56px);
+  z-index: 6;
+}
+#stage[data-portrait-scene="reel"] .rc-machine {
+  --stop-left: #442533;
+  --stop-center: #442533;
+  --stop-right: #442533;
+  --stop-lit: #ff5147;
+  margin-inline: auto;
+  scale: 1.24;
+}
+/* 回っているリールの下だけ点灯。右のランプは減速中も点けておく。 */
+#stage[data-portrait-scene="reel"] .rc-machine:has(.rc-reel:nth-child(1):not(.stopped)) { --stop-left: var(--stop-lit); }
+#stage[data-portrait-scene="reel"] .rc-machine:has(.rc-reel:nth-child(2):not(.stopped)) { --stop-center: var(--stop-lit); }
+#stage[data-portrait-scene="reel"] .rc-machine:has(.rc-reel:nth-child(3):not(.stopped)) { --stop-right: var(--stop-lit); }
+#stage[data-portrait-scene="reel"] .rc-machine::after {
+  content: "";
+  position: absolute;
+  inset: calc(100% + 2px) 10% auto;
+  height: 40px;
+  border: 1px solid #aa835c;
+  border-radius: 4px 4px 13px 13px;
+  background:
+    radial-gradient(circle closest-side, var(--stop-left) 42%, #23121a 55%, #9b7548 64%, #130d19 76%, transparent 78%) left / 33.333% 100% no-repeat,
+    radial-gradient(circle closest-side, var(--stop-center) 42%, #23121a 55%, #9b7548 64%, #130d19 76%, transparent 78%) center / 33.333% 100% no-repeat,
+    radial-gradient(circle closest-side, var(--stop-right) 42%, #23121a 55%, #9b7548 64%, #130d19 76%, transparent 78%) right / 33.333% 100% no-repeat,
+    linear-gradient(#504353, #150e19 21%, #291624 69%, #140e19);
+  box-shadow: inset 0 -3px 5px #090611, 0 4px 12px #0a0711;
+  pointer-events: none;
+}
+#stage[data-portrait-scene="reel"] .rc-aim { display: none; }
+#stage[data-portrait-scene="reel"] .rc-label {
+  position: absolute;
+  inset: calc(100% + 128px) 0 auto;
+  display: grid;
+  place-items: center;
+  gap: 12px;
+  width: min(100%, 440px);
+  min-height: 96px;
+  margin: 0 auto;
+  font-size: 40px;
+}
+#stage[data-portrait-scene="reel"] .rc-board:not(.done) .rc-label { visibility: hidden; }
+#stage[data-portrait-scene="reel"] .rc-board.done .rc-label {
+  color: var(--bonus-ink);
+  text-shadow: 0 2px 3px #120c18, 0 0 18px var(--bonus-light);
+  animation: vt-reel-marquee .85s ease-out .18s both;
+}
+#stage[data-portrait-scene="reel"] .rc-label.marquee-ready .rc-marquee {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 139px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 5px #3518169e) drop-shadow(0 0 13px var(--bonus-light));
+}
+#stage[data-portrait-scene="reel"] .rc-label.marquee-ready .rc-label-text {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+@keyframes vt-reel-marquee {
+  from { opacity: 0; filter: brightness(.56); }
+  28% { opacity: 1; filter: brightness(1.10); }
+  to { opacity: 1; filter: brightness(1); }
+}
+#stage[data-portrait-scene="reel"] .rc-board.done .rc-reels::after {
+  content: "";
+  position: absolute;
+  inset: calc(36px * var(--slot-scale)) calc(7px * var(--slot-scale)) auto;
+  height: calc(26px * var(--slot-scale));
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, var(--bonus-ink) 48%, transparent 62%) 100% 0 / 250% 100%;
+  animation: vt-reel-payline .68s ease-out both;
+}
+@keyframes vt-reel-payline {
+  from { opacity: .7; background-position: 100% 0; }
+  to { opacity: 0; background-position: 0 0; }
+}
+#stage[data-portrait-scene="reel"] .rc-exp {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+#stage[data-portrait-scene="reel"] .rc-exp-count {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 7px 23px;
+  border: 3px solid var(--bonus-accent);
+  border-radius: 18px;
+  background: linear-gradient(#fffdf8, #fff1c7);
+  box-shadow: 0 4px 0 #582a2163, 0 0 19px var(--bonus-light);
+  color: #533125;
+  line-height: 1;
+  font-weight: 800;
+  animation: vt-reel-exp-count .42s cubic-bezier(.19, 1.48, .46, 1) .52s both;
+}
+#stage[data-portrait-scene="reel"] .rc-exp-count span { font-size: 25px; letter-spacing: .08em; }
+#stage[data-portrait-scene="reel"] .rc-exp-count strong { font-size: 46px; font-variant-numeric: tabular-nums; }
+#stage[data-portrait-scene="reel"] .rc-exp-stars {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+#stage[data-portrait-scene="reel"] .rc-exp-stars i {
+  --star-spread: calc((var(--star) - var(--bonus-star-center)) * 45px);
+  --star-turn: calc((var(--star) - var(--bonus-star-center)) * 27deg);
+  position: absolute;
+  inset: -15px auto auto -15px;
+  width: 30px;
+  aspect-ratio: 1;
+  clip-path: polygon(50% 1%, 64% 34%, 100% 38%, 73% 62%, 80% 98%, 50% 80%, 20% 98%, 27% 62%, 0 38%, 36% 34%);
+  background: linear-gradient(145deg, #fff7ca 12%, #ffd356 44%, #ff992d);
+  animation: vt-reel-exp-star .94s ease-out calc(.14s + var(--star) * .029s) both;
+}
+#stage[data-portrait-scene="reel"] .rc-exp-stars i:nth-child(3n + 2) {
+  background: linear-gradient(145deg, #fff9d9, #60e5cb 57%, #29a6ba);
+}
+#stage[data-portrait-scene="reel"] .rc-exp-stars i:nth-child(3n + 3) {
+  background: linear-gradient(145deg, #fff6a8, #ff9a60 55%, #f45e49);
+}
+@keyframes vt-reel-exp-count {
+  from { opacity: 0; transform: translateY(11px) scale(.79); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes vt-reel-exp-star {
+  from { opacity: 0; transform: translate(0, -286px) scale(.28); }
+  42% { opacity: 1; transform: translate(var(--star-spread), -109px) rotate(var(--star-turn)); }
+  73% { opacity: 1; }
+  to { opacity: 0; transform: translate(0, 0) scale(.42); }
+}
+@media (orientation: portrait) and (min-aspect-ratio: 3 / 5) {
+  #stage[data-portrait-scene="reel"] .reel-cutin.bonus .rc-board {
+    transform: none;
+    translate: -50% -50%;
+    scale: .75;
+  }
+}
+@media (orientation: portrait) and (min-aspect-ratio: 4 / 5) {
+  #stage[data-portrait-scene="reel"] .reel-cutin.bonus .rc-board { scale: .58; }
+}
+/* 小役は全画面を切り替えず、筐体と吹き出しの色で短く知らせる。 */
+#stage[data-portrait-scene="reel"] .reel-widget:has(.rw-bubble.show:is(.bell-hit, .cherry-hit)) {
+  --small-win-light: #ffca61;
+}
+#stage[data-portrait-scene="reel"] .reel-widget:has(.rw-bubble.show.cherry-hit) {
+  --small-win-light: #ff80ad;
+}
+#stage[data-portrait-scene="reel"] .reel-widget:has(.rw-bubble.show:is(.bell-hit, .cherry-hit))::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 12px -19px -19px;
+  pointer-events: none;
+  border-radius: 28px;
+  background: radial-gradient(ellipse, var(--small-win-light) 18%, transparent 73%);
+  animation: vt-reel-small-win .8s ease-out both;
+}
+#stage[data-portrait-scene="reel"] .reel-widget:has(.rw-bubble.show:is(.bell-hit, .cherry-hit)) .rw-machine {
+  box-shadow: 0 0 0 1px var(--small-win-light), 0 0 14px var(--small-win-light);
+}
+#stage[data-portrait-scene="reel"] .rw-bubble.show:is(.bell-hit, .cherry-hit) {
+  --small-win-bubble: color-mix(in srgb, var(--small-win-light) 54%, #fff);
+  background: var(--small-win-bubble);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--small-win-light) 65%, transparent);
+}
+#stage[data-portrait-scene="reel"] .rw-bubble.show:is(.bell-hit, .cherry-hit)::after {
+  border-top-color: var(--small-win-bubble);
+}
+@keyframes vt-reel-small-win {
+  from { opacity: 0; transform: scale(.78); }
+  22% { opacity: .86; }
+  to { opacity: 0; transform: scale(1.14); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #stage[data-portrait-scene="reel"] .reel-cutin.bonus:has(> .rc-board.done)::before {
+    animation: none;
+    opacity: .94;
+  }
+  #stage[data-portrait-scene="reel"] .rc-exp-stars { display: none; }
+  #stage[data-portrait-scene="reel"] .reel-cutin.bonus:has(> .rc-board.done)::after,
+  #stage[data-portrait-scene="reel"] .rc-board.done .rc-reels::after {
+    animation: none;
+    opacity: 0;
+  }
+  #stage[data-portrait-scene="reel"] .rc-exp-count,
+  #stage[data-portrait-scene="reel"] .rc-board.done .rc-label,
+  #stage[data-portrait-scene="reel"] [data-lamp-pattern].lamp-lit .rw-lamp-rays,
+  #stage[data-portrait-scene="reel"] .reel-widget:has(.rw-bubble.show:is(.bell-hit, .cherry-hit))::before {
+    animation: none;
+  }
+  #stage[data-portrait-scene="reel"] .reel-widget:has(.rw-bubble.show:is(.bell-hit, .cherry-hit))::before {
+    opacity: .45;
+  }
 }
 #stage[data-portrait-scene]:is([data-portrait-scene="equipment"],[data-portrait-scene="steam"]) .bench {
   position: absolute; inset: 0; width: auto; height: auto; display: grid;

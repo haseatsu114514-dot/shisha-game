@@ -581,10 +581,12 @@ function openMap({ notice = "", reminder = "", eventPin = null, eventPinLabel = 
       const caption = pinCaption(s, locked);
       const closed = CLOSED_TAGS.has(av.tag);
       const guideCls = guide ? (guide.pin === s.id ? ".guide" : ".guided-off") : "";
+      // 縦画面の店カードも、配達・店持ちを反映した同じ料金を読む。
+      const cost = s.cost && !freeGuide(s) ? s.cost : 0;
       const btn = el(`button.spot-pin.pin-${locked ? "locked" : s.theme}${av.ok || av.guided ? "" : ".off"}${guideCls}${logo ? ".branded" : ""}${hasFacilityIcon(s.id) && s.facilityIcon !== false && !logo ? ".facility-location" : ""}${facility ? ".facility-pin" : ""}${closed ? ".closed" : ""}`, {
         style: { left: `${s.x}%`, top: `${s.y}%` },
-        dataset: { test: `pin-${s.id}`, spot: s.id },
-        "aria-label": `${pinSpeech(s, locked, caption)}${s.playCost ? `・プレイ ${yen(s.playCost)}・記録閲覧無料` : s.cost && !freeGuide(s) ? `・利用料 ${yen(s.cost)}` : ""}${status ? `（${status}）` : ""}${hidane > 0 ? `・火種 ${hidane}・内省で灯せる` : badge ? "・新しいイベント" : ""}${people.length ? `・在店：${people.map(p => p.name).join("、")}` : ""}${lessons.length ? `・授業「${lessons.map((l) => l.name).join("」「")}」を相談できる` : ""}`,
+        dataset: { test: `pin-${s.id}`, spot: s.id, cost: locked ? 0 : cost },
+        "aria-label": `${pinSpeech(s, locked, caption)}${s.playCost ? `・プレイ ${yen(s.playCost)}・記録閲覧無料` : cost ? `・利用料 ${yen(cost)}` : ""}${status ? `（${status}）` : ""}${hidane > 0 ? `・火種 ${hidane}・内省で灯せる` : badge ? "・新しいイベント" : ""}${people.length ? `・在店：${people.map(p => p.name).join("、")}` : ""}${lessons.length ? `・授業「${lessons.map((l) => l.name).join("」「")}」を相談できる` : ""}`,
         onclick: () => (selected === s && av.ok ? go(s) : select(s, btn)),
       }, [
         el("div.pin-visual", [

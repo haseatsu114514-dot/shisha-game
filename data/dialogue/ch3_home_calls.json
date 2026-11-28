@@ -1474,6 +1474,22 @@
     {
       "dialogue_id": "ch3_home_call_kumicho_glasses",
       "comment": "神崎が、常連の忘れた眼鏡を座った席まで渡す。呼称を固定しない。",
+      "branches": {
+        "before_cup": [
+          {
+            "speaker": "kumicho",
+            "face": "normal",
+            "text": "あんちゃんも探すか。俺はよく、かけたまんま探す"
+          }
+        ],
+        "after_cup": [
+          {
+            "speaker": "kumicho",
+            "face": "normal",
+            "text": "兄弟も探すか。俺はよく、かけたまんま探す"
+          }
+        ]
+      },
       "lines": [
         {
           "type": "sfx",
@@ -1510,9 +1526,11 @@
           "text": "ああ。俺も、夜は電気のスイッチを手探りで探します"
         },
         {
-          "speaker": "kumicho",
-          "face": "normal",
-          "text": "あんちゃんも探すか。俺はよく、かけたまんま探す"
+          "type": "condition",
+          "condition_type": "finale_seen",
+          "char_id": "kumicho",
+          "next_true": "after_cup",
+          "next_false": "before_cup"
         },
         {
           "speaker": "hajime",

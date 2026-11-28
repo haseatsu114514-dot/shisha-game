@@ -162,7 +162,10 @@ for (const [chainId, chain] of Object.entries(VISIT_CHAINS)) {
         const at = chain.stages.findIndex(entry => entry.id === row.scene);
         assert(at >= 0 && at <= index, `${stage.id}: ${row.scene} は同じ連なりの前の段（か読んでいる段）`);
         assert(chain.stages[at].picks.includes(row.pick), `${stage.id}: ${row.scene} に答え ${row.pick} は無い`);
-      } else assert.equal(row.condition_type, "chain_fact", `${stage.id}: 連なりの台本は chain_pick / chain_fact で分ける`);
+      } else if (chainId === "ch5_kumicho_stone" && row.condition_type === "finale_seen") {
+        assert.equal(row.char_id, "kumicho");
+        assert(scene.branches?.[row.next_true]?.length && scene.branches?.[row.next_false]?.length, stage.id);
+      } else assert.equal(row.condition_type, "chain_fact", `${stage.id}: 連なりの選択や事実は chain_pick / chain_fact で分ける`);
     }
     if (stage.label) assert(stage.label.length <= 26, `${stage.id}: 選択肢の字数`);
   });
@@ -188,7 +191,8 @@ function readStage(value, chainId, stage, choose, factsNow = {}) {
       if (line.id === stage.choice) pending[stage.id] = choice.next;
       queue.unshift(...scene.branches[choice.next]);
     } else if (line.type === "condition") {
-      const ok = chainCondition(value, line, { pending, facts: factsNow });
+      const ok = chainCondition(value, line, { pending, facts: factsNow })
+        ?? (line.condition_type === "finale_seen" ? !!value.finales?.[line.char_id] : undefined);
       assert.equal(typeof ok, "boolean", `${stage.id}: 条件 ${line.condition_type}`);
       const key = ok ? line.next_true : line.next_false;
       if (key) queue.unshift(...scene.branches[key]);
@@ -255,6 +259,17 @@ for (const [chainId, chain] of Object.entries(VISIT_CHAINS)) {
     // 交流の記憶は最後の段で一度だけ（第3・4章の連なり）
     const remembered = read.flatMap(r => r.remembered);
     assert.deepEqual(remembered, { ch3_tofu: ["tofu_regular_throat"], ch4_second_bowl: ["dubai_cafe_second_bowl"] }[chainId] || []);
+  }
+}
+// 戸口の石の2段は、盃の前後どちらも同じ来店条件で開き、呼称だけが変わる。
+for (const afterCup of [false, true]) {
+  const chapterFive = save({ chapter: 5, day: 60, flags: { _ch5: { part: "free", read: { ch5_kumicho_repeat_h: true } } },
+    finales: afterCup ? { kumicho: { route: "friend" } } : {} });
+  for (const stage of VISIT_CHAINS.ch5_kumicho_stone.stages) {
+    assert.equal(chainStageAt(chapterFive, stage.place)?.stage.id, stage.id);
+    const { texts } = readStage(chapterFive, "ch5_kumicho_stone", stage);
+    assert.match(texts[1], afterCup ? /^兄弟、/ : /^あんちゃん、/);
+    chapterFive.day += 1;
   }
 }
 // 先の答えで、最後の段の言葉が変わる（全部の組み合わせが別の文になる）

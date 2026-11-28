@@ -1018,7 +1018,7 @@ async function afterAction({ exerted = false, spent = 0 } = {}) {
   spinReel({ spent });
   save();
   // 昼夜とも、別イベントやマップ・翌朝へ進む前に、この行動の演出を完了する。
-  await showReelNow({ label: "今回のスロット" });
+  await showReelNow({ label: "今回のスロット", hideLabelInPortrait: true });
   await bannersIdle();
 }
 
