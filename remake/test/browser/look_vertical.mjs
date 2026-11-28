@@ -376,14 +376,26 @@ await suite("look_vertical", async (check) => {
     let release;
     const paused = new Promise(resolve => { release = resolve; });
     await page.route("**/css/look-vertical.css*", async route => { await paused; await route.continue(); });
-    const request = page.waitForRequest("**/css/look-vertical.css*");
-    await page.setViewportSize(TALL.viewport);
-    await request;
     try {
-      assert.equal(await page.locator("#viewport").isVisible(), false);
-      await page.setViewportSize(WIDE.viewport);
-      await page.locator(t("title-new")).waitFor();
-      await page.setViewportSize(TALL.viewport);
+      // 縦専用の起動は横向きの間にもスタイルを先に読む。最初の起動から読み込みを止める。
+      await Promise.all([page.waitForRequest("**/css/look-vertical.css*"), page.reload({ waitUntil: "commit" })]);
+      const viewport = page.locator("#viewport");
+      const rotateHint = page.locator("#rotate-hint");
+      for (const size of [WIDE.viewport, TALL.viewport, WIDE.viewport, TALL.viewport]) {
+        await page.setViewportSize(size);
+        if (size.width > size.height) {
+          await rotateHint.locator(".portrait-required").waitFor();
+          assert(await rotateHint.evaluate(node => getComputedStyle(node).opacity === "1"
+            && node.contains(document.elementFromPoint(innerWidth / 2, innerHeight / 2))),
+          "the rotation prompt covers the native stage");
+        } else {
+          assert(await viewport.evaluate(node => {
+            const style = getComputedStyle(node);
+            return style.visibility === "hidden" || style.opacity === "0";
+          }), "the native stage stays hidden until the portrait styles are ready");
+        }
+        assert.equal(await page.locator(t("vt-title-new")).count(), 0);
+      }
     } finally { release(); }
     await waitScene(page, "title");
     await page.locator(t("vt-title-config")).tap();
