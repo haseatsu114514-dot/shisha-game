@@ -1168,6 +1168,28 @@ await suite("look_vertical", async (check) => {
     await page.setViewportSize(TALL.viewport);
     await waitScene(page, "craft");
   }
+  const pullSpokes = page => page.locator(".vtc-pull-bands .vtc-pull-lines");
+  const assertEvenPullSpokes = async page => {
+    const bearings = await pullSpokes(page).evaluate(path => {
+      const angles = [], samples = 1800;
+      let first = -1;
+      for (let i = 0; i <= samples; i++) {
+        const angle = Math.PI * (1 - i / samples);
+        const point = new DOMPoint(100 + Math.cos(angle) * 76, 100 - Math.sin(angle) * 76);
+        if (path.isPointInStroke(point)) {
+          if (first < 0) first = i;
+        } else if (first >= 0) {
+          angles.push((first + i - 1) / (2 * samples));
+          first = -1;
+        }
+      }
+      if (first >= 0) angles.push((first + samples) / (2 * samples));
+      return angles;
+    });
+    assert.equal(bearings.length, 18, JSON.stringify(bearings));
+    assert(bearings.every((bearing, i) => Math.abs(bearing - (i + 1) / 19) < .001), JSON.stringify(bearings));
+    return pullSpokes(page).getAttribute("d");
+  };
   await check("first-brew-mix-shows-all-flavors", async page => {
     await waitScene(page, "title");
     await page.evaluate(async () => {
@@ -1296,6 +1318,7 @@ await suite("look_vertical", async (check) => {
     const stop = page.locator(t("vt-pull-stop"));
     const serve = page.locator(t("vt-pull-serve"));
     await page.locator(t("vt-pull-stop") + ":enabled").waitFor();
+    const tutorialSpokes = await assertEvenPullSpokes(page);
     assert.deepEqual(await page.locator(".vtc-pull-legend span").allTextContents(), ["下げ吸い", "キープ", "上げ吸い"]);
     const regions = await page.locator(".vtc-pull-bands .meter").evaluate(svg => {
       const { downEnd, keepEnd } = document.querySelector(".pull-dial").dataset;
@@ -1338,6 +1361,7 @@ await suite("look_vertical", async (check) => {
       const rot = new DOMMatrixReadOnly(getComputedStyle(pointer).transform);
       return Math.abs(Math.atan2(rot.b, rot.a) * 180 / Math.PI - (pos * 1.8 - 90)) < .1;
     });
+    assert.equal(await pullSpokes(page).getAttribute("d"), tutorialSpokes, "rotation keeps the same tutorial spokes");
     for (let i = 0; i < 2; i++) {
       await page.waitForFunction(() => {
         const pos = Number(document.querySelector("#screen .pg-needle")?.dataset.pos);
@@ -1391,6 +1415,7 @@ await suite("look_vertical", async (check) => {
     });
     await start(.12);
     await ready.waitFor();
+    const regularSpokes = await assertEvenPullSpokes(page);
     assert.equal(await aim.count(), 0, "a cold mix outside one pull's reach has no rainbow guide");
     assert.equal(await target.count(), 0, "the target is only shown when reachable");
     assert.doesNotMatch(await page.locator(".vtc-say-text").textContent(), /虹を狙え|虹をキープ/);
@@ -1413,16 +1438,7 @@ await suite("look_vertical", async (check) => {
           && !hasColor(from - .01, 76) && !hasColor(to + .01, 76);
       }, [from, to]);
       assert(colorsStayInDial, "the rainbow fills the meter without spilling past its edges");
-      const visibleLines = await page.locator(".vtc-pull-bands .meter").evaluate((svg, [from, to]) => {
-        const dividers = svg.querySelector(".vtc-pull-lines");
-        const covered = [...svg.querySelectorAll("[data-zone] .z")].map(path => path.getPointAtLength(0)).filter(({ x, y }) => {
-          const at = 1 - Math.atan2(100 - y, x - 100) / Math.PI;
-          return from + .001 < at && at < to - .001;
-        });
-        return covered.length > 0 && covered.every(({ x, y }) =>
-          dividers.isPointInStroke(new DOMPoint(100 + (x - 100) * 76 / 92, 100 + (y - 100) * 76 / 92)));
-      }, [from, to]);
-      assert(visibleLines, "the original dividers remain visible on the rainbow");
+      assert.equal(await pullSpokes(page).getAttribute("d"), regularSpokes, "the colored timing window keeps the regular spokes");
 
       await page.locator(".bench-guide").evaluate(guide => { guide.open = true; });
       await aim.waitFor({ state: "detached" });
@@ -1451,6 +1467,16 @@ await suite("look_vertical", async (check) => {
     await start(.706, false, { mint: 12 });
     const [, keepEdge] = await windowOf();
     assert(Math.abs(await targetAt() - .5) < .001, "the wide mint range has one narrow keep target");
+    const visibleLines = await aim.evaluate(rainbow => {
+      const spokes = rainbow.ownerSVGElement.querySelector(".vtc-pull-lines");
+      return !!(rainbow.compareDocumentPosition(spokes) & Node.DOCUMENT_POSITION_FOLLOWING)
+        && [9, 10].every(i => {
+          const angle = Math.PI * (1 - i / 19);
+          const point = new DOMPoint(100 + Math.cos(angle) * 76, 100 - Math.sin(angle) * 76);
+          return rainbow.isPointInFill(point) && spokes.isPointInStroke(point);
+        });
+    });
+    assert(visibleLines, "the even spokes remain visible over the centered rainbow");
     const header = await page.evaluate(() => {
       const box = selector => document.querySelector(selector).getBoundingClientRect();
       const rank = box(".vtc-rank");

@@ -30,6 +30,7 @@ export function meterHtml(
   withNeedle = true, [downEnd, keepEnd] = [.27, .73], rainbowStops = [],
 ) {
   const C = 100, RO = 92, RI = 60;
+  const middle = (RI + RO) / 2;
   const coords = (at, radius) => {
     const angle = Math.PI * (1 - at);
     return [(C + radius * Math.cos(angle)).toFixed(2), (C - radius * Math.sin(angle)).toFixed(2)];
@@ -37,43 +38,52 @@ export function meterHtml(
   const point = (at, radius) => coords(at, radius).join(" ");
   const sector = (from, to) =>
     `M${point(from, RO)}A${RO} ${RO} 0 0 1 ${point(to, RO)}L${point(to, RI)}A${RI} ${RI} 0 0 0 ${point(from, RI)}Z`;
-  const ticks = [];
-  const band = (from, to, fill) => {
-    if (from >= to) return "";
-    ticks.push(from);
-    return `<path class="z" fill="${fill}" d="${sector(from, to)}"/>`;
+  const shade = (id, from, to, stops) => {
+    const [x1, y1] = coords(from, middle), [x2, y2] = coords(to, middle);
+    return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">
+      ${stops.map(([offset, color, opacity = 1]) =>
+        `<stop offset="${offset}%" stop-color="${color}" stop-opacity="${opacity}"/>`).join("")}
+    </linearGradient>`;
   };
-  const steps = (start, end, colors) => colors.map((color, i) => {
-    const width = (end - start) / colors.length;
-    return band(start + width * i, start + width * (i + 1), color);
-  }).join("");
-  const zone = (name, start, from, to, end, before, just, after) =>
-    `<g data-zone="${name}">${steps(start, from, before)}${band(from, to, just)}${steps(to, end, after)}</g>`;
+  const neutral = "#aeb4ca";
+  const zone = (name, start, from, to, end, [first, center, last], core) => {
+    const id = `vtc-pull-${name}`, coreId = `${id}-core`;
+    return `<g data-zone="${name}">
+      <defs>${shade(id, start, end, [[0, first], [15, first], [50, center], [85, last], [100, last]])}
+        ${shade(coreId, from, to, [[12, core, 0], [42, core, .8], [58, core, .8], [88, core, 0]])}</defs>
+      <path class="z" fill="url(#${id})" d="${sector(start, end)}"/>
+      <path fill="url(#${coreId})" d="${sector(from, to)}"/>
+    </g>`;
+  };
   const dial = `
-    ${zone("down", 0, downFrom, downTo, downEnd, ["#438eff", "#529eef", "#63a9e5"], "#a9e1ff", ["#78b4df", "#91bddb"])}
-    ${zone("keep", downEnd, keepFrom, keepTo, keepEnd, ["#898798", "#a7a4b5", "#c7c3d1"], "#fff", ["#c7c3d1", "#a7a4b5", "#898798"])}
-    ${zone("up", keepEnd, upFrom, upTo, 1, ["#d59a7b", "#e99668"], "#ffe0aa", ["#ff9d61", "#ff7c53", "#ff604a"])}`;
-  let guide = "";
+    ${zone("down", 0, downFrom, downTo, downEnd, ["#438eff", "#75b5e7", neutral], "#e4f6ff")}
+    ${zone("keep", downEnd, keepFrom, keepTo, keepEnd, [neutral, "#d3cddd", neutral], "#fff")}
+    ${zone("up", keepEnd, upFrom, upTo, 1, [neutral, "#e99a6f", "#ff604a"], "#ffe6b2")}`;
+  // 目盛りは半円を等分する。吸い方・芯・虹の境界は本編の値で塗る。
+  const divisions = 19;
+  const lines = Array.from({ length: divisions - 1 }, (_, i) => {
+    const at = (i + 1) / divisions;
+    return `M${point(at, RI)}L${point(at, RO)}`;
+  }).join("");
+  let guide = "", mark = "";
   const [rainbowStop] = rainbowStops;
   if (rainbowStop) {
     const [from, to] = rainbowStop;
-    const middle = (RI + RO) / 2;
     const id = "vtc-pull-rainbow";
     // 弧の両端を色の始点と終点にする。半円の端にある細い区間にも全色が入る。
     const gradient = pullRainbowGradient(id, [coords(from, middle), coords(to, middle)]);
-    // 虹の塗りで隠れた目盛りを、元と同じ角度に重ねる。
-    const lines = ticks.filter(at => from < at && at < to)
-      .map(at => `M${point(at, RI)}L${point(at, RO)}`).join("");
     const markRadius = Math.min(5.2, (to - from) * Math.PI * middle / 2 - .7);
     guide = `<defs>${gradient}</defs>
-      <path class="z vtc-pull-rainbow" fill="url(#${id})" d="${sector(from, to)}"/>
-      <g class="vtc-pull-target" transform="translate(${point((from + to) / 2, middle)})">
+      <path class="vtc-pull-rainbow" fill="url(#${id})" d="${sector(from, to)}"/>`;
+    mark = `<g class="vtc-pull-target" transform="translate(${point((from + to) / 2, middle)})">
         <circle class="vtc-pull-target-ring" r="${markRadius.toFixed(2)}"/><circle class="vtc-pull-target-dot" r="1.7"/>
-      </g>
-      <path class="vtc-pull-lines" fill="none" d="${lines}"/>`;
+      </g>`;
   }
   const label = "吸い出しのメーター" + (guide ? "。虹色の位置で針を止めると最適温に届く。丸印が狙い目" : "");
   return `<svg class="meter" viewBox="${meterViewBox}" role="img" aria-label="${label}">
-    ${dial}${guide}${withNeedle ? meterNeedle : ""}
+    ${dial}${guide}
+    <path class="vtc-pull-rim" fill="none" d="${sector(0, 1)}"/>
+    <path class="vtc-pull-lines" fill="none" d="${lines}"/>
+    ${mark}${withNeedle ? meterNeedle : ""}
   </svg>`;
 }
