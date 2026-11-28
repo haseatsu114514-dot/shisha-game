@@ -18,7 +18,7 @@ import { CRAFT_VERSIONS, craftVersionFrom } from "../core/craft-version.js";
 import { craftTest } from "../craft/session.js";
 import { growthEnabled, gainExp, ensureGrowth } from "../core/growth.js";
 import { emit } from "../core/bus.js";
-import { refreshPortraits } from "../vn/engine.js";
+import { refreshPortraits, refreshSceneBg } from "../vn/engine.js";
 import { installTimeWarp, setSpeed, getSpeed, SPEEDS, realTime } from "./time-warp.js";
 import { createBackgroundPreview } from "./background-preview.js";
 import { mountMiniGameDebug } from "./minigame-launcher.js";
@@ -192,6 +192,19 @@ export function mountDebugPanel() {
   const syncPortraitStyle = () => { portraitSelect.value = config.portraitStyle === "classic" ? "classic" : "new"; };
   syncPortraitStyle();
   const portraitRow = el("div", { className: "dbg-row" }, [portraitSelect]);
+  // #4447 ドット絵の試作（第1章）。立ち絵と背景を別々に切り替える。既定は現行の絵、無い絵は現行のまま
+  const dotToggle = (key, label, test, refresh) => {
+    const button = el("button", { type: "button", textContent: label, dataset: { test }, onclick: () => {
+      config[key] = config[key] !== true; saveConfig(); refresh();
+      button.setAttribute("aria-pressed", String(config[key]));
+    } });
+    button.setAttribute("aria-pressed", String(config[key] === true));
+    return button;
+  };
+  const dotRow = el("div", { className: "dbg-row" }, [
+    dotToggle("dotPortraits", "立ち絵をドット絵", "debug-dot-portraits", refreshPortraits),
+    dotToggle("dotBackgrounds", "背景をドット絵", "debug-dot-backgrounds", refreshSceneBg),
+  ]);
   const backgroundPreview = createBackgroundPreview();
   const miniGames = mountMiniGameDebug();
   const action = (label, test, run) => el("button", { type: "button", textContent: label, dataset: { test },
@@ -275,6 +288,8 @@ export function mountDebugPanel() {
     el("h4", { textContent: "シーシャ作り見た目" }), neonRow,
     el("h4", { textContent: "会話の立ち絵" }), portraitRow,
     el("div", { className: "dbg-note", textContent: "通常の設定と共通。未導入の人物・衣装は現行、未導入の表情は同じ画風の通常絵。進行・セーブは変えない。" }),
+    el("h4", { textContent: "ドット絵（第1章の試作・#4447）" }), dotRow,
+    el("div", { className: "dbg-note", textContent: "立ち絵は第1章の人物の通常絵だけ（表情は通常に寄せる）。背景は第1章の場所だけ。無い絵は現行のまま。進行・セーブは変えない。" }),
     el("h4", { textContent: "背景プレビュー" }), backgroundPreview.row,
     el("div", { className: "dbg-note", textContent: "一覧には既存の時間帯・状態差分も含む。表示だけを重ね、進行とセーブは変えない。" }),
     el("h4", { textContent: "便利" }), tools,

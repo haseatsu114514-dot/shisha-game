@@ -821,6 +821,9 @@ export const config = {
   // 第1章大会の既存の版選択（CRN16）。#3795: それ以外の制作は設定によらず桜井版。
   // 未選択（null）は従来どおりリニューアル。保存キーは互換のため維持。
   craftVersion: null,
+  // #4447 ドット絵の試作（第1章の立ち絵・背景）。デバッグメニューだけで切り替える。既定は現行の絵
+  dotPortraits: false,
+  dotBackgrounds: false,
 };
 
 setPortraitStyleSource(() => config.portraitStyle);

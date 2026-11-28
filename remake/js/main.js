@@ -6,7 +6,7 @@ import { $, sleep } from "./core/util.js";
 import { initStageFit } from "./core/stage-fit.js";
 import { initCraftStage } from "./craft/stage-layout.js";
 import { initIchidaiSwitch } from "./daily/ichidai-table.js";
-import { loadAll, loadDeferredDialogues, DB, bgUrl } from "./core/data.js";
+import { loadAll, loadDeferredDialogues, DB, bgUrl, setDotArtSource } from "./core/data.js";
 import { loadVnFonts } from "./core/vn-fonts.js";
 import { initLayers, imageReady, FRAME_ART } from "./core/ui.js";
 import { loadConfig, saveConfig, state, load, peekSave, consumeResumeOnBoot, requestResumeOnBoot, tickPlayTime } from "./core/state.js";
@@ -58,6 +58,8 @@ export async function boot() {
   initCraftStage(); // シーシャ作りの新しい配置（?craftStage=1 で入・CSL）
   initIchidaiSwitch(); // カードゲーム「一台勝負」の入口（?ichidai=1 で入・ICG）
   const cfg = loadConfig();
+  // #4447 デバッグのドット絵（既定は現行）。設定の値をその都度読む
+  setDotArtSource(() => ({ portraits: cfg.dotPortraits === true, backgrounds: cfg.dotBackgrounds === true }));
   applyUiTheme(cfg.uiTheme);
   const oldLook = cfg.look, oldVersion = cfg.lookVersion;
   migrateLook(cfg);

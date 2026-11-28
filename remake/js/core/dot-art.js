@@ -1,0 +1,49 @@
+// #4447 ドット絵の試作（第1章の立ち絵・背景）。デバッグメニューからだけ切り替える。既定は現行の絵。
+// 絵は remake/img/ に直接置く（manifest の自動生成とは別。再生成しても消えない）。
+// 立ち絵は新版と同じ 896×1200 の枠・同じ人物の高さ／足元／中心で描いたので、
+// 配置（h・b・ax）と拡大率は新版（portraitVariants.new・spriteScaleVariants.new）をそのまま使う。
+// 身長をそろえる作業で新版の数値が変わっても、ドット絵も同じ数値に従う。
+import { characterArtStem } from "./portrait-resolver.js";
+
+// 入切の状態は data.js の setDotArtSource が持つ（ここは絵の一覧と差し替えだけ）。
+
+// 第1章で立ち絵が出る人物（人物 id）。表情は通常だけ描いた
+export const DOT_PORTRAITS = Object.freeze(Object.fromEntries([
+  "hajime", "minto", "rio", "tsumugi", "naru", "sumi", "adam", "ageha", "pakki",
+  "dr_charcoal", "hiyori", "sensu", "salaryman", "uezono",
+].map(id => [id, Object.freeze(["normal"])])));
+
+// 第1章の背景（時間帯の差分ごと）
+export const DOT_BACKGROUNDS = new Set([
+  "peppermint", "bg_fookah_showroom", "bg_cafe_day", "bg_cafe_night", "bg_kannon_day",
+  "bg_tonari_inside_day", "bg_tonari_inside_night", "bg_choizap_day", "bg_choizap_night",
+  "kemurikusa", "bg_shop", "bg_street_day", "bg_street_night", "bg_eden_shop",
+  "bg_c_station_day", "bg_c_station_night", "bg_c_station_lobby", "bg_home_day", "bg_home_night",
+  "bg_tournament_stage",
+].map(name => `${name}.png`));
+
+/**
+ * 解決済みの立ち絵（resolvePortrait の結果）をドット絵へ差し替える。
+ * ドット絵の無い人物・衣装（水着・お姉さんの姿など）は元のまま。表情はドット絵の通常絵に寄せる。
+ * 新版の計測値が無い人物も元のまま（配置を新版の数値に頼るため）
+ */
+export function applyDotPortrait(manifest, resolved) {
+  if (!resolved) return resolved;
+  const faces = DOT_PORTRAITS[resolved.folder];
+  if (!faces || String(resolved.face).includes("_")) return resolved;
+  const metrics = manifest?.portraitVariants?.new?.[resolved.folder];
+  if (!metrics) return resolved;
+  const face = faces.includes(resolved.face) ? resolved.face : "normal";
+  const art = characterArtStem(resolved.folder);
+  return { ...resolved, face, style: "new", dot: true,
+    rel: `sprites/character_variants/dot/${art}/chr_${art}_${face}.webp`,
+    h: metrics.h || 0.85, b: metrics.b ?? 0.02, ax: metrics.ax ?? 0.5,
+    aspect: metrics.aspect || 0.75, topOverhang: metrics.topOverhang || 0 };
+}
+
+/** 背景のファイル名（"bg_x_day.png"）→ ドット絵の相対パス。無ければ null（現行の絵のまま） */
+export function dotBackgroundRel(name) {
+  if (!name) return null;
+  const plain = String(name).replace(/_overcast(_(?:day|night))\.png$/, "$1.png");
+  return DOT_BACKGROUNDS.has(plain) ? `backgrounds/dot/${plain.replace(/\.png$/, ".webp")}` : null;
+}

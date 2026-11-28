@@ -522,8 +522,10 @@ function firstPortraits(dlg) {
   return [];
 }
 
+let lastSceneBgRef = null; // DBGで背景の絵柄を替えた時に、表示中の会話の背景を描き直す
 /** 会話の背景（昼夜の差分・夜の色調補正つき） */
 function sceneSetBg(ref, ready = [], unscaledBgWait = false) {
+  lastSceneBgRef = ref;
   const { url, tint } = sceneBg(ref, timeOfDay());
   return url ? setBg(url, { tint, ready, unscaledBgWait }) : Promise.resolve();
 }
@@ -1575,6 +1577,13 @@ function refreshPortraits() {
 
 export const isPlaying = () => !!running;
 export { refreshPortraits };
+
+/** DBG（#4447 ドット絵）: 会話中なら今の背景を設定どおりの絵で描き直す。会話の外は次の場面から反映 */
+export function refreshSceneBg() {
+  if (!running || !lastSceneBgRef) return;
+  const { url, tint } = sceneBg(lastSceneBgRef, timeOfDay());
+  if (url) setBg(url, { tint, instant: true });
+}
 export const backlog = () => log;
 export function clearLog() { log.length = 0; }
 
