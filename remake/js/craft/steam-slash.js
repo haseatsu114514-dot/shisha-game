@@ -56,14 +56,36 @@ export function slashTouchesBullet(b, hx, hy, angle, reach = SLASH_REACH, halfAn
 export const SLASH_ART = '<svg viewBox="0 0 152 152" aria-hidden="true"><circle cx="76" cy="76" r="61" fill="#201927" fill-opacity=".5" stroke="#b6a5cf" stroke-width="2"/><path d="M35 101Q76 20 123 64Q83 39 35 101Z" fill="#edc3f1"/><path d="M35 101Q76 20 123 64" fill="none" stroke="#b9edff" stroke-width="3"/><g transform="translate(0 -10)"><path d="m56 102 44-48 8-3-2 9-44 48Z" fill="#f2f2fa" stroke="#a2b9d0" stroke-width="1.5"/><path d="m49 94 21 19m-14-7-10 11m-3-2 6 6" fill="none" stroke="#d6bc8c" stroke-width="5" stroke-linecap="round"/></g></svg>';
 let fxId = 0;
 export function buildSlashFx(x, y, angle, reach = SLASH_REACH, hit = false, tier = 0) {
-  const r = reach;
   const id = `steam-slash-${++fxId}`;
-  const ink = ["#b8e9ff", "#d5abff", "#ffe0a3"][tier];
-  const flecks = tier > 0 ? `<path d="M26 -43L38 -51L33 -39ZM69 38L77 30L72 45Z" fill="${ink}"/>` : "";
+  const blade = `${SLASH_PATH}C76 30 74 4 66 -11C59 -25 43 -31 32 -26Z`;
   return el("div.dodge-slash-fx", { "aria-hidden": "true", dataset: { test: "dodge-slash-fx", hit: String(hit), tier: String(tier) },
-    style: { left: `${x}px`, top: `${y}px`, "--angle": `${angle}rad`, width: `${r * 2}px`, height: `${r * 2}px` },
-    // 弧は残す。半円状の一筆を厚い根元から細い先端へ流し、左右対称の扇を避ける。
-    html: `<svg viewBox="-100 -100 200 200"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${ink}" stop-opacity=".15"/><stop offset=".55" stop-color="#f4ffff"/><stop offset="1" stop-color="${ink}"/></linearGradient></defs><path d="${SLASH_PATH}C74 30 77 6 67 -12C60 -24 47 -31 32 -26Z" fill="url(#${id})"/><path d="${SLASH_PATH}" fill="none" stroke="#fff" stroke-width="${tier === 2 ? 3 : 2}"/><path d="M22 -12L49 -31L43 -16Z" fill="${ink}" fill-opacity=".4"/>${flecks}</svg>` });
+    style: { left: `${x}px`, top: `${y}px`, "--angle": `${angle}rad`, width: `${reach * 2}px`, height: `${reach * 2}px` },
+    // 切断面の接線と同じ軌道に光の刃を重ね、後ろへ色の残光を引く。
+    html: `<svg viewBox="-100 -100 200 200">
+      <defs>
+        <linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="35" y1="30" x2="97" y2="-12">
+          <stop stop-color="var(--slash-shadow)" stop-opacity=".18"/>
+          <stop offset=".52" stop-color="var(--slash-color)"/>
+          <stop offset="1" stop-color="#fffef6"/>
+        </linearGradient>
+      </defs>
+      <path class="slash-shock" d="M52 -66 A84 84 0 0 1 52 66"/>
+      <g class="slash-trail">
+        <path d="M17 -22C39 -65 79 -56 82 -12C85 18 72 39 51 48C61 28 61 5 52 -11C43 -26 29 -28 17 -22Z" fill="url(#${id})" opacity=".55"/>
+        <path d="M22 -45C45 -72 77 -60 87 -43M70 48C57 59 43 63 29 60" fill="none" stroke="var(--slash-color)" stroke-width="1.5" opacity=".65"/>
+        <path d="M29 -23L12 -12L25 -27ZM58 41L35 54L50 38Z" fill="var(--slash-color)"/>
+      </g>
+      <g class="slash-blade">
+        <path d="${blade}" fill="url(#${id})"/>
+        <path class="slash-edge" d="${SLASH_PATH}" fill="none" stroke="#fffef6" stroke-width="2.7" stroke-linecap="round" pathLength="100"/>
+        <path d="M43 -31C73 -48 91 -26 89 -5C86 -25 67 -35 43 -31Z" fill="#fffef6" fill-opacity=".83"/>
+        <path d="M76 19Q86 4 84 -12Q93 11 76 19Z" fill="var(--slash-color)"/>
+      </g>
+      <g class="slash-sparks" fill="var(--slash-color)">
+        <path d="M47 -50l-5 -15 10 9ZM76 -51l6 -16 -1 19ZM96 -34l12 -11 -8 17ZM104 0l14 2 -15 3ZM99 22l15 8 -18 -3ZM83 46l11 15 -17 -9ZM63 55l3 17 -9 -13ZM38 50l-9 14 4 -17Z"/>
+        <path d="M71 -42l-2 -7 5 6ZM103 -12l7 -3 -5 7ZM90 32l7 1 -6 3ZM54 51l-4 10 -1 -8Z" fill="#fffef6"/>
+      </g>
+    </svg>` });
 }
 
 /** 刃の近い位置の接線で文字を二分する。文字自体の回転はローカル座標へ戻す。 */
@@ -112,8 +134,8 @@ export function buildWordCutFx(b, hx, hy, angle, reach = SLASH_REACH) {
   } }, cut.halves.map((points, i) => {
     const sign = i ? -1 : 1;
     return el(`span.dodge-cut-half.${i ? "lower" : "upper"}`, { text: b.node.textContent, style: {
-      clipPath: polygon(points), "--cut-x": `${cut.normal.x * sign * 14}px`, "--cut-y": `${cut.normal.y * sign * 14}px`,
-      "--cut-still-x": `${cut.normal.x * sign * 2}px`, "--cut-still-y": `${cut.normal.y * sign * 2}px`, "--cut-turn": `${sign * 6}deg`,
+      clipPath: polygon(points), "--cut-x": `${cut.normal.x * sign * 20}px`, "--cut-y": `${cut.normal.y * sign * 20}px`,
+      "--cut-still-x": `${cut.normal.x * sign * 2}px`, "--cut-still-y": `${cut.normal.y * sign * 2}px`, "--cut-turn": `${sign * 9}deg`,
     } });
   }));
 }
@@ -124,8 +146,21 @@ export function sharkPulseTouchesBullet(b,x,y,radius) {
   return Math.hypot(nx-x,ny-y)<=radius;
 }
 
-export function buildSharkFx(x,y,angle,reach,pulse=false) {
-  return el("div.dodge-slash-fx.shark-bite",{"aria-hidden":"true",dataset:{test:"shark-bite",pulse:String(pulse)},
-    style:{left:`${x}px`,top:`${y}px`,"--angle":`${angle}rad`,width:`${reach*2}px`,height:`${reach*2}px`},
-    html:`<svg viewBox="-100 -100 200 200">${pulse?'<circle r="100" fill="#a0e5f51c" stroke="#a6e7f7" stroke-width="3"/>':""}<path d="M-12 -80Q90 -92 97 -4L78 -17 69 -1 60 -20 49 -5 40 -27 27 -13 18 -37 5 -25Z" fill="#87bfd8" stroke="#e1f6ff" stroke-width="3"/><path d="M-12 80Q90 92 97 4L78 17 69 1 60 20 49 5 40 27 27 13 18 37 5 25Z" fill="#bed9e5" stroke="#e1f6ff" stroke-width="3"/></svg>`});
+export function buildSharkFx(x, y, angle, reach, pulse = false, hit = false) {
+  const id = `steam-bite-${++fxId}`;
+  const jaw = "M-12 -80Q57 -96 85 -48Q95 -32 97 -4L78 -17 69 -1 60 -20 49 -5 40 -27 27 -13 18 -37 5 -25Z";
+  return el("div.dodge-slash-fx.shark-bite", { "aria-hidden": "true", dataset: { test: "shark-bite", pulse: String(pulse), hit: String(hit) },
+    style: { left: `${x}px`, top: `${y}px`, "--angle": `${angle}rad`, width: `${reach * 2}px`, height: `${reach * 2}px` },
+    html: `<svg viewBox="-100 -100 200 200">
+      <defs><linearGradient id="${id}" x2=".7" y2="1">
+        <stop stop-color="var(--slash-shadow)" stop-opacity=".15"/>
+        <stop offset=".57" stop-color="var(--slash-color)"/>
+        <stop offset=".85" stop-color="#edfaff"/>
+        <stop offset="1" stop-color="#fff"/>
+      </linearGradient></defs>
+      ${pulse ? '<circle class="slash-shock" r="98"/><circle class="slash-shock shark-echo" r="87"/>' : ""}
+      <g class="shark-jaw upper"><path d="${jaw}" fill="url(#${id})" stroke="#dfffff" stroke-width="2"/></g>
+      <g class="shark-jaw lower"><path d="${jaw}" transform="scale(1 -1)" fill="url(#${id})" stroke="#dfffff" stroke-width="2"/></g>
+      <path class="slash-sparks" d="M74 -9L92 0L74 9L82 0ZM100 -16l10 -7 -6 12ZM101 15l11 7 -5 -11Z" fill="#eaffff"/>
+    </svg>` });
 }
