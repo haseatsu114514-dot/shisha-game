@@ -9387,6 +9387,21 @@ body.craft-stage .craft-rank-burst { --from-x: 837px; --from-y: 330px; }
 /* ブランクの炭は小さく薄く。小筐体・拡大盤とも当たり図柄を引き立てる。 */
 .sym-smoke { --symbol-size: 17px; --sprite-x: 95; --sprite-y: 787; --sprite-width: 454; --sprite-height: 346; --sprite-max: 454; opacity: 0.54; filter: grayscale(1); }
 .sym-pakki { --symbol-size: 23px; --sprite-x: 706; --sprite-y: 729; --sprite-width: 473; --sprite-height: 430; --sprite-max: 473; }
+/* 小役とプレミアの停止目を短く強調する。ランプの告知とは独立。 */
+.rw-cell.is-winning:has(> .sym-cherry) { --hit-color: #f474a4; }
+.rw-cell.is-winning:has(> .sym-bell) { --hit-color: #f4b737; }
+.rw-cell.is-winning:has(> .sym-pakki) { --hit-color: #62dcc9; }
+.rw-cell.is-winning {
+  border-radius: calc(4px * var(--slot-scale));
+  background: color-mix(in srgb, var(--hit-color) 24%, transparent);
+  box-shadow: inset 0 0 0 calc(1px * var(--slot-scale)) var(--hit-color);
+}
+.rw-cell.is-winning > .sym { animation: rw-symbol-hit 460ms ease-out; }
+.rw-reel:nth-child(2) .rw-cell.is-winning > .sym-bell { animation-delay: 55ms; }
+.rw-reel:nth-child(3) .rw-cell.is-winning > .sym-bell { animation-delay: 110ms; }
+@keyframes rw-symbol-hit {
+  30% { transform: scale(1.12); filter: brightness(1.22) drop-shadow(0 0 3px var(--hit-color)); }
+}
 /* 生成した透過ベゼルを、小筐体と拡大盤のどちらにも同じ比率で重ねる。 */
 .rw-machine::before {
   content: "";
@@ -9464,6 +9479,7 @@ body.craft-stage .craft-rank-burst { --from-x: 837px; --from-y: 330px; }
 @keyframes rw-setting-glow { to { box-shadow: 0 0 24px 8px rgba(200, 240, 255, 1); } }
 @keyframes rw-setting-sweep { to { background-position: 250% 0; } }
 @media (prefers-reduced-motion: reduce) {
+  .rw-cell.is-winning > .sym,
   .rw-bubble.cue-red,
   .rw-lamp.lit,
   .rw-lamp.lit::before,

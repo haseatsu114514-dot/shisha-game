@@ -196,17 +196,50 @@ eq(weights, {
 const allHintText = reel.SETTING_HINTS.flatMap((h) => h.lines).join("\n");
 assert(!/きれいにそろ|ふたつに分け/.test(allHintText), "使わない比喩");
 
-// 確率・設定配分は変えない
+// 敗北なしの設定配分と、設定ごとの役の確率は従来どおり。
 eq(reel.core.SETTINGS, {
   1: { weight: 30, reg: 0.85, big: 0.92, bell: 24 }, 2: { weight: 25, reg: 0.92, big: 0.96, bell: 26 },
   3: { weight: 20, reg: 1, big: 1, bell: 28 }, 4: { weight: 12, reg: 1.12, big: 1.05, bell: 30 },
   5: { weight: 8, reg: 1.25, big: 1.1, bell: 32 }, 6: { weight: 5, reg: 1.45, big: 1.18, bell: 36 },
 });
 
+// 大会敗北は同じ周回に記録された分だけ、次の設定抽選に使う。
+{
+  const { settingDraw } = reel.core;
+  const totals = Array(6).fill(0);
+  for (let seed = 0; seed < 4000; seed += 1) {
+    for (let losses = 0; losses < totals.length; losses += 1) {
+      totals[losses] += Number(settingDraw(seed, 1, losses) >= 4);
+    }
+    assert.equal(settingDraw(seed, 1, 30), settingDraw(seed, 1, 5), "5敗で頭打ち");
+  }
+  totals.forEach((count, losses) => assert(Math.abs(count / 4000 - (.25 + .07 * losses)) < .025));
+
+  for (let seed = 0; seed < 64; seed += 1) {
+    const run = core.newGame();
+    Object.assign(run, { phase: "daily", chapter: 5, day: 67 });
+    Object.assign(run.reel, { installed: true, seed });
+    Object.assign(run.tournament, { losses: 1, attempts: 8 });
+    run.flags._ch2_tournament = { losses: 1 };
+    run.flags._ch3_tournament = { losses: 1 };
+    run.flags._ch4 = { match: { history: [{ win: false }, { win: true }] } };
+    reel.onAction({ spent: 10 });
+    assert.equal(run.reel.setting, settingDraw(seed, 0, 4), "初回設定に4章分の敗北を反映");
+    run.day += 6;
+    reel.onAction({ spent: 10 });
+    assert.equal(run.reel.settingDraws, 0, "期間中は引き直さない");
+    run.day += 1;
+    reel.onAction({ spent: 10 });
+    assert.equal(run.reel.settingDraws, 1);
+    assert.equal(run.reel.setting, settingDraw(seed, 1, 4), "通常の設定変更にも同じ記録を使う");
+  }
+}
+
 // 説明（遊び方カード・#639）: 場所を明かさない・固定曜日と書かない・確定ではないことを伝える・文字は短く
 const help = reel.GUIDE.map((g) => `${g.head} ${g.body}`).join("\n");
 assert(!/観音|お参り|曜日|毎週|週替わり|金|虹/.test(help), "場所・固定曜日・金/虹の予告を書かない");
 assert(!/特定のスポット|街を歩いて見つけ/.test(help), "廃止したスポット設定変更を案内しない");
+assert(!/敗北|穢れ/.test(help), "大会の敗北による設定優遇は案内しない");
 for (const must of ["1〜6", "必ず当たるわけではない", "7日", "章が変わる", "同じ設定", "低い設定", "確定ではない", "次のゲーム"]) {
   assert(help.includes(must), must);
 }

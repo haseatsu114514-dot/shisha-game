@@ -61,12 +61,26 @@ const SETTINGS = {
   5: { weight: 8, reg: 1.25, big: 1.1, bell: 32 },
   6: { weight: 5, reg: 1.45, big: 1.18, bell: 36 },
 };
-function settingDraw(seed, n) {
+// 大会の敗北1回につき設定4〜6へ7ptずつ移す。5回で頭打ちにして、低設定も残す。
+const SETTING_LOSS_WEIGHTS = [-3, -2, -2, 3, 2, 2];
+function settingDraw(seed, n, losses = 0) {
   const rng = mulberry32((seed ^ Math.imul(n + 1, 0x9E3779B1) ^ 0x5E771) >>> 0);
-  return Number(pickWeighted(rng, Object.entries(SETTINGS).map(([id, s]) => ({ id, weight: s.weight }))));
+  const stacks = Math.min(5, losses);
+  return Number(pickWeighted(rng, Object.entries(SETTINGS).map(([id, s], i) => ({
+    id, weight: s.weight + SETTING_LOSS_WEIGHTS[i] * stacks,
+  }))));
 }
-function ensureSetting(reel) {
-  if (!SETTINGS[reel.setting]) reel.setting = settingDraw(reel.seed, reel.settingDraws || 0);
+function tournamentLosses(value) {
+  const flags = value.flags;
+  const history = flags?._ch4?.match?.history;
+  const losses = [value.tournament, flags?._ch2_tournament, flags?._ch3_tournament]
+    .map((tournament) => tournament?.losses)
+    .filter((n) => Number.isInteger(n) && n > 0)
+    .reduce((sum, n) => sum + n, 0);
+  return losses + (Array.isArray(history) ? history.filter((result) => result?.win === false).length : 0);
+}
+function ensureSetting(reel, losses = 0) {
+  if (!SETTINGS[reel.setting]) reel.setting = settingDraw(reel.seed, reel.settingDraws || 0, losses);
   reel.settingDraws ||= 0;
   return reel.setting;
 }
@@ -92,10 +106,10 @@ function settingExpired(reel) {
   return now.chapter !== since.chapter || now.day - since.day >= SETTING_DAYS;
 }
 /** 設定を引き直す。kind: "weekly"=1週間・章替わりの自動変更 */
-function redrawSetting(reel, kind) {
+function redrawSetting(reel, kind, losses) {
   ensureSetting(reel);
   reel.settingDraws += 1;
-  reel.setting = settingDraw(reel.seed, reel.settingDraws);
+  reel.setting = settingDraw(reel.seed, reel.settingDraws, losses);
   // 引きが弱すぎる人は、変わった設定も4以上にする（出来レース）
   if (rescueActive({ count: reel.count || 0, bonusCount: reel.bonusCount || 0 })) reel.setting = Math.max(reel.setting, 4);
   reel.settingSince = today();
@@ -441,9 +455,10 @@ function commitSpinSeries(actionXp) {
   const reel = state.reel;
   const chapterFirst = reel.lastChapter !== state.chapter;
   reel.lastChapter = state.chapter;
-  ensureSetting(reel);
+  const losses = tournamentLosses(state);
+  ensureSetting(reel, losses);
   if (!reel.settingSince) reel.settingSince = today();
-  else if (settingExpired(reel)) redrawSetting(reel, "weekly");
+  else if (settingExpired(reel)) redrawSetting(reel, "weekly", losses);
   // 設定変更の直後と、ゲームを起動（ロード）して最初の1回転はガックン
   const reset = !!reel.resetNext || sessionFirst;
   reel.resetNext = false;
@@ -602,6 +617,22 @@ function setStops(stops) {
   strips().forEach((s, i) => { s.classList.remove("spinning"); s.style.transform = `translateY(${tyFor(stops[i])}px)`; });
 }
 const alive = () => !!widget && widget.isConnected;
+
+function flashStoppedSymbols({ role, stops }) {
+  if (!alive()) return;
+  const reels = strips();
+  const leftCenter = LEN + stops[0];
+  const cells = role === "bell"
+    ? reels.map((strip, i) => strip.children[LEN + stops[i]])
+    : role === "cherry"
+      ? [reels[0].children[leftCenter - 1], reels[0].children[leftCenter + 1]]
+        .filter((cell) => cell?.firstElementChild.classList.contains("sym-cherry"))
+      : [reels[0].children[leftCenter]];
+  for (const cell of cells) cell?.classList.add("is-winning");
+  setTimeout(() => {
+    for (const cell of cells) cell?.classList.remove("is-winning");
+  }, 600);
+}
 
 function bubble(text, ms = 1800, cls = null) {
   if (!alive()) return;
@@ -916,23 +947,42 @@ async function afterStop(r, fast, pres, owner) {
       await sleep(650);
       return;
     case "cherry":
+    case "bell": {
       SE.reelWin();
-      if (!r.overlap) {
-        if (!fast) { bubble("チェリーッ！", 800, "cherry-hit"); setTimeout(() => bubble(benefitLine(r), 1500), 850); }
-        announce(r);
-        await sleep(fast ? 60 : 700);
-        return;
+      const cherry = r.role === "cherry";
+      if (!fast && alive()) {
+        flashStoppedSymbols(r);
+        const hit = cherry ? "チェリーッ！" : "ベル！";
+        const cls = cherry ? "cherry-hit" : "bell-hit";
+        if (r.xp > 0 && !r.overlap) {
+          bubble(`${hit}　EXP +${r.xp}`, 1000, cls);
+        } else {
+          bubble(hit, 800, cls);
+          if (!r.overlap) {
+            const host = widget;
+            setTimeout(() => {
+              if (state === owner && widget === host && host.querySelector(`.rw-bubble.${cls}`)) {
+                bubble(benefitLine(r), 1500);
+              }
+            }, 850);
+          }
+        }
       }
-      await sleep(fast ? 0 : 600);
-      return peka(r, fast, "チェリーで光った！？", owner);
-    case "bell":
-      SE.reelWin();
-      if (!fast) { bubble("ベル！", 800, "bell-hit"); setTimeout(() => bubble(benefitLine(r), 1500), 850); }
+      if (r.overlap) {
+        await sleep(fast ? 0 : 600);
+        return peka(r, fast, "チェリーで光った！？", owner);
+      }
       announce(r);
-      await sleep(fast ? 60 : 800);
+      await sleep(fast ? 60 : cherry ? 700 : 800);
       return;
+    }
     case "rare":
-      if (!fast) { SE.pugo(); await sleep(650); }
+      if (!fast) {
+        flashStoppedSymbols(r);
+        bubble(STRIPS[0][r.stops[0]] === "pakki" ? "パッキー図柄だっ！" : "中段チェリーッ！", 650);
+        SE.pugo();
+        await sleep(650);
+      }
       return peka(r, fast, "ぷぷぷぷぷ！！", owner);
     case "reg":
     case "big":
