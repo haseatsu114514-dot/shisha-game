@@ -1016,7 +1016,12 @@ function settleBonus({ result: b, done, owner, lampStartedAt }, fast, mode = "po
     }
   };
   const lineUp = bonusLine(isBig);
-  if (fast || !alive()) { if (alive()) setStops(lineUp); state.reel.shown = lineUp; SE.fanfare(); return finish(); }
+  if (fast || !alive()) {
+    if (alive()) setStops(lineUp);
+    state.reel.shown = lineUp;
+    (isBig ? SE.reelBigBonus : SE.reelRegBonus)();
+    return finish();
+  }
   // 揃え演出が reject しても finish を実行し、done（= 進行の再開）を保証する #1359
   alignBonus(isBig, lineUp, b, mode, lampPatternFor(b, reel.seed), lampStartedAt).then(finish, (e) => { console.warn("[reel] alignBonus", e); finish(); });
 }
@@ -1171,7 +1176,7 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt)
     board.classList.add("done", bonus);
     aim.textContent = isBig ? "赤7・赤7・赤7！！" : "赤7・赤7・BAR";
     labelText.textContent = isBig ? "BIG BONUS" : "REGULAR BONUS";
-    if (isBig) SE.fanfare(); else SE.jingle();
+    (isBig ? SE.reelBigBonus : SE.reelRegBonus)();
     if (state === owner) {
       if (alive()) setStops(line);
       owner.reel.shown = line;

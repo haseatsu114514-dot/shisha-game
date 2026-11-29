@@ -33,6 +33,8 @@ const RECORDED_SE = {
   cancel: { files: ["ui_back.wav"], gain: .3 },
   whoosh: { files: ["ui_whoosh.wav"], gain: .35 },
   jingle: { files: ["ui_jingle.wav"], gain: .4 },
+  reelBigBonus: { files: ["pakki_bonus_big.mp3"], gain: 1 },
+  reelRegBonus: { files: ["pakki_bonus_reg.mp3"], gain: 1 },
   ch1Title: { files: ["trpg/jingle_success.wav"], gain: .4 },
   card: { files: ["ui_card.wav"], gain: .35 },
   phone: { files: ["lime_glass.wav"], gain: .4 },
@@ -99,8 +101,9 @@ function loadSeBuffer(file) {
 }
 
 const allSeFiles = () => [...new Set([...Object.values(RECORDED_SE).flatMap(s => s.files), INTRO_DRUM, WATER_LOOP, WATER_END])];
-// タイトル・メニュー・保存の音と、早い段階で鳴る登場の太鼓を先に読む（#3500 D-1）。
-const FIRST_SE = ["uiCursor", "uiDecide", "click", "select", "cancel", "whoosh", "jingle", "ch1Title", "card", "save"];
+// タイトル・メニュー・保存と、初回から鳴りうるボーナス音を先に読む（#3500 D-1）。
+const FIRST_SE = ["uiCursor", "uiDecide", "click", "select", "cancel", "whoosh", "jingle", "ch1Title", "card", "save",
+  "reelBigBonus", "reelRegBonus"];
 let seWarm = null;
 
 /** 録音SEを全部、今すぐ読む（音の確認ページ・検査用）。全部読めたら true。 */
@@ -677,6 +680,8 @@ export const SE = {
   reelLever: () => { noise({ dur: 0.05, vol: 0.18, filter: 1800 }); tone({ freq: 220, to: 120, type: "square", dur: 0.06, vol: 0.06 }); },
   reelStop: () => { tone({ freq: 520, to: 300, type: "square", dur: 0.04, vol: 0.07 }); noise({ dur: 0.03, vol: 0.1, filter: 2600 }); },
   reelWin: () => { tone({ freq: 1175, type: "triangle", dur: 0.08, vol: 0.12 }); tone({ freq: 1568, type: "triangle", dur: 0.12, vol: 0.1, delay: 0.07 }); },
+  reelBigBonus: () => SE.fanfare(),
+  reelRegBonus: () => SE.jingle(),
   // 能力ボーナスの通知に合わせた短い上昇音。通常の通知音より控えめにする。
   slotBonus: () => [784, 1175, 1568].forEach((freq, i) => tone({ freq, type: "triangle", dur: i === 2 ? 0.18 : 0.1, vol: 0.08, delay: i * 0.07 })),
   // 心得の盤: 仮置きは短い火の音、確定は柔らかい和音。いずれもオリジナル合成音。
