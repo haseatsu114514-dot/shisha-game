@@ -834,6 +834,26 @@ export const SE = {
   // ラクダレース: 自分のラクダの一完歩ごとの蹄（低く短く。速く走るほど詰まって聞こえる）。
   hoof: () => { tone({ freq: 96, to: 52, type: "sine", dur: 0.08, vol: 0.11 }); noise({ dur: 0.04, vol: 0.04, filter: 600 }); },
   hit: () => { tone({ freq: 140, to: 60, type: "sine", dur: 0.2, vol: 0.3 }); noise({ dur: 0.12, vol: 0.12, filter: 900 }); },
+  // 蒸らし専用。切断は硬く、被弾は低く、かすりは短い高音。
+  steamSlash: (hit, tier = 0) => {
+    if (!seEnabled() || rotateHeld) return;
+    noise({ dur: .10, vol: hit ? .21 : .11, filter: 1300, sweepTo: 5200, q: .72 });
+    if (!hit) return;
+    const pitch = 1720 * (1 + tier * .19);
+    tone({ freq: pitch, to: pitch * .52, type: "triangle", dur: .092, vol: .2, attack: .002 });
+    tone({ freq: pitch * 1.64, to: pitch * 1.26, dur: .13, vol: .064, delay: .012 });
+  },
+  steamHit: () => {
+    if (!seEnabled() || rotateHeld) return;
+    tone({ freq: 160, to: 56, dur: .22, vol: .34, attack: .003 });
+    tone({ freq: 410, to: 105, type: "triangle", dur: .14, vol: .13, attack: .003 });
+    noise({ dur: .095, vol: .16, filter: 720, q: .52 });
+  },
+  steamGraze: () => {
+    if (!seEnabled() || rotateHeld) return;
+    tone({ freq: 1240, to: 2040, dur: .084, vol: .095, attack: .003 });
+    tone({ freq: 2580, to: 2280, dur: .052, vol: .035, delay: .014 });
+  },
   heartbeat: () => { tone({ freq: 70, to: 45, type: "sine", dur: 0.14, vol: 0.4 }); tone({ freq: 70, to: 45, type: "sine", dur: 0.12, vol: 0.3, delay: 0.2 }); },
   tick: () => tone({ freq: 2000, type: "square", dur: 0.02, vol: 0.05 }),
   count: () => { tone({ freq: 880, type: "square", dur: 0.08, vol: 0.12 }); tone({ freq: 440, type: "sine", dur: 0.25, vol: 0.12 }); },
