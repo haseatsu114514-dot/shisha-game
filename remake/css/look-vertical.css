@@ -300,6 +300,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-map { position: absolute; inset: 0; touch-action: none; cursor: grab; overflow: hidden; overflow: clip; }
 .vt-pic[data-kind="map"] { -webkit-mask-image: linear-gradient(180deg, #000 0, #000 74%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 74%, transparent 100%); }
 .vt-map-pan { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform 0.20s var(--ease-out); will-change: transform; }
+.vt-map-pan.tracking { transition: transform 0.125s cubic-bezier(0.22, 0.65, 0.35, 1); }
 .vt-map.revealing .vt-map-pan { transition-duration: 0.34s; }
 .vt-map-pan.no-anim { transition: none; }
 .vt-map-img { width: 100%; height: 100%; }
@@ -307,11 +308,11 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-map-pins { position: absolute; inset: 0; }
 .vt-map.overview .vt-map-pan { box-shadow: 0 0 0 4px #ffffff59, 0 30px 60px #000c; }
 .vt-pin { position: absolute; width: 0; height: 0; transform: scale(var(--inv, 1)); transition: opacity 0.3s; }
-.vt-pin-dot { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); width: calc(3.4 * var(--u)); height: calc(3.4 * var(--u)); border-radius: 50%; display: grid; place-items: center; overflow: visible; font-family: var(--mincho); font-size: calc(1.5 * var(--u)); font-weight: 900; line-height: 1; color: #1a1228; background: #fff; box-shadow: 0 0 0 calc(0.25 * var(--u)) #0b0812b3, 0 calc(0.4 * var(--u)) calc(0.8 * var(--u)) #000c; transition: background 0.2s, box-shadow 0.2s, width 0.2s, height 0.2s; }
+.vt-pin-dot { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); width: calc(3.4 * var(--u)); height: calc(3.4 * var(--u)); border-radius: 50%; display: grid; place-items: center; overflow: visible; font-family: var(--mincho); font-size: calc(1.5 * var(--u)); font-weight: 900; line-height: 1; color: #1a1228; background: #fff; box-shadow: 0 0 0 calc(0.25 * var(--u)) #0b0812b3, 0 calc(0.4 * var(--u)) calc(0.8 * var(--u)) #000c; transition: width 0.125s, height 0.125s; }
 .vt-pin-dot img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .vt-pin-dot > i { font-style: normal; }
 /* 看板（VPN10）: 元の横画面の地図と同じ店のロゴ（クリーム色の札）・施設の絵（シール）を、地図の縮尺で小さく。地点の真上に立てる */
-.vt-pin-body { position: absolute; left: 0; top: 0; transform: translate(-50%, -92%); transform-origin: 50% 100%; transition: transform 0.25s var(--ease-out), filter 0.25s; }
+.vt-pin-body { position: absolute; left: 0; top: 0; transform: translate(-50%, -92%); transform-origin: 50% 100%; transition: transform 0.125s var(--ease-out), filter 0.25s; }
 .vt-pin:not(.has-art) .vt-pin-body { transform: translate(-50%, -50%); transform-origin: 50% 50%; }
 .vt-pin-body .vt-pin-dot { position: relative; left: auto; top: auto; transform: none; }
 .vt-pin[aria-current="true"] .vt-pin-body { transform: translate(-50%, -92%) scale(1.22); }
@@ -336,7 +337,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-pin.has-art .vt-pin-hit { left: calc(-3.6 * var(--u)); top: calc(-5.6 * var(--u)); width: calc(7.2 * var(--u)); height: calc(6.4 * var(--u)); border-radius: calc(1 * var(--u)); }
 /* 全体を見る時は、看板を地図と一緒に少し縮める（重なりすぎないように） */
 .vt-map.overview .vt-pin { transform: scale(calc(var(--inv, 1) * 0.62)); }
-.vt-pin[aria-current="true"] { z-index: 3; }
+.vt-pin[aria-current="true"] { z-index: 3; transition: none; }
 .vt-map.revealing .vt-map-pins { pointer-events: none; }
 .vt-telop.map-revealing > :not(.vt-map-unlock) { display: none; }
 .vt-pin.reveal-pop { z-index: 4; }
@@ -368,7 +369,10 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-guide[hidden] { display: none; }
 .vt-map-actions { margin: 0 0 calc(0.8 * var(--u)); }
 /* 行き先の札 */
-.vt-dest { display: grid; grid-template-columns: 1fr auto; grid-template-rows: 1fr auto; align-items: center; gap: calc(0.6 * var(--u)) var(--u); min-height: calc(10.6 * var(--u)); touch-action: pan-y; }
+.vt-dest { display: grid; grid-template-columns: 1fr auto; grid-template-rows: 1fr auto; align-items: center; gap: calc(0.6 * var(--u)) var(--u); min-height: calc(10.6 * var(--u)); touch-action: pan-y; isolation: isolate; }
+.vt-dest-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; z-index: -1; pointer-events: none; filter: brightness(0.54); opacity: 0; transition: opacity 0.16s ease-out; }
+.vt-dest-photo.ready { opacity: 0.4; }
+@media (prefers-reduced-motion: reduce) { .vt-dest-photo { transition: none; } }
 .vt-who { display: flex; align-items: center; gap: calc(1.1 * var(--u)); min-width: 0; font-size: calc(1.72 * var(--u)); font-weight: 700; }
 .vt-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vt-ava { flex: none; width: calc(5 * var(--u)); height: calc(5 * var(--u)); border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #ffffff14; box-shadow: 0 0 0 calc(0.15 * var(--u)) var(--acc), 0 calc(0.4 * var(--u)) var(--u) #000a; }
