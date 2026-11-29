@@ -87,7 +87,6 @@ const STILLS = [
   ["cg_ageha_lover_backhug", "new", "あげは・朝のバックハグ", "lover_events", "lover_ageha_lv5_b", { fresh: true }],
   ["cg_mashiro_lover_lap", "new", "ましろ・膝枕で狸寝入り", "lover_events", "lover_mashiro_lv2_b", { fresh: true }],
   ["cg_samechan_lover_cinema", "new", "サメちゃん・映画館で胸に顔を埋める", "lover_events", "lover_samechan_lv2_b", { fresh: true }],
-  ["cg_tsumugi_lover_geta", "new", "つむぎ・花火の夜、切れた鼻緒と浴衣", "lover_events", "lover_tsumugi_lv2_b", { fresh: true }],
   ["cg_minto_lover_balcony", "new", "みんと・ベランダ、薄着で晩酌（栞）", "lover_events", "lover_minto_lv5_b", { fresh: true }],
   ["cg_mashiro_lover_summer", "new", "ましろ・真夏の屋根裏、薄着と氷", "lover_events", "lover_mashiro_lv3_b", { fresh: true }],
   ["cg_samechan_lover_pool", "new", "サメちゃん・屋上のビニールプールと水着", "lover_events", "lover_samechan_lv4_b", { fresh: true }],
