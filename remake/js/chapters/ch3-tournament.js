@@ -26,7 +26,7 @@ import { applyAssistRecovery } from "./tournament-resources.js";
 import { createChapterCard } from "../core/chapter-card.js";
 import { play } from "../vn/engine.js";
 import { playBgm, SE } from "../core/audio.js";
-import { newSession, openBench, waitBenchReady, benchRoot } from "../craft/session.js";
+import { newSession, openBench, waitBenchReady, warmBenchEntry, benchRoot } from "../craft/session.js";
 import { stepSetup, stepMix, stepPack, stepPlace, stepSteamTime } from "../craft/steps.js";
 import { stepWater } from "../craft/water-view.js";
 import { runHoles } from "../craft/holes.js";
@@ -211,6 +211,7 @@ function renderEntry(owner) {
 }
 
 function renderReady(owner) {
+  void warmBenchEntry("tournament");
   card(owner, "ready", "一台で、最後まで。", "四人一斉の一発勝負。提供後も同じ一台を二度調整し、審査員の持ち点で順位を決める。", [
     button(owner, "制作を始める", "craft-start", async () => {
       const p = progress();

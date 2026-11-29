@@ -23,7 +23,7 @@ import { playStaffRoll } from "../scenes/staff-roll.js";
 import { playResult } from "../scenes/result.js";
 import { chapterGrowthChart } from "../daily/status.js";
 import { readDialogues } from "../core/chapter-data.js";
-import { newSession, openBench, waitBenchReady } from "../craft/session.js";
+import { newSession, openBench, waitBenchReady, warmBenchEntry } from "../craft/session.js";
 import { stepSetup, stepMix, stepPack, stepPlace, stepSteamTime } from "../craft/steps.js";
 import { stepWater } from "../craft/water-view.js";
 import { runHoles } from "../craft/holes.js";
@@ -517,6 +517,7 @@ function voteNote(tally) {
 }
 
 async function renderSecondCupReady(owner) {
+  void warmBenchEntry("tournament");
   await enterScene(bgUrl(CH5_SCENE_BG[CH5_MATCH_SCENES.beforeSecond]));
   if (!current(owner)) return;
   const tally = `一台目の挙手は はじめ ${CH5_FIRST_CUP_VOTES.hajime}／9000 ${CH5_FIRST_CUP_VOTES.machine}。`;

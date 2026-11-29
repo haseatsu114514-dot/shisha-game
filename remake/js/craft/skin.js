@@ -2,10 +2,19 @@
 import { DB, makingUrl } from "../core/data.js";
 
 const SKINS = { button: "ui_craft_button.png", refresh: "ui_refresh_button.png", panel: "ui_craft_panel.png", inhale: "ui_mockup_inhale_button.png" };
-// 初期画面の枠とボタンに加えて、制作のCSSが使う枠・札・ボタンの絵（温度帯ゲージの外枠など）も待つ。
-// CSSの背景の絵は、その部品が初めて出た時にやっと読みにいくので、待たないと画面が出てから枠が遅れて現れる（CRN・温度帯ゲージの読み込み）。
-// 蒸らし・吸引の固有UIはその工程のreadinessで待つ。
-export const craftSkinUrls = () => [...[SKINS.button, SKINS.panel].map(makingUrl).filter(Boolean), ...craftStyleImageUrls()];
+const CARE_ART = /\/coal_(?:just|white)\.webp$/;
+const ENTRANCE_ART = /\/entry-(?:rival|me)\.webp$/;
+const WATER_ART = "/img/ui/craft-glass/water-gauge-frame.webp";
+
+// 共通の枠は入場で待つ。水入れ・調整の固有画像はその工程だけで待つ。
+export const craftSkinUrls = ({ all = false } = {}) => [
+  ...[SKINS.button, SKINS.panel].map(makingUrl).filter(Boolean),
+  ...craftStyleImageUrls().filter(url => all || (!url.endsWith(WATER_ART) && !CARE_ART.test(url) && !ENTRANCE_ART.test(url))),
+];
+export function craftStepSkinUrls(step) {
+  if (step === "water") return [new URL(`../..${WATER_ART}`, import.meta.url).href];
+  return step === "care" ? craftStyleImageUrls().filter(url => CARE_ART.test(url)) : [];
+}
 
 const CRAFT_SHEET = /\/css\/(craft[\w-]*|steam|craft-rank|wide-craft)\.css(\?|$)/;
 let styleImages = null;

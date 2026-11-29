@@ -118,8 +118,8 @@ export function buildCraftRank(initial = null) {
       stopMotion();
       if (animate && before && next.grade && root.isConnected && !document.hidden && !reduced()) {
         const change = !before.grade ? "enter" : CRAFT_GRADES.indexOf(next.grade) > CRAFT_GRADES.indexOf(before.grade) ? "up" : "down";
-        // 頻度の低い昇降格時だけ再始動する。進捗更新では再配置しない。
-        void root.offsetWidth;
+        // 最初にランクを出す時は、まだ再始動するアニメーションがない。
+        if (before.grade) void root.offsetWidth;
         root.dataset.change = change;
         timer = setTimeout(() => { timer = null; delete root.dataset.change; }, change === "down" ? 150 : change === "enter" ? 240 : 360);
       }

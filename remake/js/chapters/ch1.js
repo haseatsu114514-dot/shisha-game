@@ -34,7 +34,7 @@ import { recordRomanceChoice, bondCondition } from "../daily/bonds.js";
 import { storySeen } from "../daily/spots.js";
 import { recordCg } from "../scenes/gallery.js";
 import { saveFlow } from "../scenes/saves.js";
-import { newSession, openBench, tickerSay, waitBenchReady, runDrill } from "../craft/session.js";
+import { newSession, openBench, tickerSay, waitBenchReady, warmBenchEntry, runDrill } from "../craft/session.js";
 import * as bc from "../craft/broadcast.js";
 import { playTournamentEvent, playLive } from "../craft/tournament-story.js";
 import { servedEvaluationLines, servedMixWords, servedLemonOnly } from "../craft/served-eval.js";
@@ -52,7 +52,6 @@ import { runFullPractice, CRAFT_STEPS, recordPractice } from "../craft/practice.
 import { basicsExperienced, fullPracticeToday, careExperienced, recommendedDrill } from "../craft/practice-history.js";
 import { prepareFlavorStock } from "../daily/preparation.js";
 import { chooseDrill } from "../daily/tonari.js";
-import { warmCraftAssets } from "../craft/readiness.js";
 import { playTsumugiStory, playTsumugiSketch } from "./tsumugi-story.js";
 import { meetHiyoriAtTonari } from "../daily/hiyori.js";
 import { computeShisha, finalize } from "../craft/score.js";
@@ -276,11 +275,12 @@ async function dailyPart() {
 
 async function tutorial(progress = null) {
   if (!progress || !flag("_tutorial_done")) {
+    void warmBenchEntry("tutorial", "water");
     await play("remake_tutorial_intro", { bg: TONARI });
     const cs = newSession("tutorial");
     if (progress) cs.onboarding = true;
     if (progress?.firstOrderDone) configureFirstBrew(cs);
-    openBench(cs, { steps: TUTORIAL_STEPS });
+    openBench(cs, { steps: TUTORIAL_STEPS, entryStep: "water" });
     await waitBenchReady(cs);
     await stepWater(cs);
     await stepMix(cs);
@@ -293,9 +293,10 @@ async function tutorial(progress = null) {
     await runPull(cs);
     // 焦がしたら、スミさんが葉を詰め直して吸い出しからやり直す（TH06。レッスンはGAME OVERにしない）。
     while (cs.failed) {
+      void warmBenchEntry("tutorial", "pull");
       await play(cs.failed === "burnt" ? "remake_tutorial_burnt" : "remake_tutorial_retry", { bg: TONARI });
       Object.assign(cs, { failed: null, burnt: false, pull: null, pullDone: false, leaf: null });
-      openBench(cs, { steps: TUTORIAL_STEPS });
+      openBench(cs, { steps: TUTORIAL_STEPS, entryStep: "pull" });
       await runPull(cs);
     }
     recordPractice(cs, "tutorial");
@@ -455,6 +456,7 @@ function earlyPractice() {
     // 現在の通し制作を提供・講評まで終えた保存なら、同じ一台を作り直さない。
     if (!progress.feedbackRead) {
       if (!progress.practiceDone) {
+        void warmBenchEntry("tutorial");
         if (!progress.choice) {
           const id = basicsExperienced() ? "remake_preparation_review"
             : fullPracticeToday() ? "remake_preparation_retry" : "remake_preparation_first";
@@ -491,6 +493,7 @@ async function midPreparation() {
   const progress = state.flags._ch1_mid ||= {};
   if (!progress.introRead && !progress.naruMatch) { progress.naruMatch = true; save(); }
   if (progress.naruMatch) return naruMatch(progress);
+  if (!progress.practiceDone && progress.choice === "full") void warmBenchEntry("rehearsal");
   if (!progress.introRead) {
     await play("remake_midcheck_intro", { bg: TONARI_N });
     progress.introRead = true;
@@ -549,6 +552,7 @@ async function naruMatch(progress) {
     requireCurrent();
     if (!result || result.cancelled) throw new DOMException("DAY7 naru match dialogue interrupted", "AbortError");
   };
+  if (!progress.practiceDone) void warmBenchEntry("rehearsal");
   if (!progress.inviteRead) {
     await read("remake_naru_match_invite");
     progress.inviteRead = true;
@@ -585,6 +589,7 @@ async function rehearsal(progress = null) {
   if (progress && flag("_ev_rehearsal") && !progress.practiceDone) return;
   let result = progress?.result;
   if (!progress?.practiceDone) {
+    void warmBenchEntry("rehearsal");
     await prepareFlavorStock();
     await play("remake_rehearsal_intro", { bg: TONARI_N });
     if (progress) beginEvePractice(progress);
@@ -727,7 +732,7 @@ async function tournamentDay() {
   // 旧セーブでDAY14の日常から再開しても、前夜の会話を落とさず大会へ進める。
   if (state.phase !== "tournament") await lastNight();
   // SKIPで会場の会話がすぐ終わっても、操作は素材の準備完了まで始めない。
-  const assetsReady = warmCraftAssets("tournament");
+  const assetsReady = warmBenchEntry("tournament", "setup", { timeout: 15000 });
   clearScreen();
   initHud({ menu: () => openTournamentMenu() });
   const newTournament = state.phase !== "tournament";
