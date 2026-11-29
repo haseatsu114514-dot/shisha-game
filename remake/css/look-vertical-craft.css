@@ -71,11 +71,11 @@
     radial-gradient(ellipse at 71% 42%, #6e5afa7d, transparent 59%);
 }
 .vtc-rank-light[data-grade="S"]::after {
-  inset: -9%;
+  inset: -6% -6% auto; height: 78%;
   background: radial-gradient(ellipse at 17% 26%, #ffc78eee 0 5%, transparent 10%) 0 0 / 16% 11%,
     radial-gradient(ellipse at 61% 72%, #f68bdbcc 0 6%, transparent 12%) 0 0 / 20% 14%,
     radial-gradient(ellipse at 38% 55%, #8ce7ffbb 0 4%, transparent 10%) 0 0 / 19% 9%;
-  mask-image: radial-gradient(ellipse 65% 68% at 43% 30%, #000 28%, transparent);
+  mask-image: radial-gradient(ellipse 65% 84% at 43% 44%, #000 28%, transparent);
 }
 
 /* SS 二つの光源から広がる光束。それぞれの支点で向きを変える。 */
@@ -90,7 +90,7 @@
     radial-gradient(ellipse at 64% 78%, #6f8de36b, transparent 57%);
 }
 
-/* SSS 異なる周期のカーテンと縦筋で、金緑から青紫へ色が移るオーロラを描く。 */
+/* SSS は金緑の光を壁に残し、縦筋のある青紫のカーテンを揺らす。 */
 .vtc-rank-light[data-grade="SSS"]::before {
   inset: -8%;
   background: radial-gradient(ellipse 70% 49% at 22% -19%, transparent 67%, #fdce746b 80%, #d7ff9fe8 93%, #54e5baba 99%, transparent 113%),
@@ -128,13 +128,14 @@
 /* 常時動く照明は秒12段階。到達時の短い立ち上がりと操作の描画は別に保つ。 */
 @media (prefers-reduced-motion: no-preference) {
   .vtc-rank-light::before { animation: vtc-wall-light 6s steps(72) infinite alternate; }
-  .vtc-rank-light[data-grade="S"]::after { animation: vtc-disco 5s steps(60) infinite alternate; }
+  /* 広い色面と床の反射は静止させ、模様だけを秒8段階で動かす。 */
+  .vtc-rank-light:is([data-grade="S"], [data-grade="SSS"])::before { animation: none; }
+  .vtc-rank-light[data-grade="S"]::after { animation: vtc-disco 5s steps(40) infinite alternate; }
   .vtc-rank-light[data-grade="SS"]::before { animation: vtc-search-left 4s steps(48) infinite alternate; }
   .vtc-rank-light[data-grade="SS"]::after { animation: vtc-search-right 5.5s steps(66) infinite alternate; }
-  .vtc-rank-light[data-grade="SSS"]::before { animation: vtc-aurora 7s steps(84) infinite alternate; }
-  .vtc-rank-light[data-grade="SSS"]::after { animation: vtc-aurora 5s steps(60) infinite alternate-reverse; }
+  .vtc-rank-light[data-grade="SSS"]::after { animation: vtc-aurora 5s steps(40) infinite alternate-reverse; }
   .vtc-rank-light[data-grade="SSS"] { animation: vtc-gold-rise .5s ease-out; }
-  .vtc:has(.vtc-rank-light:is([data-grade="S"], [data-grade="SS"], [data-grade="SSS"]))::after { animation: vtc-floor-glow 5s steps(60) infinite alternate; }
+  .vtc:has(.vtc-rank-light[data-grade="SS"])::after { animation: vtc-floor-glow 5s steps(60) infinite alternate; }
 }
 @keyframes vtc-wall-light { from { opacity: .65; translate: -1% -1%; } to { opacity: 1; translate: 1% 1%; } }
 @keyframes vtc-disco { from { transform: translateX(-3%) rotate(-5deg); } to { transform: translateX(3%) rotate(5deg); } }
