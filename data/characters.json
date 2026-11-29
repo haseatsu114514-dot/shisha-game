@@ -1185,7 +1185,7 @@
     "intro_cutin": {
       "title": "笑顔のボドゲカフェ店長",
       "display_name": "六角《ろっかく》 サイ",
-      "line": "遊び方なら、何度でもお教えします",
+      "line": "遊び方なら、／何度でもお教えします",
       "face": "normal",
       "color": "#589579",
       "motion": "soft"
