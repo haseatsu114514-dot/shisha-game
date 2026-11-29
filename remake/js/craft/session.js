@@ -7,7 +7,7 @@ import { craftContext, craftMode, craftModeNote } from "./context.js";
 // ここは「工程を1つずつ呼べる部品」を提供するだけにしている。
 import { el, sleep, rand } from "../core/util.js";
 import { showScreen, setBg, retire, layers, flash, shake } from "../core/ui.js";
-import { SE, createRankAnnouncer } from "../core/audio.js";
+import { SE } from "../core/audio.js";
 import { bgUrl, DB } from "../core/data.js";
 import { state, timeOfDay, save, config } from "../core/state.js";
 import { craftVersionForSession, renewalCraft } from "../core/craft-version.js";
@@ -198,11 +198,10 @@ export function openBench(cs, { steps = [], entryAssets = null } = {}) {
   if (cs.mode !== "drill" && (cs.mode !== "tutorial" || rankedLesson)) {
     bench.rankHud = mountCraftRank(root.querySelector(".bench-top"), null, { preserveMode: true });
     const b = bench;
-    b.announcer = createRankAnnouncer();
     const observer = new MutationObserver(() => {
       if (!root.isConnected || root.classList.contains("done")) b.disposeRank();
     });
-    b.disposeRank = () => { observer.disconnect(); b.announcer.stop(); b.rankHud.dispose(); };
+    b.disposeRank = () => { observer.disconnect(); b.rankHud.dispose(); };
     observer.observe(layers.screen, { childList: true });
     observer.observe(root, { attributes: true, attributeFilter: ["class"] });
     updateBenchRank();
@@ -617,9 +616,8 @@ function updateBenchRank({ live = !!bench?.rankLive } = {}) {
   bench.rankHud.update(progress && { ...progress, trackAcrossGrades: true,
     artwork: { wide: rankArt(progress.grade), compact: rankArt(progress.grade) } }, { animate: !live });
   bench.rankGrade = progress?.grade ?? null;
-  if (before && progress && CRAFT_GRADES.indexOf(progress.grade) > CRAFT_GRADES.indexOf(before)) {
-    void bench.announcer.play(progress.grade);
-    if (!live && CRAFT_GRADES.indexOf(progress.grade) === CRAFT_GRADES.indexOf(before) + 1) burstRank(bench, progress.grade);
+  if (!live && before && progress && CRAFT_GRADES.indexOf(progress.grade) === CRAFT_GRADES.indexOf(before) + 1) {
+    burstRank(bench, progress.grade);
   }
   bench.rankHud.root.dataset.provisional = String(!final);
 }
