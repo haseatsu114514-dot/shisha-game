@@ -2040,12 +2040,18 @@ await suite("look_vertical", async (check) => {
     assert(short < poured && short - drained > (poured - short) * 2, `drain ramps up: ${poured} → ${short} → ${drained}`);
     assert.match(await page.locator(".vtc-water-loss").textContent(), /こぼした量 [1-9]\d*%/);
     await assertCraftShell(page, "water");
+    // 採点の下限ではこぼした分の減点が見えない。水面を目安まで戻してから失点を比べる。
+    await holdShell(page, "vt-water-pour", 0, async () => {
+      await page.waitForFunction(() => document.querySelector('#screen [data-test="water-step"]').dataset.zone === "precise");
+    });
+    await page.waitForFunction(() => document.querySelector('#screen [data-test="water-step"]').dataset.flow === "stopped");
+    const refilled = await level();
     // 「決定」で本編の水入れが終わり、確定した水量が cs.water に入る
     await page.locator(t("vt-water-ok")).tap();
     await page.waitForFunction(() => window.vtStepDone === true || window.vtCraftError);
     const water = await page.evaluate(() => window.vtCraftError || window.vtCraft.water);
     assert.equal(typeof water, "number", String(water));
-    assert(Math.abs(water * 100 - drained) < 0.01, `cs.water is the game's level: ${water} / ${drained}`);
+    assert(Math.abs(water * 100 - refilled) < 0.01, `cs.water is the game's level: ${water} / ${refilled}`);
     const evaluation = await page.evaluate(async () => {
       const { evaluateWater } = await import("./js/craft/water.js");
       const { water, waterResult } = window.vtCraft;
