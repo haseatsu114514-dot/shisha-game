@@ -20,8 +20,8 @@
 
 ## 英語ボイス
 
-深夜ラジオの男性DJがマイクの近くでランク名をひと言。英語7種を各3テイク合成し、D・C・Bはテイク1、A・Sはテイク2、SS・SSSはテイク3を採用した。SSSの最後の2語はひと息でつなぐ。声の抑揚を保ち、近接した声の厚みと音量を整えた。
+深夜ラジオの男性DJがマイクの近くでランク名をひと言。英語7種を各3テイク合成し、Cはテイク1、B・A・Sはテイク2、D・SS・SSSはテイク3を採用した。SSSの最後の2語はひと息でつなぐ。強勢の母音を持ち上げ、語尾を落として歯切れを出した。低く重ねた声、短い左右のディレイ、軽い歪みを使い、A以上はアクセントに短い低音を合わせた。
 
 配信素材は `assets/audio/se/craft_rank/` のMP3。表示試作のランクボタンで各音声を試聴できる。全テイクは [dj-voice-takes.zip](dj-voice-takes.zip) に収録し、採用ファイルの名前に `selected` を付けた。
 
-音声生成にはApache-2.0のKokoro-82M v1.0を使用。米語のスタイルをam_michael 48%、am_puck 42%、am_onyx 10%で合わせ、全テイクで同じ話者にした。[Kokoro](https://github.com/hexgrad/kokoro)・[使用モデルとスタイルの配布元](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0)
+音声生成にはApache-2.0のKokoro-82M v1.0を使用。米語のスタイルをam_michael 38%、am_puck 54%、am_onyx 8%で合わせ、全テイクで同じ話者にした。[Kokoro](https://github.com/hexgrad/kokoro)・[使用モデルとスタイルの配布元](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0)

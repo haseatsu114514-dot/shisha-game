@@ -4,9 +4,21 @@ import { usesFoil } from "./holes_logic.js";
 
 export const CUMULATIVE_FLOORS = Object.freeze([0, 12, 34, 68, 88.5, 95.5, 98]);
 // 第1章の標準操作ではBも出る。Sの境目で「A以下」全体の割合を決める。
-const CHAPTER_ONE_FLOORS = Object.freeze([0, 12, 34, 85.5, 90.4, 95.5, 98]);
+const CHAPTER_ONE_FLOORS = Object.freeze([0, 12, 34, 82, 88.9, 95.5, 98]);
 export const cumulativeRankFloors = cs => cs.chapter === 1 ? CHAPTER_ONE_FLOORS : CUMULATIVE_FLOORS;
 const WEIGHTS = { water: 8, mix: 6, holes: 12, heat: 18, steam: 14, pull: 16, care1: 13, care2: 13 };
+
+// 3個焼きでの減点。炭の数に応じて換算し、既存の工程点に含まれるその炭の加点を相殺する。
+const COAL_MISS = { raw: 2.5, early: 1.75, over: 1 };
+function coalRankLoss(heat) {
+  if (!heat?.timings?.length) return 0;
+  const count = heat.count ?? heat.timings.length;
+  return heat.timings.reduce((sum, timing) => {
+    const miss = timing?.automatic ? 2.5 : COAL_MISS[timing?.phase];
+    if (!miss) return sum;
+    return sum + (.92 * WEIGHTS.heat * timing.score / 100 + 3 * miss) / count;
+  }, 0);
+}
 
 export function cumulativeRankScore(cs, flavors) {
   const steps = new Set(cs.rankSteps);
@@ -15,16 +27,35 @@ export function cumulativeRankScore(cs, flavors) {
   const board = Math.min(1, (cs.rankBoardNodes || 0) / 40);
   // 水を入れた後の配合確定で既得点を再計算しない。熟練度は配合以降に効く。
   const practiced = Math.min(8, 5 * board + 6 * mastery);
+  const water = cs.waterRankPreview ?? cs.waterResult;
+  const missesWaterLine = water?.zone === "low" || water?.zone === "high";
+  const heat = cs.heatLive ?? cs.heat;
+  const pulls = { pull: cs.pull, care1: cs.careHistory?.[0], care2: cs.careHistory?.[1] };
   const scores = {
-    water: cs.waterResult?.score,
+    water: water?.score,
     mix: cs.mixInfo && cs.mixInfo.regOk !== false ? 100 : 0,
-    holes: cs.holes?.score, heat: cs.heat?.score,
+    holes: cs.holes?.score, heat: heat?.score,
     steam: cs.steam?.score, pull: cs.pullDone ? cs.pull?.score : 0,
     care1: cs.careHistory?.[0]?.score, care2: cs.careHistory?.[1]?.score,
   };
   // 結果カードを閉じる前の調整も、その口が確定した直後に一度だけ反映する。
   const careKey = `care${cs.careRound}`;
-  if (cs.arcade?.parts?.[careKey] !== undefined && cs.care) scores[careKey] = cs.care.score;
+  if (cs.arcade?.parts?.[careKey] !== undefined && cs.care) {
+    scores[careKey] = cs.care.score;
+    pulls[careKey] = cs.care;
+  }
+  // 各工程の実績から毎回計算する。描き直しや結果カードで同じ失敗を二度引かない。
+  const holes = cs.holeRankTally ?? cs.holes?.tally;
+  const loss = {
+    holes: Math.min(4, (holes?.shallow || 0) * .65 + ((holes?.rough || 0) + (holes?.tooClose || 0)) * .35),
+    water: missesWaterLine ? Math.min(4, 1 + (100 - water.score) / 24) : 0,
+    heat: coalRankLoss(heat),
+    steam: Math.min(8, (cs.steamLive?.hits ?? cs.steam?.hits ?? 0) * 1.25),
+  };
+  for (const key of Object.keys(pulls)) {
+    const extra = cs.pullRankLive?.step === key ? cs.pullRankLive.extra : pulls[key]?.extraPulls;
+    loss[key] = Math.min(6, (extra || 0) * 2);
+  }
   if (cs.steamLive || Number.isFinite(cs.steam?.unhitFraction)) {
     const safeTime = cs.steam?.unhitFraction ?? cs.steamLive.progress;
     scores.steam = Math.min(1, Math.max(0, safeTime)) * 20 + (scores.steam || 0) * .8;
@@ -37,8 +68,8 @@ export function cumulativeRankScore(cs, flavors) {
     const quality = Number.isFinite(scores[key]) ? Math.min(100, Math.max(0, scores[key])) : 0;
     const growth = key === "water" ? 5 * board : practiced;
     // 育成分はその工程を高精度に仕上げた時に得る。
-    earned += weight * (.92 * quality + growth * Math.max(0, (quality - 75) / 25)) / 100;
+    earned += weight * (.92 * quality + growth * Math.max(0, (quality - 75) / 25)) / 100 - (loss[key] || 0);
   }
   // 単工程の教材だけで一台分のランクを得ることはない。
-  return Math.round(1000 * earned / Math.max(60, possible)) / 10;
+  return Math.round(1000 * Math.max(0, earned) / Math.max(60, possible)) / 10;
 }

@@ -73,10 +73,10 @@ test('live average includes only completed items and never mutates the session',
 
 test('first chapter keeps a high A eligible to win below its S floor', () => {
   const first = cumulativeRankFloors({ chapter: 1 });
-  assert.equal(rank.namespace.craftRankProgress(85.4, first).grade, 'B');
-  assert.equal(rank.namespace.craftRankProgress(85.5, first).grade, 'A');
-  assert.equal(rank.namespace.craftRankProgress(90.3, first).grade, 'A');
-  assert.equal(rank.namespace.craftRankProgress(90.4, first).grade, 'S');
+  assert.equal(rank.namespace.craftRankProgress(81.9, first).grade, 'B');
+  assert.equal(rank.namespace.craftRankProgress(82, first).grade, 'A');
+  assert.equal(rank.namespace.craftRankProgress(88.8, first).grade, 'A');
+  assert.equal(rank.namespace.craftRankProgress(88.9, first).grade, 'S');
   assert.equal(rank.namespace.craftRankProgress(90.3, cumulativeRankFloors({ chapter: 2 })).grade, 'S');
 });
 
@@ -100,6 +100,58 @@ test('one cup earns points from D, including a partial steam, and keeps its grad
   assert.equal(cs.rank, 'S');
   assert.equal(score.finalize(cs).rankScore, seen.at(-1));
   assert.equal(cumulativeRankScore({ ...cs, rankSteps: ['heat'] }, {}), 27.6);
+});
+
+test('misses can demote a cup mid-step and recovery is earned once', () => {
+  const cs = { chapter: 1, rankSteps: ['setup','mix','holes','heat','steam','pull','care1','care2'],
+    mixInfo: { regOk: true }, waterResult: { zone: 'ideal', score: 100 } };
+  const points = () => cumulativeRankScore(cs, {});
+  const grade = () => rank.namespace.craftRankProgress(points(), cumulativeRankFloors(cs)).grade;
+  const before = points();
+  assert.equal(grade(), 'C');
+  cs.steamLive = { progress: 0, hits: 1 };
+  assert.equal(grade(), 'D');
+  const afterHit = points();
+  assert(afterHit < before);
+  assert.equal(points(), afterHit);
+  cs.steam = { score: 86, unhitFraction: .9, hits: 1 };
+  delete cs.steamLive;
+  assert.equal(grade(), 'C');
+
+  for (const zone of ['low','high']) {
+    cs.waterRankPreview = { zone, score: 80 };
+    const outside = points();
+    cs.waterRankPreview = { zone: 'ideal', score: 85 };
+    assert(points() > outside);
+  }
+  delete cs.waterRankPreview;
+  const beforeCoal = points();
+  const raw = { phase: 'raw', score: 15 };
+  cs.heatLive = { count: 3, timings: [raw], score: 5 };
+  assert(points() < beforeCoal);
+  cs.heatLive = { count: 3, timings: [raw, {phase:'just', score:100}, {phase:'just', score:100}], score: 72 };
+  const withCoals = points();
+  assert(withCoals > beforeCoal);
+  cs.heat = cs.heatLive; delete cs.heatLive;
+  assert.equal(points(), withCoals);
+  cs.holeRankTally = { shallow: 1, tooClose: 1 };
+  assert(points() < withCoals);
+  delete cs.holeRankTally;
+  for (const step of ['pull','care1','care2']) {
+    const beforeDraw = points();
+    cs.pullRankLive = { step, extra: 1 };
+    assert.equal(points(), beforeDraw - 2);
+    cs.pullRankLive.extra = 2;
+    assert.equal(points(), beforeDraw - 4);
+    delete cs.pullRankLive;
+    const done = { score: 80, extraPulls: 2 };
+    if (step === 'pull') { cs.pull = done; cs.pullDone = true; }
+    else (cs.careHistory ??= []).push(done);
+    const afterDraw = points();
+    cs.pullRankLive = { step, extra: 2 };
+    assert.equal(points(), afterDraw);
+    delete cs.pullRankLive;
+  }
 });
 
 test('every flavor can reach SSS after growth, with or without foil, and perfection starts at S', () => {

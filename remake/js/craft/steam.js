@@ -501,7 +501,7 @@ export async function runSteamDodge(cs) {
         inv = Math.max(0, inv - dt); if (heart.classList.contains?.("shield") !== inv > 0) heart.classList.toggle("shield", inv > 0);
         // CRN12: 雑念に当たっていない時間の分だけ、制作中のランクがじわじわ上がる（毎フレームではなく 0.25 秒ごとに知らせる）
         if (!inv) unhitTime += dt;
-        if (time - rankTick >= .25) { rankTick = time; cs.steamLive = { progress: Math.min(1, unhitTime / dur) }; refreshBench(); }
+        if (time - rankTick >= .25) { rankTick = time; cs.steamLive = { progress: Math.min(1, unhitTime / dur), hits }; refreshBench(); }
         const afterglow = time < afterglowUntil;
         setData(box, "afterglow", afterglow);
         if (box.classList.contains?.("afterglow") !== afterglow) box.classList.toggle("afterglow",afterglow);
@@ -523,6 +523,8 @@ export async function runSteamDodge(cs) {
           b.node.style.transform = `translate(${b.x}px, ${b.y}px)`;
           if (!inv && heartTouchesBullet(b, hx, hy, hitR)) {
             hits++; inv = STEAM_TUNING.invulnerable;
+            cs.steamLive = { progress: Math.min(1, unhitTime / dur), hits };
+            refreshBench();
             wordsCut = 0;
             slashFeedback.textContent = "被弾。コンボが途切れた";
             slashLabel();

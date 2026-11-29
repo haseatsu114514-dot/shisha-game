@@ -700,6 +700,10 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       SE.click?.();
     }
     pulls++;
+    if (pulls > safeLimit) {
+      cs.pullRankLive = { step: mode.drift ? `care${cs.careRound}` : "pull", extra: pulls - safeLimit };
+      refreshBench();
+    }
     const duration = autoSkill() ? 120 : DRAW_MS[z.id] * (deep ? 1.5 : 1);
     const heat = pullHeat(delta);
     if (mode.drift && heat > 0) carePullHeat += heat;
@@ -1003,12 +1007,13 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   // 針が止まった後の札は、結果カード（下端に重なる）の裏に半分隠れるだけなので畳む。
   currentZone.hidden = true;
   unkey();
-  if (abandoned) return false;
+  if (abandoned) { delete cs.pullRankLive; return false; }
   if (failed) {
     const text = FAIL_TEXT[failed];
     readout.textContent = `${text.title}……！`; readoutKey = "";
     await failBench(cs, failed);
-    cs[mode.store] = { score: 0, grade: gradeOf(0), temp: T, startTemp: initialTemp, pulls, justs, coals, inZone: false, optimal: false, over: failed === "burnt", under: failed === "cold", failed };
+    cs[mode.store] = { score: 0, grade: gradeOf(0), temp: T, startTemp: initialTemp, pulls, extraPulls: Math.max(0, pulls - safeLimit), justs, coals, inZone: false, optimal: false, over: failed === "burnt", under: failed === "cold", failed };
+    delete cs.pullRankLive;
     cs.failed = failed;
     scoreStep(cs, mode.drift && cs.careRound ? `care${cs.careRound}` : mode.store, 0);
     if (failed === "burnt") cs.burnt = true;
@@ -1027,7 +1032,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   const baseScore = attack ? Math.max(result.score, attackScore(pulls, safeLimit)) : result.score;
   let score = Math.min(100,baseScore + (criticals ? Math.min(SKILL_TUNING.criticalCap, criticals * SKILL_TUNING.critical) : 0));
   const tasteCard = blindBtn&&cs.blindService?"白紙の味カードで提供した。味の名前は伏せ、尋ねられたら答える":actualExpressionCard(cs, T);
-  cs[mode.store] = { score, grade: gradeOf(score), temp: T, startTemp: initialTemp, pulls, justs, criticals, smokeRings, coals, inZone, optimal, over: T > ideal[1], under: T < ideal[0], ...(attackBand ? { attack } : {}) };
+  cs[mode.store] = { score, grade: gradeOf(score), temp: T, startTemp: initialTemp, pulls, extraPulls: Math.max(0, pulls - safeLimit), justs, criticals, smokeRings, coals, inZone, optimal, over: T > ideal[1], under: T < ideal[0], ...(attackBand ? { attack } : {}) };
+  delete cs.pullRankLive;
   const attackLine = attack
     ? `攻めの帯で${mode.store === "pull" ? "出した" : "整え終えた"}！ 審査員が身を乗り出した（この回の審査 +${ATTACK_BAND.bonus}）` : null;
   if (attack) {

@@ -162,8 +162,9 @@ test('valid session still records one score and shows its result', async () => {
   assert.equal(h.metrics.unkey, 1); assert.equal(h.metrics.abort, 1);
   assert.deepEqual(Object.keys(h.cs.steam).sort(), [
     'min', 'seconds', 'temp', 'hits', 'score', 'refreshesUsed', 'slashesUsed', 'wordsCut', 'combo',
-    'maxCombo', 'afterglows', 'sharkPulses', 'warmingFactor',
+    'maxCombo', 'afterglows', 'sharkPulses', 'warmingFactor', 'unhitFraction',
   ].sort(), 'presentation must not add saved result fields');
+  assert(h.cs.steam.unhitFraction >= 0 && h.cs.steam.unhitFraction <= 1);
 });
 
 test('mouse and Shift precision share the per-frame speed limit', async () => {
