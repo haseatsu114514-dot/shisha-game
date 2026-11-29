@@ -116,8 +116,7 @@ function settingExpired(reel) {
 }
 /** 設定を引き直す。kind: "weekly"=1週間・章替わりの自動変更 */
 function redrawSetting(reel, kind, totalLosses) {
-  ensureSetting(reel);
-  reel.settingDraws += 1;
+  reel.settingDraws = (reel.settingDraws || 0) + 1;
   reel.setting = drawSettingForRun(reel, reel.settingDraws, totalLosses);
   // 引きが弱すぎる人は、変わった設定も4以上にする（出来レース）
   if (rescueActive({ count: reel.count || 0, bonusCount: reel.bonusCount || 0 })) reel.setting = Math.max(reel.setting, 4);
@@ -465,9 +464,11 @@ function commitSpinSeries(actionXp) {
   const chapterFirst = reel.lastChapter !== state.chapter;
   reel.lastChapter = state.chapter;
   const totalLosses = tournamentLosses(state);
-  ensureSetting(reel, totalLosses);
-  if (!reel.settingSince) reel.settingSince = today();
-  else if (settingExpired(reel)) redrawSetting(reel, "weekly", totalLosses);
+  if (settingExpired(reel)) redrawSetting(reel, "weekly", totalLosses);
+  else {
+    ensureSetting(reel, totalLosses);
+    reel.settingSince ||= today();
+  }
   // 設定変更の直後と、ゲームを起動（ロード）して最初の1回転はガックン
   const reset = !!reel.resetNext || sessionFirst;
   reel.resetNext = false;

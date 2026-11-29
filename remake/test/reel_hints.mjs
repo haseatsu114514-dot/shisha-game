@@ -269,6 +269,17 @@ eq(reel.core.SETTINGS, {
   Object.assign(run, { chapter: 3, day: run.day + 1 });
   spin();
   assert.equal(run.reel.setting, settingDraw(seed, 2, 1), "消化後は新しい敗北から積み直す");
+
+  const staleSeed = Array.from({ length: 100 }, (_, i) => i).find(i =>
+    settingDraw(i, 0, 4) >= 4 && settingDraw(i, 1, 4) < 4);
+  assert.notEqual(staleSeed, undefined);
+  run = core.newGame();
+  Object.assign(run, { phase: "daily", chapter: 2, day: 15 });
+  Object.assign(run.reel, { installed: true, seed: staleSeed, settingSince: { chapter: 1, day: 8 } });
+  run.tournament.losses = 4;
+  spin();
+  assert.equal(run.reel.setting, settingDraw(staleSeed, 1, 4));
+  assert.equal(run.reel.settingLossesCleared ?? 0, 0, "実際に採用される設定の抽選だけで消化する");
 }
 
 // 説明（遊び方カード・#639）: 場所を明かさない・固定曜日と書かない・確定ではないことを伝える・文字は短く
