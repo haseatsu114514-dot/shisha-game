@@ -1128,7 +1128,6 @@ async function alignBonus(isBig, line, result, mode, lampPattern) {
       st.classList.remove("spinning");
       st.style.transform = `translateY(${bty(STRIPS[i], line[i])}px)`;
       st.classList.add("land");
-      reels[i].classList.add("stopped");
       SE.reelStop();
     };
     await waitStop(650); stop(0);
@@ -1151,21 +1150,25 @@ async function alignBonus(isBig, line, result, mode, lampPattern) {
       r3.style.transition = "none";
       r3.style.transform = `translateY(${bty(r, line[2])}px)`;
     });
-    reels[2].classList.add("stopped");
     SE.reelStop();
     board.classList.remove("reach");
     board.classList.add("done", bonus);
     aim.textContent = isBig ? "赤7・赤7・赤7！！" : "赤7・赤7・BAR";
     labelText.textContent = isBig ? "BIG BONUS" : "REGULAR BONUS";
     if (isBig) SE.fanfare(); else SE.jingle();
-    if (result.zone) bubble("パッキータイム！", 2600);
     if (state === owner) {
       if (alive()) setStops(line);
       owner.reel.shown = line;
+      const portraitReel = portrait && cut.closest('#stage[data-portrait-scene="reel"]');
+      if (result.zone) {
+        const text = "パッキータイム！";
+        if (portraitReel) board.append(el("div.rw-bubble.show.rc-zone", { text }));
+        else bubble(text, 2600);
+      }
       // 揃った時点の実増加を使う。精算済みの保留を再生しても applyReward は二重に加算しない。
-      if (portrait && result.expMode && cut.closest('#stage[data-portrait-scene="reel"]')) {
+      if (portraitReel && result.expMode) {
         applyReward(result);
-        if (result.xp > 0) label.append(bonusExpBadge(result.xp, isBig));
+        if (result.xp > 0) board.append(bonusExpBadge(result.xp, isBig));
       }
     }
     await sleep(1600);
