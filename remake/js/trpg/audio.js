@@ -8,11 +8,66 @@ import { TRPG_SE, TRPG_THEME_BGM } from "./audio-cues.js";
 const SE_BASE = new URL("../../../assets/audio/se/trpg/", import.meta.url);
 const seLevel = () => config.mute || config.muted ? 0 : Math.max(0, Math.min(1.5, Number(config.seVolume ?? .7) / .7));
 
+// 実際の再生ゲインを含む波形を、既定SE音量で測って求めた補正倍率。
+// K特性付き50msの音量とピークで調整し、静かな背景音や連打する操作音は控えめにする。
+const RECORDED_SE_GAIN = Object.freeze({
+  "book_open.wav": 1.18,
+  "card_place_01.wav": 1.21,
+  "card_place_02.wav": 1.47,
+  "card_slide_01.wav": 1.4,
+  "card_slide_02.wav": 1.41,
+  "dice_shake.wav": 1.7,
+  "dice_throw_01.wav": 1.72,
+  "dice_throw_02.wav": 1.43,
+  "dice_throw_03.wav": 1.65,
+  "die_throw_01.wav": 1.46,
+  "die_throw_02.wav": 1.97,
+  "jingle_critical.wav": 0.66,
+  "jingle_ending.wav": 0.76,
+  "jingle_fumble.wav": 0.65,
+  "jingle_mixed.wav": 0.84,
+  "jingle_success.wav": 0.69,
+  "jingle_trouble.wav": 0.77,
+  "page_flip_01.wav": 3.05,
+  "page_flip_02.wav": 3.01,
+});
+
+const SYNTH_SE_GAIN = Object.freeze({
+  beat: 1.47,
+  boom: 1.18,
+  card: 3.98,
+  chip: 3.22,
+  clear: 2.6,
+  clue: 3.09,
+  crack: 1.36,
+  critical: 2.18,
+  "critical-hit": 1.36,
+  die: 1.79,
+  ending: 3.3,
+  fumble: 3.73,
+  mixed: 3.63,
+  open: 3.98,
+  page: 3.98,
+  rethrow: 3.82,
+  roll: 3.98,
+  shake: 3.98,
+  short: 3.11,
+  skill: 2.45,
+  slam: 1.2,
+  slip: 3.98,
+  success: 2.18,
+  tap: 2.69,
+  tension: 1.5,
+  trouble: 3.73,
+  whoosh: 3.98,
+});
+
 export function createTrpgAudio(initialTheme = "harbor") {
   let context = null, master = null, sampleBus = null, bed = [], voices = new Set();
   let bedBuffer = null, samples = null;
   let enabled = true, disposed = false, theme = initialTheme, bgmBefore, bgmTheme = null;
   const buffers = new Map(), lastSample = new Map();
+  let synthGain = 1;
   const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
   function syncLevel() {
     if (!master) return;
@@ -47,7 +102,7 @@ export function createTrpgAudio(initialTheme = "harbor") {
     const file = choices[Math.floor(Math.random() * choices.length)];
     lastSample.set(kind, file);
     const source = context.createBufferSource(), g = context.createGain();
-    source.buffer = buffers.get(file); g.gain.value = gain;
+    source.buffer = buffers.get(file); g.gain.value = gain * (RECORDED_SE_GAIN[file] ?? 1);
     source.connect(g).connect(sampleBus); voices.add(source);
     source.onended = () => { voices.delete(source); source.disconnect(); g.disconnect(); };
     source.start(context.currentTime + delay);
@@ -100,8 +155,8 @@ export function createTrpgAudio(initialTheme = "harbor") {
     const o = context.createOscillator(), g = context.createGain(), now = context.currentTime + delay;
     o.type = type; o.frequency.setValueAtTime(frequency, now);
     o.frequency.exponentialRampToValueAtTime(frequency * .72, now + duration);
-    g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(volume, now + .006);
-    g.gain.exponentialRampToValueAtTime(.0001, now + duration);
+    g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(volume * synthGain, now + .006);
+    g.gain.exponentialRampToValueAtTime(.0001 * synthGain, now + duration);
     o.connect(g).connect(master); voices.add(o);
     o.onended = () => { voices.delete(o); o.disconnect(); g.disconnect(); };
     o.start(now); o.stop(now + duration + .01);
@@ -117,8 +172,8 @@ export function createTrpgAudio(initialTheme = "harbor") {
     const source = context.createBufferSource(), filter = context.createBiquadFilter(), g = context.createGain();
     const now = context.currentTime + delay;
     source.buffer = grainBuffer; filter.type = type; filter.frequency.value = frequency; filter.Q.value = q;
-    g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(volume, now + .004);
-    g.gain.exponentialRampToValueAtTime(.0001, now + duration);
+    g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(volume * synthGain, now + .004);
+    g.gain.exponentialRampToValueAtTime(.0001 * synthGain, now + duration);
     source.connect(filter).connect(g).connect(master); voices.add(source);
     source.onended = () => { voices.delete(source); source.disconnect(); filter.disconnect(); g.disconnect(); };
     source.start(now, Math.random() * .4); source.stop(now + duration + .02);
@@ -130,7 +185,7 @@ export function createTrpgAudio(initialTheme = "harbor") {
     const o = context.createOscillator(), f = context.createBiquadFilter(), g = context.createGain(), now = context.currentTime;
     o.type = "sawtooth"; o.frequency.setValueAtTime(from, now); o.frequency.exponentialRampToValueAtTime(to, now + duration);
     f.type = "lowpass"; f.frequency.setValueAtTime(400, now); f.frequency.exponentialRampToValueAtTime(2400, now + duration);
-    g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(volume, now + duration * .85); g.gain.linearRampToValueAtTime(0, now + duration);
+    g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(volume * synthGain, now + duration * .85); g.gain.linearRampToValueAtTime(0, now + duration);
     o.connect(f).connect(g).connect(master); voices.add(o);
     o.onended = () => { voices.delete(o); o.disconnect(); f.disconnect(); g.disconnect(); };
     o.start(now); o.stop(now + duration + .02);
@@ -156,6 +211,10 @@ export function createTrpgAudio(initialTheme = "harbor") {
     if (!context) { ensureContext(); context.resume?.().catch?.(() => {}); }
     loadSamples(); syncLevel();
     if (context.state !== "running") return;
+    synthGain = SYNTH_SE_GAIN[kind] ?? 1;
+    playCue(kind);
+  }
+  function playCue(kind) {
     // Shaken in the hand, then two dice land on the tray: the landing matches the throw animation (780/850ms).
     if (kind === "roll") {
       if (!sample("shake")) rattle([0, .05, .1, .16, .21]);
