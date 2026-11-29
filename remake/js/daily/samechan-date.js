@@ -76,6 +76,6 @@ export async function playSamechanDate({ invite = null, cost = 0, advanceSlot = 
     restorePrivate();
     await petitAfterDate("samechan"); // プチ修羅場（恋人が2人以上・一度きり）。デートは確定済みで、報酬は無い
     if (state === owner) await playSamechanMilestone();
-    return { done: true, spent, xp };
+    return spent > 0 ? { done: true, spent, xp } : { done: true, spent };
   } finally { restorePrivate?.(); playing = false; }
 }
