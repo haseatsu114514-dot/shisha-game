@@ -27,7 +27,7 @@ export const meterNeedle = '<g class="needle"><path d="M100 10L103.2 96L96.8 96Z
 
 export function meterHtml(
   [downFrom, downTo, keepFrom, keepTo, upFrom, upTo] = [.13, .2, .44, .56, .8, .87],
-  withNeedle = true, [downEnd, keepEnd] = [.27, .73], rainbowStops = [], platinumStops = [],
+  withNeedle = true, [downEnd, keepEnd] = [.27, .73], { rainbowStops = [], platinumStops = [], rainbowCenter } = {},
 ) {
   const C = 100, RO = 92, RI = 60;
   const middle = (RI + RO) / 2;
@@ -72,10 +72,10 @@ export function meterHtml(
     const gradient = pullRainbowGradient(id, [coords(from, middle), coords(to, middle)]);
     guide = `<defs>${gradient}</defs>
       <path class="vtc-pull-rainbow" fill="url(#${id})" d="${sector(from, to)}"/>`;
-    mark = `<g class="vtc-pull-target" transform="translate(${point((from + to) / 2, middle)})">${pullTargetStar}</g>`;
+    mark = `<g class="vtc-pull-target" transform="translate(${point(rainbowCenter ?? (from + to) / 2, middle)})">${pullTargetStar}</g>`;
   }
   const platinum = pullPlatinumSectors(platinumStops, rainbowStop, "vtc-pull", at => coords(at, middle), sector);
-  const label = "吸い出しのメーター" + (guide ? "。星のある目盛りで針を止めると最適温に届く" : "")
+  const label = "吸い出しのメーター" + (guide ? "。虹色の目盛りで針を止めると最適温に届く" : "")
     + (platinum ? "。白金の目盛りは虹に近い適温" : "");
   return `<svg class="meter" viewBox="${meterViewBox}" role="img" aria-label="${label}">
     ${dial}${platinum}${guide}

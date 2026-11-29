@@ -109,12 +109,16 @@ export const pullView = {
           actions.replaceChildren(...buttons.map(item => item.button));
         }
         const bounds = [...dial.querySelectorAll(".pg-just")].flatMap(z => [Number(z.dataset.from), Number(z.dataset.to)]);
-        const { downEnd, keepEnd, rainbowStops, platinumStops } = dial.parentElement.dataset;
+        const { downEnd, keepEnd, rainbowStops, platinumStops, rainbowCenter } = dial.parentElement.dataset;
         const edges = [Number(downEnd), Number(keepEnd)];
-        const nextBands = String([...edges, ...bounds, rainbowStops, platinumStops]);
+        const nextBands = String([...edges, ...bounds, rainbowStops, platinumStops, rainbowCenter]);
         if (nextBands !== bandSignature) {
           bandSignature = nextBands;
-          bands.innerHTML = meterHtml(bounds, false, edges, rainbowStops ? JSON.parse(rainbowStops) : [], platinumStops ? JSON.parse(platinumStops) : []);
+          bands.innerHTML = meterHtml(bounds, false, edges, {
+            rainbowStops: rainbowStops ? JSON.parse(rainbowStops) : [],
+            platinumStops: platinumStops ? JSON.parse(platinumStops) : [],
+            rainbowCenter: rainbowCenter ? Number(rainbowCenter) : undefined,
+          });
         }
         const leaves = play.querySelector(".leaf-icon");
         if (leaves) {

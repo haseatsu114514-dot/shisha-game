@@ -7,7 +7,8 @@ import { coalWarmth } from "./coals.js";
 /** 本番の適温帯と採点の最適温帯にかかる幅の倍率。IDEAL・OPTIMAL は温度計を写すための基準。 */
 export const BAND_TIGHTNESS = 0.7;
 const SERVING_HEAT_SHIFT = .055;
-const RAINBOW_WIDTH_FACTOR = .70;
+const RAINBOW_WIDTH_FACTOR = .64;
+const PLATINUM_WIDTH_REFERENCE = .70;
 export const IDEAL = Object.freeze([0.42, 0.66]);
 export const OPTIMAL = Object.freeze([0.49, 0.59]);
 export const DANGER_TEMP = 0.90;
@@ -94,7 +95,7 @@ function computeBands(cs, entries, damage, flavorById) {
   const tightness = cs?.mode === "tutorial" ? 1 : BAND_TIGHTNESS;
   const baseHalfIdeal = .12 * tightness * totalWidthScale * damageScale;
   const halfOptimal = .05 * tightness * totalWidthScale * damageScale;
-  // 虹の位置と幅は前の基準を使い、広げる分は白金と緑で分ける。危険の手前に収める。
+  // 適温を広げた分は白金と緑で分ける。危険の手前に収める。
   const extraIdeal = Math.min(baseHalfIdeal * .18, Math.max(0, DANGER_TEMP - (center + baseHalfIdeal) - 1e-6));
   const halfIdeal = baseHalfIdeal + extraIdeal;
   // 表情対応の葉だけをグラム比で反映。少量を足して全配合の中央狙いを消せない。
@@ -106,15 +107,16 @@ function computeBands(cs, entries, damage, flavorById) {
   const rainbowCenter = center + rainbowBase * .20;
   const halfRainbow = rainbowBase * RAINBOW_WIDTH_FACTOR;
   const rainbow = [rainbowCenter - halfRainbow, rainbowCenter + halfRainbow];
-  // 虹に近い適温。葉や機材で帯が変わっても、両側に緑が残る幅に抑える。
+  // 虹を狭めても白金の幅は保つ。葉や機材で帯が変わっても両側に緑が残るようにする。
+  const referenceHalfRainbow = rainbowBase * PLATINUM_WIDTH_REFERENCE;
   const platinumWidth = gap => {
-    const previousWidth = Math.min(halfRainbow * .8, gap / 2);
+    const width = Math.min(referenceHalfRainbow * .8, gap / 2);
     // 広げた分の半分以上は緑に残す。
-    return previousWidth + Math.min(previousWidth * .42, extraIdeal / 2);
+    return width + Math.min(width * .42, extraIdeal / 2);
   };
   const nearRainbow = [
-    rainbow[0] - platinumWidth(rainbow[0] - (center - baseHalfIdeal)),
-    rainbow[1] + platinumWidth(center + baseHalfIdeal - rainbow[1]),
+    rainbow[0] - platinumWidth(rainbowCenter - referenceHalfRainbow - (center - baseHalfIdeal)),
+    rainbow[1] + platinumWidth(center + baseHalfIdeal - (rainbowCenter + referenceHalfRainbow)),
   ];
   return Object.freeze({
     t, center, selected: entries.length > 0, makerWidth, equipWidth, totalWidthScale, expressionWeight, damageScale,

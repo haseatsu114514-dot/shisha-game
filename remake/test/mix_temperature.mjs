@@ -69,13 +69,21 @@ for (const flavor of flavors) {
   const [rainbowLow, rainbowHigh] = bands.rainbow;
   assert(bands.ideal[0] < low && low < rainbowLow && rainbowHigh < high && high < bands.ideal[1], flavor.id);
   const baseHalfIdeal = .12 * BAND_TIGHTNESS * bands.totalWidthScale;
-  const baseGaps = [rainbowLow - (bands.center - baseHalfIdeal), bands.center + baseHalfIdeal - rainbowHigh];
+  const rainbowCenter = (rainbowLow + rainbowHigh) / 2;
+  const previousHalf = (rainbowHigh - rainbowLow) / 2 * .70 / .64;
+  const baseGaps = [rainbowCenter - previousHalf - (bands.center - baseHalfIdeal),
+    bands.center + baseHalfIdeal - (rainbowCenter + previousHalf)];
   const oldGaps = baseGaps.map(gap => gap + baseHalfIdeal * .12);
   const oldSilver = baseGaps.map(gap => {
-    const width = Math.min((rainbowHigh - rainbowLow) * .4, gap / 2);
+    const width = Math.min(previousHalf * .8, gap / 2);
     return width + Math.min(width * .25, baseHalfIdeal * .06);
   });
   assert(rainbowLow - low > oldSilver[0] && high - rainbowHigh > oldSilver[1], `${flavor.id}: both platinum bands grow`);
+  const platinumWidths = [rainbowLow - low, high - rainbowHigh];
+  baseGaps.forEach((gap, i) => {
+    const width = Math.min(previousHalf * .8, gap / 2);
+    near(platinumWidths[i], width + Math.min(width * .42, baseHalfIdeal * .09));
+  });
   assert(low - bands.ideal[0] > oldGaps[0] - oldSilver[0] && bands.ideal[1] - high > oldGaps[1] - oldSilver[1],
     `${flavor.id}: green grows on both sides of platinum`);
   for (const [temp, side] of [[low - 1e-7, ""], [low, "low"], [rainbowLow - 1e-7, "low"], [rainbowLow, ""],
@@ -117,7 +125,7 @@ assert.equal(envAt(mintHigh, mint).fire, 0);
 assert.equal(thermalBand(mint.ideal[1] - .002, mint).id, "ready", "緑の上端近くは虹の外");
 assert.notEqual(thermalBand(mint.ideal[1] + .004, mint).id, "optimal", "緑の上に出たら虹も終わる");
 assert(visualTemperature(.76, mint) > mint.ideal[1] && visualTemperature(.76, mint) < DANGER_TEMP);
-// 虹の幅は配合別の基準の70%。虹の端でも適合度は90以上。
+// 虹の幅は配合別の基準の64%。虹の端でも適合度は90以上。
 let rainbowCases = 0, sawFull = false, sawFocused = false;
 for (const mix of [...flavors.map(f => ({ [f.id]: 12 })), { lemon: 6, mint: 6 }, { lemon: 6, peach: 6 }, { mint: 9, vanilla: 3 }, { mint: 3, vanilla: 9 }]) {
   const bands = temperatureBands({ mix });
@@ -128,7 +136,7 @@ for (const mix of [...flavors.map(f => ({ [f.id]: 12 })), { lemon: 6, mint: 6 },
   const idealWidth = .24 * BAND_TIGHTNESS * bands.totalWidthScale, optimalWidth = bands.optimal[1] - bands.optimal[0];
   const spread = bands.expressionWeight >= .999 ? 1 : Math.min(1, .4 * bands.expressionWeight / (1 - bands.expressionWeight));
   const baseWidth = optimalWidth + (idealWidth - optimalWidth) * spread;
-  near(bands.rainbow[1] - bands.rainbow[0], baseWidth * .7);
+  near(bands.rainbow[1] - bands.rainbow[0], baseWidth * .64);
   near((bands.rainbow[1] + bands.rainbow[0]) / 2, bands.center + baseWidth * .1);
   sawFull ||= spread === 1;
   sawFocused ||= spread === 0;

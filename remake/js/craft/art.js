@@ -67,15 +67,16 @@ export function pullRainbowGradient(id, span) {
   </linearGradient>`;
 }
 
-/** 白金は虹と接する側だけ端の色を引き継ぐ。区切り線は呼び出し側がその上に描く。 */
+/** 白金は虹との境目にだけ淡い色を添える。区切り線は呼び出し側がその上に描く。 */
 export function pullPlatinumSectors(stops, rainbow, prefix, point, sector) {
   return stops.map(([from, to, side], i) => {
     const joinsLeft = rainbow?.[1] === from, joinsRight = rainbow?.[0] === to;
-    const edge = joinsLeft ? "#cc80f5" : joinsRight ? "#ff617b" : "#bca27b";
+    const edge = joinsLeft ? "#e6c5df" : joinsRight ? "#f0c6b9" : "#bca27b";
     const [x1, y1] = point(joinsRight ? to : from), [x2, y2] = point(joinsRight ? from : to);
     const id = `${prefix}-platinum-${i}`;
     return `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">
       <stop stop-color="${edge}" stop-opacity="${joinsLeft || joinsRight ? 1 : .65}"/>
+      ${joinsLeft || joinsRight ? '<stop offset="12%" stop-color="#f2dcb2"/>' : ""}
       <stop offset="37%" stop-color="#fff3d9"/><stop offset="68%" stop-color="#e4ca96"/>
       <stop offset="100%" stop-color="#bca27b" stop-opacity=".62"/>
     </linearGradient></defs><path class="pull-platinum-sector" data-side="${side}" fill="url(#${id})" d="${sector(from, to)}"/>`;
