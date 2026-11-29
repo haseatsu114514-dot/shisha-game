@@ -5,7 +5,7 @@ import { el, sleep, clamp, rand } from "../core/util.js";
 import { craftStageEnabled } from "./stage-layout.js";
 import { countdown } from "../core/ui.js";
 import { SE } from "../core/audio.js";
-import { stepPanel, refreshBench, tickerSay, reactAudience, scoreStep, waitBenchReady, explainTutorialStep } from "./session.js";
+import { stepPanel, refreshBench, setBenchRankProgress, tickerSay, reactAudience, scoreStep, waitBenchReady, explainTutorialStep } from "./session.js";
 import { gradeOf, autoSkill, skill, resultCard, timingLabel } from "./common.js";
 import { buildHeatView, coalSpots } from "./heat_view.js";
 import { HEAT_GRADES, HEAT_TUNING, phaseOf, evaluateCoalTiming, formatTimingError, summarizeCoalTimings } from "./heat_logic.js";
@@ -31,7 +31,7 @@ export async function runHeat(cs) {
     live.timings[index] = timing;
     live.score = live.timings.reduce((sum, picked) => sum + picked.score, 0) / count;
     scoreStep(cs, `heat:${index}`, timing.score / count);
-    refreshBench();
+    setBenchRankProgress(cs, { step: "heat", score: live.score, progress: live.timings.length / count });
   };
   const { res, timings, picks, info, feedback } = await burnCoals(cs, panel, { count, onPick })
     .finally(() => { if (cs.heatLive === live) delete cs.heatLive; });
@@ -62,6 +62,10 @@ export async function runHeat(cs) {
       res.early ? "黒い面が残る炭がある。えぐみが出やすい" : "",
     ],
   });
+}
+
+function coalTimingScore(accuracy, criticals) {
+  return Math.min(100, accuracy + (criticals ? Math.min(SKILL_TUNING.criticalCap, criticals * SKILL_TUNING.critical) : 0));
 }
 
 function heatAdvice(res) {
@@ -213,7 +217,7 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
   const timingSummary = summarizeCoalTimings(timings);
   const avg = (k) => picks.reduce((s, g) => s + HEAT_GRADES[g][k], 0) / picks.length;
   const criticals = timings.filter(t => t.critical).length;
-  const score = Math.min(100, timingSummary.accuracy + (criticals ? Math.min(SKILL_TUNING.criticalCap, criticals * SKILL_TUNING.critical) : 0));
+  const score = coalTimingScore(timingSummary.accuracy, criticals);
   const res = {
     score, grade: gradeOf(score), picks, timings, criticals,
     timingAccuracy: timingSummary.accuracy, meanAbsoluteError: timingSummary.meanAbsoluteError,

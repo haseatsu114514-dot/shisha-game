@@ -14,7 +14,7 @@ const flush = async () => { for (let n = 0; n < 16; n++) await Promise.resolve()
 
 async function harness({ manual = false, paused = true, craft = {}, lessons = [], skills = [] } = {}) {
   const ready = deferred(), help = deferred(), countdown = deferred(), sleeps = [], frames = new Map();
-  const metrics = { score: 0, result: 0, unkey: 0, abort: 0, clockDisposed: 0, countdown: 0, mental: [] };
+  const metrics = { score: 0, result: 0, unkey: 0, abort: 0, clockDisposed: 0, countdown: 0, mental: [], rank: [] };
   const nodes = new Map();
   class Node extends EventTarget {
     constructor() {
@@ -28,7 +28,7 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
   const guide = new Node(), root = new Node(), panel = new Node();
   root.querySelector = () => guide;
   panel.dataset.step = 'steam';
-  let activeRoot = root, frameId = 0, stateModule, now = 0, keymap;
+  let activeRoot = root, frameId = 0, stateModule, now = 0, keymap, nextBulletHits = false;
   const owner = { flags: {} }, cs = { mode: 'tutorial', steam: null, ...craft };
   const context = vm.createContext({
     window: new Node(), navigator: { getGamepads: () => [] },
@@ -51,7 +51,7 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
     '../core/stat-step-tables.js': { REFRESH_RADII: [90], REFRESH_LABELS: ['小さな範囲'], refreshRestoresMental: () => false },
     './session.js': { benchRoot: () => activeRoot, stepPanel: (_step, _title, hint) => { metrics.hint = hint; return panel; }, waitBenchReady: () => ready.promise,
       explainTutorialStep: () => help.promise, refreshBench: noop, reactAudience: noop, setPlayerMental: (_cs, level) => metrics.mental.push(level),
-      setBenchTemperature: noop, scoreStep: () => metrics.score++ },
+      setBenchTemperature: noop, setBenchRankProgress: (_cs, live) => metrics.rank.push(live), scoreStep: () => metrics.score++ },
     './attack-training.js': { hasAttackTraining: () => false, ATTACK_LOCK_REASON: 'locked' },
     './steam-time.js': { steamSecondsOf: () => 300, steamDodgeSeconds: () => 30, steamTimeLabel: () => '5min' },
     './digital-clock.js': { buildDigitalClock: () => ({ root: new Node(), update: noop }) },
@@ -63,7 +63,11 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
     '../core/data.js': { makingUrl: () => '' },
     '../core/condition.js': { craftCondition: () => ({ focus: 1 }) },
     './steam-slash.js': { buildSharkFx: () => {throw Error('unlearned shark');}, sharkPulseTouchesBullet:()=>false, SLASH_ART: '', SLASH_RECHARGE_SECONDS: 1, slashProfile: () => ({ reach: 1, recharge: 1, tier: 1 }), slashAngle: noop, slashTouchesBullet: noop, buildSlashFx: noop, buildWordCutFx: noop },
-    './steam-heart.js': { HEART_SIZE: 28, heartHitRadius: () => 5, heartTouchesBullet: () => false, completeBulletGraze: () => false },
+    './steam-heart.js': { HEART_SIZE: 28, heartHitRadius: () => 5, heartTouchesBullet: () => {
+      const hit = nextBulletHits;
+      nextBulletHits = false;
+      return hit;
+    }, completeBulletGraze: () => false },
     // 難度表と心の状態は DOM を持たない純関数なので実物を使う（#2519）。
     './steam-patterns.js': { ...patterns },
     './steam-mind.js': { ...mind },
@@ -86,6 +90,7 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
   await mod.evaluate();
   const run = mod.namespace.runSteamDodge(cs);
   return { cs, panel, root, guide, metrics, nodes, sleeps, frames, ready, help, countdown, run,
+    hitNextBullet: () => { nextBulletHits = true; },
     key: (key, repeat = false) => keymap[key]({ repeat }),
     advanceFrame(ms) {
       now += ms;
@@ -145,6 +150,29 @@ test('LOAD during manually paused play disposes clock and clears old guide lock'
   h.replaceState(); const [id, frame] = h.frames.entries().next().value; h.frames.delete(id); frame(); await h.run;
   assertCancelled(h); assert.equal(h.metrics.clockDisposed, 1); assert.equal(h.frames.size, 0);
   assert.equal(h.guide.open, false); assert.equal(h.root.dataset.helpPaused, 'false');
+});
+
+test('collision publishes the settled score at the last displayed progress in both versions', async () => {
+  for (const craftVersion of ['sakurai', 'renewal']) {
+    const h = await harness({ manual: true, paused: false, craft: { craftVersion } });
+    await h.startCountdown(); h.countdown.resolve(); await flush();
+    for (let i = 0; i < 14; i++) h.advanceFrame(50);
+    assert(h.metrics.rank.at(-1).progress > 0);
+    h.hitNextBullet();
+    let before;
+    for (let i = 0; i < 12 && h.metrics.rank.at(-1).score === 100; i++) {
+      before = h.metrics.rank.at(-1);
+      h.advanceFrame(50);
+    }
+    assert.equal(h.metrics.rank.at(-1).progress, before.progress);
+    assert.equal(h.metrics.rank.at(-1).score, 86);
+    assert.equal(h.cs.steam, null);
+    for (let i = 0; h.frames.size && i < 650; i++) h.advanceFrame(50);
+    await flush();
+    assert.equal(h.cs.steam.hits, 1);
+    assert.equal(h.cs.steam.score, h.metrics.rank.at(-1).score);
+    h.sleeps[0].resolve(); await h.run;
+  }
 });
 
 test('LOAD in post-score delay prevents a stale result card', async () => {
