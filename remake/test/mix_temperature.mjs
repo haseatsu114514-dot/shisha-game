@@ -17,7 +17,7 @@ const checkModel = (cs, expected, catalog, width = 1.04) => {
   // 幅はモードごとの設定。緑と虹は配合の中心から高温側へ移動する。
   const tight = cs?.mode === "tutorial" ? 1 : BAND_TIGHTNESS;
   const center = .54 * expected + .055;
-  bands.ideal.forEach((value, i) => near(value, center + (i ? 1 : -1) * .12 * tight * width, "ideal"));
+  bands.ideal.forEach((value, i) => near(value, center + (i ? 1 : -1) * .1344 * tight * width, "ideal"));
   bands.optimal.forEach((value, i) => near(value, center + (i ? 1 : -1) * .05 * tight * width, "optimal"));
   near(bands.center, center, "center");
   for (const band of [bands.ideal, bands.optimal]) assert(band.every(Number.isFinite) && band[1] > band[0] && band[0] > 0);
@@ -30,13 +30,13 @@ const vanilla = checkModel({ mix: { vanilla: 12 } }, .8);
 const apple = checkModel({ mix: { double_apple: 12 } }, 1);
 const mint = checkModel({ mix: { mint: 12 } }, 1.2);
 assert.equal(BAND_TIGHTNESS, .7, "本番の適温帯の基準幅は0.7倍");
-near(vanilla.ideal[0], .39964); near(vanilla.ideal[1], .57436);
+near(vanilla.ideal[0], .3891568); near(vanilla.ideal[1], .5848432);
 near(vanilla.optimal[0], .4506); near(vanilla.optimal[1], .5234);
-near(mint.ideal[0], .61564); near(mint.ideal[1], .79036);
+near(mint.ideal[0], .6051568); near(mint.ideal[1], .8008432);
 near(mint.optimal[0], .6666); near(mint.optimal[1], .7394);
-// レッスンでは緑 ±.12、採点の最適温 ±.05 に道具の幅補正を掛ける。
+// レッスンでは適温 ±.1344、採点の最適温 ±.05 に道具の幅補正を掛ける。
 const lessonVanilla = checkModel({ mode: "tutorial", mix: { vanilla: 12 } }, .8);
-near(lessonVanilla.ideal[0], .3622); near(lessonVanilla.ideal[1], .6118);
+near(lessonVanilla.ideal[0], .347224); near(lessonVanilla.ideal[1], .626776);
 near(lessonVanilla.optimal[0], .435); near(lessonVanilla.optimal[1], .539);
 console.log("[mix temperature] PASS: every real flavor, including vanilla / AF apple / AF mint examples");
 
@@ -68,6 +68,12 @@ for (const flavor of flavors) {
   const [low, high] = bands.nearRainbow;
   const [rainbowLow, rainbowHigh] = bands.rainbow;
   assert(bands.ideal[0] < low && low < rainbowLow && rainbowHigh < high && high < bands.ideal[1], flavor.id);
+  const oldHalfIdeal = .12 * BAND_TIGHTNESS * bands.totalWidthScale;
+  const oldGaps = [rainbowLow - (bands.center - oldHalfIdeal), bands.center + oldHalfIdeal - rainbowHigh];
+  const oldSilver = oldGaps.map(gap => Math.min((rainbowHigh - rainbowLow) * .4, gap / 2));
+  assert(rainbowLow - low > oldSilver[0] && high - rainbowHigh > oldSilver[1], `${flavor.id}: both silver bands grow`);
+  assert(low - bands.ideal[0] > oldGaps[0] - oldSilver[0] && bands.ideal[1] - high > oldGaps[1] - oldSilver[1],
+    `${flavor.id}: green grows on both sides of silver`);
   for (const [temp, side] of [[low - 1e-7, ""], [low, "low"], [rainbowLow - 1e-7, "low"], [rainbowLow, ""],
     [rainbowHigh, ""], [rainbowHigh + 1e-7, "high"], [high, "high"], [high + 1e-7, ""]]) {
     assert.equal(nearRainbowSide(temp, bands), side, `${flavor.id} ${temp}`);
@@ -115,7 +121,7 @@ for (const mix of [...flavors.map(f => ({ [f.id]: 12 })), { lemon: 6, mint: 6 },
   assert(bands.rainbow[0] >= bands.ideal[0] - 1e-12 && bands.rainbow[1] <= bands.ideal[1] + 1e-12, `rainbow inside ideal ${JSON.stringify(mix)}`);
   assert(bands.rainbow[1] > bands.rainbow[0], `rainbow exists ${JSON.stringify(mix)}`);
   for (const edge of bands.rainbow) assert(temperatureFitness(edge, bands) >= 90 - 1e-9, `rainbow edge scores ${JSON.stringify(mix)}`);
-  const idealWidth = bands.ideal[1] - bands.ideal[0], optimalWidth = bands.optimal[1] - bands.optimal[0];
+  const idealWidth = .24 * BAND_TIGHTNESS * bands.totalWidthScale, optimalWidth = bands.optimal[1] - bands.optimal[0];
   const spread = bands.expressionWeight >= .999 ? 1 : Math.min(1, .4 * bands.expressionWeight / (1 - bands.expressionWeight));
   const baseWidth = optimalWidth + (idealWidth - optimalWidth) * spread;
   near(bands.rainbow[1] - bands.rainbow[0], baseWidth * .7);
@@ -130,6 +136,10 @@ assert(halfWidth({ mint: 12 }) > halfWidth({ mint: 6, vanilla: 6 }) && halfWidth
 console.log(`[mix temperature] PASS: ${boundaryCases} inclusive green/rainbow edges; ${rainbowCases} mixes all show a rainbow that widens with expressive leaves`);
 
 assert.deepEqual([DANGER_TEMP, BURST_TEMP, COLD_OUT], [.90, 1, .06]);
+const hottestLesson = temperatureBands({ mode: "tutorial", mix: { absal_mint: 12 },
+  equip: { bowl: "nightside_premier_hagal", hms: "tanukish_lid", charcoal: "dense_flat_charcoal" } });
+near(hottestLesson.ideal[1], .899999);
+assert.equal(isIdealTemperature(DANGER_TEMP, hottestLesson), false);
 for (const bands of [vanilla, apple, mint, ...flavors.map(f => temperatureBands({ mix: { [f.id]: 12 } }))]) {
   assert.equal(thermalBand(.90, bands).id, "inferno");
   assert.equal(thermalBand(.8999, bands).id, "fire");
@@ -170,7 +180,7 @@ for (const recipe of recipes) for (const equip of equipment) {
     const width = bands.ideal[1] - bands.ideal[0];
     assert(width >= previous - 1e-12, `Dobaj width shrank at ${fraction}`);
     near(width, (base.ideal[1] - base.ideal[0]) * (1 - fraction) + (end.ideal[1] - end.ideal[0]) * fraction);
-    near(bands.optimal[1] - bands.optimal[0], width * .05 / .12);
+    near(bands.optimal[1] - bands.optimal[0], width * .05 / .1344);
     assert.deepEqual(profile.ideal, bands.ideal); assert.deepEqual(profile.optimal, bands.optimal);
     // A changed center does not promise a high score at the original absolute temperature.
     previous = width; widthCases++;

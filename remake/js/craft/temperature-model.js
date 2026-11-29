@@ -92,21 +92,29 @@ function computeBands(cs, entries, damage, flavorById) {
   const damageScale = 1 - LEAF_DAMAGE.bandNarrow * damage * damageResist;
   // 本番では適温帯と採点の最適温帯を狭める。レッスンは幅を広く取る。
   const tightness = cs?.mode === "tutorial" ? 1 : BAND_TIGHTNESS;
-  const halfIdeal = .12 * tightness * totalWidthScale * damageScale, halfOptimal = .05 * tightness * totalWidthScale * damageScale;
+  const baseHalfIdeal = .12 * tightness * totalWidthScale * damageScale;
+  const halfOptimal = .05 * tightness * totalWidthScale * damageScale;
+  // 虹の位置と幅は前の基準を使い、広げる分は白銀と緑で分ける。危険の手前に収める。
+  const extraIdeal = Math.min(baseHalfIdeal * .12, Math.max(0, DANGER_TEMP - (center + baseHalfIdeal) - 1e-6));
+  const halfIdeal = baseHalfIdeal + extraIdeal;
   // 表情対応の葉だけをグラム比で反映。少量を足して全配合の中央狙いを消せない。
   const expressionWeight = entries.reduce((sum, [id, w]) =>
     sum + (flavorById?.[id]?.thermal_expression?.quality === "range" ? w : 0), 0);
   // 表情を作り分ける葉が多いほど虹が広がる。配合ごとの幅を基準に、虹を高温側へ寄せて細くする。
   const spread = expressionWeight >= .999 ? 1 : Math.min(1, .4 * expressionWeight / (1 - expressionWeight));
-  const rainbowBase = halfOptimal + (halfIdeal - halfOptimal) * spread;
+  const rainbowBase = halfOptimal + (baseHalfIdeal - halfOptimal) * spread;
   const rainbowCenter = center + rainbowBase * .20;
   const halfRainbow = rainbowBase * RAINBOW_WIDTH_FACTOR;
   const rainbow = [rainbowCenter - halfRainbow, rainbowCenter + halfRainbow];
   // 虹に近い適温。葉や機材で帯が変わっても、両側に緑が残る幅に抑える。
-  const nearWidth = halfRainbow * .8;
+  const silverWidth = gap => {
+    const previousWidth = Math.min(halfRainbow * .8, gap / 2);
+    // 広げた分の半分以上は緑に残す。
+    return previousWidth + Math.min(previousWidth * .25, extraIdeal / 2);
+  };
   const nearRainbow = [
-    rainbow[0] - Math.min(nearWidth, (rainbow[0] - (center - halfIdeal)) / 2),
-    rainbow[1] + Math.min(nearWidth, (center + halfIdeal - rainbow[1]) / 2),
+    rainbow[0] - silverWidth(rainbow[0] - (center - baseHalfIdeal)),
+    rainbow[1] + silverWidth(center + baseHalfIdeal - rainbow[1]),
   ];
   return Object.freeze({
     t, center, selected: entries.length > 0, makerWidth, equipWidth, totalWidthScale, expressionWeight, damageScale,
