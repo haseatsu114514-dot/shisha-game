@@ -171,6 +171,77 @@ test('every flavor can reach SSS after growth, with or without foil, and perfect
   }
 });
 
+test('a partial draw and the final hit feed the same cumulative meter as their stored results', () => {
+  const cs = { rankSteps: ['steam', 'pull'], steamLive: { hits: 1, progress: 1 } };
+  const hit = { step: 'steam', progress: 1, score: 86 };
+  const scoreAtHit = cumulativeRankScore(cs, {}, hit);
+  delete cs.steamLive;
+  cs.steam = { score: 86, hits: 1, unhitFraction: 1 };
+  assert.equal(cumulativeRankScore(cs, {}), scoreAtHit);
+  const draw = { step: 'shisha', pull: { score: 90 }, progress: .5 };
+  assert(cumulativeRankScore(cs, {}, draw) > scoreAtHit);
+  cs.pullRankLive = { step: 'pull', extra: 1 };
+  const lastDraw = cumulativeRankScore(cs, {}, { ...draw, progress: 1 });
+  delete cs.pullRankLive;
+  cs.pullDone = true;
+  cs.pull = { score: 90, extraPulls: 1 };
+  assert.equal(cumulativeRankScore(cs, {}), lastDraw);
+});
+
+test('climbing rank starts unmeasured and opens one grade per finished step, with live progress between steps', () => {
+  const steps = ['setup', 'mix', 'pack', 'holes', 'place', 'heat', 'steam', 'pull', 'care1', 'care2'];
+  const liveScore = (cs, live) => score.climbingCraftScore(cs, steps, floors, live);
+  const grade = cs => snapshot(liveScore(cs)).grade;
+  assert.equal(liveScore({}), null);
+  assert.equal(score.climbingCraftScore({ mixInfo: { score: 99 } }, ['mix']), null);
+  assert.equal(liveScore({ heat: { score: NaN } }), null);
+  // 全部満点の一台は、初手の途中からDと進捗を出し、工程ごとに1段ずつ上がる。
+  const cs = {};
+  assert.equal(liveScore(cs, { step: 'holes', score: 100, progress: .25 }), 12.5);
+  assert.equal(liveScore(cs, { step: 'holes', score: 100, progress: .5 }), 25);
+  const seen = [];
+  cs.holes = { score: 100 }; seen.push(grade(cs));
+  cs.heat = { score: 100 }; seen.push(grade(cs));
+  // 蒸らしの最中は、当たっていない時間の分だけ上限がじわじわ上がる
+  const during = [0, .25, .5, .75, .99].map(progress => liveScore(cs, { step: 'steam', score: 100, progress }));
+  for (let i = 1; i < during.length; i++) assert(during[i] > during[i - 1], `steam progress must raise the climb ${JSON.stringify(during)}`);
+  cs.steam = { score: 100 }; seen.push(grade(cs));
+  cs.stats = { craftQuality: 100 }; cs.pullDone = true; seen.push(grade(cs));
+  cs.careHistory = [{ score: 100 }]; seen.push(grade(cs));
+  const before = JSON.stringify(cs);
+  cs.careHistory.push({ score: 100 }); seen.push(grade(cs));
+  assert.deepEqual(seen, ['C', 'B', 'A', 'S', 'SS', 'SSS']);
+  assert.notEqual(JSON.stringify(cs), before);
+  // 出来が平均70の一台は、Bで止まる（上限ではなく平均で抑えられる）。蒸らしで当たらなくても平均より上には行かない
+  const middling = { holes: { score: 70 }, heat: { score: 70 } };
+  assert.equal(liveScore(middling, { step: 'steam', score: 100, progress: 1 }), 70);
+  assert(liveScore(middling, { step: 'steam', score: 86, progress: .75 }) < liveScore(middling, { step: 'steam', score: 100, progress: .75 }));
+  // 全工程を終えたら、最終の総合（ボーナス前）と一致する（蒸らしは採点の平均には入らない）
+  const full = { holes: { score: 90 }, heat: { score: 80 }, steam: { score: 30 }, pullDone: true, stats: { craftQuality: 100 }, careHistory: [{ score: 70 }, { score: 60 }] };
+  assert.equal(score.climbingCraftScore(full, steps), score.finalize(structuredClone({ ...full, chapter: 2, mode: 'rehearsal' })).total);
+  // 調整なしの台は完成時の採点まで段階の上限を保つ
+  const noCare = steps.filter(id => !id.startsWith('care'));
+  assert.equal(score.climbingCraftScore({ holes: { score: 90 }, heat: { score: 90 }, steam: {}, pullDone: true, stats: { craftQuality: 90 } }, noCare), 90);
+  assert.equal(snapshot(score.climbingCraftScore({ heat: { score: 100 } }, ["heat"])).grade, "C");
+  assert.equal(grade({ waterResult: { score: 100 }, holes: { score: 100 } }), "C");
+  assert.equal(grade({ waterResult: { score: 100 }, holes: { score: 100 }, heat: { score: 0 } }), "C");
+  assert.equal(grade({ holes: { score: 100 }, heat: { score: 100 }, steam: {}, pullDone: true,
+    stats: { craftQuality: 100 }, careHistory: [{ score: 0 }] }), "B");
+});
+
+test('steam uses the remaining stage score through the result card and hands off to measured shisha', () => {
+  const steps = ['holes', 'heat', 'steam', 'pull', 'care1', 'care2'];
+  const cs = { holes: { score: 95 }, heat: { score: 95 } };
+  const reading = (steamScore, progress) => score.climbingCraftScore(cs, steps, floors, { step: 'steam', score: steamScore, progress });
+  assert(reading(100, .75) > reading(100, .5));
+  assert(reading(100, .75) > reading(86, .75));
+  assert(reading(86, .75) > reading(72, .75));
+  assert.equal(reading(86, 1), score.climbingCraftScore({ ...cs, steam: { score: 86 } }, steps, floors));
+  const served = { ...cs, pullDone: true, stats: { craftQuality: 88 } };
+  assert.equal(score.climbingCraftScore({ ...served, steam: { score: 86 } }, steps, floors), score.climbingCraftScore({ ...served, steam: { score: 100 } }, steps, floors));
+  assert.deepEqual(cs, { holes: { score: 95 }, heat: { score: 95 } });
+});
+
 test('final totals, parts, bonus and D–S ranks match the unchanged scoring formula', () => {
   for (const chapter of [1, 2]) for (const mode of ['tournament', 'rehearsal']) for (const skipped of [false, true]) for (const n of [0, 49.9, 65, 90, 95, 98, 100]) {
     const cs = { chapter, mode, holes: { score: n, skipped }, heat: { score: 80 }, stats: { craftQuality: 96 }, careHistory: [{ score: 70 }, { score: 100 }] };

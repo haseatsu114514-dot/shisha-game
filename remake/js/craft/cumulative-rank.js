@@ -20,7 +20,7 @@ function coalRankLoss(heat) {
   }, 0);
 }
 
-export function cumulativeRankScore(cs, flavors) {
+export function cumulativeRankScore(cs, flavors, live = null) {
   const steps = new Set(cs.rankSteps);
   if (steps.has("setup")) steps.add("water");
   const mastery = cs.mixInfo ? mixMasteryProfile({ flavorMastery: cs.masteryAtStart }, cs.mix, flavors).progress : 0;
@@ -44,6 +44,9 @@ export function cumulativeRankScore(cs, flavors) {
     scores[careKey] = cs.care.score;
     pulls[careKey] = cs.care;
   }
+  // 確定前の穴・吸い出し・調整は操作した分だけ加算する。炭は一個ごとの点をすでに換算済み。
+  if (live?.step === "holes" || live?.step === "care1" || live?.step === "care2") scores[live.step] = live.score * live.progress;
+  if (live?.step === "shisha") scores.pull = live.pull.score * live.progress;
   // 各工程の実績から毎回計算する。描き直しや結果カードで同じ失敗を二度引かない。
   const holes = cs.holeRankTally ?? cs.holes?.tally;
   const loss = {
@@ -57,8 +60,10 @@ export function cumulativeRankScore(cs, flavors) {
     loss[key] = Math.min(6, (extra || 0) * 2);
   }
   if (cs.steamLive || Number.isFinite(cs.steam?.unhitFraction)) {
-    const safeTime = cs.steam?.unhitFraction ?? cs.steamLive.progress;
-    scores.steam = Math.min(1, Math.max(0, safeTime)) * 20 + (scores.steam || 0) * .8;
+    const safeTime = cs.steamLive?.progress ?? cs.steam.unhitFraction;
+    const progress = Math.min(1, Math.max(0, safeTime));
+    const steamScore = cs.steamLive && live?.step === "steam" ? live.score * progress : scores.steam || 0;
+    scores.steam = progress * 20 + steamScore * .8;
   }
   let earned = 0, possible = 0;
   for (const [key, weight] of Object.entries(WEIGHTS)) {

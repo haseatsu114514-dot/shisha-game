@@ -143,14 +143,15 @@ export function createCraftScene(frame) {
   const veil = el("i.vtc-veil", { "aria-hidden": "true" });
   const steps = el("ol.vtc-steps", { "aria-label": "工程", dataset: { test: "vt-craft-steps" } });
   const rankArt = el("img", { alt: "", draggable: "false" });
+  const rankMark = el("b.vtc-rank-mark", { "aria-hidden": "true" });
+  rankArt.addEventListener("error", () => { rankArt.hidden = true; rankMark.hidden = false; });
   rankArt.addEventListener("load", () => {
-    if (document.body.classList.contains("reduce-shake") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    rankArt.animate([{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }],
-      { duration: 320, easing: "ease-out" });
+    rankArt.hidden = false;
+    rankMark.hidden = true;
   });
-  const rankBar = el("i");
+  const rankMeter = el("i.vtc-rank-meter", [el("i")]);
   const rank = el("div.vtc-rank", { hidden: true, role: "img", dataset: { test: "vt-craft-rank" } }, [
-    el("span.vtc-rank-box", [rankArt]), el("i.vtc-rank-meter", [rankBar]),
+    el("span.vtc-rank-box", [rankArt, rankMark]), rankMeter,
   ]);
   const thermo = createThermo(craftIcon);
   const sayText = el("span.vtc-say-text");
@@ -240,21 +241,29 @@ export function createCraftScene(frame) {
     }));
   }
 
-  /** 制作ランク（本編の .craft-rank。未計測・ランクの無い一台では出さない）。 */
+  /** 制作ランク（本編の .craft-rank）。ランク対象の一台で未計測なら「—」。 */
   function syncRank() {
     const live = bench.querySelector(".craft-rank");
     const grade = GRADES.includes(live?.dataset.grade) ? live.dataset.grade : "";
     const meter = live?.querySelector(".craft-rank-meter");
-    const progress = meter && !meter.hidden ? Math.max(0, Math.min(1, Number(meter.getAttribute("aria-valuenow")) / 100 || 0)) : 0;
-    const sig = `${grade}|${progress.toFixed(3)}`;
+    const progress = meter && !meter.hidden ? meter.firstElementChild.style.width : "";
+    const sig = `${!!live}|${grade}|${progress}`;
     if (sig === rankSig) return;
     rankSig = sig;
-    rank.hidden = !grade;
-    if (!grade) return;
-    const src = `${IMG}ui/craft-rank/rank-${grade}.webp`;
-    if (rankArt.getAttribute("src") !== src) rankArt.src = src;
-    rank.setAttribute("aria-label", `制作ランク ${grade}`);
-    rank.style.setProperty("--p", progress.toFixed(3));
+    rank.hidden = !live;
+    rankMeter.hidden = !progress;
+    rankMeter.firstElementChild.style.width = progress;
+    if (!live) return;
+    const label = live.getAttribute("aria-label");
+    if (rank.getAttribute("aria-label") !== label) rank.setAttribute("aria-label", label);
+    const mark = grade || "—";
+    if (rankMark.textContent !== mark) rankMark.textContent = mark;
+    const src = grade ? `${IMG}ui/craft-rank/rank-${grade}.webp` : "";
+    if (src === (rankArt.getAttribute("src") || "") && grade) return;
+    rankArt.hidden = true;
+    rankMark.hidden = false;
+    if (src) rankArt.src = src;
+    else rankArt.removeAttribute("src");
   }
 
   /**

@@ -174,9 +174,8 @@ export function scoreWeights(cs) {
   return weights;
 }
 
-/** 確定した項目だけの暫定平均。未実施項目と完成時のボーナスは含めない。状態は変更しない。 */
-export function provisionalCraftScore(cs) {
-  const parts = {
+function measuredCraftParts(cs) {
+  return {
     water: cs.waterResult?.score,
     holes: cs.holes?.skipped ? undefined : cs.holes?.score,
     heat: cs.heat?.score,
@@ -184,9 +183,56 @@ export function provisionalCraftScore(cs) {
     care1: cs.careHistory?.[0]?.score,
     care2: cs.careHistory?.[1]?.score,
   };
+}
+
+/** 確定した項目だけの暫定平均。未実施項目と完成時のボーナスは含めない。状態は変更しない。 */
+export function provisionalCraftScore(cs) {
+  const parts = measuredCraftParts(cs);
   const entries = Object.entries(scoreWeights(cs)).filter(([key]) => Number.isFinite(parts[key]));
   const weight = entries.reduce((sum, [, w]) => sum + w, 0);
   return weight ? clamp(entries.reduce((sum, [key, w]) => sum + parts[key] * (w / weight), 0), 0, 100) : null;
+}
+
+/**
+ * 工程の暫定平均を、実際に進めた分だけランク帯へ反映する（CRN01・CRN12）。
+ * 操作中の工程は、採点済みの割合に応じて重みと進み具合に加わる。
+ * 蒸らしは合計点の独立した項目ではないので、提供までは蒸らしの工程点でゲージへの寄与を縮める。
+ * 提供後は完成品の評価に蒸らしの点が入る。
+ */
+export function climbingCraftScore(cs, steps = null, thresholds = [0, 50, 65, 80, 90, 93, 96], live = null) {
+  const parts = measuredCraftParts(cs);
+  const planned = Array.isArray(steps) && steps.length ? new Set(steps) : null;
+  const stepOf = { water: "setup", holes: "holes", heat: "heat", shisha: "pull", care1: "care1", care2: "care2" };
+  const entries = Object.entries(scoreWeights(cs)).filter(([key]) => !planned || planned.has(stepOf[key]) || (key === "water" && planned.has("water")));
+  const steamPlanned = !planned || planned.has("steam");
+  const top = thresholds.length - 1;
+  const units = Math.max(top, entries.length + (steamPlanned ? 1 : 0));
+  let completed = 0, weight = 0, points = 0;
+  for (const [key, w] of entries) {
+    const active = live?.step === key;
+    const score = active ? (live.pull ? computeShisha({ ...cs, pull: live.pull }).craftQuality : live.score) : parts[key];
+    if (!Number.isFinite(score)) continue;
+    const fraction = active ? live.progress : 1;
+    completed += fraction;
+    weight += w * fraction;
+    points += score * w * fraction;
+  }
+  if (!weight) return null;
+  // 加重平均の丸め誤差だけでランク境目をまたがないようにする。
+  const average = clamp(Math.round(points / weight * 1e6) / 1e6, 0, 100);
+  const steam = live?.step === "steam" ? live : cs.steam;
+  const elapsed = !steamPlanned || !steam ? 0 : steam.progress ?? 1;
+  const retained = cs.pullDone || live?.step === "shisha" || !Number.isFinite(steam?.score) ? 1 : clamp(steam.score / 100, 0, 1);
+  const ceiling = progress => {
+    const g = Math.min(top, progress / units * top), i = Math.floor(g);
+    if (i === top) return 100;
+    return thresholds[i] + (g - i) * (thresholds[i + 1] - thresholds[i]);
+  };
+  const cap = ceiling(completed + elapsed);
+  if (!live && completed + elapsed >= units && retained === 1) return Math.round(average * 10) / 10;
+  // 被弾の減点は蒸らし1工程分に対する割合。残り時間を進めても、被弾済みの減点は増減しない。
+  const steamLoss = (ceiling(completed + 1) - ceiling(completed)) * (1 - retained);
+  return Math.max(0, Math.min(average, cap) - steamLoss);
 }
 
 export function finalize(cs) {
