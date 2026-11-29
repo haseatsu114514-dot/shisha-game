@@ -6,6 +6,7 @@
 import { portraitStyle } from "./portrait-style.js";
 import { characterArtStem, characterPortraitStyle, resolvePortrait } from "./portrait-resolver.js";
 import { registerFortuneReadings } from "./fortune-effects.js";
+import { applyDotPortrait, dotBackgroundRel } from "./dot-art.js";
 
 const ROOT = "../";
 // 章の追加台本は必要になった時だけ読み、起動や他章の通信を増やさない。
@@ -364,17 +365,23 @@ export function sceneBg(ref, time) {
     if (list.includes(overcast)) name = overcast;
   }
   const tint = timeOfDay === "night" && !name.endsWith("_night.png") && !BG_NO_NIGHT_TINT.has(name) ? "night" : null;
-  return { url: img(`backgrounds/${name}`), tint };
+  const dot = dotArt()?.backgrounds === true ? dotBackgroundRel(name) : null;
+  return { url: dot ? `img/${dot}` : img(`backgrounds/${name}`), tint };
 }
+
+// 本編の起動時に main.js が端末設定の読取関数を登録する。
+let dotArt = () => null;
+export function setDotArtSource(read) { dotArt = typeof read === "function" ? read : () => null; }
 
 export const bgUrl = (ref, timeOfDay) => sceneBg(ref, timeOfDay).url;
 
 export function portraitInfo(speaker, face, style = portraitStyle(), costume) {
-  const resolved = resolvePortrait(DB.manifest, speaker, face, style, costume);
+  const base = resolvePortrait(DB.manifest, speaker, face, style, costume);
+  const resolved = dotArt()?.portraits === true ? applyDotPortrait(DB.manifest, base) : base; // #4447 デバッグのドット絵
   if (!resolved) return null;
   const { folder } = resolved;
   return {
-    ...resolved, src: img(resolved.rel),
+    ...resolved, src: resolved.dot ? `img/${resolved.rel}` : img(resolved.rel),
     scale: (resolved.style === "new" ? DB.characters[folder]?.spriteScaleVariants?.new : null)
       || DB.characters[folder]?.spriteScale || DB.characters[speaker]?.spriteScale || 1,
   };

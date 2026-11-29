@@ -280,7 +280,9 @@ export function mirrorBackground(host, { focusX = 50, focusY = 40, dialogueId = 
   layer.classList.toggle("eden-first-visit", edenFirstVisit);
   if (url) {
     layer.style.backgroundImage = `url("${url}")`;
-    if (!edenFirstVisit) layer.style.backgroundPosition = `${kemuriya ? 79 : focusX}% ${focusY}%`;
+    // ドット絵の背景は縦の構図を中央に描いてあるので、ケムリヤの右寄せ（79%）は元の絵のときだけ
+    const kemuriyaX = kemuriya && !/\/backgrounds\/dot\//.test(url) ? 79 : focusX;
+    if (!edenFirstVisit) layer.style.backgroundPosition = `${kemuriyaX}% ${focusY}%`;
   }
   if (art) {
     const copy = art.cloneNode(true);

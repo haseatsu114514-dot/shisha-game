@@ -112,6 +112,12 @@
       ]
     },
     {
+      "id": "dot-art",
+      "title": "#4447 debug pixel-art portraits/backgrounds: default off, fallback, new-variant placement",
+      "kind": "quick",
+      "run": ["node remake/test/dot_art.mjs"]
+    },
+    {
       "id": "portrait-style-browser",
       "title": "Portrait setting on desktop/touch, partial artwork, companions and save isolation",
       "kind": "browser",

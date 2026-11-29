@@ -40,6 +40,17 @@ if [ -f remake/test/kuji_limited.mjs ] \
     '/remake/img/shop/equipment-v2/stand_custom_engraved.webp'
 fi
 
+# Same situation for the dot-art quick test: it checks that every listed dot
+# background and dot portrait file exists, but the quick job's sparse checkout
+# predates these image directories.
+if [ -f remake/test/dot_art.mjs ] \
+  && [ ! -f remake/img/backgrounds/dot/bg_tonari_inside_day.webp ] \
+  && [ "$(git config --bool core.sparseCheckout || true)" = true ]; then
+  GIT_LFS_SKIP_SMUDGE=1 git sparse-checkout add \
+    '/remake/img/backgrounds/dot/' \
+    '/remake/img/sprites/character_variants/dot/'
+fi
+
 pointers() {
   find "${dirs[@]}" -type f -size -2k \
     \( -iname '*.png' -o -iname '*.webp' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' -o -path 'assets/audio/dj/*.mp3' \) \
