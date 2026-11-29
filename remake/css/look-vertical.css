@@ -1,12 +1,15 @@
 @import url("look-vertical-sheet.css");
-/* 縦画面「煙の舞台」（C案・js/looks/vertical.js）。様式「縦画面」を選んで縦持ちにした時だけ読み込む（index.html の styles-look-vertical）。
+/* 縦画面「煙の舞台」（C案・js/looks/vertical.js）。様式「縦画面」で読み込む（index.html の styles-look-vertical）。
    寸法は試作 remake/previews/portrait-stage/style.css と同じ比。試作の 1rem を、ここでは --u（スマホの幅 39 で 1 単位）と書く。
    本編の画面（#viewport）はレイアウトを生かしたまま見えなくし（会話の折り返しが .vn-text の実幅を測るため display は変えない）、
    外枠のクラスはすべて vt- で始めて、本編の CSS とぶつからないようにする。 */
 
-:root[data-vt="on"] { --vt-dialogue-weight: 600; }
+:root[data-vt="on"] { --vt-dialogue-weight: 600; --vt-width: min(100vw, calc(100dvh * 39 / 66)); }
 
 /* ───────── 本編側の調整（縦画面を使っている間だけ） ───────── */
+@media (orientation: landscape) {
+  :root[data-vt="on"] #viewport { max-width: var(--vt-width); margin-inline: auto; clip-path: inset(0); }
+}
 :root[data-look="vertical"][data-vt-shell="on"] #viewport { opacity: 0; }
 /* 従来の舞台と外枠の両方より前に読み込み画面を置く。ゲートが薄れても横の舞台は見せない。 */
 :root[data-vt="on"] body:has(> :is(#boot, .loading-gate).is-viewport) #rotate-hint { display: none; }
@@ -29,7 +32,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 
 /* ───────── 外枠（スマホ1台ぶん） ───────── */
 .vt-shell {
-  --u: min(calc(100vw / 39), calc(100dvh / 66));
+  --u: calc(var(--vt-width) / 39);
   --acc: #c3b0ff;
   --deep: #0b0812;
   /* 会話・地図・選択肢など、同じパッドを使う場面では指の位置を揃える。 */
@@ -52,7 +55,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
   z-index: 990;
   top: 0;
   left: 50%;
-  width: calc(39 * var(--u));
+  width: var(--vt-width);
   height: var(--shell-h);
   margin-left: calc(-19.5 * var(--u));
   overflow: hidden;
