@@ -178,7 +178,9 @@ export function createCoverScene(frame, own) {
   function sync(state = {}) {
     holding = !!state.hold;
     gap = !!state.gap;
-    const roots = state.preparation ? [] : [...(document.getElementById("fx")?.children || [])].filter((node) => !node.matches(HARMLESS));
+    // 店のロゴは採用範囲を切り抜いた看板ごと専用の演出の舞台で表示する。
+    const roots = state.preparation ? [] : [...(document.getElementById("fx")?.children || [])]
+      .filter((node) => !node.matches(HARMLESS) && !node.matches(".store-arrival"));
     const cutin = roots.find((node) => node.matches(".cutin.art-intro"));
     const title = cutin ? null : readChapterTitle(roots);
     const titleLoading = document.body.dataset.screen === "title" && !!state.preparation;

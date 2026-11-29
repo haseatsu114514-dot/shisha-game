@@ -831,6 +831,25 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-motion { position: fixed; left: 0; top: 0; z-index: 1000; width: 720px; height: 1280px; overflow: hidden; transform-origin: 0 0; pointer-events: none; font-family: var(--font); }
 .vt-motion:empty { visibility: hidden; }
 .vt-motion > * { pointer-events: auto; }
+/* 入店の看板。720px の演出の舞台に合わせ、地図から独立した明るい台紙に採用部分を大きく出す。 */
+.vt-motion > .store-arrival { background: #0e0a18a8; pointer-events: none; }
+.vt-motion > .store-arrival.mo-portrait .store-arrival-card {
+  box-sizing: border-box;
+  width: 648px;
+  min-height: 390px;
+  padding: 34px 40px;
+  background: #fffdf7;
+  border: 2px solid #d9c7a5;
+  border-radius: 18px;
+  box-shadow: 0 24px 72px #08050eb3;
+}
+.vt-motion > .store-arrival.mo-portrait .store-arrival-card:has(.store-logo.on-dark) {
+  background: #1f1a29;
+  border-color: #9d879e;
+}
+.vt-motion > .store-arrival .store-logo { transform: scale(1.55); }
+.vt-motion > .store-arrival .store-logo.missing { font-size: 26px; }
+.vt-motion > .store-arrival .store-logo.missing.on-dark { color: #fffdf7; }
 /* まだ縦の構図を持たない演出: 横の舞台（1280×720）を、幅いっぱい（×0.5625）で縦の真ん中に置く。上下は暗い幕で、境目に細い金の線（章タイトルと同じ見せ方・VPN27） */
 .vt-mo-wide { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(120% 60% at 50% 50%, #1a1228f0, #07050cf7 70%); }
 .vt-mo-wide::before, .vt-mo-wide::after { content: ""; position: absolute; z-index: 2; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, #d9b86a 18%, #f3dfa6 50%, #d9b86a 82%, transparent); opacity: 0.8; }
