@@ -18,7 +18,7 @@ import { el, sleep, clamp, rand } from "../core/util.js";
 import { setText, setAttr, setData, setFlag } from "../core/dom-write.js";
 import { countdown, shake } from "../core/ui.js";
 import { SE, startBubbling } from "../core/audio.js";
-import { stepPanel, refreshBench, tickerSay, reactAudience, setBenchTemperature, setBenchDraw, failBench, setBenchLeaf, dockBenchLeaf, strainBench, scoreStep, waitBenchReady, explainTutorialStep, craftTest } from "./session.js";
+import { stepPanel, refreshBench, setBenchRankProgress, tickerSay, reactAudience, setBenchTemperature, setBenchDraw, failBench, setBenchLeaf, dockBenchLeaf, strainBench, scoreStep, waitBenchReady, explainTutorialStep, craftTest } from "./session.js";
 import { gradeOf, autoSkill, skill, resultCard, keys } from "./common.js";
 import { HEAT_GRADES } from "./heat.js";
 import { replacementCoals } from "./heat_logic.js";
@@ -154,6 +154,7 @@ export async function runCare(cs, { round = 0, holdFailedResult = false, review 
   if (round && cs.care) {
     cs.careHistory ??= [];
     cs.careHistory[round - 1] = { ...cs.care, coalsDetail: cs.careCoals ? { ...cs.careCoals } : null };
+    setBenchRankProgress(cs, null);
     refreshBench();
   }
 }
@@ -673,6 +674,15 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     period = basePeriod * slowNow(); widen = widenNow(); placeJusts();
     if (T >= harshTemp) SE.miss();
   };
+  const evaluatePull = () => {
+    const result = pullResult(T, pulls, justs, bands, safeLimit);
+    // 攻めの帯: 帯の中は温度を満点として扱い、第1章の審査の上積みだけ票の計算（ch1-votes.js）が足す。
+    const attackBand = attacking ? attackRange(bands) : null;
+    const attack = !!attackBand && inAttackRange(T, attackBand);
+    const baseScore = attack ? Math.max(result.score, attackScore(pulls, safeLimit)) : result.score;
+    const score = Math.min(100, baseScore + (criticals ? Math.min(SKILL_TUNING.criticalCap, criticals * SKILL_TUNING.critical) : 0));
+    return { ...result, attackBand, attack, score };
+  };
   const doPull = async (at = pos, deep = false) => {
     if (state!==owner || failed || !running || drawing || finished || pulls >= MAX_PULLS || gameClock.paused) return;
     updateRainbowAim(true);
@@ -787,6 +797,12 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       thermometer.pop(z.id === "keep" ? z.mark : isJust ? z.mark.repeat(2) : z.mark, z.id);
       if (overdone || T >= harshTemp) strain();
       if (overdone) { damageLeaf(); if (failed) return; }
+      if (mode.store === "pull" || cs.careRound) {
+        const { score } = evaluatePull();
+        const progress = pulls / MAX_PULLS;
+        if (mode.store === "pull") setBenchRankProgress(cs, { step: "shisha", pull: { score, temp: T, pulls }, progress });
+        else setBenchRankProgress(cs, { step: `care${cs.careRound}`, score, progress });
+      }
     } finally {
       stopBubbles();
       setBenchDraw(cs, null);
@@ -1003,7 +1019,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   // 針が止まった後の札は、結果カード（下端に重なる）の裏に半分隠れるだけなので畳む。
   currentZone.hidden = true;
   unkey();
-  if (abandoned) return false;
+  if (abandoned) { setBenchRankProgress(cs, null); return false; }
   if (failed) {
     const text = FAIL_TEXT[failed];
     readout.textContent = `${text.title}……！`; readoutKey = "";
@@ -1019,13 +1035,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     return true;
   }
 
-  const result = pullResult(T, pulls, justs, bands, safeLimit);
-  const { inZone, optimal } = result;
-  // 攻めの帯: 帯の中は温度を満点として扱い、第1章の審査の上積みだけ票の計算（ch1-votes.js）が足す。
-  const attackBand = attacking ? attackRange(bands) : null;
-  const attack = !!attackBand && inAttackRange(T, attackBand);
-  const baseScore = attack ? Math.max(result.score, attackScore(pulls, safeLimit)) : result.score;
-  let score = Math.min(100,baseScore + (criticals ? Math.min(SKILL_TUNING.criticalCap, criticals * SKILL_TUNING.critical) : 0));
+  let { inZone, optimal, attackBand, attack, score } = evaluatePull();
   const tasteCard = blindBtn&&cs.blindService?"白紙の味カードで提供した。味の名前は伏せ、尋ねられたら答える":actualExpressionCard(cs, T);
   cs[mode.store] = { score, grade: gradeOf(score), temp: T, startTemp: initialTemp, pulls, justs, criticals, smokeRings, coals, inZone, optimal, over: T > ideal[1], under: T < ideal[0], ...(attackBand ? { attack } : {}) };
   const attackLine = attack

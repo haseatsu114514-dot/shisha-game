@@ -44,7 +44,8 @@ function readSnapshot(input) {
     }
     return resolved.href;
   };
-  return { grade, progress: grade === null ? null : grade === "SSS" ? 1 : progress, label, wide: url("wide"), compact: url("compact") };
+  return { grade, progress: grade === null ? null : grade === "SSS" ? 1 : progress, trackAcrossGrades: value.trackAcrossGrades === true,
+    label, wide: url("wide"), compact: url("compact") };
 }
 
 /**
@@ -104,11 +105,15 @@ export function buildCraftRank(initial = null) {
       meter.removeAttribute("aria-valuetext");
       meter.firstElementChild.style.width = "0%";
     } else {
-      const value = Math.round(next.progress * 100);
+      const index = CRAFT_GRADES.indexOf(next.grade);
+      // 制作中はランクをまたいでも帯が同じ方向へ動くようにする。
+      const fraction = next.trackAcrossGrades ? Math.min(1, (index + next.progress) / (CRAFT_GRADES.length - 1)) : next.progress;
+      const value = Math.round(fraction * 100);
       meter.setAttribute("aria-valuenow", String(value));
-      const nextGrade = CRAFT_GRADES[CRAFT_GRADES.indexOf(next.grade) + 1];
-      meter.setAttribute("aria-valuetext", nextGrade ? `ランク内 ${value}%、次は${nextGrade}` : "最高ランク");
-      meter.firstElementChild.style.width = `${next.progress * 100}%`;
+      const nextGrade = CRAFT_GRADES[index + 1];
+      const position = next.trackAcrossGrades ? `ランク ${next.grade}` : `ランク内 ${value}%`;
+      meter.setAttribute("aria-valuetext", nextGrade ? `${position}、次は${nextGrade}` : "最高ランク");
+      meter.firstElementChild.style.width = `${fraction * 100}%`;
     }
     if (rankChanged || !before || before.label !== next.label) {
       // 進捗の毎フレーム更新は読み上げない。

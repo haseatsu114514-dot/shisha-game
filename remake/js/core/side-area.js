@@ -119,6 +119,7 @@ function build(viewport) {
   // シーシャ作りの間のランク（PHN19）: 作業台の上の帯のランクを、右の余白の下の端に大きく写す。読み上げは作業台の元のランクが持つ
   const rank = el("div.side-rank", { hidden: true, "aria-hidden": "true", dataset: { test: "side-rank" } }, [
     el("small", { text: "RANK" }), el("img", { alt: "", draggable: false, decoding: "async", hidden: true }), el("b", { text: "—" }),
+    el("span.side-rank-meter", { hidden: true }, [el("i")]),
   ]);
   r.inner.append(rank);
   const pads = {};
@@ -237,18 +238,22 @@ function syncRank() {
   if (node.hidden !== !source) node.hidden = !source;
   setAttr(html(), "data-side-rank", source ? "on" : "off");
   if (!source) { delete node.dataset.grade; return; }
+  const [, picture, mark, meter] = node.children;
+  const liveMeter = source.querySelector(".craft-rank-meter");
+  const progress = liveMeter && !liveMeter.hidden ? liveMeter.firstElementChild.style.width : "";
+  if (meter.hidden !== !progress) meter.hidden = !progress;
+  if (meter.firstElementChild.style.width !== progress) meter.firstElementChild.style.width = progress;
   const grade = source.dataset.grade || "unavailable";
   const before = node.dataset.grade;
   if (before === grade) return;
   node.dataset.grade = grade;
-  const [, picture, mark] = node.children;
   // 絵は作業台のランクと同じ物（js/craft/session.js の rankArt）。まだ無い間は「—」
   const art = grade === "unavailable" ? "" : source.querySelector(":is(.craft-rank-wide, .craft-rank-compact) > img")?.getAttribute("src") || "";
   picture.hidden = !art;
   if (art) picture.setAttribute("src", art);
   mark.textContent = grade === "unavailable" ? "—" : grade;
   // 上がった・下がった時は小さく弾ませる（作業台の大きな演出 craft-rank-burst はここへ収まる）
-  if (before && art) { node.classList.remove("pop"); void node.offsetWidth; node.classList.add("pop"); }
+  if (before && art && source.dataset.change) { node.classList.remove("pop"); void node.offsetWidth; node.classList.add("pop"); }
 }
 
 // ---------------------------------------------------------------- 親指ボタン
@@ -397,9 +402,10 @@ export function initSideArea({ stage, advance, standalone: alone = false, readSe
   // 場面の変化（会話の開始・終了、モーダル、HUD の出し入れ、選択肢、AUTO／SKIP の切り替え、作業台の「?」の開閉）で合わせ直す。
   // 見るのは class などの切り替えと、層の直下の出し入れだけ（会話の文字送りは 1 字ごとに中身を書き換えるので見ない）。
   const changed = (records) => {
-    if (html().dataset.side !== "off" && records.some((record) => !record.target.closest?.(".side"))) scheduleSync();
+    if (html().dataset.side !== "off" && records.some((record) => !record.target.closest?.(".side")
+      && (record.attributeName !== "aria-valuenow" || record.target.matches?.(".craft-rank-meter")))) scheduleSync();
   };
-  new MutationObserver(changed).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class", "data-screen", "hidden", "aria-pressed", "open", "data-grade"] });
+  new MutationObserver(changed).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class", "data-screen", "hidden", "aria-pressed", "open", "data-grade", "aria-valuenow"] });
   const layers = new MutationObserver(changed);
   for (const id of ["screen", "vn", "hud", "fx", "modal"]) {
     const layer = document.getElementById(id);

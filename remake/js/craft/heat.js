@@ -5,7 +5,7 @@ import { el, sleep, clamp, rand } from "../core/util.js";
 import { craftStageEnabled } from "./stage-layout.js";
 import { countdown } from "../core/ui.js";
 import { SE } from "../core/audio.js";
-import { stepPanel, refreshBench, tickerSay, reactAudience, scoreStep, waitBenchReady, explainTutorialStep } from "./session.js";
+import { stepPanel, refreshBench, setBenchRankProgress, tickerSay, reactAudience, scoreStep, waitBenchReady, explainTutorialStep } from "./session.js";
 import { gradeOf, autoSkill, skill, resultCard, timingLabel } from "./common.js";
 import { buildHeatView, coalSpots } from "./heat_view.js";
 import { HEAT_GRADES, HEAT_TUNING, phaseOf, evaluateCoalTiming, formatTimingError, summarizeCoalTimings } from "./heat_logic.js";
@@ -24,7 +24,14 @@ export async function runHeat(cs) {
   const panel = stepPanel("heat", "炭焼き", "黒い面が消えて全面が赤くなった炭を、タップして取り上げる");
   if (cs.mode === "tutorial" && !await explainTutorialStep(cs, "heat")) return;
   // 炭を一つ取るたびに、その炭の分の点がスコアへ入る（TH42）。
-  const { res, timings, picks, info, feedback } = await burnCoals(cs, panel, { count: coalCount(cs), onPick: (timing, i, count) => scoreStep(cs, `heat:${i}`, timing.score / count) });
+  const pickedTimings = [];
+  const onPick = (timing, index, count) => {
+    scoreStep(cs, `heat:${index}`, timing.score / count);
+    pickedTimings.push(timing);
+    const { accuracy } = summarizeCoalTimings(pickedTimings);
+    setBenchRankProgress(cs, { step: "heat", score: coalTimingScore(accuracy, pickedTimings.filter(t => t.critical).length), progress: pickedTimings.length / count });
+  };
+  const { res, timings, picks, info, feedback } = await burnCoals(cs, panel, { count: coalCount(cs), onPick });
   settleGrowthPhase(state, cs, "heat", res, res.just > 0);
   cs.heat = res;
   scoreStep(cs, "heat", res.score, "炭焼き");
@@ -52,6 +59,10 @@ export async function runHeat(cs) {
       res.early ? "黒い面が残る炭がある。えぐみが出やすい" : "",
     ],
   });
+}
+
+function coalTimingScore(accuracy, criticals) {
+  return Math.min(100, accuracy + (criticals ? Math.min(SKILL_TUNING.criticalCap, criticals * SKILL_TUNING.critical) : 0));
 }
 
 function heatAdvice(res) {
@@ -203,7 +214,7 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
   const timingSummary = summarizeCoalTimings(timings);
   const avg = (k) => picks.reduce((s, g) => s + HEAT_GRADES[g][k], 0) / picks.length;
   const criticals = timings.filter(t => t.critical).length;
-  const score = Math.min(100, timingSummary.accuracy + (criticals ? Math.min(SKILL_TUNING.criticalCap, criticals * SKILL_TUNING.critical) : 0));
+  const score = coalTimingScore(timingSummary.accuracy, criticals);
   const res = {
     score, grade: gradeOf(score), picks, timings, criticals,
     timingAccuracy: timingSummary.accuracy, meanAbsoluteError: timingSummary.meanAbsoluteError,
