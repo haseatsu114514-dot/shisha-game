@@ -27,6 +27,7 @@ try {
       window.R = { core: await import('./js/core/state.js'), map: await import('./js/daily/map.js'), hud: await import('./js/daily/hud.js'), schedule: await import('./js/daily/fortune-schedule.js') };
       R.core.config.bgmVolume = 0; R.hud.initHud({}); R.hud.showHud(true);
       Object.assign(R.core.newGame(), { phase: 'daily', day: 3, seed: 131, weatherSeed: 4 });
+      R.core.state.flags._vertical_map_tutorial_done = true;
       R.core.state.flags._fortune_rumor_heard=true; // #780: 対面の噂を完読済みの表示fixture
       R.schedule.placeFortuneNow(R.core.state); // 占い師は章で1〜2回・予定の無い時間帯に現れる（台帳 URA）。この時間帯に出す
       R.shown = 0;

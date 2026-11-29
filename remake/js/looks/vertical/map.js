@@ -10,6 +10,7 @@ import { gaugeInfo, growthEnabled, growthView } from "../../core/growth.js";
 import { icon, escapeHtml, textOf, shown, liveBackground, cssUrl } from "./frame.js";
 import { readHud } from "./hud.js";
 import { regionSpots } from "./map-places.js";
+import { createMapTutorial } from "./map-tutorial.js";
 
 const ACC = "#c3b0ff";
 let spotsModule = null;
@@ -95,6 +96,7 @@ export function createMapScene(frame) {
   const dots = el("div.vt-dots");
   const actions = el("div.vt-choices.vt-map-actions", { hidden: true });
   const sheet = el("div.vt-sheet", { hidden: true, dataset: { test: "vt-map-list" } });
+  const tutorial = createMapTutorial(frame, { name, card });
 
   let lastMap = null, sourcePins = [], list = [], ordered = [];
   let sel = null, overview = false, listOpen = false, cam = null, viewBox = null;
@@ -496,6 +498,7 @@ export function createMapScene(frame) {
       hasStamina: !!hud?.hasStamina, stamina: hud?.stamina ?? 0, track: hud?.track ?? 1, health: hud?.health || "",
       money: hud?.money ? hud.money : "",
     });
+    tutorial.sync(!revealSpot && !!current());
   }
 
   // 指で地図をずらす（選び直すと選んだ店へ戻る）
@@ -543,12 +546,13 @@ export function createMapScene(frame) {
       viewBox = null; cam = null; overview = false; listOpen = false; lastLiveSel = null; sel = null;
     },
     leave() {
+      tutorial.hide();
       sheet.hidden = true; listOpen = false;
       frame.telop.classList.remove("map-revealing");
       frame.root.classList.remove("vt-leaving");
     },
     sync,
-    relayout() { camera(false); },
+    relayout() { camera(false); tutorial.relayout(); },
     dir(dir) {
       if (revealSpot) return;
       if (listOpen) {

@@ -712,6 +712,7 @@ export const FLAG_EXACT_RULES = [
   ["_tutorial_done", "progression"],
   ["_tutorial_requested", "progression"],
   ["_tutorial_skipped", "progression"],
+  ["_vertical_map_tutorial_done", "ui"],
   ["_venue_lime_reminders", "progression"],
   ["ch1_adam_after_ch1_done", "person"],
   ["ch1_flavor_police_event", "progression"],
