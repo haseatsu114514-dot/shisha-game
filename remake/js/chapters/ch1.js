@@ -9,10 +9,9 @@ import { DB, bgUrl, faceIconUrl, realName, displayName, loadTournamentCraftDialo
 import { mountColdOpen } from "../scenes/coldopen.js";
 import { playChapterPoem, preparePoemPanel } from "../scenes/chapter-poem.js";
 import { playTonariOpening } from "../scenes/tonari-opening.js";
-import { layers, showScreen, clearScreen, setBg, smokeWipe, dayCard, roundCut, toast, bannersIdle, retire, retireScreen, loadingNotice, withChapterLoading } from "../core/ui.js";
+import { layers, showScreen, clearScreen, setBg, smokeWipe, dayCard, roundCut, toast, bannersIdle, retire, retireScreen, withSceneLoading, withChapterLoading } from "../core/ui.js";
 import { sceneMoment } from "../core/scene-motions.js";
 import { defeatFade, retryStroke } from "../core/transitions.js";
-import { withLoadingNotice } from "../core/module-loading.js";
 import { state, save, markMet, setFlag, flag, requestResumeOnBoot, config } from "../core/state.js";
 import { difficultyForRun } from "../core/ngplus-difficulty.js";
 import { difficultyEvidence } from "../core/cycle-start.js";
@@ -752,7 +751,7 @@ async function tournamentDay() {
   void warmGameOver();
   await smokeWipe(() => playBgm("bgm_tournament_wait"), { color: "dark" });
   await playTournamentArrival();
-  await withLoadingNotice(openingBgmReady, loadingNotice("音楽を準備しています…"));
+  await withSceneLoading(openingBgmReady, "音楽を準備しています…");
   playBgm("bgm_tournament_edm");
   await playLive("ch1_tournament_opening", venue("開会"));
   const regulation = regulationFor({ mode: "tournament" });
@@ -763,7 +762,7 @@ async function tournamentDay() {
     // 桜井式の試合だけ、票の取り方を先に伝える（SKR04・#171 How to Play）。
     ...(isSakuraiVotes(state.tournament.voteAttempt) ? SAKURAI_RULE_LINES : []),
   ] }, venue());
-  await withLoadingNotice(Promise.all([assetsReady, craftBgmReady]), loadingNotice("大会の準備をしています…"));
+  await withSceneLoading(Promise.all([assetsReady, craftBgmReady]), "大会の準備をしています…");
   await entrance();
 
   // ROUND 1 ── 準備

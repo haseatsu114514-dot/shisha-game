@@ -2,7 +2,8 @@
 // "漫画はマストで出して欲しい", "決まった場面は毎回出す"):
 // - boot is a fixed point: players read one comic and tap (or press Enter) to open the title;
 // - chapter starts and resumes (core/ui.js withChapterLoading) show it every time;
-// - ordinary waits use only the compact notice; genuinely slow workbench loads still use the comic.
+// - scene loading can share the comic gate and resumes automatically after a visible minimum.
+// - genuinely slow workbench loads still use the comic.
 // - the gallery's picture wait stays the small inline notice.
 // Automated browsers keep the old behaviour (plain boot gate, small notices), so every other browser
 // check reaches the title and its scenes as before.
@@ -15,7 +16,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const base = process.env.BASE_URL || "http://127.0.0.1:8123/remake/";
 const browser = await chromium.launch({ headless: true, ...(process.env.CHROME_EXECUTABLE_PATH ? { executablePath: process.env.CHROME_EXECUTABLE_PATH } : {}) });
 let failed = 0;
-async function check(label, body, { mode = null, viewport = { width: 1280, height: 720 }, touch = false, delayGame = 0 } = {}) {
+async function check(label, body, { mode = null, viewport = { width: 1280, height: 720 }, touch = false, delayGame = 0, entry = base } = {}) {
   const context = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
   if (mode) await context.addInitScript(value => localStorage.setItem("suien_loading_comics", value), mode);
   const page = await context.newPage();
@@ -25,7 +26,7 @@ async function check(label, body, { mode = null, viewport = { width: 1280, heigh
   page.on("pageerror", error => errors.push(error.message));
   page.setDefaultTimeout(30000);
   try {
-    await page.goto(base);
+    await page.goto(entry);
     await body(page);
     assert.deepEqual(errors, [], "Unexpected browser errors");
     console.log(`[loading-game] PASS: ${label}`);
@@ -141,6 +142,80 @@ await check("scene-waits-stay-compact", async page => {
   });
   assert.equal(inline, true);
 }, { mode: "always" });
+await check("scene-assets-use-the-comic-only-for-long-waits", async page => {
+  const audit = await page.evaluate(async () => {
+    // The preview supplies the same CSS and a stage without the game's startup work.
+    const stage = document.querySelector("#loading-demo");
+    stage.id = "stage";
+    stage.firstElementChild.id = "screen";
+    const { withSceneLoading, withScenePreparation } = await import("./js/core/ui.js");
+    const readBefore = localStorage.getItem("suien_remake_loading_comics_read");
+    const seen = [];
+    const observer = new MutationObserver(records => {
+      for (const { addedNodes } of records) for (const node of addedNodes) {
+        if (node.matches?.(".loading-gate, .vn-loading")) seen.push(node.className);
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+    await withSceneLoading(sleep(100), "短い読み込み");
+    await withScenePreparation(Object.assign(sleep(650), { assetsReady: Promise.resolve() }));
+    observer.disconnect();
+    return { seen, readBefore };
+  });
+  assert.deepEqual(audit.seen, [], "A cache hit or a long animation with ready art adds no loading UI");
+  const result = await page.evaluate(async () => {
+    const [{ withSceneLoading }, { preferLoadingComic, primeLoadingArt }, { LOADING_COMICS }] = await Promise.all([
+      import("./js/core/ui.js"), import("./js/core/loading.js"), import("./js/core/loading-comics.js"),
+    ]);
+    // Use the already-decoded comic path that the game can hand off from its boot screen.
+    const comic = LOADING_COMICS.find(comic => comic.id === "sumi-cold-tea");
+    const images = await Promise.all(comic.panels.map(async panel => {
+      const img = new Image();
+      img.src = panel.src;
+      await img.decode();
+      return img;
+    }));
+    preferLoadingComic(comic.id);
+    primeLoadingArt(comic.id, images);
+    let release;
+    const assets = new Promise(resolve => { release = resolve; });
+    const visible = new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        observer.disconnect();
+        release();
+        reject(new Error("No comic appeared during the pending assets"));
+      }, 20000);
+      const observer = new MutationObserver(() => {
+        const gate = document.querySelector(".loading-gate");
+        if (!gate) return;
+        clearTimeout(timer);
+        observer.disconnect();
+        resolve({
+          shownAt: performance.now(),
+          panels: gate.querySelectorAll(".loading-panels img").length,
+          small: document.querySelectorAll(".vn-loading").length,
+          locked: document.querySelector("#screen").inert,
+        });
+        release("ready");
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    });
+    const quick = withSceneLoading(new Promise(resolve => setTimeout(resolve, 100)), "短い同時読み込み");
+    const task = withSceneLoading(assets, "場面を準備しています…");
+    const { shownAt, ...shown } = await visible;
+    const [value] = await Promise.all([task, quick]);
+    return { ...shown, value, visibleMs: performance.now() - shownAt };
+  });
+  assert.equal(result.panels, 2);
+  assert.equal(result.small, 0);
+  assert.equal(result.locked, true);
+  assert.equal(result.value, "ready", "Continues without a tap");
+  assert(result.visibleMs >= 690, "The comic stays visible for the reading guard");
+  assert.equal(await page.locator(".loading-gate, .vn-loading").count(), 0);
+  assert.equal(await page.locator("#stage > #screen").evaluate(node => node.inert), false);
+  assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_loading_comics_read")), audit.readBefore);
+}, { mode: "wait", entry: new URL("loading-preview.html", base).href });
 await check("workbench-warm-and-slow-with-retry", async page => {
   await openTitle(page);
   // Real production bench loader, with deterministic asset response times at its boundary.
