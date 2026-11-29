@@ -56,6 +56,12 @@ for (const [id, width, height] of [['c_station', 82, 46], ['ch2_c_station', 68, 
 assert.equal(storeLogo('unknown'), null);
 // 章ごとに id を分けた地図の行き先（東京・ドバイ）は、元の店の採用ロゴをそのまま使う（2026-11-02 MAP02）。
 const { hasStoreLogo, storeLogoUrl } = logos.namespace;
+for (const [id, file] of [['naru', 'kemuriya'], ['choizap', 'sakutto-gym']]) {
+  const url = new URL(storeLogoUrl(id));
+  assert(url.pathname.endsWith(`/assets/ui/store_logos/${file}.webp`), `${id}: display uses the single approved logo`);
+  assert.deepEqual([...STORE_LOGOS[id].frame], [0, 0, ...STORE_LOGOS[id].sheet], `${id}: the full asset is one logo`);
+}
+assert(logos.namespace.allStoreLogoUrls().every(url => !/\/(?:kemurikusa|choizap)\.webp$/.test(url)), 'Preload excludes the former names’ candidate sheets');
 for (const [spot, store] of [['ch3_tokyo_mukai', 'ch3_mukai'], ['ch3_tokyo_enmaku', 'ch3_enmaku'], ['ch3_tokyo_steve', 'ch3_steve'],
   ['ch3_tokyo_volk', 'ch3_volk'], ['ch3_tokyo_club', 'ch3_club'], ['ch3_tokyo_shop', 'shop'], ['ch5_tokyo_mukai', 'ch3_mukai'],
   ['ch5_tokyo_steve', 'ch3_steve'], ['ch5_tokyo_volk', 'ch3_volk'], ['ch5_tokyo_shop', 'shop'], ['ch5_tokyo_club', 'ch3_club'], ['ch4_dubai_festa', 'ch4_festa'],
