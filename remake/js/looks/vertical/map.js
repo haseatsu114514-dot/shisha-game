@@ -54,7 +54,7 @@ function readPins(source) {
       const name = person.getAttribute("alt") || person.getAttribute("aria-label") || "";
       return {
         src: person.localName === "img" ? person.currentSrc || person.src : "",
-        name: shop && person.dataset.personRole === "owner" && name === "見知らぬ客" ? "見知らぬ店員" : name,
+        name: shop && person.dataset.personRole === "owner" && name === "見知らぬ客" ? "？？？" : name,
       };
     });
     const speech = pin.getAttribute("aria-label") || name;
