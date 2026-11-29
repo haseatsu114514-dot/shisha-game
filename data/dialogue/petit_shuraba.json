@@ -15,7 +15,6 @@
           "id": "petit_notice_rio_answer",
           "choices": [
             { "text": "「勉強で寄りました」と言う", "next": "study" },
-            { "text": "葉の話にそらす", "next": "dodge" },
             { "text": "何も言わない", "next": "silent" }
           ]
         },
@@ -52,7 +51,6 @@
           "id": "petit_notice_tsumugi_answer",
           "choices": [
             { "text": "「寝不足かも」と言う", "next": "sleep" },
-            { "text": "絵の話にそらす", "next": "dodge" },
             { "text": "何も言わない", "next": "silent" }
           ]
         },
@@ -85,7 +83,6 @@
           "type": "choice",
           "id": "petit_notice_ageha_answer",
           "choices": [
-            { "text": "「ケースの内側に」と言う", "next": "inside" },
             { "text": "「財布に入れる」と言う", "next": "wallet" },
             { "text": "何も言わない", "next": "silent" }
           ]
@@ -123,8 +120,7 @@
           "id": "petit_notice_samechan_answer",
           "choices": [
             { "text": "「よその店の勉強です」と言う", "next": "study" },
-            { "text": "コロちゃんに話しかける", "next": "dodge" },
-            { "text": "何も言わない", "next": "silent" }
+            { "text": "コロちゃんに話しかける", "next": "dodge" }
           ]
         },
         { "speaker": "", "face": "", "text": "サメちゃんは、コロちゃんの口をそっと手でふさいだ。" },
@@ -158,7 +154,6 @@
           "id": "petit_notice_hiyori_answer",
           "choices": [
             { "text": "「スミさんからです」と言う", "next": "sumi" },
-            { "text": "終電の話にそらす", "next": "dodge" },
             { "text": "何も言わない", "next": "silent" }
           ]
         },
@@ -194,7 +189,6 @@
           "id": "petit_notice_mashiro_answer",
           "choices": [
             { "text": "「店の連絡」と言う", "next": "shop" },
-            { "text": "お茶の話にそらす", "next": "dodge" },
             { "text": "何も言わない", "next": "silent" }
           ]
         },
@@ -230,7 +224,6 @@
           "id": "petit_notice_minto_answer",
           "choices": [
             { "text": "「人違いだよ」と言う", "next": "mistake" },
-            { "text": "偵察の話にそらす", "next": "dodge" },
             { "text": "何も言わない", "next": "silent" }
           ]
         },
@@ -267,8 +260,7 @@
           "id": "petit_notice_noor_answer",
           "choices": [
             { "text": "「店の帰りです」と言う", "next": "shop" },
-            { "text": "カメラを空へ向ける", "next": "dodge" },
-            { "text": "何も言わない", "next": "silent" }
+            { "text": "カメラを空へ向ける", "next": "dodge" }
           ]
         },
         { "speaker": "noor", "face": "normal", "text": "こっちの砂、今日もきれいだよ。……いつか、同じ時間に見たいな" },
@@ -301,8 +293,7 @@
           "id": "petit_date_call_answer",
           "choices": [
             { "text": "画面を伏せる", "next": "flip" },
-            { "text": "「店からだ」と言う", "next": "shop" },
-            { "text": "電源を切る", "next": "off" }
+            { "text": "「店からだ」と言う", "next": "shop" }
           ]
         }
       ],
@@ -475,7 +466,6 @@
           "id": "petit_cross_answer",
           "choices": [
             { "text": "「常連さんです」と言う", "next": "regular" },
-            { "text": "「店の人です」と言う", "next": "staff" },
             { "text": "財布を探すふりをする", "next": "wallet" }
           ]
         },
@@ -512,8 +502,7 @@
           "id": "petit_sumi_reservation_answer",
           "choices": [
             { "text": "「二人とも友達です」と言う", "next": "friends" },
-            { "text": "日をずらせないか頼む", "next": "move" },
-            { "text": "何も言わない", "next": "silent" }
+            { "text": "日をずらせないか頼む", "next": "move" }
           ]
         },
         { "speaker": "sumi", "face": "normal", "text": "席は、端と端にしておいた。店にできるのは、そこまでだ" },
@@ -549,7 +538,6 @@
           "id": "petit_cinema_row_answer",
           "choices": [
             { "text": "帽子を深くかぶる", "next": "cap" },
-            { "text": "座席に沈む", "next": "sink" },
             { "text": "エンドロールを最後まで読む", "next": "credits" }
           ]
         },
@@ -583,7 +571,6 @@
           "id": "petit_naru_warning_answer",
           "choices": [
             { "text": "「どっちも友達」と言う", "next": "friends" },
-            { "text": "見間違いだと言う", "next": "mistake" },
             { "text": "何も言わない", "next": "silent" }
           ]
         },

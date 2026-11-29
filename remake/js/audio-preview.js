@@ -23,6 +23,8 @@ export const AUDIO_PREVIEW_ROWS = [
     now: () => SE.affinityUp(), before: null },
   { name: "セーブ完了", where: "セーブした時", src: "Kenney「Interface Sounds」",
     now: () => SE.save(), before: () => SYNTH_SE.money(), beforeLabel: "前の音（コインの合成音）" },
+  { name: "テキスト送り", where: "セリフ・地の文・巻頭ポエムを手動で送る時", src: "Kenney「Interface Sounds」",
+    now: () => SE.textAdvance(), before: null },
   // 第2弾（2026-11-13）
   { name: "店の扉", where: "地図から店へ入る時（店のロゴが出る時）", src: "Iwan Gabovitch「Door open, door close」",
     now: () => SE.door(), before: null },

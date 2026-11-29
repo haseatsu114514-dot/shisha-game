@@ -121,7 +121,7 @@ export function setupHooks() {
       setFlag("_gym_member");
     }
     // 選択だけを保存する。報酬・補正・読了は、実際の練習/会話を終えてから。
-    if (dialogueId === "ch1_day7_last_night") {
+    if (dialogueId === "ch1_day7_last_night" && choiceId === "night_before_choice") {
       state.flags._ch1_eve = { choice: branch };
       save();
     }
@@ -375,10 +375,12 @@ async function lastNight() {
   let progress;
   for (;;) {
     if (!owner.flags._ch1_eve?.choice) {
-      // 戻った後の保存も、導入を繰り返さず元の問いと4択から再開する。
-      const choiceAt = dialogue.lines.findIndex(line => line.id === "night_before_choice");
+      // 戻った後の保存も、導入を繰り返さず元の問いと二段階の選択から再開する。
+      const choiceAt = dialogue.lines.findIndex(line => line.id === "night_before_category");
       const lines = owner.flags._ch1_eve?.menuShown ? dialogue.lines.slice(choiceAt - 1, choiceAt + 1) : dialogue.lines;
-      const result = await play({ ...dialogue, lines, branches: {} }, { bg: TONARI_N });
+      // ここでは選択だけを表示し、各結末は練習などの処理を終えてから再生する。
+      const { eve_practice_menu, eve_other_menu } = dialogue.branches;
+      const result = await play({ ...dialogue, lines, branches: { eve_practice_menu, eve_other_menu } }, { bg: TONARI_N });
       requireCurrent();
       if (!result || result.cancelled) throw new DOMException("Tournament eve interrupted", "AbortError");
     }

@@ -23,7 +23,7 @@ await suite("craft-readiness", async check => {
     // attributed to the bench that this case has not opened yet. Slower than before: two UI-art
     // workers instead of one parallel batch, hence the longer limit.
     await page.waitForFunction(() => performance.getEntriesByType("resource")
-      .some(entry => /\/backgrounds\/bg_home_day\.(png|webp)(\?|$)/.test(entry.name)), null, { timeout: 45000 });
+      .some(entry => /\/backgrounds\/(?:dot\/)?bg_home_day\.(png|webp)(\?|$)/.test(entry.name)), null, { timeout: 45000 });
     await init(page);
     const scope = await page.evaluate(() => {
       const { DB, img, makingUrl, faceIconUrl, portraitInfo, bgUrl } = T.data;

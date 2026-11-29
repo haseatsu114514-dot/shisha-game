@@ -6,7 +6,7 @@ import { el, sleep, clamp, rand } from "../core/util.js";
 import { createCraftClock } from "./clock.js";
 import { countdown } from "../core/ui.js";
 import { SE } from "../core/audio.js";
-import { stepPanel, refreshBench, tickerSay, reactAudience, scoreStep, waitBenchReady, setBenchHoleAction, benchRoot, explainTutorialStep } from "./session.js";
+import { stepPanel, refreshBench, tickerSay, reactAudience, scoreStep, setBenchRankProgress, waitBenchReady, setBenchHoleAction, benchRoot, explainTutorialStep } from "./session.js";
 import { effectBadge, effectLine, effectVisible, senseBand, effectTier } from "./effect-visual.js";
 import { gradeOf, autoSkill, skill, resultCard, keys, popStamp } from "./common.js";
 import { craftCondition } from "../core/condition.js";
@@ -451,6 +451,9 @@ export async function runHoles(cs) {
     const hole = { a, d: dRef, size, kind, k };
     ring.holes.push(hole);
     countHole(ring, hole);
+    cs.holeRankTally = tally;
+    const { score, completion } = evaluateFoil(state, tally, Math.max(0, limit - previousElapsed - t) / limit, goodWin);
+    setBenchRankProgress(cs, { step: "holes", score, progress: completion });
     if (depth === "shallow") {
       judged("浅い穴。大きく減点", "rough", a, ring.r);
     } else if (kind === "perfect" || kind === "good") {
@@ -622,6 +625,7 @@ export async function runHoles(cs) {
     if (auto) simulate(auto);
   }
   await finishedP;
+  delete cs.holeRankTally;
   if (!isCurrent()) return;
 
   // ---- 採点（実穴の均等度50/タイミング精度30/実穴径の穴サイズ安定15/残り時間5、浅い穴は追加減点）

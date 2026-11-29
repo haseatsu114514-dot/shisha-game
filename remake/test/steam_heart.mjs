@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { HEART_SIZE, heartHitRadius, heartTouchesBullet } from '../js/craft/steam-heart.js';
+import { HEART_SIZE, heartHitRadius, heartTouchesBullet, completeBulletGraze } from '../js/craft/steam-heart.js';
 assert.equal(HEART_SIZE, 20); assert.equal(heartHitRadius(0), 4);
 const b = (x, y, w = 2, h = 2) => ({ x, y, w, h });
 assert(heartTouchesBullet(b(-1, -1), 0, 0, 4));
@@ -22,3 +22,26 @@ for (const focus of [1.1, 1, .75]) {
   }
 }
 console.log('[steam heart] PASS: edges, corners, overlaps, long words, all guts and condition tiers');
+
+const bullet = b(20, -1);
+const pass = (left, shield = false) => {
+  bullet.x = left;
+  return completeBulletGraze(bullet, 0, 0, 4, shield);
+};
+assert(!pass(16), 'Outside the graze range');
+assert(!pass(10), 'Approach does not signal a graze yet');
+assert(!pass(3), 'A hit cancels the approach');
+assert(!pass(17), 'No cue on exit after a hit');
+assert(!pass(10, true), 'Invulnerability does not start a graze');
+assert(!pass(17));
+assert(!pass(4), 'The exact hit boundary can graze');
+assert(!pass(9));
+assert(pass(17), 'A safe pass gives one cue');
+assert(!pass(9));
+assert(!pass(17), 'The same bullet cannot graze twice');
+const longWord = b(-110, 5, 126, 23);
+assert(!completeBulletGraze(longWord, 0, 0, 4, false));
+assert(!completeBulletGraze(longWord, 0, 0, 4, true));
+longWord.y = 18;
+assert(!completeBulletGraze(longWord, 0, 0, 4, false), 'Shield interrupts an in-progress graze');
+console.log('[steam graze] PASS: safe exit, damage priority, shield, boundaries, and one cue per bullet');

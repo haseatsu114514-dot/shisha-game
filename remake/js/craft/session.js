@@ -7,8 +7,8 @@ import { craftContext, craftMode, craftModeNote } from "./context.js";
 // ここは「工程を1つずつ呼べる部品」を提供するだけにしている。
 import { el, sleep, rand } from "../core/util.js";
 import { showScreen, setBg, retire, layers, flash, shake, imageReady } from "../core/ui.js";
-import { SE } from "../core/audio.js";
-import { bgUrl } from "../core/data.js";
+import { SE, createRankAnnouncer } from "../core/audio.js";
+import { bgUrl, DB } from "../core/data.js";
 import { state, timeOfDay, save, config } from "../core/state.js";
 import { craftVersionForSession, renewalCraft } from "../core/craft-version.js";
 import { currentCondition, addStamina, tier01 } from "../core/stats.js";
@@ -40,9 +40,11 @@ import { warmCraftAssets } from "./readiness.js";
 import { prepareBenchEntry } from "./loading.js";
 import { applyCoalTraining } from "./coals.js";
 import { attachBenchAppearance } from "../appearance/bench.js";
-import { mountCraftRank, craftRankProgress } from "./rank-hud.js";
+import { mountCraftRank, craftRankProgress, CRAFT_GRADES } from "./rank-hud.js";
 import { craftRankThresholds } from "./common.js";
 import { climbingCraftScore } from "./score.js";
+import { cumulativeRankScore, cumulativeRankFloors } from "./cumulative-rank.js";
+import { growthEnabled } from "../core/growth-mode.js";
 import { buildRigRecord } from "./rig-record.js";
 import { buildRivalWindows } from "./rival-windows.js";
 import { demoFor, openDemoSheet } from "./demo.js";
@@ -203,15 +205,21 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
   showScreen("bench", root);
   bench = { cs, owner:state, root, worker, audience, panel, title, hint, guide, progress, progressCount, phaseProgress, thermal, leaf, panelSmoke,
     sequence: steps.map(([id]) => id), prefetchSteps: new Set() };
+  // 再開時には工程表を省略する呼び出しもある。その場合は保存済みの配点と盤を引き継ぐ。
+  if (bench.sequence.length) {
+    cs.rankSteps = bench.sequence;
+    cs.rankBoardNodes ??= growthEnabled() ? new Set(state.growth?.nodes || []).size : 0;
+  }
   // レッスンも大会と同じ暫定ランクを表示。配合だけの接客と、前工程を補う単工程ドリルは総合を捏造しない。
   const rankedLesson = steps.some(([id]) => ["setup", "water", "holes", "heat", "pull", "care1", "care2"].includes(id));
   if (cs.mode !== "drill" && (cs.mode !== "tutorial" || rankedLesson)) {
     bench.rankHud = mountCraftRank(root.querySelector(".bench-top"), null, { preserveMode: true });
     const b = bench;
+    b.announcer = createRankAnnouncer();
     const observer = new MutationObserver(() => {
       if (!root.isConnected || root.classList.contains("done")) b.disposeRank();
     });
-    b.disposeRank = () => { observer.disconnect(); b.rankHud.dispose(); };
+    b.disposeRank = () => { observer.disconnect(); b.announcer.stop(); b.rankHud.dispose(); };
     observer.observe(layers.screen, { childList: true });
     observer.observe(root, { attributes: true, attributeFilter: ["class"] });
     updateBenchRank();
@@ -403,6 +411,7 @@ export function preparationGauge(cs) {
 /** 工程の見出しを切り替え、パネルを空にして返す */
 export function stepPanel(id, titleText, hintText = "", { brief = STEP_BRIEFS[id] || hintText, lessonStep = id } = {}) {
   const b = bench;
+  if (b.rankLive) setBenchRankProgress(b.cs, null);
   clearComments();
   const lesson = b.cs.mode === "tutorial" ? b.cs.lessonHelp?.[lessonStep] || TUTORIAL_STEP_HELP[lessonStep] : null;
   b.title.textContent = titleText;
@@ -550,12 +559,14 @@ export function scoreStep(cs, key, score) {
   const cleanScore = Number.isFinite(numericScore) ? Math.min(100, Math.max(0, numericScore)) : 0;
   cs.arcade.parts[key] = Math.round(cleanScore * (SCORE_WEIGHT[step] ?? 0));
   cs.arcade.total = Object.values(cs.arcade.parts).reduce((a, b) => a + b, 0);
-  if (!key.includes(":")) {
-    updateBenchRank();
-    if (bench?.cs === cs) {
-      bench.record?.mark(step, cleanScore); // care1/care2 は「整」の灯にまとまる
-      bench.rivals?.mark(step);
-    }
+  if (!key.includes(":") && bench?.cs === cs) {
+    if (bench.rankLive?.step === step) bench.rankLive = null;
+    if (step === "pull" && bench.rankLive?.step === "shisha") bench.rankLive = null;
+    // 調整の履歴は結果札の確認後に入る。確定した工程点は札を開く時点で出す。
+    if (step === "care1" || step === "care2") bench.rankLive = { step, score: cleanScore, progress: 1 };
+    if (step !== "pull" || cs.pullDone) updateBenchRank();
+    bench.record?.mark(step, cleanScore); // care1/care2 は「整」の灯にまとまる
+    bench.rivals?.mark(step);
   }
   // 旧保存と記録の互換用。制作中や結果画面には表示しない。
   return cs.arcade.total;
@@ -611,21 +622,33 @@ function burstRank(b, grade) {
   setTimeout(() => burst.remove(), 2600);
 }
 
-function updateBenchRank() {
+/** 操作中の値は開いている作業台だけで保持する。 */
+export function setBenchRankProgress(cs, live) {
+  if (!benchRoot(cs) || bench.owner !== state || !bench.rankHud) return;
+  bench.rankLive = live;
+  updateBenchRank({ live: true });
+}
+
+function updateBenchRank({ live = !!bench?.rankLive } = {}) {
   if (!bench?.rankHud) return;
   const cs = bench.cs;
   const final = !!cs.parts && Number.isFinite(cs.total);
-  const thresholds = craftRankThresholds(cs);
-  const score = final ? cs.total : climbingCraftScore(cs, bench.sequence, thresholds);
+  const cumulative = !!cs.rankSteps?.length;
+  const legacyFinal = final && !Number.isFinite(cs.rankScore);
+  const thresholds = cumulative && !legacyFinal ? cumulativeRankFloors(cs) : craftRankThresholds(cs);
+  let score;
+  if (final) score = cs.rankScore ?? cs.total;
+  else if (cumulative) score = cumulativeRankScore(cs, DB.flavorById, bench.rankLive);
+  else score = climbingCraftScore(cs, bench.sequence, thresholds, bench.rankLive);
   const progress = score === null ? null : craftRankProgress(score, thresholds);
   const before = bench.rankGrade ?? null;
-  bench.rankHud.update(progress && { ...progress, artwork: { wide: rankArt(progress.grade), compact: rankArt(progress.grade) } });
+  bench.rankHud.update(progress && { ...progress, trackAcrossGrades: true,
+    artwork: { wide: rankArt(progress.grade), compact: rankArt(progress.grade) } }, { animate: !live });
   bench.rankGrade = progress?.grade ?? null;
-  // 大きく出すのは上がった時だけ。開いた時のDは帯に置くだけにする。
-  const order = ["D", "C", "B", "A", "S", "SS", "SSS"]; // rank-hud.js の CRAFT_GRADES と同じ並び
-  // 雑念よけの最中は大きく出さない（雑念の場を隠すと避けられない）。帯の札だけが上がる（CRN12）
-  const dodging = !!cs.steamLive && !cs.steam;
-  if (progress?.grade && before && !dodging && order.indexOf(progress.grade) - order.indexOf(before) === 1) burstRank(bench, progress.grade);
+  if (before && progress && CRAFT_GRADES.indexOf(progress.grade) > CRAFT_GRADES.indexOf(before)) {
+    void bench.announcer.play(progress.grade);
+    if (!live && CRAFT_GRADES.indexOf(progress.grade) === CRAFT_GRADES.indexOf(before) + 1) burstRank(bench, progress.grade);
+  }
   bench.rankHud.root.dataset.provisional = String(!final);
 }
 

@@ -1,42 +1,39 @@
-// #2519 雑念弾幕の難度表: 舞台の格→表の選択、calm が導入前の値と同じこと、表の単調性、各波の安全な通り道。
+// 雑念弾幕: 舞台の難度、種類を使い切る抽選、予告を見てから避けられる通り道。
 // 実行: node remake/test/steam_patterns.mjs
 import assert from 'node:assert/strict';
-import { STEAM_STAGES, STEAM_TABLES, steamStageOf, steamTableFor, steamPace, pickWave, planWave, waveBullets, SWEEP_LANES, RAIN_LANES }
+import { STEAM_STAGES, STEAM_TABLES, steamStageOf, steamTableFor, steamPace, createWaveSequence, planWave, waveBullets, waveDriftOffset, SWEEP_LANES, RAIN_LANES }
   from '../js/craft/steam-patterns.js';
 
 const W = 784, H = 414, HEART_SPEED = 290, HIT_R = 4, WORD_HALF_H = 13.5, OBJECT_HALF = 11;
 
-// 舞台の格: 練習系は practice、大会は章、明示の cs.stage が最優先。不明な章は小さい大会側へ倒す。
-for (const mode of ['drill', 'rehearsal', 'practice']) {
-  assert.equal(steamStageOf({ mode, chapter: 1 }), 'practice');
-  for (const [chapter, stage] of [[2, 'prefectural'], [3, 'national'], [4, 'world'], [5, 'exhibition']]) {
-    assert.equal(steamStageOf({ mode, chapter }), stage);
-  }
-}
-for (const mode of ['tutorial', undefined]) assert.equal(steamStageOf({ mode, chapter: 4 }), 'practice', `${mode}`);
+// 大会と通常の練習は章で進む。章のない練習とチュートリアルは practice。
 const byChapter = { 1: 'local', 2: 'prefectural', 3: 'national', 4: 'world', 5: 'exhibition' };
-for (const [chapter, stage] of Object.entries(byChapter)) assert.equal(steamStageOf({ mode: 'tournament', chapter: Number(chapter) }), stage);
+for (const mode of ['drill', 'rehearsal', 'practice', 'tournament'])
+  for (const [chapter, stage] of Object.entries(byChapter)) assert.equal(steamStageOf({ mode, chapter: Number(chapter) }), stage);
+assert.equal(steamStageOf({ mode: 'drill' }), 'practice');
+for (const mode of ['tutorial', undefined]) assert.equal(steamStageOf({ mode, chapter: 4 }), 'practice', `${mode}`);
 for (const chapter of [undefined, null, 'x', 0, -3, 1.5, 5.5, 9, Infinity]) assert.equal(steamStageOf({ mode: 'tournament', chapter }), 'local', `chapter ${chapter}`);
 assert.equal(steamStageOf({ mode: 'tournament', chapter: 2, stage: 'world' }), 'world', 'explicit stage from a common runner wins');
 assert.equal(steamStageOf({ mode: 'drill', stage: 'national' }), 'national');
 assert.equal(steamStageOf({ mode: 'tournament', chapter: 3, stage: 'toString' }), 'national', 'prototype keys are not stages');
 assert.equal(steamStageOf(null), 'practice');
 
-// 大舞台ほど難しい表。練習と第1章は同じ calm（導入前の値）。
+// 大舞台ほど難しい表。第1章から複数種類の波がある。
 const order = ['practice', 'local', 'prefectural', 'national', 'world', 'exhibition'];
 assert.deepEqual(Object.keys(STEAM_STAGES), order);
-assert.deepEqual(order.map(stage => steamTableFor(stage).id), ['calm', 'calm', 'stir', 'swell', 'whirl', 'storm']);
+assert.deepEqual(order.map(stage => steamTableFor(stage).id), ['calm', 'local', 'stir', 'swell', 'whirl', 'storm']);
 assert.equal(steamTableFor('unknown').id, 'calm');
 assert.equal(steamTableFor('toString').id, 'calm');
 for (let i = 1; i < order.length; i++) {
-  assert(STEAM_STAGES[order[i]].rank >= STEAM_STAGES[order[i - 1]].rank);
+  assert(STEAM_STAGES[order[i]].rank > STEAM_STAGES[order[i - 1]].rank);
   assert(STEAM_STAGES[order[i]].pressure > STEAM_STAGES[order[i - 1]].pressure);
 }
 
 // calm は導入前の定数と完全に一致（通常・救済とも）。
 assert.deepEqual(steamPace(steamTableFor('practice')), { spawnEvery: .46, speedScale: 1, objects: 2, waveEvery: 2.8, waveSpeed: 205, warn: .75 });
-assert.deepEqual(steamPace(steamTableFor('local'), true), { spawnEvery: .85, speedScale: .7, objects: 1, waveEvery: 4, waveSpeed: 140, warn: .75 });
-assert.deepEqual(steamTableFor('local').waves, { sweep: 1 });
+assert.deepEqual(steamPace(steamTableFor('practice'), true), { spawnEvery: .85, speedScale: .7, objects: 1, waveEvery: 4, waveSpeed: 140, warn: .75 });
+assert.deepEqual(steamTableFor('practice').waves, { sweep: 1 });
+assert.deepEqual(Object.keys(steamTableFor('local').waves), ['sweep', 'fan', 'rain']);
 
 // 段が上がるほど密・速・短い予告。救済は同じ表のまま必ず通常より緩い。
 const harder = (a, b) => b.spawnEvery < a.spawnEvery && b.speedScale > a.speedScale && b.waveEvery < a.waveEvery && b.waveSpeed > a.waveSpeed && b.warn <= a.warn;
@@ -46,7 +43,7 @@ for (let i = 0; i < STEAM_TABLES.length; i++) {
   assert(Object.isFrozen(table) && Object.isFrozen(table.eased) && Object.isFrozen(table.waves));
   assert(harder(eased, normal), `${table.id}: eased must be easier than normal`);
   assert(eased.objects <= normal.objects && eased.warn >= normal.warn);
-  if (i) {
+  if (i > 1) {
     const previous = STEAM_TABLES[i - 1];
     assert(harder(steamPace(previous), normal), `${table.id} is not harder than ${previous.id}`);
     assert(harder(steamPace(previous, true), eased), `${table.id} eased is not harder than ${previous.id} eased`);
@@ -57,17 +54,30 @@ for (let i = 0; i < STEAM_TABLES.length; i++) {
   assert(190 * normal.speedScale < HEART_SPEED, `${table.id}: aimed shots outrun the heart`);
 }
 
-// 候補が一つの表は乱数を消費しない（calm の乱数列を導入前と同じに保つ）。重みは偏りどおりに出る。
+// 候補が一つの表は乱数を消費しない。章ごとの波は、連続で同じものを出さず全種類を一巡する。
 let draws = 0;
-assert.equal(pickWave(steamTableFor('practice'), () => { draws++; return .3; }), 'sweep');
+assert.equal(createWaveSequence(steamTableFor('practice'), () => { draws++; return .3; })(), 'sweep');
 assert.equal(draws, 0);
-const storm = steamTableFor('exhibition');
-const counts = {};
-for (let i = 0; i < 1000; i++) { const kind = pickWave(storm, () => (i + .5) / 1000); counts[kind] = (counts[kind] || 0) + 1; }
-assert.deepEqual(Object.keys(counts).sort(), Object.keys(storm.waves).sort());
-const stir = steamTableFor('prefectural'), stirCounts = {};
-for (let i = 0; i < 1000; i++) { const kind = pickWave(stir, () => (i + .5) / 1000); stirCounts[kind] = (stirCounts[kind] || 0) + 1; }
-assert.deepEqual(stirCounts, { sweep: 750, fan: 250 });
+for (const table of STEAM_TABLES.slice(1)) {
+  const kinds = Object.keys(table.waves);
+  for (const value of [0, .2, .5, .9, .999]) {
+    const next = createWaveSequence(table, () => value);
+    let last;
+    for (let round = 0; round < 4; round++) {
+      const picked = kinds.map(() => {
+        const kind = next();
+        assert.notEqual(kind, last, `${table.id}: consecutive ${kind}`);
+        last = kind;
+        return kind;
+      });
+      assert.deepEqual(picked.sort(), [...kinds].sort());
+    }
+  }
+  // 各表の先頭の波は重みの割合どおりに抽選される。
+  const weights = Object.values(table.waves), total = weights.reduce((sum, weight) => sum + weight, 0);
+  const first = Array.from({ length: total }, (_, i) => createWaveSequence(table, () => (i + .5) / total)());
+  assert.deepEqual(kinds.map(kind => first.filter(picked => picked === kind).length), weights);
+}
 
 // 横なぎは導入前と同じ順に乱数を引く（左右→隙間）。弾も同じ順・同じ位置・同じ速さ。
 const seq = values => { let i = 0; return () => values[i++]; };
@@ -81,17 +91,20 @@ assert.deepEqual(waveBullets(sweep, { width: W, height: H, speed: 205 }), legacy
 let seed = 2519;
 const random = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
 const halfHeight = b => (b.type === 'word' ? WORD_HALF_H : OBJECT_HALF) + HIT_R;
-const laneSafeInterval = bullets => {
+const laneSafeInterval = (bullets, height) => {
   // 横方向の壁: 弾の無い連続区間のうち最も広い所（心の中心が居てよい範囲）を返す。
-  const ys = bullets.map(b => [b.y - halfHeight(b), b.y + halfHeight(b)]).sort((a, b) => a[0] - b[0]);
+  const ys = bullets.map(b => {
+    const half = halfHeight(b) + Math.abs(b.drift ?? 0);
+    return [b.y - half, b.y + half];
+  }).sort((a, b) => a[0] - b[0]);
   let best = null, cursor = 16;
-  for (const [top, bottom] of [...ys, [H - 16, H - 16]]) {
+  for (const [top, bottom] of [...ys, [height - 16, height - 16]]) {
     if (top - cursor > (best ? best[1] - best[0] : 0)) best = [cursor, top];
     cursor = Math.max(cursor, bottom);
   }
   return best;
 };
-for (const table of STEAM_TABLES) for (const eased of [false, true]) {
+for (const [W, H] of [[784, 414], [570, 570]]) for (const table of STEAM_TABLES) for (const eased of [false, true]) {
   const pace = steamPace(table, eased);
   for (let n = 0; n < 400; n++) {
     const hx = 16 + random() * (W - 32), hy = 16 + random() * (H - 32);
@@ -99,24 +112,54 @@ for (const table of STEAM_TABLES) for (const eased of [false, true]) {
       const plan = planWave(kind, { width: W, height: H, hx, hy, random });
       const bullets = waveBullets(plan, { width: W, height: H, speed: pace.waveSpeed });
       assert(bullets.every(b => Number.isFinite(b.x) && Number.isFinite(b.y) && Number.isFinite(b.angle) && b.speed > 0 && b.speed < HEART_SPEED));
-      if (kind === 'sweep' || kind === 'pincer') {
+      const delays = bullets.map(b => b.delay ?? 0);
+      assert.deepEqual(delays, [...delays].sort((a, b) => a - b), 'volley releases are chronological');
+      assert(pace.warn + delays.at(-1) < pace.waveEvery, 'next warning does not replace a pending volley');
+      if (kind === 'sweep' || kind === 'pincer' || kind === 'ribbon') {
         assert(plan.gap >= 2 && plan.gap <= 6);
         const lefts = bullets.filter(b => b.angle === 0), rights = bullets.filter(b => b.angle === Math.PI);
         // 挟み撃ちは左右とも空く帯（重なり）に居れば両方を避けられる。
-        const safe = laneSafeInterval(bullets);
+        const safe = laneSafeInterval(bullets, H);
         assert(safe && safe[1] - safe[0] >= 60, `${table.id}/${kind}: safe band too narrow ${JSON.stringify(safe)}`);
-        if (kind === 'pincer') { assert.equal(Math.abs(plan.gap - plan.otherGap), 1); assert(lefts.length && rights.length); }
+        if (kind === 'pincer') {
+          assert.equal(Math.abs(plan.gap - plan.otherGap), 1);
+          assert(lefts.length && rights.length);
+          assert.equal(lefts[0].delay ?? 0, plan.leftFirst ? 0 : .42);
+          assert.equal(rights[0].delay ?? 0, plan.leftFirst ? .42 : 0);
+        }
+        if (kind === 'ribbon') {
+          assert.equal(plan.kind, 'ribbon');
+          assert(bullets.some(b => b.drift > 0) && bullets.some(b => b.drift < 0));
+          for (const b of bullets) {
+            assert.notEqual(waveDriftOffset(b.drift, .35), 0);
+            assert(waveDriftOffset(b.drift, .35) * waveDriftOffset(b.drift, 1.4) < 0);
+          }
+        }
         const reach = Math.max(0, safe[0] - hy, hy - safe[1]) / HEART_SPEED;
         const wallSpeed = bullets[0].speed;
         const arrival = pace.warn + Math.max(0, Math.min(hx + 20, W + 20 - hx) - OBJECT_HALF) / wallSpeed;
         assert(reach <= arrival, `${table.id}/${kind}${eased ? '/eased' : ''}: needs ${reach.toFixed(2)}s, wall in ${arrival.toFixed(2)}s`);
-      } else if (kind === 'rain') {
-        assert(bullets.every(b => b.type === 'orb' && b.angle === Math.PI / 2), 'rain uses small orbs only');
-        assert.equal(bullets.length, RAIN_LANES - 3);
-        const laneW = W / RAIN_LANES, gapLeft = (plan.gap - 1) * laneW, gapRight = (plan.gap + 2) * laneW;
-        assert(bullets.every(b => b.x + OBJECT_HALF + HIT_R <= gapLeft + laneW / 2 || b.x - OBJECT_HALF - HIT_R >= gapRight - laneW / 2));
-        const reach = Math.max(0, gapLeft + laneW / 2 + OBJECT_HALF + HIT_R - hx, hx - (gapRight - laneW / 2 - OBJECT_HALF - HIT_R)) / HEART_SPEED;
-        assert(reach <= pace.warn + Math.max(0, hy + 20 - OBJECT_HALF) / bullets[0].speed, `${table.id}/rain unreachable`);
+      } else if (kind === 'rain' || kind === 'diagonal') {
+        if (kind === 'rain') assert(bullets.every(b => b.type === 'orb' && b.angle === Math.PI / 2));
+        else {
+          assert(bullets.some(b => b.y < 0) && bullets.some(b => b.y > H), 'diagonal sends an opposing volley');
+          assert(Math.abs(plan.slope) > 0 && delays.at(-1) === .46);
+        }
+        assert.equal(bullets.filter(b => !b.delay).length, RAIN_LANES - 3);
+        const laneW = W / RAIN_LANES, slope = plan.slope ?? 0;
+        const project = (x, y) => x - slope * (y - H / 2);
+        const margin = (OBJECT_HALF + HIT_R) * (1 + Math.abs(slope));
+        const gapLeft = (plan.gap - 1) * laneW, gapRight = (plan.gap + 2) * laneW;
+        assert(bullets.every(b => {
+          const laneX = project(b.x, b.y);
+          assert(Math.abs(Math.cos(b.angle) / Math.sin(b.angle) - slope) < 1e-10);
+          return laneX + margin <= gapLeft || laneX - margin >= gapRight;
+        }));
+        const heartLane = project(hx, hy);
+        const reach = Math.max(0, gapLeft - heartLane, heartLane - gapRight) / HEART_SPEED;
+        const arrival = Math.min(...bullets.map(b => pace.warn + (b.delay ?? 0)
+          + Math.max(0, Math.abs(hy - b.y) - OBJECT_HALF) / (Math.abs(Math.sin(b.angle)) * b.speed)));
+        assert(reach <= arrival, `${table.id}/${kind} unreachable`);
       } else if (kind === 'fan') {
         assert(Math.hypot(hx - plan.x, hy - plan.y) >= 200, `${table.id}/fan fired point-blank`);
         assert.equal(bullets.length, 5);
@@ -126,13 +169,16 @@ for (const table of STEAM_TABLES) for (const eased of [false, true]) {
         assert(side / HEART_SPEED <= pace.warn + (distance - OBJECT_HALF) / Math.max(...bullets.map(b => b.speed)));
       } else if (kind === 'ring') {
         assert(Math.hypot(hx - plan.x, hy - plan.y) >= 220, `${table.id}/ring too close`);
-        assert.equal(bullets.length, 12);
-        // 心の位置での弾と弾の間（弧長）は、弾の幅と判定を足しても十分広い。
-        const arc = Math.hypot(hx - plan.x, hy - plan.y) * 2 * Math.PI / 12;
-        assert(arc - 2 * (OBJECT_HALF + HIT_R) >= 80);
+        assert.equal(bullets.length, 20);
+        assert.equal(bullets.filter(b => !b.delay).length, 10);
+        assert(delays.at(-1) === .46);
+        assert(Math.abs(bullets[10].angle - bullets[0].angle - 2 * Math.PI - Math.PI / 10) < 1e-10);
+        // 角度をずらした前後の波の隙間に居られる。
+        const arc = Math.hypot(hx - plan.x, hy - plan.y) * 2 * Math.PI / bullets.length;
+        assert(arc - 2 * (OBJECT_HALF + HIT_R) >= 35);
       }
     }
   }
 }
 assert.equal(SWEEP_LANES, 9);
-console.log('[steam patterns] PASS: stage→table ladder, calm equals legacy (normal/eased), monotonic tables, weighted waves, legacy sweep order, reachable safe gaps for every wave');
+console.log('[steam patterns] PASS: chapter difficulty, tutorial pace, non-repeating weighted waves, curved and staggered shots, reachable safe gaps');

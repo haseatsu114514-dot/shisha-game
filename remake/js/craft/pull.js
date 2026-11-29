@@ -18,7 +18,7 @@ import { el, sleep, clamp, rand } from "../core/util.js";
 import { setText, setAttr, setData, setFlag } from "../core/dom-write.js";
 import { countdown, shake } from "../core/ui.js";
 import { SE, startBubbling } from "../core/audio.js";
-import { stepPanel, refreshBench, tickerSay, reactAudience, setBenchTemperature, setBenchDraw, failBench, setBenchLeaf, dockBenchLeaf, strainBench, scoreStep, waitBenchReady, explainTutorialStep, craftTest } from "./session.js";
+import { stepPanel, refreshBench, setBenchRankProgress, tickerSay, reactAudience, setBenchTemperature, setBenchDraw, failBench, setBenchLeaf, dockBenchLeaf, strainBench, scoreStep, waitBenchReady, explainTutorialStep, craftTest } from "./session.js";
 import { gradeOf, autoSkill, skill, resultCard, keys } from "./common.js";
 import { HEAT_GRADES } from "./heat.js";
 import { replacementCoals } from "./heat_logic.js";
@@ -30,7 +30,7 @@ import { renewalCraft } from "../core/craft-version.js";
 import { assistEffect } from "./retry-assist-level.js";
 import { DRAW_MS, animateDraw } from "./pull-draw.js";
 import { impact, exhale, smokeRing } from "./fx.js";
-import { mixColor, PULL_DIAL_CELLS, pullHeatGradient, pullRainbowGradient, pullRainbowStars, pullPlatinumSectors } from "./art.js";
+import { mixColor, PULL_DIAL_CELLS, CARE_PULL_DIAL_CELLS, pullHeatGradient, pullRainbowGradient, pullRainbowStars, pullPlatinumSectors } from "./art.js";
 import { ensureFlavorLife, applyLeafDamage, leafDamagePerPull, leafDamageRatio, leafStopDrift } from "./flavor-life.js";
 import { coalCount } from "./coals.js";
 import { makerMixProfile, nearRainbowSide } from "./temperature-model.js";
@@ -92,11 +92,6 @@ const dialCoords = (p, r) => {
 const dialPoint = (p, r) => dialCoords(p, r).join(" ");
 const dialSector = (p0, p1, r0 = DIAL.r0, r1 = DIAL.r1) =>
   `M${dialPoint(p0, r1)}A${r1} ${r1} 0 0 1 ${dialPoint(p1, r1)}L${dialPoint(p1, r0)}A${r0} ${r0} 0 0 0 ${dialPoint(p0, r0)}Z`;
-const pullCells = Array.from({ length: PULL_DIAL_CELLS }, (_, i) => ({
-  from: i / PULL_DIAL_CELLS, to: (i + 1) / PULL_DIAL_CELLS, center: (i + .5) / PULL_DIAL_CELLS,
-}));
-const cellAt = at => pullCells[clamp(Math.floor(at * PULL_DIAL_CELLS), 0, PULL_DIAL_CELLS - 1)];
-const cellBoundary = at => Math.round(at * PULL_DIAL_CELLS) / PULL_DIAL_CELLS;
 const RAINBOW_MISS_MARGIN = .003;
 // 温度計の全長の3%を、吸い出しの虹1目盛りの基準にする。
 const RAINBOW_TEMPERATURE_PER_CELL = .03;
@@ -159,6 +154,7 @@ export async function runCare(cs, { round = 0, holdFailedResult = false, review 
   if (round && cs.care) {
     cs.careHistory ??= [];
     cs.careHistory[round - 1] = { ...cs.care, coalsDetail: cs.careCoals ? { ...cs.careCoals } : null };
+    setBenchRankProgress(cs, null);
     refreshBench();
   }
 }
@@ -168,6 +164,13 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   await waitBenchReady(cs, mode.store);
   if(state!==owner)return false;
   const tutorial = cs.mode === "tutorial";
+  // 熱管理の表示は従来の目盛り数を使う。
+  const cellCount = mode.drift ? CARE_PULL_DIAL_CELLS : PULL_DIAL_CELLS;
+  const pullCells = Array.from({ length: cellCount }, (_, i) => ({
+    from: i / cellCount, to: (i + 1) / cellCount, center: (i + .5) / cellCount,
+  }));
+  const cellAt = at => pullCells[clamp(Math.floor(at * cellCount), 0, cellCount - 1)];
+  const cellBoundary = at => Math.round(at * cellCount) / cellCount;
   // 本番は上げ吸い・下げ吸いの区間が狭い（PST02）。レッスンは今までの区間（PST04）
   const originalZones = tutorial ? LESSON_ZONES : ZONES;
   const zones = mode.drift ? originalZones : originalZones.map(zone =>
@@ -275,7 +278,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   // SVGの縦横比を保ち、針・リングを同じ中心で回す。
   const id = ++dials;
   const rainbowId = `pull-rainbow-${id}`;
-  const dial = el("div.pull-dial", { role: "img", "aria-label": "吸い出しのメーター", dataset: { downEnd: zones[0].to, keepEnd: zones[1].to },
+  const dial = el("div.pull-dial", { role: "img", "aria-label": "吸い出しのメーター", dataset: { downEnd: zones[0].to, keepEnd: zones[1].to, cellCount },
     html: `<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
     <defs>${mode.drift ? `<linearGradient id="dial-grad-${id}" x1="0" x2="1" y1="0" y2="0">
       <stop offset="0" stop-color="#149cfc"/><stop offset="${grad(.59)}" stop-color="#206bb9"/><stop offset="${grad(1.12)}" stop-color="#454a69"/>
@@ -479,6 +482,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   let pos = 0, dir = 1, raf = 0, last = 0, running = false, choosing = false, drawing = false, finished = false, abandoned = false;
   let stopBubbles = () => {};
   let period = basePeriod * slowNow();
+  // 細かい目盛りをコマ落ちで飛ばさないよう、1フレームの移動量を抑える。
+  const maxNeedleStep = mode.drift ? Infinity : .9 / cellCount;
   const loop = (now) => {
     raf = 0;
     if (!running || drawing || finished) return;
@@ -490,7 +495,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       if (!gameClock.onPauseChange) raf = requestAnimationFrame(loop);
       return;
     }
-    const next = pos + (dir * dt * 2) / period;
+    const next = pos + dir * Math.min(dt * 2 / period, maxNeedleStep);
     // コマ落ちで虹の目盛りを飛び越えた時も、針が星のところを通るようにする。
     if (rainbowStop && Math.min(pos, next) < rainbowStop.from && Math.max(pos, next) > rainbowStop.to) {
       pos = rainbowStop.center;
@@ -547,7 +552,9 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       if (!wantsPair && gap === -1) return moves[i].cell;
       // 2目盛りとも実際に虹へ届く組のうち、キープか理想の温度に近い組を選ぶ。
       const pairGap = previousGap + gap;
-      if (wantsPair && pairGap < bestPairGap) { pairStart = i - 1; bestPairGap = pairGap; }
+      // 細かい目盛りでは、同じ強さの吸いが並んでも虹を広げない。
+      const distinctPulls = tutorial || moves[i - 1]?.heat !== moves[i].heat;
+      if (wantsPair && distinctPulls && pairGap < bestPairGap) { pairStart = i - 1; bestPairGap = pairGap; }
       previousGap = gap;
     }
     if (pairStart < 0) return moves[best]?.cell ?? null;
@@ -572,8 +579,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   function platinumCellsAt(nextBands, moves) {
     const destination = ({ cell, heat }) => predictPullTemperature(cell.center, heat, false, coreTemp);
     if (rainbowStop) {
-      const from = Math.round(rainbowStop.from * PULL_DIAL_CELLS);
-      const to = Math.round(rainbowStop.to * PULL_DIAL_CELLS);
+      const from = Math.round(rainbowStop.from * cellCount);
+      const to = Math.round(rainbowStop.to * cellCount);
       const size = to - from;
       const stops = [];
       // 虹と同じ目盛り数を左右に取る。白金へ届かない目盛りがあれば、そこで途切れる。
@@ -585,7 +592,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
           edge += step;
         }
         if (edge !== boundary) {
-          stops.push([Math.min(edge, boundary) / PULL_DIAL_CELLS, Math.max(edge, boundary) / PULL_DIAL_CELLS, side]);
+          stops.push([Math.min(edge, boundary) / cellCount, Math.max(edge, boundary) / cellCount, side]);
         }
       }
       return stops;
@@ -613,13 +620,14 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     rainbowStop = nextBands ? rainbowTargetAt(coreTemp, nextBands, moves, bands) : null;
     const platinumStops = nextBands ? platinumCellsAt(nextBands, moves) : [];
     const rainbow = rainbowStop ? [rainbowStop.from, rainbowStop.to] : null;
-    const point = at => dialCoords(at, (DIAL.r0 + DIAL.r1) / 2);
+    const middle = (DIAL.r0 + DIAL.r1) / 2;
+    const point = at => dialCoords(at, middle);
     let guide = pullPlatinumSectors(platinumStops, rainbow, rainbowId, point, dialSector);
     if (rainbow) {
       const [from, to] = rainbow;
       guide += `<defs>${pullRainbowGradient(rainbowId, [point(from), point(to)])}</defs>
         <path fill="url(#${rainbowId})" d="${dialSector(from, to)}"/>
-        ${pullRainbowStars(rainbow, at => point(at).join(" "), 1.4)}`;
+        ${pullRainbowStars(rainbow, at => point(at).join(" "), cellCount, middle)}`;
     }
     rainbowAim.innerHTML = guide;
     setData(dial, "rainbowStops", rainbow ? JSON.stringify([rainbow]) : "");
@@ -666,6 +674,15 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     period = basePeriod * slowNow(); widen = widenNow(); placeJusts();
     if (T >= harshTemp) SE.miss();
   };
+  const evaluatePull = () => {
+    const result = pullResult(T, pulls, justs, bands, safeLimit);
+    // 攻めの帯: 帯の中は温度を満点として扱い、第1章の審査の上積みだけ票の計算（ch1-votes.js）が足す。
+    const attackBand = attacking ? attackRange(bands) : null;
+    const attack = !!attackBand && inAttackRange(T, attackBand);
+    const baseScore = attack ? Math.max(result.score, attackScore(pulls, safeLimit)) : result.score;
+    const score = Math.min(100, baseScore + (criticals ? Math.min(SKILL_TUNING.criticalCap, criticals * SKILL_TUNING.critical) : 0));
+    return { ...result, attackBand, attack, score };
+  };
   const doPull = async (at = pos, deep = false) => {
     if (state!==owner || failed || !running || drawing || finished || pulls >= MAX_PULLS || gameClock.paused) return;
     updateRainbowAim(true);
@@ -693,6 +710,10 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       SE.click?.();
     }
     pulls++;
+    if (pulls > safeLimit) {
+      cs.pullRankLive = { step: mode.drift ? `care${cs.careRound}` : "pull", extra: pulls - safeLimit };
+      refreshBench();
+    }
     const duration = autoSkill() ? 120 : DRAW_MS[z.id] * (deep ? 1.5 : 1);
     const heat = pullHeat(delta);
     if (mode.drift && heat > 0) carePullHeat += heat;
@@ -780,6 +801,12 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       thermometer.pop(z.id === "keep" ? z.mark : isJust ? z.mark.repeat(2) : z.mark, z.id);
       if (overdone || T >= harshTemp) strain();
       if (overdone) { damageLeaf(); if (failed) return; }
+      if (mode.store === "pull" || cs.careRound) {
+        const { score } = evaluatePull();
+        const progress = pulls / MAX_PULLS;
+        if (mode.store === "pull") setBenchRankProgress(cs, { step: "shisha", pull: { score, temp: T, pulls }, progress });
+        else setBenchRankProgress(cs, { step: `care${cs.careRound}`, score, progress });
+      }
     } finally {
       stopBubbles();
       setBenchDraw(cs, null);
@@ -996,12 +1023,13 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   // 針が止まった後の札は、結果カード（下端に重なる）の裏に半分隠れるだけなので畳む。
   currentZone.hidden = true;
   unkey();
-  if (abandoned) return false;
+  if (abandoned) { delete cs.pullRankLive; setBenchRankProgress(cs, null); return false; }
   if (failed) {
     const text = FAIL_TEXT[failed];
     readout.textContent = `${text.title}……！`; readoutKey = "";
     await failBench(cs, failed);
-    cs[mode.store] = { score: 0, grade: gradeOf(0), temp: T, startTemp: initialTemp, pulls, justs, coals, inZone: false, optimal: false, over: failed === "burnt", under: failed === "cold", failed };
+    cs[mode.store] = { score: 0, grade: gradeOf(0), temp: T, startTemp: initialTemp, pulls, extraPulls: Math.max(0, pulls - safeLimit), justs, coals, inZone: false, optimal: false, over: failed === "burnt", under: failed === "cold", failed };
+    delete cs.pullRankLive;
     cs.failed = failed;
     scoreStep(cs, mode.drift && cs.careRound ? `care${cs.careRound}` : mode.store, 0);
     if (failed === "burnt") cs.burnt = true;
@@ -1012,15 +1040,10 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     return true;
   }
 
-  const result = pullResult(T, pulls, justs, bands, safeLimit);
-  const { inZone, optimal } = result;
-  // 攻めの帯: 帯の中は温度を満点として扱い、第1章の審査の上積みだけ票の計算（ch1-votes.js）が足す。
-  const attackBand = attacking ? attackRange(bands) : null;
-  const attack = !!attackBand && inAttackRange(T, attackBand);
-  const baseScore = attack ? Math.max(result.score, attackScore(pulls, safeLimit)) : result.score;
-  let score = Math.min(100,baseScore + (criticals ? Math.min(SKILL_TUNING.criticalCap, criticals * SKILL_TUNING.critical) : 0));
+  let { inZone, optimal, attackBand, attack, score } = evaluatePull();
   const tasteCard = blindBtn&&cs.blindService?"白紙の味カードで提供した。味の名前は伏せ、尋ねられたら答える":actualExpressionCard(cs, T);
-  cs[mode.store] = { score, grade: gradeOf(score), temp: T, startTemp: initialTemp, pulls, justs, criticals, smokeRings, coals, inZone, optimal, over: T > ideal[1], under: T < ideal[0], ...(attackBand ? { attack } : {}) };
+  cs[mode.store] = { score, grade: gradeOf(score), temp: T, startTemp: initialTemp, pulls, extraPulls: Math.max(0, pulls - safeLimit), justs, criticals, smokeRings, coals, inZone, optimal, over: T > ideal[1], under: T < ideal[0], ...(attackBand ? { attack } : {}) };
+  delete cs.pullRankLive;
   const attackLine = attack
     ? `攻めの帯で${mode.store === "pull" ? "出した" : "整え終えた"}！ 審査員が身を乗り出した（この回の審査 +${ATTACK_BAND.bonus}）` : null;
   if (attack) {

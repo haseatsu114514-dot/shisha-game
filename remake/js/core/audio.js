@@ -25,14 +25,103 @@ const activePulls = new Set();
 const lastVariant = new Map();
 const SE_ROOT = "../assets/audio/se/";
 const isUiSe = (file) => file.startsWith("ui_");
+// 実際の再生ゲインを含む波形を、既定SE音量で測って求めた補正倍率。
+// K特性付き50msの音量とピークで調整し、静かな背景音や連打する操作音は控えめにする。
+const RECORDED_SE_GAIN = Object.freeze({
+  "axe_throw/bounce.wav": 0.91,
+  "axe_throw/call.wav": 0.9,
+  "axe_throw/cue_clear.wav": 0.56,
+  "axe_throw/cue_drum.wav": 0.83,
+  "axe_throw/drop.wav": 0.78,
+  "axe_throw/hit_1.wav": 0.66,
+  "axe_throw/hit_2.wav": 0.62,
+  "axe_throw/hit_3.wav": 0.85,
+  "axe_throw/killshot.wav": 0.52,
+  "axe_throw/stop.wav": 1.25,
+  "axe_throw/throw.wav": 0.54,
+  "camel_race/count_bleep.bgm": 0.78,
+  "camel_race/crowd_applause.wav": 1.67,
+  "camel_race/fanfare_trumpet.bgm": 2.51,
+  "camel_race/good_confirm.wav": 1.44,
+  "camel_race/grunt_camel.wav": 1.69,
+  "camel_race/hoof_gallop.wav": 1.83,
+  "camel_race/miss_error.wav": 3.23,
+  "camel_race/overtake_whoosh.wav": 1.93,
+  "camel_race/perfect_confirm.wav": 1.52,
+  "camel_race/place_jingle.wav": 2.79,
+  "camel_race/spurt_horn.wav": 1.62,
+  "camel_race/stamp_drop.wav": 1.72,
+  "camel_race/start_cracker.wav": 2.39,
+  "camel_race/whip_complete.wav": 2.61,
+  "camera_shutter.wav": 1.83,
+  "cat_mew_01.wav": 0.78,
+  "cat_mew_02.wav": 1.12,
+  "coal_grab_01.wav": 8.34,
+  "coal_grab_02.wav": 9.45,
+  "coin_01.wav": 0.83,
+  "coin_02.wav": 1.2,
+  "crowd_applause_02.mp3": 1.16,
+  "desert_ride/boost_loop.wav": 1.35,
+  "desert_ride/boost_rush.wav": 1.23,
+  "desert_ride/carve_sand.bgm": 1.99,
+  "desert_ride/countdown_bleeps.bgm": 0.49,
+  "desert_ride/drop_soft.bgm": 1.77,
+  "desert_ride/goal_fanfare.bgm": 1.97,
+  "desert_ride/jump_videogame.bgm": 2.23,
+  "desert_ride/slide_sand.bgm": 3.05,
+  "desert_ride/smash_pot.bgm": 1.48,
+  "desert_ride/thunder_full.wav": 3.04,
+  "desert_ride/ui_confirm.bgm": 1.38,
+  "desert_ride/ui_pluck.bgm": 3.59,
+  "desert_ride/wind_ambience.bgm": 2.83,
+  "desert_ride/zap_1.wav": 2.39,
+  "desert_ride/zap_2.wav": 2.11,
+  "desert_ride/zap_3.wav": 1.75,
+  "door_open.wav": 1.19,
+  "fire_crackle_02.wav": 1.62,
+  "fire_crackle_03.wav": 1.29,
+  "foil_puncture.wav": 12.14,
+  "glass_break.wav": 0.89,
+  "hms_knock_01.wav": 4.32,
+  "hms_knock_02.wav": 4.83,
+  "item_get.wav": 0.68,
+  "lime_glass.wav": 1.19,
+  "minigame/axe_cheer.wav": 0.77,
+  "minigame/axe_lose.wav": 0.56,
+  "minigame/axe_win.wav": 0.8,
+  "morning_birds.mp3": 0.68,
+  "pakki_bonus_reg.mp3": 1.31,
+  "shop_bell.wav": 1.75,
+  "trpg/die_throw_01.wav": 2.09,
+  "trpg/die_throw_02.wav": 2.81,
+  "trpg/jingle_success.wav": 1.76,
+  "trpg/page_flip_01.wav": 3.93,
+  "trpg/page_flip_02.wav": 3.87,
+  "ui_back.wav": 1.53,
+  "ui_card.wav": 0.7,
+  "ui_click.wav": 1.49,
+  "ui_cursor.wav": 3.75,
+  "ui_decide.wav": 1.45,
+  "ui_jingle.wav": 1.36,
+  "ui_save.wav": 0.76,
+  "ui_select.wav": 1.97,
+  "ui_whoosh.wav": 0.36,
+  "water_draw.wav": 3,
+  "water_end.wav": 4.54,
+  "water_loop.wav": 1.63,
+});
+
 const RECORDED_SE = {
   click: { files: ["ui_click.wav"], gain: .3 },
+  textAdvance: { files: ["text_advance.wav"], gain: .09, minGap: .11 },
   select: { files: ["ui_select.wav"], gain: .3 },
   uiCursor: { files: ["ui_cursor.wav"], gain: .22 },
   uiDecide: { files: ["ui_decide.wav"], gain: .3 },
   cancel: { files: ["ui_back.wav"], gain: .3 },
   whoosh: { files: ["ui_whoosh.wav"], gain: .35 },
   jingle: { files: ["ui_jingle.wav"], gain: .4 },
+  reelBigBonus: { files: ["pakki_bonus_big.mp3"], gain: 1 },
+  reelRegBonus: { files: ["pakki_bonus_reg.mp3"], gain: 1 },
   ch1Title: { files: ["trpg/jingle_success.wav"], gain: .4 },
   card: { files: ["ui_card.wav"], gain: .35 },
   phone: { files: ["lime_glass.wav"], gain: .4 },
@@ -59,7 +148,7 @@ const RECORDED_SE = {
   birds: { files: ["morning_birds.mp3"], gain: 1 },
   page: { files: ["trpg/page_flip_01.wav", "trpg/page_flip_02.wav"], gain: 1, minGap: .25 },
   outdoorBirds: { files: ["morning_birds.mp3"], gain: .32 },
-  desertWind: { files: ["desert_ride/wind_ambience.bgm"], gain: .65, fit: .5, seconds: 2.5 },
+  desertWind: { files: ["desert_ride/wind_ambience.bgm"], gain: .27, fit: .5, seconds: 2.5 },
   diceRoll: { files: ["trpg/die_throw_01.wav", "trpg/die_throw_02.wav"], gain: .9 },
   axeImpact: { files: ["axe_throw/hit_1.wav", "axe_throw/hit_2.wav", "axe_throw/hit_3.wav"], gain: .28 },
 };
@@ -99,8 +188,9 @@ function loadSeBuffer(file) {
 }
 
 const allSeFiles = () => [...new Set([...Object.values(RECORDED_SE).flatMap(s => s.files), INTRO_DRUM, WATER_LOOP, WATER_END])];
-// タイトル・メニュー・保存の音と、早い段階で鳴る登場の太鼓を先に読む（#3500 D-1）。
-const FIRST_SE = ["uiCursor", "uiDecide", "click", "select", "cancel", "whoosh", "jingle", "ch1Title", "card", "save"];
+// タイトル・メニュー・保存と、初回から鳴りうるボーナス音を先に読む（#3500 D-1）。
+const FIRST_SE = ["uiCursor", "uiDecide", "click", "textAdvance", "select", "cancel", "whoosh", "jingle", "ch1Title", "card", "save",
+  "reelBigBonus", "reelRegBonus"];
 let seWarm = null;
 
 /** 録音SEを全部、今すぐ読む（音の確認ページ・検査用）。全部読めたら true。 */
@@ -131,13 +221,14 @@ function warmSe() {
 function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 0 } = {}) {
   if (!seEnabled() || (uiSilences && isUiSe(file)) || !seBuffers.has(file)) return null;
   const source = ctx.createBufferSource(), output = ctx.createGain();
+  const level = RECORDED_SE_GAIN[file] ?? 1;
   source.buffer = seBuffers.get(file);
   source.loop = loop;
   source.playbackRate.value = rate;
-  output.gain.setValueAtTime(loop ? 0 : gain, ctx.currentTime);
-  if (loop) output.gain.linearRampToValueAtTime(gain, ctx.currentTime + .04);
+  output.gain.setValueAtTime(loop ? 0 : gain * level, ctx.currentTime);
+  if (loop) output.gain.linearRampToValueAtTime(gain * level, ctx.currentTime + .04);
   source.connect(output).connect(seBus);
-  const voice = { file, source, output, stop(fade = 0) {
+  const voice = { file, source, output, level, stop(fade = 0) {
     if (!seVoices.has(voice)) return;
     output.gain.cancelScheduledValues(ctx.currentTime);
     output.gain.setValueAtTime(fade ? output.gain.value : 0, ctx.currentTime);
@@ -150,9 +241,27 @@ function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 0 } = {
   return voice;
 }
 
+// ランクが続けて上がった時は最新の一声だけを鳴らす。読込中の画面離脱にも対応。
+export function createRankAnnouncer() {
+  let request = 0, voice = null;
+  const stop = () => {
+    request++;
+    voice?.stop(.04);
+    voice = null;
+  };
+  return { stop, async play(grade) {
+    stop();
+    if (!["D", "C", "B", "A", "S", "SS", "SSS"].includes(grade) || !audioUnlocked || !ctx || rotateHeld || document.hidden) return;
+    const token = request;
+    const file = `craft_rank/${grade}.mp3`;
+    const buffer = await loadSeBuffer(file);
+    if (buffer && token === request && !rotateHeld) voice = recordedVoice(file, { gain: .9 });
+  } };
+}
+
 function fadeRecordedVoice(voice, gain, seconds, fade) {
   const end = ctx.currentTime + seconds;
-  voice.output.gain.setValueAtTime(gain, end);
+  voice.output.gain.setValueAtTime(gain * voice.level, end);
   voice.output.gain.linearRampToValueAtTime(0, end + fade);
   voice.source.stop(end + fade + .02);
 }
@@ -188,6 +297,14 @@ const DESERT_SE = Object.freeze({
   boostLoop: "boost_loop.wav", thunder: "thunder_full.wav",
   zap1: "zap_1.wav", zap2: "zap_2.wav", zap3: "zap_3.wav",
 });
+const DESERT_SYNTH_GAIN = Object.freeze({
+  boostShort: 2.37,
+  carve: 1.56,
+  overtake: 0.8,
+  overtaken: 0.66,
+  spin: 1.71,
+});
+
 const DESERT_ZAPS = Object.freeze(["zap1", "zap2", "zap3"]);
 const DESERT_CUES = Object.freeze(["spin", "overtake", "overtaken", "boostShort", "carve"]);
 /**
@@ -233,7 +350,7 @@ export function createDesertRideSe() {
     if (!alive || !DESERT_CUES.includes(kind)) return;
     cues.push(kind); if (cues.length > 32) cues.shift();
     if (!seEnabled()) return;
-    const vol = Math.max(0, Math.min(1, gain)) * 0.5;
+    const vol = Math.max(0, Math.min(1, gain)) * 0.5 * (DESERT_SYNTH_GAIN[kind] ?? 1);
     if (kind === "spin") {
       const freq = 640 * (1 + 0.12 * Math.max(1, n));
       tone({ freq, to: freq * 1.3, type: "triangle", dur: 0.07, vol });
@@ -263,7 +380,7 @@ export function createDesertRideSe() {
       loops.set(id, recordedVoice(file(id), { loop: true, gain, rate }));
     } else {
       voice.source.playbackRate.setTargetAtTime(rate, ctx.currentTime, 0.12);
-      voice.output.gain.setTargetAtTime(gain, ctx.currentTime, 0.12);
+      voice.output.gain.setTargetAtTime(gain * voice.level, ctx.currentTime, 0.12);
     }
   }
   function motion(state = {}) {
@@ -494,6 +611,107 @@ function syncRain() {
 
 // ---------------------------------------------------------------- SE（録音未読込時・演出用の合成）
 
+const SYNTH_SE_GAIN = Object.freeze({
+  affinity: 1.11,
+  affinityUp: 0.84,
+  birds: 1.39,
+  boardCommit: 1.44,
+  boardLight: 1.12,
+  boardSpark: 2.05,
+  boing: 1.29,
+  burst: 0.51,
+  cancel: 1.35,
+  card: 2.21,
+  ch1Title: 1.52,
+  click: 1.92,
+  coalPlace: 6.39,
+  coalSnip: 8.67,
+  crack: 0.81,
+  crackle: 3.09,
+  crowd: 1.36,
+  door: 2.02,
+  doorbell: 0.82,
+  drumroll: 2.28,
+  error: 1.48,
+  fanfare: 1.85,
+  foilPunch: 6.51,
+  freezeBoom: 0.85,
+  get: 1.35,
+  glitch: 3,
+  good: 1.58,
+  heartbeat: 1.12,
+  hit: 0.94,
+  hoof: 2.75,
+  introImpact: 1.14,
+  jingle: 1.52,
+  just: 0.71,
+  kujiCharge: 1.25,
+  kujiFlip: 2.57,
+  kujiImpact: 0.68,
+  kujiNote: 1.5,
+  kujiRare: 0.92,
+  mew: 1.9,
+  miss: 3,
+  money: 1.39,
+  page: 2.49,
+  parin: 0.46,
+  perfect: 1.24,
+  phone: 0.87,
+  phoneReceive: 1.63,
+  phoneSend: 1.67,
+  pon: 2.38,
+  pour: 1.06,
+  puchun: 0.45,
+  pugo: 0.65,
+  puka: 0.74,
+  purr: 5.9,
+  reelBigBonus: 1.96,
+  reelLever: 1.82,
+  reelRegBonus: 1.81,
+  reelStop: 1.69,
+  reelWin: 1.53,
+  save: 1.45,
+  select: 1.24,
+  shinkansen: 1.93,
+  shutter: 2.8,
+  slotBonus: 1.68,
+  stamp: 0.91,
+  swish: 3.11,
+  tick: 1.57,
+  train: 1.36,
+  twinkle: 0.83,
+  uiCursor: 1.92,
+  uiDecide: 1.24,
+  whoosh: 2.7,
+});
+
+const AXE_SYNTH_GAIN = Object.freeze({
+  bounce: 2.82,
+  call: 1.77,
+  cheer: 1.44,
+  cueClear: 1.77,
+  cueDrum: 1.77,
+  goalFanfare: 1.22,
+  killshot: 0.83,
+  lose: 2.68,
+  stick: 0.81,
+  stop: 1.56,
+  throw: 1.78,
+  win: 1.38,
+});
+
+// 合成音の和音や重ね音は、一つのキューとして同じ倍率で補正する。
+let synthGain = 1;
+function playSynthWithGain(level, play, ...args) {
+  if (synthGain !== 1 || level === undefined) return play(...args);
+  synthGain = level;
+  try {
+    return play(...args);
+  } finally {
+    synthGain = 1;
+  }
+}
+
 function tone({ freq = 440, to = null, type = "sine", dur = 0.12, vol = 0.25, delay = 0, attack = 0.005 }) {
   const c = ensureCtx();
   if (!c) return;
@@ -504,8 +722,8 @@ function tone({ freq = 440, to = null, type = "sine", dur = 0.12, vol = 0.25, de
   o.frequency.setValueAtTime(freq, t);
   if (to) o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + dur);
   g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(vol, t + attack);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  g.gain.linearRampToValueAtTime(vol * synthGain, t + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001 * synthGain, t + dur);
   o.connect(g).connect(seBus);
   o.start(t);
   o.stop(t + dur + 0.02);
@@ -539,8 +757,8 @@ function noise({ dur = 0.3, vol = 0.2, delay = 0, filter = 1200, q = 0.8, type =
   f.Q.value = q;
   const g = c.createGain();
   g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(vol, t + Math.min(0.04, dur / 3));
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  g.gain.linearRampToValueAtTime(vol * synthGain, t + Math.min(0.04, dur / 3));
+  g.gain.exponentialRampToValueAtTime(0.0001 * synthGain, t + dur);
   src.connect(f).connect(g).connect(seBus);
   src.start(t, offset, dur);
   return src;
@@ -607,6 +825,7 @@ function boardCrackle({ gain = .45, rate = 1, delay = 0 } = {}) {
 }
 export const SE = {
   click: () => tone({ freq: 1200, to: 900, type: "triangle", dur: 0.05, vol: 0.12 }),
+  textAdvance: () => tone({ freq: 950, to: 650, type: "triangle", dur: 0.04, vol: 0.06 }),
   select: () => { tone({ freq: 660, type: "triangle", dur: 0.08, vol: 0.18 }); tone({ freq: 990, type: "triangle", dur: 0.1, vol: 0.14, delay: 0.05 }); },
   cancel: () => tone({ freq: 500, to: 300, type: "triangle", dur: 0.12, vol: 0.15 }),
   error: () => { tone({ freq: 180, type: "square", dur: 0.12, vol: 0.1 }); tone({ freq: 150, type: "square", dur: 0.14, vol: 0.1, delay: 0.1 }); },
@@ -633,6 +852,26 @@ export const SE = {
   // ラクダレース: 自分のラクダの一完歩ごとの蹄（低く短く。速く走るほど詰まって聞こえる）。
   hoof: () => { tone({ freq: 96, to: 52, type: "sine", dur: 0.08, vol: 0.11 }); noise({ dur: 0.04, vol: 0.04, filter: 600 }); },
   hit: () => { tone({ freq: 140, to: 60, type: "sine", dur: 0.2, vol: 0.3 }); noise({ dur: 0.12, vol: 0.12, filter: 900 }); },
+  // 蒸らし専用。切断は硬く、被弾は低く、かすりは短い高音。
+  steamSlash: (hit, tier = 0) => {
+    if (!seEnabled() || rotateHeld) return;
+    noise({ dur: .10, vol: hit ? .21 : .11, filter: 1300, sweepTo: 5200, q: .72 });
+    if (!hit) return;
+    const pitch = 1720 * (1 + tier * .19);
+    tone({ freq: pitch, to: pitch * .52, type: "triangle", dur: .092, vol: .2, attack: .002 });
+    tone({ freq: pitch * 1.64, to: pitch * 1.26, dur: .13, vol: .064, delay: .012 });
+  },
+  steamHit: () => {
+    if (!seEnabled() || rotateHeld) return;
+    tone({ freq: 160, to: 56, dur: .22, vol: .34, attack: .003 });
+    tone({ freq: 410, to: 105, type: "triangle", dur: .14, vol: .13, attack: .003 });
+    noise({ dur: .095, vol: .16, filter: 720, q: .52 });
+  },
+  steamGraze: () => {
+    if (!seEnabled() || rotateHeld) return;
+    tone({ freq: 1240, to: 2040, dur: .084, vol: .095, attack: .003 });
+    tone({ freq: 2580, to: 2280, dur: .052, vol: .035, delay: .014 });
+  },
   heartbeat: () => { tone({ freq: 70, to: 45, type: "sine", dur: 0.14, vol: 0.4 }); tone({ freq: 70, to: 45, type: "sine", dur: 0.12, vol: 0.3, delay: 0.2 }); },
   tick: () => tone({ freq: 2000, type: "square", dur: 0.02, vol: 0.05 }),
   count: () => { tone({ freq: 880, type: "square", dur: 0.08, vol: 0.12 }); tone({ freq: 440, type: "sine", dur: 0.25, vol: 0.12 }); },
@@ -677,6 +916,8 @@ export const SE = {
   reelLever: () => { noise({ dur: 0.05, vol: 0.18, filter: 1800 }); tone({ freq: 220, to: 120, type: "square", dur: 0.06, vol: 0.06 }); },
   reelStop: () => { tone({ freq: 520, to: 300, type: "square", dur: 0.04, vol: 0.07 }); noise({ dur: 0.03, vol: 0.1, filter: 2600 }); },
   reelWin: () => { tone({ freq: 1175, type: "triangle", dur: 0.08, vol: 0.12 }); tone({ freq: 1568, type: "triangle", dur: 0.12, vol: 0.1, delay: 0.07 }); },
+  reelBigBonus: () => SE.fanfare(),
+  reelRegBonus: () => SE.jingle(),
   // 能力ボーナスの通知に合わせた短い上昇音。通常の通知音より控えめにする。
   slotBonus: () => [784, 1175, 1568].forEach((freq, i) => tone({ freq, type: "triangle", dur: i === 2 ? 0.18 : 0.1, vol: 0.08, delay: i * 0.07 })),
   // 心得の盤: 仮置きは短い火の音、確定は柔らかい和音。いずれもオリジナル合成音。
@@ -793,7 +1034,7 @@ export function playAxeSe(id, { scored = true, rate = 1 } = {}) {
   }
   cue?.files.forEach(loadSeBuffer);
   count.synth++;
-  axeSynth(id, { scored });
+  playSynthWithGain(AXE_SYNTH_GAIN[id], axeSynth, id, { scored });
 }
 
 // 斧投げの合成音（録音が読めるまでの代わり）。共通の音量・ミュート・非表示停止を通す。
@@ -889,6 +1130,11 @@ SE.affinityUp = () => {
   recordedVoice(file, { gain, rate: 1.5, delay: .13 });
 };
 
+for (const [id, level] of Object.entries(SYNTH_SE_GAIN)) {
+  const play = SE[id];
+  SE[id] = (...args) => playSynthWithGain(level, play, ...args);
+}
+
 export function playSe(id, ...args) {
   const key = String(id || "").replace(/_([a-z])/g, (_, c) => c.toUpperCase());
   (SE[key] || SE[id] || (() => {}))(...args);
@@ -960,8 +1206,8 @@ export function createContinueAudio({ enabled = true } = {}) {
   }
   return {
     start() { if (!alive) return; playBgm("bgm_continue_urgent"); pulse(() => { note(85, { to: 32, dur: .28, vol: .32 }); air(.26, .06, 650); }); },
-    title() { pulse(() => { note(830, { to: 380, dur: .12, type: "triangle", vol: .09 }); note(1220, { dur: .07, vol: .035 }); }); },
-    beat() { pulse(() => note(105, { to: 65, dur: .08, vol: .15 })); },
+    title() { pulse(() => { note(830, { to: 380, dur: .12, type: "triangle", vol: .16 }); note(1220, { dur: .07, vol: .062 }); }); },
+    beat() { pulse(() => note(105, { to: 65, dur: .08, vol: .19 })); },
     // 日常の会話と同じ文字送りの声。BGMは下げず、離脱時は他のSEと一緒に止める。
     voice(speaker) {
       if (!instrument()) return;
@@ -970,16 +1216,16 @@ export function createContinueAudio({ enabled = true } = {}) {
       note(f, { dur: .045, vol: speaker === "sumi" ? .09 : .06, type: "triangle" });
     },
     // 通常の刻みは毎秒BGMをduckせず、他の予約SEと同じvoicesで停止する。
-    tick() { note(1000, { dur: .04, vol: .045, type: "triangle" }); },
+    tick() { note(1000, { dur: .04, vol: .09, type: "triangle" }); },
     count(remaining) {
       pulse(() => remaining === 0 ? note(70, { to: 45, dur: .2, vol: .22 })
-        : note([990, 870, 780, 700, 620][remaining - 1], { dur: .07, vol: .13, type: "triangle" }));
+        : note([990, 870, 780, 700, 620][remaining - 1], { dur: .07, vol: .20, type: "triangle" }));
     },
     quiet() { holdMix = Math.SQRT1_2; clearTimeout(restore); mix(holdMix, 160); },
     choose(choice, effect) {
       holdMix = .5;
       clearTimeout(restore); silence(); mix(holdMix, 120);
-      if (choice === "retry") [523, 659, 784, 1047].forEach((f, i) => note(f, { dur: .15, delay: i * .075, type: "triangle", vol: .1 }));
+      if (choice === "retry") [523, 659, 784, 1047].forEach((f, i) => note(f, { dur: .15, delay: i * .075, type: "triangle", vol: .15 }));
       else { note(440, { dur: .15, vol: .08, type: "triangle" }); note(330, { dur: .2, delay: .13, vol: .07, type: "triangle" }); }
       if (effect === "pencil" || effect === "canvas") air(.18, .025, 2600);
       if (effect === "scan") note(choice === "retry" ? 600 : 800, { to: choice === "retry" ? 1500 : 250, dur: .3, vol: .025 });
