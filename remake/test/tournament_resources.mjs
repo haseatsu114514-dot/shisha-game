@@ -98,7 +98,7 @@ const saves = [], sessions = [], notices = [], played = [], stub = () => {}, ses
 const context = vm.createContext({
   state: entrant, TOURNAMENT_DAY: 14, NIGHT_EVENTS: [], SHOP_FLAVORS: ["lemon"], TONARI: "", TONARI_N: "", STAGE: "",
   syncNightQueue: stub, runNightPlan: stub, playTsumugiStory: stub, sketchScene: stub,
-  prepareFlavorStock: stub, lastNight: stub, warmCraftAssets: () => Promise.resolve([]), clearScreen: stub, initHud: stub,
+  prepareFlavorStock: stub, lastNight: stub, warmCraftAssets: () => Promise.resolve([]), warmBenchEntry: () => Promise.resolve([]), clearScreen: stub, initHud: stub,
   showHud: stub, playBgm: stub, dayCard: stub, morningMessages: () => [], deliverLimeMessage: assert.fail,
   openLime: () => assert.fail("No phone opens without cheers"),
   play: id => played.push(id),
