@@ -63,7 +63,7 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
     '../core/data.js': { makingUrl: () => '' },
     '../core/condition.js': { craftCondition: () => ({ focus: 1 }) },
     './steam-slash.js': { buildSharkFx: () => {throw Error('unlearned shark');}, sharkPulseTouchesBullet:()=>false, SLASH_ART: '', SLASH_RECHARGE_SECONDS: 1, slashProfile: () => ({ reach: 1, recharge: 1, tier: 1 }), slashAngle: noop, slashTouchesBullet: noop, buildSlashFx: noop, buildWordCutFx: noop },
-    './steam-heart.js': { HEART_SIZE: 28, heartHitRadius: () => 5, heartTouchesBullet: () => false },
+    './steam-heart.js': { HEART_SIZE: 28, heartHitRadius: () => 5, heartTouchesBullet: () => false, completeBulletGraze: () => false },
     // 難度表と心の状態は DOM を持たない純関数なので実物を使う（#2519）。
     './steam-patterns.js': { ...patterns },
     './steam-mind.js': { ...mind },

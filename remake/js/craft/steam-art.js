@@ -78,7 +78,7 @@ export function buildSteamWorld(width, height, initialLevel = "steady") {
   const random = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
   const motes = Array.from({ length: 52 }, () => ({ x: random() * width, y: random() * height, r: .5 + random() * 1.3, p: random() * 6.28 }));
   let lastDraw = -Infinity, burst = null;
-  const draw = (time, hx, hy, bullets = [], warning = null, level = "steady") => {
+  const draw = (time, hx, hy, bullets = [], warning = null, level = "steady", graze = null) => {
     if (!ctx || time - lastDraw < .032) return;
     lastDraw = time;
     canvas.dataset.frame = time.toFixed(2);
@@ -120,6 +120,23 @@ export function buildSteamWorld(width, height, initialLevel = "steady") {
       ctx.beginPath(); ctx.moveTo(x - dx, y - dy); ctx.lineTo(x, y); ctx.stroke();
     }
     if (warning) drawWaveWarning(ctx, warning, width, height);
+    if (graze && time - graze.time < .3) {
+      const progress = (time - graze.time) / .3;
+      const radius = 16 + (reduced ? 0 : progress * 11);
+      const { angle } = graze;
+      ctx.save();
+      ctx.globalAlpha = reduced ? .8 : 1 - progress;
+      ctx.strokeStyle = "#a5fff2"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(hx, hy, radius, angle - .83, angle + .83); ctx.stroke();
+      ctx.fillStyle = "#f2fffa";
+      for (let i = -1; i <= 1; i++) {
+        const direction = angle + i * .42, distance = radius + 4 + (i === 0 ? 4 : 0);
+        ctx.beginPath();
+        ctx.arc(hx + Math.cos(direction) * distance, hy + Math.sin(direction) * distance, i === 0 ? 2 : 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
     if (burst) {
       const p = clamp((time - burst.time) / .85, 0, 1);
       for (const particle of burst.particles) {

@@ -23,7 +23,7 @@ import { makingUrl } from "../core/data.js";
 import { buildMentalTrace } from "./mental.js";
 import { craftCondition } from "../core/condition.js";
 import { SLASH_ART, SLASH_RECHARGE_SECONDS, slashProfile, slashAngle, slashTouchesBullet, buildSlashFx, buildWordCutFx, buildSharkFx, sharkPulseTouchesBullet } from "./steam-slash.js";
-import { HEART_SIZE, heartHitRadius, heartTouchesBullet } from "./steam-heart.js";
+import { HEART_SIZE, heartHitRadius, heartTouchesBullet, completeBulletGraze } from "./steam-heart.js";
 import { STEAM_STAGES, steamStageOf, steamTableFor, steamPace, createWaveSequence, planWave, waveBullets, waveDriftOffset } from "./steam-patterns.js";
 import { MIND_LEVELS } from "./steam-mind.js";
 import { effectVisible, effectBadge, effectLine } from "./effect-visual.js";
@@ -37,6 +37,7 @@ export const DODGE_WORDS = [
   "熱、強すぎないかな", "煙、ちゃんと出るかな", "さっきの手順、大丈夫か", "吸い出しで崩したくない",
 ];
 const OBJECTS = ["coal", "orb", "orb", "smoke"];
+const GRAZE_CUE_INTERVAL = .16;
 
 // SF63: 一度に1回分を持ち、使用後8秒でリチャージ。根性は範囲と回復に効く。
 export const REFRESH_RECHARGE_SECONDS = 8;
@@ -167,7 +168,7 @@ export async function runSteamDodge(cs) {
   let warmingUp = false;
   let running = false, precise = false, time = 0, nextSpawn = 0.8, nextWave = firstWave;
   let peakMind = initialMind, clearSeconds = 0;
-  let warning = null, spawnCount = 0, raf = 0;
+  let warning = null, grazeCue = null, spawnCount = 0, raf = 0;
   const bullets = [], keysDown = new Set();
   const transients = [];
   const input = new AbortController();
@@ -343,8 +344,8 @@ export async function runSteamDodge(cs) {
       box.append(impact); transients.push({ node: impact, until: time + .42 });
     }
     slashBtn.classList.remove("striking"); void slashBtn.offsetWidth; slashBtn.classList.add("striking");
-    if (hit) SE.just();
-    SE.whoosh(); slashLabel();
+    SE.steamSlash(hit, after.tier);
+    slashLabel();
   };
   listen(slashBtn, "pointerdown", e => { e.preventDefault(); slash(); });
   listen(slashBtn, "click", e => { if (e.detail === 0) slash(); });
@@ -506,6 +507,7 @@ export async function runSteamDodge(cs) {
         if (box.classList.contains?.("afterglow") !== afterglow) box.classList.toggle("afterglow",afterglow);
         setData(box, "bulletSpeed", afterglow ? SKILL_TUNING.afterglowSpeed : 1);
         const bulletDt = dt * (afterglow ? SKILL_TUNING.afterglowSpeed : 1);
+        let grazedBullet;
         for (let i = bullets.length - 1; i >= 0; i--) {
           const b = bullets[i];
           let dx = b.vx * bulletDt, dy = b.vy * bulletDt;
@@ -527,13 +529,21 @@ export async function runSteamDodge(cs) {
             setPlayerMental(cs, cs.dragonCalm ? mental.update(time, hits) : mental.hit(time, hits)); // 龍の煙(M-S7)は蒸らし中の動揺を抑える
             reactAudience(cs, "miss");
             heart.classList.remove("hit"); void heart.offsetWidth; heart.classList.add("hit");
-            SE.hit(); shake(box, 180);
+            SE.steamHit(); shake(box, 180);
             b.node.remove(); bullets.splice(i, 1); continue;
           }
+          if (completeBulletGraze(b, hx, hy, hitR, inv > 0)) grazedBullet = b;
           if ((b.x + b.w < -60 && b.vx <= 0) || (b.x > W + 60 && b.vx >= 0)
             || (b.y + b.h < -60 && b.vy <= 0) || (b.y > H + 60 && b.vy >= 0)) {
             b.node.remove(); bullets.splice(i, 1);
           }
+        }
+        // 同じフレームの被弾を優先し、密集した弾のかすり音は一度にまとめる。
+        if (!inv && grazedBullet && time - (grazeCue?.time ?? -Infinity) >= GRAZE_CUE_INTERVAL) {
+          const dx = clamp(hx, grazedBullet.x, grazedBullet.x + grazedBullet.w) - hx;
+          const dy = clamp(hy, grazedBullet.y, grazedBullet.y + grazedBullet.h) - hy;
+          grazeCue = { time, angle: Math.atan2(dy, dx) };
+          SE.steamGraze();
         }
         if (portrait) box.style.setProperty("--steam-left", Math.max(0, 1 - time / dur).toFixed(3));
         clock.update(Math.max(0, Math.ceil((dur - time) * seconds / dur)));
@@ -541,7 +551,7 @@ export async function runSteamDodge(cs) {
         setPlayerMental(cs, level); setData(box, "mental", level);
         if (MIND_LEVELS.indexOf(level) > MIND_LEVELS.indexOf(peakMind)) peakMind = level;
         if (level === "clear") clearSeconds += dt;
-        world.draw(time, hx, hy, bullets, warning && time < warning.due ? warning : null, level);
+        world.draw(time, hx, hy, bullets, warning && time < warning.due ? warning : null, level, inv ? null : grazeCue);
         for (let i = transients.length - 1; i >= 0; i--) {
           if (time >= transients[i].until) { transients[i].node.remove(); transients.splice(i, 1); }
         }
