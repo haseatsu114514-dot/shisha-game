@@ -30,7 +30,7 @@ import { renewalCraft } from "../core/craft-version.js";
 import { assistEffect } from "./retry-assist-level.js";
 import { DRAW_MS, animateDraw } from "./pull-draw.js";
 import { impact, exhale, smokeRing } from "./fx.js";
-import { mixColor, PULL_DIAL_CELLS, pullHeatGradient, pullRainbowGradient, pullPlatinumSectors, pullTargetStar } from "./art.js";
+import { mixColor, PULL_DIAL_CELLS, pullHeatGradient, pullRainbowGradient, pullRainbowStars, pullPlatinumSectors } from "./art.js";
 import { ensureFlavorLife, applyLeafDamage, leafDamagePerPull, leafDamageRatio, leafStopDrift } from "./flavor-life.js";
 import { coalCount } from "./coals.js";
 import { makerMixProfile, nearRainbowSide } from "./temperature-model.js";
@@ -98,7 +98,8 @@ const pullCells = Array.from({ length: PULL_DIAL_CELLS }, (_, i) => ({
 const cellAt = at => pullCells[clamp(Math.floor(at * PULL_DIAL_CELLS), 0, PULL_DIAL_CELLS - 1)];
 const cellBoundary = at => Math.round(at * PULL_DIAL_CELLS) / PULL_DIAL_CELLS;
 const RAINBOW_MISS_MARGIN = .003;
-const WIDE_RAINBOW_RATIO = .45;
+// 温度計の全長の5%を、吸い出しの虹1目盛りの基準にする。
+const RAINBOW_TEMPERATURE_PER_CELL = .05;
 let dials = 0;
 export { LEAF_MAX } from "./flavor-life.js";
 /**
@@ -526,32 +527,33 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const isJust = at >= from && at <= to;
     return { z, isJust, delta: pullDelta(z, at, isJust) };
   };
-  function rainbowTargetAt(start, targetBands, moves) {
+  function rainbowTargetAt(start, targetBands, moves, displayedBands = targetBands) {
     const [low, high] = targetBands.rainbow, target = (low + high) / 2;
-    const gapAt = index => {
-      const move = moves[index];
-      if (!move) return Infinity;
-      const { cell, heat } = move;
+    // 幅は今の温度計に揃える。届くかどうかは一口後の葉の傷みも含めて判定する。
+    const [shownLow, shownHigh] = displayedBands.rainbow;
+    const wantsPair = Math.round((shownHigh - shownLow) / RAINBOW_TEMPERATURE_PER_CELL) >= 2;
+    const gapAt = ({ cell, heat }) => {
       const temp = clamp(start + heat, 0, 1);
       if (isBurnt(temp) || !isRainbowTemperature(temp, targetBands)) return Infinity;
       if (cell.center === .5) return -1;
       // 同じように虹へ届くなら、白金を両隣に置ける内側の目盛りを選ぶ。
       return Math.abs(temp - target) + (cell.from === 0 || cell.to === 1 ? 1 : 0);
     };
-    let best = -1, gap = Infinity;
+    let best = -1, bestGap = Infinity;
+    let pairStart = -1, bestPairGap = Infinity, previousGap = Infinity;
     for (let i = 0; i < moves.length; i++) {
-      const distance = gapAt(i);
-      if (distance < gap) { best = i; gap = distance; }
-      if (gap === -1) break;
+      const gap = gapAt(moves[i]);
+      if (gap < bestGap) { best = i; bestGap = gap; }
+      if (!wantsPair && gap === -1) return moves[i].cell;
+      // 2目盛りとも実際に虹へ届く組のうち、キープか理想の温度に近い組を選ぶ。
+      const pairGap = previousGap + gap;
+      if (wantsPair && pairGap < bestPairGap) { pairStart = i - 1; bestPairGap = pairGap; }
+      previousGap = gap;
     }
-    if (best < 0) return null;
-    const { cell } = moves[best];
-    // 虹が広い配合だけ、隣の目盛りでも実際に届くなら丸ごと1目盛り足す。
-    if (high - low < (targetBands.ideal[1] - targetBands.ideal[0]) * WIDE_RAINBOW_RATIO) return cell;
-    const left = gapAt(best - 1), right = gapAt(best + 1);
-    if (left < Infinity && left <= right) return { ...cell, from: moves[best - 1].cell.from };
-    if (right < Infinity) return { ...cell, to: moves[best + 1].cell.to };
-    return cell;
+    if (pairStart < 0) return moves[best]?.cell ?? null;
+    const left = moves[pairStart], right = moves[pairStart + 1];
+    const center = (gapAt(left) <= gapAt(right) ? left : right).cell.center;
+    return { from: left.cell.from, to: right.cell.to, center };
   }
   const cellMoves = () => pullCells.map(cell => ({ cell, heat: pullHeat(actionAt(cell.center).delta) }));
   function nextPullBands() {
@@ -584,20 +586,19 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const nextBands = ready ? nextPullBands() : null;
     guidanceBands = nextBands;
     const moves = nextBands ? cellMoves() : [];
-    rainbowStop = nextBands ? rainbowTargetAt(coreTemp, nextBands, moves) : null;
+    rainbowStop = nextBands ? rainbowTargetAt(coreTemp, nextBands, moves, bands) : null;
     const platinumStops = nextBands ? platinumCellsAt(nextBands, moves) : [];
     const rainbow = rainbowStop ? [rainbowStop.from, rainbowStop.to] : null;
     const point = at => dialCoords(at, (DIAL.r0 + DIAL.r1) / 2);
     let guide = pullPlatinumSectors(platinumStops, rainbow, rainbowId, point, dialSector);
-    if (rainbowStop) {
-      const { from, to, center } = rainbowStop;
+    if (rainbow) {
+      const [from, to] = rainbow;
       guide += `<defs>${pullRainbowGradient(rainbowId, [point(from), point(to)])}</defs>
         <path fill="url(#${rainbowId})" d="${dialSector(from, to)}"/>
-        <g transform="translate(${point(center).join(" ")}) scale(1.6)">${pullTargetStar}</g>`;
+        ${pullRainbowStars(rainbow, at => point(at).join(" "), 1.4)}`;
     }
     rainbowAim.innerHTML = guide;
     setData(dial, "rainbowStops", rainbow ? JSON.stringify([rainbow]) : "");
-    setData(dial, "rainbowCenter", rainbowStop?.center ?? "");
     setData(dial, "platinumStops", platinumStops.length ? JSON.stringify(platinumStops) : "");
     setData(dial, "rainbowTip", rainbow ? isRainbowTemperature(T, bands) ? "虹をキープ" : "虹を狙え" : platinumStops.length ? "虹まであと少し" : "");
     setAttr(dial, "aria-label", "吸い出しのメーター" + (rainbow ? "。虹色の目盛りで針を止めると虹に届く" : "")
