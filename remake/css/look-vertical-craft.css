@@ -45,9 +45,7 @@
 .vtc-rank-light[data-grade="C"] { --ceiling: #ffb77980; }
 .vtc-rank-light[data-grade="B"] { --ceiling: #ffb26b94; --wall: #67bdb97a; }
 .vtc-rank-light[data-grade="A"] { --ceiling: #ffaf7b9e; --wall: #c78ce58c; --shaft: #ffddbc52; }
-.vtc-rank-light[data-grade="S"] { --ceiling: #ff977fb0; --wall: #ac78e5a1; --shaft: #ffe4c16b; }
-.vtc-rank-light[data-grade="SS"] { --ceiling: #ffc379bc; --wall: #b886eea8; --shaft: #ffdfa27a; --reflection: #ffbd675c; }
-.vtc-rank-light[data-grade="SSS"] { --ceiling: #ffdb91cc; --wall: #e08db6b5; --shaft: #fff0bc91; --reflection: #ffd87580; }
+.vtc-rank-light[data-grade="S"] { --ceiling: #ff7158bf; --wall: #bd365d8a; --shaft: #ff986585; }
 /* 目盛り・針・注記の背後には光を足さず、左へ滑らかにつなぐ。 */
 .vtc:has(> .vtc-thermo:not([hidden])) .vtc-rank-light {
   mask-image: linear-gradient(to right, #000 calc(100% - 15 * var(--u)), transparent calc(100% - 9 * var(--u)));
@@ -57,25 +55,52 @@
   background:
     radial-gradient(ellipse 62% 39% at 43% 4%, var(--ceiling), transparent),
     conic-gradient(from 138deg at 54% -12%, transparent, var(--shaft) 11deg, transparent 23deg 41deg, var(--shaft) 48deg, transparent 56deg),
-    radial-gradient(ellipse 51% 46% at 62% 46%, var(--wall), transparent),
-    radial-gradient(ellipse 46% 13% at 42% 80%, var(--reflection, transparent), transparent);
+    radial-gradient(ellipse 51% 46% at 62% 46%, var(--wall), transparent);
 }
-.vtc-rank-light:is([data-grade="S"], [data-grade="SS"], [data-grade="SSS"])::after {
-  background-image: radial-gradient(circle at 21% 17%, #ffe5bcbd 1px, transparent 2px),
-    radial-gradient(circle at 73% 54%, #ffddbba6 1.2px, transparent 2px),
-    radial-gradient(circle at 40% 88%, #fff3cc80 .8px, transparent 1.6px);
-  background-size: 49% var(--spacing, 62%);
-  mask-image: radial-gradient(ellipse 58% 53% at 48% 42%, #000 25%, transparent);
+/* S は珊瑚色に舞う火の粉、SS は奥を横切る二層の薄煙。 */
+.vtc-rank-light[data-grade="S"]::after {
+  background-image: radial-gradient(ellipse 1.2px 3px at 23% 17%, #ffcf94 30%, transparent),
+    radial-gradient(ellipse 1.5px 2px at 68% 63%, #ff9878 40%, transparent),
+    radial-gradient(circle at 43% 85%, #ffdc9399 1px, transparent 2px);
+  background-size: 41% 37%;
+  mask-image: radial-gradient(ellipse 62% 59% at 48% 33%, #000 33%, transparent);
 }
-.vtc-rank-light[data-grade="SS"] { --spacing: 45%; }
-.vtc-rank-light[data-grade="SSS"] { --spacing: 32%; }
+.vtc-rank-light[data-grade="SS"]::before {
+  background: radial-gradient(ellipse 65% 26% at 34% 7%, #54e1d495, transparent),
+    radial-gradient(ellipse 56% 52% at 67% 34%, #4965c5a6, transparent);
+}
+.vtc-rank-light[data-grade="SS"]::after {
+  background: radial-gradient(ellipse 59% 18% at 6% 30%, transparent 62%, #48b6d24d 76%, #b2ffe7ab 88%, transparent),
+    radial-gradient(ellipse 65% 17% at 90% 0%, transparent 50%, #5fc7e264 75%, #8df7da80 89%, transparent);
+}
+/* SSS は金と藤色の弧を別々に揺らす。星粒は藤色の層と一緒に描く。 */
+.vtc-rank-light[data-grade="SSS"]::before {
+  background: radial-gradient(ellipse 74% 36% at 20% -15%, transparent 79%, #ffa96650 84%, #ffe39fc9 92%, #fff3cfed 94%, #ffce8c7a 96%, transparent),
+    radial-gradient(ellipse 48% 25% at 42% 14%, #ffbc6880, transparent 84%),
+    radial-gradient(ellipse 80% 40% at 36% 12%, #583564a8, transparent),
+    radial-gradient(ellipse 54% 17% at 51% 79%, #efb9688c, transparent);
+}
+.vtc-rank-light[data-grade="SSS"]::after {
+  background: radial-gradient(ellipse 62% 30% at 76% -4%, transparent 65%, #debaec44 74%, #9b80e889 80%, #f7e0ffbf 83%, #ffaedb55 86%, transparent 94%),
+    radial-gradient(circle at 21% 17%, #ffe5bcdb 1px, transparent 2px) 6% 8% / 29% 24%,
+    radial-gradient(circle at 73% 54%, #ffddbbbf 1.3px, transparent 2.4px) 0 0 / 35% 29%;
+  mask-image: radial-gradient(ellipse 86% 72% at 49% 15%, #000 42%, transparent);
+}
 @media (prefers-reduced-motion: no-preference) {
   .vtc-rank-light::before { animation: vtc-wall-light 6s ease-in-out infinite alternate; }
-  .vtc-rank-light:is([data-grade="S"], [data-grade="SS"], [data-grade="SSS"])::after { animation: vtc-rank-dust 5s ease-in-out infinite alternate; }
+  .vtc-rank-light[data-grade="S"]::after { animation: vtc-embers 5s linear infinite; }
+  .vtc-rank-light[data-grade="SS"]::after { animation: vtc-mist 7s ease-in-out infinite alternate; }
+  .vtc-rank-light[data-grade="SSS"]::after { animation: vtc-lilac-arc 5s ease-in-out infinite alternate; }
   .vtc-rank-light[data-grade="SSS"] { animation: vtc-gold-rise .5s ease-out; }
 }
 @keyframes vtc-wall-light { from { opacity: .65; transform: translate(-1%, -1%); } to { opacity: 1; transform: translate(1%, 1%); } }
-@keyframes vtc-rank-dust { from { opacity: .55; transform: translate(-1%, 2%); } to { opacity: .95; transform: translate(1%, -2%); } }
+@keyframes vtc-embers {
+  from { opacity: 0; transform: translate(-1%, 4%); }
+  25%, 75% { opacity: .9; }
+  to { opacity: 0; transform: translate(1%, -4%); }
+}
+@keyframes vtc-mist { from { opacity: .65; transform: translateX(-4%); } to { opacity: 1; transform: translateX(4%); } }
+@keyframes vtc-lilac-arc { from { opacity: .8; transform: translate(2%, 1%); } to { opacity: 1; transform: translate(-2%, -1%); } }
 @keyframes vtc-gold-rise { from { opacity: .45; transform: translateY(5%); } to { opacity: 1; transform: none; } }
 
 /* 工程の並び（絵記号だけ。今の工程は少し大きい光る丸・VPL31） */
