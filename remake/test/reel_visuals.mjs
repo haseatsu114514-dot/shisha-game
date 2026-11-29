@@ -25,13 +25,16 @@ async function waitFor(predicate, ms = 10000) {
   }
 }
 const pos = (node, cell) => new DOMMatrixReadOnly(getComputedStyle(node).transform).m42 / cell;
+const smallReels = () => [...document.querySelectorAll(".rw-strip")];
+const symbolAt = (strip, row = 0, cell = 26) =>
+  strip.children[1 + row - Math.round(pos(strip, cell))]?.firstElementChild;
 
 async function runCase(role, variant, remount = false) {
   output.textContent = `検証中: ${role} / ${variant}`;
   const rewardBefore = JSON.stringify({ stats: state.stats, count: state.reel.count });
   force(role, variant);
   await waitFor(() => document.querySelector(".rc-board"));
-  let frames = 0, rightOnly = 0, slowing = 0, remounted = false;
+  let frames = 0, rightOnly = 0, slowing = 0, remounted = false, diagonalLit = false;
   const slowPositions = new Set();
   const frameTimes = [];
   while (document.querySelector(".rc-board")) {
@@ -40,6 +43,11 @@ async function runCase(role, variant, remount = false) {
     const large = [...document.querySelectorAll(".rc-strip")];
     if (!large.length) break;
     const mini = [...document.querySelectorAll(".rw-strip")];
+    const diagonal = document.querySelector(".rc-board.done.diagonal .rc-diagonal-line");
+    if (diagonal) {
+      diagonalLit = Number(getComputedStyle(diagonal).opacity) > 0;
+      check(large.every((strip, i) => symbolAt(strip, 1 - i, 66)?.classList.contains("sym-seven")), "斜めラインに7が揃っていない");
+    }
     check(mini.length === 3, "小筐体のリールが足りない");
     for (let i = 0; i < 3; i++) {
       check(Math.abs(pos(large[i], 66) - pos(mini[i], 26)) < 0.025,
@@ -72,13 +80,61 @@ async function runCase(role, variant, remount = false) {
   check(!document.querySelector(".rw-strip.mirrored"), "演出終了後に同期処理が残っている");
   const right = core.STRIPS[2];
   const sevenBar = right.findIndex((symbol, i) => symbol === "seven" && right[(i + 1) % right.length] === "bar");
-  const expected = [core.STRIPS[0].indexOf("seven"), core.STRIPS[1].indexOf("seven"), sevenBar + (role === "reg" ? 1 : 0)];
+  if (variant === "diagonal") check(diagonalLit, "斜めの入賞ラインが光らない");
+  const expected = variant === "diagonal" ? [core.STRIPS[0].length - 1, 0, sevenBar + 1]
+    : [core.STRIPS[0].indexOf("seven"), core.STRIPS[1].indexOf("seven"), sevenBar + (role === "reg" ? 1 : 0)];
   [...document.querySelectorAll(".rw-strip")].forEach((node, i) => {
     check(Math.abs(pos(node, 26) + expected[i] + core.STRIPS[i].length - 1) < 0.025,
       `${role}/${variant}: 小筐体の最終出目が7・7・${role === "reg" ? "BAR" : "7"}になっていない`);
   });
   check(JSON.stringify({ stats: state.stats, count: state.reel.count }) === rewardBefore, "表示テストで報酬または回転数が変わった");
   console.log(`[reel-visuals] PASS ${role}/${variant}: ${frames} frames, right-only ${rightOnly}, slow ${slowing}, rafFps ${rafFps.toFixed(1)}, slowPositions ${slowPositions.size}, warns ${reelWarns.length}${remount ? ', remount' : ''}`);
+}
+
+async function runReverseCase() {
+  output.textContent = "検証中: フリーズ後の逆回転";
+  force("big", "reverse");
+  await waitFor(() => document.querySelector(".reel-widget.reels-locked"));
+  const frozen = smallReels().map(strip => pos(strip, 26));
+  await sleep(170);
+  check(smallReels().every((strip, i) => pos(strip, 26) === frozen[i]), "逆回転の前にリールが静止しない");
+  await waitFor(() => document.querySelector(".reel-widget.reverse-spin"));
+  const animations = smallReels().map(strip => strip.getAnimations()[0]);
+  const delays = new Set(animations.map(animation => animation.effect.getTiming().delay));
+  check(delays.size === 3, "逆回転が3本同時に始まる");
+  for (const { effect } of animations) {
+    const frames = effect.getKeyframes();
+    check(effect.getTiming().duration >= 2000, "逆回転が速すぎる");
+    check(frames.some((frame, i) => i && frame.transform === frames[i - 1].transform), "逆回転の途中に静止する間がない");
+  }
+  await sleep(720);
+  check(smallReels().every((strip, i) => pos(strip, 26) < frozen[i]), "リールが逆向きに進まない");
+  await waitFor(() => document.querySelector(".rc-board.done.landed"));
+  check(!document.querySelector(".rc-strip.spinning"), "逆回転で揃えた後に再び回している");
+  check(smallReels().every(strip => symbolAt(strip)?.classList.contains("sym-seven")), "逆回転の最終出目に7が揃わない");
+  await waitFor(() => !document.querySelector(".rc-board"));
+  console.log("[reel-visuals] PASS reverse: frozen, staggered backwards with holds, then 777");
+}
+
+async function runLockCase(press) {
+  output.textContent = `検証中: 第一停止 ${press ? "入力" : "自動"}`;
+  force("big", "lock");
+  const button = document.querySelector('[data-test="pakki-first-stop"]');
+  check(button, "第一停止ボタンがない");
+  if (press) button.click();
+  await waitFor(() => document.querySelector(".reel-widget.reels-locked"), press ? 1000 : 3000);
+  check(!button.isConnected && !document.querySelector(".rw-strip.spinning"), "ロック中にリールが動く");
+  const frozen = smallReels().map(strip => pos(strip, 26));
+  check(smallReels().slice(0, 2).every(strip => symbolAt(strip)?.classList.contains("sym-seven")), "第一停止から7がテンパイしない");
+  await sleep(400);
+  check(smallReels().every((strip, i) => pos(strip, 26) === frozen[i]) && !document.querySelector(".rw-lamp.lit"), "停止が続く前に告知された");
+  await waitFor(() => document.querySelector(".rw-lamp.lit"));
+  await waitFor(() => document.querySelector(".rc-board.locked"));
+  check(document.querySelectorAll(".rc-strip.spinning").length === 1, "解除後に左・中まで回り直した");
+  await waitFor(() => document.querySelector(".rc-board.done.locked"));
+  check(smallReels().every(strip => symbolAt(strip)?.classList.contains("sym-seven")), "ロック解除後に7が揃わない");
+  await waitFor(() => !document.querySelector(".rc-board"));
+  console.log(`[reel-visuals] PASS reel lock: ${press ? "manual" : "automatic"} stop, then 777`);
 }
 
 function colorPreview() {
@@ -116,6 +172,10 @@ try {
   for (const [role, variant] of [["big", "before"], ["big", "after"], ["reg", "before"], ["reg", "after"]]) {
     await runCase(role, variant, role === "reg" && variant === "after");
   }
+  await runCase("big", "diagonal");
+  await runReverseCase();
+  await runLockCase(true);
+  await runLockCase(false);
   // 通常回転に戻ったあとにミラー用のCSS・補間設定が残らないことも確認。
   force("miss");
   await nextFrame();
