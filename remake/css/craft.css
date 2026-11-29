@@ -479,20 +479,15 @@
 .coal-sprite { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%) rotate(var(--coal-angle, 0deg)); transform-origin: center bottom; pointer-events: none; }
 .coal-sprite > .art { position: absolute; left: 0; bottom: 0; pointer-events: none; image-rendering: auto; }
 .c-red { opacity: var(--red, 0); }
-.c-hot { opacity: var(--hot, 0); filter: brightness(1.14) saturate(.9); }
+.c-hot { opacity: var(--hot, 0); filter: brightness(1.10); }
 .c-ash { opacity: var(--ash, 0); filter: grayscale(.95) brightness(.8); }
 .coal-corners { position: absolute; inset: 0; border: 2px solid #ddd7c077; border-radius: 5px; pointer-events: none; mask-image: linear-gradient(#000 0 15px, transparent 15px calc(100% - 15px), #000 calc(100% - 15px)), linear-gradient(90deg, #000 0 15px, transparent 15px calc(100% - 15px), #000 calc(100% - 15px)); mask-composite: intersect; }
-.c-core { position: absolute; left: 50%; top: 44%; width: 32px; height: 32px; margin: -16px; border-radius: 50%; opacity: 0; background: radial-gradient(circle, #fff 0 35%, #fff9d9 55%, #ffe6a600 100%); box-shadow: 0 0 6px 5px #fffde7, 0 0 18px 12px #ffe3aaee, 0 0 34px 18px #ff8a45bb; pointer-events: none; }
-.coal.pikan .coal-corners, .coal:focus-visible .coal-corners { border-color: #fff3bf; filter: drop-shadow(0 0 7px #ffb45c); }
-.coal.pikan .c-core { opacity: 1; }
-.coal.pikan .c-hot { opacity: 1; filter: brightness(2.2) saturate(.75) drop-shadow(0 0 10px #ffe1a0); }
-.coal.pikan .coal-corners { filter: drop-shadow(0 0 9px #ff8e47); animation: heat-ready .35s ease-in-out infinite alternate; }
-@keyframes heat-ready { to { opacity: .35; } }
-.coal.soon .coal-corners { border-color: #e6a160; }
-.heat.insight-visible .coal.soon .coal-corners { border-color: var(--stat-insight); box-shadow: 0 0 12px var(--stat-insight); animation: insight-soon .5s ease-in-out infinite alternate; }
+.coal.pikan .coal-corners { border-color: #fff3bf; filter: drop-shadow(0 0 7px #ffb45c); }
+.coal.pikan .coal-sprite { filter: drop-shadow(0 0 6px #fff0bfbf); }
+.coal.pikan .coal-corners { animation: heat-ready .35s ease-in-out infinite alternate; }
+@keyframes heat-ready { to { opacity: .55; } }
 .coal .effect-insight { display: none; position: absolute; right: -15px; top: -12px; }
 .coal.soon .effect-insight { display: inline-grid; }
-@keyframes insight-soon { to { opacity: .55; } }
 .coal:focus-visible { outline: 2px solid #fff0bf; outline-offset: 4px; border-radius: 5px; }
 .coal.picked { opacity: 0; pointer-events: none; }
 .heat-info { position: relative; margin-top: 0; padding: 12px 12px 8px; border: 1.5px solid #e5d598; border-radius: 18px; background: linear-gradient(145deg, #100b0eea, #1b100dec); box-shadow: 0 10px 25px #0005; font-variant-numeric: tabular-nums; }
@@ -506,7 +501,6 @@
 .coal-carrier-coals { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
 .coal-stored { position: absolute; width: 35px; height: 40px; transform: translate(-50%, -100%); animation: coal-stored-in .2s ease-out; }
 .coal-stored .coal-sprite { transform-origin: center bottom; }
-.coal-stored .c-core { display: none; }
 @keyframes coal-stored-in { from { opacity: 0; translate: 0 -7px; } to { opacity: 1; translate: 0 0; } }
 .heat-feedback { position: relative; height: 45px; display: flex; align-items: center; justify-content: center; gap: 7px; pointer-events: none; color: #f3d68b; white-space: nowrap; }
 .heat-feedback .stamp { position: static; font-size: 16px; letter-spacing: .02em; line-height: 1.2; animation: none; text-shadow: 0 0 4px #000; transform: none; }
@@ -526,7 +520,7 @@
 .heat-compact .heat-feedback { height: 44px; flex-direction: column; gap: 2px; }
 .heat-compact .heat-feedback .stamp { font-size: 14px; }
 .heat-compact .heat-error { font-size: 14px; line-height: 1.2; padding-left: 0; border-left: 0; }
-@media (prefers-reduced-motion: reduce) { .coal, .coal-stored, .coal.pikan .coal-corners { transition: none; animation: none; } .coal.pikan .c-core { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .coal, .coal-stored, .coal.pikan .coal-corners { transition: none; animation: none; } }
 
 /* キッチンタイマー：液晶と四つのボタンを重ね、下に時間のプリセットを並べる。 */
 .steam-timer { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; height: 100%; padding-bottom: 24px; }
@@ -1476,16 +1470,13 @@ html .bench[data-mode] .pull-tag.focus[data-tone="rush"] { color: #ffd2b8; borde
   .pull-play[data-stopped] .pg-needle, .pull-play[data-stopped] .pg-just { animation: none !important; }
 }
 
-/* ---------- CRN09: 取り頃の窓が開く直前の構え（一度だけ瞬く） ---------- */
-.coal.ready-cue .coal-corners { animation: coal-ready-cue .3s ease-out 1; }
-@keyframes coal-ready-cue { 0% { border-color: #fff3bf; filter: drop-shadow(0 0 5px #ffb45c); } 100% { filter: none; } }
 /* 炭焼きの判定文字も、出た瞬間だけ明るく光らせる（大きさと場所は変えない。札の幅に収まったまま） */
 .heat-feedback .stamp { animation: heat-stamp-in .22s ease-out !important; }
 @keyframes heat-stamp-in { from { filter: brightness(2.2) drop-shadow(0 0 6px #ffd27a); } }
-@media (prefers-reduced-motion: reduce) { .coal.ready-cue .coal-corners, .heat-feedback .stamp { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .heat-feedback .stamp { animation: none !important; } }
 
 /* ---------- 桜井版（リニューアル前の作業台・CRN16）: 作業台の data-craft-version="sakurai" で、リニューアルの見た目を前に戻す ----------
-   穴の大きさと縁（CRN05）・炭の判定文字の光り（CRN09）。吸い出しの光り・行き先・弧、穴のそばの判定、炭の構えは、桜井版では JS が出さない。
+   穴の大きさと縁（CRN05）・炭の判定文字の光り（CRN09）。吸い出しの光り・行き先・弧、穴のそばの判定は、桜井版では JS が出さない。
    片方の版に決めたら、このまとまりごと消す（リニューアルを残すとき）か、上のリニューアルの規則を前の値へ戻す（桜井版を残すとき）。 */
 .bench[data-craft-version="sakurai"] .foil-hole { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; background: radial-gradient(ellipse at 65% 25%, #060509 45%, #34313a 75%, #89828b); box-shadow: -1px 1px 1px 1px #f6f0debd, 1px -1px 2px 2px #332f386b; animation: hole-pop-classic .2s var(--ease-out); }
 .bench[data-craft-version="sakurai"] .foil-hole::after { top: 4px; }
