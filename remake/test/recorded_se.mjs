@@ -85,6 +85,15 @@ for (const [id, file, gain] of [
   assert.equal(source.destination.gain.value, gain, id);
   assert(loaded.requests.includes(`../assets/audio/se/${file}`), id);
 }
+// 巻頭詩では通常のUI音を抑える間も、手動の送り音は鳴る。
+const restorePoemAudio = loaded.audio.silenceBgm({ ui: true });
+const beforeTextAdvance = loaded.sources.length;
+loaded.audio.SE.textAdvance();
+loaded.audio.SE.textAdvance();
+assert.equal(loaded.sources.length, beforeTextAdvance + 1, "rapid text advance cues do not overlap");
+assert.equal(loaded.sources.at(-1).buffer.file, "text_advance.wav");
+assert.equal(loaded.sources.at(-1).destination.gain.value, .09);
+restorePoemAudio();
 for (const id of ["click", "select", "cancel", "whoosh", "jingle", "card", "phone", "doorbell", "coalSnip", "coalPlace", "foilPunch", "bubbling"]) loaded.audio.SE[id]();
 assert.equal(loaded.oscillators(), 0, "loaded effects use decoded recordings");
 assert(loaded.sources.every(source => source.buffer.file), "all effect files are present");

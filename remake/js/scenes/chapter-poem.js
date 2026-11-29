@@ -5,7 +5,7 @@
 //        絵の指定が無い・壊れていて読めない詩だけは、詩だけを全面に出す。
 //        縦書きの各行を右から順に浮かべ、連の区切りは列の余白で示す。
 //        全文が出たら、タップ／Enter／Space または時間経過で章タイトルへ進む。
-import { silenceBgm } from "../core/audio.js";
+import { SE, silenceBgm } from "../core/audio.js";
 import { DB } from "../core/data.js";
 import { el, nextFrame, sleep } from "../core/util.js";
 import { layers, clearScreen, imageReady, loadingNotice } from "../core/ui.js";
@@ -79,10 +79,11 @@ export function poemLineNodes(text = "") {
 const FADE_IN = 700;
 const FADE_OUT = 900;
 const PANEL_BEAT = 1200;
-const LINE_BEAT = 1050;
-const STANZA_BEAT = 450;
-const HOLD_BASE = 6000;
-const HOLD_PER_CHAR = 135;
+const LINE_BEAT = 1350;
+const LINE_PER_CHAR = 45;
+const STANZA_BEAT = 650;
+const HOLD_BASE = 7500;
+const HOLD_PER_CHAR = 155;
 const GUARD = 280;
 
 const charsOf = (line) => [...plainPoemLine(line.text).replaceAll(" ", "")].length;
@@ -153,8 +154,11 @@ async function showChapterPoem(key, { owner = null, current = () => true } = {})
   const fastSignal = new Promise((resolve) => { fastNow = resolve; });
   let fast = false;
   const advance = () => {
-    if (nextLine && performance.now() - shownAt >= GUARD) nextLine();
-    if (card.dataset.phase === "holding" && performance.now() - shownAt >= GUARD) finishReading();
+    if (signal.aborted || fast || performance.now() - shownAt < GUARD) return;
+    const proceed = nextLine || (card.dataset.phase === "holding" ? finishReading : null);
+    if (!proceed) return;
+    SE.textAdvance();
+    proceed();
   };
   const onKey = (event) => {
     if (event.key === "Enter" || event.key === " ") {
@@ -219,7 +223,8 @@ async function showChapterPoem(key, { owner = null, current = () => true } = {})
           await wait(fade);
         } else {
           const advanced = new Promise((resolve) => { nextLine = resolve; });
-          await wait(LINE_BEAT + (lines[index + 1].gap ? STANZA_BEAT : 0), advanced);
+          const beat = LINE_BEAT + LINE_PER_CHAR * charsOf(lines[index]);
+          await wait(beat + (lines[index + 1].gap ? STANZA_BEAT : 0), advanced);
           nextLine = null;
         }
       }

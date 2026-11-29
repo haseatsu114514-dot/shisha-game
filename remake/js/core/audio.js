@@ -113,6 +113,7 @@ const RECORDED_SE_GAIN = Object.freeze({
 
 const RECORDED_SE = {
   click: { files: ["ui_click.wav"], gain: .3 },
+  textAdvance: { files: ["text_advance.wav"], gain: .09, minGap: .11 },
   select: { files: ["ui_select.wav"], gain: .3 },
   uiCursor: { files: ["ui_cursor.wav"], gain: .22 },
   uiDecide: { files: ["ui_decide.wav"], gain: .3 },
@@ -188,7 +189,7 @@ function loadSeBuffer(file) {
 
 const allSeFiles = () => [...new Set([...Object.values(RECORDED_SE).flatMap(s => s.files), INTRO_DRUM, WATER_LOOP, WATER_END])];
 // タイトル・メニュー・保存と、初回から鳴りうるボーナス音を先に読む（#3500 D-1）。
-const FIRST_SE = ["uiCursor", "uiDecide", "click", "select", "cancel", "whoosh", "jingle", "ch1Title", "card", "save",
+const FIRST_SE = ["uiCursor", "uiDecide", "click", "textAdvance", "select", "cancel", "whoosh", "jingle", "ch1Title", "card", "save",
   "reelBigBonus", "reelRegBonus"];
 let seWarm = null;
 
@@ -806,6 +807,7 @@ function boardCrackle({ gain = .45, rate = 1, delay = 0 } = {}) {
 }
 export const SE = {
   click: () => tone({ freq: 1200, to: 900, type: "triangle", dur: 0.05, vol: 0.12 }),
+  textAdvance: () => tone({ freq: 950, to: 650, type: "triangle", dur: 0.04, vol: 0.06 }),
   select: () => { tone({ freq: 660, type: "triangle", dur: 0.08, vol: 0.18 }); tone({ freq: 990, type: "triangle", dur: 0.1, vol: 0.14, delay: 0.05 }); },
   cancel: () => tone({ freq: 500, to: 300, type: "triangle", dur: 0.12, vol: 0.15 }),
   error: () => { tone({ freq: 180, type: "square", dur: 0.12, vol: 0.1 }); tone({ freq: 150, type: "square", dur: 0.14, vol: 0.1, delay: 0.1 }); },
