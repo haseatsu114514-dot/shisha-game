@@ -71,7 +71,7 @@ await suite('tournament-story',async check=>{
       const standings=[['adam',1,4],['hajime',1,4],['naru',3,1],['minto',3,1]].map(([id,rank,points])=>({id,rank,points,me:id==='hajime',face:data.faceIconUrl(id)}));
       window.pending=story.playTournamentEvent(cs,'interlude1',{bg:data.bgUrl('bg_tournament_stage'),
         live:{event:'SMOKE CROWN CUP',phase:'ROUND 1 終了',standings},
-        card:{title:'INTERVAL',sub:'ROUND 1 → ROUND 2',note:'はじめ 現在1位 ・ 4pt'}});
+        card:{title:'INTERVAL',sub:'ROUND 1 → ROUND 2',note:'はじめ 現在1位 ・ 4pt',ms:5000}});
     });
     // アイキャッチ: 会話の前に一度。押すとすぐ開く。
     const card=page.locator('.ts-eyecatch.in');
@@ -125,6 +125,7 @@ await suite('tournament-story',async check=>{
       import * as session from './js/craft/session.js';
       window.tournamentFixture={core,chapter,story,data,vn,session};
     `});
+    await page.waitForFunction(() => !!window.tournamentFixture);
     await page.evaluate(()=>{
       const {core,chapter,story,data,vn,session}=window.tournamentFixture;
       const s=core.newGame();

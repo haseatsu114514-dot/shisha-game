@@ -1250,7 +1250,7 @@
 .dial-ring { filter: drop-shadow(0 0 13px #efb07458); }
 .dial-gloss { fill: #fff7d413; }
 .dial-rim { stroke: #eddfbd55; stroke-width: 1; filter: none; }
-.pg-just { fill: #fff8e8bc; stroke: #fffced; stroke-width: 1.6; filter: drop-shadow(0 0 8px #ffe7bac4); }
+.pg-just { fill: var(--pull-just-fill, #fff8e8bc); stroke: var(--pull-just-stroke, #fffced); stroke-width: 1.6; filter: drop-shadow(0 0 8px var(--pull-just-glow, #ffe7bac4)); }
 .needle-body { fill: #ffe592; stroke: #c49838; stroke-width: .8; filter: drop-shadow(0 0 4px #ffd869); }
 .needle-light { fill: none; stroke: #fff8cf; stroke-width: 1.2; }
 .needle-cap { fill: #fff0b6; stroke: #e3b755; filter: drop-shadow(0 0 5px #ffd270); }
@@ -1455,7 +1455,7 @@ body:not(:root) .bench[data-step="pack"] .mix-temperature-preview {
 @keyframes pull-zone-stop { 0% { filter: brightness(1.35); } 100% { filter: none; } }
 @keyframes pull-just-stop { 0% { filter: brightness(2.1) drop-shadow(0 0 10px #ffffff); } 100% { filter: none; } }
 /* 吸っている間の残り時間。半円の外側の弧が、吸い終わりに向けて縮む（下げ吸いは長いので、待つ間に見るものを置く） */
-.pull-dial .pg-draw-arc { fill: none; stroke: #f3e6c8; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 0; opacity: 0; transition: opacity .15s; }
+.pull-dial .pg-draw-arc { stroke: #f3e6c8; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 0; opacity: 0; transition: opacity .15s; }
 .pull-play[data-draw] .pull-dial .pg-draw-arc { opacity: .85; stroke-dashoffset: calc(-1 * var(--draw-progress, 0)); }
 .pull-play[data-draw="down"] .pull-dial .pg-draw-arc { stroke: #8fd0ff; }
 .pull-play[data-draw="up"] .pull-dial .pg-draw-arc { stroke: #ffb27c; }

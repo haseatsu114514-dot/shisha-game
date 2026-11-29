@@ -244,7 +244,7 @@ export function liveBackground() {
 }
 
 /** 背景の層を、縦の絵の場所へ写す（絵を覆う大きさに置き直す。店の台を重ねた SVG もそのまま写す）。 */
-export function mirrorBackground(host, { focusX = 50, focusY = 40, dialogueId = "" } = {}) {
+export function mirrorBackground(host, { focusX = 50, focusY = 40, dialogueId = "", wideTournamentStage = false } = {}) {
   const node = liveBackground();
   // 冒頭の2場面は背景画像ではなく、手元・煙・店内を重ねた舞台。
   if (node?.matches(".cold-open, .tonari-opening")) {
@@ -266,21 +266,25 @@ export function mirrorBackground(host, { focusX = 50, focusY = 40, dialogueId = 
   }
   const cs = node ? getComputedStyle(node) : null;
   const art = node?.querySelector(":scope > svg.scene-art");
-  const wideStage = node?.dataset.sceneBg === "bg_tournament_stage.png" && dialogueId === "ch1_tournament_opening";
+  const wideStage = node?.dataset.sceneBg === "bg_tournament_stage.png" && (dialogueId === "ch1_tournament_opening" || wideTournamentStage);
   const kemuriya = node?.dataset.sceneBg === "kemurikusa.png" && (dialogueId === "ch1_naru_first" || dialogueId === "ch1_naru_promise");
+  const edenFirstVisit = node?.dataset.sceneBg === "bg_eden_shop.png" && dialogueId === "ch1_adam_first";
   const url = cssUrl(cs?.backgroundImage) || (wideStage ? art?.querySelector("image")?.getAttribute("href") || "" : "");
+  // EDEN初来店の切り出し（左の壁〜奥の壁・額2つ）は元の絵の寸法に合わせたもの。縦構図のドット絵では通常の置き方にする
+  const edenCrop = edenFirstVisit && !/\/backgrounds\/dot\//.test(url);
   const black = !node || node.classList.contains("black");
-  const sig = `${url}|${art ? art.outerHTML.length : 0}|${cs?.filter || ""}|${black}|${focusX},${focusY}|${wideStage},${kemuriya}`;
+  const sig = `${url}|${art ? art.outerHTML.length : 0}|${cs?.filter || ""}|${black}|${focusX},${focusY}|${wideStage},${kemuriya},${edenCrop}`;
   if (host.dataset.sig === sig) return url;
   host.dataset.sig = sig;
   const layer = el("div.vt-bgimg");
   layer.classList.toggle("wide-stage", wideStage);
   layer.classList.toggle("kemuriya", kemuriya);
+  layer.classList.toggle("eden-first-visit", edenCrop);
   if (url) {
     layer.style.backgroundImage = `url("${url}")`;
     // ドット絵の背景は縦の構図を中央に描いてあるので、ケムリヤの右寄せ（79%）は元の絵のときだけ
     const kemuriyaX = kemuriya && !/\/backgrounds\/dot\//.test(url) ? 79 : focusX;
-    layer.style.backgroundPosition = `${kemuriyaX}% ${focusY}%`;
+    if (!edenCrop) layer.style.backgroundPosition = `${kemuriyaX}% ${focusY}%`;
   }
   if (art) {
     const copy = art.cloneNode(true);

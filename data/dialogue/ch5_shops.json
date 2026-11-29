@@ -1105,10 +1105,10 @@
     {
       "dialogue_id": "ch5_tonari_tsumugi_d",
       "lines": [
-        { "speaker": "", "face": "", "text": "小さなトレーが、手前に引き出してあった。" },
+        { "speaker": "", "face": "", "text": "小さなトレイが、手前に引き出してあった。" },
         { "speaker": "tsumugi", "face": "normal", "text": "はじめさん、ご注文を取る時、どこを見てますか" },
         { "speaker": "hajime", "face": "normal", "text": "最初は、メニューかな" },
-        { "speaker": "tsumugi", "face": "normal", "text": "……私、トレーの揺れを見ちゃうんです" },
+        { "speaker": "tsumugi", "face": "normal", "text": "……私、トレイの揺れを見ちゃうんです" },
         { "speaker": "hajime", "face": "normal", "text": "先に置ける場所を決めたら、どうかな" },
         { "speaker": "tsumugi", "face": "smile", "text": "ここに置きます。……あ、顔を上げられました" }
       ]

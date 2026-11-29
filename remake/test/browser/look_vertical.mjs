@@ -9,7 +9,7 @@
 // 第2〜5章の日常（朝の小窓・地図・駅から隣町・場面カード・東京の地図の小窓・第5章の地図）も縦の外枠のまま。
 // 自動操作のブラウザの既定は旧版なので ?look=vertical を付けて選ぶ。
 import assert from "node:assert/strict";
-import { suite, baseURL } from "./support.mjs";
+import { suite, baseURL, assertFits as assertControlsFit } from "./support.mjs";
 import { arm, seedChapterTwoDaily, seedChapterThree, seedChapterFive } from "./look_chapter_seeds.mjs";
 
 const t = (id) => `[data-test="${id}"]`;
@@ -154,9 +154,13 @@ async function setupDaily(page, { slot = 0, talk = false } = {}) {
     for (const id of ["minto", "naru", "adam", "tsumugi", "rio"]) s.met[id] = true;
     s.contacts.push("minto", "naru", "tsumugi");
     Object.assign(s.affinity, { minto: 40, sumi: 22, naru: 12, tsumugi: 66 });
-    // LIME の一覧とトークを見る検査用に、読み終えたトークを1件だけ置く（印や通知は増えない）
-    if (talk) s.inbox.push({ id: "vt-talk", originId: "vt-talk", day: 4, chapter: 1, read: true, done: true, log: [{ text: "こちらこそ", me: true }],
-      msg: { id: "vt-talk", sender: "minto", type: "chat", messages: ["きのうはありがと！"] } });
+    // 既読と未読の行を同じ一覧で確かめる。新しい既読の行は履歴の表示にも使う。
+    if (talk) s.inbox.push(
+      { id: "vt-unread", originId: "vt-unread", day: 4, chapter: 1, read: false, done: false, log: [],
+        msg: { id: "vt-unread", sender: "naru", type: "chat", messages: ["おつかれさん"] } },
+      { id: "vt-talk", originId: "vt-talk", day: 4, chapter: 1, read: true, done: true, log: [{ text: "こちらこそ", me: true }],
+        msg: { id: "vt-talk", sender: "minto", type: "chat", messages: ["きのうはありがと！"] } },
+    );
     Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false }); core.saveConfig();
     core.save(); core.load();
     (await import("./js/chapters/ch1.js")).setupHooks();
@@ -652,13 +656,17 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("vt-chip-back")).tap();
     await waitScene(page, "map");
     // LIME → 試作どおり（VPM07・VPM10）画面いっぱいのアプリ。十字キーと丸ボタンは置かず、LINE寄りの白い一覧と緑の「スマホを閉じる」
-    await page.locator(t("vt-chip-lime")).tap();
+    const limeChip = page.locator(t("vt-chip-lime"));
+    const badgeColor = await limeChip.locator("em").evaluate(node => getComputedStyle(node).backgroundColor);
+    await limeChip.tap();
     await waitScene(page, "sheet");
     const lime = await page.evaluate(() => {
       const shell = document.querySelector(".vt-shell");
       const host = document.querySelector(".vt-sheet-host").getBoundingClientRect(), frame = shell.getBoundingClientRect();
       const row = document.querySelector(".vt-sheet-host .s-lime-chat-row"), close = document.querySelector(".vt-sheet-host .s-lime-reply.s-ghost");
+      const dots = [...shell.querySelectorAll(".s-lime-chat-row .s-lcr-dot")];
       return { sheet: shell.dataset.sheet, layout: shell.dataset.layout, pad: [".vt-dpad", ".vt-a", ".vt-chips"].map((sel) => document.querySelector(sel).getClientRects().length),
+        dots: dots.map(dot => ({ unread: !!dot.closest(".s-unread"), color: getComputedStyle(dot).backgroundColor })),
         fill: [host.top - frame.top, frame.bottom - host.bottom], row: row && getComputedStyle(row).backgroundColor, close: close && getComputedStyle(close).backgroundColor };
     });
     assert.equal(lime.sheet, "lime");
@@ -666,6 +674,8 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual(lime.pad, [0, 0, 0], "no pad or chips on LIME");
     assert(lime.fill.every((gap) => Math.abs(gap) <= 1), `LIME fills the frame ${JSON.stringify(lime.fill)}`);
     assert.equal(lime.row, "rgb(255, 255, 255)", "talk list rows are white");
+    assert.equal(badgeColor, "rgb(255, 90, 110)");
+    assert.deepEqual(lime.dots, [{ unread: true, color: badgeColor }], "only the unread row has the map badge's red dot");
     assert.equal(lime.close, "rgb(6, 199, 85)", "close button is LIME green");
     // 一覧の行 → トーク（青みの背景）→ 戻る → スマホを閉じる で地図へ
     await page.locator(".vt-sheet-host .s-lime-chat-row").first().tap();
@@ -1018,6 +1028,17 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual(view.cards, ["fluffy", "normal", "firm"]);
     assert.equal(view.pressed, "normal");
     assert(view.bowl.endsWith("img/ui/vertical-craft/ui-bowl-normal.webp"), view.bowl);
+    // 詰め方の画面では温度計を出さず、空いた分でハガルを中央へ置く（加熱・蒸らしの温度計はそのまま）
+    const packLayout = await page.evaluate(() => {
+      const thermo = document.querySelector('[data-test="vt-craft-thermo"]');
+      const bowl = document.querySelector('[data-test="vt-pack-bowl"]');
+      const pic = bowl?.closest(".vtc-pic") || bowl?.parentElement;
+      const br = bowl.getBoundingClientRect(), pr = pic.getBoundingClientRect();
+      return { thermoHidden: !thermo || thermo.hidden || getComputedStyle(thermo).display === "none",
+        bowlCenterX: br.x + br.width / 2, picCenterX: pr.x + pr.width / 2 };
+    });
+    assert.equal(packLayout.thermoHidden, true, "thermometer stays hidden on the packing screen");
+    assert(Math.abs(packLayout.bowlCenterX - packLayout.picCenterX) <= 8, JSON.stringify(packLayout));
     // 札を押すと本編の選択肢が替わり、器の絵と説明も替わる
     await page.locator(t("vt-pack-card-fluffy")).tap();
     await page.waitForFunction(() => document.querySelector('#screen [data-test="opt-fluffy"]').getAttribute("aria-pressed") === "true");
@@ -1123,6 +1144,33 @@ await suite("look_vertical", async (check) => {
     window.vtStepDone = false;
     (await import(module))[fn](cs).then(() => { window.vtStepDone = true; }, (error) => { window.vtCraftError = String(error.stack || error); });
   }, { module, fn, mode, setup });
+  await check("first-steam-dodge-guide-fits-in-portrait", async (page) => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { clearScreen } = await import("./js/core/ui.js");
+      const { newSession, openBench } = await import("./js/craft/session.js");
+      const { runSteamDodge } = await import("./js/craft/steam.js");
+      const { TUTORIAL_STEPS } = await import("./js/chapters/ch1.js");
+      Object.assign(newGame(), { phase: "daily", chapter: 1, day: 1, slot: 0 });
+      clearScreen();
+      const cs = newSession("tutorial");
+      cs.steamSeconds = 300;
+      await openBench(cs, { steps: TUTORIAL_STEPS }).ready;
+      void runSteamDodge(cs);
+    });
+    const stage = page.locator('#stage[data-portrait-scene="steam"]');
+    const guide = stage.locator(".bench-guide[open] .bench-guide-tip");
+    const close = guide.locator(t("bench-guide-close"));
+    await close.waitFor();
+    await assertControlsFit(page, `.bench-guide-tip, ${t("bench-guide-close")}`);
+    const panel = await guide.boundingBox(), frame = await stage.boundingBox();
+    assert(panel.width >= frame.width * 0.9, "The guide uses the portrait stage width");
+    assert(Math.abs(panel.x + panel.width / 2 - (frame.x + frame.width / 2)) <= 1, "The guide is centered");
+    assert.equal(await stage.locator(t("steam-clock")).textContent(), "05:00");
+    await close.tap();
+    await page.waitForFunction(() => document.querySelector(".bench").dataset.helpPaused === "false");
+    assert.equal(await stage.locator(".bench-panel").evaluate(node => node.inert), false);
+  }, { ...TALL, pageEntry: entry, pageReadySelector: t("vt-title-new") });
   async function rotateBench(page) {
     await page.setViewportSize({ width: 844, height: 390 });
     await page.waitForFunction(() => !document.documentElement.dataset.vt);
