@@ -157,7 +157,7 @@ const rescueActive = (st) => st.count >= RESCUE.minSpins && (st.bonusCount || 0)
 // 30回転そろうまでは何もしない。期待値（30×10.6%≒3.2回）に対し、当たり2回なら×1.25、1回以下なら×1.5。
 // 生涯の裏確変（×2.5）とは掛け合わせず、大きい方だけを使う。ジャグ連（×1.5）は従来どおり別に効く。
 const SLUMP = { window: 30, steps: [{ maxHits: 1, mult: 1.5 }, { maxHits: 2, mult: 1.25 }] };
-/** 直近の当たり記録（1=ペカ, 0=それ以外）を窓の長さにそろえる。旧セーブ・壊れた値は空から数え直す */
+/** 直近の当たり記録（1=プカ, 0=それ以外）を窓の長さにそろえる。旧セーブ・壊れた値は空から数え直す */
 function recentWindow(recent) {
   return Array.isArray(recent) ? recent.filter((v) => v === 0 || v === 1).slice(-SLUMP.window) : [];
 }
@@ -280,7 +280,7 @@ function announcesBeforeStop(result, seed, portrait) {
 //   左: リプレイ・煙・BAR・チェリーの順。狙うBARはハズレで下段、角チェリー時は中段に止まる。
 //   右: 7 の真下に BAR（ボーナスの最後の1リールで「7か、BARか」がギリギリまで分からない）
 const STRIPS = [
-  ["seven", "cherry", "smoke", "replay", "smoke", "bar", "cherry", "smoke", "replay", "smoke", "bell", "smoke", "replay", "smoke", "pakki", "smoke", "cherry", "smoke", "bar", "replay", "replay"],
+  ["seven", "replay", "smoke", "replay", "smoke", "bar", "cherry", "smoke", "replay", "smoke", "bell", "smoke", "cherry", "smoke", "pakki", "smoke", "cherry", "smoke", "bar", "replay", "replay"],
   ["seven", "replay", "smoke", "cherry", "smoke", "replay", "bell", "smoke", "replay", "bar", "smoke", "replay", "smoke", "pakki", "replay", "smoke", "cherry", "smoke", "replay", "smoke", "smoke"],
   ["replay", "smoke", "seven", "bar", "smoke", "replay", "cherry", "smoke", "replay", "bell", "smoke", "replay", "smoke", "seven", "smoke", "replay", "pakki", "smoke", "replay", "bar", "smoke"],
 ];
@@ -520,7 +520,7 @@ function commitSpinSeries(actionXp) {
   const target = pickTarget();
   const expMode = growthEnabled();
   for (const r of spinSeries(reel, { chapterFirst, reset })) {
-    // 同じハマりで一度だけ。再遊技も1回転として数え、ペカした回転では加算しない。
+    // 同じハマりで一度だけ。再遊技も1回転として数え、プカした回転では加算しない。
     if (r.games === SETTING_DRY_SPELL_SPINS && !isPekaRoll(r.role, r.overlap)) {
       reel.settingDrySpells = (reel.settingDrySpells || 0) + 1;
     }
@@ -720,7 +720,7 @@ function pick(pool) {
   return c;
 }
 // 短い当選反応だけを未見優先にする。抽選用の乱数は使わない。
-const WIN_LINES = ["ぷぷぷっ！ 光った！", "ペカッ！ 光ったよ！", "ほら、光った！", "ぷぷっ、来た来た！"];
+const WIN_LINES = ["ぷぷぷっ！ 光った！", "プカッ！ 光ったよ！", "ほら、光った！", "ぷぷっ、来た来た！"];
 const REN_LINES = ["また光った！", "さっき光ったばかりなのに！", "ついてる、今！"];
 function pickFresh(pool, key) {
   if (!pool.length) return "";
@@ -881,7 +881,7 @@ async function presentSpin(r, fast) {
   ss.forEach((s) => { s.style.transform = ""; s.classList.add("spinning"); });
   const premium = bigPremiumFor(r, owner.reel.seed);
   if (!fast && (r.role === "freeze" || premium === "reverse")) return presentReverse(r, owner, ss);
-  if (!fast && premium === "lock") return presentReelLock(r, owner, ss);
+  if (!fast && premium === "lock") return presentStopLock(r, owner, ss);
   // 先告知: レバーオンで光ったら、ハズレ目を見せずにこの回転で揃えにいく
   const portrait = document.documentElement.dataset.look === "vertical";
   if (!fast && announcesBeforeStop(r, owner.reel.seed, portrait)) return presentPreAnnounce(r);
@@ -1065,60 +1065,79 @@ async function presentPreAnnounce(r) {
   const lampStartedAt = performance.now();
   lampOn(r);
   SE.puka();
-  bubble("先ペカッ！", 0);
+  bubble("先プカッ！", 0);
   await sleep(900);
   if (state !== owner) return;
   await new Promise((done) => settleBonus({ result: r, done, owner, lampStartedAt, mode: "pre" }, false));
 }
 
-async function presentReelLock(r, owner, reels) {
+function waitForStop(button, ms) {
+  return new Promise((resolve) => {
+    const stop = () => {
+      clearTimeout(timer);
+      button.removeEventListener("click", stop);
+      button.disabled = true;
+      resolve();
+    };
+    const timer = setTimeout(stop, ms);
+    button.addEventListener("click", stop);
+    button.disabled = false;
+  });
+}
+
+async function presentStopLock(r, owner, reels) {
   const host = widget;
-  const firstStop = el("button.rw-first-stop", { type: "button", text: "第一停止", dataset: { test: "pakki-first-stop" } });
+  const line = bonusLine(true);
+  const buttons = ["first", "second", "third"].map((position, i) => el("button.rw-stop", {
+    type: "button", disabled: true, text: `第${"一二三"[i]}停止`, dataset: { test: `pakki-${position}-stop` },
+  }));
+  const controls = el("div.rw-stops", { role: "group", "aria-label": "停止ボタン" }, buttons);
   bubble("", 0);
-  host.append(firstStop);
+  host.append(controls);
   try {
-    await new Promise((resolve) => {
-      const timer = setTimeout(resolve, 1500);
-      firstStop.addEventListener("click", () => { clearTimeout(timer); resolve(); }, { once: true });
-    });
-  } finally {
-    firstStop.remove();
-  }
-  if (state !== owner) return;
-  const [left, middle] = bonusLine(true);
-  setStop(reels[0], left);
-  SE.reelStop();
-  await sleep(160);
-  if (state !== owner) return;
-  setStop(reels[1], middle);
-  setStop(reels[2], r.stops[2]);
-  state.reel.shown = [left, middle, r.stops[2]];
-  host.classList.add("reels-locked");
-  SE.pugo();
-  bubble("赤7テンパイ……", 0);
-  try {
+    await waitForStop(buttons[0], 1500);
+    if (state !== owner) return;
+    setStop(reels[0], line[0]);
+    buttons[0].classList.add("is-stopped");
+    SE.reelStop();
+    host.classList.add("stop-buttons-locked");
+    SE.pugo();
     await sleep(1350);
+    if (state !== owner) return;
+    host.classList.remove("stop-buttons-locked");
+    lampOn(r);
+    SE.puka();
+    for (const i of [1, 2]) {
+      await waitForStop(buttons[i], 1200);
+      if (state !== owner) return;
+      setStop(reels[i], line[i]);
+      buttons[i].classList.add("is-stopped");
+      SE.reelStop();
+    }
+    owner.reel.shown = line;
   } finally {
-    host.classList.remove("reels-locked");
+    controls.remove();
+    host.classList.remove("stop-buttons-locked");
   }
-  return peka(r, false, "ペカッ！", owner, "locked");
+  await sleep(250);
+  if (state === owner) await new Promise((done) => settleBonus({ result: r, owner, done, mode: "landed" }, false));
 }
 
 // プカッ（完全告知）。光ったら少し見せてから自動で揃える（タップは早送り）
-function peka(r, fast, line, owner, mode = "post") {
+function peka(r, fast, line, owner) {
   if (state !== owner) return;
   return new Promise((done) => {
     lampOn(r);
     SE.puka();
     bubble(line, 0);
-    const waiting = { result: r, done, owner, mode };
+    const waiting = { result: r, done, owner };
     bonusWait = waiting;
     if (fast) return settleBonus(waiting, true);
     setTimeout(() => { if (bonusWait === waiting) settleBonus(waiting, false); }, 750);
   });
 }
 
-/** 後告知・先告知のほか、ロック解除やすでに揃った出目も同じ報酬処理へつなぐ。 */
+/** 後告知・先告知・すでに揃った出目を同じ報酬処理へつなぐ。 */
 function settleBonus({ result: b, done, owner, lampStartedAt, mode = "post" }, fast) {
   bonusWait = null;
   if (state !== owner) { done(); return; }
@@ -1179,7 +1198,7 @@ function bonusLine(isBig, diagonal = false) {
   const r = STRIPS[2];
   const s7 = r.findIndex((x, i) => x === "seven" && r[(i + 1) % r.length] === "bar");
   const left = STRIPS[0], firstSeven = left.indexOf("seven"), middleSeven = STRIPS[1].indexOf("seven");
-  if (isBig && diagonal) return [(firstSeven - 1 + left.length) % left.length, middleSeven, (s7 + 1) % r.length];
+  if (isBig && diagonal) return [(firstSeven + 1) % left.length, middleSeven, (s7 - 1 + r.length) % r.length];
   return [firstSeven, middleSeven, isBig ? s7 : (s7 + 1) % r.length];
 }
 
@@ -1232,7 +1251,7 @@ function bonusExpBadge(xp, isBig) {
 async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt, diagonal) {
   const owner = state;
   const portrait = document.documentElement.dataset.look === "vertical";
-  const alreadyStopped = mode === "landed" ? 3 : mode === "locked" ? 2 : 0;
+  const alreadyStopped = mode === "landed";
   // 後告知は「もう1回転」: 小筐体のレバーをもう一度叩いて回し直す
   if (mode === "post" && alive()) {
     widget.classList.add("lever-pull");
@@ -1246,7 +1265,7 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt,
     return el("div.rc-reel", [st]);
   });
   const strips3 = reels.map((r) => r.firstChild);
-  const aim = el("div.rc-aim", { text: mode === "pre" ? "先ペカ！　このまま赤7を狙え──" : mode === "post" ? "ペカッ！　もう1回転、赤7を狙え──" : "" });
+  const aim = el("div.rc-aim", { text: mode === "pre" ? "先プカ！　このまま赤7を狙え──" : mode === "post" ? "プカッ！　もう1回転、赤7を狙え──" : "" });
   const bonus = isBig ? "big" : "reg";
   const labelText = el("span.rc-label-text", { text: "BONUS" });
   const label = el("div.rc-label", [labelText]);
@@ -1294,7 +1313,7 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt,
     setTimeout(() => machine.classList.remove("lever-pull"), 380);
   }
   strips3.forEach((strip, i) => {
-    if (i < alreadyStopped) strip.style.transform = `translateY(${bty(STRIPS[i], line[i])}px)`;
+    if (alreadyStopped) strip.style.transform = `translateY(${bty(STRIPS[i], line[i])}px)`;
     else strip.classList.add("spinning");
   });
   const stopMirroring = mirrorBonusReels(strips3);
@@ -1309,16 +1328,11 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt,
     if (!alreadyStopped) {
       await waitStop(650); stop(0);
       await waitStop(420); stop(1);
-    }
-    if (alreadyStopped < 3) {
       aim.textContent = diagonal ? "斜めテンパイ……" : "赤7・赤7……";
       board.classList.add("reach");
-      if (mode === "locked") await waitStop(350);
-      else {
-        SE.heartbeat();
-        await waitStop(750); SE.heartbeat();
-        await waitStop(750);
-      }
+      SE.heartbeat();
+      await waitStop(750); SE.heartbeat();
+      await waitStop(750);
       // 最後の右リール: 4コマ手前から、減速しながら止める。
       const r3 = strips3[2];
       const right = STRIPS[2];
@@ -1412,7 +1426,7 @@ async function presentReverse(r, owner, reels) {
   SE.pugo();
   let cut = null;
   try {
-    await sleep(long ? 850 : 620);
+    await sleep(long ? 1400 : 1200);
     if (state !== owner) return;
     if (long) {
       cut = el("div.reel-cutin.freeze");
@@ -1526,7 +1540,7 @@ export function guideTiles() {
   return growthEnabled() ? GUIDE.map((g) => g === LEGACY_REWARD_GUIDE ? EXP_REWARD_GUIDE : g) : GUIDE;
 }
 const DETAIL_GUIDE = [
-  { head: "先ペカと後ペカ", body: "レバーと同時に光る先ペカ、止まってから光る後ペカがあるよ" },
+  { head: "先プカと後プカ", body: "レバーと同時に光る先プカ、止まってから光る後プカがあるよ" },
   { head: "揃え直し", body: "光ったあとのもうひと回転は精算用。新しい抽選ではないよ" },
   { head: "天井の気配", body: "長く光らなくても、必ず当たる天井があるよ。近づくとパッキーがそわそわ" },
   { head: "ヒントの読み方", body: "水色の偶奇・高低ヒントにはガセもあるよ。でも「確定」は本当！" },

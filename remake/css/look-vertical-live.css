@@ -219,19 +219,29 @@
 #stage[data-portrait-scene="reel"] .rc-exp-count {
   display: flex;
   align-items: baseline;
-  gap: 15px;
-  padding: 7px 23px;
+  gap: 12px;
+  padding: 7px 18px;
   border: 3px solid var(--bonus-accent);
   border-radius: 18px;
   background: linear-gradient(#fffdf8, #fff1c7);
   box-shadow: 0 4px 0 #582a2163, 0 0 19px var(--bonus-light);
   color: #533125;
+  font-size: 56px;
   line-height: 1;
   font-weight: 800;
   animation: vt-reel-exp-count .42s cubic-bezier(.19, 1.48, .46, 1) .52s both;
 }
-#stage[data-portrait-scene="reel"] .rc-exp-count span { font-size: 32px; letter-spacing: .08em; }
-#stage[data-portrait-scene="reel"] .rc-exp-count strong { font-size: 56px; font-variant-numeric: tabular-nums; }
+#stage[data-portrait-scene="reel"] .rc-exp-count span { font-size: .88em; letter-spacing: .04em; }
+#stage[data-portrait-scene="reel"] .rc-exp-count strong { font-variant-numeric: tabular-nums; }
+@media (forced-colors: none) {
+  @supports (background-clip: text) {
+    #stage[data-portrait-scene="reel"] .rc-exp-count > :is(span, strong) {
+      background: linear-gradient(105deg, #a5305a, #a95318 28%, #226f5a 51%, #235fa8 76%, #6d3f9b);
+      background-clip: text;
+      color: transparent;
+    }
+  }
+}
 #stage[data-portrait-scene="reel"] .rc-exp-stars {
   position: absolute;
   left: 50%;

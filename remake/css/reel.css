@@ -233,7 +233,7 @@
 .rw-strip.mirrored { transition: none; }
 .rw-strip.mirrored.spinning { animation: none; }
 .rw-strip.land { transition: transform 0.12s cubic-bezier(0.2, 1.6, 0.4, 1); }
-.reel-widget.reels-locked .rw-machine {
+.reel-widget:is(.reels-locked, .stop-buttons-locked) .rw-machine {
   border-color: #bfd6ff;
   box-shadow: 0 0 0 1px #7893ce, 0 0 18px #4773c88c;
 }
@@ -241,29 +241,44 @@
   border-color: #d9baff;
   box-shadow: 0 0 0 1px #b592ec, 0 0 22px #b77cf2a8;
 }
-.rw-first-stop {
+.rw-stops {
   position: absolute;
-  left: 50%;
+  left: 0;
   bottom: calc(100% + 8px);
-  transform: translateX(-50%);
   z-index: 3;
+  display: flex;
+  gap: 4px;
+}
+.rw-stop {
   min-height: max(26px, 44px / var(--k, 1));
   min-width: calc(44px / var(--k, 1));
-  padding: 3px 12px;
+  padding: 3px 8px;
   border: 1px solid #f8dd9e;
   border-radius: 8px;
-  background: #3b293d;
-  color: #fff4cf;
+  background: #ffeead;
+  color: #3b293d;
   font: 700 max(14px, 11.5px / var(--k, 1)) var(--font, sans-serif);
   white-space: nowrap;
   pointer-events: auto;
   cursor: pointer;
 }
-.rw-first-stop:focus-visible { outline: 2px solid #fff9e9; outline-offset: 2px; }
-#stage[data-portrait-scene="reel"] .reel-night .rw-first-stop {
+.rw-stop:disabled {
+  border-color: #80849f;
+  background: #2a2738;
+  color: #bfc2d6;
+  cursor: default;
+}
+.rw-stop.is-stopped { border-color: #bc9158; color: #ffd99b; }
+.rw-stop:focus-visible { outline: 2px solid #fff9e9; outline-offset: 2px; }
+#stage[data-portrait-scene="reel"] .reel-night .rw-stops {
+  left: 50%;
+  transform: translateX(-50%);
+}
+#stage[data-portrait-scene="reel"] .reel-night .rw-stop {
   min-height: 26px;
   min-width: 26px;
-  font-size: 12px;
+  padding-inline: 5px;
+  font-size: 11px;
 }
 /* 下向きに回る（実機と同じ）。--loop＝1周ぶんの高さ（JS がコマ数から入れる） */
 @keyframes rw-spin { from { transform: translateY(var(--loop)); } to { transform: translateY(0); } }
@@ -427,7 +442,7 @@
   top: calc(49px * var(--slot-scale));
   width: calc(94px * var(--slot-scale));
   height: calc(1.6px * var(--slot-scale));
-  transform: translate(-50%, -50%) rotate(-33.69deg);
+  transform: translate(-50%, -50%) rotate(33.69deg);
   border-radius: 999px;
   background: #fff0ac;
   box-shadow: 0 0 calc(5px * var(--slot-scale)) #ffbe4e;
