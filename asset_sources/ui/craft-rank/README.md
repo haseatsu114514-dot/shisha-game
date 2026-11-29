@@ -17,11 +17,3 @@
 | SSS | Super Smooth Smokin' | 2097385 | `3aa838177313c56c3dd0a8d663691728bc60b51aa2e8eeec16fdf235a3607dc6` | 199,47,1352,973 |
 
 見せ方（オーナー「結構あれ文字細かいから上手く見せ方考えて」）: 制作中の上の帯では大きな文字だけが読める大きさの小さな絵、ランクが上がった瞬間だけ大きく出して補助名まで読ませる。
-
-## 英語ボイス
-
-Dは前版の低い「Dull」。Cからは同じ男性DJの声で録り直し、母音の長さ、音節ごとの音程、息の強さを合成時に指定した。Sの「Smokin’!」から母音を張って鋭く落とす。SSは「Smooth」から「Smokin’」に向けて声を張り、SSSは3語の強勢を順に高くする。声の周期に合わせて母音に低いうなりを重ね、上位ほど深くした。子音を前に残し、短いステレオ残響と低音のヒットを加えた。英語7種を各3テイク用意し、D・SSSはテイク3、C・B・A・S・SSはテイク2を採用した。
-
-配信素材は `assets/audio/se/craft_rank/` のMP3。表示試作のランクボタンで各音声を試聴できる。全テイクは [dj-voice-takes.zip](dj-voice-takes.zip) に収録し、採用ファイルの名前に `selected` を付けた。
-
-音声生成にはApache-2.0のKokoro-82M v1.0を使用。米語のスタイルをam_michael 38%、am_puck 54%、am_onyx 8%で合わせ、全テイクで同じ話者にした。[Kokoro](https://github.com/hexgrad/kokoro)・[使用モデルとスタイルの配布元](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0)

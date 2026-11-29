@@ -241,24 +241,6 @@ function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 0 } = {
   return voice;
 }
 
-// ランクが続けて上がった時は最新の一声だけを鳴らす。読込中の画面離脱にも対応。
-export function createRankAnnouncer() {
-  let request = 0, voice = null;
-  const stop = () => {
-    request++;
-    voice?.stop(.04);
-    voice = null;
-  };
-  return { stop, async play(grade) {
-    stop();
-    if (!["D", "C", "B", "A", "S", "SS", "SSS"].includes(grade) || !audioUnlocked || !ctx || rotateHeld || document.hidden) return;
-    const token = request;
-    const file = `craft_rank/${grade}.mp3`;
-    const buffer = await loadSeBuffer(file);
-    if (buffer && token === request && !rotateHeld) voice = recordedVoice(file, { gain: .9 });
-  } };
-}
-
 function fadeRecordedVoice(voice, gain, seconds, fade) {
   const end = ctx.currentTime + seconds;
   voice.output.gain.setValueAtTime(gain * voice.level, end);
