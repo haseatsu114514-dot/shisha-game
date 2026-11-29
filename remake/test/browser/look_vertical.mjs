@@ -1280,9 +1280,16 @@ await suite("look_vertical", async (check) => {
       }
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/4422-first-mix-${viewport.height}.png` });
     }
-    await page.locator(t("vt-mix-select-mint")).tap();
+    const mint = page.locator(t("vt-mix-select-mint"));
+    await mint.tap();
+    assert.equal(await page.evaluate(() => window.firstMixSession.mix.mint), 1);
+    assert.equal(await mint.getAttribute("aria-pressed"), "true");
+    await mint.tap();
+    assert.equal(await page.evaluate(() => window.firstMixSession.mix.mint), 2);
     const plus = page.locator(t("vt-mix-plus-mint"));
-    for (let i = 0; i < 12; i++) await plus.tap();
+    for (let i = 2; i < 12; i++) await plus.tap();
+    await mint.tap();
+    assert.equal(await page.evaluate(() => window.firstMixSession.mix.mint), 12, "another tap respects bowl capacity");
     await page.locator(t("vt-mix-ok")).tap();
     await page.evaluate(() => window.firstMix);
     assert.equal(await page.evaluate(() => window.firstMixSession.mix.mint), 12);
@@ -1308,7 +1315,9 @@ await suite("look_vertical", async (check) => {
     assert(after.scrollTop > 0 && last.hit && last.bottom < after.shelfBottom,
       `the last practice row is fully tappable at the end of the list ${JSON.stringify(after)}`);
     assert.equal(after.footerTop, before.footerTop, "scrolling the leaves keeps the footer in place");
-    await page.locator(t("vt-mix-select-" + last.id)).tap();
+    const lastTile = page.locator(t("vt-mix-select-" + last.id));
+    await lastTile.tap();
+    assert.equal(await lastTile.getAttribute("aria-pressed"), "true");
     await page.locator(t("vt-mix-plus-" + last.id)).tap();
   }, { ...TALL, pageEntry: entry });
 
@@ -1330,23 +1339,32 @@ await suite("look_vertical", async (check) => {
     assert(shelf.share > .45 && shelf.packetHeight > 75, JSON.stringify(shelf));
     assert(shelf.commentGap >= 10, JSON.stringify(shelf));
     assert(await confirm.isDisabled());
-    await page.locator(t("vt-mix-select-double_apple")).tap();
+    const tile = page.locator(t("vt-mix-select-double_apple"));
+    await tile.tap();
+    assert.equal(await page.evaluate(() => window.vtCraft.mix.double_apple), 1);
+    const minus = page.locator(t("vt-mix-minus-double_apple"));
+    await minus.tap();
+    await minus.tap();
+    assert.equal(await page.evaluate(() => window.vtCraft.mix.double_apple), 0);
+    assert.equal(await tile.getAttribute("aria-pressed"), "true");
     await plus("double_apple").press("Enter");
     assert.equal(await page.evaluate(() => window.vtCraft.mix.double_apple), 1);
     await plus("double_apple").tap();
     await page.waitForFunction(() => document.querySelector(".vtc-scale-digits").textContent === "2.0g");
     assert.equal(await page.getByText("配合メモ", { exact: true }).count(), 0);
-    const tile = page.locator(t("vt-mix-select-double_apple"));
     assert.equal(await tile.locator(".vtc-leaf-grams").textContent(), "2");
     const inTile = await tile.evaluate(node => {
       const tile = node.getBoundingClientRect(), badge = node.querySelector(".vtc-leaf-grams").getBoundingClientRect();
       return badge.top > tile.top && badge.right < tile.right && badge.left > tile.left && badge.bottom < tile.bottom;
     });
     assert(inTile, "the quantity is fully within the flavor card");
-    for (let i = 2; i < 9; i++) await plus("double_apple").tap();
+    await holdShell(page, "vt-mix-minus-double_apple", 0, () =>
+      page.waitForFunction(() => window.vtCraft.mix.double_apple === 0));
+    for (let i = 0; i < 9; i++) await plus("double_apple").tap();
     await page.getByRole("button", { name: "刺激", exact: true }).tap();
     await page.locator(t("vt-mix-select-mint")).tap();
-    for (let i = 0; i < 3; i++) await plus("mint").tap();
+    assert.equal(await tile.getAttribute("aria-pressed"), "false");
+    for (let i = 1; i < 3; i++) await plus("mint").tap();
     await page.waitForFunction(() => !document.querySelector(".vtc-mix-ok").disabled);
     await rotateBench(page);
     assert.equal(await page.locator(t("vt-mix-select-mint")).getAttribute("aria-pressed"), "true");
