@@ -56,8 +56,6 @@
   <script type="module">
     import { mountCraftRank, craftRankProgress, CRAFT_GRADES } from "./js/craft/rank-hud.js";
     import { buildCraftProgress } from "./js/craft/progress.js";
-    import { createRankAnnouncer, unlockAudio } from "./js/core/audio.js";
-    const announcer = createRankAnnouncer();
     const top = document.querySelector(".bench-top");
     const phases = buildCraftProgress([]); phases.update("steam", "蒸らし");
     top.insertBefore(phases.root, top.lastElementChild);
@@ -74,27 +72,25 @@
     const demo = document.querySelector('[data-test="rank-preview-demo"]');
     let demoTimer = null, demoScore = 0;
     const stopDemo = () => { clearInterval(demoTimer); demoTimer = null; demo.setAttribute("aria-pressed", "false"); };
-    const showScore = (score, audition = false) => {
+    const showScore = score => {
       const value = craftRankProgress(score, previewFloors);
-      if (audition || demoTimer !== null && value.grade !== rank.root.dataset.grade) void announcer.play(value.grade);
       rank.update({ ...value, label: value.grade === "A" ? "Aromatic" : "" });
       slider.disabled = value.grade === "SSS";
       slider.value = String(Math.round(value.progress * 100));
       output.textContent = value.grade === "SSS" ? "最高ランク" : `${slider.value}%`;
     };
     document.querySelectorAll("button[data-grade]").forEach(button => button.addEventListener("click", () => {
-      stopDemo(); announcer.stop(); unlockAudio({ warm: false });
+      stopDemo();
       const index = CRAFT_GRADES.indexOf(button.dataset.grade);
       if (index < 0) { rank.update(null); slider.disabled = true; output.textContent = "未計測"; }
-      else showScore(previewFloors[index] + 60, true);
+      else showScore(previewFloors[index] + 60);
     }));
     slider.addEventListener("input", () => {
       stopDemo();
       showScore(previewFloors[CRAFT_GRADES.indexOf(rank.root.dataset.grade)] + Number(slider.value));
     });
     demo.addEventListener("click", () => {
-      unlockAudio({ warm: false });
-      if (demoTimer !== null) { stopDemo(); announcer.stop(); return; }
+      if (demoTimer !== null) { stopDemo(); return; }
       rank.update(null); demoScore = 0; showScore(demoScore);
       demo.setAttribute("aria-pressed", "true");
       demoTimer = setInterval(() => {
