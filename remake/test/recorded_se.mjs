@@ -73,7 +73,12 @@ loaded.audio.unlockAudio();
 assert.equal(await loaded.audio.preloadSe(), true);
 assert.equal(loaded.requests.length, new Set(loaded.requests).size, "concurrent warmups fetch each file once");
 assert.equal(loaded.timers.size, 0, "load timeout timers are cleaned up");
-for (const [id, file, gain] of [["ch1Title", "trpg/jingle_success.wav", .4], ["whoosh", "ui_whoosh.wav", .35]]) {
+for (const [id, file, gain] of [
+  ["ch1Title", "trpg/jingle_success.wav", .4 * 1.76],
+  ["whoosh", "ui_whoosh.wav", .35 * .36],
+  ["reelBigBonus", "pakki_bonus_big.mp3", 1],
+  ["reelRegBonus", "pakki_bonus_reg.mp3", 1.31],
+]) {
   loaded.audio.SE[id]();
   const source = loaded.sources.at(-1);
   assert.equal(source.buffer.file, file.split("/").at(-1), id);
