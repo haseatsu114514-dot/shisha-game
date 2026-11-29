@@ -7,7 +7,8 @@ import { coalWarmth } from "./coals.js";
 /** 本番の適温帯と採点の最適温帯にかかる幅の倍率。IDEAL・OPTIMAL は温度計を写すための基準。 */
 export const BAND_TIGHTNESS = 0.7;
 const SERVING_HEAT_SHIFT = .055;
-const RAINBOW_WIDTH_FACTOR = .70;
+const RAINBOW_WIDTH_FACTOR = .64;
+const PLATINUM_WIDTH_REFERENCE = .70;
 export const IDEAL = Object.freeze([0.42, 0.66]);
 export const OPTIMAL = Object.freeze([0.49, 0.59]);
 export const DANGER_TEMP = 0.90;
@@ -92,20 +93,37 @@ function computeBands(cs, entries, damage, flavorById) {
   const damageScale = 1 - LEAF_DAMAGE.bandNarrow * damage * damageResist;
   // 本番では適温帯と採点の最適温帯を狭める。レッスンは幅を広く取る。
   const tightness = cs?.mode === "tutorial" ? 1 : BAND_TIGHTNESS;
-  const halfIdeal = .12 * tightness * totalWidthScale * damageScale, halfOptimal = .05 * tightness * totalWidthScale * damageScale;
+  const baseHalfIdeal = .12 * tightness * totalWidthScale * damageScale;
+  const halfOptimal = .05 * tightness * totalWidthScale * damageScale;
+  // 適温を広げた分は白金と緑で分ける。危険の手前に収める。
+  const extraIdeal = Math.min(baseHalfIdeal * .18, Math.max(0, DANGER_TEMP - (center + baseHalfIdeal) - 1e-6));
+  const halfIdeal = baseHalfIdeal + extraIdeal;
   // 表情対応の葉だけをグラム比で反映。少量を足して全配合の中央狙いを消せない。
   const expressionWeight = entries.reduce((sum, [id, w]) =>
     sum + (flavorById?.[id]?.thermal_expression?.quality === "range" ? w : 0), 0);
   // 表情を作り分ける葉が多いほど虹が広がる。配合ごとの幅を基準に、虹を高温側へ寄せて細くする。
   const spread = expressionWeight >= .999 ? 1 : Math.min(1, .4 * expressionWeight / (1 - expressionWeight));
-  const rainbowBase = halfOptimal + (halfIdeal - halfOptimal) * spread;
+  const rainbowBase = halfOptimal + (baseHalfIdeal - halfOptimal) * spread;
   const rainbowCenter = center + rainbowBase * .20;
   const halfRainbow = rainbowBase * RAINBOW_WIDTH_FACTOR;
+  const rainbow = [rainbowCenter - halfRainbow, rainbowCenter + halfRainbow];
+  // 虹を狭めても白金の幅は保つ。葉や機材で帯が変わっても両側に緑が残るようにする。
+  const referenceHalfRainbow = rainbowBase * PLATINUM_WIDTH_REFERENCE;
+  const platinumWidth = gap => {
+    const width = Math.min(referenceHalfRainbow * .8, gap / 2);
+    // 広げた分の半分以上は緑に残す。
+    return width + Math.min(width * .42, extraIdeal / 2);
+  };
+  const nearRainbow = [
+    rainbow[0] - platinumWidth(rainbowCenter - referenceHalfRainbow - (center - baseHalfIdeal)),
+    rainbow[1] + platinumWidth(center + baseHalfIdeal - (rainbowCenter + referenceHalfRainbow)),
+  ];
   return Object.freeze({
     t, center, selected: entries.length > 0, makerWidth, equipWidth, totalWidthScale, expressionWeight, damageScale,
     ideal: Object.freeze([center - halfIdeal, center + halfIdeal]),
     optimal: Object.freeze([center - halfOptimal, center + halfOptimal]),
-    rainbow: Object.freeze([rainbowCenter - halfRainbow, rainbowCenter + halfRainbow]),
+    rainbow: Object.freeze(rainbow),
+    nearRainbow: Object.freeze(nearRainbow),
   });
 }
 
@@ -113,6 +131,13 @@ export const isIdealTemperature = (temp, bands = temperatureBands()) => temp >= 
 export const isOptimalTemperature = (temp, bands = temperatureBands()) => temp >= bands.optimal[0] && temp <= bands.optimal[1];
 /** 温度計・背景の虹の範囲にあるか（表示用。採点は isOptimalTemperature / temperatureFitness）。 */
 export const isRainbowTemperature = (temp, bands = temperatureBands()) => temp >= bands.rainbow[0] && temp <= bands.rainbow[1];
+
+export function nearRainbowSide(temp, bands = temperatureBands()) {
+  if (temp >= DANGER_TEMP) return "";
+  if (temp >= bands.nearRainbow[0] && temp < bands.rainbow[0]) return "low";
+  if (temp > bands.rainbow[1] && temp <= bands.nearRainbow[1]) return "high";
+  return "";
+}
 
 /** 帯の全境界と中心を共有帯へ写す。危険.90以降は絶対値のまま。 */
 export function visualTemperature(at, bands = temperatureBands()) {

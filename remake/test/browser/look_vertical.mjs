@@ -1431,11 +1431,12 @@ await suite("look_vertical", async (check) => {
     const aim = page.locator(".vtc-pull-rainbow");
     const target = page.locator(".vtc-pull-target");
     const thermo = page.locator(t("vt-craft-thermo"));
+    const platinum = page.locator(".vtc-pull-bands .pull-platinum-sector");
     const targetAt = () => target.evaluate(mark => {
       const { e: x, f: y } = mark.transform.baseVal.getItem(0).matrix;
       return 1 - Math.atan2(100 - y, x - 100) / Math.PI;
     });
-    const windowOf = async () => {
+    const windowOf = async (units = 1) => {
       await aim.first().waitFor();
       assert.equal(await aim.count(), 1, "only the marked segment is rainbow-colored");
       assert.equal(await target.count(), 1);
@@ -1445,8 +1446,10 @@ await suite("look_vertical", async (check) => {
       const [[from, to]] = stops;
       const cell = Math.round(from * 19);
       assert(cell >= 0 && cell < 19, JSON.stringify(stops));
-      assert.deepEqual([from, to], [cell / 19, (cell + 1) / 19], "the timing window is exactly one dial cell");
-      assert(Math.abs(await targetAt() - (from + to) / 2) < .001, "the mark is centered in the timing window");
+      assert.deepEqual([from, to], [cell / 19, (cell + units) / 19], "the timing window is exactly the expected number of cells");
+      const at = await targetAt();
+      assert(at > from && at < to, "the mark is within the timing window");
+      assert(Math.abs(at - (Math.floor(at * 19) + .5) / 19) < .001, "the mark is centered on one dial cell");
       return [from, to];
     };
     const pressBetween = async ([from, to]) => {
@@ -1474,7 +1477,20 @@ await suite("look_vertical", async (check) => {
     await start(.12);
     await ready.waitFor();
     const regularSpokes = await assertEvenPullSpokes(page);
+    const paint = await thermo.evaluate(node => {
+      const live = document.querySelector('[data-test="pull-temperature"]'), d = live.dataset;
+      const scale = node.querySelector(".vtc-th-bar").style.backgroundImage;
+      const stops = [...scale.matchAll(/rgb\([^)]+\) ([\d.]+)%/g)].map(match => Number(match[1]) / 100);
+      const markings = [...node.querySelectorAll(".thermo-platinum")].map(strip => [
+        parseFloat(strip.style.bottom) / 100, parseFloat(strip.style.height) / 100,
+      ]);
+      return { edges: [d.idealLow, d.idealHigh].map(edge => stops.filter(stop => Math.abs(stop - Number(edge)) < .000003).length),
+        joins: [Math.abs(markings[0][0] + markings[0][1] - Number(d.rainbowLow)), Math.abs(markings[1][0] - Number(d.rainbowHigh))] };
+    });
+    assert.deepEqual(paint.edges, [2, 2], "green ends at the actual ideal boundaries on the portrait scale");
+    assert(paint.joins.every(gap => gap < .000003), "platinum touches both ends of the rainbow");
     assert.equal(await aim.count(), 0, "a cold mix outside one pull's reach has no rainbow guide");
+    assert.equal(await platinum.count(), 0, "an unreachable platinum band has no guide");
     assert.equal(await target.count(), 0, "the target is only shown when reachable");
     assert.doesNotMatch(await page.locator(".vtc-say-text").textContent(), /虹を狙え|虹をキープ/);
     for (const [end, cell] of [[0, 0], [1, 18]]) {
@@ -1514,14 +1530,21 @@ await suite("look_vertical", async (check) => {
       await page.locator(".bench-guide").evaluate(guide => { guide.open = true; });
       await aim.waitFor({ state: "detached" });
       assert.equal(await target.count(), 0, "the target hides during instructions");
+      assert.equal(await platinum.count(), 0, "the platinum guide hides during instructions");
       await page.locator(".bench-guide").evaluate(guide => { guide.open = false; });
       assert.deepEqual(await windowOf(), [from, to]);
-      // Both shoulders used to give the same rainbow result. Choose the shoulder away from the mark.
-      const miss = side === "up" ? (from > .84 ? [.755, .8] : [.93, .98]) : (from > .14 ? [.025, .08] : [.2, .245]);
-      await pressBetween(miss);
+      const expectedSide = side === "up" ? "low" : "high";
+      await platinum.first().waitFor();
+      const platinumStops = await dial.evaluate(node => JSON.parse(node.dataset.platinumStops));
+      assert.deepEqual(platinumStops.map(([start, end, side]) => [side, side === "low" ? end : start]), [["low", from], ["high", to]],
+        "the gold cells flank the reachable rainbow");
+      const platinumCell = platinumStops.find(([, , side]) => side === expectedSide);
+      assert(platinumCell && platinumCell[1] - platinumCell[0] > .05, JSON.stringify(platinumStops));
+      await pressBetween([platinumCell[0] + .002, platinumCell[1] - .002]);
       await aim.waitFor({ state: "detached" });
       await ready.waitFor();
-      assert.equal(await thermo.getAttribute("data-state"), "ok", "an ordinary draw still reaches green");
+      assert.equal(await thermo.getAttribute("data-state"), "platinum", "the marked platinum cell matches the settled temperature");
+      assert.equal(await page.locator(t("pull-temperature")).getAttribute("data-platinum"), expectedSide);
       assert.equal(await isActuallyRainbow(), false, "the unmarked shoulder cannot settle in rainbow");
 
       const retry = await windowOf();
@@ -1536,11 +1559,17 @@ await suite("look_vertical", async (check) => {
       assert(Math.abs(await targetAt() - .5) < .001, "the target centers on keep once the temperature is in the rainbow");
     }
 
+    await start(.493);
+    const [bestFrom, bestTo] = await windowOf();
+    const both = await page.locator(".pull-dial").evaluate(node => JSON.parse(node.dataset.platinumStops));
+    assert.deepEqual(both, [[8 / 19, bestFrom, "low"], [bestTo, 11 / 19, "high"]]);
+    assert.equal(await platinum.count(), 2, "both platinum cells can meet the rainbow at the spokes");
+
     await page.setViewportSize({ width: 320, height: 568 });
     await start(.706, false, { mint: 12 });
-    const keepCell = await windowOf();
-    const [, keepEdge] = keepCell;
-    assert(Math.abs(await targetAt() - .5) < .001, "the wide mint range has one narrow keep target");
+    const keepCell = await windowOf(2);
+    const [keepStart, keepEdge] = keepCell;
+    assert(Math.abs(await targetAt() - .5) < .001, "the two-cell mint range marks the center keep cell");
     const visibleLines = await aim.evaluate((rainbow, bounds) => {
       const spokes = rainbow.ownerSVGElement.querySelector(".vtc-pull-lines");
       return !!(rainbow.compareDocumentPosition(spokes) & Node.DOCUMENT_POSITION_FOLLOWING)
@@ -1549,8 +1578,8 @@ await suite("look_vertical", async (check) => {
           const point = new DOMPoint(100 + Math.cos(angle) * 76, 100 - Math.sin(angle) * 76);
           return spokes.isPointInStroke(point);
         });
-    }, keepCell);
-    assert(visibleLines, "the rainbow boundaries coincide with the two visible spokes");
+    }, [keepStart, keepStart + 1 / 19, keepEdge]);
+    assert(visibleLines, "the rainbow keeps the outer spokes and the one between its cells");
     const header = await page.evaluate(() => {
       const box = selector => document.querySelector(selector).getBoundingClientRect();
       const rank = box(".vtc-rank");
@@ -1559,19 +1588,30 @@ await suite("look_vertical", async (check) => {
     });
     assert(header.right >= 4 && header.right <= 6 && header.gap >= 20 && header.step >= 33, JSON.stringify(header));
 
-    assert(await isActuallyRainbow(), "mint starts already in rainbow");
-    const adjacent = await pressBetween([keepEdge + .002, keepEdge + .022]);
-    assert.equal(adjacent.cell, 10, "the near side of the adjacent cell snaps away from the rainbow");
+    for (let i = 0; i < 2; i++) {
+      const from = keepStart + i / 19;
+      await pressBetween([from + .004, from + 1 / 19 - .004]);
+      await settled();
+      assert(await isActuallyRainbow(), "each colored cell settles inside the actual rainbow band");
+      await start(.706, false, { mint: 12 });
+      assert.deepEqual(await windowOf(2), keepCell);
+    }
+    const flank = await page.locator(".pull-dial").evaluate(dial =>
+      JSON.parse(dial.dataset.platinumStops).find(([, , side]) => side === "high"));
+    assert.equal(flank?.[0], keepEdge, "the gold flank starts at the edge of the second colored cell");
+    const adjacent = await pressBetween([flank[0] + .002, flank[1] - .002]);
+    assert.equal(adjacent.cell, Math.round(keepEdge * 19), "the adjacent cell snaps away from the rainbow");
     await settled();
     await ready.waitFor();
-    assert.equal(await thermo.getAttribute("data-state"), "ok");
+    assert.equal(await thermo.getAttribute("data-state"), "platinum");
     assert.equal(await isActuallyRainbow(), false, "an off-target keep leaves rainbow even if it started there");
     for (let i = 0; i < 3; i++) {
       await pressBetween([.48, .52]);
       await settled();
       await ready.waitFor();
     }
-    await pressBetween(await windowOf());
+    const fifthTarget = await page.locator(".pull-dial").evaluate(dial => JSON.parse(dial.dataset.rainbowStops)[0]);
+    await pressBetween([fifthTarget[0] + .002, fifthTarget[1] - .002]);
     await settled();
     assert(await isActuallyRainbow(), "the fifth draw can still reach rainbow");
     assert(await stop.isDisabled(), "no sixth draw is offered");

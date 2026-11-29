@@ -6,7 +6,7 @@ import { DB } from "../js/core/data.js";
 import { temperatureBands, IDEAL, OPTIMAL, visualTemperature, isIdealTemperature, isOptimalTemperature,
   temperatureAfterSteam, pullResult, DANGER_TEMP, BURST_TEMP, COLD_OUT, isBurnt, isColdOut } from "../js/craft/conditions.js";
 import { thermalBand, envAt } from "../js/craft/thermal.js";
-import { temperatureFitness, makerMixProfile, isRainbowTemperature, BAND_TIGHTNESS } from "../js/craft/temperature-model.js";
+import { temperatureFitness, makerMixProfile, isRainbowTemperature, nearRainbowSide, BAND_TIGHTNESS } from "../js/craft/temperature-model.js";
 
 const flavors = JSON.parse(fs.readFileSync(new URL("../../data/flavors.json", import.meta.url))).flavors;
 DB.flavorById = Object.fromEntries(flavors.map(f => [f.id, f]));
@@ -17,7 +17,7 @@ const checkModel = (cs, expected, catalog, width = 1.04) => {
   // 幅はモードごとの設定。緑と虹は配合の中心から高温側へ移動する。
   const tight = cs?.mode === "tutorial" ? 1 : BAND_TIGHTNESS;
   const center = .54 * expected + .055;
-  bands.ideal.forEach((value, i) => near(value, center + (i ? 1 : -1) * .12 * tight * width, "ideal"));
+  bands.ideal.forEach((value, i) => near(value, center + (i ? 1 : -1) * .1416 * tight * width, "ideal"));
   bands.optimal.forEach((value, i) => near(value, center + (i ? 1 : -1) * .05 * tight * width, "optimal"));
   near(bands.center, center, "center");
   for (const band of [bands.ideal, bands.optimal]) assert(band.every(Number.isFinite) && band[1] > band[0] && band[0] > 0);
@@ -30,13 +30,13 @@ const vanilla = checkModel({ mix: { vanilla: 12 } }, .8);
 const apple = checkModel({ mix: { double_apple: 12 } }, 1);
 const mint = checkModel({ mix: { mint: 12 } }, 1.2);
 assert.equal(BAND_TIGHTNESS, .7, "本番の適温帯の基準幅は0.7倍");
-near(vanilla.ideal[0], .39964); near(vanilla.ideal[1], .57436);
+near(vanilla.ideal[0], .3839152); near(vanilla.ideal[1], .5900848);
 near(vanilla.optimal[0], .4506); near(vanilla.optimal[1], .5234);
-near(mint.ideal[0], .61564); near(mint.ideal[1], .79036);
+near(mint.ideal[0], .5999152); near(mint.ideal[1], .8060848);
 near(mint.optimal[0], .6666); near(mint.optimal[1], .7394);
-// レッスンでは緑 ±.12、採点の最適温 ±.05 に道具の幅補正を掛ける。
+// レッスンでは適温 ±.1416、採点の最適温 ±.05 に道具の幅補正を掛ける。
 const lessonVanilla = checkModel({ mode: "tutorial", mix: { vanilla: 12 } }, .8);
-near(lessonVanilla.ideal[0], .3622); near(lessonVanilla.ideal[1], .6118);
+near(lessonVanilla.ideal[0], .339736); near(lessonVanilla.ideal[1], .634264);
 near(lessonVanilla.optimal[0], .435); near(lessonVanilla.optimal[1], .539);
 console.log("[mix temperature] PASS: every real flavor, including vanilla / AF apple / AF mint examples");
 
@@ -65,6 +65,31 @@ console.log("[mix temperature] PASS: empty/legacy saves, unknown or invalid heat
 let boundaryCases = 0;
 for (const flavor of flavors) {
   const bands = temperatureBands({ mix: { [flavor.id]: 12 } });
+  const [low, high] = bands.nearRainbow;
+  const [rainbowLow, rainbowHigh] = bands.rainbow;
+  assert(bands.ideal[0] < low && low < rainbowLow && rainbowHigh < high && high < bands.ideal[1], flavor.id);
+  const baseHalfIdeal = .12 * BAND_TIGHTNESS * bands.totalWidthScale;
+  const rainbowCenter = (rainbowLow + rainbowHigh) / 2;
+  const previousHalf = (rainbowHigh - rainbowLow) / 2 * .70 / .64;
+  const baseGaps = [rainbowCenter - previousHalf - (bands.center - baseHalfIdeal),
+    bands.center + baseHalfIdeal - (rainbowCenter + previousHalf)];
+  const oldGaps = baseGaps.map(gap => gap + baseHalfIdeal * .12);
+  const oldSilver = baseGaps.map(gap => {
+    const width = Math.min(previousHalf * .8, gap / 2);
+    return width + Math.min(width * .25, baseHalfIdeal * .06);
+  });
+  assert(rainbowLow - low > oldSilver[0] && high - rainbowHigh > oldSilver[1], `${flavor.id}: both platinum bands grow`);
+  const platinumWidths = [rainbowLow - low, high - rainbowHigh];
+  baseGaps.forEach((gap, i) => {
+    const width = Math.min(previousHalf * .8, gap / 2);
+    near(platinumWidths[i], width + Math.min(width * .42, baseHalfIdeal * .09));
+  });
+  assert(low - bands.ideal[0] > oldGaps[0] - oldSilver[0] && bands.ideal[1] - high > oldGaps[1] - oldSilver[1],
+    `${flavor.id}: green grows on both sides of platinum`);
+  for (const [temp, side] of [[low - 1e-7, ""], [low, "low"], [rainbowLow - 1e-7, "low"], [rainbowLow, ""],
+    [rainbowHigh, ""], [rainbowHigh + 1e-7, "high"], [high, "high"], [high + 1e-7, ""]]) {
+    assert.equal(nearRainbowSide(temp, bands), side, `${flavor.id} ${temp}`);
+  }
   for (const [name, band, check] of [["ideal", bands.ideal, isIdealTemperature], ["optimal", bands.optimal, isOptimalTemperature]]) {
     for (const [temp, expected] of [[band[0] - 1e-7, false], [band[0], true], [band[0] + 1e-7, true],
       [band[1] - 1e-7, true], [band[1], true], [band[1] + 1e-7, false]]) {
@@ -100,7 +125,7 @@ assert.equal(envAt(mintHigh, mint).fire, 0);
 assert.equal(thermalBand(mint.ideal[1] - .002, mint).id, "ready", "緑の上端近くは虹の外");
 assert.notEqual(thermalBand(mint.ideal[1] + .004, mint).id, "optimal", "緑の上に出たら虹も終わる");
 assert(visualTemperature(.76, mint) > mint.ideal[1] && visualTemperature(.76, mint) < DANGER_TEMP);
-// 虹の幅は配合別の基準の70%。虹の端でも適合度は90以上。
+// 虹の幅は配合別の基準の64%。虹の端でも適合度は90以上。
 let rainbowCases = 0, sawFull = false, sawFocused = false;
 for (const mix of [...flavors.map(f => ({ [f.id]: 12 })), { lemon: 6, mint: 6 }, { lemon: 6, peach: 6 }, { mint: 9, vanilla: 3 }, { mint: 3, vanilla: 9 }]) {
   const bands = temperatureBands({ mix });
@@ -108,10 +133,10 @@ for (const mix of [...flavors.map(f => ({ [f.id]: 12 })), { lemon: 6, mint: 6 },
   assert(bands.rainbow[0] >= bands.ideal[0] - 1e-12 && bands.rainbow[1] <= bands.ideal[1] + 1e-12, `rainbow inside ideal ${JSON.stringify(mix)}`);
   assert(bands.rainbow[1] > bands.rainbow[0], `rainbow exists ${JSON.stringify(mix)}`);
   for (const edge of bands.rainbow) assert(temperatureFitness(edge, bands) >= 90 - 1e-9, `rainbow edge scores ${JSON.stringify(mix)}`);
-  const idealWidth = bands.ideal[1] - bands.ideal[0], optimalWidth = bands.optimal[1] - bands.optimal[0];
+  const idealWidth = .24 * BAND_TIGHTNESS * bands.totalWidthScale, optimalWidth = bands.optimal[1] - bands.optimal[0];
   const spread = bands.expressionWeight >= .999 ? 1 : Math.min(1, .4 * bands.expressionWeight / (1 - bands.expressionWeight));
   const baseWidth = optimalWidth + (idealWidth - optimalWidth) * spread;
-  near(bands.rainbow[1] - bands.rainbow[0], baseWidth * .7);
+  near(bands.rainbow[1] - bands.rainbow[0], baseWidth * .64);
   near((bands.rainbow[1] + bands.rainbow[0]) / 2, bands.center + baseWidth * .1);
   sawFull ||= spread === 1;
   sawFocused ||= spread === 0;
@@ -123,6 +148,10 @@ assert(halfWidth({ mint: 12 }) > halfWidth({ mint: 6, vanilla: 6 }) && halfWidth
 console.log(`[mix temperature] PASS: ${boundaryCases} inclusive green/rainbow edges; ${rainbowCases} mixes all show a rainbow that widens with expressive leaves`);
 
 assert.deepEqual([DANGER_TEMP, BURST_TEMP, COLD_OUT], [.90, 1, .06]);
+const hottestLesson = temperatureBands({ mode: "tutorial", mix: { absal_mint: 12 },
+  equip: { bowl: "nightside_premier_hagal", hms: "tanukish_lid", charcoal: "dense_flat_charcoal" } });
+near(hottestLesson.ideal[1], .899999);
+assert.equal(isIdealTemperature(DANGER_TEMP, hottestLesson), false);
 for (const bands of [vanilla, apple, mint, ...flavors.map(f => temperatureBands({ mix: { [f.id]: 12 } }))]) {
   assert.equal(thermalBand(.90, bands).id, "inferno");
   assert.equal(thermalBand(.8999, bands).id, "fire");
@@ -163,7 +192,7 @@ for (const recipe of recipes) for (const equip of equipment) {
     const width = bands.ideal[1] - bands.ideal[0];
     assert(width >= previous - 1e-12, `Dobaj width shrank at ${fraction}`);
     near(width, (base.ideal[1] - base.ideal[0]) * (1 - fraction) + (end.ideal[1] - end.ideal[0]) * fraction);
-    near(bands.optimal[1] - bands.optimal[0], width * .05 / .12);
+    near(bands.optimal[1] - bands.optimal[0], width * .05 / .1416);
     assert.deepEqual(profile.ideal, bands.ideal); assert.deepEqual(profile.optimal, bands.optimal);
     // A changed center does not promise a high score at the original absolute temperature.
     previous = width; widthCases++;
