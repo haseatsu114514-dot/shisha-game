@@ -164,6 +164,10 @@
 .vtc-rank-box > [hidden], .vtc-rank-meter[hidden] { display: none; }
 .vtc-rank-meter i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(180deg, #fff3d6, #ffcf6b 55%, #e9a93e); box-shadow: 0 0 calc(0.8 * var(--u)) #ffcf6b; }
 
+@media (prefers-reduced-motion: no-preference) {
+  .vtc-rank-meter i { transition: width .16s ease-out; }
+}
+
 /* 温度計（右に大きく。色の意味は本編と同じ・VPL61・VPL103） */
 .vtc-thermo { position: absolute; z-index: 5; right: calc(1.1 * var(--u)); top: calc(11.2 * var(--u)); width: calc(5.8 * var(--u)); height: calc(100cqh - var(--cp-mix) - var(--band) - 14.3 * var(--u));
   display: grid; grid-template-rows: auto minmax(0, 1fr) calc(2.8 * var(--u)); justify-items: center; gap: calc(0.6 * var(--u)); pointer-events: none; }

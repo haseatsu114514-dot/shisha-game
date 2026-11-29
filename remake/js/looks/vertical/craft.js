@@ -151,8 +151,9 @@ export function createCraftScene(frame) {
     rankMark.hidden = true;
   });
   const rankMeter = el("i.vtc-rank-meter", [el("i")]);
+  const rankBox = el("span.vtc-rank-box", [rankArt, rankMark]);
   const rank = el("div.vtc-rank", { hidden: true, role: "img", dataset: { test: "vt-craft-rank" } }, [
-    el("span.vtc-rank-box", [rankArt, rankMark]), rankMeter,
+    rankBox, rankMeter,
   ]);
   const thermo = createThermo(craftIcon);
   const sayText = el("span.vtc-say-text");
@@ -187,6 +188,7 @@ export function createCraftScene(frame) {
   const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, rank, thermo.root, count, body, result, spotlight.root]);
 
   let bench = null, view = null, viewDef = null, panel = null, content = null;
+  let rankGrade = "", rankMotion;
   let stepSig = "", rankSig = "", resultSig = "", countSig = "", coachText = null;
 
   const kit = { relay: relayTap, hold: holdButton, icon: craftIcon, img: IMG };
@@ -254,6 +256,18 @@ export function createCraftScene(frame) {
     if (grade !== lighting.dataset.grade) {
       lighting.hidden = !grade;
       lighting.dataset.grade = grade;
+    }
+    if (grade !== rankGrade) {
+      rankMotion?.cancel();
+      if (grade && GRADES.indexOf(grade) > GRADES.indexOf(rankGrade) && !document.hidden
+        && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        rankMotion = rankBox.animate([
+          { transform: "translateY(3px) scale(.94)" },
+          { transform: "translateY(-2px) scale(1.08)", offset: .45 },
+          { transform: "none" },
+        ], { duration: 320, easing: "ease-out" });
+      }
+      rankGrade = grade;
     }
     rank.hidden = !live;
     rankMeter.hidden = !progress;
@@ -353,13 +367,14 @@ export function createCraftScene(frame) {
       frame.over.hidden = false;
       frame.setHud("none");
       frame.setAccent("#ffc978");
+      rankGrade = "";
       stepSig = rankSig = resultSig = countSig = ""; coachText = null;
       spotlight.hide();
       result.hidden = true; delete root.dataset.result;
       count.hidden = true;
       sync();
     },
-    leave() { spotlight.hide(); mount(null, null); content = null; bench = null; delete bgHost.dataset.sig; },
+    leave() { rankMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; delete bgHost.dataset.sig; },
     sync,
     relayout() { spotlight.relayout(); },
     dir() {}, a() {}, chip() {}, tap() {},

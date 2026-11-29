@@ -15,7 +15,7 @@ import { growthSkill, settleGrowthPhase, SKILL_TUNING } from "../core/growth-eff
 import { artImg } from "./art.js";
 import { sparks, burstFlash, shockRing, fxMode } from "./fx.js";
 
-import { RINGS, circularAngleDistance, templateComplete, evaluateFoil, usesFoil, skippedFoilResult,
+import { RINGS, circularAngleDistance, templateComplete, evaluateFoil, liveFoilProgress, usesFoil, skippedFoilResult,
   NEEDLE, needleHalfArc, needleOffset, referenceDegrees, HOLE_SIZES, pressDepth, pressLimit } from "./holes_logic.js";
 import { HOLE_TEMPLATES, DEFAULT_HOLE_TEMPLATE, availableHoleTemplates, ringsForTemplate, templateCountsLabel } from "./holes_templates.js";
 import { stepVent } from "./steps.js";
@@ -279,6 +279,10 @@ export async function runHoles(cs) {
     holes.forEach(hole => countHole(ring, hole));
     return ring;
   });
+  const publishRank = () => {
+    cs.holeRankTally = tally;
+    setBenchRankProgress(cs, { step: "holes", ...liveFoilProgress(state, goodWin) });
+  };
   let ri = Math.max(0, state.findIndex(ring => ring.taken.includes(false)));
   const gameClock = createCraftClock(panel);
   let t0 = null;
@@ -451,9 +455,7 @@ export async function runHoles(cs) {
     const hole = { a, d: dRef, size, kind, k };
     ring.holes.push(hole);
     countHole(ring, hole);
-    cs.holeRankTally = tally;
-    const { score, completion } = evaluateFoil(state, tally, Math.max(0, limit - previousElapsed - t) / limit, goodWin);
-    setBenchRankProgress(cs, { step: "holes", score, progress: completion });
+    publishRank();
     if (depth === "shallow") {
       judged("浅い穴。大きく減点", "rough", a, ring.r);
     } else if (kind === "perfect" || kind === "good") {
@@ -587,6 +589,7 @@ export async function runHoles(cs) {
       addHoleDot(hole.a, ring.r, depth === "shallow" ? "rough" : hole.kind, depth);
     }
     drawTime();
+    if (!warmup) publishRank();
   }
   if (warmup) {
     putText(ringLabel, "練習・採点なし");
