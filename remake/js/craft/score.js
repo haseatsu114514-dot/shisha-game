@@ -10,7 +10,7 @@ import { state } from "../core/state.js";
 import { growthPerks, growthSkill, growthLesson, floralLayers, grapeReceptionBonus, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
 import { rememberGrowthCraft } from "../core/growth-memory.js";
 import { refreshBench } from "./session.js";
-import { cumulativeRankScore, CUMULATIVE_FLOORS } from "./cumulative-rank.js";
+import { cumulativeRankScore, cumulativeRankFloors } from "./cumulative-rank.js";
 import { craftRankProgress } from "./rank-hud.js";
 import { gradeOf } from "./common.js";
 import { steamSecondsOf, steamOpening, steamBurnRisk } from "./steam-time.js";
@@ -207,7 +207,7 @@ export function finalize(cs) {
   cs.total = Math.round(total * 10) / 10;
   if (cs.rankSteps?.length) {
     cs.rankScore = cumulativeRankScore(cs, DB.flavorById);
-    cs.rank = craftRankProgress(cs.rankScore, CUMULATIVE_FLOORS).grade;
+    cs.rank = craftRankProgress(cs.rankScore, cumulativeRankFloors(cs)).grade;
   } else {
     cs.rank = gradeOf(cs.total);
   }

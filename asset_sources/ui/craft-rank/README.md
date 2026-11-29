@@ -17,3 +17,9 @@
 | SSS | Super Smooth Smokin' | 2097385 | `3aa838177313c56c3dd0a8d663691728bc60b51aa2e8eeec16fdf235a3607dc6` | 199,47,1352,973 |
 
 見せ方（オーナー「結構あれ文字細かいから上手く見せ方考えて」）: 制作中の上の帯では大きな文字だけが読める大きさの小さな絵、ランクが上がった瞬間だけ大きく出して補助名まで読ませる。
+
+## 英語ボイス
+
+各札の英語名を米語の女性の声で合成し、強勢・テンポ・音の高さを個別に調整した。SSSでは最初の語のあとに短い間を置く。配信ファイルは `assets/audio/se/craft_rank/` のMP3。制作ランクの表示試作で各ボタンを押すと試聴できる。
+
+制作にはBryce BeattieのPiper en_US-ljspeech-medium（公開データセットLJ Speechで学習）とsherpa-onnxを使用した。[学習音源と利用条件](https://keithito.com/LJ-Speech-Dataset/)・[モデルカード](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/medium/MODEL_CARD)・[配布モデル](https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models)

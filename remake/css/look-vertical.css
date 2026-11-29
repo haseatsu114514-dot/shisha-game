@@ -299,7 +299,8 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 /* ───────── 地図 ───────── */
 .vt-map { position: absolute; inset: 0; touch-action: none; cursor: grab; overflow: hidden; overflow: clip; }
 .vt-pic[data-kind="map"] { -webkit-mask-image: linear-gradient(180deg, #000 0, #000 74%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 74%, transparent 100%); }
-.vt-map-pan { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform 0.30s var(--ease-out); will-change: transform; }
+.vt-map-pan { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform 0.20s var(--ease-out); will-change: transform; }
+.vt-map.revealing .vt-map-pan { transition-duration: 0.34s; }
 .vt-map-pan.no-anim { transition: none; }
 .vt-map-img { width: 100%; height: 100%; }
 .vt-map:not(.overview) .vt-map-img { mask-image: linear-gradient(#000 86%, transparent); }
@@ -335,14 +336,27 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-pin.has-art .vt-pin-hit { left: calc(-3.6 * var(--u)); top: calc(-5.6 * var(--u)); width: calc(7.2 * var(--u)); height: calc(6.4 * var(--u)); border-radius: calc(1 * var(--u)); }
 /* 全体を見る時は、看板を地図と一緒に少し縮める（重なりすぎないように） */
 .vt-map.overview .vt-pin { transform: scale(calc(var(--inv, 1) * 0.62)); }
-.vt-map.overview .vt-pin[data-spot="tonari"] { margin-left: calc(-2.8 * var(--u) * var(--inv)); }
-.vt-map.overview .vt-pin[data-spot="rest"] { margin-top: calc(1.4 * var(--u) * var(--inv)); }
 .vt-pin[aria-current="true"] { z-index: 3; }
+.vt-map.revealing .vt-map-pins { pointer-events: none; }
+.vt-telop.map-revealing > :not(.vt-map-unlock) { display: none; }
+.vt-pin.reveal-pop { z-index: 4; }
+.vt-pin.reveal-pop .vt-pin-body { animation: vt-spot-pop 580ms var(--ease-out) both; }
+@keyframes vt-spot-pop {
+  0% { scale: .32; translate: 0 12px; opacity: 0; }
+  50% { scale: 1.23; translate: 0 -3px; opacity: 1; }
+  76% { scale: .94; }
+  100% { scale: 1; translate: 0; opacity: 1; }
+}
 .vt-pin[aria-current="true"] .vt-pin-dot { width: calc(4.6 * var(--u)); height: calc(4.6 * var(--u)); background: var(--acc); box-shadow: 0 0 0 calc(0.25 * var(--u)) #0b0812cc, 0 0 0 calc(0.45 * var(--u)) var(--acc), 0 0 calc(2 * var(--u)) var(--acc); }
 .vt-pin-hit { position: absolute; left: calc(-2.6 * var(--u)); top: calc(-2.6 * var(--u)); width: calc(5.2 * var(--u)); height: calc(5.2 * var(--u)); border-radius: 50%; }
 .vt-pin-ring { position: absolute; left: 0; top: 0; width: calc(5 * var(--u)); height: calc(5 * var(--u)); margin: calc(-2.5 * var(--u)) 0 0 calc(-2.5 * var(--u)); border-radius: 50%; border: calc(0.22 * var(--u)) solid var(--acc); opacity: 0; pointer-events: none; }
 .vt-pin[aria-current="true"] .vt-pin-ring { animation: vt-ring 1.8s ease-out infinite; }
 .vt-pin.guide .vt-pin-ring { border-color: #ffe2a6; animation: vt-ring 1.4s ease-out infinite; }
+.vt-pin.reveal-pop .vt-pin-ring { border-color: #ffe2a6; animation: spot-reveal-ring 800ms both; }
+@media (prefers-reduced-motion: reduce) {
+  .vt-map .vt-map-pan { transition: none; }
+  .vt-pin.reveal-pop :is(.vt-pin-body, .vt-pin-ring) { animation: none; }
+}
 @keyframes vt-ring { 0% { opacity: 0.9; transform: scale(0.45); } 100% { opacity: 0; transform: scale(1.3); } }
 .vt-pin.under { opacity: 0.28; } .vt-pin.under .vt-pin-hit { pointer-events: none; }
 .vt-rain { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen;
@@ -831,6 +845,25 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-motion { position: fixed; left: 0; top: 0; z-index: 1000; width: 720px; height: 1280px; overflow: hidden; transform-origin: 0 0; pointer-events: none; font-family: var(--font); }
 .vt-motion:empty { visibility: hidden; }
 .vt-motion > * { pointer-events: auto; }
+/* 入店の看板。720px の演出の舞台に合わせ、地図から独立した明るい台紙に採用部分を大きく出す。 */
+.vt-motion > .store-arrival { background: #0e0a18a8; pointer-events: none; }
+.vt-motion > .store-arrival.mo-portrait .store-arrival-card {
+  box-sizing: border-box;
+  width: 648px;
+  min-height: 390px;
+  padding: 34px 40px;
+  background: #fffdf7;
+  border: 2px solid #d9c7a5;
+  border-radius: 18px;
+  box-shadow: 0 24px 72px #08050eb3;
+}
+.vt-motion > .store-arrival.mo-portrait .store-arrival-card:has(.store-logo.on-dark) {
+  background: #1f1a29;
+  border-color: #9d879e;
+}
+.vt-motion > .store-arrival .store-logo { transform: scale(1.55); }
+.vt-motion > .store-arrival .store-logo.missing { font-size: 26px; }
+.vt-motion > .store-arrival .store-logo.missing.on-dark { color: #fffdf7; }
 /* まだ縦の構図を持たない演出: 横の舞台（1280×720）を、幅いっぱい（×0.5625）で縦の真ん中に置く。上下は暗い幕で、境目に細い金の線（章タイトルと同じ見せ方・VPN27） */
 .vt-mo-wide { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(120% 60% at 50% 50%, #1a1228f0, #07050cf7 70%); }
 .vt-mo-wide::before, .vt-mo-wide::after { content: ""; position: absolute; z-index: 2; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, #d9b86a 18%, #f3dfa6 50%, #d9b86a 82%, transparent); opacity: 0.8; }

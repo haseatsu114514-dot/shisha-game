@@ -3,6 +3,8 @@ import { mixMasteryProfile } from "../core/flavor-mastery.js";
 import { usesFoil } from "./holes_logic.js";
 
 export const CUMULATIVE_FLOORS = Object.freeze([0, 12, 34, 68, 88.5, 95.5, 98]);
+const CHAPTER_ONE_FLOORS = Object.freeze(CUMULATIVE_FLOORS.map((floor, i) => i === 4 ? 90.4 : floor));
+export const cumulativeRankFloors = cs => cs.chapter === 1 ? CHAPTER_ONE_FLOORS : CUMULATIVE_FLOORS;
 const WEIGHTS = { water: 8, mix: 6, holes: 12, heat: 18, steam: 14, pull: 16, care1: 13, care2: 13 };
 
 export function cumulativeRankScore(cs, flavors) {

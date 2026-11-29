@@ -24,13 +24,21 @@ export function createMotionLayer() {
 
   return {
     root: layer,
-    mount() { document.body.append(layer); fit(); },
+    mount() {
+      document.body.append(layer);
+      fit();
+      const arrival = document.querySelector("#fx > .store-arrival");
+      if (arrival) {
+        arrival.classList.add("mo-portrait");
+        layer.append(arrival);
+      }
+    },
     relayout: fit,
     unmount() {
       watch.disconnect();
-      // 日付の途中で横に戻しても同じ札と終了タイマーを使う。
+      // 日付や入店の途中で横に戻しても同じ札と終了タイマーを使う。
       const fx = document.getElementById("fx");
-      for (const card of layer.querySelectorAll(":scope > :is(.day-card, .tr-dawn)")) {
+      for (const card of layer.querySelectorAll(":scope > :is(.day-card, .tr-dawn, .store-arrival)")) {
         card.classList.remove("mo-portrait");
         fx?.append(card);
       }

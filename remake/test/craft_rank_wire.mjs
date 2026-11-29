@@ -24,10 +24,10 @@ async function load(source, deps = {}) {
 const read = file => readFileSync(new URL(`../js/craft/${file}.js`, import.meta.url), 'utf8');
 const common = await load(read('common'));
 const rank = await load(read('rank-hud'));
-const { cumulativeRankScore, CUMULATIVE_FLOORS } = await import('../js/craft/cumulative-rank.js');
-const cumulative = new vm.SyntheticModule(['cumulativeRankScore','CUMULATIVE_FLOORS'], function () {
+const { cumulativeRankScore, CUMULATIVE_FLOORS, cumulativeRankFloors } = await import('../js/craft/cumulative-rank.js');
+const cumulative = new vm.SyntheticModule(['cumulativeRankScore','cumulativeRankFloors'], function () {
   this.setExport('cumulativeRankScore', cumulativeRankScore);
-  this.setExport('CUMULATIVE_FLOORS', CUMULATIVE_FLOORS);
+  this.setExport('cumulativeRankFloors', cumulativeRankFloors);
 }, { context });
 const score = (await load(read('score'), { './common.js': common, './rank-hud.js': rank, './cumulative-rank.js': cumulative })).namespace;
 // Independent reference of the pre-wiring final formula, including skipped foil.
@@ -69,6 +69,13 @@ test('live average includes only completed items and never mutates the session',
   const skipped = { ...cs, holes: { skipped: true, score: 0 }, mode: 'tournament', chapter: 1 };
   assert.equal(score.provisionalCraftScore(skipped), 82.5);
   assert.equal(score.provisionalCraftScore({ holes: { score: NaN }, heat: { score: Infinity } }), null);
+});
+
+test('first chapter keeps a high A eligible to win below its S floor', () => {
+  const first = cumulativeRankFloors({ chapter: 1 });
+  assert.equal(rank.namespace.craftRankProgress(90.3, first).grade, 'A');
+  assert.equal(rank.namespace.craftRankProgress(90.4, first).grade, 'S');
+  assert.equal(rank.namespace.craftRankProgress(90.3, cumulativeRankFloors({ chapter: 2 })).grade, 'S');
 });
 
 test('one cup earns points from D, including a partial steam, and keeps its grade at judging', () => {

@@ -7,7 +7,7 @@ import { craftContext, craftMode, craftModeNote } from "./context.js";
 // ここは「工程を1つずつ呼べる部品」を提供するだけにしている。
 import { el, sleep, rand } from "../core/util.js";
 import { showScreen, setBg, retire, layers, flash, shake } from "../core/ui.js";
-import { SE } from "../core/audio.js";
+import { SE, createRankAnnouncer } from "../core/audio.js";
 import { bgUrl, DB } from "../core/data.js";
 import { state, timeOfDay, save, config } from "../core/state.js";
 import { craftVersionForSession, renewalCraft } from "../core/craft-version.js";
@@ -41,7 +41,7 @@ import { applyCoalTraining } from "./coals.js";
 import { attachBenchAppearance } from "../appearance/bench.js";
 import { mountCraftRank, craftRankProgress } from "./rank-hud.js";
 import { craftRankThresholds } from "./common.js";
-import { cumulativeRankScore, CUMULATIVE_FLOORS } from "./cumulative-rank.js";
+import { cumulativeRankScore, cumulativeRankFloors } from "./cumulative-rank.js";
 import { growthEnabled } from "../core/growth-mode.js";
 import { buildRigRecord } from "./rig-record.js";
 import { buildRivalWindows } from "./rival-windows.js";
@@ -194,10 +194,11 @@ export function openBench(cs, { steps = [], entryAssets = null } = {}) {
   if (cs.mode !== "drill" && (cs.mode !== "tutorial" || rankedLesson)) {
     bench.rankHud = mountCraftRank(root.querySelector(".bench-top"), null, { preserveMode: true });
     const b = bench;
+    b.announcer = createRankAnnouncer();
     const observer = new MutationObserver(() => {
       if (!root.isConnected || root.classList.contains("done")) b.disposeRank();
     });
-    b.disposeRank = () => { observer.disconnect(); b.rankHud.dispose(); };
+    b.disposeRank = () => { observer.disconnect(); b.announcer.stop(); b.rankHud.dispose(); };
     observer.observe(layers.screen, { childList: true });
     observer.observe(root, { attributes: true, attributeFilter: ["class"] });
     updateBenchRank();
@@ -591,7 +592,7 @@ function updateBenchRank() {
   const cs = bench.cs;
   const final = !!cs.parts && Number.isFinite(cs.total);
   const legacy = final && !Number.isFinite(cs.rankScore);
-  const thresholds = legacy ? craftRankThresholds(cs) : CUMULATIVE_FLOORS;
+  const thresholds = legacy ? craftRankThresholds(cs) : cumulativeRankFloors(cs);
   const score = final ? cs.rankScore ?? cs.total : cumulativeRankScore(cs, DB.flavorById);
   const progress = score === null ? null : craftRankProgress(score, thresholds);
   const before = bench.rankGrade ?? null;
@@ -601,7 +602,10 @@ function updateBenchRank() {
   const order = ["D", "C", "B", "A", "S", "SS", "SSS"]; // rank-hud.js の CRAFT_GRADES と同じ並び
   // 雑念よけの最中は大きく出さない（雑念の場を隠すと避けられない）。帯の札だけが上がる（CRN12）
   const dodging = !!cs.steamLive && !cs.steam;
-  if (progress?.grade && before && !dodging && order.indexOf(progress.grade) - order.indexOf(before) === 1) burstRank(bench, progress.grade);
+  if (before && progress && order.indexOf(progress.grade) > order.indexOf(before)) {
+    void bench.announcer.play(progress.grade);
+    if (!dodging && order.indexOf(progress.grade) === order.indexOf(before) + 1) burstRank(bench, progress.grade);
+  }
   bench.rankHud.root.dataset.provisional = String(!final);
 }
 
