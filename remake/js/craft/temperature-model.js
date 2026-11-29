@@ -7,8 +7,7 @@ import { coalWarmth } from "./coals.js";
 /** 本番の適温帯と採点の最適温帯にかかる幅の倍率。IDEAL・OPTIMAL は温度計を写すための基準。 */
 export const BAND_TIGHTNESS = 0.7;
 const SERVING_HEAT_SHIFT = .055;
-const RAINBOW_WIDTH_FACTOR = .64;
-const PLATINUM_WIDTH_REFERENCE = .70;
+const GREEN_RESERVE = .36;
 export const IDEAL = Object.freeze([0.42, 0.66]);
 export const OPTIMAL = Object.freeze([0.49, 0.59]);
 export const DANGER_TEMP = 0.90;
@@ -95,28 +94,22 @@ function computeBands(cs, entries, damage, flavorById) {
   const tightness = cs?.mode === "tutorial" ? 1 : BAND_TIGHTNESS;
   const baseHalfIdeal = .12 * tightness * totalWidthScale * damageScale;
   const halfOptimal = .05 * tightness * totalWidthScale * damageScale;
-  // 適温を広げた分は白金と緑で分ける。危険の手前に収める。
+  // 適温を広げても危険の手前に収める。
   const extraIdeal = Math.min(baseHalfIdeal * .18, Math.max(0, DANGER_TEMP - (center + baseHalfIdeal) - 1e-6));
   const halfIdeal = baseHalfIdeal + extraIdeal;
   // 表情対応の葉だけをグラム比で反映。少量を足して全配合の中央狙いを消せない。
   const expressionWeight = entries.reduce((sum, [id, w]) =>
     sum + (flavorById?.[id]?.thermal_expression?.quality === "range" ? w : 0), 0);
-  // 表情を作り分ける葉が多いほど虹が広がる。配合ごとの幅を基準に、虹を高温側へ寄せて細くする。
+  // 表情を作り分ける葉が多いほど虹を広げる。
   const spread = expressionWeight >= .999 ? 1 : Math.min(1, .4 * expressionWeight / (1 - expressionWeight));
-  const rainbowBase = halfOptimal + (baseHalfIdeal - halfOptimal) * spread;
-  const rainbowCenter = center + rainbowBase * .20;
-  const halfRainbow = rainbowBase * RAINBOW_WIDTH_FACTOR;
-  const rainbow = [rainbowCenter - halfRainbow, rainbowCenter + halfRainbow];
-  // 虹を狭めても白金の幅は保つ。葉や機材で帯が変わっても両側に緑が残るようにする。
-  const referenceHalfRainbow = rainbowBase * PLATINUM_WIDTH_REFERENCE;
-  const platinumWidth = gap => {
-    const width = Math.min(referenceHalfRainbow * .8, gap / 2);
-    // 広げた分の半分以上は緑に残す。
-    return width + Math.min(width * .42, extraIdeal / 2);
-  };
+  // 虹と白金を適温の中央に揃え、上下に同じ幅の緑を残す。
+  const maxHalfRainbow = (halfIdeal - baseHalfIdeal * GREEN_RESERVE) / 3;
+  const halfRainbow = maxHalfRainbow * (.5 + .5 * spread);
+  const rainbow = [center - halfRainbow, center + halfRainbow];
+  const platinumWidth = 2 * halfRainbow;
   const nearRainbow = [
-    rainbow[0] - platinumWidth(rainbowCenter - referenceHalfRainbow - (center - baseHalfIdeal)),
-    rainbow[1] + platinumWidth(center + baseHalfIdeal - (rainbowCenter + referenceHalfRainbow)),
+    rainbow[0] - platinumWidth,
+    rainbow[1] + platinumWidth,
   ];
   return Object.freeze({
     t, center, selected: entries.length > 0, makerWidth, equipWidth, totalWidthScale, expressionWeight, damageScale,
