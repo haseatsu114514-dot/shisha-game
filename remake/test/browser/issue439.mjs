@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import path from "node:path";
 import { suite } from "./support.mjs";
 
 async function setup(page, turbo = true) {
@@ -7,6 +8,8 @@ async function setup(page, turbo = true) {
     const data = await import("./js/core/data.js"), ui = await import("./js/core/ui.js");
     const spots = await import("./js/daily/spots.js"), weather = await import("./js/daily/weather.js");
     core.newGame(); core.state.phase = "daily"; core.state.day = 8; core.state.weatherSeed = 4;
+    // 曇天差分と地図プレビューの遅延ルートは現行（非ドット）背景で検証する。
+    core.config.dotBackgrounds = false;
     vn.vnTest.turbo = turbo;
     window.I = { core, vn, data, ui, spots, weather };
     ui.showScreen("map", document.createElement("div"));
@@ -198,7 +201,7 @@ await suite("issue439", async (check) => {
     await page.waitForFunction(() => getComputedStyle(document.querySelector(".mo-lime-toast")).opacity === "1");
     // LIMEの演出はアカウント名で出す（LNM01〜06。なるは「鳴切亮太」）
     assert.match(await page.locator(".mo-lime").innerText(), /鳴切亮太.*友だちに追加しました/s);
-    await page.screenshot({ path: ".codex/artifacts/remake-browser/issue439-lime.png" });
+    await page.screenshot({ path: path.join(process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser", "issue439-lime.png") });
     await page.locator(".mo-lime").waitFor({ state: "detached" });
     await page.locator(".vn-next.show").waitFor(); await page.keyboard.press("Enter"); await page.evaluate(() => I.talk);
     // 交換演出の既読キーを持たない旧セーブでも、既存の連絡先を交換し直さない。
