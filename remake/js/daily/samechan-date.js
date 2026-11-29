@@ -53,7 +53,7 @@ export async function playSamechanDate({ invite = null, cost = 0, advanceSlot = 
     if (invite) state.pendingInvite = invite; // 中断保存は予約あり・未払い。calendarは同じ場面へ戻れる。
     state.flags._samechan_date = { stamp, venue: venue.id, complete: false };
     save();
-    const { value: done, spent } = await paidAction(async () => {
+    const { value: done, spent, xp } = await paidAction(async () => {
       const result = await play(dateScene("samechan", venue, { choice, choiceFlags, growth: false }), { growthScene: true });
       if (state !== owner || !result || result.cancelled) return false;
       const selected = state.flags[choiceFlags.a] ? "optA" : state.flags[choiceFlags.b] ? "optB" : null;
@@ -76,6 +76,6 @@ export async function playSamechanDate({ invite = null, cost = 0, advanceSlot = 
     restorePrivate();
     await petitAfterDate("samechan"); // プチ修羅場（恋人が2人以上・一度きり）。デートは確定済みで、報酬は無い
     if (state === owner) await playSamechanMilestone();
-    return { done: true, spent };
+    return { done: true, spent, xp };
   } finally { restorePrivate?.(); playing = false; }
 }

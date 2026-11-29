@@ -54,7 +54,7 @@ storage.clear();
 {
   const { lampPatternFor } = reel.core;
   const big = { n: 0, role: "big", overlap: null };
-  const counts = { gold: 0, ice: 0, ring: 0, rainbow: 0 };
+  const counts = { gold: 0, ice: 0, ring: 0, rainbow: 0, blink: 0, rhythm: 0 };
   for (let seed = 1; seed <= 4096; seed++) {
     const pattern = lampPatternFor(big, seed);
     assert(Object.hasOwn(counts, pattern));
@@ -63,7 +63,7 @@ storage.clear();
     assert.equal(lampPatternFor({ ...big, role: "reg" }, seed), "gold");
   }
   assert(counts.gold > 0.77 * 4096 && counts.gold < 0.83 * 4096);
-  assert(counts.ice > 0 && counts.ring > 0 && counts.rainbow > 0);
+  for (const [pattern, count] of Object.entries(counts)) assert(count > 0, `${pattern} が抽選される`);
   for (const role of ["rare", "freeze"]) assert.equal(lampPatternFor({ ...big, role }, 1), "rainbow");
 }
 

@@ -216,7 +216,7 @@ const VARIANTS = [
   { id: "after", weight: 50 },
 ];
 
-const PREMIUM_LAMP_PATTERNS = ["ice", "ring", "rainbow"];
+const PREMIUM_LAMP_PATTERNS = ["ice", "blink", "ring", "rhythm", "rainbow"];
 function lampPatternFor(result, seed) {
   if (result.role === "rare" || result.role === "freeze") return "rainbow";
   if (result.n < 0 || (result.role !== "big" && result.overlap !== "big")) return "gold";
@@ -422,13 +422,13 @@ function pickTarget() {
 }
 
 /** 自分で選び、実際に体力を消費した日常行動の終了後に抽選結果を確定する。 */
-export function onAction({ spent = 0 } = {}) {
+export function onAction({ spent = 0, xp } = {}) {
   if (!(spent > 0) || !state?.reel?.installed || state.phase !== "daily") { statBuffer = {}; return; }
-  commitSpinSeries();
+  commitSpinSeries(xp);
 }
 
 // 行動後と初回体験で、同じ手順で抽選してノートに記録する。
-function commitSpinSeries() {
+function commitSpinSeries(actionXp) {
   const reel = state.reel;
   const chapterFirst = reel.lastChapter !== state.chapter;
   reel.lastChapter = state.chapter;
@@ -444,6 +444,7 @@ function commitSpinSeries() {
   for (const r of spinSeries(reel, { chapterFirst, reset })) {
     r.applied = false;
     r.expMode = expMode;
+    if (expMode && Number.isFinite(actionXp)) r.actionXp = actionXp;
     if (!expMode) r.target = target;
     recordNote(reel, r);
     reel.pending.push(r);
@@ -454,7 +455,7 @@ function commitSpinSeries() {
 export function applyReward(r) {
   if (r?.applied !== false || r.n < 0 || !state?.reel?.pending?.includes(r)) return;
   if (r.expMode) {
-    r.xp = r.quiet ? 0 : awardSlotExp(r.overlap || r.role, { committed: true });
+    r.xp = r.quiet ? 0 : awardSlotExp(r.overlap || r.role, { committed: true, actionXp: r.actionXp });
     r.got = 0;
   } else {
     const before = { ...state.stats };
@@ -722,6 +723,7 @@ export function mountReel(host, { delay = 500 } = {}) {
   return current;
 }
 let current = Promise.resolve();
+export const reelsIdle = () => current;
 
 /** 行動のあと: その場でスロットを見せてから次の場面へ進む */
 export async function presentNow({ label = "今夜のスロット", hideLabelInPortrait = false } = {}) {
@@ -841,8 +843,9 @@ const CUE_MISS = ["…あれ……？", "…ごめん……！", "今のはナ�
 
 // 役の恩恵をパッキー口調で（数値は出さず体感語で）
 function benefitLine(r) {
-  // xp=0 の上限到達時も経験値の結果。表示時のモードで保存済みの報酬を読み替えない。
+  // 経験値の結果は保存済みの実増加を使う。
   if (typeof r.xp === "number") {
+    if (r.actionXp === 0) return "今回は経験値の加算なし！";
     if (!(r.xp > 0)) return "経験値はもう上限だよ！";
     return r.xp >= 200 ? "経験値がどーん！" : r.xp >= 90 ? "経験値がぐーん！" : "経験値がちょっと！";
   }
@@ -1268,7 +1271,7 @@ export function noteSummary(reel) {
 // 短い見出し＋ひとこと＋絵。確率の数字は出さない（#634）。
 // art: "lamp"=光ったパッキー／図柄の配列=リールの図柄／"cue"=青緑赤の色見本
 const LEGACY_REWARD_GUIDE = { head: "ハズレでも", body: "能力は少し伸びる。天井で必ず当たる" };
-const EXP_REWARD_GUIDE = { head: "図柄が揃うと", body: "チェリー・ベル・ボーナスで経験値。ハズレ・リプレイはなし" };
+const EXP_REWARD_GUIDE = { head: "その行動の報酬", body: "チェリー・ベル・ボーナスで経験値アップ。ハズレ・リプレイはなし" };
 export const GUIDE = [
   { head: "光ったら当たり", body: "パッキーが光ればボーナス！", art: "lamp" },
   { head: "BIG", body: "7・7・7", art: ["seven", "seven", "seven"] },

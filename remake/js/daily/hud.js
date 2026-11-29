@@ -165,8 +165,15 @@ function announceGrowth(type, info = {}) {
   const owner = state;
   void import("./levelup.js").then((m) => { if (state === owner) (type === "level" ? m.showLevelUp : m.showHidaneGift)(info); });
   if (state?.flags && !state.flags._hidane_stock_notice && info.parts?.some((part) => part?.n > 0)) {
-    state.flags._hidane_stock_notice = true;
-    gainCard({ kind: "info", badge: "火", top: "HIDANE", main: "火種を手に入れた", sub: "観音堂で振り返ると、心得の盤に灯せる（時間は使わない）" });
+    const explain = () => {
+      if (state !== owner || owner.flags._hidane_stock_notice) return;
+      owner.flags._hidane_stock_notice = true;
+      gainCard({ kind: "info", badge: "火", top: "HIDANE", main: "火種を手に入れた", sub: "観音堂で振り返ると、心得の盤に灯せる（時間は使わない）" });
+    };
+    // 縦スロットの当選看板が上にある間は、最初の案内カードを待たせる。
+    if (layers.fx.closest('#stage[data-portrait-scene="reel"]') && layers.fx.querySelector(".reel-cutin.bonus")) {
+      void import("./reel.js").then((m) => m.reelsIdle()).then(explain);
+    } else explain();
   }
 }
 

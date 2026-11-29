@@ -7,7 +7,7 @@
 // 経験値が入ったその場でレベルが上がり、火種は手持ちに入る。画面はその場で短い演出を出す（操作は止めない）。火種を盤に灯すのは観音堂などで振り返った時。
 import { state, save } from "./state.js";
 import { emit, on } from "./bus.js";
-import { setExpHooks, affinityLevel, AFFINITY_RANK_PTS } from "./stats.js";
+import { setExpHooks, recordActionExp, affinityLevel, AFFINITY_RANK_PTS } from "./stats.js";
 import { BOARD_KEYS, BOARD_PREFIX, BOARD_SHAPES, STAT_SQUARES, SKILLS, STAT_UPGRADES, LESSONS, CHAR_TYPE, PLAY_REWARDS, KUJI_LAST_ONE_GIFT } from "./growth-board-data.js";
 import { GROWTH_BOARD, growthEnabled, PREVIEW_KEY } from "./growth-mode.js";
 import { growthPerks, bodyStaminaBonuses, growthSkill, growthLesson, SKILL_TUNING, LESSON_TUNING } from "./growth-effects.js";
@@ -376,7 +376,7 @@ export function holdExpChip() {
  * 経験値の唯一の入口（4.1 の gainExp）。章倍率を掛けて累計に足す。
  * レベルはその場で上がり、火種は手持ちに入る（SBD108・SBD122。その場で短い演出を出す）。戻り値=入った量。
  */
-export function gainExp(base, { key = null, tag = null, silent = false, source = null, first = false, committedSlot = false } = {}) {
+export function gainExp(base, { key = null, tag = null, silent = false, source = null, first = false, committedSlot = false, chapterScaled = false } = {}) {
   // 恋人イベントだけは通常プレイでも貯める。精算・火種・盤の公開条件は変えない。
   // スロットは抽選時の成長モードで精算する。
   const settle = committedSlot || growthEnabled();
@@ -384,11 +384,13 @@ export function gainExp(base, { key = null, tag = null, silent = false, source =
   const g = ensureGrowth();
   const room = totalExpFor(MAX_LEVEL) - g.xp;
   const firstBonus = first && growthSkill(state, "K04") ? 1 + SKILL_TUNING.first : 1;
-  const amount = Math.min(room, Math.round(base * (CHAPTER_MULT[state.chapter] || 1) * firstBonus));
+  const chapterMultiplier = chapterScaled ? 1 : CHAPTER_MULT[state.chapter] || 1;
+  const amount = Math.min(room, Math.round(base * chapterMultiplier * firstBonus));
   if (!(amount > 0)) return 0;
   g.xp += amount;
   g.today.xp += amount;
   if (key) g.today.learned[key] = (g.today.learned[key] || 0) + amount;
+  if (key !== "pakki_slot") recordActionExp(amount);
   if (!silent) addToChip(amount, tag, source); // silent: 呼び出し側が自分の通知で見せる（スロットの結果カード）
   // 恋人EXPの先行保存だけの時は、盤が有効になってから精算する。
   if (settle) applyLevels(g);
@@ -396,13 +398,15 @@ export function gainExp(base, { key = null, tag = null, silent = false, source =
   return amount;
 }
 
-// パッキースロットで図柄が揃ったときの経験値（#1281 オーナー指示 2026-10-30「図柄が揃ったら経験値が入る」）。
-// ハズレ・リプレイは無し。1章30回転の平均は約510（SPEC 1.4 の「スロット分は章の約2割」）。チェリー重複は REG/BIG
+// 旧セーブの未精算結果と登録時の体験回転は、行動EXPを持たないため固定報酬を使う。
 export const SLOT_EXP = { cherry: 10, bell: 15, reg: 90, big: 130, rare: 130, freeze: 200 };
+const SLOT_EXP_MULTIPLIERS = { cherry: 1.25, bell: 1.5, reg: 2, big: 3, rare: 3, freeze: 4 };
 /** スロットの当たり1回ぶんの経験値を入れる。通知はスロットの演出で出す。戻り値=入った量 */
-export function awardSlotExp(role, { committed = false } = {}) {
-  const base = SLOT_EXP[role];
-  return base ? gainExp(base, { key: "pakki_slot", silent: true, committedSlot: committed }) : 0;
+export function awardSlotExp(role, { committed = false, actionXp } = {}) {
+  // 行動で獲得した分には章倍率が入っている。スロットでは倍率の増加分だけを加える。
+  const chapterScaled = Number.isFinite(actionXp);
+  const base = chapterScaled ? actionXp * ((SLOT_EXP_MULTIPLIERS[role] ?? 1) - 1) : SLOT_EXP[role];
+  return gainExp(base, { key: "pakki_slot", silent: true, committedSlot: committed, chapterScaled });
 }
 
 /**
