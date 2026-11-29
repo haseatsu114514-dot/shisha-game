@@ -61,13 +61,14 @@ const SETTINGS = {
   5: { weight: 8, reg: 1.25, big: 1.1, bell: 32 },
   6: { weight: 5, reg: 1.45, big: 1.18, bell: 36 },
 };
-// 大会の敗北1回につき設定4〜6へ7ptずつ移す。5回で頭打ちにして、低設定も残す。
-const SETTING_LOSS_WEIGHTS = [-3, -2, -2, 3, 2, 2];
-function settingDraw(seed, n, losses = 0) {
+// 大会の敗北やハマり1回につき設定4〜6へ7ptずつ移す。5回で頭打ち。
+const SETTING_RELIEF_WEIGHTS = [-3, -2, -2, 3, 2, 2];
+const SETTING_DRY_SPELL_SPINS = 10;
+function settingDraw(seed, n, relief = 0) {
   const rng = mulberry32((seed ^ Math.imul(n + 1, 0x9E3779B1) ^ 0x5E771) >>> 0);
-  const stacks = Math.min(5, losses);
+  const stacks = Math.min(5, relief);
   return Number(pickWeighted(rng, Object.entries(SETTINGS).map(([id, s], i) => ({
-    id, weight: s.weight + SETTING_LOSS_WEIGHTS[i] * stacks,
+    id, weight: s.weight + SETTING_RELIEF_WEIGHTS[i] * stacks,
   }))));
 }
 function tournamentLosses(value) {
@@ -84,8 +85,12 @@ function drawSettingForRun(reel, draw, totalLosses) {
   const cleared = Number.isSafeInteger(reel.settingLossesCleared) && reel.settingLossesCleared > 0
     ? reel.settingLossesCleared : 0;
   const losses = Math.max(0, totalLosses - cleared);
-  const setting = settingDraw(reel.seed, draw, losses);
-  if (losses > 0 && setting >= 4) reel.settingLossesCleared = totalLosses;
+  const relief = losses + (reel.settingDrySpells || 0);
+  const setting = settingDraw(reel.seed, draw, relief);
+  if (relief > 0 && setting >= 4) {
+    reel.settingLossesCleared = totalLosses;
+    delete reel.settingDrySpells;
+  }
   return setting;
 }
 function ensureSetting(reel, totalLosses = 0) {
@@ -476,6 +481,10 @@ function commitSpinSeries(actionXp) {
   const target = pickTarget();
   const expMode = growthEnabled();
   for (const r of spinSeries(reel, { chapterFirst, reset })) {
+    // 同じハマりで一度だけ。再遊技も1回転として数え、ペカした回転では加算しない。
+    if (r.games === SETTING_DRY_SPELL_SPINS && !isPekaRoll(r.role, r.overlap)) {
+      reel.settingDrySpells = (reel.settingDrySpells || 0) + 1;
+    }
     r.applied = false;
     r.expMode = expMode;
     if (expMode && Number.isFinite(actionXp)) r.actionXp = actionXp;

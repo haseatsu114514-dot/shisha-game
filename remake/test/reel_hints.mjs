@@ -282,6 +282,40 @@ eq(reel.core.SETTINGS, {
   assert.equal(run.reel.settingLossesCleared ?? 0, 0, "実際に採用される設定の抽選だけで消化する");
 }
 
+// ハマりは10回転に達したときだけ足し、大会の敗北分と同じ設定抽選で使い切る。
+{
+  const { settingDraw } = reel.core;
+  const seed = Array.from({ length: 1000 }, (_, i) => i).find(i =>
+    settingDraw(i, 1, 2) < 4 && settingDraw(i, 1, 3) >= 4);
+  assert.notEqual(seed, undefined);
+  let run = core.newGame();
+  Object.assign(run, { phase: "daily", day: 2 });
+  Object.assign(run.reel, { installed: true, seed, setting: 3, count: 12, bonusCount: 4, bonusGap: 8,
+    settingSince: { chapter: 1, day: 2 } });
+  const spin = (role = "bell", overlap = null) => {
+    run.reel.lock = { count: run.reel.count, role, overlap, cue: "" };
+    reel.onAction({ spent: 10 });
+  };
+  spin();
+  assert.equal(run.reel.settingDrySpells ?? 0, 0, "ペカ間9回では蓄積しない");
+  spin("cherry", "reg");
+  assert.equal(run.reel.settingDrySpells ?? 0, 0, "10回転目でチェリー重複したら蓄積しない");
+  for (let i = 0; i < 10; i += 1) spin();
+  assert.equal(run.reel.settingDrySpells, 1);
+  core.save(); core.load(); run = core.state;
+  spin();
+  assert.equal(run.reel.settingDrySpells, 1, "11回続いても同じハマりを二重に数えない");
+  spin("reg");
+  for (let i = 0; i < 10; i += 1) spin();
+  assert.equal(run.reel.settingDrySpells, 2, "次のハマりは別に蓄積する");
+  run.tournament.losses = 1;
+  run.day += 7;
+  spin();
+  assert.equal(run.reel.setting, settingDraw(seed, 1, 3), "敗北とハマりの合計で設定を引く");
+  assert.equal(run.reel.settingLossesCleared, 1);
+  assert.equal(run.reel.settingDrySpells ?? 0, 0, "高設定で両方消化する");
+}
+
 // 説明（遊び方カード・#639）: 場所を明かさない・固定曜日と書かない・確定ではないことを伝える・文字は短く
 const help = reel.GUIDE.map((g) => `${g.head} ${g.body}`).join("\n");
 assert(!/観音|お参り|曜日|毎週|週替わり|金|虹/.test(help), "場所・固定曜日・金/虹の予告を書かない");
