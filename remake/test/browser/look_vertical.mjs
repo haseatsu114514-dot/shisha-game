@@ -1586,7 +1586,19 @@ await suite("look_vertical", async (check) => {
     assert.equal(await page.evaluate(() => window.vtCraft.mix.double_apple), 9);
     await runCraftStep(page, { module: "./js/craft/pull.js", fn: "runPull", setup: { mix: { mint: 3, double_apple: 9 } } });
     await page.setViewportSize(SHORT.viewport);
-    await expectSpot(page, { index: 1, count: 2, target: ".vtc-pull-legend, .vtc-pull-dial", say: "吸い出しは提供前の温度合わせだ" });
+    const pullGuide = [
+      "「吸う」で針を止め、左の下げ吸いで冷まし、右の上げ吸いで温めろ",
+      "真ん中は温度をキープ、中央の少し左で下げ、少し右で上げられる",
+      "金色の目盛りは白金だ、止めれば一口で虹に近い適温になる",
+      "星のついた虹の目盛りで止めれば、一口で最適温に届く",
+      "今の温度から一口で届く色だけ出る、出なければ温度を寄せろ",
+      "提供には最低2口、温度が合ったら2口で出すのが理想だ",
+      "3口目から評価が少し下がり、吸いすぎると葉も傷む",
+    ];
+    for (const [i, say] of pullGuide.entries()) {
+      if (i) await nextSpot(page);
+      await expectSpot(page, { index: i + 1, count: pullGuide.length, target: ".vtc-pull-legend, .vtc-pull-dial", say, last: i === pullGuide.length - 1 });
+    }
     await finishSpots(page);
     await page.setViewportSize(TALL.viewport);
     const stop = page.locator(t("vt-pull-stop"));
@@ -1643,6 +1655,7 @@ await suite("look_vertical", async (check) => {
         const pos = Number(document.querySelector("#screen .pg-needle")?.dataset.pos);
         return pos > 45 && pos < 55 && !document.querySelector('[data-test="vt-pull-stop"]').disabled;
       });
+      if (i === 1) assert(await serve.isDisabled(), "one settled draw cannot be served");
       await stop.tap();
       await page.locator(".vtc-pull-art.exhaling canvas.pull-smoke").waitFor();
     }
