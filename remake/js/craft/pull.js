@@ -30,7 +30,7 @@ import { renewalCraft } from "../core/craft-version.js";
 import { assistEffect } from "./retry-assist-level.js";
 import { DRAW_MS, animateDraw } from "./pull-draw.js";
 import { impact, exhale, smokeRing } from "./fx.js";
-import { mixColor, PULL_DIAL_CELLS, pullHeatGradient, pullRainbowGradient, pullSilverSectors, pullTargetStar } from "./art.js";
+import { mixColor, PULL_DIAL_CELLS, pullHeatGradient, pullRainbowGradient, pullPlatinumSectors, pullTargetStar } from "./art.js";
 import { ensureFlavorLife, applyLeafDamage, leafDamagePerPull, leafDamageRatio, leafStopDrift } from "./flavor-life.js";
 import { coalCount } from "./coals.js";
 import { makerMixProfile, nearRainbowSide } from "./temperature-model.js";
@@ -131,7 +131,7 @@ export function careStartTemp(cs) {
 const MODES = {
   pull: {
     store: "pull", title: "吸い出し", min: 2, safe: 3, drift: false, serveLabel: "提供する",
-    hint: "右の上げ吸いで温度を上げ、左の下げ吸いで下げる。中央のキープは左寄りで微減、右寄りで微増。雨の日は熱が入りにくいので、温度が下がったら上げ吸いを増やそう。吸い終えてから次の針を止めよう。緑は適温、白銀は虹に近い適温だ。最適温を狙うなら、星のある虹の目盛りに針を止めろ。吸えるのは5回までだ。低めと高めで表情が変わる葉もある。蒸らしで集中できたほど針はゆっくり動く",
+    hint: "右の上げ吸いで温度を上げ、左の下げ吸いで下げる。中央のキープは左寄りで微減、右寄りで微増。雨の日は熱が入りにくいので、温度が下がったら上げ吸いを増やそう。吸い終えてから次の針を止めよう。緑は適温、白金は虹に近い適温だ。最適温を狙うなら、星のある虹の目盛りに針を止めろ。吸えるのは5回までだ。低めと高めで表情が変わる葉もある。蒸らしで集中できたほど針はゆっくり動く",
     start: startTemp, focus: pullFocusFromSteam,
   },
   care: {
@@ -207,13 +207,14 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const search = (maxDepth, innerOnly) => {
       let frontier = new Map([[Math.round(T * 1000), { t: T, first: null }]]);
       for (let depth = 1; depth <= maxDepth; depth++) {
+        const predictionBands = depth === 1 ? guidanceBands ?? bands : bands;
         const next = new Map();
         let best = null;
         for (const node of frontier.values()) {
           const target = mode.drift ? null : depth === 1 ? rainbowStop : rainbowCellAt(node.t, bands, moves);
           for (const { heat, cell } of moves) {
             const at = cell.center;
-            const t = mode.drift ? node.t + heat : predictPullTemperature(at, heat, false, node.t, target);
+            const t = mode.drift ? node.t + heat : predictPullTemperature(at, heat, false, node.t, target, predictionBands);
             const first = node.first ?? at;
             if (t >= DANGER_TEMP - .02 || t <= .02) continue;
             const inBand = innerOnly ? (t >= lo && t <= hi) : (t >= range.low && t <= range.high);
@@ -399,7 +400,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const position = (temp - low) / (high - low);
     const goodLabel = expressive ? position < .35 ? "適温・低" : position > .65 ? "適温・高" : "適温" : "適温";
     const near = nearRainbowSide(temp, targetBands);
-    if (near) return [expressive ? goodLabel : `虹に近い（${near === "low" ? "低め" : "高め"}）`, "silver"];
+    if (near) return [expressive ? goodLabel : `虹に近い（${near === "low" ? "低め" : "高め"}）`, "platinum"];
     return optimal ? [`最${goodLabel}`, "optimal"] : inZone ? [goodLabel, "ok"] : temp >= DANGER_TEMP ? ["焦げる寸前！", "danger"]
       : temp > high ? ["熱い", "hot"] : mode.drift && temp <= COLD_OUT + 0.08 ? ["冷え切りそう！", "cold"] : ["ぬるい", "cool"];
   };
@@ -531,7 +532,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       const temp = clamp(start + heat, 0, 1);
       if (isBurnt(temp) || !isRainbowTemperature(temp, targetBands)) continue;
       if (cell.center === .5) return cell;
-      const distance = Math.abs(temp - target);
+      // 同じように虹へ届くなら、白金を両隣に置ける内側の目盛りを選ぶ。
+      const distance = Math.abs(temp - target) + (cell.from === 0 || cell.to === 1 ? 1 : 0);
       if (distance < gap) { best = cell; gap = distance; }
     }
     return best;
@@ -543,15 +545,18 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     applyLeafDamage(leaf, leafDamagePerPull(cs));
     return leaf.hp > 0 ? temperatureBands({ ...cs, leaf }) : null;
   }
-  function silverCellsAt(nextBands, moves) {
+  function rainbowNeighbor(cell, target) {
+    return cell.to === target?.from ? "low" : cell.from === target?.to ? "high" : "";
+  }
+  function platinumCellsAt(nextBands, moves) {
     const closest = {};
     for (const { cell, heat } of moves) {
+      if (rainbowStop && !rainbowNeighbor(cell, rainbowStop)) continue;
       const temp = predictPullTemperature(cell.center, heat, false, coreTemp);
       const side = nearRainbowSide(temp, nextBands);
       if (!side) continue;
       const edge = nextBands.rainbow[side === "low" ? 0 : 1];
-      // 同じ側に複数届くときは、虹の目盛りに近いものを優先する。
-      const gap = Math.abs(temp - edge) + (rainbowStop ? PULL_DIAL_CELLS * Math.abs(cell.center - rainbowStop.center) : 0);
+      const gap = Math.abs(temp - edge);
       if (!closest[side] || gap < closest[side].gap) closest[side] = { stop: [cell.from, cell.to, side], gap };
     }
     return Object.values(closest).map(({ stop }) => stop);
@@ -565,10 +570,10 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     guidanceBands = nextBands;
     const moves = nextBands ? cellMoves() : [];
     rainbowStop = nextBands ? rainbowCellAt(coreTemp, nextBands, moves) : null;
-    const silverStops = nextBands ? silverCellsAt(nextBands, moves) : [];
+    const platinumStops = nextBands ? platinumCellsAt(nextBands, moves) : [];
     const rainbow = rainbowStop ? [rainbowStop.from, rainbowStop.to] : null;
     const point = at => dialCoords(at, (DIAL.r0 + DIAL.r1) / 2);
-    let guide = pullSilverSectors(silverStops, rainbow, rainbowId, point, dialSector);
+    let guide = pullPlatinumSectors(platinumStops, rainbow, rainbowId, point, dialSector);
     if (rainbowStop) {
       const { from, to, center } = rainbowStop;
       guide += `<defs>${pullRainbowGradient(rainbowId, [point(from), point(to)])}</defs>
@@ -577,19 +582,32 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     }
     rainbowAim.innerHTML = guide;
     setData(dial, "rainbowStops", rainbow ? JSON.stringify([rainbow]) : "");
-    setData(dial, "silverStops", silverStops.length ? JSON.stringify(silverStops) : "");
-    setData(dial, "rainbowTip", rainbow ? isRainbowTemperature(T, bands) ? "虹をキープ" : "虹を狙え" : silverStops.length ? "虹まであと少し" : "");
+    setData(dial, "platinumStops", platinumStops.length ? JSON.stringify(platinumStops) : "");
+    setData(dial, "rainbowTip", rainbow ? isRainbowTemperature(T, bands) ? "虹をキープ" : "虹を狙え" : platinumStops.length ? "虹まであと少し" : "");
     setAttr(dial, "aria-label", "吸い出しのメーター" + (rainbow ? "。星のある目盛りで針を止めると虹に届く" : "")
-      + (silverStops.length ? "。白銀の目盛りは虹に近い適温" : ""));
+      + (platinumStops.length ? "。白金の目盛りは虹に近い適温" : ""));
   }
-  function predictPullTemperature(at, heat, deep, from = T, target = rainbowStop) {
+  function predictPullTemperature(at, heat, deep, from = T, target = rainbowStop, targetBands = guidanceBands ?? bands) {
     const temp = clamp(from + heat, 0, 1);
-    if (mode.drift || !isRainbowTemperature(temp, bands)) return temp;
-    if (!deep && cellAt(at) === target) return temp;
-    // 星の目盛りを外した一口も熱は動く。虹に届きそうなら、近い側の適温へ戻す。
-    const [low, high] = bands.rainbow;
+    if (mode.drift || temp >= DANGER_TEMP) return temp;
+    const cell = cellAt(at);
+    if (!deep && cell === target) return temp;
+    const [low, high] = targetBands.rainbow;
+    const side = !deep && rainbowNeighbor(cell, target);
+    if (side) {
+      // 星の左右一目盛りは白金へ。吸い方で決まる温度変化の向きは保つ。
+      const [outerLow, outerHigh] = targetBands.nearRainbow;
+      const insideLow = low - Math.min(RAINBOW_MISS_MARGIN, (low - outerLow) / 2);
+      const insideHigh = high + Math.min(RAINBOW_MISS_MARGIN, (outerHigh - high) / 2);
+      const min = Math.max(side === "low" ? outerLow : insideHigh, heat >= 0 ? from : 0);
+      const max = Math.min(side === "low" ? insideLow : outerHigh, heat <= 0 ? from : 1);
+      if (min <= max) return clamp(temp, min, max);
+    }
+    if (!isRainbowTemperature(temp, targetBands)) return temp;
+    // 星を外した一口が虹に届きそうなら、近い側の適温へ戻す。
     const cooler = from < low || (from <= high && temp < (low + high) / 2);
-    return cooler ? Math.max(ideal[0], low - RAINBOW_MISS_MARGIN) : Math.min(ideal[1], high + RAINBOW_MISS_MARGIN);
+    return cooler ? Math.max(targetBands.ideal[0], low - RAINBOW_MISS_MARGIN)
+      : Math.min(targetBands.ideal[1], high + RAINBOW_MISS_MARGIN);
   }
   // 吸いすぎでフレーバーが傷む。文字は出さず、ダメージの音と揺れ、葉の傷みで伝える（TH27・TH28）。
   const damageLeaf = () => {

@@ -94,8 +94,8 @@ function computeBands(cs, entries, damage, flavorById) {
   const tightness = cs?.mode === "tutorial" ? 1 : BAND_TIGHTNESS;
   const baseHalfIdeal = .12 * tightness * totalWidthScale * damageScale;
   const halfOptimal = .05 * tightness * totalWidthScale * damageScale;
-  // 虹の位置と幅は前の基準を使い、広げる分は白銀と緑で分ける。危険の手前に収める。
-  const extraIdeal = Math.min(baseHalfIdeal * .12, Math.max(0, DANGER_TEMP - (center + baseHalfIdeal) - 1e-6));
+  // 虹の位置と幅は前の基準を使い、広げる分は白金と緑で分ける。危険の手前に収める。
+  const extraIdeal = Math.min(baseHalfIdeal * .18, Math.max(0, DANGER_TEMP - (center + baseHalfIdeal) - 1e-6));
   const halfIdeal = baseHalfIdeal + extraIdeal;
   // 表情対応の葉だけをグラム比で反映。少量を足して全配合の中央狙いを消せない。
   const expressionWeight = entries.reduce((sum, [id, w]) =>
@@ -107,14 +107,14 @@ function computeBands(cs, entries, damage, flavorById) {
   const halfRainbow = rainbowBase * RAINBOW_WIDTH_FACTOR;
   const rainbow = [rainbowCenter - halfRainbow, rainbowCenter + halfRainbow];
   // 虹に近い適温。葉や機材で帯が変わっても、両側に緑が残る幅に抑える。
-  const silverWidth = gap => {
+  const platinumWidth = gap => {
     const previousWidth = Math.min(halfRainbow * .8, gap / 2);
     // 広げた分の半分以上は緑に残す。
-    return previousWidth + Math.min(previousWidth * .25, extraIdeal / 2);
+    return previousWidth + Math.min(previousWidth * .42, extraIdeal / 2);
   };
   const nearRainbow = [
-    rainbow[0] - silverWidth(rainbow[0] - (center - baseHalfIdeal)),
-    rainbow[1] + silverWidth(center + baseHalfIdeal - rainbow[1]),
+    rainbow[0] - platinumWidth(rainbow[0] - (center - baseHalfIdeal)),
+    rainbow[1] + platinumWidth(center + baseHalfIdeal - rainbow[1]),
   ];
   return Object.freeze({
     t, center, selected: entries.length > 0, makerWidth, equipWidth, totalWidthScale, expressionWeight, damageScale,

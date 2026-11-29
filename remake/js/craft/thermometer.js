@@ -16,8 +16,8 @@ const SNOW = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v13M2.4
 const POINTER = `<svg viewBox="0 0 30 30"><path d="M2.5 15 27 3.5 21.5 15 27 26.5Z" stroke="#120a10" stroke-width="3" stroke-linejoin="round"/></svg>`;
 const pct = (f) => `${f * 100}%`;
 const fullExpression = bands => (bands.expressionWeight || 0) >= .999;
-const bandDescription = (bands, silver = true) => "配合の温度帯。緑は適温、"
-  + (silver ? "白銀は虹に近い適温、" : "") + "虹は最適温"
+const bandDescription = (bands, platinum = true) => "配合の温度帯。緑は適温、"
+  + (platinum ? "白金は虹に近い適温、" : "") + "虹は最適温"
   + (fullExpression(bands) ? "。低めと高めで香りが変わる" : "");
 // 同じ位置に2色置いて、緑が適温の境界を越えてにじまないようにする。
 const SCALE_COLORS = [[0, "#fff4d2"], [.13, "#ffedb0"], [.26, "#ffe270"], [.37, "#ffd12a"], [.40, "#f6d559"],
@@ -26,19 +26,19 @@ const SCALE_COLORS = [[0, "#fff4d2"], [.13, "#ffedb0"], [.26, "#ffe270"], [.37, 
   [.83, "#ff3f17"], [.89, "#eb210d"], [.94, "#b0140a"], [1, "#650609"]];
 
 export const THERMO_RAINBOW_FILL = "linear-gradient(90deg, #ff6c85, #ffb554, #ffef72, #71ffc6, #69dfff, #a59bff, #e89bf4)";
-export function thermoSilverMark(side) {
+export function thermoPlatinumMark(side) {
   const direction = side === "low" ? "to top" : "to bottom";
   const spectrum = el("i", { style: { position: "absolute", inset: "0", background: THERMO_RAINBOW_FILL,
     maskImage: `linear-gradient(${direction}, transparent 60%, #0005 85%, black)`, filter: "brightness(1.07)" } });
-  return el("i.thermo-silver", { hidden: true, "aria-hidden": "true", dataset: { side },
+  return el("i.thermo-platinum", { hidden: true, "aria-hidden": "true", dataset: { side },
     style: { position: "absolute", left: "0", right: "0", zIndex: 5, pointerEvents: "none",
-      background: `linear-gradient(${direction}, transparent, #bbb9c6d9 32%, #dbd8e4 70%, #dbd8e4)` } }, [spectrum]);
+      background: `linear-gradient(${direction}, transparent, #c9aa72d9 32%, #f4e0b7 70%, #f4e0b7)` } }, [spectrum]);
 }
 
 export function buildThermometer({ cs, compact = false, bandPreview = false, unsteady = false, finishGuide = false, attackGuide = false, coldLimit = null, height = 440, width = 76 } = {}) {
   let bands;
   const mark = el("i.thermo-mark"), dim = el("i.thermo-dim");
-  const silverLow = thermoSilverMark("low"), silverHigh = thermoSilverMark("high");
+  const platinumLow = thermoPlatinumMark("low"), platinumHigh = thermoPlatinumMark("high");
   // 管の外から今の温度を指す、目立つ矢印（TH30）。黒い縁取りで金枠・背景に埋もれさせない（TH85）。
   const pointer = el("i.thermo-pointer", { "aria-hidden": "true", dataset: { test: "thermo-pointer" }, html: POINTER });
   const projected = el("i.thermo-projected", { hidden: true, "aria-hidden": "true" });
@@ -63,7 +63,7 @@ export function buildThermometer({ cs, compact = false, bandPreview = false, uns
     el("div.thermo-danger", { style: { bottom: pct(DANGER_TEMP) }, title: "焦げる", dataset: { test: "thermo-danger" } }, [el("i.thermo-icon.flame", { html: FLAME })]),
     coldLimit ? el("div.thermo-cold", { style: { height: pct(coldLimit) }, title: "冷え切り", dataset: { test: "thermo-cold" } }, [el("i.thermo-icon.snow", { html: SNOW })]) : null,
     el("div.thermo-zone", { title: "適温" }),
-    silverLow, silverHigh,
+    platinumLow, platinumHigh,
     el("div.thermo-optimal", { title: "最適温", style: { background: THERMO_RAINBOW_FILL, maskImage: "none" },
       dataset: { test: bandPreview ? "mix-optimal" : compact ? "steam-optimal" : "pull-optimal" } }),
     projected, range, finishMark, attackMark, mark,
@@ -133,14 +133,14 @@ export function buildThermometer({ cs, compact = false, bandPreview = false, uns
     zone.title = expressive ? "おいしく作れる範囲" : "適温の目安";
     // 虹はどの配合でも出す（作り分ける葉が多いほど広い）。
     optimal.style.bottom = pct(bands.rainbow[0]); optimal.style.height = pct(bands.rainbow[1] - bands.rainbow[0]);
-    for (const [node, low, high] of [[silverLow, bands.nearRainbow[0], bands.rainbow[0]], [silverHigh, bands.rainbow[1], bands.nearRainbow[1]]]) {
+    for (const [node, low, high] of [[platinumLow, bands.nearRainbow[0], bands.rainbow[0]], [platinumHigh, bands.rainbow[1], bands.nearRainbow[1]]]) {
       node.hidden = bandPreview && !bands.selected;
       node.style.bottom = pct(low); node.style.height = pct(high - low);
     }
     heat.style.bottom = pct(bands.ideal[1]);
     root.style.setProperty("--thermo-gradient", `linear-gradient(0deg, ${SCALE_COLORS.map(([at, color]) => `${color} ${pct(visualTemperature(at, bands))}`).join(", ")})`);
     Object.assign(root.dataset, { tolerance: bands.t, idealLow: bands.ideal[0], idealHigh: bands.ideal[1], optimalLow: bands.optimal[0], optimalHigh: bands.optimal[1], rainbowLow: bands.rainbow[0], rainbowHigh: bands.rainbow[1], expressionMode: expressive ? "broad" : "focused" });
-    Object.assign(root.dataset, { silverLow: bands.nearRainbow[0], silverHigh: bands.nearRainbow[1] });
+    Object.assign(root.dataset, { platinumLow: bands.nearRainbow[0], platinumHigh: bands.nearRainbow[1] });
     if (bandPreview) root.setAttribute("aria-label", bandDescription(bands));
     return bands;
   };
@@ -165,7 +165,7 @@ export function buildThermometer({ cs, compact = false, bandPreview = false, uns
     const finishTarget = !finishMark.hidden ? { low: Number(finishMark.dataset.low), high: Number(finishMark.dataset.high) } : null;
     setData(root, "naruFinish", inNaruFinishRange(temp, finishTarget));
     const near = nearRainbowSide(temp, bands);
-    setData(root, "silver", near);
+    setData(root, "platinum", near);
     setAttr(root, "aria-valuenow", String(temp));
     setAttr(root, "aria-valuetext", temp >= DANGER_TEMP ? "焦げる寸前" : temp > bands.ideal[1] ? "熱い"
       : isRainbowTemperature(temp, bands) ? "最適温" : near ? `虹に近い（${near === "low" ? "低め" : "高め"}）`

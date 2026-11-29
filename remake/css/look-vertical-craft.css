@@ -60,7 +60,7 @@
 .vtc-th-icon { width: calc(3.6 * var(--u)); height: calc(3.6 * var(--u)); transform: translateY(calc(-0.35 * var(--u)));
   display: grid; place-items: center; border-radius: 50%; font-size: calc(2.3 * var(--u)); color: #fff; background: #120c1dcc; box-shadow: 0 0 0 calc(0.12 * var(--u)) #ffffff40, 0 calc(0.4 * var(--u)) var(--u) #0009; transition: color 0.3s, background 0.3s, box-shadow 0.3s; }
 .vtc-thermo[data-state="ok"] .vtc-th-icon { color: #0b2a1c; background: #74e0b0; box-shadow: 0 0 0 calc(0.12 * var(--u)) #fff, 0 0 calc(1.8 * var(--u)) #4fcf98; }
-.vtc-thermo[data-state="silver"] .vtc-th-icon { color: #272333; background: linear-gradient(145deg, #faf9ff, #b9b4c6); box-shadow: 0 0 0 calc(0.12 * var(--u)) #e2deeb, 0 0 calc(1.3 * var(--u)) #ddd9ea88; }
+.vtc-thermo[data-state="platinum"] .vtc-th-icon { color: #362a1d; background: linear-gradient(145deg, #fff6e2, #d3b477); box-shadow: 0 0 0 calc(0.12 * var(--u)) #f0dfbc, 0 0 calc(1.3 * var(--u)) #edd3a188; }
 .vtc-thermo[data-state="best"] .vtc-th-icon { color: #24160a; background: linear-gradient(135deg, #ff9ab0, #ffe27a, #7cf0c8, #8fc8ff, #d2a6ff); box-shadow: 0 0 0 calc(0.12 * var(--u)) #fff, 0 0 calc(2.2 * var(--u)) #fff; }
 .vtc-thermo[data-state="burn"] .vtc-th-icon { color: #fff; background: #c81e1e; box-shadow: 0 0 0 calc(0.12 * var(--u)) #fff, 0 0 calc(2 * var(--u)) #ff3a00; }
 .vtc-th-tube { position: relative; display: flex; justify-content: center; min-height: 0; }
@@ -81,7 +81,7 @@
 .vtc-th-pointer { position: absolute; z-index: 7; left: calc(-1.5 * var(--u)); bottom: calc(var(--t) * 100%); width: 0; height: 0; margin-bottom: calc(-1.05 * var(--u)); border: calc(1.05 * var(--u)) solid transparent; border-left: calc(1.6 * var(--u)) solid #fff; border-right: 0;
   filter: drop-shadow(0 0 calc(0.1 * var(--u)) #120a10) drop-shadow(0 calc(0.2 * var(--u)) calc(0.4 * var(--u)) #000a); transition: bottom 0.6s var(--ease-out); }
 .vtc-th-note { align-self: start; margin: calc(0.2 * var(--u)) calc(-2 * var(--u)) 0; font-size: calc(1.2 * var(--u)); font-weight: 700; color: #ffe2a6; white-space: nowrap; text-shadow: 0 calc(0.1 * var(--u)) calc(0.4 * var(--u)) #000; }
-.vtc-thermo[data-state="silver"] .vtc-th-note { color: #ece8f5; }
+.vtc-thermo[data-state="platinum"] .vtc-th-note { color: #f5e6c9; }
 .vtc-thermo[data-mode="bands"][data-selected="false"] .vtc-th-bar { filter: grayscale(1) brightness(0.55); }
 
 /* 下: スミさんの一言（小さな吹き出し。顔を押すと畳む）と「？」、いちばん下の操作 */

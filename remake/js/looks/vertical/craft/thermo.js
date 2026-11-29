@@ -3,7 +3,7 @@
 // 色の意味は本編と同じ: 管の色＝本編の目盛りの色、白い刻みの帯＝適温の目安、虹＝理想の温度、上の炎＝焦げる。
 // 見せ方（view.thermo の mode）: "bands"＝加熱前の帯だけ（詰め方）、"forecast"＝蒸らし後の目安の幅と針（蒸らし時間）、"live"＝今の温度の線と針。
 import { el } from "../../../core/util.js";
-import { THERMO_RAINBOW_FILL, thermoSilverMark } from "../../../craft/thermometer.js";
+import { THERMO_RAINBOW_FILL, thermoPlatinumMark } from "../../../craft/thermometer.js";
 
 const THERMO = '<path d="M10 14.5v-9a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9v8"/>';
 const FLAME = '<path d="M12 3.5c1 3.5 5 5.2 5 9.7a5 5 0 0 1-10 0c0-2 1-3.3 2-4.6.3 1.6 1 2.5 2 2.9-.3-2.9.2-5.4 1-8z"/>';
@@ -12,9 +12,9 @@ const FLAME = '<path d="M12 3.5c1 3.5 5 5.2 5 9.7a5 5 0 0 1-10 0c0-2 1-3.3 2-4.6
 export function createThermo(icon) {
   const zone = el("i.vtc-th-zone"), best = el("i.vtc-th-best", { style: { background: THERMO_RAINBOW_FILL } });
   const danger = el("i.vtc-th-danger", { html: icon(FLAME) });
-  const silver = ["low", "high"].map(thermoSilverMark);
+  const platinum = ["low", "high"].map(thermoPlatinumMark);
   const dim = el("i.vtc-th-dim"), now = el("i.vtc-th-now"), range = el("i.vtc-th-range", { hidden: true });
-  const bar = el("span.vtc-th-bar", [zone, ...silver, best, danger, dim, now, range]);
+  const bar = el("span.vtc-th-bar", [zone, ...platinum, best, danger, dim, now, range]);
   const pointer = el("i.vtc-th-pointer");
   const note = el("small.vtc-th-note");
   const root = el("div.vtc-thermo", { hidden: true, role: "img", dataset: { test: "vt-craft-thermo" } }, [
@@ -28,7 +28,7 @@ export function createThermo(icon) {
     if (!live) { root.hidden = true; sig = ""; return; }
     const part = (selector) => live.querySelector(selector);
     const zoneLive = part(".thermo-zone"), bestLive = part(".thermo-optimal"), dangerLive = part(".thermo-danger"), rangeLive = part(".thermo-range");
-    const silverLive = [...live.querySelectorAll(".thermo-silver")];
+    const platinumLive = [...live.querySelectorAll(".thermo-platinum")];
     const selected = live.dataset.selected !== "false";
     const forecast = spec.mode === "forecast" && !!rangeLive && !rangeLive.hidden;
     const temp = forecast ? (Number(rangeLive.dataset.low) + Number(rangeLive.dataset.high)) / 2
@@ -38,13 +38,13 @@ export function createThermo(icon) {
     const d = live.dataset, dangerAt = parseFloat(dangerLive?.style.bottom) / 100;
     const within = (low, high) => temp >= Number(low) && temp <= Number(high);
     const bestState = within(d.rainbowLow, d.rainbowHigh);
-    const near = !bestState && within(d.silverLow, d.silverHigh);
+    const near = !bestState && within(d.platinumLow, d.platinumHigh);
     const modeState = !shown ? "" : temp >= dangerAt ? "burn" : bestState ? "best"
-      : near ? "silver" : within(d.idealLow, d.idealHigh) ? "ok" : "";
+      : near ? "platinum" : within(d.idealLow, d.idealHigh) ? "ok" : "";
     const label = spec.label || live.getAttribute("aria-label") || "温度計";
     const value = spec.mode === "live" ? live.getAttribute("aria-valuetext") : "";
     const next = JSON.stringify([spec.mode, selected, live.style.getPropertyValue("--thermo-gradient"), box(zoneLive), box(bestLive), dangerLive?.style.bottom,
-      silverLive.map(box), modeState, forecast ? box(rangeLive) : null, shown ? temp.toFixed(4) : "", label, value, spec.note || ""]);
+      platinumLive.map(box), modeState, forecast ? box(rangeLive) : null, shown ? temp.toFixed(4) : "", label, value, spec.note || ""]);
     root.hidden = false;
     if (next === sig) return;
     sig = next;
@@ -57,7 +57,7 @@ export function createThermo(icon) {
     };
     place(zone, zoneLive);
     place(best, bestLive);
-    silver.forEach((node, i) => place(node, silverLive[i]));
+    platinum.forEach((node, i) => place(node, platinumLive[i]));
     danger.hidden = !dangerLive || dangerLive.hidden;
     if (!danger.hidden) danger.style.bottom = dangerLive.style.bottom;
     place(range, forecast ? rangeLive : null);
@@ -66,7 +66,7 @@ export function createThermo(icon) {
     now.hidden = dim.hidden = spec.mode !== "live" || !shown;
     root.dataset.state = modeState;
     root.setAttribute("aria-label", value ? `${label}。${value}` : label);
-    note.textContent = spec.note || (spec.mode === "live" && modeState === "silver" ? "虹に近い" : "");
+    note.textContent = spec.note || (spec.mode === "live" && modeState === "platinum" ? "虹に近い" : "");
   }
 
   return { root, sync };
