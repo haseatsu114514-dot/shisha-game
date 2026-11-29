@@ -319,7 +319,11 @@ try {
   assert.equal(await page.locator('.result-card.show .rc-title').textContent(), 'シーシャが焦げてしまった');
   assert.deepEqual(await page.evaluate(() => [cs.burnt, cs.care.failed, cs.care.score]), [true, 'burnt', 0]);
   await page.locator('[data-test="step-next"]').click(); await page.evaluate(() => window.run);
-  await page.evaluate(() => { T.session.stepPanel('pull', '温度のイメージ'); T.session.setBenchTemperature(cs, .54); });
+  await page.evaluate(() => {
+    T.session.stepPanel('pull', '温度のイメージ');
+    const { visualTemperature, temperatureBands } = T.conditions;
+    T.session.setBenchTemperature(cs, visualTemperature(.54, temperatureBands(cs)));
+  });
   assert.equal(await band(), 'optimal');
   assert.equal(await page.locator('.bench.thermal-burnt, .bench.thermal-ruined').count(), 0);
   await page.emulateMedia({ reducedMotion: 'reduce' });

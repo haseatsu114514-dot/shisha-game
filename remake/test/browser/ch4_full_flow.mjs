@@ -120,12 +120,10 @@ async function seedBeach(page, withSwim) {
     core.config.portraitStyle = "new";
     core.saveConfig();
     if (!core.saveToSlot(core.SAVE_SLOTS[1].key)) throw new Error("Could not save before the beach");
-    if (withSwim) {
+    if (!withSwim) {
       const manifest = structuredClone(DB.manifest);
-      for (const face of ["swim_normal", "swim_smile"]) {
-        manifest.portraitVariants.new.samechan.faces.push(face);
-        manifest.webp.push(`sprites/character_variants/new/samechan/chr_samechan_${face}.png`);
-      }
+      const samechan = manifest.portraitVariants.new.samechan;
+      samechan.faces = samechan.faces.filter(face => !face.startsWith("swim_"));
       useManifest(manifest);
     }
     await (await import("./js/chapters/ch4.js")).resumeChapterFour();
@@ -167,16 +165,8 @@ await suite("ch4-full-flow", async check => {
       const swimRequests = new Set();
       page.on("request", request => {
         const url = new URL(request.url());
-        if (/\/chr_[^/]+_swim_[^/]+\.(?:webp|png)$/.test(url.pathname)) swimRequests.add(url.pathname);
+        if (/\/chr_samechan_swim_[^/]+\.(?:webp|png)$/.test(url.pathname)) swimRequests.add(url.pathname);
       });
-      if (withSwim) {
-        for (const face of ["normal", "smile"]) {
-          await page.route(`**/${samechanArt(`swim_${face}`)}`, async route => {
-            const url = new URL(samechanArt(face), page.url()).href;
-            await route.fulfill({ response: await route.fetch({ url }) });
-          });
-        }
-      }
       await seedBeach(page, withSwim);
       await page.locator(samechanArrival).waitFor();
       await page.locator(dt("ch4-continue")).click();
@@ -188,7 +178,7 @@ await suite("ch4-full-flow", async check => {
       const before = await get(page);
       await holdReading(page);
       await page.locator(dt("ch4-beach-samechan")).click();
-      await readToPortrait(page, "serious", samechanArt(withSwim ? "swim_normal" : "serious"));
+      await readToPortrait(page, "serious", samechanArt(withSwim ? "swim_serious" : "serious"));
       if (cancel) {
         assert.equal(before.flags._ch4_beach, undefined);
         assert.equal((await get(page)).flags._ch4_beach, undefined);
@@ -231,7 +221,7 @@ await suite("ch4-full-flow", async check => {
       await samechanEvening.click();
       await readToPortrait(page, "serious", samechanArt("serious"));
       assert.deepEqual([...swimRequests].sort(), withSwim
-        ? ["swim_normal", "swim_smile"].map(face => new URL(samechanArt(face), page.url()).pathname)
+        ? ["swim_normal", "swim_serious", "swim_smile"].map(face => new URL(samechanArt(face), page.url()).pathname)
         : []);
     }, { reducedMotion: "reduce" });
   }
