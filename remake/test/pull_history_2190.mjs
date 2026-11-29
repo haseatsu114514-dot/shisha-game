@@ -82,7 +82,7 @@ async function harness({ learned = false, noWobble = false, lessons = [] } = {})
       setData: (node, key, value) => { node.dataset[key] = String(value); }, setFlag: (node, key, value) => { node[key] = value; } },
     "../core/ui.js": { countdown: async () => {}, shake: noop },
     "../core/audio.js": { SE: new Proxy({}, { get: () => noop }), startBubbling: () => noop },
-    "./session.js": { stepPanel: () => (panel = new Node()), refreshBench: noop, tickerSay: noop, reactAudience: noop,
+    "./session.js": { stepPanel: () => (panel = new Node()), refreshBench: noop, setBenchRankProgress: (_cs, snapshot) => metrics.rank.push(snapshot), tickerSay: noop, reactAudience: noop,
       setBenchTemperature: (_cs, temp) => { metrics.temperature = temp; }, setBenchDraw: noop, failBench: async () => {}, setBenchLeaf: noop, dockBenchLeaf: noop,
       strainBench: () => false, scoreStep: noop, waitBenchReady: async () => {}, explainTutorialStep: async () => true, craftTest: { auto: null, aim: null } },
     "./common.js": { gradeOf, autoSkill: () => null, skill: { slow: () => 1, window: cs => cs.retryAssist ? 5.8 : 1, clarity: () => noWobble ? 1 / .7 : 1 },
@@ -133,6 +133,7 @@ async function harness({ learned = false, noWobble = false, lessons = [] } = {})
     metrics, zones: mod.namespace.ZONES,
     async run(cs, round, positions, coalCount = 2, { beforeSwap, beforePull } = {}) {
       metrics.pullHeat = [];
+      metrics.rank = [];
       const running = round ? mod.namespace.runCare(cs, { round }) : mod.namespace.runPull(cs);
       // E06 案A: 調整の温度は炭で戻す。標準の置き方で2個替え、吸いは確かめの一口にする。
       if (round) {
@@ -167,6 +168,10 @@ const fresh = steamSeconds => {
 for (const [steamSeconds, extra] of [[480, false], [600, false], [480, true]]) {
   const h = await harness(), cs = fresh(steamSeconds), before = model.temperatureBands(cs);
   await h.run(cs, 0, [.5, .5]);
+  assert.deepEqual(h.metrics.rank.map(snapshot => [snapshot.step, snapshot.pull.pulls, snapshot.progress]), [
+    ["shisha", 1, .2], ["shisha", 2, .4],
+  ]);
+  assert.equal(h.metrics.rank.at(-1).pull.score, cs.pull.score);
   await h.run(cs, 1, [.7]);
   await h.run(cs, 2, extra ? [.81, .5, .5] : [.7]);
   const restored = JSON.parse(JSON.stringify(cs)), rounds = [restored.pull, ...restored.careHistory];
