@@ -125,15 +125,16 @@
   mask-image: linear-gradient(transparent, #000 25%);
 }
 
+/* 常時動く照明は秒12段階。到達時の短い立ち上がりと操作の描画は別に保つ。 */
 @media (prefers-reduced-motion: no-preference) {
-  .vtc-rank-light::before { animation: vtc-wall-light 6s ease-in-out infinite alternate; }
-  .vtc-rank-light[data-grade="S"]::after { animation: vtc-disco 5s ease-in-out infinite alternate; }
-  .vtc-rank-light[data-grade="SS"]::before { animation: vtc-search-left 4s ease-in-out infinite alternate; }
-  .vtc-rank-light[data-grade="SS"]::after { animation: vtc-search-right 5.5s ease-in-out infinite alternate; }
-  .vtc-rank-light[data-grade="SSS"]::before { animation: vtc-aurora 7s ease-in-out infinite alternate; }
-  .vtc-rank-light[data-grade="SSS"]::after { animation: vtc-aurora 5s ease-in-out infinite alternate-reverse; }
+  .vtc-rank-light::before { animation: vtc-wall-light 6s steps(72) infinite alternate; }
+  .vtc-rank-light[data-grade="S"]::after { animation: vtc-disco 5s steps(60) infinite alternate; }
+  .vtc-rank-light[data-grade="SS"]::before { animation: vtc-search-left 4s steps(48) infinite alternate; }
+  .vtc-rank-light[data-grade="SS"]::after { animation: vtc-search-right 5.5s steps(66) infinite alternate; }
+  .vtc-rank-light[data-grade="SSS"]::before { animation: vtc-aurora 7s steps(84) infinite alternate; }
+  .vtc-rank-light[data-grade="SSS"]::after { animation: vtc-aurora 5s steps(60) infinite alternate-reverse; }
   .vtc-rank-light[data-grade="SSS"] { animation: vtc-gold-rise .5s ease-out; }
-  .vtc:has(.vtc-rank-light:is([data-grade="S"], [data-grade="SS"], [data-grade="SSS"]))::after { animation: vtc-floor-glow 5s ease-in-out infinite alternate; }
+  .vtc:has(.vtc-rank-light:is([data-grade="S"], [data-grade="SS"], [data-grade="SSS"]))::after { animation: vtc-floor-glow 5s steps(60) infinite alternate; }
 }
 @keyframes vtc-wall-light { from { opacity: .65; translate: -1% -1%; } to { opacity: 1; translate: 1% 1%; } }
 @keyframes vtc-disco { from { transform: translateX(-3%) rotate(-5deg); } to { transform: translateX(3%) rotate(5deg); } }
