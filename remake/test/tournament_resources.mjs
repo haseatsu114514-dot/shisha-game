@@ -111,8 +111,7 @@ const context = vm.createContext({
   markMet: stub, preloadBgm: stub, warmGameOver: stub, smokeWipe: fn => fn(),
   playTournamentArrival: () => played.push("arrival-sequence"),
   entrance: stub, newSession: () => { sessions.push(copy(entrant)); return session; },
-  loadingNotice: label => ({ label }),
-  withLoadingNotice: async (task, notice) => { notices.push(notice); return await task; },
+  withSceneLoading: async (task, label) => { notices.push({ label }); return await task; },
   loadTournamentCraftDialogue: async () => {},
 });
 await vm.runInContext(prefix + "\ntournamentDay()", context);

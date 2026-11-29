@@ -13,8 +13,7 @@ import { DB, bgUrl, displayName, faceIconUrl, portraitInfo, loadTournamentCraftD
 import { TOURNAMENT_VENUE_BG } from "../core/tournament-venues.js";
 import { el, yen } from "../core/util.js";
 import { state, save, markMet } from "../core/state.js";
-import { layers, showScreen, setBg, enterScene, loadingNotice } from "../core/ui.js";
-import { withLoadingNotice } from "../core/module-loading.js";
+import { layers, showScreen, setBg, enterScene, withSceneLoading } from "../core/ui.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { saveFlow } from "../scenes/saves.js";
 import { maxStamina } from "../core/stats.js";
@@ -405,7 +404,7 @@ function renderComplete(owner) {
     throw new Error("全国大会の勝利記録を確認できません");
   playBgm("bgm_aftermath");
   const next = button(owner, "第三章の続きへ", "aftermath", async () => {
-    const mod = await withLoadingNotice(import("./ch3-aftermath.js"), loadingNotice("第三章の続きを準備しています…"));
+    const mod = await withSceneLoading(import("./ch3-aftermath.js"), "第三章の続きを準備しています…");
     await mod.runChapterThreeAftermath();
   }, true);
   const actions = completionActions(owner, button, next, { onSave: saveFlow, onTitle: () => { save(); location.reload(); } });

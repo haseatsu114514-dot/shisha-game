@@ -8,8 +8,7 @@
 import { SE, silenceBgm } from "../core/audio.js";
 import { DB } from "../core/data.js";
 import { el, nextFrame, sleep } from "../core/util.js";
-import { layers, clearScreen, imageReady, loadingNotice } from "../core/ui.js";
-import { withLoadingNotice } from "../core/module-loading.js";
+import { layers, clearScreen, imageReady, withSceneLoading } from "../core/ui.js";
 import { reducedMotion } from "../core/transition-kit.js";
 import { chapterTitleEntry } from "../core/chapter-title-art.js";
 import { vnTest } from "../vn/engine.js";
@@ -27,7 +26,7 @@ const panelUrl = (name) => new URL(`../../img/ui/poems/${name}`, import.meta.url
 /**
  * コマ絵は必ず出す（2026-11-13 オーナー「ブリーチ風を大事にしてるから横長の漫画はマストで出したい」・OSP20）。
  * 以前は2.5秒で読めなければ詩だけにしていたため、回線が混んでいると絵が出なかった。
- * 今は届くまで待つ（0.5秒を超えたら、ほかの待ちと同じロード表示 loadingNotice。LDC40 でそろえた漫画つきの画面）。
+ * 今は届くまで待つ（0.5秒を超えたら、ほかの待ちと同じ漫画つきのロード画面）。
  * 読めなかった（通信の失敗）ときは1回だけ読み直す。
  * それでも読めない（壊れた絵・つながらない）ときだけ、詩だけを全面に出す（ゲームを止めない）。
  */
@@ -44,7 +43,7 @@ export function preparePoemPanel(key) {
 }
 
 /** コマ絵が届くまで待つ（0.5秒を超えたら、ほかの待ちと同じロード表示）。読めたら true。 */
-function waitPoemPanel(url, aborted) {
+function waitPoemPanel(url, aborted, signal) {
   const load = (async () => {
     for (const ms of PANEL_WAITS) {
       const loaded = await Promise.race([imageReady(url, ms), aborted.then(() => null)]);
@@ -52,7 +51,10 @@ function waitPoemPanel(url, aborted) {
     }
     return false;
   })();
-  return withLoadingNotice(load, loadingNotice("詩を準備しています…"));
+  return withSceneLoading(load, "詩を準備しています…", { signal }).catch(error => {
+    if (!signal.aborted || error !== signal.reason) throw error;
+    return false;
+  });
 }
 
 /** コマ絵の比率の範囲（横:縦）。範囲の内なら絵の比率のまま、外なら端の比率の枠に収める（tools/poem_panel_cut.py と同じ） */
@@ -124,7 +126,7 @@ async function showChapterPoem(key, { owner = null, current = () => true } = {})
   let panel = null;
   if (poem.metadata?.panel) {
     const url = panelUrl(poem.metadata.panel);
-    if (await waitPoemPanel(url, aborted) && !signal.aborted) {
+    if (await waitPoemPanel(url, aborted, signal) && !signal.aborted) {
       const img = el("img", { src: url, alt: poem.metadata.panel_alt || "", draggable: false });
       await img.decode?.().catch(() => {});
       // 枠は絵の比率のまま（生成AIの絵は 16:3 から縦に少し伸びることがあり、切ると顔や小物が欠ける）

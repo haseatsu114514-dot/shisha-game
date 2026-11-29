@@ -5,7 +5,7 @@
 import { loadAll } from "../core/data.js";
 import { newGame, state } from "../core/state.js";
 import { CRAFT_VERSIONS, craftVersionFrom } from "../core/craft-version.js";
-import { initLayers, layers } from "../core/ui.js";
+import { initLayers, layers, withSceneLoading } from "../core/ui.js";
 import { initStageFit } from "../core/stage-fit.js";
 import { initSideArea } from "../core/side-area.js";
 import { unlockAudio, SE } from "../core/audio.js";
@@ -84,7 +84,7 @@ export async function boot() {
   installRotateGuard(); // 縦持ちの回転ガード中は、制作の時計と音を止める（#2941）
   initLayers();
   initCraftStage(); // 新しい配置（?craftStage=1）も本編と同じ切り替えで試せる
-  await Promise.all([loadAll(), document.fonts.ready]);
+  await withSceneLoading(Promise.all([loadAll(), document.fonts.ready]), "作業台を準備しています…", { notice: false });
   newGame(); // メモリ上の一台だけ。load / save / 設定の読込は呼ばない。
   const query = new URLSearchParams(location.search);
   applyTune(query.get("tune"));

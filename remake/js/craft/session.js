@@ -6,7 +6,8 @@ import { craftContext, craftMode, craftModeNote } from "./context.js";
 // 大会では章の台本（chapters/ch1.js）が工程の間に実況や会話を挟むので、
 // ここは「工程を1つずつ呼べる部品」を提供するだけにしている。
 import { el, sleep, rand } from "../core/util.js";
-import { showScreen, setBg, retire, layers, flash, shake, imageReady } from "../core/ui.js";
+import { showScreen, setBg, retire, layers, flash, shake, imageReady, withSceneLoading } from "../core/ui.js";
+import { useSceneLoadingComics } from "../core/loading.js";
 import { SE, createCraftRankCue } from "../core/audio.js";
 import { bgUrl, DB } from "../core/data.js";
 import { state, timeOfDay, save, config } from "../core/state.js";
@@ -117,6 +118,7 @@ export function newSession(mode) {
 }
 
 let bench = null;
+const BENCH_LOADING_LABEL = "作業台を準備しています…";
 
 const benchBackdrop = cs => bgUrl(benchBgRef(cs), timeOfDay());
 const usesSmokeArt = step => ["timer", "steam", "pull", "care", "care1", "care2"].includes(step);
@@ -139,10 +141,11 @@ function waitForBenchAssets(b, task, assets = task, notice = true) {
   b.pendingAssets = (b.pendingAssets || 0) + 1;
   b.root.inert = true;
   b.root.setAttribute("aria-busy", "true");
-  if (notice && !b.loadingTimer && !b.loading) b.loadingTimer = setTimeout(() => {
+  const comic = notice && !b.cs.preview && useSceneLoadingComics();
+  if (notice && !comic && !b.loadingTimer && !b.loading) b.loadingTimer = setTimeout(() => {
     b.loadingTimer = null;
     if (!b.pendingAssets || !b.root.isConnected) return;
-    b.loading = el("div.craft-loading", { role: "status", dataset: { test: "craft-loading" }, text: "作業台を準備しています…" });
+    b.loading = el("div.craft-loading", { role: "status", dataset: { test: "craft-loading" }, text: BENCH_LOADING_LABEL });
     b.root.append(b.loading);
   }, 220);
   const assetsReady = Promise.resolve(assets).finally(() => {
@@ -150,7 +153,8 @@ function waitForBenchAssets(b, task, assets = task, notice = true) {
     clearTimeout(b.loadingTimer); b.loadingTimer = null;
     b.loading?.remove(); b.loading = null;
   });
-  const complete = Promise.all([task, assetsReady]).finally(() => {
+  const display = comic ? withSceneLoading(assetsReady, BENCH_LOADING_LABEL) : assetsReady;
+  const complete = Promise.all([task, display]).finally(() => {
     if (--b.pendingWork) return;
     b.root.inert = false;
     b.root.removeAttribute("aria-busy");
