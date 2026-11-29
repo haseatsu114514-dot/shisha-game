@@ -718,6 +718,28 @@
    "blob": "2cca7bd3f902c845b4b46d18e573f9f34d7dcd05",
    "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
   },
+  "bg_kannon_rain_day.png": {
+   "place": "kannon",
+   "time": "day",
+   "weather": "rain",
+   "size": [
+    1920,
+    1080
+   ],
+   "luma": 97,
+   "blob": "b7db37607829260adf66568b4b6d4ba84829c3ba"
+  },
+  "bg_kannon_rain_night.png": {
+   "place": "kannon",
+   "time": "night",
+   "weather": "rain",
+   "size": [
+    1920,
+    1080
+   ],
+   "luma": 50,
+   "blob": "9575cef805f77dcace110189838ddba08a81af03"
+  },
   "bg_kemurikusa_outside_night.png": {
    "place": "kemurikusa_outside",
    "time": "night",
