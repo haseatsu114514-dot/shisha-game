@@ -76,17 +76,29 @@ async function harness(initial = fresh(), { cancelEnding = false, holdDrill = fa
     run() { const task = chapter.namespace.NIGHT_EVENTS[13].run(); task.catch(() => {}); return task; },
     choose(branch) {
       const pending = choices.shift(); assert(pending, "Existing VN choice menu is open");
-      const line = pending.dialogue.lines.find(line => line.id === "night_before_choice");
+      const category = pending.dialogue.lines.find(line => line.id === "night_before_category");
+      assert.equal(category.choices.length, 2);
+      const group = category.choices.find(choice =>
+        pending.dialogue.branches[choice.next][0].choices.some(answer => answer.next === branch));
+      assert(group, branch);
+      const before = copy(game);
+      const saved = saves.length;
+      hooks.onChoice(scene.dialogue_id, category.id, group.next, "", group, category);
+      assert.deepEqual(copy(game), before, "Picking a category does not decide how to spend the night");
+      assert.equal(saves.length, saved);
+      const [line] = pending.dialogue.branches[group.next];
+      assert.equal(line.choices.length, 2);
       const choice = line.choices.find(choice => choice.next === branch); assert(choice);
+      assert.equal(pending.dialogue.branches[branch], undefined, "The ending runs after the night activity");
       hooks.onChoice(scene.dialogue_id, line.id, branch, "", choice, line);
       pending.resolve({ id: scene.dialogue_id });
     },
     replaceState(next) { game = copy(next); statePort.setExport("state", game); },
     finishDrill: () => finishDrill(2),
     assertMenuOnly() {
-      assert.equal(choices.length, 1); const at = scene.lines.findIndex(line => line.id === "night_before_choice");
+      assert.equal(choices.length, 1); const at = scene.lines.findIndex(line => line.id === "night_before_category");
       assert.deepEqual(choices[0].dialogue.lines, scene.lines.slice(at - 1, at + 1));
-      assert.equal(choices[0].dialogue.lines.at(-1).choices.length, 4);
+      assert.equal(choices[0].dialogue.lines.at(-1).choices.length, 2);
     },
     assertDrillMenu(count = 6) { assert.equal(screen, "tonari"); assert.equal(nodes(menu).filter(node => node.tagName === "button").length, count); },
   };

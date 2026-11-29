@@ -164,6 +164,7 @@ assert.deepEqual(vibesVisits, ["remake_ch2_ageha_gyaru", "remake_ch2_ageha_newco
 for (const id of ["remake_ch2_ageha_scout", ...vibesVisits]) {
   const d = story[id];
   const choice = d.lines.find((l) => l.type === "choice");
+  assert.equal(choice.choices.length, 2, id);
   for (const c of choice.choices) assert(d.branches[c.next], `${id}: ${c.next}`);
   const marks = Object.entries(d.branches).filter(([, lines]) => lines.some((l) => l.type === "set_flag" && l.flag.startsWith("_ch2_vibes_hit_")));
   assert.deepEqual(marks.map(([k]) => k), ["hit"], id);

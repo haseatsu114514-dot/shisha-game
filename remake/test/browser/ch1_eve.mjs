@@ -28,7 +28,9 @@ async function setup(page, { fresh = true, day = 13, manual = false, auto = "goo
     } else E.core.load();
     E.ui.clearScreen(); E.ch1.setupHooks(); E.vn.vnTest.turbo = !manual;
     if (manual) E.core.config.skipSeenOnly = false; // advanceTo/finish は未読の台詞も SKIP で送る。
-    E.vn.vnTest.choose = () => 3; // automated compatibility cases choose sleep
+    E.chooseEve = index => (id, labels) => id !== "ch1_day7_last_night" ? index
+      : labels[0] === "練習する" ? Math.floor(index / 2) : index % 2;
+    E.vn.vnTest.choose = E.chooseEve(3); // automated compatibility cases choose sleep
     E.session.craftTest.auto = auto;
     E.entries = []; E.steps = []; E.benches = 0;
     const enter = E.vn.hooks.onEnter;
@@ -52,6 +54,7 @@ async function setup(page, { fresh = true, day = 13, manual = false, auto = "goo
 }
 
 const select = (page, selector, touch = false) => touch ? page.locator(selector).tap() : page.locator(selector).click();
+const categoryChoice = '[data-test="choice-0"]:text-is("練習する")';
 async function advanceTo(page, selector, touch = false) {
   const until = Date.now() + 30000;
   while (!(await page.locator(selector).isVisible().catch(() => false))) {
@@ -82,11 +85,15 @@ async function reload(page, options = {}) {
   await setup(page, { ...options, fresh: false });
 }
 async function choose(page, index, touch = false) {
-  await advanceTo(page, '[data-test="choice-3"]', touch);
-  assert.equal(await page.locator(".vn-choice").count(), 4);
+  await advanceTo(page, categoryChoice, touch);
+  assert.equal(await page.locator(".vn-choice").count(), 2);
   await assertFits(page, ".vn-choice");
   assert.equal(await page.evaluate(() => E.benches), 0, "制作より先に選択する");
-  await select(page, `[data-test="choice-${index}"]`, touch);
+  await select(page, `[data-test="choice-${Math.floor(index / 2)}"]`, touch);
+  await advanceTo(page, '[data-test="choice-1"]', touch);
+  assert.equal(await page.locator(".vn-choice").count(), 2);
+  await assertFits(page, ".vn-choice");
+  await select(page, `[data-test="choice-${index % 2}"]`, touch);
 }
 
 await suite("ch1-eve", async check => {
@@ -97,8 +104,8 @@ await suite("ch1-eve", async check => {
     for (const [index, branch] of ["practice", "drill", "talk_sumi", "sleep_early"].entries()) {
       await check(`${device}-${branch}`, async page => {
         await setup(page, { manual: true }); await page.evaluate(() => E.run());
-        await advanceTo(page, '[data-test="choice-3"]', touch);
-        await page.waitForTimeout(500); // All four existing VN choice entrances have settled.
+        await advanceTo(page, categoryChoice, touch);
+        await page.waitForTimeout(500); // Both category choices have finished animating.
         await page.screenshot({ path: `${shots}/eve-${device}-${branch}-menu.png` });
         await choose(page, index, touch);
         if (branch === "drill") {
@@ -164,8 +171,8 @@ await suite("ch1-eve", async check => {
       await page.locator('[data-test="drill-back"]').waitFor();
       assert.equal((await snapshot(page)).benches, 0);
       await select(page, '[data-test="drill-back"]', touch);
-      await advanceTo(page, '[data-test="choice-3"]', touch);
-      assert.equal(await page.locator(".vn-choice").count(), 4);
+      await advanceTo(page, categoryChoice, touch);
+      assert.equal(await page.locator(".vn-choice").count(), 2);
       const returned = await snapshot(page);
       for (const key of ["chapter", "day", "slot", "money", "stamina", "stats", "growth", "flavorStock", "best", "rehearsal", "reel"]) {
         assert.deepEqual(returned.state[key], before.state[key], `${key}: returning from the selector is free`);
@@ -175,7 +182,7 @@ await suite("ch1-eve", async check => {
       assert.equal(returned.benches, 0);
       await assertFits(page, ".vn-choice");
       await page.screenshot({ path: `${shots}/eve-${device}-drill-back.png` });
-      // Reload after Back must resume the four choices without replaying the introduction.
+      // Reload after Back must resume the category choice without replaying the introduction.
       await page.evaluate(() => E.core.saveToSlot("suien_remake_slot2"));
       await reload(page, { manual: true, auto: null });
       await page.evaluate(() => {
@@ -198,7 +205,7 @@ await suite("ch1-eve", async check => {
   }
 
   for (const kind of ["holes", "steam", "pull"]) await check(`single-drill-${kind}`, async page => {
-    await setup(page); await page.evaluate(() => { E.vn.vnTest.choose = () => 1; E.run(); });
+    await setup(page); await page.evaluate(() => { E.vn.vnTest.choose = E.chooseEve(1); E.run(); });
     await page.locator(`[data-test="drill-${kind}"]`).click(); await finish(page);
     const result = await snapshot(page);
     assert.deepEqual(result.steps, [`drill:${kind}`]); assert.equal(result.benches, 1);
@@ -259,7 +266,7 @@ await suite("ch1-eve", async check => {
         };
       }, stage);
       await page.evaluate(() => E.run());
-      await advanceTo(page, '[data-test="choice-3"]');
+      await advanceTo(page, categoryChoice);
       if (stage !== "before-choice") await choose(page, practice ? 0 : drill ? 1 : 2);
       if (drill) {
         await page.locator('[data-test="drill-heat"]').waitFor();
@@ -328,7 +335,7 @@ await suite("ch1-eve", async check => {
 
   await check("save-after-real-pull-stamina-cost", async page => {
     await setup(page, { auto: null });
-    await page.evaluate(() => { E.vn.vnTest.choose = () => 1; E.run(); });
+    await page.evaluate(() => { E.vn.vnTest.choose = E.chooseEve(1); E.run(); });
     await page.locator('[data-test="drill-pull"]').click();
     // Five real button inputs, no craft auto or synthetic result: the last two cost stamina.
     for (let count = 1; count <= 5; count++) {
@@ -366,7 +373,7 @@ await suite("ch1-eve", async check => {
 
   for (const pendingTalk of [false, true]) await check(`chapter-resume-${pendingTalk ? "pending-talk" : "before-choice"}`, async page => {
     await setup(page, { manual: true, auto: null }); await page.evaluate(() => E.run());
-    await advanceTo(page, '[data-test="choice-3"]');
+    await advanceTo(page, categoryChoice);
     if (pendingTalk) {
       await choose(page, 2);
       await page.waitForFunction(() => E.entries.includes("ch1_day7_last_night_talk_sumi"));

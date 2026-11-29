@@ -1018,7 +1018,7 @@
     },
     {
       "dialogue_id": "ch1_day7_last_night",
-      "comment": "VOL21（2026-11-27）: 4択の前に、ノートの一枚目の鉄仮面さんの「今日の、良かったよ」（ch1_opening）から、自分の欄に「吸う顔を見る」と書く（大会の「相手の顔を見る……」と第4章の帰国後を受ける）。第5夜（ch1_day5_sumi_story）は休養で大会後に回ることがあるので前提にしない。再開時は「今夜、どう過ごす？」と4択だけを再生する（ch1.js lastNight）ので、足す行はその前に置く。",
+      "comment": "VOL21（2026-11-27）: 選択の前に、ノートの一枚目の鉄仮面さんの「今日の、良かったよ」（ch1_opening）から、自分の欄に「吸う顔を見る」と書く（大会の「相手の顔を見る……」と第4章の帰国後を受ける）。第5夜（ch1_day5_sumi_story）は休養で大会後に回ることがあるので前提にしない。再開時は「今夜、どう過ごす？」と二段階の2択だけを再生する（ch1.js lastNight）ので、足す行はその前に置く。",
       "lines": [
         {
           "speaker": "",
@@ -1105,28 +1105,52 @@
         },
         {
           "type": "choice",
-          "id": "night_before_choice",
+          "id": "night_before_category",
           "choices": [
             {
-              "text": "通しリハーサルをする",
-              "next": "practice"
+              "text": "練習する",
+              "next": "eve_practice_menu"
             },
             {
-              "text": "苦手な工程だけ短く練習する",
-              "next": "drill"
-            },
-            {
-              "text": "スミさんと話す",
-              "next": "talk_sumi"
-            },
-            {
-              "text": "早く寝る",
-              "next": "sleep_early"
+              "text": "練習せずに過ごす",
+              "next": "eve_other_menu"
             }
           ]
         }
       ],
       "branches": {
+        "eve_practice_menu": [
+          {
+            "type": "choice",
+            "id": "night_before_choice",
+            "choices": [
+              {
+                "text": "通しリハーサルをする",
+                "next": "practice"
+              },
+              {
+                "text": "苦手な工程だけ短く練習する",
+                "next": "drill"
+              }
+            ]
+          }
+        ],
+        "eve_other_menu": [
+          {
+            "type": "choice",
+            "id": "night_before_choice",
+            "choices": [
+              {
+                "text": "スミさんと話す",
+                "next": "talk_sumi"
+              },
+              {
+                "text": "早く寝る",
+                "next": "sleep_early"
+              }
+            ]
+          }
+        ],
         "practice": [
           {
             "speaker": "",

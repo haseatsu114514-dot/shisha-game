@@ -366,7 +366,6 @@
           "id": "ch5_party_shuraba_answer",
           "choices": [
             { "text": "正直に言う" },
-            { "text": "笑ってごまかす", "next": "dodge" },
             { "text": "何も言わない", "next": "silent" }
           ]
         },
