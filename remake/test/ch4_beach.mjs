@@ -274,6 +274,8 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
   const { script, pair } = chapterFourLoversScript(value, dialogues);
   assert.deepEqual(keep(value), before, "building the script changes nothing");
   assert.deepEqual(pair, ["minto", "rio"], "the first two of those who came both got a yes for six");
+  // 私的な場面の引き継ぎ: みんとの誘い・反応（metadata.private_scene）が合成先でも私用になる（名前欄が「栞」になる）
+  assert.deepEqual(script.metadata, { private_scene: true }, "minto's private scenes carry into the combined script");
   const texts = script.lines.map(line => line.text);
   assert(texts.includes("（栞さん、凛想さん、サメちゃん……みんな、来てくれた）"), "counts everyone who came");
   assert(texts.includes(dialogues[CH4_LOVERS_SCENES.many].lines[0].text));
@@ -288,11 +290,13 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
   recent.flags[PETIT_LAST_FLAG] = 999999;
   const quiet = chapterFourLoversScript(recent, dialogues);
   assert.equal(quiet.pair, null);
+  assert.equal(quiet.script.metadata, undefined, "no clash lines: no private scene to inherit");
   assert.equal(quiet.script.lines.at(-1).text, dialogues[CH4_LOVERS_SCENES.close].lines.at(-1).text);
   // 2人なら「二人とも」の一行
   const twoLovers = arriveAll(eveSave({ lovers: ["tsumugi", "hiyori"], companion: "hiyori" }));
   assert.deepEqual(chapterFourLoversHere(twoLovers), ["tsumugi", "hiyori"]);
   assert(chapterFourLoversScript(twoLovers, dialogues).script.lines.some(line => line.text === dialogues[CH4_LOVERS_SCENES.two].lines[0].text));
+  assert.equal(chapterFourLoversScript(twoLovers, dialogues).script.metadata, undefined, "no minto in the clash: no private scene");
   // 恋人が1人・ヌールは「来た」人に数えない・一度きり・砂浜の後は出さない
   const one = arriveAll(eveSave({ lovers: ["tsumugi"], companion: "tsumugi" }));
   assert.equal(chapterFourLoversDue(one), false, "one lover: nothing to juggle");
