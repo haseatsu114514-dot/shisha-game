@@ -308,7 +308,7 @@ function kickAuto() {
   autoTimer = setTimeout(() => {
     if (!running || dom.log.classList.contains("show") || vnModalOpen) return;
     if (running.typing && !vnTest.turbo && !skipMode) return kickAuto();
-    advance();
+    advance(undefined, false);
   }, delay);
 }
 
@@ -619,11 +619,12 @@ function finish(cancelled = false) {
   r.resolve({ id: r.id, visited: r.visited, ...(cancelled ? { cancelled: true } : {}) });
 }
 
-function advance(event) {
+function advance(event, manual = true) {
   if (!running || running.waitingChoice) return;
   // 章末のCGを閉じている間も、会話を送ろうとした入力として通知する。
   running.onAdvanceInput?.(event);
   if (!running.ready) return;
+  if (manual && running.pages && !skipMode && !vnTest.turbo) SE.textAdvance();
   if (running.typing) return completeTyping();
   if (running.pages && running.pageIdx < running.pages.length - 1) {
     running.pageIdx++;
