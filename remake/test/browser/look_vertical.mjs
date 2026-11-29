@@ -406,6 +406,84 @@ await suite("look_vertical", async (check) => {
     await waitScene(page, "sheet");
   }, { ...WIDE, pageEntry: entry });
 
+  await check("title-menu-sync-keeps-rows-and-does-not-restart-entry", async (page) => {
+    await waitScene(page, "title");
+    const menu = page.locator(t("vt-title-menu"));
+    const resume = menu.locator(t("vt-title-continue"));
+    const extra = menu.locator(t("vt-title-extra"));
+    const saveSub = menu.locator(t("vt-title-load"));
+    await menu.evaluate(async node => {
+      const state = await import("./js/core/state.js");
+      const game = state.newGame();
+      window.updateTitleSave = day => {
+        if (day == null) state.wipeSave();
+        else {
+          Object.assign(game, { chapter: 1, day, phase: "daily" });
+          state.save();
+        }
+        window.dispatchEvent(new StorageEvent("storage"));
+      };
+      await Promise.all([...node.querySelectorAll(".vt-tt-item")].flatMap(row => row.getAnimations().filter(animation =>
+        animation.animationName === "vt-rise").map(animation => animation.finished)));
+      window.titleRiseStarts = 0;
+      node.addEventListener("animationstart", event => {
+        if (event.animationName === "vt-rise") window.titleRiseStarts++;
+      });
+    });
+    const assertNoRise = async () => {
+      const started = await menu.evaluate(node => window.titleRiseStarts > 0 ||
+        node.getAnimations({ subtree: true }).some(animation => animation.animationName === "vt-rise"));
+      assert.equal(started, false, "menu syncing does not start vt-rise");
+    };
+    const assertSameRows = async () => {
+      assert(await menu.evaluate(node => {
+        const rows = [...node.querySelectorAll(".vt-tt-item")];
+        return rows.length === window.titleRows.length && rows.every((row, index) => row === window.titleRows[index]);
+      }), "the same button elements are kept");
+      await assertNoRise();
+    };
+
+    // 通知でサブボタン付きの構造に変わる。その後の日付更新は同じ行とサブボタンに反映される。
+    await page.evaluate(() => window.updateTitleSave(2));
+    await resume.getByText(/DAY 2/).waitFor();
+    assert.equal(await saveSub.textContent(), "セーブを選ぶ ▸");
+    assert.equal(await resume.isEnabled(), true);
+    await assertNoRise();
+    await menu.evaluate(node => {
+      window.titleRows = [...node.querySelectorAll(".vt-tt-item")];
+      window.titleSaveSub = node.querySelector(".vt-tt-sub");
+    });
+    for (const day of [3, 4]) {
+      await page.evaluate(day => window.updateTitleSave(day), day);
+      await resume.getByText(new RegExp(`DAY ${day}`)).waitFor();
+      await assertSameRows();
+      assert(await saveSub.evaluate(node => node === window.titleSaveSub));
+    }
+
+    // ロックだけの更新も拾い、無効になった選択行からはカーソルを移す。
+    assert(await extra.evaluate(node => node.classList.contains("is-locked")));
+    await page.locator(t("title-extra")).evaluate(node => node.classList.remove("is-locked"));
+    await page.waitForFunction(() => !document.querySelector('[data-test="vt-title-extra"]').classList.contains("is-locked"));
+    await assertSameRows();
+    const config = menu.locator(t("vt-title-config"));
+    await config.tap();
+    await waitScene(page, "sheet");
+    await page.keyboard.press("Escape");
+    await waitScene(page, "title");
+    assert.equal(await config.getAttribute("aria-current"), "true");
+    await assertSameRows();
+    await page.locator(t("title-config")).evaluate(node => { node.disabled = true; });
+    await page.waitForFunction(() => document.querySelector('[data-test="vt-title-config"]').disabled);
+    assert.equal(await resume.getAttribute("aria-current"), "true");
+    await assertSameRows();
+
+    await page.evaluate(() => window.updateTitleSave(null));
+    await saveSub.waitFor({ state: "detached" });
+    assert.equal(await resume.isDisabled(), true);
+    assert.equal(await menu.locator(t("vt-title-new")).getAttribute("aria-current"), "true");
+    await assertNoRise();
+  }, { ...TALL, pageEntry: entry });
+
   await check("title-and-conversation-in-two-line-pages", async (page) => {
     await waitScene(page, "title");
     assert.equal(await page.evaluate(() => document.documentElement.dataset.look), "vertical");

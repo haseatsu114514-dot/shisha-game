@@ -26,13 +26,20 @@ export function createTitleScene(frame) {
   const items = el("nav.vt-tt-menu", { "aria-label": "メニュー", dataset: { test: "vt-title-menu" } });
   const body = el("div.vt-tt-body", [brand, items]);
   const root = el("div.vt-tt", { dataset: { test: "vt-title" } }, [pic, veil, ver, body]);
-  let pick = -1, sig = "", artUrl = "";
+  let pick = -1, artUrl = "";
+  let rows = [], menuShown = false;
   const liveItems = () => [...document.querySelectorAll("#screen > .title .title-menu > .title-item")];
   const usable = (node) => !!node && !node.disabled && !node.classList.contains("is-locked");
 
   function renderPick() {
-    for (const node of items.querySelectorAll(".vt-tt-item")) node.setAttribute("aria-current", String(Number(node.dataset.index) === pick));
+    rows.forEach(({ item }, index) => {
+      const current = String(index === pick);
+      if (item.getAttribute("aria-current") !== current) item.setAttribute("aria-current", current);
+    });
   }
+  items.addEventListener("animationend", (event) => {
+    if (event.animationName === "vt-rise") event.target.classList.remove("vt-tt-in");
+  });
   items.addEventListener("click", (event) => {
     // 「つづきから」の行の「セーブを選ぶ」（本編の行の右下の押し所と同じ・EXT02）。押しても行（つづきから）にはしない
     const sub = event.target.closest(".vt-tt-sub");
@@ -50,7 +57,7 @@ export function createTitleScene(frame) {
     if (locked?.classList.contains("is-locked")) { locked.click(); return; }
     pick = Number(node.dataset.index);
     renderPick();
-    node.classList.remove("is-picked"); void node.offsetWidth; node.classList.add("is-picked");
+    node.classList.remove("vt-tt-in", "is-picked"); void node.offsetWidth; node.classList.add("is-picked");
     const live = liveItems()[pick];
     if (usable(live)) live.click();
   });
@@ -67,36 +74,61 @@ export function createTitleScene(frame) {
   }
   art.addEventListener("load", placeArt);
 
+  function createRow(node, hasSub, index) {
+    const en = el("span.vt-tt-en");
+    const note = el("small.vt-tt-note", { hidden: true });
+    // 章・日付は最新データを開く側に添える。「セーブを選ぶ」は独立したボタン。
+    const ja = hasSub ? null : el("span.vt-tt-ja");
+    const side = ja ? el("span.vt-tt-side", [ja, note]) : note;
+    const item = el("button.vt-tt-item", {
+      type: "button", style: { "--i": String(index) },
+      dataset: { index: String(index), test: `vt-${node.dataset.test}` },
+    }, [el("i"), en, side]);
+    const sub = hasSub ? el("button.vt-tt-sub", {
+      type: "button", dataset: { index: String(index), test: "vt-title-load" },
+    }) : null;
+    return { item, en, ja, note, sub, root: sub ? el("div.vt-tt-resume", [item, sub]) : item };
+  }
+
+  function setText(node, text) {
+    if (node.textContent !== text) node.textContent = text;
+  }
+
+  function syncMenu(list) {
+    const subs = list.map(node => node.querySelector(".ti-sub:not([hidden])"));
+    const structureChanged = rows.length !== list.length || list.some((node, index) =>
+      rows[index].item.dataset.test !== `vt-${node.dataset.test}` || !!rows[index].sub !== !!subs[index]);
+    if (structureChanged) {
+      rows = list.map((node, index) => createRow(node, !!subs[index], index));
+      if (!menuShown && rows.length) {
+        for (const { item } of rows) item.classList.add("vt-tt-in");
+        menuShown = true;
+      }
+      items.replaceChildren(...rows.map(row => row.root));
+    }
+    list.forEach((node, index) => {
+      const { item, en, ja, note, sub } = rows[index];
+      if (item.disabled !== node.disabled) item.disabled = node.disabled;
+      item.classList.toggle("is-locked", node.classList.contains("is-locked"));
+      setText(en, textOf(node.querySelector(".ti-en")) || textOf(node));
+      if (ja) setText(ja, textOf(node.querySelector(".ti-ja")));
+      const noteText = textOf(node.querySelector(".ti-note"));
+      setText(note, noteText);
+      note.toggleAttribute("hidden", !noteText);
+      if (sub) setText(sub, textOf(subs[index]));
+    });
+    // 決定を押すだけで本編へ入れるよう、いちばん使う行を選んでおく（セーブがあれば CONTINUE）
+    if (!usable(list[pick])) {
+      const resume = list.findIndex(node => node.dataset.test === "title-continue" && usable(node));
+      pick = resume >= 0 ? resume : Math.max(0, list.findIndex(usable));
+    }
+    renderPick();
+  }
+
   function sync() {
     const live = document.querySelector("#screen > .title");
     if (!live) return;
-    const list = liveItems();
-    const next = list.map((node) => `${node.dataset.test}|${node.disabled}|${node.textContent}|${!!node.querySelector(".ti-sub:not([hidden])")}`).join("\n");
-    if (next !== sig) {
-      sig = next;
-      // 決定を押すだけで本編へ入れるよう、いちばん使う行を選んでおく（セーブがあれば CONTINUE）
-      if (!usable(list[pick])) pick = Math.max(0, list.findIndex((node) => node.dataset.test === "title-continue" && usable(node)), 0);
-      if (!usable(list[pick])) pick = Math.max(0, list.findIndex(usable));
-      items.replaceChildren(...list.map((node, index) => {
-        const note = textOf(node.querySelector(".ti-note"));
-        // CONTINUE と枠選択は独立したボタン。章・日付は最新データを開く側に添える。
-        const subNode = node.querySelector(".ti-sub:not([hidden])");
-        const noteLabel = note ? el("small.vt-tt-note", { text: note }) : null;
-        const side = subNode ? noteLabel : el("span.vt-tt-side", [
-          el("span.vt-tt-ja", { text: textOf(node.querySelector(".ti-ja")) }), noteLabel,
-        ]);
-        const item = el(`button.vt-tt-item${node.classList.contains("is-locked") ? ".is-locked" : ""}`, { type: "button", disabled: node.disabled, style: { "--i": String(index) },
-          dataset: { index: String(index), test: `vt-${node.dataset.test}` } }, [
-          el("i"), el("span.vt-tt-en", { text: textOf(node.querySelector(".ti-en")) || textOf(node) }),
-          side,
-        ]);
-        if (!subNode) return item;
-        return el("div.vt-tt-resume", [item, el("button.vt-tt-sub", {
-          type: "button", dataset: { index: String(index), test: "vt-title-load" },
-        }, [textOf(subNode)])]);
-      }));
-      renderPick();
-    }
+    syncMenu(liveItems());
     const artNode = live.querySelector(".title-art");
     const url = artNode ? cssUrl(getComputedStyle(artNode).backgroundImage) : "";
     if (url && url !== artUrl) { artUrl = url; art.src = url; }
@@ -118,9 +150,10 @@ export function createTitleScene(frame) {
       frame.over.append(root);
       frame.over.hidden = false;
       root.classList.remove("vt-tt-enter"); void root.offsetWidth; root.classList.add("vt-tt-enter");
-      sig = "\u0000";
     },
-    leave() {},
+    leave() {
+      for (const { item } of rows) item.classList.remove("vt-tt-in", "is-picked");
+    },
     sync,
     relayout: placeArt,
     dir(dir) {
