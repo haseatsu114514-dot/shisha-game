@@ -187,8 +187,11 @@ export function openBench(cs, { steps = [], entryAssets = null } = {}) {
   showScreen("bench", root);
   bench = { cs, owner:state, root, worker, audience, panel, title, hint, guide, progress, progressCount, phaseProgress, thermal, leaf,
     sequence: steps.map(([id]) => id), prefetchSteps: new Set() };
-  cs.rankSteps = bench.sequence;
-  cs.rankBoardNodes ??= growthEnabled() ? new Set(state.growth?.nodes || []).size : 0;
+  // 再開時には工程表を省略する呼び出しもある。その場合は保存済みの配点と盤を引き継ぐ。
+  if (bench.sequence.length) {
+    cs.rankSteps = bench.sequence;
+    cs.rankBoardNodes ??= growthEnabled() ? new Set(state.growth?.nodes || []).size : 0;
+  }
   // レッスンも大会と同じ暫定ランクを表示。配合だけの接客と、前工程を補う単工程ドリルは総合を捏造しない。
   const rankedLesson = steps.some(([id]) => ["setup", "water", "holes", "heat", "pull", "care1", "care2"].includes(id));
   if (cs.mode !== "drill" && (cs.mode !== "tutorial" || rankedLesson)) {
