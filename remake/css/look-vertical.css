@@ -372,6 +372,15 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-dest { display: grid; grid-template-columns: 1fr auto; grid-template-rows: 1fr auto; align-items: center; gap: calc(0.6 * var(--u)) var(--u); min-height: calc(10.6 * var(--u)); touch-action: pan-y; isolation: isolate; }
 .vt-dest-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; z-index: -1; pointer-events: none; filter: brightness(0.54); opacity: 0; transition: opacity 0.16s ease-out; }
 .vt-dest-photo.ready { opacity: 0.4; }
+.vt-map-tutorial { --acc: #ffc978; }
+.vt-map-tutorial .vt-map-tutorial-skip { margin-left: auto; }
+.vt-map-tutorial .vtc-tut-next, .vt-map-tutorial .vt-map-tutorial-skip {
+  min-height: calc(4.4 * var(--u)); padding: 0 calc(0.6 * var(--u)); color: var(--acc); font-size: calc(1.35 * var(--u)); white-space: nowrap;
+}
+.vt-map-tutorial .vtc-tut-next { width: auto; padding-right: calc(2.2 * var(--u)); }
+.vt-map-tutorial .vtc-tut-next::before { left: auto; right: calc(0.6 * var(--u)); }
+.vt-map-tutorial button:focus-visible { outline: calc(0.15 * var(--u)) solid var(--acc); outline-offset: calc(-0.15 * var(--u)); border-radius: var(--u); }
+.vt-map-tutorial .vtc-tut-go:focus-visible { outline-color: var(--deep); }
 @media (prefers-reduced-motion: reduce) { .vt-dest-photo { transition: none; } }
 .vt-who { display: flex; align-items: center; gap: calc(1.1 * var(--u)); min-width: 0; font-size: calc(1.72 * var(--u)); font-weight: 700; }
 .vt-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

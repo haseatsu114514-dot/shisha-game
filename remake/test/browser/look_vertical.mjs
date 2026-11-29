@@ -151,14 +151,15 @@ async function assertPadHome(page, label, home = null) {
 }
 
 /** 第1章 DAY5 の昼の地図を、本物の日常ループ（runDaily）で出す。 */
-async function setupDaily(page, { slot = 0, talk = false } = {}) {
+async function setupDaily(page, { slot = 0, talk = false, mapTutorial = false } = {}) {
   await arm(page);
-  await page.evaluate(async ({ slot, talk }) => {
+  await page.evaluate(async ({ slot, talk, mapTutorial }) => {
     const core = await import("./js/core/state.js");
     const s = core.newGame();
     Object.assign(s, { phase: "daily", chapter: 1, day: 5, slot, money: 42000, stamina: 80, weatherSeed: 1234 });
     Object.assign(s.flags, { _morning_5: true, _errand_scout_done: true, _delivery_adam_done: true, _delivery_minto_done: true,
       _lime_tut: 1, _lime_opened: true, _intro_minto: true, known_name_minto: true });
+    if (!mapTutorial) s.flags._vertical_map_tutorial_done = true;
     for (const id of ["minto", "naru", "adam", "tsumugi", "rio"]) s.met[id] = true;
     s.contacts.push("minto", "naru", "tsumugi");
     Object.assign(s.affinity, { minto: 40, sumi: 22, naru: 12, tsumugi: 66 });
@@ -175,7 +176,7 @@ async function setupDaily(page, { slot = 0, talk = false } = {}) {
     (await import("./js/core/ui.js")).clearScreen();
     window.dailyRun = (await import("./js/daily/calendar.js")).runDaily({ untilDay: 14, nightEvents: {} })
       .catch((error) => { window.dailyError = String(error.stack || error); });
-  }, { slot, talk });
+  }, { slot, talk, mapTutorial });
   await page.locator("#screen .map:not(.done)").waitFor({ state: "attached", timeout: 20000 });
   await page.waitForFunction(() => !document.querySelector('.map[data-revealing="true"]'));
   await waitScene(page, "map");
@@ -546,6 +547,75 @@ await suite("look_vertical", async (check) => {
     await assertFits(page, "conversation");
     await assertPadHome(page, "conversation");
   }, { ...TALL, pageEntry: entry });
+
+  for (const skip of [false, true]) {
+    await check(skip ? "map-tutorial-skip" : "map-tutorial-first-visit", async (page) => {
+      await setupDaily(page, { mapTutorial: true });
+      const tutorial = page.locator(t("vt-map-tutorial"));
+      const next = tutorial.getByRole("button", { name: "つぎへ", exact: true });
+      await tutorial.waitFor();
+      assert.deepEqual(await tutorial.boundingBox(), await page.locator(t("vt-shell")).boundingBox());
+      const selected = () => page.locator('.vt-pin[aria-current="true"]').getAttribute("data-spot");
+      const initial = await selected();
+      const saveFlag = () => page.evaluate(async () => {
+        const { state, peekSave } = await import("./js/core/state.js");
+        return [state.flags._vertical_map_tutorial_done ?? false, peekSave()?.flags._vertical_map_tutorial_done ?? false];
+      });
+      assert.deepEqual(await saveFlag(), [false, false]);
+      await page.keyboard.press("m");
+      await page.keyboard.press("ArrowRight");
+      assert.equal(await page.locator("#modal.show").count(), 0);
+      assert.equal(await selected(), initial);
+      assert.equal(await tutorial.getAttribute("data-index"), "1");
+
+      const targets = [
+        [".vt-dpad"], [".vt-name.place", ".vt-dest"], [".vt-a"],
+        [".vt-chip[data-id=next]", ".vt-chip[data-id=wide]"],
+      ];
+      for (let index = 0; index < (skip ? 2 : targets.length); index++) {
+        await page.waitForFunction(({ selectors, index }) => {
+          const root = document.querySelector('[data-test="vt-map-tutorial"]');
+          if (root?.dataset.index !== String(index + 1)) return false;
+          const hole = root.querySelector(".vtc-tut-hole").getBoundingClientRect();
+          const coach = root.querySelector(".vtc-tut-coach").getBoundingClientRect();
+          return selectors.every((selector) => {
+            const box = document.querySelector(selector)?.getBoundingClientRect();
+            return box && hole.left <= box.left && hole.right >= box.right && hole.top <= box.top && hole.bottom >= box.bottom;
+          }) && (coach.bottom < hole.top || coach.top > hole.bottom);
+        }, { selectors: targets[index], index });
+        const lines = await tutorial.locator(".vtc-tut-text").evaluate(node => node.offsetHeight / parseFloat(getComputedStyle(node).lineHeight));
+        assert(lines < 2.1, `step ${index + 1} fits in two lines`);
+        if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-tutorial-${skip ? "short" : "tall"}-${index + 1}.png` });
+        if (index === 2) {
+          const label = await page.locator(t("vt-a")).textContent();
+          assert((await tutorial.locator(".vtc-tut-text").textContent()).includes(`「${label}」`));
+          const button = await page.locator(t("vt-a")).boundingBox();
+          await page.touchscreen.tap(button.x + button.width / 2, button.y + button.height / 2);
+          assert.equal(await scene(page), "map", "tapping the lit move button only advances the tutorial");
+        } else if (index < targets.length - 1 && (!skip || index === 0)) {
+          await next.tap();
+        }
+      }
+      assert.equal(await selected(), initial);
+      if (skip) {
+        // キーボードで送りからスキップへ移って閉じる。
+        await page.keyboard.press("Tab");
+        assert.equal(await tutorial.getByRole("button", { name: "スキップ" }).evaluate(node => node === document.activeElement), true);
+        await page.keyboard.press("Enter");
+      } else await tutorial.getByRole("button", { name: "やってみる" }).tap();
+      await tutorial.waitFor({ state: "detached" });
+      assert.deepEqual(await saveFlag(), [true, true]);
+
+      await pad(page, "right");
+      await page.waitForFunction(initial => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot !== initial, initial);
+      await page.locator(t("vt-chip-menu")).tap();
+      await waitScene(page, "sheet");
+      await pressA(page);
+      await waitScene(page, "map");
+      await page.locator(".vt-dest .vt-who").waitFor();
+      assert.equal(await tutorial.count(), 0, "the tutorial stays closed on revisiting the map");
+    }, { ...(skip ? SHORT : TALL), pageEntry: entry });
+  }
 
   await check("map-shop-and-choice", async (page) => {
     await setupDaily(page);
