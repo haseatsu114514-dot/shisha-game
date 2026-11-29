@@ -28,6 +28,17 @@ async function pad(page, dir) {
 }
 const pressA = (page) => page.locator(t("vt-a")).tap();
 
+async function openMapList(page) {
+  const index = await page.locator(".vt-pin").evaluateAll(nodes => {
+    const pins = nodes.map(node => ({ x: parseFloat(node.style.left), y: parseFloat(node.style.top) }));
+    pins.sort((a, b) => a.x - b.x || a.y - b.y);
+    const bottom = Math.max(...pins.map(pin => pin.y));
+    return pins.findIndex(pin => pin.y === bottom);
+  });
+  await page.locator(".vt-dots button").nth(index).tap();
+  await pad(page, "down");
+}
+
 /**
  * 作る場面のスミさんの説明のスポットライト（VPN32）の段: 画面全体を暗い幕で覆い、抜いた所が指す要素（target のセレクタに合う全部）を囲み、
  * 吹き出しが抜いた所と重ならず、一言が2行までで、段の点が段の数だけあること。live を渡すと、一言が本編の説明の文にあるかも見る。
@@ -487,38 +498,92 @@ await suite("look_vertical", async (check) => {
     const after = await selected();
     assert.equal(after.mine, order[(order.indexOf(before.mine) + 1) % order.length]);
     assert.equal(after.live, after.mine, "the landscape map selects the same pin");
-    // 地図のいちばん下の看板から、上にある最寄りの看板へ。最上段ではその場に留まる。
+    await pad(page, "left");
+    assert.deepEqual(await selected(), before);
+
     const byY = await page.locator(".vt-pin").evaluateAll(nodes => nodes.map(node => ({
-      id:node.dataset.spot, x:parseFloat(node.style.left) * 16 / 9, y:parseFloat(node.style.top),
+      id: node.dataset.spot, y: parseFloat(node.style.top),
     })).sort((a, b) => b.y - a.y));
-    const selectRow = async id => { await pad(page, "down"); await page.locator(t("vt-row-" + id)).tap(); };
-    await selectRow(byY[0].id);
-    const nearest = byY.filter(pin => pin.y < byY[0].y).sort((a,b) =>
-      Math.hypot(a.x-byY[0].x, a.y-byY[0].y) - Math.hypot(b.x-byY[0].x, b.y-byY[0].y))[0];
-    const samePin = await page.locator(t("vt-pin-" + nearest.id)).elementHandle();
+    const selectDot = id => page.locator(".vt-dots button").nth(order.indexOf(id)).tap();
+    const selectRow = async id => {
+      await selectDot(byY[0].id);
+      await pad(page, "down");
+      await page.locator(t("vt-row-" + id)).tap();
+    };
+    // 横に近い斜めの EDEN より、縦に並ぶ PEPPERMINT と Dr.fookah を優先する。
+    await selectDot("shop");
+    await pad(page, "down");
+    assert.deepEqual(await selected(), { mine: "minto", live: "minto" });
     await pad(page, "up");
-    assert.deepEqual(await selected(), { mine: nearest.id, live: nearest.id });
+    assert.deepEqual(await selected(), { mine: "shop", live: "shop" });
+    await selectDot("adam");
+    const disabled = page.locator(t("vt-a"));
+    assert.equal(await disabled.textContent(), "行けない");
+    assert(await disabled.isDisabled());
+
+    // 家の真上に近い tonari を優先し、同じ経路で家へ戻る。
+    await selectRow("rest");
+    assert.equal(await page.locator(t("vt-a")).textContent(), "休む");
+    const samePin = await page.locator(t("vt-pin-tonari")).elementHandle();
+    await pad(page, "up");
+    assert.deepEqual(await selected(), { mine: "tonari", live: "tonari" });
+    assert.equal(await page.locator(t("vt-dp-down")).getAttribute("aria-label"), "下");
+    await pad(page, "down");
+    assert.deepEqual(await selected(), { mine: "rest", live: "rest" });
+    assert.equal(await page.locator(t("vt-map-list")).isVisible(), false);
     assert(await samePin.evaluate(node => node.isConnected), "moving the camera keeps the signs mounted");
-    await selectRow(byY.at(-1).id);
+    const top = byY.at(-1).id;
+    await selectRow(top);
+    assert.equal(await page.locator(t("vt-dp-up")).getAttribute("aria-hidden"), "true");
     await pad(page, "up");
-    assert.equal((await selected()).mine, byY.at(-1).id);
+    assert.equal((await selected()).mine, top);
+
+    await selectDot(byY[0].id);
+    assert.equal(await page.locator(t("vt-dp-down")).getAttribute("aria-label"), "一覧");
+    await pad(page, "down");
+    assert(await page.locator(t("vt-map-list")).isVisible());
+    await pad(page, "down");
+    assert.equal((await selected()).mine, order[(order.indexOf(byY[0].id) + 1) % order.length]);
+    await pad(page, "up");
+    assert.equal((await selected()).mine, byY[0].id);
+    await pressA(page);
+    assert.equal(await page.locator(t("vt-map-list")).isVisible(), false);
+
     await page.locator(t("vt-chip-wide")).tap();
     await page.waitForFunction(() => document.querySelector(".vt-map.overview"));
+    await page.waitForFunction(() => {
+      const image = document.querySelector(".vt-map-img");
+      return image.naturalWidth && !image.parentElement.getAnimations().length;
+    });
+    const overview = await page.evaluate(() => {
+      const image = document.querySelector(".vt-map-img");
+      const box = image.getBoundingClientRect(), view = image.closest(".vt-map").getBoundingClientRect();
+      const offsets = [...document.querySelectorAll(".vt-pin")].map(pin => {
+        const at = pin.getBoundingClientRect();
+        return Math.hypot(at.x - box.x - box.width * parseFloat(pin.style.left) / 100,
+          at.y - box.y - box.height * parseFloat(pin.style.top) / 100);
+      });
+      return { natural: image.naturalWidth / image.naturalHeight, ratio: box.width / box.height,
+        contained: box.left >= view.left - 1 && box.right <= view.right + 1 && box.top >= view.top - 1 && box.bottom <= view.bottom + 1,
+        maxOffset: Math.max(...offsets) };
+    });
+    assert(Math.abs(overview.natural - overview.ratio) < 0.001 && overview.contained && overview.maxOffset < 0.1, JSON.stringify(overview));
     await page.locator(t("vt-chip-wide")).tap();
     await page.waitForFunction(() => !document.querySelector(".vt-map.overview"));
     // 家が選択された時も、全体表示の tonari の中央を押せば tonari に寄る。
-    await pad(page, "down");
-    await page.locator(t("vt-row-rest")).tap();
+    await selectRow("rest");
     await page.locator(t("vt-chip-wide")).tap();
     await page.waitForFunction(() => document.querySelector(".vt-map.overview"));
     await page.locator(t("vt-pin-tonari")).tap();
     await page.waitForFunction(() => !document.querySelector(".vt-map.overview"));
     assert.deepEqual(await selected(), { mine: "tonari", live: "tonari" });
     // 下＝一覧 → PEPPERMINT を選んで決定
-    await pad(page, "down");
-    await page.locator(t("vt-row-minto")).tap();
+    await selectRow("minto");
     await page.waitForFunction(() => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot === "minto");
     assert.match(await page.locator(t("vt-dest")).textContent(), /みんと/);
+    const photo = page.locator(".vt-dest-photo.ready");
+    await photo.waitFor();
+    assert.match(await photo.getAttribute("src"), /\/peppermint\.webp$/);
     await page.locator(t("vt-chip-wide")).tap();
     await page.waitForFunction(() => document.querySelector(".vt-map.overview"));
     const action = page.locator(t("vt-a"));
@@ -602,7 +667,7 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual(await page.evaluate(() => {
       const { money, flavorStock, flags } = window.__remake.state;
       return { money, stock: flavorStock.lemon, expensed: flags._errand_lemon_expensed };
-    }), { money: 27000, stock: 50, expensed: true });
+    }), { money: 30000, stock: 50, expensed: true });
   }, { ...TALL, pageEntry: entry });
 
   await check("chapter-one-fullscreen-interludes-return-to-map", async (page) => {
@@ -660,7 +725,7 @@ await suite("look_vertical", async (check) => {
     await page.evaluate(() => window.sequence);
     await waitScene(page, "map");
     assert.deepEqual(await page.locator(t("vt-dpad")).boundingBox(), padBox);
-    await pad(page, "down");
+    await openMapList(page);
     await page.locator(t("vt-row-minto")).waitFor();
   }, { ...SHORT, pageEntry: entry });
 
@@ -741,7 +806,7 @@ await suite("look_vertical", async (check) => {
     // 前の場面転換（tonari から地図へ戻る）から6秒以上たってから別の店へ入っても、転換の間は外枠のまま（回転案内へ落ちない）。
     // 覆いを待つ時間を、覆いに入るたびに数え直していなかった時は、ここで回転案内が一瞬出ていた
     await page.waitForTimeout(6500);
-    await pad(page, "down");
+    await openMapList(page);
     await page.locator(t("vt-row-minto")).tap();
     await page.waitForFunction(() => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot === "minto");
     await page.evaluate(() => {
@@ -2113,13 +2178,17 @@ await suite("look_vertical", async (check) => {
     assert.match(await page.locator(".vt-hud").textContent(), /第2章/);
     await assertPadHome(page, "chapter 2 map");
     // 駅: 一覧から選び、行き先（案内の箱のボタン）を十字キーと決定で選ぶ → 乗車の確認 → 隣町の地図
-    await pad(page, "down");
+    await openMapList(page);
     await page.locator(t("vt-row-station")).tap();
     await page.locator('.vt-map-actions:not([hidden]) .vt-choice[aria-current="true"]').waitFor();
+    assert.equal(await page.locator(".vt-dest-photo").count(), 0, "no visit photo for the station");
     const first = await page.locator(".vt-map-actions .vt-choice").first().textContent();
     assert.match(first, /柚ヶ谷/, "the first destination is picked for the round button");
     await pressA(page);
     await page.waitForFunction(() => /移動する/.test(document.querySelector('.vt-map-actions:not([hidden]) .vt-choice[aria-current="true"]')?.textContent || ""));
+    await pad(page, "down");
+    assert.doesNotMatch(await page.locator('.vt-map-actions .vt-choice[aria-current="true"]').textContent(), /移動する/);
+    await pad(page, "up");
     await pressA(page);
     await page.waitForFunction(() => document.querySelector('#screen > :not(.done).map[data-station-arrived="widehanga"]'), null, { timeout: 30000 });
     await waitScene(page, "map", 30000);
