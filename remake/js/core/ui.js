@@ -443,12 +443,14 @@ export function clearScreen() {
  * 煙が床から昇って画面を覆い（約0.7秒）、覆っている間に mid()、そのあとゆっくり上へほどける（約1.2秒）。
  * 覆っている間は #wipe に cover を付ける（覆いの有無を見る処理のため）。
  */
-export async function smokeWipe(mid, { color = "light", resume = false } = {}) {
+export async function smokeWipe(mid, { color = "light", titleEntry = false } = {}) {
   const w = layers.wipe;
   w.dataset.color = color;
   w.classList.remove("clear");
   w.classList.add("cover", "smoke");
-  if (resume) w.classList.add("resume");
+  if (titleEntry) w.classList.add("resume");
+  const coverMs = titleEntry ? 180 : 700;
+  const revealMs = titleEntry ? 300 : 1200;
   const veil = el("div.wipe-smoke");
   const haze = el("div.wipe-haze", { style: { backgroundImage: `url("${smokeArt().haze}")` } });
   w.append(veil, haze);
@@ -462,15 +464,15 @@ export async function smokeWipe(mid, { color = "light", resume = false } = {}) {
   try {
     // 1. 床から煙が昇って覆う（上下を返して、逆向きのにじみを下から上へ）
     veil.style.transform = "scaleY(-1)";
-    rise(700);
-    await smokeIn(veil, 700);
+    rise(coverMs);
+    await smokeIn(veil, coverMs);
     if (mid) await mid();
     await nextFrame(); await nextFrame();
     // 2. ゆっくり上へほどけて晴れる
     veil.getAnimations().forEach((a) => a.cancel());
     veil.style.transform = "";
-    rise(1200);
-    await smokeOut(veil, 1200);
+    rise(revealMs);
+    await smokeOut(veil, revealMs);
   } finally {
     veil.remove();
     haze.remove();
