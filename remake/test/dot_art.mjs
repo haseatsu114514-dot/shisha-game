@@ -1,8 +1,9 @@
-// #4447 ドット絵の試作（デバッグの切替）: 既定は現行、無い絵は現行のまま、配置は新版の数値を使う
+// 背景はドット絵が既定。立ち絵の配置と、ドット版が無い素材のフォールバックも検証する。
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import * as dot from '../js/core/dot-art.js';
 import * as data from '../js/core/data.js';
+import { CONFIG_KEY, loadConfig, saveConfig } from '../js/core/state.js';
 
 const root = new URL('../', import.meta.url);
 let passed = 0;
@@ -14,17 +15,48 @@ const manifest = { portraitVariants: { new: {
 } } };
 const resolved = (folder, face, extra = {}) => ({ folder, face, style: 'new', rel: `sprites/x/${folder}_${face}.png`, h: .5, b: 0, ax: .5, aspect: .7, topOverhang: 0, ...extra });
 
-data.DB.manifest = { backgrounds: ['bg_street_day.png', 'bg_street_night.png', 'bg_title.png'], webp: [],
+const fallbackBackgrounds = ['bg_title.png', 'bg_osu_map_day.png',
+  'bg_axe_lane.png', 'bg_axe_lane_aim.png', 'bg_axe_lane_aim_ready.png'];
+const backgrounds = ['bg_street_day.png', 'bg_street_night.png', ...fallbackBackgrounds];
+data.useManifest({ backgrounds, webp: backgrounds.map(name => `backgrounds/${name}`),
   portraits: { tsumugi: { faces: ['normal', 'smile'], h: .8, b: 0, ax: .5, aspect: .75 } },
-  portraitVariants: { new: { tsumugi: manifest.portraitVariants.new.tsumugi } } };
+  portraitVariants: { new: { tsumugi: manifest.portraitVariants.new.tsumugi } } });
 data.DB.characters = { tsumugi: { spriteScale: .88, spriteScaleVariants: { new: .9 } } };
 
-test('switches are off by default (current art)', () => {
-  const state = readFileSync(new URL('js/core/state.js', root), 'utf8');
-  assert.match(state, /dotPortraits: false,/);
-  assert.match(state, /dotBackgrounds: false,/);
+const storage = new Map();
+Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+  getItem: key => storage.get(key) ?? null,
+  setItem: (key, value) => storage.set(key, value),
+} });
+
+test('first launch uses dot backgrounds and current portraits', () => {
+  const cfg = loadConfig();
+  assert.equal(cfg.dotBackgrounds, true);
+  assert.equal(cfg.dotPortraits, false);
+  data.setDotArtSource(() => ({ portraits: cfg.dotPortraits === true, backgrounds: cfg.dotBackgrounds === true }));
   assert.doesNotMatch(data.portraitInfo('tsumugi', 'normal', 'new').src, /\/dot\//);
-  assert.doesNotMatch(data.sceneBg('bg_street_day.png', 'day').url, /\/dot\//);
+  assert.equal(data.sceneBg('bg_street_day.png', 'day').url, 'img/backgrounds/dot/bg_street_day.webp');
+});
+
+test('legacy background settings adopt the new default and keep other preferences', () => {
+  storage.set(CONFIG_KEY, JSON.stringify({ dotBackgrounds: false, dotPortraits: true,
+    portraitStyle: 'classic', portraitStyleVersion: 1, bgmVolume: .2 }));
+  const cfg = loadConfig();
+  assert.equal(cfg.dotBackgrounds, true);
+  assert.equal(cfg.dotPortraits, true);
+  assert.equal(cfg.portraitStyle, 'classic');
+  assert.equal(cfg.bgmVolume, .2);
+});
+
+test('switching backgrounds off keeps current art after saving and reloading', () => {
+  const cfg = loadConfig();
+  cfg.dotBackgrounds = false;
+  saveConfig();
+  cfg.dotBackgrounds = true;
+  assert.equal(loadConfig().dotBackgrounds, false);
+  assert.equal(data.sceneBg('bg_street_day.png', 'day').url, 'img/backgrounds/bg_street_day.webp');
+  storage.delete(CONFIG_KEY);
+  assert.equal(loadConfig().dotBackgrounds, true);
 });
 
 test('portrait and background switches work independently through data.js', () => {
@@ -37,7 +69,9 @@ test('portrait and background switches work independently through data.js', () =
   assert.doesNotMatch(data.portraitInfo('tsumugi', 'smile', 'new').src, /\/dot\//);
   assert.equal(data.sceneBg('bg_street_day.png', 'day').url, 'img/backgrounds/dot/bg_street_day.webp');
   assert.equal(data.sceneBg('bg_street_day.png', 'night').url, 'img/backgrounds/dot/bg_street_night.webp');
-  assert.doesNotMatch(data.sceneBg('bg_title.png', 'day').url, /\/dot\//, 'places without dot art keep current art');
+  for (const name of fallbackBackgrounds) {
+    assert.equal(data.sceneBg(name, 'day').url, `img/backgrounds/${name.replace(/\.png$/, '.webp')}`);
+  }
   data.setDotArtSource(null);
   assert.doesNotMatch(data.sceneBg('bg_street_day.png', 'day').url, /\/dot\//);
 });
@@ -75,6 +109,8 @@ test('dot backgrounds cover listed places only, overcast uses the clear dot art'
   assert.equal(dot.dotBackgroundRel('bg_dubai_street_night.png'), 'backgrounds/dot/bg_dubai_street_night.webp');
   assert.equal(dot.dotBackgroundRel('bg_shishark.png'), 'backgrounds/dot/bg_shishark.webp');
   assert.equal(dot.dotBackgroundRel('bg_title.png'), null);
+  assert.equal(dot.dotBackgroundRel('bg_yuzugaya_trpg.png'), null);
+  assert.equal(dot.dotBackgroundRel('bg_yuzugaya_sento.png'), null);
   assert.equal(dot.dotBackgroundRel(null), null);
 });
 

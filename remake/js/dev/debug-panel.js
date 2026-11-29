@@ -192,7 +192,7 @@ export function mountDebugPanel() {
   const syncPortraitStyle = () => { portraitSelect.value = config.portraitStyle === "classic" ? "classic" : "new"; };
   syncPortraitStyle();
   const portraitRow = el("div", { className: "dbg-row" }, [portraitSelect]);
-  // #4447 ドット絵の試作（第1章）。立ち絵と背景を別々に切り替える。既定は現行の絵、無い絵は現行のまま
+  // 立ち絵と背景の画風を別々に切り替える。
   const dotToggle = (key, label, test, refresh) => {
     const button = el("button", { type: "button", textContent: label, dataset: { test }, onclick: () => {
       config[key] = config[key] !== true; saveConfig(); refresh();

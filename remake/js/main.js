@@ -58,7 +58,7 @@ export async function boot() {
   initCraftStage(); // シーシャ作りの新しい配置（?craftStage=1 で入・CSL）
   initIchidaiSwitch(); // カードゲーム「一台勝負」の入口（?ichidai=1 で入・ICG）
   const cfg = loadConfig();
-  // #4447 デバッグのドット絵（既定は現行）。設定の値をその都度読む
+  // ドット絵の設定をその都度読み、デバッグメニューでの変更を反映する。
   setDotArtSource(() => ({ portraits: cfg.dotPortraits === true, backgrounds: cfg.dotBackgrounds === true }));
   applyUiTheme(cfg.uiTheme);
   const oldLook = cfg.look, oldVersion = cfg.lookVersion;

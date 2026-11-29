@@ -365,11 +365,11 @@ export function sceneBg(ref, time) {
     if (list.includes(overcast)) name = overcast;
   }
   const tint = timeOfDay === "night" && !name.endsWith("_night.png") && !BG_NO_NIGHT_TINT.has(name) ? "night" : null;
-  const dot = dotArt()?.backgrounds === true ? dotBackgroundRel(name) : null; // #4447 デバッグのドット絵（無い背景は現行のまま）
+  const dot = dotArt()?.backgrounds === true ? dotBackgroundRel(name) : null;
   return { url: dot ? `img/${dot}` : img(`backgrounds/${name}`), tint };
 }
 
-// #4447 デバッグのドット絵の入切（既定は現行の絵）。main.js が端末設定の読取関数を登録する
+// 本編の起動時に main.js が端末設定の読取関数を登録する。
 let dotArt = () => null;
 export function setDotArtSource(read) { dotArt = typeof read === "function" ? read : () => null; }
 
