@@ -208,7 +208,7 @@ function rollRole(rng, st) {
   return role;
 }
 
-// 告知のタイミング（オーナー指定・2026-09-28: ジャグラーと同じく先告知・後告知を半々）
+// 通常告知のタイミング（オーナー指定・2026-09-28: ジャグラーと同じく先告知・後告知を半々）
 //   before=先告知: レバーを叩いた瞬間にランプが光り、その回転でそのまま赤7を狙って揃える
 //   after =後告知: リールがハズレ目で止まってからランプが光り、もう1回転して揃える
 const VARIANTS = [
@@ -217,12 +217,21 @@ const VARIANTS = [
 ];
 
 const PREMIUM_LAMP_PATTERNS = ["ice", "blink", "ring", "rhythm", "rainbow"];
+const PRE_ANNOUNCE_LAMP_PATTERNS = new Set(["blink", "rhythm"]);
+const POST_ANNOUNCE_LAMP_PATTERNS = PREMIUM_LAMP_PATTERNS.filter((pattern) => !PRE_ANNOUNCE_LAMP_PATTERNS.has(pattern));
+
 function lampPatternFor(result, seed) {
   if (result.role === "rare" || result.role === "freeze") return "rainbow";
   if (result.n < 0 || (result.role !== "big" && result.overlap !== "big")) return "gold";
   // 通常BIGの1/5。役と停止目の乱数は使わず、同じ保留結果ならロード後も同じ光り方になる。
   const pick = rngFor(seed ^ 0x2f64b9c5, result.n)();
-  return PREMIUM_LAMP_PATTERNS[Math.floor(pick * PREMIUM_LAMP_PATTERNS.length * 5)] ?? "gold";
+  const patterns = result.cued || result.overlap ? POST_ANNOUNCE_LAMP_PATTERNS : PREMIUM_LAMP_PATTERNS;
+  return patterns[Math.floor(pick * 5 * patterns.length)] ?? "gold";
+}
+
+function announcesBeforeStop(result, seed, portrait) {
+  if (result.overlap || (result.role !== "reg" && result.role !== "big")) return false;
+  return result.variant === "before" || (portrait && PRE_ANNOUNCE_LAMP_PATTERNS.has(lampPatternFor(result, seed)));
 }
 
 // リール図柄: seven=赤7 / bar=BAR / bell=ベル / cherry=チェリー / replay=リプレイ(水の青) / smoke=煙（ジャグラーのぶどうの位置）/ pakki=パッキー柄（ピエロの位置）
@@ -399,7 +408,7 @@ export function simulate(n, seed = 1, setting = null) {
   return { spins, exp, pekaRate: spins / pekas, maxGap, dist, cues, setting: reel.setting };
 }
 
-export const core = { mulberry32, rngFor, ROLES, EFFECTS, PEKA, CEILING, STRIPS, SETTINGS, FREEZE_CONTROL, CUE_ORDER, RESCUE, SLUMP, LEFT_BAR_AIM, spinSeries, stopsFor, effectiveTable, slumpMult, simulate, settingDraw, cueFor, lampPatternFor };
+export const core = { mulberry32, rngFor, ROLES, EFFECTS, PEKA, CEILING, STRIPS, SETTINGS, FREEZE_CONTROL, CUE_ORDER, RESCUE, SLUMP, LEFT_BAR_AIM, spinSeries, stopsFor, effectiveTable, slumpMult, simulate, settingDraw, cueFor, lampPatternFor, announcesBeforeStop };
 
 // ================================================================ 行動時のコミット
 
@@ -779,7 +788,8 @@ async function presentSpin(r, fast) {
   ss.forEach((s) => { s.style.transform = ""; s.classList.add("spinning"); });
   if (r.role === "freeze" && !fast) return presentFreeze(r);
   // 先告知: レバーオンで光ったら、ハズレ目を見せずにこの回転で揃えにいく
-  if (!fast && (r.role === "reg" || r.role === "big") && !r.overlap && r.variant === "before") return presentPreAnnounce(r);
+  const portrait = document.documentElement.dataset.look === "vertical";
+  if (!fast && announcesBeforeStop(r, owner.reel.seed, portrait)) return presentPreAnnounce(r);
 
   // 前の回転で文字色予告が出た次ゲーム: 筐体の枠がその色でうっすら光り、リールを溜めてから止める
   const cued = fast ? "" : r.cued || "";
@@ -938,12 +948,13 @@ async function afterStop(r, fast, pres, owner) {
 // 先告知: レバーを叩いた瞬間にランプが光る → 小筐体は回したまま、大きなリールでこの回転を赤7に止める
 async function presentPreAnnounce(r) {
   const owner = state;
+  const lampStartedAt = performance.now();
   lampOn(r);
   SE.puka();
   bubble("先ペカッ！", 0);
   await sleep(900);
   if (state !== owner) return;
-  await new Promise((done) => settleBonus({ result: r, done, owner }, false, "pre"));
+  await new Promise((done) => settleBonus({ result: r, done, owner, lampStartedAt }, false, "pre"));
 }
 
 // プカッ（完全告知）。光ったら少し見せてから自動で揃える（タップは早送り）
@@ -961,7 +972,7 @@ function peka(r, fast, line, owner) {
 }
 
 /** ボーナスを揃える。mode: "post"=後告知（もう1回転して揃える）／"pre"=先告知（この回転で揃える） */
-function settleBonus({ result: b, done, owner }, fast, mode = "post") {
+function settleBonus({ result: b, done, owner, lampStartedAt }, fast, mode = "post") {
   bonusWait = null;
   if (state !== owner) { done(); return; }
   const reel = owner.reel, host = widget;
@@ -1007,7 +1018,7 @@ function settleBonus({ result: b, done, owner }, fast, mode = "post") {
   const lineUp = bonusLine(isBig);
   if (fast || !alive()) { if (alive()) setStops(lineUp); state.reel.shown = lineUp; SE.fanfare(); return finish(); }
   // 揃え演出が reject しても finish を実行し、done（= 進行の再開）を保証する #1359
-  alignBonus(isBig, lineUp, b, mode, lampPatternFor(b, reel.seed)).then(finish, (e) => { console.warn("[reel] alignBonus", e); finish(); });
+  alignBonus(isBig, lineUp, b, mode, lampPatternFor(b, reel.seed), lampStartedAt).then(finish, (e) => { console.warn("[reel] alignBonus", e); finish(); });
 }
 
 // ボーナスの揃い目: 赤7・赤7 ＋ 右リールは「7の真下にBAR」の並びから BIG=7／REG=BAR
@@ -1063,7 +1074,7 @@ function bonusExpBadge(xp, isBig) {
   ]);
 }
 
-async function alignBonus(isBig, line, result, mode, lampPattern) {
+async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt) {
   const owner = state;
   const portrait = document.documentElement.dataset.look === "vertical";
   // 後告知は「もう1回転」: 小筐体のレバーをもう一度叩いて回し直す
@@ -1092,8 +1103,10 @@ async function alignBonus(isBig, line, result, mode, lampPattern) {
     label.append(marquee);
   }
   const lamp = el("div.rw-lamp.rc-lamp.lit", [pakkiFace()]);
+  // 小筐体で始めた点滅の続きから、揃え演出のランプを再生する。
+  const lampDelay = lampStartedAt == null ? 0 : lampStartedAt - performance.now();
   const machine = el("div.rc-machine.lamp-lit", {
-    dataset: { lampPattern }, style: { "--slot-scale": BCELL / CELL },
+    dataset: { lampPattern }, style: { "--slot-scale": BCELL / CELL, "--pakki-lamp-delay": `${lampDelay}ms` },
   },
     cabinetParts(lamp, el("div.rw-machine.rc-reels", reels)));
   const board = el(`div.rc-board.${mode}`, [aim, machine, label]);
