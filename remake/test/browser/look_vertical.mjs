@@ -1429,27 +1429,31 @@ await suite("look_vertical", async (check) => {
     const stop = page.locator(t("vt-pull-stop"));
     const ready = page.locator(t("vt-pull-stop") + ":enabled");
     const aim = page.locator(".vtc-pull-rainbow");
-    const target = page.locator(".vtc-pull-target");
+    const target = page.locator(".vtc-pull-bands .pull-target-marker");
     const thermo = page.locator(t("vt-craft-thermo"));
     const platinum = page.locator(".vtc-pull-bands .pull-platinum-sector");
-    const targetAt = () => target.evaluate(mark => {
+    const targetsAt = () => target.evaluateAll(marks => marks.map(mark => {
       const { e: x, f: y } = mark.transform.baseVal.getItem(0).matrix;
       return 1 - Math.atan2(100 - y, x - 100) / Math.PI;
-    });
+    }));
+    const barHeight = () => thermo.locator(".vtc-th-best").evaluate(node => node.getBoundingClientRect().height);
     const windowOf = async (units = 1) => {
       await aim.first().waitFor();
       assert.equal(await aim.count(), 1, "only the marked segment is rainbow-colored");
-      assert.equal(await target.count(), 1);
-      assert.equal(await target.locator(".pull-target-star").count(), 1, "the marked cell has a star");
+      assert.equal(await target.count(), units, "each rainbow cell has its own marker");
+      const stars = target.locator(".pull-target-star");
+      assert.deepEqual(await stars.evaluateAll(paths => paths.map(path => getComputedStyle(path).fill)),
+        Array(units).fill("rgb(255, 255, 255)"), "every marker has a solid white star");
+      assert.equal(await page.locator(".pull-dial .pull-target-star").count(), units, "both meters mark the same cells");
       const stops = await page.locator(".pull-dial").evaluate(dial => JSON.parse(dial.dataset.rainbowStops));
       assert.equal(stops.length, 1);
       const [[from, to]] = stops;
       const cell = Math.round(from * 19);
       assert(cell >= 0 && cell < 19, JSON.stringify(stops));
       assert.deepEqual([from, to], [cell / 19, (cell + units) / 19], "the timing window is exactly the expected number of cells");
-      const at = await targetAt();
-      assert(at > from && at < to, "the mark is within the timing window");
-      assert(Math.abs(at - (Math.floor(at * 19) + .5) / 19) < .001, "the mark is centered on one dial cell");
+      const positions = await targetsAt();
+      assert(positions.every((at, i) => Math.abs(at - (cell + i + .5) / 19) < .001),
+        "each star sits at the center of its own cell");
       return [from, to];
     };
     const pressBetween = async ([from, to]) => {
@@ -1556,7 +1560,7 @@ await suite("look_vertical", async (check) => {
       await windowOf();
       assert.equal(await thermo.getAttribute("data-state"), "best");
       assert.equal(await page.locator(".vtc-say-text").textContent(), "虹をキープ");
-      assert(Math.abs(await targetAt() - .5) < .001, "the target centers on keep once the temperature is in the rainbow");
+      assert(Math.abs((await targetsAt())[0] - .5) < .001, "the target centers on keep once the temperature is in the rainbow");
     }
 
     await start(.493);
@@ -1565,11 +1569,23 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual(both, [[8 / 19, bestFrom, "low"], [bestTo, 11 / 19, "high"]]);
     assert.equal(await platinum.count(), 2, "both platinum cells can meet the rainbow at the spokes");
 
+    const vanillaHeight = await barHeight();
+    // 25:14 makes the temperature model's rainbow exactly twice as wide as vanilla's.
+    await start(.633, false, { mint: 12 * 25 / 39, vanilla: 12 * 14 / 39 });
+    const [doubleFrom, doubleTo] = await windowOf(2);
+    assert(Math.abs(await barHeight() - 2 * vanillaHeight) < .1, "the drawn bar is twice as tall");
+    assert(Math.abs((doubleTo - doubleFrom) / (bestTo - bestFrom) - 2) < 1e-9, "two equal dial cells double the colored area");
+    await start(.62, false, { mint: 7, vanilla: 5 });
+    // The bar is already wide enough at this ratio, even though the relative ideal-band rule gave one cell.
+    await windowOf(2);
+    await start(.51, false, { mint: 12 });
+    await windowOf(); // Only the strongest warming cell can reach this wide band from a cold start.
+
     await page.setViewportSize({ width: 320, height: 568 });
     await start(.706, false, { mint: 12 });
     const keepCell = await windowOf(2);
     const [keepStart, keepEdge] = keepCell;
-    assert(Math.abs(await targetAt() - .5) < .001, "the two-cell mint range marks the center keep cell");
+    assert((await targetsAt()).some(at => Math.abs(at - .5) < .001), "the two-cell mint range includes the center keep cell");
     const visibleLines = await aim.evaluate((rainbow, bounds) => {
       const spokes = rainbow.ownerSVGElement.querySelector(".vtc-pull-lines");
       return !!(rainbow.compareDocumentPosition(spokes) & Node.DOCUMENT_POSITION_FOLLOWING)

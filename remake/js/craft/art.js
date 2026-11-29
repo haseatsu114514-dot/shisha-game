@@ -45,10 +45,19 @@ export const FLAVOR_COLORS = {
 };
 
 export const PULL_DIAL_CELLS = 19;
-export const pullTargetStar = `<path class="pull-target-star"
+const PULL_TARGET_STAR = `<path class="pull-target-star"
   d="M0 -6 1.8 -2.2 5.9 -1.7 2.8 1.1 3.7 5.2 0 3.1 -3.7 5.2 -2.8 1.1 -5.9 -1.7 -1.8 -2.2Z"
-  fill="#ffd079" stroke="#251825" stroke-width="1.3" stroke-linejoin="round"/>
-  <path d="M0 -4.6 1.2 -1.7 0 0 -4.2 -1.3 -1.4 -1.7Z" fill="#fff4cf"/>`;
+  fill="#fff" stroke="#251825" stroke-opacity=".8" stroke-width="1" stroke-linejoin="round" paint-order="stroke"/>`;
+
+/** 虹の区切り線に揃え、針を止められる目盛りの中央に白い星を1つずつ置く。 */
+export function pullRainbowStars([from, to], point, scale = .86) {
+  const first = Math.round(from * PULL_DIAL_CELLS);
+  const end = Math.round(to * PULL_DIAL_CELLS);
+  return Array.from({ length: end - first }, (_, i) => {
+    const at = (first + i + .5) / PULL_DIAL_CELLS;
+    return `<g class="pull-target-marker" transform="translate(${point(at)}) scale(${scale})">${PULL_TARGET_STAR}</g>`;
+  }).join("");
+}
 
 export function pullHeatGradient(id, left, right) {
   return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${left}" x2="${right}">
