@@ -50,7 +50,8 @@ await suite("chapter-poems", async check => {
     });
     const card = page.locator(POEM);
     await card.locator(".cp-line.on").first().waitFor();
-    await page.locator(POEM + ':popover-open[data-phase="holding"]').waitFor();
+    // 第1章は先頭行から6行目までの自動表示に約10秒かかる。
+    await page.locator(POEM + ':popover-open[data-phase="holding"]').waitFor({ timeout: 15000 });
     const lines = card.locator(".cp-line");
     assert.equal(await lines.count(), 6);
     const body = await card.locator(".cp-body").boundingBox();
