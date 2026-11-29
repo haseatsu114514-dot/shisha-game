@@ -73,6 +73,8 @@ test('live average includes only completed items and never mutates the session',
 
 test('first chapter keeps a high A eligible to win below its S floor', () => {
   const first = cumulativeRankFloors({ chapter: 1 });
+  assert.equal(rank.namespace.craftRankProgress(85.4, first).grade, 'B');
+  assert.equal(rank.namespace.craftRankProgress(85.5, first).grade, 'A');
   assert.equal(rank.namespace.craftRankProgress(90.3, first).grade, 'A');
   assert.equal(rank.namespace.craftRankProgress(90.4, first).grade, 'S');
   assert.equal(rank.namespace.craftRankProgress(90.3, cumulativeRankFloors({ chapter: 2 })).grade, 'S');

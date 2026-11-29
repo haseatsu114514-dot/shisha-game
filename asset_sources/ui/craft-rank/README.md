@@ -20,6 +20,8 @@
 
 ## 英語ボイス
 
-各札の英語名を米語の女性の声で合成し、強勢・テンポ・音の高さを個別に調整した。SSSでは最初の語のあとに短い間を置く。配信ファイルは `assets/audio/se/craft_rank/` のMP3。制作ランクの表示試作で各ボタンを押すと試聴できる。
+深夜ラジオの男性DJがマイクの近くでランク名をひと言。英語7種を各3テイク合成し、D・C・Bはテイク1、A・Sはテイク2、SS・SSSはテイク3を採用した。SSSの最後の2語はひと息でつなぐ。声の抑揚を保ち、近接した声の厚みと音量を整えた。
 
-制作にはBryce BeattieのPiper en_US-ljspeech-medium（公開データセットLJ Speechで学習）とsherpa-onnxを使用した。[学習音源と利用条件](https://keithito.com/LJ-Speech-Dataset/)・[モデルカード](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/medium/MODEL_CARD)・[配布モデル](https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models)
+配信素材は `assets/audio/se/craft_rank/` のMP3。表示試作のランクボタンで各音声を試聴できる。全テイクは [dj-voice-takes.zip](dj-voice-takes.zip) に収録し、採用ファイルの名前に `selected` を付けた。
+
+音声生成にはApache-2.0のKokoro-82M v1.0を使用。米語のスタイルをam_michael 48%、am_puck 42%、am_onyx 10%で合わせ、全テイクで同じ話者にした。[Kokoro](https://github.com/hexgrad/kokoro)・[使用モデルとスタイルの配布元](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0)

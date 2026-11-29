@@ -307,7 +307,8 @@ if (process.argv.includes('--calibrate-poor')) {
     const winners=rows.filter(x=>x.rank===1), losers=rows.filter(x=>x.rank!==1);
     all.push({id,operation,n:rows.length,wins:winners.length,
       ranks:Object.fromEntries([1,2,3,4].map(rank=>[rank,rows.filter(x=>x.rank===rank).length])),
-      ...(rankBalance ? { craftGrades: Object.fromEntries(['D','C','B','A','S','SS','SSS'].map(grade => {
+      ...(rankBalance ? { atOrBelowA: rows.filter(row => ['D','C','B','A'].includes(row.craftGrade)).length,
+        craftGrades: Object.fromEntries(['D','C','B','A','S','SS','SSS'].map(grade => {
         const cups = rows.filter(row => row.craftGrade === grade);
         return [grade, { cups: cups.length, wins: cups.filter(row => row.rank === 1).length }];
       })) } : {}),
