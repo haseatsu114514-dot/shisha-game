@@ -8,7 +8,7 @@ import { craftContext, craftMode, craftModeNote } from "./context.js";
 import { el, sleep, rand } from "../core/util.js";
 import { showScreen, setBg, retire, layers, flash, shake } from "../core/ui.js";
 import { SE } from "../core/audio.js";
-import { bgUrl } from "../core/data.js";
+import { bgUrl, DB } from "../core/data.js";
 import { state, timeOfDay, save, config } from "../core/state.js";
 import { craftVersionForSession, renewalCraft } from "../core/craft-version.js";
 import { currentCondition, addStamina, tier01 } from "../core/stats.js";
@@ -41,7 +41,8 @@ import { applyCoalTraining } from "./coals.js";
 import { attachBenchAppearance } from "../appearance/bench.js";
 import { mountCraftRank, craftRankProgress } from "./rank-hud.js";
 import { craftRankThresholds } from "./common.js";
-import { climbingCraftScore } from "./score.js";
+import { cumulativeRankScore, CUMULATIVE_FLOORS } from "./cumulative-rank.js";
+import { growthEnabled } from "../core/growth-mode.js";
 import { buildRigRecord } from "./rig-record.js";
 import { buildRivalWindows } from "./rival-windows.js";
 import { demoFor, openDemoSheet } from "./demo.js";
@@ -186,6 +187,8 @@ export function openBench(cs, { steps = [], entryAssets = null } = {}) {
   showScreen("bench", root);
   bench = { cs, owner:state, root, worker, audience, panel, title, hint, guide, progress, progressCount, phaseProgress, thermal, leaf,
     sequence: steps.map(([id]) => id), prefetchSteps: new Set() };
+  cs.rankSteps = bench.sequence;
+  cs.rankBoardNodes ??= growthEnabled() ? new Set(state.growth?.nodes || []).size : 0;
   // レッスンも大会と同じ暫定ランクを表示。配合だけの接客と、前工程を補う単工程ドリルは総合を捏造しない。
   const rankedLesson = steps.some(([id]) => ["setup", "water", "holes", "heat", "pull", "care1", "care2"].includes(id));
   if (cs.mode !== "drill" && (cs.mode !== "tutorial" || rankedLesson)) {
@@ -587,8 +590,9 @@ function updateBenchRank() {
   if (!bench?.rankHud) return;
   const cs = bench.cs;
   const final = !!cs.parts && Number.isFinite(cs.total);
-  const thresholds = craftRankThresholds(cs);
-  const score = final ? cs.total : climbingCraftScore(cs, bench.sequence, thresholds);
+  const legacy = final && !Number.isFinite(cs.rankScore);
+  const thresholds = legacy ? craftRankThresholds(cs) : CUMULATIVE_FLOORS;
+  const score = final ? cs.rankScore ?? cs.total : cumulativeRankScore(cs, DB.flavorById);
   const progress = score === null ? null : craftRankProgress(score, thresholds);
   const before = bench.rankGrade ?? null;
   bench.rankHud.update(progress && { ...progress, artwork: { wide: rankArt(progress.grade), compact: rankArt(progress.grade) } });

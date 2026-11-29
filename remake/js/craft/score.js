@@ -10,6 +10,8 @@ import { state } from "../core/state.js";
 import { growthPerks, growthSkill, growthLesson, floralLayers, grapeReceptionBonus, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
 import { rememberGrowthCraft } from "../core/growth-memory.js";
 import { refreshBench } from "./session.js";
+import { cumulativeRankScore, CUMULATIVE_FLOORS } from "./cumulative-rank.js";
+import { craftRankProgress } from "./rank-hud.js";
 import { gradeOf } from "./common.js";
 import { steamSecondsOf, steamOpening, steamBurnRisk } from "./steam-time.js";
 import { foilHeatProfile } from "./holes_logic.js";
@@ -187,43 +189,6 @@ export function provisionalCraftScore(cs) {
   return weight ? clamp(entries.reduce((sum, [key, w]) => sum + parts[key] * (w / weight), 0), 0, 100) : null;
 }
 
-/**
- * 制作中のランク（CRN01・CRN12）。作業台を開いた時はDで、工程を終えるたびに1段ずつ上がっていく。
- * 表示の点 = min(採点に入る工程の平均, 進み具合の上限)。水・穴・炭・蒸らし・提供・調整1・調整2のうち、その台で行う分を数える。
- * 短い台でも、6段分よりも早く上限を開かない。制作が終われば、作業台は確定した総合を表示する。
- * 蒸らし（雑念よけ）は採点の平均には入らないが、進み具合には入る。蒸らしの最中は、雑念に当たっていない時間の分だけ
- * 進み具合がじわじわ増える（cs.steamLive.progress、0〜1）。出来の悪い工程があれば平均の方で抑えられる。
- * steps はその作業台で行う工程（openBench の steps の id）。調整なしの台は、その分を数えない。
- */
-export function climbingCraftScore(cs, steps = null, thresholds = [0, 50, 65, 80, 90, 93, 96]) {
-  const parts = {
-    water: cs.waterResult?.score,
-    holes: cs.holes?.skipped ? undefined : cs.holes?.score,
-    heat: cs.heat?.score,
-    shisha: cs.pullDone ? (cs.stats || computeShisha(cs)).craftQuality : undefined,
-    care1: cs.careHistory?.[0]?.score,
-    care2: cs.careHistory?.[1]?.score,
-  };
-  const planned = Array.isArray(steps) && steps.length ? new Set(steps) : null;
-  const stepOf = { water: "setup", holes: "holes", heat: "heat", shisha: "pull", care1: "care1", care2: "care2" };
-  const entries = Object.entries(scoreWeights(cs)).filter(([key]) => !planned || planned.has(stepOf[key]) || (key === "water" && planned.has("water")));
-  const steamPlanned = !planned || planned.has("steam");
-  const top = thresholds.length - 1;
-  const units = Math.max(top, entries.length + (steamPlanned ? 1 : 0));
-  if (!entries.length) return planned?.has("setup") || planned?.has("water") ? 0 : null;
-  const done = entries.filter(([key]) => Number.isFinite(parts[key]));
-  const steamDone = !steamPlanned ? 0 : cs.steam ? 1 : clamp(Number(cs.steamLive?.progress) || 0, 0, 1);
-  if (!done.length) return 0;
-  const weight = done.reduce((sum, [, w]) => sum + w, 0);
-  const average = clamp(done.reduce((sum, [key, w]) => sum + parts[key] * (w / weight), 0), 0, 100);
-  const fraction = (done.length + steamDone) / units;
-  if (fraction >= 1) return average;
-  // 進み具合 → 上限の点。ランクの境目の間を、進み具合に比例して1段ずつ開ける
-  const g = fraction * top, i = Math.floor(g);
-  const cap = thresholds[i] + (g - i) * ((thresholds[i + 1] ?? 100) - thresholds[i]);
-  return Math.min(average, cap);
-}
-
 export function finalize(cs) {
   cs.stats = cs.stats || computeShisha(cs);
   const { bonus, notes } = bonusOf(cs);
@@ -240,7 +205,12 @@ export function finalize(cs) {
   const wsum = Object.values(weights).reduce((sum, w) => sum + w, 0) || 1;
   const total = clamp(Object.entries(weights).reduce((s, [k, w]) => s + parts[k] * (w / wsum), 0) + bonus, 0, 100);
   cs.total = Math.round(total * 10) / 10;
-  cs.rank = gradeOf(cs.total);
+  if (cs.rankSteps?.length) {
+    cs.rankScore = cumulativeRankScore(cs, DB.flavorById);
+    cs.rank = craftRankProgress(cs.rankScore, CUMULATIVE_FLOORS).grade;
+  } else {
+    cs.rank = gradeOf(cs.total);
+  }
   cs.parts = parts;
   cs.foilSkipped = foilSkipped;
   cs.bonusNotes = notes;

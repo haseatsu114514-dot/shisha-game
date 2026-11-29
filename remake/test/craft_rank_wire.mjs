@@ -24,7 +24,12 @@ async function load(source, deps = {}) {
 const read = file => readFileSync(new URL(`../js/craft/${file}.js`, import.meta.url), 'utf8');
 const common = await load(read('common'));
 const rank = await load(read('rank-hud'));
-const score = (await load(read('score'), { './common.js': common })).namespace;
+const { cumulativeRankScore, CUMULATIVE_FLOORS } = await import('../js/craft/cumulative-rank.js');
+const cumulative = new vm.SyntheticModule(['cumulativeRankScore','CUMULATIVE_FLOORS'], function () {
+  this.setExport('cumulativeRankScore', cumulativeRankScore);
+  this.setExport('CUMULATIVE_FLOORS', CUMULATIVE_FLOORS);
+}, { context });
+const score = (await load(read('score'), { './common.js': common, './rank-hud.js': rank, './cumulative-rank.js': cumulative })).namespace;
 // Independent reference of the pre-wiring final formula, including skipped foil.
 function previousTotal(cs) {
   const w = cs.holes.skipped
@@ -66,42 +71,43 @@ test('live average includes only completed items and never mutates the session',
   assert.equal(score.provisionalCraftScore({ holes: { score: NaN }, heat: { score: Infinity } }), null);
 });
 
-test('climbing rank starts at D and opens one grade per finished step, with steam unhit time in between (CRN01・CRN12)', () => {
-  const steps = ['setup', 'mix', 'pack', 'holes', 'place', 'heat', 'steam', 'pull', 'care1', 'care2'];
-  const grade = cs => snapshot(score.climbingCraftScore(cs, steps)).grade;
-  assert.equal(score.climbingCraftScore({}, steps), 0);
-  assert.equal(grade({}), 'D');
-  // 全部満点の一台は、工程ごとに D→C→B→A→S→SS→SSS と1段ずつ上がる（蒸らしも1段に数える）
-  const cs = {};
-  const seen = [grade(cs)];
-  cs.holes = { score: 100 }; seen.push(grade(cs));
-  cs.heat = { score: 100 }; seen.push(grade(cs));
-  // 蒸らしの最中は、当たっていない時間の分だけ上限がじわじわ上がる
-  const during = [0, .25, .5, .75, .99].map(progress => score.climbingCraftScore({ ...cs, steamLive: { progress } }, steps));
-  for (let i = 1; i < during.length; i++) assert(during[i] > during[i - 1], `steam progress must raise the climb ${JSON.stringify(during)}`);
-  cs.steam = { score: 100 }; seen.push(grade(cs));
-  cs.stats = { craftQuality: 100 }; cs.pullDone = true; seen.push(grade(cs));
-  cs.careHistory = [{ score: 100 }]; seen.push(grade(cs));
-  const before = JSON.stringify(cs);
-  cs.careHistory.push({ score: 100 }); seen.push(grade(cs));
-  assert.deepEqual(seen, ['D', 'C', 'B', 'A', 'S', 'SS', 'SSS']);
-  assert.notEqual(JSON.stringify(cs), before);
-  // 出来が平均70の一台は、Bで止まる（上限ではなく平均で抑えられる）。蒸らしで当たらなくても平均より上には行かない
-  const middling = { holes: { score: 70 }, heat: { score: 70 } };
-  assert.equal(grade({ ...middling, steamLive: { progress: 1 } }), 'B');
-  assert.equal(score.climbingCraftScore({ ...middling, steamLive: { progress: 1 } }, steps), 70);
-  // 全工程を終えたら、最終の総合（ボーナス前）と一致する（蒸らしは採点の平均には入らない）
-  const full = { holes: { score: 90 }, heat: { score: 80 }, steam: { score: 30 }, pullDone: true, stats: { craftQuality: 100 }, careHistory: [{ score: 70 }, { score: 60 }] };
-  assert.equal(score.climbingCraftScore(full, steps), score.finalize(structuredClone({ ...full, chapter: 2, mode: 'rehearsal' })).total);
-  // 調整なしの台は完成時の採点まで段階の上限を保つ
-  const noCare = steps.filter(id => !id.startsWith('care'));
-  assert.equal(score.climbingCraftScore({ holes: { score: 90 }, heat: { score: 90 }, steam: {}, pullDone: true, stats: { craftQuality: 90 } }, noCare), 90);
-  assert.equal(score.climbingCraftScore({ heat: { score: NaN } }, steps), 0);
-  assert.equal(snapshot(score.climbingCraftScore({ heat: { score: 100 } }, ["heat"])).grade, "C");
-  assert.equal(grade({ waterResult: { score: 100 }, holes: { score: 100 } }), "C");
-  assert.equal(grade({ waterResult: { score: 100 }, holes: { score: 100 }, heat: { score: 0 } }), "C");
-  assert.equal(grade({ holes: { score: 100 }, heat: { score: 100 }, steam: {}, pullDone: true,
-    stats: { craftQuality: 100 }, careHistory: [{ score: 0 }] }), "B");
+test('one cup earns points from D, including a partial steam, and keeps its grade at judging', () => {
+  const cs = { chapter: 2, mode: 'tournament', rankSteps: ['setup','mix','holes','heat','steam','pull','care1','care2'],
+    stats: { craftQuality: 100 }, masteryAtStart: {}, mix: { mint: 12 }, careHistory: [] };
+  const points = () => cumulativeRankScore(cs, {});
+  const seen = [points()];
+  for (const field of ['waterResult','mixInfo','holes','heat']) {
+    cs[field] = { score: 100 }; seen.push(points());
+  }
+  cs.steamLive = { progress: .75 }; seen.push(points());
+  delete cs.steamLive;
+  cs.steam = { score: 92, unhitFraction: .8 }; seen.push(points());
+  cs.pullDone = true; cs.pull = { score: 95 }; seen.push(points());
+  cs.careHistory.push({ score: 95 }); seen.push(points());
+  cs.careHistory.push({ score: 99 }); seen.push(points());
+  assert.equal(seen[0], 0);
+  assert(seen.slice(1).every((n, i) => n > seen[i]));
+  assert.equal(score.finalize(cs).rankScore, seen.at(-1));
+  assert.equal(cs.rank, 'S');
+  assert.equal(score.finalize(cs).rankScore, seen.at(-1));
+  assert.equal(cumulativeRankScore({ ...cs, rankSteps: ['heat'] }, {}), 27.6);
+});
+
+test('every flavor can reach SSS after growth, with or without foil, and perfection starts at S', () => {
+  const grade = cs => rank.namespace.craftRankProgress(cumulativeRankScore(cs, {}), CUMULATIVE_FLOORS).grade;
+  for (const flavor of ['mint', 'lemon', 'new-single-flavor']) for (const skipped of [false, true]) {
+    const perfect = { score: 100 };
+    const cs = { rankSteps: ['setup','mix','holes','heat','steam','pull','care1','care2'], waterResult: perfect,
+      mixInfo: { regOk: true, score: 25 }, mix: { [flavor]: 12 }, holes: skipped ? { skipped } : perfect,
+      heat: perfect, steam: perfect, pull: perfect, pullDone: true, careHistory: [perfect, perfect] };
+    assert.equal(grade(cs), 'S');
+    cs.rankBoardNodes = 32;
+    assert.equal(grade(cs), 'SS');
+    cs.masteryAtStart = { [flavor]: 36 };
+    assert.equal(grade(cs), 'SSS');
+    cs.heat = { score: 50 }; cs.pull = { score: 45 };
+    assert(!['SS','SSS'].includes(grade(cs)));
+  }
 });
 
 test('final totals, parts, bonus and D–S ranks match the unchanged scoring formula', () => {

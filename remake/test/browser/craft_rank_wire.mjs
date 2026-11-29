@@ -75,9 +75,13 @@ await suite('craft-rank-wire', async check => {
     await page.evaluate(() => window.heatRun);
     assert.equal(await page.locator('.craft-rank').getAttribute('data-grade'), 'C');
     // Use the actual session fields and refresh path; no production score override hook.
-    for (const [grade, score, progress] of [['B', 70, '33'], ['S', 92.5, '50'], ['SS', 96, '50'], ['SSS', 97, '100'], ['B', 70, '33']]) {
+    for (const [grade, score, progress] of [['B', 70, 96], ['S', 94, 61], ['SS', 98, 76], ['SSS', 100, 100], ['B', 70, 96]]) {
       const change = await page.evaluate(score => {
-        // 全工程に同じ点を置いて、桜井版の境目（SS=95 / SSS=97）を見る
+        T.cs.rankBoardNodes = 40;
+        T.cs.mix = { mint: 12 }; T.cs.masteryAtStart = { mint: 60 };
+        T.cs.foilOptIn = true;
+        T.cs.mixInfo = { regOk: true }; T.cs.waterResult = { score };
+        T.cs.pull = { score };
         T.cs.heat.score = score;
         T.cs.holes = { score };
         T.cs.pullDone = true;
@@ -90,7 +94,8 @@ await suite('craft-rank-wire', async check => {
       }, score);
       assert.equal(await page.locator('.craft-rank').getAttribute('data-grade'), grade);
       assert(['enter', 'up', 'down'].includes(change));
-      assert.equal(await page.locator('.craft-rank-meter').getAttribute('aria-valuenow'), progress);
+      const meter = Number(await page.locator('.craft-rank-meter').getAttribute('aria-valuenow'));
+      assert.equal(meter, progress);
       await assertFits(page, '.craft-rank, .craft-rank-meter');
       {
         await assertFits(page, '.bench-mode');
@@ -120,11 +125,7 @@ await suite('craft-rank-wire', async check => {
       T.cs.careHistory = [{ score: 99 }, { score: 99 }];
       T.score.finalize(T.cs);
     });
-    const expected = await page.evaluate(async () => {
-      const { craftRankThresholds } = await import('./js/craft/common.js');
-      const { craftRankProgress } = await import('./js/craft/rank-hud.js');
-      return craftRankProgress(T.cs.total, craftRankThresholds(T.cs)).grade;
-    });
+    const expected = await page.evaluate(() => T.cs.rank);
     assert.equal(await page.locator('.craft-rank').getAttribute('data-grade'), expected);
     assert.equal(await page.locator('.craft-rank').getAttribute('data-provisional'), 'false');
     await page.evaluate(async () => {
@@ -208,7 +209,7 @@ await suite('craft-rank-wire', async check => {
     await placement.waitFor();
     const layout = await page.evaluate(() => {
       const { cs, refreshBench } = window.finalCare;
-      cs.pullDone = true;
+      cs.pullDone = true; cs.pull = { score: 85 };
       cs.stats = { craftQuality: 85 };
       refreshBench();
       const burst = document.querySelector('.craft-rank-burst[data-grade="C"]');

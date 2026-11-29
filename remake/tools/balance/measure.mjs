@@ -11,6 +11,7 @@
  * the same foil-free rig) and scores the match using the production first- and second-cup votes.
  * `--assist 1|2` plays every run with that retry-assist level (WIN13: 1 = イージー after three losses, 2 = ベリーイージー after six), through the
  * same skill.slow / skill.window the bench uses; the steam dodge easing is not modelled (hits use the same input).
+ * `--craft-ranks` includes a precise water fill and reports wins by cumulative craft grade.
  * Uses the game's mix, heat, steam, temperature and final scoring. The Gaussian input
  * model is an explicit approximation of human operation, not a frame simulation.
  */
@@ -85,7 +86,8 @@ const ch2Votes = await import('../../js/chapters/ch2-tournament-state.js');
 const ch3Votes = await import('../../js/chapters/ch3-tournament-state.js');
 const ch4State = await import('../../js/chapters/ch4-tournament-state.js');
 const ch5Votes = chapter===5 ? await import('../../js/chapters/ch5-progress.js') : null;
-const { WATER } = await import('../../js/craft/water.js');
+const rankBalance = process.argv.includes("--craft-ranks");
+const { WATER, evaluateWater } = await import('../../js/craft/water.js');
 // Central Chapter 1 model before tournament/clear/breadth rewards: about Lv.9, 16 fire.
 // These are deterministic examples of legal allocations, not an optimized build search.
 const boardBuilds = {};
@@ -154,6 +156,12 @@ function heatResult(timings) {
 }
 export function runOne(id, operation, seed, config = plan, skillLookup = hasSkill) {
   const cs=setup(profiles[id],boardBuilds[id]);
+  if (rankBalance) {
+    cs.rankSteps = ['setup','mix','holes','heat','steam','pull','care1','care2'];
+    cs.rankBoardNodes = boardBuilds[id]?.nodes.length || 0;
+    cs.water = WATER.neutral;
+    cs.waterResult = evaluateWater(cs.water, 0);
+  }
   const scenario={id, operation, playStats:{...stateModule.state.stats}, skills:config.skills ?? []};
   const cfg=config.operations[operation];
   const rng=mulberry32((fnv('u5-process-v1')^seed)>>>0);
@@ -233,7 +241,7 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
       return parts.reduce((sum,value)=>sum+value,0)/(parts.length||1);
     };
     assert.equal(cast(0,partial(0)),true);
-    cs.pull=finishThermal(0);
+    cs.pull=finishThermal(0);cs.pullDone=true;
     assert.equal(cast(1,partial(1)),true);
     cs.careHistory=[finishThermal(1)];
     assert.equal(cast(2,partial(2)),true);
@@ -264,6 +272,7 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
   assert.equal(cs.foilSkipped,true);
   assert.equal(typeof skillLookup(scenario,'K11'),'boolean');
   return {id,operation,seed,total:cs.total,rank:outcome.rank,
+    ...(rankBalance ? { craftGrade: cs.rank } : {}),
     points:outcome.rows.find(row=>row.id==='hajime').points,
     leaderPoints:outcome.rows[0].points, lastPoints:outcome.rows.at(-1).points,
     ...(chapter===1?{mintoPoints:outcome.rows.find(row=>row.id==='minto').points}:{}),
@@ -298,6 +307,10 @@ if (process.argv.includes('--calibrate-poor')) {
     const winners=rows.filter(x=>x.rank===1), losers=rows.filter(x=>x.rank!==1);
     all.push({id,operation,n:rows.length,wins:winners.length,
       ranks:Object.fromEntries([1,2,3,4].map(rank=>[rank,rows.filter(x=>x.rank===rank).length])),
+      ...(rankBalance ? { craftGrades: Object.fromEntries(['D','C','B','A','S','SS','SSS'].map(grade => {
+        const cups = rows.filter(row => row.craftGrade === grade);
+        return [grade, { cups: cups.length, wins: cups.filter(row => row.rank === 1).length }];
+      })) } : {}),
       meanTotal:rows.reduce((sum,row)=>sum+row.total,0)/rows.length,
       meanPoints:rows.reduce((sum,row)=>sum+row.points,0)/rows.length,
       meanLeaderPoints:rows.reduce((sum,row)=>sum+row.leaderPoints,0)/rows.length,

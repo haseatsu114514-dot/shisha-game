@@ -459,7 +459,7 @@ export async function runSteamDodge(cs) {
     if (!isCurrent()) return;
     running = true; precisionBtn.disabled = false; refreshLabel(); slashLabel();
     const auto = autoSkill();
-    if (auto) { await sleep(200); hits = auto === "good" ? 0 : 4; }
+    if (auto) { await sleep(200); hits = auto === "good" ? 0 : 4; unhitTime = Math.max(0, dur - hits); }
     else await new Promise((resolve) => {
       const gameClock = createCraftClock(panel);
       let last = gameClock.now();
@@ -501,7 +501,7 @@ export async function runSteamDodge(cs) {
         inv = Math.max(0, inv - dt); if (heart.classList.contains?.("shield") !== inv > 0) heart.classList.toggle("shield", inv > 0);
         // CRN12: 雑念に当たっていない時間の分だけ、制作中のランクがじわじわ上がる（毎フレームではなく 0.25 秒ごとに知らせる）
         if (!inv) unhitTime += dt;
-        if (renewal && time - rankTick >= .25) { rankTick = time; cs.steamLive = { progress: Math.min(1, unhitTime / dur) }; refreshBench(); }
+        if (time - rankTick >= .25) { rankTick = time; cs.steamLive = { progress: Math.min(1, unhitTime / dur) }; refreshBench(); }
         const afterglow = time < afterglowUntil;
         setData(box, "afterglow", afterglow);
         if (box.classList.contains?.("afterglow") !== afterglow) box.classList.toggle("afterglow",afterglow);
@@ -585,8 +585,8 @@ export async function runSteamDodge(cs) {
   const temp = temperatureAfterSteam(cs, seconds, heatJitter);
   renderTemperature(temp);
   // 舞台・難度表・心の経過はこの実行のローカル値だけ。保存される制作結果には加えない。
-  delete cs.steamLive; // 終えた蒸らしは進み具合の1つ分として数える（score.js の climbingCraftScore）
-  cs.steam = { min, seconds, temp, hits, score, refreshesUsed, slashesUsed, wordsCut: totalWordsCut, combo: wordsCut, maxCombo, afterglows, sharkPulses, warmingFactor: steamClimate(cs.environment).transfer };
+  delete cs.steamLive;
+  cs.steam = { min, seconds, temp, hits, score, unhitFraction: Math.min(1, unhitTime / dur), refreshesUsed, slashesUsed, wordsCut: totalWordsCut, combo: wordsCut, maxCombo, afterglows, sharkPulses, warmingFactor: steamClimate(cs.environment).transfer };
   settleGrowthPhase(state, cs, "steam", cs.steam, hits === 0);
   scoreStep(cs, "steam", cs.steam.score, "蒸らし");
   refreshBench();
