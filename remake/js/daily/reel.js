@@ -284,11 +284,12 @@ const REACH_LINES = [
   ["bar", "bar", "seven"],
   ["bar", "seven", "bar"],
 ];
+const BIG_BAR_REACH = ["bar", "bar", "bar"];
 // 当選済みの後告知だけで使う表示位置。抽選用の乱数・結果には触れない。
-export function reachStops(n) {
+export function reachStops(n, role) {
   const spin = Number.isInteger(n) ? n : 0;
-  const count = REACH_LINES.length;
-  const line = REACH_LINES[((spin % count) + count) % count];
+  const count = REACH_LINES.length + (role === "big" ? 1 : 0);
+  const line = REACH_LINES[((spin % count) + count) % count] || BIG_BAR_REACH;
   return line.map((symbol, i) => i === 0 ? STRIPS[i].lastIndexOf(symbol) : STRIPS[i].indexOf(symbol));
 }
 
@@ -880,7 +881,7 @@ async function presentSpin(r, fast) {
     if (!seen.includes(pres)) seen.push(pres);
     state.reel.seenPres = patterns.every(({ id }) => seen.includes(id)) ? [] : seen;
   }
-  const shownStops = pres === "reach" ? reachStops(r.n) : r.stops;
+  const shownStops = pres === "reach" ? reachStops(r.n, r.role) : r.stops;
   await sleep(spinMs);
   for (let i = 0; i < 3; i++) {
     await sleep(i === 0 ? 0 : gap + (i === 2 ? tensionMs : 0));
@@ -1116,12 +1117,11 @@ function settleBonus({ result: b, done, owner, lampStartedAt }, fast, mode = "po
   alignBonus(isBig, lineUp, b, mode, lampPatternFor(b, reel.seed), lampStartedAt).then(finish, (e) => { console.warn("[reel] alignBonus", e); finish(); });
 }
 
-// 中段でBIGは赤7、REGはBARを3つ揃える。左のBARは下にチェリーがない方を使う。
+// 左・中は赤7。右リールは「7の真下にBAR」の並びから BIG=7／REG=BAR。
 function bonusLine(isBig) {
-  if (!isBig) return [STRIPS[0].lastIndexOf("bar"), STRIPS[1].indexOf("bar"), STRIPS[2].indexOf("bar")];
   const r = STRIPS[2];
   const s7 = r.findIndex((x, i) => x === "seven" && r[(i + 1) % r.length] === "bar");
-  return [STRIPS[0].indexOf("seven"), STRIPS[1].indexOf("seven"), s7];
+  return [STRIPS[0].indexOf("seven"), STRIPS[1].indexOf("seven"), isBig ? s7 : (s7 + 1) % r.length];
 }
 
 // 揃え演出: 大きなリール3本で左・中を止め、右だけ回したまま溜めてから、じわっと止める。
@@ -1186,8 +1186,7 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt)
     return el("div.rc-reel", [st]);
   });
   const strips3 = reels.map((r) => r.firstChild);
-  const symbolName = isBig ? "赤7" : "BAR";
-  const aim = el("div.rc-aim", { text: mode === "pre" ? `先ペカ！　このまま${symbolName}を狙え──` : `ペカッ！　もう1回転、${symbolName}を狙え──` });
+  const aim = el("div.rc-aim", { text: mode === "pre" ? "先ペカ！　このまま赤7を狙え──" : "ペカッ！　もう1回転、赤7を狙え──" });
   const bonus = isBig ? "big" : "reg";
   const labelText = el("span.rc-label-text", { text: "BONUS" });
   const label = el("div.rc-label", [labelText]);
@@ -1245,7 +1244,7 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt)
     };
     await waitStop(650); stop(0);
     await waitStop(420); stop(1);
-    aim.textContent = `${symbolName}・${symbolName}……`;
+    aim.textContent = "赤7・赤7……";
     board.classList.add("reach");
     SE.heartbeat();
     await waitStop(750); SE.heartbeat();
@@ -1266,7 +1265,7 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt)
     SE.reelStop();
     board.classList.remove("reach");
     board.classList.add("done", bonus);
-    aim.textContent = `${symbolName}・${symbolName}・${symbolName}！！`;
+    aim.textContent = isBig ? "赤7・赤7・赤7！！" : "赤7・赤7・BAR";
     labelText.textContent = isBig ? "BIG BONUS" : "REGULAR BONUS";
     (isBig ? SE.reelBigBonus : SE.reelRegBonus)();
     if (state === owner) {
@@ -1385,7 +1384,7 @@ const EXP_REWARD_GUIDE = { head: "その行動の報酬", body: "チェリー・
 export const GUIDE = [
   { head: "光ったら当たり", body: "パッキーが光ればボーナス！", art: "lamp" },
   { head: "BIG", body: "7・7・7", art: ["seven", "seven", "seven"] },
-  { head: "REG", body: "BAR・BAR・BAR", art: ["bar", "bar", "bar"] },
+  { head: "REG", body: "7・7・BAR", art: ["seven", "seven", "bar"] },
   { head: "次ゲーム予告", body: "色文字が出たら、次のゲームの当たりに期待！", art: "cue" },
   LEGACY_REWARD_GUIDE,
   { head: "設定1〜6", body: "大きいほど当たりやすい（必ず当たるわけではない）" },

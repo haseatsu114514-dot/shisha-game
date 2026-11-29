@@ -79,14 +79,15 @@ storage.clear();
 const stripsBefore = JSON.stringify(reel.core.STRIPS);
 const reachLines = [["replay", "replay", "pakki"], ["bar", "bar", "seven"], ["bar", "seven", "bar"]];
 for (const n of [-1, 0, 1, 5, 20, 21, 127, 10000]) {
-  const stops = reel.reachStops(n);
+  const stops = reel.reachStops(n, "reg");
   assert.equal(stops.length, 3);
   stops.forEach((index, i) => {
     assert(Number.isInteger(index) && index >= 0 && index < reel.core.STRIPS[i].length, `reach index: n=${n}, reel=${i}`);
   });
   eq(stops.map((index, i) => reel.core.STRIPS[i][index]), reachLines[(n % 3 + 3) % 3]);
-  eq(reel.reachStops(n), stops, `reach is deterministic: n=${n}`);
+  eq(reel.reachStops(n, "reg"), stops, `reach is deterministic: n=${n}`);
 }
+eq(reel.reachStops(3, "big").map((stop, i) => reel.core.STRIPS[i][stop]), ["bar", "bar", "bar"], "BAR揃いはBIG専用のリーチ目");
 assert.equal(JSON.stringify(reel.core.STRIPS), stripsBefore, "リーチ目生成は配列を変更しない");
 {
   const { STRIPS, stopsFor } = reel.core;
@@ -479,5 +480,5 @@ for (const setting of [1, 2, 3, 4, 5, 6, 0, undefined, null, NaN]) {
   assert(typeof line === "string" && line.length > 0, `settingHint must return non-empty string for setting=${setting}`);
   assert(allHintText.includes(line), `settingHint line must belong to known hint lines: ${line}`);
 }
-console.log("[reel hints] PASS: cherry patterns, three reach lines and 100k-spin regression, approved odd/even lines, unchanged weights and settings, spoiler-free guide, period-separated history across same-day change, SAVE/LOAD, chapter redraw and legacy saves, guarded settingHint, period observations and ren boundaries");
+console.log("[reel hints] PASS: cherry patterns, reach lines and 100k-spin regression, approved odd/even lines, unchanged weights and settings, spoiler-free guide, period-separated history across same-day change, SAVE/LOAD, chapter redraw and legacy saves, guarded settingHint, period observations and ren boundaries");
 
