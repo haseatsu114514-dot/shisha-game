@@ -78,7 +78,8 @@ storage.clear();
   for (const [pattern, count] of Object.entries(counts)) assert(count > 0, `${pattern} が抽選される`);
   for (const role of ["rare", "freeze"]) assert.equal(lampPatternFor({ ...big, role }, 1), "rainbow");
   const symbols = (stops, rows) => stops.map((stop, i) => STRIPS[i][(stop + rows[i] + STRIPS[i].length) % STRIPS[i].length]);
-  eq(symbols(bonusLine(true, true), [1, 0, -1]), ["seven", "seven", "seven"], "右上がりの斜め7揃い");
+  eq(symbols(bonusLine(true, true), [-1, 0, 1]), ["seven", "seven", "seven"], "右下がりの斜め7揃い");
+  assert.notEqual(symbols(bonusLine(true, true), [0, 0, 0])[0], "cherry", "斜め7を中段チェリーに見せない");
   eq(symbols(bonusLine(true), [0, 0, 0]), ["seven", "seven", "seven"], "通常BIGの中段7揃い");
   eq(symbols(bonusLine(false, true), [0, 0, 0]), ["seven", "seven", "bar"], "REGは7・7・BAR");
 }
@@ -303,7 +304,7 @@ eq(reel.core.SETTINGS, {
     reel.onAction({ spent: 10 });
   };
   spin();
-  assert.equal(run.reel.settingDrySpells ?? 0, 0, "ペカ間9回では蓄積しない");
+  assert.equal(run.reel.settingDrySpells ?? 0, 0, "プカ間9回では蓄積しない");
   spin("cherry", "reg");
   assert.equal(run.reel.settingDrySpells ?? 0, 0, "10回転目でチェリー重複したら蓄積しない");
   for (let i = 0; i < 10; i += 1) spin();
