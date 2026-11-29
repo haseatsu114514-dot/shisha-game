@@ -79,8 +79,17 @@ function tournamentLosses(value) {
     .reduce((sum, n) => sum + n, 0);
   return losses + (Array.isArray(history) ? history.filter((result) => result?.win === false).length : 0);
 }
-function ensureSetting(reel, losses = 0) {
-  if (!SETTINGS[reel.setting]) reel.setting = settingDraw(reel.seed, reel.settingDraws || 0, losses);
+function drawSettingForRun(reel, draw, totalLosses) {
+  // 消化した敗北の累計だけを保存する。旧セーブの未消化分は既存の敗北記録を使う。
+  const cleared = Number.isSafeInteger(reel.settingLossesCleared) && reel.settingLossesCleared > 0
+    ? reel.settingLossesCleared : 0;
+  const losses = Math.max(0, totalLosses - cleared);
+  const setting = settingDraw(reel.seed, draw, losses);
+  if (losses > 0 && setting >= 4) reel.settingLossesCleared = totalLosses;
+  return setting;
+}
+function ensureSetting(reel, totalLosses = 0) {
+  if (!SETTINGS[reel.setting]) reel.setting = drawSettingForRun(reel, reel.settingDraws || 0, totalLosses);
   reel.settingDraws ||= 0;
   return reel.setting;
 }
@@ -106,10 +115,10 @@ function settingExpired(reel) {
   return now.chapter !== since.chapter || now.day - since.day >= SETTING_DAYS;
 }
 /** 設定を引き直す。kind: "weekly"=1週間・章替わりの自動変更 */
-function redrawSetting(reel, kind, losses) {
+function redrawSetting(reel, kind, totalLosses) {
   ensureSetting(reel);
   reel.settingDraws += 1;
-  reel.setting = settingDraw(reel.seed, reel.settingDraws, losses);
+  reel.setting = drawSettingForRun(reel, reel.settingDraws, totalLosses);
   // 引きが弱すぎる人は、変わった設定も4以上にする（出来レース）
   if (rescueActive({ count: reel.count || 0, bonusCount: reel.bonusCount || 0 })) reel.setting = Math.max(reel.setting, 4);
   reel.settingSince = today();
@@ -455,10 +464,10 @@ function commitSpinSeries(actionXp) {
   const reel = state.reel;
   const chapterFirst = reel.lastChapter !== state.chapter;
   reel.lastChapter = state.chapter;
-  const losses = tournamentLosses(state);
-  ensureSetting(reel, losses);
+  const totalLosses = tournamentLosses(state);
+  ensureSetting(reel, totalLosses);
   if (!reel.settingSince) reel.settingSince = today();
-  else if (settingExpired(reel)) redrawSetting(reel, "weekly", losses);
+  else if (settingExpired(reel)) redrawSetting(reel, "weekly", totalLosses);
   // 設定変更の直後と、ゲームを起動（ロード）して最初の1回転はガックン
   const reset = !!reel.resetNext || sessionFirst;
   reel.resetNext = false;

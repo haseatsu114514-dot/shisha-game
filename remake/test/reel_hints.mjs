@@ -224,15 +224,51 @@ eq(reel.core.SETTINGS, {
     run.flags._ch3_tournament = { losses: 1 };
     run.flags._ch4 = { match: { history: [{ win: false }, { win: true }] } };
     reel.onAction({ spent: 10 });
-    assert.equal(run.reel.setting, settingDraw(seed, 0, 4), "初回設定に4章分の敗北を反映");
+    const first = settingDraw(seed, 0, 4);
+    assert.equal(run.reel.setting, first, "初回設定に4章分の敗北を反映");
+    const cleared = first >= 4 ? 4 : 0;
+    assert.equal(run.reel.settingLossesCleared ?? 0, cleared);
     run.day += 6;
     reel.onAction({ spent: 10 });
     assert.equal(run.reel.settingDraws, 0, "期間中は引き直さない");
     run.day += 1;
     reel.onAction({ spent: 10 });
     assert.equal(run.reel.settingDraws, 1);
-    assert.equal(run.reel.setting, settingDraw(seed, 1, 4), "通常の設定変更にも同じ記録を使う");
+    const second = settingDraw(seed, 1, 4 - cleared);
+    assert.equal(run.reel.setting, second, "次の設定抽選には未消化の敗北だけが効く");
+    assert.equal(run.reel.settingLossesCleared ?? 0, second >= 4 ? 4 : cleared);
   }
+
+  const seed = Array.from({ length: 1000 }, (_, i) => i).find(i =>
+    settingDraw(i, 0, 7) < 4 && settingDraw(i, 1, 7) >= 4 && settingDraw(i, 1, 0) < 4 &&
+    settingDraw(i, 2, 1) !== settingDraw(i, 2, 7));
+  assert.notEqual(seed, undefined);
+  let run = core.newGame();
+  const spin = () => {
+    // 設定配分を単独で検証するため、リプレイ連鎖による別の不調救済を避ける。
+    run.reel.lock = { count: run.reel.count, role: "bell", overlap: null, cue: "" };
+    reel.onAction({ spent: 10 });
+  };
+  Object.assign(run, { phase: "tournament", day: 14 });
+  Object.assign(run.reel, { installed: true, seed });
+  run.tournament.losses = 7;
+  reel.onAction({ spent: 10 });
+  assert.equal(run.reel.count, 0, "大会の最中に回転や設定抽選は起きない");
+  Object.assign(run, { phase: "daily", chapter: 2, day: 15 });
+  spin();
+  assert.equal(run.reel.setting, settingDraw(seed, 0, 7));
+  core.save(); core.load(); run = core.state;
+  assert.equal(run.reel.settingLossesCleared ?? 0, 0, "低設定を引いたときはLOAD後も持ち越す");
+  run.day += 7;
+  spin();
+  assert.equal(run.reel.setting, settingDraw(seed, 1, 7));
+  assert.equal(run.reel.settingLossesCleared, 7, "配分の上限にかかわらず、高設定で全敗北分を消化");
+  core.save(); core.load(); run = core.state;
+  assert.equal(run.reel.settingLossesCleared, 7, "消化済みの敗北はLOADで復活しない");
+  run.tournament.losses += 1;
+  Object.assign(run, { chapter: 3, day: run.day + 1 });
+  spin();
+  assert.equal(run.reel.setting, settingDraw(seed, 2, 1), "消化後は新しい敗北から積み直す");
 }
 
 // 説明（遊び方カード・#639）: 場所を明かさない・固定曜日と書かない・確定ではないことを伝える・文字は短く
