@@ -92,53 +92,33 @@ assert.equal(JSON.stringify(reel.core.STRIPS), stripsBefore, "リーチ目生成
 {
   const { STRIPS, stopsFor } = reel.core;
   const symbols = (stops) => stops.map((index, i) => STRIPS[i][index]);
-  eq(symbols(stopsFor("rare", () => 0.59)), ["cherry", "smoke", "replay"], "中段チェリーのプレミア");
+  const middleCherry = stopsFor("rare", () => 0.59);
+  eq(symbols(middleCherry), ["cherry", "smoke", "replay"], "中段チェリーのプレミア");
+  eq(STRIPS[0].slice(middleCherry[0] - 1, middleCherry[0] + 2), ["bar", "cherry", "smoke"]);
   eq(symbols(stopsFor("rare", () => 0.6)), ["pakki", "pakki", "pakki"], "パッキーのプレミアは中段3つ揃い");
-}
-for (let seed = 1; seed <= 128; seed++) {
-  const stops = reel.core.stopsFor("miss", reel.core.mulberry32(seed));
-  assert.equal(reel.core.STRIPS[0][stops[0]], "smoke", "ハズレの左は煙でリーチ目と区別できる");
+  eq(symbols(stopsFor("replay", () => 0.6)), ["replay", "replay", "replay"], "リプレイは中段3つ揃い");
 }
 
-// 左リールのBAR狙い（#1281 K01・見た目だけ）: ハズレの多くで左の窓にBARが見え、チェリーは見えない
-{
-  const left = reel.core.STRIPS[0], n = left.length;
-  let barShown = 0;
-  const seeds = 2000;
-  for (let seed = 1; seed <= seeds; seed++) {
-    const stops = reel.core.stopsFor("miss", reel.core.mulberry32(seed));
-    const window = [left[(stops[0] - 1 + n) % n], left[stops[0]], left[(stops[0] + 1) % n]];
-    assert.equal(window[1], "smoke", "BAR狙いでも中段は煙");
-    assert(!window.includes("cherry"), `ハズレの左の窓にチェリーを出さない: seed=${seed}`);
-    if (window.includes("bar")) {
-      assert.equal(window[2], "bar", "BARは下段（上段・中段だとチェリーが窓に入る）");
-      barShown++;
-    }
-  }
-  assert(barShown / seeds >= 0.65 && barShown / seeds <= 0.9, `ハズレの大半で左にBARが見える: ${barShown / seeds}`);
-  assert.equal(reel.core.LEFT_BAR_AIM, 0.7);
-}
-
-// 角チェリーの左下段にBARは置かない。固定シードの10万回転で役分布とハズレ目も守る。
+// 左は下段BARが基本。角チェリーでBARを中段に止める。固定シードの10万回転で役分布も守る。
 {
   const { STRIPS, stopsFor, mulberry32, spinSeries, PEKA } = reel.core;
   const left = STRIPS[0], n = left.length;
+  const leftWindow = (index) => [left[(index - 1 + n) % n], left[index], left[(index + 1) % n]];
   eq(Object.fromEntries([...new Set(left)].map((sym) => [sym, left.filter((s) => s === sym).length])),
     { seven: 1, cherry: 3, smoke: 8, bar: 2, replay: 5, bell: 1, pakki: 1 });
   for (let seed = 1; seed <= 2000; seed++) {
-    const stop = stopsFor("cherry", mulberry32(seed))[0];
-    eq([left[(stop - 1 + n) % n], left[stop], left[(stop + 1) % n]],
-      ["cherry", "smoke", "replay"], `左上段チェリーと左下段リプレイ: seed=${seed}`);
-    for (const role of ["replay", "bell", "rare"]) {
-      const otherStop = stopsFor(role, mulberry32(seed))[0];
-      assert.notEqual(left[(otherStop + 1) % n], "bar", `${role} は従来どおり左下段BARを要求しない: seed=${seed}`);
+    eq(leftWindow(stopsFor("cherry", mulberry32(seed))[0]),
+      ["smoke", "bar", "cherry"], `左中段BARと左下段チェリー: seed=${seed}`);
+    for (const role of ["miss", "reg", "big", "freeze"]) {
+      eq(leftWindow(stopsFor(role, mulberry32(seed))[0]),
+        ["replay", "smoke", "bar"], `${role} の通常停止目は下段BAR: seed=${seed}`);
     }
   }
   const machine = { seed: 12345, count: 0, missRun: 0, bonusGap: 0, zoneLeft: 0,
     bonusCount: 0, freezeCount: 0, recent: [], setting: null };
   const roles = {}, overlaps = {};
   const single = { count: 0, bonus: 0 }, linked = { count: 0, bonus: 0 };
-  let spins = 0, cherryBar = 0, missBar = 0, nonBonusLower777 = 0;
+  let spins = 0, missBar = 0, nonBonusLower777 = 0;
   while (spins < 100000) for (const r of spinSeries(machine, {})) {
     if (spins >= 100000) break;
     spins++;
@@ -147,11 +127,10 @@ for (let seed = 1; seed <= 128; seed++) {
     const lower = r.stops.map((stop, i) => STRIPS[i][(stop + 1) % STRIPS[i].length]);
     if (!PEKA.includes(r.role) && !r.overlap && lower.every((sym) => sym === "seven")) nonBonusLower777++;
     if (r.role === "cherry") {
-      if (lower[0] === "bar") cherryBar++;
       const window = STRIPS.map((strip, i) => [-1, 0, 1].map(row => strip[(r.stops[i] + strip.length + row) % strip.length]));
-      eq(window[0], ["cherry", "smoke", "replay"]);
+      eq(window[0], ["smoke", "bar", "cherry"]);
       assert(!window[2].includes("cherry"), "右の窓にはチェリーが出ない");
-      const pattern = window[1][0] === "cherry" ? linked : single;
+      const pattern = window[1][2] === "cherry" ? linked : single;
       if (pattern === single) assert(!window[1].includes("cherry"), "単独チェリーは左だけ");
       pattern.count++;
       if (r.overlap) pattern.bonus++;
@@ -161,10 +140,9 @@ for (let seed = 1; seed <= 128; seed++) {
   eq(roles, { miss: 63647, cherry: 10864, replay: 13431, big: 5177, bell: 2339, reg: 4055, freeze: 1, rare: 486 });
   eq(overlaps, { big: 306, reg: 375 });
   assert.equal(nonBonusLower777, 0);
-  assert.equal(cherryBar, 0, "チェリー単独・重複ともに左下段にBARが来ない");
   assert(Math.abs(single.bonus / single.count - 0.50) < 0.05, "単独チェリーは約半分が重複");
   assert(Math.abs(linked.bonus / linked.count - 0.0172) < 0.005, "連チェリーは重複が少ない");
-  assert(Math.abs(missBar / roles.miss - 51073 / 63647) < 0.01, "ハズレの左下段BAR割合は旧値と同等");
+  assert.equal(missBar, roles.miss, "全ハズレの左下段がBAR");
 }
 
 // 最近の不調の補い（#1281 オーナー決定）: 直近30回転の当たりが2回なら×1.25、1回以下なら×1.5。

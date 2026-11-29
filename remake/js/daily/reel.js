@@ -265,20 +265,21 @@ function announcesBeforeStop(result, seed, portrait) {
 
 // リール図柄: seven=赤7 / bar=BAR / bell=ベル / cherry=チェリー / replay=リプレイ(水の青) / smoke=煙（ジャグラーのぶどうの位置）/ pakki=パッキー柄（ピエロの位置）
 // 配列はジャグラー準拠（オーナー指定・2026-09-28）。上から下へ並べた順＝窓に上から見える順（リールは下向きに回る）
-//   左: 7 と一方の BAR の真下にチェリー。角チェリー当選時は下段にリプレイを置く。
+//   左: リプレイ・煙・BAR・チェリーの順。狙うBARはハズレで下段、角チェリー時は中段に止まる。
 //   右: 7 の真下に BAR（ボーナスの最後の1リールで「7か、BARか」がギリギリまで分からない）
 const STRIPS = [
-  ["seven", "cherry", "smoke", "cherry", "smoke", "bar", "cherry", "smoke", "replay", "smoke", "bell", "smoke", "replay", "smoke", "pakki", "smoke", "replay", "smoke", "bar", "replay", "replay"],
+  ["seven", "cherry", "smoke", "replay", "smoke", "bar", "cherry", "smoke", "replay", "smoke", "bell", "smoke", "replay", "smoke", "pakki", "smoke", "cherry", "smoke", "bar", "replay", "replay"],
   ["seven", "replay", "smoke", "cherry", "smoke", "replay", "bell", "smoke", "replay", "bar", "smoke", "replay", "smoke", "pakki", "replay", "smoke", "cherry", "smoke", "replay", "smoke", "smoke"],
   ["replay", "smoke", "seven", "bar", "smoke", "replay", "cherry", "smoke", "replay", "bell", "smoke", "replay", "smoke", "seven", "smoke", "replay", "pakki", "smoke", "replay", "bar", "smoke"],
 ];
 const PAKKI_STOPS = STRIPS.map((strip) => strip.indexOf("pakki"));
 const isPakkiLine = (stops) => PAKKI_STOPS.every((stop, i) => stop === stops[i]);
-// 左窓は上段チェリー・中段煙・下段リプレイ。
-const CHERRY_STOP = STRIPS[0].findIndex((sym, i, strip) =>
-  sym === "smoke" && strip[(i - 1 + strip.length) % strip.length] === "cherry" && strip[(i + 1) % strip.length] === "replay");
+const CHERRY_STOP = STRIPS[0].indexOf("bar");
+const LEFT_BAR_AIM_STOP = CHERRY_STOP - 1;
+const LEFT_REPLAY_STOP = CHERRY_STOP - 2;
+const MIDDLE_CHERRY_STOP = CHERRY_STOP + 1;
 const LINKED_CHERRY_STOPS = STRIPS[1].flatMap((sym, i, strip) =>
-  sym === "smoke" && strip[(i - 1 + strip.length) % strip.length] === "cherry" ? [i] : []);
+  sym === "smoke" && strip[(i + 1) % strip.length] === "cherry" ? [i] : []);
 const REACH_LINES = [
   ["replay", "replay", "pakki"],
   ["bar", "bar", "seven"],
@@ -305,37 +306,20 @@ function isSafeSmoke(strip, i) {
 function safeSmoke(strip, rng) {
   const cands = [];
   strip.forEach((_, i) => { if (isSafeSmoke(strip, i)) cands.push(i); });
-  // 左の角チェリー用入れ替えでBAR下段の安全な候補が2個から1個に減る。
-  // 残る候補を2票にし、ハズレ時の安全な煙からBAR下段を引く割合（2/6）を維持する。
-  if (strip === STRIPS[0]) {
-    const barStop = cands.find((i) => strip[(i + 1) % strip.length] === "bar");
-    if (barStop !== undefined) cands.push(barStop);
-  }
   return cands[Math.floor(rng() * cands.length)] || 0;
-}
-// 左リールのBAR狙い（#1281 K01 オーナー決定 2026-10-30・見た目だけ）。実機のジャグラーで左にBARを狙ったときの
-// ハズレ目のように、ハズレ目の多くで左リールの窓にBARが見えるようにする。一方のBARの真下にはチェリーがあり、
-// BARが上段・中段だとチェリー（中段チェリー＝プレミア／角チェリー）に見えてしまう。ハズレではBARを下段に置く
-// （中段は煙・上段はリプレイ）。役・確率・報酬・出目以外の乱数の使い方は変えない（stopsFor は各回転の乱数の最後の利用）。
-const LEFT_BAR_AIM = 0.7;
-function barAimSmoke(strip, rng) {
-  const n = strip.length, cands = [];
-  strip.forEach((s, i) => {
-    if (s !== "smoke" || strip[(i + 1) % n] !== "bar") return;
-    if (strip[(i - 1 + n) % n] === "cherry") return;
-    cands.push(i);
-  });
-  return cands.length ? cands[Math.floor(rng() * cands.length)] : safeSmoke(strip, rng);
 }
 function stopsFor(role, rng, overlap = null) {
   const missStops = () => {
     const midSym = rng() < 0.5 ? "smoke" : "cherry";
     const rightSym = midSym === "smoke" ? "replay" : (rng() < 0.5 ? "smoke" : "replay");
-    const left = rng() < LEFT_BAR_AIM ? barAimSmoke(STRIPS[0], rng) : safeSmoke(STRIPS[0], rng);
-    return [left, stripIdx(STRIPS[1], midSym, rng), stripIdx(STRIPS[2], rightSym, rng)];
+    // 左を下段BARに固定し、中・右の乱数列は従来どおり。
+    rng(); rng();
+    return [LEFT_BAR_AIM_STOP, stripIdx(STRIPS[1], midSym, rng), stripIdx(STRIPS[2], rightSym, rng)];
   };
   switch (role) {
-    case "replay": return STRIPS.map((s) => stripIdx(s, "replay", rng));
+    case "replay":
+      rng();
+      return [LEFT_REPLAY_STOP, stripIdx(STRIPS[1], "replay", rng), stripIdx(STRIPS[2], "replay", rng)];
     case "bell": return STRIPS.map((s) => stripIdx(s, "bell", rng));
     case "cherry": {
       const single = rng() < (overlap ? SINGLE_CHERRY_RATE.overlap : SINGLE_CHERRY_RATE.alone);
@@ -344,7 +328,8 @@ function stopsFor(role, rng, overlap = null) {
     }
     case "rare":
       if (rng() >= 0.6) return [...PAKKI_STOPS];
-      return [stripIdx(STRIPS[0], "cherry", rng), stripIdx(STRIPS[1], "smoke", rng), stripIdx(STRIPS[2], "replay", rng)];
+      rng();
+      return [MIDDLE_CHERRY_STOP, stripIdx(STRIPS[1], "smoke", rng), stripIdx(STRIPS[2], "replay", rng)];
     default: return missStops();
   }
 }
@@ -353,15 +338,34 @@ function stopsFor(role, rng, overlap = null) {
 function updatePendingStops(r, seed) {
   const leftStop = r.stops?.[0];
   if (!Number.isInteger(leftStop)) return;
-  if (r.role === "cherry") {
-    const [, middle, right] = r.stops;
-    if (leftStop !== CHERRY_STOP || !isSafeSmoke(STRIPS[2], right) ||
-      (!LINKED_CHERRY_STOPS.includes(middle) && !isSafeSmoke(STRIPS[1], middle))) {
-      r.stops = stopsFor("cherry", rngFor(seed, r.n), r.overlap);
+  switch (r.role) {
+    case "cherry": {
+      const [, middle, right] = r.stops;
+      // 旧版の上段連チェリーは、同じ図柄を中リールの下段に移す。
+      const linked = LINKED_CHERRY_STOPS.find(i => (i + 2) % STRIPS[1].length === middle);
+      const nextMiddle = linked ?? middle;
+      if (!isSafeSmoke(STRIPS[2], right) ||
+        (!LINKED_CHERRY_STOPS.includes(nextMiddle) && !isSafeSmoke(STRIPS[1], nextMiddle))) {
+        r.stops = stopsFor("cherry", rngFor(seed, r.n), r.overlap);
+      } else {
+        r.stops[0] = CHERRY_STOP;
+        r.stops[1] = nextMiddle;
+      }
+      break;
     }
-  }
-  if (r.role === "rare" && leftStop === PAKKI_STOPS[0] && !isPakkiLine(r.stops)) {
-    r.stops = [...PAKKI_STOPS];
+    case "rare":
+      if (leftStop !== PAKKI_STOPS[0]) r.stops[0] = MIDDLE_CHERRY_STOP;
+      else if (!isPakkiLine(r.stops)) r.stops = [...PAKKI_STOPS];
+      break;
+    case "replay":
+      r.stops[0] = LEFT_REPLAY_STOP;
+      break;
+    case "miss":
+    case "reg":
+    case "big":
+    case "freeze":
+      r.stops[0] = LEFT_BAR_AIM_STOP;
+      break;
   }
 }
 
@@ -458,7 +462,7 @@ export function simulate(n, seed = 1, setting = null) {
   return { spins, exp, pekaRate: spins / pekas, maxGap, dist, cues, setting: reel.setting };
 }
 
-export const core = { mulberry32, rngFor, ROLES, EFFECTS, PEKA, CEILING, STRIPS, SETTINGS, FREEZE_CONTROL, CUE_ORDER, RESCUE, SLUMP, LEFT_BAR_AIM, spinSeries, stopsFor, effectiveTable, slumpMult, simulate, settingDraw, cueFor, lampPatternFor, announcesBeforeStop };
+export const core = { mulberry32, rngFor, ROLES, EFFECTS, PEKA, CEILING, STRIPS, SETTINGS, FREEZE_CONTROL, CUE_ORDER, RESCUE, SLUMP, spinSeries, stopsFor, effectiveTable, slumpMult, simulate, settingDraw, cueFor, lampPatternFor, announcesBeforeStop };
 
 // ================================================================ 行動時のコミット
 
@@ -665,7 +669,7 @@ function flashStoppedSymbols({ role, stops }, pakki = false) {
   const reels = strips();
   const cherry = role === "cherry";
   const columns = cherry || role === "bell" || pakki ? reels : reels.slice(0, 1);
-  const rowOffset = cherry ? -1 : 0;
+  const rowOffset = cherry ? 1 : 0;
   const cells = columns.map((strip, i) => strip.children[LEN + stops[i] + rowOffset])
     .filter((cell) => cell && (!cherry || cell.firstElementChild.classList.contains("sym-cherry")));
   for (const cell of cells) cell?.classList.add("is-winning");
@@ -748,7 +752,7 @@ export function mountReel(host, { delay = 500 } = {}) {
   }
   widget = buildWidget();
   host.append(widget);
-  setStops(state.reel.shown || [4, 1, 2]); // 前回見せた出目のまま（未消化の結果は出目に出さない）。初回は左の下段にBAR
+  setStops(state.reel.shown || [LEFT_BAR_AIM_STOP, 1, 2]); // 前回見せた出目のまま（未消化の結果は出目に出さない）。初回は左の下段にBAR
   // 初回説明を読み終えた旧セーブには、設定の説明が増えたことを一度だけ知らせる（画面は止めない）
   if (state.reel.introDone && !state.reel.settingGuideDone) {
     state.reel.settingGuideDone = true;
