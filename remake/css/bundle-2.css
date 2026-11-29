@@ -4537,7 +4537,6 @@ html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-ver
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .bench-top > .craft-rank[data-grade="unavailable"] .craft-rank-caption {
   display: block !important; position: static !important; font-size: var(--ph-sub) !important; line-height: 1 !important; letter-spacing: .08em; color: #b9a3d2;
 }
-html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .bench-top > .craft-rank .craft-rank-provisional { display: none; }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .bench-top > .craft-rank[data-grade="unavailable"] .craft-rank-wide {
   position: static !important; inset: auto !important; width: auto; height: auto;
 }
@@ -4635,7 +4634,6 @@ html[data-density="phone"] body[data-screen="bench"] #stage #toasts .toast {
   box-shadow: 0 6px 18px #000a;
 }
 /* 水入れを終えたら水位は配合の左列で知らせる。上のレールの工程を覆わない。 */
-html[data-density="phone"] body.craft-stage[data-screen="bench"]:has(.bench[data-craft-version="sakurai"]:not([data-step="setup"])) #stage #toasts .toast.water-level { display: none; }
 
 /* ================================================================ 作業台から開くダイアログ（葉の特徴・機材の見比べ）: 夜紫の板・読める字 */
 html[data-density="phone"] body[data-screen="bench"] #stage #modal .modal-backdrop { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: #0c0614c7 !important; }
@@ -4946,11 +4944,12 @@ html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-ver
   text-shadow: 0 0 4px #06141d, 0 1px 3px #06141d;
 }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .craft-water .craft-water-band { z-index: 2; background: #fff3b03d !important; border-color: #ffe9a0 !important; }
-html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .craft-water .craft-water-band::after {
+html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .craft-water .craft-water-band:not(.precise)::after {
   content: "目安"; position: absolute; right: 6px; top: 50%; translate: 0 -50%; padding: 1px 8px; border-radius: 4px; font-size: var(--ph-sub); line-height: 1.15; font-weight: 700;
-  color: #2a1a05; background: #ffe9a0;
+  color: #fff; border: 1px solid #fff; background: #120c1d;
 }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .craft-water .craft-water-fill { z-index: 0; }
+html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .craft-water .craft-water-band.precise { background: #ffc46a73 !important; border-color: #ffca72 !important; }
 /* 状態の札（色の灯つき） */
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .craft-water .craft-water-reading { grid-area: reading !important; min-width: 0; align-self: start; }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .craft-water .craft-water-status {
@@ -8874,22 +8873,30 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
 /* Phone/tablet portrait = 縦画面C案「煙の舞台」のロード画面（2026-11-27 オーナー「縦画面をメインに」・要望台帳 LDC44。
    試作 previews/portrait-stage/loading.css と同じ形）。上にロゴ、真ん中に紙面（2コマを上下に積んで幅いっぱいに）、
    下の親指の届く所に、バー・LOADING の印・大きな「進む」の札（タイトルのメニューの行と同じ角丸の札）。
-   cq units here are the gate (= visible viewport). The sheet always spans the width (title and one-line note keep a readable size);
-   on a short screen only the two panels narrow so logo + panels + gauge + status + proceed stay on screen:
-   2 panels of 3:2 take 4/3 of the panel width, everything else ~21.5cqh + 205px.
+   cq units here are the gate (= visible viewport minus padding). The title, panels and note share one column.
+   Two panels of 3:2 take 4/3 of the column width. Reserve 30cqh + 100px for the logo, text, gaps and controls.
    「進む」の札は準備中も同じ場所・同じ大きさで暗く「準備しています…」を出し、準備完了で灯る（起動画面からの引き継ぎで位置を動かさない）。 */
 @media (orientation: portrait) {
-  :is(.loading-gate, .boot-gate) { --loading-unit: calc(100cqw / 720); --loading-backdrop-art-pos: 70% 50%; --loading-gutter: 1.5cqh;
+  :is(.loading-gate, .boot-gate) { --loading-unit: calc(100cqw / 720); --loading-backdrop-art-pos: 70% 50%; --loading-gutter: var(--vt-comic-gap);
+    --vt-comic-gap: 1.2cqh;
     --vt-pad: max(14px, 3.6cqw); --vt-go-h: clamp(44px, 6.4cqh, 56px);
     padding: max(10px, env(safe-area-inset-top, 0px)) var(--vt-pad) max(12px, env(safe-area-inset-bottom, 0px)); }
-  .loading-logo { width: min(250px, 60cqw); height: 7.2cqh; margin: 0 0 1.3cqh; }
-  .loading-card { --vt-card-w: calc(100cqw + 4px); width: var(--vt-card-w); padding: 1.3cqh 2.7cqw 1.1cqh; }
-  :is(.loading-comic-title, .loading-blank-title) { font-size: clamp(18px, 5.3cqw, 28px); margin-bottom: 1cqh; padding-bottom: .8cqh; letter-spacing: .06em; }
-  .loading-panels { grid-template-columns: 1fr; width: min(100%, calc(.75 * (78.5cqh - 205px))); margin-inline: auto; }
+  .loading-logo { width: min(288px, 69cqw); height: 8.28cqh; margin: 0 0 1.3cqh; }
+  .loading-card {
+    --vt-card-pad: clamp(10px, 4.6cqw, 24px);
+    --vt-comic-width: min(calc(100cqw + 2px - 2 * var(--vt-card-pad)), calc(.75 * (70cqh - 100px)));
+    width: calc(var(--vt-comic-width) + 2 * var(--vt-card-pad) + 2px);
+    padding: 1.4cqh var(--vt-card-pad);
+  }
+  .loading-comic { display: grid; gap: var(--vt-comic-gap); }
+  :is(.loading-comic-title, .loading-blank-title, .loading-comic-caption, .loading-blank-caption) { gap: 7px; margin: 0; line-height: 1.5; }
+  :is(.loading-comic-title, .loading-blank-title, .loading-comic-caption, .loading-blank-caption)::before { width: 6px; }
+  :is(.loading-comic-title, .loading-blank-title) { height: calc(1.5em + var(--vt-comic-gap)); padding: 0 0 var(--vt-comic-gap); font-size: clamp(18px, 5.3cqw, 28px); }
+  .loading-panels { grid-template-columns: 1fr; }
   .loading-panels::after { transform: translate(-50%, -50%) rotate(90deg); }
-  /* 一行解説は必ず一行（2026-11-27 オーナー「漫画の解説は一行で収まるように」）。解説は全角18字まで（loading_comics_spec.mjs が止める）なので、
-     紙面の内側の幅（紙面の幅 − 左右の余白）を、18字と琥珀の印の分（約19.6字）で割った大きさを字の上限にする。 */
-  :is(.loading-comic-caption, .loading-blank-caption) { margin-top: 1cqh; height: 1.4em; font-size: min(clamp(12px, 4.2cqw, 17px), calc((var(--vt-card-w) - 5.4cqw - 6px) / 19.6)); }
+  /* 一行解説は全角18字まで（loading_comics_spec.mjs）。印とその右の間隔、字間を含めてコマと同じ幅に収める。 */
+  :is(.loading-comic-caption, .loading-blank-caption) { height: 1.5em; font-size: min(clamp(12px, 4.2cqw, 17px), calc((var(--vt-comic-width) - 14px) / 18.4)); }
+  :is(.loading-comic-caption, .loading-blank-caption)::before { height: 6px; transform: rotate(45deg) scale(.7071); }
   .loading-gauge { margin-top: 1.9cqh; }
   .loading-gauge::before, .loading-gauge::after { display: none; }
   .loading-bar { width: 70cqw; height: clamp(8px, 1.1cqh, 12px); }

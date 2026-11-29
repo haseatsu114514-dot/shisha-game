@@ -66,7 +66,8 @@ export const packView = {
       pic, ctrl,
       spots: { bowl, cards, ok, info, card: cardNamed },
       coach: () => "見比べて選べ。迷えばノーマル",
-      thermo: (bench) => ({ node: bench.querySelector(".thermo.mix-temperature"), mode: "bands" }),
+      // 詰め方の画面では温度計はまだ灰色のまま使わないので出さない（加熱・蒸らしでは従来どおり出す）
+      thermo: () => null,
       sync(livePanel) {
         panel = livePanel;
         const choices = [...panel.querySelectorAll(".pack-choice")];

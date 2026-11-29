@@ -78,6 +78,8 @@ let settingsReady = null;
 let openVnConfig = null;
 let running = null;     // 再生中の会話の状態
 export const activeDialogueId = () => running?.currentId || "";
+/** ページ分割に関係なく、再生中の台本の主列の行を指定する。 */
+export const isActiveDialogueLine = (index) => !!running?.activeSeenKey && running.activeSeenKey === lineKey(running.currentId, "main", index);
 let autoMode = false;
 let skipMode = false;
 let autoFxGap = 0;
@@ -136,12 +138,13 @@ function markSeenLine(key) {
   seenLinesDirty = true;
   if (!seenLinesTimer) seenLinesTimer = setTimeout(flushSeenLines, SEEN_LINES_FLUSH_MS);
 }
+const lineKey = (id, branch, index) => id ? JSON.stringify([id, branch, index]) : null;
 function queuedLines(id, lines, branch = "main") {
   // 縦版の表示命令を足しても、保存済みの既読印は同じ台詞を指す。
   let index = 0;
   return (lines || []).map(line => {
     if (line.portrait_only) return line;
-    const key = id ? JSON.stringify([id, branch, index]) : null;
+    const key = lineKey(id, branch, index);
     index++;
     return { ...line, _seenKey: key };
   });

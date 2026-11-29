@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import vm from "node:vm";
 import { hasAffinity } from "../js/core/state.js";
+import * as craftArt from "../js/craft/art.js";
 const jsRoot = new URL("../js/", import.meta.url);
 let now = 1000, frameId = 0, frames = new Map(), panel, spawned = 0;
 class Element {
@@ -60,7 +61,7 @@ const mocks = {
   "core/audio.js": { SE: new Proxy({}, { get: () => () => {} }), startBubbling() {} },
   "core/stats.js": { tier01: () => 0, step: () => 1 },
   "craft/session.js": { waitBenchReady: async () => {}, explainTutorialStep: async () => true, benchRoot: () => bench, scoreStep() {}, setBenchTemperature() {}, setBenchDraw() {}, failBench() {}, setBenchLeaf() {}, dockBenchLeaf() {}, strainBench() {}, pauseBenchTemperature() {}, craftTest: { auto: null }, stepPanel: id => (panel = el("div.panel", { dataset: { step: id } })), refreshBench() {}, tickerSay() {}, reactAudience() {}, setPlayerMental() {}, presentBenchResult: () => ({ evaluation: { mark: "○", tone: "warm" }, hasAudience: false }) },
-  "craft/art.js": { artImg: () => el("img"), artHeight: () => 80, mixColor: () => "" },
+  "craft/art.js": { ...craftArt, artImg: () => el("img"), artHeight: () => 80, mixColor: () => "" },
   "craft/digital-clock.js": { buildDigitalClock: () => ({ root: el("output"), update() {} }) },
   "craft/mental.js": { buildMentalTrace: () => ({ root: el("div"), update: () => "steady", hit: () => "shaken", recoverStep: () => "unsteady" }) },
   "craft/smoke-art.js": { smokeUrl: () => "" },

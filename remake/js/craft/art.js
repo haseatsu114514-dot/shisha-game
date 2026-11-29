@@ -43,6 +43,29 @@ export const FLAVOR_COLORS = {
   grape: "#8a4fc0", melon: "#9fe07a", watermelon: "#f25c64", banana: "#f3dc6a", cinnamon: "#b0602c", rose: "#e67aa4",
   lychee: "#f2c6d0", nightside_earlgrey: "#8c7aa8",
 };
+
+export const PULL_DIAL_CELLS = 19;
+export const pullTargetStar = `<path class="pull-target-star"
+  d="M0 -6 1.8 -2.2 5.9 -1.7 2.8 1.1 3.7 5.2 0 3.1 -3.7 5.2 -2.8 1.1 -5.9 -1.7 -1.8 -2.2Z"
+  fill="#ffd079" stroke="#251825" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M0 -4.6 1.2 -1.7 0 0 -4.2 -1.3 -1.4 -1.7Z" fill="#fff4cf"/>`;
+
+export function pullHeatGradient(id, left, right) {
+  return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${left}" x2="${right}">
+    <stop stop-color="#438eff"/><stop offset="24%" stop-color="#739ee0"/><stop offset="50%" stop-color="#aa97bb"/>
+    <stop offset="76%" stop-color="#e7a083"/><stop offset="100%" stop-color="#ff604a"/>
+  </linearGradient>`;
+}
+
+export function pullRainbowGradient(id, span) {
+  const [[x1, y1], [x2, y2]] = span || [["0%", "0%"], ["100%", "65%"]];
+  const units = span ? "userSpaceOnUse" : "objectBoundingBox";
+  return `<linearGradient id="${id}" gradientUnits="${units}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">
+    <stop stop-color="#ff617b"/><stop offset="18%" stop-color="#ffad57"/><stop offset="34%" stop-color="#ffe773"/>
+    <stop offset="51%" stop-color="#76e59e"/><stop offset="65%" stop-color="#57d9ea"/>
+    <stop offset="80%" stop-color="#7d94ff"/><stop offset="100%" stop-color="#cc80f5"/>
+  </linearGradient>`;
+}
 const CAT_COLORS = { cooling: "#7fe0c2", sweet: "#f0c890", fruit: "#f28a6a", spice: "#c06a3a", floral: "#d98ac0" };
 export const flavorColor = (id) => FLAVOR_COLORS[id] || CAT_COLORS[DB.flavorById[id]?.category] || "#c9a070";
 
