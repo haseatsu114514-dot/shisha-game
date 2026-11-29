@@ -6,7 +6,7 @@ import { suite } from "./support.mjs";
 const profile = { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true };
 const dt = id => `[data-test="${id}"]`;
 const clearPrefix = chapter => chapter === 2 ? "ch2-tournament" : "ch3-aftermath";
-const lastLine = { 2: "店の明かりを落とした。", 3: "客の返事を待った。" };
+const lastLine = { 2: "店の明かりを落とした。", 3: "今は、目の前の一台に手を動かした。" };
 
 async function openLastScene(page, chapter, tap = (...point) => page.touchscreen.tap(...point)) {
   await page.evaluate(async chapter => {

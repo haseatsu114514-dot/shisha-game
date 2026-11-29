@@ -249,9 +249,14 @@ try {
       cs.steam={score:100,temp:visualTemperature(temp,temperatureBands(cs)),seconds:480}; cs.holes={total:24,minimumComplete:true};
       await T.openBench(cs); window.pullRun=T.pull.runPull(cs);
     },temp);
-    const band=await page.locator('.thermo-optimal').evaluate(n=>n.getBoundingClientRect().height);
-    const safe=await page.locator('.thermo-zone').evaluate(n=>n.getBoundingClientRect().height);
-    assert(band > safe * .39 && band < safe * .45,'Optimal temperature band must cover the expanded aim zone');
+    const widths = await page.locator('.thermo-optimal').evaluate(async node => {
+      const { temperatureBands } = await import('./js/craft/conditions.js');
+      const { ideal, rainbow } = temperatureBands(cs);
+      const green = node.parentElement.querySelector('.thermo-zone');
+      return { displayed: node.getBoundingClientRect().height / green.getBoundingClientRect().height,
+        modeled: (rainbow[1] - rainbow[0]) / (ideal[1] - ideal[0]) };
+    });
+    assert(Math.abs(widths.displayed - widths.modeled) < .002, `Rainbow width must match the modeled band: ${JSON.stringify(widths)}`);
     assert(!(await page.locator('[data-test="craft-rating"]').isVisible()));
     await page.waitForFunction(()=>parseFloat(document.querySelector('.pg-needle').dataset.pos)>0);
     // 本物の針が中央へ来た瞬間に、通常の吸う操作を2回行う。温度や結果は書き換えない。
