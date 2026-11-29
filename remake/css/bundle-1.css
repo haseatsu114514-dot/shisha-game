@@ -7764,7 +7764,7 @@ body:not(:root) .map .spot-pin.pin-station { width: auto; min-width: 112px; }
 .bench-guide[hidden] { display: none; }
 .bench-guide summary { width: 34px; height: 34px; color: #bcb4a8; background: #ffffff08; border: 1px solid #ffffff1a; font-size: 16px; font-weight: 500; }
 .bench-guide summary:hover { color: #f4eee4; border-color: var(--accent); }
-.bench-guide-tip { top: calc(100% + 12px); right: 0; width: 360px; }
+.bench-guide-tip { top: calc(100% + 12px); right: 0; width: 360px; font-weight: 700; }
 .bench-guide-image { display: block; width: min(144px, calc(110px / var(--k, 1)), 100%); height: auto; margin: 8px auto; border-radius: 8px; }
 .bench-panel { position: relative; flex: 1; min-height: 0; }
 .bench-demo-link { border: 0; padding: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
@@ -8235,7 +8235,7 @@ body:not(:root) .map .spot-pin.pin-station { width: auto; min-width: 112px; }
   font-size: 22px;
 }
 .steam-warmup > :is(b, p) { color: inherit; font-size: inherit; }
-.steam-warmup p { margin: 4px 0 8px; line-height: 1.35; }
+.steam-warmup p { margin: 4px 0 8px; line-height: 1.35; font-weight: 700; }
 .steam-warmup .btn { width: 100%; }
 .dodge-controls { display: flex; width: 620px; justify-content: space-between; align-items: center; gap: 22px; }
 .dodge-pad { position: relative; width: 128px; height: 128px; flex: none; border-radius: 50%; border: 2px solid #a4b4b6; background: radial-gradient(circle, #36464b, #0f161b 70%); touch-action: none; cursor: grab; outline-offset: 3px; }
@@ -9141,6 +9141,9 @@ html .bench[data-mode] .pull-tag.focus[data-tone="rush"] { color: #ffd2b8; borde
 .craft-rank-meter { position: absolute; left: 2px; right: 8px; bottom: 0; height: 4px; overflow: hidden; background: #352841; outline: 1px solid #a38baf; border-radius: 2px; }
 .craft-rank-meter[hidden] { display: none; }
 .craft-rank-meter i { display: block; height: 100%; background: var(--rank-color); }
+@media (prefers-reduced-motion: no-preference) {
+  .craft-rank-meter i { transition: width .16s ease-out; }
+}
 .craft-rank[data-emphasis="s"] { --rank-color: #ffe09a; --rank-glow: #e3bd6e40; }
 .craft-rank[data-emphasis="ss"] { --rank-color: #ffeab5; --rank-glow: #e3bd6e70; }
 .craft-rank[data-emphasis="sss"] { --rank-color: #fff3d6; --rank-glow: #e3bd6e99; }

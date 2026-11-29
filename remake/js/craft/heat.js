@@ -28,9 +28,11 @@ export async function runHeat(cs) {
   cs.heatLive = live;
   const onPick = (timing, index) => {
     live.timings[index] = timing;
-    live.score = live.timings.reduce((sum, picked) => sum + picked.score, 0) / count;
+    const picked = live.timings.filter(Boolean);
+    const points = picked.reduce((sum, item) => sum + item.score, 0);
+    live.score = points / count;
     scoreStep(cs, `heat:${index}`, timing.score / count);
-    setBenchRankProgress(cs, { step: "heat", score: live.score, progress: live.timings.length / count });
+    setBenchRankProgress(cs, { step: "heat", score: points / picked.length, progress: picked.length / count }, { pulse: true });
   };
   const { res, timings, picks, info, feedback } = await burnCoals(cs, panel, { count, onPick })
     .finally(() => { if (cs.heatLive === live) delete cs.heatLive; });

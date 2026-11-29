@@ -188,6 +188,31 @@ test('a partial draw and the final hit feed the same cumulative meter as their s
   assert.equal(cumulativeRankScore(cs, {}), lastDraw);
 });
 
+test('steam rank grows with survival, greets clears and grazes immediately, and still penalizes a hit', () => {
+  const cs = { rankSteps: ['heat', 'steam'], heat: { score: 85 }, steamLive: { hits: 0, progress: .4 } };
+  const points = (score = 100) => cumulativeRankScore(cs, {}, { step: 'steam', score });
+  const survival = points();
+  cs.steamLive.grazes = 1;
+  const graze = points();
+  cs.steamLive.bulletsCleared = 2;
+  const clear = points();
+  assert(survival < graze && graze < clear);
+  cs.steamLive.progress = .5;
+  const later = points();
+  assert(later > clear);
+  cs.steamLive.hits = 1;
+  assert(points(86) < later);
+  cs.steam = { score: 86, hits: 1, unhitFraction: .5, grazes: 1, bulletsCleared: 2 };
+  cs.steamLive.elapsed = 1;
+  const active = points(86);
+  delete cs.steamLive;
+  assert.equal(cumulativeRankScore(cs, {}), active);
+  cs.steam.bulletsCleared = 100;
+  const capped = cumulativeRankScore(cs, {});
+  cs.steam.bulletsCleared *= 2;
+  assert.equal(cumulativeRankScore(cs, {}), capped);
+});
+
 test('climbing rank starts unmeasured and opens one grade per finished step, with live progress between steps', () => {
   const steps = ['setup', 'mix', 'pack', 'holes', 'place', 'heat', 'steam', 'pull', 'care1', 'care2'];
   const liveScore = (cs, live) => score.climbingCraftScore(cs, steps, floors, live);

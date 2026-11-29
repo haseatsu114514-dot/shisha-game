@@ -635,13 +635,13 @@ function burstRank(b, grade) {
 }
 
 /** 操作中の値は開いている作業台だけで保持する。 */
-export function setBenchRankProgress(cs, live) {
+export function setBenchRankProgress(cs, live, { pulse = false } = {}) {
   if (!benchRoot(cs) || bench.owner !== state || !bench.rankHud) return;
   bench.rankLive = live;
-  updateBenchRank({ live: true });
+  updateBenchRank({ live: true, pulse });
 }
 
-function updateBenchRank({ live = !!bench?.rankLive } = {}) {
+function updateBenchRank({ live = !!bench?.rankLive, pulse = false } = {}) {
   if (!bench?.rankHud) return;
   const cs = bench.cs;
   const final = !!cs.parts && Number.isFinite(cs.total);
@@ -655,7 +655,7 @@ function updateBenchRank({ live = !!bench?.rankLive } = {}) {
   const progress = score === null ? null : craftRankProgress(score, thresholds);
   const before = bench.rankGrade ?? null;
   bench.rankHud.update(progress && { ...progress, trackAcrossGrades: true,
-    artwork: { wide: rankArt(progress.grade), compact: rankArt(progress.grade) } }, { animate: !live });
+    artwork: { wide: rankArt(progress.grade), compact: rankArt(progress.grade) } }, { animate: !live, pulse });
   bench.rankGrade = progress?.grade ?? null;
   if (before && progress) {
     const change = CRAFT_GRADES.indexOf(progress.grade) - CRAFT_GRADES.indexOf(before);

@@ -1653,10 +1653,10 @@ await suite("look_vertical", async (check) => {
 
   await check("pull-rainbow-guide-indicates-the-next-real-pull", async page => {
     await waitScene(page, "title");
-    const start = async (temp, rainy = false, mix = { vanilla: 12 }) => {
+    const start = async (temp, rainy = false, mix = { vanilla: 12 }, setup = {}) => {
       await runCraftStep(page, {
         module: "./js/craft/pull.js", fn: "runPull", mode: "rehearsal",
-        setup: { mix, steam: { temp, score: 100 }, environment: { rainy } },
+        setup: { mix, steam: { temp, score: 100 }, environment: { rainy }, ...setup },
       });
       await page.locator(t("pull-stop") + ":enabled").waitFor({ state: "attached" });
     };
@@ -1891,6 +1891,26 @@ await suite("look_vertical", async (check) => {
     const serve = page.locator(t("vt-pull-serve"));
     await serve.tap();
     await page.waitForFunction(() => window.vtCraft.pull?.pulls === 5);
+
+    // 白金の外側では、最大のキープでも届かず、最小の上げ吸いでは通り過ぎる。
+    await start(.635, false, { mint: 12 }, { equip: { charcoal: "flat_charcoal" }, rankSteps: ["pull"] });
+    assert.equal(await page.locator(t("pull-temperature")).getAttribute("data-platinum"), "low");
+    const [from, to] = await windowOf();
+    const rankWidth = () => page.locator(".craft-rank-meter i").evaluate(node => parseFloat(node.style.width));
+    const empty = await rankWidth();
+    await pressBetween([from + .002, to - .002]);
+    await settled();
+    assert(await isActuallyRainbow(), "the guide takes a platinum temperature across the gap");
+    const firstDraw = await rankWidth();
+    assert(firstDraw > empty);
+    await ready.waitFor();
+    await pressBetween([.48, .52]);
+    await settled();
+    const secondDraw = await rankWidth();
+    assert(secondDraw > firstDraw, "the next good draw fills more of the rank meter before serving");
+    await serve.tap();
+    await page.waitForFunction(() => window.vtCraft.pullDone);
+    assert.equal(await rankWidth(), secondDraw, "serving at the required two draws keeps the displayed rank");
   }, { ...TALL, pageEntry: entry });
 
   await check("drill-hole-help", async page => {
@@ -2042,7 +2062,7 @@ await suite("look_vertical", async (check) => {
     // 穴あけ（VPN31）: 縦の作る場面のアルミと「刺す」。配置の札と決定、「刺す」の長押し（本編の「穴を開ける」へ押し始めと離すを中継。
     // 押す長さの判定・穴の位置・テンプレート・制限時間は本編のまま）、桜井版の「次のリングへ」「結果へ」、結果の札まで外枠で進める
     await waitScene(page, "title");
-    await runCraftStep(page, { module: "./js/craft/holes.js", fn: "runHoles" });
+    await runCraftStep(page, { module: "./js/craft/holes.js", fn: "runHoles", setup: { onboarding: true } });
     await waitScene(page, "craft");
     await assertCraftShell(page, "holes intro");
     // チュートリアルの初回の説明（配置の札の前）も、穴あけの画面のまま、スミさんの説明のスポットライトで見せる（VPN32）:
@@ -2060,6 +2080,7 @@ await suite("look_vertical", async (check) => {
       if (i) await nextSpot(page);
       await expectSpot(page, { index: i + 1, count: holesSpots.length, ...spot });
     }
+    assert.equal(await page.locator(".vtc-tut-say").evaluate(node => getComputedStyle(node).fontWeight), "700");
     const preview = await page.evaluate(() => ({ pips: document.querySelectorAll(".vtc-pip").length, made: document.querySelectorAll(".vtc-pip.done, .vtc-pip.good").length,
       count: document.querySelector(".vtc-hole-count").textContent, poke: document.querySelector('[data-test="vt-holes-poke"]').disabled }));
     assert.deepEqual(preview, { pips: 24, made: 0, count: "0/24", poke: false }, "before the game's foil, the points of the default layout and a pressable 刺す are shown");
@@ -2083,6 +2104,7 @@ await suite("look_vertical", async (check) => {
     // 始まりの 3・2・1 も外枠の絵の上に出る。数え終わるまで「刺す」は本編が受けない
     await page.locator(`#screen ${t("hole-punch")}`).waitFor();
     await page.locator(`${t("vt-craft-count")}:not([hidden])`).waitFor();
+    assert.equal(await page.locator(t("hole-warmup-start")).count(), 0);
     await page.waitForFunction(() => !document.querySelector("#fx > .countdown"));
     await page.locator(`${t("vt-holes-poke")}:not([disabled])`).waitFor();
     await assertCraftShell(page, "holes");

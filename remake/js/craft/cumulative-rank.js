@@ -60,10 +60,14 @@ export function cumulativeRankScore(cs, flavors, live = null) {
     loss[key] = Math.min(6, (extra || 0) * 2);
   }
   if (cs.steamLive || Number.isFinite(cs.steam?.unhitFraction)) {
-    const safeTime = cs.steamLive?.progress ?? cs.steam.unhitFraction;
-    const progress = Math.min(1, Math.max(0, safeTime));
-    const steamScore = cs.steamLive && live?.step === "steam" ? live.score * progress : scores.steam || 0;
-    scores.steam = progress * 20 + steamScore * .8;
+    const steam = cs.steamLive ?? cs.steam;
+    const safeTime = Math.min(1, Math.max(0, steam.progress ?? steam.unhitFraction));
+    const elapsed = cs.steamLive ? steam.elapsed ?? safeTime : 1;
+    // グレイズと消した弾で残りのぶんを少し先取りする。無傷で完走すれば満点、被弾の減点は残る。
+    const bonus = Math.min(.18, (steam.grazes || 0) * .04 + (steam.bulletsCleared || 0) * .02);
+    const withBonus = progress => progress + (1 - progress) * bonus;
+    const steamScore = cs.steamLive && live?.step === "steam" ? live.score : scores.steam || 0;
+    scores.steam = withBonus(safeTime) * 20 + steamScore * withBonus(elapsed) * .8;
   }
   let earned = 0, possible = 0;
   for (const [key, weight] of Object.entries(WEIGHTS)) {
