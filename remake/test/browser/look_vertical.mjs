@@ -2193,21 +2193,21 @@ await suite("look_vertical", async (check) => {
   }, { ...TALL, pageEntry: entry, pageReadySelector: t("vt-title-new"), serviceWorkers: "block" });
 
   await check("craft-heat-in-the-shell", async (page) => {
-    // 炭焼き（VPN31）: 縦の作る場面の寄りのコンロと炭、上に炭壺を持つはじめ。炭の焼け具合（本編の炭の --red）と取り頃の光（.pikan）を写し、
+    // 炭焼き（VPN31）: 縦の作る場面の寄りのコンロと炭、上にはじめと炭壺。炭の焼け具合（本編の炭の --red）と取り頃の光（.pikan）を写し、
     // 外枠の炭を押すと本編のその炭を取る（焼ける速さ・取り頃・採点は本編のまま）。取った炭は炭壺へ入り、結果の札まで外枠で進める
     await waitScene(page, "title");
     await runCraftStep(page, { module: "./js/craft/heat.js", fn: "runHeat" });
     await waitScene(page, "craft");
     await assertCraftShell(page, "heat intro");
     // チュートリアルの初回の説明（炭の前）も、炭焼きの画面のまま、スミさんの説明のスポットライトで見せる（VPN32）:
-    // 本編の説明の文を段に分け、炭壺を持つはじめの絵→コンロの炭ひとつ→炭全部を順に明るく抜く（本編は炭を出す前なので、外枠はまだ焼いていない炭を見せる）
+    // 本編の説明の文を段に分け、はじめと炭壺の絵→コンロの炭ひとつ→炭全部を順に明るく抜く（本編は炭を出す前なので、外枠はまだ焼いていない炭を見せる）
     await page.locator(t("vt-craft-tut")).waitFor();
     assert.equal(await page.evaluate(() => document.querySelector(".vtc").dataset.step), "heat");
     const heatLive = await page.evaluate(() => document.querySelector("#screen .bench .bench-guide-tip > p").textContent);
     const heatSpots = [
       { target: ".vtc-coal-hero", say: "炭の全面に火を入れる工程だ", live: heatLive },
-      { target: t("vt-heat-coal-0"), say: "見本みたいに白っぽい灰をかぶれば、火が通った証拠だ", live: heatLive },
-      { target: ".vtc-coal", say: "縁が光ったら押して取れ。三つとも焼くぞ", last: true },
+      { target: t("vt-heat-coal-0"), say: "このフラット炭みたいに白っぽい灰をかぶれば、火が通った証拠だ", live: heatLive },
+      { target: ".vtc-coal", say: "ふちが光ったら押して取れ。三つとも焼くぞ", last: true },
     ];
     const example = page.locator(".vtc-tut-example img");
     for (const [i, spot] of heatSpots.entries()) {
@@ -2219,9 +2219,9 @@ await suite("look_vertical", async (check) => {
           await img.decode();
           const { left, right, top, bottom } = img.getBoundingClientRect();
           const shell = img.closest(".vtc-tut").getBoundingClientRect();
-          return img.currentSrc.endsWith("/heat_cube_tutorial.webp") &&
+          return img.currentSrc.endsWith("/heat_flat_lit.webp") &&
             left >= shell.left && right <= shell.right && top >= shell.top && bottom <= shell.bottom;
-        }), "the ash-covered cube loads and fits in the ash explanation");
+        }), "the ash-covered flat charcoal loads and fits in the ash explanation");
       } else assert.equal(await example.count(), 0, "the example is shown only with the ash explanation");
     }
     assert.equal(await page.evaluate(() => document.querySelectorAll(".vtc-coal").length), 3, "unburnt coals sit on the stove before the game's coals");
@@ -2243,9 +2243,9 @@ await suite("look_vertical", async (check) => {
       now: document.querySelector('[data-test="vt-craft-steps"] li.now')?.dataset.step, coach: document.querySelector(".vtc-say-text").textContent,
     }));
     assert(first.shell > 0 && first.shell === first.live, `one coal per coal of the game ${JSON.stringify(first)}`);
-    assert(first.stove.endsWith("img/ui/vertical-craft/ui-stove-zoom.webp") && first.hero.endsWith("img/ui/vertical-craft/craft-coal-hajime.webp"), JSON.stringify(first));
+    assert(first.stove.endsWith("img/ui/vertical-craft/ui-stove-zoom.webp") && first.hero.endsWith("img/sprites/characters/hajime/chr_hajime_normal.webp"), JSON.stringify(first));
     assert.equal(first.now, "heat");
-    assert.equal(first.coach, "縁が光ったら取れ");
+    assert.equal(first.coach, "ふちが光ったら取れ");
     // 炭が焼けていく（外枠の炭の焼け具合は本編の炭と同じ）
     await page.waitForFunction(() => document.querySelector("#screen .heat")?.getAttribute("aria-busy") === "false", null, { timeout: 15000 });
     const { ready, gap } = await page.evaluate(async () => {

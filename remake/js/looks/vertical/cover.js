@@ -104,7 +104,7 @@ function nameHtml(node) {
   for (const part of node?.childNodes || []) {
     if (part.nodeType !== Node.ELEMENT_NODE) { out.append(part.textContent); continue; }
     if (part.classList.contains("ci-name-gap")) { out.append(el("i.vt-cv-gap")); continue; }
-    if (part.dataset.ruby) { out.append(el("ruby", [part.textContent, el("rt", { text: part.dataset.ruby })])); continue; }
+    if (part.dataset.ruby) { out.append(el("ruby", [part.textContent, el("rt", [el("span", { text: part.dataset.ruby })])])); continue; }
     out.append(part.textContent);
   }
   return out;
