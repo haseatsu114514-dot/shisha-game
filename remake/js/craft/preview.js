@@ -1,6 +1,7 @@
 // 本編と同じ工程を、保存済みのゲームを読み書きせず試す入口。
 // ?step= pack（既定）/holes/heat/water/steam/pull/care/full。full は機材選びから調整2回目までの通しの一台（CRN・P0）。
 // ?mode=rehearsal|tournament で場面（ランク・ライバルの小窓の出方）を切り替える（既定はリハーサル。pack〜heat・water は従来どおりレッスン）。
+// ?step=steam&chapter=1〜5 で章ごとの弾幕を、&attack=1 で習得済みのアタックを試せる。
 import { loadAll } from "../core/data.js";
 import { newGame, state } from "../core/state.js";
 import { CRAFT_VERSIONS, craftVersionFrom } from "../core/craft-version.js";
@@ -16,6 +17,7 @@ import { stepWater } from "./water-view.js";
 import { runHoles, HOLES_TUNING } from "./holes.js";
 import { runHeat } from "./heat.js";
 import { runSteamDodge, STEAM_TUNING } from "./steam.js";
+import { ATTACK_UNLOCK } from "./attack-training.js";
 import { runPull, runCare, PULL_TUNING } from "./pull.js";
 import { HEAT_TUNING } from "./heat_logic.js";
 import { finalize } from "./score.js";
@@ -93,6 +95,11 @@ export async function boot() {
   state.flavorStock = { double_apple: 50, mint: 50, blueberry: 50, lemon: 50 };
   state.flavors = ["double_apple", "mint", "blueberry", "lemon"];
   const cs = step === "care" ? newCarePracticeSession() : newSession(mode);
+  if (step === "steam") {
+    const chapter = Number(query.get("chapter"));
+    if (Number.isInteger(chapter) && chapter >= 1 && chapter <= 5) cs.chapter = chapter;
+    if (query.get("attack") === "1") state.flags[ATTACK_UNLOCK] = true;
+  }
   cs.craftVersion = previewVersion();
   if (mode === "tournament" && cs.craftVersion === "sakurai") cs.voteStyle = "sakurai";
   cs.preview = true; // 試遊中のデモ既読は保存データへ書かない。

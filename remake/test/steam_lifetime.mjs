@@ -201,12 +201,13 @@ test('M-S7 and K21 grant calm before the dodge runs', async () => {
 });
 
 for (const [craft, stage, table, level, pressure] of [
-  [{ mode: 'tournament', chapter: 1, heat: { score: 85 } }, 'local', 'calm', 'steady', 0],
+  [{ mode: 'tournament', chapter: 1, heat: { score: 85 } }, 'local', 'local', 'steady', 0],
+  [{ mode: 'drill', chapter: 1 }, 'local', 'local', 'steady', 0],
   [{ mode: 'tournament', chapter: 4, heat: { score: 59 } }, 'world', 'whirl', 'unsteady', .3],
   [{ mode: 'tournament', chapter: 4, heat: { score: 59 }, retryAssist: true }, 'world', 'whirl', 'steady', .25],
   [{ mode: 'tournament', chapter: 5, heat: { score: 59 } }, 'exhibition', 'storm', 'unsteady', .35],
   [{ mode: 'rehearsal', chapter: 5 }, 'exhibition', 'storm', 'steady', 0],
-  [{ mode: 'tournament', chapter: 9 }, 'local', 'calm', 'steady', .05],
+  [{ mode: 'tournament', chapter: 9 }, 'local', 'local', 'steady', .05],
   [{ mode: 'tournament', chapter: 1, stage: 'national' }, 'national', 'swell', 'steady', .15],
 ]) test(`stage and initial mind reach the presentation before countdown: ${JSON.stringify(craft)}`, async () => {
   const h = await harness({ craft });
