@@ -191,9 +191,17 @@
 .vtc-w-surf { fill: none; stroke: #eaf5f4; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
 .vtc-w-band { fill: #7df0b0; opacity: 0.16; transition: opacity 0.2s; } .vtc-water-pic[data-zone="ideal"] .vtc-w-band { opacity: 0.32; }
 .vtc-w-precise { fill: #ffd37860; stroke: #ffdb8d; stroke-width: 3; stroke-dasharray: 12 8; }
+.vtc-w-target { fill: none; stroke: #ffdc8c; stroke-width: 5; filter: drop-shadow(0 1px 2px #130d19); }
+.vtc-w-level { fill: none; stroke: #effcff; stroke-width: 3; stroke-dasharray: 10 9; filter: drop-shadow(0 1px 2px #101923); }
 .vtc-w-line2 { fill: none; stroke: #fff6c8; stroke-width: 6; stroke-dasharray: 18 10; filter: drop-shadow(0 0 2px #0b0812) drop-shadow(0 0 5px #0b0812); }
-.vtc-water-pic[data-zone="ideal"] .vtc-w-line2 { stroke: #7df0b0; }
+.vtc-water-pic:is([data-zone="ideal"], [data-zone="precise"]) .vtc-w-line2 { stroke: #7df0b0; }
+.vtc-water-pic[data-zone="precise"] :is(.vtc-w-target, .vtc-w-level) { stroke: #b3ffd7; }
 .vtc-w-mark rect { fill: #120c1de6; stroke: #fff; stroke-width: 3; } .vtc-w-mark text { fill: #fff; font-size: 30px; font-weight: 800; text-anchor: middle; }
+.vtc-water-pic[data-zone="precise"] .vtc-w-mark rect { fill: #143a2a; stroke: #adf6c8; }
+.vtc-water-pic[data-zone="precise"] .vtc-w-mark text { fill: #caffde; }
+.vtc-water-loss { position: absolute; z-index: 2; right: calc(1.15 * var(--u)); bottom: calc(10.2 * var(--u)); padding: .28em .57em;
+  border: 1px solid #ffab846e; border-radius: 1em; background: #201627eb; color: #ffc3a2; font-size: max(11px, calc(1.3 * var(--u))); font-weight: 700; }
+.vtc-water-loss[hidden] { display: none; }
 .vtc-w-stream { opacity: 0.8; filter: drop-shadow(0 0 3px #c7d9dea6); } .vtc-w-stream.in { opacity: 1; }
 .vtc-w-spill { fill: #d5e4e7; opacity: 0.74; filter: drop-shadow(0 0 3px #c7d9dea6); }
 .vtc-w-bubbles circle { fill: #ffffff26; stroke: #e8fbff; stroke-width: 1.6; }
