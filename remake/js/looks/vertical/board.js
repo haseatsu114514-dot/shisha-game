@@ -29,8 +29,8 @@ const CELL = 5.6, EDGE = 0.95;
 const PLANE_W = (GRID.w * 2 + EDGE * 2) * CELL, PLANE_H = (GRID.h + EDGE * 2) * CELL;
 const hubXY = (board) => HUB_AT[board].split(",").map(Number);
 const planeXY = (board, gx, gy) => { const [hx, hy] = hubXY(board); return [(gx + hx + GRID.w + EDGE) * CELL, (gy + hy + GRID.h + EDGE) * CELL]; };
-// 盤の見える大きさ: ふだんは NEAR（横に5マスほど）。指でつまむと ZOOM_MAX まで寄れる
-const NEAR = 1.36, ZOOM_MAX = 1.9;
+// 盤の見える大きさ: 初期表示は横に約6マス分。ピンチでさらに寄れる。
+const DEFAULT_ZOOM = 1.16, ZOOM_MAX = 1.9;
 const HEADING = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
 /** その盤で、はじめにカーソルを置くマス: 紋のすぐ上（無ければ紋の隣）。 */
 const startNode = (board) => { const sides = boardNodes(board).filter((n) => n.links.includes(HUB)); return (sides.find((n) => n.gx === 0 && n.gy === -1) || sides[0])?.id || null; };
@@ -367,7 +367,7 @@ export function createBoardScene(frame) {
     const node = NODE_BY_ID[id], [w, h] = viewSize();
     if (!node || !w) return;
     const [x, y] = planeXY(node.board, node.gx, node.gy);
-    const s = overview || !cam || cam.s < 1 ? NEAR : cam.s;
+    const s = overview || !cam || cam.s < 1 ? DEFAULT_ZOOM : cam.s;
     overview = false;
     setCam({ s, x: w / 2 - x * s, y: h / 2 - y * s }, animate);
   }
