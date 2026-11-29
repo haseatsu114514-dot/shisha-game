@@ -37,7 +37,7 @@ export const heatView = {
   // （コンロの絵は画面の幅より広いので、抜くのは炭）。ほかの文（チュートリアル以外の「？」の炭の取り方など）は、コンロの炭を指す
   tutorial: ({ text, lines }) => text === HEAT_HELP ? [
     { target: "hero", say: "炭の全面に火を入れる工程だ" }, // 本編の文のまま
-    { target: "coal", say: "白っぽい灰をかぶれば、火が通った証拠だ" },
+    { target: "coal", say: "見本みたいに白っぽい灰をかぶれば、火が通った証拠だ", image: TUTORIAL_STEP_HELP.heat.image },
     { target: "coals", say: "縁が光ったら押して取れ。三つとも焼くぞ" },
   ] : lines.map((say) => ({ target: "coals", say })),
   create() {

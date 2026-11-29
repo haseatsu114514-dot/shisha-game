@@ -388,6 +388,7 @@ export function stepPanel(id, titleText, hintText = "", { brief = STEP_BRIEFS[id
   b.title.textContent = titleText;
   b.hint.textContent = lesson?.brief || brief;
   b.guide.root.querySelector(".bench-demo-link")?.remove();
+  b.guide.root.querySelector(".bench-guide-image")?.remove();
   b.guide.root.querySelector(".bench-guide-extra")?.remove(); // 前の工程が「?」へ足した補足（詰め方の一覧など）
   if (demoFor(lessonStep, b.root.dataset.craftVersion)) {
     const link = el("button.bench-demo-link", { type: "button", text: "お手本を見る" });
@@ -400,6 +401,7 @@ export function stepPanel(id, titleText, hintText = "", { brief = STEP_BRIEFS[id
   b.guide.root.open = false;
   b.guide.root.hidden = !hintText && !lesson;
   b.guide.note.textContent = lesson?.detail || hintText;
+  if (lesson?.image) b.guide.note.after(el("img.bench-guide-image", lesson.image));
   b.phaseProgress.update(id === "care" && b.cs.careRound ? `care${b.cs.careRound}` : id, titleText, lessonStep);
   // 短い操作案内は、隠れている見出しではなく既存のスミさんの欄へ。
   // 蒸らし弾幕中は従来どおり無言とし、説明は「?」で読み返せる。

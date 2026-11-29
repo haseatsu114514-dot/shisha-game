@@ -1980,12 +1980,23 @@ await suite("look_vertical", async (check) => {
     const heatLive = await page.evaluate(() => document.querySelector("#screen .bench .bench-guide-tip > p").textContent);
     const heatSpots = [
       { target: ".vtc-coal-hero", say: "炭の全面に火を入れる工程だ", live: heatLive },
-      { target: t("vt-heat-coal-0"), say: "白っぽい灰をかぶれば、火が通った証拠だ", live: heatLive },
+      { target: t("vt-heat-coal-0"), say: "見本みたいに白っぽい灰をかぶれば、火が通った証拠だ", live: heatLive },
       { target: ".vtc-coal", say: "縁が光ったら押して取れ。三つとも焼くぞ", last: true },
     ];
+    const example = page.locator(".vtc-tut-example img");
     for (const [i, spot] of heatSpots.entries()) {
       if (i) await nextSpot(page);
       await expectSpot(page, { index: i + 1, count: heatSpots.length, ...spot });
+      if (i === 1) {
+        await example.waitFor();
+        assert(await example.evaluate(async (img) => {
+          await img.decode();
+          const { left, right, top, bottom } = img.getBoundingClientRect();
+          const shell = img.closest(".vtc-tut").getBoundingClientRect();
+          return img.currentSrc.endsWith("/heat_cube_tutorial.webp") &&
+            left >= shell.left && right <= shell.right && top >= shell.top && bottom <= shell.bottom;
+        }), "the ash-covered cube loads and fits in the ash explanation");
+      } else assert.equal(await example.count(), 0, "the example is shown only with the ash explanation");
     }
     assert.equal(await page.evaluate(() => document.querySelectorAll(".vtc-coal").length), 3, "unburnt coals sit on the stove before the game's coals");
     // 入力にかかる実時間と、取り頃の判定に使う時間を分ける。

@@ -132,6 +132,7 @@
 .bench-guide summary { width: 34px; height: 34px; color: #bcb4a8; background: #ffffff08; border: 1px solid #ffffff1a; font-size: 16px; font-weight: 500; }
 .bench-guide summary:hover { color: #f4eee4; border-color: var(--accent); }
 .bench-guide-tip { top: calc(100% + 12px); right: 0; width: 360px; }
+.bench-guide-image { display: block; width: min(144px, calc(110px / var(--k, 1)), 100%); height: auto; margin: 8px auto; border-radius: 8px; }
 .bench-panel { position: relative; flex: 1; min-height: 0; }
 .bench-demo-link { border: 0; padding: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
 .bench-demo-link:focus-visible, .bench-demo-sheet button:focus-visible { outline: 3px solid #ffe3a7; outline-offset: 3px; }
