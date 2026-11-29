@@ -50,20 +50,28 @@ for (const schema of [8, 9, core.SCHEMA]) for (const evidence of ["none", "insta
 }
 storage.clear();
 
-// BIGの光り方は演出専用。REGは金、専用プレミア役とフリーズは虹。
+// BIGの光り方は演出専用。縦画面で金の点滅と3・3・7拍子は回転開始で知らせる。
 {
-  const { lampPatternFor } = reel.core;
-  const big = { n: 0, role: "big", overlap: null };
-  const counts = { gold: 0, ice: 0, ring: 0, rainbow: 0 };
+  const { lampPatternFor, announcesBeforeStop } = reel.core;
+  const big = { n: 0, role: "big", overlap: null, variant: "after" };
+  const counts = { gold: 0, ice: 0, ring: 0, rainbow: 0, blink: 0, rhythm: 0 };
   for (let seed = 1; seed <= 4096; seed++) {
     const pattern = lampPatternFor(big, seed);
     assert(Object.hasOwn(counts, pattern));
     counts[pattern] += 1;
-    assert.equal(lampPatternFor({ ...big, role: "cherry", overlap: "big" }, seed), pattern);
+    assert.equal(announcesBeforeStop(big, seed, true), pattern === "blink" || pattern === "rhythm");
+    assert.equal(announcesBeforeStop(big, seed, false), false);
+    assert.equal(announcesBeforeStop({ ...big, variant: "before" }, seed, true), true);
+    for (const result of [{ ...big, role: "cherry", overlap: "big" }, { ...big, cued: "red" }]) {
+      const postPattern = lampPatternFor(result, seed);
+      assert(["gold", "ice", "ring", "rainbow"].includes(postPattern));
+      assert.equal(postPattern === "gold", pattern === "gold", "重複や文字色予告付きでもプレミア率は同じ");
+      assert.equal(announcesBeforeStop(result, seed, true), false);
+    }
     assert.equal(lampPatternFor({ ...big, role: "reg" }, seed), "gold");
   }
   assert(counts.gold > 0.77 * 4096 && counts.gold < 0.83 * 4096);
-  assert(counts.ice > 0 && counts.ring > 0 && counts.rainbow > 0);
+  for (const [pattern, count] of Object.entries(counts)) assert(count > 0, `${pattern} が抽選される`);
   for (const role of ["rare", "freeze"]) assert.equal(lampPatternFor({ ...big, role }, 1), "rainbow");
 }
 

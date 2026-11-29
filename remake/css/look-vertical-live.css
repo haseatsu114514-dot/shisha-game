@@ -68,53 +68,77 @@
 #stage[data-portrait-scene="reel"] .lever-pull .rw-lever-arm { animation-name: rw-lever-portrait; }
 @keyframes rw-lever-portrait { 35% { transform: rotate(28deg); } }
 
-/* 通常の告知は金の点灯。プレミアの動きは筐体上部のランプだけに載せる。 */
-#stage[data-portrait-scene="reel"] [data-lamp-pattern].lamp-lit {
+/* 回転初フレームから点灯を反映するため、ランプは場面の判定を待たず縦の見た目でスタイルを当てる。 */
+:root[data-look="vertical"] #stage .reel-night.show:has(.lamp-lit:is([data-lamp-pattern="blink"], [data-lamp-pattern="rhythm"])) {
+  transition-duration: .1s;
+}
+:root[data-look="vertical"] #stage [data-lamp-pattern].lamp-lit {
   --pakki-lamp-core: #fff4bf;
   --pakki-lamp-edge: #c5892a;
   --pakki-lamp-glow: #ffc963;
 }
-#stage[data-portrait-scene="reel"] [data-lamp-pattern="ice"].lamp-lit {
+:root[data-look="vertical"] #stage [data-lamp-pattern="ice"].lamp-lit {
   --pakki-lamp-core: #edfaff;
   --pakki-lamp-edge: #3b9dc4;
   --pakki-lamp-glow: #a5efff;
 }
-#stage[data-portrait-scene="reel"] [data-lamp-pattern="rainbow"].lamp-lit {
+:root[data-look="vertical"] #stage [data-lamp-pattern="rainbow"].lamp-lit {
   --pakki-lamp-core: #fff1f7;
   --pakki-lamp-edge: #a454b2;
   --pakki-lamp-glow: #e7aaff;
 }
-#stage[data-portrait-scene="reel"] [data-lamp-pattern].lamp-lit .rw-lamp.lit {
+:root[data-look="vertical"] #stage [data-lamp-pattern="blink"].lamp-lit {
+  --pakki-lamp-pulse: vt-pakki-lamp-blink .76s ease-in-out var(--pakki-lamp-delay, 0s) infinite;
+}
+:root[data-look="vertical"] #stage [data-lamp-pattern="rhythm"].lamp-lit {
+  --pakki-lamp-pulse: vt-pakki-lamp-337 5.4s ease-in-out var(--pakki-lamp-delay, 0s) both;
+}
+:root[data-look="vertical"] #stage [data-lamp-pattern].lamp-lit .rw-lamp.lit {
   border-color: var(--pakki-lamp-core);
   background: radial-gradient(circle at 37% 31%, var(--pakki-lamp-core), var(--pakki-lamp-edge) 78%);
   box-shadow: 0 0 13px var(--pakki-lamp-glow);
 }
-#stage[data-portrait-scene="reel"] [data-lamp-pattern].lamp-lit .rw-lamp.lit::before,
-#stage[data-portrait-scene="reel"] [data-lamp-pattern].lamp-lit .rw-lamp.lit::after {
+:root[data-look="vertical"] #stage [data-lamp-pattern].lamp-lit .rw-lamp.lit::before {
+  background: radial-gradient(circle at 37% 31%, #fffbee, var(--pakki-lamp-glow) 78%);
+  animation: var(--pakki-lamp-pulse, none);
+  opacity: 0;
+}
+:root[data-look="vertical"] #stage [data-lamp-pattern].lamp-lit .rw-lamp.lit::after {
   animation: none;
   opacity: 0;
 }
-#stage[data-portrait-scene="reel"] [data-lamp-pattern].lamp-lit .rw-lamp-wrap::before {
+:root[data-look="vertical"] #stage [data-lamp-pattern].lamp-lit .rw-lamp-wrap::before {
   opacity: .75;
   box-shadow: 0 0 27px var(--pakki-lamp-glow);
-  animation: none;
+  animation: var(--pakki-lamp-pulse, none);
 }
-#stage[data-portrait-scene="reel"] [data-lamp-pattern].lamp-lit .rw-lamp-rays {
+:root[data-look="vertical"] #stage [data-lamp-pattern].lamp-lit .rw-lamp-rays {
   background: repeating-conic-gradient(var(--pakki-lamp-glow) 0deg 7deg, transparent 7deg 30deg);
   opacity: .78;
-  animation: none;
+  animation: var(--pakki-lamp-pulse, none);
 }
-#stage[data-portrait-scene="reel"] [data-lamp-pattern="ring"].lamp-lit .rw-lamp-rays {
+:root[data-look="vertical"] #stage [data-lamp-pattern="ring"].lamp-lit .rw-lamp-rays {
   background: conic-gradient(from 0deg, #ffe7a7, transparent 24% 51%, #fff4c8 91%, #ffe7a7);
   animation: vt-pakki-lamp-ring .7s ease-out both;
 }
-#stage[data-portrait-scene="reel"] [data-lamp-pattern="rainbow"].lamp-lit .rw-lamp-rays {
+:root[data-look="vertical"] #stage [data-lamp-pattern="rainbow"].lamp-lit .rw-lamp-rays {
   background: conic-gradient(#ff86c9, #ffd174, #a4f2cb, #91d2ff, #c4a7ff, #ff86c9);
   animation: rw-rays 1.2s linear infinite;
 }
 @keyframes vt-pakki-lamp-ring {
   from { transform: rotate(-70deg) scale(.76); }
   to { transform: rotate(288deg) scale(1.1); }
+}
+@keyframes vt-pakki-lamp-blink {
+  0%, 25%, 100% { opacity: .98; }
+  50%, 75% { opacity: .12; }
+}
+/* 回転開始の点灯から0.36秒刻みで3回、1拍休み、3回、1拍休み、7回。 */
+@keyframes vt-pakki-lamp-337 {
+  0%, 2.222%, 6.667%, 13.333%, 26.667%, 33.333%, 40%,
+  53.333%, 60%, 66.667%, 73.333%, 80%, 86.667%, 93.333% { opacity: .98; }
+  4.444%, 10%, 16.667%, 23.333%, 30%, 36.667%, 43.333%, 50%,
+  56.667%, 63.333%, 70%, 76.667%, 83.333%, 90%, 96.667%, 100% { opacity: .12; }
 }
 
 /* 縦の揃え演出。最後の停止で電飾と紙吹雪を広げ、その下に獲得EXPを出す。 */
@@ -264,7 +288,7 @@
 #stage[data-portrait-scene="reel"] .rc-exp-count {
   display: flex;
   align-items: baseline;
-  gap: 12px;
+  gap: 15px;
   padding: 7px 23px;
   border: 3px solid var(--bonus-accent);
   border-radius: 18px;
@@ -275,8 +299,8 @@
   font-weight: 800;
   animation: vt-reel-exp-count .42s cubic-bezier(.19, 1.48, .46, 1) .52s both;
 }
-#stage[data-portrait-scene="reel"] .rc-exp-count span { font-size: 25px; letter-spacing: .08em; }
-#stage[data-portrait-scene="reel"] .rc-exp-count strong { font-size: 46px; font-variant-numeric: tabular-nums; }
+#stage[data-portrait-scene="reel"] .rc-exp-count span { font-size: 32px; letter-spacing: .08em; }
+#stage[data-portrait-scene="reel"] .rc-exp-count strong { font-size: 56px; font-variant-numeric: tabular-nums; }
 #stage[data-portrait-scene="reel"] .rc-exp-stars {
   position: absolute;
   left: 50%;
@@ -365,7 +389,9 @@
   }
   #stage[data-portrait-scene="reel"] .rc-exp-count,
   #stage[data-portrait-scene="reel"] .rc-board.done .rc-label,
-  #stage[data-portrait-scene="reel"] [data-lamp-pattern].lamp-lit .rw-lamp-rays,
+  :root[data-look="vertical"] #stage [data-lamp-pattern].lamp-lit .rw-lamp-rays,
+  :root[data-look="vertical"] #stage [data-lamp-pattern].lamp-lit .rw-lamp-wrap::before,
+  :root[data-look="vertical"] #stage [data-lamp-pattern].lamp-lit .rw-lamp.lit::before,
   #stage[data-portrait-scene="reel"] .reel-widget:has(.rw-bubble.show:is(.bell-hit, .cherry-hit))::before {
     animation: none;
   }
