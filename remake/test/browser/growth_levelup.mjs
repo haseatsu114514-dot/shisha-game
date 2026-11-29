@@ -846,14 +846,11 @@ await suite("growth-levelup", async (runCheck) => {
       await assertFits(page, t("kannon-hidane"));
       assert.equal(await page.locator(t("hud-status")).count(), 0);
       await tap(t("hud-menu"));
-      assert.match(await page.locator(t("menu-board")).innerText(), /火種 2/);
-      await tap(t("menu-board"));
-      await page.locator(`${t("growth-board")}[data-mode="view"][data-art]`).waitFor();
-      assert.equal(await page.locator(t("board-light")).count(), 0);
-      await tap('.gb-node[data-status="available"]');
-      assert.equal(await page.locator(t("board-light")).count(), 0);
-      await tap(t("board-close"));
-      await page.locator(t("growth-board")).waitFor({ state: "detached" });
+      assert.equal(await page.locator(t("menu-board")).count(), 0);
+      await tap(t("menu-board-body"));
+      assert.equal(await page.locator(t("growth-board")).count(), 0);
+      await tap(t("menu-close"));
+      await page.locator(".dmenu").waitFor({ state: "detached" });
       assert.equal(await page.evaluate(() => __remake.state.growth.hidane.any), 2); // レベル1つで火種2つ（SBD60）
       assert.equal(await page.evaluate(() => window.entryMenu), 1);
       await tap(t("pin-kannon")); await tap(t("map-go"));
@@ -897,7 +894,7 @@ await suite("growth-levelup", async (runCheck) => {
       assert.equal(saved.reel, await page.evaluate(() => window.entryReel));
       assert.equal(await page.evaluate(async () => (await import("./js/core/stats.js")).maxStamina()), maximum);
       await tap(t("hud-menu"));
-      assert.equal(await page.locator(t("menu-board")).innerText(), "心得の盤を開く");
+      assert.equal(await page.locator(t("menu-board")).count(), 0);
       await tap(t("menu-close"));
       await page.locator(".dmenu").waitFor({ state: "detached" });
       assert.equal(await page.evaluate(() => window.entryMenu), 2);

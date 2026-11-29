@@ -42,7 +42,7 @@ export function chapterBoardCards(notice) {
     ? { kind: "info", badge: "盤", top: "NEW SKILL", main: `盤に新しいスキルが${notice.skills.length}つ`, sub: notice.skills.map(k => k.name).join("・"), fx: where }
     : { kind: "info", badge: "盤", top: "BOARD", main: "心得の盤の結界が解けた", sub: "新しい道の先まで灯せる", fx: where });
   if (notice.respec) cards.push({ kind: "info", badge: "盤", top: "REBUILD", main: "今なら盤を組み直せる",
-    sub: "最初の自由行動か、日付が変わるまで", fx: "灯した火種が戻る（授業はそのまま）。メニューの盤から" });
+    sub: "最初の自由行動か、日付が変わるまで", fx: "灯した火種が戻る（授業はそのまま）。内省の場所で盤を開く" });
   return cards;
 }
 

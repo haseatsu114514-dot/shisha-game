@@ -38,14 +38,14 @@ await suite("lover-milestones", async check => {
       ui.showScreen("map", document.createElement("div")); hud.initHud({}); hud.showHud(true);
       await M.romance.playLoverMilestone("rio");
       return { before, after: s.stats, xp: s.growth.xp, level: s.growth.level, hidane: growth.hidaneTotal(),
-        menu: growth.growthMenuItems(), board: await growth.openGrowthBoard(), night: growth.settleGrowth() };
+        board: await growth.openGrowthBoard(), night: growth.settleGrowth() };
     });
     await page.waitForTimeout(750); // 獲得通知の集約時間（700ms）を過ぎても数値トーストは出ない。
     const notice = page.locator(".toast").filter({ hasText: /EXP\s*[+＋]\s*\d+/i });
     assert.equal(await notice.count(), 0);
     assert.deepEqual(result.after, result.before); assert.equal(result.xp, 25);
     assert.equal(result.level, 1); assert.equal(result.hidane, 0);
-    assert.deepEqual(result.menu, []); assert.equal(result.board, null); assert.equal(result.night, null);
+    assert.equal(result.board, null); assert.equal(result.night, null);
     assert.equal(await page.locator('[data-test="hud-exp"]').isVisible(), false);
     assert.equal(await page.locator('[data-test="hud-hidane"]').isVisible(), false);
     assert.equal(await page.locator(".gain-card.stat").count(), 0);

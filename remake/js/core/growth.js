@@ -762,22 +762,16 @@ export async function reflectAtSpot(spotId, options) {
   return state === owner && visitKannondo(options);
 }
 
-/** メニューの「心得の盤」。成長盤モードでだけ出す。 */
-export const growthMenuItems = () => growthEnabled()
-  ? [{ label: hidaneTotal(growthView()) ? `心得の盤（火種 ${hidaneTotal(growthView())}）` : "心得の盤", value: "board", test: "menu-board" }] : [];
-
 /**
  * 盤の画面を開き、閉じるまで待つ。大会の当日は開かない。
- * 内省の現地か、観音堂の導入が済んだ日常の地図（fromMenu）から灯せる。
+ * 内省の場所から開いた時だけ灯せる。
  */
-export async function openGrowthBoard({ place = null, onExit = null, fromMenu = false, lessonVisit = null } = {}) {
+export async function openGrowthBoard({ place = null, onExit = null } = {}) {
   if (!growthEnabled() || !state || state.phase === "tournament") return null;
   const owner = state;
   const { openBoard } = await import("../daily/growth-board-screen.js");
   if (state !== owner || !growthEnabled()) return null;
-  const introduced = owner.flags._kannon_growth_intro_done || owner.growth?.nodes?.length > 0;
-  const menuLight = fromMenu && owner.phase === "daily" && owner.slot < 2 && introduced;
-  return openBoard({ place: menuLight ? "menu" : place, onExit, lessonVisit });
+  return openBoard({ place, onExit });
 }
 
 // ---------------------------------------------------------------- ゲージ（6.1a）

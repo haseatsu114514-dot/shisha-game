@@ -21,8 +21,6 @@ import { portraitInfo } from "../core/data.js";
 import { fortuneToday } from "./fortune.js";
 import { spotVisible, spotAvailability, freeGuide as isFreeGuide } from "./spot-access.js";
 import { spotPeople } from "./spot-people.js";
-import { rioUnavailable } from "./spot-hours.js";
-import { tsumugiAtTonari } from "./tsumugi-schedule.js";
 import { hasStoreLogo, storeLogo } from "../core/store-logos.js";
 import { newlyRevealedSpots, startSpotReveal, spotRevealNotice } from "./map-reveals.js";
 import { createMapFacilityIcon, hasFacilityIcon, FACILITY_SHEET } from "./facility-icons.js";
@@ -75,8 +73,6 @@ const firstFreeDay = () => state.chapter === 1 && state.day <= 2;
 
 let interrupt = null;
 let warmImage = null;
-let lessonMap = null;
-export const activeMapLessons = () => lessonMap?.active() ? lessonMap : null;
 
 function timeTag(s) {
   if (s.boardOnly) return "盤は時間消費なし";
@@ -697,44 +693,6 @@ function openMap({ notice = "", reminder = "", eventPin = null, eventPinLabel = 
       info,
     ]);
     if (region) root.dataset.region = region.id;
-    const findPin = id => [...pins.children].find(pin => pin.dataset.spot === id);
-    lessonMap = {
-      active: () => state === owner && root.isConnected && !root.classList.contains("done"),
-      visit(who) {
-        const candidates = mapSpots().filter(s => (spotTeachers(s).includes(who) || who === "hiyori" && ["rival", "shop", "samechan"].includes(s.kind)
-          && spotPeople(s, { visitBlock }).some(p => p.id === who)) && spotVisible(s))
-          .map(s => {
-            const av = availability(s);
-            let why = av.ok ? "" : av.why;
-            if (!why && s.kind === "tonari") {
-              if (who === "sumi" && state.visitedDay.tonari_baito === state.day) why = "今日のシフトはもう終わった";
-              if (who === "tsumugi") why = !tsumugiAtTonari(state) ? "つむぎは今は店にいない" : state.visitedDay.tonari_customer === state.day ? "今日はもう客席を利用した" : "";
-            }
-            if (!why && s.id === "shop" && who === "rio") why = rioUnavailable(state);
-            const route = s.kind === "tonari" ? who === "sumi" ? "（シフト後）" : who === "tsumugi" ? "（客席）" : "" : "";
-            return { name: s.label + route, why, focus: () => {
-              const pin = findPin(s.id);
-              const target = mapSpots().find(spot => spot.id === s.id);
-              if (pin && target) { select(target, pin); pin.focus(); }
-            } };
-          });
-        return candidates.find(candidate => !candidate.why) || candidates[0] || null;
-      },
-      refresh() {
-        if (!this.active() || revealing) return;
-        const id = selected?.id;
-        const focused = id && document.activeElement === findPin(id);
-        renderPins();
-        if (!id) return;
-        const spot = mapSpots().find(s => s.id === id);
-        const pin = findPin(id);
-        if (!spot || !pin) { selected = null; idleInfo(); return; }
-        selected = spot;
-        pin.classList.add("sel");
-        renderInfo(spot);
-        if (focused) pin.focus();
-      },
-    };
     renderPins();
     showScreen("map", root);
     recoverBackdrop(initialUrl, initialBackdrop);
