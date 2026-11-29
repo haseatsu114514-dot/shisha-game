@@ -133,7 +133,7 @@ try {
     const noBonus = before === JSON.stringify(core.state);
     await read("ch1_adam_first");
     const four = relationships.relationshipReflectionLines();
-    const night = await read("ch1_day7_last_night", [2]);
+    const night = await read("ch1_day7_last_night", [1, 0]);
     core.saveToSlot("suien_remake_slot2");
     return { third, three, four, night, noBonus, saved: core.state.relationshipMemories.slice() };
   });

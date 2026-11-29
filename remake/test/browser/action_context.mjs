@@ -160,7 +160,9 @@ await suite('action-context', async check => {
       await page.evaluate(async index => {
         await C.story.playTsumugiStory(13);
         Object.assign(C.core.state.flags, { _ev_rehearsal: true, _home_tonight: true });
-        C.vn.vnTest.choose = () => index; C.trace = []; C.lines = []; C.start();
+        C.vn.vnTest.choose = (id, labels) => id !== "ch1_day7_last_night" ? index
+          : labels[0] === "練習する" ? Math.floor(index / 2) : index % 2;
+        C.trace = []; C.lines = []; C.start();
       }, index);
       const r = await nextMorning(page, 13);
       assert.equal(r.flags._last_night, branch);
