@@ -6,7 +6,7 @@ import { DB } from "../js/core/data.js";
 import { temperatureBands, IDEAL, OPTIMAL, visualTemperature, isIdealTemperature, isOptimalTemperature,
   temperatureAfterSteam, pullResult, DANGER_TEMP, BURST_TEMP, COLD_OUT, isBurnt, isColdOut } from "../js/craft/conditions.js";
 import { thermalBand, envAt } from "../js/craft/thermal.js";
-import { temperatureFitness, makerMixProfile, isRainbowTemperature, BAND_TIGHTNESS } from "../js/craft/temperature-model.js";
+import { temperatureFitness, makerMixProfile, isRainbowTemperature, nearRainbowSide, BAND_TIGHTNESS } from "../js/craft/temperature-model.js";
 
 const flavors = JSON.parse(fs.readFileSync(new URL("../../data/flavors.json", import.meta.url))).flavors;
 DB.flavorById = Object.fromEntries(flavors.map(f => [f.id, f]));
@@ -65,6 +65,13 @@ console.log("[mix temperature] PASS: empty/legacy saves, unknown or invalid heat
 let boundaryCases = 0;
 for (const flavor of flavors) {
   const bands = temperatureBands({ mix: { [flavor.id]: 12 } });
+  const [low, high] = bands.nearRainbow;
+  const [rainbowLow, rainbowHigh] = bands.rainbow;
+  assert(bands.ideal[0] < low && low < rainbowLow && rainbowHigh < high && high < bands.ideal[1], flavor.id);
+  for (const [temp, side] of [[low - 1e-7, ""], [low, "low"], [rainbowLow - 1e-7, "low"], [rainbowLow, ""],
+    [rainbowHigh, ""], [rainbowHigh + 1e-7, "high"], [high, "high"], [high + 1e-7, ""]]) {
+    assert.equal(nearRainbowSide(temp, bands), side, `${flavor.id} ${temp}`);
+  }
   for (const [name, band, check] of [["ideal", bands.ideal, isIdealTemperature], ["optimal", bands.optimal, isOptimalTemperature]]) {
     for (const [temp, expected] of [[band[0] - 1e-7, false], [band[0], true], [band[0] + 1e-7, true],
       [band[1] - 1e-7, true], [band[1], true], [band[1] + 1e-7, false]]) {

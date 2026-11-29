@@ -101,11 +101,19 @@ function computeBands(cs, entries, damage, flavorById) {
   const rainbowBase = halfOptimal + (halfIdeal - halfOptimal) * spread;
   const rainbowCenter = center + rainbowBase * .20;
   const halfRainbow = rainbowBase * RAINBOW_WIDTH_FACTOR;
+  const rainbow = [rainbowCenter - halfRainbow, rainbowCenter + halfRainbow];
+  // 虹に近い適温。葉や機材で帯が変わっても、両側に緑が残る幅に抑える。
+  const nearWidth = halfRainbow * .8;
+  const nearRainbow = [
+    rainbow[0] - Math.min(nearWidth, (rainbow[0] - (center - halfIdeal)) / 2),
+    rainbow[1] + Math.min(nearWidth, (center + halfIdeal - rainbow[1]) / 2),
+  ];
   return Object.freeze({
     t, center, selected: entries.length > 0, makerWidth, equipWidth, totalWidthScale, expressionWeight, damageScale,
     ideal: Object.freeze([center - halfIdeal, center + halfIdeal]),
     optimal: Object.freeze([center - halfOptimal, center + halfOptimal]),
-    rainbow: Object.freeze([rainbowCenter - halfRainbow, rainbowCenter + halfRainbow]),
+    rainbow: Object.freeze(rainbow),
+    nearRainbow: Object.freeze(nearRainbow),
   });
 }
 
@@ -113,6 +121,13 @@ export const isIdealTemperature = (temp, bands = temperatureBands()) => temp >= 
 export const isOptimalTemperature = (temp, bands = temperatureBands()) => temp >= bands.optimal[0] && temp <= bands.optimal[1];
 /** 温度計・背景の虹の範囲にあるか（表示用。採点は isOptimalTemperature / temperatureFitness）。 */
 export const isRainbowTemperature = (temp, bands = temperatureBands()) => temp >= bands.rainbow[0] && temp <= bands.rainbow[1];
+
+export function nearRainbowSide(temp, bands = temperatureBands()) {
+  if (temp >= DANGER_TEMP) return "";
+  if (temp >= bands.nearRainbow[0] && temp < bands.rainbow[0]) return "low";
+  if (temp > bands.rainbow[1] && temp <= bands.nearRainbow[1]) return "high";
+  return "";
+}
 
 /** 帯の全境界と中心を共有帯へ写す。危険.90以降は絶対値のまま。 */
 export function visualTemperature(at, bands = temperatureBands()) {
