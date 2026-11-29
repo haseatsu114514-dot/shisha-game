@@ -139,7 +139,8 @@ export const craftOpen = () => !!viewFor(liveBench());
 
 export function createCraftScene(frame) {
   const bgHost = el("div.vtc-bg");
-  const pic = el("div.vtc-pic", { dataset: { test: "vt-craft-pic" } }, [bgHost]);
+  const lighting = el("div.vtc-rank-light", { hidden: true, "aria-hidden": "true" });
+  const pic = el("div.vtc-pic", { dataset: { test: "vt-craft-pic" } }, [bgHost, lighting]);
   const veil = el("i.vtc-veil", { "aria-hidden": "true" });
   const steps = el("ol.vtc-steps", { "aria-label": "工程", dataset: { test: "vt-craft-steps" } });
   const rankArt = el("img", { alt: "", draggable: "false" });
@@ -250,6 +251,10 @@ export function createCraftScene(frame) {
     const sig = `${!!live}|${grade}|${progress}`;
     if (sig === rankSig) return;
     rankSig = sig;
+    if (grade !== lighting.dataset.grade) {
+      lighting.hidden = !grade;
+      lighting.dataset.grade = grade;
+    }
     rank.hidden = !live;
     rankMeter.hidden = !progress;
     rankMeter.firstElementChild.style.width = progress;

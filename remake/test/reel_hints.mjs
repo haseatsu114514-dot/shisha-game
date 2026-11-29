@@ -50,29 +50,37 @@ for (const schema of [8, 9, core.SCHEMA]) for (const evidence of ["none", "insta
 }
 storage.clear();
 
-// BIGの光り方は演出専用。縦画面で金の点滅と3・3・7拍子は回転開始で知らせる。
+// BIGのおよそ1/4にプレミアを選ぶ。抽選済みの出目や役は変えない。
 {
-  const { lampPatternFor, announcesBeforeStop } = reel.core;
+  const { bigPremiumFor, lampPatternFor, announcesBeforeStop, bonusLine, STRIPS } = reel.core;
   const big = { n: 0, role: "big", overlap: null, variant: "after" };
-  const counts = { gold: 0, ice: 0, ring: 0, rainbow: 0, blink: 0, rhythm: 0 };
+  const counts = { "": 0, ice: 0, ring: 0, rainbow: 0, blink: 0, rhythm: 0, reverse: 0, lock: 0, diagonal: 0 };
   for (let seed = 1; seed <= 4096; seed++) {
-    const pattern = lampPatternFor(big, seed);
+    const pattern = bigPremiumFor(big, seed);
     assert(Object.hasOwn(counts, pattern));
     counts[pattern] += 1;
+    assert.equal(bigPremiumFor({ ...big }, seed), pattern);
     assert.equal(announcesBeforeStop(big, seed, true), pattern === "blink" || pattern === "rhythm");
     assert.equal(announcesBeforeStop(big, seed, false), false);
-    assert.equal(announcesBeforeStop({ ...big, variant: "before" }, seed, true), true);
+    const reelAction = pattern === "reverse" || pattern === "lock";
+    assert.equal(announcesBeforeStop({ ...big, variant: "before" }, seed, true), !reelAction);
+    if (reelAction) assert.equal(lampPatternFor(big, seed), "rainbow");
     for (const result of [{ ...big, role: "cherry", overlap: "big" }, { ...big, cued: "red" }]) {
-      const postPattern = lampPatternFor(result, seed);
-      assert(["gold", "ice", "ring", "rainbow"].includes(postPattern));
-      assert.equal(postPattern === "gold", pattern === "gold", "重複や文字色予告付きでもプレミア率は同じ");
+      const postPattern = bigPremiumFor(result, seed);
+      assert(["", "ice", "ring", "rainbow"].includes(postPattern));
+      assert.equal(!!postPattern, !!pattern, "重複や文字色予告付きでもプレミア率は同じ");
       assert.equal(announcesBeforeStop(result, seed, true), false);
     }
+    assert.equal(bigPremiumFor({ ...big, role: "reg" }, seed), "");
     assert.equal(lampPatternFor({ ...big, role: "reg" }, seed), "gold");
   }
-  assert(counts.gold > 0.77 * 4096 && counts.gold < 0.83 * 4096);
+  assert(counts[""] > 0.72 * 4096 && counts[""] < 0.78 * 4096);
   for (const [pattern, count] of Object.entries(counts)) assert(count > 0, `${pattern} が抽選される`);
   for (const role of ["rare", "freeze"]) assert.equal(lampPatternFor({ ...big, role }, 1), "rainbow");
+  const symbols = (stops, rows) => stops.map((stop, i) => STRIPS[i][(stop + rows[i] + STRIPS[i].length) % STRIPS[i].length]);
+  eq(symbols(bonusLine(true, true), [1, 0, -1]), ["seven", "seven", "seven"], "右上がりの斜め7揃い");
+  eq(symbols(bonusLine(true), [0, 0, 0]), ["seven", "seven", "seven"], "通常BIGの中段7揃い");
+  eq(symbols(bonusLine(false, true), [0, 0, 0]), ["seven", "seven", "bar"], "REGは7・7・BAR");
 }
 
 // 専用リーチ目は実配列の中段位置。見本の n=-1 も有効で、決定的に選べる。

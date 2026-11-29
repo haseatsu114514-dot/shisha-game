@@ -248,19 +248,31 @@ const VARIANTS = [
 const PREMIUM_LAMP_PATTERNS = ["ice", "blink", "ring", "rhythm", "rainbow"];
 const PRE_ANNOUNCE_LAMP_PATTERNS = new Set(["blink", "rhythm"]);
 const POST_ANNOUNCE_LAMP_PATTERNS = PREMIUM_LAMP_PATTERNS.filter((pattern) => !PRE_ANNOUNCE_LAMP_PATTERNS.has(pattern));
+const PREMIUM_REEL_PATTERNS = ["reverse", "lock", "diagonal"];
+const BIG_PREMIUM_CHANCE = 0.25;
+
+function bigPremiumFor(result, seed) {
+  if (result.role !== "big" && result.overlap !== "big") return "";
+  if (result.n < 0) return PREMIUM_REEL_PATTERNS.includes(result.variant) ? result.variant : "";
+  // 役と停止目の乱数は使わない。同じ保留結果ならロードしても同じ演出を選ぶ。
+  const pick = rngFor(seed ^ 0x2f64b9c5, result.n)();
+  if (pick >= BIG_PREMIUM_CHANCE) return "";
+  const patterns = result.cued || result.overlap ? POST_ANNOUNCE_LAMP_PATTERNS : [...PREMIUM_LAMP_PATTERNS, ...PREMIUM_REEL_PATTERNS];
+  return patterns[Math.floor(pick / BIG_PREMIUM_CHANCE * patterns.length)];
+}
 
 function lampPatternFor(result, seed) {
   if (result.role === "rare" || result.role === "freeze") return "rainbow";
-  if (result.n < 0 || (result.role !== "big" && result.overlap !== "big")) return "gold";
-  // 通常BIGの1/5。役と停止目の乱数は使わず、同じ保留結果ならロード後も同じ光り方になる。
-  const pick = rngFor(seed ^ 0x2f64b9c5, result.n)();
-  const patterns = result.cued || result.overlap ? POST_ANNOUNCE_LAMP_PATTERNS : PREMIUM_LAMP_PATTERNS;
-  return patterns[Math.floor(pick * 5 * patterns.length)] ?? "gold";
+  const premium = bigPremiumFor(result, seed);
+  if (premium === "reverse" || premium === "lock") return "rainbow";
+  return PREMIUM_LAMP_PATTERNS.includes(premium) ? premium : "gold";
 }
 
 function announcesBeforeStop(result, seed, portrait) {
   if (result.overlap || (result.role !== "reg" && result.role !== "big")) return false;
-  return result.variant === "before" || (portrait && PRE_ANNOUNCE_LAMP_PATTERNS.has(lampPatternFor(result, seed)));
+  const premium = bigPremiumFor(result, seed);
+  if (premium === "reverse" || premium === "lock") return false;
+  return result.variant === "before" || (portrait && PRE_ANNOUNCE_LAMP_PATTERNS.has(premium));
 }
 
 // リール図柄: seven=赤7 / bar=BAR / bell=ベル / cherry=チェリー / replay=リプレイ(水の青) / smoke=煙（ジャグラーのぶどうの位置）/ pakki=パッキー柄（ピエロの位置）
@@ -462,7 +474,7 @@ export function simulate(n, seed = 1, setting = null) {
   return { spins, exp, pekaRate: spins / pekas, maxGap, dist, cues, setting: reel.setting };
 }
 
-export const core = { mulberry32, rngFor, ROLES, EFFECTS, PEKA, CEILING, STRIPS, SETTINGS, FREEZE_CONTROL, CUE_ORDER, RESCUE, SLUMP, spinSeries, stopsFor, effectiveTable, slumpMult, simulate, settingDraw, cueFor, lampPatternFor, announcesBeforeStop };
+export const core = { mulberry32, rngFor, ROLES, EFFECTS, PEKA, CEILING, STRIPS, SETTINGS, FREEZE_CONTROL, CUE_ORDER, RESCUE, SLUMP, spinSeries, stopsFor, effectiveTable, slumpMult, simulate, settingDraw, cueFor, bigPremiumFor, lampPatternFor, announcesBeforeStop, bonusLine };
 
 // ================================================================ 行動時のコミット
 
@@ -659,8 +671,12 @@ function buildWidget() {
 }
 const strips = () => [...widget.querySelectorAll(".rw-strip")];
 const tyFor = (idx) => -CELL * (idx + LEN - 1);
+function setStop(strip, index) {
+  strip.classList.remove("spinning");
+  strip.style.transform = `translateY(${tyFor(index)}px)`;
+}
 function setStops(stops) {
-  strips().forEach((s, i) => { s.classList.remove("spinning"); s.style.transform = `translateY(${tyFor(stops[i])}px)`; });
+  strips().forEach((strip, i) => setStop(strip, stops[i]));
 }
 const alive = () => !!widget && widget.isConnected;
 
@@ -724,11 +740,12 @@ function pickFresh(pool, key) {
 }
 function lampOn(result) {
   if (!alive()) return;
+  const pattern = lampPatternFor(result, state.reel.seed);
   widget.querySelector(".rw-lamp").classList.add("lit");
   widget.classList.add("lamp-lit", "win-flash");
   widget.classList.remove("warm");
-  widget.classList.toggle("lamp-premium", !!result.premium);
-  widget.dataset.lampPattern = lampPatternFor(result, state.reel.seed);
+  widget.classList.toggle("lamp-premium", pattern === "rainbow");
+  widget.dataset.lampPattern = pattern;
 }
 function lampOff() {
   if (!alive()) return;
@@ -777,7 +794,8 @@ export function mountReel(host, { delay = 500 } = {}) {
         for (const r of items) {
           if (state !== owner || queue[0] !== r) return;
           const bonus = r.overlap || r.role;
-          owner.reel.shown = isPekaRoll(r.role, r.overlap) ? bonusLine(bonus !== "reg") : r.stops;
+          const diagonal = bigPremiumFor(r, owner.reel.seed) === "diagonal";
+          owner.reel.shown = isPekaRoll(r.role, r.overlap) ? bonusLine(bonus !== "reg", diagonal) : r.stops;
           announce(r);
           applyReward(r);
           if (r.applied === false) return;
@@ -861,7 +879,9 @@ async function presentSpin(r, fast) {
   SE.reelLever();
   const ss = strips();
   ss.forEach((s) => { s.style.transform = ""; s.classList.add("spinning"); });
-  if (r.role === "freeze" && !fast) return presentFreeze(r);
+  const premium = bigPremiumFor(r, owner.reel.seed);
+  if (!fast && (r.role === "freeze" || premium === "reverse")) return presentReverse(r, owner, ss);
+  if (!fast && premium === "lock") return presentReelLock(r, owner, ss);
   // 先告知: レバーオンで光ったら、ハズレ目を見せずにこの回転で揃えにいく
   const portrait = document.documentElement.dataset.look === "vertical";
   if (!fast && announcesBeforeStop(r, owner.reel.seed, portrait)) return presentPreAnnounce(r);
@@ -891,8 +911,7 @@ async function presentSpin(r, fast) {
     await sleep(i === 0 ? 0 : gap + (i === 2 ? tensionMs : 0));
     if (!alive()) break;
     const s = ss[i];
-    s.classList.remove("spinning");
-    s.style.transform = `translateY(${tyFor(shownStops[i])}px)`;
+    setStop(s, shownStops[i]);
     s.classList.add("land");
     setTimeout(() => s.classList.remove("land"), 240);
     if (!fast) SE.reelStop();
@@ -1049,25 +1068,58 @@ async function presentPreAnnounce(r) {
   bubble("先ペカッ！", 0);
   await sleep(900);
   if (state !== owner) return;
-  await new Promise((done) => settleBonus({ result: r, done, owner, lampStartedAt }, false, "pre"));
+  await new Promise((done) => settleBonus({ result: r, done, owner, lampStartedAt, mode: "pre" }, false));
+}
+
+async function presentReelLock(r, owner, reels) {
+  const host = widget;
+  const firstStop = el("button.rw-first-stop", { type: "button", text: "第一停止", dataset: { test: "pakki-first-stop" } });
+  bubble("", 0);
+  host.append(firstStop);
+  try {
+    await new Promise((resolve) => {
+      const timer = setTimeout(resolve, 1500);
+      firstStop.addEventListener("click", () => { clearTimeout(timer); resolve(); }, { once: true });
+    });
+  } finally {
+    firstStop.remove();
+  }
+  if (state !== owner) return;
+  const [left, middle] = bonusLine(true);
+  setStop(reels[0], left);
+  SE.reelStop();
+  await sleep(160);
+  if (state !== owner) return;
+  setStop(reels[1], middle);
+  setStop(reels[2], r.stops[2]);
+  state.reel.shown = [left, middle, r.stops[2]];
+  host.classList.add("reels-locked");
+  SE.pugo();
+  bubble("赤7テンパイ……", 0);
+  try {
+    await sleep(1350);
+  } finally {
+    host.classList.remove("reels-locked");
+  }
+  return peka(r, false, "ペカッ！", owner, "locked");
 }
 
 // プカッ（完全告知）。光ったら少し見せてから自動で揃える（タップは早送り）
-function peka(r, fast, line, owner) {
+function peka(r, fast, line, owner, mode = "post") {
   if (state !== owner) return;
   return new Promise((done) => {
     lampOn(r);
     SE.puka();
     bubble(line, 0);
-    const waiting = { result: r, done, owner };
+    const waiting = { result: r, done, owner, mode };
     bonusWait = waiting;
     if (fast) return settleBonus(waiting, true);
     setTimeout(() => { if (bonusWait === waiting) settleBonus(waiting, false); }, 750);
   });
 }
 
-/** ボーナスを揃える。mode: "post"=後告知（もう1回転して揃える）／"pre"=先告知（この回転で揃える） */
-function settleBonus({ result: b, done, owner, lampStartedAt }, fast, mode = "post") {
+/** 後告知・先告知のほか、ロック解除やすでに揃った出目も同じ報酬処理へつなぐ。 */
+function settleBonus({ result: b, done, owner, lampStartedAt, mode = "post" }, fast) {
   bonusWait = null;
   if (state !== owner) { done(); return; }
   const reel = owner.reel, host = widget;
@@ -1110,7 +1162,8 @@ function settleBonus({ result: b, done, owner, lampStartedAt }, fast, mode = "po
       done();
     }
   };
-  const lineUp = bonusLine(isBig);
+  const diagonal = bigPremiumFor(b, reel.seed) === "diagonal";
+  const lineUp = bonusLine(isBig, diagonal);
   if (fast || !alive()) {
     if (alive()) setStops(lineUp);
     state.reel.shown = lineUp;
@@ -1118,14 +1171,16 @@ function settleBonus({ result: b, done, owner, lampStartedAt }, fast, mode = "po
     return finish();
   }
   // 揃え演出が reject しても finish を実行し、done（= 進行の再開）を保証する #1359
-  alignBonus(isBig, lineUp, b, mode, lampPatternFor(b, reel.seed), lampStartedAt).then(finish, (e) => { console.warn("[reel] alignBonus", e); finish(); });
+  alignBonus(isBig, lineUp, b, mode, lampPatternFor(b, reel.seed), lampStartedAt, diagonal).then(finish, (e) => { console.warn("[reel] alignBonus", e); finish(); });
 }
 
 // 左・中は赤7。右リールは「7の真下にBAR」の並びから BIG=7／REG=BAR。
-function bonusLine(isBig) {
+function bonusLine(isBig, diagonal = false) {
   const r = STRIPS[2];
   const s7 = r.findIndex((x, i) => x === "seven" && r[(i + 1) % r.length] === "bar");
-  return [STRIPS[0].indexOf("seven"), STRIPS[1].indexOf("seven"), isBig ? s7 : (s7 + 1) % r.length];
+  const left = STRIPS[0], firstSeven = left.indexOf("seven"), middleSeven = STRIPS[1].indexOf("seven");
+  if (isBig && diagonal) return [(firstSeven - 1 + left.length) % left.length, middleSeven, (s7 + 1) % r.length];
+  return [firstSeven, middleSeven, isBig ? s7 : (s7 + 1) % r.length];
 }
 
 // 揃え演出: 大きなリール3本で左・中を止め、右だけ回したまま溜めてから、じわっと止める。
@@ -1174,23 +1229,24 @@ function bonusExpBadge(xp, isBig) {
   ]);
 }
 
-async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt) {
+async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt, diagonal) {
   const owner = state;
   const portrait = document.documentElement.dataset.look === "vertical";
+  const alreadyStopped = mode === "landed" ? 3 : mode === "locked" ? 2 : 0;
   // 後告知は「もう1回転」: 小筐体のレバーをもう一度叩いて回し直す
   if (mode === "post" && alive()) {
     widget.classList.add("lever-pull");
     setTimeout(() => widget?.classList.remove("lever-pull"), 380);
     strips().forEach((st) => { st.style.transform = ""; st.classList.add("spinning"); });
   }
-  SE.reelLever();
+  if (!alreadyStopped) SE.reelLever();
   const reels = STRIPS.map((strip) => {
     const st = el("div.rc-strip", { style: { "--loop": `${-BCELL * strip.length}px` } });
     st.innerHTML = strip.concat(strip, strip).map((x) => `<div class="rc-cellr">${SYM[x]()}</div>`).join("");
     return el("div.rc-reel", [st]);
   });
   const strips3 = reels.map((r) => r.firstChild);
-  const aim = el("div.rc-aim", { text: mode === "pre" ? "先ペカ！　このまま赤7を狙え──" : "ペカッ！　もう1回転、赤7を狙え──" });
+  const aim = el("div.rc-aim", { text: mode === "pre" ? "先ペカ！　このまま赤7を狙え──" : mode === "post" ? "ペカッ！　もう1回転、赤7を狙え──" : "" });
   const bonus = isBig ? "big" : "reg";
   const labelText = el("span.rc-label-text", { text: "BONUS" });
   const label = el("div.rc-label", [labelText]);
@@ -1205,11 +1261,12 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt)
   const lamp = el("div.rw-lamp.rc-lamp.lit", [pakkiFace()]);
   // 小筐体で始めた点滅の続きから、揃え演出のランプを再生する。
   const lampDelay = lampStartedAt == null ? 0 : lampStartedAt - performance.now();
+  if (diagonal) reels.push(el("span.rc-diagonal-line", { "aria-hidden": "true" }));
   const machine = el("div.rc-machine.lamp-lit", {
     dataset: { lampPattern }, style: { "--slot-scale": BCELL / CELL, "--pakki-lamp-delay": `${lampDelay}ms` },
   },
     cabinetParts(lamp, el("div.rw-machine.rc-reels", reels)));
-  const board = el(`div.rc-board.${mode}`, [aim, machine, label]);
+  const board = el(`div.rc-board.${mode}${diagonal ? ".diagonal" : ""}`, [aim, machine, label]);
   const cut = el("div.reel-cutin.bonus", { dataset: { bonus } }, [board]);
   // タップは今かかっている待ちだけを解決する。先押しは持ち越さない。
   let advance = null, waitTimer = null;
@@ -1236,7 +1293,10 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt)
     machine.classList.add("lever-pull");
     setTimeout(() => machine.classList.remove("lever-pull"), 380);
   }
-  strips3.forEach((st) => st.classList.add("spinning"));
+  strips3.forEach((strip, i) => {
+    if (i < alreadyStopped) strip.style.transform = `translateY(${bty(STRIPS[i], line[i])}px)`;
+    else strip.classList.add("spinning");
+  });
   const stopMirroring = mirrorBonusReels(strips3);
   try {
     const stop = (i) => {
@@ -1246,30 +1306,37 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt)
       st.classList.add("land");
       SE.reelStop();
     };
-    await waitStop(650); stop(0);
-    await waitStop(420); stop(1);
-    aim.textContent = "赤7・赤7……";
-    board.classList.add("reach");
-    SE.heartbeat();
-    await waitStop(750); SE.heartbeat();
-    await waitStop(750);
-    // 最後の右リール: 4コマ手前から、減速しながら止める
-    const r3 = strips3[2];
-    const r = STRIPS[2];
-    r3.classList.remove("spinning");
-    r3.style.transition = "none";
-    r3.style.transform = `translateY(${bty(r, line[2] + 4)}px)`;
-    void r3.offsetWidth;
-    r3.style.transition = "transform 1.25s cubic-bezier(0.1, 0.62, 0.16, 1)";
-    r3.style.transform = `translateY(${bty(r, line[2])}px)`;
-    await waitStop(1280, () => {
+    if (!alreadyStopped) {
+      await waitStop(650); stop(0);
+      await waitStop(420); stop(1);
+    }
+    if (alreadyStopped < 3) {
+      aim.textContent = diagonal ? "斜めテンパイ……" : "赤7・赤7……";
+      board.classList.add("reach");
+      if (mode === "locked") await waitStop(350);
+      else {
+        SE.heartbeat();
+        await waitStop(750); SE.heartbeat();
+        await waitStop(750);
+      }
+      // 最後の右リール: 4コマ手前から、減速しながら止める。
+      const r3 = strips3[2];
+      const right = STRIPS[2];
+      r3.classList.remove("spinning");
       r3.style.transition = "none";
-      r3.style.transform = `translateY(${bty(r, line[2])}px)`;
-    });
-    SE.reelStop();
+      r3.style.transform = `translateY(${bty(right, line[2] + 4)}px)`;
+      void r3.offsetWidth;
+      r3.style.transition = "transform 1.25s cubic-bezier(0.1, 0.62, 0.16, 1)";
+      r3.style.transform = `translateY(${bty(right, line[2])}px)`;
+      await waitStop(1280, () => {
+        r3.style.transition = "none";
+        r3.style.transform = `translateY(${bty(right, line[2])}px)`;
+      });
+      SE.reelStop();
+    }
     board.classList.remove("reach");
     board.classList.add("done", bonus);
-    aim.textContent = isBig ? "赤7・赤7・赤7！！" : "赤7・赤7・BAR";
+    aim.textContent = diagonal ? "斜め7揃い！！" : isBig ? "赤7・赤7・赤7！！" : "赤7・赤7・BAR";
     labelText.textContent = isBig ? "BIG BONUS" : "REGULAR BONUS";
     (isBig ? SE.reelBigBonus : SE.reelRegBonus)();
     if (state === owner) {
@@ -1298,35 +1365,93 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt)
     cut.remove();
   }
 }
-// ロングフリーズ（プレミア: 回転が止まる → EN:CODE のグリッチ → 7揃い）
-async function presentFreeze(r) {
-  const owner = state;
-  await sleep(700);
-  strips().forEach((s) => s.classList.add("frozen"));
-  SE.pugo();
-  widget.classList.add("silent-spin");
-  await sleep(1100);
-  const cut = el("div.reel-cutin.freeze");
-  cut.innerHTML = `<div class="rc-freeze"><div class="rc-glitch"></div><div class="rc-freeze-text"><b>EN:CODE</b><span>運命、再コンパイル中……</span></div></div>`;
-  layers.fx.append(cut);
-  SE.glitch();
-  await sleep(1500);
-  cut.innerHTML = `<div class="rc-freeze boom"><div class="rc-freeze-label">FREEZE BONUS</div><div class="rc-dance"></div><div class="rc-freeze-sub">ぷぷぷぷぷーーっ！！</div></div>`;
-  cut.querySelector(".rc-dance").append(pakkiFace(".big"), pakkiFace(".big"), pakkiFace(".big"));
-  SE.freezeBoom(); SE.fanfare();
-  if (alive()) {
-    strips().forEach((s) => s.classList.remove("frozen", "spinning"));
-    setStops(STRIPS.map((s) => s.indexOf("seven")));
-    widget.classList.remove("silent-spin");
-    lampOn(r);
+// 逆回転は同じ位置から再開する。各リールの始動と途中の停止をずらし、最後は7の位置まで巻き戻す。
+const REVERSE_TIMINGS = [
+  { delay: 0, duration: 2080, steps: [[0, 0], [.18, .07], [.31, .07], [.52, .43], [.68, .53], [.84, .92], [1, 1]] },
+  { delay: 200, duration: 2200, steps: [[0, 0], [.2, .2], [.37, .28], [.49, .28], [.72, .72], [.88, .92], [1, 1]] },
+  { delay: 380, duration: 2120, steps: [[0, 0], [.16, .04], [.35, .3], [.55, .5], [.67, .5], [.85, .87], [1, 1]] },
+];
+
+async function reverseReels(reels, positions, line) {
+  const animations = [];
+  try {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      await sleep(650);
+      return;
+    }
+    for (const [i, strip] of reels.entries()) {
+      const { delay, duration, steps } = REVERSE_TIMINGS[i];
+      const from = positions[i], stop = tyFor(line[i]);
+      const loop = CELL * LEN;
+      const turns = Math.max(0, Math.ceil((stop - from + 6 * CELL) / loop));
+      const distance = stop - turns * loop - from;
+      animations.push(strip.animate(steps.map(([offset, progress]) => ({
+        offset, transform: `translateY(${from + distance * progress}px)`,
+      })), { delay, duration, fill: "both" }));
+    }
+    await Promise.all(animations.map((animation) => animation.finished));
+  } finally {
+    reels.forEach((strip, i) => setStop(strip, line[i]));
+    animations.forEach((animation) => animation.cancel());
   }
-  await sleep(2400);
-  cut.remove();
+}
+
+async function presentReverse(r, owner, reels) {
+  const host = widget;
+  const long = r.role === "freeze";
+  const line = bonusLine(true);
+  await sleep(long ? 700 : 460);
   if (state !== owner) return;
-  lampOff();
-  bubble("殿堂入り！ ノートに刻んだよ", 3000);
-  applyReward(r);
-  announce(r);
+  const positions = reels.map((strip) => new DOMMatrixReadOnly(getComputedStyle(strip).transform).m42);
+  reels.forEach((strip, i) => {
+    strip.classList.remove("spinning");
+    strip.style.transform = `translateY(${positions[i]}px)`;
+  });
+  host.classList.add("reels-locked");
+  bubble("", 0);
+  SE.pugo();
+  let cut = null;
+  try {
+    await sleep(long ? 850 : 620);
+    if (state !== owner) return;
+    if (long) {
+      cut = el("div.reel-cutin.freeze");
+      cut.innerHTML = `<div class="rc-freeze"><div class="rc-glitch"></div><div class="rc-freeze-text"><b>EN:CODE</b><span>運命、再コンパイル中……</span></div></div>`;
+      layers.fx.append(cut);
+      SE.glitch();
+      await sleep(1100);
+      if (state !== owner) return;
+      cut.remove();
+    }
+    host.classList.replace("reels-locked", "reverse-spin");
+    SE.heartbeat();
+    await reverseReels(reels, positions, line);
+    if (state !== owner) return;
+    state.reel.shown = line;
+    host.classList.remove("reverse-spin");
+    lampOn(r);
+    if (!long) {
+      SE.puka();
+      await sleep(640);
+      if (state === owner) await new Promise((done) => settleBonus({ result: r, owner, done, mode: "landed" }, false));
+      return;
+    }
+    await sleep(420);
+    if (state !== owner) return;
+    cut = el("div.reel-cutin.freeze");
+    cut.innerHTML = `<div class="rc-freeze boom"><div class="rc-freeze-label">FREEZE BONUS</div><div class="rc-dance"></div><div class="rc-freeze-sub">ぷぷぷぷぷーーっ！！</div></div>`;
+    cut.querySelector(".rc-dance").append(pakkiFace(".big"), pakkiFace(".big"), pakkiFace(".big"));
+    layers.fx.append(cut);
+    SE.freezeBoom(); SE.fanfare();
+    await sleep(2400);
+    if (state !== owner) return;
+    bubble("殿堂入り！ ノートに刻んだよ", 3000);
+    announce(r);
+  } finally {
+    cut?.remove();
+    host.classList.remove("reels-locked", "reverse-spin");
+    if (state === owner) lampOff();
+  }
 }
 
 // 旧成長の報酬カード。停止を経ずに結果を表示する場合も、ここで報酬を精算する。

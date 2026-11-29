@@ -10,13 +10,13 @@
 import { imgFileUrl } from "../../../core/img-file.js";
 import { el } from "../../../core/util.js";
 import { WATER } from "../../../craft/water.js";
-import { TUTORIAL_STEP_HELP } from "../../../craft/bench-ui.js";
+import { TUTORIAL_STEP_HELP, WATER_LESSON_LINES } from "../../../craft/bench-ui.js";
 import { speech } from "./tutorial.js";
 
 const ART = imgFileUrl("ui/vertical-craft/");
 // ボトルの絵（ui-bottle-open.webp 540×800）の中の形。inner＝ガラスの内側（底 y=755 から受け口のすぐ下 y=209 まで）。
-// rest＝ふだんの傾き、drain＝こぼす間の傾き（度）。rim＝受け口の穴の手前の縁（水流はここから下は受け口の陰）
-const BOTTLE = { w: 540, h: 800, cx: 270, base: 755, top: 209, pivot: [270, 790], mouth: [270, 32], rim: 50, rest: 8, drain: 17,
+// rest＝ふだんの傾き、drain＝最大の傾き（度）。rim＝受け口の穴の手前の縁（水流はここから下は受け口の陰）
+const BOTTLE = { w: 540, h: 800, cx: 270, base: 755, top: 209, pivot: [270, 790], mouth: [270, 32], rim: 50, rest: 8, drain: 34,
   inner: "M185 209 L187 223 L186 237 L183 251 L179 265 L173 279 L166 293 L157 307 L146 321 L135 335 L123 349 L114 363 L105 377 L99 391 L93 405 L89 419 L86 433 L84 447 L83 461 L83 475 L83 489 L83 503 L83 517 L82 531 L81 545 L79 559 L77 573 L72 587 L66 601 L58 615 L45 629 L30 643 L20 657 L21 671 L19 685 L20 699 L24 713 L31 727 L44 741 L63 755 L477 755 L496 741 L508 727 L515 713 L519 699 L520 685 L518 671 L520 657 L509 643 L495 629 L482 615 L473 601 L467 587 L463 573 L460 559 L458 545 L457 531 L457 517 L457 503 L457 489 L457 475 L456 461 L455 447 L453 433 L450 419 L446 405 L441 391 L434 377 L426 363 L416 349 L405 335 L393 321 L383 307 L373 293 L366 279 L360 265 L356 251 L354 237 L353 223 L354 209Z" };
 // 水量（本編の 0〜1）→ 絵の中の水面の高さ。肩の上（水量 0.8）で受け口の下まで満ちる（試作と同じ見せ方）
 const waterY = (w) => BOTTLE.base - w * (BOTTLE.base - BOTTLE.top) * 1.2;
@@ -57,12 +57,10 @@ export const waterView = {
   intro: (bench) => bench.querySelector(".bench-title")?.textContent.trim() === "水入れ",
   // 説明のスポットライトの段（craft/tutorial.js）。本編の説明の文を段に分け、ボトル・目安の線・注ぐとこぼす・決定を順に指す
   tutorial: ({ text, lines, extras }) => {
-    if (text === WATER_HELP) return [
-      { target: "bottle", say: lines[0] },
-      { target: "band", say: lines[1] },
-      { target: "hold", say: "注ぐときは長押し。こぼして戻してもいい" },
-      { target: "ok", say: "細い帯が理想だ。水位を合わせて決定" },
-    ];
+    if (text === WATER_HELP) {
+      const targets = ["bottle", "band", "hold", "hold", "ok"];
+      return WATER_LESSON_LINES.map((say, i) => ({ target: targets[i], say }));
+    }
     const steps = [...lines.map((say) => ({ say })), ...extras].map((line) => ({ ...line, target: aimOf(line.say) }));
     return [...steps.filter((step) => step.target !== "ok"), ...steps.filter((step) => step.target === "ok")];
   },
@@ -76,7 +74,7 @@ export const waterView = {
         <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c3d6db" stop-opacity="0.55"/><stop offset="0.4" stop-color="#fff" stop-opacity="0.92"/><stop offset="1" stop-color="#a8c4cc" stop-opacity="0.65"/></linearGradient></defs>
         <g clip-path="url(#${id})"><path class="vtc-w-body" fill="url(#${id}g)" d=""/><path class="vtc-w-deep" d=""/>
           <g class="vtc-w-bubbles">${"<circle r=\"0\"/>".repeat(12)}</g>
-          <path class="vtc-w-stream in" fill="url(#${id}s)" d=""/><path class="vtc-w-surf" d=""/></g></svg>
+          <path class="vtc-w-stream in" fill="url(#${id}s)" d=""/><path class="vtc-w-surf" d=""/><path class="vtc-w-level" d=""/></g></svg>
       <img class="vtc-glass" src="${ART}ui-bottle-open.webp" alt="" draggable="false">
       <svg class="vtc-bottle-svg fx" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><clipPath id="${id}f"><rect class="vtc-w-fxclip" x="-400" y="-900" width="${w + 800}" height="0"/></clipPath></defs>
         <g clip-path="url(#${id}f)"><path class="vtc-w-stream" fill="url(#${id}s)" d=""/></g><path class="vtc-w-spill" d=""/>
@@ -84,15 +82,17 @@ export const waterView = {
         <g class="vtc-w-guide"><g clip-path="url(#${id}guide)">
           <path class="vtc-w-band" d="M0 ${highY}H${w}V${lowY}H0Z"/>
           <path class="vtc-w-precise" d="M0 ${preciseTop}H${w}V${preciseBottom}H0Z"/>
+          <path class="vtc-w-target" d="M0 ${midY}H${w}"/>
           <path class="vtc-w-line2" d="M-40 ${lowY}H${w + 40}M-40 ${highY}H${w + 40}"/></g>
           <g class="vtc-w-mark" transform="translate(${BOTTLE_WALL(midY)[1] + 34} ${midY})"><rect x="0" y="-26" width="92" height="52" rx="26"/><text x="46" y="12">目安</text></g></g>
         <g clip-path="url(#${id})"><g class="vtc-w-drops">${"<circle r=\"0\"/>".repeat(7)}</g></g></svg>
       <img class="vtc-sink front" src="${ART}ui-sink-faucet.webp" alt="" draggable="false"><i class="vtc-cabinet"></i>` });
-    const pic = el("div.vtc-water-pic", { dataset: { test: "vt-water-pic", zone: "empty" }, role: "img", "aria-label": "ボトルの水量" }, [bottle]);
+    const spillStatus = el("span.vtc-water-loss", { hidden: true, "aria-hidden": "true" });
+    const pic = el("div.vtc-water-pic", { dataset: { test: "vt-water-pic", zone: "empty" }, role: "img", "aria-label": "ボトルの水量" }, [bottle, spillStatus]);
     const round = (cls, key, label, inner, lab) => el(`button.vtc-ok.${cls}`, { type: "button", "aria-label": label, dataset: { key, test: `vt-water-${key}` } }, [
       el("span.vtc-ok-t.vtc-tool-t", { html: inner }), lab ? el("small.vtc-lab", { text: lab }) : null,
     ]);
-    const drain = round("vtc-hold.vtc-w-drain", "drain", "少しこぼす（長押し）", DRAIN_SVG, "こぼす");
+    const drain = round("vtc-hold.vtc-w-drain", "drain", "こぼす（長押し）", DRAIN_SVG, "こぼす");
     const pour = round("vtc-hold.vtc-w-pour", "pour", "注ぐ（長押し）", POUR_SVG, "注ぐ");
     const ok = el("button.vtc-ok.vtc-w-ok", { type: "button", "aria-label": "この水量で進む", dataset: { key: "ok", test: "vt-water-ok" } }, [el("span.vtc-ok-t", { text: "決定" })]);
     const ctrl = el("div.vtc-water-ctrl", [drain, pour, ok]);
@@ -107,7 +107,7 @@ export const waterView = {
     // ---- 水の揺れ（試作の stepWater と同じ動き。水量と注ぐ・こぼすは本編の画面から毎フレーム読む）
     const q = (c) => bottle.querySelector(c);
     const S = { h: new Float32Array(28), v: new Float32Array(28), ang: BOTTLE.rest, angV: 0, slope: 0, slopeV: 0, head: null, tail: null, bub: [], drops: [], spawn: 0, kick: 0, was: false,
-      glass: q(".vtc-glass"), clip: q(".vtc-w-clip"), body: q(".vtc-w-body"), deep: q(".vtc-w-deep"), surf: q(".vtc-w-surf"), stream: q(".fx .vtc-w-stream"), streamIn: q(".vtc-w-stream.in"),
+      glass: q(".vtc-glass"), clip: q(".vtc-w-clip"), body: q(".vtc-w-body"), deep: q(".vtc-w-deep"), surf: q(".vtc-w-surf"), level: q(".vtc-w-level"), stream: q(".fx .vtc-w-stream"), streamIn: q(".vtc-w-stream.in"),
       spill: q(".vtc-w-spill"), fxClip: q(".vtc-w-fxclip"), band: q(".vtc-w-band"), guide: q(".vtc-w-guide"), mark: q(".vtc-w-mark"),
       bubEls: [...bottle.querySelectorAll(".vtc-w-bubbles circle")], dropEls: [...bottle.querySelectorAll(".vtc-w-drops circle")] };
     const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
@@ -116,28 +116,34 @@ export const waterView = {
     function readLive() {
       const meter = panel?.querySelector('[data-test="water-meter"]');
       const level = Math.max(0, Math.min(1, Number(meter?.getAttribute("aria-valuenow")) / 100 || 0));
-      const flow = panel?.querySelector('[data-test="water-step"]')?.dataset.flow || "stopped";
-      const band = panel?.querySelector('[data-test="water-status"]')?.dataset.band || "none";
-      return { level, flow, zone: level <= 0 ? "empty" : band };
+      const reading = panel?.querySelector('[data-test="water-step"]')?.dataset;
+      return { level, flow: reading?.flow || "stopped", zone: level <= 0 ? "empty" : reading?.zone,
+        tilt: (Number(reading?.tilt) || 0) / 100, spilled: Number(reading?.spilled) || 0 };
     }
     function frame(now) {
       raf = requestAnimationFrame(frame);
       const dt = Math.min(0.05, last ? (now - last) / 1000 : 0);
       last = now;
       const live = readLive();
-      if (pic.dataset.zone !== live.zone) pic.dataset.zone = live.zone;
-      const label = `ボトルの水量 ${Math.round(live.level * 100)}%。外の帯が目安、内側の細い帯が理想`;
+      if (pic.dataset.zone !== live.zone) {
+        pic.dataset.zone = live.zone;
+        S.mark.querySelector("text").textContent = live.zone === "precise" ? "理想" : "目安";
+      }
+      const lossText = live.spilled ? `こぼした量 ${live.spilled}%` : "";
+      if (spillStatus.textContent !== lossText) { spillStatus.textContent = lossText; spillStatus.hidden = !lossText; }
+      const match = live.zone === "precise" ? "。理想の水位" : live.zone === "ideal" ? "。目安の範囲" : "";
+      const label = `ボトルの水量 ${Math.round(live.level * 100)}%${match}${lossText ? "。" + lossText : ""}`;
       if (pic.getAttribute("aria-label") !== label) pic.setAttribute("aria-label", label);
       pic.classList.toggle("pouring", live.flow === "pour");
       pic.classList.toggle("draining", live.flow === "drain");
-      ok.classList.toggle("hot", live.zone === "ideal");
+      ok.classList.toggle("hot", live.zone === "precise" || live.zone === "ideal");
       step(dt, now, live);
     }
-    function step(dt, now, { level: wl, flow }) {
+    function step(dt, now, { level: wl, flow, tilt }) {
       const N = 28, DX = BOTTLE.w / (N - 1), still = !!motion?.matches;
       const pouring = flow === "pour", draining = flow === "drain";
-      // ボトルの傾き（こぼす間は大きく傾ける）
-      const target = draining ? BOTTLE.drain : BOTTLE.rest, av0 = S.angV;
+      // 本編が長押しに応じて増やした排水の強さを、同じ傾きで伝える。
+      const target = BOTTLE.rest + (BOTTLE.drain - BOTTLE.rest) * tilt, av0 = S.angV;
       S.angV += ((target - S.ang) * 70 - S.angV * 15) * dt; S.ang += S.angV * dt;
       const ang = S.ang;
       const yLocal = waterY(wl), [axisX, level] = tiltPoint(BOTTLE.cx, yLocal, ang);
@@ -188,6 +194,7 @@ export const waterView = {
       S.deep.setAttribute("d", shown ? `${top} V${BOTTLE.h + 260} H${-DX} Z` : "");
       S.deep.setAttribute("transform", "translate(0 18)");
       S.surf.setAttribute("d", shown ? top : "");
+      S.level.setAttribute("d", shown ? `M0 ${level}H${BOTTLE.w}` : "");
       // 水流（上が少し太く、下へ細る。わずかに揺れる）
       if (S.head != null && S.head - S.tail > 4) {
         const t = now / 1000, wob = (yy) => Math.sin(t * 19 + yy * 0.045) * 1.6 + Math.sin(t * 31 + yy * 0.09) * 0.8, y0 = S.tail, y1 = S.head, seg = 6;
@@ -200,8 +207,8 @@ export const waterView = {
       if (draining && wl > 0.02 && ang > BOTTLE.rest + 4) {
         const [lx, ly] = tiltPoint(BOTTLE.mouth[0] + 100, BOTTLE.rim - 12, ang), floor = BOTTLE.pivot[1] + 4, t = now / 1000;
         const wob = (yy) => still ? 0 : Math.sin(t * 17 + yy * 0.05) * 1.8;
-        const x1 = lx + 22, mid = (ly + floor) / 2;
-        S.spill.setAttribute("d", `M${lx.toFixed(1)} ${ly.toFixed(1)} Q${(lx + 16).toFixed(1)} ${(ly + 6).toFixed(1)} ${(x1 + wob(mid) - 4).toFixed(1)} ${mid.toFixed(1)} L${(x1 + wob(floor) - 3).toFixed(1)} ${floor} L${(x1 + wob(floor) + 3).toFixed(1)} ${floor} L${(x1 + wob(mid) + 4).toFixed(1)} ${mid.toFixed(1)} Q${(lx + 22).toFixed(1)} ${(ly + 2).toFixed(1)} ${(lx + 6).toFixed(1)} ${(ly - 4).toFixed(1)}Z`);
+        const x1 = lx + 22, mid = (ly + floor) / 2, width = 3 + 6 * tilt;
+        S.spill.setAttribute("d", `M${lx.toFixed(1)} ${ly.toFixed(1)} Q${(lx + 16).toFixed(1)} ${(ly + 6).toFixed(1)} ${(x1 + wob(mid) - width).toFixed(1)} ${mid.toFixed(1)} L${(x1 + wob(floor) - width * .75).toFixed(1)} ${floor} L${(x1 + wob(floor) + width * .75).toFixed(1)} ${floor} L${(x1 + wob(mid) + width).toFixed(1)} ${mid.toFixed(1)} Q${(lx + 22).toFixed(1)} ${(ly + 2).toFixed(1)} ${(lx + width * 1.5).toFixed(1)} ${(ly - 4).toFixed(1)}Z`);
       } else S.spill.setAttribute("d", "");
       // 泡としぶき
       if (hitting && !still) {
