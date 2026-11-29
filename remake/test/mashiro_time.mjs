@@ -86,7 +86,7 @@ const io = (value, log) => {
     assert(mashiroTimeOpen(value, { milestoneDue: port.milestoneDue() }), `day ${days}`);
     assert.equal(await spendMashiroTime(port), true, `day ${days}`);
   }
-  assert.deepEqual(value.loverEventsSeen, ["lover_mashiro_lv1", "lover_mashiro_lv2", "lover_mashiro_lv2_b", "lover_mashiro_lv3", "lover_mashiro_lv4", "lover_mashiro_lv4_b", "lover_mashiro_lv5"], "節目は前の段から順に（Lv2・Lv4 の直後に追加b）");
+  assert.deepEqual(value.loverEventsSeen, ["lover_mashiro_lv1", "lover_mashiro_lv2", "lover_mashiro_lv2_b", "lover_mashiro_lv3", "lover_mashiro_lv3_b", "lover_mashiro_lv4", "lover_mashiro_lv4_b", "lover_mashiro_lv5"], "節目は前の段から順に（Lv2・Lv3・Lv4 の直後に追加b）");
   assert.equal(value.loveLevel.mashiro, 5);
   // 節目の日が増えた分（追加b台本・#4468）だけ短い場面の日が減るので、巡回が一周するまで過ごす日を足して確かめる
   for (let extra = 0; log.filter(id => MASHIRO_TIME_SCENES.includes(id)).length < MASHIRO_TIME_SCENES.length && extra < 6; extra++) {

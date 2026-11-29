@@ -33,8 +33,8 @@ console.log("OK: all seven romance dates have complete data and Mashiro's voice 
 
 // 恋人の節目は台詞中のキューも能力の加算元になる。入れ子の分岐を含めて残さない。
 const milestones = JSON.parse(readFileSync(new URL("../../data/dialogue/lover_events.json", import.meta.url), "utf8")).dialogues;
-// #3112 のヌール恋人Lv1〜5を含めて42本。ドキドキ強化（#4468）の追加b台本15本を足して57本。
-assert.equal(milestones.length, 57);
+// #3112 のヌール恋人Lv1〜5を含めて42本。ドキドキ強化（#4468）の追加b台本15本と、各ヒロイン1本ずつの露出・かわいい系の追加b台本8本（#4468 第3弾）を足して65本。
+assert.equal(milestones.length, 65);
 for (const id of ["tsumugi", "minto", "rio", "ageha", "mashiro", "samechan", "hiyori", "noor"]) {
   for (let level = 1; level <= 5; level++) {
     const scene = milestones.find(scene => scene.dialogue_id === `lover_${id}_lv${level}`);
@@ -50,7 +50,7 @@ function checkMilestone(value, id) {
   }
 }
 for (const scene of milestones) checkMilestone(scene, scene.dialogue_id);
-console.log("OK: all 57 lover milestones contain no ability rewards or cues");
+console.log("OK: all 65 lover milestones contain no ability rewards or cues");
 
 // ひよりの恋人Lv1〜5（#1498 オーナー決定: 斧投げ・ラーメン・総務の区切り・儚い女の演技 → epilogue_hiyori）。
 const { existsSync } = await import("node:fs");
@@ -215,6 +215,9 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
     lover_rio_lv3_b: "rio", lover_ageha_lv3_b: "ageha", lover_ageha_lv5_b: "ageha", lover_mashiro_lv2_b: "mashiro",
     lover_mashiro_lv4_b: "mashiro", lover_samechan_lv2_b: "samechan", lover_samechan_lv3_b: "samechan",
     lover_hiyori_lv2_b: "hiyori", lover_hiyori_lv3_b: "hiyori", lover_noor_lv3_b: "noor", lover_noor_lv5_b: "noor",
+    // 第3弾: 露出のある場面（つむぎ・栞・ましろ・サメちゃん・ひより・ヌール）と、素直にかわいい場面（凛想・あげは）
+    lover_tsumugi_lv2_b: "tsumugi", lover_minto_lv5_b: "minto", lover_mashiro_lv3_b: "mashiro", lover_samechan_lv4_b: "samechan",
+    lover_hiyori_lv4_b: "hiyori", lover_noor_lv4_b: "noor", lover_rio_lv2_b: "rio", lover_ageha_lv4_b: "ageha",
   };
   for (const [id, who] of Object.entries(extra)) {
     const scene = dialogues.find(entry => entry.dialogue_id === id);
@@ -222,7 +225,7 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
     assert.equal(scene.metadata.private_scene, true, `${id}: private`);
     assert.ok(!scene.metadata.preview_only, `${id}: playable`);
     const text = scene.lines.map(line => line.text || "").join("\n");
-    assert.doesNotMatch(text, /舌|吐息|全裸|裸|下着|乳|股|脱がせ/, `${id}: non-explicit (着衣・タオルまで)`);
+    assert.doesNotMatch(text, /舌|吐息|全裸|裸|下着|(?<!牛)乳|股|脱がせ/, `${id}: non-explicit (着衣・タオルまで)`);
     for (const line of scene.lines) {
       if (line.type === "show_cg" || line.type === "hide_cg") { assert.equal(line.portrait_only, true, `${id}: stills are portrait_only`); continue; }
       assert.ok(["", who, "hajime"].includes(line.speaker), `${id}: speaker ${line.speaker}`);
@@ -237,7 +240,10 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
   assert.deepEqual(cgOf("lover_hiyori_lv3_b"), ["cg_hiyori_lover_stool"]);
   // 構図が被らないよう、場面ごとに別の絵（手つなぎを山場にしない・#4468 オーナー指示）
   const wired = { lover_tsumugi_lv3_b: "cg_tsumugi_lover_rain", lover_minto_lv3_b: "cg_minto_lover_wall", lover_ageha_lv5_b: "cg_ageha_lover_backhug",
-    lover_mashiro_lv2_b: "cg_mashiro_lover_lap", lover_samechan_lv2_b: "cg_samechan_lover_cinema" };
+    lover_mashiro_lv2_b: "cg_mashiro_lover_lap", lover_samechan_lv2_b: "cg_samechan_lover_cinema",
+    lover_tsumugi_lv2_b: "cg_tsumugi_lover_geta", lover_minto_lv5_b: "cg_minto_lover_balcony", lover_mashiro_lv3_b: "cg_mashiro_lover_summer",
+    lover_samechan_lv4_b: "cg_samechan_lover_pool", lover_hiyori_lv4_b: "cg_hiyori_lover_sento", lover_noor_lv4_b: "cg_noor_lover_hose",
+    lover_rio_lv2_b: "cg_rio_lover_desk", lover_ageha_lv4_b: "cg_ageha_lover_aan" };
   for (const [scene, cg] of Object.entries(wired)) assert.deepEqual(cgOf(scene), [cg], scene);
   const allCgs = Object.keys(wired).map(k => wired[k]).concat(["cg_hiyori_lover_stool", "cg_noor_lover_tumble", "cg_rio_lover_wet", "cg_hiyori_lover_shoulder", "cg_ageha_shaky_hand"]);
   assert.equal(new Set(allCgs).size, allCgs.length, "each still is its own picture");
@@ -263,5 +269,5 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
   for (const id of [...allCgs]) {
     assert.ok(assetExists(`remake/img/cgs/portrait/${id}.webp`), `${id}: portrait still exists`);
   }
-  console.log("OK: lover-only doki scenes (15 lover_*_b + beach continuation), 10 portrait stills wired, 5 eve dates lengthened (#4468)");
+  console.log("OK: lover-only doki scenes (23 lover_*_b + beach continuation), 18 portrait stills wired, 5 eve dates lengthened (#4468)");
 }
