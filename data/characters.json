@@ -897,7 +897,7 @@
     "intro_cutin": {
       "title": "路地裏の縁を読む老婆",
       "display_name": "占《うらな》いオババ",
-      "line": "……ヒヒ、縁はカードに聞きな",
+      "line": "……ヒヒ、／縁はカードに聞きな",
       "face": "normal",
       "color": "#aa83c7",
       "motion": "soft"
