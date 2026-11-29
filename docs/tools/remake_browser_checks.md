@@ -4,10 +4,10 @@
 
 ## ローカル実行
 
-リポジトリのルートでサーバーを起動する。
+既存のブラウザ回帰テストは、共通の舞台を操作するテスト用サーバーで実行する。リポジトリのルートで起動する。
 
 ```bash
-python3 remake/tools/serve_preview.py --port 8123
+python3 remake/tools/serve_preview.py --port 8123 --test-source-stage
 ```
 
 別のターミナルで依存を準備し、テストを実行する。
@@ -27,6 +27,8 @@ CHROME_EXECUTABLE_PATH=/usr/bin/chromium node remake/test/browser/save_load.mjs
 ```
 
 `BASE_URL`で確認対象サーバーを、`TEST_REF`でそのサーバーが配信しているコミットを記録できる。`TEST_REF`は報告用のラベルであり、配信コミットを自動検出するものではない。対象を変えるときは、サーバーの作業ツリーとSHAを照合する。テスト用ブラウザは各ケースで新しいコンテキストを作り、プレイヤーが普段使うブラウザや保存領域を開かない。
+
+プレイヤーの画面を確認するときは `--test-source-stage` を外して起動し、`/remake/` を縦持ちで開く。テスト用サーバーで縦画面の回帰を行う既存スイートは、自分で縦画面を指定する。
 
 ## 対象と限界
 

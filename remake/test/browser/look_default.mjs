@@ -1,4 +1,4 @@
-// 本編は旧設定を縦版へ移す。自動操作の印を外し、プレイヤーの起動経路も検査する。
+// 通常の入口では、自動ブラウザでも旧設定を縦版へ移す。
 import assert from "node:assert/strict";
 import { suite } from "./support.mjs";
 
@@ -9,15 +9,15 @@ const look = (page) => page.evaluate(() => ({
   saved: JSON.parse(localStorage.getItem("suien_remake_config") || "null"),
 }));
 const titleReady = (page) => page.locator(t("title-new")).waitFor({ timeout: 40000 });
-/** 以後の読み込みを「プレイヤーの端末」にする（自動操作の印を外す）。 */
+/** CI のテスト用サーバーから通常配信と同じ HTML を受け取る。 */
 async function asPlayer(page, saved) {
-  await page.evaluate(() => localStorage.setItem("suien_loading_comics", "wait"));
-  await page.addInitScript(() => Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false, configurable: true }));
-  await page.evaluate(([key, value]) => {
-    if (value === undefined) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(value));
-  }, [CONFIG_KEY, saved]);
-  await page.reload();
-  await titleReady(page);
+  const { origin, pathname } = new URL(page.url());
+  await page.route(url => url.origin === origin && url.pathname === pathname, async route => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(" data-source-stage-fixture", "");
+    await route.fulfill({ response, body });
+  });
+  await reopenWith(page, saved);
 }
 async function reopenWith(page, saved) {
   await page.evaluate(([key, value]) => {
@@ -28,20 +28,24 @@ async function reopenWith(page, saved) {
 }
 
 await suite("look-default", async (check) => {
-  await check("automation-default-is-classic", async (page) => {
+  await check("source-stage-is-available-for-regression-tests", async (page) => {
     assert.equal(await page.evaluate(() => navigator.webdriver), true, "この検査は自動操作のブラウザで動く");
     const state = await look(page);
-    assert.deepEqual([state.look, state.choice], ["classic", "classic"], "自動操作のブラウザの既定は旧版");
+    assert.deepEqual([state.look, state.choice], ["classic", "classic"], "テスト用サーバーでは共通の舞台を検査できる");
     await page.locator(t("title-config")).click();
     assert.equal(await page.locator(t("cfg-look")).count(), 0);
   });
 
-  await check("player-uses-portrait-even-with-classic-url", async (page) => {
+  await check("automation-uses-portrait-even-with-legacy-urls", async (page) => {
     await asPlayer(page, { look: "classic", lookVersion: 3, bgmVolume: 0.2 });
-    await page.goto(new URL("?look=classic", page.url()).href);
-    await titleReady(page);
-    const state = await look(page);
-    assert.deepEqual([state.choice, state.saved.look, state.saved.lookVersion, state.saved.bgmVolume], ["vertical", "vertical", 4, 0.2]);
+    assert.equal(await page.evaluate(() => navigator.webdriver), true);
+    for (const query of ["?look=classic", "?look=neo"]) {
+      await page.goto(new URL(query, page.url()).href);
+      await titleReady(page);
+      const state = await look(page);
+      assert.deepEqual([state.look, state.choice, state.saved.look, state.saved.lookVersion, state.saved.bgmVolume],
+        ["vertical", "vertical", "vertical", 4, 0.2]);
+    }
     await page.locator("#rotate-hint .portrait-required").waitFor();
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator(t("vt-title-config")).click();
