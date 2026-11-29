@@ -72,10 +72,13 @@ async function runCase(role, variant, remount = false) {
   check(!document.querySelector(".rw-strip.mirrored"), "演出終了後に同期処理が残っている");
   const right = core.STRIPS[2];
   const sevenBar = right.findIndex((symbol, i) => symbol === "seven" && right[(i + 1) % right.length] === "bar");
-  const expected = [core.STRIPS[0].indexOf("seven"), core.STRIPS[1].indexOf("seven"), sevenBar + (role === "reg" ? 1 : 0)];
+  const expected = role === "reg"
+    ? [core.STRIPS[0].lastIndexOf("bar"), core.STRIPS[1].indexOf("bar"), right.indexOf("bar")]
+    : [core.STRIPS[0].indexOf("seven"), core.STRIPS[1].indexOf("seven"), sevenBar];
+  const line = role === "reg" ? "BAR・BAR・BAR" : "7・7・7";
   [...document.querySelectorAll(".rw-strip")].forEach((node, i) => {
     check(Math.abs(pos(node, 26) + expected[i] + core.STRIPS[i].length - 1) < 0.025,
-      `${role}/${variant}: 小筐体の最終出目が7・7・${role === "reg" ? "BAR" : "7"}になっていない`);
+      `${role}/${variant}: 小筐体の最終出目が${line}になっていない`);
   });
   check(JSON.stringify({ stats: state.stats, count: state.reel.count }) === rewardBefore, "表示テストで報酬または回転数が変わった");
   console.log(`[reel-visuals] PASS ${role}/${variant}: ${frames} frames, right-only ${rightOnly}, slow ${slowing}, rafFps ${rafFps.toFixed(1)}, slowPositions ${slowPositions.size}, warns ${reelWarns.length}${remount ? ', remount' : ''}`);

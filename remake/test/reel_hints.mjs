@@ -77,16 +77,23 @@ storage.clear();
 
 // 専用リーチ目は実配列の中段位置。見本の n=-1 も有効で、決定的に選べる。
 const stripsBefore = JSON.stringify(reel.core.STRIPS);
+const reachLines = [["replay", "replay", "pakki"], ["bar", "bar", "seven"], ["bar", "seven", "bar"]];
 for (const n of [-1, 0, 1, 5, 20, 21, 127, 10000]) {
   const stops = reel.reachStops(n);
   assert.equal(stops.length, 3);
   stops.forEach((index, i) => {
     assert(Number.isInteger(index) && index >= 0 && index < reel.core.STRIPS[i].length, `reach index: n=${n}, reel=${i}`);
   });
-  eq(stops.map((index, i) => reel.core.STRIPS[i][index]), ["replay", "replay", "pakki"]);
+  eq(stops.map((index, i) => reel.core.STRIPS[i][index]), reachLines[(n % 3 + 3) % 3]);
   eq(reel.reachStops(n), stops, `reach is deterministic: n=${n}`);
 }
 assert.equal(JSON.stringify(reel.core.STRIPS), stripsBefore, "リーチ目生成は配列を変更しない");
+{
+  const { STRIPS, stopsFor } = reel.core;
+  const symbols = (stops) => stops.map((index, i) => STRIPS[i][index]);
+  eq(symbols(stopsFor("rare", () => 0.59)), ["cherry", "smoke", "replay"], "中段チェリーのプレミア");
+  eq(symbols(stopsFor("rare", () => 0.6)), ["pakki", "pakki", "pakki"], "パッキーのプレミアは中段3つ揃い");
+}
 for (let seed = 1; seed <= 128; seed++) {
   const stops = reel.core.stopsFor("miss", reel.core.mulberry32(seed));
   assert.equal(reel.core.STRIPS[0][stops[0]], "smoke", "ハズレの左は煙でリーチ目と区別できる");
@@ -111,7 +118,7 @@ for (let seed = 1; seed <= 128; seed++) {
   assert.equal(reel.core.LEFT_BAR_AIM, 0.7);
 }
 
-// #3822: チェリーは角に見せて左下段BAR。固定シードの10万回転で役分布と旧ハズレ目も守る。
+// 角チェリーの左下段にBARは置かない。固定シードの10万回転で役分布とハズレ目も守る。
 {
   const { STRIPS, stopsFor, mulberry32, spinSeries, PEKA } = reel.core;
   const left = STRIPS[0], n = left.length;
@@ -120,7 +127,7 @@ for (let seed = 1; seed <= 128; seed++) {
   for (let seed = 1; seed <= 2000; seed++) {
     const stop = stopsFor("cherry", mulberry32(seed))[0];
     eq([left[(stop - 1 + n) % n], left[stop], left[(stop + 1) % n]],
-      ["cherry", "smoke", "bar"], `チェリーの角と左下段BAR: seed=${seed}`);
+      ["cherry", "smoke", "replay"], `左上段チェリーと左下段リプレイ: seed=${seed}`);
     for (const role of ["replay", "bell", "rare"]) {
       const otherStop = stopsFor(role, mulberry32(seed))[0];
       assert.notEqual(left[(otherStop + 1) % n], "bar", `${role} は従来どおり左下段BARを要求しない: seed=${seed}`);
@@ -129,6 +136,7 @@ for (let seed = 1; seed <= 128; seed++) {
   const machine = { seed: 12345, count: 0, missRun: 0, bonusGap: 0, zoneLeft: 0,
     bonusCount: 0, freezeCount: 0, recent: [], setting: null };
   const roles = {}, overlaps = {};
+  const single = { count: 0, bonus: 0 }, linked = { count: 0, bonus: 0 };
   let spins = 0, cherryBar = 0, missBar = 0, nonBonusLower777 = 0;
   while (spins < 100000) for (const r of spinSeries(machine, {})) {
     if (spins >= 100000) break;
@@ -137,13 +145,24 @@ for (let seed = 1; seed <= 128; seed++) {
     if (r.overlap) overlaps[r.overlap] = (overlaps[r.overlap] || 0) + 1;
     const lower = r.stops.map((stop, i) => STRIPS[i][(stop + 1) % STRIPS[i].length]);
     if (!PEKA.includes(r.role) && !r.overlap && lower.every((sym) => sym === "seven")) nonBonusLower777++;
-    if (r.role === "cherry" && lower[0] === "bar") cherryBar++;
+    if (r.role === "cherry") {
+      if (lower[0] === "bar") cherryBar++;
+      const window = STRIPS.map((strip, i) => [-1, 0, 1].map(row => strip[(r.stops[i] + strip.length + row) % strip.length]));
+      eq(window[0], ["cherry", "smoke", "replay"]);
+      assert(!window[2].includes("cherry"), "右の窓にはチェリーが出ない");
+      const pattern = window[1][0] === "cherry" ? linked : single;
+      if (pattern === single) assert(!window[1].includes("cherry"), "単独チェリーは左だけ");
+      pattern.count++;
+      if (r.overlap) pattern.bonus++;
+    }
     if (r.role === "miss" && lower[0] === "bar") missBar++;
   }
   eq(roles, { miss: 63647, cherry: 10864, replay: 13431, big: 5177, bell: 2339, reg: 4055, freeze: 1, rare: 486 });
   eq(overlaps, { big: 306, reg: 375 });
   assert.equal(nonBonusLower777, 0);
-  assert.equal(cherryBar, roles.cherry, "チェリー当選は左下段BARが100%");
+  assert.equal(cherryBar, 0, "チェリー単独・重複ともに左下段にBARが来ない");
+  assert(Math.abs(single.bonus / single.count - 0.50) < 0.05, "単独チェリーは約半分が重複");
+  assert(Math.abs(linked.bonus / linked.count - 0.0172) < 0.005, "連チェリーは重複が少ない");
   assert(Math.abs(missBar / roles.miss - 51073 / 63647) < 0.01, "ハズレの左下段BAR割合は旧値と同等");
 }
 
@@ -460,5 +479,5 @@ for (const setting of [1, 2, 3, 4, 5, 6, 0, undefined, null, NaN]) {
   assert(typeof line === "string" && line.length > 0, `settingHint must return non-empty string for setting=${setting}`);
   assert(allHintText.includes(line), `settingHint line must belong to known hint lines: ${line}`);
 }
-console.log("[reel hints] PASS: cherry BAR placement and 100k-spin regression, approved odd/even lines, unchanged weights and settings, spoiler-free guide, period-separated history across same-day change, SAVE/LOAD, chapter redraw and legacy saves, guarded settingHint, period observations and ren boundaries");
+console.log("[reel hints] PASS: cherry patterns, three reach lines and 100k-spin regression, approved odd/even lines, unchanged weights and settings, spoiler-free guide, period-separated history across same-day change, SAVE/LOAD, chapter redraw and legacy saves, guarded settingHint, period observations and ren boundaries");
 

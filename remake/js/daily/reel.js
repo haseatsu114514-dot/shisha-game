@@ -40,13 +40,15 @@ const ROLES = [
   { id: "replay", weight: 137 },
   { id: "cherry", weight: 110 },
   { id: "bell", weight: 28 },
-  { id: "rare", weight: 5 },   // 中段チェリー/単独パッキー → BIG確定（プレミア告知）
+  { id: "rare", weight: 5 },   // 中段チェリー/パッキー3つ揃い → BIG確定（プレミア告知）
   { id: "reg", weight: 24 },
   { id: "big", weight: 26 },
   { id: "freeze", weight: 4 }, // 名目値。実際は FREEZE_CONTROL が管理する
 ];
 const PEKA = ["reg", "big", "freeze", "rare"];
 const CHERRY_OVERLAP = { chance: 0.0625, bigShare: 0.45 };
+// 出目で期待度を分ける。角チェリー全体では従来の重複率、単独の形では約半分。
+const SINGLE_CHERRY_RATE = { overlap: 0.75, alone: 0.05 };
 // フリーズは第1章（約25〜30回転）でも出会えるかもしれない程度（2026-10-16 オーナー回答・#621）。
 // 総回転12からベース1/250、22回転を過ぎて未取得なら1/40。1セーブ1回まで。
 const FREEZE_CONTROL = { warmupSpins: 12, baseWeight: 4, pityAt: 22, pityWeight: 25, maxPerSave: 1 };
@@ -263,25 +265,31 @@ function announcesBeforeStop(result, seed, portrait) {
 
 // リール図柄: seven=赤7 / bar=BAR / bell=ベル / cherry=チェリー / replay=リプレイ(水の青) / smoke=煙（ジャグラーのぶどうの位置）/ pakki=パッキー柄（ピエロの位置）
 // 配列はジャグラー準拠（オーナー指定・2026-09-28）。上から下へ並べた順＝窓に上から見える順（リールは下向きに回る）
-//   左: 7 と一方の BAR の真下にチェリー。もう一方の BAR の2コマ上にもチェリー（当選時は上段チェリー・下段BAR）
+//   左: 7 と一方の BAR の真下にチェリー。角チェリー当選時は下段にリプレイを置く。
 //   右: 7 の真下に BAR（ボーナスの最後の1リールで「7か、BARか」がギリギリまで分からない）
 const STRIPS = [
   ["seven", "cherry", "smoke", "cherry", "smoke", "bar", "cherry", "smoke", "replay", "smoke", "bell", "smoke", "replay", "smoke", "pakki", "smoke", "replay", "smoke", "bar", "replay", "replay"],
   ["seven", "replay", "smoke", "cherry", "smoke", "replay", "bell", "smoke", "replay", "bar", "smoke", "replay", "smoke", "pakki", "replay", "smoke", "cherry", "smoke", "replay", "smoke", "smoke"],
   ["replay", "smoke", "seven", "bar", "smoke", "replay", "cherry", "smoke", "replay", "bell", "smoke", "replay", "smoke", "seven", "smoke", "replay", "pakki", "smoke", "replay", "bar", "smoke"],
 ];
-// 角チェリーを上段に見せながら下段にBARを置ける唯一の中段位置。
-const CHERRY_BAR_STOP = STRIPS[0].findIndex((sym, i, strip) =>
-  sym === "smoke" && strip[(i - 1 + strip.length) % strip.length] === "cherry" && strip[(i + 1) % strip.length] === "bar");
+const PAKKI_STOPS = STRIPS.map((strip) => strip.indexOf("pakki"));
+const isPakkiLine = (stops) => PAKKI_STOPS.every((stop, i) => stop === stops[i]);
+// 左窓は上段チェリー・中段煙・下段リプレイ。
+const CHERRY_STOP = STRIPS[0].findIndex((sym, i, strip) =>
+  sym === "smoke" && strip[(i - 1 + strip.length) % strip.length] === "cherry" && strip[(i + 1) % strip.length] === "replay");
+const LINKED_CHERRY_STOPS = STRIPS[1].flatMap((sym, i, strip) =>
+  sym === "smoke" && strip[(i - 1 + strip.length) % strip.length] === "cherry" ? [i] : []);
+const REACH_LINES = [
+  ["replay", "replay", "pakki"],
+  ["bar", "bar", "seven"],
+  ["bar", "seven", "bar"],
+];
 // 当選済みの後告知だけで使う表示位置。抽選用の乱数・結果には触れない。
 export function reachStops(n) {
   const spin = Number.isInteger(n) ? n : 0;
-  return STRIPS.map((strip, reel) => {
-    if (reel === 2) return strip.indexOf("pakki");
-    const candidates = [];
-    strip.forEach((sym, i) => { if (sym === "replay") candidates.push(i); });
-    return candidates[((spin % candidates.length) + candidates.length) % candidates.length];
-  });
+  const count = REACH_LINES.length;
+  const line = REACH_LINES[((spin % count) + count) % count];
+  return line.map((symbol, i) => i === 0 ? STRIPS[i].lastIndexOf(symbol) : STRIPS[i].indexOf(symbol));
 }
 
 function stripIdx(strip, sym, rng) {
@@ -289,14 +297,13 @@ function stripIdx(strip, sym, rng) {
   strip.forEach((s, i) => { if (s === sym) cands.push(i); });
   return cands[Math.floor(rng() * cands.length)] || 0;
 }
+function isSafeSmoke(strip, i) {
+  const n = strip.length;
+  return strip[i] === "smoke" && strip[(i + 1) % n] !== "cherry" && strip[(i - 1 + n) % n] !== "cherry";
+}
 function safeSmoke(strip, rng) {
   const cands = [];
-  strip.forEach((s, i) => {
-    if (s !== "smoke") return;
-    const n = strip.length;
-    if (strip[(i + 1) % n] === "cherry" || strip[(i - 1 + n) % n] === "cherry") return;
-    cands.push(i);
-  });
+  strip.forEach((_, i) => { if (isSafeSmoke(strip, i)) cands.push(i); });
   // 左の角チェリー用入れ替えでBAR下段の安全な候補が2個から1個に減る。
   // 残る候補を2票にし、ハズレ時の安全な煙からBAR下段を引く割合（2/6）を維持する。
   if (strip === STRIPS[0]) {
@@ -319,7 +326,7 @@ function barAimSmoke(strip, rng) {
   });
   return cands.length ? cands[Math.floor(rng() * cands.length)] : safeSmoke(strip, rng);
 }
-function stopsFor(role, rng) {
+function stopsFor(role, rng, overlap = null) {
   const missStops = () => {
     const midSym = rng() < 0.5 ? "smoke" : "cherry";
     const rightSym = midSym === "smoke" ? "replay" : (rng() < 0.5 ? "smoke" : "replay");
@@ -330,15 +337,30 @@ function stopsFor(role, rng) {
     case "replay": return STRIPS.map((s) => stripIdx(s, "replay", rng));
     case "bell": return STRIPS.map((s) => stripIdx(s, "bell", rng));
     case "cherry": {
-      // 旧停止位置の抽選と同じ2回を消費し、右2リールの乱数列を維持する。
-      rng(); rng();
-      return [CHERRY_BAR_STOP, stripIdx(STRIPS[1], "smoke", rng), stripIdx(STRIPS[2], "smoke", rng)];
+      const single = rng() < (overlap ? SINGLE_CHERRY_RATE.overlap : SINGLE_CHERRY_RATE.alone);
+      const middle = single ? safeSmoke(STRIPS[1], rng) : LINKED_CHERRY_STOPS[Math.floor(rng() * LINKED_CHERRY_STOPS.length)];
+      return [CHERRY_STOP, middle, safeSmoke(STRIPS[2], rng)];
     }
-    case "rare": {
-      const sym = rng() < 0.6 ? "cherry" : "pakki";
-      return [stripIdx(STRIPS[0], sym, rng), stripIdx(STRIPS[1], "smoke", rng), stripIdx(STRIPS[2], "replay", rng)];
-    }
+    case "rare":
+      if (rng() >= 0.6) return [...PAKKI_STOPS];
+      return [stripIdx(STRIPS[0], "cherry", rng), stripIdx(STRIPS[1], "smoke", rng), stripIdx(STRIPS[2], "replay", rng)];
     default: return missStops();
+  }
+}
+
+// 旧セーブの保留も、確定済みの役に合わせて現行の停止目で見せる。
+function updatePendingStops(r, seed) {
+  const leftStop = r.stops?.[0];
+  if (!Number.isInteger(leftStop)) return;
+  if (r.role === "cherry") {
+    const [, middle, right] = r.stops;
+    if (leftStop !== CHERRY_STOP || !isSafeSmoke(STRIPS[2], right) ||
+      (!LINKED_CHERRY_STOPS.includes(middle) && !isSafeSmoke(STRIPS[1], middle))) {
+      r.stops = stopsFor("cherry", rngFor(seed, r.n), r.overlap);
+    }
+  }
+  if (r.role === "rare" && leftStop === PAKKI_STOPS[0] && !isPakkiLine(r.stops)) {
+    r.stops = [...PAKKI_STOPS];
   }
 }
 
@@ -379,7 +401,7 @@ function spinSeries(reel, ctx) {
     const result = {
       n: reel.count, role, overlap, premium,
       ren: isPeka && st.bonusCount > 0 && (st.bonusGap + 1) <= JUG_REN.games,
-      stops: stopsFor(role, rng),
+      stops: stopsFor(role, rng, overlap),
       variant,
       exp: (eff.exp || 0) + (overlap ? EFFECTS[overlap].exp : 0),
       quiet: !!eff.quiet && !overlap,
@@ -637,16 +659,14 @@ function setStops(stops) {
 }
 const alive = () => !!widget && widget.isConnected;
 
-function flashStoppedSymbols({ role, stops }) {
+function flashStoppedSymbols({ role, stops }, pakki = false) {
   if (!alive()) return;
   const reels = strips();
-  const leftCenter = LEN + stops[0];
-  const cells = role === "bell"
-    ? reels.map((strip, i) => strip.children[LEN + stops[i]])
-    : role === "cherry"
-      ? [reels[0].children[leftCenter - 1], reels[0].children[leftCenter + 1]]
-        .filter((cell) => cell?.firstElementChild.classList.contains("sym-cherry"))
-      : [reels[0].children[leftCenter]];
+  const cherry = role === "cherry";
+  const columns = cherry || role === "bell" || pakki ? reels : reels.slice(0, 1);
+  const rowOffset = cherry ? -1 : 0;
+  const cells = columns.map((strip, i) => strip.children[LEN + stops[i] + rowOffset])
+    .filter((cell) => cell && (!cherry || cell.firstElementChild.classList.contains("sym-cherry")));
   for (const cell of cells) cell?.classList.add("is-winning");
   setTimeout(() => {
     for (const cell of cells) cell?.classList.remove("is-winning");
@@ -745,9 +765,10 @@ export function mountReel(host, { delay = 500 } = {}) {
       const skipAnimation = config?.fastDaily === true;
       if (notice) await presentSettingChange({ skipAnimation });
       if (state !== owner) return;
+      const items = queue.slice();
+      for (const r of items) updatePendingStops(r, owner.reel.seed);
       if (skipAnimation) {
         // 高速化では回転演出を飛ばし、止まったものとしてその場で精算する（報酬の適用タイミングは通常演出と揃える）
-        const items = queue.slice();
         for (const r of items) {
           if (state !== owner || queue[0] !== r) return;
           const bonus = r.overlap || r.role;
@@ -762,7 +783,6 @@ export function mountReel(host, { delay = 500 } = {}) {
         return;
       }
       // 今回見せる分を控え、演出が終わった結果から保留を消化する。
-      const items = queue.slice();
       if (delay) await sleep(delay);
       for (const [i, r] of items.entries()) {
         if (state !== owner || queue[0] !== r) return;
@@ -847,7 +867,7 @@ async function presentSpin(r, fast) {
   const spinMs = fast ? 120 : cued ? 700 : r.role === "miss" ? 240 : 420;
   const gap = fast ? 40 : cued ? 260 : 130;
   const willPeka = PEKA.includes(r.role) || !!r.overlap;
-  const tension = !fast && (willPeka || !!cued);
+  const tension = !fast && ((willPeka && r.role !== "cherry") || !!cued);
   const tensionMs = tension ? 560 : 0;
   let pres = null;
   if (!fast && !r.cued && !r.overlap && !r.premium && r.variant === "after" && (r.role === "reg" || r.role === "big")) {
@@ -971,7 +991,7 @@ async function afterStop(r, fast, pres, owner) {
       const cherry = r.role === "cherry";
       if (!fast && alive()) {
         flashStoppedSymbols(r);
-        const hit = cherry ? "チェリーッ！" : "ベル！";
+        const hit = cherry ? (LINKED_CHERRY_STOPS.includes(r.stops[1]) ? "連チェリー！" : "単独チェリー！") : "ベル！";
         const cls = cherry ? "cherry-hit" : "bell-hit";
         if (r.xp > 0 && !r.overlap) {
           bubble(`${hit}　EXP +${r.xp}`, 1000, cls);
@@ -997,8 +1017,9 @@ async function afterStop(r, fast, pres, owner) {
     }
     case "rare":
       if (!fast) {
-        flashStoppedSymbols(r);
-        bubble(STRIPS[0][r.stops[0]] === "pakki" ? "パッキー図柄だっ！" : "中段チェリーッ！", 650);
+        const pakki = isPakkiLine(r.stops);
+        flashStoppedSymbols(r, pakki);
+        bubble(pakki ? "パッキーが揃った！" : "中段チェリーッ！", 650);
         SE.pugo();
         await sleep(650);
       }
@@ -1095,14 +1116,15 @@ function settleBonus({ result: b, done, owner, lampStartedAt }, fast, mode = "po
   alignBonus(isBig, lineUp, b, mode, lampPatternFor(b, reel.seed), lampStartedAt).then(finish, (e) => { console.warn("[reel] alignBonus", e); finish(); });
 }
 
-// ボーナスの揃い目: 赤7・赤7 ＋ 右リールは「7の真下にBAR」の並びから BIG=7／REG=BAR
+// 中段でBIGは赤7、REGはBARを3つ揃える。左のBARは下にチェリーがない方を使う。
 function bonusLine(isBig) {
+  if (!isBig) return [STRIPS[0].lastIndexOf("bar"), STRIPS[1].indexOf("bar"), STRIPS[2].indexOf("bar")];
   const r = STRIPS[2];
   const s7 = r.findIndex((x, i) => x === "seven" && r[(i + 1) % r.length] === "bar");
-  return [STRIPS[0].indexOf("seven"), STRIPS[1].indexOf("seven"), isBig ? s7 : (s7 + 1) % r.length];
+  return [STRIPS[0].indexOf("seven"), STRIPS[1].indexOf("seven"), s7];
 }
 
-// 揃え演出: 大きなリール3本で左・中を赤7に止め、右だけ回したまま溜めてから、じわっと止める。
+// 揃え演出: 大きなリール3本で左・中を止め、右だけ回したまま溜めてから、じわっと止める。
 // 右は 7 の真下に BAR があるので、BIG は BAR が中段を通り過ぎてから 7、REG は 7 が上段に見えたまま BAR で止まる
 const BCELL = 66;
 const bty = (strip, idx) => -BCELL * (idx + strip.length - 1);
@@ -1164,7 +1186,8 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt)
     return el("div.rc-reel", [st]);
   });
   const strips3 = reels.map((r) => r.firstChild);
-  const aim = el("div.rc-aim", { text: mode === "pre" ? "先ペカ！　このまま赤7を狙え──" : "ペカッ！　もう1回転、赤7を狙え──" });
+  const symbolName = isBig ? "赤7" : "BAR";
+  const aim = el("div.rc-aim", { text: mode === "pre" ? `先ペカ！　このまま${symbolName}を狙え──` : `ペカッ！　もう1回転、${symbolName}を狙え──` });
   const bonus = isBig ? "big" : "reg";
   const labelText = el("span.rc-label-text", { text: "BONUS" });
   const label = el("div.rc-label", [labelText]);
@@ -1222,7 +1245,7 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt)
     };
     await waitStop(650); stop(0);
     await waitStop(420); stop(1);
-    aim.textContent = "赤7・赤7……";
+    aim.textContent = `${symbolName}・${symbolName}……`;
     board.classList.add("reach");
     SE.heartbeat();
     await waitStop(750); SE.heartbeat();
@@ -1243,7 +1266,7 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt)
     SE.reelStop();
     board.classList.remove("reach");
     board.classList.add("done", bonus);
-    aim.textContent = isBig ? "赤7・赤7・赤7！！" : "赤7・赤7・BAR";
+    aim.textContent = `${symbolName}・${symbolName}・${symbolName}！！`;
     labelText.textContent = isBig ? "BIG BONUS" : "REGULAR BONUS";
     (isBig ? SE.reelBigBonus : SE.reelRegBonus)();
     if (state === owner) {
@@ -1362,7 +1385,7 @@ const EXP_REWARD_GUIDE = { head: "その行動の報酬", body: "チェリー・
 export const GUIDE = [
   { head: "光ったら当たり", body: "パッキーが光ればボーナス！", art: "lamp" },
   { head: "BIG", body: "7・7・7", art: ["seven", "seven", "seven"] },
-  { head: "REG", body: "7・7・BAR", art: ["seven", "seven", "bar"] },
+  { head: "REG", body: "BAR・BAR・BAR", art: ["bar", "bar", "bar"] },
   { head: "次ゲーム予告", body: "色文字が出たら、次のゲームの当たりに期待！", art: "cue" },
   LEGACY_REWARD_GUIDE,
   { head: "設定1〜6", body: "大きいほど当たりやすい（必ず当たるわけではない）" },
