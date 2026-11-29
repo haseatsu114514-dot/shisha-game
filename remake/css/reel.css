@@ -278,7 +278,7 @@
   min-height: 26px;
   min-width: 26px;
   padding-inline: 5px;
-  font-size: 11px;
+  font-size: 12px;
 }
 /* 下向きに回る（実機と同じ）。--loop＝1周ぶんの高さ（JS がコマ数から入れる） */
 @keyframes rw-spin { from { transform: translateY(var(--loop)); } to { transform: translateY(0); } }
