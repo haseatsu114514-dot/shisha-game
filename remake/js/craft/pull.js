@@ -30,7 +30,7 @@ import { renewalCraft } from "../core/craft-version.js";
 import { assistEffect } from "./retry-assist-level.js";
 import { DRAW_MS, animateDraw } from "./pull-draw.js";
 import { impact, exhale, smokeRing } from "./fx.js";
-import { mixColor, PULL_DIAL_CELLS, LESSON_PULL_DIAL_CELLS, pullHeatGradient, pullRainbowGradient, pullRainbowStars, pullPlatinumSectors } from "./art.js";
+import { mixColor, PULL_DIAL_CELLS, CARE_PULL_DIAL_CELLS, pullHeatGradient, pullRainbowGradient, pullRainbowStars, pullPlatinumSectors } from "./art.js";
 import { ensureFlavorLife, applyLeafDamage, leafDamagePerPull, leafDamageRatio, leafStopDrift } from "./flavor-life.js";
 import { coalCount } from "./coals.js";
 import { makerMixProfile, nearRainbowSide } from "./temperature-model.js";
@@ -163,8 +163,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   await waitBenchReady(cs, mode.store);
   if(state!==owner)return false;
   const tutorial = cs.mode === "tutorial";
-  // レッスンと熱管理の表示は従来の目盛り数を使う。
-  const cellCount = tutorial || mode.drift ? LESSON_PULL_DIAL_CELLS : PULL_DIAL_CELLS;
+  // 熱管理の表示は従来の目盛り数を使う。
+  const cellCount = mode.drift ? CARE_PULL_DIAL_CELLS : PULL_DIAL_CELLS;
   const pullCells = Array.from({ length: cellCount }, (_, i) => ({
     from: i / cellCount, to: (i + 1) / cellCount, center: (i + .5) / cellCount,
   }));
@@ -482,7 +482,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   let stopBubbles = () => {};
   let period = basePeriod * slowNow();
   // 細かい目盛りをコマ落ちで飛ばさないよう、1フレームの移動量を抑える。
-  const maxNeedleStep = tutorial || mode.drift ? Infinity : .9 / cellCount;
+  const maxNeedleStep = mode.drift ? Infinity : .9 / cellCount;
   const loop = (now) => {
     raf = 0;
     if (!running || drawing || finished) return;
@@ -619,13 +619,14 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     rainbowStop = nextBands ? rainbowTargetAt(coreTemp, nextBands, moves, bands) : null;
     const platinumStops = nextBands ? platinumCellsAt(nextBands, moves) : [];
     const rainbow = rainbowStop ? [rainbowStop.from, rainbowStop.to] : null;
-    const point = at => dialCoords(at, (DIAL.r0 + DIAL.r1) / 2);
+    const middle = (DIAL.r0 + DIAL.r1) / 2;
+    const point = at => dialCoords(at, middle);
     let guide = pullPlatinumSectors(platinumStops, rainbow, rainbowId, point, dialSector);
     if (rainbow) {
       const [from, to] = rainbow;
       guide += `<defs>${pullRainbowGradient(rainbowId, [point(from), point(to)])}</defs>
         <path fill="url(#${rainbowId})" d="${dialSector(from, to)}"/>
-        ${pullRainbowStars(rainbow, at => point(at).join(" "), cellCount, 1.4)}`;
+        ${pullRainbowStars(rainbow, at => point(at).join(" "), cellCount, middle)}`;
     }
     rainbowAim.innerHTML = guide;
     setData(dial, "rainbowStops", rainbow ? JSON.stringify([rainbow]) : "");

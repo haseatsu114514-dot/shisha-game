@@ -72,7 +72,7 @@ export function meterHtml(
     const gradient = pullRainbowGradient(id, [coords(from, middle), coords(to, middle)]);
     guide = `<defs>${gradient}</defs>
       <path class="vtc-pull-rainbow" fill="url(#${id})" d="${sector(from, to)}"/>`;
-    mark = pullRainbowStars(rainbowStop, at => point(at, middle), cellCount);
+    mark = pullRainbowStars(rainbowStop, at => point(at, middle), cellCount, middle);
   }
   const platinum = pullPlatinumSectors(platinumStops, rainbowStop, "vtc-pull", at => coords(at, middle), sector);
   const label = "吸い出しのメーター" + (guide ? "。虹色の目盛りで針を止めると最適温に届く" : "")

@@ -1361,7 +1361,7 @@ await suite("look_vertical", async (check) => {
     const stop = page.locator(t("vt-pull-stop"));
     const serve = page.locator(t("vt-pull-serve"));
     await page.locator(t("vt-pull-stop") + ":enabled").waitFor();
-    const tutorialSpokes = await assertEvenPullSpokes(page, 19);
+    const tutorialSpokes = await assertEvenPullSpokes(page, 23);
     assert.deepEqual(await page.locator(".vtc-pull-legend span").allTextContents(), ["下げ吸い", "キープ", "上げ吸い"]);
     const regions = await page.locator(".vtc-pull-bands .meter").evaluate(svg => {
       const { downEnd, keepEnd } = document.querySelector(".pull-dial").dataset;
@@ -1372,7 +1372,7 @@ await suite("look_vertical", async (check) => {
       });
       return { edges: [+downEnd, +keepEnd], painted };
     });
-    assert.deepEqual(regions.edges, [6 / 19, 13 / 19], "tutorial direction colors end at cell divisions");
+    assert.deepEqual(regions.edges, [8 / 23, 15 / 23], "tutorial direction colors end at cell divisions");
     assert.deepEqual(regions.painted, ["down", "down", "keep", "keep", "keep", "up", "up"]);
     const clearances = await page.evaluate(() => {
       const box = selector => document.querySelector(selector).getBoundingClientRect();
