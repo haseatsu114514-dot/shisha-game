@@ -7,8 +7,7 @@ import { coalWarmth } from "./coals.js";
 /** 本番の適温帯と採点の最適温帯にかかる幅の倍率。IDEAL・OPTIMAL は温度計を写すための基準。 */
 export const BAND_TIGHTNESS = 0.7;
 const SERVING_HEAT_SHIFT = .055;
-const RAINBOW_HEAT_SHIFT = .20;
-const GREEN_RESERVE = .16;
+const GREEN_RESERVE = .36;
 export const IDEAL = Object.freeze([0.42, 0.66]);
 export const OPTIMAL = Object.freeze([0.49, 0.59]);
 export const DANGER_TEMP = 0.90;
@@ -101,14 +100,12 @@ function computeBands(cs, entries, damage, flavorById) {
   // 表情対応の葉だけをグラム比で反映。少量を足して全配合の中央狙いを消せない。
   const expressionWeight = entries.reduce((sum, [id, w]) =>
     sum + (flavorById?.[id]?.thermal_expression?.quality === "range" ? w : 0), 0);
-  // 表情を作り分ける葉が多いほど、虹を高温側に寄せて広げる。
+  // 表情を作り分ける葉が多いほど虹を広げる。
   const spread = expressionWeight >= .999 ? 1 : Math.min(1, .4 * expressionWeight / (1 - expressionWeight));
-  const rainbowBase = halfOptimal + (baseHalfIdeal - halfOptimal) * spread;
-  const rainbowCenter = center + rainbowBase * RAINBOW_HEAT_SHIFT;
-  // 最も高く寄る配合でも緑を残せる幅を、虹と上下の白金で3等分する。
-  const maxHalfRainbow = (halfIdeal - baseHalfIdeal * (RAINBOW_HEAT_SHIFT + GREEN_RESERVE)) / 3;
+  // 虹と白金を適温の中央に揃え、上下に同じ幅の緑を残す。
+  const maxHalfRainbow = (halfIdeal - baseHalfIdeal * GREEN_RESERVE) / 3;
   const halfRainbow = maxHalfRainbow * (.5 + .5 * spread);
-  const rainbow = [rainbowCenter - halfRainbow, rainbowCenter + halfRainbow];
+  const rainbow = [center - halfRainbow, center + halfRainbow];
   const platinumWidth = 2 * halfRainbow;
   const nearRainbow = [
     rainbow[0] - platinumWidth,

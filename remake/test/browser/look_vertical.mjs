@@ -1438,12 +1438,16 @@ await suite("look_vertical", async (check) => {
     }));
     const barHeight = async () => {
       const heights = await thermo.evaluate(node => {
-        const height = selector => node.querySelector(selector).getBoundingClientRect().height;
-        return { rainbow: height(".vtc-th-best"), low: height('.thermo-platinum[data-side="low"]'),
-          high: height('.thermo-platinum[data-side="high"]') };
+        const box = selector => node.querySelector(selector).getBoundingClientRect();
+        const green = box(".vtc-th-zone");
+        const low = box('.thermo-platinum[data-side="low"]'), high = box('.thermo-platinum[data-side="high"]');
+        return { rainbow: box(".vtc-th-best").height, low: low.height, high: high.height,
+          greenLow: green.bottom - low.bottom, greenHigh: high.top - green.top };
       });
       assert(heights.rainbow > 0 && Math.abs(heights.low - heights.rainbow) < .1 && Math.abs(heights.high - heights.rainbow) < .1,
         `each platinum flank should match the rainbow height: ${JSON.stringify(heights)}`);
+      assert(heights.greenLow > 0 && Math.abs(heights.greenLow - heights.greenHigh) < .1,
+        `green should be equally tall above and below platinum: ${JSON.stringify(heights)}`);
       return heights.rainbow;
     };
     const windowOf = async (units = 1) => {
