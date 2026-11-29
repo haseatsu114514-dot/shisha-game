@@ -6,7 +6,7 @@ import { craftContext, craftMode, craftModeNote } from "./context.js";
 // 大会では章の台本（chapters/ch1.js）が工程の間に実況や会話を挟むので、
 // ここは「工程を1つずつ呼べる部品」を提供するだけにしている。
 import { el, sleep, rand } from "../core/util.js";
-import { showScreen, setBg, retire, layers, flash, shake } from "../core/ui.js";
+import { showScreen, setBg, retire, layers, flash, shake, imageReady } from "../core/ui.js";
 import { SE } from "../core/audio.js";
 import { bgUrl, DB } from "../core/data.js";
 import { state, timeOfDay, save, config } from "../core/state.js";
@@ -14,7 +14,8 @@ import { craftVersionForSession, renewalCraft } from "../core/craft-version.js";
 import { currentCondition, addStamina, tier01 } from "../core/stats.js";
 import { growthSkill, growthCraftCondition, growthLesson, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
 import { noteGrowthCraftOwner } from "../core/growth-memory.js";
-import { buildWorkerScene, WORKER_STEPS, benchBgRef } from "./worker.js";
+import { buildWorkerScene, WORKER_STEPS, benchBgRef, workerFaceUrls } from "./worker.js";
+import { sceneArtUrls } from "../core/scene-art.js";
 import { buildAudience, audienceFor } from "./audience.js";
 import { buildGuide, STEP_BRIEFS, TUTORIAL_STEP_HELP } from "./bench-ui.js";
 import { evaluationOf } from "./feedback.js";
@@ -117,6 +118,21 @@ export function newSession(mode) {
 
 let bench = null;
 
+const benchBackdrop = cs => bgUrl(benchBgRef(cs), timeOfDay());
+const usesSmokeArt = step => ["timer", "steam", "pull", "care", "care1", "care2"].includes(step);
+
+/** 入場が決まった会話から、同じ URL の取得とデコードを先行させる。制作状態や画面はまだ作らない。 */
+export function warmBenchEntry(mode, step = "setup", { timeout = null } = {}) {
+  const chapter = state.chapter;
+  const cs = { mode, chapter, audienceIds: audienceFor(mode, chapter) };
+  // imageReady が入場時や別経路からの同じ URL をまとめる。実際の画面ではその時点の素材を選ぶ。
+  // 先読みだけなら、入場の待機上限を会話中に使い切らない。
+  const firstStep = warmCraftAssets(mode, { cs, step, timeout });
+  for (const url of workerFaceUrls()) imageReady(url, null, { keep: true, pin: true });
+  for (const url of [...sceneArtUrls(benchBackdrop(cs), { homeRigs: false }), ...craftSkinUrls()]) imageReady(url, null);
+  return firstStep;
+}
+
 // 同時に待つベース/工程の準備を一つにまとめる。キャッシュ済みなら幕を出さない。
 function waitForBenchAssets(b, task, assets = task, notice = true) {
   b.pendingWork = (b.pendingWork || 0) + 1;
@@ -146,14 +162,14 @@ function waitForBenchAssets(b, task, assets = task, notice = true) {
  * 作業台画面を開く（すでに開いていれば再利用）。
  * 戻り値の panel に各工程が中身を描き、左側は作業風景の静止モックアップ。
  */
-export function openBench(cs, { steps = [], entryAssets = null } = {}) {
+export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup", entryAssets = null } = {}) {
   // 第2〜4章は保存済みの一台を直接復元する。完了済みの採点は保持し、再開する作業台も統一する。
   // 第1章大会の試合記録と、独立プレビューの明示的な版比較は変更しない。
   if (!cs.preview && (cs.mode !== "tournament" || (cs.chapter ?? state.chapter) !== 1)) cs.craftVersion = "sakurai";
   applyCoalTraining(cs, state.flags);
   // 会話のあとに作業台へ戻るときも、作業台の背景（暗めの会場／店）に戻す
   // 制作中は大会用の台だけを見せる。家背景に所持品の台を重ねない（#873）。
-  const bg = () => setBg(bgUrl(benchBgRef(cs), timeOfDay()), { tint: "dim", fast: true, ready: craftSkinUrls(), homeRigs: false });
+  const bg = () => setBg(benchBackdrop(cs), { tint: "dim", fast: true, ready: craftSkinUrls({ all: cs.preview }), homeRigs: false });
   if (bench && bench.cs === cs && bench.root.isConnected) {
     const background = bg();
     bench.ready = waitForBenchAssets(bench, Promise.all([bench.ready, background]),
@@ -182,11 +198,12 @@ export function openBench(cs, { steps = [], entryAssets = null } = {}) {
     ]),
     el("div.bench-right", [el("div.bench-head", [el("div.bench-heading", [title, hint]), guide.root]), panel]),
   ]);
-  root.querySelector(".bench-right").prepend(buildPanelSmoke(root));
+  const panelSmoke = buildPanelSmoke(root);
+  root.querySelector(".bench-right").prepend(panelSmoke.root);
   applyCraftSkin(root);
   const thermal = buildThermalAtmosphere(root, worker, cs);
   showScreen("bench", root);
-  bench = { cs, owner:state, root, worker, audience, panel, title, hint, guide, progress, progressCount, phaseProgress, thermal, leaf,
+  bench = { cs, owner:state, root, worker, audience, panel, title, hint, guide, progress, progressCount, phaseProgress, thermal, leaf, panelSmoke,
     sequence: steps.map(([id]) => id), prefetchSteps: new Set() };
   // 再開時には工程表を省略する呼び出しもある。その場合は保存済みの配点と盤を引き継ぐ。
   if (bench.sequence.length) {
@@ -231,9 +248,19 @@ export function openBench(cs, { steps = [], entryAssets = null } = {}) {
   attachBenchAppearance(bench, cs);
   const background = bg();
   // A missing entryAssets is an already completed fourth step in the loading count.
-  const preparationSteps = [background.assetsReady, warmCraftAssets(cs.mode, { cs, step: "setup" }), worker.ready, entryAssets];
+  const preparationSteps = [background.assetsReady, warmCraftAssets(cs.mode, { cs, step: cs.preview ? "setup" : entryStep }), worker.ready, entryAssets];
   const assets = Promise.all(preparationSteps);
-  bench.ready = prepareBenchEntry(waitForBenchAssets(bench, Promise.all([background, assets]), assets, false), cs.chapter, preparationSteps, { preview: !!cs.preview });
+  // 背景の演出が終わるまで操作は止める。本編の読み込み表示は素材の待機だけで決める。
+  const gate = prepareBenchEntry(cs.preview ? Promise.all([background, assets]) : assets,
+    cs.chapter, preparationSteps, { preview: !!cs.preview });
+  bench.ready = waitForBenchAssets(bench, Promise.all([background, gate]), assets, false);
+  if (cs.preview || !steps.length || usesSmokeArt(entryStep)) panelSmoke.prepare();
+  else void bench.ready.then(() => {
+    // 蒸らし以降の煙。最初の工程を描き終えた後の空き時間で生成する。
+    const prepare = () => { if (root.isConnected) panelSmoke.prepare(); };
+    if (typeof requestIdleCallback === "function") requestIdleCallback(prepare, { timeout: 1500 });
+    else setTimeout(prepare, 0);
+  }, () => {});
   // ライバルの顔は飾り。作業台の準備が済んでから少し間を置いて読む（工程の開始に要る画像と通信を取り合わない）
   if (bench.rivals) {
     const rivals = bench.rivals, later = () => setTimeout(() => rivals.showFaces(), RIVAL_FACE_DELAY_MS);
@@ -247,6 +274,7 @@ export async function waitBenchReady(cs, step = null, options = {}) {
   const b = bench;
   if (b?.cs !== cs) return;
   if (!step) { await b.ready; return; }
+  if (usesSmokeArt(step)) b.panelSmoke.prepare();
   const assets = Promise.all([
     b.ready.assetsReady,
     warmCraftAssets(cs.mode, { cs, step, ...options }),
