@@ -60,6 +60,8 @@ const mirroredMeters = new WeakMap();
 export function mirrorCraftRankMeter(meter, source) {
   const width = source && !source.hidden ? source.firstElementChild.style.width : "";
   if (meter.hidden !== !width) meter.hidden = !width;
+  const duration = source?.style.getPropertyValue("--rank-move-time") || "";
+  if (meter.style.getPropertyValue("--rank-move-time") !== duration) meter.style.setProperty("--rank-move-time", duration);
   if (meter.firstElementChild.style.width !== width) meter.firstElementChild.style.width = width;
   const gain = source?.dataset.gain;
   const previous = mirroredMeters.get(meter);
@@ -81,7 +83,7 @@ export function buildCraftRank(initial = null) {
   const root = el("div.craft-rank", { role: "group", "aria-label": "制作ランク", dataset: { test: "craft-rank" } }, [
     el("span.craft-rank-caption", { text: "RANK", "aria-hidden": "true" }), full, compact, meter, status,
   ]);
-  let current = null, disposed = false, timer = null, generation = 0, gains = 0;
+  let current = null, displayedWidth = 0, disposed = false, timer = null, generation = 0, gains = 0;
   const stopMotion = () => { clearTimeout(timer); timer = null; delete root.dataset.change; };
   const motion = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
   const reduced = () => motion?.matches ?? false;
@@ -124,6 +126,7 @@ export function buildCraftRank(initial = null) {
       meter.removeAttribute("aria-valuenow");
       meter.removeAttribute("aria-valuetext");
       meter.firstElementChild.style.width = "0%";
+      displayedWidth = 0;
     } else {
       const index = CRAFT_GRADES.indexOf(next.grade);
       // 制作中はランクをまたいでも帯が同じ方向へ動くようにする。
@@ -135,11 +138,17 @@ export function buildCraftRank(initial = null) {
       meter.setAttribute("aria-valuetext", nextGrade ? `${position}、次は${nextGrade}` : "最高ランク");
       const fill = meter.firstElementChild;
       const width = fraction * 100;
-      const gained = pulse && width > parseFloat(fill.style.width);
-      fill.style.width = `${width}%`;
-      if (gained) {
-        meter.dataset.gain = String(++gains);
-        pulseRankMeter(meter);
+      const delta = width - displayedWidth;
+      if (delta) {
+        // 小さな加点は刻み、炭一個ぶんなどの大きな加点は勢いを付けて伸びる。
+        const duration = delta > 0 ? Math.min(680, 130 + 58 * delta) : 190;
+        meter.style.setProperty("--rank-move-time", `${Math.round(duration)}ms`);
+        fill.style.width = `${width}%`;
+        displayedWidth = width;
+        if (pulse && delta > 0) {
+          meter.dataset.gain = String(++gains);
+          pulseRankMeter(meter);
+        }
       }
     }
     if (rankChanged || !before || before.label !== next.label) {

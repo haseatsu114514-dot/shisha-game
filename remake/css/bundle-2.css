@@ -5777,6 +5777,9 @@ body[data-screen="bench"] .side-pad.top:has(> [data-pad="reception"][data-live="
 .side-rank:has(> img:not([hidden])) b { display: none; }
 .side-rank-meter { width: 80%; height: 4px; overflow: hidden; border-radius: 2px; background: #352841; outline: 1px solid #a38baf; }
 .side-rank-meter i { display: block; height: 100%; background: #c9a7e6; }
+@media (prefers-reduced-motion: no-preference) {
+  .side-rank-meter i { transition: width var(--rank-move-time, .16s) cubic-bezier(.2, .7, .25, 1); }
+}
 .side-rank.pop img { animation: side-rank-pop .42s ease-out; }
 @keyframes side-rank-pop { from { transform: scale(.82); opacity: .7; } 60% { transform: scale(1.08); opacity: 1; } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .side-rank.pop img { animation: none; } }

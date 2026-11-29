@@ -703,11 +703,12 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const score = Math.min(100, baseScore + (criticals ? Math.min(SKILL_TUNING.criticalCap, criticals * SKILL_TUNING.critical) : 0));
     return { ...result, attackBand, attack, score };
   };
+  let rankBonus = 0;
   const publishDrawRank = (progress) => {
     if (mode.drift && !cs.careRound) return;
     const { score } = evaluatePull();
     const live = mode.drift ? { step: `care${cs.careRound}`, score, progress }
-      : { step: "shisha", pull: { score, temp: T, pulls }, progress };
+      : { step: "shisha", pull: { score, temp: T, pulls, rankBonus }, progress };
     setBenchRankProgress(cs, live, { pulse: true });
   };
   const doPull = async (at = pos, deep = false) => {
@@ -737,8 +738,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       SE.click?.();
     }
     pulls++;
-    if (pulls > safeLimit) {
-      cs.pullRankLive = { step: mode.drift ? `care${cs.careRound}` : "pull", extra: pulls - safeLimit };
+    if (pulls > safeLimit || (!mode.drift && pulls > 2)) {
+      cs.pullRankLive = { step: mode.drift ? `care${cs.careRound}` : "pull", extra: Math.max(0, pulls - safeLimit), pulls };
       refreshBench();
     }
     const duration = autoSkill() ? 120 : DRAW_MS[z.id] * (deep ? 1.5 : 1);
@@ -828,6 +829,9 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       thermometer.pop(z.id === "keep" ? z.mark : isJust ? z.mark.repeat(2) : z.mark, z.id);
       if (overdone || T >= harshTemp) strain();
       if (overdone) { damageLeaf(); if (failed) return; }
+      if (!mode.drift && !deep) {
+        rankBonus = Math.min(1.1, rankBonus + (isRainbowTemperature(T, bands) ? .45 : nearRainbowSide(T, bands) ? .2 : 0));
+      }
       // 提供できる口数で温度の評価を出し切る。以降の一口は温度と葉の傷みで評価が変わる。
       publishDrawRank(Math.min(1, pulls / mode.min));
     } finally {
@@ -1067,6 +1071,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   let { inZone, optimal, attackBand, attack, score } = evaluatePull();
   const tasteCard = blindBtn&&cs.blindService?"白紙の味カードで提供した。味の名前は伏せ、尋ねられたら答える":actualExpressionCard(cs, T);
   cs[mode.store] = { score, grade: gradeOf(score), temp: T, startTemp: initialTemp, pulls, extraPulls: Math.max(0, pulls - safeLimit), justs, criticals, smokeRings, coals, inZone, optimal, over: T > ideal[1], under: T < ideal[0], ...(attackBand ? { attack } : {}) };
+  if (!mode.drift) cs.pull.rankBonus = rankBonus;
   delete cs.pullRankLive;
   const attackLine = attack
     ? `攻めの帯で${mode.store === "pull" ? "出した" : "整え終えた"}！ 審査員が身を乗り出した（この回の審査 +${ATTACK_BAND.bonus}）` : null;

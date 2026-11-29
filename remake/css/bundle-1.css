@@ -9142,7 +9142,7 @@ html .bench[data-mode] .pull-tag.focus[data-tone="rush"] { color: #ffd2b8; borde
 .craft-rank-meter[hidden] { display: none; }
 .craft-rank-meter i { display: block; height: 100%; background: var(--rank-color); }
 @media (prefers-reduced-motion: no-preference) {
-  .craft-rank-meter i { transition: width .16s ease-out; }
+  .craft-rank-meter i { transition: width var(--rank-move-time, .16s) cubic-bezier(.2, .7, .25, 1); }
 }
 .craft-rank[data-emphasis="s"] { --rank-color: #ffe09a; --rank-glow: #e3bd6e40; }
 .craft-rank[data-emphasis="ss"] { --rank-color: #ffeab5; --rank-glow: #e3bd6e70; }

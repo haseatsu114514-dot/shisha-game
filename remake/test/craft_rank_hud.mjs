@@ -90,6 +90,19 @@ test("progress is optional, accepts zero, and does not replay motion or speech",
   rank.update({ grade: "B" }); assert.equal(meter.hidden, true); assert.equal(meter.getAttribute("aria-valuenow"), null);
 });
 
+test("large gains extend the meter animation and a loss retracts it", async () => {
+  const h = await harness(), rank = h.api.buildCraftRank({ grade: "B", progress: .2 });
+  const meter = rank.root.querySelector(".craft-rank-meter");
+  rank.update({ grade: "B", progress: .21 });
+  const small = parseFloat(meter.style["--rank-move-time"]);
+  rank.update({ grade: "B", progress: .6 });
+  const large = parseFloat(meter.style["--rank-move-time"]);
+  assert(large > small);
+  rank.update({ grade: "B", progress: .55 });
+  assert.equal(meter.getAttribute("aria-valuenow"), "55");
+  assert(parseFloat(meter.style["--rank-move-time"]) < large);
+});
+
 test("ascending and descending ranks replace a single short effect", async () => {
   const h = await harness(), rank = h.api.mountCraftRank(h.top, { grade: "C" });
   rank.update({ grade: "SSS" }); assert.equal(rank.root.dataset.change, "up"); assert.equal(h.timers.size, 1);

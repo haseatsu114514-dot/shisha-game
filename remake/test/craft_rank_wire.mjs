@@ -85,7 +85,10 @@ test('one cup earns points from D, including a partial steam, and keeps its grad
     stats: { craftQuality: 100 }, masteryAtStart: {}, mix: { mint: 12 }, careHistory: [] };
   const points = () => cumulativeRankScore(cs, {});
   const seen = [points()];
-  for (const field of ['waterResult','mixInfo','holes','heat']) {
+  cs.mixInfo = { regOk: true };
+  cs.pack = "normal";
+  assert.equal(points(), seen[0], "choosing the mix and pack does not add rank");
+  for (const field of ['waterResult','holes','heat']) {
     cs[field] = { score: 100 }; seen.push(points());
   }
   cs.steamLive = { progress: .75 }; seen.push(points());
@@ -104,7 +107,7 @@ test('one cup earns points from D, including a partial steam, and keeps its grad
 
 test('misses can demote a cup mid-step and recovery is earned once', () => {
   const cs = { chapter: 1, rankSteps: ['setup','mix','holes','heat','steam','pull','care1','care2'],
-    mixInfo: { regOk: true }, waterResult: { zone: 'ideal', score: 100 } };
+    mixInfo: { regOk: true }, waterResult: { zone: 'ideal', score: 100 }, holes: { score: 42 } };
   const points = () => cumulativeRankScore(cs, {});
   const grade = () => rank.namespace.craftRankProgress(points(), cumulativeRankFloors(cs)).grade;
   const before = points();
@@ -140,9 +143,9 @@ test('misses can demote a cup mid-step and recovery is earned once', () => {
   for (const step of ['pull','care1','care2']) {
     const beforeDraw = points();
     cs.pullRankLive = { step, extra: 1 };
-    assert.equal(points(), beforeDraw - 2);
+    assert(Math.abs((beforeDraw - points()) - 2 / .94) < .1);
     cs.pullRankLive.extra = 2;
-    assert.equal(points(), beforeDraw - 4);
+    assert(Math.abs((beforeDraw - points()) - 4 / .94) < .1);
     delete cs.pullRankLive;
     const done = { score: 80, extraPulls: 2 };
     if (step === 'pull') { cs.pull = done; cs.pullDone = true; }
@@ -152,6 +155,28 @@ test('misses can demote a cup mid-step and recovery is earned once', () => {
     assert.equal(points(), afterDraw);
     delete cs.pullRankLive;
   }
+});
+
+test("heat timing and rainbow stops add small rank bonuses, and a third draw costs rank", () => {
+  const cs = { rankSteps: ["heat", "pull"], heatLive: { count: 3, score: 33, timings: [{ phase: "pre", score: 99 }] } };
+  const points = (pull = null) => cumulativeRankScore(cs, {}, pull && { step: "shisha", progress: 1, pull });
+  const ordinary = points();
+  cs.heatLive.timings[0].phase = "just";
+  assert(points() > ordinary, "same heat score, greater gain for taking a coal at the cue");
+  const draw = { score: 95, pulls: 2 };
+  const unmarked = points(draw);
+  draw.rankBonus = .2;
+  const gold = points(draw);
+  draw.rankBonus = .45;
+  const rainbow = points(draw);
+  assert(unmarked < gold && gold < rainbow);
+  cs.pullRankLive = { step: "pull", pulls: 3, extra: 0 };
+  const third = points(draw);
+  assert(third < rainbow && rainbow - third < 1.2);
+  cs.pull = { ...draw, pulls: 3 };
+  cs.pullDone = true;
+  delete cs.pullRankLive;
+  assert.equal(points(), third);
 });
 
 test('every flavor can reach SSS after growth, with or without foil, and perfection starts at S', () => {
