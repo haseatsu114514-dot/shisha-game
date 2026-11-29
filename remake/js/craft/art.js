@@ -44,17 +44,20 @@ export const FLAVOR_COLORS = {
   lychee: "#f2c6d0", nightside_earlgrey: "#8c7aa8",
 };
 
-export const PULL_DIAL_CELLS = 19;
+export const PULL_DIAL_CELLS = 23;
+export const CARE_PULL_DIAL_CELLS = 19;
 const PULL_TARGET_STAR = `<path class="pull-target-star"
   d="M0 -6 1.8 -2.2 5.9 -1.7 2.8 1.1 3.7 5.2 0 3.1 -3.7 5.2 -2.8 1.1 -5.9 -1.7 -1.8 -2.2Z"
   fill="#fff" stroke="#251825" stroke-opacity=".8" stroke-width="1" stroke-linejoin="round" paint-order="stroke"/>`;
 
 /** 虹の区切り線に揃え、針を止められる目盛りの中央に白い星を1つずつ置く。 */
-export function pullRainbowStars([from, to], point, scale = .86) {
-  const first = Math.round(from * PULL_DIAL_CELLS);
-  const end = Math.round(to * PULL_DIAL_CELLS);
+export function pullRainbowStars([from, to], point, cellCount, radius) {
+  // 表示サイズが違うダイヤルでも、星と目盛りの幅の比を揃える。
+  const scale = radius * .16 / cellCount;
+  const first = Math.round(from * cellCount);
+  const end = Math.round(to * cellCount);
   return Array.from({ length: end - first }, (_, i) => {
-    const at = (first + i + .5) / PULL_DIAL_CELLS;
+    const at = (first + i + .5) / cellCount;
     return `<g class="pull-target-marker" transform="translate(${point(at)}) scale(${scale})">${PULL_TARGET_STAR}</g>`;
   }).join("");
 }
