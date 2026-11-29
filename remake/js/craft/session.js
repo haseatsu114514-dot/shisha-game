@@ -7,7 +7,7 @@ import { craftContext, craftMode, craftModeNote } from "./context.js";
 // ここは「工程を1つずつ呼べる部品」を提供するだけにしている。
 import { el, sleep, rand } from "../core/util.js";
 import { showScreen, setBg, retire, layers, flash, shake, imageReady } from "../core/ui.js";
-import { SE } from "../core/audio.js";
+import { SE, createCraftRankCue } from "../core/audio.js";
 import { bgUrl, DB } from "../core/data.js";
 import { state, timeOfDay, save, config } from "../core/state.js";
 import { craftVersionForSession, renewalCraft } from "../core/craft-version.js";
@@ -215,10 +215,11 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
   if (cs.mode !== "drill" && (cs.mode !== "tutorial" || rankedLesson)) {
     bench.rankHud = mountCraftRank(root.querySelector(".bench-top"), null, { preserveMode: true });
     const b = bench;
+    b.rankCue = createCraftRankCue();
     const observer = new MutationObserver(() => {
       if (!root.isConnected || root.classList.contains("done")) b.disposeRank();
     });
-    b.disposeRank = () => { observer.disconnect(); b.rankHud.dispose(); };
+    b.disposeRank = () => { observer.disconnect(); b.rankCue.stop(); b.rankHud.dispose(); };
     observer.observe(layers.screen, { childList: true });
     observer.observe(root, { attributes: true, attributeFilter: ["class"] });
     updateBenchRank();
@@ -254,6 +255,12 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
   const gate = prepareBenchEntry(cs.preview ? Promise.all([background, assets]) : assets,
     cs.chapter, preparationSteps, { preview: !!cs.preview });
   bench.ready = waitForBenchAssets(bench, Promise.all([background, gate]), assets, false);
+  const b = bench;
+  if (b.rankCue && b.rankGrade === "D" && b.sequence.length && !Object.keys(cs.arcade?.parts || {}).length) {
+    void b.ready.then(() => {
+      if (bench === b && root.isConnected && !root.classList.contains("done") && b.rankGrade === "D") void b.rankCue.play("D");
+    }, () => {});
+  }
   if (cs.preview || !steps.length || usesSmokeArt(entryStep)) panelSmoke.prepare();
   else void bench.ready.then(() => {
     // 蒸らし以降の煙。最初の工程を描き終えた後の空き時間で生成する。
@@ -644,8 +651,10 @@ function updateBenchRank({ live = !!bench?.rankLive } = {}) {
   bench.rankHud.update(progress && { ...progress, trackAcrossGrades: true,
     artwork: { wide: rankArt(progress.grade), compact: rankArt(progress.grade) } }, { animate: !live });
   bench.rankGrade = progress?.grade ?? null;
-  if (!live && before && progress && CRAFT_GRADES.indexOf(progress.grade) === CRAFT_GRADES.indexOf(before) + 1) {
-    burstRank(bench, progress.grade);
+  if (before && progress) {
+    const change = CRAFT_GRADES.indexOf(progress.grade) - CRAFT_GRADES.indexOf(before);
+    if (change > 0) void bench.rankCue.play(progress.grade);
+    if (!live && change === 1) burstRank(bench, progress.grade);
   }
   bench.rankHud.root.dataset.provisional = String(!final);
 }
