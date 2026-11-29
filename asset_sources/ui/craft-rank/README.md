@@ -17,3 +17,11 @@
 | SSS | Super Smooth Smokin' | 2097385 | `3aa838177313c56c3dd0a8d663691728bc60b51aa2e8eeec16fdf235a3607dc6` | 199,47,1352,973 |
 
 見せ方（オーナー「結構あれ文字細かいから上手く見せ方考えて」）: 制作中の上の帯では大きな文字だけが読める大きさの小さな絵、ランクが上がった瞬間だけ大きく出して補助名まで読ませる。
+
+## 英語ボイス
+
+深夜ラジオの男性DJがマイクの近くでランク名をひと言。英語7種を各3テイク合成し、Cはテイク1、B・A・Sはテイク2、D・SS・SSSはテイク3を採用した。SSSの最後の2語はひと息でつなぐ。強勢の母音を持ち上げ、語尾を落として歯切れを出した。低く重ねた声、短い左右のディレイ、軽い歪みを使い、A以上はアクセントに短い低音を合わせた。
+
+配信素材は `assets/audio/se/craft_rank/` のMP3。表示試作のランクボタンで各音声を試聴できる。全テイクは [dj-voice-takes.zip](dj-voice-takes.zip) に収録し、採用ファイルの名前に `selected` を付けた。
+
+音声生成にはApache-2.0のKokoro-82M v1.0を使用。米語のスタイルをam_michael 38%、am_puck 54%、am_onyx 8%で合わせ、全テイクで同じ話者にした。[Kokoro](https://github.com/hexgrad/kokoro)・[使用モデルとスタイルの配布元](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0)

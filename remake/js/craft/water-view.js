@@ -18,7 +18,7 @@ const WATER_HELP = "押している間だけ水量が変わります。離すと
 
 // 入力と波はこの画面だけの寿命。確定時に返すのは実qだけ。
 // 開始時は空（0）。途中再開はcs.waterの実量をそのまま渡すので保たれる。
-export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal } = {}) {
+export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal, onLevel } = {}) {
   let q = waterQuantity(quantity), direction = null, input = null, last = null;
   let elapsed = 0, clockStart = null;
   let raf = 0, done = false, wave = 0, velocity = 0, nextWaterSound = 0;
@@ -69,6 +69,7 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
       fill.style.height = `${q * 100}%`;
       meter.setAttribute("aria-valuenow", String(q * 100));
       drawnQuantity = q;
+      onLevel?.(q);
     }
     const visibleWave = Math.round(wave * 100) / 100;
     if (drawnWave !== visibleWave) {
@@ -229,10 +230,19 @@ export async function stepWater(cs) {
   // DBG「自動で成功」は目安の真ん中で確定する（#3938。空のまま確定して「水なし」になっていた）。
   // 「自動で失敗」・手動は今の水量のまま（開始時は空）。
   const quantity = craftTest.auto === "good" ? WATER.neutral : cs.water;
-  const view = mountWater(panel, { quantity, isCurrent: () => state === ownerState && !!benchRoot(cs) });
+  const view = mountWater(panel, { quantity, isCurrent: () => state === ownerState && !!benchRoot(cs), onLevel(q) {
+    const reading = evaluateWater(q, 0);
+    if (cs.waterRankPreview?.score === reading.score && cs.waterRankPreview.zone === reading.zone) return;
+    cs.waterRankPreview = reading;
+    refreshBench();
+  } });
   benchRoot(cs)?.querySelector(".bench-guide-tip > p")?.after(el("div.bench-guide-extra", [el("p", { text: WATER_HELP })]));
   if (craftTest.auto) queueMicrotask(view.confirm);
-  cs.water = await view.result;
+  try {
+    cs.water = await view.result;
+  } finally {
+    delete cs.waterRankPreview;
+  }
   cs.waterResult = evaluateWater(cs.water, view.seconds);
   refreshBench();
   // 確定した水位を左の作業風景のボトル内部へ描く（本編・練習共通）。

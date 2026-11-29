@@ -163,7 +163,7 @@ export async function boot() {
       await runPull(cs);
       for (const round of [1, 2]) { if (cs.failed) break; await runCare(cs, { round }); }
       finalize(cs);
-      const grade = craftRankProgress(cs.total, craftRankThresholds(cs)).grade;
+      const grade = Number.isFinite(cs.rankScore) ? cs.rank : craftRankProgress(cs.total, craftRankThresholds(cs)).grade;
       endCard(`一台、できあがり。総合 ${cs.total}`, [["もう一台", location.search], ["大会の雰囲気で", "craft-preview.html?step=full&mode=tournament"]], grade);
       return;
     }

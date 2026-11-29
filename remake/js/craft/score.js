@@ -10,6 +10,8 @@ import { state } from "../core/state.js";
 import { growthPerks, growthSkill, growthLesson, floralLayers, grapeReceptionBonus, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
 import { rememberGrowthCraft } from "../core/growth-memory.js";
 import { refreshBench } from "./session.js";
+import { cumulativeRankScore, cumulativeRankFloors } from "./cumulative-rank.js";
+import { craftRankProgress } from "./rank-hud.js";
 import { gradeOf } from "./common.js";
 import { steamSecondsOf, steamOpening, steamBurnRisk } from "./steam-time.js";
 import { foilHeatProfile } from "./holes_logic.js";
@@ -249,7 +251,12 @@ export function finalize(cs) {
   const wsum = Object.values(weights).reduce((sum, w) => sum + w, 0) || 1;
   const total = clamp(Object.entries(weights).reduce((s, [k, w]) => s + parts[k] * (w / wsum), 0) + bonus, 0, 100);
   cs.total = Math.round(total * 10) / 10;
-  cs.rank = gradeOf(cs.total);
+  if (cs.rankSteps?.length) {
+    cs.rankScore = cumulativeRankScore(cs, DB.flavorById);
+    cs.rank = craftRankProgress(cs.rankScore, cumulativeRankFloors(cs)).grade;
+  } else {
+    cs.rank = gradeOf(cs.total);
+  }
   cs.parts = parts;
   cs.foilSkipped = foilSkipped;
   cs.bonusNotes = notes;

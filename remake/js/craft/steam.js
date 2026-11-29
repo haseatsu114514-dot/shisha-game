@@ -159,9 +159,12 @@ export async function runSteamDodge(cs) {
   heart.style.setProperty("--hit-diameter", `${hitR * 2}px`);
   const spawnEvery = pace.spawnEvery * (1 + 0.25 * tier01("insight")) * focus;
   let hx = W / 2, hy = H / 2, hits = 0, inv = 0, refreshes = stock;
-  let rankTick = 0, rankProgress = 0, rankScore = 100;
+  let rankTick = 0, rankProgress = 0, rankScore = 100, unhitTime = 0;
   const steamScore = () => clamp(100 - hits * STEAM_TUNING.hitPenalty, 0, 100);
-  const publishRank = () => setBenchRankProgress(cs, { step: "steam", score: rankScore, progress: rankProgress });
+  const publishRank = () => {
+    cs.steamLive = { hits, progress: rankProgress };
+    setBenchRankProgress(cs, { step: "steam", score: rankScore, progress: rankProgress });
+  };
   const renewal = renewalCraft(cs);
   let refreshesUsed = 0, refreshReadyAt = 0, slashesUsed = 0, slashReadyAt = 0;
   let wordsCut = 0, totalWordsCut = 0, maxCombo = 0, slashCooldown = SLASH_RECHARGE_SECONDS;
@@ -462,7 +465,7 @@ export async function runSteamDodge(cs) {
     running = true; precisionBtn.disabled = false; refreshLabel(); slashLabel();
     publishRank();
     const auto = autoSkill();
-    if (auto) { await sleep(200); hits = auto === "good" ? 0 : 4; }
+    if (auto) { await sleep(200); hits = auto === "good" ? 0 : 4; unhitTime = Math.max(0, dur - hits); }
     else await new Promise((resolve) => {
       const gameClock = createCraftClock(panel);
       let last = gameClock.now();
@@ -502,6 +505,7 @@ export async function runSteamDodge(cs) {
         }
         if (warning && time >= warning.due) launchWave(warning);
         inv = Math.max(0, inv - dt); if (heart.classList.contains?.("shield") !== inv > 0) heart.classList.toggle("shield", inv > 0);
+        if (!inv) unhitTime += dt;
         const afterglow = time < afterglowUntil;
         setData(box, "afterglow", afterglow);
         if (box.classList.contains?.("afterglow") !== afterglow) box.classList.toggle("afterglow",afterglow);
@@ -545,7 +549,7 @@ export async function runSteamDodge(cs) {
         }
         if (time - rankTick >= .25) {
           rankTick = time;
-          rankProgress = Math.min(1, time / dur);
+          rankProgress = Math.min(1, unhitTime / dur);
           publishRank();
         }
         // 同じフレームの被弾を優先し、密集した弾のかすり音は一度にまとめる。
@@ -579,6 +583,7 @@ export async function runSteamDodge(cs) {
     });
   } finally {
     running = false; precisionBtn.disabled = true; cancelAnimationFrame(raf); raf = 0;
+    delete cs.steamLive;
     unkey(); input.abort(); resetPad(); clearBullets(); refreshLabel(); slashLabel();
     transients.forEach(({ node }) => node.remove());
     world.draw(time + 1, hx, hy);
@@ -595,7 +600,7 @@ export async function runSteamDodge(cs) {
   const temp = temperatureAfterSteam(cs, seconds, heatJitter);
   renderTemperature(temp);
   // 舞台・難度表・心の経過はこの実行のローカル値だけ。保存される制作結果には加えない。
-  cs.steam = { min, seconds, temp, hits, score, refreshesUsed, slashesUsed, wordsCut: totalWordsCut, combo: wordsCut, maxCombo, afterglows, sharkPulses, warmingFactor: steamClimate(cs.environment).transfer };
+  cs.steam = { min, seconds, temp, hits, score, unhitFraction: Math.min(1, unhitTime / dur), refreshesUsed, slashesUsed, wordsCut: totalWordsCut, combo: wordsCut, maxCombo, afterglows, sharkPulses, warmingFactor: steamClimate(cs.environment).transfer };
   settleGrowthPhase(state, cs, "steam", cs.steam, hits === 0);
   scoreStep(cs, "steam", cs.steam.score, "蒸らし");
   refreshBench();

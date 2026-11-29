@@ -24,14 +24,17 @@ export async function runHeat(cs) {
   const panel = stepPanel("heat", "炭焼き", "黒い面が消えて全面が赤くなった炭を、タップして取り上げる");
   if (cs.mode === "tutorial" && !await explainTutorialStep(cs, "heat")) return;
   // 炭を一つ取るたびに、その炭の分の点がスコアへ入る（TH42）。
-  const pickedTimings = [];
-  const onPick = (timing, index, count) => {
+  const count = coalCount(cs);
+  const live = { count, timings: [], score: 0 };
+  cs.heatLive = live;
+  const onPick = (timing, index) => {
+    live.timings[index] = timing;
+    live.score = live.timings.reduce((sum, picked) => sum + picked.score, 0) / count;
     scoreStep(cs, `heat:${index}`, timing.score / count);
-    pickedTimings.push(timing);
-    const { accuracy } = summarizeCoalTimings(pickedTimings);
-    setBenchRankProgress(cs, { step: "heat", score: coalTimingScore(accuracy, pickedTimings.filter(t => t.critical).length), progress: pickedTimings.length / count });
+    setBenchRankProgress(cs, { step: "heat", score: live.score, progress: live.timings.length / count });
   };
-  const { res, timings, picks, info, feedback } = await burnCoals(cs, panel, { count: coalCount(cs), onPick });
+  const { res, timings, picks, info, feedback } = await burnCoals(cs, panel, { count, onPick })
+    .finally(() => { if (cs.heatLive === live) delete cs.heatLive; });
   settleGrowthPhase(state, cs, "heat", res, res.just > 0);
   cs.heat = res;
   scoreStep(cs, "heat", res.score, "炭焼き");
