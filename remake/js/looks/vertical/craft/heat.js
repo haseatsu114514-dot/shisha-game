@@ -1,7 +1,7 @@
 // 縦画面の作る場面: 炭焼き（試作の coal・VPL54・VPL55・VPL57・VPL65・VPL104）。上の絵＝炭壺とトングを持つはじめ（コンロが点くと下から熱の明かり。
-// 取った炭は炭壺の中へ並び、判定の札が左上に出る）。下＝寄りで写したコンロ（ui-stove-zoom.webp）の上の炭。全面が赤くなったら炭を押して取る。
+// 取った炭は炭壺の中へ並び、判定の札が左上に出る）。下＝寄りで写したコンロ（ui-stove-zoom.webp）の上の炭。縁が光ったら炭を押して取る。
 // 本編の runHeat（craft/heat.js。画面は heat_view.js の buildHeatView）の画面を読んで描く: 炭の数と焼け具合（本編の炭の --red・--ash）、
-// 取り頃の光（.pikan）と構え（.ready-cue）、取った炭（.picked と data-phase）、判定の文字（.heat-feedback の .stamp）、自動で落ちた炭（取り出し結果の行）、
+// 取り頃の光（.pikan）、取った炭（.picked と data-phase）、判定の文字（.heat-feedback の .stamp）、自動で落ちた炭（取り出し結果の行）、
 // 始まったか（.heat の aria-busy）。炭を押すと本編のその炭へ中継する（本編と同じく押した瞬間に取る）。焼ける速さ・取り頃・採点は本編のまま。
 // チュートリアルの初回の説明（本編は炭を出す前に開く）の間は、説明が指すコンロの上に、まだ焼いていない炭を見せる（押しても何も起きない）。
 // 説明のスポットライト（craft/tutorial.js・VPN32）は、炭壺を持つはじめの絵→コンロの炭（ひとつ）→コンロの炭（全部）の順に明るく抜く。
@@ -37,8 +37,8 @@ export const heatView = {
   // （コンロの絵は画面の幅より広いので、抜くのは炭）。ほかの文（チュートリアル以外の「？」の炭の取り方など）は、コンロの炭を指す
   tutorial: ({ text, lines }) => text === HEAT_HELP ? [
     { target: "hero", say: "炭の全面に火を入れる工程だ" }, // 本編の文のまま
-    { target: "coal", say: "黒い面が消えて全面が赤くなったら取り出す合図" }, // 本編の文を区切った
-    { target: "coals", say: "炭を押せば取れる。三つとも焼くぞ" }, // 「炭を押せば取れる」は足した文（本編の brief「タップして取り出す」）。「三つとも焼くぞ」は本編の文
+    { target: "coal", say: "見本みたいに白っぽい灰をかぶれば、火が通った証拠だ", image: TUTORIAL_STEP_HELP.heat.image },
+    { target: "coals", say: "縁が光ったら押して取れ。三つとも焼くぞ" },
   ] : lines.map((say) => ({ target: "coals", say })),
   create() {
     const glow = el("i.vtc-heat-glow");
@@ -48,11 +48,7 @@ export const heatView = {
     const up = el("div.vtc-coal-up", [glow, hero, judges]);
     const pic = el("div.vtc-heat-pic", { dataset: { test: "vt-heat-pic" } }, [up]);
     const stove = el("div.vtc-stove", { dataset: { test: "vt-heat-stove" } }, [el("img", { src: `${ART}ui-stove-zoom.webp`, alt: "", draggable: "false" })]);
-    // 炭の明暗を赤い熾火の色域へ写し、元絵の透明な輪郭を保つ。
-    const emberFilter = el("span", { "aria-hidden": "true", html:
-      '<svg width="0" height="0" style="position:absolute"><defs><filter id="vt-ember-red" color-interpolation-filters="sRGB">' +
-      '<feColorMatrix type="matrix" values=".32 1 .12 0 .10  .09 .35 .03 0 .01  .02 .065 .01 0 .005  0 0 0 1 0"/></filter></defs></svg>' });
-    const ctrl = el("div.vtc-heat-ctrl", [emberFilter, stove]);
+    const ctrl = el("div.vtc-heat-ctrl", [stove]);
     let panel = null, coals = [], raf = 0, stampSig = "";
 
     const liveCoals = () => [...(panel?.querySelectorAll(".heat .stove .coal") || [])];
@@ -69,12 +65,12 @@ export const heatView = {
         const cold = art(".c-cold", "heat_flat_cold.webp"), lit = art(".c-red", "heat_flat_lit.webp");
         const button = el("button.vtc-coal", { type: "button", "aria-label": live?.getAttribute("aria-label") || `炭 ${i + 1}`,
           style: { left: `${x * 100}%`, top: `${y * 100}%` }, dataset: { i: String(i), test: `vt-heat-coal-${i}` } }, [
-          el("i.vtc-c-seat"), el("img.vtc-c-cold", { src: cold, alt: "", draggable: "false" }), el("img.vtc-c-lit", { src: lit, alt: "", draggable: "false" }), el("i.vtc-c-ash"),
+          el("i.vtc-c-seat"), el("img.vtc-c-cold", { src: cold, alt: "", draggable: "false" }), el("img.vtc-c-lit", { src: lit, alt: "", draggable: "false" }),
         ]);
         // 本編と同じく、押した瞬間に取る（離すまで待たない）。キーボードの決定でも取れる
         button.addEventListener("pointerdown", (event) => { if (event.button === 0) { event.preventDefault(); pick(i); } });
         button.addEventListener("click", (event) => { if (event.detail === 0) pick(i); });
-        return { button, live, cold, lit, taken: false, blinked: false };
+        return { button, live, cold, lit, taken: false };
       });
       stove.replaceChildren(stove.firstElementChild, ...coals.map((coal) => coal.button));
       slots.replaceChildren();
@@ -126,16 +122,11 @@ export const heatView = {
         }
         if (button.dataset.phase !== live.dataset.phase) button.dataset.phase = live.dataset.phase;
         button.classList.toggle("pikan", live.classList.contains("pikan"));
-        button.classList.toggle("soon", live.classList.contains("soon"));
-        if (!coal.blinked && live.classList.contains("ready-cue")) {
-          coal.blinked = true;
-          button.classList.remove("blink"); void button.offsetWidth; button.classList.add("blink");
-        }
         if (live.classList.contains("picked")) {
           coal.taken = true;
           // 放っておいて自動で落ちた炭（本編の取り出し結果の行が「自動」）は、炭壺へ入れずに落とす
           const dropped = /自動/.test(textOf(panel.querySelector(`[data-test="coal-timing-${i}"]`)));
-          button.classList.remove("pikan", "soon");
+          button.classList.remove("pikan");
           button.classList.add(dropped ? "dropped" : "taken");
           button.disabled = true;
           if (!dropped) place(coal, live.dataset.phase);
@@ -148,7 +139,7 @@ export const heatView = {
     return {
       pic, ctrl,
       spots: { hero, get coal() { return coals[0]?.button || null; }, get coals() { return coals.map((coal) => coal.button); } },
-      coach: () => "全面が赤くなったら取れ",
+      coach: () => "縁が光ったら取れ",
       thermo: () => null, // 試作の炭焼きは温度計を出さない（コンロとはじめを大きく）
       sync(livePanel) {
         panel = livePanel;

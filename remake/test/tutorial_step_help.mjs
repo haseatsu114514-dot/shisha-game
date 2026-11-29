@@ -30,7 +30,9 @@ async function harness(mode = "tutorial", override = null) {
     await mod.evaluate();
     return mod;
   };
-  const help = await makeModule(helpSource, () => ({ el: () => {} }));
+  const help = await makeModule(helpSource, spec => spec === "../core/img-file.js"
+    ? { imgFileUrl: path => `/img/${path}` }
+    : { el: () => {} });
   const statePort = { state: { flags: {} } };
   let stateModule;
   const mod = new vm.SourceTextModule(source + "\nexport function setTestBench(value) { bench = value; }", { context });

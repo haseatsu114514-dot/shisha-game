@@ -1,11 +1,11 @@
 // 炭焼きの判定・性能・タイミング表示。判定と誤差を同じ取り出し時刻から求める。
-// 炭は「かなり焼けた状態」から始め（見た目はもう赤い）、黒い面が消えて全面が赤くなり
-// 薄い白い灰をまとう“取り頃”でタップして取る。早取り＝黒い面が残る（焼けムラ・えぐみ）で重め、
+// 炭はある程度焼けた状態から始め、灰をまとった取り頃に合図を出す。
+// 早取り＝黒い面が残る（焼けムラ・えぐみ）で重め、
 // 遅取り＝炭が小さく減り熱が落ちるだけなので軽め（現実でも焼きすぎで香りが飛ぶわけではない）。
 
 /** 炭焼きの調整値はここに集約（数値は仮。オーナーが実プレイで調整する前提）。 */
 export const HEAT_TUNING = {
-  startBurn: 0.55,          // 開始時の焼け具合（見た目。0=真っ黒, 1=全面が赤い）。かなり焼けた状態から始める
+  startBurn: 0.55,          // 開始時に着火画像を重ねる割合（見た目）
   windowBase: 0.5,          // 取り出し窓（ジャスト帯）の基準の広さ（秒）。能力・体調・チュートリアルで変わる
   superiorTongBonus: 0.05,  // 上物トング（くじ景品）所持で窓へ加える秒。「取り頃が少し長くなる」効果
   earlyPenalty: { raw: 15, early: 45 }, // 早取りの得点（黒い面が残る＝重め）
@@ -13,7 +13,6 @@ export const HEAT_TUNING = {
   latePenalty: { hot: 80, over: 68 },   // 遅取りの得点（炭が減る・熱が落ちるだけ＝軽め）
   readyRange: [4.2, 7.4],   // 取り頃が始まるまでの秒（炭ごとに抽選。チュートリアルは1.25倍）
   readyGap: 0.75,           // CRN09: 隣り合う炭の取り頃の開き始めを、この秒だけは離す（同時に開いて腕前で取れない、を無くす。基準の窓0.5秒＋0.25秒）
-  readyCue: 0.3,            // 取り頃の窓が開く何秒前に、炭の枠を一度だけ瞬かせるか（洞察が無くても出す最小の構え）
   autoDrop: 1.75,           // 取り頃の何倍の時間で、灰になって勝手に落ちるか
 };
 
@@ -34,9 +33,9 @@ export function spaceReadyTimes(times, gap) {
 export const HEAT_GRADES = {
   raw: { label: "生焼け", stamp: "黒い面だらけ", kind: "bad", score: HEAT_TUNING.earlyPenalty.raw, hp: -35, hs: -20, su: -30, br: -15, ar: 0 },
   early: { label: "焼けムラ", stamp: "黒い面残り", kind: "miss", score: HEAT_TUNING.earlyPenalty.early, hp: -20, hs: -10, su: -20, br: -15, ar: 10 },
-  pre: { label: "焼け上がり前", stamp: "ほぼ全面赤", kind: "good", score: 78, hp: 0, hs: 12, su: -5, br: -8, ar: 14 },
-  just: { label: "ジャスト", stamp: "全面が赤い", kind: "just", score: 100, hp: 20, hs: 30, su: 15, br: 0, ar: 15 },
-  hot: { label: "ひと息遅れ", stamp: "灰をまとう", kind: "good", score: HEAT_TUNING.latePenalty.hot, hp: 10, hs: 6, su: 4, br: 8, ar: 0 },
+  pre: { label: "焼け上がり前", stamp: "灰が広がる", kind: "good", score: 78, hp: 0, hs: 12, su: -5, br: -8, ar: 14 },
+  just: { label: "ジャスト", stamp: "白い灰がまわる", kind: "just", score: 100, hp: 20, hs: 30, su: 15, br: 0, ar: 15 },
+  hot: { label: "ひと息遅れ", stamp: "灰が厚くなる", kind: "good", score: HEAT_TUNING.latePenalty.hot, hp: 10, hs: 6, su: 4, br: 8, ar: 0 },
   over: { label: "待ちすぎ", stamp: "炭が減る", kind: "bad", score: HEAT_TUNING.latePenalty.over, hp: -10, hs: -8, su: -10, br: 4, ar: -2 },
 };
 

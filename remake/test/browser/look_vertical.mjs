@@ -2206,14 +2206,32 @@ await suite("look_vertical", async (check) => {
     const heatLive = await page.evaluate(() => document.querySelector("#screen .bench .bench-guide-tip > p").textContent);
     const heatSpots = [
       { target: ".vtc-coal-hero", say: "炭の全面に火を入れる工程だ", live: heatLive },
-      { target: t("vt-heat-coal-0"), say: "黒い面が消えて全面が赤くなったら取り出す合図", live: heatLive },
-      { target: ".vtc-coal", say: "炭を押せば取れる。三つとも焼くぞ", last: true },
+      { target: t("vt-heat-coal-0"), say: "見本みたいに白っぽい灰をかぶれば、火が通った証拠だ", live: heatLive },
+      { target: ".vtc-coal", say: "縁が光ったら押して取れ。三つとも焼くぞ", last: true },
     ];
+    const example = page.locator(".vtc-tut-example img");
     for (const [i, spot] of heatSpots.entries()) {
       if (i) await nextSpot(page);
       await expectSpot(page, { index: i + 1, count: heatSpots.length, ...spot });
+      if (i === 1) {
+        await example.waitFor();
+        assert(await example.evaluate(async (img) => {
+          await img.decode();
+          const { left, right, top, bottom } = img.getBoundingClientRect();
+          const shell = img.closest(".vtc-tut").getBoundingClientRect();
+          return img.currentSrc.endsWith("/heat_cube_tutorial.webp") &&
+            left >= shell.left && right <= shell.right && top >= shell.top && bottom <= shell.bottom;
+        }), "the ash-covered cube loads and fits in the ash explanation");
+      } else assert.equal(await example.count(), 0, "the example is shown only with the ash explanation");
     }
     assert.equal(await page.evaluate(() => document.querySelectorAll(".vtc-coal").length), 3, "unburnt coals sit on the stove before the game's coals");
+    // 入力にかかる実時間と、取り頃の判定に使う時間を分ける。
+    await page.evaluate(() => {
+      window.heatNow = 1000;
+      window.heatRandom = Math.random;
+      Math.random = () => .5;
+      Object.defineProperty(performance, "now", { configurable: true, value: () => window.heatNow });
+    });
     await page.locator(t("vt-craft-tut-go")).tap();
     await page.waitForFunction(() => !document.querySelector("#screen .bench .bench-guide").open);
     await page.locator(t("vt-craft-tut")).waitFor({ state: "hidden" });
@@ -2227,23 +2245,36 @@ await suite("look_vertical", async (check) => {
     assert(first.shell > 0 && first.shell === first.live, `one coal per coal of the game ${JSON.stringify(first)}`);
     assert(first.stove.endsWith("img/ui/vertical-craft/ui-stove-zoom.webp") && first.hero.endsWith("img/ui/vertical-craft/craft-coal-hajime.webp"), JSON.stringify(first));
     assert.equal(first.now, "heat");
-    assert.equal(first.coach, "全面が赤くなったら取れ");
+    assert.equal(first.coach, "縁が光ったら取れ");
     // 炭が焼けていく（外枠の炭の焼け具合は本編の炭と同じ）
     await page.waitForFunction(() => document.querySelector("#screen .heat")?.getAttribute("aria-busy") === "false", null, { timeout: 15000 });
-    await page.waitForTimeout(500);
+    const { ready, gap } = await page.evaluate(async () => {
+      Math.random = window.heatRandom;
+      const { HEAT_TUNING } = await import("./js/craft/heat_logic.js");
+      const [low, high] = HEAT_TUNING.readyRange;
+      const ready = (low + high) / 2 * 1.25;
+      window.heatNow = 1000 + (ready - .05) * 1000;
+      return { ready, gap: HEAT_TUNING.readyGap };
+    });
+    await page.waitForFunction(() => {
+      const coal = document.querySelector('[data-test="vt-heat-coal-0"]');
+      return coal?.dataset.phase === "pre" && Number(coal.style.getPropertyValue("--red")) > 0;
+    });
     const burn = await page.evaluate(() => [...document.querySelectorAll("#screen .heat .stove .coal")].map((live, i) => [
       Number(live.style.getPropertyValue("--red")), Number(document.querySelector(`[data-test="vt-heat-coal-${i}"]`).style.getPropertyValue("--red"))]));
     for (const [live, shell] of burn) assert(live > 0 && Math.abs(live - shell) < 0.08, `the shell's coal burns like the game's ${JSON.stringify(burn)}`);
+    assert.equal(await page.locator(".vtc-coal.pikan").count(), 0);
     await assertCraftShell(page, "heat");
     // 本編の取り頃の光が出た炭を、外枠の炭で取る
-    for (let n = 0; n < first.live; n++) {
-      const idx = await page.waitForFunction(() => {
-        const i = [...document.querySelectorAll("#screen .heat .stove .coal")].findIndex((live) => live.classList.contains("pikan") && !live.classList.contains("picked"));
-        return i >= 0 && document.querySelector(`[data-test="vt-heat-coal-${i}"]`).classList.contains("pikan") ? String(i) : null; // 0 番も返す（数の 0 は「まだ」扱い）
-      }, null, { timeout: 20000 }).then((handle) => handle.jsonValue());
-      await page.locator(t(`vt-heat-coal-${idx}`)).tap();
-      await page.waitForFunction((i) => document.querySelector(`#screen [data-test="coal-${i}"]`).classList.contains("picked"), idx);
+    for (let i = 0; i < first.live; i++) {
+      await page.evaluate(time => { window.heatNow = time; }, 1000 + (ready + gap * i + .02) * 1000);
+      const coal = page.locator(t(`vt-heat-coal-${i}`));
+      await coal.and(page.locator(".vtc-coal.pikan")).waitFor();
+      assert.equal(await coal.evaluate(n => getComputedStyle(n, "::after").animationName), "vtc-coal-ready");
+      await coal.tap();
+      await page.waitForFunction((i) => document.querySelector(`#screen [data-test="coal-${i}"]`).classList.contains("picked"), i);
     }
+    await page.evaluate(() => { delete performance.now; });
     // 取った炭は炭壺の中へ、判定の札は左上へ。結果の札を写し、外枠で閉じると本編の工程が終わる
     await page.locator(`${t("vt-craft-result")}:not([hidden])`).waitFor();
     const result = await page.evaluate(() => ({
@@ -2258,7 +2289,7 @@ await suite("look_vertical", async (check) => {
     await page.waitForFunction(() => window.vtStepDone === true || window.vtCraftError);
     const heat = await page.evaluate(() => window.vtCraftError || { picks: window.vtCraft.heat.picks, score: typeof window.vtCraft.heat.score });
     assert.equal(heat.picks?.length, first.live, JSON.stringify(heat));
-    assert(heat.picks.every((pick) => ["just", "hot"].includes(pick)), `taken in the ready window ${JSON.stringify(heat)}`);
+    assert(heat.picks.every((pick) => pick === "just"), `taken in the ready window ${JSON.stringify(heat)}`);
     assert.equal(heat.score, "number");
   }, { ...TALL, pageEntry: entry });
 

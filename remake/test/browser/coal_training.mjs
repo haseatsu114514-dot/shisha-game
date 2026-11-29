@@ -177,7 +177,7 @@ try {
       Q.cs = Q.session.newSession("tournament"); Q.cs.equip.charcoal = "flat_charcoal";
       Q.cs.place = "triangle"; Q.cs.coalTypes = Array(3).fill("flat_charcoal");
       Q.session.openBench(Q.cs); await Q.session.waitBenchReady(Q.cs);
-      const panel = Q.session.stepPanel("heat", "炭焼き", "芯と輪郭の光を見て取り上げる");
+      const panel = Q.session.stepPanel("heat", "炭焼き", "縁の光を見て取り上げる");
       const view = Q.view.buildHeatView(Q.cs.coalTypes);
       panel.append(view.root); view.root.setAttribute("aria-busy", "false");
       for (const c of view.coals) { c.node.classList.add("pikan"); c.node.dataset.phase = "just";
@@ -194,13 +194,14 @@ try {
     await oldStyle.evaluate(n => n.remove());
     await page.locator(craftCss).evaluate(n => { n.disabled = false; });
     await page.locator(".stove").screenshot({ path: path.join(output, label + "-after.png") });
-    const glow = await page.locator(".coal.pikan .c-core").first().evaluate(n => ({
-      width: getComputedStyle(n).width, opacity: getComputedStyle(n).opacity,
-      animation: getComputedStyle(n).animationName, boxShadow: getComputedStyle(n).boxShadow,
+    const glow = await page.locator(".coal.pikan").first().evaluate(n => ({
+      filter: getComputedStyle(n.querySelector(".coal-sprite")).filter,
+      animation: getComputedStyle(n.querySelector(".coal-corners")).animationName,
     }));
-    assert.equal(glow.width, "32px"); assert.equal(glow.opacity, "1"); assert.equal(glow.animation, "none");
+    assert.match(glow.filter, /drop-shadow/);
+    assert.equal(glow.animation, reducedMotion === "reduce" ? "none" : "heat-ready");
     assert.equal(await page.locator(".coal-now").count(), 0, "炭の取り頃に文字ラベルを表示しない");
-    assert.equal(await page.locator(".coal .c-hot").first().evaluate(n => getComputedStyle(n).opacity), "1");
+    assert.equal(await page.locator(".coal .c-hot").first().evaluate(n => getComputedStyle(n).opacity), "0.6");
 
     // Shared production burnCoals: actual pointer/touch, exchange counts 1..4, keyboard access and window edge.
     const timing = [];
@@ -209,27 +210,27 @@ try {
         Q.vn.vnTest.turbo = false; Q.core.state.goods = count === 1 ? [] : [{ name: "ステンレストング（上物）", sell: 1000 }];
         Q.cs.condition = { health: "green", slow: 1, window: 1, focus: 1 };
         Q.core.state.stats.sense = 10;
-        const panel = Q.session.stepPanel("heat", "炭焼き", "芯の光を見て取り出す");
+        const panel = Q.session.stepPanel("heat", "炭焼き", "縁の光を見て取り出す");
         Q.realNow = performance.now.bind(performance); Q.now = 1000;
         Q.realRandom = Math.random; Math.random = () => .5; performance.now = () => Q.now;
         Q.burn = Q.heat.burnCoals(Q.cs, panel, { count, compact: count !== 3 });
       }, count);
       await page.waitForFunction(() => document.querySelector('.heat[aria-busy="false"]'));
-      // The core is dark before the real timing band, then stays lit without a flashing animation.
+      // The silhouette glow begins and ends at the real timing band.
       await page.evaluate(() => { Q.now += 5799; });
       await page.waitForFunction(() => document.querySelector('[data-test="coal-0"]').dataset.phase === "pre");
       assert.equal(await page.locator(".coal.pikan").count(), 0);
-      assert.equal(await page.locator(".coal .c-core").first().evaluate(n => getComputedStyle(n).opacity), "0");
+      assert.equal(await page.locator(".coal .coal-sprite").first().evaluate(n => getComputedStyle(n).filter), "none");
       await page.evaluate(() => { Q.now += 2; });
       await page.waitForFunction(() => document.querySelector('[data-test="coal-0"]').dataset.phase === "just");
       // CRN09: 同じ秒に抽選された炭も、取り頃は readyGap ずつずれて開く。今光るのは最初の炭だけ
       assert.equal(await page.locator(".coal.pikan").count(), 1);
-      assert.equal(await page.locator(".coal .c-core").first().evaluate(n => getComputedStyle(n).opacity), "1");
+      assert.match(await page.locator(".coal .coal-sprite").first().evaluate(n => getComputedStyle(n).filter), /drop-shadow/);
       // .525 seconds into the ordinary just window: without tongs it has ended; with tongs it remains lit.
       await page.evaluate(() => { Q.now += 524; });
       await page.waitForFunction(expected => document.querySelector('[data-test="coal-0"]').dataset.phase === expected, count === 1 ? "hot" : "just");
       assert.equal(await page.locator(".coal.pikan").count(), count === 1 ? 0 : 1);
-      assert.equal(await page.locator(".coal .c-core").first().evaluate(n => getComputedStyle(n).opacity), count === 1 ? "0" : "1");
+      assert.equal(await page.locator(".coal .coal-sprite").first().evaluate(n => getComputedStyle(n).filter.includes("drop-shadow")), count !== 1);
       const gap = await page.evaluate(async () => (await import("./js/craft/heat_logic.js")).HEAT_TUNING.readyGap);
       for (let i = 0; i < count; i++) {
         // 炭 i も、自分の取り頃の窓の同じ位置（開いてから .525 秒）で取る
