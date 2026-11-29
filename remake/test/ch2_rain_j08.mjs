@@ -118,6 +118,10 @@ assert.equal(weatherSkyTone(MAP.day, "night"), "night");
 assert.equal(weatherSkyTone(MAP.night, ""), "night");
 assert.equal(weatherSkyTone(STATION, ""), "day");
 assert.equal(weatherSkyTone("img/backgrounds/bg_street_overcast_day.webp", ""), "overcast");
+assert.equal(weatherSkyTone("img/backgrounds/bg_kannon_rain_day.webp", ""), "overcast");
+assert.equal(weatherSkyTone("img/backgrounds/bg_kannon_rain_night.webp", ""), "night");
+assert.equal(rainScene("img/backgrounds/bg_kannon_rain_day.webp", "vn")?.mode, "outdoor");
+assert.equal(rainScene("img/backgrounds/bg_kannon_rain_night.webp", "vn")?.mode, "outdoor");
 
 assert.equal(weatherViewKind(MAP.day, rainScene(MAP.day, "map")), "map");
 assert.equal(weatherViewKind(STATION, rainScene(STATION, "ch2-city")), "station");

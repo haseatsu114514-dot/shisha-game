@@ -883,7 +883,7 @@ export function sceneTone(file = "", tint = "") {
   const name = String(file || "");
   if (tint === "night" || /_night\./.test(name)) return "night";
   if (/_(dusk|evening|sunset)\./.test(name)) return "dusk";
-  if (/_overcast_day\./.test(name)) return "overcast";
+  if (/_(?:overcast|rain)_day\./.test(name)) return "overcast";
   if (/_(day|morning)\./.test(name)) return "day";
   return "";
 }
