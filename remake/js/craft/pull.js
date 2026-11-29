@@ -98,8 +98,8 @@ const pullCells = Array.from({ length: PULL_DIAL_CELLS }, (_, i) => ({
 const cellAt = at => pullCells[clamp(Math.floor(at * PULL_DIAL_CELLS), 0, PULL_DIAL_CELLS - 1)];
 const cellBoundary = at => Math.round(at * PULL_DIAL_CELLS) / PULL_DIAL_CELLS;
 const RAINBOW_MISS_MARGIN = .003;
-// 温度計の全長の5%を、吸い出しの虹1目盛りの基準にする。
-const RAINBOW_TEMPERATURE_PER_CELL = .05;
+// 温度計の全長の3%を、吸い出しの虹1目盛りの基準にする。
+const RAINBOW_TEMPERATURE_PER_CELL = .03;
 let dials = 0;
 export { LEAF_MAX } from "./flavor-life.js";
 /**
@@ -562,14 +562,38 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     applyLeafDamage(leaf, leafDamagePerPull(cs));
     return leaf.hp > 0 ? temperatureBands({ ...cs, leaf }) : null;
   }
-  function rainbowNeighbor(cell, target) {
-    return cell.to === target?.from ? "low" : cell.from === target?.to ? "high" : "";
+  function platinumSideAt(cell, target) {
+    if (!target) return "";
+    const width = target.to - target.from;
+    if (cell.center >= target.from - width && cell.center < target.from) return "low";
+    if (cell.center > target.to && cell.center <= target.to + width) return "high";
+    return "";
   }
   function platinumCellsAt(nextBands, moves) {
+    const destination = ({ cell, heat }) => predictPullTemperature(cell.center, heat, false, coreTemp);
+    if (rainbowStop) {
+      const from = Math.round(rainbowStop.from * PULL_DIAL_CELLS);
+      const to = Math.round(rainbowStop.to * PULL_DIAL_CELLS);
+      const size = to - from;
+      const stops = [];
+      // 虹と同じ目盛り数を左右に取る。白金へ届かない目盛りがあれば、そこで途切れる。
+      for (const [side, boundary, step] of [["low", from, -1], ["high", to, 1]]) {
+        let edge = boundary;
+        for (let i = 0; i < size; i++) {
+          const move = moves[edge + Math.min(step, 0)];
+          if (!move || nearRainbowSide(destination(move), nextBands) !== side) break;
+          edge += step;
+        }
+        if (edge !== boundary) {
+          stops.push([Math.min(edge, boundary) / PULL_DIAL_CELLS, Math.max(edge, boundary) / PULL_DIAL_CELLS, side]);
+        }
+      }
+      return stops;
+    }
     const closest = {};
-    for (const { cell, heat } of moves) {
-      if (rainbowStop && !rainbowNeighbor(cell, rainbowStop)) continue;
-      const temp = predictPullTemperature(cell.center, heat, false, coreTemp);
+    for (const move of moves) {
+      const { cell } = move;
+      const temp = destination(move);
       const side = nearRainbowSide(temp, nextBands);
       if (!side) continue;
       const edge = nextBands.rainbow[side === "low" ? 0 : 1];
@@ -610,9 +634,9 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const cell = cellAt(at);
     if (!deep && target && cell.from >= target.from && cell.to <= target.to) return temp;
     const [low, high] = targetBands.rainbow;
-    const side = !deep && rainbowNeighbor(cell, target);
+    const side = !deep && platinumSideAt(cell, target);
     if (side) {
-      // 虹の両隣は白金へ。吸い方で決まる温度変化の向きは保つ。
+      // 虹の左右の目盛りは白金へ。吸い方で決まる温度変化の向きは保つ。
       const [outerLow, outerHigh] = targetBands.nearRainbow;
       const insideLow = low - Math.min(RAINBOW_MISS_MARGIN, (low - outerLow) / 2);
       const insideHigh = high + Math.min(RAINBOW_MISS_MARGIN, (outerHigh - high) / 2);

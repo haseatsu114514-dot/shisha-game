@@ -1436,7 +1436,16 @@ await suite("look_vertical", async (check) => {
       const { e: x, f: y } = mark.transform.baseVal.getItem(0).matrix;
       return 1 - Math.atan2(100 - y, x - 100) / Math.PI;
     }));
-    const barHeight = () => thermo.locator(".vtc-th-best").evaluate(node => node.getBoundingClientRect().height);
+    const barHeight = async () => {
+      const heights = await thermo.evaluate(node => {
+        const height = selector => node.querySelector(selector).getBoundingClientRect().height;
+        return { rainbow: height(".vtc-th-best"), low: height('.thermo-platinum[data-side="low"]'),
+          high: height('.thermo-platinum[data-side="high"]') };
+      });
+      assert(heights.rainbow > 0 && Math.abs(heights.low - heights.rainbow) < .1 && Math.abs(heights.high - heights.rainbow) < .1,
+        `each platinum flank should match the rainbow height: ${JSON.stringify(heights)}`);
+      return heights.rainbow;
+    };
     const windowOf = async (units = 1) => {
       await aim.first().waitFor();
       assert.equal(await aim.count(), 1, "only the marked segment is rainbow-colored");
@@ -1570,15 +1579,13 @@ await suite("look_vertical", async (check) => {
     assert.equal(await platinum.count(), 2, "both platinum cells can meet the rainbow at the spokes");
 
     const vanillaHeight = await barHeight();
-    // 25:14 makes the temperature model's rainbow exactly twice as wide as vanilla's.
-    await start(.633, false, { mint: 12 * 25 / 39, vanilla: 12 * 14 / 39 });
+    await start(.706, false, { mint: 12 });
     const [doubleFrom, doubleTo] = await windowOf(2);
     assert(Math.abs(await barHeight() - 2 * vanillaHeight) < .1, "the drawn bar is twice as tall");
     assert(Math.abs((doubleTo - doubleFrom) / (bestTo - bestFrom) - 2) < 1e-9, "two equal dial cells double the colored area");
-    await start(.62, false, { mint: 7, vanilla: 5 });
-    // The bar is already wide enough at this ratio, even though the relative ideal-band rule gave one cell.
-    await windowOf(2);
-    await start(.51, false, { mint: 12 });
+    await start(.644, false, { mint: 8, vanilla: 4 });
+    await windowOf(); // This blend has a narrower visible bar even when adjacent landing cells could reach it.
+    await start(.545, false, { mint: 12 });
     await windowOf(); // Only the strongest warming cell can reach this wide band from a cold start.
 
     await page.setViewportSize({ width: 320, height: 568 });
@@ -1612,14 +1619,26 @@ await suite("look_vertical", async (check) => {
       await start(.706, false, { mint: 12 });
       assert.deepEqual(await windowOf(2), keepCell);
     }
-    const flank = await page.locator(".pull-dial").evaluate(dial =>
-      JSON.parse(dial.dataset.platinumStops).find(([, , side]) => side === "high"));
-    assert.equal(flank?.[0], keepEdge, "the gold flank starts at the edge of the second colored cell");
-    const adjacent = await pressBetween([flank[0] + .002, flank[1] - .002]);
-    assert.equal(adjacent.cell, Math.round(keepEdge * 19), "the adjacent cell snaps away from the rainbow");
+    const doubleFlanks = () => page.locator(".pull-dial").evaluate(dial => JSON.parse(dial.dataset.platinumStops));
+    const flanks = await doubleFlanks();
+    assert.equal(flanks.length, 2, "platinum flanks both sides of the rainbow");
+    for (const [from, to] of flanks) assert(Math.abs((to - from) * 19 - 2) < 1e-9, "each flank fills two whole cells");
+    const [[lowFrom, lowTo, lowSide], [highFrom, highTo, highSide]] = flanks;
+    assert.deepEqual([lowTo, lowSide, highFrom, highSide], [keepStart, "low", keepEdge, "high"]);
+    const lowOuter = await pressBetween([lowFrom + .004, lowTo - 1 / 19 - .004]);
+    assert.equal(lowOuter.cell, Math.round(lowFrom * 19));
+    await settled();
+    assert.equal(await page.locator(t("pull-temperature")).getAttribute("data-platinum"), "low",
+      "the outer cold cell settles on the lower platinum band");
+    await start(.706, false, { mint: 12 });
+    await windowOf(2);
+    const highOuter = await pressBetween([highFrom + 1 / 19 + .004, highTo - .004]);
+    assert.equal(highOuter.cell, Math.round(highTo * 19) - 1);
     await settled();
     await ready.waitFor();
     assert.equal(await thermo.getAttribute("data-state"), "platinum");
+    assert.equal(await page.locator(t("pull-temperature")).getAttribute("data-platinum"), "high",
+      "the outer warm cell settles on the upper platinum band");
     assert.equal(await isActuallyRainbow(), false, "an off-target keep leaves rainbow even if it started there");
     for (let i = 0; i < 3; i++) {
       await pressBetween([.48, .52]);

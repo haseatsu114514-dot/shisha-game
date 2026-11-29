@@ -63,29 +63,19 @@ checkModel({ mix: { vanilla: Number.MIN_VALUE, mint: Number.MIN_VALUE } }, 1);
 console.log("[mix temperature] PASS: empty/legacy saves, unknown or invalid heat_tolerance, ignored invalid g, extreme finite weights");
 
 let boundaryCases = 0;
+const assertPlatinumWidths = bands => {
+  const [low, high] = bands.nearRainbow, [rainbowLow, rainbowHigh] = bands.rainbow;
+  const width = rainbowHigh - rainbowLow;
+  assert(bands.ideal[0] < low && low < rainbowLow && rainbowHigh < high && high < bands.ideal[1],
+    "green remains on both sides of platinum");
+  near(rainbowLow - low, width, "low platinum is one rainbow wide");
+  near(high - rainbowHigh, width, "high platinum is one rainbow wide");
+};
 for (const flavor of flavors) {
   const bands = temperatureBands({ mix: { [flavor.id]: 12 } });
   const [low, high] = bands.nearRainbow;
   const [rainbowLow, rainbowHigh] = bands.rainbow;
-  assert(bands.ideal[0] < low && low < rainbowLow && rainbowHigh < high && high < bands.ideal[1], flavor.id);
-  const baseHalfIdeal = .12 * BAND_TIGHTNESS * bands.totalWidthScale;
-  const rainbowCenter = (rainbowLow + rainbowHigh) / 2;
-  const previousHalf = (rainbowHigh - rainbowLow) / 2 * .70 / .64;
-  const baseGaps = [rainbowCenter - previousHalf - (bands.center - baseHalfIdeal),
-    bands.center + baseHalfIdeal - (rainbowCenter + previousHalf)];
-  const oldGaps = baseGaps.map(gap => gap + baseHalfIdeal * .12);
-  const oldSilver = baseGaps.map(gap => {
-    const width = Math.min(previousHalf * .8, gap / 2);
-    return width + Math.min(width * .25, baseHalfIdeal * .06);
-  });
-  assert(rainbowLow - low > oldSilver[0] && high - rainbowHigh > oldSilver[1], `${flavor.id}: both platinum bands grow`);
-  const platinumWidths = [rainbowLow - low, high - rainbowHigh];
-  baseGaps.forEach((gap, i) => {
-    const width = Math.min(previousHalf * .8, gap / 2);
-    near(platinumWidths[i], width + Math.min(width * .42, baseHalfIdeal * .09));
-  });
-  assert(low - bands.ideal[0] > oldGaps[0] - oldSilver[0] && bands.ideal[1] - high > oldGaps[1] - oldSilver[1],
-    `${flavor.id}: green grows on both sides of platinum`);
+  assertPlatinumWidths(bands);
   for (const [temp, side] of [[low - 1e-7, ""], [low, "low"], [rainbowLow - 1e-7, "low"], [rainbowLow, ""],
     [rainbowHigh, ""], [rainbowHigh + 1e-7, "high"], [high, "high"], [high + 1e-7, ""]]) {
     assert.equal(nearRainbowSide(temp, bands), side, `${flavor.id} ${temp}`);
@@ -125,7 +115,7 @@ assert.equal(envAt(mintHigh, mint).fire, 0);
 assert.equal(thermalBand(mint.ideal[1] - .002, mint).id, "ready", "緑の上端近くは虹の外");
 assert.notEqual(thermalBand(mint.ideal[1] + .004, mint).id, "optimal", "緑の上に出たら虹も終わる");
 assert(visualTemperature(.76, mint) > mint.ideal[1] && visualTemperature(.76, mint) < DANGER_TEMP);
-// 虹の幅は配合別の基準の64%。虹の端でも適合度は90以上。
+// 配合で虹の中心位置と幅が変わる。白金の上下は虹と揃い、虹の端でも適合度は90以上。
 let rainbowCases = 0, sawFull = false, sawFocused = false;
 for (const mix of [...flavors.map(f => ({ [f.id]: 12 })), { lemon: 6, mint: 6 }, { lemon: 6, peach: 6 }, { mint: 9, vanilla: 3 }, { mint: 3, vanilla: 9 }]) {
   const bands = temperatureBands({ mix });
@@ -136,7 +126,7 @@ for (const mix of [...flavors.map(f => ({ [f.id]: 12 })), { lemon: 6, mint: 6 },
   const idealWidth = .24 * BAND_TIGHTNESS * bands.totalWidthScale, optimalWidth = bands.optimal[1] - bands.optimal[0];
   const spread = bands.expressionWeight >= .999 ? 1 : Math.min(1, .4 * bands.expressionWeight / (1 - bands.expressionWeight));
   const baseWidth = optimalWidth + (idealWidth - optimalWidth) * spread;
-  near(bands.rainbow[1] - bands.rainbow[0], baseWidth * .64);
+  assertPlatinumWidths(bands);
   near((bands.rainbow[1] + bands.rainbow[0]) / 2, bands.center + baseWidth * .1);
   sawFull ||= spread === 1;
   sawFocused ||= spread === 0;
@@ -145,12 +135,16 @@ for (const mix of [...flavors.map(f => ({ [f.id]: 12 })), { lemon: 6, mint: 6 },
 assert(sawFull && sawFocused);
 const halfWidth = mix => { const b = temperatureBands({ mix }); return b.rainbow[1] - b.rainbow[0]; };
 assert(halfWidth({ mint: 12 }) > halfWidth({ mint: 6, vanilla: 6 }) && halfWidth({ mint: 6, vanilla: 6 }) > halfWidth({ vanilla: 12 }) - 1e-12);
+near(halfWidth({ mint: 12 }), 2 * halfWidth({ vanilla: 12 }));
+assertPlatinumWidths(temperatureBands({ mix: { mint: 10, vanilla: 2 }, leaf: { dmg: 7 },
+  equip: { bowl: "nightside_premier_hagal", hms: "tanukish_lid", charcoal: "dense_flat_charcoal" } }));
 console.log(`[mix temperature] PASS: ${boundaryCases} inclusive green/rainbow edges; ${rainbowCases} mixes all show a rainbow that widens with expressive leaves`);
 
 assert.deepEqual([DANGER_TEMP, BURST_TEMP, COLD_OUT], [.90, 1, .06]);
 const hottestLesson = temperatureBands({ mode: "tutorial", mix: { absal_mint: 12 },
   equip: { bowl: "nightside_premier_hagal", hms: "tanukish_lid", charcoal: "dense_flat_charcoal" } });
 near(hottestLesson.ideal[1], .899999);
+assertPlatinumWidths(hottestLesson);
 assert.equal(isIdealTemperature(DANGER_TEMP, hottestLesson), false);
 for (const bands of [vanilla, apple, mint, ...flavors.map(f => temperatureBands({ mix: { [f.id]: 12 } }))]) {
   assert.equal(thermalBand(.90, bands).id, "inferno");
