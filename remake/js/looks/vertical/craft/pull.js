@@ -109,12 +109,13 @@ export const pullView = {
           actions.replaceChildren(...buttons.map(item => item.button));
         }
         const bounds = [...dial.querySelectorAll(".pg-just")].flatMap(z => [Number(z.dataset.from), Number(z.dataset.to)]);
-        const { downEnd, keepEnd, rainbowStops, platinumStops } = dial.parentElement.dataset;
+        const { downEnd, keepEnd, rainbowStops, platinumStops, cellCount } = dial.parentElement.dataset;
         const edges = [Number(downEnd), Number(keepEnd)];
-        const nextBands = String([...edges, ...bounds, rainbowStops, platinumStops]);
+        const nextBands = String([...edges, ...bounds, rainbowStops, platinumStops, cellCount]);
         if (nextBands !== bandSignature) {
           bandSignature = nextBands;
           bands.innerHTML = meterHtml(bounds, false, edges, {
+            cellCount: Number(cellCount),
             rainbowStops: rainbowStops ? JSON.parse(rainbowStops) : [],
             platinumStops: platinumStops ? JSON.parse(platinumStops) : [],
           });
