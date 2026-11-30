@@ -84,7 +84,16 @@ await suite("issue508-theme", async checkAll => {
     for (const opts of scenarios) {
       const result = await page.evaluate(async ({ opts, previous }) => {
         T.vn.vnTest.turbo = true;
-        T.vn.vnTest.choose = (_, labels) => Math.min(opts.choice || 0, labels.length - 1);
+        T.vn.vnTest.choose = (_, labels) => {
+          // 優勝インタビューは2択化で2段階になった: 第1段は答え方、第2段が元の答え
+          if (opts.id === "ch1_tournament_after") {
+            const goal = ["正直、いける", "対戦相手のいいところ", "スミさんのおかげです"][opts.choice || 0];
+            const direct = labels.findIndex(t => t.includes(goal));
+            if (direct >= 0) return direct;
+            return Math.max(0, labels.findIndex(t => t.includes(opts.choice === 2 ? "スミさんへの感謝" : "自分の言葉で答える")));
+          }
+          return Math.min(opts.choice || 0, labels.length - 1);
+        };
         T.fresh(opts); const initial = structuredClone(T.core.state);
         await T.vn.play(previous);
         const before = structuredClone(T.core.state);

@@ -153,8 +153,9 @@ for (const [chainId, chain] of Object.entries(VISIT_CHAINS)) {
     const choices = all.filter(row => row.type === "choice");
     if (stage.choice) {
       const own = choices.filter(row => row.id === stage.choice);
-      assert.equal(own.length, 1, `${stage.id}: 選択肢 ${stage.choice}`);
-      assert.deepEqual(own[0].choices.map(c => c.next), [...stage.picks], `${stage.id}: 分岐名と記録する答え`);
+      assert.ok(own.length >= 1, `${stage.id}: 選択肢 ${stage.choice}`);
+      // 2段階化した段は元の id の選択行が中間分岐に分かれて置かれる。記録される答えの集合は従来どおり
+      assert.deepEqual(own.flatMap(row => row.choices.map(c => c.next)).sort(), [...stage.picks].sort(), `${stage.id}: 分岐名と記録する答え`);
     } else assert.equal(stage.picks.length, 0, stage.id);
     for (const row of all.filter(row => row.type === "condition")) {
       for (const key of [row.next_true, row.next_false]) assert(!key || scene.branches?.[key], `${stage.id}: 分岐 ${key} が無い`);
@@ -237,7 +238,17 @@ for (const [chainId, chain] of Object.entries(VISIT_CHAINS)) {
     chain.stages.forEach((stage, i) => {
       const due = chainStageAt(value, stage.place);
       assert.equal(due?.stage.id, stage.id, `${chainId} ${indexes}: ${stage.id} が出ない`);
-      read.push(readStage(value, chainId, stage, () => indexes[i] ?? 0, fact ? { inn_trial: fact } : {}));
+      // 2段階化した段でも狙いの答えへ辿り着く: 第1段では、その答えを持つ第2段（元の id）へ進む中間分岐を選ぶ
+      const target = stage.picks.length ? stage.picks[indexes[i]] : null;
+      const scene = scenes[stage.id];
+      const choose = line => {
+        if (!target) return 0;
+        const direct = line.choices.findIndex(c => c.next === target);
+        if (direct >= 0) return direct;
+        const via = line.choices.findIndex(c => (scene.branches[c.next] || []).some(row => row.type === "choice" && row.id === stage.choice && row.choices.some(o => o.next === target)));
+        return via >= 0 ? via : 0;
+      };
+      read.push(readStage(value, chainId, stage, choose, fact ? { inn_trial: fact } : {}));
       value.day += 1;
       if (chain.chapter === 5 && i === 0) {
         const scheduled = structuredClone(value);

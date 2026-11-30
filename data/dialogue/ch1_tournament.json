@@ -1052,18 +1052,14 @@
         },
         {
           "type": "choice",
-          "id": "victory_interview",
+          "id": "victory_interview_pre",
           "choices": [
             {
-              "text": "「正直、いけると思ってました。手応えあったので」",
-              "next": "iv_pride"
+              "text": "自分の言葉で答える",
+              "next": "victory_interview_menu"
             },
             {
-              "text": "「対戦相手のいいところを、全部もらったので」",
-              "next": "iv_honest"
-            },
-            {
-              "text": "「スミさんのおかげです。tonariに来てください」",
+              "text": "スミさんへの感謝を言う",
               "next": "iv_sumi"
             }
           ]
@@ -1657,6 +1653,22 @@
             "speaker": "hajime",
             "face": "normal",
             "text": "（絶対、何かある顔だ）"
+          }
+        ],
+        "victory_interview_menu": [
+          {
+            "type": "choice",
+            "id": "victory_interview",
+            "choices": [
+              {
+                "text": "「正直、いけると思ってました。手応えあったので」",
+                "next": "iv_pride"
+              },
+              {
+                "text": "「対戦相手のいいところを、全部もらったので」",
+                "next": "iv_honest"
+              }
+            ]
           }
         ]
       }

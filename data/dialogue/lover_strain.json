@@ -113,15 +113,11 @@
         },
         {
           "type": "choice",
-          "id": "strain_talk_tsumugi_answer",
+          "id": "strain_talk_tsumugi_answer_pre",
           "choices": [
             {
-              "text": "これからは、ちゃんと向き合う",
-              "next": "keep"
-            },
-            {
-              "text": "「忙しかった」と言う",
-              "next": "excuse"
+              "text": "引き止める",
+              "next": "strain_tsumugi_menu"
             },
             {
               "text": "「……わかった」と答える",
@@ -203,6 +199,22 @@
             "speaker": "",
             "face": "",
             "text": "つむぎは小さく頭を下げて、角を曲がった。足音が、いつもより速かった。"
+          }
+        ],
+        "strain_tsumugi_menu": [
+          {
+            "type": "choice",
+            "id": "strain_talk_tsumugi_answer",
+            "choices": [
+              {
+                "text": "これからは、ちゃんと向き合う",
+                "next": "keep"
+              },
+              {
+                "text": "「忙しかった」と言う",
+                "next": "excuse"
+              }
+            ]
           }
         ]
       }
@@ -319,15 +331,11 @@
         },
         {
           "type": "choice",
-          "id": "strain_talk_minto_answer",
+          "id": "strain_talk_minto_answer_pre",
           "choices": [
             {
-              "text": "これからは、ちゃんと向き合う",
-              "next": "keep"
-            },
-            {
-              "text": "「忙しかった」と言う",
-              "next": "excuse"
+              "text": "引き止める",
+              "next": "strain_minto_menu"
             },
             {
               "text": "「……わかった」と答える",
@@ -409,6 +417,22 @@
             "speaker": "",
             "face": "",
             "text": "栞さんは手を振って、明るいほうの通りへ歩いていった。"
+          }
+        ],
+        "strain_minto_menu": [
+          {
+            "type": "choice",
+            "id": "strain_talk_minto_answer",
+            "choices": [
+              {
+                "text": "これからは、ちゃんと向き合う",
+                "next": "keep"
+              },
+              {
+                "text": "「忙しかった」と言う",
+                "next": "excuse"
+              }
+            ]
           }
         ]
       }
@@ -525,15 +549,11 @@
         },
         {
           "type": "choice",
-          "id": "strain_talk_rio_answer",
+          "id": "strain_talk_rio_answer_pre",
           "choices": [
             {
-              "text": "これからは、ちゃんと向き合う",
-              "next": "keep"
-            },
-            {
-              "text": "「忙しかった」と言う",
-              "next": "excuse"
+              "text": "引き止める",
+              "next": "strain_rio_menu"
             },
             {
               "text": "「……わかりました」と答える",
@@ -615,6 +635,22 @@
             "speaker": "",
             "face": "",
             "text": "凛想さんは片手を上げて、振り返らずに歩いていった。"
+          }
+        ],
+        "strain_rio_menu": [
+          {
+            "type": "choice",
+            "id": "strain_talk_rio_answer",
+            "choices": [
+              {
+                "text": "これからは、ちゃんと向き合う",
+                "next": "keep"
+              },
+              {
+                "text": "「忙しかった」と言う",
+                "next": "excuse"
+              }
+            ]
           }
         ]
       }
@@ -731,15 +767,11 @@
         },
         {
           "type": "choice",
-          "id": "strain_talk_ageha_answer",
+          "id": "strain_talk_ageha_answer_pre",
           "choices": [
             {
-              "text": "これからは、ちゃんと向き合う",
-              "next": "keep"
-            },
-            {
-              "text": "「忙しかった」と言う",
-              "next": "excuse"
+              "text": "引き止める",
+              "next": "strain_ageha_menu"
             },
             {
               "text": "「……わかった」と答える",
@@ -821,6 +853,22 @@
             "speaker": "",
             "face": "",
             "text": "あげはは手を振って歩き出した。一度も、振り返らなかった。"
+          }
+        ],
+        "strain_ageha_menu": [
+          {
+            "type": "choice",
+            "id": "strain_talk_ageha_answer",
+            "choices": [
+              {
+                "text": "これからは、ちゃんと向き合う",
+                "next": "keep"
+              },
+              {
+                "text": "「忙しかった」と言う",
+                "next": "excuse"
+              }
+            ]
           }
         ]
       }
@@ -938,15 +986,11 @@
         },
         {
           "type": "choice",
-          "id": "strain_talk_samechan_answer",
+          "id": "strain_talk_samechan_answer_pre",
           "choices": [
             {
-              "text": "これからは、ちゃんと向き合う",
-              "next": "keep"
-            },
-            {
-              "text": "「忙しかった」と言う",
-              "next": "excuse"
+              "text": "引き止める",
+              "next": "strain_samechan_menu"
             },
             {
               "text": "「……わかりました」と答える",
@@ -1028,6 +1072,22 @@
             "speaker": "",
             "face": "",
             "text": "サメちゃんは、コロちゃんの手を振らせて、背を向けた。"
+          }
+        ],
+        "strain_samechan_menu": [
+          {
+            "type": "choice",
+            "id": "strain_talk_samechan_answer",
+            "choices": [
+              {
+                "text": "これからは、ちゃんと向き合う",
+                "next": "keep"
+              },
+              {
+                "text": "「忙しかった」と言う",
+                "next": "excuse"
+              }
+            ]
           }
         ]
       }
@@ -1144,15 +1204,11 @@
         },
         {
           "type": "choice",
-          "id": "strain_talk_hiyori_answer",
+          "id": "strain_talk_hiyori_answer_pre",
           "choices": [
             {
-              "text": "これからは、ちゃんと向き合う",
-              "next": "keep"
-            },
-            {
-              "text": "「忙しかった」と言う",
-              "next": "excuse"
+              "text": "引き止める",
+              "next": "strain_hiyori_menu"
             },
             {
               "text": "「……わかりました」と答える",
@@ -1234,6 +1290,22 @@
             "speaker": "",
             "face": "",
             "text": "ひよりさんは小さく手を振って、駅のほうへ歩いていった。"
+          }
+        ],
+        "strain_hiyori_menu": [
+          {
+            "type": "choice",
+            "id": "strain_talk_hiyori_answer",
+            "choices": [
+              {
+                "text": "これからは、ちゃんと向き合う",
+                "next": "keep"
+              },
+              {
+                "text": "「忙しかった」と言う",
+                "next": "excuse"
+              }
+            ]
           }
         ]
       }
@@ -1661,14 +1733,11 @@
         },
         {
           "type": "choice",
+          "id": "strain_talk_mashiro_answer_pre",
           "choices": [
             {
-              "text": "これからは、ちゃんと向き合う",
-              "next": "keep"
-            },
-            {
-              "text": "「忙しかった」と言う",
-              "next": "excuse"
+              "text": "引き止める",
+              "next": "strain_mashiro_menu"
             },
             {
               "text": "「……わかった」と答える",
@@ -1749,6 +1818,21 @@
             "speaker": "",
             "face": "",
             "text": "「おやすみ」と言ったあと、電話が切れるまで、少しだけ間があった。"
+          }
+        ],
+        "strain_mashiro_menu": [
+          {
+            "type": "choice",
+            "choices": [
+              {
+                "text": "これからは、ちゃんと向き合う",
+                "next": "keep"
+              },
+              {
+                "text": "「忙しかった」と言う",
+                "next": "excuse"
+              }
+            ]
           }
         ]
       }
@@ -1905,14 +1989,11 @@
         },
         {
           "type": "choice",
+          "id": "strain_talk_noor_answer_pre",
           "choices": [
             {
-              "text": "これからは、ちゃんと向き合う",
-              "next": "keep"
-            },
-            {
-              "text": "「忙しかった」と言う",
-              "next": "excuse"
+              "text": "引き止める",
+              "next": "strain_noor_menu"
             },
             {
               "text": "「……わかりました」と答える",
@@ -1993,6 +2074,21 @@
             "speaker": "",
             "face": "",
             "text": "画面が暗くなる前に、ヌールさんは小さく手を振った。いつもより、ずっと小さく。"
+          }
+        ],
+        "strain_noor_menu": [
+          {
+            "type": "choice",
+            "choices": [
+              {
+                "text": "これからは、ちゃんと向き合う",
+                "next": "keep"
+              },
+              {
+                "text": "「忙しかった」と言う",
+                "next": "excuse"
+              }
+            ]
           }
         ]
       }
