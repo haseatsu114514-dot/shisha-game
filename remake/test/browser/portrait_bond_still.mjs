@@ -68,5 +68,5 @@ await suite("portrait-bond-still", async check => {
       [originalLine, originalLine + 1, originalLine + 2]);
     assert(!gallery.includes(cgId));
     assert(images.length > 0 && images.every(url => url.endsWith(`/portrait/${cgId}.webp`)));
-  }, { viewport: wide, reducedMotion: "reduce", pageEntry: `${baseURL}?look=vertical` });
+  }, { viewport: wide, isMobile: true, hasTouch: true, reducedMotion: "reduce", pageEntry: `${baseURL}?look=vertical` });
 });
