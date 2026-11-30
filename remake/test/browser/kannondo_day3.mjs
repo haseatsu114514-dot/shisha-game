@@ -7,7 +7,7 @@ const map = ".map:not(.done):not([data-revealing='true'])";
 const intro = "#vn.active .vn-text";
 const board = `${t("growth-board")}[data-mode="light"]`;
 const testScene = /bg_kannon_day\.(?:png|webp)/;
-const overcastScene = /bg_kannon_overcast_day\.(?:png|webp)/;
+const rainScene = /bg_kannon_rain_day\.(?:png|webp)/;
 const nightScene = /bg_kannon_night\.(?:png|webp)/;
 const proof = process.env.EVIDENCE_DIR;
 const click = (page, touch) => async (sel) => touch ? page.locator(sel).first().tap() : page.locator(sel).first().click();
@@ -188,10 +188,10 @@ await suite("kannondo-day3", async (check) => {
 
   await check("day3-rain-and-escape-offer-unfinished-tutorial-on-revisit", async (page) => {
     const press = click(page, false);
-    // 雨の初訪問と再訪では、曇天差分がある現行（非ドット）背景を検証する。
+    // 雨の初訪問と再訪では、雨天差分がある現行（非ドット）背景を検証する。
     await fixture(page, { weatherSeed: 5, config: { dotBackgrounds: false } });
     await load(page, press);
-    await displayedTemple(page, overcastScene);
+    await displayedTemple(page, rainScene);
     await readLinesToBoard(page, press);
     await page.keyboard.press("Escape");
     await page.locator(map).waitFor();
@@ -199,7 +199,7 @@ await suite("kannondo-day3", async (check) => {
     assert(left.done && left.starter && !left.taught);
     assert.equal(left.fire, 3);
     await openVisit(page, press);
-    await displayedTemple(page, overcastScene);
+    await displayedTemple(page, rainScene);
     await press(t("kannon-reflect"));
     await page.locator(t("board-tutorial")).waitFor();
     await press(t("board-tutorial-next"));
