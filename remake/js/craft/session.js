@@ -44,7 +44,7 @@ import { attachBenchAppearance } from "../appearance/bench.js";
 import { mountCraftRank, craftRankProgress, CRAFT_GRADES } from "./rank-hud.js";
 import { craftRankThresholds } from "./common.js";
 import { climbingCraftScore } from "./score.js";
-import { cumulativeRankScore, cumulativeRankFloors } from "./cumulative-rank.js";
+import { cumulativeRankScore, cumulativeRankFloors, cumulativeRankMeasured } from "./cumulative-rank.js";
 import { growthEnabled } from "../core/growth-mode.js";
 import { buildRigRecord } from "./rig-record.js";
 import { buildRivalWindows } from "./rival-windows.js";
@@ -650,9 +650,19 @@ function updateBenchRank({ live = !!bench?.rankLive, pulse = false } = {}) {
   const thresholds = cumulative && !legacyFinal ? cumulativeRankFloors(cs) : craftRankThresholds(cs);
   let score;
   if (final) score = cs.rankScore ?? cs.total;
+  // 採点される操作がまだ無い間は、スコア0でもランクを付けない（#4559）。
+  else if (cumulative && !cumulativeRankMeasured(cs, bench.rankLive)) score = null;
   else if (cumulative) score = cumulativeRankScore(cs, DB.flavorById, bench.rankLive);
   else score = climbingCraftScore(cs, bench.sequence, thresholds, bench.rankLive);
+  // 操作の途中の暫定スコアではランクを上げない。ゲージは境目の手前まで溜まり、
+  // ランクアップは工程が確定した時点（ゲージが満ちた時点）で起きる（#4559）。
+  const liveStep = bench.rankLive;
+  if (!final && cumulative && score !== null && liveStep && liveStep.progress < 1 && bench.rankSettledGrade) {
+    const settled = CRAFT_GRADES.indexOf(bench.rankSettledGrade);
+    if (settled >= 0 && settled < thresholds.length - 1) score = Math.min(score, thresholds[settled + 1] - 0.1);
+  }
   const progress = score === null ? null : craftRankProgress(score, thresholds);
+  if (progress && !(liveStep && liveStep.progress < 1)) bench.rankSettledGrade = progress.grade;
   const before = bench.rankGrade ?? null;
   bench.rankHud.update(progress && { ...progress, trackAcrossGrades: true,
     artwork: { wide: rankArt(progress.grade), compact: rankArt(progress.grade) } }, { animate: !live, pulse });
