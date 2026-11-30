@@ -1893,7 +1893,7 @@
           {
             "speaker": "naru",
             "face": "smile",
-            "text": "お、あんたが4人目？ 俺はなる。KEMURIYAってとこでやってる"
+            "text": "お、あんたが4人目？ 俺はなる。KEMURIYAってとこでやってる。俺の手元なら見てていいぞ"
           },
           {
             "type": "set_flag",
@@ -1934,7 +1934,7 @@
           {
             "speaker": "minto",
             "face": "smile",
-            "text": "みんとでーす♪ PEPPERMINTの人気No.1！ 全員まとめてライバルってことで、よろしくね？"
+            "text": "PEPPERMINTの人気No.1、みんとですっ♡ みんな、よろしくね？"
           },
           {
             "type": "set_flag",

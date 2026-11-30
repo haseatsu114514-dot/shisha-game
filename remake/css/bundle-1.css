@@ -4360,7 +4360,7 @@ body:not(:root) .vn-choices:has(> .vn-choice:nth-child(6)) > .vn-choice {
 
 /* ===== css/intro.css ===== */
 /* PR226で採用したイラスト背景・極太ゴシック・組版。未制作の人物は従来の紹介を使う。 */
-@font-face { font-family:"Intro Gothic"; src:url("../fonts/NotoSansJP-Intro.woff2?v=20261122") format("woff2"); font-weight:100 900; font-display:block; }
+@font-face { font-family:"Intro Gothic"; src:url("../fonts/NotoSansJP-Intro.woff2?v=20261129") format("woff2"); font-weight:100 900; font-display:block; }
 .cutin.art-intro { background:#101820; font-family:"Intro Gothic",var(--font); }
 .art-intro .ci-art-background { position:absolute; inset:0; width:1280px; height:720px; object-fit:cover; pointer-events:none; }
 .art-intro .ci-art-veil { position:absolute; inset:0; background:linear-gradient(90deg,var(--portrait-bg) 0%,var(--portrait-bg) 32%,color-mix(in srgb,var(--portrait-bg) 91%,transparent) 41%,color-mix(in srgb,var(--portrait-bg) 10%,transparent) 62%,transparent 68%),linear-gradient(0deg,#0d1420bf 0%,#0d142080 23%,transparent 43%); }
@@ -4399,7 +4399,7 @@ body:not(:root) .vn-choices:has(> .vn-choice:nth-child(6)) > .vn-choice {
 /* グラフィック絵柄（人物が大きい一枚絵）: 名前の欄と一言・好きなフレーバーを右へ寄せ、人物に重ねない。名前の幅は intro-art.js の GRAPHIC_META_SHIFT と合わせる */
 .art-intro[data-art="graphic"] .ci-art-meta { left:800px; width:550px; }
 .art-intro[data-art="graphic"] .ci-name-line { width:550px; }
-.art-intro[data-art="graphic"] .ci-quote-area { left:690px; width:580px; }
+.art-intro[data-art="graphic"] .ci-quote-area { left:690px; right:35px; width:auto; }
 .art-intro .ci-quote-rule { width:71px; height:4px; background:var(--accent); margin-bottom:16px; transform-origin:left center; }
 .ci-flavor { box-sizing:border-box; display:flex; align-items:baseline; gap:12px; width:max-content; max-width:580px; min-height:37px; padding:3px 0 4px; color:#f8f6ee; white-space:nowrap; font-family:"Intro Gothic",var(--font); text-shadow:0 1px 6px #0b1016cc; }
 .ci-flavor-label { flex:none; font-size:17px; font-weight:700; color:color-mix(in srgb,var(--accent,var(--ci)) 70%,#fff); }

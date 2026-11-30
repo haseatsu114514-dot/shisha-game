@@ -47,7 +47,7 @@ def main():
         # 可変フォントのデフォルトインスタンスは Thin(100) で、iOS Safari が
         # デフォルトインスタンスのまま描くと名前などが細くなる。軸 100–900 は
         # 残しつつデフォルトだけ 700 に寄せる（部分インスタンス化）。
-        instantiateVariableFont(font, {"wght": (100, 700, 900)})
+        font = instantiateVariableFont(font, {"wght": (100, 700, 900)})
         font.flavor = "woff2"
         font.save(DEST / "NotoSansJP-Intro.woff2")
     urlretrieve(SOURCE + "OFL.txt", DEST / "OFL-NotoSansJP.txt")

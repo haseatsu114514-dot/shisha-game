@@ -24,7 +24,7 @@
     "intro_cutin": {
       "title": "tonariの見習い",
       "display_name": "逢縁《あいえん》 はじめ",
-      "line": "いつか、自分の店があったら",
+      "line": "いつか、自分の店を持ちたいな",
       "face": "normal",
       "color": "#eee0bd",
       "motion": "soft"
@@ -216,7 +216,7 @@
     ],
     "intro_cutin": {
       "title": "人型AIロボット",
-      "line": "環境データ、取得完了",
+      "line": "室温・湿度、取得完了／シーシャの火力を補正します",
       "face": "normal",
       "color": "#9aa4b8",
       "motion": "still"
@@ -321,7 +321,7 @@
     "intro_cutin": {
       "title": "熱と部屋を測る職人",
       "display_name": "ヴォルク・イヴァノフ",
-      "line": "先に、部屋を見る",
+      "line": "少し待て。炭は／部屋の温度を見て決める",
       "face": "normal",
       "color": "#8fb4d8",
       "motion": "still"
@@ -464,7 +464,7 @@
     "intro_cutin": {
       "title": "窓際席の絵描き",
       "display_name": "猫洞《ねこがほら》 つむぎ",
-      "line": "……煙って、形がないから",
+      "line": "……消える前に、／煙を線にしたくて",
       "face": "normal",
       "color": "#b9a4e8",
       "motion": "soft"
@@ -594,7 +594,7 @@
     "intro_cutin": {
       "title": "tonariの寡黙な常連",
       "display_name": "鉄仮面《てっかめん》さん",
-      "line": "……ごちそうさん",
+      "line": "……仕事帰りに、／いつもの一台",
       "face": "normal",
       "color": "#a49b8e",
       "motion": "soft"
@@ -767,7 +767,7 @@
     "intro_cutin": {
       "title": "トプハーネの元職人",
       "display_name": "エミル・ユルマズ",
-      "line": "新しいだけでは、／本物ではない",
+      "line": "昔の手順も、今日の工夫も／最後の香りまで確かめる",
       "face": "normal",
       "color": "#4a8be0",
       "motion": "still"
@@ -897,7 +897,7 @@
     "intro_cutin": {
       "title": "路地裏の縁を読む老婆",
       "display_name": "占《うらな》いオババ",
-      "line": "縁があれば、／また会える",
+      "line": "……ヒヒ、／縁はカードに聞きな",
       "face": "normal",
       "color": "#aa83c7",
       "motion": "soft"
@@ -1161,7 +1161,7 @@
     "intro_cutin": {
       "title": "斧投げBarの店主",
       "display_name": "斧崎《おのざき》 マキ",
-      "line": "斧に仕事をさせな",
+      "line": "斧が刺さると、／あたしまで嬉しいんだ",
       "face": "normal",
       "color": "#bd6547",
       "motion": "sharp"
@@ -1185,7 +1185,7 @@
     "intro_cutin": {
       "title": "笑顔のボドゲカフェ店長",
       "display_name": "六角《ろっかく》 サイ",
-      "line": "では、その選択で",
+      "line": "遊び方なら、／何度でもお教えします",
       "face": "normal",
       "color": "#589579",
       "motion": "soft"
@@ -1208,7 +1208,7 @@
     "intro_cutin": {
       "title": "クラブSEAMのオーナーDJ",
       "display_name": "針間《はりま》 ヨル",
-      "line": "次の頭で、／入れよう",
+      "line": "曲のつなぎ目は、／フロアを見て決めるよ",
       "face": "normal",
       "color": "#8f6cf0",
       "motion": "soft"
