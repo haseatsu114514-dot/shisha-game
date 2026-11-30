@@ -1594,13 +1594,25 @@ await suite("look_vertical", async (check) => {
     assert.equal(await page.evaluate(() => window.vtCraft.mix.double_apple), 9);
     await runCraftStep(page, { module: "./js/craft/pull.js", fn: "runPull", setup: { mix: { mint: 3, double_apple: 9 } } });
     await page.setViewportSize(SHORT.viewport);
-    await expectSpot(page, { index: 1, count: 2, target: ".vtc-pull-legend, .vtc-pull-dial", say: "吸い出しは提供前の温度合わせだ" });
+    const pullGuide = [
+      "「吸う」で針を止め、左の下げ吸いで冷まし、右の上げ吸いで温めろ",
+      "真ん中は温度をキープ、中央の少し左で下げ、少し右で上げられる",
+      "金色の目盛りは白金だ、止めれば一口で虹に近い適温になる",
+      "星のついた虹の目盛りで止めれば、一口で最適温に届く",
+      "今の温度から一口で届く色だけ出る、出なければ温度を寄せろ",
+      "提供には最低2口、温度が合ったら2口で出すのが理想だ",
+      "3口目から評価が少し下がり、吸いすぎると葉も傷む",
+    ];
+    for (const [i, say] of pullGuide.entries()) {
+      if (i) await nextSpot(page);
+      await expectSpot(page, { index: i + 1, count: pullGuide.length, target: ".vtc-pull-legend, .vtc-pull-dial", say, last: i === pullGuide.length - 1 });
+    }
     await finishSpots(page);
     await page.setViewportSize(TALL.viewport);
     const stop = page.locator(t("vt-pull-stop"));
     const serve = page.locator(t("vt-pull-serve"));
     await page.locator(t("vt-pull-stop") + ":enabled").waitFor();
-    const tutorialSpokes = await assertEvenPullSpokes(page, 23);
+    const tutorialSpokes = await assertEvenPullSpokes(page, 31);
     assert.deepEqual(await page.locator(".vtc-pull-legend span").allTextContents(), ["下げ吸い", "キープ", "上げ吸い"]);
     const regions = await page.locator(".vtc-pull-bands .meter").evaluate(svg => {
       const { downEnd, keepEnd } = document.querySelector(".pull-dial").dataset;
@@ -1611,7 +1623,7 @@ await suite("look_vertical", async (check) => {
       });
       return { edges: [+downEnd, +keepEnd], painted };
     });
-    assert.deepEqual(regions.edges, [8 / 23, 15 / 23], "tutorial direction colors end at cell divisions");
+    assert.deepEqual(regions.edges, [11 / 31, 20 / 31], "tutorial direction colors end at cell divisions");
     assert.deepEqual(regions.painted, ["down", "down", "keep", "keep", "keep", "up", "up"]);
     const clearances = await page.evaluate(() => {
       const box = selector => document.querySelector(selector).getBoundingClientRect();
@@ -1651,6 +1663,7 @@ await suite("look_vertical", async (check) => {
         const pos = Number(document.querySelector("#screen .pg-needle")?.dataset.pos);
         return pos > 45 && pos < 55 && !document.querySelector('[data-test="vt-pull-stop"]').disabled;
       });
+      if (i === 1) assert(await serve.isDisabled(), "one settled draw cannot be served");
       await stop.tap();
       await page.locator(".vtc-pull-art.exhaling canvas.pull-smoke").waitFor();
     }
@@ -1661,10 +1674,10 @@ await suite("look_vertical", async (check) => {
 
   await check("pull-rainbow-guide-indicates-the-next-real-pull", async page => {
     await waitScene(page, "title");
-    const start = async (temp, rainy = false, mix = { vanilla: 12 }) => {
+    const start = async (temp, rainy = false, mix = { vanilla: 12 }, setup = {}) => {
       await runCraftStep(page, {
         module: "./js/craft/pull.js", fn: "runPull", mode: "rehearsal",
-        setup: { mix, steam: { temp, score: 100 }, environment: { rainy } },
+        setup: { mix, steam: { temp, score: 100 }, environment: { rainy }, ...setup },
       });
       await page.locator(t("pull-stop") + ":enabled").waitFor({ state: "attached" });
     };
@@ -1703,11 +1716,11 @@ await suite("look_vertical", async (check) => {
       const stops = await page.locator(".pull-dial").evaluate(dial => JSON.parse(dial.dataset.rainbowStops));
       assert.equal(stops.length, 1);
       const [[from, to]] = stops;
-      const cell = Math.round(from * 23);
-      assert(cell >= 0 && cell + units <= 23, JSON.stringify(stops));
-      assert.deepEqual([from, to], [cell / 23, (cell + units) / 23], "the timing window is exactly the expected number of cells");
+      const cell = Math.round(from * 31);
+      assert(cell >= 0 && cell + units <= 31, JSON.stringify(stops));
+      assert.deepEqual([from, to], [cell / 31, (cell + units) / 31], "the timing window is exactly the expected number of cells");
       const positions = await targetsAt();
-      assert(positions.every((at, i) => Math.abs(at - (cell + i + .5) / 23) < .001),
+      assert(positions.every((at, i) => Math.abs(at - (cell + i + .5) / 31) < .001),
         "each star sits at the center of its own cell");
       return [from, to];
     };
@@ -1718,14 +1731,14 @@ await suite("look_vertical", async (check) => {
         const before = Number(needle?.dataset.pos) / 100;
         if (button?.disabled !== false || before < from || before > to) return false;
         // The reported position is rounded, so a sample exactly at a division may straddle the true boundary.
-        if (before > 0 && before < 1 && Math.abs(before * 23 - Math.round(before * 23)) < .001) return false;
+        if (before > 0 && before < 1 && Math.abs(before * 31 - Math.round(before * 31)) < .001) return false;
         button.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerType: "touch" }));
         return document.querySelector(".pull-play")?.dataset.draw && { before, after: Number(needle.dataset.pos) / 100 };
       }, { from, to });
       const { before, after } = await result.jsonValue();
       await result.dispose();
-      const cell = Math.min(22, Math.floor(before * 23));
-      assert(Math.abs(after - (cell + .5) / 23) < .0001, JSON.stringify({ before, after, cell }));
+      const cell = Math.min(30, Math.floor(before * 31));
+      assert(Math.abs(after - (cell + .5) / 31) < .0001, JSON.stringify({ before, after, cell }));
       return { before, after, cell };
     };
     const settled = () => page.waitForFunction(() => !document.querySelector(".pull-play")?.dataset.draw);
@@ -1735,7 +1748,7 @@ await suite("look_vertical", async (check) => {
     });
     await start(.12);
     await ready.waitFor();
-    const regularSpokes = await assertEvenPullSpokes(page, 23);
+    const regularSpokes = await assertEvenPullSpokes(page, 31);
     const paint = await thermo.evaluate(node => {
       const live = document.querySelector('[data-test="pull-temperature"]'), d = live.dataset;
       const scale = node.querySelector(".vtc-th-bar").style.backgroundImage;
@@ -1752,11 +1765,11 @@ await suite("look_vertical", async (check) => {
     assert.equal(await platinum.count(), 0, "an unreachable platinum band has no guide");
     assert.equal(await target.count(), 0, "the target is only shown when reachable");
     assert.doesNotMatch(await page.locator(".vtc-say-text").textContent(), /虹を狙え|虹をキープ/);
-    for (const [end, cell] of [[0, 0], [1, 22]]) {
+    for (const [end, cell] of [[0, 0], [1, 30]]) {
       await ready.waitFor();
       const locked = await pressBetween([end, end]);
       assert.equal(locked.cell, cell, "a press at the end belongs to the end cell");
-      assert(Math.abs(locked.after - locked.before) > .02, "an off-center hit snaps to its cell center");
+      assert(Math.abs(locked.after - locked.before) > .015, "an off-center hit snaps to its cell center");
       await page.waitForFunction(at => {
         const pointer = document.querySelector(".vtc-pull-pointer");
         const rot = new DOMMatrixReadOnly(getComputedStyle(pointer).transform);
@@ -1772,7 +1785,7 @@ await suite("look_vertical", async (check) => {
       assert.equal(await page.locator(".vtc-say-text").textContent(), "虹を狙え");
       const dial = page.locator(".pull-dial");
       const [downEnd, keepEnd] = await dial.evaluate(dial => [+dial.dataset.downEnd, +dial.dataset.keepEnd]);
-      assert.deepEqual([downEnd, keepEnd], [6 / 23, 17 / 23], "regular direction colors end at cell divisions");
+      assert.deepEqual([downEnd, keepEnd], [8 / 31, 23 / 31], "regular direction colors end at cell divisions");
       assert(side === "up" ? from >= keepEnd : to <= downEnd, JSON.stringify({ from, to, side }));
       const colorsStayInDial = await aim.evaluate((path, [from, to]) => {
         const hasColor = (at, radius) => {
@@ -1799,7 +1812,7 @@ await suite("look_vertical", async (check) => {
       assert.deepEqual(platinumStops.map(([start, end, side]) => [side, side === "low" ? end : start]), [["low", from], ["high", to]],
         "the gold cells flank the reachable rainbow");
       const platinumCell = platinumStops.find(([, , side]) => side === expectedSide);
-      assert(platinumCell && platinumCell[1] - platinumCell[0] > .04, JSON.stringify(platinumStops));
+      assert(platinumCell && Math.abs(platinumCell[1] - platinumCell[0] - 1 / 31) < 1e-9, JSON.stringify(platinumStops));
       await pressBetween([platinumCell[0] + .002, platinumCell[1] - .002]);
       await aim.waitFor({ state: "detached" });
       await ready.waitFor();
@@ -1821,7 +1834,7 @@ await suite("look_vertical", async (check) => {
     await start(.493);
     const [bestFrom, bestTo] = await windowOf();
     const both = await page.locator(".pull-dial").evaluate(node => JSON.parse(node.dataset.platinumStops));
-    assert.deepEqual(both, [[10 / 23, bestFrom, "low"], [bestTo, 13 / 23, "high"]]);
+    assert.deepEqual(both, [[14 / 31, bestFrom, "low"], [bestTo, 17 / 31, "high"]]);
     assert.equal(await platinum.count(), 2, "both platinum cells can meet the rainbow at the spokes");
 
     const vanillaHeight = await barHeight();
@@ -1847,7 +1860,7 @@ await suite("look_vertical", async (check) => {
           const point = new DOMPoint(100 + Math.cos(angle) * 76, 100 - Math.sin(angle) * 76);
           return spokes.isPointInStroke(point);
         });
-    }, [keepStart, keepStart + 1 / 23, keepEdge]);
+    }, [keepStart, keepStart + 1 / 31, keepEdge]);
     assert(visibleLines, "the rainbow keeps the outer spokes and the one between its cells");
     const header = await page.evaluate(() => {
       const box = selector => document.querySelector(selector).getBoundingClientRect();
@@ -1858,8 +1871,8 @@ await suite("look_vertical", async (check) => {
     assert(header.right >= 4 && header.right <= 6 && header.gap >= 20 && header.step >= 33, JSON.stringify(header));
 
     for (let i = 0; i < 2; i++) {
-      const from = keepStart + i / 23;
-      await pressBetween([from + .004, from + 1 / 23 - .004]);
+      const from = keepStart + i / 31;
+      await pressBetween([from + .004, from + 1 / 31 - .004]);
       await settled();
       assert(await isActuallyRainbow(), "each colored cell settles inside the actual rainbow band");
       await start(.706, false, { mint: 12 });
@@ -1868,18 +1881,18 @@ await suite("look_vertical", async (check) => {
     const doubleFlanks = () => page.locator(".pull-dial").evaluate(dial => JSON.parse(dial.dataset.platinumStops));
     const flanks = await doubleFlanks();
     assert.equal(flanks.length, 2, "platinum flanks both sides of the rainbow");
-    for (const [from, to] of flanks) assert(Math.abs((to - from) * 23 - 2) < 1e-9, "each flank fills two whole cells");
+    for (const [from, to] of flanks) assert(Math.abs((to - from) * 31 - 2) < 1e-9, "each flank fills two whole cells");
     const [[lowFrom, lowTo, lowSide], [highFrom, highTo, highSide]] = flanks;
     assert.deepEqual([lowTo, lowSide, highFrom, highSide], [keepStart, "low", keepEdge, "high"]);
-    const lowOuter = await pressBetween([lowFrom + .004, lowTo - 1 / 23 - .004]);
-    assert.equal(lowOuter.cell, Math.round(lowFrom * 23));
+    const lowOuter = await pressBetween([lowFrom + .004, lowTo - 1 / 31 - .004]);
+    assert.equal(lowOuter.cell, Math.round(lowFrom * 31));
     await settled();
     assert.equal(await page.locator(t("pull-temperature")).getAttribute("data-platinum"), "low",
       "the outer cold cell settles on the lower platinum band");
     await start(.706, false, { mint: 12 });
     await windowOf(2);
-    const highOuter = await pressBetween([highFrom + 1 / 23 + .004, highTo - .004]);
-    assert.equal(highOuter.cell, Math.round(highTo * 23) - 1);
+    const highOuter = await pressBetween([highFrom + 1 / 31 + .004, highTo - .004]);
+    assert.equal(highOuter.cell, Math.round(highTo * 31) - 1);
     await settled();
     await ready.waitFor();
     assert.equal(await thermo.getAttribute("data-state"), "platinum");
@@ -1899,6 +1912,26 @@ await suite("look_vertical", async (check) => {
     const serve = page.locator(t("vt-pull-serve"));
     await serve.tap();
     await page.waitForFunction(() => window.vtCraft.pull?.pulls === 5);
+
+    // 白金の外側では、最大のキープでも届かず、最小の上げ吸いでは通り過ぎる。
+    await start(.635, false, { mint: 12 }, { equip: { charcoal: "flat_charcoal" }, rankSteps: ["pull"] });
+    assert.equal(await page.locator(t("pull-temperature")).getAttribute("data-platinum"), "low");
+    const [from, to] = await windowOf();
+    const rankWidth = () => page.locator(".craft-rank-meter i").evaluate(node => parseFloat(node.style.width));
+    const empty = await rankWidth();
+    await pressBetween([from + .002, to - .002]);
+    await settled();
+    assert(await isActuallyRainbow(), "the guide takes a platinum temperature across the gap");
+    const firstDraw = await rankWidth();
+    assert(firstDraw > empty);
+    await ready.waitFor();
+    await pressBetween([.48, .52]);
+    await settled();
+    const secondDraw = await rankWidth();
+    assert(secondDraw > firstDraw, "the next good draw fills more of the rank meter before serving");
+    await serve.tap();
+    await page.waitForFunction(() => window.vtCraft.pullDone);
+    assert.equal(await rankWidth(), secondDraw, "serving at the required two draws keeps the displayed rank");
   }, { ...TALL, pageEntry: entry });
 
   await check("drill-hole-help", async page => {
@@ -2028,12 +2061,18 @@ await suite("look_vertical", async (check) => {
     assert(short < poured && short - drained > (poured - short) * 2, `drain ramps up: ${poured} → ${short} → ${drained}`);
     assert.match(await page.locator(".vtc-water-loss").textContent(), /こぼした量 [1-9]\d*%/);
     await assertCraftShell(page, "water");
+    // 採点の下限ではこぼした分の減点が見えない。水面を目安まで戻してから失点を比べる。
+    await holdShell(page, "vt-water-pour", 0, async () => {
+      await page.waitForFunction(() => document.querySelector('#screen [data-test="water-step"]').dataset.zone === "precise");
+    });
+    await page.waitForFunction(() => document.querySelector('#screen [data-test="water-step"]').dataset.flow === "stopped");
+    const refilled = await level();
     // 「決定」で本編の水入れが終わり、確定した水量が cs.water に入る
     await page.locator(t("vt-water-ok")).tap();
     await page.waitForFunction(() => window.vtStepDone === true || window.vtCraftError);
     const water = await page.evaluate(() => window.vtCraftError || window.vtCraft.water);
     assert.equal(typeof water, "number", String(water));
-    assert(Math.abs(water * 100 - drained) < 0.01, `cs.water is the game's level: ${water} / ${drained}`);
+    assert(Math.abs(water * 100 - refilled) < 0.01, `cs.water is the game's level: ${water} / ${refilled}`);
     const evaluation = await page.evaluate(async () => {
       const { evaluateWater } = await import("./js/craft/water.js");
       const { water, waterResult } = window.vtCraft;
@@ -2050,7 +2089,7 @@ await suite("look_vertical", async (check) => {
     // 穴あけ（VPN31）: 縦の作る場面のアルミと「刺す」。配置の札と決定、「刺す」の長押し（本編の「穴を開ける」へ押し始めと離すを中継。
     // 押す長さの判定・穴の位置・テンプレート・制限時間は本編のまま）、桜井版の「次のリングへ」「結果へ」、結果の札まで外枠で進める
     await waitScene(page, "title");
-    await runCraftStep(page, { module: "./js/craft/holes.js", fn: "runHoles" });
+    await runCraftStep(page, { module: "./js/craft/holes.js", fn: "runHoles", setup: { onboarding: true } });
     await waitScene(page, "craft");
     await assertCraftShell(page, "holes intro");
     // チュートリアルの初回の説明（配置の札の前）も、穴あけの画面のまま、スミさんの説明のスポットライトで見せる（VPN32）:
@@ -2068,6 +2107,7 @@ await suite("look_vertical", async (check) => {
       if (i) await nextSpot(page);
       await expectSpot(page, { index: i + 1, count: holesSpots.length, ...spot });
     }
+    assert.equal(await page.locator(".vtc-tut-say").evaluate(node => getComputedStyle(node).fontWeight), "700");
     const preview = await page.evaluate(() => ({ pips: document.querySelectorAll(".vtc-pip").length, made: document.querySelectorAll(".vtc-pip.done, .vtc-pip.good").length,
       count: document.querySelector(".vtc-hole-count").textContent, poke: document.querySelector('[data-test="vt-holes-poke"]').disabled }));
     assert.deepEqual(preview, { pips: 24, made: 0, count: "0/24", poke: false }, "before the game's foil, the points of the default layout and a pressable 刺す are shown");
@@ -2091,6 +2131,7 @@ await suite("look_vertical", async (check) => {
     // 始まりの 3・2・1 も外枠の絵の上に出る。数え終わるまで「刺す」は本編が受けない
     await page.locator(`#screen ${t("hole-punch")}`).waitFor();
     await page.locator(`${t("vt-craft-count")}:not([hidden])`).waitFor();
+    assert.equal(await page.locator(t("hole-warmup-start")).count(), 0);
     await page.waitForFunction(() => !document.querySelector("#fx > .countdown"));
     await page.locator(`${t("vt-holes-poke")}:not([disabled])`).waitFor();
     await assertCraftShell(page, "holes");

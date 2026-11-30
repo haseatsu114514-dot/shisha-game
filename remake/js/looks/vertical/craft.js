@@ -13,6 +13,7 @@
 //   live-stage.js が本編の要素を縦に配置する。
 import { imgFileUrl } from "../../core/img-file.js";
 import { el } from "../../core/util.js";
+import { mirrorCraftRankMeter } from "../../craft/rank-hud.js";
 import { relayTap, relayPress, mirrorBackground, cssUrl, liveBackground, textOf } from "./frame.js";
 import { createThermo } from "./craft/thermo.js";
 import { createSpotlight, readGuide, tutorialSteps } from "./craft/tutorial.js";
@@ -249,8 +250,8 @@ export function createCraftScene(frame) {
     const live = bench.querySelector(".craft-rank");
     const grade = GRADES.includes(live?.dataset.grade) ? live.dataset.grade : "";
     const meter = live?.querySelector(".craft-rank-meter");
-    const progress = meter && !meter.hidden ? meter.firstElementChild.style.width : "";
-    const sig = `${!!live}|${grade}|${progress}`;
+    mirrorCraftRankMeter(rankMeter, meter);
+    const sig = `${!!live}|${grade}`;
     if (sig === rankSig) return;
     rankSig = sig;
     if (grade !== lighting.dataset.grade) {
@@ -270,8 +271,6 @@ export function createCraftScene(frame) {
       rankGrade = grade;
     }
     rank.hidden = !live;
-    rankMeter.hidden = !progress;
-    rankMeter.firstElementChild.style.width = progress;
     if (!live) return;
     const label = live.getAttribute("aria-label");
     if (rank.getAttribute("aria-label") !== label) rank.setAttribute("aria-label", label);

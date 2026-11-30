@@ -21,6 +21,7 @@ import { state, config, CONFIG_KEY } from "./state.js";
 import { chapterDay, departurePrep } from "./chapter-clock.js";
 import { CH2_CITY_NAME, HOME_CITY_NAME, currentCity } from "./city-locations.js";
 import { CH3_AFTERMATH_SCENES } from "../chapters/ch3-aftermath-progress.js";
+import { mirrorCraftRankMeter } from "../craft/rank-hud.js";
 
 /** 余白の幅（ステージ上の px・片側）の段。mid から縦書きの帯、wide から親指ボタン。 */
 export const SIDE_MIN = Object.freeze({ narrow: 20, mid: 60, wide: 118 });
@@ -237,12 +238,9 @@ function syncRank() {
   const source = html().dataset.sidePad === "on" ? document.querySelector("#screen .bench:not(.done) .bench-top > .craft-rank") : null;
   if (node.hidden !== !source) node.hidden = !source;
   setAttr(html(), "data-side-rank", source ? "on" : "off");
-  if (!source) { delete node.dataset.grade; return; }
   const [, picture, mark, meter] = node.children;
-  const liveMeter = source.querySelector(".craft-rank-meter");
-  const progress = liveMeter && !liveMeter.hidden ? liveMeter.firstElementChild.style.width : "";
-  if (meter.hidden !== !progress) meter.hidden = !progress;
-  if (meter.firstElementChild.style.width !== progress) meter.firstElementChild.style.width = progress;
+  mirrorCraftRankMeter(meter, source?.querySelector(".craft-rank-meter"));
+  if (!source) { delete node.dataset.grade; return; }
   const grade = source.dataset.grade || "unavailable";
   const before = node.dataset.grade;
   if (before === grade) return;
@@ -405,7 +403,7 @@ export function initSideArea({ stage, advance, standalone: alone = false, readSe
     if (html().dataset.side !== "off" && records.some((record) => !record.target.closest?.(".side")
       && (record.attributeName !== "aria-valuenow" || record.target.matches?.(".craft-rank-meter")))) scheduleSync();
   };
-  new MutationObserver(changed).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class", "data-screen", "hidden", "aria-pressed", "open", "data-grade", "aria-valuenow"] });
+  new MutationObserver(changed).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class", "data-screen", "hidden", "aria-pressed", "open", "data-grade", "data-gain", "aria-valuenow"] });
   const layers = new MutationObserver(changed);
   for (const id of ["screen", "vn", "hud", "fx", "modal"]) {
     const layer = document.getElementById(id);

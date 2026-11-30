@@ -75,14 +75,14 @@ await suite('craft-rank-wire', async check => {
     await page.evaluate(() => window.heatRun);
     assert.equal(await page.locator('.craft-rank').getAttribute('data-grade'), 'C');
     // Use the actual session fields and refresh path; no production score override hook.
-    for (const [grade, score, progress] of [['B', 70, 45], ['S', 94, 77], ['SS', 98, 96], ['SSS', 100, 100], ['B', 70, 45]]) {
+    for (const [grade, score, progress] of [['B', 70, 44], ['S', 94, 76], ['SS', 98, 95], ['SSS', 100, 100], ['B', 70, 44]]) {
       const change = await page.evaluate(score => {
         T.cs.rankBoardNodes = 40;
         T.cs.mix = { mint: 12 }; T.cs.masteryAtStart = { mint: 60 };
         T.cs.foilOptIn = true;
         T.cs.mixInfo = { regOk: true }; T.cs.waterResult = { score };
         T.cs.pull = { score };
-        T.cs.heat.score = score;
+        T.cs.heat = { score };
         T.cs.holes = { score };
         T.cs.pullDone = true;
         T.cs.stats = { craftQuality: score };

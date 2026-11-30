@@ -5580,7 +5580,6 @@ html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-ver
    絵・印・光るボタンで伝わっている説明の文は、画面に置かない（読みたい時は「?」）。結果の数や、課題の条件は残す。 */
 /* 穴あけ: 押し加減は「穴を開ける」の中の目盛り（小さい穴→大きい穴）で、次にすることは光るボタンで分かる */
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .hr-side > :is(.hr-depth-hint, .hr-plan) { visibility: hidden !important; }
-html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .hr-side > .hr-plan[data-tone="warmup"] { visibility: visible !important; }
 /* 穴の配置: 配置の違いは図で選ぶ。違いの説明は「穴数と熱の回り方」を開いて読む */
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .hole-chooser .ht-description { display: none !important; }
 /* 吸い出し: 「▼下げ吸い／▲上げ吸い」の矢印と色で分かるので、「温度を下げる／上げる」の補足は出さない */
@@ -5778,6 +5777,9 @@ body[data-screen="bench"] .side-pad.top:has(> [data-pad="reception"][data-live="
 .side-rank:has(> img:not([hidden])) b { display: none; }
 .side-rank-meter { width: 80%; height: 4px; overflow: hidden; border-radius: 2px; background: #352841; outline: 1px solid #a38baf; }
 .side-rank-meter i { display: block; height: 100%; background: #c9a7e6; }
+@media (prefers-reduced-motion: no-preference) {
+  .side-rank-meter i { transition: width var(--rank-move-time, .16s) cubic-bezier(.2, .7, .25, 1); }
+}
 .side-rank.pop img { animation: side-rank-pop .42s ease-out; }
 @keyframes side-rank-pop { from { transform: scale(.82); opacity: .7; } 60% { transform: scale(1.08); opacity: 1; } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .side-rank.pop img { animation: none; } }

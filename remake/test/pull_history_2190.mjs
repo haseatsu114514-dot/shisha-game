@@ -169,7 +169,7 @@ for (const [steamSeconds, extra] of [[480, false], [600, false], [480, true]]) {
   const h = await harness(), cs = fresh(steamSeconds), before = model.temperatureBands(cs);
   await h.run(cs, 0, [.5, .5]);
   assert.deepEqual(h.metrics.rank.map(snapshot => [snapshot.step, snapshot.pull.pulls, snapshot.progress]), [
-    ["shisha", 1, .2], ["shisha", 2, .4],
+    ["shisha", 1, .5], ["shisha", 2, 1],
   ]);
   assert.equal(h.metrics.rank.at(-1).pull.score, cs.pull.score);
   await h.run(cs, 1, [.7]);

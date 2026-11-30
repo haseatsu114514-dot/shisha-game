@@ -5,7 +5,7 @@
 // data-depth）、穴の判定（.foil-hole の種類と深さ）、判定の文字（.stamp）。「刺す」は本編の「穴を開ける」（data-test hole-punch）へ長押しのまま
 // 中継する（押し始めと離す。押す長さの判定・穴の位置・テンプレート・制限時間は本編のまま）。
 // 本編が出す前段と後段も同じ画面で写す: 穴の配置（テンプレート）を選ぶ札と「決定」（hole-template-*・hole-reuse・hole-start。前回の穴の開け直しは
-// 絵の穴を押す）、チュートリアルの試し刺しの「穴あけを始める」（hole-warmup-start）、桜井版の「次のリングへ」「結果へ」（hole-next・hole-done）。
+// 絵の穴を押す）、桜井版の「次のリングへ」「結果へ」（hole-next・hole-done）。
 // チュートリアルの初回の説明（本編は配置の札の前に開く）の間は、穴あけの形（「刺す」と、既定の配置の数の点）を見せる。説明の間は「刺す」・
 // 「決定」を押せる形で見せる（押しても本編へは届かない）。説明のスポットライト（craft/tutorial.js・VPN32）は、アルミ→刺す→開けた穴の数の順に明るく抜く。
 import { imgFileUrl } from "../../../core/img-file.js";
@@ -106,7 +106,7 @@ export const holesView = {
     hold(poke, () => live(one('[data-test="hole-punch"]')));
     start.addEventListener("click", () => { const target = live(one('[data-test="hole-start"]')); if (target) relay(target); });
     next.addEventListener("click", () => {
-      const target = live(one('[data-test="hole-warmup-start"]')) || live(one('[data-test="hole-next"]')) || live(one('[data-test="hole-done"]'));
+      const target = live(one('[data-test="hole-next"]')) || live(one('[data-test="hole-done"]'));
       if (!target) return;
       // 「結果へ」は本編が結果の札を出すまで少し間がある（その間も本編のボタンは押せる形のまま）。二度押さないよう、押したら隠す
       if (target.dataset.test === "hole-done") { sentDone = true; next.hidden = true; }
@@ -190,17 +190,16 @@ export const holesView = {
     raf = requestAnimationFrame(frame);
 
     /** 「刺す」の周りの点（開けた穴の数。金＝ちょうどいい穴）と左下の数。 */
-    function drawPips(holes, total, warmup) {
-      const made = warmup ? [] : holes;
-      const sig = JSON.stringify([made.map(goodHole), total]);
+    function drawPips(holes, total) {
+      const sig = JSON.stringify([holes.map(goodHole), total]);
       if (sig === pipSig) return;
       pipSig = sig;
       pips.firstElementChild.innerHTML = Array.from({ length: total }, (_, i) => {
-        const a = (i * 360 / total - 90) * Math.PI / 180, hole = made[i];
+        const a = (i * 360 / total - 90) * Math.PI / 180, hole = holes[i];
         return `<circle class="vtc-pip${hole ? (goodHole(hole) ? " good" : " done") : ""}" cx="${(46 * Math.cos(a)).toFixed(1)}" cy="${(46 * Math.sin(a)).toFixed(1)}" r="2.6"/>`;
       }).join("");
-      pips.setAttribute("aria-label", `開けた穴 ${made.length}/${total}`);
-      countNum.textContent = String(made.length);
+      pips.setAttribute("aria-label", `開けた穴 ${holes.length}/${total}`);
+      countNum.textContent = String(holes.length);
       countAll.textContent = `/${total}`;
     }
 
@@ -230,7 +229,6 @@ export const holesView = {
       spots: { foil, poke, count: [pips, count], cards, start, next },
       coach: () => ({
         choose: "配置を選んで、始めろ",
-        warmup: "試し刺しで、押す長さを覚えろ",
         next: "埋まったら、次のリングへ",
         done: "開け終えたら、結果へ",
       })[ctrlSig.split("|")[0]] || "目印で押し、満ちたら離せ",
@@ -271,14 +269,13 @@ export const holesView = {
         const host = plane();
         if (host) {
           const holes = [...host.querySelectorAll(".foil-holes > .foil-hole")];
-          const warmup = !!one('[data-test="hole-warmup-start"]');
-          const total = (warmup ? 0 : holes.length) + host.querySelectorAll(".foil-markers > .foil-marker").length;
-          drawPips(holes, total, warmup);
+          const total = holes.length + host.querySelectorAll(".foil-markers > .foil-marker").length;
+          drawPips(holes, total);
           react(holes);
-          // 試し刺しの「穴あけを始める」、桜井版の「次のリングへ」「結果へ」（本編で押せる時だけ、右下に出す）
-          const warm = live(one('[data-test="hole-warmup-start"]')), ring = live(one('[data-test="hole-next"]')), done = live(one('[data-test="hole-done"]'));
-          const which = warm ? "warmup" : ring ? "next" : done ? "done" : warmup ? "warmup" : "";
-          const label = warm ? textOf(warm) : ring ? textOf(ring) : done && !sentDone ? "結果へ" : "";
+          // 桜井版の「次のリングへ」「結果へ」は本編で押せる時だけ出す。
+          const ring = live(one('[data-test="hole-next"]')), done = live(one('[data-test="hole-done"]'));
+          const which = ring ? "next" : done ? "done" : "";
+          const label = ring ? textOf(ring) : done && !sentDone ? "結果へ" : "";
           ctrlSig = `${which}|${label}`;
           next.hidden = !label;
           if (next.textContent !== label) next.textContent = label;
@@ -287,7 +284,7 @@ export const holesView = {
           poke.disabled = !explaining && !live(one('[data-test="hole-punch"]')) && !poke.classList.contains("pressing");
         } else {
           // 本編の盤が無い間（チュートリアルの初回の説明は配置の札の前）は、既定の配置の数の点を、まだ開けていない形で見せる
-          if (phase === "idle") drawPips([], PREVIEW_HOLES, false);
+          if (phase === "idle") drawPips([], PREVIEW_HOLES);
           poke.disabled = !explaining && !poke.classList.contains("pressing");
         }
       },

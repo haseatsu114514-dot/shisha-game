@@ -159,11 +159,17 @@ export async function runSteamDodge(cs) {
   heart.style.setProperty("--hit-diameter", `${hitR * 2}px`);
   const spawnEvery = pace.spawnEvery * (1 + 0.25 * tier01("insight")) * focus;
   let hx = W / 2, hy = H / 2, hits = 0, inv = 0, refreshes = stock;
-  let rankTick = 0, rankProgress = 0, rankScore = 100, unhitTime = 0;
+  let rankTick = 0, rankProgress = 0, rankElapsed = 0, rankScore = 100, unhitTime = 0;
+  let grazes = 0, bulletsCleared = 0;
   const steamScore = () => clamp(100 - hits * STEAM_TUNING.hitPenalty, 0, 100);
-  const publishRank = () => {
-    cs.steamLive = { hits, progress: rankProgress };
-    setBenchRankProgress(cs, { step: "steam", score: rankScore, progress: rankProgress });
+  const publishRank = (pulse = false) => {
+    cs.steamLive = { hits, progress: rankProgress, elapsed: rankElapsed, grazes, bulletsCleared };
+    setBenchRankProgress(cs, { step: "steam", score: rankScore, progress: rankProgress }, { pulse });
+  };
+  const recordClear = (count) => {
+    if (count === 0) return;
+    bulletsCleared += count;
+    publishRank(true);
   };
   const renewal = renewalCraft(cs);
   let refreshesUsed = 0, refreshReadyAt = 0, slashesUsed = 0, slashReadyAt = 0;
@@ -288,7 +294,9 @@ export async function runSteamDodge(cs) {
     if (festa) cs.festaRefreshUsed = true;
     const radius = festa ? Infinity : halfLastRefresh(stock) && refreshes === 0
       ? (Number.isFinite(effect.radius) ? effect.radius : Math.hypot(W, H)) / 2 : effect.radius;
-    world.dissolve(time, clearBullets(radius));
+    const cleared = clearBullets(radius);
+    world.dissolve(time, cleared);
+    recordClear(cleared.length);
     if (effect.mentalRecovery) setPlayerMental(cs, mental.recoverStep(time, hits));
     reactAudience(cs, "good");
     const reach = Number.isFinite(radius) ? radius : Math.hypot(W, H);
@@ -333,6 +341,7 @@ export async function runSteamDodge(cs) {
     slashFeedback.dataset.hit = String(hit);
     slashFeedback.textContent = cleared.length ? `${cleared.length}個${shark?"噛んだ":"斬った"}${pulse?"・大きく噛みついた！":after.tier > before.tier ? "・強化！" : ""}` : "空振り";
     world.dissolve(time, cleared, { echoWords: false });
+    recordClear(cleared.length);
     const fx = shark
       ? buildSharkFx(hx, hy, angle, before.reach * (pulse ? LESSON_TUNING.sharkRadius : 1), pulse, hit)
       : buildSlashFx(hx, hy, angle, before.reach, hit, after.tier);
@@ -511,7 +520,7 @@ export async function runSteamDodge(cs) {
         if (box.classList.contains?.("afterglow") !== afterglow) box.classList.toggle("afterglow",afterglow);
         setData(box, "bulletSpeed", afterglow ? SKILL_TUNING.afterglowSpeed : 1);
         const bulletDt = dt * (afterglow ? SKILL_TUNING.afterglowSpeed : 1);
-        let grazedBullet;
+        let grazedBullet, grazesThisFrame = 0;
         for (let i = bullets.length - 1; i >= 0; i--) {
           const b = bullets[i];
           let dx = b.vx * bulletDt, dy = b.vy * bulletDt;
@@ -541,16 +550,22 @@ export async function runSteamDodge(cs) {
             SE.steamHit(); shake(box, 180);
             b.node.remove(); bullets.splice(i, 1); continue;
           }
-          if (completeBulletGraze(b, hx, hy, hitR, inv > 0)) grazedBullet = b;
+          if (completeBulletGraze(b, hx, hy, hitR, inv > 0)) {
+            grazedBullet = b;
+            grazesThisFrame++;
+          }
           if ((b.x + b.w < -60 && b.vx <= 0) || (b.x > W + 60 && b.vx >= 0)
             || (b.y + b.h < -60 && b.vy <= 0) || (b.y > H + 60 && b.vy >= 0)) {
             b.node.remove(); bullets.splice(i, 1);
           }
         }
-        if (time - rankTick >= .25) {
+        const earnedGraze = !inv && grazesThisFrame > 0;
+        if (earnedGraze) grazes += grazesThisFrame;
+        if (earnedGraze || time - rankTick >= .25 || time >= dur) {
           rankTick = time;
           rankProgress = Math.min(1, unhitTime / dur);
-          publishRank();
+          rankElapsed = Math.min(1, time / dur);
+          publishRank(earnedGraze);
         }
         // 同じフレームの被弾を優先し、密集した弾のかすり音は一度にまとめる。
         if (!inv && grazedBullet && time - (grazeCue?.time ?? -Infinity) >= GRAZE_CUE_INTERVAL) {
@@ -600,7 +615,8 @@ export async function runSteamDodge(cs) {
   const temp = temperatureAfterSteam(cs, seconds, heatJitter);
   renderTemperature(temp);
   // 舞台・難度表・心の経過はこの実行のローカル値だけ。保存される制作結果には加えない。
-  cs.steam = { min, seconds, temp, hits, score, unhitFraction: Math.min(1, unhitTime / dur), refreshesUsed, slashesUsed, wordsCut: totalWordsCut, combo: wordsCut, maxCombo, afterglows, sharkPulses, warmingFactor: steamClimate(cs.environment).transfer };
+  cs.steam = { min, seconds, temp, hits, score, unhitFraction: Math.min(1, unhitTime / dur), grazes, bulletsCleared,
+    refreshesUsed, slashesUsed, wordsCut: totalWordsCut, combo: wordsCut, maxCombo, afterglows, sharkPulses, warmingFactor: steamClimate(cs.environment).transfer };
   settleGrowthPhase(state, cs, "steam", cs.steam, hits === 0);
   scoreStep(cs, "steam", cs.steam.score, "蒸らし");
   refreshBench();

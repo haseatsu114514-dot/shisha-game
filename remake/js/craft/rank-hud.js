@@ -48,6 +48,28 @@ function readSnapshot(input) {
     label, wide: url("wide"), compact: url("compact") };
 }
 
+function pulseRankMeter(meter) {
+  if (document.hidden || document.body.classList.contains("reduce-shake")
+    || globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  meter.animate?.([{ filter: "brightness(1.65) drop-shadow(0 0 4px #ffd184bb)" }, { filter: "none" }],
+    { duration: 290, easing: "ease-out" });
+}
+
+const mirroredMeters = new WeakMap();
+/** 縦画面と余白のランクへ、幅と一回分の光を写す。 */
+export function mirrorCraftRankMeter(meter, source) {
+  const width = source && !source.hidden ? source.firstElementChild.style.width : "";
+  if (meter.hidden !== !width) meter.hidden = !width;
+  const duration = source?.style.getPropertyValue("--rank-move-time") || "";
+  if (meter.style.getPropertyValue("--rank-move-time") !== duration) meter.style.setProperty("--rank-move-time", duration);
+  if (meter.firstElementChild.style.width !== width) meter.firstElementChild.style.width = width;
+  const gain = source?.dataset.gain;
+  const previous = mirroredMeters.get(meter);
+  if (previous && previous.source === source && previous.gain === gain) return;
+  mirroredMeters.set(meter, { source, gain });
+  if (width && gain && previous?.source === source) pulseRankMeter(meter);
+}
+
 /**
  * 未計測は「—」。存在しないランクや進捗を作らない。
  * label は任意の補助名で、正式な英語名が決まるまでは省略できる。
@@ -61,7 +83,7 @@ export function buildCraftRank(initial = null) {
   const root = el("div.craft-rank", { role: "group", "aria-label": "制作ランク", dataset: { test: "craft-rank" } }, [
     el("span.craft-rank-caption", { text: "RANK", "aria-hidden": "true" }), full, compact, meter, status,
   ]);
-  let current = null, disposed = false, timer = null, generation = 0;
+  let current = null, displayedWidth = 0, disposed = false, timer = null, generation = 0, gains = 0;
   const stopMotion = () => { clearTimeout(timer); timer = null; delete root.dataset.change; };
   const motion = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
   const reduced = () => motion?.matches ?? false;
@@ -81,7 +103,7 @@ export function buildCraftRank(initial = null) {
     host.append(picture);
     picture.src = art;
   };
-  const update = (input, { animate = true, announce = true } = {}) => {
+  const update = (input, { animate = true, announce = true, pulse = false } = {}) => {
     if (disposed) return false;
     const next = readSnapshot(input); // 検証を終えてからDOMを変更する。
     const before = current;
@@ -104,6 +126,7 @@ export function buildCraftRank(initial = null) {
       meter.removeAttribute("aria-valuenow");
       meter.removeAttribute("aria-valuetext");
       meter.firstElementChild.style.width = "0%";
+      displayedWidth = 0;
     } else {
       const index = CRAFT_GRADES.indexOf(next.grade);
       // 制作中はランクをまたいでも帯が同じ方向へ動くようにする。
@@ -113,7 +136,20 @@ export function buildCraftRank(initial = null) {
       const nextGrade = CRAFT_GRADES[index + 1];
       const position = next.trackAcrossGrades ? `ランク ${next.grade}` : `ランク内 ${value}%`;
       meter.setAttribute("aria-valuetext", nextGrade ? `${position}、次は${nextGrade}` : "最高ランク");
-      meter.firstElementChild.style.width = `${fraction * 100}%`;
+      const fill = meter.firstElementChild;
+      const width = fraction * 100;
+      const delta = width - displayedWidth;
+      if (delta) {
+        // 小さな加点は刻み、炭一個ぶんなどの大きな加点は勢いを付けて伸びる。
+        const duration = delta > 0 ? Math.min(680, 130 + 58 * delta) : 190;
+        meter.style.setProperty("--rank-move-time", `${Math.round(duration)}ms`);
+        fill.style.width = `${width}%`;
+        displayedWidth = width;
+        if (pulse && delta > 0) {
+          meter.dataset.gain = String(++gains);
+          pulseRankMeter(meter);
+        }
+      }
     }
     if (rankChanged || !before || before.label !== next.label) {
       // 進捗の毎フレーム更新は読み上げない。

@@ -557,10 +557,30 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       if (wantsPair && distinctPulls && pairGap < bestPairGap) { pairStart = i - 1; bestPairGap = pairGap; }
       previousGap = gap;
     }
-    if (pairStart < 0) return moves[best]?.cell ?? null;
-    const left = moves[pairStart], right = moves[pairStart + 1];
-    const center = (gapAt(left) <= gapAt(right) ? left : right).cell.center;
-    return { from: left.cell.from, to: right.cell.to, center };
+    if (pairStart >= 0) {
+      const left = moves[pairStart], right = moves[pairStart + 1];
+      const center = (gapAt(left) <= gapAt(right) ? left : right).cell.center;
+      return { from: left.cell.from, to: right.cell.to, center };
+    }
+    if (best >= 0) return moves[best].cell;
+    // 白金から、キープと上げ／下げ吸いの刻みの間に虹が落ちることがある。
+    // 一番近い一目盛りに限り、吸った後の温度を虹の端に合わせる。
+    if (!nearRainbowSide(start, displayedBands) && !isRainbowTemperature(start, displayedBands)) return null;
+    const warming = start < low;
+    let correction = null, nearest = Infinity;
+    for (const { cell, heat } of moves) {
+      if (warming ? heat <= 0 : heat >= 0) continue;
+      const temp = clamp(start + heat, 0, 1);
+      if (isBurnt(temp)) continue;
+      const temperature = clamp(temp, low, high);
+      if (isBurnt(temperature)) continue;
+      const distance = Math.abs(temp - temperature);
+      if (distance < nearest) {
+        correction = { ...cell, temperature };
+        nearest = distance;
+      }
+    }
+    return correction;
   }
   const cellMoves = () => pullCells.map(cell => ({ cell, heat: pullHeat(actionAt(cell.center).delta) }));
   function nextPullBands() {
@@ -640,7 +660,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const temp = clamp(from + heat, 0, 1);
     if (mode.drift || temp >= DANGER_TEMP) return temp;
     const cell = cellAt(at);
-    if (!deep && target && cell.from >= target.from && cell.to <= target.to) return temp;
+    if (!deep && target && cell.from >= target.from && cell.to <= target.to) return target.temperature ?? temp;
     const [low, high] = targetBands.rainbow;
     const side = !deep && platinumSideAt(cell, target);
     if (side) {
@@ -683,6 +703,14 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const score = Math.min(100, baseScore + (criticals ? Math.min(SKILL_TUNING.criticalCap, criticals * SKILL_TUNING.critical) : 0));
     return { ...result, attackBand, attack, score };
   };
+  let rankBonus = 0;
+  const publishDrawRank = (progress) => {
+    if (mode.drift && !cs.careRound) return;
+    const { score } = evaluatePull();
+    const live = mode.drift ? { step: `care${cs.careRound}`, score, progress }
+      : { step: "shisha", pull: { score, temp: T, pulls, rankBonus }, progress };
+    setBenchRankProgress(cs, live, { pulse: true });
+  };
   const doPull = async (at = pos, deep = false) => {
     if (state!==owner || failed || !running || drawing || finished || pulls >= MAX_PULLS || gameClock.paused) return;
     updateRainbowAim(true);
@@ -710,8 +738,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       SE.click?.();
     }
     pulls++;
-    if (pulls > safeLimit) {
-      cs.pullRankLive = { step: mode.drift ? `care${cs.careRound}` : "pull", extra: pulls - safeLimit };
+    if (pulls > safeLimit || (!mode.drift && pulls > 2)) {
+      cs.pullRankLive = { step: mode.drift ? `care${cs.careRound}` : "pull", extra: Math.max(0, pulls - safeLimit), pulls };
       refreshBench();
     }
     const duration = autoSkill() ? 120 : DRAW_MS[z.id] * (deep ? 1.5 : 1);
@@ -736,7 +764,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         active: () => state===owner && running && !finished && !failed && play.isConnected,
         update: (progress, linear) => {
           if (!insuranceAtStart && cs.growthInsuranceUsed) return;
-          coreTemp = from + (to - from) * progress;
+          coreTemp = progress === 1 ? to : from + (to - from) * progress;
           T = clamp(coreTemp + sway * (1 - progress), 0, 1);
           play.style.setProperty("--draw-progress", Math.min(1, linear).toFixed(4));
           render();
@@ -801,12 +829,11 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       thermometer.pop(z.id === "keep" ? z.mark : isJust ? z.mark.repeat(2) : z.mark, z.id);
       if (overdone || T >= harshTemp) strain();
       if (overdone) { damageLeaf(); if (failed) return; }
-      if (mode.store === "pull" || cs.careRound) {
-        const { score } = evaluatePull();
-        const progress = pulls / MAX_PULLS;
-        if (mode.store === "pull") setBenchRankProgress(cs, { step: "shisha", pull: { score, temp: T, pulls }, progress });
-        else setBenchRankProgress(cs, { step: `care${cs.careRound}`, score, progress });
+      if (!mode.drift && !deep) {
+        rankBonus = Math.min(1.1, rankBonus + (isRainbowTemperature(T, bands) ? .45 : nearRainbowSide(T, bands) ? .2 : 0));
       }
+      // 提供できる口数で温度の評価を出し切る。以降の一口は温度と葉の傷みで評価が変わる。
+      publishDrawRank(Math.min(1, pulls / mode.min));
     } finally {
       stopBubbles();
       setBenchDraw(cs, null);
@@ -956,6 +983,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   if (mode.drift) await prepareCoals();
   if(state!==owner||abandoned||!play.isConnected){abandoned=true;serve();}
   else if (!failed) {
+    if (mode.drift) publishDrawRank(.35); // 炭で戻した温度は試し吸いの前から一部反映する。
     render();
     await countdown();
     if(state!==owner||!play.isConnected){abandoned=true;serve();}
@@ -1043,6 +1071,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   let { inZone, optimal, attackBand, attack, score } = evaluatePull();
   const tasteCard = blindBtn&&cs.blindService?"白紙の味カードで提供した。味の名前は伏せ、尋ねられたら答える":actualExpressionCard(cs, T);
   cs[mode.store] = { score, grade: gradeOf(score), temp: T, startTemp: initialTemp, pulls, extraPulls: Math.max(0, pulls - safeLimit), justs, criticals, smokeRings, coals, inZone, optimal, over: T > ideal[1], under: T < ideal[0], ...(attackBand ? { attack } : {}) };
+  if (!mode.drift) cs.pull.rankBonus = rankBonus;
   delete cs.pullRankLive;
   const attackLine = attack
     ? `攻めの帯で${mode.store === "pull" ? "出した" : "整え終えた"}！ 審査員が身を乗り出した（この回の審査 +${ATTACK_BAND.bonus}）` : null;
