@@ -104,7 +104,7 @@ function nameHtml(node) {
   for (const part of node?.childNodes || []) {
     if (part.nodeType !== Node.ELEMENT_NODE) { out.append(part.textContent); continue; }
     if (part.classList.contains("ci-name-gap")) { out.append(el("i.vt-cv-gap")); continue; }
-    if (part.dataset.ruby) { out.append(el("ruby", [part.textContent, el("rt", { text: part.dataset.ruby })])); continue; }
+    if (part.dataset.ruby) { out.append(el("ruby", [part.textContent, el("rt", [el("span", { text: part.dataset.ruby })])])); continue; }
     out.append(part.textContent);
   }
   return out;
@@ -135,7 +135,7 @@ export function createCoverScene(frame, own) {
 
   function renderPoster(card) {
     const len = [...card.plainName.replace(/\s/g, "")].reduce((n, ch) => n + (/[\x20-\x7e]/.test(ch) ? 0.55 : 1), 0);
-    const size = Math.min(9, 35 / Math.max(1, len));
+    const size = Math.min(9.5, 36.5 / Math.max(1, len));
     poster.dataset.m = card.motion;
     poster.style.cssText = `--ci:${card.color};--ci2:${card.secondary};--ci-shadow:${card.shadow};--name-size:${size.toFixed(2)}`;
     poster.setAttribute("aria-label", `${card.plainName}の紹介`);
@@ -178,7 +178,9 @@ export function createCoverScene(frame, own) {
   function sync(state = {}) {
     holding = !!state.hold;
     gap = !!state.gap;
-    const roots = state.preparation ? [] : [...(document.getElementById("fx")?.children || [])].filter((node) => !node.matches(HARMLESS));
+    // 店のロゴは採用範囲を切り抜いた看板ごと専用の演出の舞台で表示する。
+    const roots = state.preparation ? [] : [...(document.getElementById("fx")?.children || [])]
+      .filter((node) => !node.matches(HARMLESS) && !node.matches(".store-arrival"));
     const cutin = roots.find((node) => node.matches(".cutin.art-intro"));
     const title = cutin ? null : readChapterTitle(roots);
     const titleLoading = document.body.dataset.screen === "title" && !!state.preparation;

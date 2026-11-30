@@ -337,7 +337,7 @@ export function showTitle(preparedArt = null) {
     if (!loaded) { refresh(); return; }
     if (!current()) return;
     leaving = true;
-    smokeWipe(() => { stopBgm(0); chapter.resumeGame(); }, { color: "dark", resume: true });
+    smokeWipe(() => { stopBgm(0); chapter.resumeGame(); }, { color: "dark", titleEntry: true });
   };
 
   // 行は表示の順に作る（rows の順＝カーソルの戻り先。先頭は NEW GAME）
@@ -362,7 +362,7 @@ export function showTitle(preparedArt = null) {
       wipeSave();
       newGame();
       clearLog(); // 前の周・別セーブの会話LOGを持ち込まない（#1912）
-      smokeWipe(() => { stopBgm(0); chapter.startNewGame(); }, { color: "dark" }); // 煙で覆った瞬間に開始（ゲーム本体の完了は待たない）
+      smokeWipe(() => { stopBgm(0); chapter.startNewGame(); }, { color: "dark", titleEntry: true }); // 煙で覆った瞬間に開始（ゲーム本体の完了は待たない）
     }, "title-new");
   const cycleItems = (cycleMetaSeen?.unlocked === true ? [item("NEXT CYCLE", cyclePkg ? `${cyclePkg.fromCycle + 1}周目をはじめる` : "次の周目をはじめる", async () => {
       const chapter = await loadFirstChapter();
@@ -372,7 +372,7 @@ export function showTitle(preparedArt = null) {
       if (!result.started) { refresh(); return; }
       leaving = true;
       // 周回開始では wipeSave()/newGame() を呼ばず、startNextCycle が作った state のまま opening へ。
-      smokeWipe(() => { stopBgm(0); chapter.startNewGame(); }, { color: "dark" });
+      smokeWipe(() => { stopBgm(0); chapter.startNewGame(); }, { color: "dark", titleEntry: true });
     }, "title-next-cycle")] : []);
   // つづきからとロードは中身が重なるので、ロードは「つづきから」の行の右下の小さな押し所「セーブを選ぶ」にした（EXT02。
   // 空いた1行は EXTRA）。行の中の押し所なので、押した時は行（つづきから）へ伝えない。検査の目印 title-load は引き継ぐ。

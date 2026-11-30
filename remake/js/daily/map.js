@@ -2,9 +2,7 @@
 // 見た目は旧版を踏襲: 橙須の街マップ／看板型のピン（面識のある相手は顔ドット絵）／右下の墨×金パネル。
 import { el, yen } from "../core/util.js";
 import { bgUrl, sceneBg, faceIconUrl } from "../core/data.js";
-import { showScreen, setBg, retire, uiArtReady, storeLogosReady, imageReady, layers, toast, loadingNotice } from "../core/ui.js";
-import { withLoadingNotice } from "../core/module-loading.js";
-import { comicLoadingRequired } from "../core/loading.js";
+import { showScreen, setBg, retire, uiArtReady, storeLogosReady, imageReady, toast, withSceneLoading } from "../core/ui.js";
 import { cueTransition } from "../core/transitions.js";
 import { trainRide } from "../core/scene-motions.js";
 import { TRAIN_ICON_SVG } from "../core/train-icon.js";
@@ -137,20 +135,8 @@ export async function chooseSpot(opts = {}) {
   // 初回だけ: 看板の顔とスロットの図柄が読めてから地図を出す（遅い回線でも最大2秒・GUI20・21）
   const url = backgroundOf(regionOf(opts)) || bgUrl(`bg_osu_map_${timeOfDay()}`);
   const backdrop = setBg(url, { fast: true, brief: true, mapBackdrop: true });
-  const ready = () => Promise.all([uiArtReady(), storeLogosReady(), imageReady(FACILITY_SHEET, 2000, { keep: true }), backdrop]);
-  // プレイヤーの既定では、0.5秒を超えた待ちに作業台と同じ漫画つきのロード画面を出す（core/ui.js の loadingNotice）。
-  if (comicLoadingRequired()) {
-    await withLoadingNotice(ready(), loadingNotice("マップを準備しています…"));
-    return await openMap(opts, url, backdrop);
-  }
-  let notice = null;
-  const timer = setTimeout(() => {
-    notice = el("div.vn-loading", { role: "status", text: "マップを準備しています…" });
-    layers.fx.append(notice);
-  }, 500);
-  try {
-    await ready();
-  } finally { clearTimeout(timer); notice?.remove(); }
+  const assets = Promise.all([uiArtReady(), storeLogosReady(), imageReady(FACILITY_SHEET, 2000, { keep: true }), backdrop.assetsReady]);
+  await Promise.all([backdrop, withSceneLoading(assets, "マップを準備しています…")]);
   return await openMap(opts, url, backdrop);
 }
 
@@ -357,10 +343,13 @@ function openMap({ notice = "", reminder = "", eventPin = null, eventPinLabel = 
       ].filter(Boolean));
     };
 
+    const portraitMap = () => document.documentElement?.dataset.vt === "on";
+    let detailsWerePortrait = false;
     const renderInfo = (s) => {
+      detailsWerePortrait = portraitMap();
       const av = availability(s);
       const known = knowsOwner(s);
-      const portrait = av.ok ? spotPortrait(s) : null;
+      const portrait = av.ok && !detailsWerePortrait ? spotPortrait(s) : null;
       const label = av.why === "locked" ? "？？？" : known ? spotDetailLabel(s) : s.unknownLabel || s.label;
       const visitHint = av.ok && known && (hasChapterTwoVisitContinuation(s) ? "会話の続き" : s.visitHint);
       info.classList.add("spot-selected");
@@ -376,7 +365,7 @@ function openMap({ notice = "", reminder = "", eventPin = null, eventPinLabel = 
         go(s);
       };
       const lessons = av.why === "locked" ? [] : spotLessons(s);
-      const pv = av.why === "locked" ? null : spotPreview(s);
+      const pv = av.why === "locked" || detailsWerePortrait ? null : spotPreview(s);
       const preview = pv?.url ? el("div.mi-preview", { dataset: { tint: pv.tint || "" } }) : null;
       if (preview) {
         const previewUrls = sceneArtUrls(pv.url);
@@ -446,9 +435,12 @@ function openMap({ notice = "", reminder = "", eventPin = null, eventPinLabel = 
     const select = (s, btn) => {
       if (moving || revealing || root.classList.contains("done")) return;
       stationTrip?.cancel(); stationTrip = null;
+      if (selected?.id !== s.id) {
+        pins.querySelector(".spot-pin.sel")?.classList.remove("sel");
+        btn.classList.add("sel");
+        SE.uiCursor?.();
+      }
       selected = s;
-      pins.querySelectorAll(".spot-pin").forEach((p) => p.classList.toggle("sel", p === btn));
-      SE.click();
       renderInfo(s);
     };
 
@@ -456,7 +448,7 @@ function openMap({ notice = "", reminder = "", eventPin = null, eventPinLabel = 
     const stationActive = () => state === owner && root.isConnected && !root.classList.contains("done") && !document.hidden;
     const openStation = () => {
       if (moving || revealing || !stationActive() || !stationDestinations(state, regions || [], region?.id).length) return;
-      SE.click(); // ほかのピンと同じ押した音
+      SE.uiCursor?.();
       clearSpotInfo();
       stationTrip?.cancel(); stationTrip = null; selected = null;
       pins.querySelectorAll(".spot-pin").forEach(p => p.classList.remove("sel"));
@@ -476,7 +468,7 @@ function openMap({ notice = "", reminder = "", eventPin = null, eventPinLabel = 
               }
               region = item; selected = null; root.dataset.region = item.id;
               onRegionChange?.(item.id);
-              SE.select(); updateHud();
+              SE.uiDecide?.(); updateHud();
               if (onStationDeparture && !walk) {
                 await onStationDeparture(trip);
                 if (!stationActive()) return;
@@ -532,7 +524,7 @@ function openMap({ notice = "", reminder = "", eventPin = null, eventPinLabel = 
         if (onBeforeGo && !(await onBeforeGo(s))) return;
         if (root.classList.contains("done")) return;
         if (!availability(s).ok) { renderInfo(s); return; }
-        SE.select();
+        SE.uiDecide?.();
         stationTrip?.cancel(); stationTrip = null;
         cueMove(pins.querySelector(`[data-spot="${s.id}"] .shield`), s);
         warmGeneration++;
@@ -612,7 +604,7 @@ function openMap({ notice = "", reminder = "", eventPin = null, eventPinLabel = 
       const revealIndex = reveals.indexOf(s.id);
       if (revealIndex >= 0) {
         btn.style.visibility = "hidden";
-        freshPins.push({ btn, spot: s, index: revealIndex });
+        freshPins.push({ btn, spot: s });
       }
       pins.append(btn);
       }
@@ -630,38 +622,49 @@ function openMap({ notice = "", reminder = "", eventPin = null, eventPinLabel = 
       if (freshPins.length) {
         revealing = true;
         root.dataset.revealing = "true";
-        const clearReveal = () => {
-          for (const { btn } of freshPins) {
+        const groups = portraitMap() ? freshPins.map(pin => [pin]) : [freshPins];
+        const clearReveal = (group) => {
+          for (const { btn } of group) {
             btn.style.visibility = "";
             btn.classList.remove("newly-revealed");
             btn.querySelectorAll(".pin-reveal-ring, .pin-reveal-label").forEach(node => node.remove());
           }
           revealNotice.textContent = "";
         };
-        stopReveal = startSpotReveal({
-          pop: () => {
-            if (freshPins.length) SE.pon?.(); // 新しい店のピンが現れる
-            for (const { btn, index } of freshPins) {
-              btn.style.visibility = "";
-              btn.classList.add("newly-revealed");
-              btn.style.setProperty("--reveal-delay", `${Math.min(index * 90, 360)}ms`);
-              btn.querySelector(".shield").append(el("span.pin-reveal-ring", { "aria-hidden": "true" }),
-                el("span.pin-reveal-label", { text: "NEW", "aria-hidden": "true" }));
-            }
-            revealNotice.textContent = freshPins.map(({ spot }) => spotRevealNotice(spot, state)).join("。 ");
-          },
-          settle: () => {
-            clearReveal();
-            root.dataset.revealPhase = "pause";
-          },
-          done: ({ cancelled }) => {
-            revealing = false;
-            delete root.dataset.revealing;
-            delete root.dataset.revealPhase;
-            clearReveal();
-            if (!cancelled) showPrompts();
-          },
-        });
+        const reveal = (at) => {
+          const group = groups[at];
+          const last = at === groups.length - 1;
+          root.dataset.revealSpot = group[0].spot.id;
+          stopReveal = startSpotReveal({
+            duration: groups.length > 1 ? 1200 : undefined,
+            pause: last ? undefined : 0,
+            pop: () => {
+              SE.pon?.();
+              for (const [index, { btn }] of group.entries()) {
+                btn.style.visibility = "";
+                btn.classList.add("newly-revealed");
+                btn.style.setProperty("--reveal-delay", `${Math.min(index * 90, 360)}ms`);
+                btn.querySelector(".shield").append(el("span.pin-reveal-ring", { "aria-hidden": "true" }),
+                  el("span.pin-reveal-label", { text: "NEW", "aria-hidden": "true" }));
+              }
+              revealNotice.textContent = group.map(({ spot }) => spotRevealNotice(spot, state)).join("。 ");
+            },
+            settle: () => {
+              clearReveal(group);
+              if (last) root.dataset.revealPhase = "pause";
+            },
+            done: ({ cancelled }) => {
+              if (!cancelled && !last) { reveal(at + 1); return; }
+              revealing = false;
+              delete root.dataset.revealing;
+              delete root.dataset.revealPhase;
+              delete root.dataset.revealSpot;
+              clearReveal(freshPins);
+              if (!cancelled) showPrompts();
+            },
+          });
+        };
+        reveal(0);
       }
 
     }
@@ -722,7 +725,12 @@ function openMap({ notice = "", reminder = "", eventPin = null, eventPinLabel = 
     showScreen("map", root);
     recoverBackdrop(initialUrl, initialBackdrop);
     // ワイドステージでは絵とピンを横いっぱいに拡大し、上下の切り方をピンの位置から決める（画面の向き・大きさが変わったら決め直す）
-    const refit = () => { if (!root.isConnected) { globalThis.removeEventListener?.("resize", refit); return; } fitMapCrop(pins); };
+    const refit = () => {
+      if (!root.isConnected) { globalThis.removeEventListener?.("resize", refit); return; }
+      fitMapCrop(pins);
+      // 横持ちへ戻ったとき、その時点で選ばれている店の写真を出す。
+      if (selected && !revealing && !root.classList.contains("done") && detailsWerePortrait !== portraitMap()) renderInfo(selected);
+    };
     globalThis.addEventListener?.("resize", refit);
     interrupt = (v) => { stationTrip?.cancel(); stationTrip = null; interrupt = null; warmGeneration++; wakeWarm(); stopReveal(); retire(root); resolve(v); };
     mapShown = true;

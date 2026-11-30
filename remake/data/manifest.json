@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-11-27 22:45 UTC",
+ "generated": "2026-11-29 11:57 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -546,6 +546,8 @@
   "bg_kannon_day.png",
   "bg_kannon_night.png",
   "bg_kannon_overcast_day.png",
+  "bg_kannon_rain_day.png",
+  "bg_kannon_rain_night.png",
   "bg_kemurikusa_outside_night.png",
   "bg_longlong_shop.png",
   "bg_mukai_attic.png",
@@ -2959,6 +2961,8 @@
   "backgrounds/bg_kannon_day.png",
   "backgrounds/bg_kannon_night.png",
   "backgrounds/bg_kannon_overcast_day.png",
+  "backgrounds/bg_kannon_rain_day.png",
+  "backgrounds/bg_kannon_rain_night.png",
   "backgrounds/bg_kemurikusa_outside_night.png",
   "backgrounds/bg_longlong_shop.png",
   "backgrounds/bg_mukai_attic.png",

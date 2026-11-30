@@ -93,6 +93,21 @@ export function foilHeatProfile(holes) {
   };
 }
 
+/** 進行中は一刺しずつ加点する。穴の間隔は全体が揃ってから評価する。 */
+export function liveFoilProgress(rings, goodWin) {
+  let targets = 0, count = 0, points = 0;
+  for (const ring of rings) {
+    targets += ring.targets;
+    for (const hole of ring.holes) {
+      count++;
+      const precision = clamp(1 - hole.d / (goodWin * 2), 0, 1);
+      const depth = hole.size === HOLE_SIZES.small ? 15 : hole.size === HOLE_SIZES.wide ? 10 : 5;
+      points += hole.size === HOLE_SIZES.shallow ? 20 : 55 + 30 * precision + depth;
+    }
+  }
+  return { score: count ? points / count : 0, progress: targets ? count / targets : 0 };
+}
+
 /** 均等度50 / タイミング精度30 / 穴サイズ安定15（実穴径） / 手際5。未着手リングや空き目印は減点しない */
 export function evaluateFoil(rings, tally, timeRatio, goodWin) {
   const total = rings.reduce((sum, ring) => sum + ring.holes.length, 0);

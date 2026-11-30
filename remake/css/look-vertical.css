@@ -302,18 +302,20 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 /* ───────── 地図 ───────── */
 .vt-map { position: absolute; inset: 0; touch-action: none; cursor: grab; overflow: hidden; overflow: clip; }
 .vt-pic[data-kind="map"] { -webkit-mask-image: linear-gradient(180deg, #000 0, #000 74%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 74%, transparent 100%); }
-.vt-map-pan { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform 0.30s var(--ease-out); will-change: transform; }
+.vt-map-pan { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform 0.20s var(--ease-out); will-change: transform; }
+.vt-map-pan.tracking { transition: transform 0.125s cubic-bezier(0.22, 0.65, 0.35, 1); }
+.vt-map.revealing .vt-map-pan { transition-duration: 0.34s; }
 .vt-map-pan.no-anim { transition: none; }
 .vt-map-img { width: 100%; height: 100%; }
 .vt-map:not(.overview) .vt-map-img { mask-image: linear-gradient(#000 86%, transparent); }
 .vt-map-pins { position: absolute; inset: 0; }
 .vt-map.overview .vt-map-pan { box-shadow: 0 0 0 4px #ffffff59, 0 30px 60px #000c; }
 .vt-pin { position: absolute; width: 0; height: 0; transform: scale(var(--inv, 1)); transition: opacity 0.3s; }
-.vt-pin-dot { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); width: calc(3.4 * var(--u)); height: calc(3.4 * var(--u)); border-radius: 50%; display: grid; place-items: center; overflow: visible; font-family: var(--mincho); font-size: calc(1.5 * var(--u)); font-weight: 900; line-height: 1; color: #1a1228; background: #fff; box-shadow: 0 0 0 calc(0.25 * var(--u)) #0b0812b3, 0 calc(0.4 * var(--u)) calc(0.8 * var(--u)) #000c; transition: background 0.2s, box-shadow 0.2s, width 0.2s, height 0.2s; }
+.vt-pin-dot { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); width: calc(3.4 * var(--u)); height: calc(3.4 * var(--u)); border-radius: 50%; display: grid; place-items: center; overflow: visible; font-family: var(--mincho); font-size: calc(1.5 * var(--u)); font-weight: 900; line-height: 1; color: #1a1228; background: #fff; box-shadow: 0 0 0 calc(0.25 * var(--u)) #0b0812b3, 0 calc(0.4 * var(--u)) calc(0.8 * var(--u)) #000c; transition: width 0.125s, height 0.125s; }
 .vt-pin-dot img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .vt-pin-dot > i { font-style: normal; }
 /* 看板（VPN10）: 元の横画面の地図と同じ店のロゴ（クリーム色の札）・施設の絵（シール）を、地図の縮尺で小さく。地点の真上に立てる */
-.vt-pin-body { position: absolute; left: 0; top: 0; transform: translate(-50%, -92%); transform-origin: 50% 100%; transition: transform 0.25s var(--ease-out), filter 0.25s; }
+.vt-pin-body { position: absolute; left: 0; top: 0; transform: translate(-50%, -92%); transform-origin: 50% 100%; transition: transform 0.125s var(--ease-out), filter 0.25s; }
 .vt-pin:not(.has-art) .vt-pin-body { transform: translate(-50%, -50%); transform-origin: 50% 50%; }
 .vt-pin-body .vt-pin-dot { position: relative; left: auto; top: auto; transform: none; }
 .vt-pin[aria-current="true"] .vt-pin-body { transform: translate(-50%, -92%) scale(1.22); }
@@ -338,14 +340,27 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-pin.has-art .vt-pin-hit { left: calc(-3.6 * var(--u)); top: calc(-5.6 * var(--u)); width: calc(7.2 * var(--u)); height: calc(6.4 * var(--u)); border-radius: calc(1 * var(--u)); }
 /* 全体を見る時は、看板を地図と一緒に少し縮める（重なりすぎないように） */
 .vt-map.overview .vt-pin { transform: scale(calc(var(--inv, 1) * 0.62)); }
-.vt-map.overview .vt-pin[data-spot="tonari"] { margin-left: calc(-2.8 * var(--u) * var(--inv)); }
-.vt-map.overview .vt-pin[data-spot="rest"] { margin-top: calc(1.4 * var(--u) * var(--inv)); }
-.vt-pin[aria-current="true"] { z-index: 3; }
+.vt-pin[aria-current="true"] { z-index: 3; transition: none; }
+.vt-map.revealing .vt-map-pins { pointer-events: none; }
+.vt-telop.map-revealing > :not(.vt-map-unlock) { display: none; }
+.vt-pin.reveal-pop { z-index: 4; }
+.vt-pin.reveal-pop .vt-pin-body { animation: vt-spot-pop 580ms var(--ease-out) both; }
+@keyframes vt-spot-pop {
+  0% { scale: .32; translate: 0 12px; opacity: 0; }
+  50% { scale: 1.23; translate: 0 -3px; opacity: 1; }
+  76% { scale: .94; }
+  100% { scale: 1; translate: 0; opacity: 1; }
+}
 .vt-pin[aria-current="true"] .vt-pin-dot { width: calc(4.6 * var(--u)); height: calc(4.6 * var(--u)); background: var(--acc); box-shadow: 0 0 0 calc(0.25 * var(--u)) #0b0812cc, 0 0 0 calc(0.45 * var(--u)) var(--acc), 0 0 calc(2 * var(--u)) var(--acc); }
 .vt-pin-hit { position: absolute; left: calc(-2.6 * var(--u)); top: calc(-2.6 * var(--u)); width: calc(5.2 * var(--u)); height: calc(5.2 * var(--u)); border-radius: 50%; }
 .vt-pin-ring { position: absolute; left: 0; top: 0; width: calc(5 * var(--u)); height: calc(5 * var(--u)); margin: calc(-2.5 * var(--u)) 0 0 calc(-2.5 * var(--u)); border-radius: 50%; border: calc(0.22 * var(--u)) solid var(--acc); opacity: 0; pointer-events: none; }
 .vt-pin[aria-current="true"] .vt-pin-ring { animation: vt-ring 1.8s ease-out infinite; }
 .vt-pin.guide .vt-pin-ring { border-color: #ffe2a6; animation: vt-ring 1.4s ease-out infinite; }
+.vt-pin.reveal-pop .vt-pin-ring { border-color: #ffe2a6; animation: spot-reveal-ring 800ms both; }
+@media (prefers-reduced-motion: reduce) {
+  .vt-map .vt-map-pan { transition: none; }
+  .vt-pin.reveal-pop :is(.vt-pin-body, .vt-pin-ring) { animation: none; }
+}
 @keyframes vt-ring { 0% { opacity: 0.9; transform: scale(0.45); } 100% { opacity: 0; transform: scale(1.3); } }
 .vt-pin.under { opacity: 0.28; } .vt-pin.under .vt-pin-hit { pointer-events: none; }
 .vt-rain { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen;
@@ -357,7 +372,19 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-guide[hidden] { display: none; }
 .vt-map-actions { margin: 0 0 calc(0.8 * var(--u)); }
 /* 行き先の札 */
-.vt-dest { display: grid; grid-template-columns: 1fr auto; grid-template-rows: 1fr auto; align-items: center; gap: calc(0.6 * var(--u)) var(--u); min-height: calc(10.6 * var(--u)); touch-action: pan-y; }
+.vt-dest { display: grid; grid-template-columns: 1fr auto; grid-template-rows: 1fr auto; align-items: center; gap: calc(0.6 * var(--u)) var(--u); min-height: calc(10.6 * var(--u)); touch-action: pan-y; isolation: isolate; }
+.vt-dest-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; z-index: -1; pointer-events: none; filter: brightness(0.54); opacity: 0; transition: opacity 0.16s ease-out; }
+.vt-dest-photo.ready { opacity: 0.4; }
+.vt-map-tutorial { --acc: #ffc978; }
+.vt-map-tutorial .vt-map-tutorial-skip { margin-left: auto; }
+.vt-map-tutorial .vtc-tut-next, .vt-map-tutorial .vt-map-tutorial-skip {
+  min-height: calc(4.4 * var(--u)); padding: 0 calc(0.6 * var(--u)); color: var(--acc); font-size: calc(1.35 * var(--u)); white-space: nowrap;
+}
+.vt-map-tutorial .vtc-tut-next { width: auto; padding-right: calc(2.2 * var(--u)); }
+.vt-map-tutorial .vtc-tut-next::before { left: auto; right: calc(0.6 * var(--u)); }
+.vt-map-tutorial button:focus-visible { outline: calc(0.15 * var(--u)) solid var(--acc); outline-offset: calc(-0.15 * var(--u)); border-radius: var(--u); }
+.vt-map-tutorial .vtc-tut-go:focus-visible { outline-color: var(--deep); }
+@media (prefers-reduced-motion: reduce) { .vt-dest-photo { transition: none; } }
 .vt-who { display: flex; align-items: center; gap: calc(1.1 * var(--u)); min-width: 0; font-size: calc(1.72 * var(--u)); font-weight: 700; }
 .vt-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vt-ava { flex: none; width: calc(5 * var(--u)); height: calc(5 * var(--u)); border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #ffffff14; box-shadow: 0 0 0 calc(0.15 * var(--u)) var(--acc), 0 calc(0.4 * var(--u)) var(--u) #000a; }
@@ -420,8 +447,10 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-tt-logo-smoke i:nth-child(3) { left: 62%; width: calc(15 * var(--u)); animation-duration: 12s; animation-delay: -3s; }
 @keyframes vt-tt-smoke { 0% { transform: translate(calc(-1.5 * var(--u)), calc(2 * var(--u))) scale(0.8); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(calc(2.5 * var(--u)), calc(-8 * var(--u))) scale(1.4); opacity: 0; } }
 /* メニュー: 英字を大きく、日本語を小さく添える。選んでいる行に金のひし形 */
-.vt-tt-menu { display: grid; gap: var(--row-gap); margin: 0; }
-.vt-tt-item { display: flex; align-items: center; gap: calc(1.3 * var(--u)); min-width: 0; height: var(--row); padding: 0 calc(1.9 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff38; border-radius: calc(1.9 * var(--u)); text-align: left; color: #f0eaf8; background: #120c1d99; -webkit-backdrop-filter: blur(calc(1.4 * var(--u))); backdrop-filter: blur(calc(1.4 * var(--u))); box-shadow: 0 calc(0.6 * var(--u)) calc(1.4 * var(--u)) #0008, inset 0 calc(0.1 * var(--u)) 0 #ffffff29; transition: border-color 0.2s, background 0.2s, transform 0.1s; animation: vt-rise 0.36s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
+/* 本編タイトルと同じ、起動時に先読みする部分書体を使う。 */
+.vt-tt-menu { display: grid; gap: var(--row-gap); margin: 0; font-family: "Suien Title", var(--gothic); }
+.vt-tt-item { display: flex; align-items: center; gap: calc(1.3 * var(--u)); min-width: 0; height: var(--row); padding: 0 calc(1.9 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff38; border-radius: calc(1.9 * var(--u)); text-align: left; color: #f0eaf8; background: #120c1d99; -webkit-backdrop-filter: blur(calc(1.4 * var(--u))); backdrop-filter: blur(calc(1.4 * var(--u))); box-shadow: 0 calc(0.6 * var(--u)) calc(1.4 * var(--u)) #0008, inset 0 calc(0.1 * var(--u)) 0 #ffffff29; transition: border-color 0.2s, background 0.2s, transform 0.1s; }
+.vt-tt-item.vt-tt-in { animation: vt-rise 0.36s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
 .vt-tt-item:active { transform: scale(0.98); }
 .vt-tt-item > i { flex: none; width: calc(1.2 * var(--u)); height: calc(1.2 * var(--u)); border-radius: calc(0.2 * var(--u)); transform: rotate(45deg); box-shadow: inset 0 0 0 calc(0.16 * var(--u)) #ffffff66; }
 .vt-tt-item[aria-current="true"] { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 24%, #120c1dcc); box-shadow: 0 0 0 calc(0.15 * var(--u)) color-mix(in srgb, var(--acc) 55%, transparent), 0 0 calc(2.4 * var(--u)) color-mix(in srgb, var(--acc) 40%, transparent), 0 calc(0.6 * var(--u)) calc(1.4 * var(--u)) #0008; }
@@ -431,7 +460,8 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-tt-ja { font-size: calc(1.36 * var(--u)); font-weight: 500; letter-spacing: 0.04em; color: #ffffffb3; white-space: nowrap; }
 .vt-tt-note { font-size: calc(1.3 * var(--u)); letter-spacing: 0.06em; color: var(--acc); white-space: nowrap; }
 /* 「つづきから」の行の「セーブを選ぶ」（EXT02）。日本語の名前の段の代わりに、小さな札で出す */
-.vt-tt-sub { padding: calc(0.25 * var(--u)) calc(1 * var(--u)) calc(0.3 * var(--u)); border: calc(0.1 * var(--u)) solid color-mix(in srgb, var(--acc) 60%, transparent); border-radius: 999px; font-size: calc(1.25 * var(--u)); font-weight: 600; letter-spacing: 0.06em; color: var(--acc); background: #0b081299; white-space: nowrap; }
+/* ▸ はどちらの Noto Sans JP にもないため、この札は直接システム書体にフォールバックする。 */
+.vt-tt-sub { padding: calc(0.25 * var(--u)) calc(1 * var(--u)) calc(0.3 * var(--u)); border: calc(0.1 * var(--u)) solid color-mix(in srgb, var(--acc) 60%, transparent); border-radius: 999px; font-family: "Suien Title", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif; font-size: calc(1.25 * var(--u)); font-weight: 600; letter-spacing: 0.06em; color: var(--acc); background: #0b081299; white-space: nowrap; }
 .vt-tt-sub:active { background: color-mix(in srgb, var(--acc) 26%, #0b0812); color: #fff3cf; }
 .vt-tt-resume { display: grid; grid-template-columns: 1fr auto; gap: 4px; }
 .vt-tt-resume .vt-tt-sub { display: grid; align-content: center; justify-items: center; gap: 3px; min-height: 44px; min-width: calc(14 * var(--u)); border-radius: calc(1.6 * var(--u)); }
@@ -476,25 +506,31 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-shell[data-scene="cover"] .vt-telop { visibility: hidden; }
 
 /* 登場カットイン（案A 縦のポスター: 上に人物、真ん中に斜めの帯と名前、下に一言） */
-.vt-cv { --art-w: calc(52 * var(--u)); --art-top: calc(1.5 * var(--u)); --art-x: calc(19.5 * var(--u)); --band-top: min(56%, calc(100% - 36.5 * var(--u) - var(--safe-b))); --band-h: calc(var(--nsz) * 1.32 + 2.2 * var(--u)); --focus: 0.5; --nsz: calc(var(--name-size, 6) * var(--u));
+.vt-cv { --art-w: calc(52 * var(--u)); --art-top: calc(1.5 * var(--u)); --art-x: calc(19.5 * var(--u)); --band-top: min(56%, calc(100% - 36.5 * var(--u) - var(--safe-b))); --band-h: calc(var(--nsz) * 1.24 + 1.8 * var(--u)); --band-ruby-room: 0px; --focus: 0.5; --nsz: calc(var(--name-size, 6) * var(--u));
   position: absolute; inset: 0; z-index: 45; overflow: hidden; isolation: isolate; background: var(--ci-shadow); }
+/* ふりがなの分だけ帯を上に広げ、同じ量の上余白で名前の行と帯の下端を元の位置に保つ。 */
+.vt-cv:has(> .vt-cv-band > .vt-cv-name > ruby) {
+  --band-ruby-room: calc(0.30 * var(--nsz));
+  --band-pivot-y: calc(var(--band-h) / 2 + var(--band-ruby-room));
+}
 .vt-cv[hidden] { display: none; }
 .vt-cv-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 78% 50%; animation: vt-cv-bg 0.7s var(--ease-out) both; }
 .vt-cv-veil { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 0%, transparent 46%, color-mix(in srgb, var(--ci-shadow) 70%, transparent) 62%, var(--ci-shadow) 86%); }
 /* 人物の下端は不透明な名前帯の後ろで切る。画像の縦横比や入場の動きに依存しない。 */
 .vt-cv-figure { position: absolute; inset: 0 0 auto; height: calc(var(--band-top) + var(--band-h) / 2); overflow: hidden; }
 .vt-cv-art { position: absolute; z-index: 1; width: var(--art-w); max-width: none; left: calc(var(--art-x) - var(--focus) * var(--art-w)); top: var(--art-top); }
-.vt-cv-band { position: absolute; z-index: 2; left: -8%; right: -8%; top: var(--band-top); height: var(--band-h); display: flex; align-items: center; padding-left: calc(8% + 2.4 * var(--u)); background: #f6f3e9; box-shadow: 0 calc(1.2 * var(--u)) calc(2.4 * var(--u)) #0009; transform: rotate(-5deg); animation: vt-cv-wipe 0.4s var(--ease-out) 0.22s both; }
+.vt-cv-band { position: absolute; z-index: 2; left: -8%; right: -8%; top: calc(var(--band-top) - var(--band-ruby-room)); height: calc(var(--band-h) + var(--band-ruby-room)); display: flex; align-items: center; padding-block-start: calc(var(--band-ruby-room) * 0.3); padding-left: calc(8% + 1.9 * var(--u)); background: #f6f3e9; box-shadow: 0 calc(1.2 * var(--u)) calc(2.4 * var(--u)) #0009; transform: rotate(-5deg); transform-origin: center var(--band-pivot-y, 50%); animation: vt-cv-wipe 0.4s var(--ease-out) 0.22s both; }
 .vt-cv-accent { position: absolute; left: 0; right: 0; bottom: calc(-1.3 * var(--u)); height: calc(0.8 * var(--u)); background: var(--ci); }
 .vt-cv-name { font-family: var(--gothic); font-size: var(--nsz); font-weight: 900; line-height: 1.05; letter-spacing: -0.05em; white-space: nowrap; color: #090e15; transform: skewX(-10deg) scaleX(0.92); transform-origin: left center; animation: vt-cv-stamp 0.45s var(--ease-out) 0.46s both; }
-.vt-cv-name ruby { ruby-position: over; } .vt-cv-name rt { font-size: 0.24em; font-weight: 700; letter-spacing: 0.04em; color: #2a2e36; }
+.vt-cv-name ruby { ruby-position: over; } .vt-cv-name rt { font-size: 0.27em; font-weight: 700; letter-spacing: 0.04em; color: #2a2e36; }
+.vt-cv-name rt > span { position: relative; top: 0.42em; }
 .vt-cv-gap { display: inline-block; width: 0.3em; }
-.vt-cv-tag { position: absolute; z-index: 3; left: calc(1.8 * var(--u)); top: calc(var(--band-top) - 4.8 * var(--u)); padding: calc(0.4 * var(--u)) calc(1.3 * var(--u)) calc(0.5 * var(--u)); border-left: calc(0.35 * var(--u)) solid var(--ci); font-size: calc(2.1 * var(--u)); font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; color: #f8f6ee; background: #101820ed; transform: rotate(-5deg); animation: vt-cv-tag 0.4s var(--ease-out) 0.66s both; }
-.vt-cv-say { position: absolute; z-index: 3; left: calc(2.4 * var(--u)); right: calc(2 * var(--u)); top: calc(var(--band-top) + var(--band-h) + 2.4 * var(--u)); bottom: calc(2 * var(--u) + var(--safe-b)); display: flex; flex-direction: column; justify-content: space-evenly; container-type: inline-size; animation: vt-cv-up 0.5s var(--ease-out) 0.86s both; }
-.vt-cv-quote { margin: 0; font-size: min(calc(3.6 * var(--u)), calc(100cqi / var(--quote-columns, 1))); font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; color: #f8f6ee; text-shadow: 0 calc(0.2 * var(--u)) var(--u) #000a; }
+.vt-cv-tag { position: absolute; z-index: 3; left: calc(1.8 * var(--u)); top: calc(var(--band-top) - var(--band-ruby-room) - 4.8 * var(--u)); padding: calc(0.4 * var(--u)) calc(1.3 * var(--u)) calc(0.5 * var(--u)); border-left: calc(0.35 * var(--u)) solid var(--ci); font-size: calc(2.25 * var(--u)); font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; color: #f8f6ee; background: #101820ed; transform: rotate(-5deg); animation: vt-cv-tag 0.4s var(--ease-out) 0.66s both; }
+.vt-cv-say { position: absolute; z-index: 3; left: calc(2 * var(--u)); right: calc(1.8 * var(--u)); top: calc(var(--band-top) + var(--band-h) + 2.4 * var(--u)); bottom: calc(2 * var(--u) + var(--safe-b)); display: flex; flex-direction: column; justify-content: center; gap: calc(1.6 * var(--u)); container-type: inline-size; animation: vt-cv-up 0.5s var(--ease-out) 0.86s both; }
+.vt-cv-quote { margin: 0; font-size: min(calc(3.9 * var(--u)), calc(100cqi / var(--quote-columns, 1))); font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; color: #f8f6ee; text-shadow: 0 calc(0.2 * var(--u)) var(--u) #000a; }
 .vt-cv-phrase { display: inline-block; max-width: 100%; line-break: strict; text-wrap: balance; }
-.vt-cv-flavor { display: flex; align-items: baseline; gap: var(--u); margin: var(--u) 0 0; }
-.vt-cv-flavor small { font-size: calc(1.65 * var(--u)); font-weight: 700; color: var(--ci); } .vt-cv-flavor b { font-size: calc(2.55 * var(--u)); color: #f8f6ee; }
+.vt-cv-flavor { display: flex; align-items: baseline; gap: var(--u); margin: 0; }
+.vt-cv-flavor small { font-size: calc(1.8 * var(--u)); font-weight: 700; color: var(--ci); } .vt-cv-flavor b { font-size: calc(2.7 * var(--u)); color: #f8f6ee; }
 .vt-cv-flash { position: absolute; z-index: 9; top: -10%; bottom: -10%; left: 0; width: 55%; background: linear-gradient(90deg, transparent, var(--ci2) 40%, #fff 50%, var(--ci2) 60%, transparent); transform: translateX(-140%) skewX(-18deg); animation: vt-cv-flash 0.55s ease-out both; pointer-events: none; }
 .vt-cv[data-m="bounce"] .vt-cv-art { animation: vt-cv-art-bounce 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both; }
 .vt-cv[data-m="soft"] .vt-cv-art { animation: vt-cv-art-soft 1s var(--ease-out) 0.05s both; } .vt-cv[data-m="soft"] .vt-cv-flash { animation-duration: 0.9s; opacity: 0.5; }
@@ -834,6 +870,25 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-motion { position: fixed; left: 0; top: 0; z-index: 1000; width: 720px; height: 1280px; overflow: hidden; transform-origin: 0 0; pointer-events: none; font-family: var(--font); }
 .vt-motion:empty { visibility: hidden; }
 .vt-motion > * { pointer-events: auto; }
+/* 入店の看板。720px の演出の舞台に合わせ、地図から独立した明るい台紙に採用部分を大きく出す。 */
+.vt-motion > .store-arrival { background: #0e0a18a8; pointer-events: none; }
+.vt-motion > .store-arrival.mo-portrait .store-arrival-card {
+  box-sizing: border-box;
+  width: 648px;
+  min-height: 390px;
+  padding: 34px 40px;
+  background: #fffdf7;
+  border: 2px solid #d9c7a5;
+  border-radius: 18px;
+  box-shadow: 0 24px 72px #08050eb3;
+}
+.vt-motion > .store-arrival.mo-portrait .store-arrival-card:has(.store-logo.on-dark) {
+  background: #1f1a29;
+  border-color: #9d879e;
+}
+.vt-motion > .store-arrival .store-logo { transform: scale(1.55); }
+.vt-motion > .store-arrival .store-logo.missing { font-size: 26px; }
+.vt-motion > .store-arrival .store-logo.missing.on-dark { color: #fffdf7; }
 /* まだ縦の構図を持たない演出: 横の舞台（1280×720）を、幅いっぱい（×0.5625）で縦の真ん中に置く。上下は暗い幕で、境目に細い金の線（章タイトルと同じ見せ方・VPN27） */
 .vt-mo-wide { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(120% 60% at 50% 50%, #1a1228f0, #07050cf7 70%); }
 .vt-mo-wide::before, .vt-mo-wide::after { content: ""; position: absolute; z-index: 2; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, #d9b86a 18%, #f3dfa6 50%, #d9b86a 82%, transparent); opacity: 0.8; }

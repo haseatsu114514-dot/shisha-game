@@ -2,6 +2,7 @@ import { el } from "./util.js";
 import { buildVersioned } from "./asset-version.js";
 import { prepareImage } from "./loading-prefetch.js";
 import { LOADING_COMICS, eligibleLoadingComics } from "./loading-comics.js";
+import { LOADING_NOTICE_DELAY_MS } from "./module-loading.js";
 
 let active = null, previousComic = null, upcomingComic = null, preferredComic = null, lastReadAt = -Infinity, lastComic = null;
 // Reading hold: a tap or key is accepted only after the art has been on screen this long and this long
@@ -19,19 +20,28 @@ const LOADING_COMICS_MODE_KEY = "suien_loading_comics";
 // The next comic's art is fetched this long after a gate closes, behind the scene that just opened.
 const WARM_DELAY_MS = 1500;
 
+function loadingComicsMode() {
+  try {
+    return localStorage.getItem(LOADING_COMICS_MODE_KEY);
+  } catch { /* 保存を読めない環境はプレイヤーの既定で動く */ }
+}
+
 /**
- * 決まった場面（章の始め・セーブからの再開・起動）で、待ちがなくても漫画のロード画面を出すか
- * （2026-11-12 オーナー「漫画はマストで出して欲しい」「決まった場面は毎回出す」）。出したロード画面には必ず漫画を載せる。
- * 自動操作のブラウザ（navigator.webdriver。既存のブラウザ検査）は従来どおり、待ちが長いときだけ出す（core/look.js・side-area.js と同じ扱い）。
+ * 決まった場面（章の始め・セーブからの再開・起動）で、待ちがなくても漫画のロード画面を出すか。
+ * 自動操作のブラウザの既定では、待ちが長いときだけ出す。
  * 設定「ロード画面の漫画」は localStorage の suien_loading_comics に保存する。
  */
 export function comicLoadingRequired() {
-  try {
-    const mode = localStorage.getItem(LOADING_COMICS_MODE_KEY);
-    if (mode === "always") return true;
-    if (mode === "wait") return false;
-  } catch { /* 保存を読めない環境はプレイヤーの既定で動く */ }
+  const mode = loadingComicsMode();
+  if (mode === "always") return true;
+  if (mode === "wait") return false;
   return !(typeof navigator !== "undefined" && navigator.webdriver === true);
+}
+
+/** 自動操作の既定は従来の通知。プレイヤーの「待つときだけ」設定でも、長い待ちは漫画を出す。 */
+export function useSceneLoadingComics() {
+  const mode = loadingComicsMode();
+  return mode === "always" || mode === "wait" || globalThis.navigator?.webdriver !== true;
 }
 
 export function setLoadingComicsMode(mode) {
@@ -164,12 +174,11 @@ export function warmNextLoadingComic(comics = LOADING_COMICS, options = {}) {
 export async function withLoading(prepare, {
   host = document.querySelector("#stage"), label = "場面を準備しています…",
   delayMs = 220, context = "default", chapter = 1, comics = LOADING_COMICS, isMet = null,
-  isRead = null, onRead = null, onProceed = null, fixed = false, soft = false, activity = false, signal,
+  isRead = null, onRead = null, onProceed = null, fixed = false, soft = false, autoAdvance = false, activity = false, signal,
 } = {}) {
   if (!host) throw new Error("Loading host is missing");
-  // soft: a short wait inside a scene (a conversation's art, a module). It never competes with another gate:
-  // while one is open it only waits for its preparation, and a gate that needs the screen waits for it to close.
-  while (active) {
+  // An automatic scene wait starts loading immediately and only claims the gate when it needs to show.
+  while (active && !autoAdvance) {
     if (soft) {
       signal?.throwIfAborted();
       return await prepare({ signal: signal || new AbortController().signal, report() {} });
@@ -179,7 +188,8 @@ export async function withLoading(prepare, {
   }
   signal?.throwIfAborted();
   let closeGate;
-  active = { soft, closed: new Promise(resolve => { closeGate = resolve; }) };
+  const gate = { soft: soft || autoAdvance, closed: new Promise(resolve => { closeGate = resolve; }) };
+  if (!autoAdvance) active = gate;
   // required: a shown gate always carries its comic (it waits for the art, then holds for reading).
   // forced: a fixed point shows the gate at once even when nothing needs loading.
   // continuing: a comic was read a moment ago, so this gate goes on with it (no second hold, no record).
@@ -191,9 +201,7 @@ export async function withLoading(prepare, {
   // a full-screen comic only for a genuine long wait. The preview and boot paths are unchanged.
   if (activity) delayMs = 1500;
   const controller = new AbortController();
-  const focus = document.activeElement;
-  const locked = [...host.children].map(node => [node, node.inert]);
-  const wasBusy = host.getAttribute("aria-busy");
+  let focus, locked, wasBusy;
   const overlay = el("section.loading-gate", { role: "dialog", "aria-modal": "true", "aria-label": "読み込み", tabindex: "-1" });
   const status = el("p.loading-status", { role: "status", "aria-label": label });
   const emblem = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -245,11 +253,17 @@ export async function withLoading(prepare, {
     if (awaitingProceed && event.type === "keydown" && (event.key === "Enter" || event.key === " " || event.key === "Spacebar")) proceedNow();
   };
   const focusGuard = event => { if (!overlay.contains(event.target)) overlay.focus(); };
-  window.addEventListener("keydown", guard, true);
-  window.addEventListener("keyup", guard, true);
-  host.addEventListener("focusin", focusGuard);
-  for (const [node] of locked) node.inert = true;
-  host.setAttribute("aria-busy", "true");
+  const lockInput = () => {
+    focus = document.activeElement;
+    locked = [...host.children].map(node => [node, node.inert]);
+    wasBusy = host.getAttribute("aria-busy");
+    window.addEventListener("keydown", guard, true);
+    window.addEventListener("keyup", guard, true);
+    host.addEventListener("focusin", focusGuard);
+    for (const [node] of locked) node.inert = true;
+    host.setAttribute("aria-busy", "true");
+  };
+  if (!autoAdvance) lockInput();
   for (const type of ["pointerdown", "pointerup", "click"]) {
     overlay.addEventListener(type, event => {
       event.stopPropagation();
@@ -283,7 +297,7 @@ export async function withLoading(prepare, {
     content.replaceChildren(el("div.loading-blank-title"), el("div.loading-panels", [0, 1].map(() => el("figure", [el("div.loading-panel-art")]))),
       el("p.loading-blank-caption"));
   };
-  const artTimeout = required && !activity ? REQUIRED_ART_TIMEOUT_MS : COMIC_ART_TIMEOUT_MS;
+  const artTimeout = required && !activity && !autoAdvance ? REQUIRED_ART_TIMEOUT_MS : COMIC_ART_TIMEOUT_MS;
   const takeReadyImages = shown => {
     if (!shown) return null;
     if (carriedArt?.comic === shown && carriedArt.images.every(img => img.complete && img.naturalWidth > 0)) {
@@ -384,7 +398,7 @@ export async function withLoading(prepare, {
   const smallTimer = activity ? setTimeout(() => {
     smallNotice = el("div.vn-loading", { role: "status", text: label });
     host.append(smallNotice);
-  }, 500) : null;
+  }, LOADING_NOTICE_DELAY_MS) : null;
   // Portrait phones/tablets scale #stage down so far that comic text is unreadable. There, show the
   // overlay at true viewport scale (outside the scaled stage) and stack the panels large instead.
   // A phone held sideways (a short landscape screen) leaves the stage too: the 16:9 stage is letterboxed
@@ -402,18 +416,29 @@ export async function withLoading(prepare, {
   for (const mq of viewportMqs) mq.addEventListener?.("change", onOrient);
   const show = async () => {
     if (settled || controller.signal.aborted) return;
+    if (autoAdvance) {
+      // A separate, longer load may still need feedback after the current gate closes.
+      while (active) {
+        await active.closed;
+        if (settled || controller.signal.aborted) return;
+      }
+      active = gate;
+    }
     // A fast preparation leaves both the stylesheet and the comic art untouched.
     try {
       const styleReady = loadStyle();
       comicReady = prepareComic();
       await styleReady;
+      if (autoAdvance) await comicReady;
     } catch (error) {
-      controller.abort(error);
+      if (!autoAdvance) controller.abort(error);
       return;
     }
-    if (settled || controller.signal.aborted) return;
+    if (settled || controller.signal.aborted || (autoAdvance && !comicShown)) return;
     smallNotice?.remove();
+    if (autoAdvance) lockInput();
     placeOverlay(); overlay.focus();
+    if (autoAdvance) comicShownAt = performance.now();
   };
   const timer = delayMs > 0 ? setTimeout(show, delayMs) : null;
   const aborted = new Promise((_, reject) => controller.signal.addEventListener("abort", () => reject(controller.signal.reason), { once: true }));
@@ -437,6 +462,14 @@ export async function withLoading(prepare, {
       } })),
       aborted,
     ]);
+    if (autoAdvance) {
+      // Just like an activity, don't keep the player waiting for the comic art itself.
+      if (overlay.isConnected) {
+        const wait = Math.max(0, comicShownAt + READ_GUARD_SHOWN_MS - performance.now());
+        if (wait) await Promise.race([new Promise(resolve => { guardTimer = setTimeout(resolve, wait); }), aborted]);
+      }
+      return result;
+    }
     host.setAttribute("aria-busy", "false");
     // A shown gate always carries its comic: when preparation ends before the art arrives, wait for it
     // (players: at most REQUIRED_ART_TIMEOUT_MS, then the comic read last; with no art at all the plain gate
@@ -482,15 +515,20 @@ export async function withLoading(prepare, {
     for (const mq of viewportMqs) mq.removeEventListener?.("change", onOrient);
     leaveLoading(overlay, { cancelled: !!signal?.aborted });
     signal?.removeEventListener("abort", abort);
-    window.removeEventListener("keydown", guard, true);
-    window.removeEventListener("keyup", guard, true);
-    host.removeEventListener("focusin", focusGuard);
-    for (const [node, inert] of locked) node.inert = inert;
-    if (wasBusy === null) host.removeAttribute("aria-busy"); else host.setAttribute("aria-busy", wasBusy);
-    active = null; closeGate();
+    if (locked) {
+      window.removeEventListener("keydown", guard, true);
+      window.removeEventListener("keyup", guard, true);
+      host.removeEventListener("focusin", focusGuard);
+      for (const [node, inert] of locked) node.inert = inert;
+      if (wasBusy === null) host.removeAttribute("aria-busy"); else host.setAttribute("aria-busy", wasBusy);
+    }
+    if (active === gate) active = null;
+    closeGate();
     if (focus?.isConnected) focus.focus();
     // The next fixed point shows its comic at once: fetch that comic's art while the scene settles.
-    if (required && comicReady && comic && !continuing && (!activity || comicShown)) setTimeout(() => warmNextLoadingComic(comics, { context, chapter, isMet, isRead }), WARM_DELAY_MS);
+    if (required && comicReady && comic && !continuing && (!(activity || autoAdvance) || comicShown)) {
+      setTimeout(() => warmNextLoadingComic(comics, { context, chapter, isMet, isRead }), WARM_DELAY_MS);
+    }
   }
 }
 

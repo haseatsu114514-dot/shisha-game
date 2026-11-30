@@ -241,6 +241,25 @@ function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 0 } = {
   return voice;
 }
 
+// 次の昇格や作業台の終了時に、直前のコールと読み込み待ちを打ち切る。
+export function createCraftRankCue() {
+  let request = 0, voice = null;
+  const stop = () => {
+    request++;
+    voice?.stop(.04);
+    voice = null;
+  };
+  return { stop, async play(grade) {
+    if (!["D", "C", "B", "A", "S", "SS", "SSS"].includes(grade)) return;
+    stop();
+    if (!audioUnlocked || !ctx || rotateHeld || document.hidden) return;
+    const token = request;
+    const file = `craft_rank/${grade}.mp3`;
+    const buffer = await loadSeBuffer(file);
+    if (buffer && token === request && !rotateHeld) voice = recordedVoice(file, { gain: .9 });
+  } };
+}
+
 function fadeRecordedVoice(voice, gain, seconds, fade) {
   const end = ctx.currentTime + seconds;
   voice.output.gain.setValueAtTime(gain * voice.level, end);

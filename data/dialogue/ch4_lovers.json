@@ -152,6 +152,9 @@
     {
       "dialogue_id": "ch4_petit_invite_minto",
       "comment": "みんと（栞）が到着の時にした、六時の誘い（相手が誰でも通じる書き方。ほかの人の名前は出さない）。",
+      "metadata": {
+        "private_scene": true
+      },
       "lines": [
         {
           "speaker": "minto",
@@ -234,6 +237,9 @@
     {
       "dialogue_id": "ch4_petit_look_minto",
       "comment": "みんと（栞）が、六時のロビーでもう一人と顔を合わせた時の反応（相手が誰でも通じる書き方。ほかの人の名前は出さない）。",
+      "metadata": {
+        "private_scene": true
+      },
       "lines": [
         {
           "speaker": "minto",

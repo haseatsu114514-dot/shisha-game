@@ -6,15 +6,17 @@ import { craftContext, craftMode, craftModeNote } from "./context.js";
 // 大会では章の台本（chapters/ch1.js）が工程の間に実況や会話を挟むので、
 // ここは「工程を1つずつ呼べる部品」を提供するだけにしている。
 import { el, sleep, rand } from "../core/util.js";
-import { showScreen, setBg, retire, layers, flash, shake } from "../core/ui.js";
-import { SE } from "../core/audio.js";
-import { bgUrl } from "../core/data.js";
+import { showScreen, setBg, retire, layers, flash, shake, imageReady, withSceneLoading } from "../core/ui.js";
+import { useSceneLoadingComics } from "../core/loading.js";
+import { SE, createCraftRankCue } from "../core/audio.js";
+import { bgUrl, DB } from "../core/data.js";
 import { state, timeOfDay, save, config } from "../core/state.js";
 import { craftVersionForSession, renewalCraft } from "../core/craft-version.js";
 import { currentCondition, addStamina, tier01 } from "../core/stats.js";
 import { growthSkill, growthCraftCondition, growthLesson, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
 import { noteGrowthCraftOwner } from "../core/growth-memory.js";
-import { buildWorkerScene, WORKER_STEPS, benchBgRef } from "./worker.js";
+import { buildWorkerScene, WORKER_STEPS, benchBgRef, workerFaceUrls } from "./worker.js";
+import { sceneArtUrls } from "../core/scene-art.js";
 import { buildAudience, audienceFor } from "./audience.js";
 import { buildGuide, STEP_BRIEFS, TUTORIAL_STEP_HELP } from "./bench-ui.js";
 import { evaluationOf } from "./feedback.js";
@@ -39,9 +41,11 @@ import { warmCraftAssets } from "./readiness.js";
 import { prepareBenchEntry } from "./loading.js";
 import { applyCoalTraining } from "./coals.js";
 import { attachBenchAppearance } from "../appearance/bench.js";
-import { mountCraftRank, craftRankProgress } from "./rank-hud.js";
+import { mountCraftRank, craftRankProgress, CRAFT_GRADES } from "./rank-hud.js";
 import { craftRankThresholds } from "./common.js";
 import { climbingCraftScore } from "./score.js";
+import { cumulativeRankScore, cumulativeRankFloors } from "./cumulative-rank.js";
+import { growthEnabled } from "../core/growth-mode.js";
 import { buildRigRecord } from "./rig-record.js";
 import { buildRivalWindows } from "./rival-windows.js";
 import { demoFor, openDemoSheet } from "./demo.js";
@@ -63,7 +67,7 @@ const MODE_NOTE = { tutorial: "レッスン", drill: "練習モード", rehearsa
 // 自主練のメニュー（本番のミニゲームを単体で回す）
 export const DRILLS = {
   holes: { label: "アルミ穴あけ", desc: "アルミに均等な穴を開ける", stats: ["technique", "sense"] },
-  heat: { label: "炭焼き", desc: "炭の全面が赤くなる頃合いを見極める", stats: ["sense", "insight"] },
+  heat: { label: "炭焼き", desc: "炭の縁が光る取り頃を見極める", stats: ["sense", "insight"] },
   steam: { label: "蒸らし", desc: "待つ間の雑念を避け続ける", stats: ["guts", "insight"] },
   pull: { label: "吸い出し", desc: "吸い方で熱を適温へ運ぶ", stats: ["technique", "sense"] },
   care: { label: "熱管理（本番）", desc: "炭の交換と吸い方で適温を保つ", stats: ["technique", "sense"] },
@@ -114,6 +118,22 @@ export function newSession(mode) {
 }
 
 let bench = null;
+const BENCH_LOADING_LABEL = "作業台を準備しています…";
+
+const benchBackdrop = cs => bgUrl(benchBgRef(cs), timeOfDay());
+const usesSmokeArt = step => ["timer", "steam", "pull", "care", "care1", "care2"].includes(step);
+
+/** 入場が決まった会話から、同じ URL の取得とデコードを先行させる。制作状態や画面はまだ作らない。 */
+export function warmBenchEntry(mode, step = "setup", { timeout = null } = {}) {
+  const chapter = state.chapter;
+  const cs = { mode, chapter, audienceIds: audienceFor(mode, chapter) };
+  // imageReady が入場時や別経路からの同じ URL をまとめる。実際の画面ではその時点の素材を選ぶ。
+  // 先読みだけなら、入場の待機上限を会話中に使い切らない。
+  const firstStep = warmCraftAssets(mode, { cs, step, timeout });
+  for (const url of workerFaceUrls()) imageReady(url, null, { keep: true, pin: true });
+  for (const url of [...sceneArtUrls(benchBackdrop(cs), { homeRigs: false }), ...craftSkinUrls()]) imageReady(url, null);
+  return firstStep;
+}
 
 // 同時に待つベース/工程の準備を一つにまとめる。キャッシュ済みなら幕を出さない。
 function waitForBenchAssets(b, task, assets = task, notice = true) {
@@ -121,10 +141,11 @@ function waitForBenchAssets(b, task, assets = task, notice = true) {
   b.pendingAssets = (b.pendingAssets || 0) + 1;
   b.root.inert = true;
   b.root.setAttribute("aria-busy", "true");
-  if (notice && !b.loadingTimer && !b.loading) b.loadingTimer = setTimeout(() => {
+  const comic = notice && !b.cs.preview && useSceneLoadingComics();
+  if (notice && !comic && !b.loadingTimer && !b.loading) b.loadingTimer = setTimeout(() => {
     b.loadingTimer = null;
     if (!b.pendingAssets || !b.root.isConnected) return;
-    b.loading = el("div.craft-loading", { role: "status", dataset: { test: "craft-loading" }, text: "作業台を準備しています…" });
+    b.loading = el("div.craft-loading", { role: "status", dataset: { test: "craft-loading" }, text: BENCH_LOADING_LABEL });
     b.root.append(b.loading);
   }, 220);
   const assetsReady = Promise.resolve(assets).finally(() => {
@@ -132,7 +153,8 @@ function waitForBenchAssets(b, task, assets = task, notice = true) {
     clearTimeout(b.loadingTimer); b.loadingTimer = null;
     b.loading?.remove(); b.loading = null;
   });
-  const complete = Promise.all([task, assetsReady]).finally(() => {
+  const display = comic ? withSceneLoading(assetsReady, BENCH_LOADING_LABEL) : assetsReady;
+  const complete = Promise.all([task, display]).finally(() => {
     if (--b.pendingWork) return;
     b.root.inert = false;
     b.root.removeAttribute("aria-busy");
@@ -144,14 +166,14 @@ function waitForBenchAssets(b, task, assets = task, notice = true) {
  * 作業台画面を開く（すでに開いていれば再利用）。
  * 戻り値の panel に各工程が中身を描き、左側は作業風景の静止モックアップ。
  */
-export function openBench(cs, { steps = [], entryAssets = null } = {}) {
+export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup", entryAssets = null } = {}) {
   // 第2〜4章は保存済みの一台を直接復元する。完了済みの採点は保持し、再開する作業台も統一する。
   // 第1章大会の試合記録と、独立プレビューの明示的な版比較は変更しない。
   if (!cs.preview && (cs.mode !== "tournament" || (cs.chapter ?? state.chapter) !== 1)) cs.craftVersion = "sakurai";
   applyCoalTraining(cs, state.flags);
   // 会話のあとに作業台へ戻るときも、作業台の背景（暗めの会場／店）に戻す
   // 制作中は大会用の台だけを見せる。家背景に所持品の台を重ねない（#873）。
-  const bg = () => setBg(bgUrl(benchBgRef(cs), timeOfDay()), { tint: "dim", fast: true, ready: craftSkinUrls(), homeRigs: false });
+  const bg = () => setBg(benchBackdrop(cs), { tint: "dim", fast: true, ready: craftSkinUrls({ all: cs.preview }), homeRigs: false });
   if (bench && bench.cs === cs && bench.root.isConnected) {
     const background = bg();
     bench.ready = waitForBenchAssets(bench, Promise.all([bench.ready, background]),
@@ -180,21 +202,28 @@ export function openBench(cs, { steps = [], entryAssets = null } = {}) {
     ]),
     el("div.bench-right", [el("div.bench-head", [el("div.bench-heading", [title, hint]), guide.root]), panel]),
   ]);
-  root.querySelector(".bench-right").prepend(buildPanelSmoke(root));
+  const panelSmoke = buildPanelSmoke(root);
+  root.querySelector(".bench-right").prepend(panelSmoke.root);
   applyCraftSkin(root);
   const thermal = buildThermalAtmosphere(root, worker, cs);
   showScreen("bench", root);
-  bench = { cs, owner:state, root, worker, audience, panel, title, hint, guide, progress, progressCount, phaseProgress, thermal, leaf,
+  bench = { cs, owner:state, root, worker, audience, panel, title, hint, guide, progress, progressCount, phaseProgress, thermal, leaf, panelSmoke,
     sequence: steps.map(([id]) => id), prefetchSteps: new Set() };
+  // 再開時には工程表を省略する呼び出しもある。その場合は保存済みの配点と盤を引き継ぐ。
+  if (bench.sequence.length) {
+    cs.rankSteps = bench.sequence;
+    cs.rankBoardNodes ??= growthEnabled() ? new Set(state.growth?.nodes || []).size : 0;
+  }
   // レッスンも大会と同じ暫定ランクを表示。配合だけの接客と、前工程を補う単工程ドリルは総合を捏造しない。
   const rankedLesson = steps.some(([id]) => ["setup", "water", "holes", "heat", "pull", "care1", "care2"].includes(id));
   if (cs.mode !== "drill" && (cs.mode !== "tutorial" || rankedLesson)) {
     bench.rankHud = mountCraftRank(root.querySelector(".bench-top"), null, { preserveMode: true });
     const b = bench;
+    b.rankCue = createCraftRankCue();
     const observer = new MutationObserver(() => {
       if (!root.isConnected || root.classList.contains("done")) b.disposeRank();
     });
-    b.disposeRank = () => { observer.disconnect(); b.rankHud.dispose(); };
+    b.disposeRank = () => { observer.disconnect(); b.rankCue.stop(); b.rankHud.dispose(); };
     observer.observe(layers.screen, { childList: true });
     observer.observe(root, { attributes: true, attributeFilter: ["class"] });
     updateBenchRank();
@@ -224,9 +253,25 @@ export function openBench(cs, { steps = [], entryAssets = null } = {}) {
   attachBenchAppearance(bench, cs);
   const background = bg();
   // A missing entryAssets is an already completed fourth step in the loading count.
-  const preparationSteps = [background.assetsReady, warmCraftAssets(cs.mode, { cs, step: "setup" }), worker.ready, entryAssets];
+  const preparationSteps = [background.assetsReady, warmCraftAssets(cs.mode, { cs, step: cs.preview ? "setup" : entryStep }), worker.ready, entryAssets];
   const assets = Promise.all(preparationSteps);
-  bench.ready = prepareBenchEntry(waitForBenchAssets(bench, Promise.all([background, assets]), assets, false), cs.chapter, preparationSteps, { preview: !!cs.preview });
+  // 背景の演出が終わるまで操作は止める。本編の読み込み表示は素材の待機だけで決める。
+  const gate = prepareBenchEntry(cs.preview ? Promise.all([background, assets]) : assets,
+    cs.chapter, preparationSteps, { preview: !!cs.preview });
+  bench.ready = waitForBenchAssets(bench, Promise.all([background, gate]), assets, false);
+  const b = bench;
+  if (b.rankCue && b.rankGrade === "D" && b.sequence.length && !Object.keys(cs.arcade?.parts || {}).length) {
+    void b.ready.then(() => {
+      if (bench === b && root.isConnected && !root.classList.contains("done") && b.rankGrade === "D") void b.rankCue.play("D");
+    }, () => {});
+  }
+  if (cs.preview || !steps.length || usesSmokeArt(entryStep)) panelSmoke.prepare();
+  else void bench.ready.then(() => {
+    // 蒸らし以降の煙。最初の工程を描き終えた後の空き時間で生成する。
+    const prepare = () => { if (root.isConnected) panelSmoke.prepare(); };
+    if (typeof requestIdleCallback === "function") requestIdleCallback(prepare, { timeout: 1500 });
+    else setTimeout(prepare, 0);
+  }, () => {});
   // ライバルの顔は飾り。作業台の準備が済んでから少し間を置いて読む（工程の開始に要る画像と通信を取り合わない）
   if (bench.rivals) {
     const rivals = bench.rivals, later = () => setTimeout(() => rivals.showFaces(), RIVAL_FACE_DELAY_MS);
@@ -240,6 +285,7 @@ export async function waitBenchReady(cs, step = null, options = {}) {
   const b = bench;
   if (b?.cs !== cs) return;
   if (!step) { await b.ready; return; }
+  if (usesSmokeArt(step)) b.panelSmoke.prepare();
   const assets = Promise.all([
     b.ready.assetsReady,
     warmCraftAssets(cs.mode, { cs, step, ...options }),
@@ -375,11 +421,13 @@ export function preparationGauge(cs) {
 /** 工程の見出しを切り替え、パネルを空にして返す */
 export function stepPanel(id, titleText, hintText = "", { brief = STEP_BRIEFS[id] || hintText, lessonStep = id } = {}) {
   const b = bench;
+  if (b.rankLive) setBenchRankProgress(b.cs, null);
   clearComments();
   const lesson = b.cs.mode === "tutorial" ? b.cs.lessonHelp?.[lessonStep] || TUTORIAL_STEP_HELP[lessonStep] : null;
   b.title.textContent = titleText;
   b.hint.textContent = lesson?.brief || brief;
   b.guide.root.querySelector(".bench-demo-link")?.remove();
+  b.guide.root.querySelector(".bench-guide-image")?.remove();
   b.guide.root.querySelector(".bench-guide-extra")?.remove(); // 前の工程が「?」へ足した補足（詰め方の一覧など）
   if (demoFor(lessonStep, b.root.dataset.craftVersion)) {
     const link = el("button.bench-demo-link", { type: "button", text: "お手本を見る" });
@@ -392,6 +440,7 @@ export function stepPanel(id, titleText, hintText = "", { brief = STEP_BRIEFS[id
   b.guide.root.open = false;
   b.guide.root.hidden = !hintText && !lesson;
   b.guide.note.textContent = lesson?.detail || hintText;
+  if (lesson?.image) b.guide.note.after(el("img.bench-guide-image", lesson.image));
   b.phaseProgress.update(id === "care" && b.cs.careRound ? `care${b.cs.careRound}` : id, titleText, lessonStep);
   // 短い操作案内は、隠れている見出しではなく既存のスミさんの欄へ。
   // 蒸らし弾幕中は従来どおり無言とし、説明は「?」で読み返せる。
@@ -522,12 +571,14 @@ export function scoreStep(cs, key, score) {
   const cleanScore = Number.isFinite(numericScore) ? Math.min(100, Math.max(0, numericScore)) : 0;
   cs.arcade.parts[key] = Math.round(cleanScore * (SCORE_WEIGHT[step] ?? 0));
   cs.arcade.total = Object.values(cs.arcade.parts).reduce((a, b) => a + b, 0);
-  if (!key.includes(":")) {
-    updateBenchRank();
-    if (bench?.cs === cs) {
-      bench.record?.mark(step, cleanScore); // care1/care2 は「整」の灯にまとまる
-      bench.rivals?.mark(step);
-    }
+  if (!key.includes(":") && bench?.cs === cs) {
+    if (bench.rankLive?.step === step) bench.rankLive = null;
+    if (step === "pull" && bench.rankLive?.step === "shisha") bench.rankLive = null;
+    // 調整の履歴は結果札の確認後に入る。確定した工程点は札を開く時点で出す。
+    if (step === "care1" || step === "care2") bench.rankLive = { step, score: cleanScore, progress: 1 };
+    if (step !== "pull" || cs.pullDone) updateBenchRank();
+    bench.record?.mark(step, cleanScore); // care1/care2 は「整」の灯にまとまる
+    bench.rivals?.mark(step);
   }
   // 旧保存と記録の互換用。制作中や結果画面には表示しない。
   return cs.arcade.total;
@@ -583,21 +634,34 @@ function burstRank(b, grade) {
   setTimeout(() => burst.remove(), 2600);
 }
 
-function updateBenchRank() {
+/** 操作中の値は開いている作業台だけで保持する。 */
+export function setBenchRankProgress(cs, live) {
+  if (!benchRoot(cs) || bench.owner !== state || !bench.rankHud) return;
+  bench.rankLive = live;
+  updateBenchRank({ live: true });
+}
+
+function updateBenchRank({ live = !!bench?.rankLive } = {}) {
   if (!bench?.rankHud) return;
   const cs = bench.cs;
   const final = !!cs.parts && Number.isFinite(cs.total);
-  const thresholds = craftRankThresholds(cs);
-  const score = final ? cs.total : climbingCraftScore(cs, bench.sequence, thresholds);
+  const cumulative = !!cs.rankSteps?.length;
+  const legacyFinal = final && !Number.isFinite(cs.rankScore);
+  const thresholds = cumulative && !legacyFinal ? cumulativeRankFloors(cs) : craftRankThresholds(cs);
+  let score;
+  if (final) score = cs.rankScore ?? cs.total;
+  else if (cumulative) score = cumulativeRankScore(cs, DB.flavorById, bench.rankLive);
+  else score = climbingCraftScore(cs, bench.sequence, thresholds, bench.rankLive);
   const progress = score === null ? null : craftRankProgress(score, thresholds);
   const before = bench.rankGrade ?? null;
-  bench.rankHud.update(progress && { ...progress, artwork: { wide: rankArt(progress.grade), compact: rankArt(progress.grade) } });
+  bench.rankHud.update(progress && { ...progress, trackAcrossGrades: true,
+    artwork: { wide: rankArt(progress.grade), compact: rankArt(progress.grade) } }, { animate: !live });
   bench.rankGrade = progress?.grade ?? null;
-  // 大きく出すのは上がった時だけ。開いた時のDは帯に置くだけにする。
-  const order = ["D", "C", "B", "A", "S", "SS", "SSS"]; // rank-hud.js の CRAFT_GRADES と同じ並び
-  // 雑念よけの最中は大きく出さない（雑念の場を隠すと避けられない）。帯の札だけが上がる（CRN12）
-  const dodging = !!cs.steamLive && !cs.steam;
-  if (progress?.grade && before && !dodging && order.indexOf(progress.grade) - order.indexOf(before) === 1) burstRank(bench, progress.grade);
+  if (before && progress) {
+    const change = CRAFT_GRADES.indexOf(progress.grade) - CRAFT_GRADES.indexOf(before);
+    if (change > 0) void bench.rankCue.play(progress.grade);
+    if (!live && change === 1) burstRank(bench, progress.grade);
+  }
   bench.rankHud.root.dataset.provisional = String(!final);
 }
 

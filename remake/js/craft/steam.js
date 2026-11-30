@@ -10,7 +10,7 @@ import { SE } from "../core/audio.js";
 import { tier01, step } from "../core/stats.js";
 import { growthPerks, growthSkill, growthFeature, growthLesson, settleGrowthPhase, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
 import { REFRESH_RADII, REFRESH_LABELS, refreshRestoresMental } from "../core/stat-step-tables.js";
-import { stepPanel, refreshBench, reactAudience, setPlayerMental, setBenchTemperature, scoreStep, waitBenchReady, explainTutorialStep, benchRoot } from "./session.js";
+import { stepPanel, refreshBench, reactAudience, setPlayerMental, setBenchTemperature, setBenchRankProgress, scoreStep, waitBenchReady, explainTutorialStep, benchRoot } from "./session.js";
 import { steamSecondsOf, steamDodgeSeconds, steamTimeLabel } from "./steam-time.js";
 import { buildDigitalClock } from "./digital-clock.js";
 import { autoSkill, resultCard, keys, popStamp } from "./common.js";
@@ -158,8 +158,13 @@ export async function runSteamDodge(cs) {
   heart.style.setProperty("--heart-size", `${HEART_SIZE}px`);
   heart.style.setProperty("--hit-diameter", `${hitR * 2}px`);
   const spawnEvery = pace.spawnEvery * (1 + 0.25 * tier01("insight")) * focus;
-  let hx = W / 2, hy = H / 2, hits = 0, inv = 0, refreshes = stock, unhitTime = 0, rankTick = -1;
-  // ランクがじわじわ上がる・集中の効き目の一文（CRN10・12）はリニューアルだけ（CRN16）
+  let hx = W / 2, hy = H / 2, hits = 0, inv = 0, refreshes = stock;
+  let rankTick = 0, rankProgress = 0, rankScore = 100, unhitTime = 0;
+  const steamScore = () => clamp(100 - hits * STEAM_TUNING.hitPenalty, 0, 100);
+  const publishRank = () => {
+    cs.steamLive = { hits, progress: rankProgress };
+    setBenchRankProgress(cs, { step: "steam", score: rankScore, progress: rankProgress });
+  };
   const renewal = renewalCraft(cs);
   let refreshesUsed = 0, refreshReadyAt = 0, slashesUsed = 0, slashReadyAt = 0;
   let wordsCut = 0, totalWordsCut = 0, maxCombo = 0, slashCooldown = SLASH_RECHARGE_SECONDS;
@@ -458,8 +463,9 @@ export async function runSteamDodge(cs) {
     await countdown();
     if (!isCurrent()) return;
     running = true; precisionBtn.disabled = false; refreshLabel(); slashLabel();
+    publishRank();
     const auto = autoSkill();
-    if (auto) { await sleep(200); hits = auto === "good" ? 0 : 4; }
+    if (auto) { await sleep(200); hits = auto === "good" ? 0 : 4; unhitTime = Math.max(0, dur - hits); }
     else await new Promise((resolve) => {
       const gameClock = createCraftClock(panel);
       let last = gameClock.now();
@@ -499,9 +505,7 @@ export async function runSteamDodge(cs) {
         }
         if (warning && time >= warning.due) launchWave(warning);
         inv = Math.max(0, inv - dt); if (heart.classList.contains?.("shield") !== inv > 0) heart.classList.toggle("shield", inv > 0);
-        // CRN12: 雑念に当たっていない時間の分だけ、制作中のランクがじわじわ上がる（毎フレームではなく 0.25 秒ごとに知らせる）
         if (!inv) unhitTime += dt;
-        if (renewal && time - rankTick >= .25) { rankTick = time; cs.steamLive = { progress: Math.min(1, unhitTime / dur) }; refreshBench(); }
         const afterglow = time < afterglowUntil;
         setData(box, "afterglow", afterglow);
         if (box.classList.contains?.("afterglow") !== afterglow) box.classList.toggle("afterglow",afterglow);
@@ -523,6 +527,11 @@ export async function runSteamDodge(cs) {
           b.node.style.transform = `translate(${b.x}px, ${b.y}px)`;
           if (!inv && heartTouchesBullet(b, hx, hy, hitR)) {
             hits++; inv = STEAM_TUNING.invulnerable;
+            // 経過時間の加算と被弾を分け、直前に見えていた位置から同じフレームで減点する。
+            rankTick = time;
+            // 直前工程からの勢いも本採点の処理で見積もる。記録するのは実際に蒸らしを終えた時だけ。
+            rankScore = settleGrowthPhase(state, { ...cs, growthPhases: { ...cs.growthPhases } }, "steam", { score: steamScore() });
+            publishRank();
             wordsCut = 0;
             slashFeedback.textContent = "被弾。コンボが途切れた";
             slashLabel();
@@ -537,6 +546,11 @@ export async function runSteamDodge(cs) {
             || (b.y + b.h < -60 && b.vy <= 0) || (b.y > H + 60 && b.vy >= 0)) {
             b.node.remove(); bullets.splice(i, 1);
           }
+        }
+        if (time - rankTick >= .25) {
+          rankTick = time;
+          rankProgress = Math.min(1, unhitTime / dur);
+          publishRank();
         }
         // 同じフレームの被弾を優先し、密集した弾のかすり音は一度にまとめる。
         if (!inv && grazedBullet && time - (grazeCue?.time ?? -Infinity) >= GRAZE_CUE_INTERVAL) {
@@ -569,7 +583,8 @@ export async function runSteamDodge(cs) {
     });
   } finally {
     running = false; precisionBtn.disabled = true; cancelAnimationFrame(raf); raf = 0;
-    if (!cs.steam) delete cs.steamLive; /* 途中で抜けた時は、じわじわ上がった分を残さない */ unkey(); input.abort(); resetPad(); clearBullets(); refreshLabel(); slashLabel();
+    delete cs.steamLive;
+    unkey(); input.abort(); resetPad(); clearBullets(); refreshLabel(); slashLabel();
     transients.forEach(({ node }) => node.remove());
     world.draw(time + 1, hx, hy);
     heart.classList.remove("shield"); box.classList.remove("warning");
@@ -580,13 +595,12 @@ export async function runSteamDodge(cs) {
     }
   }
   if (!isCurrent()) return;
-  const score = clamp(100 - hits * STEAM_TUNING.hitPenalty, 0, 100);
+  const score = steamScore();
   clock.update(0);
   const temp = temperatureAfterSteam(cs, seconds, heatJitter);
   renderTemperature(temp);
   // 舞台・難度表・心の経過はこの実行のローカル値だけ。保存される制作結果には加えない。
-  delete cs.steamLive; // 終えた蒸らしは進み具合の1つ分として数える（score.js の climbingCraftScore）
-  cs.steam = { min, seconds, temp, hits, score, refreshesUsed, slashesUsed, wordsCut: totalWordsCut, combo: wordsCut, maxCombo, afterglows, sharkPulses, warmingFactor: steamClimate(cs.environment).transfer };
+  cs.steam = { min, seconds, temp, hits, score, unhitFraction: Math.min(1, unhitTime / dur), refreshesUsed, slashesUsed, wordsCut: totalWordsCut, combo: wordsCut, maxCombo, afterglows, sharkPulses, warmingFactor: steamClimate(cs.environment).transfer };
   settleGrowthPhase(state, cs, "steam", cs.steam, hits === 0);
   scoreStep(cs, "steam", cs.steam.score, "蒸らし");
   refreshBench();

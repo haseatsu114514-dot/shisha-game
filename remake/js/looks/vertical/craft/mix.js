@@ -30,6 +30,11 @@ function packageCrop(row) {
 export const mixView = {
   id: "mix", step: "mix", intro: true,
   match: panel => !!panel.querySelector(".mix"),
+  tutorial: ({ lines, extras }) => [
+    ...lines.map(say => ({ target: "ctrl", say })),
+    { target: "shelf", say: "葉をタップすると1g入る。下の＋／−でも調整できる" },
+    ...extras.map(line => ({ target: "ctrl", ...line })),
+  ],
   create({ relay, hold }) {
     const layers = ["empty", "partial-brown", "partial", "normal-brown", "normal"].map(s => image("vtc-scale-bowl", "ui-bowl-" + s));
     const grams = el("b.vtc-scale-digits", { text: "0.0g" });
@@ -56,6 +61,7 @@ export const mixView = {
       return button;
     }
     function select(item) {
+      if (chosen === item) return;
       chosen?.tile.setAttribute("aria-pressed", "false");
       chosen = item;
       selection.flavor = item.id;
@@ -113,14 +119,19 @@ export const mixView = {
             const name = f?.full || row.querySelector(".fr-feature b").textContent;
             const pack = packageCrop(row);
             const badge = el("b.vtc-leaf-grams");
-            const tile = el("button.vtc-leaf", { type: "button", "aria-label": name, "aria-pressed": "false",
+            const tile = el("button.vtc-leaf", { type: "button", "aria-label": `${name}を1g足す`, "aria-pressed": "false",
               dataset: { test: "vt-mix-select-" + id } }, [pack, el("span", { text: name }), el("span.vtc-leaf-tags", families.map(key => genre(key, false))), badge]);
             const info = proxy(row.querySelector(".fr-feature"));
             const note = row.querySelector(".fr-reg, .fr-stock, .fr-name > small");
             if (note) info.append(el("small", { text: note.textContent }));
-            const [minus, plus] = [...row.querySelectorAll(".fr-btn")].map(source => proxy(source, true));
+            const [minusSource, plusSource] = row.querySelectorAll(".fr-btn");
+            const minus = proxy(minusSource, true), plus = proxy(plusSource, true);
             const item = { id, families, tile, info, minus, plus, badge, amount: el("b"), liveAmount: row.querySelector(".fr-g") };
-            tile.onclick = () => select(item);
+            tile.onclick = () => {
+              select(item);
+              // 下の＋の長押し状態には触れず、本編の計量を1回だけ呼ぶ。
+              if (available(plusSource)) plusSource.click();
+            };
             return item;
           });
           // 少ないうちは1段の大きな箱、増えたら2段、11種以上は5列のままスクロールする。

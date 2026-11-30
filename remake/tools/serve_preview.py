@@ -3,6 +3,7 @@
 import argparse
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from io import BytesIO
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -12,6 +13,10 @@ class PreviewServer(ThreadingHTTPServer):
 
 
 class PreviewHandler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, test_source_stage=False, **kwargs):
+        self.test_source_stage = test_source_stage
+        super().__init__(*args, **kwargs)
+
     def is_game_code(self):
         path = urlsplit(self.path).path
         return path.endswith("/") or Path(path).suffix.lower() in {
@@ -19,6 +24,15 @@ class PreviewHandler(SimpleHTTPRequestHandler):
         }
 
     def send_head(self):
+        if self.test_source_stage and urlsplit(self.path).path in {"/remake/", "/remake/index.html"}:
+            path = Path(self.translate_path("/remake/index.html"))
+            if path.is_file():
+                page = path.read_bytes().replace(b"<html ", b"<html data-source-stage-fixture ", 1)
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(page)))
+                self.end_headers()
+                return BytesIO(page)
         if self.is_game_code():
             # A preview update must not combine old cached modules with new ones.
             for header in ("If-Modified-Since", "If-None-Match"):
@@ -36,11 +50,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8767)
     parser.add_argument("--directory", type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument("--test-source-stage", action="store_true", help="Serve the source-stage fixture for browser regression tests")
     args = parser.parse_args()
     directory = args.directory.resolve()
     if not directory.is_dir():
         parser.error(f"Directory does not exist: {directory}")
-    handler = partial(PreviewHandler, directory=str(directory))
+    handler = partial(PreviewHandler, directory=str(directory), test_source_stage=args.test_source_stage)
     with PreviewServer(("127.0.0.1", args.port), handler) as server:
         print(f"Remake preview: http://127.0.0.1:{args.port}/", flush=True)
         try:

@@ -225,14 +225,14 @@ await suite('craft-phone-layout', async check => {
     // 結果カード: 長い講評は一言の札の中で数行ずつ送る（札が熱の柱の裏へ伸びない）。「詳しく見る」を開いても「次へ」が動かない
     await page.evaluate(() => {
       QA.card = QA.common.resultCard(document.querySelector('.bench-panel'), { title: '吸い出し 結果',
-        advice: '早い炭と遅い炭がある。黒い面が消えて全面が赤くなった炭から取り出そう',
+        advice: '早い炭と遅い炭がある。縁が光って合図が出た炭から取り出そう',
         summary: ['工程点：68点 ／ 取り頃：0/3個', '奥 MISS：2.56秒早い（焼けムラ）', '手前左 GOOD：1.17秒早い（焼け上がり前）'],
         lines: ['一行目', '二行目', '三行目', '四行目', '五行目', '六行目', '七行目', '八行目'] });
     });
     await page.locator(t('step-next')).waitFor();
     await clean('結果カード');
     const note = page.locator('.audience-note');
-    assert.match(await note.textContent(), /早い炭と遅い炭がある。黒い面が消えて全面が赤くなった炭から取り出そう/, '送っていても全文を持つ');
+    assert.match(await note.textContent(), /早い炭と遅い炭がある。縁が光って合図が出た炭から取り出そう/, '送っていても全文を持つ');
     assert(Number(await note.getAttribute('data-pages')) >= 2, '長い講評は数行ずつ送る');
     const nextBefore = await page.locator(t('step-next')).boundingBox();
     await page.locator(t('step-details')).tap();

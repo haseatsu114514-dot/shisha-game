@@ -29,7 +29,7 @@ async function runCase(kind) {
     modules.set(specifier,dep);return dep;
   });
   await mod.evaluate();
-  const port=mod.namespace.lifetimePort, old={}, newer={};
+  const port=mod.namespace.lifetimePort, old={assetWait:new AbortController()}, newer={assetWait:new AbortController()};
   port.set(old,{cg}); port.hooks.onCg=id=>hooks.push(id);
   const pending=port.showCg('old',kind.includes('cheki') ? 'cheki' : '');
   if(kind === 'image-cancel') {port.set(newer,{cg});image.resolve(true);}
@@ -79,7 +79,7 @@ async function publicCallerCase(kind) {
     n.append(...children); return n;
   }
   const layers={vn:node(), fx:node(), modal:node()};
-  const context=vm.createContext({console,setTimeout,clearTimeout,setInterval,clearInterval,performance,
+  const context=vm.createContext({console,setTimeout,clearTimeout,setInterval,clearInterval,performance,AbortController,
     document:{body:node()},window:{addEventListener(){}}});
   const overrides={el, layers, createNameFit:()=>({fit(){}}), state:{flags:{},contacts:[]}, config:{textSpeed:4},
     DB:{dialogues:{}}, currentBgm:()=>null, cgUrl:id=>'/'+id+'.png', loadVnFonts:async()=>[],

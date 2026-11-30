@@ -4543,6 +4543,18 @@ body:not(:root) .vn-choices:has(> .vn-choice:nth-child(6)) > .vn-choice {
   opacity: 0;
 }
 .title-art.ready { animation: title-art-in 1s 0.1s var(--ease-out) forwards; }
+/* 採用キービジュアルを、網点入りの予備絵と同じ粒感で表示する。 */
+.title-art.ready:not([data-character="keyvisual"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgb(255 255 255 / 42%) 0.25px, transparent 1px),
+    radial-gradient(circle at 2.5px 2.5px, rgb(0 0 0 / 34%) 0.25px, transparent 1px);
+  background-size: 3px 3px;
+  mix-blend-mode: soft-light;
+}
 /* メニューを閉じただけの再描画は、絵を動かさずそのまま見せる（切替を繰り返さない）。 */
 .title-art.ready.shown { animation: none; opacity: 0.97; transform: none; }
 @keyframes title-art-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 0.97; transform: none; } }
@@ -7753,6 +7765,7 @@ body:not(:root) .map .spot-pin.pin-station { width: auto; min-width: 112px; }
 .bench-guide summary { width: 34px; height: 34px; color: #bcb4a8; background: #ffffff08; border: 1px solid #ffffff1a; font-size: 16px; font-weight: 500; }
 .bench-guide summary:hover { color: #f4eee4; border-color: var(--accent); }
 .bench-guide-tip { top: calc(100% + 12px); right: 0; width: 360px; }
+.bench-guide-image { display: block; width: min(144px, calc(110px / var(--k, 1)), 100%); height: auto; margin: 8px auto; border-radius: 8px; }
 .bench-panel { position: relative; flex: 1; min-height: 0; }
 .bench-demo-link { border: 0; padding: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
 .bench-demo-link:focus-visible, .bench-demo-sheet button:focus-visible { outline: 3px solid #ffe3a7; outline-offset: 3px; }
@@ -8100,20 +8113,15 @@ body:not(:root) .map .spot-pin.pin-station { width: auto; min-width: 112px; }
 .coal-sprite { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%) rotate(var(--coal-angle, 0deg)); transform-origin: center bottom; pointer-events: none; }
 .coal-sprite > .art { position: absolute; left: 0; bottom: 0; pointer-events: none; image-rendering: auto; }
 .c-red { opacity: var(--red, 0); }
-.c-hot { opacity: var(--hot, 0); filter: brightness(1.14) saturate(.9); }
+.c-hot { opacity: var(--hot, 0); filter: brightness(1.10); }
 .c-ash { opacity: var(--ash, 0); filter: grayscale(.95) brightness(.8); }
 .coal-corners { position: absolute; inset: 0; border: 2px solid #ddd7c077; border-radius: 5px; pointer-events: none; mask-image: linear-gradient(#000 0 15px, transparent 15px calc(100% - 15px), #000 calc(100% - 15px)), linear-gradient(90deg, #000 0 15px, transparent 15px calc(100% - 15px), #000 calc(100% - 15px)); mask-composite: intersect; }
-.c-core { position: absolute; left: 50%; top: 44%; width: 32px; height: 32px; margin: -16px; border-radius: 50%; opacity: 0; background: radial-gradient(circle, #fff 0 35%, #fff9d9 55%, #ffe6a600 100%); box-shadow: 0 0 6px 5px #fffde7, 0 0 18px 12px #ffe3aaee, 0 0 34px 18px #ff8a45bb; pointer-events: none; }
-.coal.pikan .coal-corners, .coal:focus-visible .coal-corners { border-color: #fff3bf; filter: drop-shadow(0 0 7px #ffb45c); }
-.coal.pikan .c-core { opacity: 1; }
-.coal.pikan .c-hot { opacity: 1; filter: brightness(2.2) saturate(.75) drop-shadow(0 0 10px #ffe1a0); }
-.coal.pikan .coal-corners { filter: drop-shadow(0 0 9px #ff8e47); animation: heat-ready .35s ease-in-out infinite alternate; }
-@keyframes heat-ready { to { opacity: .35; } }
-.coal.soon .coal-corners { border-color: #e6a160; }
-.heat.insight-visible .coal.soon .coal-corners { border-color: var(--stat-insight); box-shadow: 0 0 12px var(--stat-insight); animation: insight-soon .5s ease-in-out infinite alternate; }
+.coal.pikan .coal-corners { border-color: #fff3bf; filter: drop-shadow(0 0 7px #ffb45c); }
+.coal.pikan .coal-sprite { filter: drop-shadow(0 0 6px #fff0bfbf); }
+.coal.pikan .coal-corners { animation: heat-ready .35s ease-in-out infinite alternate; }
+@keyframes heat-ready { to { opacity: .55; } }
 .coal .effect-insight { display: none; position: absolute; right: -15px; top: -12px; }
 .coal.soon .effect-insight { display: inline-grid; }
-@keyframes insight-soon { to { opacity: .55; } }
 .coal:focus-visible { outline: 2px solid #fff0bf; outline-offset: 4px; border-radius: 5px; }
 .coal.picked { opacity: 0; pointer-events: none; }
 .heat-info { position: relative; margin-top: 0; padding: 12px 12px 8px; border: 1.5px solid #e5d598; border-radius: 18px; background: linear-gradient(145deg, #100b0eea, #1b100dec); box-shadow: 0 10px 25px #0005; font-variant-numeric: tabular-nums; }
@@ -8127,7 +8135,6 @@ body:not(:root) .map .spot-pin.pin-station { width: auto; min-width: 112px; }
 .coal-carrier-coals { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
 .coal-stored { position: absolute; width: 35px; height: 40px; transform: translate(-50%, -100%); animation: coal-stored-in .2s ease-out; }
 .coal-stored .coal-sprite { transform-origin: center bottom; }
-.coal-stored .c-core { display: none; }
 @keyframes coal-stored-in { from { opacity: 0; translate: 0 -7px; } to { opacity: 1; translate: 0 0; } }
 .heat-feedback { position: relative; height: 45px; display: flex; align-items: center; justify-content: center; gap: 7px; pointer-events: none; color: #f3d68b; white-space: nowrap; }
 .heat-feedback .stamp { position: static; font-size: 16px; letter-spacing: .02em; line-height: 1.2; animation: none; text-shadow: 0 0 4px #000; transform: none; }
@@ -8147,7 +8154,7 @@ body:not(:root) .map .spot-pin.pin-station { width: auto; min-width: 112px; }
 .heat-compact .heat-feedback { height: 44px; flex-direction: column; gap: 2px; }
 .heat-compact .heat-feedback .stamp { font-size: 14px; }
 .heat-compact .heat-error { font-size: 14px; line-height: 1.2; padding-left: 0; border-left: 0; }
-@media (prefers-reduced-motion: reduce) { .coal, .coal-stored, .coal.pikan .coal-corners { transition: none; animation: none; } .coal.pikan .c-core { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .coal, .coal-stored, .coal.pikan .coal-corners { transition: none; animation: none; } }
 
 /* キッチンタイマー：液晶と四つのボタンを重ね、下に時間のプリセットを並べる。 */
 .steam-timer { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; height: 100%; padding-bottom: 24px; }
@@ -9097,16 +9104,13 @@ html .bench[data-mode] .pull-tag.focus[data-tone="rush"] { color: #ffd2b8; borde
   .pull-play[data-stopped] .pg-needle, .pull-play[data-stopped] .pg-just { animation: none !important; }
 }
 
-/* ---------- CRN09: 取り頃の窓が開く直前の構え（一度だけ瞬く） ---------- */
-.coal.ready-cue .coal-corners { animation: coal-ready-cue .3s ease-out 1; }
-@keyframes coal-ready-cue { 0% { border-color: #fff3bf; filter: drop-shadow(0 0 5px #ffb45c); } 100% { filter: none; } }
 /* 炭焼きの判定文字も、出た瞬間だけ明るく光らせる（大きさと場所は変えない。札の幅に収まったまま） */
 .heat-feedback .stamp { animation: heat-stamp-in .22s ease-out !important; }
 @keyframes heat-stamp-in { from { filter: brightness(2.2) drop-shadow(0 0 6px #ffd27a); } }
-@media (prefers-reduced-motion: reduce) { .coal.ready-cue .coal-corners, .heat-feedback .stamp { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .heat-feedback .stamp { animation: none !important; } }
 
 /* ---------- 桜井版（リニューアル前の作業台・CRN16）: 作業台の data-craft-version="sakurai" で、リニューアルの見た目を前に戻す ----------
-   穴の大きさと縁（CRN05）・炭の判定文字の光り（CRN09）。吸い出しの光り・行き先・弧、穴のそばの判定、炭の構えは、桜井版では JS が出さない。
+   穴の大きさと縁（CRN05）・炭の判定文字の光り（CRN09）。吸い出しの光り・行き先・弧、穴のそばの判定は、桜井版では JS が出さない。
    片方の版に決めたら、このまとまりごと消す（リニューアルを残すとき）か、上のリニューアルの規則を前の値へ戻す（桜井版を残すとき）。 */
 .bench[data-craft-version="sakurai"] .foil-hole { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; background: radial-gradient(ellipse at 65% 25%, #060509 45%, #34313a 75%, #89828b); box-shadow: -1px 1px 1px 1px #f6f0debd, 1px -1px 2px 2px #332f386b; animation: hole-pop-classic .2s var(--ease-out); }
 .bench[data-craft-version="sakurai"] .foil-hole::after { top: 4px; }
@@ -9312,6 +9316,76 @@ body.craft-stage .craft-rank-burst { --from-x: 837px; --from-y: 330px; }
   background: repeating-conic-gradient(rgba(255, 140, 200, 0.9) 0deg 7deg, rgba(120, 205, 255, 0.9) 7deg 14deg, rgba(160, 255, 150, 0.9) 14deg 21deg, transparent 21deg 30deg);
 }
 @keyframes rw-rays { to { transform: rotate(360deg); } }
+/* プレミアのランプは縦・横の筐体で同じ色と光り方を使う。 */
+.lamp-lit[data-lamp-pattern]:where(:not([data-lamp-pattern="gold"]), :root[data-look="vertical"] #stage *) {
+  --pakki-lamp-core: #fff4bf;
+  --pakki-lamp-edge: #c5892a;
+  --pakki-lamp-glow: #ffc963;
+}
+[data-lamp-pattern="ice"].lamp-lit {
+  --pakki-lamp-core: #edfaff;
+  --pakki-lamp-edge: #3b9dc4;
+  --pakki-lamp-glow: #a5efff;
+}
+[data-lamp-pattern="rainbow"].lamp-lit {
+  --pakki-lamp-core: #fff1f7;
+  --pakki-lamp-edge: #a454b2;
+  --pakki-lamp-glow: #e7aaff;
+}
+[data-lamp-pattern="blink"].lamp-lit {
+  --pakki-lamp-pulse: vt-pakki-lamp-blink .76s ease-in-out var(--pakki-lamp-delay, 0s) infinite;
+}
+[data-lamp-pattern="rhythm"].lamp-lit {
+  --pakki-lamp-pulse: vt-pakki-lamp-337 5.4s ease-in-out var(--pakki-lamp-delay, 0s) both;
+}
+.lamp-lit[data-lamp-pattern]:where(:not([data-lamp-pattern="gold"]), :root[data-look="vertical"] #stage *) .rw-lamp.lit {
+  border-color: var(--pakki-lamp-core);
+  background: radial-gradient(circle at 37% 31%, var(--pakki-lamp-core), var(--pakki-lamp-edge) 78%);
+  box-shadow: 0 0 13px var(--pakki-lamp-glow);
+}
+.lamp-lit[data-lamp-pattern]:where(:not([data-lamp-pattern="gold"]), :root[data-look="vertical"] #stage *) .rw-lamp.lit::before {
+  background: radial-gradient(circle at 37% 31%, #fffbee, var(--pakki-lamp-glow) 78%);
+  animation: var(--pakki-lamp-pulse, none);
+  opacity: 0;
+}
+.lamp-lit[data-lamp-pattern]:where(:not([data-lamp-pattern="gold"]), :root[data-look="vertical"] #stage *) .rw-lamp.lit::after {
+  animation: none;
+  opacity: 0;
+}
+.lamp-lit[data-lamp-pattern]:where(:not([data-lamp-pattern="gold"]), :root[data-look="vertical"] #stage *) .rw-lamp-wrap::before {
+  opacity: .75;
+  box-shadow: 0 0 27px var(--pakki-lamp-glow);
+  animation: var(--pakki-lamp-pulse, none);
+}
+.lamp-lit[data-lamp-pattern]:where(:not([data-lamp-pattern="gold"]), :root[data-look="vertical"] #stage *) .rw-lamp-rays {
+  background: repeating-conic-gradient(var(--pakki-lamp-glow) 0deg 7deg, transparent 7deg 30deg);
+  opacity: .78;
+  animation: var(--pakki-lamp-pulse, none);
+}
+[data-lamp-pattern="ring"].lamp-lit .rw-lamp-rays {
+  background: conic-gradient(from 0deg, #ffe7a7, transparent 24% 51%, #fff4c8 91%, #ffe7a7);
+  animation: vt-pakki-lamp-ring .7s ease-out both;
+}
+[data-lamp-pattern="rainbow"].lamp-lit .rw-lamp-rays {
+  background: conic-gradient(#ff86c9, #ffd174, #a4f2cb, #91d2ff, #c4a7ff, #ff86c9);
+  animation: rw-rays 1.2s linear infinite;
+}
+@keyframes vt-pakki-lamp-ring {
+  from { transform: rotate(-70deg) scale(.76); }
+  to { transform: rotate(288deg) scale(1.1); }
+}
+@keyframes vt-pakki-lamp-blink {
+  0%, 25%, 100% { opacity: .98; }
+  50%, 75% { opacity: .12; }
+}
+/* 回転開始の点灯から0.36秒刻みで3回、1拍休み、3回、1拍休み、7回。 */
+@keyframes vt-pakki-lamp-337 {
+  0%, 2.222%, 6.667%, 13.333%, 26.667%, 33.333%, 40%,
+  53.333%, 60%, 66.667%, 73.333%, 80%, 86.667%, 93.333% { opacity: .98; }
+  4.444%, 10%, 16.667%, 23.333%, 30%, 36.667%, 43.333%, 50%,
+  56.667%, 63.333%, 70%, 76.667%, 83.333%, 90%, 96.667%, 100% { opacity: .12; }
+}
+
 /* 天井が近いときのほんのり予熱（数値は出さない・気配だけ） */
 .reel-widget.warm .rw-lamp { border-color: rgba(255, 196, 100, 0.85); }
 .reel-widget.warm .rw-lamp-wrap::before {
@@ -9357,9 +9431,54 @@ body.craft-stage .craft-rank-burst { --from-x: 837px; --from-y: 330px; }
 /* ボーナス中は拡大盤を描画元にする。小筐体自身の回転・着地補間は重ねない。 */
 .rw-strip.mirrored { transition: none; }
 .rw-strip.mirrored.spinning { animation: none; }
-.reel-widget.silent-spin .rw-strip.spinning { animation-duration: 0.55s; filter: blur(0.6px); }
-.rw-strip.frozen { animation-play-state: paused; filter: blur(0.8px) brightness(1.4); }
 .rw-strip.land { transition: transform 0.12s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.reel-widget:is(.reels-locked, .stop-buttons-locked) .rw-machine {
+  border-color: #bfd6ff;
+  box-shadow: 0 0 0 1px #7893ce, 0 0 18px #4773c88c;
+}
+.reel-widget.reverse-spin .rw-machine {
+  border-color: #d9baff;
+  box-shadow: 0 0 0 1px #b592ec, 0 0 22px #b77cf2a8;
+}
+.rw-stops {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  z-index: 3;
+  display: flex;
+  gap: 4px;
+}
+.rw-stop {
+  min-height: max(26px, 44px / var(--k, 1));
+  min-width: calc(44px / var(--k, 1));
+  padding: 3px 8px;
+  border: 1px solid #f8dd9e;
+  border-radius: 8px;
+  background: #ffeead;
+  color: #3b293d;
+  font: 700 max(14px, 11.5px / var(--k, 1)) var(--font, sans-serif);
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.rw-stop:disabled {
+  border-color: #80849f;
+  background: #2a2738;
+  color: #bfc2d6;
+  cursor: default;
+}
+.rw-stop.is-stopped { border-color: #bc9158; color: #ffd99b; }
+.rw-stop:focus-visible { outline: 2px solid #fff9e9; outline-offset: 2px; }
+#stage[data-portrait-scene="reel"] .reel-night .rw-stops {
+  left: 50%;
+  transform: translateX(-50%);
+}
+#stage[data-portrait-scene="reel"] .reel-night .rw-stop {
+  min-height: 26px;
+  min-width: 26px;
+  padding-inline: 5px;
+  font-size: 12px;
+}
 /* 下向きに回る（実機と同じ）。--loop＝1周ぶんの高さ（JS がコマ数から入れる） */
 @keyframes rw-spin { from { transform: translateY(var(--loop)); } to { transform: translateY(0); } }
 .rw-cell, .rc-cellr { height: calc(26px * var(--slot-scale)); display: grid; place-items: center; }
@@ -9387,6 +9506,21 @@ body.craft-stage .craft-rank-burst { --from-x: 837px; --from-y: 330px; }
 /* ブランクの炭は小さく薄く。小筐体・拡大盤とも当たり図柄を引き立てる。 */
 .sym-smoke { --symbol-size: 17px; --sprite-x: 95; --sprite-y: 787; --sprite-width: 454; --sprite-height: 346; --sprite-max: 454; opacity: 0.54; filter: grayscale(1); }
 .sym-pakki { --symbol-size: 23px; --sprite-x: 706; --sprite-y: 729; --sprite-width: 473; --sprite-height: 430; --sprite-max: 473; }
+/* 小役とプレミアの停止目を短く強調する。ランプの告知とは独立。 */
+.rw-cell.is-winning:has(> .sym-cherry) { --hit-color: #f474a4; }
+.rw-cell.is-winning:has(> .sym-bell) { --hit-color: #f4b737; }
+.rw-cell.is-winning:has(> .sym-pakki) { --hit-color: #62dcc9; }
+.rw-cell.is-winning {
+  border-radius: calc(4px * var(--slot-scale));
+  background: color-mix(in srgb, var(--hit-color) 24%, transparent);
+  box-shadow: inset 0 0 0 calc(1px * var(--slot-scale)) var(--hit-color);
+}
+.rw-cell.is-winning > .sym { animation: rw-symbol-hit 460ms ease-out; }
+.rw-reel:nth-child(2) .rw-cell.is-winning > .sym-bell { animation-delay: 55ms; }
+.rw-reel:nth-child(3) .rw-cell.is-winning > .sym-bell { animation-delay: 110ms; }
+@keyframes rw-symbol-hit {
+  30% { transform: scale(1.12); filter: brightness(1.22) drop-shadow(0 0 3px var(--hit-color)); }
+}
 /* 生成した透過ベゼルを、小筐体と拡大盤のどちらにも同じ比率で重ねる。 */
 .rw-machine::before {
   content: "";
@@ -9464,11 +9598,15 @@ body.craft-stage .craft-rank-burst { --from-x: 837px; --from-y: 330px; }
 @keyframes rw-setting-glow { to { box-shadow: 0 0 24px 8px rgba(200, 240, 255, 1); } }
 @keyframes rw-setting-sweep { to { background-position: 250% 0; } }
 @media (prefers-reduced-motion: reduce) {
+  .rw-cell.is-winning > .sym,
   .rw-bubble.cue-red,
   .rw-lamp.lit,
   .rw-lamp.lit::before,
   .rw-lamp.lit::after,
   .rw-lamp-wrap::before,
+  .lamp-lit[data-lamp-pattern]:where(:not([data-lamp-pattern="gold"]), :root[data-look="vertical"] #stage *) .rw-lamp-rays,
+  .lamp-lit[data-lamp-pattern]:where(:not([data-lamp-pattern="gold"]), :root[data-look="vertical"] #stage *) .rw-lamp-wrap::before,
+  .lamp-lit[data-lamp-pattern]:where(:not([data-lamp-pattern="gold"]), :root[data-look="vertical"] #stage *) .rw-lamp.lit::before,
   .rc-board.reach .rc-reels::after,
   .reel-widget.setting-change .rw-machine, .reel-widget.setting-change .rw-machine::before { animation: none; }
 }
@@ -9494,6 +9632,22 @@ body.craft-stage .craft-rank-burst { --from-x: 837px; --from-y: 330px; }
 .rc-strip { will-change: transform; }
 .rc-strip.spinning { animation: rw-spin 0.32s linear infinite; filter: blur(1.6px); }
 .rc-strip.land { transition: transform 0.14s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.rc-board.diagonal .rc-reel::after { border-color: transparent; box-shadow: none; }
+.rc-diagonal-line {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  left: 50%;
+  top: calc(49px * var(--slot-scale));
+  width: calc(94px * var(--slot-scale));
+  height: calc(1.6px * var(--slot-scale));
+  transform: translate(-50%, -50%) rotate(33.69deg);
+  border-radius: 999px;
+  background: #fff0ac;
+  box-shadow: 0 0 calc(5px * var(--slot-scale)) #ffbe4e;
+  opacity: 0;
+}
+.rc-board.done.diagonal .rc-diagonal-line { opacity: .9; }
 /* 7・7 と止まって、最後の1リールを待つ間 */
 .rc-board.reach .rc-reels { border-color: #ffe27a; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7), 0 0 10px rgba(255, 210, 90, 0.35); }
 .rc-board.reach .rc-reels::after {
@@ -9535,6 +9689,9 @@ body.craft-stage .craft-rank-burst { --from-x: 837px; --from-y: 330px; }
 .rc-dance .rw-face.big:nth-child(3) { animation-delay: 0.3s; }
 @keyframes rc-dance { from { transform: translateY(0) rotate(-8deg); } to { transform: translateY(-16px) rotate(8deg); } }
 .rc-freeze-sub { font-size: 22px; font-weight: 700; letter-spacing: 0.15em; color: #ffd95e; }
+@media (prefers-reduced-motion: reduce) {
+  .rc-glitch, .rc-freeze-text, .rc-freeze.boom, .rc-freeze-label, .rc-dance .rw-face.big { animation: none; }
+}
 
 /* ---- 初回のみ: パッキーのアプリ説明 ---- */
 .reel-intro { position: absolute; inset: 0; background: rgba(6, 4, 10, 0.72); cursor: pointer; animation: rc-fade 0.25s; }

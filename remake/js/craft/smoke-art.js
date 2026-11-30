@@ -80,9 +80,9 @@ export function smokeUrl(key) {
 
 /** 右ウインドウの奥の煙の層。表示はCSSで吸い出し・熱管理だけに限る。 */
 export function buildPanelSmoke(host) {
-  const parts = ["corner", "left", "right"].map((key) => el(`i.panel-smoke-wisp.w-${key}`, { "aria-hidden": "true" }));
-  const root = el("div.panel-smoke", { "aria-hidden": "true" }, parts);
   const keys = ["corner", "left", "right"];
+  const parts = keys.map(key => el(`i.panel-smoke-wisp.w-${key}`, { "aria-hidden": "true" }));
+  const root = el("div.panel-smoke", { "aria-hidden": "true" }, parts);
   // 未生成の煙は1枚ずつ別のタスクで描き、1タスクの長さを短くする。全て揃ってから ready。
   const paintNext = (i) => {
     if (i === parts.length) {
@@ -96,10 +96,13 @@ export function buildPanelSmoke(host) {
     if (urls.has(keys[i])) paint();
     else setTimeout(paint, 0);
   };
-  // 開いた直後の描画を止めないよう、少し後に描く。
-  setTimeout(() => {
-    host.style.setProperty("--smoke-title", `url("${smokeUrl("title")}")`);
-    paintNext(0);
-  }, 0);
-  return root;
+  let started = false;
+  return { root, prepare() {
+    if (started) return;
+    started = true;
+    setTimeout(() => {
+      host.style.setProperty("--smoke-title", `url("${smokeUrl("title")}")`);
+      paintNext(0);
+    }, 0);
+  } };
 }

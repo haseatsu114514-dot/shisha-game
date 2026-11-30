@@ -357,12 +357,13 @@ export function sceneBg(ref, time) {
   }
   if (BG_DAY_VARIANT.has(base) && !m[2] && explicitDay && list.includes(`${base}_day.png`)) name = `${base}_day.png`;
   if (!list.includes(name)) return { url: null, tint: null };
-  // 曇り・雨は同じ曇天画。雨粒は既存weatherレイヤーだけが描く。
-  // 差分の用意された場所だけ切り替え、未制作の場所は従来の絵を維持する。
+  // 雨天画がある場所では雨の日に優先する。雨粒は weather レイヤーが描く。
   const weather = backgroundWeather();
   if (weather === "cloud" || weather === "rain") {
+    const rain = name.replace(/_(day|night)\.png$/, "_rain_$1.png");
     const overcast = name.replace(/_(day|night)\.png$/, "_overcast_$1.png");
-    if (list.includes(overcast)) name = overcast;
+    if (weather === "rain" && list.includes(rain)) name = rain;
+    else if (list.includes(overcast)) name = overcast;
   }
   const tint = timeOfDay === "night" && !name.endsWith("_night.png") && !BG_NO_NIGHT_TINT.has(name) ? "night" : null;
   const dot = dotArt()?.backgrounds === true ? dotBackgroundRel(name) : null;

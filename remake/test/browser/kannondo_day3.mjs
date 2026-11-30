@@ -16,8 +16,8 @@ async function screenshot(page, file) {
   if (proof) await page.screenshot({ path: path.join(proof, file), animations: "disabled" });
 }
 
-async function fixture(page, { day = 3, slot = 0, weatherSeed = 4, earned = 0, finished = false } = {}) {
-  await page.evaluate(async ({ day, slot, weatherSeed, earned, finished }) => {
+async function fixture(page, { day = 3, slot = 0, weatherSeed = 4, earned = 0, finished = false, config = {} } = {}) {
+  await page.evaluate(async ({ day, slot, weatherSeed, earned, finished, config }) => {
     const core = await import("./js/core/state.js");
     const growth = await import("./js/core/growth.js");
     const s = core.newGame();
@@ -37,10 +37,10 @@ async function fixture(page, { day = 3, slot = 0, weatherSeed = 4, earned = 0, f
     }
     if (day >= 4) Object.assign(s.flags, { _tsumugi_contest_progress: true, _ev_first_practice: true });
     Object.assign(growth.ensureGrowth(), { earned, starterAccounted: finished });
-    Object.assign(core.config, { textSpeed: 4, seVolume: 0, bgmVolume: 0, voiceBlip: false });
+    Object.assign(core.config, { textSpeed: 4, seVolume: 0, bgmVolume: 0, voiceBlip: false }, config);
     core.saveConfig(); core.save();
     (await import("./js/scenes/title.js")).showTitle();
-  }, { day, slot, weatherSeed, earned, finished });
+  }, { day, slot, weatherSeed, earned, finished, config });
 }
 
 async function load(page, press) {
@@ -188,7 +188,8 @@ await suite("kannondo-day3", async (check) => {
 
   await check("day3-rain-and-escape-offer-unfinished-tutorial-on-revisit", async (page) => {
     const press = click(page, false);
-    await fixture(page, { weatherSeed: 5 });
+    // 雨の初訪問と再訪では、曇天差分がある現行（非ドット）背景を検証する。
+    await fixture(page, { weatherSeed: 5, config: { dotBackgrounds: false } });
     await load(page, press);
     await displayedTemple(page, overcastScene);
     await readLinesToBoard(page, press);

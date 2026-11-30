@@ -35,7 +35,6 @@ export function buildHeatView(types, { count = 3, compact = false } = {}) {
       artImg(files.lit, coalWidth, "c-red"),
       artImg(files.lit, coalWidth, "c-hot"),
       artImg(files.lit, coalWidth, "c-ash"),
-      el("i.c-core"),
     ]);
     const node = el("button.coal", {
       dataset: { test: "coal-" + i, position: label },

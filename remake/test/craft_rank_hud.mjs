@@ -97,6 +97,17 @@ test("ascending and descending ranks replace a single short effect", async () =>
   const finish = [...h.timers.values()][0]; finish(); assert.equal(rank.root.dataset.change, undefined);
 });
 
+test("the production gauge decreases when a hit crosses a grade boundary", async () => {
+  const h = await harness();
+  const rank = h.api.mountCraftRank(h.top, { grade: "B", progress: .03, trackAcrossGrades: true });
+  const meter = rank.root.querySelector(".craft-rank-meter");
+  const before = parseFloat(meter.firstElementChild.style.width);
+  rank.update({ grade: "C", progress: .91, trackAcrossGrades: true }, { animate: false });
+  assert.equal(rank.root.dataset.grade, "C");
+  assert(parseFloat(meter.firstElementChild.style.width) < before);
+  assert.equal(rank.root.dataset.change, undefined);
+});
+
 for (const options of [{ reduced: true }, { hidden: true }]) test(`motion is skipped for ${JSON.stringify(options)}`, async () => {
   const h = await harness(options), rank = h.api.mountCraftRank(h.top, { grade: "D" }); rank.update({ grade: "S" });
   assert.equal(rank.root.dataset.change, undefined); assert.equal(h.timers.size, 0);
