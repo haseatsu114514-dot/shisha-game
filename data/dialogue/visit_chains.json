@@ -756,19 +756,15 @@
         },
         {
           "type": "choice",
-          "id": "tofu_first",
+          "id": "tofu_first_pre",
           "choices": [
             {
-              "text": "炭は三つにしてみてください",
-              "next": "coal"
+              "text": "炭の扱いを伝える",
+              "next": "tofu_first_menu"
             },
             {
-              "text": "葉は縁より下に、ふんわりと",
-              "next": "leaf"
-            },
-            {
-              "text": "炭を載せたら、少し待ってください",
-              "next": "wait"
+              "text": "葉の詰め方を伝える",
+              "next": "tofu_first_menu_b"
             }
           ]
         },
@@ -838,6 +834,34 @@
             "speaker": "hajime",
             "face": "normal",
             "text": "冷めません。その間に、葉がゆっくり温まるので"
+          }
+        ],
+        "tofu_first_menu": [
+          {
+            "type": "choice",
+            "id": "tofu_first",
+            "choices": [
+              {
+                "text": "炭は三つにしてみてください",
+                "next": "coal"
+              },
+              {
+                "text": "炭を載せたら、少し待ってください",
+                "next": "wait"
+              }
+            ]
+          }
+        ],
+        "tofu_first_menu_b": [
+          {
+            "type": "choice",
+            "id": "tofu_first",
+            "choices": [
+              {
+                "text": "葉は縁より下に、ふんわりと",
+                "next": "leaf"
+              }
+            ]
           }
         ]
       }
@@ -1235,19 +1259,15 @@
         },
         {
           "type": "choice",
-          "id": "bowl_second",
+          "id": "bowl_second_pre",
           "choices": [
             {
-              "text": "同じ葉を、少し重めに詰める",
-              "next": "same"
+              "text": "一つ目の葉を継ぐ",
+              "next": "bowl_second_menu"
             },
             {
-              "text": "一つ目の香りを受ける、別の葉にする",
-              "next": "follow"
-            },
-            {
-              "text": "一つ目より軽い、締めの一台にする",
-              "next": "light"
+              "text": "締めの一台に変える",
+              "next": "bowl_second_menu_b"
             }
           ]
         },
@@ -1356,6 +1376,34 @@
             "speaker": "hajime",
             "face": "normal",
             "text": "（話す一台じゃなくて、黙っていられる一台だ）"
+          }
+        ],
+        "bowl_second_menu": [
+          {
+            "type": "choice",
+            "id": "bowl_second",
+            "choices": [
+              {
+                "text": "同じ葉を、少し重めに詰める",
+                "next": "same"
+              },
+              {
+                "text": "一つ目の香りを受ける、別の葉にする",
+                "next": "follow"
+              }
+            ]
+          }
+        ],
+        "bowl_second_menu_b": [
+          {
+            "type": "choice",
+            "id": "bowl_second",
+            "choices": [
+              {
+                "text": "一つ目より軽い、締めの一台にする",
+                "next": "light"
+              }
+            ]
           }
         ]
       }
@@ -1880,19 +1928,15 @@
         },
         {
           "type": "choice",
-          "id": "guest_plan",
+          "id": "guest_plan_pre",
           "choices": [
             {
-              "text": "あの時と同じ一台を作ります",
-              "next": "same"
+              "text": "一台を作る",
+              "next": "guest_plan_menu"
             },
             {
-              "text": "今の俺の一台を出させてください",
-              "next": "now"
-            },
-            {
-              "text": "先に、最近のことを聞かせてください",
-              "next": "listen"
+              "text": "まず話を聞く",
+              "next": "guest_plan_menu_b"
             }
           ]
         },
@@ -1947,6 +1991,34 @@
             "speaker": "customer",
             "face": "",
             "text": "……人に話すの、久しぶりかもしれません"
+          }
+        ],
+        "guest_plan_menu": [
+          {
+            "type": "choice",
+            "id": "guest_plan",
+            "choices": [
+              {
+                "text": "あの時と同じ一台を作ります",
+                "next": "same"
+              },
+              {
+                "text": "今の俺の一台を出させてください",
+                "next": "now"
+              }
+            ]
+          }
+        ],
+        "guest_plan_menu_b": [
+          {
+            "type": "choice",
+            "id": "guest_plan",
+            "choices": [
+              {
+                "text": "先に、最近のことを聞かせてください",
+                "next": "listen"
+              }
+            ]
           }
         ]
       }
@@ -2330,19 +2402,15 @@
         },
         {
           "type": "choice",
-          "id": "gift_plan",
+          "id": "gift_plan_pre",
           "choices": [
             {
-              "text": "日本から持ってきた葉にしよう",
-              "next": "tonari"
+              "text": "店の一台を作る",
+              "next": "gift_plan_menu"
             },
             {
-              "text": "この店の葉を、俺の作り方で",
-              "next": "house"
-            },
-            {
-              "text": "閉店後の茶に合う、軽い一台に",
-              "next": "light"
+              "text": "軽い一台にする",
+              "next": "gift_plan_menu_b"
             }
           ]
         }
@@ -2367,6 +2435,34 @@
             "speaker": "hajime",
             "face": "normal",
             "text": "（一日の終わりの一杯を、邪魔しない一台がいい）"
+          }
+        ],
+        "gift_plan_menu": [
+          {
+            "type": "choice",
+            "id": "gift_plan",
+            "choices": [
+              {
+                "text": "日本から持ってきた葉にしよう",
+                "next": "tonari"
+              },
+              {
+                "text": "この店の葉を、俺の作り方で",
+                "next": "house"
+              }
+            ]
+          }
+        ],
+        "gift_plan_menu_b": [
+          {
+            "type": "choice",
+            "id": "gift_plan",
+            "choices": [
+              {
+                "text": "閉店後の茶に合う、軽い一台に",
+                "next": "light"
+              }
+            ]
           }
         ]
       }
@@ -2602,19 +2698,15 @@
         },
         {
           "type": "choice",
-          "id": "flag_word",
+          "id": "flag_word_pre",
           "choices": [
             {
-              "text": "「おつかれさま」と書く",
-              "next": "otsukare"
+              "text": "相手への言葉を書く",
+              "next": "flag_word_menu"
             },
             {
-              "text": "「またあした」と書く",
-              "next": "mata"
-            },
-            {
-              "text": "「ありがとう」と書く",
-              "next": "arigato"
+              "text": "明日への言葉を書く",
+              "next": "flag_word_menu_b"
             }
           ]
         },
@@ -2719,6 +2811,34 @@
             "speaker": "da_silva",
             "face": "smile",
             "text": "いい。知ってる言葉が、旗になる。読むたび、声が出る"
+          }
+        ],
+        "flag_word_menu": [
+          {
+            "type": "choice",
+            "id": "flag_word",
+            "choices": [
+              {
+                "text": "「おつかれさま」と書く",
+                "next": "otsukare"
+              },
+              {
+                "text": "「ありがとう」と書く",
+                "next": "arigato"
+              }
+            ]
+          }
+        ],
+        "flag_word_menu_b": [
+          {
+            "type": "choice",
+            "id": "flag_word",
+            "choices": [
+              {
+                "text": "「またあした」と書く",
+                "next": "mata"
+              }
+            ]
           }
         ]
       }

@@ -198,6 +198,7 @@ await suite('reel-registration-load', async check => {
         Object.assign(s, { phase: 'daily', day: 2, slot: 0, weatherSeed: 1 });
         Object.assign(s.flags, { _errand_scout_done: true, _morning_2: true });
         core.config.textSpeed = 4;
+        core.config.dotBackgrounds = false; // Hold the overcast variant, which the dot art replaces.
         ui.showScreen('none');
         await ui.setBg(data.bgUrl('bg_home', 'night'), { instant: true });
         time.installTimeWarp();

@@ -100,7 +100,8 @@ await suite("ch1-story-feedback", async check => {
         F.fresh(); await F.story.playTsumugiStory(11);
         if (flag) F.core.state.flags[flag] = true;
         F.vn.backlog().length = 0;
-        F.vn.vnTest.choose = id => id === "ch1_tournament_after" ? 1 : 0;
+        // 優勝インタビューは2択化で2段階: 第1段は「自分の言葉で答える」、第2段は2番目（相手のいいところ）を選ぶ
+        F.vn.vnTest.choose = (id, labels) => id === "ch1_tournament_after" ? (labels.some(t => t.includes("自分の言葉で答える")) ? 0 : 1) : 0;
         await F.vn.play("ch1_tournament_after");
         return F.lines();
       };
@@ -120,7 +121,8 @@ await suite("ch1-story-feedback", async check => {
     await setup(page);
     const r = await page.evaluate(async () => {
       F.fresh(); await F.story.playTsumugiStory(11); F.vn.backlog().length = 0;
-      F.vn.vnTest.choose = id => id === "ch1_tournament_after" ? 1 : 0;
+      // 優勝インタビューは2択化で2段階: 第1段は「自分の言葉で答える」、第2段は2番目（相手のいいところ）を選ぶ
+      F.vn.vnTest.choose = (id, labels) => id === "ch1_tournament_after" ? (labels.some(t => t.includes("自分の言葉で答える")) ? 0 : 1) : 0;
       await F.vn.play("ch1_tournament_after");
       return { lines: F.lines(), flags: F.core.state.flags };
     });

@@ -263,7 +263,7 @@ for (const id of STRAIN_IDS) {
     assert.deepEqual(order, [`strain_talk_open_${id}`, `strain_talk_again_${id}`, `strain_talk_why_${cause}_${id}`, `strain_talk_ask_${id}`]);
     const talk = joinStrainScenes(dialogues, order);
     assert.equal(talk.metadata.private_scene, true);
-    assert.deepEqual(Object.keys(talk.branches).sort(), ["end", "excuse", "keep"]);
+    assert.deepEqual(Object.keys(talk.branches).sort(), ["end", "excuse", "keep", `strain_${id}_menu`]);
     const speakers = new Set(allLines(talk).filter(line => !line.type && line.speaker).map(line => line.speaker));
     assert.deepEqual([...speakers].sort(), ["hajime", id].sort(), `${id}: only she and hajime speak`);
     for (const line of allLines(talk)) {
@@ -275,7 +275,13 @@ for (const id of STRAIN_IDS) {
   const ask = dialogues[`strain_talk_ask_${id}`];
   const choice = ask.lines.at(-1);
   assert.equal(choice.type, "choice", `${id}: the scene ends on the answer`);
-  assert.deepEqual(choice.choices.map(c => c.next), ["keep", "excuse", "end"]);
+  // 2択化（第1波と同じ型）: 第1段は「引き止める／受け入れる」、第2段が元の答え（keep / excuse）を元の id で選ぶ
+  assert.deepEqual(choice.choices.map(c => c.next), [`strain_${id}_menu`, "end"]);
+  const second = ask.branches[`strain_${id}_menu`][0];
+  assert.equal(second.type, "choice");
+  // 第2段は元の選択肢 id のまま（ましろ・ヌールは元々 id が無いので、そのまま無い）
+  assert.equal(second.id, ["mashiro", "noor"].includes(id) ? undefined : `strain_talk_${id}_answer`, `${id}: 第2段は元の選択肢 id`);
+  assert.deepEqual(second.choices.map(c => c.next), ["keep", "excuse"]);
   for (const [key, flag] of Object.entries(STRAIN_OUTCOME_FLAGS)) {
     const flags = ask.branches[key].filter(line => line.type === "set_flag").map(line => line.flag);
     assert.deepEqual(flags, [flag], `${id}: ${key} reports exactly its own answer`);

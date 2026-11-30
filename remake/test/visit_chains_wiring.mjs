@@ -103,7 +103,7 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
   const due = await chainVisitDue("mukai");
   assert.equal(due?.stage.id, "ch3_chain_tofu_1");
   assert(DB.dialogues.ch3_chain_tofu_1?.lines?.length, "台詞を読み込んだ");
-  chooser = () => 1;
+  chooser = line => line.id === "tofu_first" ? 0 : 1; // 2択化: 第1段は「葉の詰め方を伝える」、第2段（元の id）で葉を選ぶ
   let during = null;
   const ok = await playChainStage(due, async id => {
     during = hooks.evalCondition({ condition_type: "flag", flag: "_x" });
@@ -111,7 +111,7 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
   });
   assert(ok);
   assert.equal(during, true, "ほかの条件は前の判定へ渡す");
-  assert.deepEqual(previous, [["choice", "tofu_first"]], "前の選択の記録（恋愛の答えなど）も呼ぶ");
+  assert.deepEqual(previous, [["choice", "tofu_first_pre"], ["choice", "tofu_first"]], "前の選択の記録（恋愛の答えなど）も呼ぶ");
   assert.equal(hooks.onChoice, previousChoice, "読み終えたら元のフックへ戻す");
   assert.equal(hooks.evalCondition, previousCondition);
   assert.deepEqual(chains.chainRecord(state, "ch3_tofu"), { done: 1, day: 30, picks: { ch3_chain_tofu_1: "leaf" } });
@@ -168,7 +168,7 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
   assert.equal(steve().hasNew?.(), true, "一通り読んだら「！」");
   assert.equal(steve().cost, 3500, "写しでも代金は同じ");
   const spent = money.spent, stamina = state.stamina, love = affinity.steve;
-  chooser = () => 2; // 先に、最近のことを聞かせてください
+  chooser = line => line.id === "guest_plan" ? 0 : 1; // 2択化: 第1段は「まず話を聞く」、第2段（元の id）で聞く（listen）を選ぶ
   shown = [];
   assert.deepEqual(plainOf(await visit()), { used: true, exerted: true });
   assert.equal(played.at(-1), "ch5_chain_guest_1");
@@ -382,7 +382,7 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
     assert.equal(played.at(-1), id);
   }
   assert.equal(alley.hasNew(), true, "一通り読んだら「！」");
-  chooser = () => 1; // この店の葉を、俺の作り方で
+  chooser = line => line.id === "gift_plan" ? 1 : 0; // 2択化: 第1段は「店の一台を作る」、第2段（元の id）でこの店の葉（house）を選ぶ
   state.money = alley.cost - 1;
   assert.equal((await visit()).used, false);
   assert.equal(state.money, alley.cost - 1);
@@ -419,7 +419,7 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
     assert.equal(played.at(-1), id);
   }
   assert.equal(dubaiBondHasNew(taiyo), true, "一通り読んだら「！」");
-  chooser = () => 1; // 「またあした」と書く
+  chooser = line => line.id === "flag_word" ? 0 : 1; // 2択化: 第1段は「明日への言葉を書く」、第2段（元の id）で「またあした」を選ぶ
   gained.length = 0;
   const purse = state.money;
   assert.deepEqual(plainOf(await meet()), { used: true, exerted: true });
@@ -531,7 +531,7 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
   await perform(inn).catch(() => {});
   assert(!modalCalls.includes("宿"), "講評の途中は段を出さない");
   state.flags._ch4_inn_trial = { result: "failed", feedbackRead: true };
-  chooser = () => 1; // 一つ目の香りを受ける、別の葉にする
+  chooser = line => line.id === "bowl_second" ? 1 : 0; // 2択化: 第1段は「一つ目の葉を継ぐ」、第2段（元の id）で別の葉（follow）を選ぶ
   shown = [];
   const stamina = state.stamina;
   assert.deepEqual(plainOf(await perform(inn)), { used: true, exerted: true });
@@ -600,7 +600,7 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
   await perform();
   assert.equal(options.at(-2).label, "常連さんの相談を聞く", "選択肢の最後（やめておくの前）に出す");
   mukaiPick = config => config.find(option => String(option.value).startsWith("chain:")).value;
-  chooser = () => 2; // 炭を載せたら、少し待ってください
+  chooser = line => line.id === "tofu_first" ? 1 : 0; // 2択化: 第1段は「炭の扱いを伝える」、第2段（元の id）で待つ（wait）を選ぶ
   const stamina = state.stamina;
   assert.deepEqual(plainOf(await perform()), { used: true, exerted: true });
   assert.equal(played.at(-1), "ch3_chain_tofu_1");
