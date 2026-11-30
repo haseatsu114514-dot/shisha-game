@@ -15,7 +15,14 @@ const server = http.createServer(async (req, res) => {
   const file = resolve(root, `.${pathname}`);
   const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
   if (!file.startsWith(root + sep) || !types[extname(file)]) { res.writeHead(404).end(); return; }
-  try { const body = await readFile(file); res.writeHead(200, { "Content-Type": types[extname(file)] }).end(body); }
+  try {
+    const body = await readFile(file);
+    // These tests exercise the shared stage via its test-only entry point.
+    const response = pathname === "/remake/index.html"
+      ? body.toString("utf8").replace("<html ", "<html data-source-stage-fixture ")
+      : body;
+    res.writeHead(200, { "Content-Type": types[extname(file)] }).end(response);
+  }
   catch { missing.add(pathname); res.writeHead(404).end(); }
 });
 await new Promise(r => server.listen(0, "127.0.0.1", r));
