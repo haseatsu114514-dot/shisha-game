@@ -220,7 +220,8 @@ export async function runHoles(cs) {
   const plane = el("div.foil-target-plane", [...ringEls, markers, holesLayer, cursor]);
   disc.append(foilSurface(), plane);
   const ringLabel = el("div.hr-ring");
-  const timeBar = el("i.hr-time-bar", [el("b")]);
+  const timeFill = el("b");
+  const timeBar = el("i.hr-time-bar", [timeFill]);
   const feedback = el("div.hr-feedback", { "aria-live": "polite", dataset: { test: "hole-feedback" } });
   const report = (text, kind, options) => {
     reactAudience(cs, kind);
@@ -303,7 +304,6 @@ export async function runHoles(cs) {
     if (press) return { offset: press.offset, resting: false };
     return needleOffset(t - sweepStart, h, slow);
   };
-  const needleAngle = (t) => targetAngle(state[ri], state[ri].aim) + needle(t).offset;
   const posOf = (a, r) => [Math.cos(a) * r, Math.sin(a) * r];
   const place = (node, a, r) => {
     const [x, y] = posOf(a, r);
@@ -317,8 +317,13 @@ export async function runHoles(cs) {
 
   let currentMarkers = [];
   let highlighted = null;
+  let lastHighlight = null;
   const highlightNext = () => {
-    const next = ringComplete() ? null : currentMarkers.find(entry => entry.k === state[ri].aim)?.node || null;
+    const done = ringComplete();
+    const key = `${ri}:${state[ri].aim}:${done}:${currentMarkers.length}`;
+    if (key === lastHighlight) return;
+    lastHighlight = key;
+    const next = done ? null : currentMarkers.find(entry => entry.k === state[ri].aim)?.node || null;
     if (next !== highlighted) {
       highlighted?.classList.remove("next");
       next?.classList.add("next");
@@ -326,15 +331,21 @@ export async function runHoles(cs) {
     }
     putProp(cursor, "hidden", ringComplete());
   };
+  let lastNeedle = null;
   const drawNeedle = (t) => {
-    const ring = state[ri], { resting } = needle(t);
-    place(cursor, needleAngle(t), ring.r);
-    putClass(cursor, "resting", resting);
+    const ring = state[ri], { offset, resting } = needle(t);
+    const angle = targetAngle(ring, ring.aim) + offset;
     const held = press ? Math.max(0, t - press.start) : 0;
-    putClass(cursor, "pressing", !!press);
     const pressed = press ? clamp(held / pressLimit(slow), 0, 1).toFixed(3) : "0";
-    if (cursor.style.getPropertyValue?.("--press") !== pressed) cursor.style.setProperty("--press", pressed);
     const depth = press ? pressDepth(held, slow) : "";
+    if (lastNeedle && lastNeedle.angle === angle && lastNeedle.radius === ring.r
+      && lastNeedle.resting === resting && lastNeedle.pressing === !!press
+      && lastNeedle.pressed === pressed && lastNeedle.depth === depth) return;
+    lastNeedle = { angle, radius: ring.r, resting, pressing: !!press, pressed, depth };
+    place(cursor, angle, ring.r);
+    putClass(cursor, "resting", resting);
+    putClass(cursor, "pressing", !!press);
+    if (cursor.style.getPropertyValue?.("--press") !== pressed) cursor.style.setProperty("--press", pressed);
     putData(cursor, "depth", depth);
     if (pressMeter) {
       if (punchBtn.style.getPropertyValue?.("--press") !== pressed) punchBtn.style.setProperty("--press", pressed);
@@ -345,6 +356,7 @@ export async function runHoles(cs) {
     markers.replaceChildren();
     currentMarkers = [];
     highlighted = null;
+    lastHighlight = null;
     state.forEach((ring, idx) => {
       ring.taken.forEach((tk, k) => {
         if (tk) return;
@@ -365,6 +377,7 @@ export async function runHoles(cs) {
       entry.node.remove?.();
       currentMarkers = currentMarkers.filter(item => item !== entry);
       if (highlighted === entry.node) highlighted = null;
+      lastHighlight = null;
     }
     putText(ringLabel, `${state[ri].label}（${state[ri].taken.filter(Boolean).length}/${state[ri].targets}）`);
     highlightNext();
@@ -375,16 +388,21 @@ export async function runHoles(cs) {
     place(h, a, r);
     holesLayer.append(h);
   };
+  let lastHud = null;
   const hud = () => {
     const ready = complete();
-    putProp(punchBtn, "disabled", finished || ringComplete());
-    if (nextBtn) putProp(nextBtn, "disabled", finished || !ringComplete() || nextRing() < 0);
+    const ringDone = ringComplete(), timeUp = previousElapsed + elapsed >= limit;
+    const key = `${finished}:${ready}:${ri}:${ringDone}:${timeUp}`;
+    if (key === lastHud) return;
+    lastHud = key;
+    putProp(punchBtn, "disabled", finished || ringDone);
+    if (nextBtn) putProp(nextBtn, "disabled", finished || !ringDone || nextRing() < 0);
     if (doneBtn) putProp(doneBtn, "disabled", finished || !ready);
     // 初めの一行は操作の案内（新しい配置では常設しない・CSL15）。完成などの知らせは出す。
-    putData(plan, "tone", ready || ringComplete() || previousElapsed + elapsed >= limit ? "notice" : "hint");
+    putData(plan, "tone", ready || ringDone || timeUp ? "notice" : "hint");
     putText(plan, ready ? renewal ? "選んだ配置が完成。結果へ" : "選んだ配置が完成。結果を確認しよう"
-      : ringComplete() ? renewal ? "リング完成。次のリングへ" : "リング完成。「次のリングへ」で残りの目印を開けよう"
-      : previousElapsed + elapsed >= limit ? "時間評価は終了。穴あけは続けられます"
+      : ringDone ? renewal ? "リング完成。次のリングへ" : "リング完成。「次のリングへ」で残りの目印を開けよう"
+      : timeUp ? "時間評価は終了。穴あけは続けられます"
       : "光る目印に針が重なったら、押し込んで刺す");
   };
 
@@ -500,9 +518,13 @@ export async function runHoles(cs) {
     hud();
   };
 
+  let lastTimeWidth = null;
   const drawTime = () => {
     // 時間の帯は 0.5% 刻みで書く（毎フレームの細かな書き換えを減らす。見た目は変わらない）
-    putStyle(timeBar.querySelector("b"), "width", `${Math.round(clamp(100 - ((previousElapsed + elapsed) / limit) * 100, 0, 100) * 2) / 2}%`);
+    const width = `${Math.round(clamp(100 - ((previousElapsed + elapsed) / limit) * 100, 0, 100) * 2) / 2}%`;
+    if (width === lastTimeWidth) return;
+    lastTimeWidth = width;
+    putStyle(timeFill, "width", width);
   };
   const loop = () => {
     raf = 0;
