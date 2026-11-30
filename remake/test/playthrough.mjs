@@ -65,6 +65,10 @@ await page.evaluate(() => { localStorage.clear(); window.__remake.vnTest.turbo =
 log("title OK");
 if (SHOTS) await page.screenshot({ path: `${SHOTS}/title.png` });
 await page.click('[data-test="title-new"]');
+// NEW GAME ハンドラは loadFirstChapter() の完了後に newGame() を呼ぶため、
+// click 直後は state がまだ null。生成を待ってから種を入れる（#35）。
+// timeout までに生成されなければ、製品側で生成が止まっている疑いとして失敗させる。
+await page.waitForFunction(() => window.__remake.state !== null, null, { timeout: 30000 });
 // 天気の種を固定（雨の日 = DAY2/7/10/13）。雨の日のマップ・バイトを必ず通す
 await page.evaluate(() => { const s = window.__remake.state; s.weatherSeed = 4; s.seed = 1; s.reel.seed = 1; });
 
