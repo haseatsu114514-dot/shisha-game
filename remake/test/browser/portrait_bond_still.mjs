@@ -1,4 +1,7 @@
-// 縦専用CGの区間で端末を回す。元の台詞・既読位置と横版のギャラリーを保つ。
+// 縦専用CGの区間で窓の向きを変える。元の台詞・既読位置と横版のギャラリーを保つ。
+// PC（細いポインター）では横長の窓でも縦画面が正（#4501）なので、最初から縦CGが出る。
+// 縦画面が止まるのは「横持ち＋粗いポインター」の端末だけ（looks/vertical.js）で、
+// この検査はタッチ無しのPC条件でその正を確かめる。
 import assert from "node:assert/strict";
 import { suite, baseURL } from "./support.mjs";
 
@@ -33,14 +36,17 @@ await suite("portrait-bond-still", async check => {
     await page.locator(`.vn-cg[data-portrait-cg="${cgId}"]`).waitFor({ state: "attached" });
     await page.locator(".vn-next.show").waitFor();
     assert.equal(await page.locator(".vn-cg.show").count(), 0);
-    assert.deepEqual(images, []);
-
-    await page.setViewportSize(tall);
+    // PCでは横長の窓でも縦画面が動き、縦CGが最初から出る（#4501）。
     const still = page.locator(".vt-cg.tall:not([hidden])");
     await still.waitFor();
     assert((await still.getAttribute("data-url")).endsWith(`/portrait/${cgId}.webp`));
+    assert(images.length > 0 && images.every(url => url.endsWith(`/portrait/${cgId}.webp`)));
+
+    await page.setViewportSize(tall);
+    await still.waitFor();
+    assert((await still.getAttribute("data-url")).endsWith(`/portrait/${cgId}.webp`));
     await page.setViewportSize(wide);
-    await still.waitFor({ state: "detached" });
+    await still.waitFor();
     assert.equal(await page.locator(".vn-cg.show").count(), 0);
 
     await page.setViewportSize(tall);
@@ -68,5 +74,5 @@ await suite("portrait-bond-still", async check => {
       [originalLine, originalLine + 1, originalLine + 2]);
     assert(!gallery.includes(cgId));
     assert(images.length > 0 && images.every(url => url.endsWith(`/portrait/${cgId}.webp`)));
-  }, { viewport: wide, isMobile: true, hasTouch: true, reducedMotion: "reduce", pageEntry: `${baseURL}?look=vertical` });
+  }, { viewport: wide, reducedMotion: "reduce", pageEntry: `${baseURL}?look=vertical` });
 });
