@@ -874,8 +874,7 @@ small.dc-sub { font-size: 20px; color: #f1e7d6; }
 }
 
 #rotate-hint > .portrait-required { display: none; }
-@media (pointer: coarse) { #rotate-hint .portrait-required small { display: none; } }
-@media (orientation: landscape) {
+@media (orientation: landscape) and (pointer: coarse) {
   :root[data-look="vertical"] body:not(:has(#boot.is-failed)) #rotate-hint { display: grid; }
   :root[data-look="vertical"] #rotate-hint > * { display: none; }
   :root[data-look="vertical"] #rotate-hint > .portrait-required { display: block; }

@@ -26,7 +26,7 @@ import { createMotionLayer } from "./vertical/motion-layer.js";
 
 import { createTournamentResultScene } from "./vertical/tournament-result.js";
 
-const PORTRAIT = "(orientation: portrait)";
+const PHONE_LANDSCAPE = "(orientation: landscape) and (pointer: coarse)";
 const DETECT_MS = 110;      // 場面の確認は 1 秒に 9 回ほど
 const SYNC_MS = 250;        // 変化の通知が無くても、この間隔で写し直す
 const HOLD_MS = 600;        // 短い場面転換の間は縦の覆いを保つ
@@ -34,7 +34,7 @@ const STUCK_MS = 6000;      // 何も写せない覆いがタップを待った�
 const COVER_MAX_MS = 20000; // 覆いの中身が変わらないまま続く上限
 let active = false, query = null, session = null;
 
-/** 様式「縦画面」の出し入れ（looks/index.js から呼ばれる）。縦持ちの間だけ外枠を動かす。 */
+/** 様式「縦画面」の出し入れ（looks/index.js から呼ばれる）。PCでは横長の窓でも縦の外枠を動かす。 */
 export async function setActive(on) {
   if (active === !!on) return;
   active = !!on;
@@ -46,7 +46,7 @@ export async function setActive(on) {
     return;
   }
   // 横持ちで起動しても、最初の回転前に縦表示の準備とエラー処理を済ませる。
-  const orientation = window.matchMedia(PORTRAIT);
+  const orientation = window.matchMedia(PHONE_LANDSCAPE);
   query = orientation;
   await withMinigameStyles("look-vertical", null, () => {
     if (query !== orientation) return;
@@ -57,7 +57,7 @@ export async function setActive(on) {
 }
 
 function syncOrientation() {
-  if (query.matches) session ??= start();
+  if (!query.matches) session ??= start();
   else {
     session?.stop();
     session = null;

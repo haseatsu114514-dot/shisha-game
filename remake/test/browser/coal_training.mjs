@@ -16,7 +16,14 @@ const server = http.createServer((req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
   const file = path.resolve(root, "." + (pathname.endsWith("/") ? pathname + "index.html" : pathname));
   if (!file.startsWith(root + path.sep) || !mime[path.extname(file)]) { res.writeHead(404).end(); return; }
-  try { res.writeHead(200, { "Content-Type": mime[path.extname(file)] }).end(fs.readFileSync(file)); }
+  try {
+    const body = fs.readFileSync(file);
+    // Exercise the legacy coal lesson on the same stage as the CI preview fixtures.
+    const response = pathname === "/remake/" || pathname === "/remake/index.html"
+      ? body.toString("utf8").replace("<html ", "<html data-source-stage-fixture ")
+      : body;
+    res.writeHead(200, { "Content-Type": mime[path.extname(file)] }).end(response);
+  }
   catch { missing.add(pathname); res.writeHead(404).end(); }
 });
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));

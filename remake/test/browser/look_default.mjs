@@ -46,8 +46,13 @@ await suite("look-default", async (check) => {
       assert.deepEqual([state.look, state.choice, state.saved.look, state.saved.lookVersion, state.saved.bgmVolume],
         ["vertical", "vertical", "vertical", 4, 0.2]);
     }
-    await page.locator("#rotate-hint .portrait-required").waitFor();
-    await page.setViewportSize({ width: 390, height: 844 });
+    const shell = page.locator('.vt-shell[data-scene="title"]');
+    await shell.waitFor();
+    const box = await shell.boundingBox();
+    assert(box.height > box.width);
+    assert.equal(await page.locator("#rotate-hint").isVisible(), false);
+    const viewport = await page.locator("#viewport").boundingBox();
+    assert(Math.abs(viewport.width - box.width) <= 1, "PCの本編も縦の外枠と同じ幅に収まる");
     await page.locator(t("vt-title-config")).click();
     await page.locator('.vt-shell[data-scene="sheet"]').waitFor();
     assert.equal(await page.locator(t("cfg-look")).count(), 0);

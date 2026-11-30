@@ -6,9 +6,9 @@
 import assert from "node:assert/strict";
 import { suite } from "./support.mjs";
 
-const FLOOR_PHOTOS = /\/img\/backgrounds\/bg_(?:shop|fookah_showroom)\.webp(?:[?#]|$)/;
-const SHOWROOM_PHOTO = /\/img\/backgrounds\/bg_fookah_showroom\.webp(?:[?#]|$)/; // 入口にだけ出る2Fの写真
-const FAILING_BG = /\/img\/backgrounds\/bg_eden_shop\.webp(?:[?#]|$)/; // 起動時の先読みに入っていない背景
+const FLOOR_PHOTOS = /\/img\/backgrounds\/(?:dot\/)?bg_(?:shop|fookah_showroom)\.webp(?:[?#]|$)/;
+const SHOWROOM_PHOTO = /\/img\/backgrounds\/(?:dot\/)?bg_fookah_showroom\.webp(?:[?#]|$)/; // 入口にだけ出る2Fの写真
+const FAILING_BG = /\/img\/backgrounds\/(?:dot\/)?bg_eden_shop\.webp(?:[?#]|$)/; // 起動時の先読みに入っていない背景
 
 async function setup(page, values = {}) {
   await page.evaluate(async values => {
