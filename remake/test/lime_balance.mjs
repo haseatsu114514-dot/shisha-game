@@ -81,6 +81,9 @@ function reset(overrides = {}) {
   for (const key of Object.keys(state)) delete state[key];
   Object.assign(state, { chapter: 1, phase: "daily", money: 30000, day: 1, slot: 0, flags: {}, limeRead: [], inbox: [], contacts: [], met: {}, story: {},
     lastBaitoDay: 99, lovers: [], loveLevel: {}, loverSince: {}, lastDate: {}, lovePts: {}, loverEventsSeen: [], finales: {}, levels: {}, owned: [] }, overrides);
+  // このシミュレーションの恋人は交際が続いている前提。現在の仕様ではデートの誘いは最初の節目
+  // （Lv1＝初めてのデート）を読んだ恋人にだけ届くので、読了済みにしておく（#4440 B-B15）
+  for (const id of state.lovers) if (!state.loverEventsSeen.includes(`lover_${id}_lv1`)) state.loverEventsSeen.push(`lover_${id}_lv1`);
   friendQueue = []; gains.length = 0;
 }
 /** その朝に届いた分を、読んだものとして受信箱へ積む（翌朝の判定に使う） */
