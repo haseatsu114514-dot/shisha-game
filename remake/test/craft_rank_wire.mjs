@@ -24,7 +24,7 @@ async function load(source, deps = {}) {
 const read = file => readFileSync(new URL(`../js/craft/${file}.js`, import.meta.url), 'utf8');
 const common = await load(read('common'));
 const rank = await load(read('rank-hud'));
-const { cumulativeRankScore, CUMULATIVE_FLOORS, cumulativeRankFloors } = await import('../js/craft/cumulative-rank.js');
+const { cumulativeRankScore, cumulativeRankMeasured, CUMULATIVE_FLOORS, cumulativeRankFloors } = await import('../js/craft/cumulative-rank.js');
 const cumulative = new vm.SyntheticModule(['cumulativeRankScore','cumulativeRankFloors'], function () {
   this.setExport('cumulativeRankScore', cumulativeRankScore);
   this.setExport('cumulativeRankFloors', cumulativeRankFloors);
@@ -103,6 +103,28 @@ test('one cup earns points from D, including a partial steam, and keeps its grad
   assert.equal(cs.rank, 'S');
   assert.equal(score.finalize(cs).rankScore, seen.at(-1));
   assert.equal(cumulativeRankScore({ ...cs, rankSteps: ['heat'] }, {}), 27.6);
+});
+
+test('cumulative rank stays unmeasured until the first scored action (#4559)', () => {
+  const steps = ['setup','mix','holes','heat','steam','pull','care1','care2'];
+  const cs = { chapter: 2, rankSteps: steps, careHistory: [] };
+  assert.equal(cumulativeRankScore(cs, {}), 0);
+  assert.equal(cumulativeRankMeasured(cs), false, 'score 0 before any action is not a D yet');
+  assert.equal(cumulativeRankMeasured(cs, { step: 'holes', score: 100, progress: 0 }), false);
+  assert.equal(cumulativeRankMeasured(cs, { step: 'holes', score: 100, progress: .25 }), true, 'a step in progress counts once it moves');
+  assert.equal(cumulativeRankMeasured(cs, { step: 'shisha', score: 0, progress: .5, pull: { score: 90 } }), true);
+  cs.mixInfo = { regOk: true }; cs.pack = 'normal';
+  assert.equal(cumulativeRankMeasured(cs), false, 'choosing the mix and pack is not scored');
+  cs.waterResult = { score: 100 };
+  assert.equal(cumulativeRankMeasured(cs), true, 'measured water is the first scored action');
+  const heatOnly = { rankSteps: ['heat'] };
+  assert.equal(cumulativeRankMeasured(heatOnly), false);
+  heatOnly.heatLive = { score: 40 };
+  assert.equal(cumulativeRankMeasured(heatOnly), true);
+  const skipped = { rankSteps: steps, holes: { skipped: true, score: 0 }, careHistory: [] };
+  assert.equal(cumulativeRankMeasured(skipped), false, 'a skipped foil step is not scored');
+  skipped.steamLive = { progress: 0, hits: 1 };
+  assert.equal(cumulativeRankMeasured(skipped), true, 'surviving the steam step is being scored');
 });
 
 test('misses can demote a cup mid-step and recovery is earned once', () => {

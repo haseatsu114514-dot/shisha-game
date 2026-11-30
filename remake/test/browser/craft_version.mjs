@@ -121,7 +121,7 @@ await suite("craft-version", async (check) => {
     await page.evaluate(() => window.tutorialRun);
     assert.equal(await page.evaluate(() => window.__remake.state.flags._tutorial_done), true);
     const s = await seen(page);
-    assert.equal(s.grades[0], "D");
+    assert.equal(s.grades[0], "unavailable", "#4559: 最初の採点まではランク無し（未計測）");
     assert(s.grades.some(grade => grade !== "unavailable"));
     assert.equal(s.attack, false);
     assert.deepEqual(s.attackResults, [], "レッスンに攻めの帯は出さない");

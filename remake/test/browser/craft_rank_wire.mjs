@@ -69,8 +69,9 @@ await suite('craft-rank-wire', async check => {
     assert.equal(await page.locator('.craft-rank').count(), 1);
     assert.equal(await page.locator('.bench-mode').count(), 1);
     await assertFits(page, '.bench-mode');
-    assert.equal(await page.locator('.craft-rank').getAttribute('data-grade'), 'D');
-    assert.equal(await page.locator('.craft-rank-meter').isHidden(), false);
+    // #4559: 採点される操作がまだ無い開始直後はランク無し（未計測）で、ゲージも出ない
+    assert.equal(await page.locator('.craft-rank').getAttribute('data-grade'), 'unavailable');
+    assert.equal(await page.locator('.craft-rank-meter').isHidden(), true);
     await page.evaluate(() => { T.session.craftTest.auto = 'good'; window.heatRun = T.heat.runHeat(T.cs); });
     await page.evaluate(() => window.heatRun);
     assert.equal(await page.locator('.craft-rank').getAttribute('data-grade'), 'C');

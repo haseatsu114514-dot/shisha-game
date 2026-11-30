@@ -20,6 +20,33 @@ function coalRankLoss(heat) {
   }, 0);
 }
 
+/**
+ * 採点される操作が1つでも済んでいるか（#4559）。
+ * cumulativeRankScore が実際に点として数える入力だけを見る。何も採点されていない
+ * 間はスコア0でもランクは付かない（開始直後に D と出るのを防ぐ）。
+ */
+export function cumulativeRankMeasured(cs, live = null) {
+  const steps = new Set(cs.rankSteps);
+  if (steps.has("setup")) steps.add("water");
+  const finite = value => Number.isFinite(value);
+  if (steps.has("water") && finite((cs.waterRankPreview ?? cs.waterResult)?.score)) return true;
+  if (steps.has("holes") && finite(cs.holes?.score) && !cs.holes?.skipped && usesFoil(cs)) return true;
+  if (steps.has("heat") && finite((cs.heatLive ?? cs.heat)?.score)) return true;
+  if (steps.has("steam") && (finite(cs.steam?.score) || !!cs.steamLive)) return true;
+  if (steps.has("pull") && ((cs.pullDone && finite(cs.pull?.score)) || cs.pullRankLive?.pulls != null
+    || finite(cs.pullRankLive?.extra))) return true;
+  for (const [index, key] of ["care1", "care2"].entries()) {
+    if (!steps.has(key)) continue;
+    if (finite(cs.careHistory?.[index]?.score)) return true;
+    if (key === `care${cs.careRound}` && cs.arcade?.parts?.[key] !== undefined && finite(cs.care?.score)) return true;
+  }
+  if (live && live.progress > 0) {
+    const key = live.step === "shisha" ? "pull" : live.step;
+    if (steps.has(key)) return true;
+  }
+  return false;
+}
+
 export function cumulativeRankScore(cs, flavors, live = null) {
   const steps = new Set(cs.rankSteps);
   if (steps.has("setup")) steps.add("water");
