@@ -2,7 +2,7 @@ import { characterArtStem, characterPortraitStyle } from "../core/portrait-resol
 // 心得の盤の画面（SPEC 第2版 6.2、ADDENDUM-BOARD-LAYOUT）。盤の最終デザインは #2129（ネオンのラウンジ・SBD79〜90。2026-11-02 オーナー確定）。
 // 盤の面・札・台座・結界・顔は #2129 を正とし、作り直さない。外枠（見出し・タブ・凡例）の紙の色は DUI17。画像が読めない時だけ図形で描く。
 // 盤は能力ごとに3枚（上の札で入れ替え）。道は SVG、マスは HTML のボタン（キーボード・タッチで押せる）。
-// 参拝の場所か導入後の日常メニューから開くと灯せる。
+// 参拝の場所から開くと灯せる。
 import { el, sleep } from "../core/util.js";
 import { layers, modal, gainCard } from "../core/ui.js";
 import { SE, createGrowthBoardAudio } from "../core/audio.js";
@@ -72,7 +72,7 @@ function portraitEyes(who, style) {
   return f?.eye && f.unit ? [f.eye[0], f.eye[1], f.unit * BOARD_FACE_PER_UNIT] : null;
 }
 /** 札の顔の画像。今の画風で測った人はその画風の顔、ほかは現行の顔 */
-function boardFaceUrl(who, style = portraitStyle()) {
+export function boardFaceUrl(who, style = portraitStyle()) {
   if (!BOARD_FACES.has(who)) return null;
   style = characterPortraitStyle(who, style);
   const stem = characterArtStem(who);
@@ -133,8 +133,9 @@ let current = null;
 export const boardControl = () => current?.control || null;
 
 /** 盤を開き、閉じるまで待つ。onExit は確定内容と同じ保存境界で呼ぶ。戻り値=確定したマス。 */
-export function openBoard({ place = null, onExit = null, lessonVisit = null } = {}) {
+export function openBoard({ place = null, onExit = null } = {}) {
   if (current) return current.done;
+  if (!Object.hasOwn(PLACE_JA, place)) place = null;
   // 閉じたら焦点を返す所（MENU のボタンなど。#1801 U4）
   const opener = document.activeElement;
   const owner = state, original = ensureGrowth();
@@ -309,7 +310,6 @@ export function openBoard({ place = null, onExit = null, lessonVisit = null } = 
       (() => {
         const full = rebuilding ? "組み直し中（確定まで保存内容は変わらない）"
           : canRespec(original, owner) ? "組み直しは最初の自由行動または日付変更まで"
-          : place === "menu" ? "メニューから火種を灯せる。時間は進まない。"
           : canLight ? `${PLACE_JA[place] || "静かな場所"}で内省している（時間は進まない）` : "見るだけ。観音堂などで内省すると灯せる。";
         const short = rebuilding ? "組み直し中" : canRespec(original, owner) ? "組み直せる" : canLight ? "灯せる" : "見るだけ";
         return el("p.gb-place", { dataset: { test: "board-place" }, title: full }, [
@@ -641,6 +641,7 @@ export function openBoard({ place = null, onExit = null, lessonVisit = null } = 
       skillArt || portrait || (node.kind === "lesson" ? lessonFace(node, st) : null),
       portrait && node.kind === "lesson" && !lessonKnown(node, g) ? el("b.gb-art-mystery", { text: "?" }) : null,
     ]);
+    artIcon?.addEventListener("error", () => { artIcon.remove(); art.classList.remove("has-icon"); });
     lines.push(art, el("h3.gb-p-title", { text: nodeTitle(node, shown) }));
     if (node.kind === "stat") {
       const perk = perkOf(node);
@@ -686,26 +687,12 @@ export function openBoard({ place = null, onExit = null, lessonVisit = null } = 
       // 今までの「錠：♥4/5」「火種いらず。道が届けば灯せる」の文は、この図の中に入れた
       lines.push(lessonFlow(node, st, v));
     }
-    const canGuide = lessonVisit && node.kind === "lesson" && lessonKnown(node, g) && !lessonLearned(node.id);
-    const visit = canGuide ? lessonVisit(node.who) : null;
-    if (canGuide) {
-      const afterEvent = { master_hookah: "世界大会の結果発表のあと、会場で相談できる。", dr_charcoal: "勝負のあと、博士と一台を作る場面で相談できる。" }[node.who];
-      const text = visit ? visit.why ? `${visit.name}。${visit.why}。` : `相談先は${visit.name}。`
-        : afterEvent || "今いる地域の地図に、相談できる場所が出ていない。";
-      lines.push(el("p.gb-p-next", { text, dataset: { test: "board-lesson-visit" } }));
-    }
     if (g.target === node.id && st !== "unlocked") lines.push(el("p.gb-p-target", { dataset: { test: "board-target-line" }, text: targetText(node.id, v) }));
     // 支払い・今の状態の一行は、ボタンと同じ下端の枠に入れる（#3987。スマホ横では枠ごとパネル下端に残し、説明だけを送る。
     // 844×390 で「白火1で払う」が固定のボタンの後ろに隠れていた）。PC は枠が display: contents で、今までと同じ並び
     const stateLine = el(`p.gb-p-state.s-${st}`, { text: stateText(node, st, v) });
     const actions = [];
     if (canLight && st === "available") actions.push(el("button.btn.primary.gb-light", { text: node.kind === "gate" ? `はめる（${payText(paymentFor(node, v.hidane, v.ctx))}）` : node.cost ? `灯す（火種${node.cost}）` : "教わる", dataset: { test: "board-light" }, onclick: () => light(node.id) }));
-    if (visit && !visit.why && (st === "unlocked" || st === "pending")) {
-      actions.push(el("button.btn.gb-aim", { text: "地図で場所を確認", dataset: { test: "board-lesson-map" }, onclick: async () => {
-        await close();
-        if (finishing && state === owner && owner.growth.nodes.includes(node.id)) visit.focus();
-      } }));
-    }
     if (st === "pending") actions.push(el("button.btn.gb-undo", { text: "やめる", dataset: { test: "board-undo" }, onclick: () => unlight(node.id) }));
     if (!g.nodes.includes(node.id) && st !== "pending") {
       actions.push(el("button.btn.gb-aim", { text: g.target === node.id ? "目標をやめる" : "目標にする", dataset: { test: "board-target" }, onclick: () => toggleTarget(node.id) }));

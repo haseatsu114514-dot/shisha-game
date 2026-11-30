@@ -689,6 +689,10 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vb-lv { flex: none; display: flex; align-items: baseline; gap: calc(0.3 * var(--u)); height: calc(2.6 * var(--u)); padding: 0 calc(0.8 * var(--u)); border-radius: calc(2 * var(--u)); color: var(--deep); background: var(--acc); line-height: calc(2.6 * var(--u)); }
 .vb-lv small { font-size: calc(1 * var(--u)); font-weight: 700; } .vb-lv b { font-size: calc(1.5 * var(--u)); }
 .vb-wallet { margin-left: auto; flex: none; display: flex; align-items: center; gap: calc(0.35 * var(--u)); height: calc(3.6 * var(--u)); padding: 0 calc(0.8 * var(--u)) 0 calc(0.4 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff33; border-radius: calc(2 * var(--u)); background: #120c1dbf; box-shadow: 0 calc(0.4 * var(--u)) calc(1 * var(--u)) #0006, inset 0 calc(0.1 * var(--u)) 0 #ffffff29; }
+.vb img:not([data-ready]), .vb img[data-ready] + .vb-image-fallback { display: none; }
+.vb-image-fallback { position: relative; font-weight: 800; line-height: 1; }
+.vb-node > .vb-image-fallback, .vb-art > .vb-image-fallback { font-size: calc(2.3 * var(--u)); }
+.vb-fire > .vb-image-fallback { width: calc(2 * var(--u)); text-align: center; color: var(--fire); }
 .vb-fire { display: flex; align-items: center; gap: calc(0.15 * var(--u)); font-variant-numeric: tabular-nums; }
 .vb-fire img { width: calc(2 * var(--u)); height: calc(2 * var(--u)); object-fit: contain; filter: drop-shadow(0 0 calc(0.4 * var(--u)) #ffe9b866); } .vb-fire b { min-width: calc(0.9 * var(--u)); font-size: calc(1.5 * var(--u)); line-height: 1; }
 .vb-fire.zero { opacity: 0.34; } .vb-fire.zero img { filter: grayscale(1) brightness(0.6); }

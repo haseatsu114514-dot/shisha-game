@@ -195,12 +195,12 @@ await suite("daily-menu", async (check) => {
     await assertLayout(page, "pc-growth");
     await page.screenshot({ path: path.join(out, "daily-menu-pc-growth-status.png") });
     const before = await progress(page);
-    await page.locator(t("menu-board")).click();
-    await page.locator(`${t("growth-board")}[data-mode="light"][data-art]`).waitFor();
-    await page.locator(t("board-close")).click();
-    await page.locator(t("growth-board")).waitFor({ state: "detached" });
-    assert.equal(await page.locator(".dmenu").count(), 0);
-    assert.equal(await progress(page), before, "looking at the board from MENU spends nothing");
+    assert.equal(await page.locator(t("menu-board")).count(), 0);
+    await page.locator(t("menu-board-body")).click();
+    assert.equal(await page.locator(t("growth-board")).count(), 0);
+    await page.locator(t("menu-close")).click();
+    await page.locator(".dmenu").waitFor({ state: "detached" });
+    assert.equal(await progress(page), before, "Checking growth in MENU spends nothing");
   });
 
   await check("pc-system-save-and-guard", async (page) => {
@@ -275,5 +275,5 @@ await suite("daily-menu", async (check) => {
       await page.locator(".dmenu").waitFor({ state: "detached" });
     }, { viewport: portrait, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
   }
-// 盤は自分で開いて操作する検査がある（メニューから灯せる盤は growth_ack の自動「決定」の対象にしない）
+// 成長画面の操作はこの検査で行う
 }, { acknowledgeGrowth: false });

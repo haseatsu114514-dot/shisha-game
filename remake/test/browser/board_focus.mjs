@@ -1,7 +1,7 @@
 // 心得の盤のキーボード操作（#1801 U4）と「同じ効果」の一文（#1801 U2）。
 // MENU から開いた盤は aria-modal の窓で、焦点が盤の中へ移り、Tab・Shift+Tab は盤の中だけを回る。
 // 描き直し（盤の切替・横棒・倍率・灯す・取り消す・結界が解けた後の描き直し・確認の「戻る」）でも焦点は盤の外へ落ちず、
-// 閉じると開く前の MENU のボタンへ戻る。K13「声援」は ✦「弾消しで回復」と同じ効き目なので、持っていれば「重ねても増えない」と出す。
+// 閉じると開く前に焦点があった所に戻る。K13「声援」は ✦「弾消しで回復」と同じ効き目なので、持っていれば「重ねても増えない」と出す。
 // PC（1280×720）とスマホ横（844×390・タッチ）。
 import assert from "node:assert/strict";
 import { suite } from "./support.mjs";
@@ -47,14 +47,10 @@ async function expectFocus(page, test, label) {
 await suite("board-focus", async (check) => {
   for (const touch of [false, true]) {
     const label = touch ? "touch" : "desktop";
-    await check(`${label}-menu-board-keyboard`, async (page) => {
+    await check(`${label}-board-keyboard`, async (page) => {
       await setup(page, { nodes: ["mental"] });
-      // MENU をキーボードで開き、ステータスの「心得の盤」を選ぶ（MENU は閉じてから盤が開く）
       await page.locator(t("hud-menu")).focus();
-      await page.keyboard.press("Enter");
-      await page.locator(t("menu-board")).waitFor();
-      await page.locator(t("menu-board")).focus();
-      await page.keyboard.press("Enter");
+      await page.evaluate(() => { void window.F.growth.openGrowthBoard(); });
       const board = page.locator(`${t("growth-board")}[data-mode="view"][data-art]`);
       await board.waitFor();
       assert.equal(await board.getAttribute("role"), "dialog");
@@ -113,10 +109,10 @@ await suite("board-focus", async (check) => {
       assert.match(await page.locator(t("board-preview")).innerText(), /火種6/, "K13 keeps its fire cost (7→6 in v16, SBD157)");
       await page.screenshot({ path: shot(`${label}-overlap`) });
 
-      // 閉じる（Escape）: 開く前の MENU のボタンへ戻る
+      // 閉じる（Escape）: 開く前に焦点があった所に戻る
       await page.keyboard.press("Escape");
       await page.locator(t("growth-board")).waitFor({ state: "detached" });
-      assert.equal((await focused(page)).test, "hud-menu", "Closing returns focus to the MENU button");
+      assert.equal((await focused(page)).test, "hud-menu", "Closing returns focus to the focused button");
     }, touch ? { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } : {});
 
     await check(`${label}-light-redraws-keep-focus`, async (page) => {
@@ -154,7 +150,7 @@ await suite("board-focus", async (check) => {
       assert.equal(await page.locator('.gb-node[data-status="pending"]').count(), 0);
       await expectFocus(page, null, "Resetting keeps focus in the board");
       await page.screenshot({ path: shot(`${label}-light`) });
-      // ×で閉じる: 開く前の MENU のボタンへ戻る
+      // ×で閉じる: 開く前に焦点があった所に戻る
       await page.locator(t("board-close")).focus();
       await page.keyboard.press("Enter");
       await page.evaluate(() => window.F.done);

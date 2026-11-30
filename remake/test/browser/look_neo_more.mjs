@@ -111,7 +111,7 @@ const press = (page, locator) => (page.__touch ? locator.tap() : locator.click()
 const setLook = (page, look) => page.evaluate(async (look) => (await import("./js/core/look.js")).setLook(look), look);
 
 /** 火種を持った状態で、灯せる盤（静かな場所での内省）を開く。はじめての案内は既定で切ってある（support.mjs）。 */
-async function openBoard(page, { hidane = { any: 3, body: 2, sense: 1, wisdom: 0 }, place = "home", tutorial = false } = {}) {
+async function openBoard(page, { hidane = { any: 3, body: 2, sense: 1, wisdom: 0 }, place = "kannon", tutorial = false } = {}) {
   await page.evaluate(async ({ hidane, place, tutorial }) => {
     // はじめての案内は検査の共通の準備（support.mjs）が切っている。案内を見る検査だけ、開く前に戻す。
     if (tutorial) localStorage.removeItem("suien_board_tutorial");

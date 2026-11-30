@@ -982,14 +982,22 @@ await suite("look_vertical", async (check) => {
     await page.locator(".vb .vb-node").first().waitFor({ state: "attached" });
     assert.equal(await page.locator("#fx > .gboard").count(), 1, "the game's board stays open behind the shell");
     assert.equal(await page.locator(".vb-tab").count(), 3);
+    for (const selector of [".vb-fire img", ".vb-node[data-id=B1] .vb-ico", ".vb-art img"]) {
+      const icons = page.locator(selector);
+      assert(await icons.count(), selector);
+      for (const icon of await icons.all()) {
+        await icon.waitFor({ state: "visible" });
+        assert(await icon.evaluate(img => img.naturalWidth > 0), selector);
+      }
+    }
     await assertFits(page, "board");
     await assertPadHome(page, "board", home);
     const nodes = () => page.evaluate(() => JSON.parse(JSON.stringify(window.__remake?.state?.growth?.nodes || [])));
     const litBefore = await nodes();
     const cursor = () => page.evaluate(() => document.querySelector('.vb-node[aria-pressed="true"]')?.dataset.id || "");
     // 盤の札の数と火種は本編の盤と同じ
-    const wallet = await page.evaluate(() => document.querySelector('[data-test="vt-board-wallet"]').textContent.replace(/\s+/g, ""));
-    assert.match(wallet, /^3/, `the wallet shows the white fire ${wallet}`);
+    const wallet = await page.locator(".vb-fire b").allTextContents();
+    assert.deepEqual(wallet, ["3", "0", "0", "0"], "the wallet shows three white fire");
     // 丸ボタン: カーソルのマス（紋のすぐ上・今灯せる）を灯す（仮置き）。本編の盤にも仮置きが入る
     await page.waitForFunction(() => /灯す|はめる|教わる/.test(document.querySelector('[data-test="vt-a"]')?.textContent || ""));
     const first = await cursor();
