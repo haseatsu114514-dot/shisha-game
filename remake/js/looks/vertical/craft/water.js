@@ -96,7 +96,7 @@ export const waterView = {
     const pour = round("vtc-hold.vtc-w-pour", "pour", "注ぐ（長押し）", POUR_SVG, "注ぐ");
     const ok = el("button.vtc-ok.vtc-w-ok", { type: "button", "aria-label": "この水量で進む", dataset: { key: "ok", test: "vt-water-ok" } }, [el("span.vtc-ok-t", { text: "決定" })]);
     const ctrl = el("div.vtc-water-ctrl", [drain, pour, ok]);
-    let panel = null, sig = "";
+    let panel = null, liveStep = null, liveMeter = null, sig = "";
     const liveOf = (key) => panel?.querySelector(LIVE[key]) || null;
     // 作業台の支度中（本編の作業台が inert）は押せない
     const usable = (key) => { const live = liveOf(key); return live && !live.disabled && !live.closest("[inert]") ? live : null; };
@@ -111,12 +111,11 @@ export const waterView = {
       spill: q(".vtc-w-spill"), fxClip: q(".vtc-w-fxclip"), band: q(".vtc-w-band"), guide: q(".vtc-w-guide"), mark: q(".vtc-w-mark"),
       bubEls: [...bottle.querySelectorAll(".vtc-w-bubbles circle")], dropEls: [...bottle.querySelectorAll(".vtc-w-drops circle")] };
     const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    let raf = 0, last = 0;
+    let raf = 0, last = 0, lastFlow = null, lastHot = null, lastRotation = null, deepOffsetSet = false;
     /** 本編の今の水量（0〜1）と、注いでいる・こぼしているか。 */
     function readLive() {
-      const meter = panel?.querySelector('[data-test="water-meter"]');
-      const level = Math.max(0, Math.min(1, Number(meter?.getAttribute("aria-valuenow")) / 100 || 0));
-      const reading = panel?.querySelector('[data-test="water-step"]')?.dataset;
+      const level = Math.max(0, Math.min(1, Number(liveMeter?.getAttribute("aria-valuenow")) / 100 || 0));
+      const reading = liveStep?.dataset;
       return { level, flow: reading?.flow || "stopped", zone: level <= 0 ? "empty" : reading?.zone,
         tilt: (Number(reading?.tilt) || 0) / 100, spilled: Number(reading?.spilled) || 0 };
     }
@@ -134,9 +133,13 @@ export const waterView = {
       const match = live.zone === "precise" ? "。理想の水位" : live.zone === "ideal" ? "。目安の範囲" : "";
       const label = `ボトルの水量 ${Math.round(live.level * 100)}%${match}${lossText ? "。" + lossText : ""}`;
       if (pic.getAttribute("aria-label") !== label) pic.setAttribute("aria-label", label);
-      pic.classList.toggle("pouring", live.flow === "pour");
-      pic.classList.toggle("draining", live.flow === "drain");
-      ok.classList.toggle("hot", live.zone === "precise" || live.zone === "ideal");
+      if (live.flow !== lastFlow) {
+        pic.classList.toggle("pouring", live.flow === "pour");
+        pic.classList.toggle("draining", live.flow === "drain");
+        lastFlow = live.flow;
+      }
+      const hot = live.zone === "precise" || live.zone === "ideal";
+      if (hot !== lastHot) { ok.classList.toggle("hot", hot); lastHot = hot; }
       step(dt, now, live);
     }
     function step(dt, now, { level: wl, flow, tilt }) {
@@ -183,8 +186,11 @@ export const waterView = {
       // 描く: 傾けたボトルの絵と切り抜き、水面、目安の線
       S.glass.style.transform = `rotate(${ang.toFixed(2)}deg)`;
       const rotation = `rotate(${ang.toFixed(2)} ${BOTTLE.pivot[0]} ${BOTTLE.pivot[1]})`;
-      S.clip.setAttribute("transform", rotation);
-      S.guide.setAttribute("transform", rotation);
+      if (rotation !== lastRotation) {
+        S.clip.setAttribute("transform", rotation);
+        S.guide.setAttribute("transform", rotation);
+        lastRotation = rotation;
+      }
       const y = (i) => level + S.slope * (i * DX - axisX) + S.h[i];
       let top = `M${-DX} ${y(0).toFixed(1)} L0 ${y(0).toFixed(1)}`;
       for (let i = 1; i < N; i++) { const xm = (i - 0.5) * DX, ym = (y(i - 1) + y(i)) / 2; top += ` Q${((i - 1) * DX).toFixed(1)} ${y(i - 1).toFixed(1)} ${xm.toFixed(1)} ${ym.toFixed(1)}`; }
@@ -192,7 +198,7 @@ export const waterView = {
       const shown = wl > 0;
       S.body.setAttribute("d", shown ? `${top} V${BOTTLE.h + 260} H${-DX} Z` : "");
       S.deep.setAttribute("d", shown ? `${top} V${BOTTLE.h + 260} H${-DX} Z` : "");
-      S.deep.setAttribute("transform", "translate(0 18)");
+      if (!deepOffsetSet) { S.deep.setAttribute("transform", "translate(0 18)"); deepOffsetSet = true; }
       S.surf.setAttribute("d", shown ? top : "");
       S.level.setAttribute("d", shown ? `M0 ${level}H${BOTTLE.w}` : "");
       // 水流（上が少し太く、下へ細る。わずかに揺れる）
@@ -232,6 +238,10 @@ export const waterView = {
       coach: () => "外の帯が目安。内側の細い帯が理想だ",
       thermo: () => null, // 試作の水入れは温度計を出さない（加熱前の帯は配合・詰め方で見る）
       sync(livePanel, bench) {
+        if (panel !== livePanel || !liveStep?.isConnected) {
+          liveStep = livePanel?.querySelector('[data-test="water-step"]') || null;
+          liveMeter = livePanel?.querySelector('[data-test="water-meter"]') || null;
+        }
         panel = livePanel;
         // 説明の間は、説明が指すボタンを押せる形で見せる（本編のボタンが無い・止まっているので、押しても何も起きない）
         const explaining = !!bench?.querySelector(".bench-guide")?.open;
