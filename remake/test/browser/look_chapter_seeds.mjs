@@ -13,7 +13,8 @@ export async function seedChapterTwoDaily(page) {
     const value = core.newGame();
     Object.assign(value, { chapter: 2, phase: "daily", day: 15, slot: 2, money: 36000, stamina: 100, weatherSeed: 7, lastBaitoDay: 15 });
     value.flags = { _kuraudo_trpg_introduced: true, _ch1_cleared: true, _ch2_day1: { startDay: 15, stage: "complete", titleSeen: true },
-      _ch2_city_visit_c_station: true, _lime_tut: 1, _lime_opened: true, _hiyori_meeting_done: true, _hiyori_message_delivered: true };
+      _ch2_city_visit_c_station: true, _lime_tut: 1, _lime_opened: true, _vertical_map_tutorial_done: true,
+      _hiyori_meeting_done: true, _hiyori_message_delivered: true };
     value.stats = { technique: 31, sense: 31, guts: 31, charm: 31, insight: 31 };
     value.met = { hajime: true, sumi: true, naru: true, adam: true, minto: true, tsumugi: true, ageha: true, kumicho: true, kuraudo: true, volk: true };
     value.contacts = ["sumi", "naru"];
@@ -56,7 +57,7 @@ export async function seedChapterFive(page) {
     const value = core.newGame();
     Object.assign(value, { chapter: 5, day: 51, slot: 0, phase: "daily", money: 50000, stamina: 100, weatherSeed: 5, lovers: [], contacts: ["sumi"] });
     value.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
-      _ch2_preparation_started: true, _ch2_region: "home", _lime_opened: true, _lime_tut: 1,
+      _ch2_preparation_started: true, _ch2_region: "home", _lime_opened: true, _lime_tut: 1, _vertical_map_tutorial_done: true,
       _ch5: { startDay: 51, stage: 2, part: "free", titleSeen: true, read: { ch5_bridge_after_return: true, ch5_opening: true }, scheduleDecision: null,
         aftermath: 0, finale: 0, finaleScenes: null, won: null, secondCup: null },
       _ch5_match_scheduled: false, _ch5_match_started: false, _ch5_after_party: true, _ch5_region_started: true };

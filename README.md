@@ -8,8 +8,9 @@
 公式プロモーションサイトは `promo/`（`promo/README.md`。公開先は GitHub Pages の `/promo/`）。
 AI向けの入口は `AGENTS.md`（Claude Code は `CLAUDE.md`）、資料の地図は `docs/current_documentation_guide.md` です。
 
-ローカルで遊ぶ: `python3 remake/tools/serve_preview.py --port 8123` →
-`http://127.0.0.1:8123/remake/`（詳細は `remake/README.md`）。
+本編は縦画面「煙の舞台」を採用しています。ローカルで遊ぶときは `python3 remake/tools/serve_preview.py --port 8123` を実行し、スマホの縦持ちかPCの縦長ウィンドウで開いてください。[ローカルの本編](http://127.0.0.1:8123/remake/) · [起動手順](remake/README.md)
+
+既存のPlaywright回帰テストを実行する場合は、テスト用サーバーの起動手順を参照してください。[ブラウザ回帰検証](docs/tools/remake_browser_checks.md)
 
 ## ブラウザ版のセーブと配布
 

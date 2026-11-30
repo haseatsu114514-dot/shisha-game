@@ -54,7 +54,7 @@ await suite('craft-rank-wire', async check => {
       T.bench = T.session.openBench(T.cs, { steps: CRAFT_STEPS });
       while (!T.bench.root.isConnected) await new Promise(requestAnimationFrame);
       await T.bench.ready;
-      T.session.stepPanel('heat', '炭焼き', '黒い面が消えて全面が赤くなった炭を、タップして取り上げる');
+      T.session.stepPanel('heat', '炭焼き', '取り頃の合図で縁が光った炭をタップして取り上げる');
     });
     // どの工程が今でも（いちばん長い名前でも）、残りの工程が全部見えること
     {
@@ -63,7 +63,7 @@ await suite('craft-rank-wire', async check => {
         await page.evaluate(({ step, label }) => T.session.stepPanel(step, label, label), { step, label });
         await assertHeaderControls(page, step === 'heat');
       }
-      await page.evaluate(() => T.session.stepPanel('heat', '炭焼き', '黒い面が消えて全面が赤くなった炭を、タップして取り上げる'));
+      await page.evaluate(() => T.session.stepPanel('heat', '炭焼き', '取り頃の合図で縁が光った炭をタップして取り上げる'));
     }
     assert.equal(await page.locator('body.game-ds').count(), 0);
     assert.equal(await page.locator('.craft-rank').count(), 1);

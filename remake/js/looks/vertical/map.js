@@ -1,18 +1,23 @@
 // 縦画面「煙の舞台」: 日常の地図。本編の地図（daily/map.js の .map と .spot-pin）を読み、縦の絵に街を大きく映して、
 // 選んだ店が画面の真ん中へ来るように動かす（試作 VPL06・VPL10）。左右キー・点・札を払う＝地図の左から右の順に隣の店へ、
-// 上＝現在地より上の最寄りの店、下＝行き先の一覧。丸ボタンは全体で拡大、寄った地図でその店へ行く。
+// 上下＝その方向にある店（横ずれが小さい店を優先）、下に店が無いときは一覧を開く。
 // （本編は1回目で選び、選んでいるピンをもう一度押すと行く）。行けるかどうか・料金・体力の判定は本編のまま。
 import { el } from "../../core/util.js";
-import { state } from "../../core/state.js";
+import { state, timeOfDay } from "../../core/state.js";
+import { bgUrl } from "../../core/data.js";
 import { SE } from "../../core/audio.js";
 import { gaugeInfo, growthEnabled, growthView } from "../../core/growth.js";
 import { icon, escapeHtml, textOf, shown, liveBackground, cssUrl } from "./frame.js";
 import { readHud } from "./hud.js";
+import { regionSpots } from "./map-places.js";
+import { createMapTutorial } from "./map-tutorial.js";
 
 const ACC = "#c3b0ff";
 let spotsModule = null;
 import("../../daily/spots.js").then((module) => { spotsModule = module; }).catch(() => {});
 const spotDef = (id) => { try { return spotsModule?.spotById(id) || null; } catch { return null; } };
+const MAP_ASPECT = 16 / 9;
+const CROSS_AXIS_WEIGHT = 2.5;
 
 const liveMap = () => document.querySelector("#screen > .map:not(.done)");
 const livePin = (id, map = liveMap()) => map?.querySelector(`.map-pins > .spot-pin[data-spot="${CSS.escape(id)}"]`);
@@ -43,6 +48,17 @@ function readPins(source) {
     const name = textOf(pin.querySelector(".sub-label"));
     const def = spotDef(pin.dataset.spot);
     const badge = pin.querySelector(".evt-badge");
+    // 在店データの owner はその場所の常駐人物。店のピンに限って未対面の店側の呼称を使う。
+    const shop = pin.matches(".pin-rival, .pin-store, .pin-baito, .pin-shop") && pin.dataset.spot !== "ch4_dubai_naru";
+    const peopleRow = pin.querySelector(".pin-people");
+    const people = Array.from(peopleRow?.querySelectorAll(".pin-person") || [], (person) => {
+      const name = person.getAttribute("alt") || person.getAttribute("aria-label") || "";
+      return {
+        src: person.localName === "img" ? person.currentSrc || person.src : "",
+        name: shop && person.dataset.personRole === "owner" && name === "見知らぬ客" ? "？？？" : name,
+      };
+    });
+    const speech = pin.getAttribute("aria-label") || name;
     return {
       art: readArt(pin),
       lesson: textOf(pin.querySelector(".lesson-badge")),
@@ -55,14 +71,12 @@ function readPins(source) {
       closed: pin.classList.contains("closed"),
       locked: pin.classList.contains("pin-locked"),
       guide: pin.classList.contains("guide"),
-      people: [...pin.querySelectorAll(".pin-people .pin-person")].map((person) => ({
-        src: person.localName === "img" ? person.currentSrc || person.src : "", name: person.getAttribute("alt") || person.getAttribute("aria-label") || "",
-      })),
+      people,
       glyph: def?.glyph || [...name][0] || "・",
       area: def?.area || "",
       cost: Number(pin.dataset.cost) || 0,
       ...pinPosition(pin),
-      speech: pin.getAttribute("aria-label") || name,
+      speech: peopleRow ? speech.replace(peopleRow.getAttribute("aria-label"), `在店：${people.map(person => person.name).join("、")}`) : speech,
     };
   });
 }
@@ -82,11 +96,14 @@ export function createMapScene(frame) {
   const dots = el("div.vt-dots");
   const actions = el("div.vt-choices.vt-map-actions", { hidden: true });
   const sheet = el("div.vt-sheet", { hidden: true, dataset: { test: "vt-map-list" } });
+  const tutorial = createMapTutorial(frame, { name, card });
 
   let lastMap = null, sourcePins = [], list = [], ordered = [];
   let sel = null, overview = false, listOpen = false, cam = null, viewBox = null;
   let pinList = null, pinWidth = null, pinViews = new Map(), markedPin = null;
   let cardPin = null, dotOrder = null, dotSelection = null, sheetSig = "", actionSig = "", lastLiveSel = null;
+  let photo = null, photoUrl = "", photoPin = null, photoCatalog = null, photoTime = null;
+  let regionKey = null, getRegionSpots = null, regionDefinitions = null;
   let revealSpot = null, revealPosition = null, poppingPin = null;
   let actSel = 0; // 案内の箱のボタンのうち、十字キーの上下で選んでいるもの（決定で押す）
 
@@ -102,12 +119,18 @@ export function createMapScene(frame) {
   function select(id, { keepView = false } = {}) {
     if (!id || revealSpot) return;
     const changed = id !== sel;
+    const wasOverview = overview;
     sel = id;
     if (overview && !keepView) overview = false;
+    const recenter = changed || cam || wasOverview !== overview;
     cam = null;
-    if (changed) selectLive(id);
-    render();
-    camera(true);
+    if (changed) {
+      renderPins();
+      selectLive(id);
+    }
+    if (wasOverview !== overview) renderChips();
+    renderSelection();
+    if (recenter) camera(true, revealPosition, wasOverview === overview);
   }
 
   function step(by) {
@@ -117,26 +140,31 @@ export function createMapScene(frame) {
     select(next.id, { keepView: overview });
   }
 
-  function nearestAbove() {
+  function nearestVertical(direction) {
     const from = current();
     if (!from) return null;
-    // ピンの位置は割合。元の街の縦横比で、地図上の距離に換算する。
-    const distance = pin => Math.hypot((pin.x - from.x) * 16 / 9, pin.y - from.y);
-    return list.filter(pin => pin.y < from.y).reduce((nearest, pin) =>
+    // ピンの位置は割合。地図上の距離に換算して、横ずれに追加の重みを付ける。
+    const distance = pin => Math.hypot((pin.x - from.x) * MAP_ASPECT * CROSS_AXIS_WEIGHT, pin.y - from.y);
+    return list.filter(pin => (pin.y - from.y) * direction > 0).reduce((nearest, pin) =>
       !nearest || distance(pin) < distance(nearest) ? pin : nearest, null);
   }
 
-  /** 選んだ店が見える位置へ地図を動かす（寄り）。全体表示では地図の幅を画面に合わせる。 */
-  function camera(animate = true, focus = revealPosition) {
-    const w = view.clientWidth, h = view.clientHeight;
+  /** 全体表示は画像とピンを同じ寸法の面に置き、縦横比を保って収める。 */
+  function camera(animate = true, focus = revealPosition, tracking = false) {
+    const w = tracking && viewBox ? viewBox.w : view.clientWidth;
+    const h = tracking && viewBox ? viewBox.h : view.clientHeight;
     if (!w || !h) return;
-    const focusedHeight = Math.max(w * 9 / 16, h * .78);
-    const mw = focusedHeight * 16 / 9;
-    const mh = overview ? Math.min(h * 0.61, w * 0.86) * mw / w : focusedHeight;
+    const focusedHeight = Math.max(w / MAP_ASPECT, h * 0.78);
+    const mw = focusedHeight * MAP_ASPECT;
+    const aspect = mapImg.naturalWidth / mapImg.naturalHeight || MAP_ASPECT;
+    const mh = overview ? mw / aspect : focusedHeight;
     const spot = focus || current();
     let x, y, scale = 1;
     if (overview) {
-      scale = w / mw; x = 0; y = w * 0.19;
+      const availableHeight = h * 0.61;
+      scale = Math.min(w / mw, availableHeight / mh);
+      x = (w - mw * scale) / 2;
+      y = Math.min(w * 0.19, h - availableHeight) + (availableHeight - mh * scale) / 2;
     } else if (cam && !focus) ({ x, y } = cam);
     else {
       x = w / 2 - mw * (spot?.x ?? 50) / 100;
@@ -146,23 +174,31 @@ export function createMapScene(frame) {
     const resized = !viewBox || viewBox.mw !== mw;
     if (viewBox?.mw !== mw) pan.style.width = `${mw}px`;
     if (viewBox?.mh !== mh) pan.style.height = `${mh}px`;
-    if (viewBox && viewBox.x === x && viewBox.y === y && viewBox.scale === scale && viewBox.mw === mw && viewBox.mh === mh && viewBox.w === w && viewBox.h === h) return;
-    viewBox = { x, y, scale, w, h, mw, mh };
+    if (viewBox && viewBox.overview === overview && viewBox.x === x && viewBox.y === y && viewBox.scale === scale && viewBox.mw === mw && viewBox.mh === mh && viewBox.w === w && viewBox.h === h) return;
+    viewBox = { x, y, scale, w, h, mw, mh, overview };
     if (resized) renderPins();
     pan.classList.toggle("no-anim", !animate);
+    pan.classList.toggle("tracking", tracking);
+    // CSS の遷移中に目標だけを書き替えると、描画中の位置から次の目標へ続く。
     pan.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
     pan.style.setProperty("--inv", String(1 / scale));
     view.classList.toggle("overview", overview);
     markUnder();
   }
+  mapImg.addEventListener("load", () => { if (overview && view.isConnected) camera(false); });
 
   /** 上の表示の下に入ったピンは薄くする（重なって読みにくくならないように）。 */
   function markUnder() {
     if (!viewBox) return;
     for (const pin of list) {
-      const py = viewBox.y + viewBox.mh * viewBox.scale * pin.y / 100;
-      pinViews.get(pin.id)?.classList.toggle("under", pin.id !== (revealSpot || sel) && py < viewBox.w * 0.2);
+      markPinUnder(pinViews.get(pin.id));
     }
+  }
+
+  function markPinUnder(node) {
+    if (!viewBox || !node) return;
+    const py = viewBox.y + viewBox.mh * viewBox.scale * parseFloat(node.style.top) / 100;
+    node.classList.toggle("under", node.dataset.spot !== (revealSpot || sel) && py < viewBox.w * 0.2);
   }
 
   const avatar = (pin) => pin.people[0]?.src
@@ -190,10 +226,12 @@ export function createMapScene(frame) {
     const highlight = revealSpot ? null : sel;
     if (pinList === list && pinWidth === mapK) {
       if (markedPin !== highlight) {
-        pinViews.get(markedPin)?.setAttribute("aria-current", "false");
-        pinViews.get(highlight)?.setAttribute("aria-current", "true");
+        const previous = pinViews.get(markedPin), next = pinViews.get(highlight);
+        previous?.setAttribute("aria-current", "false");
+        next?.setAttribute("aria-current", "true");
+        markPinUnder(previous);
+        markPinUnder(next);
         markedPin = highlight;
-        markUnder();
       }
       return;
     }
@@ -222,15 +260,17 @@ export function createMapScene(frame) {
     const pin = current();
     if (dotOrder !== ordered) {
       dotOrder = ordered;
-      dotSelection = null;
       dots.replaceChildren(...ordered.map((item) => el(`button${item.badge ? ".mark" : ""}`, {
-        type: "button", "aria-label": item.name,
+        type: "button", "aria-label": item.name, "aria-current": String(item.id === sel),
         onclick: (event) => { event.stopPropagation(); select(item.id); },
       })));
-    }
-    if (dotSelection !== sel) {
       dotSelection = sel;
-      [...dots.children].forEach((dot, index) => dot.setAttribute("aria-current", String(ordered[index].id === sel)));
+    } else if (dotSelection !== sel) {
+      const previous = ordered.findIndex(item => item.id === dotSelection);
+      const next = ordered.findIndex(item => item.id === sel);
+      dots.children[previous]?.setAttribute("aria-current", "false");
+      dots.children[next]?.setAttribute("aria-current", "true");
+      dotSelection = sel;
     }
     if (cardPin === pin) return;
     cardPin = pin;
@@ -243,11 +283,34 @@ export function createMapScene(frame) {
       : pin.status ? el("span.vt-perk", [el("small", { text: pin.status })]) : null;
     card.classList.toggle("closed", pin.closed || pin.off);
     card.replaceChildren(
+      ...(photo ? [photo] : []),
       el("div.vt-who", { html: `<span class="vt-ava">${avatar(pin)}</span><b></b>` }),
       perk || el("span"),
       dots,
     );
     card.querySelector(".vt-who b").textContent = who;
+  }
+
+  function renderPhoto() {
+    const time = timeOfDay();
+    const catalog = regionDefinitions || spotsModule;
+    if (photoPin === cardPin && photoCatalog === catalog && photoTime === time) return;
+    photoPin = cardPin;
+    photoCatalog = catalog;
+    photoTime = time;
+    const def = cardPin && (regionDefinitions?.find((entry) => entry.id === sel) || spotDef(sel));
+    const ref = def?.preview || spotsModule?.SPOT_PREVIEW[sel] || def?.bg || spotsModule?.VISIT_BG[def?.charId];
+    const url = cardPin && !cardPin.locked ? def?.previewUrl || bgUrl(ref, time) || "" : "";
+    if (photoUrl === url) return;
+    photoUrl = url;
+    photo?.remove();
+    photo = null;
+    if (!url) return;
+    const image = el("img.vt-dest-photo", { alt: "", decoding: "async", fetchpriority: "low", draggable: "false" });
+    image.addEventListener("load", () => image.classList.add("ready"), { once: true });
+    image.src = url;
+    card.prepend(image);
+    photo = image;
   }
 
   function renderSheet() {
@@ -257,7 +320,7 @@ export function createMapScene(frame) {
     if (sig === sheetSig) return;
     sheetSig = sig;
     sheet.replaceChildren(
-      el("header", { html: `${icon("list")}<span>行き先</span>` }, [el("button", { type: "button", text: "閉じる", onclick: (event) => { event.stopPropagation(); listOpen = false; render(); } })]),
+      el("header", { html: `${icon("list")}<span>行き先</span>` }, [el("button", { type: "button", text: "閉じる", onclick: (event) => { event.stopPropagation(); listOpen = false; renderSelection(); } })]),
       el("div.vt-rows", ordered.map((pin) => el(`button.vt-row${pin.off || pin.closed ? ".closed" : ""}`, {
         type: "button", "aria-current": String(pin.id === sel), dataset: { test: `vt-row-${pin.id}` },
         onclick: (event) => { event.stopPropagation(); listOpen = false; select(pin.id); },
@@ -272,13 +335,10 @@ export function createMapScene(frame) {
 
   /** 地図の案内の箱に出たボタン（駅の行き先・配達メモなど）。選んだ店へ「行く」1つだけのボタンは決定に任せる。 */
   const infoButtons = () => [...(liveMap()?.querySelectorAll(".map-info button") || [])].filter(shown);
-  const goButton = () => {
-    const buttons = infoButtons();
+  const goButton = (buttons = infoButtons()) => {
     return buttons.length === 1 && buttons[0].matches(".mi-go") && liveMap()?.querySelector(".map-pins > .spot-pin.sel") ? buttons[0] : null;
   };
-  function renderActions() {
-    const single = goButton();
-    const buttons = infoButtons().filter((button) => button !== single);
+  function renderActions(buttons) {
     const sig = buttons.map((button) => `${textOf(button)}|${button.disabled}`).join("\n");
     if (sig === actionSig) return;
     actionSig = sig;
@@ -297,11 +357,10 @@ export function createMapScene(frame) {
   }
   function pressAction(index) { actionButtons()[index]?.click(); }
 
-  function canGo() {
+  function canGo(single = goButton()) {
     const pin = current();
     if (!pin || pin.off || pin.locked) return false;
     const info = liveMap()?.querySelector(".map-info");
-    const single = goButton();
     return info?.dataset.test === "map-go" || (single ? !single.disabled : true);
   }
 
@@ -322,12 +381,8 @@ export function createMapScene(frame) {
     if (single) single.click(); else live.click();
   }
 
-  function render(hud = readHud()) {
-    renderPins();
-    renderCard();
-    renderSheet();
-    renderActions();
-    const pin = current();
+  let hud = null;
+  function renderChips() {
     const marks = list.filter((item) => item.badge && !item.hidane).length;
     const lime = shown(document.querySelector("#hud .hud-lime")), menu = shown(document.querySelector("#hud .hud-menu"));
     const reel = liveMap()?.querySelector(".reel-widget .rw-lamp-wrap");
@@ -338,24 +393,48 @@ export function createMapScene(frame) {
       reel ? { id: "reel", icon: "slot", label: "スロット" } : null,
       { id: "wide", icon: overview ? "near" : "wide", label: overview ? "寄る" : "全体", on: overview, name: overview ? "寄る" : "全体を見る" },
     ].filter(Boolean));
+  }
+
+  function renderSelection() {
+    renderCard();
+    renderPhoto();
+    renderSheet();
+    const buttons = infoButtons();
+    const single = goButton(buttons);
+    renderActions(buttons.filter((button) => button !== single));
     if (revealSpot) { frame.setPad(); return; }
     const choosing = actionsOpen() && !overview;
+    const pin = current();
+    const down = nearestVertical(1);
+    const rest = pin?.id === "rest";
     frame.setPad(listOpen
-      ? { dirs: ["up", "down"], a: { face: "ok", label: "選ぶ" } }
+      ? { dirs: ["up", "down"], a: { text: "選ぶ", label: "選ぶ" } }
       : choosing
-      ? { dirs: ["up", "down", "left", "right"], a: { face: "ok", label: "決定" } } // 駅の行き先などを上下で選ぶ（左右は隣の店へ）
+      ? { dirs: ["up", "down", "left", "right"], a: { text: "決定", label: "決定" } } // 駅の行き先などを上下で選ぶ（左右は隣の店へ）
       : {
-        dirs: nearestAbove() ? ["up", "down", "left", "right"] : ["down", "left", "right"],
-        marks: { down: ["list", "一覧"] },
-        a: overview ? { face: "ok", text: "拡大", label: "地図を拡大" }
-          : pin ? (canGo() ? { face: "go", text: "行く", label: `${pin.name}へ行く` } : { face: "rest", label: pin.status || "いまは行けない", disabled: true })
-          : { face: "ok", disabled: true },
+        dirs: nearestVertical(-1) ? ["up", "down", "left", "right"] : ["down", "left", "right"],
+        marks: down ? {} : { down: ["list", "一覧"] },
+        a: overview ? { text: "拡大", label: "地図を拡大" }
+          : pin && canGo(single) ? { text: rest ? "休む" : "行く", label: rest ? "家で休む" : `${pin.name}へ行く` }
+          : { text: "行けない", label: pin?.status || "いまは行けない", disabled: true },
       });
   }
 
   function sync() {
     const map = liveMap();
     if (!map) return;
+    const region = map.dataset.region || "home";
+    const key = `${state?.chapter}:${region}`;
+    if (regionKey !== key) {
+      regionKey = key;
+      getRegionSpots = regionDefinitions = null;
+      regionSpots(state?.chapter, region).then((resolve) => {
+        if (regionKey !== key || !view.isConnected) return;
+        getRegionSpots = resolve;
+        regionDefinitions = resolve?.() || null;
+        renderPhoto();
+      }).catch(() => {});
+    }
     if (map !== lastMap) { lastMap = map; sel = lastLiveSel = null; }
     const source = Array.from(map.querySelector(".map-pins")?.children || [])
       .filter(pin => pin.style.visibility !== "hidden");
@@ -364,6 +443,7 @@ export function createMapScene(frame) {
       sourcePins = source;
       list = readPins(source);
       ordered = [...list].sort((a, b) => a.x - b.x || a.y - b.y);
+      if (getRegionSpots) regionDefinitions = getRegionSpots();
     }
     const nextReveal = map.dataset.revealSpot || null;
     const liveReveal = nextReveal && livePin(nextReveal, map);
@@ -397,11 +477,13 @@ export function createMapScene(frame) {
     const guideText = textOf(map.querySelector(".map-guide span")) || textOf(map.querySelector(".map-guide"));
     guide.hidden = !guideText;
     if (guide.textContent !== guideText) guide.textContent = guideText;
-    const hud = readHud();
+    hud = readHud();
     if (!viewBox) camera(false, null);
     else if (viewBox.w !== view.clientWidth || viewBox.h !== view.clientHeight) camera(false);
     else camera(true);
-    render(hud);
+    renderPins();
+    renderSelection();
+    renderChips();
     const nextPop = liveReveal?.classList.contains("newly-revealed") ? pinViews.get(revealSpot) : null;
     if (poppingPin !== nextPop) {
       poppingPin?.classList.remove("reveal-pop");
@@ -416,6 +498,7 @@ export function createMapScene(frame) {
       hasStamina: !!hud?.hasStamina, stamina: hud?.stamina ?? 0, track: hud?.track ?? 1, health: hud?.health || "",
       money: hud?.money ? hud.money : "",
     });
+    tutorial.sync(!revealSpot && !!current());
   }
 
   // 指で地図をずらす（選び直すと選んだ店へ戻る）
@@ -456,17 +539,20 @@ export function createMapScene(frame) {
       frame.setAccent(ACC);
       sheetSig = actionSig = "";
       lastMap = pinList = cardPin = dotOrder = revealSpot = revealPosition = poppingPin = null;
+      photo = photoPin = photoCatalog = photoTime = regionKey = getRegionSpots = regionDefinitions = null;
+      photoUrl = "";
       sourcePins = []; list = []; ordered = [];
       actions.hidden = true; actions.replaceChildren(); // 前の地図の案内の箱の札（駅の確認など）を残さない
       viewBox = null; cam = null; overview = false; listOpen = false; lastLiveSel = null; sel = null;
     },
     leave() {
+      tutorial.hide();
       sheet.hidden = true; listOpen = false;
       frame.telop.classList.remove("map-revealing");
       frame.root.classList.remove("vt-leaving");
     },
     sync,
-    relayout() { camera(false); },
+    relayout() { camera(false); tutorial.relayout(); },
     dir(dir) {
       if (revealSpot) return;
       if (listOpen) {
@@ -489,13 +575,16 @@ export function createMapScene(frame) {
       }
       if (dir === "left") step(-1);
       else if (dir === "right") step(1);
-      else if (dir === "up") { const next = nearestAbove(); if (next) select(next.id, { keepView: overview }); }
-      else if (dir === "down") { listOpen = true; render(); }
+      else if (dir === "up" || dir === "down") {
+        const next = nearestVertical(dir === "up" ? -1 : 1);
+        if (next) select(next.id, { keepView: overview });
+        else if (dir === "down") { listOpen = true; renderSelection(); }
+      }
     },
     a() {
       if (revealSpot) return;
-      if (listOpen) { listOpen = false; render(); return; }
-      if (overview) { overview = false; cam = null; render(); camera(true); return; }
+      if (listOpen) { listOpen = false; renderSelection(); return; }
+      if (overview) { overview = false; cam = null; renderChips(); renderSelection(); camera(true); return; }
       if (actionsOpen()) { pressAction(actSel); return; }
       go();
     },
@@ -504,7 +593,7 @@ export function createMapScene(frame) {
       if (id === "lime") document.querySelector("#hud .hud-lime")?.click();
       else if (id === "menu") document.querySelector("#hud .hud-menu")?.click();
       else if (id === "reel") liveMap()?.querySelector(".reel-widget .rw-lamp-wrap")?.click();
-      else if (id === "wide") { overview = !overview; listOpen = false; cam = null; render(); camera(true); }
+      else if (id === "wide") { overview = !overview; listOpen = false; cam = null; renderChips(); renderSelection(); camera(true); }
       else if (id === "next") {
         const marked = ordered.filter((pin) => pin.badge && !pin.hidane);
         if (!marked.length) return;

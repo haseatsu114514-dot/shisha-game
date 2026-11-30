@@ -6,7 +6,8 @@ import { craftContext, craftMode, craftModeNote } from "./context.js";
 // 大会では章の台本（chapters/ch1.js）が工程の間に実況や会話を挟むので、
 // ここは「工程を1つずつ呼べる部品」を提供するだけにしている。
 import { el, sleep, rand } from "../core/util.js";
-import { showScreen, setBg, retire, layers, flash, shake, imageReady } from "../core/ui.js";
+import { showScreen, setBg, retire, layers, flash, shake, imageReady, withSceneLoading } from "../core/ui.js";
+import { useSceneLoadingComics } from "../core/loading.js";
 import { SE, createCraftRankCue } from "../core/audio.js";
 import { bgUrl, DB } from "../core/data.js";
 import { state, timeOfDay, save, config } from "../core/state.js";
@@ -66,7 +67,7 @@ const MODE_NOTE = { tutorial: "レッスン", drill: "練習モード", rehearsa
 // 自主練のメニュー（本番のミニゲームを単体で回す）
 export const DRILLS = {
   holes: { label: "アルミ穴あけ", desc: "アルミに均等な穴を開ける", stats: ["technique", "sense"] },
-  heat: { label: "炭焼き", desc: "炭の全面が赤くなる頃合いを見極める", stats: ["sense", "insight"] },
+  heat: { label: "炭焼き", desc: "炭の縁が光る取り頃を見極める", stats: ["sense", "insight"] },
   steam: { label: "蒸らし", desc: "待つ間の雑念を避け続ける", stats: ["guts", "insight"] },
   pull: { label: "吸い出し", desc: "吸い方で熱を適温へ運ぶ", stats: ["technique", "sense"] },
   care: { label: "熱管理（本番）", desc: "炭の交換と吸い方で適温を保つ", stats: ["technique", "sense"] },
@@ -117,6 +118,7 @@ export function newSession(mode) {
 }
 
 let bench = null;
+const BENCH_LOADING_LABEL = "作業台を準備しています…";
 
 const benchBackdrop = cs => bgUrl(benchBgRef(cs), timeOfDay());
 const usesSmokeArt = step => ["timer", "steam", "pull", "care", "care1", "care2"].includes(step);
@@ -139,10 +141,11 @@ function waitForBenchAssets(b, task, assets = task, notice = true) {
   b.pendingAssets = (b.pendingAssets || 0) + 1;
   b.root.inert = true;
   b.root.setAttribute("aria-busy", "true");
-  if (notice && !b.loadingTimer && !b.loading) b.loadingTimer = setTimeout(() => {
+  const comic = notice && !b.cs.preview && useSceneLoadingComics();
+  if (notice && !comic && !b.loadingTimer && !b.loading) b.loadingTimer = setTimeout(() => {
     b.loadingTimer = null;
     if (!b.pendingAssets || !b.root.isConnected) return;
-    b.loading = el("div.craft-loading", { role: "status", dataset: { test: "craft-loading" }, text: "作業台を準備しています…" });
+    b.loading = el("div.craft-loading", { role: "status", dataset: { test: "craft-loading" }, text: BENCH_LOADING_LABEL });
     b.root.append(b.loading);
   }, 220);
   const assetsReady = Promise.resolve(assets).finally(() => {
@@ -150,7 +153,8 @@ function waitForBenchAssets(b, task, assets = task, notice = true) {
     clearTimeout(b.loadingTimer); b.loadingTimer = null;
     b.loading?.remove(); b.loading = null;
   });
-  const complete = Promise.all([task, assetsReady]).finally(() => {
+  const display = comic ? withSceneLoading(assetsReady, BENCH_LOADING_LABEL) : assetsReady;
+  const complete = Promise.all([task, display]).finally(() => {
     if (--b.pendingWork) return;
     b.root.inert = false;
     b.root.removeAttribute("aria-busy");
@@ -423,6 +427,7 @@ export function stepPanel(id, titleText, hintText = "", { brief = STEP_BRIEFS[id
   b.title.textContent = titleText;
   b.hint.textContent = lesson?.brief || brief;
   b.guide.root.querySelector(".bench-demo-link")?.remove();
+  b.guide.root.querySelector(".bench-guide-image")?.remove();
   b.guide.root.querySelector(".bench-guide-extra")?.remove(); // 前の工程が「?」へ足した補足（詰め方の一覧など）
   if (demoFor(lessonStep, b.root.dataset.craftVersion)) {
     const link = el("button.bench-demo-link", { type: "button", text: "お手本を見る" });
@@ -435,6 +440,7 @@ export function stepPanel(id, titleText, hintText = "", { brief = STEP_BRIEFS[id
   b.guide.root.open = false;
   b.guide.root.hidden = !hintText && !lesson;
   b.guide.note.textContent = lesson?.detail || hintText;
+  if (lesson?.image) b.guide.note.after(el("img.bench-guide-image", lesson.image));
   b.phaseProgress.update(id === "care" && b.cs.careRound ? `care${b.cs.careRound}` : id, titleText, lessonStep);
   // 短い操作案内は、隠れている見出しではなく既存のスミさんの欄へ。
   // 蒸らし弾幕中は従来どおり無言とし、説明は「?」で読み返せる。

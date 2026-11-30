@@ -19,9 +19,7 @@ import { loadVnFonts } from "../core/vn-fonts.js";
 import { state, markMet, STAT_EN, timeOfDay, config, currentAutoSaveSource } from "../core/state.js";
 import { on } from "../core/bus.js";
 import { applyStats, gainAffinity, addMoney, affinityLevel, earnSceneCompletion } from "../core/stats.js";
-import { setBg, layers, toast, flash, shake, modal, dropRetired, imageReady, loadingNotice } from "../core/ui.js";
-import { withLoadingNotice } from "../core/module-loading.js";
-import { comicLoadingRequired } from "../core/loading.js";
+import { setBg, layers, toast, flash, shake, modal, dropRetired, imageReady, withSceneLoading } from "../core/ui.js";
 import { SE, playSe, playBgm, preloadBgm, currentBgm, duckBgm } from "../core/audio.js";
 import { formatHtml, visibleLength, stripTags, pausePoints } from "./text.js";
 import { playerInner } from "./inner.js";
@@ -317,30 +315,13 @@ globalThis.document?.addEventListener?.("rotateguardchange", kickAuto);
 
 // ---------------------------------------------------------------- 再生
 
-/**
- * 同じ背景へ続く会話でも、長い素材待ちには案内を出す。既存のreadyガードで操作を保護する。
- * プレイヤーの既定では、0.5秒を超えた待ちに作業台と同じ漫画つきのロード画面を出し、読み終えてから会話を続ける
- * （core/ui.js の loadingNotice）。自動操作のブラウザ（既存の検査）は従来の小さな案内。
- */
+/** 場面転換の演出は最後まで待つ。ロード画面の判定には素材の取得とデコードだけを使う。 */
 function waitSceneAssets(task, owner = running, assets = task.assetsReady || task) {
-  if (comicLoadingRequired()) {
-    const notice = loadingNotice("場面を準備しています…");
-    const loaded = withLoadingNotice(Promise.resolve(assets), {
-      onShow() { if (running === owner) notice.onShow(); },
-      onHide: notice.onHide,
-    });
-    return Promise.all([task, loaded]).then(([value]) => value);
-  }
-  let notice = null;
-  const timer = setTimeout(() => {
-    if (running !== owner) return;
-    notice = el("div.vn-loading", { role: "status", "aria-live": "polite",
-      text: "場面を準備しています…", dataset: { test: "vn-loading" } });
-    layers.fx.append(notice);
-  }, 500);
-  const loaded = Promise.resolve(assets).finally(() => { clearTimeout(timer); notice?.remove(); });
-  // 場面転換の演出は最後まで待つが、取得・デコード済みなら読み込み表示を延長しない。
-  return Promise.all([task, loaded]).then(([value]) => value);
+  const signal = owner.assetWait.signal;
+  const loaded = withSceneLoading(assets, "場面を準備しています…", { signal, test: "vn-loading" });
+  return Promise.all([task, loaded]).then(([value]) => value, error => {
+    if (!signal.aborted || error !== signal.reason) throw error;
+  });
 }
 
 /**
@@ -380,8 +361,9 @@ export function play(idOrDlg, opts = {}) {
   const affinityKnown = new Set(opts.affinityKnown || []);
   if (state) for (const id of affinityKnown) delete state.flags[`_affinity_first_meeting_pending_${id}`];
   return new Promise((resolve) => {
-    layers.fx.querySelector(".vn-loading")?.remove();
+    running?.assetWait.abort();
     running = {
+      assetWait: new AbortController(),
       owner: state,
       romanceWarningGuilt: opts.romanceWarningGuilt === true, // 夜の告白の旧警告goと同じ罪悪感。承認読了後だけ
       metAtStart: { ...state?.met },
@@ -590,6 +572,7 @@ function completeDialogueAffinity(r) {
 function finish(cancelled = false) {
   const r = running;
   running = null;
+  r.assetWait.abort();
   clearTimeout(autoTimer);
   stopTyping(r);
   r.removeAbort?.();
@@ -790,7 +773,8 @@ function jumpTo(id) {
   if (target.metadata?.bg || target.metadata?.bgm) {
     const r = running;
     r.ready = false;
-    waitSceneAssets(Promise.all([sceneSetBg(target.metadata.bg, firstPortraits(target))]), r).then(() => { if (running === r) { sceneBgm(target.metadata); r.ready = true; next(); } });
+    const background = sceneSetBg(target.metadata.bg, firstPortraits(target));
+    waitSceneAssets(background, r).then(() => { if (running === r) { sceneBgm(target.metadata); r.ready = true; next(); } });
     return true;
   }
   return false;

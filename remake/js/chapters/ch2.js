@@ -6,9 +6,8 @@ import { createChapterActions } from "../core/chapter-actions.js";
 import { storeLogo } from "../core/store-logos.js";
 import { state, save, requestResumeOnBoot } from "../core/state.js";
 import { chapterDay } from "../core/chapter-clock.js";
-import { layers, showScreen, setBg, enterScene, imageReady, chapterTitle, toast, withScenePreparation, loadingNotice, withSceneLoading } from "../core/ui.js";
+import { layers, showScreen, setBg, enterScene, imageReady, chapterTitle, toast, withScenePreparation, withSceneLoading } from "../core/ui.js";
 import { chapterTitleEntry } from "../core/chapter-title-art.js";
-import { withLoadingNotice } from "../core/module-loading.js";
 import { showHud } from "../daily/hud.js";
 import { openMenu } from "../daily/menu.js";
 import { openLime, unreadCount } from "../daily/phone.js";
@@ -74,13 +73,12 @@ async function openChapter(advance) {
     });
     window.__ch2Main = { get scene() { return session?.scene; } };
   }
-  showScreen("ch2-loading", el("main.ch2-shell.ch2-loading", [el("h1", { text: "第二章・才能の壁" }), el("p", { text: "街の台本を準備しています…", role: "status" })]));
+  showScreen("ch2-loading", null);
   await perform(async () => {
     const owner = session;
     if (!advance && state.chapter === 2 && (chapterDay(state) >= 14 || state.flags._ch2_tournament)) {
       await tournament(); return;
     }
-    // 文字だけの画面の待ち。プレイヤーの既定では、長いと漫画のロード画面にする（core/ui.js の withSceneLoading）。
     await withSceneLoading(loadChapterTwoDialogues(), "街の台本を準備しています…");
     if (!current(owner)) return;
     // 必要台本を読み込めた後で初めて保存を次章へ進める。通信失敗でクリア記録を失わない。
@@ -392,7 +390,6 @@ async function continuePreparation() {
   let runChapterTwoPreparation;
   try {
     owner.scene = "preparation-loading";
-    // 文字だけの画面の待ち。プレイヤーの既定では、長いと漫画のロード画面にする（core/ui.js の withSceneLoading）。
     await withSceneLoading((async () => {
       await loadPreparationDialogues();
       ({ runChapterTwoPreparation } = await import("./ch2-preparation.js"));
@@ -414,7 +411,7 @@ async function continuePreparation() {
 async function tournament() {
   session.scene = "tournament";
   showHud(false);
-  const mod = await withLoadingNotice(import("./ch2-tournament.js"), loadingNotice("第2章の大会を準備しています…"));
+  const mod = await withSceneLoading(import("./ch2-tournament.js"), "第2章の大会を準備しています…");
   await mod.runChapterTwoTournament();
 }
 

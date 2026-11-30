@@ -147,10 +147,7 @@ async function openChapter(advance) {
   document.body.classList.remove("ch2-city", "ch2-main", "ch2-tournament", "ch3-intro", "ch3-aftermath", "ch3-tournament", "ch4-intro");
   document.body.classList.add("ch5-intro");
   hud();
-  showScreen("ch5-loading", el("main.ch2-contest", [
-    el("h1", { text: "第五章・機械仕掛けの神" }),
-    el("p", { role: "status", text: "橙須の場面を準備しています…" }),
-  ]));
+  showScreen("ch5-loading", null);
   window.addEventListener("pagehide", () => { owner.active = false; owner.controller?.abort(); }, { once: true });
   await perform(owner, async () => {
     // 台本不足のまま第4章のクリアセーブを進めない。文字だけの画面の待ちは、長いと漫画のロード画面にする（core/ui.js）。

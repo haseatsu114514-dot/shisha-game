@@ -50,7 +50,7 @@ const mocks = {
   "core/data.js": { bgUrl: x => x, sceneBg: () => ({}), faceIconUrl: noop, displayName: noop, portraitInfo: noop },
   "core/ui.js": { showScreen: (_, node) => screen.replaceChildren(node), setBg: async () => { backgrounds++; if (transitionRelease) await transitionRelease.promise; },
     retire: n => n.classList.add("done"), uiArtReady: noop, storeLogosReady: noop, imageReady: yes, layers: { fx: new Element() }, toast: t => toasts.push(t),
-    loadingNotice: () => ({}) },
+    loadingNotice: () => ({}), withSceneLoading: (task) => task },
   // The map's first wait uses the comic loading screen only for players (core/loading.js); this check runs the old small notice.
   "core/loading.js": { comicLoadingRequired: () => false },
   "core/transitions.js": { cueTransition: noop }, "core/scene-art.js": { renderSceneArt: noop, sceneArtUrls: () => [] },

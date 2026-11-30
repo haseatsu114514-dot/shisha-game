@@ -50,8 +50,8 @@ Use this skill to test browser games the way players experience them: through bo
 - reduced-motion behavior for UI transitions
 - keyboard, pointer, and pause-state handling
 - actual scaled text and touch-target size, rather than only logical stage coordinates
-- a representative desktop viewport (1280×720) and landscape phone viewport (844×390); add 740×320 for a dense target or an existing test requirement
-- portrait rotation guidance when affected; do not reintroduce the retired two-screen layout
+- the approved game layout at 390×844 in the ordinary preview, with a shorter portrait viewport when relevant
+- landscape at 844×390 for scenes that still require it and for checking the rotation prompt
 - actual iPhone/Safari checks only when that device/browser was used; label Chromium emulation accurately
 
 ## Reporting Standard
