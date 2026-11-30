@@ -87,8 +87,8 @@ await suite("issue508-theme", async checkAll => {
         T.vn.vnTest.choose = (_, labels) => {
           // 優勝インタビューは2択化で2段階になった: 第1段は答え方、第2段が元の答え
           if (opts.id === "ch1_tournament_after") {
-            const goal = ["正直、いける", "対戦相手のいいところ", "スミさんのおかげです"][opts.choice || 0];
-            const direct = labels.findIndex(t => t.includes(goal));
+            const goal = [["正直、いける"], ["対戦相手のいいところ"], ["スミさんへの感謝", "師匠のおかげ"]][opts.choice || 0];
+            const direct = labels.findIndex(t => goal.some(g => t.includes(g)));
             if (direct >= 0) return direct;
             return Math.max(0, labels.findIndex(t => t.includes(opts.choice === 2 ? "スミさんへの感謝" : "自分の言葉で答える")));
           }
