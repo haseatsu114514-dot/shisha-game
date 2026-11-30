@@ -3,7 +3,7 @@
 // スミさんの一言（顔と吹き出し）と、その一言が指す所だけを明るく抜いて見せる。一言は段に分け、画面のどこを押しても次の段へ進む
 // （前の段へは戻らない）。最後の段の「やってみる」で本編の「説明を閉じて進む」へ中継する（本編の時計はそこから動く）。
 // 段は工程の画面の定義（craft/<工程>.js の書き出し）の tutorial が決める:
-//   tutorial(guide) => [{ target, say, label? }]（配列をそのまま書いてもよい）。無い工程・null を返した時は、本編の説明の文を「。」で区切った段にし、
+//   tutorial(guide) => [{ target, say, label?, image? }]（配列をそのまま書いてもよい）。無い工程・null を返した時は、本編の説明の文を「。」で区切った段にし、
 //   どの段も操作の段（ctrl）全体を指す（あとから足す工程も、tutorial を書く前からそのまま動く）。
 //   guide … 本編の説明の文: { text: 本文（「スミ「…」」の括弧を外す）, lines: 本文を段に分けた文の並び, extras: 補足（本編が「？」へ足す
 //           一覧の行は { label: 名前, say }、段落は { say }）, mode: 一台の種類（tutorial・practice・tournament など） }
@@ -12,6 +12,7 @@
 //            どれも見えなければ ctrl、それも無ければ抜かずに暗くするだけ。
 //   say    … 一言（台詞なので末尾に「。」を付けない・2行まで。text-style）。label は一覧の行の名前（吹き出しの上に小さく出す）。
 //            行は本編の組版（vn/layout.js の paginateForBox）が吹き出しの幅で折る。2行に収まらなければ字を一段小さくする。
+//   image  … その段の見本画像の属性（src・alt・width・height）。
 // 見せ方は試作の店番のチュートリアル（previews/portrait-stage/floor.mjs・floor.css。VPM03 のやる所が光る形と、スミさんの言葉の吹き出し・
 // 送りの印）を、試作の作る場面の色（金の --acc と暗い紫）にそろえたもの。
 import { el } from "../../../core/util.js";
@@ -75,11 +76,13 @@ export function createSpotlight({ face, pick, onClose }) {
   const hole = el("i.vtc-tut-hole", { "aria-hidden": "true", dataset: { test: "vt-craft-tut-hole" } });
   const label = el("b.vtc-tut-label", { hidden: true });
   const say = el("span.vtc-tut-text");
+  const example = el("div.vtc-tut-example", { hidden: true });
   const dots = el("span.vtc-tut-dots", { "aria-hidden": "true", dataset: { test: "vt-craft-tut-dots" } });
   const next = el("button.vtc-tut-next", { type: "button", "aria-label": "次へ", dataset: { test: "vt-craft-tut-next" } });
   const go = el("button.vtc-tut-go", { type: "button", text: "やってみる", dataset: { test: "vt-craft-tut-go" } });
   const card = el("div.vtc-tut-card", [
     el("p.vtc-tut-say", { "aria-live": "polite", dataset: { test: "vt-craft-tut-say" } }, [label, say]),
+    example,
     el("div.vtc-tut-foot", [dots, next, go]),
   ]);
   const coach = el("div.vtc-tut-coach", { dataset: { test: "vt-craft-tut-coach" } }, [el("img", { src: face, alt: "", draggable: "false" }), card]);
@@ -161,6 +164,8 @@ export function createSpotlight({ face, pick, onClose }) {
     const last = index >= steps.length - 1;
     label.textContent = step?.label || "";
     label.hidden = !step?.label;
+    example.hidden = !step?.image;
+    example.replaceChildren(...(step?.image ? [el("img", step.image)] : []));
     dots.replaceChildren(...steps.map((_, n) => el(`i${n === index ? ".on" : n < index ? ".done" : ""}`)));
     next.hidden = last;
     go.hidden = !last;

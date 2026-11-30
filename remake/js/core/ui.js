@@ -18,8 +18,8 @@ import { mountMotion } from "./motion-frame.js";
 import { allStoreLogoUrls } from "./store-logos.js";
 import { chapterTitleArt } from "./chapter-title-art.js";
 import { uiThemeFrame } from "./ui-theme.js";
-import { withLoadingNotice } from "./module-loading.js";
-import { withLoading, comicLoadingRequired } from "./loading.js";
+import { withLoadingNotice, LOADING_NOTICE_DELAY_MS } from "./module-loading.js";
+import { withLoading, comicLoadingRequired, useSceneLoadingComics } from "./loading.js";
 import { gameLoadingOptions } from "./loading-context.js";
 import { loadingPrefetch, prepareImage } from "./loading-prefetch.js";
 
@@ -365,13 +365,14 @@ export function setBg(url, {
  * 地図・メニューへ戻るときは map: true で短い幕。幕の要らない所（同じ部屋の昼夜差分・別の演出が覆っている間）は setBg(..., { instant: true })。
  * 選択肢を選んで会話へ入る所は、覆うまで古いカードを残さない（押せる・同じ画面と誤認される）。先に showScreen("none") してから setBg で替える。
  */
-export async function enterScene(url, { map = false, clear = true, ...opts } = {}) {
+export function enterScene(url, { map = false, clear = true, ...opts } = {}) {
   const task = setBg(url, { brief: map, ...opts });
-  if (clear) {
-    await task.covered;
+  if (!clear) return task;
+  const transition = task.covered.then(() => {
     showScreen("none", null);
-  }
-  return task;
+    return task;
+  });
+  return Object.assign(transition, { assetsReady: task.assetsReady });
 }
 
 /** 背景だけに雨を重ねる。窓は1280×720の背景座標に限定する。 */
@@ -442,12 +443,14 @@ export function clearScreen() {
  * 煙が床から昇って画面を覆い（約0.7秒）、覆っている間に mid()、そのあとゆっくり上へほどける（約1.2秒）。
  * 覆っている間は #wipe に cover を付ける（覆いの有無を見る処理のため）。
  */
-export async function smokeWipe(mid, { color = "light", resume = false } = {}) {
+export async function smokeWipe(mid, { color = "light", titleEntry = false } = {}) {
   const w = layers.wipe;
   w.dataset.color = color;
   w.classList.remove("clear");
   w.classList.add("cover", "smoke");
-  if (resume) w.classList.add("resume");
+  if (titleEntry) w.classList.add("resume");
+  const coverMs = titleEntry ? 180 : 700;
+  const revealMs = titleEntry ? 300 : 1200;
   const veil = el("div.wipe-smoke");
   const haze = el("div.wipe-haze", { style: { backgroundImage: `url("${smokeArt().haze}")` } });
   w.append(veil, haze);
@@ -461,15 +464,15 @@ export async function smokeWipe(mid, { color = "light", resume = false } = {}) {
   try {
     // 1. 床から煙が昇って覆う（上下を返して、逆向きのにじみを下から上へ）
     veil.style.transform = "scaleY(-1)";
-    rise(700);
-    await smokeIn(veil, 700);
+    rise(coverMs);
+    await smokeIn(veil, coverMs);
     if (mid) await mid();
     await nextFrame(); await nextFrame();
     // 2. ゆっくり上へほどけて晴れる
     veil.getAnimations().forEach((a) => a.cancel());
     veil.style.transform = "";
-    rise(1200);
-    await smokeOut(veil, 1200);
+    rise(revealMs);
+    await smokeOut(veil, revealMs);
   } finally {
     veil.remove();
     haze.remove();
@@ -500,9 +503,9 @@ export function toast(text, { ms = 2600, kind = "", se = "" } = {}) {
   setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 400); }, ms);
 }
 
-/** 場面内の待ちは小さな表示に留める。完了・失敗時に外し、漫画や追加タップで進行を止めない。 */
-export function loadingNotice(label = "読み込んでいます…") {
-  const notice = el("div.vn-loading", { role: "status", "aria-live": "polite", text: label, dataset: { test: "module-loading" } });
+/** ギャラリーの画像取得や自動操作で使う短い通知。 */
+export function loadingNotice(label = "読み込んでいます…", { test = "module-loading" } = {}) {
+  const notice = el("div.vn-loading", { role: "status", "aria-live": "polite", text: label, dataset: { test } });
   return { onShow: () => { layers.fx.append(notice); }, onHide: () => { notice.remove(); } };
 }
 
@@ -512,19 +515,38 @@ export function loadingNotice(label = "読み込んでいます…") {
  * 自動操作のブラウザでは従来どおり、0.5秒を超えたときだけ小さな表示を出す。
  */
 export function withChapterLoading(load, label) {
-  if (!comicLoadingRequired()) return withLoadingNotice(load(), loadingNotice(label));
+  if (!comicLoadingRequired()) return withSceneLoading(load(), label);
   return withLoading(() => load(), { label, fixed: true, ...gameLoadingOptions(state) });
 }
 
-/** 章のプログラムに続く台本は小さな表示で待つ。同じ章の入口で漫画を続けて開かない。 */
-export function withSceneLoading(task, label) {
-  if (!comicLoadingRequired()) return task;
-  return withLoadingNotice(task, loadingNotice(label));
+/** 実際の素材待ちが長い場合だけ、共通ロード画面を出す。続行は自動で、読書記録は付けない。 */
+export function withSceneLoading(task, label, { signal, test, notice = true } = {}) {
+  if (useSceneLoadingComics()) {
+    return withLoading(() => task, {
+      label, delayMs: LOADING_NOTICE_DELAY_MS, autoAdvance: true, signal, ...gameLoadingOptions(state, { record: false }),
+    });
+  }
+  if (!notice) return task;
+  const fallback = loadingNotice(label, { test });
+  const hide = () => {
+    fallback.onHide();
+    signal?.removeEventListener("abort", hide);
+  };
+  return withLoadingNotice(task, {
+    onShow() {
+      if (signal?.aborted) return;
+      fallback.onShow();
+      signal?.addEventListener("abort", hide, { once: true });
+    },
+    onHide: hide,
+  });
 }
 
 /** VN開始前などの画像待ちにだけ添える通知。play()自体は包まない。 */
 export function withScenePreparation(task) {
-  return withLoadingNotice(task, loadingNotice("場面を準備しています…"));
+  if (!task.assetsReady) return withSceneLoading(task, "場面を準備しています…");
+  const loaded = withSceneLoading(task.assetsReady, "場面を準備しています…");
+  return Promise.all([task, loaded]).then(([result]) => result);
 }
 
 // ステ上昇などのバナー（右上から順に積む・同時に出すのは数枚まで）
@@ -883,7 +905,7 @@ export function sceneTone(file = "", tint = "") {
   const name = String(file || "");
   if (tint === "night" || /_night\./.test(name)) return "night";
   if (/_(dusk|evening|sunset)\./.test(name)) return "dusk";
-  if (/_overcast_day\./.test(name)) return "overcast";
+  if (/_(?:overcast|rain)_day\./.test(name)) return "overcast";
   if (/_(day|morning)\./.test(name)) return "day";
   return "";
 }

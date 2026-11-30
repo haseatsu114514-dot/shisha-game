@@ -98,7 +98,7 @@ const saves = [], sessions = [], notices = [], played = [], stub = () => {}, ses
 const context = vm.createContext({
   state: entrant, TOURNAMENT_DAY: 14, NIGHT_EVENTS: [], SHOP_FLAVORS: ["lemon"], TONARI: "", TONARI_N: "", STAGE: "",
   syncNightQueue: stub, runNightPlan: stub, playTsumugiStory: stub, sketchScene: stub,
-  prepareFlavorStock: stub, lastNight: stub, warmCraftAssets: () => Promise.resolve([]), clearScreen: stub, initHud: stub,
+  prepareFlavorStock: stub, lastNight: stub, warmCraftAssets: () => Promise.resolve([]), warmBenchEntry: () => Promise.resolve([]), clearScreen: stub, initHud: stub,
   showHud: stub, playBgm: stub, dayCard: stub, morningMessages: () => [], deliverLimeMessage: assert.fail,
   openLime: () => assert.fail("No phone opens without cheers"),
   play: id => played.push(id),
@@ -111,8 +111,7 @@ const context = vm.createContext({
   markMet: stub, preloadBgm: stub, warmGameOver: stub, smokeWipe: fn => fn(),
   playTournamentArrival: () => played.push("arrival-sequence"),
   entrance: stub, newSession: () => { sessions.push(copy(entrant)); return session; },
-  loadingNotice: label => ({ label }),
-  withLoadingNotice: async (task, notice) => { notices.push(notice); return await task; },
+  withSceneLoading: async (task, label) => { notices.push({ label }); return await task; },
   loadTournamentCraftDialogue: async () => {},
 });
 await vm.runInContext(prefix + "\ntournamentDay()", context);

@@ -254,8 +254,7 @@ html .bench[data-mode] .heat-feedback .miss { color: var(--bad-ink); }
 html .bench[data-mode] .heat-error { border-left-color: var(--paper-line); }
 html .bench[data-mode] .heat-bonus { color: var(--amber-ink); }
 html .bench[data-mode] .coal-corners { border-color: #c5a2dc88; }
-html .bench[data-mode] .coal.pikan .coal-corners, html .bench[data-mode] .coal:focus-visible .coal-corners { border-color: var(--amber-ink); filter: drop-shadow(0 0 6px #d8963f); }
-html .bench[data-mode] .coal.soon .coal-corners { border-color: var(--amber); }
+html .bench[data-mode] .coal.pikan .coal-corners { border-color: var(--amber-ink); filter: drop-shadow(0 0 6px #d8963f); }
 html .bench[data-mode] .coal:focus-visible { outline-color: var(--amber); }
 html .bench[data-mode] .care-coals-ask { color: var(--lavender); }
 html .bench[data-mode] .care-coals-lead { color: var(--paper-ink); }

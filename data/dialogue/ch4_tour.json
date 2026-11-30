@@ -99,6 +99,9 @@
     {
       "dialogue_id": "ch4_tour_ask_minto",
       "comment": "同行の恋人（みんと（栞））がロビーで誘う。この後に ch4_tour_choose と選択肢。",
+      "metadata": {
+        "private_scene": true
+      },
       "lines": [
         {
           "speaker": "",
@@ -237,6 +240,9 @@
     {
       "dialogue_id": "ch4_tour_stay_minto",
       "comment": "同行の恋人（みんと（栞））がいて、なると回ると決めた時の一言。この後に ch4_tour_with_naru。",
+      "metadata": {
+        "private_scene": true
+      },
       "lines": [
         {
           "speaker": "minto",
@@ -560,6 +566,9 @@
     {
       "dialogue_id": "ch4_tour_with_minto",
       "comment": "同行の恋人（みんと（栞））と回る。金のスーク → クリーク（渡し舟は岸から見るだけ） → 夕方のモスク（見学の時間の後・外から）。背景は行の bg で切り替える。",
+      "metadata": {
+        "private_scene": true
+      },
       "lines": [
         {
           "type": "bg",

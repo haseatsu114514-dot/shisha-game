@@ -98,7 +98,7 @@ function tick(ms) { now += ms; const pending = [...frames.values()]; frames.clea
 function mounted(options = {}) {
   const panel = new Element(); document.body.append(panel);
   const m = view.mountWater(panel, options);
-  return { ...m, get seconds() { return m.seconds; }, panel, button: name => m.root.querySelector(`[data-test="water-${name}"]`) };
+  return { ...m, get seconds() { return m.seconds; }, get spilled() { return m.spilled; }, panel, button: name => m.root.querySelector(`[data-test="water-${name}"]`) };
 }
 const down = (m, which = "pour") => fire(m.button(which), "pointerdown", { button: 0, isPrimary: true, pointerId: 1 });
 const quantity = m => Number.parseFloat(m.root.querySelector('[data-test="water-meter"]').getAttribute("aria-valuenow")) / 100;
@@ -120,12 +120,13 @@ await check("water precision is worth more than speed, and confirmation records 
   assert.equal(m.seconds, 7);
 });
 
-await check("four water bands render and confirm silently", async () => {
+await check("water zones show the precise line and confirm silently", async () => {
   for (const [q, band, label] of [
     [0, "none", "ステムに届いていない"],
-    [model.STEM_TIP, "shallow", "浸かりが浅い"],
-    [model.WATER.low, "ideal", "ちょうどよく浸かっている"],
-    [model.WATER.high + .01, "deep", "深い"],
+    [model.STEM_TIP, "shallow", "水が少ない"],
+    [model.WATER.low, "ideal", "目安の範囲"],
+    [model.WATER.neutral, "ideal", "理想の水位"],
+    [model.WATER.high + .01, "deep", "水が多い"],
   ]) {
     const m = mounted({ quantity: q });
     const status = m.button("status"), tip = m.button("tip");
@@ -202,8 +203,12 @@ await check("water sound follows hold and stops on release, cancel and bounds", 
   }
 });
 await check("rates use elapsed seconds, including partitioned frames and long hold", () => {
-  near(model.changeWater(.5, "pour", 1), .68); near(model.changeWater(.5, "drain", 1), .47);
+  near(model.changeWater(.5, "pour", 1), .68);
+  near(model.changeWater(.5, "drain", .2), .481);
+  near(model.changeWater(.5, "drain", 1), .288375);
   let q = .5; for (let i = 0; i < 100; i++) q = model.changeWater(q, "pour", .01); near(q, .68);
+  q = .5; for (let i = 0; i < 100; i++) q = model.changeWater(q, "drain", .01, i / 100);
+  near(q, model.changeWater(.5, "drain", 1));
   assert.equal(model.changeWater(.99, "pour", 30), 1); assert.equal(model.changeWater(.01, "drain", 30), 0);
 });
 await check("clamp, finite defaults and inclusive ideal boundaries", () => {
@@ -222,8 +227,25 @@ await check("first entry starts empty; an in-progress real amount is not reset",
 await check("pour/drain operate continuously; wave never alters saved q", async () => {
   const m = mounted({ quantity: .5 }); down(m); tick(1000); near(quantity(m), .68);
   fire(window, "pointerup", { pointerId: 1 }); tick(1000); near(quantity(m), .68);
-  down(m, "drain"); tick(2000); near(quantity(m), .62);
-  fire(window, "pointerup", { pointerId: 1 }); tick(1000); near(await finish(m), .62);
+  down(m, "drain"); tick(500); near(quantity(m), .61);
+  fire(window, "pointerup", { pointerId: 1 }); tick(1000); near(await finish(m), .61);
+  near(m.spilled, .07);
+});
+await check("only water actually removed counts, even when the final level is precise", async () => {
+  const m = mounted({ quantity: .57 });
+  down(m, "drain"); tick(200);
+  const firstTilt = Number(m.root.dataset.tilt);
+  tick(300);
+  assert(Number(m.root.dataset.tilt) > firstTilt);
+  const q = await finish(m);
+  near(q, .50);
+  near(m.spilled, .07);
+  assert.equal(m.root.dataset.tilt, "0");
+  assert.equal(model.evaluateWater(q, m.seconds, m.spilled).score, 90);
+  assert.equal(model.evaluateWater(q, m.seconds).score, 100);
+  const empty = mounted({ quantity: .02 });
+  down(empty, "drain"); tick(2000);
+  near(await finish(empty), 0); near(empty.spilled, .02);
 });
 for (const type of ["pointerup", "pointercancel", "lostpointercapture", "pointerleave", "pointerout"]) await check(`${type} stops until a new press`, async () => {
   const m = mounted({ quantity: .5 }); down(m); tick(500); fire(m.button("pour"), type, { pointerId: 1 }); tick(2000); near(quantity(m), .59);
@@ -243,9 +265,9 @@ for (const boundary of ["blur", "hidden", "menu", "load", "help"]) await check(`
 });
 await check("keyboard held input, release and repeat suppression after blur", async () => {
   const m = mounted({ quantity: .5 }); const b = m.button("drain"); fire(b, "keydown", { key: "Enter", repeat: false }); tick(1000);
-  fire(window, "blur"); fire(b, "keydown", { key: "Enter", repeat: true }); tick(1000); near(quantity(m), .47);
+  fire(window, "blur"); fire(b, "keydown", { key: "Enter", repeat: true }); tick(1000); near(quantity(m), .288375);
   fire(b, "keyup", { key: "Enter" }); fire(b, "keydown", { key: "Enter", repeat: false }); tick(1000);
-  fire(window, "keyup", { key: "Enter" }); tick(1000); near(await finish(m), .44);
+  fire(window, "keyup", { key: "Enter" }); tick(1000); near(await finish(m), .07675);
 });
 await check("cancel, screen leave, state replacement and reentry never commit or resume", async () => {
   for (const reason of ["cancel", "leave", "state"]) {

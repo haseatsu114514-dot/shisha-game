@@ -6,7 +6,7 @@ import { el, sleep, clamp, rand } from "../core/util.js";
 import { createCraftClock } from "./clock.js";
 import { countdown } from "../core/ui.js";
 import { SE } from "../core/audio.js";
-import { stepPanel, refreshBench, tickerSay, reactAudience, scoreStep, waitBenchReady, setBenchHoleAction, benchRoot, explainTutorialStep } from "./session.js";
+import { stepPanel, refreshBench, tickerSay, reactAudience, scoreStep, setBenchRankProgress, waitBenchReady, setBenchHoleAction, benchRoot, explainTutorialStep } from "./session.js";
 import { effectBadge, effectLine, effectVisible, senseBand, effectTier } from "./effect-visual.js";
 import { gradeOf, autoSkill, skill, resultCard, keys, popStamp } from "./common.js";
 import { craftCondition } from "../core/condition.js";
@@ -15,7 +15,7 @@ import { growthSkill, settleGrowthPhase, SKILL_TUNING } from "../core/growth-eff
 import { artImg } from "./art.js";
 import { sparks, burstFlash, shockRing, fxMode } from "./fx.js";
 
-import { RINGS, circularAngleDistance, templateComplete, evaluateFoil, usesFoil, skippedFoilResult,
+import { RINGS, circularAngleDistance, templateComplete, evaluateFoil, liveFoilProgress, usesFoil, skippedFoilResult,
   NEEDLE, needleHalfArc, needleOffset, referenceDegrees, HOLE_SIZES, pressDepth, pressLimit } from "./holes_logic.js";
 import { HOLE_TEMPLATES, DEFAULT_HOLE_TEMPLATE, availableHoleTemplates, ringsForTemplate, templateCountsLabel } from "./holes_templates.js";
 import { stepVent } from "./steps.js";
@@ -279,6 +279,10 @@ export async function runHoles(cs) {
     holes.forEach(hole => countHole(ring, hole));
     return ring;
   });
+  const publishRank = () => {
+    cs.holeRankTally = tally;
+    setBenchRankProgress(cs, { step: "holes", ...liveFoilProgress(state, goodWin) });
+  };
   let ri = Math.max(0, state.findIndex(ring => ring.taken.includes(false)));
   const gameClock = createCraftClock(panel);
   let t0 = null;
@@ -451,6 +455,7 @@ export async function runHoles(cs) {
     const hole = { a, d: dRef, size, kind, k };
     ring.holes.push(hole);
     countHole(ring, hole);
+    publishRank();
     if (depth === "shallow") {
       judged("浅い穴。大きく減点", "rough", a, ring.r);
     } else if (kind === "perfect" || kind === "good") {
@@ -584,6 +589,7 @@ export async function runHoles(cs) {
       addHoleDot(hole.a, ring.r, depth === "shallow" ? "rough" : hole.kind, depth);
     }
     drawTime();
+    if (!warmup) publishRank();
   }
   if (warmup) {
     putText(ringLabel, "練習・採点なし");
@@ -622,6 +628,7 @@ export async function runHoles(cs) {
     if (auto) simulate(auto);
   }
   await finishedP;
+  delete cs.holeRankTally;
   if (!isCurrent()) return;
 
   // ---- 採点（実穴の均等度50/タイミング精度30/実穴径の穴サイズ安定15/残り時間5、浅い穴は追加減点）

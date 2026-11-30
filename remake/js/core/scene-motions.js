@@ -6,8 +6,7 @@ import { state, config } from "./state.js";
 import { DB } from "./data.js";
 import { reducedMotion } from "./transition-kit.js";
 import { motionVariant } from "./mg-kit.js";
-import { withLoadingNotice } from "./module-loading.js";
-import { loadingNotice } from "./ui.js";
+import { withSceneLoading } from "./ui.js";
 
 // A10後半: 「見た演出を短く」設定（config.shortSeen、既定オフ）。初回は必ずフルで見せ、見た記録を
 // state.flags._motion_seen_<key> に付ける。2回目以降は設定がオンのときだけ短縮する。記録は設定と
@@ -36,7 +35,7 @@ const gaze = () => import("../motions/gaze.js");
 // 動かないカードで見せる。省くと二度と見られない（#833）。
 export async function limeExchange(charId, context = null) {
   const owner = state;
-  const mod = await withLoadingNotice(lime(), { ...loadingNotice("LIME演出を準備しています…"), delayMs: 500 })
+  const mod = await withSceneLoading(lime(), "LIME演出を準備しています…")
     .catch((e) => { console.error(e); return null; });
   if (state !== owner) return; // 読み込み中のLOADから、前のセーブの交換を始めない。
   const reduce = reducedMotion();
@@ -50,7 +49,7 @@ export async function limeExchange(charId, context = null) {
 const omitMotion = () => reducedMotion();
 /** 今のパターンの関数。読めなかったときは null（演出を省いて先へ進む） */
 const variant = async (scene, load) => {
-  const mod = await withLoadingNotice(load(), { ...loadingNotice("演出を準備しています…"), delayMs: 500 })
+  const mod = await withSceneLoading(load(), "演出を準備しています…")
     .catch((e) => { console.error(e); return null; });
   return mod && (mod[motionVariant(scene)] || mod.a);
 };
@@ -146,7 +145,7 @@ export async function sketchIn(mid, bgUrl) {
  */
 export async function sceneMoment(name, ...args) {
   const owner = state;
-  const mod = await withLoadingNotice(moments(), { ...loadingNotice("演出を準備しています…"), delayMs: 500 })
+  const mod = await withSceneLoading(moments(), "演出を準備しています…")
     .catch((e) => { console.error(e); return null; });
   if (state !== owner) return null; // 読み込み中のLOADから、前のセーブの演出を始めない
   const run = mod?.[name];
@@ -163,7 +162,7 @@ export async function sceneMoment(name, ...args) {
  */
 export async function gazeCutin(cast = [], options = {}) {
   const owner = state;
-  const mod = await withLoadingNotice(gaze(), { ...loadingNotice("演出を準備しています…"), delayMs: 500 })
+  const mod = await withSceneLoading(gaze(), "演出を準備しています…")
     .catch((e) => { console.error(e); return null; });
   if (state !== owner) return; // 読み込み中のLOADから、前のセーブの演出を始めない
   await mod?.gaze(cast, options);

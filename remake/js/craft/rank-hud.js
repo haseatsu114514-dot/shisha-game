@@ -44,7 +44,8 @@ function readSnapshot(input) {
     }
     return resolved.href;
   };
-  return { grade, progress: grade === null ? null : grade === "SSS" ? 1 : progress, label, wide: url("wide"), compact: url("compact") };
+  return { grade, progress: grade === null ? null : grade === "SSS" ? 1 : progress, trackAcrossGrades: value.trackAcrossGrades === true,
+    label, wide: url("wide"), compact: url("compact") };
 }
 
 /**
@@ -104,11 +105,15 @@ export function buildCraftRank(initial = null) {
       meter.removeAttribute("aria-valuetext");
       meter.firstElementChild.style.width = "0%";
     } else {
-      const value = Math.round(next.progress * 100);
+      const index = CRAFT_GRADES.indexOf(next.grade);
+      // 制作中はランクをまたいでも帯が同じ方向へ動くようにする。
+      const fraction = next.trackAcrossGrades ? Math.min(1, (index + next.progress) / (CRAFT_GRADES.length - 1)) : next.progress;
+      const value = Math.round(fraction * 100);
       meter.setAttribute("aria-valuenow", String(value));
-      const nextGrade = CRAFT_GRADES[CRAFT_GRADES.indexOf(next.grade) + 1];
-      meter.setAttribute("aria-valuetext", nextGrade ? `ランク内 ${value}%、次は${nextGrade}` : "最高ランク");
-      meter.firstElementChild.style.width = `${next.progress * 100}%`;
+      const nextGrade = CRAFT_GRADES[index + 1];
+      const position = next.trackAcrossGrades ? `ランク ${next.grade}` : `ランク内 ${value}%`;
+      meter.setAttribute("aria-valuetext", nextGrade ? `${position}、次は${nextGrade}` : "最高ランク");
+      meter.firstElementChild.style.width = `${fraction * 100}%`;
     }
     if (rankChanged || !before || before.label !== next.label) {
       // 進捗の毎フレーム更新は読み上げない。
@@ -118,8 +123,8 @@ export function buildCraftRank(initial = null) {
       stopMotion();
       if (animate && before && next.grade && root.isConnected && !document.hidden && !reduced()) {
         const change = !before.grade ? "enter" : CRAFT_GRADES.indexOf(next.grade) > CRAFT_GRADES.indexOf(before.grade) ? "up" : "down";
-        // 頻度の低い昇降格時だけ再始動する。進捗更新では再配置しない。
-        void root.offsetWidth;
+        // 最初にランクを出す時は、まだ再始動するアニメーションがない。
+        if (before.grade) void root.offsetWidth;
         root.dataset.change = change;
         timer = setTimeout(() => { timer = null; delete root.dataset.change; }, change === "down" ? 150 : change === "enter" ? 240 : 360);
       }

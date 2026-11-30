@@ -5,7 +5,7 @@ import { newState, setState, state } from "../core/state.js";
 import { el } from "../core/util.js";
 import { storeLogo } from "../core/store-logos.js";
 import { TRAIN_ICON_SVG } from "../core/train-icon.js";
-import { initLayers, layers, setBg, imageReady } from "../core/ui.js";
+import { initLayers, layers, setBg, imageReady, withSceneLoading } from "../core/ui.js";
 import { unlockAudio } from "../core/audio.js";
 import { play, vnTest } from "../vn/engine.js";
 
@@ -19,7 +19,7 @@ let mapAvailable = false;
 let liveStatus;
 let activeScene = null;
 let pageActive = true;
-let previewSession = { busy: false };
+let previewSession = { busy: false, loading: new AbortController() };
 
 function fitStage() {
   const width = window.visualViewport?.width || innerWidth;
@@ -65,7 +65,9 @@ const perform = action => actions.perform(previewSession, action);
 async function showMapBackground() {
   const owner = previewSession;
   const url = MAP[time];
-  const available = await imageReady(url, 15000);
+  const available = await withSceneLoading(imageReady(url, 15000), "街の背景を準備しています…", {
+    signal: owner.loading.signal, notice: false,
+  });
   if (!stillCurrent(owner)) return false;
   mapAvailable = available;
   await setBg(mapAvailable ? url : null, { instant: true });
@@ -275,13 +277,6 @@ function renderEnd() {
   ]));
 }
 
-function renderLoading(message = "街の台本を読み込んでいます…") {
-  scene = "loading";
-  layers.screen.replaceChildren(el("main.ch2-shell.ch2-loading", [
-    el("h1", { text: "第2章・街歩き試遊" }), el("p", { text: message, role: "status" }),
-  ]));
-}
-
 function renderActionError(retry) {
   scene = "error";
   layers.hud.replaceChildren();
@@ -310,11 +305,12 @@ export async function boot() {
     window.addEventListener("keydown", unlockAudio);
     window.addEventListener("pagehide", () => {
       pageActive = false;
+      previewSession.loading.abort();
       activeScene?.abort();
     });
     window.addEventListener("pageshow", (event) => {
       if (!event.persisted) return;
-      previewSession = { busy: false };
+      previewSession = { busy: false, loading: new AbortController() };
       pageActive = true;
       // ブラウザ履歴から戻った場合は、中断した会話を完走扱いにしない。
       resetPreview();
@@ -332,16 +328,19 @@ export async function boot() {
     };
   }
   const generation = previewSession;
-  renderLoading();
+  scene = "loading";
+  layers.screen.replaceChildren();
   resetPreview();
-  await loadAll();
-  if (!stillCurrent(generation)) return;
-  await loadCityDialogues();
-  if (!stillCurrent(generation)) return;
-  await document.fonts.ready;
-  if (!stillCurrent(generation)) return;
-  renderLoading("街の背景を準備しています…");
-  if (!await showMapBackground()) return;
+  const ready = await withSceneLoading((async () => {
+    await loadAll();
+    if (!stillCurrent(generation)) return false;
+    await loadCityDialogues();
+    if (!stillCurrent(generation)) return false;
+    await document.fonts.ready;
+    if (!stillCurrent(generation)) return false;
+    return showMapBackground();
+  })(), "街の台本を読み込んでいます…", { signal: generation.loading.signal, notice: false });
+  if (!ready || !stillCurrent(generation)) return;
   renderEntry();
 }
 

@@ -60,7 +60,7 @@ const mocks = {
   "core/state.js": { state: { flags: {} }, hasAffinity, config: { statEffectColors: true } },
   "core/audio.js": { SE: new Proxy({}, { get: () => () => {} }), startBubbling() {} },
   "core/stats.js": { tier01: () => 0, step: () => 1 },
-  "craft/session.js": { waitBenchReady: async () => {}, explainTutorialStep: async () => true, benchRoot: () => bench, scoreStep() {}, setBenchTemperature() {}, setBenchDraw() {}, failBench() {}, setBenchLeaf() {}, dockBenchLeaf() {}, strainBench() {}, pauseBenchTemperature() {}, craftTest: { auto: null }, stepPanel: id => (panel = el("div.panel", { dataset: { step: id } })), refreshBench() {}, tickerSay() {}, reactAudience() {}, setPlayerMental() {}, presentBenchResult: () => ({ evaluation: { mark: "○", tone: "warm" }, hasAudience: false }) },
+  "craft/session.js": { waitBenchReady: async () => {}, explainTutorialStep: async () => true, benchRoot: () => bench, scoreStep() {}, setBenchTemperature() {}, setBenchDraw() {}, failBench() {}, setBenchLeaf() {}, dockBenchLeaf() {}, strainBench() {}, pauseBenchTemperature() {}, craftTest: { auto: null }, stepPanel: id => (panel = el("div.panel", { dataset: { step: id } })), refreshBench() {}, setBenchRankProgress() {}, tickerSay() {}, reactAudience() {}, setPlayerMental() {}, presentBenchResult: () => ({ evaluation: { mark: "○", tone: "warm" }, hasAudience: false }) },
   "craft/art.js": { ...craftArt, artImg: () => el("img"), artHeight: () => 80, mixColor: () => "" },
   "craft/digital-clock.js": { buildDigitalClock: () => ({ root: el("output"), update() {} }) },
   "craft/mental.js": { buildMentalTrace: () => ({ root: el("div"), update: () => "steady", hit: () => "shaken", recoverStep: () => "unsteady" }) },
@@ -92,11 +92,15 @@ async function heat(ratio, delay, mode = "tournament") {
   now = 1000; frames.clear();
   const cs = { mode, condition: conditionForRatio(ratio), equip: {} };
   const running = heatModule.namespace.runHeat(cs); await settle();
-  // 全炭を同じ速度で焼き、それぞれ全面が赤くなり始めてから同じ秒数だけ待って取る。
+  // 全炭を同じ速度で焼き、それぞれ取り頃に入ってから同じ秒数だけ待って取る。
   // CRN09: 同じ秒に抽選された炭も、取り頃の開き始めは HEAT_TUNING.readyGap ずつ後ろへずれる。
   for (let i = 0; i < 3; i++) {
     await frame(1000 + (5.8 * (mode === "tutorial" ? 1.25 : 1) + i * heatLogic.HEAT_TUNING.readyGap + delay) * 1000);
-    for (const fn of find(`coal-${i}`).listeners.pointerdown) fn({ preventDefault() {} });
+    const coal = find(`coal-${i}`);
+    const showedCue = coal.classList.contains("pikan");
+    for (const fn of coal.listeners.pointerdown) fn({ preventDefault() {} });
+    assert.equal(showedCue, coal.dataset.phase === "just");
+    assert(!coal.classList.contains("pikan"), "The cue ends when the coal is picked");
   }
   await settle(); nextButton().onclick(); await running; return cs.heat;
 }
@@ -124,7 +128,7 @@ const timingCs = { mode: "tournament", craftVersion: "sakurai", condition: condi
 const timingRun = heatModule.namespace.runHeat(timingCs); await settle();
 await frame(6700); // 経過5.7秒。炭のジャスト開始は5.8秒。
 assert.equal(find("coal-0").dataset.phase, "pre");
-assert(find("coal-0").classList.contains("ready-cue"));
+assert(!find("coal-0").classList.contains("pikan"));
 const justWidth = .5 * conditionForRatio(1).window, ideal = 5.8 + justWidth / 2;
 const delays = [-.08, .35, -.35];
 for (let i = 0; i < 3; i++) {

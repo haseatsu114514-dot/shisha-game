@@ -146,9 +146,9 @@ function recoveryHarness() {
   const nodes = new Set(), added = [];
   const fx = { append(node) { nodes.add(node); added.push(node); } };
   const el = (spec, attrs) => ({ spec, ...attrs, remove() { nodes.delete(this); } });
-  // The automated default (core/loading.js comicLoadingRequired is false under webdriver): the small notices.
-  const context = vm.createContext({ withLoadingNotice, layers: { fx }, el, comicLoadingRequired: () => false,
-    running: {}, setTimeout, clearTimeout });
+  // The automated default keeps the small notices.
+  const context = vm.createContext({ withLoadingNotice, layers: { fx }, el, useSceneLoadingComics: () => false,
+    running: { assetWait: new AbortController() }, setTimeout, clearTimeout });
   vm.runInContext(uiSource.slice(uiStart, uiEnd).replaceAll('export ', '')
     + '\n' + engineSource.slice(vnStart, vnEnd), context);
   const wait = context.withScenePreparation;

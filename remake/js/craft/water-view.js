@@ -5,7 +5,7 @@ import { state } from "../core/state.js";
 import { SE } from "../core/audio.js";
 import { stepPanel, benchRoot, craftTest, setBenchWater, explainTutorialStep, refreshBench } from "./session.js";
 import { STEP_BRIEFS } from "./bench-ui.js";
-import { waterQuantity, changeWater, waterComfort, evaluateWater, STEM_TIP, WATER } from "./water.js";
+import { waterQuantity, changeWater, waterComfort, waterDrainStrength, waterZone, evaluateWater, STEM_TIP, WATER } from "./water.js";
 
 function ensureStyle() {
   if (document.querySelector('link[data-craft-water]')) return;
@@ -14,12 +14,13 @@ function ensureStyle() {
 }
 
 // 操作の説明。スマホでは画面に出さず「?」で読む（craft-landscape.css・#2729 の基本画面はスッキリ）。PCは画面にも残す。
-const WATER_HELP = "押している間だけ水量が変わります。離すと止まり、何度でも調整できます。";
+const WATER_HELP = "注ぐ・こぼすは長押し。長くこぼすほどボトルが傾きます。こぼした量は減点です。";
 
 // 入力と波はこの画面だけの寿命。確定時に返すのは実qだけ。
 // 開始時は空（0）。途中再開はcs.waterの実量をそのまま渡すので保たれる。
-export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal } = {}) {
+export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal, onLevel } = {}) {
   let q = waterQuantity(quantity), direction = null, input = null, last = null;
+  let held = 0, spilled = 0;
   let elapsed = 0, clockStart = null;
   let raf = 0, done = false, wave = 0, velocity = 0, nextWaterSound = 0;
   let resolve, reject;
@@ -31,6 +32,9 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
     listeners.push(() => target.removeEventListener(type, fn, settings));
   };
   const fill = el("div.craft-water-fill");
+  const level = el("div.craft-water-level", { "aria-hidden": "true" });
+  const target = el("div.craft-water-target", { "aria-hidden": "true" });
+  target.style.bottom = `${WATER.neutral * 100}%`;
   const tip = el("div.craft-water-tip", { text: "ステムの先", dataset: { test: "water-tip" } });
   tip.style.bottom = `${STEM_TIP * 100}%`;
   const bandMark = (low, high, precise = false) => {
@@ -40,14 +44,15 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
     return mark;
   };
   const meter = el("div.craft-water-meter", { role: "meter", "aria-label": "水量", "aria-valuemin": 0, "aria-valuemax": 100, dataset: { test: "water-meter" } }, [
-    fill, bandMark(WATER.low, WATER.high), bandMark(WATER.preciseLow, WATER.preciseHigh, true), tip,
+    fill, bandMark(WATER.low, WATER.high), bandMark(WATER.preciseLow, WATER.preciseHigh, true), target, level, tip,
   ]);
   const status = el("span.craft-water-status", { dataset: { test: "water-status" } });
+  const spill = el("small.craft-water-loss", { hidden: true, dataset: { test: "water-loss" } });
   const pour = el("button.btn", { type: "button", text: "注ぐ（長押し）", dataset: { test: "water-pour" } });
-  const drain = el("button.btn", { type: "button", text: "少しこぼす（長押し）", dataset: { test: "water-drain" } });
+  const drain = el("button.btn", { type: "button", text: "こぼす（長押し）", dataset: { test: "water-drain" } });
   const confirm = el("button.btn.primary", { type: "button", text: "この水量で進む", dataset: { test: "water-confirm" } });
   const root = el("section.craft-water", { dataset: { test: "water-step" } }, [
-    el("div.craft-water-display", [meter, el("div.craft-water-reading", [status, el("p", { text: "外の帯が目安。内側の細い帯が理想" })])]),
+    el("div.craft-water-display", [meter, el("div.craft-water-reading", [status, spill, el("p", { text: "外の帯が目安。内側の細い帯が理想" })])]),
     el("p.craft-water-help", { text: WATER_HELP }),
     el("div.craft-water-actions", [pour, drain, confirm]),
   ]);
@@ -63,30 +68,55 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
       clockStart = null;
     }
   }
-  let drawnQuantity = null, drawnWave = null, drawnBand = null, drawnFlow = null;
+  let drawnQuantity = null, drawnWave = null, drawnZone = null, drawnFlow = null, drawnTilt = null, drawnSpilled = null;
   function render() {
     if (drawnQuantity !== q) {
       fill.style.height = `${q * 100}%`;
+      level.style.bottom = `${q * 100}%`;
+      level.hidden = q === 0;
       meter.setAttribute("aria-valuenow", String(q * 100));
       drawnQuantity = q;
+      onLevel?.(q, spilled);
+    }
+    const percent = Math.ceil(spilled * 100 - 1e-8);
+    if (drawnSpilled !== percent) {
+      root.dataset.spilled = String(percent);
+      spill.hidden = !percent;
+      spill.textContent = percent ? `こぼした量 ${percent}%` : "";
+      drawnSpilled = percent;
     }
     const visibleWave = Math.round(wave * 100) / 100;
     if (drawnWave !== visibleWave) {
       fill.style.setProperty("--water-wave", `${visibleWave}px`);
       drawnWave = visibleWave;
     }
+    const zone = waterZone(q);
     const band = waterComfort(q).band;
-    if (drawnBand !== band) {
-      status.textContent = { none: "ステムに届いていない", shallow: "浸かりが浅い", ideal: "ちょうどよく浸かっている", deep: "深い" }[band];
+    if (drawnZone !== zone || status.dataset.band !== band) {
       status.dataset.band = band;
+      status.textContent = band === "none" ? "ステムに届いていない"
+        : { low: "水が少ない", ideal: "目安の範囲", precise: "理想の水位", high: "水が多い" }[zone];
+      root.dataset.zone = zone;
       meter.setAttribute("aria-valuetext", status.textContent);
-      drawnBand = band;
+      drawnZone = zone;
     }
     const flow = direction || "stopped";
     if (drawnFlow !== flow) { root.dataset.flow = flow; drawnFlow = flow; }
+    const tilt = direction === "drain" && q > 0 ? Math.round(waterDrainStrength(held) * 100) : 0;
+    if (drawnTilt !== tilt) {
+      root.dataset.tilt = String(tilt);
+      meter.style.setProperty("--water-tilt", `${tilt * .10}deg`);
+      drawnTilt = tilt;
+    }
   }
   function advance(now) {
-    if (direction && last !== null) q = changeWater(q, direction, Math.max(0, now - last) / 1000);
+    if (direction && last !== null) {
+      const dt = Math.max(0, now - last) / 1000;
+      const next = changeWater(q, direction, dt, held);
+      if (direction === "drain") spilled += q - next;
+      q = next;
+      held += dt;
+    }
     last = now;
   }
   function stop() {
@@ -94,7 +124,7 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
       advance(performance.now());
       velocity += direction === "pour" ? 12 : -9;
     }
-    direction = null; input = null; last = null;
+    direction = null; input = null; last = null; held = 0;
     render();
     if (Math.abs(wave) >= 0.01 || Math.abs(velocity) >= 0.01) wake();
   }
@@ -214,7 +244,7 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
   render();
   if (signal?.aborted) cancel();
   syncClock();
-  return { root, result, stop, cancel, confirm: finish, get seconds() { return elapsed / 1000; } };
+  return { root, result, stop, cancel, confirm: finish, get seconds() { return elapsed / 1000; }, get spilled() { return spilled; } };
 }
 
 export async function stepWater(cs) {
@@ -223,17 +253,26 @@ export async function stepWater(cs) {
   // 水はSETUP内の準備。既存の番号付き工程と進捗表示を保つ。
   // 説明文は water 専用（常設 brief と初回レッスン）を使い、setup の文は流用しない。
   const panel = stepPanel("setup", "水入れ", cs.mode === "tutorial"
-    ? "スミ「注ぐときは長押し。外の帯が目安。内側の細い帯が理想だ」"
+    ? "スミ「細い線に合わせて、一度で止めろ。水位だけじゃなく、手際も見られてるぞ」"
     : "長押しで注ぐ・こぼす。水量を決めてから配合へ進む", { brief: STEP_BRIEFS.water, lessonStep: "water" });
   if (cs.mode === "tutorial" && !await explainTutorialStep(cs, "water", "setup")) return;
   // DBG「自動で成功」は目安の真ん中で確定する（#3938。空のまま確定して「水なし」になっていた）。
   // 「自動で失敗」・手動は今の水量のまま（開始時は空）。
   const quantity = craftTest.auto === "good" ? WATER.neutral : cs.water;
-  const view = mountWater(panel, { quantity, isCurrent: () => state === ownerState && !!benchRoot(cs) });
+  const view = mountWater(panel, { quantity, isCurrent: () => state === ownerState && !!benchRoot(cs), onLevel(q, spilled) {
+    const reading = evaluateWater(q, 0, spilled);
+    if (cs.waterRankPreview?.score === reading.score && cs.waterRankPreview.zone === reading.zone) return;
+    cs.waterRankPreview = reading;
+    refreshBench();
+  } });
   benchRoot(cs)?.querySelector(".bench-guide-tip > p")?.after(el("div.bench-guide-extra", [el("p", { text: WATER_HELP })]));
   if (craftTest.auto) queueMicrotask(view.confirm);
-  cs.water = await view.result;
-  cs.waterResult = evaluateWater(cs.water, view.seconds);
+  try {
+    cs.water = await view.result;
+  } finally {
+    delete cs.waterRankPreview;
+  }
+  cs.waterResult = evaluateWater(cs.water, view.seconds, view.spilled);
   refreshBench();
   // 確定した水位を左の作業風景のボトル内部へ描く（本編・練習共通）。
   setBenchWater(cs);
