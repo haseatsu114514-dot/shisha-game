@@ -148,4 +148,16 @@ test('dot cinema shows the film scenes on the cut-out screen', () => {
   assert.ok(x >= 0 && y >= 0 && x + width <= 1280 && y + height <= 720, 'the screen sits inside the 1280×720 room');
 });
 
+// 縦画面の切り抜き位置（#4484・BGU15）: 決めた絵だけ横位置を返し、ほかは中央（null）
+test('vertical crop position is set per redrawn background', () => {
+  assert.equal(dot.dotVerticalFocus('img/backgrounds/dot/bg_ageha_shop.webp'), 36);
+  assert.equal(dot.dotVerticalFocus('http://x/remake/img/backgrounds/dot/bg_ageha_shop.webp?v=3'), 36);
+  assert.equal(dot.dotVerticalFocus('img/backgrounds/bg_ageha_shop.webp'), null, 'the painted art keeps the centre');
+  assert.equal(dot.dotVerticalFocus('img/backgrounds/dot/bg_street_day.webp'), null);
+  for (const [name, x] of Object.entries(dot.DOT_VERTICAL_FOCUS)) {
+    assert.ok(dot.DOT_BACKGROUNDS.has(name), name);
+    assert.ok(x >= 0 && x <= 100, `${name}: ${x}`);
+  }
+});
+
 console.log(`${passed} dot-art tests passed`);

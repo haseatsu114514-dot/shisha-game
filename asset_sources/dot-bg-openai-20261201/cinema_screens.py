@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """#4484 路地裏シネマ（BGU11）: 正面の客席の絵からスクリーンを切り抜き、映画の場面をスクリーンの大きさに整える。
 
-- 客席: full/redraw_cinema_centered_01.png のスクリーンの内側（CINEMA_SCREEN）を、何も映っていない暗いスクリーンの色で塗る
+- 客席: full/redraw4_cinema_01.png（座席からの一人称・左右に均等な席）のスクリーンの内側（CINEMA_SCREEN）を、何も映っていない暗いスクリーンの色で塗る
   → remake/img/backgrounds/dot/bg_rojiura_cinema{,_space,_monster,_detective}.webp（4つとも同じ絵。作品は名前で決まる）
 - 場面: originals/screen2_<作品>_<n>_01.png を、スクリーンの縦横比で中央から切り、2pxのマス・64色に整える
-  → remake/img/cinema/screens/<作品>_<n>.webp（446×234）
+  → remake/img/cinema/screens/<作品>_<n>.webp（456×234）
 ゲームは remake/js/core/scene-art.js の CINEMA_SCREEN の四角へ場面を重ねて、切り替えながら流す。
 """
 from pathlib import Path
@@ -12,14 +12,14 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent
 GAME = ROOT.parent.parent / "remake" / "img"
-SCREEN = (420, 112, 446, 234)  # x, y, w, h（scene-art.js の CINEMA_SCREEN と同じ）
+SCREEN = (412, 112, 456, 234)  # x, y, w, h（scene-art.js の CINEMA_SCREEN と同じ。座席からの一人称の客席・2026-12-02）
 CELL = 2
 UNLIT = (22, 26, 38)  # 映していないスクリーンの色
 FILMS = {"shark": 3, "space": 3, "monster": 3, "detective": 3}
 
 
 def base_room():
-    room = Image.open(ROOT / "full" / "redraw_cinema_centered_01.png").convert("RGB")
+    room = Image.open(ROOT / "full" / "redraw4_cinema_01.png").convert("RGB")
     x, y, w, h = SCREEN
     room.paste(Image.new("RGB", (w, h), UNLIT), (x, y))
     out = GAME / "backgrounds" / "dot"

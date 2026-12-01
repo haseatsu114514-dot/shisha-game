@@ -4,6 +4,21 @@
 
 2026-12-02 にオーナーが2回目（元の16:9を参考に描き直し）の方向に決め、直しを入れた3か所をゲームに採用した（下の「3回目」）。残りの背景は、この決まりで別の作業として作る。
 
+## 4回目: トナリを店番の5卓に合わせる・縦の切り抜き位置・映画館を座席からの視点に（2026-12-02・BGU14〜BGU16）
+
+オーナー「ソファの大きさバラバラなの気になる」「接客ゲームは各ソファとカウンターで合計5個UIを配置できるかな」「縦画面で背景として使うとき、その画像のどこを縦として切り抜くのがいいかも考えて設定して」「映画館は…席は一人称視点にしたい　均等に椅子があり」。
+
+| ゲームのファイル（`remake/img/`） | 原画 | 作り方 |
+|---|---|---|
+| `backgrounds/dot/bg_tonari_inside_day.webp` | `originals/redraw5_tonari_day_01.png` | 同じ型・同じ大きさのソファ4組（奥に3組・手前左に1組）とカウンターの配置で描かせ（`prompts/redraw4_tonari_day.txt`）、奥の3組を縦画面の店番の札の列（左・中央・右）へ移した下絵 `originals/_layout_mock_tonari.png` を一枚の絵に描き直させた（`prompts/redraw5_tonari_day.txt`） |
+| `backgrounds/dot/bg_tonari_inside_night.webp` | `originals/night_tonari_v5_01.png` | 上の昼の原画から同じ構図の夜（`prompts/night_tonari.txt`） |
+| `backgrounds/dot/bg_rojiura_cinema{,_space,_monster,_detective}.webp` | `originals/redraw4_cinema_01.png` | 真ん中の席から見る一人称の視点・左右に均等な席・5列×10席ほど（`prompts/redraw4_cinema.txt`）。スクリーンの内側を空にした（`cinema_screens.py`。スクリーンは 412,112 から 456×234） |
+| `cinema/screens/*.webp` | 3回目と同じ12枚 | 新しいスクリーンの大きさ（456×234）に切り直した |
+
+縦画面の切り抜き位置は `remake/js/core/dot-art.js` の `DOT_VERTICAL_FOCUS`（MELTY PUFF は 36%。ほかは中央）。
+
+見てほしい画像: 店番の5卓 [`compare/floor_five_tables.png`](compare/floor_five_tables.png) ／ 縦画面の会話 [`compare/round4_vertical.png`](compare/round4_vertical.png)
+
 ## 3回目: 直しを入れてゲームに採用（2026-12-02・要望台帳 BGU10〜BGU13）
 
 オーナー「パターンビーの描き直したやついいね」。直し: MELTY PUFF はソファ・カウンター・今どきのプリクラが見える配置に、外は商店街ではなく柚ヶ谷の大通りに／トナリは棚の裏にソファがあるのが変／映画館は正面のアングルで、スクリーンを切り抜いて映画の場面を流す／どの店もシーシャ台・タッパーは描かない。
