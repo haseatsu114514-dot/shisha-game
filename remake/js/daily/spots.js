@@ -215,6 +215,7 @@ export const TSUMUGI_STORY_EXTRAS = Object.freeze([
   "ch1_tsumugi_window_line",
   "ch1_tsumugi_pen_down",
   "ch1_tsumugi_low_water",
+  "ch1_tsumugi_steam_color", // #4568 共感覚: 湯気の色と「嘘つき」と言われた子どもの頃（本人が一度だけ話す）
 ]);
 export const tsumugiStoryExtraDue = () => {
   if (!state.finales?.tsumugi || storyCount("tsumugi") < (VISIT_SEQ.tsumugi?.length || 0)) return null;
