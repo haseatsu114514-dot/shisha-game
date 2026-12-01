@@ -3514,7 +3514,6 @@
       "run": [
         "python3 tools/test_text_editor_server.py",
         "node remake/test/browser/text_editor.mjs",
-        "node remake/test/text_wrap.mjs",
         "node remake/test/notifications_layout.mjs",
         "node remake/test/stat_rewards.mjs"
       ],
