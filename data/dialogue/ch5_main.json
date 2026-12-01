@@ -1535,6 +1535,11 @@
           "text": "キッチンタイマーが鳴った。"
         },
         {
+          "speaker": "",
+          "face": "",
+          "text": "（吸い出しの煙は、ラベンダーの紫に、ミントの水色が少し。はじめさんの煙とは、違う色）"
+        },
+        {
           "type": "show_cg",
           "cg_id": "cg_ch5_tsumugi_serves_hajime"
         },
