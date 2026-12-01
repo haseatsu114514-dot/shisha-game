@@ -40,7 +40,8 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
   --pad-gap: max(calc(.4 * var(--u)), calc(var(--safe-b) * .5));
   --shell-h: min(100dvh, calc(92 * var(--u)));
   --chips-h: calc(6.4 * var(--u));
-  --chip-h: calc(4.7 * var(--u));
+  --chip-h: calc(4.3 * var(--u));
+  --chip-pad-top: calc(1 * var(--u));
   --ring: calc(20.4 * var(--u) * var(--ring-scale, 1));
   --a: calc(14.6 * var(--u));
   --pad-top: calc(var(--chips-h) + var(--pad-gap));
@@ -246,8 +247,8 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 
 /* 下画面に板は敷かない（試作どおり）。ぼかした背景と暗い幕（.vt-veil）が上画面から続き、絵の裾が溶けて見える */
 .vt-ctrl { position: relative; height: var(--bottom-h); pointer-events: auto; }
-/* チップは帯より低く。上に少し余白を残し、低くしたぶんは下（十字キー・決定との間）へ回す。パッド位置は --chips-h / --pad-top のまま。 */
-.vt-chips { display: flex; justify-content: center; align-items: center; gap: calc(0.7 * var(--u)); height: var(--chips-h); --chip-pad-top: min(calc(1 * var(--u)), calc(var(--chips-h) - var(--chip-h))); padding: var(--chip-pad-top) calc(1.2 * var(--u)) calc(var(--chips-h) - var(--chip-h) - var(--chip-pad-top)); }
+/* チップは帯より低く。上の余白（--chip-pad-top）は維持し、低くしたぶんは下（十字キー・決定との間）へ回す。パッド位置は --chips-h / --pad-top のまま。 */
+.vt-chips { display: flex; justify-content: center; align-items: center; gap: calc(0.7 * var(--u)); height: var(--chips-h); padding: var(--chip-pad-top) calc(1.2 * var(--u)) calc(var(--chips-h) - var(--chip-h) - var(--chip-pad-top)); }
 .vt-chip { position: relative; flex: 1 1 0; min-width: 0; max-width: calc(9 * var(--u)); height: var(--chip-h); display: grid; place-items: center; align-content: center; gap: calc(0.2 * var(--u)); padding: 0 calc(0.4 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff2b; border-radius: calc(1.4 * var(--u)); font-size: calc(1.1 * var(--u)); font-weight: 700; letter-spacing: 0.06em; white-space: nowrap; color: #e7e0f2; background: #ffffff14; -webkit-backdrop-filter: blur(calc(0.8 * var(--u))); backdrop-filter: blur(calc(0.8 * var(--u))); }
 .vt-chip > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .vt-shell[data-chips="4"] .vt-chip, .vt-shell[data-chips="5"] .vt-chip { letter-spacing: 0; }
@@ -671,11 +672,11 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 /* 背の低い画面（試作の @container phone (max-height: 80rem)・(max-height: 71rem) と同じ段階。外枠の幅は 39u なので、高さ 80u 以下 ＝ 縦横比 39/80 以上）。
    上と下の高さは外枠の直下の層ごとに計算し直す（外枠に書いた式は外枠の値で決まってしまうため） */
 @container vtshell (min-aspect-ratio: 39 / 80) {
-  .vt-shell > * { --chips-h: calc(5.8 * var(--u)); --chip-h: calc(4.4 * var(--u)); --ring: calc(18.2 * var(--u) * var(--ring-scale, 1)); --a: calc(13.2 * var(--u)); --pad-top: calc(var(--chips-h) + var(--pad-gap));
+  .vt-shell > * { --chips-h: calc(5.8 * var(--u)); --chip-h: calc(4.2 * var(--u)); --ring: calc(18.2 * var(--u) * var(--ring-scale, 1)); --a: calc(13.2 * var(--u)); --pad-top: calc(var(--chips-h) + var(--pad-gap));
     --bottom-h: calc(var(--pad-top) + var(--ring) + var(--pad-gap)); --top-h: calc(var(--shell-h) - var(--bottom-h)); }
 }
 @container vtshell (min-aspect-ratio: 39 / 71) {
-  .vt-shell > * { --chips-h: calc(5.1 * var(--u)); --chip-h: calc(4.3 * var(--u)); --ring: calc(15.4 * var(--u) * var(--ring-scale, 1)); --a: calc(11.2 * var(--u)); --pad-top: calc(var(--chips-h) + var(--pad-gap));
+  .vt-shell > * { --chips-h: calc(5.1 * var(--u)); --chip-h: calc(4.1 * var(--u)); --chip-pad-top: calc(0.8 * var(--u)); --ring: calc(15.4 * var(--u) * var(--ring-scale, 1)); --a: calc(11.2 * var(--u)); --pad-top: calc(var(--chips-h) + var(--pad-gap));
     --bottom-h: calc(var(--pad-top) + var(--ring) + var(--pad-gap)); --top-h: calc(var(--shell-h) - var(--bottom-h)); }
   .vt-glass { min-height: calc(9.8 * var(--u)); padding: calc(1.2 * var(--u)) calc(1.6 * var(--u)) calc(1.3 * var(--u)); }
   .vt-name { min-height: calc(2.6 * var(--u)); margin-bottom: calc(0.6 * var(--u)); } .vt-name b { font-size: calc(2.2 * var(--u)); }
