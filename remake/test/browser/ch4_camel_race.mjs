@@ -165,7 +165,7 @@ await suite("ch4-camel-race", async check => {
     else assert.equal(state.growth, undefined, "no growth ledger is created while the board is hidden");
     // 大会の進行は変わらない: 宿へ戻ると前夜へ。会ったヒロイン（ヌール）がいれば、前夜のカードの前に砂浜（水着回・強制・SPC25）が出る。
     await page.locator(dt("ch4-go-inn")).click();
-    await page.locator(`${dt("ch4-eve")}, ${dt("ch4-beach")}`).first().waitFor({ timeout: 60000 });
+    await page.locator(`${dt("ch4-eve")}, ${dt("ch4-beach-invite")}`).first().waitFor({ timeout: 60000 });
     assert.equal((await get(page)).flags._ch4.part, "eve");
   });
 });

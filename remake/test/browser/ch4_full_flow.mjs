@@ -85,7 +85,6 @@ async function loadSlot(page, slot) {
   await page.locator(dt(`slot-${slot}`)).click();
 }
 
-const beachHub = dt("ch4-beach");
 const samechanArrival = `${dt("ch4-arrival")}[data-scene="ch4_samechan_dubai_friend"]`;
 const samechanArt = (face, style = "new") =>
   `img/sprites/${style === "new" ? "character_variants/new" : "characters"}/samechan/chr_samechan_${face}.webp`;
@@ -141,6 +140,16 @@ async function readToPortrait(page, face, src) {
   assert.equal(await image.getAttribute("src"), src);
 }
 
+// 本文に text が出るまで送る（水着回の一本の場面の中で止める）。
+async function readToText(page, text) {
+  await page.waitForFunction(text => {
+    const shown = [...document.querySelectorAll(".vn-text")].map(node => node.dataset.raw || node.textContent).join("\n");
+    if (shown.includes(text)) return true;
+    window.__beachVN.tapAdvance();
+    return false;
+  }, text, { polling: 80 });
+}
+
 async function finishReading(page) {
   await arm(page);
   await page.waitForFunction(() => {
@@ -171,13 +180,13 @@ await suite("ch4-full-flow", async check => {
       await page.locator(samechanArrival).waitFor();
       await page.locator(dt("ch4-continue")).click();
       await readToPortrait(page, "serious", samechanArt("serious"));
-      await finishReading(page);
-      await page.locator(beachHub).waitFor();
-      assert.equal(swimRequests.size, 0, "Arrival, beach opening and selection use regular artwork");
-
       const before = await get(page);
-      await holdReading(page);
-      await page.locator(dt("ch4-beach-samechan")).click();
+      // 到着を読み終えると、そのまま砂浜の一本の場面へ（「〜と遊ぶ」の札は無い）。導入の間は通常の立ち絵のまま。
+      await readToText(page, "十二月なのに");
+      assert.equal(await page.locator('[data-test^="ch4-beach-"]').count(), 0, "No 'play with X' buttons");
+      assert.equal(swimRequests.size, 0, "Arrival and the beach opening use regular artwork");
+      // サメちゃんの追加セリフ（来ている人みんなが水着の場面）
+      await readToText(page, "砂浜の一番見晴らしのいい場所に");
       await readToPortrait(page, "serious", samechanArt(withSwim ? "swim_serious" : "serious"));
       if (cancel) {
         assert.equal(before.flags._ch4_beach, undefined);
@@ -207,15 +216,13 @@ await suite("ch4-full-flow", async check => {
         }
       }
       await finishReading(page);
-      for (const [id, remaining] of [["tsumugi", 2], ["mashiro", 1]]) {
-        await page.locator(beachHub).filter({ hasText: `あと${remaining}か所` }).waitFor();
-        await page.locator(dt(`ch4-beach-${id}`)).click();
-      }
-      // 前夜カードの場面は自由行動の既読次第。砂浜を終えてサメちゃんと夕方を過ごせるまで待つ。
+      // 恋人は来ていないので「誰か誘う？」は出ず、締めのあと前夜へ。前夜カードの場面は自由行動の既読次第。サメちゃんと夕方を過ごせるまで待つ。
       const samechanEvening = page.locator(dt("ch4-eve")).locator(dt("ch4-arrival-evening-samechan"));
       await samechanEvening.waitFor();
+      assert.equal(await page.locator(dt("ch4-beach-invite")).count(), 0, "No lover here: no invitation");
       const after = await get(page);
-      assert.deepEqual(after.flags._ch4_beach, { picks: ["samechan", "tsumugi", "mashiro"] });
+      assert.equal(after.flags._ch4_beach.invited, null);
+      for (const id of ["samechan", "tsumugi", "mashiro"]) assert(after.flags._ch4_beach.cast.includes(id), `${id} was on the beach`);
       for (const key of ["affinity", "money", "stats", "day", "slot"]) assert.deepEqual(after[key], before[key], key);
       await holdReading(page);
       await samechanEvening.click();
@@ -405,15 +412,10 @@ await suite("ch4-full-flow", async check => {
     assert.equal(state.flags._ch4.part, "eve");
     assert.equal(state.flags._ch4.read.ch4_mashiro_dubai_friend, undefined, "The arrival commits only after it is read");
     await page.locator(dt("ch4-continue")).click();
-    // 到着の後は、必ず砂浜へ（水着回は強制イベント・SPC25）。つむぎ・ましろちゃん・なる（同じ宿の第二代表）の3人と遊ぶ。
-    await page.locator(dt("ch4-beach")).waitFor({ timeout: 60000 });
-    assert.match(await page.locator(dt("ch4-beach")).innerText(), /あと3か所、遊べる/);
-    for (const [i, id] of ["tsumugi", "mashiro", "naru"].entries()) {
-      await page.locator(dt("ch4-beach")).filter({ hasText: `あと${3 - i}か所` }).waitFor({ timeout: 60000 });
-      await page.locator(dt(`ch4-beach-${id}`)).click();
-    }
-    await page.locator(`${dt("ch4-eve")}[data-scene="ch4_wang_reception"]`).waitFor();
-    assert.deepEqual((await get(page)).flags._ch4_beach, { picks: ["tsumugi", "mashiro", "naru"] });
+    // 到着の後は、必ず砂浜へ（水着回は強制イベント・SPC25）。つむぎ・ましろちゃん・なる（同じ宿の第二代表）みんなで一本の場面。
+    // 恋人はいないので「誰か誘う？」は出ない。
+    await page.locator(`${dt("ch4-eve")}[data-scene="ch4_wang_reception"]`).waitFor({ timeout: 60000 });
+    assert.deepEqual((await get(page)).flags._ch4_beach, { cast: ["tsumugi", "mashiro", "naru"], invited: null });
     state = await get(page);
     assert.equal(state.flags._ch4.read.ch4_tsumugi_dubai_friend, true);
     assert.equal(state.flags._ch4.read.ch4_mashiro_dubai_friend, true);

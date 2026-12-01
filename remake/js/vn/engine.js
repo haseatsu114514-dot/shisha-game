@@ -329,7 +329,7 @@ function waitSceneAssets(task, owner = running, assets = task.assetsReady || tas
  * @param opts.bg  背景の上書き（res:// パス可）
  * @param opts.unscaledBgWait  背景画像の待ち時間はデバッグの倍速に連動させない
  * @param opts.signal 呼出し元が場面を破棄したとき、読了・末尾報酬なしで閉じる
- * @param opts.portraitCostume この会話の立ち絵だけに使う衣装指定（{ speaker, key }）
+ * @param opts.portraitCostume この会話の立ち絵だけに使う衣装指定（{ speaker, key }。何人かまとめる時は { speakers: [...], key }）
  * @param opts.cancelOnSkip SKIPを中断として扱い、呼出し元で次回の再読を可能にする
  * @param opts.fromLine 主列の開始位置（含む）。既読キーは元の行位置を保つ
  * @param opts.toLine 主列の終了位置（含まない）。分岐は通常どおり再生する
@@ -486,7 +486,8 @@ function lineDisplayName(line, r) {
 /** 再生中の会話で衣装を指定された人物だけ切り替える。 */
 function scenePortraitInfo(speaker, face) {
   const costume = running?.portraitCostume;
-  return portraitInfo(speaker, face, undefined, costume && costume.speaker === speaker ? costume.key : undefined);
+  const dressed = costume && (costume.speaker === speaker || (Array.isArray(costume.speakers) && costume.speakers.includes(speaker)));
+  return portraitInfo(speaker, face, undefined, dressed ? costume.key : undefined);
 }
 
 /** 実際にこの行に出す立ち絵。無言の同席者と話者が別なら両方待つ。 */
