@@ -24,7 +24,7 @@ import { CH4_PROLOGUE, CH4_RESOLUTION, CH4_SCENE_BG, CH4_SCENE_BGM, CH4_DEFAULT_
   CH4_VISITOR_SCENE_FILES, CH4_STORY_FILES, canAdvanceToChapterFour, advanceToChapterFour, chapterFourProgress, completeChapterFourScene,
   endChapterFourDay, finishChapterFourEve, chapterFourMandatory, revealChapterFourSheikh,
   chapterFourTournamentOutcome, chapterFourAfterDefeat, recordChapterFourStrategy,
-  CH4_PREP_SCENES, chapterFourPrepPending, departChapterFour, chapterFourRead,
+  CH4_PREP_SCENES, chapterFourPrepPending, departChapterFour, chapterFourRead, chapterFourFirstLoverMilestones,
   chapterFourDaily, enterChapterFourEve, chapterFourEveDay, chapterFourTournamentDay, chapterFourArrivalsDue,
   CH4_ARRIVAL_SCENES, CH4_FRIEND_ARRIVAL_SCENES, CH4_GUEST_ARRIVAL_SCENES, chapterFourArrivalEveningsDue } from "./ch4-progress.js";
 
@@ -238,12 +238,37 @@ async function renderPrep(owner) {
     if (chapterFourRead(state, id)) continue;
     if (!await readAndCommit(owner, id)) return;
   }
+  // 発つ前に、Lv1（初めてのデート）が未読の恋人と過ごす（#4440 §B #15・案A。ドバイでは節目を進めない）
+  if (!await readFirstLoverMilestones(owner)) return;
   if (!departChapterFour(state)) throw new Error("ドバイへ出発できません");
   save();
   // 日本→ドバイ。機窓の外が夜から朝焼けへ移り、砂の地平線が見えたところで空港に着く（#2688 A4）
   await planeRide(() => setBg(bgUrl(CH4_SCENE_BG.ch4_opening), { instant: true }), { to: "dubai" });
   if (!current(owner)) return;
   await renderStage(owner);
+}
+
+/**
+ * 出発の朝、Lv1 が未読の恋人の Lv1 を一人ずつ読む（地元で読むので home: true）。
+ * LOAD・タイトルへ戻ったら false（出発しない。次に開いた時に同じ朝から読む）。
+ * 台本が読めない・節目が読めない状態でも出発は止めない（true）。
+ */
+async function readFirstLoverMilestones(owner) {
+  const ids = chapterFourFirstLoverMilestones(state);
+  if (!ids.length) return current(owner);
+  const lover = await import("./lover-entry.js");
+  const ready = current(owner) && await lover.prepareLoverMilestones(ids);
+  if (!current(owner)) return false;
+  if (!ready) return true;
+  for (const id of lover.loverMilestonesDue(ids, { home: true })) {
+    showScreen("none", null);
+    hud();
+    const controller = owner.controller = new AbortController();
+    try { await lover.readLoverMilestone(id, { signal: controller.signal, home: true }); }
+    finally { if (owner.controller === controller) owner.controller = null; }
+    if (!current(owner)) return false;
+  }
+  return true;
 }
 
 /** 出発前の同行選択。恋人1名か「同行なし」。選ぶと保存し、他の恋人は別便の応援として扱う（好感度は変えない）。 */
