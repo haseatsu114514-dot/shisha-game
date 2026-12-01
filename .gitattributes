@@ -1019,3 +1019,5 @@ remake/img/ui/trpg/walnut-brass-frame.webp !filter !diff !merge text=auto eol=lf
 remake/img/ui/ui_title_logo.webp !filter !diff !merge text=auto eol=lf
 remake/img/ui/ui_title_logo_rich.webp !filter !diff !merge text=auto eol=lf
 # END legacy non-LFS images
+remake/img/ui/vn/shisha_diagram.webp !filter !diff !merge text=auto eol=lf
+asset_sources/issue-4583-sumi-shisha-diagram/shisha_diagram_source.png !filter !diff !merge text=auto eol=lf

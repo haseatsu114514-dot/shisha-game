@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { suite } from "./support.mjs";
 
-// スミさんの「シーシャの仕組み」解説（ch1_sumi_basics）に付いた図解（#1128）。
+// スミさんの「シーシャの仕組み」解説（ch1_sumi_basics）に付いた図解（#1128 / #4583）。
 // 本編と同じエンジンで会話プレビューを再生し、段階表示・位置・SKIP/再開・低減モーションを確かめる。
 const PREVIEW = (process.env.BASE_URL || "http://127.0.0.1:8123/remake/") + "conversation-preview.html";
 
 const stepText = {
-  show: "ガラスボトル（水入れ）を置き",
+  show: "ちょっとこれを見ろ",
   heat: "炭の『熱』でじわじわと温める",
   smoke: "ステムを通って、下のボトルで水をくぐる",
   bubble: "水をくぐると煙が冷えて",
-  hose: "ホースを通って、お前の口に届く",
+  hose: "それがホースを通って",
   hide: "グリセリンと熱の仕事だ",
 };
 

@@ -28,8 +28,8 @@ const FX_HARMLESS = ".flash, .stat-flight, .lvup, .gfx-fly, .gfx-ring, .gfx-spar
 // 演出の層にあって、自分で操作する画面（心得の盤・スロットの説明・LIME の案内・くじ）。現行の画面で見せる。
 const FX_INTERACTIVE = ".gboard, .reel-intro, .lime-coach, .kuji-overlay";
 const CONTROLS = "button, input, select, textarea, a[href]";
-// 会話の層（#vn）に元からある部品。これ以外（図解など）が足されている間は未対応として扱う。
-const VN_PARTS = ".vn-effect, .vn-cg, .vn-portraits, .vn-cutin-layer, .vn-box, .vn-choices, .vn-controls, .vn-log";
+// 会話の層（#vn）に元からある部品。これ以外が足されている間は未対応として扱う。図解（.sd-diagram, #4583）は写せる。
+const VN_PARTS = ".vn-effect, .vn-cg, .vn-portraits, .vn-cutin-layer, .vn-box, .vn-choices, .vn-controls, .vn-log, .sd-diagram";
 
 const NONE = Object.freeze({ kind: "none" }), GAP = Object.freeze({ kind: "gap" });
 
