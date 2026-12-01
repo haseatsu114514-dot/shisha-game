@@ -220,14 +220,15 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 
 /* 選択肢の見出し行（#4562 / #4589）: 選んでいる間だけ、テロップの直前の台詞と名前に替えて「〇〇について聞かれている」の1行を出す（直前の台詞は LOG。引用は出さない）。
    台詞の上に足すと画面が上へ押し上がる（オーナー 2026-12-01）。1行は全角21字まで（lint_dialogue.py は20字）。
-   誰かの台詞ではなく要約だと分かるように（オーナー 2026-12-01「記号でも文字色とか何かしら要約だとわかるように」）:
-   左上の金の札「選択」（地図の札 .vt-pin-badge と同じ色）、金寄りの枠、見出しは金。行の幅は削らない */
-.vt-glass.prompting { margin-top: calc(1.2 * var(--u)); padding: calc(1.5 * var(--u)) calc(1.3 * var(--u)) calc(1.2 * var(--u)); border-color: #ffe2a666; background: linear-gradient(180deg, #2a1d2c99 0%, #120c18d9 100%); }
-.vt-glass.prompting::before { content: "選択"; position: absolute; left: calc(1.2 * var(--u)); top: 0; transform: translateY(-55%); padding: calc(0.12 * var(--u)) calc(0.9 * var(--u)); border-radius: var(--u); font-size: calc(1.15 * var(--u)); font-weight: 900; line-height: 1.4; letter-spacing: 0.16em; color: #3a2408; background: #ffe2a6; box-shadow: 0 0 0 calc(0.2 * var(--u)) #0b0812, 0 0 calc(0.8 * var(--u)) #ffcf6b80; }
+   見た目は #4604 の案B「細線」（オーナー 2026-12-02「Bにする　ただし色合いは普段の会話UIに合わせて」）: 箱と黒い影をやめ、
+   見出しは名前の行と同じく、文字の下に話し相手の色から消えていく細線を引くだけ。左上の札「選択」は白の細枠。色は会話のテロップと同じ白と人物の色 */
+.vt-glass.prompting { margin-top: calc(1.2 * var(--u)); padding: calc(1.3 * var(--u)) calc(0.6 * var(--u)) calc(0.7 * var(--u)); border: none; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.vt-glass.prompting::before { content: "選択"; position: absolute; left: calc(0.6 * var(--u)); top: 0; transform: translateY(-55%); padding: calc(0.12 * var(--u)) calc(0.9 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff59; border-radius: var(--u); font-size: calc(1.15 * var(--u)); font-weight: 900; line-height: 1.4; letter-spacing: 0.16em; color: #f0eaf8; background: #120c1dcc; }
+.vt-glass.prompting::after { content: ""; position: absolute; left: calc(0.6 * var(--u)); right: 0; bottom: 0; height: calc(0.1 * var(--u)); background: linear-gradient(90deg, var(--acc), transparent); opacity: 0.8; }
 .vt-glass.prompting > :is(.vt-text, .vt-inner, .vt-next) { display: none; }
 .vt-telop:has(> .vt-glass.prompting) > .vt-name { display: none; }
-.vt-prompt { margin: 0; font-size: calc(1.56 * var(--u)); line-height: 1.6; letter-spacing: 0.03em; white-space: normal; text-shadow: 0 calc(0.1 * var(--u)) calc(0.4 * var(--u)) #000a; animation: vt-rise 0.3s var(--ease-out) backwards; }
-.vt-prompt > span { display: block; font-weight: 700; color: #ffe2a6; }
+.vt-prompt { margin: 0; font-size: calc(1.56 * var(--u)); line-height: 1.6; letter-spacing: 0.03em; white-space: normal; text-shadow: 0 0 calc(0.6 * var(--u)) #000, 0 calc(0.1 * var(--u)) calc(0.3 * var(--u)) #000; animation: vt-rise 0.3s var(--ease-out) backwards; }
+.vt-prompt > span { display: block; font-weight: 700; color: #f0eaf8; }
 .vt-prompt[hidden] { display: none; }
 .vt-choices { display: grid; gap: calc(0.8 * var(--u)); margin-top: var(--u); max-height: calc(var(--u) * 30); overflow-y: auto; scrollbar-width: none; }
 .vt-choices::-webkit-scrollbar { display: none; }
@@ -242,6 +243,10 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-choice[aria-disabled="true"], .vt-choice[disabled] { color: #ffffff73; }
 .vt-choice[aria-disabled="true"] small { color: #ff9a8f; }
 .vt-choice[data-hint="fortune"] b::after, .vt-choice[data-hint="growth"] b::after { content: "　✦"; color: #ffe2a6; }
+/* 会話の返事の札（#4604 案B・会話UIの色）: 黒い地と黒い影（「黒ぶち」）をやめ、テロップと同じ白の細線と薄いすりガラスにする。
+   選んでいる札は人物の色の細線と、左から人物の色が淡く差す地。地図・メニューの札（同じ .vt-choice）は変えない */
+.vt-shell[data-scene="vn"] .vt-choices > .vt-choice { border-color: #ffffff30; border-radius: calc(1.2 * var(--u)); background: #1a12226b; -webkit-backdrop-filter: blur(calc(1.2 * var(--u))) saturate(1.2); backdrop-filter: blur(calc(1.2 * var(--u))) saturate(1.2); box-shadow: inset 0 calc(0.1 * var(--u)) 0 #ffffff1f; text-shadow: 0 calc(0.1 * var(--u)) calc(0.4 * var(--u)) #000c; }
+.vt-shell[data-scene="vn"] .vt-choices > .vt-choice[aria-current="true"] { color: #fff; border-color: var(--acc); background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 34%, transparent) 0%, color-mix(in srgb, var(--acc) 8%, transparent) 100%), #1a12228c; box-shadow: 0 0 calc(1.4 * var(--u)) color-mix(in srgb, var(--acc) 40%, transparent); }
 
 .vt-shell .vt-a-t:has(.vt-glyph) { display: flex; margin: 0; transform: translateY(calc(.15 * var(--u))); }
 
