@@ -8,17 +8,12 @@ import { play, isPlaying } from "../vn/engine.js";
 
 let playing = false;
 const stages = [1, 2, 3, 4, 5].map(level => ({ level, id: `lover_samechan_lv${level}` }));
-// 他のヒロインと同じ追加b台本（lover_<id>_lv<N>_b。romance.js の loverMilestoneDue と同じ並び）。台本があれば、その段の本編の直後に読む（Issue #4468）。
-const stageOrder = () => stages.flatMap(stage => {
-  const extra = `${stage.id}_b`;
-  return DB.dialogues[extra] ? [stage, { level: stage.level, id: extra, extra: true }] : [stage];
-});
 const fragments = { 3: "samechan_future_private_swimming", 4: "samechan_future_private_name" };
 
-/** 恋人として実際に会った私的な場面で読む、最初の未読イベント。 */
+/** 恋人として実際に会った私的な場面で読む、最初の未読の本編。追加bは候補に入れず、本編の直後に続けて読む（#4468・#4590）。 */
 export function samechanMilestoneDue() {
   if (!state || (state.chapter || 1) < 2 || !(state.lovers || []).includes("samechan")) return null;
-  const next = stageOrder().find(stage => !(state.loverEventsSeen || []).includes(stage.id));
+  const next = stages.find(stage => !(state.loverEventsSeen || []).includes(stage.id));
   if (!next || (state.loveLevel.samechan || 1) < next.level || !DB.dialogues[next.id]?.lines?.length) return null;
   // 必要な原稿がない時は止まる。後段へ飛んで秘密や報酬を埋めない。
   const fragment = fragments[next.level];
@@ -26,7 +21,7 @@ export function samechanMilestoneDue() {
   return next.id;
 }
 
-/** 告白成立の読了後/専用デートの読了後。1回の対面につき1場面だけ。 */
+/** 告白成立の読了後/専用デートの読了後。1回の対面につき本編1つ（あれば追加bを直後に続ける）。 */
 export async function playSamechanMilestone({ signal = null } = {}) {
   if (playing || isPlaying() || signal?.aborted || !state?.lovers?.includes("samechan") || state.chapter < 2) return false;
   const owner = state;
@@ -43,9 +38,9 @@ export async function playSamechanMilestone({ signal = null } = {}) {
     state.loverEventsSeen.push(id);
     // ギャラリーのルート記録「閲覧した段階」へも通知する（#3164 B。完読が確定したここでだけ通知するので、
     // 中断・キャンセルでは記録されない。recordRouteEvent 側で重複は排除される）
+    const level = stages.find(entry => entry.id === id)?.level;
     try {
-      const stage = stageOrder().find(entry => entry.id === id);
-      if (stage) recordRouteEvent("samechan", stage.extra ? `${stage.level}b` : stage.level);
+      if (level) recordRouteEvent("samechan", level);
     } catch { /* 記録の失敗で節目の読了を妨げない */ }
     releaseLoveAffinity("samechan");
     const rewardKey = `_${id}_reward_done`;
@@ -54,6 +49,20 @@ export async function playSamechanMilestone({ signal = null } = {}) {
       gainAffinity("samechan", 6); // 共通の恋人補正で通常3P。能力は自動イベントで増やさない。
     }
     save();
+    // 本編の直後に、未読の追加bがあれば同じ対面で続ける（#4468）。報酬は本編の一度だけ。
+    // 中断されても本編の読了は残す。b の途中で止まったときは b を未読のままにする。
+    const extra = `${id}_b`;
+    if (DB.dialogues[extra]?.lines?.length && !state.loverEventsSeen.includes(extra)
+      && state === owner && !signal?.aborted) {
+      const extraResult = await play(extra, { signal });
+      if (state === owner && !signal?.aborted && extraResult && !extraResult.cancelled) {
+        state.loverEventsSeen.push(extra);
+        try {
+          if (level) recordRouteEvent("samechan", `${level}b`);
+        } catch { /* 記録の失敗で節目の読了を妨げない */ }
+        save();
+      }
+    }
     return true;
   } finally {
     restorePrivate();
