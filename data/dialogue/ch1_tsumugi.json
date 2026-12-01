@@ -1567,6 +1567,11 @@
           "text": "……地味なところが、たぶん大事なので"
         },
         {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……炭が赤くなるところ、色がきれいなので"
+        },
+        {
           "type": "condition",
           "condition_type": "flag",
           "flag": "_lime_contact_tsumugi",
@@ -1955,6 +1960,11 @@
           "speaker": "tsumugi",
           "face": "normal",
           "text": "店の音まで全部入ると、線が太くなるので"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……色も、にぎやかになりすぎて"
         },
         {
           "speaker": "hajime",
