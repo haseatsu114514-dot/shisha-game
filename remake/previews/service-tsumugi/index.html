@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>つむぎ サービス試しプレビュー（#4468）</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; background: #120e16; color: #efe8f4; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.6; }
+    main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 80px; }
+    h1 { font-size: 1.4rem; font-weight: 700; margin: 0 0 8px; }
+    .lead { color: #cfc3d8; margin: 0 0 24px; }
+    .how { background: #1c1724; border: 1px solid #3a3146; border-radius: 12px; padding: 14px 16px; margin: 0 0 28px; }
+    .how code { background: #2a2233; padding: 1px 6px; border-radius: 4px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+    a.card { display: block; color: inherit; text-decoration: none; background: #1c1724; border: 1px solid #3a3146; border-radius: 12px; overflow: hidden; }
+    a.card:hover { border-color: #c3b0ff; }
+    a.card img { display: block; width: 100%; aspect-ratio: 2/3; object-fit: cover; background: #0b0812; }
+    a.card p { margin: 0; padding: 10px 12px 14px; font-size: 0.92rem; }
+    a.card small { display: block; color: #b8acc4; font-size: 0.78rem; }
+    .sheet { margin-top: 36px; }
+    .sheet img { width: 100%; height: auto; border-radius: 12px; border: 1px solid #3a3146; }
+    .all { display: inline-block; margin: 0 0 20px; padding: 10px 16px; background: #7a5cff; color: #fff; border-radius: 999px; text-decoration: none; font-weight: 700; }
+    .all:hover { filter: brightness(1.08); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>つむぎ・恋人サービス試し（5パターン）</h1>
+    <p class="lead">#4468 の試し。恋人ルートで一度ずつ流れる <code>_b</code> 場面です。残す・捨てるはまだ決めていません。本編の進行やセーブには触れません。</p>
+    <p><a class="all" href="../portrait-stage/index.html?view=play&amp;scene=stills&amp;set=svc">5本を縦画面で連続プレビュー</a></p>
+    <div class="how">
+      <b>開き方</b>
+      リポジトリの根から静的サーバを立ててこのページを開く。<br>
+      <code>python3 -m http.server 8765</code> のあと<br>
+      <code>http://localhost:8765/remake/previews/service-tsumugi/</code><br>
+      または <code>remake/previews/portrait-stage/index.html?view=play&amp;scene=stills&amp;set=svc</code>
+    </div>
+    <div class="grid" id="cards"></div>
+    <section class="sheet">
+      <h2>コンタクトシート</h2>
+      <p class="lead">生成した縦スチル5枚。はじめの顔は写していません。</p>
+      <img src="contact-sheet.webp" alt="つむぎサービス試し5枚のコンタクトシート">
+    </section>
+  </main>
+  <script>
+    const items = [
+      ["cg_tsumugi_lover_tablet", "1 キュン・同じタブレット", "lover_tsumugi_lv1_b", "額を寄せて同じ画面を見る"],
+      ["cg_tsumugi_lover_hands", "2 キュン・手の輪郭", "lover_tsumugi_lv2_b", "公園で手の輪郭を描く"],
+      ["cg_tsumugi_lover_door", "3 エッチ・ドアの部屋着", "lover_tsumugi_lv3_b", "ドアを開けたらキャミ、肩紐がずれている"],
+      ["cg_tsumugi_lover_paint", "4 エッチ・絵の具", "lover_tsumugi_lv4_b", "絵の具が襟へ。シャツを開けて確認する"],
+      ["cg_tsumugi_lover_towel", "5 エッチ上限・風呂上がり", "lover_tsumugi_lv5_b", "タオル姿で戻ってきて、近いのは嫌いじゃないと言う"],
+    ];
+    const root = document.getElementById("cards");
+    for (const [id, title, scene, blurb] of items) {
+      const a = document.createElement("a");
+      a.className = "card";
+      a.href = `../portrait-stage/index.html?view=play&scene=stills&set=svc&still=${id}`;
+      a.innerHTML = `<img src="../../img/cgs/portrait/${id}.webp" alt="${title}"><p>${title}<small>${scene}<br>${blurb}</small></p>`;
+      root.appendChild(a);
+    }
+  </script>
+</body>
+</html>

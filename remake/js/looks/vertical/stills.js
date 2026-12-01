@@ -41,6 +41,12 @@ export const PORTRAIT_STILLS = new Set([
   "cg_bond_ayatori",
   "cg_bond_steve",
   "cg_bond_sheikh",
+  // #4468 つむぎ・恋人サービス試し（プレビュー用。横の元絵なし）
+  "cg_tsumugi_lover_tablet",
+  "cg_tsumugi_lover_hands",
+  "cg_tsumugi_lover_door",
+  "cg_tsumugi_lover_paint",
+  "cg_tsumugi_lover_towel",
 ]);
 
 /** 縦の絵の URL（無ければ null） */

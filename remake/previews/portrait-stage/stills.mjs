@@ -103,8 +103,13 @@ const STILLS = [
   ["cg_bond_noor", "bond", "ヌール・二度の指切り", "ch4_desert", "ch4_noor_bond_finale", { fresh: true, at: "毎回、思い出しますよ", n: 3 }],
   ["cg_bond_taiyo", "bond", "太陽・頼まれる前の水", "taiyo_bond", "ch5_taiyo_bond_finale", { fresh: true, at: "はい。椅子は、ちゃんと回しておきます", n: 3 }],
   ["cg_bond_sheikh", "bond", "シェイク・君は、私の友人だ", "sheikh_bond", "ch5_sheikh_bond_finale", { fresh: true, at: "待つあいだ、シェイクは冷めた炭を", n: 6 }],
+  ["cg_tsumugi_lover_tablet", "svc", "つむぎ・同じタブレット", "lover_events", "lover_tsumugi_lv1_b", { fresh: true }],
+  ["cg_tsumugi_lover_hands", "svc", "つむぎ・手の輪郭", "lover_events", "lover_tsumugi_lv2_b", { fresh: true }],
+  ["cg_tsumugi_lover_door", "svc", "つむぎ・ドアの部屋着", "lover_events", "lover_tsumugi_lv3_b", { fresh: true }],
+  ["cg_tsumugi_lover_paint", "svc", "つむぎ・絵の具", "lover_events", "lover_tsumugi_lv4_b", { fresh: true }],
+  ["cg_tsumugi_lover_towel", "svc", "つむぎ・風呂上がり", "lover_events", "lover_tsumugi_lv5_b", { fresh: true }],
 ].map(([id, set, title, file, scene, extra = {}]) => ({ id, set, title, file, scene, ...extra }));
-const SETS = { ch1: "第1章", ch2: "第2章", ch3: "第3章", ch4: "第4章", ch5: "第5章", love: "告白・結末", memory: "回想（案）", new: "追加の案", bond: "好感度の締めくくり（案）" };
+const SETS = { ch1: "第1章", ch2: "第2章", ch3: "第3章", ch4: "第4章", ch5: "第5章", love: "告白・結末", memory: "回想（案）", new: "追加の案", bond: "好感度の締めくくり（案）", svc: "サービス試し（つむぎ）" };
 const STILL_IDS = new Set(STILLS.map((s) => s.id));
 
 // 帯の名前: 本編の realName（js/core/data.js）と同じ決め方で data/characters.json から作る（試作なので全員を名乗った後として出す）
@@ -209,7 +214,11 @@ export class StillsScene {
     if (!s.fresh) refs.old.src = `${IMG}cgs/${s.id}.webp`;
     refs.title.textContent = s.title;
     refs.set.textContent = SETS[s.set];
-    refs.count.textContent = `${this.i + 1} / ${STILLS.length}`;
+    {
+      const pool = this.still.set === "svc" ? STILLS.filter((s) => s.set === "svc") : STILLS;
+      const idx = this.still.set === "svc" ? pool.findIndex((s) => s.id === this.still.id) : this.i;
+      refs.count.textContent = `${idx + 1} / ${pool.length}`;
+    }
     this.syncOld();
     refs.pic.classList.remove("in"); void refs.pic.offsetWidth; refs.pic.classList.add("in");
     this.telop.stop();
@@ -225,7 +234,17 @@ export class StillsScene {
     this.step(1); // 最後の台詞の後に押すと、次のスチルへ
   }
 
-  step(d) { this.i = (this.i + d + STILLS.length) % STILLS.length; this.show(); }
+  pool() {
+    return this.still.set === "svc" ? STILLS.map((s, i) => ({ s, i })).filter((x) => x.s.set === "svc") : STILLS.map((s, i) => ({ s, i }));
+  }
+
+  step(d) {
+    const pool = this.pool();
+    const at = pool.findIndex((x) => x.i === this.i);
+    const next = pool[(at + d + pool.length) % pool.length];
+    this.i = next.i;
+    this.show();
+  }
 
   syncOld() {
     const fresh = !!this.still.fresh, old = this.showOld && !fresh; // 新しく足したスチルには横の元絵が無い

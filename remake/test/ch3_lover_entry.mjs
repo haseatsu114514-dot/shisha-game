@@ -436,7 +436,7 @@ await check('chapter 5 at home: date invitations, the date bond and the next mil
   s.flags._ch2_region = 'home';
   // デート: 私的な絆が深まる。節目（lv1）はデートより前に読まれている前提（#4440 B-B15）
   await f.romance.playDate('tsumugi');
-  same(f.plays, ['remake_date_tsumugi']);
+  same(f.plays, ['remake_date_tsumugi', 'lover_tsumugi_lv1_b']);
   assert(s.lovePts.tsumugi > 9, 'The date deepens the private bond');
   assert.equal(s.lastDate.tsumugi, 80);
   assert(s.loverEventsSeen.includes('lover_tsumugi_lv1'));
@@ -656,7 +656,7 @@ await check('apart mornings mix in morning_away: not at home, not in Tokyo for M
 await check('a hometown milestone waits while hajime is in Tokyo/Dubai and is read once he is home; others are not skipped (#2024)', async f => {
   const tagged = Object.values(f.db.dialogues).filter(d => /^lover_\w+_lv\d(?:_b)?$/.test(d.dialogue_id) && d.metadata?.hometown).map(d => d.dialogue_id).sort();
   same(tagged, ['lover_hiyori_lv1', 'lover_hiyori_lv1_b', 'lover_hiyori_lv2', 'lover_hiyori_lv5', 'lover_minto_lv2', 'lover_minto_lv3', 'lover_minto_lv4',
-    'lover_minto_lv5', 'lover_rio_lv1', 'lover_tsumugi_lv2', 'lover_tsumugi_lv3']);
+    'lover_minto_lv5', 'lover_rio_lv1', 'lover_tsumugi_lv1_b', 'lover_tsumugi_lv2', 'lover_tsumugi_lv2_b', 'lover_tsumugi_lv3', 'lover_tsumugi_lv3_b', 'lover_tsumugi_lv4_b', 'lover_tsumugi_lv5_b']);
   // ましろの節目は東京（mukai）が舞台。東京では同じ街なので印を付けない（第5章は tonari で思い出す形・#2024 A2）。
   assert(!tagged.some(id => id.includes('mashiro')));
   // 第3章の東京: つむぎが会いに来た日のデート。lv1 は駅までの帰り道なので東京でも読める。
@@ -676,12 +676,16 @@ await check('a hometown milestone waits while hajime is in Tokyo/Dubai and is re
   same(f.entry.loverMilestonesDue(['tsumugi'], { home: false }), []);
   assert.equal(await f.entry.readLoverMilestone('tsumugi', { home: false }), false);
   same(f.plays, ['lover_tsumugi_lv1'], 'Nothing was read in Tokyo');
-  // 帰ってから: lv2 → lv3 の順に読める。
+  // 帰ってから: 試しの lv1_b（部屋）→ 既存の lv2 → 試しの lv2_b（公園）→ lv3 の順。
+  assert.equal(f.romance.loverMilestoneDue('tsumugi'), 'lover_tsumugi_lv1_b');
+  assert.equal(await f.entry.readLoverMilestone('tsumugi'), true);
   assert.equal(f.romance.loverMilestoneDue('tsumugi'), 'lover_tsumugi_lv2');
+  assert.equal(await f.entry.readLoverMilestone('tsumugi'), true);
+  assert.equal(f.romance.loverMilestoneDue('tsumugi'), 'lover_tsumugi_lv2_b');
   assert.equal(await f.entry.readLoverMilestone('tsumugi'), true);
   s.flags._ch2_region = 'widehanga';
   assert.equal(f.romance.loverMilestoneDue('tsumugi'), 'lover_tsumugi_lv3');
-  same(f.plays, ['lover_tsumugi_lv1', 'lover_tsumugi_lv2']);
+  same(f.plays, ['lover_tsumugi_lv1', 'lover_tsumugi_lv1_b', 'lover_tsumugi_lv2', 'lover_tsumugi_lv2_b']);
   // 第3章の場面カード（chapters/ch3.js）は東京にいるかを playerRegion で渡す。
   assert.match(fs.readFileSync(path.join(root, 'chapters/ch3.js'), 'utf8'),
     /const home = playerRegion\(state\) === "home";[\s\S]*?loverMilestonesDue\(\[id\], \{ home \}\)[\s\S]*?readLoverMilestone\(id, \{ signal: controller\.signal, home \}\)/);

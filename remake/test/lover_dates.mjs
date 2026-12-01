@@ -33,8 +33,8 @@ console.log("OK: all seven romance dates have complete data and Mashiro's voice 
 
 // 恋人の節目は台詞中のキューも能力の加算元になる。入れ子の分岐を含めて残さない。
 const milestones = JSON.parse(readFileSync(new URL("../../data/dialogue/lover_events.json", import.meta.url), "utf8")).dialogues;
-// #3112 のヌール恋人Lv1〜5を含めて42本。
-assert.equal(milestones.length, 42);
+// #3112 のヌール恋人Lv1〜5に、#4468 つむぎサービス試しの _b 5本を足して47本。
+assert.equal(milestones.length, 47);
 for (const id of ["tsumugi", "minto", "rio", "ageha", "mashiro", "samechan", "hiyori", "noor"]) {
   for (let level = 1; level <= 5; level++) {
     const scene = milestones.find(scene => scene.dialogue_id === `lover_${id}_lv${level}`);
@@ -50,7 +50,7 @@ function checkMilestone(value, id) {
   }
 }
 for (const scene of milestones) checkMilestone(scene, scene.dialogue_id);
-console.log("OK: all 42 lover milestones contain no ability rewards or cues");
+console.log("OK: all 47 lover milestones contain no ability rewards or cues");
 
 // ひよりの恋人Lv1〜5（#1498 オーナー決定: 斧投げ・ラーメン・総務の区切り・儚い女の演技 → epilogue_hiyori）。
 const { existsSync } = await import("node:fs");
@@ -134,6 +134,61 @@ assert.match(sceneText(mashiroLv3), /重ければ、何でもいいわけじゃ�
 assert.match(sceneText(mashiroLv3), /紅茶も残るのが好き/);
 assert.match(sceneText(mashiroLv3), /一緒に来てくれる.*僕が重いのを頼むお店/);
 console.log("OK: Mashiro keeps her tea preferences and speaks about her own taste");
+
+// #4468 つむぎのサービス試し（lv1_b〜lv5_b）。恋人ルートで一度ずつ。横の元絵は無い。
+{
+  const SPEECH_END = /[。]$/;
+  const cgs = {
+    lover_tsumugi_lv1_b: "cg_tsumugi_lover_tablet",
+    lover_tsumugi_lv2_b: "cg_tsumugi_lover_hands",
+    lover_tsumugi_lv3_b: "cg_tsumugi_lover_door",
+    lover_tsumugi_lv4_b: "cg_tsumugi_lover_paint",
+    lover_tsumugi_lv5_b: "cg_tsumugi_lover_towel",
+  };
+  const seenCg = new Set();
+  for (const [id, cg] of Object.entries(cgs)) {
+    const scene = milestones.find(s => s.dialogue_id === id);
+    assert.ok(scene?.lines.length, `${id}: missing scene`);
+    assert.equal(scene.metadata.private_scene, true, `${id}: private_scene`);
+    const rel = scene.metadata.bg.replace("res://", "");
+    assert.ok(assetExists(rel), `${id}: bg exists`);
+    assert.equal(scene.metadata.hometown, true, `${id}: hometown`);
+    const show = scene.lines.filter(l => l.type === "show_cg");
+    const hide = scene.lines.filter(l => l.type === "hide_cg");
+    assert.equal(show.length, 1, `${id}: one show_cg`);
+    assert.equal(hide.length, 1, `${id}: one hide_cg`);
+    assert.equal(show[0].cg_id, cg, `${id}: cg id`);
+    assert.equal(show[0].portrait_only, true, `${id}: portrait_only show`);
+    assert.equal(hide[0].portrait_only, true, `${id}: portrait_only hide`);
+    assert.ok(!seenCg.has(cg), `${id}: unique cg`);
+    seenCg.add(cg);
+    const portrait = `remake/img/cgs/portrait/${cg}.webp`;
+    assert.ok(assetExists(portrait), `${id}: portrait still`);
+    for (const line of scene.lines) {
+      if (line.type === "show_cg" || line.type === "hide_cg") continue;
+      assert.ok(["", "tsumugi", "hajime"].includes(line.speaker), `${id}: speaker ${line.speaker}`);
+      if (line.speaker) {
+        assert.doesNotMatch(line.text, SPEECH_END, `${id}: no sentence-final 句点 (${line.text})`);
+      }
+      if (line.speaker === "hajime") {
+        assert.doesNotMatch(line.text, /(?<!俺)僕(?!)/, `${id}: Hajime uses 俺`);
+        // はじめは「俺」。一人称の「僕」を使わない
+        assert.doesNotMatch(line.text, /(^|[^\w])僕/, `${id}: Hajime first person is 俺`);
+        if (/つむぎ/.test(line.text)) assert.match(line.text, /つむぎちゃん/, `${id}: つむぎちゃん`);
+      }
+      if (line.speaker === "tsumugi") {
+        assert.match(JSON.stringify(scene.lines.filter(l => l.speaker === "tsumugi")), /はじめさん/, `${id}: はじめさん`);
+      }
+    }
+    const text = scene.lines.map(l => l.text || "").join("\n");
+    assert.doesNotMatch(text, /浴衣|お祭り|夏祭|花火/, `${id}: no festival`);
+  }
+  const hajimeText = milestones.filter(s => s.dialogue_id.startsWith("lover_tsumugi_lv") && s.dialogue_id.endsWith("_b"))
+    .flatMap(s => s.lines).filter(l => l.speaker === "hajime").map(l => l.text).join("\n");
+  assert.match(hajimeText, /俺/, "Hajime uses 俺 in tsumugi service scenes");
+  console.log("OK: tsumugi service trial lv1_b-lv5_b have unique portrait stills and in-character speech");
+}
+
 
 // ---- デートの話題（#4030）: 元の台本 → 話題5本を順に → 元へ。毎回同じ会話にしない -------------------------------------
 {
