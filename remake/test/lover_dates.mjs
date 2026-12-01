@@ -195,7 +195,9 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
   const bare = lvTexts("samechan").filter(line => /はじめ(?![くさ])/.test(line));
   assert.equal(bare.length, 1, "samechan says 「はじめ」 exactly once across Lv1-5");
   assert.ok(/はじめ(?![くさ])/.test(milestones.find(scene => scene.dialogue_id === "lover_samechan_lv5").lines.filter(line => line.speaker === "samechan").map(line => line.text).join("\n")), "samechan 「はじめ」 is in Lv5");
-  assert.doesNotMatch(text("samechan"), /はじめさん/, "samechan keeps はじめくん before the marked moment");
+  // Lv5 の告白だけ、一度口調が崩れて「……はじめさんが、好きです」（意図した演出。#4550 A・2026-12-01 オーナー決定で main の文面を維持）
+  assert.deepEqual(text("samechan").match(/はじめさん/g), ["はじめさん"], "samechan says はじめさん only in the Lv5 confession");
+  assert.match(text("samechan"), /……はじめさんが、好きです。面白い話ができない日も、隣にいてほしい/);
   assert.match(text("hiyori"), /ポニーテールのゴムを外す/);
   assert.match(text("hiyori"), /ほどけて落ち/);
   {
