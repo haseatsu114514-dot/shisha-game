@@ -22,3 +22,14 @@ python3 -m http.server 8765
 3. **エッチ・着替えの途中** `lover_tsumugi_lv3_b` / `cg_tsumugi_lover_change` — 少し早く訪ねると、着替えの途中でパーカーを抱えて出てくる。
 4. **エッチ・スケッチブック隠れ** `lover_tsumugi_lv4_b` / `cg_tsumugi_lover_sketchcover` — 絵の具が跳ね、開いたページのはじめの下書きを胸に抱えて視線を外す。
 5. **エッチ上限・ユニットバスのドア** `lover_tsumugi_lv5_b` / `cg_tsumugi_lover_bathpeek` — 絵の具を部屋のユニットバスで流したあと、開きかけのドアからタオルを抱き直してふり向く。
+
+## キス顔試し（台本・指定・生成。既存5枚とは別）
+
+オーナーがキス顔の可否と、恋愛描写の行ける範囲をつむぎで試すよう指示した試し。本編の恋人節目には繋いでいない。ID は `preview_tsumugi_kiss_trial`（#4470 の lv3_b / lv4_b とはぶつからない）。#4470 の初キス台本の差し替えではない。
+
+- プレビュー: http://localhost:8765/remake/previews/service-tsumugi/kiss-trial.html
+- 台本: `data/dialogue/preview_tsumugi_kiss_trial.json`
+- スチル指定: `remake/previews/service-tsumugi/kiss-trial-SPEC.md`
+- 生成記録: `remake/previews/service-tsumugi/kiss-trial/NOTES.md`
+
+画像はグロックで生成した。塗り直しはしていない。拒否は0。裸・乳首・はじめの顔は出ていない。超寄り（9:16 の6枚目）は顔の構図は良いが、衣装がパーカーとして弱く、きれいな採用にはしない。

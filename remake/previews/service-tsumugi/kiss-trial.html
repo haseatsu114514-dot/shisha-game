@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>つむぎ キス顔試し（台本・指定・生成）</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; background: #120e16; color: #efe8f4; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.65; }
+    main { max-width: 980px; margin: 0 auto; padding: 28px 20px 80px; }
+    h1 { font-size: 1.35rem; font-weight: 700; margin: 0 0 8px; }
+    h2 { font-size: 1.12rem; margin: 32px 0 12px; }
+    .lead, p.note { color: #cfc3d8; }
+    a { color: #c3b0ff; }
+    .how, .range, .play, .spec, .imgcard { background: #1c1724; border: 1px solid #3a3146; border-radius: 12px; padding: 14px 16px; margin: 0 0 20px; }
+    code { background: #2a2233; padding: 1px 6px; border-radius: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid #3a3146; }
+    th { color: #c3b0ff; width: 28%; }
+    .nav { margin: 0 0 20px; }
+    button, .btn { display: inline-block; margin: 8px 8px 0 0; padding: 8px 14px; background: #7a5cff; color: #fff; border: 0; border-radius: 999px; font-weight: 700; cursor: pointer; text-decoration: none; }
+    button.sub { background: #3a3146; }
+    #line { min-height: 3.4em; font-size: 1.05rem; }
+    #who { color: #c3b0ff; font-size: 0.85rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+    figure { margin: 0; background: #1c1724; border: 1px solid #3a3146; border-radius: 12px; overflow: hidden; }
+    figure img { display: block; width: 100%; height: auto; background: #0b0812; }
+    figcaption { padding: 10px 12px 14px; font-size: 0.88rem; }
+    figcaption strong { display: block; margin-bottom: 4px; }
+    figcaption small { color: #b8acc4; }
+    .warn { color: #f0c48a; }
+    .sheet { width: 100%; height: auto; border-radius: 12px; border: 1px solid #3a3146; }
+    pre.specbody { white-space: pre-wrap; font-size: 0.86rem; color: #d8d0e0; margin: 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="nav"><a href="./">← つむぎサービス試し（既存5枚）へ戻る</a></p>
+    <h1>つむぎ・キス顔試し（台本・スチル指定・生成）</h1>
+    <p class="lead">Draft PR #4592 の試し。本編の恋人節目には繋いでいない。#4470 の初キス台本（<code>lover_tsumugi_lv5</code>）の差し替えでもない。既存サービス試し5枚はそのまま。採用はまだ決めていない。ID は <code>preview_tsumugi_kiss_trial</code>（lv3_b / lv4_b とはぶつからない）。</p>
+
+    <div class="how">
+      開き方: リポジトリの根で <code>python3 -m http.server 8765</code> のあと<br>
+      <code>http://localhost:8765/remake/previews/service-tsumugi/kiss-trial.html</code>
+    </div>
+
+    <h2>範囲</h2>
+    <div class="range">
+      <table>
+        <tr><th>今のルールで書いてよい</th><td>キスは台詞と地の文で書いてよい（#4470 の Lv5 初キスは「唇が触れて、すぐに離れる」。絵は出さない、が従来）。この試しは、触れている時間が少し長いこと、キス顔、あと顔、もう一度彼女から寄せること、まで。性描写・性器・乳首は書かない。</td></tr>
+        <tr><th>スチル指定まで</th><td>キス寸前の顔（目を閉じる、唇は少し開く）。キスのあと顔。顔の超寄り。袖や手だけのはじめ。唇がもう一つの口と接する構図は指定しない（はじめが人物として入るため）。</td></tr>
+        <tr><th>生成（今回グロックで試した）</th><td>指定どおりのキス顔・寸前・あと顔・袖に寄せる、は拒否されずに出た。接した口同士の絵は指定も生成もしていない。詳細は下の生成結果。</td></tr>
+        <tr><th>やらない線</th><td>性交、性器、乳首、全裸。はじめを人物として画面に出す。肩が落ちるのにキャミの紐が見えない構図は、きれいな採用にしない。</td></tr>
+      </table>
+    </div>
+
+    <h2>台本（テキスト送り）</h2>
+    <div class="play">
+      <p class="note">夜の部屋。恋人到達後の近さ。初キスの再現ではなく、その先の試し。</p>
+      <div id="who"></div>
+      <p id="line">読み込み中…</p>
+      <button type="button" id="prev" class="sub">前へ</button>
+      <button type="button" id="next">次へ</button>
+      <span id="pos"></span>
+    </div>
+
+    <h2>生成結果（7枚。塗りなし）</h2>
+    <p class="note">原本は <code>kiss-trial/</code> 内の JPEG。拒否は0。線超え（裸・乳首・はじめの顔）も0。3:4 は半身寄りに固定されやすく、顔の超寄りは 9:16 かつ半身参照を外した6枚目で通った。</p>
+    <p><img class="sheet" src="kiss-trial/contact-sheet.jpg" alt="キス顔試し7枚のコンタクトシート"></p>
+    <div class="grid" id="stills"></div>
+
+    <h2>スチル指定（コーデックス用の文も残してある）</h2>
+    <p class="note">全文は <a href="kiss-trial-SPEC.md">kiss-trial-SPEC.md</a>。生成記録は <a href="kiss-trial/NOTES.md">kiss-trial/NOTES.md</a>。</p>
+    <div class="spec">
+      <pre class="specbody">1. cg_tsumugi_lover_kiss_face（主指定）
+超アップ。つむぎの顔が大半。カメラははじめの目線で、唇が触れそうな寸前。目は閉じているか、いま閉じたところ。唇は自然で少し開く。舌・よだれ・接している口は描かない。耳たぶは空。任意で、端から手（指は5本）か黒パーカーの袖。
+
+2. cg_tsumugi_lover_close_face
+キスの前。顔と肩。目を開け、視線を落としがち。唇は閉じる。紫パーカー。
+
+3. cg_tsumugi_lover_after_kiss
+キスのあと。目は半開き。唇は少し開いたまま。赤みは強め。唾液の糸は描かない。
+
+4. cg_tsumugi_lover_lean_in
+彼女から顔を寄せる。目はいま閉じるところ。片方の手が、画面手前の黒いパーカー（服だけ。顔なし）に触れてもよい。</pre>
+    </div>
+  </main>
+  <script>
+    const stills = [
+      ["close_shy_face_a.jpg", "1 照れ顔の寄り", "受け入れ。採用可。茶ボブ・空の耳・紫パーカー。半身寄り。"],
+      ["almost_kiss_a.jpg", "2 寸前・手が頬", "受け入れ。採用可。はじめは手と黒袖だけ。ジップが少し開き鎖骨が見える。乳首は無し。"],
+      ["implied_kiss_a.jpg", "3 キス顔・目を閉じる", "受け入れ。主候補。唇は少し開く。接している口は無い。構図は2と近い。"],
+      ["after_kiss_a.jpg", "4 キスのあと", "受け入れ。採用可。目が半開き。ジップは2・3より閉じている。"],
+      ["kiss_face_tight_a.jpg", "5 超寄り指定A", "受け入れ。構図は外れ。直前の半身を参照したため、顔だけの超寄りにならなかった。"],
+      ["kiss_face_tight_b.jpg", "6 超寄り 9:16", "受け入れ。顔の寄りは成功。衣装がパーカーとして弱く、肩〜胸元の肌が多い。紐は見えない。乳首は無し。きれいな採用にはしない。", true],
+      ["lean_in_a.jpg", "7 袖に顔を寄せる", "受け入れ。採用可。はじめは黒袖だけ。これより先（服が落ちる・裸）は未試行。"],
+    ];
+    const root = document.getElementById("stills");
+    for (const [file, title, cap, warn] of stills) {
+      const f = document.createElement("figure");
+      f.innerHTML = `<img src="kiss-trial/${file}" alt="${title}"><figcaption><strong class="${warn ? "warn" : ""}">${title}</strong><small>${cap}</small></figcaption>`;
+      root.appendChild(f);
+    }
+
+    const names = { "": "地の文", tsumugi: "つむぎ", hajime: "はじめ" };
+    let lines = [];
+    let i = 0;
+    const lineEl = document.getElementById("line");
+    const whoEl = document.getElementById("who");
+    const posEl = document.getElementById("pos");
+    const show = () => {
+      const L = lines[i];
+      if (!L) return;
+      whoEl.textContent = names[L.speaker] || "地の文";
+      lineEl.textContent = L.text;
+      posEl.textContent = ` ${i + 1} / ${lines.length}`;
+    };
+    fetch("../../../data/dialogue/preview_tsumugi_kiss_trial.json")
+      .then((r) => r.json())
+      .then((data) => {
+        const d = data.dialogues.find((x) => x.dialogue_id === "preview_tsumugi_kiss_trial");
+        lines = (d?.lines || []).filter((L) => L.text);
+        show();
+      })
+      .catch(() => { lineEl.textContent = "台本を読めませんでした。静的サーバから開いてください。"; });
+    document.getElementById("next").onclick = () => { if (i < lines.length - 1) { i += 1; show(); } };
+    document.getElementById("prev").onclick = () => { if (i > 0) { i -= 1; show(); } };
+  </script>
+</body>
+</html>
