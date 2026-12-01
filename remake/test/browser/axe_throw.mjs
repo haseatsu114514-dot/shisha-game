@@ -378,6 +378,13 @@ await suite("axe-throw", async run => {
     assert.match(await page.locator(".axe-note").textContent(),/読み込めません/);
     await page.unrouteAll(); await pressReady(page); await phase(page,"choice"); await page.keyboard.press("Escape");
   });
+  await check("without-abort-signal-any",async page => {
+    // Safari / iOS 17.4 未満には AbortSignal.any が無い。読み込み中で止まらず始められること（#4612）
+    await page.addInitScript(() => { delete AbortSignal.any; });
+    await standalone(page);
+    assert.equal(await page.evaluate(() => typeof AbortSignal.any),"undefined");
+    await page.keyboard.press("Escape");
+  });
   for (const relationship of ["friend-legacy", "friend", "lover"]) await check("api-" + relationship, async page => {
     // These cases exercise the story host; the others begin at the small axe page.
     await page.evaluate(async relationship => {
