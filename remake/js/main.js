@@ -142,6 +142,13 @@ export async function boot() {
       trial = await (await import("./daily/trpg-trial.js")).openTrpgTrial();
     } catch { showTitle(titleArt); } // 試遊を用意できなかった時は、ふだんのタイトルへ
   }
+  // 水着回の全員バージョン（Issue #4481）: ?trial=beach で、砂浜に来られる15人全員の個別会話を使い捨ての状態で読む。
+  // セーブは読み書きしない。本編の水着回（来た人から3か所）は変えない。「タイトルへ戻る」でふだんのタイトルへ。
+  else if (new URLSearchParams(location.search).get("trial") === "beach") {
+    try {
+      trial = await (await import("./chapters/ch4-beach-trial.js")).openBeachTrial();
+    } catch (error) { console.error("[beach-trial]", error); showTitle(titleArt); }
+  }
   else showTitle(titleArt);
   // タイトルを描けたことを確認してから、読み込み画面を閉じる。
   $("#boot").classList.add("done");

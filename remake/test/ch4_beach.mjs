@@ -311,4 +311,14 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
   assert.equal(chapterFourLoversDue(beached), false, "not after the beach");
   assert.equal(chapterFourLoversDue(eveSave({ lovers: ["minto", "rio"], companion: "rio", eve: false })), false, "not during the daily days");
 }
+// 全員バージョンの試写（Issue #4481）: 入口は main.js の ?trial=beach だけ。本編の水着回（顔ぶれ・回数・確定）はこの試写を読まない。
+{
+  const source = name => readFileSync(new URL(`../js/${name}`, import.meta.url), "utf8");
+  const trial = source("chapters/ch4-beach-trial.js"), main = source("main.js");
+  assert.match(main, /get\("trial"\) === "beach"[\s\S]{0,200}import\("\.\/chapters\/ch4-beach-trial\.js"\)/, "opened only by ?trial=beach");
+  for (const file of ["chapters/ch4-beach.js", "chapters/ch4.js"]) assert(!source(file).includes("ch4-beach-trial"), `${file} does not use the trial`);
+  assert(!/\bsave\(|autoSaveResult|commitChapterFourBeach/.test(trial), "the trial never saves or commits the beach");
+  assert.match(trial, /Object\.keys\(CH4_BEACH_SCENES\.people\)/, "everyone who can come to the beach");
+  assert.match(trial, /chapterFourBeachCostume\(id, scene\)/, "same costumes as the real beach");
+}
 console.log("PASS ch4 beach: cast is who is actually there (with Naru and the ♥5 male friends as the lively slots), picks once without rewards, before the festival only");
