@@ -897,7 +897,7 @@
       "dialogue_id": "ch5_kumicho_repeat",
       "lines": [
         { "speaker": "", "face": "", "text": "神崎が座布団の縁を、掌で軽く叩いた。" },
-        { "speaker": "kumicho", "face": "normal", "text": "あんちゃん、そこのと座り比べてくんな" },
+        { "speaker": "kumicho", "face": "normal", "text": "そこのと座り比べてくんな" },
         { "speaker": "hajime", "face": "normal", "text": "こっちの方が硬いです" },
         { "speaker": "kumicho", "face": "normal", "text": "へい。長く座る客は、硬い方を取ることもありやしてね" },
         { "speaker": "hajime", "face": "normal", "text": "柔らかい方が楽だと思ってました" },
@@ -908,7 +908,7 @@
       "dialogue_id": "ch5_kumicho_repeat_b",
       "lines": [
         { "speaker": "", "face": "", "text": "棚に下がった値札が、裏を向いていた。" },
-        { "speaker": "kumicho", "face": "normal", "text": "あんちゃん、札はどっちから読めやす？" },
+        { "speaker": "kumicho", "face": "normal", "text": "札はどっちから読めやす？" },
         { "speaker": "hajime", "face": "normal", "text": "入口からだと、数字が見えません" },
         { "speaker": "kumicho", "face": "normal", "text": "ああ、俺が棚の方から付けた向きだ" },
         { "speaker": "hajime", "face": "normal", "text": "今、俺は入口側のままです" },
@@ -941,7 +941,7 @@
       "dialogue_id": "ch5_kumicho_repeat_e",
       "lines": [
         { "speaker": "", "face": "", "text": "盆に載った湯呑みは、一つだけ背が低かった。" },
-        { "speaker": "kumicho", "face": "normal", "text": "あんちゃん、倒しそうになったらそれ使いなせえ" },
+        { "speaker": "kumicho", "face": "normal", "text": "倒しそうになったらそれ使いなせえ" },
         { "speaker": "hajime", "face": "normal", "text": "手が盆に当たりにくいですね" },
         { "speaker": "kumicho", "face": "normal", "text": "そう。淹れる側は背が高い方が楽なんでさ" },
         { "speaker": "hajime", "face": "normal", "text": "飲む方は、持つまで分からないんですね" },
@@ -952,7 +952,7 @@
       "dialogue_id": "ch5_kumicho_repeat_f",
       "lines": [
         { "speaker": "", "face": "", "text": "カウンターに油の染みた布が一枚あった。" },
-        { "speaker": "kumicho", "face": "normal", "text": "あんちゃん、そこは避けて置いてくんな" },
+        { "speaker": "kumicho", "face": "normal", "text": "そこは避けて置いてくんな" },
         { "speaker": "hajime", "face": "normal", "text": "これ、何に使う布ですか？" },
         { "speaker": "kumicho", "face": "normal", "text": "鳴る戸の蝶番にね。使うのは外だけでさ" },
         { "speaker": "hajime", "face": "normal", "text": "そういえば、今日は静かに開きました" },
@@ -963,7 +963,7 @@
       "dialogue_id": "ch5_kumicho_repeat_g",
       "lines": [
         { "speaker": "", "face": "", "text": "湯呑みを並べる神崎の手が、途中で止まった。" },
-        { "speaker": "kumicho", "face": "normal", "text": "あんちゃん、そこだけ手を伸ばしてみてくんな" },
+        { "speaker": "kumicho", "face": "normal", "text": "そこだけ手を伸ばしてみてくんな" },
         { "speaker": "hajime", "face": "normal", "text": "届きますけど、袖が盆に触れます" },
         { "speaker": "kumicho", "face": "normal", "text": "やっぱ近えか。盆を外すと客の腕が楽になる" },
         { "speaker": "hajime", "face": "normal", "text": "俺なら、皿はもう外してもらいたいです" },
