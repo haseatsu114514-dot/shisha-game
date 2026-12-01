@@ -99,9 +99,26 @@ export const holesView = {
     const ctrl = el("div.vtc-holes-ctrl", [choose, punch]);
 
     let panel = null, phase = "", drawSig = "", pipSig = "", cardSig = "", ctrlSig = "", stampSig = "", holeCount = -1;
-    let pressedAt = 0, raf = 0, sentDone = false;
+    let pressedAt = 0, raf = 0, sentDone = false, cursor = null, tip = null, grow = null;
+    const shown = new WeakMap();
+    const attr = (node, name, value) => {
+      let values = shown.get(node);
+      if (!values) { values = new Map(); shown.set(node, values); }
+      if (values.get(name) === value) return;
+      values.set(name, value); node.setAttribute(name, value);
+    };
+    const wake = () => { if (!raf && phase === "punch" && panel) raf = requestAnimationFrame(frame); };
     const one = (selector) => panel?.querySelector(selector) || null;
     const plane = () => one('[data-test="foil"] .foil-target-plane') || one('[data-test="hole-preview"] .foil-target-plane');
+    let cursorSignature = "";
+    const sourceObserver = new MutationObserver((changes) => {
+      if (changes.some(change => change.type === "childList")) cursor = plane()?.querySelector(".foil-cursor") || null;
+      if (!changes.some(change => change.type === "childList" || change.target === cursor)) return;
+      const signature = cursor ? `${cursor.style.cssText}|${cursor.className}|${cursor.hidden}|${cursor.dataset.depth}` : "";
+      if (signature === cursorSignature) return;
+      cursorSignature = signature;
+      wake();
+    });
 
     hold(poke, () => live(one('[data-test="hole-punch"]')));
     start.addEventListener("click", () => { const target = live(one('[data-test="hole-start"]')); if (target) relay(target); });
@@ -146,6 +163,7 @@ export const holesView = {
         } else parts.push(`<circle class="vtc-todo${marker.classList.contains("cur") || marker.classList.contains("planned") ? "" : " later"}" cx="${fixed(x)}" cy="${fixed(y)}" r="1.3"/>`);
       }
       svg.innerHTML = `${parts.join("")}<circle class="vtc-grow" r="0"/><circle class="vtc-tip" r="5.2"/>`;
+      tip = svg.querySelector(".vtc-tip"); grow = svg.querySelector(".vtc-grow");
       dots.replaceChildren(...redo.map((dot) => {
         const hole = dot.querySelector(".foil-hole");
         return el("button.vtc-redo", { type: "button", style: { left: dot.style.left, top: dot.style.top }, "aria-pressed": dot.getAttribute("aria-pressed") || "false",
@@ -155,17 +173,17 @@ export const holesView = {
 
     /** 毎フレーム: 針先・押している長さ（本編の針の位置と --press・data-depth）。 */
     function frame(now) {
-      raf = requestAnimationFrame(frame);
-      const host = plane();
-      const cursor = host?.querySelector(".foil-cursor");
-      const tip = svg.querySelector(".vtc-tip"), grow = svg.querySelector(".vtc-grow");
+      raf = 0;
+      if (!panel || phase !== "punch" || !pic.isConnected) return;
       const showTip = !!cursor && !cursor.hidden && phase === "punch";
       if (tip) {
-        tip.style.display = showTip ? "" : "none";
+        const display = showTip ? "" : "none";
+        if (tip.style.display !== display) tip.style.display = display;
         if (showTip) {
           const [x, y] = at(cursor);
-          tip.setAttribute("cx", fixed(x)); tip.setAttribute("cy", fixed(y));
-          tip.classList.toggle("resting", cursor.classList.contains("resting"));
+          attr(tip, "cx", fixed(x)); attr(tip, "cy", fixed(y));
+          const resting = cursor.classList.contains("resting");
+          if (tip.classList.contains("resting") !== resting) tip.classList.toggle("resting", resting);
         }
       }
       const pressing = showTip && cursor.classList.contains("pressing");
@@ -177,17 +195,18 @@ export const holesView = {
       const t = pressing ? (depth === "shallow" ? Math.min(1, (now - pressedAt) / (PRESS.shallow * 1000)) : 1) : 0;
       const level = pressing ? 1 - (1 - t) ** 2 : 0;
       const fill = pressing ? Math.max(0, Math.min(1, parseFloat(cursor.style.getPropertyValue("--press")) || 0)) : 0;
-      poke.style.setProperty("--level", level.toFixed(3));
-      poke.style.setProperty("--fill", fill.toFixed(3));
+      const levelValue = level.toFixed(3), fillValue = fill.toFixed(3);
+      if (poke.style.getPropertyValue("--level") !== levelValue) poke.style.setProperty("--level", levelValue);
+      if (poke.style.getPropertyValue("--fill") !== fillValue) poke.style.setProperty("--fill", fillValue);
       if (poke.dataset.zone !== zone) poke.dataset.zone = zone;
-      poke.classList.toggle("live-press", pressing);
+      if (poke.classList.contains("live-press") !== pressing) poke.classList.toggle("live-press", pressing);
       if (grow && tip) {
-        grow.setAttribute("cx", tip.getAttribute("cx") || "0"); grow.setAttribute("cy", tip.getAttribute("cy") || "0");
-        grow.setAttribute("r", pressing ? (depth === "shallow" ? HOLE_R.shallow * level : HOLE_R[depth] || HOLE_R.small).toFixed(2) : "0");
-        grow.setAttribute("class", `vtc-grow ${zone}`);
+        attr(grow, "cx", tip.getAttribute("cx") || "0"); attr(grow, "cy", tip.getAttribute("cy") || "0");
+        attr(grow, "r", pressing ? (depth === "shallow" ? HOLE_R.shallow * level : HOLE_R[depth] || HOLE_R.small).toFixed(2) : "0");
+        attr(grow, "class", `vtc-grow ${zone}`);
       }
+      if (pressing) raf = requestAnimationFrame(frame);
     }
-    raf = requestAnimationFrame(frame);
 
     /** 「刺す」の周りの点（開けた穴の数。金＝ちょうどいい穴）と左下の数。 */
     function drawPips(holes, total) {
@@ -234,6 +253,13 @@ export const holesView = {
       })[ctrlSig.split("|")[0]] || "目印で押し、満ちたら離せ",
       thermo: () => null, // 試作の穴あけは温度計を出さない（箔を真ん中に大きく）
       sync(livePanel, bench) {
+        const panelChanged = panel !== livePanel;
+        const previousPhase = phase, previousCursorSignature = cursorSignature, previousTip = tip;
+        if (panelChanged) {
+          sourceObserver.disconnect();
+          if (livePanel) sourceObserver.observe(livePanel, { subtree: true, childList: true, attributes: true,
+            attributeFilter: ["style", "class", "hidden", "data-depth"] });
+        }
         panel = livePanel;
         // 説明の間は、説明が指す「刺す」「決定」を押せる形で見せる（本編のボタンが無い・止まっているので、押しても何も起きない）
         const explaining = !!bench?.querySelector(".bench-guide")?.open;
@@ -241,10 +267,14 @@ export const holesView = {
         if (choosing) sentDone = false; // 同じ工程のやり直し
         const punching = !!one('[data-test="hole-punch"]');
         phase = choosing ? "choose" : punching ? "punch" : phase || "idle";
+        if (phase !== "punch") { cancelAnimationFrame(raf); raf = 0; pressedAt = 0; }
         ctrl.dataset.phase = pic.dataset.phase = phase;
         choose.hidden = phase !== "choose";
         punch.hidden = phase === "choose";
         drawFoil();
+        cursor = plane()?.querySelector(".foil-cursor") || null;
+        cursorSignature = cursor ? `${cursor.style.cssText}|${cursor.className}|${cursor.hidden}|${cursor.dataset.depth}` : "";
+        if (panelChanged || phase !== previousPhase || cursorSignature !== previousCursorSignature || tip !== previousTip) wake();
         if (phase === "choose") {
           const options = [...panel.querySelectorAll(".ht-option, .hole-reuse")];
           const items = options.map((node) => ({ live: node.dataset.test, name: textOf(node.querySelector(".btn-label")) || textOf(node), on: node.getAttribute("aria-pressed") === "true", off: !live(node),
@@ -288,7 +318,7 @@ export const holesView = {
           poke.disabled = !explaining && !poke.classList.contains("pressing");
         }
       },
-      leave() { cancelAnimationFrame(raf); raf = 0; panel = null; },
+      leave() { cancelAnimationFrame(raf); raf = 0; panel = null; sourceObserver.disconnect(); },
     };
   },
 };

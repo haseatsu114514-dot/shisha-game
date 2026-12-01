@@ -111,7 +111,21 @@ export const waterView = {
       spill: q(".vtc-w-spill"), fxClip: q(".vtc-w-fxclip"), band: q(".vtc-w-band"), guide: q(".vtc-w-guide"), mark: q(".vtc-w-mark"),
       bubEls: [...bottle.querySelectorAll(".vtc-w-bubbles circle")], dropEls: [...bottle.querySelectorAll(".vtc-w-drops circle")] };
     const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    let raf = 0, last = 0, lastFlow = null, lastHot = null, lastRotation = null, deepOffsetSet = false;
+    let raf = 0, last = 0, lastFlow = null, lastHot = null, lastRotation = null, deepOffsetSet = false, idleFrames = 0;
+    const written = new WeakMap();
+    const attr = (node, name, value) => {
+      let values = written.get(node);
+      if (!values) { values = new Map(); written.set(node, values); }
+      if (values.get(name) === value) return;
+      values.set(name, value); node.setAttribute(name, value);
+    };
+    const wake = () => { if (!raf && panel) { last = 0; raf = requestAnimationFrame(frame); } };
+    let observedSignature = "";
+    const signature = () => `${liveMeter?.getAttribute("aria-valuenow")}|${liveStep?.dataset.flow}|${liveStep?.dataset.zone}|${liveStep?.dataset.tilt}|${liveStep?.dataset.spilled}`;
+    const observer = new MutationObserver(() => {
+      const next = signature();
+      if (next !== observedSignature) { observedSignature = next; wake(); }
+    });
     /** 本編の今の水量（0〜1）と、注いでいる・こぼしているか。 */
     function readLive() {
       const level = Math.max(0, Math.min(1, Number(liveMeter?.getAttribute("aria-valuenow")) / 100 || 0));
@@ -120,7 +134,8 @@ export const waterView = {
         tilt: (Number(reading?.tilt) || 0) / 100, spilled: Number(reading?.spilled) || 0 };
     }
     function frame(now) {
-      raf = requestAnimationFrame(frame);
+      raf = 0;
+      if (!panel || !pic.isConnected) return;
       const dt = Math.min(0.05, last ? (now - last) / 1000 : 0);
       last = now;
       const live = readLive();
@@ -141,6 +156,12 @@ export const waterView = {
       const hot = live.zone === "precise" || live.zone === "ideal";
       if (hot !== lastHot) { ok.classList.toggle("hot", hot); lastHot = hot; }
       step(dt, now, live);
+      const moving = live.flow !== "stopped" || S.head != null || S.bub.length > 0 || S.drops.length > 0
+        || Math.abs(S.angV) > .02 || Math.abs(S.ang - BOTTLE.rest - (BOTTLE.drain - BOTTLE.rest) * live.tilt) > .02
+        || Math.abs(S.slope) > .002 || Math.abs(S.slopeV) > .002
+        || S.v.some(v => Math.abs(v) > .04) || S.h.some(h => Math.abs(h) > .04);
+      idleFrames = moving ? 0 : idleFrames + 1;
+      if (idleFrames < 2) raf = requestAnimationFrame(frame);
     }
     function step(dt, now, { level: wl, flow, tilt }) {
       const N = 28, DX = BOTTLE.w / (N - 1), still = !!motion?.matches;
@@ -184,11 +205,12 @@ export const waterView = {
       for (let i = 0; i < N; i++) if (i < iL || i > iR) { S.h[i] = S.h[i < iL ? iL : iR]; S.v[i] = 0; }
       S.slope = Math.max(-0.16, Math.min(0.16, S.slope));
       // 描く: 傾けたボトルの絵と切り抜き、水面、目安の線
-      S.glass.style.transform = `rotate(${ang.toFixed(2)}deg)`;
+      const glassRotation = `rotate(${ang.toFixed(2)}deg)`;
+      if (S.glass.style.transform !== glassRotation) S.glass.style.transform = glassRotation;
       const rotation = `rotate(${ang.toFixed(2)} ${BOTTLE.pivot[0]} ${BOTTLE.pivot[1]})`;
       if (rotation !== lastRotation) {
-        S.clip.setAttribute("transform", rotation);
-        S.guide.setAttribute("transform", rotation);
+        attr(S.clip, "transform", rotation);
+        attr(S.guide, "transform", rotation);
         lastRotation = rotation;
       }
       const y = (i) => level + S.slope * (i * DX - axisX) + S.h[i];
@@ -196,26 +218,26 @@ export const waterView = {
       for (let i = 1; i < N; i++) { const xm = (i - 0.5) * DX, ym = (y(i - 1) + y(i)) / 2; top += ` Q${((i - 1) * DX).toFixed(1)} ${y(i - 1).toFixed(1)} ${xm.toFixed(1)} ${ym.toFixed(1)}`; }
       top += ` L${BOTTLE.w} ${y(N - 1).toFixed(1)} L${BOTTLE.w + DX} ${y(N - 1).toFixed(1)}`;
       const shown = wl > 0;
-      S.body.setAttribute("d", shown ? `${top} V${BOTTLE.h + 260} H${-DX} Z` : "");
-      S.deep.setAttribute("d", shown ? `${top} V${BOTTLE.h + 260} H${-DX} Z` : "");
-      if (!deepOffsetSet) { S.deep.setAttribute("transform", "translate(0 18)"); deepOffsetSet = true; }
-      S.surf.setAttribute("d", shown ? top : "");
-      S.level.setAttribute("d", shown ? `M0 ${level}H${BOTTLE.w}` : "");
+      attr(S.body, "d", shown ? `${top} V${BOTTLE.h + 260} H${-DX} Z` : "");
+      attr(S.deep, "d", shown ? `${top} V${BOTTLE.h + 260} H${-DX} Z` : "");
+      if (!deepOffsetSet) { attr(S.deep, "transform", "translate(0 18)"); deepOffsetSet = true; }
+      attr(S.surf, "d", shown ? top : "");
+      attr(S.level, "d", shown ? `M0 ${level}H${BOTTLE.w}` : "");
       // 水流（上が少し太く、下へ細る。わずかに揺れる）
       if (S.head != null && S.head - S.tail > 4) {
         const t = now / 1000, wob = (yy) => Math.sin(t * 19 + yy * 0.045) * 1.6 + Math.sin(t * 31 + yy * 0.09) * 0.8, y0 = S.tail, y1 = S.head, seg = 6;
         let lft = "", rgt = "";
         for (let k = 0; k <= seg; k++) { const yy = y0 + (y1 - y0) * k / seg, half = 13 - 4.5 * k / seg + Math.sin(t * 23 + k) * 0.7, cx = F.nx + (still ? 0 : wob(yy)); lft += `${k ? "L" : "M"}${(cx - half).toFixed(1)} ${yy.toFixed(1)} `; rgt = `L${(cx + half).toFixed(1)} ${yy.toFixed(1)} ` + rgt; }
-        S.stream.setAttribute("d", `${lft}${rgt}Z`); S.streamIn.setAttribute("d", `${lft}${rgt}Z`);
-      } else { S.stream.setAttribute("d", ""); S.streamIn.setAttribute("d", ""); }
-      S.fxClip.setAttribute("height", (tiltPoint(BOTTLE.mouth[0], BOTTLE.rim, ang)[1] + 900).toFixed(1));
+        attr(S.stream, "d", `${lft}${rgt}Z`); attr(S.streamIn, "d", `${lft}${rgt}Z`);
+      } else { attr(S.stream, "d", ""); attr(S.streamIn, "d", ""); }
+      attr(S.fxClip, "height", (tiltPoint(BOTTLE.mouth[0], BOTTLE.rim, ang)[1] + 900).toFixed(1));
       // こぼす間は、傾けたボトルの口の右の縁から、流し台の底へ水が流れ落ちる
       if (draining && wl > 0.02 && ang > BOTTLE.rest + 4) {
         const [lx, ly] = tiltPoint(BOTTLE.mouth[0] + 100, BOTTLE.rim - 12, ang), floor = BOTTLE.pivot[1] + 4, t = now / 1000;
         const wob = (yy) => still ? 0 : Math.sin(t * 17 + yy * 0.05) * 1.8;
         const x1 = lx + 22, mid = (ly + floor) / 2, width = 3 + 6 * tilt;
-        S.spill.setAttribute("d", `M${lx.toFixed(1)} ${ly.toFixed(1)} Q${(lx + 16).toFixed(1)} ${(ly + 6).toFixed(1)} ${(x1 + wob(mid) - width).toFixed(1)} ${mid.toFixed(1)} L${(x1 + wob(floor) - width * .75).toFixed(1)} ${floor} L${(x1 + wob(floor) + width * .75).toFixed(1)} ${floor} L${(x1 + wob(mid) + width).toFixed(1)} ${mid.toFixed(1)} Q${(lx + 22).toFixed(1)} ${(ly + 2).toFixed(1)} ${(lx + width * 1.5).toFixed(1)} ${(ly - 4).toFixed(1)}Z`);
-      } else S.spill.setAttribute("d", "");
+        attr(S.spill, "d", `M${lx.toFixed(1)} ${ly.toFixed(1)} Q${(lx + 16).toFixed(1)} ${(ly + 6).toFixed(1)} ${(x1 + wob(mid) - width).toFixed(1)} ${mid.toFixed(1)} L${(x1 + wob(floor) - width * .75).toFixed(1)} ${floor} L${(x1 + wob(floor) + width * .75).toFixed(1)} ${floor} L${(x1 + wob(mid) + width).toFixed(1)} ${mid.toFixed(1)} Q${(lx + 22).toFixed(1)} ${(ly + 2).toFixed(1)} ${(lx + width * 1.5).toFixed(1)} ${(ly - 4).toFixed(1)}Z`);
+      } else attr(S.spill, "d", "");
       // 泡としぶき
       if (hitting && !still) {
         S.spawn += dt;
@@ -226,11 +248,10 @@ export const waterView = {
         }
       }
       S.bub = S.bub.filter((b) => { b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt; return b.t < b.life && b.y > level - 4; });
-      S.bubEls.forEach((node, i) => { const b = S.bub[i]; if (b) { node.setAttribute("cx", b.x.toFixed(1)); node.setAttribute("cy", b.y.toFixed(1)); node.setAttribute("r", b.r.toFixed(1)); node.style.opacity = (0.75 * (1 - b.t / b.life)).toFixed(2); } else node.setAttribute("r", "0"); });
+      S.bubEls.forEach((node, i) => { const b = S.bub[i]; if (b) { attr(node, "cx", b.x.toFixed(1)); attr(node, "cy", b.y.toFixed(1)); attr(node, "r", b.r.toFixed(1)); const opacity = (0.75 * (1 - b.t / b.life)).toFixed(2); if (node.style.opacity !== opacity) node.style.opacity = opacity; } else attr(node, "r", "0"); });
       S.drops = S.drops.filter((p) => { p.t += dt; p.vy += 1500 * dt; p.x += p.vx * dt; p.y += p.vy * dt; return p.t < 0.7 && (p.vy < 0 || p.y < level + 4); });
-      S.dropEls.forEach((node, i) => { const p = S.drops[i]; if (p) { node.setAttribute("cx", p.x.toFixed(1)); node.setAttribute("cy", p.y.toFixed(1)); node.setAttribute("r", p.r.toFixed(1)); } else node.setAttribute("r", "0"); });
+      S.dropEls.forEach((node, i) => { const p = S.drops[i]; if (p) { attr(node, "cx", p.x.toFixed(1)); attr(node, "cy", p.y.toFixed(1)); attr(node, "r", p.r.toFixed(1)); } else attr(node, "r", "0"); });
     }
-    raf = requestAnimationFrame(frame);
 
     return {
       pic, ctrl,
@@ -238,11 +259,17 @@ export const waterView = {
       coach: () => "外の帯が目安。内側の細い帯が理想だ",
       thermo: () => null, // 試作の水入れは温度計を出さない（加熱前の帯は配合・詰め方で見る）
       sync(livePanel, bench) {
-        if (panel !== livePanel || !liveStep?.isConnected) {
+        const sourceChanged = panel !== livePanel || !liveStep?.isConnected || !liveMeter?.isConnected;
+        if (sourceChanged) {
           liveStep = livePanel?.querySelector('[data-test="water-step"]') || null;
           liveMeter = livePanel?.querySelector('[data-test="water-meter"]') || null;
+          observer.disconnect();
+          if (liveStep) observer.observe(liveStep, { attributes: true, attributeFilter: ["data-flow", "data-zone", "data-tilt", "data-spilled"] });
+          if (liveMeter) observer.observe(liveMeter, { attributes: true, attributeFilter: ["aria-valuenow"] });
+          observedSignature = signature();
         }
         panel = livePanel;
+        if (sourceChanged || lastFlow === null) wake();
         // 説明の間は、説明が指すボタンを押せる形で見せる（本編のボタンが無い・止まっているので、押しても何も起きない）
         const explaining = !!bench?.querySelector(".bench-guide")?.open;
         const state = Object.keys(LIVE).map((key) => !explaining && !usable(key));
@@ -251,7 +278,7 @@ export const waterView = {
         sig = next;
         [pour, drain, ok].forEach((button, i) => { button.disabled = state[i]; });
       },
-      leave() { cancelAnimationFrame(raf); raf = 0; panel = null; },
+      leave() { cancelAnimationFrame(raf); raf = 0; panel = null; observer.disconnect(); },
     };
   },
 };
