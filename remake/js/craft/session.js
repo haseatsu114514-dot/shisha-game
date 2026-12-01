@@ -576,7 +576,7 @@ export function scoreStep(cs, key, score) {
     if (step === "pull" && bench.rankLive?.step === "shisha") bench.rankLive = null;
     // 調整の履歴は結果札の確認後に入る。確定した工程点は札を開く時点で出す。
     if (step === "care1" || step === "care2") bench.rankLive = { step, score: cleanScore, progress: 1 };
-    if (step !== "pull" || cs.pullDone) updateBenchRank();
+    if (step !== "pull" || cs.pullDone) updateBenchRank({ settled: true });
     bench.record?.mark(step, cleanScore); // care1/care2 は「整」の灯にまとまる
     bench.rivals?.mark(step);
   }
@@ -641,7 +641,11 @@ export function setBenchRankProgress(cs, live, { pulse = false } = {}) {
   updateBenchRank({ live: true, pulse });
 }
 
-function updateBenchRank({ live = !!bench?.rankLive, pulse = false } = {}) {
+/**
+ * ランクとゲージを今の採点から描き直す。ゲージが次のランクの境目に届いたら、工程の途中でもその場で上がる（#4567）。
+ * settled は工程の点が確定した時（操作中の暫定ではない更新）。大きなランクの絵はそこでまとめて出す。
+ */
+function updateBenchRank({ live = !!bench?.rankLive, pulse = false, settled = !live } = {}) {
   if (!bench?.rankHud) return;
   const cs = bench.cs;
   const final = !!cs.parts && Number.isFinite(cs.total);
@@ -654,25 +658,26 @@ function updateBenchRank({ live = !!bench?.rankLive, pulse = false } = {}) {
   else if (cumulative && !cumulativeRankMeasured(cs, bench.rankLive)) score = null;
   else if (cumulative) score = cumulativeRankScore(cs, DB.flavorById, bench.rankLive);
   else score = climbingCraftScore(cs, bench.sequence, thresholds, bench.rankLive);
-  // 操作の途中の暫定スコアではランクを上げない。ゲージは境目の手前まで溜まり、
-  // ランクアップは工程が確定した時点（ゲージが満ちた時点）で起きる（#4559）。
-  const liveStep = bench.rankLive;
-  if (!final && cumulative && score !== null && liveStep && liveStep.progress < 1 && bench.rankSettledGrade) {
-    const settled = CRAFT_GRADES.indexOf(bench.rankSettledGrade);
-    if (settled >= 0 && settled < thresholds.length - 1) score = Math.min(score, thresholds[settled + 1] - 0.1);
-  }
   const progress = score === null ? null : craftRankProgress(score, thresholds);
-  if (progress && !(liveStep && liveStep.progress < 1)) bench.rankSettledGrade = progress.grade;
   const before = bench.rankGrade ?? null;
+  const order = grade => CRAFT_GRADES.indexOf(grade);
+  // 札の上がり下がりの動きは、操作の途中で境目を越えた時も出す。
   bench.rankHud.update(progress && { ...progress, trackAcrossGrades: true,
-    artwork: { wide: rankArt(progress.grade), compact: rankArt(progress.grade) } }, { animate: !live, pulse });
+    artwork: { wide: rankArt(progress.grade), compact: rankArt(progress.grade) } }, { animate: true, pulse });
   bench.rankGrade = progress?.grade ?? null;
-  if (before && progress) {
-    const change = CRAFT_GRADES.indexOf(progress.grade) - CRAFT_GRADES.indexOf(before);
-    if (change > 0) void bench.rankCue.play(progress.grade);
-    if (!live && change === 1) burstRank(bench, progress.grade);
-  }
   bench.rankHud.root.dataset.provisional = String(!final);
+  if (!progress) return;
+  // 声はこの一台で初めて届いたランクだけ。蒸らしの被弾で下がって戻った時に同じ声を繰り返さない。
+  const top = bench.rankCueTop;
+  if (before && order(progress.grade) > order(top ?? before)) void bench.rankCue.play(progress.grade);
+  if (!top || order(progress.grade) > order(top)) bench.rankCueTop = progress.grade;
+  // 大きなランクの絵は操作を隠さないよう、工程の点が確定した時に、その工程で上がった分をまとめて出す。
+  // 起点は最初に付いたランク。
+  bench.rankSettled ??= progress.grade;
+  if (settled) {
+    if (order(progress.grade) > order(bench.rankSettled)) burstRank(bench, progress.grade);
+    bench.rankSettled = progress.grade;
+  }
 }
 
 /** 左側の工程キャプションを更新。今後の作業アニメーションもここで同期する。 */

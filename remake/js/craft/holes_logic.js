@@ -93,29 +93,53 @@ export function foilHeatProfile(holes) {
   };
 }
 
-/** 進行中は一刺しずつ加点する。穴の間隔は全体が揃ってから評価する。 */
-export function liveFoilProgress(rings, goodWin) {
-  let targets = 0, count = 0, points = 0;
-  for (const ring of rings) {
-    targets += ring.targets;
-    for (const hole of ring.holes) {
-      count++;
-      const precision = clamp(1 - hole.d / (goodWin * 2), 0, 1);
-      const depth = hole.size === HOLE_SIZES.small ? 15 : hole.size === HOLE_SIZES.wide ? 10 : 5;
-      points += hole.size === HOLE_SIZES.shallow ? 20 : 55 + 30 * precision + depth;
-    }
-  }
-  return { score: count ? points / count : 0, progress: targets ? count / targets : 0 };
+/**
+ * 進行中の穴あけ。score は確定時と同じ式（evaluateFoil）で、開けた穴までの出来を見積もる（#4567）。
+ * 目印を全部開けた時点で確定時の点と一致するので、確定の瞬間にランクが下がって見えない。
+ * timeRatio は確定時と同じ「残り時間／制限時間」。
+ */
+export function liveFoilProgress(rings, goodWin, timeRatio = 1) {
+  const targets = rings.reduce((sum, ring) => sum + ring.targets, 0);
+  const count = rings.reduce((sum, ring) => sum + ring.holes.length, 0);
+  return {
+    score: count ? evaluateFoil(rings, null, timeRatio, goodWin, { projected: true }).score : 0,
+    progress: targets ? count / targets : 0,
+  };
 }
 
-/** 均等度50 / タイミング精度30 / 穴サイズ安定15（実穴径） / 手際5。未着手リングや空き目印は減点しない */
-export function evaluateFoil(rings, tally, timeRatio, goodWin) {
+/**
+ * 途中のリングの均等度。開けた穴の、目印からのずれの差（隣の穴との間隔の狂い）で見る。
+ * 前の目印がまだ無い穴は、目印そのものとの差を使う。全部開けると確定時の間隔の評価と同じ値になる。
+ */
+function partialRingEvenness(ring) {
+  const ideal = TAU / ring.targets;
+  const offset = (hole) => {
+    const gap = normalizeAngle(hole.a - (ring.phase + hole.k * ideal));
+    return gap > Math.PI ? gap - TAU : gap;
+  };
+  const byMark = new Map(ring.holes.map((hole) => [hole.k, hole]));
+  const squares = ring.holes.reduce((sum, hole) => {
+    const previous = byMark.get((hole.k - 1 + ring.targets) % ring.targets);
+    const deviation = previous && previous !== hole ? offset(hole) - offset(previous) : offset(hole);
+    return sum + deviation ** 2;
+  }, 0);
+  return clamp(1 - (Math.sqrt(squares / ring.holes.length) / ideal) * 1.1, 0, 1);
+}
+
+/**
+ * 均等度50 / タイミング精度30 / 穴サイズ安定15（実穴径） / 手際5。未着手リングや空き目印は減点しない。
+ * projected は進行中の見積もり用で、途中のリングの間隔を目印からのずれで見る（確定時は使わない）。
+ */
+export function evaluateFoil(rings, tally, timeRatio, goodWin, { projected = false } = {}) {
   const total = rings.reduce((sum, ring) => sum + ring.holes.length, 0);
   const per = rings.map((ring) => {
     const angles = ring.holes.map((hole) => normalizeAngle(hole.a)).sort((a, b) => a - b);
     const count = angles.length;
     let even = 0;
-    if (count > 0) {
+    const partial = projected && count > 0 && count < ring.targets && Number.isFinite(ring.phase)
+      && ring.holes.every((hole) => Number.isInteger(hole.k));
+    if (partial) even = partialRingEvenness(ring);
+    else if (count > 0) {
       const gaps = angles.map((angle, i) => i === count - 1 ? angles[0] + TAU - angle : angles[i + 1] - angle);
       const ideal = TAU / count;
       const deviation = Math.sqrt(gaps.reduce((sum, gap) => sum + (gap - ideal) ** 2, 0) / count) / ideal;

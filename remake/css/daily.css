@@ -48,7 +48,8 @@
   mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.5) 12%, #000 26%);
   opacity: 0;
 }
-.title-art.ready { animation: title-art-in 1s 0.1s var(--ease-out) forwards; }
+.title-art.ready { opacity: 0.97; }
+.title.enter:not(.is-ready) .title-art.ready:not(.shown) { animation: title-art-in 0.5s 0.06s var(--ease-out) both; }
 /* 採用キービジュアルを、網点入りの予備絵と同じ粒感で表示する。 */
 .title-art.ready:not([data-character="keyvisual"])::after {
   content: "";
@@ -63,7 +64,7 @@
 }
 /* メニューを閉じただけの再描画は、絵を動かさずそのまま見せる（切替を繰り返さない）。 */
 .title-art.ready.shown { animation: none; opacity: 0.97; transform: none; }
-@keyframes title-art-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 0.97; transform: none; } }
+@keyframes title-art-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 0.97; transform: none; } }
 .title-smoke i {
   position: absolute;
   width: 700px;
@@ -98,7 +99,7 @@
   z-index: -1;
 }
 .title-brand { position: relative; isolation: isolate; width: 520px; height: 278px; }
-.title-logo { position: absolute; left: 0; top: 76px; z-index: 1; width: 520px; filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.8)); animation: logo-in 1.6s var(--ease-out); }
+.title-logo { position: absolute; left: 0; top: 76px; z-index: 1; width: 520px; filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.8)); }
 .title-logo-smoke { position: absolute; inset: -40px -35px -20px; z-index: 0; pointer-events: none; overflow: hidden; }
 .title-logo-smoke i {
   position: absolute;
@@ -125,7 +126,16 @@
   75% { transform: translate(12px, -188px) scale(1.3, 1.4); opacity: 0.3; }
   100% { transform: translate(0, -270px) scale(1.55, 1.6); opacity: 0; }
 }
-@keyframes logo-in { from { opacity: 0; transform: translateY(12px); } }
+/* ロード画面と重ねて背景→ロゴ→メニューを約1.3秒で出す。操作時は is-ready で即時完了する。 */
+.title.enter:not(.is-ready) .title-bg { animation: title-layer-in 0.42s var(--ease-out) both; }
+.title.enter:not(.is-ready) .title-brand { animation: title-layer-in 0.44s 0.33s var(--ease-out) both; }
+.title.enter:not(.is-ready) .title-brand::after { content: ""; position: absolute; inset: 12% 3%; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse, #f1d79a66, transparent 68%); opacity: 0; animation: title-logo-glow 0.65s 0.5s ease-out both; }
+.title.enter:not(.is-ready) .title-ver { animation: title-layer-in 0.3s 0.7s var(--ease-out) both; }
+.title.enter:not(.is-ready)::after { content: ""; position: absolute; inset: 0; z-index: 10; cursor: pointer; }
+@keyframes title-layer-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes title-logo-glow { 0%, 100% { opacity: 0; } 40% { opacity: 0.45; } }
+.title-start-fade { position: fixed; inset: 0; z-index: 1000; background: #0b0814; opacity: 0; pointer-events: auto; }
 /* #2863: 行の高さ72px以上・行間16px。スマホ横持ち（--k 0.47〜0.54）でも実寸38px以上を保つ。文字はそのまま。 */
 .title-menu { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
 .title-item {
@@ -181,21 +191,24 @@
 /* 押した行は一瞬白く光る（決定の手応え。確認の小窓や煙の幕より先に出る）。 */
 .title-item.is-picked:not(:disabled) .ti-en { animation: title-pick 0.32s ease-out; }
 @keyframes title-pick { 0% { color: #fff; text-shadow: 0 0 18px rgba(255, 226, 166, 0.95); } 100% { text-shadow: 0 0 0 rgba(255, 226, 166, 0); } }
-/* 入ってきた時だけ、メニューを上から順に出す（合計0.5秒ほど。出ている途中でも押せる）。 */
-.title.enter .title-item { animation: title-item-in 0.36s var(--ease-out) backwards; }
-.title.enter .title-item:nth-child(2) { animation-delay: 0.05s; }
-.title.enter .title-item:nth-child(3) { animation-delay: 0.1s; }
-.title.enter .title-item:nth-child(4) { animation-delay: 0.15s; }
-.title.enter .title-item:nth-child(5) { animation-delay: 0.2s; }
-.title.enter .title-item:nth-child(6) { animation-delay: 0.25s; }
-@keyframes title-item-in { from { opacity: 0; translate: -14px 0; } }
+/* 行は 80ms 間隔。最後の6行目まで約1.34秒で完了する。 */
+.title.enter:not(.is-ready) .title-item { animation: title-item-in 0.34s calc(0.6s + (var(--title-row, 0) * 0.08s)) var(--ease-out) both; }
+.title.enter .title-item:nth-child(2) { --title-row: 1; }
+.title.enter .title-item:nth-child(3) { --title-row: 2; }
+.title.enter .title-item:nth-child(4) { --title-row: 3; }
+.title.enter .title-item:nth-child(5) { --title-row: 4; }
+.title.enter .title-item:nth-child(6) { --title-row: 5; }
+@keyframes title-item-in { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
 .title-ver { position: absolute; right: 20px; bottom: 20px; z-index: 2; font-size: max(13px, calc(11.2px / var(--k, 1))); letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.55); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
+  #boot { transition: none; }
   .title-logo-smoke i { animation: none; opacity: 0.18; transform: translateY(-70px); }
   .title-smoke i { animation: none; }
   .title-art.ready { animation: none; opacity: 0.97; transform: none; }
   .title-ember { animation: none; }
-  .title.enter .title-item, .title-item.is-picked .ti-en { animation: none; }
+  .title.enter :is(.title-bg, .title-brand, .title-ver, .title-item), .title-item.is-picked .ti-en { animation: none; }
+  .title.enter .title-brand::after { animation: none; display: none; }
+  .title.enter::after { display: none; }
 }
 body.reduce-shake .title-ember, body.reduce-shake .title.enter .title-item, body.reduce-shake .title-item.is-picked .ti-en { animation: none; }
 /* 版の表示を5回続けて押すとデバッグの道具を出し入れする（title.js の debugTapToggle）。押しやすいよう周りに余白を取る */

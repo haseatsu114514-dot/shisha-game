@@ -5,7 +5,7 @@ import { imgFileUrl } from "../core/img-file.js";
 import { DB, bgUrl } from "../core/data.js";
 import { readGalleryProgress } from "../core/gallery-progress.js";
 import { galleryEntries, galleryStats } from "../core/gallery-catalog.js";
-import { layers, showScreen, setBg, smokeWipe, modal, toast, withScenePreparation } from "../core/ui.js";
+import { layers, showScreen, setBg, smokeWipe, titleStartFade, modal, toast, withScenePreparation } from "../core/ui.js";
 import { peekSave, peekLatestSaveEntry, newGame, wipeSave, config, saveConfig, readSlot, SAVE_SLOTS } from "../core/state.js";
 import { difficultyForRun } from "../core/ngplus-difficulty.js";
 import { playBgm, stopBgm, SE, applyVolumes } from "../core/audio.js";
@@ -252,6 +252,12 @@ function bindTitleKeys() {
     if (!titleLive() || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
     // 確認・設定などの小窓や会話を開いている間は、そちらの操作（タイトルの上に重なる画面へ行くはずのキーを奪わない）
     if (document.querySelector("#modal.show") || document.body.classList.contains("vn-open")) return;
+    const entering = document.querySelector("#screen > .title.enter:not(.is-ready)");
+    if (entering && ["Enter", " ", "ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) {
+      e.preventDefault();
+      entering.classList.add("is-ready");
+      return;
+    }
     const nodes = liveItems();
     const usable = nodes.filter(selectable);
     if (!usable.length) return;
@@ -313,6 +319,7 @@ export function showTitle(preparedArt = null) {
     const node = el(`button.title-item${locked ? ".is-locked" : ""}`, {
       disabled: disabled || null, dataset: { test }, ...(locked ? { "aria-disabled": "true", tabindex: "-1" } : {}),
       onclick: () => {
+        if (!current()) return;
         setCursor(rows, node);
         if (locked) { SE.cancel?.(); toast("本編を進めると開きます"); return; }
         SE.uiDecide?.(); node.classList.add("is-picked"); fn();
@@ -362,7 +369,7 @@ export function showTitle(preparedArt = null) {
       wipeSave();
       newGame();
       clearLog(); // 前の周・別セーブの会話LOGを持ち込まない（#1912）
-      smokeWipe(() => { stopBgm(0); chapter.startNewGame(); }, { color: "dark", titleEntry: true }); // 煙で覆った瞬間に開始（ゲーム本体の完了は待たない）
+      void titleStartFade(() => { stopBgm(0); chapter.startNewGame(); }); // 暗転の頂点で開始（ゲーム本体の完了は待たない）
     }, "title-new");
   const cycleItems = (cycleMetaSeen?.unlocked === true ? [item("NEXT CYCLE", cyclePkg ? `${cyclePkg.fromCycle + 1}周目をはじめる` : "次の周目をはじめる", async () => {
       const chapter = await loadFirstChapter();
@@ -380,7 +387,7 @@ export function showTitle(preparedArt = null) {
   const loadSub = el("span.ti-sub", { text: "セーブを選ぶ ▸", title: "セーブを選んでつづける（→キー）", "aria-hidden": "true", dataset: { test: "title-load" },
     onclick: (e) => {
       e?.stopPropagation?.(); e?.preventDefault?.();
-      if (!latest || continueItem.disabled) return;
+      if (!current() || !latest || continueItem.disabled) return;
       SE.uiDecide?.(); setCursor(rows, continueItem); loadSub.classList.add("is-picked");
       void loadGame();
     } });
@@ -417,7 +424,7 @@ export function showTitle(preparedArt = null) {
 
   const art = preparedArt || currentArt || pickTitleArt();
   // メニューを閉じただけの再描画（同じ絵の使い回し）は、フェードを繰り返さずそのまま置く。
-  const reused = art === currentArt;
+  const reused = art === currentArt && document.body.dataset.screen === "title";
   const artNode = el("div.title-art", { "aria-hidden": "true", dataset: { character: art.character } });
   // 背景は title が自分で描く（.title-bg）。シーシャの台をメニューと人物の絵の間に見せるため、左へ寄せて置く。
   // 共通の背景層（#bg）は、DS風の上画面が読むのでそのまま残す（通常の表示では、この絵の下に隠れる）。
@@ -434,7 +441,22 @@ export function showTitle(preparedArt = null) {
     ]),
     el("div.title-ver", { text: buildLabel() }),
   ]);
-  if (!reused) root.classList.add("enter"); // 入ってきた時だけメニューを順に出す（閉じて描き直す時は動かさない）
+  if (!reused && !globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    root.classList.add("enter"); // 閉じたメニューの再描画では登場演出を繰り返さない。
+    let skipClick = false;
+    root.addEventListener("pointerdown", () => {
+      if (root.classList.contains("is-ready")) return;
+      root.classList.add("is-ready");
+      skipClick = true;
+      globalThis.setTimeout?.(() => { skipClick = false; }, 500);
+    });
+    root.addEventListener("click", (event) => {
+      if (!skipClick) return;
+      skipClick = false;
+      event.preventDefault(); event.stopPropagation();
+    }, true);
+    globalThis.setTimeout?.(() => root.classList.add("is-ready"), 1350);
+  }
   debugTapToggle(root.querySelector(".title-ver"));
   showScreen("title", root);
   const brand = root.querySelector(".title-brand");

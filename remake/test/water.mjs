@@ -53,6 +53,8 @@ const context = vm.createContext({ console, document, window, Node: Element, Eve
   performance: { now: () => now }, MutationObserver: Observer,
   requestAnimationFrame(fn) { frames.set(++frameId, fn); return frameId; }, cancelAnimationFrame(id) { frames.delete(id); },
   localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)) }, setTimeout, clearTimeout,
+  // 水入れのランク見積もりは置いたままの手際の秒も追う（#4567）。検査の終わりを待たせない。
+  setInterval: (fn, ms) => setInterval(fn, ms).unref(), clearInterval,
 });
 const modules = new Map();
 const order = [];
