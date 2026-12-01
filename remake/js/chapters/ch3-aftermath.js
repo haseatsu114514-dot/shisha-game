@@ -35,7 +35,7 @@ const { button, perform } = createChapterActions({ current: live, test, logName:
   returnCurrent: true });
 
 const openMenu = createChapterMenu({
-  current: live, test, title: "第三章 MENU", glossaryAvailable: () => true,
+  current: live, test, title: "第三章 MENU",
 });
 
 function menuButton(owner) {

@@ -30,7 +30,6 @@ export const DB = {
   confessionDialogueLoaded: false,
   loverEventsLoaded: false, // 節目なしと、台本の取得前を区別する
   relationshipMemories: {}, // 実際に読んだ交流の記憶（id -> 記録）
-  glossary: [],
   lime: [],
   limeTemplates: {}, // 配信条件と動的IDを持たない、実行時の文面雛形
 
@@ -144,7 +143,6 @@ export async function loadAll(onProgress = () => {}, onManifest = () => {}) {
     ["relationshipMemories", `${ROOT}data/relationship_memories.json`],
     ["flavors", `${ROOT}data/flavors.json`],
     ["equipment", `${ROOT}data/equipment.json`],
-    ["glossary", `${ROOT}data/glossary.json`],
     ["lime", `${ROOT}data/lime_messages.json`],
     ["recipes", `${ROOT}data/recipes.json`],
     ["ngMixes", `${ROOT}data/ng_mixes.json`],
@@ -195,7 +193,6 @@ export async function loadAll(onProgress = () => {}, onManifest = () => {}) {
   DB.flavorById = Object.fromEntries(raw.flavors.flavors.map((f) => [f.id, f]));
   DB.equipment = raw.equipment.equipment;
   DB.equipById = Object.fromEntries(DB.equipment.map((e) => [e.id, e]));
-  DB.glossary = raw.glossary.groups;
   DB.lime = raw.lime.messages;
   DB.limeTemplates = raw.lime.templates;
   DB.recipes = raw.recipes.recipes;

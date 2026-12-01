@@ -85,8 +85,8 @@ body.reduce-shake .side-smoke, :root[data-side-calm="on"] .side-smoke { animatio
 :root[data-side-pad="on"] .side-pad { display: grid; }
 .side-pad.top { top: 22px; }
 /* 会話と地図の操作は同じ二席を使う。非表示ボタンの空席を下へ積まない。 */
-.side-pad.top [data-pad="glossary"], .side-pad.top [data-pad="lime"] { grid-area: 1 / 1; }
-.side-pad.top [data-pad="config"], .side-pad.top [data-pad="menu"] { grid-area: 2 / 1; }
+.side-pad.top [data-pad="config"], .side-pad.top [data-pad="lime"] { grid-area: 1 / 1; }
+.side-pad.top [data-pad="menu"] { grid-area: 2 / 1; }
 /* シーシャ作りの作業台（PHN19）: 右の上に「?」と手応え（大会）、左の下に外観（めったに使わない）。会話の操作とは同時に出さない */
 .side-pad.top [data-pad="help"] { grid-area: 1 / 1; }
 .side-pad.top [data-pad="reception"] { grid-area: 2 / 1; }
@@ -165,13 +165,11 @@ body[data-screen="bench"] .side-pad.top:has(> [data-pad="reception"][data-live="
 @keyframes side-rank-pop { from { transform: scale(.82); opacity: .7; } 60% { transform: scale(1.08); opacity: 1; } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .side-rank.pop img { animation: none; } }
 
-/* 余白へ出している間は、ステージの中の元のボタンを隠す（用語・設定も右上へ）。
+/* 余白へ出している間は、ステージの中の元のボタンを隠す（設定も右上へ）。
    HUD のボタンは場所を残して見えなくするだけ（MENU を起点にする演出が元の位置を測るため）。
    side-probe は、押せるかどうかを確かめる一瞬だけ付く（js/core/side-area.js の hitsHidden）。 */
 :root[data-side-pad="on"] #vn .vn-controls > .vn-ctl { visibility: hidden !important; }
 :root[data-side-pad="on"].side-probe #vn .vn-controls > .vn-ctl { visibility: inherit !important; }
-/* 隠した LOG の次に並ぶ「用語」の左の区切り線は要らない（旧版・紙のテーマで線だけ残るため） */
-:root[data-side-pad="on"] #vn .vn-controls > .vn-ctl[data-test="vn-glossary"]::before { content: none !important; }
 :root[data-side-pad="on"] #hud .hud-right > :is(.hud-lime, .hud-menu) { visibility: hidden !important; }
 /* 会話の操作を余白へ出している間は、会話欄の上に伸びる操作札（phone-density.css の --phone-tap）の分を空けない。
    選択肢を PC と同じ高さ（3択以上は会話欄の上 62px、2択は 130px）へ下げる（オーナー「2択が上すぎる」「もう少し上」2026-11-13・YHK14 → 2択は 11-14 に 112px、11-18「もう気持ち上」#3813 で 130px）。

@@ -274,7 +274,7 @@ await suite("conversation-ui", async check => {
       assert.equal(await page.locator(".vn-text").textContent(), text, `${key} opens LOG without advancing dialogue`);
       await page.locator(".vn-log button").press(key);
       await page.locator(".vn-log.show").waitFor({ state: "hidden" });
-      for (const control of ["vn-glossary", "vn-config"]) {
+      for (const control of ["vn-config"]) {
         await page.locator(`[data-test="${control}"]`).focus();
         await page.keyboard.press(key);
         await page.locator("#modal.show").waitFor();
@@ -345,9 +345,6 @@ await suite("conversation-ui", async check => {
       await page.locator('[data-test="vn-log"]').click();
       await page.locator(".vn-log.show").waitFor();
       await page.locator(".vn-log button").click();
-      await page.locator('[data-test="vn-glossary"]').click();
-      await page.getByText("用語集", { exact: true }).waitFor();
-      await page.getByRole("button", { name: "閉じる", exact: true }).last().click();
       await page.selectOption("#preview-scene", "choices");
       await page.waitForFunction(() => document.querySelector(".vn-text")?.textContent === "……今日はどうしようか");
       await page.locator('[data-test="vn-skip"]').click();

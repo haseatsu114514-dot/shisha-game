@@ -255,11 +255,13 @@ body:is(.reduce-shake, .vn-skip) .tx-shiver { animation: none; }
   right: 80px;
   bottom: 206px;
   z-index: 6;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 440px;
   gap: 8px;
 }
 .vn-ctl {
-  min-width: 72px;
+  min-width: 0;
   min-height: 44px;
   padding: 9px 16px;
   font-size: 18px;
@@ -369,16 +371,13 @@ body:not(:root) .vn-choices:has(> .vn-choice:nth-child(6)) > .vn-choice {
 .log-row b { display: block; font-size: 14px; color: var(--gold); letter-spacing: 0.1em; }
 .log-inner { margin-top: 4px; font-size: 16px; color: #ffb6cc; }
 
-/* ---------------------------------------------------------------- 用語集 */
-.glossary-modal { width: 900px; }
-.glossary { display: flex; flex-direction: column; gap: 12px; height: 460px; }
-.gl-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-.gl-tab { padding: 6px 14px; font-size: 14px; border-radius: 999px; border: 1px solid var(--panel-edge); background: transparent; color: var(--text-dim); cursor: pointer; }
-.gl-tab.on { background: var(--gold); color: #1a1206; border-color: var(--gold); }
-.gl-body { overflow-y: auto; flex: 1; padding-right: 8px; }
-.gl-term { padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
-.gl-term b { color: var(--gold-hi); font-size: 17px; }
-.gl-term p { margin: 4px 0 0; font-size: 15px; line-height: 1.7; color: var(--text); }
+/* ---------------------------------------------------------------- DAY2 の案内 */
+.guide-modal { width: 900px; }
+.guide-list { display: flex; flex-direction: column; gap: 12px; height: 460px; }
+.guide-body { overflow-y: auto; flex: 1; padding-right: 8px; }
+.guide-topic { padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+.guide-topic b { color: var(--gold-hi); font-size: 17px; }
+.guide-topic p { margin: 4px 0 0; font-size: 15px; line-height: 1.7; color: var(--text); }
 
 /* 報酬キューの行（……【技術】が上がった。）は控えめな金色で */
 .vn-box.reward .vn-text { color: var(--gold-hi); font-size: 28px; }
