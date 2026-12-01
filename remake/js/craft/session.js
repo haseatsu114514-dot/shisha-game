@@ -681,9 +681,9 @@ function updateBenchRank({ live = !!bench?.rankLive, pulse = false, settled = !l
 }
 
 /** 左側の工程キャプションを更新。今後の作業アニメーションもここで同期する。 */
-export function refreshBench() {
+export function refreshBench({ rankPulse = false } = {}) {
   if (!bench) return;
-  updateBenchRank();
+  updateBenchRank({ pulse: rankPulse });
   bench.worker.root.dataset.ready = String(!!(bench.cs.pullDone || bench.cs.practiceSource));
   // pullDoneは失敗時にも立つので、成功した提供だけを現在地にする。
   // panelの工程IDは結果評価が参照するためpullのまま保持する。

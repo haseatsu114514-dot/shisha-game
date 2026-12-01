@@ -1,34 +1,55 @@
-# #4576 用語集廃止・ボタン拡大 作業結果
+# Issue #4567 後半 作業記録
 
-## 変更
+## 2026-12-01 調査完了
 
-- `data/glossary.json`、`remake/js/vn/glossary.js` を削除。`remake/js/core/data.js` の起動時取得と DB 保持を削除。
-- 会話バー、縦画面チップ、余白ボタン、日常 MENU、第三章の各 MENU から用語集の導線と処理を削除。会話バーは LOG／AUTO／SKIP／設定の順にし、4列均等で各操作幅を約104pxに拡大。縦画面チップの4項目用最大幅を拡大。
-- 日常 MENU のシステム項目を2列・高さ88px以上に変更。章 MENU は2列・高さ64px以上に変更。
-- DAY2 の案内が共用していた表示 CSS を案内専用のクラス名に変更。正本 CSS と生成バンドル3ファイルを更新。生成スクリプトは sparse checkout に無いため、変更した10個の正本 CSS に該当するバンドル区間を差し替え、一致を検証。
-- 旧用語集を前提とするテストと現行資料 `docs/gameplay_agent_reference.md`、`docs/shisha_reference.md`、`docs/review_scope.md` を更新。
-- 新規 import なし。セーブ処理のスキーマや既存フラグは変更せず、未知フラグを許す既存の移行処理を維持。
+- 前半の境界即時昇格は `session.js:updateBenchRank` に実装済み。変更対象外。
+- 全工程の暫定値は `cumulative-rank.js` が合算し、`session.js` → `rank-hud.js` → 縦画面の `mirrorCraftRankMeter` へ渡る。帯は D〜SSS の6段を一本に圧縮するため、C帯の22点で1点増えても全幅の約0.76%。縦の約8.6u幅では非常に小さい。
+- 以下は全工程94配点・育成なし・C帯22点を基準にした概算。1点あたりゲージ全幅約0.76%。実際のフロアは第1章のC帯22点、第2章以降のC帯22点で共通。
 
-## 洗い出し
+| 工程 | 現行の暫定反映 | 良操作1回の概算 | ミスの現行減分・見え方 |
+|---|---|---:|---|
+| 水 | 水位・経過秒・排水量の `evaluateWater` を都度反映。確定と同式 | 水位で0→満点なら約7.8点／5.9%全幅。少量の注水は点が変わらない場合あり | 水位外れで最低1点＋水位点の低下。1点は約0.76%全幅 |
+| 穴あけ | 最終評価式の見積り×開けた数/24 | 満点1穴で約0.49点／0.37%全幅 | 浅い穴は評価点低下＋0.65点。約0.5%以上、ただし小さく見える |
+| 炭 | 3個なら工程18点の1/3ずつ | 取り頃1個で最大約5.5点／4.2%全幅 | 生焼けは既得点相殺＋約2.5点。約1.9%以上 |
+| 蒸らし | 無傷時間と工程点を0.25秒ごとに更新 | 90秒中0.25秒なら約0.03点／0.02%全幅。グレイズは別途少量 | 被弾は工程点低下＋1.25点。約0.95%以上 |
+| 吸い出し | 評価点×必要口数の進捗。各口後に反映 | 2口なら最大約7.8点／5.9%全幅 | 余分な口は2点＋3口目から0.65点。約1.5%以上 |
+| 気遣い1・2 | 各口の評価点×進捗、炭調整で最初に0.35進む | 2口なら各最大約6.4点／4.9%全幅 | 余分な口は各2点。約1.5%以上 |
 
-- 導線: `remake/js/vn/engine.js`、`remake/js/looks/vertical/talk.js`、`remake/js/core/side-area.js`、`remake/js/daily/menu.js`、`remake/js/core/chapter-menu.js` と第三章3箇所。
-- データ・表示: `data/glossary.json`、`remake/js/core/data.js`、`remake/js/vn/glossary.js`。用語集専用の解放フラグ・セーブ項目は見当たらず、未知フラグは既存セーブ移行が保持する。
-- テスト: `remake/test/ch3_menu_bgm.mjs`、`illness.mjs`、`samechan_story.mjs`、`ui_polish.mjs`、ブラウザの `side_area.mjs`、`look_neo.mjs`、`conversation_ui.mjs`、`mobile_doubletap.mjs` を更新。TRPG の `.trpg-help-glossary` は別のゲーム内ヘルプであり対象外。
-- `data/dialogue` の台詞を検索したが、用語集へ誘導する文面は該当なし。
+- `rank-hud.js` の実際の幅は横約210px、縦の複製は約8.6u。穴1回の満点が横でも1px未満になる。
+- `.claude/skills/game-ui-frontend`・`game-playtest` と `tools/check_git_safety.sh` はこの作業ツリーに存在しない。指示の現行資料と既存テストを参照した。Git は共有 `.git/config` が読み取り専用で安全ラッパーが止まる。編集は作業ツリー内に限定する。
 
-## 検証（終了コード）
+次: 配点と最終評価を維持し、操作直後の増減をゲージ上に拡大表示する。各工程の増減をVM・縦画面で確認する。
 
-- `node --check`（変更した現存 JS/MJS 全件）: **0**。初回は削除した `glossary.js` も対象に含めて **1**、現存ファイルのみに絞って再実行。
-- `node --experimental-vm-modules remake/test/ch3_menu_bgm.mjs`: **0**。
-- `node --experimental-vm-modules remake/test/illness.mjs`: **0**。初回は VM フラグなしで **1**、フラグ付きで再実行。
-- `node remake/test/samechan_story.mjs`: **1**（sparse checkout に `remake/data/manifest.json` がなく ENOENT）。
-- `node remake/test/browser/{look_neo,side_area,conversation_ui,mobile_doubletap}.mjs`: 各 **1**（Playwright 不在で起動不可）。
-- `node remake/test/ui_polish.mjs`: **1**（Playwright 不在で起動不可）。
-- 正本 CSS 10件と生成バンドル区間の一致検査: **0**。`git diff --check`: **0**。
-- `./tools/check_git_safety.sh`: **127**（sparse checkout にスクリプトなし）。`python3 remake/tools/build_css_bundles.py`: **2**（同じくスクリプトなし）。
-- 縦画面ブラウザ確認・スクリーンショット: **未実施**。この sparse checkout には素材と Playwright がなく、本体が PR 化時に確認する。
+## 実装・VM検証完了
 
-## 残件
+- `rank-hud.js`: 実際のゲージ幅は変更せず、1操作の増分・減分が出た位置に22〜32%幅の光を0.58秒表示。増分は金、減分は赤。ミスの減分も良操作と同じ拡大尺度。最初に採点される操作も光る。未評価、静止中、動きを抑える設定では表示しない。縦画面の複製へ方向・位置・幅・再生番号を同期。
+- `water-view.js` / `session.js`: 水位の操作で得点が変わった時は増分の光を出す。待ち時間による点の低下は通常の減分として示す。
+- `craft-rank.css` / `look-vertical-craft.css`: ゲージを少し太くし、増減方向の光を追加。起動時に使う `bundle-1.css` の対応区間も同期。ソース区間との文字列一致を確認した。
+- `cumulative-rank.js`・最終評価・境界値・既存ミス減点の数値は変更なし。増減の見え方を同じ尺度で拡大したため、最終ランク分布は厳密に従来どおり。確定時に暫定ランクが下がる新経路もない。
 
-- 本体で素材・Playwright の揃った環境から縦画面の会話／MENU の押しやすさをスクリーンショットで確認し、関連ブラウザテストと CI result を確認する。
-- `git add -u`: **128**（共有 `.git/worktrees/wt-glossary-1201/index.lock` を Read-only file system で作成できず）。**commit/push/PR 未実施（.git 書き込み不可）**。変更は作業ツリーに残し、`PR-BODY.md` に本文案を作成済み。
+| 工程 | 良操作の表示 | ミスの表示 |
+|---|---|---|
+| 水 | 水位の採点変化で金の光 | 水位逸脱・捨てた量・手際の採点低下で赤の光 |
+| 穴あけ | 成功穴ごとに金の光 | 浅い穴・ズレで実得点が低下すれば赤の光 |
+| 炭 | 1個ごとの得点増に金の光 | 生焼け等で実得点が下がれば赤の光 |
+| 蒸らし | グレイズ・弾消しの増点に金の光 | 被弾の減点に赤の光 |
+| 吸い出し | 1口ごとの増点に金の光 | 余分な口・温度悪化で減点すれば赤の光 |
+| 気遣い1・2 | 炭調整・1口ごとの増点に金の光 | 余分な口・温度悪化で減点すれば赤の光 |
+
+代表操作の最終値シミュレーション（第1章、全工程、育成なし。従来式をそのまま実行）:
+
+| パターン | 各工程の概況 | 変更前 | 変更後 |
+|---|---|---|---|
+| 標準 | 各85点、無傷・適温・余分な口なし | 79.9 / B | 79.9 / B |
+| 上手い | 各98点、取り頃・無傷 | 91.5 / S | 91.5 / S |
+| ミス多め | 各62点、水位外れ・浅い穴3・生焼け・被弾3・余分な口 | 28.3 / C | 28.3 / C |
+
+テスト結果:
+
+- 成功: `craft_rank_hud.mjs` 22件（小さな加点・減点・初回計測・縦画面複製の新検査を含む）、`craft_rank_wire.mjs` 16件、`water_comfort.mjs` 18件、`pull_water.mjs` 37件、`pull_gauge.mjs`、`craft_result_card.mjs` 4件、`tournament_craft_runner.mjs`。`node --check` で変更した3 JSも成功。
+- 実行不可: `craft_rank_wire` ブラウザ、`craft_templates_timing.mjs`、`heat_feedback.mjs` は `playwright` モジュール不在。縦390×844のスクリーンショット・目視確認は未実施。Pythonローカルサーバーも sandbox の socket 権限拒否で起動不可。VMでは実ゲージ幅が採点値のまま、方向効果が縦画面複製へ同期することを確認した。
+- `tools/ci/suites.json` の `craft-rank-hud`・`craft-rank-wire`・`pull-gauge-4560`・`water-comfort`・`craft-result-card`・`tournament-craft-runner` の quick は上記のとおり成功。browser系は上記の環境制約で未実施。CSS bundle 生成の `remake/tools/build_css_bundles.py` もこの疎な作業ツリーに存在せず、該当区間を手動同期して一致確認した。
+
+最後の保存確認: `git log @{u}..HEAD --oneline` は空。通常の `git status` は共有 `.git/lfs/tmp` への書込みを要する LFS clean で失敗。変更した9ファイルに限定した `git --no-optional-locks status --short -- <paths>` は成功し、9件すべて `M` と表示。`git diff --check` は成功。共有 `.git` を使う commit/push/PR は行わない。
+
+次: 本体レーンで Ready PR にし、縦390×844のブラウザ操作・スクリーンショットを取り、見え方を確認する。マージはしない。

@@ -263,17 +263,17 @@ export async function stepWater(cs) {
   const quantity = craftTest.auto === "good" ? WATER.neutral : cs.water;
   // ランクの見積もりは確定時と同じ式（手際の秒も含む）。注ぐ・こぼすまでは未採点のまま（#4559・#4567）。
   let view = null, level = null;
-  const preview = () => {
+  const preview = (pulse = false) => {
     if (level === null) return;
     const reading = evaluateWater(level, view?.seconds ?? 0, view?.spilled ?? 0);
     if (cs.waterRankPreview?.score === reading.score && cs.waterRankPreview.zone === reading.zone) return;
     cs.waterRankPreview = reading;
-    refreshBench();
+    refreshBench({ rankPulse: pulse });
   };
   view = mountWater(panel, { quantity, isCurrent: () => state === ownerState && !!benchRoot(cs), onLevel(q, spilled) {
     if (level === null && q === waterQuantity(quantity ?? 0) && !spilled) return; // mountWater と同じく未設定は空から
     level = q;
-    preview();
+    preview(true);
   } });
   // 置いたまま考えている間も手際の減点が進むので、確定の瞬間に下がって見えないよう追いかける。
   const clock = setInterval(() => preview(), 500);

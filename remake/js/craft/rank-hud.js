@@ -63,10 +63,21 @@ export function mirrorCraftRankMeter(meter, source) {
   const duration = source?.style.getPropertyValue("--rank-move-time") || "";
   if (meter.style.getPropertyValue("--rank-move-time") !== duration) meter.style.setProperty("--rank-move-time", duration);
   if (meter.firstElementChild.style.width !== width) meter.firstElementChild.style.width = width;
-  const gain = source?.dataset.gain;
+  const impact = source?.dataset.impact;
+  const impactId = source?.dataset.impactId;
+  const impactLeft = source?.style.getPropertyValue("--rank-impact-left") || "";
+  const impactWidth = source?.style.getPropertyValue("--rank-impact-width") || "";
+  if (meter.style.getPropertyValue("--rank-impact-left") !== impactLeft) meter.style.setProperty("--rank-impact-left", impactLeft);
+  if (meter.style.getPropertyValue("--rank-impact-width") !== impactWidth) meter.style.setProperty("--rank-impact-width", impactWidth);
   const previous = mirroredMeters.get(meter);
+  if (impactId && (impactId !== previous?.impactId || source !== previous?.source)) {
+    delete meter.dataset.impact;
+    void meter.offsetWidth;
+    meter.dataset.impact = impact;
+  } else if (!impact) delete meter.dataset.impact;
+  const gain = source?.dataset.gain;
+  mirroredMeters.set(meter, { source, gain, impactId });
   if (previous && previous.source === source && previous.gain === gain) return;
-  mirroredMeters.set(meter, { source, gain });
   if (width && gain && previous?.source === source) pulseRankMeter(meter);
 }
 
@@ -83,7 +94,7 @@ export function buildCraftRank(initial = null) {
   const root = el("div.craft-rank", { role: "group", "aria-label": "制作ランク", dataset: { test: "craft-rank" } }, [
     el("span.craft-rank-caption", { text: "RANK", "aria-hidden": "true" }), full, compact, meter, status,
   ]);
-  let current = null, displayedWidth = 0, disposed = false, timer = null, generation = 0, gains = 0;
+  let current = null, displayedWidth = 0, disposed = false, timer = null, generation = 0, gains = 0, impacts = 0;
   const stopMotion = () => { clearTimeout(timer); timer = null; delete root.dataset.change; };
   const motion = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
   const reduced = () => motion?.matches ?? false;
@@ -127,6 +138,7 @@ export function buildCraftRank(initial = null) {
       meter.removeAttribute("aria-valuetext");
       meter.firstElementChild.style.width = "0%";
       displayedWidth = 0;
+      delete meter.dataset.impact;
     } else {
       const index = CRAFT_GRADES.indexOf(next.grade);
       // 制作中はランクをまたいでも帯が同じ方向へ動くようにする。
@@ -145,6 +157,18 @@ export function buildCraftRank(initial = null) {
         meter.style.setProperty("--rank-move-time", `${Math.round(duration)}ms`);
         fill.style.width = `${width}%`;
         displayedWidth = width;
+        // 1穴などの1px未満の変化も、実際の増減位置から広がる光で読めるようにする。
+        // 採点値・帯の幅・ランク境界は動かさない。減点も同じ幅を赤で示す。
+        if ((before?.progress != null || pulse) && !reduced() && !document.hidden && (delta < 0 || pulse || delta >= 1.2)) {
+          const spread = Math.max(22, Math.min(32, Math.abs(delta) * 2));
+          const tip = delta > 0 ? width : displayedWidth;
+          meter.style.setProperty("--rank-impact-left", `${Math.max(0, Math.min(100 - spread, tip - spread / 2))}%`);
+          meter.style.setProperty("--rank-impact-width", `${spread}%`);
+          delete meter.dataset.impact;
+          void meter.offsetWidth;
+          meter.dataset.impact = delta > 0 ? "gain" : "loss";
+          meter.dataset.impactId = String(++impacts);
+        }
         if (pulse && delta > 0) {
           meter.dataset.gain = String(++gains);
           pulseRankMeter(meter);

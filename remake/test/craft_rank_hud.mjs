@@ -10,7 +10,9 @@ async function harness({ reduced = false, hidden = false } = {}) {
   class Node extends EventTarget {
     constructor(tag = "span", text = "") {
       super(); this.tagName = tag.toUpperCase(); this.children = []; this.parentNode = null;
-      this.dataset = {}; this.attributes = new Map(); this.style = { setProperty(key, value) { this[key] = value; } };
+      this.dataset = {}; this.attributes = new Map(); this.style = {
+        setProperty(key, value) { this[key] = value; }, getPropertyValue(key) { return this[key] || ""; },
+      };
       this.className = ""; this.hidden = false; this._text = text; this.textWrites = 0;
       this.classList = { add: (...names) => { this.className = [...new Set([...this.className.split(" ").filter(Boolean), ...names])].join(" "); },
         contains: name => this.className.split(" ").includes(name) };
@@ -101,6 +103,33 @@ test("large gains extend the meter animation and a loss retracts it", async () =
   rank.update({ grade: "B", progress: .55 });
   assert.equal(meter.getAttribute("aria-valuenow"), "55");
   assert(parseFloat(meter.style["--rank-move-time"]) < large);
+});
+
+test("each small gain and miss has a readable direction without changing the scored width", async () => {
+  const h = await harness(), rank = h.api.buildCraftRank({ grade: "C", progress: .2, trackAcrossGrades: true });
+  const meter = rank.root.querySelector(".craft-rank-meter");
+  rank.update({ grade: "C", progress: .205, trackAcrossGrades: true }, { pulse: true });
+  assert.equal(meter.dataset.impact, "gain");
+  assert.equal(meter.style["--rank-impact-width"], "22%");
+  const actual = meter.firstElementChild.style.width;
+  const id = meter.dataset.impactId;
+  const mirror = h.document.createElement("i"); mirror.append(h.document.createElement("i"));
+  h.api.mirrorCraftRankMeter(mirror, meter);
+  assert.equal(mirror.firstElementChild.style.width, actual);
+  assert.equal(mirror.dataset.impact, "gain");
+  rank.update({ grade: "C", progress: .2, trackAcrossGrades: true });
+  assert.equal(meter.dataset.impact, "loss");
+  assert.notEqual(meter.dataset.impactId, id);
+  h.api.mirrorCraftRankMeter(mirror, meter);
+  assert.equal(mirror.dataset.impact, "loss");
+  assert.equal(mirror.firstElementChild.style.width, meter.firstElementChild.style.width);
+  assert.equal(meter.getAttribute("aria-valuenow"), "20");
+});
+
+test("the first measured operation lights the newly available meter", async () => {
+  const h = await harness(), rank = h.api.buildCraftRank();
+  rank.update({ grade: "D", progress: .08, trackAcrossGrades: true }, { pulse: true });
+  assert.equal(rank.root.querySelector(".craft-rank-meter").dataset.impact, "gain");
 });
 
 test("ascending and descending ranks replace a single short effect", async () => {
