@@ -25,6 +25,7 @@ const read = file => readFileSync(new URL(`../js/craft/${file}.js`, import.meta.
 const common = await load(read('common'));
 const rank = await load(read('rank-hud'));
 const { cumulativeRankScore, cumulativeRankMeasured, CUMULATIVE_FLOORS, cumulativeRankFloors } = await import('../js/craft/cumulative-rank.js');
+const foil = await import('../js/craft/holes_logic.js');
 const cumulative = new vm.SyntheticModule(['cumulativeRankScore','cumulativeRankFloors'], function () {
   this.setExport('cumulativeRankScore', cumulativeRankScore);
   this.setExport('cumulativeRankFloors', cumulativeRankFloors);
@@ -125,6 +126,49 @@ test('cumulative rank stays unmeasured until the first scored action (#4559)', (
   assert.equal(cumulativeRankMeasured(skipped), false, 'a skipped foil step is not scored');
   skipped.steamLive = { progress: 0, hits: 1 };
   assert.equal(cumulativeRankMeasured(skipped), true, 'surviving the steam step is being scored');
+});
+
+test('the live foil estimate lands on the confirmed foil score at the last punch (#4567)', () => {
+  const DEG = Math.PI / 180, goodWin = 11;
+  let seed = 11;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const steps = ['setup', 'mix', 'holes', 'heat', 'steam', 'pull', 'care1', 'care2'];
+  for (const [bias, spread, shallowRate] of [[0, 2, 0], [2, 6, .05], [4, 10, .15]]) {
+    const rings = foil.RINGS.map(ring => ({ ...ring, phase: random() * 6, holes: [], taken: Array(ring.targets).fill(false) }));
+    const tally = { perfect: 0, good: 0, rough: 0, tooClose: 0, shallow: 0 };
+    const cs = { chapter: 2, rankSteps: steps, waterResult: { zone: 'ideal', score: 100 }, holeRankTally: tally, careHistory: [] };
+    let last = null;
+    for (const ring of rings) for (let k = 0; k < ring.targets; k++) {
+      const offset = Math.max(-15, Math.min(15, bias + spread * (random() - .5) * 2));
+      const shallow = random() < shallowRate;
+      const d = Math.abs(offset);
+      ring.taken[k] = true;
+      ring.holes.push({ a: ring.phase + k * 2 * Math.PI / ring.targets + offset * DEG, d, k,
+        size: shallow ? foil.HOLE_SIZES.shallow : foil.HOLE_SIZES.small, kind: d <= 4.2 ? 'perfect' : d <= goodWin ? 'good' : 'rough' });
+      if (shallow) tally.shallow++; else tally[d <= 4.2 ? 'perfect' : d <= goodWin ? 'good' : 'rough']++;
+      last = foil.liveFoilProgress(rings, goodWin, .6);
+    }
+    const confirmed = foil.evaluateFoil(rings, tally, .6, goodWin);
+    assert.equal(last.progress, 1);
+    assert.equal(last.score, confirmed.score, `bias ${bias}: the last punch already shows the confirmed foil score`);
+    const atLastPunch = cumulativeRankScore(cs, {}, { step: 'holes', ...last });
+    cs.holes = confirmed;
+    assert.equal(cumulativeRankScore(cs, {}), atLastPunch, 'confirming the foil does not move the rank score');
+  }
+  // 途中でも、確定と同じ物差しで良い穴は伸び、浅い穴は減る。
+  const ring = { ...foil.RINGS[0], phase: 0, holes: [], taken: [] };
+  const live = () => cumulativeRankScore({ rankSteps: steps, holeRankTally: tally, careHistory: [] }, {},
+    { step: 'holes', ...foil.liveFoilProgress([ring], goodWin, 1) });
+  const tally = { shallow: 0 };
+  const punch = (k, offset, size = foil.HOLE_SIZES.small) => {
+    ring.holes.push({ a: k * 2 * Math.PI / ring.targets + offset * DEG, d: Math.abs(offset), k, size });
+    if (size === foil.HOLE_SIZES.shallow) tally.shallow++;
+  };
+  punch(0, 1); const first = live();
+  punch(1, 1); const second = live();
+  assert(second > first, 'an excellent punch raises the live rank score');
+  punch(2, 1, foil.HOLE_SIZES.shallow);
+  assert(live() < second, 'a shallow punch lowers it on the spot');
 });
 
 test('misses can demote a cup mid-step and recovery is earned once', () => {
