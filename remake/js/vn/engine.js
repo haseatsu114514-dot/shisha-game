@@ -24,7 +24,6 @@ import { SE, playSe, playBgm, preloadBgm, currentBgm, duckBgm } from "../core/au
 import { formatHtml, visibleLength, stripTags, pausePoints } from "./text.js";
 import { playerInner } from "./inner.js";
 import { dialoguePages } from "./layout.js";
-import { glossaryPanel } from "./glossary.js";
 import { createTypedHtml } from "./typed-html.js";
 import { rememberRelationship, relationshipReflectionLines } from "../core/relationships.js";
 import { needsIntro, playIntro, prefetchIntro, markIntroSeen, introSeenKey } from "./intro.js";
@@ -188,7 +187,7 @@ function buildDom() {
   dom.skipBtn = ctl("SKIP", () => setSkip(!skipMode), "vn-skip");
   dom.autoBtn.setAttribute("aria-pressed", "false");
   dom.skipBtn.setAttribute("aria-pressed", "false");
-  dom.controls.append(dom.autoBtn, dom.skipBtn, ctl("LOG", openLog, "vn-log"), ctl("用語", openGlossary, "vn-glossary"), ctl("設定", openSettings, "vn-config"));
+  dom.controls.append(ctl("LOG", openLog, "vn-log"), dom.autoBtn, dom.skipBtn, ctl("設定", openSettings, "vn-config"));
   host.replaceChildren(dom.effect, dom.cg, dom.portraits, dom.cutin, dom.box, dom.choices, dom.controls, dom.log);
   cutin = createConversationCutin(dom.cutin, { sound: (name) => SE[name]?.() });
   nameFit = createNameFit(dom.name);
@@ -285,7 +284,7 @@ function setSkip(v) {
 
 let autoTimer = 0;
 const AUTO_BASE_MS = 900, AUTO_PER_CHAR_MS = 34;
-// 会話の操作バーから開いた用語集・設定の表示中だけ自動送りを止める（他の画面のモーダルでは止めない）
+// 会話の操作バーから開いた設定の表示中だけ自動送りを止める（他の画面のモーダルでは止めない）
 let vnModalOpen = 0;
 function kickAuto() {
   clearTimeout(autoTimer);
@@ -1494,7 +1493,7 @@ function applyChoice(line, c) {
   if (!waitForScene) next();
 }
 
-// ---------------------------------------------------------------- ログ・用語
+// ---------------------------------------------------------------- ログ
 
 function closeLog() {
   dom.log.classList.remove("show");
@@ -1518,17 +1517,6 @@ function openLog() {
   dom.log.classList.add("show");
   dom.log.querySelector(".log-head button")?.focus();
   requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; });
-}
-
-async function openGlossary() {
-  SE.select();
-  clearTimeout(autoTimer);
-  vnModalOpen++;
-  try {
-    await modal({ title: "用語集", body: glossaryPanel(), options: [{ label: "閉じる", value: true, primary: true }], className: "glossary-modal" });
-  } finally { vnModalOpen--; }
-  if (document.activeElement?.closest?.(".vn-controls")) document.activeElement.blur();
-  kickAuto();
 }
 
 async function openSettings() {

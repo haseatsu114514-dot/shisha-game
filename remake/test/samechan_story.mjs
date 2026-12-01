@@ -22,7 +22,6 @@ const context=vm.createContext({AbortController,setTimeout,clearTimeout,Promise,
     if(path.endsWith('/flavors.json'))return {flavors:[]};
     if(path.endsWith('/equipment.json'))return {equipment:[]};
     if(path.endsWith('/baito_events.json'))return {events:[]};
-    if(path.endsWith('/glossary.json'))return {groups:[]};
     if(path.endsWith('/lime_messages.json'))return lime;
     return {dialogues:[]};
   }})});

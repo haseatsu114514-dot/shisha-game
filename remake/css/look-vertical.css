@@ -239,6 +239,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-chip { position: relative; flex: 1 1 0; min-width: 0; max-width: calc(9 * var(--u)); height: var(--chip-h); display: grid; place-items: center; align-content: center; gap: calc(0.2 * var(--u)); padding: 0 calc(0.4 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff2b; border-radius: calc(1.4 * var(--u)); font-size: calc(1.1 * var(--u)); font-weight: 700; letter-spacing: 0.06em; white-space: nowrap; color: #e7e0f2; background: #ffffff14; -webkit-backdrop-filter: blur(calc(0.8 * var(--u))); backdrop-filter: blur(calc(0.8 * var(--u))); }
 .vt-chip > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .vt-shell[data-chips="4"] .vt-chip, .vt-shell[data-chips="5"] .vt-chip { letter-spacing: 0; }
+.vt-shell[data-chips="4"] .vt-chip { max-width: calc(11 * var(--u)); }
 .vt-chip.on { color: var(--deep); border-color: var(--acc); background: var(--acc); box-shadow: 0 0 calc(1.4 * var(--u)) color-mix(in srgb, var(--acc) 60%, transparent); }
 .vt-chip em { position: absolute; right: calc(-0.4 * var(--u)); top: calc(-0.5 * var(--u)); min-width: calc(1.8 * var(--u)); height: calc(1.8 * var(--u)); padding: 0 calc(0.4 * var(--u)); display: grid; place-items: center; border-radius: var(--u); font-style: normal; font-size: calc(0.95 * var(--u)); letter-spacing: 0; color: #fff; background: #ff5a6e; }
 .vt-chip:active { background: #ffffff33; }

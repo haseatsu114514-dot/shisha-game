@@ -109,20 +109,20 @@ await suite("side-area", async check => {
     await toTalk(page);
     await live(page, "next").waitFor();
     const g = await geometry(page);
-    assert.deepEqual(g.buttons.map((b) => b.id).sort(), ["auto", "config", "glossary", "log", "next", "skip"]);
+    assert.deepEqual(g.buttons.map((b) => b.id).sort(), ["auto", "config", "log", "next", "skip"]);
     assertPlacement(g, "会話");
     // 帯: 章・街・日付と時間帯。字は実寸 11.5px 以上、日付は 12.5px 以上
     assert.equal(g.chapter.text, "第一章");
     assert.equal(g.city.text, "橙須");
     assert.equal(g.when.text, "五日目・夜");
     assert(g.chapter.font >= 11.4 && g.when.font >= 12.4 && g.city.font >= 18, JSON.stringify([g.chapter.font, g.when.font, g.city.font]));
-    // ステージの中: 用語・設定も含めて余白へ出した5つは隠れる
+    // ステージの中: 設定も含めて余白へ出した4つは隠れる
     const inStage = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll("#vn .vn-ctl")].map((n) => [n.dataset.test, getComputedStyle(n).visibility !== "hidden" && getComputedStyle(n).display !== "none" && n.getClientRects().length > 0])));
-    assert.deepEqual(inStage, { "vn-auto": false, "vn-skip": false, "vn-log": false, "vn-glossary": false, "vn-config": false });
+    assert.deepEqual(inStage, { "vn-log": false, "vn-auto": false, "vn-skip": false, "vn-config": false });
 
-    // 用語も右上から開閉でき、開いている間は送りを止める。
-    await page.locator(t("side-glossary")).tap();
-    await page.locator(".glossary-modal").waitFor();
+    // 設定を右上から開閉でき、開いている間は送りを止める。
+    await page.locator(t("side-config")).tap();
+    await page.locator("#modal.show").waitFor();
     await idle(page, "next").waitFor({ state: "attached" });
     await page.keyboard.press("Escape");
     await live(page, "next").waitFor();

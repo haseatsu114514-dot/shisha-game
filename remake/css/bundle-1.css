@@ -4167,11 +4167,13 @@ body:is(.reduce-shake, .vn-skip) .tx-shiver { animation: none; }
   right: 80px;
   bottom: 206px;
   z-index: 6;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 440px;
   gap: 8px;
 }
 .vn-ctl {
-  min-width: 72px;
+  min-width: 0;
   min-height: 44px;
   padding: 9px 16px;
   font-size: 18px;
@@ -4281,16 +4283,13 @@ body:not(:root) .vn-choices:has(> .vn-choice:nth-child(6)) > .vn-choice {
 .log-row b { display: block; font-size: 14px; color: var(--gold); letter-spacing: 0.1em; }
 .log-inner { margin-top: 4px; font-size: 16px; color: #ffb6cc; }
 
-/* ---------------------------------------------------------------- 用語集 */
-.glossary-modal { width: 900px; }
-.glossary { display: flex; flex-direction: column; gap: 12px; height: 460px; }
-.gl-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-.gl-tab { padding: 6px 14px; font-size: 14px; border-radius: 999px; border: 1px solid var(--panel-edge); background: transparent; color: var(--text-dim); cursor: pointer; }
-.gl-tab.on { background: var(--gold); color: #1a1206; border-color: var(--gold); }
-.gl-body { overflow-y: auto; flex: 1; padding-right: 8px; }
-.gl-term { padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
-.gl-term b { color: var(--gold-hi); font-size: 17px; }
-.gl-term p { margin: 4px 0 0; font-size: 15px; line-height: 1.7; color: var(--text); }
+/* ---------------------------------------------------------------- DAY2 の案内 */
+.guide-modal { width: 900px; }
+.guide-list { display: flex; flex-direction: column; gap: 12px; height: 460px; }
+.guide-body { overflow-y: auto; flex: 1; padding-right: 8px; }
+.guide-topic { padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+.guide-topic b { color: var(--gold-hi); font-size: 17px; }
+.guide-topic p { margin: 4px 0 0; font-size: 15px; line-height: 1.7; color: var(--text); }
 
 /* 報酬キューの行（……【技術】が上がった。）は控えめな金色で */
 .vn-box.reward .vn-text { color: var(--gold-hi); font-size: 28px; }
@@ -10313,7 +10312,7 @@ html:root[data-density="phone"] body:not(:root) .reel-note .rn-close { min-heigh
 
 /* 金縁の窓の中で同じ装飾を繰り返さない。外側の窓と単独の選択肢は ui-art.css。 */
 :is(.modal-box, .panel, .ink-panel, .vn-log) .btn,
-.st-tab, .shop-tab, .gl-tab, .map-info .mi-go {
+.st-tab, .shop-tab, .map-info .mi-go {
   background: var(--inner-face);
   border: 1px solid var(--inner-edge);
   border-image: none;
@@ -10323,7 +10322,7 @@ html:root[data-density="phone"] body:not(:root) .reel-note .rn-close { min-heigh
   color: var(--text);
 }
 :is(.modal-box, .panel, .ink-panel, .vn-log) .btn.primary,
-.st-tab.on, .shop-tab.on, .gl-tab.on, .map-info .mi-go {
+.st-tab.on, .shop-tab.on, .map-info .mi-go {
   background: var(--inner-active);
   border-color: rgba(232, 194, 122, 0.55);
   color: var(--gold-hi);
@@ -10331,7 +10330,7 @@ html:root[data-density="phone"] body:not(:root) .reel-note .rn-close { min-heigh
 }
 :is(.modal-box, .panel, .ink-panel, .vn-log) .btn:hover:not(:disabled),
 :is(.modal-box, .panel, .ink-panel, .vn-log) .btn:focus-visible,
-:is(.st-tab, .shop-tab, .gl-tab):is(:hover, :focus-visible),
+:is(.st-tab, .shop-tab):is(:hover, :focus-visible),
 .map-info .mi-go:hover {
   background: var(--inner-hover);
   border-color: var(--gold);
@@ -10339,9 +10338,9 @@ html:root[data-density="phone"] body:not(:root) .reel-note .rn-close { min-heigh
   box-shadow: none;
   filter: none;
 }
-:is(.st-tab, .shop-tab, .gl-tab) { min-height: 40px; padding: 7px 16px; color: var(--text-dim); font-size: 15px; font-weight: 500; }
-:is(.st-tab, .shop-tab, .gl-tab).on { font-weight: 700; box-shadow: inset 0 -2px var(--gold); }
-:is(.st-tab, .shop-tab, .gl-tab):focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+:is(.st-tab, .shop-tab) { min-height: 40px; padding: 7px 16px; color: var(--text-dim); font-size: 15px; font-weight: 500; }
+:is(.st-tab, .shop-tab).on { font-weight: 700; box-shadow: inset 0 -2px var(--gold); }
+:is(.st-tab, .shop-tab):focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 
 :is(.modal-box, .panel, .ink-panel) :is(.panel, .ink-panel) {
   background: var(--inner-face);
