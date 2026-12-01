@@ -4,7 +4,7 @@
 //   会ったことのあるヌール（ドバイに住む）。好感度・渡航予定・同行の選択だけでは足さない（location_contract）。
 // - 男の枠（SPC24・2026-11-15 オーナー「水着回に男性も混ぜたい　ハーレムにならないようにとネタやワイワイ枠で」）:
 //   第4章の最初から同じ宿にいるなる（第二代表）と、到着場面を読んだ♥5の男の友人（overseasGuests）。ネタとにぎやかしの場面。
-// - 恋人かどうかでセリフは変えない。仲間の遊びとして描き、前夜の過ごし方・修羅場には数えない（present を書き換えない）。
+// - 恋人かどうかでセリフは変えない（例外: CH4_BEACH_LOVER_SCENES の「恋人だけの続き」を元の会話の直後に足す）。仲間の遊びとして描き、前夜の過ごし方・修羅場には数えない（present を書き換えない）。
 // - 人数で尺が変わらないよう、遊べるのは CH4_BEACH_PICKS か所まで（顔ぶれが少なければ全員）。好感度・能力は付けない。
 import { OVERSEAS_HEROINES, OVERSEAS_GUESTS, overseasCompanion, overseasGuests } from "../core/overseas-companion.js";
 import { chapterFourProgress, chapterFourArrivalsDue, CH4_ARRIVAL_SCENES, CH4_FRIEND_ARRIVAL_SCENES,
@@ -26,16 +26,25 @@ export const CH4_BEACH_SCENES = Object.freeze({
   }),
 });
 
-/** 選んだ相手の個別会話だけ水着にする。ヌールは仕事服で来る。 */
+/**
+ * 恋人だけの「続き」（X1・Issue #4468）。その人が恋人で、砂浜でその人を選んだ時だけ、元の個別会話の直後に読む。
+ * 元の台本（ch4_beach_<id>）は変えない。好感度・能力は付けず、present・前夜の過ごし方も書き換えない。
+ */
+export const CH4_BEACH_LOVER_SCENES = Object.freeze({ rio: "ch4_beach_rio_lover" });
+/** 選んだ相手が恋人で、その人の「続き」があれば、その台本の id。無ければ null。 */
+export const chapterFourBeachLoverScene = (value, speaker) =>
+  (value?.lovers || []).includes(speaker) && Object.hasOwn(CH4_BEACH_LOVER_SCENES, speaker) ? CH4_BEACH_LOVER_SCENES[speaker] : null;
+
+/** 選んだ相手の個別会話だけ水着にする（恋人の続きも同じ）。ヌールは仕事服で来る。 */
 export function chapterFourBeachCostume(speaker, scene) {
-  if (speaker === "noor" || !Object.hasOwn(CH4_BEACH_SCENES.people, speaker)
-    || CH4_BEACH_SCENES.people[speaker] !== scene) return undefined;
+  if (speaker === "noor" || !Object.hasOwn(CH4_BEACH_SCENES.people, speaker)) return undefined;
+  if (CH4_BEACH_SCENES.people[speaker] !== scene && !(scene && CH4_BEACH_LOVER_SCENES[speaker] === scene)) return undefined;
   return { speaker, key: "swim" };
 }
 
 /** 台本の読み込み対象（ch4.js が FILES に使う）。 */
 export const CH4_BEACH_SCENE_FILES = Object.freeze({
-  ch4_beach: Object.freeze([CH4_BEACH_SCENES.open, ...Object.values(CH4_BEACH_SCENES.people), CH4_BEACH_SCENES.close]),
+  ch4_beach: Object.freeze([CH4_BEACH_SCENES.open, ...Object.values(CH4_BEACH_SCENES.people), ...Object.values(CH4_BEACH_LOVER_SCENES), CH4_BEACH_SCENES.close]),
 });
 /** 砂浜の背景。専用の絵（ドバイの砂浜）が届くまでは、モスクの見える水辺の夕方を仮に使う。 */
 export const CH4_BEACH_BG = "bg_dubai_map_dusk";

@@ -256,6 +256,100 @@
       ]
     },
     {
+      "dialogue_id": "ch4_beach_rio_lover",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "夕方。凛想さんが、また小瓶を振っていた。今度は、ちゃんとラベルが貼ってある。"
+        },
+        {
+          "speaker": "rio",
+          "face": "smug",
+          "text": "モルモットくん。前回のデータの続き、逆も検証する。背中、向けて"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "言われるまま背中を向けると、ひんやりしたクリームが、肩甲骨の間に落ちた。"
+        },
+        {
+          "speaker": "rio",
+          "face": "normal",
+          "text": "……手の温度、ほんとに高い。……いや、これは、私の手が冷たいだけか"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "そのとき、大きな波が、足元まで駆け上がってきた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "避ける間もなく、二人とも膝上までずぶ濡れになった。"
+        },
+        {
+          "speaker": "rio",
+          "face": "surprise",
+          "text": "……冷た。……データが、全部流れた"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "濡れた黒髪をかき上げた凛想さんが、肩にかけたタオルの両端を持ち、俺の首へ回した。"
+        },
+        {
+          "type": "show_cg",
+          "cg_id": "cg_rio_lover_wet",
+          "portrait_only": true
+        },
+        {
+          "speaker": "rio",
+          "face": "smug",
+          "text": "風邪、引かせないのも、検証のうち"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "タオルの端が、ぐっと引かれた。思ったより、ずっと近い。濡れた肌と、潮の匂い。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……凛想さん、近いです"
+        },
+        {
+          "speaker": "rio",
+          "face": "normal",
+          "text": "知ってる。……はじめくん、目、逸らさないの？"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "逸らしたら、検証にならないので"
+        },
+        {
+          "speaker": "rio",
+          "face": "smile",
+          "text": "……それは、正しい答え。減点は、なし"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "額が触れそうな距離で、凛想さんは、一度だけ、先にまばたきをした。"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
+        },
+        {
+          "speaker": "rio",
+          "face": "smug",
+          "text": "手帳には、一行だけ。『近距離、五センチ。耳が、赤いのは夕日のせいではない』"
+        }
+      ]
+    },
+    {
       "dialogue_id": "ch4_beach_ageha",
       "comment": "SPC18（2026-11-15 オーナー決定・Issue #3657）。ドバイの水着回。前夜祭の日の夕方、宿の裏の砂浜（ch4-beach.js・ch4.js の renderBeach）。砂浜にいる人から選んだ一人と遊ぶ場面。恋人でも友人でも同じ台本で、恋愛を示す台詞は無い。ほかの人の名前を出さない（誰がいても成り立つ）。好感度・能力は付けない。あげはは海と夕日を盛れる角度で撮ろうとして、二人で波をかぶる。病弱の秘密には触れない。",
       "lines": [
