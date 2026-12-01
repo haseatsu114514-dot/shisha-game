@@ -532,7 +532,7 @@
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……線、はみ出しました。……消しません"
+          "text": "……線、はみ出しました、……消しません"
         },
         {
           "speaker": "hajime",
@@ -950,7 +950,7 @@
         {
           "speaker": "minto",
           "face": "ura_normal",
-          "text": "待って、動かないで。……あっ"
+          "text": "待って、動かないで、……あっ"
         },
         {
           "speaker": "",
@@ -1135,7 +1135,7 @@
         {
           "speaker": "minto",
           "face": "ura_smile",
-          "text": "一回だけ。お店のみんとじゃなくて、栞のぶん。……目、閉じて"
+          "text": "一回だけ。お店のみんとじゃなくて、栞のぶん、……目、閉じて"
         },
         {
           "speaker": "",
@@ -1443,7 +1443,7 @@
         {
           "speaker": "rio",
           "face": "normal",
-          "text": "……仮説、その三。……眠い"
+          "text": "……仮説、その三、……眠い"
         },
         {
           "speaker": "hajime",
@@ -1453,7 +1453,7 @@
         {
           "speaker": "rio",
           "face": "sad",
-          "text": "……いや。まだ。……あと一行"
+          "text": "……いや。まだ、……あと一行"
         },
         {
           "speaker": "",
@@ -1508,7 +1508,7 @@
         {
           "speaker": "rio",
           "face": "normal",
-          "text": "……そういう、ささいなところ。……好きだな、と思う"
+          "text": "……そういう、ささいなところ、……好きだな、と思う"
         },
         {
           "type": "hide_cg",
@@ -2303,7 +2303,7 @@
         {
           "speaker": "ageha",
           "face": "normal",
-          "text": "撮る。撮ったあとで、食べる。……でも、その前に"
+          "text": "撮る。撮ったあとで、食べる、……でも、その前に"
         },
         {
           "speaker": "ageha",
@@ -2318,7 +2318,7 @@
         {
           "speaker": "ageha",
           "face": "smile",
-          "text": "今日、昼で人少ないし。……だめ？"
+          "text": "今日、昼で人少ないし、……だめ？"
         },
         {
           "type": "show_cg",
@@ -2456,7 +2456,7 @@
         {
           "speaker": "ageha",
           "face": "normal",
-          "text": "あと、今日はちょい疲れてる日。……肩、貸して"
+          "text": "あと、今日はちょい疲れてる日、……肩、貸して"
         },
         {
           "speaker": "hajime",
@@ -2555,7 +2555,7 @@
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "指、俺が見てる。……動いてる？"
+          "text": "指、俺が見てる、……動いてる？"
         },
         {
           "speaker": "ageha",
@@ -3052,7 +3052,7 @@
         {
           "speaker": "mashiro",
           "face": "smile",
-          "text": "氷、一個あげるぅ。……手、貸してぇ"
+          "text": "氷、一個あげるぅ、……手、貸してぇ"
         },
         {
           "speaker": "",
@@ -3754,7 +3754,7 @@
         {
           "speaker": "hiyori",
           "face": "love_blush",
-          "text": "……今のは、ナイスコーチ、の感謝。……手首、まだ、熱い"
+          "text": "……今のは、ナイスコーチ、の感謝、……手首、まだ、熱い"
         }
       ]
     },
@@ -4014,7 +4014,7 @@
         {
           "speaker": "hiyori",
           "face": "surprise",
-          "text": "わっ。……見てないよね？"
+          "text": "わっ、……見てないよね？"
         },
         {
           "speaker": "hajime",
@@ -4058,7 +4058,7 @@
         {
           "speaker": "hiyori",
           "face": "love_blush",
-          "text": "……ばか。……もう一本、増やす"
+          "text": "……ばか、……もう一本、増やす"
         }
       ]
     },
@@ -5514,7 +5514,7 @@
         {
           "speaker": "noor",
           "face": "normal",
-          "text": "父が積んだのは、一枚だけ。……たぶん、わざと"
+          "text": "父が積んだのは、一枚だけ、……たぶん、わざと"
         },
         {
           "speaker": "hajime",
