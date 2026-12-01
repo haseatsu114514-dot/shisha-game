@@ -1343,6 +1343,8 @@ await check('Tsumugi #3081/#4568: six story scenes follow the finale, once each,
     assert.equal(String(f.plays[0][1]?.bg || '').includes('bg_tonari_inside'), true);
     assert.equal(early.flags[`_spot_seen_${id}`], true);
     assert.equal(f.db.dialogues[id].lines.some(line => line.speaker === 'tsumugi'), true);
+    // 恋人／友人の出し分けは bonds.js の bondCondition が char_id で判定する。欠けると常に友人側になる
+    assert(f.db.dialogues[id].lines.filter(line => line.condition_type === 'lover').every(line => line.char_id === 'tsumugi'), `${id}: lover の条件に char_id`);
   }
   f.plays.length = 0;
   assert.equal(f.spots.tsumugiStoryExtraDue(), null);

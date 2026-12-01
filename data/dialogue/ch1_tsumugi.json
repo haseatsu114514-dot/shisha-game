@@ -2755,6 +2755,7 @@
         {
           "type": "condition",
           "condition_type": "lover",
+          "char_id": "tsumugi",
           "next_true": "lover",
           "next_false": "friend"
         }
