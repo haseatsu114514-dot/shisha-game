@@ -33,3 +33,10 @@ python3 -m http.server 8765
 - 生成記録: `remake/previews/service-tsumugi/kiss-trial/NOTES.md`
 
 画像はグロックで生成した。塗り直しはしていない。拒否は0。裸・乳首・はじめの顔は出ていない。超寄り（9:16 の6枚目）は顔の構図は良いが、衣装がパーカーとして弱く、きれいな採用にはしない。
+
+## する時の顔とはしご試し（既存5枚・前回キス顔7枚とは別）
+
+- プレビュー: http://localhost:8765/remake/previews/service-tsumugi/ladder.html
+- 記録: `remake/previews/service-tsumugi/kiss-trial/LADDER.md`
+
+する時の顔（目を閉じ、唇をカメラへ）を撮り直し、恋愛の先（服のまま）とエッチ寄り（タオル・水着が上限、肩ずれは紐を見せる）まではしごを試した。拒否は0。乳首・性器・性交・全裸・はじめの顔は出ていない。塗り直しはしていない。
