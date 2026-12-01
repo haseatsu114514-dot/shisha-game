@@ -508,6 +508,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       coreTemp = clamp(coreTemp - coolRate * dt, 0, 1);
       T = clamp(coreTemp + wobble(), 0, 1);
       if (checkTemperature()) return;
+      followDriftRank(current);
     }
     render();
     raf = requestAnimationFrame(loop);
@@ -703,13 +704,21 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const score = Math.min(100, baseScore + (criticals ? Math.min(SKILL_TUNING.criticalCap, criticals * SKILL_TUNING.critical) : 0));
     return { ...result, attackBand, attack, score };
   };
-  let rankBonus = 0;
-  const publishDrawRank = (progress) => {
+  let rankBonus = 0, rankProgress = null, rankScore = null, rankAt = 0;
+  const publishDrawRank = (progress, { pulse = true } = {}) => {
     if (mode.drift && !cs.careRound) return;
     const { score } = evaluatePull();
+    rankProgress = progress; rankScore = score; rankAt = gameClock.now();
     const live = mode.drift ? { step: `care${cs.careRound}`, score, progress }
       : { step: "shisha", pull: { score, temp: T, pulls, rankBonus }, progress };
-    setBenchRankProgress(cs, live, { pulse: true });
+    setBenchRankProgress(cs, live, { pulse });
+  };
+  // 熱管理は吸っていない間も温度が動く。最後の一口の評価のまま止めると、整え終えた瞬間に
+  // ランクが跳ねるので、温度の評価が変わったら追いかける（#4567）。
+  const followDriftRank = (now) => {
+    if (!mode.drift || rankProgress === null || now - rankAt < 250) return;
+    if (evaluatePull().score === rankScore) { rankAt = now; return; }
+    publishDrawRank(rankProgress, { pulse: false });
   };
   const doPull = async (at = pos, deep = false) => {
     if (state!==owner || failed || !running || drawing || finished || pulls >= MAX_PULLS || gameClock.paused) return;
