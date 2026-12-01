@@ -18,7 +18,7 @@ python3 -m http.server 8765
 ## 5パターン（すべて新稿）
 
 1. **キュン・タブレット越し** `lover_tsumugi_lv1_b` / `cg_tsumugi_lover_peek` — 下描きを見せたあと、画面のうらに顔を隠して覗く。
-2. **キュン・肩ごしにふり向き** `lover_tsumugi_lv2_b` / `cg_tsumugi_lover_lookback` — キャンバスに向かっていた背中から、肩ごしにふり向く。
+2. **キュン・肩ごしにふり向き** `lover_tsumugi_lv2_b` / `cg_tsumugi_lover_lookback` — はじめをイメージしたキメラ（帽子とパーカーの獣の子。タイトル絵の猫ではない）を描いている背中から、肩ごしにふり向く。
 3. **エッチ・着替えの途中** `lover_tsumugi_lv3_b` / `cg_tsumugi_lover_change` — 少し早く訪ねると、着替えの途中でパーカーを抱えて出てくる。
-4. **エッチ・スケッチブック隠れ** `lover_tsumugi_lv4_b` / `cg_tsumugi_lover_sketchcover` — 絵の具が跳ね、スケッチブックを胸に隠して視線を外す。
-5. **エッチ上限・タオルで覗く** `lover_tsumugi_lv5_b` / `cg_tsumugi_lover_bathpeek` — 風呂上がり、横向きに座ってタオルで口元を隠し、片目で覗く。
+4. **エッチ・スケッチブック隠れ** `lover_tsumugi_lv4_b` / `cg_tsumugi_lover_sketchcover` — 絵の具が跳ね、開いたページのはじめの下書きを胸に抱えて視線を外す。
+5. **エッチ上限・ユニットバスのドア** `lover_tsumugi_lv5_b` / `cg_tsumugi_lover_bathpeek` — 絵の具を部屋のユニットバスで流したあと、開きかけのドアからタオルを抱き直してふり向く。

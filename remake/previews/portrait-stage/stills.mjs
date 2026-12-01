@@ -107,7 +107,7 @@ const STILLS = [
   ["cg_tsumugi_lover_lookback", "svc", "つむぎ・肩ごしにふり向き", "lover_events", "lover_tsumugi_lv2_b", { fresh: true }],
   ["cg_tsumugi_lover_change", "svc", "つむぎ・着替えの途中", "lover_events", "lover_tsumugi_lv3_b", { fresh: true }],
   ["cg_tsumugi_lover_sketchcover", "svc", "つむぎ・スケッチブック隠れ", "lover_events", "lover_tsumugi_lv4_b", { fresh: true }],
-  ["cg_tsumugi_lover_bathpeek", "svc", "つむぎ・タオルで覗く", "lover_events", "lover_tsumugi_lv5_b", { fresh: true }],
+  ["cg_tsumugi_lover_bathpeek", "svc", "つむぎ・ユニットバスのドア", "lover_events", "lover_tsumugi_lv5_b", { fresh: true }],
 ].map(([id, set, title, file, scene, extra = {}]) => ({ id, set, title, file, scene, ...extra }));
 const SETS = { ch1: "第1章", ch2: "第2章", ch3: "第3章", ch4: "第4章", ch5: "第5章", love: "告白・結末", memory: "回想（案）", new: "追加の案", bond: "好感度の締めくくり（案）", svc: "サービス試し（つむぎ）" };
 const STILL_IDS = new Set(STILLS.map((s) => s.id));

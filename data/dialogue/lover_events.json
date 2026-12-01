@@ -270,17 +270,17 @@
         {
           "speaker": "tsumugi",
           "face": "surprise",
-          "text": "……はじめさん、近いです、後ろは、見られると、……だめ、で"
+          "text": "……はじめさん、このキメラ、はじめさんを、イメージして、描いてます"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "ごめん、先に声、かけるんだった"
+          "text": "俺か、帽子まで、似てるな"
         },
         {
           "speaker": "tsumugi",
           "face": "serious",
-          "text": "……声は、聞こえてました、ふり向き方が、下手なだけです"
+          "text": "……まだ、途中です、似てると、言われると、恥ずかしい、ので"
         },
         {
           "type": "hide_cg",
@@ -561,7 +561,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "つむぎはスケッチブックを胸に抱えて、視線を外した"
+          "text": "つむぎは開いたスケッチブックを胸に抱えて、視線を外した"
         },
         {
           "type": "show_cg",
@@ -576,7 +576,7 @@
         {
           "speaker": "tsumugi",
           "face": "serious",
-          "text": "……自分でします、スケッチブック、貸さないでください、隠れ、なので"
+          "text": "……自分でします、このページは、見ないでください、はじめさんの、下書き、なので"
         },
         {
           "speaker": "hajime",
@@ -686,66 +686,66 @@
         "hometown": true
       },
       "lines": [
-        {
-          "speaker": "",
-          "face": "",
-          "text": "絵の具を落とす、と席を外したつむぎが、戻ってくるまで少し時間が空いた"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "……出ていい、ですか、はじめさん、タオル、です"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "待つよ、終わるまで"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "serious",
-          "text": "……もう出てます、待たせすぎたので、……すみません"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "洗面の椅子に横向きで座って、タオルの端で口元を隠した"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "片方の目だけが、こちらを見ている"
-        },
-        {
-          "type": "show_cg",
-          "cg_id": "cg_tsumugi_lover_bathpeek",
-          "portrait_only": true
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "serious",
-          "text": "……顔以外は、まだ下書きがありません、見すぎないでください"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "分かってる、俺、席、ずらすよ"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "smile",
-          "text": "……ずらしなくていいです、今のは、お願い、でした、近いのは、……嫌いじゃないです"
-        },
-        {
-          "type": "hide_cg",
-          "portrait_only": true
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "smile",
-          "text": "……着替えたら、続きの線、見せます、今日のは、絵より先に、心臓がうるさいです"
-        }
-      ]
+      {
+        "speaker": "",
+        "face": "",
+        "text": "紫の絵の具が、服の中まで跳ねたので、つむぎは部屋のユニットバスで流しにいった"
+      },
+      {
+        "speaker": "",
+        "face": "",
+        "text": "ドアの外で、しばらく待っていた"
+      },
+      {
+        "speaker": "hajime",
+        "face": "normal",
+        "text": "まだ？　大丈夫？"
+      },
+      {
+        "speaker": "",
+        "face": "",
+        "text": "開きかけのドアから、湯気がこぼれてきた"
+      },
+      {
+        "speaker": "",
+        "face": "",
+        "text": "上がったばかりのつむぎが、タオル一枚で、隙間に立っている"
+      },
+      {
+        "type": "show_cg",
+        "cg_id": "cg_tsumugi_lover_bathpeek",
+        "portrait_only": true
+      },
+      {
+        "speaker": "tsumugi",
+        "face": "surprise",
+        "text": "……はじめさん、まだ、だめ、です、今、出ると、見えます"
+      },
+      {
+        "speaker": "hajime",
+        "face": "normal",
+        "text": "声だけ、かけるつもりだった、ごめん"
+      },
+      {
+        "speaker": "tsumugi",
+        "face": "serious",
+        "text": "……タオルが、緩くて、今、抱き直してます、見ないでください"
+      },
+      {
+        "speaker": "hajime",
+        "face": "normal",
+        "text": "分かった、俺は、こっちを向いてる"
+      },
+      {
+        "type": "hide_cg",
+        "portrait_only": true
+      },
+      {
+        "speaker": "tsumugi",
+        "face": "normal",
+        "text": "……着たら、出ます、少しだけ、待っていてください"
+      }
+    ]
     },
     {
       "dialogue_id": "lover_minto_lv1",

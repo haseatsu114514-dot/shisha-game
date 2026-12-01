@@ -67,7 +67,7 @@ const labels = {
   cg_tsumugi_lover_lookback: "肩ごしにふり向き",
   cg_tsumugi_lover_change: "着替えの途中",
   cg_tsumugi_lover_sketchcover: "スケッチブック隠れ",
-  cg_tsumugi_lover_bathpeek: "タオルで覗く",
+  cg_tsumugi_lover_bathpeek: "ユニットバスのドア",
   cg_ch5_party_toast: "世界一の乾杯",
   cg_ch5_tsumugi_serves_hajime: "最初は、ゆっくりどうぞ",
   cg_ch5_adam_two_bowls: "どの顔だった",
