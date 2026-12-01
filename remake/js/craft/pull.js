@@ -531,6 +531,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     return mode.drift ? raw * CARE_PULL_SCALE : raw;
   };
   const actionAt = (at) => {
+    // 温度の判定は押した目盛りの中央で行う。虹の中心（目盛りの境目）に吸着した時も、判定は目盛り単位にそろえる。
+    at = stopPosition(at);
     const z = zones.find(zone => at >= zone.from && at <= zone.to) || zones[1];
     const [from, to] = justBounds(z);
     const isJust = at >= from && at <= to;
