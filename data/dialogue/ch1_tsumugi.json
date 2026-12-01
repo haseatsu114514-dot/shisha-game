@@ -2677,6 +2677,121 @@
       }
     },
     {
+      "dialogue_id": "ch1_tsumugi_steam_color",
+      "comment": "#4568 共感覚のエピソード（2026-12-01 オーナー「共感覚エピソード増やしたい　キャラとして印象的になるように　恋愛にも」）。締めくくり後の物語系の一度きり（daily/spots.js の TSUMUGI_STORY_EXTRAS の6本目）。characters.json の background_secret「煙や湯気に色が見える／友達に嘘つきと言われ、色の話をしなくなった」を、本人の口で一度だけ話す。色は彼女の受け取り方で、人の気持ちや魂を読む力にはしない。「共感覚」という言葉は出さない（はじめの聞きかじりは lover_strain の1か所だけ）。はじめが彼女に心や個性を与える構成にしない（聞くだけ）。",
+      "metadata": {},
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "閉店が近いtonari。スミさんが、カウンターの奥で湯を沸かしていた。",
+          "portrait": "tsumugi"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "窓の席のつむぎが、ペンを止めて、注ぎ口から上がる湯気を見ていた。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……湯気にも、色があるんです。煙より、ずっと薄いですけど"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "今のは、何色？"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……沸く前の、白っぽい水色です"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "つむぎはペンのおしりで、画面のひびを一度なぞった。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "sad",
+          "text": "小学校の給食で、スープの湯気の色を言ったら、「嘘つき」って言われました"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "sad",
+          "text": "それから、色の話は、しなくなって"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……そっか"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "でも、絵にすると、誰も嘘って言わないんです。「そういう絵だね」って"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "smile",
+          "text": "……だから、描き続けてるのかもしれません"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（煙の尾の猫も、言わなかった色の続きなのかもしれない）"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "今は、言いたい人にだけ、言います"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "smile",
+          "text": "……湯気の色まで言ったのは、はじめさんが初めてです"
+        },
+        {
+          "type": "condition",
+          "condition_type": "lover",
+          "next_true": "lover",
+          "next_false": "friend"
+        }
+      ],
+      "branches": {
+        "lover": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "湯が沸く音がした。つむぎは、俺の袖の端を、指先でつまんだ。"
+          },
+          {
+            "speaker": "tsumugi",
+            "face": "normal",
+            "text": "……次に沸く時も、隣で見てて、くれますか"
+          },
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "うん。白っぽい水色、覚えとく"
+          }
+        ],
+        "friend": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "教えてくれて、ありがとう。湯気、ちゃんと見てみるよ"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "湯が沸く。つむぎは、さっきより少しだけ濃い水色を、画面に一本引いた。"
+          }
+        ]
+      }
+    },
+    {
       "dialogue_id": "ch1_tsumugi_pink_smoke",
       "comment": "SPC13（2026-11-15 オーナー「つむぎはピンク入れよう共感覚で」）。煙の色を打ち明けた固有会話（ch1_tsumugi_smoke_color）を読み終えたあと、tonariの来店で新しい話が無い時に一度（daily/spots.js）。つむぎは煙の色をそのまま言っているだけで、ピンクの別の意味には最後まで気づかない。はじめが勝手に想像する。色は彼女のその時の受け取り方で、はじめの心を読む力にはしない。大会・恋愛の状態に触れない。",
       "lines": [
