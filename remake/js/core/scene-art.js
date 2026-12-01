@@ -69,11 +69,11 @@ export const SCENE_PROPS = {
 
 const sceneFile = (url) => String(url || "").split(/[?#]/)[0].split("/").pop().replace(/\.webp$/, ".png");
 
-// 路地裏シネマ（#4484・BGU11）: ドット絵の客席は、正面から見た館の「スクリーンを切り抜いた（何も映っていない）」絵。
+// 路地裏シネマ（#4484・BGU13・BGU16）: ドット絵の客席は、座席から正面のスクリーンを見る一人称の絵で、スクリーンを切り抜いて（何も映していない）ある。
 // 上映中の映画の場面（img/cinema/screens/<作品>_<n>.webp・横長のドット絵）をスクリーンの四角へ重ね、場面を切り替えながら流す。
 // 作品は背景の名前で決まる（bg_rojiura_cinema＝サメ、_space＝宇宙、_monster＝怪獣、_detective＝探偵）。客席の絵は4つとも同じ。
 // 従来の描き込み絵（ドット絵を切った時）は映画を描き込んだ一枚絵なので重ねない。
-export const CINEMA_SCREEN = Object.freeze({ x: 420, y: 112, width: 446, height: 234 }); // 1280×720 の座標（客席の絵のスクリーンの内側）
+export const CINEMA_SCREEN = Object.freeze({ x: 412, y: 112, width: 456, height: 234 }); // 1280×720 の座標（客席の絵のスクリーンの内側。座席からの一人称の客席・2026-12-02）
 export const CINEMA_FILMS = Object.freeze({ shark: 3, space: 3, monster: 3, detective: 3 }); // 作品ごとの場面の数
 const CINEMA_SCENE_SECONDS = 7; // 1場面を映す長さ
 const CINEMA_FADE_SECONDS = 0.8; // 次の場面へ移る重なり
