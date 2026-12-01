@@ -426,8 +426,8 @@
         },
         {
           "speaker": "minto",
-          "face": "ura_surprise",
-          "text": "……そうだった。いちばん最初に、ばれてたんだ"
+          "face": "ura_normal",
+          "text": "……うん。いちばん最初に、見られちゃってたもんね"
         },
         {
           "speaker": "hajime",
@@ -767,7 +767,7 @@
         {
           "speaker": "minto",
           "face": "ura_smug",
-          "text": "七つも上だとね、見えちゃうの。……ほら、寄りかかって"
+          "text": "毎日お客さんを見てるとね、分かっちゃうの。……ほら、寄りかかって"
         },
         {
           "speaker": "",
