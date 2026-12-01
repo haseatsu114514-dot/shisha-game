@@ -622,7 +622,7 @@ function burstRank(b, grade) {
   const root = b.root, hud = b.rankHud?.root;
   if (!hud || !root.isConnected || craftTest.auto || document.hidden) return;
   if (globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-  root.querySelector(":scope > .craft-rank-burst")?.remove();
+  root.querySelectorAll(":scope > :is(.craft-rank-burst, .craft-rank-burst-flare)").forEach(node => node.remove());
   // 余白にランクを大きく写している時（スマホで親指ボタンがある時・js/core/side-area.js）は、そこへ収める
   const side = document.querySelector('[data-test="side-rank"]:not([hidden])');
   const box = root.getBoundingClientRect(), k = box.width / 1280 || 1, target = (side ?? hud).getBoundingClientRect();
@@ -632,8 +632,20 @@ function burstRank(b, grade) {
   burst.style.setProperty("--to-y", `${((target.top + target.height / 2) - box.top) / k}px`);
   burst.style.setProperty("--to-s", String(Math.max(.08, (target.height / k) / 300)));
   root.append(burst);
-  burst.addEventListener("animationend", () => burst.remove(), { once: true });
-  setTimeout(() => burst.remove(), 2600);
+  // 出る瞬間に後ろへ光の放射を広げる（CRN22）。場面ごとの出どころ（css の --from-x / --from-y）を絵から写す。
+  const flare = el("span.craft-rank-burst-flare", { "aria-hidden": "true" });
+  const from = getComputedStyle(burst);
+  for (const key of ["--from-x", "--from-y"]) flare.style.setProperty(key, from.getPropertyValue(key).trim());
+  burst.before(flare);
+  flare.addEventListener("animationend", () => flare.remove(), { once: true });
+  setTimeout(() => flare.remove(), 1400);
+  // 帯（または余白）のランクへ収まった瞬間に、札を光らせて小さく沈ませる（帯の並びを押し広げないよう、元の大きさより大きくしない）。
+  burst.addEventListener("animationend", () => {
+    burst.remove();
+    const landing = side ?? hud;
+    if (landing.isConnected && !document.hidden) landing.animate?.([{ scale: ".84", filter: "brightness(2)" }, { scale: "1", filter: "brightness(1)" }], { duration: 300, easing: "ease-out" });
+  }, { once: true });
+  setTimeout(() => { burst.remove(); flare.remove(); }, 2600);
 }
 
 /** 操作中の値は開いている作業台だけで保持する。 */

@@ -249,8 +249,9 @@ function syncRank() {
   picture.hidden = !art;
   if (art) picture.setAttribute("src", art);
   mark.textContent = grade === "unavailable" ? "—" : grade;
-  // 上がった・下がった時は小さく弾ませる（作業台の大きな演出 craft-rank-burst はここへ収まる）
-  if (before && art && source.dataset.change) { node.classList.remove("pop"); void node.offsetWidth; node.classList.add("pop"); }
+  // 上がった時は弾ませ、下がった時は赤く崩れかけさせる（作業台の大きな演出 craft-rank-burst はここへ収まる・CRN22）
+  const change = source.dataset.change;
+  if (before && art && change) { node.classList.remove("pop"); void node.offsetWidth; node.dataset.change = change; node.classList.add("pop"); }
 }
 
 // ---------------------------------------------------------------- 親指ボタン

@@ -137,6 +137,57 @@ test("a step gauge fills its own band, marks the rank boundaries and shows misse
   assert.throws(() => rank.update({ grade: "D", progress: .5, stepFill: 1.2 }), { name: "RangeError" });
 });
 
+test("misses damage the rank badge even when the gauge still rises, and gauge moves pick a spring or a drop (CRN23・CRN24)", async () => {
+  const h = await harness(), rank = h.api.buildCraftRank();
+  const meter = rank.root.querySelector(".craft-rank-meter");
+  const gauge = (stepFill, extra = {}) => ({ grade: "C", progress: .5, trackAcrossGrades: true, stepFill, marks: {}, ...extra });
+  rank.update(gauge(.1));
+  rank.update(gauge(.4), { pulse: true });
+  assert.match(meter.style["--rank-move-ease"], /cubic-bezier\(\.3, 1\.55/, "a large gain overshoots a little");
+  assert.equal(meter.dataset.hit, undefined, "a clean gain does not hurt the badge");
+  rank.update(gauge(.41));
+  assert.equal(meter.style["--rank-move-ease"], undefined, "small drifts keep the smooth default");
+  // 生の炭のように、ミスでも差し引きでは伸びる時がある。札はダメージを受けるが、ゲージの赤い光は出さない。
+  rank.update(gauge(.45), { miss: true });
+  assert.equal(meter.dataset.hit, "1");
+  assert.equal(meter.dataset.loss, undefined);
+  rank.update(gauge(.3), { miss: true });
+  assert.equal(meter.dataset.hit, "2");
+  assert.equal(meter.dataset.loss, "1");
+  assert.equal(meter.style["--rank-move-time"], "120ms", "a miss drops the gauge at once");
+  assert.match(meter.style["--rank-move-ease"], /cubic-bezier\(\.6, 0/);
+  // 大きな減りはミスの印が無くてもダメージ。手際の秒のような小さな減りでは出さない。
+  rank.update(gauge(.29));
+  assert.equal(meter.dataset.hit, "2");
+  rank.update(gauge(.2));
+  assert.equal(meter.dataset.hit, "3");
+  // 次の工程へ移る時と、工程の帯が無い表示では出さない。
+  rank.update(gauge(0, { reset: true }), { miss: true });
+  assert.equal(meter.dataset.hit, "3");
+  assert.equal(meter.style["--rank-move-ease"], undefined);
+  rank.update({ grade: "C", progress: .2, trackAcrossGrades: true }, { miss: true });
+  assert.equal(meter.dataset.hit, "3");
+});
+
+test("mirrored meters copy the gauge easing and follow the source's damage counters", async () => {
+  const h = await harness(), rank = h.api.buildCraftRank();
+  const source = rank.root.querySelector(".craft-rank-meter");
+  const copy = h.api.buildCraftRank().root.querySelector(".craft-rank-meter");
+  const gauge = stepFill => ({ grade: "B", progress: .5, trackAcrossGrades: true, stepFill, marks: {} });
+  rank.update(gauge(.2));
+  h.api.mirrorCraftRankMeter(copy, source);
+  rank.update(gauge(.6), { pulse: true });
+  h.api.mirrorCraftRankMeter(copy, source);
+  assert.equal(copy.firstElementChild.style.width, "60%");
+  assert.equal(copy.style["--rank-move-ease"], source.style["--rank-move-ease"]);
+  rank.update(gauge(.61));
+  h.api.mirrorCraftRankMeter(copy, source);
+  assert.equal(copy.style["--rank-move-ease"], undefined, "the copy drops the spring with the source");
+  rank.update(gauge(.4), { miss: true });
+  assert.doesNotThrow(() => h.api.mirrorCraftRankMeter(copy, source), "damage replays without animation support");
+  assert.equal(copy.firstElementChild.style.width, "40%");
+});
+
 test("ascending and descending ranks replace a single short effect", async () => {
   const h = await harness(), rank = h.api.mountCraftRank(h.top, { grade: "C" });
   rank.update({ grade: "SSS" }); assert.equal(rank.root.dataset.change, "up"); assert.equal(h.timers.size, 1);

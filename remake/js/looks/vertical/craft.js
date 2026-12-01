@@ -260,13 +260,23 @@ export function createCraftScene(frame) {
     }
     if (grade !== rankGrade) {
       rankMotion?.cancel();
-      if (grade && GRADES.indexOf(grade) > GRADES.indexOf(rankGrade) && !document.hidden
-        && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // 本編の札と同じく、上がる時（初めて付いた時も）は弾み、下がる時は傾いて崩れかけてから持ち直す（CRN22）。
+      const moving = grade && !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (moving && GRADES.indexOf(grade) > GRADES.indexOf(rankGrade)) {
         rankMotion = rankBox.animate([
-          { transform: "translateY(3px) scale(.94)" },
-          { transform: "translateY(-2px) scale(1.08)", offset: .45 },
+          { transform: rankGrade ? "scale(.78)" : "scale(1.9) rotate(-10deg)", opacity: rankGrade ? 1 : 0 },
+          { transform: "translateY(-2px) scale(1.18) rotate(-3deg)", opacity: 1, offset: .4 },
+          { transform: "scale(.96) rotate(1deg)", offset: .65 },
           { transform: "none" },
-        ], { duration: 320, easing: "ease-out" });
+        ], { duration: 500, easing: "ease-out" });
+      } else if (moving && rankGrade) {
+        rankMotion = rankBox.animate([
+          { transform: "none" },
+          { transform: "translate(3%, 8%) rotate(7deg) scale(.88)", offset: .16 },
+          { transform: "translate(-4%, 4%) rotate(-4deg) scale(.94)", offset: .38 },
+          { transform: "translate(2%, 1%) rotate(2deg)", offset: .6 },
+          { transform: "none" },
+        ], { duration: 480, easing: "ease-out" });
       }
       rankGrade = grade;
     }
