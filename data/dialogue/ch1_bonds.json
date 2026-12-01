@@ -311,7 +311,7 @@
             "romance_char": "minto",
             "choices": [
               {
-                "text": "「みんとと二人だと、ちょっと緊張する」",
+                "text": "「二人だと、ちょっと緊張する」",
                 "next": "close",
                 "romance": 1
               },
