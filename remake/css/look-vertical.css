@@ -91,6 +91,8 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-bg, .vt-bgimg { position: absolute; inset: 0; }
 .vt-bgimg { background-size: cover; background-repeat: no-repeat; }
 .vt-bgimg.black { background: #000; }
+/* タイトルの上の確かめの小窓（はじめから等・#4555）: タイトルで見ていたキービジュアルを、顔が上に来る位置で少し暗くして写す */
+.vt-bgimg.vt-title-dialog-art { background-position: 50% 22%; filter: brightness(0.72) saturate(0.92); }
 .vt-bgimg > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* 開会の引き絵は台と会場を同じ縮尺で見せ、上下は同じ背景のぼかしでつなぐ。 */
 .vt-bgimg.wide-stage::before { content: ""; position: absolute; inset: 0; background: inherit; filter: blur(calc(2 * var(--u))) brightness(.55); transform: scale(1.08); }

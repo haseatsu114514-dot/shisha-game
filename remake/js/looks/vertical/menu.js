@@ -2,7 +2,7 @@
 // 第2章以降の場面カード・店頭カード）。上の絵はその場の背景のまま、下に問いのテロップと返事と同じ札を並べる。
 // 押したら本編のボタンへの click として中継する（判定・消費・進行は本編のまま）。
 import { el } from "../../core/util.js";
-import { mirrorBackground, textOf, shown, placeOf } from "./frame.js";
+import { mirrorBackground, textOf, shown, placeOf, cssUrl } from "./frame.js";
 import { readHud } from "./hud.js";
 
 /** いま写す画面と、その中の部品の読み方。 */
@@ -35,6 +35,24 @@ function wordsOf(menu) {
     return { title: textOf(card?.querySelector("h1")), lead: [...(card?.querySelectorAll(":scope > p:not(.ch2-kicker)") || [])].map(textOf).filter(Boolean).join(" ") };
   }
   return { title: textOf(root.querySelector(".ch2-contest-header h1")), lead: textOf(root.querySelector(":scope > .ch2-contest-description")) };
+}
+
+/**
+ * タイトルの上に出る確かめの小窓（はじめから・周回の上書きなど）の、上の絵（#4555）。
+ * 本編の場の背景はタイトルでは bg_title（1280×720 のドット風の煙とシーシャ台）で、縦に切り抜くと右上の煙が拡大されて粗く見える。
+ * タイトルで見ていたキービジュアル（本編の .title-art の絵）をそのまま暗くして写す。タイトル以外の小窓と、絵がまだ無い時は空文字。
+ */
+function titleDialogArt(menu) {
+  if (menu?.kind !== "dialog" || document.body.dataset.screen !== "title") return "";
+  const art = document.querySelector("#screen > .title .title-art.ready");
+  return art ? cssUrl(getComputedStyle(art).backgroundImage) : "";
+}
+
+function paintTitleArt(host, url) {
+  const sig = `title-art|${url}`;
+  if (host.dataset.sig === sig) return;
+  host.dataset.sig = sig;
+  host.replaceChildren(el("div.vt-bgimg.vt-title-dialog-art", { style: { backgroundImage: `url("${url}")` }, dataset: { test: "vt-title-dialog-art" } }));
 }
 
 export function createMenuScene(frame) {
@@ -82,7 +100,9 @@ export function createMenuScene(frame) {
       }));
       renderPick();
     }
-    const url = mirrorBackground(bg);
+    const titleArt = titleDialogArt(menu);
+    if (titleArt) paintTitleArt(bg, titleArt);
+    const url = titleArt || mirrorBackground(bg);
     frame.setAmbient(url);
     frame.root.dataset.menu = menu.kind;
     const back = menu.kind === "sub" ? menu.root.querySelector(".sub-back") : null;
