@@ -13,7 +13,7 @@ export const CHAR_LABELS = {
 const cgChars = Object.fromEntries(Object.entries({
   ageha: ["cg_ageha_first_purikura", "cg_ch2_ageha_purikura_strip", "cg_ageha_confession", "cg_ch2_ageha_lesson", "cg_ch2_ageha_white_bear"],
   minto: ["cg_ch1_minto_casual_reveal", "cg_minto_casual", "cg_minto_cheki", "cg_minto_confession", "cg_minto_first_cheki", ...ALL_MINTO_CHEKIS.map(c => c.cg)],
-  tsumugi: ["cg_ch1_tsumugi_heart_art", "cg_tsumugi_confession", "cg_tsumugi_smoke_color", "cg_ch5_tsumugi_serves_hajime", "cg_tsumugi_lover_tablet", "cg_tsumugi_lover_hands", "cg_tsumugi_lover_door", "cg_tsumugi_lover_paint", "cg_tsumugi_lover_towel"],
+  tsumugi: ["cg_ch1_tsumugi_heart_art", "cg_tsumugi_confession", "cg_tsumugi_smoke_color", "cg_ch5_tsumugi_serves_hajime", "cg_tsumugi_lover_peek", "cg_tsumugi_lover_lookback", "cg_tsumugi_lover_change", "cg_tsumugi_lover_sketchcover", "cg_tsumugi_lover_bathpeek"],
   naru: ["cg_naru_after_hours", "cg_naru_last_chance", "cg_naru_next_entry", "cg_ch2_naru_score_sheet"],
   rio: ["cg_rio_confession"],
   mashiro: ["cg_ch3_childhood_offered_hand", "cg_saku_mashiro_childhood", "cg_mashiro_double_apple", "cg_mashiro_confession", "cg_ch3_mashiro_no_craft_day", "cg_ch3_half_cake"],
@@ -63,11 +63,11 @@ export function galleryStats(entries) {
   return stats;
 }
 const labels = {
-  cg_tsumugi_lover_tablet: "同じ画面の距離",
-  cg_tsumugi_lover_hands: "手の輪郭",
-  cg_tsumugi_lover_door: "ドアの部屋着",
-  cg_tsumugi_lover_paint: "絵の具の確認",
-  cg_tsumugi_lover_towel: "風呂上がりの下書き",
+  cg_tsumugi_lover_peek: "タブレット越し",
+  cg_tsumugi_lover_lookback: "肩ごしにふり向き",
+  cg_tsumugi_lover_change: "着替えの途中",
+  cg_tsumugi_lover_sketchcover: "スケッチブック隠れ",
+  cg_tsumugi_lover_bathpeek: "タオルで覗く",
   cg_ch5_party_toast: "世界一の乾杯",
   cg_ch5_tsumugi_serves_hajime: "最初は、ゆっくりどうぞ",
   cg_ch5_adam_two_bowls: "どの顔だった",

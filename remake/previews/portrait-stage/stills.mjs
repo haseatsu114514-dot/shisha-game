@@ -103,11 +103,11 @@ const STILLS = [
   ["cg_bond_noor", "bond", "ヌール・二度の指切り", "ch4_desert", "ch4_noor_bond_finale", { fresh: true, at: "毎回、思い出しますよ", n: 3 }],
   ["cg_bond_taiyo", "bond", "太陽・頼まれる前の水", "taiyo_bond", "ch5_taiyo_bond_finale", { fresh: true, at: "はい。椅子は、ちゃんと回しておきます", n: 3 }],
   ["cg_bond_sheikh", "bond", "シェイク・君は、私の友人だ", "sheikh_bond", "ch5_sheikh_bond_finale", { fresh: true, at: "待つあいだ、シェイクは冷めた炭を", n: 6 }],
-  ["cg_tsumugi_lover_tablet", "svc", "つむぎ・同じタブレット", "lover_events", "lover_tsumugi_lv1_b", { fresh: true }],
-  ["cg_tsumugi_lover_hands", "svc", "つむぎ・手の輪郭", "lover_events", "lover_tsumugi_lv2_b", { fresh: true }],
-  ["cg_tsumugi_lover_door", "svc", "つむぎ・ドアの部屋着", "lover_events", "lover_tsumugi_lv3_b", { fresh: true }],
-  ["cg_tsumugi_lover_paint", "svc", "つむぎ・絵の具", "lover_events", "lover_tsumugi_lv4_b", { fresh: true }],
-  ["cg_tsumugi_lover_towel", "svc", "つむぎ・風呂上がり", "lover_events", "lover_tsumugi_lv5_b", { fresh: true }],
+  ["cg_tsumugi_lover_peek", "svc", "つむぎ・タブレット越し", "lover_events", "lover_tsumugi_lv1_b", { fresh: true }],
+  ["cg_tsumugi_lover_lookback", "svc", "つむぎ・肩ごしにふり向き", "lover_events", "lover_tsumugi_lv2_b", { fresh: true }],
+  ["cg_tsumugi_lover_change", "svc", "つむぎ・着替えの途中", "lover_events", "lover_tsumugi_lv3_b", { fresh: true }],
+  ["cg_tsumugi_lover_sketchcover", "svc", "つむぎ・スケッチブック隠れ", "lover_events", "lover_tsumugi_lv4_b", { fresh: true }],
+  ["cg_tsumugi_lover_bathpeek", "svc", "つむぎ・タオルで覗く", "lover_events", "lover_tsumugi_lv5_b", { fresh: true }],
 ].map(([id, set, title, file, scene, extra = {}]) => ({ id, set, title, file, scene, ...extra }));
 const SETS = { ch1: "第1章", ch2: "第2章", ch3: "第3章", ch4: "第4章", ch5: "第5章", love: "告白・結末", memory: "回想（案）", new: "追加の案", bond: "好感度の締めくくり（案）", svc: "サービス試し（つむぎ）" };
 const STILL_IDS = new Set(STILLS.map((s) => s.id));

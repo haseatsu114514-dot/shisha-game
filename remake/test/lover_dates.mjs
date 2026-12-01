@@ -139,11 +139,11 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
 {
   const SPEECH_END = /[。]$/;
   const cgs = {
-    lover_tsumugi_lv1_b: "cg_tsumugi_lover_tablet",
-    lover_tsumugi_lv2_b: "cg_tsumugi_lover_hands",
-    lover_tsumugi_lv3_b: "cg_tsumugi_lover_door",
-    lover_tsumugi_lv4_b: "cg_tsumugi_lover_paint",
-    lover_tsumugi_lv5_b: "cg_tsumugi_lover_towel",
+    lover_tsumugi_lv1_b: "cg_tsumugi_lover_peek",
+    lover_tsumugi_lv2_b: "cg_tsumugi_lover_lookback",
+    lover_tsumugi_lv3_b: "cg_tsumugi_lover_change",
+    lover_tsumugi_lv4_b: "cg_tsumugi_lover_sketchcover",
+    lover_tsumugi_lv5_b: "cg_tsumugi_lover_bathpeek",
   };
   const seenCg = new Set();
   for (const [id, cg] of Object.entries(cgs)) {

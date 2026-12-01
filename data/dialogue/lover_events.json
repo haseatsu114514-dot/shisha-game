@@ -91,62 +91,52 @@
         {
           "speaker": "",
           "face": "",
-          "text": "つむぎの部屋。新しい下描きを見せると言って、タブレットをこちらへ向けてきた。"
+          "text": "つむぎの部屋。頼まれて、今描いている下描きを見せることになった。"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……ここ、煙の混ざり方が、まだ変で"
+          "text": "……見てください。まだ線だけの、下書きです"
         },
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "どれ。俺も見る"
+          "text": "俺に見せてくれるのか。うれしい"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "同じ画面を覗こうとすると、つむぎは逃げずに、そのまま近づいてきた。"
+          "text": "タブレットを向けたまま、つむぎは画面のうらへ顔を隠した。"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "額と額が、ほとんど触れそうになる。"
+          "text": "額と目だけが、こちらを見ている。"
+        },
+        {
+          "type": "show_cg",
+          "cg_id": "cg_tsumugi_lover_peek",
+          "portrait_only": true
         },
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "つむぎちゃん、近いよ"
+          "text": "つむぎちゃん、顔、隠れすぎ"
         },
         {
           "speaker": "tsumugi",
           "face": "surprise",
-          "text": "……あ、すみません。……でも、今動くと、線が分からなくなるので"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "彼女の髪が、袖にかかった。画面の上で、二人の呼吸だけが近い。"
-        },
-        {
-          "type": "show_cg",
-          "cg_id": "cg_tsumugi_lover_tablet",
-          "portrait_only": true
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "smile",
-          "text": "……はじめさんのほうが見えてます。私は、画面より、声のほうを聞いてました"
+          "text": "……はじめさんの顔色が、気になって、……変、でしたか"
         },
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "俺は、ちゃんと見てるよ。この混ざり方、嫌いじゃない"
+          "text": "変じゃない。俺は、ちゃんと好きだよ"
         },
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……なら、もう少しだけ、このまま、……お願いします"
+          "text": "……なら、もう少しだけ、隠したままで、……お願いします"
         },
         {
           "type": "hide_cg",
@@ -155,7 +145,7 @@
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……記録、残しました。絵じゃなくて、距離のほうです"
+          "text": "……記録、残しました。絵のほうも、距離のほうもです"
         }
       ]
     },
@@ -247,7 +237,7 @@
     {
       "dialogue_id": "lover_tsumugi_lv2_b",
       "metadata": {
-        "bg": "res://assets/backgrounds/bg_toosu_park_day.png",
+        "bg": "res://assets/backgrounds/bg_home.png",
         "private_scene": true,
         "hometown": true
       },
@@ -255,57 +245,37 @@
         {
           "speaker": "",
           "face": "",
-          "text": "通りの公園のベンチ。つむぎが、スケッチブックを膝に開いていた。"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "……手の、練習がしたくて。はじめさん、モデル、お願いしてもいいですか"
+          "text": "つむぎの部屋の窓際。キャンバスに色を置いている背中へ、近づいた。"
         },
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "いいよ。どの向き？"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "serious",
-          "text": "……そのままで。動かないでください"
+          "text": "いい色だ。邪魔、してない？"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "彼女の指が、俺の手の甲に重なって、鉛筆の先がゆっくり線を追う。膝が、いつの間にか触れていた。"
-        },
-        {
-          "speaker": "hajime",
-          "face": "smile",
-          "text": "くすぐったいな"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "surprise",
-          "text": "……すみません。線が、震えそうです"
+          "text": "つむぎは、ふり向かずに筆を止めた。次の瞬間、肩ごしにこちらを見て、息をのむ。"
         },
         {
           "type": "show_cg",
-          "cg_id": "cg_tsumugi_lover_hands",
+          "cg_id": "cg_tsumugi_lover_lookback",
           "portrait_only": true
         },
         {
           "speaker": "tsumugi",
-          "face": "smile",
-          "text": "……あったかい、です。紙の上でも、熱が残ります"
+          "face": "surprise",
+          "text": "……はじめさん、近いです。後ろは、見られると、……だめ、で"
         },
         {
           "speaker": "hajime",
-          "face": "smile",
-          "text": "俺も、今の手、気に入った"
+          "face": "normal",
+          "text": "ごめん。先に声、かけるんだった"
         },
         {
           "speaker": "tsumugi",
-          "face": "smile",
-          "text": "……帰りまで、離さないでください。描き終わりが、もったいないので"
+          "face": "serious",
+          "text": "……声は、聞こえてました。ふり向き方が、下手なだけです"
         },
         {
           "type": "hide_cg",
@@ -314,7 +284,7 @@
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……手の絵、今日のは、誰にも見せません"
+          "text": "……続きは、見られていい所まで描いてからにします"
         }
       ]
     },
@@ -403,52 +373,47 @@
         {
           "speaker": "",
           "face": "",
-          "text": "鍵が開く音と同時に、ドアが開いた。"
+          "text": "鍵の音と同時に、ドアが開いた。"
         },
         {
           "speaker": "tsumugi",
           "face": "surprise",
-          "text": "……あ、……はじめさん。宅配かと思って"
+          "text": "……まだ、着替えていました。はじめさん"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "部屋着のまま出てきて、つむぎは黒のスケッチブックを胸に抱えた。片側の肩紐が、ずれていた。"
+          "text": "部屋着のまま出て、パーカーを胸に抱えていた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "片側の肩からパーカーが落ちて、キャミソールの紐が見えている。"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "ごめん、早かった。入る前に待つよ"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "surprise",
-          "text": "……見ないでください。今、紐が"
+          "text": "ごめん、早かった。俺、待ち直すよ"
         },
         {
           "type": "show_cg",
-          "cg_id": "cg_tsumugi_lover_door",
+          "cg_id": "cg_tsumugi_lover_change",
           "portrait_only": true
         },
         {
           "speaker": "tsumugi",
           "face": "serious",
-          "text": "……シャツ、部屋の中に置いたまま、出てしまいました。すみません"
+          "text": "……見ないでください。今のは、下書きのないハプニングです"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "紐、戻したほうがいい。俺、こっち向いてるから"
+          "text": "分かってる。俺、こっち向いてるから"
         },
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……はい。……戻しました。入ってください"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "smile",
-          "text": "今のは、下書きのないハプニングです"
+          "text": "……パーカー、着ます。入ってください"
         },
         {
           "type": "hide_cg",
@@ -571,12 +536,32 @@
         {
           "speaker": "",
           "face": "",
-          "text": "つむぎの部屋で、下描きの色を試していた。紫の絵の具が、筆から跳ねた。"
+          "text": "つむぎの部屋で、床にシートを敷いて色を試していた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "紫の絵の具が、シャツの内側まで跳ねた。"
         },
         {
           "speaker": "tsumugi",
           "face": "surprise",
-          "text": "……シャツに、付いた"
+          "text": "……襟のほうまで、入ってます。見ないでください"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "白いシャツの前が開いて、キャミソールの紐が見えている。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "つむぎはスケッチブックを胸に抱えて、視線を外した。"
+        },
+        {
+          "type": "show_cg",
+          "cg_id": "cg_tsumugi_lover_sketchcover",
+          "portrait_only": true
         },
         {
           "speaker": "hajime",
@@ -586,42 +571,17 @@
         {
           "speaker": "tsumugi",
           "face": "serious",
-          "text": "……襟の内側まで、入ってます。確認します"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "白いシャツの前を少し開けて、つむぎは鎖骨のあたりを見た。"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "下はキャミソールで、細い紐が見えている。指先にも、同じ紫がついていた。"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "surprise",
-          "text": "……肌にも、付いてます。見ないでください"
-        },
-        {
-          "type": "show_cg",
-          "cg_id": "cg_tsumugi_lover_paint",
-          "portrait_only": true
+          "text": "……自分でします。スケッチブック、貸さないでください。隠れ、なので"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "見てない。……いや、心配で見てた。ごめん"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "serious",
-          "text": "……うそは、下手です。はじめさん"
+          "text": "分かった。俺は、ここにいる"
         },
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……拭くのは、自分でします。でも、止まっていてください。一人だと、手元が、また揺れます"
+          "text": "……うそは、下手です。はじめさん。でも、止まっていてください"
         },
         {
           "type": "hide_cg",
@@ -744,22 +704,22 @@
         {
           "speaker": "",
           "face": "",
-          "text": "頭にタオル、体は巻き方を確かめるように両手で押さえて、つむぎは椅子に座った。"
+          "text": "洗面の椅子に横向きで座って、タオルの端で口元を隠した。"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "机の上には、閉じたスケッチブックが残っている。"
+          "text": "片方の目だけが、こちらを見ている。"
         },
         {
           "type": "show_cg",
-          "cg_id": "cg_tsumugi_lover_towel",
+          "cg_id": "cg_tsumugi_lover_bathpeek",
           "portrait_only": true
         },
         {
           "speaker": "tsumugi",
           "face": "serious",
-          "text": "……顔だけ、見てください。それ以外は、まだ下書きがありません"
+          "text": "……顔以外は、まだ下書きがありません。見すぎないでください"
         },
         {
           "speaker": "hajime",
