@@ -472,6 +472,7 @@
         },
         {
           "type": "choice",
+          "prompt": "綾取さんに、ぶどうと紅茶を頼まれた。まず何を聞こう？",
           "id": "ch3_service_order",
           "choices": [
             {

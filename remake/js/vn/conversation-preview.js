@@ -163,7 +163,7 @@ async function start() {
     ] },
     choices: { dialogue_id: "ui-preview-choices", lines: [
       { speaker: "hiyori", face: "smile", text: "……今日はどうしようか" },
-      { type: "choice", choices: [{ text: "もう少し話す" }, { text: "ゆっくり煙を眺める" }] },
+      { type: "choice", prompt: "ひよりさんに、今日の過ごし方を聞かれた。どうしよう？", choices: [{ text: "もう少し話す" }, { text: "ゆっくり煙を眺める" }] },
       { speaker: "hiyori", face: "smile", text: "……うん。今日はここにしよう" },
     ] },
     // 本編のスミさんの仕組み解説（図解つき, #1128）をそのまま再生して確かめる

@@ -802,6 +802,7 @@
         },
         {
           "type": "choice",
+          "prompt": "凛想さんに、どの豆がいいか聞かれた。どう答えよう？",
           "id": "rio_outing_beans",
           "choices": [
             {
@@ -1014,6 +1015,7 @@
         },
         {
           "type": "choice",
+          "prompt": "カプセルから、三回とも同じ子が出た。次はどうしよう？",
           "id": "hiyori_outing_capsule",
           "choices": [
             {

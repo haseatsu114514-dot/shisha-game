@@ -1079,6 +1079,7 @@
         },
         {
           "type": "choice",
+          "prompt": "てつこが、ベンチで目を閉じている。どうしよう？",
           "id": "ch3_tetsuko_care",
           "choices": [
             {
@@ -1234,6 +1235,7 @@
         },
         {
           "type": "choice",
+          "prompt": "てつこが、こっちを見て待っていた。どうしよう？",
           "id": "ch3_tetsuko_wait",
           "choices": [
             {

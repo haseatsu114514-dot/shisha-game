@@ -36,6 +36,7 @@
         },
         {
           "type": "choice",
+          "prompt": "あげはさんは、客の一口目の顔を見る。どう返そう？",
           "id": "ch2_ageha_first_chat",
           "choices": [
             {
@@ -224,6 +225,7 @@
         "before_tournament": [
           {
             "type": "choice",
+            "prompt": "忙しい時ほど、置き場所を決めるらしい。どう返そう？",
             "id": "ch2_kumicho_first_chat",
             "choices": [
               {
@@ -240,6 +242,7 @@
         "after_tournament": [
           {
             "type": "choice",
+            "prompt": "忙しい時ほど、置き場所を決めるらしい。どう返そう？",
             "id": "ch2_kumicho_first_chat",
             "choices": [
               {
@@ -290,6 +293,7 @@
         },
         {
           "type": "choice",
+          "prompt": "何も知らずに来る客もいるらしい。どう返そう？",
           "id": "ch2_kuraudo_first_chat",
           "choices": [
             {

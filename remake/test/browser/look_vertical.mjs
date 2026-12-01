@@ -758,6 +758,20 @@ await suite("look_vertical", async (check) => {
     }
     const choices = await page.locator(".vt-choice").allTextContents();
     assert(choices.length >= 2, `the reply cards mirror the engine's choices ${JSON.stringify(choices)}`);
+    // 何に対しての選択かの見出し（#4562）: 選んでいる間は、テロップの直前の台詞と名前に替えて、状況と問いを1行ずつ出す（画面を上へ押し上げない）
+    const ask = await page.evaluate(() => {
+      const node = document.querySelector('[data-test="vt-prompt"]');
+      const lineHeight = parseFloat(getComputedStyle(node).lineHeight);
+      const parts = [...node.children].map((span) => ({ text: span.textContent, lines: Math.round(span.getBoundingClientRect().height / lineHeight) }));
+      const shown = (selector) => getComputedStyle(document.querySelector(selector)).display !== "none";
+      return { hidden: node.hidden, parts, inGlass: !!node.closest(".vt-glass"), name: shown(".vt-name"), telop: shown('[data-test="vt-text"]'),
+        source: document.querySelector("#vn .vn-choices.show")?.dataset.prompt || "", label: document.querySelector(".vt-choices").getAttribute("aria-label") };
+    });
+    assert(!ask.hidden && ask.inGlass && ask.parts.length === 2 && ask.parts.every((part) => part.lines === 1) && ask.parts[1].text.endsWith("？"),
+      `the prompt shows the situation and the question on one line each ${JSON.stringify(ask)}`);
+    assert.equal(ask.parts.map((part) => part.text).join("\n"), ask.source, "the prompt mirrors the engine's choice prompt");
+    assert(!ask.name && !ask.telop, `the prompt replaces the previous line and the name while choosing ${JSON.stringify(ask)}`);
+    assert.equal(ask.label, ask.source.replace(/\n/g, ""), "the reply cards are labelled with the prompt");
     await assertFits(page, "choice");
     await assertPadHome(page, "choice", talkHome);
     await pad(page, "down");
@@ -770,6 +784,9 @@ await suite("look_vertical", async (check) => {
     await pressA(page);
     await page.waitForFunction(() => !document.querySelector("#vn .vn-choices.show"));
     assert.equal(await page.evaluate(() => window.__picked), 1, "the chosen reply is relayed to the engine");
+    await page.waitForFunction(() => document.querySelector('[data-test="vt-prompt"]').hidden
+      && getComputedStyle(document.querySelector('[data-test="vt-text"]')).display !== "none", null, { timeout: 5000 })
+      .catch(() => assert.fail("the telop shows the lines again after choosing"));
     assert.equal(await page.evaluate(() => window.dailyError || ""), "");
   }, { ...TALL, pageEntry: entry });
 

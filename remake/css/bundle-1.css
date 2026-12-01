@@ -4204,6 +4204,26 @@ body:is(.reduce-shake, .vn-skip) .tx-shiver { animation: none; }
   gap: 14px;
 }
 .vn-choices.show { display: flex; }
+/* 選択肢の見出し行（#4562）: 何に対しての選択かを選択肢の上に出す（台詞データの prompt。1行目に状況、2行目に問い。engine.js の setChoicePrompt）。
+   要素を足すと選択肢の数で位置を変える :nth-child の規則が崩れるので ::before で出す。縦画面は looks/vertical/talk.js が別に写す。 */
+.vn-choices[data-prompt]::before {
+  content: attr(data-prompt);
+  max-width: 720px;
+  padding: 6px 20px;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  text-align: center;
+  white-space: pre-line; /* 状況と問いの間の改行（engine.js が入れる） */
+  color: #ffe2a6; /* 台詞ではなく要約だと分かる金の字と枠（縦画面の見出しと同じ色） */
+  background: rgba(10, 8, 16, 0.82);
+  border: 1px solid rgba(255, 226, 166, 0.4);
+  border-left: 3px solid #ffe2a6;
+  border-radius: 4px;
+  text-shadow: 0 1px 2px #000;
+  animation: choice-in 0.22s var(--ease-out) backwards;
+}
 /* 2択は質問・操作札から少し離して上へ寄せる（3択以上は 262px、2択は 374px）。
    オーナー「2択が上すぎる」「もう少し上」（2026-11-13・YHK14）: #3499 の 386px は高すぎ、3択以上と同じ高さは低すぎたので、#3499 の前の 338px に戻した。
    2026-11-14 オーナー「もう少し上へ」で 338px → 356px に微調整。あわせて出現アニメ（choice-in 0.22s・ずらし45ms）で少し速くした。

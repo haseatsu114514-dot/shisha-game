@@ -2081,6 +2081,7 @@
         },
         {
           "type": "choice",
+          "prompt": "オババに、相性占いを勧められた。どうする？",
           "id": "fortune_offer",
           "choices": [
             {
@@ -3431,6 +3432,7 @@
         },
         {
           "type": "choice",
+          "prompt": "スミさんに、今日の残りを聞かれた。どうしよう？",
           "choices": [
             {
               "text": "今日は仕入れだけにする",

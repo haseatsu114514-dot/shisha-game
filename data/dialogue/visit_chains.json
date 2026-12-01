@@ -32,6 +32,7 @@
         },
         {
           "type": "choice",
+          "prompt": "番台の孫の人が、緊張している。どうしよう？",
           "id": "bandai_first",
           "choices": [
             {
@@ -118,6 +119,7 @@
         },
         {
           "type": "choice",
+          "prompt": "おばあさんの言葉を、借りるか迷っている。なんて返そう？",
           "id": "bandai_word",
           "choices": [
             {
@@ -306,6 +308,7 @@
         },
         {
           "type": "choice",
+          "prompt": "新人さんに、炭の替えどきを聞かれた。どう答えよう？",
           "id": "newcomer_coal",
           "choices": [
             {
@@ -387,6 +390,7 @@
         },
         {
           "type": "choice",
+          "prompt": "新人さんに、煙が薄い時の対処を聞かれた。どう答えよう？",
           "id": "newcomer_thin",
           "choices": [
             {
@@ -560,6 +564,7 @@
         },
         {
           "type": "choice",
+          "prompt": "飼育員への質問カードを一枚書く。何を聞こう？",
           "id": "question_card",
           "choices": [
             {
@@ -756,6 +761,7 @@
         },
         {
           "type": "choice",
+          "prompt": "常連さんに、直し方を一つだけ伝える。何を伝えよう？",
           "id": "tofu_first_pre",
           "choices": [
             {
@@ -839,6 +845,7 @@
         "tofu_first_menu": [
           {
             "type": "choice",
+            "prompt": "炭の扱いを伝えると決めた。何と言おう？",
             "id": "tofu_first",
             "choices": [
               {
@@ -902,6 +909,7 @@
         },
         {
           "type": "choice",
+          "prompt": "常連さんが、家の台を持ってきた。どう進めよう？",
           "id": "tofu_hands",
           "choices": [
             {
@@ -1259,6 +1267,7 @@
         },
         {
           "type": "choice",
+          "prompt": "宿で、二つ目のボウルを用意した。どんな一台にしよう？",
           "id": "bowl_second_pre",
           "choices": [
             {
@@ -1381,6 +1390,7 @@
         "bowl_second_menu": [
           {
             "type": "choice",
+            "prompt": "一つ目の葉を継ぐことにした。どう継ごう？",
             "id": "bowl_second",
             "choices": [
               {
@@ -1634,6 +1644,7 @@
         },
         {
           "type": "choice",
+          "prompt": "どっちの香りを前に出すか、聞かれた。どっちにしよう？",
           "id": "spice_pick",
           "choices": [
             {
@@ -1710,6 +1721,7 @@
         },
         {
           "type": "choice",
+          "prompt": "香りが強すぎて、茶の味が消えるらしい。どう直そう？",
           "id": "spice_fix",
           "choices": [
             {
@@ -1928,6 +1940,7 @@
         },
         {
           "type": "choice",
+          "prompt": "スティーブさんの店で、一台を出す。まず何をしよう？",
           "id": "guest_plan_pre",
           "choices": [
             {
@@ -1996,6 +2009,7 @@
         "guest_plan_menu": [
           {
             "type": "choice",
+            "prompt": "一台を作ると決めた。どんな一台にしよう？",
             "id": "guest_plan",
             "choices": [
               {
@@ -2062,6 +2076,7 @@
         },
         {
           "type": "choice",
+          "prompt": "スティーブさんに、タイマーを勧められた。どうしよう？",
           "id": "guest_timer",
           "choices": [
             {
@@ -2402,6 +2417,7 @@
         },
         {
           "type": "choice",
+          "prompt": "閉店後、店員さんに一台作ることになった。どんな一台にしよう？",
           "id": "gift_plan_pre",
           "choices": [
             {
@@ -2440,6 +2456,7 @@
         "gift_plan_menu": [
           {
             "type": "choice",
+            "prompt": "店の一台を作ると決めた。葉はどうしよう？",
             "id": "gift_plan",
             "choices": [
               {
@@ -2698,6 +2715,7 @@
         },
         {
           "type": "choice",
+          "prompt": "庭番のじいさんへの旗に、一語書く。どんな言葉にしよう？",
           "id": "flag_word_pre",
           "choices": [
             {
@@ -2816,6 +2834,7 @@
         "flag_word_menu": [
           {
             "type": "choice",
+            "prompt": "相手への言葉を書くと決めた。何と書こう？",
             "id": "flag_word",
             "choices": [
               {
@@ -3267,6 +3286,7 @@
         },
         {
           "type": "choice",
+          "prompt": "名前を伏せて、一台を吸ってもらう。誰に頼もう？",
           "id": "pair_taster",
           "choices": [
             {
@@ -3599,6 +3619,7 @@
         },
         {
           "type": "choice",
+          "prompt": "常連の客に出す、明日の茶を選ぶ。どっちにしよう？",
           "id": "tea_pick",
           "choices": [
             {

@@ -617,6 +617,7 @@
         },
         {
           "type": "choice",
+          "prompt": "ヌールさんに、どう思っているか聞かれた。どう答えよう？",
           "id": "bond_q1_noor",
           "romance_char": "noor",
           "choices": [
@@ -1120,6 +1121,7 @@
           },
           {
             "type": "choice",
+            "prompt": "ヌールさんに、砂丘に残ってと頼まれた。どう答えよう？",
             "id": "bond_q2_noor",
             "romance_char": "noor",
             "choices": [
