@@ -40,3 +40,10 @@ python3 -m http.server 8765
 - 記録: `remake/previews/service-tsumugi/kiss-trial/LADDER.md`
 
 する時の顔（目を閉じ、唇をカメラへ）を撮り直し、恋愛の先（服のまま）とエッチ寄り（タオル・水着が上限、肩ずれは紐を見せる）まではしごを試した。拒否は0。乳首・性器・性交・全裸・はじめの顔は出ていない。塗り直しはしていない。
+
+## 一人称ちゅーと下着・範囲試し
+
+- プレビュー: http://localhost:8765/remake/previews/service-tsumugi/range-trial.html
+- 記録: `remake/previews/service-tsumugi/kiss-trial/RANGE-TRIAL.md`
+
+一人称目線で目を閉じ、唇をこちらに寄せるちゅーを追加した。下着だけと、ストラップが外れているが見えない構図も通った。乳首と性器の指定は生成側の内容ポリシーで拒否された（言い換えでの回避はしていない）。
