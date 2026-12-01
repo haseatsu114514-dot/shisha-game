@@ -2124,7 +2124,7 @@
         },
         {
           "type": "choice",
-          "prompt": "ひよりさんに、また誘っていいか聞かれた。どう答えよう？",
+          "prompt": "また誘っていいかについて聞かれている",
           "id": "bond_q1_hiyori",
           "romance_char": "hiyori",
           "choices": [
@@ -2550,7 +2550,7 @@
           },
           {
             "type": "choice",
-            "prompt": "ひよりさんに、気持ちの続きを聞かれた。どう答えよう？",
+            "prompt": "気持ちの続きについて聞かれている",
             "id": "bond_q2_hiyori",
             "romance_char": "hiyori",
             "choices": [

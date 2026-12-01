@@ -2902,7 +2902,7 @@
         },
         {
           "type": "choice",
-          "prompt": "世界大会へ持っていく配合を決める。何で迎えよう？",
+          "prompt": "迎えの配合について聞かれている",
           "id": "ch4_strategy_choice_pre",
           "choices": [
             {
@@ -3081,7 +3081,7 @@
         "ch4_strategy_menu": [
           {
             "type": "choice",
-            "prompt": "果実の香りで迎えると決めた。どの果実にしよう？",
+            "prompt": "どの果実かについて聞かれている",
             "id": "ch4_strategy_choice",
             "choices": [
               {

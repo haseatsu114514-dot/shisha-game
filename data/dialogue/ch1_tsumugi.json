@@ -73,7 +73,7 @@
         },
         {
           "type": "choice",
-          "prompt": "絵に夢中のつむぎちゃんに、一台を運ぶ。どう置こう？",
+          "prompt": "台の置き方について聞かれている",
           "id": "tsumugi_first_serve",
           "choices": [
             {
@@ -631,7 +631,7 @@
         },
         {
           "type": "choice",
-          "prompt": "今日のつむぎちゃんは、絵を描いていない。どうしよう？",
+          "prompt": "声をかけるかについて聞かれている",
           "id": "tsumugi_fourth_open",
           "choices": [
             {
@@ -721,7 +721,7 @@
         },
         {
           "type": "choice",
-          "prompt": "つむぎちゃんが、俺の手を描いていた。どう答えよう？",
+          "prompt": "描かれた手について聞かれている",
           "id": "tsumugi_fourth_memo",
           "choices": [
             {
@@ -941,7 +941,7 @@
         },
         {
           "type": "choice",
-          "prompt": "つむぎちゃんが、絵を渡しに来てくれた。どう応えよう？",
+          "prompt": "贈られた絵について聞かれている",
           "id": "tsumugi_fifth_heart",
           "choices": [
             {
@@ -1130,7 +1130,7 @@
           },
           {
             "type": "choice",
-            "prompt": "絵の中に、煙と俺の後ろ姿があった。何を思う？",
+            "prompt": "絵の感想について聞かれている",
             "id": "tsumugi_fifth_art",
             "choices": [
               {
@@ -1785,7 +1785,7 @@
         },
         {
           "type": "choice",
-          "prompt": "下絵のどこが好きか、聞かれた。どう答えよう？",
+          "prompt": "下絵の好みについて聞かれている",
           "id": "tsumugi_contest_draft",
           "choices": [
             {

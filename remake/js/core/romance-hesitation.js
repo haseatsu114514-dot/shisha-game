@@ -82,12 +82,12 @@ export function createRomanceHesitation(value, intent) {
     remember: {
       lines: [inner(ids.length === 1 ? "……でも、俺には彼女がいるよな" : "……でも、俺には付き合っている人たちがいる")],
       memories,
-      prompt: ids.length === 1 ? "彼女の顔が浮かんだ。この気持ち、どうしよう？" : "恋人たちの顔が浮かんだ。この気持ち、どうしよう？",
+      prompt: ids.length === 1 ? "この気持ちについて聞かれている" : "この気持ちについて聞かれている",
       choices: [{ action: "cancel", text: "いったん、言葉を飲み込む" }, { action: "continue", text: "それでも、気持ちを確かめる" }],
     },
     decide: {
       lines: [inner("今の関係を変えないまま、先へ進むのか"), inner("……まだ、言わずに戻ることもできる")],
-      prompt: "今なら、まだ言わずに戻れる。どうする？",
+      prompt: "今戻るかについて聞かれている",
       choices: [{ action: "cancel", text: "今は伝えない。元の選択に戻る" },
         { action: "continue", text: intent.kind === "commit" ? "それでも、付き合うと伝える" : "それでも、この気持ちを伝える" }],
     },

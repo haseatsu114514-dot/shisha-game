@@ -155,7 +155,7 @@ await suite("conversation-ui", async check => {
     await page.evaluate(async money => { (await import("./js/core/state.js")).state.money = money; }, originalMoney);
   });
   await check("choice-prompt-above-two-choices", async page => {
-    // 何に対しての選択かの見出し（#4562）: 横画面は選択肢の上に「状況／問い」の2行。2択の位置の規則（:nth-child）は崩さない
+    // 何に対しての選択かの見出し（#4562 / #4589）: 横画面は選択肢の上に「〇〇について聞かれている」の1行。2択の位置の規則（:nth-child）は崩さない
     const play = (prompt) => page.evaluate(async (prompt) => {
       const vn = await import("./js/vn/engine.js");
       document.documentElement.dataset.uiTheme = "classic";
@@ -170,7 +170,7 @@ await suite("conversation-ui", async check => {
         bottom: getComputedStyle(list).bottom, text: document.querySelector(".vn-text").textContent };
     });
     const bottoms = [];
-    for (const prompt of ["スミさんに、大会へ出ろと言われた。どう答えよう？", ""]) {
+    for (const prompt of ["大会出場について聞かれている", ""]) {
       await play(prompt);
       await page.locator(".vn-next.show").waitFor();
       await page.evaluate(() => document.activeElement?.blur());
@@ -178,11 +178,13 @@ await suite("conversation-ui", async check => {
       await page.locator(".vn-choices.show .vn-choice").first().waitFor();
       const view = await measure();
       if (prompt) {
-        assert.equal(view.prompt, "スミさんに、大会へ出ろと言われた。\nどう答えよう？", "状況と問いの間で折る");
-        assert.match(view.content, /どう答えよう？/, "選択肢の上に見出しを出す");
+        assert.equal(view.prompt, "大会出場について聞かれている", "見出しは折らずに1行のまま出す");
+        assert.match(view.content, /大会出場について聞かれている/, "選択肢の上に見出しを出す");
+        assert.equal(view.prompt.includes("\n"), false, "直前台詞の引用や改行を入れない");
+        assert.match(view.prompt, /について聞かれている$/, "形は「〇〇について聞かれている」");
         assert.equal(view.label, prompt, "選択肢の組に見出しを読ませる");
         assert.equal(view.role, "group");
-        assert.equal(view.text, "で、大会。出てみるか", "直前の台詞は会話の帯に残す");
+        assert.equal(view.text, "で、大会。出てみるか", "直前の台詞は会話の帯に残す（見出しには引用しない）");
       } else {
         assert.equal(view.prompt, null);
         assert.equal(view.content, "none", "見出しの無い選択は従来どおり");

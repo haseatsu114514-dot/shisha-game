@@ -78,7 +78,7 @@
         },
         {
           "type": "choice",
-          "prompt": "今日は客か偵察か、と聞かれた。どう答えよう？",
+          "prompt": "客か偵察かについて聞かれている",
           "id": "naru_first_scout",
           "choices": [
             {
@@ -184,7 +184,7 @@
         },
         {
           "type": "choice",
-          "prompt": "なるは、お菓子から煙を組み立てるらしい。どう思った？",
+          "prompt": "お菓子の組み立てについて聞かれている",
           "id": "naru_first_nose",
           "choices": [
             {

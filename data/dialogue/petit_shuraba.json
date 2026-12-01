@@ -12,7 +12,7 @@
         { "speaker": "rio", "face": "serious", "text": "仕事柄、鼻は確かなの。どこの店か、当ててあげようか" },
         {
           "type": "choice",
-          "prompt": "凛想さんに、よその店の香りを気づかれた。どう答えよう？",
+          "prompt": "よその店の香りについて聞かれている",
           "id": "petit_notice_rio_answer",
           "choices": [
             { "text": "「勉強で寄りました」と言う", "next": "study" },
@@ -49,7 +49,7 @@
         { "speaker": "hajime", "face": "normal", "text": "（心配してくれている。……疲れのほうなら、よかったのに）" },
         {
           "type": "choice",
-          "prompt": "つむぎちゃんに、色が濁ってると言われた。どう答えよう？",
+          "prompt": "濁った色について聞かれている",
           "id": "petit_notice_tsumugi_answer",
           "choices": [
             { "text": "「寝不足かも」と言う", "next": "sleep" },
@@ -83,7 +83,7 @@
         { "speaker": "hajime", "face": "surprise", "text": "（スマホの、裏。……人前で、毎日出すものだ）", "beat": 400 },
         {
           "type": "choice",
-          "prompt": "スマホの裏に、プリを貼ろうと言われた。どう答えよう？",
+          "prompt": "プリの置き場所について聞かれている",
           "id": "petit_notice_ageha_answer",
           "choices": [
             { "text": "「財布に入れる」と言う", "next": "wallet" },
@@ -120,7 +120,7 @@
         { "speaker": "samechan", "face": "surprise", "text": "…言わぬ約束じゃろう！ ……すまぬ、今のは、わしではないのじゃ" },
         {
           "type": "choice",
-          "prompt": "コロちゃんに、よその煙の匂いを言われた。どう答えよう？",
+          "prompt": "よその煙の匂いについて聞かれている",
           "id": "petit_notice_samechan_answer",
           "choices": [
             { "text": "「よその店の勉強です」と言う", "next": "study" },
@@ -155,7 +155,7 @@
         { "speaker": "hiyori", "face": "sad", "text": "ううん、大丈夫。私、通知ひとつより軽い女だから", "inner": "大丈夫って、先に言っちゃった。誰から。誰からなの" },
         {
           "type": "choice",
-          "prompt": "伏せたスマホを、ひよりさんに見られた。どう答えよう？",
+          "prompt": "伏せたスマホについて聞かれている",
           "id": "petit_notice_hiyori_answer",
           "choices": [
             { "text": "「スミさんからです」と言う", "next": "sumi" },
@@ -191,7 +191,7 @@
         { "speaker": "mashiro", "face": "normal", "text": "誰か、待たせてる？" },
         {
           "type": "choice",
-          "prompt": "誰か待たせてるのか、と聞かれた。どう答えよう？",
+          "prompt": "待たせているかについて聞かれている",
           "id": "petit_notice_mashiro_answer",
           "choices": [
             { "text": "「店の連絡」と言う", "next": "shop" },
@@ -227,7 +227,7 @@
         { "speaker": "minto", "face": "ura_smile", "text": "……似た人、だよね。帽子の人なんて、たくさんいるし" },
         {
           "type": "choice",
-          "prompt": "栞さんに、誰かと歩いていたと言われた。どう答えよう？",
+          "prompt": "誰と歩いていたかについて聞かれている",
           "id": "petit_notice_minto_answer",
           "choices": [
             { "text": "「人違いだよ」と言う", "next": "mistake" },
@@ -264,7 +264,7 @@
         { "speaker": "hajime", "face": "surprise", "text": "（……顔に、残ってた）" },
         {
           "type": "choice",
-          "prompt": "ヌールさんに、誰かと会ってたか聞かれた。どう答えよう？",
+          "prompt": "誰かと会ってたかについて聞かれている",
           "id": "petit_notice_noor_answer",
           "choices": [
             { "text": "「店の帰りです」と言う", "next": "shop" },
@@ -298,7 +298,7 @@
         { "speaker": "hajime", "face": "surprise", "text": "（……今、鳴るか）" },
         {
           "type": "choice",
-          "prompt": "もう一人の恋人から、電話が鳴った。どうしよう？",
+          "prompt": "着信について聞かれている",
           "id": "petit_date_call_answer",
           "choices": [
             { "text": "画面を伏せる", "next": "flip" },
@@ -472,7 +472,7 @@
         { "type": "motion", "id": "gaze", "brief": true },
         {
           "type": "choice",
-          "prompt": "店の人と客に、知り合いかと聞かれた。どう答えよう？",
+          "prompt": "知り合いかについて聞かれている",
           "id": "petit_cross_answer",
           "choices": [
             { "text": "「常連さんです」と言う", "next": "regular" },
@@ -509,7 +509,7 @@
         { "speaker": "sumi", "face": "thinking", "text": "電話を受けたのは俺だ。どっちも、同じことを言ってたぞ" },
         {
           "type": "choice",
-          "prompt": "予約表に、俺の連れが二人並んでいる。スミさんに、どう言おう？",
+          "prompt": "予約の連れについて聞かれている",
           "id": "petit_sumi_reservation_answer",
           "choices": [
             { "text": "「二人とも友達です」と言う", "next": "friends" },
@@ -546,7 +546,7 @@
         { "speaker": "hajime", "face": "surprise", "text": "（二人とも、同じ回を観てた。……出口は、ひとつしかない）" },
         {
           "type": "choice",
-          "prompt": "映画館に、恋人が二人とも来ていた。どうしよう？",
+          "prompt": "二人の同席について聞かれている",
           "id": "petit_cinema_row_answer",
           "choices": [
             { "text": "帽子を深くかぶる", "next": "cap" },
@@ -580,7 +580,7 @@
         { "speaker": "hajime", "face": "surprise", "text": "（……両方、見られてた）" },
         {
           "type": "choice",
-          "prompt": "なるに、二人の子と歩くのを見られた。どう答えよう？",
+          "prompt": "二人と歩いていたかについて聞かれている",
           "id": "petit_naru_warning_answer",
           "choices": [
             { "text": "「どっちも友達」と言う", "next": "friends" },

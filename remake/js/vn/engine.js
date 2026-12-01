@@ -1340,15 +1340,15 @@ function layoutPortraits() {
 // ---------------------------------------------------------------- 選択肢
 
 /**
- * 選択肢の見出し行（#4562）: 何に対しての選択かを示す（例「スミさんに、大会へ出ろと言われた。どう答えよう？」）。
- * 台詞データの選択ブロックの prompt。1行目に状況、2行目に問い（最後の「。」の後で折る）。
+ * 選択肢の見出し行（#4562 / #4589）: 何に対しての選択かを示す（形は「〇〇について聞かれている」の1行。問いかけや直前台詞の引用は付けない）。
+ * 台詞データの選択ブロックの prompt。折らずに1行のまま出す。
  * 縦画面は looks/vertical/talk.js が、選んでいる間だけテロップの直前の台詞と名前に替えて出す（画面を上へ押し上げない。直前の台詞は LOG で読める）。
  * 横画面は .vn-choices[data-prompt]::before（css/vn.css）。::before にするのは、選択肢の数で位置を変える :nth-child の規則を崩さないため。
  * 選んだ後は .vn-choices ごと隠れるので消さない（次の選択で上書きする）。
  */
 function setChoicePrompt(text) {
   const prompt = String(text || "").trim();
-  if (prompt) dom.choices.dataset.prompt = prompt.replace(/^(.*。)(?=.)/s, "$1\n");
+  if (prompt) dom.choices.dataset.prompt = prompt;
   else delete dom.choices.dataset.prompt;
   dom.choices.role = prompt ? "group" : null;
   dom.choices.ariaLabel = prompt || null;

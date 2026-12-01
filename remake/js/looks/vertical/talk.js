@@ -53,7 +53,7 @@ export function createTalkScene(frame) {
   const text = el("p.vt-text", { dataset: { test: "vt-text" } });
   const inner = el("p.vt-inner", { hidden: true });
   const next = el("i.vt-next", { hidden: true, "aria-hidden": "true" });
-  // 選択肢の見出し行（#4562）: 本編の .vn-choices[data-prompt]（状況／問いの2行）。選んでいる間だけ、テロップの直前の台詞と名前に替えて出す。
+  // 選択肢の見出し行（#4562 / #4589）: 本編の .vn-choices[data-prompt]（「〇〇について聞かれている」の1行）。選んでいる間だけ、テロップの直前の台詞と名前に替えて出す。
   // 台詞の上に足すと返事の札の分だけ画面が上へ押し上がるため（オーナー 2026-12-01「上に圧迫されすぎる」。直前の台詞は LOG で読める）
   const prompt = el("p.vt-prompt", { hidden: true, dataset: { test: "vt-prompt" } });
   const glass = el("div.vt-glass", [text, inner, prompt, next]);
@@ -252,7 +252,7 @@ export function createTalkScene(frame) {
         }, [el("i"), el("span", [el("b", { text: main }), reason ? el("small", { text: textOf(reason) }) : null])]);
         return button;
       }));
-      // 1行目に状況、2行目に問い（本編が最後の「。」の後に改行を入れて渡す）
+      // 見出しは1行（「〇〇について聞かれている」）。改行があっても行ごとに出す
       prompt.replaceChildren(...ask.split("\n").map((part) => el("span", { text: part })));
       if (ask) { choices.setAttribute("role", "group"); choices.setAttribute("aria-label", ask.replace(/\n/g, "")); }
       else { choices.removeAttribute("role"); choices.removeAttribute("aria-label"); }

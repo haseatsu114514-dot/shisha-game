@@ -1857,7 +1857,7 @@
         },
         {
           "type": "choice",
-          "prompt": "ましろちゃんを座らせて、湯を沸かした。お茶、どう出そう？",
+          "prompt": "お茶の出し方について聞かれている",
           "id": "mashiro_recovery_tea",
           "choices": [
             {
@@ -2885,7 +2885,7 @@
         },
         {
           "type": "choice",
-          "prompt": "大会の一台、何で攻めるかを決める。どっちにしよう？",
+          "prompt": "攻め方について聞かれている",
           "id": "ch3_strategy_choice_pre",
           "choices": [
             {
@@ -2962,7 +2962,7 @@
         "ch3_strategy_menu": [
           {
             "type": "choice",
-            "prompt": "香りで攻めると決めた。何を狙おう？",
+            "prompt": "香りの狙いについて聞かれている",
             "id": "ch3_strategy_choice",
             "choices": [
               {

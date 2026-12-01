@@ -758,7 +758,7 @@ await suite("look_vertical", async (check) => {
     }
     const choices = await page.locator(".vt-choice").allTextContents();
     assert(choices.length >= 2, `the reply cards mirror the engine's choices ${JSON.stringify(choices)}`);
-    // 何に対しての選択かの見出し（#4562）: 選んでいる間は、テロップの直前の台詞と名前に替えて、状況と問いを1行ずつ出す（画面を上へ押し上げない）
+    // 何に対しての選択かの見出し（#4562 / #4589）: 選んでいる間は、テロップの直前の台詞と名前に替えて、「〇〇について聞かれている」の1行を出す（引用は出さない。画面を上へ押し上げない）
     const ask = await page.evaluate(() => {
       const node = document.querySelector('[data-test="vt-prompt"]');
       const lineHeight = parseFloat(getComputedStyle(node).lineHeight);
@@ -767,8 +767,9 @@ await suite("look_vertical", async (check) => {
       return { hidden: node.hidden, parts, inGlass: !!node.closest(".vt-glass"), name: shown(".vt-name"), telop: shown('[data-test="vt-text"]'),
         source: document.querySelector("#vn .vn-choices.show")?.dataset.prompt || "", label: document.querySelector(".vt-choices").getAttribute("aria-label") };
     });
-    assert(!ask.hidden && ask.inGlass && ask.parts.length === 2 && ask.parts.every((part) => part.lines === 1) && ask.parts[1].text.endsWith("？"),
-      `the prompt shows the situation and the question on one line each ${JSON.stringify(ask)}`);
+    assert(!ask.hidden && ask.inGlass && ask.parts.length === 1 && ask.parts[0].lines === 1 && ask.parts[0].text.endsWith("について聞かれている")
+      && !ask.parts[0].text.includes("。") && !ask.parts[0].text.includes("？"),
+      `the prompt is a short heading of the form 〇〇について聞かれている ${JSON.stringify(ask)}`);
     assert.equal(ask.parts.map((part) => part.text).join("\n"), ask.source, "the prompt mirrors the engine's choice prompt");
     assert(!ask.name && !ask.telop, `the prompt replaces the previous line and the name while choosing ${JSON.stringify(ask)}`);
     assert.equal(ask.label, ask.source.replace(/\n/g, ""), "the reply cards are labelled with the prompt");

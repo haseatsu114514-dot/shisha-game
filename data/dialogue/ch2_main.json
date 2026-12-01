@@ -498,7 +498,7 @@
         },
         {
           "type": "choice",
-          "prompt": "つむぎちゃんから、応援の相談が来た。どう返そう？",
+          "prompt": "応援の相談について聞かれている",
           "id": "ch2_audience_choice",
           "choices": [
             {
@@ -771,7 +771,7 @@
         "role_question": [
           {
             "type": "choice",
-            "prompt": "スミさんと二人で、炭替えをする。どっちを引き受けよう？",
+            "prompt": "炭替えの役割について聞かれている",
             "id": "ch2_coal_shared_role",
             "choices": [
               {
@@ -1603,7 +1603,7 @@
         "thermo_question": [
           {
             "type": "choice",
-            "prompt": "博士が、温度計を貸そうかと言う。どうしよう？",
+            "prompt": "温度計について聞かれている",
             "id": "ch2_kemuri_thermo",
             "choices": [
               {

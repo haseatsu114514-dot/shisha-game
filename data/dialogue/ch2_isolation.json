@@ -149,7 +149,7 @@
         "warm_question": [
           {
             "type": "choice",
-            "prompt": "なるに、祝いの一台を作ることになった。先に何を聞こう？",
+            "prompt": "祝いの一台について聞かれている",
             "id": "ch2_naru_warm_question",
             "choices": [
               {
@@ -335,7 +335,7 @@
         {"type": "hide_cg"},
         {
           "type": "choice",
-          "prompt": "なるに、人を点で見るなと言われた。どう返そう？",
+          "prompt": "人の見方について聞かれている",
           "id": "ch2_naru_response",
           "choices": [
             {

@@ -12,9 +12,9 @@ data/dialogue/*.json を走査し、以下を検査:
     - 略記「DA」（ダブルアップルは略さない）
     - 選択肢が全角26字を超える（選択肢は1行・GUI22。恋人の会話 remake/data/lover.json の
       選択肢も同じ枠に出るので一緒に見る）
-    - 2択以上の選択ブロックに見出し行 prompt が無い・問いで終わらない・1行が全角20字を超える（#4562。
-      何に対しての選択かを「スミさんに大会へ誘われた。どう答えよう？」の形で選択肢の上に出す。
-      最後の「。」までが1行目の状況、残りが2行目の問い。恋人のデート remake/data/lover.json は choicePrompt）
+    - 2択以上の選択ブロックに見出し行 prompt が無い・「〇〇について聞かれている」の形でない・全角20字を超える（#4562 / #4589。
+      何に対しての選択かを短い1行「大会出場について聞かれている」で選択肢の上に出す。問いかけや直前台詞の引用は付けない。
+      恋人のデート remake/data/lover.json は choicePrompt）
 
   WARN（exit は 0 のまま。気付きのため列挙）:
     - 手動改行 \\n（改行はコード側 autoWrap に一本化したい）
@@ -58,10 +58,10 @@ MAX_PAGE_FULLWIDTH = 48  # 24×2行。これを超えると改ページで割れ
 # リメイク版の選択肢の枠（.vn-choice: 幅720px・内幅658px・24px・字間0.04em）に1行で入る字数。
 # 1字24.96px なので26字（649px）まで。CSS を変えたら remake/test/choice_oneline.mjs で測り直す
 CHOICE_LIMIT = 26
-# 選択肢の見出し行（#4562）。「状況。問い？」を最後の「。」の後で2行に分けて出す（engine.js の setChoicePrompt）。
+# 選択肢の見出し行（#4562 / #4589）。形は「〇〇について聞かれている」の1行（engine.js の setChoicePrompt。折らない）。
 # 縦画面のテロップ幅（css/look-vertical.css の .vt-prompt）で1行に入る字数（実測21字。1字の余裕を残す）
 PROMPT_LINE_LIMIT = 20
-PROMPT_SPLIT_RE = re.compile(r"^(.*。)(?=.)", re.S)
+PROMPT_FORM = "について聞かれている"
 EXTRA_CHOICE_FILES = [REPO / "remake" / "data" / "lover.json"]
 
 
@@ -138,9 +138,9 @@ def check_choice(where: str, text: str, errors: list) -> None:
 
 
 def check_prompt(where: str, value, errors: list) -> None:
-    """選択肢の見出し行（#4562）。状況の要約＋問い（「〜した。どう答えよう？」）を1つの文字列で持つ。"""
+    """選択肢の見出し行（#4562 / #4589）。「〇〇について聞かれている」の短い1行。"""
     if not isinstance(value, str) or not value.strip():
-        errors.append(f"{where}: 2択には見出し行 prompt（何に対しての選択か）を付ける（例「スミさんに大会へ誘われた。どう答えよう？」）")
+        errors.append(f"{where}: 2択には見出し行 prompt（何に対しての選択か）を付ける（例「大会出場について聞かれている」）")
         return
     for bad in BANNED_ERROR:
         if bad in value:
@@ -151,11 +151,14 @@ def check_prompt(where: str, value, errors: list) -> None:
         errors.append(f"{where}: 見出し行に手動改行を入れない")
     if (b := bracket_problem(value)):
         errors.append(f"{where}: 見出し行の括弧: {b}")
-    if not value.endswith("？"):
-        errors.append(f"{where}: 見出し行は問いで終える（「〜。どう答えよう？」「〜。なんて声をかけよう？」）「{value}」")
-    for part in PROMPT_SPLIT_RE.sub("\\1\n", value).split("\n"):
-        if (flen := fullwidth_len(part)) > PROMPT_LINE_LIMIT:
-            errors.append(f"{where}: 見出し行の1行が全角{flen:g}字（>{PROMPT_LINE_LIMIT}）→ 短く「{part}」")
+    if "。" in value:
+        errors.append(f"{where}: 見出し行に「。」を入れない（1行の「〇〇について聞かれている」にする）「{value}」")
+    if "？" in value or "?" in value:
+        errors.append(f"{where}: 見出し行に「どう答える？」などの問いかけを付けない「{value}」")
+    if not value.endswith(PROMPT_FORM):
+        errors.append(f"{where}: 見出し行は「〇〇について聞かれている」の形にする（例「大会出場について聞かれている」）「{value}」")
+    if (flen := fullwidth_len(value)) > PROMPT_LINE_LIMIT:
+        errors.append(f"{where}: 見出し行が全角{flen:g}字（>{PROMPT_LINE_LIMIT}）→ 短く「{value}」")
 
 
 def check_inner(where: str, value, errors: list, warns: list) -> None:

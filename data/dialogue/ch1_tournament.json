@@ -607,7 +607,7 @@
         },
         {
           "type": "choice",
-          "prompt": "審査の結果を待つ時間になった。どう過ごそう？",
+          "prompt": "結果待ちについて聞かれている",
           "id": "judging_wait",
           "choices": [
             {
@@ -975,7 +975,7 @@
         },
         {
           "type": "choice",
-          "prompt": "懐かしい店の味だ、と言われた。どうする？",
+          "prompt": "懐かしい味について聞かれている",
           "id": "after_natsukashii",
           "choices": [
             {
@@ -1054,7 +1054,7 @@
         },
         {
           "type": "choice",
-          "prompt": "インタビューで、勝因を聞かれた。どう答えよう？",
+          "prompt": "勝因について聞かれている",
           "id": "victory_interview_pre",
           "choices": [
             {
@@ -1674,7 +1674,7 @@
         "victory_interview_menu": [
           {
             "type": "choice",
-            "prompt": "自分の言葉で、勝因を答える。何と言おう？",
+            "prompt": "勝因の答え方について聞かれている",
             "id": "victory_interview",
             "choices": [
               {
