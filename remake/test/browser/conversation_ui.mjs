@@ -154,6 +154,46 @@ await suite("conversation-ui", async check => {
     await page.locator('[data-test="choice-1"]').click();
     await page.evaluate(async money => { (await import("./js/core/state.js")).state.money = money; }, originalMoney);
   });
+  await check("choice-prompt-above-two-choices", async page => {
+    // 何に対しての選択かの見出し（#4562）: 横画面は選択肢の上に「状況／問い」の2行。2択の位置の規則（:nth-child）は崩さない
+    const play = (prompt) => page.evaluate(async (prompt) => {
+      const vn = await import("./js/vn/engine.js");
+      document.documentElement.dataset.uiTheme = "classic";
+      window.promptPlay = vn.play({ dialogue_id: "__choice_prompt", lines: [
+        { speaker: "sumi", face: "normal", text: "で、大会。出てみるか" },
+        { type: "choice", id: "prompt_check", ...(prompt ? { prompt } : {}), choices: [{ text: "出ます", next: "a" }, { text: "考えさせてください", next: "b" }] },
+      ], branches: { a: [], b: [] } });
+    }, prompt);
+    const measure = () => page.evaluate(() => {
+      const list = document.querySelector(".vn-choices.show"), before = getComputedStyle(list, "::before");
+      return { prompt: list.dataset.prompt ?? null, content: before.content, label: list.getAttribute("aria-label"), role: list.getAttribute("role"),
+        bottom: getComputedStyle(list).bottom, text: document.querySelector(".vn-text").textContent };
+    });
+    const bottoms = [];
+    for (const prompt of ["スミさんに、大会へ出ろと言われた。どう答えよう？", ""]) {
+      await play(prompt);
+      await page.locator(".vn-next.show").waitFor();
+      await page.evaluate(() => document.activeElement?.blur());
+      await page.keyboard.press("Enter");
+      await page.locator(".vn-choices.show .vn-choice").first().waitFor();
+      const view = await measure();
+      if (prompt) {
+        assert.equal(view.prompt, "スミさんに、大会へ出ろと言われた。\nどう答えよう？", "状況と問いの間で折る");
+        assert.match(view.content, /どう答えよう？/, "選択肢の上に見出しを出す");
+        assert.equal(view.label, prompt, "選択肢の組に見出しを読ませる");
+        assert.equal(view.role, "group");
+        assert.equal(view.text, "で、大会。出てみるか", "直前の台詞は会話の帯に残す");
+      } else {
+        assert.equal(view.prompt, null);
+        assert.equal(view.content, "none", "見出しの無い選択は従来どおり");
+        assert.equal(view.label, null);
+      }
+      bottoms.push(view.bottom);
+      await page.locator('[data-test="choice-1"]').click();
+      await page.locator(".vn-choices.show").waitFor({ state: "hidden" });
+    }
+    assert.equal(bottoms[0], bottoms[1], "見出しがあっても2択の位置の規則（下端）は同じ");
+  });
   await check("choice-modal-log-keyboard", async page => {
     // 未読の場面もSKIPで進める検査。SKIP既定が既読のみ（#4214 U-08）になったため、検査では「全部」に設定する。
     await page.evaluate(async () => { (await import("./js/core/state.js")).config.skipSeenOnly = false; });

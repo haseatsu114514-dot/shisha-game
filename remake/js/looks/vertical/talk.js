@@ -53,10 +53,11 @@ export function createTalkScene(frame) {
   const text = el("p.vt-text", { dataset: { test: "vt-text" } });
   const inner = el("p.vt-inner", { hidden: true });
   const next = el("i.vt-next", { hidden: true, "aria-hidden": "true" });
-  const glass = el("div.vt-glass", [text, inner, next]);
-  const choices = el("div.vt-choices", { hidden: true, dataset: { test: "vt-choices" } });
-  // 選択肢の見出し行（#4562）: 本編の .vn-choices[data-prompt] を、テロップ（直前の台詞）と返事の札の間に写す
+  // 選択肢の見出し行（#4562）: 本編の .vn-choices[data-prompt]（状況／問いの2行）。選んでいる間だけ、テロップの直前の台詞と名前に替えて出す。
+  // 台詞の上に足すと返事の札の分だけ画面が上へ押し上がるため（オーナー 2026-12-01「上に圧迫されすぎる」。直前の台詞は LOG で読める）
   const prompt = el("p.vt-prompt", { hidden: true, dataset: { test: "vt-prompt" } });
+  const glass = el("div.vt-glass", [text, inner, prompt, next]);
+  const choices = el("div.vt-choices", { hidden: true, dataset: { test: "vt-choices" } });
   let pick = 0, choiceSig = "", nameSig = "", castSig = "", acc = DEFAULT_ACC;
 
   choices.addEventListener("click", (event) => {
@@ -253,15 +254,15 @@ export function createTalkScene(frame) {
       }));
       // 1行目に状況、2行目に問い（本編が最後の「。」の後に改行を入れて渡す）
       prompt.replaceChildren(...ask.split("\n").map((part) => el("span", { text: part })));
-      prompt.hidden = !ask;
       if (ask) { choices.setAttribute("role", "group"); choices.setAttribute("aria-label", ask.replace(/\n/g, "")); }
       else { choices.removeAttribute("role"); choices.removeAttribute("aria-label"); }
       renderPick();
     }
     const choosing = list.length > 0;
     choices.hidden = !choosing;
-    if (!choosing) prompt.hidden = true;
+    prompt.hidden = !(choosing && ask);
     glass.classList.toggle("ask", choosing);
+    glass.classList.toggle("prompting", choosing && !!ask);
     frame.root.dataset.choosing = String(choosing);
 
     // 補助ボタン: 本編の操作（AUTO・SKIP・LOG・用語・設定）。並びは試作と同じ（LOG・AUTO・SKIP・用語・設定）
@@ -303,7 +304,7 @@ export function createTalkScene(frame) {
       frame.picture.dataset.kind = "stage";
       frame.picture.append(bg, actors, cg, cutin);
       cutin.replaceChildren(); cutin.hidden = true; cutinSig = "";
-      frame.telop.append(name, glass, prompt, choices);
+      frame.telop.append(name, glass, choices);
       nameSig = castSig = choiceSig = "\u0000";
       actors.replaceChildren();
       bg.dataset.sig = "";
