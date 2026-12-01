@@ -42,14 +42,8 @@ export async function playSamechanMilestone({ signal = null } = {}) {
     try {
       if (level) recordRouteEvent("samechan", level);
     } catch { /* 記録の失敗で節目の読了を妨げない */ }
-    releaseLoveAffinity("samechan");
-    const rewardKey = `_${id}_reward_done`;
-    if (!state.flags[rewardKey]) {
-      state.flags[rewardKey] = true;
-      gainAffinity("samechan", 6); // 共通の恋人補正で通常3P。能力は自動イベントで増やさない。
-    }
-    save();
     // 本編の直後に、未読の追加bがあれば同じ対面で続ける（#4468）。報酬は本編の一度だけ。
+    // 保留中の点数の解放は b のあとで行う（b の前に解放すると、報酬が次の段の未読に再保留される）。
     // 中断されても本編の読了は残す。b の途中で止まったときは b を未読のままにする。
     const extra = `${id}_b`;
     if (DB.dialogues[extra]?.lines?.length && !state.loverEventsSeen.includes(extra)
@@ -60,9 +54,15 @@ export async function playSamechanMilestone({ signal = null } = {}) {
         try {
           if (level) recordRouteEvent("samechan", `${level}b`);
         } catch { /* 記録の失敗で節目の読了を妨げない */ }
-        save();
       }
     }
+    const rewardKey = `_${id}_reward_done`;
+    if (!state.flags[rewardKey]) {
+      state.flags[rewardKey] = true;
+      gainAffinity("samechan", 6); // 共通の恋人補正で通常3P。能力は自動イベントで増やさない。
+    }
+    releaseLoveAffinity("samechan");
+    save();
     return true;
   } finally {
     restorePrivate();
