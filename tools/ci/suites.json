@@ -10,6 +10,12 @@
   ],
   "suites": [
     {
+      "id": "pull-gauge-4560",
+      "title": "吸い出しゲージの虹中心確定と両端へ単調に強まる火力",
+      "kind": "quick",
+      "run": ["node remake/test/pull_gauge.mjs"]
+    },
+    {
       "id": "tonari-floor",
       "title": "tonari floor service (one-person, the in-game part-time job from noon to night): guest wishes, rare visitors' own speech and named orders, mixes built from game flavors with main/sub attributes, timed shuffle, coal tending, care calls, refills, fever, dusk, tutorial, rating and shift boundaries",
       "kind": "quick",
