@@ -1243,6 +1243,12 @@
           "next_false": "ta_tsumugi_no_draft"
         },
         {
+          "type": "condition",
+          "condition_type": "story_seen",
+          "dialogue": "ch1_tsumugi_smoke_color",
+          "next_true": "ta_tsumugi_color_promise"
+        },
+        {
           "speaker": "tsumugi",
           "face": "normal",
           "text": "……今日の煙、すごかったです。きれいでした。……でも"
@@ -1485,6 +1491,13 @@
             "speaker": "hajime",
             "face": "smile",
             "text": "ありがとう、つむぎちゃん。……会場まで、来てくれてたんだ"
+          }
+        ],
+        "ta_tsumugi_color_promise": [
+          {
+            "speaker": "tsumugi",
+            "face": "normal",
+            "text": "……約束どおり、一番に見ました。金色が、少し混ざってました"
           }
         ],
         "ta_tsumugi_today": [
