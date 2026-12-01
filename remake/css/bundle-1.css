@@ -9173,6 +9173,11 @@ html .bench[data-mode] .pull-tag.focus[data-tone="rush"] { color: #ffd2b8; borde
 .craft-rank-meter { position: absolute; left: 2px; right: 8px; bottom: 0; height: 4px; overflow: hidden; background: #352841; outline: 1px solid #a38baf; border-radius: 2px; }
 .craft-rank-meter[hidden] { display: none; }
 .craft-rank-meter i { display: block; height: 100%; background: var(--rank-color); }
+/* 工程中のゲージの境目（#4567）: 明るい印まで満ちたら次のランクへ上がり、薄い印を割ると今のランクから下がる。 */
+.craft-rank-meter::before, .craft-rank-meter::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; display: none; pointer-events: none; }
+.craft-rank-meter[data-marks~="floor"]::before { display: block; left: var(--rank-floor); background: #ffffff70; }
+.craft-rank-meter[data-marks~="next"]::after { display: block; left: var(--rank-next); background: #fff; box-shadow: 0 0 3px #fff; }
+.craft-rank-meter { background-image: linear-gradient(90deg, #e2584acc 0 var(--rank-debt, 0%), transparent var(--rank-debt, 0%)); } /* 帯の左端を割った分（赤い借り） */
 @media (prefers-reduced-motion: no-preference) {
   .craft-rank-meter i { transition: width var(--rank-move-time, .16s) cubic-bezier(.2, .7, .25, 1); }
 }

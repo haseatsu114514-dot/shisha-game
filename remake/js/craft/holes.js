@@ -277,10 +277,10 @@ export async function runHoles(cs) {
     return ring;
   });
   // 確定時と同じ式と残り時間で見積もる。最後の一刺しの時点で確定の点と一致する（#4567）。
-  const publishRank = (pulse = false, at = elapsed) => {
+  const publishRank = (pulse = false, at = elapsed, miss = false) => {
     cs.holeRankTally = tally;
     const timeRatio = Math.max(0, limit - (previousElapsed + at)) / limit;
-    setBenchRankProgress(cs, { step: "holes", ...liveFoilProgress(state, goodWin, timeRatio) }, { pulse });
+    setBenchRankProgress(cs, { step: "holes", ...liveFoilProgress(state, goodWin, timeRatio) }, { pulse, miss });
   };
   let ri = Math.max(0, state.findIndex(ring => ring.taken.includes(false)));
   const gameClock = createCraftClock(panel);
@@ -460,7 +460,8 @@ export async function runHoles(cs) {
     const hole = { a, d: dRef, size, kind, k };
     ring.holes.push(hole);
     countHole(ring, hole);
-    publishRank(depth !== "shallow" && (kind === "perfect" || kind === "good"), t);
+    const clean = depth !== "shallow" && (kind === "perfect" || kind === "good");
+    publishRank(clean, t, !clean);
     if (depth === "shallow") {
       judged("浅い穴。大きく減点", "rough", a, ring.r);
     } else if (kind === "perfect" || kind === "good") {

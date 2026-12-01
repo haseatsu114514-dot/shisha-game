@@ -1749,13 +1749,23 @@ await suite("look_vertical", async (check) => {
         if (button?.disabled !== false || before < from || before > to) return false;
         // The reported position is rounded, so a sample exactly at a division may straddle the true boundary.
         if (before > 0 && before < 1 && Math.abs(before * 31 - Math.round(before * 31)) < .001) return false;
+        // 押す前の虹の目盛り（押すと狙いが次の一口へ替わる）
+        const stops = JSON.parse(document.querySelector(".pull-dial")?.dataset.rainbowStops || "[]");
         button.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerType: "touch" }));
-        return document.querySelector(".pull-play")?.dataset.draw && { before, after: Number(needle.dataset.pos) / 100 };
+        return document.querySelector(".pull-play")?.dataset.draw && { before, stops };
       }, { from, to });
-      const { before, after } = await result.jsonValue();
+      const { before, stops } = await result.jsonValue();
       await result.dispose();
       const cell = Math.min(30, Math.floor(before * 31));
-      assert(Math.abs(after - (cell + .5) / 31) < .0001, JSON.stringify({ before, after, cell }));
+      // #4560/#4578: 虹の目盛りで止めると、針は 220ms かけて虹全体の中心へ寄る。ほかは押した目盛りの中央に止まる
+      const rainbow = stops.find(([low, high]) => before >= low && before < high);
+      const landing = rainbow ? (rainbow[0] + rainbow[1]) / 2 : (cell + .5) / 31;
+      const settledAt = await page.waitForFunction(landing => {
+        const at = Number(document.querySelector(".pg-needle")?.dataset.pos) / 100;
+        return Math.abs(at - landing) < .0001 && { at };
+      }, landing, { timeout: 2000 }).then(handle => handle.jsonValue()).catch(() => null);
+      const after = settledAt?.at ?? Number(await page.locator(".pg-needle").getAttribute("data-pos")) / 100;
+      assert(Math.abs(after - landing) < .0001, JSON.stringify({ before, after, cell, rainbow }));
       return { before, after, cell };
     };
     const settled = () => page.waitForFunction(() => !document.querySelector(".pull-play")?.dataset.draw);
@@ -1862,7 +1872,8 @@ await suite("look_vertical", async (check) => {
     await start(.644, false, { mint: 8, vanilla: 4 });
     await windowOf(); // This blend has a narrower visible bar even when adjacent landing cells could reach it.
     await start(.545, false, { mint: 12 });
-    await windowOf(); // Only the strongest warming action can reach this wide band from a cold start.
+    // #4560/#4578: 上げ吸いは右の端ほど強くなったので、冷えた所からこの広い帯に届くのは右端の2目盛り（以前は一番強い1目盛り）
+    await windowOf(2);
 
     await page.setViewportSize({ width: 320, height: 568 });
     await start(.706, false, { mint: 12 });
@@ -2118,16 +2129,18 @@ await suite("look_vertical", async (check) => {
       { target: t("vt-holes-foil"), say: "アルミは葉を覆うふた、穴は空気と熱の入口だ", live: holesLive },
       { target: t("vt-holes-poke"), say: "目印に針を合わせて、同じ加減で刺せ", live: holesLive },
       { target: t("vt-holes-poke"), say: "押しすぎると穴が大きくなる", live: holesLive },
-      { target: `${t("vt-holes-pips")}, .vtc-hole-count`, say: "周りの点が開けた穴だ。金ならちょうどいい", last: true },
+      { target: t("vt-holes-count"), say: "左下の数が、開けた穴の数だ", last: true },
     ];
     for (const [i, spot] of holesSpots.entries()) {
       if (i) await nextSpot(page);
       await expectSpot(page, { index: i + 1, count: holesSpots.length, ...spot });
     }
     assert.equal(await page.locator(".vtc-tut-say").evaluate(node => getComputedStyle(node).fontWeight), "700");
-    const preview = await page.evaluate(() => ({ pips: document.querySelectorAll(".vtc-pip").length, made: document.querySelectorAll(".vtc-pip.done, .vtc-pip.good").length,
-      count: document.querySelector(".vtc-hole-count").textContent, poke: document.querySelector('[data-test="vt-holes-poke"]').disabled }));
-    assert.deepEqual(preview, { pips: 24, made: 0, count: "0/24", poke: false }, "before the game's foil, the points of the default layout and a pressable 刺す are shown");
+    // CRN21: 「刺す」のまわりの点の輪は無い（普通のボタン）。開けた数は左下
+    const preview = await page.evaluate(() => ({ ring: document.querySelectorAll(".vtc-pips, .vtc-pip").length,
+      count: document.querySelector(".vtc-hole-count").textContent, label: document.querySelector('[data-test="vt-holes-count"]').getAttribute("aria-label"),
+      poke: document.querySelector('[data-test="vt-holes-poke"]').disabled }));
+    assert.deepEqual(preview, { ring: 0, count: "0/24", label: "開けた穴 0/24", poke: false }, "before the game's foil, the count of the default layout and a pressable 刺す are shown");
     await page.locator(t("vt-craft-tut-go")).tap();
     await page.waitForFunction(() => !document.querySelector("#screen .bench .bench-guide").open);
     await page.locator(t("vt-craft-tut")).waitFor({ state: "hidden" });
@@ -2193,7 +2206,7 @@ await suite("look_vertical", async (check) => {
       // 本編の穴の数だけを見て次へ進むと、まだ出ていない「次のリングへ」「結果へ」を見落として、刺せない「刺す」を押してしまう）
       await page.waitForFunction((before) => {
         const made = document.querySelectorAll('#screen [data-test="foil"] .foil-holes > .foil-hole').length;
-        return made > before && document.querySelector('[data-test="vt-holes-pips"]').getAttribute("aria-label")?.startsWith(`開けた穴 ${made}/`);
+        return made > before && document.querySelector('[data-test="vt-holes-count"]').getAttribute("aria-label")?.startsWith(`開けた穴 ${made}/`);
       }, view.live);
     }
     assert.deepEqual(pressed, { live: true, shell: true }, "holding the shell's button holds the game's punch");
@@ -2202,12 +2215,12 @@ await suite("look_vertical", async (check) => {
     const result = await page.evaluate(() => ({
       title: document.querySelector(".vtc-result-title").textContent, live: document.querySelector("#screen .result-card .rc-title").textContent,
       next: document.querySelector('[data-test="vt-craft-result-next"]').textContent, drawn: document.querySelectorAll(".vtc-foil-marks .vtc-hole").length,
-      pips: document.querySelectorAll(".vtc-pip.done, .vtc-pip.good").length,
+      count: document.querySelector('[data-test="vt-holes-count"]').getAttribute("aria-label"),
     }));
     assert.equal(result.title, result.live);
     assert.equal(result.next, "確認して次の工程へ");
     assert.equal(result.drawn, 24, "the holes stay on the foil during the result");
-    assert.equal(result.pips, 24, "one lit pip per hole");
+    assert.equal(result.count, "開けた穴 24/24", "the count shows every hole");
     await assertCraftShell(page, "holes result");
     await page.locator(t("vt-craft-result-next")).tap();
     await page.waitForFunction(() => window.vtStepDone === true || window.vtCraftError);
