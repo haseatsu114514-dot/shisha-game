@@ -70,7 +70,7 @@
         },
         {
           "type": "choice",
-          "prompt": "あげはさんは、あの客にさっぱり系と言う。理由は何だろう？",
+          "prompt": "さっぱり系の理由について聞かれている",
           "id": "ch2_vibes_scout",
           "choices": [
             {
@@ -266,7 +266,7 @@
         },
         {
           "type": "choice",
-          "prompt": "あげはさんは、あの子にバニラ寄りと言う。理由は何だろう？",
+          "prompt": "バニラ寄りの理由について聞かれている",
           "id": "ch2_vibes_gyaru",
           "choices": [
             {
@@ -440,7 +440,7 @@
         },
         {
           "type": "choice",
-          "prompt": "あげはさんは、初めての客に軽めを選んだ。理由は何だろう？",
+          "prompt": "軽めを選んだ理由について聞かれている",
           "id": "ch2_vibes_newcomer",
           "choices": [
             {
@@ -544,7 +544,7 @@
         },
         {
           "type": "choice",
-          "prompt": "あげはさんに、店の外で会えるか聞かれた。どう答えよう？",
+          "prompt": "店の外で会えるかについて聞かれている",
           "id": "bond_q1_ageha",
           "romance_char": "ageha",
           "choices": [
@@ -668,7 +668,7 @@
         },
         {
           "type": "choice",
-          "prompt": "取材の練習。あげはさんが答えに詰まった。どう助け舟を出そう？",
+          "prompt": "助け舟について聞かれている",
           "id": "ch2_vibes_magazine",
           "choices": [
             {
@@ -886,7 +886,7 @@
         },
         {
           "type": "choice",
-          "prompt": "あげはさんが、白いのだと安心すると言う。なんて返そう？",
+          "prompt": "白いグミについて聞かれている",
           "id": "ch2_ageha_gummy_why",
           "choices": [
             {
@@ -1261,7 +1261,7 @@
         },
         {
           "type": "choice",
-          "prompt": "あげはさんの指が、小さく震えている。なんて声をかけよう？",
+          "prompt": "震える指について聞かれている",
           "id": "ch2_ageha_badday",
           "choices": [
             {
@@ -1679,7 +1679,7 @@
         },
         {
           "type": "choice",
-          "prompt": "同じ苺でも、みんな感じ方が違っていた。どう学ぼう？",
+          "prompt": "感じ方の違いについて聞かれている",
           "id": "ch2_tasting_turn",
           "choices": [
             {

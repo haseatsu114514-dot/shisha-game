@@ -363,7 +363,7 @@
         {"type": "hide_cg"},
         {
           "type": "choice",
-          "prompt": "ムカイさんが、てつこをラテに描いた。どうしよう？",
+          "prompt": "ラテアートについて聞かれている",
           "id": "mukai_latte_pause",
           "choices": [
             {

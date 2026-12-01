@@ -65,7 +65,7 @@
         },
         {
           "type": "choice",
-          "prompt": "同意書とペンを差し出された。サインの前に、どうする？",
+          "prompt": "サインの前について聞かれている",
           "id": "rio_first_pen",
           "choices": [
             {
@@ -323,7 +323,7 @@
         },
         {
           "type": "choice",
-          "prompt": "新しいサンプルを吸った。凛想さんに、どう伝えよう？",
+          "prompt": "試香の感想について聞かれている",
           "id": "rio_monitor_1",
           "choices": [
             {
@@ -800,7 +800,7 @@
         },
         {
           "type": "choice",
-          "prompt": "凛想さんの手帳に、俺の話が書いてあった。なんて返そう？",
+          "prompt": "手帳のメモについて聞かれている",
           "id": "rio_fifth_note",
           "choices": [
             {
@@ -966,7 +966,7 @@
         },
         {
           "type": "choice",
-          "prompt": "凛想さんは、顔より先につむじを覚えた。どうする？",
+          "prompt": "つむじの覚え方について聞かれている",
           "id": "rio_sixth_window",
           "choices": [
             {

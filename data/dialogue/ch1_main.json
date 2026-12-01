@@ -231,7 +231,7 @@
         },
         {
           "type": "choice",
-          "prompt": "スミさんに、大会へ出ろと言われた。どう答えよう？",
+          "prompt": "大会出場について聞かれている",
           "id": "opening_decision",
           "choices": [
             {
@@ -299,7 +299,7 @@
           },
           {
             "type": "choice",
-            "prompt": "大会での優勝を、つい想像してしまう。何のために勝ちたい？",
+            "prompt": "勝ちたい理由について聞かれている",
             "id": "opening_fantasy",
             "choices": [
               {
@@ -366,7 +366,7 @@
           },
           {
             "type": "choice",
-            "prompt": "結局、大会に出ることになった。今の気持ちは？",
+            "prompt": "今の気持ちについて聞かれている",
             "id": "hesitate_mood",
             "choices": [
               {
@@ -508,7 +508,7 @@
         },
         {
           "type": "choice",
-          "prompt": "鉄仮面さんが、無言でメニューを指差した。どうする？",
+          "prompt": "最初の接客について聞かれている",
           "id": "salaryman_first_serve",
           "choices": [
             {
@@ -697,7 +697,7 @@
         },
         {
           "type": "choice",
-          "prompt": "瓶を開けるスミさんの手が、一瞬震えた。どうする？",
+          "prompt": "震える手について聞かれている",
           "id": "day5_hand",
           "choices": [
             {
@@ -786,7 +786,7 @@
         },
         {
           "type": "choice",
-          "prompt": "スミさんの一台を吸って、目を見開いた。何を思う？",
+          "prompt": "スミさんの一台について聞かれている",
           "id": "day5_taste",
           "choices": [
             {
@@ -1111,7 +1111,7 @@
         },
         {
           "type": "choice",
-          "prompt": "明日はいよいよ大会だ。今夜、どう過ごそう？",
+          "prompt": "大会前夜について聞かれている",
           "id": "night_before_category",
           "choices": [
             {
@@ -1129,7 +1129,7 @@
         "eve_practice_menu": [
           {
             "type": "choice",
-            "prompt": "大会前夜、練習することにした。何を練習しよう？",
+            "prompt": "何を練習するかについて聞かれている",
             "id": "night_before_choice",
             "choices": [
               {
@@ -1146,7 +1146,7 @@
         "eve_other_menu": [
           {
             "type": "choice",
-            "prompt": "大会前夜、練習はしないと決めた。どう過ごそう？",
+            "prompt": "前夜の過ごし方について聞かれている",
             "id": "night_before_choice",
             "choices": [
               {
@@ -1436,7 +1436,7 @@
         },
         {
           "type": "choice",
-          "prompt": "お姉さんの一台は、煙が出なかった。次はどうしよう？",
+          "prompt": "次の一台について聞かれている",
           "id": "oneesan_praise_feel",
           "choices": [
             {
@@ -1639,7 +1639,7 @@
         },
         {
           "type": "choice",
-          "prompt": "お姉さんが、初めての一台を喜んでくれた。今、何を思う？",
+          "prompt": "初めての一台について聞かれている",
           "id": "oneesan_praise_feel",
           "choices": [
             {

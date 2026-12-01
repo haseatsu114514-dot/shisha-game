@@ -31,7 +31,7 @@
         },
         {
           "type": "choice",
-          "prompt": "初めての店は、tonariとまるで空気が違う。どうする？",
+          "prompt": "店の空気について聞かれている",
           "id": "minto_first_air",
           "choices": [
             {
@@ -86,7 +86,7 @@
         },
         {
           "type": "choice",
-          "prompt": "みんとに、好きなシーシャを聞かれた。どう答えよう？",
+          "prompt": "好きな味について聞かれている",
           "id": "minto_first_taste",
           "choices": [
             {
@@ -195,7 +195,7 @@
         },
         {
           "type": "choice",
-          "prompt": "みんとに、記念のチェキを勧められた。どうする？",
+          "prompt": "チェキについて聞かれている",
           "id": "minto_first_cheki",
           "choices": [
             {
@@ -589,7 +589,7 @@
         },
         {
           "type": "choice",
-          "prompt": "みんとが、チャームポイントの話を始めた。どう返そう？",
+          "prompt": "チャームポイントについて聞かれている",
           "id": "minto_second_charm",
           "choices": [
             {
@@ -2874,7 +2874,7 @@
         },
         {
           "type": "choice",
-          "prompt": "帰る前に、みんとのチェキが撮れる。頼んでいこうか？",
+          "prompt": "チェキについて聞かれている",
           "id": "minto_cheki_ask",
           "choices": [
             {

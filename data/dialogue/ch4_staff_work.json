@@ -133,7 +133,7 @@
         },
         {
           "type": "choice",
-          "prompt": "スタッフの準備を手伝うことになった。先に、どちらを確かめる？",
+          "prompt": "準備の順番について聞かれている",
           "id": "ch4_staff_prep_choice",
           "choices": [
             {
@@ -472,7 +472,7 @@
         },
         {
           "type": "choice",
-          "prompt": "客は「和の一台」に、お茶を想像していた。まず、一つ確かめるなら？",
+          "prompt": "和の一台について聞かれている",
           "id": "ch4_staff_order_choice",
           "choices": [
             {

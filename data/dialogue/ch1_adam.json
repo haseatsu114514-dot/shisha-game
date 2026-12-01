@@ -910,7 +910,7 @@
         },
         {
           "type": "choice",
-          "prompt": "アダムさんに、どちらが好きか聞かれた。どう答えよう？",
+          "prompt": "好みについて聞かれている",
           "id": "adam_fifth_taste",
           "choices": [
             {

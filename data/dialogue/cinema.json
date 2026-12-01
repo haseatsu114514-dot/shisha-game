@@ -75,7 +75,7 @@
         { "speaker": "", "face": "", "text": "宇宙服の隊長は、何事もなかったように探検を始めた。" },
         {
           "type": "choice",
-          "prompt": "背景の岩山が、船より揺れた気がする。どこを見よう？",
+          "prompt": "どこを見るかについて聞かれている",
           "id": "cinema_planet_attention",
           "choices": [
             { "text": "背景の小道具を見る", "next": "props" },
@@ -120,7 +120,7 @@
         { "speaker": "hajime", "face": "normal", "text": "（わざわざ残したってことは、何かあるよな）" },
         {
           "type": "choice",
-          "prompt": "カメラが、机の上の鍵を映し続けた。何に注目しよう？",
+          "prompt": "何に注目するかについて聞かれている",
           "id": "cinema_mystery_guess",
           "choices": [
             { "text": "鍵を覚えておく", "next": "key" },

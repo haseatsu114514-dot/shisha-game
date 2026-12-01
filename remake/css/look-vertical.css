@@ -217,17 +217,16 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-next[hidden] { display: none; }
 @keyframes vt-bob { 50% { transform: translateY(calc(0.35 * var(--u))) rotate(45deg); } }
 
-/* 選択肢の見出し行（#4562）: 選んでいる間だけ、テロップの直前の台詞と名前に替えて「状況／問い」の2行を出す（直前の台詞は LOG）。
+/* 選択肢の見出し行（#4562 / #4589）: 選んでいる間だけ、テロップの直前の台詞と名前に替えて「〇〇について聞かれている」の1行を出す（直前の台詞は LOG。引用は出さない）。
    台詞の上に足すと画面が上へ押し上がる（オーナー 2026-12-01）。1行は全角21字まで（lint_dialogue.py は20字）。
    誰かの台詞ではなく要約だと分かるように（オーナー 2026-12-01「記号でも文字色とか何かしら要約だとわかるように」）:
-   左上の金の札「選択」（地図の札 .vt-pin-badge と同じ色）、金寄りの枠、1行目の状況は控えめな色、2行目の問いは金。行の幅は削らない */
+   左上の金の札「選択」（地図の札 .vt-pin-badge と同じ色）、金寄りの枠、見出しは金。行の幅は削らない */
 .vt-glass.prompting { margin-top: calc(1.2 * var(--u)); padding: calc(1.5 * var(--u)) calc(1.3 * var(--u)) calc(1.2 * var(--u)); border-color: #ffe2a666; background: linear-gradient(180deg, #2a1d2c99 0%, #120c18d9 100%); }
 .vt-glass.prompting::before { content: "選択"; position: absolute; left: calc(1.2 * var(--u)); top: 0; transform: translateY(-55%); padding: calc(0.12 * var(--u)) calc(0.9 * var(--u)); border-radius: var(--u); font-size: calc(1.15 * var(--u)); font-weight: 900; line-height: 1.4; letter-spacing: 0.16em; color: #3a2408; background: #ffe2a6; box-shadow: 0 0 0 calc(0.2 * var(--u)) #0b0812, 0 0 calc(0.8 * var(--u)) #ffcf6b80; }
 .vt-glass.prompting > :is(.vt-text, .vt-inner, .vt-next) { display: none; }
 .vt-telop:has(> .vt-glass.prompting) > .vt-name { display: none; }
 .vt-prompt { margin: 0; font-size: calc(1.56 * var(--u)); line-height: 1.6; letter-spacing: 0.03em; white-space: normal; text-shadow: 0 calc(0.1 * var(--u)) calc(0.4 * var(--u)) #000a; animation: vt-rise 0.3s var(--ease-out) backwards; }
 .vt-prompt > span { display: block; font-weight: 700; color: #ffe2a6; }
-.vt-prompt > span:not(:last-child) { font-weight: 500; color: #e4dbf3; }
 .vt-prompt[hidden] { display: none; }
 .vt-choices { display: grid; gap: calc(0.8 * var(--u)); margin-top: var(--u); max-height: calc(var(--u) * 30); overflow-y: auto; scrollbar-width: none; }
 .vt-choices::-webkit-scrollbar { display: none; }
