@@ -786,7 +786,7 @@
         {
           "speaker": "hajime",
           "face": "surprise",
-          "text": "三回……いや、二回です。忙しくて"
+          "text": "三回……いや、二回。忙しくて"
         },
         {
           "type": "show_cg",
@@ -796,7 +796,7 @@
         {
           "speaker": "minto",
           "face": "ura_smug",
-          "text": "言い訳は、七つ上のお姉さんには通じません"
+          "text": "言い訳は、お姉さんには通じません"
         },
         {
           "speaker": "",
@@ -806,7 +806,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "……栞さん、近いです"
+          "text": "……栞さん、近いって"
         },
         {
           "speaker": "minto",
@@ -816,12 +816,12 @@
         {
           "speaker": "minto",
           "face": "ura_smile",
-          "text": "……ねえ、顔、赤い。年下のくせに"
+          "text": "……ねえ、顔、赤い。そっちが照れてどうするの"
         },
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "栞さんの手も、震えてますけど"
+          "text": "栞さんの手も、震えてるけど"
         },
         {
           "speaker": "",
@@ -945,7 +945,7 @@
         {
           "speaker": "hajime",
           "face": "surprise",
-          "text": "すみません。出直します"
+          "text": "ごめん。出直すよ"
         },
         {
           "speaker": "minto",
@@ -960,7 +960,7 @@
         {
           "speaker": "hajime",
           "face": "surprise",
-          "text": "見てません。見てないです。壁、見てます"
+          "text": "見てない。ほんとに見てない。壁、見てる"
         },
         {
           "speaker": "minto",
@@ -970,7 +970,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "じゃあ、どこを見ればいいんですか"
+          "text": "じゃあ、どこを見ればいいの"
         },
         {
           "speaker": "minto",
@@ -1125,12 +1125,12 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "見たいです。ずっと見てたい"
+          "text": "見たい。ずっと見てたい"
         },
         {
           "speaker": "minto",
           "face": "ura_smug",
-          "text": "……生意気。七つも下のくせに"
+          "text": "……生意気。そういうの、どこで覚えてきたの"
         },
         {
           "speaker": "minto",
@@ -1210,7 +1210,7 @@
         {
           "speaker": "hajime",
           "face": "surprise",
-          "text": "夜景です"
+          "text": "夜景だよ"
         },
         {
           "speaker": "minto",
@@ -1220,12 +1220,12 @@
         {
           "speaker": "hajime",
           "face": "surprise",
-          "text": "……見てません。たぶん"
+          "text": "……見てない。たぶん"
         },
         {
           "speaker": "minto",
           "face": "ura_smile",
-          "text": "ふふ。いいよ。年上が気を許して薄着してるんだから、少しくらい見ても"
+          "text": "ふふ。いいよ。気を許して薄着してるんだから、少しくらい見ても"
         },
         {
           "speaker": "minto",
@@ -1235,7 +1235,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "分かりました。夜景だけ、見ます"
+          "text": "分かった。夜景だけ、見る"
         },
         {
           "speaker": "",
@@ -4558,7 +4558,7 @@
         {
           "speaker": "samechan",
           "face": "ventriloquism",
-          "text": "店主よ、顔が赤いぞ。熱でもあるのか",
+          "text": "勇者はじめよ、顔が赤いぞ。熱でもあるのか",
           "voice": "korochan"
         },
         {
@@ -4653,7 +4653,7 @@
         {
           "speaker": "samechan",
           "face": "excited",
-          "text": "うむ、見よ。余の屋上リゾートじゃ。水面の下に何がおるか分からぬ、最高の演出である"
+          "text": "うむ、見よ。わしの屋上リゾートじゃ。水面の下に何がおるか分からぬ、最高の演出じゃぞ"
         },
         {
           "speaker": "hajime",
@@ -4683,7 +4683,7 @@
         {
           "speaker": "samechan",
           "face": "normal",
-          "text": "……うむ。じゃから、足から少しずつ慣らすのじゃ。これは、余の特訓じゃ"
+          "text": "……うむ。じゃから、足から少しずつ慣らすのじゃ。これは、わしの特訓じゃ"
         },
         {
           "speaker": "",
@@ -4703,7 +4703,7 @@
         {
           "speaker": "samechan",
           "face": "ventriloquism",
-          "text": "ご主人、足がぷるぷるしておるぞ",
+          "text": "側近よ、足がぷるぷるしているぞ",
           "voice": "korochan"
         },
         {
@@ -4823,7 +4823,7 @@
           "speaker": "samechan",
           "face": "smile",
           "beat": 600,
-          "text": "……はじめくんが、好きです。面白い話ができない日も、隣にいてほしい"
+          "text": "……はじめさんが、好きです。面白い話ができない日も、隣にいてほしい"
         },
         {
           "speaker": "",
