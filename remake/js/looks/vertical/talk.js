@@ -55,6 +55,8 @@ export function createTalkScene(frame) {
   const next = el("i.vt-next", { hidden: true, "aria-hidden": "true" });
   const glass = el("div.vt-glass", [text, inner, next]);
   const choices = el("div.vt-choices", { hidden: true, dataset: { test: "vt-choices" } });
+  // 選択肢の見出し行（#4562）: 本編の .vn-choices[data-prompt] を、テロップ（直前の台詞）と返事の札の間に写す
+  const prompt = el("p.vt-prompt", { hidden: true, dataset: { test: "vt-prompt" } });
   let pick = 0, choiceSig = "", nameSig = "", castSig = "", acc = DEFAULT_ACC;
 
   choices.addEventListener("click", (event) => {
@@ -234,7 +236,8 @@ export function createTalkScene(frame) {
 
     // 返事
     const list = liveChoices();
-    const nextChoices = list.map((button) => `${button.getAttribute("aria-disabled")}|${button.className}|${button.innerHTML}`).join("\n");
+    const ask = list.length ? document.querySelector("#vn .vn-choices.show")?.dataset.prompt || "" : "";
+    const nextChoices = [ask, ...list.map((button) => `${button.getAttribute("aria-disabled")}|${button.className}|${button.innerHTML}`)].join("\n");
     if (nextChoices !== choiceSig) {
       choiceSig = nextChoices;
       pick = Math.max(0, list.findIndex(usable));
@@ -248,10 +251,16 @@ export function createTalkScene(frame) {
         }, [el("i"), el("span", [el("b", { text: main }), reason ? el("small", { text: textOf(reason) }) : null])]);
         return button;
       }));
+      // 1行目に状況、2行目に問い（本編が最後の「。」の後に改行を入れて渡す）
+      prompt.replaceChildren(...ask.split("\n").map((part) => el("span", { text: part })));
+      prompt.hidden = !ask;
+      if (ask) { choices.setAttribute("role", "group"); choices.setAttribute("aria-label", ask.replace(/\n/g, "")); }
+      else { choices.removeAttribute("role"); choices.removeAttribute("aria-label"); }
       renderPick();
     }
     const choosing = list.length > 0;
     choices.hidden = !choosing;
+    if (!choosing) prompt.hidden = true;
     glass.classList.toggle("ask", choosing);
     frame.root.dataset.choosing = String(choosing);
 
@@ -294,7 +303,7 @@ export function createTalkScene(frame) {
       frame.picture.dataset.kind = "stage";
       frame.picture.append(bg, actors, cg, cutin);
       cutin.replaceChildren(); cutin.hidden = true; cutinSig = "";
-      frame.telop.append(name, glass, choices);
+      frame.telop.append(name, glass, prompt, choices);
       nameSig = castSig = choiceSig = "\u0000";
       actors.replaceChildren();
       bg.dataset.sig = "";

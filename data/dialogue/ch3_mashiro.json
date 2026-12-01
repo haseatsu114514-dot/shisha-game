@@ -732,6 +732,7 @@
         },
         {
           "type": "choice",
+          "prompt": "ましろちゃんに、お茶の意味を聞かれた。どう答えよう？",
           "id": "bond_q1_mashiro",
           "romance_char": "mashiro",
           "choices": [
@@ -946,6 +947,7 @@
           },
           {
             "type": "choice",
+            "prompt": "ましろちゃんに、部屋で吸おうと誘われた。どう答えよう？",
             "id": "bond_q2_mashiro",
             "romance_char": "mashiro",
             "choices": [

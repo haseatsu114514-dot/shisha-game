@@ -50,7 +50,7 @@ export function chapterFourTourScript(value, dialogues, { companionLabel = "" } 
   if (!companion) return { script: { dialogue_id: "ch4_tour", ...inherited([open, alone, walk.naru]), lines: [...lines(open), ...lines(alone), ...lines(walk.naru)] }, picks: {} };
   return {
     script: { dialogue_id: "ch4_tour", ...inherited([open, ask[companion], choose]), lines: [...lines(open), ...lines(ask[companion]), ...lines(choose), {
-      type: "choice", id: "ch4_tour_partner", choices: [
+      type: "choice", id: "ch4_tour_partner", prompt: "街歩きに二人から誘われた。誰と回ろう？", choices: [
         { text: `${companionLabel}と回る`, next_id: CH4_TOUR_PICK.companion },
         { text: "なると回る", next_id: CH4_TOUR_PICK.naru },
       ] }] },

@@ -133,8 +133,8 @@
         },
         {
           "type": "choice",
+          "prompt": "スタッフの準備を手伝うことになった。先に、どちらを確かめる？",
           "id": "ch4_staff_prep_choice",
-          "text": "先に、どちらを確かめる？",
           "choices": [
             {
               "text": "器具の受け渡しを確かめる",
@@ -472,8 +472,8 @@
         },
         {
           "type": "choice",
+          "prompt": "客は「和の一台」に、お茶を想像していた。まず、一つ確かめるなら？",
           "id": "ch4_staff_order_choice",
-          "text": "まず、一つ確かめるなら？",
           "choices": [
             {
               "text": "甘さの好みを聞く",

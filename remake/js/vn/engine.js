@@ -407,6 +407,7 @@ export function play(idOrDlg, opts = {}) {
     dom.log.classList.remove("show");
     dom.portraits.replaceChildren();
     dom.choices.replaceChildren();
+    setChoicePrompt("");
     dom.text.innerHTML = "";
     dom.next.classList.remove("show");
     dom.inner.replaceChildren();
@@ -1339,6 +1340,26 @@ function layoutPortraits() {
 
 // ---------------------------------------------------------------- 選択肢
 
+/**
+ * 選択肢の見出し行（#4562）: 何に対しての選択かを示す（例「スミさんに大会へ誘われた。どう答えよう？」）。
+ * 台詞データの選択ブロックの prompt。1行目に状況、2行目に問い。直前の台詞は会話の帯にそのまま残る。
+ * 横画面は .vn-choices[data-prompt]::before（css/vn.css）、縦画面は looks/vertical/talk.js がテロップと選択肢の間に写す。
+ * ::before にするのは、選択肢の数で位置を変える :nth-child の規則を崩さないため。
+ */
+function setChoicePrompt(text) {
+  const prompt = String(text || "").trim();
+  if (prompt) {
+    // 「状況。問い？」を、状況と問いの2行に分けて出す（最後の「。」の後で折る）。
+    dom.choices.dataset.prompt = prompt.replace(/^(.*。)(?=.)/s, "$1\n");
+    dom.choices.setAttribute("role", "group");
+    dom.choices.setAttribute("aria-label", prompt);
+  } else {
+    delete dom.choices.dataset.prompt;
+    dom.choices.removeAttribute("role");
+    dom.choices.removeAttribute("aria-label");
+  }
+}
+
 function showChoices(line) {
   const r = running;
   r.waitingChoice = true;
@@ -1379,6 +1400,7 @@ function showChoices(line) {
     return button;
   });
   focused = highlighted = buttons.find((button) => button.getAttribute("aria-disabled") !== "true");
+  setChoicePrompt(hooks.interpolate && line.prompt ? hooks.interpolate(String(line.prompt)) : line.prompt);
   dom.choices.replaceChildren(...buttons);
   dom.choices.classList.add("show");
   r.choiceShownAt = performance.now();
@@ -1410,6 +1432,7 @@ function pickChoice(line, c) {
   r.waitingChoice = false;
   dom.choices.classList.remove("show");
   dom.choices.replaceChildren();
+  setChoicePrompt("");
   if (line._romanceTransient) return resumeRomanceHesitation(c.action);
   const model = createRomanceHesitation(state, romanceIntent(state, r.currentId || r.id, line, c, DB.dialogues));
   if (model) {
@@ -1440,7 +1463,7 @@ function showRomanceHesitation() {
       { type: "romance_memory" },
       transient({ ...memory.line, ...(memory.portrait ? { portrait: memory.portrait.id, portrait_face: memory.portrait.face } : {}) }),
     ]),
-    transient({ type: "choice", choices: view.choices }),
+    transient({ type: "choice", prompt: view.prompt, choices: view.choices }),
   ];
   next();
 }

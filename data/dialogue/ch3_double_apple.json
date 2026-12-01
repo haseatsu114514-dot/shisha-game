@@ -688,6 +688,7 @@
         },
         {
           "type": "choice",
+          "prompt": "客に、少し強くなったと言われた。どう対応しよう？",
           "id": "ch3_work_role",
           "choices": [
             {
@@ -1038,6 +1039,7 @@
         {"type": "hide_cg"},
         {
           "type": "choice",
+          "prompt": "ましろちゃんに、お茶を勧められた。どうしよう？",
           "id": "ch3_rest_choice",
           "choices": [
             {

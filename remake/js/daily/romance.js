@@ -115,7 +115,7 @@ const gateScene = (id) => ({
   lines: [
     { speaker: "", text: `（……${privateCall(id)}のことを考えると、胸の奥がずっと落ち着かない）` },
     { speaker: "", text: "（この気持ちに、名前をつけるなら——）" },
-    { type: "choice", choices: [
+    { type: "choice", prompt: `${privateCall(id)}のことが頭から離れない。今日、想いを伝える？`, choices: [
       { text: "今日、想いを伝えよう", next: "go" },
       { text: "……まだ、今は胸にしまっておく", next: "wait" },
     ] },

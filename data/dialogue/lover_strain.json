@@ -123,6 +123,7 @@
         },
         {
           "type": "choice",
+          "prompt": "つむぎちゃんに、友達に戻ろうと言われた。どうする？",
           "id": "strain_talk_tsumugi_answer_pre",
           "choices": [
             {
@@ -214,6 +215,7 @@
         "strain_tsumugi_menu": [
           {
             "type": "choice",
+            "prompt": "つむぎちゃんを引き止める。なんて言おう？",
             "id": "strain_talk_tsumugi_answer",
             "choices": [
               {
@@ -341,6 +343,7 @@
         },
         {
           "type": "choice",
+          "prompt": "栞さんに、友達に戻ろうと言われた。どうする？",
           "id": "strain_talk_minto_answer_pre",
           "choices": [
             {
@@ -432,6 +435,7 @@
         "strain_minto_menu": [
           {
             "type": "choice",
+            "prompt": "栞さんを引き止める。なんて言おう？",
             "id": "strain_talk_minto_answer",
             "choices": [
               {
@@ -559,6 +563,7 @@
         },
         {
           "type": "choice",
+          "prompt": "凛想さんに、友達に戻ろうと言われた。どうする？",
           "id": "strain_talk_rio_answer_pre",
           "choices": [
             {
@@ -650,6 +655,7 @@
         "strain_rio_menu": [
           {
             "type": "choice",
+            "prompt": "凛想さんを引き止める。なんて言おう？",
             "id": "strain_talk_rio_answer",
             "choices": [
               {
@@ -777,6 +783,7 @@
         },
         {
           "type": "choice",
+          "prompt": "あげはに、友達に戻ろうと言われた。どうする？",
           "id": "strain_talk_ageha_answer_pre",
           "choices": [
             {
@@ -868,6 +875,7 @@
         "strain_ageha_menu": [
           {
             "type": "choice",
+            "prompt": "あげはを引き止める。なんて言おう？",
             "id": "strain_talk_ageha_answer",
             "choices": [
               {
@@ -996,6 +1004,7 @@
         },
         {
           "type": "choice",
+          "prompt": "サメちゃんに、友達に戻ろうと言われた。どうする？",
           "id": "strain_talk_samechan_answer_pre",
           "choices": [
             {
@@ -1087,6 +1096,7 @@
         "strain_samechan_menu": [
           {
             "type": "choice",
+            "prompt": "サメちゃんを引き止める。なんて言おう？",
             "id": "strain_talk_samechan_answer",
             "choices": [
               {
@@ -1214,6 +1224,7 @@
         },
         {
           "type": "choice",
+          "prompt": "ひよりさんに、友達に戻ろうと言われた。どうする？",
           "id": "strain_talk_hiyori_answer_pre",
           "choices": [
             {
@@ -1305,6 +1316,7 @@
         "strain_hiyori_menu": [
           {
             "type": "choice",
+            "prompt": "ひよりさんを引き止める。なんて言おう？",
             "id": "strain_talk_hiyori_answer",
             "choices": [
               {
@@ -1743,6 +1755,7 @@
         },
         {
           "type": "choice",
+          "prompt": "ましろちゃんに、友達に戻ろうと言われた。どうする？",
           "id": "strain_talk_mashiro_answer_pre",
           "choices": [
             {
@@ -1833,6 +1846,7 @@
         "strain_mashiro_menu": [
           {
             "type": "choice",
+            "prompt": "ましろちゃんを引き止める。なんて言おう？",
             "choices": [
               {
                 "text": "これからは、ちゃんと向き合う",
@@ -1999,6 +2013,7 @@
         },
         {
           "type": "choice",
+          "prompt": "ヌールさんに、友達に戻ろうと言われた。どうする？",
           "id": "strain_talk_noor_answer_pre",
           "choices": [
             {
@@ -2089,6 +2104,7 @@
         "strain_noor_menu": [
           {
             "type": "choice",
+            "prompt": "ヌールさんを引き止める。なんて言おう？",
             "choices": [
               {
                 "text": "これからは、ちゃんと向き合う",

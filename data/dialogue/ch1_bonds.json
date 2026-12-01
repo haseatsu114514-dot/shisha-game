@@ -30,6 +30,7 @@
         },
         {
           "type": "choice",
+          "prompt": "つむぎちゃんが、まだ帰りたくないらしい。なんて声をかけよう？",
           "id": "bond_q1_tsumugi",
           "romance_char": "tsumugi",
           "choices": [
@@ -143,6 +144,7 @@
         },
         {
           "type": "choice",
+          "prompt": "凛想さんに、会いに来る理由を聞かれた。どう答えよう？",
           "id": "bond_q1_rio",
           "romance_char": "rio",
           "choices": [
@@ -283,6 +285,7 @@
           },
           {
             "type": "choice",
+            "prompt": "次も外で会いたいと、栞さんに言われた。どう答えよう？",
             "id": "bond_q1_minto",
             "romance_char": "minto",
             "choices": [
@@ -307,6 +310,7 @@
           },
           {
             "type": "choice",
+            "prompt": "次も外で会いたいと、お姉さんに言われた。どう答えよう？",
             "id": "bond_q1_minto",
             "romance_char": "minto",
             "choices": [
@@ -1192,6 +1196,7 @@
           },
           {
             "type": "choice",
+            "prompt": "つむぎちゃんに、愛用の素焼きをもらった。なんて返そう？",
             "id": "bond_q2_tsumugi",
             "romance_char": "tsumugi",
             "choices": [
@@ -1410,6 +1415,7 @@
           },
           {
             "type": "choice",
+            "prompt": "栞さんに、これからも会えるか聞かれた。どう答えよう？",
             "id": "bond_q2_minto",
             "romance_char": "minto",
             "choices": [
@@ -1655,6 +1661,7 @@
           },
           {
             "type": "choice",
+            "prompt": "凛想さんに、仕事じゃない日に誘われた。どう答えよう？",
             "id": "bond_q2_rio",
             "romance_char": "rio",
             "choices": [

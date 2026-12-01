@@ -1237,6 +1237,7 @@
         },
         {
           "type": "choice",
+          "prompt": "三番と五番から、同時に手が上がった。どっちへ先に行こう？",
           "id": "ch5_tsumugi_full_house_order",
           "choices": [
             {
@@ -2350,6 +2351,7 @@
         },
         {
           "type": "choice",
+          "prompt": "仕事帰りの客が、席に着いた。まず何をしよう？",
           "id": "ch5_unrecorded_task",
           "choices": [
             {
@@ -4169,6 +4171,7 @@
         },
         {
           "type": "choice",
+          "prompt": "勝負の日を決めるなら、今かもしれない。どうしよう？",
           "id": "ch5_schedule_contact_choice",
           "choices": [
             {

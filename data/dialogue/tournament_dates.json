@@ -13,6 +13,7 @@
         },
         {
           "type": "choice",
+          "prompt": "大会前夜、二人きりの時間が続いている。この後どうしよう？",
           "id": "tournament_date_choice_tsumugi",
           "choices": [
             {
@@ -148,6 +149,7 @@
         },
         {
           "type": "choice",
+          "prompt": "大会前夜、二人きりの時間が続いている。この後どうしよう？",
           "id": "tournament_date_choice_minto",
           "choices": [
             {
@@ -288,6 +290,7 @@
         },
         {
           "type": "choice",
+          "prompt": "大会前夜、二人きりの時間が続いている。この後どうしよう？",
           "id": "tournament_date_choice_rio",
           "choices": [
             {
@@ -566,6 +569,7 @@
         },
         {
           "type": "choice",
+          "prompt": "大会前夜、二人きりの時間が続いている。この後どうしよう？",
           "id": "tournament_date_choice_ageha",
           "choices": [
             {
@@ -642,6 +646,7 @@
         },
         {
           "type": "choice",
+          "prompt": "大会前夜、二人きりの時間が続いている。この後どうしよう？",
           "id": "tournament_date_choice_mashiro",
           "choices": [
             {
@@ -873,6 +878,7 @@
         },
         {
           "type": "choice",
+          "prompt": "大会前夜、二人きりの時間が続いている。この後どうしよう？",
           "id": "tournament_date_choice_samechan",
           "choices": [
             {
@@ -1051,6 +1057,7 @@
         },
         {
           "type": "choice",
+          "prompt": "大会前夜、二人きりの時間が続いている。この後どうしよう？",
           "id": "tournament_date_choice_hiyori",
           "choices": [
             {
@@ -1346,6 +1353,7 @@
         },
         {
           "type": "choice",
+          "prompt": "大会前夜、二人きりの時間が続いている。この後どうしよう？",
           "choices": [
             {
               "text": "もう少し一緒にいよう",
