@@ -7,6 +7,9 @@
 
 出力: band/<名前>.png（540×720）・game/<名前>.webp（1280×720・可逆）
 使い方: python3 process.py <原画のファイル名> <出力名> [--top 0.0〜1.0]
+
+--full（2回目・元の16:9の背景を参考に描き直した原画）: 16:9 の全面を 640×360 のマス目へ縮めて 128 色にし、
+2倍の最近傍で 1280×720 にする（鏡写しの延長はしない）。出力は full/<名前>.png と game/<名前>.webp。
 """
 from __future__ import annotations
 import argparse
@@ -40,6 +43,23 @@ def to_band(im34: Image.Image) -> Image.Image:
     return q.convert("RGB").resize((BAND_W, BAND_H), Image.Resampling.NEAREST)
 
 
+def quantize(small: Image.Image) -> Image.Image:
+    return small.quantize(colors=COLORS, method=Image.Quantize.MEDIANCUT, kmeans=4, dither=Image.Dither.NONE).convert("RGB")
+
+
+def to_full(src: Image.Image) -> Image.Image:
+    """16:9 の原画 → 640×360 マス・128色 → 1280×720。16:9 でなければ中央で 16:9 に切る。"""
+    w, h = src.size
+    if abs(w / h - 16 / 9) > 0.01:
+        th = round(w * 9 / 16)
+        if th <= h:
+            y = (h - th) // 2; src = src.crop((0, y, w, y + th))
+        else:
+            tw = round(h * 16 / 9); x = (w - tw) // 2; src = src.crop((x, 0, x + tw, h))
+    small = src.resize((GAME_W // CELL, GAME_H // CELL), Image.Resampling.LANCZOS)
+    return quantize(small).resize((GAME_W, GAME_H), Image.Resampling.NEAREST)
+
+
 def pack(band: Image.Image) -> Image.Image:
     game = Image.new("RGB", (GAME_W, GAME_H))
     game.paste(band, (X0, 0))
@@ -56,8 +76,17 @@ def main() -> None:
     ap.add_argument("src")
     ap.add_argument("name")
     ap.add_argument("--top", type=float, default=0.35)
+    ap.add_argument("--full", action="store_true", help="16:9 の全面をそのままドットにする（鏡写しなし）")
     args = ap.parse_args()
     src = Image.open(ROOT / "originals" / args.src).convert("RGB")
+    if args.full:
+        full = to_full(src)
+        (ROOT / "full").mkdir(exist_ok=True)
+        (ROOT / "game").mkdir(exist_ok=True)
+        full.save(ROOT / "full" / f"{args.name}.png")
+        full.save(ROOT / "game" / f"{args.name}.webp", lossless=True, quality=100, method=6)
+        print(f"{args.name}: src={src.size} full={full.size} colors={len(full.getcolors(1 << 16) or [])}")
+        return
     band = to_band(crop_34(src, args.top))
     game = pack(band)
     (ROOT / "band").mkdir(exist_ok=True)

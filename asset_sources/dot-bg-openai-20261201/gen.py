@@ -6,9 +6,10 @@
   originals/<prompt名>_<連番>.png に無加工で保存する。記録は originals/log.jsonl に追記する。
 """
 from __future__ import annotations
-import argparse, base64, hashlib, json, os, sys, time
+import argparse, base64, hashlib, io, json, os, sys, time
 from pathlib import Path
 import requests
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parent
 API = "https://api.openai.com/v1/images"
@@ -27,7 +28,7 @@ def main() -> int:
     ap.add_argument("--size", default="1024x1536")
     ap.add_argument("--quality", default="high")
     ap.add_argument("--n", type=int, default=1)
-    ap.add_argument("--edit", action="append", default=[], help="編集の元画像（同じ構図の差分を作るときだけ）")
+    ap.add_argument("--edit", action="append", default=[], help="参考画像（元の16:9の背景など）。渡すと images/edits で描き直す")
     ap.add_argument("--tag", default="")
     ap.add_argument("--style", default="_style", help="共通の画風の文（prompts/<名>.txt）。スクリーンの中身は _style_screen")
     args = ap.parse_args()
@@ -36,7 +37,11 @@ def main() -> int:
     headers = {"Authorization": f"Bearer {key}"}
     t0 = time.time()
     if args.edit:
-        files = [("image[]", (Path(p).name, open(p, "rb"), "image/png")) for p in args.edit]
+        files = []
+        for src in args.edit:
+            buf = io.BytesIO()
+            Image.open(src).convert("RGB").save(buf, "PNG")  # webp の参考画像も PNG にして渡す
+            files.append(("image[]", (Path(src).with_suffix(".png").name, buf.getvalue(), "image/png")))
         data = {"model": args.model, "prompt": prompt, "size": args.size, "quality": args.quality, "n": str(args.n)}
         r = requests.post(f"{API}/edits", headers=headers, data=data, files=files, timeout=600)
     else:
@@ -48,7 +53,7 @@ def main() -> int:
     out_dir = ROOT / "originals"
     out_dir.mkdir(exist_ok=True)
     stem = f"{args.name}{('_' + args.tag) if args.tag else ''}"
-    existing = sorted(out_dir.glob(f"{stem}_*.png"))
+    existing = sorted(out_dir.glob(f"{stem}_[0-9][0-9].png"))
     start = len(existing) + 1
     saved = []
     for i, item in enumerate(r.json()["data"]):
@@ -57,7 +62,7 @@ def main() -> int:
         dest.write_bytes(raw)
         saved.append(dest)
         rec = {"file": dest.name, "sha256": hashlib.sha256(raw).hexdigest(), "model": args.model, "size": args.size,
-               "quality": args.quality, "prompt_file": f"prompts/{args.name}.txt", "style_file": f"prompts/{args.style}.txt", "edit_from": [Path(p).name for p in args.edit],
+               "quality": args.quality, "prompt_file": f"prompts/{args.name}.txt", "style_file": f"prompts/{args.style}.txt", "edit_from": [os.path.relpath(Path(p).resolve(), ROOT.parent.parent) for p in args.edit],
                "prompt": prompt, "revised_prompt": item.get("revised_prompt"), "seconds": round(time.time() - t0, 1)}
         with open(out_dir / "log.jsonl", "a", encoding="utf-8") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")

@@ -259,7 +259,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-chip[disabled] { opacity: 0.45; }
 
 /* 輪の十字キーと丸ボタン（画像生成で作った面。原画とプロンプトは asset_sources/ui/portrait-stage-20261127/） */
-.vt-dpad { position: absolute; left: calc(0.9 * var(--u)); top: var(--pad-top); width: var(--ring); height: var(--ring); border-radius: 50%; overflow: hidden; background: url("../img/ui/vertical/pad-ring.webp") center / 100% 100% no-repeat; box-shadow: 0 calc(1.2 * var(--u)) calc(2.6 * var(--u)) #000a, 0 0 calc(2.4 * var(--u)) color-mix(in srgb, var(--acc) 18%, transparent); transition: opacity 0.25s; }
+.vt-dpad { position: absolute; left: calc(2.2 * var(--u)); top: var(--pad-top); width: var(--ring); height: var(--ring); border-radius: 50%; overflow: hidden; background: url("../img/ui/vertical/pad-ring.webp") center / 100% 100% no-repeat; box-shadow: 0 calc(1.2 * var(--u)) calc(2.6 * var(--u)) #000a, 0 0 calc(2.4 * var(--u)) color-mix(in srgb, var(--acc) 18%, transparent); transition: opacity 0.25s; }
 .vt-dpad.idle { opacity: 0.5; }
 .vt-dp { position: absolute; inset: 0; color: #ffffff4d; transition: background 0.12s; }
 .vt-dp-up { clip-path: polygon(50% 50%, 1% 0, 99% 0); } .vt-dp-down { clip-path: polygon(50% 50%, 1% 100%, 99% 100%); }
@@ -274,7 +274,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-dp.live { color: #fff; } .vt-dp.live .vt-tri { filter: drop-shadow(0 0 calc(0.5 * var(--u)) var(--acc)); }
 .vt-dp:not(.live) { pointer-events: none; }
 .vt-dp:active { background: color-mix(in srgb, var(--acc) 34%, transparent); }
-.vt-a { position: absolute; right: calc(1.3 * var(--u)); top: calc(var(--pad-top) + (var(--ring) - var(--a)) / 2); width: var(--a); height: var(--a); border-radius: 50%; display: grid; place-items: center;
+.vt-a { position: absolute; right: calc(2.6 * var(--u)); top: calc(var(--pad-top) + (var(--ring) - var(--a)) / 2); width: var(--a); height: var(--a); border-radius: 50%; display: grid; place-items: center;
   background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--acc) 34%, transparent) 0%, color-mix(in srgb, var(--acc) 10%, transparent) 46%, transparent 66%), url("../img/ui/vertical/pad-button.webp") center / 100% 100% no-repeat;
   box-shadow: 0 0 calc(3.4 * var(--u)) color-mix(in srgb, var(--acc) 42%, transparent), 0 calc(1.4 * var(--u)) calc(2.6 * var(--u)) #000b; transition: transform 0.1s; touch-action: manipulation; }
 .vt-a[hidden] { display: none; }
