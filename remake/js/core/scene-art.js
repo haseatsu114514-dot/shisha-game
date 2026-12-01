@@ -3,6 +3,7 @@ import { DB, img } from "./data.js";
 import { state } from "./state.js";
 import { on } from "./bus.js";
 import { TOURNAMENT_VENUE_BG } from "./tournament-venues.js";
+import { imgFileUrl } from "./img-file.js";
 
 const tournamentRigs = positions => positions.map(([x, y, h]) => ({
   file: "shisha_c_station.png", x, y, h, ratio: 424 / 768,
@@ -67,6 +68,68 @@ export const SCENE_PROPS = {
 };
 
 const sceneFile = (url) => String(url || "").split(/[?#]/)[0].split("/").pop().replace(/\.webp$/, ".png");
+
+// 路地裏シネマ（#4484・BGU11）: ドット絵の客席は、正面から見た館の「スクリーンを切り抜いた（何も映っていない）」絵。
+// 上映中の映画の場面（img/cinema/screens/<作品>_<n>.webp・横長のドット絵）をスクリーンの四角へ重ね、場面を切り替えながら流す。
+// 作品は背景の名前で決まる（bg_rojiura_cinema＝サメ、_space＝宇宙、_monster＝怪獣、_detective＝探偵）。客席の絵は4つとも同じ。
+// 従来の描き込み絵（ドット絵を切った時）は映画を描き込んだ一枚絵なので重ねない。
+export const CINEMA_SCREEN = Object.freeze({ x: 420, y: 112, width: 446, height: 234 }); // 1280×720 の座標（客席の絵のスクリーンの内側）
+export const CINEMA_FILMS = Object.freeze({ shark: 3, space: 3, monster: 3, detective: 3 }); // 作品ごとの場面の数
+const CINEMA_SCENE_SECONDS = 7; // 1場面を映す長さ
+const CINEMA_FADE_SECONDS = 0.8; // 次の場面へ移る重なり
+export function cinemaFilm(url) {
+  if (!/\/backgrounds\/dot\//.test(String(url || ""))) return null;
+  const match = /^bg_rojiura_cinema(?:_([a-z]+))?\.png$/.exec(sceneFile(url));
+  if (!match) return null;
+  const film = match[1] || "shark";
+  return CINEMA_FILMS[film] ? film : null;
+}
+const cinemaScenes = (film) => Array.from({ length: CINEMA_FILMS[film] }, (_, i) => imgFileUrl(`cinema/screens/${film}_${i + 1}.webp`));
+
+/** スクリーンに映画の場面を重ねる。場面は SVG のアニメーションで切り替える（縦画面が写す複製でも同じに動く）。動きを減らす設定では1場面目だけ。 */
+function appendCinemaScreen(svg, film) {
+  const ns = svg.namespaceURI;
+  const { x, y, width, height } = CINEMA_SCREEN;
+  const make = (tag, attrs) => {
+    const node = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    return node;
+  };
+  const still = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+  const scenes = cinemaScenes(film);
+  const group = make("g", { class: "cinema-screen", "data-film": film });
+  const total = scenes.length * CINEMA_SCENE_SECONDS;
+  scenes.forEach((src, index) => {
+    if (still && index > 0) return;
+    const frame = make("image", { href: src, x, y, width, height, preserveAspectRatio: "xMidYMid slice" });
+    // 1場面目はいつも下に敷いておき、2場面目以降をその上へ順にフェードで重ねる。最後の場面が消えると1場面目に戻る
+    if (!still && index > 0) {
+      const t = (s) => (s / total).toFixed(4);
+      const start = index * CINEMA_SCENE_SECONDS;
+      const last = index === scenes.length - 1;
+      const times = last
+        ? [0, t(start - CINEMA_FADE_SECONDS), t(start), t(total - CINEMA_FADE_SECONDS), 1]
+        : [0, t(start - CINEMA_FADE_SECONDS), t(start), t(start + CINEMA_SCENE_SECONDS), t(start + CINEMA_SCENE_SECONDS + 0.01), 1];
+      const values = last ? [0, 0, 1, 1, 0] : [0, 0, 1, 1, 0, 0];
+      frame.setAttribute("opacity", "0");
+      frame.append(make("animate", { attributeName: "opacity", dur: `${total}s`, repeatCount: "indefinite", keyTimes: times.join(";"), values: values.join(";") }));
+    }
+    group.append(frame);
+  });
+  // 映写機の光のゆらぎ（ごく薄い明滅）と、スクリーンの縁が少し暗い映り方
+  const defs = make("defs", {});
+  const edge = make("radialGradient", { id: "cinema-screen-edge", cx: "50%", cy: "50%", r: "72%" });
+  edge.append(make("stop", { offset: "60%", "stop-color": "#000", "stop-opacity": 0 }), make("stop", { offset: "100%", "stop-color": "#000", "stop-opacity": 0.32 }));
+  defs.append(edge);
+  group.prepend(defs);
+  group.append(make("rect", { x, y, width, height, fill: "url(#cinema-screen-edge)" }));
+  if (!still) {
+    const flicker = make("rect", { x, y, width, height, fill: "#fff8e8", opacity: 0 });
+    flicker.append(make("animate", { attributeName: "opacity", dur: "1.3s", repeatCount: "indefinite", values: "0;0.045;0.01;0.03;0;0.02;0" }));
+    group.append(flicker);
+  }
+  svg.append(group);
+}
 // homeRigs:false は制作画面用。作業中は大会用の台だけを見せ、所持品の台を背景に置かない（#873）。
 // 自室に置くのは、いちばん後に手に入れた1台だけ（全台横断。オーナー指示 2026-11-18）。
 // state.owned の並びが入手順なので、最後尾に近い所持品ほど新しい。絵が目録に無い台は数えない。
@@ -86,7 +149,8 @@ function propsFor(url, { homeRigs = true } = {}) {
 }
 export function sceneArtUrls(url, options) {
   if (!url) return [];
-  return [...new Set([url, ...propsFor(url, options).map((p) => img(`ui/scene_props/${p.file}`))])];
+  const film = cinemaFilm(url);
+  return [...new Set([url, ...propsFor(url, options).map((p) => img(`ui/scene_props/${p.file}`)), ...(film ? cinemaScenes(film) : [])])];
 }
 
 /** 背景と台を一枚としてcoverする。横長のマッププレビューも同じ切り取りになる。 */
@@ -106,7 +170,8 @@ export function renderSceneArt(host, url, { homeRigs = true } = {}) {
   // 針や炭が動くたびに毎フレーム重くなる（CRN・穴あけの重さ）。
   if (url) host.dataset.sceneBg = sceneFile(url);
   const props = propsFor(url, { homeRigs });
-  if (!props.length) return;
+  const film = cinemaFilm(url);
+  if (!props.length && !film) return;
   const file = sceneFile(url);
   host.dataset.sceneBg = file;
   host.style.backgroundImage = "none";
@@ -123,6 +188,7 @@ export function renderSceneArt(host, url, { homeRigs = true } = {}) {
     return node;
   };
   picture(url, 0, 0, 1280, 720);
+  if (film) appendCinemaScreen(svg, film);
   // 自室の所持品の影は、平らな楕円だと「貼った」感じが強いので、中心が濃く縁へ消える放射グラデにする（#3418）
   if (props.some((p) => p.owned)) {
     const defs = document.createElementNS(ns, "defs");
