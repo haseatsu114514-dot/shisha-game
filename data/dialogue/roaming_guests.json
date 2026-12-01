@@ -6128,15 +6128,11 @@
           "inner": "斧の柄のささくれ。先週、ブル三本出した日"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "斧投げ、続けてるんですね"
-        },
-        {
-          "speaker": "hiyori",
-          "face": "smile",
-          "text": "頭が静かになるから。……勝負の前の日に投げると、いいよ",
-          "inner": "誘ってるみたいになった。いや、誘ってる？"
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_hiyori_real_self_known",
+          "next_true": "axe_known",
+          "next_false": "axe_unknown"
         },
         {
           "speaker": "hajime",
@@ -6148,7 +6144,35 @@
           "face": "normal",
           "text": "そう。……じゃあ、終わったあとね。勝っても、負けても"
         }
-      ]
+      ],
+      "branches": {
+        "axe_known": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "斧投げ、続けてるんですね"
+          },
+          {
+            "speaker": "hiyori",
+            "face": "smile",
+            "text": "頭が静かになるから。……勝負の前の日に投げると、いいよ",
+            "inner": "誘ってるみたいになった。いや、誘ってる？"
+          }
+        ],
+        "axe_unknown": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "趣味のけがですか"
+          },
+          {
+            "speaker": "hiyori",
+            "face": "smile",
+            "text": "……そんなところ。頭が静かになるの。勝負の前の日にやると、いいよ",
+            "inner": "何の趣味かは、まだ内緒。……誘ってるみたいになった。いや、誘ってる？"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "roam_hiyori_c",

@@ -141,10 +141,20 @@ function dubai(lovers = ["minto"], pick = "minto", extra = {}) {
   for (const id of ["roam_hiyori_first", "roam_hiyori_a", "roam_hiyori_b", "roam_hiyori_c"]) {
     const scene = roam[id];
     assert(scene?.lines?.length >= 6, id);
-    assert(scene.lines.every(line => !line.type), `${id}: 報酬・分岐を持たない`);
+    // 報酬は持たない。分岐は roam_hiyori_b の「斧投げを知っているか」だけ（#4440 §B #8 案A。axe_reveal を選ばなかった保存）
+    const axeBranch = line => id === "roam_hiyori_b" && line.type === "condition" && line.condition_type === "flag"
+      && line.flag === "_hiyori_real_self_known" && line.next_true === "axe_known" && line.next_false === "axe_unknown";
+    assert(scene.lines.every(line => !line.type || axeBranch(line)), `${id}: 報酬・分岐を持たない`);
+    assert(Object.values(scene.branches || {}).flat().every(line => !line.type), `${id}: 分岐の中にも報酬・条件を持たない`);
     assert(scene.lines.some(line => line.speaker === "hiyori" && line.inner), `${id}: ひよりの本心がある`);
     assert.doesNotMatch(scene.lines.map(line => line.text).join(""), /店員|店主|マスター/, `${id}: どの店でも合うよう店の人に触れない`);
   }
+  // 斧投げを知らない保存では、はじめが斧を知っている前提で話さない（合流後の2行は両方で共通）
+  const axe = roam.roam_hiyori_b;
+  assert.equal(axe.lines.filter(line => line.type === "condition").length, 1);
+  assert.match(axe.branches.axe_known.map(line => line.text).join(""), /斧投げ、続けてるんですね/);
+  assert(axe.branches.axe_unknown.length >= 2);
+  assert.doesNotMatch(axe.branches.axe_unknown.filter(line => line.speaker === "hajime").map(line => line.text).join(""), /斧/);
   globalThis.document ??= { addEventListener() {}, querySelector() { return null; } };
   globalThis.window ??= {};
   const { ROAMERS } = await import("../js/daily/roamers.js");
