@@ -480,6 +480,23 @@ export async function smokeWipe(mid, { color = "light", titleEntry = false } = {
   }
 }
 
+/** タイトルの NEW GAME 専用。縦画面の表層も覆えるよう body に置き、短く暗転してから開く。 */
+export async function titleStartFade(mid) {
+  if (reducedMotion()) { mid?.(); return; }
+  const veil = el("div.title-start-fade", { "aria-hidden": "true" });
+  document.body.append(veil);
+  try {
+    await veil.animate([{ opacity: 0 }, { opacity: 1 }],
+      { duration: 200, easing: "cubic-bezier(.55,0,.85,.35)", fill: "forwards" }).finished.catch(() => {});
+    mid?.(); // 本編の会話完了は待たず、次の画面を描き始めたら幕を開ける。
+    await nextFrame(); await nextFrame();
+    await veil.animate([{ opacity: 1 }, { opacity: 0 }],
+      { duration: 220, easing: "cubic-bezier(.16,1,.3,1)", fill: "forwards" }).finished.catch(() => {});
+  } finally {
+    veil.remove();
+  }
+}
+
 export async function fadeBlack(mid, ms = 500) {
   const w = layers.wipe;
   w.dataset.color = "black";
