@@ -99,11 +99,12 @@ await suite("shisha-diagram", async check => {
       assert.equal(await count(page), 1, "single diagram instance");
     }
 
-    // 凡例：ホース段階では①〜③がdone、④がactive
-    const legend = await page.evaluate(() => [...document.querySelectorAll(".sd-step")]
-      .map(li => ({ done: li.classList.contains("done"), active: li.classList.contains("active") })));
-    assert.deepEqual(legend.map(l => l.done), [true, true, true, false]);
-    assert.deepEqual(legend.map(l => l.active), [false, false, false, true]);
+    // 煙の道筋と部位名はホワイトボードの絵に書き込んである（①〜④の凡例は出さない）
+    const art = await page.evaluate(() => {
+      const img = document.querySelector(".sd-diagram .sd-photo");
+      return { ok: !!img && img.naturalWidth > 0 && img.getClientRects().length > 0 };
+    });
+    assert(art.ok, "whiteboard art is visible at the hose step");
 
     // 図は会話枠(.vn-box)に重ならない位置・大きさ
     const geo = await page.evaluate(() => {
@@ -157,33 +158,38 @@ await suite("shisha-diagram", async check => {
     await page.waitForFunction(() => document.querySelector(".sd-diagram")?.dataset.step === "smoke");
     const r = await page.evaluate(() => {
       const d = document.querySelector(".sd-diagram");
-      const dot = d.querySelector(".sd-smoke-dot");
-      return { still: d.classList.contains("sd-still"), anim: getComputedStyle(dot).animationName };
+      return { still: d.classList.contains("sd-still"), anim: getComputedStyle(d).animationName };
     });
     assert(r.still, "reduced motion uses the still diagram");
     assert.equal(r.anim, "none", "no animation under reduced motion");
     assert.equal(await stepOf(page), "smoke", "step still advances when motion is reduced");
   }, { reducedMotion: "reduce" });
 
-  // 部位ラベル（炭・フレーバー・ステム・水・ホース）が初見でも分かるよう常に出ている
+  // 部位名（炭・フレーバー・ステム・水・ホース）はホワイトボードの絵に書き、読み上げ用にも残す
   await check("part-labels", async page => {
     await selectScene(page);
     await advanceTo(page, stepText.show);
     await page.waitForFunction(() => document.querySelector(".sd-diagram")?.dataset.step === "show");
-    const tags = await page.evaluate(() =>
-      [...document.querySelectorAll(".sd-diagram .sd-tag")].map(t => t.textContent.trim()));
-    for (const label of ["炭", "フレーバー", "ステム", "水", "ホース"]) {
-      assert(tags.includes(label), `part label present: ${label}`);
-    }
-    // ラベルは図カード（.sd-art）の枠内に収まり、切れていない
-    const fits = await page.evaluate(() => {
+    const info = await page.evaluate(() => {
+      const img = document.querySelector(".sd-diagram .sd-photo");
+      const tags = [...document.querySelectorAll(".sd-diagram .sd-tag")].map(t => t.textContent.trim());
+      const alt = (img?.getAttribute("alt") || "") + " " + (document.querySelector(".sd-diagram")?.getAttribute("aria-label") || "");
       const art = document.querySelector(".sd-art").getBoundingClientRect();
-      return [...document.querySelectorAll(".sd-diagram .sd-tag")].every(t => {
-        const b = t.getBoundingClientRect();
-        return b.left >= art.left - 1 && b.right <= art.right + 1;
-      });
+      const photo = img.getBoundingClientRect();
+      return {
+        tags,
+        alt,
+        visible: !!img && img.naturalWidth > 0 && photo.width > 0,
+        fits: photo.left >= art.left - 1 && photo.right <= art.right + 1
+          && photo.top >= art.top - 1 && photo.bottom <= art.bottom + 1,
+      };
     });
-    assert(fits, "part labels stay within the diagram art box");
+    for (const label of ["炭", "フレーバー", "ステム", "水", "ホース"]) {
+      assert(info.tags.includes(label), `part label present: ${label}`);
+      assert(info.alt.includes(label), `part name in alt/aria: ${label}`);
+    }
+    assert(info.visible, "whiteboard photo is visible");
+    assert(info.fits, "whiteboard photo stays within the diagram art box");
   });
 
   // スマホ縦（390x844）：図が台詞枠・名前欄と重ならず、ステージ内に収まる
