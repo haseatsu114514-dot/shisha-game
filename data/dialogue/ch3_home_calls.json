@@ -1012,6 +1012,16 @@
           "text": "……今、隣の席に人が来ました"
         },
         {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……煙が、そわそわした黄色です。待ち合わせの人だと思います"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（……電話の向こうの客席が、見えた気がした）"
+        },
+        {
           "speaker": "hajime",
           "face": "normal",
           "text": "ちょっと、電話を切った方がいい？"
