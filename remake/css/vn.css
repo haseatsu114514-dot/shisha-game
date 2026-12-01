@@ -302,9 +302,10 @@ body:is(.reduce-shake, .vn-skip) .tx-shiver { animation: none; }
   letter-spacing: 0.04em;
   text-align: center;
   white-space: pre-line; /* 状況と問いの間の改行（engine.js が入れる） */
-  color: #f4eeff;
-  background: rgba(10, 8, 16, 0.78);
-  border-left: 3px solid var(--gold);
+  color: #ffe2a6; /* 台詞ではなく要約だと分かる金の字と枠（縦画面の見出しと同じ色） */
+  background: rgba(10, 8, 16, 0.82);
+  border: 1px solid rgba(255, 226, 166, 0.4);
+  border-left: 3px solid #ffe2a6;
   border-radius: 4px;
   text-shadow: 0 1px 2px #000;
   animation: choice-in 0.22s var(--ease-out) backwards;
