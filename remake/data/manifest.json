@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-11-27 22:45 UTC",
+ "generated": "2026-11-29 11:57 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -546,6 +546,8 @@
   "bg_kannon_day.png",
   "bg_kannon_night.png",
   "bg_kannon_overcast_day.png",
+  "bg_kannon_rain_day.png",
+  "bg_kannon_rain_night.png",
   "bg_kemurikusa_outside_night.png",
   "bg_longlong_shop.png",
   "bg_mukai_attic.png",
@@ -2959,6 +2961,8 @@
   "backgrounds/bg_kannon_day.png",
   "backgrounds/bg_kannon_night.png",
   "backgrounds/bg_kannon_overcast_day.png",
+  "backgrounds/bg_kannon_rain_day.png",
+  "backgrounds/bg_kannon_rain_night.png",
   "backgrounds/bg_kemurikusa_outside_night.png",
   "backgrounds/bg_longlong_shop.png",
   "backgrounds/bg_mukai_attic.png",
@@ -3945,7 +3949,33 @@
   "cgs/cg_purikura_solo_morisugi.png",
   "cgs/cg_purikura_solo_yubiheart.png",
   "cgs/cg_purikura_tsumugi_lover_kata.png",
-  "cgs/cg_purikura_tsumugi_lover_te.png"
+  "cgs/cg_purikura_tsumugi_lover_te.png",
+  "sprites/character_variants/new/ageha/chr_ageha_swim_normal.png",
+  "sprites/character_variants/new/ageha/chr_ageha_swim_smile.png",
+  "sprites/character_variants/new/ageha/chr_ageha_swim_surprise.png",
+  "sprites/character_variants/new/hiyori/chr_hiyori_swim_normal.png",
+  "sprites/character_variants/new/hiyori/chr_hiyori_swim_sad.png",
+  "sprites/character_variants/new/hiyori/chr_hiyori_swim_serious.png",
+  "sprites/character_variants/new/hiyori/chr_hiyori_swim_smile.png",
+  "sprites/character_variants/new/hiyori/chr_hiyori_swim_surprise.png",
+  "sprites/character_variants/new/mashiro/chr_mashiro_swim_normal.png",
+  "sprites/character_variants/new/mashiro/chr_mashiro_swim_sleep.png",
+  "sprites/character_variants/new/mashiro/chr_mashiro_swim_smile.png",
+  "sprites/character_variants/new/mashiro/chr_mashiro_swim_yawn.png",
+  "sprites/character_variants/new/minto/chr_minto_swim_normal.png",
+  "sprites/character_variants/new/minto/chr_minto_swim_smile.png",
+  "sprites/character_variants/new/minto/chr_minto_swim_surprise.png",
+  "sprites/character_variants/new/minto/chr_minto_swim_wink.png",
+  "sprites/character_variants/new/noor/chr_noor_swim_normal.png",
+  "sprites/character_variants/new/noor/chr_noor_swim_smile.png",
+  "sprites/character_variants/new/rio/chr_rio_swim_normal.png",
+  "sprites/character_variants/new/rio/chr_rio_swim_smug.png",
+  "sprites/character_variants/new/samechan/chr_samechan_swim_normal.png",
+  "sprites/character_variants/new/samechan/chr_samechan_swim_serious.png",
+  "sprites/character_variants/new/samechan/chr_samechan_swim_smile.png",
+  "sprites/character_variants/new/samechan/chr_samechan_swim_surprise.png",
+  "sprites/character_variants/new/tsumugi/chr_tsumugi_swim_normal.png",
+  "sprites/character_variants/new/tsumugi/chr_tsumugi_swim_smile.png"
  ],
  "limeMedia": {
   "st_adam_bless": {
@@ -4348,7 +4378,9 @@
      "sad",
      "serious",
      "smile",
-     "surprise"
+     "surprise",
+     "swim_normal",
+     "swim_smile"
     ],
     "h": 0.7242,
     "b": 0.0217,
@@ -4375,7 +4407,10 @@
      "sad",
      "serious",
      "smile",
-     "surprise"
+     "surprise",
+     "swim_normal",
+     "swim_smile",
+     "swim_surprise"
     ],
     "h": 0.8117,
     "b": 0.02,
@@ -4439,7 +4474,12 @@
      "smile",
      "student_smile",
      "surprise",
-     "tears"
+     "tears",
+     "swim_normal",
+     "swim_sad",
+     "swim_serious",
+     "swim_smile",
+     "swim_surprise"
     ],
     "h": 0.8342,
     "b": 0.0492,
@@ -4478,7 +4518,11 @@
      "sleep",
      "smile",
      "surprise",
-     "yawn"
+     "yawn",
+     "swim_normal",
+     "swim_sleep",
+     "swim_smile",
+     "swim_yawn"
     ],
     "h": 0.9,
     "b": 0.05,
@@ -4496,7 +4540,11 @@
      "ura_smile",
      "ura_smug",
      "ura_surprise",
-     "wink"
+     "wink",
+     "swim_normal",
+     "swim_smile",
+     "swim_surprise",
+     "swim_wink"
     ],
     "h": 0.9008,
     "b": 0.0492,
@@ -4568,7 +4616,11 @@
      "serious",
      "smile",
      "surprise",
-     "ventriloquism"
+     "ventriloquism",
+     "swim_normal",
+     "swim_serious",
+     "swim_smile",
+     "swim_surprise"
     ],
     "h": 0.9,
     "b": 0.05,
@@ -4798,7 +4850,9 @@
     "faces": [
      "normal",
      "smile",
-     "surprise"
+     "surprise",
+     "swim_normal",
+     "swim_smile"
     ],
     "h": 0.9,
     "b": 0.05,
@@ -4814,7 +4868,9 @@
      "shock",
      "smile",
      "smug",
-     "surprise"
+     "surprise",
+     "swim_normal",
+     "swim_smug"
     ],
     "h": 0.9,
     "b": 0.05,

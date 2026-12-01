@@ -2,14 +2,16 @@
 // 既存の .vn-loading と同じ「500ms超で文言、完了/失敗で除去」パターンだけを、
 // DOM に依存しない形で共有する。show / hide を注入するのでNodeで単体テストできる。
 
+export const LOADING_NOTICE_DELAY_MS = 500;
+
 /**
  * task を待つ間、delayMs を超えて未完了なら onShow() を一度だけ呼ぶ。
- * 解決・失敗のどちらでも、表示していれば onHide({ failed }) を呼んで必ず片付ける。onHide が Promise を返したら
- * （漫画のロード画面の読み終わり。core/ui.js の loadingNotice）、それを待ってから返す。
+ * 解決・失敗のどちらでも、表示していれば onHide({ failed }) を呼んで必ず片付ける。
+ * onHide が Promise を返したら、それを待ってから返す。
  * task の結果を返し、失敗はそのまま投げ直す（呼び出し側が復帰導線を出す）。
  * 速い読み込みではスピナーを一瞬も出さない（固定待ちは足さない）。
  */
-export async function withLoadingNotice(task, { delayMs = 500, onShow, onHide } = {}) {
+export async function withLoadingNotice(task, { delayMs = LOADING_NOTICE_DELAY_MS, onShow, onHide } = {}) {
   let shown = false, failed = false;
   const timer = setTimeout(() => { shown = true; onShow?.(); }, delayMs);
   try {

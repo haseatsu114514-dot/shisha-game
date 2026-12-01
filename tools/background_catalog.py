@@ -75,7 +75,7 @@ def parse_name(name: str) -> dict:
     time = weather = ""
     if parts and parts[-1] in TIME_WORDS:
         time = parts.pop()
-    if parts and parts[-1] == "overcast":
+    if parts and parts[-1] in ("overcast", "rain"):
         weather = parts.pop()
     if name == "bg_dubai_map.webp":
         time = "day"

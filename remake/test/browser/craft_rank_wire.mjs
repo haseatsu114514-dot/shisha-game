@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { suite, assertFits } from './support.mjs';
+import { baseURL, suite, assertFits } from './support.mjs';
 import { assertCraftProgress } from './craft_progress_assertions.mjs';
 
 const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
@@ -54,7 +54,7 @@ await suite('craft-rank-wire', async check => {
       T.bench = T.session.openBench(T.cs, { steps: CRAFT_STEPS });
       while (!T.bench.root.isConnected) await new Promise(requestAnimationFrame);
       await T.bench.ready;
-      T.session.stepPanel('heat', '炭焼き', '黒い面が消えて全面が赤くなった炭を、タップして取り上げる');
+      T.session.stepPanel('heat', '炭焼き', '取り頃の合図で縁が光った炭をタップして取り上げる');
     });
     // どの工程が今でも（いちばん長い名前でも）、残りの工程が全部見えること
     {
@@ -63,22 +63,27 @@ await suite('craft-rank-wire', async check => {
         await page.evaluate(({ step, label }) => T.session.stepPanel(step, label, label), { step, label });
         await assertHeaderControls(page, step === 'heat');
       }
-      await page.evaluate(() => T.session.stepPanel('heat', '炭焼き', '黒い面が消えて全面が赤くなった炭を、タップして取り上げる'));
+      await page.evaluate(() => T.session.stepPanel('heat', '炭焼き', '取り頃の合図で縁が光った炭をタップして取り上げる'));
     }
     assert.equal(await page.locator('body.game-ds').count(), 0);
     assert.equal(await page.locator('.craft-rank').count(), 1);
     assert.equal(await page.locator('.bench-mode').count(), 1);
     await assertFits(page, '.bench-mode');
-    // #3795: 桜井版は未計測から、完了工程の平均を表示する
+    // #4559: 採点される操作がまだ無い開始直後はランク無し（未計測）で、ゲージも出ない
     assert.equal(await page.locator('.craft-rank').getAttribute('data-grade'), 'unavailable');
+    assert.equal(await page.locator('.craft-rank-meter').isHidden(), true);
     await page.evaluate(() => { T.session.craftTest.auto = 'good'; window.heatRun = T.heat.runHeat(T.cs); });
     await page.evaluate(() => window.heatRun);
-    assert.notEqual(await page.locator('.craft-rank').getAttribute('data-grade'), 'unavailable');
+    assert.equal(await page.locator('.craft-rank').getAttribute('data-grade'), 'C');
     // Use the actual session fields and refresh path; no production score override hook.
-    for (const [grade, score, progress] of [['B', 70, '33'], ['S', 92.5, '50'], ['SS', 96, '50'], ['SSS', 97, '100'], ['B', 70, '33']]) {
+    for (const [grade, score, progress] of [['B', 70, 44], ['S', 94, 76], ['SS', 98, 95], ['SSS', 100, 100], ['B', 70, 44]]) {
       const change = await page.evaluate(score => {
-        // 全工程に同じ点を置いて、桜井版の境目（SS=95 / SSS=97）を見る
-        T.cs.heat.score = score;
+        T.cs.rankBoardNodes = 40;
+        T.cs.mix = { mint: 12 }; T.cs.masteryAtStart = { mint: 60 };
+        T.cs.foilOptIn = true;
+        T.cs.mixInfo = { regOk: true }; T.cs.waterResult = { score };
+        T.cs.pull = { score };
+        T.cs.heat = { score };
         T.cs.holes = { score };
         T.cs.pullDone = true;
         T.cs.stats = { craftQuality: score };
@@ -90,7 +95,8 @@ await suite('craft-rank-wire', async check => {
       }, score);
       assert.equal(await page.locator('.craft-rank').getAttribute('data-grade'), grade);
       assert(['enter', 'up', 'down'].includes(change));
-      assert.equal(await page.locator('.craft-rank-meter').getAttribute('aria-valuenow'), progress);
+      const meter = Number(await page.locator('.craft-rank-meter').getAttribute('aria-valuenow'));
+      assert.equal(meter, progress);
       await assertFits(page, '.craft-rank, .craft-rank-meter');
       {
         await assertFits(page, '.bench-mode');
@@ -120,11 +126,7 @@ await suite('craft-rank-wire', async check => {
       T.cs.careHistory = [{ score: 99 }, { score: 99 }];
       T.score.finalize(T.cs);
     });
-    const expected = await page.evaluate(async () => {
-      const { craftRankThresholds } = await import('./js/craft/common.js');
-      const { craftRankProgress } = await import('./js/craft/rank-hud.js');
-      return craftRankProgress(T.cs.total, craftRankThresholds(T.cs)).grade;
-    });
+    const expected = await page.evaluate(() => T.cs.rank);
     assert.equal(await page.locator('.craft-rank').getAttribute('data-grade'), expected);
     assert.equal(await page.locator('.craft-rank').getAttribute('data-provisional'), 'false');
     await page.evaluate(async () => {
@@ -164,6 +166,63 @@ await suite('craft-rank-wire', async check => {
     await page.waitForFunction(() => !document.querySelector('.craft-rank'));
   }, options);
 
+  await check('portrait-steam-hit', async page => {
+    await page.evaluate(async () => {
+      const core = await import('./js/core/state.js'); core.newGame();
+      const session = await import('./js/craft/session.js');
+      const { CRAFT_STEPS } = await import('./js/craft/practice.js');
+      const { runSteamDodge, STEAM_TUNING } = await import('./js/craft/steam.js');
+      const cs = session.newSession('rehearsal');
+      cs.holes = { score: 95 };
+      cs.heat = { score: 95, heatPower: 75 };
+      cs.steamSeconds = 90;
+      const b = session.openBench(cs, { steps: CRAFT_STEPS });
+      await b.ready;
+      window.steamCheck = { cs, penalty: STEAM_TUNING.hitPenalty };
+      void runSteamDodge(cs);
+    });
+    await page.locator('.vtc-rank-meter').waitFor();
+    const readings = await page.evaluate(() => new Promise(resolve => {
+      const source = document.querySelector('.craft-rank-meter i');
+      const portrait = document.querySelector('.vtc-rank-meter i');
+      const heart = document.querySelector('.dodge-heart');
+      const read = bar => parseFloat(bar.style.width);
+      const start = read(source);
+      let before = start;
+      let hit;
+      const observer = new MutationObserver(() => {
+        const after = read(source);
+        if (!hit && heart.classList.contains('hit')) hit = { before, after };
+        before = after;
+        if (!hit || read(portrait) !== hit.after) return;
+        observer.disconnect();
+        resolve({ start, ...hit, portrait: read(portrait), grade: document.querySelector('.vtc-rank').getAttribute('aria-label'), sourceGrade: document.querySelector('.craft-rank').dataset.grade });
+      });
+      observer.observe(source, { attributes: true, attributeFilter: ['style'] });
+      observer.observe(portrait, { attributes: true, attributeFilter: ['style'] });
+      observer.observe(heart, { attributes: true, attributeFilter: ['class'] });
+      setTimeout(() => { observer.disconnect(); resolve({ start, ...hit, portrait: read(portrait) }); }, 45000);
+    }));
+    assert(readings.before > readings.start && readings.after < readings.before, JSON.stringify(readings));
+    assert.equal(readings.after, readings.portrait);
+    assert.equal(readings.grade, '制作ランク ' + readings.sourceGrade);
+    await page.locator('[data-test="vt-craft-result"]').waitFor({ timeout: 45000 });
+    const result = await page.evaluate(async () => {
+      const { cumulativeRankScore, cumulativeRankFloors } = await import('./js/craft/cumulative-rank.js');
+      const { CRAFT_GRADES, craftRankProgress } = await import('./js/craft/rank-hud.js');
+      const { DB } = await import('./js/core/data.js');
+      const { cs, penalty } = window.steamCheck;
+      const snapshot = craftRankProgress(cumulativeRankScore(cs, DB.flavorById), cumulativeRankFloors(cs));
+      const expectedMeter = (CRAFT_GRADES.indexOf(snapshot.grade) + snapshot.progress) / 6 * 100;
+      return { expectedMeter, hits: cs.steam.hits, expected: Math.max(0, 100 - cs.steam.hits * penalty), actual: cs.steam.score,
+        progress: parseFloat(document.querySelector('.vtc-rank-meter i').style.width) };
+    });
+    assert(result.hits > 0, JSON.stringify(result));
+    assert.equal(result.actual, result.expected);
+    assert(Math.abs(result.progress - result.expectedMeter) < .001,
+      `the result card still shows the reduction to the steam contribution: ${JSON.stringify(result)}`);
+  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: new URL('?look=vertical', baseURL).href });
+
   // 大会の水入れ（機材を選ぶ工程）でも「外観を選ぶ」が「?」の手前に全文見える（#3516）
   for (const [name, options] of [
     ['tournament-setup-pc', {}],
@@ -200,6 +259,7 @@ await suite('craft-rank-wire', async check => {
       core.newGame().chapter = 5;
       const cs = session.newSession('tournament');
       cs.pull = { temp: .56 };
+      cs.heat = { score: 25 };
       window.finalCare = { cs, refreshBench: session.refreshBench };
       await session.openBench(cs, { steps: CRAFT_STEPS }).ready;
       void runCare(cs, { round: 1 });
@@ -208,10 +268,10 @@ await suite('craft-rank-wire', async check => {
     await placement.waitFor();
     const layout = await page.evaluate(() => {
       const { cs, refreshBench } = window.finalCare;
-      cs.pullDone = true;
+      cs.pullDone = true; cs.pull = { score: 85 };
       cs.stats = { craftQuality: 85 };
       refreshBench();
-      const burst = document.querySelector('.craft-rank-burst[data-grade="A"]');
+      const burst = document.querySelector('.craft-rank-burst[data-grade="C"]');
       const animation = burst.getAnimations()[0];
       // 最大表示が落ち着いたところで、実際の札との位置関係を測る。
       animation.currentTime = 600;

@@ -10,7 +10,7 @@ import { SE } from "../core/audio.js";
 import { tier01, step } from "../core/stats.js";
 import { growthPerks, growthSkill, growthFeature, growthLesson, settleGrowthPhase, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
 import { REFRESH_RADII, REFRESH_LABELS, refreshRestoresMental } from "../core/stat-step-tables.js";
-import { stepPanel, refreshBench, reactAudience, setPlayerMental, setBenchTemperature, scoreStep, waitBenchReady, explainTutorialStep, benchRoot } from "./session.js";
+import { stepPanel, refreshBench, reactAudience, setPlayerMental, setBenchTemperature, setBenchRankProgress, scoreStep, waitBenchReady, explainTutorialStep, benchRoot } from "./session.js";
 import { steamSecondsOf, steamDodgeSeconds, steamTimeLabel } from "./steam-time.js";
 import { buildDigitalClock } from "./digital-clock.js";
 import { autoSkill, resultCard, keys, popStamp } from "./common.js";
@@ -23,8 +23,8 @@ import { makingUrl } from "../core/data.js";
 import { buildMentalTrace } from "./mental.js";
 import { craftCondition } from "../core/condition.js";
 import { SLASH_ART, SLASH_RECHARGE_SECONDS, slashProfile, slashAngle, slashTouchesBullet, buildSlashFx, buildWordCutFx, buildSharkFx, sharkPulseTouchesBullet } from "./steam-slash.js";
-import { HEART_SIZE, heartHitRadius, heartTouchesBullet } from "./steam-heart.js";
-import { STEAM_STAGES, steamStageOf, steamTableFor, steamPace, pickWave, planWave, waveBullets } from "./steam-patterns.js";
+import { HEART_SIZE, heartHitRadius, heartTouchesBullet, completeBulletGraze } from "./steam-heart.js";
+import { STEAM_STAGES, steamStageOf, steamTableFor, steamPace, createWaveSequence, planWave, waveBullets, waveDriftOffset } from "./steam-patterns.js";
 import { MIND_LEVELS } from "./steam-mind.js";
 import { effectVisible, effectBadge, effectLine } from "./effect-visual.js";
 
@@ -37,6 +37,7 @@ export const DODGE_WORDS = [
   "熱、強すぎないかな", "煙、ちゃんと出るかな", "さっきの手順、大丈夫か", "吸い出しで崩したくない",
 ];
 const OBJECTS = ["coal", "orb", "orb", "smoke"];
+const GRAZE_CUE_INTERVAL = .16;
 
 // SF63: 一度に1回分を持ち、使用後8秒でリチャージ。根性は範囲と回復に効く。
 export const REFRESH_RECHARGE_SECONDS = 8;
@@ -78,7 +79,7 @@ export async function runSteamDodge(cs) {
   const effect = refreshEffect(cs);
   const tutorial = cs.mode === "tutorial";
   const eased = tutorial || cs.retryAssist;
-  // #2519: 本番と自主練・リハーサルで章に応じた弾幕を使う。
+  // 本番と自主練・リハーサルで章に応じた弾幕を使う。
   const stage = steamStageOf(cs), table = steamTableFor(stage), pace = steamPace(table, eased);
   const seconds = steamSecondsOf(cs), min = seconds / 60;
   const rainy = craftConditions(cs).rainy;
@@ -99,7 +100,9 @@ export async function runSteamDodge(cs) {
     : "";
   const panel = stepPanel("steam", "蒸らし", dodgeHelp + attackHelp, { brief: "" });
   const isCurrent = () => state === owner && benchRoot(cs) === root && panel.dataset.step === "steam";
-  const W = 784, H = 414;
+  // 縦は同じ面積の正方形を基準にする。描画・出現位置・接触判定・指の座標がこの寸法を共用する。
+  const portrait = root.ownerDocument?.documentElement.dataset.vt === "on";
+  const W = portrait ? 570 : 784, H = portrait ? 570 : 414;
   const box = el("div.dodge", { style: { width: `${W}px`, height: `${H}px` }, dataset: { test: "dodge", mental: "steady", refreshRadius: String(effect.radius), stage, table: table.id } });
   const heart = el(`div.dodge-heart${effectVisible("guts") ? ".guts-visible" : ""}`, { role: "img", "aria-label": "心。中央の白丸が当たり判定", style: { transform: `translate(${W / 2 - 14}px, ${H / 2 - 14}px)` } }, [el("span", { html: HEART_ART }), el("i.dodge-core"), effectBadge("guts", "根")]);
   const clock = buildDigitalClock("dodge-timer", { label: "蒸らしの残り時間", test: "steam-clock" });
@@ -147,22 +150,36 @@ export async function runSteamDodge(cs) {
   panel.append(steamRoot);
 
   const dur = steamDodgeSeconds(cs, seconds);
+  const random = () => rand(0, 1);
+  const nextWaveKind = createWaveSequence(table, random);
+  const firstWave = tutorial ? 4 : table.rank ? Math.min(pace.waveEvery, dur * .45) : table.waveEvery;
   const focus = craftCondition(cs).focus;
   const hitR = steamHeartRadius(focus);
   heart.style.setProperty("--heart-size", `${HEART_SIZE}px`);
   heart.style.setProperty("--hit-diameter", `${hitR * 2}px`);
   const spawnEvery = pace.spawnEvery * (1 + 0.25 * tier01("insight")) * focus;
-  let hx = W / 2, hy = H / 2, hits = 0, inv = 0, refreshes = stock, unhitTime = 0, rankTick = -1;
-  // ランクがじわじわ上がる・集中の効き目の一文（CRN10・12）はリニューアルだけ（CRN16）
+  let hx = W / 2, hy = H / 2, hits = 0, inv = 0, refreshes = stock;
+  let rankTick = 0, rankProgress = 0, rankElapsed = 0, rankScore = 100, unhitTime = 0;
+  let grazes = 0, bulletsCleared = 0;
+  const steamScore = () => clamp(100 - hits * STEAM_TUNING.hitPenalty, 0, 100);
+  const publishRank = (pulse = false) => {
+    cs.steamLive = { hits, progress: rankProgress, elapsed: rankElapsed, grazes, bulletsCleared };
+    setBenchRankProgress(cs, { step: "steam", score: rankScore, progress: rankProgress }, { pulse });
+  };
+  const recordClear = (count) => {
+    if (count === 0) return;
+    bulletsCleared += count;
+    publishRank(true);
+  };
   const renewal = renewalCraft(cs);
   let refreshesUsed = 0, refreshReadyAt = 0, slashesUsed = 0, slashReadyAt = 0;
   let wordsCut = 0, totalWordsCut = 0, maxCombo = 0, slashCooldown = SLASH_RECHARGE_SECONDS;
   let afterglowUntil = 0, afterglows = 0, sharkPulses = 0;
   const shark = hasAttackTraining(state.flags) && growthLesson(state,"M-W7");
   let warmingUp = false;
-  let running = false, precise = false, time = 0, nextSpawn = 0.8, nextWave = tutorial ? 4 : table.waveEvery;
+  let running = false, precise = false, time = 0, nextSpawn = 0.8, nextWave = firstWave;
   let peakMind = initialMind, clearSeconds = 0;
-  let warning = null, spawnCount = 0, raf = 0;
+  let warning = null, grazeCue = null, spawnCount = 0, raf = 0;
   const bullets = [], keysDown = new Set();
   const transients = [];
   const input = new AbortController();
@@ -277,7 +294,9 @@ export async function runSteamDodge(cs) {
     if (festa) cs.festaRefreshUsed = true;
     const radius = festa ? Infinity : halfLastRefresh(stock) && refreshes === 0
       ? (Number.isFinite(effect.radius) ? effect.radius : Math.hypot(W, H)) / 2 : effect.radius;
-    world.dissolve(time, clearBullets(radius));
+    const cleared = clearBullets(radius);
+    world.dissolve(time, cleared);
+    recordClear(cleared.length);
     if (effect.mentalRecovery) setPlayerMental(cs, mental.recoverStep(time, hits));
     reactAudience(cs, "good");
     const reach = Number.isFinite(radius) ? radius : Math.hypot(W, H);
@@ -318,22 +337,29 @@ export async function runSteamDodge(cs) {
     slashesUsed++; slashReadyAt = time + slashCooldown;
     slashBtn.dataset.uses = String(slashesUsed); slashBtn.dataset.direction = direction;
     slashBtn.dataset.lastCut = String(cleared.length);
-    slashFeedback.dataset.hit = String(cleared.length > 0);
+    const hit = cleared.length > 0;
+    slashFeedback.dataset.hit = String(hit);
     slashFeedback.textContent = cleared.length ? `${cleared.length}個${shark?"噛んだ":"斬った"}${pulse?"・大きく噛みついた！":after.tier > before.tier ? "・強化！" : ""}` : "空振り";
     world.dissolve(time, cleared, { echoWords: false });
-    const fx = shark?buildSharkFx(hx,hy,angle,before.reach*(pulse?LESSON_TUNING.sharkRadius:1),pulse):buildSlashFx(hx, hy, angle, before.reach, cleared.length > 0, after.tier);
-    box.append(fx); transients.push({ node: fx, until: time + .32 });
+    recordClear(cleared.length);
+    const fx = shark
+      ? buildSharkFx(hx, hy, angle, before.reach * (pulse ? LESSON_TUNING.sharkRadius : 1), pulse, hit)
+      : buildSlashFx(hx, hy, angle, before.reach, hit, after.tier);
+    box.append(fx); transients.push({ node: fx, until: time + (hit ? .48 : .32) });
     for (const b of cleared) {
       if (b.word) {
         const halves = buildWordCutFx(b, hx, hy, angle, before.reach);
         box.append(halves); transients.push({ node: halves, until: time + .5 });
       }
-      const spark = el("i.dodge-slash-impact", { "aria-hidden": "true", style: { left: `${clamp(b.x + b.w / 2, 0, W)}px`, top: `${clamp(b.y + b.h / 2, 0, H)}px` } });
-      box.append(spark); transients.push({ node: spark, until: time + .32 });
+      const impact = el("span.dodge-slash-impact", { "aria-hidden": "true",
+        dataset: { tier: String(after.tier), shark: String(shark) },
+        style: { left: `${clamp(b.x + b.w / 2, 0, W)}px`, top: `${clamp(b.y + b.h / 2, 0, H)}px` },
+      }, [el("i.slash-impact-glint")]);
+      box.append(impact); transients.push({ node: impact, until: time + .42 });
     }
     slashBtn.classList.remove("striking"); void slashBtn.offsetWidth; slashBtn.classList.add("striking");
-    if (cleared.length) SE.just();
-    SE.whoosh(); slashLabel();
+    SE.steamSlash(hit, after.tier);
+    slashLabel();
   };
   listen(slashBtn, "pointerdown", e => { e.preventDefault(); slash(); });
   listen(slashBtn, "click", e => { if (e.detail === 0) slash(); });
@@ -349,7 +375,7 @@ export async function runSteamDodge(cs) {
   ]), { actionSpace: true });
   listen(window, "keyup", (e) => keysDown.delete(direction[e.key]));
 
-  const addBullet = (type, x, y, angle, speed) => {
+  const addBullet = (type, x, y, angle, speed, drift = 0) => {
     if (bullets.length >= 90) return;
     const word = type === "word";
     const node = el(word ? "div.dodge-word" : `div.dodge-object.${type}`, word ? { text: pick(DODGE_WORDS) } : { "aria-hidden": "true", html: BULLET_ART[type] });
@@ -358,7 +384,7 @@ export async function runSteamDodge(cs) {
     const w = node.offsetWidth, h = node.offsetHeight;
     x -= w / 2; y -= h / 2;
     node.style.transform = `translate(${x}px, ${y}px)`;
-    bullets.push({ node, x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, w, h, word });
+    bullets.push({ node, x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, speed, drift, age: 0, w, h, word });
   };
   const spawn = () => {
     const side = Math.floor(rand(0, 4));
@@ -373,10 +399,14 @@ export async function runSteamDodge(cs) {
       for (let i = 0; i < count; i++) addBullet(type, x, y, angle + (i - (count - 1) / 2) * 0.24, speed);
     }
   };
-  // 波の形と安全な通り道は steam-patterns.js。横なぎは導入前と同じ順で同じ弾を出す。
   const launchWave = (plan) => {
-    for (const b of waveBullets(plan, { width: W, height: H, speed: pace.waveSpeed })) addBullet(b.type, b.x, b.y, b.angle, b.speed);
-    box.classList.remove("warning");
+    if (plan.launched === 0) box.classList.remove("warning");
+    let shot = plan.shots[plan.launched];
+    while (shot && time >= plan.due + (shot.delay ?? 0)) {
+      addBullet(shot.type, shot.x, shot.y, shot.angle, shot.speed, shot.drift);
+      shot = plan.shots[++plan.launched];
+    }
+    if (!shot) warning = null;
   };
 
   const moveInput = (dt) => {
@@ -442,8 +472,9 @@ export async function runSteamDodge(cs) {
     await countdown();
     if (!isCurrent()) return;
     running = true; precisionBtn.disabled = false; refreshLabel(); slashLabel();
+    publishRank();
     const auto = autoSkill();
-    if (auto) { await sleep(200); hits = auto === "good" ? 0 : 4; }
+    if (auto) { await sleep(200); hits = auto === "good" ? 0 : 4; unhitTime = Math.max(0, dur - hits); }
     else await new Promise((resolve) => {
       const gameClock = createCraftClock(panel);
       let last = gameClock.now();
@@ -475,44 +506,81 @@ export async function runSteamDodge(cs) {
         moveInput(dt);
         if (time >= nextSpawn && time < dur - 0.8) { spawn(); nextSpawn = time + spawnEvery * rand(0.8, 1.15) * (1 - 0.2 * time / dur); }
         if (time >= nextWave && time < dur - 2) {
-          const random = () => rand(0, 1);
-          warning = { ...planWave(pickWave(table, random), { width: W, height: H, hx, hy, random }), due: time + pace.warn };
+          const plan = planWave(nextWaveKind(), { width: W, height: H, hx, hy, random });
+          warning = { ...plan, shots: waveBullets(plan, { width: W, height: H, speed: pace.waveSpeed }), launched: 0, due: time + pace.warn };
           box.classList.add("warning"); box.dataset.wave = warning.kind;
           box.dataset.side = typeof warning.side === "number" ? (warning.side ? "right" : "left") : warning.side;
           nextWave = time + pace.waveEvery;
         }
-        if (warning && time >= warning.due) { launchWave(warning); warning = null; }
+        if (warning && time >= warning.due) launchWave(warning);
         inv = Math.max(0, inv - dt); if (heart.classList.contains?.("shield") !== inv > 0) heart.classList.toggle("shield", inv > 0);
-        // CRN12: 雑念に当たっていない時間の分だけ、制作中のランクがじわじわ上がる（毎フレームではなく 0.25 秒ごとに知らせる）
         if (!inv) unhitTime += dt;
-        if (renewal && time - rankTick >= .25) { rankTick = time; cs.steamLive = { progress: Math.min(1, unhitTime / dur) }; refreshBench(); }
         const afterglow = time < afterglowUntil;
         setData(box, "afterglow", afterglow);
         if (box.classList.contains?.("afterglow") !== afterglow) box.classList.toggle("afterglow",afterglow);
         setData(box, "bulletSpeed", afterglow ? SKILL_TUNING.afterglowSpeed : 1);
         const bulletDt = dt * (afterglow ? SKILL_TUNING.afterglowSpeed : 1);
+        let grazedBullet, grazesThisFrame = 0;
         for (let i = bullets.length - 1; i >= 0; i--) {
-          const b = bullets[i]; b.x += b.vx * bulletDt; b.y += b.vy * bulletDt;
+          const b = bullets[i];
+          let dx = b.vx * bulletDt, dy = b.vy * bulletDt;
+          if (b.drift && bulletDt > 0) {
+            const drift = waveDriftOffset(b.drift, b.age + bulletDt) - waveDriftOffset(b.drift, b.age);
+            b.age += bulletDt;
+            dx -= b.vy / b.speed * drift;
+            dy += b.vx / b.speed * drift;
+            b.trailX = dx;
+            b.trailY = dy;
+          }
+          b.x += dx; b.y += dy;
           b.node.style.transform = `translate(${b.x}px, ${b.y}px)`;
           if (!inv && heartTouchesBullet(b, hx, hy, hitR)) {
             hits++; inv = STEAM_TUNING.invulnerable;
+            // 経過時間の加算と被弾を分け、直前に見えていた位置から同じフレームで減点する。
+            rankTick = time;
+            // 直前工程からの勢いも本採点の処理で見積もる。記録するのは実際に蒸らしを終えた時だけ。
+            rankScore = settleGrowthPhase(state, { ...cs, growthPhases: { ...cs.growthPhases } }, "steam", { score: steamScore() });
+            publishRank();
             wordsCut = 0;
             slashFeedback.textContent = "被弾。コンボが途切れた";
             slashLabel();
             setPlayerMental(cs, cs.dragonCalm ? mental.update(time, hits) : mental.hit(time, hits)); // 龍の煙(M-S7)は蒸らし中の動揺を抑える
             reactAudience(cs, "miss");
             heart.classList.remove("hit"); void heart.offsetWidth; heart.classList.add("hit");
-            SE.hit(); shake(box, 180);
+            SE.steamHit(); shake(box, 180);
             b.node.remove(); bullets.splice(i, 1); continue;
           }
-          if (b.x + b.w < -60 || b.x > W + 60 || b.y + b.h < -60 || b.y > H + 60) { b.node.remove(); bullets.splice(i, 1); }
+          if (completeBulletGraze(b, hx, hy, hitR, inv > 0)) {
+            grazedBullet = b;
+            grazesThisFrame++;
+          }
+          if ((b.x + b.w < -60 && b.vx <= 0) || (b.x > W + 60 && b.vx >= 0)
+            || (b.y + b.h < -60 && b.vy <= 0) || (b.y > H + 60 && b.vy >= 0)) {
+            b.node.remove(); bullets.splice(i, 1);
+          }
         }
+        const earnedGraze = !inv && grazesThisFrame > 0;
+        if (earnedGraze) grazes += grazesThisFrame;
+        if (earnedGraze || time - rankTick >= .25 || time >= dur) {
+          rankTick = time;
+          rankProgress = Math.min(1, unhitTime / dur);
+          rankElapsed = Math.min(1, time / dur);
+          publishRank(earnedGraze);
+        }
+        // 同じフレームの被弾を優先し、密集した弾のかすり音は一度にまとめる。
+        if (!inv && grazedBullet && time - (grazeCue?.time ?? -Infinity) >= GRAZE_CUE_INTERVAL) {
+          const dx = clamp(hx, grazedBullet.x, grazedBullet.x + grazedBullet.w) - hx;
+          const dy = clamp(hy, grazedBullet.y, grazedBullet.y + grazedBullet.h) - hy;
+          grazeCue = { time, angle: Math.atan2(dy, dx) };
+          SE.steamGraze();
+        }
+        if (portrait) box.style.setProperty("--steam-left", Math.max(0, 1 - time / dur).toFixed(3));
         clock.update(Math.max(0, Math.ceil((dur - time) * seconds / dur)));
         const level = mental.update(time, hits);
         setPlayerMental(cs, level); setData(box, "mental", level);
         if (MIND_LEVELS.indexOf(level) > MIND_LEVELS.indexOf(peakMind)) peakMind = level;
         if (level === "clear") clearSeconds += dt;
-        world.draw(time, hx, hy, bullets, warning, level);
+        world.draw(time, hx, hy, bullets, warning && time < warning.due ? warning : null, level, inv ? null : grazeCue);
         for (let i = transients.length - 1; i >= 0; i--) {
           if (time >= transients[i].until) { transients[i].node.remove(); transients.splice(i, 1); }
         }
@@ -530,7 +598,8 @@ export async function runSteamDodge(cs) {
     });
   } finally {
     running = false; precisionBtn.disabled = true; cancelAnimationFrame(raf); raf = 0;
-    if (!cs.steam) delete cs.steamLive; /* 途中で抜けた時は、じわじわ上がった分を残さない */ unkey(); input.abort(); resetPad(); clearBullets(); refreshLabel(); slashLabel();
+    delete cs.steamLive;
+    unkey(); input.abort(); resetPad(); clearBullets(); refreshLabel(); slashLabel();
     transients.forEach(({ node }) => node.remove());
     world.draw(time + 1, hx, hy);
     heart.classList.remove("shield"); box.classList.remove("warning");
@@ -541,13 +610,13 @@ export async function runSteamDodge(cs) {
     }
   }
   if (!isCurrent()) return;
-  const score = clamp(100 - hits * STEAM_TUNING.hitPenalty, 0, 100);
+  const score = steamScore();
   clock.update(0);
   const temp = temperatureAfterSteam(cs, seconds, heatJitter);
   renderTemperature(temp);
   // 舞台・難度表・心の経過はこの実行のローカル値だけ。保存される制作結果には加えない。
-  delete cs.steamLive; // 終えた蒸らしは進み具合の1つ分として数える（score.js の climbingCraftScore）
-  cs.steam = { min, seconds, temp, hits, score, refreshesUsed, slashesUsed, wordsCut: totalWordsCut, combo: wordsCut, maxCombo, afterglows, sharkPulses, warmingFactor: steamClimate(cs.environment).transfer };
+  cs.steam = { min, seconds, temp, hits, score, unhitFraction: Math.min(1, unhitTime / dur), grazes, bulletsCleared,
+    refreshesUsed, slashesUsed, wordsCut: totalWordsCut, combo: wordsCut, maxCombo, afterglows, sharkPulses, warmingFactor: steamClimate(cs.environment).transfer };
   settleGrowthPhase(state, cs, "steam", cs.steam, hits === 0);
   scoreStep(cs, "steam", cs.steam.score, "蒸らし");
   refreshBench();
@@ -566,7 +635,7 @@ export async function runSteamDodge(cs) {
       effectLine("insight", "察", "洞察で雑念が少し減っていた"),
       hits === 0 ? "呼吸が整った。吸い出しも落ち着いて取りかかれそう" : "気が少し急いている。吸い出しは手元をよく見よう",
       clearSeconds >= 2 ? "途中から雑念が遠のいて、無心で待てた" : peakMind === "shaken" && STEAM_STAGES[stage].pressure >= .15 ? "舞台の大きさに、心が呑まれかけた" : "",
-      "蒸らしで入った熱を、吸い出しで適温へ整える",
+      "吸い出しで熱を整える。温度計は緑で合格、虹が理想",
       min >= 8 ? "じっくり待った分、熱が入り、吸い出しに余裕ができる" : min <= 3 ? "早めの立ち上げ。温度合わせは忙しくなる" : "香りの輪郭を残した。吸い出しでしっかり熱を入れよう",
     ],
   });

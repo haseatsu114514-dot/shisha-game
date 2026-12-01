@@ -102,7 +102,7 @@ for (const part of ["shisha", "care1", "care2"]) {
   delete cs.pull.inZone;
   assert.match(improvementOf(cs), repeat, "An in-band legacy temperature also rules out a thermal correction");
 }
-for (const [part, expected] of [["holes", /針が目印に重なったところ/], ["heat", /炭の全面/]]) {
+for (const [part, expected] of [["holes", /針が目印に重なったところ/], ["heat", /炭の縁が光る/]]) {
   const cs = cup(); cs.parts[part] = 10;
   assert.match(improvementOf(cs), expected, "Known holes/heat practice stays actionable");
 }

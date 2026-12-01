@@ -121,7 +121,7 @@ await suite("craft-version", async (check) => {
     await page.evaluate(() => window.tutorialRun);
     assert.equal(await page.evaluate(() => window.__remake.state.flags._tutorial_done), true);
     const s = await seen(page);
-    assert.equal(s.grades[0], "unavailable");
+    assert.equal(s.grades[0], "unavailable", "#4559: 最初の採点まではランク無し（未計測）");
     assert(s.grades.some(grade => grade !== "unavailable"));
     assert.equal(s.attack, false);
     assert.deepEqual(s.attackResults, [], "レッスンに攻めの帯は出さない");
@@ -131,7 +131,7 @@ await suite("craft-version", async (check) => {
 
   await check("sakurai-holes-before-renewal", async (page) => {
     assert.equal(await page.locator(".bench").getAttribute("data-craft-version"), "sakurai");
-    assert.match(await rankText(page), /未計測/, "桜井版の暫定ランクは、はじめ「—」（工程を終えた平均）");
+    assert.match(await rankText(page), /制作ランクは未計測/, "桜井版は採点した操作まで未計測");
     await page.locator(t("hole-start")).click();
     await page.locator(t("hole-punch")).waitFor();
     // リニューアル前の「次のリングへ」「穴あけを終えて結果へ」のボタンがあり、はじめは押せない
@@ -144,7 +144,7 @@ await suite("craft-version", async (check) => {
 
   await check("renewal-holes", async (page) => {
     assert.equal(await page.locator(".bench").getAttribute("data-craft-version"), "renewal");
-    assert.match(await rankText(page), /制作ランク D/, "リニューアルの暫定ランクは、はじめD");
+    assert.match(await rankText(page), /制作ランクは未計測/, "リニューアルも採点した操作まで未計測");
     await page.locator(t("hole-start")).click();
     await page.locator(t("hole-punch")).waitFor();
     assert.equal(await page.locator(t("hole-next")).count(), 0, "リングが埋まると自動で次へ進む（ボタンは無い）");

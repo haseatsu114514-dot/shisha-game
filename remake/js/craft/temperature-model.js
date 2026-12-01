@@ -4,8 +4,10 @@ import { leafDamageRatio, LEAF_DAMAGE } from "./flavor-life.js";
 import { coalWarmth } from "./coals.js";
 
 // 基準帯は互換用の読み取り専用定数。一台の配合で上書きしない。
-/** 本番の緑（適温）・虹（最適）の帯の幅の倍率。IDEAL・OPTIMAL は写し先の基準（中心.54±.12／±.05）のまま。 */
+/** 本番の適温帯と採点の最適温帯にかかる幅の倍率。IDEAL・OPTIMAL は温度計を写すための基準。 */
 export const BAND_TIGHTNESS = 0.7;
+const SERVING_HEAT_SHIFT = .055;
+const GREEN_RESERVE = .36;
 export const IDEAL = Object.freeze([0.42, 0.66]);
 export const OPTIMAL = Object.freeze([0.49, 0.59]);
 export const DANGER_TEMP = 0.90;
@@ -83,28 +85,38 @@ function computeBands(cs, entries, damage, flavorById) {
     * (EQUIP_WIDTH_FACTORS.hms[cs?.equip?.hms] || 1)
     * (EQUIP_WIDTH_FACTORS.charcoal[cs?.equip?.charcoal] || 1.04);
   const totalWidthScale = makerWidth * equipWidth;
-  const center = .54 * t;
+  const center = .54 * t + SERVING_HEAT_SHIFT;
   // #1106: 葉が傷むほど適温帯を段階的に細くする。中心は動かさず、幅だけを縮める（温度計・ダイヤルで見て分かる）。
   // 試作HMD装備中は、熱が蓋全体に回る分だけこの縮みが半分になる（M-W9）。
   const damageResist = cs?.equip?.hms === PROTO_HMD_ID ? PROTO_HMD_DAMAGE_RESIST : 1;
   const damageScale = 1 - LEAF_DAMAGE.bandNarrow * damage * damageResist;
-  // 帯の締め（PST01・2026-11-20 オーナー「判定甘すぎる…虹ゲージを全体的に小さく、緑も」）: 本番は緑・虹とも 0.7 倍。
-  // レッスン（チュートリアル）は今までの幅のまま。採点（temperatureFitness）も同じ帯を使うので、温度合わせが全体に厳しくなる。
+  // 本番では適温帯と採点の最適温帯を狭める。レッスンは幅を広く取る。
   const tightness = cs?.mode === "tutorial" ? 1 : BAND_TIGHTNESS;
-  const halfIdeal = .12 * tightness * totalWidthScale * damageScale, halfOptimal = .05 * tightness * totalWidthScale * damageScale;
+  const baseHalfIdeal = .12 * tightness * totalWidthScale * damageScale;
+  const halfOptimal = .05 * tightness * totalWidthScale * damageScale;
+  // 適温を広げても危険の手前に収める。
+  const extraIdeal = Math.min(baseHalfIdeal * .18, Math.max(0, DANGER_TEMP - (center + baseHalfIdeal) - 1e-6));
+  const halfIdeal = baseHalfIdeal + extraIdeal;
   // 表情対応の葉だけをグラム比で反映。少量を足して全配合の中央狙いを消せない。
   const expressionWeight = entries.reduce((sum, [id, w]) =>
     sum + (flavorById?.[id]?.thermal_expression?.quality === "range" ? w : 0), 0);
-  // 虹（2026-11-10 オーナー「どのミックスでも、大きさは違えど虹はあるように」）: 採点の適合度が90以上になる範囲。
-  // 表情を作り分けない配合は最適温と同じ細い帯、作り分ける葉が多いほど広がり、作り分ける葉だけなら適温帯と同じ幅になる。
-  // 表示だけの帯で、採点（temperatureFitness・pullResult）は変えない。
+  // 表情を作り分ける葉が多いほど虹を広げる。
   const spread = expressionWeight >= .999 ? 1 : Math.min(1, .4 * expressionWeight / (1 - expressionWeight));
-  const halfRainbow = halfOptimal + (halfIdeal - halfOptimal) * spread;
+  // 虹と白金を適温の中央に揃え、上下に同じ幅の緑を残す。
+  const maxHalfRainbow = (halfIdeal - baseHalfIdeal * GREEN_RESERVE) / 3;
+  const halfRainbow = maxHalfRainbow * (.5 + .5 * spread);
+  const rainbow = [center - halfRainbow, center + halfRainbow];
+  const platinumWidth = 2 * halfRainbow;
+  const nearRainbow = [
+    rainbow[0] - platinumWidth,
+    rainbow[1] + platinumWidth,
+  ];
   return Object.freeze({
     t, center, selected: entries.length > 0, makerWidth, equipWidth, totalWidthScale, expressionWeight, damageScale,
     ideal: Object.freeze([center - halfIdeal, center + halfIdeal]),
     optimal: Object.freeze([center - halfOptimal, center + halfOptimal]),
-    rainbow: Object.freeze([center - halfRainbow, center + halfRainbow]),
+    rainbow: Object.freeze(rainbow),
+    nearRainbow: Object.freeze(nearRainbow),
   });
 }
 
@@ -112,6 +124,13 @@ export const isIdealTemperature = (temp, bands = temperatureBands()) => temp >= 
 export const isOptimalTemperature = (temp, bands = temperatureBands()) => temp >= bands.optimal[0] && temp <= bands.optimal[1];
 /** 温度計・背景の虹の範囲にあるか（表示用。採点は isOptimalTemperature / temperatureFitness）。 */
 export const isRainbowTemperature = (temp, bands = temperatureBands()) => temp >= bands.rainbow[0] && temp <= bands.rainbow[1];
+
+export function nearRainbowSide(temp, bands = temperatureBands()) {
+  if (temp >= DANGER_TEMP) return "";
+  if (temp >= bands.nearRainbow[0] && temp < bands.rainbow[0]) return "low";
+  if (temp > bands.rainbow[1] && temp <= bands.nearRainbow[1]) return "high";
+  return "";
+}
 
 /** 帯の全境界と中心を共有帯へ写す。危険.90以降は絶対値のまま。 */
 export function visualTemperature(at, bands = temperatureBands()) {

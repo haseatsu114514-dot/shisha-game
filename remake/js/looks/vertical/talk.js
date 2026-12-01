@@ -8,10 +8,16 @@ import { DB, portraitInfo } from "../../core/data.js";
 import { icon, mirrorBackground, textOf, cssUrl, placeOf } from "./frame.js";
 import { portraitStillUrl } from "./stills.js";
 import { FRAMES } from "../../vn/conversation-cutin.js";
-import { activeDialogueId } from "../../vn/engine.js";
+import { activeDialogueId, isActiveDialogueLine } from "../../vn/engine.js";
 
 const DEFAULT_ACC = "#c3b0ff";
 const CH1_PAKKI_DIALOGUES = new Set(["ch1_tournament_opening", "ch1_tournament_r1_end"]);
+const CH1_TOURNAMENT_WIDE_OPENERS = new Set([
+  "ch1_tournament_served",
+  "tournament_craft_1_serve",
+  "ch1_tournament_r3_end",
+  "remake_round4_end",
+]);
 const CH1_TONARI_PAIR = new Map([
   ["ch1_tsumugi_research", "tsumugi"],
   ["remake_first_brew_order", "oneesan"],
@@ -128,7 +134,7 @@ export function createTalkScene(frame) {
   }
 
   /** 会話の一枚絵。縦に作り直した絵（stills.js）があればそれを幅いっぱいに（VPT12）、無ければ横長の絵を縦の絵の場所に収め、余白はぼかした同じ絵で埋める。 */
-  function syncCg() {
+  function syncCg(wideTournamentStage) {
     const node = document.querySelector("#vn .vn-cg");
     const cs = node ? getComputedStyle(node) : null;
     const landscape = cs ? cssUrl(cs.backgroundImage) : "";
@@ -139,7 +145,8 @@ export function createTalkScene(frame) {
     const on = !!(landscape || portraitOnly) && opacity > 0.05;
     const url = portrait || landscape;
     cg.hidden = !on;
-    actors.hidden = on;
+    // 提供・調整の引き絵では、実況の名前と声を残し、台に重なる立ち絵を外す。
+    actors.hidden = on || wideTournamentStage;
     if (on && (cg.dataset.url !== url || cg.dataset.cg !== id)) {
       cg.dataset.url = url;
       cg.dataset.cg = id;
@@ -197,9 +204,12 @@ export function createTalkScene(frame) {
     const box = document.querySelector("#vn .vn-box");
     if (!box) return;
     // 上の絵: 背景と立ち絵（一枚絵の間は一枚絵だけ）
-    const url = mirrorBackground(bg, { dialogueId: activeDialogueId() });
+    const dialogueId = activeDialogueId();
+    // 提供と二回の調整の直後は、場面を開く行で舞台の四台を見せる。
+    const wideTournamentStage = CH1_TOURNAMENT_WIDE_OPENERS.has(dialogueId) && isActiveDialogueLine(0);
+    const url = mirrorBackground(bg, { dialogueId, wideTournamentStage });
     frame.setAmbient(url);
-    syncCg();
+    syncCg(wideTournamentStage);
     syncCutin();
     const speaking = layoutActors();
 

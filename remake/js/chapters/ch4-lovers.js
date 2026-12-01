@@ -45,9 +45,13 @@ export function chapterFourLoversScript(value, dialogues) {
   const here = chapterFourLoversHere(value);
   const pair = petitOpen(value, CH4_LOVERS_PETIT) ? here.slice(0, 2) : null;
   const { open, two, many, close, clashOpen, clashMeet, clashClose, invite, look } = CH4_LOVERS_SCENES;
+  // 合成元の場面に私的な場面（metadata.private_scene）があれば合成先へも引き継ぐ（名前欄の呼び名が元場面と食い違わないため）
+  const included = [open, here.length === 2 ? two : many, close,
+    ...(pair ? [clashOpen, ...pair.map(id => invite[id]), clashMeet, ...pair.map(id => look[id]), clashClose] : [])];
+  const inherited = included.some(id => dialogues[id]?.metadata?.private_scene) ? { metadata: { private_scene: true } } : {};
   return {
     pair,
-    script: { dialogue_id: CH4_LOVERS_SCENE, lines: [
+    script: { dialogue_id: CH4_LOVERS_SCENE, ...inherited, lines: [
       ...lines(open),
       { speaker: "hajime", face: "serious", text: `（${here.map(id => CH4_LOVERS_CALL[id]).join("、")}……みんな、来てくれた）` },
       ...lines(here.length === 2 ? two : many),

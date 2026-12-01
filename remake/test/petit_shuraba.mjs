@@ -104,7 +104,7 @@ for (const [id, dialogue] of Object.entries(dialogues)) {
     if (line.speaker) assert(characters.some(character => character.id === line.speaker), `${id}: speaker ${line.speaker}`);
   }
   for (const line of dialogue.lines.filter(line => line.type === "choice")) {
-    assert.equal(line.choices.length, 3, `${id}: three ways to dodge`);
+    assert.equal(line.choices.length, 2, `${id}: two responses`);
     for (const choice of line.choices) assert(dialogue.branches?.[choice.next]?.length, `${id}: branch ${choice.next}`);
   }
   for (const branch of Object.values(dialogue.branches || {})) assert(!branch.some(line => line.type === "choice"), `${id}: branches do not nest choices`);
@@ -127,7 +127,9 @@ for (const host of PETIT_CROSS_HOSTS) for (const guest of PETIT_CROSS_GUESTS.fil
   const joined = joinPetitScenes(dialogues, ["petit_cross_open", `petit_cross_host_${host}`, `petit_cross_guest_${guest}`, "petit_cross_close"]);
   assert.deepEqual(joined.lines.filter(line => line.speaker && line.speaker !== "hajime").map(line => line.speaker), [host, guest]);
   assert(joined.lines.some(line => line.type === "motion" && line.id === "gaze" && line.brief === true), "The short stare cut-in");
-  assert(joined.branches.regular && joined.branches.staff && joined.branches.wallet);
+  const options = joined.lines.find(line => line.id === "petit_cross_answer").choices;
+  assert.deepEqual(options.map(choice => choice.next), ["regular", "wallet"]);
+  assert(options.every(choice => joined.branches[choice.next]?.length));
 }
 assert.equal(joinPetitScenes(dialogues, ["petit_cross_open", "petit_cross_host_nobody"]), null);
 // よその店のみんとは私服（栞）。自分の店では営業の顔。

@@ -71,7 +71,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "宿を出ると、朝の空気はもう熱かった。"
+          "text": "宿を出ると、朝の空気はもう暑かった。"
         },
         {
           "speaker": "naru",
@@ -400,6 +400,11 @@
           "text": "はじめさんが炭を離した時、私まで息を止めてて"
         },
         {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……煙の色は、見てました。tonariの、いつもの色でした"
+        },
+        {
           "speaker": "hajime",
           "face": "smile",
           "text": "見ててくれたんだね。ありがとう"
@@ -527,7 +532,7 @@
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "聞こえた。名前、三回は分かったよ"
+          "text": "聞こえましたよ。俺の名前、三回は聞き取れました"
         },
         {
           "speaker": "ageha",

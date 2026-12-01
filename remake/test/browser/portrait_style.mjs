@@ -114,7 +114,7 @@ await suite("portrait-style", async check => {
       const manifest = await page.evaluate(async () => (await import("./js/core/data.js")).DB.manifest.portraitVariants?.new || {});
       assert.deepEqual(manifest.tsumugi.faces, [
         'baito_bow','baito_evil','baito_normal','baito_sad','baito_serious','baito_smile','baito_surprise',
-        'bow','evil','normal','sad','serious','smile','surprise',
+        'bow','evil','normal','sad','serious','smile','surprise','swim_normal','swim_smile',
       ]);
       await startScene(page);
       await page.evaluate(async () => { (await import("./js/core/state.js")).config.portraitStyle = "classic"; (await import("./js/vn/engine.js")).refreshPortraits(); });

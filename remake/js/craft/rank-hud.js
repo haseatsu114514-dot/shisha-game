@@ -44,7 +44,30 @@ function readSnapshot(input) {
     }
     return resolved.href;
   };
-  return { grade, progress: grade === null ? null : grade === "SSS" ? 1 : progress, label, wide: url("wide"), compact: url("compact") };
+  return { grade, progress: grade === null ? null : grade === "SSS" ? 1 : progress, trackAcrossGrades: value.trackAcrossGrades === true,
+    label, wide: url("wide"), compact: url("compact") };
+}
+
+function pulseRankMeter(meter) {
+  if (document.hidden || document.body.classList.contains("reduce-shake")
+    || globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  meter.animate?.([{ filter: "brightness(1.65) drop-shadow(0 0 4px #ffd184bb)" }, { filter: "none" }],
+    { duration: 290, easing: "ease-out" });
+}
+
+const mirroredMeters = new WeakMap();
+/** 縦画面と余白のランクへ、幅と一回分の光を写す。 */
+export function mirrorCraftRankMeter(meter, source) {
+  const width = source && !source.hidden ? source.firstElementChild.style.width : "";
+  if (meter.hidden !== !width) meter.hidden = !width;
+  const duration = source?.style.getPropertyValue("--rank-move-time") || "";
+  if (meter.style.getPropertyValue("--rank-move-time") !== duration) meter.style.setProperty("--rank-move-time", duration);
+  if (meter.firstElementChild.style.width !== width) meter.firstElementChild.style.width = width;
+  const gain = source?.dataset.gain;
+  const previous = mirroredMeters.get(meter);
+  if (previous && previous.source === source && previous.gain === gain) return;
+  mirroredMeters.set(meter, { source, gain });
+  if (width && gain && previous?.source === source) pulseRankMeter(meter);
 }
 
 /**
@@ -60,7 +83,7 @@ export function buildCraftRank(initial = null) {
   const root = el("div.craft-rank", { role: "group", "aria-label": "制作ランク", dataset: { test: "craft-rank" } }, [
     el("span.craft-rank-caption", { text: "RANK", "aria-hidden": "true" }), full, compact, meter, status,
   ]);
-  let current = null, disposed = false, timer = null, generation = 0;
+  let current = null, displayedWidth = 0, disposed = false, timer = null, generation = 0, gains = 0;
   const stopMotion = () => { clearTimeout(timer); timer = null; delete root.dataset.change; };
   const motion = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
   const reduced = () => motion?.matches ?? false;
@@ -80,7 +103,7 @@ export function buildCraftRank(initial = null) {
     host.append(picture);
     picture.src = art;
   };
-  const update = (input, { animate = true, announce = true } = {}) => {
+  const update = (input, { animate = true, announce = true, pulse = false } = {}) => {
     if (disposed) return false;
     const next = readSnapshot(input); // 検証を終えてからDOMを変更する。
     const before = current;
@@ -103,12 +126,30 @@ export function buildCraftRank(initial = null) {
       meter.removeAttribute("aria-valuenow");
       meter.removeAttribute("aria-valuetext");
       meter.firstElementChild.style.width = "0%";
+      displayedWidth = 0;
     } else {
-      const value = Math.round(next.progress * 100);
+      const index = CRAFT_GRADES.indexOf(next.grade);
+      // 制作中はランクをまたいでも帯が同じ方向へ動くようにする。
+      const fraction = next.trackAcrossGrades ? Math.min(1, (index + next.progress) / (CRAFT_GRADES.length - 1)) : next.progress;
+      const value = Math.round(fraction * 100);
       meter.setAttribute("aria-valuenow", String(value));
-      const nextGrade = CRAFT_GRADES[CRAFT_GRADES.indexOf(next.grade) + 1];
-      meter.setAttribute("aria-valuetext", nextGrade ? `ランク内 ${value}%、次は${nextGrade}` : "最高ランク");
-      meter.firstElementChild.style.width = `${next.progress * 100}%`;
+      const nextGrade = CRAFT_GRADES[index + 1];
+      const position = next.trackAcrossGrades ? `ランク ${next.grade}` : `ランク内 ${value}%`;
+      meter.setAttribute("aria-valuetext", nextGrade ? `${position}、次は${nextGrade}` : "最高ランク");
+      const fill = meter.firstElementChild;
+      const width = fraction * 100;
+      const delta = width - displayedWidth;
+      if (delta) {
+        // 小さな加点は刻み、炭一個ぶんなどの大きな加点は勢いを付けて伸びる。
+        const duration = delta > 0 ? Math.min(680, 130 + 58 * delta) : 190;
+        meter.style.setProperty("--rank-move-time", `${Math.round(duration)}ms`);
+        fill.style.width = `${width}%`;
+        displayedWidth = width;
+        if (pulse && delta > 0) {
+          meter.dataset.gain = String(++gains);
+          pulseRankMeter(meter);
+        }
+      }
     }
     if (rankChanged || !before || before.label !== next.label) {
       // 進捗の毎フレーム更新は読み上げない。
@@ -118,8 +159,8 @@ export function buildCraftRank(initial = null) {
       stopMotion();
       if (animate && before && next.grade && root.isConnected && !document.hidden && !reduced()) {
         const change = !before.grade ? "enter" : CRAFT_GRADES.indexOf(next.grade) > CRAFT_GRADES.indexOf(before.grade) ? "up" : "down";
-        // 頻度の低い昇降格時だけ再始動する。進捗更新では再配置しない。
-        void root.offsetWidth;
+        // 最初にランクを出す時は、まだ再始動するアニメーションがない。
+        if (before.grade) void root.offsetWidth;
         root.dataset.change = change;
         timer = setTimeout(() => { timer = null; delete root.dataset.change; }, change === "down" ? 150 : change === "enter" ? 240 : 360);
       }

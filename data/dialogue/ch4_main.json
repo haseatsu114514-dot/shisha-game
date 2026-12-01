@@ -1747,7 +1747,7 @@
         {
           "speaker": "da_silva",
           "face": "excited",
-          "text": "ナルキリ！ 甘い匂い、客席の一番奥まで来た！ 最後まで、残ってた！"
+          "text": "ナルギレ！ 甘い匂い、客席の一番奥まで来た！ 最後まで、残ってた！"
         },
         {
           "speaker": "da_silva",
@@ -2902,19 +2902,15 @@
         },
         {
           "type": "choice",
-          "id": "ch4_strategy_choice",
+          "id": "ch4_strategy_choice_pre",
           "choices": [
             {
-              "text": "桜の香りを先に届けたい",
-              "next": "sakura"
+              "text": "果実の香りで迎える",
+              "next": "ch4_strategy_menu"
             },
             {
-              "text": "桃の甘さでやわらかく迎えたい",
-              "next": "peach"
-            },
-            {
-              "text": "お茶の余韻を長く残したい",
-              "next": "tea"
+              "text": "お茶の余韻で迎える",
+              "next": "ch4_strategy_menu_b"
             }
           ]
         },
@@ -3079,6 +3075,34 @@
             "speaker": "sumi",
             "face": "thinking",
             "text": "渋みも残る。吐いたあとまで確かめろ"
+          }
+        ],
+        "ch4_strategy_menu": [
+          {
+            "type": "choice",
+            "id": "ch4_strategy_choice",
+            "choices": [
+              {
+                "text": "桜の香りを先に届けたい",
+                "next": "sakura"
+              },
+              {
+                "text": "桃の甘さでやわらかく迎えたい",
+                "next": "peach"
+              }
+            ]
+          }
+        ],
+        "ch4_strategy_menu_b": [
+          {
+            "type": "choice",
+            "id": "ch4_strategy_choice",
+            "choices": [
+              {
+                "text": "お茶の余韻を長く残したい",
+                "next": "tea"
+              }
+            ]
           }
         ]
       }
@@ -4113,7 +4137,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "ボウル、ホース、炭のトレー。日本から持ってきたものは、どれも少しずつ傷がある。"
+          "text": "ボウル、ホース、炭のトレイ。日本から持ってきたものは、どれも少しずつ傷がある。"
         },
         {
           "speaker": "hajime",

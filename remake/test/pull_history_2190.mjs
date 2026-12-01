@@ -11,11 +11,11 @@ globalThis.window = {};
 const naru = await import("../js/core/naru-finish.js");
 const attackBand = await import("../js/craft/attack-band.js");
 const { craftContext } = await import("../js/craft/context.js");
-const [{ DB }, conditions, life, coals, model, water, waterText, { judgeComment }, { improvementOf }, { gradeOf }] = await Promise.all([
+const [{ DB }, conditions, life, coals, model, water, { judgeComment }, { improvementOf }, { gradeOf }, art] = await Promise.all([
   import("../js/core/data.js"), import("../js/craft/conditions.js"), import("../js/craft/flavor-life.js"),
   import("../js/craft/coals.js"), import("../js/craft/temperature-model.js"), import("../js/craft/water.js"),
-  import("../js/craft/pull-water.js"), import("../js/craft/feedback.js"), import("../js/craft/advice.js"),
-  import("../js/craft/common.js"),
+  import("../js/craft/feedback.js"), import("../js/craft/advice.js"),
+  import("../js/craft/common.js"), import("../js/craft/art.js"),
 ]);
 DB.flavorById = Object.fromEntries(JSON.parse(fs.readFileSync(new URL("../../data/flavors.json", import.meta.url))).flavors.map(f => [f.id, f]));
 DB.equipById = Object.fromEntries(JSON.parse(fs.readFileSync(new URL("../../data/equipment.json", import.meta.url))).equipment.map(e => [e.id, e]));
@@ -36,11 +36,11 @@ class Node {
   setAttribute(name, value) { this[name] = value; }
   addEventListener(type, handler) { (this.listeners[type] ??= []).push(handler); }
   remove() { this.isConnected = false; }
-  emit(type) {
-    const event = { preventDefault() {}, detail: 0 };
+  emit(type, event = { preventDefault() {}, detail: 0 }) {
     for (const handler of this.listeners[type] || []) handler(event);
     this["on" + type]?.(event);
   }
+  dispatchEvent(event) { this.emit(event.type, event); return !event.defaultPrevented; }
   click() { if (!this.disabled) this.emit("click"); }
   walk(predicate) {
     for (const child of this.children) if (child instanceof Node) {
@@ -69,6 +69,7 @@ async function harness({ learned = false, noWobble = false, lessons = [] } = {})
   let now = 1000, frameId = 0, panel;
   const frames = new Map(), metrics = { results: 0, temperature: null, pullHeat: [] };
   const context = vm.createContext({
+    CustomEvent,
     document: { hidden: false, addEventListener() {}, removeEventListener() {} }, performance: { now: () => now },
     requestAnimationFrame(fn) { const id = ++frameId; frames.set(id, fn); return id; },
     cancelAnimationFrame(id) { frames.delete(id); },
@@ -81,7 +82,7 @@ async function harness({ learned = false, noWobble = false, lessons = [] } = {})
       setData: (node, key, value) => { node.dataset[key] = String(value); }, setFlag: (node, key, value) => { node[key] = value; } },
     "../core/ui.js": { countdown: async () => {}, shake: noop },
     "../core/audio.js": { SE: new Proxy({}, { get: () => noop }), startBubbling: () => noop },
-    "./session.js": { stepPanel: () => (panel = new Node()), refreshBench: noop, tickerSay: noop, reactAudience: noop,
+    "./session.js": { stepPanel: () => (panel = new Node()), refreshBench: noop, setBenchRankProgress: (_cs, snapshot) => metrics.rank.push(snapshot), tickerSay: noop, reactAudience: noop,
       setBenchTemperature: (_cs, temp) => { metrics.temperature = temp; }, setBenchDraw: noop, failBench: async () => {}, setBenchLeaf: noop, dockBenchLeaf: noop,
       strainBench: () => false, scoreStep: noop, waitBenchReady: async () => {}, explainTutorialStep: async () => true, craftTest: { auto: null, aim: null } },
     "./common.js": { gradeOf, autoSkill: () => null, skill: { slow: () => 1, window: cs => cs.retryAssist ? 5.8 : 1, clarity: () => noWobble ? 1 / .7 : 1 },
@@ -90,7 +91,7 @@ async function harness({ learned = false, noWobble = false, lessons = [] } = {})
     "./heat_logic.js": { replacementCoals },
     "./conditions.js": conditions,
     "./fx.js": { impact: noop, exhale: async () => false, smokeRing: () => false },
-    "./art.js": { mixColor: () => "#d9d2e6" },
+    "./art.js": art,
     "./thermometer.js": { buildThermometer: () => ({ root: new Node(), update: noop, preview: value => { metrics.preview = value; }, pop: noop }) },
     // 桜井式の攻めの帯（SKR04）。この一台は練習なので帯は出ないが、読み込みは本物を使う。
     "./attack-band.js": attackBand,
@@ -100,7 +101,7 @@ async function harness({ learned = false, noWobble = false, lessons = [] } = {})
     "./flavor-guide.js": { actualExpressionCard: () => "Recorded expression" },
     "./clock.js": { createCraftClock: () => ({ now: () => now, paused: false, dispose: noop }) },
     "./effect-visual.js": { effectVisible: () => false, effectBadge: noop, effectLine: noop, senseExtra: () => 0, effectTier: () => 0 },
-    "./water.js": water, "./pull-water.js": waterText,
+    "./water.js": water,
     // 制作の表示名と、心得の盤の効き目（盤を灯していない状態。#2166）
     "./context.js": { craftContext },
     "../core/state.js": { state: {} },
@@ -132,6 +133,7 @@ async function harness({ learned = false, noWobble = false, lessons = [] } = {})
     metrics, zones: mod.namespace.ZONES,
     async run(cs, round, positions, coalCount = 2, { beforeSwap, beforePull } = {}) {
       metrics.pullHeat = [];
+      metrics.rank = [];
       const running = round ? mod.namespace.runCare(cs, { round }) : mod.namespace.runPull(cs);
       // E06 案A: 調整の温度は炭で戻す。標準の置き方で2個替え、吸いは確かめの一口にする。
       if (round) {
@@ -166,6 +168,10 @@ const fresh = steamSeconds => {
 for (const [steamSeconds, extra] of [[480, false], [600, false], [480, true]]) {
   const h = await harness(), cs = fresh(steamSeconds), before = model.temperatureBands(cs);
   await h.run(cs, 0, [.5, .5]);
+  assert.deepEqual(h.metrics.rank.map(snapshot => [snapshot.step, snapshot.pull.pulls, snapshot.progress]), [
+    ["shisha", 1, .5], ["shisha", 2, 1],
+  ]);
+  assert.equal(h.metrics.rank.at(-1).pull.score, cs.pull.score);
   await h.run(cs, 1, [.7]);
   await h.run(cs, 2, extra ? [.81, .5, .5] : [.7]);
   const restored = JSON.parse(JSON.stringify(cs)), rounds = [restored.pull, ...restored.careHistory];

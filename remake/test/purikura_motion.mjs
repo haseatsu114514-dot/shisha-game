@@ -31,7 +31,7 @@ async function fixture({ variant = "a", width = 1280, height = 720, portrait = f
     "state.js": { state: owner },
     "gallery.js": { recordCg: (id) => recorded.push({ id, elapsed }) },
     "data.js": { cgUrl: (id) => (queried.push(id), typeof cg === "object" && cg ? cg[id] ?? null : id === "cg_ageha_first_purikura" ? cg : null), portraitInfo: (id, face, style) => (portraitCalls.push([id, face, style]), { src: `${style ?? "default"}_${id}_${face}.webp` }) },
-    "ui.js": { imageReady: async (url) => { images.push(url); if (loadDuring) stateModule.setExport("state", loaded); return !imageFails; } },
+    "ui.js": { imageReady: async (url) => { images.push(url); if (loadDuring) stateModule.setExport("state", loaded); return !imageFails; }, withSceneLoading: (task) => task },
     "audio.js": { preloadBgm: async () => true, currentBgm: () => musicNow, playBgm: (key) => { music.push(key); musicNow = key; during = key?.startsWith("bgm_purikura"); }, SE: new Proxy({}, { get: (_, name) => () => { sounds[name] = (sounds[name] || 0) + 1; } }) },
     "transition-kit.js": { svg: el, move: async (node, frames, ms, opt = {}) => { anims.push({ node, frames, ms, ...opt }); } },
     "mg-kit.js": { MG_EASE: { out: "out", in: "in", inOut: "inOut", back: "back" } },
@@ -213,7 +213,7 @@ async function wrapperCase({ skip = false, reduce = false, loadDuringImport = fa
       return motion;
     },
   });
-  const imports = { "state.js": { state: owner, config: { shortSeen: false } }, "data.js": { DB: {} }, "transition-kit.js": { reducedMotion: () => reduce }, "mg-kit.js": { motionVariant: () => "a" }, "ui.js": { loadingNotice: () => ({}) }, "module-loading.js": { withLoadingNotice: async (task, _opts) => await task } };
+  const imports = { "state.js": { state: owner, config: { shortSeen: false } }, "data.js": { DB: {} }, "transition-kit.js": { reducedMotion: () => reduce }, "mg-kit.js": { motionVariant: () => "a" }, "ui.js": { loadingNotice: () => ({}), withSceneLoading: (task) => task }, "module-loading.js": { withLoadingNotice: async (task, _opts) => await task, LOADING_NOTICE_DELAY_MS: 500 } };
   await wrapper.link(async (path) => {
     const name = path.split("/").at(-1), values = imports[name];
     const m = new vm.SyntheticModule(Object.keys(values), function () { for (const [k, v] of Object.entries(values)) this.setExport(k, v); }, { context });

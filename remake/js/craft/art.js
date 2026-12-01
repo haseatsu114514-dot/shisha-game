@@ -43,6 +43,57 @@ export const FLAVOR_COLORS = {
   grape: "#8a4fc0", melon: "#9fe07a", watermelon: "#f25c64", banana: "#f3dc6a", cinnamon: "#b0602c", rose: "#e67aa4",
   lychee: "#f2c6d0", nightside_earlgrey: "#8c7aa8",
 };
+
+export const PULL_DIAL_CELLS = 31;
+export const CARE_PULL_DIAL_CELLS = 19;
+const PULL_TARGET_STAR = `<path class="pull-target-star"
+  d="M0 -6 1.8 -2.2 5.9 -1.7 2.8 1.1 3.7 5.2 0 3.1 -3.7 5.2 -2.8 1.1 -5.9 -1.7 -1.8 -2.2Z"
+  fill="#fff" stroke="#251825" stroke-opacity=".8" stroke-width="1" stroke-linejoin="round" paint-order="stroke"/>`;
+
+/** 虹の区切り線に揃え、針を止められる目盛りの中央に白い星を1つずつ置く。 */
+export function pullRainbowStars([from, to], point, cellCount, radius) {
+  // 表示サイズが違うダイヤルでも、星と目盛りの幅の比を揃える。
+  const scale = radius * .16 / cellCount;
+  const first = Math.round(from * cellCount);
+  const end = Math.round(to * cellCount);
+  return Array.from({ length: end - first }, (_, i) => {
+    const at = (first + i + .5) / cellCount;
+    return `<g class="pull-target-marker" transform="translate(${point(at)}) scale(${scale})">${PULL_TARGET_STAR}</g>`;
+  }).join("");
+}
+
+export function pullHeatGradient(id, left, right) {
+  return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${left}" x2="${right}">
+    <stop stop-color="#438eff"/><stop offset="24%" stop-color="#739ee0"/><stop offset="50%" stop-color="#aa97bb"/>
+    <stop offset="76%" stop-color="#e7a083"/><stop offset="100%" stop-color="#ff604a"/>
+  </linearGradient>`;
+}
+
+export function pullRainbowGradient(id, span) {
+  const [[x1, y1], [x2, y2]] = span || [["0%", "0%"], ["100%", "65%"]];
+  const units = span ? "userSpaceOnUse" : "objectBoundingBox";
+  return `<linearGradient id="${id}" gradientUnits="${units}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">
+    <stop stop-color="#ff617b"/><stop offset="18%" stop-color="#ffad57"/><stop offset="34%" stop-color="#ffe773"/>
+    <stop offset="51%" stop-color="#76e59e"/><stop offset="65%" stop-color="#57d9ea"/>
+    <stop offset="80%" stop-color="#7d94ff"/><stop offset="100%" stop-color="#cc80f5"/>
+  </linearGradient>`;
+}
+
+/** 白金は虹との境目にだけ淡い色を添える。区切り線は呼び出し側がその上に描く。 */
+export function pullPlatinumSectors(stops, rainbow, prefix, point, sector) {
+  return stops.map(([from, to, side], i) => {
+    const joinsLeft = rainbow?.[1] === from, joinsRight = rainbow?.[0] === to;
+    const edge = joinsLeft ? "#e6c5df" : joinsRight ? "#f0c6b9" : "#bca27b";
+    const [x1, y1] = point(joinsRight ? to : from), [x2, y2] = point(joinsRight ? from : to);
+    const id = `${prefix}-platinum-${i}`;
+    return `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">
+      <stop stop-color="${edge}" stop-opacity="${joinsLeft || joinsRight ? 1 : .65}"/>
+      ${joinsLeft || joinsRight ? '<stop offset="12%" stop-color="#f2dcb2"/>' : ""}
+      <stop offset="37%" stop-color="#fff3d9"/><stop offset="68%" stop-color="#e4ca96"/>
+      <stop offset="100%" stop-color="#bca27b" stop-opacity=".62"/>
+    </linearGradient></defs><path class="pull-platinum-sector" data-side="${side}" fill="url(#${id})" d="${sector(from, to)}"/>`;
+  }).join("");
+}
 const CAT_COLORS = { cooling: "#7fe0c2", sweet: "#f0c890", fruit: "#f28a6a", spice: "#c06a3a", floral: "#d98ac0" };
 export const flavorColor = (id) => FLAVOR_COLORS[id] || CAT_COLORS[DB.flavorById[id]?.category] || "#c9a070";
 

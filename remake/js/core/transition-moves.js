@@ -5,8 +5,7 @@ import { el, sleep, nextFrame } from "./util.js";
 import { SE } from "./audio.js";
 import { W, H, COLOR, EASE, svg, stageSvg, move, curtain, openLeaf, stepIntoBg, walker, everyFrame, holdKeys } from "./transition-kit.js";
 import { motionVariant } from "./mg-kit.js";
-import { withLoadingNotice } from "./module-loading.js";
-import { loadingNotice } from "./ui.js";
+import { withSceneLoading } from "./ui.js";
 
 export const MOVE_STYLES = ["zoom", "lights", "pin", "steps", "walk", "door", "noren", "walkdoor"];
 const STORE_KEY = "suien_move_style";
@@ -26,7 +25,7 @@ export function setMoveStyle(style) {
 
 /** 扉は motions/door.js を使うときに読む（a／b は ?movar）。読み込みを待つ間も covered／release の約束は同じ */
 function doorMove(host, opts) {
-  const made = withLoadingNotice(import("../motions/door.js"), { ...loadingNotice("移動演出を準備しています…"), delayMs: 500 })
+  const made = withSceneLoading(import("../motions/door.js"), "移動演出を準備しています…")
     .then((m) => (motionVariant("door") === "b" ? m.b : m.a)(host, opts))
     .catch((e) => { console.error(e); return pinMove(host, opts); });
   return { covered: made.then((c) => c.covered), release: () => made.then((c) => c.release()) };

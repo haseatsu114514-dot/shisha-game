@@ -85,6 +85,9 @@ async function fixture() {
     for (const id of lovers) {
       s.loveLevel[id] = 1; s.lovePts[id] = 9; s.loverSince[id] = day - 7;
       s.limeRead.push(`_lover_private_account_${id}`);
+      // 誘いの判定だけを見る前提: 最初の節目（Lv1＝初めてのデート）は読了済みにしておく
+      // （#4440 B-B15 で、誘いは Lv1 を読んだ恋人にだけ届くようになった）
+      s.loverEventsSeen.push(`lover_${id}_lv1`);
     }
     return s;
   };
@@ -416,7 +419,7 @@ await check('chapter 5 at home: date invitations, the date bond and the next mil
   Object.assign(s, { chapter: 5, phase: 'daily', day: 80, slot: 0, lovers: ['tsumugi', 'mashiro'], contacts: ['sumi', 'tsumugi', 'mashiro'] });
   s.flags._elapsed_calendar = true;
   s.flags._ch5 = { startDay: 60, stage: 2, part: 'free' };
-  for (const id of s.lovers) { s.loveLevel[id] = 1; s.lovePts[id] = 9; s.loverSince[id] = 41; s.limeRead.push(`_lover_private_account_${id}`); }
+  for (const id of s.lovers) { s.loveLevel[id] = 1; s.lovePts[id] = 9; s.loverSince[id] = 41; s.limeRead.push(`_lover_private_account_${id}`); s.loverEventsSeen.push(`lover_${id}_lv1`); }
   const invites = () => f.romance.loverMessages().filter(m => m.type === 'invitation').map(m => m.sender);
   same(invites(), ['tsumugi'], 'Mashiro lives in Tokyo, so she does not ask for a hometown date');
   const invite = f.romance.loverMessages().find(m => m.type === 'invitation');
@@ -431,15 +434,26 @@ await check('chapter 5 at home: date invitations, the date bond and the next mil
   s.flags._ch2_region = 'widehanga';
   same(invites(), ['tsumugi'], 'Yuzugaya is a train ride from home (chapter 2 rule)');
   s.flags._ch2_region = 'home';
-  // デート: 私的な絆が深まり、読了後に未読の節目（lv1）を一つだけ読む。
+  // デート: 私的な絆が深まる。節目（lv1）はデートより前に読まれている前提（#4440 B-B15）
   await f.romance.playDate('tsumugi');
-  same(f.plays, ['remake_date_tsumugi', 'lover_tsumugi_lv1']);
+  same(f.plays, ['remake_date_tsumugi']);
   assert(s.lovePts.tsumugi > 9, 'The date deepens the private bond');
   assert.equal(s.lastDate.tsumugi, 80);
   assert(s.loverEventsSeen.includes('lover_tsumugi_lv1'));
   // 第1・2章の東京在住でない保存（旧来のUI検査）では、ましろも地元のデートに誘う。
   s.chapter = 2;
   assert.equal(f.romance.hometownDateOpen('mashiro'), true);
+});
+
+await check('a date never precedes the first milestone (Lv1) (#4440 B-B15)', async f => {
+  const s = f.chapterAt(5, ['tsumugi'], { day: 55, flags: { _ch5: { startDay: 51, part: 'free' } } });
+  s.loverEventsSeen = []; // chapterAt は Lv1 読了済みで用意するので、ここでは未読に戻して順序そのものを見る
+  const invites = () => f.romance.loverMessages().filter(m => m.type === 'invitation').map(m => m.sender);
+  same(invites(), [], 'No date invitation before the first milestone is read');
+  await f.romance.playDate('tsumugi');
+  same(f.plays, ['lover_tsumugi_lv1'], 'playDate reads the milestone instead of the date');
+  assert.equal(s.lastDate.tsumugi, undefined, 'The date itself has not happened yet');
+  same(invites(), ['tsumugi'], 'Once Lv1 is read, invitations arrive');
 });
 
 await check('a lover who is with hajime sends no LIME, and the rest still do (IR17)', async f => {

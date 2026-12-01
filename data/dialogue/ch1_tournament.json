@@ -264,12 +264,12 @@
         {
           "speaker": "sensu",
           "face": "serious",
-          "text": "……お手並み拝見といこう。吸えば分かる"
+          "text": "……お手並み拝見といこう"
         },
         {
           "speaker": "pakki",
           "face": "smile",
-          "text": "相変わらず厳しィィィ！ さあ続きまして！ シーシャ機材発明家、チャコール博士こと火浦理一さんッ！"
+          "text": "厳しィィィ！ お次はHMDを手がける機材発明家、チャコール博士こと火浦理一さんッ！"
         },
         {
           "speaker": "dr_charcoal",
@@ -284,7 +284,7 @@
         {
           "speaker": "uezono",
           "face": "smile",
-          "text": "どうも。いや〜、若い子たちの熱気がビシビシ伝わってくるねえ！ シーシャはおいしいねえ"
+          "text": "どうも。いや〜、若い子たちの熱気がビシビシ伝わってくるねえ！"
         },
         {
           "type": "condition",
@@ -1052,18 +1052,14 @@
         },
         {
           "type": "choice",
-          "id": "victory_interview",
+          "id": "victory_interview_pre",
           "choices": [
             {
-              "text": "「正直、いけると思ってました。手応えあったので」",
-              "next": "iv_pride"
+              "text": "自分の言葉で答える",
+              "next": "victory_interview_menu"
             },
             {
-              "text": "「対戦相手のいいところを、全部もらったので」",
-              "next": "iv_honest"
-            },
-            {
-              "text": "「スミさんのおかげです。tonariに来てください」",
+              "text": "スミさんへの感謝を言う",
               "next": "iv_sumi"
             }
           ]
@@ -1245,6 +1241,12 @@
           "flag": "_tsumugi_contest_submitted",
           "next_true": "ta_tsumugi_today",
           "next_false": "ta_tsumugi_no_draft"
+        },
+        {
+          "type": "condition",
+          "condition_type": "story_seen",
+          "dialogue": "ch1_tsumugi_smoke_color",
+          "next_true": "ta_tsumugi_color_promise"
         },
         {
           "speaker": "tsumugi",
@@ -1491,6 +1493,13 @@
             "text": "ありがとう、つむぎちゃん。……会場まで、来てくれてたんだ"
           }
         ],
+        "ta_tsumugi_color_promise": [
+          {
+            "speaker": "tsumugi",
+            "face": "normal",
+            "text": "……約束どおり、一番に見ました。金色が、少し混ざってました"
+          }
+        ],
         "ta_tsumugi_today": [
           {
             "type": "condition",
@@ -1657,6 +1666,22 @@
             "speaker": "hajime",
             "face": "normal",
             "text": "（絶対、何かある顔だ）"
+          }
+        ],
+        "victory_interview_menu": [
+          {
+            "type": "choice",
+            "id": "victory_interview",
+            "choices": [
+              {
+                "text": "「正直、いけると思ってました。手応えあったので」",
+                "next": "iv_pride"
+              },
+              {
+                "text": "「対戦相手のいいところを、全部もらったので」",
+                "next": "iv_honest"
+              }
+            ]
           }
         ]
       }
@@ -2038,7 +2063,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "ホイルに並んだ小さな穴を、もう一度だけ目でなぞった。"
+          "text": "フォイルに並んだ小さな穴を、もう一度だけ目でなぞった。"
         },
         {
           "speaker": "sumi",

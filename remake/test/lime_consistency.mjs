@@ -398,7 +398,7 @@ const arcadeRetry = phone.morningMessages().find((m) => m.sender === "adam"); as
 state.flags._adam_arcade_done = true; assert(!phone.morningMessages().some((m) => m.accept_event === "ch1_adam_outing_dagurikura"));
 
 // 店休日以外は閉店後、固定夜イベントの日は昼へ無理に振り替えない。
-reset({ lovers: ["minto", "rio", "tsumugi"], day: 5 }); assert.equal(romance.dateSchedule("minto", { fixedNight: () => false }).time_slot, "night"); assert(romance.dateSchedule("rio", { fixedNight: () => false }).after_close);
+reset({ lovers: ["minto", "rio", "tsumugi"], day: 5, loverEventsSeen: ["lover_minto_lv1", "lover_rio_lv1", "lover_tsumugi_lv1"] }); assert.equal(romance.dateSchedule("minto", { fixedNight: () => false }).time_slot, "night"); assert(romance.dateSchedule("rio", { fixedNight: () => false }).after_close);
 assert.equal(romance.dateSchedule("minto", { fixedNight: () => true }), null); assert(!romance.loverMessages({ fixedNight: () => true }).some((m) => m.type === "invitation"));
 state.day = 6; const date = romance.loverMessages({ fixedNight: () => true }).find((m) => m.sender === "minto"); assert.equal(date.time_slot, "noon"); assert.equal(date.closed_on, 6);
 
@@ -426,7 +426,8 @@ assert.equal(await romance.maybeConfession(async () => {}), true); assert.deepEq
 assert.equal(state.flags._confession_due, undefined);
 // 恋人デートの到着でも、午後の休みか仕事後かを明示する。
 for (const slot of [0, 1]) {
-  reset({ slot, lovers: ["minto"], loveLevel: { minto: 1 } });
+  // デートはLv1（初めてのデート）を読んだ恋人のものとして用意する（#4440 B-B15）
+  reset({ slot, lovers: ["minto"], loveLevel: { minto: 1 }, loverEventsSeen: ["lover_minto_lv1"] });
   const face = { face: "ura_smile", text: "待ってたよ" };
   db.lover = { venues: [{ id: "cafe", bg: "bg_cafe.png", name: "カフェ", note: "静かな席" }], dates: { minto: {
     arrive: face, mid: face, close: face, choiceQ: "どれにする？", optA: { text: "ミント", line: "うん", stat: "sense" }, optB: { text: "果物", line: "うん", stat: "sense" } } } };
@@ -612,7 +613,7 @@ assert.equal(phone.deliverMorning(), 1, "Chapter-scoped triggers use local DAY3,
 reset({ chapter: 2, day: 16, flags: { _ch2_day1: { startDay: 15 } }, lovers: ["minto"], contacts: ["minto"], loverSince: { minto: 6 } });
 db.lime = []; db.lover = { anniversary: { minto: { m: ["{n}日"], r: [] } } };
 assert.equal(phone.morningMessages()[0].id, "_lover_anniv_minto_n10", "Chapter transition must preserve ten-day anniversaries");
-reset({ chapter: 2, day: 16, flags: { _ch2_day1: { startDay: 15 } }, lovers: ["minto"], contacts: ["minto"], lastDate: { minto: 12 } });
+reset({ chapter: 2, day: 16, flags: { _ch2_day1: { startDay: 15 } }, lovers: ["minto"], contacts: ["minto"], lastDate: { minto: 12 }, loverEventsSeen: ["lover_minto_lv1"] });
 db.lime = []; db.lover = { inviteLines: { minto: ["仕事のあと"] } };
 assert.equal(phone.morningMessages()[0].type, "invitation", "Dates remain available before the chapter-two tournament");
 

@@ -20,6 +20,9 @@ async function prepare(page, id = "mashiro", legacy = false) {
       s.schema = 5;
       delete s.lastDate; delete s.loveCarry; delete s.loverEventsSeen;
     }
+    // 現在の仕様では、デートの誘いは最初の節目（Lv1＝初めてのデート）を読んだ恋人にだけ届く（#4440 B-B15）。
+    // このテストの恋人は交際中の保存データなので、Lv1は読了済みとして用意する（旧セーブでも、次に会った時に節目が先に提示されれば同じ状態になる）
+    s.loverEventsSeen = [`lover_${id}_lv1`];
     D.core.save(); D.core.newGame(); D.core.load();
     D.ch1.setupHooks(); D.vn.vnTest.turbo = true; D.core.config.textSpeed = 4;
     window.__remake.craftTest.auto = "good";
@@ -152,6 +155,7 @@ await suite("lover-date-route", async check => {
         const maxAfter = D.romance.loverMessages().some(m => m.accept_event === "date_mashiro");
         const fixed = D.romance.loverMessages({ fixedNight: () => true }).some(m => m.accept_event === "date_mashiro");
         s.lovers = ["minto"]; s.day = 6; s.lastDate.minto = 0; s.limeRead.push("_lover_private_account_minto");
+        s.loverEventsSeen.push("lover_minto_lv1"); // 誘いが届くのはLv1（初めてのデート）を読んだ恋人だけ（#4440 B-B15）
         const holiday = D.romance.loverMessages().find(m => m.accept_event === "date_minto");
         D.core.save(); D.core.newGame(); D.core.load();
         return { refusal, early, expiry, old, missing, maxBefore, maxAfter, fixed,

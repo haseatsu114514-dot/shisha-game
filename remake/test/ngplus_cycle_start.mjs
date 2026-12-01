@@ -104,7 +104,7 @@ assert.deepEqual(disabled.stats, initial.stats);
 assert.deepEqual(disabled.statXp, initial.statXp);
 assert.deepEqual(disabled.cycleStartStats, initial.stats);
 assert.deepEqual(disabled.statsAtChapterStart, initial.stats);
-assert.equal(disabled.money, 27000);
+assert.equal(disabled.money, initial.money);
 assert.deepEqual(disabled.carryOptions.groups, { ...allGroups, stats: false, money: false });
 assert.deepEqual(difficultyEvidence(disabled), { cycle: 2, carryStats: false });
 const allOff = startNextCycle(pkg, { fromCycle: 1, groups: { stats: false, money: false, items: false, knowledge: false } });
@@ -169,7 +169,7 @@ for (const fresh of [newState(), newGame()]) {
   assert.equal(fresh.carryOptions, null);
   assert.deepEqual(fresh.stats, initial.stats);
   assert.deepEqual(fresh.cycleStartStats, initial.stats);
-  assert.equal(fresh.money, 27000);
+  assert.equal(fresh.money, 30000);
 }
 assert.ok(readGalleryProgress().clearedChapters.includes(5));
 console.log("ngplus cycle start: PASS (carry/reset, groups, equipment, save/gallery, difficulty hooks, cycle source, first run)");

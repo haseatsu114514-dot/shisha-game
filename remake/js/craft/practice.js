@@ -39,6 +39,7 @@ export async function runFullPractice({ coached = false, adjustments = true, kin
   checkCurrent();
   const cs = newSession(coached ? "tutorial" : "rehearsal");
   cs.practiceKind = kind;
+  cs.practiceOrder = orderId;
   cs.staffPractice = staffPractice;
   const preparationKey = JSON.stringify([owner.chapter, staffPractice, orderId]);
   if (!coached) cs.preparation = { previous: owner.flags._craft_last_preparation?.[preparationKey] };

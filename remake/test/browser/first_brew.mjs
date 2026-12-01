@@ -108,7 +108,7 @@ await suite("first-brew", async check => {
     await page.waitForFunction(() => window.cs.heat !== null, null, { timeout: 20000 });
     assert.equal(await page.evaluate(() => cs.heat.over), 3);
     await page.locator('[data-test="step-next"]').waitFor();
-    assert.match((await page.locator('[data-test="craft-feedback"]').innerText()).replace(/\n/g, ""), /全面が赤くなったら、待たずに取り出そう/);
+    assert.match((await page.locator('[data-test="craft-feedback"]').innerText()).replace(/\n/g, ""), /縁が光ったら、待たずに取り出そう/);
     assert.doesNotMatch(await page.locator('[data-test="craft-feedback"]').innerText(), /焦らず待つ/);
     if (!touch) {
       await page.locator('[data-test="step-next"]').click();
@@ -179,32 +179,44 @@ await suite("first-brew", async check => {
     await page.keyboard.up("ArrowRight");
   });
 
-  for (const touch of [false, true]) await check(`onboarding-warmup-${touch ? "touch" : "pc"}`, async page => {
+  for (const touch of [false, true]) await check(`onboarding-direct-holes-${touch ? "touch" : "pc"}`, async page => {
     await init(page);
     await page.evaluate(async () => {
       await T.open();
       cs.onboarding = true;
       window.running = T.holes.runHoles(cs);
     });
+    const guideText = page.locator(".bench-guide[open] .bench-guide-tip > p");
+    await guideText.waitFor();
+    assert.equal(await guideText.evaluate(node => getComputedStyle(node).fontWeight), "700");
+    await shot(page, `onboarding-holes-help-${touch ? "touch" : "pc"}`);
     await closeIntro(page);
     await page.locator('[data-test="hole-start"]').click();
-    const holeStart = page.locator('[data-test="hole-warmup-start"]');
-    await holeStart.waitFor();
     const holes = page.locator(".foil-holes .foil-hole");
-    if (touch) await page.locator('[data-test="hole-punch"]').tap();
-    else {
-      await page.keyboard.down("Space");
-      await page.waitForTimeout(220);
-      await page.keyboard.up("Space");
-    }
-    await holes.first().waitFor();
-    assert.equal(await page.locator(".countdown").count(), 0);
-    assert.equal(await page.evaluate(() => cs.holes == null), true);
-    await shot(page, `onboarding-holes-${touch ? "touch" : "pc"}`);
-    await holeStart.click();
     await page.locator(".countdown").waitFor();
-    assert.equal(await holes.count(), 0, "Warm-up holes must be cleared before scoring starts");
+    assert.equal(await page.locator('[data-test="hole-warmup-start"]').count(), 0);
+    assert.equal(await holes.count(), 0);
     await page.locator(".countdown").waitFor({ state: "detached" });
+    const meter = page.locator(".craft-rank-meter");
+    const progress = () => meter.evaluate(node => parseFloat(node.firstElementChild.style.width));
+    const before = await progress();
+    await page.waitForFunction(touch => {
+      const needle = document.querySelector(".foil-cursor"), mark = document.querySelector(".foil-marker.next");
+      if (!mark || Math.hypot(parseFloat(needle.style.left) - parseFloat(mark.style.left),
+        parseFloat(needle.style.top) - parseFloat(mark.style.top)) > .6) return false;
+      if (touch) document.querySelector('[data-test="hole-punch"]').dispatchEvent(new PointerEvent("pointerdown", { pointerType: "touch", cancelable: true }));
+      else window.dispatchEvent(new KeyboardEvent("keydown", { key: " ", code: "Space", cancelable: true }));
+      return needle.classList.contains("pressing");
+    }, touch);
+    await page.waitForTimeout(180);
+    if (touch) await page.locator('[data-test="hole-punch"]').dispatchEvent("pointerup", { pointerType: "touch" });
+    else await page.keyboard.up("Space");
+    await holes.first().waitFor();
+    assert.equal(await holes.count(), 1);
+    assert(await holes.first().evaluate(node => node.matches(".perfect.small")));
+    assert(await progress() > before, "the first excellent punch increases the live gauge immediately");
+    assert.equal(await meter.getAttribute("data-gain"), "1");
+    await shot(page, `onboarding-holes-${touch ? "touch" : "pc"}`);
     await page.evaluate(async () => {
       await T.open();
       cs.onboarding = true;

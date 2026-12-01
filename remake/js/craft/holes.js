@@ -6,7 +6,7 @@ import { el, sleep, clamp, rand } from "../core/util.js";
 import { createCraftClock } from "./clock.js";
 import { countdown } from "../core/ui.js";
 import { SE } from "../core/audio.js";
-import { stepPanel, refreshBench, tickerSay, reactAudience, scoreStep, waitBenchReady, setBenchHoleAction, benchRoot, explainTutorialStep } from "./session.js";
+import { stepPanel, refreshBench, tickerSay, reactAudience, scoreStep, setBenchRankProgress, waitBenchReady, setBenchHoleAction, benchRoot, explainTutorialStep } from "./session.js";
 import { effectBadge, effectLine, effectVisible, senseBand, effectTier } from "./effect-visual.js";
 import { gradeOf, autoSkill, skill, resultCard, keys, popStamp } from "./common.js";
 import { craftCondition } from "../core/condition.js";
@@ -15,7 +15,7 @@ import { growthSkill, settleGrowthPhase, SKILL_TUNING } from "../core/growth-eff
 import { artImg } from "./art.js";
 import { sparks, burstFlash, shockRing, fxMode } from "./fx.js";
 
-import { RINGS, circularAngleDistance, templateComplete, evaluateFoil, usesFoil, skippedFoilResult,
+import { RINGS, circularAngleDistance, templateComplete, evaluateFoil, liveFoilProgress, usesFoil, skippedFoilResult,
   NEEDLE, needleHalfArc, needleOffset, referenceDegrees, HOLE_SIZES, pressDepth, pressLimit } from "./holes_logic.js";
 import { HOLE_TEMPLATES, DEFAULT_HOLE_TEMPLATE, availableHoleTemplates, ringsForTemplate, templateCountsLabel } from "./holes_templates.js";
 import { stepVent } from "./steps.js";
@@ -175,11 +175,9 @@ export async function runHoles(cs) {
   }
   await waitBenchReady(cs, "holes");
   const tutorial = cs.mode === "tutorial";
-  let warmup = tutorial && cs.onboarding && !autoSkill();
   const owner = gameState;
   const root = benchRoot(cs);
   const isCurrent = () => gameState === owner && benchRoot(cs) === root;
-  let finishWarmup;
   // 穴あけのお手本動画は廃止（#3815）。押し加減は「穴を開ける」の中の目盛りと「?」の説明で伝える。
   const panel = stepPanel("holes", "アルミ穴あけ", "配置図を見てテンプレートを選ぶ。開始すると、光る目印の近くを針が動く", { brief: "穴の配置を選んでから、穴あけを始める" });
   if (tutorial && !await explainTutorialStep(cs, "holes")) return;
@@ -222,7 +220,8 @@ export async function runHoles(cs) {
   const plane = el("div.foil-target-plane", [...ringEls, markers, holesLayer, cursor]);
   disc.append(foilSurface(), plane);
   const ringLabel = el("div.hr-ring");
-  const timeBar = el("i.hr-time-bar", [el("b")]);
+  const timeFill = el("b");
+  const timeBar = el("i.hr-time-bar", [timeFill]);
   const feedback = el("div.hr-feedback", { "aria-live": "polite", dataset: { test: "hole-feedback" } });
   const report = (text, kind, options) => {
     reactAudience(cs, kind);
@@ -248,14 +247,12 @@ export async function runHoles(cs) {
   const nextBtn = renewal ? null : el("button.btn.small", { text: "次のリングへ", dataset: { test: "hole-next" } });
   // 文は「穴あけを終えて結果へ」のまま。前半を分けておく（スマホの狭い列では「結果へ」だけを出す・css/craft-phone.css）
   const doneBtn = renewal ? null : el("button.btn.small.ghost", { dataset: { test: "hole-done" } }, [el("span.hole-done-lead", { text: "穴あけを終えて" }), "結果へ"]);
-  const begin = warmup ? el("button.btn.small", { text: "穴あけを始める", dataset: { test: "hole-warmup-start" } }) : null;
-  const row = el("div.hr-row", [begin || nextBtn, begin ? null : doneBtn]);
   const side = el("div.hr-side", [el("small.ht-current", { text: template.label }), ringLabel,
       effectVisible("technique") ? effectBadge("technique", "技") : null,
       senseBand(basePerfWin, 12), effectLine("technique", "技", "技術で針がゆっくり"),
       el("div.hr-time", [el("span", { text: "TIME" }), timeBar]), feedback, plan,
       el("p.hr-depth-hint", { dataset: { test: "hole-depth-hint" }, text: "押す長さで深さが変わる。大きさの評価は小穴で揃えると満点。" }),
-      punchBtn, begin || !renewal ? row : null]);
+      punchBtn, renewal ? null : el("div.hr-row", [nextBtn, doneBtn])]);
   panel.append(el("div.holes", [el("div.hr-stage", [disc]), side]));
 
   // ---- 状態
@@ -279,6 +276,10 @@ export async function runHoles(cs) {
     holes.forEach(hole => countHole(ring, hole));
     return ring;
   });
+  const publishRank = (pulse = false) => {
+    cs.holeRankTally = tally;
+    setBenchRankProgress(cs, { step: "holes", ...liveFoilProgress(state, goodWin) }, { pulse });
+  };
   let ri = Math.max(0, state.findIndex(ring => ring.taken.includes(false)));
   const gameClock = createCraftClock(panel);
   let t0 = null;
@@ -303,7 +304,6 @@ export async function runHoles(cs) {
     if (press) return { offset: press.offset, resting: false };
     return needleOffset(t - sweepStart, h, slow);
   };
-  const needleAngle = (t) => targetAngle(state[ri], state[ri].aim) + needle(t).offset;
   const posOf = (a, r) => [Math.cos(a) * r, Math.sin(a) * r];
   const place = (node, a, r) => {
     const [x, y] = posOf(a, r);
@@ -317,8 +317,13 @@ export async function runHoles(cs) {
 
   let currentMarkers = [];
   let highlighted = null;
+  let lastHighlight = null;
   const highlightNext = () => {
-    const next = ringComplete() ? null : currentMarkers.find(entry => entry.k === state[ri].aim)?.node || null;
+    const done = ringComplete();
+    const key = `${ri}:${state[ri].aim}:${done}:${currentMarkers.length}`;
+    if (key === lastHighlight) return;
+    lastHighlight = key;
+    const next = done ? null : currentMarkers.find(entry => entry.k === state[ri].aim)?.node || null;
     if (next !== highlighted) {
       highlighted?.classList.remove("next");
       next?.classList.add("next");
@@ -326,15 +331,21 @@ export async function runHoles(cs) {
     }
     putProp(cursor, "hidden", ringComplete());
   };
+  let lastNeedle = null;
   const drawNeedle = (t) => {
-    const ring = state[ri], { resting } = needle(t);
-    place(cursor, needleAngle(t), ring.r);
-    putClass(cursor, "resting", resting);
+    const ring = state[ri], { offset, resting } = needle(t);
+    const angle = targetAngle(ring, ring.aim) + offset;
     const held = press ? Math.max(0, t - press.start) : 0;
-    putClass(cursor, "pressing", !!press);
     const pressed = press ? clamp(held / pressLimit(slow), 0, 1).toFixed(3) : "0";
-    if (cursor.style.getPropertyValue?.("--press") !== pressed) cursor.style.setProperty("--press", pressed);
     const depth = press ? pressDepth(held, slow) : "";
+    if (lastNeedle && lastNeedle.angle === angle && lastNeedle.radius === ring.r
+      && lastNeedle.resting === resting && lastNeedle.pressing === !!press
+      && lastNeedle.pressed === pressed && lastNeedle.depth === depth) return;
+    lastNeedle = { angle, radius: ring.r, resting, pressing: !!press, pressed, depth };
+    place(cursor, angle, ring.r);
+    putClass(cursor, "resting", resting);
+    putClass(cursor, "pressing", !!press);
+    if (cursor.style.getPropertyValue?.("--press") !== pressed) cursor.style.setProperty("--press", pressed);
     putData(cursor, "depth", depth);
     if (pressMeter) {
       if (punchBtn.style.getPropertyValue?.("--press") !== pressed) punchBtn.style.setProperty("--press", pressed);
@@ -345,6 +356,7 @@ export async function runHoles(cs) {
     markers.replaceChildren();
     currentMarkers = [];
     highlighted = null;
+    lastHighlight = null;
     state.forEach((ring, idx) => {
       ring.taken.forEach((tk, k) => {
         if (tk) return;
@@ -365,6 +377,7 @@ export async function runHoles(cs) {
       entry.node.remove?.();
       currentMarkers = currentMarkers.filter(item => item !== entry);
       if (highlighted === entry.node) highlighted = null;
+      lastHighlight = null;
     }
     putText(ringLabel, `${state[ri].label}（${state[ri].taken.filter(Boolean).length}/${state[ri].targets}）`);
     highlightNext();
@@ -375,17 +388,21 @@ export async function runHoles(cs) {
     place(h, a, r);
     holesLayer.append(h);
   };
+  let lastHud = null;
   const hud = () => {
     const ready = complete();
-    putProp(punchBtn, "disabled", finished || ringComplete());
-    if (nextBtn) putProp(nextBtn, "disabled", finished || !ringComplete() || nextRing() < 0);
+    const ringDone = ringComplete(), timeUp = previousElapsed + elapsed >= limit;
+    const key = `${finished}:${ready}:${ri}:${ringDone}:${timeUp}`;
+    if (key === lastHud) return;
+    lastHud = key;
+    putProp(punchBtn, "disabled", finished || ringDone);
+    if (nextBtn) putProp(nextBtn, "disabled", finished || !ringDone || nextRing() < 0);
     if (doneBtn) putProp(doneBtn, "disabled", finished || !ready);
-    if (warmup) return;
     // 初めの一行は操作の案内（新しい配置では常設しない・CSL15）。完成などの知らせは出す。
-    putData(plan, "tone", ready || ringComplete() || previousElapsed + elapsed >= limit ? "notice" : "hint");
+    putData(plan, "tone", ready || ringDone || timeUp ? "notice" : "hint");
     putText(plan, ready ? renewal ? "選んだ配置が完成。結果へ" : "選んだ配置が完成。結果を確認しよう"
-      : ringComplete() ? renewal ? "リング完成。次のリングへ" : "リング完成。「次のリングへ」で残りの目印を開けよう"
-      : previousElapsed + elapsed >= limit ? "時間評価は終了。穴あけは続けられます"
+      : ringDone ? renewal ? "リング完成。次のリングへ" : "リング完成。「次のリングへ」で残りの目印を開けよう"
+      : timeUp ? "時間評価は終了。穴あけは続けられます"
       : "光る目印に針が重なったら、押し込んで刺す");
   };
 
@@ -429,16 +446,6 @@ export async function runHoles(cs) {
     SE.foilPunch();
     const dRef = referenceDegrees(offset, h);
     const near = ring.holes.some((hole) => referenceDegrees(angDiff(hole.a, a), h) < goodWin * 0.8);
-    if (warmup) {
-      holesLayer.replaceChildren();
-      addHoleDot(a, ring.r, dRef <= goodWin ? "good" : "rough", depth);
-      const size = { shallow: "浅い穴", small: "小さい穴", wide: "少し大きい穴", large: "大きい穴" }[depth];
-      const aim = dRef <= goodWin ? "目印のそばに開いた" : "目印からズレた";
-      putText(plan, `${aim}。深さは「${size}」。押す長さを変えて試せる。`);
-      sweepStart = t;
-      drawNeedle(t);
-      return;
-    }
     const size = HOLE_SIZES[depth];
     const sizeNote = depth === "small" ? "" : depth === "wide" ? "・少し大きい" : depth === "large" ? "・大きい" : "・浅い";
     let kind;
@@ -451,6 +458,7 @@ export async function runHoles(cs) {
     const hole = { a, d: dRef, size, kind, k };
     ring.holes.push(hole);
     countHole(ring, hole);
+    publishRank(depth !== "shallow" && (kind === "perfect" || kind === "good"));
     if (depth === "shallow") {
       judged("浅い穴。大きく減点", "rough", a, ring.r);
     } else if (kind === "perfect" || kind === "good") {
@@ -510,17 +518,20 @@ export async function runHoles(cs) {
     hud();
   };
 
+  let lastTimeWidth = null;
   const drawTime = () => {
     // 時間の帯は 0.5% 刻みで書く（毎フレームの細かな書き換えを減らす。見た目は変わらない）
-    putStyle(timeBar.querySelector("b"), "width", `${Math.round(clamp(100 - ((previousElapsed + elapsed) / limit) * 100, 0, 100) * 2) / 2}%`);
+    const width = `${Math.round(clamp(100 - ((previousElapsed + elapsed) / limit) * 100, 0, 100) * 2) / 2}%`;
+    if (width === lastTimeWidth) return;
+    lastTimeWidth = width;
+    putStyle(timeFill, "width", width);
   };
   const loop = () => {
     raf = 0;
     if (finished || complete()) return;
-    if (warmup && !isCurrent()) { finishWarmup(false); return; }
     elapsed = clockNow();
     if (gameClock.paused) {
-      if (warmup || !gameClock.onPauseChange) raf = requestAnimationFrame(loop);
+      if (!gameClock.onPauseChange) raf = requestAnimationFrame(loop);
       return;
     }
     // 押しすぎは離さなくても刺し抜ける。押しっぱなしで止まらない。
@@ -529,7 +540,7 @@ export async function runHoles(cs) {
     // 一刺しのあとも針を止めない。描画だけ停止すると処理落ちや判定の飛びに見える。
     drawNeedle(elapsed);
     highlightNext();
-    if (!warmup) drawTime();
+    drawTime();
     hud();
     raf = requestAnimationFrame(loop);
   };
@@ -584,33 +595,7 @@ export async function runHoles(cs) {
       addHoleDot(hole.a, ring.r, depth === "shallow" ? "rough" : hole.kind, depth);
     }
     drawTime();
-  }
-  if (warmup) {
-    putText(ringLabel, "練習・採点なし");
-    timeBar.parentElement.style.visibility = "hidden";
-    putData(plan, "tone", "warmup");
-    plan.setAttribute("aria-live", "polite");
-    putText(plan, "針と目印が重なったら押す。少し待って離す。");
-    t0 = gameClock.now();
-    const start = await new Promise(resolve => {
-      finishWarmup = resolve;
-      begin.addEventListener("click", () => resolve(true), { once: true });
-      raf = requestAnimationFrame(loop);
-    });
-    cancelAnimationFrame(raf);
-    raf = 0;
-    if (!start || !isCurrent()) { cleanup(); return; }
-    warmup = false;
-    t0 = null;
-    press = null;
-    sweepStart = elapsed = 0;
-    holesLayer.replaceChildren();
-    timeBar.parentElement.style.removeProperty("visibility");
-    if (renewal) row.remove();
-    else row.replaceChildren(nextBtn, doneBtn);
-    drawMarkers();
-    drawNeedle(0);
-    hud();
+    publishRank();
   }
   if (complete()) finish();
   else {
@@ -622,6 +607,7 @@ export async function runHoles(cs) {
     if (auto) simulate(auto);
   }
   await finishedP;
+  delete cs.holeRankTally;
   if (!isCurrent()) return;
 
   // ---- 採点（実穴の均等度50/タイミング精度30/実穴径の穴サイズ安定15/残り時間5、浅い穴は追加減点）

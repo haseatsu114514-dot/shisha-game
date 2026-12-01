@@ -809,7 +809,7 @@ await suite("growth-levelup", async (runCheck) => {
         core.config.textSpeed = 4;
         Object.assign(core.state, { day: 6, slot: 0 });
         window.entryMenu = 0;
-        // 五角形のステータスボタンは廃止（DUI05）。盤は全画面MENUのステータスタブから見る。
+        // ステータスはMENUで確認し、盤は観音堂から開く。
         const { openMenu } = await import("./js/daily/menu.js");
         (await import("./js/daily/hud.js")).initHud({ menu: () => { window.entryMenu++; return openMenu(); } });
         (await import("./js/daily/hud.js")).showHud(true);
@@ -840,20 +840,17 @@ await suite("growth-levelup", async (runCheck) => {
         window.entryReel = JSON.stringify(__remake.state.reel);
         await window.entryMap();
       });
-      await page.waitForFunction(() => !document.querySelector('.map[data-revealing="true"]'));
       await page.locator(t("kannon-hidane")).waitFor();
+      await page.locator('.map[data-revealing="true"]').waitFor({ state: "detached" });
       assert.equal(await page.evaluate(() => !!__remake.state.flags._spot_guide_adam || !!__remake.state.met.adam), false);
       await assertFits(page, t("kannon-hidane"));
       assert.equal(await page.locator(t("hud-status")).count(), 0);
       await tap(t("hud-menu"));
-      assert.match(await page.locator(t("menu-board")).innerText(), /火種 2/);
-      await tap(t("menu-board"));
-      await page.locator(`${t("growth-board")}[data-mode="view"][data-art]`).waitFor();
-      assert.equal(await page.locator(t("board-light")).count(), 0);
-      await tap('.gb-node[data-status="available"]');
-      assert.equal(await page.locator(t("board-light")).count(), 0);
-      await tap(t("board-close"));
-      await page.locator(t("growth-board")).waitFor({ state: "detached" });
+      assert.equal(await page.locator(t("menu-board")).count(), 0);
+      await tap(t("menu-board-body"));
+      assert.equal(await page.locator(t("growth-board")).count(), 0);
+      await tap(t("menu-close"));
+      await page.locator(".dmenu").waitFor({ state: "detached" });
       assert.equal(await page.evaluate(() => __remake.state.growth.hidane.any), 2); // レベル1つで火種2つ（SBD60）
       assert.equal(await page.evaluate(() => window.entryMenu), 1);
       await tap(t("pin-kannon")); await tap(t("map-go"));
@@ -897,7 +894,7 @@ await suite("growth-levelup", async (runCheck) => {
       assert.equal(saved.reel, await page.evaluate(() => window.entryReel));
       assert.equal(await page.evaluate(async () => (await import("./js/core/stats.js")).maxStamina()), maximum);
       await tap(t("hud-menu"));
-      assert.equal(await page.locator(t("menu-board")).innerText(), "心得の盤を開く");
+      assert.equal(await page.locator(t("menu-board")).count(), 0);
       await tap(t("menu-close"));
       await page.locator(".dmenu").waitFor({ state: "detached" });
       assert.equal(await page.evaluate(() => window.entryMenu), 2);

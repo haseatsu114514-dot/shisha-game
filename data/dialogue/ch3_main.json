@@ -2760,7 +2760,7 @@
         {
           "speaker": "ageha",
           "face": "normal",
-          "text": "あとさ。前夜、点の話ばっかしてたじゃん。ほんとは、何が怖かったの？"
+          "text": "県大会の前の晩さ、点の話ばっかしてたじゃん。ほんとは、何が怖かったの？"
         },
         {
           "speaker": "hajime",
@@ -2884,19 +2884,15 @@
         },
         {
           "type": "choice",
-          "id": "ch3_strategy_choice",
+          "id": "ch3_strategy_choice_pre",
           "choices": [
             {
-              "text": "最初の香りを、はっきり届けたい",
-              "next": "aroma"
+              "text": "香りで攻める",
+              "next": "ch3_strategy_menu"
             },
             {
-              "text": "ゆっくり吸える軽さを作りたい",
-              "next": "light"
-            },
-            {
-              "text": "甘い余韻を、長く残したい",
-              "next": "sweet"
+              "text": "吸い心地で攻める",
+              "next": "ch3_strategy_menu_b"
             }
           ]
         },
@@ -2959,6 +2955,34 @@
             "speaker": "mashiro",
             "face": "normal",
             "text": "うん。最後も一口、確かめよっか"
+          }
+        ],
+        "ch3_strategy_menu": [
+          {
+            "type": "choice",
+            "id": "ch3_strategy_choice",
+            "choices": [
+              {
+                "text": "最初の香りを、はっきり届けたい",
+                "next": "aroma"
+              },
+              {
+                "text": "甘い余韻を、長く残したい",
+                "next": "sweet"
+              }
+            ]
+          }
+        ],
+        "ch3_strategy_menu_b": [
+          {
+            "type": "choice",
+            "id": "ch3_strategy_choice",
+            "choices": [
+              {
+                "text": "ゆっくり吸える軽さを作りたい",
+                "next": "light"
+              }
+            ]
           }
         ],
         "service_gentle_echo": [

@@ -466,7 +466,7 @@
           {
             "speaker": "minto",
             "face": "smile",
-            "text": "おかえりなさーいっ♡ はじめまして！"
+            "text": "おかえりなさーいっ♡ はじめまして！ みんと、シーシャなら負けないよっ♡"
           },
           {
             "type": "set_flag",
@@ -1023,7 +1023,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "みんとは炭を一つ外へ逃がし、ミントをひとつまみ抜いて混ぜ直す。手に、迷いがない。"
+          "text": "みんとは炭を一つ外へ逃がし、残りの炭の並びを組み直した。手に、迷いがない。"
         },
         {
           "speaker": "",
@@ -1468,9 +1468,11 @@
       },
       "lines": [
         {
-          "speaker": "",
-          "face": "",
-          "text": "約束の待ち合わせ。みんとが来るのを、駅前で待っている。"
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_minto_identity_revealed",
+          "next_true": "wait_known",
+          "next_false": "wait_new"
         },
         {
           "speaker": "",
@@ -1489,7 +1491,7 @@
         {
           "speaker": "hajime",
           "face": "surprise",
-          "text": "みんと。……外で会うと、なんか緊張するな。その服、似合ってる"
+          "text": "……外で会うと、なんか緊張するな。その服、似合ってる"
         },
         {
           "speaker": "minto",
@@ -1515,9 +1517,11 @@
           "type": "hide_cg"
         },
         {
-          "speaker": "",
-          "face": "",
-          "text": "二人で商店街を歩く。みんとは店先の小物の前で、ときどき足を止めた。"
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_minto_identity_revealed",
+          "next_true": "walk_known",
+          "next_false": "walk_new"
         },
         {
           "speaker": "minto",
@@ -1535,9 +1539,11 @@
           "text": "カフェに入って、向かい合って座る。"
         },
         {
-          "speaker": "",
-          "face": "",
-          "text": "みんとがメニューを開いて──小さく深呼吸したのが、見えた。"
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_minto_identity_revealed",
+          "next_true": "menu_known",
+          "next_false": "menu_new"
         },
         {
           "speaker": "minto",
@@ -1653,6 +1659,48 @@
         "charm": 3
       },
       "branches": {
+        "wait_known": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "約束の待ち合わせ。お姉さんが来るのを、駅前で待っている。"
+          }
+        ],
+        "wait_new": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "約束の待ち合わせ。みんとが来るのを、駅前で待っている。"
+          }
+        ],
+        "walk_known": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "二人で商店街を歩く。お姉さんは店先の小物の前で、ときどき足を止めた。"
+          }
+        ],
+        "walk_new": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "二人で商店街を歩く。みんとは店先の小物の前で、ときどき足を止めた。"
+          }
+        ],
+        "menu_known": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "お姉さんがメニューを開いて──小さく深呼吸したのが、見えた。"
+          }
+        ],
+        "menu_new": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "みんとがメニューを開いて──小さく深呼吸したのが、見えた。"
+          }
+        ],
         "identity_new": [
           {
             "speaker": "",
@@ -2192,7 +2240,7 @@
         {
           "speaker": "minto",
           "face": "smile",
-          "text": "いい子だねぇ♡ ……あっ、今の、お姉さんっぽかった？"
+          "text": "いい子だねぇ♡ ……あっ、今の、ちょっと偉そうだった？"
         },
         {
           "speaker": "hajime",

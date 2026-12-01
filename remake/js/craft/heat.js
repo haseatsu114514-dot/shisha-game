@@ -1,11 +1,10 @@
 // 炭焼き（master_spec 第2部 §2）
-// 炭はかなり焼けた状態から始まり、黒い面が消えて全面が赤くなり白い灰をまとう“取り頃”でタップして取る。
-// ゲージ停止ではなく、炭の見た目（赤い面が広がる→全面赤→灰かぶり）を観察して取り出す。
+// 灰をまとった炭の縁に光の合図が出たら、タップして取る。
 import { el, sleep, clamp, rand } from "../core/util.js";
 import { craftStageEnabled } from "./stage-layout.js";
 import { countdown } from "../core/ui.js";
 import { SE } from "../core/audio.js";
-import { stepPanel, refreshBench, tickerSay, reactAudience, scoreStep, waitBenchReady, explainTutorialStep } from "./session.js";
+import { stepPanel, refreshBench, setBenchRankProgress, tickerSay, reactAudience, scoreStep, waitBenchReady, explainTutorialStep } from "./session.js";
 import { gradeOf, autoSkill, skill, resultCard, timingLabel } from "./common.js";
 import { buildHeatView, coalSpots } from "./heat_view.js";
 import { HEAT_GRADES, HEAT_TUNING, phaseOf, evaluateCoalTiming, formatTimingError, summarizeCoalTimings } from "./heat_logic.js";
@@ -21,10 +20,22 @@ import { effectVisible, effectBadge, senseBand, effectTier } from "./effect-visu
 
 export async function runHeat(cs) {
   await waitBenchReady(cs, "heat");
-  const panel = stepPanel("heat", "炭焼き", "黒い面が消えて全面が赤くなった炭を、タップして取り上げる");
+  const panel = stepPanel("heat", "炭焼き", "取り頃の合図で縁が光った炭をタップして取り上げる");
   if (cs.mode === "tutorial" && !await explainTutorialStep(cs, "heat")) return;
   // 炭を一つ取るたびに、その炭の分の点がスコアへ入る（TH42）。
-  const { res, timings, picks, info, feedback } = await burnCoals(cs, panel, { count: coalCount(cs), onPick: (timing, i, count) => scoreStep(cs, `heat:${i}`, timing.score / count) });
+  const count = coalCount(cs);
+  const live = { count, timings: [], score: 0 };
+  cs.heatLive = live;
+  const onPick = (timing, index) => {
+    live.timings[index] = timing;
+    const picked = live.timings.filter(Boolean);
+    const points = picked.reduce((sum, item) => sum + item.score, 0);
+    live.score = points / count;
+    scoreStep(cs, `heat:${index}`, timing.score / count);
+    setBenchRankProgress(cs, { step: "heat", score: points / picked.length, progress: picked.length / count }, { pulse: true });
+  };
+  const { res, timings, picks, info, feedback } = await burnCoals(cs, panel, { count, onPick })
+    .finally(() => { if (cs.heatLive === live) delete cs.heatLive; });
   settleGrowthPhase(state, cs, "heat", res, res.just > 0);
   cs.heat = res;
   scoreStep(cs, "heat", res.score, "炭焼き");
@@ -46,7 +57,7 @@ export async function runHeat(cs) {
     ],
     lines: [
       picks.map((g) => HEAT_GRADES[g].label).join("・"),
-      res.just === coalCount(cs) ? "全部、全面が赤い取り頃で取れた。火が素直だ" : res.just ? "取り頃で取れた炭がある" : "取り頃を逃した。焼け具合が読みにくい",
+      res.just === coalCount(cs) ? "全部、取り頃で取れた。火が素直だ" : res.just ? "取り頃で取れた炭がある" : "取り頃を逃した。焼け具合が読みにくい",
       timings.some(timing => timing.phase === "over" && !timing.automatic) ? "待ちすぎた炭にも火は入っているが、炭が小さくなり熱が落ちやすい。生焼けより減点は軽い" : "",
       timings.some(timing => timing.automatic) ? "自動で落ちた炭は、取り上げた炭より評価が低い" : "",
       res.early ? "黒い面が残る炭がある。えぐみが出やすい" : "",
@@ -54,13 +65,17 @@ export async function runHeat(cs) {
   });
 }
 
+function coalTimingScore(accuracy, criticals) {
+  return Math.min(100, accuracy + (criticals ? Math.min(SKILL_TUNING.criticalCap, criticals * SKILL_TUNING.critical) : 0));
+}
+
 function heatAdvice(res) {
   const early = res.picks.some(p => ["raw", "early", "pre"].includes(p));
   const late = res.picks.some(p => ["hot", "over"].includes(p));
-  if (early && late) return "早い炭と遅い炭がある。黒い面が消えて全面が赤くなった炭から取り出そう";
-  if (late) return res.over ? "取り出しが遅れた炭がある。次は全面が赤くなったら、待たずに取り出そう"
-    : "少し遅れた炭がある。次は全面が赤くなった頃合いで取り出そう";
-  return early ? "早く取り出した炭がある。次は黒い面が消えるまで待とう" : "";
+  if (early && late) return "早い炭と遅い炭がある。縁が光って合図が出た炭から取り出そう";
+  if (late) return res.over ? "取り出しが遅れた炭がある。次は縁が光ったら、待たずに取り出そう"
+    : "少し遅れた炭がある。次は縁が光っている間に取り出そう";
+  return early ? "早く取り出した炭がある。次は縁が光る合図まで待とう" : "";
 }
 
 // 1〜4個の炭を焼く本体。熱管理の交換では焼き直さず、焼いておいた炭をトングで持ってくる（#2213。K11 もそちらで効く）。
@@ -76,7 +91,6 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
   const view = buildHeatView(types, { count, compact });
   const { info, feedback } = view;
   if (effectVisible("sense")) info.prepend(senseBand(plainBase, 90, justSec - baseJustSec));
-  if (effectVisible("insight")) view.root.classList.add("insight-visible");
   const ready = spaceReadyTimes(view.coals.map(() => rand(...HEAT_TUNING.readyRange) * (tutorial ? 1.25 : 1)), HEAT_TUNING.readyGap);
   const coals = view.coals.map((c, i) => ({ ...c,
     tj: ready[i],
@@ -109,7 +123,7 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
     c.node.classList.remove("pikan", "soon");
     c.node.disabled = true;
     c.node.dataset.phase = g;
-    if (g === "just") { SE.just(); tickerSay("パッキー「出たーッ！ EXCELLENT！ 全面が真っ赤だーッ！」"); }
+    if (g === "just") { SE.just(); tickerSay("パッキー「出たーッ！ EXCELLENT！ ばっちり焼けたーッ！」"); }
     else if (g === "pre" || g === "hot") SE.good();
     else SE.miss();
     if (g === "just" || g === "pre" || g === "hot") {
@@ -122,7 +136,7 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
   };
 
   const paint = (c, progress) => {
-    // かなり焼けた状態から始める：赤い面は startBurn から始まり、全面が赤くなる取り頃（progress=1）で 1.0 に届く。
+    // 着火画像は startBurn から重ね始め、取り頃の始まり（progress=1）で完全に重ねる。
     const b = HEAT_TUNING.startBurn;
     const put = (name, value) => { if (c.node.style.getPropertyValue?.(name) !== value) c.node.style.setProperty(name, value); };
     put("--red", clamp(b + (1 - b) * progress, 0, 1).toFixed(3));
@@ -148,14 +162,16 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
       if (!fxHolding(view.root)) paint(c, c.p);
       // 値が変わった時だけ書く（同じ値でも毎フレーム書くと、ページ全体の見た目の再計算が走って重い・CRN）
       if (n.dataset.phase !== ph) n.dataset.phase = ph;
-      // 洞察★: ジャスト直前にかすかな揺らぎ（読みやすさ）
+      // 洞察★: ジャスト直前に「察」の札を表示する
       const soon = clarity > 0 && ph === "pre" && c.p > 1 - 0.1 * clarity;
       if (n.classList.contains?.("soon") !== soon) n.classList.toggle("soon", soon);
       if (effectVisible("insight") && n.classList.contains("soon") && !n.querySelector(".effect-badge")) n.append(effectBadge("insight", "察"));
-      // CRN09: 窓が開く少し前に、枠を一度だけ瞬かせる（構え）。洞察の「soon」はこれより長く、はっきり出る
-      if (!c.cued && c.tj - t <= HEAT_TUNING.readyCue && c.tj - t > 0) { c.cued = true; n.classList.add("ready-cue"); }
-      if (ph === "just" && !n.classList.contains("pikan")) { n.classList.add("pikan"); n.classList.remove("ready-cue"); SE.tick(); }
-      if (ph !== "just" && n.classList.contains?.("pikan") !== false) n.classList.remove("pikan");
+      // 取り出し判定と同じ phaseOf のジャスト帯でだけ合図を出す。
+      const showCue = ph === "just";
+      if (n.classList.contains("pikan") !== showCue) {
+        n.classList.toggle("pikan", showCue);
+        if (showCue) SE.tick();
+      }
       if (c.p > HEAT_TUNING.autoDrop) pick(c, t, true); // 放っておくと灰になって勝手に落ちる
     }
     if (!finished) raf = requestAnimationFrame(loop);
@@ -203,7 +219,7 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
   const timingSummary = summarizeCoalTimings(timings);
   const avg = (k) => picks.reduce((s, g) => s + HEAT_GRADES[g][k], 0) / picks.length;
   const criticals = timings.filter(t => t.critical).length;
-  const score = Math.min(100, timingSummary.accuracy + (criticals ? Math.min(SKILL_TUNING.criticalCap, criticals * SKILL_TUNING.critical) : 0));
+  const score = coalTimingScore(timingSummary.accuracy, criticals);
   const res = {
     score, grade: gradeOf(score), picks, timings, criticals,
     timingAccuracy: timingSummary.accuracy, meanAbsoluteError: timingSummary.meanAbsoluteError,

@@ -107,10 +107,7 @@ async function openChapter(advance) {
   document.body.classList.remove("ch2-city", "ch2-main", "ch2-tournament", "ch3-intro", "ch3-aftermath", "ch3-tournament");
   document.body.classList.add("ch4-intro");
   hud();
-  showScreen("ch4-loading", el("main.ch2-contest", [
-    el("h1", { text: "第四章・継承の煙" }),
-    el("p", { role: "status", text: "ドバイの場面を準備しています…" }),
-  ]));
+  showScreen("ch4-loading", null);
   window.addEventListener("pagehide", () => { owner.active = false; owner.controller?.abort(); }, { once: true });
   await perform(owner, async () => {
     // 台本不足のまま第3章のクリアセーブを進めない。文字だけの画面の待ちは、長いと漫画のロード画面にする（core/ui.js）。
@@ -639,10 +636,16 @@ async function runTournament(owner) {
     revealChapterFourSheikh(state);
     if (!await readAndCommit(owner, start)) return;
   }
-  const [{ runChapterFourCraft }, { playEntrance }] = await Promise.all([import("./ch4-tournament.js"), import("./tournament-entrance.js")]);
+  const [{ runChapterFourCraft }, { playEntrance }, { warmBenchEntry }] = await Promise.all([
+    import("./ch4-tournament.js"), import("./tournament-entrance.js"), import("../craft/session.js"),
+  ]);
   if (!current(owner)) return;
   // 入場カットインは一度だけ（制作の途中から再開したときは出さない）。
-  if (!chapterFourProgress(state).match?.craft) { await playEntrance(4); if (!current(owner)) return; }
+  if (!chapterFourProgress(state).match?.craft) {
+    void warmBenchEntry("tournament");
+    await playEntrance(4);
+    if (!current(owner)) return;
+  }
   const result = await runChapterFourCraft({ isCurrent: () => current(owner), menuButton: () => menuButton(owner) });
   if (!current(owner)) return;
   if (!result) { await renderTournament(owner); return; }

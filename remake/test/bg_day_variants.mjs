@@ -3,7 +3,7 @@
 // （第3章の夜の場面にも使われる）ので、今までどおり窓の外が夕方〜夜の絵のまま。夜は無印の絵に夜の色調補正を掛けない（窓の外が夜の絵なので）。
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { DB, sceneBg, bgUrl } from "../js/core/data.js";
+import { DB, sceneBg, bgUrl, setBackgroundWeatherSource } from "../js/core/data.js";
 
 DB.manifest = JSON.parse(fs.readFileSync(new URL("../data/manifest.json", import.meta.url), "utf8"));
 // 拡張子は環境で変わる（ブラウザは WebP）ので、名前だけで比べる。
@@ -34,4 +34,15 @@ assert.equal(file(sceneBg("bg_tonari_inside")), "bg_tonari_inside_day", "昼夜�
 assert.equal(file(sceneBg("bg_eden_shop", "day")), "bg_eden_shop");
 assert.deepEqual(sceneBg(null, "day"), { url: null, tint: null });
 assert.deepEqual(sceneBg("unknown_art", "day"), { url: null, tint: null });
+
+setBackgroundWeatherSource(() => "sun");
+assert.equal(file(sceneBg("bg_kannon_day", "day")), "bg_kannon_day");
+assert.equal(file(sceneBg("bg_kannon_day", "night")), "bg_kannon_night");
+setBackgroundWeatherSource(() => "cloud");
+assert.equal(file(sceneBg("bg_kannon_day", "day")), "bg_kannon_overcast_day");
+setBackgroundWeatherSource(() => "rain");
+assert.equal(file(sceneBg("bg_kannon_day", "day")), "bg_kannon_rain_day");
+assert.equal(file(sceneBg("bg_kannon_day", "night")), "bg_kannon_rain_night");
+assert.equal(file(sceneBg("bg_street", "day")), "bg_street_overcast_day");
+setBackgroundWeatherSource(() => null);
 console.log("bg day variants ok");

@@ -31,6 +31,7 @@ await suite("petit-shuraba", async check => {
     await setup(page);
     const result = await page.evaluate(async () => {
       const s = H.fresh(["minto", "rio"]);
+      s.loverEventsSeen = ["lover_minto_lv1"];
       const before = { stats: { ...s.stats }, guilt: s.guilt, rio: s.lovePts.rio || 0 };
       await H.romance.playDate("minto");
       const first = { flags: H.petitFlags(), read: H.read() };

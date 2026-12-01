@@ -27,7 +27,7 @@ async function setup(page) {
     H.snap = () => { const s = H.core.state; return { lovers: [...s.lovers], money: s.money, stamina: s.stamina, stats: { ...s.stats },
       strain: JSON.parse(JSON.stringify(s.loverStrain.by)), friend: Object.keys(s.flags).filter(key => key.startsWith("_friend_")),
       temp: Object.keys(s.flags).filter(key => key.startsWith("_strain_")) }; };
-    H.talk = (choice, opts) => { H.vn.vnTest.choose = () => choice; return H.strain.maybeStrainTalk(async text => { H.beat = text; }, opts); };
+    H.talk = (choice, opts) => { H.vn.vnTest.choose = typeof choice === "function" ? choice : () => choice; return H.strain.maybeStrainTalk(async text => { H.beat = text; }, opts); };
   });
 }
 
@@ -142,7 +142,8 @@ await suite("lover-strain", async check => {
     const result = await page.evaluate(async () => {
       const out = {};
       H.fresh(["ageha"], { ageha: [10, "unread"] });
-      out.excuse = await H.talk(1); out.excuseRead = H.read(); out.afterExcuse = H.snap();
+      // 2択化で言い訳は第2段にある: 第1段は「引き止める」、第2段は2番目（言い訳）を選ぶ
+      out.excuse = await H.talk((id, labels) => labels.some(t => t.includes("引き止める")) ? 0 : 1); out.excuseRead = H.read(); out.afterExcuse = H.snap();
       const s = H.fresh(["rio", "tsumugi"], { rio: [11, "suspect"] });
       s.pendingInvite = { sender: "rio", event: "date_rio", day: 20, slot: 1 };
       out.end = await H.talk(2); out.endRead = H.read(); out.afterEnd = H.snap(); out.toasts = H.toasts();

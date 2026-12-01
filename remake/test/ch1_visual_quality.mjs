@@ -28,6 +28,8 @@ await suite("ch1-visual-quality", async check => {
             const engine = await import("./js/vn/engine.js");
             const wx = await import("./js/daily/weather.js");
             core.newGame();
+            // These cases assert the original weather variants and window masks.
+            core.config.dotBackgrounds = false;
             Object.assign(core.state, { phase: "daily", day: 4, slot: time === "day" ? 0 : 1, weatherSeed: seed });
             if (place === "street") core.state.flags._intro_adam = true;
             core.config.textSpeed = 4;
@@ -72,7 +74,9 @@ await suite("ch1-visual-quality", async check => {
   await check("unprepared-background-fallbacks", async page => {
     const result = await page.evaluate(async () => {
       const core = await import("./js/core/state.js"), data = await import("./js/core/data.js");
-      core.newGame(); Object.assign(core.state, { phase: "daily", day: 4, weatherSeed: 1 });
+      core.newGame();
+      core.config.dotBackgrounds = false;
+      Object.assign(core.state, { phase: "daily", day: 4, weatherSeed: 1 });
       const cafe = data.sceneBg("bg_cafe", "night"), missing = data.sceneBg("unknown_art", "day");
       core.state.phase = "tournament";
       return { cafe, missing, tournament: data.sceneBg("bg_home", "day") };

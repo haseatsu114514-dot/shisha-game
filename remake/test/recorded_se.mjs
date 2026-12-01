@@ -73,13 +73,27 @@ loaded.audio.unlockAudio();
 assert.equal(await loaded.audio.preloadSe(), true);
 assert.equal(loaded.requests.length, new Set(loaded.requests).size, "concurrent warmups fetch each file once");
 assert.equal(loaded.timers.size, 0, "load timeout timers are cleaned up");
-for (const [id, file, gain] of [["ch1Title", "trpg/jingle_success.wav", .4], ["whoosh", "ui_whoosh.wav", .35]]) {
+for (const [id, file, gain] of [
+  ["ch1Title", "trpg/jingle_success.wav", .4 * 1.76],
+  ["whoosh", "ui_whoosh.wav", .35 * .36],
+  ["reelBigBonus", "pakki_bonus_big.mp3", 1],
+  ["reelRegBonus", "pakki_bonus_reg.mp3", 1.31],
+]) {
   loaded.audio.SE[id]();
   const source = loaded.sources.at(-1);
   assert.equal(source.buffer.file, file.split("/").at(-1), id);
   assert.equal(source.destination.gain.value, gain, id);
   assert(loaded.requests.includes(`../assets/audio/se/${file}`), id);
 }
+// 巻頭詩では通常のUI音を抑える間も、手動の送り音は鳴る。
+const restorePoemAudio = loaded.audio.silenceBgm({ ui: true });
+const beforeTextAdvance = loaded.sources.length;
+loaded.audio.SE.textAdvance();
+loaded.audio.SE.textAdvance();
+assert.equal(loaded.sources.length, beforeTextAdvance + 1, "rapid text advance cues do not overlap");
+assert.equal(loaded.sources.at(-1).buffer.file, "text_advance.wav");
+assert.equal(loaded.sources.at(-1).destination.gain.value, .09);
+restorePoemAudio();
 for (const id of ["click", "select", "cancel", "whoosh", "jingle", "card", "phone", "doorbell", "coalSnip", "coalPlace", "foilPunch", "bubbling"]) loaded.audio.SE[id]();
 assert.equal(loaded.oscillators(), 0, "loaded effects use decoded recordings");
 assert(loaded.sources.every(source => source.buffer.file), "all effect files are present");

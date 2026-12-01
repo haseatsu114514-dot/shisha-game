@@ -134,30 +134,35 @@ export function earnSceneCompletion(id, owner = state) {
   earningAction.scenes.add(id);
 }
 
+/** 行動中の実獲得EXPを、行動を包む各 paidAction に記録する。 */
+export function recordActionExp(amount) {
+  for (let action = earningAction; action && action.owner === state; action = action.parent) action.xp += amount;
+}
+
 /**
  * 自分で選んだ行動だけを包む。通常は1能力につき1P、誘いは主な1能力に2P。
  * @param opts.exp 経験値の対象 {key, person, place}。関数なら行動の結果から決める（core/growth.js）
+ * @returns 行動結果、実際の体力消耗、行動中と精算で獲得した経験値
  */
 export async function paidAction(run, { budget = ACTION_GROWTH_BUDGET, points = 1, primary = null, consumed = () => false, cancelled = () => false, exp = null } = {}) {
   const parent = earningAction;
   const metBefore = { ...state.met };
   for (const key of Object.keys(state.flags)) if (key.startsWith("_affinity_first_meeting_pending_") && state.flags[key]) delete metBefore[key.slice("_affinity_first_meeting_pending_".length)];
-  const action = { owner: state, parent, at: { chapter: state.chapter, phase: state.phase, cycle: state.cycle, day: state.day, slot: state.slot, chapterFive: !!state.flags?._ch5, matchDay: state.flags?._ch5?.matchDay }, metBefore, affinityBefore: { ...state.affinity }, firstAffinity: new Set(), gains: {}, recipes: Object.create(null), scenes: new Set(), spent: 0 };
+  const action = { owner: state, parent, at: { chapter: state.chapter, phase: state.phase, cycle: state.cycle, day: state.day, slot: state.slot, chapterFive: !!state.flags?._ch5, matchDay: state.flags?._ch5?.matchDay }, metBefore, affinityBefore: { ...state.affinity }, firstAffinity: new Set(), gains: {}, recipes: Object.create(null), scenes: new Set(), spent: 0, xp: 0 };
   earningAction = action;
   const releaseChip = expHooks?.hold?.() || noop;
-  let value;
-  try { value = await run(); }
-  catch (error) { releaseChip(); throw error; }
-  finally { earningAction = parent; }
   try {
-    if (cancelled(value)) return { value, spent: 0 };
+    const value = await run();
+    if (cancelled(value)) return { value, spent: 0, xp: 0 };
     return settleAction(action, parent, value, { budget, points, primary, consumed, exp });
+  } finally {
+    earningAction = parent;
+    releaseChip();
   }
-  finally { releaseChip(); }
 }
 
 function settleAction(action, parent, value, { budget, points, primary, consumed, exp }) {
-  if (action.owner !== state) return { value, spent: 0 };
+  if (action.owner !== state) return { value, spent: 0, xp: 0 };
   if (parent?.owner === state) parent.spent += action.spent;
   if (action.spent > 0 || consumed(value)) {
     expHooks?.committed?.(state);
@@ -175,7 +180,7 @@ function settleAction(action, parent, value, { budget, points, primary, consumed
       for (const id of action.scenes) expHooks.scene?.(id);
     }
   }
-  return { value, spent: action.spent };
+  return { value, spent: action.spent, xp: action.xp };
 }
 
 /** 正の項目は通常1Pの候補。旧版向けの報酬量は正本JSONに残す。 */

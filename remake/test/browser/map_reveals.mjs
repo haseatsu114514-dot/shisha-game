@@ -12,17 +12,22 @@ try {
     ['pc', { width: 1280, height: 900 }, 'no-preference'],
     ['landscape', { width: 844, height: 390 }, 'no-preference'],
     ['landscape-reduced', { width: 844, height: 390 }, 'reduce'],
+    ['portrait', { width: 390, height: 844 }, 'no-preference'],
   ]) {
     const context = await browser.newContext({ viewport, reducedMotion, hasTouch: name !== 'pc' });
     const page = await context.newPage(), errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    await page.goto(process.env.BASE_URL || 'http://127.0.0.1:8123/remake/');
+    const entry = new URL(process.env.BASE_URL || 'http://127.0.0.1:8123/remake/');
+    const portrait = name === 'portrait';
+    if (portrait) entry.searchParams.set('look', 'vertical');
+    await page.goto(entry.href);
     await page.locator('[data-test="title-new"]').waitFor();
     await page.locator('#boot').waitFor({ state: 'detached' });
     await page.evaluate(async () => {
       window.R = { core: await import('./js/core/state.js'), map: await import('./js/daily/map.js'), hud: await import('./js/daily/hud.js'), schedule: await import('./js/daily/fortune-schedule.js') };
       R.core.config.bgmVolume = 0; R.hud.initHud({}); R.hud.showHud(true);
       Object.assign(R.core.newGame(), { phase: 'daily', day: 3, seed: 131, weatherSeed: 4 });
+      R.core.state.flags._vertical_map_tutorial_done = true;
       R.core.state.flags._fortune_rumor_heard=true; // #780: 対面の噂を完読済みの表示fixture
       R.schedule.placeFortuneNow(R.core.state); // 占い師は章で1〜2回・予定の無い時間帯に現れる（台帳 URA）。この時間帯に出す
       R.shown = 0;
@@ -48,13 +53,38 @@ try {
       void reopen({ guide: { pin: 'rest', text: '自宅で休もう' } });
     });
     await page.locator('.map:not(.done)').waitFor();
-    if (name !== 'pc') assert.equal(await page.locator('#rotate-hint').isVisible(), false, `${name}: 横持ちに回転ガードは出ない`);
+    if (name !== 'pc') assert.equal(await page.locator('#rotate-hint').isVisible(), false, `${name}: the map is playable in its viewport`);
     assert.equal(await page.locator('.newly-revealed').count(), 0, 'first map must not celebrate existing places');
     assert.equal(await page.evaluate(() => R.shown), 1);
     const currentMap = page.locator('.map:not(.done)');
     assert.equal(await currentMap.locator('.map-guide span').innerText(), '自宅で休もう');
-    assert.equal(await currentMap.locator('.map-info:empty').count(), 1);
-    assert.equal(await currentMap.locator('.map-info').isVisible(), false);
+    if (portrait) {
+      await page.locator('.vt-pin[aria-current="true"]').waitFor({ state: 'attached' });
+      assert(await page.evaluate(() => {
+        const bounds = id => document.querySelector(`.vt-pin[data-spot="${id}"] .vt-pin-body`).getBoundingClientRect();
+        return bounds('tonari').right <= bounds('rest').left;
+      }), 'tonari and the home pin are separate at normal zoom');
+      await page.evaluate(async () => {
+        const { SE } = await import('./js/core/audio.js');
+        const cursor = SE.uiCursor;
+        window.mapCursorSounds = 0;
+        SE.uiCursor = () => { window.mapCursorSounds++; cursor(); };
+        const snapshots = window.revealCamera = [];
+        new MutationObserver(() => {
+          const spot = document.querySelector('.map:not(.done)')?.dataset.revealSpot;
+          const transform = document.querySelector('.vt-map-pan')?.style.transform;
+          const popped = document.querySelector('.vt-pin.reveal-pop')?.dataset.spot;
+          if (spot && transform) snapshots.push({ spot, transform, popped });
+        }).observe(document.body, { childList: true, attributes: true, subtree: true,
+          attributeFilter: ['data-reveal-spot', 'class', 'style'] });
+      });
+      const pad = await page.locator('[data-test="vt-dpad"]').boundingBox();
+      await page.touchscreen.tap(pad.x + pad.width * 0.86, pad.y + pad.height * 0.5);
+      assert.equal(await page.evaluate(() => window.mapCursorSounds), 1, 'one cursor sound per selected destination');
+    } else {
+      assert.equal(await currentMap.locator('.map-info:empty').count(), 1);
+      assert.equal(await currentMap.locator('.map-info').isVisible(), false);
+    }
     const saved = await page.evaluate(async () => {
       // K05 supplies a forecast. The reveal must hide this populated panel until the pause ends.
       const { ensureGrowth } = await import('./js/core/growth.js');
@@ -63,6 +93,27 @@ try {
       Object.assign(R.core.state.flags, { _spot_guide_adam: true, _spot_guide_minto: true });
       return reopen({ notice: '次の予定を確認しよう', guide: { pin: 'choizap', text: '次はちょいZAPへ' } });
     });
+    if (portrait) {
+      await page.locator('.vt-pin[data-spot="choizap"].reveal-pop').waitFor({ state: 'attached' });
+      const snapshots = await page.evaluate(() => window.revealCamera);
+      const focused = [];
+      for (const id of ['kannon', 'choizap']) {
+        const pop = snapshots.findIndex(({ popped }) => popped === id);
+        assert(pop >= 0, `${id} pops on the portrait map`);
+        const { transform } = snapshots[pop];
+        assert(snapshots.slice(0, pop).some(frame => frame.spot === id && !frame.popped && frame.transform === transform),
+          `${id}: camera reaches the spot before it appears`);
+        focused.push(transform);
+      }
+      assert.notEqual(focused[0], focused[1], 'the camera pans between unlocks');
+      await page.waitForFunction(() => !document.querySelector('.map[data-revealing="true"]'));
+      assert.equal(await page.evaluate(() => JSON.stringify(R.core.state)), saved);
+      assert.deepEqual(errors, []);
+      results.push({ name, unlocks: ['kannon', 'choizap'], cameraBeforePop: true });
+      console.log(`PASS unlock: ${name}`);
+      await context.close();
+      continue;
+    }
     await currentMap.locator('[data-test="map-guide"]').waitFor({ state: 'attached' });
     assert.equal(await currentMap.locator('.map-info').isVisible(), false);
     assert.equal(await currentMap.locator('.map-guide').isVisible(), false);
@@ -104,6 +155,7 @@ try {
     await page.locator('.map:not(.done)').waitFor();
     assert.equal(await page.locator('.newly-revealed').count(), 0, 'opening map repeats animation');
     await page.evaluate(async () => { R.core.state.met.uranaishi = true; await reopen(); });
+    await page.locator('.map:not(.done)').waitFor();
     assert.equal(await page.locator('[data-test="pin-fortune"].newly-revealed').count(), 0, 'meeting is not a second facility unlock');
     await page.evaluate(async () => { R.core.state.day = 4; await reopen(); });
     await page.locator('.map:not(.done)').waitFor();

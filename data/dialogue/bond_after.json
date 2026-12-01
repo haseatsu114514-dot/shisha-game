@@ -766,8 +766,8 @@
         {"speaker": "", "face": "", "text": "入口で、初めての客が身分証を出していた。みんとは笑顔のまま、年をしっかり確かめていた。"},
         {"speaker": "minto", "face": "smile", "text": "はーい、確認しました♡ ようこそ、ぺぱーみんとへ♪"},
         {"speaker": "hajime", "face": "normal", "text": "（ちゃんと見るんだな。……当たり前か）"},
-        {"speaker": "minto", "face": "wink", "text": "なに見てるの、はじめくん。みんとの身分証は、見せられないよ？"},
-        {"speaker": "hajime", "face": "smile", "text": "知ってる。内緒にするって言ったし"},
+        {"speaker": "minto", "face": "normal", "text": "……なに見てるの、はじめくん。あの時のこと、思い出してた？"},
+        {"speaker": "hajime", "face": "smile", "text": "少しだけ。内緒にするって約束は、守ってるよ"},
         {"speaker": "minto", "face": "normal", "text": "……うん。あの時、きみが黙って返してくれたの、ちょっと助かったんだよ"},
         {"speaker": "minto", "face": "wink", "text": "お礼に、今日のミントはひとつまみ多め♡ ……これは二人だけの内緒ね？"}
       ]

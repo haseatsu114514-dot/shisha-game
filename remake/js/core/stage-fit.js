@@ -23,6 +23,10 @@ export function fitStage(stage, region = null) {
   if (region) { w = region.clientWidth; h = region.clientHeight; }
   else if (viewport?.width > 0 && viewport?.height > 0) { w = viewport.width; h = viewport.height; }
   else { w = window.innerWidth; h = window.innerHeight; }
+  // PCの縦画面では、外枠と同じ幅に収めた本編の表示領域を使う。
+  if (!region && document.documentElement.dataset.vt && stage.parentElement?.id === "viewport") {
+    w = Math.min(w, stage.parentElement.clientWidth || w);
+  }
   const portrait = !!stage.dataset.portraitScene;
   const k = portrait ? w / 640 : Math.min(w / 1280, h / 720);
   if (portrait) stage.style.setProperty("--stage-h", Math.round(h / k) + "px");

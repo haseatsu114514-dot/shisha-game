@@ -15,7 +15,7 @@ async function openBoard(page, { view = true } = {}) {
     const s = core.newGame();
     Object.assign(s, { phase: "daily", chapter: 1, day: 5, slot: 0, money: 42000, stamina: 80, weatherSeed: 1234 });
     Object.assign(s.flags, { _morning_5: true, _errand_scout_done: true, _delivery_adam_done: true, _delivery_minto_done: true,
-      _lime_tut: 1, _lime_opened: true, _intro_minto: true, known_name_minto: true });
+      _kannon_growth_intro_done: true, _lime_tut: 1, _lime_opened: true, _intro_minto: true, known_name_minto: true });
     for (const id of ["minto", "naru", "adam", "tsumugi", "rio"]) s.met[id] = true;
     const g = (await import("./js/core/growth.js")).ensureGrowth(s);
     Object.assign(g, { xp: 520, level: 3, settledXp: 480, hidane: { any: 2 }, nodes: ["B1", "B2", "S1"] });
@@ -28,8 +28,9 @@ async function openBoard(page, { view = true } = {}) {
   await page.locator("#screen .map:not(.done)").waitFor({ timeout: 20000 });
   await page.waitForFunction(() => !document.querySelector('.map[data-revealing="true"]'));
   if (!view) return;
-  await page.locator(t("hud-menu")).click();
-  await page.locator(t("menu-board")).click();
+  await page.locator(t("pin-kannon")).click();
+  await page.locator(t("map-go")).click();
+  await page.locator(t("kannon-reflect")).click();
   await page.locator(`${t("growth-board")}[data-mode="light"]`).waitFor({ timeout: 20000 });
   await page.locator(`${t("growth-board")}[data-art]`).waitFor({ timeout: 15000 }).catch(() => {});
 }

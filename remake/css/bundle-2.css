@@ -2391,8 +2391,7 @@ html .bench[data-mode] .heat-feedback .miss { color: var(--bad-ink); }
 html .bench[data-mode] .heat-error { border-left-color: var(--paper-line); }
 html .bench[data-mode] .heat-bonus { color: var(--amber-ink); }
 html .bench[data-mode] .coal-corners { border-color: #c5a2dc88; }
-html .bench[data-mode] .coal.pikan .coal-corners, html .bench[data-mode] .coal:focus-visible .coal-corners { border-color: var(--amber-ink); filter: drop-shadow(0 0 6px #d8963f); }
-html .bench[data-mode] .coal.soon .coal-corners { border-color: var(--amber); }
+html .bench[data-mode] .coal.pikan .coal-corners { border-color: var(--amber-ink); filter: drop-shadow(0 0 6px #d8963f); }
 html .bench[data-mode] .coal:focus-visible { outline-color: var(--amber); }
 html .bench[data-mode] .care-coals-ask { color: var(--lavender); }
 html .bench[data-mode] .care-coals-lead { color: var(--paper-ink); }
@@ -4537,7 +4536,6 @@ html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-ver
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .bench-top > .craft-rank[data-grade="unavailable"] .craft-rank-caption {
   display: block !important; position: static !important; font-size: var(--ph-sub) !important; line-height: 1 !important; letter-spacing: .08em; color: #b9a3d2;
 }
-html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .bench-top > .craft-rank .craft-rank-provisional { display: none; }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .bench-top > .craft-rank[data-grade="unavailable"] .craft-rank-wide {
   position: static !important; inset: auto !important; width: auto; height: auto;
 }
@@ -4635,7 +4633,6 @@ html[data-density="phone"] body[data-screen="bench"] #stage #toasts .toast {
   box-shadow: 0 6px 18px #000a;
 }
 /* 水入れを終えたら水位は配合の左列で知らせる。上のレールの工程を覆わない。 */
-html[data-density="phone"] body.craft-stage[data-screen="bench"]:has(.bench[data-craft-version="sakurai"]:not([data-step="setup"])) #stage #toasts .toast.water-level { display: none; }
 
 /* ================================================================ 作業台から開くダイアログ（葉の特徴・機材の見比べ）: 夜紫の板・読める字 */
 html[data-density="phone"] body[data-screen="bench"] #stage #modal .modal-backdrop { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: #0c0614c7 !important; }
@@ -4946,11 +4943,12 @@ html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-ver
   text-shadow: 0 0 4px #06141d, 0 1px 3px #06141d;
 }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .craft-water .craft-water-band { z-index: 2; background: #fff3b03d !important; border-color: #ffe9a0 !important; }
-html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .craft-water .craft-water-band::after {
+html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .craft-water .craft-water-band:not(.precise)::after {
   content: "目安"; position: absolute; right: 6px; top: 50%; translate: 0 -50%; padding: 1px 8px; border-radius: 4px; font-size: var(--ph-sub); line-height: 1.15; font-weight: 700;
-  color: #2a1a05; background: #ffe9a0;
+  color: #fff; border: 1px solid #fff; background: #120c1d;
 }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .craft-water .craft-water-fill { z-index: 0; }
+html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .craft-water .craft-water-band.precise { background: #ffc46a73 !important; border-color: #ffca72 !important; }
 /* 状態の札（色の灯つき） */
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .craft-water .craft-water-reading { grid-area: reading !important; min-width: 0; align-self: start; }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .craft-water .craft-water-status {
@@ -5582,7 +5580,6 @@ html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-ver
    絵・印・光るボタンで伝わっている説明の文は、画面に置かない（読みたい時は「?」）。結果の数や、課題の条件は残す。 */
 /* 穴あけ: 押し加減は「穴を開ける」の中の目盛り（小さい穴→大きい穴）で、次にすることは光るボタンで分かる */
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .hr-side > :is(.hr-depth-hint, .hr-plan) { visibility: hidden !important; }
-html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .hr-side > .hr-plan[data-tone="warmup"] { visibility: visible !important; }
 /* 穴の配置: 配置の違いは図で選ぶ。違いの説明は「穴数と熱の回り方」を開いて読む */
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .hole-chooser .ht-description { display: none !important; }
 /* 吸い出し: 「▼下げ吸い／▲上げ吸い」の矢印と色で分かるので、「温度を下げる／上げる」の補足は出さない */
@@ -5778,6 +5775,11 @@ body[data-screen="bench"] .side-pad.top:has(> [data-pad="reception"][data-live="
 .side-rank img { display: block; width: 100%; height: auto; max-height: 150px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .8)); }
 .side-rank b { font-family: Georgia, "Times New Roman", serif; font-size: 60px; font-style: italic; font-weight: 700; line-height: 1.1; color: #c9a7e6; text-shadow: 0 2px 8px rgba(0, 0, 0, .9); }
 .side-rank:has(> img:not([hidden])) b { display: none; }
+.side-rank-meter { width: 80%; height: 4px; overflow: hidden; border-radius: 2px; background: #352841; outline: 1px solid #a38baf; }
+.side-rank-meter i { display: block; height: 100%; background: #c9a7e6; }
+@media (prefers-reduced-motion: no-preference) {
+  .side-rank-meter i { transition: width var(--rank-move-time, .16s) cubic-bezier(.2, .7, .25, 1); }
+}
 .side-rank.pop img { animation: side-rank-pop .42s ease-out; }
 @keyframes side-rank-pop { from { transform: scale(.82); opacity: .7; } 60% { transform: scale(1.08); opacity: 1; } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .side-rank.pop img { animation: none; } }
@@ -8805,8 +8807,8 @@ html:root[data-side-pad="on"][data-density="phone"][data-ui-theme] body:not(:roo
 /* A small spark at the head of the fill. */
 .loading-bar-fill::after { content: ""; position: absolute; right: calc(-3 * var(--loading-unit)); top: 50%; width: calc(16 * var(--loading-unit)); height: calc(16 * var(--loading-unit)); transform: translateY(-50%); border-radius: 50%; background: radial-gradient(circle, #ffffffee 0%, #ffffff66 35%, transparent 70%); }
 .loading-bar.is-determinate .loading-bar-fill { width: calc(max(.12, var(--loading-progress, 0)) * 100%); animation: none; transform: none; transition: width .3s ease; }
-:is(.loading-gate, .boot-gate).is-ready .loading-bar-fill { width: 100%; animation: none; transform: none; }
-:is(.loading-gate, .boot-gate).is-ready .loading-bar { box-shadow: inset 0 0 0 1px #ffffff30, 0 0 calc(8 * var(--loading-unit)) #ff5fa8b3, 0 0 calc(22 * var(--loading-unit)) #b45cf080, 0 0 calc(40 * var(--loading-unit)) #3fd0e84d; }
+:is(.loading-gate, .boot-gate).is-ready .loading-bar-fill { width: 100%; animation: none; transform: none; background: linear-gradient(180deg, #fff3cf 0%, #ffd98a 38%, #f2b04a 72%, #e08c1d 100%); }
+:is(.loading-gate, .boot-gate).is-ready .loading-bar { box-shadow: inset 0 0 0 1px #ffe9bb59, 0 0 calc(8 * var(--loading-unit)) #f2b04ab3, 0 0 calc(22 * var(--loading-unit)) #e08c1d80, 0 0 calc(40 * var(--loading-unit)) #f0a84a4d; }
 .loading-bar::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, transparent, #ffffff55, transparent); transform: translateX(-100%); animation: loading-bar-sweep 1.6s ease-in-out infinite; }
 /* 準備完了では作業中の光の往復を止め、明るい光の筋を一度だけ端まで走らせる（下の「準備完了の合図」）。 */
 :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { opacity: 0; background: linear-gradient(90deg, transparent, #fff6e0d9, transparent); animation: loading-ready-sweep .8s ease-out; }
@@ -8826,10 +8828,13 @@ html:root[data-side-pad="on"][data-density="phone"][data-ui-theme] body:not(:roo
    .is-ready が付いた瞬間に一度だけ、ゲージが明るく光って光の筋が走り、「準備完了」が琥珀色に灯り、「進む」の札が光の輪とともに出る。
    その後も「準備完了」は琥珀色のまま、「進む」の札は琥珀の縁でゆっくり光り続ける（LOADING… の間と一目で見分けられる）。
    変えるのは色・影・不透明度だけで、大きさと位置は変えない（起動画面からの引き継ぎや漫画の有無で位置を比べている）。
-   出る時刻と入力の受け付けは core/loading.js のまま。一度きりの光は「揺れ・閃光を減らす」で、動きは端末の「動きを減らす」で止める（色と縁は残す）。 */
+   出る時刻と入力の受け付けは core/loading.js のまま。一度きりの光は「揺れ・閃光を減らす」で、動きは端末の「動きを減らす」で止める（色と縁は残す）。
+   #4553 強化: 縁だけでなく札の面自体を明色（横画面=琥珀〜金の面＋濃い文字／縦画面=明るいピンクの面＋濃い文字）にし、
+   バーも完了時は琥珀一色に切り替え、「準備完了」は太く・明るくする。呼吸は明るさ（filter）と影だけで行い、
+   大きさ・位置は変えない（起動画面との引き継ぎ位置を比べる検査があるため、scale や font-size は変えない）。 */
 :is(.loading-gate, .boot-gate).is-ready .loading-bar { transition: none; animation: loading-ready-bar 1s ease-out; }
-:is(.loading-gate, .boot-gate).is-ready .loading-status { color: #ffdca0; text-shadow: 0 0 .6em #f0a84a8c, 0 1px 0 #00000080; animation: loading-ready-status 1.2s ease-out; }
-:is(.loading-gate, .boot-gate).is-ready .loading-proceed { opacity: .92; border-color: #f0c27aa6; background: #1c1020cc; color: #fff1d8; box-shadow: 0 0 .7em #f0b45c4d; transition: none;
+:is(.loading-gate, .boot-gate).is-ready .loading-status { color: #ffe4b0; font-weight: 900; text-shadow: 0 0 .6em #f0a84ab3, 0 0 1.2em #e08c1d66, 0 1px 0 #00000080; animation: loading-ready-status 1.2s ease-out; }
+:is(.loading-gate, .boot-gate).is-ready .loading-proceed { opacity: .92; border-color: #ffe3ae; background: linear-gradient(180deg, #f8d491 0%, #eeb356 55%, #e09a2e 100%); color: #38200a; box-shadow: 0 0 .7em #f0b45c80, 0 calc(2 * var(--loading-unit)) calc(6 * var(--loading-unit)) #00000059; transition: none;
   animation: loading-ready-proceed .9s ease-out, loading-proceed-pulse 1.8s ease-in-out .9s infinite; }
 body.reduce-shake :is(.loading-gate, .boot-gate).is-ready :is(.loading-bar, .loading-status) { animation: none; }
 body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { animation: none; }
@@ -8844,7 +8849,7 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
 @keyframes loading-bar-sweep { 0% { transform: translateX(-100%); } 60%, 100% { transform: translateX(100%); } }
 @keyframes loading-bar-indeterminate { from { transform: translateX(-110%); } to { transform: translateX(300%); } }
 /* 「進む」の札は琥珀の光を強めて弱める（0%・100% の影は .is-ready の静止の影）。 */
-@keyframes loading-proceed-pulse { 0%, 100% { opacity: .92; } 50% { opacity: 1; box-shadow: 0 0 1.2em #f0b45c8c; } }
+@keyframes loading-proceed-pulse { 0%, 100% { opacity: .92; filter: brightness(1); } 50% { opacity: 1; filter: brightness(1.13); box-shadow: 0 0 1.2em #f0b45ca6, 0 calc(2 * var(--loading-unit)) calc(6 * var(--loading-unit)) #00000059; } }
 /* 準備完了の瞬間に一度だけ（0%・100% を書かない値は .is-ready の静止の見た目から・へ戻る）。 */
 @keyframes loading-ready-bar { 22% { filter: brightness(1.4) saturate(1.1); box-shadow: inset 0 0 0 1px #ffffffa6, 0 0 calc(12 * var(--loading-unit)) #fff0d6d9, 0 0 calc(30 * var(--loading-unit)) #ff5fa8cc, 0 0 calc(60 * var(--loading-unit)) #b45cf0a6; } }
 @keyframes loading-ready-sweep { 0% { opacity: 1; transform: translateX(-100%); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateX(100%); } }
@@ -8874,22 +8879,30 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
 /* Phone/tablet portrait = 縦画面C案「煙の舞台」のロード画面（2026-11-27 オーナー「縦画面をメインに」・要望台帳 LDC44。
    試作 previews/portrait-stage/loading.css と同じ形）。上にロゴ、真ん中に紙面（2コマを上下に積んで幅いっぱいに）、
    下の親指の届く所に、バー・LOADING の印・大きな「進む」の札（タイトルのメニューの行と同じ角丸の札）。
-   cq units here are the gate (= visible viewport). The sheet always spans the width (title and one-line note keep a readable size);
-   on a short screen only the two panels narrow so logo + panels + gauge + status + proceed stay on screen:
-   2 panels of 3:2 take 4/3 of the panel width, everything else ~21.5cqh + 205px.
+   cq units here are the gate (= visible viewport minus padding). The title, panels and note share one column.
+   Two panels of 3:2 take 4/3 of the column width. Reserve 30cqh + 100px for the logo, text, gaps and controls.
    「進む」の札は準備中も同じ場所・同じ大きさで暗く「準備しています…」を出し、準備完了で灯る（起動画面からの引き継ぎで位置を動かさない）。 */
 @media (orientation: portrait) {
-  :is(.loading-gate, .boot-gate) { --loading-unit: calc(100cqw / 720); --loading-backdrop-art-pos: 70% 50%; --loading-gutter: 1.5cqh;
+  :is(.loading-gate, .boot-gate) { --loading-unit: calc(100cqw / 720); --loading-backdrop-art-pos: 70% 50%; --loading-gutter: var(--vt-comic-gap);
+    --vt-comic-gap: 1.2cqh;
     --vt-pad: max(14px, 3.6cqw); --vt-go-h: clamp(44px, 6.4cqh, 56px);
     padding: max(10px, env(safe-area-inset-top, 0px)) var(--vt-pad) max(12px, env(safe-area-inset-bottom, 0px)); }
-  .loading-logo { width: min(250px, 60cqw); height: 7.2cqh; margin: 0 0 1.3cqh; }
-  .loading-card { --vt-card-w: calc(100cqw + 4px); width: var(--vt-card-w); padding: 1.3cqh 2.7cqw 1.1cqh; }
-  :is(.loading-comic-title, .loading-blank-title) { font-size: clamp(18px, 5.3cqw, 28px); margin-bottom: 1cqh; padding-bottom: .8cqh; letter-spacing: .06em; }
-  .loading-panels { grid-template-columns: 1fr; width: min(100%, calc(.75 * (78.5cqh - 205px))); margin-inline: auto; }
+  .loading-logo { width: min(288px, 69cqw); height: 8.28cqh; margin: 0 0 1.3cqh; }
+  .loading-card {
+    --vt-card-pad: clamp(10px, 4.6cqw, 24px);
+    --vt-comic-width: min(calc(100cqw + 2px - 2 * var(--vt-card-pad)), calc(.75 * (70cqh - 100px)));
+    width: calc(var(--vt-comic-width) + 2 * var(--vt-card-pad) + 2px);
+    padding: 1.4cqh var(--vt-card-pad);
+  }
+  .loading-comic { display: grid; gap: var(--vt-comic-gap); }
+  :is(.loading-comic-title, .loading-blank-title, .loading-comic-caption, .loading-blank-caption) { gap: 7px; margin: 0; line-height: 1.5; }
+  :is(.loading-comic-title, .loading-blank-title, .loading-comic-caption, .loading-blank-caption)::before { width: 6px; }
+  :is(.loading-comic-title, .loading-blank-title) { height: calc(1.5em + var(--vt-comic-gap)); padding: 0 0 var(--vt-comic-gap); font-size: clamp(18px, 5.3cqw, 28px); }
+  .loading-panels { grid-template-columns: 1fr; }
   .loading-panels::after { transform: translate(-50%, -50%) rotate(90deg); }
-  /* 一行解説は必ず一行（2026-11-27 オーナー「漫画の解説は一行で収まるように」）。解説は全角18字まで（loading_comics_spec.mjs が止める）なので、
-     紙面の内側の幅（紙面の幅 − 左右の余白）を、18字と琥珀の印の分（約19.6字）で割った大きさを字の上限にする。 */
-  :is(.loading-comic-caption, .loading-blank-caption) { margin-top: 1cqh; height: 1.4em; font-size: min(clamp(12px, 4.2cqw, 17px), calc((var(--vt-card-w) - 5.4cqw - 6px) / 19.6)); }
+  /* 一行解説は全角18字まで（loading_comics_spec.mjs）。印とその右の間隔、字間を含めてコマと同じ幅に収める。 */
+  :is(.loading-comic-caption, .loading-blank-caption) { height: 1.5em; font-size: min(clamp(12px, 4.2cqw, 17px), calc((var(--vt-comic-width) - 14px) / 18.4)); }
+  :is(.loading-comic-caption, .loading-blank-caption)::before { height: 6px; transform: rotate(45deg) scale(.7071); }
   .loading-gauge { margin-top: 1.9cqh; }
   .loading-gauge::before, .loading-gauge::after { display: none; }
   .loading-bar { width: 70cqw; height: clamp(8px, 1.1cqh, 12px); }
@@ -8898,11 +8911,11 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
     border-color: #ffffff38; background: #120c1d99; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 6px 14px #0008;
     font-size: clamp(15px, 4.6cqw, 19px); letter-spacing: .16em; text-indent: .16em; opacity: .55; color: transparent; }
   .loading-proceed::after { content: "準備しています…"; position: absolute; inset: 0; display: grid; place-items: center; color: #f0eaf8; font-size: .86em; font-weight: 600; letter-spacing: .12em; }
-  :is(.loading-gate, .boot-gate).is-ready .loading-proceed { color: #fff4fb; border-color: #ff9bd2; background: color-mix(in srgb, #ff9bd2 22%, #120c1dcc);
+  :is(.loading-gate, .boot-gate).is-ready .loading-proceed { color: #451531; border-color: #ffd7ec; background: linear-gradient(180deg, #ffe0f1 0%, #ffadd9 55%, #ff8fc7 100%);
     box-shadow: 0 0 0 1.5px #ff9bd28c, 0 0 24px #ff9bd266, 0 6px 14px #0008; animation: loading-ready-proceed .9s ease-out, loading-vt-proceed 1.8s ease-in-out .9s infinite; }
   :is(.loading-gate, .boot-gate).is-ready .loading-proceed::after { content: none; }
 }
-@keyframes loading-vt-proceed { 0%, 100% { opacity: .95; } 50% { opacity: 1; box-shadow: 0 0 0 1.5px #ff9bd2bf, 0 0 34px #ff9bd299, 0 6px 14px #0008; } }
+@keyframes loading-vt-proceed { 0%, 100% { opacity: .95; filter: brightness(1); } 50% { opacity: 1; filter: brightness(1.1); box-shadow: 0 0 0 1.5px #ff9bd2bf, 0 0 34px #ff9bd299, 0 6px 14px #0008; } }
 
 /* Phone held sideways (a short landscape screen). The gate leaves the letterboxed #stage like portrait does
    (core/loading.js adds .is-viewport), so cq units are the real screen. The logo stays, shrunk to a compact

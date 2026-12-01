@@ -90,11 +90,35 @@ test("progress is optional, accepts zero, and does not replay motion or speech",
   rank.update({ grade: "B" }); assert.equal(meter.hidden, true); assert.equal(meter.getAttribute("aria-valuenow"), null);
 });
 
+test("large gains extend the meter animation and a loss retracts it", async () => {
+  const h = await harness(), rank = h.api.buildCraftRank({ grade: "B", progress: .2 });
+  const meter = rank.root.querySelector(".craft-rank-meter");
+  rank.update({ grade: "B", progress: .21 });
+  const small = parseFloat(meter.style["--rank-move-time"]);
+  rank.update({ grade: "B", progress: .6 });
+  const large = parseFloat(meter.style["--rank-move-time"]);
+  assert(large > small);
+  rank.update({ grade: "B", progress: .55 });
+  assert.equal(meter.getAttribute("aria-valuenow"), "55");
+  assert(parseFloat(meter.style["--rank-move-time"]) < large);
+});
+
 test("ascending and descending ranks replace a single short effect", async () => {
   const h = await harness(), rank = h.api.mountCraftRank(h.top, { grade: "C" });
   rank.update({ grade: "SSS" }); assert.equal(rank.root.dataset.change, "up"); assert.equal(h.timers.size, 1);
   rank.update({ grade: "A" }); assert.equal(rank.root.dataset.change, "down"); assert.equal(h.timers.size, 1);
   const finish = [...h.timers.values()][0]; finish(); assert.equal(rank.root.dataset.change, undefined);
+});
+
+test("the production gauge decreases when a hit crosses a grade boundary", async () => {
+  const h = await harness();
+  const rank = h.api.mountCraftRank(h.top, { grade: "B", progress: .03, trackAcrossGrades: true });
+  const meter = rank.root.querySelector(".craft-rank-meter");
+  const before = parseFloat(meter.firstElementChild.style.width);
+  rank.update({ grade: "C", progress: .91, trackAcrossGrades: true }, { animate: false });
+  assert.equal(rank.root.dataset.grade, "C");
+  assert(parseFloat(meter.firstElementChild.style.width) < before);
+  assert.equal(rank.root.dataset.change, undefined);
 });
 
 for (const options of [{ reduced: true }, { hidden: true }]) test(`motion is skipped for ${JSON.stringify(options)}`, async () => {
