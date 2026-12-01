@@ -110,6 +110,9 @@ export function createTalkScene(frame) {
       // 審査員の右に立つ開会カットでは、パッキーの広げた手が入るよう少し内へ寄せる。
       const rightHost = pakki && dialogue === "ch1_tournament_opening" && index === 1;
       const slot = rightHost ? 0.70 : pair ? slots[index] : 0.5;
+      // 私服みんとの smile は伸ばした手を含めた可視範囲の中心が画像幅の約46.5%。
+      // 共通 ax (50%) は胴体基準なので、1人の時だけ絵全体を中央へ寄せる。
+      const anchorX = !pair && id === "oneesan" && info.face === "ura_smile" ? 0.465 : c.ax;
       let img = actors.querySelector(`img[data-id="${id}"]`);
       const src = source.currentSrc || source.src;
       if (!img) {
@@ -123,7 +126,7 @@ export function createTalkScene(frame) {
       }
       if (source.style.transform.includes("scaleX(-1)") || /matrix\(-/.test(getComputedStyle(source).transform)) img.classList.add("flip");
       else img.classList.remove("flip");
-      Object.assign(img.style, { height: `${imgH}px`, left: `${w * slot - imgW * c.ax}px`, top: `${top}px` });
+      Object.assign(img.style, { height: `${imgH}px`, left: `${w * slot - imgW * anchorX}px`, top: `${top}px` });
       const active = id === speaking;
       img.classList.toggle("active", active);
       img.classList.toggle("back", pair && speaking !== null && !active);

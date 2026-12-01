@@ -154,6 +154,9 @@ async function openingPart() {
   clearScreen();
   if (!progress.introDone) {
     stopBgm();
+    // 無音のコールドオープン・ポエム中に店内の曲だけ準備する。再生は章題の後。
+    // 待機は増やさず、場面表示時には準備済みの Audio 要素を引き継ぐ。
+    void preloadBgm("tonari");
     void preparePoemPanel(1); // コールドオープンを読んでいる間に、続く巻頭ポエムの横長の漫画を読んでおく（OSP20）
     await setBg(null, { instant: true }); // 先に暗転を置いてから場面を重ねる（後から来た暗転に場面が隠れないように）
     // コールドオープン: 1年後の世界大会の決勝の一瞬（顔も会場の全景も見せない）。
