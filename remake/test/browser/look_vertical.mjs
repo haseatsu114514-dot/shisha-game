@@ -1749,13 +1749,23 @@ await suite("look_vertical", async (check) => {
         if (button?.disabled !== false || before < from || before > to) return false;
         // The reported position is rounded, so a sample exactly at a division may straddle the true boundary.
         if (before > 0 && before < 1 && Math.abs(before * 31 - Math.round(before * 31)) < .001) return false;
+        // 押す前の虹の目盛り（押すと狙いが次の一口へ替わる）
+        const stops = JSON.parse(document.querySelector(".pull-dial")?.dataset.rainbowStops || "[]");
         button.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerType: "touch" }));
-        return document.querySelector(".pull-play")?.dataset.draw && { before, after: Number(needle.dataset.pos) / 100 };
+        return document.querySelector(".pull-play")?.dataset.draw && { before, stops };
       }, { from, to });
-      const { before, after } = await result.jsonValue();
+      const { before, stops } = await result.jsonValue();
       await result.dispose();
       const cell = Math.min(30, Math.floor(before * 31));
-      assert(Math.abs(after - (cell + .5) / 31) < .0001, JSON.stringify({ before, after, cell }));
+      // #4560/#4578: 虹の目盛りで止めると、針は 220ms かけて虹全体の中心へ寄る。ほかは押した目盛りの中央に止まる
+      const rainbow = stops.find(([low, high]) => before >= low && before < high);
+      const landing = rainbow ? (rainbow[0] + rainbow[1]) / 2 : (cell + .5) / 31;
+      const settledAt = await page.waitForFunction(landing => {
+        const at = Number(document.querySelector(".pg-needle")?.dataset.pos) / 100;
+        return Math.abs(at - landing) < .0001 && { at };
+      }, landing, { timeout: 2000 }).then(handle => handle.jsonValue()).catch(() => null);
+      const after = settledAt?.at ?? Number(await page.locator(".pg-needle").getAttribute("data-pos")) / 100;
+      assert(Math.abs(after - landing) < .0001, JSON.stringify({ before, after, cell, rainbow }));
       return { before, after, cell };
     };
     const settled = () => page.waitForFunction(() => !document.querySelector(".pull-play")?.dataset.draw);
@@ -1862,7 +1872,8 @@ await suite("look_vertical", async (check) => {
     await start(.644, false, { mint: 8, vanilla: 4 });
     await windowOf(); // This blend has a narrower visible bar even when adjacent landing cells could reach it.
     await start(.545, false, { mint: 12 });
-    await windowOf(); // Only the strongest warming action can reach this wide band from a cold start.
+    // #4560/#4578: 上げ吸いは右の端ほど強くなったので、冷えた所からこの広い帯に届くのは右端の2目盛り（以前は一番強い1目盛り）
+    await windowOf(2);
 
     await page.setViewportSize({ width: 320, height: 568 });
     await start(.706, false, { mint: 12 });
