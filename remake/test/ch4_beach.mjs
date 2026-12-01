@@ -182,13 +182,52 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
   assert.deepEqual(chapterFourBeachInvitees({ ...value, lovers: ["noor", "ageha"] }, cast), ["noor"], "Ageha is not here; Noor is");
   assert.deepEqual(chapterFourBeachInvitees({ ...value, lovers: [] }, cast), [], "no lover: no invitation");
   assert.deepEqual(chapterFourBeachInvitees({ ...value, lovers: ["adam"] }, cast), [], "only lovers with a moment for two");
-  // ch4.js: 恋人がいなければ「誰か誘う？」を出さずに締めへ。いれば一人ずつのボタンと「誰も誘わずに」。ほかの人と遊ぶ札（〜と遊ぶ）は無い
+  // ch4.js: 恋人がいなければ「誰か誘う？」を出さずに締めへ。いれば誘うボタンと「誰も誘わずに」。ほかの人と遊ぶ札（〜と遊ぶ）は無い。
+  // t503u: 4人までは全員＋「誰も誘わずに」（ページャなし）。5人以上は3人ずつ。最後は必ず「誰も誘わずに」。ページはめくるだけで finishBeach しない。
   const ch4 = readFileSync(new URL("../js/chapters/ch4.js", import.meta.url), "utf8");
   const beach = ch4.slice(ch4.indexOf("async function renderBeach("), ch4.indexOf("async function renderArrival("));
   assert.match(beach, /if \(!invitees\.length\) \{ await finishBeach\(owner, null\); return; \}/);
   assert.match(beach, /誰か誘う？/);
-  assert.match(beach, /invitees\.map\(id => button\(owner, `\$\{name\(id\)\}を誘う`, `beach-invite-\$\{id\}`/);
-  assert.match(beach, /button\(owner, "誰も誘わずに宿へ戻る", "beach-invite-none", \(\) => finishBeach\(owner, null\)\)/);
+  const inviteFn = beach.slice(beach.indexOf("async function renderBeachInvite("), beach.indexOf("async function finishBeach("));
+  assert.match(inviteFn, /renderBeachInvite\(owner, invitees, page = 0\)/);
+  assert.match(inviteFn, /paged = invitees\.length >= 5/);
+  assert.match(inviteFn, /const size = 3/);
+  assert.match(inviteFn, /shown\.map\(id => button\(owner, `\$\{name\(id\)\}を誘う`, `beach-invite-\$\{id\}`/);
+  assert.match(inviteFn, /invitees\.length === 1/);
+  assert.match(inviteFn, /button\(owner, "前の人を見る", "beach-invite-prev", \(\) => renderBeachInvite\(owner, invitees, page - 1\)\)/);
+  assert.match(inviteFn, /button\(owner, "ほかの人を見る", "beach-invite-more", \(\) => renderBeachInvite\(owner, invitees, page \+ 1\)\)/);
+  assert.match(inviteFn, /button\(owner, "誰も誘わずに宿へ戻る", "beach-invite-none", \(\) => finishBeach\(owner, null\)\)/);
+  const prevBtn = inviteFn.match(/button\(owner, "前の人を見る"[\s\S]*?\)\);/);
+  const moreBtn = inviteFn.match(/button\(owner, "ほかの人を見る"[\s\S]*?\)\);/);
+  assert(prevBtn && !/finishBeach/.test(prevBtn[0]), "prev does not finish the beach");
+  assert(moreBtn && !/finishBeach/.test(moreBtn[0]), "more does not finish the beach");
+  assert.match(inviteFn, /finishBeach\(owner, id\)/);
+  const buttonCalls = [...inviteFn.matchAll(/button\(owner, "[^"]+"[^\n]*/g)].map(m => m[0]);
+  assert.match(buttonCalls.at(-1), /誰も誘わずに宿へ戻る.*finishBeach\(owner, null\)/, "decline is the last button");
+  // ページの並び（本編の renderBeachInvite と同じ規則）。4人以下に more/prev は出ない。
+  const invitePageActions = (invitees, page = 0) => {
+    const paged = invitees.length >= 5, size = 3, start = paged ? page * size : 0;
+    const shown = paged ? invitees.slice(start, start + size) : invitees;
+    const actions = shown.map(id => `beach-invite-${id}`);
+    if (paged && page > 0) actions.push("beach-invite-prev");
+    if (paged && start + size < invitees.length) actions.push("beach-invite-more");
+    actions.push("beach-invite-none");
+    return actions;
+  };
+  const four = ["minto", "rio", "samechan", "hiyori"];
+  const five = [...four, "noor"];
+  const eight = ["tsumugi", "minto", "rio", "ageha", "mashiro", "samechan", "hiyori", "noor"];
+  assert.deepEqual(invitePageActions(four), [...four.map(id => `beach-invite-${id}`), "beach-invite-none"]);
+  assert(!invitePageActions(four).includes("beach-invite-more") && !invitePageActions(four).includes("beach-invite-prev"), "<=4: no pager");
+  assert.deepEqual(invitePageActions(five, 0), ["beach-invite-minto", "beach-invite-rio", "beach-invite-samechan", "beach-invite-more", "beach-invite-none"]);
+  assert.deepEqual(invitePageActions(five, 1), ["beach-invite-hiyori", "beach-invite-noor", "beach-invite-prev", "beach-invite-none"]);
+  assert.equal(invitePageActions(five, 0).filter(id => id.startsWith("beach-invite-") && !/none|more|prev/.test(id)).length, 3);
+  assert.deepEqual(invitePageActions(eight, 0), ["beach-invite-tsumugi", "beach-invite-minto", "beach-invite-rio", "beach-invite-more", "beach-invite-none"]);
+  assert.deepEqual(invitePageActions(eight, 1), ["beach-invite-ageha", "beach-invite-mashiro", "beach-invite-samechan", "beach-invite-prev", "beach-invite-more", "beach-invite-none"]);
+  assert.deepEqual(invitePageActions(eight, 2), ["beach-invite-hiyori", "beach-invite-noor", "beach-invite-prev", "beach-invite-none"]);
+  for (const list of [four, five, eight]) {
+    for (const page of [0, 1, 2]) assert.equal(invitePageActions(list, page).at(-1), "beach-invite-none", "last button is always decline");
+  }
   for (const source of [beach, readFileSync(new URL("../js/chapters/ch4-beach.js", import.meta.url), "utf8")]) {
     assert(!/と遊ぶ`|か所、遊べる|CH4_BEACH_PICKS|chapterFourBeachPickCount/.test(source), "no 'play with X' hub any more");
   }
@@ -447,6 +486,14 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
   assert(!/と遊ぶ/.test(trial), "no 'play with X' hub in the trial either");
   assert.match(trial, /誰か誘う？/);
   assert.match(trial, /誰も誘わずに宿へ戻る/);
+  // 試写の招待も本編と同じページャ（4人まで全員、5人以上は3人ずつ。ページはめくるだけで選んだことにしない）
+  assert.match(trial, /paged = invitees\.length >= 5/);
+  assert.match(trial, /const size = 3/);
+  assert.match(trial, /ほかの人を見る/);
+  assert.match(trial, /前の人を見る/);
+  assert.match(trial, /test\("invite-more"\)/);
+  assert.match(trial, /test\("invite-prev"\)/);
+  assert(trial.includes("invite(invitees, page - 1)") && trial.includes("invite(invitees, page + 1)"), "pager re-renders, does not pick");
   const { beachTrialState, CH4_BEACH_TRIAL_CAST, CH4_BEACH_TRIAL_LOVERS, CH4_BEACH_TRIAL_PRESETS } = await import("../js/chapters/ch4-beach-trial-cast.js");
   assert.deepEqual(CH4_BEACH_TRIAL_CAST, CH4_BEACH_PEOPLE);
   assert.deepEqual([...CH4_BEACH_TRIAL_LOVERS].sort(), Object.keys(CH4_BEACH_LOVER_SCENES).sort());

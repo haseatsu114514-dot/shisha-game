@@ -50,18 +50,27 @@ export async function openBeachTrial({ exitLabel = "タイトルへ戻る" } = {
     log.push(dialogue.dialogue_id);
     return !!result && !result.cancelled;
   }
-  // 解散のあと「誰か誘う？」。本編（ch4.js の renderBeachInvite）と同じ文言・同じ並び。押すまで待つ。
-  async function invite(invitees) {
+  // 解散のあと「誰か誘う？」。本編（ch4.js の renderBeachInvite）と同じ文言・同じ並び（4人までは全員、5人以上は3人ずつ）。押すまで待つ。
+  async function invite(invitees, page = 0) {
     await enterScene(bgUrl(CH4_BEACH_BG));
+    const paged = invitees.length >= 5;
+    const size = 3;
+    const start = paged ? page * size : 0;
+    const shown = paged ? invitees.slice(start, start + size) : invitees;
     return new Promise(resolve => {
+      const actions = [
+        ...shown.map(id => el(`button.btn${invitees.length === 1 ? ".primary" : ""}`, { type: "button", text: `${name(id, "private")}を誘う`,
+          dataset: { test: test(`invite-${id}`) }, onclick: () => resolve(id) })),
+      ];
+      if (paged && page > 0) actions.push(el("button.btn", { type: "button", text: "前の人を見る", dataset: { test: test("invite-prev") },
+        onclick: () => { invite(invitees, page - 1).then(resolve); } }));
+      if (paged && start + size < invitees.length) actions.push(el("button.btn", { type: "button", text: "ほかの人を見る", dataset: { test: test("invite-more") },
+        onclick: () => { invite(invitees, page + 1).then(resolve); } }));
+      actions.push(el("button.btn", { type: "button", text: "誰も誘わずに宿へ戻る", dataset: { test: test("invite-none") }, onclick: () => resolve(null) }));
       const panel = el("main.ch2-contest.beach-trial", { dataset: { test: test("invite") } }, [
         el("header.ch2-contest-header", [el("div", [el("p", { text: "第四章 ／ 水着回の試写" }), el("h1", { text: "解散のあと" })])]),
         el("p.ch2-contest-description", { text: "ひとまず解散になった。前夜祭まで、もう少しだけ時間がある。誰か誘う？" }),
-        el("div.ch2-contest-actions", [
-          ...invitees.map(id => el(`button.btn${invitees.length === 1 ? ".primary" : ""}`, { type: "button", text: `${name(id, "private")}を誘う`,
-            dataset: { test: test(`invite-${id}`) }, onclick: () => resolve(id) })),
-          el("button.btn", { type: "button", text: "誰も誘わずに宿へ戻る", dataset: { test: test("invite-none") }, onclick: () => resolve(null) }),
-        ]),
+        el("div.ch2-contest-actions", actions),
         el("p.ch2-contest-note", { text: "誘っても誘わなくても、好感度や明日の大会には影響しません。" }),
       ]);
       showScreen("ch4", panel);

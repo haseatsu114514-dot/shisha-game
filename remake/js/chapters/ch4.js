@@ -521,21 +521,30 @@ async function renderBeach(owner) {
   await renderBeachInvite(owner, invitees);
 }
 
-/** 解散のあと「誰か誘う？」。来ている恋人から一人だけ。誘わずに宿へ戻ることもできる。 */
-async function renderBeachInvite(owner, invitees) {
+/** 解散のあと「誰か誘う？」。来ている恋人から一人だけ。誘わずに宿へ戻ることもできる。
+ * 4人までは全員を並べ、5人以上なら3人ずつページをめくる（t503u）。ページを動かしても確定・保存はしない。 */
+async function renderBeachInvite(owner, invitees, page = 0) {
   if (!current(owner) || !chapterFourBeachDue(state)) return renderStage(owner);
   const name = id => id === "mashiro" ? "ましろちゃん" : displayName(id, state, { context: "private" });
   await enterScene(bgUrl(CH4_BEACH_BG));
   if (!current(owner)) return;
+  const paged = invitees.length >= 5;
+  const size = 3;
+  const start = paged ? page * size : 0;
+  const shown = paged ? invitees.slice(start, start + size) : invitees;
+  const actions = [
+    ...shown.map(id => button(owner, `${name(id)}を誘う`, `beach-invite-${id}`, async () => {
+      const scene = chapterFourBeachLoverScene(state, id);
+      if (scene && DB.dialogues[scene] && !await readScene(owner, scene, chapterFourBeachCostume(id, scene))) return;
+      await finishBeach(owner, id);
+    }, invitees.length === 1)),
+  ];
+  if (paged && page > 0) actions.push(button(owner, "前の人を見る", "beach-invite-prev", () => renderBeachInvite(owner, invitees, page - 1)));
+  if (paged && start + size < invitees.length) actions.push(button(owner, "ほかの人を見る", "beach-invite-more", () => renderBeachInvite(owner, invitees, page + 1)));
+  actions.push(button(owner, "誰も誘わずに宿へ戻る", "beach-invite-none", () => finishBeach(owner, null)));
   card(owner, "beach-invite", `DAY ${chapterFourEveDay(state)}・前夜祭の日`,
-    "ひとまず解散になった。前夜祭まで、もう少しだけ時間がある。誰か誘う？", [
-      ...invitees.map(id => button(owner, `${name(id)}を誘う`, `beach-invite-${id}`, async () => {
-        const scene = chapterFourBeachLoverScene(state, id);
-        if (scene && DB.dialogues[scene] && !await readScene(owner, scene, chapterFourBeachCostume(id, scene))) return;
-        await finishBeach(owner, id);
-      }, invitees.length === 1)),
-      button(owner, "誰も誘わずに宿へ戻る", "beach-invite-none", () => finishBeach(owner, null)),
-    ], "誘っても誘わなくても、好感度や明日の大会には影響しません。", CH4_BEACH_SCENES.dusk);
+    "ひとまず解散になった。前夜祭まで、もう少しだけ時間がある。誰か誘う？", actions,
+    "誘っても誘わなくても、好感度や明日の大会には影響しません。", CH4_BEACH_SCENES.dusk);
 }
 
 async function finishBeach(owner, invited) {
