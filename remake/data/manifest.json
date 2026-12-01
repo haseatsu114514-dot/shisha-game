@@ -3975,7 +3975,28 @@
   "sprites/character_variants/new/samechan/chr_samechan_swim_smile.png",
   "sprites/character_variants/new/samechan/chr_samechan_swim_surprise.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_swim_normal.png",
-  "sprites/character_variants/new/tsumugi/chr_tsumugi_swim_smile.png"
+  "sprites/character_variants/new/tsumugi/chr_tsumugi_swim_smile.png",
+  "sprites/character_variants/new/adam/chr_adam_swim_normal.png",
+  "sprites/character_variants/new/adam/chr_adam_swim_serious.png",
+  "sprites/character_variants/new/adam/chr_adam_swim_smile.png",
+  "sprites/character_variants/new/adam/chr_adam_swim_surprise.png",
+  "sprites/character_variants/new/kumicho/chr_kumicho_swim_normal.png",
+  "sprites/character_variants/new/kumicho/chr_kumicho_swim_serious.png",
+  "sprites/character_variants/new/kumicho/chr_kumicho_swim_smile.png",
+  "sprites/character_variants/new/naru/chr_naru_swim_normal.png",
+  "sprites/character_variants/new/naru/chr_naru_swim_smile.png",
+  "sprites/character_variants/new/naru/chr_naru_swim_surprise.png",
+  "sprites/character_variants/new/rei/chr_rei_swim_normal.png",
+  "sprites/character_variants/new/rei/chr_rei_swim_smile.png",
+  "sprites/character_variants/new/saku/chr_saku_swim_normal.png",
+  "sprites/character_variants/new/saku/chr_saku_swim_smile.png",
+  "sprites/character_variants/new/saku/chr_saku_swim_smug.png",
+  "sprites/character_variants/new/steve/chr_steve_swim_normal.png",
+  "sprites/character_variants/new/steve/chr_steve_swim_serious.png",
+  "sprites/character_variants/new/steve/chr_steve_swim_smile.png",
+  "sprites/character_variants/new/volk/chr_volk_swim_normal.png",
+  "sprites/character_variants/new/volk/chr_volk_swim_serious.png",
+  "sprites/character_variants/new/volk/chr_volk_swim_smile.png"
  ],
  "limeMedia": {
   "st_adam_bless": {
@@ -4424,7 +4445,11 @@
      "normal",
      "serious",
      "smile",
-     "surprise"
+     "surprise",
+     "swim_normal",
+     "swim_serious",
+     "swim_smile",
+     "swim_surprise"
     ],
     "h": 0.9,
     "b": 0.05,
@@ -4558,7 +4583,10 @@
      "sad",
      "serious",
      "smile",
-     "surprise"
+     "surprise",
+     "swim_normal",
+     "swim_smile",
+     "swim_surprise"
     ],
     "h": 0.9008,
     "b": 0.0492,
@@ -4602,7 +4630,10 @@
      "smile",
      "smug",
      "surprise",
-     "wild"
+     "wild",
+     "swim_normal",
+     "swim_smile",
+     "swim_smug"
     ],
     "h": 0.9,
     "b": 0.0508,
@@ -4633,7 +4664,10 @@
      "sad",
      "serious",
      "smile",
-     "surprise"
+     "surprise",
+     "swim_normal",
+     "swim_serious",
+     "swim_smile"
     ],
     "h": 0.9,
     "b": 0.05,
@@ -4685,7 +4719,10 @@
      "sad",
      "serious",
      "smile",
-     "surprise"
+     "surprise",
+     "swim_normal",
+     "swim_serious",
+     "swim_smile"
     ],
     "h": 0.9008,
     "b": 0.0492,
@@ -4699,7 +4736,10 @@
      "serious",
      "smile",
      "smug",
-     "surprise"
+     "surprise",
+     "swim_normal",
+     "swim_serious",
+     "swim_smile"
     ],
     "h": 0.8992,
     "b": 0.0508,
@@ -4712,7 +4752,9 @@
      "sad",
      "serious",
      "smile",
-     "surprise"
+     "surprise",
+     "swim_normal",
+     "swim_smile"
     ],
     "h": 0.9,
     "b": 0.05,
