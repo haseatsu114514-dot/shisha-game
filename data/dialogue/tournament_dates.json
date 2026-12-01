@@ -13,6 +13,7 @@
         },
         {
           "type": "choice",
+          "prompt": "この後の過ごし方について聞かれている",
           "id": "tournament_date_choice_tsumugi",
           "choices": [
             {
@@ -168,6 +169,7 @@
         },
         {
           "type": "choice",
+          "prompt": "この後の過ごし方について聞かれている",
           "id": "tournament_date_choice_minto",
           "choices": [
             {
@@ -328,6 +330,7 @@
         },
         {
           "type": "choice",
+          "prompt": "この後の過ごし方について聞かれている",
           "id": "tournament_date_choice_rio",
           "choices": [
             {
@@ -635,6 +638,7 @@
         },
         {
           "type": "choice",
+          "prompt": "この後の過ごし方について聞かれている",
           "id": "tournament_date_choice_ageha",
           "choices": [
             {
@@ -711,6 +715,7 @@
         },
         {
           "type": "choice",
+          "prompt": "この後の過ごし方について聞かれている",
           "id": "tournament_date_choice_mashiro",
           "choices": [
             {
@@ -942,6 +947,7 @@
         },
         {
           "type": "choice",
+          "prompt": "この後の過ごし方について聞かれている",
           "id": "tournament_date_choice_samechan",
           "choices": [
             {
@@ -1140,6 +1146,7 @@
         },
         {
           "type": "choice",
+          "prompt": "この後の過ごし方について聞かれている",
           "id": "tournament_date_choice_hiyori",
           "choices": [
             {
@@ -1456,6 +1463,7 @@
         },
         {
           "type": "choice",
+          "prompt": "この後の過ごし方について聞かれている",
           "choices": [
             {
               "text": "もう少し一緒にいよう",

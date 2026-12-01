@@ -76,7 +76,18 @@ await suite('craft-rank-wire', async check => {
     await page.evaluate(() => window.heatRun);
     assert.equal(await page.locator('.craft-rank').getAttribute('data-grade'), 'C');
     // Use the actual session fields and refresh path; no production score override hook.
-    for (const [grade, score, progress] of [['B', 70, 44], ['S', 94, 76], ['SS', 98, 95], ['SSS', 100, 100], ['B', 70, 44]]) {
+    // #4567: 工程中のゲージはその工程（ここでは炭焼き）の帯の中の位置。帯の中の次のランクの境目に印が付く。
+    const stepMeter = () => page.evaluate(async () => {
+      const { cumulativeRankScore, cumulativeRankWindow, cumulativeRankFloors } = await import('./js/craft/cumulative-rank.js');
+      const { DB } = await import('./js/core/data.js');
+      const band = cumulativeRankWindow(T.cs, DB.flavorById, 'heat');
+      const at = value => (value - band.from) / (band.to - band.from);
+      const score = cumulativeRankScore(T.cs, DB.flavorById);
+      const next = cumulativeRankFloors(T.cs).find(floor => floor > score);
+      return { same: band.value === score, value: Math.round(100 * Math.min(1, Math.max(0, at(score)))),
+        next: next > band.from && next < band.to ? `${Math.round(at(next) * 1000) / 10}%` : '' };
+    });
+    for (const [grade, score] of [['B', 70], ['S', 94], ['SS', 98], ['SSS', 100], ['B', 70]]) {
       const change = await page.evaluate(score => {
         T.cs.rankBoardNodes = 40;
         T.cs.mix = { mint: 12 }; T.cs.masteryAtStart = { mint: 60 };
@@ -96,7 +107,10 @@ await suite('craft-rank-wire', async check => {
       assert.equal(await page.locator('.craft-rank').getAttribute('data-grade'), grade);
       assert(['enter', 'up', 'down'].includes(change));
       const meter = Number(await page.locator('.craft-rank-meter').getAttribute('aria-valuenow'));
-      assert.equal(meter, progress);
+      const expected = await stepMeter();
+      assert(expected.same, 'a non-negative gauge position is the rank score itself');
+      assert.equal(meter, expected.value);
+      assert.equal(await page.locator('.craft-rank-meter').evaluate(node => node.style.getPropertyValue('--rank-next')), expected.next);
       await assertFits(page, '.craft-rank, .craft-rank-meter');
       {
         await assertFits(page, '.bench-mode');
@@ -208,12 +222,12 @@ await suite('craft-rank-wire', async check => {
     assert.equal(readings.grade, '制作ランク ' + readings.sourceGrade);
     await page.locator('[data-test="vt-craft-result"]').waitFor({ timeout: 45000 });
     const result = await page.evaluate(async () => {
-      const { cumulativeRankScore, cumulativeRankFloors } = await import('./js/craft/cumulative-rank.js');
-      const { CRAFT_GRADES, craftRankProgress } = await import('./js/craft/rank-hud.js');
+      const { cumulativeRankScore, cumulativeRankWindow } = await import('./js/craft/cumulative-rank.js');
       const { DB } = await import('./js/core/data.js');
       const { cs, penalty } = window.steamCheck;
-      const snapshot = craftRankProgress(cumulativeRankScore(cs, DB.flavorById), cumulativeRankFloors(cs));
-      const expectedMeter = (CRAFT_GRADES.indexOf(snapshot.grade) + snapshot.progress) / 6 * 100;
+      // #4567: 結果札の間も、ゲージは蒸らしの帯の中の位置（被弾の減点込み）
+      const band = cumulativeRankWindow(cs, DB.flavorById, 'steam');
+      const expectedMeter = 100 * Math.min(1, Math.max(0, (band.value - band.from) / (band.to - band.from)));
       return { expectedMeter, hits: cs.steam.hits, expected: Math.max(0, 100 - cs.steam.hits * penalty), actual: cs.steam.score,
         progress: parseFloat(document.querySelector('.vtc-rank-meter i').style.width) };
     });

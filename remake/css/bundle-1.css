@@ -4167,11 +4167,13 @@ body:is(.reduce-shake, .vn-skip) .tx-shiver { animation: none; }
   right: 80px;
   bottom: 206px;
   z-index: 6;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 440px;
   gap: 8px;
 }
 .vn-ctl {
-  min-width: 72px;
+  min-width: 0;
   min-height: 44px;
   padding: 9px 16px;
   font-size: 18px;
@@ -4202,6 +4204,26 @@ body:is(.reduce-shake, .vn-skip) .tx-shiver { animation: none; }
   gap: 14px;
 }
 .vn-choices.show { display: flex; }
+/* 選択肢の見出し行（#4562 / #4589）: 何に対しての選択かを選択肢の上に出す（台詞データの prompt。「〇〇について聞かれている」の1行。engine.js の setChoicePrompt）。
+   要素を足すと選択肢の数で位置を変える :nth-child の規則が崩れるので ::before で出す。縦画面は looks/vertical/talk.js が別に写す。 */
+.vn-choices[data-prompt]::before {
+  content: attr(data-prompt);
+  max-width: 720px;
+  padding: 6px 20px;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  text-align: center;
+  white-space: normal; /* 短い1行の見出し。幅を超えたときだけ折り返す */
+  color: #ffe2a6; /* 台詞ではなく要約だと分かる金の字と枠（縦画面の見出しと同じ色） */
+  background: rgba(10, 8, 16, 0.82);
+  border: 1px solid rgba(255, 226, 166, 0.4);
+  border-left: 3px solid #ffe2a6;
+  border-radius: 4px;
+  text-shadow: 0 1px 2px #000;
+  animation: choice-in 0.22s var(--ease-out) backwards;
+}
 /* 2択は質問・操作札から少し離して上へ寄せる（3択以上は 262px、2択は 374px）。
    オーナー「2択が上すぎる」「もう少し上」（2026-11-13・YHK14）: #3499 の 386px は高すぎ、3択以上と同じ高さは低すぎたので、#3499 の前の 338px に戻した。
    2026-11-14 オーナー「もう少し上へ」で 338px → 356px に微調整。あわせて出現アニメ（choice-in 0.22s・ずらし45ms）で少し速くした。
@@ -4281,16 +4303,13 @@ body:not(:root) .vn-choices:has(> .vn-choice:nth-child(6)) > .vn-choice {
 .log-row b { display: block; font-size: 14px; color: var(--gold); letter-spacing: 0.1em; }
 .log-inner { margin-top: 4px; font-size: 16px; color: #ffb6cc; }
 
-/* ---------------------------------------------------------------- 用語集 */
-.glossary-modal { width: 900px; }
-.glossary { display: flex; flex-direction: column; gap: 12px; height: 460px; }
-.gl-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-.gl-tab { padding: 6px 14px; font-size: 14px; border-radius: 999px; border: 1px solid var(--panel-edge); background: transparent; color: var(--text-dim); cursor: pointer; }
-.gl-tab.on { background: var(--gold); color: #1a1206; border-color: var(--gold); }
-.gl-body { overflow-y: auto; flex: 1; padding-right: 8px; }
-.gl-term { padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
-.gl-term b { color: var(--gold-hi); font-size: 17px; }
-.gl-term p { margin: 4px 0 0; font-size: 15px; line-height: 1.7; color: var(--text); }
+/* ---------------------------------------------------------------- DAY2 の案内 */
+.guide-modal { width: 900px; }
+.guide-list { display: flex; flex-direction: column; gap: 12px; height: 460px; }
+.guide-body { overflow-y: auto; flex: 1; padding-right: 8px; }
+.guide-topic { padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+.guide-topic b { color: var(--gold-hi); font-size: 17px; }
+.guide-topic p { margin: 4px 0 0; font-size: 15px; line-height: 1.7; color: var(--text); }
 
 /* 報酬キューの行（……【技術】が上がった。）は控えめな金色で */
 .vn-box.reward .vn-text { color: var(--gold-hi); font-size: 28px; }
@@ -9154,6 +9173,11 @@ html .bench[data-mode] .pull-tag.focus[data-tone="rush"] { color: #ffd2b8; borde
 .craft-rank-meter { position: absolute; left: 2px; right: 8px; bottom: 0; height: 4px; overflow: hidden; background: #352841; outline: 1px solid #a38baf; border-radius: 2px; }
 .craft-rank-meter[hidden] { display: none; }
 .craft-rank-meter i { display: block; height: 100%; background: var(--rank-color); }
+/* 工程中のゲージの境目（#4567）: 明るい印まで満ちたら次のランクへ上がり、薄い印を割ると今のランクから下がる。 */
+.craft-rank-meter::before, .craft-rank-meter::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; display: none; pointer-events: none; }
+.craft-rank-meter[data-marks~="floor"]::before { display: block; left: var(--rank-floor); background: #ffffff70; }
+.craft-rank-meter[data-marks~="next"]::after { display: block; left: var(--rank-next); background: #fff; box-shadow: 0 0 3px #fff; }
+.craft-rank-meter { background-image: linear-gradient(90deg, #e2584acc 0 var(--rank-debt, 0%), transparent var(--rank-debt, 0%)); } /* 帯の左端を割った分（赤い借り） */
 @media (prefers-reduced-motion: no-preference) {
   .craft-rank-meter i { transition: width var(--rank-move-time, .16s) cubic-bezier(.2, .7, .25, 1); }
 }
@@ -10313,7 +10337,7 @@ html:root[data-density="phone"] body:not(:root) .reel-note .rn-close { min-heigh
 
 /* 金縁の窓の中で同じ装飾を繰り返さない。外側の窓と単独の選択肢は ui-art.css。 */
 :is(.modal-box, .panel, .ink-panel, .vn-log) .btn,
-.st-tab, .shop-tab, .gl-tab, .map-info .mi-go {
+.st-tab, .shop-tab, .map-info .mi-go {
   background: var(--inner-face);
   border: 1px solid var(--inner-edge);
   border-image: none;
@@ -10323,7 +10347,7 @@ html:root[data-density="phone"] body:not(:root) .reel-note .rn-close { min-heigh
   color: var(--text);
 }
 :is(.modal-box, .panel, .ink-panel, .vn-log) .btn.primary,
-.st-tab.on, .shop-tab.on, .gl-tab.on, .map-info .mi-go {
+.st-tab.on, .shop-tab.on, .map-info .mi-go {
   background: var(--inner-active);
   border-color: rgba(232, 194, 122, 0.55);
   color: var(--gold-hi);
@@ -10331,7 +10355,7 @@ html:root[data-density="phone"] body:not(:root) .reel-note .rn-close { min-heigh
 }
 :is(.modal-box, .panel, .ink-panel, .vn-log) .btn:hover:not(:disabled),
 :is(.modal-box, .panel, .ink-panel, .vn-log) .btn:focus-visible,
-:is(.st-tab, .shop-tab, .gl-tab):is(:hover, :focus-visible),
+:is(.st-tab, .shop-tab):is(:hover, :focus-visible),
 .map-info .mi-go:hover {
   background: var(--inner-hover);
   border-color: var(--gold);
@@ -10339,9 +10363,9 @@ html:root[data-density="phone"] body:not(:root) .reel-note .rn-close { min-heigh
   box-shadow: none;
   filter: none;
 }
-:is(.st-tab, .shop-tab, .gl-tab) { min-height: 40px; padding: 7px 16px; color: var(--text-dim); font-size: 15px; font-weight: 500; }
-:is(.st-tab, .shop-tab, .gl-tab).on { font-weight: 700; box-shadow: inset 0 -2px var(--gold); }
-:is(.st-tab, .shop-tab, .gl-tab):focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+:is(.st-tab, .shop-tab) { min-height: 40px; padding: 7px 16px; color: var(--text-dim); font-size: 15px; font-weight: 500; }
+:is(.st-tab, .shop-tab).on { font-weight: 700; box-shadow: inset 0 -2px var(--gold); }
+:is(.st-tab, .shop-tab):focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 
 :is(.modal-box, .panel, .ink-panel) :is(.panel, .ink-panel) {
   background: var(--inner-face);

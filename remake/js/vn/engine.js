@@ -24,7 +24,6 @@ import { SE, playSe, playBgm, preloadBgm, currentBgm, duckBgm } from "../core/au
 import { formatHtml, visibleLength, stripTags, pausePoints } from "./text.js";
 import { playerInner } from "./inner.js";
 import { dialoguePages } from "./layout.js";
-import { glossaryPanel } from "./glossary.js";
 import { createTypedHtml } from "./typed-html.js";
 import { rememberRelationship, relationshipReflectionLines } from "../core/relationships.js";
 import { needsIntro, playIntro, prefetchIntro, markIntroSeen, introSeenKey } from "./intro.js";
@@ -188,7 +187,7 @@ function buildDom() {
   dom.skipBtn = ctl("SKIP", () => setSkip(!skipMode), "vn-skip");
   dom.autoBtn.setAttribute("aria-pressed", "false");
   dom.skipBtn.setAttribute("aria-pressed", "false");
-  dom.controls.append(dom.autoBtn, dom.skipBtn, ctl("LOG", openLog, "vn-log"), ctl("用語", openGlossary, "vn-glossary"), ctl("設定", openSettings, "vn-config"));
+  dom.controls.append(ctl("LOG", openLog, "vn-log"), dom.autoBtn, dom.skipBtn, ctl("設定", openSettings, "vn-config"));
   host.replaceChildren(dom.effect, dom.cg, dom.portraits, dom.cutin, dom.box, dom.choices, dom.controls, dom.log);
   cutin = createConversationCutin(dom.cutin, { sound: (name) => SE[name]?.() });
   nameFit = createNameFit(dom.name);
@@ -285,7 +284,7 @@ function setSkip(v) {
 
 let autoTimer = 0;
 const AUTO_BASE_MS = 900, AUTO_PER_CHAR_MS = 34;
-// 会話の操作バーから開いた用語集・設定の表示中だけ自動送りを止める（他の画面のモーダルでは止めない）
+// 会話の操作バーから開いた設定の表示中だけ自動送りを止める（他の画面のモーダルでは止めない）
 let vnModalOpen = 0;
 function kickAuto() {
   clearTimeout(autoTimer);
@@ -407,6 +406,7 @@ export function play(idOrDlg, opts = {}) {
     dom.log.classList.remove("show");
     dom.portraits.replaceChildren();
     dom.choices.replaceChildren();
+    setChoicePrompt("");
     dom.text.innerHTML = "";
     dom.next.classList.remove("show");
     dom.inner.replaceChildren();
@@ -1339,6 +1339,21 @@ function layoutPortraits() {
 
 // ---------------------------------------------------------------- 選択肢
 
+/**
+ * 選択肢の見出し行（#4562 / #4589）: 何に対しての選択かを示す（形は「〇〇について聞かれている」の1行。問いかけや直前台詞の引用は付けない）。
+ * 台詞データの選択ブロックの prompt。折らずに1行のまま出す。
+ * 縦画面は looks/vertical/talk.js が、選んでいる間だけテロップの直前の台詞と名前に替えて出す（画面を上へ押し上げない。直前の台詞は LOG で読める）。
+ * 横画面は .vn-choices[data-prompt]::before（css/vn.css）。::before にするのは、選択肢の数で位置を変える :nth-child の規則を崩さないため。
+ * 選んだ後は .vn-choices ごと隠れるので消さない（次の選択で上書きする）。
+ */
+function setChoicePrompt(text) {
+  const prompt = String(text || "").trim();
+  if (prompt) dom.choices.dataset.prompt = prompt;
+  else delete dom.choices.dataset.prompt;
+  dom.choices.role = prompt ? "group" : null;
+  dom.choices.ariaLabel = prompt || null;
+}
+
 function showChoices(line) {
   const r = running;
   r.waitingChoice = true;
@@ -1379,6 +1394,7 @@ function showChoices(line) {
     return button;
   });
   focused = highlighted = buttons.find((button) => button.getAttribute("aria-disabled") !== "true");
+  setChoicePrompt(hooks.interpolate && line.prompt ? hooks.interpolate(String(line.prompt)) : line.prompt);
   dom.choices.replaceChildren(...buttons);
   dom.choices.classList.add("show");
   r.choiceShownAt = performance.now();
@@ -1440,7 +1456,7 @@ function showRomanceHesitation() {
       { type: "romance_memory" },
       transient({ ...memory.line, ...(memory.portrait ? { portrait: memory.portrait.id, portrait_face: memory.portrait.face } : {}) }),
     ]),
-    transient({ type: "choice", choices: view.choices }),
+    transient({ type: "choice", prompt: view.prompt, choices: view.choices }),
   ];
   next();
 }
@@ -1494,7 +1510,7 @@ function applyChoice(line, c) {
   if (!waitForScene) next();
 }
 
-// ---------------------------------------------------------------- ログ・用語
+// ---------------------------------------------------------------- ログ
 
 function closeLog() {
   dom.log.classList.remove("show");
@@ -1518,17 +1534,6 @@ function openLog() {
   dom.log.classList.add("show");
   dom.log.querySelector(".log-head button")?.focus();
   requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; });
-}
-
-async function openGlossary() {
-  SE.select();
-  clearTimeout(autoTimer);
-  vnModalOpen++;
-  try {
-    await modal({ title: "用語集", body: glossaryPanel(), options: [{ label: "閉じる", value: true, primary: true }], className: "glossary-modal" });
-  } finally { vnModalOpen--; }
-  if (document.activeElement?.closest?.(".vn-controls")) document.activeElement.blur();
-  kickAuto();
 }
 
 async function openSettings() {

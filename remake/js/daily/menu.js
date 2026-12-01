@@ -17,7 +17,6 @@ import { HOBBY_GEAR } from "../core/hobby-gear.js";
 import { growthEnabled, gaugeAt, hidaneTotal } from "../core/growth.js";
 import { BOARD_KEYS, BOARD_JA, BOARD_HEAD, BOARD_WHERE, statTotal, statCount, perkTotals } from "../core/growth-board.js";
 import { saveFlow, loadWithRecovery, returnToTitle } from "../scenes/saves.js";
-import { glossaryPanel } from "../vn/glossary.js";
 import { isRainy } from "./weather.js";
 import { flavorStock, ownedFlavorIds } from "./shop.js";
 import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from "./relationship-status.js";
@@ -87,7 +86,6 @@ async function runAction(action, { canSave, current, leave, saveRule }) {
     if (await loadWithRecovery({ inGame: true })) { leave(); requestResumeOnBoot(); location.reload(); }
   }
   if (action === "config") await (await import("../scenes/title.js")).openConfig();
-  if (action === "glossary") await modal({ title: "用語集", body: glossaryPanel(), className: "glossary-modal", options: [{ label: "閉じる", value: true, primary: true }] });
   if (action === "day2-guide") await (await import("../scenes/day2-guide.js")).openDay2Guide();
   if (action === "rules") await (await import("../scenes/rule-sheet.js")).openRuleSheet();
   // タイトルへ戻る時も、手動セーブと同じ時だけ保存する。途中の状態は残さず、行動前のオートセーブへ戻す（#638）。
@@ -482,7 +480,6 @@ const SYSTEM = [
   { id: "save", label: "セーブ", primary: true },
   { id: "load", label: "ロード" },
   { id: "config", label: "設定" },
-  { id: "glossary", label: "用語集" },
   { id: "rules", label: "大会の規則" },
   { id: "title", label: "タイトルへ戻る" },
   { id: "day2-guide", label: "DAY2の案内", visible: () => state.chapter === 1 && state.phase === "daily" && state.day >= 2 },

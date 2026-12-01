@@ -2081,6 +2081,7 @@
         },
         {
           "type": "choice",
+          "prompt": "相性占いについて聞かれている",
           "id": "fortune_offer",
           "choices": [
             {
@@ -3431,6 +3432,7 @@
         },
         {
           "type": "choice",
+          "prompt": "今日の残りについて聞かれている",
           "choices": [
             {
               "text": "今日は仕入れだけにする",

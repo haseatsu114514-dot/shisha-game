@@ -53,7 +53,10 @@ export function createTalkScene(frame) {
   const text = el("p.vt-text", { dataset: { test: "vt-text" } });
   const inner = el("p.vt-inner", { hidden: true });
   const next = el("i.vt-next", { hidden: true, "aria-hidden": "true" });
-  const glass = el("div.vt-glass", [text, inner, next]);
+  // 選択肢の見出し行（#4562 / #4589）: 本編の .vn-choices[data-prompt]（「〇〇について聞かれている」の1行）。選んでいる間だけ、テロップの直前の台詞と名前に替えて出す。
+  // 台詞の上に足すと返事の札の分だけ画面が上へ押し上がるため（オーナー 2026-12-01「上に圧迫されすぎる」。直前の台詞は LOG で読める）
+  const prompt = el("p.vt-prompt", { hidden: true, dataset: { test: "vt-prompt" } });
+  const glass = el("div.vt-glass", [text, inner, prompt, next]);
   const choices = el("div.vt-choices", { hidden: true, dataset: { test: "vt-choices" } });
   let pick = 0, choiceSig = "", nameSig = "", castSig = "", acc = DEFAULT_ACC;
 
@@ -234,7 +237,8 @@ export function createTalkScene(frame) {
 
     // 返事
     const list = liveChoices();
-    const nextChoices = list.map((button) => `${button.getAttribute("aria-disabled")}|${button.className}|${button.innerHTML}`).join("\n");
+    const ask = list.length ? document.querySelector("#vn .vn-choices.show")?.dataset.prompt || "" : "";
+    const nextChoices = [ask, ...list.map((button) => `${button.getAttribute("aria-disabled")}|${button.className}|${button.innerHTML}`)].join("\n");
     if (nextChoices !== choiceSig) {
       choiceSig = nextChoices;
       pick = Math.max(0, list.findIndex(usable));
@@ -248,21 +252,26 @@ export function createTalkScene(frame) {
         }, [el("i"), el("span", [el("b", { text: main }), reason ? el("small", { text: textOf(reason) }) : null])]);
         return button;
       }));
+      // 見出しは1行（「〇〇について聞かれている」）。改行があっても行ごとに出す
+      prompt.replaceChildren(...ask.split("\n").map((part) => el("span", { text: part })));
+      if (ask) { choices.setAttribute("role", "group"); choices.setAttribute("aria-label", ask.replace(/\n/g, "")); }
+      else { choices.removeAttribute("role"); choices.removeAttribute("aria-label"); }
       renderPick();
     }
     const choosing = list.length > 0;
     choices.hidden = !choosing;
+    prompt.hidden = !(choosing && ask);
     glass.classList.toggle("ask", choosing);
+    glass.classList.toggle("prompting", choosing && !!ask);
     frame.root.dataset.choosing = String(choosing);
 
-    // 補助ボタン: 本編の操作（AUTO・SKIP・LOG・用語・設定）。並びは試作と同じ（LOG・AUTO・SKIP・用語・設定）
+    // 補助ボタン: 本編の操作（LOG・AUTO・SKIP・設定）。
     const control = (test) => document.querySelector(`#vn .vn-controls button.vn-ctl[data-test="${test}"]`);
     const pressed = (test) => control(test)?.getAttribute("aria-pressed") === "true";
     frame.setChips([
       { id: "vn-log", icon: "log", label: "LOG" },
       { id: "vn-auto", icon: "auto", label: "AUTO", on: pressed("vn-auto") },
       { id: "vn-skip", icon: "skip", label: "SKIP", on: pressed("vn-skip") },
-      { id: "vn-glossary", icon: "book", label: "用語" },
       { id: "vn-config", icon: "gear", label: "設定" },
     ].filter((item) => control(item.id)));
     frame.setPad(choosing

@@ -162,9 +162,9 @@ export async function runSteamDodge(cs) {
   let rankTick = 0, rankProgress = 0, rankElapsed = 0, rankScore = 100, unhitTime = 0;
   let grazes = 0, bulletsCleared = 0;
   const steamScore = () => clamp(100 - hits * STEAM_TUNING.hitPenalty, 0, 100);
-  const publishRank = (pulse = false) => {
+  const publishRank = (pulse = false, miss = false) => {
     cs.steamLive = { hits, progress: rankProgress, elapsed: rankElapsed, grazes, bulletsCleared };
-    setBenchRankProgress(cs, { step: "steam", score: rankScore, progress: rankProgress }, { pulse });
+    setBenchRankProgress(cs, { step: "steam", score: rankScore, progress: rankProgress }, { pulse, miss });
   };
   const recordClear = (count) => {
     if (count === 0) return;
@@ -540,7 +540,7 @@ export async function runSteamDodge(cs) {
             rankTick = time;
             // 直前工程からの勢いも本採点の処理で見積もる。記録するのは実際に蒸らしを終えた時だけ。
             rankScore = settleGrowthPhase(state, { ...cs, growthPhases: { ...cs.growthPhases } }, "steam", { score: steamScore() });
-            publishRank();
+            publishRank(false, true);
             wordsCut = 0;
             slashFeedback.textContent = "被弾。コンボが途切れた";
             slashLabel();

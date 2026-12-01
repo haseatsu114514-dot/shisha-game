@@ -2902,6 +2902,7 @@
         },
         {
           "type": "choice",
+          "prompt": "迎えの配合について聞かれている",
           "id": "ch4_strategy_choice_pre",
           "choices": [
             {
@@ -3080,6 +3081,7 @@
         "ch4_strategy_menu": [
           {
             "type": "choice",
+            "prompt": "どの果実かについて聞かれている",
             "id": "ch4_strategy_choice",
             "choices": [
               {

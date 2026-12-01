@@ -1,4 +1,4 @@
-// タイトル画面。用語集は会話画面・ゲーム中のメニューから開く。
+// タイトル画面。
 import { parseCastSave } from "../core/legacy-cast-save.js";
 import { el } from "../core/util.js";
 import { imgFileUrl } from "../core/img-file.js";

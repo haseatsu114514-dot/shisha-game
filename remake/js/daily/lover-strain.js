@@ -115,7 +115,7 @@ const reunionGate = (id) => ({
   lines: [
     { speaker: "", text: `（……${name(id)}と友達に戻ってから、ずいぶん経った）` },
     { speaker: "", text: "（それでも、まだ、あの夜のことを考えてしまう）" },
-    { type: "choice", id: "strain_reunion_gate", choices: [
+    { type: "choice", id: "strain_reunion_gate", prompt: "再告白について聞かれている", choices: [
       { text: "もう一度、気持ちを伝える", next: "go" },
       { text: "……今は、やめておく", next: "wait" },
     ] },

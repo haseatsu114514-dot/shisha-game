@@ -498,6 +498,7 @@
         },
         {
           "type": "choice",
+          "prompt": "応援の相談について聞かれている",
           "id": "ch2_audience_choice",
           "choices": [
             {
@@ -770,6 +771,7 @@
         "role_question": [
           {
             "type": "choice",
+            "prompt": "炭替えの役割について聞かれている",
             "id": "ch2_coal_shared_role",
             "choices": [
               {
@@ -1601,6 +1603,7 @@
         "thermo_question": [
           {
             "type": "choice",
+            "prompt": "温度計について聞かれている",
             "id": "ch2_kemuri_thermo",
             "choices": [
               {

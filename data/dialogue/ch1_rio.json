@@ -65,6 +65,7 @@
         },
         {
           "type": "choice",
+          "prompt": "サインの前について聞かれている",
           "id": "rio_first_pen",
           "choices": [
             {
@@ -322,6 +323,7 @@
         },
         {
           "type": "choice",
+          "prompt": "試香の感想について聞かれている",
           "id": "rio_monitor_1",
           "choices": [
             {
@@ -798,6 +800,7 @@
         },
         {
           "type": "choice",
+          "prompt": "手帳のメモについて聞かれている",
           "id": "rio_fifth_note",
           "choices": [
             {
@@ -963,6 +966,7 @@
         },
         {
           "type": "choice",
+          "prompt": "つむじの覚え方について聞かれている",
           "id": "rio_sixth_window",
           "choices": [
             {

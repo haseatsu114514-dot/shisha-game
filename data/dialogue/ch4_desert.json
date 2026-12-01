@@ -617,6 +617,7 @@
         },
         {
           "type": "choice",
+          "prompt": "どう思っているかについて聞かれている",
           "id": "bond_q1_noor",
           "romance_char": "noor",
           "choices": [
@@ -1120,6 +1121,7 @@
           },
           {
             "type": "choice",
+            "prompt": "砂丘に残るかについて聞かれている",
             "id": "bond_q2_noor",
             "romance_char": "noor",
             "choices": [

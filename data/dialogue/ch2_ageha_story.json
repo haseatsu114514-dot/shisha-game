@@ -70,6 +70,7 @@
         },
         {
           "type": "choice",
+          "prompt": "さっぱり系の理由について聞かれている",
           "id": "ch2_vibes_scout",
           "choices": [
             {
@@ -265,6 +266,7 @@
         },
         {
           "type": "choice",
+          "prompt": "バニラ寄りの理由について聞かれている",
           "id": "ch2_vibes_gyaru",
           "choices": [
             {
@@ -438,6 +440,7 @@
         },
         {
           "type": "choice",
+          "prompt": "軽めを選んだ理由について聞かれている",
           "id": "ch2_vibes_newcomer",
           "choices": [
             {
@@ -541,6 +544,7 @@
         },
         {
           "type": "choice",
+          "prompt": "店の外で会えるかについて聞かれている",
           "id": "bond_q1_ageha",
           "romance_char": "ageha",
           "choices": [
@@ -664,6 +668,7 @@
         },
         {
           "type": "choice",
+          "prompt": "助け舟について聞かれている",
           "id": "ch2_vibes_magazine",
           "choices": [
             {
@@ -881,6 +886,7 @@
         },
         {
           "type": "choice",
+          "prompt": "白いグミについて聞かれている",
           "id": "ch2_ageha_gummy_why",
           "choices": [
             {
@@ -1255,6 +1261,7 @@
         },
         {
           "type": "choice",
+          "prompt": "震える指について聞かれている",
           "id": "ch2_ageha_badday",
           "choices": [
             {
@@ -1672,6 +1679,7 @@
         },
         {
           "type": "choice",
+          "prompt": "感じ方の違いについて聞かれている",
           "id": "ch2_tasting_turn",
           "choices": [
             {

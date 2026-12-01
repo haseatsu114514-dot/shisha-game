@@ -53,7 +53,7 @@ export function dateScene(id, venue, { choice = null, choiceFlags = null, growth
       { speaker: "", text: "2人で1台を頼んで、向かい合う。よその店の煙を、よその客として吸う時間。" },
       { speaker: id, face: sc.mid.face, text: sc.mid.text, inner: sc.mid.inner },
       { speaker: "", text: sc.choiceQ },
-      ...(choice ? branches[choice] : [{ type: "choice", choices: [
+      ...(choice ? branches[choice] : [{ type: "choice", prompt: sc.choicePrompt, choices: [
         { text: sc.optA.text, next: "a" }, { text: sc.optB.text, next: "b" },
       ] }]),
       { speaker: id, face: sc.close.face, text: sc.close.text, inner: sc.close.inner },

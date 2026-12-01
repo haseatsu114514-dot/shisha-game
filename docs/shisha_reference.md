@@ -14,7 +14,7 @@
 | 項目 | 正本 |
 |---|---|
 | 水の役割は「煙を冷やして吸いやすくする」だけ。有害物質への影響は「諸説ある」と言い、濾過・除去と断定しない。爆煙は「グリセリンと熱の仕事」 | `docs/gameplay_agent_reference.md`「水と煙の説明」、台詞 `data/dialogue/ch1_sumi.json`、図解 `remake/js/vn/shisha-diagram.js`、`docs/owner_requests.md` K14（#1113 / #1128） |
-| 煙の正体（グリセリンと水分が熱で気化）・ブロンド／ダークリーフ・シガーリーフの用語集（プレイヤーにも見える） | `data/glossary.json` |
+| 煙の正体（グリセリンと水分が熱で気化）・ブロンド／ダークリーフ・シガーリーフの説明 | `docs/gameplay_agent_reference.md`「リーフ（葉）の規範」・「水と煙の説明」、台詞 `data/dialogue/ch1_sumi.json` |
 | ニコチンの言い方の例（「ニコチンは入っています。無理せずどうぞ」） | 旧 `data/baito_events.json` にあった言い方（2026-11-25 に旧バイトと一緒に廃止。言い方の基準として使う） |
 | 誇張した数値（博士の「0.5秒」）はキャラの持ちネタとして残す。実測めいた数値を増やす提案は未決定 | `docs/gameplay_agent_reference.md`「数値の精度」 |
 
@@ -30,7 +30,7 @@
 | 工程 | 正本 |
 |---|---|
 | 工程の順番（準備→配合→パッキング→水入れ→穴あけ→炭→蒸らし→吸い出し→提供→調整2回→審査、5工程各20%） | `docs/master_spec.md` 冒頭の最新節と「本書の読み方」、`remake/README.md`「第1章の流れ」 |
-| 蒸らしタイマー（分1分・秒10秒刻み、上限10分、00:00では開始不可、通常5〜8分） | `remake/README.md`、`data/glossary.json`、`docs/owner_requests.md` GP21〜26 |
+| 蒸らしタイマー（分1分・秒10秒刻み、上限10分、00:00では開始不可、通常5〜8分） | `remake/README.md`、`docs/owner_requests.md` GP21〜26 |
 | 水入れ（開始水量0から適正ラインまで注ぐ） | `remake/js/craft/water-pour.js`、`docs/owner_requests.md` #1081 E01 |
 | 穴あけテンプレート（外12・中8・内4。ロートスHMDはアルミを張らず穴工程を飛ばす） | `remake/js/craft/holes_logic.js`、`holes_templates.js` |
 | 炭（フラット／キューブ、三角3個が基本、4個・混合は解放フラグ） | `data/equipment.json`、`docs/gameplay_agent_reference.md`「炭の配置」 |
