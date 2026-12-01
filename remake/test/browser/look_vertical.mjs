@@ -2129,16 +2129,18 @@ await suite("look_vertical", async (check) => {
       { target: t("vt-holes-foil"), say: "アルミは葉を覆うふた、穴は空気と熱の入口だ", live: holesLive },
       { target: t("vt-holes-poke"), say: "目印に針を合わせて、同じ加減で刺せ", live: holesLive },
       { target: t("vt-holes-poke"), say: "押しすぎると穴が大きくなる", live: holesLive },
-      { target: `${t("vt-holes-pips")}, .vtc-hole-count`, say: "周りの点が開けた穴だ。金ならちょうどいい", last: true },
+      { target: t("vt-holes-count"), say: "左下の数が、開けた穴の数だ", last: true },
     ];
     for (const [i, spot] of holesSpots.entries()) {
       if (i) await nextSpot(page);
       await expectSpot(page, { index: i + 1, count: holesSpots.length, ...spot });
     }
     assert.equal(await page.locator(".vtc-tut-say").evaluate(node => getComputedStyle(node).fontWeight), "700");
-    const preview = await page.evaluate(() => ({ pips: document.querySelectorAll(".vtc-pip").length, made: document.querySelectorAll(".vtc-pip.done, .vtc-pip.good").length,
-      count: document.querySelector(".vtc-hole-count").textContent, poke: document.querySelector('[data-test="vt-holes-poke"]').disabled }));
-    assert.deepEqual(preview, { pips: 24, made: 0, count: "0/24", poke: false }, "before the game's foil, the points of the default layout and a pressable 刺す are shown");
+    // CRN21: 「刺す」のまわりの点の輪は無い（普通のボタン）。開けた数は左下
+    const preview = await page.evaluate(() => ({ ring: document.querySelectorAll(".vtc-pips, .vtc-pip").length,
+      count: document.querySelector(".vtc-hole-count").textContent, label: document.querySelector('[data-test="vt-holes-count"]').getAttribute("aria-label"),
+      poke: document.querySelector('[data-test="vt-holes-poke"]').disabled }));
+    assert.deepEqual(preview, { ring: 0, count: "0/24", label: "開けた穴 0/24", poke: false }, "before the game's foil, the count of the default layout and a pressable 刺す are shown");
     await page.locator(t("vt-craft-tut-go")).tap();
     await page.waitForFunction(() => !document.querySelector("#screen .bench .bench-guide").open);
     await page.locator(t("vt-craft-tut")).waitFor({ state: "hidden" });
@@ -2204,7 +2206,7 @@ await suite("look_vertical", async (check) => {
       // 本編の穴の数だけを見て次へ進むと、まだ出ていない「次のリングへ」「結果へ」を見落として、刺せない「刺す」を押してしまう）
       await page.waitForFunction((before) => {
         const made = document.querySelectorAll('#screen [data-test="foil"] .foil-holes > .foil-hole').length;
-        return made > before && document.querySelector('[data-test="vt-holes-pips"]').getAttribute("aria-label")?.startsWith(`開けた穴 ${made}/`);
+        return made > before && document.querySelector('[data-test="vt-holes-count"]').getAttribute("aria-label")?.startsWith(`開けた穴 ${made}/`);
       }, view.live);
     }
     assert.deepEqual(pressed, { live: true, shell: true }, "holding the shell's button holds the game's punch");
@@ -2213,12 +2215,12 @@ await suite("look_vertical", async (check) => {
     const result = await page.evaluate(() => ({
       title: document.querySelector(".vtc-result-title").textContent, live: document.querySelector("#screen .result-card .rc-title").textContent,
       next: document.querySelector('[data-test="vt-craft-result-next"]').textContent, drawn: document.querySelectorAll(".vtc-foil-marks .vtc-hole").length,
-      pips: document.querySelectorAll(".vtc-pip.done, .vtc-pip.good").length,
+      count: document.querySelector('[data-test="vt-holes-count"]').getAttribute("aria-label"),
     }));
     assert.equal(result.title, result.live);
     assert.equal(result.next, "確認して次の工程へ");
     assert.equal(result.drawn, 24, "the holes stay on the foil during the result");
-    assert.equal(result.pips, 24, "one lit pip per hole");
+    assert.equal(result.count, "開けた穴 24/24", "the count shows every hole");
     await assertCraftShell(page, "holes result");
     await page.locator(t("vt-craft-result-next")).tap();
     await page.waitForFunction(() => window.vtStepDone === true || window.vtCraftError);
