@@ -16,6 +16,7 @@ import { resetChapterFourCraft } from "./ch4-tournament-state.js";
 import { OVERSEAS_HEROINES, overseasCompanion, overseasGuests } from "../core/overseas-companion.js";
 import { STORY_BGM } from "../core/story-audio.js";
 import { TOURNAMENT_VENUE_BG } from "../core/tournament-venues.js";
+import { TOKYO_RESIDENT_IDS } from "./ch3-story-wiring.js";
 
 // 新規優勝のみ: 第1章50,000円／第2章100,000円／第3章200,000円／第4章500,000円／第5章は賞金なし。
 export const CH4_PRIZE = 500000;
@@ -320,6 +321,15 @@ export function departChapterFour(value) {
   value.flags._ch2_region = "home";
   return true;
 }
+
+/**
+ * 出発の朝、発つ前に Lv1（付き合って初めてのデート）を読む恋人（#4440 §B #15・案A）。
+ * ドバイ滞在中は節目を進めない（IR17）ので、Lv1 が未読のまま発つと、前夜デート（tournament_date_*）や
+ * 同行の時間が「初めてのデート」より先になる（第3章の帰郷後に告白するあげはで起こる）。地元にいない東京在住は除く。
+ * 台本の有無・絆Lvで実際に読めるかは、呼び出し側（ch4.js）が romance.js の判定で確かめる。保存は変えない。
+ */
+export const chapterFourFirstLoverMilestones = value => (value?.lovers || [])
+  .filter(id => !TOKYO_RESIDENT_IDS.includes(id) && !(value.loverEventsSeen || []).includes(`lover_${id}_lv1`));
 
 /** 保存の形と、part と日付の整合を確認する。不正な保存は throw（状態は変更しない）。 */
 export function chapterFourProgress(value) {

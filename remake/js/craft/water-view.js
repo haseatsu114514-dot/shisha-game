@@ -244,7 +244,9 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
   render();
   if (signal?.aborted) cancel();
   syncClock();
-  return { root, result, stop, cancel, confirm: finish, get seconds() { return elapsed / 1000; }, get spilled() { return spilled; } };
+  // 操作中も今の経過秒を返す（ランクの見積もりに手際の減点を入れる・#4567）。確定後は止まった時計の値。
+  const seconds = () => (elapsed + (clockStart === null ? 0 : performance.now() - clockStart)) / 1000;
+  return { root, result, stop, cancel, confirm: finish, get seconds() { return seconds(); }, get spilled() { return spilled; } };
 }
 
 export async function stepWater(cs) {
@@ -259,17 +261,28 @@ export async function stepWater(cs) {
   // DBG「自動で成功」は目安の真ん中で確定する（#3938。空のまま確定して「水なし」になっていた）。
   // 「自動で失敗」・手動は今の水量のまま（開始時は空）。
   const quantity = craftTest.auto === "good" ? WATER.neutral : cs.water;
-  const view = mountWater(panel, { quantity, isCurrent: () => state === ownerState && !!benchRoot(cs), onLevel(q, spilled) {
-    const reading = evaluateWater(q, 0, spilled);
+  // ランクの見積もりは確定時と同じ式（手際の秒も含む）。注ぐ・こぼすまでは未採点のまま（#4559・#4567）。
+  let view = null, level = null;
+  const preview = () => {
+    if (level === null) return;
+    const reading = evaluateWater(level, view?.seconds ?? 0, view?.spilled ?? 0);
     if (cs.waterRankPreview?.score === reading.score && cs.waterRankPreview.zone === reading.zone) return;
     cs.waterRankPreview = reading;
     refreshBench();
+  };
+  view = mountWater(panel, { quantity, isCurrent: () => state === ownerState && !!benchRoot(cs), onLevel(q, spilled) {
+    if (level === null && q === waterQuantity(quantity ?? 0) && !spilled) return; // mountWater と同じく未設定は空から
+    level = q;
+    preview();
   } });
+  // 置いたまま考えている間も手際の減点が進むので、確定の瞬間に下がって見えないよう追いかける。
+  const clock = setInterval(() => preview(), 500);
   benchRoot(cs)?.querySelector(".bench-guide-tip > p")?.after(el("div.bench-guide-extra", [el("p", { text: WATER_HELP })]));
   if (craftTest.auto) queueMicrotask(view.confirm);
   try {
     cs.water = await view.result;
   } finally {
+    clearInterval(clock);
     delete cs.waterRankPreview;
   }
   cs.waterResult = evaluateWater(cs.water, view.seconds, view.spilled);

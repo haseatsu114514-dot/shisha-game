@@ -27,7 +27,7 @@ export function createTitleScene(frame) {
   const body = el("div.vt-tt-body", [brand, items]);
   const root = el("div.vt-tt", { dataset: { test: "vt-title" } }, [pic, veil, ver, body]);
   let pick = -1, artUrl = "";
-  let rows = [], menuShown = false;
+  let rows = [], entryTimer = null, skipClick = false;
   const liveItems = () => [...document.querySelectorAll("#screen > .title .title-menu > .title-item")];
   const usable = (node) => !!node && !node.disabled && !node.classList.contains("is-locked");
 
@@ -37,9 +37,22 @@ export function createTitleScene(frame) {
       if (item.getAttribute("aria-current") !== current) item.setAttribute("aria-current", current);
     });
   }
-  items.addEventListener("animationend", (event) => {
-    if (event.animationName === "vt-rise") event.target.classList.remove("vt-tt-in");
+  const entryReady = () => root.classList.contains("vt-tt-ready");
+  const skipEntry = () => {
+    if (entryReady()) return false;
+    root.classList.add("vt-tt-ready");
+    return true;
+  };
+  root.addEventListener("pointerdown", () => {
+    if (!skipEntry()) return;
+    skipClick = true;
+    setTimeout(() => { skipClick = false; }, 500);
   });
+  root.addEventListener("click", (event) => {
+    if (!skipClick) return;
+    skipClick = false;
+    event.preventDefault(); event.stopPropagation();
+  }, true);
   items.addEventListener("click", (event) => {
     // 「つづきから」の行の「セーブを選ぶ」（本編の行の右下の押し所と同じ・EXT02）。押しても行（つづきから）にはしない
     const sub = event.target.closest(".vt-tt-sub");
@@ -57,7 +70,7 @@ export function createTitleScene(frame) {
     if (locked?.classList.contains("is-locked")) { locked.click(); return; }
     pick = Number(node.dataset.index);
     renderPick();
-    node.classList.remove("vt-tt-in", "is-picked"); void node.offsetWidth; node.classList.add("is-picked");
+    node.classList.remove("is-picked"); void node.offsetWidth; node.classList.add("is-picked");
     const live = liveItems()[pick];
     if (usable(live)) live.click();
   });
@@ -100,10 +113,6 @@ export function createTitleScene(frame) {
       rows[index].item.dataset.test !== `vt-${node.dataset.test}` || !!rows[index].sub !== !!subs[index]);
     if (structureChanged) {
       rows = list.map((node, index) => createRow(node, !!subs[index], index));
-      if (!menuShown && rows.length) {
-        for (const { item } of rows) item.classList.add("vt-tt-in");
-        menuShown = true;
-      }
       items.replaceChildren(...rows.map(row => row.root));
     }
     list.forEach((node, index) => {
@@ -149,14 +158,21 @@ export function createTitleScene(frame) {
     enter() {
       frame.over.append(root);
       frame.over.hidden = false;
-      root.classList.remove("vt-tt-enter"); void root.offsetWidth; root.classList.add("vt-tt-enter");
+      clearTimeout(entryTimer);
+      root.classList.remove("vt-tt-enter", "vt-tt-ready"); void root.offsetWidth;
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        root.classList.add("vt-tt-enter");
+        entryTimer = setTimeout(skipEntry, 1350);
+      } else root.classList.add("vt-tt-ready");
     },
     leave() {
-      for (const { item } of rows) item.classList.remove("vt-tt-in", "is-picked");
+      clearTimeout(entryTimer);
+      for (const { item } of rows) item.classList.remove("is-picked");
     },
     sync,
     relayout: placeArt,
     dir(dir) {
+      if (skipEntry()) return;
       const list = liveItems();
       if (!list.length || (dir !== "up" && dir !== "down")) return;
       for (let i = 0; i < list.length; i++) {
@@ -165,7 +181,7 @@ export function createTitleScene(frame) {
       }
       renderPick();
     },
-    a() { const live = liveItems()[pick]; if (usable(live)) live.click(); },
+    a() { if (skipEntry()) return; const live = liveItems()[pick]; if (usable(live)) live.click(); },
     chip() {},
     tap() {},
   };

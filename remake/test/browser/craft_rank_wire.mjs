@@ -223,6 +223,49 @@ await suite('craft-rank-wire', async check => {
       `the result card still shows the reduction to the steam contribution: ${JSON.stringify(result)}`);
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: new URL('?look=vertical', baseURL).href });
 
+  // #4567: 縦画面。水を注ぐまではランク無し、穴あけは境目に届いた一刺しでランクが上がり、確定で下がらない。
+  await check('portrait-live-rank-up', async page => {
+    await page.evaluate(async () => {
+      const core = await import('./js/core/state.js'); core.newGame();
+      const session = await import('./js/craft/session.js');
+      const { CRAFT_STEPS } = await import('./js/craft/practice.js');
+      const { stepWater } = await import('./js/craft/water-view.js');
+      const cs = session.newSession('rehearsal');
+      cs.foilOptIn = true;
+      await session.openBench(cs, { steps: CRAFT_STEPS }).ready;
+      window.liveRank = { session, cs, water: stepWater(cs) };
+    });
+    await page.locator('[data-test="water-pour"]').waitFor({ state: 'attached' });
+    for (let i = 0; i < 5; i++) await page.evaluate(() => new Promise(requestAnimationFrame));
+    assert.equal(await page.locator('.craft-rank').getAttribute('data-grade'), 'unavailable', 'no rank before the first pour');
+    assert.equal(await page.locator('.vtc-rank-meter').isHidden(), true);
+    const button = label => page.locator('[data-test="vt-craft"] button', { hasText: label });
+    if (await button('やってみる').isVisible()) await button('やってみる').click();
+    await button('注ぐ').hover();
+    await page.mouse.down(); await page.waitForTimeout(2600); await page.mouse.up();
+    await page.waitForFunction(() => document.querySelector('.craft-rank').dataset.grade === 'D');
+    await button('決定').click();
+    const changes = await page.evaluate(async () => {
+      const { session, cs, water } = window.liveRank;
+      const { runHoles } = await import('./js/craft/holes.js');
+      const rank = document.querySelector('.craft-rank');
+      const seen = [];
+      new MutationObserver(() => {
+        if (seen.at(-1)?.grade !== rank.dataset.grade) seen.push({ grade: rank.dataset.grade, confirmed: !!cs.holes });
+      }).observe(rank, { attributes: true, attributeFilter: ['data-grade'] });
+      await water;
+      const afterWater = rank.dataset.grade;
+      session.craftTest.auto = 'good';
+      await runHoles(cs);
+      return { afterWater, seen, last: rank.dataset.grade, portrait: document.querySelector('.vtc-rank').getAttribute('aria-label') };
+    });
+    assert.equal(changes.afterWater, 'D', JSON.stringify(changes));
+    const rise = changes.seen.findIndex(({ grade }) => grade === 'C');
+    assert(rise >= 0 && !changes.seen[rise].confirmed, `the rank rises during the foil, before it is confirmed: ${JSON.stringify(changes)}`);
+    assert(changes.seen.slice(rise).every(({ grade }) => grade === 'C'), `confirming the foil keeps the reached rank: ${JSON.stringify(changes)}`);
+    assert.equal(changes.portrait, '制作ランク C');
+  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: new URL('?look=vertical', baseURL).href });
+
   // 大会の水入れ（機材を選ぶ工程）でも「外観を選ぶ」が「?」の手前に全文見える（#3516）
   for (const [name, options] of [
     ['tournament-setup-pc', {}],

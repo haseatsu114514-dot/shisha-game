@@ -10,6 +10,7 @@ import { CH4_PLACE_BG, CH4_SCENE_BG, CH4_SCENE_FILES, CH4_VISITOR_SCENE_FILES, C
   chapterFourSecondAvailable, chapterFourSheikhRevealed, revealChapterFourSheikh,
   chapterFourTournamentOutcome, chapterFourAfterDefeat, recordChapterFourStrategy, CH4_PRIZE,
   CH4_PREP_SCENES, chapterFourPrepPending, departChapterFour, chapterFourDaily, syncChapterFourDay, enterChapterFourEve,
+  chapterFourFirstLoverMilestones,
   CH4_STORY_NIGHTS, CH4_STORY_FILES, chapterFourStoryNightDue,
   chapterFourEveDay, chapterFourTournamentDay, CH4_DAILY_EVE_DAY, CH4_DAILY_TOURNAMENT_DAY } from "../js/chapters/ch4-progress.js";
 import { chapterFourMapModel, DUBAI_MAP_PLACES } from "../js/chapters/ch4-map-model.js";
@@ -839,6 +840,27 @@ console.log("PASS: Chapter 4 runner state keeps the Dubai days, mandatory scenes
   const legacy = toEve(arrivalSave(five, null, { decide: false }));
   assert.deepEqual(evenings(legacy), []);
   console.log("PASS: Chapter 4 arrival evenings (#3097): five more lovers and the friend Mashiro, once each, never for the companion");
+}
+
+{
+  // #4440 §B #15・案A: 発つ前に、Lv1（付き合って初めてのデート）が未読の恋人の Lv1 を読む。
+  // ドバイでは節目を進めない（IR17）ので、未読のまま発つと前夜デートが「初めてのデート」より先になる（あげは）。
+  const value = { lovers: ["ageha", "tsumugi", "mashiro", "samechan"], loverEventsSeen: ["lover_tsumugi_lv1", "lover_tsumugi_lv2"] };
+  assert.deepEqual(chapterFourFirstLoverMilestones(value), ["ageha", "samechan"], "Lv1 未読の恋人だけ。東京在住のましろは地元にいない");
+  assert.deepEqual(value, { lovers: ["ageha", "tsumugi", "mashiro", "samechan"], loverEventsSeen: ["lover_tsumugi_lv1", "lover_tsumugi_lv2"] }, "保存は変えない");
+  assert.deepEqual(chapterFourFirstLoverMilestones({ lovers: [] }), []);
+  assert.deepEqual(chapterFourFirstLoverMilestones({}), [], "恋人がいない旧保存");
+  // ch4.js の出発の朝: 出発前の tonari 2場面 → Lv1 → 出発、の順。LOAD で止まったら発たない。
+  const source = readFileSync(new URL("../js/chapters/ch4.js", import.meta.url), "utf8");
+  const prep = source.slice(source.indexOf("async function renderPrep("), source.indexOf("async function readFirstLoverMilestones("));
+  const scenes = prep.indexOf("for (const id of CH4_PREP_SCENES)"), lv1 = prep.indexOf("if (!await readFirstLoverMilestones(owner)) return;"),
+    depart = prep.indexOf("if (!departChapterFour(state))");
+  assert(scenes > 0 && lv1 > scenes && depart > lv1, "出発前の場面 → Lv1 → 出発の順");
+  const reader = source.slice(source.indexOf("async function readFirstLoverMilestones("));
+  assert.match(reader, /chapterFourFirstLoverMilestones\(state\)/);
+  assert.match(reader, /loverMilestonesDue\(ids, \{ home: true \}\)/, "地元で読む（地元が舞台の Lv1 も読める）");
+  assert.match(reader, /readLoverMilestone\(id, \{ signal: controller\.signal, home: true \}\)/);
+  console.log("PASS: Chapter 4 departure reads unread Lv1 lover milestones before leaving for Dubai (#4440 §B #15)");
 }
 
 // 同じ日常・大会へ接続するスタッフ仕事の回帰。
