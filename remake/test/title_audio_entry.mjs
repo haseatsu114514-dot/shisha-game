@@ -176,7 +176,7 @@ const title = await load(await read("../js/scenes/title.js"), {
   showScreen: name => { body.dataset.screen = name; renders++; }, peekSave: () => ({}),
   peekLatestSaveEntry: () => latest, saveHeadline: data => data ? `DAY ${data.day}` : "",
   playBgm: k => events.push(k), stopBgm: fade => events.push(`stop:${fade}`),
-  SE: { select() {} }, withScenePreparation: task => task, smokeWipe: fn => fn(), toast: () => {},
+  SE: { select() {} }, withScenePreparation: task => task, smokeWipe: fn => fn(), titleStartFade: fn => fn(), toast: () => {},
   modal: options => options.title === "設定" ? new Promise(resolve => configCloses.push(resolve)) : Promise.resolve(confirm),
   loadWithRecovery: async ({ initialSlot, beforeLoad }) => { loadRequests.push(initialSlot); return !!selectedSlot && await beforeLoad(); },
   wipeSave: () => wipes++,

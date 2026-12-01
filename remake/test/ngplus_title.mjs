@@ -95,7 +95,7 @@ function makeFixture(opts = {}) {
   const document = { body: { dataset: { screen: "" } } };
   const screens = [];
   const modalCalls = [];
-  const calls = { startNextCycle: [], startNewGame: 0, smokeWipe: 0, newGame: 0, wipeSave: 0 };
+  const calls = { startNextCycle: [], startNewGame: 0, smokeWipe: 0, titleStartFade: 0, newGame: 0, wipeSave: 0 };
   const el = makeEl();
   const difficultyForRun = function difficultyForRun() { return 0; };
   const modules = {
@@ -109,7 +109,7 @@ function makeFixture(opts = {}) {
       layers: { hud: { classList: { remove() {} } } },
       showScreen: (name, root) => { screens.push({ name, root }); document.body.dataset.screen = name; },
       setBg() {},
-      withScenePreparation: task => task, smokeWipe: (fn) => { calls.smokeWipe++; fn(); }, toast: () => {},
+      withScenePreparation: task => task, smokeWipe: (fn) => { calls.smokeWipe++; fn(); }, titleStartFade: fn => { calls.titleStartFade++; fn(); }, toast: () => {},
       modal: (args) => new Promise((resolve) => modalCalls.push({ args, resolve })),
     },
     "../core/state.js": {
@@ -448,6 +448,8 @@ const META = (over = {}) => ({
   assert.equal(fx.calls.wipeSave, 1);
   assert.equal(fx.calls.newGame, 1);
   assert.equal(fx.calls.startNewGame, 1);
+  assert.equal(fx.calls.titleStartFade, 1, "NEW GAME は短いフェードで本編を開く");
+  assert.equal(fx.calls.smokeWipe, 0, "NEW GAME では煙の移動演出を使わない");
 }
 
 console.log("ngplus_title: all assertions passed");
