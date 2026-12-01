@@ -156,7 +156,12 @@ body[data-screen="bench"] .side-pad.top:has(> [data-pad="reception"][data-live="
 .side-rank img { display: block; width: 100%; height: auto; max-height: 150px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .8)); }
 .side-rank b { font-family: Georgia, "Times New Roman", serif; font-size: 60px; font-style: italic; font-weight: 700; line-height: 1.1; color: #c9a7e6; text-shadow: 0 2px 8px rgba(0, 0, 0, .9); }
 .side-rank:has(> img:not([hidden])) b { display: none; }
-.side-rank-meter { width: 80%; height: 4px; overflow: hidden; border-radius: 2px; background: #352841; outline: 1px solid #a38baf; }
+.side-rank-meter { position: relative; width: 80%; height: 4px; overflow: hidden; border-radius: 2px; background: #352841; outline: 1px solid #a38baf; }
+/* 工程中のゲージの境目（作業台の .craft-rank-meter と同じ・#4567） */
+.side-rank-meter::before, .side-rank-meter::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; display: none; pointer-events: none; }
+.side-rank-meter[data-marks~="floor"]::before { display: block; left: var(--rank-floor); background: #ffffff70; }
+.side-rank-meter[data-marks~="next"]::after { display: block; left: var(--rank-next); background: #fff; box-shadow: 0 0 3px #fff; }
+.side-rank-meter { background-image: linear-gradient(90deg, #e2584acc 0 var(--rank-debt, 0%), transparent var(--rank-debt, 0%)); } /* 帯の左端を割った分（赤い借り） */
 .side-rank-meter i { display: block; height: 100%; background: #c9a7e6; }
 @media (prefers-reduced-motion: no-preference) {
   .side-rank-meter i { transition: width var(--rank-move-time, .16s) cubic-bezier(.2, .7, .25, 1); }

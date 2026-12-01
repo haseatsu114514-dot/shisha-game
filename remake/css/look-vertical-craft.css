@@ -163,6 +163,11 @@
   background: #0b081299; box-shadow: inset 0 calc(0.1 * var(--u)) calc(0.3 * var(--u)) #000c, 0 calc(0.2 * var(--u)) calc(0.6 * var(--u)) #000a; }
 .vtc-rank-box > [hidden], .vtc-rank-meter[hidden] { display: none; }
 .vtc-rank-meter i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(180deg, #fff3d6, #ffcf6b 55%, #e9a93e); box-shadow: 0 0 calc(0.8 * var(--u)) #ffcf6b; }
+/* 工程中のゲージの境目（#4567）: 白く光る印まで満ちたら次のランクへ上がり、薄い印を割ると今のランクから下がる。 */
+.vtc-rank-meter::before, .vtc-rank-meter::after { content: ""; position: absolute; top: 0; bottom: 0; width: calc(0.3 * var(--u)); translate: -50% 0; display: none; pointer-events: none; }
+.vtc-rank-meter[data-marks~="floor"]::before { display: block; left: var(--rank-floor); background: #ffffff66; }
+.vtc-rank-meter[data-marks~="next"]::after { display: block; left: var(--rank-next); background: #fff; box-shadow: 0 0 calc(0.5 * var(--u)) #fff, 0 0 calc(0.2 * var(--u)) #ffcf6b; }
+.vtc-rank-meter { background-image: linear-gradient(90deg, #e2584acc 0 var(--rank-debt, 0%), transparent var(--rank-debt, 0%)); } /* 帯の左端を割った分（赤い借り） */
 
 @media (prefers-reduced-motion: no-preference) {
   .vtc-rank-meter i { transition: width var(--rank-move-time, .16s) cubic-bezier(.2, .7, .25, 1); }

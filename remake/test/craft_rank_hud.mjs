@@ -10,7 +10,7 @@ async function harness({ reduced = false, hidden = false } = {}) {
   class Node extends EventTarget {
     constructor(tag = "span", text = "") {
       super(); this.tagName = tag.toUpperCase(); this.children = []; this.parentNode = null;
-      this.dataset = {}; this.attributes = new Map(); this.style = { setProperty(key, value) { this[key] = value; } };
+      this.dataset = {}; this.attributes = new Map(); this.style = { setProperty(key, value) { this[key] = value; }, getPropertyValue(key) { return this[key] ?? ""; }, removeProperty(key) { delete this[key]; } };
       this.className = ""; this.hidden = false; this._text = text; this.textWrites = 0;
       this.classList = { add: (...names) => { this.className = [...new Set([...this.className.split(" ").filter(Boolean), ...names])].join(" "); },
         contains: name => this.className.split(" ").includes(name) };
@@ -101,6 +101,40 @@ test("large gains extend the meter animation and a loss retracts it", async () =
   rank.update({ grade: "B", progress: .55 });
   assert.equal(meter.getAttribute("aria-valuenow"), "55");
   assert(parseFloat(meter.style["--rank-move-time"]) < large);
+});
+
+test("a step gauge fills its own band, marks the rank boundaries and shows misses (#4567)", async () => {
+  const h = await harness(), rank = h.api.buildCraftRank();
+  const meter = rank.root.querySelector(".craft-rank-meter");
+  const width = () => parseFloat(meter.firstElementChild.style.width);
+  rank.update({ grade: "D", progress: .5, trackAcrossGrades: true, stepFill: .3, marks: { next: .4, floor: null } });
+  assert.equal(width(), 30, "the step fill replaces the whole-run position");
+  assert.equal(meter.dataset.marks, "next");
+  assert.equal(meter.style["--rank-next"], "40%");
+  assert.match(meter.getAttribute("aria-valuetext"), /この工程 30%、ランク D、次はC/);
+  rank.update({ grade: "C", progress: .1, trackAcrossGrades: true, stepFill: .45, marks: { next: null, floor: .4 } }, { pulse: true });
+  assert.equal(meter.dataset.marks, "floor", "the passed boundary becomes the floor of the new rank");
+  assert.equal(meter.style["--rank-next"], undefined);
+  assert.equal(meter.dataset.gain, "1");
+  rank.update({ grade: "C", progress: .09, trackAcrossGrades: true, stepFill: .44, marks: { floor: .4 } });
+  assert.equal(meter.dataset.loss, undefined, "a small drift without a miss does not flash");
+  rank.update({ grade: "C", progress: .08, trackAcrossGrades: true, stepFill: .43, marks: { floor: .4 } }, { miss: true });
+  assert.equal(meter.dataset.loss, "1", "a miss that lowers the gauge flashes");
+  rank.update({ grade: "D", progress: .9, trackAcrossGrades: true, stepFill: .3, marks: { next: .4 } });
+  assert.equal(meter.dataset.loss, "2", "a large drop flashes even without a miss flag");
+  // 次の工程へ: 縮む動きも赤い光も出さずに空から。
+  rank.update({ grade: "D", progress: .9, trackAcrossGrades: true, stepFill: 0, reset: true, marks: {} });
+  assert.equal(width(), 0);
+  assert.equal(meter.style["--rank-move-time"], "0ms");
+  assert.equal(meter.dataset.loss, "2");
+  // 工程の始めにミスが続くと、帯の左端を割った分が赤い借りとして伸びる。
+  rank.update({ grade: "D", progress: .8, trackAcrossGrades: true, stepFill: 0, debt: .12, marks: {} }, { miss: true });
+  assert.equal(meter.style["--rank-debt"], "12%");
+  assert.equal(meter.dataset.loss, "3");
+  assert.match(meter.getAttribute("aria-valuetext"), /マイナス12%/);
+  rank.update({ grade: "D", progress: .85, trackAcrossGrades: true, stepFill: .05, debt: 0, marks: {} });
+  assert.equal(meter.style["--rank-debt"], undefined);
+  assert.throws(() => rank.update({ grade: "D", progress: .5, stepFill: 1.2 }), { name: "RangeError" });
 });
 
 test("ascending and descending ranks replace a single short effect", async () => {

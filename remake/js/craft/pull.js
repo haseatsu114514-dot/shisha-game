@@ -715,13 +715,13 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     return { ...result, attackBand, attack, score };
   };
   let rankBonus = 0, rankProgress = null, rankScore = null, rankAt = 0;
-  const publishDrawRank = (progress, { pulse = true } = {}) => {
+  const publishDrawRank = (progress, { pulse = true, miss = false } = {}) => {
     if (mode.drift && !cs.careRound) return;
     const { score } = evaluatePull();
     rankProgress = progress; rankScore = score; rankAt = gameClock.now();
     const live = mode.drift ? { step: `care${cs.careRound}`, score, progress }
       : { step: "shisha", pull: { score, temp: T, pulls, rankBonus }, progress };
-    setBenchRankProgress(cs, live, { pulse });
+    setBenchRankProgress(cs, live, { pulse: pulse && !miss, miss });
   };
   // 熱管理は吸っていない間も温度が動く。最後の一口の評価のまま止めると、整え終えた瞬間に
   // ランクが跳ねるので、温度の評価が変わったら追いかける（#4567）。
@@ -867,7 +867,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         rankBonus = Math.min(1.1, rankBonus + (isRainbowTemperature(T, bands) ? .45 : nearRainbowSide(T, bands) ? .2 : 0));
       }
       // 提供できる口数で温度の評価を出し切る。以降の一口は温度と葉の傷みで評価が変わる。
-      publishDrawRank(Math.min(1, pulls / mode.min));
+      publishDrawRank(Math.min(1, pulls / mode.min), { miss: overdone });
     } finally {
       stopBubbles();
       setBenchDraw(cs, null);

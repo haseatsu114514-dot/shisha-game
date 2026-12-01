@@ -44,30 +44,76 @@ function readSnapshot(input) {
     }
     return resolved.href;
   };
+  // 工程中のゲージ（#4567）: その工程の帯の中の位置と、帯の中にあるランクの境目（next=次のランク、floor=今のランクの下限）。
+  const unit = (key, source) => {
+    const at = source?.[key] ?? null;
+    if (at !== null && (!Number.isFinite(at) || at < 0 || at > 1)) throw new RangeError(`Craft rank ${key} must be between 0 and 1`);
+    return at;
+  };
+  const stepFill = grade === null ? null : unit("stepFill", value);
+  const marks = stepFill === null ? { next: null, floor: null } : { next: unit("next", value.marks), floor: unit("floor", value.marks) };
+  const debt = stepFill === null ? 0 : unit("debt", value) ?? 0;
   return { grade, progress: grade === null ? null : grade === "SSS" ? 1 : progress, trackAcrossGrades: value.trackAcrossGrades === true,
-    label, wide: url("wide"), compact: url("compact") };
+    stepFill, debt, marks, reset: value.reset === true, label, wide: url("wide"), compact: url("compact") };
 }
 
-function pulseRankMeter(meter) {
+function pulseRankMeter(meter, kind = "gain") {
   if (document.hidden || document.body.classList.contains("reduce-shake")
     || globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  // 伸びた時は金に光り、ミスで減った時は赤く光って小さく揺れる（#4567）。
+  if (kind === "loss") {
+    meter.animate?.([
+      { filter: "brightness(1.4) drop-shadow(0 0 5px #ff5a4ddd)", transform: "translateX(-2px)" },
+      { transform: "translateX(2px)", offset: .3 },
+      { filter: "none", transform: "none" },
+    ], { duration: 340, easing: "ease-out" });
+    return;
+  }
   meter.animate?.([{ filter: "brightness(1.65) drop-shadow(0 0 4px #ffd184bb)" }, { filter: "none" }],
     { duration: 290, easing: "ease-out" });
 }
 
+const MARKS = ["next", "floor"];
+/** 帯の中のランクの境目の印。位置は --rank-next / --rank-floor、出すものは data-marks。debt は左端を割った分（--rank-debt）。 */
+function drawRankMarks(meter, marks = {}, debt = 0) {
+  const owed = debt > 0 ? `${Math.round(debt * 1000) / 10}%` : "";
+  if (meter.style.getPropertyValue("--rank-debt") !== owed) {
+    if (owed) meter.style.setProperty("--rank-debt", owed);
+    else meter.style.removeProperty("--rank-debt");
+  }
+  const shown = MARKS.filter(kind => Number.isFinite(marks[kind]));
+  for (const kind of MARKS) {
+    const at = shown.includes(kind) ? `${Math.round(marks[kind] * 1000) / 10}%` : "";
+    if (meter.style.getPropertyValue(`--rank-${kind}`) !== at) {
+      if (at) meter.style.setProperty(`--rank-${kind}`, at);
+      else meter.style.removeProperty(`--rank-${kind}`);
+    }
+  }
+  const tokens = shown.join(" ");
+  if ((meter.dataset.marks ?? "") !== tokens) {
+    if (tokens) meter.dataset.marks = tokens;
+    else delete meter.dataset.marks;
+  }
+}
+
 const mirroredMeters = new WeakMap();
-/** 縦画面と余白のランクへ、幅と一回分の光を写す。 */
+/** 縦画面と余白のランクへ、幅・境目の印と一回分の光を写す。 */
 export function mirrorCraftRankMeter(meter, source) {
   const width = source && !source.hidden ? source.firstElementChild.style.width : "";
   if (meter.hidden !== !width) meter.hidden = !width;
   const duration = source?.style.getPropertyValue("--rank-move-time") || "";
   if (meter.style.getPropertyValue("--rank-move-time") !== duration) meter.style.setProperty("--rank-move-time", duration);
   if (meter.firstElementChild.style.width !== width) meter.firstElementChild.style.width = width;
-  const gain = source?.dataset.gain;
+  const at = kind => source?.dataset.marks?.split(" ").includes(kind) ? parseFloat(source.style.getPropertyValue(`--rank-${kind}`)) / 100 : null;
+  const debt = width ? parseFloat(source.style.getPropertyValue("--rank-debt")) / 100 || 0 : 0;
+  drawRankMarks(meter, width ? { next: at("next"), floor: at("floor") } : {}, debt);
+  const gain = source?.dataset.gain, loss = source?.dataset.loss;
   const previous = mirroredMeters.get(meter);
-  if (previous && previous.source === source && previous.gain === gain) return;
-  mirroredMeters.set(meter, { source, gain });
-  if (width && gain && previous?.source === source) pulseRankMeter(meter);
+  if (previous && previous.source === source && previous.gain === gain && previous.loss === loss) return;
+  mirroredMeters.set(meter, { source, gain, loss });
+  if (!width || previous?.source !== source) return;
+  if (gain !== previous.gain) pulseRankMeter(meter);
+  if (loss !== previous.loss) pulseRankMeter(meter, "loss");
 }
 
 /**
@@ -83,7 +129,7 @@ export function buildCraftRank(initial = null) {
   const root = el("div.craft-rank", { role: "group", "aria-label": "制作ランク", dataset: { test: "craft-rank" } }, [
     el("span.craft-rank-caption", { text: "RANK", "aria-hidden": "true" }), full, compact, meter, status,
   ]);
-  let current = null, displayedWidth = 0, disposed = false, timer = null, generation = 0, gains = 0;
+  let current = null, displayedWidth = 0, disposed = false, timer = null, generation = 0, gains = 0, losses = 0;
   const stopMotion = () => { clearTimeout(timer); timer = null; delete root.dataset.change; };
   const motion = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
   const reduced = () => motion?.matches ?? false;
@@ -103,7 +149,8 @@ export function buildCraftRank(initial = null) {
     host.append(picture);
     picture.src = art;
   };
-  const update = (input, { animate = true, announce = true, pulse = false } = {}) => {
+  // miss は、その更新がミス（浅い穴・被弾・余分な吸いなど）による時。減った分を赤い光で見せる（#4567）。
+  const update = (input, { animate = true, announce = true, pulse = false, miss = false } = {}) => {
     if (disposed) return false;
     const next = readSnapshot(input); // 検証を終えてからDOMを変更する。
     const before = current;
@@ -126,28 +173,39 @@ export function buildCraftRank(initial = null) {
       meter.removeAttribute("aria-valuenow");
       meter.removeAttribute("aria-valuetext");
       meter.firstElementChild.style.width = "0%";
+      drawRankMarks(meter);
       displayedWidth = 0;
     } else {
       const index = CRAFT_GRADES.indexOf(next.grade);
-      // 制作中はランクをまたいでも帯が同じ方向へ動くようにする。
-      const fraction = next.trackAcrossGrades ? Math.min(1, (index + next.progress) / (CRAFT_GRADES.length - 1)) : next.progress;
-      const value = Math.round(fraction * 100);
+      const stepped = next.stepFill !== null;
+      // 工程中はその工程の帯を満たす（#4567）。帯の無い表示では、ランクをまたいでも帯が同じ方向へ動くようにする。
+      const fraction = stepped ? next.stepFill
+        : next.trackAcrossGrades ? Math.min(1, (index + next.progress) / (CRAFT_GRADES.length - 1)) : next.progress;
+      const value = Math.round((fraction - next.debt) * 100);
       meter.setAttribute("aria-valuenow", String(value));
       const nextGrade = CRAFT_GRADES[index + 1];
-      const position = next.trackAcrossGrades ? `ランク ${next.grade}` : `ランク内 ${value}%`;
-      meter.setAttribute("aria-valuetext", nextGrade ? `${position}、次は${nextGrade}` : "最高ランク");
+      const position = stepped ? `この工程 ${value < 0 ? `マイナス${-value}` : value}%、ランク ${next.grade}` : next.trackAcrossGrades ? `ランク ${next.grade}` : `ランク内 ${value}%`;
+      meter.setAttribute("aria-valuetext", nextGrade ? `${position}、次は${nextGrade}` : stepped ? `${position}、最高ランク` : "最高ランク");
+      drawRankMarks(meter, next.marks, next.debt);
       const fill = meter.firstElementChild;
       const width = fraction * 100;
-      const delta = width - displayedWidth;
+      // 増減は「借り」も含めた位置で見る（左端を割った後のミスも減りとして光らせる）。
+      const signed = width - next.debt * 100;
+      const delta = signed - displayedWidth;
       if (delta) {
-        // 小さな加点は刻み、炭一個ぶんなどの大きな加点は勢いを付けて伸びる。
-        const duration = delta > 0 ? Math.min(680, 130 + 58 * delta) : 190;
+        // 小さな加点は刻み、炭一個ぶんなどの大きな加点は勢いを付けて伸びる。次の工程へ移った時は縮む動きを見せずに戻す。
+        const duration = delta > 0 ? Math.min(680, 130 + 58 * delta) : next.reset ? 0 : 190;
         meter.style.setProperty("--rank-move-time", `${Math.round(duration)}ms`);
         fill.style.width = `${width}%`;
-        displayedWidth = width;
+        displayedWidth = signed;
         if (pulse && delta > 0) {
           meter.dataset.gain = String(++gains);
           pulseRankMeter(meter);
+        }
+        // ミスで減った時と、帯の5%以上まとめて減った時は赤く光らせる。手際の秒のような小さな減りは光らせない。
+        if (stepped && !next.reset && (miss ? delta < 0 : delta <= -5)) {
+          meter.dataset.loss = String(++losses);
+          pulseRankMeter(meter, "loss");
         }
       }
     }
