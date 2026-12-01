@@ -125,4 +125,27 @@ test('every listed dot asset exists', () => {
   }
 });
 
+// 路地裏シネマ（#4484・BGU11）: ドット絵の客席はスクリーンを切り抜いた絵で、上映中の場面をスクリーンへ重ねて流す
+const art = await import('../js/core/scene-art.js');
+test('dot cinema shows the film scenes on the cut-out screen', () => {
+  assert.equal(art.cinemaFilm('img/backgrounds/dot/bg_rojiura_cinema.webp'), 'shark');
+  assert.equal(art.cinemaFilm('img/backgrounds/dot/bg_rojiura_cinema_space.webp'), 'space');
+  assert.equal(art.cinemaFilm('img/backgrounds/dot/bg_rojiura_cinema_detective.webp?v=2'), 'detective');
+  assert.equal(art.cinemaFilm('img/backgrounds/bg_rojiura_cinema_space.webp'), null, 'the painted art already shows the film');
+  assert.equal(art.cinemaFilm('img/backgrounds/dot/bg_rojiura_cinema_unknown.webp'), null);
+  assert.equal(art.cinemaFilm('img/backgrounds/dot/bg_tonari_inside_day.webp'), null);
+  for (const name of ['bg_rojiura_cinema', 'bg_rojiura_cinema_space', 'bg_rojiura_cinema_monster', 'bg_rojiura_cinema_detective']) {
+    assert.ok(dot.DOT_BACKGROUNDS.has(`${name}.png`), name);
+  }
+  data.useManifest({ backgrounds: [], webp: [], sceneProps: [] });
+  const urls = art.sceneArtUrls('img/backgrounds/dot/bg_rojiura_cinema_monster.webp');
+  const scenes = urls.filter(url => /cinema\/screens\/monster_\d\.webp$/.test(url));
+  assert.equal(scenes.length, art.CINEMA_FILMS.monster, 'the scenes are preloaded with the room');
+  for (const [film, count] of Object.entries(art.CINEMA_FILMS)) for (let n = 1; n <= count; n++) {
+    assert.ok(existsSync(new URL(`img/cinema/screens/${film}_${n}.webp`, root)), `${film}_${n}`);
+  }
+  const { x, y, width, height } = art.CINEMA_SCREEN;
+  assert.ok(x >= 0 && y >= 0 && x + width <= 1280 && y + height <= 720, 'the screen sits inside the 1280×720 room');
+});
+
 console.log(`${passed} dot-art tests passed`);
