@@ -109,7 +109,7 @@ assert.equal(active, 0);
 assert.equal(progress.length, 40);
 assert.equal(all.DB.loverEventsLoaded, false);
 assert.equal(all.DB.dialogues.samechan_cinema_introduction, undefined);
-assert.equal(all.DB.dialogues.cinema_first_screening, undefined);
+assert.equal(all.DB.dialogues.cinema_ch2_shark, undefined);
 assert.equal(progress.at(-1), 1);
 assert(progress.every((p, i) => p > (progress[i - 1] || 0)));
 // LIMEは単一の正本から、ファイル順・IDを保って一度だけ読み込む。
@@ -211,7 +211,7 @@ assert(all.DB.dialogues.hiyori_meeting);
 assert(all.DB.dialogues.hiyori_preview_gap.lines[0].inner);
 assert.equal(all.loadDeferredDialogues(), deferred);
 assert.equal(requests.length, 41);
-assert.equal(all.DB.dialogues.cinema_first_screening, undefined);
+assert.equal(all.DB.dialogues.cinema_ch2_shark, undefined);
 assert.equal(all.DB.dialogues.tournament_craft_packed_intro, undefined);
 
 // 専用ローダも同じ Promise を共有し、必要な入口で完了を待てる。
@@ -224,7 +224,7 @@ assert.equal(requests.length, 43);
 assert(requests.includes("../data/dialogue/cinema.json"));
 assert(requests.includes("../data/dialogue/tournament_craft.json"));
 assert(all.DB.dialogues.samechan_cinema_introduction);
-assert(all.DB.dialogues.cinema_first_screening);
+assert(all.DB.dialogues.cinema_ch2_shark);
 assert.equal(all.DB.dialogues.tournament_craft_packed_intro.lines[0].speaker, "pakki");
 assert(all.DB.dialogues.tournament_craft_care_recovered.lines[0].text);
 assert.equal(all.loadCinemaDialogue(), cinema);
@@ -232,7 +232,7 @@ assert.equal(all.loadTournamentCraftDialogue(), tournament);
 assert.equal(requests.length, 43);
 
 for (const [file, method, dialogue] of [
-  ["cinema", "loadCinemaDialogue", "cinema_first_screening"],
+  ["cinema", "loadCinemaDialogue", "cinema_ch2_shark"],
   ["tournament_craft", "loadTournamentCraftDialogue", "tournament_craft_packed_intro"],
   ["confession", "loadConfessionDialogue", "confession_mashiro"],
   ["lover_events", "loadLoverEvents", "lover_mashiro_lv1"],

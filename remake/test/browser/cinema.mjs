@@ -133,7 +133,7 @@ await suite("cinema", async check => {
       await page.locator("#vn.active").waitFor();
       await page.waitForFunction(() => [...document.querySelectorAll("#bg .bg-img")]
         .some(node => node.style.backgroundImage.includes("bg_rojiura_cinema")));
-      await page.waitForFunction(() => document.querySelector("#vn .vn-text")?.textContent.includes("座った。")
+      await page.waitForFunction(() => document.querySelector("#vn .vn-text")?.textContent.includes("座った")
         && Number(getComputedStyle(document.querySelector("#vn .vn-box")).opacity) >= 0.99);
       await assertFits(page, "#vn .vn-controls button");
       await capture(page, mode + "-screening");
@@ -200,7 +200,7 @@ await suite("cinema", async check => {
       assert(!interrupted.after.flags._samechan_cinema_introduced);
       assert.equal(interrupted.after.money, interrupted.before.money);
       assert.equal(interrupted.after.flags._samechan_visit.complete, false);
-      await page.route("**/img/backgrounds/bg_rojiura_cinema.webp", route => route.fulfill({
+      await page.route("**/img/backgrounds/bg_rojiura_cinema_lobby.webp", route => route.fulfill({
         status: 200, contentType: "image/webp", body: "invalid-image-fixture",
       }));
       const missing = await page.evaluate(async () => {
@@ -214,23 +214,23 @@ await suite("cinema", async check => {
 
     await check(`${mode}-matching-film-backgrounds`, async page => {
       await setup(page, { introduced: true });
-      for (const [genre, id] of [
-        ["space", "cinema_cardboard_planet"], ["monster", "cinema_rubber_monster"],
-        ["detective", "cinema_detective_shadow"],
+      for (const [index, shot] of [
+        [1, "bg_rojiura_cinema_ch2_kungfu_1.webp"],
+        [2, "bg_rojiura_cinema_ch2_mascot_1.webp"],
       ]) {
-        await page.evaluate(async id => {
-          const { CINEMA } = await import("./js/core/cinema-discovery.js");
+        await page.evaluate(async index => {
           const s = C.core.state; s.day++; s.slot = 1;
-          s.spotVisits = { rojiura_cinema: CINEMA.pool.indexOf(id) + 1 };
+          s.visitedDay = {}; delete s.flags._cinema_visit;
           C.vn.vnTest.turbo = false;
+          C.vn.vnTest.choose = () => index;
           C.abort = new AbortController(); C.before = C.snapshot();
           C.screening = C.cinema.visitCinema({ signal: C.abort.signal });
-        }, id);
+        }, index);
         await page.locator("#vn.active").waitFor();
-        await page.waitForFunction(genre => [...document.querySelectorAll("#bg .bg-img")].some(node =>
-          node.style.backgroundImage.includes(`bg_rojiura_cinema_${genre}.webp`) && !node.dataset.tint), genre);
+        await page.waitForFunction(shot => [...document.querySelectorAll("#bg .bg-img")].some(node =>
+          node.style.backgroundImage.includes(shot) && !node.dataset.tint), shot);
         await page.waitForFunction(() => document.querySelector("#vn .vn-next.show"));
-        await capture(page, `${mode}-${genre}-screening`);
+        await capture(page, `${mode}-${shot.replace(".webp", "")}-screening`);
         const result = await page.evaluate(async () => {
           C.abort.abort(); return { used: await C.screening, before: C.before, after: C.snapshot() };
         });
