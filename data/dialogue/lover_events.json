@@ -1416,14 +1416,19 @@
     {
       "dialogue_id": "lover_rio_lv2_b",
       "metadata": {
-        "bg": "res://assets/backgrounds/bg_smoke_lab.png",
+        "bg": "res://assets/backgrounds/bg_fookah_showroom.png",
         "private_scene": true
       },
       "lines": [
         {
           "speaker": "",
           "face": "",
-          "text": "夜十時の研究室。凛想さんは、論文から目を離さずに、ぼそぼそと喋っていた。"
+          "text": "夜十時の、二階のショールーム。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "凛想さんは、本国への報告書から目を離さずに、ぼそぼそと喋っていた。"
         },
         {
           "speaker": "rio",
@@ -1468,17 +1473,17 @@
         {
           "speaker": "",
           "face": "",
-          "text": "一行どころか、次の瞬間には、すう、と寝息が聞こえた。頬に、付箋が一枚貼りついている。"
+          "text": "一行どころか、次の瞬間には、すう、と寝息が聞こえた。眼鏡が、鼻の先までずり落ちている。"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "付箋、取りますね"
+          "text": "眼鏡、外しますね"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "淹れたてのコーヒーを机の端に置いて、付箋に指を伸ばす。ぱち、と凛想さんの目が開いた。"
+          "text": "淹れたてのコーヒーを机の端に置いて、眼鏡のつるに指を伸ばす。ぱち、と凛想さんの目が開いた。"
         },
         {
           "speaker": "rio",
@@ -1503,7 +1508,7 @@
         {
           "speaker": "rio",
           "face": "smug",
-          "text": "……記録しておく。研究者の寝息は、被験者の個人情報に入る"
+          "text": "……記録しておく。担当者の寝息は、社外秘"
         },
         {
           "speaker": "rio",
@@ -2977,7 +2982,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "真夏の午後。屋根裏は、扇風機ががんばっても、むわっと暑かった。"
+          "text": "昼下がり。屋根裏に、香ばしい匂いがこもっていた。窓を開けても、むわっと暑い。"
         },
         {
           "speaker": "",
@@ -2997,7 +3002,7 @@
         {
           "speaker": "hajime",
           "face": "surprise",
-          "text": "ましろちゃん、その、薄着ですね"
+          "text": "ましろちゃん、その、薄着だね"
         },
         {
           "type": "show_cg",
@@ -3007,7 +3012,12 @@
         {
           "speaker": "mashiro",
           "face": "normal",
-          "text": "屋根裏はねぇ、夏はサウナなんだよぉ。僕、これがいちばん涼しい服なんだぁ"
+          "text": "ほうじ茶をねぇ、焙じてたのぉ。屋根裏で火を使うと、サウナになるんだよぉ"
+        },
+        {
+          "speaker": "mashiro",
+          "face": "normal",
+          "text": "僕、これがいちばん涼しい服なんだぁ"
         },
         {
           "speaker": "",
@@ -3027,7 +3037,7 @@
         {
           "speaker": "hajime",
           "face": "surprise",
-          "text": "すみません、見てないです"
+          "text": "ごめん、見てない"
         },
         {
           "speaker": "mashiro",
@@ -3037,7 +3047,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "……白くて、びっくりしました"
+          "text": "……白くて、びっくりした"
         },
         {
           "speaker": "mashiro",
@@ -3062,7 +3072,7 @@
         {
           "speaker": "hajime",
           "face": "surprise",
-          "text": "暑いからです"
+          "text": "暑いからだよ"
         },
         {
           "speaker": "mashiro",
@@ -3979,7 +3989,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "湯上がり着の襟から、肩とうなじがのぞいている。"
+          "text": "館内着の襟から、うなじと鎖骨がのぞいている。"
         },
         {
           "speaker": "",
@@ -4019,7 +4029,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "首にかけたタオルを直した拍子に、湯上がり着の合わせが、ふわりと開きかけた。"
+          "text": "首にかけたタオルを直した拍子に、館内着の合わせが、ふわりと開きかけた。"
         },
         {
           "speaker": "",
@@ -4773,7 +4783,7 @@
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "……もう、決まってます。似合ってます。サメ柄、かわいいです"
+          "text": "……もう、決まってます。似合ってます。すごく、かわいいです"
         },
         {
           "speaker": "samechan",
