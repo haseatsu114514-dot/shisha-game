@@ -165,7 +165,7 @@ await suite("shisha-diagram", async check => {
     assert.equal(await stepOf(page), "smoke", "step still advances when motion is reduced");
   }, { reducedMotion: "reduce" });
 
-  // 部位名（炭・フレーバー・ステム・水・ホース）はホワイトボードの絵に書き、読み上げ用にも残す
+  // 部位名（ロートスHMD・炭・ハガル・ステム・ディフューザー・水・ホース）はホワイトボードの絵に書き、読み上げ用にも残す
   await check("part-labels", async page => {
     await selectScene(page);
     await advanceTo(page, stepText.show);
@@ -184,7 +184,7 @@ await suite("shisha-diagram", async check => {
           && photo.top >= art.top - 1 && photo.bottom <= art.bottom + 1,
       };
     });
-    for (const label of ["炭", "フレーバー", "ステム", "水", "ホース"]) {
+    for (const label of ["ロートスHMD", "炭", "ハガル", "ステム", "ディフューザー", "水", "ホース"]) {
       assert(info.tags.includes(label), `part label present: ${label}`);
       assert(info.alt.includes(label), `part name in alt/aria: ${label}`);
     }
