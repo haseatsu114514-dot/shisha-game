@@ -211,28 +211,22 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
 @keyframes loading-ready-proceed { 0% { opacity: .4; box-shadow: 0 0 0 0 #f0c27a00, 0 0 0 #f0b45c00; } 35% { opacity: 1; box-shadow: 0 0 0 .3em #f0c27a59, 0 0 1.4em #f0b45cb3; } }
 
 /* 準備完了のあと長く押されない時の案内（2026-12-01 オーナー「完了した後に数十秒あまりにも次へみたいなのタップしないと
-   矢印とかとボタン押してねってアナウンス出るようにしたい」）。core/loading.js が 20秒押されないと .is-idle と .loading-nudge を足す。
-   案内は「進む」の札の真上（札の中心に合わせて JS が left・bottom を置く）に、吹き出しと下向きに弾む矢印。触れても素通し（押すのは画面のどこでもよい）。
-   並び・大きさは動かさない: バーと「準備完了」は見えなくして（場所は残す）、その場所を案内に譲る。札は光の輪を広げ続ける。
-   横画面の札は琥珀、縦画面（煙の舞台）の札はピンクなので、案内も同じ色にそろえる。 */
-.loading-nudge { position: absolute; z-index: 5; display: grid; justify-items: center; gap: calc(2 * var(--loading-unit)); padding-bottom: calc(3 * var(--loading-unit));
+   矢印とかとボタン押してねってアナウンス出るようにしたい」→ 同日「タップで進むって書いてあるし矢印が動くだけでいいかも　触られてなかったら」）。
+   core/loading.js が 20秒押されないと .is-idle と .loading-nudge を足す。「進む」の札の真上（札の中心に合わせて JS が left・bottom を置く）で、
+   札を指す下向きの矢印が弾むだけ。文の案内・札の光の輪は出さない。触れても素通し（押すのは画面のどこでもよい）で、並び・大きさは動かさない。
+   矢印は札のすぐ上の「準備完了」の行に重なるので、その間だけ「準備完了」を見えなくして（場所は残す）行を矢印に譲る。バーはそのまま。
+   横画面の札は琥珀、縦画面（煙の舞台）の札はピンクなので、矢印も同じ色にそろえる。 */
+.loading-nudge { position: absolute; z-index: 5; display: grid; justify-items: center; padding-bottom: calc(3 * var(--loading-unit));
   transform: translateX(-50%); pointer-events: none; --nudge: #f2b04a; --nudge-glow: #f0b45c;
   animation: loading-nudge-in .5s cubic-bezier(.2, .9, .3, 1.25) both; }
-.loading-nudge-text { margin: 0; padding: .5em 1.2em; border-radius: 999px; background: #fffaf0; color: #3a2108; white-space: nowrap;
-  font-size: calc(15 * var(--loading-unit)); font-weight: 800; letter-spacing: .06em; line-height: 1.3;
-  box-shadow: 0 0 0 2px var(--nudge), 0 0 18px color-mix(in srgb, var(--nudge-glow) 55%, transparent), 0 6px 14px #0009; }
 .loading-nudge-arrow { width: calc(36 * var(--loading-unit)); height: calc(36 * var(--loading-unit)); fill: none; stroke: var(--nudge); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round;
   filter: drop-shadow(0 0 5px var(--nudge-glow)); animation: loading-nudge-bounce .9s ease-in-out infinite; }
 .loading-nudge-arrow path:first-child { opacity: .55; }
-:is(.loading-gate, .boot-gate).is-idle :is(.loading-gauge, .loading-status) { opacity: 0; transition: opacity .3s ease; }
-:is(.loading-gate, .boot-gate).is-idle .loading-proceed { position: relative; }
-:is(.loading-gate, .boot-gate).is-idle .loading-proceed::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
-  animation: loading-nudge-ring 1.5s ease-out infinite; }
+:is(.loading-gate, .boot-gate).is-idle .loading-status { opacity: 0; transition: opacity .3s ease; }
 @keyframes loading-nudge-in { from { opacity: 0; transform: translate(-50%, 12px) scale(.88); } }
 @keyframes loading-nudge-bounce { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(6px); } }
-@keyframes loading-nudge-ring { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--loading-ring, #f0b45c) 85%, transparent); } to { box-shadow: 0 0 0 16px transparent; } }
 @media (prefers-reduced-motion: reduce) {
-  .loading-nudge, .loading-nudge-arrow, :is(.loading-gate, .boot-gate).is-idle .loading-proceed::before { animation: none; }
+  .loading-nudge, .loading-nudge-arrow { animation: none; }
 }
 
 /* Fixed 1280×720 stage: leave 20 reference pixels on each side of the sheet. Keep the enlarged
@@ -292,11 +286,9 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
   :is(.loading-gate, .boot-gate).is-ready .loading-proceed { color: #451531; border-color: #ffd7ec; background: linear-gradient(180deg, #ffe0f1 0%, #ffadd9 55%, #ff8fc7 100%);
     box-shadow: 0 0 0 1.5px #ff9bd28c, 0 0 24px #ff9bd266, 0 6px 14px #0008; animation: loading-ready-proceed .9s ease-out, loading-vt-proceed 1.8s ease-in-out .9s infinite; }
   :is(.loading-gate, .boot-gate).is-ready .loading-proceed::after { content: none; }
-  /* 長く押されない時の案内（上の .loading-nudge）を、縦画面の札と同じピンクに。字は札と同じ大きさの目安 */
-  .loading-nudge { --nudge: #ff8fc7; --nudge-glow: #ff9bd2; gap: 2px; padding-bottom: 4px; }
-  .loading-nudge-text { color: #451531; background: #fff5fb; font-size: clamp(14px, 4.2cqw, 18px); }
+  /* 長く押されない時の矢印（上の .loading-nudge）を、縦画面の札と同じピンクに */
+  .loading-nudge { --nudge: #ff8fc7; --nudge-glow: #ff9bd2; padding-bottom: 4px; }
   .loading-nudge-arrow { width: 34px; height: 34px; }
-  :is(.loading-gate, .boot-gate).is-idle { --loading-ring: #ff9bd2; }
 }
 @keyframes loading-vt-proceed { 0%, 100% { opacity: .95; filter: brightness(1); } 50% { opacity: 1; filter: brightness(1.1); box-shadow: 0 0 0 1.5px #ff9bd2bf, 0 0 34px #ff9bd299, 0 6px 14px #0008; } }
 

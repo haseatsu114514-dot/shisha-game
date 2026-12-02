@@ -19,8 +19,9 @@ const COMIC_ART_TIMEOUT_MS = 4000, REQUIRED_ART_TIMEOUT_MS = 15000;
 const LOADING_COMICS_MODE_KEY = "suien_loading_comics";
 // The next comic's art is fetched this long after a gate closes, behind the scene that just opened.
 const WARM_DELAY_MS = 1500;
-// 準備完了のあと、これだけ押されないと「進む」の札を指す矢印と案内を出す（2026-12-01 オーナー
-// 「完了した後に数十秒あまりにも次へみたいなのタップしないと矢印とかとボタン押してねってアナウンス出るようにしたい」）。
+// 準備完了のあと、これだけ押されないと「進む」の札を指す矢印を動かす（2026-12-01 オーナー
+// 「完了した後に数十秒あまりにも次へみたいなのタップしないと矢印とかとボタン押してねってアナウンス出るようにしたい」
+// → 同日「タップで進むって書いてあるし矢印が動くだけでいいかも　触られてなかったら」で、文の案内はやめて矢印だけにした）。
 const IDLE_HINT_MS = 20000;
 
 function loadingComicsMode() {
@@ -240,8 +241,8 @@ export async function withLoading(prepare, {
   const card = el("div.loading-card", [content]);
   overlay.append(logo, card, gauge, status, proceed);
   let settled = false, comicShown = false, comicShownAt = 0, maxProgress = 0, guardTimer = null, creepFrame = 0, awaitingProceed = false, resolveProceed;
-  // 長く押されない時の案内: 「進む」の札の真上に、下向きの矢印と「ボタンを押して進んでね」。押すのは今までどおり画面のどこでもよい
-  // （案内は触れても素通しで、並び・大きさは動かさない）。札の位置は画面ごとに違うので、出す時に測って置く。
+  // 長く押されない時の案内: 「進む」の札の真上で、札を指す下向きの矢印が弾む（札に「タップで進む」と書いてあるので文は足さない）。
+  // 押すのは今までどおり画面のどこでもよい（矢印は触れても素通しで、並び・大きさは動かさない）。札の位置は画面ごとに違うので、出す時に測って置く。
   let idleTimer = null, nudge = null;
   const placeNudge = () => {
     if (!nudge) return;
@@ -258,7 +259,7 @@ export async function withLoading(prepare, {
       const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
       path.setAttribute("d", d); arrow.append(path);
     }
-    nudge = el("div.loading-nudge", { role: "status" }, [el("p.loading-nudge-text", { text: "ボタンを押して進んでね" }), arrow]);
+    nudge = el("div.loading-nudge", { "aria-hidden": "true" }, [arrow]);
     overlay.append(nudge);
     placeNudge();
     overlay.classList.add("is-idle");
