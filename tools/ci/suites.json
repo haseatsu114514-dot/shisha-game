@@ -787,7 +787,7 @@
       "kind": "browser",
       "weight": 1,
       "timeout": 5,
-      "paths": ["remake/test/browser/rokuro_workshop.mjs", "remake/js/core/rokuro.js", "remake/js/minigames/rokuro.js", "remake/js/daily/rokuro-workshop.js", "remake/previews/rokuro/**", "data/dialogue/ch3_kumogama.json", "data/equipment.json", "remake/js/chapters/ch3-tokyo-daily.js", "remake/js/chapters/ch3.js", "remake/js/chapters/ch5-tokyo.js", "remake/js/craft/temperature-model.js", "remake/js/craft/conditions.js", "remake/js/craft/thermometer.js"],
+      "paths": ["remake/test/browser/rokuro_workshop.mjs", "remake/js/core/rokuro.js", "remake/js/minigames/rokuro.js", "remake/js/daily/rokuro-workshop.js", "remake/previews/rokuro/**", "data/dialogue/ch3_kumogama.json", "data/equipment.json", "remake/js/chapters/ch3-tokyo-daily.js", "remake/js/chapters/ch5-tokyo.js", "remake/js/craft/temperature-model.js", "remake/js/craft/conditions.js", "remake/js/craft/thermometer.js"],
       "run": ["node remake/test/browser/rokuro_workshop.mjs"]
     },
     {
