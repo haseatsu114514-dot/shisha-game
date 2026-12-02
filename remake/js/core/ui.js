@@ -16,7 +16,7 @@ import { syncShopHaze } from "./shop-haze.js";
 import { createSceneCurtain, nightToMorning, isCovering, takeSceneArrival, takeParkedCover, smokeArt, smokeIn, smokeOut, dateTypeReady, plainDateType } from "./transitions.js";
 import { mountMotion } from "./motion-frame.js";
 import { allStoreLogoUrls } from "./store-logos.js";
-import { chapterTitleArt } from "./chapter-title-art.js";
+import { chapterTitleArt, CHAPTER_TITLE_ART } from "./chapter-title-art.js";
 import { uiThemeFrame } from "./ui-theme.js";
 import { withLoadingNotice, LOADING_NOTICE_DELAY_MS } from "./module-loading.js";
 import { withLoading, comicLoadingRequired, useSceneLoadingComics } from "./loading.js";
@@ -974,9 +974,12 @@ export async function chapterTitle({ no, name, read, sub }) {
     ]);
     const card = el("div.chapter-card.static-title", { dataset: { chapter: no, art: "text" } }, [copy]);
     let hold = 3200;
+    // 縦画面のタイトルコール（looks/vertical/cover.js）は縦画面用の正方形の絵を使うので、それも読み終えてから始める。
+    // 絵が開く瞬間と効果音（SE.chapterCall の「ドン」）を合わせるため（2026-12-01）。読めなくても章は進める。
+    const square = document.documentElement.dataset.vt === "on" ? CHAPTER_TITLE_ART.find(entry => entry.no === no)?.square : null;
     // 画像が準備できるまでは本編の上に空白のカードを出さない。
     // 失敗・タイムアウト時は既存の文字表示で章進行を続ける。
-    if (art && await imageReady(art, 15000)) {
+    if (art && (await Promise.all([imageReady(art, 15000), square ? imageReady(square, 15000) : true]))[0]) {
       copy.hidden = true; // 章名は採用画像に含まれているため重ねて描かない。
       // 出現は共通の .ct-reveal（css/motions/chapter-title.css）。画像は動かさず、もやが晴れて現れる。
       card.classList.add("illustrated", "ct-reveal");
@@ -993,7 +996,7 @@ export async function chapterTitle({ no, name, read, sub }) {
     // 単一rAFだけでは追加とshowが同じ初回描画にまとまり、画像が突然現れる。
     // 透明な初期スタイルを確定してから既存のopacityトランジションを開始する。
     void card.offsetWidth;
-    SE.jingle();
+    SE.chapterCall();
     await nextFrame();
     card.classList.add("show");
     await sleep(hold);

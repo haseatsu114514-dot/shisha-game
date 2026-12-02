@@ -9,6 +9,8 @@ import { on } from "../core/bus.js";
 export const CH1_TITLE_TIMING = Object.freeze({
   duration: 4800, initial: 60, interval: 300, personFade: 640,
   titleStart: 2420, titleFade: 680, fullAt: 3100, hold: 1700, imageTimeout: 15000,
+  // 終わる少し前に data-leaving を付け、縦画面のタイトルコール（looks/vertical/cover.js）が煙に溶けるように消える（2026-12-01）
+  leave: 800,
 });
 const title = CHAPTER_TITLE_ART.find(entry => entry.chapter === 1);
 let active = null;
@@ -25,13 +27,20 @@ export function playCh1Title({ signal } = {}) {
     style: { position: "absolute", inset: "0", pointerEvents: "auto" },
     onpointerdown: swallow, onpointerup: swallow, onclick: swallow });
   const image = new Image(), media = matchMedia("(prefers-reduced-motion: reduce)");
-  let phase = "loading", timer = 0, imageTimer = 0, endAt = 0;
+  // 縦画面は縦画面用の正方形の絵を出すので、それも読み終えてから始める（絵が開く瞬間と効果音を合わせる。読めなくても進める）
+  const square = document.documentElement.dataset.vt === "on" && title.square ? new Image() : null;
+  const squareReady = square ? new Promise(resolve => {
+    square.onload = () => (square.decode ? square.decode() : Promise.resolve()).then(resolve, resolve);
+    square.onerror = resolve;
+    square.src = title.square;
+  }) : Promise.resolve();
+  let phase = "loading", timer = 0, leaveTimer = 0, imageTimer = 0, endAt = 0;
   let removeState = () => {}, observer;
   return new Promise(resolve => {
     const finish = (cancelled = false) => {
       if (phase === "done") return;
       const art = shield.dataset.art || "none";
-      phase = "done"; clearTimeout(timer); clearTimeout(imageTimer);
+      phase = "done"; clearTimeout(timer); clearTimeout(leaveTimer); clearTimeout(imageTimer);
       image.onload = image.onerror = null;
       observer?.disconnect(); removeState();
       window.removeEventListener("keydown", blockKey, true);
@@ -48,8 +57,9 @@ export function playCh1Title({ signal } = {}) {
     const task = { cancel }; active = task;
     const isCurrent = () => state === owner && shield.isConnected && !signal?.aborted;
     const scheduleEnd = ms => {
-      clearTimeout(timer); endAt = performance.now() + ms;
+      clearTimeout(timer); clearTimeout(leaveTimer); endAt = performance.now() + ms;
       timer = setTimeout(() => finish(!isCurrent()), ms);
+      leaveTimer = setTimeout(() => { shield.dataset.leaving = "true"; }, Math.max(0, ms - CH1_TITLE_TIMING.leave));
     };
     const reduce = () => {
       if (phase !== "playing" || !media.matches) return;
@@ -95,7 +105,7 @@ export function playCh1Title({ signal } = {}) {
     imageTimer = setTimeout(() => begin(false), CH1_TITLE_TIMING.imageTimeout);
     image.onload = () => {
       (image.decode ? image.decode() : Promise.resolve()).then(
-        () => begin(image.naturalWidth === 1280 && image.naturalHeight === 720), () => begin(false));
+        () => squareReady.then(() => begin(image.naturalWidth === 1280 && image.naturalHeight === 720)), () => begin(false));
     };
     image.onerror = () => begin(false);
     image.src = title.url;
