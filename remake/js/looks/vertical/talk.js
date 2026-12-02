@@ -37,6 +37,9 @@ export function advanceVn() {
 }
 
 const liveChoices = () => [...document.querySelectorAll("#vn .vn-choices.show > .vn-choice")];
+// 映画館のポスター棚（vn/poster-swipe.js）。縦画面の間は上の絵へ移し、送り・決定は本物の棚のまま使う。
+const liveShelf = () => document.querySelector("#vn .vn-choices.posters.show > .vn-poster-swipe");
+const shelfArrow = (dir) => document.querySelector(`.vt-pic > .vn-poster-swipe .vn-poster-arrow.${dir}`);
 const usable = (button) => button && button.getAttribute("aria-disabled") !== "true" && !button.disabled;
 
 export function createTalkScene(frame) {
@@ -272,6 +275,12 @@ export function createTalkScene(frame) {
     glass.dataset.kind = kind;
     next.hidden = !box.querySelector(".vn-next")?.classList.contains("show");
 
+    // ポスター棚は上の絵へ。決めた後は本編が外す（engine.js dropPosterShelf）。
+    const shelf = liveShelf();
+    if (shelf) frame.picture.append(shelf);
+    const posters = !!frame.picture.querySelector(":scope > .vn-poster-swipe");
+    frame.root.dataset.posters = String(posters); // 選ぶ間はテロップと返事の札を隠す（css/vn/poster-swipe.css）
+
     // 返事
     const list = liveChoices();
     const ask = list.length ? document.querySelector("#vn .vn-choices.show")?.dataset.prompt || "" : "";
@@ -312,7 +321,7 @@ export function createTalkScene(frame) {
       { id: "vn-config", icon: "gear", label: "設定" },
     ].filter((item) => control(item.id)));
     frame.setPad(choosing
-      ? { dirs: list.length > 1 ? ["up", "down"] : [], a: { face: "ok", disabled: !usable(list[pick]) } }
+      ? { dirs: posters ? ["left", "right"] : list.length > 1 ? ["up", "down"] : [], a: { face: "ok", disabled: !usable(list[pick]) } }
       : { dirs: [], a: { face: "next" } });
 
     // 中継の光・帯は liveFrame の実物を使う。連続する会話での更新・撤去は本編が行う。
@@ -353,15 +362,23 @@ export function createTalkScene(frame) {
       if (back) vn.prepend(back);
       if (front) vn.append(front);
       frame.picture.classList.remove("vt-live-hidden");
+      // 選んでいる途中で横画面へ戻ったら、棚を本編の選択欄へ返す。
+      const shelf = frame.picture.querySelector(":scope > .vn-poster-swipe");
+      const home = document.querySelector("#vn .vn-choices.posters.show");
+      if (shelf) { if (home) home.prepend(shelf); else shelf.remove(); }
       actors.replaceChildren();
       cg.hidden = true; delete cg.dataset.url;
       diagram.replaceChildren(); diagram.hidden = true; diagramSig = "";
       cutin.replaceChildren(); cutin.hidden = true; cutinSig = "";
       frame.root.dataset.choosing = "false";
+      delete frame.root.dataset.posters;
     },
     sync, syncText,
     relayout() { layoutActors(true); cutinSig = ""; syncCutin(); diagramSig = ""; syncDiagram(); },
-    dir(dir) { if (dir === "up") move(-1); else if (dir === "down") move(1); },
+    dir(dir) {
+      if (dir === "left" || dir === "right") { shelfArrow(dir === "left" ? "prev" : "next")?.click(); sync(); return; }
+      if (dir === "up") move(-1); else if (dir === "down") move(1);
+    },
     a() {
       const list = liveChoices();
       if (list.length) { if (usable(list[pick])) list[pick].click(); return; }

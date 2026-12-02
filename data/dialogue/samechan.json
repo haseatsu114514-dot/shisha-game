@@ -1488,7 +1488,7 @@
       "metadata": {
         "bg": "res://assets/backgrounds/bg_shishark.png",
         "min_chapter": 2,
-        "setting": "路地裏シネマを一度でも観た後の次の来店で一度だけ。最初の上映は必ずサメ映画（cinema_first_screening）。",
+        "setting": "路地裏シネマを一度でも観た後の次の来店で一度だけ。空飛ぶホホジロを観ていればその感想、未見なら次に勧める。",
         "bgm": "sweets_or_sweets",
         "bgm_on_speaker": "samechan"
       },
@@ -1504,35 +1504,11 @@
           "text": "はじめ、はじめ。路地裏シネマには、もう行ったかの？"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "観ました。サメが港の上を飛ぶやつです"
-        },
-        {
-          "speaker": "samechan",
-          "face": "excited",
-          "text": "おお、あれか！ で、どうじゃった？"
-        },
-        {
-          "speaker": "hajime",
-          "face": "smile",
-          "text": "吊り糸まで見えてたのに、最後は肘掛けを握って応援してました"
-        },
-        {
-          "speaker": "samechan",
-          "face": "smile",
-          "text": "そうじゃろう！ 糸が見えてなお本気で応援させる。あれは、作り物でも本物なのじゃ"
-        },
-        {
-          "speaker": "samechan",
-          "face": "ventriloquism",
-          "text": "余の眷属が、ついに空を制したのである",
-          "voice": "korochan"
-        },
-        {
-          "speaker": "samechan",
-          "face": "surprise",
-          "text": "……コロちゃん。あのサメは、ただ糸で吊られておっただけじゃ"
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_cinema_seen_ch2_shark",
+          "next_true": "saw_shark",
+          "next_false": "other_film"
         },
         {
           "speaker": "hajime",
@@ -1544,7 +1520,64 @@
           "face": "smile",
           "text": "うむ、お主の感想をもろうたからの。今度は、わしが泣いた回の話をするのじゃ"
         }
-      ]
+      ],
+      "branches": {
+        "saw_shark": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "観ました。サメが港の上を飛ぶやつです"
+          },
+          {
+            "speaker": "samechan",
+            "face": "excited",
+            "text": "おお、あれか！ で、どうじゃった？"
+          },
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "吊り糸まで見えてたのに、最後は肘掛けを握って応援してました"
+          },
+          {
+            "speaker": "samechan",
+            "face": "smile",
+            "text": "そうじゃろう！ 糸が見えてなお本気で応援させる。あれは、作り物でも本物なのじゃ"
+          },
+          {
+            "speaker": "samechan",
+            "face": "ventriloquism",
+            "text": "余の眷属が、ついに空を制したのである",
+            "voice": "korochan"
+          },
+          {
+            "speaker": "samechan",
+            "face": "surprise",
+            "text": "……コロちゃん。あのサメは、ただ糸で吊られておっただけじゃ"
+          }
+        ],
+        "other_film": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "観ました。今期の別の一本です"
+          },
+          {
+            "speaker": "samechan",
+            "face": "normal",
+            "text": "なんと。では、空飛ぶサメはまだかの"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "まだです。次にします"
+          },
+          {
+            "speaker": "samechan",
+            "face": "smile",
+            "text": "あれは必ず観るのじゃ。糸が見えてなお、応援してしまうからの"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "samechan_shop_minto_gift",
