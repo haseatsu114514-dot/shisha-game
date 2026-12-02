@@ -441,7 +441,7 @@ Output ONE complete figure on a tall canvas about 1085x1450, the figure at least
 
 ## 表情差分：ヌール（HSC09・#4640）
 
-#4640 で Codex が足した悲しみ・真剣・照れは、現行（旧版）の枠に新バージョンの絵をそのまま入れていたため外した（2026-12-02 オーナー「全部外す」。外した6枚は PR #4659 のコミット `cb58e0c7` に残る）。**新バージョンの3表情を、同じ日に OpenAI 画像API（images/edits）で作り直して採用した**（`asset_sources/portraits/noor-2703/gen_4640.py`。下の文の「ポーズ」を、表情を切り替えても絵が跳ばないよう「通常のまま」に絞った版）。現行の画風を選んだ時は、無い表情が通常の顔になる（`remake/js/core/portrait-resolver.js`）ので、現行の枠には入れない。
+#4640 で Codex が足した悲しみ・真剣・照れは、現行（旧版）の枠に新バージョンの絵をそのまま入れていたため外した（2026-12-02 オーナー「全部外す」。外した6枚は PR #4659 のコミット `cb58e0c7` に残る）。**新バージョンの3表情を、同じ日に OpenAI 画像API（images/edits）で作り直して採用した**（`asset_sources/portraits/noor-2703/gen_4640.py`。下の文の「ポーズ」を、表情を切り替えても絵が跳ばないよう「通常のまま」に絞った版）。縦画面（既定）はいつも新バージョンの絵で、横画面で現行の画風を選んだ時だけ、無い表情が通常の顔になる（`remake/js/core/portrait-resolver.js`）ので、現行の枠には入れない。
 
 参照（1回の生成で4枚・1表情。リポジトリのファイルを渡す）：
 - ① 合格済みの新しい通常の原画 `asset_sources/portraits/noor-2703/new/normal-source.png`（本人・顔・服・頭の大きさ・足元・線の太さの基準）
