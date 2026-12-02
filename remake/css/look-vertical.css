@@ -192,6 +192,9 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
    帽子のつばが上の端にかかる栞は、途中まで。ひよりも下へ寄せきって、顔を上に残したまま太ももまでできるだけ見せる。絵そのもの（画素）は切らない。 */
 .vt-cg.tall[data-cg^="cg_ch4_beach_lover_"] .vt-cg-art { background-position: 50% 100%; }
 .vt-cg.tall[data-cg="cg_ch4_beach_lover_minto"] .vt-cg-art { background-position: 50% 60%; }
+/* ヒロイン同士の百合スチル・ペア2 ひより×みんと（9:16・Issue #4691）:
+   顔と肩・髪への接触が画面の上〜中に収まり、下部はテロップ用に空く初期位置。画像着地後に実物で最終調整する。画素の切り抜きはしない。 */
+.vt-cg.tall[data-cg="cg_hiyori_minto_seat"] .vt-cg-art { background-position: 50% 10%; }
 /* シーシャの図解（#4583）: ホワイトボードの絵を絵の場所いっぱいに置き、テロップと重ならないように下を空ける。 */
 .vt-diagram {
   position: absolute;
