@@ -1,0 +1,11 @@
+PURPOSE: the background behind the "start a new game" confirmation of a Japanese shisha-bar story game, on a phone held upright. It should feel like "the story is about to begin": anticipation, a first step, a quiet morning before everything starts.
+
+FORMAT: tall portrait 9:16, full-bleed illustration. Keep the main subject and the light in the UPPER 55% of the picture; the LOWER 40% must stay calm, simple and fairly dark (floor, street, shadows), because a text box and two buttons are laid over it.
+
+STYLE: high-quality Japanese anime key-visual illustration with painterly background art, like a visual-novel title screen: clean line art, rich cinematic lighting, soft bloom, gentle film grain, warm amber and violet accents. Not pixel art, not photo-realistic, not 3D.
+
+THE HERO (Hajime, 22, a young shisha-bar worker) is the player's point of view: never show his face. Only his back, his hands or nothing at all.
+
+ALWAYS: no readable text except where a prompt explicitly allows a word, no logos, no watermark, no UI, no brand names.
+
+HOOKAH RULE (only if a hookah appears): a modern Japanese shisha-bar hookah: one straight thin stainless-steel stem standing straight up out of the short neck of a wide clear glass base (water only in the lower third); one flat round metal tray mounted on the upper stem just under a round silicone bowl with a low round metal "lotus" heat-management lid with a small side handle sitting directly on it (closed, coals inside); the hose plugs into a short port on the SIDE of the stem just above the glass neck and ends in a rigid straight handle. No ornate Middle-Eastern engraving.
