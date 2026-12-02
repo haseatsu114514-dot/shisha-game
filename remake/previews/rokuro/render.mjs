@@ -5,6 +5,28 @@ import { SHAPES, OPEN, wallProgress } from './model.mjs';
 
 const TILT = 0.26; // 上から見下ろす角度（楕円の縦横比）
 const lerp = (a, b, t) => a + (b - a) * t;
+
+// 絵（2026-12-02 オーナー「API使っていいからちゃんとろくろとか手とか見た目を整えて」。原画と指示文は asset_sources/ui/rokuro-scene-20261202/）。
+// 読み込めるまでは、下の手描き（図形）で描く。
+const ART = Object.fromEntries(['wheel', 'clay', 'hand_side', 'hand_thumb'].map(name => {
+  const im = new Image();
+  im.decoding = 'async';
+  im.src = new URL(`../../img/ui/rokuro/${name}.webp`, import.meta.url).href;
+  return [name, im];
+}));
+const ready = im => im.complete && im.naturalWidth > 0;
+/** wheel.webp の盤の上面の楕円（絵の幅・高さに対する割合）。この楕円を canvas の盤（半径 R・縦は R×TILT）に合わせて描く */
+const WHEEL = { cx: 0.489, cy: 0.483, rx: 0.36, ry: 0.173 };
+/** 手の絵の、指先が当たる所（絵の幅・高さに対する割合。build.py が出す） */
+const HANDS = { side: { ax: 0.998, ay: 0.311 }, thumb: { ax: 0.565, ay: 0.998 } };
+/** 横から添える手の長さ（U 単位）。どの工程でも同じ人の手なので、大きさを変えない */
+const HAND_LEN = 0.7;
+const patterns = new WeakMap();
+function clayPattern(ctx) {
+  if (!ready(ART.clay)) return null;
+  if (!patterns.has(ctx)) patterns.set(ctx, ctx.createPattern(ART.clay, 'repeat'));
+  return patterns.get(ctx);
+}
 const clamp01 = v => Math.min(1, Math.max(0, v));
 
 /** 形の工程の位置 x（-1〜1）から、筒・椀・平のあいだを補う */
@@ -73,6 +95,24 @@ function ellipse(ctx, x, y, rx, ry, start = 0, end = Math.PI * 2, ccw = false) {
 
 function drawWheel(ctx, v, s) {
   const { cx, baseY, U } = v, R = U * 2.05;
+  if (ready(ART.wheel)) {
+    const im = ART.wheel, iw = im.naturalWidth, ih = im.naturalHeight, kx = R / (WHEEL.rx * iw), ky = R * TILT / (WHEEL.ry * ih);
+    ctx.drawImage(im, cx - WHEEL.cx * iw * kx, baseY - WHEEL.cy * ih * ky, iw * kx, ih * ky);
+    // 回っているのが分かる目印（盤の縁の刻みと、盤に残った泥水の筋）
+    ctx.save();
+    ctx.strokeStyle = 'rgba(60,40,30,.42)'; ctx.lineWidth = 3;
+    for (let i = 0; i < 8; i++) {
+      const a = s.angle + i * Math.PI / 4, c = Math.cos(a), sn = Math.sin(a);
+      ctx.beginPath();
+      ctx.moveTo(cx + c * R * 0.86, baseY + sn * R * 0.86 * TILT);
+      ctx.lineTo(cx + c * R * 0.97, baseY + sn * R * 0.97 * TILT);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(150,86,56,.35)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ellipse(ctx, cx, baseY, U * 1.3, U * 1.3 * TILT, s.angle % (Math.PI * 2), s.angle % (Math.PI * 2) + 1.4); ctx.stroke();
+    ctx.restore();
+    return;
+  }
   // 受け皿（水受け）
   ctx.save();
   ctx.fillStyle = '#2b2622';
@@ -145,6 +185,26 @@ function drawClay(ctx, v, s, p, fx) {
   ctx.fillStyle = clayGradient(ctx, minL, maxR);
   ctx.fill();
   ctx.clip();
+  const pat = clayPattern(ctx);
+  if (pat) {
+    // 土の肌を筒に巻いて貼る: 縦の短冊ごとに、横は筒の丸みで縮め（端ほど詰まる）、縦は手前に弧を描くようにずらす。
+    // 平らに貼ると、まっすぐな横縞（木目）に見えるため。回転に合わせて横へ流す
+    const sc = U * 2.4 / ART.clay.naturalHeight, c = (minL + maxR) / 2, Rm = (maxR - minL) / 2 + 1;
+    const y0 = top.y - topR * TILT - 2, hh = pts[0].y + Rm * TILT + 4 - y0, cols = 36, cw = (maxR - minL + 4) / cols; // 下は底の手前の弧まで
+    const shade = ctx.createLinearGradient(minL, 0, maxR, 0);
+    shade.addColorStop(0, 'rgb(70,62,58)'); shade.addColorStop(0.28, 'rgb(236,226,218)'); shade.addColorStop(0.42, 'rgb(255,250,245)');
+    shade.addColorStop(0.75, 'rgb(190,180,172)'); shade.addColorStop(1, 'rgb(92,82,76)');
+    ctx.save();
+    ctx.globalAlpha = 0.72; ctx.fillStyle = pat;
+    for (let j = 0; j < cols; j++) {
+      const xa = minL - 2 + j * cw, xm = xa + cw / 2, d = Math.max(-0.97, Math.min(0.97, (xm - c) / Rm)), q = Math.sqrt(1 - d * d);
+      const u = Rm * (Math.asin(d) - s.angle * 0.9), a = sc * q, e = xm - u * q, slope = -TILT * d / q;
+      pat.setTransform(new DOMMatrix([a, slope * a, 0, sc, e, baseY + Rm * TILT * q + slope * (e - xm)]));
+      ctx.fillRect(xa, y0, cw + 0.8, hh);
+    }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = shade; ctx.fillRect(minL - 2, y0, maxR - minL + 4, hh);
+    ctx.restore();
+  }
   // 挽き目（回る筋）。手前半分の弧と、回転で横へ流れる艶
   ctx.lineWidth = Math.max(1, U * 0.018);
   for (let i = 2; i < N; i += 2) {
@@ -165,7 +225,7 @@ function drawClay(ctx, v, s, p, fx) {
   const sheen = ctx.createLinearGradient(minL, 0, maxR, 0);
   sheen.addColorStop(0.18, 'rgba(255,240,225,0)'); sheen.addColorStop(0.3, 'rgba(255,240,225,.22)'); sheen.addColorStop(0.4, 'rgba(255,240,225,0)');
   ctx.fillStyle = sheen;
-  ctx.fillRect(minL, top.y - topR * TILT, maxR - minL, pts[0].y - top.y + topR * TILT * 2);
+  ctx.fillRect(minL, top.y - topR * TILT, maxR - minL, pts[0].y - top.y + topR * TILT + (maxR - minL) / 2 * TILT + 2);
   ctx.restore();
   // 上の面（口）
   ctx.save();
@@ -200,6 +260,12 @@ function drawHand(ctx, x, y, w, h, flip, alpha = 1) {
   ctx.globalAlpha = alpha;
   ctx.translate(x, y);
   ctx.scale(flip ? -1 : 1, 1);
+  if (ready(ART.hand_side)) {
+    const im = ART.hand_side, sw = w * 1.75, sh = sw * im.naturalHeight / im.naturalWidth;
+    ctx.drawImage(im, -HANDS.side.ax * sw, -HANDS.side.ay * sh, sw, sh);
+    ctx.restore();
+    return;
+  }
   ctx.lineCap = 'round';
   const skin = '#efc6a6', shade = '#c99476', edge = 'rgba(90,50,34,.6)', t = h * 0.19;
   const finger = (x0, y0, x1, y1, width) => {
@@ -234,7 +300,7 @@ function drawGuides(ctx, v, s, p, clay) {
   const H = pts[0].y - pts[pts.length - 1].y;
   if (s.step === 'center') {
     const k = s.pressure, mid = pts[Math.round(pts.length * 0.45)];
-    const inset = U * (0.05 + k * 0.12), hw = U * 0.62, hh = U * 0.55;
+    const inset = U * (0.05 + k * 0.12), hw = U * HAND_LEN, hh = U * 0.5;
     drawHand(ctx, mid.l + inset, mid.y, hw, hh, false, 0.95);
     drawHand(ctx, mid.r - inset, mid.y, hw, hh, true, 0.95);
   }
@@ -242,8 +308,13 @@ function drawGuides(ctx, v, s, p, clay) {
     // 親指が沈む。右に深さの目盛り（金の線＝ここで離す）
     const tipY = clay.top.y + s.depth * U * 0.42;
     ctx.save();
-    ctx.fillStyle = '#efc9ad'; ctx.strokeStyle = 'rgba(80,44,30,.55)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(topCx - U * 0.11, tipY - U * 0.9, U * 0.22, U * 0.9, U * 0.11); ctx.fill(); ctx.stroke();
+    if (ready(ART.hand_thumb)) {
+      const im = ART.hand_thumb, tw = U * 0.78, th = tw * im.naturalHeight / im.naturalWidth;
+      ctx.drawImage(im, topCx - HANDS.thumb.ax * tw, tipY - HANDS.thumb.ay * th, tw, th);
+    } else {
+      ctx.fillStyle = '#efc9ad'; ctx.strokeStyle = 'rgba(80,44,30,.55)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(topCx - U * 0.11, tipY - U * 0.9, U * 0.22, U * 0.9, U * 0.11); ctx.fill(); ctx.stroke();
+    }
     ctx.restore();
     // 深さの目盛り: 上が土の上面、下が盤。金の帯で離す、赤い線は底が抜ける所
     const gx = Math.max(...pts.map(q => q.r)) + U * 0.6, gy0 = clay.top.y - U * 0.1, gh = U * 1.45;
@@ -271,8 +342,8 @@ function drawGuides(ctx, v, s, p, clay) {
     if (s.pull) {
       ringAt(s.guide, '#f2c14e', 5, 14);
       const q = ringAt(s.handY, 'rgba(255,255,255,.9)', 3, 0);
-      drawHand(ctx, q.l - U * 0.02, q.y, U * 0.42, U * 0.34, false, 0.9);
-      drawHand(ctx, q.r + U * 0.02, q.y, U * 0.42, U * 0.34, true, 0.9);
+      drawHand(ctx, q.l + U * 0.04, q.y, U * HAND_LEN, U * 0.5, false, 0.95);
+      drawHand(ctx, q.r - U * 0.04, q.y, U * HAND_LEN, U * 0.5, true, 0.95);
     } else {
       const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 220);
       ringAt(0.04, `rgba(242,193,78,${0.5 + pulse * 0.5})`, 4 + pulse * 3, 10 + pulse * 10);
@@ -280,9 +351,10 @@ function drawGuides(ctx, v, s, p, clay) {
   }
   if (s.step === 'shape') {
     const q = pts[pts.length - 3];
-    const spread = U * 0.06;
-    drawHand(ctx, q.l - spread, q.y, U * 0.46, U * 0.36, false, s.shapeGrab ? 0.95 : 0.55);
-    drawHand(ctx, q.r + spread, q.y, U * 0.46, U * 0.36, true, s.shapeGrab ? 0.95 : 0.55);
+    // 触っている間は指先を土に乗せ、離している間は少し離して薄く
+    const spread = s.shapeGrab ? -U * 0.04 : U * 0.12;
+    drawHand(ctx, q.l - spread, q.y, U * HAND_LEN, U * 0.5, false, s.shapeGrab ? 0.95 : 0.55);
+    drawHand(ctx, q.r + spread, q.y, U * HAND_LEN, U * 0.5, true, s.shapeGrab ? 0.95 : 0.55);
   }
   if (s.step === 'cut' || s.done) {
     // 糸（切った後は、糸が土の下を抜けた跡）

@@ -67,10 +67,14 @@
 ## ファイル
 
 - `model.mjs` … 仕組み（純粋な計算）・評価・ハガルの性能・結果の検査・自動操縦
-- `render.mjs` … canvas の描画（ろくろ・回転体の土・手・金の輪・深さの目盛り・泥はね）
+- `render.mjs` … canvas の描画（ろくろ・回転体の土・手・金の輪・深さの目盛り・泥はね）。盤・土の肌・手は絵（`remake/img/ui/rokuro/` の `wheel`・`clay`・`hand_side`・`hand_thumb`。原画と指示文・合わせ位置は `asset_sources/ui/rokuro-scene-20261202/`）で、読み込めないあいだは図形で描く
 - `sfx.mjs` … 音（WebAudio で合成。回転のうなり・土の音・工程の「ぽん」・崩れ・糸切り）
 - `app.mjs` … 入力・毎コマの進行・案内の1行・メグルの一言・結果の札・本編への送信
 - `index.html` / `style.css` … 画面。見た目（藍の漆・金箔の縁・朱の釉・雲の飾り）は `style.css` 末尾の「見た目」の節で、部品の絵は `remake/img/ui/rokuro/`（OpenAI 画像API で作った。原画と指示文は `asset_sources/ui/rokuro-ui-20261202/`）
+
+## デバッグから遊ぶ
+
+`?debug=1` で開き、左下の「DBG」→「ミニゲーム（セーブに記録しない）」の「ろくろ（雲窯）」。本編と同じ画面を開くが、焼いたハガルは記録しない（`remake/js/dev/minigame-launcher.js`）。右上の「←」か左下の「DBG・終了」で閉じる。
 
 ## テスト
 
