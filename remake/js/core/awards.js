@@ -1,0 +1,231 @@
+// アワード（PS風のトロフィー・#4619）の判定と記録。一覧は awards-data.js、知らせの画面は award-notice.js。
+//
+// - 記録はセーブ枠と別（localStorage の suien_remake_awards_v1）。古い枠のLOAD・上書き・次の周回でも消えない。
+//   形: { version: 1, earned: { <id>: { at: "ISO日時" | null } } }。at が null は「過去の記録」（日時の分からない補完）。
+// - 判定は2通り。① セーブのたびに、保存する state から確かめられる条件（章クリア・恋人・店番の回数・ミニゲームの段など）を
+//   scanAwards で読む（state.js の writeSave）。② その場の成績でしか分からない条件（SSS・手札のままで・大会の1位の発表）は、
+//   確定した所から grantAward を呼ぶ。どちらも初めての時だけ記録し、"award-earned" を送る（画面は award-notice.js）。
+// - 初めて記録を作る時（この機能が入った後の最初の保存）は、全セーブ枠とコレクションの記録から、すでに満たした条件を
+//   知らせずに補完する（日時は「過去の記録」）。
+// - 試遊・確認用のページ（*-preview.html など）では記録しない。本編（index.html）だけが獲得できる。
+import { emit } from "./bus.js";
+import { parseCastSave } from "./legacy-cast-save.js";
+import { AWARDS, AWARD_BY_ID, PLATINUM_AWARD, PLATINUM_TARGETS } from "./awards-data.js";
+import { readGalleryProgress } from "./gallery-progress.js";
+import { MINTO_CHEKIS } from "./minto-cheki-data.js";
+import { tierRecord } from "./play-tiers.js";
+
+export const AWARDS_KEY = "suien_remake_awards_v1";
+export const AWARDS_VERSION = 1;
+
+/** 攻略対象（data/story_routes.json の heroine_ids と同じ。test/awards.mjs が照合する）。 */
+export const AWARD_HEROINES = Object.freeze(["tsumugi", "minto", "rio", "ageha", "mashiro", "samechan", "hiyori", "noor"]);
+/** ♥3 に要る好感度（core/stats.js の AFFINITY_RANK_PTS[3]。state.js との循環を避けて写す。test/awards.mjs が照合する）。 */
+export const HEART3_POINTS = 33;
+/** 店番の記録（daily/floor-venues.js の progressFlag）。 */
+export const FLOOR_FLAGS = Object.freeze(["_tonari_floor", "_mukai_floor", "_dubai_floor"]);
+/** 「休日が足りない」の4つの遊び（core/play-tiers.js の TIER_GAMES）。 */
+export const HOLIDAY_GAMES = Object.freeze(["axe", "dj", "camel", "desert"]);
+const SOLO_CHEKIS = new Set(MINTO_CHEKIS.filter(c => c.kind === "solo").map(c => c.id));
+
+const object = v => !!v && typeof v === "object" && !Array.isArray(v);
+const flagsOf = s => (object(s?.flags) ? s.flags : {});
+const on = v => v === true || v === 1;
+const chapterCleared = (s, n) => on(flagsOf(s)[`_ch${n}_cleared`]) || [1, 2].includes(n) && s?.chapter === n && s?.phase === "cleared";
+const floorNights = (s, key) => Number(flagsOf(s)[key]?.nights) || 0;
+const tierAny = (s, game) => tierRecord(s, game).cleared.length > 0;
+function heartLevel3(s, id) {
+  if (Array.isArray(s?.lovers) && s.lovers.includes(id)) return true; // 恋人は♥5扱い（core/stats.js の affinityLevel）
+  return (Number(s?.affinity?.[id]) || 0) >= HEART3_POINTS;
+}
+const purikuraModes = (s, progress) => new Set([
+  ...(Array.isArray(progress?.purikura) ? progress.purikura : []),
+  ...(Array.isArray(flagsOf(s)._ageha_purikura_history) ? flagsOf(s)._ageha_purikura_history : []),
+].map(p => p?.mode));
+
+/**
+ * 保存された state だけで確かめられる条件。progress はセーブ枠の外のコレクションの記録（gallery-progress.js）。
+ * SSS・手札のままで・第4章の1位は、ここでは「その後に必ず通る所」（章クリアなど）からだけ補う。
+ */
+export const AWARD_CHECKS = Object.freeze({
+  // 第1章は優勝しないと先へ進めない。発表（victory.revealed）より前の保存では知らせない。
+  first_crown: s => chapterCleared(s, 1) || s?.chapter === 1 && (s?.tournament?.victory?.revealed === true || s?.phase === "aftermath"),
+  ch1_clear: s => chapterCleared(s, 1),
+  ch2_clear: s => chapterCleared(s, 2),
+  ch3_clear: s => chapterCleared(s, 3),
+  // 第4章は勝つまで大会をやり直す。発表の瞬間は ch4.js から授与し、ここでは勝ちの台本（ch4_final）の既読・章クリアから補う
+  ch4_win: s => chapterCleared(s, 4) || flagsOf(s)._ch4?.read?.ch4_final === true,
+  ch4_clear: s => chapterCleared(s, 4),
+  // 勝ちの台本（ch5_second_cup_result）を読み終えた時点。負け・同数では立たない（chapters/ch5-progress.js）。
+  ch5_win: s => flagsOf(s)._ch5?.won === true || flagsOf(s)._ch5?.read?.ch5_second_cup_result === true,
+  ch5_clear: s => chapterCleared(s, 5),
+  first_lover: s => Array.isArray(s?.lovers) && s.lovers.length > 0,
+  first_shift: s => FLOOR_FLAGS.some(key => floorNights(s, key) > 0),
+  axe_pro: s => tierRecord(s, "axe").cleared.includes("hard"),
+  camel_podium: s => tierAny(s, "camel"),
+  minto_cheki: s => Array.isArray(s?.keepsakes) && s.keepsakes.some(id => SOLO_CHEKIS.has(id)),
+  two_timer: s => on(flagsOf(s)._petit_seen_date_call),
+  wide_circle: s => AWARD_HEROINES.filter(id => heartLevel3(s, id)).length >= 3,
+  three_shops: s => FLOOR_FLAGS.every(key => floorNights(s, key) > 0),
+  purikura_book: (s, progress) => ["solo", "pair", "guest"].every(mode => purikuraModes(s, progress).has(mode)),
+  recipe_return: s => Object.entries(flagsOf(s)).some(([key, value]) => key.startsWith("_recipe_return_") && !!value),
+  holiday_short: s => HOLIDAY_GAMES.every(game => tierAny(s, game)),
+  one_flavor: s => Object.values(object(s?.flavorMastery) ? s.flavorMastery : {}).some(xp => Number(xp) >= 60),
+});
+
+/** コレクションの記録（セーブ枠の外）だけで確かめられる条件。消えたセーブ枠の章クリア・写真を補う。 */
+function progressAwards(progress) {
+  const ids = [];
+  const cleared = new Set(progress?.clearedChapters || []);
+  if (cleared.has(1)) ids.push("first_crown", "ch1_clear");
+  if (cleared.has(2)) ids.push("ch2_clear");
+  if (cleared.has(3)) ids.push("ch3_clear");
+  if (cleared.has(4)) ids.push("ch4_win", "ch4_clear");
+  if (cleared.has(5)) ids.push("ch5_clear");
+  if (Object.values(progress?.routeRecords || {}).some(r => r?.becameLover)) ids.push("first_lover");
+  if ((progress?.keepsakes || []).some(id => SOLO_CHEKIS.has(id))) ids.push("minto_cheki");
+  if (AWARD_CHECKS.purikura_book(null, progress)) ids.push("purikura_book");
+  return ids;
+}
+
+/** 保存された state（とコレクションの記録）が満たしているアワード。判定だけで、記録はしない。 */
+export function awardsMetBy(value, progress = null) {
+  if (!object(value)) return progress ? progressAwards(progress) : [];
+  const ids = Object.entries(AWARD_CHECKS).filter(([, check]) => {
+    try { return check(value, progress); } catch { return false; }
+  }).map(([id]) => id);
+  return progress ? [...new Set([...ids, ...progressAwards(progress)])] : ids;
+}
+
+// ---------------------------------------------------------------- 記録
+
+const validAt = at => at === null || typeof at === "string" && Number.isFinite(Date.parse(at));
+
+/** 保存済みの記録をそろえる（知らないID・壊れた日時は落とす）。 */
+export function normalizeAwards(value) {
+  const earned = {};
+  if (object(value?.earned)) {
+    for (const [id, rec] of Object.entries(value.earned)) {
+      if (!Object.hasOwn(AWARD_BY_ID, id)) continue;
+      earned[id] = { at: object(rec) && validAt(rec.at) ? rec.at : null };
+    }
+  }
+  return { version: AWARDS_VERSION, earned };
+}
+
+/** 2つの記録を合わせる（セーブの引っ越し）。同じIDは、分かっている日時の早い方。 */
+export function mergeAwards(a, b) {
+  const earned = { ...normalizeAwards(a).earned };
+  for (const [id, rec] of Object.entries(normalizeAwards(b).earned)) {
+    const old = earned[id];
+    if (!old) { earned[id] = rec; continue; }
+    const times = [old.at, rec.at].filter(Boolean).sort((x, y) => Date.parse(x) - Date.parse(y));
+    earned[id] = { at: times[0] || null };
+  }
+  return { version: AWARDS_VERSION, earned };
+}
+
+// 保存できない端末（プライベートウィンドウ等）でも、開いている間は二度知らせない控え。
+let memory = null;
+
+function readRawLedger() {
+  try { return localStorage.getItem(AWARDS_KEY); } catch { return null; }
+}
+
+/** いまの記録。 */
+export function readAwards() {
+  let stored = null;
+  const raw = readRawLedger();
+  if (raw !== null) {
+    try { stored = normalizeAwards(parseCastSave(raw)); } catch { stored = null; }
+  }
+  if (stored && memory) return mergeAwards(stored, memory);
+  return stored || memory || normalizeAwards(null);
+}
+
+function writeLedger(ledger) {
+  memory = ledger; // 書けなくても開いている間は覚えておき、次の獲得でもう一度書く
+  try { localStorage.setItem(AWARDS_KEY, JSON.stringify(ledger)); return true; } catch { return false; }
+}
+
+/** 本編のページだけが獲得できる（試遊・確認用のページは記録しない）。Node の検査では常に有効。 */
+export function awardsActive() {
+  const path = globalThis.location?.pathname;
+  if (typeof path !== "string") return true;
+  return /\/(index\.html)?$/.test(path);
+}
+
+const now = () => new Date().toISOString();
+
+/**
+ * アワードをまとめて記録する。初めてのものだけを返す。notify なら "award-earned" を1つずつ送る（プラチナは最後）。
+ * past なら日時を「過去の記録」にする（補完）。
+ */
+export function grantAwards(ids, { notify = true, past = false } = {}) {
+  if (!awardsActive()) return [];
+  const ledger = readAwards();
+  const added = [];
+  const add = id => {
+    if (!Object.hasOwn(AWARD_BY_ID, id) || ledger.earned[id]) return;
+    ledger.earned[id] = { at: past ? null : now() };
+    added.push(id);
+  };
+  for (const id of ids) if (id !== PLATINUM_AWARD) add(id);
+  if (PLATINUM_TARGETS.every(id => ledger.earned[id])) add(PLATINUM_AWARD);
+  if (!added.length) return [];
+  writeLedger(ledger);
+  if (notify) for (const id of added) emit("award-earned", { id, award: AWARD_BY_ID[id], at: ledger.earned[id].at });
+  return added;
+}
+
+/** その場で確定した1つを授与する（SSS・大会の1位の発表など）。 */
+export const grantAward = (id, options) => grantAwards([id], options);
+
+/**
+ * 初めて記録を作る時だけ、全セーブ枠とコレクションの記録から知らせずに補完する。
+ * seeds は保存済みのセーブ（オートと手動の枠）を返す関数。
+ */
+export function ensureAwardsLedger(seeds = () => []) {
+  if (!awardsActive() || readRawLedger() !== null || memory) return false;
+  const progress = readGalleryProgress();
+  const ids = new Set(progressAwards(progress));
+  let saves = [];
+  try { saves = seeds() || []; } catch { saves = []; }
+  for (const value of saves) for (const id of awardsMetBy(value, progress)) ids.add(id);
+  const ledger = normalizeAwards(null);
+  for (const id of ids) ledger.earned[id] = { at: null };
+  if (PLATINUM_TARGETS.every(id => ledger.earned[id])) ledger.earned[PLATINUM_AWARD] = { at: null };
+  writeLedger(ledger);
+  return true;
+}
+
+/**
+ * 保存する state を読んで、満たしたアワードを記録する（state.js の writeSave から）。
+ * notify はいま遊んでいる state の時だけ。ほかの枠・上書きされる古いオートセーブは「過去の記録」として静かに足す。
+ */
+export function scanAwards(value, { notify = false, seeds } = {}) {
+  if (!awardsActive() || !object(value)) return [];
+  ensureAwardsLedger(seeds);
+  const ids = awardsMetBy(value, readGalleryProgress());
+  return grantAwards(ids, { notify, past: !notify });
+}
+
+/** ギャラリー用の一覧（一覧の順・獲得の有無と日時つき）。 */
+export function awardEntries(ledger = readAwards()) {
+  return AWARDS.map(a => ({ ...a, earned: !!ledger.earned[a.id], at: ledger.earned[a.id]?.at ?? null }));
+}
+
+/** 獲得数と、等級ごとの数。 */
+export function awardStats(entries = awardEntries()) {
+  const byTier = {};
+  for (const e of entries) {
+    byTier[e.tier] ||= { earned: 0, total: 0 };
+    byTier[e.tier].total += 1;
+    if (e.earned) byTier[e.tier].earned += 1;
+  }
+  const earned = entries.filter(e => e.earned).length;
+  return { earned, total: entries.length, rate: entries.length ? Math.floor(earned * 100 / entries.length) : 0, byTier };
+}
+
+/** 検査用: 開いている間の控えを捨てる。 */
+export function resetAwardsMemory() { memory = null; }

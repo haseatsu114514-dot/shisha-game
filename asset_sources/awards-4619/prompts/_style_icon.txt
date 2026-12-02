@@ -1,0 +1,6 @@
+Game achievement icon for a Japanese visual-novel game about shisha (hookah) lounges. One square icon, full bleed, no border frame (the game adds its own rounded frame).
+Background: deep plum-purple (#1d1230 to #3a2358) with soft, flowing lavender smoke wisps and a gentle vignette.
+Rendering: polished anime-game UI illustration, clean shapes readable at 64 pixels, glossy gold and warm metallic accents with a few small sparkles, cel shading with 2-3 shade steps, no airbrushed plastic sheen.
+The motif sits in the center and fills about 70% of the icon, simple silhouette, strong contrast against the background.
+Absolutely no text, letters, numbers, signatures that look like writing, or logos. No people, no faces, no hands, no characters.
+Do not draw hookahs, water pipes, bowls, hoses, mouthpieces or charcoal.

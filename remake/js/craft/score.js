@@ -12,7 +12,8 @@ import { rememberGrowthCraft } from "../core/growth-memory.js";
 import { refreshBench } from "./session.js";
 import { cumulativeRankScore, cumulativeRankFloors } from "./cumulative-rank.js";
 import { craftRankProgress } from "./rank-hud.js";
-import { gradeOf } from "./common.js";
+import { gradeOf, craftRankThresholds } from "./common.js";
+import { grantAward } from "../core/awards.js";
 import { steamSecondsOf, steamOpening, steamBurnRisk } from "./steam-time.js";
 import { foilHeatProfile } from "./holes_logic.js";
 import { temperatureBands, makerMixProfile, equipSpecOf } from "./temperature-model.js";
@@ -263,6 +264,10 @@ export function finalize(cs) {
   cs.foilSkipped = foilSkipped;
   cs.bonusNotes = notes;
   rememberGrowthCraft(state, cs);
+  // アワード「煙の三つ星」（#4619）: 完成した一台の最終制作ランク（結果表の「総合」と同じ求め方）が SSS。
+  // 試遊・確認用のページ（craft-preview.html など）は core/awards.js が記録しない。
+  const grade = Number.isFinite(cs.rankScore) ? cs.rank : craftRankProgress(cs.total, craftRankThresholds(cs)).grade;
+  if (grade === "SSS" && !cs.failed && cs.mode !== "tutorial") grantAward("smoke_three_stars");
   refreshBench();
   return cs;
 }

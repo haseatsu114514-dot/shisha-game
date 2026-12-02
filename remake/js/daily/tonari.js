@@ -3,6 +3,7 @@ import { CHARM_BONUS } from "../core/stat-step-tables.js";
 import { chapterFeatureEnabled } from "../core/chapter-features.js";
 import { callingSalesBonus, growthFloorPerks } from "../core/growth-effects.js";
 import { on } from "../core/bus.js";
+import { grantAward } from "../core/awards.js";
 import { staffFlavors, staffStock } from "../core/flavor-mastery.js";
 // tonari（バイト先）: 客として一服／シフトに入る（昼から夜まで店番＝フロア営業→シフト後にスミさん）。
 // シーシャ作りの練習は店の練習イベントで行う（#783）。chooseDrill は第1章の準備イベントで使う。
@@ -535,6 +536,9 @@ async function serveFloor(owner, signal, getAllowances) {
     if (!await floorTutorial(owner, signal)) return null;
   }
   const best = FLOOR_RANK_ORDER.indexOf(result.rank) > FLOOR_RANK_ORDER.indexOf(progress.best) ? result.rank : progress.best;
+  // アワード「手札のままで」（#4619）: シャッフル0回・来客1組以上・怒って帰った組0組で精算した。読み込み失敗の代わりの精算は数えない。
+  // 「おつかれさま、店長代理」などの回数の条件は、この後の保存で core/awards.js が _tonari_floor から読む。
+  if (!result.fallback && result.shuffles === 0 && result.came >= 1 && result.left === 0) grantAward("no_shuffle");
   // 進み具合と店のファンの合計は、シフトの給料・行動消費と一緒に calendar で保存する。
   owner.flags._tonari_floor = { nights: progress.nights + 1, best, fans: Math.max(0, progress.fans + result.fans),
     top: Math.max(progress.top, Number.isInteger(result.sales) ? result.sales : 0) };
