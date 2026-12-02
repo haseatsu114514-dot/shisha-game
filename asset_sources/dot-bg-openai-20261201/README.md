@@ -4,6 +4,28 @@
 
 2026-12-02 にオーナーが2回目（元の16:9を参考に描き直し）の方向に決め、直しを入れた3か所をゲームに採用した（下の「3回目」）。残りの背景は、この決まりで別の作業として作る。
 
+## 7回目: 縦画面の店番の店内画（2026-12-02・#4639・VPN36）
+
+本編の縦画面の店番を、縦画面の試作と同じ画面にした（#4639）。上の店内は、ドットのトナリと同じ描き手の正方形の絵。
+- 原画: `originals/floor_tonari_day_02.png`（試作の店内画 `remake/previews/portrait-stage/img/floor-tonari-day.webp` を配置の参考、6回目のトナリ `originals/redraw7_tonari_day_02.png` を画風の参考に渡した。`prompts/floor_tonari_day.txt`）。夜は `originals/night_tonari_floor_01.png`
+- 配置: 奥の壁に同じソファ3組（20%・50%・80%）、手前左に左の壁際のソファ、手前右にカウンターと椅子。試作の席の表（`floor-scene.js` の `VENUE_VIEW`）の5つの位置にそのまま合う
+- ゲーム用: `floor_art.py` で 1024×1024・4pxのマス・128色（縦画面の上の画面に約43rem で出すので、背景の2pxのマスと同じくらいの粒に見える）→ `remake/img/ui/tonari-floor/vertical-room-tonari-{day,night}.webp`
+- 前と今回の縦画面: [`compare/floor_vertical_main.png`](compare/floor_vertical_main.png)（撮影は `vfloor_shot.mjs`）
+
+## 6回目: トナリの雰囲気を戻す（2026-12-02・BGU19）
+
+オーナー「トナリはなんか雰囲気なくなっちゃった　ソファの向きが変だったり　ドットにしたにしてもぺたっとした塗りになっちゃったり」。
+
+- 原因: 4〜5回目で、店番の5卓に合わせてカメラを引いて高くし、同じソファを奥の壁に一列に並べた（待合室のような並び・床と壁の空白・日差しと陰影が弱い）。下絵からの描き直しを重ねて塗りも平らになった。
+- 直し方: 雰囲気のあった3回目の原画 `originals/redraw2_tonari_day_01.png` を渡し、構図・光・描き込みはそのままに、ソファだけを4組とも同じ2人掛けにさせた（`prompts/redraw7_tonari_day.txt`。3案のうち `originals/redraw7_tonari_day_02.png` を採用）。夜は `originals/night_tonari_v7_01.png`。
+- 前（5回目）との比較: [`compare/tonari_atmosphere.png`](compare/tonari_atmosphere.png)
+
+## 5回目: トナリの手前のソファ・路地裏シネマの紙芝居（2026-12-02・BGU17〜BGU18）
+
+- **トナリ**: 4回目の昼の原画を渡し、手前左のソファだけを左の壁に付けて右向きにさせた（`prompts/redraw6_tonari_day.txt`）。比較: [`compare/tonari_sofa_floor.png`](compare/tonari_sofa_floor.png)（6回目で作り直し）
+- **紙芝居の場面**: 25枚（[`compare/film_slides.png`](compare/film_slides.png)）。共通の画風 `prompts/_style_film.txt`、作品ごとの設定 `prompts/_film_<作品>.txt`、場面ごとの指示 `prompts/film_<場面ID>.txt`。作品ごとに基準の1枚（サメ=`shark_fly`・宇宙=`space_land`・怪獣=`monster_appear`・探偵=`det_interrogation`）を先に作り、残りはその絵を参考に渡した（`_style_film_ref.txt`）。台本と食い違った3枚は描き直した（`originals/film_*_r2_01.png`）。ゲーム用は `cinema_screens.py`（456×234・2pxのマス・64色）
+- **どこで何を出すか**: 台本 `data/dialogue/cinema.json` の `{ "type": "screen", "scene": "<場面ID>" }` の行。本編の縦画面で初回のサメ映画を通した様子: [`compare/screening_first_shark.png`](compare/screening_first_shark.png)。撮影は `cinema_shot.mjs`
+
 ## 4回目: トナリを店番の5卓に合わせる・縦の切り抜き位置・映画館を座席からの視点に（2026-12-02・BGU14〜BGU16）
 
 オーナー「ソファの大きさバラバラなの気になる」「接客ゲームは各ソファとカウンターで合計5個UIを配置できるかな」「縦画面で背景として使うとき、その画像のどこを縦として切り抜くのがいいかも考えて設定して」「映画館は…席は一人称視点にしたい　均等に椅子があり」。
