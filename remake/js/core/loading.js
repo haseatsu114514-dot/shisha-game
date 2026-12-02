@@ -113,12 +113,16 @@ function validPanel(panel) {
     r.x + r.width <= r.sourceWidth && r.y + r.height <= r.sourceHeight;
 }
 
-function comicPool(comics, { context = "default", chapter = 1, isMet = null, isRead = null } = {}) {
+function comicPool(comics, { context = "default", chapter = 1, isMet = null, isRead = null, shownHistory = null } = {}) {
   // isMet(id): the player has met that character. Comics list their cast; one is shown only after
   // meeting everyone in it (loading-comics.js). Without isMet (previews) the cast is not checked.
-  // isRead(id): the player has already read that comic. Unread ones come first, so every episode is
-  // seen once before any repeats; with everything read (or no isRead) the draw is over all of them.
   const eligible = eligibleLoadingComics(comics, { context, chapter, isMet }).filter(comic => comic.panels.every(validPanel));
+  if (shownHistory && eligible.length) {
+    // Unseen episodes tie at -1. Once all have appeared, rotate the oldest eligible one to the back.
+    const history = shownHistory();
+    const oldest = Math.min(...eligible.map(comic => history.indexOf(comic.id)));
+    return eligible.filter(comic => history.indexOf(comic.id) === oldest);
+  }
   const unread = isRead ? eligible.filter(comic => !isRead(comic.id)) : [];
   const candidates = unread.length ? unread : eligible;
   const fresh = candidates.filter(comic => comic.id !== previousComic);
@@ -178,7 +182,7 @@ export function warmNextLoadingComic(comics = LOADING_COMICS, options = {}) {
 export async function withLoading(prepare, {
   host = document.querySelector("#stage"), label = "場面を準備しています…",
   delayMs = 220, context = "default", chapter = 1, comics = LOADING_COMICS, isMet = null,
-  isRead = null, onRead = null, onProceed = null, onGesture = null, fixed = false, soft = false, autoAdvance = false, activity = false,
+  isRead = null, shownHistory = null, onShown = null, onRead = null, onProceed = null, onGesture = null, fixed = false, soft = false, autoAdvance = false, activity = false,
   idleHintMs = IDLE_HINT_MS, signal,
 } = {}) {
   if (!host) throw new Error("Loading host is missing");
@@ -303,6 +307,12 @@ export async function withLoading(prepare, {
     });
   }
   let comic;
+  let recordedShown = false;
+  const recordIfVisible = () => {
+    if (recordedShown || continuing || !comicShown || !overlay.isConnected) return;
+    recordedShown = true;
+    try { onShown?.(comic); } catch { /* A failed record must not break the game. */ }
+  };
   // The sheet (title, two 3:2 frames, note) is laid out as soon as a comic is chosen and kept hidden
   // (.is-waiting) until the art is decoded: the logo and gauge then never jump when the panels arrive.
   // Every sheet has the same height: a comic without a note still holds the note's line, and a gate with no
@@ -372,6 +382,7 @@ export async function withLoading(prepare, {
     });
     card.classList.remove("is-waiting");
     comicShown = true; comicShownAt = performance.now();
+    recordIfVisible();
     // A gate that goes on with this comic (continuing) moves these decoded images in: the art never blinks.
     carriedArt = { comic: shown, images };
   };
@@ -383,7 +394,7 @@ export async function withLoading(prepare, {
     return Promise.all(shown.panels.map(panel => prepareImage(panel.src, { timeoutMs: artTimeout, signal: controller.signal })));
   };
   const prepareComic = () => {
-    comic = continuing ? lastComic : selectLoadingComic(comics, { context, chapter, isMet, isRead });
+    comic = continuing ? lastComic : selectLoadingComic(comics, { context, chapter, isMet, isRead, shownHistory });
     const bootAlreadyPainted = !!bootNode && !bootNode.classList.contains("is-preparing");
     if (bootAlreadyPainted) chromeSettled = true;
     const chromeReady = Promise.all([ensureChromeAssets(), bootNode ? window.SUIEN_BOOT_READY : null]);
@@ -469,6 +480,7 @@ export async function withLoading(prepare, {
     smallNotice?.remove();
     if (autoAdvance) lockInput();
     placeOverlay(); overlay.focus();
+    recordIfVisible();
     if (autoAdvance) comicShownAt = performance.now();
   };
   const timer = delayMs > 0 ? setTimeout(show, delayMs) : null;
@@ -563,7 +575,7 @@ export async function withLoading(prepare, {
     if (focus?.isConnected) focus.focus();
     // The next fixed point shows its comic at once: fetch that comic's art while the scene settles.
     if (required && comicReady && comic && !continuing && (!(activity || autoAdvance) || comicShown)) {
-      setTimeout(() => warmNextLoadingComic(comics, { context, chapter, isMet, isRead }), WARM_DELAY_MS);
+      setTimeout(() => warmNextLoadingComic(comics, { context, chapter, isMet, isRead, shownHistory }), WARM_DELAY_MS);
     }
   }
 }
