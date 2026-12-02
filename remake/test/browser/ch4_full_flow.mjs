@@ -229,7 +229,8 @@ await suite("ch4-full-flow", async check => {
       await samechanEvening.click();
       await readToPortrait(page, "serious", samechanArt("serious"));
       assert.deepEqual([...swimRequests].sort(), withSwim
-        ? ["swim_normal", "swim_serious", "swim_smile"].map(face => new URL(samechanArt(face), page.url()).pathname)
+        // 一本の場面では、泳げない秘密の枝（驚き→笑顔）と大波のオチ（驚き）で水着の驚き顔も出る
+        ? ["swim_normal", "swim_serious", "swim_smile", "swim_surprise"].map(face => new URL(samechanArt(face), page.url()).pathname)
         : []);
     }, { reducedMotion: "reduce" });
   }
