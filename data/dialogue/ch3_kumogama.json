@@ -4,7 +4,7 @@
       "dialogue_id": "ch3_kumogama_first",
       "lines": [
         { "speaker": "", "text": "路地の敷石に、割れた器のかけらが埋め込まれている。" },
-        { "speaker": "", "text": "戸を開けると、棚に藍色の器がずらりと並んでいた。" },
+        { "speaker": "", "text": "戸を開けると、棚に素焼きの器がずらりと並んでいた。" },
         { "speaker": "meguru", "face": "normal", "text": "お兄さん、挨拶はいいから、手、見せて" },
         { "speaker": "hajime", "face": "surprise", "text": "手……ですか？" },
         { "speaker": "", "text": "差し出した手を、男は黙ってひっくり返した。" },
@@ -18,7 +18,7 @@
       "lines": [
         { "speaker": "hajime", "face": "smile", "text": "逢縁はじめです。俺にも、こういうの挽けますか？" },
         { "speaker": "meguru", "face": "normal", "text": "挽けるよ。きれいに挽かなくていい。きれいな器はね、嘘をつくから" },
-        { "speaker": "meguru", "face": "smile", "text": "はじめくんの器には、この青い釉薬をかけようか" },
+        { "speaker": "meguru", "face": "smile", "text": "はじめくんの器には、うちの青い釉薬をかけようか" },
         { "speaker": "meguru", "face": "normal", "text": "炭をのせると、青が朱に変わる。器にも、熱を喋らせたくてさ" }
       ]
     },
