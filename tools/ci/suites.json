@@ -1088,6 +1088,12 @@
       "run": ["node remake/test/module_loading.mjs"]
     },
     {
+      "id": "stale-module-recovery",
+      "title": "Stale build chunk failure after boot: detect dynamic import failure, offer reload to resume from autosave (#3463)",
+      "kind": "quick",
+      "run": ["node remake/test/stale_module_recovery.mjs"]
+    },
+    {
       "id": "warmup-defer",
       "title": "Title warm-up defers store logos to idle and waits are split (core / store logos)",
       "kind": "quick",
