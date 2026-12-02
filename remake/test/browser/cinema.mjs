@@ -28,6 +28,7 @@ async function setup(page, { introduced = false, run = false } = {}) {
     Object.assign(s.flags, { _morning_16: true, _intro_samechan: true, _samechan_quiet_seat_done: true,
       _lime_opened: true, _lime_tut: true });
     if (introduced) s.flags._samechan_cinema_introduced = true;
+    s.flags._vertical_map_tutorial_done = true; // 縦の地図の初回の説明（スポットライト）は map_reveals.mjs の担当。ここでは出さない
     s.story.samechan = 4; s.met.samechan = true; s.affinity.samechan = 20;
     s.stats = { technique: 31, sense: 31, guts: 31, charm: 31, insight: 31 };
     C.core.config.bgmVolume = 0;
@@ -222,6 +223,8 @@ await suite("cinema", async check => {
     // 選んだ作品の紙芝居が、客席のスクリーンに映る（BGU18 の screen 行）。
     await check(`${mode}-matching-film-screens`, async page => {
       await setup(page, { introduced: true });
+      // 紙芝居はドット絵の客席（スクリーンを切り抜いた絵）に重ねる。この検査だけドット背景で見る
+      await page.evaluate(() => { C.core.config.dotBackgrounds = true; });
       for (const [index, shot] of [
         [4, "cinema/screens/kungfu_alley.webp"],
         [5, "cinema/screens/mascot_threat.webp"],
