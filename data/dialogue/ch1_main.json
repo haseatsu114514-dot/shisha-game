@@ -2464,12 +2464,7 @@
           },
           {
             "type": "intro",
-            "char_id": "tsumugi",
-            "intro": {
-              "title": "tonariで煙を描く常連",
-              "line": "……",
-              "face": "normal"
-            }
+            "char_id": "tsumugi"
           }
         ]
       }

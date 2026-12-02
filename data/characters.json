@@ -25,7 +25,7 @@
     "intro_cutin": {
       "title": "tonariの見習い",
       "display_name": "逢縁《あいえん》 はじめ",
-      "line": "いつか、自分の店を持ちたいな",
+      "line": "いつか、自分の店を／持ちたいな",
       "face": "normal",
       "color": "#eee0bd",
       "motion": "soft"
@@ -224,7 +224,7 @@
       "humanoid robot standing at a shisha table in a sci-fi lab, holographic interface displaying heat levels and flavor combinations, cybernetic and sterile mood"
     ],
     "intro_cutin": {
-      "title": "人型AIロボット",
+      "title": "王者の一手を再現する調煙AI",
       "line": "室温・湿度、取得完了／シーシャの火力を補正します",
       "face": "normal",
       "color": "#9aa4b8",
@@ -403,7 +403,7 @@
       "title": "爆煙の堕天使",
       "display_name": "｜†黒羅雨℃†《くらうど》",
       "sub_name": "（田中健太）",
-      "line": "少し煙っててもいいぐらい",
+      "line": "少し煙ってても／いいぐらい",
       "face": "normal",
       "color": "#b0102a",
       "name": "alias",
@@ -486,7 +486,7 @@
       "daily_motif": "耳の葉っぱが落ちた日の猫"
     },
     "intro_cutin": {
-      "title": "窓際席の絵描き",
+      "title": "tonariの常連芸大生",
       "display_name": "猫洞《ねこがほら》 つむぎ",
       "line": "……消える前に、／煙を線にしたくて",
       "face": "normal",
@@ -572,7 +572,7 @@
     "intro_cutin": {
       "title": "バイブスの天才",
       "display_name": "あげは",
-      "line": "うち超感覚派なんだよね〜",
+      "line": "うち超感覚派／なんだよね〜",
       "face": "normal",
       "color": "#ff8fc8",
       "motion": "sharp"
@@ -700,7 +700,7 @@
     "intro_cutin": {
       "title": "シーシャ機材発明家",
       "display_name": "チャコール博士《はかせ》",
-      "line": "それ作ったの、俺だもん",
+      "line": "それ作ったの、／俺だもん",
       "face": "smile",
       "color": "#38f0ff",
       "fallback_color": "#c5a467",
@@ -1002,7 +1002,7 @@
     "intro_cutin": {
       "title": "mukaiの店長",
       "display_name": "向井《むかい》 然《しかり》",
-      "line": "まあ、／コーヒーでも飲んでいけ",
+      "line": "まあ、コーヒーでも／飲んでいけ",
       "face": "normal",
       "color": "#b08a5e",
       "motion": "soft"
@@ -1044,7 +1044,7 @@
     "intro_cutin": {
       "title": "HOOKAH PRESS編集長",
       "display_name": "上園《うえぞの》 文太郎《ぶんたろう》",
-      "line": "シーシャはおいしいねえ",
+      "line": "シーシャは／おいしいねえ",
       "face": "excited",
       "color": "#ffb84a",
       "motion": "bounce"
@@ -1262,6 +1262,7 @@
     "visual_concepts": [
       "41歳の背の高い女性。黒髪のショートボブに白銀のメッシュ、片側だけ刈り上げ。切れ長の目、銀の小さなフープピアス。首に大きな黒いヘッドフォン、背中に縫い目の刺繍がある黒いオーバーサイズのボンバージャケット、細身の黒いパンツ、厚底ブーツ。爪は紫。落ち着いた大人の笑み。実在のDJ・アーティストに似せない。"
     ],
+    "favorite_flavor": "フルーツティー",
     "intro_cutin": {
       "title": "クラブSEAMのオーナーDJ",
       "display_name": "針間《はりま》 ヨル",
@@ -1314,7 +1315,7 @@
     "play_style": "客より先に笑う接客",
     "description": "第4章ドバイ編の任意イベント（ラクダレース）の現地の友人。Dr.fookah ドバイ店で葉を量るスタッフ。日本人の店長から挨拶だけ百回練習し、あとはアニメで覚えた日本語を話す。砂漠育ちで、叔父のハリールはラクダレースの調教師。明るく人をからかうが、相手の話を本気で聞く。はじめを「ハジメ」と呼び、はじめの店の話（客の利き手でホースの向きを変える）を気に入って、叔父の「ラクダに気づかれる前に合図を出せ」と重ねる。シェイクの正体・大会の結果には関わらない。一人称は「俺」。",
     "background_secret": "店長に日本語で褒められるのが嬉しくて、接客の日本語だけ上達した。レースの朝は必ず叔父の車に乗る。",
-    "favorite_flavor": "ダブルアップル",
+    "favorite_flavor": "ジンジャー",
     "specialty_flavor": "N/A（接客担当）",
     "growth_stats": {
       "primary": "N/A",
@@ -1375,6 +1376,7 @@
       "27歳の日焼けした女性。黒い髪をゆるく後ろで束ね、砂よけの薄いベージュのスカーフを首に巻く。カーキのアウトドアシャツの袖をまくり、サングラスを頭に乗せる。大きな笑顔。宗教的な象徴や実在の人物に似せない。"
     ],
     "spriteScale": 0.977,
+    "favorite_flavor": "グアバ",
     "intro_cutin": {
       "title": "シーシャカフェと砂漠ガイド",
       "display_name": "ヌール・サーリム",
