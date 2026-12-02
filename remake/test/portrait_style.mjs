@@ -347,32 +347,43 @@ for(const choice of ['new','classic']) {
  });
 }
 const workerSource=await read('js/craft/worker.js');
+const workerScenesSource=await read('js/craft/worker-scenes.js');
 for(const choice of ['new','classic']) {
  state.config.portraitStyle=choice;
  const calls=[],loaded=[],nodes=[];
- const layoutEl=(...args)=>{const n=layoutNode(...args);nodes.push(n);return n;};
- const ctx=vm.createContext({el:layoutEl,portraitInfo:(...args)=>{calls.push(args);return data.portraitInfo(...args);},
+ const layoutEl=(...args)=>{
+  const n=layoutNode(...args);
+  Object.assign(n,{isConnected:true,naturalWidth:100,decode:async()=>{},remove(){
+   const stage=nodes.find(node=>node.selector==='div.bench-worker-stage');
+   stage.children=stage.children.filter(child=>child!==n);
+  }});
+  nodes.push(n);return n;
+ };
+ const ctx=vm.createContext({el:layoutEl,setTimeout,clearTimeout,portraitInfo:(...args)=>{calls.push(args);return data.portraitInfo(...args);},
   bgUrl:()=>null,makingUrl:()=>null,timeOfDay:()=> 'day',artHeight:()=>20,artImg:()=>layoutEl('img.art'),
-  buildWorkerActions:()=>({root:layoutEl('div.actions'),ready:Promise.resolve(),show:()=>null,prepare:async()=>{}}),
-  buildWorkerHoles:()=>({root:layoutEl('div.holes'),ready:Promise.resolve(),show(){},reset(){},prepare:async()=>{}}),
-  imageReady:async url=>{loaded.push(url);return true;},workerSceneKey:()=>null,sceneArtUrls:()=>[],readyWorkerImage:async()=>true});
+  buildWorkerHoles:()=>({root:layoutEl('div.holes'),show(){},reset(){},prepare:async()=>{}}),
+  imageReady:async url=>{loaded.push(url);return true;},sceneArtUrls:()=>[]});
+ vm.runInContext(executable(workerScenesSource),ctx);
  vm.runInContext(executable(workerSource)+';this.build=buildWorkerScene;',ctx);
  const worker=ctx.build({mode:'practice'});await worker.ready;
- const actor=nodes.find(n=>n.selector==='img.worker-actor');
+ const actor=()=>nodes.find(n=>n.selector==='div.bench-worker-stage').children.find(n=>n.selector==='img.worker-actor');
+ assert.deepEqual(loaded,[data.portraitInfo('hajime','serious','classic').src]);
  for(const [mental,face] of [['steady','serious'],['unsteady','sad'],['shaken','surprise']]) {
   worker.setMental(mental);
-  assert.equal(actor.src,data.portraitInfo('hajime',face,'classic').src);
-  assert(loaded.includes(actor.src),'Displayed worker expression is preloaded');
+  await new Promise(setImmediate);
+  assert.equal(actor().src,data.portraitInfo('hajime',face,'classic').src);
+  assert(loaded.includes(actor().src),'Displayed worker expression has loaded');
  }
  worker.setMental('steady');worker.setFatigue(1);
- assert.equal(actor.src,data.portraitInfo('hajime','normal','classic').src);
+ await new Promise(setImmediate);
+ assert.equal(actor().src,data.portraitInfo('hajime','normal','classic').src);
  test(`craft worker ${choice} setting keeps fixed face overlays on measured art`,()=>{
   assert(calls.length>5 && calls.every(args=>args[2]==='classic'));
   assert.equal(state.config.portraitStyle,choice);
  });
 }
 const sceneCtx=vm.createContext({});
-vm.runInContext(executable(await read('js/craft/worker-scenes.js'))+';this.key=workerSceneKey;',sceneCtx);
+vm.runInContext(executable(workerScenesSource)+';this.key=workerSceneKey;',sceneCtx);
 const workerSceneKey=sceneCtx.key;
 const readinessSource=await read('js/craft/readiness.js');
 const readinessCtx=vm.createContext({makingUrl:()=>null,bgUrl:()=>null,faceIconUrl:()=>null,audienceAssetUrls:()=>[],WORKER_SCENES:{},workerSceneKey,bowlArtFiles:()=>[],craftStepSkinUrls:()=>[],

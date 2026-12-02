@@ -1,4 +1,5 @@
 // 穴の数・天候は採点の直減点ではなく、実際の温度の動きへつなぐ。
+import { rokuroShape } from "../core/rokuro.js";
 import { clamp, rand } from "../core/util.js";
 import { DB } from "../core/data.js";
 import { state } from "../core/state.js";
@@ -44,7 +45,8 @@ export function steamTemperatureRange(cs, seconds) {
   if (!seconds) return null;
   const selected = { ...cs, steamSeconds: seconds };
   const prediction = cs.steamPrediction ?? { precision: 0, offset: 0, transfer: 1 };
-  const basePrecision = clamp(prediction.precision ?? 0, 0, 1);
+  const glazeBonus = rokuroShape(cs.equip?.bowl) ? 1 / 9 : 0;
+  const basePrecision = clamp((prediction.precision ?? 0) + glazeBonus, 0, 1);
   const mastery = mixMasteryProfile(cs.masteryAtStart ? { flavorMastery: cs.masteryAtStart } : state, cs.mix, DB.flavorById);
   const precision = basePrecision + (1 - basePrecision) * mastery.forecastGain;
   const readBonus = clamp(prediction.readBonus || 0, 0, .3), observedRead = Math.min(.9, precision * .6 + readBonus);

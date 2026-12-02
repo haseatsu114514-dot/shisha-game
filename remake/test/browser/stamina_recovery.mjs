@@ -13,6 +13,7 @@ await suite('stamina-recovery', async check => {
           R.hud.updateHud(); R.pending=R.hud.presentSleepRecovery({before:maximum*before/100,after:maximum*after/100});
         },{before,after});
         await page.locator('.sleep-recovery.show').waitFor();
+        assert.equal(await page.locator('.sleep-recovery').innerText(), '');
         const colors=await page.evaluate(()=>({
           hud:getComputedStyle(document.querySelector('.hud-stamina b')).backgroundColor,
           sleep:getComputedStyle(document.querySelector('.sleep-gauge b')).backgroundColor,

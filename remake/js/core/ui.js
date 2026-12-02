@@ -540,7 +540,7 @@ export function withChapterLoading(load, label) {
 export function withSceneLoading(task, label, { signal, test, notice = true } = {}) {
   if (useSceneLoadingComics()) {
     return withLoading(() => task, {
-      label, delayMs: LOADING_NOTICE_DELAY_MS, autoAdvance: true, signal, ...gameLoadingOptions(state, { record: false }),
+      label, delayMs: LOADING_NOTICE_DELAY_MS, autoAdvance: true, signal, ...gameLoadingOptions(state),
     });
   }
   if (!notice) return task;

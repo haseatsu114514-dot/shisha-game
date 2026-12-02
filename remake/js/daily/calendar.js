@@ -835,7 +835,7 @@ async function performSpotAction(spot, saveGate) {
 
 // 経験値の鍵（SPEC 1.3）: 相手のいる行動は相手のキャラID、相手のいない行動はスポットか行動の種類。
 const TONARI_EXP = {
-  baito: { key: "tonari_shift", place: "tonari_shift" },
+  baito: { key: "tonari_shift", place: "tonari_shift", shiftSlots: SHIFT_SLOTS },
   practice: { key: "tonari_practice", place: "tonari_practice" },
   strawberry: { key: "tonari_practice", place: "tonari_practice" },
   customer: { key: "tonari_seat", place: "tonari_seat" },
@@ -860,7 +860,12 @@ function spotExpTarget(spot) {
   return { key: spot.id, place: spot.id };
 }
 // 絆の深い相手（恋人・締めくくりを読んだ相手）からの誘いは、新鮮さで減らさず多めに入る（LM11）
-const invitationExp = (inv) => inv?.sender ? { key: inv.sender, person: inv.sender, bond: bondInvitation(inv.event, inv.sender) } : null;
+function invitationExp(inv) {
+  if (!inv?.sender) return null;
+  const target = { key: inv.sender, person: inv.sender, bond: bondInvitation(inv.event, inv.sender) };
+  if (inv.event === "__sumi_baito__") target.shiftSlots = SHIFT_SLOTS;
+  return target;
+}
 
 function postponeUnaffordableInvitation(inv) {
   const cost = invitationCost(inv.event);
@@ -1160,15 +1165,15 @@ async function advanceDay() {
     refreshWeather();
     updateHud();
     // 朝は寝た場所で目を覚ます（ふだんは家。前の夜の場面の絵を持ち越さない）
-    setBg(bgUrl(chapterDef?.wakeBackground?.() || "bg_home", "day"), { instant: true });
+    return setBg(bgUrl(chapterDef?.wakeBackground?.() || "bg_home", "day"), { instant: true });
   };
   if (!eveOfFinal && config?.fastDaily) {
-    wake();
+    await wake();
     dawnShownDay = state.day;
   } else if (!eveOfFinal) {
     // 夜の紫が降りて、DAYと残り日数がめくれ、地平線が昇って朝になる（大会当日は当日の演出に任せる）
     await dayTurn(async () => {
-      wake();
+      await wake();
       return { fromDay, day: chapterDay(state), fromLeft, left: daysLeft(), rain: isRainy(), weather: weatherOf(), forecast: tomorrowForecast(), sick: exhausted, tournamentName: chapterDef?.tournamentName, undatedNote: chapterDef?.undatedNote, dayLabel: chapterDef?.dayLabel };
     });
     dawnShownDay = state.day;

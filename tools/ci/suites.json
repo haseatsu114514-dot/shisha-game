@@ -767,6 +767,30 @@
       "run": ["node remake/test/browser/dj_preview.mjs"]
     },
     {
+      "id": "rokuro-model",
+      "title": "Rokuro (potter's wheel) minigame model: five steps, collapse / pierced bottom / twisted cut, grades, the thermo-glaze hagal spec by shape and grade, and result validation for the game",
+      "kind": "quick",
+      "run": ["node remake/test/rokuro_model.mjs"]
+    },
+    {
+      "id": "rokuro-preview",
+      "title": "Rokuro preview in a real browser: portrait board fits phone and PC, intro and ? help, centering by hand, embedded result sent once on keep then exit, images load",
+      "kind": "browser",
+      "weight": 0.4,
+      "timeout": 3,
+      "paths": ["remake/previews/rokuro/**", "remake/js/core/rokuro.js", "remake/test/rokuro_model.mjs", "remake/test/browser/rokuro_preview.mjs", "remake/img/ui/making/bowl_empty_rokuro_*", "remake/img/backgrounds/bg_kumogama_studio_*"],
+      "run": ["node remake/test/browser/rokuro_preview.mjs"]
+    },
+    {
+      "id": "rokuro-workshop",
+      "title": "Tokyo pottery workshop, kiln pickup after saving, and the equipped thermo-glaze bowl",
+      "kind": "browser",
+      "weight": 1,
+      "timeout": 5,
+      "paths": ["remake/test/browser/rokuro_workshop.mjs", "remake/js/core/rokuro.js", "remake/js/minigames/rokuro.js", "remake/js/daily/rokuro-workshop.js", "remake/previews/rokuro/**", "data/dialogue/ch3_kumogama.json", "data/equipment.json", "remake/js/chapters/ch3-tokyo-daily.js", "remake/js/chapters/ch5-tokyo.js", "remake/js/craft/temperature-model.js", "remake/js/craft/conditions.js", "remake/js/craft/thermometer.js"],
+      "run": ["node remake/test/browser/rokuro_workshop.mjs"]
+    },
+    {
       "id": "hobby-gear-vol07",
       "title": "Minigame gear bought once at each venue: hatchet, headphones and dice (VOL07)",
       "kind": "quick",
@@ -3696,6 +3720,7 @@
       "timeout": 20,
       "paths": [
         "remake/index.html",
+        "remake/js/core/rokuro.js",
         "remake/css/**",
         "remake/data/manifest.json",
         "assets/ui/**",
@@ -4663,6 +4688,13 @@
         "remake/js/daily/map-reveals.js",
         "remake/js/core/data.js",
         "remake/test/browser/cinema.mjs",
+        "remake/js/vn/poster-swipe.js",
+        "remake/js/vn/engine.js",
+        "remake/js/looks/vertical/talk.js",
+        "remake/css/vn/poster-swipe.css",
+        "remake/img/cinema-posters/*.webp",
+        "remake/img/cinema/screens/*.webp",
+        "remake/js/core/scene-art.js",
         "assets/ui/map-rojiura-cinema.webp",
         "assets/backgrounds/bg_rojiura_cinema*.png",
         "remake/img/backgrounds/bg_rojiura_cinema*.webp"

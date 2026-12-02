@@ -1,4 +1,4 @@
-// The first visit is silent: the cut-in follows his portrait before the order choice.
+// The regular appears during the tonari opening, before the first brewing tutorial.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -24,7 +24,7 @@ try {
     core.state.flags._intro_sumi = true;
     window.T = { core, vn };
     window.sceneDone = false;
-    vn.play("ch1_salaryman_regular").then(() => { window.sceneDone = true; });
+    vn.play("ch1_opening").then(() => { window.sceneDone = true; });
   });
   let found = false;
   for (let i = 0; i < 100; i++) {
@@ -48,7 +48,7 @@ try {
   assert.match(media.background, /character_intros\/graphic\/bg_salaryman\.webp$/);
   assert(media.portraitReady && media.backgroundReady && media.seen, JSON.stringify(media));
   assert.deepEqual(errors, []);
-  console.log("salaryman_intro: silent first visit shows graphic cut-in before choice");
+  console.log("salaryman_intro: opening shows the graphic cut-in before the tutorial");
 } finally {
   await browser.close();
 }

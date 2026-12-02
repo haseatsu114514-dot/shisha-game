@@ -390,7 +390,7 @@ export const FLOOR_VENUES = Object.freeze({
     duskLog: "高架下に夜の灯りが点いてきた。仕事帰りの客が入りはじめる",
     entry: freezeObj({
       slots: 1, stamina: 14, noonOnly: false, dusk: false,
-      basePay: null, commissionPercent: FLOOR_COMMISSION_PERCENT, calledBonus: 5000,
+      basePay: Object.freeze([8000, 10000, 12000, 14000, 16000]), commissionPercent: FLOOR_COMMISSION_PERCENT, calledBonus: 5000,
     }),
     price: PRICE, // 暫定で共通単価（後で店舗別に上書き可能）
     rules: freezeObj({
@@ -523,7 +523,7 @@ export function floorVenue(venueOrId = "tonari") {
   };
 }
 
-/** 店舗・章ごとの基本給（暫定は全店舗共通で shift-pay.js の FLOOR_SHIFT_BASE を参照。店舗別上書きも可）。 */
+/** 店舗・章ごとの基本給（指定のない店舗は2コマ勤務の基本給を使う）。 */
 export function floorVenueBasePay(venueOrId = "tonari", chapter = 1) {
   const v = floorVenue(venueOrId);
   const custom = v.entry?.basePay;

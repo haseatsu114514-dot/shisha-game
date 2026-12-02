@@ -1,0 +1,170 @@
+import assert from "node:assert/strict";
+import { suite } from "./support.mjs";
+
+const dt = id => `[data-test="${id}"]`;
+const workshop = "ch3_tokyo_kumogama";
+const stateOf = page => page.evaluate(() => structuredClone(window.__remake.state));
+const turbo = page => page.evaluate(async () => {
+  const { vnTest } = await import("./js/vn/engine.js");
+  vnTest.turbo = true;
+  vnTest.choose = () => 0;
+});
+
+async function loadSlot(page) {
+  await page.reload();
+  await page.locator(dt("title-load")).click();
+  await turbo(page);
+  await page.locator(dt("slot-0")).click();
+}
+async function visit(page, id = workshop) {
+  await page.locator(dt("pin-" + id)).click();
+  await page.locator(dt("map-go")).click();
+}
+const mapAt = (page, day, slot) => page.waitForFunction(([day, slot]) => window.__remake?.state?.day === day
+  && window.__remake.state.slot === slot && document.querySelector('.map:not(.done) [data-test="pin-ch3_tokyo_park"]')
+  && !document.querySelector("#modal.show"), [day, slot], { timeout: 30000 });
+
+await suite("rokuro-workshop", async check => {
+  await check("東京の地図から窯入れ、翌日の受け取りと装備", async page => {
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js"), progress = await import("./js/chapters/ch3-progress.js");
+      const s = core.newGame();
+      Object.assign(s, { chapter: 3, phase: "daily", day: 34, slot: 0, money: 15000 });
+      Object.assign(s.flags, { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _lime_tut: 1,
+        _ch3_opening_read: true, _ch3_rules_read: true, _ch3_registration_read: true, _ch2_region: "tokyo",
+        _ch3_intro: { routeVersion: 3, startDay: 29, titleSeen: true, prologueStep: 4,
+          stage: progress.chapterThreeScenes(s).findIndex(scene => scene.id === "ch3_naru_contact_before_tournament") } });
+      Object.assign(core.config, { mute: true, textSpeed: 4 });
+      core.saveConfig(); core.save();
+    });
+    await loadSlot(page);
+    await mapAt(page, 34, 0);
+    await visit(page);
+    await page.locator('.cutin[data-char="meguru"]').waitFor();
+    await page.locator(dt("rokuro-play")).click();
+    const frame = page.frameLocator(dt("rokuro-frame"));
+    await frame.locator("#exit").click();
+    await mapAt(page, 34, 0);
+    const first = await stateOf(page);
+    assert(first.flags._intro_meguru && first.met.meguru);
+    assert.equal(first.money, 15000);
+    assert.equal(first.flags._rokuro_pending, undefined);
+
+    // 操作だけを自動操縦に切り替え、本編と同じ iframe から「これにする」を送る。
+    await page.route("**/previews/rokuro/index.html?*", route => {
+      const url = new URL(route.request().url());
+      url.searchParams.set("pilot", "auto"); url.searchParams.set("shape", "hira"); url.searchParams.set("rate", "4");
+      return route.fulfill({ status: 302, headers: { location: url.href } });
+    }, { times: 1 });
+    await visit(page);
+    await page.locator(dt("rokuro-play")).click();
+    await frame.locator("#keep").click({ timeout: 30000 });
+    await mapAt(page, 34, 1);
+    const fired = await stateOf(page);
+    assert.equal(fired.money, 12000);
+    assert.equal(fired.flags._rokuro_plays, 1);
+    assert.equal(fired.flags._rokuro_pending.shape, "hira");
+    assert.equal(fired.flags._rokuro_pending.readyDay, 35);
+    assert(!fired.owned.includes("rokuro_hira"));
+    await visit(page);
+    await mapAt(page, 34, 1);
+    await loadSlot(page);
+    await mapAt(page, 34, 1);
+    assert.deepEqual((await stateOf(page)).flags._rokuro_pending, fired.flags._rokuro_pending);
+
+    await visit(page, "ch3_tokyo_room");
+    await mapAt(page, 35, 0);
+    await visit(page);
+    await page.locator(dt("rokuro-equip")).click();
+    await mapAt(page, 35, 0);
+    await loadSlot(page);
+    await mapAt(page, 35, 0);
+    const kept = await stateOf(page);
+    assert.equal(kept.money, 12000);
+    assert.equal(kept.flags._rokuro_pending, undefined);
+    assert.equal(kept.flags._rokuro_pieces.hira.grade, fired.flags._rokuro_pending.grade);
+    assert.deepEqual(kept.owned.filter(id => id === "rokuro_hira"), ["rokuro_hira"]);
+    assert.equal(kept.equip.bowl, "rokuro_hira");
+
+    const gear = await page.evaluate(async () => {
+      const { newSession } = await import("./js/craft/session.js");
+      const { temperatureBands, equipSpecOf } = await import("./js/craft/temperature-model.js");
+      const { buildThermometer } = await import("./js/craft/thermometer.js");
+      const { steamTemperatureRange } = await import("./js/craft/conditions.js");
+      const { equipmentProductArt } = await import("./js/daily/shop.js");
+      const { hagalSpec } = await import("./previews/rokuro/model.mjs");
+      const cs = newSession("rehearsal");
+      const spec = equipSpecOf(cs.equip.bowl, cs.rokuroPieces), expected = hagalSpec({ shape: "hira", ...cs.rokuroPieces.hira });
+      const steam = session => { const r = steamTemperatureRange(session, 180); return r.high - r.low; };
+      const standard = { ...cs, equip: { ...cs.equip, bowl: "silicone_bowl" } };
+      const insight = { ...standard, steamPrediction: { ...standard.steamPrediction, precision: standard.steamPrediction.precision + 1/9 } };
+      const thermo = buildThermometer({ cs }), glaze = thermo.root.querySelector(".rokuro-glaze");
+      thermo.update(.2); const cold = glaze.style.getPropertyValue("--glaze-heat");
+      thermo.update(.85);
+      return { capacity: spec.capacity, width: spec.widthFactor, expected: expected.widthFactor,
+        relative: temperatureBands(cs).equipWidth / temperatureBands(standard).equipWidth,
+        forecast: steam(cs), standard: steam(standard), insight: steam(insight), cold, hot: glaze.style.getPropertyValue("--glaze-heat"),
+        art: !!equipmentProductArt(cs.equip.bowl)?.querySelector(".art") };
+    });
+    assert.equal(gear.capacity, 13);
+    assert.equal(gear.width, gear.expected);
+    assert(Math.abs(gear.relative - gear.expected) < 1e-9);
+    assert(gear.forecast < gear.standard && Math.abs(gear.forecast - gear.insight) < 1e-9);
+    assert.equal(Number(gear.cold), 0); assert.equal(Number(gear.hot), 1);
+    assert(gear.art);
+  });
+
+  await check("体験料と中断、第5章での受け取り", async page => {
+    await turbo(page);
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const { visitWorkshop } = await import("./js/daily/rokuro-workshop.js");
+      const s = core.newGame();
+      Object.assign(s, { chapter: 3, day: 34, slot: 0, money: 2999 });
+      Object.assign(s.flags, { _ch2_region: "tokyo", _intro_meguru: true, _rokuro_guided: true });
+      s.met.meguru = true;
+      window.visitKiln = visitWorkshop;
+      window.kilnVisit = visitWorkshop();
+    });
+    assert(await page.locator(dt("rokuro-play")).isDisabled());
+    await page.locator(dt("rokuro-back")).click();
+    assert.equal(await page.evaluate(() => window.kilnVisit), false);
+    const poor = await stateOf(page);
+    assert.equal(poor.money, 2999);
+    assert.equal(poor.flags._rokuro_plays, undefined);
+
+    await page.evaluate(() => { window.__remake.state.money = 3000; window.kilnVisit = window.visitKiln(); });
+    await page.locator(dt("rokuro-play")).click();
+    const frame = page.frameLocator(dt("rokuro-frame"));
+    await frame.locator("#start").waitFor();
+    const result = { type: "rokuro-result", version: 1, shape: "tsutsu", grade: "S", score: 98, evenness: .9 };
+    await page.evaluate(data => window.postMessage(data, location.origin), result);
+    await frame.locator("#exit").click();
+    assert.equal(await page.evaluate(() => window.kilnVisit), false, "結果は工房のフレームからだけ受け取る");
+    await page.evaluate(() => { window.kilnVisit = window.visitKiln(); });
+    await page.locator(dt("rokuro-play")).click();
+    await frame.locator("#start").waitFor();
+    await page.evaluate(async () => { (await import("./js/core/state.js")).newGame(); });
+    assert.equal(await page.evaluate(() => window.kilnVisit), false);
+    assert.equal(await page.locator(dt("rokuro-frame")).count(), 0);
+
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js"), tokyo = await import("./js/chapters/ch5-tokyo.js");
+      const s = core.state;
+      Object.assign(s, { chapter: 5, day: 80, slot: 1, money: 1000 });
+      Object.assign(s.flags, { _ch2_region: "tokyo", _intro_meguru: true, _rokuro_guided: true,
+        _rokuro_pending: { shape: "tsutsu", grade: "A", warped: true, readyDay: 40 } });
+      const spot = tokyo.tokyoSpotsNow(s).find(item => item.id === "ch5_tokyo_kumogama");
+      window.kilnVisit = tokyo.performTokyoSpot(spot);
+    });
+    await page.locator(dt("rokuro-store")).click();
+    const action = await page.evaluate(() => window.kilnVisit);
+    assert.equal(action.used, false);
+    const received = await stateOf(page);
+    assert.deepEqual([received.day, received.slot, received.money], [80, 1, 1000]);
+    assert(received.owned.includes("rokuro_tsutsu"));
+    assert.deepEqual(received.flags._rokuro_pieces.tsutsu, { grade: "A", warped: true });
+    assert.equal(await page.evaluate(async () => (await import("./js/chapters/ch5-tokyo.js"))
+      .tokyoSpotsNow().some(item => item.id === "ch5_tokyo_kumogama")), false);
+  });
+});

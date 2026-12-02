@@ -9,8 +9,8 @@ export async function openDay2Guide() {
   const owner = state;
   if (owner?.chapter !== 1) return;
   const topics = [
-    ["大会", `DAY${TOURNAMENT_DAY}にC.STATIONと同じビルのイベントホールでSMOKE CROWN CUP。${regulationFor({ mode: "tournament" }).label}。`],
-    ["公式アプリ", "会場の案内がMOKUMOKUパッキーに届く。体力を使う自由行動のたびに自動で1回転。遊び方は地図のパッキーをタップ。"],
+    ["大会", `DAY${TOURNAMENT_DAY}にC.STATIONと同じビルのイベントホールでSMOKE CROWN CUP。${regulationFor({ mode: "tournament" }).label}（大会支給）。提供した一台を二度調整する。`],
+    ["公式アプリ", "MOKUMOKUパッキーは体力を使う自由行動で自動で1回転。当たると経験値。詳しくは地図のパッキーをタップ。"],
     ["昼と夜", "昼と夜で1回ずつ動ける。夜に予定がある日は、地図の「！」が目印。"],
     ["配達", "PEPPERMINTにミント、EDENに古いダブルアップルを届け、tonariへ報告。配達で体力や行動枠は使わない。"],
   ];

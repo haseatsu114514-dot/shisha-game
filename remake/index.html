@@ -52,17 +52,33 @@
       new Promise((resolve) => setTimeout(resolve, 15000)),
     ]),
   };
-  let mode = null, read = [], list = [];
+  let mode = null, list = [];
   try { mode = localStorage.getItem("suien_loading_comics"); } catch (_) { /* 保存を読めない環境はプレイヤーの既定 */ }
   // 漫画を毎回出すのはプレイヤーの既定。自動操作のブラウザ（既存の検査）は従来どおり出さない（js/core/loading.js の comicLoadingRequired と同じ）。
   if (!(mode === "always" || (mode !== "wait" && navigator.webdriver !== true))) return;
   try { list = JSON.parse(document.getElementById("boot-comics").textContent); } catch (_) { return; }
-  try { read = JSON.parse(localStorage.getItem("suien_remake_loading_comics_read") || "[]"); } catch (_) { read = []; }
-  const unread = list.filter((comic) => !(Array.isArray(read) && read.includes(comic.id)));
-  const pool = unread.length ? unread : list;
+  // モジュールが届く前にも、本編と同じ表示順（旧版は読了順）で選ぶ。
+  const shownKey = "suien_remake_loading_comics_shown";
+  const history = () => {
+    for (const key of [shownKey, "suien_remake_loading_comics_read"]) {
+      try {
+        const ids = JSON.parse(localStorage.getItem(key));
+        if (Array.isArray(ids)) return ids;
+      } catch (_) { /* 保存不可・壊れた記録 */ }
+    }
+    return [];
+  };
+  const shown = history();
+  const oldest = Math.min(...list.map(comic => shown.indexOf(comic.id)));
+  const pool = list.filter(comic => shown.indexOf(comic.id) === oldest);
   if (!pool.length) return;
   const comic = pool[crypto.getRandomValues(new Uint32Array(1))[0] % pool.length];
   window.SUIEN_BOOT_COMIC = comic;
+  window.SUIEN_RECORD_BOOT_COMIC = () => {
+    const ids = history();
+    if (ids.at(-1) === comic.id) return;
+    try { localStorage.setItem(shownKey, JSON.stringify([...ids.filter(id => id !== comic.id), comic.id])); } catch (_) { /* 保存不可 */ }
+  };
   for (const panel of comic.panels) {
     const link = document.createElement("link");
     link.rel = "preload"; link.as = "image"; link.href = "img/" + panel.src; link.setAttribute("fetchpriority", "high");
@@ -225,6 +241,7 @@
     if (ok) {
       sheet.classList.remove("is-waiting");
       sheet.classList.add("is-ready");
+      window.SUIEN_RECORD_BOOT_COMIC();
     } else {
       // 絵が届かないとき（通信が切れた等）は、漫画のない起動画面に戻す（紙面の場所はそのまま）。
       sheet.classList.replace("is-waiting", "is-blank");

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { LOADING_COMICS, eligibleLoadingComics } from '../js/core/loading-comics.js';
 import { hasMetCharacter } from '../js/core/title-art-unlock.js';
 import { minigameLoadingOptions } from '../js/minigames/minigame-loading.js';
+import { selectLoadingComic, warmNextLoadingComic } from '../js/core/loading.js';
 import { gameLoadingOptions } from '../js/core/loading-context.js';
 import { KNOWN_AT_START } from '../js/core/state.js';
 
@@ -199,6 +200,31 @@ assert.equal(gameLoadingOptions(fresh, { record: false }).onRead, null, 'preview
   // Another tab (or a save transfer) may rewrite the record: the next read must see it.
   store.set(KEY, JSON.stringify(['restored-17']));
   assert.deepEqual(log.readLoadingComicsRead(), ['restored-17']);
+  // Old saves seed the rotation from their gallery record. Selection and warming alone never consume an episode.
+  const options = gameLoadingOptions(null);
+  const available = eligibleLoadingComics(LOADING_COMICS, options);
+  const original = ['restored-17'];
+  assert.deepEqual(log.loadingComicHistory(), original);
+  const order = [...original];
+  for (let i = 1; i < available.length; i++) {
+    const warmed = warmNextLoadingComic(available, options);
+    assert.deepEqual(log.loadingComicHistory(), order);
+    const chosen = selectLoadingComic(available, options);
+    assert.equal(chosen.id, warmed.id);
+    assert(!order.includes(chosen.id));
+    options.onShown(chosen);
+    order.push(chosen.id);
+  }
+  for (let cycle = 0; cycle < 2; cycle++) {
+    for (const id of order) {
+      const chosen = selectLoadingComic(available, options);
+      assert.equal(chosen.id, id);
+      options.onShown(chosen);
+    }
+  }
+  const unlocked = gameLoadingOptions(everyone, { chapter: 5 });
+  assert(!order.includes(selectLoadingComic(LOADING_COMICS, unlocked).id), 'newly eligible unseen comic goes first');
+  assert.deepEqual(log.readLoadingComicsRead(), original, 'displaying episodes leaves gallery order intact');
   failing = true;
   assert.deepEqual(log.readLoadingComicsRead(), [], 'blocked storage reads as nothing read');
   assert.doesNotThrow(() => log.recordLoadingComicRead('sumi-cold-tea'), 'blocked storage never breaks the game');

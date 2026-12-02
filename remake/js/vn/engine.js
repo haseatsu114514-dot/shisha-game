@@ -33,6 +33,7 @@ import { showShishaDiagram, hideShishaDiagram } from "./shisha-diagram.js";
 import { setCinemaScreen, cinemaSceneUrl, CINEMA_SCENES } from "../core/scene-art.js";
 import { reducedMotion } from "../core/transition-kit.js";
 import { vnBreath } from "./breath.js";
+import { createPosterSwipe } from "./poster-swipe.js";
 
 // 立ち絵を出さない話者（主人公は一人称視点）
 const NO_PORTRAIT = new Set(["hajime", "hazime", "", "everyone", "customer", "shop_clerk", "old_man", "traveler"]);
@@ -221,6 +222,18 @@ function buildDom() {
         return;
       }
       if (!sendKey || !onChoice) running.choiceNavigated = true;
+      // ポスターの棚（layout "posters"）: ←→で送り、Enterで中央の作品に決める。
+      if (running.posterSwipe) {
+        const swipe = running.posterSwipe;
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          e.preventDefault();
+          swipe.move(e.key === "ArrowRight" ? 1 : -1); // 音と題名の札は onMove が更新する
+          swipe.confirm.focus();
+        } else if (e.key === "Enter" && !e.target?.closest?.("button, a[href], input, select, textarea, [contenteditable]")) {
+          e.preventDefault(); swipe.confirm.click();
+        }
+        return;
+      }
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
         const current = choices.indexOf(document.activeElement);
@@ -408,6 +421,7 @@ export function play(idOrDlg, opts = {}) {
     dom.log.classList.remove("show");
     dom.portraits.replaceChildren();
     dom.choices.replaceChildren();
+    dropPosterShelf();
     setChoicePrompt("");
     dom.text.innerHTML = "";
     dom.next.classList.remove("show");
@@ -599,6 +613,7 @@ function finish(cancelled = false) {
   dom.portraits.replaceChildren();
   cutin?.clear();
   hideShishaDiagram(); // 会話終了（SKIP/キャンセル含む）で図解を片付ける（#1128）
+  dropPosterShelf(); // 縦画面の上の絵へ移したポスター棚も残さない
   setCinemaScreen(null, { redraw: false }); // 紙芝居の場面は会話の中だけ。次に映画館を描く時は代表の場面から
   dom.effect.dataset.effect = "";
   layers.vn.classList.remove("sepia", "flashback");
@@ -1388,6 +1403,8 @@ function showChoices(line) {
   const r = running;
   r.waitingChoice = true;
   r.choiceLine = line;
+  dropPosterShelf();
+  if (line.layout === "posters" && line.choices?.length) return showPosterChoices(line);
   // 実回答の記録はpickChoiceのフックへ。占いは対象/期限/台詞照合済みの2択だけ示す。
   const fortuneHint = fortuneChoiceIndex(state, r.id, line, DB.fortuneHints);
   const growthHint = growthChoiceIndex(state, r.currentId || r.id, line, DB.fortuneHints, r.growthScene);
@@ -1439,9 +1456,49 @@ function showChoices(line) {
   kickAuto();
 }
 
+// 縦画面では棚が上の絵へ移る（looks/vertical/talk.js）。決めた・場面が替わったら、どこにあっても外す。
+let liveShelf = null;
+function dropPosterShelf() {
+  liveShelf?.remove();
+  liveShelf = null;
+  if (running) running.posterSwipe = null;
+  dom.choices.classList.remove("posters");
+  layers.vn.classList.remove("posters-choosing");
+}
+
+// 映画館のポスターを横に送って1本選ぶ（core/cinema-discovery.js）。題名とコピーは絵にあるので重ねない。
+function showPosterChoices(line) {
+  const r = running;
+  const swipe = createPosterSwipe({
+    choices: line.choices,
+    onPick: (c) => pickChoice(line, c),
+    onMove: () => {
+      if (running !== r || !r.waitingChoice || r.choiceLine !== line) return;
+      SE.uiCursor?.();
+    },
+  });
+  r.posterSwipe = swipe;
+  liveShelf = swipe.root;
+  dom.choices.replaceChildren(swipe.root, swipe.confirm);
+  dom.choices.classList.add("show", "posters");
+  r.choiceShownAt = performance.now();
+  r.choiceNavigated = false;
+  // 選ぶ間は会話欄と操作札を隠し、ポスターを大きく映す（css/vn/poster-swipe.css）。
+  layers.vn.classList.add("posters-choosing");
+  swipe.confirm.focus();
+  kickAuto();
+}
+
 function autoChoose() {
   const r = running;
   if (!r || !r.waitingChoice) return;
+  if (r.posterSwipe) {
+    const titles = (r.choiceLine?.choices || []).map(c => c.text || "");
+    const idx = vnTest.choose ? vnTest.choose(r.id, titles) : 0;
+    const c = r.choiceLine.choices[Math.max(0, Math.min(titles.length - 1, idx | 0))];
+    if (c) pickChoice(r.choiceLine, c);
+    return;
+  }
   const btns = [...dom.choices.querySelectorAll(".vn-choice")];
   const idx = vnTest.choose ? vnTest.choose(r.id, btns.map((b) => b.textContent)) : 0;
   btns[Math.max(0, Math.min(btns.length - 1, idx | 0))]?.click();
@@ -1454,6 +1511,7 @@ function pickChoice(line, c) {
   if (r.owner !== state) return finish(true);
   SE.uiDecide?.();
   r.waitingChoice = false;
+  if (r.posterSwipe) dropPosterShelf();
   dom.choices.classList.remove("show");
   dom.choices.replaceChildren();
   if (line._romanceTransient) return resumeRomanceHesitation(c.action);

@@ -25,9 +25,9 @@ export const pullView = {
       html: `<svg viewBox="${meterViewBox}">${meterNeedle}</svg>` });
     const gauge = el("div.vtc-pull-dial", [bands, pointer]);
     const legend = el("div.vtc-pull-legend", [
-      el("span", { text: "下げ吸い" }),
+      el("span", { text: "左ほど強く下げる" }),
       el("span", { text: "キープ" }),
-      el("span", { text: "上げ吸い" }),
+      el("span", { text: "右ほど強く上げる" }),
     ]);
     const life = el("span.vtc-pull-life", { role: "img" });
     let leafSignature = "", bandSignature = "", needleObserver;

@@ -211,5 +211,28 @@
       "source": "asset_sources/character-intros/graphic-20261031/replacements/2026-11-02/bg_noor.png（グラフィック背景の原画 1672×941 を高さ1024へ拡大し右寄せで1536×1024に切り出し）",
       "brief": "DSR11 / PR #2382. Graphic-poster background, no people or text; dark left third and lower area for the portrait and text."
     }
+  },
+  {
+    "id": "meguru",
+    "color": "#cf6a3a",
+    "secondary": "#3d5a9e",
+    "shadow": "#1c1310",
+    "expression": "normal",
+    "portrait": "assets/sprites/characters/meguru/chr_meguru_normal.png",
+    "motif_label": "ろくろ・土の渦・窯の炎（藍と朱）",
+    "caption_source": "data/characters.json: meguru.intro_cutin",
+    "backgrounds": {
+      "illustrated": {
+        "src": "asset_sources/character-intros/recent-cast/backgrounds/meguru.png",
+        "sha256": "cdbb62952f370a61036693893864f8d58cceebc89aa32b4d8f195a56bed0ff3f"
+      }
+    },
+    "generation": {
+      "tool": "OpenAI images/edits (gpt-image-2.6-sunburst)",
+      "date": "2026-12-02",
+      "source": "asset_sources/ui/rokuro-20261202/originals/cutin_bg.png（2048×1152 を高さ1024へ縮小し右寄せで1536×1024に切り出し。グラフィック絵柄の bg_meguru.webp と同じ原画）",
+      "brief": "Graphic-poster background, no people or text; indigo and vermilion potter's wheel, clay spiral and kiln flame; dark left third and lower area for the portrait and text."
+    },
+    "portrait_sha256": "e66b414883a3051fc890513355893d1ad8c9c8ba8b14a274d8030ff6b2df39da"
   }
 ]
