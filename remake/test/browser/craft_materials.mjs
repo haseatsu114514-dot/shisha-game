@@ -27,12 +27,14 @@ async function demoKeyboardLoop(page) {
     assert.equal(focus.inside, true, `${key} #${i}: focus left the demo sheet to ${focus.at}`);
   }
 }
-// #3815: 穴あけのお手本は廃止。シート自体の検査は、残っている吸い出しのお手本（第1章大会の旧方式＝リニューアルの「?」）で行う。
+// #3815: 穴あけのお手本は廃止。シート自体の検査は、残っている吸い出しのお手本（比較プレビューのリニューアル版の「?」）で行う。
 async function setupPullDemo(page) {
   await page.evaluate(async () => {
     const core = await import("./js/core/state.js"); core.newGame(); core.config.craftVersion = "renewal";
     window.F = { core, session: await import("./js/craft/session.js"), demo: await import("./js/craft/demo.js") };
     F.cs = F.session.newSession("tournament");
+    if (F.cs.craftVersion !== "sakurai") throw new Error("第1章大会は共通の作業台を使う");
+    Object.assign(F.cs, { preview: true, craftVersion: "renewal" });
     await F.session.openBench(F.cs).ready;
     // 本番の吸い出しと同じく、工程の素材がそろってから札を出す（読み込み中の作業台は押せない）。
     await F.session.waitBenchReady(F.cs, "pull");
