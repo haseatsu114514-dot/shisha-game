@@ -797,9 +797,6 @@ async function tournamentDay() {
   bc.clearComments();
   await playLive("ch1_tournament_match", venue());
   await playLive("ch1_tournament_r1_end", venue());
-  await showStandings(1, avgScore(cs.holes.score, cs.heat.score), cs, state.tournament, carryP);
-  save();
-  await playTournamentEvent(cs, "interlude1", venue("ROUND 1 終了", { card: interval("ROUND 1 → ROUND 2") }));
 
   // ROUND 2 ── 吸い出し・提供
   await roundCut("ROUND 2", "吸い出し・提供");
@@ -819,7 +816,10 @@ async function tournamentDay() {
   bc.clearComments();
   // 審査員への提供開始の掛け合い（#3060）。4台が審査席に並び、一口目を待つ間。
   await playTournamentEvent(cs, "serve", venue());
-  await playLive("ch1_tournament_r2_end", venue());
+  await showStandings(1, avgScore(cs.holes.score, cs.heat.score), cs, state.tournament, carryP);
+  save();
+  await playTournamentEvent(cs, "interlude1", venue("準備工程の中間発表", { card: interval("準備工程の得票") }));
+  await playLive("ch1_tournament_r2_end", venue("ROUND 2 ／ 吸い出し・提供"));
   cs.stats = computeShisha(cs);
   await showStandings(2, avgScore(cs.holes.score, cs.heat.score, cs.stats.craftQuality), cs, state.tournament, carryP);
   save();

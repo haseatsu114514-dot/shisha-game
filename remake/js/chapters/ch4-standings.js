@@ -14,7 +14,7 @@ const NAME = { master_hookah: "王 煙楼" };
 export const chapterFourNameOf = id => id === "hajime" ? "はじめ" : NAME[id] || displayName(id, state);
 const nameOf = id => NAME[id] || displayName(id, state);
 const NOTES = [
-  "制作が終わり、次は吸い出しと提供。",
+  "全台の提供が終わりました。まずは準備工程の得票です。",
   "提供を終えた一台。次は客席での調整。",
   "一度目の調整を終え、同じ一台をもう一度確かめる。",
 ];
@@ -64,7 +64,7 @@ export function playChapterFourVotes(view, p, { before, rows = chapterFourStandi
 export async function showChapterFourStandings(p, { before = null } = {}) {
   const view = chapterFourStandingsView(p);
   const closed = modal({ title: "いま、動いた持ち点。", body: view, className: CH4_CONTEST_MODAL,
-    options: [{ label: "続きを作る", value: true, primary: true, test: "ch4-standings-continue" }] });
+    options: [{ label: p.voted === 1 ? "提供の評価へ" : "続きを作る", value: true, primary: true, test: "ch4-standings-continue" }] });
   playChapterFourVotes(view, p, { before });
   await closed;
 }

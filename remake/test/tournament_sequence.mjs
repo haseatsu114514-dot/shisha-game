@@ -44,6 +44,8 @@ const failedCompletion=failure.texts.filter(x=>completion.test(x.text));
 const result={mode:!process.argv.includes('--baseline')?'regression':'baseline',success:success.trace,failure:failure.trace,early_completion:early,failed_completion:failedCompletion,scope:'Real chapter module public devTournament. Gameplay/UI/VN/time/save ports controlled; real browser AUTO/SKIP/LOAD not tested.'};
 console.log(JSON.stringify(result,null,2));
 if(!process.argv.includes('--baseline')){
+ assert(success.trace.indexOf('standings:1') > success.trace.indexOf('ch1_tournament_served'));
+ assert(!failure.trace.includes('standings:1'));
  assert.equal(early.length,0,'completion must not precede actual runPull');assert.equal(failedCompletion.length,0,'failure must not claim completion');
  assert.equal(success.trace.filter(x=>x==='ch1_tournament_served').length,1);assert(success.trace.indexOf('pull')<success.trace.indexOf('ch1_tournament_served'));
  assert(success.trace.indexOf('ch1_tournament_served')<success.trace.indexOf('ch1_tournament_r2_end'));
