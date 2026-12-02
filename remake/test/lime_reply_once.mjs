@@ -108,7 +108,7 @@ test('two pending selections for the same message settle once before animation',
   assert.equal(f.item.replyState, 'replied'); assert.deepEqual(logs(f.item), expectedLog);
   await f.finish(); await Promise.all([a, b]);
   assert.equal(f.original.gains.length, 1);
-  assert.deepEqual(f.notes, ['♡ ほんの少し仲良くなった']);
+  assert.deepEqual(f.notes, ['♡ 好感度 +0.2125 pt']);
 });
 
 test('back/reentry during the sent bubble cannot offer another reply', async () => {
@@ -119,7 +119,7 @@ test('back/reentry during the sent bubble cannot offer another reply', async () 
   await f.finish(); await Promise.all([first, reopened]);
   assert.equal(f.original.gains.length, 1);
   assert.equal(f.bubbles.filter(b => b.animate).length, 1, 'old generation must not start the peer animation');
-  assert.deepEqual(f.notes, ['♡ ほんの少し仲良くなった']);
+  assert.deepEqual(f.notes, ['♡ 好感度 +0.2125 pt']);
 });
 
 test('a selected choice whose item was already completed is rejected', async () => {
@@ -231,7 +231,7 @@ test('maxed friend: selecting a rewarded reply grants one EXP award and no affin
 test('friend whose reply just reaches MAX earns only normal affinity', async () => {
   const f = await fixture({ affinity: 65 }); f.item.msg.friend = true;
   await finishReply(f); assert.equal(f.original.affinity, 66); assert.equal(f.original.xp, 0);
-  assert.deepEqual(f.notes, ['♡ ほんの少し仲良くなった']);
+  assert.deepEqual(f.notes, ['♡ 好感度 +0.2125 pt']);
 });
 
 test('resends and duplicate origins cannot award EXP', async () => {

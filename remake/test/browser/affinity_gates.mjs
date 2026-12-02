@@ -102,7 +102,7 @@ await suite("affinity-gates", async check => {
         await target[options.hasTouch ? "tap" : "click"]();
       };
       await act('[data-test="reply-0"]');
-      const feedback = page.locator(".lime-note").filter({ hasText: "♡ ほんの少し仲良くなった" });
+      const feedback = page.locator(".lime-note").filter({ hasText: "♡ 好感度 +0.6375 pt" });
       await feedback.waitFor(); assert.equal(await feedback.count(),1);
       await assertFits(page,".lime-note");
       await page.locator('[data-test="phone-next"]').waitFor();

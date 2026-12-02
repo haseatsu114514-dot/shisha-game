@@ -151,10 +151,35 @@ for (const outcome of ["complete", "cancel", "missing", "throw", "abort"]) {
 }
 reset();
 
-// 通知ボタンは一度だけ最新の送り主を渡す。
-reset(); state.inbox.push(item(invitation("a", "minto")), item(invitation("b", "rio")));
-const opened = []; phone.pushNotice(2, { onOpen: (sender) => opened.push(sender) });
-const notice = find(layers.toasts, "lime-notice"); assert.equal(notice.tag, "button"); notice.onclick(); notice.onclick(); assert.deepEqual(opened, ["rio"]); assert.equal(notice.parent, null);
+// 新着だけを送り主ごとにまとめる。最初の通知を開いたあとは、地図に戻るまで次を待つ。
+reset();
+state.inbox.push(item(invitation("old", "naru")), item(invitation("a", "minto")),
+  item(invitation("b", "rio")), item(invitation("c", "rio")));
+const opened = [], timers = [];
+const savedDocument = context.document, savedTimeout = context.setTimeout;
+context.document = { body: { dataset: { screen: "map" } }, querySelector: () => true };
+context.setTimeout = (fn, ms) => { timers.push({ fn, ms }); return timers.length; };
+phone.pushNotice(3, { onOpen: sender => opened.push(sender) });
+const notice = find(layers.toasts, "lime-notice");
+assert.equal(notice.tag, "button");
+assert.equal(notice.querySelectorAll(".lp-text")[0].text, "新着メッセージが2件あります");
+assert.equal(layers.toasts.children.length, 1);
+notice.onclick(); notice.onclick();
+assert.deepEqual(opened, ["rio"]); assert.equal(notice.parent, null);
+context.document.body.dataset.screen = "vn";
+const resumeNotices = timers.find(timer => timer.ms === 0).fn;
+resumeNotices();
+assert.equal(layers.toasts.children.length, 0);
+context.document.body.dataset.screen = "map";
+resumeNotices();
+const secondNotice = find(layers.toasts, "lime-notice");
+assert.equal(secondNotice.querySelectorAll(".lp-text")[0].text, "新着メッセージが1件あります");
+secondNotice.onclick();
+assert.deepEqual(opened, ["rio", "minto"]);
+resumeNotices();
+assert.equal(layers.toasts.children.length, 0, "古い未読は再通知しない");
+context.document = savedDocument;
+context.setTimeout = savedTimeout;
 
 // #1081 C03: 未読/既読保留の重要な誘いは、再案内で時計を戻さず3日後に一度だけ促す。
 for (const read of [false, true]) {
