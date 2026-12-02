@@ -11,6 +11,7 @@ async function startGame(page) {
     const title = await import("./js/scenes/title.js");
     core.loadConfig();
     core.config.shortSeen = false;
+    core.config.fastDaily = false;
     core.saveConfig();
     core.newGame();
     core.save();
@@ -19,14 +20,15 @@ async function startGame(page) {
   await page.locator('[data-test="title-config"]').waitFor();
 }
 
-// 設定画面の「見た演出を短く」をオン/オフにして、config に保存されることを確かめる。
+// 設定画面の「演出を短く」をオン/オフにして、両方の保存キーに反映されることを確かめる。
 async function setShortSeen(page, on) {
   await page.locator('[data-test="title-config"]').click();
   await page.locator('#modal.show .cfg').waitFor();
   const box = page.locator('[data-test="cfg-short-seen"]');
   if ((await box.isChecked()) !== on) await box.click();
-  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_config")).shortSeen);
-  assert.equal(stored, on, `config.shortSeen must persist as ${on}`);
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_config")));
+  assert.equal(stored.shortSeen, on, `config.shortSeen must persist as ${on}`);
+  assert.equal(stored.fastDaily, on, `config.fastDaily must persist as ${on}`);
   await page.locator('[data-test="cfg-close"]').click();
   await page.locator("#modal.show").waitFor({ state: "hidden" });
 }
@@ -53,6 +55,32 @@ async function runShift(page) {
 }
 
 await suite("short_seen", async (check) => {
+  await check("legacy-values-stay-unmodified-until-toggled", async (page) => {
+    const core = await page.evaluate(async () => {
+      const state = await import("./js/core/state.js");
+      state.config.shortSeen = false;
+      state.config.fastDaily = true;
+      state.saveConfig();
+      (await import("./js/scenes/title.js")).openConfig();
+      return JSON.parse(localStorage.getItem("suien_remake_config"));
+    });
+    await page.locator('#modal.show .cfg').waitFor();
+    const box = page.locator('[data-test="cfg-short-seen"]');
+    assert.equal(await box.isChecked(), true);
+    assert.equal(core.shortSeen, false);
+    assert.equal(core.fastDaily, true);
+    const unchanged = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_config")));
+    assert.equal(unchanged.shortSeen, false);
+    assert.equal(unchanged.fastDaily, true);
+    await box.click();
+    const off = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_config")));
+    assert.equal(off.shortSeen, false);
+    assert.equal(off.fastDaily, false);
+    await box.click();
+    const on = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_config")));
+    assert.equal(on.shortSeen, true);
+    assert.equal(on.fastDaily, true);
+  });
   for (const [label, viewport] of [["pc", { width: 1280, height: 720 }], ["landscape", { width: 844, height: 390 }]]) {
     await check(label, async (page) => {
       await startGame(page);
