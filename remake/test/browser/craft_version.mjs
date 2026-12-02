@@ -59,13 +59,12 @@ await suite("craft-version", async (check) => {
         config: core.config.craftVersion, schema: core.SCHEMA };
     });
     for (const { chapter, mode, version, attack } of evidence.rows) {
-      const protectedMatch = chapter === 1 && mode === "tournament";
-      assert.equal(version, protectedMatch ? "renewal" : "sakurai", `${chapter}/${mode}`);
+      assert.equal(version, "sakurai", `${chapter}/${mode}`);
       assert.equal(attack, false, `${chapter}/${mode} attack`);
     }
     assert.equal(evidence.care, "sakurai");
     assert.equal(evidence.flagsUnchanged, true);
-    assert.equal(evidence.config, "renewal", "旧設定は保存したまま、通常制作にだけ桜井版を使う");
+    assert.equal(evidence.config, "renewal", "旧設定は保存したまま、大会を含む制作に桜井版を使う");
     assert.equal(evidence.schema, 29);
   }, { pageEntry: `${baseURL}?craft=renewal&vote=classic` });
 
@@ -87,7 +86,7 @@ await suite("craft-version", async (check) => {
         openBench(resumed);
         await waitBenchReady(resumed);
         const expected = JSON.parse(before);
-        if (chapter !== 1) expected.craftVersion = "sakurai";
+        expected.craftVersion = "sakurai";
         rows.push({ chapter, version, saved: resumed, expected,
           benchVersion: document.querySelector(".bench:not(.done)").dataset.craftVersion });
       }
@@ -95,7 +94,7 @@ await suite("craft-version", async (check) => {
     });
     for (const row of rows) {
       assert.deepEqual(row.saved, row.expected, `saved scores: ${row.chapter}/${row.version}`);
-      assert.equal(row.benchVersion, row.chapter === 1 ? row.version || "renewal" : "sakurai");
+      assert.equal(row.benchVersion, "sakurai");
     }
   });
 
