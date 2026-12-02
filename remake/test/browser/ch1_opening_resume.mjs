@@ -160,10 +160,13 @@ await suite("ch1-opening-resume", async check => {
   await check("interrupted-first-craft-restarts-and-completes", async page => {
     await setup(page, { choice: "practice", auto: null });
     await page.evaluate(() => O.run("new"));
-    await page.locator(".bench-guide[open]").waitFor();
-    assert.equal(await page.locator(".bench-title").textContent(), "水入れ");
-    await page.locator('[data-test="bench-guide-close"]').click();
     const pour = page.locator('[data-test="water-pour"]');
+    await pour.waitFor();
+    assert.equal(await page.locator(".bench-title").textContent(), "水入れ");
+    assert.match(await page.locator('[data-test="water-coach"]').innerText(), /長押し/);
+    assert.equal(await page.locator(".bench-guide[open]").count(), 0);
+    await page.locator(".bench-guide summary").click();
+    await page.locator('[data-test="bench-guide-close"]').click();
     await pour.focus();
     await page.keyboard.down("Space");
     await page.waitForFunction(() => Number(document.querySelector('[data-test="water-meter"]').getAttribute("aria-valuenow")) > 0);
