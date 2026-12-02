@@ -1,2 +1,0 @@
-STYLE: high-quality modern 16-bit-era pixel art (hard style), crisp square pixels, clean dark selective outlines, limited palette, flat cel shading, no dithering noise, no blur. Native resolution about 200 pixels wide.
-SCENE: the entrance of a small shisha bar in a covered old Japanese shopping arcade at sunrise: wooden door with warm light, one lamp lit above it, potted plants, closed shutters of neighbor shops, pink-gold sky glimpsed through the arcade roof, a few birds. A small wooden sign above the door reads "tonari" (the only readable word).
