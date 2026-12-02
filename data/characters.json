@@ -25,7 +25,7 @@
     "intro_cutin": {
       "title": "tonariの見習い",
       "display_name": "逢縁《あいえん》 はじめ",
-      "line": "いつか、自分の店を持ちたいな",
+      "line": "いつか、自分の店を／持ちたいな",
       "face": "normal",
       "color": "#eee0bd",
       "motion": "soft"
@@ -1002,7 +1002,7 @@
     "intro_cutin": {
       "title": "mukaiの店長",
       "display_name": "向井《むかい》 然《しかり》",
-      "line": "まあ、／コーヒーでも飲んでいけ",
+      "line": "まあ、コーヒーでも／飲んでいけ",
       "face": "normal",
       "color": "#b08a5e",
       "motion": "soft"
