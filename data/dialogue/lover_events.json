@@ -1441,6 +1441,11 @@
           "text": "声が、少しずつ小さくなっていく。"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_rio_lover_desk",
+          "portrait_only": true
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "頬に手を乗せたまま、凛想さんのまぶたが、ゆっくり落ちてきた。"
@@ -1519,6 +1524,10 @@
           "speaker": "rio",
           "face": "normal",
           "text": "……そういう、ささいなところ、……好きだな、と思う"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "rio",
@@ -3964,6 +3973,11 @@
           "text": "今日の設定は、湯あたりですか"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_hiyori_lover_sento",
+          "portrait_only": true
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "館内着の襟から、うなじと鎖骨がのぞいている。"
@@ -4052,6 +4066,10 @@
           "speaker": "hiyori",
           "face": "smile",
           "text": "……うん。……あと、湯上がりの私が可愛かったら、可愛いって言っていいよ"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "hajime",
@@ -4669,6 +4687,11 @@
           "text": "水深、三十センチですけど"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_samechan_lover_pool",
+          "portrait_only": true
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "水着の上にパーカーを羽織ったサメちゃんは、縁に腰かけたまま、足を水の上で止めている。"
@@ -4743,6 +4766,10 @@
           "speaker": "samechan",
           "face": "serious",
           "text": "……今のうちに考えておくのじゃ。一言でよい。嘘は、いらぬ"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "hajime",
