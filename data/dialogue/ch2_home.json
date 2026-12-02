@@ -6115,7 +6115,8 @@
           "speaker": "minto",
           "face": "ura_smug",
           "text": "ふふ。買い物終わっても、ゆっくりでいいよ"
-        }
+        },
+        {"type": "set_flag", "flag": "_spot_seen_cafe_ch2_shiori_walk"}
       ]
     },
     {
