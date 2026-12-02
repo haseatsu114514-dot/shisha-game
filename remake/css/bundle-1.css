@@ -4027,7 +4027,7 @@ body[data-scene-mood="dread"] #bg::after { content: ""; position: absolute; inse
   /* 話していない側は落とすが、落としすぎると暖色の背景で茶色く沈む（2026-11-14 オーナー指摘）:
      brightness 0.62 → 0.74、saturate 0.85 → 0.92 に緩めた。話し手との差（1.0）は残る。 */
   filter: brightness(0.74) saturate(0.92);
-  transition: filter 0.25s ease, left 0.35s var(--ease-out), opacity 0.3s ease, translate 0.35s var(--ease-out);
+  transition: filter 0.25s ease, left 0.35s var(--ease-out), bottom 0.35s var(--ease-out), opacity 0.3s ease, translate 0.35s var(--ease-out);
   image-rendering: auto;
   -webkit-user-drag: none;
 }
@@ -4167,11 +4167,13 @@ body:is(.reduce-shake, .vn-skip) .tx-shiver { animation: none; }
   right: 80px;
   bottom: 206px;
   z-index: 6;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 440px;
   gap: 8px;
 }
 .vn-ctl {
-  min-width: 72px;
+  min-width: 0;
   min-height: 44px;
   padding: 9px 16px;
   font-size: 18px;
@@ -4202,6 +4204,26 @@ body:is(.reduce-shake, .vn-skip) .tx-shiver { animation: none; }
   gap: 14px;
 }
 .vn-choices.show { display: flex; }
+/* 選択肢の見出し行（#4562 / #4589）: 何に対しての選択かを選択肢の上に出す（台詞データの prompt。「〇〇について聞かれている」の1行。engine.js の setChoicePrompt）。
+   要素を足すと選択肢の数で位置を変える :nth-child の規則が崩れるので ::before で出す。縦画面は looks/vertical/talk.js が別に写す。 */
+.vn-choices[data-prompt]::before {
+  content: attr(data-prompt);
+  max-width: 720px;
+  padding: 6px 20px;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  text-align: center;
+  white-space: normal; /* 短い1行の見出し。幅を超えたときだけ折り返す */
+  color: #ffe2a6; /* 台詞ではなく要約だと分かる金の字と枠（縦画面の見出しと同じ色） */
+  background: rgba(10, 8, 16, 0.82);
+  border: 1px solid rgba(255, 226, 166, 0.4);
+  border-left: 3px solid #ffe2a6;
+  border-radius: 4px;
+  text-shadow: 0 1px 2px #000;
+  animation: choice-in 0.22s var(--ease-out) backwards;
+}
 /* 2択は質問・操作札から少し離して上へ寄せる（3択以上は 262px、2択は 374px）。
    オーナー「2択が上すぎる」「もう少し上」（2026-11-13・YHK14）: #3499 の 386px は高すぎ、3択以上と同じ高さは低すぎたので、#3499 の前の 338px に戻した。
    2026-11-14 オーナー「もう少し上へ」で 338px → 356px に微調整。あわせて出現アニメ（choice-in 0.22s・ずらし45ms）で少し速くした。
@@ -4281,16 +4303,13 @@ body:not(:root) .vn-choices:has(> .vn-choice:nth-child(6)) > .vn-choice {
 .log-row b { display: block; font-size: 14px; color: var(--gold); letter-spacing: 0.1em; }
 .log-inner { margin-top: 4px; font-size: 16px; color: #ffb6cc; }
 
-/* ---------------------------------------------------------------- 用語集 */
-.glossary-modal { width: 900px; }
-.glossary { display: flex; flex-direction: column; gap: 12px; height: 460px; }
-.gl-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-.gl-tab { padding: 6px 14px; font-size: 14px; border-radius: 999px; border: 1px solid var(--panel-edge); background: transparent; color: var(--text-dim); cursor: pointer; }
-.gl-tab.on { background: var(--gold); color: #1a1206; border-color: var(--gold); }
-.gl-body { overflow-y: auto; flex: 1; padding-right: 8px; }
-.gl-term { padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
-.gl-term b { color: var(--gold-hi); font-size: 17px; }
-.gl-term p { margin: 4px 0 0; font-size: 15px; line-height: 1.7; color: var(--text); }
+/* ---------------------------------------------------------------- DAY2 の案内 */
+.guide-modal { width: 900px; }
+.guide-list { display: flex; flex-direction: column; gap: 12px; height: 460px; }
+.guide-body { overflow-y: auto; flex: 1; padding-right: 8px; }
+.guide-topic { padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+.guide-topic b { color: var(--gold-hi); font-size: 17px; }
+.guide-topic p { margin: 4px 0 0; font-size: 15px; line-height: 1.7; color: var(--text); }
 
 /* 報酬キューの行（……【技術】が上がった。）は控えめな金色で */
 .vn-box.reward .vn-text { color: var(--gold-hi); font-size: 28px; }
@@ -4389,7 +4408,8 @@ body:not(:root) .vn-choices:has(> .vn-choice:nth-child(6)) > .vn-choice {
 /* 2行目の小さい名前（sub_name。本名をちょろっと添える時）: 主の名前と違い、斜めにも太くもせず普通に置く。
    色は主の名前とそろえ、主の名前の幅の中で中央に置く（ci-name-stack が主の名前の幅で縮む） */
 .art-intro .ci-name-stack { display:flex; flex-direction:column; align-items:center; }
-.art-intro .ci-name-sub { all:unset; display:inline-block; white-space:nowrap; margin-top:8px; font-weight:700; line-height:1.25; letter-spacing:.03em; color:#090e15; translate:-35px 0; }
+.art-intro .ci-name-stack > .ci-name { align-self:flex-start; }
+.art-intro .ci-name-sub { all:unset; display:inline-block; white-space:nowrap; margin-top:4px; font-weight:700; line-height:1.25; letter-spacing:.03em; color:#090e15; }
 /* 漢字の上の小さいふりがな（NAMES-1106・全員共通）。ふりがなのある名前は上に読みの分だけ空けて、帯の中に収める */
 .cutin .ci-name.has-ruby { padding-top:.26em; }
 .cutin .ci-ruby { position:relative; display:inline-block; }
@@ -4542,7 +4562,8 @@ body:not(:root) .vn-choices:has(> .vn-choice:nth-child(6)) > .vn-choice {
   mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.5) 12%, #000 26%);
   opacity: 0;
 }
-.title-art.ready { animation: title-art-in 1s 0.1s var(--ease-out) forwards; }
+.title-art.ready { opacity: 0.97; }
+.title.enter:not(.is-ready) .title-art.ready:not(.shown) { animation: title-art-in 0.5s 0.06s var(--ease-out) both; }
 /* 採用キービジュアルを、網点入りの予備絵と同じ粒感で表示する。 */
 .title-art.ready:not([data-character="keyvisual"])::after {
   content: "";
@@ -4557,7 +4578,7 @@ body:not(:root) .vn-choices:has(> .vn-choice:nth-child(6)) > .vn-choice {
 }
 /* メニューを閉じただけの再描画は、絵を動かさずそのまま見せる（切替を繰り返さない）。 */
 .title-art.ready.shown { animation: none; opacity: 0.97; transform: none; }
-@keyframes title-art-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 0.97; transform: none; } }
+@keyframes title-art-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 0.97; transform: none; } }
 .title-smoke i {
   position: absolute;
   width: 700px;
@@ -4592,7 +4613,7 @@ body:not(:root) .vn-choices:has(> .vn-choice:nth-child(6)) > .vn-choice {
   z-index: -1;
 }
 .title-brand { position: relative; isolation: isolate; width: 520px; height: 278px; }
-.title-logo { position: absolute; left: 0; top: 76px; z-index: 1; width: 520px; filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.8)); animation: logo-in 1.6s var(--ease-out); }
+.title-logo { position: absolute; left: 0; top: 76px; z-index: 1; width: 520px; filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.8)); }
 .title-logo-smoke { position: absolute; inset: -40px -35px -20px; z-index: 0; pointer-events: none; overflow: hidden; }
 .title-logo-smoke i {
   position: absolute;
@@ -4619,7 +4640,16 @@ body:not(:root) .vn-choices:has(> .vn-choice:nth-child(6)) > .vn-choice {
   75% { transform: translate(12px, -188px) scale(1.3, 1.4); opacity: 0.3; }
   100% { transform: translate(0, -270px) scale(1.55, 1.6); opacity: 0; }
 }
-@keyframes logo-in { from { opacity: 0; transform: translateY(12px); } }
+/* ロード画面と重ねて背景→ロゴ→メニューを約1.3秒で出す。操作時は is-ready で即時完了する。 */
+.title.enter:not(.is-ready) .title-bg { animation: title-layer-in 0.42s var(--ease-out) both; }
+.title.enter:not(.is-ready) .title-brand { animation: title-layer-in 0.44s 0.33s var(--ease-out) both; }
+.title.enter:not(.is-ready) .title-brand::after { content: ""; position: absolute; inset: 12% 3%; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse, #f1d79a66, transparent 68%); opacity: 0; animation: title-logo-glow 0.65s 0.5s ease-out both; }
+.title.enter:not(.is-ready) .title-ver { animation: title-layer-in 0.3s 0.7s var(--ease-out) both; }
+.title.enter:not(.is-ready)::after { content: ""; position: absolute; inset: 0; z-index: 10; cursor: pointer; }
+@keyframes title-layer-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes title-logo-glow { 0%, 100% { opacity: 0; } 40% { opacity: 0.45; } }
+.title-start-fade { position: fixed; inset: 0; z-index: 1000; background: #0b0814; opacity: 0; pointer-events: auto; }
 /* #2863: 行の高さ72px以上・行間16px。スマホ横持ち（--k 0.47〜0.54）でも実寸38px以上を保つ。文字はそのまま。 */
 .title-menu { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
 .title-item {
@@ -4675,21 +4705,24 @@ body:not(:root) .vn-choices:has(> .vn-choice:nth-child(6)) > .vn-choice {
 /* 押した行は一瞬白く光る（決定の手応え。確認の小窓や煙の幕より先に出る）。 */
 .title-item.is-picked:not(:disabled) .ti-en { animation: title-pick 0.32s ease-out; }
 @keyframes title-pick { 0% { color: #fff; text-shadow: 0 0 18px rgba(255, 226, 166, 0.95); } 100% { text-shadow: 0 0 0 rgba(255, 226, 166, 0); } }
-/* 入ってきた時だけ、メニューを上から順に出す（合計0.5秒ほど。出ている途中でも押せる）。 */
-.title.enter .title-item { animation: title-item-in 0.36s var(--ease-out) backwards; }
-.title.enter .title-item:nth-child(2) { animation-delay: 0.05s; }
-.title.enter .title-item:nth-child(3) { animation-delay: 0.1s; }
-.title.enter .title-item:nth-child(4) { animation-delay: 0.15s; }
-.title.enter .title-item:nth-child(5) { animation-delay: 0.2s; }
-.title.enter .title-item:nth-child(6) { animation-delay: 0.25s; }
-@keyframes title-item-in { from { opacity: 0; translate: -14px 0; } }
+/* 行は 80ms 間隔。最後の6行目まで約1.34秒で完了する。 */
+.title.enter:not(.is-ready) .title-item { animation: title-item-in 0.34s calc(0.6s + (var(--title-row, 0) * 0.08s)) var(--ease-out) both; }
+.title.enter .title-item:nth-child(2) { --title-row: 1; }
+.title.enter .title-item:nth-child(3) { --title-row: 2; }
+.title.enter .title-item:nth-child(4) { --title-row: 3; }
+.title.enter .title-item:nth-child(5) { --title-row: 4; }
+.title.enter .title-item:nth-child(6) { --title-row: 5; }
+@keyframes title-item-in { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
 .title-ver { position: absolute; right: 20px; bottom: 20px; z-index: 2; font-size: max(13px, calc(11.2px / var(--k, 1))); letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.55); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
+  #boot { transition: none; }
   .title-logo-smoke i { animation: none; opacity: 0.18; transform: translateY(-70px); }
   .title-smoke i { animation: none; }
   .title-art.ready { animation: none; opacity: 0.97; transform: none; }
   .title-ember { animation: none; }
-  .title.enter .title-item, .title-item.is-picked .ti-en { animation: none; }
+  .title.enter :is(.title-bg, .title-brand, .title-ver, .title-item), .title-item.is-picked .ti-en { animation: none; }
+  .title.enter .title-brand::after { animation: none; display: none; }
+  .title.enter::after { display: none; }
 }
 body.reduce-shake .title-ember, body.reduce-shake .title.enter .title-item, body.reduce-shake .title-item.is-picked .ti-en { animation: none; }
 /* 版の表示を5回続けて押すとデバッグの道具を出し入れする（title.js の debugTapToggle）。押しやすいよう周りに余白を取る */
@@ -5749,14 +5782,27 @@ button.lime-push:focus-visible { outline: 3px solid var(--lime); outline-offset:
 /* 雨は共通の背景レイヤーで描き、従来のマップ雨と二重にしない。 */
 body[data-weather="outdoor"] .map-weather { display: none; }
 
-/* 暗転が終わった朝に、睡眠による回復を見せる。 */
-.sleep-recovery { position:absolute; left:50%; top:37%; translate:-50% 0; width:540px; padding:30px 38px;
-  border:1px solid #c8e8ca; border-radius:12px; background:#101b17f7; color:#fff; text-align:center;
-  opacity:0; transform:translateY(12px); transition:opacity .22s,transform .22s; box-shadow:0 12px 50px #0008; }
+/* 暗転が終わった朝に、睡眠による回復を見せる。月の印と一言、左に「体力」（HUDと同じ名前）、ゲージは体調の色。 */
+.sleep-recovery { position:absolute; left:50%; top:40%; translate:-50% 0; box-sizing:border-box; width:min(76%, 540px);
+  display:grid; gap:14px; padding:18px 24px 22px; border:1px solid #9bd2a44d; border-radius:14px;
+  background:linear-gradient(180deg, #0b1d16eb, #06110ddf); box-shadow:0 12px 40px #000a; color:#f1fbf2;
+  opacity:0; transform:translateY(10px); transition:opacity .18s, transform .18s; pointer-events:none; }
 .sleep-recovery.show {opacity:1; transform:none;}
-.sleep-recovery p {font-size:25px; margin:0 0 24px; font-weight:700;}
-.sleep-gauge {height:26px; border-radius:14px; padding:3px; background:#030e08; border:1px solid #9bd2a488; overflow:hidden;}
-.sleep-gauge b {display:block; height:100%; border-radius:10px; background:var(--stamina-fill); box-shadow:0 0 18px var(--stamina-fill); transition:width 1.05s cubic-bezier(.25,.65,.3,1);}
+.sleep-note {display:flex; align-items:center; justify-content:center; gap:.55em; margin:0; font-size:23px; font-weight:700; letter-spacing:.04em; line-height:1.4; text-align:center;}
+.sleep-moon {flex:none; width:.9em; height:.9em; border-radius:50%; box-shadow:inset -.28em -.06em 0 0 #ffe6a0; rotate:-25deg; filter:drop-shadow(0 0 6px #ffe6a077);}
+.sleep-meter {display:flex; align-items:center; gap:12px;}
+/* HUDの体力と同じハートの印＋「体力」 */
+.sleep-label {flex:none; display:flex; align-items:center; gap:.3em; font-size:18px; font-weight:700; letter-spacing:.06em; color:#bfe0c6;}
+.sleep-label::before {content:""; width:1.1em; height:1.1em; background:var(--stamina-fill); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.4 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1A6 6 0 0 1 16.5 3C19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5L12 21.4Z'/%3E%3C/svg%3E") center / contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.4 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1A6 6 0 0 1 16.5 3C19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5L12 21.4Z'/%3E%3C/svg%3E") center / contain no-repeat;}
+.sleep-gauge {flex:1 1 auto; min-width:0; height:26px; border-radius:14px; padding:3px; background:#030e08; border:1px solid #9bd2a488; overflow:hidden;}
+.sleep-gauge b {display:block; height:100%; border-radius:10px; background:var(--stamina-fill); box-shadow:0 0 18px var(--stamina-fill); transition:width .62s cubic-bezier(.25,.65,.3,1);}
+.sleep-recovery.mo-portrait {width:88%; gap:20px; padding:26px 30px 30px; border-radius:20px;}
+.sleep-recovery.mo-portrait .sleep-note {font-size:32px; text-wrap:balance;}
+.sleep-recovery.mo-portrait .sleep-label {font-size:28px;}
+.sleep-recovery.mo-portrait .sleep-gauge {height:40px; border-radius:22px; padding:4px;}
+.sleep-recovery.mo-portrait .sleep-gauge b {border-radius:16px;}
+html:root[data-density="phone"] .sleep-recovery:not(.mo-portrait) .sleep-note {font-size:max(23px, calc(14px / var(--k, 1)));}
+html:root[data-density="phone"] .sleep-recovery:not(.mo-portrait) .sleep-label {font-size:max(18px, calc(11px / var(--k, 1)));}
 @media(prefers-reduced-motion:reduce) {.sleep-recovery,.sleep-gauge b {transition:none; transform:none;}}
 .keepsake-list { display: flex; gap: 16px; margin-bottom: 20px; }
 .keepsake-card { display: flex; align-items: center; gap: 15px; background: #100b1b; border: 1px solid #e8c27a55; border-radius: 10px; padding: 10px; text-align: left; cursor: pointer; }
@@ -5770,6 +5816,9 @@ body[data-weather="outdoor"] .map-weather { display: none; }
 .mi-preview.loading { display: grid; place-items: center; font-size: 20px; color: #cdb8e6; background: #171225; }
 
 /* 寝る前の一服（家シーシャ・#638）: 自分の葉を1gずつ、合計12g */
+.home-shisha-setup { display: flex; align-items: center; gap: 1em; padding: 1em; color: #fff3de; border-radius: 10px; background: linear-gradient(90deg, #1e1421ab, #201622ed), url("../img/backgrounds/bg_home_night.webp") center / cover; }
+.home-shisha-setup img { width: 24%; height: clamp(70px, 17vh, 140px); object-fit: contain; }
+.home-shisha-setup p { margin: .5em 0; }
 .home-shisha-dialog .home-mix { display: grid; gap: 8px; max-height: 56vh; overflow-y: auto; padding-right: 4px; }
 .home-shisha-dialog .home-mix-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px 3.2em 44px 3.2em; align-items: center; gap: 8px; }
 .home-shisha-dialog .home-mix-ratio { color: var(--accent); text-align: right; font-variant-numeric: tabular-nums; }
@@ -8265,6 +8314,10 @@ body:not(:root) .map .spot-pin.pin-station { width: auto; min-width: 112px; }
 
 /* ---------------------------------------------------------------- 吸い出し */
 .pull { display: flex; gap: 30px; align-items: center; height: 100%; }
+.rokuro-glaze { position: absolute; left: 100%; bottom: 1%; display: grid; width: 68px; aspect-ratio: 1; pointer-events: none; }
+.rokuro-glaze > img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: contain; }
+.rokuro-glaze > img + img { opacity: var(--glaze-heat, 0); }
+.vtc-thermo > .rokuro-glaze { left: auto; right: 100%; width: calc(9 * var(--u)); }
 .thermo { position: relative; display: flex; gap: 8px; height: 440px; }
 .thermo-tube { position: relative; width: 44px; height: 100%; border-radius: 22px; background: rgba(255, 255, 255, 0.08); border: 2px solid rgba(255, 255, 255, 0.25); overflow: hidden; }
 .thermo-zone { position: absolute; left: 0; right: 0; background: rgba(142, 230, 168, 0.35); border-top: 2px solid var(--good); border-bottom: 2px solid var(--good); z-index: 1; }
@@ -9140,9 +9193,15 @@ html .bench[data-mode] .pull-tag.focus[data-tone="rush"] { color: #ffd2b8; borde
 .craft-rank[data-grade="unavailable"] .craft-rank-grade { color: #c9a7e6; text-shadow: none; }
 .craft-rank-meter { position: absolute; left: 2px; right: 8px; bottom: 0; height: 4px; overflow: hidden; background: #352841; outline: 1px solid #a38baf; border-radius: 2px; }
 .craft-rank-meter[hidden] { display: none; }
-.craft-rank-meter i { display: block; height: 100%; background: var(--rank-color); }
+.craft-rank-meter i { display: block; max-width: 100%; height: 100%; background: var(--rank-color); } /* 弾む伸び（CRN23）でも帯の外へ出さない */
+.craft-rank-meter { transform-origin: left bottom; } /* 伸びた時のふくらみは、札の中（上）へ */
+/* 工程中のゲージの境目（#4567）: 明るい印まで満ちたら次のランクへ上がり、薄い印を割ると今のランクから下がる。 */
+.craft-rank-meter::before, .craft-rank-meter::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; display: none; pointer-events: none; }
+.craft-rank-meter[data-marks~="floor"]::before { display: block; left: var(--rank-floor); background: #ffffff70; }
+.craft-rank-meter[data-marks~="next"]::after { display: block; left: var(--rank-next); background: #fff; box-shadow: 0 0 3px #fff; }
+.craft-rank-meter { background-image: linear-gradient(90deg, #e2584acc 0 var(--rank-debt, 0%), transparent var(--rank-debt, 0%)); } /* 帯の左端を割った分（赤い借り） */
 @media (prefers-reduced-motion: no-preference) {
-  .craft-rank-meter i { transition: width var(--rank-move-time, .16s) cubic-bezier(.2, .7, .25, 1); }
+  .craft-rank-meter i { transition: width var(--rank-move-time, .16s) var(--rank-move-ease, cubic-bezier(.2, .7, .25, 1)); }
 }
 .craft-rank[data-emphasis="s"] { --rank-color: #ffe09a; --rank-glow: #e3bd6e40; }
 .craft-rank[data-emphasis="ss"] { --rank-color: #ffeab5; --rank-glow: #e3bd6e70; }
@@ -9150,14 +9209,54 @@ html .bench[data-mode] .pull-tag.focus[data-tone="rush"] { color: #ffd2b8; borde
 /* A static double edge distinguishes the maximum even without colour or motion. */
 .craft-rank[data-maxed="true"] .craft-rank-meter { outline: 3px double var(--rank-color); }
 .craft-rank-status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.craft-rank :is(.craft-rank-wide, .craft-rank-compact) { transform-origin: left center; }
-.craft-rank[data-change="enter"] :is(.craft-rank-wide, .craft-rank-compact) { animation: craft-rank-enter .24s ease-out; }
-.craft-rank[data-change="up"] :is(.craft-rank-wide, .craft-rank-compact) { animation: craft-rank-up .36s ease-out; }
-.craft-rank[data-change="down"] :is(.craft-rank-wide, .craft-rank-compact) { animation: craft-rank-down .15s ease-out; }
-@keyframes craft-rank-enter { from { opacity: .8; transform: translateY(3px); } to { opacity: 1; transform: none; } }
-@keyframes craft-rank-up { from { transform: scale(.94); } 55% { transform: scale(1.03); } to { transform: none; } }
-@keyframes craft-rank-down { from { opacity: .9; } to { opacity: 1; } }
-.bench:is([data-help-paused="true"], [data-demo-paused]) .craft-rank * { animation-play-state: paused; }
+/* 札の動きの軸と、後ろの光・被ダメージの破片の出どころ。文字は左寄せ、新しい配置（craft-stage）の札は真ん中。
+   軸を文字の上に置くので、縮めて回しても文字は札の枠の外へ出ない。 */
+.craft-rank { --rank-flare-x: 11%; }
+body.craft-stage .bench-top > .craft-rank { --rank-flare-x: 50%; }
+.craft-rank :is(.craft-rank-wide, .craft-rank-compact) { transform-origin: var(--rank-flare-x) center; }
+/* 札の動き（CRN22・CRN24）。長さは js/craft/rank-hud.js の CHANGE_TIME と合わせる。
+   enter=初めてランクが付いた時に回りながら叩き込まれる、up=一度沈んでから金の後光を放って戻る、down=赤く染まってぐらつき、持ち直す。
+   札はランクの枠より大きくしない（上の帯の並びを押さないため）。大きく見せる光は drop-shadow と枠の中の放射で出す。 */
+.craft-rank[data-change="enter"] :is(.craft-rank-wide, .craft-rank-compact) { animation: craft-rank-enter .56s cubic-bezier(.2, .8, .3, 1); }
+.craft-rank[data-change="up"] :is(.craft-rank-wide, .craft-rank-compact) { animation: craft-rank-up .52s ease-out; }
+.craft-rank[data-change="down"] :is(.craft-rank-wide, .craft-rank-compact) { animation: craft-rank-down .48s ease-out; }
+.craft-rank[data-change="enter"] .craft-rank-meter { animation: craft-rank-meter-enter .5s .12s cubic-bezier(.2, .8, .3, 1) backwards; }
+@keyframes craft-rank-enter {
+  0% { opacity: 0; transform: scale(.3) rotate(-12deg); filter: brightness(3) drop-shadow(0 0 0 #ffd27a00); }
+  45% { opacity: 1; transform: scale(1) rotate(0deg); filter: brightness(1.8) drop-shadow(0 0 16px #ffd27add); }
+  62% { transform: scale(.88); }
+  80% { transform: scale(1); }
+  100% { opacity: 1; transform: none; filter: brightness(1) drop-shadow(0 0 0 #ffd27a00); }
+}
+/* ゲージは箱の大きさを変えずに、左から描き出す（縁取りの1pxも含めて切り抜く）。 */
+@keyframes craft-rank-meter-enter { from { clip-path: inset(-2px 100% -2px -2px); } to { clip-path: inset(-2px -2px -2px -2px); } }
+@keyframes craft-rank-up {
+  0% { transform: none; filter: brightness(1) drop-shadow(0 0 0 #ffd27a00); }
+  18% { transform: scale(.78); filter: brightness(2.4) drop-shadow(0 0 10px #ffd27aee); }
+  50% { transform: scale(1); filter: brightness(1.6) drop-shadow(0 0 22px #ffd27add); }
+  70% { transform: scale(.93); }
+  100% { transform: none; filter: brightness(1) drop-shadow(0 0 0 #ffd27a00); }
+}
+@keyframes craft-rank-down {
+  0% { transform: none; filter: brightness(2) sepia(0) saturate(1) hue-rotate(0deg); }
+  14% { transform: translateX(3px) rotate(3deg) scale(.86); filter: brightness(1.1) sepia(1) saturate(5) hue-rotate(-45deg); }
+  32% { transform: translateX(0) rotate(-2.5deg) scale(.9); }
+  52% { transform: translateX(2px) rotate(1deg) scale(.95); filter: brightness(1) sepia(.4) saturate(2) hue-rotate(-20deg); }
+  100% { transform: none; filter: brightness(1) sepia(0) saturate(1) hue-rotate(0deg); }
+}
+/* 札の後ろに広がる光（枠の中に収まる楕円）。上がる時は金、下がる時は赤。 */
+@property --rank-flare { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+.craft-rank[data-change]::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side at var(--rank-flare-x) 50%, #fff6d8 0 calc(var(--rank-flare) * .22), #ffd27a99 calc(var(--rank-flare) * .55), #ffd27a00 var(--rank-flare));
+  animation: craft-rank-flare .5s ease-out forwards;
+}
+.craft-rank[data-change="down"]::before {
+  background: radial-gradient(closest-side at var(--rank-flare-x) 50%, #ffd6cf 0 calc(var(--rank-flare) * .18), #ff3b3088 calc(var(--rank-flare) * .55), #ff3b3000 var(--rank-flare));
+  animation-duration: .42s;
+}
+@keyframes craft-rank-flare { from { --rank-flare: 20%; opacity: 1; } to { --rank-flare: 100%; opacity: 0; } }
+.bench:is([data-help-paused="true"], [data-demo-paused]) :is(.craft-rank *, .craft-rank::before) { animation-play-state: paused; }
 /* 通常横持ちは固定舞台の倍率を維持し、読めない全文だけ略形に切替える。 */
 @media (orientation: landscape) and (max-width: 1024px) and (max-height: 520px) and (pointer: coarse) and (hover: none) {
   body:not(:root) .craft-rank-caption, body:not(:root) .craft-rank-wide { display: none; }
@@ -9165,7 +9264,10 @@ html .bench[data-mode] .pull-tag.focus[data-tone="rush"] { color: #ffd2b8; borde
   body:not(:root) .craft-rank-compact .craft-rank-grade { font-size: min(56px, calc(28px / var(--k, 1))); }
 }
 /* 先の番号と済み✓は残す。補助の工程絵だけ省き、現在工程名を守る。 */
-@media (prefers-reduced-motion: reduce) { .craft-rank *, .craft-rank[data-change] * { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  .craft-rank *, .craft-rank[data-change] * { animation: none !important; transition: none !important; }
+  .craft-rank[data-change]::before { display: none; }
+}
 
 /* 本編ではモードと案内を二行で残し、ランクを隣へ併設する。 */
 body:not(:root) .bench-top:has(> .craft-rank):has(> .bench-mode) { gap: 12px; }
@@ -9189,14 +9291,30 @@ body.craft-stage .craft-rank-burst { --from-x: 837px; --from-y: 330px; }
 .bench[data-mode="tournament"][data-chapter="5"][data-step="care"]:has(> .craft-rank-burst) > .bench-right:has(.care-places) {
   z-index: 31;
 }
+/* 出る瞬間は大きく白く光った所から叩き込まれ、弾んで止まる（CRN22）。舞台の中で止まって読ませる間（〜62%）は変えない。 */
 @keyframes craft-rank-burst {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(.6); }
-  12% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
-  20% { transform: translate(-50%, -50%) scale(1); }
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(2.2) rotate(-9deg); filter: brightness(2.8) drop-shadow(0 0 0 #ffd27a00); }
+  8% { opacity: 1; transform: translate(-50%, -50%) scale(.9) rotate(2deg); filter: brightness(1.7) drop-shadow(0 0 26px #ffd27acc); }
+  13% { transform: translate(-50%, -50%) scale(1.07) rotate(-1deg); }
+  20% { transform: translate(-50%, -50%) scale(1) rotate(0deg); filter: brightness(1) drop-shadow(0 10px 30px #000c); }
   62% { opacity: 1; translate: var(--from-x) var(--from-y); transform: translate(-50%, -50%) scale(1); }
   100% { opacity: .9; translate: var(--to-x) var(--to-y); transform: translate(-50%, -50%) scale(var(--to-s)); }
 }
-@media (prefers-reduced-motion: reduce) { .craft-rank-burst { display: none; } }
+/* 大きなランクの絵の後ろに一瞬広がる光の放射。位置は session.js が絵と同じ --from-x / --from-y を写す。 */
+.craft-rank-burst-flare {
+  position: absolute; left: 0; top: 0; z-index: 29; width: 600px; height: 600px; border-radius: 50%; pointer-events: none;
+  translate: var(--from-x, 640px) var(--from-y, 330px); transform: translate(-50%, -50%) scale(.2); opacity: 0;
+  background: radial-gradient(circle, #fff7df 0 5%, #ffd27aaa 13%, #ffb34a44 30%, #ffb34a00 56%),
+    repeating-conic-gradient(from 4deg, #ffe7a666 0 4deg, #ffe7a600 4deg 15deg);
+  -webkit-mask: radial-gradient(circle, #000 22%, #0000 66%); mask: radial-gradient(circle, #000 22%, #0000 66%);
+  animation: craft-rank-burst-flare .95s cubic-bezier(.2, .7, .3, 1) forwards;
+}
+@keyframes craft-rank-burst-flare {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotate(0deg); }
+  10% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.3) rotate(24deg); }
+}
+@media (prefers-reduced-motion: reduce) { .craft-rank-burst, .craft-rank-burst-flare { display: none; } }
 .craft-rank :is(.craft-rank-wide, .craft-rank-compact) > img { filter: drop-shadow(0 2px 6px #000a); }
 
 /* ===== css/reel.css ===== */
@@ -9587,8 +9705,8 @@ body.craft-stage .craft-rank-burst { --from-x: 837px; --from-y: 330px; }
 /* 設定変更（観音堂のあと）: 白く光って一筋の光が走る。虹は当たり専用なので使わない */
 .rw-bubble.setting { color: #1b2a3a; background: #e9f7ff; box-shadow: 0 0 12px rgba(160, 225, 255, 0.9); }
 .rw-bubble.setting::after { border-top-color: #e9f7ff; }
-.reel-widget.setting-change .rw-machine { border-color: #bfeaff; box-shadow: 0 0 14px 4px rgba(170, 230, 255, 0.8); animation: rw-setting-glow 0.6s ease-in-out 3 alternate; overflow: hidden; }
-.reel-widget.setting-change .rw-machine::before {
+.reel-widget.setting-change .rw-machine { border-color: #bfeaff; box-shadow: 0 0 14px 4px rgba(170, 230, 255, 0.8); animation: rw-setting-glow 0.6s ease-in-out 3 alternate; }
+.reel-widget.setting-change .rw-machine::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -9611,7 +9729,7 @@ body.craft-stage .craft-rank-burst { --from-x: 837px; --from-y: 330px; }
   .lamp-lit[data-lamp-pattern]:where(:not([data-lamp-pattern="gold"]), :root[data-look="vertical"] #stage *) .rw-lamp-wrap::before,
   .lamp-lit[data-lamp-pattern]:where(:not([data-lamp-pattern="gold"]), :root[data-look="vertical"] #stage *) .rw-lamp.lit::before,
   .rc-board.reach .rc-reels::after,
-  .reel-widget.setting-change .rw-machine, .reel-widget.setting-change .rw-machine::before { animation: none; }
+  .reel-widget.setting-change .rw-machine, .reel-widget.setting-change .rw-machine::after { animation: none; }
 }
 
 /* ---- カットイン（ボーナス揃え／フリーズ）。操作を邪魔しない自走演出 ---- */
@@ -10300,7 +10418,7 @@ html:root[data-density="phone"] body:not(:root) .reel-note .rn-close { min-heigh
 
 /* 金縁の窓の中で同じ装飾を繰り返さない。外側の窓と単独の選択肢は ui-art.css。 */
 :is(.modal-box, .panel, .ink-panel, .vn-log) .btn,
-.st-tab, .shop-tab, .gl-tab, .map-info .mi-go {
+.st-tab, .shop-tab, .map-info .mi-go {
   background: var(--inner-face);
   border: 1px solid var(--inner-edge);
   border-image: none;
@@ -10310,7 +10428,7 @@ html:root[data-density="phone"] body:not(:root) .reel-note .rn-close { min-heigh
   color: var(--text);
 }
 :is(.modal-box, .panel, .ink-panel, .vn-log) .btn.primary,
-.st-tab.on, .shop-tab.on, .gl-tab.on, .map-info .mi-go {
+.st-tab.on, .shop-tab.on, .map-info .mi-go {
   background: var(--inner-active);
   border-color: rgba(232, 194, 122, 0.55);
   color: var(--gold-hi);
@@ -10318,7 +10436,7 @@ html:root[data-density="phone"] body:not(:root) .reel-note .rn-close { min-heigh
 }
 :is(.modal-box, .panel, .ink-panel, .vn-log) .btn:hover:not(:disabled),
 :is(.modal-box, .panel, .ink-panel, .vn-log) .btn:focus-visible,
-:is(.st-tab, .shop-tab, .gl-tab):is(:hover, :focus-visible),
+:is(.st-tab, .shop-tab):is(:hover, :focus-visible),
 .map-info .mi-go:hover {
   background: var(--inner-hover);
   border-color: var(--gold);
@@ -10326,9 +10444,9 @@ html:root[data-density="phone"] body:not(:root) .reel-note .rn-close { min-heigh
   box-shadow: none;
   filter: none;
 }
-:is(.st-tab, .shop-tab, .gl-tab) { min-height: 40px; padding: 7px 16px; color: var(--text-dim); font-size: 15px; font-weight: 500; }
-:is(.st-tab, .shop-tab, .gl-tab).on { font-weight: 700; box-shadow: inset 0 -2px var(--gold); }
-:is(.st-tab, .shop-tab, .gl-tab):focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+:is(.st-tab, .shop-tab) { min-height: 40px; padding: 7px 16px; color: var(--text-dim); font-size: 15px; font-weight: 500; }
+:is(.st-tab, .shop-tab).on { font-weight: 700; box-shadow: inset 0 -2px var(--gold); }
+:is(.st-tab, .shop-tab):focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 
 :is(.modal-box, .panel, .ink-panel) :is(.panel, .ink-panel) {
   background: var(--inner-face);

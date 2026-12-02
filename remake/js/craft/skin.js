@@ -1,49 +1,35 @@
 // 生成素材は静かな枠と質感。文字・回数・温度・針は実際のDOMで動かす。
 import { DB, makingUrl } from "../core/data.js";
+import { craftStageEnabled } from "./stage-layout.js";
 
 const SKINS = { button: "ui_craft_button.png", refresh: "ui_refresh_button.png", panel: "ui_craft_panel.png", inhale: "ui_mockup_inhale_button.png" };
-const CARE_ART = /\/coal_(?:just|white)\.webp$/;
-const ENTRANCE_ART = /\/entry-(?:rival|me)\.webp$/;
-const WATER_ART = "/img/ui/craft-glass/water-gauge-frame.webp";
+const skinUrl = file => new URL(`../../img/ui/${file}.webp`, import.meta.url).href;
+const SHARED = ["craft-night/backdrop", "craft-night/board", "craft-night/window", "craft-night/frame"];
+const STAGE_SHARED = ["craft-glass/panel", "craft-glass/key", "craft-glass/key-amber", "craft-glass/frame", "craft-glass/voice-plate"];
+const DIAL = ["craft-glass/dial-bezel", "craft-glass/dial-glass"];
 
-// 共通の枠は入場で待つ。水入れ・調整の固有画像はその工程だけで待つ。
-export const craftSkinUrls = ({ all = false } = {}) => [
+// 本編のバンドルと個別 CSS の試遊で同じ URL を使う。工程固有の装飾は入場では待たない。
+const sharedSkinUrls = () => [...SHARED, ...(craftStageEnabled() ? STAGE_SHARED : [])].map(skinUrl);
+export const craftSkinUrls = () => [
   ...[SKINS.button, SKINS.panel].map(makingUrl).filter(Boolean),
-  ...craftStyleImageUrls().filter(url => all || (!url.endsWith(WATER_ART) && !CARE_ART.test(url) && !ENTRANCE_ART.test(url))),
+  ...sharedSkinUrls(),
 ];
 export function craftStepSkinUrls(step) {
-  if (step === "water") return [new URL(`../..${WATER_ART}`, import.meta.url).href];
-  return step === "care" ? craftStyleImageUrls().filter(url => CARE_ART.test(url)) : [];
-}
-
-const CRAFT_SHEET = /\/css\/(craft[\w-]*|steam|craft-rank|wide-craft)\.css(\?|$)/;
-let styleImages = null;
-/** 制作のスタイルシートが使う絵の URL（重複なし）。一度だけ数えて覚えておく。DOM の無い環境では空 */
-export function craftStyleImageUrls() {
-  if (styleImages) return styleImages;
-  const sheets = globalThis.document?.styleSheets;
-  if (!sheets) return [];
-  const found = new Set();
-  const walk = (rules, base) => {
-    for (const rule of rules || []) {
-      if (rule.cssRules) walk(rule.cssRules, base);
-      for (const m of String(rule.cssText || "").matchAll(/url\(\s*["']?([^"')]+?\.(?:webp|png|jpe?g))["']?\s*\)/gi)) {
-        try { found.add(new URL(m[1], base).href); } catch { /* 読めない指定は飛ばす */ }
-      }
-    }
-  };
-  for (const sheet of sheets) {
-    if (!CRAFT_SHEET.test(sheet.href || "")) continue;
-    try { walk(sheet.cssRules, sheet.href); } catch { /* 別オリジンなどで読めないシートは飛ばす */ }
-  }
-  // スタイルシートがまだ揃っていない時は覚えず、次に呼ばれた時に数え直す
-  if (found.size) styleImages = [...found];
-  return [...found];
+  if (step === "water") return [skinUrl("craft-glass/water-gauge-frame")];
+  const stage = craftStageEnabled();
+  const files = [];
+  if (["heat", "care"].includes(step)) files.push(stage ? "craft-stage/counter-stone" : "craft-night/stage-kitchen");
+  if (stage && ["mix", "pack", "holes", "timer", "steam"].includes(step)) files.push("craft-stage/counter-mat");
+  if (!stage && ["holes", "timer"].includes(step)) files.push("craft-night/stage-workbench");
+  if (stage && ["pull", "care"].includes(step)) files.push(...DIAL);
+  if (stage && step === "pull") files.push("craft-glass/stage-leather");
+  if (step === "care") files.push("making/coal_just", "making/coal_white");
+  return files.map(skinUrl);
 }
 
 /** 起動後の空き時間に、制作の枠の絵を先に読んでおく（初めての作業台で待たないように）。読み込みの順位は低く */
 export function warmCraftStyleImages() {
-  return Promise.all(craftStyleImageUrls().map(url => new Promise(resolve => {
+  return Promise.all(sharedSkinUrls().map(url => new Promise(resolve => {
     const img = new Image();
     img.fetchPriority = "low";
     img.onload = img.onerror = () => resolve();

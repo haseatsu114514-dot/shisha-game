@@ -88,7 +88,8 @@ test("PR browser selection keeps related short suites and changed tests", () => 
 test("sharding keeps every suite once and stays within the group limit", () => {
   const suites = manifest.suites.filter((s) => s.kind === "browser");
   const groups = shard(suites);
-  assert.ok(groups.length >= 1 && groups.length <= 8);
+  assert.ok(groups.length >= 1 && groups.length <= 16);
+  assert.ok(groups.every((g) => g.weight < 50), "nightly groups need retry and setup time below the 90-minute job limit");
   const seen = groups.flatMap((g) => g.suites.split(","));
   assert.deepEqual([...seen].sort(), suites.map((s) => s.id).sort());
   assert.deepEqual(shard([]), []);

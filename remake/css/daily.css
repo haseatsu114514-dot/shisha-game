@@ -48,7 +48,8 @@
   mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.5) 12%, #000 26%);
   opacity: 0;
 }
-.title-art.ready { animation: title-art-in 1s 0.1s var(--ease-out) forwards; }
+.title-art.ready { opacity: 0.97; }
+.title.enter:not(.is-ready) .title-art.ready:not(.shown) { animation: title-art-in 0.5s 0.06s var(--ease-out) both; }
 /* 採用キービジュアルを、網点入りの予備絵と同じ粒感で表示する。 */
 .title-art.ready:not([data-character="keyvisual"])::after {
   content: "";
@@ -63,7 +64,7 @@
 }
 /* メニューを閉じただけの再描画は、絵を動かさずそのまま見せる（切替を繰り返さない）。 */
 .title-art.ready.shown { animation: none; opacity: 0.97; transform: none; }
-@keyframes title-art-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 0.97; transform: none; } }
+@keyframes title-art-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 0.97; transform: none; } }
 .title-smoke i {
   position: absolute;
   width: 700px;
@@ -98,7 +99,7 @@
   z-index: -1;
 }
 .title-brand { position: relative; isolation: isolate; width: 520px; height: 278px; }
-.title-logo { position: absolute; left: 0; top: 76px; z-index: 1; width: 520px; filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.8)); animation: logo-in 1.6s var(--ease-out); }
+.title-logo { position: absolute; left: 0; top: 76px; z-index: 1; width: 520px; filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.8)); }
 .title-logo-smoke { position: absolute; inset: -40px -35px -20px; z-index: 0; pointer-events: none; overflow: hidden; }
 .title-logo-smoke i {
   position: absolute;
@@ -125,7 +126,16 @@
   75% { transform: translate(12px, -188px) scale(1.3, 1.4); opacity: 0.3; }
   100% { transform: translate(0, -270px) scale(1.55, 1.6); opacity: 0; }
 }
-@keyframes logo-in { from { opacity: 0; transform: translateY(12px); } }
+/* ロード画面と重ねて背景→ロゴ→メニューを約1.3秒で出す。操作時は is-ready で即時完了する。 */
+.title.enter:not(.is-ready) .title-bg { animation: title-layer-in 0.42s var(--ease-out) both; }
+.title.enter:not(.is-ready) .title-brand { animation: title-layer-in 0.44s 0.33s var(--ease-out) both; }
+.title.enter:not(.is-ready) .title-brand::after { content: ""; position: absolute; inset: 12% 3%; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse, #f1d79a66, transparent 68%); opacity: 0; animation: title-logo-glow 0.65s 0.5s ease-out both; }
+.title.enter:not(.is-ready) .title-ver { animation: title-layer-in 0.3s 0.7s var(--ease-out) both; }
+.title.enter:not(.is-ready)::after { content: ""; position: absolute; inset: 0; z-index: 10; cursor: pointer; }
+@keyframes title-layer-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes title-logo-glow { 0%, 100% { opacity: 0; } 40% { opacity: 0.45; } }
+.title-start-fade { position: fixed; inset: 0; z-index: 1000; background: #0b0814; opacity: 0; pointer-events: auto; }
 /* #2863: 行の高さ72px以上・行間16px。スマホ横持ち（--k 0.47〜0.54）でも実寸38px以上を保つ。文字はそのまま。 */
 .title-menu { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
 .title-item {
@@ -181,21 +191,24 @@
 /* 押した行は一瞬白く光る（決定の手応え。確認の小窓や煙の幕より先に出る）。 */
 .title-item.is-picked:not(:disabled) .ti-en { animation: title-pick 0.32s ease-out; }
 @keyframes title-pick { 0% { color: #fff; text-shadow: 0 0 18px rgba(255, 226, 166, 0.95); } 100% { text-shadow: 0 0 0 rgba(255, 226, 166, 0); } }
-/* 入ってきた時だけ、メニューを上から順に出す（合計0.5秒ほど。出ている途中でも押せる）。 */
-.title.enter .title-item { animation: title-item-in 0.36s var(--ease-out) backwards; }
-.title.enter .title-item:nth-child(2) { animation-delay: 0.05s; }
-.title.enter .title-item:nth-child(3) { animation-delay: 0.1s; }
-.title.enter .title-item:nth-child(4) { animation-delay: 0.15s; }
-.title.enter .title-item:nth-child(5) { animation-delay: 0.2s; }
-.title.enter .title-item:nth-child(6) { animation-delay: 0.25s; }
-@keyframes title-item-in { from { opacity: 0; translate: -14px 0; } }
+/* 行は 80ms 間隔。最後の6行目まで約1.34秒で完了する。 */
+.title.enter:not(.is-ready) .title-item { animation: title-item-in 0.34s calc(0.6s + (var(--title-row, 0) * 0.08s)) var(--ease-out) both; }
+.title.enter .title-item:nth-child(2) { --title-row: 1; }
+.title.enter .title-item:nth-child(3) { --title-row: 2; }
+.title.enter .title-item:nth-child(4) { --title-row: 3; }
+.title.enter .title-item:nth-child(5) { --title-row: 4; }
+.title.enter .title-item:nth-child(6) { --title-row: 5; }
+@keyframes title-item-in { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
 .title-ver { position: absolute; right: 20px; bottom: 20px; z-index: 2; font-size: max(13px, calc(11.2px / var(--k, 1))); letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.55); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
+  #boot { transition: none; }
   .title-logo-smoke i { animation: none; opacity: 0.18; transform: translateY(-70px); }
   .title-smoke i { animation: none; }
   .title-art.ready { animation: none; opacity: 0.97; transform: none; }
   .title-ember { animation: none; }
-  .title.enter .title-item, .title-item.is-picked .ti-en { animation: none; }
+  .title.enter :is(.title-bg, .title-brand, .title-ver, .title-item), .title-item.is-picked .ti-en { animation: none; }
+  .title.enter .title-brand::after { animation: none; display: none; }
+  .title.enter::after { display: none; }
 }
 body.reduce-shake .title-ember, body.reduce-shake .title.enter .title-item, body.reduce-shake .title-item.is-picked .ti-en { animation: none; }
 /* 版の表示を5回続けて押すとデバッグの道具を出し入れする（title.js の debugTapToggle）。押しやすいよう周りに余白を取る */
@@ -1255,14 +1268,27 @@ button.lime-push:focus-visible { outline: 3px solid var(--lime); outline-offset:
 /* 雨は共通の背景レイヤーで描き、従来のマップ雨と二重にしない。 */
 body[data-weather="outdoor"] .map-weather { display: none; }
 
-/* 暗転が終わった朝に、睡眠による回復を見せる。 */
-.sleep-recovery { position:absolute; left:50%; top:37%; translate:-50% 0; width:540px; padding:30px 38px;
-  border:1px solid #c8e8ca; border-radius:12px; background:#101b17f7; color:#fff; text-align:center;
-  opacity:0; transform:translateY(12px); transition:opacity .22s,transform .22s; box-shadow:0 12px 50px #0008; }
+/* 暗転が終わった朝に、睡眠による回復を見せる。月の印と一言、左に「体力」（HUDと同じ名前）、ゲージは体調の色。 */
+.sleep-recovery { position:absolute; left:50%; top:40%; translate:-50% 0; box-sizing:border-box; width:min(76%, 540px);
+  display:grid; gap:14px; padding:18px 24px 22px; border:1px solid #9bd2a44d; border-radius:14px;
+  background:linear-gradient(180deg, #0b1d16eb, #06110ddf); box-shadow:0 12px 40px #000a; color:#f1fbf2;
+  opacity:0; transform:translateY(10px); transition:opacity .18s, transform .18s; pointer-events:none; }
 .sleep-recovery.show {opacity:1; transform:none;}
-.sleep-recovery p {font-size:25px; margin:0 0 24px; font-weight:700;}
-.sleep-gauge {height:26px; border-radius:14px; padding:3px; background:#030e08; border:1px solid #9bd2a488; overflow:hidden;}
-.sleep-gauge b {display:block; height:100%; border-radius:10px; background:var(--stamina-fill); box-shadow:0 0 18px var(--stamina-fill); transition:width 1.05s cubic-bezier(.25,.65,.3,1);}
+.sleep-note {display:flex; align-items:center; justify-content:center; gap:.55em; margin:0; font-size:23px; font-weight:700; letter-spacing:.04em; line-height:1.4; text-align:center;}
+.sleep-moon {flex:none; width:.9em; height:.9em; border-radius:50%; box-shadow:inset -.28em -.06em 0 0 #ffe6a0; rotate:-25deg; filter:drop-shadow(0 0 6px #ffe6a077);}
+.sleep-meter {display:flex; align-items:center; gap:12px;}
+/* HUDの体力と同じハートの印＋「体力」 */
+.sleep-label {flex:none; display:flex; align-items:center; gap:.3em; font-size:18px; font-weight:700; letter-spacing:.06em; color:#bfe0c6;}
+.sleep-label::before {content:""; width:1.1em; height:1.1em; background:var(--stamina-fill); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.4 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1A6 6 0 0 1 16.5 3C19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5L12 21.4Z'/%3E%3C/svg%3E") center / contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.4 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1A6 6 0 0 1 16.5 3C19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5L12 21.4Z'/%3E%3C/svg%3E") center / contain no-repeat;}
+.sleep-gauge {flex:1 1 auto; min-width:0; height:26px; border-radius:14px; padding:3px; background:#030e08; border:1px solid #9bd2a488; overflow:hidden;}
+.sleep-gauge b {display:block; height:100%; border-radius:10px; background:var(--stamina-fill); box-shadow:0 0 18px var(--stamina-fill); transition:width .62s cubic-bezier(.25,.65,.3,1);}
+.sleep-recovery.mo-portrait {width:88%; gap:20px; padding:26px 30px 30px; border-radius:20px;}
+.sleep-recovery.mo-portrait .sleep-note {font-size:32px; text-wrap:balance;}
+.sleep-recovery.mo-portrait .sleep-label {font-size:28px;}
+.sleep-recovery.mo-portrait .sleep-gauge {height:40px; border-radius:22px; padding:4px;}
+.sleep-recovery.mo-portrait .sleep-gauge b {border-radius:16px;}
+html:root[data-density="phone"] .sleep-recovery:not(.mo-portrait) .sleep-note {font-size:max(23px, calc(14px / var(--k, 1)));}
+html:root[data-density="phone"] .sleep-recovery:not(.mo-portrait) .sleep-label {font-size:max(18px, calc(11px / var(--k, 1)));}
 @media(prefers-reduced-motion:reduce) {.sleep-recovery,.sleep-gauge b {transition:none; transform:none;}}
 .keepsake-list { display: flex; gap: 16px; margin-bottom: 20px; }
 .keepsake-card { display: flex; align-items: center; gap: 15px; background: #100b1b; border: 1px solid #e8c27a55; border-radius: 10px; padding: 10px; text-align: left; cursor: pointer; }
@@ -1276,6 +1302,9 @@ body[data-weather="outdoor"] .map-weather { display: none; }
 .mi-preview.loading { display: grid; place-items: center; font-size: 20px; color: #cdb8e6; background: #171225; }
 
 /* 寝る前の一服（家シーシャ・#638）: 自分の葉を1gずつ、合計12g */
+.home-shisha-setup { display: flex; align-items: center; gap: 1em; padding: 1em; color: #fff3de; border-radius: 10px; background: linear-gradient(90deg, #1e1421ab, #201622ed), url("../img/backgrounds/bg_home_night.webp") center / cover; }
+.home-shisha-setup img { width: 24%; height: clamp(70px, 17vh, 140px); object-fit: contain; }
+.home-shisha-setup p { margin: .5em 0; }
 .home-shisha-dialog .home-mix { display: grid; gap: 8px; max-height: 56vh; overflow-y: auto; padding-right: 4px; }
 .home-shisha-dialog .home-mix-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px 3.2em 44px 3.2em; align-items: center; gap: 8px; }
 .home-shisha-dialog .home-mix-ratio { color: var(--accent); text-align: right; font-variant-numeric: tabular-nums; }

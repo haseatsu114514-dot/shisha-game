@@ -32,3 +32,27 @@ export function recordLoadingComicRead(id) {
   try { localStorage.setItem(LOADING_COMICS_READ_KEY, JSON.stringify([...before, id])); } catch { /* 記録できなくても遊べる */ }
   cacheIds = null;
 }
+
+// 表示順はギャラリーの読了順とは別。旧版では読了順を最初の表示履歴として使う。
+const SHOWN_KEY = "suien_remake_loading_comics_shown";
+let sessionShown = null;
+
+export function loadingComicHistory() {
+  if (sessionShown) return sessionShown;
+  try {
+    const ids = JSON.parse(localStorage.getItem(SHOWN_KEY));
+    if (Array.isArray(ids)) return normalizeLoadingComicsRead(ids);
+  } catch { /* 保存不可・旧データ */ }
+  return readLoadingComicsRead();
+}
+
+export function recordLoadingComicShown({ id }) {
+  if (!validId(id)) return;
+  const before = loadingComicHistory();
+  if (before.at(-1) === id) return;
+  const ids = [...before.filter(previous => previous !== id), id];
+  try {
+    localStorage.setItem(SHOWN_KEY, JSON.stringify(ids));
+    sessionShown = null;
+  } catch { sessionShown = ids; }
+}

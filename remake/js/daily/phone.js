@@ -547,7 +547,7 @@ export function deliverLimeMessage(m) {
  * 戻り値の文字列は、返事の後にトークの中へ小さく出す（「約束した：…」など）。
  */
 const LIME_REPLY_ACTIONS = new Map();
-export const registerLimeReplyAction = (name, run) => LIME_REPLY_ACTIONS.set(name, run);
+export const registerLimeReplyAction = (name, run, followup = null) => LIME_REPLY_ACTIONS.set(name, { run, followup });
 
 /** 受信時だけ素材を選別し、DBや過去の受信箱を変更しない。dayは章をまたぐ通算日。 */
 function receiveItem(m) {
@@ -587,15 +587,20 @@ const limeName = (account) => {
   return limeAccountName(id, state);
 };
 
-/** 顔ドット絵のアイコン。名乗る前の相手・絵の無い相手は頭文字の丸にする（正体を明かさない） */
-function avatar(account, small = false) {
-  const cls = `lime-face${small ? ".sm" : ""}`;
+function limeFace(account) {
   const id = account && accountOwner(account);
   const known = id && id !== "???" && (state.met[id] || id === "sumi");
   // お仕事用は営業姿、私用は私服の顔（名前 limeName と揃える）
   const url = known ? faceIconUrl(account !== id ? PRIVATE_ACCOUNTS[id].face : id) : null;
   // 採用済みカスタムアイコンはお仕事用アカウントだけに使う（私用は正体保護のため従来どおり）
   const custom = known && account === id ? customLimeIconUrl(id) : null;
+  return { known, url, custom };
+}
+
+/** 顔ドット絵のアイコン。名乗る前の相手・絵の無い相手は頭文字の丸にする（正体を明かさない） */
+function avatar(account, small = false) {
+  const cls = `lime-face${small ? ".sm" : ""}`;
+  const { known, url, custom } = limeFace(account);
   if (custom) {
     return el(`img.${cls}.custom`, { src: custom, alt: "", onerror: (e) => {
       const node = e.currentTarget;
@@ -918,6 +923,8 @@ const isMissedReply = (item) => {
 const MISSED_REPLY_NOTE = "返しそびれた";
 const needsMissedReplyFallback = (item) => !(item.log || []).length && item.replyState === "expired" && isMissedReply(item);
 const clockNow = () => (state.phase === "tournament" ? "大会の朝" : state.slot >= 1 ? "夜" : "昼");
+const replyAffinity = new WeakMap();
+export const limeReplyAffinity = (node) => replyAffinity.get(node);
 
 /** 端末の枠（ノッチ・ステータスバー・ヘッダー・本文・返信欄）。 */
 function phoneShell({ time, title, signal }) {
@@ -959,7 +966,7 @@ function phoneShell({ time, title, signal }) {
     }
   };
   /** 吹き出し。animate=false は履歴（既読）をまとめて描くとき */
-  ui.bubble = async (raw, mine = false, sender = null, animate = true) => {
+  ui.bubble = async (raw, mine = false, sender = null, animate = true, reward = null) => {
     const g = ui.gen;
     if (!ui.live(g)) return;
     if (!mine && animate) {
@@ -976,6 +983,14 @@ function phoneShell({ time, title, signal }) {
     const b = el("div.lime-bubble");
     b.innerHTML = text(raw);
     chat.append(el(`div.lime-row.${side}${animate ? "" : ".past"}`, [face, b]));
+    if (reward) {
+      const marker = el("div.lime-affinity-reply", { hidden: true });
+      const { url } = limeFace(sender);
+      replyAffinity.set(marker, {
+        ...reward, name: limeName(sender), face: url, live: () => ui.live(g) && marker.isConnected,
+      });
+      chat.append(marker);
+    }
     ui.lastSide = side;
     ui.scroll();
     if (animate) { (mine ? SE.phoneSend : SE.phoneReceive)(); await sleep(mine ? 260 : 380); }
@@ -1274,6 +1289,12 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null } = {
     }
     const r = await ui.choose(m.replies);
     if (!r || !alive() || state !== session || item.done) return;
+    const action = LIME_REPLY_ACTIONS.get(r.action);
+    let detail = null;
+    if (action?.followup) {
+      detail = await ui.choose(action.followup.options, action.followup.hint);
+      if (!detail || !alive() || state !== session || item.done) return;
+    }
     // 雑談は選んだ返事に応じて1〜2点。0点・約束などの返事・恋人の絆は従来どおり。
     const points = Number.isFinite(r.affinity) ? Math.max(0, Math.min(2, r.affinity)) : 1;
     if (points > 0 && isLover(m.sender)) {
@@ -1289,25 +1310,30 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null } = {
     item.replyState = "replied";
     item.log.push({ me: true, text: r.text });
     // 返事で決まること（約束など）は、返事を確定した時に一度だけ。
-    const actionNote = r.action ? LIME_REPLY_ACTIONS.get(r.action)?.(item, r) || null : null;
+    const actionNote = action?.run(item, r, detail) || null;
     if (actionNote) item.log.push({ note: actionNote });
     const responseMedia = replyMedia(item, r.response_media);
     if (responseMedia) item.log.push({ me: false, ...responseMedia });
     if (r.response) item.log.push({ me: false, text: r.response });
+    let reward = null;
     if (!(points > 0 && !r.action && settleMaxAffinityChat(item, true))) {
+      const vertical = document.documentElement?.dataset.vt === "on";
       bond.private = isLover(m.sender); // 恋人とのやりとりは絆として積もる
       try {
         gainAffinity(m.sender, points * (isLover(m.sender) ? 3 : 1), {
           source: "lime",
           // 確定した返信だけに添える。履歴には保存せず、再表示では通知しない。
-          onGain: () => ui.note(isLover(m.sender) ? "♡ 心の距離がほんの少し近づいた" : "♡ ほんの少し仲良くなった"),
+          onGain: (_delta, gain) => {
+            if (vertical) reward = gain;
+            else ui.note(isLover(m.sender) ? "♡ 心の距離がほんの少し近づいた" : "♡ ほんの少し仲良くなった");
+          },
         });
       } finally {
         bond.private = false;
       }
     }
     // 以降は表示のみ。古い画面/セーブの待機処理を新しい画面へ持ち越さない。
-    await ui.bubble(r.text, true);
+    await ui.bubble(r.text, true, from, true, reward);
     if (!alive() || state !== session) return;
     if (responseMedia) await drawMessage(ui, responseMedia, false, from);
     if (!alive() || state !== session) return;
@@ -1381,13 +1407,8 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
     const senders = [];
     for (const it of [...inbox()].reverse()) if (!senders.includes(accountOf(it))) senders.push(accountOf(it));
     if (tutorial) {
-      ui.chat.append(el("div.lime-tip", [
-        el("b", { text: "LIMEの使い方" }),
-        el("span", { text: "街の人からの連絡や誘いが届く。赤い丸は未読のしるし。トークを開いて、返事が出たら選んで送ろう。" }),
-        el("span", { text: "誘いには、その日のうちなら返事ができる（店への誘いは営業日なら夜まで・昼限定のお出かけは昼まで）。" }),
-      ]));
-    } else {
-      ui.chat.append(el("p.lime-tip", { text: "赤い丸は未読のトーク。相手を選ぶとメッセージが読めて、誘いに返事ができる。" }));
+      ui.chat.append(el("p.lime-tip", { text: "赤い丸は未読。トークを開いて返事を選ぼう。" }));
+      tutorial = false;
     }
     for (const shortcut of shortcuts) ui.chat.append(el("button.lime-chat-row.lime-shortcut", {
       dataset: { test: `lime-shortcut-${shortcut.id}` },
@@ -1495,13 +1516,21 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
     if (contactView) {
       drawHistory(items.filter(item => item.msg?.tokyoVisit), ui);
       ui.note(contactView.summary(id));
-      ui.actions.replaceChildren(...contactView.actions(id).map(action => el("button.lime-reply", {
-        text: action.label, dataset: { test: `lime-travel-${action.id}` }, onclick: () => {
-          if (!active() || !contactView.contacts().includes(id)) return;
-          contactView.onAction(id, action.id);
-          showThread(id);
-        },
-      })), backButton);
+      const selectAction = actionId => {
+        if (!active() || !contactView.contacts().includes(id)) return;
+        contactView.onAction(id, actionId);
+        showThread(id);
+      };
+      const controls = contactView.actions(id).map(action => {
+        const dataset = { test: `lime-travel-${action.id}` };
+        if (action.options) return el("select.lime-reply", { "aria-label": action.label, dataset,
+          onchange: event => selectAction(event.target.value) }, [
+          el("option", { text: action.label, value: "", disabled: true, selected: true }),
+          ...action.options.map(option => el("option", { text: option.label, value: option.id })),
+        ]);
+        return el("button.lime-reply", { text: action.label, dataset, onclick: () => selectAction(action.id) });
+      });
+      ui.actions.replaceChildren(...controls, backButton);
       return;
     }
     const status = !item && storyThreadStatus(sender, state);

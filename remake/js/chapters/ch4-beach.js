@@ -4,8 +4,10 @@
 //   会ったことのあるヌール（ドバイに住む）。好感度・渡航予定・同行の選択だけでは足さない（location_contract）。
 // - 男の枠（SPC24・2026-11-15 オーナー「水着回に男性も混ぜたい　ハーレムにならないようにとネタやワイワイ枠で」）:
 //   第4章の最初から同じ宿にいるなる（第二代表）と、到着場面を読んだ♥5の男の友人（overseasGuests）。ネタとにぎやかしの場面。
-// - 恋人かどうかでセリフは変えない。仲間の遊びとして描き、前夜の過ごし方・修羅場には数えない（present を書き換えない）。
-// - 人数で尺が変わらないよう、遊べるのは CH4_BEACH_PICKS か所まで（顔ぶれが少なければ全員）。好感度・能力は付けない。
+// - 2026-12-02 オーナー（t499u・t500u）:「誰々と遊ぶ」ではなく、いるメンバーみんなで行く。来た人のセリフが足され、来ていない人の分を抜いても成り立つ。
+//   一本のグループ場面（chapterFourBeachScript）に、来た人の追加セリフだけを足す（大会当日の朝 ch4-morning.js と同じ型）。
+// - 恋人かどうかでグループのセリフは変えない。解散のあと、来ている恋人がいれば一人だけ誘える（t501u・CH4_BEACH_LOVER_SCENES）。
+//   仲間の遊びとして描き、前夜の過ごし方・修羅場には数えない（present を書き換えない）。好感度・能力は付けない。
 import { OVERSEAS_HEROINES, OVERSEAS_GUESTS, overseasCompanion, overseasGuests } from "../core/overseas-companion.js";
 import { chapterFourProgress, chapterFourArrivalsDue, CH4_ARRIVAL_SCENES, CH4_FRIEND_ARRIVAL_SCENES,
   CH4_GUEST_ARRIVAL_SCENES, CH4_FESTIVAL_STARTED } from "./ch4-progress.js";
@@ -15,32 +17,61 @@ export const CH4_BEACH_RESIDENTS = Object.freeze(["noor"]);
 /** 第4章の最初から同じ宿にいる選手（なる・第二代表。ch4_arrival_inn で一緒に着く）。男の枠の先頭。 */
 export const CH4_BEACH_RIVALS = Object.freeze(["naru"]);
 const RIVALS_ARRIVED = "ch4_arrival_inn";
+/** 砂浜に来られる人の全員（顔ぶれの並び: 渡航してくるヒロイン → ドバイに住むヌール → なる → ♥5の男の友人）。 */
+export const CH4_BEACH_PEOPLE = Object.freeze([...OVERSEAS_HEROINES, ...CH4_BEACH_RESIDENTS, ...CH4_BEACH_RIVALS, ...OVERSEAS_GUESTS]);
+/**
+ * 台本の id。導入（open）→ 一本のグループ場面（来た人の追加セリフだけを足す）→ 解散 →（恋人がいれば「誰か誘う？」→ 二人の時間）→ 締め（close）。
+ * - join: その人が砂浜で遊び始める短い追加セリフ。wave: みんなに来る大波への、その人の反応（join の続き）。
+ *   来ていない人の join / wave は読まない。骨格（groupOpen / wave / dusk）だけでも話は通る。
+ * - many: 二人以上いる時だけ足す、にぎやかさの一行（一人の時は読まない）。
+ */
+const byPerson = prefix => Object.freeze(Object.fromEntries(CH4_BEACH_PEOPLE.map(id => [id, `${prefix}${id}`])));
 export const CH4_BEACH_SCENES = Object.freeze({
   open: "ch4_beach_open",
+  groupOpen: "ch4_beach_group_open",
+  many: "ch4_beach_group_many",
+  wave: "ch4_beach_group_wave",
+  dusk: "ch4_beach_group_dusk",
   close: "ch4_beach_close",
-  people: Object.freeze({
-    tsumugi: "ch4_beach_tsumugi", minto: "ch4_beach_minto", rio: "ch4_beach_rio", ageha: "ch4_beach_ageha",
-    mashiro: "ch4_beach_mashiro", samechan: "ch4_beach_samechan", hiyori: "ch4_beach_hiyori", noor: "ch4_beach_noor",
-    naru: "ch4_beach_naru", adam: "ch4_beach_adam", kumicho: "ch4_beach_kumicho", kuraudo: "ch4_beach_kuraudo",
-    ayatori: "ch4_beach_ayatori", steve: "ch4_beach_steve", volk: "ch4_beach_volk",
-  }),
+  join: byPerson("ch4_beach_join_"),
+  waves: byPerson("ch4_beach_wave_"),
 });
+/** グループ場面を一本につないだ台本の id（ch4.js が DB.dialogues に置いて読む。ch4-lovers.js と同じやり方）。 */
+export const CH4_BEACH_GROUP_SCENE = "ch4_beach_group";
 
-/** 選んだ相手の個別会話だけ水着にする。ヌールは仕事服で来る。 */
+/**
+ * 解散のあと、来ている恋人から一人だけ誘って過ごす「二人の時間」（2026-12-02 オーナー t501u）。
+ * 凛想は前からある恋人の続き（ch4_beach_rio_lover）。ほかの恋人は短い場面。好感度・能力は付けず、present・前夜の過ごし方も書き換えない。
+ */
+export const CH4_BEACH_LOVER_SCENES = Object.freeze({
+  tsumugi: "ch4_beach_lover_tsumugi", minto: "ch4_beach_lover_minto", rio: "ch4_beach_rio_lover", ageha: "ch4_beach_lover_ageha",
+  mashiro: "ch4_beach_lover_mashiro", samechan: "ch4_beach_lover_samechan", hiyori: "ch4_beach_lover_hiyori", noor: "ch4_beach_lover_noor",
+});
+/** その人が恋人で「二人の時間」の台本があれば、その id。無ければ null。 */
+export const chapterFourBeachLoverScene = (value, speaker) =>
+  (value?.lovers || []).includes(speaker) && Object.hasOwn(CH4_BEACH_LOVER_SCENES, speaker) ? CH4_BEACH_LOVER_SCENES[speaker] : null;
+
+/** 水着にしない人（ヌールはドバイに住んでいて、仕事帰りの服のまま来る）。 */
+const WORK_CLOTHES = Object.freeze(["noor"]);
+/** グループ場面の衣装: その場にいる人全員を水着にする（ヌールを除く。はじめは立ち絵が出ない）。 */
+export function chapterFourBeachGroupCostume(cast) {
+  const speakers = (cast || []).filter(id => CH4_BEACH_PEOPLE.includes(id) && !WORK_CLOTHES.includes(id));
+  return speakers.length ? { speakers, key: "swim" } : undefined;
+}
+/** 二人の時間の衣装: 誘った相手だけ水着（ヌールは仕事服）。それ以外の台本では何も変えない。 */
 export function chapterFourBeachCostume(speaker, scene) {
-  if (speaker === "noor" || !Object.hasOwn(CH4_BEACH_SCENES.people, speaker)
-    || CH4_BEACH_SCENES.people[speaker] !== scene) return undefined;
-  return { speaker, key: "swim" };
+  if (WORK_CLOTHES.includes(speaker) || !Object.hasOwn(CH4_BEACH_LOVER_SCENES, speaker)) return undefined;
+  return scene && CH4_BEACH_LOVER_SCENES[speaker] === scene ? { speaker, key: "swim" } : undefined;
 }
 
 /** 台本の読み込み対象（ch4.js が FILES に使う）。 */
 export const CH4_BEACH_SCENE_FILES = Object.freeze({
-  ch4_beach: Object.freeze([CH4_BEACH_SCENES.open, ...Object.values(CH4_BEACH_SCENES.people), CH4_BEACH_SCENES.close]),
+  ch4_beach: Object.freeze([CH4_BEACH_SCENES.open, CH4_BEACH_SCENES.groupOpen, CH4_BEACH_SCENES.many, CH4_BEACH_SCENES.wave,
+    CH4_BEACH_SCENES.dusk, ...Object.values(CH4_BEACH_SCENES.join), ...Object.values(CH4_BEACH_SCENES.waves),
+    ...Object.values(CH4_BEACH_LOVER_SCENES), CH4_BEACH_SCENES.close]),
 });
 /** 砂浜の背景。専用の絵（ドバイの砂浜）が届くまでは、モスクの見える水辺の夕方を仮に使う。 */
 export const CH4_BEACH_BG = "bg_dubai_map_dusk";
-/** 砂浜で遊べる回数（顔ぶれが少なければ全員）。 */
-export const CH4_BEACH_PICKS = 3;
 const KEY = "_ch4_beach";
 
 /** 今、砂浜にいる人（OVERSEAS_HEROINES の順、ドバイに住む人、なる、♥5の男の友人の順）。状態は変えない。 */
@@ -55,13 +86,15 @@ export function chapterFourBeachCast(value) {
   return [...travelers, ...residents, ...rivals, ...OVERSEAS_GUESTS.filter(id => guests.includes(id))];
 }
 
-/** 遊べる回数。顔ぶれが CH4_BEACH_PICKS より少なければ全員。 */
-export const chapterFourBeachPickCount = value => Math.min(CH4_BEACH_PICKS, chapterFourBeachCast(value).length);
-
-/** 済ませた記録（{ picks }）。無ければ null。 */
+/**
+ * 済ませた記録（{ cast, invited }）。cast はグループ場面にいた人、invited は解散後に誘った恋人（誘わなければ null）。
+ * 旧版（3か所選ぶ版）の記録 { picks } も「済ませた」として読む（cast に picks を入れる）。無ければ null。
+ */
 export function chapterFourBeachRecord(value) {
   const raw = value?.flags?.[KEY];
-  return raw && typeof raw === "object" && Array.isArray(raw.picks) ? { picks: [...raw.picks] } : null;
+  if (!raw || typeof raw !== "object") return null;
+  if (Array.isArray(raw.cast)) return { cast: [...raw.cast], invited: typeof raw.invited === "string" ? raw.invited : null };
+  return Array.isArray(raw.picks) ? { cast: [...raw.picks], invited: null } : null;
 }
 
 /**
@@ -77,16 +110,38 @@ export function chapterFourBeachDue(value) {
   return chapterFourBeachCast(value).some(id => !men.has(id));
 }
 
+/** 解散のあとに誘える人: 今砂浜にいる恋人（顔ぶれの順）。いなければ空で、「誰か誘う？」は出さない。 */
+export function chapterFourBeachInvitees(value, cast = chapterFourBeachCast(value)) {
+  const lovers = new Set(value?.lovers || []);
+  return cast.filter(id => lovers.has(id) && Object.hasOwn(CH4_BEACH_LOVER_SCENES, id));
+}
+
 /**
- * 遊んだ相手を確定する唯一の入口（最後まで読んだ時だけ ch4.js が呼ぶ）。
- * 相手は今の顔ぶれから重ならずに、ちょうど遊べる回数だけ。好感度・能力・お金・日付・前夜の記録は変えない。
+ * グループ場面を一本につないだ台本（導入から解散まで）。cast はその場にいる人（並びは顔ぶれの順）。dialogues は台詞の表（DB.dialogues）。
+ * いない人の join / wave は入れない。サメちゃんの分岐（branches）は、つないだ台本へそのまま持ち込む。状態は変えない。
  */
-export function commitChapterFourBeach(value, picks) {
+export function chapterFourBeachScript(cast, dialogues) {
+  const people = (cast || []).filter(id => CH4_BEACH_PEOPLE.includes(id));
+  const scenes = [CH4_BEACH_SCENES.open, CH4_BEACH_SCENES.groupOpen, ...(people.length >= 2 ? [CH4_BEACH_SCENES.many] : []),
+    ...people.map(id => CH4_BEACH_SCENES.join[id]), CH4_BEACH_SCENES.wave, ...people.map(id => CH4_BEACH_SCENES.waves[id]),
+    CH4_BEACH_SCENES.dusk];
+  const branches = {};
+  for (const id of scenes) {
+    for (const [key, lines] of Object.entries(dialogues[id]?.branches || {})) {
+      if (Object.hasOwn(branches, key)) throw new Error(`水着回の分岐名が重なっています: ${key}`);
+      branches[key] = lines;
+    }
+  }
+  return { dialogue_id: CH4_BEACH_GROUP_SCENE, lines: scenes.flatMap(id => dialogues[id]?.lines || []), branches };
+}
+
+/**
+ * 済ませたことを確定する唯一の入口（締めまで読んだ時だけ ch4.js が呼ぶ）。顔ぶれは今の砂浜（chapterFourBeachCast）のまま記録する。
+ * invited は誘った恋人（今いる恋人の一人だけ）か null。好感度・能力・お金・日付・前夜の記録は変えない。
+ */
+export function commitChapterFourBeach(value, invited = null) {
   if (!chapterFourBeachDue(value)) return false;
-  const cast = chapterFourBeachCast(value);
-  const valid = Array.isArray(picks) && picks.length === chapterFourBeachPickCount(value)
-    && new Set(picks).size === picks.length && picks.every(id => cast.includes(id));
-  if (!valid) return false;
-  value.flags[KEY] = { picks: [...picks] };
+  if (invited !== null && !chapterFourBeachInvitees(value).includes(invited)) return false;
+  value.flags[KEY] = { cast: chapterFourBeachCast(value), invited };
   return true;
 }

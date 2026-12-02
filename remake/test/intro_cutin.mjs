@@ -132,12 +132,11 @@ try {
   const classicMaki = await artFor("maki", "classic");
   assert.match(classicMaki.portrait, /sprites\/characters\/maki\//, "classic で旧の立ち絵に戻る");
   assert.doesNotMatch(classicMaki.background, /graphic\//, "classic で旧の背景に戻る");
-  // SHISHA-9000 はどちらの設定でも正式normalを使い、旧専用人物絵を再表示しない。
-  for (const style of ["graphic", "classic"]) {
-    const robot = await artFor("shisha_9000", style);
-    assert.match(robot.portrait, /sprites\/characters\/shisha_9000\/chr_shisha_9000_normal\.webp(?:\?.*)?$/, `${style}: 正式normalの二眼を維持する`);
-    assert.doesNotMatch(robot.portrait, /character_intros\/graphic\//, `${style}: 旧専用人物絵を使わない`);
-  }
+  const robotGraphic = await artFor("shisha_9000", "graphic");
+  assert.match(robotGraphic.portrait, /graphic\/shisha_9000\.webp$/);
+  assert.match(robotGraphic.background, /graphic\/bg_shisha_9000\.webp$/);
+  const robotClassic = await artFor("shisha_9000", "classic");
+  assert.match(robotClassic.portrait, /sprites\/characters\/shisha_9000\/chr_shisha_9000_normal\.webp(?:\?.*)?$/);
   await page.evaluate(() => { T.core.config.introArtStyle = "graphic"; });
 
   // 2) 名前の出し方（NAMES-1106「カットインの名前表示ルール」2026-11-06）
@@ -151,7 +150,7 @@ try {
     tsumugi: "猫洞つむぎ", rio: "円頓寺凛想", ageha: "あげは", kumicho: "神崎竜二", dr_charcoal: "チャコール博士", pakki: "パッキー",
     sensu: "千須豪", emil: "エミル・ユルマズ", sheikh: "シェイク・ナジュム", da_silva: "ダ・シルヴァ・太陽", mashiro: "黒葉ましろ",
     uranaishi: "占いオババ", mukai_master: "向井然", uezono: "上園文太郎", oneesan: "お姉さん", hiyori: "泡沫ひより",
-    maki: "斧崎マキ", sai: "六角サイ", salaryman: "鉄仮面さん", yoru: "針間ヨル", noor: "ヌール・サーリム", samechan: "サメちゃん",
+    maki: "斧崎マキ", sai: "六角サイ", salaryman: "鉄仮面さん", yoru: "針間ヨル", meguru: "瀬戸メグル", noor: "ヌール・サーリム", samechan: "サメちゃん",
   });
   // 2行目の小さい名前（sub_name）: 今のところ†黒羅雨℃†の本名だけ。芸名の落差を見せるための例外（2026-11-15 オーナー決定）
   const subs = await page.evaluate(() => Object.fromEntries(Object.keys(T.DB.characters).filter((id) => T.DB.characters[id].intro_cutin)

@@ -9,18 +9,18 @@ export async function openDay2Guide() {
   const owner = state;
   if (owner?.chapter !== 1) return;
   const topics = [
-    ["大会", `DAY${TOURNAMENT_DAY}にC.STATIONと同じビルのイベントホールでSMOKE CROWN CUP。${regulationFor({ mode: "tournament" }).label}。`],
-    ["公式アプリ", "会場の案内がMOKUMOKUパッキーに届く。体力を使う自由行動のたびに自動で1回転。遊び方は地図のパッキーをタップ。"],
+    ["大会", `DAY${TOURNAMENT_DAY}にC.STATIONと同じビルのイベントホールでSMOKE CROWN CUP。${regulationFor({ mode: "tournament" }).label}（大会支給）。提供した一台を二度調整する。`],
+    ["公式アプリ", "MOKUMOKUパッキーは体力を使う自由行動で自動で1回転。当たると経験値。詳しくはメニューの「スロットノート」へ。"],
     ["昼と夜", "昼と夜で1回ずつ動ける。夜に予定がある日は、地図の「！」が目印。"],
     ["配達", "PEPPERMINTにミント、EDENに古いダブルアップルを届け、tonariへ報告。配達で体力や行動枠は使わない。"],
   ];
-  const body = el("div.glossary", { dataset: { test: "day2-guide" } }, [
-    el("div.gl-body", topics.map(([title, desc]) => el("section.gl-term", [el("b", { text: title }), el("p", { text: desc })]))),
+  const body = el("div.guide-list", { dataset: { test: "day2-guide" } }, [
+    el("div.guide-body", topics.map(([title, desc]) => el("section.guide-topic", [el("b", { text: title }), el("p", { text: desc })]))),
   ]);
   while (state === owner) {
     const choice = await modal({
       title: "DAY2の案内",
-      className: "glossary-modal",
+      className: "guide-modal",
       body,
       options: [
         { label: "閉じる", value: null, test: "day2-guide-close" },

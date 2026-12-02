@@ -732,6 +732,7 @@
         },
         {
           "type": "choice",
+          "prompt": "お茶の意味について聞かれている",
           "id": "bond_q1_mashiro",
           "romance_char": "mashiro",
           "choices": [
@@ -946,6 +947,7 @@
           },
           {
             "type": "choice",
+            "prompt": "部屋で吸う誘いについて聞かれている",
             "id": "bond_q2_mashiro",
             "romance_char": "mashiro",
             "choices": [

@@ -111,7 +111,7 @@ export const DUBAI_DAILY_IDS = Object.freeze([
 ]);
 
 const read = id => chapterFourProgress(state).read[id] === true;
-const DUBAI_SHIFT_EXP = Object.freeze({ key: "dubai:center_cafe_shift", place: "dubai:center_cafe_shift" });
+const DUBAI_SHIFT_KEY = "dubai:center_cafe_shift";
 /** 中心地のカフェのシフト（店番・Issue #4254）が解禁されているか（初回訪問 ch4_dubai_cafe の読了後）。 */
 export const dubaiShiftUnlocked = (value = state) => chapterFourProgress(value).read.ch4_dubai_cafe === true;
 /** 中心地のカフェのシフトに今入れるか（解禁済み・昼から2コマ）。 */
@@ -605,7 +605,7 @@ async function performDubaiSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
 
 /**
  * 中心地のカフェのシフト（店番・Issue #4254）。
- * 昼から夜までの2コマ（体力40）。基本給（第4章 14,000円）＋売上の歩合10%＋手当。中断・LOADで巻き戻す。
+ * 昼から夜までの2コマ（体力40）。基本給（第4章 21,000円）＋売上の歩合10%＋手当。中断・LOADで巻き戻す。
  */
 async function runDubaiCafeShift(owner, { staminaGuard, holdSaveUntilActionEnds } = {}) {
   if (!dubaiShiftOpen(owner) || owner.visitedDay?.dubai_cafe_shift === owner.day) {
@@ -627,7 +627,7 @@ async function runDubaiCafeShift(owner, { staminaGuard, holdSaveUntilActionEnds 
   owner.visitedDay.dubai_cafe_shift = owner.day;
   owner.flags._shift_through_night = owner.day;
   applyStats({ technique: 2, charm: 2 });
-  return { used: true, exerted: true, slotsUsed: shiftEntry.slots, exp: DUBAI_SHIFT_EXP };
+  return { used: true, exerted: true, slotsUsed: shiftEntry.slots, exp: { key: DUBAI_SHIFT_KEY, place: DUBAI_SHIFT_KEY, shiftSlots: shiftEntry.slots } };
 }
 
 /**

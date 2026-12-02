@@ -30,9 +30,12 @@ export async function runHeat(cs) {
     live.timings[index] = timing;
     const picked = live.timings.filter(Boolean);
     const points = picked.reduce((sum, item) => sum + item.score, 0);
-    live.score = points / count;
+    // 確定時と同じ丸めと会心の加点。最後の炭を取った時点で確定の工程点と一致する（#4567）。
+    const criticals = picked.filter(item => item.critical).length;
+    live.score = coalTimingScore(Math.round(points / picked.length), criticals) * picked.length / count;
     scoreStep(cs, `heat:${index}`, timing.score / count);
-    setBenchRankProgress(cs, { step: "heat", score: points / picked.length, progress: picked.length / count }, { pulse: true });
+    const miss = timing.automatic || ["raw", "early", "over"].includes(timing.phase);
+    setBenchRankProgress(cs, { step: "heat", score: points / picked.length, progress: picked.length / count }, { pulse: !miss, miss });
   };
   const { res, timings, picks, info, feedback } = await burnCoals(cs, panel, { count, onPick })
     .finally(() => { if (cs.heatLive === live) delete cs.heatLive; });

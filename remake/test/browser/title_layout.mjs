@@ -16,6 +16,8 @@ const button = (p, id) => p.locator(`[data-test="${id}"]`);
 async function ready(p) {
   await button(p, "title-new").waitFor({ timeout: 35000 });
   await p.locator("#boot").waitFor({ state: "detached" });
+  // 登場演出中の最初の入力は演出を送る。メニューの操作と寸法は各行が定位置に着いてから確かめる。
+  await p.locator("#screen > .title:is(:not(.enter), .is-ready)").waitFor();
 }
 async function snapshot(p) {
   return p.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter(k => k !== "suien_title_layout").sort().map(k => [k, localStorage.getItem(k)])));

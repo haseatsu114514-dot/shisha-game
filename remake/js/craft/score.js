@@ -16,6 +16,7 @@ import { gradeOf } from "./common.js";
 import { steamSecondsOf, steamOpening, steamBurnRisk } from "./steam-time.js";
 import { foilHeatProfile } from "./holes_logic.js";
 import { temperatureBands, makerMixProfile, equipSpecOf } from "./temperature-model.js";
+import { bowlAromaBonus } from "./temperature-records.js";
 import { coalWarmth } from "./coals.js";
 import { waterComfort } from "./water.js";
 
@@ -103,7 +104,8 @@ export function computeShisha(cs) {
   const gift = giftBowlEffect(cs);
   const mastery = mixMasteryProfile(cs.masteryAtStart ? { flavorMastery: cs.masteryAtStart } : state, cs.mix, DB.flavorById);
   // 慣れた葉ほど香りを再現しやすい。甘さ・清涼感などの強さを品質点にしない。
-  const aroma = clamp(m.score * 0.38 + c.aromaRetention * 0.28 + p.score * 0.22 + st.score * 0.12 - burnRisk * 0.2 + 10 + (gift?.aroma || 0) + maker.bonuses.aroma + mastery.aromaBonus, 0, 100);
+  const aroma = clamp(m.score * 0.38 + c.aromaRetention * 0.28 + p.score * 0.22 + st.score * 0.12 - burnRisk * 0.2 + 10
+    + (gift?.aroma || 0) + bowlAromaBonus(cs, bands) + maker.bonuses.aroma + mastery.aromaBonus, 0, 100);
   const taste = clamp(38 + (grams - 12) * 4 + (packFx.taste || 0) + opening * 8 + (m.intensity - 5) * 3 + maker.bonuses.taste + WATER_TASTE_FACTOR * drawW, 0, 100);
   const duration = clamp(baseHeatStability * 0.55 + (grams - 12) * 3 + (packFx.duration || 0) + care.score * 0.25 + maker.bonuses.duration, 0, 100);
   const rawQuality = aroma * 0.25 + heatStability * 0.15 + (100 - burnRisk) * 0.15 + taste * 0.10 + smoke * 0.10

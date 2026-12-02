@@ -83,6 +83,11 @@
         {
           "speaker": "",
           "face": "",
+          "text": "開店前の店に、煙はまだない。それでも、ここの空気は、いつもの色だった。"
+        },
+        {
+          "speaker": "",
+          "face": "",
           "text": "はじめさんが、グラスを拭く手を止めていた。"
         },
         {
@@ -1237,6 +1242,7 @@
         },
         {
           "type": "choice",
+          "prompt": "先に行く席について聞かれている",
           "id": "ch5_tsumugi_full_house_order",
           "choices": [
             {
@@ -2350,6 +2356,7 @@
         },
         {
           "type": "choice",
+          "prompt": "最初の接客について聞かれている",
           "id": "ch5_unrecorded_task",
           "choices": [
             {
@@ -4169,6 +4176,7 @@
         },
         {
           "type": "choice",
+          "prompt": "勝負の日について聞かれている",
           "id": "ch5_schedule_contact_choice",
           "choices": [
             {
@@ -4369,11 +4377,7 @@
         },
         {
           "type": "intro",
-          "char_id": "shisha_9000",
-          "intro": {
-            "title": "人型AIロボット",
-            "line": "室温・湿度、取得完了／シーシャの火力を補正します"
-          }
+          "char_id": "shisha_9000"
         },
         {
           "speaker": "shisha_9000",

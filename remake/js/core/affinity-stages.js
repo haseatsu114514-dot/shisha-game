@@ -171,7 +171,9 @@ export function pendingLoveStage(s, id, db = {}) {
   const seen = s.loverEventsSeen || [];
   for (let level = 1; level <= 5; level++) {
     const base = `lover_${id}_lv${level}`;
-    if (!seen.includes(base) || db.dialogues?.[`${base}_b`] && !seen.includes(`${base}_b`)) return level;
+    if (!seen.includes(base)) return level;
+    // サメちゃんの追加bは本編と同じ対面で読む。本編既読の取り残しbで次の段の点数を止めない（#4590）。
+    if (id !== "samechan" && db.dialogues?.[`${base}_b`] && !seen.includes(`${base}_b`)) return level;
   }
   return null;
 }

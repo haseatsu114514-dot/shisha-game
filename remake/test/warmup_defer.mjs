@@ -75,7 +75,7 @@ async function loadUi({ loadImage = image => image.onload?.(), imageSize = 0, no
     await fs.readFile(new URL("../js/core/ui.js", import.meta.url), "utf8"), { context });
   const stubs = {
     "util.js": { $: () => null, el: () => ({}), sleep: (ms) => new Promise((r) => setTimeout(r, ms)), nextFrame: () => Promise.resolve() },
-    "bus.js": { on: () => {} },
+    "bus.js": { on: () => {}, emit: () => {} },
     "audio.js": { SE: {}, setRainAmbience: () => {} },
     "state.js": { state: {}, STAT_KEYS: [], config: {} },
     "transition-kit.js": { reducedMotion: () => false },
@@ -90,7 +90,7 @@ async function loadUi({ loadImage = image => image.onload?.(), imageSize = 0, no
     // 演出の置き先（VPO02・VPO18）。この検査は横の本編なので #fx に置くだけ
     "motion-frame.js": { mountMotion: (node, { host } = {}) => { host?.append?.(node); return { frame: { W: 1280, H: 720, portrait: false }, remove: () => node.remove?.() }; } },
     "store-logos.js": { allStoreLogoUrls: () => STORE_URLS },
-    "chapter-title-art.js": { chapterTitleArt: () => "img/ui/chapter_title_ch1.webp" },
+    "chapter-title-art.js": { chapterTitleArt: () => "img/ui/chapter_title_ch1.webp", CHAPTER_TITLE_ART: [] },
     "ui-theme.js": { uiThemeFrame: () => "img/ui/frame.webp" },
     "module-loading.js": { withLoadingNotice: (p) => p, LOADING_NOTICE_DELAY_MS: 500 },
     "loading.js": { withLoading: (prepare) => Promise.resolve().then(() => prepare({})), comicLoadingRequired: () => false, loadingContinues: () => false, useSceneLoadingComics: () => false },

@@ -2,13 +2,15 @@
 // 送る・選ぶは本編の会話へ中継する（進行・判定・報酬・既読・LOG は本編のまま）。
 // 本文は本編の会話エンジンが、縦のテロップと同じ字数の幅で2行ずつにページを分ける（css/look-vertical.css が、縦画面の間だけ
 // 本編の .vn-text をテロップと同じ比の幅・字の大きさにする）。ここでは本編が今出しているページをそのまま写す。
-// 立ち位置: 1人は中央で少し寄り（身長差は半分だけ）、2人は左右（24%・76%）で身長差そのまま、話す側が手前で明るい。
+// 立ち位置: 今話している人だけを、体の中心で画面の中央に出す（2026-11-29 オーナー「縦画面は話者だけ出して」「センタリングを」）。
+// 大きさははじめ172cmを基準に固定（本体 1.18 倍・足元 1.38 倍）。身長差は spriteScale のずれの約6割。話す人が替わると短い出入りで入れ替える。
 import { el } from "../../core/util.js";
 import { DB, portraitInfo } from "../../core/data.js";
 import { icon, mirrorBackground, textOf, cssUrl, placeOf } from "./frame.js";
 import { portraitStillUrl } from "./stills.js";
+import { bodyAxis } from "./body-axis.js";
 import { FRAMES } from "../../vn/conversation-cutin.js";
-import { activeDialogueId, isActiveDialogueLine } from "../../vn/engine.js";
+import { activeDialogueId, activeSpeaker, isActiveDialogueLine } from "../../vn/engine.js";
 
 const DEFAULT_ACC = "#c3b0ff";
 const CH1_PAKKI_DIALOGUES = new Set(["ch1_tournament_opening", "ch1_tournament_r1_end"]);
@@ -17,11 +19,6 @@ const CH1_TOURNAMENT_WIDE_OPENERS = new Set([
   "tournament_craft_1_serve",
   "ch1_tournament_r3_end",
   "remake_round4_end",
-]);
-const CH1_TONARI_PAIR = new Map([
-  ["ch1_tsumugi_research", "tsumugi"],
-  ["remake_first_brew_order", "oneesan"],
-  ["ch1_tutorial_oneesan", "oneesan"],
 ]);
 /** 人物の色（登場カットインの色を少し明るくした物）。会話の名前の線・送りの印・返事の光に使う。 */
 export function accentOf(id) {
@@ -40,12 +37,18 @@ export function advanceVn() {
 }
 
 const liveChoices = () => [...document.querySelectorAll("#vn .vn-choices.show > .vn-choice")];
+// 映画館のポスター棚（vn/poster-swipe.js）。縦画面の間は上の絵へ移し、送り・決定は本物の棚のまま使う。
+const liveShelf = () => document.querySelector("#vn .vn-choices.posters.show > .vn-poster-swipe");
+const shelfArrow = (dir) => document.querySelector(`.vt-pic > .vn-poster-swipe .vn-poster-arrow.${dir}`);
 const usable = (button) => button && button.getAttribute("aria-disabled") !== "true" && !button.disabled;
 
 export function createTalkScene(frame) {
   const bg = el("div.vt-bg");
   const actors = el("div.vt-actors");
   const cg = el("div.vt-cg", { hidden: true });
+  // シーシャの図解（#vn の .sd-diagram, #4583）。縦の絵の場所へ大きく写して読めるようにする。
+  const diagram = el("div.vt-diagram", { hidden: true, "aria-hidden": "true", dataset: { test: "vt-diagram" } });
+  let diagramSig = "";
   // 会話カットイン（本編の vn/conversation-cutin.js が #vn の中に出す帯）を、縦の絵の場所へ写す層（VPT13）
   const cutin = el("div.vt-cutin", { "aria-hidden": "true", dataset: { test: "vt-cutin" } });
   let cutinSig = "";
@@ -53,7 +56,10 @@ export function createTalkScene(frame) {
   const text = el("p.vt-text", { dataset: { test: "vt-text" } });
   const inner = el("p.vt-inner", { hidden: true });
   const next = el("i.vt-next", { hidden: true, "aria-hidden": "true" });
-  const glass = el("div.vt-glass", [text, inner, next]);
+  // 選択肢の見出し行（#4562 / #4589）: 本編の .vn-choices[data-prompt]（「〇〇について聞かれている」の1行）。選んでいる間だけ、テロップの直前の台詞と名前に替えて出す。
+  // 台詞の上に足すと返事の札の分だけ画面が上へ押し上がるため（オーナー 2026-12-01「上に圧迫されすぎる」。直前の台詞は LOG で読める）
+  const prompt = el("p.vt-prompt", { hidden: true, dataset: { test: "vt-prompt" } });
+  const glass = el("div.vt-glass", [text, inner, prompt, next]);
   const choices = el("div.vt-choices", { hidden: true, dataset: { test: "vt-choices" } });
   let pick = 0, choiceSig = "", nameSig = "", castSig = "", acc = DEFAULT_ACC;
 
@@ -72,65 +78,82 @@ export function createTalkScene(frame) {
     for (const button of choices.children) button.setAttribute("aria-current", String(Number(button.dataset.index) === pick));
   }
 
-  /** 立ち絵: 本編の立ち絵（同じ絵・同じ表情）を、縦の絵の場所の大きさで置き直す。 */
+  /** 立ち絵: 本編の立ち絵（同じ絵・同じ表情）を、縦の絵の場所の大きさで置き直す。今話している人だけを中央に出す。 */
+  let lastKeepId = null;
   function layoutActors(force = false) {
     const imgs = [...document.querySelectorAll("#vn .vn-portraits img.portrait")]
       .filter((img) => img.complete && img.naturalWidth && (parseFloat(getComputedStyle(img).opacity) || 0) > 0.02)
       .sort((a, b) => Number(a.dataset.slot || 0) - Number(b.dataset.slot || 0));
     const w = actors.clientWidth, h = actors.clientHeight;
-    const speaking = imgs.find((img) => img.classList.contains("active"))?.dataset.speaker || null;
+    const speaker = activeSpeaker();
+    const byId = new Map(imgs.map((img) => [img.dataset.speaker, img]));
+    // 本編は主人公・地の文では立ち絵を出さず、直前の相手を残す。縦も同じ（一人称視点）。
+    let showId = null;
+    if (speaker && byId.has(speaker)) {
+      showId = speaker;
+      lastKeepId = speaker;
+    } else if (lastKeepId && byId.has(lastKeepId)) {
+      showId = lastKeepId;
+    }
+    const source = showId ? byId.get(showId) : null;
     const dialogue = activeDialogueId();
-    const sig = JSON.stringify([w, h, dialogue, speaking, imgs.map((img) => [img.dataset.speaker, img.currentSrc || img.src])]);
-    if (!force && sig === castSig) return speaking;
+    const src = source ? (source.currentSrc || source.src) : "";
+    const sig = JSON.stringify([w, h, dialogue, speaker, showId, src]);
+    const liveId = (speaker && showId === speaker) ? speaker : null;
+    if (!force && sig === castSig) return liveId;
     castSig = sig;
-    if (!w || !h) return speaking;
-    const pair = imgs.length >= 2;
-    // 第1章の連絡先交換・初回接客では、両端の腕を残すため横幅に合わせて少し引く。
-    const partner = CH1_TONARI_PAIR.get(dialogue);
-    const tonariPair = partner && pair && imgs.some((img) => img.dataset.speaker === "sumi")
-      && imgs.some((img) => img.dataset.speaker === partner);
-    const body = tonariPair ? Math.min(h * 0.90, w * 1.36) : h * (pair ? 1.08 : 1.3);
-    const feet = h * (tonariPair ? 1.07 : pair ? 1.28 : 1.46);
-    const safeTop = h * (pair ? 0.13 : 0.07); // 頭がこれより上へ行かない
-    const slots = tonariPair ? [0.27, 0.72] : [0.24, 0.76];
+    if (!w || !h) return liveId;
+    // 大きさは1人のときも2人分の台本のときも同じ（2026-11-29 オーナー「サイズを変えないで」）。
+    // 基準: はじめ（spriteScale 1.0＝172cm）の本体の高さを絵の場所の 1.18 倍、足元を 1.38 倍の位置。
+    // 身長差は spriteScale の 1.0 からのずれの約6割だけ出す（effective = 1 + (spriteScale - 1) * 0.6）。
+    // 横位置は体の中心（頭〜胴の軸。足元の ax ではない）を画面の中央へ。
+    const body = h * 1.18;
+    const feet = h * 1.38;
     const keep = new Set();
-    imgs.forEach((source, index) => {
+    if (source) {
       const id = source.dataset.speaker;
       keep.add(id);
       const info = portraitInfo(id, source.dataset.face || "normal") || {};
       const c = { h: info.h || 0.9, b: info.b ?? 0.05, ax: info.ax ?? 0.5, scale: info.scale || 1 };
       const aspect = source.naturalWidth / source.naturalHeight || 896 / 1200;
-      const scale = pair ? c.scale : 1 + (c.scale - 1) * 0.5;
+      const scale = 1 + (c.scale - 1) * 0.6;
       // 煙の頭が人より広く、顔が低い。開会と準備のアナウンスでは高さを抑え、目と口をテロップの上へ。
       const pakki = id === "pakki" && CH1_PAKKI_DIALOGUES.has(dialogue);
-      const imgH = pakki ? Math.min(h * (pair ? 0.64 : 0.80), w * (pair ? 0.84 : 1.2)) : body * scale / c.h;
+      const imgH = pakki ? Math.min(h * 0.64, w * 0.84) : body * scale / c.h;
       const imgW = imgH * aspect;
-      const head = pakki ? h * 0.16 : Math.max(safeTop, feet - body * scale);
+      const head = pakki ? h * 0.16 : feet - body * scale;
       const top = head - (1 - c.b - c.h) * imgH;
-      // 審査員の右に立つ開会カットでは、パッキーの広げた手が入るよう少し内へ寄せる。
-      const rightHost = pakki && dialogue === "ch1_tournament_opening" && index === 1;
-      const slot = rightHost ? 0.70 : pair ? slots[index] : 0.5;
-      let img = actors.querySelector(`img[data-id="${id}"]`);
-      const src = source.currentSrc || source.src;
+      const flipped = source.style.transform.includes("scaleX(-1)") || /matrix\(-/.test(getComputedStyle(source).transform);
+      const axis = bodyAxis(source, c.ax);
+      const ax = flipped ? 1 - axis : axis;
+      let img = actors.querySelector(`img[data-id="${id}"]:not(.leave)`);
+      const nextSrc = source.currentSrc || source.src;
       if (!img) {
         img = el("img.vt-actor.enter", { alt: "", draggable: "false", dataset: { id } });
-        img.src = src;
+        img.src = nextSrc;
         actors.append(img);
         requestAnimationFrame(() => requestAnimationFrame(() => img.classList.remove("enter")));
-      } else if (img.getAttribute("src") !== src) {
-        img.src = src;
+      } else if (img.getAttribute("src") !== nextSrc) {
+        img.src = nextSrc;
         img.classList.remove("hop"); void img.offsetWidth; img.classList.add("hop");
       }
-      if (source.style.transform.includes("scaleX(-1)") || /matrix\(-/.test(getComputedStyle(source).transform)) img.classList.add("flip");
-      else img.classList.remove("flip");
-      Object.assign(img.style, { height: `${imgH}px`, left: `${w * slot - imgW * c.ax}px`, top: `${top}px` });
-      const active = id === speaking;
-      img.classList.toggle("active", active);
-      img.classList.toggle("back", pair && speaking !== null && !active);
-      img.classList.toggle("hush", speaking === null);
-    });
-    for (const img of [...actors.children]) if (!keep.has(img.dataset.id)) img.remove();
-    return speaking;
+      img.classList.toggle("flip", flipped);
+      img.style.transformOrigin = `${ax * 100}% 32%`;
+      Object.assign(img.style, { height: `${imgH}px`, left: `${w * 0.5 - imgW * ax}px`, top: `${top}px` });
+      const live = !!speaker && id === speaker;
+      img.classList.toggle("active", live);
+      img.classList.remove("back");
+      img.classList.toggle("hush", !live);
+    }
+    for (const img of [...actors.children]) {
+      if (keep.has(img.dataset.id) || img.classList.contains("leave")) continue;
+      img.classList.add("leave");
+      img.classList.remove("enter", "active", "hop");
+      const remove = () => { if (img.isConnected) img.remove(); };
+      img.addEventListener("transitionend", remove, { once: true });
+      setTimeout(remove, 450);
+    }
+    return liveId;
   }
 
   /** 会話の一枚絵。縦に作り直した絵（stills.js）があればそれを幅いっぱいに（VPT12）、無ければ横長の絵を縦の絵の場所に収め、余白はぼかした同じ絵で埋める。 */
@@ -154,6 +177,24 @@ export function createTalkScene(frame) {
       cg.replaceChildren(el("i.vt-cg-fill", { style: { backgroundImage: `url("${url}")` } }), el("i.vt-cg-art", { style: { backgroundImage: `url("${url}")` } }));
     }
     if (on) cg.style.opacity = String(Math.min(1, opacity));
+  }
+
+  /** 本編のシーシャ図解を、縦の絵の場所へ写す（#4583）。出ている間は立ち絵を外して図を大きく見せる。 */
+  function syncDiagram() {
+    const src = document.querySelector("#vn > .sd-diagram");
+    const on = !!src;
+    diagram.hidden = !on;
+    if (!on) {
+      if (diagramSig) { diagram.replaceChildren(); diagramSig = ""; }
+      return on;
+    }
+    const sig = `${src.dataset.step || ""}|${src.classList.contains("sd-still") ? "still" : "motion"}|${src.querySelector(".sd-photo")?.getAttribute("src") || ""}`;
+    if (sig === diagramSig) return on;
+    diagramSig = sig;
+    const copy = src.cloneNode(true);
+    copy.classList.add("vt-sd");
+    diagram.replaceChildren(copy);
+    return on;
   }
 
   /**
@@ -210,8 +251,10 @@ export function createTalkScene(frame) {
     const url = mirrorBackground(bg, { dialogueId, wideTournamentStage });
     frame.setAmbient(url);
     syncCg(wideTournamentStage);
+    const diagramOn = syncDiagram();
     syncCutin();
     const speaking = layoutActors();
+    if (diagramOn) actors.hidden = true;
 
     // 名前と色
     const srcName = box.querySelector(".vn-name");
@@ -232,9 +275,16 @@ export function createTalkScene(frame) {
     glass.dataset.kind = kind;
     next.hidden = !box.querySelector(".vn-next")?.classList.contains("show");
 
+    // ポスター棚は上の絵へ。決めた後は本編が外す（engine.js dropPosterShelf）。
+    const shelf = liveShelf();
+    if (shelf) frame.picture.append(shelf);
+    const posters = !!frame.picture.querySelector(":scope > .vn-poster-swipe");
+    frame.root.dataset.posters = String(posters); // 選ぶ間はテロップと返事の札を隠す（css/vn/poster-swipe.css）
+
     // 返事
     const list = liveChoices();
-    const nextChoices = list.map((button) => `${button.getAttribute("aria-disabled")}|${button.className}|${button.innerHTML}`).join("\n");
+    const ask = list.length ? document.querySelector("#vn .vn-choices.show")?.dataset.prompt || "" : "";
+    const nextChoices = [ask, ...list.map((button) => `${button.getAttribute("aria-disabled")}|${button.className}|${button.innerHTML}`)].join("\n");
     if (nextChoices !== choiceSig) {
       choiceSig = nextChoices;
       pick = Math.max(0, list.findIndex(usable));
@@ -248,25 +298,30 @@ export function createTalkScene(frame) {
         }, [el("i"), el("span", [el("b", { text: main }), reason ? el("small", { text: textOf(reason) }) : null])]);
         return button;
       }));
+      // 見出しは1行（「〇〇について聞かれている」）。改行があっても行ごとに出す
+      prompt.replaceChildren(...ask.split("\n").map((part) => el("span", { text: part })));
+      if (ask) { choices.setAttribute("role", "group"); choices.setAttribute("aria-label", ask.replace(/\n/g, "")); }
+      else { choices.removeAttribute("role"); choices.removeAttribute("aria-label"); }
       renderPick();
     }
     const choosing = list.length > 0;
     choices.hidden = !choosing;
+    prompt.hidden = !(choosing && ask);
     glass.classList.toggle("ask", choosing);
+    glass.classList.toggle("prompting", choosing && !!ask);
     frame.root.dataset.choosing = String(choosing);
 
-    // 補助ボタン: 本編の操作（AUTO・SKIP・LOG・用語・設定）。並びは試作と同じ（LOG・AUTO・SKIP・用語・設定）
+    // 補助ボタン: 本編の操作（LOG・AUTO・SKIP・設定）。
     const control = (test) => document.querySelector(`#vn .vn-controls button.vn-ctl[data-test="${test}"]`);
     const pressed = (test) => control(test)?.getAttribute("aria-pressed") === "true";
     frame.setChips([
       { id: "vn-log", icon: "log", label: "LOG" },
       { id: "vn-auto", icon: "auto", label: "AUTO", on: pressed("vn-auto") },
       { id: "vn-skip", icon: "skip", label: "SKIP", on: pressed("vn-skip") },
-      { id: "vn-glossary", icon: "book", label: "用語" },
       { id: "vn-config", icon: "gear", label: "設定" },
     ].filter((item) => control(item.id)));
     frame.setPad(choosing
-      ? { dirs: list.length > 1 ? ["up", "down"] : [], a: { face: "ok", disabled: !usable(list[pick]) } }
+      ? { dirs: posters ? ["left", "right"] : list.length > 1 ? ["up", "down"] : [], a: { face: "ok", disabled: !usable(list[pick]) } }
       : { dirs: [], a: { face: "next" } });
 
     // 中継の光・帯は liveFrame の実物を使う。連続する会話での更新・撤去は本編が行う。
@@ -275,7 +330,7 @@ export function createTalkScene(frame) {
     const front = vn.querySelector(":scope > .ts-live-front");
     if (back) actors.before(back);
     if (front) cutin.before(front);
-    frame.picture.classList.toggle("vt-live-hidden", vn.matches(".flashback, .sepia") || !cg.hidden);
+    frame.picture.classList.toggle("vt-live-hidden", vn.matches(".flashback, .sepia") || !cg.hidden || diagramOn);
     // 上の表示: 場所の名前だけ（VPL12）
     frame.setHud("place", { place: placeOf(url) });
   }
@@ -292,8 +347,9 @@ export function createTalkScene(frame) {
     name: "vn",
     enter() {
       frame.picture.dataset.kind = "stage";
-      frame.picture.append(bg, actors, cg, cutin);
+      frame.picture.append(bg, actors, cg, diagram, cutin);
       cutin.replaceChildren(); cutin.hidden = true; cutinSig = "";
+      diagram.replaceChildren(); diagram.hidden = true; diagramSig = "";
       frame.telop.append(name, glass, choices);
       nameSig = castSig = choiceSig = "\u0000";
       actors.replaceChildren();
@@ -306,14 +362,23 @@ export function createTalkScene(frame) {
       if (back) vn.prepend(back);
       if (front) vn.append(front);
       frame.picture.classList.remove("vt-live-hidden");
+      // 選んでいる途中で横画面へ戻ったら、棚を本編の選択欄へ返す。
+      const shelf = frame.picture.querySelector(":scope > .vn-poster-swipe");
+      const home = document.querySelector("#vn .vn-choices.posters.show");
+      if (shelf) { if (home) home.prepend(shelf); else shelf.remove(); }
       actors.replaceChildren();
       cg.hidden = true; delete cg.dataset.url;
+      diagram.replaceChildren(); diagram.hidden = true; diagramSig = "";
       cutin.replaceChildren(); cutin.hidden = true; cutinSig = "";
       frame.root.dataset.choosing = "false";
+      delete frame.root.dataset.posters;
     },
     sync, syncText,
-    relayout() { layoutActors(true); cutinSig = ""; syncCutin(); },
-    dir(dir) { if (dir === "up") move(-1); else if (dir === "down") move(1); },
+    relayout() { layoutActors(true); cutinSig = ""; syncCutin(); diagramSig = ""; syncDiagram(); },
+    dir(dir) {
+      if (dir === "left" || dir === "right") { shelfArrow(dir === "left" ? "prev" : "next")?.click(); sync(); return; }
+      if (dir === "up") move(-1); else if (dir === "down") move(1);
+    },
     a() {
       const list = liveChoices();
       if (list.length) { if (usable(list[pick])) list[pick].click(); return; }

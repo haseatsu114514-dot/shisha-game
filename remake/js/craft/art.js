@@ -64,7 +64,7 @@ export function pullRainbowStars([from, to], point, cellCount, radius) {
 
 export function pullHeatGradient(id, left, right) {
   return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${left}" x2="${right}">
-    <stop stop-color="#438eff"/><stop offset="24%" stop-color="#739ee0"/><stop offset="50%" stop-color="#aa97bb"/>
+    <stop stop-color="#ff604a"/><stop offset="24%" stop-color="#739ee0"/><stop offset="50%" stop-color="#aa97bb"/>
     <stop offset="76%" stop-color="#e7a083"/><stop offset="100%" stop-color="#ff604a"/>
   </linearGradient>`;
 }
@@ -125,6 +125,9 @@ export function mixColor(mix) {
 const goblet = (file, contentW, rim) => ({ empty: file, packed: null, w: Math.round(150 * contentW / 812), rim,
   packRim: { fluffy: rim, normal: rim + .01, firm: rim + .02 } });
 const BOWL_ART = {
+  rokuro_tsutsu: goblet("bowl_empty_rokuro_tsutsu.png", 582, .17),
+  rokuro_wan: goblet("bowl_empty_rokuro_wan.png", 822, .216),
+  rokuro_hira: goblet("bowl_empty_rokuro_hira.png", 822, .206),
   silicone_bowl: { empty: "bowl_empty_silicone.png", packed: (p) => `bowl_packed_${p}.png`, w: 116, rim: 0.12 },
   hagal_80beat: { empty: "bowl_empty_phunnel.png", packed: (p) => `bowl_packed_phunnel_${p}.png`, w: 137, rim: 0.16 },
   suyaki_hagal: goblet("bowl_empty_clay.png", 773, .21),

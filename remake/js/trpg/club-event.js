@@ -6,7 +6,7 @@ const pending = new WeakSet();
 export function trpgClubFoundingDialogue(club) {
   return {
     dialogue_id: "trpg_club_founding",
-    lines: [...club.lines, { type: "choice", id: "trpg_club_proposal", choices: [
+    lines: [...club.lines, { type: "choice", id: "trpg_club_proposal", prompt: "TRPGの部活について聞かれている", choices: [
       { text: "店の仕事があると伝える", next: "proposal_time" },
       { text: "知り合いを誘うのは苦手と伝える", next: "proposal_people" },
     ] }],

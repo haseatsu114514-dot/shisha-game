@@ -2124,6 +2124,7 @@
         },
         {
           "type": "choice",
+          "prompt": "また誘っていいかについて聞かれている",
           "id": "bond_q1_hiyori",
           "romance_char": "hiyori",
           "choices": [
@@ -2549,6 +2550,7 @@
           },
           {
             "type": "choice",
+            "prompt": "気持ちの続きについて聞かれている",
             "id": "bond_q2_hiyori",
             "romance_char": "hiyori",
             "choices": [

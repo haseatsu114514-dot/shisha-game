@@ -774,7 +774,7 @@ export function mountReel(host, { delay = 500 } = {}) {
   if (state.reel.introDone && !state.reel.settingGuideDone) {
     state.reel.settingGuideDone = true;
     save();
-    toast("パッキースロットに『設定』の説明が増えたよ。パッキーをタップして、ノートの遊び方で読めるよ");
+    toast("パッキースロットに『設定』の説明が増えたよ。メニューのスロットノートで読めるよ");
   }
   const queue = state.reel.pending;
   const notice = !!state.reel.settingNotice;
@@ -896,7 +896,7 @@ async function presentSpin(r, fast) {
   const tensionMs = tension ? 560 : 0;
   let pres = null;
   if (!fast && !r.cued && !r.overlap && !r.premium && r.variant === "after" && (r.role === "reg" || r.role === "big")) {
-    const patterns = [{ id: "beat", weight: 50 }, { id: "sync", weight: 25 }, { id: "reach", weight: 25 }];
+    const patterns = [{ id: "beat", weight: 66 }, { id: "sync", weight: 33 }, { id: "reach", weight: 1 }];
     let seen = Array.isArray(state.reel.seenPres) ? state.reel.seenPres : [];
     if (patterns.every(({ id }) => seen.includes(id))) seen = [];
     pres = pickWeighted(Math.random, patterns.map(({ id, weight }) => ({
@@ -1653,7 +1653,7 @@ export function openNote() {
 // 初回のみ: パッキーのアプリ説明（タップ・キー送り）
 const INTRO_LINES = [
   "ボクはパッキー！ C.STATION公式アプリ『MOKUMOKUパッキー』、インストール完了〜！",
-  "体力を使う自由行動で、スロットがかってに1回転！ ボクの顔をタップするとノートが見られるよ",
+  "体力を使う自由行動で、スロットがかってに1回転。当たると経験値！ メニューでスロットノートが見られるよ",
 ];
 let installation = null;
 /** 会場で導入し、説明直後に最初の一回を体験する。再訪・再開では増やさない。 */

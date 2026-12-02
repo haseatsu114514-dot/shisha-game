@@ -149,6 +149,7 @@
         "warm_question": [
           {
             "type": "choice",
+            "prompt": "祝いの一台について聞かれている",
             "id": "ch2_naru_warm_question",
             "choices": [
               {
@@ -236,7 +237,7 @@
       "metadata": {
         "bg": "res://assets/backgrounds/kemurikusa.png"
       },
-      "comment": "DAY11（#929）。なるが実際に店の話をしている最中に、はじめの目が採点表へ落ちる。なるは負けた嫉妬ではなく、話し相手まで点に換算されることに線を引く。listenは謝罪が届くが距離は残る。pushは強い衝突。どちらも即解決しない。",
+      "comment": "DAY11（#929）。なるが実際に店の話をしている最中に、はじめの目が採点表へ落ちる。なるは負けた嫉妬ではなく、話し相手まで点に換算されることに線を引く。listenは謝罪が届くが距離は残る。pushは強い衝突。どちらも即解決しない。pushの言い返しの前に、点で勝つことにすがる心の声を1行置く（STK82）。怒りを正当に見せるため（STK88・STK90）: なるの話に、あのお母さんが父の洋菓子屋の常連で、閉める前の日にも「また来る」と言ってくれた人だったことを入れ、はじめの問いの直前に「（苺の味は、今の俺には遠い。……数字なら、まだ分かる）」（悪気ではなく、味が分からないから数字にすがる）を置き、はじめの問いの最中になるが画面の採点表を見て「それ、県大会の苺か」と気づく（DAY9で苺が課題だと知っている）。なるは「グラムなら、ノートごと見せてやる」と、教えるのを惜しんでいるのではないと先に言う。listenでは「俺も、話さなきゃいけないことがあった」と旅のことを言いかけてやめ、距離を罰に見せない。唐突に見せないため（STK89）、冒頭に棚の葉の少なさと目の下の青さ（閉める準備と限界）を置く。DAY8の「店のことで、話がある」が前ぶれ。カウンターの奥の旅行鞄は、なるが苺の話のあとで休業を言うつもりだった印で、第3章の報告で本人が明かす（STK80）。",
       "lines": [
         {
           "speaker": "",
@@ -247,6 +248,11 @@
           "speaker": "",
           "face": "",
           "text": "なるはカウンターの中で、ハガルを磨いていた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "棚の葉の袋が、いつもより少ない。なるの目の下が、少し青かった。"
         },
         {
           "speaker": "naru",
@@ -282,6 +288,16 @@
         {
           "speaker": "naru",
           "face": "normal",
+          "text": "あのお母さん、昔、親父の店の常連だったんだよ"
+        },
+        {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "閉める前の日にも、「また来る」って言ってくれた。……来る前に、潰れちまったけど"
+        },
+        {
+          "speaker": "naru",
+          "face": "normal",
           "text": "店を続けるって、たぶん、そういう約束を一個ずつ守ることなんだ"
         },
         {
@@ -296,25 +312,35 @@
         },
         {
           "speaker": "hajime",
+          "face": "serious",
+          "text": "（苺の味は、今の俺には遠い。……数字なら、まだ分かる）"
+        },
+        {
+          "speaker": "hajime",
           "face": "normal",
           "text": "……あ、それなら。苺って、何グラムから香りが立ちますか？"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "なるの手が止まった。"
+          "text": "なるの手が止まった。その目が、俺の膝の上の画面を見ていた。"
         },
         {"type": "show_cg", "cg_id": "cg_ch2_naru_score_sheet"},
         {
           "speaker": "naru",
           "face": "normal",
           "beat": 600,
-          "text": "……今の話、点になるのか？"
+          "text": "……それ、県大会の苺か。今の話も、点になるのか？"
         },
         {
           "speaker": "hajime",
           "face": "surprise",
           "text": "え……"
+        },
+        {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "グラムなら、ノートごと見せてやるよ。俺の台は丸見えだ"
         },
         {
           "speaker": "naru",
@@ -334,6 +360,7 @@
         {"type": "hide_cg"},
         {
           "type": "choice",
+          "prompt": "人の見方について聞かれている",
           "id": "ch2_naru_response",
           "choices": [
             {
@@ -387,6 +414,11 @@
           {
             "speaker": "naru",
             "face": "normal",
+            "text": "……俺も、話さなきゃいけないことがあったんだけどな"
+          },
+          {
+            "speaker": "naru",
+            "face": "normal",
             "text": "大会が済んだら、もう一回ちゃんと話そう。点のつかない話をさ"
           },
           {
@@ -410,6 +442,11 @@
           }
         ],
         "push": [
+          {
+            "speaker": "hajime",
+            "face": "serious",
+            "text": "（点で勝たなきゃ、誰も俺を見ない）"
+          },
           {
             "speaker": "hajime",
             "face": "normal",
@@ -624,7 +661,7 @@
     },
     {
       "dialogue_id": "ch2_naru_window",
-      "comment": "DAY12夜。DAY11の選択を残したまま、KEMURIYAの長期休業となるの不在を示す。はじめには行き先を明かさず、読者だけが旅先での修行を見る。報酬・即時和解なし。",
+      "comment": "DAY12夜。DAY11の選択を残したまま、KEMURIYAの長期休業となるの不在を示す。はじめには行き先を明かさず、読者だけが旅先での修行を見る。報酬・即時和解なし。看板の電球の回（ch2_naru_sign_light「昼も点けとくんだよ」）を読んだ保存だけ、消えた看板を1行で受ける（STK81。第4章の到着で、なるが再開後の看板を話す）。DAY8のまかない（ch2_naru_lunch）を読んだ保存だけ、「店のことで、話がある」をここで思い出す（STK89）。",
       "metadata": {
         "bg": "res://assets/backgrounds/bg_kemurikusa_outside_night.png"
       },
@@ -635,6 +672,12 @@
           "text": "PEPPERMINTからの帰り道。KEMURIYAの前で足が止まった。店の灯りは消えていた。"
         },
         {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_talk_seen_ch2_naru_sign_light",
+          "next_true": "sign_light"
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "扉には、しばらく休業します、とだけ書かれた紙。再開日も、なるの行き先もない。"
@@ -643,6 +686,12 @@
           "speaker": "",
           "face": "",
           "text": "紙の端に、小さな字で一行。「また来ると言ってくれた方へ。戻ったら、必ず作ります」。"
+        },
+        {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch2_read_ch2_naru_lunch",
+          "next_true": "lunch_talk"
         },
         {
           "type": "condition",
@@ -711,6 +760,20 @@
         }
       ],
       "branches": {
+        "sign_light": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "「昼も点けとくんだよ」。そう言っていた看板の八文字が、一つも灯っていない。"
+          }
+        ],
+        "lunch_talk": [
+          {
+            "speaker": "hajime",
+            "face": "sad",
+            "text": "（店のことで、話がある。……あれは、このことだったのか）"
+          }
+        ],
         "hurt": [
           {
             "speaker": "",

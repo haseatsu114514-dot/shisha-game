@@ -76,7 +76,18 @@ await suite('craft-rank-wire', async check => {
     await page.evaluate(() => window.heatRun);
     assert.equal(await page.locator('.craft-rank').getAttribute('data-grade'), 'C');
     // Use the actual session fields and refresh path; no production score override hook.
-    for (const [grade, score, progress] of [['B', 70, 44], ['S', 94, 76], ['SS', 98, 95], ['SSS', 100, 100], ['B', 70, 44]]) {
+    // #4567: 工程中のゲージはその工程（ここでは炭焼き）の帯の中の位置。帯の中の次のランクの境目に印が付く。
+    const stepMeter = () => page.evaluate(async () => {
+      const { cumulativeRankScore, cumulativeRankWindow, cumulativeRankFloors } = await import('./js/craft/cumulative-rank.js');
+      const { DB } = await import('./js/core/data.js');
+      const band = cumulativeRankWindow(T.cs, DB.flavorById, 'heat');
+      const at = value => (value - band.from) / (band.to - band.from);
+      const score = cumulativeRankScore(T.cs, DB.flavorById);
+      const next = cumulativeRankFloors(T.cs).find(floor => floor > score);
+      return { same: band.value === score, value: Math.round(100 * Math.min(1, Math.max(0, at(score)))),
+        next: next > band.from && next < band.to ? `${Math.round(at(next) * 1000) / 10}%` : '' };
+    });
+    for (const [grade, score] of [['B', 70], ['S', 94], ['SS', 98], ['SSS', 100], ['B', 70]]) {
       const change = await page.evaluate(score => {
         T.cs.rankBoardNodes = 40;
         T.cs.mix = { mint: 12 }; T.cs.masteryAtStart = { mint: 60 };
@@ -96,7 +107,10 @@ await suite('craft-rank-wire', async check => {
       assert.equal(await page.locator('.craft-rank').getAttribute('data-grade'), grade);
       assert(['enter', 'up', 'down'].includes(change));
       const meter = Number(await page.locator('.craft-rank-meter').getAttribute('aria-valuenow'));
-      assert.equal(meter, progress);
+      const expected = await stepMeter();
+      assert(expected.same, 'a non-negative gauge position is the rank score itself');
+      assert.equal(meter, expected.value);
+      assert.equal(await page.locator('.craft-rank-meter').evaluate(node => node.style.getPropertyValue('--rank-next')), expected.next);
       await assertFits(page, '.craft-rank, .craft-rank-meter');
       {
         await assertFits(page, '.bench-mode');
@@ -208,12 +222,12 @@ await suite('craft-rank-wire', async check => {
     assert.equal(readings.grade, '制作ランク ' + readings.sourceGrade);
     await page.locator('[data-test="vt-craft-result"]').waitFor({ timeout: 45000 });
     const result = await page.evaluate(async () => {
-      const { cumulativeRankScore, cumulativeRankFloors } = await import('./js/craft/cumulative-rank.js');
-      const { CRAFT_GRADES, craftRankProgress } = await import('./js/craft/rank-hud.js');
+      const { cumulativeRankScore, cumulativeRankWindow } = await import('./js/craft/cumulative-rank.js');
       const { DB } = await import('./js/core/data.js');
       const { cs, penalty } = window.steamCheck;
-      const snapshot = craftRankProgress(cumulativeRankScore(cs, DB.flavorById), cumulativeRankFloors(cs));
-      const expectedMeter = (CRAFT_GRADES.indexOf(snapshot.grade) + snapshot.progress) / 6 * 100;
+      // #4567: 結果札の間も、ゲージは蒸らしの帯の中の位置（被弾の減点込み）
+      const band = cumulativeRankWindow(cs, DB.flavorById, 'steam');
+      const expectedMeter = 100 * Math.min(1, Math.max(0, (band.value - band.from) / (band.to - band.from)));
       return { expectedMeter, hits: cs.steam.hits, expected: Math.max(0, 100 - cs.steam.hits * penalty), actual: cs.steam.score,
         progress: parseFloat(document.querySelector('.vtc-rank-meter i').style.width) };
     });
@@ -221,6 +235,49 @@ await suite('craft-rank-wire', async check => {
     assert.equal(result.actual, result.expected);
     assert(Math.abs(result.progress - result.expectedMeter) < .001,
       `the result card still shows the reduction to the steam contribution: ${JSON.stringify(result)}`);
+  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: new URL('?look=vertical', baseURL).href });
+
+  // #4567: 縦画面。水を注ぐまではランク無し、穴あけは境目に届いた一刺しでランクが上がり、確定で下がらない。
+  await check('portrait-live-rank-up', async page => {
+    await page.evaluate(async () => {
+      const core = await import('./js/core/state.js'); core.newGame();
+      const session = await import('./js/craft/session.js');
+      const { CRAFT_STEPS } = await import('./js/craft/practice.js');
+      const { stepWater } = await import('./js/craft/water-view.js');
+      const cs = session.newSession('rehearsal');
+      cs.foilOptIn = true;
+      await session.openBench(cs, { steps: CRAFT_STEPS }).ready;
+      window.liveRank = { session, cs, water: stepWater(cs) };
+    });
+    await page.locator('[data-test="water-pour"]').waitFor({ state: 'attached' });
+    for (let i = 0; i < 5; i++) await page.evaluate(() => new Promise(requestAnimationFrame));
+    assert.equal(await page.locator('.craft-rank').getAttribute('data-grade'), 'unavailable', 'no rank before the first pour');
+    assert.equal(await page.locator('.vtc-rank-meter').isHidden(), true);
+    const button = label => page.locator('[data-test="vt-craft"] button', { hasText: label });
+    if (await button('やってみる').isVisible()) await button('やってみる').click();
+    await button('注ぐ').hover();
+    await page.mouse.down(); await page.waitForTimeout(2600); await page.mouse.up();
+    await page.waitForFunction(() => document.querySelector('.craft-rank').dataset.grade === 'D');
+    await button('決定').click();
+    const changes = await page.evaluate(async () => {
+      const { session, cs, water } = window.liveRank;
+      const { runHoles } = await import('./js/craft/holes.js');
+      const rank = document.querySelector('.craft-rank');
+      const seen = [];
+      new MutationObserver(() => {
+        if (seen.at(-1)?.grade !== rank.dataset.grade) seen.push({ grade: rank.dataset.grade, confirmed: !!cs.holes });
+      }).observe(rank, { attributes: true, attributeFilter: ['data-grade'] });
+      await water;
+      const afterWater = rank.dataset.grade;
+      session.craftTest.auto = 'good';
+      await runHoles(cs);
+      return { afterWater, seen, last: rank.dataset.grade, portrait: document.querySelector('.vtc-rank').getAttribute('aria-label') };
+    });
+    assert.equal(changes.afterWater, 'D', JSON.stringify(changes));
+    const rise = changes.seen.findIndex(({ grade }) => grade === 'C');
+    assert(rise >= 0 && !changes.seen[rise].confirmed, `the rank rises during the foil, before it is confirmed: ${JSON.stringify(changes)}`);
+    assert(changes.seen.slice(rise).every(({ grade }) => grade === 'C'), `confirming the foil keeps the reached rank: ${JSON.stringify(changes)}`);
+    assert.equal(changes.portrait, '制作ランク C');
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: new URL('?look=vertical', baseURL).href });
 
   // 大会の水入れ（機材を選ぶ工程）でも「外観を選ぶ」が「?」の手前に全文見える（#3516）

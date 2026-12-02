@@ -141,6 +141,7 @@ const fileScenes = file => new Set(JSON.parse(fs.readFileSync(new URL(`data/dial
   for (const id of all) {
     const dateLines = [...sceneData.get(routes.romance[id].date).lines, ...Object.values(sceneData.get(routes.romance[id].date).branches || {}).flat()];
     assert(dateLines.every(row => !hasSceneControl(row) || row.type === 'choice'
+      || ((row.type === 'show_cg' || row.type === 'hide_cg') && row.portrait_only === true) // 縦画面のスチルは見せるだけ（報酬・フラグなし。#4468 X3）
       || (row.type === 'condition' && row.condition_type === 'tournament_finished')), 'eve date must not apply rewards or flags');
     assert(!dateLines.some(row => row.stats || row.money || row.affinity || row.flag), `${id} date must not apply rewards or flags`);
   }

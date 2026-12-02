@@ -1,4 +1,4 @@
-// 縦画面「煙の舞台」: シート（全画面 MENU・LIME・小窓（設定・用語集・セーブ／ロード・規則の紙・確認の問い）・会話の LOG・店・
+// 縦画面「煙の舞台」: シート（全画面 MENU・LIME・小窓（設定・セーブ／ロード・規則の紙・確認の問い）・会話の LOG・店・
 // LIME の初回の案内・章のクリアの画面）。シートの写し（vertical/sheet-mirror.js: 本編の DOM を読み、押す・入力するは本編へ中継）を、
 // 縦の外枠の上半分〜テロップの所に重ねて出す。見た目は css/look-vertical.css が、写しの部品（rs-*）を縦C案の色と字に置き直す。
 // 本体のボタン（MENU のタブ・閉じる・もどる・店の売り場）は補助ボタンの段へ並べる。
@@ -49,6 +49,8 @@ export function createSheetScene(frame) {
     },
     leave() { inner.leave(); inner.pane.hidden = true; delete frame.root.dataset.sheet; frame.root.dataset.layout = ""; keys = []; },
     sync,
+    syncAffinity: inner.syncAffinity,
+    clearAffinity: inner.clearAffinity,
     dir(dir) {
       const body = host.querySelector(".rs-body");
       if (body) body.scrollBy({ top: (dir === "up" ? -1 : 1) * body.clientHeight * 0.6, behavior: "smooth" });

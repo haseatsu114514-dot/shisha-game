@@ -79,7 +79,7 @@ await suite('craft-phone-layout', async check => {
     assert.equal(await page.locator('.bench').getAttribute('data-craft-version'), 'sakurai');
     assert.equal(await page.evaluate(() => document.documentElement.dataset.density), 'phone');
 
-    // 機材（器 → HMD → アルミ）: 絵つきの札。上に一式の名前と「性能を見比べる」
+    // 機材（器 → HMD → 炭）: 絵つきの札。上に一式の名前と「性能を見比べる」
     await start('() => QA.steps.stepSetup(QA.cs)');
     await page.locator(t('setup-compare')).waitFor();
     assert(await page.locator('.opt-grid .opt .opt-art').first().isVisible(), '機材の札に商品の絵が出る');
@@ -88,8 +88,7 @@ await suite('craft-phone-layout', async check => {
     await clean('機材: 見比べ'); await page.locator(t('setup-compare-close')).tap();
     await page.locator(t('opt-hagal_80beat')).tap(); await page.locator(t('opt-lotos_hagal')).waitFor();
     await clean('機材: HMD');
-    await page.locator(t('opt-lotos_hagal')).tap(); await page.locator(t('opt-true')).waitFor();
-    await clean('機材: アルミ'); await page.locator(t('opt-true')).tap();
+    await page.locator(t('opt-lotos_hagal')).tap();
     await page.locator(t('opt-cube_charcoal')).waitFor();
     await clean('機材: 炭'); await page.locator(t('opt-flat_charcoal')).tap();
 
@@ -120,8 +119,10 @@ await suite('craft-phone-layout', async check => {
       await page.locator('.mix-recall > summary').tap();
     }
     for (const [id, grams] of [['lemon', 3], ['mint', 2]]) for (let i = 0; i < grams; i++) await page.locator(t(`mix-plus-${id}`)).tap();
-    // レシピ名（「📖 氷レモネード」）が出ても、下の「フレーバーの持ち」の炎を押し出して切らない
-    assert.match(await page.locator('.recipe-line').textContent(), /氷レモネード/);
+    // 未登録の配合は無記名。旧セーブで名前が出ても下の「フレーバーの持ち」の炎を押し出さない。
+    const recipeText = await page.locator('.recipe-line').textContent();
+    if (grown) assert.match(recipeText, /氷レモネード/);
+    else assert.equal(recipeText, '');
     await clean('配合: レシピ名');
     for (let i = 0; i < 7; i++) await page.locator(t('mix-plus-double_apple')).tap();
     await clean('配合: 12g');

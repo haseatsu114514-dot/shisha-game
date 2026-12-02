@@ -1079,6 +1079,7 @@
         },
         {
           "type": "choice",
+          "prompt": "てつこの休みについて聞かれている",
           "id": "ch3_tetsuko_care",
           "choices": [
             {
@@ -1234,6 +1235,7 @@
         },
         {
           "type": "choice",
+          "prompt": "てつこの待ち方について聞かれている",
           "id": "ch3_tetsuko_wait",
           "choices": [
             {

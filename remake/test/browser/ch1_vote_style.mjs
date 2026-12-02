@@ -1,6 +1,4 @@
-// シーシャ作りの版（CRN16）と第1章の大会の審査の方式（SKR04）: 設定の「シーシャ作りの版」で、リニューアル（新しい作業台＋いままでの審査）と
-// 桜井版（リニューアル前の作業台＋桜井式の審査）を切り替える。攻めの帯・途中経過の票読み・競技規則の第四条。
-// 何も選んでいない端末はリニューアル（core/craft-version.js）。
+// 第1章大会の審査方式を切り替え、共通の作業台で試合を進める。
 import assert from "node:assert/strict";
 import { suite, baseURL } from "./support.mjs";
 
@@ -35,7 +33,7 @@ const ruleText = (page) => page.evaluate(async () => (await import("./js/scenes/
 await suite("ch1-vote-style", async (check) => {
   await check("defaults-and-choice-persist", async (page) => {
     await page.locator(t("title-config")).click();
-    assert.deepEqual(await page.locator(`${t("cfg-craft-version")} button`).allTextContents(), ["リニューアル", "桜井版"]);
+    assert.deepEqual(await page.locator(`${t("cfg-craft-version")} button`).allTextContents(), ["いままで", "桜井式"]);
     assert.equal(await page.locator(t("cfg-vote-style")).count(), 0, "審査の方式だけの設定は無い（版で決まる）");
     assert.equal(await checkedVersion(page), "renewal", "何も選んでいない端末はリニューアル");
     assert.match(await ruleText(page), /第四条　審査.*その回までに仕上げた工程/);
@@ -87,7 +85,7 @@ await suite("ch1-vote-style", async (check) => {
     await startTournament(page);
     await page.locator(t("pull-temperature")).waitFor({ state: "visible", timeout: LONG });
     assert.equal(await page.locator(t("attack-band")).count(), 0, "いままでの審査では攻めの帯を出さない");
-    assert.equal(await benchVersion(page), "renewal", "リニューアルの試合は、新しい作業台で作る");
+    assert.equal(await benchVersion(page), "sakurai", "いままでの審査でも共通の作業台で作る");
     const p = await voteAttempt(page);
     assert.equal(p.rulesVersion, 2); assert.equal(p.style, undefined);
   });

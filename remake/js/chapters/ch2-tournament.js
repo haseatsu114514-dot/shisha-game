@@ -129,10 +129,11 @@ async function commentary(owner, event) {
   const controller = new AbortController(); owner.controller = controller;
   // 掛け合いは保存済みの実際の票を読んで台詞を選ぶ（#1649）。会話には中継の枠を付ける（TSH05。票が出てからは順位の札も）。
   const p = progress();
+  const rows = p.step >= 9 && p.voted ? standings(p) : [];
   const result = await playTournamentEvent(owner.cs, event, { signal: controller.signal, context: { progress: clone(p) },
-    live: liveOf("HAZE: OPEN CLOUD", event, p.voted ? standings(p) : [], who => displayName(who, state)),
+    live: liveOf("HAZE: OPEN CLOUD", event, rows, who => displayName(who, state)),
     // 合間の掛け合いの前にアイキャッチ（TSH11。いまの順位つき。既読なら出さない）。
-    card: intervalCard(event, p.voted ? standings(p) : []) });
+    card: intervalCard(event, rows) });
   if (owner.controller === controller) owner.controller = null;
   if (!live(owner) || !result) return false;
   progress().craft = clone(owner.cs); save();
@@ -252,8 +253,13 @@ function renderVotes(owner, final = false, { splash = false } = {}) {
   const judges = judgePanel(p.votes, JUDGES, { cls: ".ch2-contest-judges", face: judgeFace, craft: final ? craft : null });
   const screen = card(owner, final ? "result" : "votes", final ? "県大会の結果" : "いま、動いた持ち点。",
     verdict ? el("div.ch2-contest-description.tournament-result-reason", { text: verdict, dataset: { test: "tournament-result-reason" } })
-      : final ? `はじめは${p.result.rank}位。審査員3人、それぞれの10点が出揃いました。` : ["制作が終わり、次は吸い出しと提供。", "提供を終えた一台。次は客席での調整。", "一度目の調整を終え、同じ一台をもう一度確かめます。"][p.voted - 1], [
-      button(owner, final ? "結果を受け止める" : "続きを作る", "continue", async () => {
+      : final ? `はじめは${p.result.rank}位。審査員3人、それぞれの10点が出揃いました。` : ["全台の提供が終わりました。まずは準備工程の得票です。", "提供を終えた一台。次は客席での調整。", "一度目の調整を終え、同じ一台をもう一度確かめます。"][p.voted - 1], [
+      button(owner, final ? "結果を受け止める" : p.voted === 1 ? "提供の評価へ" : "続きを作る", "continue", async () => {
+        if (!final && p.voted === 1) {
+          castVotes(p, 1, partialQuality(p.craft, 1), null, difficultyForRun(state, difficultyEvidence(state)));
+          checkpoint("votes");
+          return drive(owner);
+        }
         if (final && p.result.rank === 1) clearContinueHistory(state);
         checkpoint(final ? p.result.rank === 1 ? "farewell" : "defeat" : "craft"); await drive(owner);
       }, true),
@@ -375,8 +381,7 @@ async function drive(owner) {
       owner.cs ||= clone(p.craft);
       const cs = owner.cs;
       playBgm("bgm_tournament_craft");
-      // 投票の後の合間の掛け合い（#1290）。見た目は commentary と同じ経路で一度だけ。
-      // 1回目の票の後は、提供前の4人の心の声（第2章だけ）。
+      // 吸い出しの前は4人の心の声。提供後と調整後は、発表した票に合わせて掛け合う。
       const interlude = p.step === 8 ? "interlude_pull" : p.step === 9 ? "interlude1" : p.step === 10 ? "interlude2" : null;
       if (interlude && !await commentary(owner, interlude)) return;
       // 心の声の後、審査員への提供開始を声に出す掛け合い（#3060）。
@@ -400,11 +405,13 @@ async function drive(owner) {
         return;
       }
       if (!advanceTournamentCraft({ state, progress: p, craft: cs, finishStep, milestones: VOTE_BOUNDARIES, onMilestone: round => {
+        // 吸い出し成功後、まず準備票を公開し、読了後に提供票を入れる。
+        if (round === 1) { p.stage = "votes"; return; }
         const quality = partialQuality(cs, round);
         // finalizeの完成品と2回のcareを同じcsに残し、追加投票だけを確定する。
         p.craft = clone(cs);
         castVotes(p, round, quality, null, difficultyForRun(state, difficultyEvidence(state)));
-        p.stage = p.step === STEPS.length ? "tasting" : "votes";
+        p.stage = round === 0 ? "craft" : p.step === STEPS.length ? "tasting" : "votes";
         if (p.stage === "tasting") { const result = recordResult(state, cs.total); awardTournamentExp(result.rank, cs); }
       } })) continue;
     } else if (p.stage === "tasting") {
@@ -420,8 +427,11 @@ async function drive(owner) {
       // この場で結果が決まった（LOAD後の再表示ではない）。結果の板の前に10カウントを流す印（TSH10）。
       owner.revealNow = progress().attempts ?? true;
       checkpoint("result");
-    } else if (p.stage === "votes") { renderVotes(owner); return; }
-    else if (p.stage === "result") {
+    } else if (p.stage === "votes") {
+      // 旧セーブの準備票は確定済み。吸い出しから再開して、提供後に公開する。
+      if (p.step === 8) { checkpoint("craft"); continue; }
+      renderVotes(owner); return;
+    } else if (p.stage === "result") {
       // この場で結果を出したことを覚える。敗北の入り（#2688 A19）は、この場で負けが決まった時だけ出す
       if (p.result) owner.resultShown = true;
       // この場で結果が決まった時だけ、板の前に10カウント（TSH10）。LOAD後の再表示・旧保存では流さない。

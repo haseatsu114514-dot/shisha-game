@@ -66,12 +66,18 @@
           "speaker": "",
           "face": "",
           "text": "奥まった席に、常連がいる。表情ひとつ変えないスーツ姿の、通称「鉄仮面さん」。",
-          "shot": "customer"
+          "shot": "customer",
+          "portrait": "salaryman",
+          "intro_on_portrait": true
         },
         {
           "speaker": "",
           "face": "",
           "text": "仕事帰りに必ず寄る。いつも同じ席。"
+        },
+        {
+          "type": "hide_portrait",
+          "char_id": "salaryman"
         },
         {
           "speaker": "",
@@ -168,7 +174,7 @@
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "ああいうふうに言ってもらえると、明日も作りたくなりますね"
+          "text": "ああいうふうに言ってもらえると、明日も作りたくなりますね。俺の一台、初めての人にも届くのかな"
         },
         {
           "speaker": "",
@@ -231,10 +237,11 @@
         },
         {
           "type": "choice",
+          "prompt": "大会出場について聞かれている",
           "id": "opening_decision",
           "choices": [
             {
-              "text": "出ます。なんか、いける気がするんで",
+              "text": "出ます。俺の一台が初めての人にどう届くか知りたい",
               "next": "accept"
             },
             {
@@ -298,6 +305,7 @@
           },
           {
             "type": "choice",
+            "prompt": "勝ちたい理由について聞かれている",
             "id": "opening_fantasy",
             "choices": [
               {
@@ -364,6 +372,7 @@
           },
           {
             "type": "choice",
+            "prompt": "今の気持ちについて聞かれている",
             "id": "hesitate_mood",
             "choices": [
               {
@@ -505,6 +514,7 @@
         },
         {
           "type": "choice",
+          "prompt": "最初の接客について聞かれている",
           "id": "salaryman_first_serve",
           "choices": [
             {
@@ -693,6 +703,7 @@
         },
         {
           "type": "choice",
+          "prompt": "震える手について聞かれている",
           "id": "day5_hand",
           "choices": [
             {
@@ -781,6 +792,7 @@
         },
         {
           "type": "choice",
+          "prompt": "スミさんの一台について聞かれている",
           "id": "day5_taste",
           "choices": [
             {
@@ -1105,6 +1117,7 @@
         },
         {
           "type": "choice",
+          "prompt": "大会前夜について聞かれている",
           "id": "night_before_category",
           "choices": [
             {
@@ -1122,6 +1135,7 @@
         "eve_practice_menu": [
           {
             "type": "choice",
+            "prompt": "何を練習するかについて聞かれている",
             "id": "night_before_choice",
             "choices": [
               {
@@ -1138,6 +1152,7 @@
         "eve_other_menu": [
           {
             "type": "choice",
+            "prompt": "前夜の過ごし方について聞かれている",
             "id": "night_before_choice",
             "choices": [
               {
@@ -1427,6 +1442,7 @@
         },
         {
           "type": "choice",
+          "prompt": "次の一台について聞かれている",
           "id": "oneesan_praise_feel",
           "choices": [
             {
@@ -1629,6 +1645,7 @@
         },
         {
           "type": "choice",
+          "prompt": "初めての一台について聞かれている",
           "id": "oneesan_praise_feel",
           "choices": [
             {
@@ -2447,12 +2464,7 @@
           },
           {
             "type": "intro",
-            "char_id": "tsumugi",
-            "intro": {
-              "title": "tonariで煙を描く常連",
-              "line": "……",
-              "face": "normal"
-            }
+            "char_id": "tsumugi"
           }
         ]
       }

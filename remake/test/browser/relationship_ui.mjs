@@ -458,7 +458,8 @@ await suite("relationship-ui", async check => {
       await page.locator("#vn.active").waitFor();
       await skipOn(page);
       await page.locator(".vn-choice").first().waitFor();
-      await choicesFit(page, questions.minto.map(text => `「${text}」`));
+      // 新規セーブではまだ栞の名前を知らないため、ask_unknown の返答を期待する。
+      await choicesFit(page, ["「二人だと、ちょっと緊張する」", "「また話そう。愚痴でも聞くよ」"]);
       await page.evaluate(() => Promise.all([...document.querySelectorAll(".vn-choice")]
         .flatMap(n => n.getAnimations().map(a => a.finished.catch(() => {})))));
     }, { ...options, reducedMotion: "reduce" });

@@ -16,7 +16,7 @@ import { grantKujiTickets } from "../daily/kuji-tickets.js";
 import {
   CATERING_SPOT_ID, CATERING_PIN, CATERING_STAMINA, CATERING_SCENE_IDS, JOB_DAYS,
   cateringState, cateringRequestById, cateringRequestDue, recordCateringOffer, expireCatering, acceptCatering, declineCatering,
-  cateringJob, cateringSlotBlock, cateringFit, settleCatering, cateringSceneId, cateringCloseId, cateringServedTotal, cateringDelegation, cateringDelegationBlock, delegateCatering,
+  cateringJob, cateringSlotBlock, cateringFit, settleCatering, cateringSceneId, cateringCloseId, cateringServedTotal, cateringDelegation, cateringDelegationBlock, delegateCatering, CATERING_ADVICE,
   settleDelegatedCatering, closeCatering, isTsumugiCateringAway, cateringFirstRoundComplete,
 } from "./ch5-catering-model.js";
 
@@ -102,25 +102,25 @@ function delegationBlocked(value, day, slot) {
     && item.msg.type === "invitation" && (item.msg.time_slot === "night" || item.msg.after_close ? 1 : 0) === slot);
 }
 
-function assignTsumugi(value, msg) {
+function assignTsumugi(value, msg, advice) {
   const offer = cateringState(value).offer;
   const entry = cateringRequestById(offer?.id);
   if (!entry) return null;
   for (let day = value.day + 1; day <= (offer.accepted === null ? value.day + JOB_DAYS : offer.until); day++) {
     const blocked = delegationBlocked(value, day, entry.slot);
-    if (!cateringDelegationBlock(value, day, blocked) && delegateCatering(value, msg, { day, blocked })) return day;
+    if (!cateringDelegationBlock(value, day, blocked) && delegateCatering(value, msg, { day, blocked, advice })) return day;
   }
   return null;
 }
 
-registerLimeReplyAction("ch5_catering_delegate", item => {
-  const day = assignTsumugi(state, item.id);
+registerLimeReplyAction("ch5_catering_delegate", (item, reply, advice) => {
+  const day = assignTsumugi(state, item.id, advice.id);
   const entry = cateringRequestById(item.msg?.ch5Catering);
-  if (day !== null) return `つむぎに任せた：${day - state.day}日後の${slotWord(entry)}。手取り${entry.payout.toLocaleString()}円。自分は別の行動を選べる`;
+  if (day !== null) return `つむぎに任せた。伝言「${advice.text}」。${day - state.day}日後の${slotWord(entry)}。手取り${entry.payout.toLocaleString()}円。自分は別の行動を選べる`;
   // 返信ボタンは一度だけなので、委託不可なら本人の受注として残し、地図から選び直せるようにする。
   if (acceptCatering(state, item.id)) return "つむぎの予定が合わなかった。依頼は引き受けて、地図から段取りを選び直す";
   return "この依頼は、もう締め切られていた";
-});
+}, { hint: "つむぎに伝える一言", options: CATERING_ADVICE });
 
 const payCatering = amount => {
   const before = state.money;
@@ -133,9 +133,11 @@ export function settleCateringWork(options = {}) {
   const result = settleDelegatedCatering(state, { ...options, pay: payCatering });
   if (!result) return null;
   const entry = cateringRequestById(result.id);
+  const advice = CATERING_ADVICE.find(option => option.id === result.advice);
   deliverLimeMessage({ id: `ch5-catering-done:${result.id}:d${result.day}`, sender: "tsumugi", type: "chat",
     messages: [...(result.repeat ? [`${entry.place}の出張、終わりました`,
       "また呼んでくださってありがとうございますって、お伝えしました", "皆さん、最後までゆっくり楽しんでくださったみたいです"] : entry.report),
+      ...(advice ? [advice.report] : []),
       `精算しました。手取りは${result.paid.toLocaleString()}円です`],
     replies: [{ text: "お疲れさま。ありがとう", response: result.repeat ? "また次も、って言ってもらえました" : entry.reportReply, affinity: 0 }] });
   save();
@@ -207,7 +209,8 @@ export async function performCateringSpot(spot, { staminaGuard } = {}) {
   if (spot?.id !== CATERING_SPOT_ID) return null;
   const owner = state;
   const entry = cateringJob(state);
-  const repeat = cateringState(state).offer?.repeat === true;
+  const offer = cateringState(state).offer;
+  const repeat = offer?.repeat === true;
   if (!entry) { toast("この依頼は、もう終わっている"); return unused; }
   const block = cateringSlotBlock(entry, state);
   if (block) { toast(block.why); return unused; }
@@ -222,7 +225,12 @@ export async function performCateringSpot(spot, { staminaGuard } = {}) {
     ] });
   if (state !== owner || !choice) return unused;
   if (choice === "delegate") {
-    const day = assignTsumugi(state, cateringState(state).offer?.msg);
+    const advice = await modal({ title: "つむぎに伝える一言", options: [
+      ...CATERING_ADVICE.map(option => ({ label: option.text, value: option.id, test: `catering-advice-${option.id}` })),
+      { label: "戻る", value: null, test: "catering-advice-back" },
+    ] });
+    if (state !== owner || !advice) return unused;
+    const day = assignTsumugi(state, offer.msg, advice);
     if (day !== null) {
       save();
       toast(`つむぎに任せた。${day - state.day}日後の${slotWord(entry)}は、別の行動を選べる`);

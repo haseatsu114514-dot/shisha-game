@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark"><meta name="description" content="陶芸工房「雲窯 東京工房」で、ろくろを回してハガルを挽くミニゲーム。芯出し・穴あけ・挽き上げ・形・糸切りの5工程。"><title>ろくろ</title>
+<link rel="stylesheet" href="./style.css">
+<div id="viewport"><main id="board" data-step="center" data-phase="intro">
+  <!-- 上: 工程のランプ（いまの工程が光る）と、？（遊び方）・←（本編へ戻る。本編から開いた時だけ） -->
+  <header class="top">
+    <ol class="lamps" id="lamps" aria-label="工程">
+      <li data-step="center"><i>1</i><span>芯出し</span></li>
+      <li data-step="open"><i>2</i><span>穴</span></li>
+      <li data-step="pull"><i>3</i><span>挽く</span></li>
+      <li data-step="shape"><i>4</i><span>形</span></li>
+      <li data-step="cut"><i>5</i><span>切る</span></li>
+    </ol>
+    <div class="top-btns">
+      <button id="help" type="button" class="round" aria-label="遊び方" aria-controls="howto" aria-expanded="false">？</button>
+      <button id="exit" type="button" class="round" aria-label="ろくろをやめて戻る" hidden>←</button>
+    </div>
+  </header>
+  <!-- いまやること（1行） -->
+  <p id="coach" class="coach" aria-live="polite"></p>
+  <!-- 真ん中: 工房とろくろ -->
+  <section class="scene" id="scene" aria-label="ろくろと土">
+    <img class="studio" id="studio" alt="" aria-hidden="true">
+    <canvas id="wheel" aria-hidden="true"></canvas>
+    <p id="pop" class="pop" aria-live="polite"></p>
+  </section>
+  <!-- メグルの一言 -->
+  <section class="talk" aria-label="瀬戸メグルの一言">
+    <div class="face-wrap"><img class="face" id="face" alt="瀬戸メグル"><span class="name" aria-hidden="true">メグル</span></div>
+    <p id="say" class="say" aria-live="polite"></p>
+  </section>
+  <!-- 下: 左にペダル（回転）、右に操作パッド -->
+  <section class="controls">
+    <div class="pedal" id="pedal" role="slider" tabindex="0" aria-label="ろくろの回転（ペダル）" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-state="ok">
+      <div class="pedal-track"><i class="band" id="pedal-band"></i><i class="needle" id="pedal-needle"></i><b class="knob" id="pedal-knob"></b></div>
+      <span class="pedal-cap"><i class="hint" aria-hidden="true"></i>回転</span>
+    </div>
+    <div class="pad" id="pad" role="button" tabindex="0" aria-label="操作パッド">
+      <i class="pad-art" id="pad-art" aria-hidden="true"></i>
+      <b class="pad-word" id="pad-word"></b>
+      <div class="gauge" id="gauge" aria-hidden="true"><i class="g-band"></i><i class="g-over"></i><i class="g-fill" id="gauge-fill"></i></div>
+      <ol class="shape-marks" id="shape-marks" aria-hidden="true">
+        <li data-shape="tsutsu">筒</li><li data-shape="wan">椀</li><li data-shape="hira">平</li>
+      </ol>
+      <i class="shape-cursor" id="shape-cursor" aria-hidden="true"></i>
+    </div>
+  </section>
+
+  <!-- 始める前の札 -->
+  <section id="intro" class="card intro" aria-label="はじめに">
+    <img class="intro-art" id="intro-art" alt="">
+    <p class="kicker">雲窯 東京工房</p>
+    <h1>ろくろで、ハガルを挽こう</h1>
+    <p>熱で色が変わる、雲窯の器</p>
+    <button id="start" type="button" class="gold big">はじめる</button>
+  </section>
+  <!-- 遊び方（？で開く） -->
+  <section id="howto" class="card howto" aria-label="遊び方" hidden>
+    <ol>
+      <li><i>1</i><b>芯出し</b><span>長押しで押さえて、ぶれを止める</span></li>
+      <li><i>2</i><b>穴あけ</b><span>沈めて、金の線で離す</span></li>
+      <li><i>3</i><b>挽き上げ</b><span>金の輪を追って、下から上へ×3</span></li>
+      <li><i>4</i><b>形</b><span>左右に動かして、離すと決まる</span></li>
+      <li><i>5</i><b>糸切り</b><span>回転を止めてから、糸を引く</span></li>
+    </ol>
+    <p class="how-foot">左のペダルで回転。<em>金の帯</em>がちょうどいい速さ</p>
+    <button id="howto-close" type="button" class="round close" aria-label="閉じる">✕</button>
+  </section>
+  <!-- 結果の札 -->
+  <section id="result" class="card result" aria-label="できあがり" hidden>
+    <p class="res-title" aria-hidden="true">できあがり</p>
+    <div class="res-art"><i class="burst" aria-hidden="true"></i><img class="cool" id="res-cool" alt=""><img class="hot" id="res-hot" alt=""><span class="thermo">温めると朱に</span></div>
+    <div class="res-head"><b class="res-grade" id="res-grade"></b><h2 id="res-name"></h2></div>
+    <ul class="res-stats">
+      <li><small>詰める量</small><b id="res-capacity"></b></li>
+      <li><small>適温の広さ</small><b id="res-width"></b></li>
+      <li><small>示温釉</small><b>熱が色で見える</b></li>
+    </ul>
+    <p class="res-note" id="res-note"></p>
+    <div class="res-btns"><button id="again" type="button">もう一度</button><button id="keep" type="button" class="gold">これにする</button></div>
+  </section>
+  <p id="toast" class="toast" aria-live="polite"></p>
+</main></div>
+<script type="module" src="./app.mjs"></script>

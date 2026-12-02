@@ -20,13 +20,20 @@ export function createThermo(icon) {
   const root = el("div.vtc-thermo", { hidden: true, role: "img", dataset: { test: "vt-craft-thermo" } }, [
     el("span.vtc-th-icon", { html: icon(THERMO) }), el("span.vtc-th-tube", [bar, pointer]), note,
   ]);
-  let sig = "";
+  let sig = "", glazeSource = null, glaze = null;
 
   /** spec: { node: 本編の .thermo, mode, label, note }。null なら隠す。 */
   function sync(spec) {
     const live = spec?.node;
     if (!live) { root.hidden = true; sig = ""; return; }
     const part = (selector) => live.querySelector(selector);
+    const source = spec.mode === "live" ? part(".rokuro-glaze") : null;
+    if (source !== glazeSource) {
+      glaze?.remove();
+      glazeSource = source;
+      glaze = source?.cloneNode(true) || null;
+      if (glaze) root.append(glaze);
+    }
     const zoneLive = part(".thermo-zone"), bestLive = part(".thermo-optimal"), dangerLive = part(".thermo-danger"), rangeLive = part(".thermo-range");
     const platinumLive = [...live.querySelectorAll(".thermo-platinum")];
     const selected = live.dataset.selected !== "false";
@@ -48,6 +55,7 @@ export function createThermo(icon) {
     root.hidden = false;
     if (next === sig) return;
     sig = next;
+    if (glaze) glaze.style.setProperty("--glaze-heat", source.style.getPropertyValue("--glaze-heat"));
     root.dataset.mode = spec.mode;
     root.dataset.selected = String(spec.mode === "forecast" ? forecast : selected);
     bar.style.background = live.style.getPropertyValue("--thermo-gradient") || "";

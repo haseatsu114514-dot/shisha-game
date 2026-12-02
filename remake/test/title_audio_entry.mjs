@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import vm from "node:vm";
+import { VOTE_SETTING_OPTIONS } from "../js/core/vote-style.js";
 import * as craftVersion from "../js/core/craft-version.js";
 const read = path => fs.readFile(new URL(path, import.meta.url), "utf8");
 const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
@@ -176,7 +177,7 @@ const title = await load(await read("../js/scenes/title.js"), {
   showScreen: name => { body.dataset.screen = name; renders++; }, peekSave: () => ({}),
   peekLatestSaveEntry: () => latest, saveHeadline: data => data ? `DAY ${data.day}` : "",
   playBgm: k => events.push(k), stopBgm: fade => events.push(`stop:${fade}`),
-  SE: { select() {} }, withScenePreparation: task => task, smokeWipe: fn => fn(), toast: () => {},
+  SE: { select() {} }, withScenePreparation: task => task, smokeWipe: fn => fn(), titleStartFade: fn => fn(), toast: () => {},
   modal: options => options.title === "設定" ? new Promise(resolve => configCloses.push(resolve)) : Promise.resolve(confirm),
   loadWithRecovery: async ({ initialSlot, beforeLoad }) => { loadRequests.push(initialSlot); return !!selectedSlot && await beforeLoad(); },
   wipeSave: () => wipes++,
@@ -185,7 +186,7 @@ const title = await load(await read("../js/scenes/title.js"), {
   pickTitleArt: () => ({ ready: true, file: `art-${++picks}`, character: `character-${picks}`, url: "test" }),
   createUiThemeSelect: () => el("select"),
   LOOKS: [{ id: "classic", label: "現行" }, { id: "neo", label: "新版" }], DISABLED_LOOKS: ["neo"], normalizeLook: (value) => value || "classic", setLook() {},
-  CRAFT_VERSIONS: craftVersion.CRAFT_VERSIONS, normalizeCraftVersion: craftVersion.normalizeCraftVersion,
+  VOTE_SETTING_OPTIONS, normalizeCraftVersion: craftVersion.normalizeCraftVersion,
   config: {},
 }, { document: { body }, performance: { now: () => 0 }, window: {} });
 const art = { ready: true, file: "test", character: "test", url: "test" };

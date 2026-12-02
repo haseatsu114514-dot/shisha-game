@@ -119,7 +119,7 @@ await suite("ch3-tokyo-daily", async check => {
     await go(page, "ch3_tokyo_mukai");
     const help = page.locator(`#modal.show button`, { hasText: "シフトに入る" });
     await help.waitFor();
-    assert.match(await help.innerText(), /12,000/, "mukai shows the same chapter 3 base pay as tonari");
+    assert.match(await help.innerText(), /12,000/, "mukai shows the chapter 3 base pay for a one-slot shift");
     await help.click();
     // mukai のシフトは店番（TFL62。今日の注文の二択は TFL63 で廃止）。ブラウザ検査では店番を通り過ぎる（support.mjs の suien_floor=instant）→ 日当。
     await page.locator(dt("tokyo-tetsuko-yes")).waitFor({ timeout: 60000 });

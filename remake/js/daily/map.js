@@ -130,7 +130,8 @@ const backgroundOf = (region) => typeof region?.background === "function" ? regi
 export async function chooseSpot(opts = {}) {
   // 初回だけ: 看板の顔とスロットの図柄が読めてから地図を出す（遅い回線でも最大2秒・GUI20・21）
   const url = backgroundOf(regionOf(opts)) || bgUrl(`bg_osu_map_${timeOfDay()}`);
-  const backdrop = setBg(url, { fast: true, brief: true, mapBackdrop: true });
+  const wakingAtHome = state.slot === 0 && !!document.getElementById?.("bg")?.lastElementChild?.dataset.homeScene;
+  const backdrop = setBg(url, { instant: wakingAtHome, fast: true, brief: true, mapBackdrop: true });
   const assets = Promise.all([uiArtReady(), storeLogosReady(), imageReady(FACILITY_SHEET, 2000, { keep: true }), backdrop.assetsReady]);
   await Promise.all([backdrop, withSceneLoading(assets, "マップを準備しています…")]);
   return await openMap(opts, url, backdrop);
@@ -194,7 +195,7 @@ function fitMapCrop(pins) {
   stage.style.setProperty("--map-crop", `${Math.round(crop)}px`);
 }
 
-function openMap({ notice = "", reminder = "", eventPin = null, eventPinLabel = "", guide = null, onShown = null, onBeforeGo = null, visitBlock = null, regions = null, regionId = null, onRegionChange = null, onStationDeparture = null }, initialUrl, initialBackdrop) {
+function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = null, eventPinLabel = "", guide = null, onShown = null, onBeforeGo = null, visitBlock = null, regions = null, regionId = null, onRegionChange = null, onStationDeparture = null }, initialUrl, initialBackdrop) {
   return new Promise((resolve) => {
     const night = timeOfDay() === "night";
     const tod = night ? "night" : "day";
@@ -347,7 +348,10 @@ function openMap({ notice = "", reminder = "", eventPin = null, eventPinLabel = 
       const known = knowsOwner(s);
       const portrait = av.ok && !detailsWerePortrait ? spotPortrait(s) : null;
       const label = av.why === "locked" ? "？？？" : known ? spotDetailLabel(s) : s.unknownLabel || s.label;
-      const visitHint = av.ok && known && (hasChapterTwoVisitContinuation(s) ? "会話の続き" : s.visitHint);
+      const tsumugiHere = state.chapter === 1 && s.kind === "tonari" && state.visitedDay.tonari_customer !== state.day
+        && spotPeople(s, { visitBlock }).some(person => person.id === "tsumugi" && person.known);
+      const visitHint = av.ok && known && (tsumugiHere ? "客席でつむぎに会える"
+        : hasChapterTwoVisitContinuation(s) ? "会話の続き" : s.visitHint);
       info.classList.add("spot-selected");
       info.setAttribute("role", "button");
       info.setAttribute("tabindex", "0");
@@ -675,6 +679,8 @@ function openMap({ notice = "", reminder = "", eventPin = null, eventPinLabel = 
       guide ? el("div.map-guide", { dataset: { test: "map-guide" } }, [
         el("b", { text: "次にやること" }), el("span", { text: guide.text }),
         tomorrowForecast() ? el("span.map-guide-forecast", { text: `明日は${tomorrowForecast()}` }) : null,
+      ]) : visitReminder ? el("div.map-guide", { role: "status", dataset: { test: "tokyo-visit-reminder" } }, [
+        el("b", { text: "LIME" }), el("span", { text: visitReminder }),
       ]) : null,
       info,
     ]);

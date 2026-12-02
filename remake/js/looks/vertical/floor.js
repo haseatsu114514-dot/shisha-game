@@ -1,0 +1,169 @@
+// 縦画面の店番（2026-12-02 オーナー決定・#4639）: 縦画面の試作（remake/previews/portrait-stage/ の店番・要望台帳 VPM）と同じ画面で遊ぶ。
+// 画面と遊び方は FloorScene（floor-scene.js）。ここは本編との橋渡しだけ:
+//   - 画面全体に重ねる箱を作り、試作の見た目（previews/portrait-stage/style.css・floor.css）を Shadow DOM に読み込む。
+//     試作は rem（スマホの幅を 39rem）で組んであるので、読み込む時に rem を「箱の幅 ÷ 39」の単位（--fu）に置き換える。
+//     高さで替わる @container の条件（max-height: 80rem など）は、幅 39 に対する縦横比の条件に置き換える。
+//   - 本編の入力（店・seed・回数・章・遊びに来る人・心得の盤・昼夜・通し営業・一緒に立つ人・チュートリアル）を渡し、
+//     精算は本編と同じ floorResult（売上・ランク・ファン・歩合の上乗せ）で返す。店の評判は、営業を終えた時にセーブ（flags._floor_rep）へ。
+//   - 中断（LOAD・タイトルへ戻る）と、横持ちの回転案内の間は止める。
+// 横画面の店番（daily/tonari-floor-view.js）は、参照用にそのまま残す（#4626）。
+import { FloorScene } from "./floor-scene.js";
+import { esc, plain, ICONS, icon } from "./stage-kit.js";
+import { paginateForBox } from "../../vn/layout.js";
+import { floorResult } from "../../daily/tonari-floor-model.js";
+import { state } from "../../core/state.js";
+import { showScreen, clearScreen } from "../../core/ui.js";
+import { buildVersioned } from "../../core/asset-version.js";
+
+import { imgFileUrl } from "../../core/img-file.js";
+
+const STAGE_DIR = new URL("../previews/portrait-stage/", imgFileUrl(""));
+const SHEETS = ["style.css", "floor.css"];
+let cssText = null; // 置き換え済みの見た目（一度だけ読む）
+
+/** 検査用: いま開いている画面（FloorScene）。scene.s が営業の状態、scene.advance(n) で店の時間を進める */
+export const verticalFloorTest = { scene: null };
+
+/** 店の評判（試作の決まり・VPM20/27）。店ごとに、営業をまたいで積み上がる。 */
+export const FLOOR_REP_FLAG = "_floor_rep";
+export const floorRep = (game, venue) => {
+  const n = game?.flags?.[FLOOR_REP_FLAG]?.[venue];
+  return Number.isInteger(n) && n > 0 ? n : 0;
+};
+
+/** 縦画面の店番を使う時か（縦画面の様式で、デバッグの試遊の箱に載せない時）。 */
+export const verticalFloorActive = (mount = null) =>
+  !mount && globalThis.document?.documentElement?.dataset.look === "vertical";
+
+/**
+ * 試作の CSS を、本編の中で使える形に置き換える（テストからも呼ぶ）。
+ * rem → calc(n * var(--fu))・:root → :host・@container の高さ → 縦横比・url() は CSS の場所からの絶対 URL・@font-face は外へ出す。
+ */
+export function adaptStageCss(text, base) {
+  const fonts = [];
+  let out = text.replace(/@font-face\s*\{[^}]*\}/g, (rule) => { fonts.push(rule); return ""; });
+  out = out.replace(/url\((["']?)(?!data:|https?:|#)([^"')]+)\1\)/g, (_, q, path) => `url("${new URL(path, base).href}")`);
+  out = out.replace(/@container\s+([\w-]+)\s*\(\s*(max|min)-height:\s*([\d.]+)rem\s*\)/g,
+    (_, name, side, h) => `@container ${name} (${side === "max" ? "min" : "max"}-aspect-ratio: 39 / ${h})`);
+  out = out.replace(/(^|[^\w.#-])(-?\d*\.?\d+)rem\b/g, (_, pre, n) => `${pre}calc(${n} * var(--fu))`);
+  out = out.replace(/:root\b/g, ":host");
+  const fontCss = fonts.join("\n").replace(/url\((["']?)(?!data:|https?:)([^"')]+)\1\)/g, (_, q, path) => `url("${new URL(path, base).href}")`);
+  return { css: out, fonts: fontCss };
+}
+
+async function loadCss() {
+  if (cssText) return cssText;
+  const parts = await Promise.all(SHEETS.map(async (name) => {
+    const url = new URL(name, STAGE_DIR).href;
+    const res = await fetch(buildVersioned(url));
+    if (!res.ok) throw new Error(`floor css ${name}: ${res.status}`);
+    return adaptStageCss(await res.text(), url);
+  }));
+  const fonts = parts.map((p) => p.fonts).join("\n");
+  if (fonts && !document.getElementById("vt-floor-fonts")) {
+    document.head.append(Object.assign(document.createElement("style"), { id: "vt-floor-fonts", textContent: fonts }));
+  }
+  cssText = `:host { all: initial; position: fixed; inset: 0; z-index: 1500; display: grid; place-items: center; background: #000; }
+    .phone { width: calc(39 * var(--fu)); }
+    ${parts.map((p) => p.css).join("\n")}`;
+  return cssText;
+}
+
+/**
+ * 縦画面の店番を開く。runTonariFloor（daily/tonari-floor-view.js）が縦画面の時に呼ぶ。引数はそれと同じ。
+ * 戻り値: 精算（floorResult ＋ rep・repGain）／{ again: "tutorial" }（開店前の札から遊び方を選んだ）／{ tutorial: true, skipped }／null（中断）。
+ */
+export async function runVerticalFloor({
+  venue = "tonari", seed = 0, level = 0, chapter = 1, visitor = null, visitorName = null, floorPerks = null, rainy = false, night = false, dusk = false,
+  staff = null, tutorial = false, offerTutorial = false, kind = null, getAllowances = () => 0, isCurrent = () => true, signal = null,
+} = {}) {
+  if (signal?.aborted || !isCurrent()) return null;
+  const owner = state;
+  let css;
+  try { css = await loadCss(); } catch { return null; }
+  if (signal?.aborted || !isCurrent()) return null;
+
+  const host = document.createElement("div");
+  host.className = "vt-floor-host";
+  host.dataset.test = "vt-floor";
+  const root = host.attachShadow({ mode: "open" });
+  root.append(Object.assign(document.createElement("style"), { textContent: css }));
+  const el = document.createElement("article");
+  el.className = "phone";
+  el.lang = "ja";
+  el.dataset.kind = "floor";
+  root.append(el);
+
+  let pendingRep = null;
+  return new Promise((resolve) => {
+    let done = false, raf = 0, scene = null;
+    const phone = {
+      el, fixed: false, extOpts: {},
+      loadRep: (id) => floorRep(owner, id),
+      saveRep: (id, rep) => { pendingRep = { id, rep }; },
+      onExtOption: () => {},
+      onHowto: () => finish({ again: "tutorial" }),
+      onTutorialDone: ({ skipped }) => finish({ tutorial: true, skipped: !!skipped }),
+      setScene: () => {
+        // 精算の2枚めの後（試作では地図へ戻る所）: 本編の精算を返す
+        const result = floorResult(scene.s, getAllowances());
+        if (pendingRep && owner?.flags) owner.flags[FLOOR_REP_FLAG] = { ...owner.flags[FLOOR_REP_FLAG], [pendingRep.id]: pendingRep.rep };
+        finish({ ...result, rep: scene.rep, repGain: scene.repGain });
+      },
+    };
+    const kit = { icon, esc, plain, ICONS, paginateForBox, REMAKE_IMG: imgFileUrl("") };
+    const fit = () => {
+      const w = innerWidth, h = innerHeight, fu = Math.min(w / 39, h / 66);
+      host.style.setProperty("--fu", `${fu}px`);
+      el.style.height = `${Math.min(h, fu * 92)}px`;
+      scene?.relayout?.();
+    };
+    const onClick = (event) => scene?.onClick(event);
+    const onKey = (event) => {
+      if (done || !scene) return;
+      const dir = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" }[event.key];
+      if (dir) { event.preventDefault(); scene.move(dir); return; }
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); scene.pressA(); return; }
+      if (scene.onKey?.(event.key)) event.preventDefault();
+    };
+    const tick = (now) => {
+      if (done) return;
+      if (!isCurrent() || signal?.aborted) { finish(null); return; }
+      // 横持ちの回転案内の間は、店の時間を止める
+      if (document.documentElement.dataset.rotateGuard !== "true") scene.tick(now);
+      else scene.lastAt = now;
+      raf = requestAnimationFrame(tick);
+    };
+    function finish(result) {
+      if (done) return;
+      done = true;
+      cancelAnimationFrame(raf);
+      scene?.destroy();
+      if (verticalFloorTest.scene === scene) verticalFloorTest.scene = null;
+      removeEventListener("resize", fit);
+      removeEventListener("keydown", onKey, true);
+      signal?.removeEventListener("abort", abort);
+      host.remove();
+      if (document.body.dataset.screen === "vt-floor") clearScreen();
+      resolve(result);
+    }
+    const abort = () => finish(null);
+    signal?.addEventListener("abort", abort, { once: true });
+
+    // 本編の画面は空にしておく（HUD を隠し、縦画面の外枠が古い場面を写さないように）
+    showScreen("vt-floor", Object.assign(document.createElement("div"), { className: "vt-floor-slot" }));
+    document.body.append(host);
+    fit();
+    scene = new FloorScene(phone, kit, {
+      main: { venue, seed, level, chapter, visitor, visitorName, floorPerks, rainy, night, dusk, staff, tutorial, offerTutorial, kind,
+        boardNodes: owner?.growth?.nodes || [] },
+    });
+    el.innerHTML = scene.html();
+    scene.mount();
+    verticalFloorTest.scene = scene;
+    el.addEventListener("click", onClick);
+    addEventListener("resize", fit);
+    addEventListener("keydown", onKey, true);
+    raf = requestAnimationFrame(tick);
+  });
+}

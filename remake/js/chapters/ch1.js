@@ -693,8 +693,6 @@ function startTournamentCraft() {
   cs.retryAssistLevel = chosenAssistLevel(state.tournament); // 3敗ごとに一段ずつ判定が広がる（WIN13）
   // 桜井式の試合だけ、吸い出し・調整の温度計に「攻めの帯」を出す（craft/attack-band.js）。
   if (isSakuraiVotes(state.tournament.voteAttempt)) cs.voteStyle = "sakurai";
-  // シーシャ作りの版（CRN16）は、試合を始めた時の審査の方式にそろえる（桜井式＝桜井版・いままで＝リニューアル）。試合の途中で設定を変えても混ざらない
-  if (state.tournament.voteAttempt) cs.craftVersion = cs.voteStyle === "sakurai" ? "sakurai" : "renewal";
   return cs;
 }
 
@@ -799,9 +797,6 @@ async function tournamentDay() {
   bc.clearComments();
   await playLive("ch1_tournament_match", venue());
   await playLive("ch1_tournament_r1_end", venue());
-  await showStandings(1, avgScore(cs.holes.score, cs.heat.score), cs, state.tournament, carryP);
-  save();
-  await playTournamentEvent(cs, "interlude1", venue("ROUND 1 終了", { card: interval("ROUND 1 → ROUND 2") }));
 
   // ROUND 2 ── 吸い出し・提供
   await roundCut("ROUND 2", "吸い出し・提供");
@@ -821,7 +816,10 @@ async function tournamentDay() {
   bc.clearComments();
   // 審査員への提供開始の掛け合い（#3060）。4台が審査席に並び、一口目を待つ間。
   await playTournamentEvent(cs, "serve", venue());
-  await playLive("ch1_tournament_r2_end", venue());
+  await showStandings(1, avgScore(cs.holes.score, cs.heat.score), cs, state.tournament, carryP);
+  save();
+  await playTournamentEvent(cs, "interlude1", venue("準備工程の中間発表", { card: interval("準備工程の得票") }));
+  await playLive("ch1_tournament_r2_end", venue("ROUND 2 ／ 吸い出し・提供"));
   cs.stats = computeShisha(cs);
   await showStandings(2, avgScore(cs.holes.score, cs.heat.score, cs.stats.craftQuality), cs, state.tournament, carryP);
   save();

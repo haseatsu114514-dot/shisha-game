@@ -2,8 +2,11 @@
 // 本編の覆い（#fx の中身・暗転の幕）に見えている文字と大きな絵を読み、縦の外枠の中に出す。パッドは消して、触れたら本編へ中継する。
 // 登場カットインは、縦画面で決めた案A「縦のポスター」（VPL22・VPL28）に組み直す: 上に人物、真ん中に斜めの帯と名前、下に一言。
 // 名前・二つ名・一言・好きなフレーバー・色・絵は、本編が出したカットイン（vn/intro-art.js の .cutin.art-intro）からそのまま読む。
-// 章タイトル（タイトルコール）は VPN27 の形: 上にゲームタイトル（本編のタイトルのロゴ）、真ん中に章タイトルの横長の絵をそのまま、下の空きに章の情報。
+// 章タイトル（タイトルコール）は VPN27 の形: 上にゲームタイトル（本編のタイトルのロゴ）、真ん中に章タイトルの絵、下の空きに章の情報。
 // どの章かは本編の章タイトル（core/ui.js chapterTitle の .chapter-card）から読み、章名・英題は core/chapter-title-art.js の登録から（「〇〇編」は出さない・VPN23）。
+// 出し方（2026-12-01 オーナー「出現の仕方とかなんかしょぼい」）: 光の線が横に走り（0〜0.5秒）、そこから絵が上下に開いて白く光る（0.5秒・効果音の「ドン」）、
+// ロゴに光が走り、章の名前が一字ずつ浮かぶ（1.05秒〜・効果音の鈴）。後ろに煙と火の粉。時刻は効果音 cue/chapter_call.wav と同じ（css/look-vertical.css の .vt-ct）。
+import { graphicIntro } from "../../vn/intro-graphic.js";
 import { introQuote } from "./intro-quote.js";
 import { imgFileUrl } from "../../core/img-file.js";
 import { el } from "../../core/util.js";
@@ -48,6 +51,7 @@ function readCutin(host) {
   const flavor = host.querySelector(".ci-flavor");
   return {
     id: host.dataset.char || "",
+    graphic: host.dataset.art === "graphic",
     motion: host.dataset.motion || "sharp",
     color: cs.getPropertyValue("--accent").trim() || cs.getPropertyValue("--ci").trim() || "#c3b0ff",
     secondary: cs.getPropertyValue("--secondary").trim() || "#ffffff",
@@ -55,6 +59,7 @@ function readCutin(host) {
     art: host.querySelector("img.ci-portrait")?.currentSrc || host.querySelector("img.ci-portrait")?.src || "",
     bg: host.querySelector("img.ci-art-background")?.currentSrc || host.querySelector("img.ci-art-background")?.src || "",
     name,
+    subName: textOf(host.querySelector(".ci-name-sub")),
     plainName: name?.getAttribute("aria-label") || textOf(name),
     title: textOf(host.querySelector(".ci-title")),
     line: host.querySelector(".ci-line")?.dataset.line,
@@ -69,9 +74,12 @@ const TITLE_LOGO = imgFileUrl("ui/ui_title_logo_rich.webp");
  * 章タイトルの絵の置き方（VPN27・VPN28）: 上の空きにゲームタイトル、縦の真ん中に章タイトルの絵、下の空きに章の情報の3段。
  * 絵は、縦画面用に作り直した文字の無い正方形の絵（core/chapter-title-art.js の square。2026-11-28 オーナー「今の横長画像をベースに縦画面用のを再生成してみて
  * タイトルや章情報は上下でやるから画像メインのに」）を、画面の幅いっぱいに置く。正方形の絵が無い章は、横長の絵（1280×720）を切らずに置く。
- * 白地の絵（第1章）は、同じ絵をぼかした背景を敷かない（灰色ににごるため）。
+ * 白地の絵（第1章）は、同じ絵をぼかした背景を敷かない（灰色ににごるため）。上下の白い余白を暗い画面へ溶かし、光の帯のように見せる。
  */
 const TITLE_LIGHT = new Set([1]);
+/** 火の粉（下から上がる小さな光）。位置・大きさ・速さ・遅れは毎回同じ（並びがちらつかないように固定）。 */
+const EMBERS = [[8, 2.2, 6.4, 0.6], [17, 1.4, 7.6, 2.9], [26, 1.8, 5.8, 1.4], [37, 1.2, 8.2, 4.1], [46, 2, 6.8, 0.2], [55, 1.4, 7.2, 3.3],
+  [63, 1.7, 6, 1.9], [72, 1.2, 8, 4.6], [81, 2.1, 6.6, 1.1], [90, 1.5, 7.4, 2.5]];
 
 /** 覆いの中の章タイトル（本編の .chapter-title-shield の .chapter-card、第1章は専用の演出 .ch1-title-motion）。無ければ null。 */
 function readChapterTitle(roots) {
@@ -81,7 +89,7 @@ function readChapterTitle(roots) {
     if (first.dataset.phase !== "playing") return null;
     const entry = CHAPTER_TITLE_ART.find((item) => item.chapter === 1);
     return entry && { chapter: 1, no: entry.no, name: entry.name, english: String(entry.read || "").split("──").pop().trim(),
-      art: entry.square || entry.url, square: !!entry.square, out: false };
+      art: entry.square || entry.url, square: !!entry.square, out: first.dataset.leaving === "true" };
   }
   const shield = roots.find((node) => node.matches(".chapter-title-shield"));
   const card = shield?.querySelector(".chapter-card");
@@ -135,16 +143,25 @@ export function createCoverScene(frame, own) {
 
   function renderPoster(card) {
     const len = [...card.plainName.replace(/\s/g, "")].reduce((n, ch) => n + (/[\x20-\x7e]/.test(ch) ? 0.55 : 1), 0);
-    const size = Math.min(9.5, 36.5 / Math.max(1, len));
+    const size = Math.min(card.subName ? 6.3 : 7.6, 39.5 / Math.max(1, len));
     poster.dataset.m = card.motion;
     poster.style.cssText = `--ci:${card.color};--ci2:${card.secondary};--ci-shadow:${card.shadow};--name-size:${size.toFixed(2)}`;
+    const frame = card.graphic && graphicIntro(card.id, "graphic")?.frame.vertical;
+    if (frame) {
+      poster.style.setProperty("--art-w", `calc(${frame.width} * var(--u))`);
+      poster.style.setProperty("--art-left", `calc(${frame.left} * var(--u))`);
+      poster.style.setProperty("--art-top", `calc(${frame.top} * var(--u))`);
+    }
+    poster.dataset.char = card.id;
     poster.setAttribute("aria-label", `${card.plainName}の紹介`);
     poster.replaceChildren(...[ // 無い物（null）は除く
       el("i.vt-cv-flash"),
       card.bg ? el("img.vt-cv-bg", { src: card.bg, alt: "", draggable: "false" }) : null,
       el("i.vt-cv-veil"),
       card.art ? el("div.vt-cv-figure", [el("img.vt-cv-art", { src: card.art, alt: "", draggable: "false" })]) : null,
-      el("div.vt-cv-band", [el("i.vt-cv-accent"), nameHtml(card.name)]),
+      el("div.vt-cv-band", [el("i.vt-cv-accent"), card.subName
+        ? el("div.vt-cv-name-stack", [nameHtml(card.name), el("small", { text: card.subName })])
+        : nameHtml(card.name)]),
       card.title ? el("div.vt-cv-tag", { text: card.title }) : null,
       el("div.vt-cv-say", [
         card.line ? introQuote(card.line) : null,
@@ -153,25 +170,49 @@ export function createCoverScene(frame, own) {
     ].filter(Boolean));
   }
 
-  /** 章タイトルを組む（VPN27・VPN28）: 上にゲームタイトルのロゴ、真ん中に章タイトルの絵（正方形。無い章は横長）、下に章の情報（CHAPTER n・章名・線・英題）。 */
+  /**
+   * 章タイトルを組む（VPN27・VPN28）: 上にゲームタイトルのロゴ、真ん中に章タイトルの絵（正方形。無い章は横長）、下に章の情報（CHAPTER n・章名・線・英題）。
+   * 動きは CSS（.vt-ct[data-ready="1"] から始まる）。絵を読み終えるまでは始めない（読み終えずに動くと、開いた所に何も無い）。
+   */
   function renderCall(title) {
     const light = TITLE_LIGHT.has(title.chapter);
     call.dataset.chapter = String(title.chapter);
     call.dataset.tone = light ? "light" : "dark";
     call.dataset.shape = title.square ? "square" : "wide";
+    call.dataset.ready = "0";
     call.setAttribute("aria-label", [title.no, title.name, title.english].filter(Boolean).join("　"));
+    const art = title.art ? el("img.vt-ct-art", { src: title.art, alt: "", draggable: "false" }) : null;
     call.replaceChildren(...[ // 置かない物（null）は除く（replaceChildren は null を「null」という文字にしてしまう）
       title.art && !light ? el("img.vt-ct-amb", { src: title.art, alt: "", draggable: "false" }) : null,
-      el("div.vt-ct-head", { "aria-hidden": "true" }, [el("img.vt-ct-logo", { src: TITLE_LOGO, alt: "", draggable: "false" })]),
-      title.art ? el("div.vt-ct-pic", [el("img.vt-ct-art", { src: title.art, alt: "", draggable: "false" })]) : el("div.vt-ct-pic.empty"),
-      el("div.vt-ct-copy", { "aria-hidden": "true" }, [
-        el("div.vt-ct-en", { text: `CHAPTER ${title.chapter}` }),
-        el(`div.vt-ct-name${[...title.name].length > 5 ? ".long" : ""}`, { text: title.name }),
-        el("i.vt-ct-rule"),
-        title.english ? el("div.vt-ct-read", { text: title.english }) : null,
-        // 「〇〇編」は章によって有ったり無かったりするので、縦画面のタイトルコールでは出さない（VPN23）
+      // 煙（下から立ちのぼる薄いもや）と火の粉
+      el("div.vt-ct-smoke", { "aria-hidden": "true" }, [el("i"), el("i"), el("i"), el("i")]),
+      el("div.vt-ct-embers", { "aria-hidden": "true" }, EMBERS.map(([x, size, sec, delay]) =>
+        el("i", { style: `--x:${x}%;--s:${size};--t:${sec}s;--d:${delay}s` }))),
+      // 3段の中身（絵が開く瞬間に、この段だけ小さく揺らす。下地は動かさないので画面の端が見えない）
+      el("div.vt-ct-in", [
+        el("div.vt-ct-head", { "aria-hidden": "true" }, [el("div.vt-ct-mark", { style: `--logo:url("${TITLE_LOGO}")` }, [
+          el("img.vt-ct-logo", { src: TITLE_LOGO, alt: "", draggable: "false" })])]),
+        art ? el("div.vt-ct-pic", [art]) : el("div.vt-ct-pic.empty"),
+        // 絵の上に重ねる枠: 横に走る光の線と、そこから上下へ開いて絵の縁に残る金の線
+        el("div.vt-ct-frame", { "aria-hidden": "true" }, [el("i.vt-ct-slash"), el("i.vt-ct-edge.top"), el("i.vt-ct-edge.bottom")]),
+        el("div.vt-ct-copy", { "aria-hidden": "true" }, [
+          el("div.vt-ct-en", { text: `CHAPTER ${title.chapter}` }),
+          // 章の名前は一字ずつ浮かぶ（字の順は --i）
+          el(`div.vt-ct-name${[...title.name].length > 5 ? ".long" : ""}`, [...title.name].map((ch, i) => el("span", { text: ch, style: `--i:${i}` }))),
+          el("i.vt-ct-rule"),
+          title.english ? el("div.vt-ct-read", { text: title.english }) : null,
+          // 「〇〇編」は章によって有ったり無かったりするので、縦画面のタイトルコールでは出さない（VPN23）
+        ]),
       ]),
+      el("i.vt-ct-flash", { "aria-hidden": "true" }),
     ].filter(Boolean));
+    // 絵を読み終えたら動き出す（本編が絵を先に読んでいるので、ふつうはすぐ。読めない時も 1.2 秒で文字だけ出す）
+    const go = () => { if (call.contains(art) || !art) call.dataset.ready = "1"; };
+    if (!art) { go(); return; }
+    const timer = setTimeout(go, 1200);
+    const done = () => { clearTimeout(timer); go(); };
+    if (art.complete && art.naturalWidth) (art.decode ? art.decode() : Promise.resolve()).then(done, done);
+    else { art.addEventListener("load", () => (art.decode ? art.decode() : Promise.resolve()).then(done, done), { once: true }); art.addEventListener("error", done, { once: true }); }
   }
 
 

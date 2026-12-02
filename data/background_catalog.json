@@ -752,6 +752,32 @@
    "blob": "d51785b304c54936de9d15d04e18b9f9acd64d08",
    "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
   },
+  "bg_kumogama_studio_day.png": {
+   "place": "kumogama_studio",
+   "time": "day",
+   "weather": "",
+   "size": [
+    1920,
+    1080
+   ],
+   "luma": 107,
+   "blob": "9abc071a8a29dd028080139514b7bc827ac659ac",
+   "prompt": "asset_sources/ui/rokuro-20261202/generate.py studio_day / studio_night",
+   "note": "雲窯 東京工房（陶芸家・瀬戸メグルの工房）。ろくろ・素焼きの棚・電気窯。第3章東京のろくろのスポット（2026-12-02）"
+  },
+  "bg_kumogama_studio_night.png": {
+   "place": "kumogama_studio",
+   "time": "night",
+   "weather": "",
+   "size": [
+    1920,
+    1080
+   ],
+   "luma": 73,
+   "blob": "316ac74c2c6a58f385a2967f1c981f75375a85d0",
+   "prompt": "asset_sources/ui/rokuro-20261202/generate.py studio_day / studio_night",
+   "note": "雲窯 東京工房（陶芸家・瀬戸メグルの工房）。ろくろ・素焼きの棚・電気窯。第3章東京のろくろのスポット（2026-12-02）"
+  },
   "bg_longlong_shop.png": {
    "place": "longlong_shop",
    "time": "",

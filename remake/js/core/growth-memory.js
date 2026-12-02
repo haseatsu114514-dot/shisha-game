@@ -33,7 +33,8 @@ export function rememberGrowthCraft(s, cs) {
     || owners.has(cs) && owners.get(cs) !== s || cs.careHistory?.length !== 2 || !Number.isFinite(cs.total) || cs.growthMemoRecorded) return false;
   const mix = cleanRememberedMix(cs.mix);
   if (!Object.keys(mix).length) return false;
-  const m = memory(s), id = cs.mixInfo?.recipe?.id || "_free";
+  const m = memory(s), recipeId = cs.mixInfo?.recipe?.id;
+  const id = recipeId && s.recipes?.[recipeId] ? recipeId : "_free";
   const previous = Object.hasOwn(m.crafts, id) ? m.crafts[id] : null;
   Object.defineProperty(m.crafts, id, { configurable: true, enumerable: true, writable: true,
     value: { mix, total: cs.total, previousTotal: Number.isFinite(previous?.total) ? previous.total : null,

@@ -18,6 +18,11 @@
           "text": "……人、多いですね。見つけてもらえて、ほっとしました"
         },
         {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……ここ、空気の色が多すぎて。目が、追いつかないです"
+        },
+        {
           "speaker": "hajime",
           "face": "smile",
           "text": "来てくれてありがとう。はぐれないように、一緒に行こう"
@@ -99,6 +104,11 @@
           "speaker": "tsumugi",
           "face": "smile",
           "text": "……この手は、どこの街でも同じ線でした"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "smile",
+          "text": "……隣にいる時の色も、tonariと同じでした"
         },
         {
           "speaker": "hajime",

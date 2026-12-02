@@ -129,7 +129,8 @@ async function present(item) {
     ]),
   ]);
   layers.fx.append(node);
-  (level ? (item.milestone ? SE.fanfare : SE.jingle) : SE.select)?.();
+  if (level) SE.levelUp(item.milestone);
+  else SE.select();
   await sleep(30);
   if (item.owner !== state) { node.remove(); return; }
   node.classList.add("show");

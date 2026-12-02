@@ -91,7 +91,7 @@ function menuButton(owner) {
 
 const openMenu = createChapterMenu({
   current: live, test: id, title: "全国大会 MENU", body: "途中の工程は、その工程の始めから再開できます。",
-  glossaryAvailable: () => true, rulesAvailable: () => true, rulesLabel: "大会の規則",
+  rulesAvailable: () => true, rulesLabel: "大会の規則",
   onLeave: owner => owner.continueRoot?.cleanupContinue(),
 });
 
@@ -154,10 +154,11 @@ async function commentary(owner, event) {
   const controller = new AbortController(); owner.controller = controller;
   // 会話には中継の枠を付ける（TSH05。票が出てからは順位の札も）。台本の選び方・既読の記録は変えない。
   const p = progress();
+  const rows = p.step >= 9 && p.voted ? standings(p) : [];
   const result = await playTournamentEvent(owner.cs, event, { signal: controller.signal,
-    live: liveOf("HAZE: NATIONAL TOKYO", event, p.voted ? standings(p) : [], who => displayName(who, state)),
+    live: liveOf("HAZE: NATIONAL TOKYO", event, rows, who => displayName(who, state)),
     // 合間の掛け合いの前にアイキャッチ（TSH11。いまの順位つき。既読なら出さない）。
-    card: intervalCard(event, p.voted ? standings(p) : []) });
+    card: intervalCard(event, rows) });
   if (owner.controller === controller) owner.controller = null;
   if (!live(owner) || !result) return false;
   progress().craft = clone(owner.cs);
@@ -321,9 +322,13 @@ function renderVotes(owner, final = false, { splash = false } = {}) {
   const screen = card(owner, final ? "result" : "votes", final ? "全国大会の結果" : "いま、動いた持ち点。",
     verdict ? el("div.ch2-contest-description.tournament-result-reason", { text: verdict, dataset: { test: "tournament-result-reason" } })
       : final ? `はじめは${p.result.rank}位。審査員三人、それぞれの10点が出揃いました。`
-      : ["制作が終わり、次は吸い出しと提供。", "提供を終えた一台。次は客席での調整。",
+      : ["全台の提供が終わりました。まずは準備工程の得票です。", "提供を終えた一台。次は客席での調整。",
         "一度目の調整を終え、同じ一台をもう一度確かめます。"][p.voted - 1], [
-      button(owner, final ? "結果を受け止める" : "続きを作る", "continue", async () => {
+      button(owner, final ? "結果を受け止める" : p.voted === 1 ? "提供の評価へ" : "続きを作る", "continue", async () => {
+        if (!final && p.voted === 1) {
+          checkpoint("national_craft");
+          return drive(owner);
+        }
         if (final && p.result.rank === 1) clearContinueHistory(state);
         checkpoint(final ? p.result.rank === 1 ? "victory" : "defeat" : "craft");
         await drive(owner);
@@ -469,14 +474,15 @@ async function drive(owner) {
       }
       if (!advanceTournamentCraft({ state, progress: p, craft: cs, finishStep, milestones: VOTE_BOUNDARIES, onMilestone: boundary => {
         p.craft = clone(cs);
-        if (boundary.after !== "milestone") p.stage = boundary.after;
-        else {
+        if (boundary.after !== "milestone") {
+          p.stage = boundary.after === "national_craft" ? "votes" : boundary.after;
+        } else {
           const { round } = boundary;
           const quality = partialQuality(cs, round);
           // Final scoring creates parts/total; persist them before the tasting save boundary.
           p.craft = clone(cs);
           if (!castVotes(p, round, quality, null, difficultyForRun(state, difficultyEvidence(state)))) throw new Error("全国大会の投票地点を確認できません");
-          p.stage = p.step === STEPS.length ? "tasting" : "votes";
+          p.stage = round === 0 ? "craft" : "tasting";
           if (p.stage === "tasting") { const result = recordResult(state, cs.total); awardTournamentExp(result.rank, cs); }
         }
       } })) continue;
@@ -500,8 +506,11 @@ async function drive(owner) {
       owner.revealNow = progress().attempts ?? true;
       checkpoint("result");
       owner.hush = true; // この場で発表へ進んだ時だけ、結果の前に会場の光を絞る（#3965）。再開では出さない
-    } else if (p.stage === "votes") { renderVotes(owner); return; }
-    else if (p.stage === "result") {
+    } else if (p.stage === "votes") {
+      // 旧セーブの準備票は確定済み。吸い出しから再開して、提供後に公開する。
+      if (p.step === 8) { checkpoint("craft"); continue; }
+      renderVotes(owner); return;
+    } else if (p.stage === "result") {
       // この場で結果を出したことを覚える。敗北の入り（#2688 A19）は、この場で負けが決まった時だけ出す
       if (p.result) owner.resultShown = true;
       playBgm("bgm_judging");

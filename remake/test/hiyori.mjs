@@ -256,6 +256,8 @@ try {
         stats.gainAffinity("hiyori", 10);
         const publicUnchanged = s.lovePts.hiyori === loveBefore;
         s.slot = 1;
+        // 通常のデートは、初デートの節目（Lv1）を読んだ後に発生する。
+        s.loverEventsSeen.push("lover_hiyori_lv1");
         await romance.playDate("hiyori");
         const dateInner = vn.backlog().some((l) => l.name === "ひより" && l.inner?.includes("五分前集合"));
         const friend = QA.fresh(); vn.vnTest.turbo = true;

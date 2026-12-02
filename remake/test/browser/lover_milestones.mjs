@@ -1,6 +1,19 @@
 // LIME先行の絆Lvと旧セーブでも、未読の恋愛場面を実対面の後に順番に読む。
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { suite } from "./support.mjs";
+
+const { dialogues } = JSON.parse(readFileSync(new URL("../../../data/dialogue/lover_events.json", import.meta.url), "utf8"));
+const chapterTwoScenes = new Set(dialogues.filter(scene => (scene.metadata?.min_chapter ?? 1) <= 2).map(scene => scene.dialogue_id));
+const chapterTwoRoutes = Object.fromEntries(["tsumugi", "minto", "rio", "ageha", "mashiro", "samechan", "hiyori"].map(id => {
+  const route = [];
+  for (let level = 1; level <= 5; level++) {
+    const base = `lover_${id}_lv${level}`;
+    route.push(base);
+    if (chapterTwoScenes.has(`${base}_b`)) route.push(`${base}_b`);
+  }
+  return [id, route];
+}));
 
 async function setup(page, restore = false) {
   page.setDefaultTimeout(30000);
@@ -74,17 +87,18 @@ await suite("lover-milestones", async check => {
 
   await check("exp-only-all-milestones", async page => {
     await setup(page);
-    const result = await page.evaluate(async () => {
+    const result = await page.evaluate(async routes => {
       const growth = await import("./js/core/growth.js"), bus = await import("./js/core/bus.js");
       const records = [], gains = [];
       bus.on("stat-gain", payload => gains.push(payload));
       for (const enabled of [false, true]) {
         growth.setGrowthPreview(enabled);
-        for (const id of ["tsumugi", "minto", "rio", "ageha", "mashiro", "samechan", "hiyori"]) {
+        for (const [id, events] of Object.entries(routes)) {
           let s = M.fresh(id); s.loveLevel[id] = 5; s.lovePts[id] = 72;
           s.flags._intro_samechan = s.flags._samechan_nickname_known = true;
           const before = { ...s.stats }, xp = { ...s.statXp };
-          for (let level = 1; level <= 5; level++) {
+          for (const eventId of events) {
+            if (s.loverEventsSeen.includes(eventId)) continue; // サメちゃんの追加場面は同じ対面で本編に続く。
             // 能力候補が精算される消耗ありの行動内でも、節目は経験値のみ。
             await M.stats.paidAction(async () => {
               await M.romance.playLoverMilestone(id); M.stats.addStamina(-1);
@@ -94,7 +108,7 @@ await suite("lover-milestones", async check => {
           const earned = s.growth?.xp || 0;
           await M.vn.play(`lover_${id}_lv1`); // 開発口で直接再読しても付け直さない。
           records.push({ enabled, id, before, after: { ...s.stats }, xp, afterXp: { ...s.statXp },
-            earned, repeated: s.growth?.xp || 0, seen: s.loverEventsSeen.length });
+            earned, repeated: s.growth?.xp || 0, seen: [...s.loverEventsSeen] });
         }
         // ひよりはLv1〜5に加え、Lv2以降の専用場面もデート後に一度読む。
         const hiyori = await import("./js/daily/hiyori.js");
@@ -104,17 +118,18 @@ await suite("lover-milestones", async check => {
         const earned = s.growth?.xp || 0;
         await M.vn.play("hiyori_feelings_spoken");
         records.push({ enabled, id: "hiyori_feelings_spoken", before, after: { ...s.stats }, xp, afterXp: { ...s.statXp },
-          earned, repeated: s.growth?.xp || 0, seen: Number(!!s.flags._hiyori_feelings_spoken) });
+          earned, repeated: s.growth?.xp || 0, seen: s.flags._hiyori_feelings_spoken ? ["hiyori_feelings_spoken"] : [] });
       }
       return { records, gains };
-    });
+    }, chapterTwoRoutes);
     assert.equal(result.records.length, 16);
     for (const r of result.records) {
       assert.deepEqual(r.after, r.before, `${r.id}: ability changed`);
       assert.deepEqual(r.afterXp, r.xp, `${r.id}: ability progress changed`);
-      assert.equal(r.earned, r.id === "hiyori_feelings_spoken" ? 25 : 125, `${r.id}: chapter-2 initial reads (preview=${r.enabled})`);
+      const expected = chapterTwoRoutes[r.id] ?? ["hiyori_feelings_spoken"];
+      assert.deepEqual(r.seen, expected, `${r.id}: chapter-2 scenes in reading order`);
+      assert.equal(r.earned, 25 * expected.length, `${r.id}: chapter-2 initial reads (preview=${r.enabled})`);
       assert.equal(r.repeated, r.earned, `${r.id}: replay reward`);
-      assert.equal(r.seen, r.id === "hiyori_feelings_spoken" ? 1 : 5);
     }
     assert.deepEqual(result.gains, []);
   }, { reducedMotion: "reduce" });
@@ -208,15 +223,20 @@ await suite("lover-milestones", async check => {
           const before = M.snap();
           await M.stats.paidAction(() => M.romance.playDate(id), { budget: 1, points: 2 });
           const after = M.snap(); M.core.load();
-          const again = await M.romance.playLoverMilestone(id);
-          return { before, after, loaded: M.snap(), again, events: M.events, privateAfter: M.stats.bond.private };
+          const loaded = M.snap(), next = M.romance.loverMilestoneDue(id);
+          const played = await M.romance.playLoverMilestone(id);
+          return { before, after, loaded, next, played, seen: M.snap().loverEventsSeen, events: M.events, privateAfter: M.stats.bond.private };
         }, id);
         assert.equal(result.before.loveLevel[id], 2, "LIME must cross the actual bond threshold");
         assert.deepEqual(result.before.loverEventsSeen, [`lover_${id}_lv1`]);
         assert.equal(result.after.loveLevel[id], 2, "Date must recover the event without another level-up");
         assert.deepEqual(result.after.loverEventsSeen, [`lover_${id}_lv1`, `lover_${id}_lv2`]);
         assert.equal(result.events.filter(event => event === `lover_${id}_lv2`).length, 1);
-        assert(!result.again && !result.privateAfter);
+        const extra = `lover_${id}_lv2_b`, hasExtra = chapterTwoScenes.has(extra);
+        assert.equal(result.next, hasExtra ? extra : null);
+        assert.equal(result.played, hasExtra);
+        assert.deepEqual(result.seen, hasExtra ? [...result.after.loverEventsSeen, extra] : result.after.loverEventsSeen);
+        assert(!result.privateAfter);
         assert.deepEqual(result.loaded.loverEventsSeen, result.after.loverEventsSeen);
         assert.equal(result.loaded.lovePts[id], result.after.lovePts[id]);
       }, opts);
@@ -224,10 +244,7 @@ await suite("lover-milestones", async check => {
 
     await check(`${mode}-legacy-high-level-all-common-routes`, async page => {
       await setup(page);
-      const routes = Object.fromEntries(["tsumugi", "minto", "rio", "ageha", "mashiro"].map(id =>
-        [id, [1, 2, 3, 4, 5].map(n => `lover_${id}_lv${n}`)]));
-      // 同じLvの追加場面も、Lv5までの途中で読み・保存する（順序は実装から取得しない）。
-      routes.ageha.splice(2, 0, "lover_ageha_lv2_b");
+      const routes = Object.fromEntries(["tsumugi", "minto", "rio", "ageha", "mashiro"].map(id => [id, chapterTwoRoutes[id]]));
       const records = await page.evaluate(async routes => {
         await M.data.loadLoverEvents(); // 再生前の同期判定を直接調べるケース
         const records = [];
@@ -268,7 +285,7 @@ await suite("lover-milestones", async check => {
         M.data.DB.dialogues.lover_rio_lv1_b = { dialogue_id: "lover_rio_lv1_b", metadata: { private_scene: true },
           lines: [{ speaker: "rio", text: "もう少し、話していこう" }] };
         const order = [];
-        for (let n = 0; n < 3; n++) { order.push(M.romance.loverMilestoneDue("rio")); await M.romance.playLoverMilestone("rio"); }
+        for (let n = 0; n < 4; n++) { order.push(M.romance.loverMilestoneDue("rio")); await M.romance.playLoverMilestone("rio"); }
         const noNext = await M.romance.playLoverMilestone("rio");
         s.loverEventsSeen = ["lover_rio_lv1", "lover_rio_lv1_b", "lover_rio_lv3"]; s.loveLevel.rio = 5;
         const gap = M.romance.loverMilestoneDue("rio"); await M.romance.playLoverMilestone("rio");
@@ -292,8 +309,8 @@ await suite("lover-milestones", async check => {
         M.stats.bond.private = false;
         return { order, noNext, gap, next, checks, played, restoredPrivate };
       });
-      assert.deepEqual(result.order, ["lover_rio_lv1", "lover_rio_lv1_b", "lover_rio_lv2"]);
-      assert(!result.noNext); assert.equal(result.gap, "lover_rio_lv2"); assert.equal(result.next, "lover_rio_lv4");
+      assert.deepEqual(result.order, ["lover_rio_lv1", "lover_rio_lv1_b", "lover_rio_lv2", "lover_rio_lv2_b"]);
+      assert(!result.noNext); assert.equal(result.gap, "lover_rio_lv2"); assert.equal(result.next, "lover_rio_lv2_b");
       for (const r of result.checks) { assert(!r.played, r.kind); assert.deepEqual(r.after, r.before, r.kind); }
       assert(result.played && result.restoredPrivate);
     }, opts);

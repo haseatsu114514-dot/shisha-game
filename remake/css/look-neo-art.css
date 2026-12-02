@@ -86,10 +86,10 @@
   border-image: url("../img/ui/craft-night/window.webp") 40 fill / 14px / 0 stretch;
 }
 
-/* ---------------------------------------------------------------- 6. 小さな札（用語集や STATUS のタブ・ショップのタブ・ギャラリーのタブ・地図の「行く」）
+/* ---------------------------------------------------------------- 6. 小さな札（STATUS のタブ・ショップのタブ・ギャラリーのタブ・地図の「行く」）
    ふだんは夜紫のガラスの札、選んでいるタブは金の札。会話の操作（.vn-ctl）は44pxの透明な押し箱の内側（::after）に丸い札を描く作りなので、外箱に矩形の枠線を重ねない。 */
 :root[data-look="neo"] body:not(:root) #viewport #stage :is(
-  #modal .gl-tab, #modal .st-tab, #modal .gal-tab, #modal .gal-close, #screen .shop-paper .shop-tab,
+  #modal .st-tab, #modal .gal-tab, #modal .gal-close, #screen .shop-paper .shop-tab,
   #screen .map .map-notice, #screen .map .map-guide, #screen .map .mi-go
 ) {
   border-style: solid;
@@ -97,7 +97,7 @@
   border-image: var(--neo-art-button) 40 fill / 11px / 0 stretch;
 }
 :root[data-look="neo"] body:not(:root) #viewport #stage :is(
-  #modal .gl-tab.on, #modal .st-tab.on, #modal .gal-tab[aria-selected="true"], #screen .shop-paper .shop-tab.on
+  #modal .st-tab.on, #modal .gal-tab[aria-selected="true"], #screen .shop-paper .shop-tab.on
 ) {
   border-style: solid;
   border-color: transparent;

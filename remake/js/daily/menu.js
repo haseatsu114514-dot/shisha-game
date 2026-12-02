@@ -17,7 +17,6 @@ import { HOBBY_GEAR } from "../core/hobby-gear.js";
 import { growthEnabled, gaugeAt, hidaneTotal } from "../core/growth.js";
 import { BOARD_KEYS, BOARD_JA, BOARD_HEAD, BOARD_WHERE, statTotal, statCount, perkTotals } from "../core/growth-board.js";
 import { saveFlow, loadWithRecovery, returnToTitle } from "../scenes/saves.js";
-import { glossaryPanel } from "../vn/glossary.js";
 import { isRainy } from "./weather.js";
 import { flavorStock, ownedFlavorIds } from "./shop.js";
 import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from "./relationship-status.js";
@@ -87,8 +86,8 @@ async function runAction(action, { canSave, current, leave, saveRule }) {
     if (await loadWithRecovery({ inGame: true })) { leave(); requestResumeOnBoot(); location.reload(); }
   }
   if (action === "config") await (await import("../scenes/title.js")).openConfig();
-  if (action === "glossary") await modal({ title: "用語集", body: glossaryPanel(), className: "glossary-modal", options: [{ label: "閉じる", value: true, primary: true }] });
   if (action === "day2-guide") await (await import("../scenes/day2-guide.js")).openDay2Guide();
+  if (action === "reel") await (await import("./reel.js")).openNote();
   if (action === "rules") await (await import("../scenes/rule-sheet.js")).openRuleSheet();
   // タイトルへ戻る時も、手動セーブと同じ時だけ保存する。途中の状態は残さず、行動前のオートセーブへ戻す（#638）。
   if (action === "title") await returnToTitle({ canSave, current, leave });
@@ -450,13 +449,14 @@ function itemsTab(openRecipe) {
         gear.length ? card("遊びの道具", [
           el("div.dm-chips", { dataset: { test: "menu-hobby-gear" } }, gear.map((g) => el("span.dm-chip", [g.short, el("small", { text: g.effect })]))),
         ]) : null,
-        card("レシピ帳", [
-          el("div.dm-chips", recipes.length ? recipes.map((r) => el("button.dm-chip.recipe", {
+        recipes.length ? card("レシピ帳", [
+          el("div.dm-chips", recipes.map((r) => el("button.dm-chip.recipe", {
             type: "button", text: r.name, dataset: { recipe: r.id, test: `recipe-${r.id}` }, onclick: () => { SE.click(); openRecipe(r.id); },
-          })) : [el("span.dm-empty", { text: "まだ白紙" })]),
-          later.length ? el("div.dm-later", [el("span.dm-strong", { text: "試したい配合" }),
-            el("div.dm-chips", later.map((r) => el("span.dm-chip", { text: comboName(r, DB.flavors) })))]) : null,
-        ], "menu-recipes"),
+          }))),
+        ], "menu-recipes") : null,
+        later.length ? card("試したい配合", [
+          el("div.dm-chips", later.map(r => el("span.dm-chip", { text: comboName(r, DB.flavors) }))),
+        ]) : null,
         card("記念品", [
           el("div.dm-keepsakes", keepsakes.length ? keepsakes.map((id) => {
             const item = KEEPSAKES[id];
@@ -482,7 +482,7 @@ const SYSTEM = [
   { id: "save", label: "セーブ", primary: true },
   { id: "load", label: "ロード" },
   { id: "config", label: "設定" },
-  { id: "glossary", label: "用語集" },
+  { id: "reel", label: "スロットノート", visible: () => state.reel?.installed },
   { id: "rules", label: "大会の規則" },
   { id: "title", label: "タイトルへ戻る" },
   { id: "day2-guide", label: "DAY2の案内", visible: () => state.chapter === 1 && state.phase === "daily" && state.day >= 2 },

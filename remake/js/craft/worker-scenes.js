@@ -19,52 +19,63 @@ export function workerSceneKey(step, draw, mode) {
   return WORKER_SCENES[step] ? step : null;
 }
 
-// 画面へ出す Image 自体も decode する。先読みの別 Image が終わっただけで
-// ミニゲームを始めない。失敗・15秒超過ではその一台の間は既存絵へ戻す。
-export async function readyWorkerImage(img, url) {
-  if (!url || !await imageReady(url, 15000, { keep: true, pin: true })) return false;
-  if (img.getAttribute("src") !== url) img.src = url;
-  let timer;
-  let finishLoad;
-  try {
-    const decoded = typeof img.decode === "function"
-      ? Promise.resolve().then(() => img.decode()).then(() => true, () => false)
-      : new Promise(resolve => {
-        finishLoad = () => resolve(img.complete && img.naturalWidth > 0);
-        img.addEventListener("load", finishLoad);
-        img.addEventListener("error", finishLoad);
-        if (img.complete) finishLoad();
-      });
-    return await Promise.race([
-      decoded,
-      new Promise(resolve => { timer = setTimeout(() => resolve(false), 15000); }),
-    ]);
-  } finally {
-    clearTimeout(timer);
-    if (finishLoad) {
+async function loadWorkerImage(img, url) {
+  if (!await imageReady(url, null, { keep: true, pin: true })) return false;
+  if (img.getAttribute("src") !== url || (img.complete && !img.naturalWidth)) img.src = url;
+  if (typeof img.decode === "function") {
+    try { await img.decode(); } catch { return false; }
+    return img.naturalWidth > 0;
+  }
+  return new Promise(resolve => {
+    const finishLoad = () => {
       img.removeEventListener("load", finishLoad);
       img.removeEventListener("error", finishLoad);
-    }
-  }
+      resolve(img.complete && img.naturalWidth > 0);
+    };
+    img.addEventListener("load", finishLoad);
+    img.addEventListener("error", finishLoad);
+    if (img.complete) finishLoad();
+  });
 }
 
-export function buildWorkerActions() {
-  const entries = Object.entries(WORKER_SCENES).map(([key, scene]) => ({
-    key, scene, loaded: false,
-    img: el("img.worker-action", { alt: "", hidden: true, draggable: false, dataset: { scene: key } }),
-  }));
-  const root = el("div.worker-actions", { "aria-hidden": "true" }, entries.map(e => e.img));
-  const prepare = key => {
-    const entry = entries.find(e => e.key === key);
-    if (!entry) return Promise.resolve(false);
-    entry.pending ??= readyWorkerImage(entry.img, makingUrl(entry.scene.file))
-      .then(loaded => (entry.loaded = loaded));
-    return entry.pending;
-  };
-  const ready = Promise.resolve();
-  return { root, ready, prepare, show(key) {
-    const current = entries.find(e => e.key === key && e.loaded);
-    entries.forEach(e => { e.img.hidden = e !== current; });
-    return current?.scene || null;
+// 表示する要素のデコードまで待つ。操作を止める時間だけに上限を設け、
+// 遅れて届く同じ画像は裏で受け取る。通信やデコードの失敗は次の準備で再試行できる。
+export function workerImage(img, url, onReady) {
+  let loaded = false, pending = null;
+  return { img, get loaded() { return loaded; }, prepare() {
+    if (loaded || !url) return Promise.resolve(loaded);
+    if (pending) return pending;
+    let finish;
+    let timer;
+    pending = new Promise(resolve => {
+      finish = resolve;
+      timer = setTimeout(() => resolve(false), 15000);
+    });
+    void loadWorkerImage(img, url).then(ok => {
+      clearTimeout(timer);
+      loaded = ok;
+      pending = null;
+      finish(ok);
+      if (ok) onReady();
+    });
+    return pending;
+  } };
+}
+
+export function buildWorkerActions(onReady) {
+  const entries = Object.entries(WORKER_SCENES).map(([key, scene]) => {
+    const img = el("img.worker-action", { alt: "", hidden: true, draggable: false, dataset: { scene: key } });
+    return { key, scene, image: workerImage(img, makingUrl(scene.file), () => onReady(key)) };
+  });
+  const root = el("div.worker-actions", { "aria-hidden": "true" }, entries.map(e => e.image.img));
+  let current;
+  return { root, prepare: key => entries.find(e => e.key === key)?.image.prepare(), show(key) {
+    const next = entries.find(e => e.key === key && e.image.loaded);
+    if (next !== current) {
+      if (current) current.image.img.hidden = true;
+      if (next) next.image.img.hidden = false;
+      current = next;
+    }
+    return next?.scene || null;
   } };
 }

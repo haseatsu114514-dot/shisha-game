@@ -25,9 +25,9 @@ export const pullView = {
       html: `<svg viewBox="${meterViewBox}">${meterNeedle}</svg>` });
     const gauge = el("div.vtc-pull-dial", [bands, pointer]);
     const legend = el("div.vtc-pull-legend", [
-      el("span", { text: "下げ吸い" }),
+      el("span", { text: "左ほど強く下げる" }),
       el("span", { text: "キープ" }),
-      el("span", { text: "上げ吸い" }),
+      el("span", { text: "右ほど強く上げる" }),
     ]);
     const life = el("span.vtc-pull-life", { role: "img" });
     let leafSignature = "", bandSignature = "", needleObserver;
@@ -139,7 +139,7 @@ export const pullView = {
         const count = pips.filter(pip => pip.classList.contains("on")).length;
         for (const { source, button, label, dots, kind } of buttons) {
           const text = source.querySelector(".btn-label")?.firstChild?.textContent || source.textContent;
-          setText(label, kind === "pull-stop" ? "吸う" : kind === "pull-serve" ? "提供" : text);
+          setText(label, kind === "pull-stop" ? "吸う" : kind === "pull-serve" && panel.dataset.step === "pull" ? "提供" : text);
           setAttr(button, "aria-label", text + (dots.children.length ? " " + count + "口" : ""));
           [...dots.children].forEach((dot, i) => dot.classList.toggle("on", i < count));
           setFlag(button, "disabled", source.disabled);

@@ -135,6 +135,7 @@ export const FLAG_EXACT_RULES = [
   ["_bond_after", "person"], // ♥5の締めくくりの後の会話の既読と、短い汎用の巡回（core/bond-after.js・#3693）
   ["_c_station_registered", "unlock"],
   ["_cafe_idea_wait", "pending"],
+  ["_tried_mix_notes", "progression"],
   ["_cafe_introduced", "progression"],
   ["_ch1_cleared", "progression"],
   ["_ch1_day2_shift_done", "progression"],
@@ -199,6 +200,7 @@ export const FLAG_EXACT_RULES = [
   ["_ch2_read_ch2_kumicho_third", "person"],
   ["_ch2_read_ch2_lingering_smell", "progression"], // スミさんの飯の接客回（baito_ch2_staff_meal）の条件
   ["_ch2_read_ch2_morning_notes", "progression"], // 朝のメモ（DAY7朝）。採点表（ch2_phone_score_sheet）の「吸って確かめない」の条件（VOL17）
+  ["_ch2_read_ch2_naru_confrontation", "person"], // 決裂の場面を読んだか。第3章の報告で、はじめが鞄を見ていた一言を出すか（STK87）
   ["_ch2_read_ch2_naru_lunch", "person"], // 試煙会（remake_ch2_ageha_tasting）で、前日の昼に聞いた苺の依頼を受けるか（#3922）
   ["_ch2_read_ch2_naru_warm", "person"],
   ["_ch2_read_ch2_naru_window", "person"], // 前夜の振り返りで、休みの店の前に送ったLIMEの返事を待つか（#2720）
@@ -269,6 +271,7 @@ export const FLAG_EXACT_RULES = [
   ["_tetsuko_time", "progression"], // てつこといっしょ（#2454）: 小物の配置・しぐさ図鑑・アルバム。来訪記録 _ch3_outings と同じく周回で持ち越さない
   ["_tonari_floor", "progression"], // tonari フロア営業: 回した回数・最高の評価・店のファンの合計。シフトの記録 _shift_mix_* と同じく周回で持ち越さない
   ["_mukai_floor", "progression"], // mukai フロア営業（第3・5章東京）: 回した回数・最高の評価・店のファンの合計。周回で持ち越さない
+  ["_floor_rep", "progression"], // 縦画面の店番の店の評判（店ごと・#4639）。店の進み具合と同じく周回で持ち越さない
   ["_dubai_floor", "progression"], // ドバイ中心地のカフェ フロア営業（第4章ドバイ）: 回した回数・最高の評価・店のファンの合計。周回で持ち越さない
   ["_tonari_floor_tutorial", "progression"], // 店番のチュートリアル（TFL64）を済ませた（飛ばした）。周回では持ち越さない
   ["_shift_through_night", "progression"], // 店番（昼から夜まで・2コマ。TFL62）を済ませた日。夜の約束は仕事の後に向かう
@@ -337,6 +340,7 @@ export const FLAG_EXACT_RULES = [
   ["_overseas_companion", "progression"],
   ["_ch4_strategy", "progression"],
   ["_ch5", "progression"],
+  ["_ch5_noor_calls", "progression"], // 第5章の地元の家で休んだ時に読んだ、恋人のヌールのテレビ電話（場面ID→読んだ日。chapters/ch5-noor-calls.js・#4640）。周回では持ち越さない
   ["_ch5_cleared", "progression"],
   ["_ch5_match_scheduled", "progression"],
   ["_ch5_match_started", "progression"],
@@ -368,6 +372,18 @@ export const FLAG_EXACT_RULES = [
   ["_ch5_tokyo_talks", "progression"],
   ["_cheat_go", "progression"],
   ["_cinema_visit", "progression"],
+  ["_cinema_seen_ch2_shark", "progression"],
+  ["_cinema_seen_ch2_kungfu", "progression"],
+  ["_cinema_seen_ch2_mascot", "progression"],
+  ["_cinema_seen_ch2_space", "progression"],
+  ["_cinema_seen_ch2_monster", "progression"],
+  ["_cinema_seen_ch2_detective", "progression"],
+  ["_cinema_seen_ch4_shark", "progression"],
+  ["_cinema_seen_ch4_zombie", "progression"],
+  ["_cinema_seen_ch4_shisha", "progression"],
+  ["_cinema_seen_ch5_shark", "progression"],
+  ["_cinema_seen_ch5_monster", "progression"],
+  ["_cinema_seen_ch5_champ", "progression"],
   ["_city_guest_day", "progression"],
   ["_coal_cube_learned", "unlock"], // キューブ炭の授業（M-W1）
   ["_coal_four_unlocked", "unlock"], // 炭の4点置き（M-W2）
@@ -484,6 +500,11 @@ export const FLAG_EXACT_RULES = [
   ["_home_trial_plan", "progression"],
   ["_intro_", "progression"],
   ["_intro_maki", "person"],
+  ["_intro_meguru", "person"],
+  ["_rokuro_guided", "person"],
+  ["_rokuro_pending", "pending"],
+  ["_rokuro_pieces", "unlock"],
+  ["_rokuro_plays", "unlock"],
   ["_intro_noor", "person"],
   ["_intro_sai", "person"],
   ["_kuji_seen", "ui"],
@@ -684,6 +705,8 @@ export const FLAG_EXACT_RULES = [
   ["_sumi_rig_received_day", "progression"],
   // 凛想が味の不調に気づいた回（第2章）を読んだか。第3・4章の出発前の凛想の会話が分岐に使う（data/dialogue/ch3_ch4_home.json）
   ["_talk_seen_ch2_rio_taste", "person"],
+  // なるの看板の電球の回（第2章）を読んだか。休業の夜の消えた看板と、第4章の到着で再開後の看板を一言返す分岐に使う（STK81・STK85）
+  ["_talk_seen_ch2_naru_sign_light", "person"],
   // #3097 PR-I: サメちゃんの第2章の会話（daily/samechan.js）と、鉄仮面さんのシフト上がり（daily/tonari.js）。後日の LIME の条件に使う
   ["_talk_seen_ch2_samechan_resting_shark", "person"],
   ["_talk_seen_ch2_shift_talk_salaryman", "person"],
@@ -812,6 +835,8 @@ export const FLAG_FAMILY_RULES = [
   ["_cafe_recall_*", "progression"],
   ["_city_guest_count_*", "progression"], // 繰り返しの来店の巡回の位置（daily/city-guests.js・RVE07）
   ["_city_guest_seen_*", "progression"],
+  ["_cinema_seen_*", "progression"], // 路地裏シネマで観た作品（core/cinema-discovery.js）。周回では最初から観直す
+  ["_cinema_count_*", "progression"], // 作品ごとに次に流す上映の位置（core/cinema-discovery.js の countFlag）
   ["_petit_seen_*", "progression"], // プチ修羅場の読んだ場面（core/petit-shuraba.js の petitSeenFlag）
   ["_roam_seen_*", "person"],
   ["_trpg_topic_*", "person"], // 部活の話は周回ごとに対面し直す

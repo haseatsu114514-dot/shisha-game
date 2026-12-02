@@ -1,4 +1,4 @@
-// シート: 全画面 MENU・LIME・小窓（設定・用語集・セーブ／ロード・セーブの引っ越し・規則の紙・確認の問い）・会話の LOG・
+// シート: 全画面 MENU・LIME・小窓（設定・セーブ／ロード・セーブの引っ越し・規則の紙・確認の問い）・会話の LOG・
 // 店（daily/shop.js の入口と1階の売り場）・LIME の初回の案内・章のクリアの画面を、外枠の中へ写す。
 // 画面ごとに作り込まず、現行の DOM を読んで、ドット調の部品（見出し・文・一覧・ボタン・入力・絵）へ置き換える汎用の写し。
 //   - 元の要素と写しの要素を対で覚え（cache）、中身が変わったら同じ写しの要素を使い回して書き直す
@@ -8,6 +8,9 @@
 //   - 元の CSS は #stage の中でしか効かないので、写しは look-vertical-sheet.css の .vt-sheet-pane の規則だけで組む。
 //     元のクラスは「s-元の名前」として写しに付ける（画面ごとの見た目の調整に使う）
 import { el } from "../../core/util.js";
+import { affinityNoticeModel } from "../../core/ui.js";
+import { limeReplyAffinity } from "../../daily/phone.js";
+import { playAffinityCard } from "./affinity-notice.js";
 const SKIP_TAGS = new Set(["script", "style", "svg", "canvas", "video", "audio", "iframe", "template", "noscript", "rt", "rp", "dialog"]);
 // 写さない飾り（端末の枠・幕・入力中の点々の顔の空き）。新版（looks/neo）が現行の画面に足す飾り（neo- で始まるクラス）も写さない
 const SKIP = ".phone-notch, .phone-status, .modal-backdrop, .dm-backdrop, .lime-face.gap, .modal-ghost, [class^='neo-'], [class*=' neo-']";
@@ -48,6 +51,7 @@ function liveSheet() {
 
 /** 写しの部品の種類と並べ方を、元の要素から決める。写さない物は null。 */
 function describe(src) {
+  if (src.matches(".lime-affinity-reply")) return { kind: "affinity" };
   // 大きな図（章のクリアの成長のグラフなど）は、色を写した複製で見せる。小さな飾りの図は写さない
   if (src.localName === "svg" && !src.closest("[aria-hidden='true']") && src.getBoundingClientRect().width >= 60) return { kind: "svg" };
   if (src.hidden || SKIP_TAGS.has(src.localName) || src.matches(SKIP)) return null;
@@ -69,7 +73,7 @@ function describe(src) {
   if (tag === "img") return { kind: "img" };
   if (tag === "textarea") return { kind: "area" };
   if (tag === "input") return src.type === "range" ? { kind: "range" } : src.type === "checkbox" ? { kind: "check" } : null;
-  if (tag === "select") return { kind: "select" };
+  if (tag === "select") return { kind: src.closest(".lime-actions") ? "dropdown" : "select" };
   if (src.getAttribute("role") === "img") return { kind: "pips" };
   if (src.matches(INTERACTIVE)) return { kind: "btn", flow: flowOf(cs) };
   if (/^h[1-6]$/.test(tag)) return { kind: "h", level: Number(tag[1]) };
@@ -89,7 +93,7 @@ function flowOf(cs) {
  * 写しの部品を作る・書き直す道具。relay: 元の要素へ操作を中継する（押す・値を入れる）。
  * cache: 元の要素 → 写しの要素（同じ元の要素には同じ写しを使い回す）。
  */
-function createMirror({ testPrefix = "sheet-", onRelay = () => {} } = {}) {
+function createMirror({ testPrefix = "sheet-", onRelay = () => {}, affinitySlots } = {}) {
   let cache = new WeakMap();
 
   // 中継の後は写し直す（チェックや範囲の値のように、DOM の属性が変わらない変化もあるため）
@@ -121,6 +125,7 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {} } = {}) {
   }
   function classes(src, spec) {
     const own = [`rs-${spec.kind}`];
+    if (spec.kind === "dropdown") own.push("rs-btn");
     if (spec.flow) own.push(`rs-${spec.flow}`);
     if (spec.inline) own.push("rs-inline");
     if (spec.level) own.push(`rs-h${Math.min(spec.level, 4)}`);
@@ -142,6 +147,8 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {} } = {}) {
       case "range": return el("input", { type: "range", oninput: (event) => relayValue(src, event.target.value) });
       case "check": return el("button", { type: "button", role: "switch", onclick: (event) => { event.stopPropagation(); relayClick(src); } });
       case "select": return el("div", { role: "radiogroup" });
+      case "dropdown": return el("select", { onchange: event => relayValue(src, event.target.value) },
+        [...src.options].map(option => option.cloneNode(true)));
       case "area": return el("textarea", { oninput: (event) => relayText(src, event.target.value) });
       case "crop": return el("span", {}, [el("img", { alt: "", draggable: "false", decoding: "async" })]);
       case "img": return el("img", { alt: "", draggable: "false", decoding: "async" });
@@ -149,6 +156,11 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {} } = {}) {
       case "gauge": case "pips": case "inl": return document.createElement("span");
       case "meter": return el("span", {}, [el("i.rs-fill")]);
       case "svg": return document.createElement("span");
+      case "affinity": {
+        const slot = el("div");
+        affinitySlots.set(slot, src);
+        return slot;
+      }
       default: return document.createElement(spec.inline ? "span" : "div");
     }
   }
@@ -177,6 +189,7 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {} } = {}) {
 
   function fill(node, src, spec) {
     switch (spec.kind) {
+      case "affinity": return;
       case "btn": {
         setAttr(node, "disabled", !!src.disabled || src.getAttribute("aria-disabled") === "true");
         setAttr(node, "value", src.getAttribute("value"));
@@ -206,6 +219,12 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {} } = {}) {
         const label = src.closest("label")?.querySelector("span")?.textContent || src.getAttribute("aria-label") || "";
         setAttr(node, "aria-label", label);
         setChildren(node, [labelNode(node, src.checked ? "ON" : "OFF")]);
+        return;
+      }
+      case "dropdown": {
+        setAttr(node, "aria-label", src.getAttribute("aria-label"));
+        setAttr(node, "disabled", src.disabled);
+        node.value = src.value;
         return;
       }
       case "select": {
@@ -372,8 +391,40 @@ export function createSheetMirror(shell) {
   const foot = el("div.rs-region.rs-foot", { dataset: { test: "vt-sheet-pane-foot" } });
   const pane = el("div.vt-sheet-pane", { hidden: true, dataset: { test: "vt-sheet-pane" } }, [head, body, foot]);
   let live = null, kind = "", identity = null, version = 0, drawn = -1, pressing = false, pressAt = 0;
-  const mirror = createMirror({ onRelay: () => { version++; pressing = false; } });
+  const affinitySlots = new WeakMap();
+  const mirror = createMirror({ onRelay: () => { version++; pressing = false; }, affinitySlots });
   let observer = null;
+  let affinityCard = null, affinitySource = null;
+
+  function clearAffinity() {
+    affinityCard?.remove();
+    affinitySource?.remove();
+    affinityCard = affinitySource = null;
+  }
+
+  function syncAffinity(visible) {
+    if (affinityCard && (!affinityCard.isConnected || !limeReplyAffinity(affinitySource)?.live())) clearAffinity();
+    affinityCard?.toggleAttribute("data-paused", !visible);
+    if (!visible || kind !== "lime") return;
+    for (const slot of body.querySelectorAll(".rs-affinity")) {
+      const source = affinitySlots.get(slot);
+      const reward = limeReplyAffinity(source);
+      if (!reward || reward.shown || !reward.live()) continue;
+      if (reward.promote) {
+        reward.promote();
+        source.remove();
+      } else if (!affinityCard) {
+        reward.shown = true;
+        affinitySource = source;
+        const atBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 6;
+        const model = affinityNoticeModel(reward.payload, reward.view);
+        affinityCard = playAffinityCard(slot, { ...model, name: reward.name, face: reward.face }, {
+          compact: true, onEnd: clearAffinity,
+        });
+        if (atBottom) body.scrollTop = body.scrollHeight;
+      }
+    }
+  }
 
   const watch = () => {
     observer?.disconnect();
@@ -405,8 +456,18 @@ export function createSheetMirror(shell) {
     const keep = body.scrollTop;
     const setRegion = (region, sources) => {
       const list = sources.flatMap((source) => source.whole ? [mirror.mirror(source.node)] : mirror.childrenOf(source.node)).filter(Boolean);
-      const now = region.childNodes;
-      if (!(now.length === list.length && list.every((node, i) => now[i] === node))) region.replaceChildren(...list);
+      if (region === body && kind === "lime") {
+        // 吹き出しが増えても表示中のカードを付け直さず、塗りを続ける。
+        const keep = new Set(list);
+        for (const node of [...region.childNodes]) if (!keep.has(node)) node.remove();
+        list.forEach((node, i) => {
+          const before = region.childNodes[i] || null;
+          if (before !== node) region.insertBefore(node, before);
+        });
+      } else {
+        const now = region.childNodes;
+        if (!(now.length === list.length && list.every((node, i) => now[i] === node))) region.replaceChildren(...list);
+      }
       region.hidden = !list.length;
     };
     setRegion(head, parts.head);
@@ -504,11 +565,14 @@ export function createSheetMirror(shell) {
     }
     // 小窓: 見出し（h3）・本文（送れる）・選択肢のボタン
     const title = node(":scope > h3");
+    const actions = node(":scope > .modal-actions");
+    // 選択肢が多い小窓では、本文と一緒に最後の選択肢までスクロールできるようにする。
+    const scrollActions = actions?.childElementCount > 6;
     return {
       tall: true, status: [text(title), ""],
       head: src(title, true),
-      body: [...root.children].filter((child) => child !== title && !child.matches(".modal-actions")).map((child) => ({ node: child, whole: true })),
-      foot: src(node(":scope > .modal-actions")),
+      body: [...root.children].filter((child) => child !== title && (scrollActions || child !== actions)).map((child) => ({ node: child, whole: true })),
+      foot: scrollActions ? [] : src(actions),
       identity: root, keys: [],
     };
   }
@@ -537,11 +601,14 @@ export function createSheetMirror(shell) {
   return {
     pane,
     sync,
+    syncAffinity,
+    clearAffinity,
     enter() {
       live = null; identity = null; drawn = -1; version = 0; kind = ""; pressing = false;
       watch();
     },
     leave() {
+      clearAffinity();
       observer?.disconnect();
       observer = null;
       head.replaceChildren(); body.replaceChildren(); foot.replaceChildren();

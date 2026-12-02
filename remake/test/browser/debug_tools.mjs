@@ -13,11 +13,13 @@ await suite("debug-tools", async check => {
   await check("minigames-start-directly-without-writing-normal-save", async page => {
     const games = [
       ["axe", "axe-game"], ["camel", "camel-game"], ["desert", "desert-ride"], ["desert-naru", "desert-ride"],
-      ["dj-1", "dj-frame"], ["dj-2", "dj-frame"], ["dj-3", "dj-frame"],
+      ["dj-1", "dj-frame"], ["dj-2", "dj-frame"], ["dj-3", "dj-frame"], ["rokuro", "rokuro-frame"],
       ["tetsuko", "tetsuko-cat"], ["trpg", "trpg-book-spread"], ["ichidai", "ichi-game"], ["floor", "tonari-floor-intro"],
     ];
     await page.evaluate(() => localStorage.setItem("suien_remake_save", '{"debugSentinel":true}'));
     for (const [id, screen] of games) {
+      // 鉄子の終了時はタイトルを開き直す。登場演出がEnterを受ける間は、次のゲームを開かない。
+      await page.locator("#screen > .title.enter:not(.is-ready)").waitFor({ state: "hidden" });
       await openPanel(page);
       await page.locator(t(`debug-minigame-${id}`)).click();
       await page.locator(t(screen)).waitFor({ timeout: 30000 });

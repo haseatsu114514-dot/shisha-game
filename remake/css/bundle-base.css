@@ -601,6 +601,8 @@ body[data-screen="bench"] .gain-card.out { animation-name: gain-out-l; }
 .modal-box h3 { margin: 0 0 14px; font-family: var(--font); font-size: 24px; color: var(--gold-hi); letter-spacing: 0.06em; }
 .modal-body { font-size: 17px; line-height: 1.8; color: var(--text); }
 .modal-actions { display: flex; gap: 12px; justify-content: center; margin-top: 22px; flex-wrap: wrap; }
+.chapter-menu-modal .modal-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.chapter-menu-modal .modal-actions .btn { min-height: 64px; }
 @keyframes pop-in { from { opacity: 0; transform: translate(-50%, -46%) scale(0.96); } }
 
 /* ---------------------------------------------------------------- 演出パーツ */
@@ -759,6 +761,7 @@ body[data-screen="bench"] .gain-card.out { animation-name: gain-out-l; }
 .tr-dawn-forecast { font-size: 20px; color: #f1e7d6; }
 /* 縦画面の縦の舞台（720×H・VPO18・core/motion-frame.js）: 部屋の絵は画面いっぱい（窓の位置は JS で寄せる）、日付の題字は画面の下の方に大きく。
    窓の形に合わせた光の筋と窓の雨は横の絵の位置で描いているので、縦では出さない（窓の光・青みは出す）。長い小見出しは折り返す */
+.mo-portrait.tr-dawn { background: var(--deep, #0b0812); }
 .mo-portrait.tr-dawn :is(.tr-dawn-beam, .tr-dawn-rainpane) { display: none; }
 .mo-portrait.tr-dawn .tr-dawn-card { left: 56px; right: 44px; bottom: 15%; }
 .mo-portrait.tr-dawn .tr-dawn-sub { flex-wrap: wrap; row-gap: 10px; white-space: normal; font-size: 28px; letter-spacing: 0.08em; }

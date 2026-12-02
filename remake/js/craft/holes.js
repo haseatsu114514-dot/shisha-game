@@ -81,12 +81,12 @@ async function chooseTemplate(panel, cs) {
   const startLabel = el("span.btn-label");
   const start = el("button.btn.primary", { dataset: { test: "hole-start" } }, [startLabel]);
   const reuse = previous ? el("button.btn.ghost.small.hole-reuse", {
-    type: "button", text: "前回の穴を呼び出す", dataset: { test: "hole-reuse" },
+    type: "button", text: "前回の穴を使う", dataset: { test: "hole-reuse" },
   }) : null;
   reuse?.addEventListener("click", () => {
     selected = previous.template; recalled = true; redo.clear(); SE.good(); draw();
   });
-  const editHint = previous ? el("small.hole-reuse-hint", { text: "開け直す穴を選べます。" }) : null;
+  const editHint = previous ? el("small.hole-reuse-hint", { text: "そのまま使うか、開け直す穴だけ選べる。" }) : null;
   const help = el("details.ht-help", [
     el("summary", { text: "配置と熱の回り方" }),
     illustrated ? counts : null,
@@ -229,21 +229,27 @@ export async function runHoles(cs) {
     popStamp(feedback, text, kind, "50%", "50%", options);
   };
   // 一刺しの判定は、目が向いている穴のすぐ外側に出す（CRN05。右の札まで目を動かさない）
-  const calloutAt = (text, kind, a, r) => {
+  const calloutAt = (text, kind, a, r, options) => {
     reactAudience(cs, kind);
     const [x, y] = posOf(a, Math.min(1.02, r + 0.17));
     plane.querySelectorAll?.(":scope > .stamp").forEach((old, i, all) => { if (i < all.length - 1) old.remove(); });
     // 長い文字（浅い穴…）でも盤の外へ切れないよう、横は内側へ寄せる
     const keep = (v, edge) => Math.max(edge, Math.min(100 - edge, v));
-    popStamp(plane, text, kind, `${keep(50 + x * 50, text.length > 9 ? 26 : 16)}%`, `${keep(50 + y * 50, 6)}%`);
+    popStamp(plane, text, kind, `${keep(50 + x * 50, text.length > 9 ? 26 : 16)}%`, `${keep(50 + y * 50, 6)}%`, options);
   };
   // 一刺しの判定の出し先（桜井版は右の札）
-  const judged = (text, kind, a, r) => renewal ? calloutAt(text, kind, a, r) : report(text, kind);
+  const judged = (text, kind, a, r) => {
+    const options = { timing: !firstHole };
+    if (renewal) calloutAt(text, kind, a, r, options);
+    else report(text, kind, options);
+  };
   const plan = el("div.hr-plan", { dataset: { test: "hole-plan" } });
   // 桜井版（#3815）: 押している長さを「穴を開ける」の中の目盛りでも見せる。左の小さな穴（短く）から右の大きな穴（長く）へ伸びる。
   // 針の --press をそのまま写すだけで、判定・採点は変えない。リニューアル（第1章大会の旧方式）は従来のまま。
   const pressMeter = renewal ? null : el("span.hr-press-meter", { "aria-hidden": "true", dataset: { test: "hole-press-meter" } }, [el("i.hr-press-fill")]);
-  const punchBtn = el("button.btn.primary.hr-punch", { dataset: { test: "hole-punch" } }, [el("span.btn-label", { text: "穴を開ける" }), pressMeter]);
+  const punchLabel = el("span.btn-label", { text: "穴を開ける" });
+  const punchBtn = el("button.btn.primary.hr-punch", { dataset: { test: "hole-punch" } }, [punchLabel, pressMeter]);
+  let firstHole = tutorial;
   const nextBtn = renewal ? null : el("button.btn.small", { text: "次のリングへ", dataset: { test: "hole-next" } });
   // 文は「穴あけを終えて結果へ」のまま。前半を分けておく（スマホの狭い列では「結果へ」だけを出す・css/craft-phone.css）
   const doneBtn = renewal ? null : el("button.btn.small.ghost", { dataset: { test: "hole-done" } }, [el("span.hole-done-lead", { text: "穴あけを終えて" }), "結果へ"]);
@@ -276,9 +282,11 @@ export async function runHoles(cs) {
     holes.forEach(hole => countHole(ring, hole));
     return ring;
   });
-  const publishRank = (pulse = false) => {
+  // 確定時と同じ式と残り時間で見積もる。最後の一刺しの時点で確定の点と一致する（#4567）。
+  const publishRank = (pulse = false, at = elapsed, miss = false) => {
     cs.holeRankTally = tally;
-    setBenchRankProgress(cs, { step: "holes", ...liveFoilProgress(state, goodWin) }, { pulse });
+    const timeRatio = Math.max(0, limit - (previousElapsed + at)) / limit;
+    setBenchRankProgress(cs, { step: "holes", ...liveFoilProgress(state, goodWin, timeRatio) }, { pulse, miss });
   };
   let ri = Math.max(0, state.findIndex(ring => ring.taken.includes(false)));
   const gameClock = createCraftClock(panel);
@@ -347,6 +355,9 @@ export async function runHoles(cs) {
     putClass(cursor, "pressing", !!press);
     if (cursor.style.getPropertyValue?.("--press") !== pressed) cursor.style.setProperty("--press", pressed);
     putData(cursor, "depth", depth);
+    if (tutorial) putText(punchLabel, firstHole && depth
+      ? (depth === "shallow" ? "少し押したまま" : depth === "small" ? "今、離そう" : "次は早めに離そう")
+      : "穴を開ける");
     if (pressMeter) {
       if (punchBtn.style.getPropertyValue?.("--press") !== pressed) punchBtn.style.setProperty("--press", pressed);
       putData(punchBtn, "depth", depth);
@@ -447,7 +458,7 @@ export async function runHoles(cs) {
     const dRef = referenceDegrees(offset, h);
     const near = ring.holes.some((hole) => referenceDegrees(angDiff(hole.a, a), h) < goodWin * 0.8);
     const size = HOLE_SIZES[depth];
-    const sizeNote = depth === "small" ? "" : depth === "wide" ? "・少し大きい" : depth === "large" ? "・大きい" : "・浅い";
+    const sizeNote = depth === "small" ? (firstHole ? "・深さOK" : "") : depth === "wide" ? "・少し大きい" : depth === "large" ? "・大きい" : "・浅い";
     let kind;
     if (dRef <= perfWin) kind = "perfect";
     else if (dRef <= goodWin) kind = "good";
@@ -458,13 +469,15 @@ export async function runHoles(cs) {
     const hole = { a, d: dRef, size, kind, k };
     ring.holes.push(hole);
     countHole(ring, hole);
-    publishRank(depth !== "shallow" && (kind === "perfect" || kind === "good"));
+    const clean = depth !== "shallow" && (kind === "perfect" || kind === "good");
+    publishRank(clean, t, !clean);
     if (depth === "shallow") {
-      judged("浅い穴。大きく減点", "rough", a, ring.r);
+      judged(firstHole ? "浅い穴。次は少し長く" : "浅い穴。大きく減点", "rough", a, ring.r);
     } else if (kind === "perfect" || kind === "good") {
       judged(`${kind === "perfect" ? "EXCELLENT" : "GOOD"}${sizeNote}`, kind, a, ring.r);
     } else if (kind === "close") judged(`近すぎたけど開いた${sizeNote}`, "rough", a, ring.r);
     else judged(`ズレたけど開いた${sizeNote}`, "rough", a, ring.r);
+    firstHole = false;
     ring.aim = nextAim(ring, k + 1);
     // 成立したら（ズレた場合も）次の目印の、すぐ手前から針が動き出す。
     sweepStart = t;
@@ -636,14 +649,17 @@ export async function runHoles(cs) {
   const shallowAdvice = "短いタップで穴が浅くなった。少し長く押してから離そう";
   const depthFirst = res.holeSizes.shallow > 0 && res.holeSizes.shallow * 2 >= res.total;
   const spacingAdvice = res.evenness > 0.8 ? "穴の間隔が揃い、熱が回りやすそうだ" : "穴の間隔にばらつきがある。次は目印をよく見よう";
+  const lessonAdvice = depthFirst ? shallowAdvice : res.evenness <= 0.8 ? spacingAdvice
+    : res.holeSizes.shallow ? shallowAdvice
+    : res.holeSizes.wide || res.holeSizes.large ? "大きい穴があった。次は少し早めに離そう" : spacingAdvice;
   await resultCard(panel, {
     title: "穴あけ 結果",
     button: "確認して次の工程へ",
     grade: res.grade,
-    advice: tutorial && depthFirst ? shallowAdvice : "",
+    advice: tutorial ? lessonAdvice : "",
     ...(renewal ? { summary: [
       `EXCELLENT ${res.tally.perfect}・GOOD ${res.tally.good}・ズレ ${(res.tally.rough || 0) + res.tally.tooClose}・浅い ${res.tally.shallow}（${marked}穴）`,
-      depthFirst ? shallowAdvice : spacingAdvice,
+      tutorial ? lessonAdvice : depthFirst ? shallowAdvice : spacingAdvice,
     ] } : {}),
     lines: [
       depthFirst ? shallowAdvice : "",

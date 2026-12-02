@@ -14,6 +14,8 @@
 import { imgFileUrl } from "../../core/img-file.js";
 import { el } from "../../core/util.js";
 import { mirrorCraftRankMeter } from "../../craft/rank-hud.js";
+import { sessionAtBench } from "../../craft/session.js";
+import { bowlAromaBonus } from "../../craft/temperature-records.js";
 import { relayTap, relayPress, mirrorBackground, cssUrl, liveBackground, textOf } from "./frame.js";
 import { createThermo } from "./craft/thermo.js";
 import { createSpotlight, readGuide, tutorialSteps } from "./craft/tutorial.js";
@@ -46,7 +48,7 @@ import { timerView } from "./craft/timer.js";
  *   tutorial     … 説明のスポットライトの段（無くてよい。書き方は craft/tutorial.js の冒頭）。
  *                  例: tutorial: (guide) => [{ target: "pic", say: "…" }, { target: "cards", say: "…" }, { target: "ok", say: "…" }]
  */
-const VIEWS = [waterView, mixView, packView, holesView, heatView, timerView, dodgeView, pullView, careView];
+const VIEWS = [waterView, mixView, packView, holesView, heatView, timerView, dodgeView, pullView, careView, { ...pullView, step: "care", intro: false }];
 
 const IMG = imgFileUrl("");
 const SUMI_FACE = `${IMG}ui/face_icons/new/face_sumi.webp`;
@@ -260,13 +262,23 @@ export function createCraftScene(frame) {
     }
     if (grade !== rankGrade) {
       rankMotion?.cancel();
-      if (grade && GRADES.indexOf(grade) > GRADES.indexOf(rankGrade) && !document.hidden
-        && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // 本編の札と同じく、上がる時（初めて付いた時も）は弾み、下がる時は傾いて崩れかけてから持ち直す（CRN22）。
+      const moving = grade && !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (moving && GRADES.indexOf(grade) > GRADES.indexOf(rankGrade)) {
         rankMotion = rankBox.animate([
-          { transform: "translateY(3px) scale(.94)" },
-          { transform: "translateY(-2px) scale(1.08)", offset: .45 },
+          { transform: rankGrade ? "scale(.78)" : "scale(1.9) rotate(-10deg)", opacity: rankGrade ? 1 : 0 },
+          { transform: "translateY(-2px) scale(1.18) rotate(-3deg)", opacity: 1, offset: .4 },
+          { transform: "scale(.96) rotate(1deg)", offset: .65 },
           { transform: "none" },
-        ], { duration: 320, easing: "ease-out" });
+        ], { duration: 500, easing: "ease-out" });
+      } else if (moving && rankGrade) {
+        rankMotion = rankBox.animate([
+          { transform: "none" },
+          { transform: "translate(3%, 8%) rotate(7deg) scale(.88)", offset: .16 },
+          { transform: "translate(-4%, 4%) rotate(-4deg) scale(.94)", offset: .38 },
+          { transform: "translate(2%, 1%) rotate(2deg)", offset: .6 },
+          { transform: "none" },
+        ], { duration: 480, easing: "ease-out" });
       }
       rankGrade = grade;
     }
@@ -307,6 +319,10 @@ export function createCraftScene(frame) {
     }
     const summary = [...card.querySelectorAll(".rc-summary p")].map(textOf).filter(Boolean);
     const lines = summary.length ? summary : [...card.querySelectorAll(".rc-lines li")].map(textOf).filter(Boolean).slice(0, 3);
+    if (viewDef?.id === "pull" || viewDef?.id === "care") {
+      const cs = sessionAtBench(bench), aroma = cs && bowlAromaBonus(cs);
+      if (aroma >= .05) lines.push(`${cs.equip.bowl === "silicone_bowl" ? "低めで葉の香りが開いた" : "最初の調整まで香りが残った"} · 香り +${Number(aroma.toFixed(1))}`);
+    }
     const mark = card.querySelector(".rc-evaluation");
     const sig = JSON.stringify([textOf(card.querySelector(".rc-title")), textOf(mark), lines, textOf(button), button.disabled]);
     result.hidden = false;

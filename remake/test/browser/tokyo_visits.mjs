@@ -41,6 +41,35 @@ async function phoneSettled(page) {
 async function open(page) { await page.evaluate(() => { void import("./js/chapters/ch3-social.js").then(module => module.openTokyoLime()); }); }
 async function close(page) { await page.locator(t("lime-back")).click(); await page.locator(t("phone-close")).click(); await page.locator(".phone-overlay").waitFor({ state: "detached" }); }
 await suite("tokyo-visits", async check => {
+  await check("mark-eve-then-consult", async page => {
+    await seed(page, { lovers: ["tsumugi"] });
+    await page.evaluate(() => { window.__remake.state.flags._ch3_intro.routeVersion = 3; });
+    const contact = () => page.locator(t("lime-contact-tsumugi")).click();
+    await contact();
+    await page.locator(t("lime-travel-wish")).click();
+    await page.locator(t("lime-travel-dates")).selectOption("mark-d13-night");
+    assert.match(await page.locator(".lime-chat").innerText(), /大会前夜（DAY 13 夜）。DAY 10/);
+    await close(page);
+    const reminder = await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const social = await import("./js/chapters/ch3-social.js");
+      core.load();
+      const s = core.state;
+      if (s.tokyoVisits.plans.length || social.tokyoVisitReminder()) throw Error("Marked date booked or reminded early");
+      s.day = s.flags._ch3_intro.startDay + 9;
+      const text = social.tokyoVisitReminder();
+      void (await import("./js/daily/map.js")).chooseSpot({ visitReminder: text });
+      return text;
+    });
+    assert.match(reminder, /つむぎ.*大会前夜.*LIME/);
+    assert.equal(await page.locator(t("tokyo-visit-reminder")).locator("span").innerText(), reminder);
+    await open(page); await contact();
+    await page.locator(t("lime-travel-offer")).click();
+    await page.locator(t("lime-travel-book")).click();
+    const visits = (await get(page)).tokyoVisits;
+    assert.deepEqual([visits.plans[0].meetup.id, visits.plans[0].date.id, visits.wish], ["d12-noon", "d13-night", undefined]);
+  });
+
   await check("contacts-preserve-unread-until-lover-reply", async page => {
     await seed(page, { lovers: ["minto"] });
     await page.locator(t("phone-close")).click();

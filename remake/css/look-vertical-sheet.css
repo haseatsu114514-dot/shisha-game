@@ -200,17 +200,39 @@
 .vt-sheet-pane[data-kind="lime"] .s-lime-row.s-me .s-lime-bubble { background: #8fe26a; border-color: #3f8a2c; }
 .vt-sheet-pane[data-kind="lime"] .s-lime-note { padding: 0 calc(var(--d) * 6); color: #fff; background: #6f86a6; }
 .vt-sheet-pane[data-kind="lime"] .s-lime-note.s-day { border: 0; }
+.vt-sheet-pane .rs-affinity { align-self: flex-end; flex: none; max-width: 100%; }
+.vt-sheet-pane .rs-affinity:empty { display: none; }
+.vt-sheet-pane .vt-affinity-card.compact {
+  --affinity-exit: 1600ms;
+  --affinity-face: calc(2.8 * var(--u));
+  --affinity-heart: calc(1.85 * var(--u));
+  --affinity-fill: #ad5271;
+  --affinity-new: #f777a0;
+  border-color: #c6e8cc;
+  background: #f5fff6;
+  color: #163922;
+  font-size: calc(1.45 * var(--u));
+}
+.vt-sheet-pane .vt-affinity-card.compact .vt-affinity-caption { color: #315642; }
+.vt-sheet-pane .vt-affinity-card.compact .vt-affinity-heart::before { background: #ceddd3; }
 .vt-sheet-pane[data-kind="lime"] .s-lime-tip, .vt-sheet-pane[data-kind="lime"] .s-lime-hint { color: #2a1d3a; background: #eaf7ee; border-color: #1fa64a; }
 .vt-sheet-pane[data-kind="lime"] .s-lime-empty { color: #8a7f96; }
 .vt-sheet-pane[data-kind="lime"] .rs-foot { background: #fff; border-top-color: #d9d3e0; }
 .vt-sheet-host .vt-sheet-pane[data-kind="lime"] .rs-btn.s-lime-reply { background: #fff; border: calc(var(--d) * 2) solid #1fa64a; color: #2a1d3a; box-shadow: none; }
 .vt-sheet-host .vt-sheet-pane[data-kind="lime"] .rs-btn.s-lime-reply.s-ghost { color: #fff; background: #1fa64a; border: calc(var(--d) * 1) solid #14803a; }
 
-/* 小窓（縦長のシート）: 設定の行・セーブの枠・用語集・規則の紙 */
+/* 小窓（縦長のシート）: 設定の行・セーブの枠・規則の紙 */
 .vt-sheet-pane[data-kind="modal"] .rs-head .rs-h, .vt-sheet-pane[data-kind="log"] .rs-head { font-size: calc(var(--d) * 16); line-height: calc(var(--d) * 19); color: var(--r-gold); }
 .vt-sheet-pane .s-modal-body { gap: calc(var(--d) * 5); }
 .vt-sheet-pane .s-modal-actions { gap: calc(var(--d) * 4); }
 .vt-sheet-pane .s-modal-actions > .rs-btn { flex: 1 1 0; justify-content: center; }
+.vt-sheet-pane[data-kind="modal"] .rs-body > .s-modal-actions { display: flex; flex-direction: column; }
+.vt-sheet-pane[data-kind="modal"] .rs-body > .s-modal-actions > .rs-btn {
+  flex: none;
+  width: 100%;
+  align-items: flex-start;
+  text-align: left;
+}
 .vt-sheet-pane .s-cfg { gap: calc(var(--d) * 6); }
 .vt-sheet-pane .s-cfg-row { display: flex; flex-direction: column; align-items: stretch; gap: calc(var(--d) * 3); padding-bottom: calc(var(--d) * 5); border-bottom: calc(var(--d) * 1) solid var(--r-line); }
 .vt-sheet-pane .s-cfg-row > .rs-inl:first-child { color: var(--r-lilac); }
@@ -223,9 +245,6 @@
 .vt-sheet-pane .s-ss-faces { display: flex; flex-wrap: wrap; gap: calc(var(--d) * 2); }
 .vt-sheet-pane .s-ss-faces .s-ss-face { width: calc(var(--d) * 18); height: calc(var(--d) * 18); }
 .vt-sheet-pane .s-ss-stat { display: inline-flex; align-items: center; gap: calc(var(--d) * 2); }
-.vt-sheet-pane .s-gl-tabs { gap: calc(var(--d) * 3); }
-.vt-sheet-pane .s-gl-term { padding-bottom: calc(var(--d) * 4); border-bottom: calc(var(--d) * 1) solid var(--r-line); }
-.vt-sheet-pane .s-gl-term > .rs-inl:first-child { color: var(--r-gold); }
 .vt-sheet-pane .s-rule-sheet { gap: calc(var(--d) * 6); }
 .vt-sheet-pane .s-rule-sheet-eyebrow, .vt-sheet-pane .s-rule-sheet-foot { color: var(--r-lilac); }
 .vt-sheet-pane .s-rule-article { padding: calc(var(--d) * 4) calc(var(--d) * 6); background: var(--r-paper); color: var(--r-ink); }
@@ -354,6 +373,19 @@
 }
 .vt-sheet-pane .s-shop-filters > .rs-inl { margin-inline-start: auto; color: var(--r-dim); font-size: calc(1.15 * var(--u)); }
 .vt-sheet-pane[data-kind="shop"] .rs-body { gap: calc(.9 * var(--u)); padding: var(--u); }
+.vt-sheet-pane[data-kind="shop"] > .rs-body:has(> .s-shop-row.s-product) {
+  gap: calc(1.2 * var(--u));
+  scrollbar-width: thin;
+  scrollbar-color: var(--r-lilac) var(--r-deep);
+}
+.vt-sheet-pane[data-kind="shop"] > .rs-body:has(> .s-shop-row.s-product)::-webkit-scrollbar {
+  display: block;
+  width: calc(.55 * var(--u));
+}
+.vt-sheet-pane[data-kind="shop"] > .rs-body:has(> .s-shop-row.s-product)::-webkit-scrollbar-thumb {
+  border-radius: var(--u);
+  background: var(--r-lilac);
+}
 .vt-sheet-pane :is(.s-shop-row, .s-kuji-row) {
   flex: none;
   padding: var(--u);
@@ -368,7 +400,11 @@
   align-items: center;
   gap: calc(.6 * var(--u));
 }
-.vt-sheet-pane .s-shop-row.s-product { grid-template-columns: minmax(0, 1fr) auto auto; }
+.vt-sheet-pane .s-shop-row.s-product {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: calc(.85 * var(--u)) var(--u);
+  padding: calc(1.3 * var(--u));
+}
 .vt-sheet-pane .s-shop-row.s-selected { border-color: var(--r-lilac); background: #f8f0fc; }
 .vt-sheet-pane .s-shop-row.s-errand { border-color: #b88542; box-shadow: inset 3px 0 #b88542, var(--shop-raised); }
 .vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-btn.s-shop-product {
@@ -376,7 +412,7 @@
   min-width: 0;
   flex-flow: row nowrap;
   align-items: center;
-  gap: var(--u);
+  gap: calc(1.2 * var(--u));
   padding: 0;
   border: 0;
   color: var(--r-text);
@@ -396,22 +432,26 @@
   font-weight: 800;
   line-height: 1.3;
 }
-.vt-sheet-pane .s-shop-feature-tags { color: var(--r-dim); font-size: calc(1.3 * var(--u)); line-height: 1.4; }
+.vt-sheet-pane .s-shop-row.s-product .s-shop-main { gap: calc(.45 * var(--u)); overflow-wrap: anywhere; }
+.vt-sheet-pane .s-shop-row.s-product .s-shop-main > :first-child { font-size: calc(1.8 * var(--u)); }
+.vt-sheet-pane .s-shop-feature-tags { color: var(--r-dim); font-size: calc(1.4 * var(--u)); line-height: 1.4; }
 .vt-sheet-pane .s-shop-stock {
   display: inline-flex;
   flex-flow: row wrap;
+  align-items: baseline;
   gap: 0 calc(.4 * var(--u));
   color: var(--r-dim);
-  font-size: calc(1.25 * var(--u));
+  font-size: calc(1.4 * var(--u));
 }
 .vt-sheet-pane .s-shop-price {
   color: var(--r-lilac);
-  font-size: calc(1.95 * var(--u));
-  font-weight: 800;
+  font-size: calc(1.65 * var(--u));
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
-.vt-sheet-pane .s-shop-price.s-expense { font-size: calc(1.35 * var(--u)); }
+.vt-sheet-pane .s-shop-price.s-expense,
+.vt-sheet-pane .s-shop-row.s-product > .s-shop-owned { font-size: calc(1.4 * var(--u)); }
 .vt-sheet-pane .s-shop-quantity {
   display: inline-flex;
   flex-direction: row;
@@ -451,7 +491,7 @@
   box-shadow: 0 calc(-.25 * var(--u)) calc(.75 * var(--u)) #38283f17;
 }
 .vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-foot > .rs-btn { flex: none; font-weight: 700; }
-.vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-foot > .s-shop-checkout { grid-column: 1 / -1; font-size: calc(1.6 * var(--u)); }
+.vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-foot > .s-shop-checkout { font-size: calc(1.6 * var(--u)); }
 .vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-btn.s-shop-summary {
   min-width: 0;
   flex-wrap: wrap;
@@ -461,13 +501,31 @@
   font-variant-numeric: tabular-nums;
 }
 .vt-sheet-pane .s-shop-summary > :nth-child(2) { color: var(--r-text); font-size: calc(1.8 * var(--u)); font-weight: 800; }
+/* 合計と購入後の金額は数字の途中で折り返さず（シート全体の overflow-wrap: anywhere を外す）、その幅を先に取る。
+   全体の文節折り（base.css の auto-phrase）で、折るのは「購入後」と金額の間だけ。長い決定ボタン（店の経費で受け取る）も文節で2行に折る */
+.vt-sheet-pane[data-kind="shop"] > .rs-foot:has(> .s-shop-summary:enabled) {
+  grid-template-columns: auto minmax(min-content, 1fr) auto;
+  gap: calc(.75 * var(--u));
+}
+.vt-sheet-pane .s-shop-summary > * { overflow-wrap: normal; }
+.vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-foot > .s-shop-checkout { word-break: auto-phrase; text-wrap: balance; }
+.vt-sheet-pane .s-shop-summary > :last-child { flex-basis: 100%; color: var(--r-dim); }
+.vt-sheet-pane[data-kind="shop"] > .rs-foot:has(> .s-shop-summary:disabled) {
+  padding-block: calc(.35 * var(--u));
+  background: var(--r-deep);
+  box-shadow: none;
+}
+.vt-sheet-pane[data-kind="shop"] > .rs-foot > .s-shop-summary:disabled { display: none; }
+.vt-sheet-host .vt-sheet-pane[data-kind="shop"] .s-shop-summary:disabled + .s-shop-checkout:disabled {
+  border-color: transparent;
+  background: none;
+  font-size: calc(1.35 * var(--u));
+}
 .vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-btn:focus-visible { outline-color: var(--r-lilac); }
-/* 初回の仕入れでは、案内が指す数量ボタンを商品名の横に置く。カートが空の間は会計を一段に収める。 */
+/* 初回の仕入れでは、案内が指す数量ボタンを商品名の横に置く。 */
 .vt-sheet-pane .s-shop-row.s-errand:has(> .s-shop-quantity > [data-errand-target]) { grid-template-columns: minmax(0, 1fr) auto; }
 .vt-sheet-pane .s-shop-row.s-errand:has(> .s-shop-quantity > [data-errand-target]) > .s-shop-product { grid-column: 1; min-width: 0; }
 .vt-sheet-pane .s-shop-row.s-errand:has(> .s-shop-quantity > [data-errand-target]) > .s-shop-quantity { grid-column: 2; grid-row: 1; }
-.vt-sheet-pane[data-kind="shop"]:has(.s-shop-quantity > [data-errand-target="true"]) .rs-foot > .s-shop-summary:disabled { display: none; }
-.vt-sheet-host .vt-sheet-pane[data-kind="shop"]:has(.s-shop-quantity > [data-errand-target="true"]) .rs-foot > .s-shop-checkout { grid-column: auto; }
 .vt-sheet-pane .s-shop-floors { display: flex; flex-direction: column; gap: calc(var(--d) * 5); }
 .vt-sheet-host .vt-sheet-pane .rs-btn.s-shop-floor { flex-direction: column; align-items: stretch; width: 100%; padding: calc(var(--d) * 3); }
 .vt-sheet-pane .s-shop-floor-picture { position: relative; display: block; }

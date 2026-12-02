@@ -736,7 +736,7 @@ await suite("growth-levelup", async (runCheck) => {
     assert.deepEqual(report,{first:20,repeat:20,after:{xp:20,read:["__growth_scene"],sameRaw:true},loadedXp:0});
   });
 
-  await check("recipe-experience-through-mix", async (page) => {
+  await check("mix-keeps-discovery-and-experience-unchanged", async (page) => {
     await setupDaily(page);
     const report=await page.evaluate(async()=>{
       const core=await import("./js/core/state.js"),stats=await import("./js/core/stats.js"),growth=await import("./js/core/growth.js");
@@ -750,9 +750,13 @@ await suite("growth-levelup", async (runCheck) => {
       });
       const first=await mix(),xp=core.state.growth.xp;
       core.save();core.load();await mix();
-      return {recipe:first.value,xp,repeated:core.state.growth.xp,raw:raw===JSON.stringify(core.state.stats),read:core.state.growth.discoveries.recipes};
+      return {
+        matched: first.value, registered: Object.keys(core.state.recipes),
+        xp, repeated: core.state.growth.xp, discoveries: core.state.growth.discoveries.recipes,
+        raw: raw === JSON.stringify(core.state.stats),
+      };
     });
-    assert.deepEqual(report,{recipe:"sumi_basic",xp:30,repeated:30,raw:true,read:["sumi_basic"]});
+    assert.deepEqual(report, { matched: "sumi_basic", registered: [], xp: 0, repeated: 0, discoveries: [], raw: true });
   });
 
   await check("flag-off-hides-everything", async (page) => {

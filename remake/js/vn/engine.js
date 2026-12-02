@@ -24,15 +24,16 @@ import { SE, playSe, playBgm, preloadBgm, currentBgm, duckBgm } from "../core/au
 import { formatHtml, visibleLength, stripTags, pausePoints } from "./text.js";
 import { playerInner } from "./inner.js";
 import { dialoguePages } from "./layout.js";
-import { glossaryPanel } from "./glossary.js";
 import { createTypedHtml } from "./typed-html.js";
 import { rememberRelationship, relationshipReflectionLines } from "../core/relationships.js";
 import { needsIntro, playIntro, prefetchIntro, markIntroSeen, introSeenKey } from "./intro.js";
 import { buyKeepsake } from "../core/keepsakes.js";
 import { chekiShot, tarotFlip, limeExchange, purikuraShot, sceneMoment, gazeCutin } from "../core/scene-motions.js";
 import { showShishaDiagram, hideShishaDiagram } from "./shisha-diagram.js";
+import { setCinemaScreen, cinemaSceneUrl, CINEMA_SCENES } from "../core/scene-art.js";
 import { reducedMotion } from "../core/transition-kit.js";
 import { vnBreath } from "./breath.js";
+import { createPosterSwipe } from "./poster-swipe.js";
 
 // 立ち絵を出さない話者（主人公は一人称視点）
 const NO_PORTRAIT = new Set(["hajime", "hazime", "", "everyone", "customer", "shop_clerk", "old_man", "traveler"]);
@@ -76,6 +77,7 @@ let settingsReady = null;
 let openVnConfig = null;
 let running = null;     // 再生中の会話の状態
 export const activeDialogueId = () => running?.currentId || "";
+export const activeSpeaker = () => running?.speaker || "";
 /** ページ分割に関係なく、再生中の台本の主列の行を指定する。 */
 export const isActiveDialogueLine = (index) => !!running?.activeSeenKey && running.activeSeenKey === lineKey(running.currentId, "main", index);
 let autoMode = false;
@@ -188,7 +190,7 @@ function buildDom() {
   dom.skipBtn = ctl("SKIP", () => setSkip(!skipMode), "vn-skip");
   dom.autoBtn.setAttribute("aria-pressed", "false");
   dom.skipBtn.setAttribute("aria-pressed", "false");
-  dom.controls.append(dom.autoBtn, dom.skipBtn, ctl("LOG", openLog, "vn-log"), ctl("用語", openGlossary, "vn-glossary"), ctl("設定", openSettings, "vn-config"));
+  dom.controls.append(ctl("LOG", openLog, "vn-log"), dom.autoBtn, dom.skipBtn, ctl("設定", openSettings, "vn-config"));
   host.replaceChildren(dom.effect, dom.cg, dom.portraits, dom.cutin, dom.box, dom.choices, dom.controls, dom.log);
   cutin = createConversationCutin(dom.cutin, { sound: (name) => SE[name]?.() });
   nameFit = createNameFit(dom.name);
@@ -220,6 +222,18 @@ function buildDom() {
         return;
       }
       if (!sendKey || !onChoice) running.choiceNavigated = true;
+      // ポスターの棚（layout "posters"）: ←→で送り、Enterで中央の作品に決める。
+      if (running.posterSwipe) {
+        const swipe = running.posterSwipe;
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          e.preventDefault();
+          swipe.move(e.key === "ArrowRight" ? 1 : -1); // 音と題名の札は onMove が更新する
+          swipe.confirm.focus();
+        } else if (e.key === "Enter" && !e.target?.closest?.("button, a[href], input, select, textarea, [contenteditable]")) {
+          e.preventDefault(); swipe.confirm.click();
+        }
+        return;
+      }
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
         const current = choices.indexOf(document.activeElement);
@@ -285,7 +299,7 @@ function setSkip(v) {
 
 let autoTimer = 0;
 const AUTO_BASE_MS = 900, AUTO_PER_CHAR_MS = 34;
-// 会話の操作バーから開いた用語集・設定の表示中だけ自動送りを止める（他の画面のモーダルでは止めない）
+// 会話の操作バーから開いた設定の表示中だけ自動送りを止める（他の画面のモーダルでは止めない）
 let vnModalOpen = 0;
 function kickAuto() {
   clearTimeout(autoTimer);
@@ -330,7 +344,7 @@ function waitSceneAssets(task, owner = running, assets = task.assetsReady || tas
  * @param opts.bg  背景の上書き（res:// パス可）
  * @param opts.unscaledBgWait  背景画像の待ち時間はデバッグの倍速に連動させない
  * @param opts.signal 呼出し元が場面を破棄したとき、読了・末尾報酬なしで閉じる
- * @param opts.portraitCostume この会話の立ち絵だけに使う衣装指定（{ speaker, key }）
+ * @param opts.portraitCostume この会話の立ち絵だけに使う衣装指定（{ speaker, key }。何人かまとめる時は { speakers: [...], key }）
  * @param opts.cancelOnSkip SKIPを中断として扱い、呼出し元で次回の再読を可能にする
  * @param opts.fromLine 主列の開始位置（含む）。既読キーは元の行位置を保つ
  * @param opts.toLine 主列の終了位置（含まない）。分岐は通常どおり再生する
@@ -407,12 +421,15 @@ export function play(idOrDlg, opts = {}) {
     dom.log.classList.remove("show");
     dom.portraits.replaceChildren();
     dom.choices.replaceChildren();
+    dropPosterShelf();
+    setChoicePrompt("");
     dom.text.innerHTML = "";
     dom.next.classList.remove("show");
     dom.inner.replaceChildren();
     dom.inner.hidden = true;
     dom.box.classList.remove("has-inner");
     hideShishaDiagram(); // 前の場面やLOAD前の図解を残さない（#1128）
+    setCinemaScreen(null); // 映画館のスクリーンは、screen 行が来るまで作品の代表の場面を流す（#4484・BGU18）
     dom.name.textContent = "";
     dom.name.classList.remove("show");
     const meta = dlg.metadata || {};
@@ -486,7 +503,8 @@ function lineDisplayName(line, r) {
 /** 再生中の会話で衣装を指定された人物だけ切り替える。 */
 function scenePortraitInfo(speaker, face) {
   const costume = running?.portraitCostume;
-  return portraitInfo(speaker, face, undefined, costume && costume.speaker === speaker ? costume.key : undefined);
+  const dressed = costume && (costume.speaker === speaker || (Array.isArray(costume.speakers) && costume.speakers.includes(speaker)));
+  return portraitInfo(speaker, face, undefined, dressed ? costume.key : undefined);
 }
 
 /** 実際にこの行に出す立ち絵。無言の同席者と話者が別なら両方待つ。 */
@@ -520,6 +538,7 @@ const PREFETCH_AHEAD = 16; // 送りに合わせて、この先の何行ぶん�
 function collectArt(lines, urls) {
   for (const l of lines || []) {
     if (!l.type) for (const url of linePortraits(l)) urls.add(url);
+    if (l.type === "screen" && CINEMA_SCENES.includes(l.scene)) urls.add(cinemaSceneUrl(l.scene));
     if (l.type === "show_cg") {
       if (!l.portrait_only) urls.add(cgUrl(l.cg_id));
       else if (document.documentElement.dataset.vt === "on") urls.add(portraitStillUrl(l.cg_id));
@@ -594,6 +613,8 @@ function finish(cancelled = false) {
   dom.portraits.replaceChildren();
   cutin?.clear();
   hideShishaDiagram(); // 会話終了（SKIP/キャンセル含む）で図解を片付ける（#1128）
+  dropPosterShelf(); // 縦画面の上の絵へ移したポスター棚も残さない
+  setCinemaScreen(null, { redraw: false }); // 紙芝居の場面は会話の中だけ。次に映画館を描く時は代表の場面から
   dom.effect.dataset.effect = "";
   layers.vn.classList.remove("sepia", "flashback");
   // SKIPは会話が終わっても解除しない（場面をまたいで保持する。#3558 項目7・オーナー決定 2026-11-25）
@@ -739,6 +760,8 @@ function next() {
       return;
     }
     if (type === "sfx") { playSe(line.id); continue; }
+    // 映画館の紙芝居（#4484・BGU18）: スクリーンにその場面の絵を映す（"off" で消す）。背景は替えない
+    if (type === "screen") { setCinemaScreen(line.scene || null); continue; }
     // 一服の「間」（KMR11）: 口元から煙を吐き、煙が顔の前に広がるまで短く待ってから次の行へ（晴れると表情が変わっている）。
     // 早送り中は煙も間も出さない
     if (type === "fx" && line.id === "exhale") {
@@ -1321,16 +1344,38 @@ function frame(img, p) {
   const target = (cat ? FRAMING.catTarget : pakki ? FRAMING.pakkiTarget : FRAMING.target) * p.scale;
   const sink = cat ? -FRAMING.catLift : pakki ? FRAMING.pakkiSink : FRAMING.sink;
   const hPct = Math.min(target / p.h, 2.4) * 100;             // 画像の高さ（ステージ高さ比 %）
-  const contentTop = (p.h + (p.topOverhang || 0)) * hPct - sink * 100; // 小物も含む上端。人物の倍率は通常基準。
+  // 頭の上へ出る小物（ひよりの斧など・manifest の topOverhang）の分は空けない。人物の頭で天井を合わせ、小物は上で切れてよい
+  // （2026-12-02 オーナー「余白は含めないカットもしていい」。ひよりだけ頭が約70px低く見えていた・#3759）。
+  const contentTop = p.h * hPct - sink * 100;
   const extra = Math.max(0, contentTop - 97);                // 頭が見切れないように沈める
   img.style.height = `${hPct}%`;
   img.style.bottom = `${-(p.b * hPct + sink * 100 + extra)}%`;
   img.style.setProperty("--ax", `${-(p.ax * 100)}%`);
+  // 同時に出る人の足元の高さをそろえるための記録（shareCeilingSink）。人だけが対象で、パッキー・てつこは独自の置き方のまま
+  portraitFrames.set(img, { base: p.b * hPct + sink * 100, extra, shared: !cat && !pakki });
+  if (img.parentElement) shareCeilingSink(img.parentElement);
+}
+
+/**
+ * 同時に出る人どうしの身長差を、設定の身長に近いまま画面に出す。
+ * 天井で頭が切れないための沈み込み（frame() の extra）は、背の高い人ほど大きい。人ごとに別々に沈めると、
+ * 背の高い人の頭が全員同じ高さに揃って身長差が消える（スミさん182cmとつむぎが並ぶと、つむぎも天井に張り付く高さに見える）。
+ * そこで背の高い人の沈み込みとの差だけ、低い人も下げる（足元の高さが共通になる）。
+ * ただし下げすぎると会話の箱に体が隠れて頭しか見えなくなるので、下げる量は SHARED_SINK_MAX（画面高さの%）まで。
+ * 1人だけのときは今までと同じ。
+ */
+const SHARED_SINK_MAX = 20;
+const portraitFrames = new WeakMap(); // img → { base, extra, shared }（frame() が書く）
+function shareCeilingSink(host) {
+  const shared = [...host.querySelectorAll("img")].map((img) => [img, portraitFrames.get(img)]).filter(([, f]) => f?.shared);
+  const common = Math.max(0, ...shared.map(([, f]) => f.extra));
+  for (const [img, f] of shared) img.style.bottom = `${-(f.base + f.extra + Math.min(common - f.extra, SHARED_SINK_MAX))}%`;
 }
 
 function layoutPortraits() {
   const imgs = [...dom.portraits.querySelectorAll("img")];
   dom.portraits.dataset.count = String(imgs.length);
+  shareCeilingSink(dom.portraits);
   for (const img of imgs) {
     const pos = imgs.length <= 1 ? "center" : img.dataset.slot === "0" ? "left" : "right";
     img.dataset.pos = pos;
@@ -1339,10 +1384,27 @@ function layoutPortraits() {
 
 // ---------------------------------------------------------------- 選択肢
 
+/**
+ * 選択肢の見出し行（#4562 / #4589）: 何に対しての選択かを示す（形は「〇〇について聞かれている」の1行。問いかけや直前台詞の引用は付けない）。
+ * 台詞データの選択ブロックの prompt。折らずに1行のまま出す。
+ * 縦画面は looks/vertical/talk.js が、選んでいる間だけテロップの直前の台詞と名前に替えて出す（画面を上へ押し上げない。直前の台詞は LOG で読める）。
+ * 横画面は .vn-choices[data-prompt]::before（css/vn.css）。::before にするのは、選択肢の数で位置を変える :nth-child の規則を崩さないため。
+ * 選んだ後は .vn-choices ごと隠れるので消さない（次の選択で上書きする）。
+ */
+function setChoicePrompt(text) {
+  const prompt = String(text || "").trim();
+  if (prompt) dom.choices.dataset.prompt = prompt;
+  else delete dom.choices.dataset.prompt;
+  dom.choices.role = prompt ? "group" : null;
+  dom.choices.ariaLabel = prompt || null;
+}
+
 function showChoices(line) {
   const r = running;
   r.waitingChoice = true;
   r.choiceLine = line;
+  dropPosterShelf();
+  if (line.layout === "posters" && line.choices?.length) return showPosterChoices(line);
   // 実回答の記録はpickChoiceのフックへ。占いは対象/期限/台詞照合済みの2択だけ示す。
   const fortuneHint = fortuneChoiceIndex(state, r.id, line, DB.fortuneHints);
   const growthHint = growthChoiceIndex(state, r.currentId || r.id, line, DB.fortuneHints, r.growthScene);
@@ -1379,6 +1441,7 @@ function showChoices(line) {
     return button;
   });
   focused = highlighted = buttons.find((button) => button.getAttribute("aria-disabled") !== "true");
+  setChoicePrompt(hooks.interpolate && line.prompt ? hooks.interpolate(String(line.prompt)) : line.prompt);
   dom.choices.replaceChildren(...buttons);
   dom.choices.classList.add("show");
   r.choiceShownAt = performance.now();
@@ -1393,9 +1456,49 @@ function showChoices(line) {
   kickAuto();
 }
 
+// 縦画面では棚が上の絵へ移る（looks/vertical/talk.js）。決めた・場面が替わったら、どこにあっても外す。
+let liveShelf = null;
+function dropPosterShelf() {
+  liveShelf?.remove();
+  liveShelf = null;
+  if (running) running.posterSwipe = null;
+  dom.choices.classList.remove("posters");
+  layers.vn.classList.remove("posters-choosing");
+}
+
+// 映画館のポスターを横に送って1本選ぶ（core/cinema-discovery.js）。題名とコピーは絵にあるので重ねない。
+function showPosterChoices(line) {
+  const r = running;
+  const swipe = createPosterSwipe({
+    choices: line.choices,
+    onPick: (c) => pickChoice(line, c),
+    onMove: () => {
+      if (running !== r || !r.waitingChoice || r.choiceLine !== line) return;
+      SE.uiCursor?.();
+    },
+  });
+  r.posterSwipe = swipe;
+  liveShelf = swipe.root;
+  dom.choices.replaceChildren(swipe.root, swipe.confirm);
+  dom.choices.classList.add("show", "posters");
+  r.choiceShownAt = performance.now();
+  r.choiceNavigated = false;
+  // 選ぶ間は会話欄と操作札を隠し、ポスターを大きく映す（css/vn/poster-swipe.css）。
+  layers.vn.classList.add("posters-choosing");
+  swipe.confirm.focus();
+  kickAuto();
+}
+
 function autoChoose() {
   const r = running;
   if (!r || !r.waitingChoice) return;
+  if (r.posterSwipe) {
+    const titles = (r.choiceLine?.choices || []).map(c => c.text || "");
+    const idx = vnTest.choose ? vnTest.choose(r.id, titles) : 0;
+    const c = r.choiceLine.choices[Math.max(0, Math.min(titles.length - 1, idx | 0))];
+    if (c) pickChoice(r.choiceLine, c);
+    return;
+  }
   const btns = [...dom.choices.querySelectorAll(".vn-choice")];
   const idx = vnTest.choose ? vnTest.choose(r.id, btns.map((b) => b.textContent)) : 0;
   btns[Math.max(0, Math.min(btns.length - 1, idx | 0))]?.click();
@@ -1408,6 +1511,7 @@ function pickChoice(line, c) {
   if (r.owner !== state) return finish(true);
   SE.uiDecide?.();
   r.waitingChoice = false;
+  if (r.posterSwipe) dropPosterShelf();
   dom.choices.classList.remove("show");
   dom.choices.replaceChildren();
   if (line._romanceTransient) return resumeRomanceHesitation(c.action);
@@ -1440,7 +1544,7 @@ function showRomanceHesitation() {
       { type: "romance_memory" },
       transient({ ...memory.line, ...(memory.portrait ? { portrait: memory.portrait.id, portrait_face: memory.portrait.face } : {}) }),
     ]),
-    transient({ type: "choice", choices: view.choices }),
+    transient({ type: "choice", prompt: view.prompt, choices: view.choices }),
   ];
   next();
 }
@@ -1494,7 +1598,7 @@ function applyChoice(line, c) {
   if (!waitForScene) next();
 }
 
-// ---------------------------------------------------------------- ログ・用語
+// ---------------------------------------------------------------- ログ
 
 function closeLog() {
   dom.log.classList.remove("show");
@@ -1518,17 +1622,6 @@ function openLog() {
   dom.log.classList.add("show");
   dom.log.querySelector(".log-head button")?.focus();
   requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; });
-}
-
-async function openGlossary() {
-  SE.select();
-  clearTimeout(autoTimer);
-  vnModalOpen++;
-  try {
-    await modal({ title: "用語集", body: glossaryPanel(), options: [{ label: "閉じる", value: true, primary: true }], className: "glossary-modal" });
-  } finally { vnModalOpen--; }
-  if (document.activeElement?.closest?.(".vn-controls")) document.activeElement.blur();
-  kickAuto();
 }
 
 async function openSettings() {

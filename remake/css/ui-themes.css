@@ -45,18 +45,18 @@ html[data-ui-theme]:not([data-ui-theme="classic"]) :is(.panel,.modal-box,.ink-pa
   background: var(--panel); border: 1px solid var(--ui-edge); border-image: none;
   border-radius: var(--ui-radius); box-shadow: var(--ui-shadow); backdrop-filter: none;
 }
-html[data-ui-theme]:not([data-ui-theme="classic"]) :is(.btn,.vn-choice,.mi-go,.mi-banner,.spot-pin .sub-label,.dc-row,.st-tab,.shop-tab,.gl-tab,.vn-ctl) {
+html[data-ui-theme]:not([data-ui-theme="classic"]) :is(.btn,.vn-choice,.mi-go,.mi-banner,.spot-pin .sub-label,.dc-row,.st-tab,.shop-tab,.vn-ctl) {
   background: var(--ui-button); border: 1px solid var(--ui-edge); border-image: none;
   border-radius: var(--ui-button-radius); color: var(--text); filter: none; clip-path: none; box-shadow: none;
 }
 /* 占いのヒントは配色テーマより意味色を優先する。 */
 html:root[data-ui-theme] .vn-choice.fortune-hint,
 html:root[data-ui-theme] .vn-choice.fortune-hint:is(:hover,:focus-visible) { color:#ff777f; text-shadow:0 1px 2px #000; }
-html[data-ui-theme]:not([data-ui-theme="classic"]) :is(.btn,.vn-choice,.mi-go,.st-tab,.shop-tab,.gl-tab,.vn-ctl):is(:hover,:focus-visible,.on,.primary) {
+html[data-ui-theme]:not([data-ui-theme="classic"]) :is(.btn,.vn-choice,.mi-go,.st-tab,.shop-tab,.vn-ctl):is(:hover,:focus-visible,.on,.primary) {
   color: var(--gold-hi); background: var(--inner-active); border-color: var(--gold); filter: none;
   box-shadow: inset 0 -2px 0 color-mix(in srgb,var(--gold) 45%,transparent);
 }
-html[data-ui-theme]:not([data-ui-theme="classic"]) :is(.btn,.vn-choice,.mi-go,.st-tab,.shop-tab,.gl-tab,.vn-ctl):focus-visible {
+html[data-ui-theme]:not([data-ui-theme="classic"]) :is(.btn,.vn-choice,.mi-go,.st-tab,.shop-tab,.vn-ctl):focus-visible {
   outline: 2px solid var(--gold-hi); outline-offset: 2px;
 }
 /* VN 操作は文字の下線でキーボード位置を示す。押せる箱の外側に矩形の線を出さない。 */

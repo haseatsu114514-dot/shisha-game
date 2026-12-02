@@ -223,11 +223,11 @@ function assertLayout(m, label, { lines = 2, phone = false } = {}) {
   assert(Math.abs(m.text.lineHeight / m.text.fontSize - 1.7) <= 0.08, `${label}: 行間 ${m.text.lineHeight / m.text.fontSize}`);
   // 操作は帯の名前の行の右端（金の罫線のすぐ上）に並ぶ札。画面の上や人物の顔には掛けない。
   // 押せる大きさは現行（44px・スマホは規格の 72px＝実寸 38px 以上）を下回らない。
-  assert.deepEqual(m.controls.map((c) => c.id), ["vn-auto", "vn-skip", "vn-log", "vn-glossary", "vn-config"]);
+  assert.deepEqual(m.controls.map((c) => c.id), ["vn-log", "vn-auto", "vn-skip", "vn-config"]);
   for (const c of m.controls) {
     assert(c.top >= m.box.top - 0.75 && c.bottom <= m.rule + 0.75 && c.left > 480 && c.right <= 1280 - 166 + 0.75,
       `${label}: 操作は帯の名前の行の右端 ${JSON.stringify(c)} 帯の上端 ${m.box.top}・罫線 ${m.rule}`);
-    assert(c.height >= (phone ? 72 : 44) - 0.5 && c.width >= 64 && c.realHeight >= 38, `${label}: 操作の押せる大きさ ${JSON.stringify(c)}`);
+    assert(c.height >= (phone ? 72 : 44) - 0.5 && c.width >= 100 && c.realHeight >= 38, `${label}: 操作の押せる大きさ ${JSON.stringify(c)}`);
     for (const head of m.heads) assert(!intersects(c, head), `${label}: 操作の札が${head.speaker}の顔に掛からない ${JSON.stringify([c, head])}`);
   }
   assert(Math.abs(m.controls.at(-1).right - (1280 - 166)) < 1.5, `${label}: 札の右端は本文の右端 ${m.controls.at(-1).right}`);
@@ -866,7 +866,7 @@ async function dailyMenu(page, { phone }) {
     const r = node.getBoundingClientRect(), style = getComputedStyle(node);
     return { test: node.dataset.test, real: r.height, frame: style.borderImageSource, face: style.backgroundImage + style.backgroundColor, color: style.color };
   }));
-  assert.deepEqual(system.map((button) => button.test).slice(0, 6), ["menu-save", "menu-load", "menu-config", "menu-glossary", "menu-rules", "menu-title"]);
+  assert.deepEqual(system.map((button) => button.test).slice(0, 5), ["menu-save", "menu-load", "menu-config", "menu-rules", "menu-title"]);
   for (const button of system) assert(button.real >= 38 && noPaperFrame(button.frame) && !/ui\/paper/.test(button.face), `システムのボタン ${JSON.stringify(button)}`);
 
   // 閉じられる。閉じた後に人物の絵（閉じる動きの写しも含む）を残さない。
@@ -1013,15 +1013,7 @@ async function modals(page, { phone }) {
   await closed();
   assert(await page.locator("#screen .map:not(.done)").isVisible(), "やめれば地図のまま");
 
-  // 用語集と大会の規則も同じ面。規則の紙は配られた紙なので、紙の上の字は墨のまま読める。
-  await system("glossary");
-  assertModal(await measureModal(page), "用語集", { phone });
-  const tabs = page.locator("#modal .gl-tab");
-  assert((await tabs.count()) >= 2);
-  await press(page, tabs.nth(1));
-  assert(await tabs.nth(1).evaluate((node) => node.classList.contains("on") && getComputedStyle(node).backgroundImage.includes("linear-gradient")), "用語集の分類が切り替わり、選んだ札が分かる");
-  await press(page, page.locator("#modal .modal-actions button").last());
-  await closed();
+  // 規則の紙は配られた紙なので、紙の上の字は墨のまま読める。
   await system("rules");
   assertModal(await measureModal(page), "大会の規則", { phone });
   const paper = await page.locator("#modal .rule-sheet").evaluate((node) => ({ heading: getComputedStyle(node.querySelector(".rule-article h3")).color, body: getComputedStyle(node.querySelector(".rule-article p")).color }));

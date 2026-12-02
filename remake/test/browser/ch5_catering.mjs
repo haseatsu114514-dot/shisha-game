@@ -66,10 +66,11 @@ async function rewrite(page, change) {
   await reopen(page);
 }
 /** スミさんのトークを開いて、返事を一つ選び、スマホを閉じる。 */
-async function replyToSumi(page, text, note) {
+async function replyToSumi(page, text, note, advice = null) {
   await page.locator(dt("hud-phone")).click();
   await page.locator(dt("lime-chat-sumi")).click();
   await page.getByRole("button", { name: text, exact: true }).click();
+  if (advice) await page.getByRole("button", { name: advice, exact: true }).click();
   await page.locator(".lime-chat .lime-note", { hasText: note }).waitFor();
   await page.locator(dt("phone-next")).click();
   await page.locator(dt("phone-close")).click();
@@ -166,9 +167,10 @@ await suite("ch5-catering", async check => {
     const before = await get(page);
     const { requests } = await model(page);
     const entry = requests.find(r => r.id === offerOf(before).id);
-    await replyToSumi(page, "つむぎに任せます", "つむぎに任せた");
+    await replyToSumi(page, "つむぎに任せます", "つむぎに任せた", "輪の外にいる人にも声をかけてみて");
     let value = await get(page);
     assert.equal(offerOf(value).assigned, "tsumugi");
+    assert.equal(offerOf(value).advice, "quiet");
     assert.equal(offerOf(value).jobDay, 52);
     assert.deepEqual([value.money, value.stamina, value.slot], [before.money, before.stamina, 0]);
     await rewrite(page, "s.day = 52; s.slot = 0; s.flags._morning_52 = true;");
@@ -185,6 +187,7 @@ await suite("ch5-catering", async check => {
     assert.equal(value.kujiTickets, 0);
     assert.equal(offerOf(value), null);
     assert.equal(value.flags._ch5_catering.last.performer, "tsumugi");
+    assert.match(JSON.stringify(value.inbox.find(item => item.id.startsWith("ch5-catering-done:")).msg.messages), /初めてだそうで/);
     assert.equal(await page.evaluate(async () => (await import("./js/daily/tsumugi-schedule.js")).tsumugiAtTonari(window.__remake.state)), true);
     await reopen(page);
     await mapReady(page, { day: 52, slot: 1 });
