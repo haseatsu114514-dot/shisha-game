@@ -264,6 +264,7 @@ function start() {
     for (const toast of document.querySelectorAll("#toasts > .toast")) lines.push(toast.textContent.trim());
     for (const card of document.querySelectorAll("#banners > .gain-card:not(.out, .affinity)")) {
       const part = (selector) => card.querySelector(selector)?.textContent.trim() || "";
+      if (card.matches(".affinity")) { lines.push(card); continue; }
       lines.push([part(".gc-main"), part(".gc-points"), part(".gc-sub")].filter(Boolean).join(" "));
     }
     for (const cut of document.querySelectorAll("#fx > .lvup:not(.out)")) if (cut.dataset.line) lines.push(cut.dataset.line);

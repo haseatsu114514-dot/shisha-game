@@ -569,6 +569,8 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 @media (prefers-reduced-motion: reduce) { .vt-dest-photo { transition: none; } }
 .vt-who { display: flex; align-items: center; gap: calc(1.1 * var(--u)); min-width: 0; font-size: calc(1.72 * var(--u)); font-weight: 700; }
 .vt-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vt-avatars { display: inline-flex; align-items: center; }
+.vt-avatars .vt-ava + .vt-ava { margin-left: calc(-0.5 * var(--u)); }
 .vt-ava { flex: none; width: calc(5 * var(--u)); height: calc(5 * var(--u)); border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #ffffff14; box-shadow: 0 0 0 calc(0.15 * var(--u)) var(--acc), 0 calc(0.4 * var(--u)) var(--u) #000a; }
 .vt-ava img { width: 100%; height: 100%; object-fit: cover; }
 .vt-ava i { font-family: var(--mincho); font-style: normal; font-size: calc(1.9 * var(--u)); color: var(--acc); }
@@ -590,7 +592,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-sheet header button { height: calc(3.3 * var(--u)); padding: 0 calc(1.4 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff38; border-radius: calc(2 * var(--u)); font-family: var(--gothic); font-size: calc(1.22 * var(--u)); font-weight: 700; letter-spacing: 0.06em; }
 .vt-rows { flex: 1; min-height: 0; overflow-y: auto; padding: calc(0.6 * var(--u)) calc(0.8 * var(--u)) var(--u); scrollbar-width: none; }
 .vt-rows::-webkit-scrollbar { display: none; }
-.vt-row { width: 100%; display: grid; grid-template-columns: calc(4.8 * var(--u)) 1fr auto; align-items: center; gap: calc(1.2 * var(--u)); height: calc(6.5 * var(--u)); padding: 0 var(--u); border: calc(0.1 * var(--u)) solid transparent; border-radius: calc(1.4 * var(--u)); text-align: left; }
+.vt-row { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: calc(1.2 * var(--u)); height: calc(6.5 * var(--u)); padding: 0 var(--u); border: calc(0.1 * var(--u)) solid transparent; border-radius: calc(1.4 * var(--u)); text-align: left; }
 .vt-row .vt-ava { width: calc(4.8 * var(--u)); height: calc(4.8 * var(--u)); box-shadow: 0 0 0 calc(0.12 * var(--u)) #ffffff40; }
 .vt-row-main { display: grid; min-width: 0; }
 .vt-row-main b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mincho); font-size: calc(1.86 * var(--u)); letter-spacing: 0.04em; }
@@ -1229,3 +1231,6 @@ body.reduce-shake .vt-ct-flash { display: none; }
 /* 横から縦へ戻した時は、横の #fx に残っている日付の札にも位置を当てる。 */
 :root[data-vt-interlude] #fx > .day-card { left: 8%; right: 6%; bottom: 42%; }
 :root[data-vt-interlude] #fx > .day-card .dc-sub { white-space: normal; flex-wrap: wrap; }
+
+.vt-affinity { display: grid; grid-template-columns: auto 1fr; align-items: center; justify-items: start; column-gap: .7em; }
+.vt-affinity .gc-badge { grid-row: 1 / span 3; width: 2.8em; height: 2.8em; object-fit: contain; }

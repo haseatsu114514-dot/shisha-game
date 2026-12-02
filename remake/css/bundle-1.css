@@ -5801,6 +5801,9 @@ body[data-weather="outdoor"] .map-weather { display: none; }
 .mi-preview.loading { display: grid; place-items: center; font-size: 20px; color: #cdb8e6; background: #171225; }
 
 /* 寝る前の一服（家シーシャ・#638）: 自分の葉を1gずつ、合計12g */
+.home-shisha-setup { display: flex; align-items: center; gap: 1em; padding: 1em; color: #fff3de; border-radius: 10px; background: linear-gradient(90deg, #1e1421ab, #201622ed), url("../img/backgrounds/bg_home_night.webp") center / cover; }
+.home-shisha-setup img { width: 24%; height: clamp(70px, 17vh, 140px); object-fit: contain; }
+.home-shisha-setup p { margin: .5em 0; }
 .home-shisha-dialog .home-mix { display: grid; gap: 8px; max-height: 56vh; overflow-y: auto; padding-right: 4px; }
 .home-shisha-dialog .home-mix-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px 3.2em 44px 3.2em; align-items: center; gap: 8px; }
 .home-shisha-dialog .home-mix-ratio { color: var(--accent); text-align: right; font-variant-numeric: tabular-nums; }

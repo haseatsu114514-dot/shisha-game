@@ -4,7 +4,8 @@ import { gainFlavorExperience, masteryLabel } from "../core/flavor-mastery.js";
 // 一日の終わり（帰宅のあと・就寝の前）に聞く。自分の葉を12g決めたら、あとは短い場面が進む。
 // 自分で葉を選んで味の特徴を覚える。レシピ帳からも作れる。
 // 育つのは配合したフレーバーの熟練度だけ。ステータスは増えず、体力24を使う。
-import { DB } from "../core/data.js";
+import { homeRigFile } from "../core/scene-art.js";
+import { DB, img } from "../core/data.js";
 import { state, save } from "../core/state.js";
 import { growthLesson } from "../core/growth-effects.js";
 import { addStamina, staminaAfter, maxStamina } from "../core/stats.js";
@@ -315,11 +316,16 @@ export async function runHomeShisha({ eve = false } = {}) {
   while (!mix) {
     if (!current()) return false;
     const canRecipe = (DB.recipes || []).some((r) => state.recipes?.[r.id] && recipeMix(r));
+    const rigArt = homeRigFile(rig.id);
     const how = await modal({ title: "寝る前の家シーシャ", className: "home-shisha-dialog",
-      body: `まだ体力に余裕がある。${rig.name}で家シーシャをする？ 自分の葉${HOME_GRAMS}gと体力を使う。使った味の熟練度が育つ。`,
+      body: el("div.home-shisha-setup", [
+        rigArt ? el("img", { src: img("ui/scene_props/" + rigArt), alt: "" }) : null,
+        el("div", [el("b", { text: rig.name }), el("p", { text: "明かりを落として、葉の缶を並べる。今夜はどの香りにしよう。" }),
+          el("small", { text: `葉${HOME_GRAMS}gと体力を使う。使った味の熟練度が育つ。` })]),
+      ]),
       options: [
-        { label: "家シーシャをする（フレーバーを選ぶ）", value: "mix", primary: true, test: "home-shisha-mix" },
-        ...(canRecipe ? [{ label: "家シーシャをする（レシピ帳）", value: "recipe", test: "home-shisha-recipe" }] : []),
+        { label: "葉を選んで作る", value: "mix", primary: true, test: "home-shisha-mix" },
+        ...(canRecipe ? [{ label: "レシピ帳から作る", value: "recipe", test: "home-shisha-recipe" }] : []),
         { label: "今日は寝る", value: null, test: "home-shisha-skip" },
       ] });
     if (!how || !current()) return false;

@@ -1407,13 +1407,8 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
     const senders = [];
     for (const it of [...inbox()].reverse()) if (!senders.includes(accountOf(it))) senders.push(accountOf(it));
     if (tutorial) {
-      ui.chat.append(el("div.lime-tip", [
-        el("b", { text: "LIMEの使い方" }),
-        el("span", { text: "街の人からの連絡や誘いが届く。赤い丸は未読のしるし。トークを開いて、返事が出たら選んで送ろう。" }),
-        el("span", { text: "誘いには、その日のうちなら返事ができる（店への誘いは営業日なら夜まで・昼限定のお出かけは昼まで）。" }),
-      ]));
-    } else {
-      ui.chat.append(el("p.lime-tip", { text: "赤い丸は未読のトーク。相手を選ぶとメッセージが読めて、誘いに返事ができる。" }));
+      ui.chat.append(el("p.lime-tip", { text: "赤い丸は未読。トークを開いて返事を選ぼう。" }));
+      tutorial = false;
     }
     for (const shortcut of shortcuts) ui.chat.append(el("button.lime-chat-row.lime-shortcut", {
       dataset: { test: `lime-shortcut-${shortcut.id}` },

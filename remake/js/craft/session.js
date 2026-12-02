@@ -428,7 +428,7 @@ export async function explainStepOnce(cs, id, panelId = id, { hasRegulation = fa
   const b = bench, owner = state;
   const current = () => bench === b && state === owner && benchRoot(cs) === b?.root && b.panel.dataset.step === panelId;
   if (!current()) return false;
-  if (craftTest.auto || cs.preview || stepIntroOff()) return true;
+  if (craftTest.auto || cs.preview || stepIntroOff() || (cs.mode !== "tutorial" && state.flags._tutorial_done)) return true;
   const seen = state.flags.seenStepIntro ||= {};
   if (seen[id]) return true;
   if (b.pendingIntro?.id === id) return (await b.pendingIntro.promise) && current();

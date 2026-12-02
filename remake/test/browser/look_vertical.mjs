@@ -1400,7 +1400,7 @@ await suite("look_vertical", async (check) => {
       const { runSteamTimer } = await import("./js/craft/timer.js");
       window.timerRun = runSteamTimer(window.vtCraft).then(() => { window.timerDone = true; }, (error) => { window.vtCraftError = String(error.stack || error); });
     });
-    // 初回の説明: タイマーの絵と液晶→分・秒→早見→（温度計はまだ無いので）液晶→スタートを順に明るく抜く
+    // 初回の説明: タイマーの絵と液晶→分・秒→早見→温度計→スタートを順に明るく抜く
     await page.locator(t("vt-craft-tut")).waitFor();
     const timerLive = await page.evaluate(() => document.querySelector("#screen .bench .bench-guide-tip > p").textContent);
     const timerSpots = (thermo) => [
@@ -1410,7 +1410,7 @@ await suite("look_vertical", async (check) => {
       { target: thermo ? t("vt-craft-thermo") : t("vt-timer-lcd"), say: "熱の目安を見て、3〜10分の範囲で時間を決めろ", live: timerLive },
       { target: t("vt-timer-start"), say: "時間を決めたら、スタートだ", last: true },
     ];
-    for (const [i, spot] of timerSpots(false).entries()) {
+    for (const [i, spot] of timerSpots(true).entries()) {
       if (i) await nextSpot(page);
       await expectSpot(page, { index: i + 1, count: 5, ...spot });
     }

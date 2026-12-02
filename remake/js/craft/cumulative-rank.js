@@ -77,14 +77,14 @@ function cumulativeRankParts(cs, flavors, live = null) {
   // 各工程の実績から毎回計算する。描き直しや結果カードで同じ失敗を二度引かない。
   const holes = cs.holeRankTally ?? cs.holes?.tally;
   const loss = {
-    holes: Math.min(4, (holes?.shallow || 0) * .65 + ((holes?.rough || 0) + (holes?.tooClose || 0)) * .35),
+    holes: Math.min(6, (holes?.shallow || 0) * .8 + ((holes?.rough || 0) + (holes?.tooClose || 0)) * .35),
     water: missesWaterLine ? Math.min(4, 1 + (100 - water.score) / 24) : 0,
     heat: coalRankLoss(heat),
-    steam: Math.min(8, (cs.steamLive?.hits ?? cs.steam?.hits ?? 0) * 1.25),
+    steam: Math.min(11, (cs.steamLive?.hits ?? cs.steam?.hits ?? 0) * 1.5),
   };
   for (const key of Object.keys(pulls)) {
     const extra = cs.pullRankLive?.step === key ? cs.pullRankLive.extra : pulls[key]?.extraPulls;
-    loss[key] = Math.min(6, (extra || 0) * 2);
+    loss[key] = Math.min(8, (extra || 0) * 2.5);
   }
   const draw = live?.step === "shisha" ? live.pull : cs.pullDone ? cs.pull : null;
   const drawCount = cs.pullRankLive?.step === "pull" ? cs.pullRankLive.pulls ?? draw?.pulls : draw?.pulls;
