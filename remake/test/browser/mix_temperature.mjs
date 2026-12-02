@@ -98,7 +98,6 @@ await suite("mix-temperature", async check => {
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, "portrait-equipment-comparison.png"), animations: "disabled" });
     await comparison.locator("summary").click();
     await page.locator('[data-test="opt-silicone_bowl"]').click();
-    await page.locator('[data-test="opt-false"]').click();
     const picker = selector("mix-maker");
     await picker.selectOption("fuwari");
     await add("white_gummy_bear").click();
