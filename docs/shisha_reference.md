@@ -189,7 +189,7 @@ git clone https://github.com/haseatsu114514-dot/siryou ../siryou   # ゲーム�
 ### 4.3 生成前に決める8行（1枚ごとに書いて制作記録に残す）
 
 ```
-人物      : （キャラID。正規立ち絵 assets/sprites/characters/<id>/chr_<id>_normal.png を見る・渡す）
+人物      : （キャラID。正規立ち絵 assets/sprites/character_variants/new/<id>/chr_<id>_normal.png を見る・渡す。旧版 assets/sprites/characters/ は渡さない）
 場面      : 準備中（ボウル未装着）／詰める・アルミ／炭を置く／完成・喫煙／携帯 のどれか1つ
 台の型    : 既定は日本のシーシャバーの業務用（ステンレスの細いステム＋幅の広いガラスベース）。彫金の伝統型は指定があるときだけ
 HMD       : 完成・喫煙なら必須。具体的な1モデル（ロータス型／ターキッシュリッド／アマボースト など §4.0.5 の表から）。ボウルとの組み合わせも

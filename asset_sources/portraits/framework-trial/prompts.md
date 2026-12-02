@@ -14,7 +14,7 @@ USER REQUEST (overrides Section 8 composition and Section 21 "profile icon" fram
 Subject: Hajime (はじめ), the 22-year-old male protagonist of a Japanese shisha-bar visual novel. 172 cm, slim ordinary build. A likable, polite, hard-working young man who works at a small local shisha bar. Honest and quietly earnest; not cool-guy, not brooding.
 Expression: calm, slightly shy, gentle closed-mouth half-smile; eyes looking toward the viewer.
 
-Identity to preserve (attach reference image 1: assets/sprites/characters/hajime/chr_hajime_normal.png — identity only, redraw from scratch):
+Identity to preserve (attach reference image 1: assets/sprites/character_variants/new/hajime/chr_hajime_normal.png — identity only, redraw from scratch):
 - Short messy black hair under a black baseball cap (small faint gray smoke-swirl mark on the front panel).
 - Dark gray eyes.
 - Black zip-up hoodie worn open with white drawstrings, black crew-neck T-shirt, thin cord necklace with a small silver cylinder pendant.
@@ -32,7 +32,7 @@ USER REQUEST (overrides Section 8 composition and Section 21 "profile icon" fram
 Subject: Minto (みんと), the solo owner-and-only-cast of a small concept café "Peppermint" in a Japanese shisha-bar visual novel. 156 cm. Really 29 but insists she is 20. Playful little-devil host persona with an adult's calm and calculation underneath.
 Expression: teasing confident smile, one eye slightly narrowed as if about to wink, a hint of a small fang.
 
-Identity to preserve (attach reference image 1: assets/sprites/characters/minto/chr_minto_normal.png — identity only, redraw from scratch):
+Identity to preserve (attach reference image 1: assets/sprites/character_variants/new/minto/chr_minto_normal.png — identity only, redraw from scratch):
 - Very long straight black hair with blunt bangs; green eyes.
 - Small black devil horns and small black bat wings on the head.
 - Black off-shoulder mini dress with neon-green frill trims, a large light-green bow with a heart buckle on the chest, puffed short sleeves with green frills.
@@ -47,7 +47,7 @@ No text, logos, watermark, frame, UI.
 
 USER REQUEST (use the framework as written, Section 8 square profile icon):
 
-Subject: Hajime (はじめ), 22-year-old male shisha-bar staff, protagonist of a Japanese visual novel. Same identity as the attached reference (assets/sprites/characters/hajime/chr_hajime_normal.png): short messy black hair, black baseball cap with a faint gray smoke-swirl mark, dark gray eyes, open black hoodie with white drawstrings over a black T-shirt, thin cord necklace with a small silver cylinder pendant.
+Subject: Hajime (はじめ), 22-year-old male shisha-bar staff, protagonist of a Japanese visual novel. Same identity as the attached reference (assets/sprites/character_variants/new/hajime/chr_hajime_normal.png): short messy black hair, black baseball cap with a faint gray smoke-swirl mark, dark gray eyes, open black hoodie with white drawstrings over a black T-shirt, thin cord necklace with a small silver cylinder pendant.
 Expression: small honest smile, slightly surprised and pleased, as if a regular customer just praised his shisha.
 Optional touch: a single soft wisp of pale smoke drifting past one shoulder (one simple shape, no particles, no glow). No shisha pipe in frame.
 Composition: square 1:1, head-and-upper-body, readable at 64 px and as a circular crop.
@@ -68,3 +68,4 @@ No text, logos, watermark, frame, UI.
 
 - `prompts_ch1.md` の6本（スミさん・なる・アダム・ひより・サメちゃん・凛想）を同じ経路・設定（1024x1536、quality high、参照は現行の通常立ち絵1枚）で生成した。はじめ・みんとは上の1・2を使う。
 - `preview_ch1.png`：第1章の8人を同じ高さに並べた比較用。全員が画像の高さいっぱいに描かれているので、並びの身長差は設定どおりではない（ゲームでは `spriteScale` で決まる）。
+- 訂正（同日）: 最初の生成は参照に旧版 `assets/sprites/characters/` を渡していた。なる・アダムは衣装が新バージョンと違ったので、新バージョン（`character_variants/new/`）を参照に作り直した。ほかの6人は新旧で衣装がほぼ同じなので、旧版を参照にした生成のまま。
