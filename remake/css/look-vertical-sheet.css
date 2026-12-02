@@ -486,10 +486,14 @@
   font-variant-numeric: tabular-nums;
 }
 .vt-sheet-pane .s-shop-summary > :nth-child(2) { color: var(--r-text); font-size: calc(1.8 * var(--u)); font-weight: 800; }
+/* 合計と購入後の金額は数字の途中で折り返さず（シート全体の overflow-wrap: anywhere を外す）、その幅を先に取る。
+   折るのは「購入後」と金額の間だけ。長い決定ボタン（店の経費で受け取る）は文節で2行に折る */
 .vt-sheet-pane[data-kind="shop"] > .rs-foot:has(> .s-shop-summary:enabled) {
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(min-content, 1fr) auto;
   gap: calc(.75 * var(--u));
 }
+.vt-sheet-pane .s-shop-summary > * { overflow-wrap: normal; word-break: keep-all; }
+.vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-foot > .s-shop-checkout { word-break: auto-phrase; text-wrap: balance; }
 .vt-sheet-pane .s-shop-summary > :last-child { flex-basis: 100%; color: var(--r-dim); }
 .vt-sheet-pane[data-kind="shop"] > .rs-foot:has(> .s-shop-summary:disabled) {
   padding-block: calc(.35 * var(--u));
