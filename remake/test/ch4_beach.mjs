@@ -180,6 +180,12 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
   // 縦の絵だけ（portrait_only）で、縦の画面で出るよう stills.js に載っていて、絵がある。凛想は濡れたタオルの絵（cg_rio_lover_wet）も残す。
   const { PORTRAIT_STILLS } = await import("../js/looks/vertical/stills.js");
   const { existsSync } = await import("node:fs");
+  const { execFileSync } = await import("node:child_process");
+  // quick CI は画像を sparse-checkout しないため、作業ツリーに無ければ git の索引で存在を確かめる（lover_dates.mjs と同じ）。
+  const assetExists = rel => {
+    if (existsSync(new URL(`../../${rel}`, import.meta.url))) return true;
+    try { execFileSync("git", ["ls-files", "--error-unmatch", rel], { cwd: new URL("../../", import.meta.url), stdio: "ignore" }); return true; } catch { return false; }
+  };
   const loverStills = {
     tsumugi: "cg_ch4_beach_lover_tsumugi", minto: "cg_ch4_beach_lover_minto", rio: "cg_ch4_beach_lover_rio", ageha: "cg_ch4_beach_lover_ageha",
     mashiro: "cg_ch4_beach_lover_mashiro", samechan: "cg_ch4_beach_lover_samechan", hiyori: "cg_ch4_beach_lover_hiyori", noor: "cg_ch4_beach_lover_noor",
@@ -197,7 +203,7 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
     // 絵の所で明日の大会へ気持ちが向く（きゅん → 大会がんばる）
     assert(lines.slice(at, hide).some(line => line.speaker && /明日|勝っ|大会|本番/.test(line.text)), `${id}: turns to tomorrow's tournament over the still`);
     assert(PORTRAIT_STILLS.has(cg), `${cg}: shown in the vertical look`);
-    assert(existsSync(new URL(`../img/cgs/portrait/${cg}.webp`, import.meta.url)), `${cg}: picture exists`);
+    assert(assetExists(`remake/img/cgs/portrait/${cg}.webp`), `${cg}: picture exists`);
   }
   assert(PORTRAIT_STILLS.has("cg_rio_lover_wet"), "Rio's wet-towel still shows in the vertical look too");
   assert.equal(new Set(Object.values(loverStills)).size, 8, "eight different pictures");
