@@ -81,6 +81,51 @@ await suite("loading-gate", async check => {
     await page.keyboard.press('Enter');
     await page.locator('.loading-gate').waitFor({ state: 'detached' });
   });
+  // 2026-12-01 オーナー「ロード完了したらちょっとした効果音流したい」「完了した後に数十秒あまりにも次へみたいなのタップしないと
+  // 矢印とかとボタン押してねってアナウンス出るようにしたい」: 準備完了で音を1回鳴らし、押されないまま時間がたつと「進む」の札の真上に
+  // 矢印と案内を出す（既定は20秒。ここでは idleHintMs で短くする）。並びは動かさず、案内は触れても素通しで、押せば進む。
+  for (const [label, viewport] of [["idle-nudge-landscape", { width: 1280, height: 720 }], ["idle-nudge-portrait", { width: 390, height: 844 }]]) {
+    await check(label, async page => {
+      await page.evaluate(async () => {
+        const { withLoading } = await import('./js/core/loading.js');
+        const { SE } = await import('./js/core/audio.js');
+        window.readySounds = 0;
+        SE.loadingReady = () => { window.readySounds++; };
+        const host = document.querySelector('#loading-demo');
+        const src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="30" height="20"/>';
+        const comics = [{ id: 'idle-nudge', title: 'idle-nudge', minChapter: 1, panels: [{ src, alt: 'one' }, { src, alt: 'two' }] }];
+        window.idleRun = withLoading(() => new Promise(resolve => setTimeout(resolve, 200)), { host, delayMs: 0, comics, idleHintMs: 900 });
+      });
+      await page.locator('.loading-gate.is-ready').waitFor();
+      const rect = node => { const r = node.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, cx: r.left + r.width / 2 }; };
+      const before = await page.locator('.loading-proceed').evaluate(rect);
+      assert.equal(await page.locator('.loading-nudge').count(), 0, 'No nudge right after the ready look');
+      await page.waitForFunction(() => window.readySounds === 1);
+      await page.locator('.loading-gate.is-idle .loading-nudge').waitFor();
+      await page.waitForTimeout(700); // 出る動き（0.5秒）とバー・「準備完了」が消える動き（0.3秒）のあと
+      const shown = await page.evaluate(() => {
+        const box = node => { const r = node.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, cx: r.left + r.width / 2 }; };
+        const nudge = document.querySelector('.loading-nudge'), proceed = document.querySelector('.loading-proceed');
+        return { text: nudge.querySelector('.loading-nudge-text').textContent, arrow: !!nudge.querySelector('svg.loading-nudge-arrow'),
+          role: nudge.getAttribute('role'), events: getComputedStyle(nudge).pointerEvents, nudge: box(nudge), proceed: box(proceed),
+          status: getComputedStyle(document.querySelector('.loading-status')).opacity, gauge: getComputedStyle(document.querySelector('.loading-gauge')).opacity };
+      });
+      assert.equal(shown.text, 'ボタンを押して進んでね');
+      assert.equal(shown.arrow, true, 'A downward arrow points at the button');
+      assert.equal(shown.role, 'status');
+      assert.equal(shown.events, 'none', 'The nudge never takes a tap away from the gate');
+      assert(Math.abs(shown.nudge.cx - shown.proceed.cx) <= 2, `Centred on the button ${JSON.stringify(shown)}`);
+      assert(shown.nudge.bottom <= shown.proceed.top + 1 && shown.proceed.top - shown.nudge.bottom <= 24, `Right above the button ${JSON.stringify(shown)}`);
+      assert.deepEqual([shown.status, shown.gauge], ['0', '0'], 'The bar and the ready word give their place to the nudge');
+      assert.deepEqual(shown.proceed, before, 'The button does not move');
+      assert.equal(await page.evaluate(() => window.readySounds), 1, 'The ready sound plays once');
+      await page.screenshot({ path: path.resolve(`.codex/artifacts/remake-browser/loading-${label}.png`) });
+      const text = await page.locator('.loading-nudge-text').boundingBox();
+      await page.mouse.click(text.x + text.width / 2, text.y + text.height / 2);
+      await page.locator('.loading-gate').waitFor({ state: 'detached' });
+      await page.evaluate(() => window.idleRun);
+    }, { viewport });
+  }
   await check("late-art-keeps-layout-and-reading-guard", async page => {
     // The sheet's space is reserved while the art decodes, so the logo and gauge do not jump when it
     // arrives; and taps made before the ready look appears (left over from the previous screen, or
