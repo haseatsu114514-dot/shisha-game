@@ -111,6 +111,18 @@
       <div class="style-options" id="styles"></div>
     </fieldset>
     <p class="sub">基準を全場面に適用し、場面ごとに別の案も選べます。</p>
+    <details id="codex-review">
+      <summary>Codexの暫定選別 · 投稿B／観察A／応募B／黒板B</summary>
+      <p class="sub">全体は、アトリエの元絵に近いB案。観察スケッチは、実物の形と鉛筆の線が読みやすいA案を選びました。</p>
+      <ul>
+        <li>投稿B。苔の羽と森のある角に、応募作と同じ色のにじみが見える。小さい猫の葉耳は拡大で確認する。</li>
+        <li>観察A。グラスの輪郭、窓の光、二人の手が余白の中で読み分けやすい。</li>
+        <li>応募B。葉耳・煙の尾、tonariの窓、はじめの背中が一枚で読める。店名と絵の中の手元は仕上げで足す。</li>
+        <li>黒板B。眠る猫と葉耳が縦画面で見つけやすい。文字を入れるときに煙の尾をおすすめの三行へ絡める。</li>
+      </ul>
+      <button type="button" id="apply-codex-review">この暫定案を選択に反映</button>
+      <span id="codex-review-status" role="status"></span>
+    </details>
     <details id="references">
       <summary>作風の参照絵</summary>
       <div id="artist-reference" class="reference-grid"></div>
@@ -368,6 +380,12 @@
       });
     }
   }
+  document.querySelector("#apply-codex-review").addEventListener("click", () => {
+    decisions.base = "B";
+    decisions.byScene = {notes: "A"};
+    update();
+    document.querySelector("#codex-review-status").textContent = "暫定案を反映しました";
+  });
   document.querySelector("#copy").addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(result.value);
