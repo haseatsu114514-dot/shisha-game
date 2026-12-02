@@ -68,6 +68,8 @@ await suite("ch5-noor-calls", async check => {
     const afterCall = await get(page);
     const callLog = await logText(page);
     assert(callLog.includes(MORNING), "日本の昼の休みに、ドバイの朝のテレビ電話を読む");
+    const seenCgs = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_gallery") || "[]"));
+    assert(seenCgs.includes("cg_ch5_noor_dawn"), "朝食のスチルを出し、ギャラリーに記録する");
     assert.deepEqual(afterCall.flags._ch5_noor_calls, { ch5_noor_call_morning: 51 }, "読んだ日を記録する");
     assert.equal(restTurns(afterCall), restTurns(before), "休む場面の巡回は進めない");
     assert(afterCall.stamina > before.stamina, "休んだ体力は戻る");

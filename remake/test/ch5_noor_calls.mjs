@@ -72,6 +72,7 @@ assert.deepEqual([...scenes.keys()].sort(), [...M.NOOR_CALL_IDS].sort(), "台本
 // 表情は立ち絵の目録（quick の CI は assets/ を取得しないので、remake/data/manifest.json を見る）
 const portraits = readJson("remake/data/manifest.json").portraits;
 const allowed = { noor: new Set(portraits.noor.faces), hajime: new Set(portraits.hajime.faces) };
+const cgs = readJson("remake/data/manifest.json").cgs;
 for (const { scene: id, night } of M.NOOR_CALLS) {
   const scene = scenes.get(id);
   assert.equal(scene.metadata?.bg, "res://assets/backgrounds/bg_home.png", `${id}: はじめの家の背景（昼夜差分は bgUrl）`);
@@ -84,11 +85,19 @@ for (const { scene: id, night } of M.NOOR_CALLS) {
     assert(!/大会|勝負|博士|審査|優勝|味覚|夜の線|キス|札/.test(line.text), `${id}: 勝負・大会・味覚・節目の場面に触れない: ${line.text}`);
     assert(!/ヌールちゃん|ヌール[^さ]/.test(line.text.replace(/ヌールさん/g, "")), `${id}: はじめは「ヌールさん」と呼ぶ`);
   }
-  assert(!scene.lines.some(line => line.type && !["sfx"].includes(line.type)), `${id}: 報酬・選択・フラグを持たない`);
+  assert(!scene.lines.some(line => line.type && !["sfx", "show_cg", "hide_cg"].includes(line.type)), `${id}: 報酬・選択・フラグを持たない`);
+  // スチルは目録にあるものだけ。出したら同じ場面の中で閉じる
+  let still = null;
+  for (const line of scene.lines) {
+    if (line.type === "show_cg") { assert.equal(still, null, `${id}: スチルを重ねない`); assert(cgs.includes(`${line.cg_id}.png`), `${id}: ${line.cg_id} が目録にある`); still = line.cg_id; }
+    if (line.type === "hide_cg") { assert(still, `${id}: 出していないスチルを閉じない`); still = null; }
+  }
+  assert.equal(still, null, `${id}: スチルを閉じて終わる`);
   const narration = lines.filter(line => !line.speaker).map(line => line.text).join("");
   assert(narration.includes(night ? "夜" : "昼"), `${id}: はじめの時間帯（${night ? "夜" : "昼"}）を地の文で示す`);
 }
-assert(scenes.get("ch5_noor_call_morning").lines.some(line => /朝の八時/.test(line.text || "")), "日本の昼はドバイの朝（五時間遅い）");
+assert(scenes.get("ch5_noor_call_morning").lines.some(line => /朝の七時/.test(line.text || "")), "日本の昼はドバイの朝（五時間遅い）");
+assert(scenes.get("ch5_noor_call_morning").lines.some(line => line.cg_id === "cg_ch5_noor_dawn"), "朝の電話で朝食のスチル（#4659 で描いたもの）");
 assert(scenes.get("ch5_noor_call_dusk").lines.some(line => /夕日/.test(line.text || "")), "日本の夜はドバイの夕方");
 
 // ---- 差し込み口 ----
