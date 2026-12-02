@@ -186,7 +186,7 @@ export function createCraftScene(frame) {
   const result = el("div.vtc-result", { hidden: true, role: "dialog", "aria-label": "工程の結果", dataset: { test: "vt-craft-result" } }, [
     el("div.vtc-result-card", [el("div.vtc-result-head", [resultMark, resultTitle]), resultLines, resultNext]),
   ]);
-  // 始まりの 3・2・1・GO!（本編の .countdown）を絵の真ん中に写す
+  // 始まりの 3・2・1・GO!（本編の .countdown）を工程別の空き領域に写す
   const count = el("b.vtc-count", { hidden: true, "aria-live": "assertive", dataset: { test: "vt-craft-count" } });
   const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, rank, thermo.root, count, body, result, spotlight.root]);
 
