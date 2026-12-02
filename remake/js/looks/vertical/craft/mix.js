@@ -1,6 +1,6 @@
 // 本編の在庫と計量ボタンを、縦試作のジャンル別の棚に並べる。
 import { el } from "../../../core/util.js";
-import { setText } from "../../../core/dom-write.js";
+import { setText, setFlag } from "../../../core/dom-write.js";
 import { DB } from "../../../core/data.js";
 import { FLAVORS } from "../../../daily/tonari-floor-data.js";
 import { GENRES } from "./art.js";
@@ -40,11 +40,12 @@ export const mixView = {
     const grams = el("b.vtc-scale-digits", { text: "0.0g" });
     const pic = el("div.vtc-scale", [image("vtc-scale-base", "ui-scale"), ...layers, grams]);
     const shelf = el("div.vtc-leaves"), genres = el("div.vtc-genres");
+    const shelfHead = el("div", [genres]);
     const selected = el("div.vtc-mix-selected");
     const ok = el("button.vtc-mix-ok", { type: "button", text: "決定", disabled: true, dataset: { test: "vt-mix-ok" } });
     const tools = el("div.vtc-mix-tools", { hidden: true });
-    const ctrl = el("div.vtc-mix-controls", [genres, shelf, el("div.vtc-mix-footer", [tools, selected, ok])]);
-    let panel, selection, rows = [], chosen, sort;
+    const ctrl = el("div.vtc-mix-controls", [shelfHead, shelf, el("div.vtc-mix-footer", [tools, selected, ok])]);
+    let panel, selection, rows = [], chosen, sort, sourceMaker, maker;
     const extras = [], holds = [];
     const available = source => source?.isConnected && !source.disabled && !source.closest("[inert]");
     function proxy(source, repeat = false) {
@@ -89,13 +90,28 @@ export const mixView = {
     ok.onclick = () => { const source = panel?.querySelector('[data-test="mix-ok"]'); if (available(source)) relay(source); };
     return { pic, ctrl, spots: { shelf, selected, ok },
       leave() { holds.forEach(h => h.end()); },
-      coach: bench => bench.querySelector(".bench-hint")?.textContent || "",
+      coach(bench) {
+        const plan = panel?.querySelector('[data-test="mix-heat-plan"]')?.textContent;
+        const regulation = panel?.querySelector(".reg-line:not(.ok)")?.textContent;
+        return plan ? [regulation, plan].filter(Boolean).join("。") : bench.querySelector(".bench-hint")?.textContent || "";
+      },
       thermo: () => ({ node: panel?.querySelector(".mix-temperature-preview .thermo"), mode: "bands" }),
       sync(next) {
         panel = next;
         const live = panel.querySelector(".mix");
         if (!live) return;
         if (!rows.length) {
+          sourceMaker = live.querySelector('[data-test="mix-maker"]');
+          if (sourceMaker) {
+            const picker = sourceMaker.parentElement.cloneNode(true);
+            maker = picker.querySelector("select");
+            maker.dataset.test = "vt-mix-maker";
+            maker.addEventListener("change", () => {
+              sourceMaker.value = maker.value;
+              sourceMaker.dispatchEvent(new Event("change", { bubbles: true }));
+            });
+            shelfHead.prepend(picker);
+          }
           const option = source => {
             const button = proxy(source);
             extras.push({ source, button });
@@ -126,7 +142,7 @@ export const mixView = {
             if (note) info.append(el("small", { text: note.textContent }));
             const [minusSource, plusSource] = row.querySelectorAll(".fr-btn");
             const minus = proxy(minusSource, true), plus = proxy(plusSource, true);
-            const item = { id, families, tile, info, minus, plus, badge, amount: el("b"), liveAmount: row.querySelector(".fr-g") };
+            const item = { id, families, tile, info, minus, plus, badge, row, amount: el("b"), liveAmount: row.querySelector(".fr-g") };
             tile.onclick = () => {
               select(item);
               // 下の＋の長押し状態には触れず、本編の計量を1回だけ呼ぶ。
@@ -144,6 +160,11 @@ export const mixView = {
           shelfState.set(live, selection);
           if (rows.length) select(rows.find(item => item.id === selection.flavor) || rows[0]);
           sortBy(selection.genre || null);
+        }
+        if (maker) {
+          if (maker.value !== sourceMaker.value) maker.value = sourceMaker.value;
+          for (const item of rows) setFlag(item.tile, "hidden", item.row.hidden);
+          if (chosen?.row.hidden) select(rows.find(item => !item.row.hidden));
         }
         let red = 0;
         for (const item of rows) {

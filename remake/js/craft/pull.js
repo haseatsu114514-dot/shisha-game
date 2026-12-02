@@ -23,7 +23,7 @@ import { gradeOf, autoSkill, skill, resultCard, keys } from "./common.js";
 import { HEAT_GRADES } from "./heat.js";
 import { replacementCoals } from "./heat_logic.js";
 
-import { craftConditions, heatDelta, pullResult, isIdealTemperature, isRainbowTemperature, temperatureBands, visualTemperature, temperatureAfterSteam, pullFocusFromSteam, steamFocusNote, isBurnt, isColdOut, DANGER_TEMP, BURST_TEMP, COLD_OUT } from "./conditions.js";
+import { craftConditions, heatDelta, careCoolingRate, pullResult, isIdealTemperature, isRainbowTemperature, temperatureBands, visualTemperature, temperatureAfterSteam, pullFocusFromSteam, steamFocusNote, isBurnt, isColdOut, DANGER_TEMP, BURST_TEMP, COLD_OUT } from "./conditions.js";
 import { buildThermometer } from "./thermometer.js";
 import { attackGuide, attackRange, inAttackRange, attackScore, ATTACK_BAND } from "./attack-band.js";
 import { renewalCraft } from "../core/craft-version.js";
@@ -33,7 +33,7 @@ import { impact, exhale, smokeRing } from "./fx.js";
 import { mixColor, PULL_DIAL_CELLS, CARE_PULL_DIAL_CELLS, pullHeatGradient, pullRainbowGradient, pullRainbowStars, pullPlatinumSectors } from "./art.js";
 import { ensureFlavorLife, applyLeafDamage, leafDamagePerPull, leafDamageRatio, leafStopDrift } from "./flavor-life.js";
 import { coalCount } from "./coals.js";
-import { makerMixProfile, nearRainbowSide } from "./temperature-model.js";
+import { makerMixProfile, nearRainbowSide, handlingFactor } from "./temperature-model.js";
 import { actualExpressionCard } from "./flavor-guide.js";
 import { createCraftClock } from "./clock.js";
 import { effectVisible, effectBadge, effectLine, effectTier } from "./effect-visual.js";
@@ -122,7 +122,7 @@ export function careStartTemp(cs) {
   const center = temperatureBands(cs).center;
   const previous = Number.isFinite(cs.care?.temp) ? cs.care.temp : Number.isFinite(cs.pull?.temp) ? cs.pull.temp
     : Number.isFinite(cs.practiceSource?.temperature) ? cs.practiceSource.temperature : center;
-  return cs.careRound ? Math.max(.14, previous - .075) : Number.isFinite(cs.pull?.temp) ? cs.pull.temp : center;
+  return cs.careRound ? Math.max(.14, previous - .075 * careCoolingRate(cs)) : Number.isFinite(cs.pull?.temp) ? cs.pull.temp : center;
 }
 
 const MODES = {
@@ -257,8 +257,9 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   let coreTemp = mode.start(cs);
   const initialTemp = coreTemp;
   let carePullHeat = 0;
+  const upResponse = heatDelta(cs, 1, { tasting: mode.drift }), downResponse = -heatDelta(cs, -1, { tasting: mode.drift });
   const pullHeat = delta => {
-    const heat = heatDelta(cs, delta);
+    const heat = delta * (delta > 0 ? upResponse : downResponse);
     return mode.drift && heat > 0 ? Math.min(heat, Math.max(0, CARE_PULL_HEAT_LIMIT - carePullHeat)) : heat;
   };
   let T = coreTemp;
@@ -268,10 +269,11 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   let pulls = 0, justs = 0, criticals = 0, smokeRings = 0, failed = null, coals = null;
   // 熱管理だけ: 炭が燃え進んで熱が落ちる速さと、洞察で小さくなる揺らぎ
   const clarity = mode.drift ? skill.clarity(cs) : 1;
-  const baseCool = mode.drift ? rand(0.008, 0.011) * assistEffect(cs).cool : 0;
+  const baseCool = mode.drift ? rand(0.008, 0.011) * assistEffect(cs).cool * careCoolingRate(cs) : 0;
   let coolRate = 0, elapsed = 0;
   const wobblePhase = rand(0, 6.28);
-  const wobble = () => (mode.drift ? 0.014 * (1 - 0.7 * clarity) * Math.sin(elapsed * 1.7 + wobblePhase) : 0);
+  const wobbleSize = mode.drift ? .014 * (1 - .7 * clarity) * handlingFactor(cs, "wobbleRate") : 0;
+  const wobble = () => wobbleSize * Math.sin(elapsed * 1.7 + wobblePhase);
 
   // ---- 画面
   const thermometer = buildThermometer({ cs, finishGuide: mode.store === "pull", attackGuide: attacking, coldLimit: mode.drift ? COLD_OUT : null, height: 360, width: 64 });
@@ -903,7 +905,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const options = Array.from({ length: coalCount(cs) + 1 }, (_, i) => i);
     // 置き方は先に選んでおき、個数のボタンで決める。既定は標準なので、個数を押すだけでも進める。
     let place = "std";
-    const swapHeat = (n, id = place) => COAL_HEAT[n] * coalPlace(id).heat;
+    const placementRate = handlingFactor(cs, "placementRate");
+    const swapHeat = (n, id = place) => COAL_HEAT[n] * (1 + (coalPlace(id).heat - 1) * placementRate);
     // 焼いた記録がない台は標準の焼き炭。火の番はチュートリアル以外で焼け具合を1段よくする。
     const fireKeeper = !!cs.heat?.picks?.length && !tutorial && growthSkill(state, "K11");
     const replacements = options.map(n => replacementCoals(cs.heat?.picks, n, { fireKeeper }));
@@ -981,11 +984,14 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     cs.careCoals = { count: coals, picks, place: placed.id };
     choice.replaceChildren(el("p.care-coals-lead", { text: `消耗した炭と入れ替えて、${{ outer: "外寄りに置いた。熱がじんわり戻ってくる", std: "いつもの位置に置いた。温度が戻ってくる", inner: "内寄りに寄せた。熱がぐっと戻ってくる" }[placed.id]}` }));
     SE.coalPlace();
-    const from = coreTemp, add = addedHeat(coals), started = gameClock.now(), dur = autoSkill() ? 200 : 1400;
+    const from = coreTemp, add = addedHeat(coals), started = gameClock.now();
+    const exchangeTime = handlingFactor(cs, "exchangeTime");
+    const dur = (autoSkill() ? 200 : 1400) * exchangeTime;
     for (;;) {
       if(state!==owner||!play.isConnected){abandoned=true;break;}
       const k = Math.min(1, (gameClock.now() - started) / dur);
-      coreTemp = clamp(from + add * (1 - (1 - k) ** 2), 0, 1); T = coreTemp;
+      const progress = exchangeTime > 1 ? k * k : 1 - (1 - k) ** 2;
+      coreTemp = clamp(from + add * progress, 0, 1); T = coreTemp;
       render();
       if (isBurnt(T)) { fail("burnt"); break; }
       if (k >= 1) break;
@@ -1103,9 +1109,12 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   }
 
   let { inZone, optimal, attackBand, attack, score } = evaluatePull();
-  const tasteCard = blindBtn&&cs.blindService?"白紙の味カードで提供した。味の名前は伏せ、尋ねられたら答える":actualExpressionCard(cs, T);
   cs[mode.store] = { score, grade: gradeOf(score), temp: T, startTemp: initialTemp, pulls, extraPulls: Math.max(0, pulls - safeLimit), justs, criticals, smokeRings, coals, inZone, optimal, over: T > ideal[1], under: T < ideal[0], ...(attackBand ? { attack } : {}) };
-  if (!mode.drift) cs.pull.rankBonus = rankBonus;
+  if (!mode.drift) {
+    cs.pull.rankBonus = rankBonus;
+    cs.pull.optimalWidth = bands.optimal[1] - bands.optimal[0];
+  }
+  const tasteCard = blindBtn&&cs.blindService?"白紙の味カードで提供した。味の名前は伏せ、尋ねられたら答える":actualExpressionCard(cs, T);
   delete cs.pullRankLive;
   const attackLine = attack
     ? `攻めの帯で${mode.store === "pull" ? "出した" : "整え終えた"}！ 審査員が身を乗り出した（この回の審査 +${ATTACK_BAND.bonus}）` : null;

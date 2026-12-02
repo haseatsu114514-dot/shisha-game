@@ -1,7 +1,7 @@
 // 全工程で共有するゲーム内の実効温度帯。位置と許容幅を独立に計算する。
 import { DB } from "../core/data.js";
 import { leafDamageRatio, LEAF_DAMAGE } from "./flavor-life.js";
-import { coalWarmth } from "./coals.js";
+import { coalCount, coalWarmth } from "./coals.js";
 
 // 基準帯は互換用の読み取り専用定数。一台の配合で上書きしない。
 /** 本番の適温帯と採点の最適温帯にかかる幅の倍率。IDEAL・OPTIMAL は温度計を写すための基準。 */
@@ -15,6 +15,17 @@ export const BURST_TEMP = 1;
 export const COLD_OUT = 0.06;
 
 const mixEntries = mix => Object.entries(mix ?? {}).filter(([, g]) => Number.isFinite(g) && g > 0);
+
+// 道具を持ち込む制作。店番・固定教材の熱の進み方はそれぞれの遊びに任せる。
+export const usesCraftEquipment = cs => ["tournament", "rehearsal", "practice"].includes(cs?.mode);
+
+export const heatPreference = t => Number.isFinite(t) && t > 0 && t <= .95 ? "低温" : t >= 1.15 ? "高温" : "中温";
+
+function isDelicateAmericanLeaf(id, catalog) {
+  const leaf = catalog?.[id];
+  return heatPreference(leaf?.heat_tolerance) === "低温"
+    && ["forcefect", "fuwari"].includes(makerOfFlavor(id, catalog));
+}
 
 /** 正の有限なgを正規化。極端なgでも総量・積をオーバーフローさせない。 */
 function weightedMix(entries) {
@@ -57,7 +68,9 @@ export function temperatureBands(cs, flavorById = DB.flavorById) {
   const cached = bandCache.get(cs);
   // 実温度は帯との比較に使う。帯の境界は傷み・配合・機材・モードで決まる。
   if (cached && cached.damage === damage && cached.mode === mode && cached.bowl === bowl
-    && cached.hms === hms && cached.charcoal === charcoal && sameBandMix(mix, cached.inputs, flavorById)) return cached.bands;
+    && cached.hms === hms && cached.charcoal === charcoal && cached.coals.length === coalCount(cs)
+    && cached.coals.every((id, i) => id === cs.coalTypes?.[i])
+    && sameBandMix(mix, cached.inputs, flavorById)) return cached.bands;
 
   const mixGrams = mixEntries(mix);
   const bands = computeBands(cs, weightedMix(mixGrams), damage, flavorById);
@@ -66,7 +79,8 @@ export function temperatureBands(cs, flavorById = DB.flavorById) {
       const flavor = flavorById?.[id];
       return { id, grams, tolerance: flavor?.heat_tolerance, maker: flavor?.maker, quality: flavor?.thermal_expression?.quality };
     });
-    bandCache.set(cs, { damage, mode, bowl, hms, charcoal, inputs, bands });
+    const coals = Array.from({ length: coalCount(cs) }, (_, i) => cs.coalTypes?.[i]);
+    bandCache.set(cs, { damage, mode, bowl, hms, charcoal, coals, inputs, bands });
   }
   return bands;
 }
@@ -81,10 +95,11 @@ function computeBands(cs, entries, damage, flavorById) {
   if (!Number.isFinite(t) || t <= 0 || !validBand(IDEAL) || !validBand(OPTIMAL)) t = 1;
   const makerWidth = entries.length
     ? entries.reduce((sum, [id, w]) => sum + w * MAKER_SPECS[makerOfFlavor(id, flavorById)].widthFactor, 0) : 1;
-  const equipWidth = (EQUIP_WIDTH_FACTORS.bowl[cs?.equip?.bowl] || 1)
-    * (EQUIP_WIDTH_FACTORS.hms[cs?.equip?.hms] || 1)
-    * (EQUIP_WIDTH_FACTORS.charcoal[cs?.equip?.charcoal] || 1.04);
-  const totalWidthScale = makerWidth * equipWidth;
+  const equipWidth = (bowlSpec(cs?.equip?.bowl)?.widthFactor ?? 1)
+    * (EQUIP_WIDTH_FACTORS.hms[cs?.equip?.hms] || 1) * coalWarmth(cs ?? {}).widthFactor;
+  const delicateShare = cs?.equip?.bowl === "silicone_bowl" && usesCraftEquipment(cs)
+    ? entries.reduce((sum, [id, w]) => sum + (isDelicateAmericanLeaf(id, flavorById) ? w : 0), 0) : 0;
+  const totalWidthScale = makerWidth * equipWidth * (1 + .12 * delicateShare);
   const center = .54 * t + SERVING_HEAT_SHIFT;
   // #1106: 葉が傷むほど適温帯を段階的に細くする。中心は動かさず、幅だけを縮める（温度計・ダイヤルで見て分かる）。
   // 試作HMD装備中は、熱が蓋全体に回る分だけこの縮みが半分になる（M-W9）。
@@ -112,7 +127,7 @@ function computeBands(cs, entries, damage, flavorById) {
     rainbow[1] + platinumWidth,
   ];
   return Object.freeze({
-    t, center, selected: entries.length > 0, makerWidth, equipWidth, totalWidthScale, expressionWeight, damageScale,
+    t, center, selected: entries.length > 0, makerWidth, equipWidth, totalWidthScale, expressionWeight, damageScale, delicateShare,
     ideal: Object.freeze([center - halfIdeal, center + halfIdeal]),
     optimal: Object.freeze([center - halfOptimal, center + halfOptimal]),
     rainbow: Object.freeze(rainbow),
@@ -122,6 +137,7 @@ function computeBands(cs, entries, damage, flavorById) {
 
 export const isIdealTemperature = (temp, bands = temperatureBands()) => temp >= bands.ideal[0] && temp <= bands.ideal[1];
 export const isOptimalTemperature = (temp, bands = temperatureBands()) => temp >= bands.optimal[0] && temp <= bands.optimal[1];
+
 /** 温度計・背景の虹の範囲にあるか（表示用。採点は isOptimalTemperature / temperatureFitness）。 */
 export const isRainbowTemperature = (temp, bands = temperatureBands()) => temp >= bands.rainbow[0] && temp <= bands.rainbow[1];
 
@@ -201,9 +217,9 @@ export const EQUIP_WIDTH_FACTORS = Object.freeze({
     silicone_bowl: 1.00, hagal_80beat: 1.08, nightside_premier_hagal: 1.12, kumogama_phunnel: 1.10,
     suyaki_hagal: 0.90, suyaki_minto: 0.90, suyaki_adam: 0.90, suyaki_naru: 0.90,
     suyaki_sumi: 0.90, suyaki_tsumugi: 0.90, suyaki_rio: 0.90, suyaki_hiyori: 0.90, suyaki_samechan: 0.90,
-    suyaki_ageha: 0.90,
-    suyaki_kumicho: 0.90, suyaki_rei: 0.90,
+    suyaki_ageha: 0.90, suyaki_kumicho: 0.90, suyaki_rei: 0.90,
     suyaki_mashiro: 0.90, suyaki_saku: 0.90, suyaki_noor: 0.90, suyaki_steve: 0.90, suyaki_volk: 0.90,
+    suyaki_master_hookah: 0.90, suyaki_da_silva: 0.90, suyaki_sheikh: 0.90,
   }),
   hms: Object.freeze({
     lotos_hagal: 1.00, tanukish_lid: 1.08, winkwink_hagal: 1.05, amaburst_hms: 0.88, lotos_plus: 1.04,
@@ -281,27 +297,32 @@ const flatThreePower = coalWarmth({ equip: { charcoal: "flat_charcoal" } }).powe
 export const EQUIP_THERMAL_SPECS = Object.freeze({
   silicone_bowl: Object.freeze({
     id: "silicone_bowl", type: "bowl", capacity: 12, widthFactor: 1.00,
-    warmup: "標準（12g）", hold: "標準（基準）",
-    summary: "熱が均一に回り焦げにくい初期ボウル。まずはこれで適温帯の感覚を掴みやすい。",
+    steamRate: .94, pullRate: .84,
+    warmup: "ゆっくり", hold: "12gが基準",
+    summary: "同じ一口でも温度が小さく動く。フワリなどの低温向きの葉を多く使うと適温が広がり、低めで提供すると香りが伸びる。",
   }),
   hagal_80beat: Object.freeze({
     id: "hagal_80beat", type: "bowl", capacity: 15, widthFactor: 1.08,
-    warmup: "やや穏やか（15g）", hold: "高め（味+12・持続+9）",
-    summary: "中央1穴のファンネル構造。シロップが落ちず適温帯が+8%広がり、味の厚みと持ちも伸びる。",
+    steamRate: 1.05, pullRate: 1.08,
+    warmup: "同じ量なら速め", hold: "満量で味+12・持続+9",
+    summary: "普段使いのファンネル。適温が8%広く、一口で熱を上げ下げしやすい。メーカーを混ぜて狙う温度が変わる日にも。",
   }),
   nightside_premier_hagal: Object.freeze({
     id: "nightside_premier_hagal", type: "bowl", capacity: 15, widthFactor: 1.12,
-    warmup: "やや穏やか（15g）", hold: "高め（味+12・持続+9）",
+    pullRate: .82, coolingRate: .90, wobbleRate: .55,
+    warmup: "標準", hold: "満量で味+12・持続+9",
     summary: "適温帯が+12%広がる精密ファンネルボウル。繊細なミックスでも温度を保ちやすい。",
   }),
   kumogama_phunnel: Object.freeze({
     id: "kumogama_phunnel", type: "bowl", capacity: 16, widthFactor: 1.10,
-    warmup: "やや穏やか（16g）", hold: "高め（味+16・持続+12）",
+    steamRate: .98, pullRate: .97, coolingRate: .92,
+    warmup: "ややゆっくり", hold: "満量で味+16・持続+12",
     summary: "背の高い中央の筒でシロップが葉の下へ落ちにくいファンネル。適温帯が+10%広がり、16gまで詰められる。",
   }),
   suyaki_hagal: Object.freeze({
     id: "suyaki_hagal", type: "bowl", capacity: 20, widthFactor: 0.90,
-    warmup: "ゆっくり（大容量20g）", hold: "最大（味+32・持続+24）",
+    steamRate: .90, pullRate: .90, coolingRate: .78,
+    warmup: "ゆっくり", hold: "満量で味+32・持続+24",
     fitNote: "タヌキッシュリッド装着不可（ロートスHMD／アマバースト等を使用）",
     summary: "伝統的な素焼き（クレイトップ）。適温帯は-10%狭まり温まりも遅いが、芯まで温まると圧倒的な味の深みが出る。",
   }),
@@ -312,21 +333,25 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
   }),
   lotos_plus: Object.freeze({
     id: "lotos_plus", type: "hms", widthFactor: 1.04, stabilityBonus: 4,
+    pullRate: .90, wobbleRate: .65,
     fitNote: "全ボウル対応・アルミなし可",
     summary: "ロートスより適温帯が4%広く、熱安定が2高い。",
   }),
   tanukish_lid: Object.freeze({
     id: "tanukish_lid", type: "hms", widthFactor: 1.08, stabilityBonus: 5,
+    placementRate: 1.30,
     fitNote: "素焼き20gを除くボウル",
     summary: "ロートスより適温帯が8%広く、熱安定が3高い。",
   }),
   winkwink_hagal: Object.freeze({
     id: "winkwink_hagal", type: "hms", widthFactor: 1.05, stabilityBonus: 4,
+    steamRate: .94, pullRate: .94, coolingRate: .82, exchangeTime: 1.45,
     fitNote: "素焼き20g含む全ボウル対応",
     summary: "素焼きにも載る大型タヌキッシュ。適温帯は基準より5%広く、熱安定を+4補正する。",
   }),
   amaburst_hms: Object.freeze({
     id: "amaburst_hms", type: "hms", widthFactor: 0.88, stabilityBonus: 0,
+    steamRate: 1.08, pullRate: 1.15,
     fitNote: "素焼き20g含む全ボウル対応",
     summary: "適温帯は基準より12%狭い。熱安定の補正は0。",
   }),
@@ -352,13 +377,26 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
   }),
 });
 
+function bowlSpec(id) {
+  const spec = EQUIP_THERMAL_SPECS[id];
+  return spec?.type === "bowl" ? spec : id?.startsWith?.("suyaki_") ? EQUIP_THERMAL_SPECS.suyaki_hagal : null;
+}
+
+// 未指定の係数は等倍。実操作・予測・比較が同じ道具の係数を使う。
+export function handlingFactor(cs, key) {
+  if (!usesCraftEquipment(cs)) return 1;
+  const equip = cs.equip;
+  return (bowlSpec(equip?.bowl)?.[key] ?? 1) * (EQUIP_THERMAL_SPECS[equip?.hms]?.[key] ?? 1);
+}
+
 export function equipSpecOf(id) {
   if (EQUIP_THERMAL_SPECS[id]) return EQUIP_THERMAL_SPECS[id];
   if (String(id || "").startsWith("suyaki_")) {
+    const gift = DB.equipById?.[id]?.gift;
     return {
       ...EQUIP_THERMAL_SPECS.suyaki_hagal,
       id,
-      summary: "使い込まれた専用の素焼きハガル。対応する系統の葉を3g以上詰めると、染み込んだ香りが立ち上がる。",
+      summary: gift?.flavor ? `対応する葉を${gift.min_grams}g以上詰めると、染み込んだ香りが立つ。` : "ゆっくり温まり、調整まで熱が残る20gの素焼き。",
     };
   }
   return null;
@@ -397,7 +435,7 @@ export function compareEquipment(targetId, currentId) {
       label: "容量・味の持ち",
       value: same || capDiff === 0
         ? `${target.capacity}g（${target.hold}）`
-        : `${current.capacity}g → ${target.capacity}g（${capDiff > 0 ? "味と持続が伸びるが、蒸らしは長めが目安" : "少ない葉で素早く温まる"}）`,
+        : `${current.capacity}g → ${target.capacity}g（${capDiff > 0 ? "葉を多く詰めると味と持続が伸び、蒸らしは長めが目安" : "詰められる葉は少なめ"}）`,
       tone: "neutral",
     });
     rows.push({ label: "温まり方", value: target.warmup, tone: "neutral" });
@@ -444,9 +482,10 @@ export function flavorThermalGuide(flavor) {
   const makerKey = makerOfFlavor(flavor.id, { [flavor.id]: flavor });
   const maker = MAKER_SPECS[makerKey] || MAKER_SPECS.af;
   const t = Number(flavor.heat_tolerance) || 1.0;
-  const tempBandLabel = t >= 1.15
+  const preference = heatPreference(t);
+  const tempBandLabel = preference === "高温"
     ? `高温向き（耐熱 ${t.toFixed(2)}）：熱に強く、しっかり温めると本領を発揮する`
-    : t <= 0.88
+    : preference === "低温"
       ? `低温・繊細（耐熱 ${t.toFixed(2)}）：熱が入りすぎると焦げやすいため、フラット炭や優しい火力が向く`
       : `標準温度帯（耐熱 ${t.toFixed(2)}）：クセが少なく、他の葉とも温度帯を合わせやすい`;
   const widthLabel = maker.widthFactor >= 1.20

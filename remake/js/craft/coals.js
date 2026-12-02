@@ -17,8 +17,8 @@ export const coalCount = (cs) => cs.place === "four" ? 4 : 3;
 const COAL_SPECS = {
   flat_charcoal: { gentle: true, power: 1, response: 1.00, width: 1.04, burnRisk: 0, smoke: 0, cool: 1.00 },
   cube_charcoal: { gentle: false, power: 1.13, response: 1.12, width: 0.94, burnRisk: 2.5, smoke: 2, cool: 0.92 },
-  // 高密度フラット炭（第2章〜）: 火力・反応はフラットと同じで、適温帯だけ少し広い。
-  dense_flat_charcoal: { gentle: true, power: 1, response: 1.00, width: 1.06, burnRisk: 0, smoke: 0, cool: 1.00 },
+  // 火力は普通のフラットと同じ。提供後の温度低下が遅い。
+  dense_flat_charcoal: { gentle: true, power: 1, response: 1.00, width: 1.06, burnRisk: 0, smoke: 0, cool: .80 },
 };
 const coalSpec = (type) => COAL_SPECS[type] || COAL_SPECS.flat_charcoal;
 export function coalTypes(cs, count = coalCount(cs)) {

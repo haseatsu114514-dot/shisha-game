@@ -11,7 +11,7 @@ const catalogPath = "asset_sources/shisha-hardware-reference/skin-candidates-iss
 const document = JSON.parse(fs.readFileSync(path.join(root, catalogPath)));
 const equipment = JSON.parse(fs.readFileSync(path.join(root, "data/equipment.json"))).equipment;
 const files = ["appearance/model.js", "appearance/select.js", "core/chapter-save.js", "core/state.js", "core/legacy-cast-save.js","core/portrait-style.js", "core/util.js", "core/rules.js", "core/bus.js", "core/gallery-progress.js", "core/minto-cheki-data.js",
-  "craft/steps.js", "craft/coals.js", "craft/temperature-model.js", "craft/equipment-preview.js", "craft/holes_logic.js", "craft/flavor-life.js"];
+  "craft/steps.js", "craft/coals.js", "craft/conditions.js", "craft/temperature-model.js", "craft/equipment-preview.js", "craft/holes_logic.js", "craft/flavor-life.js"];
 const texts = new Map(files.map(file => ["/remake/js/" + file, fs.readFileSync(path.join(root, "remake/js", file), "utf8")]));
 
 class Element {
@@ -253,8 +253,10 @@ await check("#2500 one-set preview follows bowl, HMD, foil and coal without comm
   assert.match(previewRows(f)["適温の合わせやすさ"], /×1\.04/);
   assert.match(previewRows(f)["炭3個の加熱"], /×0\.90/);
   assert.match(previewRows(f)["上げ吸い"], /×0\.94/);
+  assert.match(previewRows(f)["上げ吸い"], /12% → 12%/);
   f.control("opt-kumogama_phunnel").handlers.focus();
   assert.equal(previewRows(f)["葉を詰める量"], "最大16g");
+  assert.match(previewRows(f)["上げ吸い"], /12% → 14%/);
   assert.equal(cs.equip.bowl, before.equip.bowl);
   f.control("setup-compare").click();
   assert.equal(f.modals.at(-1).options[0].test, "setup-compare-close");
