@@ -323,7 +323,7 @@ await suite("ch1-tournament", async check => {
     });
     await page.locator(".pull-zone-label.l-up").waitFor();
     await page.evaluate(() => T.broadcast.completed(cs, "pull", 95));
-    await page.locator(".nico").first().waitFor();
+    await page.locator('.nico[data-row="0"]').waitFor();
     const geo = await page.evaluate(() => {
       const lane = document.querySelector(".bc-lane");
       const lr = lane.getBoundingClientRect();
