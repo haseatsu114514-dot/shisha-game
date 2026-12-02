@@ -1076,6 +1076,13 @@
       "run": ["node --experimental-vm-modules remake/test/ngplus_title.mjs"]
     },
     {
+      "id": "title-debug-entry",
+      "title": "Vertical title version label relays taps to the debug five-tap toggle (#4696)",
+      "kind": "quick",
+      "run": ["node remake/test/title_debug_entry.mjs"],
+      "paths": ["remake/js/looks/vertical/title.js", "remake/js/scenes/title.js", "remake/test/title_debug_entry.mjs"]
+    },
+    {
       "id": "ngplus-cycle-meta",
       "title": "NG+ cycle meta layer (U2): true-end record, idempotent re-notify, cycle-start notice (#1228)",
       "kind": "quick",
