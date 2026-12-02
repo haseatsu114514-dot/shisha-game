@@ -22,6 +22,7 @@ import { gameLoadingOptions } from "./core/loading-context.js";
 import { vnTest, enableSeenLinePersistence, enableLogReload, tapAdvance } from "./vn/engine.js";
 import { initSideArea } from "./core/side-area.js";
 import { installSaveFailedNotice } from "./core/save-failed-notice.js";
+import { installStaleModuleRecovery } from "./core/stale-module-recovery.js";
 import { createDevInspector } from "./core/dev-inspector.js";
 import { createEventPreview } from "./core/dev-event-preview.js";
 import { createIsolatedEventPlayer } from "./core/dev-isolated-player.js";
@@ -151,6 +152,13 @@ export async function boot() {
     } catch (error) { console.error("[beach-trial]", error); showTitle(titleArt); }
   }
   else showTitle(titleArt);
+  // 起動後の動的 import 取得失敗（公開更新で旧版チャンクが消えた場合）への復帰導線（#3463）。
+  // 起動中の失敗は index.html の受け皿が担うので、接続は起動が済んでからにする。
+  installStaleModuleRecovery({
+    canResume: () => resumeAfterUpdate(),
+    requestResume: requestResumeOnBoot,
+    reload: () => location.reload(),
+  });
   // タイトルを描けたことを確認してから、読み込み画面を閉じる。
   $("#boot").classList.add("done");
   setTimeout(() => $("#boot")?.remove(), 700);
