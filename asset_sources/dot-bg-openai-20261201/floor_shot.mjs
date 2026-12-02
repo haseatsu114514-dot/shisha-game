@@ -8,6 +8,13 @@ const [out, swap = ""] = process.argv.slice(2);
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
 const page = await ctx.newPage();
+// LFS の実体が無い（ポインタのまま配信された）画像を記録する。撮影結果に絵の抜けがあるかの確認用
+const pointerImages = new Set();
+page.on("response", async (res) => {
+  if (res.request().resourceType() !== "image") return;
+  const body = await res.body().catch(() => null);
+  if (body && body.length < 300 && body.slice(0, 7).toString() === "version") pointerImages.add(res.url().replace(/^.*\/remake\//, ""));
+});
 if (swap) {
   const body = fs.readFileSync(swap);
   await page.route("**/backgrounds/dot/bg_tonari_inside_day.webp*", (route) => route.fulfill({ body, contentType: "image/webp" }));
@@ -50,4 +57,5 @@ if (process.env.DUMP) console.log(JSON.stringify(await page.evaluate(() => {
     spots: [...document.querySelectorAll(".tf-spot")].map((s) => ({ id: s.dataset.id, spot: r(s), bubble: r(s.querySelector(".tf-bubble")), seat: r(s.querySelector(".tf-seat")), plate: r(s.querySelector(".tf-plate")) })) };
 })));
 await page.screenshot({ path: out });
+if (pointerImages.size) console.log("LFS pointer images:\n" + [...pointerImages].join("\n"));
 await browser.close();

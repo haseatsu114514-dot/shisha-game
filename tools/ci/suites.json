@@ -5623,7 +5623,14 @@
         "remake/css/look-vertical-live.css",
         "remake/js/trpg/portrait-layout.js",
         "remake/js/minigames/tetsuko-portrait.js",
-        "remake/test/browser/portrait_live_scenes.mjs"
+        "remake/test/browser/portrait_live_scenes.mjs",
+        "remake/js/looks/vertical/floor.js",
+        "remake/js/looks/vertical/floor-scene.js",
+        "remake/js/looks/vertical/stage-kit.js",
+        "remake/js/daily/tonari-floor-view.js",
+        "remake/previews/portrait-stage/floor.css",
+        "remake/previews/portrait-stage/style.css",
+        "remake/img/ui/tonari-floor/vertical-room-tonari-*.webp"
       ],
       "run": [
         "node remake/test/browser/portrait_live_scenes.mjs"
