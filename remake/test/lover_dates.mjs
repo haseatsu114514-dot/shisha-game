@@ -207,7 +207,7 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
         if (line.speaker === "") assert.match(line.text, /。$/, `${id}/${venue}: narration ends with 。`);
         else {
           assert.doesNotMatch(line.text, /。$/, `${id}/${venue}: speech has no trailing 。 (${line.text})`);
-          assert.ok(existsSync(new URL(`../../assets/sprites/characters/${id}/chr_${id}_${line.face}.png`, import.meta.url)), `${id}/${venue}: face ${line.face}`);
+          assert.ok(assetExists(`assets/sprites/characters/${id}/chr_${id}_${line.face}.png`), `${id}/${venue}: face ${line.face}`);
         }
       }
       assert.doesNotMatch(JSON.stringify(short), /上がった|【/, `${id}/${venue}: no reward cue in the text`);
