@@ -522,9 +522,18 @@ await suite("look_vertical", async (check) => {
     });
     assert.match(files.shown, /^title_art_/, JSON.stringify(files));
     assert.equal(files.shown, files.title, "the dialog shows the same key visual as the title");
+    const look = await page.evaluate(() => {
+      const shell = document.querySelector('[data-test="vt-shell"]');
+      const pic = document.querySelector('[data-test="vt-picture"]').getBoundingClientRect();
+      const choice = document.querySelector('[data-test="vt-cancel-new"]').getBoundingClientRect();
+      return { flag: shell.dataset.titleDialog, pad: getComputedStyle(document.querySelector('[data-test="vt-dpad"]')).visibility,
+        picFull: Math.round(pic.height) >= innerHeight - 1, choiceLow: choice.bottom > innerHeight * 0.8 };
+    });
+    assert.deepEqual(look, { flag: "on", pad: "hidden", picFull: true, choiceLow: true }, "full-screen key visual, no pad, choices where the title menu was");
     await page.locator(t("vt-cancel-new")).tap();
     await waitScene(page, "title");
     assert.equal(await art.count(), 0, "the key visual leaves with the dialog");
+    assert.equal(await page.locator(t("vt-shell")).evaluate(shell => shell.dataset.titleDialog), undefined, "the title-dialog look leaves with it");
   }, { ...TALL, pageEntry: entry });
 
   await check("title-and-conversation-in-two-line-pages", async (page) => {

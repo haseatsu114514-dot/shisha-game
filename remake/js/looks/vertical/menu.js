@@ -105,6 +105,7 @@ export function createMenuScene(frame) {
     const url = titleArt || mirrorBackground(bg);
     frame.setAmbient(url);
     frame.root.dataset.menu = menu.kind;
+    if (titleArt) frame.root.dataset.titleDialog = "on"; else delete frame.root.dataset.titleDialog;
     const back = menu.kind === "sub" ? menu.root.querySelector(".sub-back") : null;
     const hud = readHud();
     frame.setChips([
@@ -132,7 +133,7 @@ export function createMenuScene(frame) {
       frame.telop.append(name, glass, choices);
       sig = "\u0000"; bg.dataset.sig = "";
     },
-    leave() { delete frame.root.dataset.menu; },
+    leave() { delete frame.root.dataset.menu; delete frame.root.dataset.titleDialog; },
     sync,
     dir(dir) { if (dir === "up") move(-1); else if (dir === "down") move(1); },
     a() { const live = choicesOf(liveMenu())[pick]; if (usable(live)) live.click(); },

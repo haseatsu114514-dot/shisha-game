@@ -91,8 +91,14 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-bg, .vt-bgimg { position: absolute; inset: 0; }
 .vt-bgimg { background-size: cover; background-repeat: no-repeat; }
 .vt-bgimg.black { background: #000; }
-/* タイトルの上の確かめの小窓（はじめから等・#4555）: タイトルで見ていたキービジュアルを、顔が上に来る位置で少し暗くして写す */
-.vt-bgimg.vt-title-dialog-art { background-position: 50% 22%; filter: brightness(0.72) saturate(0.92); }
+/* タイトルの上の確かめの小窓（はじめから等・#4555）: タイトルと同じく、キービジュアルを画面いっぱいに写して下を暗く溶かし、
+   十字キー・決定は出さない（タイトル画面にも無い。返事は札を直接押す）。小窓は画面の下、タイトルのメニューがあった所に置く。 */
+.vt-bgimg.vt-title-dialog-art { background-position: 50% 0; }
+.vt-shell[data-title-dialog] .vt-pic { height: 100%; -webkit-mask-image: none; mask-image: none; }
+.vt-shell[data-title-dialog] .vt-veil { top: 30%; background: linear-gradient(180deg, transparent 0%, #0b081259 24%, #0b0812c7 48%, #0b0812eb 100%); }
+.vt-shell[data-title-dialog] .vt-body { grid-template-rows: 1fr 0; }
+.vt-shell[data-title-dialog] .vt-ctrl { visibility: hidden; overflow: hidden; }
+.vt-shell[data-title-dialog] .vt-telop { max-height: none; margin-bottom: max(calc(3.2 * var(--u)), env(safe-area-inset-bottom, 0px)); }
 .vt-bgimg > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* 開会の引き絵は台と会場を同じ縮尺で見せ、上下は同じ背景のぼかしでつなぐ。 */
 .vt-bgimg.wide-stage::before { content: ""; position: absolute; inset: 0; background: inherit; filter: blur(calc(2 * var(--u))) brightness(.55); transform: scale(1.08); }
