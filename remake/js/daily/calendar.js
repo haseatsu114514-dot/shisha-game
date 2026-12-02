@@ -835,7 +835,7 @@ async function performSpotAction(spot, saveGate) {
 
 // 経験値の鍵（SPEC 1.3）: 相手のいる行動は相手のキャラID、相手のいない行動はスポットか行動の種類。
 const TONARI_EXP = {
-  baito: { key: "tonari_shift", place: "tonari_shift" },
+  baito: { key: "tonari_shift", place: "tonari_shift", shiftSlots: SHIFT_SLOTS },
   practice: { key: "tonari_practice", place: "tonari_practice" },
   strawberry: { key: "tonari_practice", place: "tonari_practice" },
   customer: { key: "tonari_seat", place: "tonari_seat" },
@@ -860,7 +860,12 @@ function spotExpTarget(spot) {
   return { key: spot.id, place: spot.id };
 }
 // 絆の深い相手（恋人・締めくくりを読んだ相手）からの誘いは、新鮮さで減らさず多めに入る（LM11）
-const invitationExp = (inv) => inv?.sender ? { key: inv.sender, person: inv.sender, bond: bondInvitation(inv.event, inv.sender) } : null;
+function invitationExp(inv) {
+  if (!inv?.sender) return null;
+  const target = { key: inv.sender, person: inv.sender, bond: bondInvitation(inv.event, inv.sender) };
+  if (inv.event === "__sumi_baito__") target.shiftSlots = SHIFT_SLOTS;
+  return target;
+}
 
 function postponeUnaffordableInvitation(inv) {
   const cost = invitationCost(inv.event);
