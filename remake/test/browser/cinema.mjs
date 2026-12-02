@@ -24,6 +24,8 @@ async function setup(page, { introduced = false, run = false } = {}) {
     s.story.samechan = 4; s.met.samechan = true; s.affinity.samechan = 20;
     s.stats = { technique: 31, sense: 31, guts: 31, charm: 31, insight: 31 };
     C.core.config.bgmVolume = 0;
+    // このスイートは現行（非ドット）背景の欠落ガードとURLを検証する。ドット差し替えの検証は dot_art.mjs の担当。
+    C.core.config.dotBackgrounds = false;
     C.vn.vnTest.turbo = true; C.vn.vnTest.choose = () => 0;
     (await import("./js/chapters/ch1.js")).setupHooks();
     C.events = [];

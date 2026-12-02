@@ -85,6 +85,9 @@ async function fixture() {
     for (const id of lovers) {
       s.loveLevel[id] = 1; s.lovePts[id] = 9; s.loverSince[id] = day - 7;
       s.limeRead.push(`_lover_private_account_${id}`);
+      // 誘いの判定だけを見る前提: 最初の節目（Lv1＝初めてのデート）は読了済みにしておく
+      // （#4440 B-B15 で、誘いは Lv1 を読んだ恋人にだけ届くようになった）
+      s.loverEventsSeen.push(`lover_${id}_lv1`);
     }
     return s;
   };
@@ -416,7 +419,7 @@ await check('chapter 5 at home: date invitations, the date bond and the next mil
   Object.assign(s, { chapter: 5, phase: 'daily', day: 80, slot: 0, lovers: ['tsumugi', 'mashiro'], contacts: ['sumi', 'tsumugi', 'mashiro'] });
   s.flags._elapsed_calendar = true;
   s.flags._ch5 = { startDay: 60, stage: 2, part: 'free' };
-  for (const id of s.lovers) { s.loveLevel[id] = 1; s.lovePts[id] = 9; s.loverSince[id] = 41; s.limeRead.push(`_lover_private_account_${id}`); }
+  for (const id of s.lovers) { s.loveLevel[id] = 1; s.lovePts[id] = 9; s.loverSince[id] = 41; s.limeRead.push(`_lover_private_account_${id}`); s.loverEventsSeen.push(`lover_${id}_lv1`); }
   const invites = () => f.romance.loverMessages().filter(m => m.type === 'invitation').map(m => m.sender);
   same(invites(), ['tsumugi'], 'Mashiro lives in Tokyo, so she does not ask for a hometown date');
   const invite = f.romance.loverMessages().find(m => m.type === 'invitation');
@@ -431,15 +434,26 @@ await check('chapter 5 at home: date invitations, the date bond and the next mil
   s.flags._ch2_region = 'widehanga';
   same(invites(), ['tsumugi'], 'Yuzugaya is a train ride from home (chapter 2 rule)');
   s.flags._ch2_region = 'home';
-  // デート: 私的な絆が深まり、読了後に未読の節目（lv1）を一つだけ読む。
+  // デート: 私的な絆が深まる。節目（lv1）はデートより前に読まれている前提（#4440 B-B15）
   await f.romance.playDate('tsumugi');
-  same(f.plays, ['remake_date_tsumugi', 'lover_tsumugi_lv1']);
+  same(f.plays, ['remake_date_tsumugi']);
   assert(s.lovePts.tsumugi > 9, 'The date deepens the private bond');
   assert.equal(s.lastDate.tsumugi, 80);
   assert(s.loverEventsSeen.includes('lover_tsumugi_lv1'));
   // 第1・2章の東京在住でない保存（旧来のUI検査）では、ましろも地元のデートに誘う。
   s.chapter = 2;
   assert.equal(f.romance.hometownDateOpen('mashiro'), true);
+});
+
+await check('a date never precedes the first milestone (Lv1) (#4440 B-B15)', async f => {
+  const s = f.chapterAt(5, ['tsumugi'], { day: 55, flags: { _ch5: { startDay: 51, part: 'free' } } });
+  s.loverEventsSeen = []; // chapterAt は Lv1 読了済みで用意するので、ここでは未読に戻して順序そのものを見る
+  const invites = () => f.romance.loverMessages().filter(m => m.type === 'invitation').map(m => m.sender);
+  same(invites(), [], 'No date invitation before the first milestone is read');
+  await f.romance.playDate('tsumugi');
+  same(f.plays, ['lover_tsumugi_lv1'], 'playDate reads the milestone instead of the date');
+  assert.equal(s.lastDate.tsumugi, undefined, 'The date itself has not happened yet');
+  same(invites(), ['tsumugi'], 'Once Lv1 is read, invitations arrive');
 });
 
 await check('a lover who is with hajime sends no LIME, and the rest still do (IR17)', async f => {
@@ -641,8 +655,8 @@ await check('apart mornings mix in morning_away: not at home, not in Tokyo for M
 
 await check('a hometown milestone waits while hajime is in Tokyo/Dubai and is read once he is home; others are not skipped (#2024)', async f => {
   const tagged = Object.values(f.db.dialogues).filter(d => /^lover_\w+_lv\d(?:_b)?$/.test(d.dialogue_id) && d.metadata?.hometown).map(d => d.dialogue_id).sort();
-  same(tagged, ['lover_hiyori_lv1', 'lover_hiyori_lv1_b', 'lover_hiyori_lv2', 'lover_hiyori_lv5', 'lover_minto_lv2', 'lover_minto_lv3', 'lover_minto_lv4',
-    'lover_minto_lv5', 'lover_rio_lv1', 'lover_tsumugi_lv2', 'lover_tsumugi_lv3']);
+  same(tagged, ['lover_hiyori_lv1', 'lover_hiyori_lv1_b', 'lover_hiyori_lv2', 'lover_hiyori_lv2_b', 'lover_hiyori_lv3_b', 'lover_hiyori_lv4_b', 'lover_hiyori_lv5', 'lover_minto_lv2', 'lover_minto_lv3', 'lover_minto_lv3_b', 'lover_minto_lv4',
+    'lover_minto_lv4_b', 'lover_minto_lv5', 'lover_minto_lv5_b', 'lover_rio_lv1', 'lover_tsumugi_lv2', 'lover_tsumugi_lv3', 'lover_tsumugi_lv3_b']);
   // ましろの節目は東京（mukai）が舞台。東京では同じ街なので印を付けない（第5章は tonari で思い出す形・#2024 A2）。
   assert(!tagged.some(id => id.includes('mashiro')));
   // 第3章の東京: つむぎが会いに来た日のデート。lv1 は駅までの帰り道なので東京でも読める。
@@ -667,7 +681,8 @@ await check('a hometown milestone waits while hajime is in Tokyo/Dubai and is re
   assert.equal(await f.entry.readLoverMilestone('tsumugi'), true);
   s.flags._ch2_region = 'widehanga';
   assert.equal(f.romance.loverMilestoneDue('tsumugi'), 'lover_tsumugi_lv3');
-  same(f.plays, ['lover_tsumugi_lv1', 'lover_tsumugi_lv2']);
+  assert.equal(await f.entry.readLoverMilestone('tsumugi'), true);
+  same(f.plays, ['lover_tsumugi_lv1', 'lover_tsumugi_lv2', 'lover_tsumugi_lv3']);
   // 第3章の場面カード（chapters/ch3.js）は東京にいるかを playerRegion で渡す。
   assert.match(fs.readFileSync(path.join(root, 'chapters/ch3.js'), 'utf8'),
     /const home = playerRegion\(state\) === "home";[\s\S]*?loverMilestonesDue\(\[id\], \{ home \}\)[\s\S]*?readLoverMilestone\(id, \{ signal: controller\.signal, home \}\)/);

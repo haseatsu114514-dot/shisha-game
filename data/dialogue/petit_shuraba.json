@@ -12,10 +12,10 @@
         { "speaker": "rio", "face": "serious", "text": "仕事柄、鼻は確かなの。どこの店か、当ててあげようか" },
         {
           "type": "choice",
+          "prompt": "よその店の香りについて聞かれている",
           "id": "petit_notice_rio_answer",
           "choices": [
             { "text": "「勉強で寄りました」と言う", "next": "study" },
-            { "text": "葉の話にそらす", "next": "dodge" },
             { "text": "何も言わない", "next": "silent" }
           ]
         },
@@ -49,10 +49,10 @@
         { "speaker": "hajime", "face": "normal", "text": "（心配してくれている。……疲れのほうなら、よかったのに）" },
         {
           "type": "choice",
+          "prompt": "濁った色について聞かれている",
           "id": "petit_notice_tsumugi_answer",
           "choices": [
             { "text": "「寝不足かも」と言う", "next": "sleep" },
-            { "text": "絵の話にそらす", "next": "dodge" },
             { "text": "何も言わない", "next": "silent" }
           ]
         },
@@ -83,9 +83,9 @@
         { "speaker": "hajime", "face": "surprise", "text": "（スマホの、裏。……人前で、毎日出すものだ）", "beat": 400 },
         {
           "type": "choice",
+          "prompt": "プリの置き場所について聞かれている",
           "id": "petit_notice_ageha_answer",
           "choices": [
-            { "text": "「ケースの内側に」と言う", "next": "inside" },
             { "text": "「財布に入れる」と言う", "next": "wallet" },
             { "text": "何も言わない", "next": "silent" }
           ]
@@ -120,11 +120,11 @@
         { "speaker": "samechan", "face": "surprise", "text": "…言わぬ約束じゃろう！ ……すまぬ、今のは、わしではないのじゃ" },
         {
           "type": "choice",
+          "prompt": "よその煙の匂いについて聞かれている",
           "id": "petit_notice_samechan_answer",
           "choices": [
             { "text": "「よその店の勉強です」と言う", "next": "study" },
-            { "text": "コロちゃんに話しかける", "next": "dodge" },
-            { "text": "何も言わない", "next": "silent" }
+            { "text": "コロちゃんに話しかける", "next": "dodge" }
           ]
         },
         { "speaker": "", "face": "", "text": "サメちゃんは、コロちゃんの口をそっと手でふさいだ。" },
@@ -155,10 +155,10 @@
         { "speaker": "hiyori", "face": "sad", "text": "ううん、大丈夫。私、通知ひとつより軽い女だから", "inner": "大丈夫って、先に言っちゃった。誰から。誰からなの" },
         {
           "type": "choice",
+          "prompt": "伏せたスマホについて聞かれている",
           "id": "petit_notice_hiyori_answer",
           "choices": [
             { "text": "「スミさんからです」と言う", "next": "sumi" },
-            { "text": "終電の話にそらす", "next": "dodge" },
             { "text": "何も言わない", "next": "silent" }
           ]
         },
@@ -191,10 +191,10 @@
         { "speaker": "mashiro", "face": "normal", "text": "誰か、待たせてる？" },
         {
           "type": "choice",
+          "prompt": "待たせているかについて聞かれている",
           "id": "petit_notice_mashiro_answer",
           "choices": [
             { "text": "「店の連絡」と言う", "next": "shop" },
-            { "text": "お茶の話にそらす", "next": "dodge" },
             { "text": "何も言わない", "next": "silent" }
           ]
         },
@@ -227,10 +227,10 @@
         { "speaker": "minto", "face": "ura_smile", "text": "……似た人、だよね。帽子の人なんて、たくさんいるし" },
         {
           "type": "choice",
+          "prompt": "誰と歩いていたかについて聞かれている",
           "id": "petit_notice_minto_answer",
           "choices": [
             { "text": "「人違いだよ」と言う", "next": "mistake" },
-            { "text": "偵察の話にそらす", "next": "dodge" },
             { "text": "何も言わない", "next": "silent" }
           ]
         },
@@ -264,11 +264,11 @@
         { "speaker": "hajime", "face": "surprise", "text": "（……顔に、残ってた）" },
         {
           "type": "choice",
+          "prompt": "誰かと会ってたかについて聞かれている",
           "id": "petit_notice_noor_answer",
           "choices": [
             { "text": "「店の帰りです」と言う", "next": "shop" },
-            { "text": "カメラを空へ向ける", "next": "dodge" },
-            { "text": "何も言わない", "next": "silent" }
+            { "text": "カメラを空へ向ける", "next": "dodge" }
           ]
         },
         { "speaker": "noor", "face": "normal", "text": "こっちの砂、今日もきれいだよ。……いつか、同じ時間に見たいな" },
@@ -298,11 +298,11 @@
         { "speaker": "hajime", "face": "surprise", "text": "（……今、鳴るか）" },
         {
           "type": "choice",
+          "prompt": "着信について聞かれている",
           "id": "petit_date_call_answer",
           "choices": [
             { "text": "画面を伏せる", "next": "flip" },
-            { "text": "「店からだ」と言う", "next": "shop" },
-            { "text": "電源を切る", "next": "off" }
+            { "text": "「店からだ」と言う", "next": "shop" }
           ]
         }
       ],
@@ -472,10 +472,10 @@
         { "type": "motion", "id": "gaze", "brief": true },
         {
           "type": "choice",
+          "prompt": "知り合いかについて聞かれている",
           "id": "petit_cross_answer",
           "choices": [
             { "text": "「常連さんです」と言う", "next": "regular" },
-            { "text": "「店の人です」と言う", "next": "staff" },
             { "text": "財布を探すふりをする", "next": "wallet" }
           ]
         },
@@ -509,11 +509,11 @@
         { "speaker": "sumi", "face": "thinking", "text": "電話を受けたのは俺だ。どっちも、同じことを言ってたぞ" },
         {
           "type": "choice",
+          "prompt": "予約の連れについて聞かれている",
           "id": "petit_sumi_reservation_answer",
           "choices": [
             { "text": "「二人とも友達です」と言う", "next": "friends" },
-            { "text": "日をずらせないか頼む", "next": "move" },
-            { "text": "何も言わない", "next": "silent" }
+            { "text": "日をずらせないか頼む", "next": "move" }
           ]
         },
         { "speaker": "sumi", "face": "normal", "text": "席は、端と端にしておいた。店にできるのは、そこまでだ" },
@@ -546,10 +546,10 @@
         { "speaker": "hajime", "face": "surprise", "text": "（二人とも、同じ回を観てた。……出口は、ひとつしかない）" },
         {
           "type": "choice",
+          "prompt": "二人の同席について聞かれている",
           "id": "petit_cinema_row_answer",
           "choices": [
             { "text": "帽子を深くかぶる", "next": "cap" },
-            { "text": "座席に沈む", "next": "sink" },
             { "text": "エンドロールを最後まで読む", "next": "credits" }
           ]
         },
@@ -580,10 +580,10 @@
         { "speaker": "hajime", "face": "surprise", "text": "（……両方、見られてた）" },
         {
           "type": "choice",
+          "prompt": "二人と歩いていたかについて聞かれている",
           "id": "petit_naru_warning_answer",
           "choices": [
             { "text": "「どっちも友達」と言う", "next": "friends" },
-            { "text": "見間違いだと言う", "next": "mistake" },
             { "text": "何も言わない", "next": "silent" }
           ]
         },

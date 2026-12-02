@@ -560,7 +560,9 @@ await check('all romanceable casts: unread lover stage holds next level; normal 
     assert.equal(s.lovePts[id],f.stats.AFFINITY_RANK_PTS[level+1]-1);
     f.setPlay(async()=>done);
     assert.equal(await f.romance.playLoverMilestone(id),true,`${id}:${level} cannot read`);
-    if (f.db.dialogues[`lover_${id}_lv${level}_b`]) assert.equal(await f.romance.playLoverMilestone(id),true);
+    const extra = `lover_${id}_lv${level}_b`;
+    // サメちゃんは本編の直後に _b を同じ対面で読む。既に読了していれば二度目は呼ばない。
+    if (f.db.dialogues[extra] && !s.loverEventsSeen.includes(extra)) assert.equal(await f.romance.playLoverMilestone(id),true);
     assert.equal(s.loveLevel[id],level+1,`${id}:${level} did not unlock`);
     assert.equal(f.stats.releaseLoveAffinity(id),0);
   }
@@ -1302,11 +1304,12 @@ await check('Rio #3081: seven story scenes follow the blueberry report, once eac
 });
 
 
-await check('Tsumugi #3081: five story scenes follow the finale, once each, at tonari', async f => {
+await check('Tsumugi #3081/#4568: six story scenes follow the finale, once each, at tonari', async f => {
   const scenes = f.spots.TSUMUGI_STORY_EXTRAS;
   assert.deepEqual([...scenes], [
     'ch1_tsumugi_one_ear', 'ch1_tsumugi_short_tail',
     'ch1_tsumugi_window_line', 'ch1_tsumugi_pen_down', 'ch1_tsumugi_low_water',
+    'ch1_tsumugi_steam_color', // #4568 共感覚: 湯気の色の一度きり
   ]);
   const early = f.fresh();
   early.met.tsumugi = true;
@@ -1342,13 +1345,15 @@ await check('Tsumugi #3081: five story scenes follow the finale, once each, at t
     assert.equal(String(f.plays[0][1]?.bg || '').includes('bg_tonari_inside'), true);
     assert.equal(early.flags[`_spot_seen_${id}`], true);
     assert.equal(f.db.dialogues[id].lines.some(line => line.speaker === 'tsumugi'), true);
+    // 恋人／友人の出し分けは bonds.js の bondCondition が char_id で判定する。欠けると常に友人側になる
+    assert(f.db.dialogues[id].lines.filter(line => line.condition_type === 'lover').every(line => line.char_id === 'tsumugi'), `${id}: lover の条件に char_id`);
   }
   f.plays.length = 0;
   assert.equal(f.spots.tsumugiStoryExtraDue(), null);
   assert.equal(f.spots.hasNewStory('tsumugi'), false);
   assert.equal(await f.spots.visitChar('tsumugi'), true);
-  // 訪問数で巡回する小会話へ戻る（ピンクの来店が1回あるので、ひとつ先の小会話）
-  assert.equal(sceneIds(f)[0], 'remake_repeat_tsumugi_2');
+  // 訪問数で巡回する小会話へ戻る（spots.js の pool[visits % 4]。ピンク1回＋一度きり6回＝7回目の来店の後なので 7 % 4 = 3）
+  assert.equal(sceneIds(f)[0], 'remake_repeat_tsumugi_3');
   const cancelled = f.fresh();
   cancelled.met.tsumugi = true;
   cancelled.story.tsumugi = 6;

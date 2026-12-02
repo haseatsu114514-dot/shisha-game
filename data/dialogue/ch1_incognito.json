@@ -10,7 +10,7 @@
         { "speaker": "hajime", "face": "normal", "text": "（自分の吸い口持ち……かなり通ってる人だ。よし、今日の自信作でいこう）" },
         { "speaker": "", "face": "", "text": "一台を作って運ぶ。男の人は一口吸って、少しだけ眉を動かした。" },
         { "speaker": "???", "face": "normal", "text": "……ふうん。ねえ君、この一台、狙いは？" },
-        { "type": "choice", "id": "reviewer_ask", "choices": [
+        { "type": "choice", "prompt": "客の狙いについて聞かれている", "id": "reviewer_ask", "choices": [
           { "text": "素直に狙いを話す", "next": "honest" },
           { "text": "ちょっと盛って話す", "next": "brag" }
         ] },

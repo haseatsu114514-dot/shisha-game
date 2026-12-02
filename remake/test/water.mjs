@@ -53,10 +53,12 @@ const context = vm.createContext({ console, document, window, Node: Element, Eve
   performance: { now: () => now }, MutationObserver: Observer,
   requestAnimationFrame(fn) { frames.set(++frameId, fn); return frameId; }, cancelAnimationFrame(id) { frames.delete(id); },
   localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)) }, setTimeout, clearTimeout,
+  // 水入れのランク見積もりは置いたままの手際の秒も追う（#4567）。検査の終わりを待たせない。
+  setInterval: (fn, ms) => setInterval(fn, ms).unref(), clearInterval,
 });
 const modules = new Map();
 const order = [];
-const session = new vm.SyntheticModule(["stepPanel", "benchRoot", "craftTest", "newSession", "openBench", "waitBenchReady", "setBenchWater", "explainTutorialStep"], function() {
+const session = new vm.SyntheticModule(["stepPanel", "benchRoot", "craftTest", "newSession", "openBench", "waitBenchReady", "setBenchWater", "explainTutorialStep", "refreshBench"], function() {
   this.setExport("stepPanel", () => { order.push("water"); const panel = new Element(); document.body.append(panel); return panel; });
   this.setExport("benchRoot", () => document.body);
   this.setExport("craftTest", { auto: null });
@@ -64,6 +66,7 @@ const session = new vm.SyntheticModule(["stepPanel", "benchRoot", "craftTest", "
   this.setExport("openBench", () => {});
   this.setExport("waitBenchReady", async () => {});
   this.setExport("setBenchWater", () => {});
+  this.setExport("refreshBench", () => {});
   this.setExport("explainTutorialStep", async () => true);
 }, { context });
 const stubs = new Map();
@@ -97,18 +100,35 @@ function tick(ms) { now += ms; const pending = [...frames.values()]; frames.clea
 function mounted(options = {}) {
   const panel = new Element(); document.body.append(panel);
   const m = view.mountWater(panel, options);
-  return { ...m, panel, button: name => m.root.querySelector(`[data-test="water-${name}"]`) };
+  return { ...m, get seconds() { return m.seconds; }, get spilled() { return m.spilled; }, panel, button: name => m.root.querySelector(`[data-test="water-${name}"]`) };
 }
 const down = (m, which = "pour") => fire(m.button(which), "pointerdown", { button: 0, isPrimary: true, pointerId: 1 });
 const quantity = m => Number.parseFloat(m.root.querySelector('[data-test="water-meter"]').getAttribute("aria-valuenow")) / 100;
 async function finish(m) { m.confirm(); const q = await m.result; m.panel.remove(); return q; }
 
-await check("four water bands render and confirm their messages", async () => {
-  for (const [q, band, label, message] of [
-    [0, "none", "ステムに届いていない", "ステムが水に届いていない。煙が冷えないぞ"],
-    [model.STEM_TIP, "shallow", "浸かりが浅い", "浅め。煙が冷えきらず、喉に当たるかも"],
-    [model.WATER.low, "ideal", "ちょうどよく浸かっている", "ステムがほどよく浸かった。すっきりした吸い心地になりそう"],
-    [model.WATER.high + .01, "deep", "深い", "深め。吸い心地が重くなりそう"],
+await check("water precision is worth more than speed, and confirmation records the playable time", async () => {
+  for (const [quantity, seconds, score] of [[.50, 6, 100], [.48, 7, 99], [.52, 21, 85], [.44, 6, 85], [.56, 10, 81], [0, 0, 0]]) {
+    assert.equal(model.evaluateWater(quantity, seconds).score, score);
+  }
+  const m = mounted({ quantity: .5 });
+  tick(5000);
+  document.hidden = true;
+  fire(document, "visibilitychange");
+  tick(12000);
+  document.hidden = false;
+  fire(document, "visibilitychange");
+  tick(2000);
+  assert.equal(await finish(m), .5);
+  assert.equal(m.seconds, 7);
+});
+
+await check("water zones show the precise line and confirm silently", async () => {
+  for (const [q, band, label] of [
+    [0, "none", "ステムに届いていない"],
+    [model.STEM_TIP, "shallow", "水が少ない"],
+    [model.WATER.low, "ideal", "目安の範囲"],
+    [model.WATER.neutral, "ideal", "理想の水位"],
+    [model.WATER.high + .01, "deep", "水が多い"],
   ]) {
     const m = mounted({ quantity: q });
     const status = m.button("status"), tip = m.button("tip");
@@ -117,16 +137,16 @@ await check("four water bands render and confirm their messages", async () => {
     assert.equal(m.button("meter").getAttribute("aria-valuetext"), label);
     assert.ok(!m.root.descendants().some(node => node.textContent?.includes("%")));
     m.cancel(); await assert.rejects(m.result, { name: "AbortError" }); m.panel.remove();
-    // 「自動で失敗」は今の水量のまま確定する。各区分の確定文をここで確かめる（成功側は次の検査）。
+    // 「自動で失敗」は各区分の水量をそのまま評価する（成功側は次の検査）。
     session.namespace.craftTest.auto = "bad";
     const cs = { water: q }; await view.stepWater(cs);
-    assert.equal(cs.water, q); assert.equal(notices.at(-1), message);
+    assert.equal(cs.water, q);
+    assert.deepEqual(cs.waterResult, model.evaluateWater(q, 0));
+    assert.equal(notices.length, 0);
     session.namespace.craftTest.auto = null;
   }
 });
 await check("auto good confirms neutral water; auto bad and manual keep the current amount (#3938)", async () => {
-  const ideal = "ステムがほどよく浸かった。すっきりした吸い心地になりそう";
-  const none = "ステムが水に届いていない。煙が冷えないぞ";
   // 開始時（未設定＝空）でも、途中再開の実量でも、「自動で成功」は目安の真ん中で確定する。
   for (const start of [undefined, 0, model.STEM_TIP, model.WATER.high + .01, 1]) {
     session.namespace.craftTest.auto = "good";
@@ -134,12 +154,12 @@ await check("auto good confirms neutral water; auto bad and manual keep the curr
     assert.equal(cs.water, model.WATER.neutral, `auto good from ${start}`);
     const comfort = model.waterComfort(cs.water); // 別realmの戻り値なので項目ごとに比べる。
     assert.equal(comfort.band, "ideal"); assert.equal(comfort.drawW, 0); assert.equal(comfort.bubble, 1);
-    assert.equal(notices.at(-1), ideal);
+    assert.equal(notices.length, 0);
   }
   // 「自動で失敗」は成功側と混同しない。開始時の空のまま確定する。
   session.namespace.craftTest.auto = "bad";
   const bad = {}; await view.stepWater(bad);
-  assert.equal(bad.water, 0); assert.equal(model.waterComfort(bad.water).band, "none"); assert.equal(notices.at(-1), none);
+  assert.equal(bad.water, 0); assert.equal(model.waterComfort(bad.water).band, "none"); assert.equal(notices.length, 0);
   // 手動（自動なし）は確定ボタンを押すまで待ち、空から始まる量を変えない。
   session.namespace.craftTest.auto = null;
   const manual = {}; const pending = view.stepWater(manual);
@@ -151,7 +171,7 @@ await check("auto good confirms neutral water; auto bad and manual keep the curr
   assert.equal(confirmations.at(-1).options.find(option => option.primary).value, false);
   emptyChoice = true;
   fire(confirm, "click"); await pending;
-  assert.equal(manual.water, 0); assert.equal(notices.at(-1), none);
+  assert.equal(manual.water, 0); assert.equal(notices.length, 0);
 });
 await check("a blocked view keeps one animation frame while the wave settles (no doubling freeze)", async () => {
   // 注いだ直後（水面がまだ揺れている）に説明や MENU を開く。予約したコマが毎回2つに増えると、数秒で画面が固まる。
@@ -185,8 +205,12 @@ await check("water sound follows hold and stops on release, cancel and bounds", 
   }
 });
 await check("rates use elapsed seconds, including partitioned frames and long hold", () => {
-  near(model.changeWater(.5, "pour", 1), .68); near(model.changeWater(.5, "drain", 1), .47);
+  near(model.changeWater(.5, "pour", 1), .68);
+  near(model.changeWater(.5, "drain", .2), .481);
+  near(model.changeWater(.5, "drain", 1), .288375);
   let q = .5; for (let i = 0; i < 100; i++) q = model.changeWater(q, "pour", .01); near(q, .68);
+  q = .5; for (let i = 0; i < 100; i++) q = model.changeWater(q, "drain", .01, i / 100);
+  near(q, model.changeWater(.5, "drain", 1));
   assert.equal(model.changeWater(.99, "pour", 30), 1); assert.equal(model.changeWater(.01, "drain", 30), 0);
 });
 await check("clamp, finite defaults and inclusive ideal boundaries", () => {
@@ -205,8 +229,25 @@ await check("first entry starts empty; an in-progress real amount is not reset",
 await check("pour/drain operate continuously; wave never alters saved q", async () => {
   const m = mounted({ quantity: .5 }); down(m); tick(1000); near(quantity(m), .68);
   fire(window, "pointerup", { pointerId: 1 }); tick(1000); near(quantity(m), .68);
-  down(m, "drain"); tick(2000); near(quantity(m), .62);
-  fire(window, "pointerup", { pointerId: 1 }); tick(1000); near(await finish(m), .62);
+  down(m, "drain"); tick(500); near(quantity(m), .61);
+  fire(window, "pointerup", { pointerId: 1 }); tick(1000); near(await finish(m), .61);
+  near(m.spilled, .07);
+});
+await check("only water actually removed counts, even when the final level is precise", async () => {
+  const m = mounted({ quantity: .57 });
+  down(m, "drain"); tick(200);
+  const firstTilt = Number(m.root.dataset.tilt);
+  tick(300);
+  assert(Number(m.root.dataset.tilt) > firstTilt);
+  const q = await finish(m);
+  near(q, .50);
+  near(m.spilled, .07);
+  assert.equal(m.root.dataset.tilt, "0");
+  assert.equal(model.evaluateWater(q, m.seconds, m.spilled).score, 90);
+  assert.equal(model.evaluateWater(q, m.seconds).score, 100);
+  const empty = mounted({ quantity: .02 });
+  down(empty, "drain"); tick(2000);
+  near(await finish(empty), 0); near(empty.spilled, .02);
 });
 for (const type of ["pointerup", "pointercancel", "lostpointercapture", "pointerleave", "pointerout"]) await check(`${type} stops until a new press`, async () => {
   const m = mounted({ quantity: .5 }); down(m); tick(500); fire(m.button("pour"), type, { pointerId: 1 }); tick(2000); near(quantity(m), .59);
@@ -226,9 +267,9 @@ for (const boundary of ["blur", "hidden", "menu", "load", "help"]) await check(`
 });
 await check("keyboard held input, release and repeat suppression after blur", async () => {
   const m = mounted({ quantity: .5 }); const b = m.button("drain"); fire(b, "keydown", { key: "Enter", repeat: false }); tick(1000);
-  fire(window, "blur"); fire(b, "keydown", { key: "Enter", repeat: true }); tick(1000); near(quantity(m), .47);
+  fire(window, "blur"); fire(b, "keydown", { key: "Enter", repeat: true }); tick(1000); near(quantity(m), .288375);
   fire(b, "keyup", { key: "Enter" }); fire(b, "keydown", { key: "Enter", repeat: false }); tick(1000);
-  fire(window, "keyup", { key: "Enter" }); tick(1000); near(await finish(m), .44);
+  fire(window, "keyup", { key: "Enter" }); tick(1000); near(await finish(m), .07675);
 });
 await check("cancel, screen leave, state replacement and reentry never commit or resume", async () => {
   for (const reason of ["cancel", "leave", "state"]) {

@@ -95,6 +95,7 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
   assert.equal(chapterFourTourCompanion(value), null);
   const { script, picks } = chapterFourTourScript(value, dialogues);
   assert.equal(script.lines.some(line => line.type === "choice"), false);
+  assert.equal(script.metadata, undefined, "no companion: no private scene to inherit");
   assert.deepEqual(picks, {});
   const lines = id => dialogues[id].lines;
   assert.deepEqual(script.lines, [...lines(CH4_TOUR_SCENES.open), ...lines(CH4_TOUR_SCENES.alone), ...lines(CH4_TOUR_SCENES.with.naru)]);
@@ -114,6 +115,11 @@ for (const companion of OVERSEAS_HEROINES) {
   assert.deepEqual(script.lines.slice(0, -1), [...lines(CH4_TOUR_SCENES.open), ...lines(CH4_TOUR_SCENES.ask[companion]), ...lines(CH4_TOUR_SCENES.choose)]);
   assert.deepEqual(picks[CH4_TOUR_PICK.companion].lines, [...lines(CH4_TOUR_SCENES.naruLeaves), ...lines(CH4_TOUR_SCENES.with[companion])]);
   assert.deepEqual(picks[CH4_TOUR_PICK.naru].lines, [...lines(CH4_TOUR_SCENES.stay[companion]), ...lines(CH4_TOUR_SCENES.with.naru)]);
+  // 私的な場面の引き継ぎ: みんとの場面（metadata.private_scene）を含む合成だけ、私用になる（名前欄の呼び名が元場面と食い違わない）
+  const priv = companion === "minto" ? { private_scene: true } : undefined;
+  assert.deepEqual(script.metadata, priv, `${companion}: script inherits private_scene`);
+  assert.deepEqual(picks[CH4_TOUR_PICK.companion].metadata, priv, `${companion}: companion pick inherits private_scene`);
+  assert.deepEqual(picks[CH4_TOUR_PICK.naru].metadata, priv, `${companion}: naru pick inherits private_scene`);
   assert.equal(chapterFourTourPartner(value, ["ch4_tour", CH4_TOUR_PICK.companion]), companion);
   assert.equal(chapterFourTourPartner(value, ["ch4_tour", CH4_TOUR_PICK.naru]), "naru");
   assert.equal(chapterFourTourPartner(value, ["ch4_tour"]), null, "ended before choosing");

@@ -27,7 +27,7 @@ import { applyAssistRecovery } from "./tournament-resources.js";
 import { play } from "../vn/engine.js";
 import { deliverLimeMessage, openLime } from "../daily/phone.js";
 import { playBgm, SE } from "../core/audio.js";
-import { newSession, openBench, waitBenchReady, benchRoot } from "../craft/session.js";
+import { newSession, openBench, waitBenchReady, warmBenchEntry, benchRoot } from "../craft/session.js";
 import { stepSetup, stepMix, stepPack, stepPlace, stepSteamTime } from "../craft/steps.js";
 import { stepWater } from "../craft/water-view.js";
 import { runHoles } from "../craft/holes.js";
@@ -164,6 +164,7 @@ function renderEntry(owner) {
   ], "課題はストロベリー。アフサールの新作を主催者が支給。制作から提供、その後の調整まで同じ一台で行います。");
 }
 function renderReady(owner) {
+  void warmBenchEntry("tournament");
   card(owner, "ready", "一台で、最後まで。", "予選・準決勝はありません。提供後も、客席で吸われた一台を2回調整します。", [
     button(owner, "制作を始める", "craft-start", async () => {
       const p = progress();

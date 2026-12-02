@@ -109,20 +109,20 @@ await suite("side-area", async check => {
     await toTalk(page);
     await live(page, "next").waitFor();
     const g = await geometry(page);
-    assert.deepEqual(g.buttons.map((b) => b.id).sort(), ["auto", "config", "glossary", "log", "next", "skip"]);
+    assert.deepEqual(g.buttons.map((b) => b.id).sort(), ["auto", "config", "log", "next", "skip"]);
     assertPlacement(g, "会話");
     // 帯: 章・街・日付と時間帯。字は実寸 11.5px 以上、日付は 12.5px 以上
     assert.equal(g.chapter.text, "第一章");
     assert.equal(g.city.text, "橙須");
     assert.equal(g.when.text, "五日目・夜");
     assert(g.chapter.font >= 11.4 && g.when.font >= 12.4 && g.city.font >= 18, JSON.stringify([g.chapter.font, g.when.font, g.city.font]));
-    // ステージの中: 用語・設定も含めて余白へ出した5つは隠れる
+    // ステージの中: 設定も含めて余白へ出した4つは隠れる
     const inStage = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll("#vn .vn-ctl")].map((n) => [n.dataset.test, getComputedStyle(n).visibility !== "hidden" && getComputedStyle(n).display !== "none" && n.getClientRects().length > 0])));
-    assert.deepEqual(inStage, { "vn-auto": false, "vn-skip": false, "vn-log": false, "vn-glossary": false, "vn-config": false });
+    assert.deepEqual(inStage, { "vn-log": false, "vn-auto": false, "vn-skip": false, "vn-config": false });
 
-    // 用語も右上から開閉でき、開いている間は送りを止める。
-    await page.locator(t("side-glossary")).tap();
-    await page.locator(".glossary-modal").waitFor();
+    // 設定を右上から開閉でき、開いている間は送りを止める。
+    await page.locator(t("side-config")).tap();
+    await page.locator("#modal.show").waitFor();
     await idle(page, "next").waitFor({ state: "attached" });
     await page.keyboard.press("Escape");
     await live(page, "next").waitFor();
@@ -306,21 +306,30 @@ await suite("side-area", async check => {
     const inStage = await page.evaluate(() => [".bench-guide > summary", ".bench-top > .bench-appearance-button"].map((sel) => getComputedStyle(document.querySelector(`.bench ${sel}`)).visibility)
       .concat(getComputedStyle(document.querySelector(".bench-top > .craft-rank")).opacity));
     assert.deepEqual(inStage, ["hidden", "hidden", "0"]);
-    // ランク: まだ点が無い間は「—」。右の余白の下（切り欠きの帯より下）で、ステージに掛からない
+    // 水を注ぐまでは未評価（#4559・#4567）。右の余白の下（切り欠きの帯より下）に「—」で表示し、ステージに掛からない
     const rank = async () => page.evaluate(() => {
       const n = document.querySelector('[data-test="side-rank"]'), r = n.getBoundingClientRect(), stage = document.getElementById("stage").getBoundingClientRect();
-      const img = n.querySelector("img");
+      const img = n.querySelector("img"), meter = n.querySelector(".side-rank-meter");
       return { hidden: n.hidden, grade: n.dataset.grade, src: img.hidden ? "" : img.getAttribute("src"), left: r.left - stage.right, top: (r.top - stage.top) / stage.height, bottom: r.bottom - innerHeight,
-        width: r.width, inStage: document.querySelector(".bench-top > .craft-rank").dataset.grade };
+        width: r.width, inStage: document.querySelector(".bench-top > .craft-rank").dataset.grade,
+        mark: n.querySelector("b").textContent, meter: meter.hidden ? null : meter.firstElementChild.style.width };
     });
     const before = await rank();
-    assert.equal(before.hidden, false); assert.equal(before.grade, "unavailable"); assert.equal(before.src, "");
+    assert.equal(before.hidden, false);
+    assert.equal(before.inStage, "unavailable");
+    assert.equal(before.grade, before.inStage);
+    assert.equal(before.mark, "—");
+    assert.equal(before.src, "");
+    assert.equal(before.meter, null);
     assert(before.left >= -0.5 && before.top >= 0.7 && before.bottom <= 0.5, JSON.stringify(before));
     // 点が付いたら同じ絵を大きく（帯の中のランクより大きい）
     await page.evaluate(() => QA.bench.rankHud.update({ grade: "A", progress: .5, artwork: { wide: "img/ui/craft-rank/rank-A.webp", compact: "img/ui/craft-rank/rank-A.webp" } }));
     await page.waitForFunction(() => document.querySelector('[data-test="side-rank"]').dataset.grade === "A");
     const after = await rank();
     assert.match(after.src, /rank-A\.webp$/);
+    assert.equal(after.meter, "50%");
+    await page.evaluate(() => QA.bench.rankHud.update({ grade: "A", progress: .625, artwork: { wide: "img/ui/craft-rank/rank-A.webp", compact: "img/ui/craft-rank/rank-A.webp" } }));
+    await page.waitForFunction(() => document.querySelector(".side-rank-meter i").style.width === "62.5%");
     const railHeight = await page.evaluate(() => document.querySelector(".bench-top").getBoundingClientRect().height);
     assert(after.width > railHeight, `余白のランク（幅 ${after.width}px）は上の帯（高さ ${railHeight}px）の中より大きい`);
     // 「?」: 余白から開いて閉じる。開いている間は押された色

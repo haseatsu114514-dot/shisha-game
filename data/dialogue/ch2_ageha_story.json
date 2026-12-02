@@ -70,15 +70,12 @@
         },
         {
           "type": "choice",
+          "prompt": "さっぱり系の理由について聞かれている",
           "id": "ch2_vibes_scout",
           "choices": [
             {
               "text": "上着を着たまま、水を一気に飲んだから",
               "next": "hit"
-            },
-            {
-              "text": "甘いものが好きそうな服だから",
-              "next": "miss"
             },
             {
               "text": "疲れて見えたから、甘いもので元気に",
@@ -269,15 +266,12 @@
         },
         {
           "type": "choice",
+          "prompt": "バニラ寄りの理由について聞かれている",
           "id": "ch2_vibes_gyaru",
           "choices": [
             {
               "text": "スマホの通知を気にしてて、落ち着きたそう",
               "next": "hit"
-            },
-            {
-              "text": "ピーチの色が服に合わないから",
-              "next": "miss"
             },
             {
               "text": "スマホばかり見てて、退屈そうだから",
@@ -446,6 +440,7 @@
         },
         {
           "type": "choice",
+          "prompt": "軽めを選んだ理由について聞かれている",
           "id": "ch2_vibes_newcomer",
           "choices": [
             {
@@ -454,10 +449,6 @@
             },
             {
               "text": "雑誌を見て来たから、映える色がいい",
-              "next": "miss"
-            },
-            {
-              "text": "初めての人は、みんな軽いのが好き",
               "next": "miss"
             }
           ]
@@ -553,6 +544,7 @@
         },
         {
           "type": "choice",
+          "prompt": "店の外で会えるかについて聞かれている",
           "id": "bond_q1_ageha",
           "romance_char": "ageha",
           "choices": [
@@ -676,15 +668,12 @@
         },
         {
           "type": "choice",
+          "prompt": "助け舟について聞かれている",
           "id": "ch2_vibes_magazine",
           "choices": [
             {
               "text": "顔を見て、調子と気分を読んでる",
               "next": "hit"
-            },
-            {
-              "text": "理論で決めていることにする",
-              "next": "theory"
             },
             {
               "text": "モデルの話で盛り上げる",
@@ -897,6 +886,7 @@
         },
         {
           "type": "choice",
+          "prompt": "白いグミについて聞かれている",
           "id": "ch2_ageha_gummy_why",
           "choices": [
             {
@@ -1271,6 +1261,7 @@
         },
         {
           "type": "choice",
+          "prompt": "震える指について聞かれている",
           "id": "ch2_ageha_badday",
           "choices": [
             {
@@ -1688,6 +1679,7 @@
         },
         {
           "type": "choice",
+          "prompt": "感じ方の違いについて聞かれている",
           "id": "ch2_tasting_turn",
           "choices": [
             {
@@ -2282,7 +2274,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "ソファのクマたちが、昨日とは違う席に、ちょこんと座っていた。"
+          "text": "ソファのクマたちが、前に来た時とは違う席に、ちょこんと座っていた。"
         },
         {
           "speaker": "ageha",

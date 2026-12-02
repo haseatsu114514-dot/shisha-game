@@ -115,7 +115,7 @@ const gateScene = (id) => ({
   lines: [
     { speaker: "", text: `（……${privateCall(id)}のことを考えると、胸の奥がずっと落ち着かない）` },
     { speaker: "", text: "（この気持ちに、名前をつけるなら——）" },
-    { type: "choice", choices: [
+    { type: "choice", prompt: "告白について聞かれている", choices: [
       { text: "今日、想いを伝えよう", next: "go" },
       { text: "……まだ、今は胸にしまっておく", next: "wait" },
     ] },
@@ -227,6 +227,9 @@ async function playNightConfession(beat, { busyNight, companion, current }) {
 
 let milestonePlaying = false;
 
+/** 恋人の最初の節目（Lv1＝初めてのデート）を読了済みか。デートの誘いはこれが済んでから届く（#4440 B-B15）。 */
+const firstLoverDateSeen = (id) => (state.loverEventsSeen || []).includes(`lover_${id}_lv1`);
+
 /**
  * 現在の絆Lvまでの最初の未読場面。LIMEや旧セーブで先に進んでも、未読の前段を飛ばさない。
  * 地元が舞台の節目（lover_events.json の metadata.hometown: tsumugi の部屋・tonari、栞さんの部屋・PEPPERMINT など）は、
@@ -294,6 +297,9 @@ export async function playDate(id) {
     console.error(`[romance] Missing date scene for ${id}`);
     return false;
   }
+  // Lv1（初めてのデート）が未読なら、デートより先に節目を読む。誘いの段階でも止めているが、
+  // 旧セーブに残った誘いなど、ここへ直接来た場合の保険（#4440 B-B15）
+  if (!firstLoverDateSeen(id)) return playLoverMilestone(id);
   const owner = state, day = state.day;
   await prepareLoveAffinity([id]);
   if (state !== owner || state.day !== day || !isLover(id) || isPlaying()) return false;
@@ -421,6 +427,9 @@ export function loverMessages({ tournamentDay = false, fixedNight = () => false,
       continue;
     }
     // デートの誘い（数日おき。絆がMAXになっても頻度を落として続く）。恋人全員で1回分の枠を分け合う
+    // 最初の節目（Lv1＝初めてのデート）が未読の恋人には、まだ誘いを出さない。デートが節目より
+    // 先に来ると「初めてのデート」の前提が崩れるため（#4440 B-B15。サメちゃんは専用デートと
+    // samechanDateReady の側で順序を持つので除く）
     const maxed = (state.loveLevel[id] || 0) >= 5;
     const last = state.lastDate[id] ?? -9;
     const invId = `_date_inv_${id}${chapterKey}_d${state.day}`;
@@ -429,6 +438,7 @@ export function loverMessages({ tournamentDay = false, fixedNight = () => false,
     // 大会のある章は大会の前日まで。第5章は勝負の日の朝で日常が終わるので、日数で止めない（IR16）
     const beforeFinal = (state.chapter || 1) >= 5 || chapterDay(state) < 14;
     if (inviteOpen && schedule && hometownDateOpen(id) && gap >= (maxed ? 5 : 3) && beforeFinal && !read(invId)
+      && (id === "samechan" || firstLoverDateSeen(id))
       && (id !== "samechan" || samechanDateReady() && state.pendingInvite?.event !== "date_samechan")) {
       const lastInvite = lastInboxDay((i) => i.msg?.lover && i.msg.type === "invitation" && i.msg.sender === id);
       invites.push({ gap, lastInvite, msg: {

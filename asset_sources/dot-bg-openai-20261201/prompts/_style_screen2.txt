@@ -1,0 +1,5 @@
+FORMAT: one single frame of a cheesy old B-movie, exactly as it appears projected on a cinema screen. The frame fills the whole picture edge to edge: no cinema, no screen border, no letterbox bars, no audience, no subtitles. Wide landscape composition; keep the subject in the middle band (the top and bottom edges will be trimmed a little), large and readable at a glance (it is shown small inside a movie theater background).
+
+STYLE: high-quality modern 16-bit-era style pixel art (hard style): crisp square pixels, clean dark selective outlines, a limited palette, flat cel shading in 2-3 tone steps, no dithering noise, no blur, no anti-aliasing. Native pixel resolution about 240 pixels wide, every pixel a clean square block. Bold, simple shapes, slightly campy B-movie charm.
+
+ALWAYS: no text, no letters, no title, no logos, no numbers, no watermark, no UI, no hookah.

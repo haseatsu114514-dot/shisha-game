@@ -9,14 +9,14 @@ const native = (page, name) => page.waitForFunction(name =>
   document.getElementById("stage").dataset.portraitScene === name &&
   getComputedStyle(document.getElementById("rotate-hint")).display === "none", name);
 const options = { viewport: tall, hasTouch: true, isMobile: true, reducedMotion: "reduce" };
-async function start(page) {
+async function start(page, progress = {}) {
   await page.waitForFunction(() => window.__verticalLook?.scene() === "title");
-  await page.evaluate(async () => {
+  await page.evaluate(async progress => {
     const { newGame } = await import("./js/core/state.js");
     const { clearScreen } = await import("./js/core/ui.js");
-    Object.assign(newGame(), { chapter: 2, phase: "daily", day: 18, slot: 1 });
+    Object.assign(newGame(), { chapter: 2, phase: "daily", day: 18, slot: 1 }, progress);
     clearScreen();
-  });
+  }, progress);
 }
 async function rotate(page, name) {
   await page.setViewportSize(wide);
@@ -26,6 +26,100 @@ async function rotate(page, name) {
 }
 
 await suite("portrait_live_scenes", async check => {
+  await check("steam-tutorial-help-fits-and-closes", async page => {
+    await start(page);
+    await page.evaluate(async () => {
+      localStorage.removeItem("suien_step_intro");
+      const { openBench, newSession } = await import("./js/craft/session.js");
+      const { runSteamDodge } = await import("./js/craft/steam.js");
+      const cs = newSession("tutorial");
+      cs.onboarding = true;
+      openBench(cs, {});
+      window.dodgeDone = runSteamDodge(cs).then(() => cs.steam);
+    });
+    const field = page.locator(".vtc-dodge-arena .dodge");
+    await field.waitFor();
+    const guide = button(page, "vt-craft-tut");
+    await guide.waitFor();
+    const box = await guide.boundingBox();
+    assert(box.width >= tall.width * .95 && box.x >= 0 && box.x + box.width <= tall.width + 1);
+    const count = Number(await guide.getAttribute("data-count"));
+    for (let index = 1; index < count; index++) {
+      await guide.tap({ position: { x: 24, y: 24 } });
+      await page.waitForFunction(i => document.querySelector(".vtc-tut").dataset.index === String(i + 1), index);
+    }
+    await button(page, "vt-craft-tut-go").tap();
+    await guide.waitFor({ state: "hidden" });
+    const pad = button(page, "dodge-pad");
+    const arena = await field.boundingBox(), stick = await pad.boundingBox();
+    assert(arena.width >= tall.width * .98 && arena.height > arena.width * .8);
+    assert(stick.y >= arena.y + arena.height && stick.width > tall.width * .45);
+    const warmup = button(page, "steam-warmup-start");
+    await warmup.waitFor();
+    await page.setViewportSize(wide);
+    await page.locator("#screen .steam-play .dodge .steam-warmup").waitFor();
+    await page.setViewportSize(tall);
+    await field.waitFor();
+    await warmup.tap();
+    await button(page, "steam-clock").waitFor();
+    const clock = await button(page, "steam-clock").boundingBox();
+    assert(Math.abs((clock.y + clock.height / 2) - (arena.y + arena.height / 2)) < 4);
+    await button(page, "dodge-precision").tap();
+    assert.equal(await button(page, "dodge-precision").getAttribute("aria-pressed"), "true");
+    await button(page, "dodge-refresh").tap();
+    assert.equal(await button(page, "dodge-refresh").getAttribute("data-remaining"), "0");
+    const result = button(page, "vt-craft-result-next");
+    await result.waitFor({ timeout: 30000 });
+    await result.tap();
+    assert.equal(await page.evaluate(async () => (await window.dodgeDone).refreshesUsed), 1);
+  }, options);
+
+  await check("short-screen-learned-dodge-actions", async page => {
+    await start(page);
+    await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      const { newSession, openBench } = await import("./js/craft/session.js");
+      const { runSteamDodge } = await import("./js/craft/steam.js");
+      state.flags._sumi_attack_learned = true;
+      const cs = newSession("practice");
+      openBench(cs, {});
+      void runSteamDodge(cs);
+    });
+    const attack = button(page, "dodge-slash"), swap = page.locator(".vtc-dodge-swap");
+    await attack.tap();
+    assert.equal(await attack.getAttribute("data-uses"), "1");
+    await swap.tap();
+    await button(page, "dodge-precision").tap();
+    assert.equal(await button(page, "dodge-precision").getAttribute("aria-pressed"), "true");
+    await swap.tap();
+    assert(await attack.isVisible());
+  }, { ...options, viewport: { width: 320, height: 568 } });
+
+  await check("day-7-foil-choice-shows-complete-rig", async page => {
+    await start(page, { chapter: 1, day: 7, slot: 2 });
+    await page.evaluate(async () => {
+      const { runFullPractice } = await import("./js/craft/practice.js");
+      void runFullPractice({ kind: "midcheck", orderId: "naru_match" });
+    });
+    await native(page, "equipment");
+    await button(page, "opt-true").waitFor();
+    const equipment = await page.locator(".bench:not(.done) .bench-left").evaluate(left => {
+      const frame = left.getBoundingClientRect();
+      const speech = left.querySelector(".bench-audience").getBoundingClientRect();
+      return ["bowl", "tray", "stem", "base"].map(part => {
+        const art = left.querySelector(`.worker-${part}`);
+        const { top, right, bottom, left: x, width, height } = art.getBoundingClientRect();
+        return { part, visible: width > 0 && height > 0 && getComputedStyle(art).visibility === "visible",
+          fits: x >= frame.left && right <= frame.right && top >= frame.top && bottom <= frame.bottom,
+          clear: x >= speech.right || right <= speech.left || top >= speech.bottom || bottom <= speech.top };
+      });
+    });
+    assert(equipment.every(part => part.visible && part.fits && part.clear), JSON.stringify(equipment));
+    await button(page, "opt-true").tap();
+    await button(page, "opt-true").waitFor({ state: "detached" });
+    assert.equal(await page.locator(".naru-match-foil").count(), 0);
+  }, options);
+
   await check("vent-and-charcoal-commit-the-tapped-choices", async page => {
     await start(page);
     await page.evaluate(async () => {
@@ -54,72 +148,105 @@ await suite("portrait_live_scenes", async check => {
     assert.deepEqual(await page.evaluate(() => window.craftChoices), ["closed", "four"]);
   }, { ...options, reducedMotion: "no-preference" });
 
+  // 店番は、縦画面の試作と同じ画面（2026-12-02 #4639・looks/vertical/floor.js）。画面は Shadow DOM の中（Playwright の locator はそのまま届く）
+  const floorOpen = (page) => page.waitForSelector('[data-test="vt-floor"]');
+  // 開店の帯（約1.5秒）が出ている間は、休止などを受けない
+  const floorLive = (page) => page.waitForFunction(() => {
+    const phone = document.querySelector('[data-test="vt-floor"]')?.shadowRoot?.querySelector(".phone");
+    return phone?.dataset.flMode === "live" && phone.dataset.band !== "true";
+  }, null, { timeout: 15000 });
+  const floorAct = (page, act, i = null) => page.locator(`[data-test="vt-floor"] [data-act="${act}"]${i === null ? "" : `[data-i="${i}"]`}`).first().tap();
   for (const venue of ["tonari", "mukai", "dubai"]) await check(`floor-${venue}-settles-shift`, async page => {
     await start(page);
     await page.evaluate(async venue => {
       const { runTonariFloor } = await import("./js/daily/tonari-floor-view.js");
       window.shiftResult = runTonariFloor({ venue, seed: 4, chapter: 4 });
     }, venue);
-    await native(page, "floor");
-    assert.equal(await page.locator(".tonari-floor").getAttribute("data-venue"), venue);
-    const tap = key => button(page, `tonari-floor-${key}`).tap();
-    await tap("option-start");
-    if (venue === "tonari") await rotate(page, "floor");
-    await tap("pause");
-    await tap("option-close");
-    await tap("option-confirm-close");
-    await tap("option-continue");
-    assert.ok(await page.evaluate(() => window.shiftResult));
+    await floorOpen(page);
+    assert.equal(await page.locator('[data-test="vt-floor"] .fl-table').count(), 5, "five tables");
+    await floorAct(page, "fl-start");
+    await floorLive(page);
+    if (venue === "tonari") {
+      // 横に持つと回転案内が出て店の時間が止まり、縦に戻すと同じ営業が続く
+      await page.setViewportSize(wide);
+      await page.waitForFunction(() => document.documentElement.dataset.rotateGuard === "true");
+      await page.setViewportSize(tall);
+      await page.waitForFunction(() => document.documentElement.dataset.rotateGuard !== "true");
+      assert.equal(await page.locator('[data-test="vt-floor"]').count(), 1, "the shift survives the rotation");
+    }
+    await floorAct(page, "fl-pause");
+    await floorAct(page, "fl-pause-pick", 2); // 早じまいにする
+    await floorAct(page, "fl-pause-pick", 1); // 店を閉める
+    await page.locator('[data-test="vt-floor"] [data-act="fl-result-next"]').waitFor({ timeout: 15000 });
+    await floorAct(page, "fl-result-next");
+    await floorAct(page, "fl-result-next");
+    const result = await page.evaluate(async () => {
+      const r = await window.shiftResult;
+      const { state } = await import("./js/core/state.js");
+      return { sales: r?.sales, rank: r?.rank, venue: r?.venue, rep: state.flags._floor_rep, host: !!document.querySelector('[data-test="vt-floor"]') };
+    });
+    assert.equal(result.venue, venue);
+    assert.ok(Number.isInteger(result.sales) && typeof result.rank === "string", JSON.stringify(result));
+    assert.equal(result.host, false, "the floor screen is removed after the shift");
   }, options);
 
-  await check("floor-orders-stay-readable-and-tappable", async page => {
+  await check("floor-five-tables-and-the-lower-screen", async page => {
     await start(page);
     await page.evaluate(async () => {
-      const { state } = await import("./js/core/state.js");
-      const { bgUrl } = await import("./js/core/data.js");
-      const { floorTest, runTonariFloor } = await import("./js/daily/tonari-floor-view.js");
-      Object.assign(state, { chapter: 1, day: 4 });
-      floorTest.manual = true;
-      void runTonariFloor({ seed: 7, chapter: 1, art: bgUrl("res://assets/backgrounds/bg_tonari_inside.png", "day") });
+      const { runTonariFloor } = await import("./js/daily/tonari-floor-view.js");
+      void runTonariFloor({ seed: 7, chapter: 1, level: 2, dusk: true });
     });
-    await native(page, "floor");
-    await button(page, "tonari-floor-option-start").tap();
+    await floorOpen(page);
+    await floorAct(page, "fl-start");
+    await floorLive(page);
+    // 最初の5人の到着を今にそろえ、5卓すべてに客を座らせる
     await page.evaluate(async () => {
-      const { floorTest } = await import("./js/daily/tonari-floor-view.js");
-      // 1卓「フルーティ」残り3秒と2卓「刺激系」残り6秒の注文が並ぶ所まで進める。
-      floorTest.api.tick(28);
+      const { verticalFloorTest } = await import("./js/looks/vertical/floor.js");
+      const scene = verticalFloorTest.scene;
+      Object.values(scene.s.guests).slice(0, 5).forEach((guest) => { guest.arrive = scene.s.t + 1; });
+      scene.advance(3);
     });
-    await page.waitForFunction(() => document.querySelector(".tonari-floor")?.dataset.band === "false" && !document.querySelector(".tf-pop"));
-    const orders = page.locator('.tf-spot[data-phase="order"] .tf-bubble');
-    const cards = await orders.evaluateAll(nodes => nodes.map(card => {
-      const rect = card.getBoundingClientRect();
-      const parts = [".tf-tag-want", ".tf-wish > span:last-child", ".tf-tag-no", ".tf-tag-face b"].map(selector => {
-        const node = card.querySelector(selector);
-        const bounds = node.getBoundingClientRect();
-        const { x, y, width, height } = bounds;
-        return { text: node.textContent, visible: getComputedStyle(node).visibility === "visible" &&
-          bounds.left >= rect.left - 1 && bounds.right <= rect.right + 1 && bounds.top >= rect.top - 1 && bounds.bottom <= rect.bottom + 1 &&
-          card.contains(document.elementFromPoint(x + width / 2, y + height / 2)) };
-      });
-      return { rect: rect.toJSON(), parts };
+    const cards = await page.locator('[data-test="vt-floor"] .fl-table').evaluateAll(nodes => nodes.map(node => {
+      const box = node.querySelector(".fl-box").getBoundingClientRect();
+      return { id: node.dataset.id, phase: node.dataset.phase, box: { left: box.left, top: box.top, right: box.right, bottom: box.bottom } };
     }));
-    assert.deepEqual(cards.map(card => card.parts.map(part => part.text)), [
-      ["注文", "フルーティ", "1", "3"], ["注文", "刺激系", "2", "6"],
-    ]);
-    const [{ rect: first }, { rect: second }] = cards;
-    assert(first.bottom <= second.top || second.bottom <= first.top || first.right <= second.left || second.right <= first.left,
-      `Order cards overlap: ${JSON.stringify([first, second])}`);
-    assert(cards.every(card => card.parts.every(part => part.visible)), `An order field is covered: ${JSON.stringify(cards)}`);
-    await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/floor-two-orders.png` });
-    const sheet = button(page, "tonari-floor-sheet");
-    for (const id of [1, 2]) {
-      await page.locator(`.tf-spot[data-id="${id}"] .tf-tag-box`).tap();
-      assert.equal(await sheet.locator("h2 b").textContent(), String(id));
-      await button(page, "tonari-floor-sheet-later").tap();
+    assert.equal(cards.filter(card => card.phase !== "empty").length, 5, JSON.stringify(cards));
+    for (const [i, a] of cards.entries()) for (const b of cards.slice(i + 1)) {
+      assert(a.box.right <= b.box.left || b.box.right <= a.box.left || a.box.bottom <= b.box.top || b.box.bottom <= a.box.top,
+        `table cards overlap: ${JSON.stringify([a, b])}`);
     }
-    await button(page, "tonari-floor-table-1").focus();
-    await page.keyboard.press("ArrowUp");
-    assert.equal(await page.locator(":focus").getAttribute("data-test"), "tonari-floor-table-2");
+    // 卓を押すと、下画面がその卓の客に替わる
+    for (const id of ["4", "2"]) {
+      await page.locator(`[data-test="vt-floor"] .fl-table[data-id="${id}"]`).tap();
+      await page.waitForFunction(id => {
+        const root = document.querySelector('[data-test="vt-floor"]').shadowRoot;
+        return root.querySelector('.fl-table[data-sel="true"]')?.dataset.id === id && root.querySelector(".fl-guest")?.textContent.includes(id);
+      }, id);
+    }
+    await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/floor-five-tables.png` });
+  }, options);
+
+  await check("floor-howto-and-tutorial-return-to-the-game", async page => {
+    await start(page);
+    // 開店前の札の「遊び方」は、本編にチュートリアルを開かせる（同じ一日をやり直す）
+    await page.evaluate(async () => {
+      const { runTonariFloor } = await import("./js/daily/tonari-floor-view.js");
+      window.howto = runTonariFloor({ seed: 3, chapter: 1, level: 1, dusk: true, offerTutorial: true });
+    });
+    await floorOpen(page);
+    await floorAct(page, "fl-howto");
+    assert.deepEqual(await page.evaluate(() => window.howto), { again: "tutorial" });
+    // チュートリアルは、飛ばすと { tutorial: true, skipped: true } で閉じる
+    await page.evaluate(async () => {
+      const { runTonariFloor } = await import("./js/daily/tonari-floor-view.js");
+      window.lesson = runTonariFloor({ tutorial: true, chapter: 1 });
+    });
+    await floorOpen(page);
+    await floorAct(page, "fl-start");
+    await page.locator('[data-test="vt-floor"] [data-act="fl-pause"]').first().tap();
+    await floorAct(page, "fl-pause-pick", 1); // 説明を飛ばす
+    assert.deepEqual(await page.evaluate(() => window.lesson), { tutorial: true, skipped: true });
+    assert.equal(await page.locator('[data-test="vt-floor"]').count(), 0);
   }, options);
 
   await check("axe-aim-and-release", async page => {

@@ -1,11 +1,11 @@
 {
   "name": "水煙前線 -EN:CODE-",
   "short_name": "水煙前線",
-  "description": "シーシャ×ホームレス彼女の恋愛シミュレーション",
+  "description": "その一台は、誰のために。路地裏のシーシャカフェから始まる、シーシャ屋アドベンチャー＆シミュレーション。",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",
-  "orientation": "any",
+  "orientation": "portrait",
   "background_color": "#0b0812",
   "theme_color": "#0b0812",
   "icons": [

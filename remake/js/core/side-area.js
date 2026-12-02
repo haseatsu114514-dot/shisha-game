@@ -3,7 +3,7 @@
 // ここでは、ぼかしの上・ステージの外に層を2枚（左・右）足すだけで、ステージの中の配置は動かさない。
 //   A 煙と縁    … 余白が少しでもあれば出す。
 //   B 縦書きの帯 … 章・街・日付と時間帯を、ステージの端に沿った1列で。余白がステージ上 60px 以上。
-//   C 親指ボタン … 会話の AUTO／SKIP／LOG／用語／設定／「次へ」、地図の LIME／MENU。余白 118px 以上のタッチ端末だけ。
+//   C 親指ボタン … 会話の AUTO／SKIP／LOG／設定／「次へ」、地図の LIME／MENU。余白 118px 以上のタッチ端末だけ。
 //                 ミニゲームが自分のボタンを右の親指の位置へ置く場所（sideSlot。フロア営業のシャッフル・フィーバー・TFL54）も、同じ条件で出す。
 // 寸法は主流のスマホ（19:9〜20:9。余白はステージ上で片側 120〜160px）に合わせてある。余白が足りない端末・PC・
 // 16:9 の画面では C を出さず、ステージの中のボタンを今までどおり使う。
@@ -21,6 +21,7 @@ import { state, config, CONFIG_KEY } from "./state.js";
 import { chapterDay, departurePrep } from "./chapter-clock.js";
 import { CH2_CITY_NAME, HOME_CITY_NAME, currentCity } from "./city-locations.js";
 import { CH3_AFTERMATH_SCENES } from "../chapters/ch3-aftermath-progress.js";
+import { mirrorCraftRankMeter } from "../craft/rank-hud.js";
 
 /** 余白の幅（ステージ上の px・片側）の段。mid から縦書きの帯、wide から親指ボタン。 */
 export const SIDE_MIN = Object.freeze({ narrow: 20, mid: 60, wide: 118 });
@@ -119,6 +120,7 @@ function build(viewport) {
   // シーシャ作りの間のランク（PHN19）: 作業台の上の帯のランクを、右の余白の下の端に大きく写す。読み上げは作業台の元のランクが持つ
   const rank = el("div.side-rank", { hidden: true, "aria-hidden": "true", dataset: { test: "side-rank" } }, [
     el("small", { text: "RANK" }), el("img", { alt: "", draggable: false, decoding: "async", hidden: true }), el("b", { text: "—" }),
+    el("span.side-rank-meter", { hidden: true }, [el("i")]),
   ]);
   r.inner.append(rank);
   const pads = {};
@@ -135,7 +137,6 @@ function build(viewport) {
   ]));
   r.inner.append(
     el("div.side-pad.top", [
-      button("glossary", "用語", [el("span", { text: "用語" })]),
       button("config", "設定", [el("span", { text: "設定" })]),
       button("lime", "LIME", [el("span.side-lime", { text: "LIME" }), el("em.side-badge", { hidden: true })]),
       button("menu", "MENU", [el("i.side-bars"), el("span", { text: "MENU" }), el("em.side-badge.fire", { hidden: true }), el("i.side-dot", { hidden: true })]),
@@ -236,19 +237,21 @@ function syncRank() {
   const source = html().dataset.sidePad === "on" ? document.querySelector("#screen .bench:not(.done) .bench-top > .craft-rank") : null;
   if (node.hidden !== !source) node.hidden = !source;
   setAttr(html(), "data-side-rank", source ? "on" : "off");
+  const [, picture, mark, meter] = node.children;
+  mirrorCraftRankMeter(meter, source?.querySelector(".craft-rank-meter"));
   if (!source) { delete node.dataset.grade; return; }
   const grade = source.dataset.grade || "unavailable";
   const before = node.dataset.grade;
   if (before === grade) return;
   node.dataset.grade = grade;
-  const [, picture, mark] = node.children;
   // 絵は作業台のランクと同じ物（js/craft/session.js の rankArt）。まだ無い間は「—」
   const art = grade === "unavailable" ? "" : source.querySelector(":is(.craft-rank-wide, .craft-rank-compact) > img")?.getAttribute("src") || "";
   picture.hidden = !art;
   if (art) picture.setAttribute("src", art);
   mark.textContent = grade === "unavailable" ? "—" : grade;
-  // 上がった・下がった時は小さく弾ませる（作業台の大きな演出 craft-rank-burst はここへ収まる）
-  if (before && art) { node.classList.remove("pop"); void node.offsetWidth; node.classList.add("pop"); }
+  // 上がった時は弾ませ、下がった時は赤く崩れかけさせる（作業台の大きな演出 craft-rank-burst はここへ収まる・CRN22）
+  const change = source.dataset.change;
+  if (before && art && change) { node.classList.remove("pop"); void node.offsetWidth; node.dataset.change = change; node.classList.add("pop"); }
 }
 
 // ---------------------------------------------------------------- 親指ボタン
@@ -292,10 +295,10 @@ function setBadge(node, text) {
 function syncPads() {
   const { pads } = dom;
   const active = html().dataset.sidePad === "on";
-  const live = { lime: false, menu: false, auto: false, skip: false, log: false, glossary: false, config: false, next: false, help: false, look: false, reception: false };
+  const live = { lime: false, menu: false, auto: false, skip: false, log: false, config: false, next: false, help: false, look: false, reception: false };
   if (active) {
     if (vnLive()) {
-      live.auto = live.skip = live.log = live.glossary = live.config = true;
+      live.auto = live.skip = live.log = live.config = true;
       live.next = !document.querySelector("#vn .vn-choices")?.childElementCount;
       for (const id of ["auto", "skip"]) setAttr(pads[id], "aria-pressed", vnButton(id)?.getAttribute("aria-pressed") === "true" ? "true" : "false");
     }
@@ -315,7 +318,7 @@ function syncPads() {
     }
     // シーシャ作り: 作業台のボタンが今押せる時だけ出す（説明を開いている間の「?」は、閉じるために出したまま）。
     // 会話・地図の操作と同じ席を使うので、そちらが出ている間は出さない。
-    const targets = live.glossary || live.lime || live.menu ? {} : craftTargets();
+    const targets = live.config || live.lime || live.menu ? {} : craftTargets();
     if (targets.help || targets.look || targets.reception) {
       const order = ["help", "look", "reception"].filter((id) => targets[id]);
       const hit = hitsHidden(order.map((id) => targets[id]));
@@ -397,9 +400,10 @@ export function initSideArea({ stage, advance, standalone: alone = false, readSe
   // 場面の変化（会話の開始・終了、モーダル、HUD の出し入れ、選択肢、AUTO／SKIP の切り替え、作業台の「?」の開閉）で合わせ直す。
   // 見るのは class などの切り替えと、層の直下の出し入れだけ（会話の文字送りは 1 字ごとに中身を書き換えるので見ない）。
   const changed = (records) => {
-    if (html().dataset.side !== "off" && records.some((record) => !record.target.closest?.(".side"))) scheduleSync();
+    if (html().dataset.side !== "off" && records.some((record) => !record.target.closest?.(".side")
+      && (record.attributeName !== "aria-valuenow" || record.target.matches?.(".craft-rank-meter")))) scheduleSync();
   };
-  new MutationObserver(changed).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class", "data-screen", "hidden", "aria-pressed", "open", "data-grade"] });
+  new MutationObserver(changed).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class", "data-screen", "hidden", "aria-pressed", "open", "data-grade", "data-gain", "aria-valuenow"] });
   const layers = new MutationObserver(changed);
   for (const id of ["screen", "vn", "hud", "fx", "modal"]) {
     const layer = document.getElementById(id);

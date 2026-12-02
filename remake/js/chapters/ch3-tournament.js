@@ -13,8 +13,7 @@ import { DB, bgUrl, displayName, faceIconUrl, portraitInfo, loadTournamentCraftD
 import { TOURNAMENT_VENUE_BG } from "../core/tournament-venues.js";
 import { el, yen } from "../core/util.js";
 import { state, save, markMet } from "../core/state.js";
-import { layers, showScreen, setBg, enterScene, loadingNotice } from "../core/ui.js";
-import { withLoadingNotice } from "../core/module-loading.js";
+import { layers, showScreen, setBg, enterScene, withSceneLoading } from "../core/ui.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { saveFlow } from "../scenes/saves.js";
 import { maxStamina } from "../core/stats.js";
@@ -26,7 +25,7 @@ import { applyAssistRecovery } from "./tournament-resources.js";
 import { createChapterCard } from "../core/chapter-card.js";
 import { play } from "../vn/engine.js";
 import { playBgm, SE } from "../core/audio.js";
-import { newSession, openBench, waitBenchReady, benchRoot } from "../craft/session.js";
+import { newSession, openBench, waitBenchReady, warmBenchEntry, benchRoot } from "../craft/session.js";
 import { stepSetup, stepMix, stepPack, stepPlace, stepSteamTime } from "../craft/steps.js";
 import { stepWater } from "../craft/water-view.js";
 import { runHoles } from "../craft/holes.js";
@@ -92,7 +91,7 @@ function menuButton(owner) {
 
 const openMenu = createChapterMenu({
   current: live, test: id, title: "全国大会 MENU", body: "途中の工程は、その工程の始めから再開できます。",
-  glossaryAvailable: () => true, rulesAvailable: () => true, rulesLabel: "大会の規則",
+  rulesAvailable: () => true, rulesLabel: "大会の規則",
   onLeave: owner => owner.continueRoot?.cleanupContinue(),
 });
 
@@ -211,6 +210,7 @@ function renderEntry(owner) {
 }
 
 function renderReady(owner) {
+  void warmBenchEntry("tournament");
   card(owner, "ready", "一台で、最後まで。", "四人一斉の一発勝負。提供後も同じ一台を二度調整し、審査員の持ち点で順位を決める。", [
     button(owner, "制作を始める", "craft-start", async () => {
       const p = progress();
@@ -404,7 +404,7 @@ function renderComplete(owner) {
     throw new Error("全国大会の勝利記録を確認できません");
   playBgm("bgm_aftermath");
   const next = button(owner, "第三章の続きへ", "aftermath", async () => {
-    const mod = await withLoadingNotice(import("./ch3-aftermath.js"), loadingNotice("第三章の続きを準備しています…"));
+    const mod = await withSceneLoading(import("./ch3-aftermath.js"), "第三章の続きを準備しています…");
     await mod.runChapterThreeAftermath();
   }, true);
   const actions = completionActions(owner, button, next, { onSave: saveFlow, onTitle: () => { save(); location.reload(); } });

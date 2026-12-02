@@ -113,8 +113,10 @@ assert.notEqual(game.sources.at(-1).buffer.file, first, "coin variants alternate
 // 歓声は呼び出しの秒数に合わせ、そのあと0.7秒で消える。秒数の無い呼び出しと、録音より長い指定は最後まで鳴る。
 game.audio.SE.crowd(1.6);
 const fitted = game.sources.at(-1);
-const [hold, fade] = fitted.destination.gain.events.slice(-2);
-assert.deepEqual([hold[0], hold[1], fade[0], fade[1]], ["set", 1, "ramp", 0]);
+const [start, hold, fade] = fitted.destination.gain.events;
+const gain = fitted.buffer.file === "crowd_applause_02.mp3" ? 1.16 : 1;
+assert.equal(start[1], gain, "the chosen crowd recording uses its calibrated gain");
+assert.deepEqual([hold[0], hold[1], fade[0], fade[1]], ["set", gain, "ramp", 0]);
 assert(Math.abs(hold[2] - 11.6) < 1e-9 && Math.abs(fade[2] - 12.3) < 1e-9, "holds for 1.6s, then fades over 0.7s");
 assert.equal(fitted.stops.length, 1); assert(Math.abs(fitted.stops[0] - 12.32) < 1e-9);
 game.audio.SE.crowd();

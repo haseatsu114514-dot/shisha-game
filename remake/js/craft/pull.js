@@ -9,7 +9,7 @@ import { growthPerks, growthFeature, useGrowthInsurance, growthSkill, growthLess
 // 温度計の一番上で焦げ、熱管理で冷え切り、赤い葉が0枚になると、その一台はダメになる（TH82）。一度に吸えるのは5回まで（TH94）。
 // 吸いすぎ・過熱での吸い出しは、はじめの体力も削って疲れ（針が速く、成功帯が狭い）が付く（TH29）。
 // 人によって狙いが違うので、EXCELLENT・GOOD の判定は出さない。吸うと温度計の横に上下の印だけが出る（TH36）。
-// 左の作業風景に温度計、右に半円ダイヤル。左の下げ吸い=寒色→キープ→右の上げ吸い=暖色。
+// 左の作業風景に温度計、右に半円ダイヤル。両端の赤が強い吸い、内側ほど弱い吸い。
 // TH61: 真円の半円と中央から振れる細い針。止めたら一口を吸い終えるまで固定する。
 // 各帯には温度が上下することだけを添える。時間・強さは画面に書かない（TH60）。
 // 熱管理では、立ち上げから吸われて消耗した炭を交換する。交換する炭は最初の炭焼きのときに一緒に焼いておいたものをトングで持ってくる。
@@ -18,28 +18,27 @@ import { el, sleep, clamp, rand } from "../core/util.js";
 import { setText, setAttr, setData, setFlag } from "../core/dom-write.js";
 import { countdown, shake } from "../core/ui.js";
 import { SE, startBubbling } from "../core/audio.js";
-import { stepPanel, refreshBench, tickerSay, reactAudience, setBenchTemperature, setBenchDraw, failBench, setBenchLeaf, dockBenchLeaf, strainBench, scoreStep, waitBenchReady, explainTutorialStep, craftTest } from "./session.js";
+import { stepPanel, refreshBench, setBenchRankProgress, tickerSay, reactAudience, setBenchTemperature, setBenchDraw, failBench, setBenchLeaf, dockBenchLeaf, strainBench, scoreStep, waitBenchReady, explainTutorialStep, craftTest } from "./session.js";
 import { gradeOf, autoSkill, skill, resultCard, keys } from "./common.js";
 import { HEAT_GRADES } from "./heat.js";
 import { replacementCoals } from "./heat_logic.js";
 
-import { craftConditions, heatDelta, pullResult, isIdealTemperature, isRainbowTemperature, temperatureBands, visualTemperature, temperatureAfterSteam, pullFocusFromSteam, steamFocusNote, isBurnt, isColdOut, DANGER_TEMP, COLD_OUT } from "./conditions.js";
+import { craftConditions, heatDelta, pullResult, isIdealTemperature, isRainbowTemperature, temperatureBands, visualTemperature, temperatureAfterSteam, pullFocusFromSteam, steamFocusNote, isBurnt, isColdOut, DANGER_TEMP, BURST_TEMP, COLD_OUT } from "./conditions.js";
 import { buildThermometer } from "./thermometer.js";
 import { attackGuide, attackRange, inAttackRange, attackScore, ATTACK_BAND } from "./attack-band.js";
 import { renewalCraft } from "../core/craft-version.js";
 import { assistEffect } from "./retry-assist-level.js";
 import { DRAW_MS, animateDraw } from "./pull-draw.js";
 import { impact, exhale, smokeRing } from "./fx.js";
-import { mixColor } from "./art.js";
+import { mixColor, PULL_DIAL_CELLS, CARE_PULL_DIAL_CELLS, pullHeatGradient, pullRainbowGradient, pullRainbowStars, pullPlatinumSectors } from "./art.js";
 import { ensureFlavorLife, applyLeafDamage, leafDamagePerPull, leafDamageRatio, leafStopDrift } from "./flavor-life.js";
 import { coalCount } from "./coals.js";
-import { makerMixProfile } from "./temperature-model.js";
+import { makerMixProfile, nearRainbowSide } from "./temperature-model.js";
 import { actualExpressionCard } from "./flavor-guide.js";
 import { createCraftClock } from "./clock.js";
 import { effectVisible, effectBadge, effectLine, effectTier } from "./effect-visual.js";
 import { waterComfort } from "./water.js";
 import { craftStageEnabled } from "./stage-layout.js";
-import { waterComfortLine } from "./pull-water.js";
 
 export { IDEAL } from "./conditions.js";
 const HOSE_PATH = "M25.5 21.5C18 25 9 26 7.5 33s8 9.5 15 7 9-1 9.5 2.5";
@@ -86,12 +85,16 @@ const coalHeatFactor = (picks) => picks.reduce((s, g) => s + 1 + HEAT_GRADES[g].
 const coalLifeFactor = (picks) => picks.reduce((s, g) => s + 1 - HEAT_GRADES[g].hs / 100, 0) / picks.length;
 // 半円ダイヤルの形（SVG座標）。p=0が左端、p=1が右端。
 const DIAL = { cx: 240, cy: 232, r0: 140, r1: 202 };
-const dialPoint = (p, r) => {
+const dialCoords = (p, r) => {
   const a = Math.PI * (1 - p);
-  return `${(DIAL.cx + r * Math.cos(a)).toFixed(2)} ${(DIAL.cy - r * Math.sin(a)).toFixed(2)}`;
+  return [(DIAL.cx + r * Math.cos(a)).toFixed(2), (DIAL.cy - r * Math.sin(a)).toFixed(2)];
 };
+const dialPoint = (p, r) => dialCoords(p, r).join(" ");
 const dialSector = (p0, p1, r0 = DIAL.r0, r1 = DIAL.r1) =>
   `M${dialPoint(p0, r1)}A${r1} ${r1} 0 0 1 ${dialPoint(p1, r1)}L${dialPoint(p1, r0)}A${r0} ${r0} 0 0 0 ${dialPoint(p0, r0)}Z`;
+const RAINBOW_MISS_MARGIN = .003;
+// 温度計の全長の3%を、吸い出しの虹1目盛りの基準にする。
+const RAINBOW_TEMPERATURE_PER_CELL = .03;
 let dials = 0;
 export { LEAF_MAX } from "./flavor-life.js";
 /**
@@ -125,7 +128,7 @@ export function careStartTemp(cs) {
 const MODES = {
   pull: {
     store: "pull", title: "吸い出し", min: 2, safe: 3, drift: false, serveLabel: "提供する",
-    hint: "右の上げ吸いで温度を上げ、左の下げ吸いで下げる。中央のキープは左寄りで微減、右寄りで微増。雨の日は熱が入りにくいので、温度が下がったら上げ吸いを増やそう。吸い終えてから次の針を止めよう。緑の範囲で味を整える。低めと高めで表情が変わる葉もある。蒸らしで集中できたほど針はゆっくり動く",
+    hint: "右の上げ吸いで温度を上げ、左の下げ吸いで下げる。中央のキープは左寄りで微減、右寄りで微増。雨の日は熱が入りにくいので、温度が下がったら上げ吸いを増やそう。吸い終えてから次の針を止めよう。緑は適温、白金は虹に近い適温だ。最適温を狙うなら、虹色の目盛りに針を止めろ。吸えるのは5回までだ。低めと高めで表情が変わる葉もある。蒸らしで集中できたほど針はゆっくり動く",
     start: startTemp, focus: pullFocusFromSteam,
   },
   care: {
@@ -135,10 +138,10 @@ const MODES = {
   },
 };
 
-/** 普通の上げ吸いを葉に負担がかからない回数まで行っても、まだ適温に届かないか。 */
+/** 最も強い上げ吸いを葉に負担がかからない回数まで行っても、まだ適温に届かないか。 */
 export function hasStartupShortfall(cs, startTemp) {
   const up = ZONES.find(zone => zone.id === "up");
-  const rise = heatDelta(cs, up.delta + PULL_TUNING.sideBias);
+  const rise = heatDelta(cs, up.justDelta + PULL_TUNING.sideBias);
   const safe = MODES.pull.safe + makerMixProfile(cs).safePullsBonus;
   return startTemp + rise * safe < temperatureBands(cs).ideal[0];
 }
@@ -151,6 +154,7 @@ export async function runCare(cs, { round = 0, holdFailedResult = false, review 
   if (round && cs.care) {
     cs.careHistory ??= [];
     cs.careHistory[round - 1] = { ...cs.care, coalsDetail: cs.careCoals ? { ...cs.careCoals } : null };
+    setBenchRankProgress(cs, null);
     refreshBench();
   }
 }
@@ -160,8 +164,18 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   await waitBenchReady(cs, mode.store);
   if(state!==owner)return false;
   const tutorial = cs.mode === "tutorial";
+  // 熱管理の表示は従来の目盛り数を使う。
+  const cellCount = mode.drift ? CARE_PULL_DIAL_CELLS : PULL_DIAL_CELLS;
+  const pullCells = Array.from({ length: cellCount }, (_, i) => ({
+    from: i / cellCount, to: (i + 1) / cellCount, center: (i + .5) / cellCount,
+  }));
+  const cellAt = at => pullCells[clamp(Math.floor(at * cellCount), 0, cellCount - 1)];
+  const cellBoundary = at => Math.round(at * cellCount) / cellCount;
   // 本番は上げ吸い・下げ吸いの区間が狭い（PST02）。レッスンは今までの区間（PST04）
-  const zones = tutorial ? LESSON_ZONES : ZONES;
+  const originalZones = tutorial ? LESSON_ZONES : ZONES;
+  const zones = mode.drift ? originalZones : originalZones.map(zone =>
+    ({ ...zone, from: cellBoundary(zone.from), to: cellBoundary(zone.to) }));
+  const stopPosition = at => mode.drift ? at : cellAt(at).center;
   const side = zones[0].to, grad = (f) => (side * f).toFixed(3), gradR = (f) => (1 - side * f).toFixed(3);
   if (mode.store === "pull" && !cs.pullDone) startNaruFinish(cs, growthLesson(state, "M-W3"));
   const context=craftContext(cs);
@@ -186,8 +200,11 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const range = attackRange(bands);
     if (!range) return null;
     const w = range.high - range.low, lo = range.low + w * .2, hi = range.high - w * .2, mid = (lo + hi) / 2;
-    const moves = [...new Map(Array.from({ length: 99 }, (_, k) => (k + 1) / 100)
-      .map((at) => [Math.round(pullHeat(actionAt(at).delta) * 1e4), at])).entries()].map(([d, at]) => ({ d: d / 1e4, at }));
+    const moves = mode.drift
+      ? [...new Map(Array.from({ length: 99 }, (_, k) => (k + 1) / 100)
+        .map(at => [Math.round(pullHeat(actionAt(at).delta) * 1e4), at]))]
+        .map(([d, at]) => ({ heat: d / 1e4, cell: { center: at } }))
+      : cellMoves();
     const need = Math.max(1, mode.min - pulls);
     // 吸いすぎの減点（1口ごとに8）を避けるため、安全な口数の範囲で帯に入る吸い方を先に探す。
     // 内側（上下2割を除く）を優先し、見つからなければ帯の全体。それでも無ければ従来どおり口数の上限まで探す。
@@ -195,15 +212,21 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const search = (maxDepth, innerOnly) => {
       let frontier = new Map([[Math.round(T * 1000), { t: T, first: null }]]);
       for (let depth = 1; depth <= maxDepth; depth++) {
+        const predictionBands = depth === 1 ? guidanceBands ?? bands : bands;
         const next = new Map();
         let best = null;
-        for (const node of frontier.values()) for (const { d, at } of moves) {
-          const t = node.t + d, first = node.first ?? at;
-          if (t >= DANGER_TEMP - .02 || t <= .02) continue;
-          const inBand = innerOnly ? (t >= lo && t <= hi) : (t >= range.low && t <= range.high);
-          if (depth >= need && inBand && (!best || Math.abs(t - mid) < best.gap)) best = { gap: Math.abs(t - mid), first };
-          const key = Math.round(t * 1000);
-          if (!next.has(key)) next.set(key, { t, first });
+        for (const node of frontier.values()) {
+          const target = mode.drift ? null : depth === 1 ? rainbowStop : rainbowTargetAt(node.t, bands, moves);
+          for (const { heat, cell } of moves) {
+            const at = cell.center;
+            const t = mode.drift ? node.t + heat : predictPullTemperature(at, heat, false, node.t, target, predictionBands);
+            const first = node.first ?? at;
+            if (t >= DANGER_TEMP - .02 || t <= .02) continue;
+            const inBand = innerOnly ? (t >= lo && t <= hi) : (t >= range.low && t <= range.high);
+            if (depth >= need && inBand && (!best || Math.abs(t - mid) < best.gap)) best = { gap: Math.abs(t - mid), first };
+            const key = Math.round(t * 1000);
+            if (!next.has(key)) next.set(key, { t, first });
+          }
         }
         if (best) return best.first;
         frontier = next;
@@ -254,21 +277,28 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   const thermometer = buildThermometer({ cs, finishGuide: mode.store === "pull", attackGuide: attacking, coldLimit: mode.drift ? COLD_OUT : null, height: 360, width: 64 });
   // SVGの縦横比を保ち、針・リングを同じ中心で回す。
   const id = ++dials;
-  const dial = el("div.pull-dial", { html: `<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-    <defs><linearGradient id="dial-grad-${id}" x1="0" x2="1" y1="0" y2="0">
-      <stop offset="0" stop-color="#149cfc"/><stop offset="${grad(.59)}" stop-color="#206bb9"/><stop offset="${grad(1.12)}" stop-color="#454a69"/>
+  const rainbowId = `pull-rainbow-${id}`;
+  const dial = el("div.pull-dial", { role: "img", "aria-label": "吸い出しのメーター", dataset: { downEnd: zones[0].to, keepEnd: zones[1].to, cellCount },
+    html: `<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <defs>${mode.drift ? `<linearGradient id="dial-grad-${id}" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#ff604a"/><stop offset="${grad(.59)}" stop-color="#206bb9"/><stop offset="${grad(1.12)}" stop-color="#454a69"/>
       <stop offset=".5" stop-color="#887c70"/><stop offset="${gradR(1.12)}" stop-color="#714341"/><stop offset="${gradR(.59)}" stop-color="#ff7525"/><stop offset="1" stop-color="#ff431b"/>
-    </linearGradient><radialGradient id="dial-shade-${id}" cx=".5" cy="1" r=".72">
+    </linearGradient>` : pullHeatGradient(`dial-grad-${id}`, DIAL.cx - DIAL.r1, DIAL.cx + DIAL.r1)}
+    <radialGradient id="dial-shade-${id}" cx=".5" cy="1" r=".72">
       <stop offset=".35" stop-color="#000" stop-opacity=".34"/><stop offset=".72" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".26"/>
     </radialGradient></defs>
     <path class="dial-recess" d="${dialSector(0, 1, 118, 212)}"/>
     <path class="dial-ring" d="${dialSector(0, 1)}" fill="url(#dial-grad-${id})"/>
     <path class="dial-shade" d="${dialSector(0, 1)}" fill="url(#dial-shade-${id})"/>
     <path class="dial-gloss" d="${dialSector(0, 1, DIAL.r1 - 18, DIAL.r1)}"/>
-    ${[zones[0].to, zones[1].to].map((p) => `<path class="pg-divider" d="M${dialPoint(p, DIAL.r0 - 4)}L${dialPoint(p, DIAL.r1 + 2)}"/>`).join("")}
+    ${mode.drift ? [zones[0].to, zones[1].to].map((p) =>
+      `<path class="pg-divider" d="M${dialPoint(p, DIAL.r0 - 4)}L${dialPoint(p, DIAL.r1 + 2)}"/>`).join("") : ""}
     ${zones.map((z) => `<g class="pg-zone z-${z.id}"><path class="pg-sense-extra"/><path class="pg-just"/></g>`).join("")}
+    ${mode.drift ? "" : '<g class="pg-rainbow-aim"/>'}
     <path class="dial-rim" d="${dialSector(0, 1)}"/>
-    ${renewal ? `<path class="pg-draw-arc" pathLength="1" d="M${dialPoint(0, DIAL.r1 + 12)}A${DIAL.r1 + 12} ${DIAL.r1 + 12} 0 0 1 ${dialPoint(1, DIAL.r1 + 12)}"/>` : ""}
+    ${mode.drift ? "" : `<path fill="none" stroke="#110c18" stroke-width="2"
+      d="${pullCells.slice(1).map(({ from }) => `M${dialPoint(from, DIAL.r0)}L${dialPoint(from, DIAL.r1)}`).join("")}"/>`}
+    ${renewal ? `<path class="pg-draw-arc" fill="none" pathLength="1" d="M${dialPoint(0, DIAL.r1 + 12)}A${DIAL.r1 + 12} ${DIAL.r1 + 12} 0 0 1 ${dialPoint(1, DIAL.r1 + 12)}"/>` : ""}
     <g class="pg-needle" data-test="pull-needle">
       <path class="needle-trail" d="M${DIAL.cx} ${DIAL.cy - 9}V${DIAL.cy - DIAL.r1 + 7}"/>
       <path class="needle-body" d="M${DIAL.cx - 3} ${DIAL.cy}L${DIAL.cx - 1.5} ${DIAL.cy - DIAL.r1 + 5}L${DIAL.cx + 1.5} ${DIAL.cy - DIAL.r1 + 5}L${DIAL.cx + 3} ${DIAL.cy}Z"/>
@@ -292,6 +322,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   ]);
   const dialRow = el("div.pull-dial-row", [dial, labels, currentZone]);
   const needle = dial.querySelector(".pg-needle");
+  const rainbowAim = mode.drift ? null : dial.querySelector(".pg-rainbow-aim");
   const justs$ = [...dial.querySelectorAll(".pg-just")];
   const senseExtras = [...dial.querySelectorAll(".pg-sense-extra")];
   const justBounds = (zone, scale = widen) => {
@@ -309,15 +340,18 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       baseTo < to ? dialSector(baseTo, to) : "",
     ].join(" "));
     senseExtras[i].dataset.span = extra.toFixed(4);
+    justs$[i].dataset.from = from;
+    justs$[i].dataset.to = to;
     justs$[i].dataset.span = (to - from).toFixed(4); // 芯（成功帯）の実際の幅（ダイヤル一周＝1）
   });
   placeJusts();
   const moveNeedle = (at) => {
     setAttr(needle, "transform", `rotate(${((at - 0.5) * 180).toFixed(2)} ${DIAL.cx} ${DIAL.cy})`);
     setData(needle, "pos", (at * 100).toFixed(2));
-    const zone = zones.find(z => at >= z.from && at <= z.to) || zones[1];
+    const landing = stopPosition(at);
+    const zone = zones.find(z => landing >= z.from && landing <= z.to) || zones[1];
     if (currentZone.dataset.zone !== zone.id) currentZone.dataset.zone = zone.id;
-    const label = zone.id === "keep" ? at < .5 ? "キープ左・微減" : "キープ右・微増" : zone.label;
+    const label = zone.id === "keep" ? !mode.drift && landing === .5 ? "キープ・維持" : landing < .5 ? "キープ左・微減" : "キープ右・微増" : zone.label;
     if (currentZoneLabel.textContent !== label) currentZoneLabel.textContent = label;
   };
   moveNeedle(0);
@@ -338,7 +372,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   }):null;
   const serveStatus = el("span.pull-serve-status", { role: "status", dataset: { test: "pull-serve-status" } });
   const serveIcon = el("span.pull-serve-icon", { "aria-hidden": "true", html: '<svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="23" width="8" height="14" rx="1.5"/><path d="m11 26 7-6c1-1 3-1 4-1h6c2 0 3 1 3 3s-1 3-3 3h-7M11 34h16c2 0 4-1 6-2l10-7c2-1 3-4 1-6s-3-1-5 0l-8 6"/></svg>' });
-  const serveBtn = el("button.btn", { dataset: { test: "pull-serve" }, disabled: true }, [
+  const serveBtn = el("button.btn", { dataset: { test: "pull-serve", minPulls: mode.min }, disabled: true }, [
     serveIcon, el("span.btn-label", { text: serveBtnLabel }), serveStatus,
   ]);
   // 吸った回数の点。無傷で吸える回数を超える点は橙の枠で、吸いすぎの範囲だと分かるようにする。
@@ -363,36 +397,43 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   dockBenchLeaf(cs, lifeLeaves);
 
   // 温度を短い一語と色にする（温度計の札・行き先の予告で共通）
-  const temperatureWord = (temp) => {
-    if (attacking && inAttackRange(temp, attackRange(bands))) return ["攻めの帯", "attack"];
-    const inZone = isIdealTemperature(temp, bands), expressive = bands.expressionWeight >= .999;
-    const optimal = isRainbowTemperature(temp, bands);
-    const position = (temp - ideal[0]) / (ideal[1] - ideal[0]);
+  const temperatureWord = (temp, targetBands = bands) => {
+    if (attacking && inAttackRange(temp, attackRange(targetBands))) return ["攻めの帯", "attack"];
+    const [low, high] = targetBands.ideal;
+    const inZone = isIdealTemperature(temp, targetBands), expressive = targetBands.expressionWeight >= .999;
+    const optimal = isRainbowTemperature(temp, targetBands);
+    const position = (temp - low) / (high - low);
     const goodLabel = expressive ? position < .35 ? "適温・低" : position > .65 ? "適温・高" : "適温" : "適温";
-    return optimal ? [expressive ? goodLabel : "最適温", "optimal"] : inZone ? [goodLabel, "ok"] : temp >= DANGER_TEMP ? ["焦げる寸前！", "danger"]
-      : temp > ideal[1] ? ["熱い", "hot"] : mode.drift && temp <= COLD_OUT + 0.08 ? ["冷え切りそう！", "cold"] : ["ぬるい", "cool"];
+    const near = nearRainbowSide(temp, targetBands);
+    if (near) return [expressive ? goodLabel : `虹に近い（${near === "low" ? "低め" : "高め"}）`, "platinum"];
+    return optimal ? [`最${goodLabel}`, "optimal"] : inZone ? [goodLabel, "ok"] : temp >= DANGER_TEMP ? ["焦げる寸前！", "danger"]
+      : temp > high ? ["熱い", "hot"] : mode.drift && temp <= COLD_OUT + 0.08 ? ["冷え切りそう！", "cold"] : ["ぬるい", "cool"];
   };
   const focusNote = renewal && mode.store === "pull" ? steamFocusNote(cs) : null;
   // 針が動く間は毎フレーム呼ばれる。状態の一語・札は、中身が変わった時だけ作り直す（#3500 F-1）。
   let readoutKey = "", tagsKey = "";
   let deepHovered = false, deepFocused = false;
   const render = () => {
+    const canPull = running && !drawing && !finished && !failed && pulls < MAX_PULLS;
+    const showDestination = canPull && !gameClock.paused && !choosing;
+    updateRainbowAim(showDestination);
     thermometer.update(T);
     setBenchTemperature(cs, T);
-    const delta = deepHovered || deepFocused ? LESSON_TUNING.deepHeat : actionAt(pos).delta;
-    const predicted = clamp(T + pullHeat(delta),0,1);
-    thermometer.preview(running && !drawing && !finished ? predicted : null);
-    const showDestination = running && !drawing && !finished && !choosing;
-    const [destWord, destTone] = temperatureWord(predicted);
+    const deep = deepHovered || deepFocused;
+    const landing = deep ? stopPosition(pos) : landingAt(pos);
+    const delta = deep ? LESSON_TUNING.deepHeat : actionAt(landing).delta;
+    const predicted = predictPullTemperature(landing, pullHeat(delta), deep);
+    thermometer.preview(showDestination ? predicted : null);
+    const [destWord, destTone] = temperatureWord(predicted, guidanceBands ?? bands);
     setText(destination, showDestination ? `止めると → ${destWord}` : "");
     setData(destination, "tone", showDestination ? destTone : "");
-    if (omen) setText(omen, !running || drawing || finished ? "" : isBurnt(predicted) ? "次の一口で焦げそうだ"
+    if (omen) setText(omen, !showDestination ? "" : isBurnt(predicted) ? "次の一口で焦げそうだ"
       : mode.drift && predicted <= COLD_OUT + .04 ? "冷え切る前に熱を戻したい"
       : predicted >= harshTemp ? "次の一口は熱が強すぎそうだ"
       : pulls + 1 > safeLimit && cs.leaf.hp <= 1 ? "これ以上吸うと、最後の葉が抜けそうだ"
       : pulls + 1 > safeLimit ? "次の一口から葉を傷めそうだ" : "");
     if (choosing) return;
-    // 表示の虹（どの配合にもある。作り分ける葉だけの配合はおいしく作れる範囲全体）。採点の最適温とは別。
+    // 虹の成功演出は温度計と同じ帯を使う。
     // 今の温度を短い一語で。温度計の印と同じ色にする。
     const [state, tone] = temperatureWord(T);
     setData(readout, "tone", tone);
@@ -419,7 +460,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     setText(serveStatus, drawing ? "吸引中" : remaining ? `あと${remaining}口` : "");
     setFlag(serveStatus, "hidden", !drawing && remaining === 0);
     setFlag(serveBtn, "disabled", !running || drawing || finished || pulls < mode.min || !!failed);
-    setFlag(pullBtn, "disabled", !running || drawing || finished || !!failed || pulls >= MAX_PULLS);
+    setFlag(pullBtn, "disabled", !canPull);
     if (deepBtn) setFlag(deepBtn, "disabled", pullBtn.disabled);
   };
 
@@ -441,6 +482,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   let pos = 0, dir = 1, raf = 0, last = 0, running = false, choosing = false, drawing = false, finished = false, abandoned = false;
   let stopBubbles = () => {};
   let period = basePeriod * slowNow();
+  // 細かい目盛りをコマ落ちで飛ばさないよう、1フレームの移動量を抑える。
+  const maxNeedleStep = mode.drift ? Infinity : .9 / cellCount;
   const loop = (now) => {
     raf = 0;
     if (!running || drawing || finished) return;
@@ -452,7 +495,11 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       if (!gameClock.onPauseChange) raf = requestAnimationFrame(loop);
       return;
     }
-    pos += (dir * dt * 2) / period;
+    const next = pos + dir * Math.min(dt * 2 / period, maxNeedleStep);
+    // コマ落ちで虹の目盛りを飛び越えた時も、針が星のところを通るようにする。
+    if (rainbowStop && Math.min(pos, next) < rainbowStop.from && Math.max(pos, next) > rainbowStop.to) {
+      pos = rainbowStop.center;
+    } else pos = next;
     if (pos >= 1) { pos = 1; dir = -1; }
     if (pos <= 0) { pos = 0; dir = 1; }
     moveNeedle(pos);
@@ -461,27 +508,187 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       coreTemp = clamp(coreTemp - coolRate * dt, 0, 1);
       T = clamp(coreTemp + wobble(), 0, 1);
       if (checkTemperature()) return;
+      followDriftRank(current);
     }
     render();
     raf = requestAnimationFrame(loop);
   };
   gameClock.onPauseChange?.((paused) => {
+    if (paused) updateRainbowAim(false);
     if (!paused && running && !drawing && !finished && !abandoned && !raf && play.isConnected) {
       last = gameClock.now();
       raf = requestAnimationFrame(loop);
     }
   });
 
+  const pullDelta = (zone, at) => {
+    // キープ中央は維持。半円の色に合わせ、左寄りは微減、右寄りは微増。
+    // 芯は手応えの判定に残し、火力は上げ吸いで右ほど、下げ吸いで左ほど強くする。
+    const strength = zone.id === "down" ? (zone.to - at) / (zone.to - zone.from)
+      : (at - zone.from) / (zone.to - zone.from);
+    const raw = zone.id === "keep" ? (at - .5) * PULL_TUNING.keepSlope
+      : zone.delta + (zone.justDelta - zone.delta) * clamp(strength, 0, 1) + PULL_TUNING.sideBias;
+    // 熱管理の吸いは確かめの一口。上げ吸いで冷えた一台を戻すことはできない（E06 案A）。
+    return mode.drift ? raw * CARE_PULL_SCALE : raw;
+  };
   const actionAt = (at) => {
-    const z = zones.find((zz) => at >= zz.from && at <= zz.to) || zones[1];
+    // 温度の判定は押した目盛りの中央で行う。虹の中心（目盛りの境目）に吸着した時も、判定は目盛り単位にそろえる。
+    at = stopPosition(at);
+    const z = zones.find(zone => at >= zone.from && at <= zone.to) || zones[1];
     const [from, to] = justBounds(z);
     const isJust = at >= from && at <= to;
-    // キープ中央は維持。半円の色に合わせ、左寄りは微減、右寄りは微増。
-    const raw = z.id === "keep" ? (at - .5) * PULL_TUNING.keepSlope : (isJust ? z.justDelta : z.delta) + PULL_TUNING.sideBias;
-    // 熱管理の吸いは確かめの一口。上げ吸いで冷えた一台を戻すことはできない（E06 案A）。
-    const delta = mode.drift ? raw * CARE_PULL_SCALE : raw;
-    return { z, isJust, delta, critical: isJust && growthCritical(state, at - (from + to) / 2, to - from, { tutorial }) };
+    return { z, isJust, delta: pullDelta(z, at) };
   };
+  const landingAt = at => {
+    const stopped = stopPosition(at);
+    return !mode.drift && rainbowStop && stopped >= rainbowStop.from && stopped < rainbowStop.to
+      ? rainbowStop.center : stopped;
+  };
+  function rainbowTargetAt(start, targetBands, moves, displayedBands = targetBands) {
+    const [low, high] = targetBands.rainbow, target = (low + high) / 2;
+    // 幅は今の温度計に揃える。届くかどうかは一口後の葉の傷みも含めて判定する。
+    const [shownLow, shownHigh] = displayedBands.rainbow;
+    const wantsPair = Math.round((shownHigh - shownLow) / RAINBOW_TEMPERATURE_PER_CELL) >= 2;
+    const gapAt = ({ cell, heat }) => {
+      const temp = clamp(start + heat, 0, 1);
+      if (isBurnt(temp) || !isRainbowTemperature(temp, targetBands)) return Infinity;
+      if (cell.center === .5) return -1;
+      // 同じように虹へ届くなら、白金を両隣に置ける内側の目盛りを選ぶ。
+      return Math.abs(temp - target) + (cell.from === 0 || cell.to === 1 ? 1 : 0);
+    };
+    let best = -1, bestGap = Infinity;
+    let pairStart = -1, bestPairGap = Infinity, previousGap = Infinity;
+    for (let i = 0; i < moves.length; i++) {
+      const gap = gapAt(moves[i]);
+      if (gap < bestGap) { best = i; bestGap = gap; }
+      if (!wantsPair && gap === -1) return moves[i].cell;
+      // 2目盛りとも実際に虹へ届く組のうち、キープか理想の温度に近い組を選ぶ。
+      const pairGap = previousGap + gap;
+      // 細かい目盛りでは、同じ強さの吸いが並んでも虹を広げない。
+      const distinctPulls = tutorial || moves[i - 1]?.heat !== moves[i].heat;
+      if (wantsPair && distinctPulls && pairGap < bestPairGap) { pairStart = i - 1; bestPairGap = pairGap; }
+      previousGap = gap;
+    }
+    if (pairStart >= 0) {
+      const left = moves[pairStart], right = moves[pairStart + 1];
+      return { from: left.cell.from, to: right.cell.to, center: (left.cell.from + right.cell.to) / 2 };
+    }
+    if (best >= 0) return moves[best].cell;
+    // 白金から、キープと上げ／下げ吸いの刻みの間に虹が落ちることがある。
+    // 一番近い一目盛りに限り、吸った後の温度を虹の端に合わせる。
+    if (!nearRainbowSide(start, displayedBands) && !isRainbowTemperature(start, displayedBands)) return null;
+    const warming = start < low;
+    let correction = null, nearest = Infinity;
+    for (const { cell, heat } of moves) {
+      if (warming ? heat <= 0 : heat >= 0) continue;
+      const temp = clamp(start + heat, 0, 1);
+      if (isBurnt(temp)) continue;
+      const temperature = clamp(temp, low, high);
+      if (isBurnt(temperature)) continue;
+      const distance = Math.abs(temp - temperature);
+      if (distance < nearest) {
+        correction = { ...cell, temperature };
+        nearest = distance;
+      }
+    }
+    return correction;
+  }
+  const cellMoves = () => pullCells.map(cell => ({ cell, heat: pullHeat(actionAt(cell.center).delta) }));
+  function nextPullBands() {
+    if (pulls + 1 <= safeLimit) return bands;
+    const leaf = { ...cs.leaf };
+    applyLeafDamage(leaf, leafDamagePerPull(cs));
+    return leaf.hp > 0 ? temperatureBands({ ...cs, leaf }) : null;
+  }
+  function platinumSideAt(cell, target) {
+    if (!target) return "";
+    const width = target.to - target.from;
+    if (cell.center >= target.from - width && cell.center < target.from) return "low";
+    if (cell.center > target.to && cell.center <= target.to + width) return "high";
+    return "";
+  }
+  function platinumCellsAt(nextBands, moves) {
+    const destination = ({ cell, heat }) => predictPullTemperature(cell.center, heat, false, coreTemp);
+    if (rainbowStop) {
+      const from = Math.round(rainbowStop.from * cellCount);
+      const to = Math.round(rainbowStop.to * cellCount);
+      const size = to - from;
+      const stops = [];
+      // 虹と同じ目盛り数を左右に取る。白金へ届かない目盛りがあれば、そこで途切れる。
+      for (const [side, boundary, step] of [["low", from, -1], ["high", to, 1]]) {
+        let edge = boundary;
+        for (let i = 0; i < size; i++) {
+          const move = moves[edge + Math.min(step, 0)];
+          if (!move || nearRainbowSide(destination(move), nextBands) !== side) break;
+          edge += step;
+        }
+        if (edge !== boundary) {
+          stops.push([Math.min(edge, boundary) / cellCount, Math.max(edge, boundary) / cellCount, side]);
+        }
+      }
+      return stops;
+    }
+    const closest = {};
+    for (const move of moves) {
+      const { cell } = move;
+      const temp = destination(move);
+      const side = nearRainbowSide(temp, nextBands);
+      if (!side) continue;
+      const edge = nextBands.rainbow[side === "low" ? 0 : 1];
+      const gap = Math.abs(temp - edge);
+      if (!closest[side] || gap < closest[side].gap) closest[side] = { stop: [cell.from, cell.to, side], gap };
+    }
+    return Object.values(closest).map(({ stop }) => stop);
+  }
+  // 吸い出しの温度は針を待つ間は一定。案内は押せる状態が切り替わった時だけ更新する。
+  let aiming = false, rainbowStop = null, guidanceBands = null;
+  function updateRainbowAim(ready) {
+    if (!rainbowAim || ready === aiming) return;
+    aiming = ready;
+    const nextBands = ready ? nextPullBands() : null;
+    guidanceBands = nextBands;
+    const moves = nextBands ? cellMoves() : [];
+    rainbowStop = nextBands ? rainbowTargetAt(coreTemp, nextBands, moves, bands) : null;
+    const platinumStops = nextBands ? platinumCellsAt(nextBands, moves) : [];
+    const rainbow = rainbowStop ? [rainbowStop.from, rainbowStop.to] : null;
+    const middle = (DIAL.r0 + DIAL.r1) / 2;
+    const point = at => dialCoords(at, middle);
+    let guide = pullPlatinumSectors(platinumStops, rainbow, rainbowId, point, dialSector);
+    if (rainbow) {
+      const [from, to] = rainbow;
+      guide += `<defs>${pullRainbowGradient(rainbowId, [point(from), point(to)])}</defs>
+        <path fill="url(#${rainbowId})" d="${dialSector(from, to)}"/>
+        ${pullRainbowStars(rainbow, at => point(at).join(" "), cellCount, middle)}`;
+    }
+    rainbowAim.innerHTML = guide;
+    setData(dial, "rainbowStops", rainbow ? JSON.stringify([rainbow]) : "");
+    setData(dial, "platinumStops", platinumStops.length ? JSON.stringify(platinumStops) : "");
+    setData(dial, "rainbowTip", rainbow ? isRainbowTemperature(T, bands) ? "虹をキープ" : "虹を狙え" : platinumStops.length ? "虹まであと少し" : "");
+    setAttr(dial, "aria-label", "吸い出しのメーター" + (rainbow ? "。虹色の目盛りで針を止めると虹に届く" : "")
+      + (platinumStops.length ? "。白金の目盛りは虹に近い適温" : ""));
+  }
+  function predictPullTemperature(at, heat, deep, from = T, target = rainbowStop, targetBands = guidanceBands ?? bands) {
+    const temp = clamp(from + heat, 0, 1);
+    if (mode.drift || temp >= DANGER_TEMP) return temp;
+    const cell = cellAt(at);
+    if (!deep && target && cell.from >= target.from && cell.to <= target.to) return target.temperature ?? temp;
+    const [low, high] = targetBands.rainbow;
+    const side = !deep && platinumSideAt(cell, target);
+    if (side) {
+      // 虹の左右の目盛りは白金へ。吸い方で決まる温度変化の向きは保つ。
+      const [outerLow, outerHigh] = targetBands.nearRainbow;
+      const insideLow = low - Math.min(RAINBOW_MISS_MARGIN, (low - outerLow) / 2);
+      const insideHigh = high + Math.min(RAINBOW_MISS_MARGIN, (outerHigh - high) / 2);
+      const min = Math.max(side === "low" ? outerLow : insideHigh, heat >= 0 ? from : 0);
+      const max = Math.min(side === "low" ? insideLow : outerHigh, heat <= 0 ? from : 1);
+      if (min <= max) return clamp(temp, min, max);
+    }
+    if (!isRainbowTemperature(temp, targetBands)) return temp;
+    // 虹色の目盛りを外した一口が虹に届きそうなら、近い側の適温へ戻す。
+    const cooler = from < low || (from <= high && temp < (low + high) / 2);
+    return cooler ? Math.max(targetBands.ideal[0], low - RAINBOW_MISS_MARGIN)
+      : Math.min(targetBands.ideal[1], high + RAINBOW_MISS_MARGIN);
+  }
   // 吸いすぎでフレーバーが傷む。文字は出さず、ダメージの音と揺れ、葉の傷みで伝える（TH27・TH28）。
   const damageLeaf = () => {
     applyLeafDamage(cs.leaf, leafDamagePerPull(cs));
@@ -498,31 +705,74 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     period = basePeriod * slowNow(); widen = widenNow(); placeJusts();
     if (T >= harshTemp) SE.miss();
   };
+  const evaluatePull = () => {
+    const result = pullResult(T, pulls, justs, bands, safeLimit);
+    // 攻めの帯: 帯の中は温度を満点として扱い、第1章の審査の上積みだけ票の計算（ch1-votes.js）が足す。
+    const attackBand = attacking ? attackRange(bands) : null;
+    const attack = !!attackBand && inAttackRange(T, attackBand);
+    const baseScore = attack ? Math.max(result.score, attackScore(pulls, safeLimit)) : result.score;
+    const score = Math.min(100, baseScore + (criticals ? Math.min(SKILL_TUNING.criticalCap, criticals * SKILL_TUNING.critical) : 0));
+    return { ...result, attackBand, attack, score };
+  };
+  let rankBonus = 0, rankProgress = null, rankScore = null, rankAt = 0;
+  const publishDrawRank = (progress, { pulse = true, miss = false } = {}) => {
+    if (mode.drift && !cs.careRound) return;
+    const { score } = evaluatePull();
+    rankProgress = progress; rankScore = score; rankAt = gameClock.now();
+    const live = mode.drift ? { step: `care${cs.careRound}`, score, progress }
+      : { step: "shisha", pull: { score, temp: T, pulls, rankBonus }, progress };
+    setBenchRankProgress(cs, live, { pulse: pulse && !miss, miss });
+  };
+  // 熱管理は吸っていない間も温度が動く。最後の一口の評価のまま止めると、整え終えた瞬間に
+  // ランクが跳ねるので、温度の評価が変わったら追いかける（#4567）。
+  const followDriftRank = (now) => {
+    if (!mode.drift || rankProgress === null || now - rankAt < 250) return;
+    if (evaluatePull().score === rankScore) { rankAt = now; return; }
+    publishDrawRank(rankProgress, { pulse: false });
+  };
   const doPull = async (at = pos, deep = false) => {
     if (state!==owner || failed || !running || drawing || finished || pulls >= MAX_PULLS || gameClock.paused) return;
+    updateRainbowAim(true);
     const before = T;
-    // 葉が傷むほど、止めた針が狙いから少しずれて落ち着く（止まり方のズレ TH27）。傷が浅いうちはほぼ0。
-    const landed = clamp(at + leafStopDrift(leafDamageRatio(cs.leaf), rand(-1, 1)), 0, 1);
-    const { z, isJust, delta, critical } = deep
-      ? { z:{...zones[2],label:"ズボー",mark:"▲▲"}, isJust:false, delta:LESSON_TUNING.deepHeat, critical:false } : actionAt(landed);
+    // 吸い出しは押した目盛りの中央、虹なら虹全体の中心で判定する。熱管理は葉の傷みに応じて針がずれる。
+    const stopped = stopPosition(at);
+    const rainbowLanding = !mode.drift && !deep && rainbowStop && stopped >= rainbowStop.from && stopped < rainbowStop.to;
+    const landed = mode.drift ? clamp(at + leafStopDrift(leafDamageRatio(cs.leaf), rand(-1, 1)), 0, 1)
+      : deep ? stopPosition(at) : landingAt(at);
+    const { z, isJust, delta } = deep
+      ? { z:{...zones[2],label:"ズボー",mark:"▲▲"}, isJust:false, delta:LESSON_TUNING.deepHeat } : actionAt(landed);
+    const [justFrom, justTo] = justBounds(z);
+    const timing = mode.drift || rainbowLanding ? landed : at;
+    const critical = isJust && growthCritical(state, timing - (justFrom + justTo) / 2, justTo - justFrom, { tutorial });
     drawing = true;
     cancelAnimationFrame(raf);
     raf = 0;
-    moveNeedle(landed);
+    if (!mode.drift) pos = landed;
+    const snapNeedle = rainbowLanding && at !== landed;
+    moveNeedle(snapNeedle ? at : landed);
     // CRN06: 押した瞬間に返す。針先と止めた帯が光り、芯ならその帯の芯が強く光る（判定の文字は出さない・TH36）
     if (renewal) {
-      delete play.dataset.stopped; void play.offsetWidth;
+      if (play.dataset.stopped && !play.closest?.("[data-portrait-pull]")) {
+        delete play.dataset.stopped;
+        void play.offsetWidth; // 同じ帯をもう一度止めたとき、表示中の光を先頭から再生する。
+      }
       play.dataset.stopped = isJust ? "just" : "plain";
       play.dataset.stopZone = z.id;
       SE.click?.();
     }
     pulls++;
+    if (pulls > safeLimit || (!mode.drift && pulls > 2)) {
+      cs.pullRankLive = { step: mode.drift ? `care${cs.careRound}` : "pull", extra: Math.max(0, pulls - safeLimit), pulls };
+      refreshBench();
+    }
     const duration = autoSkill() ? 120 : DRAW_MS[z.id] * (deep ? 1.5 : 1);
     const heat = pullHeat(delta);
     if (mode.drift && heat > 0) carePullHeat += heat;
-    const from = coreTemp, to = clamp(from + heat, 0, 1), sway = T - coreTemp;
+    const from = coreTemp, sway = T - coreTemp;
+    const to = predictPullTemperature(landed, heat, deep, from);
     const insuranceAtStart = !!cs.growthInsuranceUsed;
     play.dataset.draw = z.id;
+    play.dispatchEvent(new CustomEvent("pull-inhale"));
     play.style.setProperty("--draw-duration", `${duration}ms`);
     pullLabel.textContent = "吸っている…";
     drawStatus.textContent = `${z.label}で吸っている…`;
@@ -532,12 +782,23 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     stopBubbles = strength > 0 ? startBubbling({ strength }) : () => {};
     render();
     try {
+      if (snapNeedle) {
+        const snapped = await animateDraw({ duration: 220,
+          paused: () => gameClock.paused,
+          active: () => state===owner && running && !finished && !failed && play.isConnected,
+          update: progress => moveNeedle(at + (landed - at) * progress),
+        });
+        if (!snapped || state!==owner || failed || finished) {
+          if (!failed && !finished) { abandoned = true; running = false; serve(); }
+          return;
+        }
+      }
       const complete = await animateDraw({ duration,
         paused: () => gameClock.paused,
         active: () => state===owner && running && !finished && !failed && play.isConnected,
         update: (progress, linear) => {
           if (!insuranceAtStart && cs.growthInsuranceUsed) return;
-          coreTemp = from + (to - from) * progress;
+          coreTemp = progress === 1 ? to : from + (to - from) * progress;
           T = clamp(coreTemp + sway * (1 - progress), 0, 1);
           play.style.setProperty("--draw-progress", Math.min(1, linear).toFixed(4));
           render();
@@ -548,6 +809,9 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         if (!failed && !finished) { abandoned = true; running = false; serve(); }
         return;
       }
+      play.dispatchEvent(new CustomEvent("pull-exhale", { detail: {
+        temp: T, zone: bands.ideal, best: bands.optimal, danger: DANGER_TEMP, color: mixColor(cs.mix), last: pulls === MAX_PULLS,
+      } }));
       if (isJust) justs++;
       // 授業 M-S7「龍の煙」: 吸い出しのジャスト3連続で龍の煙を見せる。
       if (mode.store === "pull" && !tutorial && growthLesson(state, "M-S7") && growthSkill(state, "K21") && (cs.dragonStreak || 0) < LESSON_TUNING.dragonStreak) {
@@ -599,6 +863,11 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       thermometer.pop(z.id === "keep" ? z.mark : isJust ? z.mark.repeat(2) : z.mark, z.id);
       if (overdone || T >= harshTemp) strain();
       if (overdone) { damageLeaf(); if (failed) return; }
+      if (!mode.drift && !deep) {
+        rankBonus = Math.min(1.1, rankBonus + (isRainbowTemperature(T, bands) ? .45 : nearRainbowSide(T, bands) ? .2 : 0));
+      }
+      // 提供できる口数で温度の評価を出し切る。以降の一口は温度と葉の傷みで評価が変わる。
+      publishDrawRank(Math.min(1, pulls / mode.min), { miss: overdone });
     } finally {
       stopBubbles();
       setBenchDraw(cs, null);
@@ -748,6 +1017,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   if (mode.drift) await prepareCoals();
   if(state!==owner||abandoned||!play.isConnected){abandoned=true;serve();}
   else if (!failed) {
+    if (mode.drift) publishDrawRank(.35); // 炭で戻した温度は試し吸いの前から一部反映する。
     render();
     await countdown();
     if(state!==owner||!play.isConnected){abandoned=true;serve();}
@@ -777,6 +1047,12 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         if (attackAim && pulls >= mode.min && inAttackRange(T, attackRange(bands))) break;
         if (attackAim && (at = planAttackPull()) != null) {
           // 先読みで見つけた吸い方の1口目
+        } else if (auto === "good" && !attackAim && rainbowStop) {
+          at = rainbowStop.center;
+        } else if (auto === "good" && !mode.drift) {
+          const goal = autoGoal();
+          const distance = ({ cell, heat }) => Math.abs(predictPullTemperature(cell.center, heat, false) - goal);
+          at = cellMoves().reduce((best, move) => distance(move) < distance(best) ? move : best).cell.center;
         } else if (auto === "good") {
           const goal = autoGoal(), diff = goal - T, response = Math.abs(heatDelta(cs, .18));
           const keep = clamp(.5 + diff / response, keepZone.from + .001, keepZone.to - .001);
@@ -787,7 +1063,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         } else {
           at = rand(0, 1) < 0.5 ? 0.7 : 0.75;
           // 雑な吸い方の自動操作でも、焦がす一手は打たない（大会の敗北テストを安定させる）。
-          if (isBurnt(T + pullHeat(actionAt(at).delta) + 0.03)) at = .25;
+          const landing = stopPosition(at);
+          if (isBurnt(predictPullTemperature(landing, pullHeat(actionAt(landing).delta), false) + .03)) at = .25;
         }
         await doPull(at);
         // 帯に入ったら、口と口のあいだの待ち（冷却が進む）を挟まずすぐ終える。
@@ -808,31 +1085,28 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   // 針が止まった後の札は、結果カード（下端に重なる）の裏に半分隠れるだけなので畳む。
   currentZone.hidden = true;
   unkey();
-  if (abandoned) return false;
+  if (abandoned) { delete cs.pullRankLive; setBenchRankProgress(cs, null); return false; }
   if (failed) {
     const text = FAIL_TEXT[failed];
     readout.textContent = `${text.title}……！`; readoutKey = "";
     await failBench(cs, failed);
-    cs[mode.store] = { score: 0, grade: gradeOf(0), temp: T, startTemp: initialTemp, pulls, justs, coals, inZone: false, optimal: false, over: failed === "burnt", under: failed === "cold", failed };
+    cs[mode.store] = { score: 0, grade: gradeOf(0), temp: T, startTemp: initialTemp, pulls, extraPulls: Math.max(0, pulls - safeLimit), justs, coals, inZone: false, optimal: false, over: failed === "burnt", under: failed === "cold", failed };
+    delete cs.pullRankLive;
     cs.failed = failed;
     scoreStep(cs, mode.drift && cs.careRound ? `care${cs.careRound}` : mode.store, 0);
     if (failed === "burnt") cs.burnt = true;
     if (mode.store === "pull") { cs.pullDone = true; recordNaruFinish(cs, bands, { automatic: !!autoSkill() }); refreshBench(); }
     tickerSay(text.ticker);
     const summary = [review?.()].filter(Boolean);
-    await resultCard(panel, { title: text.title, summary, lines: [text.line, waterComfortLine(cs.water), `${pulls}回吸った`, ...(cs.mixInfo?.ngReasons || [])], holdUntilExit: holdFailedResult });
+    await resultCard(panel, { title: text.title, summary, lines: [text.line, `${pulls}回吸った`, ...(cs.mixInfo?.ngReasons || [])], holdUntilExit: holdFailedResult });
     return true;
   }
 
-  const result = pullResult(T, pulls, justs, bands, safeLimit);
-  const { inZone, optimal } = result;
-  // 攻めの帯: 帯の中は温度を満点として扱い、第1章の審査の上積みだけ票の計算（ch1-votes.js）が足す。
-  const attackBand = attacking ? attackRange(bands) : null;
-  const attack = !!attackBand && inAttackRange(T, attackBand);
-  const baseScore = attack ? Math.max(result.score, attackScore(pulls, safeLimit)) : result.score;
-  let score = Math.min(100,baseScore + (criticals ? Math.min(SKILL_TUNING.criticalCap, criticals * SKILL_TUNING.critical) : 0));
+  let { inZone, optimal, attackBand, attack, score } = evaluatePull();
   const tasteCard = blindBtn&&cs.blindService?"白紙の味カードで提供した。味の名前は伏せ、尋ねられたら答える":actualExpressionCard(cs, T);
-  cs[mode.store] = { score, grade: gradeOf(score), temp: T, startTemp: initialTemp, pulls, justs, criticals, smokeRings, coals, inZone, optimal, over: T > ideal[1], under: T < ideal[0], ...(attackBand ? { attack } : {}) };
+  cs[mode.store] = { score, grade: gradeOf(score), temp: T, startTemp: initialTemp, pulls, extraPulls: Math.max(0, pulls - safeLimit), justs, criticals, smokeRings, coals, inZone, optimal, over: T > ideal[1], under: T < ideal[0], ...(attackBand ? { attack } : {}) };
+  if (!mode.drift) cs.pull.rankBonus = rankBonus;
+  delete cs.pullRankLive;
   const attackLine = attack
     ? `攻めの帯で${mode.store === "pull" ? "出した" : "整え終えた"}！ 審査員が身を乗り出した（この回の審査 +${ATTACK_BAND.bonus}）` : null;
   if (attack) {
@@ -849,7 +1123,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     // 山場（CFX03・KMR11）: 作業風景のはじめが、口元から煙を吐く。煙の姿が出来を語る:
     // 適温はまとまった煙、最適温・会心はたっぷり長く残って煙の輪もひとつ。ぬるいと薄く小さく、熱すぎるとむせてちぎれる。
     // 煙は作業風景の窓の中だけで、計器や結果の札には掛けない。待たない（結果の確認を遅らせない）
-    exhale(panel.closest?.(".bench") || panel, { color: mixColor(cs.mix), grand: inZone && (optimal || criticals > 0), quality: inZone ? "good" : T > ideal[1] ? "harsh" : "thin" });
+    const inRainbow = isRainbowTemperature(T, bands);
+    exhale(panel.closest?.(".bench") || panel, { color: mixColor(cs.mix), grand: inZone && (inRainbow || criticals > 0), quality: inZone ? "good" : T > ideal[1] ? "harsh" : "thin" });
     // CRN08・CRN03: ボタンを押す前に、出来（温度の一語）と、この温度がこの後どう効くかを読めるようにする
     const [servedWord] = temperatureWord(T);
     const careFollows = !!panel.closest?.(".bench")?.querySelector?.('.bench-phase[data-step^="care"]');
@@ -859,10 +1134,9 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       summary: [context.summary, ...(renewal ? [`${servedWord}（${pulls}回吸った）${careFollows ? "。この温度から調整が始まる" : ""}`] : []), attackLine, review?.()].filter(Boolean),
       lines: [
         ...(naruFinished ? ["焼き際を見極めた。仕上げの評価に小さな手応え"] : []),
-        inZone && bands.expressionWeight >= .999 ? "適温で、味の表情を整えられた" : optimal ? "最適温に合わせられた" : inZone ? "適温に整えられた" : T > ideal[1] ? "少し熱いままだった" : "まだぬるかった",
+        inRainbow ? "最適温に合わせられた" : inZone && bands.expressionWeight >= .999 ? "適温で、味の表情を整えられた" : inZone ? "適温に整えられた" : T > ideal[1] ? "少し熱いままだった" : "まだぬるかった",
         tasteCard,
         ...(cs.mixInfo?.ngReasons || []),
-        waterComfortLine(cs.water),
         `${pulls}回吸った`,
       ],
     });
@@ -878,7 +1152,6 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         : T > ideal[1] ? cs.mode==="tournament" ? `熱いまま${context.recipient}に任せてしまった` : "まだ熱い。次は炭を減らすか、外寄りに置こう"
         : cs.mode==="tournament" ? `冷めたまま${context.recipient}に任せてしまった` : "まだぬるい。次は炭を多めに替えるか、内寄りに寄せよう",
       tasteCard,
-      waterComfortLine(cs.water),
       coals ? `消耗した炭を${coals}個${{ outer: "、外寄りに置いて", inner: "、内寄りに寄せて" }[cs.careCoals?.place] || ""}交換した` : "炭は交換せずに整えた",
       `${pulls}回吸った`,
     ],

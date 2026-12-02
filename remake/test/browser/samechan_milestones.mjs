@@ -65,7 +65,14 @@ await suite("samechan-milestones", async check => {
         if (level === 4) assert(x.log.includes("暑海なぎさ") && x.log.includes("サメちゃんで十分"));
         if (level === 5) assert(x.log.includes("声を借りず") && x.log.includes("はじめさんが、好きです"));
       }
-      assert.deepEqual(r.events.filter(id => /^lover_samechan_lv/.test(id)), [1, 2, 3, 4, 5].map(n => `lover_samechan_lv${n}`));
+      // 本編は Lv1〜5 の順。追加b（lv2_b / lv3_b / lv4_b）はその段の本編の直後に同じ対面で入る。
+      assert.deepEqual(r.events.filter(id => /^lover_samechan_lv/.test(id)), [
+        "lover_samechan_lv1",
+        "lover_samechan_lv2", "lover_samechan_lv2_b",
+        "lover_samechan_lv3", "lover_samechan_lv3_b",
+        "lover_samechan_lv4", "lover_samechan_lv4_b",
+        "lover_samechan_lv5",
+      ]);
       assert(!r.again && !r.privateAfter); assert.deepEqual(r.after, r.before);
     }, options);
 
@@ -84,10 +91,22 @@ await suite("samechan-milestones", async check => {
       });
       assert.equal(r.before.loveLevel.samechan, 5); assert(!r.before.flags._samechan_name_known && !r.before.flags._samechan_swimming_known);
       for (let i = 0; i < 5; i++) {
-        assert.equal(r.snapshots[i].loverEventsSeen.filter(id => id.startsWith("lover_samechan_")).length, i + 1);
+        // 本編の読了数は1回の対面で1つ。追加bは本編に付くので、startsWith では数えない。
+        assert.equal(r.snapshots[i].loverEventsSeen.filter(id => /^lover_samechan_lv\d+$/.test(id)).length, i + 1);
+        const extras = ["lover_samechan_lv2_b", "lover_samechan_lv3_b", "lover_samechan_lv4_b"];
+        for (const extra of extras) {
+          const extraLevel = Number(extra.match(/lv(\d+)/)[1]);
+          assert.equal(r.snapshots[i].loverEventsSeen.includes(extra), i + 1 >= extraLevel);
+        }
         assert.equal(!!r.snapshots[i].flags._samechan_name_known, i >= 3);
       }
-      assert.deepEqual(r.events.filter(id => /^lover_samechan_lv/.test(id)), [1, 2, 3, 4, 5].map(n => `lover_samechan_lv${n}`));
+      assert.deepEqual(r.events.filter(id => /^lover_samechan_lv/.test(id)), [
+        "lover_samechan_lv1",
+        "lover_samechan_lv2", "lover_samechan_lv2_b",
+        "lover_samechan_lv3", "lover_samechan_lv3_b",
+        "lover_samechan_lv4", "lover_samechan_lv4_b",
+        "lover_samechan_lv5",
+      ]);
       assert.equal(r.after.lovePts.samechan, 87); assert.equal(r.after.loveLevel.samechan, 5); assert.equal(r.after.loveCarry.samechan, 0.5);
       assert.equal(r.after.lovePts.minto, 38); assert.equal(r.after.loveCarry.minto, 0.5); assert.equal(r.after.loverSince.minto, 9);
       assert(r.after.loverEventsSeen.includes("lover_minto_lv2")); assert.equal(r.after.guilt, 3);

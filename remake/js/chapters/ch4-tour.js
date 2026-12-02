@@ -43,18 +43,20 @@ export function chapterFourTourDue(value) {
  */
 export function chapterFourTourScript(value, dialogues, { companionLabel = "" } = {}) {
   const lines = id => dialogues[id]?.lines || [];
+  // 合成元の場面に私的な場面（metadata.private_scene）があれば合成先へも引き継ぐ（名前欄の呼び名が元場面と食い違わないため）
+  const inherited = ids => ids.some(id => dialogues[id]?.metadata?.private_scene) ? { metadata: { private_scene: true } } : {};
   const companion = chapterFourTourCompanion(value);
   const { open, alone, choose, naruLeaves, ask, stay } = CH4_TOUR_SCENES, walk = CH4_TOUR_SCENES.with;
-  if (!companion) return { script: { dialogue_id: "ch4_tour", lines: [...lines(open), ...lines(alone), ...lines(walk.naru)] }, picks: {} };
+  if (!companion) return { script: { dialogue_id: "ch4_tour", ...inherited([open, alone, walk.naru]), lines: [...lines(open), ...lines(alone), ...lines(walk.naru)] }, picks: {} };
   return {
-    script: { dialogue_id: "ch4_tour", lines: [...lines(open), ...lines(ask[companion]), ...lines(choose), {
-      type: "choice", id: "ch4_tour_partner", choices: [
+    script: { dialogue_id: "ch4_tour", ...inherited([open, ask[companion], choose]), lines: [...lines(open), ...lines(ask[companion]), ...lines(choose), {
+      type: "choice", id: "ch4_tour_partner", prompt: "誰と回るかについて聞かれている", choices: [
         { text: `${companionLabel}と回る`, next_id: CH4_TOUR_PICK.companion },
         { text: "なると回る", next_id: CH4_TOUR_PICK.naru },
       ] }] },
     picks: {
-      [CH4_TOUR_PICK.companion]: { dialogue_id: CH4_TOUR_PICK.companion, lines: [...lines(naruLeaves), ...lines(walk[companion])] },
-      [CH4_TOUR_PICK.naru]: { dialogue_id: CH4_TOUR_PICK.naru, lines: [...lines(stay[companion]), ...lines(walk.naru)] },
+      [CH4_TOUR_PICK.companion]: { dialogue_id: CH4_TOUR_PICK.companion, ...inherited([naruLeaves, walk[companion]]), lines: [...lines(naruLeaves), ...lines(walk[companion])] },
+      [CH4_TOUR_PICK.naru]: { dialogue_id: CH4_TOUR_PICK.naru, ...inherited([stay[companion], walk.naru]), lines: [...lines(stay[companion]), ...lines(walk.naru)] },
     },
   };
 }

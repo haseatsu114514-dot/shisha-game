@@ -9,7 +9,7 @@ const context = vm.createContext({ console, Math, Map, Set, JSON, Date,
   localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k,v) => storage.set(k,String(v)), removeItem: k => storage.delete(k) },
 });
 const mocks = {
-  "core/stats.js": { affinityLevel: () => 0, AFFINITY_RANK_PTS: [0, 9, 20, 33, 48, 66], maxStamina: () => 100, setExpHooks() {} },
+  "core/stats.js": { affinityLevel: () => 0, AFFINITY_RANK_PTS: [0, 9, 20, 33, 48, 66], maxStamina: () => 100, setExpHooks() {}, recordActionExp() {} },
   "core/data.js": { sceneBg: (ref, time) => ({ url: `${ref}_${time}`, tint: null }) },
   "core/ui.js": {
     modal: async ({ options }) => { menus.push(Array.from(options, option => option.test)); modalHook?.(); return choice; },
@@ -91,11 +91,10 @@ s=setup(); choice=false;
 assert.equal(await growth.reflectAtSpot("kannon", { courtyard: { why: "今日は訪問済み" } }), false);
 assert.deepEqual(menus, [["kannon-reflect", "kannon-back"]]);
 s=setup();
-await growth.openGrowthBoard({ fromMenu: true });
-assert.deepEqual(opened, [null], "導入前のメニューは閲覧");
+await growth.openGrowthBoard();
 s.flags._kannon_growth_intro_done=true;
-await growth.openGrowthBoard({ fromMenu: true });
-assert.deepEqual(opened, [null, "menu"], "導入後は地図のメニューで点灯");
+await growth.openGrowthBoard();
+assert.deepEqual(opened, [null, null], "導入の前後とも、内省の場所がなければ閲覧のみ");
 s=setup(); choice=false;
 assert.equal(await growth.reflectAtSpot("kannon"),false);
 assert.deepEqual(scenes,[]); assert.deepEqual(opened,[]);

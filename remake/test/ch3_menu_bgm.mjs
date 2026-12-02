@@ -16,7 +16,7 @@ function winningSave() {
 }
 
 async function harness(chapter, value) {
-  const calls = { bgm: [], modals: [], config: 0, glossary: 0, saves: 0, errors: [], screens: [] };
+  const calls = { bgm: [], modals: [], config: 0, saves: 0, errors: [], screens: [] };
   let choice = null, currentBgm = null;
   const classList = { add() {}, remove() {}, toggle() {} };
   const node = (selector, props, children) => ({ selector,
@@ -31,7 +31,6 @@ async function harness(chapter, value) {
     DB: { dialogues: {} }, bgUrl: key => key, el: node,
     layers: { hud: node() }, showScreen: (name, root) => calls.screens.push({ name, root }), setBg: async () => {},
     modal: async options => { calls.modals.push(options); return calls.modals.length === 1 ? choice : true; },
-    glossaryPanel: () => { calls.glossary++; return "controlled glossary panel"; },
     openConfig: async () => { calls.config++; },
     playBgm: key => { currentBgm = key; calls.bgm.push(key); },
     readDialogues: async (file, ids) => Object.fromEntries(ids.map(id => [id, { lines: [] }])),
@@ -92,7 +91,6 @@ async function harness(chapter, value) {
         ["state.js", ["loadFromSlot", "requestResumeOnBoot"]],
         ["ui.js", ["modal"]],
         ["saves.js", ["saveFlow", "loadFlow", "returnToTitle"]],
-        ["glossary.js", ["glossaryPanel"]],
       ]);
       await dep.link(async inner => {
         const innerUrl = new URL(inner, depUrl);
@@ -142,20 +140,16 @@ async function harness(chapter, value) {
 for (const chapter of ["ch3", "ch3-aftermath", "ch3-tournament"]) {
   const value = winningSave(), before = clone(value), h = await harness(chapter, value);
   const owner = h.api.menuOwner();
-  for (const choice of ["config", "glossary", null]) {
+  for (const choice of ["config", null]) {
     h.choose(choice);
     await h.api.openMenu(owner);
     const options = h.calls.modals[0].options;
-    for (const [value, label] of [["config", "設定"], ["glossary", "用語集"]]) {
+    for (const [value, label] of [["config", "設定"]]) {
       assert.equal(options.filter(option => option.value === value).length, 1, `${chapter}: ${value} entry`);
       assert.equal(options.find(option => option.value === value).label, label);
     }
     if (choice === "config") assert.equal(h.calls.config, 1, `${chapter}: opens shared settings`);
-    if (choice === "glossary") {
-      assert.equal(h.calls.glossary, 1);
-      assert.equal(h.calls.modals[1].className, "glossary-modal");
-      assert.equal(h.calls.modals[1].body, "controlled glossary panel");
-    }
+    assert(!options.some(option => option.value === "glossary"), `${chapter}: retired entry is absent`);
     assert.equal(owner.menuBusy, false);
     assert.deepEqual(value, before, `${chapter}: menu cannot alter save/progress`);
   }
@@ -164,7 +158,7 @@ for (const chapter of ["ch3", "ch3-aftermath", "ch3-tournament"]) {
   await h.api.openMenu(owner);
   assert.equal(h.calls.modals.length, 0, `${chapter}: stale owner cannot open menu`);
 }
-console.log("PASS #1258: all three chapter MENU entries open shared settings/glossary, preserve saves, and reject stale owners");
+console.log("PASS #1258: all three chapter MENU entries open shared settings, preserve saves, and reject stale owners");
 
 const checkpoints = [];
 const value = winningSave();

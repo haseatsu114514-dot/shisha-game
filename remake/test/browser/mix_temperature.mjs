@@ -106,7 +106,7 @@ await suite("mix-temperature", async check => {
       const preview = await expectBands(page, 1.2);
       assert.equal(await page.locator(".mix-ideal").textContent(), "おいしい範囲");
       assert.equal(await page.locator(".mix-optimal").textContent(), "低め／高め");
-      // 作り分ける葉だけの配合でも虹は出る（おいしく作れる範囲全体。2026-11-10 オーナー指示）
+      // 作り分ける葉だけの配合にも虹が出る
       assert.equal(await page.locator('[data-test="mix-optimal"]').isVisible(), true);
       assert.match(await page.locator(".mix-temperature").getAttribute("aria-label"), /低めと高めで香りが変わる/);
       assert.doesNotMatch(await page.locator(".mix-temperature-legend").textContent(), /[\d%]/);
@@ -121,10 +121,11 @@ await suite("mix-temperature", async check => {
 
       // The real timer, forecast and steam path retain exactly the selected preview.
       await page.evaluate(() => {
-        // PST01: 緑・虹を 0.7 倍にしたので、虹の中心（ミントは 0.648）近くに着く気温にする（蒸らしは上限の10分のまま）
+        // 10分の蒸らしでミントの虹に近づくよう、暖かい日とふんわり詰めで検証する。
         Object.assign(QA.cs, { water: 0.5, steamSeconds: 600, steamVariation: { offset: 0, transfer: 1 },
-          environment: { rainy: false, ambientC: 33, humidityPercent: 52 }, place: "four", pack: "normal",
+          environment: { rainy: false, ambientC: 33, humidityPercent: 52 }, place: "four", pack: "fluffy",
           equip: { ...QA.cs.equip, charcoal: "cube_charcoal" },
+          coalTypes: Array(4).fill("cube_charcoal"),
           heat: { heatPower: 100, heatStability: 100, burnRisk: 0, aromaRetention: 100, score: 100 },
           holes: { total: 24, minimumComplete: true, evenness: 1, outerEven: 1, innerExcess: 0, inner: 2, score: 100 } });
         QA.run = QA.steps.stepSteamTime(QA.cs);
@@ -150,12 +151,15 @@ await suite("mix-temperature", async check => {
       await keep(page); await keep(page); await page.locator('[data-test="pull-serve"]').click();
       await page.locator('[data-test="step-next"]:enabled').waitFor();
       const result = await page.evaluate(() => ({ pull: QA.cs.pull,
+        target: QA.conditions.temperatureBands(QA.cs).optimal,
         expected: QA.conditions.pullResult(QA.cs.pull.temp, QA.cs.pull.pulls, QA.cs.pull.justs, QA.conditions.temperatureBands(QA.cs)),
         background: document.querySelector(".bench").dataset.thermalBand,
+        inRainbow: QA.conditions.isRainbowTemperature(QA.cs.pull.temp, QA.conditions.temperatureBands(QA.cs)),
         score: QA.cs.arcade.parts.pull, strain: QA.cs.strain || 0 }));
-      assert.equal(result.pull.optimal, true); assert.equal(result.pull.inZone, true);
-      // ミントだけの配合は作り分ける葉なので、おいしく作れる範囲全体が虹（2026-11-10 オーナー指示）。背景も虹
-      assert.equal(result.pull.score, result.expected.score); assert.equal(result.background, "optimal");
+      assert.equal(result.pull.optimal, true, JSON.stringify({ steam, pull: result.pull, target: result.target }));
+      assert.equal(result.pull.inZone, true);
+      assert.equal(result.pull.score, result.expected.score);
+      assert.equal(result.background, result.inRainbow ? "optimal" : "ready");
       assert.equal(result.pull.score, 100);
       assert.equal(result.score, result.pull.score * 100); assert.equal(result.strain, 0);
       await finishResult(page);
@@ -241,7 +245,7 @@ await suite("mix-temperature", async check => {
         return [a, b, c];
       });
       for (const row of changed) {
-        near(row.center, .54);
+        near(row.center, .595);
         for (const view of [row.meter, row.gauge]) { near(Number(view.idealLow), row.ideal[0]); near(Number(view.optimalHigh), row.optimal[1]); }
       }
       assert.notEqual(changed[0].meter.idealLow, changed[1].meter.idealLow);
@@ -290,7 +294,7 @@ await suite("mix-temperature", async check => {
       }, { care, band });
       if (care) await page.locator('[data-test="care-coal-0"]').click();
       await page.locator('[data-test="pull-stop"]:enabled').waitFor();
-      await page.locator(".pull-state").filter({ hasText: ({ low: "適温・低", high: "適温・高" })[band] }).waitFor();
+      await page.locator(".pull-state").filter({ hasText: band === "low" ? /適温・低/ : /適温・高/ }).waitFor();
       await assertFits(page, ".pull-read");
       // 作り分ける葉の配合でも虹は出る（2026-11-10 オーナー指示）
       assert.equal(await page.locator(".thermo-optimal").isVisible(), true);
@@ -367,12 +371,14 @@ await suite("mix-temperature", async check => {
       const base = { equip: {}, mix: { mint: 12 }, pull: { score: 80, temp: hot, pulls: 2, over: true } };
       const mintRisk = score.computeShisha(base).burnRisk;
       const mintCenterRisk = score.computeShisha({ ...base, pull: { ...base.pull, temp: .648, over: false } }).burnRisk;
-      const afBase = { ...base, mix: { cotton_candy: 12 }, pull: { ...base.pull, temp: .58, over: false } };
+      const afMix = { cotton_candy: 12 }, afBands = conditions.temperatureBands({ mix: afMix, equip: base.equip });
+      const afBase = { ...base, mix: afMix, pull: { ...base.pull, temp: afBands.ideal[1] + .01, over: false } };
       const afRisk = score.computeShisha(afBase).burnRisk;
-      const afCenterRisk = score.computeShisha({ ...afBase, pull: { ...afBase.pull, temp: .432 } }).burnRisk;
-      const vanillaBase = { ...base, mix: { vanilla: 12 }, pull: { ...base.pull, temp: .61, over: false } };
+      const afCenterRisk = score.computeShisha({ ...afBase, pull: { ...afBase.pull, temp: afBands.center } }).burnRisk;
+      const vanillaMix = { vanilla: 12 }, vanillaBands = conditions.temperatureBands({ mix: vanillaMix, equip: base.equip });
+      const vanillaBase = { ...base, mix: vanillaMix, pull: { ...base.pull, temp: vanillaBands.ideal[1] + .01, over: false } };
       const vanillaRisk = score.computeShisha(vanillaBase).burnRisk;
-      const vanillaCenterRisk = score.computeShisha({ ...vanillaBase, pull: { ...vanillaBase.pull, temp: .432 } }).burnRisk;
+      const vanillaCenterRisk = score.computeShisha({ ...vanillaBase, pull: { ...vanillaBase.pull, temp: vanillaBands.center } }).burnRisk;
       return { rows, modes, isolated, mintRisk, mintCenterRisk, afRisk, afCenterRisk, vanillaRisk, vanillaCenterRisk };
     });
     for (const row of results.rows) {
@@ -388,7 +394,7 @@ await suite("mix-temperature", async check => {
     assert.deepEqual(results.modes.map(m => m.optimal), [true, true, true]);
     assert.equal(new Set(results.modes.map(m => m.center)).size, 1);
     assert.equal(new Set(results.modes.map(m => m.width)).size, 1);
-    assert.match(results.modes[1].text, /おいしく作れる範囲/);
+    assert.equal(results.modes[1].text, "最適温");
     assert.equal(results.modes[1].lowScore, 100); assert.equal(results.modes[1].highScore, 100);
     assert.equal(results.mintRisk, results.mintCenterRisk);
     assert.equal(results.afRisk - results.afCenterRisk, 12);

@@ -141,7 +141,7 @@ const overrides = {
   "shop-haze.js": { syncShopHaze: noop },
   "transitions.js": { cueTransition: noop, createSceneCurtain: () => null, nightToMorning: noop, isCovering: () => false, takeSceneArrival: () => ({ commitArrival: noop }), takeParkedCover: () => null, smokeArt: () => ({}), smokeIn: async () => {}, smokeOut: async () => {}, dateTypeReady: async () => true, plainDateType: noop },
   "store-logos.js": { hasStoreLogo: () => false, storeLogo: noop, allStoreLogoUrls: () => [] },
-  "chapter-title-art.js": { chapterTitleArt: () => "title.webp" },
+  "chapter-title-art.js": { chapterTitleArt: () => "title.webp", CHAPTER_TITLE_ART: [] },
   "ui-theme.js": { uiThemeFrame: () => "frame.webp" },
   "module-loading.js": { withLoadingNotice: (p) => p },
   "loading.js": { withLoading: (fn) => fn({}), comicLoadingRequired: () => false, loadingContinues: () => false },

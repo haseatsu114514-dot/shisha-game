@@ -624,7 +624,8 @@ await suite("ch5-full-flow", async check => {
       const core = await import("./js/core/state.js");
       const value = core.newGame();
       Object.assign(value, { chapter: 5, day: 51, slot: 0, phase: "daily", money: 60000, stamina: 100,
-        weatherSeed: 5, lovers: ["tsumugi"], loveLevel: { tsumugi: 1 }, lovePts: { tsumugi: 9 }, loverSince: { tsumugi: 44 },
+        weatherSeed: 5, lovers: ["tsumugi"], loveLevel: { tsumugi: 1 }, lovePts: { tsumugi: 19 }, loverSince: { tsumugi: 44 },
+        loverEventsSeen: ["lover_tsumugi_lv1"],
         contacts: ["sumi", "tsumugi"], limeRead: ["_lover_private_account_tsumugi"] });
       value.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
         _ch2_preparation_started: true, _lime_opened: true, _lime_tut: 1,
@@ -691,8 +692,8 @@ await suite("ch5-full-flow", async check => {
     await settle(52, 0);
     state = await get(page);
     assert.equal(state.lastDate.tsumugi, 51, "The date happened on the promised night");
-    assert(state.lovePts.tsumugi > 9, "The date deepens the private bond (lovePts)");
-    assert(state.loverEventsSeen.includes("lover_tsumugi_lv1"), "The first milestone follows the date");
+    assert(state.lovePts.tsumugi >= 20, "The date deepens the private bond past the Lv2 threshold");
+    assert(state.loverEventsSeen.includes("lover_tsumugi_lv2"), "The Lv2 milestone follows the date");
     assert.equal(state.pendingInvite, null);
     assert(state.inbox.find(item => item.id === invite.id)?.completed, "The appointment is completed once");
     // 約束を改めてドバイへ行くと、その日の約束は流れ、また誘ってもらえる。切符で無料・1行動。

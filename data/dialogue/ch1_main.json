@@ -231,6 +231,7 @@
         },
         {
           "type": "choice",
+          "prompt": "大会出場について聞かれている",
           "id": "opening_decision",
           "choices": [
             {
@@ -298,6 +299,7 @@
           },
           {
             "type": "choice",
+            "prompt": "勝ちたい理由について聞かれている",
             "id": "opening_fantasy",
             "choices": [
               {
@@ -364,6 +366,7 @@
           },
           {
             "type": "choice",
+            "prompt": "今の気持ちについて聞かれている",
             "id": "hesitate_mood",
             "choices": [
               {
@@ -505,6 +508,7 @@
         },
         {
           "type": "choice",
+          "prompt": "最初の接客について聞かれている",
           "id": "salaryman_first_serve",
           "choices": [
             {
@@ -693,6 +697,7 @@
         },
         {
           "type": "choice",
+          "prompt": "震える手について聞かれている",
           "id": "day5_hand",
           "choices": [
             {
@@ -781,6 +786,7 @@
         },
         {
           "type": "choice",
+          "prompt": "スミさんの一台について聞かれている",
           "id": "day5_taste",
           "choices": [
             {
@@ -1018,7 +1024,7 @@
     },
     {
       "dialogue_id": "ch1_day7_last_night",
-      "comment": "VOL21（2026-11-27）: 4択の前に、ノートの一枚目の鉄仮面さんの「今日の、良かったよ」（ch1_opening）から、自分の欄に「吸う顔を見る」と書く（大会の「相手の顔を見る……」と第4章の帰国後を受ける）。第5夜（ch1_day5_sumi_story）は休養で大会後に回ることがあるので前提にしない。再開時は「今夜、どう過ごす？」と4択だけを再生する（ch1.js lastNight）ので、足す行はその前に置く。",
+      "comment": "VOL21（2026-11-27）: 選択の前に、ノートの一枚目の鉄仮面さんの「今日の、良かったよ」（ch1_opening）から、自分の欄に「吸う顔を見る」と書く（大会の「相手の顔を見る……」と第4章の帰国後を受ける）。第5夜（ch1_day5_sumi_story）は休養で大会後に回ることがあるので前提にしない。再開時は「今夜、どう過ごす？」と二段階の2択だけを再生する（ch1.js lastNight）ので、足す行はその前に置く。",
       "lines": [
         {
           "speaker": "",
@@ -1105,28 +1111,55 @@
         },
         {
           "type": "choice",
-          "id": "night_before_choice",
+          "prompt": "大会前夜について聞かれている",
+          "id": "night_before_category",
           "choices": [
             {
-              "text": "通しリハーサルをする",
-              "next": "practice"
+              "text": "練習する",
+              "next": "eve_practice_menu"
             },
             {
-              "text": "苦手な工程だけ短く練習する",
-              "next": "drill"
-            },
-            {
-              "text": "スミさんと話す",
-              "next": "talk_sumi"
-            },
-            {
-              "text": "早く寝る",
-              "next": "sleep_early"
+              "text": "練習せずに過ごす",
+              "next": "eve_other_menu"
             }
           ]
         }
       ],
       "branches": {
+        "eve_practice_menu": [
+          {
+            "type": "choice",
+            "prompt": "何を練習するかについて聞かれている",
+            "id": "night_before_choice",
+            "choices": [
+              {
+                "text": "通しリハーサルをする",
+                "next": "practice"
+              },
+              {
+                "text": "苦手な工程だけ短く練習する",
+                "next": "drill"
+              }
+            ]
+          }
+        ],
+        "eve_other_menu": [
+          {
+            "type": "choice",
+            "prompt": "前夜の過ごし方について聞かれている",
+            "id": "night_before_choice",
+            "choices": [
+              {
+                "text": "スミさんと話す",
+                "next": "talk_sumi"
+              },
+              {
+                "text": "早く寝る",
+                "next": "sleep_early"
+              }
+            ]
+          }
+        ],
         "practice": [
           {
             "speaker": "",
@@ -1403,6 +1436,7 @@
         },
         {
           "type": "choice",
+          "prompt": "次の一台について聞かれている",
           "id": "oneesan_praise_feel",
           "choices": [
             {
@@ -1605,6 +1639,7 @@
         },
         {
           "type": "choice",
+          "prompt": "初めての一台について聞かれている",
           "id": "oneesan_praise_feel",
           "choices": [
             {
@@ -1869,7 +1904,7 @@
           {
             "speaker": "naru",
             "face": "smile",
-            "text": "お、あんたが4人目？ 俺はなる。KEMURIYAってとこでやってる"
+            "text": "お、あんたが4人目？ 俺はなる。KEMURIYAってとこでやってる。俺の手元なら見てていいぞ"
           },
           {
             "type": "set_flag",
@@ -1910,7 +1945,7 @@
           {
             "speaker": "minto",
             "face": "smile",
-            "text": "みんとでーす♪ PEPPERMINTの人気No.1！ 全員まとめてライバルってことで、よろしくね？"
+            "text": "PEPPERMINTの人気No.1、みんとですっ♡ みんな、よろしくね？"
           },
           {
             "type": "set_flag",

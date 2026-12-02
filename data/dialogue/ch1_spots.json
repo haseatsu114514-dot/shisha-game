@@ -30,6 +30,7 @@
         },
         {
           "type": "choice",
+          "prompt": "ジムの入会について聞かれている",
           "id": "choizap_register",
           "choices": [
             {
@@ -1926,6 +1927,7 @@
         "choose": [
           {
             "type": "choice",
+            "prompt": "届かない荷物について聞かれている",
             "id": "spot_kannon_adam",
             "choices": [
               {
@@ -2269,6 +2271,7 @@
         "choose": [
           {
             "type": "choice",
+            "prompt": "スイーツ選びについて聞かれている",
             "id": "spot_cafe_naru",
             "choices": [
               {
@@ -2518,6 +2521,7 @@
         "choose": [
           {
             "type": "choice",
+            "prompt": "あと一分について聞かれている",
             "id": "spot_choizap_minto",
             "choices": [
               {
@@ -2684,7 +2688,7 @@
         {
           "speaker": "uezono",
           "face": "smile",
-          "text": "うん、うまい。シーシャはおいしいねえ"
+          "text": "うん、うまい。もう一口いきたくなるねえ"
         },
         {
           "speaker": "hajime",
@@ -2777,7 +2781,7 @@
           {
             "speaker": "pakki",
             "face": "normal",
-            "text": "泣いても笑っても、勝者はたった1人ッ！ ……うーん、もう一声ほしいなあ"
+            "text": "泣いても笑っても、勝者はたった1人ッ！ ……客席が埋まったつもりで、もう一声ッ！"
           },
           {
             "speaker": "",
@@ -2941,7 +2945,7 @@
           {
             "speaker": "uezono",
             "face": "normal",
-            "text": "どうも、上園です。シーシャ情報サイト『HOOKAH PRESS』の編集長をやってまして。各地の店を取材してるんですがね"
+            "text": "上園です。シーシャ情報サイト『HOOKAH PRESS』の編集長で、各地で吸って取材してましてね"
           },
           {
             "speaker": "hajime",

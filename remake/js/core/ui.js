@@ -16,10 +16,10 @@ import { syncShopHaze } from "./shop-haze.js";
 import { createSceneCurtain, nightToMorning, isCovering, takeSceneArrival, takeParkedCover, smokeArt, smokeIn, smokeOut, dateTypeReady, plainDateType } from "./transitions.js";
 import { mountMotion } from "./motion-frame.js";
 import { allStoreLogoUrls } from "./store-logos.js";
-import { chapterTitleArt } from "./chapter-title-art.js";
+import { chapterTitleArt, CHAPTER_TITLE_ART } from "./chapter-title-art.js";
 import { uiThemeFrame } from "./ui-theme.js";
-import { withLoadingNotice } from "./module-loading.js";
-import { withLoading, comicLoadingRequired } from "./loading.js";
+import { withLoadingNotice, LOADING_NOTICE_DELAY_MS } from "./module-loading.js";
+import { withLoading, comicLoadingRequired, useSceneLoadingComics } from "./loading.js";
 import { gameLoadingOptions } from "./loading-context.js";
 import { loadingPrefetch, prepareImage } from "./loading-prefetch.js";
 
@@ -365,13 +365,14 @@ export function setBg(url, {
  * 地図・メニューへ戻るときは map: true で短い幕。幕の要らない所（同じ部屋の昼夜差分・別の演出が覆っている間）は setBg(..., { instant: true })。
  * 選択肢を選んで会話へ入る所は、覆うまで古いカードを残さない（押せる・同じ画面と誤認される）。先に showScreen("none") してから setBg で替える。
  */
-export async function enterScene(url, { map = false, clear = true, ...opts } = {}) {
+export function enterScene(url, { map = false, clear = true, ...opts } = {}) {
   const task = setBg(url, { brief: map, ...opts });
-  if (clear) {
-    await task.covered;
+  if (!clear) return task;
+  const transition = task.covered.then(() => {
     showScreen("none", null);
-  }
-  return task;
+    return task;
+  });
+  return Object.assign(transition, { assetsReady: task.assetsReady });
 }
 
 /** 背景だけに雨を重ねる。窓は1280×720の背景座標に限定する。 */
@@ -442,12 +443,14 @@ export function clearScreen() {
  * 煙が床から昇って画面を覆い（約0.7秒）、覆っている間に mid()、そのあとゆっくり上へほどける（約1.2秒）。
  * 覆っている間は #wipe に cover を付ける（覆いの有無を見る処理のため）。
  */
-export async function smokeWipe(mid, { color = "light", resume = false } = {}) {
+export async function smokeWipe(mid, { color = "light", titleEntry = false } = {}) {
   const w = layers.wipe;
   w.dataset.color = color;
   w.classList.remove("clear");
   w.classList.add("cover", "smoke");
-  if (resume) w.classList.add("resume");
+  if (titleEntry) w.classList.add("resume");
+  const coverMs = titleEntry ? 180 : 700;
+  const revealMs = titleEntry ? 300 : 1200;
   const veil = el("div.wipe-smoke");
   const haze = el("div.wipe-haze", { style: { backgroundImage: `url("${smokeArt().haze}")` } });
   w.append(veil, haze);
@@ -461,19 +464,36 @@ export async function smokeWipe(mid, { color = "light", resume = false } = {}) {
   try {
     // 1. 床から煙が昇って覆う（上下を返して、逆向きのにじみを下から上へ）
     veil.style.transform = "scaleY(-1)";
-    rise(700);
-    await smokeIn(veil, 700);
+    rise(coverMs);
+    await smokeIn(veil, coverMs);
     if (mid) await mid();
     await nextFrame(); await nextFrame();
     // 2. ゆっくり上へほどけて晴れる
     veil.getAnimations().forEach((a) => a.cancel());
     veil.style.transform = "";
-    rise(1200);
-    await smokeOut(veil, 1200);
+    rise(revealMs);
+    await smokeOut(veil, revealMs);
   } finally {
     veil.remove();
     haze.remove();
     w.classList.remove("cover", "clear", "smoke", "resume");
+  }
+}
+
+/** タイトルの NEW GAME 専用。縦画面の表層も覆えるよう body に置き、短く暗転してから開く。 */
+export async function titleStartFade(mid) {
+  if (reducedMotion()) { mid?.(); return; }
+  const veil = el("div.title-start-fade", { "aria-hidden": "true" });
+  document.body.append(veil);
+  try {
+    await veil.animate([{ opacity: 0 }, { opacity: 1 }],
+      { duration: 200, easing: "cubic-bezier(.55,0,.85,.35)", fill: "forwards" }).finished.catch(() => {});
+    mid?.(); // 本編の会話完了は待たず、次の画面を描き始めたら幕を開ける。
+    await nextFrame(); await nextFrame();
+    await veil.animate([{ opacity: 1 }, { opacity: 0 }],
+      { duration: 220, easing: "cubic-bezier(.16,1,.3,1)", fill: "forwards" }).finished.catch(() => {});
+  } finally {
+    veil.remove();
   }
 }
 
@@ -500,9 +520,9 @@ export function toast(text, { ms = 2600, kind = "", se = "" } = {}) {
   setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 400); }, ms);
 }
 
-/** 場面内の待ちは小さな表示に留める。完了・失敗時に外し、漫画や追加タップで進行を止めない。 */
-export function loadingNotice(label = "読み込んでいます…") {
-  const notice = el("div.vn-loading", { role: "status", "aria-live": "polite", text: label, dataset: { test: "module-loading" } });
+/** ギャラリーの画像取得や自動操作で使う短い通知。 */
+export function loadingNotice(label = "読み込んでいます…", { test = "module-loading" } = {}) {
+  const notice = el("div.vn-loading", { role: "status", "aria-live": "polite", text: label, dataset: { test } });
   return { onShow: () => { layers.fx.append(notice); }, onHide: () => { notice.remove(); } };
 }
 
@@ -512,19 +532,38 @@ export function loadingNotice(label = "読み込んでいます…") {
  * 自動操作のブラウザでは従来どおり、0.5秒を超えたときだけ小さな表示を出す。
  */
 export function withChapterLoading(load, label) {
-  if (!comicLoadingRequired()) return withLoadingNotice(load(), loadingNotice(label));
+  if (!comicLoadingRequired()) return withSceneLoading(load(), label);
   return withLoading(() => load(), { label, fixed: true, ...gameLoadingOptions(state) });
 }
 
-/** 章のプログラムに続く台本は小さな表示で待つ。同じ章の入口で漫画を続けて開かない。 */
-export function withSceneLoading(task, label) {
-  if (!comicLoadingRequired()) return task;
-  return withLoadingNotice(task, loadingNotice(label));
+/** 実際の素材待ちが長い場合だけ、共通ロード画面を出す。続行は自動で、読書記録は付けない。 */
+export function withSceneLoading(task, label, { signal, test, notice = true } = {}) {
+  if (useSceneLoadingComics()) {
+    return withLoading(() => task, {
+      label, delayMs: LOADING_NOTICE_DELAY_MS, autoAdvance: true, signal, ...gameLoadingOptions(state, { record: false }),
+    });
+  }
+  if (!notice) return task;
+  const fallback = loadingNotice(label, { test });
+  const hide = () => {
+    fallback.onHide();
+    signal?.removeEventListener("abort", hide);
+  };
+  return withLoadingNotice(task, {
+    onShow() {
+      if (signal?.aborted) return;
+      fallback.onShow();
+      signal?.addEventListener("abort", hide, { once: true });
+    },
+    onHide: hide,
+  });
 }
 
 /** VN開始前などの画像待ちにだけ添える通知。play()自体は包まない。 */
 export function withScenePreparation(task) {
-  return withLoadingNotice(task, loadingNotice("場面を準備しています…"));
+  if (!task.assetsReady) return withSceneLoading(task, "場面を準備しています…");
+  const loaded = withSceneLoading(task.assetsReady, "場面を準備しています…");
+  return Promise.all([task, loaded]).then(([result]) => result);
 }
 
 // ステ上昇などのバナー（右上から順に積む・同時に出すのは数枚まで）
@@ -883,7 +922,7 @@ export function sceneTone(file = "", tint = "") {
   const name = String(file || "");
   if (tint === "night" || /_night\./.test(name)) return "night";
   if (/_(dusk|evening|sunset)\./.test(name)) return "dusk";
-  if (/_overcast_day\./.test(name)) return "overcast";
+  if (/_(?:overcast|rain)_day\./.test(name)) return "overcast";
   if (/_(day|morning)\./.test(name)) return "day";
   return "";
 }
@@ -935,9 +974,12 @@ export async function chapterTitle({ no, name, read, sub }) {
     ]);
     const card = el("div.chapter-card.static-title", { dataset: { chapter: no, art: "text" } }, [copy]);
     let hold = 3200;
+    // 縦画面のタイトルコール（looks/vertical/cover.js）は縦画面用の正方形の絵を使うので、それも読み終えてから始める。
+    // 絵が開く瞬間と効果音（SE.chapterCall の「ドン」）を合わせるため（2026-12-01）。読めなくても章は進める。
+    const square = document.documentElement.dataset.vt === "on" ? CHAPTER_TITLE_ART.find(entry => entry.no === no)?.square : null;
     // 画像が準備できるまでは本編の上に空白のカードを出さない。
     // 失敗・タイムアウト時は既存の文字表示で章進行を続ける。
-    if (art && await imageReady(art, 15000)) {
+    if (art && (await Promise.all([imageReady(art, 15000), square ? imageReady(square, 15000) : true]))[0]) {
       copy.hidden = true; // 章名は採用画像に含まれているため重ねて描かない。
       // 出現は共通の .ct-reveal（css/motions/chapter-title.css）。画像は動かさず、もやが晴れて現れる。
       card.classList.add("illustrated", "ct-reveal");
@@ -954,7 +996,7 @@ export async function chapterTitle({ no, name, read, sub }) {
     // 単一rAFだけでは追加とshowが同じ初回描画にまとまり、画像が突然現れる。
     // 透明な初期スタイルを確定してから既存のopacityトランジションを開始する。
     void card.offsetWidth;
-    SE.jingle();
+    SE.chapterCall();
     await nextFrame();
     card.classList.add("show");
     await sleep(hold);

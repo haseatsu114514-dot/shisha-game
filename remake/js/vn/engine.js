@@ -19,20 +19,18 @@ import { loadVnFonts } from "../core/vn-fonts.js";
 import { state, markMet, STAT_EN, timeOfDay, config, currentAutoSaveSource } from "../core/state.js";
 import { on } from "../core/bus.js";
 import { applyStats, gainAffinity, addMoney, affinityLevel, earnSceneCompletion } from "../core/stats.js";
-import { setBg, layers, toast, flash, shake, modal, dropRetired, imageReady, loadingNotice } from "../core/ui.js";
-import { withLoadingNotice } from "../core/module-loading.js";
-import { comicLoadingRequired } from "../core/loading.js";
+import { setBg, layers, toast, flash, shake, modal, dropRetired, imageReady, withSceneLoading } from "../core/ui.js";
 import { SE, playSe, playBgm, preloadBgm, currentBgm, duckBgm } from "../core/audio.js";
 import { formatHtml, visibleLength, stripTags, pausePoints } from "./text.js";
 import { playerInner } from "./inner.js";
 import { dialoguePages } from "./layout.js";
-import { glossaryPanel } from "./glossary.js";
 import { createTypedHtml } from "./typed-html.js";
 import { rememberRelationship, relationshipReflectionLines } from "../core/relationships.js";
 import { needsIntro, playIntro, prefetchIntro, markIntroSeen, introSeenKey } from "./intro.js";
 import { buyKeepsake } from "../core/keepsakes.js";
 import { chekiShot, tarotFlip, limeExchange, purikuraShot, sceneMoment, gazeCutin } from "../core/scene-motions.js";
 import { showShishaDiagram, hideShishaDiagram } from "./shisha-diagram.js";
+import { setCinemaScreen, cinemaSceneUrl, CINEMA_SCENES } from "../core/scene-art.js";
 import { reducedMotion } from "../core/transition-kit.js";
 import { vnBreath } from "./breath.js";
 
@@ -79,6 +77,8 @@ let openVnConfig = null;
 let running = null;     // 再生中の会話の状態
 export const activeDialogueId = () => running?.currentId || "";
 export const activeSpeaker = () => running?.speaker || "";
+/** ページ分割に関係なく、再生中の台本の主列の行を指定する。 */
+export const isActiveDialogueLine = (index) => !!running?.activeSeenKey && running.activeSeenKey === lineKey(running.currentId, "main", index);
 let autoMode = false;
 let skipMode = false;
 let autoFxGap = 0;
@@ -137,12 +137,13 @@ function markSeenLine(key) {
   seenLinesDirty = true;
   if (!seenLinesTimer) seenLinesTimer = setTimeout(flushSeenLines, SEEN_LINES_FLUSH_MS);
 }
+const lineKey = (id, branch, index) => id ? JSON.stringify([id, branch, index]) : null;
 function queuedLines(id, lines, branch = "main") {
   // 縦版の表示命令を足しても、保存済みの既読印は同じ台詞を指す。
   let index = 0;
   return (lines || []).map(line => {
     if (line.portrait_only) return line;
-    const key = id ? JSON.stringify([id, branch, index]) : null;
+    const key = lineKey(id, branch, index);
     index++;
     return { ...line, _seenKey: key };
   });
@@ -188,7 +189,7 @@ function buildDom() {
   dom.skipBtn = ctl("SKIP", () => setSkip(!skipMode), "vn-skip");
   dom.autoBtn.setAttribute("aria-pressed", "false");
   dom.skipBtn.setAttribute("aria-pressed", "false");
-  dom.controls.append(dom.autoBtn, dom.skipBtn, ctl("LOG", openLog, "vn-log"), ctl("用語", openGlossary, "vn-glossary"), ctl("設定", openSettings, "vn-config"));
+  dom.controls.append(ctl("LOG", openLog, "vn-log"), dom.autoBtn, dom.skipBtn, ctl("設定", openSettings, "vn-config"));
   host.replaceChildren(dom.effect, dom.cg, dom.portraits, dom.cutin, dom.box, dom.choices, dom.controls, dom.log);
   cutin = createConversationCutin(dom.cutin, { sound: (name) => SE[name]?.() });
   nameFit = createNameFit(dom.name);
@@ -285,7 +286,7 @@ function setSkip(v) {
 
 let autoTimer = 0;
 const AUTO_BASE_MS = 900, AUTO_PER_CHAR_MS = 34;
-// 会話の操作バーから開いた用語集・設定の表示中だけ自動送りを止める（他の画面のモーダルでは止めない）
+// 会話の操作バーから開いた設定の表示中だけ自動送りを止める（他の画面のモーダルでは止めない）
 let vnModalOpen = 0;
 function kickAuto() {
   clearTimeout(autoTimer);
@@ -306,7 +307,7 @@ function kickAuto() {
   autoTimer = setTimeout(() => {
     if (!running || dom.log.classList.contains("show") || vnModalOpen) return;
     if (running.typing && !vnTest.turbo && !skipMode) return kickAuto();
-    advance();
+    advance(undefined, false);
   }, delay);
 }
 
@@ -315,30 +316,13 @@ globalThis.document?.addEventListener?.("rotateguardchange", kickAuto);
 
 // ---------------------------------------------------------------- 再生
 
-/**
- * 同じ背景へ続く会話でも、長い素材待ちには案内を出す。既存のreadyガードで操作を保護する。
- * プレイヤーの既定では、0.5秒を超えた待ちに作業台と同じ漫画つきのロード画面を出し、読み終えてから会話を続ける
- * （core/ui.js の loadingNotice）。自動操作のブラウザ（既存の検査）は従来の小さな案内。
- */
+/** 場面転換の演出は最後まで待つ。ロード画面の判定には素材の取得とデコードだけを使う。 */
 function waitSceneAssets(task, owner = running, assets = task.assetsReady || task) {
-  if (comicLoadingRequired()) {
-    const notice = loadingNotice("場面を準備しています…");
-    const loaded = withLoadingNotice(Promise.resolve(assets), {
-      onShow() { if (running === owner) notice.onShow(); },
-      onHide: notice.onHide,
-    });
-    return Promise.all([task, loaded]).then(([value]) => value);
-  }
-  let notice = null;
-  const timer = setTimeout(() => {
-    if (running !== owner) return;
-    notice = el("div.vn-loading", { role: "status", "aria-live": "polite",
-      text: "場面を準備しています…", dataset: { test: "vn-loading" } });
-    layers.fx.append(notice);
-  }, 500);
-  const loaded = Promise.resolve(assets).finally(() => { clearTimeout(timer); notice?.remove(); });
-  // 場面転換の演出は最後まで待つが、取得・デコード済みなら読み込み表示を延長しない。
-  return Promise.all([task, loaded]).then(([value]) => value);
+  const signal = owner.assetWait.signal;
+  const loaded = withSceneLoading(assets, "場面を準備しています…", { signal, test: "vn-loading" });
+  return Promise.all([task, loaded]).then(([value]) => value, error => {
+    if (!signal.aborted || error !== signal.reason) throw error;
+  });
 }
 
 /**
@@ -378,8 +362,9 @@ export function play(idOrDlg, opts = {}) {
   const affinityKnown = new Set(opts.affinityKnown || []);
   if (state) for (const id of affinityKnown) delete state.flags[`_affinity_first_meeting_pending_${id}`];
   return new Promise((resolve) => {
-    layers.fx.querySelector(".vn-loading")?.remove();
+    running?.assetWait.abort();
     running = {
+      assetWait: new AbortController(),
       owner: state,
       romanceWarningGuilt: opts.romanceWarningGuilt === true, // 夜の告白の旧警告goと同じ罪悪感。承認読了後だけ
       metAtStart: { ...state?.met },
@@ -423,12 +408,14 @@ export function play(idOrDlg, opts = {}) {
     dom.log.classList.remove("show");
     dom.portraits.replaceChildren();
     dom.choices.replaceChildren();
+    setChoicePrompt("");
     dom.text.innerHTML = "";
     dom.next.classList.remove("show");
     dom.inner.replaceChildren();
     dom.inner.hidden = true;
     dom.box.classList.remove("has-inner");
     hideShishaDiagram(); // 前の場面やLOAD前の図解を残さない（#1128）
+    setCinemaScreen(null); // 映画館のスクリーンは、screen 行が来るまで作品の代表の場面を流す（#4484・BGU18）
     dom.name.textContent = "";
     dom.name.classList.remove("show");
     const meta = dlg.metadata || {};
@@ -523,8 +510,10 @@ function firstPortraits(dlg) {
   return [];
 }
 
+let lastSceneBgRef = null; // DBGで背景の絵柄を替えた時に、表示中の会話の背景を描き直す
 /** 会話の背景（昼夜の差分・夜の色調補正つき） */
 function sceneSetBg(ref, ready = [], unscaledBgWait = false) {
+  lastSceneBgRef = ref;
   const { url, tint } = sceneBg(ref, timeOfDay());
   return url ? setBg(url, { tint, ready, unscaledBgWait }) : Promise.resolve();
 }
@@ -534,6 +523,7 @@ const PREFETCH_AHEAD = 16; // 送りに合わせて、この先の何行ぶん�
 function collectArt(lines, urls) {
   for (const l of lines || []) {
     if (!l.type) for (const url of linePortraits(l)) urls.add(url);
+    if (l.type === "screen" && CINEMA_SCENES.includes(l.scene)) urls.add(cinemaSceneUrl(l.scene));
     if (l.type === "show_cg") {
       if (!l.portrait_only) urls.add(cgUrl(l.cg_id));
       else if (document.documentElement.dataset.vt === "on") urls.add(portraitStillUrl(l.cg_id));
@@ -586,6 +576,7 @@ function completeDialogueAffinity(r) {
 function finish(cancelled = false) {
   const r = running;
   running = null;
+  r.assetWait.abort();
   clearTimeout(autoTimer);
   stopTyping(r);
   r.removeAbort?.();
@@ -607,6 +598,7 @@ function finish(cancelled = false) {
   dom.portraits.replaceChildren();
   cutin?.clear();
   hideShishaDiagram(); // 会話終了（SKIP/キャンセル含む）で図解を片付ける（#1128）
+  setCinemaScreen(null, { redraw: false }); // 紙芝居の場面は会話の中だけ。次に映画館を描く時は代表の場面から
   dom.effect.dataset.effect = "";
   layers.vn.classList.remove("sepia", "flashback");
   // SKIPは会話が終わっても解除しない（場面をまたいで保持する。#3558 項目7・オーナー決定 2026-11-25）
@@ -615,11 +607,12 @@ function finish(cancelled = false) {
   r.resolve({ id: r.id, visited: r.visited, ...(cancelled ? { cancelled: true } : {}) });
 }
 
-function advance(event) {
+function advance(event, manual = true) {
   if (!running || running.waitingChoice) return;
   // 章末のCGを閉じている間も、会話を送ろうとした入力として通知する。
   running.onAdvanceInput?.(event);
   if (!running.ready) return;
+  if (manual && running.pages && !skipMode && !vnTest.turbo) SE.textAdvance();
   if (running.typing) return completeTyping();
   if (running.pages && running.pageIdx < running.pages.length - 1) {
     running.pageIdx++;
@@ -751,6 +744,8 @@ function next() {
       return;
     }
     if (type === "sfx") { playSe(line.id); continue; }
+    // 映画館の紙芝居（#4484・BGU18）: スクリーンにその場面の絵を映す（"off" で消す）。背景は替えない
+    if (type === "screen") { setCinemaScreen(line.scene || null); continue; }
     // 一服の「間」（KMR11）: 口元から煙を吐き、煙が顔の前に広がるまで短く待ってから次の行へ（晴れると表情が変わっている）。
     // 早送り中は煙も間も出さない
     if (type === "fx" && line.id === "exhale") {
@@ -785,7 +780,8 @@ function jumpTo(id) {
   if (target.metadata?.bg || target.metadata?.bgm) {
     const r = running;
     r.ready = false;
-    waitSceneAssets(Promise.all([sceneSetBg(target.metadata.bg, firstPortraits(target))]), r).then(() => { if (running === r) { sceneBgm(target.metadata); r.ready = true; next(); } });
+    const background = sceneSetBg(target.metadata.bg, firstPortraits(target));
+    waitSceneAssets(background, r).then(() => { if (running === r) { sceneBgm(target.metadata); r.ready = true; next(); } });
     return true;
   }
   return false;
@@ -1370,6 +1366,21 @@ function layoutPortraits() {
 
 // ---------------------------------------------------------------- 選択肢
 
+/**
+ * 選択肢の見出し行（#4562 / #4589）: 何に対しての選択かを示す（形は「〇〇について聞かれている」の1行。問いかけや直前台詞の引用は付けない）。
+ * 台詞データの選択ブロックの prompt。折らずに1行のまま出す。
+ * 縦画面は looks/vertical/talk.js が、選んでいる間だけテロップの直前の台詞と名前に替えて出す（画面を上へ押し上げない。直前の台詞は LOG で読める）。
+ * 横画面は .vn-choices[data-prompt]::before（css/vn.css）。::before にするのは、選択肢の数で位置を変える :nth-child の規則を崩さないため。
+ * 選んだ後は .vn-choices ごと隠れるので消さない（次の選択で上書きする）。
+ */
+function setChoicePrompt(text) {
+  const prompt = String(text || "").trim();
+  if (prompt) dom.choices.dataset.prompt = prompt;
+  else delete dom.choices.dataset.prompt;
+  dom.choices.role = prompt ? "group" : null;
+  dom.choices.ariaLabel = prompt || null;
+}
+
 function showChoices(line) {
   const r = running;
   r.waitingChoice = true;
@@ -1410,6 +1421,7 @@ function showChoices(line) {
     return button;
   });
   focused = highlighted = buttons.find((button) => button.getAttribute("aria-disabled") !== "true");
+  setChoicePrompt(hooks.interpolate && line.prompt ? hooks.interpolate(String(line.prompt)) : line.prompt);
   dom.choices.replaceChildren(...buttons);
   dom.choices.classList.add("show");
   r.choiceShownAt = performance.now();
@@ -1471,7 +1483,7 @@ function showRomanceHesitation() {
       { type: "romance_memory" },
       transient({ ...memory.line, ...(memory.portrait ? { portrait: memory.portrait.id, portrait_face: memory.portrait.face } : {}) }),
     ]),
-    transient({ type: "choice", choices: view.choices }),
+    transient({ type: "choice", prompt: view.prompt, choices: view.choices }),
   ];
   next();
 }
@@ -1525,7 +1537,7 @@ function applyChoice(line, c) {
   if (!waitForScene) next();
 }
 
-// ---------------------------------------------------------------- ログ・用語
+// ---------------------------------------------------------------- ログ
 
 function closeLog() {
   dom.log.classList.remove("show");
@@ -1549,17 +1561,6 @@ function openLog() {
   dom.log.classList.add("show");
   dom.log.querySelector(".log-head button")?.focus();
   requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; });
-}
-
-async function openGlossary() {
-  SE.select();
-  clearTimeout(autoTimer);
-  vnModalOpen++;
-  try {
-    await modal({ title: "用語集", body: glossaryPanel(), options: [{ label: "閉じる", value: true, primary: true }], className: "glossary-modal" });
-  } finally { vnModalOpen--; }
-  if (document.activeElement?.closest?.(".vn-controls")) document.activeElement.blur();
-  kickAuto();
 }
 
 async function openSettings() {
@@ -1596,6 +1597,13 @@ function refreshPortraits() {
 
 export const isPlaying = () => !!running;
 export { refreshPortraits };
+
+/** DBG（#4447 ドット絵）: 会話中なら今の背景を設定どおりの絵で描き直す。会話の外は次の場面から反映 */
+export function refreshSceneBg() {
+  if (!running || !lastSceneBgRef) return;
+  const { url, tint } = sceneBg(lastSceneBgRef, timeOfDay());
+  if (url) setBg(url, { tint, instant: true });
+}
 export const backlog = () => log;
 export function clearLog() { log.length = 0; }
 

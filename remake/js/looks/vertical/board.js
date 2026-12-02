@@ -13,13 +13,15 @@ import {
   HUB, LAYOUTS, NODE_BY_ID, boardNodes, perkOf, statCount, statTotal, perkTotals, lessonKnown, lessonLock, boardRoutes, pendingTowards,
 } from "../../core/growth-board.js";
 import { HIDANE_KEYS, gaugeInfo } from "../../core/growth.js";
-import { displayName } from "../../core/data.js";
+import { displayName, faceIconUrl } from "../../core/data.js";
 import { paginateForBox } from "../../vn/layout.js";
 import { createSheetMirror } from "./sheet-mirror.js";
 import { escapeHtml as esc, textOf, liveBackground, cssUrl } from "./frame.js";
 
-const IMG = new URL("../../../img/", import.meta.url).href;
-const art = (name) => `${IMG}ui/growth_board/${name}.webp`;
+// 公開バンドルではモジュールの場所が変わるので、ゲームのページを基準にする。
+const art = (name) => `img/ui/growth_board/${name}.webp`;
+const image = (src, glyph = "", cls = "") =>
+  `<img class="${cls}" src="${esc(src)}" alt="" draggable="false">${glyph ? `<span class="vb-image-fallback" aria-hidden="true">${esc(glyph)}</span>` : ""}`;
 // 盤の色（本編 daily/growth-fx.js の HIDANE_COLOR と同じ意味: 紅・蒼・翠・白金）
 const COLOR = { any: "#ffe9b8", body: "#ff8a5c", sense: "#6fc3ff", wisdom: "#6fe0a0" };
 // 盤の方眼: 1マスの間隔（単位 u＝スマホの幅 39 の 1）と、盤の縁の余白（マス）。座標は紋からのずれ（HUB_AT を足すと方眼の座標）
@@ -27,8 +29,8 @@ const CELL = 5.6, EDGE = 0.95;
 const PLANE_W = (GRID.w * 2 + EDGE * 2) * CELL, PLANE_H = (GRID.h + EDGE * 2) * CELL;
 const hubXY = (board) => HUB_AT[board].split(",").map(Number);
 const planeXY = (board, gx, gy) => { const [hx, hy] = hubXY(board); return [(gx + hx + GRID.w + EDGE) * CELL, (gy + hy + GRID.h + EDGE) * CELL]; };
-// 盤の見える大きさ: ふだんは NEAR（横に5マスほど）。指でつまむと ZOOM_MAX まで寄れる
-const NEAR = 1.36, ZOOM_MAX = 1.9;
+// 盤の見える大きさ: 初期表示は横に約6マス分。ピンチでさらに寄れる。
+const DEFAULT_ZOOM = 1.16, ZOOM_MAX = 1.9;
 const HEADING = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
 /** その盤で、はじめにカーソルを置くマス: 紋のすぐ上（無ければ紋の隣）。 */
 const startNode = (board) => { const sides = boardNodes(board).filter((n) => n.links.includes(HUB)); return (sides.find((n) => n.gx === 0 && n.gy === -1) || sides[0])?.id || null; };
@@ -62,6 +64,10 @@ export const boardOpen = () => !!document.querySelector("#fx > .gboard");
 export function createBoardScene(frame) {
   // 骨組み（試作の growth.mjs の html と同じ並び。押す所は data-act）
   const root = el("div.vb", { dataset: { test: "vt-board" } });
+  // 読めた画像だけ見せる。読み込み中と失敗時は画像の代わりに文字を残す。
+  root.addEventListener("load", ({ target }) => {
+    if (target.tagName === "IMG" && target.naturalWidth > 0) target.dataset.ready = "";
+  }, true);
   root.innerHTML = `
     <div class="vb-top">
       <div class="vb-head">
@@ -105,11 +111,20 @@ export function createBoardScene(frame) {
   const revealOf = (node) => (ctl ? ctl.revealOf(node.id) : "open");
   const hiddenSkill = (node) => node.kind === "skill" && revealOf(node) === "hidden";
   function nodeIcon(node) {
-    if (node.kind === "lesson") return lessonKnown(node, peek?.g) ? art(`faces/new/${node.who}`) : art("silhouette_unknown");
+    if (node.kind === "lesson") return lessonKnown(node, peek?.g)
+      ? screenModule.boardFaceUrl(node.who) || faceIconUrl(node.who, state) || art("silhouette_unknown")
+      : art("silhouette_unknown");
     if (node.kind === "gate") return art(`hidane_${node.board}`);
     if (hiddenSkill(node)) return art("badge_unknown");
     if (node.kind === "skill") return art(`icons/skill_${node.id}`);
     return art(`icons/${node.peak ? "peak" : perkIcon(node.perk)}`);
+  }
+
+  function nodeGlyph(node) {
+    if (node.kind === "lesson") return lessonKnown(node, peek?.g) ? whoName(node.who).slice(0, 1) : "";
+    if (node.kind === "gate") return "関";
+    if (node.kind === "skill") return hiddenSkill(node) ? "" : node.glyph;
+    return node.peak ? "極" : perkOf(node)?.glyph || "";
   }
 
   /* ── 描画 ── */
@@ -126,7 +141,7 @@ export function createBoardScene(frame) {
     refs.lv.innerHTML = `<small>Lv</small><b>${info?.level ?? 1}</b>`;
     refs.lv.setAttribute("aria-label", `レベル${info?.level ?? 1}`);
     // 手持ちの火種（仮置きの分を引いた残り）
-    refs.wallet.innerHTML = HIDANE_KEYS.map((k) => `<span class="vb-fire${v.hidane[k] ? "" : " zero"}" aria-label="${HIDANE_NAME[k]} ${v.hidane[k] || 0}"><img src="${art(`hidane_${k}`)}" alt=""><b>${v.hidane[k] || 0}</b></span>`).join("");
+    refs.wallet.innerHTML = HIDANE_KEYS.map((k) => `<span class="vb-fire${v.hidane[k] ? "" : " zero"}" style="--fire:${COLOR[k]}" aria-label="${HIDANE_NAME[k]} ${v.hidane[k] || 0}">${image(art(`hidane_${k}`), HIDANE_NAME[k].slice(0, 1))}<b>${v.hidane[k] || 0}</b></span>`).join("");
     refs.tabs.innerHTML = BOARD_KEYS.map((k) => {
       const count = statCount(k, v.unlocked), ready = peek.canLight ? boardNodes(k).filter((n) => statusOf(n) === "available").length : 0;
       return `<button type="button" class="vb-tab" role="tab" data-act="tab" data-board="${k}" aria-selected="${k === board}" style="--bc:${COLOR[k]}" data-test="vt-board-tab-${k}">
@@ -155,7 +170,7 @@ export function createBoardScene(frame) {
     }
     refs.lines.innerHTML = lines.join("");
     const px = (n) => `${(n * k).toFixed(1)}px`;
-    const hub = `<span class="vb-hub" style="left:${px(hx)};top:${px(hy)}" aria-hidden="true"><img src="${art(`hub_${board}`)}" alt=""><b>${BOARD_HEAD[board]}</b></span>`;
+    const hub = `<span class="vb-hub" style="left:${px(hx)};top:${px(hy)}" aria-hidden="true">${image(art(`hub_${board}`))}<b>${BOARD_HEAD[board]}</b></span>`;
     refs.nodes.innerHTML = hub + nodes.map((node) => {
       const st = stOf[node.id], [x, y] = planeXY(board, node.gx, node.gy);
       const known = lessonKnown(node, peek.g), perk = perkOf(node);
@@ -167,7 +182,7 @@ export function createBoardScene(frame) {
       if (st !== "locked") {
         const lock = lessonLock(node, v.unlocked);
         if (node.kind === "stat" || node.kind === "gate") tag = st === "unlocked" ? "" : `<span class="vb-tag">${shortPerkValue(perk?.text)}</span>`;
-        else if (node.kind === "skill") tag = st === "unlocked" || hiddenSkill(node) ? "" : `<span class="vb-tag cost"><img src="${art("hidane_any")}" alt="">${node.cost}</span>`;
+        else if (node.kind === "skill") tag = st === "unlocked" || hiddenSkill(node) ? "" : `<span class="vb-tag cost">${image(art("hidane_any"), "火")}${node.cost}</span>`;
         else if (!known) tag = "";
         else if (st === "unlocked") tag = `<span class="vb-tag talk">相談</span>`;
         else if (lock) tag = `<span class="vb-tag heart">♥${lock.heartNow}/${node.need}</span>`;
@@ -176,11 +191,11 @@ export function createBoardScene(frame) {
       const veiled = hiddenSkill(node) || (node.kind === "lesson" && !known);
       return `<button type="button" class="vb-node k-${kind} s-${st}${node.notable ? " notable" : ""}" data-act="node" data-id="${node.id}" aria-pressed="${cursor === node.id}"
           style="left:${px(x)};top:${px(y)}" aria-label="${esc(ctl?.nodeTitle(node.id) || node.id)}（${STATUS_WORD[st] || ""}）" data-test="vt-board-node-${node.id}">
-        <i class="vb-base"></i><img class="vb-ico" src="${nodeIcon(node)}" alt="" draggable="false">
+        <i class="vb-base"></i>${image(nodeIcon(node), nodeGlyph(node), "vb-ico")}
         ${veiled ? `<b class="vb-q">?</b>` : ""}${node.feature ? `<b class="vb-star">✦</b>` : ""}
         ${st === "unlocked" ? `<em class="vb-mark">✓</em>` : st === "pending" ? `<em class="vb-mark plus">＋</em>` : ""}
         ${peek.target === node.id && st !== "unlocked" ? `<em class="vb-aim">◎</em>` : ""}
-        ${entrance ? `<img class="vb-lock" src="${art("wall_seal")}" alt="">` : ""}${tag}
+        ${entrance ? `${image(art("wall_seal"), "", "vb-lock")}` : ""}${tag}
       </button>`;
     }).join("");
   }
@@ -233,7 +248,7 @@ export function createBoardScene(frame) {
       : canTarget(node, st) ? `<button type="button" class="vb-side aim" data-act="target" aria-pressed="${peek.target === node.id}" aria-label="${peek.target === node.id ? "目標をやめる" : "目標にする"}" data-test="vt-board-target"><i>◎</i>目標</button>` : "";
     refs.card.innerHTML = `
       <div class="vb-card-side k-${node.peak ? "peak" : node.kind} s-${st}">
-        <span class="vb-art"><img src="${nodeIcon(node)}" alt="">${(node.kind === "lesson" && !known) || hiddenSkill(node) ? "<b>?</b>" : ""}</span>
+        <span class="vb-art">${image(nodeIcon(node), nodeGlyph(node))}${(node.kind === "lesson" && !known) || hiddenSkill(node) ? "<b>?</b>" : ""}</span>
         ${side}
       </div>
       <div class="vb-card-main">
@@ -290,7 +305,7 @@ export function createBoardScene(frame) {
   function renderSheet() {
     const totals = perkTotals(board, v.unlocked), base = perkTotals(board, new Set(peek.g.nodes));
     const perks = totals.map((p, i) => `<span class="vb-perk${p.sum > base[i].sum ? " up" : ""}" aria-label="${esc(p.name)}：${esc(p.text)}">
-      <img src="${art(`icons/${perkIcon(p.key)}`)}" alt=""><b>${shortPerkValue(p.text)}</b><small>${esc(p.name)}</small><i><i style="width:${p.max ? Math.round(p.sum / p.max * 100) : 0}%"></i></i></span>`).join("");
+      ${image(art(`icons/${perkIcon(p.key)}`), p.glyph)}<b>${shortPerkValue(p.text)}</b><small>${esc(p.name)}</small><i><i style="width:${p.max ? Math.round(p.sum / p.max * 100) : 0}%"></i></i></span>`).join("");
     const route = boardRoutes(board, v.unlocked), goals = [];
     for (const n of boardNodes(board)) {
       if (v.unlocked.has(n.id) || n.peak || !(n.kind === "skill" || n.kind === "lesson" || n.kind === "gate" || n.feature || n.notable)) continue;
@@ -301,8 +316,8 @@ export function createBoardScene(frame) {
     goals.sort((a, b) => a.cost - b.cost || a.n.ring - b.n.ring);
     const rows = goals.slice(0, 3).map(({ n, st, cost }) => {
       const name = n.kind === "gate" ? perkOf(n)?.name || "" : n.feature ? FEATURES[n.feature].name : n.notable ? NOTABLES[n.notable].name : n.name;
-      const side = st === "sealed" ? `<em class="lock">♥${n.need}</em>` : cost ? `<em><img src="${art("hidane_any")}" alt="">${cost}</em>` : `<em class="now">今</em>`;
-      return `<button type="button" class="vb-goal k-${n.kind}" data-act="goal" data-id="${n.id}" aria-label="${esc(name)} 火種${cost}"><span class="vb-goal-ico"><img src="${nodeIcon(n)}" alt=""></span><b>${esc(name)}</b>${side}</button>`;
+      const side = st === "sealed" ? `<em class="lock">♥${n.need}</em>` : cost ? `<em>${image(art("hidane_any"), "火")}${cost}</em>` : `<em class="now">今</em>`;
+      return `<button type="button" class="vb-goal k-${n.kind}" data-act="goal" data-id="${n.id}" aria-label="${esc(name)} 火種${cost}"><span class="vb-goal-ico">${image(nodeIcon(n), nodeGlyph(n))}</span><b>${esc(name)}</b>${side}</button>`;
     }).join("");
     refs.sheet.innerHTML = `<div class="vb-sheet-card" style="--bc:${COLOR[board]}"><div class="vb-sum-head"><b>${BOARD_JA[board]}盤</b><span>${statCount(board, v.unlocked)}/${statTotal(board)}</span></div>
       <div class="vb-perks">${perks}</div><small class="vb-sum-label">近い目的地（押すと、そのマスへ）</small><div class="vb-goals">${rows}</div>
@@ -320,10 +335,10 @@ export function createBoardScene(frame) {
         const was = perkTotals(b, before), now = perkTotals(b, after);
         for (const p of now) {
           const delta = p.sum - (was.find((x) => x.key === p.key)?.sum || 0);
-          if (delta > 0.001) rows.push(`<li><img src="${art(`icons/${perkIcon(p.key)}`)}" alt=""><span>${esc(p.name)}</span><b>${shortPerkValue(fmtPerk(p.text, delta))}</b></li>`);
+          if (delta > 0.001) rows.push(`<li>${image(art(`icons/${perkIcon(p.key)}`), p.glyph)}<span>${esc(p.name)}</span><b>${shortPerkValue(fmtPerk(p.text, delta))}</b></li>`);
         }
       }
-      refs.result.innerHTML = `<div class="vb-result-card" style="--bc:${COLOR[committed[0].board]}"><img class="vb-rays" src="${art("burst_rays")}" alt="">
+      refs.result.innerHTML = `<div class="vb-result-card" style="--bc:${COLOR[committed[0].board]}">${image(art("burst_rays"), "", "vb-rays")}
         <small>LIGHT UP</small><strong>火を<b>${committed.length}</b>つ灯した</strong>${rows.length ? `<ul class="vb-gains">${rows.join("")}</ul>` : ""}</div>`;
       refs.result.hidden = false;
     }
@@ -352,7 +367,7 @@ export function createBoardScene(frame) {
     const node = NODE_BY_ID[id], [w, h] = viewSize();
     if (!node || !w) return;
     const [x, y] = planeXY(node.board, node.gx, node.gy);
-    const s = overview || !cam || cam.s < 1 ? NEAR : cam.s;
+    const s = overview || !cam || cam.s < 1 ? DEFAULT_ZOOM : cam.s;
     overview = false;
     setCam({ s, x: w / 2 - x * s, y: h / 2 - y * s }, animate);
   }

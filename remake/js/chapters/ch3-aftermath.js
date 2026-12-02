@@ -35,7 +35,7 @@ const { button, perform } = createChapterActions({ current: live, test, logName:
   returnCurrent: true });
 
 const openMenu = createChapterMenu({
-  current: live, test, title: "第三章 MENU", glossaryAvailable: () => true,
+  current: live, test, title: "第三章 MENU",
 });
 
 function menuButton(owner) {
@@ -71,20 +71,18 @@ export async function runChapterThreeAftermath() {
   document.body.classList.remove("ch2-city", "ch2-main", "ch2-tournament", "ch3-tournament");
   document.body.classList.add("ch3-intro", "ch3-aftermath");
   hud();
-  showScreen("ch3-aftermath-loading", el("main.ch2-contest", [
-    el("h1", { text: "第三章・大会のあと" }),
-    el("p", { role: "status", text: "帰り道の場面を準備しています…" }),
-  ]));
+  showScreen("ch3-aftermath-loading", null);
   window.addEventListener("pagehide", () => { owner.active = false; owner.controller?.abort(); }, { once: true });
   return perform(owner, async () => {
     if (!state.flags._ch3_cleared) {
       // 欠損台本で後日談の日付やstageを進めない。全場面を揃えてから公開する。
-      const dialogues = await withSceneLoading(readDialogues("ch3_main", IDS), "帰り道の場面を準備しています…");
-      if (!live(owner)) return;
-      Object.assign(DB.dialogues, Object.fromEntries(IDS.map(id => [id, dialogues[id]])));
+      await withSceneLoading((async () => {
+        const dialogues = await readDialogues("ch3_main", IDS);
+        if (!live(owner)) return;
+        Object.assign(DB.dialogues, Object.fromEntries(IDS.map(id => [id, dialogues[id]])));
+        if (!state.flags._ch3_cleared) await loadDetours(owner);
+      })(), "帰り道の場面を準備しています…");
     }
-    if (!live(owner)) return;
-    if (!state.flags._ch3_cleared) await withSceneLoading(loadDetours(owner), "帰り道の場面を準備しています…");
     if (!live(owner)) return;
     if (!state.flags._ch3_aftermath) {
       beginChapterThreeAftermath(state);

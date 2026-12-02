@@ -9,9 +9,8 @@ import { ChapterSaveError } from "../core/chapter-save.js";
 import { chapterGrowthNight } from "../core/chapter-growth.js";
 import { awardSceneExp, consultLessons, readyLessons } from "../core/growth.js";
 import { state, save, timeOfDay } from "../core/state.js";
-import { layers, showScreen, setBg, enterScene, chapterTitle, toast, withScenePreparation, loadingNotice, withSceneLoading } from "../core/ui.js";
+import { layers, showScreen, setBg, enterScene, chapterTitle, toast, withScenePreparation, withSceneLoading } from "../core/ui.js";
 import { chapterTitleEntry } from "../core/chapter-title-art.js";
-import { withLoadingNotice } from "../core/module-loading.js";
 import { saveFlow } from "../scenes/saves.js";
 import { play, hooks } from "../vn/engine.js";
 import { playChapterPoem } from "../scenes/chapter-poem.js";
@@ -74,7 +73,7 @@ function menuButton(owner) {
 }
 
 const openMenu = createChapterMenu({
-  current, test, title: "東京編 MENU", glossaryAvailable: () => true,
+  current, test, title: "東京編 MENU",
   rulesAvailable: () => true, rulesLabel: "大会の規則",
 });
 
@@ -96,7 +95,7 @@ function footerActions(owner, name) {
       if (current(owner)) await renderStage(owner);
     }),
     button(owner, "LIME・地元との連絡", "lime", async () => {
-      const social = await withLoadingNotice(import("./ch3-social.js"), loadingNotice("LIMEを準備しています…"));
+      const social = await withSceneLoading(import("./ch3-social.js"), "LIMEを準備しています…");
       if (!current(owner)) return;
       const controller = owner.controller = new AbortController();
       try { await social.openTokyoLime({ signal: controller.signal }); }
@@ -181,15 +180,11 @@ async function openChapter(advance, resumeError) {
   document.body.classList.remove("ch2-city", "ch2-main", "ch2-tournament");
   document.body.classList.add("ch3-intro");
   hud(owner);
-  showScreen("ch3-loading", el("main.ch2-contest", [
-    el("h1", { text: "第三章・嘘つきたちの夜" }),
-    el("p", { role: "status", text: "東京の場面を準備しています…" }),
-  ]));
+  showScreen("ch3-loading", null);
   window.addEventListener("pagehide", () => { owner.active = false; owner.controller?.abort(); owner.rollbackMeeting?.(); }, { once: true });
   await perform(owner, async () => {
     if (resumeError) throw resumeError;
     // 台本不足のまま第2章のクリアセーブを進めない。
-    // 文字だけの画面の待ち。プレイヤーの既定では、長いと漫画のロード画面にする（core/ui.js の withSceneLoading）。
     await withSceneLoading(loadIntroDialogues(), "東京の場面を準備しています…");
     if (!current(owner)) return;
     if (advance) {
@@ -313,8 +308,8 @@ async function renderPrep(owner) {
     save();
   }
   if (prep.step === 4) {
-    const { runDeparturePrep, departureMorningReached } = await withLoadingNotice(import("./departure-prep.js"),
-      loadingNotice("地元の地図を準備しています…"));
+    const { runDeparturePrep, departureMorningReached } = await withSceneLoading(import("./departure-prep.js"),
+      "地元の地図を準備しています…");
     if (!current(owner)) return;
     showScreen("none", null);
     await runDeparturePrep({ destination: "東京", ...chapterThreePrepEvents(prep) });
@@ -434,7 +429,7 @@ async function renderStage(owner) {
     if (!await chapterGrowthNight(owner, () => current(owner), { evePlace: "tokyo_shrine" })) return;
     card(owner, "ready", "全国大会の朝", "綾取、スティーブ、ヴォルクと同じ舞台へ。手順と、昨日決めた一台を確かめる。", [
       button(owner, "HAZE: NATIONAL TOKYOへ", "tournament", async () => {
-        const mod = await withLoadingNotice(import("./ch3-tournament.js"), loadingNotice("全国大会を準備しています…"));
+        const mod = await withSceneLoading(import("./ch3-tournament.js"), "全国大会を準備しています…");
         await mod.runChapterThreeTournament();
       }, true),
       button(owner, "ここまでをセーブ", "complete-save", () => saveFlow()),
@@ -498,7 +493,7 @@ async function renderStage(owner) {
 
 /** 東京の14日（版3）。日常ループの地図・本筋・寄り道は chapters/ch3-tokyo-daily.js。大会の朝に戻る。 */
 async function renderTokyoDaily(owner) {
-  const tokyo = await withLoadingNotice(import("./ch3-tokyo-daily.js"), loadingNotice("東京の地図を準備しています…"));
+  const tokyo = await withSceneLoading(import("./ch3-tokyo-daily.js"), "東京の地図を準備しています…");
   if (!current(owner)) return;
   showScreen("none", null);
   await tokyo.runChapterThreeTokyo({
@@ -626,7 +621,7 @@ async function renderTrials(owner) {
 }
 
 async function runTrial(owner, id) {
-  const trials = await withLoadingNotice(import("./ch3-trials.js"), loadingNotice("作業台を準備しています…"));
+  const trials = await withSceneLoading(import("./ch3-trials.js"), "作業台を準備しています…");
   if (!current(owner)) return;
   const controller = owner.controller = new AbortController();
   try { await trials.runChapterThreeTrial(id, { signal: controller.signal, isCurrent: () => current(owner) }); }
@@ -790,7 +785,7 @@ function freeTimeChoices(value) {
 }
 
 async function openTokyoMap(owner) {
-  const { openChapterThreeMap } = await withLoadingNotice(import("./ch3-map.js"), loadingNotice("東京の地図を準備しています…"));
+  const { openChapterThreeMap } = await withSceneLoading(import("./ch3-map.js"), "東京の地図を準備しています…");
   if (!current(owner)) return;
   const window = chapterThreeFreeTime(state);
   const actions = freeTimeChoices(state);
@@ -810,7 +805,7 @@ async function openTokyoMap(owner) {
 }
 
 async function visitClub(owner) {
-  const club = await withLoadingNotice(import("../daily/dj-club.js"), loadingNotice("クラブを準備しています…"));
+  const club = await withSceneLoading(import("../daily/dj-club.js"), "クラブを準備しています…");
   if (!current(owner)) return false;
   hud(owner);
   const controller = owner.controller = new AbortController();

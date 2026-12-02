@@ -85,8 +85,10 @@ export function estimatedMinutes(suite) {
 }
 
 // Spread suites over groups so each group takes about `target` minutes,
-// longest suites first (LPT). Returns [] when nothing is selected.
-export function shard(suites, { maxShards = 8, target = 12 } = {}) {
+// longest suites first (LPT). The nightly browser job has a 90-minute limit;
+// 16 groups leave room for setup and one retry of a failing suite.
+// Returns [] when nothing is selected.
+export function shard(suites, { maxShards = 16, target = 12 } = {}) {
   if (!suites.length) return [];
   const total = suites.reduce((n, s) => n + estimatedMinutes(s), 0);
   const count = Math.max(1, Math.min(maxShards, suites.length, Math.ceil(total / target)));

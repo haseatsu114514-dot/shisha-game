@@ -14,13 +14,13 @@ export async function openDay2Guide() {
     ["昼と夜", "昼と夜で1回ずつ動ける。夜に予定がある日は、地図の「！」が目印。"],
     ["配達", "PEPPERMINTにミント、EDENに古いダブルアップルを届け、tonariへ報告。配達で体力や行動枠は使わない。"],
   ];
-  const body = el("div.glossary", { dataset: { test: "day2-guide" } }, [
-    el("div.gl-body", topics.map(([title, desc]) => el("section.gl-term", [el("b", { text: title }), el("p", { text: desc })]))),
+  const body = el("div.guide-list", { dataset: { test: "day2-guide" } }, [
+    el("div.guide-body", topics.map(([title, desc]) => el("section.guide-topic", [el("b", { text: title }), el("p", { text: desc })]))),
   ]);
   while (state === owner) {
     const choice = await modal({
       title: "DAY2の案内",
-      className: "glossary-modal",
+      className: "guide-modal",
       body,
       options: [
         { label: "閉じる", value: null, test: "day2-guide-close" },

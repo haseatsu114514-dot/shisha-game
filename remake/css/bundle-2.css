@@ -1262,18 +1262,18 @@ html[data-ui-theme]:not([data-ui-theme="classic"]) :is(.panel,.modal-box,.ink-pa
   background: var(--panel); border: 1px solid var(--ui-edge); border-image: none;
   border-radius: var(--ui-radius); box-shadow: var(--ui-shadow); backdrop-filter: none;
 }
-html[data-ui-theme]:not([data-ui-theme="classic"]) :is(.btn,.vn-choice,.mi-go,.mi-banner,.spot-pin .sub-label,.dc-row,.st-tab,.shop-tab,.gl-tab,.vn-ctl) {
+html[data-ui-theme]:not([data-ui-theme="classic"]) :is(.btn,.vn-choice,.mi-go,.mi-banner,.spot-pin .sub-label,.dc-row,.st-tab,.shop-tab,.vn-ctl) {
   background: var(--ui-button); border: 1px solid var(--ui-edge); border-image: none;
   border-radius: var(--ui-button-radius); color: var(--text); filter: none; clip-path: none; box-shadow: none;
 }
 /* 占いのヒントは配色テーマより意味色を優先する。 */
 html:root[data-ui-theme] .vn-choice.fortune-hint,
 html:root[data-ui-theme] .vn-choice.fortune-hint:is(:hover,:focus-visible) { color:#ff777f; text-shadow:0 1px 2px #000; }
-html[data-ui-theme]:not([data-ui-theme="classic"]) :is(.btn,.vn-choice,.mi-go,.st-tab,.shop-tab,.gl-tab,.vn-ctl):is(:hover,:focus-visible,.on,.primary) {
+html[data-ui-theme]:not([data-ui-theme="classic"]) :is(.btn,.vn-choice,.mi-go,.st-tab,.shop-tab,.vn-ctl):is(:hover,:focus-visible,.on,.primary) {
   color: var(--gold-hi); background: var(--inner-active); border-color: var(--gold); filter: none;
   box-shadow: inset 0 -2px 0 color-mix(in srgb,var(--gold) 45%,transparent);
 }
-html[data-ui-theme]:not([data-ui-theme="classic"]) :is(.btn,.vn-choice,.mi-go,.st-tab,.shop-tab,.gl-tab,.vn-ctl):focus-visible {
+html[data-ui-theme]:not([data-ui-theme="classic"]) :is(.btn,.vn-choice,.mi-go,.st-tab,.shop-tab,.vn-ctl):focus-visible {
   outline: 2px solid var(--gold-hi); outline-offset: 2px;
 }
 /* VN 操作は文字の下線でキーボード位置を示す。押せる箱の外側に矩形の線を出さない。 */
@@ -1580,11 +1580,11 @@ html:root[data-ui-theme="paper"] .keepsake-card {
 }
 
 /* ボタン: 通常＝紫の枠、主・選択中＝ラベンダー塗り */
-html:root[data-ui-theme="paper"] :is(.btn, .vn-choice, .mi-go, .mi-banner, .st-tab, .shop-tab, .gl-tab, .big-choice, .spot-pin .sub-label) {
+html:root[data-ui-theme="paper"] :is(.btn, .vn-choice, .mi-go, .mi-banner, .st-tab, .shop-tab, .big-choice, .spot-pin .sub-label) {
   color: #58386c; background: var(--paper-card); border: 2px solid var(--lavender-line);
   border-image: none; border-radius: 4px; clip-path: none; box-shadow: none; filter: none; text-shadow: none;
 }
-html:root[data-ui-theme="paper"] :is(.btn, .vn-choice, .mi-go, .st-tab, .shop-tab, .gl-tab, .big-choice):is(:hover, :focus-visible, .on, .primary) {
+html:root[data-ui-theme="paper"] :is(.btn, .vn-choice, .mi-go, .st-tab, .shop-tab, .big-choice):is(:hover, :focus-visible, .on, .primary) {
   color: #fff; background: var(--lavender-art) center / 256px repeat, var(--lavender); border-color: var(--lavender);
   box-shadow: inset 0 0 0 1px #c3a9d566;
 }
@@ -1624,9 +1624,8 @@ html:root[data-ui-theme="paper"] body:not(:root) .vn-controls {
   right: calc((1280px - var(--vn-dialogue-width)) / 2 + 24px);
   width: 372px; height: 44px; padding: 0;
   background: none; border: 0; border-radius: 0; box-shadow: none;
-  /* 等幅の列＋中央寄せだと、文字幅の広い AUTO だけ区切り線に寄って見える（オーナー指摘 2026-11-10）。
-     列を文字幅に合わせ右端へ詰めると、各ボタンの padding（左右10px）がそのまま線との距離になり全て均等になる。 */
-  grid-template-columns: repeat(5, auto); justify-content: end;
+  /* 4つの操作を帯の幅いっぱいに均等配置し、押せる幅を広げる。 */
+  grid-template-columns: repeat(4, minmax(0, 1fr)); justify-content: end;
 }
 html:root[data-ui-theme="paper"] body:not(:root) .vn-controls::before { display: none; }
 html:root[data-ui-theme="paper"] body:not(:root) .vn-controls .vn-ctl { height: 44px; min-height: 44px; padding: 0 10px; color: var(--lavender); font-size: 22px; font-weight: 700; border-radius: 4px; outline: none; transform: translateY(-2px); }
@@ -2391,8 +2390,7 @@ html .bench[data-mode] .heat-feedback .miss { color: var(--bad-ink); }
 html .bench[data-mode] .heat-error { border-left-color: var(--paper-line); }
 html .bench[data-mode] .heat-bonus { color: var(--amber-ink); }
 html .bench[data-mode] .coal-corners { border-color: #c5a2dc88; }
-html .bench[data-mode] .coal.pikan .coal-corners, html .bench[data-mode] .coal:focus-visible .coal-corners { border-color: var(--amber-ink); filter: drop-shadow(0 0 6px #d8963f); }
-html .bench[data-mode] .coal.soon .coal-corners { border-color: var(--amber); }
+html .bench[data-mode] .coal.pikan .coal-corners { border-color: var(--amber-ink); filter: drop-shadow(0 0 6px #d8963f); }
 html .bench[data-mode] .coal:focus-visible { outline-color: var(--amber); }
 html .bench[data-mode] .care-coals-ask { color: var(--lavender); }
 html .bench[data-mode] .care-coals-lead { color: var(--paper-ink); }
@@ -3022,8 +3020,8 @@ html:root body[data-screen="bench"] #toasts .toast.good { color: var(--good-ink,
 .dmenu .dm-recipe .recipe-detail .st-note { font-size: max(14px, var(--dm-min)); color: var(--dm-muted); }
 
 /* ---------------------------------------------------------------- システム */
-.dmenu .dm-system { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.dmenu .dm-sys { min-height: max(72px, var(--dm-tap)); font-size: max(18px, var(--dm-min)); }
+.dmenu .dm-system { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.dmenu .dm-sys { min-height: max(88px, var(--dm-tap)); font-size: max(18px, var(--dm-min)); }
 /* チェキの拡大は MENU の上に重ねる（daily.css の暗い面のまま） */
 #modal > .keepsake-viewer { z-index: 2; }
 
@@ -3093,32 +3091,26 @@ html:root[data-density="phone"] #modal > .modal-backdrop { backdrop-filter: none
 html:root[data-density="phone"] body:not(:root) .modal-body { font-size: var(--phone-text); line-height: 1.6; }
 html:root[data-density="phone"] body:not(:root) .modal-actions { gap: var(--phone-gap); }
 html:root[data-density="phone"] body:not(:root) .dmenu .dm-close { min-height: var(--phone-tap); font-size: var(--phone-text); }
-/* 用語集（#3947）: 舞台が小さくなっても本文は実寸14px以上に。
-   折り返しが増えすぎないよう窓を広げ、見出し・タブ・閉じるボタンを残して用語リストだけをスクロールする。 */
-html:root[data-density="phone"] body:not(:root) .glossary-modal {
+/* DAY2 の案内: 小さい舞台でも本文を読みやすくする。 */
+html:root[data-density="phone"] body:not(:root) .guide-modal {
   width: 1040px;
   max-width: calc(100% - 96px);
   height: 668px;
   max-height: calc(100% - 52px);
   padding: 18px 26px;
 }
-html:root[data-density="phone"] body:not(:root) .glossary-modal > h3 {
+html:root[data-density="phone"] body:not(:root) .guide-modal > h3 {
   margin-bottom: 10px;
   font-size: max(30px, calc(16px / var(--k, 1)));
   line-height: 1.25;
 }
-html:root[data-density="phone"] body:not(:root) .glossary-modal .modal-body { display: flex; flex: 1; flex-direction: column; overflow: hidden; }
-html:root[data-density="phone"] body:not(:root) .glossary-modal .glossary { flex: 1; height: auto; min-height: 0; gap: 10px; }
-html:root[data-density="phone"] body:not(:root) .glossary-modal .gl-tabs { flex-shrink: 0; padding: 4px; }
-html:root[data-density="phone"] body:not(:root) .glossary-modal .gl-tab {
-  min-height: var(--phone-tap);
-  font-size: var(--phone-ctl);
-}
-html:root[data-density="phone"] body:not(:root) .glossary-modal .gl-body { min-height: 0; overscroll-behavior: contain; touch-action: pan-y; }
-html:root[data-density="phone"] body:not(:root) .glossary-modal .gl-term { padding-block: 8px; }
-html:root[data-density="phone"] body:not(:root) .glossary-modal .gl-term b { font-size: max(29px, calc(15.5px / var(--k, 1))); }
-html:root[data-density="phone"] body:not(:root) .glossary-modal .gl-term p { font-size: max(27px, calc(14px / var(--k, 1))); line-height: 1.55; }
-html:root[data-density="phone"] body:not(:root) .glossary-modal .modal-actions { margin-top: 12px; }
+html:root[data-density="phone"] body:not(:root) .guide-modal .modal-body { display: flex; flex: 1; flex-direction: column; overflow: hidden; }
+html:root[data-density="phone"] body:not(:root) .guide-modal .guide-list { flex: 1; height: auto; min-height: 0; gap: 10px; }
+html:root[data-density="phone"] body:not(:root) .guide-modal .guide-body { min-height: 0; overscroll-behavior: contain; touch-action: pan-y; }
+html:root[data-density="phone"] body:not(:root) .guide-modal .guide-topic { padding-block: 8px; }
+html:root[data-density="phone"] body:not(:root) .guide-modal .guide-topic b { font-size: max(29px, calc(15.5px / var(--k, 1))); }
+html:root[data-density="phone"] body:not(:root) .guide-modal .guide-topic p { font-size: max(27px, calc(14px / var(--k, 1))); line-height: 1.55; }
+html:root[data-density="phone"] body:not(:root) .guide-modal .modal-actions { margin-top: 12px; }
 
 /* ---------------------------------------------------------------- HUD（LIME・MENU・DAY カード） */
 html:root[data-density="phone"] body:not(:root) .hud-right { gap: var(--phone-gap); }
@@ -3190,9 +3182,9 @@ html:root[data-density="phone"] body:not(:root) .vn-controls .vn-ctl {
 }
 /* 画風つきの会話枠: 区切り線つきの横並びは保ち、高さと間隔だけ広げる（下辺の位置は従来どおり・上へ伸びる）。 */
 html:root[data-density="phone"][data-ui-theme] body:not(:root) .vn-controls {
-  width: auto;
+  width: 440px;
   height: calc(var(--phone-tap) + 6px);
-  grid-template-columns: repeat(5, auto);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 html:root[data-density="phone"][data-ui-theme] body:not(:root) .vn-controls .vn-ctl + .vn-ctl::before { left: calc(var(--phone-gap) / -2); top: 30%; bottom: 30%; }
 /* 会話の本文（オーナー指示 2026-11-08「文字を入れるならサイズも気持ち大きく」）: 28→32px（iPhone 横で実寸 15→17px）。
@@ -4537,7 +4529,6 @@ html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-ver
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .bench-top > .craft-rank[data-grade="unavailable"] .craft-rank-caption {
   display: block !important; position: static !important; font-size: var(--ph-sub) !important; line-height: 1 !important; letter-spacing: .08em; color: #b9a3d2;
 }
-html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .bench-top > .craft-rank .craft-rank-provisional { display: none; }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .bench-top > .craft-rank[data-grade="unavailable"] .craft-rank-wide {
   position: static !important; inset: auto !important; width: auto; height: auto;
 }
@@ -4635,7 +4626,6 @@ html[data-density="phone"] body[data-screen="bench"] #stage #toasts .toast {
   box-shadow: 0 6px 18px #000a;
 }
 /* 水入れを終えたら水位は配合の左列で知らせる。上のレールの工程を覆わない。 */
-html[data-density="phone"] body.craft-stage[data-screen="bench"]:has(.bench[data-craft-version="sakurai"]:not([data-step="setup"])) #stage #toasts .toast.water-level { display: none; }
 
 /* ================================================================ 作業台から開くダイアログ（葉の特徴・機材の見比べ）: 夜紫の板・読める字 */
 html[data-density="phone"] body[data-screen="bench"] #stage #modal .modal-backdrop { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: #0c0614c7 !important; }
@@ -4946,11 +4936,12 @@ html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-ver
   text-shadow: 0 0 4px #06141d, 0 1px 3px #06141d;
 }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .craft-water .craft-water-band { z-index: 2; background: #fff3b03d !important; border-color: #ffe9a0 !important; }
-html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .craft-water .craft-water-band::after {
+html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .craft-water .craft-water-band:not(.precise)::after {
   content: "目安"; position: absolute; right: 6px; top: 50%; translate: 0 -50%; padding: 1px 8px; border-radius: 4px; font-size: var(--ph-sub); line-height: 1.15; font-weight: 700;
-  color: #2a1a05; background: #ffe9a0;
+  color: #fff; border: 1px solid #fff; background: #120c1d;
 }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .craft-water .craft-water-fill { z-index: 0; }
+html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .craft-water .craft-water-band.precise { background: #ffc46a73 !important; border-color: #ffca72 !important; }
 /* 状態の札（色の灯つき） */
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .craft-water .craft-water-reading { grid-area: reading !important; min-width: 0; align-self: start; }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .craft-water .craft-water-status {
@@ -5582,7 +5573,6 @@ html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-ver
    絵・印・光るボタンで伝わっている説明の文は、画面に置かない（読みたい時は「?」）。結果の数や、課題の条件は残す。 */
 /* 穴あけ: 押し加減は「穴を開ける」の中の目盛り（小さい穴→大きい穴）で、次にすることは光るボタンで分かる */
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .hr-side > :is(.hr-depth-hint, .hr-plan) { visibility: hidden !important; }
-html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .hr-side > .hr-plan[data-tone="warmup"] { visibility: visible !important; }
 /* 穴の配置: 配置の違いは図で選ぶ。違いの説明は「穴数と熱の回り方」を開いて読む */
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .hole-chooser .ht-description { display: none !important; }
 /* 吸い出し: 「▼下げ吸い／▲上げ吸い」の矢印と色で分かるので、「温度を下げる／上げる」の補足は出さない */
@@ -5707,8 +5697,8 @@ body.reduce-shake .side-smoke, :root[data-side-calm="on"] .side-smoke { animatio
 :root[data-side-pad="on"] .side-pad { display: grid; }
 .side-pad.top { top: 22px; }
 /* 会話と地図の操作は同じ二席を使う。非表示ボタンの空席を下へ積まない。 */
-.side-pad.top [data-pad="glossary"], .side-pad.top [data-pad="lime"] { grid-area: 1 / 1; }
-.side-pad.top [data-pad="config"], .side-pad.top [data-pad="menu"] { grid-area: 2 / 1; }
+.side-pad.top [data-pad="config"], .side-pad.top [data-pad="lime"] { grid-area: 1 / 1; }
+.side-pad.top [data-pad="menu"] { grid-area: 2 / 1; }
 /* シーシャ作りの作業台（PHN19）: 右の上に「?」と手応え（大会）、左の下に外観（めったに使わない）。会話の操作とは同時に出さない */
 .side-pad.top [data-pad="help"] { grid-area: 1 / 1; }
 .side-pad.top [data-pad="reception"] { grid-area: 2 / 1; }
@@ -5778,17 +5768,39 @@ body[data-screen="bench"] .side-pad.top:has(> [data-pad="reception"][data-live="
 .side-rank img { display: block; width: 100%; height: auto; max-height: 150px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .8)); }
 .side-rank b { font-family: Georgia, "Times New Roman", serif; font-size: 60px; font-style: italic; font-weight: 700; line-height: 1.1; color: #c9a7e6; text-shadow: 0 2px 8px rgba(0, 0, 0, .9); }
 .side-rank:has(> img:not([hidden])) b { display: none; }
-.side-rank.pop img { animation: side-rank-pop .42s ease-out; }
-@keyframes side-rank-pop { from { transform: scale(.82); opacity: .7; } 60% { transform: scale(1.08); opacity: 1; } to { transform: none; } }
+.side-rank-meter { position: relative; width: 80%; height: 4px; overflow: hidden; border-radius: 2px; background: #352841; outline: 1px solid #a38baf; }
+/* 工程中のゲージの境目（作業台の .craft-rank-meter と同じ・#4567） */
+.side-rank-meter::before, .side-rank-meter::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; display: none; pointer-events: none; }
+.side-rank-meter[data-marks~="floor"]::before { display: block; left: var(--rank-floor); background: #ffffff70; }
+.side-rank-meter[data-marks~="next"]::after { display: block; left: var(--rank-next); background: #fff; box-shadow: 0 0 3px #fff; }
+.side-rank-meter { background-image: linear-gradient(90deg, #e2584acc 0 var(--rank-debt, 0%), transparent var(--rank-debt, 0%)); } /* 帯の左端を割った分（赤い借り） */
+.side-rank-meter i { display: block; max-width: 100%; height: 100%; background: #c9a7e6; }
+@media (prefers-reduced-motion: no-preference) {
+  .side-rank-meter i { transition: width var(--rank-move-time, .16s) var(--rank-move-ease, cubic-bezier(.2, .7, .25, 1)); }
+}
+/* 作業台のランクの札と同じ動き（css/craft-rank.css の craft-rank-up / down・CRN22） */
+.side-rank.pop img { animation: side-rank-pop .5s ease-out; }
+.side-rank.pop[data-change="down"] img { animation: side-rank-down .48s ease-out; }
+@keyframes side-rank-pop {
+  0% { transform: scale(.72); opacity: .7; filter: brightness(2.2) drop-shadow(0 4px 10px rgba(0, 0, 0, .8)); }
+  40% { transform: scale(1.18) rotate(-3deg); opacity: 1; filter: brightness(1.6) drop-shadow(0 4px 10px rgba(0, 0, 0, .8)); }
+  65% { transform: scale(.96) rotate(1deg); }
+  100% { transform: none; filter: brightness(1) drop-shadow(0 4px 10px rgba(0, 0, 0, .8)); }
+}
+@keyframes side-rank-down {
+  0% { transform: none; filter: brightness(2) sepia(0) saturate(1) hue-rotate(0deg) drop-shadow(0 4px 10px rgba(0, 0, 0, .8)); }
+  16% { transform: translate(3px, 8px) rotate(7deg) scale(.88); filter: brightness(1.1) sepia(1) saturate(5) hue-rotate(-45deg) drop-shadow(0 4px 10px rgba(0, 0, 0, .8)); }
+  38% { transform: translate(-4px, 4px) rotate(-4deg) scale(.94); }
+  60% { transform: translate(2px, 1px) rotate(2deg); filter: brightness(1) sepia(.4) saturate(2) hue-rotate(-20deg) drop-shadow(0 4px 10px rgba(0, 0, 0, .8)); }
+  100% { transform: none; filter: brightness(1) sepia(0) saturate(1) hue-rotate(0deg) drop-shadow(0 4px 10px rgba(0, 0, 0, .8)); }
+}
 @media (prefers-reduced-motion: reduce) { .side-rank.pop img { animation: none; } }
 
-/* 余白へ出している間は、ステージの中の元のボタンを隠す（用語・設定も右上へ）。
+/* 余白へ出している間は、ステージの中の元のボタンを隠す（設定も右上へ）。
    HUD のボタンは場所を残して見えなくするだけ（MENU を起点にする演出が元の位置を測るため）。
    side-probe は、押せるかどうかを確かめる一瞬だけ付く（js/core/side-area.js の hitsHidden）。 */
 :root[data-side-pad="on"] #vn .vn-controls > .vn-ctl { visibility: hidden !important; }
 :root[data-side-pad="on"].side-probe #vn .vn-controls > .vn-ctl { visibility: inherit !important; }
-/* 隠した LOG の次に並ぶ「用語」の左の区切り線は要らない（旧版・紙のテーマで線だけ残るため） */
-:root[data-side-pad="on"] #vn .vn-controls > .vn-ctl[data-test="vn-glossary"]::before { content: none !important; }
 :root[data-side-pad="on"] #hud .hud-right > :is(.hud-lime, .hud-menu) { visibility: hidden !important; }
 /* 会話の操作を余白へ出している間は、会話欄の上に伸びる操作札（phone-density.css の --phone-tap）の分を空けない。
    選択肢を PC と同じ高さ（3択以上は会話欄の上 62px、2択は 130px）へ下げる（オーナー「2択が上すぎる」「もう少し上」2026-11-13・YHK14 → 2択は 11-14 に 112px、11-18「もう気持ち上」#3813 で 130px）。
@@ -6026,11 +6038,12 @@ html:root[data-side-pad="on"][data-density="phone"][data-ui-theme] body:not(:roo
   right: var(--neo-side);
   bottom: calc(var(--neo-band-h) - var(--neo-name-top) - var(--neo-name-h));
   left: auto;
-  width: auto;
+  width: 440px;
   height: auto;
   padding: 0;
   gap: 8px;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: center;
   translate: none;
   background: none;
@@ -6046,12 +6059,12 @@ html:root[data-side-pad="on"][data-density="phone"][data-ui-theme] body:not(:roo
   --neo-edge: rgba(246, 241, 250, .3);
   position: relative;
   isolation: isolate;
-  flex: none;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  width: auto;
+  width: 100%;
   min-width: 0;
   height: 44px;
   min-height: 44px;
@@ -6114,9 +6127,6 @@ html:root[data-side-pad="on"][data-density="phone"][data-ui-theme] body:not(:roo
 :root[data-look="neo"] body:not(:root) #stage #vn .vn-ctl[data-test="vn-log"] {
   --neo-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 4h10M3 8h10M3 12h6' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
 }
-:root[data-look="neo"] body:not(:root) #stage #vn .vn-ctl[data-test="vn-glossary"] {
-  --neo-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 4.3C6.6 3.3 4.8 3 2.6 3.2v8.7c2.2-.2 4 .1 5.4 1.1 1.4-1 3.2-1.3 5.4-1.1V3.2C11.2 3 9.4 3.3 8 4.3zM8 4.3V13' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-}
 :root[data-look="neo"] body:not(:root) #stage #vn .vn-ctl[data-test="vn-config"] {
   --neo-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M2.5 5h4.6M11.9 5h1.6M2.5 11h1.6M8.9 11h4.6'/%3E%3Ccircle cx='9.5' cy='5' r='2'/%3E%3Ccircle cx='6.5' cy='11' r='2'/%3E%3C/svg%3E");
 }
@@ -6153,6 +6163,7 @@ html:root[data-side-pad="on"][data-density="phone"][data-ui-theme] body:not(:roo
 :root[data-look="neo"][data-density="phone"] body:not(:root) #stage #vn .vn-controls {
   bottom: calc(var(--neo-band-h) - var(--neo-rule-top));
   gap: var(--phone-gap);
+  width: 440px;
 }
 :root[data-look="neo"][data-density="phone"] body:not(:root) #stage #vn .vn-controls .vn-ctl {
   --neo-pill-b: calc(var(--neo-rule-top) - var(--neo-name-top) - var(--neo-name-h) + 1px);
@@ -7502,7 +7513,7 @@ html:root[data-side-pad="on"][data-density="phone"][data-ui-theme] body:not(:roo
 :root[data-look="neo"] body:not(:root) #stage #modal > .dmenu .dm-person-detail { padding: 6px 16px 12px 72px; background: rgba(18, 9, 30, .5); }
 :root[data-look="neo"] body:not(:root) #stage #modal > .dmenu .dm-memory { color: #ddd2ea; }
 
-/* ---------------------------------------------------------------- 11. モーダル（設定・LOG・用語集・確認の問い・セーブ／ロード・大会の規則）: 夜紫の半透明の面＋金の罫線 */
+/* ---------------------------------------------------------------- 11. モーダル（設定・LOG・確認の問い・セーブ／ロード・大会の規則）: 夜紫の半透明の面＋金の罫線 */
 :root[data-look="neo"] body:not(:root) #stage #modal .modal-backdrop { background: rgba(12, 6, 22, .66); }
 /* 面の中の部品が読む色の変数を、暗い面の上の色へ（紙のテーマは面の中を墨色へ切り替えている）。 */
 /* Dr.fookah の店の問い（.shop-dialog。商品の詳細・選択した商品・売却・店を出る・くじの案内）も同じ面（店の画面は 16.）。 */
@@ -7567,7 +7578,7 @@ html:root[data-side-pad="on"][data-density="phone"][data-ui-theme] body:not(:roo
 :root[data-look="neo"] body:not(:root) #stage #vn .vn-log .log-row { border-bottom-color: rgba(201, 167, 230, .14); color: var(--neo-ui-ink); }
 :root[data-look="neo"] body:not(:root) #stage #vn .vn-log .log-row b { color: var(--neo-ui-lav); }
 :root[data-look="neo"] body:not(:root) #stage #vn .vn-log .log-inner { color: #ffb6cc; }
-:root[data-look="neo"] body:not(:root) #stage :is(#modal .modal-box, #modal .modal-body, #modal .gl-body, #vn .vn-log .log-list) { scrollbar-color: rgba(201, 167, 230, .5) transparent; }
+:root[data-look="neo"] body:not(:root) #stage :is(#modal .modal-box, #modal .modal-body, #modal .guide-body, #vn .vn-log .log-list) { scrollbar-color: rgba(201, 167, 230, .5) transparent; }
 
 /* 設定: 段ボタンは選んだ段だけ金で塗る。スライダーはつまみが金、ミュートは押している間だけ金の縁。 */
 :root[data-look="neo"] body:not(:root) #stage #modal .cfg-row { color: var(--neo-ui-ink); }
@@ -7623,8 +7634,8 @@ html:root[data-side-pad="on"][data-density="phone"][data-ui-theme] body:not(:roo
 :root[data-look="neo"] body:not(:root) #stage #modal .saveload-modal .ss-chapter { color: var(--neo-ui-gold-hi); }
 :root[data-look="neo"] body:not(:root) #stage #modal .saveload-modal .ss-face { background: #1b1029; border-color: rgba(246, 241, 250, .6); }
 
-/* 用語集: 分類の札は丸い札、選んだ分類だけ金。古い STATUS の窓（daily/status.js）のタブも同じ札（LK17）。 */
-:root[data-look="neo"] body:not(:root) #stage #modal :is(.gl-tab, .st-tab) {
+/* STATUS のタブは丸い札。 */
+:root[data-look="neo"] body:not(:root) #stage #modal .st-tab {
   color: var(--neo-ui-dim);
   background: rgba(46, 29, 69, .5);
   border: 1px solid rgba(201, 167, 230, .4);
@@ -7632,12 +7643,12 @@ html:root[data-side-pad="on"][data-density="phone"][data-ui-theme] body:not(:roo
   border-radius: 999px;
   box-shadow: none;
 }
-:root[data-look="neo"] body:not(:root) #stage #modal :is(.gl-tab, .st-tab):is(:hover, :focus-visible) { color: #fff; background: rgba(74, 49, 110, .82); border-color: var(--neo-ui-lav); box-shadow: none; }
-:root[data-look="neo"] body:not(:root) #stage #modal :is(.gl-tab, .st-tab).on { color: #26160a; font-weight: 700; background: linear-gradient(180deg, #f3d48d, #d9a94f); border-color: #fbe6b4; box-shadow: none; }
-:root[data-look="neo"] body:not(:root) #stage #modal :is(.gl-tab, .st-tab):focus-visible { outline: 2px solid var(--neo-ui-gold); outline-offset: 2px; }
-:root[data-look="neo"] body:not(:root) #stage #modal .gl-term { border-bottom-color: rgba(201, 167, 230, .14); }
-:root[data-look="neo"] body:not(:root) #stage #modal .gl-term b { color: var(--neo-ui-gold-hi); }
-:root[data-look="neo"] body:not(:root) #stage #modal .gl-term p { color: var(--neo-ui-ink); }
+:root[data-look="neo"] body:not(:root) #stage #modal .st-tab:is(:hover, :focus-visible) { color: #fff; background: rgba(74, 49, 110, .82); border-color: var(--neo-ui-lav); box-shadow: none; }
+:root[data-look="neo"] body:not(:root) #stage #modal .st-tab.on { color: #26160a; font-weight: 700; background: linear-gradient(180deg, #f3d48d, #d9a94f); border-color: #fbe6b4; box-shadow: none; }
+:root[data-look="neo"] body:not(:root) #stage #modal .st-tab:focus-visible { outline: 2px solid var(--neo-ui-gold); outline-offset: 2px; }
+:root[data-look="neo"] body:not(:root) #stage #modal .guide-topic { border-bottom-color: rgba(201, 167, 230, .14); }
+:root[data-look="neo"] body:not(:root) #stage #modal .guide-topic b { color: var(--neo-ui-gold-hi); }
+:root[data-look="neo"] body:not(:root) #stage #modal .guide-topic p { color: var(--neo-ui-ink); }
 
 /* 大会の規則の紙は「配られた紙」なので紙のまま。紙の上の文字色だけ墨へ戻す。 */
 :root[data-look="neo"] body:not(:root) #stage #modal .rule-sheet {
@@ -8587,10 +8598,10 @@ html:root[data-side-pad="on"][data-density="phone"][data-ui-theme] body:not(:roo
   border-image: url("../img/ui/craft-night/window.webp") 40 fill / 14px / 0 stretch;
 }
 
-/* ---------------------------------------------------------------- 6. 小さな札（用語集や STATUS のタブ・ショップのタブ・ギャラリーのタブ・地図の「行く」）
+/* ---------------------------------------------------------------- 6. 小さな札（STATUS のタブ・ショップのタブ・ギャラリーのタブ・地図の「行く」）
    ふだんは夜紫のガラスの札、選んでいるタブは金の札。会話の操作（.vn-ctl）は44pxの透明な押し箱の内側（::after）に丸い札を描く作りなので、外箱に矩形の枠線を重ねない。 */
 :root[data-look="neo"] body:not(:root) #viewport #stage :is(
-  #modal .gl-tab, #modal .st-tab, #modal .gal-tab, #modal .gal-close, #screen .shop-paper .shop-tab,
+  #modal .st-tab, #modal .gal-tab, #modal .gal-close, #screen .shop-paper .shop-tab,
   #screen .map .map-notice, #screen .map .map-guide, #screen .map .mi-go
 ) {
   border-style: solid;
@@ -8598,7 +8609,7 @@ html:root[data-side-pad="on"][data-density="phone"][data-ui-theme] body:not(:roo
   border-image: var(--neo-art-button) 40 fill / 11px / 0 stretch;
 }
 :root[data-look="neo"] body:not(:root) #viewport #stage :is(
-  #modal .gl-tab.on, #modal .st-tab.on, #modal .gal-tab[aria-selected="true"], #screen .shop-paper .shop-tab.on
+  #modal .st-tab.on, #modal .gal-tab[aria-selected="true"], #screen .shop-paper .shop-tab.on
 ) {
   border-style: solid;
   border-color: transparent;
@@ -8805,8 +8816,8 @@ html:root[data-side-pad="on"][data-density="phone"][data-ui-theme] body:not(:roo
 /* A small spark at the head of the fill. */
 .loading-bar-fill::after { content: ""; position: absolute; right: calc(-3 * var(--loading-unit)); top: 50%; width: calc(16 * var(--loading-unit)); height: calc(16 * var(--loading-unit)); transform: translateY(-50%); border-radius: 50%; background: radial-gradient(circle, #ffffffee 0%, #ffffff66 35%, transparent 70%); }
 .loading-bar.is-determinate .loading-bar-fill { width: calc(max(.12, var(--loading-progress, 0)) * 100%); animation: none; transform: none; transition: width .3s ease; }
-:is(.loading-gate, .boot-gate).is-ready .loading-bar-fill { width: 100%; animation: none; transform: none; }
-:is(.loading-gate, .boot-gate).is-ready .loading-bar { box-shadow: inset 0 0 0 1px #ffffff30, 0 0 calc(8 * var(--loading-unit)) #ff5fa8b3, 0 0 calc(22 * var(--loading-unit)) #b45cf080, 0 0 calc(40 * var(--loading-unit)) #3fd0e84d; }
+:is(.loading-gate, .boot-gate).is-ready .loading-bar-fill { width: 100%; animation: none; transform: none; background: linear-gradient(180deg, #fff3cf 0%, #ffd98a 38%, #f2b04a 72%, #e08c1d 100%); }
+:is(.loading-gate, .boot-gate).is-ready .loading-bar { box-shadow: inset 0 0 0 1px #ffe9bb59, 0 0 calc(8 * var(--loading-unit)) #f2b04ab3, 0 0 calc(22 * var(--loading-unit)) #e08c1d80, 0 0 calc(40 * var(--loading-unit)) #f0a84a4d; }
 .loading-bar::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, transparent, #ffffff55, transparent); transform: translateX(-100%); animation: loading-bar-sweep 1.6s ease-in-out infinite; }
 /* 準備完了では作業中の光の往復を止め、明るい光の筋を一度だけ端まで走らせる（下の「準備完了の合図」）。 */
 :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { opacity: 0; background: linear-gradient(90deg, transparent, #fff6e0d9, transparent); animation: loading-ready-sweep .8s ease-out; }
@@ -8826,10 +8837,13 @@ html:root[data-side-pad="on"][data-density="phone"][data-ui-theme] body:not(:roo
    .is-ready が付いた瞬間に一度だけ、ゲージが明るく光って光の筋が走り、「準備完了」が琥珀色に灯り、「進む」の札が光の輪とともに出る。
    その後も「準備完了」は琥珀色のまま、「進む」の札は琥珀の縁でゆっくり光り続ける（LOADING… の間と一目で見分けられる）。
    変えるのは色・影・不透明度だけで、大きさと位置は変えない（起動画面からの引き継ぎや漫画の有無で位置を比べている）。
-   出る時刻と入力の受け付けは core/loading.js のまま。一度きりの光は「揺れ・閃光を減らす」で、動きは端末の「動きを減らす」で止める（色と縁は残す）。 */
+   出る時刻と入力の受け付けは core/loading.js のまま。一度きりの光は「揺れ・閃光を減らす」で、動きは端末の「動きを減らす」で止める（色と縁は残す）。
+   #4553 強化: 縁だけでなく札の面自体を明色（横画面=琥珀〜金の面＋濃い文字／縦画面=明るいピンクの面＋濃い文字）にし、
+   バーも完了時は琥珀一色に切り替え、「準備完了」は太く・明るくする。呼吸は明るさ（filter）と影だけで行い、
+   大きさ・位置は変えない（起動画面との引き継ぎ位置を比べる検査があるため、scale や font-size は変えない）。 */
 :is(.loading-gate, .boot-gate).is-ready .loading-bar { transition: none; animation: loading-ready-bar 1s ease-out; }
-:is(.loading-gate, .boot-gate).is-ready .loading-status { color: #ffdca0; text-shadow: 0 0 .6em #f0a84a8c, 0 1px 0 #00000080; animation: loading-ready-status 1.2s ease-out; }
-:is(.loading-gate, .boot-gate).is-ready .loading-proceed { opacity: .92; border-color: #f0c27aa6; background: #1c1020cc; color: #fff1d8; box-shadow: 0 0 .7em #f0b45c4d; transition: none;
+:is(.loading-gate, .boot-gate).is-ready .loading-status { color: #ffe4b0; font-weight: 900; text-shadow: 0 0 .6em #f0a84ab3, 0 0 1.2em #e08c1d66, 0 1px 0 #00000080; animation: loading-ready-status 1.2s ease-out; }
+:is(.loading-gate, .boot-gate).is-ready .loading-proceed { opacity: .92; border-color: #ffe3ae; background: linear-gradient(180deg, #f8d491 0%, #eeb356 55%, #e09a2e 100%); color: #38200a; box-shadow: 0 0 .7em #f0b45c80, 0 calc(2 * var(--loading-unit)) calc(6 * var(--loading-unit)) #00000059; transition: none;
   animation: loading-ready-proceed .9s ease-out, loading-proceed-pulse 1.8s ease-in-out .9s infinite; }
 body.reduce-shake :is(.loading-gate, .boot-gate).is-ready :is(.loading-bar, .loading-status) { animation: none; }
 body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { animation: none; }
@@ -8844,13 +8858,32 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
 @keyframes loading-bar-sweep { 0% { transform: translateX(-100%); } 60%, 100% { transform: translateX(100%); } }
 @keyframes loading-bar-indeterminate { from { transform: translateX(-110%); } to { transform: translateX(300%); } }
 /* 「進む」の札は琥珀の光を強めて弱める（0%・100% の影は .is-ready の静止の影）。 */
-@keyframes loading-proceed-pulse { 0%, 100% { opacity: .92; } 50% { opacity: 1; box-shadow: 0 0 1.2em #f0b45c8c; } }
+@keyframes loading-proceed-pulse { 0%, 100% { opacity: .92; filter: brightness(1); } 50% { opacity: 1; filter: brightness(1.13); box-shadow: 0 0 1.2em #f0b45ca6, 0 calc(2 * var(--loading-unit)) calc(6 * var(--loading-unit)) #00000059; } }
 /* 準備完了の瞬間に一度だけ（0%・100% を書かない値は .is-ready の静止の見た目から・へ戻る）。 */
 @keyframes loading-ready-bar { 22% { filter: brightness(1.4) saturate(1.1); box-shadow: inset 0 0 0 1px #ffffffa6, 0 0 calc(12 * var(--loading-unit)) #fff0d6d9, 0 0 calc(30 * var(--loading-unit)) #ff5fa8cc, 0 0 calc(60 * var(--loading-unit)) #b45cf0a6; } }
 @keyframes loading-ready-sweep { 0% { opacity: 1; transform: translateX(-100%); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateX(100%); } }
 @keyframes loading-ready-status { 0% { color: #f3e8d2; text-shadow: 0 0 .5em #ff5fa866, 0 1px 0 #00000080; } 22% { color: #fff6e2; text-shadow: 0 0 .3em #fff3d9, 0 0 1.1em #f0a84ae6, 0 1px 0 #00000080; } }
 /* 不透明度は 0 から始めない（準備完了と同時に「進む」が見えていることを確かめる検査がある）。 */
 @keyframes loading-ready-proceed { 0% { opacity: .4; box-shadow: 0 0 0 0 #f0c27a00, 0 0 0 #f0b45c00; } 35% { opacity: 1; box-shadow: 0 0 0 .3em #f0c27a59, 0 0 1.4em #f0b45cb3; } }
+
+/* 準備完了のあと長く押されない時の案内（2026-12-01 オーナー「完了した後に数十秒あまりにも次へみたいなのタップしないと
+   矢印とかとボタン押してねってアナウンス出るようにしたい」→ 同日「タップで進むって書いてあるし矢印が動くだけでいいかも　触られてなかったら」）。
+   core/loading.js が 20秒押されないと .is-idle と .loading-nudge を足す。「進む」の札の真上（札の中心に合わせて JS が left・bottom を置く）で、
+   札を指す下向きの矢印が弾むだけ。文の案内・札の光の輪は出さない。触れても素通し（押すのは画面のどこでもよい）で、並び・大きさは動かさない。
+   矢印は札のすぐ上の「準備完了」の行に重なるので、その間だけ「準備完了」を見えなくして（場所は残す）行を矢印に譲る。バーはそのまま。
+   横画面の札は琥珀、縦画面（煙の舞台）の札はピンクなので、矢印も同じ色にそろえる。 */
+.loading-nudge { position: absolute; z-index: 5; display: grid; justify-items: center; padding-bottom: calc(3 * var(--loading-unit));
+  transform: translateX(-50%); pointer-events: none; --nudge: #f2b04a; --nudge-glow: #f0b45c;
+  animation: loading-nudge-in .5s cubic-bezier(.2, .9, .3, 1.25) both; }
+.loading-nudge-arrow { width: calc(36 * var(--loading-unit)); height: calc(36 * var(--loading-unit)); fill: none; stroke: var(--nudge); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 0 5px var(--nudge-glow)); animation: loading-nudge-bounce .9s ease-in-out infinite; }
+.loading-nudge-arrow path:first-child { opacity: .55; }
+:is(.loading-gate, .boot-gate).is-idle .loading-status { opacity: 0; transition: opacity .3s ease; }
+@keyframes loading-nudge-in { from { opacity: 0; transform: translate(-50%, 12px) scale(.88); } }
+@keyframes loading-nudge-bounce { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .loading-nudge, .loading-nudge-arrow { animation: none; }
+}
 
 /* Fixed 1280×720 stage: leave 20 reference pixels on each side of the sheet. Keep the enlarged
    artwork at 3:2 and trim vertical spacing to fit the logo and the reserved proceed row. */
@@ -8874,22 +8907,30 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
 /* Phone/tablet portrait = 縦画面C案「煙の舞台」のロード画面（2026-11-27 オーナー「縦画面をメインに」・要望台帳 LDC44。
    試作 previews/portrait-stage/loading.css と同じ形）。上にロゴ、真ん中に紙面（2コマを上下に積んで幅いっぱいに）、
    下の親指の届く所に、バー・LOADING の印・大きな「進む」の札（タイトルのメニューの行と同じ角丸の札）。
-   cq units here are the gate (= visible viewport). The sheet always spans the width (title and one-line note keep a readable size);
-   on a short screen only the two panels narrow so logo + panels + gauge + status + proceed stay on screen:
-   2 panels of 3:2 take 4/3 of the panel width, everything else ~21.5cqh + 205px.
+   cq units here are the gate (= visible viewport minus padding). The title, panels and note share one column.
+   Two panels of 3:2 take 4/3 of the column width. Reserve 30cqh + 100px for the logo, text, gaps and controls.
    「進む」の札は準備中も同じ場所・同じ大きさで暗く「準備しています…」を出し、準備完了で灯る（起動画面からの引き継ぎで位置を動かさない）。 */
 @media (orientation: portrait) {
-  :is(.loading-gate, .boot-gate) { --loading-unit: calc(100cqw / 720); --loading-backdrop-art-pos: 70% 50%; --loading-gutter: 1.5cqh;
+  :is(.loading-gate, .boot-gate) { --loading-unit: calc(100cqw / 720); --loading-backdrop-art-pos: 70% 50%; --loading-gutter: var(--vt-comic-gap);
+    --vt-comic-gap: 1.2cqh;
     --vt-pad: max(14px, 3.6cqw); --vt-go-h: clamp(44px, 6.4cqh, 56px);
     padding: max(10px, env(safe-area-inset-top, 0px)) var(--vt-pad) max(12px, env(safe-area-inset-bottom, 0px)); }
-  .loading-logo { width: min(250px, 60cqw); height: 7.2cqh; margin: 0 0 1.3cqh; }
-  .loading-card { --vt-card-w: calc(100cqw + 4px); width: var(--vt-card-w); padding: 1.3cqh 2.7cqw 1.1cqh; }
-  :is(.loading-comic-title, .loading-blank-title) { font-size: clamp(18px, 5.3cqw, 28px); margin-bottom: 1cqh; padding-bottom: .8cqh; letter-spacing: .06em; }
-  .loading-panels { grid-template-columns: 1fr; width: min(100%, calc(.75 * (78.5cqh - 205px))); margin-inline: auto; }
+  .loading-logo { width: min(288px, 69cqw); height: 8.28cqh; margin: 0 0 1.3cqh; }
+  .loading-card {
+    --vt-card-pad: clamp(10px, 4.6cqw, 24px);
+    --vt-comic-width: min(calc(100cqw + 2px - 2 * var(--vt-card-pad)), calc(.75 * (70cqh - 100px)));
+    width: calc(var(--vt-comic-width) + 2 * var(--vt-card-pad) + 2px);
+    padding: 1.4cqh var(--vt-card-pad);
+  }
+  .loading-comic { display: grid; gap: var(--vt-comic-gap); }
+  :is(.loading-comic-title, .loading-blank-title, .loading-comic-caption, .loading-blank-caption) { gap: 7px; margin: 0; line-height: 1.5; }
+  :is(.loading-comic-title, .loading-blank-title, .loading-comic-caption, .loading-blank-caption)::before { width: 6px; }
+  :is(.loading-comic-title, .loading-blank-title) { height: calc(1.5em + var(--vt-comic-gap)); padding: 0 0 var(--vt-comic-gap); font-size: clamp(18px, 5.3cqw, 28px); }
+  .loading-panels { grid-template-columns: 1fr; }
   .loading-panels::after { transform: translate(-50%, -50%) rotate(90deg); }
-  /* 一行解説は必ず一行（2026-11-27 オーナー「漫画の解説は一行で収まるように」）。解説は全角18字まで（loading_comics_spec.mjs が止める）なので、
-     紙面の内側の幅（紙面の幅 − 左右の余白）を、18字と琥珀の印の分（約19.6字）で割った大きさを字の上限にする。 */
-  :is(.loading-comic-caption, .loading-blank-caption) { margin-top: 1cqh; height: 1.4em; font-size: min(clamp(12px, 4.2cqw, 17px), calc((var(--vt-card-w) - 5.4cqw - 6px) / 19.6)); }
+  /* 一行解説は全角18字まで（loading_comics_spec.mjs）。印とその右の間隔、字間を含めてコマと同じ幅に収める。 */
+  :is(.loading-comic-caption, .loading-blank-caption) { height: 1.5em; font-size: min(clamp(12px, 4.2cqw, 17px), calc((var(--vt-comic-width) - 14px) / 18.4)); }
+  :is(.loading-comic-caption, .loading-blank-caption)::before { height: 6px; transform: rotate(45deg) scale(.7071); }
   .loading-gauge { margin-top: 1.9cqh; }
   .loading-gauge::before, .loading-gauge::after { display: none; }
   .loading-bar { width: 70cqw; height: clamp(8px, 1.1cqh, 12px); }
@@ -8898,11 +8939,14 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
     border-color: #ffffff38; background: #120c1d99; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 6px 14px #0008;
     font-size: clamp(15px, 4.6cqw, 19px); letter-spacing: .16em; text-indent: .16em; opacity: .55; color: transparent; }
   .loading-proceed::after { content: "準備しています…"; position: absolute; inset: 0; display: grid; place-items: center; color: #f0eaf8; font-size: .86em; font-weight: 600; letter-spacing: .12em; }
-  :is(.loading-gate, .boot-gate).is-ready .loading-proceed { color: #fff4fb; border-color: #ff9bd2; background: color-mix(in srgb, #ff9bd2 22%, #120c1dcc);
+  :is(.loading-gate, .boot-gate).is-ready .loading-proceed { color: #451531; border-color: #ffd7ec; background: linear-gradient(180deg, #ffe0f1 0%, #ffadd9 55%, #ff8fc7 100%);
     box-shadow: 0 0 0 1.5px #ff9bd28c, 0 0 24px #ff9bd266, 0 6px 14px #0008; animation: loading-ready-proceed .9s ease-out, loading-vt-proceed 1.8s ease-in-out .9s infinite; }
   :is(.loading-gate, .boot-gate).is-ready .loading-proceed::after { content: none; }
+  /* 長く押されない時の矢印（上の .loading-nudge）を、縦画面の札と同じピンクに */
+  .loading-nudge { --nudge: #ff8fc7; --nudge-glow: #ff9bd2; padding-bottom: 4px; }
+  .loading-nudge-arrow { width: 34px; height: 34px; }
 }
-@keyframes loading-vt-proceed { 0%, 100% { opacity: .95; } 50% { opacity: 1; box-shadow: 0 0 0 1.5px #ff9bd2bf, 0 0 34px #ff9bd299, 0 6px 14px #0008; } }
+@keyframes loading-vt-proceed { 0%, 100% { opacity: .95; filter: brightness(1); } 50% { opacity: 1; filter: brightness(1.1); box-shadow: 0 0 0 1.5px #ff9bd2bf, 0 0 34px #ff9bd299, 0 6px 14px #0008; } }
 
 /* Phone held sideways (a short landscape screen). The gate leaves the letterboxed #stage like portrait does
    (core/loading.js adds .is-viewport), so cq units are the real screen. The logo stays, shrunk to a compact

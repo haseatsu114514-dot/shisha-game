@@ -33,8 +33,8 @@ console.log("OK: all seven romance dates have complete data and Mashiro's voice 
 
 // 恋人の節目は台詞中のキューも能力の加算元になる。入れ子の分岐を含めて残さない。
 const milestones = JSON.parse(readFileSync(new URL("../../data/dialogue/lover_events.json", import.meta.url), "utf8")).dialogues;
-// #3112 のヌール恋人Lv1〜5を含めて42本。
-assert.equal(milestones.length, 42);
+// #3112 のヌール恋人Lv1〜5を含めて42本。ドキドキ強化（#4468）の追加b台本15本と、第3弾の7本を足して64本。
+assert.equal(milestones.length, 64);
 for (const id of ["tsumugi", "minto", "rio", "ageha", "mashiro", "samechan", "hiyori", "noor"]) {
   for (let level = 1; level <= 5; level++) {
     const scene = milestones.find(scene => scene.dialogue_id === `lover_${id}_lv${level}`);
@@ -50,7 +50,7 @@ function checkMilestone(value, id) {
   }
 }
 for (const scene of milestones) checkMilestone(scene, scene.dialogue_id);
-console.log("OK: all 42 lover milestones contain no ability rewards or cues");
+console.log(`OK: all ${milestones.length} lover milestones contain no ability rewards or cues`);
 
 // ひよりの恋人Lv1〜5（#1498 オーナー決定: 斧投げ・ラーメン・総務の区切り・儚い女の演技 → epilogue_hiyori）。
 const { existsSync } = await import("node:fs");
@@ -72,6 +72,7 @@ for (const scene of hiyori) {
   assert.ok(!scene.branches, `${scene.dialogue_id}: no timeline branch needed`);
   for (const line of scene.lines) {
     // 場面の途中の背景の切り替え（lv2 の暖簾の前 → ラーメン屋の店内・#3285 C5）は台詞ではない。絵が実在することだけ確かめる。
+    if (line.type === "show_cg" || line.type === "hide_cg") continue; // 縦画面のスチル（cg_hiyori_lover_shoulder・portrait_only）
     if (line.type === "bg") {
       assert.ok(assetExists(String(line.bg).replace("res://", "")), `${scene.dialogue_id}: bg line ${line.bg}`);
       continue;
@@ -143,7 +144,7 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
   const width = s => [...s].reduce((n, c) => n + (c.charCodeAt(0) < 128 ? 0.5 : 1), 0);
   for (const id of ids) {
     const topics = data.dates[id].topics;
-    assert.equal(topics?.length, 5, `${id}: five extra date topics`);
+    assert.equal(topics?.length, 6, `${id}: six extra date topics (6th = ドキドキ話題, 恋愛の甘さ強化)`);
     const seen = new Set();
     for (const topic of topics) {
       for (const field of ["mid", "close"]) assert.ok(topic[field]?.face && topic[field]?.text, `${id}: topic ${field}`);
@@ -158,14 +159,14 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
       assert.ok(!("arrive" in topic), `${id}: the arrival line stays the same`);
       seen.add(topic.mid.text);
     }
-    assert.equal(seen.size, 5, `${id}: every topic is different`);
-    // 読み終えるたびに一つ進み、6回で一周する。元の台本の arrive はいつも同じ
+    assert.equal(seen.size, 6, `${id}: every topic is different`);
+    // 読み終えるたびに一つ進み、7回で一周する。元の台本の arrive はいつも同じ
     const value = { flags: {} };
     const mids = [];
-    for (let n = 0; n < 7; n++) { const sc = dateTopic(id, value); mids.push(sc.mid.text); assert.equal(sc.arrive.text, data.dates[id].arrive.text); advanceDateTopic(id, value); }
-    assert.equal(new Set(mids.slice(0, 6)).size, 6, `${id}: six different conversations in a row`);
-    assert.equal(mids[6], mids[0], `${id}: then the cycle starts again`);
-    assert.equal(value.flags[dateTopicFlag(id)], 7);
+    for (let n = 0; n < 8; n++) { const sc = dateTopic(id, value); mids.push(sc.mid.text); assert.equal(sc.arrive.text, data.dates[id].arrive.text); advanceDateTopic(id, value); }
+    assert.equal(new Set(mids.slice(0, 7)).size, 7, `${id}: seven different conversations in a row`);
+    assert.equal(mids[7], mids[0], `${id}: then the cycle starts again`);
+    assert.equal(value.flags[dateTopicFlag(id)], 8);
     // 壊れた記録は最初の話題として読む
     assert.equal(dateTopic(id, { flags: { [dateTopicFlag(id)]: "x" } }).mid.text, data.dates[id].mid.text);
   }
@@ -173,5 +174,105 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
   assert.doesNotMatch(mashiroTopics, /わたし|私|はじめさん/, "Mashiro's topics keep her voice");
   assert.match(readFileSync(new URL("../js/daily/romance.js", import.meta.url), "utf8"), /if \(state !== owner \|\| !result \|\| result\.cancelled\) return false;\s*state\.lastDate\[id\] = state\.day;\s*advanceDateTopic\(id\)/);
   assert.match(readFileSync(new URL("../js/daily/samechan-date.js", import.meta.url), "utf8"), /advanceDateTopic\("samechan"\)/);
-  console.log("OK: date topics rotate through six conversations per lover (#4030)");
+  console.log("OK: date topics rotate through seven conversations per lover (#4030)");
+}
+
+// ---- 恋人Lv5の節目（ドキドキ強化）: 初キスは各ヒロイン一度きり／サメちゃんの「はじめ」は一度だけ／ひよりの髪ほどき ----
+{
+  const text = id => sceneText(milestones.find(scene => scene.dialogue_id === `lover_${id}_lv5`));
+  const kissWord = /キス|唇が触れ/;
+  for (const id of ["tsumugi", "minto", "rio", "ageha", "hiyori", "mashiro", "samechan", "noor"]) {
+    assert.match(text(id), kissWord, `${id} Lv5: first kiss`);
+    // 初キスはLv5が最初。Lv1〜4に前倒ししない（ヌールLv1の「唇の動き」は数える仕草なので除く）
+    for (let level = 1; level <= 4; level++) {
+      const early = sceneText(milestones.find(scene => scene.dialogue_id === `lover_${id}_lv${level}`));
+      assert.doesNotMatch(early, /キス|唇が触れ/, `${id} Lv${level}: no kiss before Lv5`);
+    }
+    // 直接的な描写はしない
+    assert.doesNotMatch(text(id), /舌|吐息|服を|脱/, `${id} Lv5: kiss stays quiet`);
+  }
+  const lvTexts = id => [1, 2, 3, 4, 5].map(level => milestones.find(scene => scene.dialogue_id === `lover_${id}_lv${level}`)).flatMap(scene => scene.lines.filter(line => line.speaker === id).map(line => line.text));
+  const bare = lvTexts("samechan").filter(line => /はじめ(?![くさ])/.test(line));
+  assert.equal(bare.length, 1, "samechan says 「はじめ」 exactly once across Lv1-5");
+  assert.ok(/はじめ(?![くさ])/.test(milestones.find(scene => scene.dialogue_id === "lover_samechan_lv5").lines.filter(line => line.speaker === "samechan").map(line => line.text).join("\n")), "samechan 「はじめ」 is in Lv5");
+  // Lv5 の告白だけ、一度口調が崩れて「……はじめさんが、好きです」（意図した演出。#4550 A・2026-12-01 オーナー決定で main の文面を維持）
+  assert.deepEqual(text("samechan").match(/はじめさん/g), ["はじめさん"], "samechan says はじめさん only in the Lv5 confession");
+  assert.match(text("samechan"), /……はじめさんが、好きです。面白い話ができない日も、隣にいてほしい/);
+  assert.match(text("hiyori"), /ポニーテールのゴムを外す/);
+  assert.match(text("hiyori"), /ほどけて落ち/);
+  {
+    // 髪ほどきは本文のみ。肩のスチル（X3）は髪ほどきの前に閉じる
+    const lines = milestones.find(scene => scene.dialogue_id === "lover_hiyori_lv5").lines;
+    const hairAt = lines.findIndex(line => /ポニーテールのゴムを外す/.test(line.text || "")), hideAt = lines.findIndex(line => line.type === "hide_cg");
+    assert.ok(hideAt > 0 && hideAt < hairAt, "hiyori hair-down is text only (the shoulder still is closed before it)");
+  }
+  console.log("OK: Lv5 milestones: one quiet first kiss each, samechan's single はじめ, hiyori's hair-down (text only)");
+}
+
+// ---- 恋人だけのドキドキ場面（#4468）: 既存の追加b台本（lover_<id>_lv<N>_b・romance.js の loverMilestoneDue）に乗せる。水着回だけ ch4-beach の恋人の続き ----
+{
+  const dialogues = JSON.parse(readFileSync(new URL("../../data/dialogue/lover_events.json", import.meta.url), "utf8")).dialogues;
+  const extra = {
+    lover_tsumugi_lv3_b: "tsumugi", lover_tsumugi_lv4_b: "tsumugi", lover_minto_lv3_b: "minto", lover_minto_lv4_b: "minto",
+    lover_rio_lv3_b: "rio", lover_ageha_lv3_b: "ageha", lover_ageha_lv5_b: "ageha", lover_mashiro_lv2_b: "mashiro",
+    lover_mashiro_lv4_b: "mashiro", lover_samechan_lv2_b: "samechan", lover_samechan_lv3_b: "samechan",
+    lover_hiyori_lv2_b: "hiyori", lover_hiyori_lv3_b: "hiyori", lover_noor_lv3_b: "noor", lover_noor_lv5_b: "noor",
+    // 第3弾: 露出のある場面（栞・ましろ・サメちゃん・ひより・ヌール）と、素直にかわいい場面（凛想・あげは）
+    lover_minto_lv5_b: "minto", lover_mashiro_lv3_b: "mashiro", lover_samechan_lv4_b: "samechan",
+    lover_hiyori_lv4_b: "hiyori", lover_noor_lv4_b: "noor", lover_rio_lv2_b: "rio", lover_ageha_lv4_b: "ageha",
+  };
+  for (const [id, who] of Object.entries(extra)) {
+    const scene = dialogues.find(entry => entry.dialogue_id === id);
+    assert.ok(scene?.lines.length >= 10, `${id}: scene exists`);
+    assert.equal(scene.metadata.private_scene, true, `${id}: private`);
+    assert.ok(!scene.metadata.preview_only, `${id}: playable`);
+    const text = scene.lines.map(line => line.text || "").join("\n");
+    assert.doesNotMatch(text, /舌|吐息|全裸|裸|下着|(?<!牛)乳|股|脱がせ/, `${id}: non-explicit (着衣・タオルまで)`);
+    for (const line of scene.lines) {
+      if (line.type === "show_cg" || line.type === "hide_cg") { assert.equal(line.portrait_only, true, `${id}: stills are portrait_only`); continue; }
+      assert.ok(["", who, "hajime"].includes(line.speaker), `${id}: speaker ${line.speaker}`);
+    }
+    // 台詞の文末に句点を付けない
+    assert.ok(!scene.lines.some(line => /。$/.test(line.speaker ? line.text : "")), `${id}: no sentence-final 。 in speech`);
+  }
+  // 絵のある3場面: 既存の絵への接続（X3）と、試作の3枚（凛想・ヌール・ひより）の採用
+  const cgOf = id => (dialogues.find(entry => entry.dialogue_id === id)?.lines || []).filter(line => line.type === "show_cg").map(line => line.cg_id);
+  assert.deepEqual(cgOf("lover_hiyori_lv5"), ["cg_hiyori_lover_shoulder"]);
+  assert.deepEqual(cgOf("lover_noor_lv3_b"), ["cg_noor_lover_tumble"]);
+  assert.deepEqual(cgOf("lover_hiyori_lv3_b"), ["cg_hiyori_lover_stool"]);
+  // 構図が被らないよう、場面ごとに別の絵（手つなぎを山場にしない・#4468 オーナー指示）
+  const wired = { lover_tsumugi_lv3_b: "cg_tsumugi_lover_rain", lover_minto_lv3_b: "cg_minto_lover_wall", lover_ageha_lv5_b: "cg_ageha_lover_backhug",
+    lover_mashiro_lv2_b: "cg_mashiro_lover_lap", lover_samechan_lv2_b: "cg_samechan_lover_cinema",
+    lover_minto_lv5_b: "cg_minto_lover_balcony", lover_noor_lv4_b: "cg_noor_lover_hose", lover_ageha_lv4_b: "cg_ageha_lover_aan" };
+  for (const [scene, cg] of Object.entries(wired)) assert.deepEqual(cgOf(scene), [cg], scene);
+  // 作り直し待ちの4枚（2026-12-01 オーナーの見た目確認・#4601）。新しい絵が入るまでは文だけで読み、古い絵は出さない。
+  // 絵が入ったら show_cg / hide_cg を戻し、この4組を上の wired へ移す。
+  const redo = { lover_rio_lv2_b: "cg_rio_lover_desk", lover_samechan_lv4_b: "cg_samechan_lover_pool",
+    lover_mashiro_lv3_b: "cg_mashiro_lover_summer", lover_hiyori_lv4_b: "cg_hiyori_lover_sento" };
+  for (const scene of Object.keys(redo)) assert.deepEqual(cgOf(scene), [], `${scene}: 作り直し待ちの間はスチルを出さない`);
+  const allCgs = Object.keys(wired).map(k => wired[k]).concat(Object.values(redo), ["cg_hiyori_lover_stool", "cg_noor_lover_tumble", "cg_rio_lover_wet", "cg_hiyori_lover_shoulder", "cg_ageha_shaky_hand"]);
+  assert.equal(new Set(allCgs).size, allCgs.length, "each still is its own picture");
+  const dates = JSON.parse(readFileSync(new URL("../../data/dialogue/tournament_dates.json", import.meta.url), "utf8")).dialogues;
+  const ageha = dates.find(entry => entry.dialogue_id === "tournament_date_ageha");
+  const showAt = ageha.lines.findIndex(line => line.type === "show_cg"), hideAt = ageha.lines.findIndex(line => line.type === "hide_cg");
+  assert.ok(showAt > 0 && hideAt > showAt && ageha.lines[showAt].cg_id === "cg_ageha_shaky_hand" && ageha.lines[showAt].portrait_only);
+  // X5: 短かった5人の前夜デートに「ドキッ」を足した（各ブランチ1〜2行）。東京版・ドバイ版とも
+  for (const who of ["tsumugi", "minto", "rio", "samechan", "hiyori"]) {
+    const scene = dates.find(entry => entry.dialogue_id === `tournament_date_${who}`);
+    for (const branch of ["eve_tokyo", "eve_dubai"]) assert.ok(scene.branches[branch].length >= 7, `${who} ${branch}: longer eve date`);
+  }
+  // 凛想の水着回の恋人の続き: 元の台本は変えず、恋人にだけ読ませる
+  const beach = await import("../js/chapters/ch4-beach.js");
+  assert.equal(beach.chapterFourBeachLoverScene({ lovers: ["rio"] }, "rio"), "ch4_beach_rio_lover");
+  assert.equal(beach.chapterFourBeachLoverScene({ lovers: ["minto"] }, "rio"), null, "friend: no lover continuation");
+  assert.equal(beach.chapterFourBeachLoverScene({ lovers: [] }, "rio"), null);
+  assert.deepEqual(beach.chapterFourBeachCostume("rio", "ch4_beach_rio_lover"), { speaker: "rio", key: "swim" });
+  const beachFile = JSON.parse(readFileSync(new URL("../../data/dialogue/ch4_beach.json", import.meta.url), "utf8")).dialogues;
+  const rio = beachFile.find(entry => entry.dialogue_id === "ch4_beach_rio_lover");
+  assert.ok(rio.lines.every(line => !line.type || ["show_cg", "hide_cg"].includes(line.type)) && rio.lines.some(line => line.cg_id === "cg_rio_lover_wet"));
+  assert.ok(rio.lines.every(line => ["", "rio", "hajime"].includes(line.speaker || "")) || rio.lines.every(line => line.type || ["", "rio", "hajime"].includes(line.speaker)));
+  for (const id of [...allCgs]) {
+    assert.ok(assetExists(`remake/img/cgs/portrait/${id}.webp`), `${id}: portrait still exists`);
+  }
+  console.log(`OK: lover-only doki scenes (${Object.keys(extra).length} lover_*_b + beach continuation), ${allCgs.length} portrait stills wired, 5 eve dates lengthened (#4468)`);
 }

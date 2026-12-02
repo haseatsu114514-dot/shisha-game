@@ -56,6 +56,8 @@
   <script type="module">
     import { mountCraftRank, craftRankProgress, CRAFT_GRADES } from "./js/craft/rank-hud.js";
     import { buildCraftProgress } from "./js/craft/progress.js";
+    import { createCraftRankCue, unlockAudio } from "./js/core/audio.js";
+    const cue = createCraftRankCue();
     const top = document.querySelector(".bench-top");
     const phases = buildCraftProgress([]); phases.update("steam", "蒸らし");
     top.insertBefore(phases.root, top.lastElementChild);
@@ -72,8 +74,9 @@
     const demo = document.querySelector('[data-test="rank-preview-demo"]');
     let demoTimer = null, demoScore = 0;
     const stopDemo = () => { clearInterval(demoTimer); demoTimer = null; demo.setAttribute("aria-pressed", "false"); };
-    const showScore = score => {
+    const showScore = (score, play = false) => {
       const value = craftRankProgress(score, previewFloors);
+      if (play || (demoTimer !== null && value.grade !== rank.root.dataset.grade)) void cue.play(value.grade);
       rank.update({ ...value, label: value.grade === "A" ? "Aromatic" : "" });
       slider.disabled = value.grade === "SSS";
       slider.value = String(Math.round(value.progress * 100));
@@ -81,25 +84,28 @@
     };
     document.querySelectorAll("button[data-grade]").forEach(button => button.addEventListener("click", () => {
       stopDemo();
+      cue.stop();
+      unlockAudio({ warm: false });
       const index = CRAFT_GRADES.indexOf(button.dataset.grade);
       if (index < 0) { rank.update(null); slider.disabled = true; output.textContent = "未計測"; }
-      else showScore(previewFloors[index] + 60);
+      else showScore(previewFloors[index] + 60, true);
     }));
     slider.addEventListener("input", () => {
       stopDemo();
       showScore(previewFloors[CRAFT_GRADES.indexOf(rank.root.dataset.grade)] + Number(slider.value));
     });
     demo.addEventListener("click", () => {
-      if (demoTimer !== null) { stopDemo(); return; }
-      rank.update(null); demoScore = 0; showScore(demoScore);
+      if (demoTimer !== null) { stopDemo(); cue.stop(); return; }
+      unlockAudio({ warm: false });
+      rank.update(null); demoScore = 0; showScore(demoScore, true);
       demo.setAttribute("aria-pressed", "true");
       demoTimer = setInterval(() => {
         demoScore += 5; showScore(demoScore);
         if (demoScore >= previewFloors.at(-1)) stopDemo();
       }, 100);
     });
-    document.addEventListener("visibilitychange", () => { if (document.hidden) stopDemo(); });
-    window.addEventListener("pagehide", stopDemo);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) { stopDemo(); cue.stop(); } });
+    window.addEventListener("pagehide", () => { stopDemo(); cue.stop(); });
     window.addEventListener("resize", resize); resize();
     window.rankPreview = { rank, phases, resize };
     document.body.dataset.rankReady = "true";

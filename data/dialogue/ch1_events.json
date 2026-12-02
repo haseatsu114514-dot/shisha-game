@@ -802,6 +802,7 @@
         },
         {
           "type": "choice",
+          "prompt": "豆の好みについて聞かれている",
           "id": "rio_outing_beans",
           "choices": [
             {
@@ -1014,6 +1015,7 @@
         },
         {
           "type": "choice",
+          "prompt": "もう一回回すかについて聞かれている",
           "id": "hiyori_outing_capsule",
           "choices": [
             {

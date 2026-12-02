@@ -54,7 +54,7 @@ export function newState() {
     phase: "opening",          // opening | daily | tournament | aftermath | cleared
     day: 1,
     slot: 0,                   // 0=昼 1=夜 2=その日の行動は終了
-    money: 27000,
+    money: 30000,
     stamina: 100,
     stats: { technique: 10, sense: 10, guts: 10, charm: 10, insight: 10 },
     statXp: {},
@@ -795,6 +795,7 @@ export function wipeSave() {
 }
 
 // ---------------------------------------------------------------- 設定（セーブとは別）
+const DOT_BACKGROUNDS_VERSION = 1;
 export const config = {
   portraitStyle: "new", // 採用済みの新版が既定。現行も設定で選べる
   portraitStyleVersion: 1, // 旧版の既定値・廃止画風を一度だけ新版へ移行
@@ -805,7 +806,8 @@ export const config = {
   seVolume: 0.7,
   textSpeed: 2,      // 1=ゆっくり 2=ふつう 3=はやい 4=瞬時
   autoSpeed: 2,      // 1=ゆっくり 2=ふつう 3=はやい
-  skipSeenOnly: true, // 既読のみが既定。設定で「全部」に切替
+  skipSeenOnly: false, // SKIPは未読も送る。設定から既読のみにもできる。
+  skipRangeVersion: 1,
   reduceShake: false,
   voiceBlip: true,   // 文字送りの声（キャラ別の音程）
   // 一度見た演出（連絡先交換・シフト終了）を2回目以降だけ短くする。初回は必ずフルで見せる。
@@ -821,20 +823,31 @@ export const config = {
   // 第1章大会の既存の版選択（CRN16）。#3795: それ以外の制作は設定によらず桜井版。
   // 未選択（null）は従来どおりリニューアル。保存キーは互換のため維持。
   craftVersion: null,
+  // 背景はドット絵、立ち絵は従来の絵が既定。デバッグメニューで個別に切り替える。
+  dotPortraits: false,
+  dotBackgrounds: true,
+  dotBackgroundsVersion: DOT_BACKGROUNDS_VERSION,
 };
 
 setPortraitStyleSource(() => config.portraitStyle);
 
 export function loadConfig() {
+  let saved;
   let savedPortraitVersion;
   try {
-    const saved = JSON.parse(localStorage.getItem(CONFIG_KEY) || "{}");
+    saved = JSON.parse(localStorage.getItem(CONFIG_KEY) || "{}");
     Object.assign(config, saved);
+    // 旧版は既定の「既読のみ」も全設定と一緒に保存していた。新しい既定へ一度だけ移す。
+    config.skipSeenOnly = saved?.skipRangeVersion === 1 && saved.skipSeenOnly === true;
+    config.skipRangeVersion = 1;
     savedPortraitVersion = saved?.portraitStyleVersion;
   } catch { /* noop */ }
   if ("muted" in config) { config.mute = !!(config.mute || config.muted); delete config.muted; }
   if (savedPortraitVersion !== 1 || config.portraitStyle !== "classic") config.portraitStyle = "new";
   config.portraitStyleVersion = 1;
+  // 旧版は既定のオフも保存していた。新しい版で明示的にオフにした場合だけ復元する。
+  config.dotBackgrounds = !(saved?.dotBackgroundsVersion === DOT_BACKGROUNDS_VERSION && saved.dotBackgrounds === false);
+  config.dotBackgroundsVersion = DOT_BACKGROUNDS_VERSION;
   return config;
 }
 

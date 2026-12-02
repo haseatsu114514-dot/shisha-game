@@ -2,7 +2,7 @@
 import { el, clamp } from "../core/util.js";
 import { smokeUrl } from "./smoke-art.js";
 import { makingUrl } from "../core/data.js";
-import { SWEEP_LANES, RAIN_LANES } from "./steam-patterns.js";
+import { SWEEP_LANES, RAIN_LANES, waveDriftOffset } from "./steam-patterns.js";
 
 // 心の状態（#2519）ごとの精神世界の色と金の輪の揺れ。無心は澄み、動揺すると赤く大きく揺れる。
 const MIND_WORLD = {
@@ -21,6 +21,47 @@ export const BULLET_ART = {
   smoke: '<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="#8e76be" fill-opacity=".25" stroke="#c8b5e8" stroke-width="1"/><path d="M8 20C1 12 17 3 21 12c4 9-12 13-13 5-1-7 11-9 10-3s-7 7-8 3" fill="none" stroke="#ddd1f9" stroke-width="1.5"/><circle cx="14" cy="14" r="2" fill="#f0e4ff"/></svg>',
 };
 
+function drawWaveWarning(ctx, warning, width, height) {
+  const { kind, gap, otherGap, slope = 0, shots } = warning;
+  const vertical = kind === "rain" || kind === "diagonal";
+  const horizontal = kind === "sweep" || kind === "pincer" || kind === "ribbon";
+  if (vertical || horizontal) {
+    const lane = vertical ? width / RAIN_LANES : height / SWEEP_LANES;
+    const inset = kind === "ribbon" ? 18 : 0;
+    // 挟み撃ちは左右に共通する隙間だけを示す。
+    const lo = (Math.max(gap, otherGap ?? gap) - 1) * lane + inset;
+    const hi = (Math.min(gap, otherGap ?? gap) + 2) * lane - inset;
+    const shift = slope * height / 2;
+    const [ax, ay, bx, by, cx, cy, dx, dy] = vertical
+      ? [lo - shift, 0, lo + shift, height, hi + shift, height, hi - shift, 0]
+      : [0, lo, width, lo, width, hi, 0, hi];
+    ctx.fillStyle = "#89ece429"; ctx.strokeStyle = "#a6f1e2ac"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(cx, cy); ctx.lineTo(dx, dy); ctx.fill();
+    ctx.setLineDash([5, 9]);
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.moveTo(cx, cy); ctx.lineTo(dx, dy); ctx.stroke();
+  }
+  if (kind === "ring") {
+    ctx.setLineDash([]); ctx.strokeStyle = "#ffe0b0b8"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(warning.x, warning.y, 12, 0, Math.PI * 2); ctx.stroke();
+  }
+  // 実際に発射する弾と同じ進路。後発の弾は色と線の間隔を変える。
+  for (const shot of shots) {
+    const forwardX = Math.cos(shot.angle), forwardY = Math.sin(shot.angle);
+    const traceTime = kind === "ring" ? .29 : .76;
+    ctx.strokeStyle = shot.delay ? "#deaffba3" : "#ffce879e"; ctx.lineWidth = 1.35;
+    ctx.setLineDash(shot.delay ? [3, 6] : [8, 5]);
+    ctx.beginPath(); ctx.moveTo(shot.x, shot.y);
+    for (let i = 1; i <= 8; i++) {
+      const age = traceTime * i / 8, forward = age * shot.speed;
+      const drift = shot.drift ? waveDriftOffset(shot.drift, age) : 0;
+      ctx.lineTo(shot.x + forwardX * forward - forwardY * drift,
+        shot.y + forwardY * forward + forwardX * drift);
+    }
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+}
+
 export function buildSteamWorld(width, height, initialLevel = "steady") {
   const canvas = el("canvas.dodge-world", { "aria-hidden": "true", dataset: { test: "steam-world" } });
   const scale = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -37,7 +78,7 @@ export function buildSteamWorld(width, height, initialLevel = "steady") {
   const random = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
   const motes = Array.from({ length: 52 }, () => ({ x: random() * width, y: random() * height, r: .5 + random() * 1.3, p: random() * 6.28 }));
   let lastDraw = -Infinity, burst = null;
-  const draw = (time, hx, hy, bullets = [], warning = null, level = "steady") => {
+  const draw = (time, hx, hy, bullets = [], warning = null, level = "steady", graze = null) => {
     if (!ctx || time - lastDraw < .032) return;
     lastDraw = time;
     canvas.dataset.frame = time.toFixed(2);
@@ -69,40 +110,32 @@ export function buildSteamWorld(width, height, initialLevel = "steady") {
     // 弾の芯と当たり判定はDOM。軌跡だけを奥のCanvasへ描く。
     for (const b of bullets) {
       if (b.word) continue;
-      const x = b.x + b.w / 2, y = b.y + b.h / 2, speed = Math.hypot(b.vx, b.vy);
-      const dx = b.vx / speed * 28, dy = b.vy / speed * 28;
+      const x = b.x + b.w / 2, y = b.y + b.h / 2;
+      const vx = b.trailX ?? b.vx, vy = b.trailY ?? b.vy;
+      const length = (b.drift ? 38 : 28) / Math.hypot(vx, vy);
+      const dx = vx * length, dy = vy * length;
       const trail = ctx.createLinearGradient(x - dx, y - dy, x, y);
-      trail.addColorStop(0, "#dcd4b600"); trail.addColorStop(1, "#e5d4ad70");
-      ctx.strokeStyle = trail; ctx.lineWidth = 1.3;
+      trail.addColorStop(0, "#dcd4b600"); trail.addColorStop(1, b.drift ? "#d5a9ffa0" : "#e5d4ad70");
+      ctx.strokeStyle = trail; ctx.lineWidth = b.drift ? 2 : 1.3;
       ctx.beginPath(); ctx.moveTo(x - dx, y - dy); ctx.lineTo(x, y); ctx.stroke();
     }
-    // 波の予告は、入口と通れる隙間の両方を見せる（横なぎ・挟み撃ち・雨は隙間の帯、扇・輪は撃つ点と向き）。
-    if (warning) {
-      ctx.fillStyle = "#9edddc0b"; ctx.strokeStyle = "#b5e9de55"; ctx.lineWidth = 1; ctx.setLineDash([3, 7]);
-      ctx.beginPath();
-      const band = gap => {
-        const y = (gap - 1) * height / SWEEP_LANES, h = height * 3 / SWEEP_LANES;
-        ctx.fillRect(0, y, width, h); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.moveTo(0, y + h); ctx.lineTo(width, y + h);
-      };
-      if (warning.kind === "rain") {
-        const x = (warning.gap - 1) * width / RAIN_LANES, w = width * 3 / RAIN_LANES;
-        ctx.fillRect(x, 0, w, height); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.moveTo(x + w, 0); ctx.lineTo(x + w, height);
-      } else if (warning.kind === "fan") {
-        for (let i = -2; i <= 2; i++) {
-          const a = warning.angle + i * .2;
-          ctx.moveTo(warning.x, warning.y); ctx.lineTo(warning.x + Math.cos(a) * 150, warning.y + Math.sin(a) * 150);
-        }
-      } else if (warning.kind === "ring") {
-        ctx.moveTo(warning.x + 18, warning.y); ctx.arc(warning.x, warning.y, 18, 0, Math.PI * 2);
-        for (let i = 0; i < 12; i++) {
-          const a = warning.turn + i * Math.PI / 6;
-          ctx.moveTo(warning.x + Math.cos(a) * 26, warning.y + Math.sin(a) * 26); ctx.lineTo(warning.x + Math.cos(a) * 40, warning.y + Math.sin(a) * 40);
-        }
-      } else {
-        band(warning.gap);
-        if (warning.kind === "pincer") band(warning.otherGap);
+    if (warning) drawWaveWarning(ctx, warning, width, height);
+    if (graze && time - graze.time < .3) {
+      const progress = (time - graze.time) / .3;
+      const radius = 16 + (reduced ? 0 : progress * 11);
+      const { angle } = graze;
+      ctx.save();
+      ctx.globalAlpha = reduced ? .8 : 1 - progress;
+      ctx.strokeStyle = "#a5fff2"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(hx, hy, radius, angle - .83, angle + .83); ctx.stroke();
+      ctx.fillStyle = "#f2fffa";
+      for (let i = -1; i <= 1; i++) {
+        const direction = angle + i * .42, distance = radius + 4 + (i === 0 ? 4 : 0);
+        ctx.beginPath();
+        ctx.arc(hx + Math.cos(direction) * distance, hy + Math.sin(direction) * distance, i === 0 ? 2 : 1.2, 0, Math.PI * 2);
+        ctx.fill();
       }
-      ctx.stroke(); ctx.setLineDash([]);
+      ctx.restore();
     }
     if (burst) {
       const p = clamp((time - burst.time) / .85, 0, 1);

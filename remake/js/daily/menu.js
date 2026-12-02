@@ -14,10 +14,9 @@ import { cycleBadgeText } from "../core/cycle-display.js";
 import { masteryLevel } from "../core/flavor-mastery.js";
 import { KEEPSAKES } from "../core/keepsakes.js";
 import { HOBBY_GEAR } from "../core/hobby-gear.js";
-import { growthEnabled, gaugeAt, hidaneTotal, openGrowthBoard } from "../core/growth.js";
+import { growthEnabled, gaugeAt, hidaneTotal } from "../core/growth.js";
 import { BOARD_KEYS, BOARD_JA, BOARD_HEAD, BOARD_WHERE, statTotal, statCount, perkTotals } from "../core/growth-board.js";
 import { saveFlow, loadWithRecovery, returnToTitle } from "../scenes/saves.js";
-import { glossaryPanel } from "../vn/glossary.js";
 import { isRainy } from "./weather.js";
 import { flavorStock, ownedFlavorIds } from "./shop.js";
 import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from "./relationship-status.js";
@@ -86,15 +85,7 @@ async function runAction(action, { canSave, current, leave, saveRule }) {
   if (action === "load") {
     if (await loadWithRecovery({ inGame: true })) { leave(); requestResumeOnBoot(); location.reload(); }
   }
-  if (action === "board") {
-    const { activeMapLessons } = await import("./map.js");
-    if (!current()) return;
-    const map = activeMapLessons();
-    await openGrowthBoard({ fromMenu: !!map, lessonVisit: map?.visit });
-    map?.refresh();
-  }
   if (action === "config") await (await import("../scenes/title.js")).openConfig();
-  if (action === "glossary") await modal({ title: "用語集", body: glossaryPanel(), className: "glossary-modal", options: [{ label: "閉じる", value: true, primary: true }] });
   if (action === "day2-guide") await (await import("../scenes/day2-guide.js")).openDay2Guide();
   if (action === "rules") await (await import("../scenes/rule-sheet.js")).openRuleSheet();
   // タイトルへ戻る時も、手動セーブと同じ時だけ保存する。途中の状態は残さず、行動前のオートセーブへ戻す（#638）。
@@ -173,7 +164,7 @@ function showMenu(initial, { saveOk, saveRule }) {
     const render = (id) => id === "people" ? peopleTab()
       : id === "items" ? itemsTab(openRecipe)
       : id === "system" ? systemTab(choose, saveOk, saveRule)
-      : statusTab(choose);
+      : statusTab();
 
     const tablist = el("div.dm-tabs", { role: "tablist", "aria-label": "メニューのタブ", "aria-orientation": "vertical" },
       MENU_TABS.map((t, i) => {
@@ -282,7 +273,7 @@ function summary() {
 
 // ---------------------------------------------------------------- ステータス
 
-function statusTab(choose) {
+function statusTab() {
   // 行をタップした時だけ、何に効くかをここに出す（タップの案内は「?」へ）
   const note = el("p.dm-note", { hidden: true });
   const select = (row, text) => {
@@ -295,13 +286,13 @@ function statusTab(choose) {
     ...tabHeading("ステータス", growthEnabled()
       ? ["経験値がたまると、その場でレベルアップする。", "レベルが上がると火種が届く。灯すと才能・感覚・理論の盤が広がる。", "項目をタップすると、何に効くかが分かる。"]
       : ["↑はこの章のはじめから伸びた能力。", "項目をタップすると、何に効くかが分かる。"], "status"),
-    ...(growthEnabled() ? growthCards(choose, select) : [statRows(select)]),
+    ...(growthEnabled() ? growthCards(select) : [statRows(select)]),
     note,
   ];
 }
 
 /** 心得の盤を使う時（SPEC 6.1）: Lv と EXP、火種、才能・感覚・理論の横ゲージ。三角・五角形のグラフは出さない（DUI03・04） */
-function growthCards(choose, select) {
+function growthCards(select) {
   const g = state.growth && typeof state.growth === "object" ? state.growth : null; // 見るだけ。無ければ作らない
   const gauge = g ? gaugeAt(g.level, g.settledXp, g.xp) : gaugeAt(1, 0, 0);
   const hidane = hidaneTotal(g);
@@ -334,8 +325,6 @@ function growthCards(choose, select) {
         ]);
         return row;
       }),
-      el("div.dm-actions", [el("button.dm-btn.primary", { type: "button", text: hidane ? `心得の盤を開く（火種 ${hidane}）` : "心得の盤を開く",
-        dataset: { test: "menu-board" }, onclick: () => choose("board") })]),
     ]),
   ];
 }
@@ -491,7 +480,6 @@ const SYSTEM = [
   { id: "save", label: "セーブ", primary: true },
   { id: "load", label: "ロード" },
   { id: "config", label: "設定" },
-  { id: "glossary", label: "用語集" },
   { id: "rules", label: "大会の規則" },
   { id: "title", label: "タイトルへ戻る" },
   { id: "day2-guide", label: "DAY2の案内", visible: () => state.chapter === 1 && state.phase === "daily" && state.day >= 2 },

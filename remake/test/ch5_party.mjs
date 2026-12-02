@@ -82,13 +82,13 @@ for (const id of seats) {
   const speakers = new Set(dialogues[`ch5_party_trigger_${id}`].lines.map(line => line.speaker).filter(Boolean));
   assert(speakers.has(id) && [...speakers].every(speaker => speaker === id || speaker === "hajime"), `${id}: only she and Hajime speak in her trigger`);
 }
-// 打ち明け: 視線のカットイン → 選択肢（先頭はそのまま打ち明ける。ごまかす・黙るも同じ打ち明けに着く）→ 打ち明けの2行。
+// 視線のカットイン → そのまま打ち明けるか、一度黙るか → 打ち明けの2行。
 const open = dialogues.ch5_party_shuraba_open;
 const kinds = open.lines.map(line => line.type === "motion" ? `motion:${line.id}` : line.type || "line");
 assert(kinds.indexOf("motion:gaze") >= 0 && kinds.indexOf("motion:gaze") < kinds.indexOf("choice"), "The stares land before the question");
 const answer = open.lines.find(line => line.type === "choice");
-assert.equal(answer.choices[0].next, undefined, "The first choice goes straight to the confession");
-for (const choice of answer.choices.slice(1)) assert(open.branches[choice.next]?.length, `${choice.next}: branch exists`);
+assert.deepEqual(answer.choices.map(choice => choice.next), [undefined, "silent"]);
+assert(open.branches.silent?.length, "Silence delays the confession");
 for (const branch of Object.values(open.branches)) assert(!branch.some(line => line.type === "choice" || line.type === "jump"), "No branch leaves the scene");
 const after = open.lines.slice(open.lines.indexOf(answer) + 1).map(line => line.text);
 assert.deepEqual(after.slice(0, 2), ["……付き合ってます。一人だけじゃ、ありません", "黙ってたのは、俺です"], "Every answer reaches the same confession");

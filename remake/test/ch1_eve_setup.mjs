@@ -29,7 +29,7 @@ await mod.evaluate();
 assert.equal(callbacks.size, 1);
 
 for (const blocked of [null, "water"]) {
-  let stage = "choice", auto, foiled = false;
+  let stage = "category", auto, foiled = false;
   const input = [], saveBoundary = new Error("reached actual save call after MIX");
   const page = {
     setDefaultTimeout() {},
@@ -44,14 +44,18 @@ for (const blocked of [null, "water"]) {
     },
     waitForTimeout: async () => { throw new Error(`blocked at ${stage}`); },
     locator: selector => ({
-      isVisible: async () => selector.includes("choice-3") ? stage === "choice"
+      isVisible: async () => selector.includes("練習する") ? stage === "category"
+        : selector.includes("choice-1") ? stage === "choice"
         : selector.includes("opt-false") ? stage === "water" && !foiled
         : selector.includes("water-confirm") ? stage === "water" && foiled
         : selector.includes("mix-ok") ? stage === "mix" : false,
-      count: async () => 4,
+      count: async () => 2,
       scrollIntoViewIfNeeded: async () => {},
       click: async () => {
-        if (selector.includes("choice-0")) stage = "water";
+        if (selector.includes("choice-0")) {
+          assert(["category", "choice"].includes(stage));
+          stage = stage === "category" ? "choice" : "water";
+        }
         else if (selector.includes("opt-false")) {
           assert.equal(stage, "water"); foiled = true;
         }

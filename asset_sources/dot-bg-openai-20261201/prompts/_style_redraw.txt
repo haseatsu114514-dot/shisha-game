@@ -1,0 +1,9 @@
+HOW TO USE THE ATTACHED PICTURE: it is the game's previous background for this place, given only as a reference. Keep the same place: the same room, camera position and angle, layout, furniture, windows, lighting direction and color scheme, so a player instantly recognises it as the same shop. But redraw everything fresh, by hand, as new pixel art. Do not trace, filter or pixelate the reference; it must look newly drawn by a pixel artist.
+
+REMOVE (do not draw at all): hookahs / shisha pipes and any part of them (bowls, hoses, stems, glass bases), flavor tobacco tins and jars, plastic food-storage containers (tupperware), rows of bottles or glasses on shelves, potted plants and hanging plants. Where they were, continue the furniture, shelves, counter top or wall naturally (closed cabinet doors, plain wall, empty table top). The picture is only the shop interior and its atmosphere.
+
+FORMAT: full 16:9 landscape background, the whole frame drawn (no borders, no mirrored halves). The game also shows only the central part on a vertical phone screen, so keep the middle third of the picture rich and recognisable too.
+
+STYLE: high-quality modern 16-bit-era style pixel art (hard style): crisp square pixels, clean dark selective outlines around furniture and objects, a limited palette of about 128 colors, flat cel shading in 2-3 tone steps per material, no dithering noise, no blur, no anti-aliasing, no soft gradients. Native pixel resolution about 640 x 360, every pixel a clean square block, the same pixel size everywhere. Keep the warm, rich lighting and colors of the reference (not dull or muddy).
+
+ALWAYS: no people, no text, no letters, no logos, no signboard lettering, no numbers, no watermark, no UI.

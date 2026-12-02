@@ -22,6 +22,10 @@ export function benchBgRef(cs) {
 /** 作業風景の左上の場所の札 */
 export const benchPlaceTag = (cs) => cs?.venueLabel || (cs?.mode === "tournament" ? cs.eventTitle || "SMOKE CROWN CUP" : cs?.venue === "home" ? "HOME" : "TONARI");
 
+export const workerFaceUrls = () => [...new Set(
+  ["serious", "normal", "sad", "surprise"].map(face => portraitInfo("hajime", face, "classic")?.src).filter(Boolean),
+)];
+
 export const WORKER_STEPS = {
   setup: "道具を選ぶ", mix: "香りを合わせる",
   pack: "葉を詰める", holes: "アルミに穴を開ける", heat: "炭の焼け具合を確かめる",
@@ -105,9 +109,7 @@ export function buildWorkerScene(cs) {
   let mental = "steady", fatigue = 0;
   let facesChecked = false;
   const usableFaces = new Set();
-  const faceUrls = [...new Set([
-    ...["serious", "normal", "sad", "surprise"].map(face => portraitInfo("hajime", face, "classic")?.src),
-  ].filter(Boolean))];
+  const faceUrls = workerFaceUrls();
   const warmFaces = Promise.all(faceUrls.map(async url => {
     if (await imageReady(url, 15000, { keep: true, pin: true })) usableFaces.add(url);
   }));

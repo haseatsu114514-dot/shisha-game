@@ -18,7 +18,7 @@
 
 /* 金縁の窓の中で同じ装飾を繰り返さない。外側の窓と単独の選択肢は ui-art.css。 */
 :is(.modal-box, .panel, .ink-panel, .vn-log) .btn,
-.st-tab, .shop-tab, .gl-tab, .map-info .mi-go {
+.st-tab, .shop-tab, .map-info .mi-go {
   background: var(--inner-face);
   border: 1px solid var(--inner-edge);
   border-image: none;
@@ -28,7 +28,7 @@
   color: var(--text);
 }
 :is(.modal-box, .panel, .ink-panel, .vn-log) .btn.primary,
-.st-tab.on, .shop-tab.on, .gl-tab.on, .map-info .mi-go {
+.st-tab.on, .shop-tab.on, .map-info .mi-go {
   background: var(--inner-active);
   border-color: rgba(232, 194, 122, 0.55);
   color: var(--gold-hi);
@@ -36,7 +36,7 @@
 }
 :is(.modal-box, .panel, .ink-panel, .vn-log) .btn:hover:not(:disabled),
 :is(.modal-box, .panel, .ink-panel, .vn-log) .btn:focus-visible,
-:is(.st-tab, .shop-tab, .gl-tab):is(:hover, :focus-visible),
+:is(.st-tab, .shop-tab):is(:hover, :focus-visible),
 .map-info .mi-go:hover {
   background: var(--inner-hover);
   border-color: var(--gold);
@@ -44,9 +44,9 @@
   box-shadow: none;
   filter: none;
 }
-:is(.st-tab, .shop-tab, .gl-tab) { min-height: 40px; padding: 7px 16px; color: var(--text-dim); font-size: 15px; font-weight: 500; }
-:is(.st-tab, .shop-tab, .gl-tab).on { font-weight: 700; box-shadow: inset 0 -2px var(--gold); }
-:is(.st-tab, .shop-tab, .gl-tab):focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+:is(.st-tab, .shop-tab) { min-height: 40px; padding: 7px 16px; color: var(--text-dim); font-size: 15px; font-weight: 500; }
+:is(.st-tab, .shop-tab).on { font-weight: 700; box-shadow: inset 0 -2px var(--gold); }
+:is(.st-tab, .shop-tab):focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 
 :is(.modal-box, .panel, .ink-panel) :is(.panel, .ink-panel) {
   background: var(--inner-face);

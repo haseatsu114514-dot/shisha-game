@@ -25,7 +25,7 @@ try {
     await page.setViewportSize(size);
     await page.waitForTimeout(1800);
     assert.equal(await page.locator(".title-item").count(), 5);
-    assert.equal(await page.locator('[data-test="title-glossary"], .title-save').count(), 0);
+    assert.equal(await page.locator('.title-save').count(), 0);
     assert(await page.locator('[data-test="title-continue"]').isEnabled());
     assert(await page.locator('[data-test="title-load"]').isEnabled());
     const layout = await page.evaluate(() => {

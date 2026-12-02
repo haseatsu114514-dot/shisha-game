@@ -94,7 +94,7 @@ const INDOOR_WINDOWS_BY_BG = [
 export function rainScene(background, screen) {
   if (["title", "end", "result", "count", "trpg", "staff-roll"].includes(screen)) return null;
   const file = String(background || "").split(/[?#]/)[0].split("/").pop().replace(/\.webp$/, ".png")
-    .replace(/_overcast_(day|night)\.png$/, "_$1.png");
+    .replace(/_(?:overcast|rain)_(day|night)\.png$/, "_$1.png");
   // ドバイの背景にも雨を重ねない（第5章でドバイへ発つ機内の場面は、街の札が変わる前に読む）
   if (!file || /(?:title|tournament)/.test(file) || /^bg_(?:dubai_|fookah_dubai)/.test(file) || !isRainy()) return null;
   if (OUTDOOR_BG_RE.test(file)) {
@@ -108,7 +108,7 @@ export function rainScene(background, screen) {
 export function weatherSkyTone(background = "", tint = "") {
   const clean = String(background || "").split(/[?#]/)[0];
   if (!clean) return "none";
-  if (/_overcast_(?:day|night)\.(?:png|webp)$/.test(clean)) return "overcast";
+  if (/_(?:overcast_(?:day|night)|rain_day)\.(?:png|webp)$/.test(clean)) return "overcast";
   if (tint === "night" || /_night\.(?:png|webp)$/.test(clean)) return "night";
   return "day";
 }

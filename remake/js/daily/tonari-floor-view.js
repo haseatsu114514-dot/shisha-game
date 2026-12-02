@@ -163,6 +163,13 @@ export function runTonariFloor({
     const opened = openNight();
     return Promise.resolve(floorResult(floorAct(opened, { type: "finish" }), getAllowances()));
   }
+  // 縦画面は、縦画面の試作と同じ画面で遊ぶ（2026-12-02 #4639・looks/vertical/floor.js）。デバッグの試遊の箱（mount）は今の画面のまま
+  if (!mount && globalThis.document?.documentElement?.dataset.look === "vertical") {
+    return import("../looks/vertical/floor.js").then((m) => m.runVerticalFloor({
+      venue, seed, level, chapter, visitor, visitorName, floorPerks, rainy, night, dusk, staff, tutorial, offerTutorial, kind,
+      getAllowances, isCurrent, signal,
+    })).catch(() => null);
+  }
   stylesheet();
   const layout = currentStage(stage || v.stage);
   const SPOTS = layout.spots.slice(0, tableCount);

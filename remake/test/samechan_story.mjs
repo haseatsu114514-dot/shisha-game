@@ -22,7 +22,6 @@ const context=vm.createContext({AbortController,setTimeout,clearTimeout,Promise,
     if(path.endsWith('/flavors.json'))return {flavors:[]};
     if(path.endsWith('/equipment.json'))return {equipment:[]};
     if(path.endsWith('/baito_events.json'))return {events:[]};
-    if(path.endsWith('/glossary.json'))return {groups:[]};
     if(path.endsWith('/lime_messages.json'))return lime;
     return {dialogues:[]};
   }})});
@@ -36,6 +35,16 @@ await dataModule.link(async spec => {
   if (spec === './portrait-style.js') {
     const module = new vm.SourceTextModule(await read('js/core/portrait-style.js'), { context });
     await module.link(() => { throw Error('unexpected portrait-style import'); });
+    return module;
+  }
+  if (spec === './dot-art.js') { // #4447 デバッグのドット絵（実物を読む。立ち絵の解決だけに依存）
+    const module = new vm.SourceTextModule(await read('js/core/dot-art.js'), { context });
+    await module.link(async inner => {
+      assert.equal(inner, './portrait-resolver.js', 'unexpected dot-art import');
+      const resolver = new vm.SourceTextModule(await read('js/core/portrait-resolver.js'), { context });
+      await resolver.link(() => { throw Error('unexpected portrait-resolver import'); });
+      return resolver;
+    });
     return module;
   }
   assert.equal(spec, './fortune-effects.js', 'unexpected data import');

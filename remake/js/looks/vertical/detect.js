@@ -5,7 +5,7 @@
 //             見えている文字と絵だけを写す（vertical/cover.js）。pressable は、覆いがステージ中央でタップを受ける状態かどうか。
 //   "gap"   … 場面と場面のあいだの、何も出ていない短い間。外枠のまま少し待つ。
 //   "none"  … 未対応（シーシャ作り・大会・ミニゲームなど）。現行の画面をそのまま見せる（新版の縦持ちは回転案内）。
-// MENU・LIME・小窓（設定・用語集・セーブ／ロード・セーブの引っ越し・規則の紙・確認）・会話の LOG・店・
+// MENU・LIME・小窓（設定・セーブ／ロード・セーブの引っ越し・規則の紙・確認）・会話の LOG・店・
 // LIME の初回の案内・章のクリアの画面は "scene"（name: "sheet"）として
 // 下画面や縦長のシート（vertical/sheet.js）へ写す。
 const byId = (id) => document.getElementById(id);
@@ -118,7 +118,7 @@ const SHEET_BLOCKERS = "canvas, video, iframe, [contenteditable], [draggable='tr
  * #modal に出ている物のうち、シート（vertical/sheet.js）に写せる種類。写せなければ ""。
  *   "menu": 全画面 MENU（daily/menu.js の .dmenu。チェキの拡大を含む）
  *   "lime": LIME（daily/phone.js の .phone-overlay）
- *   "modal": core/ui.js の modal とセーブ／ロードの枠（.modal-box。設定・用語集・規則の紙・確認の問いなど）。
+ *   "modal": core/ui.js の modal とセーブ／ロードの枠（.modal-box。設定・規則の紙・確認の問いなど）。
  *            設定の上に重ねるセーブの引っ越し（.xfer-layer）は、一番上の小窓を写す
  */
 function sheetKind(modal) {
@@ -228,12 +228,16 @@ export function detectState(own = [], vertical = document.documentElement.datase
       scene = "sheet"; variant = "end"; // 章のクリア・続きを読めなかった時の画面（文とボタン。成長のグラフは絵で写す）
     }
   }
+  // 作業台が最初の工程の素材を待つ間も縦の幕でつなぐ。
+  if (!scene && screen?.querySelector(':scope > .bench[aria-busy="true"]:not(.done) .bench-panel:empty')) return GAP;
   if (!scene) return NONE;
 
   // 安全網: ステージの数点で一番上の要素を取り、その場面で想定する層でなければ未対応とする。
   const probe = variant === "shop" || variant === "end" ? "shop" : scene;
   for (const [px, py] of PROBES[probe]) {
     const layer = topLayer(stage, rect, px, py, own);
+    // 更新通知など、舞台の外にある要素がタイトルに重なっても縦のメニューを維持する。
+    if (scene === "title" && layer === "outside") continue;
     if (layer && !EXPECTED_LAYERS[probe].includes(layer)) return NONE;
   }
   return { kind: "scene", name: scene, variant };

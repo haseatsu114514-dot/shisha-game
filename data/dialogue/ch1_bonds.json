@@ -30,6 +30,7 @@
         },
         {
           "type": "choice",
+          "prompt": "帰り際について聞かれている",
           "id": "bond_q1_tsumugi",
           "romance_char": "tsumugi",
           "choices": [
@@ -143,6 +144,7 @@
         },
         {
           "type": "choice",
+          "prompt": "会いに来る理由について聞かれている",
           "id": "bond_q1_rio",
           "romance_char": "rio",
           "choices": [
@@ -272,7 +274,7 @@
           {
             "speaker": "",
             "face": "",
-            "text": "帰り道の分かれ道で、みんとが足を止めた。"
+            "text": "帰り道の分かれ道で、お姉さんが足を止めた。"
           }
         ],
         "ask_known": [
@@ -283,6 +285,7 @@
           },
           {
             "type": "choice",
+            "prompt": "次の約束について聞かれている",
             "id": "bond_q1_minto",
             "romance_char": "minto",
             "choices": [
@@ -303,15 +306,16 @@
           {
             "speaker": "hajime",
             "face": "normal",
-            "text": "（みんとは、返事を待ったまま隣にいる）"
+            "text": "（お姉さんは、返事を待ったまま隣にいる）"
           },
           {
             "type": "choice",
+            "prompt": "次の約束について聞かれている",
             "id": "bond_q1_minto",
             "romance_char": "minto",
             "choices": [
               {
-                "text": "「みんとと二人だと、ちょっと緊張する」",
+                "text": "「二人だと、ちょっと緊張する」",
                 "next": "close",
                 "romance": 1
               },
@@ -358,7 +362,7 @@
           {
             "speaker": "",
             "face": "",
-            "text": "小さく手を振って、みんとは駅の方へ歩いていった。何度も、振り返りながら。"
+            "text": "小さく手を振って、お姉さんは駅の方へ歩いていった。何度も、振り返りながら。"
           }
         ],
         "friend": [
@@ -391,7 +395,7 @@
           {
             "speaker": "",
             "face": "",
-            "text": "みんとは軽く手を振った。店で見る笑顔より、ずっと肩の力が抜けていた。"
+            "text": "お姉さんは軽く手を振った。店で見る笑顔より、ずっと肩の力が抜けていた。"
           }
         ]
       }
@@ -1192,6 +1196,7 @@
           },
           {
             "type": "choice",
+            "prompt": "素焼きのお礼について聞かれている",
             "id": "bond_q2_tsumugi",
             "romance_char": "tsumugi",
             "choices": [
@@ -1410,6 +1415,7 @@
           },
           {
             "type": "choice",
+            "prompt": "これからも会えるかについて聞かれている",
             "id": "bond_q2_minto",
             "romance_char": "minto",
             "choices": [
@@ -1655,6 +1661,7 @@
           },
           {
             "type": "choice",
+            "prompt": "仕事じゃない日について聞かれている",
             "id": "bond_q2_rio",
             "romance_char": "rio",
             "choices": [

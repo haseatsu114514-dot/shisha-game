@@ -112,7 +112,11 @@ try {
   assert.equal(layout.white, 'rgb(255, 255, 255)'); assert.equal(layout.line, '3px');
   assert.equal(layout.needle, 197, 'central wiper must reach the ring without extending beyond it');
   assert(Math.abs(layout.ring.width / (layout.ring.bottom-layout.ring.top) - 2) < .005, 'protractor arch must be a true circular semicircle');
-  assert(layout.optimal.bottom-layout.optimal.top > 14, 'rainbow target must be wider and conspicuous');
+  const rainbowHeight = layout.optimal.bottom - layout.optimal.top;
+  assert(rainbowHeight > 2 * parseFloat(layout.line), 'the rainbow remains visible around its white marker');
+  const platinumHeights = await page.locator('.thermo .thermo-platinum').evaluateAll(bands => bands.map(band => band.getBoundingClientRect().height));
+  assert.equal(platinumHeights.length, 2);
+  assert(platinumHeights.every(height => Math.abs(height - rainbowHeight) < .1), 'each platinum flank matches the rainbow height');
   assert.equal(await page.locator('.bench-condition').count(), 0, 'face badge is absent from the mockup');
   assert(!await page.locator('.pull-dial-labels').innerText().then(t=>/長く|強く|短く/.test(t)), 'side descriptions must only explain temperature');
   // CUI07: 吸うボタンは生成した金の面（九分割の border-image）。新しい配置（既定）は CSL18 ガラスと革の琥珀の鍵。
@@ -214,5 +218,5 @@ try {
   assert.equal(await page.locator('.bench-worker').getAttribute('data-draw'), null);
   assert.equal(await page.evaluate(() => cs.pull), null);
   assert.deepEqual(errors, []);
-  console.log(`PASS: mockup windows and button art, circular arch and central wiper, expanded rainbow and white line, gradual heat, input lock, bubbling lifecycle, up ${Math.round(upMs)}ms / down ${Math.round(downMs)}ms, care, reduced motion, mobile and scene exit`);
+  console.log(`PASS: mockup windows and button art, circular arch and central wiper, rainbow with equal platinum flanks and white line, gradual heat, input lock, bubbling lifecycle, up ${Math.round(upMs)}ms / down ${Math.round(downMs)}ms, care, reduced motion, mobile and scene exit`);
 } finally { await browser.close(); }
