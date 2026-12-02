@@ -1,0 +1,364 @@
+{
+  "comment": "#4640 第5章、恋人のヌール（ドバイに住む）からのテレビ電話。地元・橙須の家で休むと、休む場面の代わりに未読の一本を読む（chapters/ch5-noor-calls.js。一度きり・前の電話から NOOR_CALL_GAP 日おき）。恋人のときだけ。修羅場が未解決の間・東京・ドバイ・隣町にいる間は届かない。ドバイは日本より5時間遅い（日本の昼＝ドバイの朝、日本の夜＝ドバイの夕方）。ヌールは一人称「私」・「ハジメ」、はじめは「ヌールさん」と敬語。表情は normal / smile / surprise だけ。lover_noor_lv5 の「夜の線」・キス、第5章の出迎えの札（ch5_noor_lover_welcome / farewell）は使わない（読む順が保存しだいのため）。博士との勝負・大会・味覚には触れない。好感度・能力・お金は付けない（休んだ体力はコード側）。",
+  "dialogues": [
+    {
+      "dialogue_id": "ch5_noor_call_morning",
+      "comment": "昼に休むと届く（日本の昼＝ドバイの朝八時）。ツアーのデスクを開ける前の朝ごはん。時差の向き（はじめの一日が五時間先）を、からかいの一言で見せる。風の無い朝に板の跡が残る、はガイドの目（ch4_desert）。最後の呼ぶ声は父（ほとんどしゃべらない人なので、名前を呼ぶだけ）。",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_home.png"
+      },
+      "lines": [
+        {
+          "type": "sfx",
+          "id": "phone"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "昼、家で横になっていると、スマホが鳴った。ヌールさんからのテレビ電話だ。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "画面の中は、こちらよりずっと白っぽい、朝の光だった。"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "おはよう、ハジメ！ ……あ、そっちはもう、こんにちはだね"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "こんにちは、です。少し休んでたところです"
+        },
+        {
+          "speaker": "noor",
+          "face": "normal",
+          "text": "こっちは朝の八時。ツアーのデスクを開ける前"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "画面が揺れて、湯気の立つカップと、平たいパンが映った。"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "見て、朝ごはん。ハジメは、お昼ごはん食べた？"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "さっき食べました"
+        },
+        {
+          "speaker": "noor",
+          "face": "surprise",
+          "text": "ずるい。ハジメの一日、私より五時間も先に進んでる"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "そのぶん、俺のほうが先に眠くなります"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "じゃあ、眠くなる前に、今日の砂の話を聞いて"
+        },
+        {
+          "speaker": "noor",
+          "face": "normal",
+          "text": "今朝は風がなくて、昨日の板の跡がまだ残ってるの"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "お客さん、きっと喜ぶ。最初の一本だけ、跡の隣を滑らせてあげるんだ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "いい日になりそうですね"
+        },
+        {
+          "speaker": "noor",
+          "face": "normal",
+          "text": "ハジメの今日は？"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……まだ半分です。夜に、もうひと頑張りします"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "じゃあ、ハジメが夜に頑張るころ、私は砂の上だ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "画面の向こうで、低い声がヌールさんの名前を呼んだ。"
+        },
+        {
+          "speaker": "noor",
+          "face": "surprise",
+          "text": "あ、父だ。デスクを開けろって"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "行ってきます、ハジメ。……おやすみには、まだ早いね"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "通話が切れても、しばらくは、画面の朝の白さが目に残っていた。"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ch5_noor_call_dusk",
+      "comment": "夜に休むと届く（日本の夜＝ドバイの夕方）。カフェを開ける前、カフェの窓から見える砂丘の夕日を「ハジメの分」として見せる（朝のLIME「カフェの窓から、砂丘が見えるの」と同じ窓）。はじめの窓の夜と交換する。最後はカフェの夜の仕事（お盆）へ。",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_home.png"
+      },
+      "lines": [
+        {
+          "type": "sfx",
+          "id": "phone"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "夜、家で横になっていると、スマホが震えた。ヌールさんからのテレビ電話だ。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "出ると、画面いっぱいがオレンジ色だった。"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "見えてる？ 今、ちょうど沈むところ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "夕日ですか。……こっちは、もう真っ暗です"
+        },
+        {
+          "speaker": "noor",
+          "face": "normal",
+          "text": "知ってる。だから、かけたの。ハジメの分の夕日"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "カメラがゆっくり動いて、砂丘の背が映った。風の跡が、斜めの光に細く浮いている。"
+        },
+        {
+          "speaker": "noor",
+          "face": "normal",
+          "text": "カフェの窓から。店を開ける前に、いつもここで見てるの"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "毎日ですか"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "毎日。……前は一人で見てた。今日は、二人"
+        },
+        {
+          "speaker": "noor",
+          "face": "normal",
+          "text": "ねえ、ハジメの窓も見せて。交換"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "スマホを窓へ向けた。街灯と、向かいの家の明かりが二つ。"
+        },
+        {
+          "speaker": "noor",
+          "face": "surprise",
+          "text": "暗い！ ……でも、やさしい色の明かり"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "夕日と交換するには、地味すぎますね"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "ううん、好き。ハジメがいつも見てる夜でしょ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "画面の向こうで、カップを並べる音がし始めた。"
+        },
+        {
+          "speaker": "noor",
+          "face": "normal",
+          "text": "そろそろ、お盆の時間。……ハジメは、もう寝る？"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "もう少ししたら"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "じゃあ、先におやすみ。私は、これから夜"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "通話が切れると、部屋はまた、街灯の色だけになった。"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ch5_noor_call_father_cup",
+      "comment": "夜に休むと届く（二本目の夜の電話）。カフェを開ける前、ヌールがはじめの真似で父の一台を作る（炭は三つ・三角）。ほとんどしゃべらない父が、スマホの横にカップを一つ置く（ch4_noor_story_father_seat「私が黙ると、カップをもう一つ置いて待ってた」の回収）。はじめは味の感想を言わない。",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_home.png"
+      },
+      "lines": [
+        {
+          "type": "sfx",
+          "id": "phone"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "夜、家で横になると、ヌールさんからテレビ電話がかかってきた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "画面の奥に、見覚えのある店の中が映っている。カフェ・オアシスだ。"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "ハジメ、今いい？ 店を開ける前に、少しだけ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "はい。もう、お店ですか"
+        },
+        {
+          "speaker": "noor",
+          "face": "normal",
+          "text": "うん。スマホ、カウンターに立てとくね。手を空けたいから"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "画面が少し傾いて止まった。奥に、お父さんの席が映っている。"
+        },
+        {
+          "speaker": "noor",
+          "face": "normal",
+          "text": "父、もう座ってる。今日の一台、私が作るの"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "ヌールさんが？"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "ハジメの真似。……炭は三つ、三角でいいんだよね？"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "はい。置いたら、少し様子を見てください"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "しばらく、トングの音と、ヌールさんの小さな鼻歌だけが聞こえていた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "やがて画面の奥で、お父さんが一台を受け取った。"
+        },
+        {
+          "speaker": "noor",
+          "face": "normal",
+          "text": "どう、って聞いても、父は答えないの。いつも"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "お父さんは一口吸うと、黙って立ち上がった。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "戻ってきたお父さんは、スマホの横に、カップを一つ置いていった。"
+        },
+        {
+          "speaker": "noor",
+          "face": "surprise",
+          "text": "……あ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "どうしました？"
+        },
+        {
+          "speaker": "noor",
+          "face": "normal",
+          "text": "父ね、続きを聞きたい相手の前に、カップを置くの。昔から"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "これ、ハジメの分。……画面の向こうでも、数に入ってるみたい"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "……ありがとうございます、って伝えてください"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "自分で言って。父、ちゃんと聞いてるから"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……ありがとうございます。いただきます"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "画面の奥で、お父さんが、自分のカップを軽く上げた。"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "よし。じゃあ、店を開けてくる。おやすみ、ハジメ"
+        }
+      ]
+    }
+  ]
+}
