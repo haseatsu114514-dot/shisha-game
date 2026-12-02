@@ -58,6 +58,55 @@ await suite("save-load", async check => {
       !!document.body.dataset.screen && document.body.dataset.screen !== "title" && window.__remake?.state?.day === 1);
   }, { serviceWorkers: "block" });
 
+  await check("removed-deployment-chunk-offers-autosave-recovery", async page => {
+    const entry = new URL(baseURL);
+    let published = "aaaaaaa";
+    await page.route(url => url.origin === entry.origin && url.pathname === entry.pathname, async route => {
+      const response = await route.fetch();
+      const build = new URL(route.request().url()).searchParams.get("v") || "aaaaaaa";
+      const body = (await response.text()).replace('content="dev" data-built', `content="${build}" data-built`);
+      await route.fulfill({ response, body });
+    });
+    await page.route("**/build.json?*", route => route.fulfill({ json: { build: published } }));
+    const oldChunk = new URL("js-aaaaaaa/bundle/chunk-removed.js", entry);
+    await page.route(oldChunk.href, route => route.fulfill({ status: 404, body: "Previous deployment removed" }));
+    await page.reload();
+    await page.locator('[data-test="vt-title-new"]').click();
+    await page.waitForFunction(() => document.body.dataset.screen !== "title" && !!localStorage.getItem("suien_remake_save"));
+    const checkpoint = await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      Object.assign(core.state, { phase: "daily", day: 4, slot: 1, money: 21345 });
+      Object.assign(core.state.flags, { _morning_4: true, _c_station_registered: true, _errand_scout_done: true,
+        _delivery_adam_done: true, _delivery_minto_done: true, _tsumugi_contest_progress: true, _ev_first_practice: true });
+      core.save();
+      core.state.money = 1;
+      return { saved: localStorage.getItem(core.SAVE_KEY), timeOrigin: performance.timeOrigin };
+    });
+    published = "bbbbbbb";
+    const failure = page.waitForResponse(response => response.url() === oldChunk.href);
+    await page.evaluate(url => { void import(url); }, oldChunk.href);
+    assert.equal((await failure).status(), 404);
+
+    const recovery = page.locator("#module-recovery");
+    const retry = page.locator('[data-test="module-recovery-retry"]');
+    await retry.waitFor();
+    assert.match(await recovery.innerText(), /最後のオートセーブから再開/);
+    assert.deepEqual(await page.evaluate(() => ({ saved: localStorage.getItem("suien_remake_save"), timeOrigin: performance.timeOrigin })), checkpoint,
+      "The failed import preserves the checkpoint and waits for the player");
+
+    assert.equal(await retry.evaluate(node => document.activeElement === node), true);
+    await Promise.all([page.waitForURL(url => url.searchParams.get("v") === published), page.keyboard.press("Enter")]);
+    await page.waitForFunction(() => !document.querySelector("#boot") && window.__remake?.state?.day === 4);
+    assert.equal(await page.locator('meta[name="suien-build"]').getAttribute("content"), published);
+    assert.equal(await recovery.isVisible(), false);
+    assert.deepEqual(await page.evaluate(() => {
+      const { day, slot, money } = window.__remake.state;
+      return { day, slot, money };
+    }), { day: 4, slot: 1, money: 21345 });
+  }, { pageEntry: new URL("?look=vertical", baseURL).href, pageReadySelector: '[data-test="vt-title-new"]',
+    serviceWorkers: "block", viewport: { width: 390, height: 844 },
+    ignoreFailedResource: failure => /^404 .*\/js-aaaaaaa\/bundle\/chunk-removed\.js$/.test(failure) });
+
   await check("title-sees-autosave-from-another-tab", async page => {
     const resume = page.locator('[data-test="title-continue"]');
     const load = page.locator('[data-test="title-load"]');
