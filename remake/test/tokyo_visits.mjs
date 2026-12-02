@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { newState, setState, saveToSlot, loadFromSlot, load, SAVE_KEY, SCHEMA } from "../js/core/state.js";
 import { advanceToChapterThree, departChapterThree, CH3_INTRO_SCENES, completeChapterThreeScene, chapterThreeFreeTime,
   completeChapterThreeFreeTime } from "../js/chapters/ch3-progress.js";
-import { proposeTokyoVisit, bookTokyoVisit, syncTokyoVisits, characterRegion, playerRegion,
+import { proposeTokyoVisit, bookTokyoVisit, tokyoVisitDates, markTokyoVisitDate, syncTokyoVisits, characterRegion, playerRegion,
   completeTokyoVisitAction, visitContacts, dueTokyoVisit } from "../js/core/tokyo-visits.js";
 import { completeChapterThreeAftermathScene, beginChapterThreeAftermath, CH3_AFTERMATH_SCENES } from "../js/chapters/ch3-aftermath-progress.js";
 import { tokyoTime, TOKYO_FREE_TIMES_V3, TOKYO_EVE_WINDOW } from "../js/core/tokyo-clock.js";
@@ -189,6 +189,23 @@ console.log("PASS: malformed travel records are discarded without changing the v
     return value;
   };
   const ids = proposal => proposal && [proposal.meetup.id, proposal.date.id];
+  {
+    const early = tokyo(2), start = early.flags._ch3_intro.startDay;
+    const eve = tokyoVisitDates(early, definitions, "tsumugi").find(option => option.date.id === TOKYO_EVE_WINDOW);
+    assert.equal(eve.consultDay, start + 9);
+    assert.equal(markTokyoVisitDate(early, definitions, "ageha", TOKYO_EVE_WINDOW), false);
+    assert(markTokyoVisitDate(early, definitions, "tsumugi", TOKYO_EVE_WINDOW));
+    assert.equal(early.tokyoVisits.plans.length, 0);
+    setState(early); assert(saveToSlot(SAVE_KEY));
+    const reloaded = loadFromSlot(SAVE_KEY);
+    assert.deepEqual(reloaded.tokyoVisits.wish, { characterId: "tsumugi", dateId: TOKYO_EVE_WINDOW });
+    reloaded.day = eve.consultDay;
+    const trip = proposeTokyoVisit(reloaded, definitions, "tsumugi");
+    assert.equal(trip.date.id, TOKYO_EVE_WINDOW);
+    assert(bookTokyoVisit(reloaded, definitions, trip));
+    assert.equal(reloaded.tokyoVisits.wish, undefined);
+    assert.equal(tokyoVisitDates(tokyo(11), definitions, "tsumugi").length, 0);
+  }
   assert.deepEqual(ids(proposeTokyoVisit(tokyo(10), definitions, "tsumugi")), ["d12-noon", "d13-night"], "10日目の相談は前夜の散歩になる");
   assert.deepEqual(ids(proposeTokyoVisit(tokyo(10, 1), definitions, "tsumugi")), ["d12-noon", "d13-night"]);
   assert.deepEqual(ids(proposeTokyoVisit(tokyo(9), definitions, "tsumugi")), ["d11-night", "d12-noon"], "滞在が前夜にかからない訪問は今までどおり");

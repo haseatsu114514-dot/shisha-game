@@ -14,6 +14,8 @@
 import { imgFileUrl } from "../../core/img-file.js";
 import { el } from "../../core/util.js";
 import { mirrorCraftRankMeter } from "../../craft/rank-hud.js";
+import { sessionAtBench } from "../../craft/session.js";
+import { bowlAromaBonus } from "../../craft/temperature-records.js";
 import { relayTap, relayPress, mirrorBackground, cssUrl, liveBackground, textOf } from "./frame.js";
 import { createThermo } from "./craft/thermo.js";
 import { createSpotlight, readGuide, tutorialSteps } from "./craft/tutorial.js";
@@ -46,7 +48,7 @@ import { timerView } from "./craft/timer.js";
  *   tutorial     … 説明のスポットライトの段（無くてよい。書き方は craft/tutorial.js の冒頭）。
  *                  例: tutorial: (guide) => [{ target: "pic", say: "…" }, { target: "cards", say: "…" }, { target: "ok", say: "…" }]
  */
-const VIEWS = [waterView, mixView, packView, holesView, heatView, timerView, dodgeView, pullView, careView];
+const VIEWS = [waterView, mixView, packView, holesView, heatView, timerView, dodgeView, pullView, careView, { ...pullView, step: "care", intro: false }];
 
 const IMG = imgFileUrl("");
 const SUMI_FACE = `${IMG}ui/face_icons/new/face_sumi.webp`;
@@ -317,6 +319,10 @@ export function createCraftScene(frame) {
     }
     const summary = [...card.querySelectorAll(".rc-summary p")].map(textOf).filter(Boolean);
     const lines = summary.length ? summary : [...card.querySelectorAll(".rc-lines li")].map(textOf).filter(Boolean).slice(0, 3);
+    if (viewDef?.id === "pull" || viewDef?.id === "care") {
+      const cs = sessionAtBench(bench), aroma = cs && bowlAromaBonus(cs);
+      if (aroma >= .05) lines.push(`${cs.equip.bowl === "silicone_bowl" ? "低めで葉の香りが開いた" : "最初の調整まで香りが残った"} · 香り +${Number(aroma.toFixed(1))}`);
+    }
     const mark = card.querySelector(".rc-evaluation");
     const sig = JSON.stringify([textOf(card.querySelector(".rc-title")), textOf(mark), lines, textOf(button), button.disabled]);
     result.hidden = false;

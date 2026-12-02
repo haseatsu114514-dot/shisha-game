@@ -15,7 +15,9 @@ import { state } from "../../core/state.js";
 import { showScreen, clearScreen } from "../../core/ui.js";
 import { buildVersioned } from "../../core/asset-version.js";
 
-const STAGE_DIR = new URL("../../../previews/portrait-stage/", import.meta.url);
+import { imgFileUrl } from "../../core/img-file.js";
+
+const STAGE_DIR = new URL("../previews/portrait-stage/", imgFileUrl(""));
 const SHEETS = ["style.css", "floor.css"];
 let cssText = null; // 置き換え済みの見た目（一度だけ読む）
 
@@ -109,7 +111,7 @@ export async function runVerticalFloor({
         finish({ ...result, rep: scene.rep, repGain: scene.repGain });
       },
     };
-    const kit = { icon, esc, plain, ICONS, paginateForBox, REMAKE_IMG: new URL("../../../img/", import.meta.url).href };
+    const kit = { icon, esc, plain, ICONS, paginateForBox, REMAKE_IMG: imgFileUrl("") };
     const fit = () => {
       const w = innerWidth, h = innerHeight, fu = Math.min(w / 39, h / 66);
       host.style.setProperty("--fu", `${fu}px`);

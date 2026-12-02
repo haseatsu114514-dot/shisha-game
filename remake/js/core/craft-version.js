@@ -1,6 +1,5 @@
-// #3795（2026-11-19）: チュートリアル・日常・後章の作業台は桜井版に統一。
-// 第1章大会の既存の切替（CRN16/SKR04）と、独立した比較プレビューだけ旧版を保持する。
-// 一台の開始時に cs.craftVersion へ写し、途中の設定変更では変えない。
+// 本編の作業台は全章共通。比較プレビューと第1章の審査方式は既存の設定を読む。
+export const GAME_CRAFT_VERSION = "sakurai";
 export const CRAFT_VERSIONS = Object.freeze([
   { id: "renewal", label: "リニューアル" },
   { id: "sakurai", label: "桜井版" },
@@ -19,10 +18,5 @@ export function craftVersionFrom(config, search = typeof location !== "undefined
   return known(fromUrl) ? fromUrl : normalizeCraftVersion(config?.craftVersion);
 }
 
-/** #3795: 制作は桜井版に統一。第1章大会だけ既存の設定・試合記録による選択を保つ。 */
-export function craftVersionForSession(mode, chapter, config, search) {
-  return mode === "tournament" && chapter === 1 ? craftVersionFrom(config, search) : "sakurai";
-}
-
-/** 版のない部品は従来のリニューアル扱い。本編の旧SAVEは openBench で第1章大会以外を桜井版に揃える。 */
+/** 版のない部品は従来のリニューアル扱い。本編の旧SAVEは openBench で全章を桜井版に揃える。 */
 export const renewalCraft = (cs) => cs?.craftVersion !== "sakurai";

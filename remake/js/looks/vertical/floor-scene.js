@@ -73,10 +73,6 @@ const VENUE_VIEW = {
 const GUEST_NAME = { tonari: { elder: "常連の方" } };
 // 店内の絵: tonari はドット背景（#4484）と同じ描き手の、この画面用の正方形の絵（remake/img/ui/tonari-floor/vertical-room-tonari-*.webp・#4639）。
 //   mukai・ドバイは、試作で作った絵（previews/portrait-stage/img/floor-*.webp）。ドット背景の描き直しの時に替える（#4639 U3）
-const ROOM_ART = {
-  tonari: (time) => new URL(`../../../img/ui/tonari-floor/vertical-room-tonari-${time}.webp`, import.meta.url).href,
-};
-const roomUrl = (art, time) => ROOM_ART[art]?.(time) || new URL(`../../../previews/portrait-stage/img/floor-${art}-${time}.webp`, import.meta.url).href;
 // 営業の種類（1台表示のつまみ・?shift= で選ぶ）
 export const FLOOR_SHIFTS = {
   usual: { name: "いつもの昼", opts: { level: 1, kind: "usual", visitor: true } },
@@ -201,8 +197,11 @@ export class FloorScene {
     this.rules = this.venue.rules;
     this.view = VENUE_VIEW[this.venue.id];
     this.seats = this.view.seats;
-    this.roomDay = roomUrl(this.view.art, "day");
-    this.roomNight = roomUrl(this.view.art, "night");
+    const roomUrl = (time) => new URL(this.venue.id === "tonari"
+      ? `ui/tonari-floor/vertical-room-tonari-${time}.webp`
+      : `../previews/portrait-stage/img/floor-${this.view.art}-${time}.webp`, this.kit.REMAKE_IMG).href;
+    this.roomDay = roomUrl("day");
+    this.roomNight = roomUrl("night");
   }
 
   /** 営業を一つ作る（客の並びは開くたびに変わる。一覧では同じ並び）。 */

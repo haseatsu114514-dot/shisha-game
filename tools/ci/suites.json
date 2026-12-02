@@ -1390,7 +1390,8 @@
       "kind": "quick",
       "run": [
         "node --experimental-vm-modules remake/test/affinity_stages.mjs",
-        "node --experimental-vm-modules --test remake/test/lime_affinity_scale.mjs remake/test/lime_reply_once.mjs"
+        "node --experimental-vm-modules --test remake/test/lime_affinity_scale.mjs remake/test/lime_reply_once.mjs",
+        "node --experimental-vm-modules remake/test/affinity_notice_b.mjs"
       ]
     },
     {

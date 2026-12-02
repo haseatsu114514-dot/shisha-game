@@ -356,6 +356,19 @@
 #stage[data-portrait-scene] .bench .bench-panel > * { flex-shrink: 0; max-width: 100%; }
 #stage[data-portrait-scene] .bench .opt-grid { position: static; width: 100%; grid-template-columns: repeat(2,minmax(0,1fr)); }
 #stage[data-portrait-scene] .bench .opt-grid .opt { min-width: 0; min-height: 76px; white-space: normal; }
+#stage[data-portrait-scene="equipment"] .opt:has(.vt-gear-tip) > small:not(.vt-gear-tip),
+#stage[data-portrait-scene="equipment"] .bench-panel:has(.vt-gear-compare) > .equipment-compare { display: none !important; }
+#stage[data-portrait-scene="equipment"] .opt > .vt-gear-tip { display: block !important; grid-column: 1 / -1; white-space: normal; color: var(--text); line-height: 1.4; }
+.vt-gear-compare { padding: 10px 16px; border: 1px solid #94764f; border-radius: 12px; background: #211728; color: #fff4e6; font-size: 22px; line-height: 1.4; }
+.vt-gear-compare summary { padding: 5px 0; color: #ffdc99; cursor: pointer; font-weight: 700; }
+.vt-gear-compare p, .vt-gear-compare ul { margin: .5em 0; }
+.vt-gear-compare p { font-size: 20px; color: #e1d3e4; }
+.vt-gear-compare ul { list-style: none; padding: 0; }
+.vt-gear-compare li { padding: .4em 0; border-top: 1px solid #705b70; }
+.vt-gear-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .15em .55em; margin-top: .2em; font-size: 20px; font-variant-numeric: tabular-nums; }
+.vtc-maker-picker { display: flex; align-items: center; gap: .55em; margin-bottom: .25em; color: var(--gold); font-size: calc(1.45 * var(--u)); }
+.vtc-maker-picker select { flex: 1; min-width: 0; min-height: 2.4em; padding: .2em .55em; border: 1px solid var(--panel-edge); border-radius: .5em; background: var(--ink-2); color: var(--text); font: inherit; }
+.vtc .vtc-leaf[hidden] { display: none !important; }
 /* 横長の作業台は左側を観客に空ける。縦長では説明が操作欄の中央に収まる。 */
 html body #viewport #stage[data-portrait-scene] #screen .bench .bench-guide[open] .bench-guide-tip {
   position: fixed !important; inset: 24px 24px !important; margin: auto !important;
@@ -393,27 +406,6 @@ html body #viewport #stage[data-portrait-scene="steam"] #screen .bench .bench-wo
   #stage[data-portrait-scene] .bench .opt-grid { display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
   #stage[data-portrait-scene] .bench .bench-progress { flex: 1 1 auto !important; }
   #stage[data-portrait-scene] .bench .bench-mode small { display: none !important; }
-}
-/* なるとの一台勝負のアルミ選択。はじめとスミさんの一言を左に寄せ、右に台を収める。 */
-@layer portrait-bench {
-  #stage[data-portrait-scene="equipment"] .bench:has(.naru-match-foil) {
-    grid-template-rows: auto clamp(264px, 26%, 346px) minmax(0,1fr) !important;
-  }
-}
-#stage[data-portrait-scene="equipment"] .bench:has(.naru-match-foil) .bench-worker-stage {
-  position: absolute; inset: 0; width: auto; height: auto;
-  transform: none; mask-image: none;
-}
-#stage[data-portrait-scene="equipment"] .bench:has(.naru-match-foil) .worker-actor {
-  inset: -12px auto auto -110px; height: 590px;
-  mask-image: linear-gradient(#000 40%, transparent 64%);
-}
-#stage[data-portrait-scene="equipment"] .bench:has(.naru-match-foil) .worker-equipment {
-  inset: auto auto 14px 75%; translate: -50% 0;
-  scale: .9; transform-origin: center bottom;
-}
-#stage[data-portrait-scene="equipment"] .bench:has(.naru-match-foil) .worker-appearance {
-  inset: 14px auto auto 45%; width: 16%;
 }
 #stage[data-portrait-scene="club"] :is(.sub-menu,.sub-panel) { max-width: 100%; width: 100%; max-height: 100%; overflow-y: auto; }
 #stage[data-portrait-scene="dj"] .dj-frame { width: 100%; height: 100%; inset: 0; }

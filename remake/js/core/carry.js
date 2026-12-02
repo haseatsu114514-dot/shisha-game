@@ -135,6 +135,7 @@ export const FLAG_EXACT_RULES = [
   ["_bond_after", "person"], // ♥5の締めくくりの後の会話の既読と、短い汎用の巡回（core/bond-after.js・#3693）
   ["_c_station_registered", "unlock"],
   ["_cafe_idea_wait", "pending"],
+  ["_tried_mix_notes", "progression"],
   ["_cafe_introduced", "progression"],
   ["_ch1_cleared", "progression"],
   ["_ch1_day2_shift_done", "progression"],
@@ -199,6 +200,7 @@ export const FLAG_EXACT_RULES = [
   ["_ch2_read_ch2_kumicho_third", "person"],
   ["_ch2_read_ch2_lingering_smell", "progression"], // スミさんの飯の接客回（baito_ch2_staff_meal）の条件
   ["_ch2_read_ch2_morning_notes", "progression"], // 朝のメモ（DAY7朝）。採点表（ch2_phone_score_sheet）の「吸って確かめない」の条件（VOL17）
+  ["_ch2_read_ch2_naru_confrontation", "person"], // 決裂の場面を読んだか。第3章の報告で、はじめが鞄を見ていた一言を出すか（STK87）
   ["_ch2_read_ch2_naru_lunch", "person"], // 試煙会（remake_ch2_ageha_tasting）で、前日の昼に聞いた苺の依頼を受けるか（#3922）
   ["_ch2_read_ch2_naru_warm", "person"],
   ["_ch2_read_ch2_naru_window", "person"], // 前夜の振り返りで、休みの店の前に送ったLIMEの返事を待つか（#2720）

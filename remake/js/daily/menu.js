@@ -448,13 +448,14 @@ function itemsTab(openRecipe) {
         gear.length ? card("遊びの道具", [
           el("div.dm-chips", { dataset: { test: "menu-hobby-gear" } }, gear.map((g) => el("span.dm-chip", [g.short, el("small", { text: g.effect })]))),
         ]) : null,
-        card("レシピ帳", [
-          el("div.dm-chips", recipes.length ? recipes.map((r) => el("button.dm-chip.recipe", {
+        recipes.length ? card("レシピ帳", [
+          el("div.dm-chips", recipes.map((r) => el("button.dm-chip.recipe", {
             type: "button", text: r.name, dataset: { recipe: r.id, test: `recipe-${r.id}` }, onclick: () => { SE.click(); openRecipe(r.id); },
-          })) : [el("span.dm-empty", { text: "まだ白紙" })]),
-          later.length ? el("div.dm-later", [el("span.dm-strong", { text: "試したい配合" }),
-            el("div.dm-chips", later.map((r) => el("span.dm-chip", { text: comboName(r, DB.flavors) })))]) : null,
-        ], "menu-recipes"),
+          }))),
+        ], "menu-recipes") : null,
+        later.length ? card("試したい配合", [
+          el("div.dm-chips", later.map(r => el("span.dm-chip", { text: comboName(r, DB.flavors) }))),
+        ]) : null,
         card("記念品", [
           el("div.dm-keepsakes", keepsakes.length ? keepsakes.map((id) => {
             const item = KEEPSAKES[id];

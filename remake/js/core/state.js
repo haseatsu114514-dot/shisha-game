@@ -877,6 +877,9 @@ export const emptyTokyoVisits = () => ({ version: 1, plans: [], offers: {}, clos
 function restoreTokyoVisits(raw) {
   if (!raw || raw.version !== 1 || !Array.isArray(raw.plans)) return emptyTokyoVisits();
   const restored = emptyTokyoVisits();
+  if (typeof raw.wish?.characterId === "string" && /^d(?:[1-9]|1[0-3])-(?:noon|night)$/.test(raw.wish.dateId)) {
+    restored.wish = { characterId: raw.wish.characterId, dateId: raw.wish.dateId };
+  }
   const seenIds = new Set();
   restored.closedSlots = [...new Set((Array.isArray(raw.closedSlots) ? raw.closedSlots : [])
     .filter(id => /^d\d+-(noon|night)$/.test(id)))];

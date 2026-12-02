@@ -244,6 +244,7 @@ async function readLime(sender) {
   state.flags._lime_tut = 1; // 自分で開けたなら案内はいらない
   const before = state.pendingInvite;
   const wasWaiting = !!before?.awaitingLimeClose;
+  const visitCount = state.tokyoVisits?.plans.length;
   let interrupted = false;
   let shortcutUsed = false;
   // 章が足す入口の行（第3章の東京の「地元との連絡」など）。使ったら地図を描き直す。
@@ -269,7 +270,7 @@ async function readLime(sender) {
   save();
   // 後の時間帯の約束もデータは維持する。常設バナーは出さない。
   if (!interrupted && state.pendingInvite && state.pendingInvite !== before) interruptMap("__lime__");
-  else if (!interrupted && shortcutUsed) interruptMap("__lime__");
+  else if (!interrupted && (shortcutUsed || visitCount !== state.tokyoVisits?.plans.length)) interruptMap("__lime__");
 }
 
 async function confirmLimeReminder(destination, { spendsAction = true, slotsUsed = 1 } = {}) {

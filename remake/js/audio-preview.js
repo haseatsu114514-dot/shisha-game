@@ -32,7 +32,7 @@ export const AUDIO_PREVIEW_ROWS = [
     now: () => SE.get(), before: null },
   { name: "朝の小鳥", where: "寝て朝になった時（晴れの日だけ）", src: "isaiah658「Ambient Bird Sounds」",
     now: () => SE.birds(), before: null },
-  { name: "ページ", where: "レシピ帳に書き加えた・配合や話のメモをした通知", src: "Kenney「RPG Audio」（TRPGのページめくりと同じ録音・押すたびに交互）",
+  { name: "ページ", where: "試したい配合や、聞いた話をメモした通知", src: "Kenney「RPG Audio」（TRPGのページめくりと同じ録音・押すたびに交互）",
     now: () => SE.page(), before: null },
   { name: "結果発表の拍手とファンファーレ", where: "第2〜4章の大会の最終結果（1位の時。2位以下は拍手だけ。第1章は前からこの組み合わせ）", src: "拍手は上と同じ録音、ファンファーレは今までの合成音",
     now: () => { SE.crowd(2.4); SE.fanfare(); }, before: null },

@@ -147,7 +147,7 @@ export async function showStandings(round, mine, cs = null, attempt = null, carr
       ]),
       judgePanel(table, attempt?.rulesVersion >= 2 ? [] : ["sensu"], sakurai?.extra),
     ]),
-    el("div.sd-status.ts-vote-late", [el("span", { text: "ここまでの制作" }), el(`b.craft-evaluation.${review.tone}`, { text: review.mark }), el("span", { text: round === 3 ? "次は2回目の調整" : round === 2 ? "次は1回目の調整" : "次は吸い出し・提供" })]),
+    el("div.sd-status.ts-vote-late", [el("span", { text: "ここまでの制作" }), el(`b.craft-evaluation.${review.tone}`, { text: review.mark }), el("span", { text: round === 3 ? "次は2回目の調整" : round === 2 ? "次は1回目の調整" : "準備工程の得票" })]),
     recognition?.summary ? el("p.sd-recognition.ts-vote-late", { text: recognition.summary, dataset: { test: "standings-recognition" } }) : null,
     el("div.sd-feed", [el("b.sd-feed-tag", { text: "速報" }), el("div.sd-feed-lines.ts-vote-late", (sakurai ? sakurai.feed : feed).map((t) => el("div", { text: t }))), next]),
   ]);

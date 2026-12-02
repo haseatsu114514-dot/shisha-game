@@ -53,7 +53,6 @@ async function fixture() {
     ["/remake/js/craft/flavor-guide.js", { equipmentUse: () => ({ use: "fixture" }), equipmentGuide: () => new Element("section") }],
     // 機材の札に出す絵と、アルミの有無の図（PHN）。絵そのものは対象外なので空の部品を返す
     ["/remake/js/daily/shop.js", { equipmentProductArt: () => new Element("span") }],
-    ["/remake/js/craft/choice-marks.js", { foilMark: () => new Element("span") }],
     ["/remake/js/craft/session.js", { stepPanel: () => (panel = new Element("section")), waitBenchReady: async () => {}, refreshBench() {}, explainStepOnce: async () => true }],
   ]);
   // Fail on unexpected dependency calls; unused gameplay/rendering is not simulated.
@@ -184,13 +183,8 @@ await check("catalog failure preserves state; manual and auto setup never reques
   for (const auto of [false, true]) for (const mode of ["practice", "tournament", "rehearsal", "tutorial"]) {
     f.auto(auto);
     const cs = { mode, equip: { ...f.core.state.equip } };
-    const pending = f.steps.stepSetup(cs);
-    if (!auto && mode !== "tutorial") {
-      await flush();
-      f.control("opt-false").click();
-    }
-    await pending;
-    if (mode !== "tutorial") assert.equal(cs.foilOptIn, false);
+    await f.steps.stepSetup(cs);
+    assert.equal(cs.foilOptIn, true);
     assert.equal(f.requests.length, requests);
     assert.deepEqual(copy(f.core.state), before);
     assert.equal(f.notices.length, 0);
@@ -226,7 +220,6 @@ await check("Owned Lotos remains selectable; a missing compatible set borrows st
   const before = copy(f.core.state);
   const fallback = { mode: "practice", equip: { ...before.equip } };
   pending = f.steps.stepSetup(fallback); await flush();
-  f.control("opt-true").click();
   await pending;
   assert.equal(fallback.equip.bowl, "silicone_bowl");
   assert.equal(fallback.equip.hms, "lotos_hagal");
@@ -266,11 +259,6 @@ await check("#2500 one-set preview follows bowl, HMD, foil and coal without comm
   assert.match(previewRows(f)["適温の合わせやすさ"], /×1\.19/); // 1.10 * 1.04 * 1.04
   assert.equal(previewRows(f)["熱の安定"], "仕上がり補正 +4");
   f.control("opt-lotos_plus").click(); await flush();
-  assert.match(previewRows(f)["アルミの工程"], /^なし/);
-  f.control("opt-true").handlers.focus();
-  assert.match(previewRows(f)["アルミの工程"], /^あり/);
-  assert.equal(cs.foilOptIn, undefined);
-  f.control("opt-true").click(); await flush();
   assert.match(previewRows(f)["アルミの工程"], /^あり/);
   f.control("opt-cube_charcoal").handlers.pointerenter();
   assert.match(previewRows(f)["炭3個の加熱"], /×1\.13/);

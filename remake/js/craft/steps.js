@@ -4,14 +4,14 @@ import { el, sleep, clamp } from "../core/util.js";
 import { DB } from "../core/data.js";
 import { toast, modal } from "../core/ui.js";
 import { STARTER_EQUIPMENT, state } from "../core/state.js";
-import { step, earnStat, earnRecipeDiscovery } from "../core/stats.js";
+import { step, earnRecipeDiscovery } from "../core/stats.js";
 import { growthFeature, growthLesson, densePackAvailable, settleGrowthPhase, LESSON_TUNING } from "../core/growth-effects.js";
 import { growthEnabled } from "../core/growth-mode.js";
 import { rememberGrowthMix, growthRecallOptions } from "../core/growth-memory.js";
 import { effectVisible, effectBadge } from "./effect-visual.js";
 import { canSeeMixHint, canSeeGoldenShort } from "../core/stat-step-tables.js";
 import { craftStageEnabled } from "./stage-layout.js";
-import { packingMark, coalLayoutMark, foilMark, coalMixMark } from "./choice-marks.js";
+import { packingMark, coalLayoutMark, coalMixMark } from "./choice-marks.js";
 import { SE } from "../core/audio.js";
 import { stepPanel, refreshBench, reactAudience, waitBenchReady, dockBenchLeaf, setBenchLeafVisible, benchRoot, explainStepOnce, preparationGauge } from "./session.js";
 import { flavorMixLife, LEAF_DAMAGE } from "./flavor-life.js";
@@ -20,11 +20,11 @@ import { mixBowlPreview, packingBowlPreview } from "./art.js";
 import { mixTaste } from "./mix-taste.js";
 import { flavorStock, addFlavorStock, ownedFlavorIds, flavorPackageArt, equipmentProductArt, SHOP_FLAVORS } from "../daily/shop.js";
 import { runSteamTimer } from "./timer.js";
-import { cafeNoted } from "../daily/cafe-ideas.js";
+import { cafeNoted, triedNotedMix, markNotedMixTried } from "../daily/cafe-ideas.js";
 import { availableCoalLayouts, coalCount, coalTypes, COAL_UNLOCK, applyCoalTraining } from "./coals.js";
 import { flavorFamilyGrams, configEffectLabel } from "./score.js";
 import { renewalCraft } from "../core/craft-version.js";
-import { FOIL_FREE_HMS, usesFoil } from "./holes_logic.js";
+import { usesFoil } from "./holes_logic.js";
 import { mixPercents } from "./mix-ratio.js";
 import { makerMixProfile } from "./temperature-model.js";
 import { flavorFeatureCard, flavorTags, mixForecastCard, equipmentUse, equipmentGuide } from "./flavor-guide.js";
@@ -126,6 +126,7 @@ export const isSuyakiBowl = (bowlId) => {
 };
 
 export async function stepSetup(cs) {
+  cs.foilOptIn = true; // 通し制作はチュートリアル・大会と同じアルミ張りと穴あけを行う。
   const trained = applyCoalTraining(cs, state.flags);
   await waitBenchReady(cs, "setup");
   const keepEquipped = trained ? [] : ["charcoal"];
@@ -173,23 +174,10 @@ export async function stepSetup(cs) {
         };
       }), { onPreview: id => preview.replaceChildren(equipmentPreview({ ...cs, equip: { ...cs.equip, [type]: id } }, { candidate: true })) });
     }
-    // ロートスを選んだら、アルミを付けるか選べる（既定はアルミなし／#1107 B2）。
-    if (type === "hms" && FOIL_FREE_HMS.includes(cs.equip.hms) && cs.mode !== "tutorial" && cs.mode !== "drill") await chooseFoilOption(cs);
   }
   // 互換機材がなかった枠の代替は、この制作の中だけで使う。
   state.equip = { ...cs.equip, ...Object.fromEntries(keepEquipped.map(type => [type, state.equip[type]])) };
   refreshBench();
-}
-
-/** ロートスHMDで、アルミを付けて作るか選ぶ。既定はアルミなし（穴あけを飛ばす）。 */
-async function chooseFoilOption(cs) {
-  const panel = stepPanel("setup", "機材 アルミ", lessonHint(cs, "setup", "ロートスはアルミなしで使える。アルミを足すと穴あけの工程が増える"));
-  const preview = el(cs.practiceOrder === "naru_match" ? "div.naru-match-foil" : "div", [equipmentPreview(cs)]);
-  panel.append(preview);
-  cs.foilOptIn = await choose(panel, [
-    { value: false, mark: foilMark(false), label: "アルミなしで作る", desc: "ロートスに直接のせる。穴あけはしない", auto: !cs.foilOptIn },
-    { value: true, mark: foilMark(true), label: "アルミを付けて作る", desc: "アルミを張って穴を開ける。熱の入り方を自分で決める", auto: !!cs.foilOptIn },
-  ], { onPreview: foilOptIn => preview.replaceChildren(equipmentPreview({ ...cs, foilOptIn }, { candidate: true })) });
 }
 
 // ---------------------------------------------------------------- ミックス
@@ -240,7 +228,7 @@ export function evaluateMix(cs) {
   let score = [0, 84, 84, 80, 70][Math.min(4, ids.length)] - (ids.length > 4 ? 8 : 0);
   const key = [...new Set(ids.map(familyKeyOf))].sort().join("+");
   const recipe = DB.recipes.find((r) => r.flavors.slice().sort().join("+") === key) || null;
-  if (recipe) { score += 14; notes.push(`レシピ「${recipe.name}」の組み合わせ`); }
+  if (recipe) { score += 14; notes.push("香りの相性がいい"); }
   const cardamom = flavorFamilyGrams(mix, "cardamom");
   const bridge = growthLesson(state, "M-W6") && cardamom > 0 && cardamom / total <= .2;
   for (const ng of DB.ngMixes) {
@@ -432,7 +420,7 @@ export async function stepMix(cs) {
     temperaturePreview.title = `${expressive ? "緑はおいしく作れる範囲。低めと高めで香りが変わる。" : "緑は適温の目安。中央はこの配合で合わせやすい温度。"} 装備×メーカー適温幅 ×${m.totalWidthScale.toFixed(2)}（${synergyText}）`;
     regLine.textContent = reg ? `${info.regOk ? "✓" : "✗"} ${reg.label}` : "";
     regLine.classList.toggle("ok", info.regOk);
-    recipeLine.textContent = info.recipe ? `📖 ${info.recipe.name}` : "";
+    recipeLine.textContent = info.recipe && state.recipes?.[info.recipe.id] ? `📖 ${info.recipe.name}` : "";
     okBtn.disabled = !(total >= 12 && total <= cap && info.regOk && (!singleStyle || !cs.singleStyle || Object.values(cs.mix).filter(g=>g>0).length===1));
     if(singleStyle)singleStyle.setAttribute("aria-pressed",String(!!cs.singleStyle));
     // フレーバーの持ち（#1081 E02）: 配合で決まる傷みにくさ（flavorMixLife）を一言で。基準1.0との比較だけで、新しい閾値は作らない。
@@ -498,7 +486,7 @@ export async function stepMix(cs) {
   const availableFamilies = new Set(ids.map(familyKeyOf));
   const canMake = (r) => r.flavors.every(f => availableFamilies.has(f));
   const hint = cs.mode !== "tutorial"
-    ? DB.recipes.find((r) => canMake(r) && !state.recipes?.[r.id] && cafeNoted(state, r))
+    ? DB.recipes.find((r) => canMake(r) && !triedNotedMix(state, r) && cafeNoted(state, r))
       || (insightful ? DB.recipes.find((r) => canMake(r) && (state.flags[`_note_${r.hint_note}`] || r.id === "sumi_basic")) : null)
     : null;
   const recall = cs.mode !== "tutorial" ? growthRecallOptions(state, DB.recipes, DB.flavorById, ids) : [];
@@ -604,19 +592,13 @@ export async function stepMix(cs) {
   refreshBench();
   if (cs.mode !== "tutorial") rememberGrowthMix(state, cs.mix);
   reactAudience(cs, cs.mixInfo.score >= 65 ? "good" : "bad", { force: true });
-  // レシピ帳への登録（新発見のときだけ）
   const r = cs.mixInfo.recipe;
-  const discovered = r && !state.recipes[r.id];
-  if (discovered) {
-    state.recipes[r.id] = { day: state.day };
-    toast(`📖 レシピ帳に書き加えた「${r.name}」`, { kind: "good", se: "page" });
-    if (cs.mode !== "tournament") earnStat("sense", 1);
-  }
-  if (r && !["tutorial", "tournament", "home"].includes(cs.mode)) {
-    earnRecipeDiscovery(r.id, { discovered, golden: cs.mixInfo.golden === "hit" });
+  markNotedMixTried(state, r);
+  if (cs.mixInfo.golden === "hit" && !["tutorial", "tournament", "home"].includes(cs.mode)) {
+    earnRecipeDiscovery(r.id, { golden: true });
   }
   // 黄金比（#627）: 配合中は出さず、確定したあとだけ知らせる（＋−を押すだけで答えが探せないように）
-  if (cs.mixInfo.golden === "hit") toast(`✨ 黄金比！ ${r.name}は ${goldenLabel(r)}`, { kind: "good", se: "twinkle" });
+  if (cs.mixInfo.golden === "hit") toast(`✨ 黄金比！ ${goldenLabel(r)}`, { kind: "good", se: "twinkle" });
   else if (cs.mixInfo.golden === "near") {
     const short = (canSeeGoldenShort(step("insight")) || growthFeature(state, "golden")) && cs.mixInfo.goldenShort;
     toast(short ? `黄金比まで、あと少し。もう少し${leafName(short)}を` : "黄金比まで、あと少し",

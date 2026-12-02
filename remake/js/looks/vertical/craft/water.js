@@ -235,7 +235,7 @@ export const waterView = {
     return {
       pic, ctrl,
       spots: { bottle, band: [S.band, S.mark], hold: [drain, pour], ok },
-      coach: () => "外の帯が目安。内側の細い帯が理想だ",
+      coach: bench => bench.querySelector(".water-coach")?.textContent || "外の帯が目安。内側の細い帯が理想だ",
       thermo: () => null, // 試作の水入れは温度計を出さない（加熱前の帯は配合・詰め方で見る）
       sync(livePanel, bench) {
         if (panel !== livePanel || !liveStep?.isConnected) {

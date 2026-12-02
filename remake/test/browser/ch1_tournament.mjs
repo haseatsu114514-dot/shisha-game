@@ -290,7 +290,9 @@ await suite("ch1-tournament", async check => {
     assert.equal(data.picks, 4);
     assert.equal(data.history.length, 2);
     assert.equal(JSON.stringify(data.history[0]), data.first, "Second care overwrote first care");
-    assert(Math.abs(data.history[1].startTemp - Math.max(.14, data.history[0].temp - .075)) < 1e-9);
+    // 置いた4個のうち1個はキューブ。2回目までの冷却は各炭の倍率の平均で決まる。
+    const mixedCooling = (3 + .92) / 4;
+    assert(Math.abs(data.history[1].startTemp - Math.max(.14, data.history[0].temp - .075 * mixedCooling)) < 1e-9);
     assert.equal(data.parts.care1, data.history[0].score);
     assert.equal(data.parts.care2, data.history[1].score);
     assert(data.arcade.care1 && data.arcade.care2);

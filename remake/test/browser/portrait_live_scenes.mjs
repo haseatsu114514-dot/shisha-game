@@ -85,39 +85,22 @@ await suite("portrait_live_scenes", async check => {
       openBench(cs, {});
       void runSteamDodge(cs);
     });
-    const attack = button(page, "dodge-slash"), swap = page.locator(".vtc-dodge-swap");
+    const attack = button(page, "dodge-slash");
     await attack.tap();
     assert.equal(await attack.getAttribute("data-uses"), "1");
-    await swap.tap();
     await button(page, "dodge-precision").tap();
     assert.equal(await button(page, "dodge-precision").getAttribute("aria-pressed"), "true");
-    await swap.tap();
     assert(await attack.isVisible());
   }, { ...options, viewport: { width: 320, height: 568 } });
 
-  await check("day-7-foil-choice-shows-complete-rig", async page => {
+  await check("day-7-match-opens-standard-water-step", async page => {
     await start(page, { chapter: 1, day: 7, slot: 2 });
     await page.evaluate(async () => {
       const { runFullPractice } = await import("./js/craft/practice.js");
       void runFullPractice({ kind: "midcheck", orderId: "naru_match" });
     });
-    await native(page, "equipment");
-    await button(page, "opt-true").waitFor();
-    const equipment = await page.locator(".bench:not(.done) .bench-left").evaluate(left => {
-      const frame = left.getBoundingClientRect();
-      const speech = left.querySelector(".bench-audience").getBoundingClientRect();
-      return ["bowl", "tray", "stem", "base"].map(part => {
-        const art = left.querySelector(`.worker-${part}`);
-        const { top, right, bottom, left: x, width, height } = art.getBoundingClientRect();
-        return { part, visible: width > 0 && height > 0 && getComputedStyle(art).visibility === "visible",
-          fits: x >= frame.left && right <= frame.right && top >= frame.top && bottom <= frame.bottom,
-          clear: x >= speech.right || right <= speech.left || top >= speech.bottom || bottom <= speech.top };
-      });
-    });
-    assert(equipment.every(part => part.visible && part.fits && part.clear), JSON.stringify(equipment));
-    await button(page, "opt-true").tap();
-    await button(page, "opt-true").waitFor({ state: "detached" });
-    assert.equal(await page.locator(".naru-match-foil").count(), 0);
+    await button(page, "vt-water-ok").waitFor();
+    assert.equal(await button(page, "opt-false").count(), 0);
   }, options);
 
   await check("vent-and-charcoal-commit-the-tapped-choices", async page => {

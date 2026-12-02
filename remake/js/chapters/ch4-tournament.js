@@ -78,13 +78,14 @@ export async function runChapterFourCraft({ isCurrent, menuButton }) {
       const me = rows.find(row => row.id === "hajime"), top = rows[0];
       const context = { rank: me?.rank ?? null, leader: top?.id ?? null,
         tied: rows[1]?.points === top?.points, level: me?.points === top?.points };
+      const publishedRows = p.step >= 9 && p.voted ? rows : [];
       // 会話には中継の枠を付ける（TSH05。票が出てからは順位の札も）。
       const told = await playTournamentEvent(p.craft, event, { context,
         // 審査員の一言に続く客席の声（大会の朝に一言をくれた人。恋人が先。提供後は二人目、調整1回目の後は一人目）。
         supporters: chapterFourMorningCheers(state).cheers.slice(0, 2),
-        live: liveOf("HAZE: GRAND SMOKE", event, p.voted ? rows : [], chapterFourNameOf),
+        live: liveOf("HAZE: GRAND SMOKE", event, publishedRows, chapterFourNameOf),
         // 合間の掛け合いの前にアイキャッチ（TSH11。いまの順位つき。既読なら出さない）。
-        card: intervalCard(event, p.voted ? rows : []) });
+        card: intervalCard(event, publishedRows) });
       requireCurrent();
       if (!told) return false;
       save();
@@ -137,11 +138,14 @@ export async function runChapterFourCraft({ isCurrent, menuButton }) {
     if (p.step === 8 && !cs.failed) cs.servedQuality = computeShisha(cs).craftQuality;
     if (p.step === 10 && !cs.failed) { cs.stats = computeShisha(cs); finalize(cs); }
     const votedBefore = p.voted, votesBefore = structuredClone(p.votes);
+    // 提供票が入る直前の準備順位を控え、工程確定後に二つの発表を順に見せる。
+    const prepStandings = p.step === 8 && !cs.failed ? { ...p, votes: votesBefore } : null;
     finishChapterFourStep(state, cs);
     if (p.result) awardTournamentExp(p.result.rank, cs);
     save();
     // 投票が動いた工程の後は、第2・3章と同じく途中順位を見せる（最後の票は結果画面が見せる）。
-    if (p.voted > votedBefore && !p.result) { await showChapterFourStandings(p, { before: votesBefore }); requireCurrent(); }
+    if (prepStandings) { await showChapterFourStandings(prepStandings, { before: {} }); requireCurrent(); }
+    if (p.voted > 1 && p.voted > votedBefore && !p.result) { await showChapterFourStandings(p, { before: votesBefore }); requireCurrent(); }
     // 最後の票は結果の画面が見せる。その出発点（最後の回を入れる前の票）を、この場の結果表示へ渡す（保存はしない）。
     else if (p.voted > votedBefore && p.result) lastVotesBefore = votesBefore;
   }
