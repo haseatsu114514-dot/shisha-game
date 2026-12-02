@@ -29,7 +29,6 @@ import { mixPercents } from "./mix-ratio.js";
 import { makerMixProfile } from "./temperature-model.js";
 import { flavorFeatureCard, flavorTags, mixForecastCard, equipmentUse, equipmentGuide } from "./flavor-guide.js";
 import { equipmentPreview } from "./equipment-preview.js";
-import { mixMakerPicker } from "./mix-maker.js";
 import { waterComfort } from "./water.js";
 
 // 章ごとの課題。第1章レモン・第2章の新作苺・第3章ドバジ チョコレート。
@@ -155,7 +154,7 @@ export async function stepSetup(cs) {
       panel.append(preview);
       panel.append(el("button.btn.small.equipment-compare", { type: "button", text: "性能を見比べる", dataset: { test: "setup-compare" },
         onclick: () => {
-          const list = el("div.equipment-compare-list", owned.map(item => el("section", [el("b", { text: item.name }), equipmentGuide(item, currentId, cs)])));
+          const list = el("div.equipment-compare-list", owned.map(item => el("section", [el("b", { text: item.name }), equipmentGuide(item, currentId)])));
           modal({ title: `${label}を見比べる`, className: "flavor-guide-dialog", body: list,
             options: [{ label: "選択に戻る", primary: true, test: "setup-compare-close" }] });
           // 一式の性能の表（スマホでは画面に出さない）も、この中で読める（PHN）。一覧の子は機材の数のまま、表は一覧の後ろに添える
@@ -172,7 +171,7 @@ export async function stepSetup(cs) {
           disabled, badge: disabled ? (type === "bowl" ? "対応するHMDを持っていません" : "素焼き非対応") : e.id === currentId ? "装備中" : null,
           auto: !disabled && e.id === currentId,
         };
-      }), { onPreview: id => preview.replaceChildren(equipmentPreview({ ...cs, equip: { ...cs.equip, [type]: id } }, { candidate: true, equipped: cs.equip })) });
+      }), { onPreview: id => preview.replaceChildren(equipmentPreview({ ...cs, equip: { ...cs.equip, [type]: id } }, { candidate: true })) });
     }
     // ロートスを選んだら、アルミを付けるか選べる（既定はアルミなし／#1107 B2）。
     if (type === "hms" && FOIL_FREE_HMS.includes(cs.equip.hms) && cs.mode !== "tutorial" && cs.mode !== "drill") await chooseFoilOption(cs);
@@ -543,7 +542,7 @@ export async function stepMix(cs) {
         insightful && effectVisible("insight") ? effectBadge("insight", "察") : null,
         el("span", { text: `ひらめき: ${hint.hint_text || hint.idea_hint || hint.memo}` }),
       ]) : null,
-    ]), mixMakerPicker(cs, rows), ...rows.map((r) => r.row)]),
+    ]), ...rows.map((r) => r.row)]),
     temperaturePreview,
     el("div.mix-footer", [el("div.mix-amount", [lcd, regLine]), okBtn]),
   ]));

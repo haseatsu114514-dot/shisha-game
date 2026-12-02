@@ -308,6 +308,11 @@ export function benchRoot(cs) {
   return bench?.cs === cs && bench.root.isConnected && !bench.root.classList.contains("done") ? bench.root : null;
 }
 
+/** 表示している作業台に対応する一台。画面の差し替え中には前の一台を返さない。 */
+export function sessionAtBench(root) {
+  return root && bench?.root === root && root.isConnected && !root.classList.contains("done") ? bench.cs : null;
+}
+
 /** ガイドを開いて説明文を先に読み、閉じられるまで操作を止めて待つ。閉じたら true、画面が差し替わったら false。 */
 function waitGuideRead(b, current, panelId, text) {
   const guide = b.guide.root, note = b.guide.note, fullNote = note.textContent;

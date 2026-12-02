@@ -76,34 +76,41 @@ const keep = async page => {
 };
 
 await suite("mix-temperature", async check => {
-  for (const portrait of [false, true]) {
-    await check(`equipment-maker-${portrait ? "portrait" : "desktop"}`, async page => {
-      await prepare(page, "rehearsal");
-      await page.evaluate(async () => {
-        const { addFlavorStock } = await import("./js/daily/shop.js");
-        addFlavorStock("white_gummy_bear", 12);
-        addFlavorStock("death_by_ice", 12);
-        QA.cs.staffPractice = true;
-        QA.run = QA.steps.stepMix(QA.cs);
-      });
-      const selector = id => page.locator(`[data-test="${portrait ? "vt-" : ""}${id}"]`);
-      const add = id => selector(`mix-${portrait ? "select" : "plus"}-${id}`);
-      const picker = selector("mix-maker");
-      await picker.selectOption("fuwari");
-      await add("white_gummy_bear").click();
-      assert.equal(await add("death_by_ice").isVisible(), false);
-      assert.match(await page.locator('[data-test="mix-heat-plan"]').textContent(), /低温向きの葉で緑の帯が広がった/);
-      assert(await (portrait ? page.locator('[data-test="vt-craft-coach"]') : page.locator('[data-test="mix-heat-plan"]')).isVisible());
-      await picker.selectOption("forcefect");
-      await add("death_by_ice").click();
-      assert.equal(await add("white_gummy_bear").isVisible(), false);
-      assert.equal(await page.evaluate(() => QA.conditions.temperatureBands(QA.cs).delicateShare), .5);
-      await picker.selectOption("fuwari");
-      for (let i = 0; i < 10; i++) await add("white_gummy_bear").click();
-      await selector("mix-ok").click();
-      assert.deepEqual(await page.evaluate(async () => { await QA.run; return QA.cs.mix; }), { white_gummy_bear: 11, death_by_ice: 1 });
-    }, portrait ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: baseURL + "?look=vertical" } : {});
-  }
+  await check("equipment-maker-portrait", async page => {
+    await prepare(page, "rehearsal");
+    await page.evaluate(async () => {
+      const { addFlavorStock } = await import("./js/daily/shop.js");
+      addFlavorStock("white_gummy_bear", 12);
+      addFlavorStock("death_by_ice", 12);
+      QA.cs.staffPractice = true;
+      QA.core.state.owned.push("hagal_80beat");
+      QA.run = QA.steps.stepSetup(QA.cs).then(() => QA.steps.stepMix(QA.cs));
+    });
+    const selector = id => page.locator(`[data-test="vt-${id}"]`);
+    const add = id => selector(`mix-select-${id}`);
+    const comparison = selector("gear-compare");
+    await comparison.locator("summary").waitFor();
+    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, "portrait-equipment-choices.png"), animations: "disabled" });
+    await comparison.locator("summary").click();
+    assert.match(await comparison.locator("li").filter({ hasText: "80beat" }).textContent(), /一口で ＋12 → 15%/);
+    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, "portrait-equipment-comparison.png"), animations: "disabled" });
+    await comparison.locator("summary").click();
+    await page.locator('[data-test="opt-silicone_bowl"]').click();
+    await page.locator('[data-test="opt-false"]').click();
+    const picker = selector("mix-maker");
+    await picker.selectOption("fuwari");
+    await add("white_gummy_bear").click();
+    assert.equal(await add("death_by_ice").isVisible(), false);
+    await selector("craft-coach").filter({ hasText: "低温向きの葉で緑の帯が広がった" }).waitFor();
+    await picker.selectOption("forcefect");
+    await add("death_by_ice").click();
+    assert.equal(await add("white_gummy_bear").isVisible(), false);
+    assert.equal(await page.evaluate(() => QA.conditions.temperatureBands(QA.cs).delicateShare), .5);
+    await picker.selectOption("fuwari");
+    for (let i = 0; i < 10; i++) await add("white_gummy_bear").click();
+    await selector("mix-ok").click();
+    assert.deepEqual(await page.evaluate(async () => { await QA.run; return QA.cs.mix; }), { white_gummy_bear: 11, death_by_ice: 1 });
+  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: baseURL + "?look=vertical" });
   for (const [name, options] of [["desktop", {}],
     ["mobile", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],
     ["reduced-motion", { reducedMotion: "reduce" }]]) {

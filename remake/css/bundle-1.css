@@ -7935,11 +7935,6 @@ body:not(:root) .map .spot-pin.pin-station { width: auto; min-width: 112px; }
 .mix-taste-tags span { padding: 3px 9px; border: 1px solid #c4ab7a44; border-radius: 20px; font-size: 12px; color: #d0bda0; }
 .mix-list { min-width: 0; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; padding-right: 5px; }
 .mix-list-head { flex: none; display: grid; gap: 6px; }
-.mix-maker-picker { display: flex; flex: none; align-items: center; gap: .55em; color: var(--gold); font-size: 15px; }
-.mix-maker-picker select { flex: 1; min-width: 0; min-height: 2.4em; padding: .2em .55em; border: 1px solid var(--panel-edge); border-radius: .5em; background: var(--ink-2); color: var(--text); font: inherit; }
-.mix-heat-plan { display: block; margin: .3em 0; font-size: .9em; line-height: 1.4; text-align: left; }
-.vtc .mix-maker-picker { margin-bottom: .25em; font-size: calc(1.45 * var(--u)); }
-#stage #screen .bench .mix-list .flavor-row[hidden], .vtc .vtc-leaf[hidden] { display: none !important; }
 .mix-list-caption { margin: 8px 0 2px; font-size: 16px; letter-spacing: .08em; color: #d3c2a8; }
 .flavor-row { display: flex; align-items: center; gap: 8px; padding: 12px; min-height: 76px; background: linear-gradient(120deg, #a2815520, #ffffff04); border: 1px solid #ae906c38; border-radius: 10px; }
 .fr-package { flex: none; grid-area: 1 / 1; width: 54px; height: 64px; display: grid; place-items: center; }

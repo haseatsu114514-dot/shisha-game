@@ -4,10 +4,8 @@ import { DB } from "../core/data.js";
 import { floralLayers } from "../core/growth-effects.js";
 import { el, clamp } from "../core/util.js";
 import { flavorFeatures, forecastExpression, mixExpression } from "./flavor-profile.js";
-import { compareEquipment, equipSpecOf, flavorThermalGuide, temperatureBands, heatPreference, usesCraftEquipment } from "./temperature-model.js";
-import { bowlAromaBonus } from "./temperature-records.js";
+import { compareEquipment, equipSpecOf, flavorThermalGuide } from "./temperature-model.js";
 import { coalWarmth } from "./coals.js";
-import { samplePull } from "./equipment-preview.js";
 
 const strength = value => value < 3 ? "控えめ" : value < 6 ? "中ほど" : "強め";
 const format = value => String(Math.round(clamp(value, 0, 10) * 10) / 10);
@@ -38,11 +36,9 @@ export function flavorTags(flavor) {
 /** 予想の区間と区別し、実際に提供した温度から読む一本の棒。品質点にはしない。 */
 export function actualExpressionCard(cs, temp) {
   const expression = mixExpression(cs, temp);
-  const aroma = bowlAromaBonus(cs);
   const layers=floralLayers(state,cs,DB.flavorById),round=Math.min(2,Math.max(0,cs.careRound||0));
   return el("section.flavor-actual", { dataset: { test: "actual-flavor", zone: expression.zone } }, [
     el("b", { text: `今回の仕上がり · ${expression.label}` }),
-    aroma > 0 ? el("p.flavor-guide-note", { text: `${cs.equip.bowl === "silicone_bowl" ? "低めで葉の香りが開いた" : "最初の調整まで香りが残った"} · 香り +${Number(aroma.toFixed(1))}` }) : null,
     layers.length?el("p.flavor-guide-caption",{dataset:{test:"floral-layer"},text:round===2?"重なった花の余韻が立つ":`${layers[round%layers.length].name}の層が立つ`}):null,
     flavorAxes([["sweetness", "甘い印象"], ["cooling", "清涼感"], ["body", "煙の量"]].map(([key, label]) =>
       ({ key, label, value: expression.values[key] }))),
@@ -56,7 +52,6 @@ export function flavorFeatureCard(flavor, { description = "", makerLabel = "" } 
     el("div.flavor-guide-tags", feature.tags.map(text => el("span", { text }))),
     flavorAxes(feature.axes),
     el("p.flavor-guide-note", { text: feature.thermalNote || feature.heatNote }),
-    thermal ? el("p.flavor-guide-caption", { text: `${thermal.makerLabel} · ${thermal.tempBandLabel.split("（")[0]}` }) : null,
     el("small.flavor-guide-caption", { text: "葉の特徴。棒は強さの目安で、品質点ではありません。" }),
     el("details.flavor-guide-more", [
       el("summary", { text: "香り・メーカーの特徴" }),
@@ -78,17 +73,10 @@ export function mixForecastCard(cs, { precision = 0, mastery, aroma } = {}) {
   if (!forecast.selected) return el("div.flavor-forecast", [title,
     el("p.flavor-guide-note", { text: "葉を足すと、仕上がりの予想を表示します。" })]);
   const rangeLabel = precision < .35 ? "広い" : precision < .7 ? "ほどほど" : "絞れる";
-  const bands = temperatureBands(cs);
-  const preference = heatPreference(bands.t);
-  const plan = bands.delicateShare > 0 ? "低温向きの葉で緑の帯が広がった。中央より低めで提供すると香りが伸びる。"
-    : preference === "高温" ? "緑の帯は高め。先に熱を入れて、緑に届いたらキープしよう。"
-    : preference === "低温" ? "緑の帯は低め。上げ吸いを重ねる前に温度を見よう。"
-    : "緑の帯は中ほど。温度計を見て一口ずつ合わせよう。";
   const content = [
     // 文は「仕上がりの目安 · 予想幅：○○」のまま。見出しと予想幅を分けておく（スマホの小さな札では見出しを頭に、予想幅を棒の下へ置く・css/craft-phone.css）
     el("small.flavor-guide-caption", [el("span.forecast-caption-title", { text: "仕上がりの目安" }), el("span.forecast-caption-sep", { text: " · " }), el("span.forecast-caption-range", { text: `予想幅：${rangeLabel}` })]),
     flavorAxes(forecast.axes, { forecast: true }),
-    usesCraftEquipment(cs) ? el("small.mix-heat-plan", { dataset: { test: "mix-heat-plan" }, text: plan }) : null,
     forecast.expressive ? el("div.flavor-heat-choices", [
       el("span", [el("b", { text: "低め" }), ` ${forecast.lowLabel}`]),
       el("span", [el("b", { text: "高め" }), ` ${forecast.highLabel}`]),
@@ -107,22 +95,22 @@ export function mixForecastCard(cs, { precision = 0, mastery, aroma } = {}) {
     [title, ...content]);
 }
 
-// 札はひと目で操作が分かる長さにする。数値は一式の比較に表示する。
+// 文言は現行の計算に効く性能に限る。HMDの未接続の温まり方・蓄熱は説明しない。
 const EQUIPMENT_USE = {
-  silicone_bowl: ["12g。一口の変化が小さく、低温の香り向き", "高めを狙うときは蒸らしを長めに"],
-  hagal_80beat: ["15g。上げ下げが素直な普段使いの器", "強く吸うと一口で大きく動く"],
-  nightside_premier_hagal: ["15g。合わせた温度がぶれにくい", "大きく戻すときは早めに"],
-  suyaki_hagal: ["20g。芯まで温めると冷めにくい", "蒸らしは長め。過熱も戻しにくい"],
-  lotos_hagal: ["炭を直接載せて通気を選べる", "アルミを張ると穴あけが加わる"],
-  tanukish_lid: ["炭の外寄り・内寄りがよく効く", "内寄りは強め。素焼きには使えない"],
-  winkwink_hagal: ["交換した炭が遅れて効き、熱が長持ち", "温度が落ちる前に交換しよう"],
-  amaburst_hms: ["一口で熱が動く。高温へ立ち上げやすい", "狙いに届いたらキープしよう"],
+  silicone_bowl: ["12gの葉を使う基本の器", "容量を増やしたい時は別の器へ"],
+  hagal_80beat: ["最大15g。葉を増やして厚みを出す", "多く詰めるほど蒸らしは長め"],
+  nightside_premier_hagal: ["最大15g。温度を合わせやすい器", "多く詰めるほど蒸らしは長め"],
+  suyaki_hagal: ["最大20g。量を使って厚い味へ", "適温幅は狭め。温度合わせが要る"],
+  lotos_hagal: ["全サイズ対応の基本HMD", "熱の合わせ方を覚える基準に"],
+  tanukish_lid: ["適温幅が広く、温度を合わせやすい", "20gの素焼きには装着できない"],
+  winkwink_hagal: ["大きい器にも対応。適温幅が広め", "容量はハガル側で決まる"],
+  amaburst_hms: ["全サイズ対応。繊細な温度合わせに", "適温幅が狭いので温度を見よう"],
   flat_charcoal: ["低めの熱へ細かく合わせやすい", "大容量・デンスは立ち上げ長め"],
   cube_charcoal: ["大容量・デンスにも熱を入れやすい", "温度の上がりすぎに注意"],
-  kumogama_phunnel: ["16g。提供時の適温を保つと香りが残る", "最初の調整で温度を振りすぎずに"],
-  lotos_plus: ["一口が穏やかで、調整中もぶれにくい", "熱を一気に戻すのは苦手"],
+  kumogama_phunnel: ["最大16g。適温幅がやや広い器", "多く詰めるほど蒸らしは長め"],
+  lotos_plus: ["アルミ不要の全サイズ対応。熱が安定しやすい", "適温幅はタヌキッシュリッドより狭い"],
   dr_kemuri_proto_hmd: ["全サイズ対応。適温幅がやや広く、葉が傷んでも帯が狭まりにくい", "店では売っていない博士の試作品"],
-  dense_flat_charcoal: ["フラットと同じ火力で、調整まで熱が残る", "高い温度へはゆっくり"],
+  dense_flat_charcoal: ["フラット炭より適温幅が少し広い", "炭を選べるのはキューブ炭を覚えてから"],
 };
 
 export function equipmentUse(item) {
@@ -131,16 +119,15 @@ export function equipmentUse(item) {
     return { use: `家シーシャ1回で熟練度の経験値${item.home_xp}（卓上台は6）`, caution: "店や大会で作る一台の点数は変わらない" };
   }
   const [use, caution] = EQUIPMENT_USE[item?.id] || (String(item?.id || "").startsWith("suyaki_")
-    ? [item.gift?.flavor ? `${DB.flavorById?.[item.gift.flavor]?.short_name || DB.flavorById?.[item.gift.flavor]?.name || "対応する葉"}を${item.gift.min_grams}gで香りが立つ` : "20g。温めた後は熱が長持ち", "素焼きはゆっくり温めよう"]
+    ? ["大容量。使い込んだ香りを活かす", "葉の系統を合わせ、温度は丁寧に"]
     : [item?.description || "", ""]);
   return { use, caution };
 }
 
-export function equipmentGuide(item, currentId, cs = { equip: state?.equip, mode: "rehearsal" }) {
+export function equipmentGuide(item, currentId) {
   const guide = equipmentUse(item), comparison = compareEquipment(item.id, currentId);
   const target = equipSpecOf(item.id), current = equipSpecOf(currentId) || target;
   const rows = comparison ? [comparison.rows[0]] : [];
-  const sample = id => samplePull({ ...cs.equip, [item.type]: id }, cs.mode);
   if (target?.type === "bowl") rows.push({ label: "容量", value: `${current.capacity}g → ${target.capacity}g。葉を増やす時は蒸らしも長めに` });
   if (target?.type === "hms") rows.push(
     { label: "熱の安定", value: `仕上がり補正 +${current.stabilityBonus} → +${target.stabilityBonus}` },
@@ -154,7 +141,6 @@ export function equipmentGuide(item, currentId, cs = { equip: state?.equip, mode
   return el("div.equipment-guide", [
     el("p", [el("b", { text: "得意 " }), guide.use]),
     guide.caution ? el("p", [el("b", { text: "注意 " }), guide.caution]) : null,
-    comparison ? el("small.flavor-guide-caption", { text: `同じ上げ吸いで温度計の ${sample(current.id)}% → ${sample(target.id)}% 上昇（晴れ・炭3個）` }) : null,
     comparison ? el("details.flavor-guide-more", [
       el("summary", { text: "装備との詳しい比較" }),
       el("dl.equipment-guide-rows", { dataset: { test: "shop-equip-compare" } }, rows.flatMap(row => [

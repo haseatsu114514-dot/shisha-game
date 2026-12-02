@@ -4,14 +4,8 @@ import { DB } from "../core/data.js";
 import { equipSpecOf, temperatureBands } from "./temperature-model.js";
 import { coalWarmth } from "./coals.js";
 import { usesFoil } from "./holes_logic.js";
-import { heatDelta } from "./conditions.js";
 
-// 同じ強さで上げ吸いしたときの温度計全長に対する変化。天候・通気・炭数を固定して比較する。
-export function samplePull(equip, mode) {
-  return Math.round(heatDelta({ mode, equip, place: "triangle" }, .15) * 100);
-}
-
-export function equipmentPreview(cs, { candidate = false, equipped = cs.equip } = {}) {
+export function equipmentPreview(cs, { candidate = false } = {}) {
   const bowl = equipSpecOf(cs.equip.bowl), hms = equipSpecOf(cs.equip.hms);
   // 配置・混合は後の工程で選ぶ。個別比較と同じく、選んだ炭3個で読む。
   const heat = coalWarmth({ equip: cs.equip, place: "triangle" });
@@ -22,7 +16,7 @@ export function equipmentPreview(cs, { candidate = false, equipped = cs.equip } 
     ["適温の合わせやすさ", `適温幅 ×${width.toFixed(2)}（道具一式の補正）`],
     ["熱の安定", `仕上がり補正 +${hms?.stabilityBonus || 0}`],
     ["炭3個の加熱", `×${heat.power.toFixed(2)}。${heat.power > 1 ? "熱が強く入るので、過熱に気をつけよう" : "穏やかに熱を入れる一式"}`],
-    ["上げ吸い", `同じ一口で温度計の ${samplePull(equipped, cs.mode)}% → ${samplePull(cs.equip, cs.mode)}% 上昇（炭だけの反応 ×${heat.pullResponse.toFixed(2)}）`],
+    ["上げ吸い", `反応 ×${heat.pullResponse.toFixed(2)}。大きいほど1口で熱が入る`],
     ["アルミの工程", foil ? "あり：アルミを張って、穴を開ける" : "なし：穴あけを飛ばして、通気を選ぶ"],
   ];
   return el("section.equipment-guide.equipment-set-preview", { dataset: { test: "setup-preview" }, "aria-label": "一式の性能プレビュー" }, [

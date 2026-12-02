@@ -4,6 +4,7 @@ import { fitStage } from "../../core/stage-fit.js";
 
 import { followCat } from "../../minigames/tetsuko-portrait.js";
 import { mountPortraitTable } from "../../trpg/portrait-layout.js";
+import { mountPortraitEquipment } from "./craft/equipment.js";
 
 const gameScenes = {
   ".axe-game": "axe",
@@ -55,6 +56,7 @@ export function setLivePortraitScene(name) {
   if (name) stage.dataset.portraitScene = name;
   else delete stage.dataset.portraitScene;
   fitStage(stage);
+  if (name === "equipment") cleanup = mountPortraitEquipment(stage);
   if (styledGames.has(name)) {
     const link = document.createElement("link");
     link.rel = "stylesheet";

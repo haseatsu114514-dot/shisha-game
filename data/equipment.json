@@ -9,7 +9,7 @@
       "sell_price": 500,
       "price": 1000,
       "value": "silicone_bowl",
-      "description": "初期装備。温まり方がゆっくりで、一口で熱が跳ねにくい。繊細な葉を低めで仕上げたいときにも。容量12g。",
+      "description": "初期装備。扱いやすく、熱管理の基礎を覚えやすい。容量12g。",
       "capacity": 12
     },
     {
@@ -21,7 +21,7 @@
       "sell_price": 2000,
       "price": 4000,
       "value": "hagal_80beat",
-      "description": "上げ吸いにも下げ吸いにも素直に応える、普段使いのハガル。複数のメーカーを混ぜるときにも扱いやすい。容量15g。",
+      "description": "癖があまりなく使いやすいハガル。大型で容量15g。",
       "capacity": 15
     },
     {
@@ -36,7 +36,8 @@
       "art": "hagal_80beat",
       "not_for_sale": true,
       "capacity": 15,
-      "description": "海外メーカーNIGHTSIDEのラストワン賞。適温に合わせると熱がぶれにくい。急に温度を変えたいときは早めに吸おう。容量15g。"
+      "description": "海外メーカーNIGHTSIDEのプレミアムモデル。シーシャくじのラストワン賞でしか手に入らない。",
+      "_comment": "適温幅×1.12。吸いの温度変化は控えめで、調整中にぶれにくい（#4658）。中古買い取りはくじの景品価格と同じ3000円"
     },
     {
       "id": "suyaki_hagal",

@@ -298,31 +298,31 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
   silicone_bowl: Object.freeze({
     id: "silicone_bowl", type: "bowl", capacity: 12, widthFactor: 1.00,
     steamRate: .94, pullRate: .84,
-    warmup: "ゆっくり", hold: "12gが基準",
-    summary: "同じ一口でも温度が小さく動く。フワリなどの低温向きの葉を多く使うと適温が広がり、低めで提供すると香りが伸びる。",
+    warmup: "標準（12g）", hold: "標準（基準）",
+    summary: "熱が均一に回り焦げにくい初期ボウル。まずはこれで適温帯の感覚を掴みやすい。",
   }),
   hagal_80beat: Object.freeze({
     id: "hagal_80beat", type: "bowl", capacity: 15, widthFactor: 1.08,
     steamRate: 1.05, pullRate: 1.08,
-    warmup: "同じ量なら速め", hold: "満量で味+12・持続+9",
-    summary: "普段使いのファンネル。適温が8%広く、一口で熱を上げ下げしやすい。メーカーを混ぜて狙う温度が変わる日にも。",
+    warmup: "やや穏やか（15g）", hold: "高め（味+12・持続+9）",
+    summary: "中央1穴のファンネル構造。シロップが落ちず適温帯が+8%広がり、味の厚みと持ちも伸びる。",
   }),
   nightside_premier_hagal: Object.freeze({
     id: "nightside_premier_hagal", type: "bowl", capacity: 15, widthFactor: 1.12,
     pullRate: .82, coolingRate: .90, wobbleRate: .55,
-    warmup: "標準", hold: "満量で味+12・持続+9",
+    warmup: "やや穏やか（15g）", hold: "高め（味+12・持続+9）",
     summary: "適温帯が+12%広がる精密ファンネルボウル。繊細なミックスでも温度を保ちやすい。",
   }),
   kumogama_phunnel: Object.freeze({
     id: "kumogama_phunnel", type: "bowl", capacity: 16, widthFactor: 1.10,
     steamRate: .98, pullRate: .97, coolingRate: .92,
-    warmup: "ややゆっくり", hold: "満量で味+16・持続+12",
+    warmup: "やや穏やか（16g）", hold: "高め（味+16・持続+12）",
     summary: "背の高い中央の筒でシロップが葉の下へ落ちにくいファンネル。適温帯が+10%広がり、16gまで詰められる。",
   }),
   suyaki_hagal: Object.freeze({
     id: "suyaki_hagal", type: "bowl", capacity: 20, widthFactor: 0.90,
     steamRate: .90, pullRate: .90, coolingRate: .78,
-    warmup: "ゆっくり", hold: "満量で味+32・持続+24",
+    warmup: "ゆっくり（大容量20g）", hold: "最大（味+32・持続+24）",
     fitNote: "タヌキッシュリッド装着不可（ロートスHMD／アマバースト等を使用）",
     summary: "伝統的な素焼き（クレイトップ）。適温帯は-10%狭まり温まりも遅いが、芯まで温まると圧倒的な味の深みが出る。",
   }),
@@ -392,11 +392,10 @@ export function handlingFactor(cs, key) {
 export function equipSpecOf(id) {
   if (EQUIP_THERMAL_SPECS[id]) return EQUIP_THERMAL_SPECS[id];
   if (String(id || "").startsWith("suyaki_")) {
-    const gift = DB.equipById?.[id]?.gift;
     return {
       ...EQUIP_THERMAL_SPECS.suyaki_hagal,
       id,
-      summary: gift?.flavor ? `対応する葉を${gift.min_grams}g以上詰めると、染み込んだ香りが立つ。` : "ゆっくり温まり、調整まで熱が残る20gの素焼き。",
+      summary: "使い込まれた専用の素焼きハガル。対応する系統の葉を3g以上詰めると、染み込んだ香りが立ち上がる。",
     };
   }
   return null;
@@ -435,7 +434,7 @@ export function compareEquipment(targetId, currentId) {
       label: "容量・味の持ち",
       value: same || capDiff === 0
         ? `${target.capacity}g（${target.hold}）`
-        : `${current.capacity}g → ${target.capacity}g（${capDiff > 0 ? "葉を多く詰めると味と持続が伸び、蒸らしは長めが目安" : "詰められる葉は少なめ"}）`,
+        : `${current.capacity}g → ${target.capacity}g（${capDiff > 0 ? "味と持続が伸びるが、蒸らしは長めが目安" : "少ない葉で素早く温まる"}）`,
       tone: "neutral",
     });
     rows.push({ label: "温まり方", value: target.warmup, tone: "neutral" });
@@ -482,10 +481,9 @@ export function flavorThermalGuide(flavor) {
   const makerKey = makerOfFlavor(flavor.id, { [flavor.id]: flavor });
   const maker = MAKER_SPECS[makerKey] || MAKER_SPECS.af;
   const t = Number(flavor.heat_tolerance) || 1.0;
-  const preference = heatPreference(t);
-  const tempBandLabel = preference === "高温"
+  const tempBandLabel = t >= 1.15
     ? `高温向き（耐熱 ${t.toFixed(2)}）：熱に強く、しっかり温めると本領を発揮する`
-    : preference === "低温"
+    : t <= 0.88
       ? `低温・繊細（耐熱 ${t.toFixed(2)}）：熱が入りすぎると焦げやすいため、フラット炭や優しい火力が向く`
       : `標準温度帯（耐熱 ${t.toFixed(2)}）：クセが少なく、他の葉とも温度帯を合わせやすい`;
   const widthLabel = maker.widthFactor >= 1.20

@@ -1,7 +1,7 @@
 // 香りの系統と、加熱後に感じる強さを分けるゲーム用モデル。
 // 数値は調整値。実物の温度・糖度や、メーカー共通の性質を表すものではない。
 import { DB } from "../core/data.js";
-import { temperatureBands, heatPreference } from "./temperature-model.js";
+import { temperatureBands } from "./temperature-model.js";
 
 const KEYS = ["sweetness", "cooling", "body", "naturalAroma", "confection", "sourness", "spiciness", "floral", "assertiveness"];
 const AXES = [
@@ -89,7 +89,7 @@ export function flavorFeatures(flavor) {
       { key: "cooling", label: "清涼感", value: stat(flavor, "cooling") },
       { key: "sourness", label: "酸味", value: stat(flavor, "sourness") },
     ],
-    heatNote: heatPreference(tolerance) === "高温" ? "熱はしっかりめが目安" : heatPreference(tolerance) === "低温" ? "控えめな熱から合わせる" : "標準の熱から合わせる",
+    heatNote: tolerance >= 1.15 ? "熱はしっかりめが目安" : tolerance <= .88 ? "控えめな熱から合わせる" : "標準の熱から合わせる",
     thermalNote: typeof low === "string" && typeof high === "string" ? `帯の低め：${low}／高め：${high}` : "",
   };
 }
