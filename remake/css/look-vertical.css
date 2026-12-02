@@ -188,6 +188,10 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 }
 /* 縦に作り直したスチル（2:3・js/looks/vertical/stills.js）: 幅いっぱいに、上をそろえて置く。下は帯の下へ溶かす（VPT12） */
 .vt-cg.tall .vt-cg-art { background-size: cover; background-position: 50% 0%; -webkit-mask-image: linear-gradient(180deg, #000 0, #000 82%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 82%, transparent 100%); }
+/* 第4章の水着回・二人の時間の絵（9:16・Issue #4481）: 手元・タオル・砂の線が絵の下のほうにあるので、上の空を削って下へ寄せる。
+   帽子のつばが上の端にかかる栞は、途中まで。ひよりも下へ寄せきって、顔を上に残したまま太ももまでできるだけ見せる。絵そのもの（画素）は切らない。 */
+.vt-cg.tall[data-cg^="cg_ch4_beach_lover_"] .vt-cg-art { background-position: 50% 100%; }
+.vt-cg.tall[data-cg="cg_ch4_beach_lover_minto"] .vt-cg-art { background-position: 50% 60%; }
 /* シーシャの図解（#4583）: ホワイトボードの絵を絵の場所いっぱいに置き、テロップと重ならないように下を空ける。 */
 .vt-diagram {
   position: absolute;
