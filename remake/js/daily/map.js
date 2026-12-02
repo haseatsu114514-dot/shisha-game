@@ -348,7 +348,10 @@ function openMap({ notice = "", reminder = "", eventPin = null, eventPinLabel = 
       const known = knowsOwner(s);
       const portrait = av.ok && !detailsWerePortrait ? spotPortrait(s) : null;
       const label = av.why === "locked" ? "？？？" : known ? spotDetailLabel(s) : s.unknownLabel || s.label;
-      const visitHint = av.ok && known && (hasChapterTwoVisitContinuation(s) ? "会話の続き" : s.visitHint);
+      const tsumugiHere = state.chapter === 1 && s.kind === "tonari" && state.visitedDay.tonari_customer !== state.day
+        && spotPeople(s, { visitBlock }).some(person => person.id === "tsumugi" && person.known);
+      const visitHint = av.ok && known && (tsumugiHere ? "客席でつむぎに会える"
+        : hasChapterTwoVisitContinuation(s) ? "会話の続き" : s.visitHint);
       info.classList.add("spot-selected");
       info.setAttribute("role", "button");
       info.setAttribute("tabindex", "0");

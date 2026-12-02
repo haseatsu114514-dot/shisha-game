@@ -66,7 +66,7 @@ await suite("ch1-first-play-feedback", async check => {
       button.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
     }, { waitForAim, holdMs });
     await punch(true, hold ? 220 : 0);
-    assert.equal(await stamp.innerText(), hold ? "EXCELLENT" : "浅い穴。大きく減点");
+    assert.equal(await stamp.innerText(), hold ? "EXCELLENT・深さOK" : "浅い穴。次は少し長く");
     for (let i = 1; i < 12; i++) await punch(false, 0);
     assert.equal(await stamp.innerText(), "RING COMPLETE");
     await id(page, "hole-next").click();
