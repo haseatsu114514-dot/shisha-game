@@ -592,6 +592,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
         ]),
       ]),
     ]),
+    el("span.axe-flick-caption", { "aria-hidden": "true", text: "上へフリック" }),
   ]);
   let swipeShown = false, arrowBend = 0;
   pullHandle.addEventListener("animationend", e => {
@@ -651,12 +652,12 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
   // 的は中央。狙いの札（通常・青の宣言）は的の上に重ね、構えたら消える。回転ゲージは的のすぐ右に縦で立つ。
   // 左は見守りの一言とチャレンジ（投げている間は消える）、右は結果と操作のボタンだけ。
   const throwZone = el("div.axe-throw", { dataset: { test: "axe-throw" } }, [action, retry]);
-  const aimPanel = tapPull ? el("div.axe-aim-panel", [callControls]) : calls;
+  const aimPanel = tapPull ? el("div.axe-aim-panel", [callControls]) : null;
   const boardPane = el("div.axe-board-pane", [
-    el("p.axe-legend", { text: "赤6 · 5の円 · リング4〜1 · 宣言した青7／8" }), artBoard, board, zoom, aimPanel, status, handFront]),
+    el("p.axe-legend", { text: "赤6 · 5の円 · リング4〜1 · 宣言した青7／8" }), artBoard, board, zoom, calls, status, handFront]),
     side = el("aside.axe-side", { dataset: { test: "axe-side" } }, [matchScore, goals, companionCard]),
     panel = el("aside.axe-panel", [matchRecords, steps, liveScore, resultCard, note, feedback, steadiness, stability, keyhint, controls, throwZone]);
-  const body = el("div.axe-body", [side, boardPane, timing, panel]);
+  const body = el("div.axe-body", [side, boardPane, aimPanel, timing, panel]);
   // #2729 (2026-11-08): the per-throw strip shares the sign's row (between the title and the total), so the board gets that row's height.
   if (scorePill) scorePill.append(scoreFigures, scoreboard); else heading.insertBefore(scoreboard, total);
   root.append(heading, body, announcement);
