@@ -48,12 +48,12 @@
   transform-origin: center bottom;
 }
 #stage[data-portrait-scene="reel"] .reel-night .rw-bubble::after { left: 50%; margin-left: -5px; }
-#stage[data-portrait-scene="reel"] :is(.reel-widget, .rc-machine) .rw-machine::before {
+:is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) :is(.reel-widget, .rc-machine) .rw-machine::before {
   z-index: 0;
   background-image: url("../img/ui/pakki-slot/bezel-portrait.webp");
 }
-#stage[data-portrait-scene="reel"] :is(.rw-reel, .rc-reel) { z-index: 1; }
-#stage[data-portrait-scene="reel"] .rw-lever-arm {
+:is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) :is(.rw-reel, .rc-reel) { z-index: 1; }
+:is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) .rw-lever-arm {
   right: calc(-13px * var(--slot-scale));
   bottom: calc(9px * var(--slot-scale));
   width: calc(21px * var(--slot-scale));
@@ -62,10 +62,10 @@
   transform-origin: 43% 88%;
   background: url("../img/ui/pakki-slot/lever-portrait.webp") center / contain no-repeat;
 }
-#stage[data-portrait-scene="reel"] .rw-lever-arm::before,
-#stage[data-portrait-scene="reel"] .rw-lever-arm::after,
-#stage[data-portrait-scene="reel"] .rw-lever-pivot { display: none; }
-#stage[data-portrait-scene="reel"] .lever-pull .rw-lever-arm { animation-name: rw-lever-portrait; }
+:is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) .rw-lever-arm::before,
+:is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) .rw-lever-arm::after,
+:is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) .rw-lever-pivot { display: none; }
+:is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) .lever-pull .rw-lever-arm { animation-name: rw-lever-portrait; }
 @keyframes rw-lever-portrait { 35% { transform: rotate(28deg); } }
 
 /* 回転初フレームから点灯を反映するため、ランプは場面の判定を待たず縦の見た目でスタイルを当てる。 */

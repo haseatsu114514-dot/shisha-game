@@ -66,12 +66,18 @@
           "speaker": "",
           "face": "",
           "text": "奥まった席に、常連がいる。表情ひとつ変えないスーツ姿の、通称「鉄仮面さん」。",
-          "shot": "customer"
+          "shot": "customer",
+          "portrait": "salaryman",
+          "intro_on_portrait": true
         },
         {
           "speaker": "",
           "face": "",
           "text": "仕事帰りに必ず寄る。いつも同じ席。"
+        },
+        {
+          "type": "hide_portrait",
+          "char_id": "salaryman"
         },
         {
           "speaker": "",

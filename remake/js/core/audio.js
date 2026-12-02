@@ -900,6 +900,13 @@ export const SE = {
   },
   crack: () => { noise({ dur: 0.08, vol: 0.25, filter: 3000 }); tone({ freq: 300, to: 80, type: "square", dur: 0.12, vol: 0.12 }); },
   jingle: () => [523, 659, 784, 1047].forEach((f, i) => tone({ freq: f, type: "triangle", dur: 0.22, vol: 0.14, delay: i * 0.09 })),
+  levelUp: (milestone = false) => {
+    [587, 740, 880, 1175].forEach((freq, i) => {
+      tone({ freq, type: "triangle", dur: i === 3 ? .42 : .15, vol: .16, delay: i * .085 });
+    });
+    tone({ freq: 1480, dur: .35, vol: .07, delay: .27 });
+    if (milestone) tone({ freq: 1760, dur: .55, vol: .1, delay: .43 });
+  },
   // 章タイトルコールの録音（cue/chapter_call.wav）が読めない時の代わり。同じ時刻で、上がる風→低い「ドン」と金属の鳴り→鈴の4音
   chapterCall: () => {
     noise({ dur: 0.5, vol: 0.12, filter: 300, q: 0.7, sweepTo: 5000 });

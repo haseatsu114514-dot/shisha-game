@@ -1160,15 +1160,15 @@ async function advanceDay() {
     refreshWeather();
     updateHud();
     // 朝は寝た場所で目を覚ます（ふだんは家。前の夜の場面の絵を持ち越さない）
-    setBg(bgUrl(chapterDef?.wakeBackground?.() || "bg_home", "day"), { instant: true });
+    return setBg(bgUrl(chapterDef?.wakeBackground?.() || "bg_home", "day"), { instant: true });
   };
   if (!eveOfFinal && config?.fastDaily) {
-    wake();
+    await wake();
     dawnShownDay = state.day;
   } else if (!eveOfFinal) {
     // 夜の紫が降りて、DAYと残り日数がめくれ、地平線が昇って朝になる（大会当日は当日の演出に任せる）
     await dayTurn(async () => {
-      wake();
+      await wake();
       return { fromDay, day: chapterDay(state), fromLeft, left: daysLeft(), rain: isRainy(), weather: weatherOf(), forecast: tomorrowForecast(), sick: exhausted, tournamentName: chapterDef?.tournamentName, undatedNote: chapterDef?.undatedNote, dayLabel: chapterDef?.dayLabel };
     });
     dawnShownDay = state.day;
