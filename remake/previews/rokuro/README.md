@@ -70,7 +70,7 @@
 - `render.mjs` … canvas の描画（ろくろ・回転体の土・手・金の輪・深さの目盛り・泥はね）
 - `sfx.mjs` … 音（WebAudio で合成。回転のうなり・土の音・工程の「ぽん」・崩れ・糸切り）
 - `app.mjs` … 入力・毎コマの進行・案内の1行・メグルの一言・結果の札・本編への送信
-- `index.html` / `style.css` … 画面
+- `index.html` / `style.css` … 画面。見た目（藍の漆・金箔の縁・朱の釉・雲の飾り）は `style.css` 末尾の「見た目」の節で、部品の絵は `remake/img/ui/rokuro/`（OpenAI 画像API で作った。原画と指示文は `asset_sources/ui/rokuro-ui-20261202/`）
 
 ## テスト
 

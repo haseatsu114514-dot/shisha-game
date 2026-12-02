@@ -148,3 +148,138 @@ button:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--gold);outl
   .intro-art,.res-art .hot,.pedal .hint{animation:none}
   .res-art .hot{opacity:.5}
 }
+
+/* ══ 見た目（2026-12-02 オーナー「市販ゲームやソシャゲみたいな見た目に」）══
+   部品の絵は OpenAI 画像API で作った（原画と指示文は asset_sources/ui/rokuro-ui-20261202/）。文字は絵に描かせず、この書体で重ねる。
+   雲窯らしく「藍の漆＋金箔の縁＋朱の釉＋雲の飾り」。動きは、いまの工程・結果の出だけに強く付ける。 */
+:root{--lac:#1d2b52;--lac2:#141b36;--lac3:#0c1022;--leaf:#d9b45a;--leaf2:#f3dc9a;--washi:#f3e9d6;--vermi:#cf6a3a}
+#viewport{background:radial-gradient(ellipse at 50% 35%,#24305a 0%,#0c1022 72%)}
+#board{background:radial-gradient(ellipse at 50% 0%,#2b3a6b 0%,var(--lac2) 48%,var(--lac3) 100%);box-shadow:0 0 0 2px #3a4a7a,0 0 90px #000}
+
+/* 上の帯と工程のメダル */
+.top{background:linear-gradient(#26335f,#172042);box-shadow:inset 0 -3px 0 var(--leaf),0 6px 14px rgba(0,0,0,.45);padding:8px 14px 6px 12px;position:relative;z-index:2}
+.lamps{gap:6px}
+.lamps li{width:82px;color:#8f9bc4}
+.lamps i{width:60px;height:60px;border:0;border-radius:50%;font-size:0;color:transparent;background:url("../../img/ui/rokuro/step_icons.webp") no-repeat 0 0/500% 100%;filter:grayscale(.7) brightness(.55);transition:transform .3s,filter .3s}
+.lamps li:nth-child(2) i,.howto li:nth-child(2) i{background-position:25% 0}
+.lamps li:nth-child(3) i,.howto li:nth-child(3) i{background-position:50% 0}
+.lamps li:nth-child(4) i,.howto li:nth-child(4) i{background-position:75% 0}
+.lamps li:nth-child(5) i,.howto li:nth-child(5) i{background-position:100% 0}
+.lamps span{font-size:20px;letter-spacing:.02em}
+.lamps li.done{color:#d8c9a4}
+.lamps li.done i{background-color:transparent;filter:grayscale(.15) brightness(.9);position:relative}
+.lamps li.done i::after{content:"✓";position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:900;color:#2a1a0c;background:var(--leaf);box-shadow:0 0 0 2px var(--lac)}
+.lamps li.now{color:var(--leaf2)}
+.lamps li.now i{background-color:transparent;filter:none;box-shadow:0 0 0 3px var(--leaf2),0 0 22px rgba(243,220,154,.85);transform:scale(1.14);animation:lamp 1.6s ease-in-out infinite}
+@keyframes lamp{50%{box-shadow:0 0 0 3px var(--leaf2),0 0 34px rgba(243,220,154,1)}}
+.round{background:radial-gradient(circle at 50% 35%,#4a68b0,var(--lac) 70%);border:3px solid var(--leaf);color:var(--washi);box-shadow:0 4px 0 #070a16,inset 0 2px 0 rgba(255,255,255,.25);text-shadow:0 2px 0 rgba(0,0,0,.5)}
+
+/* いまやること: 金の線に挟んだ帯 */
+.coach{margin:6px 40px 4px;color:var(--washi);text-shadow:0 2px 0 #000,0 0 10px rgba(0,0,0,.6);
+  background:linear-gradient(90deg,transparent,var(--leaf) 18% 82%,transparent) top/100% 2px no-repeat,linear-gradient(90deg,transparent,var(--leaf) 18% 82%,transparent) bottom/100% 2px no-repeat,linear-gradient(90deg,transparent,rgba(12,16,34,.92) 14% 86%,transparent)}
+.coach em{color:var(--leaf2)}
+
+/* ろくろの場面: 金の縁 */
+.scene{border:3px solid var(--leaf);box-shadow:0 0 0 4px var(--lac),0 10px 24px rgba(0,0,0,.6);margin:4px 14px}
+.pop{color:#fff7dc;text-shadow:0 0 18px rgba(243,220,154,.95),0 4px 0 #3a2008;-webkit-text-stroke:2px #7a4a10}
+
+/* メグルの顔と名札・吹き出し */
+.face-wrap{position:relative;width:104px;height:104px}
+.face{border:4px solid var(--leaf);border-radius:22px;background:var(--lac);box-shadow:0 0 0 3px var(--lac),0 4px 0 #070a16}
+.name{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);padding:1px 12px;border-radius:999px;background:linear-gradient(#e07a46,#b24a22);border:2px solid var(--leaf2);color:#fff6e6;font-size:17px;font-weight:900;letter-spacing:.06em;white-space:nowrap;box-shadow:0 2px 0 #3a1608}
+.say{background:linear-gradient(#fbf4e6,var(--washi));color:#1d2033;border:3px solid var(--lac);box-shadow:0 0 0 2px var(--leaf),0 5px 0 #070a16}
+.say::before{left:-19px;border-right-color:var(--lac)}
+.say::after{content:"";position:absolute;left:-13px;top:50%;margin-top:-9px;border:9px solid transparent;border-right:13px solid #f8f0e1;border-left:0}
+
+/* 下: 漆の盆にペダルとパッド */
+.controls{background:linear-gradient(var(--lac2),var(--lac3));box-shadow:inset 0 3px 0 var(--leaf),inset 0 14px 20px rgba(0,0,0,.45);padding-top:14px}
+.pedal{background:linear-gradient(#22305c,#141b36);border:3px solid var(--leaf);box-shadow:0 5px 0 #070a16,inset 0 2px 0 rgba(255,255,255,.12)}
+.pedal-track{width:76px;border-radius:0;background:url("../../img/ui/rokuro/pedal.webp") center/100% 100% no-repeat;box-shadow:none}
+.pedal .knob{background:linear-gradient(#fbe7ad,#c8913c);border-color:#fff3cc;box-shadow:0 4px 0 #5a3a10,0 0 0 2px #5a3a10}
+.pedal .knob::before,.pedal .knob::after{background:#7a4f18}
+.pedal-cap{color:var(--leaf2)}
+.pedal[data-state=slow],.pedal[data-state=fast]{border-color:var(--warn);box-shadow:0 5px 0 #070a16,0 0 18px rgba(255,154,122,.6)}
+.pad{background:url("../../img/ui/rokuro/pad.webp") center/cover;border:4px solid var(--leaf);box-shadow:inset 0 0 0 3px rgba(29,43,82,.9),inset 0 -10px 24px rgba(0,0,0,.35),0 5px 0 #070a16}
+.pad.down{background:url("../../img/ui/rokuro/pad.webp") center/cover;border-color:var(--leaf2);filter:brightness(1.1);box-shadow:inset 0 0 0 3px rgba(29,43,82,.9),0 0 26px rgba(243,220,154,.75),0 5px 0 #070a16}
+#board .pad-art,#board[data-step] .pad-art{width:168px;height:168px;border-radius:50%;background:url("../../img/ui/rokuro/step_icons.webp") no-repeat 0 0/500% 100%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+#board[data-step=open] .pad-art{background-position:25% 0}
+#board[data-step=pull] .pad-art{background-position:50% 0}
+#board[data-step=cut] .pad-art{background-position:100% 0}
+#board[data-step=shape] .pad-art{display:none}
+.pad.down .pad-art{transform:scale(.94)}
+.pad-word{padding:4px 26px;border-radius:999px;background:rgba(12,16,34,.72);color:var(--washi);box-shadow:0 0 0 2px rgba(217,180,90,.7)}
+.gauge{background:var(--lac3);box-shadow:inset 0 0 0 2px var(--leaf)}
+.gauge .g-fill{background:linear-gradient(90deg,var(--vermi),var(--leaf2))}
+.shape-marks li{background:rgba(12,16,34,.75);color:var(--washi);box-shadow:0 0 0 2px rgba(217,180,90,.5)}
+.shape-marks li.near{background:var(--leaf);color:#2a1a0c}
+
+/* 札: 藍の漆と金の縁の枠（9分割） */
+.card{background:none;border-radius:0;border:var(--frame-w,44px) solid transparent;border-image:url("../../img/ui/rokuro/panel.webp") var(--frame-slice,64) fill / var(--frame-w,44px) stretch;box-shadow:none;filter:drop-shadow(0 18px 36px rgba(0,0,0,.75));color:#1d2033}
+.kicker{margin:0 0 2px;font-size:22px;font-weight:900;letter-spacing:.3em;color:var(--vermi)}
+.intro{padding:6px 10px 14px}
+.intro-art{margin:-150px 0 0}
+.intro h1{margin:4px -34px 6px;padding:20px 80px 26px;background:url("../../img/ui/rokuro/ribbon.webp") center/100% 100% no-repeat;color:#fff6e6;font-size:36px;white-space:nowrap;text-shadow:0 2px 0 #6a240c,0 0 8px rgba(0,0,0,.35)}
+.intro p{color:#3d5a9e}
+.btn-art,.gold,#again{background:none;box-shadow:none;border-radius:0;border-style:solid;border-color:transparent}
+.gold{border-image:url("../../img/ui/rokuro/btn_gold.webp") 0 var(--btn-slice,150) fill / 0 var(--btn-end,40px) stretch;border-width:0 var(--btn-end,40px);color:#3a1f08;text-shadow:0 1px 0 rgba(255,244,210,.85)}
+#again{border-image:url("../../img/ui/rokuro/btn_indigo.webp") 0 var(--btn-slice,150) fill / 0 var(--btn-end,40px) stretch;border-width:0 var(--btn-end,40px);color:var(--washi);text-shadow:0 2px 0 #070a16}
+.gold:active,#again:active{transform:translateY(3px) scale(.98);box-shadow:none;filter:brightness(.92)}
+.big{height:104px;min-width:400px;font-size:40px}
+.howto{padding:8px 6px 6px}
+.howto li{grid-template-columns:58px 128px 1fr;color:#1d2033}
+.howto li i{width:54px;height:54px;border-radius:50%;font-size:0;background:url("../../img/ui/rokuro/step_icons.webp") no-repeat 0 0/500% 100%}
+.how-foot{color:#3d5a9e}
+.how-foot em{color:#a8691a}
+.close{right:-40px;top:-46px}
+
+/* 結果: 後光・評価のメダル・出の動き（ガチャの結果のように） */
+.result{padding:0 8px 8px}
+.res-title{margin:-6px -30px 0;padding:12px 0 18px;width:calc(100% + 60px);text-align:center;background:url("../../img/ui/rokuro/ribbon.webp") center/100% 100% no-repeat;color:#fff6e6;font-size:30px;font-weight:900;letter-spacing:.3em;text-shadow:0 2px 0 #6a240c}
+.res-art{width:300px;height:300px;margin-top:2px}
+.res-art .burst{position:absolute;inset:-90px;background:url("../../img/ui/rokuro/burst.webp") center/contain no-repeat;animation:burst-in .7s ease-out both,spin 28s linear .7s infinite;pointer-events:none}
+.res-art img{animation:rise .6s cubic-bezier(.2,1.3,.4,1) .15s both}
+.res-art .hot{animation:rise .6s cubic-bezier(.2,1.3,.4,1) .15s both,heat 3.6s ease-in-out .8s infinite alternate}
+@keyframes burst-in{0%{opacity:0;transform:scale(.4) rotate(-20deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{0%{opacity:0;transform:translateY(30px) scale(.8)}100%{opacity:1;transform:none}}
+.res-art .thermo{background:linear-gradient(90deg,var(--ai),var(--vermi));border:2px solid var(--leaf2)}
+.res-grade,.res-grade[data-grade]{width:118px;height:118px;padding-bottom:16px;border-radius:0;background:url("../../img/ui/rokuro/medal.webp") center/contain no-repeat;box-shadow:none;font-size:62px;color:#fff7dc;-webkit-text-stroke:2px #6a3d0c;text-shadow:0 3px 0 #3a2008,0 0 14px rgba(255,214,130,.95);animation:stamp .55s cubic-bezier(.2,1.7,.4,1) .55s both}
+.res-grade[data-grade=A]{color:#ffe1cf;text-shadow:0 3px 0 #3a1408,0 0 14px rgba(224,103,58,.95)}
+.res-grade[data-grade=B]{color:#e3ebff;-webkit-text-stroke-color:#1d2b52;text-shadow:0 3px 0 #0c1022,0 0 12px rgba(127,155,224,.95)}
+.res-grade[data-grade=C]{color:#efe6da;-webkit-text-stroke-color:#4a3a2a;text-shadow:0 3px 0 #1a120c}
+@keyframes stamp{0%{opacity:0;transform:scale(2.4) rotate(-12deg)}100%{opacity:1;transform:none}}
+.res-head h2{font-size:36px;color:#1d2033}
+.res-stats li{background:linear-gradient(90deg,rgba(29,43,82,.12),rgba(29,43,82,.03));border:1px solid rgba(217,180,90,.65);border-radius:12px}
+.res-stats small{color:#3d5a9e}
+.res-stats b{color:#1d2033}
+.res-btns{gap:10px}
+.res-btns button{height:92px;min-width:0;width:270px;font-size:32px}
+.toast{background:rgba(12,16,34,.94);border-color:var(--leaf)}
+#board[data-phase=intro] .controls,#board[data-phase=intro] .talk{filter:brightness(.5) saturate(.8)}
+
+@media (prefers-reduced-motion: reduce){
+  .lamps li.now i,.res-art .burst,.res-art img,.res-grade,.res-grade[data-grade]{animation:none}
+  .res-art .hot{animation:none;opacity:.5}
+}
+/* 9分割の切り位置（部品の原寸 → 画面上の太さ）。枠は panel.webp 512px の角の雲まで、ボタンは端の雲まで */
+.card{--frame-slice:58;--frame-w:46px}
+.gold,#again{--btn-slice:124}
+.big{--btn-end:88px}
+.res-btns .gold{--btn-end:78px}
+#again{--btn-end:84px}
+/* 工程の絵の位置は li ごとに変数で持つ（いま・済みの状態でも、古い background の一括指定に消されない） */
+.lamps li:nth-child(1),.howto li:nth-child(1){--ix:0%}
+.lamps li:nth-child(2),.howto li:nth-child(2){--ix:25%}
+.lamps li:nth-child(3),.howto li:nth-child(3){--ix:50%}
+.lamps li:nth-child(4),.howto li:nth-child(4){--ix:75%}
+.lamps li:nth-child(5),.howto li:nth-child(5){--ix:100%}
+.lamps li i,.lamps li.done i,.lamps li.now i,.howto li i{background:url("../../img/ui/rokuro/step_icons.webp") no-repeat var(--ix,0%) 0/500% 100%}
+/* ボタンは絵の端（雲）を内側に描き、文字の幅は削らない */
+.gold,#again{border-width:0;padding:0 26px}
+.howto li{grid-template-columns:56px 116px 1fr;font-size:23px}
+.pad-word:empty{display:none}
+#board[data-phase=result] .pad-art{display:none}
+.res-btns .gold,.res-btns #again{--btn-end:62px;font-size:30px;padding:0 18px}
+/* はじめの札は、場面（ろくろ）の中に収める（板の高さが最小の 1180 でも吹き出しにかからない） */
+.intro{top:15%}
+.intro-art{width:200px;height:200px;margin:-118px 0 0}
