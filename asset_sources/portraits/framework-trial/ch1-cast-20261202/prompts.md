@@ -174,3 +174,13 @@ Maki Onozaki, woman who runs the local axe-throwing bar that can be visited in c
 ## 余白の再調整
 
 みんと、なる、スミさんは、顔・衣装・立ち方を維持し、上下に透明な余白を入れて靴底全体が見えるように画像生成で調整した。
+
+
+
+## みんととお姉さんの顔合わせ
+
+店の衣装のみんとを顔の基準にし、お姉さんの私服姿を微調整した。目尻、虹彩の緑、頬から顎、口角の癖を揃えた。普段着と表情の違いは比較図で確認できる。
+
+```text
+Edit image 1, the full-body casual outfit portrait ("Oneesan"). Image 2 is the exact same adult woman (Minto) at work, and is the sole identity reference for the small face/near-face adjustment. Deliver a single full-body sprite of Oneesan in the existing pose and entire existing outfit from image 1. The desired narrative effect is that a player realizes this is the same person only when looking at her face closely. Make image 1's underlying face construction unmistakably image 2's under comparison: match the slightly upturned outer eyelids and longer outer black upper lash, equal eye spacing and iris size, precisely the same jade-to-lime green inner iris with its little highlight shape but lowered brightness consistent with everyday lighting, same low eyebrow arch, the curve of the left cheek into the same short soft tapered chin, the same tiny nose offset, and the same slight asymmetry of the closed smile. Keep her casual expression a little calmer and blush subtler. Match image 2's black hair with very subdued cool plum undertone and the same distinctive small uneven lock in the bangs just above the eye. Do not transfer the horns, bat-wing clips, café costume, choker, work makeup, or the cheek-touch gesture. Preserve image 1's existing cardigan, neckline, green clover pendant, small green earring, bag with green heart charm, hands, skirt, tights and shoes. Keep all of image 1 below the neck visually identical. No added clues or text, no new jewelry or facial marks. Original hand-drawn matte cel shading with genuine cutout transparency, full 1024x1536 composition. Keep at least a small transparent margin around her hair and both shoe soles.
+```
