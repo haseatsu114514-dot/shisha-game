@@ -11,7 +11,7 @@
 | [投稿 B](tsumugi-approved/portfolio-b.png) | 右下の小さな作品枠で、猫の葉脈と煙の尾を読みやすくした。 |
 | [観察 A](tsumugi-approved/notes-a.png) | 右下のはじめの手を小さくし、脇に「音を立てずに置く」と入れた。 |
 | [応募 B](tsumugi-approved/contest-b.png) | 葉耳の猫を窓辺に置き、瓶の棚と働く手元、店名「tonari」を描いた。つむぎの耳のスタッズを外した。 |
-| [黒板 B](tsumugi-approved/chalk-b.png) | 「はじめての方も、どうぞ」を入れ、煙の尾を三行に絡めた。おすすめの項目名は台本に指定がないため、チョークの短い線で示した。 |
+| [黒板 B](tsumugi-approved/chalk-b.png) | 最上段に店名「tonari」と業態「シーシャ」をチョーク風に入れた。中央に葉耳の猫、その下に煙の尾が絡む三行、下端に「はじめての方も、どうぞ」を置いた。おすすめの項目名は台本に指定がないため、チョークの短い線で示した。 |
 
 ## A・B・Cを比べる4場面
 
@@ -22,7 +22,7 @@
 | 第1章・投稿画面 | `ch1_tsumugi_third` の「つむぎが自分の投稿画面を開く」から、雨が嫌そうな鳥の話まで | 苔の羽の鳥と角に森のある鹿を大きく。葉耳の猫は小さい作品枠に置く。フォロワー数は本文で読む。[台本](https://github.com/haseatsu114514-dot/shisha-game/blob/f78c63c511738101bc590db2ddd0e63e572fcb35/data/dialogue/ch1_tsumugi.json#L561) |
 | 第1章・tonariの観察スケッチ | `ch1_tsumugi_fourth` の「画面には、tonariのスケッチが並んでいた」から、はじめが自分の手に気づくところまで | 窓の光・グラス・棚に伸びるスミの手・小さく描かれたはじめの手。終盤で開く葉のない猫は別ページ。観察の細かさが、キメラの形にもつながる。[台本](https://github.com/haseatsu114514-dot/shisha-game/blob/f78c63c511738101bc590db2ddd0e63e572fcb35/data/dialogue/ch1_tsumugi.json#L675) |
 | 第1章・応募作の完成画 | `ch1_tsumugi_sketch` の「……できました。応募する絵」の直後 | 窓辺の葉耳の猫、明かり、瓶、働く手、はじめの後ろ姿。採用時は台詞で読める「tonari」を指定の位置に文字入れする。完成した一枚が小さくならない構図にし、第3章の入選報告でも同じ作品を使う。[応募](https://github.com/haseatsu114514-dot/shisha-game/blob/f78c63c511738101bc590db2ddd0e63e572fcb35/data/dialogue/ch1_main.json#L2154)・[入選](https://github.com/haseatsu114514-dot/shisha-game/blob/f78c63c511738101bc590db2ddd0e63e572fcb35/data/dialogue/ch3_main.json#L2574) |
-| 第5章・店先の黒板 | `ch5_tsumugi_full_house` の翌朝、窓辺で眠る猫を描いて最初の客に声をかけるまで | 第1章の猫をひと目で読めるチョークの線にする。煙の尾が今日のおすすめの三行へつながる。採用時は「はじめての方も、どうぞ」とメニューを台本に合わせて文字入れする。顔、チョークを持つ手、猫を同時に見せる。[台本](https://github.com/haseatsu114514-dot/shisha-game/blob/f78c63c511738101bc590db2ddd0e63e572fcb35/data/dialogue/ch5_main.json#L1370) |
+| 第5章・店先の黒板 | `ch5_tsumugi_full_house` の翌朝、窓辺で眠る猫を描いて最初の客に声をかけるまで | 店名「tonari」と「シーシャ」が通りから読める位置に来る。第1章の葉耳の猫から煙の尾が今日のおすすめの三行へつながり、「はじめての方も、どうぞ」で締める。顔、チョークを持つ手、猫を同時に見せる。[台本](https://github.com/haseatsu114514-dot/shisha-game/blob/f78c63c511738101bc590db2ddd0e63e572fcb35/data/dialogue/ch5_main.json#L1370) |
 
 ## 仕上げ前の選別メモ（2026-12-02）
 
