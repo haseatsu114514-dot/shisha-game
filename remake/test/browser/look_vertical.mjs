@@ -496,6 +496,46 @@ await suite("look_vertical", async (check) => {
     await assertNoRise();
   }, { ...TALL, pageEntry: entry });
 
+  // #4555: タイトルの「はじめから」の確かめは、場の背景（bg_title のドット風の煙とシーシャ台）を縦に拡大せず、タイトルのキービジュアルを写す
+  await check("title-new-confirm-shows-title-key-visual", async (page) => {
+    await waitScene(page, "title");
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      Object.assign(core.newGame(), { chapter: 1, phase: "daily", day: 7 });
+      core.save();
+      (await import("./js/scenes/title.js")).showTitle();
+    });
+    await waitScene(page, "title");
+    await page.locator(".vt-tt.vt-tt-ready").waitFor();
+    await page.locator("#screen > .title .title-art.ready").waitFor({ state: "attached" });
+    await page.locator(t("vt-title-new")).tap();
+    await waitScene(page, "menu");
+    await page.locator(t("vt-confirm-new")).waitFor();
+    const art = page.locator(t("vt-title-dialog-art"));
+    await art.waitFor();
+    const files = await page.evaluate(() => {
+      const name = (value) => (/url\((['"]?)(.*?)\1\)/.exec(value || "")?.[2] || "").split("/").pop();
+      return {
+        shown: name(document.querySelector('[data-test="vt-title-dialog-art"]').style.backgroundImage),
+        title: name(getComputedStyle(document.querySelector("#screen > .title .title-art")).backgroundImage),
+      };
+    });
+    assert.match(files.shown, /^title_art_/, JSON.stringify(files));
+    assert.equal(files.shown, files.title, "the dialog shows the same key visual as the title");
+    const look = await page.evaluate(() => {
+      const shell = document.querySelector('[data-test="vt-shell"]');
+      const pic = document.querySelector('[data-test="vt-picture"]').getBoundingClientRect();
+      const choice = document.querySelector('[data-test="vt-cancel-new"]').getBoundingClientRect();
+      return { flag: shell.dataset.titleDialog, pad: getComputedStyle(document.querySelector('[data-test="vt-dpad"]')).visibility,
+        picFull: Math.round(pic.height) >= innerHeight - 1, choiceLow: choice.bottom > innerHeight * 0.8 };
+    });
+    assert.deepEqual(look, { flag: "on", pad: "hidden", picFull: true, choiceLow: true }, "full-screen key visual, no pad, choices where the title menu was");
+    await page.locator(t("vt-cancel-new")).tap();
+    await waitScene(page, "title");
+    assert.equal(await art.count(), 0, "the key visual leaves with the dialog");
+    assert.equal(await page.locator(t("vt-shell")).evaluate(shell => shell.dataset.titleDialog), undefined, "the title-dialog look leaves with it");
+  }, { ...TALL, pageEntry: entry });
+
   await check("title-and-conversation-in-two-line-pages", async (page) => {
     await waitScene(page, "title");
     assert.equal(await page.evaluate(() => document.documentElement.dataset.look), "vertical");
