@@ -49,6 +49,8 @@ export function createSheetScene(frame) {
     },
     leave() { inner.leave(); inner.pane.hidden = true; delete frame.root.dataset.sheet; frame.root.dataset.layout = ""; keys = []; },
     sync,
+    syncAffinity: inner.syncAffinity,
+    clearAffinity: inner.clearAffinity,
     dir(dir) {
       const body = host.querySelector(".rs-body");
       if (body) body.scrollBy({ top: (dir === "up" ? -1 : 1) * body.clientHeight * 0.6, behavior: "smooth" });

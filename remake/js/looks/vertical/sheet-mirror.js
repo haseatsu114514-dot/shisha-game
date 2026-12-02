@@ -8,6 +8,9 @@
 //   - 元の CSS は #stage の中でしか効かないので、写しは look-vertical-sheet.css の .vt-sheet-pane の規則だけで組む。
 //     元のクラスは「s-元の名前」として写しに付ける（画面ごとの見た目の調整に使う）
 import { el } from "../../core/util.js";
+import { affinityNoticeModel } from "../../core/ui.js";
+import { limeReplyAffinity } from "../../daily/phone.js";
+import { playAffinityCard } from "./affinity-notice.js";
 const SKIP_TAGS = new Set(["script", "style", "svg", "canvas", "video", "audio", "iframe", "template", "noscript", "rt", "rp", "dialog"]);
 // 写さない飾り（端末の枠・幕・入力中の点々の顔の空き）。新版（looks/neo）が現行の画面に足す飾り（neo- で始まるクラス）も写さない
 const SKIP = ".phone-notch, .phone-status, .modal-backdrop, .dm-backdrop, .lime-face.gap, .modal-ghost, [class^='neo-'], [class*=' neo-']";
@@ -48,6 +51,7 @@ function liveSheet() {
 
 /** 写しの部品の種類と並べ方を、元の要素から決める。写さない物は null。 */
 function describe(src) {
+  if (src.matches(".lime-affinity-reply")) return { kind: "affinity" };
   // 大きな図（章のクリアの成長のグラフなど）は、色を写した複製で見せる。小さな飾りの図は写さない
   if (src.localName === "svg" && !src.closest("[aria-hidden='true']") && src.getBoundingClientRect().width >= 60) return { kind: "svg" };
   if (src.hidden || SKIP_TAGS.has(src.localName) || src.matches(SKIP)) return null;
@@ -89,7 +93,7 @@ function flowOf(cs) {
  * 写しの部品を作る・書き直す道具。relay: 元の要素へ操作を中継する（押す・値を入れる）。
  * cache: 元の要素 → 写しの要素（同じ元の要素には同じ写しを使い回す）。
  */
-function createMirror({ testPrefix = "sheet-", onRelay = () => {} } = {}) {
+function createMirror({ testPrefix = "sheet-", onRelay = () => {}, affinitySlots } = {}) {
   let cache = new WeakMap();
 
   // 中継の後は写し直す（チェックや範囲の値のように、DOM の属性が変わらない変化もあるため）
@@ -152,6 +156,11 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {} } = {}) {
       case "gauge": case "pips": case "inl": return document.createElement("span");
       case "meter": return el("span", {}, [el("i.rs-fill")]);
       case "svg": return document.createElement("span");
+      case "affinity": {
+        const slot = el("div");
+        affinitySlots.set(slot, src);
+        return slot;
+      }
       default: return document.createElement(spec.inline ? "span" : "div");
     }
   }
@@ -180,6 +189,7 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {} } = {}) {
 
   function fill(node, src, spec) {
     switch (spec.kind) {
+      case "affinity": return;
       case "btn": {
         setAttr(node, "disabled", !!src.disabled || src.getAttribute("aria-disabled") === "true");
         setAttr(node, "value", src.getAttribute("value"));
@@ -381,8 +391,40 @@ export function createSheetMirror(shell) {
   const foot = el("div.rs-region.rs-foot", { dataset: { test: "vt-sheet-pane-foot" } });
   const pane = el("div.vt-sheet-pane", { hidden: true, dataset: { test: "vt-sheet-pane" } }, [head, body, foot]);
   let live = null, kind = "", identity = null, version = 0, drawn = -1, pressing = false, pressAt = 0;
-  const mirror = createMirror({ onRelay: () => { version++; pressing = false; } });
+  const affinitySlots = new WeakMap();
+  const mirror = createMirror({ onRelay: () => { version++; pressing = false; }, affinitySlots });
   let observer = null;
+  let affinityCard = null, affinitySource = null;
+
+  function clearAffinity() {
+    affinityCard?.remove();
+    affinitySource?.remove();
+    affinityCard = affinitySource = null;
+  }
+
+  function syncAffinity(visible) {
+    if (affinityCard && (!affinityCard.isConnected || !limeReplyAffinity(affinitySource)?.live())) clearAffinity();
+    affinityCard?.toggleAttribute("data-paused", !visible);
+    if (!visible || kind !== "lime") return;
+    for (const slot of body.querySelectorAll(".rs-affinity")) {
+      const source = affinitySlots.get(slot);
+      const reward = limeReplyAffinity(source);
+      if (!reward || reward.shown || !reward.live()) continue;
+      if (reward.promote) {
+        reward.promote();
+        source.remove();
+      } else if (!affinityCard) {
+        reward.shown = true;
+        affinitySource = source;
+        const atBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 6;
+        const model = affinityNoticeModel(reward.payload, reward.view);
+        affinityCard = playAffinityCard(slot, { ...model, name: reward.name, face: reward.face }, {
+          compact: true, onEnd: clearAffinity,
+        });
+        if (atBottom) body.scrollTop = body.scrollHeight;
+      }
+    }
+  }
 
   const watch = () => {
     observer?.disconnect();
@@ -414,8 +456,18 @@ export function createSheetMirror(shell) {
     const keep = body.scrollTop;
     const setRegion = (region, sources) => {
       const list = sources.flatMap((source) => source.whole ? [mirror.mirror(source.node)] : mirror.childrenOf(source.node)).filter(Boolean);
-      const now = region.childNodes;
-      if (!(now.length === list.length && list.every((node, i) => now[i] === node))) region.replaceChildren(...list);
+      if (region === body && kind === "lime") {
+        // 吹き出しが増えても表示中のカードを付け直さず、塗りを続ける。
+        const keep = new Set(list);
+        for (const node of [...region.childNodes]) if (!keep.has(node)) node.remove();
+        list.forEach((node, i) => {
+          const before = region.childNodes[i] || null;
+          if (before !== node) region.insertBefore(node, before);
+        });
+      } else {
+        const now = region.childNodes;
+        if (!(now.length === list.length && list.every((node, i) => now[i] === node))) region.replaceChildren(...list);
+      }
       region.hidden = !list.length;
     };
     setRegion(head, parts.head);
@@ -549,11 +601,14 @@ export function createSheetMirror(shell) {
   return {
     pane,
     sync,
+    syncAffinity,
+    clearAffinity,
     enter() {
       live = null; identity = null; drawn = -1; version = 0; kind = ""; pressing = false;
       watch();
     },
     leave() {
+      clearAffinity();
       observer?.disconnect();
       observer = null;
       head.replaceChildren(); body.replaceChildren(); foot.replaceChildren();
