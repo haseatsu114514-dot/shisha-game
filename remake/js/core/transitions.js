@@ -429,10 +429,21 @@ export async function nightToMorning(host, mid) {
   const unhold = holdCover();
   const node = el("div.tr-dawn", { "aria-hidden": "true", dataset: { transition: "dawn" } });
   // 縦画面を縦持ちで使っている間は、縦の舞台（core/motion-frame.js・VPO18）で画面いっぱいに見せる。
-  // 部屋の絵は窓（光の出どころ）が横の同じ割合の所に来るよう寄せて敷き、日付の題字は画面の下の方に大きく出す（css/base.css の .mo-portrait.tr-dawn）
+  // 部屋の絵は自宅の上窓に合わせ、日付の題字は画面の下の方に大きく出す（css/base.css の .mo-portrait.tr-dawn）
   const mounted = mountMotion(node, { portrait: true, host });
   const tall = mounted.frame.portrait;
-  const fitPic = (pic) => { if (tall && pic && isHome(pic)) pic.style.backgroundPosition = "61% 50%"; return pic; };
+  const room = tall && document.querySelector(".vt-shell .vt-pic")?.getBoundingClientRect();
+  const fitPic = (pic) => {
+    if (tall && pic && isHome(pic)) {
+      // 自宅を表示する縦画面の上窓と同じ範囲で切り抜く。所有台を描くSVGも同じ大きさになる。
+      if (room?.width && room.height) {
+        pic.style.height = `${mounted.frame.W * room.height / room.width}px`;
+        pic.style.bottom = "auto";
+      }
+      pic.style.backgroundPosition = "50% 40%";
+    }
+    return pic;
+  };
   try {
     // 1. 眠る前の絵（写し）の上で灯りが落ちる。写しは元の絵と同じなので、上に出ていた画面だけが消えていく
     const night = fitPic(bgSnapshot()) || el("div.tr-dawn-pic.blank");

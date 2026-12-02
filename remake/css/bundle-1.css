@@ -5782,13 +5782,11 @@ button.lime-push:focus-visible { outline: 3px solid var(--lime); outline-offset:
 body[data-weather="outdoor"] .map-weather { display: none; }
 
 /* 暗転が終わった朝に、睡眠による回復を見せる。 */
-.sleep-recovery { position:absolute; left:50%; top:37%; translate:-50% 0; width:540px; padding:30px 38px;
-  border:1px solid #c8e8ca; border-radius:12px; background:#101b17f7; color:#fff; text-align:center;
-  opacity:0; transform:translateY(12px); transition:opacity .22s,transform .22s; box-shadow:0 12px 50px #0008; }
-.sleep-recovery.show {opacity:1; transform:none;}
-.sleep-recovery p {font-size:25px; margin:0 0 24px; font-weight:700;}
+.sleep-recovery { position:absolute; left:50%; top:42%; translate:-50% 0; width:min(64%, 480px);
+  opacity:0; transition:opacity .12s; pointer-events:none; filter:drop-shadow(0 3px 10px #050b08); }
+.sleep-recovery.show {opacity:1;}
 .sleep-gauge {height:26px; border-radius:14px; padding:3px; background:#030e08; border:1px solid #9bd2a488; overflow:hidden;}
-.sleep-gauge b {display:block; height:100%; border-radius:10px; background:var(--stamina-fill); box-shadow:0 0 18px var(--stamina-fill); transition:width 1.05s cubic-bezier(.25,.65,.3,1);}
+.sleep-gauge b {display:block; height:100%; border-radius:10px; background:var(--stamina-fill); box-shadow:0 0 18px var(--stamina-fill); transition:width .62s cubic-bezier(.25,.65,.3,1);}
 @media(prefers-reduced-motion:reduce) {.sleep-recovery,.sleep-gauge b {transition:none; transform:none;}}
 .keepsake-list { display: flex; gap: 16px; margin-bottom: 20px; }
 .keepsake-card { display: flex; align-items: center; gap: 15px; background: #100b1b; border: 1px solid #e8c27a55; border-radius: 10px; padding: 10px; text-align: left; cursor: pointer; }
@@ -9684,8 +9682,8 @@ body.craft-stage .craft-rank-burst { --from-x: 837px; --from-y: 330px; }
 /* 設定変更（観音堂のあと）: 白く光って一筋の光が走る。虹は当たり専用なので使わない */
 .rw-bubble.setting { color: #1b2a3a; background: #e9f7ff; box-shadow: 0 0 12px rgba(160, 225, 255, 0.9); }
 .rw-bubble.setting::after { border-top-color: #e9f7ff; }
-.reel-widget.setting-change .rw-machine { border-color: #bfeaff; box-shadow: 0 0 14px 4px rgba(170, 230, 255, 0.8); animation: rw-setting-glow 0.6s ease-in-out 3 alternate; overflow: hidden; }
-.reel-widget.setting-change .rw-machine::before {
+.reel-widget.setting-change .rw-machine { border-color: #bfeaff; box-shadow: 0 0 14px 4px rgba(170, 230, 255, 0.8); animation: rw-setting-glow 0.6s ease-in-out 3 alternate; }
+.reel-widget.setting-change .rw-machine::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -9708,7 +9706,7 @@ body.craft-stage .craft-rank-burst { --from-x: 837px; --from-y: 330px; }
   .lamp-lit[data-lamp-pattern]:where(:not([data-lamp-pattern="gold"]), :root[data-look="vertical"] #stage *) .rw-lamp-wrap::before,
   .lamp-lit[data-lamp-pattern]:where(:not([data-lamp-pattern="gold"]), :root[data-look="vertical"] #stage *) .rw-lamp.lit::before,
   .rc-board.reach .rc-reels::after,
-  .reel-widget.setting-change .rw-machine, .reel-widget.setting-change .rw-machine::before { animation: none; }
+  .reel-widget.setting-change .rw-machine, .reel-widget.setting-change .rw-machine::after { animation: none; }
 }
 
 /* ---- カットイン（ボーナス揃え／フリーズ）。操作を邪魔しない自走演出 ---- */

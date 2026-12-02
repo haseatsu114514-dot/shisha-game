@@ -9,6 +9,7 @@ import { HOME_CITY_EN, currentCity } from "../core/city-locations.js";
 import { el, yen, sleep } from "../core/util.js";
 import { layers, gainCard } from "../core/ui.js";
 import { on } from "../core/bus.js";
+import { mountMotion } from "../core/motion-frame.js";
 import { SE } from "../core/audio.js";
 import { state } from "../core/state.js";
 import { staminaRatio, currentCondition, maxStamina } from "../core/stats.js";
@@ -315,17 +316,15 @@ export async function presentSleepRecovery({ before, after }) {
   const maximum = maxStamina();
   const fill = el("b", { style: `width:${Math.min(100, before / maximum * 100)}%` });
   const panel = el("div.sleep-recovery", { dataset: { test: "sleep-recovery", health: conditionForRatio(after / maxStamina({ forCondition: true })).health }, role: "status" }, [
-    el("p", { text: "ぐっすり眠って、体力が回復した" }),
     el("div.sleep-gauge", { role: "img", "aria-label": "睡眠で体力が回復している" }, [fill]),
   ]);
-  layers.fx.append(panel);
+  const mounted = mountMotion(panel, { portrait: true, host: layers.fx });
   await sleep(30);
   panel.classList.add("show");
-  await sleep(180);
+  await sleep(80);
   fill.style.width = `${Math.min(100, after / maximum * 100)}%`;
   panel.querySelector(".sleep-gauge").setAttribute("aria-label", "睡眠で体力が回復した");
-  await sleep(1250);
+  await sleep(680);
   panel.classList.remove("show");
-  await sleep(220);
-  panel.remove();
+  mounted.remove();
 }
