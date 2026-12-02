@@ -468,7 +468,8 @@
 .vtc-result-next { min-height: calc(5.2 * var(--u)); margin-top: calc(0.2 * var(--u)); padding: calc(0.6 * var(--u)) calc(1.6 * var(--u)); border: calc(0.14 * var(--u)) solid var(--acc); border-radius: calc(2.6 * var(--u));
   font-size: calc(1.74 * var(--u)); font-weight: 700; letter-spacing: 0.04em; color: var(--deep); background: var(--acc); box-shadow: 0 0 calc(1.6 * var(--u)) color-mix(in srgb, var(--acc) 45%, transparent); touch-action: manipulation; }
 .vtc-result-next:active { transform: scale(0.98); }
-.vtc-count { position: absolute; z-index: 12; left: 0; right: 0; top: calc(100% - var(--cp) - var(--band) - var(--safe-b) - 11 * var(--u)); height: calc(9 * var(--u)); display: grid; place-items: center; pointer-events: none;
+/* 帯の上端から 4.5u 上。2u 上だと吸い出しの2行の教え（吹き出し）に数字の下端がかかり、1文字隠れた（#4588 検品で実測）。 */
+.vtc-count { position: absolute; z-index: 12; left: 0; right: 0; top: calc(100% - var(--cp) - var(--band) - var(--safe-b) - 13.5 * var(--u)); height: calc(9 * var(--u)); display: grid; place-items: center; pointer-events: none;
   font-size: calc(8 * var(--u)); font-weight: 900; font-style: italic; line-height: 1; color: #fff; text-shadow: 0 0 calc(2 * var(--u)) var(--acc), 0 calc(0.4 * var(--u)) calc(1.2 * var(--u)) #000; }
 /* 穴あけのアルミと雑念回避の盤は絵の中央を使う。数字は工程の帯の下、盤の上端へ。 */
 .vtc:is([data-step="holes"], [data-step="dodge"]) .vtc-count { top: calc(8 * var(--u)); height: calc(6.5 * var(--u)); font-size: calc(6 * var(--u)); }
