@@ -71,7 +71,9 @@ const scenes = new Map(file.dialogues.map(scene => [scene.dialogue_id, scene]));
 assert.deepEqual([...scenes.keys()].sort(), [...M.NOOR_CALL_IDS].sort(), "台本と一覧が一致する");
 // 表情は立ち絵の目録（quick の CI は assets/ を取得しないので、remake/data/manifest.json を見る）
 const portraits = readJson("remake/data/manifest.json").portraits;
-const allowed = { noor: new Set(portraits.noor.faces), hajime: new Set(portraits.hajime.faces) };
+// ヌールの照れ（blush）は #4659 で入る新バージョンだけの表情。目録に無い間は、会話は通常の顔に戻る（core/portrait-resolver.js）
+const variants = readJson("remake/data/manifest.json").portraitVariants?.new || {};
+const allowed = { noor: new Set([...portraits.noor.faces, ...(variants.noor?.faces || []), "blush"]), hajime: new Set(portraits.hajime.faces) };
 const cgs = readJson("remake/data/manifest.json").cgs;
 for (const { scene: id, night } of M.NOOR_CALLS) {
   const scene = scenes.get(id);
