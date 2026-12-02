@@ -126,7 +126,8 @@ export async function boot() {
   const steps = step === "full" ? CRAFT_STEPS : step === "care" ? CRAFT_STEPS.filter(([id]) => id.startsWith("care"))
     : step === "steam" || step === "pull" ? CRAFT_STEPS.filter(([id]) => ["steam", "pull"].includes(id)) : [];
   // Only this preview supplies a simulated extra asset. The game never adds a delay.
-  await openBench(cs, { steps, entryAssets: loadingPreview ? new Promise(resolve => setTimeout(resolve, 2200)) : null }).ready;
+  const entryStep = step === "full" ? "setup" : step;
+  await openBench(cs, { steps, entryStep, entryAssets: loadingPreview ? new Promise(resolve => setTimeout(resolve, 2200)) : null }).ready;
   document.getElementById("craft-preview-loading").hidden = true;
   globalThis.__craftPreview = { cs, step, done: false }; // 確認用の読み取り口
   async function play() {

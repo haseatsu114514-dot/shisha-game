@@ -1,0 +1,37 @@
+{
+  "dialogues": [
+    {
+      "dialogue_id": "ch3_kumogama_first",
+      "lines": [
+        { "speaker": "", "text": "戸を開けると、棚に藍色の器がずらりと並んでいた。" },
+        { "speaker": "meguru", "face": "normal", "text": "お兄さん、そこにあるの、ひとつ裏返してごらん" },
+        { "speaker": "hajime", "face": "surprise", "text": "雲の印だ。これ、雲窯のハガルですか？" },
+        { "speaker": "meguru", "face": "smile", "text": "うん、うちの窯印。僕は瀬戸メグル、雲窯の二代目だよ" }
+      ]
+    },
+    {
+      "dialogue_id": "ch3_kumogama_guide",
+      "lines": [
+        { "speaker": "hajime", "face": "smile", "text": "逢縁はじめです。俺にも、こういうの挽けますか？" },
+        { "speaker": "meguru", "face": "smile", "text": "もちろん。はじめくんの器にも、この青い釉薬をかけようか" },
+        { "speaker": "meguru", "face": "normal", "text": "炭をのせると、青がだんだん朱に変わるよ" }
+      ]
+    },
+    {
+      "dialogue_id": "ch3_kumogama_return",
+      "lines": [{ "speaker": "meguru", "face": "smile", "text": "おかえり、はじめくん。今日の土、いい柔らかさだよ" }]
+    },
+    {
+      "dialogue_id": "ch3_kumogama_firing",
+      "lines": [{ "speaker": "meguru", "face": "normal", "text": "削りと脚と穴は、乾いたら僕がやっとくよ。明日、取りにおいで" }]
+    },
+    {
+      "dialogue_id": "ch3_kumogama_drying",
+      "lines": [{ "speaker": "meguru", "face": "normal", "text": "ほら、まだ土が指にくっつく。明日には渡せるよ" }]
+    },
+    {
+      "dialogue_id": "ch3_kumogama_pickup",
+      "lines": [{ "speaker": "meguru", "face": "smile", "text": "はじめくんの器、窯から出しておいたよ。ほら、底に雲の印" }]
+    }
+  ]
+}

@@ -125,6 +125,9 @@ export function mixColor(mix) {
 const goblet = (file, contentW, rim) => ({ empty: file, packed: null, w: Math.round(150 * contentW / 812), rim,
   packRim: { fluffy: rim, normal: rim + .01, firm: rim + .02 } });
 const BOWL_ART = {
+  rokuro_tsutsu: goblet("bowl_empty_rokuro_tsutsu.png", 582, .17),
+  rokuro_wan: goblet("bowl_empty_rokuro_wan.png", 822, .216),
+  rokuro_hira: goblet("bowl_empty_rokuro_hira.png", 822, .206),
   silicone_bowl: { empty: "bowl_empty_silicone.png", packed: (p) => `bowl_packed_${p}.png`, w: 116, rim: 0.12 },
   hagal_80beat: { empty: "bowl_empty_phunnel.png", packed: (p) => `bowl_packed_phunnel_${p}.png`, w: 137, rim: 0.16 },
   suyaki_hagal: goblet("bowl_empty_clay.png", 773, .21),

@@ -101,7 +101,7 @@ export function createMapScene(frame) {
   let lastMap = null, sourcePins = [], list = [], ordered = [];
   let sel = null, overview = false, listOpen = false, cam = null, viewBox = null;
   let pinList = null, pinWidth = null, pinViews = new Map(), markedPin = null;
-  let cardPin = null, dotOrder = null, dotSelection = null, sheetSig = "", actionSig = "", lastLiveSel = null;
+  let cardPin = null, cardVisitHint = "", dotOrder = null, dotSelection = null, sheetSig = "", actionSig = "", lastLiveSel = null;
   let photo = null, photoUrl = "", photoPin = null, photoCatalog = null, photoTime = null;
   let regionKey = null, getRegionSpots = null, regionDefinitions = null;
   let revealSpot = null, revealPosition = null, poppingPin = null;
@@ -272,15 +272,18 @@ export function createMapScene(frame) {
       dots.children[next]?.setAttribute("aria-current", "true");
       dotSelection = sel;
     }
-    if (cardPin === pin) return;
+    const visitHint = state?.chapter === 1 && pin?.id === "tonari"
+      ? textOf(liveMap()?.querySelector('[data-test="map-visit-hint"]')) : "";
+    if (cardPin === pin && cardVisitHint === visitHint) return;
     cardPin = pin;
+    cardVisitHint = visitHint;
     name.innerHTML = `<b>${escapeHtml(pin?.name || "")}</b>`;
     if (!pin) { card.replaceChildren(); return; }
     const who = pin.people.length ? pin.people.map((person) => person.name).filter(Boolean).join("・") : pin.area || pin.name;
     const perk = pin.closed || pin.off
       ? el("span.vt-perk.stop", { text: pin.status || "いまは行けない" })
       : pin.cost ? el("span.vt-perk", { html: `${icon("coin")}<b>${yen(pin.cost)}</b>` })
-      : pin.status ? el("span.vt-perk", [el("small", { text: pin.status })]) : null;
+      : visitHint || pin.status ? el("span.vt-perk", [el("small", { text: visitHint || pin.status })]) : null;
     card.classList.toggle("closed", pin.closed || pin.off);
     card.replaceChildren(
       ...(photo ? [photo] : []),

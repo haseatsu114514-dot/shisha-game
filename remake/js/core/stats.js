@@ -175,7 +175,7 @@ function settleAction(action, parent, value, { budget, points, primary, consumed
       for (const k of STAT_KEYS) if (state.stats[k] > before[k]) rewarded.push(k);
     }
     if (expHooks?.enabled()) {
-      expHooks.action(typeof exp === "function" ? exp(value) : exp, action.at);
+      expHooks.action(typeof exp === "function" ? exp(value) : exp, action.at, action.scenes);
       for (const [id, result] of Object.entries(action.recipes)) expHooks.recipe?.(id, result);
       for (const id of action.scenes) expHooks.scene?.(id);
     }

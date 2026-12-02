@@ -154,6 +154,7 @@ export function buildThermalAtmosphere(host, worker, cs) {
   equipment?.after(boom);
   worker.footer.append(label);
   let active = false, paused = false, temp = 0, phase = "", raf = 0, last = 0, time = 0, burstAt = -1, ruined = null;
+  let disposed = false;
   let lastDrawnTemp = -1;
   let baseTop, baseBottom, baseRuined, squareInk, squareWarmth, squarePattern;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -434,21 +435,27 @@ export function buildThermalAtmosphere(host, worker, cs) {
     draw();
   }
   const onVisibility = () => {
-    if (!host.isConnected || host.classList.contains("done")) {
-      document?.removeEventListener?.("visibilitychange", onVisibility);
-      return;
-    }
     if (!document.hidden) start();
   };
-  document?.addEventListener?.("visibilitychange", onVisibility);
-  reduced.addEventListener?.("change", () => {
-    if (!active || !host.isConnected) return;
+  const onMotionPreference = () => {
+    if (!active || !host.isConnected || host.classList.contains("done")) return;
     paint(ruined ? RUINED[ruined] : thermalBand(temp, bands));
     if (reduced.matches) { cancelAnimationFrame(raf); raf = 0; }
     else start();
-  });
+  };
+  document?.addEventListener?.("visibilitychange", onVisibility);
+  reduced.addEventListener?.("change", onMotionPreference);
   return {
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      active = false;
+      cancelAnimationFrame(raf); raf = 0;
+      document?.removeEventListener?.("visibilitychange", onVisibility);
+      reduced.removeEventListener?.("change", onMotionPreference);
+    },
     setStep(step) {
+      if (disposed) return;
       active = ["steam", "pull", "care"].includes(step);
       paused = false; burstAt = -1; ruined = null; host.classList.remove("thermal-burnt", "thermal-ruined");
       host.classList.toggle("thermal-active", active);
@@ -457,6 +464,7 @@ export function buildThermalAtmosphere(host, worker, cs) {
       else { phase = ""; this.update(temp); start(); }
     },
     update(value) {
+      if (disposed) return;
       bands = temperatureBands(cs);
       temp = clamp(Number.isFinite(value) ? value : 0, 0, 1);
       setData(canvas, "temperature", temp.toFixed(4)); // 毎フレーム呼ばれるので、表示の値が変わった時だけ書く

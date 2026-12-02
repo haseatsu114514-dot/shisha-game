@@ -1,6 +1,7 @@
 // ろくろ（陶芸のミニゲーム・remake/previews/rokuro/model.mjs）の仕組み: 5工程の進み方、失敗（崩れ・底抜け・ねじれ）、
 // 評価と、焼き上がるハガルの性能（形の表と評価の上乗せ）、本編が受け取る結果の検査。
 // node remake/test/rokuro_model.mjs
+import { workshopOpen, fireRokuro, collectRokuro } from '../js/core/rokuro.js';
 import assert from 'node:assert/strict';
 import {
   STEPS, SPEED_BANDS, CENTER, OPEN, PULL, SHAPES, SHAPE_IDS, GRADE_BONUS, WARP_LINE,
@@ -182,12 +183,36 @@ assert(WARP_LINE > 0 && WARP_LINE < 1);
   const read = readRokuroResult(structuredClone(sent));
   assert.deepEqual(read.hagal, sent.hagal);
   assert.equal(readRokuroResult({ ...sent, hagal: { capacity: 99, widthFactor: 3 } }).hagal.capacity, 18, '送られた性能を信じない');
-  for (const bad of [null, [], 'x', { ...sent, type: 'dj-result' }, { ...sent, version: 2 }, { ...sent, shape: 'round' }, { ...sent, grade: 'SS' },
+  for (const bad of [null, [], 'x', { ...sent, type: 'dj-result' }, { ...sent, version: 2 }, { ...sent, shape: 'round' }, { ...sent, shape: '__proto__' }, { ...sent, grade: 'SS' },
     { ...sent, score: 120 }, { ...sent, score: 40 }, { ...sent, evenness: 2 }, { ...sent, evenness: 'a' }]) {
     assert.equal(readRokuroResult(bad), null, `受け取らない: ${JSON.stringify(bad)?.slice(0, 80)}`);
   }
   assert.equal(readRokuroResult({ ...sent, evenness: 0.4 }).warped, true, '均一さが低いと「ゆがみ」');
   assert.equal(throwResult(createThrow()), null, '挽き終わる前は結果が無い');
+}
+
+// 保存に工房の項目がない状態から、章をまたいで引き取り、同じ形の一番よい器を残す。
+{
+  const s = { chapter: 3, day: 40, slot: 0, flags: {}, owned: [], equip: {} };
+  assert(workshopOpen(s));
+  const piece = grade => ({ shape: 'wan', grade, warped: grade === 'B' });
+  assert(fireRokuro(s, piece('B')));
+  assert(!fireRokuro(s, piece('S')) && !collectRokuro(s, true));
+  s.chapter = 5; s.day++;
+  assert(workshopOpen(s) && collectRokuro(s, false));
+  assert.equal(s.equip.bowl, undefined);
+  assert(!workshopOpen(s) && !fireRokuro(s, piece('A')) && !collectRokuro(s, true));
+  s.chapter = 3;
+  for (const grade of ['S', 'C']) {
+    assert(fireRokuro(s, piece(grade))); s.day++;
+    assert(collectRokuro(s, true));
+  }
+  assert.deepEqual(s.flags._rokuro_pieces, { wan: { grade: 'S', warped: false } });
+  assert.deepEqual(s.owned, ['rokuro_wan']);
+  assert.equal(s.equip.bowl, 'rokuro_wan');
+  assert.equal(s.flags._rokuro_plays, 3);
+  s.slot = 1;
+  assert(!workshopOpen(s) && !fireRokuro(s, piece('S')));
 }
 
 console.log('rokuro model ok');

@@ -178,6 +178,13 @@ try {
   const seven = document.querySelector(".sym-seven").getBoundingClientRect();
   check(seven.width / seven.height > 1.6, "赤7が横長になっていない");
   check(getComputedStyle(document.querySelector(".rw-machine"), "::before").backgroundImage.includes("bezel.webp"), "枠の差し替えが反映されていない");
+  const cabinet = document.querySelector(".reel-widget");
+  const machine = cabinet.querySelector(".rw-machine");
+  const bezel = getComputedStyle(machine, "::before").backgroundImage;
+  cabinet.classList.add("setting-change");
+  check(getComputedStyle(machine, "::before").backgroundImage === bezel, "設定変更で筐体の画像が変わった");
+  check(getComputedStyle(machine, "::after").backgroundImage.includes("linear-gradient"), "設定変更の光が出ていない");
+  cabinet.classList.remove("setting-change");
   colorPreview();
   await nextFrame();
   const charm = document.querySelector(".gain-card.st-charm"), affinity = document.querySelector(".gain-card.affinity");

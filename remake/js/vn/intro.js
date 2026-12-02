@@ -182,7 +182,7 @@ export async function playIntro(id, {
     el("div.ci-band"),
     el("div.ci-band.b2"),
     el("div.ci-band.b3"),
-    flavorTag(introFlavor(id, variant)),
+    flavorTag(introFlavor(id, variant, nameSource === intro.display_name_after?.display_name)),
     portrait,
     el("div.ci-meta", [
       el("div.ci-title", { text: intro.title || "" }),

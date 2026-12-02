@@ -229,10 +229,10 @@ export function totalScore(scores) {
   return Math.round(STEPS.reduce((sum, name) => sum + WEIGHTS[name] * clamp(Number(scores[name]) || 0, 0, 100), 0));
 }
 
-/** 焼き上がるハガルの性能。本編の装備データはこれを読む（バックエンドの担当）。形の分からない結果は null */
+/** 焼き上がるハガルの性能。本編も形と評価からこの表で性能を求める。形の分からない結果は null */
 export function hagalSpec(result) {
-  const shape = SHAPES[result?.shape];
-  if (!shape || !GRADES.includes(result.grade)) return null;
+  if (!SHAPE_IDS.includes(result?.shape) || !GRADES.includes(result.grade)) return null;
+  const shape = SHAPES[result.shape];
   return {
     id: `rokuro_${result.shape}`,
     name: `雲窯の${shape.label}ハガル`,
@@ -268,7 +268,7 @@ export function throwResult(s) {
 export function readRokuroResult(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
   if (data.type !== undefined && data.type !== 'rokuro-result') return null;
-  if (data.version !== RESULT_VERSION || !SHAPES[data.shape] || !GRADES.includes(data.grade)) return null;
+  if (data.version !== RESULT_VERSION || !SHAPE_IDS.includes(data.shape) || !GRADES.includes(data.grade)) return null;
   const score = Number(data.score), even = Number(data.evenness);
   if (!Number.isFinite(score) || score < 0 || score > 100 || !Number.isFinite(even) || even < 0 || even > 1) return null;
   if (gradeFor(score) !== data.grade) return null;

@@ -27,6 +27,7 @@ const dependencies = {
     layers: { hud: { replaceChildren: () => beforeRebind.push(hudEvents.map(count)) } },
     gainCard: undefined,
   },
+  "../core/motion-frame.js": { mountMotion: undefined },
   "../core/audio.js": { SE: undefined },
   "../core/state.js": { state: undefined },
   "../core/stats.js": { staminaRatio: undefined, currentCondition: undefined, maxStamina: undefined },
