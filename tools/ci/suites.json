@@ -778,7 +778,7 @@
       "kind": "browser",
       "weight": 0.4,
       "timeout": 3,
-      "paths": ["remake/previews/rokuro/**", "remake/test/rokuro_model.mjs", "remake/test/browser/rokuro_preview.mjs", "remake/img/ui/making/bowl_empty_rokuro_*", "remake/img/backgrounds/bg_kumogama_studio_*"],
+      "paths": ["remake/previews/rokuro/**", "remake/js/core/rokuro.js", "remake/test/rokuro_model.mjs", "remake/test/browser/rokuro_preview.mjs", "remake/img/ui/making/bowl_empty_rokuro_*", "remake/img/backgrounds/bg_kumogama_studio_*"],
       "run": ["node remake/test/browser/rokuro_preview.mjs"]
     },
     {
