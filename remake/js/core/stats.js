@@ -359,18 +359,34 @@ export const visitAffinity = (kind, s = state) => (s?.chapter >= 5 ? SLOW_VISIT_
 const affinityBatch = new Map();
 let affinityBatchTimer = null;
 
-function queueAffinityGain(payload) {
+function queueAffinityGain(payload, view) {
   // 自由行動の中で段が上がった分だけ経験値にする（LIME・強制イベントでは入らない。SPEC 1.1・X4）
   if (earningAction?.owner === state && expHooks?.enabled()) expHooks.affinity(payload.id, rankOf(payload.pts) - rankOf(payload.prevPts));
+  batchAffinityNotice(payload, view);
+}
+
+function batchAffinityNotice(payload, view) {
+  if (!view) {
+    const carry = (payload.bond ? state.loveCarry : state.affinityCarry)?.[payload.id] || 0;
+    view = { from: payload.prevPts + carry, to: payload.pts + carry, delta: payload.pts - payload.prevPts, audible: true };
+  }
   const key = `${payload.id}:${!!payload.bond}`;
   const pending = affinityBatch.get(key);
-  const previous = pending?.owner === state ? pending.payload : null;
+  const previous = pending?.owner === state ? pending : null;
   affinityBatch.set(key, {
     owner: state,
     payload: {
       ...payload,
-      prevPts: previous?.prevPts ?? payload.prevPts,
-      levelUp: !!(previous?.levelUp || payload.levelUp),
+      prevPts: previous?.payload.prevPts ?? payload.prevPts,
+      levelUp: !!(previous?.payload.levelUp || payload.levelUp),
+    },
+    view: {
+      ...view,
+      from: previous?.view.from ?? view.from,
+      delta: (previous?.view.delta || 0) + view.delta,
+      audible: !!(previous?.view.audible || view.audible),
+      audibleRank: !!(previous?.view.audibleRank || (view.audible && payload.levelUp)),
+      reply: !!(previous?.view.reply || view.reply),
     },
   });
   clearTimeout(affinityBatchTimer);
@@ -378,11 +394,15 @@ function queueAffinityGain(payload) {
 }
 
 function flushAffinityBatch() {
-  const pending = [...affinityBatch.values()];
+  const pending = [...affinityBatch.values()].filter(({ owner }) => owner === state);
   affinityBatch.clear();
   affinityBatchTimer = null;
   // ロード・はじめからの直後に、前のセーブの通知を出さない。
-  for (const { owner, payload } of pending) if (owner === state) emit("affinity-gain", payload);
+  const audible = pending.filter(({ payload, view }) => view.audible && state.met?.[payload.id]);
+  const bell = audible.find(({ view }) => view.audibleRank) || audible[0];
+  for (const entry of pending) if (entry.owner === state) {
+    emit("affinity-gain", entry.payload, { ...entry.view, bell: entry === bell });
+  }
 }
 
 /** 占い師に見てもらった相手と次に会ったときだけ ×1.5（一度きり）。 */
@@ -408,10 +428,20 @@ export const LIME_AFFINITY_SCALE = 0.75;
 // LIMEの端数も実際に積もったときだけ、小さな返信内の通知へ渡す。
 // 上限の外に保留した分は上昇として見せず、通常のハート通知と重複させない。
 function reportAffinityGain(opts, payload, carryBefore, carryAfter, cap) {
-  if (opts.source === "lime" && typeof opts.onGain === "function") {
-    const delta = Math.min(cap, payload.pts + carryAfter) - Math.min(cap, payload.prevPts + carryBefore);
-    if (delta > 1e-9) opts.onGain(delta);
-  } else if (payload.pts > payload.prevPts) queueAffinityGain(payload);
+  const from = Math.min(cap, payload.prevPts + carryBefore);
+  const to = Math.min(cap, payload.pts + carryAfter);
+  const inline = opts.source === "lime" && typeof opts.onGain === "function";
+  const view = { from, to, delta: to - from, audible: !inline && !(opts.source === "lime" && payload.levelUp) };
+  if (inline) {
+    if (view.delta <= 1e-9) return;
+    const owner = state;
+    opts.onGain(view.delta, {
+      payload, view,
+      promote: payload.levelUp ? () => {
+        if (owner === state) batchAffinityNotice(payload, { ...view, reply: true });
+      } : null,
+    });
+  } else if (payload.pts > payload.prevPts) queueAffinityGain(payload, view);
 }
 
 function firstMeetingAction(id) {
@@ -431,12 +461,15 @@ export function gainAffinity(id, pts, opts = {}) {
     for (let action = earningAction; action; action = action.parent) if (action.owner === state) action.firstAffinity.add(id);
     delete state.flags[`_affinity_first_meeting_pending_${id}`];
     const prevPts = state.affinity[id] || 0;
+    const prevCarry = state.affinityCarry?.[id] || 0;
     const next = Math.max(prevPts, AFFINITY_RANK_PTS[1]);
     state.affinityCarry ||= {};
     if (prevPts <= AFFINITY_RANK_PTS[1]) state.affinityCarry[id] = 0;
     if (next === prevPts) return 0;
     state.affinity[id] = next;
-    queueAffinityGain({ id, level: affinityLevel(id), levelUp: true, prevPts, pts: next });
+    queueAffinityGain({ id, level: affinityLevel(id), levelUp: true, prevPts, pts: next }, {
+      from: prevPts + prevCarry, to: next, delta: next - prevPts - prevCarry, audible: true,
+    });
     return next - prevPts;
   }
   let mult = 1 + 0.2 * tier01("charm");

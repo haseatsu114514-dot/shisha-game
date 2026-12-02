@@ -375,6 +375,112 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-notice { max-width: 100%; padding: calc(0.9 * var(--u)) calc(1.6 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff40; border-radius: calc(1.4 * var(--u)); font-size: calc(1.4 * var(--u)); font-weight: 700; line-height: 1.45; text-align: center; color: #fff; background: #120c1df0; box-shadow: 0 var(--u) calc(2.4 * var(--u)) #000b; animation: vt-pop 0.3s var(--ease-out); }
 @keyframes vt-pop { from { opacity: 0; transform: translateY(calc(-0.8 * var(--u))); } }
 
+.vt-affinity-layer {
+  --u: calc(var(--vt-width) / 39);
+  position: fixed;
+  z-index: 991;
+  inset: max(var(--affinity-anchor, 0px), calc(7.4 * var(--u) + env(safe-area-inset-top, 0px))) 0 auto;
+  width: var(--vt-width);
+  margin-inline: auto;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+.vt-affinity-layer[data-dialogue] { top: var(--affinity-anchor); transform: translateY(-100%); }
+.vt-affinity-layer[data-paused], .vt-affinity-card[data-paused] { visibility: hidden; }
+.vt-shell[data-affinity-notice] .vt-notices { top: calc(16 * var(--u) + env(safe-area-inset-top, 0px)); }
+.vt-affinity-card {
+  --affinity-exit: 2200ms;
+  --affinity-slide: calc(0.45 * var(--u));
+  --affinity-face: calc(3.6 * var(--u));
+  --affinity-heart: calc(2.6 * var(--u));
+  --affinity-fill: #d36591;
+  --affinity-new: #ffc3d8;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--affinity-face) minmax(0, 1fr);
+  align-items: center;
+  gap: calc(0.25 * var(--u)) var(--u);
+  max-width: calc(36 * var(--u));
+  padding: calc(0.65 * var(--u)) calc(1.15 * var(--u));
+  border: 1px solid #ffb5d762;
+  border-radius: calc(1.4 * var(--u));
+  background: #201425f7;
+  color: #fff5fa;
+  box-shadow: 0 calc(0.3 * var(--u)) var(--u) #11071865;
+  font-family: var(--font, sans-serif);
+  font-size: calc(1.7 * var(--u));
+  line-height: 1.25;
+  word-break: auto-phrase;
+  line-break: strict;
+  pointer-events: none;
+  animation: vt-affinity-in 200ms ease-out both, vt-affinity-out 200ms ease-in var(--affinity-exit) forwards;
+}
+.vt-affinity-card[data-rank="true"] { --affinity-exit: 2800ms; }
+.vt-affinity-card[data-kind="bond"], .vt-affinity-card[data-kind="relationship"] {
+  --affinity-fill: #f29d73;
+  border-color: #ffc49185;
+}
+.vt-affinity-face {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: var(--affinity-face);
+  height: var(--affinity-face);
+  border-radius: 50%;
+  overflow: hidden;
+  background: #ffffff17;
+}
+.vt-affinity-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.vt-affinity-copy { display: flex; align-items: baseline; flex-wrap: wrap; gap: calc(0.1 * var(--u)) calc(0.8 * var(--u)); }
+.vt-affinity-caption { color: #f5d9e6; font-size: calc(1.32 * var(--u)); }
+.vt-affinity-hearts { display: flex; width: fit-content; gap: calc(0.38 * var(--u)); }
+.vt-affinity-heart { position: relative; flex: none; width: var(--affinity-heart); height: var(--affinity-heart); }
+.vt-affinity-heart::before, .vt-affinity-heart::after, .vt-affinity-delta {
+  content: "";
+  position: absolute;
+  inset: 0;
+  -webkit-mask: var(--art-heart) center / 100% 100% no-repeat;
+  mask: var(--art-heart) center / 100% 100% no-repeat;
+}
+.vt-affinity-heart::before { background: #684f66; }
+.vt-affinity-heart::after { background: var(--affinity-fill); clip-path: inset(calc(100% - var(--from)) 0 0); }
+.vt-affinity-delta {
+  background: var(--affinity-new);
+  clip-path: inset(calc(100% - var(--to)) 0 var(--from));
+  animation: vt-affinity-fill 800ms ease-out 200ms backwards;
+}
+.vt-affinity-heart.pulse { animation: vt-affinity-pulse 330ms ease-out 1000ms; }
+.vt-affinity-card[data-light] .vt-affinity-hearts { position: relative; }
+.vt-affinity-card[data-light] .vt-affinity-hearts::after {
+  content: "";
+  position: absolute;
+  inset: 10% 31%;
+  background: radial-gradient(ellipse, #ffd19c80, transparent 70%);
+  opacity: 0;
+  animation: vt-affinity-light 600ms ease-out 200ms;
+}
+.vt-affinity-card[data-light="wide"] .vt-affinity-hearts::after { inset: -20% -5%; }
+.vt-affinity-layer[data-paused] .vt-affinity-card, .vt-affinity-card[data-paused],
+:is(.vt-affinity-layer[data-paused] .vt-affinity-card, .vt-affinity-card[data-paused]) :is(.vt-affinity-heart, .vt-affinity-delta),
+:is(.vt-affinity-layer[data-paused] .vt-affinity-card, .vt-affinity-card[data-paused]) .vt-affinity-hearts::after {
+  animation-play-state: paused;
+}
+@keyframes vt-affinity-in {
+  from { opacity: 0; transform: translateY(var(--affinity-slide)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes vt-affinity-out {
+  to { opacity: 0; transform: translateY(calc(-1 * var(--affinity-slide))); }
+}
+@keyframes vt-affinity-fill { from { clip-path: inset(calc(100% - var(--from)) 0 var(--from)); } }
+@keyframes vt-affinity-pulse { 50% { transform: scale(1.18); } }
+@keyframes vt-affinity-light { 35% { opacity: 1; transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) {
+  .vt-affinity-card { --affinity-slide: 0px; }
+  .vt-affinity-delta, .vt-affinity-heart.pulse, .vt-affinity-card[data-light] .vt-affinity-hearts::after { animation: none; }
+}
+
 /* ───────── 地図 ───────── */
 .vt-map { position: absolute; inset: 0; touch-action: none; cursor: grab; overflow: hidden; overflow: clip; }
 .vt-pic[data-kind="map"] { -webkit-mask-image: linear-gradient(180deg, #000 0, #000 74%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 74%, transparent 100%); }

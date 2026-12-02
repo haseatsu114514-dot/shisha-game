@@ -54,6 +54,8 @@ export function createFrame(handlers) {
   const body = el("div.vt-body", [telop, ctrl]);
   const over = el("div.vt-over", { hidden: true, dataset: { test: "vt-over" } });
   const notices = el("div.vt-notices", { role: "status", dataset: { test: "vt-notices" } });
+  // 外枠が転換中に隠れても、専用通知の要素は外したり作り直したりしない。
+  const affinityLayer = el("div.vt-affinity-layer", { "data-paused": true });
   const root = el("div.vt-shell", { hidden: true, lang: "ja", dataset: { test: "vt-shell", scene: "", kind: "" } },
     [amb, picture, veil, hud, body, over, notices]);
 
@@ -187,10 +189,10 @@ export function createFrame(handlers) {
   }
 
   return {
-    root, picture, telop, over, hud, ctrl, chips, dpad, buttonA,
+    root, picture, telop, over, hud, ctrl, chips, dpad, buttonA, affinityLayer,
     setAmbient, setChips, setPad, setHud, setNotices, setAccent, reset,
-    mount() { document.body.append(root); },
-    unmount() { root.remove(); },
+    mount() { document.body.append(root, affinityLayer); },
+    unmount() { affinityLayer.remove(); root.remove(); },
   };
 }
 
