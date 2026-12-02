@@ -1,0 +1,12 @@
+[
+  {
+    "file": "assets/audio/se/cue/chapter_call.wav",
+    "sha256": "fb17d84c0c5353c64718f9d0d1547b72ea0039cdee3249dc3c436724f5d5da1e",
+    "source": "自作（numpy で合成）"
+  },
+  {
+    "file": "assets/audio/se/cue/loading_ready.wav",
+    "sha256": "dc4049beda991e13c26effd615a2e260a9fa706d6514332243770b42cc02e3ae",
+    "source": "自作（numpy で合成）"
+  }
+]

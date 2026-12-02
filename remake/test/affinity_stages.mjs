@@ -560,7 +560,9 @@ await check('all romanceable casts: unread lover stage holds next level; normal 
     assert.equal(s.lovePts[id],f.stats.AFFINITY_RANK_PTS[level+1]-1);
     f.setPlay(async()=>done);
     assert.equal(await f.romance.playLoverMilestone(id),true,`${id}:${level} cannot read`);
-    if (f.db.dialogues[`lover_${id}_lv${level}_b`]) assert.equal(await f.romance.playLoverMilestone(id),true);
+    const extra = `lover_${id}_lv${level}_b`;
+    // サメちゃんは本編の直後に _b を同じ対面で読む。既に読了していれば二度目は呼ばない。
+    if (f.db.dialogues[extra] && !s.loverEventsSeen.includes(extra)) assert.equal(await f.romance.playLoverMilestone(id),true);
     assert.equal(s.loveLevel[id],level+1,`${id}:${level} did not unlock`);
     assert.equal(f.stats.releaseLoveAffinity(id),0);
   }

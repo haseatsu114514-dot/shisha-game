@@ -119,7 +119,7 @@ HEAD-TO-BODY STANDARD: the head from the top of the hair (not counting hats, hoo
 
 | 役割 | 渡すもの | 標準 | 小柄 |
 |---|---|---|---|
-| ① 本人（顔・髪・衣装・色・ポーズ） | その表情の現行立ち絵 `assets/sprites/characters/<id>/chr_<id>_<face>.png`。表情差分では合格済みの新しい通常の原画も | 共通 | 共通 |
+| ① 本人（顔・髪・衣装・色・ポーズ） | 会話の既定の新バージョン立ち絵 `assets/sprites/character_variants/new/<id>/chr_<id>_<face>.png`（LFS。無ければ `git lfs pull --include=` でその1枚だけ取る）。旧版 `assets/sprites/characters/` は衣装が古いキャラがいるので参照に渡さない（2026-12-02 オーナー）。表情差分では合格済みの新しい通常の原画も | 共通 | 共通 |
 | ② 頭身の目標（同じ区分・同じ性別） | 規格内のキャラの通常 | 男性は千須（6.93）、女性は凛想（6.53） | ましろ（5.76） |
 | ③④ 画風の目標 | みんと営業姿の通常 と あげはの通常 | 共通 | 共通 |
 

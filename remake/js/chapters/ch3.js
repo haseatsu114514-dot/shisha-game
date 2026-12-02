@@ -73,7 +73,7 @@ function menuButton(owner) {
 }
 
 const openMenu = createChapterMenu({
-  current, test, title: "東京編 MENU", glossaryAvailable: () => true,
+  current, test, title: "東京編 MENU",
   rulesAvailable: () => true, rulesLabel: "大会の規則",
 });
 

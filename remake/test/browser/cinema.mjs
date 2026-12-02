@@ -6,9 +6,10 @@ const map = '[data-destination-selection]:not(.done)';
 const t = id => `[data-test="${id}"]`;
 const shots = process.env.COMPARISON_DIR;
 if (shots) fs.mkdirSync(shots, { recursive: true });
-// ポスター棚の絵は、オーナーが選んだ9枚だけを置く（他の案は入れない）。
+// ポスター棚の絵は、新作はオーナーが選んだ9枚、定番は3枚だけを置く（他の案は入れない）。
 assert.deepEqual(fs.readdirSync(new URL("../../img/cinema-posters/", import.meta.url)).sort(), [
-  "poster_ch2_kungfu_A.webp", "poster_ch2_mascot_A.webp", "poster_ch2_shark_B.webp",
+  "poster_ch2_detective.webp", "poster_ch2_kungfu_A.webp", "poster_ch2_mascot_A.webp", "poster_ch2_monster.webp",
+  "poster_ch2_shark_B.webp", "poster_ch2_space.webp",
   "poster_ch4_shark_C.webp", "poster_ch4_shisha_C.webp", "poster_ch4_zombie_A.webp",
   "poster_ch5_champ_C.webp", "poster_ch5_monster_A.webp", "poster_ch5_shark_B.webp",
 ]);
@@ -206,7 +207,7 @@ await suite("cinema", async check => {
       assert(!interrupted.after.flags._samechan_cinema_introduced);
       assert.equal(interrupted.after.money, interrupted.before.money);
       assert.equal(interrupted.after.flags._samechan_visit.complete, false);
-      await page.route("**/img/backgrounds/bg_rojiura_cinema_lobby.webp", route => route.fulfill({
+      await page.route("**/bg_rojiura_cinema.webp", route => route.fulfill({
         status: 200, contentType: "image/webp", body: "invalid-image-fixture",
       }));
       const missing = await page.evaluate(async () => {
@@ -218,11 +219,12 @@ await suite("cinema", async check => {
       assert.equal(missing.used, false); assert.deepEqual(missing.after, missing.before);
     }, options);
 
-    await check(`${mode}-matching-film-backgrounds`, async page => {
+    // 選んだ作品の紙芝居が、客席のスクリーンに映る（BGU18 の screen 行）。
+    await check(`${mode}-matching-film-screens`, async page => {
       await setup(page, { introduced: true });
       for (const [index, shot] of [
-        [1, "bg_rojiura_cinema_ch2_kungfu_1.webp"],
-        [2, "bg_rojiura_cinema_ch2_mascot_1.webp"],
+        [4, "cinema/screens/kungfu_alley.webp"],
+        [5, "cinema/screens/mascot_threat.webp"],
       ]) {
         await page.evaluate(async index => {
           const s = C.core.state; s.day++; s.slot = 1;
@@ -243,10 +245,10 @@ await suite("cinema", async check => {
         await page.locator(`.vn-poster-swipe[data-index="${index}"]`).waitFor({ state: "attached" });
         await page.waitForTimeout(450); // 出た直後の押下は受けない（poster-swipe.js POSTER_PICK_GUARD_MS）
         await hit(page, "#vn .vn-poster-confirm");
-        await page.waitForFunction(shot => [...document.querySelectorAll("#bg .bg-img")].some(node =>
-          node.style.backgroundImage.includes(shot) && !node.dataset.tint), shot);
+        await page.waitForFunction(shot => [...document.querySelectorAll("svg.scene-art g.cinema-screen image")].some(node =>
+          (node.getAttribute("href") || node.getAttribute("xlink:href") || "").includes(shot)), shot);
         await page.waitForFunction(() => document.querySelector("#vn .vn-next.show"));
-        await capture(page, `${mode}-${shot.replace(".webp", "")}-screening`);
+        await capture(page, `${mode}-${shot.split("/").pop().replace(".webp", "")}-screening`);
         const result = await page.evaluate(async () => {
           C.abort.abort(); return { used: await C.screening, before: C.before, after: C.snapshot() };
         });
@@ -256,10 +258,10 @@ await suite("cinema", async check => {
 
     // ポスター棚: その回に上映する作品だけを、上映順に横へ送る。見た作品には札が出て、もう一度選べる。
     for (const [chapter, ids] of [
-      [2, ["ch2_shark", "ch2_kungfu", "ch2_mascot"]],
+      [2, ["ch2_shark", "ch2_space", "ch2_monster", "ch2_detective", "ch2_kungfu", "ch2_mascot"]],
       [4, ["ch4_shark", "ch4_zombie", "ch4_shisha"]],
-      [5, ["ch5_shark", "ch5_monster", "ch5_champ", "ch2_shark", "ch2_kungfu", "ch2_mascot",
-        "ch4_shark", "ch4_zombie", "ch4_shisha"]],
+      [5, ["ch5_shark", "ch5_monster", "ch5_champ", "ch2_shark", "ch2_space", "ch2_monster", "ch2_detective",
+        "ch2_kungfu", "ch2_mascot", "ch4_shark", "ch4_zombie", "ch4_shisha"]],
     ]) {
       await check(`${mode}-ch${chapter}-poster-swipe-and-rewatch`, async page => {
         await setup(page, { introduced: true });
@@ -293,9 +295,10 @@ await suite("cinema", async check => {
           src: node.querySelector("img").getAttribute("src"),
         })));
         assert.deepEqual(cards.map(card => card.id), ids, "only this visit's films, in offer order");
-        const picks = await page.evaluate(async () => (await import("./js/core/cinema-discovery.js")).CINEMA_POSTER_PICKS);
+        const posters = await page.evaluate(async () => Object.fromEntries(Object.values((await import("./js/core/cinema-discovery.js")).CINEMA_FILMS)
+          .map(item => [item.id, item.poster])));
         for (const card of cards) {
-          assert.equal(card.src, `img/cinema-posters/poster_${card.id}_${picks[card.id]}.webp`, card.id);
+          assert.equal(card.src, `img/cinema-posters/${posters[card.id]}.webp`, card.id);
           assert.equal(card.badge, card.id === seenId, `${card.id} watched badge`);
         }
         await page.waitForFunction(sel => [...document.querySelectorAll(`${sel} .vn-poster-img`)]
@@ -375,7 +378,8 @@ await suite("cinema", async check => {
         await hit(page, plate);
         const result = await page.evaluate(async () => ({ used: await C.screening, after: C.snapshot(), events: C.events }));
         assert.equal(result.used, true, "a watched film can be watched again");
-        assert(result.events.includes(`cinema_${seenId}`), "the picked film plays");
+        const first = await page.evaluate(async id => (await import("./js/core/cinema-discovery.js")).CINEMA_FILMS[id].screenings[0], seenId);
+        assert(result.events.includes(first), "the picked film plays");
         assert.equal(result.after.flags[`_cinema_seen_${seenId}`], true);
         assert.equal(result.after.money, await page.evaluate(() => C.before.money - 1000), "one ticket per visit");
       }, options);

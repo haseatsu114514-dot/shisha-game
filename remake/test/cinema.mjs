@@ -8,9 +8,9 @@ const discovery = new vm.SourceTextModule(await source("core/cinema-discovery.js
 await discovery.link(() => { throw new Error("Unexpected dependency"); });
 await discovery.evaluate();
 const {
-  CINEMA, CINEMA_FILMS, CINEMA_FILM_LIST, CINEMA_SELECT, CINEMA_LOBBY_BG,
+  CINEMA, CINEMA_FILMS, CINEMA_FILM_LIST, CINEMA_SELECT,
   cinemaDiscovered, cinemaIntroductionDue, cinemaChapterOpen, cinemaLineup, cinemaFilmByScene,
-  CINEMA_POSTER_PICKS, cinemaPosterUrl, cinemaFilmSeen, buildCinemaSelectDialogue,
+  cinemaPosterUrl, cinemaFilmSeen, cinemaNextScreening, buildCinemaSelectDialogue,
 } = discovery.namespace;
 const dialogues = JSON.parse(await fs.readFile(new URL("../../data/dialogue/cinema.json", import.meta.url), "utf8"));
 const DB = { dialogues: Object.fromEntries(dialogues.dialogues.map(scene => [scene.dialogue_id, scene])) };
@@ -19,7 +19,7 @@ const game = () => ({ chapter: 2, day: 4, slot: 0, phase: "daily", money: 5000, 
 const ch4Prep = () => ({ startDay: 40, days: 3 });
 let state = game(), result = { cancelled: false }, ready = true, playing = false, enter = async () => {};
 let seen = [], rewards = [], notices = [], backgrounds = [], completions = [];
-let pickScene = "cinema_ch2_shark";
+let pickScene = "cinema_first_screening";
 const stateModule = new vm.SyntheticModule(["state"], function () { this.setExport("state", state); }, { context });
 function replace(value) { state = value; stateModule.setExport("state", value); }
 const ports = {
@@ -65,9 +65,10 @@ assert(!cinemaChapterOpen({ chapter: 4, flags: { _ch4_prep: { ...ch4Prep(), depa
 assert(!cinemaChapterOpen({ chapter: 4 }));
 assert(cinemaChapterOpen({ chapter: 5 }));
 assert.equal(CINEMA.region, "home");
-assert.equal(cinemaLineup({ chapter: 2 }).length, 3);
+// 第2章は定番4本（BGU18）＋新作2本、第4章（準備期間）は新作3本、第5章は新作3本のあとに過去の9本。
+assert.equal(cinemaLineup({ chapter: 2 }).length, 6);
 assert.equal(cinemaLineup({ chapter: 4, flags: { _ch4_prep: ch4Prep() } }).length, 3);
-assert.equal(cinemaLineup({ chapter: 5 }).length, 9);
+assert.equal(cinemaLineup({ chapter: 5 }).length, 12);
 assert.equal(cinemaLineup({ chapter: 1 }).length, 0);
 assert.equal(cinemaLineup({ chapter: 3 }).length, 0);
 for (const ch of [2, 4, 5]) {
@@ -78,13 +79,14 @@ for (const ch of [2, 4, 5]) {
 }
 assert.equal(CINEMA_FILM_LIST.filter(item => item.genre === "shark").length, 3);
 
-// ポスター棚: オーナーが選んだ1枚ずつ（2026-12-02）。その回の上映作品だけを、上映順に並べる。
-assert.deepEqual({ ...CINEMA_POSTER_PICKS }, {
-  ch2_shark: "B", ch2_kungfu: "A", ch2_mascot: "A", ch4_shark: "C", ch4_zombie: "A", ch4_shisha: "C",
-  ch5_shark: "B", ch5_monster: "A", ch5_champ: "C",
+// ポスター棚: 新作はオーナーが選んだ1枚ずつ（2026-12-02）、定番3本は同じ刷りの見た目で描いた1枚。その回の上映作品だけを、上映順に並べる。
+assert.deepEqual(Object.fromEntries(CINEMA_FILM_LIST.map(item => [item.id, item.poster])), {
+  ch2_shark: "poster_ch2_shark_B", ch2_space: "poster_ch2_space", ch2_monster: "poster_ch2_monster", ch2_detective: "poster_ch2_detective",
+  ch2_kungfu: "poster_ch2_kungfu_A", ch2_mascot: "poster_ch2_mascot_A", ch4_shark: "poster_ch4_shark_C", ch4_zombie: "poster_ch4_zombie_A",
+  ch4_shisha: "poster_ch4_shisha_C", ch5_shark: "poster_ch5_shark_B", ch5_monster: "poster_ch5_monster_A", ch5_champ: "poster_ch5_champ_C",
 });
-// 画像の実体（9枚だけ・864x1152）は browser/cinema.mjs で見る（quick の checkout に webp は無い）。
-for (const [chapter, flags, count] of [[2, {}, 3], [4, { _ch4_prep: ch4Prep() }, 3], [5, {}, 9]]) {
+// 画像の実体（12枚・864x1152）は browser/cinema.mjs で見る（quick の checkout に webp は無い）。
+for (const [chapter, flags, count] of [[2, {}, 6], [4, { _ch4_prep: ch4Prep() }, 3], [5, {}, 12]]) {
   const visit = { chapter, flags: { ...flags, _cinema_seen_ch2_kungfu: true } };
   const pick = buildCinemaSelectDialogue(visit).lines.find(line => line.type === "choice");
   assert.equal(pick.layout, "posters");
@@ -93,7 +95,7 @@ for (const [chapter, flags, count] of [[2, {}, 3], [4, { _ch4_prep: ch4Prep() },
   for (const c of pick.choices) {
     assert.equal(c.next, c.poster_id);
     assert.equal(c.text, CINEMA_FILMS[c.poster_id].title, "the title plate is the existing title");
-    assert.equal(c.poster, `img/cinema-posters/poster_${c.poster_id}_${CINEMA_POSTER_PICKS[c.poster_id]}.webp`);
+    assert.equal(c.poster, `img/cinema-posters/${CINEMA_FILMS[c.poster_id].poster}.webp`);
     assert.equal(c.poster, cinemaPosterUrl(c.poster_id));
     assert.equal(c.seen, c.poster_id === "ch2_kungfu", `${c.poster_id} watched badge`);
   }
@@ -101,11 +103,29 @@ for (const [chapter, flags, count] of [[2, {}, 3], [4, { _ch4_prep: ch4Prep() },
 assert.equal(cinemaFilmSeen({ flags: { _cinema_seen_ch5_champ: true } }, CINEMA_FILMS.ch5_champ), true);
 assert.equal(cinemaFilmSeen({ flags: {} }, CINEMA_FILMS.ch5_champ), false);
 assert.equal(cinemaPosterUrl("ch3_none"), null);
+// 上映は紙芝居（BGU18）: どの台本も最初に screen 行があり、背景の差し替え（bg 行）は使わない。
+// 1本の作品の上映は、同じ作品の場面だけを映す（場面の一覧は core/scene-art.js・dot_art.mjs が確かめる）。
+const screenings = new Set();
 for (const item of CINEMA_FILM_LIST) {
-  assert(DB.dialogues[item.scene]?.lines?.length, item.scene);
-  assert.equal(item.shots.length, 3);
-  const bgs = DB.dialogues[item.scene].lines.filter(line => line.type === "bg").map(line => line.bg);
-  assert.deepEqual(bgs, [...item.shots], item.scene);
+  for (const id of item.screenings) {
+    assert(DB.dialogues[id]?.lines?.length, id);
+    assert(!screenings.has(id), `${id} belongs to one film`); screenings.add(id);
+    assert.equal(DB.dialogues[id].metadata.cinema_film, item.screen, id);
+    assert.equal(DB.dialogues[id].lines[0].type, "screen", id);
+    assert(!DB.dialogues[id].lines.some(line => line.type === "bg"), id);
+  }
+}
+assert.deepEqual([...screenings].sort(), dialogues.dialogues.filter(d => d.metadata?.cinema_film).map(d => d.dialogue_id).sort(),
+  "every screening script is reachable from the poster shelf");
+// 同じ作品を選ぶたびに次の上映へ。最後まで観たら最初に戻る。最初のサメ映画は従来どおり cinema_first_screening。
+assert.equal(cinemaNextScreening({ flags: {} }, CINEMA_FILMS.ch2_shark), "cinema_first_screening");
+assert.equal(cinemaNextScreening({ flags: { _cinema_count_ch2_shark: 1 } }, CINEMA_FILMS.ch2_shark), "cinema_handmade_shark");
+assert.equal(cinemaNextScreening({ flags: { _cinema_count_ch2_shark: 3 } }, CINEMA_FILMS.ch2_shark), "cinema_first_screening");
+assert.equal(cinemaNextScreening({ flags: { _cinema_count_ch4_zombie: 5 } }, CINEMA_FILMS.ch4_zombie), "cinema_ch4_zombie");
+{
+  const select = buildCinemaSelectDialogue({ chapter: 2, flags: { _cinema_count_ch2_space: 1 } });
+  assert.equal(JSON.stringify(select.lines[0]), JSON.stringify({ type: "screen", scene: "off" }), "the screen stays dark while choosing");
+  assert.equal(select.branches.ch2_space[0].next_id, "cinema_space_radio");
 }
 
 for (const value of [null, undefined, { cancelled: true }]) {
@@ -165,18 +185,19 @@ unlocked(); const signal = { aborted: false };
 enter = async () => { signal.aborted = true; };
 assert.equal(await visitCinema({ signal }), false); assert.equal(state.money, 5000);
 unlocked(); enter = async () => { assert.equal(await visitCinema(), false, "re-entrant call"); };
-rewards = []; seen = []; completions = []; pickScene = "cinema_ch2_shark";
+rewards = []; seen = []; completions = []; pickScene = "cinema_first_screening";
 assert.equal(await visitCinema(), true);
 assert.equal(state.money, 4000); assert.equal(state.stamina, 72);
 assert.equal(state.spotVisits.rojiura_cinema, 1);
 assert.equal(state.flags._cinema_seen_ch2_shark, true);
+assert.equal(state.flags._cinema_count_ch2_shark, 1, "the next shark visit plays the next screening");
 assert.equal(state.slot, 0, "calendar owns slot advancement");
 assert.deepEqual(rewards, [["insight", 4]], "candidate for existing paidAction, not direct growth");
 assert.equal(seen.at(-1), CINEMA_SELECT);
-assert.equal(backgrounds.at(-1), CINEMA_LOBBY_BG);
+assert.equal(backgrounds.at(-1), CINEMA.bg);
 assert.equal(await visitCinema(), false, "completed action cannot be charged twice");
 
-// 各章の3本（第5章は過去作込み）を選んで、精算を一度だけ行う。
+// 各章の作品（第5章は過去作込み）を選んで、精算を一度だけ行う。
 for (const [chapter, flags, scenes] of [
   [2, {}, cinemaLineup({ chapter: 2 }).map(item => item.scene)],
   [4, { _ch4_prep: ch4Prep() }, cinemaLineup({ chapter: 4, flags: { _ch4_prep: ch4Prep() } }).map(item => item.scene)],
@@ -201,5 +222,5 @@ assert.equal(buildCinemaSelectDialogue(state).lines.at(-1).choices.find(c => c.n
 assert.equal(await visitCinema(), true, "rewatch is allowed");
 assert.equal(state.money, 4000);
 assert.equal(state.flags._cinema_seen_ch2_kungfu, true);
-assert.equal(Object.keys(CINEMA_FILMS).length, 9, "three shark films and six others");
+assert.equal(Object.keys(CINEMA_FILMS).length, 12, "four classics and eight new films (three of them shark films)");
 console.log("[cinema] chapter gates, lineup, choice visit, funds/slots, cancel/missing/throw/LOAD/abort, re-entry, once-only settlement: PASS");

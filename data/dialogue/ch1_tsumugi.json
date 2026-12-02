@@ -73,6 +73,7 @@
         },
         {
           "type": "choice",
+          "prompt": "台の置き方について聞かれている",
           "id": "tsumugi_first_serve",
           "choices": [
             {
@@ -630,6 +631,7 @@
         },
         {
           "type": "choice",
+          "prompt": "声をかけるかについて聞かれている",
           "id": "tsumugi_fourth_open",
           "choices": [
             {
@@ -719,6 +721,7 @@
         },
         {
           "type": "choice",
+          "prompt": "描かれた手について聞かれている",
           "id": "tsumugi_fourth_memo",
           "choices": [
             {
@@ -938,6 +941,7 @@
         },
         {
           "type": "choice",
+          "prompt": "贈られた絵について聞かれている",
           "id": "tsumugi_fifth_heart",
           "choices": [
             {
@@ -1126,6 +1130,7 @@
           },
           {
             "type": "choice",
+            "prompt": "絵の感想について聞かれている",
             "id": "tsumugi_fifth_art",
             "choices": [
               {
@@ -1780,6 +1785,7 @@
         },
         {
           "type": "choice",
+          "prompt": "下絵の好みについて聞かれている",
           "id": "tsumugi_contest_draft",
           "choices": [
             {

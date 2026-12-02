@@ -30,7 +30,6 @@ export const DB = {
   confessionDialogueLoaded: false,
   loverEventsLoaded: false, // 節目なしと、台本の取得前を区別する
   relationshipMemories: {}, // 実際に読んだ交流の記憶（id -> 記録）
-  glossary: [],
   lime: [],
   limeTemplates: {}, // 配信条件と動的IDを持たない、実行時の文面雛形
 
@@ -144,7 +143,6 @@ export async function loadAll(onProgress = () => {}, onManifest = () => {}) {
     ["relationshipMemories", `${ROOT}data/relationship_memories.json`],
     ["flavors", `${ROOT}data/flavors.json`],
     ["equipment", `${ROOT}data/equipment.json`],
-    ["glossary", `${ROOT}data/glossary.json`],
     ["lime", `${ROOT}data/lime_messages.json`],
     ["recipes", `${ROOT}data/recipes.json`],
     ["ngMixes", `${ROOT}data/ng_mixes.json`],
@@ -195,7 +193,6 @@ export async function loadAll(onProgress = () => {}, onManifest = () => {}) {
   DB.flavorById = Object.fromEntries(raw.flavors.flavors.map((f) => [f.id, f]));
   DB.equipment = raw.equipment.equipment;
   DB.equipById = Object.fromEntries(DB.equipment.map((e) => [e.id, e]));
-  DB.glossary = raw.glossary.groups;
   DB.lime = raw.lime.messages;
   DB.limeTemplates = raw.lime.templates;
   DB.recipes = raw.recipes.recipes;
@@ -332,7 +329,6 @@ const BG_DAY_VARIANT = new Set(["bg_mukai_shop", "bg_yohaku_shop", "bg_volk_shop
 const BG_NO_NIGHT_TINT = new Set([
   "bg_rojiura_cinema.png",
   "bg_rojiura_cinema_space.png", "bg_rojiura_cinema_monster.png", "bg_rojiura_cinema_detective.png",
-  "bg_rojiura_cinema_lobby.png", "bg_rojiura_cinema_ch2_shark_2.png", "bg_rojiura_cinema_ch2_shark_3.png", "bg_rojiura_cinema_ch2_kungfu_1.png", "bg_rojiura_cinema_ch2_kungfu_2.png", "bg_rojiura_cinema_ch2_kungfu_3.png", "bg_rojiura_cinema_ch2_mascot_1.png", "bg_rojiura_cinema_ch2_mascot_2.png", "bg_rojiura_cinema_ch2_mascot_3.png", "bg_rojiura_cinema_ch4_shark_1.png", "bg_rojiura_cinema_ch4_shark_2.png", "bg_rojiura_cinema_ch4_shark_3.png", "bg_rojiura_cinema_ch4_zombie_1.png", "bg_rojiura_cinema_ch4_zombie_2.png", "bg_rojiura_cinema_ch4_zombie_3.png", "bg_rojiura_cinema_ch4_shisha_1.png", "bg_rojiura_cinema_ch4_shisha_2.png", "bg_rojiura_cinema_ch4_shisha_3.png", "bg_rojiura_cinema_ch5_shark_1.png", "bg_rojiura_cinema_ch5_shark_2.png", "bg_rojiura_cinema_ch5_shark_3.png", "bg_rojiura_cinema_ch5_monster_1.png", "bg_rojiura_cinema_ch5_monster_2.png", "bg_rojiura_cinema_ch5_monster_3.png", "bg_rojiura_cinema_ch5_champ_1.png", "bg_rojiura_cinema_ch5_champ_2.png", "bg_rojiura_cinema_ch5_champ_3.png",
   "bg_eden_shop.png", "bg_ryuji_shop.png", "bg_shop.png", "bg_fookah_showroom.png",
   "bg_hideaway.png", "kemurikusa.png", "peppermint.png", "bg_tournament_stage.png", "bg_c_station_lobby.png",
 ]);

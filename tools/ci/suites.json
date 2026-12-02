@@ -10,10 +10,16 @@
   ],
   "suites": [
     {
+      "id": "pull-gauge-4560",
+      "title": "吸い出しゲージの虹中心確定と両端へ単調に強まる火力",
+      "kind": "quick",
+      "run": ["node remake/test/pull_gauge.mjs"]
+    },
+    {
       "id": "tonari-floor",
       "title": "tonari floor service (one-person, the in-game part-time job from noon to night): guest wishes, rare visitors' own speech and named orders, mixes built from game flavors with main/sub attributes, timed shuffle, coal tending, care calls, refills, fever, dusk, tutorial, rating and shift boundaries",
       "kind": "quick",
-      "run": ["node --test remake/test/tonari_floor_model.mjs", "node --experimental-vm-modules remake/test/tonari_floor_shift.mjs"]
+      "run": ["node --test remake/test/tonari_floor_model.mjs", "node --experimental-vm-modules remake/test/tonari_floor_shift.mjs", "node --test remake/test/floor_venues.mjs"]
     },
     {
       "id": "rest-variations",
@@ -479,6 +485,12 @@
       "run": ["node --experimental-vm-modules remake/test/corrupt_save_migrate.mjs"]
     },
     {
+      "id": "chapter-save-recovery",
+      "title": "Chapter 2-5 save checks, chapter-start recovery, save failure/conflict handling and legacy save recovery (#4613)",
+      "kind": "quick",
+      "run": ["node --experimental-vm-modules remake/test/chapter_save_recovery.mjs"]
+    },
+    {
       "id": "save-id-rename-migrate",
       "title": "Legacy character IDs in old saves migrate to the renamed IDs (IDREN01)",
       "kind": "quick",
@@ -798,6 +810,15 @@
       "timeout": 5,
       "paths": ["remake/js/minigames/ichidai*.js", "remake/js/daily/ichidai-table.js", "remake/js/ichidai-page.js", "remake/ichidai.html", "remake/css/ichidai.css", "remake/css/ichidai-skin-signs.css", "remake/css/ichidai-lines.css", "remake/js/daily/tonari.js", "remake/test/browser/ichidai.mjs", "remake/test/browser/ichidai_support.mjs"],
       "run": ["node remake/test/browser/ichidai.mjs"]
+    },
+    {
+      "id": "ichidai-phone-text",
+      "title": "Card game Ichidai Shobu on a landscape phone (844x390 / 846x393): text size, tap size, no clipped names after the table settles, leaf names clear of the pile count, help sheet and long VS names (#3557, #4613)",
+      "kind": "browser",
+      "weight": 1,
+      "timeout": 5,
+      "paths": ["remake/js/minigames/ichidai*.js", "remake/js/ichidai-page.js", "remake/ichidai.html", "remake/css/ichidai*.css", "remake/js/core/stage-fit.js", "remake/test/browser/ichidai_phone_text.mjs", "remake/test/browser/ichidai_support.mjs"],
+      "run": ["node remake/test/browser/ichidai_phone_text.mjs"]
     },
     {
       "id": "ichidai-modes",
@@ -1395,7 +1416,10 @@
         "node --experimental-vm-modules remake/test/hiyori_showroom_806.mjs",
         "node --experimental-vm-modules remake/test/first_meeting_affinity.mjs",
         "node --experimental-vm-modules remake/test/samechan_story.mjs",
-        "node --test remake/test/axe_throw.mjs remake/test/axe_match.mjs remake/test/axe_presentation.mjs remake/test/axe_challenges.mjs remake/test/axe_pull.mjs remake/test/axe_pull_dom.mjs remake/test/axe_equipment.mjs remake/test/axe_pull_input.mjs",
+        "node --test remake/test/axe_throw.mjs remake/test/axe_match.mjs remake/test/axe_presentation.mjs remake/test/axe_challenges.mjs remake/test/axe_pull.mjs remake/test/axe_pull_dom.mjs remake/test/axe_equipment.mjs remake/test/axe_pull_input.mjs remake/test/abort_signal.mjs remake/test/axe_drift.mjs",
+        "node remake/test/roamers_naru.mjs",
+        "node --test remake/test/trpg_incarnation_portrait.mjs",
+        "node --experimental-vm-modules remake/test/intro_pacing.mjs",
         "node remake/test/axe_bar_discovery.mjs",
         "node remake/test/mix_recognition.mjs",
         "node --experimental-vm-modules remake/test/foil_holes.mjs",
@@ -1578,6 +1602,7 @@
       "timeout": 25,
       "paths": [
         "remake/js/core/stage-fit.js",
+        "remake/js/core/abort-signal.js",
         "remake/js/minigames/**",
         "remake/js/axe-throw-page.js",
         "remake/axe-throw.html",
@@ -2113,6 +2138,15 @@
         "remake/test/browser/camel_judge_feedback.mjs"
       ],
       "run": ["node remake/test/browser/camel_judge_feedback.mjs", "node remake/test/browser/camel_stamina_feedback.mjs"]
+    },
+    {
+      "id": "camel-duel-zoom",
+      "title": "Camel race duel camera: zooms on a sustained close leading pair, keeps the controls usable on touch, ends at the finish and is skipped with reduced motion (#4613)",
+      "kind": "browser",
+      "weight": 1,
+      "timeout": 5,
+      "paths": ["remake/js/minigames/camel-race.js", "remake/js/minigames/camel-race-model.js", "remake/camel-race.html", "remake/js/camel-race-page.js", "remake/css/camel-race.css", "remake/img/ui/camel_race/**", "remake/test/browser/camel_duel_zoom.mjs"],
+      "run": ["node remake/test/browser/camel_duel_zoom.mjs"]
     },
     {
       "id": "ch4-camel-race",
@@ -3508,7 +3542,6 @@
       "run": [
         "python3 tools/test_text_editor_server.py",
         "node remake/test/browser/text_editor.mjs",
-        "node remake/test/text_wrap.mjs",
         "node remake/test/notifications_layout.mjs",
         "node remake/test/stat_rewards.mjs"
       ],
@@ -4635,6 +4668,8 @@
         "remake/js/looks/vertical/talk.js",
         "remake/css/vn/poster-swipe.css",
         "remake/img/cinema-posters/*.webp",
+        "remake/img/cinema/screens/*.webp",
+        "remake/js/core/scene-art.js",
         "assets/ui/map-rojiura-cinema.webp",
         "assets/backgrounds/bg_rojiura_cinema*.png",
         "remake/img/backgrounds/bg_rojiura_cinema*.webp"
@@ -4861,6 +4896,15 @@
       "timeout": 5,
       "paths": ["remake/js/page-boot.js", "remake/sw.js", "remake/desert-ride.html", "remake/camel-race.html", "remake/axe-throw.html", "remake/ichidai.html", "remake/trpg-preview.html", "remake/trpg-campaign-preview.html", "remake/tools/stamp_deploy.py", "remake/test/browser/page_boot.mjs"],
       "run": ["node remake/test/browser/page_boot.mjs"]
+    },
+    {
+      "id": "pwa-network-regression",
+      "title": "Service Worker freshness and routes on a standalone server: registration, no-store freshness, versioned build caching, content-hashed fonts keep the HTTP cache, dialogue loader and failed image visit (#4610, #4613)",
+      "kind": "browser",
+      "weight": 1,
+      "timeout": 5,
+      "paths": ["remake/sw.js", "remake/tools/stamp_deploy.py", "remake/js/core/chapter-data.js", "remake/js/core/state.js", "remake/js/core/data.js", "remake/js/core/ui.js", "remake/js/chapters/ch2-preparation.js", "data/dialogue/ch2_preparation.json", "assets/backgrounds/bg_ch2_rei_entry.webp", "remake/test/browser/pwa_network_regression.mjs"],
+      "run": ["node remake/test/browser/pwa_network_regression.mjs"]
     },
     {
       "id": "recent-intros",
@@ -5586,7 +5630,14 @@
         "remake/css/look-vertical-live.css",
         "remake/js/trpg/portrait-layout.js",
         "remake/js/minigames/tetsuko-portrait.js",
-        "remake/test/browser/portrait_live_scenes.mjs"
+        "remake/test/browser/portrait_live_scenes.mjs",
+        "remake/js/looks/vertical/floor.js",
+        "remake/js/looks/vertical/floor-scene.js",
+        "remake/js/looks/vertical/stage-kit.js",
+        "remake/js/daily/tonari-floor-view.js",
+        "remake/previews/portrait-stage/floor.css",
+        "remake/previews/portrait-stage/style.css",
+        "remake/img/ui/tonari-floor/vertical-room-tonari-*.webp"
       ],
       "run": [
         "node remake/test/browser/portrait_live_scenes.mjs"

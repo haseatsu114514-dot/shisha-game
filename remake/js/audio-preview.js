@@ -71,10 +71,12 @@ const make = (tag, props = {}, children = []) => {
 const recorded = recordedSeFiles();
 const auditionGroups = [
   {
-    title: "第1章のタイトルコール",
-    current: [{ label: "今の短いジングル", file: recorded.jingle[0] }],
+    // 2026-12-01 オーナー「章のタイトルコールだけど効果音とか出現の仕方とかなんかしょぼい」で、全章を自作の音（cue/chapter_call.wav）にした
+    title: "章のタイトルコール（全章）",
+    current: [{ label: "今の音（光の線→ドン→鈴）", play: () => SE.chapterCall(), ms: 4000 }],
     candidates: [
-      { label: "A 明るいファンファーレ", file: "trpg/jingle_success.wav" },
+      { label: "前の音（第2〜5章の短いジングル）", file: recorded.jingle[0] },
+      { label: "A 明るいファンファーレ（前の第1章）", file: "trpg/jingle_success.wav" },
       { label: "B 終演のジングル", file: "trpg/jingle_ending.wav" },
       { label: "C 力強い一撃", file: "axe_throw/killshot.wav" },
     ],
@@ -93,8 +95,9 @@ const auditionGroups = [
     ],
   },
   {
+    // 2026-12-01 オーナー「ロード完了したらちょっとした効果音流したい」で、自作の短い音（cue/loading_ready.wav）を鳴らすようにした
     title: "ロード完了",
-    current: [{ label: "今の演出（無音）" }],
+    current: [{ label: "今の音（シャラン）", play: () => SE.loadingReady(), ms: 1500 }],
     candidates: [
       { label: "A セーブ完了音", file: recorded.save[0] },
       { label: "B 入手のチャイム", file: recorded.get[0] },

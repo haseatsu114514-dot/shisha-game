@@ -3,6 +3,7 @@ import { DB, img } from "./data.js";
 import { state } from "./state.js";
 import { on } from "./bus.js";
 import { TOURNAMENT_VENUE_BG } from "./tournament-venues.js";
+import { imgFileUrl } from "./img-file.js";
 
 const tournamentRigs = positions => positions.map(([x, y, h]) => ({
   file: "shisha_c_station.png", x, y, h, ratio: 424 / 768,
@@ -67,6 +68,115 @@ export const SCENE_PROPS = {
 };
 
 const sceneFile = (url) => String(url || "").split(/[?#]/)[0].split("/").pop().replace(/\.webp$/, ".png");
+
+// 路地裏シネマ（#4484・BGU13・BGU16・BGU18）: ドット絵の客席は、座席から正面のスクリーンを見る一人称の絵で、スクリーンを切り抜いて（何も映していない）ある。
+// 上映は紙芝居: 台本の { type: "screen", scene: "<場面ID>" } の行で、その場面の絵（img/cinema/screens/<場面ID>.webp・横長のドット絵）を
+// スクリーンへ映し、次の screen 行まで映したままにする。"off" で何も映さない（上映前・明かりが戻った後）。
+// screen 行の無い会話（地図の予告・ほかの場面で映画館を背景に使う時）は、作品の代表の場面をゆっくり切り替えて流す。
+// 作品は背景の名前で決まる（bg_rojiura_cinema＝サメ、_space＝宇宙、_monster＝怪獣、_detective＝探偵）。客席の絵は4つとも同じ。
+// 従来の描き込み絵（ドット絵を切った時）は映画を描き込んだ一枚絵なので重ねない。
+export const CINEMA_SCREEN = Object.freeze({ x: 412, y: 112, width: 456, height: 234 }); // 1280×720 の座標（客席の絵のスクリーンの内側。座席からの一人称の客席・2026-12-02）
+/** 作品ごとの紙芝居の場面（台本の screen 行で使う ID）。先頭の3つは、screen 行の無い時に流す代表の場面。 */
+export const CINEMA_FILMS = Object.freeze({
+  shark: Object.freeze(["shark_boat", "shark_fly", "shark_lighthouse", "shark_watch", "shark_small", "shark_shadow"]),
+  space: Object.freeze(["space_land", "space_radio", "space_takeoff", "space_explore", "space_storm"]),
+  monster: Object.freeze(["monster_appear", "monster_tower", "monster_sea", "monster_bird", "monster_footprints", "monster_paperboat", "monster_lastprint"]),
+  detective: Object.freeze(["det_shadow", "det_interrogation", "det_hat", "det_key", "det_door", "det_cat", "det_cat_desk"]),
+  // 章ごとの新作（#4595・2026-12-02）。原画と依頼文は asset_sources/cinema-bgrade-films-20261202/
+  kungfu: Object.freeze(["kungfu_alley", "kungfu_burst", "kungfu_lid"]),
+  mascot: Object.freeze(["mascot_threat", "mascot_slip", "mascot_milk"]),
+  sandshark: Object.freeze(["sandshark_dune", "sandshark_camel", "sandshark_cart"]),
+  zombie: Object.freeze(["zombie_kick", "zombie_coins", "zombie_bow"]),
+  hose: Object.freeze(["hose_pull", "hose_wrestle", "hose_receipt"]),
+  onsen: Object.freeze(["onsen_fin", "onsen_soak", "onsen_cucumber"]),
+  catfish: Object.freeze(["catfish_rise", "catfish_window", "catfish_bow"]),
+  champ: Object.freeze(["champ_ring", "champ_clash", "champ_water"]),
+});
+export const CINEMA_SCENES = Object.freeze(Object.values(CINEMA_FILMS).flat());
+const CINEMA_AUTO = 3; // screen 行の無い時に流す場面の数（各作品の先頭から）
+const CINEMA_SCENE_SECONDS = 7; // 1場面を映す長さ
+const CINEMA_FADE_SECONDS = 0.8; // 次の場面へ移る重なり
+export function cinemaFilm(url) {
+  if (!/\/backgrounds\/dot\//.test(String(url || ""))) return null;
+  const match = /^bg_rojiura_cinema(?:_([a-z]+))?\.png$/.exec(sceneFile(url));
+  if (!match) return null;
+  const film = match[1] || "shark";
+  return CINEMA_FILMS[film] ? film : null;
+}
+export const cinemaSceneUrl = (scene) => imgFileUrl(`cinema/screens/${scene}.webp`);
+const cinemaScenes = (film) => CINEMA_FILMS[film].slice(0, CINEMA_AUTO).map(cinemaSceneUrl);
+
+// 紙芝居の今の場面。null＝作品の代表の場面を流す、"off"＝何も映さない、場面ID＝その場面を映したまま
+let screenScene = null;
+/**
+ * 台本の screen 行から呼ぶ（vn/engine.js）。今出ている映画館の背景（重ねた SVG）を、その場で映し替える。
+ * 知らない場面ID は無視する（何も映さないより、今の場面を残す）。会話の始まりと終わりで null に戻す。
+ */
+export function setCinemaScreen(scene = null, { redraw = true } = {}) {
+  const next = scene === "off" || scene === null || CINEMA_SCENES.includes(scene) ? scene : screenScene;
+  if (next === screenScene) return;
+  screenScene = next;
+  // 会話の終わりは、次に映画館を描く時のために戻すだけ（今の画面の暗転中に絵を切り替えない）
+  if (!redraw || !globalThis.document?.querySelectorAll) return;
+  for (const group of document.querySelectorAll("svg.scene-art > g.cinema-screen")) {
+    const svg = group.ownerSVGElement;
+    const film = group.dataset.film;
+    group.remove();
+    appendCinemaScreen(svg, film);
+  }
+}
+
+/**
+ * スクリーンに映画の場面を重ねる。代表の場面は SVG のアニメーションで切り替える（縦画面が写す複製でも同じに動く）。
+ * 紙芝居の場面（screenScene）は1枚を映したまま。動きを減らす設定では切り替え・明滅をしない。
+ */
+function appendCinemaScreen(svg, film) {
+  const ns = svg.namespaceURI;
+  const { x, y, width, height } = CINEMA_SCREEN;
+  const make = (tag, attrs) => {
+    const node = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    return node;
+  };
+  const still = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+  const fixed = screenScene && screenScene !== "off" ? screenScene : null;
+  const group = make("g", { class: "cinema-screen", "data-film": film, "data-scene": screenScene || "auto" });
+  svg.append(group);
+  if (screenScene === "off") return; // 何も映さない（客席の絵の暗いスクリーンのまま）
+  const scenes = fixed ? [cinemaSceneUrl(fixed)] : cinemaScenes(film);
+  const total = scenes.length * CINEMA_SCENE_SECONDS;
+  scenes.forEach((src, index) => {
+    if (still && index > 0) return;
+    const frame = make("image", { href: src, x, y, width, height, preserveAspectRatio: "xMidYMid slice" });
+    // 1場面目はいつも下に敷いておき、2場面目以降をその上へ順にフェードで重ねる。最後の場面が消えると1場面目に戻る
+    if (!still && index > 0) {
+      const t = (s) => (s / total).toFixed(4);
+      const start = index * CINEMA_SCENE_SECONDS;
+      const last = index === scenes.length - 1;
+      const times = last
+        ? [0, t(start - CINEMA_FADE_SECONDS), t(start), t(total - CINEMA_FADE_SECONDS), 1]
+        : [0, t(start - CINEMA_FADE_SECONDS), t(start), t(start + CINEMA_SCENE_SECONDS), t(start + CINEMA_SCENE_SECONDS + 0.01), 1];
+      const values = last ? [0, 0, 1, 1, 0] : [0, 0, 1, 1, 0, 0];
+      frame.setAttribute("opacity", "0");
+      frame.append(make("animate", { attributeName: "opacity", dur: `${total}s`, repeatCount: "indefinite", keyTimes: times.join(";"), values: values.join(";") }));
+    }
+    // 紙芝居の1枚は、映り始めに少しだけ明るさが追いつく（映写機の光が乗る感じ）
+    if (fixed && !still) frame.append(make("animate", { attributeName: "opacity", from: 0, to: 1, dur: "0.35s", fill: "freeze" }));
+    group.append(frame);
+  });
+  // 映写機の光のゆらぎ（ごく薄い明滅）と、スクリーンの縁が少し暗い映り方
+  const defs = make("defs", {});
+  const edge = make("radialGradient", { id: "cinema-screen-edge", cx: "50%", cy: "50%", r: "72%" });
+  edge.append(make("stop", { offset: "60%", "stop-color": "#000", "stop-opacity": 0 }), make("stop", { offset: "100%", "stop-color": "#000", "stop-opacity": 0.32 }));
+  defs.append(edge);
+  group.prepend(defs);
+  group.append(make("rect", { x, y, width, height, fill: "url(#cinema-screen-edge)" }));
+  if (!still) {
+    const flicker = make("rect", { x, y, width, height, fill: "#fff8e8", opacity: 0 });
+    flicker.append(make("animate", { attributeName: "opacity", dur: "1.3s", repeatCount: "indefinite", values: "0;0.045;0.01;0.03;0;0.02;0" }));
+    group.append(flicker);
+  }
+}
 // homeRigs:false は制作画面用。作業中は大会用の台だけを見せ、所持品の台を背景に置かない（#873）。
 // 自室に置くのは、いちばん後に手に入れた1台だけ（全台横断。オーナー指示 2026-11-18）。
 // state.owned の並びが入手順なので、最後尾に近い所持品ほど新しい。絵が目録に無い台は数えない。
@@ -86,7 +196,8 @@ function propsFor(url, { homeRigs = true } = {}) {
 }
 export function sceneArtUrls(url, options) {
   if (!url) return [];
-  return [...new Set([url, ...propsFor(url, options).map((p) => img(`ui/scene_props/${p.file}`))])];
+  const film = cinemaFilm(url);
+  return [...new Set([url, ...propsFor(url, options).map((p) => img(`ui/scene_props/${p.file}`)), ...(film ? cinemaScenes(film) : [])])];
 }
 
 /** 背景と台を一枚としてcoverする。横長のマッププレビューも同じ切り取りになる。 */
@@ -106,7 +217,8 @@ export function renderSceneArt(host, url, { homeRigs = true } = {}) {
   // 針や炭が動くたびに毎フレーム重くなる（CRN・穴あけの重さ）。
   if (url) host.dataset.sceneBg = sceneFile(url);
   const props = propsFor(url, { homeRigs });
-  if (!props.length) return;
+  const film = cinemaFilm(url);
+  if (!props.length && !film) return;
   const file = sceneFile(url);
   host.dataset.sceneBg = file;
   host.style.backgroundImage = "none";
@@ -123,6 +235,7 @@ export function renderSceneArt(host, url, { homeRigs = true } = {}) {
     return node;
   };
   picture(url, 0, 0, 1280, 720);
+  if (film) appendCinemaScreen(svg, film);
   // 自室の所持品の影は、平らな楕円だと「貼った」感じが強いので、中心が濃く縁へ消える放射グラデにする（#3418）
   if (props.some((p) => p.owned)) {
     const defs = document.createElementNS(ns, "defs");

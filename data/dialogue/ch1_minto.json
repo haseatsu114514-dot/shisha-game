@@ -31,6 +31,7 @@
         },
         {
           "type": "choice",
+          "prompt": "店の空気について聞かれている",
           "id": "minto_first_air",
           "choices": [
             {
@@ -85,6 +86,7 @@
         },
         {
           "type": "choice",
+          "prompt": "好きな味について聞かれている",
           "id": "minto_first_taste",
           "choices": [
             {
@@ -193,6 +195,7 @@
         },
         {
           "type": "choice",
+          "prompt": "チェキについて聞かれている",
           "id": "minto_first_cheki",
           "choices": [
             {
@@ -586,6 +589,7 @@
         },
         {
           "type": "choice",
+          "prompt": "チャームポイントについて聞かれている",
           "id": "minto_second_charm",
           "choices": [
             {
@@ -2870,6 +2874,7 @@
         },
         {
           "type": "choice",
+          "prompt": "チェキについて聞かれている",
           "id": "minto_cheki_ask",
           "choices": [
             {

@@ -34,7 +34,8 @@ export async function runHeat(cs) {
     const criticals = picked.filter(item => item.critical).length;
     live.score = coalTimingScore(Math.round(points / picked.length), criticals) * picked.length / count;
     scoreStep(cs, `heat:${index}`, timing.score / count);
-    setBenchRankProgress(cs, { step: "heat", score: points / picked.length, progress: picked.length / count }, { pulse: true });
+    const miss = timing.automatic || ["raw", "early", "over"].includes(timing.phase);
+    setBenchRankProgress(cs, { step: "heat", score: points / picked.length, progress: picked.length / count }, { pulse: !miss, miss });
   };
   const { res, timings, picks, info, feedback } = await burnCoals(cs, panel, { count, onPick })
     .finally(() => { if (cs.heatLive === live) delete cs.heatLive; });

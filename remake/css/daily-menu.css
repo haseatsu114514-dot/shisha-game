@@ -263,8 +263,8 @@
 .dmenu .dm-recipe .recipe-detail .st-note { font-size: max(14px, var(--dm-min)); color: var(--dm-muted); }
 
 /* ---------------------------------------------------------------- システム */
-.dmenu .dm-system { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.dmenu .dm-sys { min-height: max(72px, var(--dm-tap)); font-size: max(18px, var(--dm-min)); }
+.dmenu .dm-system { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.dmenu .dm-sys { min-height: max(88px, var(--dm-tap)); font-size: max(18px, var(--dm-min)); }
 /* チェキの拡大は MENU の上に重ねる（daily.css の暗い面のまま） */
 #modal > .keepsake-viewer { z-index: 2; }
 

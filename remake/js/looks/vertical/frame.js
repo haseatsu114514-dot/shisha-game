@@ -3,6 +3,7 @@
 // 見た目は css/look-vertical.css（下画面の高さは --ctrl-h。試作の会話画面と同じ・VPN16）。寸法は試作（remake/previews/portrait-stage/）と同じ比で、スマホの幅 39 を 1 単位（--u）として組む。
 // 中身（どの絵・どの文・どのボタン）は場面ごとの部品（looks/vertical/*.js）が入れる。ここは置き場所と押した時の振り分けだけ。
 import { el } from "../../core/util.js";
+import { dotVerticalFocus } from "../../core/dot-art.js";
 
 // 文字の代わりに使う絵記号（24×24・線画。試作の ICONS と同じ形）
 export const ICONS = {
@@ -243,8 +244,9 @@ export function liveBackground() {
   return layers.at(-1) || null;
 }
 
-/** 背景の層を、縦の絵の場所へ写す（絵を覆う大きさに置き直す。店の台を重ねた SVG もそのまま写す）。 */
-export function mirrorBackground(host, { focusX = 50, focusY = 40, dialogueId = "", wideTournamentStage = false } = {}) {
+/** 背景の層を、縦の絵の場所へ写す（絵を覆う大きさに置き直す。店の台を重ねた SVG もそのまま写す）。
+ * focusX を渡さない時は、背景ごとの切り抜き位置（core/dot-art.js の DOT_VERTICAL_FOCUS）、無ければ中央。 */
+export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dialogueId = "", wideTournamentStage = false } = {}) {
   const node = liveBackground();
   // 冒頭の2場面は背景画像ではなく、手元・煙・店内を重ねた舞台。
   if (node?.matches(".cold-open, .tonari-opening")) {
@@ -270,8 +272,14 @@ export function mirrorBackground(host, { focusX = 50, focusY = 40, dialogueId = 
   const kemuriya = node?.dataset.sceneBg === "kemurikusa.png" && (dialogueId === "ch1_naru_first" || dialogueId === "ch1_naru_promise");
   const edenFirstVisit = node?.dataset.sceneBg === "bg_eden_shop.png" && dialogueId === "ch1_adam_first";
   const url = cssUrl(cs?.backgroundImage) || (wideStage ? art?.querySelector("image")?.getAttribute("href") || "" : "");
+  // SVG で重ねた絵（台・映画館のスクリーン）は、いちばん下の背景の絵の URL で切り抜き位置を決める
+  const baseUrl = url || art?.querySelector("image")?.getAttribute("href") || "";
+  const focusX = askedX ?? dotVerticalFocus(baseUrl) ?? 50;
   const black = !node || node.classList.contains("black");
-  const sig = `${url}|${art ? art.outerHTML.length : 0}|${cs?.filter || ""}|${black}|${focusX},${focusY}|${wideStage},${kemuriya},${edenFirstVisit}`;
+  // 切り抜き位置を SVG の viewBox で決める時は、絵の場所の大きさが変わったら置き直す
+  const boxSig = art && focusX !== 50 ? `${host.clientWidth}x${host.clientHeight}` : "";
+  const screenSig = art?.querySelector("g.cinema-screen")?.dataset.scene || ""; // 映画館の紙芝居の場面が替わったら写し直す
+  const sig = `${url}|${art ? art.outerHTML.length : 0}|${cs?.filter || ""}|${black}|${focusX},${focusY}|${wideStage},${kemuriya},${edenFirstVisit}|${boxSig}|${screenSig}`;
   if (host.dataset.sig === sig) return url;
   host.dataset.sig = sig;
   const layer = el("div.vt-bgimg");
@@ -287,6 +295,12 @@ export function mirrorBackground(host, { focusX = 50, focusY = 40, dialogueId = 
   if (art) {
     const copy = art.cloneNode(true);
     copy.setAttribute("preserveAspectRatio", wideStage ? "xMidYMid meet" : "xMidYMid slice");
+    // 背景の絵と同じ所を切り抜く（CSS の background-position と同じ計算を viewBox で行う。中央なら今までどおり）
+    if (!wideStage && focusX !== 50) {
+      const box = host.getBoundingClientRect();
+      const width = box.width && box.height ? Math.min(1280, 720 * box.width / box.height) : 1280;
+      copy.setAttribute("viewBox", `${((1280 - width) * focusX / 100).toFixed(1)} 0 ${width.toFixed(1)} 720`);
+    }
     copy.removeAttribute("width"); copy.removeAttribute("height");
     layer.append(copy);
   } else if (wideStage && url) {

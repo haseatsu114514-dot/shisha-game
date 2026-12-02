@@ -30,6 +30,7 @@
         },
         {
           "type": "choice",
+          "prompt": "ジムの入会について聞かれている",
           "id": "choizap_register",
           "choices": [
             {
@@ -1926,6 +1927,7 @@
         "choose": [
           {
             "type": "choice",
+            "prompt": "届かない荷物について聞かれている",
             "id": "spot_kannon_adam",
             "choices": [
               {
@@ -2269,6 +2271,7 @@
         "choose": [
           {
             "type": "choice",
+            "prompt": "スイーツ選びについて聞かれている",
             "id": "spot_cafe_naru",
             "choices": [
               {
@@ -2518,6 +2521,7 @@
         "choose": [
           {
             "type": "choice",
+            "prompt": "あと一分について聞かれている",
             "id": "spot_choizap_minto",
             "choices": [
               {

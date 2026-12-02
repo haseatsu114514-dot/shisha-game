@@ -2,7 +2,7 @@
 // 送る・選ぶは本編の会話へ中継する（進行・判定・報酬・既読・LOG は本編のまま）。
 // 本文は本編の会話エンジンが、縦のテロップと同じ字数の幅で2行ずつにページを分ける（css/look-vertical.css が、縦画面の間だけ
 // 本編の .vn-text をテロップと同じ比の幅・字の大きさにする）。ここでは本編が今出しているページをそのまま写す。
-// 立ち位置: 1人は中央で少し寄り（身長差は半分だけ）、2人は左右（24%・76%）で身長差そのまま、話す側が手前で明るい。
+// 立ち位置: 1人は中央で少し寄り（身長差は半分だけ・見えている頭を中央に）、2人は左右（24%・76%）で身長差そのまま、話す側が手前で明るい。
 import { el } from "../../core/util.js";
 import { DB, portraitInfo } from "../../core/data.js";
 import { icon, mirrorBackground, textOf, cssUrl, placeOf } from "./frame.js";
@@ -23,6 +23,42 @@ const CH1_TONARI_PAIR = new Map([
   ["remake_first_brew_order", "oneesan"],
   ["ch1_tutorial_oneesan", "oneesan"],
 ]);
+/**
+ * 1人表示の横位置（VPN34・#4561）: 見えている頭の中心を画面の中央に置く。
+ * 縦画面の1人表示は頭から腰までしか見えないので、足元の中心（manifest の ax）で置くと、頭や上半身が傾いた絵
+ * （スミさんの考え顔・みんとの私服など）が左右へ寄って見える。絵の不透明部分の上から2割（頭）の重心で合わせる
+ * （build_manifest.py の spriteAnchor "head" と同じ測り方）。絵ごとに一度だけ小さく描いて測るので、表情・衣装・ドット絵のどれにも効く。
+ * 測れない時（読み取り不可など）は null を返し、呼び出し側は ax のまま置く。
+ */
+const headCenters = new Map();
+const HEAD_SHIFT_MAX = 0.08; // 腕を上げた絵などで頭の帯が大きく偏っても、体が画面から外れないよう ax からの差を抑える
+function headCenter(img) {
+  const key = img.currentSrc || img.src;
+  if (headCenters.has(key)) return headCenters.get(key);
+  let center = null;
+  try {
+    const w = 160, h = Math.max(1, Math.round(w * img.naturalHeight / img.naturalWidth));
+    const canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, w, h);
+    const alpha = ctx.getImageData(0, 0, w, h).data;
+    const solid = (x, y) => alpha[(y * w + x) * 4 + 3] >= 24;
+    const rowHas = (y) => { for (let x = 0; x < w; x++) if (solid(x, y)) return true; return false; };
+    let top = 0, bottom = h - 1;
+    while (top < h && !rowHas(top)) top++;
+    while (bottom > top && !rowHas(bottom)) bottom--;
+    if (top < h) {
+      const band = Math.max(1, Math.round((bottom - top + 1) * 0.2));
+      let sum = 0, count = 0;
+      for (let y = top; y < Math.min(h, top + band); y++) for (let x = 0; x < w; x++) if (solid(x, y)) { sum += x + 0.5; count++; }
+      if (count) center = sum / count / w;
+    }
+  } catch { center = null; }
+  headCenters.set(key, center);
+  return center;
+}
+
 /** 人物の色（登場カットインの色を少し明るくした物）。会話の名前の線・送りの印・返事の光に使う。 */
 export function accentOf(id) {
   const color = DB.manifest?.introArt?.[id]?.color || DB.characters?.[id]?.intro_cutin?.color;
@@ -56,7 +92,10 @@ export function createTalkScene(frame) {
   const text = el("p.vt-text", { dataset: { test: "vt-text" } });
   const inner = el("p.vt-inner", { hidden: true });
   const next = el("i.vt-next", { hidden: true, "aria-hidden": "true" });
-  const glass = el("div.vt-glass", [text, inner, next]);
+  // 選択肢の見出し行（#4562 / #4589）: 本編の .vn-choices[data-prompt]（「〇〇について聞かれている」の1行）。選んでいる間だけ、テロップの直前の台詞と名前に替えて出す。
+  // 台詞の上に足すと返事の札の分だけ画面が上へ押し上がるため（オーナー 2026-12-01「上に圧迫されすぎる」。直前の台詞は LOG で読める）
+  const prompt = el("p.vt-prompt", { hidden: true, dataset: { test: "vt-prompt" } });
+  const glass = el("div.vt-glass", [text, inner, prompt, next]);
   const choices = el("div.vt-choices", { hidden: true, dataset: { test: "vt-choices" } });
   let pick = 0, choiceSig = "", nameSig = "", castSig = "", acc = DEFAULT_ACC;
 
@@ -124,9 +163,13 @@ export function createTalkScene(frame) {
         img.src = src;
         img.classList.remove("hop"); void img.offsetWidth; img.classList.add("hop");
       }
-      if (source.style.transform.includes("scaleX(-1)") || /matrix\(-/.test(getComputedStyle(source).transform)) img.classList.add("flip");
-      else img.classList.remove("flip");
-      Object.assign(img.style, { height: `${imgH}px`, left: `${w * slot - imgW * c.ax}px`, top: `${top}px` });
+      const flip = source.style.transform.includes("scaleX(-1)") || /matrix\(-/.test(getComputedStyle(source).transform);
+      img.classList.toggle("flip", flip);
+      // 1人は見えている頭を中央へ（VPN34）。2人は従来どおり足元の ax で左右の立ち位置へ
+      const headX = pair ? null : headCenter(source);
+      const ax = headX === null ? c.ax : Math.min(c.ax + HEAD_SHIFT_MAX, Math.max(c.ax - HEAD_SHIFT_MAX, headX));
+      const anchor = flip ? 1 - ax : ax; // 左右反転（scale: -1 1）の絵は、測った位置も鏡写しになる
+      Object.assign(img.style, { height: `${imgH}px`, left: `${w * slot - imgW * anchor}px`, top: `${top}px` });
       const active = id === speaking;
       img.classList.toggle("active", active);
       img.classList.toggle("back", pair && speaking !== null && !active);
@@ -243,7 +286,8 @@ export function createTalkScene(frame) {
 
     // 返事
     const list = liveChoices();
-    const nextChoices = list.map((button) => `${button.getAttribute("aria-disabled")}|${button.className}|${button.innerHTML}`).join("\n");
+    const ask = list.length ? document.querySelector("#vn .vn-choices.show")?.dataset.prompt || "" : "";
+    const nextChoices = [ask, ...list.map((button) => `${button.getAttribute("aria-disabled")}|${button.className}|${button.innerHTML}`)].join("\n");
     if (nextChoices !== choiceSig) {
       choiceSig = nextChoices;
       pick = Math.max(0, list.findIndex(usable));
@@ -257,21 +301,26 @@ export function createTalkScene(frame) {
         }, [el("i"), el("span", [el("b", { text: main }), reason ? el("small", { text: textOf(reason) }) : null])]);
         return button;
       }));
+      // 見出しは1行（「〇〇について聞かれている」）。改行があっても行ごとに出す
+      prompt.replaceChildren(...ask.split("\n").map((part) => el("span", { text: part })));
+      if (ask) { choices.setAttribute("role", "group"); choices.setAttribute("aria-label", ask.replace(/\n/g, "")); }
+      else { choices.removeAttribute("role"); choices.removeAttribute("aria-label"); }
       renderPick();
     }
     const choosing = list.length > 0;
     choices.hidden = !choosing;
+    prompt.hidden = !(choosing && ask);
     glass.classList.toggle("ask", choosing);
+    glass.classList.toggle("prompting", choosing && !!ask);
     frame.root.dataset.choosing = String(choosing);
 
-    // 補助ボタン: 本編の操作（AUTO・SKIP・LOG・用語・設定）。並びは試作と同じ（LOG・AUTO・SKIP・用語・設定）
+    // 補助ボタン: 本編の操作（LOG・AUTO・SKIP・設定）。
     const control = (test) => document.querySelector(`#vn .vn-controls button.vn-ctl[data-test="${test}"]`);
     const pressed = (test) => control(test)?.getAttribute("aria-pressed") === "true";
     frame.setChips([
       { id: "vn-log", icon: "log", label: "LOG" },
       { id: "vn-auto", icon: "auto", label: "AUTO", on: pressed("vn-auto") },
       { id: "vn-skip", icon: "skip", label: "SKIP", on: pressed("vn-skip") },
-      { id: "vn-glossary", icon: "book", label: "用語" },
       { id: "vn-config", icon: "gear", label: "設定" },
     ].filter((item) => control(item.id)));
     frame.setPad(choosing

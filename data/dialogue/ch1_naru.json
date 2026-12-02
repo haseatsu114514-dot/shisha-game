@@ -78,6 +78,7 @@
         },
         {
           "type": "choice",
+          "prompt": "客か偵察かについて聞かれている",
           "id": "naru_first_scout",
           "choices": [
             {
@@ -183,6 +184,7 @@
         },
         {
           "type": "choice",
+          "prompt": "お菓子の組み立てについて聞かれている",
           "id": "naru_first_nose",
           "choices": [
             {

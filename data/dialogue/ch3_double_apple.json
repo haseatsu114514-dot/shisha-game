@@ -688,6 +688,7 @@
         },
         {
           "type": "choice",
+          "prompt": "強くなった味について聞かれている",
           "id": "ch3_work_role",
           "choices": [
             {
@@ -1038,6 +1039,7 @@
         {"type": "hide_cg"},
         {
           "type": "choice",
+          "prompt": "お茶について聞かれている",
           "id": "ch3_rest_choice",
           "choices": [
             {

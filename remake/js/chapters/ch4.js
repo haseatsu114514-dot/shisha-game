@@ -46,7 +46,7 @@ import { CH4_LOVERS_FILES, CH4_LOVERS_FLAG, CH4_LOVERS_PETIT, CH4_LOVERS_SCENE, 
 import { markPetit } from "../core/petit-shuraba.js";
 import { strainSuspect } from "../core/lover-strain.js";
 import { CH4_BEACH_SCENES, CH4_BEACH_SCENE_FILES, CH4_BEACH_BG, chapterFourBeachCast, chapterFourBeachDue,
-  chapterFourBeachCostume, chapterFourBeachPickCount, commitChapterFourBeach } from "./ch4-beach.js";
+  chapterFourBeachCostume, chapterFourBeachLoverScene, chapterFourBeachPickCount, commitChapterFourBeach } from "./ch4-beach.js";
 import { CH4_EVENING_DIALOGUE_FILES, CH4_EVENING_BG, selectChapterFourEvening, chapterFourEveningPartner,
   chapterFourEveningRecord } from "./ch4-story-wiring.js";
 import { CH4_CAMEL_SCENE_FILES, camelSceneBg, visitCamelRace } from "./ch4-camel-race.js";
@@ -530,6 +530,9 @@ async function renderBeachHub(owner) {
     cast.filter(id => !run.picks.includes(id)).map(id => button(owner, `${name(id)}と遊ぶ`, `beach-${id}`, async () => {
       const scene = CH4_BEACH_SCENES.people[id];
       if (!await readScene(owner, scene, chapterFourBeachCostume(id, scene))) return;
+      // 恋人だけの続き（Issue #4468 X1）。元の会話を読み終えた後に、その人が恋人の時だけ
+      const loverScene = chapterFourBeachLoverScene(state, id);
+      if (loverScene && DB.dialogues[loverScene] && !await readScene(owner, loverScene, chapterFourBeachCostume(id, loverScene))) return;
       run.picks.push(id);
       if (run.picks.length < need) { await renderBeachHub(owner); return; }
       if (!await readScene(owner, CH4_BEACH_SCENES.close)) return;

@@ -1,0 +1,4 @@
+Make the night version of the attached picture (the same shop, "tonari", a warm Japanese shisha cafe-bar). Keep EXACTLY the same camera, layout, furniture, lamps, colors and pixel-art style; change only the time of day: evening after dark. The windows show the city at night (dark blue sky, lit windows in the buildings). All the Turkish mosaic lamps are lit and glow warmly, the ceiling spotlights are on, and the room is lit by warm lamp light instead of sunlight (no sun patches on the floor). Keep the room readable and inviting, not too dark: furniture and the rug still show their colors and detail.
+
+NEVER DRAW: hookahs or any part of them, flavor tins, tupperware, bottles, plants, people, text, letters, logos, numbers, watermark, UI.
+STYLE: same high-quality 16-bit-era pixel art as the attached picture: crisp square pixels, clean dark outlines, about 128 colors, flat cel shading, no dithering, no blur, no glow halos painted in.

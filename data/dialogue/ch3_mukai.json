@@ -363,6 +363,7 @@
         {"type": "hide_cg"},
         {
           "type": "choice",
+          "prompt": "ラテアートについて聞かれている",
           "id": "mukai_latte_pause",
           "choices": [
             {

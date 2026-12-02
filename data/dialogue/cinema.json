@@ -68,48 +68,85 @@
       ]
     },
     {
-      "dialogue_id": "cinema_ch2_shark",
+      "dialogue_id": "cinema_first_screening",
       "metadata": {
         "min_chapter": 2,
-        "cinema_film": "ch2_shark"
+        "cinema_film": "shark"
       },
       "lines": [
         {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema"
+          "type": "screen",
+          "scene": "off"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "サメが港の上を飛び始めた。漁船を追っていたのに、いつの間にか空を泳いでいる"
+          "text": "電球の灯る看板をくぐり、小さな上映室の赤い席に座った。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "上映前の案内によると、この館は四本ほどの映画を繰り返しかけているらしい。"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "（今日の一本は、空飛ぶホホジロか）"
+          "text": "（たくさんはないんだな。今日はサメの映画か）"
         },
         {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema_ch2_shark_2"
+          "type": "screen",
+          "scene": "shark_boat"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "最初の一匹は、どう見ても吊り糸で飛んでいる。港の見張りは、真後ろのサメに気づいていない"
+          "text": "明かりが落ちる。夕暮れの海で、帰りの漁船を背びれが追っていた。"
+        },
+        {
+          "type": "screen",
+          "scene": "shark_fly"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "港へ近づいたサメが、突然、屋根の上を飛び始めた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "どう見ても吊り糸で飛んでいる。客席から笑いがこぼれた。"
+        },
+        {
+          "type": "screen",
+          "scene": "shark_watch"
         },
         {
           "speaker": "hajime",
           "face": "surprise",
-          "text": "（糸、見えてる……！　あの人、まだ気づいてない）"
-        },
-        {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema_ch2_shark_3"
+          "text": "（港の見張りの人、真後ろのサメに気づいてない……！）"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "主人公が灯台の光を海へ向けると、最後の一匹は明らかにぬいぐるみだった。それでも港は守りきった"
+          "text": "気がつくと、俺も肘掛けを握っていた。"
+        },
+        {
+          "type": "screen",
+          "scene": "shark_lighthouse"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "雨がっぱの主人公が灯台へ走り、回る光でサメを沖へ誘い出した。"
+        },
+        {
+          "type": "screen",
+          "scene": "off"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "明かりが戻る。隣の客が、小さく笑って息をついた。"
         },
         {
           "speaker": "hajime",
@@ -119,15 +156,765 @@
       ]
     },
     {
-      "dialogue_id": "cinema_ch2_kungfu",
+      "dialogue_id": "cinema_handmade_shark",
       "metadata": {
         "min_chapter": 2,
-        "cinema_film": "ch2_kungfu"
+        "cinema_film": "shark"
       },
       "lines": [
         {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema_ch2_kungfu_1"
+          "type": "screen",
+          "scene": "shark_fly"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "港を飛ぶサメの映画。今日も、海から上がるたびに大きさが変わる。"
+        },
+        {
+          "type": "screen",
+          "scene": "shark_small"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（今の場面だけ、ずいぶん小さかったな……）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "港の人たちは、大きさの違いなど気にせず叫んで走り回る。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "それでも逃げる役者の顔が真剣で、いつの間にか身を乗り出していた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（こっちも笑うタイミング、逃したな）"
+        },
+        {
+          "type": "screen",
+          "scene": "shark_lighthouse"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "主人公が灯台の光を海へ向けると、サメたちも沖へ引き返した。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（作り物だってわかってるのに、港を守れてほっとした）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "cinema_sound_before_shadow",
+      "metadata": {
+        "min_chapter": 2,
+        "cinema_film": "shark"
+      },
+      "lines": [
+        {
+          "type": "screen",
+          "scene": "shark_boat"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "サメが港を襲う前の、静かな海。音楽だけが急に止まった。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（来る、……まだか？）"
+        },
+        {
+          "type": "screen",
+          "scene": "shark_shadow"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "大きな影が、漁船の真下を通り過ぎた。隣の席で誰かが息をのむ。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（自分まで、息を止めてた）"
+        },
+        {
+          "type": "screen",
+          "scene": "shark_fly"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "騒ぎが港へ広がるなか、主人公は灯台へ走った。"
+        },
+        {
+          "type": "screen",
+          "scene": "shark_lighthouse"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "回り始めた灯りを追って、最後の影が沖へ遠ざかっていく。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（姿が見える前の方が怖かった。あの静けさ、ずるいな）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（……サメちゃんが語りたくなるわけだ）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "cinema_cardboard_planet",
+      "metadata": {
+        "min_chapter": 2,
+        "cinema_film": "space"
+      },
+      "lines": [
+        {
+          "type": "screen",
+          "scene": "space_land"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "今日の一本は、銀色の宇宙船が知らない星に着く映画だった。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "船が着陸すると、背景の岩山まで少し揺れた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（今の、船より岩の方が動いてなかったか？）"
+        },
+        {
+          "type": "screen",
+          "scene": "space_explore"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "宇宙服の隊長は、何事もなかったように探検を始めた。"
+        },
+        {
+          "type": "choice",
+          "prompt": "どこを見るかについて聞かれている",
+          "id": "cinema_planet_attention",
+          "choices": [
+            {
+              "text": "背景の小道具を見る",
+              "next": "props"
+            },
+            {
+              "text": "隊長についていく",
+              "next": "captain"
+            }
+          ]
+        },
+        {
+          "type": "screen",
+          "scene": "space_radio"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "嵐で仲間が帰れなくなると、隊長は壊れた通信機をつなぎ直した。"
+        },
+        {
+          "type": "screen",
+          "scene": "space_takeoff"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "明滅する灯りを頼りに全員が戻り、宇宙船はぎりぎりで飛び立った。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（岩山が揺れた時は笑ったのに、離陸では力が入ったな）"
+        }
+      ],
+      "branches": {
+        "props": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "隊長が背負う通信機に、見覚えのある台所用品が使われていた。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "（それ、うちにもある。そこを握るんだ……）"
+          }
+        ],
+        "captain": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "仲間が怖がるたび、隊長は必ず一人ずつ振り返っていた。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "（この人だけは置いていかないって、信じられるな）"
+          }
+        ]
+      }
+    },
+    {
+      "dialogue_id": "cinema_rubber_monster",
+      "metadata": {
+        "min_chapter": 2,
+        "cinema_film": "monster"
+      },
+      "lines": [
+        {
+          "type": "screen",
+          "scene": "monster_appear"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "怪獣が街へ現れた。足元の車が、妙に軽そうに跳ねる。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（着ぐるみの背中、少し開いてる……）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "客席のどこかで、くすっと笑う声がした。"
+        },
+        {
+          "type": "screen",
+          "scene": "monster_tower"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "怪獣は逃げ遅れた子供の前で止まり、倒れかけた鉄塔を受け止めた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（え、そっちを助けるのか）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "鉄塔の下にいた子供が逃げるまで、怪獣は動かなかった。"
+        },
+        {
+          "type": "screen",
+          "scene": "monster_sea"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "街の人たちが道を空け、怪獣は静かに海へ帰っていった。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（怖い顔で出てきたのに、あの不器用な手が優しかった）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "cinema_detective_shadow",
+      "metadata": {
+        "min_chapter": 2,
+        "cinema_film": "detective"
+      },
+      "lines": [
+        {
+          "type": "screen",
+          "scene": "det_shadow"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "白黒の探偵映画。窓に映る怪しい影を、探偵が壁づたいに追っていく。"
+        },
+        {
+          "type": "screen",
+          "scene": "det_key"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "探偵が部屋を出たあとも、カメラは机の上の鍵を映し続けた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（わざわざ残したってことは、何かあるよな）"
+        },
+        {
+          "type": "choice",
+          "prompt": "何に注目するかについて聞かれている",
+          "id": "cinema_mystery_guess",
+          "choices": [
+            {
+              "text": "鍵を覚えておく",
+              "next": "key"
+            },
+            {
+              "text": "人物の様子を見る",
+              "next": "person"
+            }
+          ]
+        },
+        {
+          "type": "screen",
+          "scene": "det_interrogation"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "探偵は鍵の傷と人物の手つきから、証言の食い違いを見抜いた。"
+        },
+        {
+          "type": "screen",
+          "scene": "det_key"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "犯人がうつむいたあと、最初の部屋の鍵がもう一度映った。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（答えは最初から映ってたのか。もう一回、手元を見たい）"
+        }
+      ],
+      "branches": {
+        "key": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "鍵の歯が、一か所だけ欠けている。次の扉が開く場面で、思わず手元を見た。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "surprise",
+            "text": "（今、違う鍵に持ち替えた？）"
+          }
+        ],
+        "person": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "平気そうに話していた人物が、扉の音にだけ肩を揺らした。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "（その音、そんなに気になるんだな）"
+          }
+        ]
+      }
+    },
+    {
+      "dialogue_id": "cinema_handpainted_sign",
+      "metadata": {
+        "min_chapter": 2,
+        "cinema_film": "monster"
+      },
+      "lines": [
+        {
+          "type": "screen",
+          "scene": "off"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "入口の看板には、大きな怪獣と逃げる車が描かれていた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "隅には小さな鳥もいる。窓口の人によると、描き手が毎回忍ばせているらしい。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（あ、本当だ。大きい方に気を取られてた）"
+        },
+        {
+          "type": "screen",
+          "scene": "monster_appear"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "映画が始まる。模型の街の電線に、小さな鳥が一羽とまっていた。"
+        },
+        {
+          "type": "screen",
+          "scene": "monster_bird"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "怪獣が上陸しても、鳥は一つ先の電線へ移るだけだった。"
+        },
+        {
+          "type": "screen",
+          "scene": "monster_sea"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "怪獣が海へ帰る場面でも、鳥は画面の隅に最後までいた。"
+        },
+        {
+          "type": "screen",
+          "scene": "off"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "帰りに看板を見上げる。隅の鳥は、怪獣と同じ海の方を向いていた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（鳥ばかり見てた。怪獣が何をしたか、半分も覚えてない）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "cinema_endroll_applause",
+      "metadata": {
+        "min_chapter": 2,
+        "cinema_film": "space"
+      },
+      "lines": [
+        {
+          "type": "screen",
+          "scene": "space_land"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "銀色の宇宙船が、嵐の迫る星へ着陸した。"
+        },
+        {
+          "type": "screen",
+          "scene": "space_radio"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "帰れなくなった仲間を呼ぶため、隊長は壊れた通信機を直し続けた。"
+        },
+        {
+          "type": "screen",
+          "scene": "space_takeoff"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "最後の一人が戻ると、船は砂煙の中から飛び立った。"
+        },
+        {
+          "type": "screen",
+          "scene": "off"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "画面が暗くなってから、一人が手を叩いた。前の席でも拍手が始まる。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（ここで拍手していいんだ）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "俺も両手を合わせた。窓口の方から、小さく「また次も」と聞こえた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（全員が戻るまで待ったのがよかったな。また観に来よう）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "cinema_last_row",
+      "metadata": {
+        "min_chapter": 2,
+        "cinema_film": "detective"
+      },
+      "lines": [
+        {
+          "type": "screen",
+          "scene": "det_door"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "白黒の探偵映画を、いつもより後ろの席で観た。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "探偵が扉へ手を伸ばすと、前の二人の客もそろって身を乗り出した。"
+        },
+        {
+          "type": "screen",
+          "scene": "det_cat"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "出てきたのは小さな猫だった。二人の肩が同時に下がる。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（今、俺も同じ顔してたかもしれない）"
+        },
+        {
+          "type": "screen",
+          "scene": "det_hat"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "そのあと探偵は、机の鍵に残る傷から本当の犯人を見抜いた。"
+        },
+        {
+          "type": "screen",
+          "scene": "det_cat_desk"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "事件が片づくと、猫だけが何も知らない顔で机の上を歩いていった。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（最後にあの猫が出るの、ちょっと気が抜けて好きだな）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "cinema_space_radio",
+      "metadata": {
+        "min_chapter": 2,
+        "cinema_film": "space"
+      },
+      "lines": [
+        {
+          "type": "screen",
+          "scene": "space_explore"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "銀色の宇宙船を降りた仲間たちが、岩山の向こうへ消えていった。"
+        },
+        {
+          "type": "screen",
+          "scene": "space_storm"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "嵐で無線が途切れ、隊長の呼びかけだけが何度も繰り返される。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（返事、来てくれ……）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "雑音しか返らなくても、隊長は呼び続けた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（それでも離れないのか）"
+        },
+        {
+          "type": "screen",
+          "scene": "space_radio"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "手作りの通信機が光った。雑音の向こうで、かすかな声が答えた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "全員が船に戻るまで、隊長は通信機の前を離れなかった。"
+        },
+        {
+          "type": "screen",
+          "scene": "space_takeoff"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "砂煙を上げて、宇宙船が嵐の星を離れていく。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（あの変な機械が光っただけで、あんなに安心するんだな）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "cinema_monster_footprints",
+      "metadata": {
+        "min_chapter": 2,
+        "cinema_film": "monster"
+      },
+      "lines": [
+        {
+          "type": "screen",
+          "scene": "monster_footprints"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "怪獣が海へ帰った翌朝。模型の街に、大きな足あとが点々と残っていた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（足あと、左ばっかりじゃないか……？）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "家の手前の足あとだけ、浅い。"
+        },
+        {
+          "type": "screen",
+          "scene": "monster_paperboat"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "商店街の人たちが、くぼみに水を張る。子供が、紙の舟を浮かべた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "八百屋の主人だけは、店先の足あとを埋めずに、縁へ鉢植えを並べている。"
+        },
+        {
+          "type": "screen",
+          "scene": "monster_lastprint"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "最後の足あとは、浜の手前で一つだけ、街の方を向いていた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（後ろで誰か、鼻をすすってる。……足あとで泣けるのか）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "cinema_detective_silence",
+      "metadata": {
+        "min_chapter": 2,
+        "cinema_film": "detective"
+      },
+      "lines": [
+        {
+          "type": "screen",
+          "scene": "det_interrogation"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "探偵が質問を終えた。向かいの人物は、答える前に机の鍵へ目を落とした。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（今、鍵を見たよな？）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "探偵は急かさず待った。画面には二人の影と、机だけが映っている。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（俺なら先に口を出すのに、この探偵は動かないのか）"
+        },
+        {
+          "type": "screen",
+          "scene": "det_key"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "やがて人物が話し始めると、最初の証言と違う言葉が混ざった。"
+        },
+        {
+          "type": "screen",
+          "scene": "det_hat"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "探偵は鍵を置き直した。逃げ道を失った犯人が、静かに帽子を取った。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（何も言わずに待つところが、一番どきどきしたな）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "cinema_ch2_kungfu",
+      "metadata": {
+        "min_chapter": 2,
+        "cinema_film": "kungfu"
+      },
+      "lines": [
+        {
+          "type": "screen",
+          "scene": "kungfu_alley"
         },
         {
           "speaker": "",
@@ -140,8 +927,8 @@
           "text": "（今の、ちゃんと蹴ったのか。飛んだのか）"
         },
         {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema_ch2_kungfu_2"
+          "type": "screen",
+          "scene": "kungfu_burst"
         },
         {
           "speaker": "",
@@ -154,8 +941,8 @@
           "text": "（料理を、殴ってる……よな？）"
         },
         {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema_ch2_kungfu_3"
+          "type": "screen",
+          "scene": "kungfu_lid"
         },
         {
           "speaker": "",
@@ -173,12 +960,12 @@
       "dialogue_id": "cinema_ch2_mascot",
       "metadata": {
         "min_chapter": 2,
-        "cinema_film": "ch2_mascot"
+        "cinema_film": "mascot"
       },
       "lines": [
         {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema_ch2_mascot_1"
+          "type": "screen",
+          "scene": "mascot_threat"
         },
         {
           "speaker": "",
@@ -191,8 +978,8 @@
           "text": "（定番の脅し……だよな）"
         },
         {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema_ch2_mascot_2"
+          "type": "screen",
+          "scene": "mascot_slip"
         },
         {
           "speaker": "",
@@ -205,8 +992,8 @@
           "text": "（……似てる人が、いなくもないな）"
         },
         {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema_ch2_mascot_3"
+          "type": "screen",
+          "scene": "mascot_milk"
         },
         {
           "speaker": "",
@@ -224,12 +1011,12 @@
       "dialogue_id": "cinema_ch4_shark",
       "metadata": {
         "min_chapter": 4,
-        "cinema_film": "ch4_shark"
+        "cinema_film": "sandshark"
       },
       "lines": [
         {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema_ch4_shark_1"
+          "type": "screen",
+          "scene": "sandshark_dune"
         },
         {
           "speaker": "",
@@ -242,8 +1029,8 @@
           "text": "（砂漠にサメ、ありえねえだろ）"
         },
         {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema_ch4_shark_2"
+          "type": "screen",
+          "scene": "sandshark_camel"
         },
         {
           "speaker": "",
@@ -256,8 +1043,8 @@
           "text": "（今の跳び方、どう見ても台がある）"
         },
         {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema_ch4_shark_3"
+          "type": "screen",
+          "scene": "sandshark_cart"
         },
         {
           "speaker": "",
@@ -275,12 +1062,12 @@
       "dialogue_id": "cinema_ch4_zombie",
       "metadata": {
         "min_chapter": 4,
-        "cinema_film": "ch4_zombie"
+        "cinema_film": "zombie"
       },
       "lines": [
         {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema_ch4_zombie_1"
+          "type": "screen",
+          "scene": "zombie_kick"
         },
         {
           "speaker": "",
@@ -293,8 +1080,8 @@
           "text": "（分かる。出ない時は、蹴るよな）"
         },
         {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema_ch4_zombie_2"
+          "type": "screen",
+          "scene": "zombie_coins"
         },
         {
           "speaker": "",
@@ -307,8 +1094,8 @@
           "text": "（ゾンビのわりに、欲がはっきりしてるな）"
         },
         {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema_ch4_zombie_3"
+          "type": "screen",
+          "scene": "zombie_bow"
         },
         {
           "speaker": "",
@@ -326,12 +1113,12 @@
       "dialogue_id": "cinema_ch4_shisha",
       "metadata": {
         "min_chapter": 4,
-        "cinema_film": "ch4_shisha"
+        "cinema_film": "hose"
       },
       "lines": [
         {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema_ch4_shisha_1"
+          "type": "screen",
+          "scene": "hose_pull"
         },
         {
           "speaker": "",
@@ -344,8 +1131,8 @@
           "text": "（……うちの店の話じゃ、ないよな）"
         },
         {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema_ch4_shisha_2"
+          "type": "screen",
+          "scene": "hose_wrestle"
         },
         {
           "speaker": "",
@@ -358,8 +1145,8 @@
           "text": "（掃除の時間に、ああ見えたこと、なくもない）"
         },
         {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema_ch4_shisha_3"
+          "type": "screen",
+          "scene": "hose_receipt"
         },
         {
           "speaker": "",
@@ -377,12 +1164,12 @@
       "dialogue_id": "cinema_ch5_shark",
       "metadata": {
         "min_chapter": 5,
-        "cinema_film": "ch5_shark"
+        "cinema_film": "onsen"
       },
       "lines": [
         {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema_ch5_shark_1"
+          "type": "screen",
+          "scene": "onsen_fin"
         },
         {
           "speaker": "",
@@ -395,8 +1182,8 @@
           "text": "（温泉にサメか。港の次は、これか）"
         },
         {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema_ch5_shark_2"
+          "type": "screen",
+          "scene": "onsen_soak"
         },
         {
           "speaker": "",
@@ -409,8 +1196,8 @@
           "text": "（うわ、気持ちよさそうにしてる）"
         },
         {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema_ch5_shark_3"
+          "type": "screen",
+          "scene": "onsen_cucumber"
         },
         {
           "speaker": "",
@@ -428,12 +1215,12 @@
       "dialogue_id": "cinema_ch5_monster",
       "metadata": {
         "min_chapter": 5,
-        "cinema_film": "ch5_monster"
+        "cinema_film": "catfish"
       },
       "lines": [
         {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema_ch5_monster_1"
+          "type": "screen",
+          "scene": "catfish_rise"
         },
         {
           "speaker": "",
@@ -446,8 +1233,8 @@
           "text": "（着ぐるみ……にしては、目が落ち着けてないな）"
         },
         {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema_ch5_monster_2"
+          "type": "screen",
+          "scene": "catfish_window"
         },
         {
           "speaker": "",
@@ -460,8 +1247,8 @@
           "text": "（窓口、普通に応対してるな）"
         },
         {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema_ch5_monster_3"
+          "type": "screen",
+          "scene": "catfish_bow"
         },
         {
           "speaker": "",
@@ -479,12 +1266,12 @@
       "dialogue_id": "cinema_ch5_champ",
       "metadata": {
         "min_chapter": 5,
-        "cinema_film": "ch5_champ"
+        "cinema_film": "champ"
       },
       "lines": [
         {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema_ch5_champ_1"
+          "type": "screen",
+          "scene": "champ_ring"
         },
         {
           "speaker": "",
@@ -497,8 +1284,8 @@
           "text": "（グローブじゃなくて、ホースなのか）"
         },
         {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema_ch5_champ_2"
+          "type": "screen",
+          "scene": "champ_clash"
         },
         {
           "speaker": "",
@@ -511,8 +1298,8 @@
           "text": "（煙の色、ちょい盛りすぎだろ）"
         },
         {
-          "type": "bg",
-          "bg": "bg_rojiura_cinema_ch5_champ_3"
+          "type": "screen",
+          "scene": "champ_water"
         },
         {
           "speaker": "",

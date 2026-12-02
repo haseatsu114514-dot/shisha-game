@@ -269,6 +269,7 @@ export const FLAG_EXACT_RULES = [
   ["_tetsuko_time", "progression"], // てつこといっしょ（#2454）: 小物の配置・しぐさ図鑑・アルバム。来訪記録 _ch3_outings と同じく周回で持ち越さない
   ["_tonari_floor", "progression"], // tonari フロア営業: 回した回数・最高の評価・店のファンの合計。シフトの記録 _shift_mix_* と同じく周回で持ち越さない
   ["_mukai_floor", "progression"], // mukai フロア営業（第3・5章東京）: 回した回数・最高の評価・店のファンの合計。周回で持ち越さない
+  ["_floor_rep", "progression"], // 縦画面の店番の店の評判（店ごと・#4639）。店の進み具合と同じく周回で持ち越さない
   ["_dubai_floor", "progression"], // ドバイ中心地のカフェ フロア営業（第4章ドバイ）: 回した回数・最高の評価・店のファンの合計。周回で持ち越さない
   ["_tonari_floor_tutorial", "progression"], // 店番のチュートリアル（TFL64）を済ませた（飛ばした）。周回では持ち越さない
   ["_shift_through_night", "progression"], // 店番（昼から夜まで・2コマ。TFL62）を済ませた日。夜の約束は仕事の後に向かう
@@ -371,6 +372,9 @@ export const FLAG_EXACT_RULES = [
   ["_cinema_seen_ch2_shark", "progression"],
   ["_cinema_seen_ch2_kungfu", "progression"],
   ["_cinema_seen_ch2_mascot", "progression"],
+  ["_cinema_seen_ch2_space", "progression"],
+  ["_cinema_seen_ch2_monster", "progression"],
+  ["_cinema_seen_ch2_detective", "progression"],
   ["_cinema_seen_ch4_shark", "progression"],
   ["_cinema_seen_ch4_zombie", "progression"],
   ["_cinema_seen_ch4_shisha", "progression"],
@@ -822,6 +826,7 @@ export const FLAG_FAMILY_RULES = [
   ["_city_guest_count_*", "progression"], // 繰り返しの来店の巡回の位置（daily/city-guests.js・RVE07）
   ["_city_guest_seen_*", "progression"],
   ["_cinema_seen_*", "progression"], // 路地裏シネマで観た作品（core/cinema-discovery.js）。周回では最初から観直す
+  ["_cinema_count_*", "progression"], // 作品ごとに次に流す上映の位置（core/cinema-discovery.js の countFlag）
   ["_petit_seen_*", "progression"], // プチ修羅場の読んだ場面（core/petit-shuraba.js の petitSeenFlag）
   ["_roam_seen_*", "person"],
   ["_trpg_topic_*", "person"], // 部活の話は周回ごとに対面し直す

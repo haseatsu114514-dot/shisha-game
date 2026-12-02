@@ -1,0 +1,10 @@
+/* 案C「枠なしの帯」: 枠線をすべてなくし、左から右へ薄くなる帯の濃淡だけで区切る。選ぶ帯は人物の色が左から差す */
+.vt-glass.prompting { border: none; border-radius: 0; margin-left: calc(-1.2 * var(--u)); margin-right: calc(-1.2 * var(--u)); padding: calc(1.4 * var(--u)) calc(2.4 * var(--u)) calc(1 * var(--u)); background: linear-gradient(90deg, #0c0812e6 0%, #0c0812b3 60%, #0c081200 100%); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.vt-glass.prompting::before { left: calc(2.4 * var(--u)); top: calc(0.2 * var(--u)); transform: none; padding: 0; background: none; box-shadow: none; color: #ffe2a6; font-size: calc(1.05 * var(--u)); letter-spacing: 0.3em; }
+.vt-glass.prompting::after { content: ""; position: absolute; left: calc(2.4 * var(--u)); top: calc(0.95 * var(--u)); width: calc(3.6 * var(--u)); height: calc(0.1 * var(--u)); background: #ffe2a6aa; }
+.vt-prompt > span { color: #fff; }
+.vt-choices { gap: calc(0.4 * var(--u)); margin-left: calc(-1.2 * var(--u)); margin-right: calc(-1.2 * var(--u)); }
+.vt-choice { border: none; border-radius: 0; padding-left: calc(2.4 * var(--u)); background: linear-gradient(90deg, #0c0812cc 0%, #0c081299 55%, #0c081226 100%); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; color: #eee7f6; text-shadow: 0 calc(0.1 * var(--u)) calc(0.4 * var(--u)) #000; }
+.vt-choice > i { width: calc(0.5 * var(--u)); height: calc(2.6 * var(--u)); border-radius: 0; box-shadow: none; background: #ffffff33; }
+.vt-choice[aria-current="true"] { color: #fff; background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 62%, #0c0812) 0%, color-mix(in srgb, var(--acc) 30%, #0c0812cc) 55%, #0c081226 100%); box-shadow: none; }
+.vt-choice[aria-current="true"] > i { background: #fff; box-shadow: 0 0 calc(0.8 * var(--u)) #fff; }

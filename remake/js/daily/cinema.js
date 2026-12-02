@@ -5,7 +5,7 @@ import { addMoney, addStamina, earnStat } from "../core/stats.js";
 import { spendableMoney } from "../core/travel-budget.js";
 import { play, isPlaying } from "../vn/engine.js";
 import {
-  CINEMA, CINEMA_INTRO, CINEMA_SELECT, CINEMA_LOBBY_BG,
+  CINEMA, CINEMA_INTRO, CINEMA_SELECT,
   cinemaDiscovered, cinemaIntroductionDue, cinemaChapterOpen,
   cinemaLineup, cinemaFilmByScene, buildCinemaSelectDialogue,
 } from "../core/cinema-discovery.js";
@@ -54,7 +54,8 @@ export async function visitCinema({ signal = null } = {}) {
   const lineup = cinemaLineup(state);
   if (!lineup.length || lineup.some(item => !DB.dialogues[item.scene]?.lines?.length)) return false;
   DB.dialogues[CINEMA_SELECT] = buildCinemaSelectDialogue(state);
-  const lobby = sceneBg(CINEMA_LOBBY_BG, "day").url || sceneBg(CINEMA.bg, "day").url;
+  // 客席は1枚（スクリーンを切り抜いたドット絵）。選ぶ間は暗いスクリーン、上映は台本の screen 行で場面を映す。
+  const lobby = sceneBg(CINEMA.bg, "day").url;
   if (!lobby) return false;
   active.add(owner);
   try {
@@ -64,7 +65,7 @@ export async function visitCinema({ signal = null } = {}) {
       return false;
     }
     if (!current()) return false;
-    const result = await play(CINEMA_SELECT, { bg: CINEMA_LOBBY_BG, signal });
+    const result = await play(CINEMA_SELECT, { bg: CINEMA.bg, signal, growthScene: true });
     if (!current() || !result || result.cancelled || !cinemaDiscovered(state)
       || spendableMoney(state) < CINEMA.cost) return false;
     const film = pickedFilm(result);
@@ -73,7 +74,10 @@ export async function visitCinema({ signal = null } = {}) {
     addStamina(CINEMA.stamina);
     (state.spotVisits ||= {}).rojiura_cinema = count + 1;
     state.flags._cinema_visit = visitStamp;
-    if (film) state.flags[film.seenFlag] = true;
+    if (film) {
+      state.flags[film.seenFlag] = true;
+      state.flags[film.countFlag] = (Number(state.flags[film.countFlag]) || 0) + 1; // 次に選んだ時は次の上映へ
+    }
     earnStat(CINEMA.stat, 4);
     return true;
   } finally { active.delete(owner); }

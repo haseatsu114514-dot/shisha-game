@@ -758,6 +758,21 @@ await suite("look_vertical", async (check) => {
     }
     const choices = await page.locator(".vt-choice").allTextContents();
     assert(choices.length >= 2, `the reply cards mirror the engine's choices ${JSON.stringify(choices)}`);
+    // 何に対しての選択かの見出し（#4562 / #4589）: 選んでいる間は、テロップの直前の台詞と名前に替えて、「〇〇について聞かれている」の1行を出す（引用は出さない。画面を上へ押し上げない）
+    const ask = await page.evaluate(() => {
+      const node = document.querySelector('[data-test="vt-prompt"]');
+      const lineHeight = parseFloat(getComputedStyle(node).lineHeight);
+      const parts = [...node.children].map((span) => ({ text: span.textContent, lines: Math.round(span.getBoundingClientRect().height / lineHeight) }));
+      const shown = (selector) => getComputedStyle(document.querySelector(selector)).display !== "none";
+      return { hidden: node.hidden, parts, inGlass: !!node.closest(".vt-glass"), name: shown(".vt-name"), telop: shown('[data-test="vt-text"]'),
+        source: document.querySelector("#vn .vn-choices.show")?.dataset.prompt || "", label: document.querySelector(".vt-choices").getAttribute("aria-label") };
+    });
+    assert(!ask.hidden && ask.inGlass && ask.parts.length === 1 && ask.parts[0].lines === 1 && ask.parts[0].text.endsWith("について聞かれている")
+      && !ask.parts[0].text.includes("。") && !ask.parts[0].text.includes("？"),
+      `the prompt is a short heading of the form 〇〇について聞かれている ${JSON.stringify(ask)}`);
+    assert.equal(ask.parts.map((part) => part.text).join("\n"), ask.source, "the prompt mirrors the engine's choice prompt");
+    assert(!ask.name && !ask.telop, `the prompt replaces the previous line and the name while choosing ${JSON.stringify(ask)}`);
+    assert.equal(ask.label, ask.source.replace(/\n/g, ""), "the reply cards are labelled with the prompt");
     await assertFits(page, "choice");
     await assertPadHome(page, "choice", talkHome);
     await pad(page, "down");
@@ -770,6 +785,9 @@ await suite("look_vertical", async (check) => {
     await pressA(page);
     await page.waitForFunction(() => !document.querySelector("#vn .vn-choices.show"));
     assert.equal(await page.evaluate(() => window.__picked), 1, "the chosen reply is relayed to the engine");
+    await page.waitForFunction(() => document.querySelector('[data-test="vt-prompt"]').hidden
+      && getComputedStyle(document.querySelector('[data-test="vt-text"]')).display !== "none", null, { timeout: 5000 })
+      .catch(() => assert.fail("the telop shows the lines again after choosing"));
     assert.equal(await page.evaluate(() => window.dailyError || ""), "");
   }, { ...TALL, pageEntry: entry });
 
@@ -1094,7 +1112,10 @@ await suite("look_vertical", async (check) => {
         shape: root.dataset.shape,
         artWhole: Math.abs(art.width - shell.width) <= 1 && Math.abs(art.height - shell.width) <= 1.5 && Math.abs(pic.height - art.height) <= 1,
         centered: Math.abs((pic.top + pic.bottom) / 2 - (shell.top + shell.bottom) / 2) <= 2,
-        order: logo.bottom <= pic.top && copy.top >= pic.bottom };
+        order: logo.bottom <= pic.top && copy.top >= pic.bottom, logoGap: pic.top - logo.bottom,
+        // 出し方（2026-12-01）: 絵を読み終えてから動き出し、章の名前は一字ずつ、光の線と金の縁は絵の上の枠に
+        ready: root.dataset.ready, chars: root.querySelectorAll(".vt-ct-name span").length,
+        frame: !!root.querySelector(".vt-ct-frame .vt-ct-slash") && root.querySelectorAll(".vt-ct-frame .vt-ct-edge").length === 2 };
     });
     assert.equal(call.scene, "cover");
     assert.equal(call.cover, "title");
@@ -1110,12 +1131,15 @@ await suite("look_vertical", async (check) => {
     assert(call.artWhole, "the square art is shown whole at full width");
     assert(call.centered, "the art sits in the vertical middle");
     assert(call.order, "logo above the art, chapter info below it");
+    assert(call.logoGap <= 40, `the logo sits right above the art (${call.logoGap}px)`);
+    assert.deepEqual([call.ready, call.chars, call.frame], ["1", [..."才能の壁"].length, true], "the reveal ran: art decoded, one span per character, the light line and gold edges");
     await page.evaluate(() => window.titleRun);
     await page.waitForFunction(() => document.querySelector(".vt-ct")?.hidden !== false || !document.querySelector(".chapter-title-shield"));
   }, { ...TALL, pageEntry: entry });
 
   await check("chapter-one-title-call-square-art", async (page) => {
     // VPN28: 第1章の専用の演出（ch1-title-motion）の間も同じ3段。絵は縦画面用の文字の無い正方形の絵（白地のドット絵）。白地なので後ろのぼかした絵は敷かない
+    // 2026-12-01 オーナー「ロゴの位置とか実際のプレイだと高く感じる」: 第1章もほかの章と同じく、絵を縦の真ん中に、ロゴを絵のすぐ上に付ける
     await waitScene(page, "title");
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js"); const s = core.newGame(); Object.assign(s, { phase: "daily", chapter: 1, day: 1 });
@@ -1127,18 +1151,22 @@ await suite("look_vertical", async (check) => {
     const call = await page.evaluate(() => {
       const root = document.querySelector(".vt-ct"), shell = document.querySelector(".vt-shell").getBoundingClientRect();
       const pic = root.querySelector(".vt-ct-pic").getBoundingClientRect(), art = root.querySelector(".vt-ct-art").getBoundingClientRect();
+      const logoBox = root.querySelector(".vt-ct-logo").getBoundingClientRect();
       return { cover: document.querySelector(".vt-shell").dataset.cover, en: root.querySelector(".vt-ct-en").textContent, name: root.querySelector(".vt-ct-name").textContent,
         read: root.querySelector(".vt-ct-read").textContent, art: root.querySelector(".vt-ct-art").getAttribute("src"), shape: root.dataset.shape, tone: root.dataset.tone,
         amb: !!root.querySelector(".vt-ct-amb"), text: [...root.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.textContent).join(""),
         square: Math.abs(pic.width - pic.height) <= 1 && Math.abs(art.height - pic.height) <= 1, wide: Math.abs(art.width - shell.width) <= 1,
-        logo: root.querySelector(".vt-ct-logo").naturalWidth, headerHeight: pic.top - shell.top };
+        logo: root.querySelector(".vt-ct-logo").naturalWidth, logoGap: pic.top - logoBox.bottom,
+        centered: Math.abs((pic.top + pic.bottom) / 2 - (shell.top + shell.bottom) / 2) <= 2 };
     });
     assert.equal(call.cover, "title");
     assert.deepEqual([call.en, call.name, call.read], ["CHAPTER 1", "煙がつなぐ街", "Smoke & Ties"]);
     assert.match(call.art, /ch1-title-square\.webp/, "the square art made for the vertical screen (VPN28)");
     assert.equal(call.text, "", "no stray text (such as \"null\") in the call");
     assert.deepEqual([call.shape, call.tone, call.amb], ["square", "light", false], "no blurred copy of the white art behind");
-    assert(call.square && call.wide && call.logo > 0 && call.headerHeight < 200, `the logo and compact header leave room for the full-width square ${JSON.stringify(call)}`);
+    assert(call.square && call.wide && call.logo > 0, `the full-width square and the logo ${JSON.stringify(call)}`);
+    assert(call.centered, `the art sits in the vertical middle like the other chapters ${JSON.stringify(call)}`);
+    assert(call.logoGap >= 0 && call.logoGap <= 40, `the logo sits right above the art, not high up in the empty space ${JSON.stringify(call)}`);
     await page.evaluate(() => window.titleRun);
   }, { ...TALL, pageEntry: entry });
 
@@ -1732,13 +1760,23 @@ await suite("look_vertical", async (check) => {
         if (button?.disabled !== false || before < from || before > to) return false;
         // The reported position is rounded, so a sample exactly at a division may straddle the true boundary.
         if (before > 0 && before < 1 && Math.abs(before * 31 - Math.round(before * 31)) < .001) return false;
+        // 押す前の虹の目盛り（押すと狙いが次の一口へ替わる）
+        const stops = JSON.parse(document.querySelector(".pull-dial")?.dataset.rainbowStops || "[]");
         button.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerType: "touch" }));
-        return document.querySelector(".pull-play")?.dataset.draw && { before, after: Number(needle.dataset.pos) / 100 };
+        return document.querySelector(".pull-play")?.dataset.draw && { before, stops };
       }, { from, to });
-      const { before, after } = await result.jsonValue();
+      const { before, stops } = await result.jsonValue();
       await result.dispose();
       const cell = Math.min(30, Math.floor(before * 31));
-      assert(Math.abs(after - (cell + .5) / 31) < .0001, JSON.stringify({ before, after, cell }));
+      // #4560/#4578: 虹の目盛りで止めると、針は 220ms かけて虹全体の中心へ寄る。ほかは押した目盛りの中央に止まる
+      const rainbow = stops.find(([low, high]) => before >= low && before < high);
+      const landing = rainbow ? (rainbow[0] + rainbow[1]) / 2 : (cell + .5) / 31;
+      const settledAt = await page.waitForFunction(landing => {
+        const at = Number(document.querySelector(".pg-needle")?.dataset.pos) / 100;
+        return Math.abs(at - landing) < .0001 && { at };
+      }, landing, { timeout: 2000 }).then(handle => handle.jsonValue()).catch(() => null);
+      const after = settledAt?.at ?? Number(await page.locator(".pg-needle").getAttribute("data-pos")) / 100;
+      assert(Math.abs(after - landing) < .0001, JSON.stringify({ before, after, cell, rainbow }));
       return { before, after, cell };
     };
     const settled = () => page.waitForFunction(() => !document.querySelector(".pull-play")?.dataset.draw);
@@ -1845,7 +1883,8 @@ await suite("look_vertical", async (check) => {
     await start(.644, false, { mint: 8, vanilla: 4 });
     await windowOf(); // This blend has a narrower visible bar even when adjacent landing cells could reach it.
     await start(.545, false, { mint: 12 });
-    await windowOf(); // Only the strongest warming action can reach this wide band from a cold start.
+    // #4560/#4578: 上げ吸いは右の端ほど強くなったので、冷えた所からこの広い帯に届くのは右端の2目盛り（以前は一番強い1目盛り）
+    await windowOf(2);
 
     await page.setViewportSize({ width: 320, height: 568 });
     await start(.706, false, { mint: 12 });
@@ -2101,16 +2140,18 @@ await suite("look_vertical", async (check) => {
       { target: t("vt-holes-foil"), say: "アルミは葉を覆うふた、穴は空気と熱の入口だ", live: holesLive },
       { target: t("vt-holes-poke"), say: "目印に針を合わせて、同じ加減で刺せ", live: holesLive },
       { target: t("vt-holes-poke"), say: "押しすぎると穴が大きくなる", live: holesLive },
-      { target: `${t("vt-holes-pips")}, .vtc-hole-count`, say: "周りの点が開けた穴だ。金ならちょうどいい", last: true },
+      { target: t("vt-holes-count"), say: "左下の数が、開けた穴の数だ", last: true },
     ];
     for (const [i, spot] of holesSpots.entries()) {
       if (i) await nextSpot(page);
       await expectSpot(page, { index: i + 1, count: holesSpots.length, ...spot });
     }
     assert.equal(await page.locator(".vtc-tut-say").evaluate(node => getComputedStyle(node).fontWeight), "700");
-    const preview = await page.evaluate(() => ({ pips: document.querySelectorAll(".vtc-pip").length, made: document.querySelectorAll(".vtc-pip.done, .vtc-pip.good").length,
-      count: document.querySelector(".vtc-hole-count").textContent, poke: document.querySelector('[data-test="vt-holes-poke"]').disabled }));
-    assert.deepEqual(preview, { pips: 24, made: 0, count: "0/24", poke: false }, "before the game's foil, the points of the default layout and a pressable 刺す are shown");
+    // CRN21: 「刺す」のまわりの点の輪は無い（普通のボタン）。開けた数は左下
+    const preview = await page.evaluate(() => ({ ring: document.querySelectorAll(".vtc-pips, .vtc-pip").length,
+      count: document.querySelector(".vtc-hole-count").textContent, label: document.querySelector('[data-test="vt-holes-count"]').getAttribute("aria-label"),
+      poke: document.querySelector('[data-test="vt-holes-poke"]').disabled }));
+    assert.deepEqual(preview, { ring: 0, count: "0/24", label: "開けた穴 0/24", poke: false }, "before the game's foil, the count of the default layout and a pressable 刺す are shown");
     await page.locator(t("vt-craft-tut-go")).tap();
     await page.waitForFunction(() => !document.querySelector("#screen .bench .bench-guide").open);
     await page.locator(t("vt-craft-tut")).waitFor({ state: "hidden" });
@@ -2176,7 +2217,7 @@ await suite("look_vertical", async (check) => {
       // 本編の穴の数だけを見て次へ進むと、まだ出ていない「次のリングへ」「結果へ」を見落として、刺せない「刺す」を押してしまう）
       await page.waitForFunction((before) => {
         const made = document.querySelectorAll('#screen [data-test="foil"] .foil-holes > .foil-hole').length;
-        return made > before && document.querySelector('[data-test="vt-holes-pips"]').getAttribute("aria-label")?.startsWith(`開けた穴 ${made}/`);
+        return made > before && document.querySelector('[data-test="vt-holes-count"]').getAttribute("aria-label")?.startsWith(`開けた穴 ${made}/`);
       }, view.live);
     }
     assert.deepEqual(pressed, { live: true, shell: true }, "holding the shell's button holds the game's punch");
@@ -2185,12 +2226,12 @@ await suite("look_vertical", async (check) => {
     const result = await page.evaluate(() => ({
       title: document.querySelector(".vtc-result-title").textContent, live: document.querySelector("#screen .result-card .rc-title").textContent,
       next: document.querySelector('[data-test="vt-craft-result-next"]').textContent, drawn: document.querySelectorAll(".vtc-foil-marks .vtc-hole").length,
-      pips: document.querySelectorAll(".vtc-pip.done, .vtc-pip.good").length,
+      count: document.querySelector('[data-test="vt-holes-count"]').getAttribute("aria-label"),
     }));
     assert.equal(result.title, result.live);
     assert.equal(result.next, "確認して次の工程へ");
     assert.equal(result.drawn, 24, "the holes stay on the foil during the result");
-    assert.equal(result.pips, 24, "one lit pip per hole");
+    assert.equal(result.count, "開けた穴 24/24", "the count shows every hole");
     await assertCraftShell(page, "holes result");
     await page.locator(t("vt-craft-result-next")).tap();
     await page.waitForFunction(() => window.vtStepDone === true || window.vtCraftError);

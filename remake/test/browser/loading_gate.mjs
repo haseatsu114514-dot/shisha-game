@@ -81,6 +81,58 @@ await suite("loading-gate", async check => {
     await page.keyboard.press('Enter');
     await page.locator('.loading-gate').waitFor({ state: 'detached' });
   });
+  // 2026-12-01 オーナー「ロード完了したらちょっとした効果音流したい」「完了した後に数十秒あまりにも次へみたいなのタップしないと
+  // 矢印とかとボタン押してねってアナウンス出るようにしたい」→ 同日「タップで進むって書いてあるし矢印が動くだけでいいかも　触られてなかったら」:
+  // 準備完了で音を1回鳴らし、押されないまま時間がたつと「進む」の札の真上で矢印だけが弾む（既定は20秒。ここでは idleHintMs で短くする）。
+  // 文の案内は出さない。並びは動かさず、矢印は触れても素通しで、押せば進む。
+  for (const [label, viewport] of [["idle-nudge-landscape", { width: 1280, height: 720 }], ["idle-nudge-portrait", { width: 390, height: 844 }]]) {
+    await check(label, async page => {
+      await page.evaluate(async () => {
+        const { withLoading } = await import('./js/core/loading.js');
+        const { SE } = await import('./js/core/audio.js');
+        window.readySounds = 0;
+        SE.loadingReady = () => { window.readySounds++; };
+        const host = document.querySelector('#loading-demo');
+        const src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="30" height="20"/>';
+        const comics = [{ id: 'idle-nudge', title: 'idle-nudge', minChapter: 1, panels: [{ src, alt: 'one' }, { src, alt: 'two' }] }];
+        window.idleRun = withLoading(() => new Promise(resolve => setTimeout(resolve, 200)), { host, delayMs: 0, comics, idleHintMs: 900 });
+      });
+      await page.locator('.loading-gate.is-ready').waitFor();
+      const rect = node => { const r = node.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, cx: r.left + r.width / 2 }; };
+      const before = await page.locator('.loading-proceed').evaluate(rect);
+      assert.equal(await page.locator('.loading-nudge').count(), 0, 'No nudge right after the ready look');
+      await page.waitForFunction(() => window.readySounds === 1);
+      await page.locator('.loading-gate.is-idle .loading-nudge').waitFor();
+      await page.waitForTimeout(700); // 出る動き（0.5秒）と「準備完了」が消える動き（0.3秒）のあと
+      const shown = await page.evaluate(() => {
+        const box = node => { const r = node.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, cx: r.left + r.width / 2 }; };
+        const nudge = document.querySelector('.loading-nudge'), proceed = document.querySelector('.loading-proceed');
+        return { text: nudge.textContent.trim(), arrow: !!nudge.querySelector('svg.loading-nudge-arrow'),
+          hidden: nudge.getAttribute('aria-hidden'), events: getComputedStyle(nudge).pointerEvents, nudge: box(nudge), proceed: box(proceed),
+          bounce: getComputedStyle(nudge.querySelector('.loading-nudge-arrow')).animationName,
+          ring: getComputedStyle(proceed, '::before').animationName,
+          status: box(document.querySelector('.loading-status')), statusOpacity: getComputedStyle(document.querySelector('.loading-status')).opacity,
+          gauge: box(document.querySelector('.loading-gauge')), gaugeOpacity: getComputedStyle(document.querySelector('.loading-gauge')).opacity };
+      });
+      assert.equal(shown.text, '', 'Only the arrow: the button already says タップで進む');
+      assert.equal(shown.arrow, true, 'A downward arrow points at the button');
+      assert.equal(shown.bounce, 'loading-nudge-bounce', 'The arrow keeps bouncing');
+      assert.notEqual(shown.ring, 'loading-nudge-ring', 'No extra ring around the button');
+      assert.equal(shown.hidden, 'true', 'The arrow is decoration; the button label is what is read out');
+      assert.equal(shown.events, 'none', 'The nudge never takes a tap away from the gate');
+      assert(Math.abs(shown.nudge.cx - shown.proceed.cx) <= 2, `Centred on the button ${JSON.stringify(shown)}`);
+      assert(shown.nudge.bottom <= shown.proceed.top + 1 && shown.proceed.top - shown.nudge.bottom <= 24, `Right above the button ${JSON.stringify(shown)}`);
+      assert.deepEqual([shown.statusOpacity, shown.gaugeOpacity], ['0', '1'], 'The arrow takes the ready word\'s line; the bar stays');
+      assert(shown.nudge.top >= shown.gauge.bottom - 1, `The arrow stays below the bar ${JSON.stringify(shown)}`);
+      assert.deepEqual(shown.proceed, before, 'The button does not move');
+      assert.equal(await page.evaluate(() => window.readySounds), 1, 'The ready sound plays once');
+      await page.screenshot({ path: path.resolve(`.codex/artifacts/remake-browser/loading-${label}.png`) });
+      const arrow = await page.locator('.loading-nudge-arrow').boundingBox();
+      await page.mouse.click(arrow.x + arrow.width / 2, arrow.y + arrow.height / 2);
+      await page.locator('.loading-gate').waitFor({ state: 'detached' });
+      await page.evaluate(() => window.idleRun);
+    }, { viewport });
+  }
   await check("late-art-keeps-layout-and-reading-guard", async page => {
     // The sheet's space is reserved while the art decodes, so the logo and gauge do not jump when it
     // arrives; and taps made before the ready look appears (left over from the previous screen, or

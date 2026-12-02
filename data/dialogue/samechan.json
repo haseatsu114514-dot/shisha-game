@@ -62,6 +62,7 @@
         },
         {
           "type": "choice",
+          "prompt": "サメ好きかについて聞かれている",
           "choices": [
             {
               "text": "好きです。サメ映画も少し見ます",
@@ -674,6 +675,7 @@
         },
         {
           "type": "choice",
+          "prompt": "照明の向きについて聞かれている",
           "id": "samechan_quiet_seat_light",
           "choices": [
             {
@@ -908,6 +910,7 @@
         },
         {
           "type": "choice",
+          "prompt": "休みの日に会うかについて聞かれている",
           "id": "bond_q1_samechan",
           "romance_char": "samechan",
           "choices": [
@@ -1186,6 +1189,7 @@
           },
           {
             "type": "choice",
+            "prompt": "サメの試験について聞かれている",
             "id": "samechan_heart4_quiz",
             "choices": [
               {
@@ -2358,6 +2362,7 @@
           },
           {
             "type": "choice",
+            "prompt": "店の外で話すかについて聞かれている",
             "id": "bond_q2_samechan",
             "romance_char": "samechan",
             "choices": [
@@ -2707,6 +2712,7 @@
         },
         {
           "type": "choice",
+          "prompt": "隠した顔について聞かれている",
           "id": "samechan_outing_cover",
           "choices": [
             {

@@ -44,7 +44,7 @@ import { attachBenchAppearance } from "../appearance/bench.js";
 import { mountCraftRank, craftRankProgress, CRAFT_GRADES } from "./rank-hud.js";
 import { craftRankThresholds } from "./common.js";
 import { climbingCraftScore } from "./score.js";
-import { cumulativeRankScore, cumulativeRankFloors, cumulativeRankMeasured } from "./cumulative-rank.js";
+import { cumulativeRankScore, cumulativeRankFloors, cumulativeRankMeasured, cumulativeRankWindow } from "./cumulative-rank.js";
 import { growthEnabled } from "../core/growth-mode.js";
 import { buildRigRecord } from "./rig-record.js";
 import { buildRivalWindows } from "./rival-windows.js";
@@ -451,6 +451,8 @@ export function stepPanel(id, titleText, hintText = "", { brief = STEP_BRIEFS[id
   b.panel.replaceChildren();
   b.panel.dataset.step = id;
   b.root.dataset.step = id;
+  // 採点する工程に入ったら、ランクのゲージをその工程の帯（空から）に切り替える（#4567）。
+  if (b.rankHud && !b.rankLive && rankGaugeStep(b)) updateBenchRank();
   if (craftStageEnabled() && ["setup", "mix", "pack", "holes", "place", "heat"].includes(id)) {
     const gauge = preparationGauge(b.cs);
     gauge.updateBands();
@@ -620,7 +622,7 @@ function burstRank(b, grade) {
   const root = b.root, hud = b.rankHud?.root;
   if (!hud || !root.isConnected || craftTest.auto || document.hidden) return;
   if (globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-  root.querySelector(":scope > .craft-rank-burst")?.remove();
+  root.querySelectorAll(":scope > :is(.craft-rank-burst, .craft-rank-burst-flare)").forEach(node => node.remove());
   // 余白にランクを大きく写している時（スマホで親指ボタンがある時・js/core/side-area.js）は、そこへ収める
   const side = document.querySelector('[data-test="side-rank"]:not([hidden])');
   const box = root.getBoundingClientRect(), k = box.width / 1280 || 1, target = (side ?? hud).getBoundingClientRect();
@@ -630,22 +632,63 @@ function burstRank(b, grade) {
   burst.style.setProperty("--to-y", `${((target.top + target.height / 2) - box.top) / k}px`);
   burst.style.setProperty("--to-s", String(Math.max(.08, (target.height / k) / 300)));
   root.append(burst);
-  burst.addEventListener("animationend", () => burst.remove(), { once: true });
-  setTimeout(() => burst.remove(), 2600);
+  // 出る瞬間に後ろへ光の放射を広げる（CRN22）。場面ごとの出どころ（css の --from-x / --from-y）を絵から写す。
+  const flare = el("span.craft-rank-burst-flare", { "aria-hidden": "true" });
+  const from = getComputedStyle(burst);
+  for (const key of ["--from-x", "--from-y"]) flare.style.setProperty(key, from.getPropertyValue(key).trim());
+  burst.before(flare);
+  flare.addEventListener("animationend", () => flare.remove(), { once: true });
+  setTimeout(() => flare.remove(), 1400);
+  // 帯（または余白）のランクへ収まった瞬間に、札を光らせて小さく沈ませる（帯の並びを押し広げないよう、元の大きさより大きくしない）。
+  burst.addEventListener("animationend", () => {
+    burst.remove();
+    const landing = side ?? hud;
+    if (landing.isConnected && !document.hidden) landing.animate?.([{ scale: ".84", filter: "brightness(2)" }, { scale: "1", filter: "brightness(1)" }], { duration: 300, easing: "ease-out" });
+  }, { once: true });
+  setTimeout(() => { burst.remove(); flare.remove(); }, 2600);
 }
 
 /** 操作中の値は開いている作業台だけで保持する。 */
-export function setBenchRankProgress(cs, live, { pulse = false } = {}) {
+export function setBenchRankProgress(cs, live, { pulse = false, miss = false } = {}) {
   if (!benchRoot(cs) || bench.owner !== state || !bench.rankHud) return;
   bench.rankLive = live;
-  updateBenchRank({ live: true, pulse });
+  updateBenchRank({ live: true, pulse, miss });
+}
+
+// 工程中のゲージ（#4567）。今の工程の帯を、進み具合と出来で満たす。採点しない工程（配合・詰め方など）の間は直前の工程の帯のまま。
+const RANK_PANEL_STEP = { setup: "water", holes: "holes", heat: "heat", steam: "steam", pull: "pull" };
+function rankGaugeStep(b) {
+  const live = b.rankLive?.step;
+  if (live) return live === "shisha" ? "pull" : live;
+  const panel = b.panel.dataset.step;
+  return panel === "care" ? (b.cs.careRound ? `care${b.cs.careRound}` : null) : RANK_PANEL_STEP[panel] ?? null;
+}
+function stepRankGauge(b, floors, grade) {
+  const windowOf = step => {
+    const band = step && cumulativeRankWindow(b.cs, DB.flavorById, step, b.rankLive);
+    return band && band.to - band.from > .01 ? band : null;
+  };
+  let step = rankGaugeStep(b), band = windowOf(step);
+  if (!band) band = windowOf(step = b.rankGaugeStep);
+  if (!band) return null;
+  // 工程が替わった（または初めて帯を出す）時は、前の表示から縮む動きや赤い光を見せない。
+  const reset = step !== b.rankGaugeStep;
+  b.rankGaugeStep = step;
+  const at = value => (value - band.from) / (band.to - band.from);
+  const inside = value => Number.isFinite(value) && value > band.from && value < band.to ? at(value) : null;
+  const index = CRAFT_GRADES.indexOf(grade);
+  // 帯の中の境目: 次のランクに上がる所（届いたらその場で上がる）と、今のランクから下がる所。
+  // 工程の始めにミスが続いて帯の左端を割った分は、赤い「借り」として左から見せる（取り返すと縮む）。
+  const position = at(band.value);
+  return { stepFill: Math.min(1, Math.max(0, position)), debt: position < -.005 ? Math.min(1, -position) : 0, reset,
+    marks: { next: inside(floors[index + 1]), floor: index > 0 ? inside(floors[index]) : null } };
 }
 
 /**
  * ランクとゲージを今の採点から描き直す。ゲージが次のランクの境目に届いたら、工程の途中でもその場で上がる（#4567）。
  * settled は工程の点が確定した時（操作中の暫定ではない更新）。大きなランクの絵はそこでまとめて出す。
  */
-function updateBenchRank({ live = !!bench?.rankLive, pulse = false, settled = !live } = {}) {
+function updateBenchRank({ live = !!bench?.rankLive, pulse = false, miss = false, settled = !live } = {}) {
   if (!bench?.rankHud) return;
   const cs = bench.cs;
   const final = !!cs.parts && Number.isFinite(cs.total);
@@ -661,9 +704,10 @@ function updateBenchRank({ live = !!bench?.rankLive, pulse = false, settled = !l
   const progress = score === null ? null : craftRankProgress(score, thresholds);
   const before = bench.rankGrade ?? null;
   const order = grade => CRAFT_GRADES.indexOf(grade);
+  const gauge = progress && cumulative && !legacyFinal ? stepRankGauge(bench, thresholds, progress.grade) : null;
   // 札の上がり下がりの動きは、操作の途中で境目を越えた時も出す。
-  bench.rankHud.update(progress && { ...progress, trackAcrossGrades: true,
-    artwork: { wide: rankArt(progress.grade), compact: rankArt(progress.grade) } }, { animate: true, pulse });
+  bench.rankHud.update(progress && { ...progress, ...gauge, trackAcrossGrades: true,
+    artwork: { wide: rankArt(progress.grade), compact: rankArt(progress.grade) } }, { animate: true, pulse, miss });
   bench.rankGrade = progress?.grade ?? null;
   bench.rankHud.root.dataset.provisional = String(!final);
   if (!progress) return;
