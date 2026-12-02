@@ -859,7 +859,7 @@ await suite("ch4-dubai-daily", async check => {
       [before.money, before.affinity, before.stats, before.day, "eve"], "The beach pays nothing and keeps the day");
     assert.equal(await page.locator(dt("ch4-go-beach")).count(), 0, "The beach is once");
     const lines = await backlog(page);
-    for (const text of ["十二月なのに", "使用感のテスト", "葉っぱの耳の", "これも二口目の色だ", "ひとまず解散だ", "さっきのデータの続き", "前夜祭の時間だ"])
+    for (const text of ["十二月なのに", "使用感のテスト", "葉っぱの耳の", "雲ごしの夕日も悪くない", "ひとまず解散だ", "さっきのデータの続き", "前夜祭の時間だ"])
       assert(lines.some(line => line.includes(text)), text);
     for (const text of ["……誘うの、遅い", "ヌールさんが", "温度計を", "首まで砂に"]) assert(!lines.some(line => line.includes(text)), `absent: ${text}`);
   });
