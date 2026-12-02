@@ -99,10 +99,25 @@ async function playAttempt(page,touch=false,reloadCare=false) {
   assert(await page.locator('.ch2-contest-rival img').evaluateAll(async imgs=>{await Promise.all(imgs.map(i=>i.decode()));return imgs.every(i=>i.naturalWidth>0);}));assert.deepEqual(p.craft.audienceIds.slice().sort(),['dr_charcoal','sensu','uezono']);
   // 同じ配分で計算された総合値がそのまま章2の記録に残る。
   assert.equal(p.result.total,p.craft.total);
-  // #1107 B2: ロートスHMDはアルミ穴あけを飛ばすので、穴あけの重みを外し残り4工程を各25%で割り直す（finalizeと同じ配分）。
-  const w=p.craft.foilSkipped?.25:.2;
-  const sum=Object.entries(p.craft.parts).reduce((a,[k,v])=>a+((p.craft.foilSkipped&&k==='holes')?0:v),0);
-  assert.equal(p.craft.total,Math.round(Math.min(100,sum*w)*10)/10);
+  // #1107 B2: 穴あけを飛ばした場合は穴あけを除外する。水入れを行った場合はその点と重みも含めて正規化する。
+  const weights = { heat: 0.2, shisha: 0.2, care1: 0.2, care2: 0.2 };
+  if (p.craft.foilSkipped) assert.equal(p.craft.parts.holes, undefined);
+  else weights.holes = 0.2;
+  if (Number.isFinite(p.craft.waterResult?.score)) {
+    assert.equal(p.craft.parts.water, p.craft.waterResult.score);
+    weights.water = 0.05;
+  }
+  assert.deepEqual(Object.keys(p.craft.parts).sort(), Object.keys(weights).sort());
+  const sumOfWeights = Object.values(weights).reduce((total, weight) => total + weight, 0);
+  const weightedTotal = Object.entries(weights)
+    .reduce((total, [part, weight]) => total + p.craft.parts[part] * weight / sumOfWeights, 0);
+  const bonus = await page.evaluate(async () => {
+    const { bonusOf } = await import("./js/craft/score.js");
+    const { state } = await import("./js/core/state.js");
+    return bonusOf(state.flags._ch2_tournament.craft).bonus;
+  });
+  const expected = Math.round(Math.max(0, Math.min(100, weightedTotal + bonus)) * 10) / 10;
+  assert.equal(p.craft.total, expected);
   return s;
 }
 async function reload(page,slot=0,touch=false) {
