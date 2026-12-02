@@ -87,6 +87,7 @@ async function runAction(action, { canSave, current, leave, saveRule }) {
   }
   if (action === "config") await (await import("../scenes/title.js")).openConfig();
   if (action === "day2-guide") await (await import("../scenes/day2-guide.js")).openDay2Guide();
+  if (action === "reel") await (await import("./reel.js")).openNote();
   if (action === "rules") await (await import("../scenes/rule-sheet.js")).openRuleSheet();
   // タイトルへ戻る時も、手動セーブと同じ時だけ保存する。途中の状態は残さず、行動前のオートセーブへ戻す（#638）。
   if (action === "title") await returnToTitle({ canSave, current, leave });
@@ -480,6 +481,7 @@ const SYSTEM = [
   { id: "save", label: "セーブ", primary: true },
   { id: "load", label: "ロード" },
   { id: "config", label: "設定" },
+  { id: "reel", label: "スロットノート", visible: () => state.reel?.installed },
   { id: "rules", label: "大会の規則" },
   { id: "title", label: "タイトルへ戻る" },
   { id: "day2-guide", label: "DAY2の案内", visible: () => state.chapter === 1 && state.phase === "daily" && state.day >= 2 },

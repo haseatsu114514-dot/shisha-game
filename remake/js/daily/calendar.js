@@ -526,10 +526,8 @@ async function staminaGuard(cost, { mandatory = false } = {}) {
   if (!(cost < 0) || !coldRisk(staminaAfter(cost) / maxStamina({ forCondition: true }))) return true;
   const go = await modal({
     title: tournamentEve() ? "大会前夜の体力に注意" : "行動後の体力に注意",
-    body: "この行動の後は、体力が赤い範囲になる。行動後の残りが少ないほど、翌朝に風邪で寝込む危険が高くなる。"
-      + (tournamentEve() ? "<br>今夜発病すると睡眠で体力が戻らず、翌朝は休養の時間を取れないまま本番に入る。" : "")
-      + (mandatory ? "<br>今日のシフトは外せない。" : "<br>無事に済むこともあるけど、今は「家に帰る」で休める。")
-      + (fitActive(state) ? "<br>（サクッとジムで体を整えたので、今は風邪をひきにくい）" : ""),
+    body: (tournamentEve() ? "この行動で体力が赤くなる。風邪をひくと、休めずに大会本番だ。" : "この行動で体力が赤くなる。明日の朝、風邪で寝込むかも。")
+      + (mandatory ? "<br>今日はシフトの日。" : ""),
     options: mandatory ? [{ label: "わかった", value: true, test: "stamina-go" }]
       : [{ label: "やめておく", value: false }, { label: "それでも行く", value: true, test: "stamina-go" }],
   });

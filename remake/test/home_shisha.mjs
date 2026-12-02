@@ -406,6 +406,7 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
     get state() { return core.state; }, DB, HOME_GRAMS: home.HOME_GRAMS, HOME_STAMINA: home.HOME_STAMINA,
     dayKey: s => `${s.chapter || 1}:${s.day}`, vnTest: { turbo: false },
     recipeMix: home.recipeMix, homeShishaOffer: home.homeShishaOffer, applyHomeShisha: home.applyHomeShisha,
+    homeRigFile: (await import("../js/core/scene-art.js")).homeRigFile, img: path => path,
     homeShishaDialogue: home.homeShishaDialogue, tasteDistant: home.tasteDistant,
     flavorStock: shop.flavorStock, staminaAfter: stats.staminaAfter, maxStamina: stats.maxStamina, conditionForRatio,
     el: (tag, attrs = {}, children = []) => ({ tag, ...(Array.isArray(attrs) ? { children: attrs } : { ...attrs, children }) }),

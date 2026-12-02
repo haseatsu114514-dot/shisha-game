@@ -201,9 +201,9 @@ export function createMapScene(frame) {
     node.classList.toggle("under", node.dataset.spot !== (revealSpot || sel) && py < viewBox.w * 0.2);
   }
 
-  const avatar = (pin) => pin.people[0]?.src
-    ? `<img src="${escapeHtml(pin.people[0].src)}" alt="">`
-    : `<i>${escapeHtml(pin.glyph)}</i>`;
+  const avatars = pin => el("span.vt-avatars", { "aria-hidden": "true" },
+    (pin.people.length ? pin.people : [{ glyph: pin.glyph }]).map(person =>
+      el("span.vt-ava", [person.src ? el("img", { src: person.src, alt: "" }) : el("i", { text: person.glyph || "？" })])));
 
   /**
    * 看板の絵: 本編のピンの絵をそのまま写し、地図の縮尺（地図の絵の幅 / 1280）に合わせて縮める。絵の無い行き先は一文字の丸。
@@ -245,7 +245,7 @@ export function createMapScene(frame) {
       el("span.vt-pin-body", [
         signOf(pin, mapK),
         // 居る人の顔は、看板の左上に小さく（元の地図の顔の列と同じ役割）
-        pin.art && pin.people.length ? el("span.vt-pin-faces", pin.people.slice(0, 2).map((person) => person.src ? el("img", { src: person.src, alt: "" }) : el("i", { text: "?" }))) : null,
+        pin.people.length ? el("span.vt-pin-faces", pin.people.map((person) => person.src ? el("img", { src: person.src, alt: "" }) : el("i", { text: "?" }))) : null,
         pin.closed ? el("em.vt-pin-badge.off", { text: "休" }) : pin.badge ? el(`em.vt-pin-badge${pin.hidane ? ".hidane" : ""}`, { text: pin.badge }) : null,
         pin.lesson ? el("em.vt-pin-lesson", { text: pin.lesson }) : null,
       ]),
@@ -284,11 +284,10 @@ export function createMapScene(frame) {
     card.classList.toggle("closed", pin.closed || pin.off);
     card.replaceChildren(
       ...(photo ? [photo] : []),
-      el("div.vt-who", { html: `<span class="vt-ava">${avatar(pin)}</span><b></b>` }),
+      el("div.vt-who", [avatars(pin), el("b", { text: who })]),
       perk || el("span"),
       dots,
     );
-    card.querySelector(".vt-who b").textContent = who;
   }
 
   function renderPhoto() {
@@ -316,7 +315,7 @@ export function createMapScene(frame) {
   function renderSheet() {
     sheet.hidden = !listOpen;
     if (!listOpen) return;
-    const sig = JSON.stringify([ordered.map((pin) => [pin.id, pin.name, pin.badge, pin.cost, pin.status, pin.off]), sel]);
+    const sig = JSON.stringify([ordered.map((pin) => [pin.id, pin.name, pin.badge, pin.cost, pin.status, pin.off, pin.people]), sel]);
     if (sig === sheetSig) return;
     sheetSig = sig;
     sheet.replaceChildren(
@@ -325,7 +324,7 @@ export function createMapScene(frame) {
         type: "button", "aria-current": String(pin.id === sel), dataset: { test: `vt-row-${pin.id}` },
         onclick: (event) => { event.stopPropagation(); listOpen = false; select(pin.id); },
       }, [
-        el("span.vt-ava", { html: avatar(pin) }),
+        avatars(pin),
         el("span.vt-row-main", [el("b", { text: pin.name }), el("small", { text: pin.people.map((p) => p.name).join("・") || pin.area })]),
         el("span.vt-row-side", { html: `${pin.badge ? `<em>${escapeHtml(pin.badge)}</em>` : ""}${pin.off || pin.closed ? `<small class="stop">${escapeHtml(pin.status || "×")}</small>` : pin.cost ? `<small>${yen(pin.cost)}</small>` : ""}` }),
       ]))),
@@ -385,12 +384,10 @@ export function createMapScene(frame) {
   function renderChips() {
     const marks = list.filter((item) => item.badge && !item.hidane).length;
     const lime = shown(document.querySelector("#hud .hud-lime")), menu = shown(document.querySelector("#hud .hud-menu"));
-    const reel = liveMap()?.querySelector(".reel-widget .rw-lamp-wrap");
     frame.setChips([
       lime ? { id: "lime", icon: "chat", label: "LIME", badge: hud?.unread || "", name: hud?.unread ? `LIME（未読${hud.unread}件）` : "LIME" } : null,
       menu ? { id: "menu", icon: "menu", label: "MENU", badge: hud?.hidane || "" } : null,
       marks ? { id: "next", icon: "bang", label: "用事", badge: String(marks), name: "用事のある店へ" } : null,
-      reel ? { id: "reel", icon: "slot", label: "スロット" } : null,
       { id: "wide", icon: overview ? "near" : "wide", label: overview ? "寄る" : "全体", on: overview, name: overview ? "寄る" : "全体を見る" },
     ].filter(Boolean));
   }
@@ -592,7 +589,6 @@ export function createMapScene(frame) {
       if (revealSpot) return;
       if (id === "lime") document.querySelector("#hud .hud-lime")?.click();
       else if (id === "menu") document.querySelector("#hud .hud-menu")?.click();
-      else if (id === "reel") liveMap()?.querySelector(".reel-widget .rw-lamp-wrap")?.click();
       else if (id === "wide") { overview = !overview; listOpen = false; cam = null; renderChips(); renderSelection(); camera(true); }
       else if (id === "next") {
         const marked = ordered.filter((pin) => pin.badge && !pin.hidane);

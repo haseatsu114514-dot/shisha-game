@@ -77,7 +77,9 @@ export function createFrame(handlers) {
     handlers.tapTelop?.();
   });
 
-  let ambSrc = "", chipSig = "", padSig = "", hudSig = "", noticeSig = "";
+  let ambSrc = "", chipSig = "", padSig = "", hudSig = "";
+  const affinityNotices = new WeakMap();
+  let previousNotices = [];
 
   /** 外枠全体の背景（ぼかした場の絵）。 */
   function setAmbient(url) {
@@ -162,10 +164,25 @@ export function createFrame(handlers) {
   /** 上に重ねる知らせ（トースト・報酬の札）。 */
   function setNotices(lines) {
     const list = lines.filter(Boolean).slice(-3);
-    const sig = list.join("\n");
-    if (sig === noticeSig) return;
-    noticeSig = sig;
-    notices.replaceChildren(...list.map((text) => el("div.vt-notice", { text })));
+    const rows = list.map(item => {
+      if (typeof item === "string") return item;
+      let row = affinityNotices.get(item);
+      if (!row) {
+        row = el("div.vt-notice.vt-affinity", [
+          item.querySelector(".gc-badge")?.cloneNode(true),
+          el("b", { text: item.querySelector(".gc-main")?.textContent }),
+          el("span", { text: item.querySelector(".gc-sub")?.textContent }),
+          item.querySelector(".gc-hearts")?.cloneNode(true),
+        ]);
+        affinityNotices.set(item, row);
+      }
+      const hearts = row.querySelectorAll(".ui-heart");
+      item.querySelectorAll(".ui-heart").forEach((heart, i) => hearts[i].style.setProperty("--fill", heart.style.getPropertyValue("--fill")));
+      return row;
+    });
+    if (rows.length === previousNotices.length && rows.every((row, i) => row === previousNotices[i])) return;
+    previousNotices = rows;
+    notices.replaceChildren(...rows.map(row => typeof row === "string" ? el("div.vt-notice", { text: row }) : row));
   }
 
   /** 場面の色（名前の線・押せる所の光）。 */

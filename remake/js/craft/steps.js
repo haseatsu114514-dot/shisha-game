@@ -351,7 +351,6 @@ export async function stepMix(cs) {
   const reg = regulationFor(cs);
   const cap = capacity(cs);
   const panel = stepPanel("mix", "フレーバーのミックス", lessonHint(cs, "mix", `${cap}gまで詰められるボウル。${reg ? reg.label + (reg.free ? "。" : "が今日の課題。") : ""}${reg?.exact != null ? `合計${reg.exact}gちょうどで決める` : "合計12g以上で決める"}`));
-  if (!await explainStepOnce(cs, "mix", "mix", { hasRegulation: !!reg })) return;
   const consumes = cs.mode === "tournament";
   const supplyId = reg?.supply || null;
   const supplied = (id) => !!reg && id === supplyId;
@@ -549,6 +548,7 @@ export async function stepMix(cs) {
   redraw();
   // 共有の葉ゲージを左の窓へ移し、配合中だけ見えるようにする（蒸らし以降は既存どおり元の位置へ戻る）。
   if (lifePreview) { dockBenchLeaf(cs, lifeHost); setBenchLeafVisible(cs, true); }
+  if (!await explainStepOnce(cs, "mix", "mix", { hasRegulation: !!reg })) return;
   const confirmedMix = await new Promise((resolve) => {
     okBtn.addEventListener("click", async function confirm() {
       const mix = Object.fromEntries(Object.entries(cs.mix).filter(([, g]) => g > 0));
