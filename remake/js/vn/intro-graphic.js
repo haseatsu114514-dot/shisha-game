@@ -8,7 +8,7 @@ const ROOT = "img/ui/character_intros/graphic/";
 const PORTRAITS = new Set([
   "adam", "ageha", "dr_kemuri", "hajime", "hiyori", "kumicho", "saku", "maezono", "maki", "mashiro", "minto", "sui",
   "naru", "oneesan", "pakki", "rei", "rio", "sai", "samechan", "salaryman", "steve", "sumi", "tsumugi", "uranaishi", "volk", "yoru",
-  "master_hookah", "sheikh", "da_silva", "emil", "mukai_master", "noor",
+  "master_hookah", "sheikh", "da_silva", "emil", "mukai_master", "noor", "meguru",
 ]);
 // 背景も新しい絵柄に合わせて描き直した（2026-10-31 全24人）。無い人物は旧背景を使う
 const BACKGROUNDS = new Set([...PORTRAITS]);
@@ -31,6 +31,7 @@ const FRAME_OVERRIDES = {
   maki: {width: 940, left: -217, top: -7, right: 91.1},
   mashiro: {width: 831, left: -135, top: 0, right: 93.2},
   master_hookah: {width: 856, left: -154, top: -30, right: 92.8},
+  meguru: {width: 751, left: -85, top: -19, right: 96.6},
   minto: {width: 755, left: -109, top: -2, right: 99.3},
   mukai_master: {width: 1024, left: -200, top: -108, right: 82.0},
   naru: {width: 831, left: -109, top: 0, right: 90.1},
