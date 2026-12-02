@@ -176,6 +176,37 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
   const rio = dialogues[CH4_BEACH_LOVER_SCENES.rio].lines.map(line => line.text || "").join("\n");
   assert(!/前回のデータ|^夕方。/m.test(rio) && /さっきのデータ/.test(rio) && /さっきの波/.test(rio));
   assert.equal(dialogues[CH4_BEACH_LOVER_SCENES.minto].metadata?.private_scene, true, "Shiori in private");
+  // 採用スチル8枚（2026-12-02 オーナー t508u）: 二人の時間ごとに、その人の縦の絵を一枚だけ出して閉じる。
+  // 縦の絵だけ（portrait_only）で、縦の画面で出るよう stills.js に載っていて、絵がある。凛想は濡れたタオルの絵（cg_rio_lover_wet）も残す。
+  const { PORTRAIT_STILLS } = await import("../js/looks/vertical/stills.js");
+  const { existsSync } = await import("node:fs");
+  const loverStills = {
+    tsumugi: "cg_ch4_beach_lover_tsumugi", minto: "cg_ch4_beach_lover_minto", rio: "cg_ch4_beach_lover_rio", ageha: "cg_ch4_beach_lover_ageha",
+    mashiro: "cg_ch4_beach_lover_mashiro", samechan: "cg_ch4_beach_lover_samechan", hiyori: "cg_ch4_beach_lover_hiyori", noor: "cg_ch4_beach_lover_noor",
+  };
+  assert.deepEqual(Object.keys(loverStills).sort(), Object.keys(CH4_BEACH_LOVER_SCENES).sort(), "one adopted still per lover");
+  for (const [id, cg] of Object.entries(loverStills)) {
+    const lines = dialogues[CH4_BEACH_LOVER_SCENES[id]].lines;
+    const shows = lines.filter(line => line.type === "show_cg").map(line => line.cg_id);
+    assert.deepEqual(shows, id === "rio" ? ["cg_rio_lover_wet", cg] : [cg], `${id}: the adopted still`);
+    const at = lines.findIndex(line => line.cg_id === cg);
+    const hide = lines.findIndex((line, index) => index > at && line.type === "hide_cg");
+    assert(at > 0 && hide > at + 2, `${id}: still shown, talked over, then closed`);
+    assert(lines.filter(line => line.type).every(line => line.portrait_only === true), `${id}: portrait-only stills`);
+    assert(lines.filter(line => line.type === "hide_cg").length === shows.length, `${id}: every still is closed`);
+    // 絵の所で明日の大会へ気持ちが向く（きゅん → 大会がんばる）
+    assert(lines.slice(at, hide).some(line => line.speaker && /明日|勝っ|大会|本番/.test(line.text)), `${id}: turns to tomorrow's tournament over the still`);
+    assert(PORTRAIT_STILLS.has(cg), `${cg}: shown in the vertical look`);
+    assert(existsSync(new URL(`../img/cgs/portrait/${cg}.webp`, import.meta.url)), `${cg}: picture exists`);
+  }
+  assert(PORTRAIT_STILLS.has("cg_rio_lover_wet"), "Rio's wet-towel still shows in the vertical look too");
+  assert.equal(new Set(Object.values(loverStills)).size, 8, "eight different pictures");
+  // ヌールは仕事服のまま（絵も台本も水着にしない）。二人の時間の衣装は誘った相手だけ水着。
+  assert.equal(chapterFourBeachCostume("noor", CH4_BEACH_LOVER_SCENES.noor), undefined);
+  assert(!/水着/.test(dialogues[CH4_BEACH_LOVER_SCENES.noor].lines.map(line => line.text || "").join("\n")), "Noor: no swimsuit");
+  for (const id of Object.keys(loverStills).filter(id => id !== "noor")) {
+    assert.deepEqual(chapterFourBeachCostume(id, CH4_BEACH_LOVER_SCENES[id]), { speaker: id, key: "swim" }, `${id}: swimsuit for two`);
+  }
   const value = arriveAll(eveSave({ lovers: ["minto", "rio", "samechan"], companion: "rio", met: { noor: true } }));
   const cast = chapterFourBeachCast(value);
   assert.deepEqual(chapterFourBeachInvitees(value), ["minto", "rio", "samechan"], "lovers who are on the beach, in cast order");
