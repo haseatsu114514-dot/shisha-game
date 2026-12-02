@@ -403,6 +403,7 @@ export const FLAG_EXACT_RULES = [
   ["_errand_shop_told", "progression"],
   ["_lemon_gift_read", "progression"], // 第1章初日のレモン贈答の場面を読み終えた（daily/calendar.js）
   ["_ev_ageha_cameo", "person"],
+  ["_ev_ageha_return_bag", "person"],
   ["_ev_baito_regular_02", "progression"],
   ["_ev_day5", "progression"],
   ["_ev_first_practice", "progression"],
@@ -634,6 +635,7 @@ export const FLAG_EXACT_RULES = [
   ["_spot_follow_naru_rio", "person"],
   ["_spot_follow_rio_naru", "person"],
   ["_spot_seen_cafe_ch2_clock", "progression"], // #3097 第2弾（daily/spot-encounters.js の第2章の回）
+  ["_spot_seen_cafe_ch2_shiori_walk", "person"],
   ["_spot_seen_cafe_ch2_commute", "progression"],
   ["_spot_seen_cafe_ch2_foam", "progression"], // #3097 第1弾（daily/spot-encounters.js の第2章の回）
   ["_spot_seen_cafe_ch2_uezono", "person"], // #3097 PR-I 喫茶こはくの上園さん（第2章）

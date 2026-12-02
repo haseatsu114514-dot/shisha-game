@@ -33,6 +33,8 @@ export { CH5_PROLOGUE, CH5_LEGACY_PROLOGUE, CH5_TSUMUGI_ROUTE, chapterFiveProlog
 // ---- 背景の対応表（1か所に集約）----------------------------------------------------
 // 第5章の勝負会場は SMOKE LAB。その他は既存 bg を使用する。
 export const CH5_SCENE_BG = Object.freeze({
+  ch5_noor_dawn_call: "bg_home_day",
+  ch5_noor_evening_call: "bg_home_night",
   // つむぎ目線の新人編（#4253）。面接は街の道中から入り、台本の bg 行で判明の時に tonari へ替える
   ch5_tsumugi_interview: "bg_street_day",
   ch5_tsumugi_first_day: "bg_tonari_opening_coal",  // 開店前の炭（一週間後は台本の bg 行で昼）
@@ -293,7 +295,7 @@ const CONFLICT_CALLS = Object.values(CH5_CALL_SCENES);
 export const CH5_SCENE_FILES = Object.freeze({
   ch5_main: Object.freeze([
     ...CH5_PROLOGUE.map(scene => scene.id), ...CH5_LEGACY_PROLOGUE.map(scene => scene.id),
-    "ch5_unrecorded_day",
+    "ch5_unrecorded_day", "ch5_noor_dawn_call", "ch5_noor_evening_call",
     ...CH5_FREE_SCENES.map(scene => scene.id),
     ...Object.values(CH5_GUEST_VISITS),
     ...PREP_TRIAL_IDS.flatMap(trial => [chapterFivePrepScene("trial", trial), chapterFivePrepScene("adjust", trial)]),

@@ -2102,6 +2102,10 @@
           "face": "",
           "text": "閉店後のmukai。ましろが、星座の紅茶の箱から、青い缶を一つ選んでいた。"
         },
+        {"type": "show_cg", "cg_id": "cg_ch3_mashiro_star_cups"},
+        {"speaker": "", "face": "", "text": "小さな茶杯が、カウンターに弓の形に並んでいる。ましろが端の一客を少しだけずらした。"},
+        {"speaker": "mashiro", "face": "smile", "text": "ここが矢の先。洗う前に、ちょっと遊んでたの"},
+        {"type": "hide_cg"},
         {
           "speaker": "mashiro",
           "face": "normal",

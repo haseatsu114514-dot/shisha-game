@@ -1089,6 +1089,9 @@
           "face": "normal",
           "text": "甘いの、かな。でも、むせたら恥ずかしくて"
         },
+        {"type": "show_cg", "cg_id": "cg_ch5_tsumugi_water"},
+        {"speaker": "", "face": "", "text": "水を二つ運んだ。グラスを置くと、まだ固かったお客さんの指が、ようやく開いた。"},
+        {"type": "hide_cg"},
         {
           "speaker": "tsumugi",
           "face": "baito_smile",
@@ -5297,6 +5300,9 @@
           "face": "normal",
           "text": "甘いの、かな。でも、むせたら恥ずかしくて"
         },
+        {"type": "show_cg", "cg_id": "cg_ch5_tsumugi_water"},
+        {"speaker": "", "face": "", "text": "つむぎは二人の前に水を置き、グラスを取りやすい方へ少し寄せた。"},
+        {"type": "hide_cg"},
         {
           "speaker": "tsumugi",
           "face": "baito_smile",
@@ -6009,6 +6015,88 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "（tonariの入口が、少しだけ広くなった気がした）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ch5_noor_dawn_call",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "昼の休憩にテレビ電話をかけると、向こうの窓はまだ明け方の青だった。"
+        },
+        {
+          "speaker": "noor",
+          "face": "sad",
+          "text": "ハジメ、昨日はごめん。返事を書く途中で寝ちゃった"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "送ってくれた月、見ました。こっちはもう昼ですよ"
+        },
+        {
+          "type": "show_cg",
+          "cg_id": "cg_ch5_noor_dawn"
+        },
+        {
+          "speaker": "noor",
+          "face": "normal",
+          "text": "今そっちに行けたら、私の朝ごはんとハジメのお昼、一緒に食べられるね"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "パンならあります。画面のこっちで、一緒にいただきます"
+        },
+        {
+          "speaker": "noor",
+          "face": "blush",
+          "text": "……待って。私も一口目、まだにする"
+        },
+        {
+          "type": "hide_cg"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ch5_noor_evening_call",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "夜、ヌールさんから着信があった。向こうでは午後の光がカーテンの端を照らしている。"
+        },
+        {
+          "speaker": "noor",
+          "face": "serious",
+          "text": "ハジメ、ちょっと目を閉じて。今から音当てね"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "かちり、かちり。耳を澄ますと、奥でもう一つ、遅れて同じ音がした。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "時計が二つ？"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "正解。日本の時間も並べてみたの。もう寝るかなって、引き算しなくて済むでしょ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "じゃあ俺も。次はそっちのお昼休みにかけます"
+        },
+        {
+          "speaker": "noor",
+          "face": "blush",
+          "text": "うん。どっちの針も、いま覚えた"
         }
       ]
     }

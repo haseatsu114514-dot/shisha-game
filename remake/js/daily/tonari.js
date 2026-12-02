@@ -273,11 +273,14 @@ async function baitoShift({ called, story, owner, signal }) {
 async function afterShiftErrand(owner, signal) {
   const current = () => state === owner && !signal.aborted;
   if (!current()) return false;
-  if (!chapterFeatureEnabled(state.chapter, "baitoCameos") || state.day < 4 || state.flags._ev_ageha_cameo
-    || !DB.dialogues.ch1_ageha_encounter) return true;
-  const result = await play("ch1_ageha_encounter", { signal });
+  if (!chapterFeatureEnabled(owner.chapter, "baitoCameos") || owner.day < 4) return true;
+  const returning = !!owner.flags._ev_ageha_cameo;
+  if (returning && (owner.day < 6 || owner.flags._ev_ageha_return_bag)) return true;
+  const scene = returning ? "ch1_ageha_return_bag" : "ch1_ageha_encounter";
+  if (!DB.dialogues[scene]) return true;
+  const result = await play(scene, { signal });
   if (!current() || result?.cancelled) return false;
-  owner.flags._ev_ageha_cameo = true;
+  owner.flags[returning ? "_ev_ageha_return_bag" : "_ev_ageha_cameo"] = true;
   await setBg(bgUrl(TONARI_BG, timeOfDay()), { fast: true });
   return current();
 }

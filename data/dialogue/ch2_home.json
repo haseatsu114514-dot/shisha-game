@@ -397,6 +397,10 @@
           "face": "sad",
           "text": "……最近、味が少し遠いんです。香りは分かる気がするのに"
         },
+        {"type": "show_cg", "cg_id": "cg_ch2_rio_water"},
+        {"speaker": "", "face": "", "text": "凛想さんが水を差し出した。何味だったか、もう一度聞かれると思っていた。"},
+        {"speaker": "rio", "face": "normal", "text": "ゆっくりでいいよ。そのグラス、置きたくなったら置いて"},
+        {"type": "hide_cg"},
         {
           "speaker": "rio",
           "face": "normal",
@@ -6071,6 +6075,76 @@
         {
           "type": "set_flag",
           "flag": "_spot_seen_choizap_ch2_shoelace"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "cafe_ch2_shiori_walk",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "喫茶こはくを出ると、私服の栞さんが紙袋を胸に抱えていた。"
+        },
+        {
+          "speaker": "minto",
+          "face": "ura_normal",
+          "text": "はじめくん、川沿いって今も歩ける？　今日は遠回りしたくて"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "歩けますよ。俺も、橋のとこまで一緒にいいですか"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "紙袋には、古い喫茶店で見かけるような、白いソーサーが一枚。"
+        },
+        {
+          "speaker": "minto",
+          "face": "ura_normal",
+          "text": "実家の棚に一枚だけ、相棒のいないカップがあるの。やっと見つけた"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "じゃあ、揺らさないようにゆっくりですね"
+        },
+        {
+          "speaker": "minto",
+          "face": "ura_smug",
+          "text": "ふふ。買い物終わっても、ゆっくりでいいよ"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ch2_tsumugi_window_paper",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "窓際で、つむぎが薄い紙を二枚、重ねたり離したりしていた。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "白いところ、昨日より増えたの、わかりますか"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "描き足したのに白が増えるの？"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "smile",
+          "text": "下の色、全部見せなくても残るんです。ここ、夕方だけ透けます"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "紙をすかしてもらうと、猫の白い背中に細い朱色が一本浮いた。"
         }
       ]
     }

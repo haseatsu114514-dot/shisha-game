@@ -246,6 +246,7 @@
           "face": "serious",
           "text": "…別に、どうもせぬ。店を閉めて、映画を見ておるだけじゃ"
         },
+        {"speaker": "samechan", "face": "normal", "text": "店の戸に上映中の札を出してみたのじゃ。閉店の二文字より、わくわくするじゃろ"},
         {
           "speaker": "",
           "face": "",
@@ -1722,6 +1723,71 @@
           "speaker": "",
           "face": "",
           "text": "電話が切れた後も、受話口の向こうで鳴った小さな音の続きを待っていた。"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ch3_home_call_tsumugi_blue",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "東京の部屋で休んでいると、つむぎから電話が来た。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "はじめさん、写真を一枚送りました。開けますか"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "開けたよ。……青い紙に、青い猫？"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "smile",
+          "text": "見つけるの、早いです。スミさんはしばらく紙だと思ってました"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "猫の耳のふちだけが、紙より薄く光っていた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "耳のところ、どうやったの？"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "消しゴムの角で、一回だけ。鉛筆を足すと、そこは光らないので"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "試しに部屋の電気を消したら、もっと見えた"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "本当ですか。私もやってみます"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "受話口の向こうで、かち、とスイッチの音がした。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "smile",
+          "text": "……あ。こっちは紙だから、真っ暗でした"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "そりゃそうか。俺の方だけ、もうちょっと見てるね"
         }
       ]
     }

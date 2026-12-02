@@ -159,6 +159,7 @@
           "type": "set_flag",
           "flag": "_samechan_nickname_known"
         },
+        {"speaker": "samechan", "face": "normal", "text": "この紙、明日はもう少し下に貼るのじゃ。子どもにもサメの口が見えるようにな"},
         {
           "speaker": "hajime",
           "face": "smile",

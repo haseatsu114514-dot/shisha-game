@@ -298,7 +298,7 @@ for (const [id, scenes] of [["adam", ["ch2_adam_ticket_machine", "ch2_adam_yuzug
 // #3097 第5弾: tonariへ客として来た日の、窓際の席のつむぎ3本（第2章だけ・並びの順に一来店一本・一度きり）。
 // 第3章・第4章の送り出し（prep）は準備期間だけなので、第2章の会話とは重ならない
 {
-  const scenes = ["ch2_tsumugi_charcoal_bread", "ch2_tsumugi_train_cat", "ch2_tsumugi_customer_seat"];
+  const scenes = ["ch2_tsumugi_charcoal_bread", "ch2_tsumugi_train_cat", "ch2_tsumugi_customer_seat", "ch2_tsumugi_window_paper"];
   const seen = {};
   for (const scene of scenes) {
     state = rioSave({ story: { tsumugi: 2 }, flags: { ...seen } });

@@ -279,6 +279,9 @@
           "face": "",
           "text": "最後のホースを掛け終える。スミさんは、空いたフックを指で弾いた。"
         },
+        {"speaker": "sumi", "face": "normal", "text": "東京のmukaiには、湯呑みが星座みたいに並ぶ日があるぞ"},
+        {"speaker": "hajime", "face": "normal", "text": "ムカイさんが並べるんですか？"},
+        {"speaker": "sumi", "face": "normal", "text": "いや、あそこの若いのだ。あいつが茶を淹れると、みんな少し長居する"},
         {
           "speaker": "sumi",
           "face": "normal",
