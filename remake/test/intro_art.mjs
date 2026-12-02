@@ -162,20 +162,19 @@ try {
       await page.evaluate(() => T.talk);
     }
   }
-  const workerFaces = await page.evaluate(async () => {
-    const w = T.worker.buildWorkerScene({ mode: "practice" });
-    document.querySelector("#screen").replaceChildren(w.root);
-    await w.ready; // 表情の事前読み込みによるsrc変更が終わってからdecodeする。
-    const result = [];
-    for (const level of ["steady", "unsteady", "shaken"]) {
-      w.setMental(level);
-      const im = w.root.querySelector(".worker-actor");
-      await im.decode();
-      result.push(im.src.split("/").pop());
-    }
-    w.root.remove(); return result;
+  await page.evaluate(async () => {
+    T.scene = T.worker.buildWorkerScene({ mode: "practice" });
+    document.querySelector("#screen").replaceChildren(T.scene.root);
+    await T.scene.ready;
   });
-  assert.deepEqual(workerFaces, ["chr_hajime_serious.webp", "chr_hajime_sad.webp", "chr_hajime_surprise.webp"]);
+  for (const [level, face] of [["steady", "serious"], ["unsteady", "sad"], ["shaken", "surprise"]]) {
+    await page.evaluate(level => T.scene.setMental(level), level);
+    await page.waitForFunction(suffix => {
+      const img = T.scene.root.querySelector(".worker-actor");
+      return img?.src.endsWith(suffix) && img.complete && img.naturalWidth > 0;
+    }, `chr_hajime_${face}.webp`);
+  }
+  await page.evaluate(() => T.scene.root.remove());
 
   // 昼夜とも新マップを表示し、既存の全スポットを元の座標に残す。
   const pins = JSON.parse(await readFile(new URL("../../asset_sources/backgrounds/osu-sakae-map-remaster-v1/pin-layout.json", import.meta.url))).spots;

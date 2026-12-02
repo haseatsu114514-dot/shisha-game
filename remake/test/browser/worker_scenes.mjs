@@ -296,7 +296,7 @@ await suite("worker-scenes", async check => {
     await capture(page, "failed-scene-usable-mix");
   });
 
-  await check("timeout-then-late-image-stays-fallback", async page => {
+  await check("timeout-then-active-scene-recovers", async page => {
     await init(page);
     let release; const held = new Promise(resolve => { release = resolve; });
     await page.route("**/img/ui/making/hajime_craft_mix.webp", async route => { await held; await route.continue(); });
@@ -309,9 +309,41 @@ await suite("worker-scenes", async check => {
       await page.evaluate(async () => { await T.show("mix", "配合"); });
       assert.equal(await worker(page).getAttribute("data-art-fallback"), "true");
     } finally { release(); }
-    await page.waitForTimeout(250);
-    assert.equal(await worker(page).getAttribute("data-scene"), "fallback", "Late response changed the scene during play");
-    assert.equal(await page.locator('.worker-action:visible').count(), 0);
+    await page.locator('[data-test="worker-window"][data-scene="mix"]').waitFor();
+    assert(await page.locator('.worker-action:visible').evaluate(img => img.complete && img.naturalWidth > 0));
+    assert.equal(await page.locator(".bench").evaluate(n => n.inert), false, "Late art locked the step again");
+  });
+
+  await check("late-expression-keeps-current-face", async page => {
+    await init(page);
+    await page.evaluate(() => {
+      const decode = HTMLImageElement.prototype.decode;
+      HTMLImageElement.prototype.decode = async function () {
+        await decode.call(this);
+        if (this.matches(".worker-actor") && this.src.includes("chr_hajime_surprise")) window.lateFaceDecoded = true;
+      };
+    });
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    let requested = false;
+    await page.route("**/chr_hajime_surprise.webp*", async route => { requested = true; await held; await route.continue(); });
+    try {
+      await page.evaluate(() => T.open());
+      assert.match(await page.locator(".worker-actor").getAttribute("src"), /chr_hajime_serious/);
+      await page.evaluate(() => T.show("steam", "蒸らし"));
+      assert.equal(requested, false, "An unused expression was fetched on entry");
+      await Promise.all([
+        page.waitForRequest("**/chr_hajime_surprise.webp*"),
+        page.evaluate(() => T.session.setPlayerMental(cs, "shaken")),
+      ]);
+      assert.match(await page.locator(".worker-actor").getAttribute("src"), /chr_hajime_serious/);
+      await page.evaluate(() => T.session.setPlayerMental(cs, "unsteady"));
+      await page.locator('.worker-actor[src*="chr_hajime_sad"]').waitFor();
+    } finally { release(); }
+    await page.waitForFunction(() => window.lateFaceDecoded);
+    assert.match(await page.locator(".worker-actor").getAttribute("src"), /chr_hajime_sad/);
+    await page.evaluate(() => T.session.setPlayerMental(cs, "shaken"));
+    await page.locator('.worker-actor[src*="chr_hajime_surprise"]').waitFor();
   });
 
   await check("broken-focus-uses-approved-face", async page => {
