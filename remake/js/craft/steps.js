@@ -11,7 +11,7 @@ import { rememberGrowthMix, growthRecallOptions } from "../core/growth-memory.js
 import { effectVisible, effectBadge } from "./effect-visual.js";
 import { canSeeMixHint, canSeeGoldenShort } from "../core/stat-step-tables.js";
 import { craftStageEnabled } from "./stage-layout.js";
-import { packingMark, coalLayoutMark, foilMark, coalMixMark } from "./choice-marks.js";
+import { packingMark, coalLayoutMark, coalMixMark } from "./choice-marks.js";
 import { SE } from "../core/audio.js";
 import { stepPanel, refreshBench, reactAudience, waitBenchReady, dockBenchLeaf, setBenchLeafVisible, benchRoot, explainStepOnce, preparationGauge } from "./session.js";
 import { flavorMixLife, LEAF_DAMAGE } from "./flavor-life.js";
@@ -24,7 +24,7 @@ import { cafeNoted } from "../daily/cafe-ideas.js";
 import { availableCoalLayouts, coalCount, coalTypes, COAL_UNLOCK, applyCoalTraining } from "./coals.js";
 import { flavorFamilyGrams, configEffectLabel } from "./score.js";
 import { renewalCraft } from "../core/craft-version.js";
-import { FOIL_FREE_HMS, usesFoil } from "./holes_logic.js";
+import { usesFoil } from "./holes_logic.js";
 import { mixPercents } from "./mix-ratio.js";
 import { makerMixProfile } from "./temperature-model.js";
 import { flavorFeatureCard, flavorTags, mixForecastCard, equipmentUse, equipmentGuide } from "./flavor-guide.js";
@@ -126,6 +126,7 @@ export const isSuyakiBowl = (bowlId) => {
 };
 
 export async function stepSetup(cs) {
+  cs.foilOptIn = true; // 通し制作はチュートリアル・大会と同じアルミ張りと穴あけを行う。
   const trained = applyCoalTraining(cs, state.flags);
   await waitBenchReady(cs, "setup");
   const keepEquipped = trained ? [] : ["charcoal"];
@@ -173,23 +174,10 @@ export async function stepSetup(cs) {
         };
       }), { onPreview: id => preview.replaceChildren(equipmentPreview({ ...cs, equip: { ...cs.equip, [type]: id } }, { candidate: true })) });
     }
-    // ロートスを選んだら、アルミを付けるか選べる（既定はアルミなし／#1107 B2）。
-    if (type === "hms" && FOIL_FREE_HMS.includes(cs.equip.hms) && cs.mode !== "tutorial" && cs.mode !== "drill") await chooseFoilOption(cs);
   }
   // 互換機材がなかった枠の代替は、この制作の中だけで使う。
   state.equip = { ...cs.equip, ...Object.fromEntries(keepEquipped.map(type => [type, state.equip[type]])) };
   refreshBench();
-}
-
-/** ロートスHMDで、アルミを付けて作るか選ぶ。既定はアルミなし（穴あけを飛ばす）。 */
-async function chooseFoilOption(cs) {
-  const panel = stepPanel("setup", "機材 アルミ", lessonHint(cs, "setup", "ロートスはアルミなしで使える。アルミを足すと穴あけの工程が増える"));
-  const preview = el(cs.practiceOrder === "naru_match" ? "div.naru-match-foil" : "div", [equipmentPreview(cs)]);
-  panel.append(preview);
-  cs.foilOptIn = await choose(panel, [
-    { value: false, mark: foilMark(false), label: "アルミなしで作る", desc: "ロートスに直接のせる。穴あけはしない", auto: !cs.foilOptIn },
-    { value: true, mark: foilMark(true), label: "アルミを付けて作る", desc: "アルミを張って穴を開ける。熱の入り方を自分で決める", auto: !!cs.foilOptIn },
-  ], { onPreview: foilOptIn => preview.replaceChildren(equipmentPreview({ ...cs, foilOptIn }, { candidate: true })) });
 }
 
 // ---------------------------------------------------------------- ミックス

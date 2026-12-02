@@ -1215,7 +1215,7 @@ await suite("look_vertical", async (check) => {
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js");
       const state = newGame();
-      Object.assign(state, { phase: "daily", chapter: 1, day: 14 });
+      Object.assign(state, { phase: "daily", chapter: 1, day: 7 });
       (await import("./js/core/ui.js")).clearScreen();
       const cs = (await import("./js/craft/practice.js")).newCarePracticeSession("rehearsal");
       cs.practiceKind = "midcheck";
@@ -1240,6 +1240,8 @@ await suite("look_vertical", async (check) => {
         assert(meter?.width > 0 && card.x + card.width <= meter.x, "Naru's whole notice fits beside the visible rank meter");
         assert(await notice.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight));
       }
+      await page.locator(".vtc-pull-dial .vtc-pull-pointer").waitFor();
+      assert.match(await page.locator(t("vt-pull-serve")).innerText(), /整え終える/);
       await page.locator(t("vt-pull-stop")).tap();
       await page.locator(t("vt-pull-serve")).tap();
       await page.locator(t("vt-craft-result-next")).tap();

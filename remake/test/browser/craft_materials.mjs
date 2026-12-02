@@ -69,7 +69,6 @@ await suite("craft-materials", async check => {
           F.running = (async () => { await steps.stepSetup(F.cs); await steps.stepMix(F.cs); })();
         }, bowl);
         await click(page, `[data-test="opt-${bowl}"]`, touch);
-        await click(page, '[data-test="opt-false"]', touch);
         const plus = '[data-test="mix-plus-double_apple"]', minus = '[data-test="mix-minus-double_apple"]';
         const ok = page.locator('[data-test="mix-ok"]');
         await ok.waitFor();

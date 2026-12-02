@@ -79,7 +79,7 @@ await suite('craft-phone-layout', async check => {
     assert.equal(await page.locator('.bench').getAttribute('data-craft-version'), 'sakurai');
     assert.equal(await page.evaluate(() => document.documentElement.dataset.density), 'phone');
 
-    // 機材（器 → HMD → アルミ）: 絵つきの札。上に一式の名前と「性能を見比べる」
+    // 機材（器 → HMD → 炭）: 絵つきの札。上に一式の名前と「性能を見比べる」
     await start('() => QA.steps.stepSetup(QA.cs)');
     await page.locator(t('setup-compare')).waitFor();
     assert(await page.locator('.opt-grid .opt .opt-art').first().isVisible(), '機材の札に商品の絵が出る');
@@ -88,8 +88,7 @@ await suite('craft-phone-layout', async check => {
     await clean('機材: 見比べ'); await page.locator(t('setup-compare-close')).tap();
     await page.locator(t('opt-hagal_80beat')).tap(); await page.locator(t('opt-lotos_hagal')).waitFor();
     await clean('機材: HMD');
-    await page.locator(t('opt-lotos_hagal')).tap(); await page.locator(t('opt-true')).waitFor();
-    await clean('機材: アルミ'); await page.locator(t('opt-true')).tap();
+    await page.locator(t('opt-lotos_hagal')).tap();
     await page.locator(t('opt-cube_charcoal')).waitFor();
     await clean('機材: 炭'); await page.locator(t('opt-flat_charcoal')).tap();
 
