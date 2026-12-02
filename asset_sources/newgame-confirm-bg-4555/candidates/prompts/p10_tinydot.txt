@@ -1,0 +1,1 @@
+STYLE: very simple low-resolution pixel art (native about 64 pixels wide, scaled up with crisp square pixels), 6-color palette, no dithering, flat. SCENE: one hookah in the upper middle on a plain dark violet background, a 3-pixel-wide curl of white smoke, a tiny orange coal. Lower part: plain dark violet.
