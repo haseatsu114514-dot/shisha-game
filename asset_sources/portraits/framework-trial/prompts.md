@@ -61,5 +61,5 @@ No text, logos, watermark, frame, UI.
 - 経路: OpenAI 画像API（images/edits）、モデル `gpt-image-2.5-sunburst`（`tools/picker_refill_generate.py` の既定）、quality high。
 - プロンプト: 外部 `character-prompt.md` 全文＋上の各ブロック。参照画像は各ブロックの現行立ち絵1枚。
 - 出力: `hajime_fullbody_raw.png`・`minto_fullbody_raw.png`（1024x1536）、`hajime_icon.png`（1024x1024）。いずれも透過RGBA。`preview_sheet.png` は明るい背景に重ねた比較用。
-- 試作扱い。ゲームの立ち絵は差し替えていない（画風・解像度が [立ち絵の規格](../../../docs/portrait_standard.md) と異なる。全身の原画は人物の高さ約1450pxで、規格の1300px以上は満たす）。
+- 試作扱い。ゲームの立ち絵は差し替えていない（画風・解像度が [立ち絵の規格](../../../docs/portrait_standard.md) と異なる。全身の原画は人物の高さ約1500px（帽子・角を含む）で、規格の1300px以上は満たす）。
 - 気づいた点: アイコンは顔の周りに半透明の白いにじみが残る。みんとはウインクと八重歯を指示どおり描いたが、脚が規格の基準絵より長め。
