@@ -4805,7 +4805,7 @@
       "dialogue_id": "ch5_chain_hiyori_bag_2",
       "lines": [
         {"type": "show_cg", "cg_id": "cg_hiyori_after_work"},
-        {"speaker": "", "face": "", "text": "戸を押したひよりさんは、首から社員証を外した。鞄へ落とす音と一緒に、笑い声がこぼれた。"},
+        {"speaker": "", "face": "", "text": "戸を押したひよりは、首から社員証を外した。鞄へ落とす音と一緒に、笑い声がこぼれた。"},
         {"speaker": "hiyori", "face": "smile", "text": "退勤のボタン、今押せた気がする。会社でちゃんと押してきたんだけどね"},
         {"type": "hide_cg"},
         {

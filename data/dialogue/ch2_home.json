@@ -397,15 +397,15 @@
           "face": "sad",
           "text": "……最近、味が少し遠いんです。香りは分かる気がするのに"
         },
-        {"type": "show_cg", "cg_id": "cg_ch2_rio_water"},
-        {"speaker": "", "face": "", "text": "凛想さんが水を差し出した。何味だったか、もう一度聞かれると思っていた。"},
-        {"speaker": "rio", "face": "normal", "text": "ゆっくりでいいよ。そのグラス、置きたくなったら置いて"},
-        {"type": "hide_cg"},
         {
           "speaker": "rio",
           "face": "normal",
           "text": "そう。じゃあ、今日のサンプルはなし"
         },
+        {"type": "show_cg", "cg_id": "cg_ch2_rio_water"},
+        {"speaker": "", "face": "", "text": "凛想さんが水を差し出した。何味だったか、もう一度聞かれると思っていた。"},
+        {"speaker": "rio", "face": "normal", "text": "ゆっくりでいいよ。そのグラス、置きたくなったら置いて"},
+        {"type": "hide_cg"},
         {
           "speaker": "rio",
           "face": "normal",
@@ -6080,6 +6080,7 @@
     },
     {
       "dialogue_id": "cafe_ch2_shiori_walk",
+      "comment": "#4640 第2章、喫茶こはくの帰りに一度だけ。私服の散歩（ch1_minto_private_1・_minto_private_done）を読んだ保存だけ（daily/spot-encounters.js）。名乗りの後なので「栞さん」。はじめは私的な場面と同じくくだけた口調。",
       "lines": [
         {
           "speaker": "",
@@ -6089,12 +6090,12 @@
         {
           "speaker": "minto",
           "face": "ura_normal",
-          "text": "はじめくん、川沿いって今も歩ける？　今日は遠回りしたくて"
+          "text": "はじめくん、川沿いを歩いて帰らない？ 今日は遠回りしたくて"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "歩けますよ。俺も、橋のとこまで一緒にいいですか"
+          "text": "いいよ。橋のとこまで、一緒に行く"
         },
         {
           "speaker": "",
@@ -6109,7 +6110,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "じゃあ、揺らさないようにゆっくりですね"
+          "text": "じゃあ、揺らさないようにゆっくり行こう"
         },
         {
           "speaker": "minto",

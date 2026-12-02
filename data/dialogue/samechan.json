@@ -125,6 +125,7 @@
           "face": "serious",
           "text": "せっかく落ち着ける店にしたいのに、客を入口でつまずかせては、王の名がすたる"
         },
+        {"speaker": "samechan", "face": "normal", "text": "この紙も、明日は低いところに貼り直すのじゃ。子どもの目にも入るようにな"},
         {
           "speaker": "samechan",
           "face": "normal",
@@ -159,7 +160,6 @@
           "type": "set_flag",
           "flag": "_samechan_nickname_known"
         },
-        {"speaker": "samechan", "face": "normal", "text": "この紙、明日はもう少し下に貼るのじゃ。子どもにもサメの口が見えるようにな"},
         {
           "speaker": "hajime",
           "face": "smile",

@@ -1728,6 +1728,7 @@
     },
     {
       "dialogue_id": "ch3_home_call_tsumugi_blue",
+      "comment": "#4640 つむぎからの電話（昼でも夜でも読める）。第2章の窓際の紙（ch2_tsumugi_window_paper）の続きで、絵の進み具合を写真で見せる。消しゴムの角で光らせた耳。味・大会・恋愛の段階に触れない。",
       "lines": [
         {
           "speaker": "",

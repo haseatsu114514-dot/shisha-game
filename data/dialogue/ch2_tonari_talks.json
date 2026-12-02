@@ -254,6 +254,9 @@
           "face": "smile",
           "text": "熱かったです。でも、断れなくて"
         },
+        {"speaker": "sumi", "face": "normal", "text": "東京にも、茶を出す店がある。若いのが、星座がどうとか言って淹れる"},
+        {"speaker": "hajime", "face": "surprise", "text": "星座、ですか"},
+        {"speaker": "sumi", "face": "normal", "text": "知らねえ。客はみんな、それで少し長居する"},
         {
           "speaker": "hajime",
           "face": "normal",
@@ -279,9 +282,6 @@
           "face": "",
           "text": "最後のホースを掛け終える。スミさんは、空いたフックを指で弾いた。"
         },
-        {"speaker": "sumi", "face": "normal", "text": "東京のmukaiには、湯呑みが星座みたいに並ぶ日があるぞ"},
-        {"speaker": "hajime", "face": "normal", "text": "ムカイさんが並べるんですか？"},
-        {"speaker": "sumi", "face": "normal", "text": "いや、あそこの若いのだ。あいつが茶を淹れると、みんな少し長居する"},
         {
           "speaker": "sumi",
           "face": "normal",

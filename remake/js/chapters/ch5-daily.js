@@ -69,17 +69,6 @@ export const CH5_CALL_SPOT = Object.freeze({
   desc: "勝負の日を決める。決めたら、その日の残りは準備にあてて、翌日が勝負になる。",
 });
 
-const NOOR_CALL_SPOT = Object.freeze({
-  id: "ch5_noor_call", kind: "ch5_noor_call", label: "ヌールにテレビ電話", area: "自宅", x: 62, y: 77,
-  theme: "rest", glyph: "☎", preview: "bg_home", desc: "ドバイのヌールと、画面越しに少し過ごす。",
-});
-
-function noorCallDue() {
-  if (!state.lovers?.includes("noor") || currentRegion() !== "home") return null;
-  const scene = state.slot === 0 ? "ch5_noor_dawn_call" : "ch5_noor_evening_call";
-  return state.loverEventsSeen?.includes(scene) ? null : scene;
-}
-
 // 第1章の店そのものは地図に出さない行き先。第1・2章の物語の続きが流れるため。
 //   naru（KEMURIYA）・c_station: 第5章の通いの小会話だけで出す（chapters/ch5-shops.js。#2033 F）
 //   minto（PEPPERMINT）/ shishark（SHISHARK）: ヒロインの店も同じく通いの小会話で出す（恋人でも友人でも自然な会話）
@@ -98,7 +87,7 @@ export function chapterFiveHomeSpots({ tonariDue = false } = {}) {
   const local = [...allSpots().filter(spot => !HIDDEN_SPOTS.includes(spot.id)), ...chapterFiveShops()]
     .map(spot => withChainNotice(spot, spot.id === "tonari" && tonariNew
       || spot.kind === "shop" && showroom && chainStageAt(state, showroom.id)));
-  return [...local, noorCallDue() ? NOOR_CALL_SPOT : null, chapterFiveCallOpen(state) ? CH5_CALL_SPOT : null, chapterFiveTokyoPin(), chapterFiveDubaiPin(),
+  return [...local, chapterFiveCallOpen(state) ? CH5_CALL_SPOT : null, chapterFiveTokyoPin(), chapterFiveDubaiPin(),
     chapterFiveCateringSpot()].filter(Boolean);
 }
 
@@ -166,7 +155,7 @@ export function chapterFiveDailyDefinition(io) {
       : destination && (destination.region || "home") === "home" ? returnCityHome() : true,
     // 東京の屋根裏でも寝る前の家シーシャを選べる（台を持って行く・VOL12。FIN10 の「出さない」を更新）。
     wakeBackground: () => inTokyo() ? tokyoWakeBackground() : inDubai() ? dubaiWakeBackground() : null,
-    spotById: id => [NOOR_CALL_SPOT, CH5_CALL_SPOT, CH5_CITY_SHOP, TO_TOKYO_SPOT, ...TOKYO_SPOTS, TO_DUBAI_SPOT, ...DUBAI_SPOTS, ...cityRegularSpots()].find(spot => spot.id === id) || chapterFiveShopById(id)
+    spotById: id => [CH5_CALL_SPOT, CH5_CITY_SHOP, TO_TOKYO_SPOT, ...TOKYO_SPOTS, TO_DUBAI_SPOT, ...DUBAI_SPOTS, ...cityRegularSpots()].find(spot => spot.id === id) || chapterFiveShopById(id)
       || chapterFiveDubaiLeisureById(id) || (id === CATERING_SPOT_ID ? chapterFiveCateringSpot() : null),
     performSpot: (spot, options) => performChapterFiveSpot(spot, io, options),
     // ムカイさんの LIME で呼ばれたシフト（VOL10）
@@ -310,13 +299,6 @@ async function performChapterFiveSpot(spot, io, options = {}) {
     return { used: false, exerted: false };
   }
   // 古い画面の残りなどから押されても、準備の区切りの前は連絡しない（地図にも出していない）
-  if (spot.id === NOOR_CALL_SPOT.id) {
-    const owner = state, scene = noorCallDue();
-    if (!scene || !await io.readScene(scene) || state !== owner) return { used: false, exerted: false };
-    (owner.loverEventsSeen ||= []).push(scene);
-    save();
-    return { used: true, exerted: false };
-  }
   if (spot.id === CH5_CALL_SPOT.id) return chapterFiveCallOpen(state) ? contactDoctor(io) : { used: false, exerted: false };
   return null;
 }

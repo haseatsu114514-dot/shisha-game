@@ -138,15 +138,15 @@
         { "speaker": "", "face": "", "text": "SHISHARKのカウンター。サメちゃんが、映画のチラシを並べていた。" },
         { "speaker": "samechan", "face": "excited", "text": "来週、路地裏シネマでサメ映画の二本立てなのじゃ！" },
         { "speaker": "hajime", "face": "normal", "text": "二本とも、サメですか" },
-        {"speaker": "samechan", "face": "normal", "text": "試写で一番笑ったのは、最後にちっこい背びれが横切るところじゃ"},
-        {"type": "show_cg", "cg_id": "cg_ch5_samechan_credits"},
-        {"speaker": "", "face": "", "text": "暗い客席の一番後ろで、流れる名前を目で追っていたという。"},
-        {"speaker": "samechan", "face": "smile", "text": "灯りがつくまで待ったわしだけが見たのじゃぞ。お主も席を立つでないぞ"},
-        {"type": "hide_cg"},
         { "speaker": "samechan", "face": "smile", "text": "当然じゃ。一本目で泣いて、二本目で笑うのが通の見方よ" },
         { "speaker": "hajime", "face": "normal", "text": "二本目は、どんなサメなんですか。笑う方だと聞きましたけど" },
         { "speaker": "samechan", "face": "excited", "text": "空を飛ぶのじゃ。理屈は考えてはならぬ、心で観るものよ" },
-        { "speaker": "samechan", "face": "ventriloquism", "text": "側近は、一本目で寝るのである", "voice": "korochan" }
+        { "speaker": "samechan", "face": "ventriloquism", "text": "側近は、一本目で寝るのである", "voice": "korochan" },
+        {"speaker": "samechan", "face": "normal", "text": "それと、名前が流れ終わるまで、席を立つでないぞ"},
+        {"type": "show_cg", "cg_id": "cg_ch5_samechan_credits"},
+        {"speaker": "", "face": "", "text": "前に観た時、サメちゃんは暗い客席の一番後ろで、流れる名前を最後まで目で追っていたという。"},
+        {"speaker": "samechan", "face": "smile", "text": "灯りがつく前に、ちっこい背びれが一本だけ横切るのじゃ。待った者だけが見られる"},
+        {"type": "hide_cg"}
       ]
     },
     {
@@ -205,9 +205,8 @@
       "metadata": { "private_scene": true },
       "lines": [
         { "speaker": "", "face": "", "text": "MELTY PUFFのカウンターの向こうで、あげはが小さく手招きした。" },
-        {"speaker": "ageha", "face": "normal", "text": "昨日はシール、台紙から片手で剥がせたんよ。今日は端っこが全っ然つまめん"},
-        {"speaker": "hajime", "face": "normal", "text": "俺が剥がす？"},
-        {"speaker": "ageha", "face": "smile", "text": "端だけ起こして。貼るとこまで取ったら、うちの楽しみがないじゃん"},
+        {"speaker": "ageha", "face": "normal", "text": "昨日はシール、片手でぺりって剥がせたんだけどさ"},
+        {"speaker": "ageha", "face": "normal", "text": "今日は、端っこがぜんぜんつまめないの"},
         { "speaker": "ageha", "face": "normal", "text": "ハジメっち、ちょい、こっち……内側" },
         { "speaker": "hajime", "face": "surprise", "text": "内側って、カウンターの？" },
         { "speaker": "ageha", "face": "normal", "text": "今日、震える日。フォイルだけ、張ってほしいの。そこから先は、うちがやる" },

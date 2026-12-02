@@ -523,6 +523,7 @@
     },
     {
       "dialogue_id": "ch1_ageha_return_bag",
+      "comment": "#4640 第1章、出会い（ch1_ageha_encounter）の後、DAY6以降のシフト帰りに一度だけ（daily/tonari.js の afterShiftErrand）。初対面で紙袋をこぼしたのを拾ってもらったお返し。まだ名乗っていないので、地の文は「彼女」。",
       "lines": [
         {
           "speaker": "",
@@ -532,17 +533,17 @@
         {
           "speaker": "ageha",
           "face": "smile",
-          "text": "あ、こないだの紙袋の人！　今日はちゃんと底持ってる？"
+          "text": "あ、こないだの紙袋の人！ 今日は落としてない？"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "はい。そっちは……底、抜けかけてません？"
+          "text": "大丈夫です。そっちこそ……袋の底、抜けかけてません？"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "袋の継ぎ目から、白いクマの片足が出ていた。俺が支えると、あげはは袋の下に腕を回した。"
+          "text": "袋の継ぎ目から、白いクマの片足が出ていた。俺が下から支えると、彼女も袋の底に腕を回した。"
         },
         {
           "speaker": "ageha",

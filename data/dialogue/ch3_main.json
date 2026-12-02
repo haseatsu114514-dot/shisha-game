@@ -2482,12 +2482,12 @@
     {
       "dialogue_id": "ch3_home_customer",
       "lines": [
-        {"type": "condition", "condition_type": "met", "char_id": "hiyori", "next_true": "hiyori_door", "next_false": ""},
         {
           "speaker": "",
           "face": "",
           "text": "帰郷した夜。閉店の少し前、カウンターに酸っぱい顔の客が座った。"
         },
+        {"type": "condition", "condition_type": "flag", "flag": "_hiyori_cracks_done", "next_true": "hiyori_door", "next_false": ""},
         {
           "type": "condition",
           "condition_type": "flag",
@@ -2563,8 +2563,9 @@
       ],
       "branches": {
         "hiyori_door": [
-        {"speaker": "", "face": "", "text": "帰ってきたtonariの入口で、ひよりさんが開きかけたドアを肩で押さえてくれた。"},
-        {"speaker": "hiyori", "face": "smile", "text": "おかえり！　先にそれ置いちゃいな。お土産話は手が空いてからね"}
+        {"speaker": "", "face": "", "text": "入れ違いに、仕事帰りのひよりさんが、扉から顔だけのぞかせた。"},
+        {"speaker": "hiyori", "face": "smile", "text": "おかえり！ 今日は顔見に来ただけ。お土産話は、手が空いてからね"},
+        {"speaker": "", "face": "", "text": "手を振る背中を見送って、カウンターの客に向き直った。"}
         ],
         "title_customer": [
           {
