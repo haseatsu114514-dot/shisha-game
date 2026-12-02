@@ -37,7 +37,7 @@ async function scene(page, ids, style, face = 'normal') {
   return tag;
 }
 async function inspect(page, label, tag) {
-  const rows = await page.locator('.vn-portraits img').evaluateAll(imgs => imgs.map(im => {
+  const rows = await page.locator('.vn-portraits img').evaluateAll(async imgs => { const {portraitInfo}=await import('./js/core/data.js'); return imgs.map(im => {
     const stage=document.querySelector('#stage').getBoundingClientRect(), r=im.getBoundingClientRect();
     const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;
     const ctx=c.getContext('2d');ctx.drawImage(im,0,0);const a=ctx.getImageData(0,0,c.width,c.height).data;
@@ -55,12 +55,14 @@ async function inspect(page, label, tag) {
       top:(r.top-stage.top+top*r.height/c.height)*k,
       headLeft:(r.left-stage.left+left*r.width/c.width)*k,
       headRight:(r.left-stage.left+right*r.width/c.width)*k,
-      frame:im.style.cssText};
-  }));
+      frame:im.style.cssText,
+      // 頭の上へ出る小物（ひよりの斧・manifest の topOverhang）は画面の上で切れてよい（2026-12-02 オーナー）。その分だけ上端の許容を広げる
+      propAllowance:(portraitInfo(im.dataset.speaker,im.dataset.face||'normal')?.topOverhang||0)*r.height*k};
+  }); });
   for(const row of rows){
     if(rows.length===1 && row.speaker==='ageha' && row.src.includes('character_variants/new/')) assert.ok(Math.abs(row.headCenter-640)<=1,`${tag}: Ageha upper silhouette must be centered ${JSON.stringify(row)}`);
     assert.ok(row.opaque>0,`${tag}: no visible raster pixels ${JSON.stringify(row)}`);
-    assert.ok(row.top>=-.5,`${tag}: clipped upper silhouette ${JSON.stringify(row)}`);
+    assert.ok(row.top>=-.5-row.propAllowance,`${tag}: clipped upper silhouette ${JSON.stringify(row)}`);
     assert.ok(row.headLeft>=-.5 && row.headRight<=1280.5,`${tag}: horizontally clipped upper silhouette ${JSON.stringify(row)}`);
   }
   if(rows.length===2){const sorted=[...rows].sort((a,b)=>a.headLeft-b.headLeft);
