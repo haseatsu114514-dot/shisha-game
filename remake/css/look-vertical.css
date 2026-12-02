@@ -602,10 +602,10 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-cv-band { position: absolute; z-index: 2; left: -8%; right: -8%; top: calc(var(--band-top) - var(--band-ruby-room)); height: calc(var(--band-h) + var(--band-ruby-room)); display: flex; align-items: center; padding-block-start: calc(var(--band-ruby-room) * 0.3); padding-left: calc(8% + 1.9 * var(--u)); background: #f6f3e9; box-shadow: 0 calc(1.2 * var(--u)) calc(2.4 * var(--u)) #0009; transform: rotate(-5deg); transform-origin: center var(--band-pivot-y, 50%); animation: vt-cv-wipe 0.4s var(--ease-out) 0.22s both; }
 .vt-cv-accent { position: absolute; left: 0; right: 0; bottom: calc(-1.3 * var(--u)); height: calc(0.8 * var(--u)); background: var(--ci); }
 .vt-cv-name { font-family: var(--gothic); font-size: var(--nsz); font-weight: 900; line-height: 1.05; letter-spacing: -0.05em; white-space: nowrap; color: #090e15; transform: skewX(-10deg) scaleX(0.92); transform-origin: left center; animation: vt-cv-stamp 0.45s var(--ease-out) 0.46s both; }
-.vt-cv-name ruby { ruby-position: over; } .vt-cv-name rt { font-size: 0.27em; font-weight: 700; letter-spacing: 0.04em; color: #2a2e36; }
-.vt-cv-name rt > span { position: relative; top: 0.42em; }
+.vt-cv-name ruby { ruby-position: over; ruby-align: center; } .vt-cv-name rt { font-size: 0.27em; font-weight: 700; letter-spacing: 0.04em; color: #2a2e36; }
+.vt-cv-name rt > span { position: relative; top: 0.18em; }
 .vt-cv:has(.vt-cv-name-stack) { --band-h: calc(var(--nsz) * 1.52 + 1.8 * var(--u)); }
-.vt-cv-name-stack { display: grid; justify-items: center; }
+.vt-cv-name-stack { display: grid; justify-items: center; row-gap: calc(.35 * var(--u)); }
 .vt-cv-name-stack .vt-cv-name { transform-origin: center; }
 .vt-cv-name-stack small { font: 700 calc(var(--nsz) * .28)/1.2 var(--gothic); color: #090e15; }
 .vt-cv-gap { display: inline-block; width: 0.3em; }
