@@ -485,6 +485,12 @@
       "run": ["node --experimental-vm-modules remake/test/corrupt_save_migrate.mjs"]
     },
     {
+      "id": "chapter-save-recovery",
+      "title": "Chapter 2-5 save checks, chapter-start recovery, save failure/conflict handling and legacy save recovery (#4613)",
+      "kind": "quick",
+      "run": ["node --experimental-vm-modules remake/test/chapter_save_recovery.mjs"]
+    },
+    {
       "id": "save-id-rename-migrate",
       "title": "Legacy character IDs in old saves migrate to the renamed IDs (IDREN01)",
       "kind": "quick",
@@ -4861,6 +4867,15 @@
       "timeout": 5,
       "paths": ["remake/js/page-boot.js", "remake/sw.js", "remake/desert-ride.html", "remake/camel-race.html", "remake/axe-throw.html", "remake/ichidai.html", "remake/trpg-preview.html", "remake/trpg-campaign-preview.html", "remake/tools/stamp_deploy.py", "remake/test/browser/page_boot.mjs"],
       "run": ["node remake/test/browser/page_boot.mjs"]
+    },
+    {
+      "id": "pwa-network-regression",
+      "title": "Service Worker freshness and routes on a standalone server: registration, no-store freshness, versioned build caching, dialogue loader and failed image visit (#4613)",
+      "kind": "browser",
+      "weight": 1,
+      "timeout": 5,
+      "paths": ["remake/sw.js", "remake/js/core/chapter-data.js", "remake/js/core/state.js", "remake/js/core/data.js", "remake/js/core/ui.js", "remake/js/chapters/ch2-preparation.js", "data/dialogue/ch2_preparation.json", "assets/backgrounds/bg_ch2_rei_entry.webp", "remake/test/browser/pwa_network_regression.mjs"],
+      "run": ["node remake/test/browser/pwa_network_regression.mjs"]
     },
     {
       "id": "recent-intros",
