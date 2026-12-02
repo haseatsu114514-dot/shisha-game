@@ -18,7 +18,7 @@ const WATER_HELP = "注ぐ・こぼすは長押し。長くこぼすほどボト
 
 // 入力と波はこの画面だけの寿命。確定時に返すのは実qだけ。
 // 開始時は空（0）。途中再開はcs.waterの実量をそのまま渡すので保たれる。
-export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal, onLevel } = {}) {
+export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal, onLevel, coached = false } = {}) {
   let q = waterQuantity(quantity), direction = null, input = null, last = null;
   let held = 0, spilled = 0;
   let elapsed = 0, clockStart = null;
@@ -51,8 +51,10 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
   const pour = el("button.btn", { type: "button", text: "注ぐ（長押し）", dataset: { test: "water-pour" } });
   const drain = el("button.btn", { type: "button", text: "こぼす（長押し）", dataset: { test: "water-drain" } });
   const confirm = el("button.btn.primary", { type: "button", text: "この水量で進む", dataset: { test: "water-confirm" } });
+  const coach = coached ? el("div.water-coach", { role: "status", dataset: { test: "water-coach" },
+    text: "「注ぐ」を長押しだ。線のあたりで離してみろ" }) : null;
   const root = el("section.craft-water", { dataset: { test: "water-step" } }, [
-    el("div.craft-water-display", [meter, el("div.craft-water-reading", [status, spill, el("p", { text: "外の帯が目安。内側の細い帯が理想" })])]),
+    el("div.craft-water-display", [meter, el("div.craft-water-reading", [status, spill, coach || el("p", { text: "外の帯が目安。内側の細い帯が理想" })])]),
     el("p.craft-water-help", { text: WATER_HELP }),
     el("div.craft-water-actions", [pour, drain, confirm]),
   ]);
@@ -98,6 +100,10 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
         : { low: "水が少ない", ideal: "目安の範囲", precise: "理想の水位", high: "水が多い" }[zone];
       root.dataset.zone = zone;
       meter.setAttribute("aria-valuetext", status.textContent);
+      if (coach && direction && drawnZone !== zone) coach.textContent = {
+        low: "もう少しだ。細い線を見てみろ", ideal: "線が近いぞ。そろそろだ",
+        precise: "そこだ。今、離してみろ", high: "行き過ぎたな。「こぼす」で戻せるぞ",
+      }[zone];
       drawnZone = zone;
     }
     const flow = direction || "stopped";
@@ -123,6 +129,12 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
     if (direction) {
       advance(performance.now());
       velocity += direction === "pour" ? 12 : -9;
+      if (coach) coach.textContent = {
+        low: "もう少し注いでみろ。細い線までだ",
+        ideal: "目安に入ったぞ。細い帯に寄せてもいい",
+        precise: "そこだ。いい水位だな。「決定」で進もう",
+        high: "少し多いな。「こぼす」を短く押してみろ",
+      }[waterZone(q)];
     }
     direction = null; input = null; last = null; held = 0;
     render();
@@ -257,7 +269,8 @@ export async function stepWater(cs) {
   const panel = stepPanel("setup", "水入れ", cs.mode === "tutorial"
     ? "スミ「細い線に合わせて、一度で止めろ。水位だけじゃなく、手際も見られてるぞ」"
     : "長押しで注ぐ・こぼす。水量を決めてから配合へ進む", { brief: STEP_BRIEFS.water, lessonStep: "water" });
-  if (cs.mode === "tutorial" && !await explainTutorialStep(cs, "water", "setup")) return;
+  const coached = cs.mode === "tutorial" && cs.onboarding === true;
+  if (cs.mode === "tutorial" && !coached && !await explainTutorialStep(cs, "water", "setup")) return;
   // DBG「自動で成功」は目安の真ん中で確定する（#3938。空のまま確定して「水なし」になっていた）。
   // 「自動で失敗」・手動は今の水量のまま（開始時は空）。
   const quantity = craftTest.auto === "good" ? WATER.neutral : cs.water;
@@ -270,7 +283,7 @@ export async function stepWater(cs) {
     cs.waterRankPreview = reading;
     refreshBench();
   };
-  view = mountWater(panel, { quantity, isCurrent: () => state === ownerState && !!benchRoot(cs), onLevel(q, spilled) {
+  view = mountWater(panel, { quantity, coached, isCurrent: () => state === ownerState && !!benchRoot(cs), onLevel(q, spilled) {
     if (level === null && q === waterQuantity(quantity ?? 0) && !spilled) return; // mountWater と同じく未設定は空から
     level = q;
     preview();

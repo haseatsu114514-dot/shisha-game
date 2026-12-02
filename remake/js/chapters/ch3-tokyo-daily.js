@@ -202,6 +202,7 @@ export function chapterThreeTokyoDefinition(io) {
         regionId: TOKYO,
         regions: [{ id: TOKYO, label: "東京", background: () => bgUrl(`bg_tokyo_map_${timeOfDay()}`), spots: chapterThreeTokyoSpots }],
         onRegionChange: () => {},
+        visitReminder: tokyoSocial?.tokyoVisitReminder(),
         notice: firstFreeNight ? "今夜は、地図から好きな行き先を選べる。" : "",
         onShown: firstFreeNight ? () => {
           if (state !== owner) return;
@@ -240,10 +241,11 @@ let tokyoSocial = null;
 function tokyoContactsShortcut() {
   const offers = Object.values(state.tokyoVisits?.offers || {}).filter(offer => !offer.held).length;
   const unread = pendingLoverLime({ senders: state.lovers || [] }).length;
+  const reminder = tokyoSocial?.tokyoVisitReminder();
   return {
     id: "tokyo_contacts", label: "地元との連絡", icon: "☎",
-    sub: offers ? "東京へ来る相談が届いている" : unread ? "恋人から新しいLIME" : "デートの相談・地元の知り合いと話す",
-    tag: offers ? "相談" : null, attention: offers > 0 || unread > 0,
+    sub: reminder || (offers ? "東京へ来る相談が届いている" : unread ? "恋人から新しいLIME" : "デートの相談・地元の知り合いと話す"),
+    tag: reminder || offers ? "相談" : null, attention: !!reminder || offers > 0 || unread > 0,
     run: async () => {
       const social = await import("./ch3-social.js");
       await keepDailyHud(() => social.openTokyoLime({}));

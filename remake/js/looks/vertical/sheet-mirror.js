@@ -69,7 +69,7 @@ function describe(src) {
   if (tag === "img") return { kind: "img" };
   if (tag === "textarea") return { kind: "area" };
   if (tag === "input") return src.type === "range" ? { kind: "range" } : src.type === "checkbox" ? { kind: "check" } : null;
-  if (tag === "select") return { kind: "select" };
+  if (tag === "select") return { kind: src.closest(".lime-actions") ? "dropdown" : "select" };
   if (src.getAttribute("role") === "img") return { kind: "pips" };
   if (src.matches(INTERACTIVE)) return { kind: "btn", flow: flowOf(cs) };
   if (/^h[1-6]$/.test(tag)) return { kind: "h", level: Number(tag[1]) };
@@ -121,6 +121,7 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {} } = {}) {
   }
   function classes(src, spec) {
     const own = [`rs-${spec.kind}`];
+    if (spec.kind === "dropdown") own.push("rs-btn");
     if (spec.flow) own.push(`rs-${spec.flow}`);
     if (spec.inline) own.push("rs-inline");
     if (spec.level) own.push(`rs-h${Math.min(spec.level, 4)}`);
@@ -142,6 +143,8 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {} } = {}) {
       case "range": return el("input", { type: "range", oninput: (event) => relayValue(src, event.target.value) });
       case "check": return el("button", { type: "button", role: "switch", onclick: (event) => { event.stopPropagation(); relayClick(src); } });
       case "select": return el("div", { role: "radiogroup" });
+      case "dropdown": return el("select", { onchange: event => relayValue(src, event.target.value) },
+        [...src.options].map(option => option.cloneNode(true)));
       case "area": return el("textarea", { oninput: (event) => relayText(src, event.target.value) });
       case "crop": return el("span", {}, [el("img", { alt: "", draggable: "false", decoding: "async" })]);
       case "img": return el("img", { alt: "", draggable: "false", decoding: "async" });
@@ -206,6 +209,12 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {} } = {}) {
         const label = src.closest("label")?.querySelector("span")?.textContent || src.getAttribute("aria-label") || "";
         setAttr(node, "aria-label", label);
         setChildren(node, [labelNode(node, src.checked ? "ON" : "OFF")]);
+        return;
+      }
+      case "dropdown": {
+        setAttr(node, "aria-label", src.getAttribute("aria-label"));
+        setAttr(node, "disabled", src.disabled);
+        node.value = src.value;
         return;
       }
       case "select": {

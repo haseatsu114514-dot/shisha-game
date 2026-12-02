@@ -547,7 +547,7 @@ export function deliverLimeMessage(m) {
  * 戻り値の文字列は、返事の後にトークの中へ小さく出す（「約束した：…」など）。
  */
 const LIME_REPLY_ACTIONS = new Map();
-export const registerLimeReplyAction = (name, run) => LIME_REPLY_ACTIONS.set(name, run);
+export const registerLimeReplyAction = (name, run, followup = null) => LIME_REPLY_ACTIONS.set(name, { run, followup });
 
 /** 受信時だけ素材を選別し、DBや過去の受信箱を変更しない。dayは章をまたぐ通算日。 */
 function receiveItem(m) {
@@ -1274,6 +1274,12 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null } = {
     }
     const r = await ui.choose(m.replies);
     if (!r || !alive() || state !== session || item.done) return;
+    const action = LIME_REPLY_ACTIONS.get(r.action);
+    let detail = null;
+    if (action?.followup) {
+      detail = await ui.choose(action.followup.options, action.followup.hint);
+      if (!detail || !alive() || state !== session || item.done) return;
+    }
     // 雑談は選んだ返事に応じて1〜2点。0点・約束などの返事・恋人の絆は従来どおり。
     const points = Number.isFinite(r.affinity) ? Math.max(0, Math.min(2, r.affinity)) : 1;
     if (points > 0 && isLover(m.sender)) {
@@ -1289,7 +1295,7 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null } = {
     item.replyState = "replied";
     item.log.push({ me: true, text: r.text });
     // 返事で決まること（約束など）は、返事を確定した時に一度だけ。
-    const actionNote = r.action ? LIME_REPLY_ACTIONS.get(r.action)?.(item, r) || null : null;
+    const actionNote = action?.run(item, r, detail) || null;
     if (actionNote) item.log.push({ note: actionNote });
     const responseMedia = replyMedia(item, r.response_media);
     if (responseMedia) item.log.push({ me: false, ...responseMedia });
@@ -1495,13 +1501,21 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
     if (contactView) {
       drawHistory(items.filter(item => item.msg?.tokyoVisit), ui);
       ui.note(contactView.summary(id));
-      ui.actions.replaceChildren(...contactView.actions(id).map(action => el("button.lime-reply", {
-        text: action.label, dataset: { test: `lime-travel-${action.id}` }, onclick: () => {
-          if (!active() || !contactView.contacts().includes(id)) return;
-          contactView.onAction(id, action.id);
-          showThread(id);
-        },
-      })), backButton);
+      const selectAction = actionId => {
+        if (!active() || !contactView.contacts().includes(id)) return;
+        contactView.onAction(id, actionId);
+        showThread(id);
+      };
+      const controls = contactView.actions(id).map(action => {
+        const dataset = { test: `lime-travel-${action.id}` };
+        if (action.options) return el("select.lime-reply", { "aria-label": action.label, dataset,
+          onchange: event => selectAction(event.target.value) }, [
+          el("option", { text: action.label, value: "", disabled: true, selected: true }),
+          ...action.options.map(option => el("option", { text: option.label, value: option.id })),
+        ]);
+        return el("button.lime-reply", { text: action.label, dataset, onclick: () => selectAction(action.id) });
+      });
+      ui.actions.replaceChildren(...controls, backButton);
       return;
     }
     const status = !item && storyThreadStatus(sender, state);

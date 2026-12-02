@@ -277,7 +277,7 @@ const singleMix = { mint: 12 };
 const single = home.applyHomeShisha(singleMix, rig.homeRig());
 assert.equal(single.taste, "great");
 assert.equal(state.flavorStock.mint, 38);
-assert.equal(single.found, null, "単体を架空レシピとして登録しない");
+assert.deepEqual(state.recipes, {}, "単体を架空レシピとして登録しない");
 assert.deepEqual(single.mix, { mint: 12 }, "感想には今回使った葉を渡す（SAVE項目は増やさない）");
 assert.notEqual(single.mix, singleMix, "結果は選択画面のmixの参照を持ち続けない");
 assert(!home.homeShishaDialogue(single, rig.homeRig()).lines.some(l => /イマイチ|もう一歩/.test(l.text)));
@@ -285,7 +285,7 @@ assert.equal(home.tasteOf({ recipe: lemonade, score: 100 }), "great");
 assert.equal(home.tasteOf({ recipe: null, score: 88 }), "fine");
 assert.equal(home.tasteOf({ recipe: null, score: 68 }), "meh");
 
-// 一服: 葉12g・体力24（根性で軽減）・行動枠不変・レシピ帳へ。熟練度のみ、能力成長なし
+// 一服: 葉12g・体力24（根性で軽減）・行動枠不変・レシピ帳への追加なし。熟練度のみ、能力成長なし
 state = newGame();
 state.stats = { technique: 20, sense: 12, guts: 30, charm: 14, insight: 25 };
 state.statXp = Object.fromEntries(STAT_KEYS.map((k) => [k, 0]));
@@ -300,8 +300,9 @@ assert.equal(state.stamina, 57);
 assert.equal(state.slot, slotBefore, "行動の枠は使わない");
 assert.equal(r1.taste, "great");
 assert.equal(r1.info.golden, "hit");
-assert.equal(r1.found?.id, "ice_lemonade");
-assert(state.recipes.ice_lemonade?.home);
+assert.equal(r1.info.recipe.id, "ice_lemonade");
+assert.deepEqual(state.recipes, {}, "氷レモネードを作ってもレシピを解放しない");
+assert.equal(state.flags._tried_mix_notes, undefined, "聞いていない配合はメモにも追加しない");
 assert.deepEqual({stats:state.stats,xp:state.statXp},statsBefore,"レシピ発見を含め、家ではステータスは育たない");
 assert.deepEqual(state.flavorMastery,{lemon:4.5,mint:1.5});
 assert.equal(home.homeShishaOffer(), null, "同じ日に二度は聞かない");

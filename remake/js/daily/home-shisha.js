@@ -15,6 +15,7 @@ import { modal, toast } from "../core/ui.js";
 import { emit } from "../core/bus.js";
 import { play, vnTest } from "../vn/engine.js";
 import { flavorStock, addFlavorStock, ownedFlavorIds } from "./shop.js";
+import { markNotedMixTried } from "./cafe-ideas.js";
 import { evaluateMix, goldenLabel } from "../craft/steps.js";
 import { mixPercents } from "../craft/mix-ratio.js";
 import { homeRig, homeRigXp } from "./home-rig.js";
@@ -68,7 +69,7 @@ export function homeShishaOffer(s = state, { eve = false } = {}) {
   return rig;
 }
 
-/** 一服の結果を反映する（葉を減らす・体力・レシピ帳）。呼び出し側は同じ同期処理で成長も付与してから保存する */
+/** 一服の結果を反映する（葉を減らす・体力・聞いた配合の記録）。呼び出し側は同じ同期処理で成長も付与してから保存する */
 export function applyHomeShisha(mix, rig, s = state) {
   const entries = Object.entries(mix || {});
   if (s.flags._home_shisha_day === dayKey(s) || entries.some(([id, g]) => !DB.flavorById[id] || !Number.isFinite(g) || g <= 0 || flavorStock(id) < g)
@@ -83,10 +84,8 @@ export function applyHomeShisha(mix, rig, s = state) {
   }
   const info = evaluateMix({ mode: "home", mix, equip: { bowl: s.equip?.bowl || "silicone_bowl" } });
   const taste = tasteOf(info);
-  // 自分で組んで当てたレシピはレシピ帳へ。発見によるセンス加算も行わない。
-  const found = info.recipe && !s.recipes?.[info.recipe.id] ? info.recipe : null;
-  if (found) (s.recipes ||= {})[found.id] = { day: s.day, home: true };
-  return { info, taste, found, masteryGains, mix: { ...mix } };
+  markNotedMixTried(s, info.recipe);
+  return { info, taste, masteryGains, mix: { ...mix } };
 }
 
 // ---------------------------------------------------------------- 画面
@@ -331,8 +330,7 @@ export async function runHomeShisha({ eve = false } = {}) {
   // 消費・実施済み印・成長を、会話や再読み込みを挟む前に一括で保存する。
   if (!result) return false;
   save();
-  if (result.found) toast(`📖 レシピ帳に書き加えた「${result.found.name}」`, { kind: "good", se: "page" });
-  if (result.info.golden === "hit") toast(`✨ 黄金比！ ${result.info.recipe.name}は ${goldenLabel(result.info.recipe)}`, { kind: "good", se: "twinkle" });
+  if (result.info.golden === "hit") toast(`✨ 黄金比！ ${goldenLabel(result.info.recipe)}`, { kind: "good", se: "twinkle" });
   await play(homeShishaDialogue(result, rig, Math.random, { distant: tasteDistant() }));
   if (state !== owner) return true;
   notifyMastery(result.masteryGains, result.mix);

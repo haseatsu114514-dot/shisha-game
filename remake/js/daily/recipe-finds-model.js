@@ -1,8 +1,10 @@
 // 第3章以降の「新しい一台を発見する」連鎖（#2020 G・2026-11-11 オーナー「推奨で全部進めて」）の判定。DOM を持たない。
-// ヒントを聞く→自分で試す→名前のある発見になる→相手に返す:
+import { triedNotedMix } from "./cafe-ideas.js";
+
+// ヒントを聞く→自分で試す→相手に返す:
 //   - ヒント: 章の行き先で一服を終えた後、その店の人が配合を短く教える（台本の type:"note" でメモ。第1章のヒントと同じ印）
-//   - 試す・発見: 自分の葉で作り、配合が data/recipes.json と一致するとレシピ帳に載る（今までの仕組みのまま）
-//   - 返す: レシピ帳に載った後、同じ人の店で一服を終えると、名前を付けた一台を返す会話を一度だけ読む
+//   - 試す: 聞いた配合を作ったことを、そのメモに記録する
+//   - 返す: 試した後に、同じ人の店で一服を終えると、名前を付けた一台を返す会話を一度だけ読む
 // 定義は data/recipes.json の find（person・chapters・at・hint_at・heart）。再生は daily/recipe-finds.js。
 // 周回（NG+）: レシピ帳は持ち越すが、メモ（_note_*）と返した印は持ち越さない（core/carry.js）。
 // 前の周回で載せた配合は、ヒントを聞いた次の来店で返せる。
@@ -27,14 +29,14 @@ const hintSpots = find => Array.isArray(find.hint_at) ? find.hint_at : returnSpo
 /**
  * この行き先で一服を終えた後に読む一本。{ kind: "return" | "hint", recipe, sceneId } か null。保存は変えない。
  * 返す方を先に見る（一回の来店で一本だけ）。heartOf(人物ID) はその人の好感度の段（core/stats.js の affinityLevel）。
- * - 返す: その章で返せる店・ヒントを聞いた・レシピ帳に載っている・まだ返していない
+ * - 返す: その章で返せる店・ヒントを聞いた・配合を試した・まだ返していない
  * - ヒント: その章でヒントを聞ける店・その人と会っている・好感度が足りる・まだ聞いていない
  */
 export function recipeFindAt(value, spotId, recipes, heartOf = () => 0) {
   if (!value?.flags || typeof spotId !== "string" || !spotId) return null;
   const chain = findRecipes(recipes).filter(recipe => inChapter(recipe.find, value));
   const back = chain.find(recipe => returnSpots(recipe.find).includes(spotId)
-    && !!value.flags[hintFlag(recipe)] && !!value.recipes?.[recipe.id] && !value.flags[returnFlag(recipe)]);
+    && !!value.flags[hintFlag(recipe)] && triedNotedMix(value, recipe) && !value.flags[returnFlag(recipe)]);
   if (back) return { kind: "return", recipe: back, sceneId: returnSceneId(back) };
   const hint = chain.find(recipe => hintSpots(recipe.find).includes(spotId)
     && !!value.met?.[recipe.find.person] && !value.flags[hintFlag(recipe)]

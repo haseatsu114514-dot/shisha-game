@@ -46,7 +46,7 @@ function windowAvailable(value, window) {
 }
 
 /** 合流とデートは別の一行動。通常訪問は滞在期間全体が同時一人まで。 */
-export function proposeTokyoVisit(value, definitions, id) {
+export function proposeTokyoVisit(value, definitions, id, consultDay = value.day) {
   const character = definitions.characters[id];
   if (playerRegion(value) !== "tokyo" || !value.flags?._ch3_intro || value.phase === "tournament"
     || value.flags._ch3_aftermath || !visitContacts(value, definitions).includes(id)
@@ -55,7 +55,7 @@ export function proposeTokyoVisit(value, definitions, id) {
   if (visits.plans.some(plan => plan.characterId === id && plan.status !== "returned")) return null;
   const windows = tokyoFreeTimes(value).map(window => tokyoTime(value, window)).filter(window => windowAvailable(value, window));
   for (const meetup of windows) {
-    if (meetup.day < value.day + definitions.leadDays) continue;
+    if (meetup.day < consultDay + definitions.leadDays) continue;
     const returnDay = meetup.day + definitions.stayDays;
     if (visits.plans.some(plan => plan.status !== "returned"
       && meetup.day < plan.returnDay && plan.arrivalDay < returnDay)) continue;
@@ -70,6 +70,24 @@ export function proposeTokyoVisit(value, definitions, id) {
   return null;
 }
 
+/** 実際に相談できる日ごとに同じ旅程を計算し、各散歩日の最初の相談日を返す。予約や時間は進めない。 */
+export function tokyoVisitDates(value, definitions, id) {
+  if (!definitions || !value.flags?._ch3_intro || !visitContacts(value, definitions).includes(id)) return [];
+  const lastDay = tokyoTime(value, tokyoFreeTimes(value).at(-1)).day;
+  const dates = new Map();
+  for (let day = value.day; day <= lastDay - definitions.leadDays; day++) {
+    const trip = proposeTokyoVisit(value, definitions, id, day);
+    if (trip && !dates.has(trip.date.id)) dates.set(trip.date.id, { date: trip.date, consultDay: day });
+  }
+  return [...dates.values()];
+}
+
+export function markTokyoVisitDate(value, definitions, id, dateId) {
+  if (!tokyoVisitDates(value, definitions, id).some(option => option.date.id === dateId)) return false;
+  tokyoVisitState(value).wish = { characterId: id, dateId };
+  return true;
+}
+
 /** 承諾直前にも再計算。古い提案・二重クリックで予約を上書きしない。 */
 export function bookTokyoVisit(value, definitions, proposal) {
   const current = proposal && proposeTokyoVisit(value, definitions, proposal.characterId);
@@ -78,6 +96,7 @@ export function bookTokyoVisit(value, definitions, proposal) {
   visits.plans.push({ ...structuredClone(current), id: `tokyo.${current.characterId}.${current.arrivalDay}`,
     status: "booked", met: false, dateDone: false });
   delete visits.offers[proposal.characterId];
+  if (visits.wish?.characterId === proposal.characterId) delete visits.wish;
   return true;
 }
 

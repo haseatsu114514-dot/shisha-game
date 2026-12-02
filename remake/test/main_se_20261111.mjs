@@ -162,12 +162,12 @@ for (const path of ["remake/js/chapters/ch2-tournament.js", "remake/js/chapters/
   assert.match(await read(path), /if \(final\) \{ SE\.crowd\?\.\(2\.4\); if \(progress\(\)\.result\?\.rank === 1\) SE\.fanfare\?\.\(\); \}\n\s+else SE\.stamp\?\.\(\);/, path);
 }
 assert.match(await read("remake/js/chapters/ch4.js"), /if \(!result\.failure\) \{ SE\.crowd\?\.\(2\.4\); if \(result\.rank === 1\) SE\.fanfare\?\.\(\); \}/);
-// 通知に添える音: レシピ帳・メモはページ、黄金比はきらきら、手に入れたものは入手の音、判子は判の音。
+// 通知に添える音: 会話で取ったメモはページ、黄金比はきらきら、手に入れたものは入手の音、判子は判の音。
 const toastSe = async (path, text, se) => assert((await read(path)).split("\n").some(line => line.includes(text) && line.includes(`se: "${se}"`)), `${path}: ${text} → ${se}`);
-await toastSe("remake/js/craft/steps.js", "レシピ帳に書き加えた", "page");
-await toastSe("remake/js/craft/steps.js", "黄金比！", "twinkle");
-await toastSe("remake/js/daily/home-shisha.js", "レシピ帳に書き加えた", "page");
-await toastSe("remake/js/daily/home-shisha.js", "黄金比！", "twinkle");
+for (const path of ["remake/js/craft/steps.js", "remake/js/daily/home-shisha.js"]) {
+  assert.doesNotMatch(await read(path), /レシピ帳に書き加えた|se: "page"/, `${path}: ミックスでレシピ登録の通知音を鳴らさない`);
+  await toastSe(path, "黄金比！", "twinkle");
+}
 await toastSe("remake/js/daily/spots.js", "試したい配合をメモした", "page");
 await toastSe("remake/js/vn/engine.js", "メモした", "page");
 await toastSe("remake/js/daily/shop.js", "限定フレーバー", "get");
