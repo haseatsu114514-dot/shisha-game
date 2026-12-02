@@ -103,7 +103,8 @@ await suite("save-load", async check => {
       const { day, slot, money } = window.__remake.state;
       return { day, slot, money };
     }), { day: 4, slot: 1, money: 21345 });
-  }, { serviceWorkers: "block", viewport: { width: 390, height: 844 },
+  }, { pageEntry: new URL("?look=vertical", baseURL).href, pageReadySelector: '[data-test="vt-title-new"]',
+    serviceWorkers: "block", viewport: { width: 390, height: 844 },
     ignoreFailedResource: failure => /^404 .*\/js-aaaaaaa\/bundle\/chunk-removed\.js$/.test(failure) });
 
   await check("title-sees-autosave-from-another-tab", async page => {
