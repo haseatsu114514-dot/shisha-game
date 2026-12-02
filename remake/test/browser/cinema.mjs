@@ -247,7 +247,9 @@ await suite("cinema", async check => {
         for (let i = 0; i < index; i++) await page.keyboard.press("ArrowRight");
         await page.locator(`.vn-poster-swipe[data-index="${index}"]`).waitFor({ state: "attached" });
         await page.waitForTimeout(450); // 出た直後の押下は受けない（poster-swipe.js POSTER_PICK_GUARD_MS）
-        await hit(page, "#vn .vn-poster-confirm");
+        // 縦画面では棚が上の絵へ移り、決定は丸ボタン（ポスター棚の検査と同じ）
+        const vertical = await page.evaluate(() => document.documentElement.dataset.look === "vertical");
+        await hit(page, vertical ? t("vt-a") : "#vn .vn-poster-confirm");
         await page.waitForFunction(shot => [...document.querySelectorAll("svg.scene-art g.cinema-screen image")].some(node =>
           (node.getAttribute("href") || node.getAttribute("xlink:href") || "").includes(shot)), shot);
         await page.waitForFunction(() => document.querySelector("#vn .vn-next.show"));

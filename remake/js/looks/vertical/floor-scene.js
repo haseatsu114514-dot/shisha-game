@@ -871,7 +871,10 @@ export class FloorScene {
     const chip = !guest ? "" : table.phase === "order" ? this.wishChip(guest.order, { refill: table.refill })
       : ["care", "tend", "bill"].includes(tap) ? `<span class="fl-need" data-tone="${want[2]}">${icon(want[0])}<b>${want[1]}</b></span>`
       : table.phase === "prep" ? `<span class="fl-need" data-tone="wait">${icon("cook")}<b>${table.make.active ? "仕込み中" : "順番待ち"}</b></span>`
-      : served && table.mix ? `<span class="fl-mixchip">${attrHtml(this.art, table.mix)}<b>${esc(mixName(table.mix))}</b></span>` : "";
+      : served && table.mix && !sight ? `<span class="fl-mixchip icon" role="img" aria-label="${esc(mixName(table.mix))}">${attrHtml(this.art, table.mix)}</span>` : "";
+    // 吸っている一台は、客が何か言っている間は印だけ。様子（くつろいでいます など）の代わりに、下の行へ名前ごと出す（上の行で客の名前と並べると、両方が「…」で切れた）
+    const servedRow = served && table.mix && sight && !need
+      ? `<div class="fl-guest-need"><span class="fl-mixchip">${attrHtml(this.art, table.mix)}<b>${esc(mixName(table.mix))}</b></span></div>` : "";
     const side = total ? `<em>${icon("coins")}${yen(total)}</em>` : "";
     const mood = stage ? `<img class="fl-guest-mood" src="${this.art(MOOD_ART[stage.id])}" alt="${stage.label}">` : ""; // 満足の顔は、客の顔の右下に
     const GO = { order: ["order", "聞く"], care: ["ask", "聞く"], tend: ["add", "整える"], bill: ["bill", "会計"] };
@@ -881,7 +884,7 @@ export class FloorScene {
         // 用件がある席（まだ聞いていない）: 上の行は呼び名だけ、下の行に用件の札（会計は金額も）。右の押す所と並んでも切れないように
         ? `<div class="fl-guest-top"><b class="fl-guest-name">${esc(guest.name)}</b></div><div class="fl-guest-need">${chip}${side}</div>`
         : `<div class="fl-guest-top"><b class="fl-guest-name">${guest ? esc(guest.name) : table.phase === "cool" ? "片付け中" : "空席"}</b>${chip}${side}</div>
-        <p class="fl-quote" data-sight="${sight}"><span class="fl-q"></span></p>`}
+        ${servedRow || `<p class="fl-quote" data-sight="${sight}"><span class="fl-q"></span></p>`}`}
       </div>${go}`;
     const q = who.querySelector(".fl-q");
     if (q) this.fitText(q, lead); // 吹き出しの余白の内側（.fl-q）の幅で測って折る
@@ -1305,7 +1308,10 @@ export class FloorScene {
   repNoteHtml() {
     const guests = Math.min(3, Math.floor(this.repStart / REP_STEP)), rare = this.repStart >= REP_RARE;
     const effect = [guests ? `客足 ＋${guests}` : "", rare ? "レア客が来る" : ""].filter(Boolean).join("・");
-    return `<p class="fl-repnote">${this.kit.icon("star")}<span><b>店の評判 ${this.repStart}</b>${effect ? `<em>${effect}</em>` : ""}<br>◎で＋${REP_GAIN.best}、○で＋${REP_GAIN.good}。積み上がるほど、お客さんが増える</span></p>`;
+    // 増え方は文で書かず、満足の顔の印と数で見せる（◎の顔 ＋2・○の顔 ＋1 → 客足が増える。2026-12-02 オーナー「文字が多すぎになるのは避けたい　アイコンとかでわかりやすく」）
+    const key = `<span class="fl-repkey" aria-label="◎で＋${REP_GAIN.best}、○で＋${REP_GAIN.good}。積み上がるほど、お客さんが増える">`
+      + `<img src="${this.art(MOOD_ART.max)}" alt="">＋${REP_GAIN.best}<img src="${this.art(MOOD_ART.good)}" alt="">＋${REP_GAIN.good}<i>→</i>${this.kit.icon("guest")}＋</span>`;
+    return `<p class="fl-repnote">${this.kit.icon("star")}<span><b>店の評判 ${this.repStart}</b>${effect ? `<em>${effect}</em>` : ""}${key}</span></p>`;
   }
 
   /** 開店前の札に並べる、効いている心得の盤（VPM19）。何も灯していなければ出さない。アイコンは盤と同じ絵。 */

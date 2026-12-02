@@ -2,13 +2,15 @@
 // 送る・選ぶは本編の会話へ中継する（進行・判定・報酬・既読・LOG は本編のまま）。
 // 本文は本編の会話エンジンが、縦のテロップと同じ字数の幅で2行ずつにページを分ける（css/look-vertical.css が、縦画面の間だけ
 // 本編の .vn-text をテロップと同じ比の幅・字の大きさにする）。ここでは本編が今出しているページをそのまま写す。
-// 立ち位置: 1人は中央で少し寄り（身長差は半分だけ・見えている頭を中央に）、2人は左右（24%・76%）で身長差そのまま、話す側が手前で明るい。
+// 立ち位置: 今話している人だけを、体の中心で画面の中央に出す（2026-11-29 オーナー「縦画面は話者だけ出して」「センタリングを」）。
+// 大きさははじめ172cmを基準に固定（本体 1.18 倍・足元 1.38 倍）。身長差は spriteScale のずれの約6割。話す人が替わると短い出入りで入れ替える。
 import { el } from "../../core/util.js";
 import { DB, portraitInfo } from "../../core/data.js";
 import { icon, mirrorBackground, textOf, cssUrl, placeOf } from "./frame.js";
 import { portraitStillUrl } from "./stills.js";
+import { bodyAxis } from "./body-axis.js";
 import { FRAMES } from "../../vn/conversation-cutin.js";
-import { activeDialogueId, isActiveDialogueLine } from "../../vn/engine.js";
+import { activeDialogueId, activeSpeaker, isActiveDialogueLine } from "../../vn/engine.js";
 
 const DEFAULT_ACC = "#c3b0ff";
 const CH1_PAKKI_DIALOGUES = new Set(["ch1_tournament_opening", "ch1_tournament_r1_end"]);
@@ -18,47 +20,6 @@ const CH1_TOURNAMENT_WIDE_OPENERS = new Set([
   "ch1_tournament_r3_end",
   "remake_round4_end",
 ]);
-const CH1_TONARI_PAIR = new Map([
-  ["ch1_tsumugi_research", "tsumugi"],
-  ["remake_first_brew_order", "oneesan"],
-  ["ch1_tutorial_oneesan", "oneesan"],
-]);
-/**
- * 1人表示の横位置（VPN34・#4561）: 見えている頭の中心を画面の中央に置く。
- * 縦画面の1人表示は頭から腰までしか見えないので、足元の中心（manifest の ax）で置くと、頭や上半身が傾いた絵
- * （スミさんの考え顔・みんとの私服など）が左右へ寄って見える。絵の不透明部分の上から2割（頭）の重心で合わせる
- * （build_manifest.py の spriteAnchor "head" と同じ測り方）。絵ごとに一度だけ小さく描いて測るので、表情・衣装・ドット絵のどれにも効く。
- * 測れない時（読み取り不可など）は null を返し、呼び出し側は ax のまま置く。
- */
-const headCenters = new Map();
-const HEAD_SHIFT_MAX = 0.08; // 腕を上げた絵などで頭の帯が大きく偏っても、体が画面から外れないよう ax からの差を抑える
-function headCenter(img) {
-  const key = img.currentSrc || img.src;
-  if (headCenters.has(key)) return headCenters.get(key);
-  let center = null;
-  try {
-    const w = 160, h = Math.max(1, Math.round(w * img.naturalHeight / img.naturalWidth));
-    const canvas = document.createElement("canvas");
-    canvas.width = w; canvas.height = h;
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    ctx.drawImage(img, 0, 0, w, h);
-    const alpha = ctx.getImageData(0, 0, w, h).data;
-    const solid = (x, y) => alpha[(y * w + x) * 4 + 3] >= 24;
-    const rowHas = (y) => { for (let x = 0; x < w; x++) if (solid(x, y)) return true; return false; };
-    let top = 0, bottom = h - 1;
-    while (top < h && !rowHas(top)) top++;
-    while (bottom > top && !rowHas(bottom)) bottom--;
-    if (top < h) {
-      const band = Math.max(1, Math.round((bottom - top + 1) * 0.2));
-      let sum = 0, count = 0;
-      for (let y = top; y < Math.min(h, top + band); y++) for (let x = 0; x < w; x++) if (solid(x, y)) { sum += x + 0.5; count++; }
-      if (count) center = sum / count / w;
-    }
-  } catch { center = null; }
-  headCenters.set(key, center);
-  return center;
-}
-
 /** 人物の色（登場カットインの色を少し明るくした物）。会話の名前の線・送りの印・返事の光に使う。 */
 export function accentOf(id) {
   const color = DB.manifest?.introArt?.[id]?.color || DB.characters?.[id]?.intro_cutin?.color;
@@ -85,6 +46,9 @@ export function createTalkScene(frame) {
   const bg = el("div.vt-bg");
   const actors = el("div.vt-actors");
   const cg = el("div.vt-cg", { hidden: true });
+  // シーシャの図解（#vn の .sd-diagram, #4583）。縦の絵の場所へ大きく写して読めるようにする。
+  const diagram = el("div.vt-diagram", { hidden: true, "aria-hidden": "true", dataset: { test: "vt-diagram" } });
+  let diagramSig = "";
   // 会話カットイン（本編の vn/conversation-cutin.js が #vn の中に出す帯）を、縦の絵の場所へ写す層（VPT13）
   const cutin = el("div.vt-cutin", { "aria-hidden": "true", dataset: { test: "vt-cutin" } });
   let cutinSig = "";
@@ -114,69 +78,82 @@ export function createTalkScene(frame) {
     for (const button of choices.children) button.setAttribute("aria-current", String(Number(button.dataset.index) === pick));
   }
 
-  /** 立ち絵: 本編の立ち絵（同じ絵・同じ表情）を、縦の絵の場所の大きさで置き直す。 */
+  /** 立ち絵: 本編の立ち絵（同じ絵・同じ表情）を、縦の絵の場所の大きさで置き直す。今話している人だけを中央に出す。 */
+  let lastKeepId = null;
   function layoutActors(force = false) {
     const imgs = [...document.querySelectorAll("#vn .vn-portraits img.portrait")]
       .filter((img) => img.complete && img.naturalWidth && (parseFloat(getComputedStyle(img).opacity) || 0) > 0.02)
       .sort((a, b) => Number(a.dataset.slot || 0) - Number(b.dataset.slot || 0));
     const w = actors.clientWidth, h = actors.clientHeight;
-    const speaking = imgs.find((img) => img.classList.contains("active"))?.dataset.speaker || null;
+    const speaker = activeSpeaker();
+    const byId = new Map(imgs.map((img) => [img.dataset.speaker, img]));
+    // 本編は主人公・地の文では立ち絵を出さず、直前の相手を残す。縦も同じ（一人称視点）。
+    let showId = null;
+    if (speaker && byId.has(speaker)) {
+      showId = speaker;
+      lastKeepId = speaker;
+    } else if (lastKeepId && byId.has(lastKeepId)) {
+      showId = lastKeepId;
+    }
+    const source = showId ? byId.get(showId) : null;
     const dialogue = activeDialogueId();
-    const sig = JSON.stringify([w, h, dialogue, speaking, imgs.map((img) => [img.dataset.speaker, img.currentSrc || img.src])]);
-    if (!force && sig === castSig) return speaking;
+    const src = source ? (source.currentSrc || source.src) : "";
+    const sig = JSON.stringify([w, h, dialogue, speaker, showId, src]);
+    const liveId = (speaker && showId === speaker) ? speaker : null;
+    if (!force && sig === castSig) return liveId;
     castSig = sig;
-    if (!w || !h) return speaking;
-    const pair = imgs.length >= 2;
-    // 第1章の連絡先交換・初回接客では、両端の腕を残すため横幅に合わせて少し引く。
-    const partner = CH1_TONARI_PAIR.get(dialogue);
-    const tonariPair = partner && pair && imgs.some((img) => img.dataset.speaker === "sumi")
-      && imgs.some((img) => img.dataset.speaker === partner);
-    const body = tonariPair ? Math.min(h * 0.90, w * 1.36) : h * (pair ? 1.08 : 1.3);
-    const feet = h * (tonariPair ? 1.07 : pair ? 1.28 : 1.46);
-    const safeTop = h * (pair ? 0.13 : 0.07); // 頭がこれより上へ行かない
-    const slots = tonariPair ? [0.27, 0.72] : [0.24, 0.76];
+    if (!w || !h) return liveId;
+    // 大きさは1人のときも2人分の台本のときも同じ（2026-11-29 オーナー「サイズを変えないで」）。
+    // 基準: はじめ（spriteScale 1.0＝172cm）の本体の高さを絵の場所の 1.18 倍、足元を 1.38 倍の位置。
+    // 身長差は spriteScale の 1.0 からのずれの約6割だけ出す（effective = 1 + (spriteScale - 1) * 0.6）。
+    // 横位置は体の中心（頭〜胴の軸。足元の ax ではない）を画面の中央へ。
+    const body = h * 1.18;
+    const feet = h * 1.38;
     const keep = new Set();
-    imgs.forEach((source, index) => {
+    if (source) {
       const id = source.dataset.speaker;
       keep.add(id);
       const info = portraitInfo(id, source.dataset.face || "normal") || {};
       const c = { h: info.h || 0.9, b: info.b ?? 0.05, ax: info.ax ?? 0.5, scale: info.scale || 1 };
       const aspect = source.naturalWidth / source.naturalHeight || 896 / 1200;
-      const scale = pair ? c.scale : 1 + (c.scale - 1) * 0.5;
+      const scale = 1 + (c.scale - 1) * 0.6;
       // 煙の頭が人より広く、顔が低い。開会と準備のアナウンスでは高さを抑え、目と口をテロップの上へ。
       const pakki = id === "pakki" && CH1_PAKKI_DIALOGUES.has(dialogue);
-      const imgH = pakki ? Math.min(h * (pair ? 0.64 : 0.80), w * (pair ? 0.84 : 1.2)) : body * scale / c.h;
+      const imgH = pakki ? Math.min(h * 0.64, w * 0.84) : body * scale / c.h;
       const imgW = imgH * aspect;
-      const head = pakki ? h * 0.16 : Math.max(safeTop, feet - body * scale);
+      const head = pakki ? h * 0.16 : feet - body * scale;
       const top = head - (1 - c.b - c.h) * imgH;
-      // 審査員の右に立つ開会カットでは、パッキーの広げた手が入るよう少し内へ寄せる。
-      const rightHost = pakki && dialogue === "ch1_tournament_opening" && index === 1;
-      const slot = rightHost ? 0.70 : pair ? slots[index] : 0.5;
-      let img = actors.querySelector(`img[data-id="${id}"]`);
-      const src = source.currentSrc || source.src;
+      const flipped = source.style.transform.includes("scaleX(-1)") || /matrix\(-/.test(getComputedStyle(source).transform);
+      const axis = bodyAxis(source, c.ax);
+      const ax = flipped ? 1 - axis : axis;
+      let img = actors.querySelector(`img[data-id="${id}"]:not(.leave)`);
+      const nextSrc = source.currentSrc || source.src;
       if (!img) {
         img = el("img.vt-actor.enter", { alt: "", draggable: "false", dataset: { id } });
-        img.src = src;
+        img.src = nextSrc;
         actors.append(img);
         requestAnimationFrame(() => requestAnimationFrame(() => img.classList.remove("enter")));
-      } else if (img.getAttribute("src") !== src) {
-        img.src = src;
+      } else if (img.getAttribute("src") !== nextSrc) {
+        img.src = nextSrc;
         img.classList.remove("hop"); void img.offsetWidth; img.classList.add("hop");
       }
-      const flip = source.style.transform.includes("scaleX(-1)") || /matrix\(-/.test(getComputedStyle(source).transform);
-      img.classList.toggle("flip", flip);
-      // 1人は見えている頭を中央へ（VPN34）。2人は従来どおり足元の ax で左右の立ち位置へ
-      const headX = pair ? null : headCenter(source);
-      const ax = headX === null ? c.ax : Math.min(c.ax + HEAD_SHIFT_MAX, Math.max(c.ax - HEAD_SHIFT_MAX, headX));
-      const anchor = flip ? 1 - ax : ax; // 左右反転（scale: -1 1）の絵は、測った位置も鏡写しになる
-      Object.assign(img.style, { height: `${imgH}px`, left: `${w * slot - imgW * anchor}px`, top: `${top}px` });
-      const active = id === speaking;
-      img.classList.toggle("active", active);
-      img.classList.toggle("back", pair && speaking !== null && !active);
-      img.classList.toggle("hush", speaking === null);
-    });
-    for (const img of [...actors.children]) if (!keep.has(img.dataset.id)) img.remove();
-    return speaking;
+      img.classList.toggle("flip", flipped);
+      img.style.transformOrigin = `${ax * 100}% 32%`;
+      Object.assign(img.style, { height: `${imgH}px`, left: `${w * 0.5 - imgW * ax}px`, top: `${top}px` });
+      const live = !!speaker && id === speaker;
+      img.classList.toggle("active", live);
+      img.classList.remove("back");
+      img.classList.toggle("hush", !live);
+    }
+    for (const img of [...actors.children]) {
+      if (keep.has(img.dataset.id) || img.classList.contains("leave")) continue;
+      img.classList.add("leave");
+      img.classList.remove("enter", "active", "hop");
+      const remove = () => { if (img.isConnected) img.remove(); };
+      img.addEventListener("transitionend", remove, { once: true });
+      setTimeout(remove, 450);
+    }
+    return liveId;
   }
 
   /** 会話の一枚絵。縦に作り直した絵（stills.js）があればそれを幅いっぱいに（VPT12）、無ければ横長の絵を縦の絵の場所に収め、余白はぼかした同じ絵で埋める。 */
@@ -200,6 +177,24 @@ export function createTalkScene(frame) {
       cg.replaceChildren(el("i.vt-cg-fill", { style: { backgroundImage: `url("${url}")` } }), el("i.vt-cg-art", { style: { backgroundImage: `url("${url}")` } }));
     }
     if (on) cg.style.opacity = String(Math.min(1, opacity));
+  }
+
+  /** 本編のシーシャ図解を、縦の絵の場所へ写す（#4583）。出ている間は立ち絵を外して図を大きく見せる。 */
+  function syncDiagram() {
+    const src = document.querySelector("#vn > .sd-diagram");
+    const on = !!src;
+    diagram.hidden = !on;
+    if (!on) {
+      if (diagramSig) { diagram.replaceChildren(); diagramSig = ""; }
+      return on;
+    }
+    const sig = `${src.dataset.step || ""}|${src.classList.contains("sd-still") ? "still" : "motion"}|${src.querySelector(".sd-photo")?.getAttribute("src") || ""}`;
+    if (sig === diagramSig) return on;
+    diagramSig = sig;
+    const copy = src.cloneNode(true);
+    copy.classList.add("vt-sd");
+    diagram.replaceChildren(copy);
+    return on;
   }
 
   /**
@@ -256,8 +251,10 @@ export function createTalkScene(frame) {
     const url = mirrorBackground(bg, { dialogueId, wideTournamentStage });
     frame.setAmbient(url);
     syncCg(wideTournamentStage);
+    const diagramOn = syncDiagram();
     syncCutin();
     const speaking = layoutActors();
+    if (diagramOn) actors.hidden = true;
 
     // 名前と色
     const srcName = box.querySelector(".vn-name");
@@ -333,7 +330,7 @@ export function createTalkScene(frame) {
     const front = vn.querySelector(":scope > .ts-live-front");
     if (back) actors.before(back);
     if (front) cutin.before(front);
-    frame.picture.classList.toggle("vt-live-hidden", vn.matches(".flashback, .sepia") || !cg.hidden);
+    frame.picture.classList.toggle("vt-live-hidden", vn.matches(".flashback, .sepia") || !cg.hidden || diagramOn);
     // 上の表示: 場所の名前だけ（VPL12）
     frame.setHud("place", { place: placeOf(url) });
   }
@@ -350,8 +347,9 @@ export function createTalkScene(frame) {
     name: "vn",
     enter() {
       frame.picture.dataset.kind = "stage";
-      frame.picture.append(bg, actors, cg, cutin);
+      frame.picture.append(bg, actors, cg, diagram, cutin);
       cutin.replaceChildren(); cutin.hidden = true; cutinSig = "";
+      diagram.replaceChildren(); diagram.hidden = true; diagramSig = "";
       frame.telop.append(name, glass, choices);
       nameSig = castSig = choiceSig = "\u0000";
       actors.replaceChildren();
@@ -370,12 +368,13 @@ export function createTalkScene(frame) {
       if (shelf) { if (home) home.prepend(shelf); else shelf.remove(); }
       actors.replaceChildren();
       cg.hidden = true; delete cg.dataset.url;
+      diagram.replaceChildren(); diagram.hidden = true; diagramSig = "";
       cutin.replaceChildren(); cutin.hidden = true; cutinSig = "";
       frame.root.dataset.choosing = "false";
       delete frame.root.dataset.posters;
     },
     sync, syncText,
-    relayout() { layoutActors(true); cutinSig = ""; syncCutin(); },
+    relayout() { layoutActors(true); cutinSig = ""; syncCutin(); diagramSig = ""; syncDiagram(); },
     dir(dir) {
       if (dir === "left" || dir === "right") { shelfArrow(dir === "left" ? "prev" : "next")?.click(); sync(); return; }
       if (dir === "up") move(-1); else if (dir === "down") move(1);
