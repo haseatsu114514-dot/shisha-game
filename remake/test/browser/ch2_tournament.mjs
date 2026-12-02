@@ -449,14 +449,17 @@ await suite('ch2-tournament',async check=>{
   await check('abandoned-pull-keeps-the-vote-and-recovers-the-step',async page=>{
     await seed(page,{stage:'ready',auto:'good'});
     await page.locator(t('ready')).waitFor();
-    await page.locator(t('craft-start')).click();
-    await page.locator(t('votes')).waitFor();
-    const before=await get(page);
-    assert.equal(before.flags._ch2_tournament.step,8);
-    assert.equal(before.flags._ch2_tournament.voted,1);
-    await page.evaluate(async()=>{(await import('./js/craft/session.js')).craftTest.auto=null;});
-    await page.locator(t('continue')).click();
-    await page.locator('.pull-play').waitFor();
+    await page.evaluate(async () => {
+      const { hooks } = await import("./js/vn/engine.js");
+      const { craftTest } = await import("./js/craft/session.js");
+      hooks.onLine = id => { if (id === "tournament_craft_2_serve") craftTest.auto = null; };
+    });
+    await page.locator(t("craft-start")).click();
+    await page.locator(".pull-play").waitFor();
+    const before = await get(page);
+    assert.equal(before.flags._ch2_tournament.step, 8);
+    assert.equal(before.flags._ch2_tournament.voted, 1);
+    assert.equal(await page.locator(t("votes")).count(), 0);
     await page.evaluate(async()=>{
       const {state}=await import('./js/core/state.js');
       state.stamina-=7;
@@ -472,9 +475,8 @@ await suite('ch2-tournament',async check=>{
     assert.equal(after.day,before.day);
     assert.equal(after.slot,before.slot);
     assert.deepEqual(p.votes,before.flags._ch2_tournament.votes);
-    // 吸い出しの前に読んだ提供前の掛け合いだけは既読として残る（読み直させない）。工程・在庫・票は戻る。
-    const expectedCraft=structuredClone(before.flags._ch2_tournament.craft);expectedCraft.tournamentStory.seen.push('interlude_pull','serve');
-    assert.deepEqual(p.craft,expectedCraft);
+    assert(p.craft.tournamentStory.seen.includes("serve"));
+    assert.deepEqual(p.craft, before.flags._ch2_tournament.craft);
     assert.equal(p.rollback,null);
     assert.equal(after.stamina,before.stamina);
     assert.deepEqual(after.flavorStock,before.flavorStock);
@@ -487,7 +489,7 @@ await suite('ch2-tournament',async check=>{
     await page.locator(t('votes')).waitFor();
     const retried=await get(page);
     assert.equal(retried.flags._ch2_tournament.step,9);
-    assert.equal(retried.flags._ch2_tournament.voted,2);
+    assert.equal(retried.flags._ch2_tournament.voted,1);
     assert.equal(retried.flags._ch2_tournament.attempts,before.flags._ch2_tournament.attempts);
     assert.deepEqual(retried.flavorStock,before.flavorStock);
   },{reducedMotion:'reduce'});
@@ -503,7 +505,7 @@ await suite('ch2-tournament',async check=>{
     for(let round=0;round<(final?3:1);round++)model.castVotes(p,round,90);
     const before=sum();
     model.castVotes(p,final?3:1,90);
-    if(final){p.step=11;model.recordResult(core.state,90);p.stage='result';}else p.stage='votes';
+    if(final){p.step=11;model.recordResult(core.state,90);p.stage='result';}else {p.step=9;p.stage='votes';}
     core.save();
     await (await import('./js/chapters/ch2-tournament.js')).runChapterTwoTournament();
     return {before,after:sum()};
@@ -585,7 +587,7 @@ await suite('ch2-tournament',async check=>{
       const core=await import('./js/core/state.js');
       const model=await import('./js/chapters/ch2-tournament-state.js');
       const p=model.startAttempt(core.state,{holes:{score:20},heat:{score:90},pack:'normal',careHistory:[]});
-      model.castVotes(p,0,55);p.stage='votes';core.save();
+      model.castVotes(p,0,55);p.step=9;p.stage='votes';core.save();
       const snapshot=structuredClone(p),stamina=core.state.stamina;
       await (await import('./js/chapters/ch2-tournament.js')).runChapterTwoTournament();
       return {snapshot,stamina};

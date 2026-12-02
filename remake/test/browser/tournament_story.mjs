@@ -142,7 +142,7 @@ await suite('tournament-story',async check=>{
       window.tournamentRun=chapter.devTournament();
     });
     await page.waitForFunction(()=>events.includes('tournament_craft_1_tasting'),null,{timeout:60000});
-    assert.deepEqual(await page.evaluate(()=>events),['prestart','opening','packed','waiting','interlude1','serve','interlude2','interlude3','tasting'].map(e=>`tournament_craft_1_${e}`));
+    assert.deepEqual(await page.evaluate(()=>events),['prestart','opening','packed','waiting','serve','interlude1','interlude2','interlude3','tasting'].map(e=>`tournament_craft_1_${e}`));
     // #3060（オーナー 2026-11-10「全部推奨で」）: 結果発表前は勝敗どちらの流れでも読む。優勝の流れは会長の二口（judging）の後に、みんととアダムの待ち時間。
     await page.waitForFunction(()=>events.includes('tournament_craft_1_preresult'),null,{timeout:60000});
     const {rank,scenes}=await page.evaluate(()=>({rank:window.tournamentFixture.core.state.tournament.lastRank,scenes:window.scenes}));
