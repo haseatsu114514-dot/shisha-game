@@ -348,6 +348,34 @@ assert.deepEqual(core.state.growth.read,["cafe_idea"]);
 assert.equal(growth.awardSceneExp("lover_minto_lv2"),0,"恋人専用の先行報酬と重ねない");
 assert.equal(growth.awardSceneExp("hiyori_feelings_spoken"),0);
 assert.deepEqual(buildCarryPackage(core.state).growth.read,[]);
+// 2コマ勤務は基本行動2枠ぶん。新鮮さは勤務1回で数え、初回の場所や場面は1回だけ。
+core.newGame(); Object.assign(core.state, { chapter: 5, phase: "daily", day: 80, slot: 0 });
+core.state.flags._ch5 = { part: "free" };
+const fullShift = { key: "tonari_shift", place: "tonari_shift", shiftSlots: 2 };
+const work = await stats.paidAction(async () => {
+  stats.addStamina(-40); core.state.slot = 1; stats.earnSceneCompletion("shift_intro");
+}, { exp: fullShift });
+assert.equal(work.xp, 270, "基本150＋初めての場所80＋初読40");
+assert.deepEqual(core.state.growth.practiceDay.slots, [0, 1]);
+assert.equal(growth.nextFreshness(fullShift.key).count, 1);
+
+core.newGame(); core.state.phase = "daily";
+const regular = { key: "minto", person: "minto" };
+async function readAtShop(ids, cancelled = false) {
+  const action = await stats.paidAction(async () => {
+    stats.addStamina(-1);
+    for (const id of ids) stats.earnSceneCompletion(id);
+  }, { exp: regular, cancelled: () => cancelled });
+  return action.xp;
+}
+assert.equal(await readAtShop(["first"]), 90, "初来店は基本30＋初対面40＋初読20");
+assert.equal(await readAtShop(["second", "third"], true), 0);
+assert.equal(await readAtShop(["second", "third"]), 80, "再訪で初読2本でも、通いの発見は10を1回");
+core.save(); core.load();
+assert.equal(await readAtShop(["second", "lover_minto_lv2", "ch5_noor_lover_night"]), 24, "再読と恋人専用場面には上乗せしない");
+assert.equal(await readAtShop(["fourth"]), 48, "4回目は基本18＋初読20＋通い10");
+core.state.chapter = 2;
+assert.equal(await readAtShop(["fifth"]), 63, "章が変われば通いの回数はリセット");
 // X8〜X11: 再挑戦では最高順位との差分、章の終了・広さは一度だけ。大会の資源を変更しない。
 core.newGame(); core.state.phase="tournament"; giftEvents.length=0;
 const resourceBefore={day:core.state.day,slot:core.state.slot,stamina:core.state.stamina,money:core.state.money,stats:{...core.state.stats}};

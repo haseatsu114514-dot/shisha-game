@@ -46,11 +46,21 @@ const values = {
 const context = vm.createContext({ Math, Promise, console, window: fakeWindow, performance: { now: () => now },
   requestAnimationFrame: (fn) => { const id = nextFrame++; frames.set(id, fn); return id; }, cancelAnimationFrame: (id) => frames.delete(id), setTimeout: (fn) => delayed.push(fn) });
 const mods = new Map();
+function moduleFor(url) {
+  if (!mods.has(url.href)) {
+    const stub = values[url.pathname.split("/").at(-1)];
+    const options = { context, identifier: url.href };
+    const mod = stub ? new vm.SyntheticModule(Object.keys(stub), function () {
+      for (const [key, value] of Object.entries(stub)) this.setExport(key, value);
+    }, options) : fs.readFile(url, "utf8").then(source => new vm.SourceTextModule(source, options));
+    mods.set(url.href, mod);
+  }
+  return mods.get(url.href);
+}
 async function load(name) {
-  if (mods.has(name)) return mods.get(name);
-  const mod = values[name] ? new vm.SyntheticModule(Object.keys(values[name]), function () { for (const [key, value] of Object.entries(values[name])) this.setExport(key, value); }, { context, identifier: name })
-    : new vm.SourceTextModule(await fs.readFile(new URL(["condition.js", "flavor-mastery.js", "smoke.js", "craft-version.js"].includes(name) ? `../core/${name}` : name, craftRoot), "utf8"), { context, identifier: name });
-  mods.set(name, mod); await mod.link((specifier) => load(specifier.split("/").at(-1))); return mod;
+  const mod = await moduleFor(new URL(name, craftRoot));
+  if (mod.status === "unlinked") await mod.link((specifier, parent) => moduleFor(new URL(specifier, parent.identifier)));
+  return mod;
 }
 const holesModule = await load("holes.js"); await holesModule.evaluate();
 const holes = holesModule.namespace, logic = (await load("holes_logic.js")).namespace;

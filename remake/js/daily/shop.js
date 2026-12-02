@@ -103,6 +103,9 @@ const FLAVOR_BOXES = [
   [19, 608, 280, 252], [310, 607, 288, 251], [607, 600, 281, 259], [889, 609, 288, 247], [1183, 606, 309, 255], [1485, 602, 281, 260],
 ];
 const EQUIP_ART = {
+  rokuro_tsutsu: "bowl_empty_rokuro_tsutsu.png",
+  rokuro_wan: "bowl_empty_rokuro_wan.png",
+  rokuro_hira: "bowl_empty_rokuro_hira.png",
   silicone_bowl: "bowl_empty_silicone.png", hagal_80beat: "bowl_empty_phunnel.png",
   suyaki_hagal: "bowl_empty_clay.png", suyaki_hiyori: "bowl_empty_hiyori.png", suyaki_rei: "bowl_empty_rei.png",
 };
@@ -386,6 +389,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       money.replaceChildren(el("small", { text: stockChapter === 2 ? "所持金（帰りの200円を確保）" : "所持金" }), el("span", { text: priceText(state.money) }));
       if (errandBox) {
         const done = errandReady();
+        const subsidized = onExpense(errand);
         errandBox.classList.toggle("done", done);
         errandBox.textContent = done ? `✓ ${errandName}を仕入れた。店を出て戻ろう` : `${errandName}を1箱選んで、下のボタンで購入${onExpense(errand) ? "（1箱は店の経費）" : ""}`;
         if (!done && purchaseBudget() < spendableMoney(state)) errandBox.textContent += `（指定品の代金 ${priceText(errandPrice)} を確保）`;
@@ -394,9 +398,9 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
             : category !== "all" && category !== DB.flavorById[errand].category ? "return-filter" : "select";
           errandBox.dataset.guideStep = step;
           errandBox.textContent = {
-            select: `① ${errandName}の「＋」を押す → ② 下の「購入する」${onExpense(errand) ? "（1箱は店の経費）" : ""}`,
-            purchase: `② ↓ 下の「購入する」を押して、${errandName}の仕入れを確定しよう`,
-            leave: "③ ←「店を出る」を押して、スミさんのところへ戻ろう",
+            select: `① ${errandName}の「＋」を押そう。${subsidized ? "1箱は店の経費で、所持金は減らない" : "下のボタンで仕入れを確定"}`,
+            purchase: `② ↓ 下のボタンで${errandName}を${subsidized ? "受け取ろう。所持金は減らない" : "仕入れよう"}`,
+            leave: "③ 受け取り済み。「店を出る」を押して、スミさんのところへ戻ろう",
             "return-tab": `①「フレーバー」に戻り、${errandName}を選ぼう。今日は頼まれた葉だけ仕入れる`,
             "return-filter": `①「すべて」に戻り、${errandName}の「＋」を押そう`,
           }[step];
@@ -418,7 +422,8 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       summary.setAttribute("aria-label", `選択した${count}点の内容を確認。合計${yen(total)}`);
       checkout.disabled = !count || total > budget;
       summary.hidden = checkout.hidden = !count && (tab === "kuji" || tab === "sell");
-      checkout.textContent = count ? `${count}${rows.every((r) => r.flavor) ? "箱" : "点"}を購入する →` : "商品を選んでください";
+      checkout.textContent = firstErrand && errandReady() ? "受け取り済み"
+        : firstErrand && onExpense(errand) ? "店の経費で受け取る" : count ? `${count}${rows.every((r) => r.flavor) ? "箱" : "点"}を購入する →` : "商品を選んでください";
       pointTo(checkout, errandBox?.dataset.guideStep === "purchase" && !checkout.disabled);
       pointTo(leaveButton, errandBox?.dataset.guideStep === "leave");
       if (focusTest) {

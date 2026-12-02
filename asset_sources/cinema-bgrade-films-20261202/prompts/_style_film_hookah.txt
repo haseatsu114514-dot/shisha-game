@@ -1,0 +1,8 @@
+FORMAT: one frame of an old B-movie as projected on a cinema screen, used as a picture-story slide while the story text is read. The frame fills the whole picture edge to edge: no cinema, no screen border, no letterbox bars, no audience, no subtitles. Wide landscape composition; keep everything important inside the middle band (the top and bottom 8% will be trimmed), subject large and readable at a glance.
+
+STYLE: high-quality modern 16-bit-era style pixel art (hard style): crisp square pixels, clean dark selective outlines, a limited palette, flat cel shading in 2-3 tone steps, no dithering noise, no blur, no anti-aliasing. Native pixel resolution about 240 pixels wide, every pixel a clean square block. Bold, simple shapes, slightly campy low-budget B-movie charm (visible props are welcome), but the people act sincerely.
+
+ALWAYS: no text, no letters, no title, no logos, no numbers, no watermark, no UI, no gore.
+
+
+HOOKAH RULE (only if a hookah appears): a modern Japanese shisha-bar hookah: one straight thin stainless-steel stem standing straight up out of the short neck of a wide clear glass base (water only in the lower third); one flat round metal tray mounted on the upper stem just under a small round bowl with a low metal lid-pot on top; the hose plugs into a short port on the SIDE of the stem just above the glass neck and ends in a rigid straight handle. No ornate Middle-Eastern engraving.

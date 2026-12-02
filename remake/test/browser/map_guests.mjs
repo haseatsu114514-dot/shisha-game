@@ -136,6 +136,7 @@ await suite("map-guests", async check => {
       const result = await page.evaluate(async () => {
         const core = await import("./js/core/state.js"), map = await import("./js/daily/map.js"),
           people = await import("./js/daily/spot-people.js"), spots = await import("./js/daily/spots.js");
+        await (await import("./js/core/data.js")).loadDeferredDialogues();
         // #782: DAY8はつむぎの在店が昼（slot0）。固定回の既読も立てる。
         const s = core.newGame(); Object.assign(s, { phase: "daily", day: 8, slot: 0, money: 90000 });
         s.met.tsumugi = s.met.hiyori = true;
@@ -166,6 +167,12 @@ await suite("map-guests", async check => {
       await assertFits(page, '.pin-people');
       await page.locator('[data-test="pin-tonari"]').click();
       await assertGoFits(page);
+      assert.equal(await page.locator('[data-test="map-visit-hint"]').innerText(), "客席でつむぎに会える");
+      await page.locator('[data-test="map-go"]').click();
+      await page.evaluate(async () => { void (await import("./js/daily/tonari.js")).tonariMenu(); });
+      const customer = page.locator('[data-test="tonari-customer"]');
+      assert.equal(await customer.locator('b').innerText(), "つむぎのいる客席で一服");
+      await assertFits(page, '[data-test="tonari-customer"]');
     }, options);
   }
 });

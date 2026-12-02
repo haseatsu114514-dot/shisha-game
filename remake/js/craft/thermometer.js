@@ -5,6 +5,7 @@ import { attackRange, inAttackRange } from "./attack-band.js";
 // 管は一本のグラデーション（クリーム→黄→適温のミント→橙→赤→深紅）。薄い横目盛りを重ね、現在地より上だけ少し暗くする。
 // 文字の目盛りは置かず、管の中の印で示す。低め・高めを作り分ける配合では、中央だけを虹で強調しない。
 // 一番上の焦げる帯に炎、熱管理の冷え切り帯に雪の結晶（TH32〜TH35）。
+import { rokuroShape } from "../core/rokuro.js";
 import { el } from "../core/util.js";
 import { setAttr, setData, setFlag } from "../core/dom-write.js";
 import { DANGER_TEMP, IDEAL, temperatureBands, isIdealTemperature, isRainbowTemperature, nearRainbowSide, visualTemperature } from "./temperature-model.js";
@@ -92,6 +93,12 @@ export function buildThermometer({ cs, compact = false, bandPreview = false, uns
     rangeNote,
     attackNote,
   ]);
+  const shape = !bandPreview && rokuroShape(cs?.equip?.bowl);
+  const glaze = shape ? el("span.rokuro-glaze", { title: "示温釉", dataset: { shape } }, [
+    el("img", { src: makingUrl(`bowl_empty_rokuro_${shape}.png`), alt: "示温釉の器" }),
+    el("img", { src: makingUrl(`bowl_empty_rokuro_${shape}_hot.png`), alt: "" }),
+  ]) : null;
+  if (glaze) root.append(glaze);
   const zone = tube.querySelector(".thermo-zone"), optimal = tube.querySelector(".thermo-optimal"), heat = tube.querySelector(".thermo-heat");
   // 加熱前は針を管の下端に駐める。計測・予測を開始したことにはしない。
   if (bandPreview) {
@@ -152,6 +159,7 @@ export function buildThermometer({ cs, compact = false, bandPreview = false, uns
     // 温度・帯・焼き際の目安が前回の表示と同じなら、書き直す物が無い（吸い出しの針が動く間など）。
     if (shown && shown.temp === temp && shown.bands === bands && shown.finishKey === finishKey) return;
     shown = { temp, bands, finishKey };
+    if (glaze) glaze.style.setProperty("--glaze-heat", Math.max(0, Math.min(1, (temp - .25) / .55)).toFixed(2));
     mark.style.bottom = pct(temp);
     dim.style.bottom = pct(temp);
     pointer.style.bottom = `calc(var(--thermo-inset) + ${temp} * (100% - 2 * var(--thermo-inset)) - 15px)`;

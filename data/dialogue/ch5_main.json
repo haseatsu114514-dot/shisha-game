@@ -4377,11 +4377,7 @@
         },
         {
           "type": "intro",
-          "char_id": "shisha_9000",
-          "intro": {
-            "title": "人型AIロボット",
-            "line": "室温・湿度、取得完了／シーシャの火力を補正します"
-          }
+          "char_id": "shisha_9000"
         },
         {
           "speaker": "shisha_9000",

@@ -31,8 +31,8 @@ function tip(item) {
   return item.id.startsWith("suyaki_") ? tips.suyaki_hagal : item.description;
 }
 
-function sample(equip, mode) {
-  const cs = { equip, mode, mixInfo: { total: 12 }, steamSeconds: 480, place: "triangle" };
+function sample(equip, session) {
+  const cs = { equip, mode: session.mode, rokuroPieces: session.rokuroPieces, mixInfo: { total: 12 }, steamSeconds: 480, place: "triangle" };
   return [
     Math.round(temperatureAfterSteam(cs, 480) * 100),
     Math.round(heatDelta(cs, .15) * 100),
@@ -55,9 +55,9 @@ export function mountPortraitEquipment(stage) {
     const choices = Array.from(grid.querySelectorAll("button.opt"), button =>
       ({ button, item: DB.equipById[button.dataset.test?.slice(4)] })).filter(choice => choice.item);
     if (!choices.length) return;
-    const before = sample(cs.equip, cs.mode);
+    const before = sample(cs.equip, cs);
     const rows = choices.map(({ item, button }) => {
-      const values = sample({ ...cs.equip, [item.type]: item.id }, cs.mode);
+      const values = sample({ ...cs.equip, [item.type]: item.id }, cs);
       button.append(el("small.vt-gear-tip", { text: tip(item) }));
       const diff = (i, unit) => before[i] === values[i] ? `${values[i]}${unit}` : `${before[i]} → ${values[i]}${unit}`;
       return el("li", [el("b", { text: item.name }), el("div.vt-gear-stats", [

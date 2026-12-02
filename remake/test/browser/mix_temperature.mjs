@@ -83,7 +83,8 @@ await suite("mix-temperature", async check => {
       addFlavorStock("white_gummy_bear", 12);
       addFlavorStock("death_by_ice", 12);
       QA.cs.staffPractice = true;
-      QA.core.state.owned.push("hagal_80beat");
+      QA.core.state.owned.push("hagal_80beat", "rokuro_wan");
+      QA.cs.rokuroPieces = { wan: { grade: "S", warped: false } };
       QA.run = QA.steps.stepSetup(QA.cs).then(() => QA.steps.stepMix(QA.cs));
     });
     const selector = id => page.locator(`[data-test="vt-${id}"]`);
@@ -93,6 +94,7 @@ await suite("mix-temperature", async check => {
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, "portrait-equipment-choices.png"), animations: "disabled" });
     await comparison.locator("summary").click();
     assert.match(await comparison.locator("li").filter({ hasText: "80beat" }).textContent(), /一口で ＋12 → 15%/);
+    assert.match(await comparison.locator("li").filter({ hasText: "雲窯の椀" }).textContent(), /適温の幅 1.04 → 1.14倍/);
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, "portrait-equipment-comparison.png"), animations: "disabled" });
     await comparison.locator("summary").click();
     await page.locator('[data-test="opt-silicone_bowl"]').click();

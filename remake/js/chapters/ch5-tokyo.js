@@ -9,6 +9,7 @@
 // 綾取の煙幕は、期間限定の間借りが好評につき全国大会のあとも延長営業している（#3676・2026-11-15 オーナー指示）。
 // 第3章の帰郷の朝（ch3_enmaku_cleanup）で延長が決まる。福岡の店はバイトが回している。
 // 台詞は data/dialogue/ch5_tokyo.json（てつこと夜の公園は第3章の場面を使う）。現在地は flags._ch2_region = "tokyo"。
+import { ROKURO_PLACE, workshopOpen } from "../core/rokuro.js";
 import { chapterFiveTalkIds } from "./ch5-talks.js";
 import { state, save, timeOfDay, markMet } from "../core/state.js";
 import { DB, sceneBg } from "../core/data.js";
@@ -72,6 +73,7 @@ export const TOKYO_SPOTS = Object.freeze([
   rivalSpot({ id: "ch5_tokyo_saku", charId: "ayatori", label: "煙幕", area: "綾取の店", x: 58, y: 62, theme: "rival", glyph: "煙", face: "ayatori",
     preview: "bg_yohaku_shop", stamina: -16, stat: "insight",
     talks: ["ch5_tokyo_saku", "ch5_tokyo_ayatori_b", "ch5_tokyo_ayatori_c", "ch5_tokyo_saku_d", "ch5_tokyo_saku_e", "ch5_tokyo_saku_f", "ch5_tokyo_saku_g", "ch5_tokyo_saku_h"], desc: "好評につき延長中の間借り店。お茶と、ノートの続き。" }),
+  spot({ id: "ch5_tokyo_kumogama", ...ROKURO_PLACE, kind: "shop", noTime: true, desc: "工房に預けたハガルを受け取る。" }),
   spot({ id: "ch5_tokyo_park", label: "公園", area: "池のある公園", x: 69, y: 62, theme: "park", glyph: "園", preview: "bg_tokyo_park",
     stamina: 20, desc: "何も決めずに歩いて、少し体を休める。" }),
   // 裏口のてつこは地図の行き先にせず、mukai のシフトの帰りに会う（VOL11）。
@@ -119,7 +121,7 @@ const chainPin = (entry, value) => (chainStageAt(value, entry.id)
   ? Object.freeze(Object.defineProperties({}, { ...Object.getOwnPropertyDescriptors(entry), hasNew: { value: () => true, enumerable: true } }))
   : entry;
 /** 東京の地図に出す今の行き先（帰りの配送便は昼だけ）。 */
-export const tokyoSpotsNow = (value = state) => TOKYO_SPOTS.map(entry => entry.id === HOME_ID ? vanPin(entry, value)
+export const tokyoSpotsNow = (value = state) => TOKYO_SPOTS.filter(entry => entry.id !== "ch5_tokyo_kumogama" || workshopOpen(value)).map(entry => entry.id === HOME_ID ? vanPin(entry, value)
   : entry.id === "ch5_tokyo_mukai" ? Object.freeze({ ...chainPin(entry, value), desc: `ムカイさんの店のシフト（店番・${mukaiShiftPayText(value)}）。帰りに裏口のてつこにも会える。` })
   : chainPin(entry, value));
 
@@ -237,6 +239,11 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
     if (!await careForTetsuko(owner)) return { used: false, exerted: false };
     addStamina(spot.stamina);
     return { used: true, exerted: false };
+  }
+  if (spot.id === "ch5_tokyo_kumogama") {
+    const { visitWorkshop } = await import("../daily/rokuro-workshop.js");
+    if (inTokyo(owner)) await keepDailyHud(() => visitWorkshop({ isCurrent: () => state === owner }));
+    return { used: false, exerted: false };
   }
   if (spot.id === "ch5_tokyo_club") {
     // DJ はミニゲームなので時間・お金・体力を使わない（daily/dj-club.js）。クラブの場面が HUD を外すので、戻ったら日常の HUD を戻す。

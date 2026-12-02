@@ -82,6 +82,15 @@ export const CINEMA_FILMS = Object.freeze({
   space: Object.freeze(["space_land", "space_radio", "space_takeoff", "space_explore", "space_storm"]),
   monster: Object.freeze(["monster_appear", "monster_tower", "monster_sea", "monster_bird", "monster_footprints", "monster_paperboat", "monster_lastprint"]),
   detective: Object.freeze(["det_shadow", "det_interrogation", "det_hat", "det_key", "det_door", "det_cat", "det_cat_desk"]),
+  // 章ごとの新作（#4595・2026-12-02）。原画と依頼文は asset_sources/cinema-bgrade-films-20261202/
+  kungfu: Object.freeze(["kungfu_alley", "kungfu_burst", "kungfu_lid"]),
+  mascot: Object.freeze(["mascot_threat", "mascot_slip", "mascot_milk"]),
+  sandshark: Object.freeze(["sandshark_dune", "sandshark_camel", "sandshark_cart"]),
+  zombie: Object.freeze(["zombie_kick", "zombie_coins", "zombie_bow"]),
+  hose: Object.freeze(["hose_pull", "hose_wrestle", "hose_receipt"]),
+  onsen: Object.freeze(["onsen_fin", "onsen_soak", "onsen_cucumber"]),
+  catfish: Object.freeze(["catfish_rise", "catfish_window", "catfish_bow"]),
+  champ: Object.freeze(["champ_ring", "champ_clash", "champ_water"]),
 });
 export const CINEMA_SCENES = Object.freeze(Object.values(CINEMA_FILMS).flat());
 const CINEMA_AUTO = 3; // screen 行の無い時に流す場面の数（各作品の先頭から）

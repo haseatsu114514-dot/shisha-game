@@ -609,7 +609,8 @@
 .vtc-mix-tools [aria-pressed="true"] { border-color:var(--acc); color:var(--acc); }
 .vtc-mix-recall > div { position:absolute; z-index:2; bottom:calc(100% + .4 * var(--u)); inset-inline-start:0; width:min(100%, 18em);
   display:grid; gap:.25em; padding:.4em; max-height:calc(16 * var(--u)); overflow:auto; border:1px solid #b59d7355; border-radius:1em; background:#17101e; }
-.vtc-scale-bowl { transition:opacity .22s; }
+.vtc-scale-bowl { opacity:0; transition:opacity .22s; }
+.vtc-scale-base + .vtc-scale-bowl { opacity:1; } /* 初回の同期までは空の器だけを表示する。 */
 .vtc-scale-digits { text-shadow:0 0 .4em #3dff8f; }
 .vtc-pull-art { position:absolute; top:calc(4.8 * var(--u)); left:50%; width:calc(34 * var(--u)); aspect-ratio:798/1200; transform:translateX(-50%); }
 .vtc-pull-art img { position:absolute; inset:0; width:100%; height:100%; }

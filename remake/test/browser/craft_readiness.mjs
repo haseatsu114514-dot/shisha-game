@@ -121,6 +121,53 @@ await suite("craft-readiness", async check => {
     await page.evaluate(() => T.session.waitBenchReady(cs, "place"));
   });
 
+  await check("vertical-water-props-prefetch-during-setup", async page => {
+    await init(page);
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    const sink = /\/ui\/vertical-craft\/ui-sink-faucet\.webp$/;
+    await page.route(sink, async route => { await held; await route.continue(); });
+    try {
+      const requested = page.waitForRequest(sink);
+      await page.evaluate(() => {
+        document.documentElement.dataset.vt = "on";
+        window.cs = T.session.newSession("rehearsal");
+        T.session.openBench(cs, { steps: [["setup", "SETUP"], ["mix", "MIX"]] });
+        window.setupReady = T.session.waitBenchReady(cs, "setup");
+      });
+      await requested;
+      await page.evaluate(() => setupReady);
+      assert.equal(await page.locator(".bench").evaluate(node => node.inert), false);
+      const assets = await page.evaluate(() => ["setup", "water"].map(step => T.readiness.craftAssetUrls(cs.mode, { cs, step })));
+      assert(!assets[0].some(url => sink.test(url)), "水入れの絵が機材選びを止めた");
+      assert(assets[1].some(url => sink.test(url)), "縦画面の水入れ素材が準備対象にない");
+    } finally { release(); }
+  });
+
+  await check("ready-waits-for-workbench-behind-scene-curtain", async page => {
+    await init(page);
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    await page.route(/[?]bench-slow-background=1$/, async route => { await held; await route.continue(); });
+    try {
+      const connectedWhileHeld = await page.evaluate(async () => {
+        const { setBg } = await import("./js/core/ui.js");
+        const home = T.data.bgUrl("bg_home");
+        await setBg(home, { instant: true });
+        const previous = new URL(home, document.baseURI);
+        previous.searchParams.set("bench-slow-background", "1");
+        void setBg(previous.href);
+        const bench = T.session.openBench(T.session.newSession("drill"));
+        window.connectedWhenReady = bench.ready.then(() => bench.root.isConnected);
+        await bench.ready.assetsReady;
+        return bench.root.isConnected;
+      });
+      assert.equal(connectedWhileHeld, false);
+    } finally { release(); }
+    assert.equal(await page.evaluate(() => connectedWhenReady), true, "作業台を表示する前に工程の開始を許可した");
+    assert.equal(await page.locator(".bench").evaluate(node => node.inert), false);
+  });
+
   await check("mixed-shapes-keyboard-and-automatic-removal", async page => {
     await init(page);
     // This fixture exercises unlocked mixed coals, independently of the lesson-gate tests.

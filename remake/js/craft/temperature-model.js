@@ -1,4 +1,6 @@
 // 全工程で共有するゲーム内の実効温度帯。位置と許容幅を独立に計算する。
+import { SHAPES, SHAPE_IDS, GRADE_BONUS, hagalSpec } from "../../previews/rokuro/model.mjs";
+import { rokuroShape } from "../core/rokuro.js";
 import { DB } from "../core/data.js";
 import { leafDamageRatio, LEAF_DAMAGE } from "./flavor-life.js";
 import { coalCount, coalWarmth } from "./coals.js";
@@ -65,10 +67,11 @@ export function temperatureBands(cs, flavorById = DB.flavorById) {
   const { mix, equip, mode, leaf } = cs;
   const damage = leafDamageRatio(leaf);
   const bowl = equip?.bowl, hms = equip?.hms, charcoal = equip?.charcoal;
+  const grade = cs.rokuroPieces?.[rokuroShape(bowl)]?.grade;
   const cached = bandCache.get(cs);
   // 実温度は帯との比較に使う。帯の境界は傷み・配合・機材・モードで決まる。
   if (cached && cached.damage === damage && cached.mode === mode && cached.bowl === bowl
-    && cached.hms === hms && cached.charcoal === charcoal && cached.coals.length === coalCount(cs)
+    && cached.grade === grade && cached.hms === hms && cached.charcoal === charcoal && cached.coals.length === coalCount(cs)
     && cached.coals.every((id, i) => id === cs.coalTypes?.[i])
     && sameBandMix(mix, cached.inputs, flavorById)) return cached.bands;
 
@@ -80,7 +83,7 @@ export function temperatureBands(cs, flavorById = DB.flavorById) {
       return { id, grams, tolerance: flavor?.heat_tolerance, maker: flavor?.maker, quality: flavor?.thermal_expression?.quality };
     });
     const coals = Array.from({ length: coalCount(cs) }, (_, i) => cs.coalTypes?.[i]);
-    bandCache.set(cs, { damage, mode, bowl, hms, charcoal, coals, inputs, bands });
+    bandCache.set(cs, { damage, mode, bowl, grade, hms, charcoal, coals, inputs, bands });
   }
   return bands;
 }
@@ -96,11 +99,15 @@ function computeBands(cs, entries, damage, flavorById) {
   const makerWidth = entries.length
     ? entries.reduce((sum, [id, w]) => sum + w * MAKER_SPECS[makerOfFlavor(id, flavorById)].widthFactor, 0) : 1;
   const equippedCraft = usesCraftEquipment(cs);
-  const bowlWidth = equippedCraft ? bowlSpec(cs.equip?.bowl)?.widthFactor : EQUIP_WIDTH_FACTORS.bowl[cs?.equip?.bowl];
+  const bowl = cs?.equip?.bowl;
+  const shape = rokuroShape(bowl);
+  const grade = cs?.rokuroPieces?.[shape]?.grade;
+  const gradeBonus = shape && Object.hasOwn(GRADE_BONUS, grade) ? GRADE_BONUS[grade] : 0;
+  const bowlWidth = equippedCraft ? bowlSpec(bowl)?.widthFactor : EQUIP_WIDTH_FACTORS.bowl[bowl];
   // 教材は表示用の装備を切り替える。持ち込み制作でだけ、実際に置いた混合炭の幅を使う。
   const coalWidth = equippedCraft ? coalWarmth(cs).widthFactor : EQUIP_WIDTH_FACTORS.charcoal[cs?.equip?.charcoal];
-  const equipWidth = (bowlWidth ?? 1) * (EQUIP_WIDTH_FACTORS.hms[cs?.equip?.hms] || 1) * (coalWidth ?? 1.04);
-  const delicateShare = cs?.equip?.bowl === "silicone_bowl" && equippedCraft
+  const equipWidth = ((bowlWidth ?? 1) + gradeBonus) * (EQUIP_WIDTH_FACTORS.hms[cs?.equip?.hms] || 1) * (coalWidth ?? 1.04);
+  const delicateShare = bowl === "silicone_bowl" && equippedCraft
     ? entries.reduce((sum, [id, w]) => sum + (isDelicateAmericanLeaf(id, flavorById) ? w : 0), 0) : 0;
   const totalWidthScale = makerWidth * equipWidth * (1 + .12 * delicateShare);
   const center = .54 * t + SERVING_HEAT_SHIFT;
@@ -217,6 +224,7 @@ export function flavorMakerProblems(items) {
 
 export const EQUIP_WIDTH_FACTORS = Object.freeze({
   bowl: Object.freeze({
+    ...Object.fromEntries(SHAPE_IDS.map(shape => ["rokuro_" + shape, SHAPES[shape].widthFactor])),
     silicone_bowl: 1.00, hagal_80beat: 1.08, nightside_premier_hagal: 1.12, kumogama_phunnel: 1.10,
     suyaki_hagal: 0.90, suyaki_minto: 0.90, suyaki_adam: 0.90, suyaki_naru: 0.90,
     suyaki_sumi: 0.90, suyaki_tsumugi: 0.90, suyaki_rio: 0.90, suyaki_hiyori: 0.90, suyaki_samechan: 0.90,
@@ -298,6 +306,11 @@ export const EQUIP_CATEGORY_GUIDE = Object.freeze({
 
 const flatThreePower = coalWarmth({ equip: { charcoal: "flat_charcoal" } }).power;
 export const EQUIP_THERMAL_SPECS = Object.freeze({
+  ...Object.fromEntries(SHAPE_IDS.map(shape => {
+    const spec = hagalSpec({ shape, grade: "C" });
+    return [spec.id, Object.freeze({ ...spec, type: "bowl", warmup: `容量${spec.capacity}g`, hold: "示温釉",
+      summary: "熱で藍から朱へ色が移る。蒸らし温度の目安が洞察★1つ分、細かく読める。" })];
+  })),
   silicone_bowl: Object.freeze({
     id: "silicone_bowl", type: "bowl", capacity: 12, widthFactor: 1.00,
     steamRate: .94, pullRate: .84,
@@ -392,7 +405,12 @@ export function handlingFactor(cs, key) {
   return (bowlSpec(equip?.bowl)?.[key] ?? 1) * (EQUIP_THERMAL_SPECS[equip?.hms]?.[key] ?? 1);
 }
 
-export function equipSpecOf(id) {
+export function equipSpecOf(id, pieces) {
+  const shape = rokuroShape(id);
+  if (shape && pieces?.[shape]) {
+    const spec = hagalSpec({ shape, grade: pieces[shape].grade, warped: pieces[shape].warped });
+    if (spec) return { ...EQUIP_THERMAL_SPECS[id], ...spec };
+  }
   if (EQUIP_THERMAL_SPECS[id]) return EQUIP_THERMAL_SPECS[id];
   if (String(id || "").startsWith("suyaki_")) {
     return {
@@ -418,9 +436,9 @@ function formatRatioDelta(targetVal, currentVal, { widerIsEasier = true } = {}) 
  * ショップ・準備画面用の装備比較データ生成。
  * 強く動くことが常に有利とは限らないため、単なる緑の上昇表示ではなくトレードオフを明記する。
  */
-export function compareEquipment(targetId, currentId) {
-  const target = equipSpecOf(targetId);
-  const current = equipSpecOf(currentId) || target;
+export function compareEquipment(targetId, currentId, pieces) {
+  const target = equipSpecOf(targetId, pieces);
+  const current = equipSpecOf(currentId, pieces) || target;
   if (!target) return null;
   const same = target.id === current?.id;
   const rows = [];

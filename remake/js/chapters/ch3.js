@@ -1,4 +1,5 @@
 // 第3章・東京到着から全国大会前夜までを、場面単位で保存する。
+import { ROKURO_PLACE, kilnPiece, workshopOpen } from "../core/rokuro.js";
 import { DB, bgUrl, displayName, loadConfessionDialogue } from "../core/data.js";
 import { TOURNAMENT_VENUE_BG } from "../core/tournament-venues.js";
 import { el } from "../core/util.js";
@@ -779,6 +780,8 @@ function freeTimeChoices(value) {
     ...(canReflect(value) ? [{ id: "reflect", place: "shrine", label: "池の弁天堂で振り返る", reasonText: "学んだことを火にして、心得の盤に灯す", ok: true, consumes: false, reflect: true }] : []),
     // 夜だけ、路地の地下のクラブSEAMでDJ（時間を使わない。初回は店主の針間ヨルとの出会い。DJS11）
     ...djNightChoices(value, window),
+    ...(workshopOpen(value) ? [{ id: "kumogama", place: "kumogama", label: ROKURO_PLACE.label,
+      reasonText: kilnPiece(value) ? "窯の器を見に行く" : "ろくろ体験・昼の行動1回・3,000円", ok: true, consumes: !kilnPiece(value) }] : []),
     ...availableChapterThreeTrials(value).map(trial => ({ id: `trial-${trial.id}`, trialId: trial.id, place: "mukai",
       label: `作業台で${trial.label}`, reasonText: "聞いたことを、自分の一台で確かめる", ok: true, consumes: false })),
   ];
@@ -798,6 +801,19 @@ async function openTokyoMap(owner) {
     const action = actions.find(item => item.id === selection.action);
     if (action?.trialId) { await runTrial(owner, action.trialId); return; }
     if (action?.reflect) { await reflectAt("tokyo_shrine"); if (current(owner)) await renderStage(owner); return; }
+    if (action?.id === "kumogama") {
+      const { visitWorkshop } = await withSceneLoading(import("../daily/rokuro-workshop.js"), "工房を開いています…");
+      if (!current(owner)) return;
+      const controller = owner.controller = new AbortController();
+      try {
+        const sameWindow = () => current(owner) && state.day === window.day && state.slot === window.slot
+          && chapterThreeFreeTime(state)?.id === window.id;
+        if (await visitWorkshop({ signal: controller.signal, isCurrent: sameWindow }) && sameWindow()
+          && completeChapterThreeFreeTime(state, window.id)) save();
+      } finally { if (owner.controller === controller) owner.controller = null; }
+      if (current(owner)) await renderStage(owner);
+      return;
+    }
     if (action?.dj) { await visitClub(owner); if (current(owner)) await renderStage(owner); return; }
     if (action) await goOuting(owner, window.id, action.id);
   }

@@ -130,7 +130,8 @@ const backgroundOf = (region) => typeof region?.background === "function" ? regi
 export async function chooseSpot(opts = {}) {
   // 初回だけ: 看板の顔とスロットの図柄が読めてから地図を出す（遅い回線でも最大2秒・GUI20・21）
   const url = backgroundOf(regionOf(opts)) || bgUrl(`bg_osu_map_${timeOfDay()}`);
-  const backdrop = setBg(url, { fast: true, brief: true, mapBackdrop: true });
+  const wakingAtHome = state.slot === 0 && !!document.getElementById?.("bg")?.lastElementChild?.dataset.homeScene;
+  const backdrop = setBg(url, { instant: wakingAtHome, fast: true, brief: true, mapBackdrop: true });
   const assets = Promise.all([uiArtReady(), storeLogosReady(), imageReady(FACILITY_SHEET, 2000, { keep: true }), backdrop.assetsReady]);
   await Promise.all([backdrop, withSceneLoading(assets, "マップを準備しています…")]);
   return await openMap(opts, url, backdrop);
@@ -347,7 +348,10 @@ function openMap({ notice = "", reminder = "", eventPin = null, eventPinLabel = 
       const known = knowsOwner(s);
       const portrait = av.ok && !detailsWerePortrait ? spotPortrait(s) : null;
       const label = av.why === "locked" ? "？？？" : known ? spotDetailLabel(s) : s.unknownLabel || s.label;
-      const visitHint = av.ok && known && (hasChapterTwoVisitContinuation(s) ? "会話の続き" : s.visitHint);
+      const tsumugiHere = state.chapter === 1 && s.kind === "tonari" && state.visitedDay.tonari_customer !== state.day
+        && spotPeople(s, { visitBlock }).some(person => person.id === "tsumugi" && person.known);
+      const visitHint = av.ok && known && (tsumugiHere ? "客席でつむぎに会える"
+        : hasChapterTwoVisitContinuation(s) ? "会話の続き" : s.visitHint);
       info.classList.add("spot-selected");
       info.setAttribute("role", "button");
       info.setAttribute("tabindex", "0");
