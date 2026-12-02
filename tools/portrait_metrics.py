@@ -153,6 +153,40 @@ def measure(entry: dict, cid: str, manifest: dict, chars: dict, style: str = CLA
     }
 
 
+BASE_CM = 172  # spriteScale 1.0 ＝ はじめ（現行の立ち絵）の身長
+HEIGHT_WARN, HEIGHT_ERROR = 0.02, 0.04   # 設定の身長と会話画面の見かけの身長の差（割合）。警告／CIを止める
+
+
+def crown_to_foot_game(entry: dict, cid: str, manifest: dict, chars: dict, style: str = CLASSIC) -> float | None:
+    """会話画面（1280x720）での、髪の頭頂〜足元の高さ（画素）。帽子・髪飾りは含めない＝見かけの身長"""
+    k = game_factor(entry, cid, manifest, chars, style)
+    p = manifest_portraits(manifest, style).get(actor_ids_by_art().get(entry.get("folder", cid), entry.get("folder", cid)))
+    if k is None or p is None or "crown" not in entry:
+        return None
+    return (1200 * (1 - p["b"]) - entry["crown"][1]) * k
+
+
+def height_findings(data: dict, manifest: dict, chars: dict) -> list[dict]:
+    """身長の設定（data/characters.json の height_cm）がある人ごとに、会話画面での見かけの身長（cm換算）を出す。
+    換算の基準は、現行の立ち絵のはじめ（172cm）の頭頂〜足元。spriteScale が設定の身長と合っているかを確かめる。"""
+    ref_entry = entries(data, CLASSIC).get("hajime")
+    ref = crown_to_foot_game(ref_entry, "hajime", manifest, chars, CLASSIC) if ref_entry else None
+    if not ref:
+        return []
+    out = []
+    for style in styles(data):
+        for cid, e in sorted(entries(data, style).items()):
+            c = chars.get(e.get("folder", cid)) or {}
+            cm = c.get("height_cm")
+            if not cm:
+                continue
+            h = crown_to_foot_game(e, cid, manifest, chars, style)
+            if h:
+                eff = BASE_CM * h / ref
+                out.append({"id": cid, "style": style, "height_cm": cm, "effective_cm": eff, "diff": eff / cm - 1})
+    return out
+
+
 def icon_box(entry: dict, icon: dict) -> tuple[float, float, float] | None:
     """顔アイコンの切り抜き枠 (x0, y0, 辺)。顔の大きさ（頭の高さ×頬の幅の相乗平均）が辺の icon.face 倍、
     頭の上下の中央が上から icon.mid_y の位置、頬の左右の中央が枠の中央に来る"""
@@ -242,6 +276,14 @@ def cmd_check() -> int:
                 m2 = measure(found[same], same, manifest, chars, style)
                 if m2 and abs(m["head_game"] / m2["head_game"] - 1) > spec["same_person_tolerance"]:
                     warns.append(f"{tag}{cid}: 同じ人物の {same} と会話画面での頭の大きさが {abs(m['head_game'] / m2['head_game'] - 1) * 100:.0f}% 違う")
+    for f in height_findings(data, manifest, chars):
+        tag = "" if f["style"] == CLASSIC else f"[{f['style']}] "
+        msg = (f"{tag}{f['id']}: 身長の設定 {f['height_cm']}cm に対し、会話画面では約{f['effective_cm']:.0f}cm に見える（{f['diff'] * 100:+.1f}%）。"
+               "data/characters.json の spriteScale（新版は spriteScaleVariants.new）を見直す（docs/portrait_standard.md「身長をそろえる」）")
+        if abs(f["diff"]) > HEIGHT_ERROR:
+            errors.append(msg)
+        elif abs(f["diff"]) > HEIGHT_WARN:
+            warns.append(msg)
     for w in warns:
         print(f"WARN: {w}")
     if errors:

@@ -175,6 +175,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-actor.enter { opacity: 0; transform: translateY(calc(2.6 * var(--u))) scale(1.03); }
 .vt-actor.flip { scale: -1 1; }
 .vt-actor.hop { animation: vt-hop 0.34s var(--ease-out); }
+.vt-actor.leave { opacity: 0; transform: translateY(calc(1.6 * var(--u))); pointer-events: none; }
 @keyframes vt-hop { 0% { translate: 0 0; } 38% { translate: 0 calc(-1 * var(--u)); } 100% { translate: 0 0; } }
 .vt-cg { position: absolute; inset: 0; transition: opacity 0.3s; }
 .vt-cg > i { position: absolute; inset: 0; background-repeat: no-repeat; }
