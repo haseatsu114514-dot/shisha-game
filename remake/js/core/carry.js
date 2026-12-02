@@ -369,6 +369,18 @@ export const FLAG_EXACT_RULES = [
   ["_ch5_tokyo_talks", "progression"],
   ["_cheat_go", "progression"],
   ["_cinema_visit", "progression"],
+  ["_cinema_seen_ch2_shark", "progression"],
+  ["_cinema_seen_ch2_kungfu", "progression"],
+  ["_cinema_seen_ch2_mascot", "progression"],
+  ["_cinema_seen_ch2_space", "progression"],
+  ["_cinema_seen_ch2_monster", "progression"],
+  ["_cinema_seen_ch2_detective", "progression"],
+  ["_cinema_seen_ch4_shark", "progression"],
+  ["_cinema_seen_ch4_zombie", "progression"],
+  ["_cinema_seen_ch4_shisha", "progression"],
+  ["_cinema_seen_ch5_shark", "progression"],
+  ["_cinema_seen_ch5_monster", "progression"],
+  ["_cinema_seen_ch5_champ", "progression"],
   ["_city_guest_day", "progression"],
   ["_coal_cube_learned", "unlock"], // キューブ炭の授業（M-W1）
   ["_coal_four_unlocked", "unlock"], // 炭の4点置き（M-W2）
@@ -817,6 +829,8 @@ export const FLAG_FAMILY_RULES = [
   ["_cafe_recall_*", "progression"],
   ["_city_guest_count_*", "progression"], // 繰り返しの来店の巡回の位置（daily/city-guests.js・RVE07）
   ["_city_guest_seen_*", "progression"],
+  ["_cinema_seen_*", "progression"], // 路地裏シネマで観た作品（core/cinema-discovery.js）。周回では最初から観直す
+  ["_cinema_count_*", "progression"], // 作品ごとに次に流す上映の位置（core/cinema-discovery.js の countFlag）
   ["_petit_seen_*", "progression"], // プチ修羅場の読んだ場面（core/petit-shuraba.js の petitSeenFlag）
   ["_roam_seen_*", "person"],
   ["_trpg_topic_*", "person"], // 部活の話は周回ごとに対面し直す

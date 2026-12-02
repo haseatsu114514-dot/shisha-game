@@ -14,10 +14,10 @@ const expected = {
   tsumugi: "07-12", mashiro: "12-07", hiyori: "11-01", samechan: "06-20",
   pakki: "10-10", sensu: "12-16", emil: "08-25", da_silva: "06-24",
   uezono: "03-04", mukai_master: "04-13", tetsuko: "02-22", salaryman: "12-01",
-  uranaishi: "02-29", maki: "04-10", sai: "06-06", yoru: "11-04",
+  uranaishi: "02-29", maki: "04-10", sai: "06-06", yoru: "11-04", meguru: "10-08",
   faris: "07-24", khalil: "10-20", noor: "09-28",
 };
-assert.equal(Object.keys(expected).length, 35);
+assert.equal(Object.keys(expected).length, 36);
 const withBirthday = profiles.filter(c => Object.hasOwn(c, "birthday"));
 // Exact roster excludes retired characters, aliases and unnamed roles from birthdays.
 assert.deepEqual(withBirthday.map(c => c.id).sort(), Object.keys(expected).sort());
@@ -33,4 +33,4 @@ for (const { id, birthday } of withBirthday) {
   dates.add(birthday);
   assert.equal(birthday, expected[id], `${id}: must match the owner-approved date`);
 }
-console.log("PASS: 35 official birthdays match, are valid and unique, including 02-29");
+console.log("PASS: 36 official birthdays match, are valid and unique, including 02-29");
