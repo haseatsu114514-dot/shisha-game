@@ -6,6 +6,12 @@ const map = '[data-destination-selection]:not(.done)';
 const t = id => `[data-test="${id}"]`;
 const shots = process.env.COMPARISON_DIR;
 if (shots) fs.mkdirSync(shots, { recursive: true });
+// ポスター棚の絵は、オーナーが選んだ9枚だけを置く（他の案は入れない）。
+assert.deepEqual(fs.readdirSync(new URL("../../img/cinema-posters/", import.meta.url)).sort(), [
+  "poster_ch2_kungfu_A.webp", "poster_ch2_mascot_A.webp", "poster_ch2_shark_B.webp",
+  "poster_ch4_shark_C.webp", "poster_ch4_shisha_C.webp", "poster_ch4_zombie_A.webp",
+  "poster_ch5_champ_C.webp", "poster_ch5_monster_A.webp", "poster_ch5_shark_B.webp",
+]);
 const capture = async (page, name) => { if (shots) await page.screenshot({ path: `${shots}/${name}.png` }); };
 async function setup(page, { introduced = false, run = false } = {}) {
   page.setDefaultTimeout(30000);
@@ -237,5 +243,117 @@ await suite("cinema", async check => {
         assert.equal(result.used, false); assert.deepEqual(result.after, result.before);
       }
     }, options);
+
+    // ポスター棚: その回に上映する作品だけを、上映順に横へ送る。見た作品には札が出て、もう一度選べる。
+    for (const [chapter, ids] of [
+      [2, ["ch2_shark", "ch2_kungfu", "ch2_mascot"]],
+      [4, ["ch4_shark", "ch4_zombie", "ch4_shisha"]],
+      [5, ["ch5_shark", "ch5_monster", "ch5_champ", "ch2_shark", "ch2_kungfu", "ch2_mascot",
+        "ch4_shark", "ch4_zombie", "ch4_shisha"]],
+    ]) {
+      await check(`${mode}-ch${chapter}-poster-swipe-and-rewatch`, async page => {
+        await setup(page, { introduced: true });
+        const seenId = ids[1];
+        await page.evaluate(({ chapter, seenId }) => {
+          const s = C.core.state;
+          s.chapter = chapter;
+          if (chapter === 4) s.flags._ch4_prep = { startDay: 14, days: 5 };
+          s.flags[`_cinema_seen_${seenId}`] = true;
+          C.vn.vnTest.turbo = false; C.vn.vnTest.choose = null;
+          C.before = C.snapshot();
+          C.screening = C.cinema.visitCinema();
+        }, { chapter, seenId });
+        await page.locator("#vn.active").waitFor();
+        for (let i = 0; i < 40 && !await page.locator("#vn .vn-choices.posters.show").count(); i++) {
+          if (options.hasTouch) {
+            const telop = await page.evaluate(() => document.documentElement.dataset.look === "vertical");
+            await page.locator(telop ? t("vt-telop") : "#vn .vn-box").tap({ timeout: 2000 }).catch(() => {});
+          }
+          else await page.keyboard.press("Enter");
+          await page.waitForTimeout(150);
+        }
+        await page.locator("#vn .vn-choices.posters.show").waitFor({ state: "attached" });
+        // 縦画面（既定）では棚が上の絵へ移り、決定は返事の札（vt-choice）になる。
+        const vertical = await page.evaluate(() => document.documentElement.dataset.look === "vertical");
+        const shelf = vertical ? ".vt-pic" : "#vn .vn-choices.posters.show";
+        const plate = vertical ? t("vt-choice-0") : `${shelf} .vn-poster-confirm`;
+        await page.locator(`${shelf} > .vn-poster-swipe`).waitFor();
+        const cards = await page.locator(`${shelf} .vn-poster-card`).evaluateAll(nodes => nodes.map(node => ({
+          id: node.dataset.posterId, seen: node.dataset.seen, badge: !!node.querySelector(".vn-poster-seen"),
+          src: node.querySelector("img").getAttribute("src"),
+        })));
+        assert.deepEqual(cards.map(card => card.id), ids, "only this visit's films, in offer order");
+        const picks = await page.evaluate(async () => (await import("./js/core/cinema-discovery.js")).CINEMA_POSTER_PICKS);
+        for (const card of cards) {
+          assert.equal(card.src, `img/cinema-posters/poster_${card.id}_${picks[card.id]}.webp`, card.id);
+          assert.equal(card.badge, card.id === seenId, `${card.id} watched badge`);
+        }
+        await page.waitForFunction(sel => [...document.querySelectorAll(`${sel} .vn-poster-img`)]
+          .every(img => img.complete && img.naturalWidth === 864), shelf);
+        const centre = () => page.locator(`${shelf} .vn-poster-swipe`).getAttribute("data-index");
+        const title = async () => (await page.locator(plate).textContent()).trim();
+        assert.equal(await centre(), "0");
+        assert.equal(await page.locator(`${shelf} ${t("poster-prev")}`).isDisabled(), true);
+        if (!vertical) {
+          await assertFits(page, plate);
+          await assertFits(page, `${shelf} .vn-poster-card[data-offset="0"]`);
+        } else {
+          // 縦画面は上の絵の中に収まり、テロップ（会話）に掛からない。
+          const fit = await page.evaluate(() => {
+            const r = s => document.querySelector(s).getBoundingClientRect();
+            const pic = r(".vt-pic"), card = r('.vt-pic .vn-poster-card[data-offset="0"]'), telop = r(".vt-glass");
+            return card.width > 0 && card.left >= pic.left - 1 && card.right <= pic.right + 1 && card.top >= pic.top - 1
+              && card.bottom <= telop.top + 1;
+          });
+          assert(fit, "the centre poster stays inside the picture, above the dialogue");
+        }
+        await capture(page, `${mode}-ch${chapter}-01-first`);
+        // 指（またはマウス）で左へ送る。途中の姿も撮る。
+        const box = await page.locator(`${shelf} .vn-poster-card[data-offset="0"]`).boundingBox();
+        const y = box.y + box.height / 2, x = box.x + box.width / 2;
+        await page.mouse.move(x, y); await page.mouse.down();
+        for (let step = 1; step <= 6; step++) await page.mouse.move(x - step * box.width * 0.07, y);
+        await capture(page, `${mode}-ch${chapter}-02-mid-swipe`);
+        await page.mouse.up();
+        assert.equal(await centre(), "1", "swipe left shows the next film");
+        assert.equal(await page.evaluate(() => !!C.core.state.flags._cinema_visit), false, "swiping does not pick");
+        await page.waitForTimeout(320);
+        await capture(page, `${mode}-ch${chapter}-03-after-swipe-watched`);
+        await page.mouse.move(x, y); await page.mouse.down();
+        await page.mouse.move(x + box.width * 0.4, y, { steps: 6 }); await page.mouse.up();
+        assert.equal(await centre(), "0", "swipe right goes back");
+        for (let i = 1; i < ids.length; i++) await page.keyboard.press("ArrowRight");
+        await page.keyboard.press("ArrowRight");
+        assert.equal(await centre(), String(ids.length - 1), "stops at the last film");
+        assert.equal(await page.locator(`${shelf} ${t("poster-next")}`).isDisabled(), true);
+        await page.waitForFunction(({ plate, last }) => document.querySelector(plate)?.textContent.includes(last),
+          { plate, last: await page.evaluate(async id => (await import("./js/core/cinema-discovery.js")).CINEMA_FILMS[id].title, ids.at(-1)) });
+        await page.waitForTimeout(320);
+        await capture(page, `${mode}-ch${chapter}-04-last`);
+        // 視聴済みの作品をもう一度選ぶ（再上映）。題名の札で決める。
+        await hit(page, `${shelf} ${t("poster-prev")}`);
+        await page.locator(`${shelf} .vn-poster-swipe[data-index="${ids.length - 2}"]`).waitFor();
+        // 視聴済みの1本（2番目）を、右隣に置く。
+        for (let at = ids.length - 2; at !== 2; at += at < 2 ? 1 : -1) await page.keyboard.press(at < 2 ? "ArrowRight" : "ArrowLeft");
+        await page.locator(`${shelf} .vn-poster-swipe[data-index="2"]`).waitFor();
+        await page.waitForTimeout(320);
+        // 横に覗いている1枚を押すと、その作品が中央に来る（まだ決めない）。
+        const side = page.locator(`${shelf} .vn-poster-card[data-poster-id="${seenId}"]`);
+        const sideBox = await side.boundingBox();
+        const near = { position: { x: sideBox.width / 2, y: 18 } }; // 矢印の札を避けて上の方を押す
+        await (options.hasTouch ? side.tap(near) : side.click(near));
+        assert.equal(await centre(), "1");
+        await page.waitForTimeout(150);
+        assert.equal(await title(), await page.evaluate(async id =>
+          (await import("./js/core/cinema-discovery.js")).CINEMA_FILMS[id].title, seenId), "the title plate follows the centre poster");
+        await page.evaluate(() => { C.vn.vnTest.turbo = true; });
+        await hit(page, plate);
+        const result = await page.evaluate(async () => ({ used: await C.screening, after: C.snapshot(), events: C.events }));
+        assert.equal(result.used, true, "a watched film can be watched again");
+        assert(result.events.includes(`cinema_${seenId}`), "the picked film plays");
+        assert.equal(result.after.flags[`_cinema_seen_${seenId}`], true);
+        assert.equal(result.after.money, await page.evaluate(() => C.before.money - 1000), "one ticket per visit");
+      }, options);
+    }
   }
 });

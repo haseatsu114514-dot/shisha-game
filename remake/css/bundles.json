@@ -60,7 +60,8 @@
    "out": "vn/bundle.css",
    "files": [
     "vn/shisha-diagram.css",
-    "vn/conversation-cutin.css"
+    "vn/conversation-cutin.css",
+    "vn/poster-swipe.css"
    ]
   },
   {

@@ -179,3 +179,156 @@
 @keyframes vn-cutin-squash { from { transform: scaleY(1); opacity: 1; } to { transform: scaleY(.04); opacity: 0; } }
 @keyframes vn-cutin-streak { from { transform: translateX(-30%); opacity: .9; } to { transform: none; opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .vn-cutin, .vn-cutin *, .vn-cutin-dim { animation: none !important; } }
+
+/* ===== css/vn/poster-swipe.css ===== */
+/* 映画館のポスター棚（engine.js showPosterChoices / vn/poster-swipe.js）。
+   中央に1枚を大きく、左右の1枚ずつを小さく覗かせる。ポスターは 3:4。題名とコピーは絵にあるので文字は重ねない。
+   横画面では会話欄の上（.vn-choices.posters）、縦画面では上の絵（.vt-pic、looks/vertical/talk.js が移す）に置く。 */
+#vn .vn-choices.posters {
+  top: 10px !important;
+  bottom: auto !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  transform: none !important;
+  overflow: visible !important;
+  padding: 0 !important;
+  gap: 10px;
+  counter-reset: none;
+}
+#vn .vn-choices.posters > .vn-poster-swipe { height: 404px; --poster-step: 96%; }
+.vn-poster-swipe {
+  --poster-step: 96%;
+  --side-scale: .72;
+  position: relative;
+  width: 100%;
+  container-type: size; /* 狭い縦の絵でも左右の1枚が覗くよう、ポスターの高さを棚の幅でも抑える */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.vn-poster-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+.vn-poster-swipe.dragging .vn-poster-viewport { cursor: grabbing; }
+.vn-poster-track { position: absolute; inset: 0; --drag: 0px; }
+.vn-poster-card {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  height: min(calc(100cqh - 40px), 82cqw);
+  width: auto;
+  aspect-ratio: 3 / 4;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #120a08;
+  /* 額縁: 黒い縁と真鍮の細い線、上映室の灯りの照り返し */
+  outline: 5px solid #1b110c;
+  box-shadow: 0 0 0 7px #b48a46, 0 0 0 9px #2a1a10, 0 14px 28px rgba(0, 0, 0, .6);
+  transform: translateX(calc(-50% + var(--offset) * var(--poster-step) + var(--drag))) scale(var(--side-scale));
+  transform-origin: 50% 50%;
+  opacity: .55;
+  filter: brightness(.6) saturate(.8);
+  transition: transform .26s cubic-bezier(.2, .8, .2, 1), opacity .26s ease, filter .26s ease;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.vn-poster-swipe.dragging .vn-poster-card { transition: none; }
+.vn-poster-card[data-offset="0"] {
+  transform: translateX(calc(-50% + var(--drag))) scale(1);
+  opacity: 1;
+  filter: none;
+  z-index: 2;
+  box-shadow: 0 0 0 7px #d8b265, 0 0 0 9px #2a1a10, 0 0 40px rgba(255, 196, 110, .4), 0 14px 28px rgba(0, 0, 0, .6);
+}
+.vn-poster-card:is([data-offset="2"], [data-offset="-2"]) { opacity: 0; pointer-events: none; }
+.vn-poster-card:focus-visible { box-shadow: 0 0 0 7px #ffe08a, 0 0 0 11px #2a1a10, 0 0 40px rgba(255, 210, 120, .5); }
+.vn-poster-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+/* 視聴済み: 額縁の上辺にかけた札。絵の題名やコピーには重ねない。 */
+.vn-poster-seen {
+  position: absolute;
+  top: -19px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-3deg);
+  padding: 2px 12px 3px;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: .16em;
+  white-space: nowrap;
+  color: #fff6dc;
+  background: linear-gradient(#b8312a, #8a1d19);
+  border: 2px solid #f1d38a;
+  border-radius: 3px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .45);
+  pointer-events: none;
+}
+.vn-poster-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  width: 48px;
+  height: 76px;
+  margin-top: -44px;
+  padding: 0 0 6px;
+  font-size: 46px;
+  line-height: 1;
+  color: #ffe6b0;
+  background: rgba(20, 10, 6, .74);
+  border: 2px solid #b48a46;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.vn-poster-arrow.prev { left: 4px; }
+.vn-poster-arrow.next { right: 4px; }
+#vn .vn-choices.posters .vn-poster-arrow.prev { left: calc(50% - 300px); }
+#vn .vn-choices.posters .vn-poster-arrow.next { right: calc(50% - 300px); }
+.vn-poster-arrow:disabled { opacity: .22; cursor: default; }
+.vn-poster-arrow:not(:disabled):is(:hover, :focus-visible) { color: #1a1206; background: #e3bd6c; }
+.vn-poster-count {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-align: center;
+  color: #ffe6b0;
+  text-shadow: 0 1px 3px #000, 0 0 6px #000;
+  pointer-events: none;
+}
+#vn .vn-choices.posters > .vn-poster-confirm {
+  width: min(520px, 90%);
+  padding: 10px 26px;
+  font-size: 24px;
+  animation: none;
+}
+/* 縦画面: 上の絵の、場所の札とテロップの間に置く。 */
+.vt-pic > .vn-poster-swipe {
+  --poster-step: 80%;
+  --side-scale: .66;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 7%;
+  height: 64%;
+  z-index: 6;
+}
+.vt-pic > .vn-poster-swipe .vn-poster-seen { font-size: 13px; top: -16px; }
+.vt-pic > .vn-poster-swipe .vn-poster-arrow { width: 34px; height: 60px; margin-top: -36px; font-size: 34px; }
+.vt-pic > .vn-poster-swipe .vn-poster-count { font-size: 13px; }
+@media (prefers-reduced-motion: reduce) {
+  .vn-poster-card { transition: none; }
+}

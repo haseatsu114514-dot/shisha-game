@@ -50,6 +50,18 @@ export const CINEMA_FILMS = Object.freeze({
     ["bg_rojiura_cinema_ch5_champ_1", "bg_rojiura_cinema_ch5_champ_2", "bg_rojiura_cinema_ch5_champ_3"]),
 });
 
+// 選択画面のポスター。9本ともオーナーがA/B/Cから選んだ1枚（2026-12-02）。題名とコピーは絵に描いてある。
+export const CINEMA_POSTER_PICKS = Object.freeze({
+  ch2_shark: "B", ch2_kungfu: "A", ch2_mascot: "A",
+  ch4_shark: "C", ch4_zombie: "A", ch4_shisha: "C",
+  ch5_shark: "B", ch5_monster: "A", ch5_champ: "C",
+});
+/** index.html から見たポスターの場所。 */
+export const cinemaPosterUrl = id => CINEMA_POSTER_PICKS[id]
+  ? `img/cinema-posters/poster_${id}_${CINEMA_POSTER_PICKS[id]}.webp` : null;
+/** 見たことのある作品か。上映を選んで精算したときに cinema.js が seenFlag を立てる（セーブに残る）。 */
+export const cinemaFilmSeen = (game, item) => !!item && game?.flags?.[item.seenFlag] === true;
+
 export const CINEMA_FILM_LIST = Object.freeze(Object.values(CINEMA_FILMS));
 export const cinemaFilmByScene = Object.freeze(Object.fromEntries(
   CINEMA_FILM_LIST.map(item => [item.scene, item])));
@@ -77,7 +89,11 @@ export function buildCinemaSelectDialogue(game) {
       { speaker: "", face: "", text: "電球の灯る看板をくぐり、小さな上映室の赤い席に座った" },
       { speaker: "", face: "", text: "窓口の手書きの札に、今期の上映が並んでいる" },
       { speaker: "hajime", face: "normal", text: "（どれを見る？）" },
-      { type: "choice", id: "cinema_pick", choices: films.map(item => ({ text: item.title, next: item.id })) },
+      // ポスターを横に送って選ぶ（engine.js の layout "posters"）。見た作品も、もう一度選べる。
+      { type: "choice", id: "cinema_pick", layout: "posters", choices: films.map(item => ({
+        text: item.title, next: item.id, poster: cinemaPosterUrl(item.id), poster_id: item.id,
+        seen: cinemaFilmSeen(game, item),
+      })) },
     ],
     branches: Object.fromEntries(films.map(item => [item.id, [{ type: "jump", next_id: item.scene }]])),
   };

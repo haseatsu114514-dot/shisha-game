@@ -4630,6 +4630,11 @@
         "remake/js/daily/map-reveals.js",
         "remake/js/core/data.js",
         "remake/test/browser/cinema.mjs",
+        "remake/js/vn/poster-swipe.js",
+        "remake/js/vn/engine.js",
+        "remake/js/looks/vertical/talk.js",
+        "remake/css/vn/poster-swipe.css",
+        "remake/img/cinema-posters/*.webp",
         "assets/ui/map-rojiura-cinema.webp",
         "assets/backgrounds/bg_rojiura_cinema*.png",
         "remake/img/backgrounds/bg_rojiura_cinema*.webp"
