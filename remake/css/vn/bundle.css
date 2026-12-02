@@ -182,11 +182,13 @@
 
 /* ===== css/vn/poster-swipe.css ===== */
 /* 映画館のポスター棚（engine.js showPosterChoices / vn/poster-swipe.js）。
-   中央に1枚を大きく、左右の1枚ずつを小さく覗かせる。ポスターは 3:4。題名とコピーは絵にあるので文字は重ねない。
-   横画面では会話欄の上（.vn-choices.posters）、縦画面では上の絵（.vt-pic、looks/vertical/talk.js が移す）に置く。 */
+   2026-12-02 オーナー「映画の選び方は左右と決定だけにしてあとはしっかりポスターを映す」:
+   1枚だけを、切らずに入る一番大きな大きさで中央に映す（3:4・題名とコピーまで全部見える）。操作は左右の矢印と「決定」。
+   選ぶ間は会話欄と操作札を隠す。横画面では舞台いっぱい（.vn-choices.posters）、縦画面では上の絵（.vt-pic、looks/vertical/talk.js が移す）。 */
+#vn.posters-choosing :is(.vn-box, .vn-controls) { visibility: hidden; }
 #vn .vn-choices.posters {
-  top: 10px !important;
-  bottom: auto !important;
+  top: 12px !important;
+  bottom: 14px !important;
   left: 0 !important;
   right: 0 !important;
   width: auto !important;
@@ -197,13 +199,16 @@
   gap: 10px;
   counter-reset: none;
 }
-#vn .vn-choices.posters > .vn-poster-swipe { height: 404px; --poster-step: 96%; }
+#vn .vn-choices.posters > .vn-poster-swipe { flex: 1 1 auto; min-height: 0; }
 .vn-poster-swipe {
-  --poster-step: 96%;
-  --side-scale: .72;
+  /* 札（視聴済み）の分だけ上を空け、左右に矢印の幅を取る */
+  --badge-room: 24px;
+  --arrow-w: 60px;
+  --side-gap: 18px;
   position: relative;
   width: 100%;
-  container-type: size; /* 狭い縦の絵でも左右の1枚が覗くよう、ポスターの高さを棚の幅でも抑える */
+  height: 100%;
+  container-type: size;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -217,48 +222,41 @@
 .vn-poster-swipe.dragging .vn-poster-viewport { cursor: grabbing; }
 .vn-poster-track { position: absolute; inset: 0; --drag: 0px; }
 .vn-poster-card {
+  --card-h: min(calc(100cqh - var(--badge-room) - 8px), calc((100cqw - 2 * (var(--arrow-w) + var(--side-gap)) - 16px) * 4 / 3));
   position: absolute;
   left: 50%;
-  top: 14px;
-  height: min(calc(100cqh - 40px), 82cqw);
-  width: auto;
-  aspect-ratio: 3 / 4;
+  top: calc(var(--badge-room) + (100cqh - var(--badge-room) - 8px - var(--card-h)) / 2);
+  height: var(--card-h);
+  width: calc(var(--card-h) * 3 / 4);
   margin: 0;
   padding: 0;
   border: 0;
   background: #120a08;
   /* 額縁: 黒い縁と真鍮の細い線、上映室の灯りの照り返し */
-  outline: 5px solid #1b110c;
-  box-shadow: 0 0 0 7px #b48a46, 0 0 0 9px #2a1a10, 0 14px 28px rgba(0, 0, 0, .6);
-  transform: translateX(calc(-50% + var(--offset) * var(--poster-step) + var(--drag))) scale(var(--side-scale));
-  transform-origin: 50% 50%;
-  opacity: .55;
-  filter: brightness(.6) saturate(.8);
-  transition: transform .26s cubic-bezier(.2, .8, .2, 1), opacity .26s ease, filter .26s ease;
+  outline: 4px solid #1b110c;
+  box-shadow: 0 0 0 6px #d8b265, 0 0 0 8px #2a1a10, 0 0 40px rgba(255, 196, 110, .38), 0 14px 28px rgba(0, 0, 0, .6);
+  transform: translateX(calc(-50% + var(--offset) * (100% + 120px) + var(--drag)));
+  visibility: hidden;
+  transition: transform .26s cubic-bezier(.2, .8, .2, 1), visibility 0s .26s;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+.vn-poster-card[data-offset="0"] { visibility: visible; z-index: 2; transition: transform .26s cubic-bezier(.2, .8, .2, 1); }
+/* 隣の作品は、指で送っている間だけ滑り込む（止まっている間は覗かせない） */
+.vn-poster-swipe.dragging .vn-poster-card:is([data-offset="1"], [data-offset="-1"]) { visibility: visible; }
 .vn-poster-swipe.dragging .vn-poster-card { transition: none; }
-.vn-poster-card[data-offset="0"] {
-  transform: translateX(calc(-50% + var(--drag))) scale(1);
-  opacity: 1;
-  filter: none;
-  z-index: 2;
-  box-shadow: 0 0 0 7px #d8b265, 0 0 0 9px #2a1a10, 0 0 40px rgba(255, 196, 110, .4), 0 14px 28px rgba(0, 0, 0, .6);
-}
-.vn-poster-card:is([data-offset="2"], [data-offset="-2"]) { opacity: 0; pointer-events: none; }
-.vn-poster-card:focus-visible { box-shadow: 0 0 0 7px #ffe08a, 0 0 0 11px #2a1a10, 0 0 40px rgba(255, 210, 120, .5); }
+.vn-poster-card:focus-visible { box-shadow: 0 0 0 6px #ffe08a, 0 0 0 10px #2a1a10, 0 0 40px rgba(255, 210, 120, .5); }
 .vn-poster-img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain; /* 切らない（枠も 3:4 なので余白は出ない） */
   pointer-events: none;
 }
 /* 視聴済み: 額縁の上辺にかけた札。絵の題名やコピーには重ねない。 */
 .vn-poster-seen {
   position: absolute;
-  top: -19px;
+  top: -21px;
   left: 50%;
   transform: translateX(-50%) rotate(-3deg);
   padding: 2px 12px 3px;
@@ -276,59 +274,49 @@
 }
 .vn-poster-arrow {
   position: absolute;
-  top: 50%;
+  top: calc(var(--badge-room) + (100cqh - var(--badge-room)) / 2);
   z-index: 3;
-  width: 48px;
-  height: 76px;
-  margin-top: -44px;
+  width: var(--arrow-w);
+  height: calc(var(--arrow-w) * 1.5);
+  margin-top: calc(var(--arrow-w) * -.75);
   padding: 0 0 6px;
-  font-size: 46px;
+  font-size: calc(var(--arrow-w) * .8);
   line-height: 1;
   color: #ffe6b0;
-  background: rgba(20, 10, 6, .74);
+  background: rgba(20, 10, 6, .78);
   border: 2px solid #b48a46;
   border-radius: 10px;
   cursor: pointer;
 }
-.vn-poster-arrow.prev { left: 4px; }
-.vn-poster-arrow.next { right: 4px; }
-#vn .vn-choices.posters .vn-poster-arrow.prev { left: calc(50% - 300px); }
-#vn .vn-choices.posters .vn-poster-arrow.next { right: calc(50% - 300px); }
+/* 矢印はポスターの左右のすぐ外 */
+.vn-poster-arrow.prev { left: max(4px, calc(50% - min(calc(100cqh - var(--badge-room) - 8px), calc((100cqw - 2 * (var(--arrow-w) + var(--side-gap)) - 16px) * 4 / 3)) * 3 / 8 - var(--side-gap) - var(--arrow-w))); }
+.vn-poster-arrow.next { right: max(4px, calc(50% - min(calc(100cqh - var(--badge-room) - 8px), calc((100cqw - 2 * (var(--arrow-w) + var(--side-gap)) - 16px) * 4 / 3)) * 3 / 8 - var(--side-gap) - var(--arrow-w))); }
 .vn-poster-arrow:disabled { opacity: .22; cursor: default; }
 .vn-poster-arrow:not(:disabled):is(:hover, :focus-visible) { color: #1a1206; background: #e3bd6c; }
-.vn-poster-count {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 2px;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: .1em;
-  text-align: center;
-  color: #ffe6b0;
-  text-shadow: 0 1px 3px #000, 0 0 6px #000;
-  pointer-events: none;
-}
 #vn .vn-choices.posters > .vn-poster-confirm {
-  width: min(520px, 90%);
+  flex: 0 0 auto;
+  width: 280px;
   padding: 10px 26px;
-  font-size: 24px;
+  font-size: 26px;
+  letter-spacing: .3em;
   animation: none;
 }
-/* 縦画面: 上の絵の、場所の札とテロップの間に置く。 */
+/* 縦画面: 上の絵いっぱい（場所の札の下から）。テロップと返事の札は隠し、決定は右下の大きな札、左右は十字キーでも送れる。 */
+.vt-shell[data-posters="true"] :is(.vt-name, .vt-glass, .vt-choices) { display: none !important; }
 .vt-pic > .vn-poster-swipe {
-  --poster-step: 80%;
-  --side-scale: .66;
+  --arrow-w: 38px;
+  --side-gap: 8px;
+  --badge-room: 22px;
   position: absolute;
   left: 0;
   right: 0;
-  top: 7%;
-  height: 64%;
+  top: 44px;
+  bottom: 8px;
+  width: auto;
+  height: auto;
   z-index: 6;
 }
-.vt-pic > .vn-poster-swipe .vn-poster-seen { font-size: 13px; top: -16px; }
-.vt-pic > .vn-poster-swipe .vn-poster-arrow { width: 34px; height: 60px; margin-top: -36px; font-size: 34px; }
-.vt-pic > .vn-poster-swipe .vn-poster-count { font-size: 13px; }
+.vt-pic > .vn-poster-swipe .vn-poster-seen { font-size: 14px; top: -19px; }
 @media (prefers-reduced-motion: reduce) {
   .vn-poster-card { transition: none; }
 }

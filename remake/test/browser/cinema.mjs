@@ -241,6 +241,7 @@ await suite("cinema", async check => {
         }
         for (let i = 0; i < index; i++) await page.keyboard.press("ArrowRight");
         await page.locator(`.vn-poster-swipe[data-index="${index}"]`).waitFor({ state: "attached" });
+        await page.waitForTimeout(450); // 出た直後の押下は受けない（poster-swipe.js POSTER_PICK_GUARD_MS）
         await hit(page, "#vn .vn-poster-confirm");
         await page.waitForFunction(shot => [...document.querySelectorAll("#bg .bg-img")].some(node =>
           node.style.backgroundImage.includes(shot) && !node.dataset.tint), shot);
@@ -282,10 +283,10 @@ await suite("cinema", async check => {
           await page.waitForTimeout(150);
         }
         await page.locator("#vn .vn-choices.posters.show").waitFor({ state: "attached" });
-        // 縦画面（既定）では棚が上の絵へ移り、決定は返事の札（vt-choice）になる。
+        // 縦画面（既定）では棚が上の絵へ移り、決定は右下の大きな札（vt-a）。横画面は棚の下の「決定」。
         const vertical = await page.evaluate(() => document.documentElement.dataset.look === "vertical");
         const shelf = vertical ? ".vt-pic" : "#vn .vn-choices.posters.show";
-        const plate = vertical ? t("vt-choice-0") : `${shelf} .vn-poster-confirm`;
+        const plate = vertical ? t("vt-a") : `${shelf} .vn-poster-confirm`;
         await page.locator(`${shelf} > .vn-poster-swipe`).waitFor();
         const cards = await page.locator(`${shelf} .vn-poster-card`).evaluateAll(nodes => nodes.map(node => ({
           id: node.dataset.posterId, seen: node.dataset.seen, badge: !!node.querySelector(".vn-poster-seen"),
@@ -300,24 +301,45 @@ await suite("cinema", async check => {
         await page.waitForFunction(sel => [...document.querySelectorAll(`${sel} .vn-poster-img`)]
           .every(img => img.complete && img.naturalWidth === 864), shelf);
         const centre = () => page.locator(`${shelf} .vn-poster-swipe`).getAttribute("data-index");
-        const title = async () => (await page.locator(plate).textContent()).trim();
+        const titleOf = id => page.evaluate(async id => (await import("./js/core/cinema-discovery.js")).CINEMA_FILMS[id].title, id);
+        const current = () => page.locator("#vn .vn-poster-confirm").getAttribute("data-title");
         assert.equal(await centre(), "0");
+        assert.equal(await current(), await titleOf(ids[0]));
         assert.equal(await page.locator(`${shelf} ${t("poster-prev")}`).isDisabled(), true);
-        if (!vertical) {
-          await assertFits(page, plate);
-          await assertFits(page, `${shelf} .vn-poster-card[data-offset="0"]`);
-        } else {
-          // 縦画面は上の絵の中に収まり、テロップ（会話）に掛からない。
-          const fit = await page.evaluate(() => {
-            const r = s => document.querySelector(s).getBoundingClientRect();
-            const pic = r(".vt-pic"), card = r('.vt-pic .vn-poster-card[data-offset="0"]'), telop = r(".vt-glass");
-            return card.width > 0 && card.left >= pic.left - 1 && card.right <= pic.right + 1 && card.top >= pic.top - 1
-              && card.bottom <= telop.top + 1;
-          });
-          assert(fit, "the centre poster stays inside the picture, above the dialogue");
-        }
+        // 操作は左右と決定だけ。題名の札・数・会話欄は出さず、隣のポスターも覗かせない。
+        // 1枚だけを、切らずに（3:4 のまま）大きく、絵の中に丸ごと映す。
+        const view = await page.evaluate(({ shelf, vertical }) => {
+          const r = n => n.getBoundingClientRect();
+          const area = r(vertical ? document.querySelector(".vt-pic") : document.getElementById("stage"));
+          const card = document.querySelector(`${shelf} .vn-poster-card[data-offset="0"]`);
+          const img = card.querySelector("img"), c = r(card), i = r(img);
+          const shown = [...document.querySelectorAll(`${shelf} .vn-poster-card`)]
+            .filter(node => getComputedStyle(node).visibility === "visible").length;
+          const hiddenTalk = vertical
+            ? [".vt-glass", ".vt-name", ".vt-choices"].every(q => getComputedStyle(document.querySelector(q)).display === "none")
+            : ["#vn .vn-box", "#vn .vn-controls"].every(q => getComputedStyle(document.querySelector(q)).visibility === "hidden");
+          const plate = document.querySelector("#vn .vn-poster-confirm");
+          return {
+            shown, hiddenTalk, count: document.querySelectorAll(".vn-poster-count").length,
+            fit: getComputedStyle(img).objectFit, ratio: i.width / i.height,
+            inside: c.left >= area.left - 1 && c.right <= area.right + 1 && c.top >= area.top - 1 && c.bottom <= area.bottom + 1,
+            // 高さか幅のどちらかで、入る限り大きく（縦持ちのスマホは幅で決まる）
+            share: Math.max(c.height / area.height, c.width / area.width), plate: plate.textContent.trim(),
+            choices: [...document.querySelectorAll("#vn .vn-choices.show > .vn-choice")].length,
+          };
+        }, { shelf, vertical });
+        assert.equal(view.shown, 1, "no peeking neighbours at rest");
+        assert(view.hiddenTalk, "the dialogue box is hidden while choosing");
+        assert.equal(view.count, 0, "no counter");
+        assert.equal(view.fit, "contain");
+        assert(Math.abs(view.ratio - 0.75) < 0.01, `whole 3:4 poster ${view.ratio}`);
+        assert(view.inside, "the whole poster is on screen");
+        assert(view.share > 0.72, `poster is large (${view.share.toFixed(2)} of the height or width)`);
+        assert.equal(view.plate, "決定"); assert.equal(view.choices, 1, "one confirm control");
+        if (!vertical) await assertFits(page, plate);
+        else assert.equal(await page.locator(plate).isDisabled(), false);
         await capture(page, `${mode}-ch${chapter}-01-first`);
-        // 指（またはマウス）で左へ送る。途中の姿も撮る。
+        // 指（またはマウス）で左へ送る。途中だけ隣が滑り込む。
         const box = await page.locator(`${shelf} .vn-poster-card[data-offset="0"]`).boundingBox();
         const y = box.y + box.height / 2, x = box.x + box.width / 2;
         await page.mouse.move(x, y); await page.mouse.down();
@@ -325,6 +347,7 @@ await suite("cinema", async check => {
         await capture(page, `${mode}-ch${chapter}-02-mid-swipe`);
         await page.mouse.up();
         assert.equal(await centre(), "1", "swipe left shows the next film");
+        assert.equal(await current(), await titleOf(ids[1]));
         assert.equal(await page.evaluate(() => !!C.core.state.flags._cinema_visit), false, "swiping does not pick");
         await page.waitForTimeout(320);
         await capture(page, `${mode}-ch${chapter}-03-after-swipe-watched`);
@@ -334,27 +357,20 @@ await suite("cinema", async check => {
         for (let i = 1; i < ids.length; i++) await page.keyboard.press("ArrowRight");
         await page.keyboard.press("ArrowRight");
         assert.equal(await centre(), String(ids.length - 1), "stops at the last film");
+        assert.equal(await current(), await titleOf(ids.at(-1)));
         assert.equal(await page.locator(`${shelf} ${t("poster-next")}`).isDisabled(), true);
-        await page.waitForFunction(({ plate, last }) => document.querySelector(plate)?.textContent.includes(last),
-          { plate, last: await page.evaluate(async id => (await import("./js/core/cinema-discovery.js")).CINEMA_FILMS[id].title, ids.at(-1)) });
         await page.waitForTimeout(320);
         await capture(page, `${mode}-ch${chapter}-04-last`);
-        // 視聴済みの作品をもう一度選ぶ（再上映）。題名の札で決める。
+        // 視聴済みの作品（2番目）まで、矢印（縦画面は十字キーも）で戻ってもう一度見る。
         await hit(page, `${shelf} ${t("poster-prev")}`);
         await page.locator(`${shelf} .vn-poster-swipe[data-index="${ids.length - 2}"]`).waitFor();
-        // 視聴済みの1本（2番目）を、右隣に置く。
-        for (let at = ids.length - 2; at !== 2; at += at < 2 ? 1 : -1) await page.keyboard.press(at < 2 ? "ArrowRight" : "ArrowLeft");
-        await page.locator(`${shelf} .vn-poster-swipe[data-index="2"]`).waitFor();
-        await page.waitForTimeout(320);
-        // 横に覗いている1枚を押すと、その作品が中央に来る（まだ決めない）。
-        const side = page.locator(`${shelf} .vn-poster-card[data-poster-id="${seenId}"]`);
-        const sideBox = await side.boundingBox();
-        const near = { position: { x: sideBox.width / 2, y: 18 } }; // 矢印の札を避けて上の方を押す
-        await (options.hasTouch ? side.tap(near) : side.click(near));
+        if (vertical && ids.length > 3) {
+          await page.locator(t("vt-dp-left")).dispatchEvent("click"); // 十字キーの絵が押し位置を覆うので要素へ直接
+          assert.equal(await centre(), String(ids.length - 3), "the d-pad left also moves");
+        }
+        while (Number(await centre()) > 1) await page.keyboard.press("ArrowLeft");
         assert.equal(await centre(), "1");
-        await page.waitForTimeout(150);
-        assert.equal(await title(), await page.evaluate(async id =>
-          (await import("./js/core/cinema-discovery.js")).CINEMA_FILMS[id].title, seenId), "the title plate follows the centre poster");
+        assert.equal(await current(), await titleOf(seenId), "the confirm control follows the centre poster");
         await page.evaluate(() => { C.vn.vnTest.turbo = true; });
         await hit(page, plate);
         const result = await page.evaluate(async () => ({ used: await C.screening, after: C.snapshot(), events: C.events }));

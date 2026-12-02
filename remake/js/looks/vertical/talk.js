@@ -239,6 +239,7 @@ export function createTalkScene(frame) {
     const shelf = liveShelf();
     if (shelf) frame.picture.append(shelf);
     const posters = !!frame.picture.querySelector(":scope > .vn-poster-swipe");
+    frame.root.dataset.posters = String(posters); // 選ぶ間はテロップと返事の札を隠す（css/vn/poster-swipe.css）
 
     // 返事
     const list = liveChoices();
@@ -322,6 +323,7 @@ export function createTalkScene(frame) {
       cg.hidden = true; delete cg.dataset.url;
       cutin.replaceChildren(); cutin.hidden = true; cutinSig = "";
       frame.root.dataset.choosing = "false";
+      delete frame.root.dataset.posters;
     },
     sync, syncText,
     relayout() { layoutActors(true); cutinSig = ""; syncCutin(); },

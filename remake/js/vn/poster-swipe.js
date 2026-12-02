@@ -1,10 +1,13 @@
 // 映画館のポスターを横に送って選ぶ選択肢（choice の layout: "posters"）。
-// 中央の1枚が今の候補。左右の1枚ずつは小さく覗かせる。指・マウスのドラッグ、矢印ボタン、←→キーで送る。
-// 決めるのは中央のポスターを押すか、下の題名の札（.vn-choice）を押す。端で止まり、ループはしない。
+// 2026-12-02 オーナー「映画の選び方は左右と決定だけにしてあとはしっかりポスターを映す」:
+// 1枚だけを大きく丸ごと映し、操作は左右の矢印と「決定」の札（.vn-choice）だけ。隣の作品は覗かせず、数も出さない。
+// 指・マウスのドラッグ（送る途中だけ隣が滑り込む）と←→キーでも送れる。端で止まり、ループはしない。
 import { el } from "../core/util.js";
 
 export const POSTER_SWIPE_THRESHOLD = 48; // 送ったとみなす横の移動（ステージpx）
 const TAP_SLOP = 8;
+// 会話を送った指の続き（同じタップの click）で、出たばかりの棚が作品を決めないように。
+export const POSTER_PICK_GUARD_MS = 400;
 
 /**
  * @param {{ choices: Array<{text:string, poster?:string, poster_id?:string, seen?:boolean}>,
@@ -13,6 +16,8 @@ const TAP_SLOP = 8;
 export function createPosterSwipe({ choices, onPick, onMove = () => {}, start = 0 }) {
   const list = choices || [];
   let index = Math.max(0, Math.min(list.length - 1, start | 0));
+  const shownAt = performance.now();
+  const pick = () => { if (performance.now() - shownAt >= POSTER_PICK_GUARD_MS) onPick(list[index]); };
   const cards = list.map((c, i) => el("button.vn-poster-card", {
     type: "button",
     "aria-label": `${c.text}${c.seen ? "（視聴済み）" : ""}`,
@@ -20,7 +25,7 @@ export function createPosterSwipe({ choices, onPick, onMove = () => {}, start = 
     onclick: (e) => {
       e.stopPropagation();
       if (dragMoved) return;
-      if (i === index) onPick(list[i]); else go(i);
+      if (i === index) pick(); else go(i);
     },
   }, [
     el("img.vn-poster-img", { src: c.poster || "", alt: "", draggable: "false", decoding: "async" }),
@@ -34,14 +39,13 @@ export function createPosterSwipe({ choices, onPick, onMove = () => {}, start = 
     onclick: (e) => { e.stopPropagation(); go(index + (dir === "prev" ? -1 : 1)); },
   });
   const prev = arrow("prev", "前の映画"), next = arrow("next", "次の映画");
-  const count = el("div.vn-poster-count", { "aria-hidden": "true" });
   const confirm = el("button.vn-choice.vn-poster-confirm", {
-    type: "button", dataset: { test: "poster-confirm" },
-    onclick: (e) => { e.stopPropagation(); onPick(list[index]); },
+    type: "button", text: "決定", dataset: { test: "poster-confirm" },
+    onclick: (e) => { e.stopPropagation(); pick(); },
   });
   const root = el("div.vn-poster-swipe", {
     role: "group", "aria-roledescription": "ポスターの棚", "aria-label": "上映中の映画",
-  }, [prev, viewport, next, count]);
+  }, [prev, viewport, next]);
 
   function render() {
     cards.forEach((card, i) => {
@@ -53,8 +57,9 @@ export function createPosterSwipe({ choices, onPick, onMove = () => {}, start = 
     });
     prev.disabled = index <= 0;
     next.disabled = index >= list.length - 1;
-    count.textContent = `${index + 1} / ${list.length}`;
-    confirm.textContent = list[index]?.text || "";
+    const title = list[index]?.text || "";
+    confirm.setAttribute("aria-label", `${title}${list[index]?.seen ? "（視聴済み）" : ""}を見る`);
+    confirm.dataset.title = title;
     root.dataset.index = String(index);
   }
   function go(target) {

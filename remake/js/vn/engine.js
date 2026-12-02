@@ -1417,6 +1417,7 @@ function dropPosterShelf() {
   liveShelf = null;
   if (running) running.posterSwipe = null;
   dom.choices.classList.remove("posters");
+  layers.vn.classList.remove("posters-choosing");
 }
 
 // 映画館のポスターを横に送って1本選ぶ（core/cinema-discovery.js）。題名とコピーは絵にあるので重ねない。
@@ -1428,7 +1429,6 @@ function showPosterChoices(line) {
     onMove: () => {
       if (running !== r || !r.waitingChoice || r.choiceLine !== line) return;
       SE.uiCursor?.();
-      fitOneLine(swipe.confirm, 18);
     },
   });
   r.posterSwipe = swipe;
@@ -1437,8 +1437,9 @@ function showPosterChoices(line) {
   dom.choices.classList.add("show", "posters");
   r.choiceShownAt = performance.now();
   r.choiceNavigated = false;
+  // 選ぶ間は会話欄と操作札を隠し、ポスターを大きく映す（css/vn/poster-swipe.css）。
+  layers.vn.classList.add("posters-choosing");
   swipe.confirm.focus();
-  fitOneLine(swipe.confirm, 18);
   kickAuto();
 }
 
