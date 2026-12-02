@@ -2,9 +2,9 @@
 // 作業台の登録（contexts: ["craft"]）から、出てくるキャラ全員と会った話だけを、明かす章（minChapter）から出す。
 // まだ読んでいない話を先に出し、読み終えて自分で先へ進めた話を記録する（core/loading-comic-log.js）。
 import { KNOWN_AT_START } from "./state.js";
-import { comicLoadingRequired } from "./loading.js";
+import { comicLoadingRequired, useSceneLoadingComics } from "./loading.js";
 import { hasMetCharacter } from "./title-art-unlock.js";
-import { hasReadLoadingComic, recordLoadingComicRead } from "./loading-comic-log.js";
+import { loadingComicHistory, recordLoadingComicRead, recordLoadingComicShown } from "./loading-comic-log.js";
 
 // 続きのセーブがない起動（はじめて遊ぶ人）は、新しいゲームの開始時に会っている相手の話だけにする。
 const FRESH_GAME = Object.freeze({ met: Object.fromEntries(KNOWN_AT_START.map(id => [id, true])), flags: {}, contacts: ["sumi"], story: {} });
@@ -21,7 +21,8 @@ export function gameLoadingOptions(save, { chapter, record = true } = {}) {
     context: "craft",
     chapter: Number.isInteger(chapter) && chapter > 0 ? chapter : saved,
     isMet: id => hasMetCharacter(game, id),
-    isRead: hasReadLoadingComic,
+    shownHistory: loadingComicHistory,
+    onShown: record && useSceneLoadingComics() ? recordLoadingComicShown : null,
     onRead: record && comicLoadingRequired() ? comic => recordLoadingComicRead(comic.id) : null,
   };
 }
