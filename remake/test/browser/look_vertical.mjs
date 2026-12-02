@@ -1923,7 +1923,9 @@ await suite("look_vertical", async (check) => {
     await start(.644, false, { mint: 8, vanilla: 4 });
     await windowOf(); // This blend has a narrower visible bar even when adjacent landing cells could reach it.
     await start(.545, false, { mint: 12 });
-    // #4560/#4578: 上げ吸いは右の端ほど強くなったので、冷えた所からこの広い帯に届くのは右端の2目盛り（以前は一番強い1目盛り）
+    // 冷えた所からの上げ吸い。シリコンではいちばん強い一目盛り、反応の大きい80beatでは二目盛りが届く。
+    await windowOf();
+    await start(.545, false, { mint: 12 }, { equip: { bowl: "hagal_80beat", hms: "lotos_hagal", charcoal: "flat_charcoal" } });
     await windowOf(2);
 
     await page.setViewportSize({ width: 320, height: 568 });
