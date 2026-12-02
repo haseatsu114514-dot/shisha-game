@@ -441,7 +441,7 @@ Output ONE complete figure on a tall canvas about 1085x1450, the figure at least
 
 ## 表情差分：ヌール（HSC09・#4640）
 
-#4640 で Codex が足した悲しみ・真剣・照れは、現行（旧版）の枠に新バージョンの絵をそのまま入れていたため外した（2026-12-02 オーナー「全部外す」。外した6枚は PR #4659 のコミット `cb58e0c7` に残る）。作り直すのは**新バージョンの3表情だけ**。現行の画風を選んだ時は、無い表情が通常の顔になる（`remake/js/core/portrait-resolver.js`）ので、現行の枠には入れない。
+#4640 で Codex が足した悲しみ・真剣・照れは、現行（旧版）の枠に新バージョンの絵をそのまま入れていたため外した（2026-12-02 オーナー「全部外す」。外した6枚は PR #4659 のコミット `cb58e0c7` に残る）。**新バージョンの3表情を、同じ日に OpenAI 画像API（images/edits）で作り直して採用した**（`asset_sources/portraits/noor-2703/gen_4640.py`。下の文の「ポーズ」を、表情を切り替えても絵が跳ばないよう「通常のまま」に絞った版）。現行の画風を選んだ時は、無い表情が通常の顔になる（`remake/js/core/portrait-resolver.js`）ので、現行の枠には入れない。
 
 参照（1回の生成で4枚・1表情。リポジトリのファイルを渡す）：
 - ① 合格済みの新しい通常の原画 `asset_sources/portraits/noor-2703/new/normal-source.png`（本人・顔・服・頭の大きさ・足元・線の太さの基準）
@@ -462,9 +462,9 @@ STYLE STANDARD (shisha-game cast): draw this character in the same artist's hand
 
 Output ONE complete figure on a tall canvas about 1085x1450, the figure at least 1300 px tall from the top of the hair to the soles. Entire hair, sunglasses, both hands (five fingers each) and both boots visible with a transparent margin on every side. True RGBA transparent background, also between the limbs. No floor, cast shadow, glow, border, text, labels, grid, watermark or extra objects.
 
-sad:     Expression SAD: quietly sad and a little apologetic, not crying and no tears: inner ends of the eyebrows lifted, eyes looking slightly down, mouth closed in a small downward curve. The hand on the hip relaxes and that arm hangs loosely at her side; everything else exactly as image 1.
+sad:     Expression SAD: quietly sad and a little apologetic, not crying and no tears: inner ends of the eyebrows lifted, eyes looking slightly down, mouth closed in a small downward curve. Same pose as image 1.
 serious: Expression SERIOUS: earnest and focused, not angry: eyebrows level and slightly lowered, eyes steady and looking straight ahead, mouth closed in a straight line. Pose exactly as image 1, hand on hip.
-blush:   Expression BLUSH: shy and happy: a light pink blush across both cheeks and the bridge of the nose drawn as a flat cel color (no airbrush), eyes glancing to the side, a small closed-mouth smile. The free hand lightly holds the end of the beige scarf near her collarbone; the hand on the hip stays as image 1.
+blush:   Expression BLUSH: shy and happy: a light pink blush across both cheeks and the bridge of the nose drawn as a flat cel color (no airbrush), eyes glancing a little to the side, a small closed-mouth smile. Same pose as image 1.
 ```
 
 ## 試作1回目でわかったこと（2026-11-02）
