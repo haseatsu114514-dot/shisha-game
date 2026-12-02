@@ -57,6 +57,7 @@ function readCutin(host) {
     art: host.querySelector("img.ci-portrait")?.currentSrc || host.querySelector("img.ci-portrait")?.src || "",
     bg: host.querySelector("img.ci-art-background")?.currentSrc || host.querySelector("img.ci-art-background")?.src || "",
     name,
+    subName: textOf(host.querySelector(".ci-name-sub")),
     plainName: name?.getAttribute("aria-label") || textOf(name),
     title: textOf(host.querySelector(".ci-title")),
     line: host.querySelector(".ci-line")?.dataset.line,
@@ -149,7 +150,9 @@ export function createCoverScene(frame, own) {
       card.bg ? el("img.vt-cv-bg", { src: card.bg, alt: "", draggable: "false" }) : null,
       el("i.vt-cv-veil"),
       card.art ? el("div.vt-cv-figure", [el("img.vt-cv-art", { src: card.art, alt: "", draggable: "false" })]) : null,
-      el("div.vt-cv-band", [el("i.vt-cv-accent"), nameHtml(card.name)]),
+      el("div.vt-cv-band", [el("i.vt-cv-accent"), card.subName
+        ? el("div.vt-cv-name-stack", [nameHtml(card.name), el("small", { text: card.subName })])
+        : nameHtml(card.name)]),
       card.title ? el("div.vt-cv-tag", { text: card.title }) : null,
       el("div.vt-cv-say", [
         card.line ? introQuote(card.line) : null,

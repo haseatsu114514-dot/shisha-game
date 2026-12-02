@@ -102,14 +102,15 @@ export function illustratedIntro(id, variant, intro, main, portrait, art, backgr
   ]);
 }
 
-function fitWidth(node, max, high, low, limit) {
+function fitWidth(node, scaleX, high, low, limit) {
+  const fits = () => Math.max(node.offsetWidth, node.scrollWidth) * scaleX <= limit;
   node.style.fontSize = `${high}px`;
-  if (node.scrollWidth <= limit && node.offsetWidth * max <= limit) return high;
+  if (fits()) return high;
   let lo = low, hi = high - 1;
   while (lo < hi) {
     const size = Math.ceil((lo + hi) / 2);
     node.style.fontSize = `${size}px`;
-    if (node.offsetWidth * max > limit || node.scrollWidth > limit) hi = size - 1;
+    if (!fits()) hi = size - 1;
     else lo = size;
   }
   node.style.fontSize = `${lo}px`;
@@ -124,8 +125,11 @@ export function layoutIntro(host, id, variant, intro) {
   const sub = host.querySelector(".ci-name-sub");
   // ふりがなの分だけ上に空けるので、帯（高さ148px）に収まるよう最大の字を小さくする
   // 2行目の小さい名前（sub_name）がある時は主の名前を少し抑え、2行分を帯の中へ収める
-  fitWidth(name, .86, sub ? 124 : (name.classList.contains("has-ruby") ? 116 : 150), 40, 596 - shift);
-  if (sub) fitWidth(sub, 1, 26, 16, 596 - shift);
+  fitWidth(name, .86, sub ? 92 : (name.classList.contains("has-ruby") ? 116 : 150), 40, 596 - shift);
+  if (sub) {
+    fitWidth(sub, 1, 26, 16, 596 - shift);
+    sub.parentElement.style.width = `${Math.max(sub.offsetWidth, name.offsetWidth * .86)}px`;
+  }
   const title = host.querySelector(".ci-title");
   title.style.fontSize = "28px";
   if (title.scrollWidth > 580 - shift) fitWidth(title, 1, 27, 20, 580 - shift);
