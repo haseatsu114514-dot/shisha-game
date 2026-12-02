@@ -782,6 +782,15 @@
       "run": ["node remake/test/browser/rokuro_preview.mjs"]
     },
     {
+      "id": "rokuro-workshop",
+      "title": "Tokyo pottery workshop, kiln pickup after saving, and the equipped thermo-glaze bowl",
+      "kind": "browser",
+      "weight": 1,
+      "timeout": 5,
+      "paths": ["remake/test/browser/rokuro_workshop.mjs", "remake/js/core/rokuro.js", "remake/js/minigames/rokuro.js", "remake/js/daily/rokuro-workshop.js", "remake/previews/rokuro/**", "data/dialogue/ch3_kumogama.json", "data/equipment.json", "remake/js/chapters/ch3-tokyo-daily.js", "remake/js/chapters/ch5-tokyo.js", "remake/js/craft/temperature-model.js", "remake/js/craft/conditions.js", "remake/js/craft/thermometer.js"],
+      "run": ["node remake/test/browser/rokuro_workshop.mjs"]
+    },
+    {
       "id": "hobby-gear-vol07",
       "title": "Minigame gear bought once at each venue: hatchet, headphones and dice (VOL07)",
       "kind": "quick",

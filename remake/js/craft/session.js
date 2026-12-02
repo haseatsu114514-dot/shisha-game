@@ -89,6 +89,7 @@ export function newSession(mode) {
       { readBonus: growthSkill(state, "K14") ? SKILL_TUNING.forecastRead : 0 }),
     masteryAtStart: { ...state.flavorMastery }, // 練習後の成長で、作り終えた一台の評価を変えない
     equip: { ...state.equip },
+    rokuroPieces: { ...state.flags?._rokuro_pieces },
     appearance: { ...state.appearance },
     mix: {},
     mixInfo: null,

@@ -6,10 +6,10 @@ import { coalWarmth } from "./coals.js";
 import { usesFoil } from "./holes_logic.js";
 
 export function equipmentPreview(cs, { candidate = false } = {}) {
-  const bowl = equipSpecOf(cs.equip.bowl), hms = equipSpecOf(cs.equip.hms);
+  const bowl = equipSpecOf(cs.equip.bowl, cs.rokuroPieces), hms = equipSpecOf(cs.equip.hms);
   // 配置・混合は後の工程で選ぶ。個別比較と同じく、選んだ炭3個で読む。
   const heat = coalWarmth({ equip: cs.equip, place: "triangle" });
-  const width = temperatureBands({ equip: cs.equip }).equipWidth;
+  const width = temperatureBands({ equip: cs.equip, rokuroPieces: cs.rokuroPieces }).equipWidth;
   const foil = usesFoil(cs);
   const rows = [
     ["葉を詰める量", `最大${bowl?.capacity || DB.equipById[cs.equip.bowl]?.capacity || 12}g`],

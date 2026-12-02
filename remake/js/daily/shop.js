@@ -103,6 +103,9 @@ const FLAVOR_BOXES = [
   [19, 608, 280, 252], [310, 607, 288, 251], [607, 600, 281, 259], [889, 609, 288, 247], [1183, 606, 309, 255], [1485, 602, 281, 260],
 ];
 const EQUIP_ART = {
+  rokuro_tsutsu: "bowl_empty_rokuro_tsutsu.png",
+  rokuro_wan: "bowl_empty_rokuro_wan.png",
+  rokuro_hira: "bowl_empty_rokuro_hira.png",
   silicone_bowl: "bowl_empty_silicone.png", hagal_80beat: "bowl_empty_phunnel.png",
   suyaki_hagal: "bowl_empty_clay.png", suyaki_hiyori: "bowl_empty_hiyori.png", suyaki_rei: "bowl_empty_rei.png",
 };

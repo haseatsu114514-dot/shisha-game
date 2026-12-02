@@ -1,0 +1,39 @@
+import { readRokuroResult } from "../../previews/rokuro/model.mjs";
+import { portraitStyle } from "../core/portrait-style.js";
+
+export function runRokuro({ host, signal, muted = false, volume = 0.6, time = "day" } = {}) {
+  if (!host || signal?.aborted) return Promise.resolve(null);
+  const src = new URL("../../previews/rokuro/index.html", import.meta.url);
+  src.search = new URLSearchParams({ embed: "1", mute: muted ? "1" : "0", vol: String(volume), time, style: portraitStyle() });
+  return new Promise(resolve => {
+    const frame = document.createElement("iframe");
+    frame.className = "rokuro-frame";
+    frame.dataset.test = "rokuro-frame";
+    frame.title = "雲窯 東京工房のろくろ体験";
+    frame.allow = "autoplay";
+    Object.assign(frame.style, { position: "absolute", inset: "0", width: "100%", height: "100%", border: "0", zIndex: "60", background: "#211b18" });
+    let accepted = null, done = false;
+    function finish(result) {
+      if (done) return;
+      done = true;
+      window.removeEventListener("message", listen);
+      window.removeEventListener("pagehide", cancel);
+      signal?.removeEventListener("abort", cancel);
+      frame.remove();
+      resolve(result);
+    }
+    const cancel = () => finish(null);
+    function listen(event) {
+      if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
+      if (event.data?.type === "rokuro-result") accepted ??= readRokuroResult(event.data);
+      if (event.data?.type === "rokuro-exit") finish(accepted);
+    }
+    window.addEventListener("message", listen);
+    window.addEventListener("pagehide", cancel, { once: true });
+    signal?.addEventListener("abort", cancel, { once: true });
+    frame.addEventListener("error", cancel, { once: true });
+    frame.addEventListener("load", () => frame.focus(), { once: true });
+    frame.src = src.href;
+    host.append(frame);
+  });
+}
