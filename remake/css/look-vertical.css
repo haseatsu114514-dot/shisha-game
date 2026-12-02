@@ -188,6 +188,49 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 }
 /* 縦に作り直したスチル（2:3・js/looks/vertical/stills.js）: 幅いっぱいに、上をそろえて置く。下は帯の下へ溶かす（VPT12） */
 .vt-cg.tall .vt-cg-art { background-size: cover; background-position: 50% 0%; -webkit-mask-image: linear-gradient(180deg, #000 0, #000 82%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 82%, transparent 100%); }
+/* シーシャの図解（#4583）: ホワイトボードの絵を絵の場所いっぱいに置き、テロップと重ならないように下を空ける。 */
+.vt-diagram {
+  position: absolute;
+  left: calc(1.6 * var(--u));
+  right: calc(1.6 * var(--u));
+  top: calc(2.4 * var(--u));
+  bottom: 42%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.vt-diagram[hidden] { display: none; }
+.vt-diagram .sd-diagram,
+.vt-diagram .vt-sd {
+  position: static;
+  top: auto;
+  right: auto;
+  width: auto;
+  max-width: 100%;
+  max-height: 100%;
+  animation: none;
+  z-index: auto;
+  filter: drop-shadow(0 8px 18px #0006);
+}
+.vt-diagram .sd-art {
+  width: auto;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.vt-diagram .sd-photo {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
 /* 会話カットイン（VPT13）: 本編の帯の写しを、縦の絵の場所の大きさに縮めて置く（js/looks/vertical/talk.js の syncCutin） */
 .vt-cutin { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
 .vt-cutin[hidden] { display: none; }

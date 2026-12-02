@@ -43,6 +43,9 @@ export function createTalkScene(frame) {
   const bg = el("div.vt-bg");
   const actors = el("div.vt-actors");
   const cg = el("div.vt-cg", { hidden: true });
+  // シーシャの図解（#vn の .sd-diagram, #4583）。縦の絵の場所へ大きく写して読めるようにする。
+  const diagram = el("div.vt-diagram", { hidden: true, "aria-hidden": "true", dataset: { test: "vt-diagram" } });
+  let diagramSig = "";
   // 会話カットイン（本編の vn/conversation-cutin.js が #vn の中に出す帯）を、縦の絵の場所へ写す層（VPT13）
   const cutin = el("div.vt-cutin", { "aria-hidden": "true", dataset: { test: "vt-cutin" } });
   let cutinSig = "";
@@ -173,6 +176,24 @@ export function createTalkScene(frame) {
     if (on) cg.style.opacity = String(Math.min(1, opacity));
   }
 
+  /** 本編のシーシャ図解を、縦の絵の場所へ写す（#4583）。出ている間は立ち絵を外して図を大きく見せる。 */
+  function syncDiagram() {
+    const src = document.querySelector("#vn > .sd-diagram");
+    const on = !!src;
+    diagram.hidden = !on;
+    if (!on) {
+      if (diagramSig) { diagram.replaceChildren(); diagramSig = ""; }
+      return on;
+    }
+    const sig = `${src.dataset.step || ""}|${src.classList.contains("sd-still") ? "still" : "motion"}|${src.querySelector(".sd-photo")?.getAttribute("src") || ""}`;
+    if (sig === diagramSig) return on;
+    diagramSig = sig;
+    const copy = src.cloneNode(true);
+    copy.classList.add("vt-sd");
+    diagram.replaceChildren(copy);
+    return on;
+  }
+
   /**
    * 会話カットイン（VPT13。オーナー「縦画面でも会話中にカットインとかたまに入る演出復活させたい」）。
    * 本編の帯（舞台 1280×720 の座標）をそのまま写し、縦の絵の場所の大きさに縮めて置く。出し方・消え方の動きは本編の CSS（css/vn/conversation-cutin.css）のまま。
@@ -227,8 +248,10 @@ export function createTalkScene(frame) {
     const url = mirrorBackground(bg, { dialogueId, wideTournamentStage });
     frame.setAmbient(url);
     syncCg(wideTournamentStage);
+    const diagramOn = syncDiagram();
     syncCutin();
     const speaking = layoutActors();
+    if (diagramOn) actors.hidden = true;
 
     // 名前と色
     const srcName = box.querySelector(".vn-name");
@@ -298,7 +321,7 @@ export function createTalkScene(frame) {
     const front = vn.querySelector(":scope > .ts-live-front");
     if (back) actors.before(back);
     if (front) cutin.before(front);
-    frame.picture.classList.toggle("vt-live-hidden", vn.matches(".flashback, .sepia") || !cg.hidden);
+    frame.picture.classList.toggle("vt-live-hidden", vn.matches(".flashback, .sepia") || !cg.hidden || diagramOn);
     // 上の表示: 場所の名前だけ（VPL12）
     frame.setHud("place", { place: placeOf(url) });
   }
@@ -315,8 +338,9 @@ export function createTalkScene(frame) {
     name: "vn",
     enter() {
       frame.picture.dataset.kind = "stage";
-      frame.picture.append(bg, actors, cg, cutin);
+      frame.picture.append(bg, actors, cg, diagram, cutin);
       cutin.replaceChildren(); cutin.hidden = true; cutinSig = "";
+      diagram.replaceChildren(); diagram.hidden = true; diagramSig = "";
       frame.telop.append(name, glass, choices);
       nameSig = castSig = choiceSig = "\u0000";
       actors.replaceChildren();
@@ -331,11 +355,12 @@ export function createTalkScene(frame) {
       frame.picture.classList.remove("vt-live-hidden");
       actors.replaceChildren();
       cg.hidden = true; delete cg.dataset.url;
+      diagram.replaceChildren(); diagram.hidden = true; diagramSig = "";
       cutin.replaceChildren(); cutin.hidden = true; cutinSig = "";
       frame.root.dataset.choosing = "false";
     },
     sync, syncText,
-    relayout() { layoutActors(true); cutinSig = ""; syncCutin(); },
+    relayout() { layoutActors(true); cutinSig = ""; syncCutin(); diagramSig = ""; syncDiagram(); },
     dir(dir) { if (dir === "up") move(-1); else if (dir === "down") move(1); },
     a() {
       const list = liveChoices();
