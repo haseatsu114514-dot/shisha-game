@@ -55,7 +55,7 @@ export function comment(cs, text, { cls = "", row = null } = {}) {
   let r = row != null ? row % ROWS : nextRow++ % ROWS;
   for (let i = 0; i < ROWS && occupied.has(r); i++) r = (r + 1) % ROWS;
   if (occupied.has(r)) return;
-  const dur = 7.2;
+  const dur = 4; // 文字の先頭が右端に入ってから末尾が左端を抜けるまで（秒）。
   const c = el(`div.nico${cls ? "." + cls : ""}`, { text, dataset: { row: r }, style: { top: `${5 + r * 15}%`, animationDuration: `${dur}s` } });
   b.lane.append(c);
   c.addEventListener("animationend", () => c.remove(), { once: true });
