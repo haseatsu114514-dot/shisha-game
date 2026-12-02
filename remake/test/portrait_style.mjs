@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
+import { VOTE_SETTING_OPTIONS } from "../js/core/vote-style.js";
 import * as craftVersion from '../js/core/craft-version.js';
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const storage = new Map();
@@ -177,7 +178,7 @@ function el(selector,attrs={},children=[]) {
 const configCtx = vm.createContext({config:state.config,document:{body:{dataset:{screen:'vn'}}},el,
  saveConfig(){saves++;},applyVolumes(){},createUiThemeSelect(){return {};},
  LOOKS:[{id:'classic',label:'現行'},{id:'neo',label:'新版'}],DISABLED_LOOKS:['neo'],normalizeLook(v){return v||'classic';},setLook(){},
- CRAFT_VERSIONS:craftVersion.CRAFT_VERSIONS,normalizeCraftVersion:craftVersion.normalizeCraftVersion,
+ VOTE_SETTING_OPTIONS,normalizeCraftVersion:craftVersion.normalizeCraftVersion,
  comicLoadingRequired:loading.comicLoadingRequired,setLoadingComicsMode:loading.setLoadingComicsMode,
  fullscreenButton(){return null;},saveTransferRow(){return {};},
  modal(args){modalArgs=args;return Promise.resolve(true);}});
