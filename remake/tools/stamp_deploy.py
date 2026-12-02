@@ -9,7 +9,9 @@ Pages はファイルを10分キャッシュさせ、スマホは開いたまま
   index.html のために js/ も残す
 - index.html の CSS と、CSS の @import に ?v=<版>（スクリプトから差し込む CSS は
   js/core/asset-version.js が同じ版を付ける）
-- CSS の woff2 と HTML のフォント先読みも、同じ ?v=<版> にそろえる
+- CSS の woff2 と HTML のフォント先読みには、版ではなくフォントの中身のハッシュ ?v=<16桁の16進>
+  を付ける。中身が変わらなければ公開しても URL が同じなので、取り直さずにキャッシュを使える
+  （remake/sw.js もこの形の woff2 は素通しにする。#4610）
 - index.html の <meta name="suien-build"> に版と公開日時を書く（タイトル画面の右下に出す）
 - remake/build.json に版と公開日時を書く。起動時とタブへ戻ったときにキャッシュなしで読み、
   開いている版が古ければ新しい版へ読み直す（index.html の起動スクリプト）
@@ -23,6 +25,8 @@ Pages はファイルを10分キャッシュさせ、スマホは開いたまま
   python3 remake/tools/stamp_deploy.py _site --build abc1234
 """
 import argparse
+import functools
+import hashlib
 import json
 import posixpath
 import re
@@ -42,8 +46,14 @@ def replace_required(text: str, pattern: str, repl: str, what: str) -> str:
     return new
 
 
+@functools.lru_cache(maxsize=None)
+def content_version(file: Path) -> str:
+    """フォントの ?v=。中身の SHA-256 の先頭16桁（remake/sw.js が素通しにする形と合わせる）。"""
+    return hashlib.sha256(file.read_bytes()).hexdigest()[:16]
+
+
 def version_asset_refs(text: str, base: str, remake: Path, build: str) -> str:
-    """href と url() の相対参照を解き、実在する CSS と woff2 に ?v=<版> を付ける。"""
+    """href と url() の相対参照を解き、実在する CSS に ?v=<版>、woff2 に ?v=<中身のハッシュ> を付ける。"""
 
     def versioned(ref: str) -> str:
         if re.match(r"^(data:|https?:|//|#)", ref):
@@ -53,8 +63,10 @@ def version_asset_refs(text: str, base: str, remake: Path, build: str) -> str:
             return ref
         if sep and (not path.endswith(".woff2") or not re.fullmatch(r"v=[\w-]+", query)):
             return ref
-        target = posixpath.normpath(posixpath.join(base, path))
-        return f"{path}?v={build}" if (remake / target).is_file() else ref
+        target = remake / posixpath.normpath(posixpath.join(base, path))
+        if not target.is_file():
+            return ref
+        return f"{path}?v={content_version(target) if path.endswith('.woff2') else build}"
 
     text = re.sub(r'url\((["\']?)([^"\')]+)\1\)', lambda m: f"url({m.group(1)}{versioned(m.group(2))}{m.group(1)})", text)
     return re.sub(r'href="([^"]+)"', lambda m: f'href="{versioned(m.group(1))}"', text)
