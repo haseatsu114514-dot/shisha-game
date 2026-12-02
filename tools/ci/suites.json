@@ -3720,6 +3720,7 @@
       "timeout": 20,
       "paths": [
         "remake/index.html",
+        "remake/js/core/rokuro.js",
         "remake/css/**",
         "remake/data/manifest.json",
         "assets/ui/**",
