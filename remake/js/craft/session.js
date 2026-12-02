@@ -15,7 +15,7 @@ import { craftVersionForSession, renewalCraft } from "../core/craft-version.js";
 import { currentCondition, addStamina, tier01 } from "../core/stats.js";
 import { growthSkill, growthCraftCondition, growthLesson, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
 import { noteGrowthCraftOwner } from "../core/growth-memory.js";
-import { buildWorkerScene, WORKER_STEPS, benchBgRef, workerFaceUrls } from "./worker.js";
+import { buildWorkerScene, WORKER_STEPS, benchBgRef } from "./worker.js";
 import { sceneArtUrls } from "../core/scene-art.js";
 import { buildAudience, audienceFor } from "./audience.js";
 import { buildGuide, STEP_BRIEFS, TUTORIAL_STEP_HELP } from "./bench-ui.js";
@@ -130,7 +130,6 @@ export function warmBenchEntry(mode, step = "setup", { timeout = null } = {}) {
   // imageReady が入場時や別経路からの同じ URL をまとめる。実際の画面ではその時点の素材を選ぶ。
   // 先読みだけなら、入場の待機上限を会話中に使い切らない。
   const firstStep = warmCraftAssets(mode, { cs, step, timeout });
-  for (const url of workerFaceUrls()) imageReady(url, null, { keep: true, pin: true });
   for (const url of [...sceneArtUrls(benchBackdrop(cs), { homeRigs: false }), ...craftSkinUrls()]) imageReady(url, null);
   return firstStep;
 }
@@ -173,14 +172,14 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
   applyCoalTraining(cs, state.flags);
   // 会話のあとに作業台へ戻るときも、作業台の背景（暗めの会場／店）に戻す
   // 制作中は大会用の台だけを見せる。家背景に所持品の台を重ねない（#873）。
-  const bg = () => setBg(benchBackdrop(cs), { tint: "dim", fast: true, ready: craftSkinUrls({ all: cs.preview }), homeRigs: false });
-  if (bench && bench.cs === cs && bench.root.isConnected) {
+  const bg = () => setBg(benchBackdrop(cs), { tint: "dim", fast: true, ready: craftSkinUrls(), homeRigs: false });
+  if (bench && bench.cs === cs && bench.root.isConnected && !bench.root.classList.contains("done")) {
     const background = bg();
     bench.ready = waitForBenchAssets(bench, Promise.all([bench.ready, background]),
       Promise.all([bench.ready.assetsReady, background.assetsReady]));
     return bench;
   }
-  bench?.disposeRank?.();
+  bench?.dispose();
   const worker = buildWorkerScene(cs);
   const audience = buildAudience(cs);
   const title = el("div.bench-title");
@@ -209,6 +208,25 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
   showScreen("bench", root);
   bench = { cs, owner:state, root, worker, audience, panel, title, hint, guide, progress, progressCount, phaseProgress, thermal, leaf, panelSmoke,
     sequence: steps.map(([id]) => id), prefetchSteps: new Set() };
+  const b = bench;
+  let mounted = root.isConnected;
+  const observer = new MutationObserver(() => {
+    // 場面の幕が開くまで showScreen が挿入を遅らせることがある。
+    mounted ||= root.isConnected;
+    if (root.classList.contains("done") || (mounted && !root.isConnected)) b.dispose();
+  });
+  b.dispose = () => {
+    if (b.disposed) return;
+    b.disposed = true;
+    observer.disconnect();
+    thermal.dispose();
+    worker.dispose();
+    b.rankCue?.stop();
+    b.rankHud?.dispose();
+    b.rivals?.dispose();
+  };
+  observer.observe(layers.screen, { childList: true });
+  observer.observe(root, { attributes: true, attributeFilter: ["class"] });
   // 再開時には工程表を省略する呼び出しもある。その場合は保存済みの配点と盤を引き継ぐ。
   if (bench.sequence.length) {
     cs.rankSteps = bench.sequence;
@@ -218,14 +236,7 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
   const rankedLesson = steps.some(([id]) => ["setup", "water", "holes", "heat", "pull", "care1", "care2"].includes(id));
   if (cs.mode !== "drill" && (cs.mode !== "tutorial" || rankedLesson)) {
     bench.rankHud = mountCraftRank(root.querySelector(".bench-top"), null, { preserveMode: true });
-    const b = bench;
     b.rankCue = createCraftRankCue();
-    const observer = new MutationObserver(() => {
-      if (!root.isConnected || root.classList.contains("done")) b.disposeRank();
-    });
-    b.disposeRank = () => { observer.disconnect(); b.rankCue.stop(); b.rankHud.dispose(); };
-    observer.observe(layers.screen, { childList: true });
-    observer.observe(root, { attributes: true, attributeFilter: ["class"] });
     updateBenchRank();
     // 一台の記録（CFX03）: ランクと同じ場面だけ、作業風景の隅に工程の灯を並べる
     bench.record = buildRigRecord();
@@ -246,20 +257,20 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
     if (bench.rivals) {
       railHost?.append(bench.rivals.root);
       bench.rivals.restore(bench.record);
-      const dispose = b.disposeRank;
-      b.disposeRank = () => { dispose(); b.rivals?.dispose(); };
     }
   }
   attachBenchAppearance(bench, cs);
   const background = bg();
   // A missing entryAssets is an already completed fourth step in the loading count.
-  const preparationSteps = [background.assetsReady, warmCraftAssets(cs.mode, { cs, step: cs.preview ? "setup" : entryStep }), worker.ready, entryAssets];
+  const preparationSteps = [background.assetsReady, warmCraftAssets(cs.mode, { cs, step: entryStep }), worker.ready, entryAssets];
   const assets = Promise.all(preparationSteps);
   // 背景の演出が終わるまで操作は止める。本編の読み込み表示は素材の待機だけで決める。
   const gate = prepareBenchEntry(cs.preview ? Promise.all([background, assets]) : assets,
     cs.chapter, preparationSteps, { preview: !!cs.preview });
   bench.ready = waitForBenchAssets(bench, Promise.all([background, gate]), assets, false);
-  const b = bench;
+  void b.ready.then(() => { if (!root.isConnected) b.dispose(); }, () => { if (!root.isConnected) b.dispose(); });
+  // 水入れから直接始めるレッスンでは、入場が水入れの準備も兼ねる。
+  if (entryStep === "water") void b.ready.then(() => prefetchAfter(b, "water"), () => {});
   if (b.rankCue && b.rankGrade === "D" && b.sequence.length && !Object.keys(cs.arcade?.parts || {}).length) {
     void b.ready.then(() => {
       if (bench === b && root.isConnected && !root.classList.contains("done") && b.rankGrade === "D") void b.rankCue.play("D");
@@ -281,6 +292,32 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
   return bench;
 }
 
+// 水入れとタイマーは工程表の SETUP / STEAM の中にある。
+function nextBenchSteps(b, step) {
+  if (step === "timer") return ["steam"];
+  const { sequence, cs } = b;
+  const id = step === "water" && !sequence.includes("water") ? "setup"
+    : step === "care" && cs.careRound ? `care${cs.careRound}` : step;
+  const current = sequence.indexOf(id);
+  const next = current >= 0 ? sequence[current + 1] : null;
+  if (step === "setup" && next === "mix") return ["water", "mix"];
+  if (next === "steam") return ["timer"];
+  return next ? [next] : [];
+}
+
+function prefetchAfter(b, step) {
+  for (const next of nextBenchSteps(b, step)) {
+    if (b.prefetchSteps.has(next)) continue;
+    b.prefetchSteps.add(next);
+    setTimeout(() => {
+      if (bench === b && b.root.isConnected && !b.root.classList.contains("done")) {
+        warmCraftAssets(b.cs.mode, { cs: b.cs, step: next });
+        b.worker.prepare(["care1", "care2"].includes(next) ? "care" : next);
+      }
+    }, 0);
+  }
+}
+
 export async function waitBenchReady(cs, step = null, options = {}) {
   const b = bench;
   if (b?.cs !== cs) return;
@@ -292,17 +329,7 @@ export async function waitBenchReady(cs, step = null, options = {}) {
     b.worker.prepare(step),
   ]);
   await waitForBenchAssets(b, Promise.all([b.ready, assets]), assets);
-  const current = b.sequence.indexOf(step === "timer" ? "steam" : step);
-  const next = current >= 0 ? b.sequence[current + 1] : null;
-  if (next && !b.prefetchSteps.has(next)) {
-    b.prefetchSteps.add(next);
-    setTimeout(() => {
-      if (b.root.isConnected) {
-        warmCraftAssets(cs.mode, { cs, step: next });
-        b.worker.prepare(next);
-      }
-    }, 0);
-  }
+  prefetchAfter(b, step);
 }
 export function benchRoot(cs) {
   return bench?.cs === cs && bench.root.isConnected && !bench.root.classList.contains("done") ? bench.root : null;

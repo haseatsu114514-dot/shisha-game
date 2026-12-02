@@ -121,6 +121,29 @@ await suite("craft-readiness", async check => {
     await page.evaluate(() => T.session.waitBenchReady(cs, "place"));
   });
 
+  await check("vertical-water-props-prefetch-during-setup", async page => {
+    await init(page);
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    const sink = /\/ui\/vertical-craft\/ui-sink-faucet\.webp$/;
+    await page.route(sink, async route => { await held; await route.continue(); });
+    try {
+      const requested = page.waitForRequest(sink);
+      await page.evaluate(() => {
+        document.documentElement.dataset.vt = "on";
+        window.cs = T.session.newSession("rehearsal");
+        T.session.openBench(cs, { steps: [["setup", "SETUP"], ["mix", "MIX"]] });
+        window.setupReady = T.session.waitBenchReady(cs, "setup");
+      });
+      await requested;
+      await page.evaluate(() => setupReady);
+      assert.equal(await page.locator(".bench").evaluate(node => node.inert), false);
+      const assets = await page.evaluate(() => ["setup", "water"].map(step => T.readiness.craftAssetUrls(cs.mode, { cs, step })));
+      assert(!assets[0].some(url => sink.test(url)), "水入れの絵が機材選びを止めた");
+      assert(assets[1].some(url => sink.test(url)), "縦画面の水入れ素材が準備対象にない");
+    } finally { release(); }
+  });
+
   await check("mixed-shapes-keyboard-and-automatic-removal", async page => {
     await init(page);
     // This fixture exercises unlocked mixed coals, independently of the lesson-gate tests.
