@@ -251,6 +251,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-name.thought .vt-ic { align-self: center; color: #cfc3ea; }
 .vt-name.narration::after { opacity: 0; }
 .vt-name.place b { font-size: calc(2.4 * var(--u)); }
+.vt-shell[data-menu="card"] .vt-name.place b { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .vt-glass { position: relative; min-height: calc(11.6 * var(--u)); padding: calc(1.5 * var(--u)) calc(1.8 * var(--u)) calc(1.7 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff30; border-radius: calc(1.9 * var(--u)); background: linear-gradient(180deg, #1e163299 0%, #0e0a18cc 100%); -webkit-backdrop-filter: blur(calc(1.8 * var(--u))) saturate(1.5); backdrop-filter: blur(calc(1.8 * var(--u))) saturate(1.5); box-shadow: 0 calc(1.6 * var(--u)) calc(3.2 * var(--u)) #000a, inset 0 calc(0.1 * var(--u)) 0 #ffffff3d, inset 0 calc(-0.1 * var(--u)) 0 #0006; }
 .vt-glass[hidden] { display: none; }
 .vt-glass[data-kind="narration"] { border-color: #ffffff1f; background: linear-gradient(180deg, #0e0a18b3, #0b0812d9); }

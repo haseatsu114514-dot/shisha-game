@@ -237,7 +237,7 @@
       "metadata": {
         "bg": "res://assets/backgrounds/kemurikusa.png"
       },
-      "comment": "DAY11（#929）。なるが実際に店の話をしている最中に、はじめの目が採点表へ落ちる。なるは負けた嫉妬ではなく、話し相手まで点に換算されることに線を引く。listenは謝罪が届くが距離は残る。pushは強い衝突。どちらも即解決しない。",
+      "comment": "DAY11（#929）。なるが実際に店の話をしている最中に、はじめの目が採点表へ落ちる。なるは負けた嫉妬ではなく、話し相手まで点に換算されることに線を引く。listenは謝罪が届くが距離は残る。pushは強い衝突。どちらも即解決しない。pushの言い返しの前に、点で勝つことにすがる心の声を1行置く（STK82）。カウンターの奥の旅行鞄は、なるが苺の話のあとで休業を言うつもりだった印で、第3章の報告で本人が明かす（STK80）。",
       "lines": [
         {
           "speaker": "",
@@ -412,6 +412,11 @@
           }
         ],
         "push": [
+          {
+            "speaker": "hajime",
+            "face": "serious",
+            "text": "（点で勝たなきゃ、誰も俺を見ない）"
+          },
           {
             "speaker": "hajime",
             "face": "normal",
@@ -626,7 +631,7 @@
     },
     {
       "dialogue_id": "ch2_naru_window",
-      "comment": "DAY12夜。DAY11の選択を残したまま、KEMURIYAの長期休業となるの不在を示す。はじめには行き先を明かさず、読者だけが旅先での修行を見る。報酬・即時和解なし。",
+      "comment": "DAY12夜。DAY11の選択を残したまま、KEMURIYAの長期休業となるの不在を示す。はじめには行き先を明かさず、読者だけが旅先での修行を見る。報酬・即時和解なし。看板の電球の回（ch2_naru_sign_light「昼も点けとくんだよ」）を読んだ保存だけ、消えた看板を1行で受ける（STK81。第4章の到着で、なるが再開後の看板を話す）。",
       "metadata": {
         "bg": "res://assets/backgrounds/bg_kemurikusa_outside_night.png"
       },
@@ -635,6 +640,12 @@
           "speaker": "",
           "face": "",
           "text": "PEPPERMINTからの帰り道。KEMURIYAの前で足が止まった。店の灯りは消えていた。"
+        },
+        {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_talk_seen_ch2_naru_sign_light",
+          "next_true": "sign_light"
         },
         {
           "speaker": "",
@@ -713,6 +724,13 @@
         }
       ],
       "branches": {
+        "sign_light": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "「昼も点けとくんだよ」。そう言っていた看板の八文字が、一つも灯っていない。"
+          }
+        ],
         "hurt": [
           {
             "speaker": "",

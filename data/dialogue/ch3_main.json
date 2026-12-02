@@ -502,6 +502,12 @@
           "text": "東京に来て一週間。店の片づけを終え、なるへ電話をかけた。"
         },
         {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_stk_ch3_names_blacked",
+          "next_true": "names_blacked"
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "しばらくつながらなかった番号。何度目かの呼び出しで、声が返った。"
@@ -599,7 +605,29 @@
           {
             "speaker": "naru",
             "face": "normal",
-            "text": "うん。聞いた。今日は最後まで話そう"
+            "text": "うん。聞いた"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "あの夜の、言わなくていいことって、何だったんですか"
+          },
+          {
+            "speaker": "naru",
+            "face": "normal",
+            "text": "……もういい。今のお前には、言わなくていいことだ"
+          },
+          {
+            "speaker": "naru",
+            "face": "smile",
+            "text": "今日は、最後まで話そう"
+          }
+        ],
+        "names_blacked": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "東京に来た晩、ノートで最初に黒く塗った名前だった。"
           }
         ],
         "other": [
@@ -2015,6 +2043,21 @@
           "speaker": "naru",
           "face": "normal",
           "text": "ああ。店は戻ってから再開する。待たせた客にも、ちゃんと作る"
+        },
+        {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "……あの晩、鞄はもう詰めてた。苺の話のあとで、言うつもりだった"
+        },
+        {
+          "speaker": "naru",
+          "face": "sad",
+          "text": "言ったら、行けなくなりそうでさ。……黙って閉めて、悪かった"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "鞄、見えてました。……俺も、聞けなかった"
         },
         {
           "speaker": "hajime",

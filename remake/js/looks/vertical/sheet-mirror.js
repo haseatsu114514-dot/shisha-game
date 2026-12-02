@@ -513,11 +513,14 @@ export function createSheetMirror(shell) {
     }
     // 小窓: 見出し（h3）・本文（送れる）・選択肢のボタン
     const title = node(":scope > h3");
+    const actions = node(":scope > .modal-actions");
+    // 選択肢が多い小窓では、本文と一緒に最後の選択肢までスクロールできるようにする。
+    const scrollActions = actions?.childElementCount > 6;
     return {
       tall: true, status: [text(title), ""],
       head: src(title, true),
-      body: [...root.children].filter((child) => child !== title && !child.matches(".modal-actions")).map((child) => ({ node: child, whole: true })),
-      foot: src(node(":scope > .modal-actions")),
+      body: [...root.children].filter((child) => child !== title && (scrollActions || child !== actions)).map((child) => ({ node: child, whole: true })),
+      foot: scrollActions ? [] : src(actions),
       identity: root, keys: [],
     };
   }
