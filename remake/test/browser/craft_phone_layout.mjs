@@ -120,8 +120,10 @@ await suite('craft-phone-layout', async check => {
       await page.locator('.mix-recall > summary').tap();
     }
     for (const [id, grams] of [['lemon', 3], ['mint', 2]]) for (let i = 0; i < grams; i++) await page.locator(t(`mix-plus-${id}`)).tap();
-    // レシピ名（「📖 氷レモネード」）が出ても、下の「フレーバーの持ち」の炎を押し出して切らない
-    assert.match(await page.locator('.recipe-line').textContent(), /氷レモネード/);
+    // 未登録の配合は無記名。旧セーブで名前が出ても下の「フレーバーの持ち」の炎を押し出さない。
+    const recipeText = await page.locator('.recipe-line').textContent();
+    if (grown) assert.match(recipeText, /氷レモネード/);
+    else assert.equal(recipeText, '');
     await clean('配合: レシピ名');
     for (let i = 0; i < 7; i++) await page.locator(t('mix-plus-double_apple')).tap();
     await clean('配合: 12g');

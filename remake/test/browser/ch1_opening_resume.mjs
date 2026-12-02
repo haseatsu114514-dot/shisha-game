@@ -167,7 +167,9 @@ await suite("ch1-opening-resume", async check => {
     assert.equal(await page.locator(".bench-guide[open]").count(), 0);
     await page.locator(".bench-guide summary").click();
     await page.locator('[data-test="bench-guide-close"]').click();
+    await page.locator('.bench[data-help-paused="false"] .bench-panel:not([inert]) [data-test="water-pour"]').waitFor();
     await pour.focus();
+    assert(await pour.evaluate(button => document.activeElement === button));
     await page.keyboard.down("Space");
     await page.waitForFunction(() => Number(document.querySelector('[data-test="water-meter"]').getAttribute("aria-valuenow")) > 0);
     await page.keyboard.up("Space");
