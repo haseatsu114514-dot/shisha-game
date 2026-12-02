@@ -605,7 +605,7 @@ async function renderTournament(owner) {
 /** 確定済み result の票と順位だけを再表示する。再開時も投票・報酬には触れない。 */
 async function showChapterFourCommittedResult(result) {
   const parts = Object.entries(result.parts).map(([key, score]) =>
-    `${({ holes: "穴", heat: "炭", shisha: "完成品", care1: "調整1", care2: "調整2" })[key]} ${score.toFixed(1)}`).join(" ／ ");
+    `${({ water: "水入れ", holes: "穴", heat: "炭", shisha: "完成品", care1: "調整1", care2: "調整2" })[key]} ${score.toFixed(1)}`).join(" ／ ");
   const match = chapterFourProgress(state).match;
   const notes = [result.failure ? "完了した工程から振り返ろう。" : `はじめは${result.rank}位。審査員三人、それぞれの10点が出揃った。`,
     ...(result.failure ? [] : [`総合 ${result.total.toFixed(1)} ／ ${parts}`]),
