@@ -68,7 +68,7 @@ function portraitMask(frame) {
 
 export function illustratedIntro(id, variant, intro, main, portrait, art, background) {
   const frame = art.frames[portrait.face] || art.frames[intro.face] || art.frames.normal;
-  const flavor = introFlavor(id, variant);
+  const flavor = introFlavor(id, variant, main === intro.display_name_after?.display_name);
   return el("div.cutin.art-intro", {
     dataset: { char: id, variant, motion: motionOf(intro) },
     style: `--accent:${art.color};--secondary:${art.secondary};--portrait-bg:${art.shadow};--ci:${art.color}`,

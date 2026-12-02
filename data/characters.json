@@ -403,7 +403,7 @@
       "title": "爆煙の堕天使",
       "display_name": "｜†黒羅雨℃†《くらうど》",
       "sub_name": "（田中健太）",
-      "line": "少し煙っててもいいぐらい",
+      "line": "少し煙ってても／いいぐらい",
       "face": "normal",
       "color": "#b0102a",
       "name": "alias",
@@ -572,7 +572,7 @@
     "intro_cutin": {
       "title": "バイブスの天才",
       "display_name": "あげは",
-      "line": "うち超感覚派なんだよね〜",
+      "line": "うち超感覚派／なんだよね〜",
       "face": "normal",
       "color": "#ff8fc8",
       "motion": "sharp"
@@ -700,7 +700,7 @@
     "intro_cutin": {
       "title": "シーシャ機材発明家",
       "display_name": "チャコール博士《はかせ》",
-      "line": "それ作ったの、俺だもん",
+      "line": "それ作ったの、／俺だもん",
       "face": "smile",
       "color": "#38f0ff",
       "fallback_color": "#c5a467",
@@ -1044,7 +1044,7 @@
     "intro_cutin": {
       "title": "HOOKAH PRESS編集長",
       "display_name": "上園《うえぞの》 文太郎《ぶんたろう》",
-      "line": "シーシャはおいしいねえ",
+      "line": "シーシャは／おいしいねえ",
       "face": "excited",
       "color": "#ffb84a",
       "motion": "bounce"
@@ -1262,6 +1262,7 @@
     "visual_concepts": [
       "41歳の背の高い女性。黒髪のショートボブに白銀のメッシュ、片側だけ刈り上げ。切れ長の目、銀の小さなフープピアス。首に大きな黒いヘッドフォン、背中に縫い目の刺繍がある黒いオーバーサイズのボンバージャケット、細身の黒いパンツ、厚底ブーツ。爪は紫。落ち着いた大人の笑み。実在のDJ・アーティストに似せない。"
     ],
+    "favorite_flavor": "フルーツティー",
     "intro_cutin": {
       "title": "クラブSEAMのオーナーDJ",
       "display_name": "針間《はりま》 ヨル",
@@ -1346,6 +1347,7 @@
       "27歳の日焼けした女性。黒い髪をゆるく後ろで束ね、砂よけの薄いベージュのスカーフを首に巻く。カーキのアウトドアシャツの袖をまくり、サングラスを頭に乗せる。大きな笑顔。宗教的な象徴や実在の人物に似せない。"
     ],
     "spriteScale": 0.977,
+    "favorite_flavor": "ダブルアップル",
     "intro_cutin": {
       "title": "シーシャカフェと砂漠ガイド",
       "display_name": "ヌール・サーリム",

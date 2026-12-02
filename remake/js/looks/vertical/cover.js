@@ -6,6 +6,7 @@
 // どの章かは本編の章タイトル（core/ui.js chapterTitle の .chapter-card）から読み、章名・英題は core/chapter-title-art.js の登録から（「〇〇編」は出さない・VPN23）。
 // 出し方（2026-12-01 オーナー「出現の仕方とかなんかしょぼい」）: 光の線が横に走り（0〜0.5秒）、そこから絵が上下に開いて白く光る（0.5秒・効果音の「ドン」）、
 // ロゴに光が走り、章の名前が一字ずつ浮かぶ（1.05秒〜・効果音の鈴）。後ろに煙と火の粉。時刻は効果音 cue/chapter_call.wav と同じ（css/look-vertical.css の .vt-ct）。
+import { graphicIntro } from "../../vn/intro-graphic.js";
 import { introQuote } from "./intro-quote.js";
 import { imgFileUrl } from "../../core/img-file.js";
 import { el } from "../../core/util.js";
@@ -50,6 +51,7 @@ function readCutin(host) {
   const flavor = host.querySelector(".ci-flavor");
   return {
     id: host.dataset.char || "",
+    graphic: host.dataset.art === "graphic",
     motion: host.dataset.motion || "sharp",
     color: cs.getPropertyValue("--accent").trim() || cs.getPropertyValue("--ci").trim() || "#c3b0ff",
     secondary: cs.getPropertyValue("--secondary").trim() || "#ffffff",
@@ -141,9 +143,16 @@ export function createCoverScene(frame, own) {
 
   function renderPoster(card) {
     const len = [...card.plainName.replace(/\s/g, "")].reduce((n, ch) => n + (/[\x20-\x7e]/.test(ch) ? 0.55 : 1), 0);
-    const size = Math.min(9.5, 36.5 / Math.max(1, len));
+    const size = Math.min(card.subName ? 6.3 : 7.6, 36.5 / Math.max(1, len));
     poster.dataset.m = card.motion;
     poster.style.cssText = `--ci:${card.color};--ci2:${card.secondary};--ci-shadow:${card.shadow};--name-size:${size.toFixed(2)}`;
+    const frame = card.graphic && graphicIntro(card.id, "graphic")?.frame.vertical;
+    if (frame) {
+      poster.style.setProperty("--art-w", `calc(${frame.width} * var(--u))`);
+      poster.style.setProperty("--art-left", `calc(${frame.left} * var(--u))`);
+      poster.style.setProperty("--art-top", `calc(${frame.top} * var(--u))`);
+    }
+    poster.dataset.char = card.id;
     poster.setAttribute("aria-label", `${card.plainName}の紹介`);
     poster.replaceChildren(...[ // 無い物（null）は除く
       el("i.vt-cv-flash"),
