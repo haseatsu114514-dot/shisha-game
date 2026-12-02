@@ -48,7 +48,7 @@ import { timerView } from "./craft/timer.js";
  *   tutorial     … 説明のスポットライトの段（無くてよい。書き方は craft/tutorial.js の冒頭）。
  *                  例: tutorial: (guide) => [{ target: "pic", say: "…" }, { target: "cards", say: "…" }, { target: "ok", say: "…" }]
  */
-const VIEWS = [waterView, mixView, packView, holesView, heatView, timerView, dodgeView, pullView, careView];
+const VIEWS = [waterView, mixView, packView, holesView, heatView, timerView, dodgeView, pullView, careView, { ...pullView, step: "care", intro: false }];
 
 const IMG = imgFileUrl("");
 const SUMI_FACE = `${IMG}ui/face_icons/new/face_sumi.webp`;

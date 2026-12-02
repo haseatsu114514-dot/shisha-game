@@ -896,7 +896,7 @@ async function presentSpin(r, fast) {
   const tensionMs = tension ? 560 : 0;
   let pres = null;
   if (!fast && !r.cued && !r.overlap && !r.premium && r.variant === "after" && (r.role === "reg" || r.role === "big")) {
-    const patterns = [{ id: "beat", weight: 50 }, { id: "sync", weight: 25 }, { id: "reach", weight: 25 }];
+    const patterns = [{ id: "beat", weight: 66 }, { id: "sync", weight: 33 }, { id: "reach", weight: 1 }];
     let seen = Array.isArray(state.reel.seenPres) ? state.reel.seenPres : [];
     if (patterns.every(({ id }) => seen.includes(id))) seen = [];
     pres = pickWeighted(Math.random, patterns.map(({ id, weight }) => ({

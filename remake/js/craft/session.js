@@ -10,8 +10,8 @@ import { showScreen, setBg, retire, layers, flash, shake, imageReady, withSceneL
 import { useSceneLoadingComics } from "../core/loading.js";
 import { SE, createCraftRankCue } from "../core/audio.js";
 import { bgUrl, DB } from "../core/data.js";
-import { state, timeOfDay, save, config } from "../core/state.js";
-import { craftVersionForSession, renewalCraft } from "../core/craft-version.js";
+import { state, timeOfDay, save } from "../core/state.js";
+import { GAME_CRAFT_VERSION, renewalCraft } from "../core/craft-version.js";
 import { currentCondition, addStamina, tier01 } from "../core/stats.js";
 import { growthSkill, growthCraftCondition, growthLesson, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
 import { noteGrowthCraftOwner } from "../core/growth-memory.js";
@@ -77,8 +77,7 @@ export function newSession(mode) {
   const steamVariation = rollSteamVariation();
   const cs = {
     mode,
-    // #3795: 全入口を桜井版へ。第1章大会の版は従来どおり試合の方式で確定する。
-    craftVersion: craftVersionForSession(mode, state.chapter, config),
+    craftVersion: GAME_CRAFT_VERSION,
     ...(growthLesson(state,"M-B3")?{blindVariance:rand(-LESSON_TUNING.blindSwing,LESSON_TUNING.blindSwing)}:{}),
     chapter: state.chapter,
     audienceIds: audienceFor(mode, state.chapter),
@@ -168,8 +167,7 @@ function waitForBenchAssets(b, task, assets = task, notice = true) {
  */
 export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup", entryAssets = null } = {}) {
   // 第2〜4章は保存済みの一台を直接復元する。完了済みの採点は保持し、再開する作業台も統一する。
-  // 第1章大会の試合記録と、独立プレビューの明示的な版比較は変更しない。
-  if (!cs.preview && (cs.mode !== "tournament" || (cs.chapter ?? state.chapter) !== 1)) cs.craftVersion = "sakurai";
+  if (!cs.preview) cs.craftVersion = GAME_CRAFT_VERSION;
   applyCoalTraining(cs, state.flags);
   // 会話のあとに作業台へ戻るときも、作業台の背景（暗めの会場／店）に戻す
   // 制作中は大会用の台だけを見せる。家背景に所持品の台を重ねない（#873）。

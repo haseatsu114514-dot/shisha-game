@@ -656,7 +656,6 @@ try {
     // 器具の後、初期のHMDではロータスのアルミを使うかを聞く（#4191）。使わずに進む
     let finished = false; choosing.then(() => { finished = true; });
     for (let i = 0; i < 100 && !finished; i++) {
-      document.querySelector('.bench [data-test="opt-false"]')?.click();
       await new Promise((r) => setTimeout(r, 50));
     }
     await choosing;

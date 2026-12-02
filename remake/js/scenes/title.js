@@ -1,3 +1,4 @@
+import { VOTE_SETTING_OPTIONS } from "../core/vote-style.js";
 // タイトル画面。
 import { parseCastSave } from "../core/legacy-cast-save.js";
 import { el } from "../core/util.js";
@@ -16,7 +17,7 @@ import { extraUnlocked } from "../core/extra-games.js";
 import { loadWithRecovery, saveHeadline } from "./saves.js";
 import { pickTitleArt, prepareTitleArt } from "./title-art.js";
 import { createUiThemeSelect } from "../core/ui-theme.js";
-import { CRAFT_VERSIONS, normalizeCraftVersion } from "../core/craft-version.js";
+import { normalizeCraftVersion } from "../core/craft-version.js";
 import { refreshSideArea } from "../core/side-area.js";
 import { comicLoadingRequired, setLoadingComicsMode } from "../core/loading.js";
 import { fullscreenButton, saveTransferRow } from "./save-transfer.js";
@@ -526,7 +527,7 @@ export async function openConfig(opts = {}) {
     segRow("ロード画面の漫画", "cfg-loading-comics", [["always", "いつも"], ["wait", "待つ時だけ"]],
       comicLoadingRequired() ? "always" : "wait", setLoadingComicsMode);
   // #3795: 通常制作は桜井版。第1章大会の既存の切替だけ残し、次の試合から効かせる。
-  const craftVersion = segRow("第1章大会の版", "cfg-craft-version", CRAFT_VERSIONS.map(({ id, label }) => [id, label]),
+  const craftVersion = segRow("第1章大会の審査方式", "cfg-craft-version", VOTE_SETTING_OPTIONS,
     normalizeCraftVersion(config.craftVersion), (v) => setConfig("craftVersion", v));
   const portraits = segRow("会話の立ち絵", "cfg-portrait-style", [["classic", "旧"], ["new", "新"]],
     config.portraitStyle === "classic" ? "classic" : "new", (v) => setConfig("portraitStyle", v));
