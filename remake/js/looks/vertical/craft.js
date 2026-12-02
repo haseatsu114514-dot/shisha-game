@@ -188,7 +188,9 @@ export function createCraftScene(frame) {
   ]);
   // 始まりの 3・2・1・GO!（本編の .countdown）を工程別の空き領域に写す
   const count = el("b.vtc-count", { hidden: true, "aria-live": "assertive", dataset: { test: "vt-craft-count" } });
-  const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, rank, thermo.root, count, body, result, spotlight.root]);
+  const comments = el("div.vtc-comments", { "aria-hidden": "true" });
+  const mirroredComments = new Map();
+  const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, rank, thermo.root, count, body, comments, result, spotlight.root]);
 
   let bench = null, view = null, viewDef = null, panel = null, content = null;
   let rankGrade = "", rankMotion;
@@ -351,8 +353,26 @@ export function createCraftScene(frame) {
     if (text) { count.classList.remove("pop"); void count.offsetWidth; count.classList.add("pop"); }
   }
 
+  // 抽選・行・表示期限は大会中継側が持つ。同じコメントを同期のたびに先頭から流さない。
+  function syncComments() {
+    const live = bench?.querySelector(".bc-lane");
+    for (const [source, copy] of mirroredComments) {
+      if (!live || source.parentNode !== live) {
+        copy.remove();
+        mirroredComments.delete(source);
+      }
+    }
+    for (const source of live?.children || []) {
+      if (mirroredComments.has(source)) continue;
+      const copy = source.cloneNode(true);
+      mirroredComments.set(source, copy);
+      comments.append(copy);
+    }
+  }
+
   function sync() {
     bench = liveBench();
+    syncComments();
     const nextDef = viewFor(bench);
     const nextPanel = bench?.querySelector(".bench-panel") || null;
     // 本編の工程の部品を作り直した時（やり直し・同じ工程の2回目）も、外枠の画面を作り直す
@@ -389,7 +409,7 @@ export function createCraftScene(frame) {
       count.hidden = true;
       sync();
     },
-    leave() { rankMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; delete bgHost.dataset.sig; },
+    leave() { rankMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
     sync,
     relayout() { spotlight.relayout(); },
     dir() {}, a() {}, chip() {}, tap() {},
