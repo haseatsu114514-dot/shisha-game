@@ -163,9 +163,12 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
     // 読み終えるたびに一つ進み、7回で一周する。元の台本の arrive はいつも同じ
     const value = { flags: {} };
     const mids = [];
-    for (let n = 0; n < 8; n++) { const sc = dateTopic(id, value); mids.push(sc.mid.text); assert.equal(sc.arrive.text, data.dates[id].arrive.text); advanceDateTopic(id, value); }
-    assert.equal(new Set(mids.slice(0, 7)).size, 7, `${id}: seven different conversations in a row`);
-    assert.equal(mids[7], mids[0], `${id}: then the cycle starts again`);
+    for (let n = 0; n < 7; n++) { const sc = dateTopic(id, value); mids.push(sc.mid.text); assert.equal(sc.arrive.text, data.dates[id].arrive.text); advanceDateTopic(id, value); }
+    assert.equal(new Set(mids).size, 7, `${id}: seven different conversations in a row`);
+    // 一周の後: いつものデート（LDS01）を書いた恋人は短い版の回（話題の台本は無い）、まだの恋人は元の台本へ戻る
+    if (Object.keys(data.shortDates?.[id] || {}).length) assert.equal(dateTopic(id, value), null, `${id}: an everyday date comes after the full cycle`);
+    else assert.equal(dateTopic(id, value).mid.text, mids[0], `${id}: then the cycle starts again`);
+    advanceDateTopic(id, value);
     assert.equal(value.flags[dateTopicFlag(id)], 8);
     // 壊れた記録は最初の話題として読む
     assert.equal(dateTopic(id, { flags: { [dateTopicFlag(id)]: "x" } }).mid.text, data.dates[id].mid.text);
@@ -175,6 +178,94 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
   assert.match(readFileSync(new URL("../js/daily/romance.js", import.meta.url), "utf8"), /if \(state !== owner \|\| !result \|\| result\.cancelled\) return false;\s*state\.lastDate\[id\] = state\.day;\s*advanceDateTopic\(id\)/);
   assert.match(readFileSync(new URL("../js/daily/samechan-date.js", import.meta.url), "utf8"), /advanceDateTopic\("samechan"\)/);
   console.log("OK: date topics rotate through seven conversations per lover (#4030)");
+}
+
+// ---- いつものデート（LDS01・2026-12-02 オーナー「そうしよう　友人キャラも結局そうだしね」） ----------------------------
+// 話題を一周した後は、短い版2回に話題のデート1回。長い場面をまるごと続けて繰り返さない（友人の♥5後の短い汎用と同じ考え方）
+{
+  const { DB } = await import("../js/core/data.js");
+  const { setState, newState, state: before } = await import("../js/core/state.js");
+  const { datePlan, dateStat, dateScene, dateVenue, shortDates, advanceDateTopic, dateTopicFlag, SHORT_DATE_CYCLE } = await import("../js/daily/date-scene.js");
+  const { existsSync } = await import("node:fs");
+  DB.lover = data;
+  const width = s => [...s].reduce((n, c) => n + (c.charCodeAt(0) < 128 ? 0.5 : 1), 0);
+  const own = { minto: "pepermint", rio: "drfookah", samechan: "shishark" };
+  const written = Object.keys(data.shortDates || {});
+  assert.ok(written.includes("tsumugi"), "tsumugi has the first set of everyday dates");
+  assert.equal(SHORT_DATE_CYCLE, 3);
+  for (const id of written) {
+    assert.ok(ids.includes(id), `${id}: everyday dates only for lovers with dates`);
+    const entries = data.shortDates[id];
+    // 店ごとに1本。デートで行く店（自分の店を除く）を全部そろえる
+    assert.deepEqual(Object.keys(entries).sort(), data.venues.map(v => v.id).filter(v => v !== own[id]).sort(), `${id}: one everyday date per venue`);
+    for (const [venue, short] of Object.entries(entries)) {
+      assert.ok(allowedStats.has(short.stat), `${id}/${venue}: stat`);
+      assert.ok(short.lines.length >= 2 && short.lines.length <= 3, `${id}/${venue}: two or three lines`);
+      for (const line of short.lines) {
+        assert.ok(!("speaker" in line) || line.speaker === "", `${id}/${venue}: the lover (speaker omitted) or narration ("")`);
+        assert.ok(width(line.text) <= 48, `${id}/${venue}: line exceeds 48 (${line.text})`);
+        if (line.speaker === "") assert.match(line.text, /。$/, `${id}/${venue}: narration ends with 。`);
+        else {
+          assert.doesNotMatch(line.text, /。$/, `${id}/${venue}: speech has no trailing 。 (${line.text})`);
+          assert.ok(existsSync(new URL(`../../assets/sprites/characters/${id}/chr_${id}_${line.face}.png`, import.meta.url)), `${id}/${venue}: face ${line.face}`);
+        }
+      }
+      assert.doesNotMatch(JSON.stringify(short), /上がった|【/, `${id}/${venue}: no reward cue in the text`);
+    }
+    assert.equal(shortDates(id).length, Object.keys(entries).length);
+    const value = { flags: {} };
+    const plans = [];
+    for (let n = 0; n < 7 + SHORT_DATE_CYCLE * 14; n++) { plans.push(datePlan(id, value)); advanceDateTopic(id, value); }
+    const first = plans.slice(0, 7), after = plans.slice(7);
+    assert.ok(first.every(plan => plan.kind === "topic"), `${id}: the first cycle is all topic dates`);
+    after.forEach((plan, i) => assert.equal(plan.kind, i % 3 === 2 ? "topic" : "short", `${id}: short, short, topic after the cycle (${7 + i})`));
+    const key = plan => plan.kind === "short" ? `short:${plan.venue.id}` : `topic:${plan.script.mid.text}`;
+    for (let i = 1; i < plans.length; i++) assert.notEqual(key(plans[i]), key(plans[i - 1]), `${id}: no conversation twice in a row (${i})`);
+    // 話題のデートは同じ順で戻り、短い版はどの店も出る
+    assert.deepEqual(after.filter(plan => plan.kind === "topic").slice(0, 7).map(key), first.map(key), `${id}: topics come back in order`);
+    assert.deepEqual(new Set(after.filter(plan => plan.kind === "short").map(plan => plan.venue.id)), new Set(Object.keys(entries)));
+    // 能力: いつものデートは店ごとの能力、話題のデートは選んだ方（選ぶ前は無し）
+    const shortTurn = { flags: { [dateTopicFlag(id)]: 7 } }, topicTurn = { flags: { [dateTopicFlag(id)]: 9 } };
+    assert.equal(dateStat(id, null, shortTurn), datePlan(id, shortTurn).short.stat);
+    assert.equal(dateStat(id, null, topicTurn), null);
+    assert.equal(dateStat(id, "optB", topicTurn), data.dates[id].optB.stat);
+  }
+  // まだ書いていない恋人は、今までどおり話題のデートだけを巡回する
+  for (const id of ids.filter(id => !written.includes(id))) {
+    for (let n = 7; n < 20; n++) assert.equal(datePlan(id, { flags: { [dateTopicFlag(id)]: n } }).kind, "topic", `${id}: topics only`);
+  }
+  // 画面: 店に着いた一行と短い版の2〜3行。選択肢は無く、能力の加算は1行だけ。店は短い版の店
+  setState(newState());
+  const { state } = await import("../js/core/state.js");
+  state.lovers = ["tsumugi"];
+  state.loveLevel.tsumugi = 5;
+  state.flags[dateTopicFlag("tsumugi")] = 8;
+  const plan = datePlan("tsumugi");
+  assert.equal(plan.kind, "short");
+  const venue = dateVenue("tsumugi");
+  assert.equal(venue.id, plan.venue.id, "the date goes to the everyday date's venue");
+  for (const slot of [0, 1]) {
+    state.slot = slot;
+    const scene = dateScene("tsumugi", venue);
+    assert.equal(scene.dialogue_id, "remake_date_tsumugi");
+    assert.equal(scene.metadata.bg, `res://assets/backgrounds/${venue.bg}`);
+    assert.match(scene.lines[0].text, new RegExp(`^${slot === 0 ? "定休日の午後。" : "仕事を終えてから。"}『${venue.name}』で、.+といつもの一台を分け合う。$`));
+    assert.ok(width(scene.lines[0].text) <= 48, scene.lines[0].text);
+    assert.deepEqual(scene.lines.slice(1, -1).map(line => line.text), plan.short.lines.map(line => line.text));
+    assert.deepEqual(scene.lines.slice(1, -1).map(line => line.speaker), plan.short.lines.map(line => line.speaker ?? "tsumugi"));
+    assert.ok(!scene.lines.some(line => line.type === "choice"), "no choice in an everyday date");
+    assert.deepEqual(scene.lines.at(-1), { type: "apply", stats: { [plan.short.stat]: 2 } });
+    assert.ok(!dateScene("tsumugi", venue, { growth: false }).lines.some(line => line.type === "apply"), "Samechan's flow adds the stat itself");
+  }
+  // 話題のデートの回は、今までどおり選択肢つきの台本
+  state.flags[dateTopicFlag("tsumugi")] = 9;
+  assert.ok(dateScene("tsumugi", dateVenue("tsumugi")).lines.some(line => line.type === "choice"));
+  if (before) setState(before);
+  // サメちゃんの流れ: 選択肢の無い回は、店ごとの能力で確定する（選ばないと確定しないのは話題のデートだけ）
+  const samechanFlow = readFileSync(new URL("../js/daily/samechan-date.js", import.meta.url), "utf8");
+  assert.match(samechanFlow, /const stat = dateStat\("samechan", selected\);\s*if \(!stat\) return false;/);
+  assert.match(samechanFlow, /earnStat\(stat, 2\)/);
+  console.log("OK: everyday dates follow the full topic cycle (short, short, topic) without repeating back to back (LDS01)");
 }
 
 // ---- 恋人Lv5の節目（ドキドキ強化）: 初キスは各ヒロイン一度きり／サメちゃんの「はじめ」は一度だけ／ひよりの髪ほどき ----

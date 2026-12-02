@@ -1,6 +1,6 @@
 {
   "_comment": "恋人まわりの文面（旧版 web/js/game.js の定数から抽出・リメイク版専用）。{n} は付き合って何日目か。恋人とは LIME の誘い・連絡でつながる（会いに行くボタンは無し）。朝のひとこと（morning）は返事なしで読むだけ（2026-10-31 LM01）。",
-  "_comment_dateTopics": "topics: デートの話題（#4030）。デートを読み終えるたびに、元の台本（0）→ topics[0] → … と順に進み、一周したら元へ戻る（daily/date-scene.js の dateTopic）。arrive は元の台本のまま、mid・choiceQ・optA・optB・close を差し替える。店の名前は venues から入るので、話題はどの店でも成り立つように書く。",
+  "_comment_dateTopics": "topics: デートの話題（#4030）。デートを読み終えるたびに、元の台本（0）→ topics[0] → … と順に進み、一周したら元へ戻る（daily/date-scene.js の datePlan）。いつものデート（shortDates）を書いた恋人は、一周の後は短い版2回と話題1回の順になる（LDS01）。arrive は元の台本のまま、mid・choiceQ・optA・optB・close を差し替える。店の名前は venues から入るので、話題はどの店でも成り立つように書く。",
   "inviteLines": {
     "tsumugi": [
       "あの……",
@@ -2167,6 +2167,79 @@
           }
         }
       ]
+    }
+  },
+  "_comment_shortDates": "shortDates: いつものデート（2026-12-02 オーナー「そうしよう　友人キャラも結局そうだしね」・台帳 LDS01）。デートの話題（元の台本＋topics）を一周した後は、短い版2回に話題のデート1回の順で出す（daily/date-scene.js の datePlan）。恋人ごとに、店（venues の id）ごとに1本。短い版は書いてある店を順に回るので、同じ短い版は続けて出ない。店に着いた一行（「仕事を終えてから。『店』で、〇〇といつもの一台を分け合う。」）はコードが付ける。lines は2〜3行（speaker を省くと恋人の台詞、\"\" は地の文）。選択肢は無く、stat は能力+2の行き先（話題のデートの選択肢と同じ量）。話題をすべて読んだ後にだけ出るので、話題の中身を受けた一言を書いてよい。まだ書いていない恋人は、今までどおり話題のデートだけを巡回する。",
+  "shortDates": {
+    "tsumugi": {
+      "kemurikusa": {
+        "stat": "technique",
+        "lines": [
+          {
+            "face": "smile",
+            "text": "……ここの煙、出てくるのが早いです。迷わない、まっすぐな黄色"
+          },
+          {
+            "speaker": "",
+            "text": "つむぎはタブレットに、まっすぐな線を一本だけ引いた。"
+          },
+          {
+            "face": "smile",
+            "text": "……今日は、この一本で完成です"
+          }
+        ]
+      },
+      "eden": {
+        "stat": "sense",
+        "lines": [
+          {
+            "face": "normal",
+            "text": "……ダブルアップルの煙は、焼いたりんごの、皮の色です"
+          },
+          {
+            "face": "smile",
+            "text": "……甘い色なので、今日は、甘えてもいい日です"
+          },
+          {
+            "speaker": "",
+            "text": "そう言って、つむぎは肩を少しだけこちらへ寄せた。"
+          }
+        ]
+      },
+      "pepermint": {
+        "stat": "charm",
+        "lines": [
+          {
+            "face": "normal",
+            "text": "……ここ、壁がにぎやかで、煙の色が見えにくいです"
+          },
+          {
+            "face": "smile",
+            "text": "……なので今日は、はじめさんの顔を見てます"
+          },
+          {
+            "speaker": "",
+            "text": "宣言どおり、つむぎは最後まで、こちらばかり見ていた。"
+          }
+        ]
+      },
+      "hideaway": {
+        "stat": "insight",
+        "lines": [
+          {
+            "face": "smile",
+            "text": "……ここ、静かで好きです。話さなくても、いい場所"
+          },
+          {
+            "speaker": "",
+            "text": "それきり二人とも黙って、同じ一台を交互に吸った。"
+          },
+          {
+            "face": "smile",
+            "text": "……黙ってても、今日の煙は、ちゃんと二人の色でした"
+          }
+        ]
+      }
     }
   },
   "inviteOpening": {

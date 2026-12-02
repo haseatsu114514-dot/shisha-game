@@ -120,6 +120,57 @@ await suite("lover-date-route", async check => {
       }, { ...options, reducedMotion: "reduce" });
     }
 
+    // いつものデート（LDS01）: 話題を一周した恋人は、LIMEの誘いから短い版を読む。選択肢は無く、報酬・日付・回数は今までどおり確定する
+    await check(`${mode}-tsumugi-everyday-date-after-full-cycle`, async page => {
+      await prepare(page, "tsumugi");
+      await page.evaluate(() => {
+        D.core.state.flags._date_topic_tsumugi = 7;
+        D.core.save(); D.core.newGame(); D.core.load(); D.before = structuredClone(D.core.state);
+        D.ch1.resumeGame();
+        const enter = D.vn.hooks.onEnter, choose = D.vn.hooks.onChoice, line = D.vn.hooks.onLine;
+        D.vn.hooks.onEnter = (id, dlg) => { enter?.(id, dlg); D.events.push(id); if (id === "remake_date_tsumugi") D.bg = dlg?.metadata?.bg; };
+        D.vn.hooks.onChoice = (...args) => { choose?.(...args); D.choices.push({ scene: args[0] }); };
+        D.vn.hooks.onLine = (id, item) => { line?.(id, item); if (id === "remake_date_tsumugi" && item.text) D.lines.push(item.text); };
+      });
+      await page.locator(".map:not(.done)").waitFor();
+      await page.evaluate(() => D.phone.deliverMorning());
+      await press(page, '[data-test="hud-phone"]');
+      await press(page, '[data-test="lime-chat-tsumugi"]');
+      await page.locator('[data-test="reply-0"]:not([disabled])').waitFor();
+      await press(page, '[data-test="reply-0"]');
+      await press(page, '[data-test="phone-next"]'); await press(page, '[data-test="phone-close"]');
+      await page.locator('.map:not(.done) [data-test="pin-rest"]').waitFor();
+      await press(page, '[data-test="pin-rest"]'); await press(page, '[data-test="map-go"]');
+      await page.waitForFunction(() => D.events.includes("remake_date_tsumugi"));
+      for (let n = 0; n < 100; n++) {
+        if (await page.evaluate(() => D.core.state.day === 5 && !!document.querySelector(".map:not(.done)"))) break;
+        if (await page.locator(".vn-choice").count()) await press(page, ".vn-choice:nth-child(1)");
+        // 場面の切り替わりで箱が隠れることがあるので、押せなければ次の周回で見直す
+        else if (await page.locator("#vn.active .vn-box").isVisible()) {
+          const box = page.locator(".vn-box");
+          await (options.hasTouch ? box.tap({ timeout: 2000 }) : box.click({ timeout: 2000 })).catch(() => {});
+        }
+        await page.waitForTimeout(120);
+      }
+      const result = await page.evaluate(() => {
+        const s = D.core.state, saved = JSON.parse(localStorage.getItem(D.core.SAVE_KEY));
+        return { day: s.day, dates: D.events.filter(x => x === "remake_date_tsumugi").length, bg: D.bg, lines: D.lines,
+          choices: D.choices.filter(c => c.scene === "remake_date_tsumugi").length, lastDate: s.lastDate.tsumugi,
+          count: s.flags._date_topic_tsumugi, savedCount: saved.flags._date_topic_tsumugi,
+          pts: s.lovePts.tsumugi, beforePts: D.before.lovePts.tsumugi, stats: s.stats, beforeStats: D.before.stats,
+          xp: s.growth?.xp || 0, beforeXp: D.before.growth?.xp || 0, pending: s.pendingInvite,
+          kemuriya: window.__remake.DB.lover.shortDates.tsumugi.kemurikusa.lines.map(line => line.text) };
+      });
+      assert.equal(result.day, 5); assert.equal(result.dates, 1);
+      assert.equal(result.choices, 0, "an everyday date has no choice");
+      assert.match(result.bg, /kemurikusa\.png$/, "the first everyday date is at KEMURIYA");
+      assert.match(result.lines[0], /『KEMURIYA』で、.+といつもの一台を分け合う。$/);
+      assert.deepEqual(result.lines.slice(1, 4), result.kemuriya);
+      assert.equal(result.lastDate, 4); assert.equal(result.count, 8); assert.equal(result.savedCount, 8);
+      assert.equal(result.pending, null); assert(result.pts > result.beforePts, "affinity from the date");
+      assert(result.xp > result.beforeXp || result.stats.technique >= result.beforeStats.technique + 2, "date reward missing");
+    }, { ...options, reducedMotion: "reduce" });
+
     await check(`${mode}-decline-defer-expiry-and-boundaries`, async page => {
       await prepare(page);
       await page.evaluate(() => { D.phone.deliverMorning(); D.phone.openLime({ sender: "mashiro" }); });
