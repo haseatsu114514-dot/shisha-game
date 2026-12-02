@@ -11,7 +11,7 @@ import { growthPerks, growthFeature, useGrowthInsurance, growthSkill, growthLess
 // 人によって狙いが違うので、EXCELLENT・GOOD の判定は出さない。吸うと温度計の横に上下の印だけが出る（TH36）。
 // 左の作業風景に温度計、右に半円ダイヤル。両端の赤が強い吸い、内側ほど弱い吸い。
 // TH61: 真円の半円と中央から振れる細い針。止めたら一口を吸い終えるまで固定する。
-// 各帯には温度が上下することだけを添える。時間・強さは画面に書かない（TH60）。
+// 縦画面の凡例は、温度変化の向きと両端ほど作用が強いことを示す。
 // 熱管理では、立ち上げから吸われて消耗した炭を交換する。交換する炭は最初の炭焼きのときに一緒に焼いておいたものをトングで持ってくる。
 // 炭焼きは挟まず、焼け具合は最初の炭焼きと同じで、それで戻る熱と持ちが変わる（TH39・#2213）。
 import { el, sleep, clamp, rand } from "../core/util.js";
@@ -52,7 +52,7 @@ const HOSE_ICON = `<svg viewBox="0 0 48 48" fill="none" stroke-linecap="round" s
   <path d="m31.6 15.8 1.8-1.9" stroke="currentColor" stroke-width="7.4" stroke-linecap="butt"/>
   <path d="m38.8 7.8 3.4-3.6" stroke="currentColor" stroke-width="3.2"/>
 </svg>`;
-// 針の位置の帯（0〜1）。下げ吸い=左、キープ=中、上げ吸い=右。芯に止めると上げ下げが強い。
+// 針の位置の帯（0〜1）。下げ吸い=左、キープ=中、上げ吸い=右。下げ吸いは左ほど、上げ吸いは右ほど強い。
 // PST02（2026-11-20 オーナー「上げ吸い下げ吸いも狭くしたり」）: 本番の上げ吸い・下げ吸いは区間も芯も約2割狭い。キープは広くなる。
 export const ZONES = [
   { id: "down", from: 0, to: 0.27, just: [0.111, 0.163], label: "下げ吸い", mark: "▼", delta: -0.1, justDelta: -0.16 },
@@ -736,7 +736,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     if (state!==owner || failed || !running || drawing || finished || pulls >= MAX_PULLS || gameClock.paused) return;
     updateRainbowAim(true);
     const before = T;
-    // 吸い出しは押した目盛りの中央、虹なら虹全体の中心で判定する。熱管理は葉の傷みに応じて針がずれる。
+    // 通常の吸い出しでは針をセル中心に止め、虹の範囲内なら虹全体の中心に吸着させる。
+    // 吸い出しの温度変化と芯の判定は actionAt で改めてセル中心にそろえる。熱管理では葉の傷みに応じて針がずれる。
     const stopped = stopPosition(at);
     const rainbowLanding = !mode.drift && !deep && rainbowStop && stopped >= rainbowStop.from && stopped < rainbowStop.to;
     const landed = mode.drift ? clamp(at + leafStopDrift(leafDamageRatio(cs.leaf), rand(-1, 1)), 0, 1)

@@ -11,9 +11,9 @@ const catalogPath = "asset_sources/shisha-hardware-reference/skin-candidates-iss
 const document = JSON.parse(fs.readFileSync(path.join(root, catalogPath)));
 const equipment = JSON.parse(fs.readFileSync(path.join(root, "data/equipment.json"))).equipment;
 const files = ["appearance/model.js", "appearance/select.js", "core/chapter-save.js", "core/state.js", "core/legacy-cast-save.js","core/portrait-style.js", "core/util.js", "core/rules.js", "core/bus.js", "core/gallery-progress.js", "core/minto-cheki-data.js",
-  "core/rokuro.js", "../previews/rokuro/model.mjs",
+  "core/rokuro.js",
   "craft/steps.js", "craft/coals.js", "craft/temperature-model.js", "craft/equipment-preview.js", "craft/holes_logic.js", "craft/flavor-life.js"];
-const texts = new Map(files.map(file => [path.posix.join("/remake/js", file), fs.readFileSync(path.join(root, "remake/js", file), "utf8")]));
+const texts = new Map(files.map(file => ["/remake/js/" + file, fs.readFileSync(path.join(root, "remake/js", file), "utf8")]));
 
 class Element {
   constructor(tag) {

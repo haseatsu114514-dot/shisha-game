@@ -1,6 +1,5 @@
 // 全工程で共有するゲーム内の実効温度帯。位置と許容幅を独立に計算する。
-import { SHAPES, SHAPE_IDS, GRADE_BONUS, hagalSpec } from "../../previews/rokuro/model.mjs";
-import { rokuroShape } from "../core/rokuro.js";
+import { SHAPES, SHAPE_IDS, GRADE_BONUS, hagalSpec, rokuroShape } from "../core/rokuro.js";
 import { DB } from "../core/data.js";
 import { leafDamageRatio, LEAF_DAMAGE } from "./flavor-life.js";
 import { coalCount, coalWarmth } from "./coals.js";
