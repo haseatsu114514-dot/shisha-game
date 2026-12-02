@@ -34,7 +34,7 @@ export function awardDate(at) {
   return Number.isFinite(d.getTime()) ? `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} 獲得` : "過去の記録";
 }
 
-/** アワード（#4619）の一覧。獲得済みを新しい順、未獲得は一覧の順。隠しアワードは獲得まで名前と条件を伏せる。 */
+/** アワード（#4619）の一覧。獲得済みを新しい順、未獲得は一覧の順。未獲得は名前を伏せてヒントを出す。 */
 export function galleryAwardsPanel(entries = awardEntries()) {
   const stats = awardStats(entries);
   const time = e => (e.at ? Date.parse(e.at) : 0);
@@ -56,9 +56,9 @@ export function galleryAwardsPanel(entries = awardEntries()) {
         el("img.gal-award-cup", { src: tier.cup, alt: "", decoding: "async" }),
       ]),
       el("div.gal-award-body", [
-        el("strong.gal-award-name", { text: hide ? "？？？" : e.name }),
+        el("strong.gal-award-name", { text: e.earned ? e.name : "？？？" }),
         el("span.gal-award-tier", { text: e.earned ? tier.label : `${tier.label}・未獲得` }),
-        el("p.gal-award-cond", { text: hide ? "隠しアワード。獲得すると条件が読めるようになる。" : e.earned ? e.condition : e.locked || e.condition }),
+        el("p.gal-award-cond", { text: e.earned ? e.condition : e.locked || e.condition }),
         e.earned ? el("span.gal-award-date", { text: awardDate(e.at) }) : null,
       ]),
     ]);

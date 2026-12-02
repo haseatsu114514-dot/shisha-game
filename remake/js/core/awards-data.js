@@ -2,8 +2,8 @@
 // 判定は core/awards.js、画面は core/award-notice.js（獲得の知らせ）と scenes/gallery.js（ギャラリーのアワード）。
 // - tier: bronze / silver / gold / platinum（PlayStation のトロフィーの等級に相当）
 // - kind: game（進行・腕前・収集）／unique（遊び方に名前を付ける）
-// - hidden: 獲得するまで名前と条件を伏せる（博士戦・恋愛の隠し条件）
-// - locked: 未獲得の間に出す条件（物語の先の地名・大会名を伏せる）。無ければ condition をそのまま出す
+// - hidden: 未獲得の間は絵も伏せる（博士戦・恋愛の隠し条件）。名前は全アワードで伏せる
+// - locked: 未獲得の間に出すヒント（物語の先の地名・大会名を伏せる）。無ければ condition をそのまま出す
 // - 絵は img/ui/awards/<id>.webp（原画と作り方は asset_sources/awards-4619/）
 
 export const AWARD_TIERS = Object.freeze({
@@ -19,7 +19,8 @@ const award = (id, tier, kind, name, condition, extra = {}) => Object.freeze({ i
 export const AWARDS = Object.freeze([
   // ゲーム系 — 進行・腕前・収集
   award("smoke_three_stars", "gold", "game", "煙の三つ星", "本編で完成させた一台の最終制作ランクが SSS になる。"),
-  award("first_crown", "bronze", "game", "最初の王冠", "第1章 SMOKE CROWN CUP の最終順位で1位になる。"),
+  award("first_crown", "bronze", "game", "最初の王冠", "第1章 SMOKE CROWN CUP の最終順位で1位になる。",
+    { locked: "第1章の大会で1位になる。" }),
   award("ch1_clear", "bronze", "game", "優勝の、その翌朝", "第1章をクリアする。"),
   award("ch2_clear", "silver", "game", "東京への招待状", "第2章をクリアする。HAZE: OPEN CLOUD のあと、東京への招待まで進める。",
     { locked: "第2章をクリアする。" }),
@@ -29,7 +30,8 @@ export const AWARDS = Object.freeze([
     { locked: "第4章の大会で1位になる。" }),
   award("ch4_clear", "silver", "game", "海を越えた煙", "第4章をクリアする。世界大会のあとの物語を最後まで進める。",
     { locked: "第4章をクリアする。" }),
-  award("ch5_win", "gold", "game", "博士、この一台です", "第5章の博士戦で SHISHA-9000 に勝つ。", { hidden: true }),
+  award("ch5_win", "gold", "game", "博士、この一台です", "第5章の博士戦で SHISHA-9000 に勝つ。",
+    { hidden: true, locked: "第5章の最後の勝負に勝つ。" }),
   award("ch5_clear", "gold", "game", "最後のひと吸い", "第5章のフィナーレを最後まで読み、章をクリアする。博士戦の勝敗は問わない。",
     { locked: "第5章をクリアする。" }),
   award("first_lover", "bronze", "game", "ふたりになった日", "告白が実り、初めて誰かと恋人になる。"),
@@ -38,10 +40,12 @@ export const AWARDS = Object.freeze([
   award("axe_pro", "gold", "game", "十投の腕前", "本編の斧投げで、上級の10投を A ランク以上で終える。"),
   award("camel_podium", "silver", "game", "砂上の表彰台", "本編のラクダレースで、段の対象になる大会を3位以内で完走する。",
     { locked: "本編のラクダレースの大会で3位以内に入る。" }),
-  award("minto_cheki", "bronze", "game", "余白にサイン", "PEPPERMINT でみんとに頼める通常のソロチェキを1種類受け取る。"),
+  award("minto_cheki", "bronze", "game", "余白にサイン", "PEPPERMINT でみんとに頼める通常のソロチェキを1種類受け取る。",
+    { locked: "みんとに頼める通常のソロチェキを1種類受け取る。" }),
   award("platinum", "platinum", "game", "煙の殿堂", "ほかのアワード22個をすべて獲得する。別のセーブ・別の周回で集めてもよい。"),
   // ユニーク系 — 遊び方に名前を付ける
-  award("two_timer", "silver", "unique", "浮気者", "恋人が同時に2人以上いる間に、デート中の着信でバレかける「プチ修羅場」を最後まで読む。", { hidden: true }),
+  award("two_timer", "silver", "unique", "浮気者", "恋人が同時に2人以上いる間に、デート中の着信でバレかける「プチ修羅場」を最後まで読む。",
+    { hidden: true, locked: "同時に2人以上と恋人になり、デートを進める。" }),
   award("wide_circle", "silver", "unique", "顔が広いにもほどがある", "一つのセーブで、攻略対象のうち3人の好感度が同時に♥3以上になる。"),
   award("three_shops", "silver", "unique", "どの店でも「いつもの」", "一つのセーブで、tonari・mukai・ドバイのカフェの3店すべての店番を1回以上最後まで終える。",
     { locked: "一つのセーブで、行ける店すべての店番を1回以上最後まで終える。" }),

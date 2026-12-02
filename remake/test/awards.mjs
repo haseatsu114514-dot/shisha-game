@@ -45,6 +45,22 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
   assert.deepEqual(D.AWARDS.filter(a => a.hidden).map(a => a.id).sort(), ["ch5_win", "two_timer"]);
 }
 
+// ---- ギャラリーの未獲得ヒント: 23個すべてに手がかりを出し、名前や先の固有名を漏らさない
+{
+  const spoilers = [
+    "SMOKE CROWN CUP", "HAZE: OPEN CLOUD", "NATIONAL TOKYO", "HAZE: GRAND SMOKE",
+    "SHISHA-9000", "PEPPERMINT", "MELTY PUFF", "東京", "ドバイ", "世界大会", "博士戦", "プチ修羅場",
+  ];
+  for (const a of D.AWARDS) {
+    const hint = a.locked || a.condition;
+    assert.equal(typeof hint, "string", `${a.id}: hint is text`);
+    assert(hint.trim().length > 0 && hint.endsWith("。"), `${a.id}: hint exists and ends as a sentence`);
+    assert(!hint.includes(a.name), `${a.id}: hint does not reveal its award name`);
+    for (const spoiler of spoilers) assert(!hint.includes(spoiler), `${a.id}: hint does not reveal ${spoiler}`);
+  }
+  for (const id of ["ch5_win", "two_timer"]) assert(D.AWARD_BY_ID[id].locked, `${id}: hidden award has a hint`);
+}
+
 // ---- 写した定数が正本と一致する
 {
   const routes = JSON.parse(fs.readFileSync(new URL("../../data/story_routes.json", import.meta.url), "utf8"));
