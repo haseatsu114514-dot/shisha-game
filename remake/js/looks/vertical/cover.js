@@ -143,7 +143,7 @@ export function createCoverScene(frame, own) {
 
   function renderPoster(card) {
     const len = [...card.plainName.replace(/\s/g, "")].reduce((n, ch) => n + (/[\x20-\x7e]/.test(ch) ? 0.55 : 1), 0);
-    const size = Math.min(card.subName ? 6.3 : 7.6, 36.5 / Math.max(1, len));
+    const size = Math.min(card.subName ? 6.3 : 7.6, 39.5 / Math.max(1, len));
     poster.dataset.m = card.motion;
     poster.style.cssText = `--ci:${card.color};--ci2:${card.secondary};--ci-shadow:${card.shadow};--name-size:${size.toFixed(2)}`;
     const frame = card.graphic && graphicIntro(card.id, "graphic")?.frame.vertical;

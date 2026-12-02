@@ -224,7 +224,7 @@
       "humanoid robot standing at a shisha table in a sci-fi lab, holographic interface displaying heat levels and flavor combinations, cybernetic and sterile mood"
     ],
     "intro_cutin": {
-      "title": "人型AIロボット",
+      "title": "王者の一手を再現する調煙AI",
       "line": "室温・湿度、取得完了／シーシャの火力を補正します",
       "face": "normal",
       "color": "#9aa4b8",
@@ -486,7 +486,7 @@
       "daily_motif": "耳の葉っぱが落ちた日の猫"
     },
     "intro_cutin": {
-      "title": "窓際席の絵描き",
+      "title": "tonariの常連芸大生",
       "display_name": "猫洞《ねこがほら》 つむぎ",
       "line": "……消える前に、／煙を線にしたくて",
       "face": "normal",
@@ -1286,7 +1286,7 @@
     "play_style": "客より先に笑う接客",
     "description": "第4章ドバイ編の任意イベント（ラクダレース）の現地の友人。Dr.fookah ドバイ店で葉を量るスタッフ。日本人の店長から挨拶だけ百回練習し、あとはアニメで覚えた日本語を話す。砂漠育ちで、叔父のハリールはラクダレースの調教師。明るく人をからかうが、相手の話を本気で聞く。はじめを「ハジメ」と呼び、はじめの店の話（客の利き手でホースの向きを変える）を気に入って、叔父の「ラクダに気づかれる前に合図を出せ」と重ねる。シェイクの正体・大会の結果には関わらない。一人称は「俺」。",
     "background_secret": "店長に日本語で褒められるのが嬉しくて、接客の日本語だけ上達した。レースの朝は必ず叔父の車に乗る。",
-    "favorite_flavor": "ダブルアップル",
+    "favorite_flavor": "ジンジャー",
     "specialty_flavor": "N/A（接客担当）",
     "growth_stats": {
       "primary": "N/A",
@@ -1347,7 +1347,7 @@
       "27歳の日焼けした女性。黒い髪をゆるく後ろで束ね、砂よけの薄いベージュのスカーフを首に巻く。カーキのアウトドアシャツの袖をまくり、サングラスを頭に乗せる。大きな笑顔。宗教的な象徴や実在の人物に似せない。"
     ],
     "spriteScale": 0.977,
-    "favorite_flavor": "ダブルアップル",
+    "favorite_flavor": "グアバ",
     "intro_cutin": {
       "title": "シーシャカフェと砂漠ガイド",
       "display_name": "ヌール・サーリム",
