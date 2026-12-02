@@ -69,9 +69,9 @@ assert.equal(await M.noorRestCall(save({ lovers: [] })), null);
 // ---- 台本 ----
 const scenes = new Map(file.dialogues.map(scene => [scene.dialogue_id, scene]));
 assert.deepEqual([...scenes.keys()].sort(), [...M.NOOR_CALL_IDS].sort(), "台本と一覧が一致する");
-const faces = id => new Set(fs.readdirSync(new URL(`assets/sprites/characters/${id}/`, root))
-  .map(name => /^chr_[a-z_]+?_([a-z]+)\.png$/.exec(name)?.[1]).filter(Boolean));
-const allowed = { noor: faces("noor"), hajime: faces("hajime") };
+// 表情は立ち絵の目録（quick の CI は assets/ を取得しないので、remake/data/manifest.json を見る）
+const portraits = readJson("remake/data/manifest.json").portraits;
+const allowed = { noor: new Set(portraits.noor.faces), hajime: new Set(portraits.hajime.faces) };
 for (const { scene: id, night } of M.NOOR_CALLS) {
   const scene = scenes.get(id);
   assert.equal(scene.metadata?.bg, "res://assets/backgrounds/bg_home.png", `${id}: はじめの家の背景（昼夜差分は bgUrl）`);
