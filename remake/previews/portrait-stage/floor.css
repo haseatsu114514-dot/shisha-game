@@ -258,7 +258,8 @@
 @container (min-aspect-ratio: 3.3) { .fl-rows .fl-opt-text small { display: none; } } /* 札が低い時は、材料名の行を出さず名前だけ（札からはみ出さない） */
 .fl-attr > img { width: 100%; height: 100%; filter: drop-shadow(0 0.2rem 0.4rem #0009); }
 .fl-attr > img.sub { position: absolute; right: -0.8rem; bottom: -0.6rem; width: 54%; height: 54%; }
-.fl-opt-icon { width: 3.8rem; height: 3.8rem; display: grid; place-items: center; border-radius: 1.1rem; font-size: 2.5rem; color: var(--gold); background: #0b0812b3; box-shadow: inset 0 0 0 0.1rem #ffe2a659; }
+.fl-opt-icon { display: block; }
+.fl-opt-icon > img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0.2rem 0.3rem #08070dc7); }
 .fl-opt-text { min-width: 0; display: grid; gap: 0.2rem; }
 .fl-opt-text b { font-size: 1.56rem; line-height: 1.25; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fl-opt-text small { font-size: 1.14rem; line-height: 1.3; color: #ffffffb3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -284,14 +285,9 @@
 .fl-opt[data-picked="true"] { border-color: var(--gold); }
 /* 聞いていない時のミックス案は、見るだけ（地を少し沈める。押しても出ない） */
 .fl-deck[data-kind="info"] .fl-opt:not(.fl-opt-locked) { background: #1d153099; box-shadow: inset 0 0.1rem 0 #ffffff1a; }
-/* まだ開いていない枠（VPM21・VPM27）: 暗く沈んだ札に、銀の鎖と錠がかかっているだけ（言葉は入れない。押せないと分かるように、ほかの札より暗い） */
-.fl-opt-locked { overflow: hidden; place-items: center; grid-template-columns: minmax(0, 1fr); border-color: #ffffff14; background: #07050bd9; box-shadow: inset 0 0.3rem 1rem #000c; -webkit-backdrop-filter: none; backdrop-filter: none; cursor: default; }
-.fl-opt-locked::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, #ffffff06 0 0.6rem, transparent 0.6rem 1.2rem); pointer-events: none; }
-.fl-chain { position: absolute; left: -12%; right: -12%; top: 50%; height: 1.3rem; margin-top: -0.65rem; opacity: 0.85; transform: rotate(13deg);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='13' viewBox='0 0 30 13'%3E%3Crect x='1.5' y='2' width='17' height='9' rx='4.5' fill='none' stroke='%23c9ced8' stroke-width='2.6'/%3E%3Crect x='1.5' y='2' width='17' height='9' rx='4.5' fill='none' stroke='%23ffffff' stroke-width='0.8' stroke-opacity='0.55' transform='translate(0 -0.6)'/%3E%3Crect x='16.5' y='4.6' width='13' height='3.8' rx='1.9' fill='%237d8592'/%3E%3C/svg%3E") repeat-x left center / auto 100%; filter: drop-shadow(0 0.15rem 0.2rem #000c); }
-.fl-chain + .fl-chain { transform: rotate(-13deg); }
-/* 錠は、盤と同じ絵を銀に（色を抜いて、少し明るく） */
-.fl-opt-locked img { position: relative; z-index: 1; width: 3.4rem; height: 3.4rem; object-fit: contain; filter: grayscale(1) brightness(1.18) contrast(1.08) drop-shadow(0 0.2rem 0.4rem #000c); }
+/* 未解放枠は鍵の札だけを見せる。 */
+.fl-opt-locked { border-color: transparent; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; cursor: default; }
+.fl-opt-locked > img { position: absolute; inset: 0.15rem; width: calc(100% - 0.3rem); height: calc(100% - 0.3rem); object-fit: contain; }
 /* アダムのダブルアップル（VPM28。ネタ）: ミックス案が、ぜんぶ林檎の色に染まる */
 .fl-deck[data-adam="true"] .fl-opt:not(.fl-opt-locked) { border-color: #ff9a8a; background: linear-gradient(160deg, #6a1f24f2, #2a0f18f2); box-shadow: 0 0.4rem 1rem #0007, 0 0 1.4rem #ff6b5e66; animation: fl-adam 1.6s ease-in-out infinite; }
 .fl-deck[data-adam="true"] .fl-opt:nth-child(2n) { animation-delay: 0.4s; }
@@ -435,7 +431,7 @@
   .fl-cell, .fl-side:has(.fl-cue:empty) .fl-cell { height: 3.4rem; } .fl-cell img, .fl-cell:only-child img, .fl-side:has(.fl-cue:empty) .fl-cell img { width: 3.4rem; height: 3.4rem; }
   .fl-guest { --face: 5.6rem; gap: 1.1rem; } .fl-guest-top { height: 2.5rem; } .fl-guest-name { font-size: 1.64rem; } .fl-guest-top .fl-wish, .fl-guest-top .fl-need { height: 2.5rem; font-size: 1.36rem; } .fl-guest-top em { font-size: 1.46rem; }
   .fl-quote { font-size: 1.46rem; padding: 0.4rem 1.1rem 0.45rem; } .fl-go { font-size: 1.5rem; } .fl-go .ic { font-size: 2.3rem; }
-  .fl-attr, .fl-opt-icon, .fl-opt-locked img { width: 3.5rem; height: 3.5rem; } .fl-opt { gap: 1.1rem; }
+  .fl-attr, .fl-opt-icon { width: 3.5rem; height: 3.5rem; } .fl-opt { gap: 1.1rem; }
   .fl-deck[data-kind="care"] .fl-opt-icon { width: 4.8rem; height: 4.8rem; font-size: 2.9rem; }
   .fl-result { padding: 2.2rem 1.4rem 2rem; } .fl-total b { font-size: 3.6rem; } .fl-stages img { width: 2.8rem; height: 2.8rem; }
 }
@@ -449,7 +445,7 @@
   .fl-quote { font-size: 1.34rem; line-height: 1.32; padding: 0.3rem 1rem 0.35rem; } .fl-guest-name { font-size: 1.5rem; } .fl-guest-top .fl-wish, .fl-guest-top .fl-need, .fl-mixchip { height: 2.2rem; font-size: 1.24rem; } .fl-guest-top em { font-size: 1.36rem; } .fl-guest-face > img.fl-guest-mood { width: 2.3rem; height: 2.3rem; right: -0.6rem; bottom: -0.4rem; }
   .fl-go { width: 7.4rem; font-size: 1.4rem; } .fl-go .ic { font-size: 2.1rem; }
   .fl-main { gap: 0.5rem; } .fl-mixhead { height: 1.6rem; } .fl-mixhead b { font-size: 1.26rem; } .fl-mixhead small { font-size: 1.12rem; } .fl-busy { inset: 2.1rem 0 0; }
-  .fl-opt { gap: 1rem; padding: 0 0.7rem 0 0.8rem; } .fl-attr, .fl-opt-icon, .fl-opt-locked img { width: 3.2rem; height: 3.2rem; } .fl-opt-text small { font-size: 1.06rem; line-height: 1.24; } .fl-opt-rate { width: 2.2rem; height: 2.2rem; font-size: 1.7rem; } .fl-guest-need { height: 2.5rem; } .fl-guest-need .fl-wish, .fl-guest-need .fl-need { height: 2.4rem; font-size: 1.34rem; } .fl-guest-need em { font-size: 1.4rem; }
+  .fl-opt { gap: 1rem; padding: 0 0.7rem 0 0.8rem; } .fl-attr, .fl-opt-icon { width: 3.2rem; height: 3.2rem; } .fl-opt-text small { font-size: 1.06rem; line-height: 1.24; } .fl-opt-rate { width: 2.2rem; height: 2.2rem; font-size: 1.7rem; } .fl-guest-need { height: 2.5rem; } .fl-guest-need .fl-wish, .fl-guest-need .fl-need { height: 2.4rem; font-size: 1.34rem; } .fl-guest-need em { font-size: 1.4rem; }
   .fl-deck[data-kind="care"] .fl-opt-icon { width: 4.2rem; height: 4.2rem; font-size: 2.5rem; } .fl-deck[data-kind="care"] .fl-opt-text b { font-size: 1.7rem; } .fl-deck[data-kind="care"] .fl-opt { gap: 0.5rem; }
   /* チュートリアルの間は、スミさんの言葉の分だけ札が低くなるので、使ったフレーバーは1行まで */
   .phone[data-coach="true"] .fl-rows .fl-opt-text small { -webkit-line-clamp: 1; }
