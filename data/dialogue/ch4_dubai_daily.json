@@ -335,7 +335,7 @@
         { "speaker": "hajime", "face": "normal", "text": "再開した日のこと、もう少し聞かせて。……苺の親子は、来た？" },
         { "speaker": "naru", "face": "surprise", "text": "……覚えてたのか" },
         { "speaker": "naru", "face": "normal", "text": "一番に来たよ。休んでた理由も聞かずに、「苺で」ってな" },
-        { "speaker": "naru", "face": "smile", "text": "張り紙の「必ず作ります」、娘さんが写真に撮ってたんだと" },
+        { "speaker": "naru", "face": "normal", "text": "張り紙の「必ず作ります」、娘さんが写真に撮ってたんだと" },
         { "speaker": "naru", "face": "smile", "text": "……何グラムか、聞かねえの？" },
         { "speaker": "hajime", "face": "smile", "text": "聞かない。……お母さん、笑ってた？" },
         { "speaker": "naru", "face": "smile", "text": "笑ってた。娘さんが、またその顔を撮ってた" },
