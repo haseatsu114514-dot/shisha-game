@@ -412,7 +412,9 @@ export function bgSnapshot() {
   copy.classList.add("tr-dawn-pic");
   copy.style.transition = "none";
   copy.style.opacity = "1";
-  const filter = typeof getComputedStyle === "function" ? getComputedStyle(top).filter : "";
+  const style = typeof getComputedStyle === "function" ? getComputedStyle(top) : null;
+  if (style) copy.style.backgroundPosition = style.backgroundPosition;
+  const filter = style?.filter;
   if (filter && filter !== "none") copy.style.filter = filter; // 天気・夜の色づけ（#bg の下でだけ効く指定）を写す
   return copy;
 }
@@ -433,12 +435,17 @@ export async function nightToMorning(host, mid) {
   const mounted = mountMotion(node, { portrait: true, host });
   const tall = mounted.frame.portrait;
   const room = tall && document.querySelector(".vt-shell .vt-pic")?.getBoundingClientRect();
+  const stageBox = tall && node.getBoundingClientRect();
+  const scale = tall && stageBox.width / mounted.frame.W;
   const fitPic = (pic) => {
     if (tall && pic && isHome(pic)) {
       // 自宅を表示する縦画面の上窓と同じ範囲で切り抜く。所有台を描くSVGも同じ大きさになる。
-      if (room?.width && room.height) {
-        pic.style.height = `${mounted.frame.W * room.height / room.width}px`;
-        pic.style.bottom = "auto";
+      if (room?.width && room.height && scale > 0) {
+        pic.style.inset = "auto";
+        pic.style.left = `${(room.left - stageBox.left) / scale}px`;
+        pic.style.top = `${(room.top - stageBox.top) / scale}px`;
+        pic.style.width = `${room.width / scale}px`;
+        pic.style.height = `${room.height / scale}px`;
       }
       pic.style.backgroundPosition = "50% 40%";
     }
