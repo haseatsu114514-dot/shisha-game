@@ -584,6 +584,8 @@ export async function openConfig(opts = {}) {
   return modal({
     title: "設定",
     body: el("div.cfg", [
+      heading("セーブ"),
+      saveTransferRow(),
       heading("音"),
       row("ミュート（すべての音を消す）", mute),
       row("BGM 音量", range("bgmVolume", 0, 1, 0.05, "cfg-bgm-volume")),
@@ -605,8 +607,6 @@ export async function openConfig(opts = {}) {
       craftVersion,
       row("能力の効き目を色で表示", effectColors),
       ...(fullscreen ? [el("div.cfg-row", [el("span", { text: "全画面" }), fullscreen])] : []),
-      heading("セーブ"),
-      saveTransferRow(),
     ]),
     options: [{ label: "閉じる", value: true, primary: true, test: "cfg-close" }],
     className: "cfg-modal",

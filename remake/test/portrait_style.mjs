@@ -213,7 +213,7 @@ test('reopened settings reflect the saved loading comic preference',()=>{
  assert.equal(find(modalArgs.body,'cfg-loading-comics').children[1]['aria-checked'],'true');
 });
 test('settings use four sections and retain undecided options',()=>{
- assert.deepEqual(Array.from(modalArgs.body.children.filter(n=>n.selector==='h4.cfg-heading'),n=>n.text),['音','文字と演出','画面','セーブ']);
+ assert.deepEqual(Array.from(modalArgs.body.children.filter(n=>n.selector==='h4.cfg-heading'),n=>n.text),['セーブ','音','文字と演出','画面']);
  for(const id of ['cfg-craft-version','cfg-portrait-style','cfg-intro-art','cfg-intro-transition','cfg-side-area','cfg-stat-effect-colors']) assert.ok(find(modalArgs.body,id),id);
  assert.equal(find(modalArgs.body,'cfg-fast-daily'),undefined);
 });
