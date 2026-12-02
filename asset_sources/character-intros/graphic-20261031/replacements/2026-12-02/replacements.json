@@ -1,0 +1,23 @@
+[
+  {
+    "id": "meguru",
+    "kind": "portrait",
+    "source": "cutin_portrait.png",
+    "applied": true,
+    "background_color": [
+      251,
+      2,
+      250
+    ],
+    "top": 13,
+    "left": 23,
+    "right": 32,
+    "warnings": []
+  },
+  {
+    "id": "meguru",
+    "kind": "bg",
+    "source": "cutin_bg.png",
+    "applied": true
+  }
+]

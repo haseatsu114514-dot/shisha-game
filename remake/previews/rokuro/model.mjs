@@ -1,0 +1,329 @@
+// ろくろ（陶芸工房「雲窯 東京工房」でハガルを挽くミニゲーム）の仕組み。2026-12-02 試作。
+// 画面・音には触れない純粋な計算だけを置く（node のテスト remake/test/rokuro_model.mjs から直接呼ぶ）。
+// 本編との受け渡し（rokuro-result）と、焼き上がったハガルの性能（hagalSpec）もここが正本。
+//
+// 工程は5つ。どの工程も「ペダル（ろくろの回転）」と「操作パッド」の2つだけで遊ぶ。
+//   center 芯出し : 長押しで土を押さえる。力（pressure）を金の帯に保つと、ぶれ（wobble）が減る。強すぎると土が逃げる（collapse）
+//   open   穴あけ : 長押しで親指を沈める。金の線（target）で離すと底ができる。沈めすぎると底が抜ける（pierce。メグルがつなぐ）
+//   pull   挽き上げ: 金の輪が下から上へ上がる。指（handY）で追う。3回
+//   shape  形     : 左右に動かして口の広さを決める。離すと、近い形（筒・椀・平）に決まる
+//   cut    糸切り : ペダルを戻して、止まってから糸を引く（回ったまま切ると底がねじれる）
+
+export const STEPS = Object.freeze(['center', 'open', 'pull', 'shape', 'cut']);
+export const STEP_LABELS = Object.freeze({ center: '芯出し', open: '穴あけ', pull: '挽き上げ', shape: '形', cut: '糸切り' });
+/** 工程ごとの、ちょうどよい回転（ペダル 0〜1）。芯出しは速く、挽き上げ・形はゆっくり、糸切りは止める */
+export const SPEED_BANDS = Object.freeze({ center: [0.65, 1], open: [0.45, 0.8], pull: [0.3, 0.6], shape: [0.25, 0.55], cut: [0, 0.2] });
+export const CENTER = Object.freeze({ band: [0.45, 0.78], sweet: 0.615, burst: 0.92, burstHold: 0.5, done: 0.06, rise: 0.5, fall: 0.6, rate: 0.36, budget: 7 });
+export const OPEN = Object.freeze({ target: [0.78, 0.86], ideal: 0.82, pierce: 0.97, rate: 0.32, slow: 0.6, offRate: 0.12 });
+export const PULL = Object.freeze({ count: 3, duration: 1.6, tolerance: 0.12 });
+/** 形の表。x は形の工程の位置（-1＝すぼまる・+1＝開く）。容量（g）と適温帯の広さ（EQUIP_WIDTH_FACTORS.bowl と同じ倍率） */
+export const SHAPES = Object.freeze({
+  tsutsu: Object.freeze({ x: -0.7, label: '筒', capacity: 18, widthFactor: 0.96 }),
+  wan: Object.freeze({ x: 0, label: '椀', capacity: 15, widthFactor: 1.04 }),
+  hira: Object.freeze({ x: 0.75, label: '平', capacity: 13, widthFactor: 1.1 }),
+});
+export const SHAPE_IDS = Object.freeze(Object.keys(SHAPES));
+export const GRADES = Object.freeze(['C', 'B', 'A', 'S']);
+/** 出来の評価による、適温帯の広さの上乗せ */
+export const GRADE_BONUS = Object.freeze({ S: 0.06, A: 0.04, B: 0.02, C: 0 });
+/** これより均一さ（evenness）が低い器は「ゆがみ」の説明が付く（性能には効かない） */
+export const WARP_LINE = 0.55;
+export const WEIGHTS = Object.freeze({ center: 0.25, open: 0.2, pull: 0.3, shape: 0.15, cut: 0.1 });
+export const RESULT_VERSION = 1;
+
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const clamp01 = v => clamp(Number.isFinite(v) ? v : 0, 0, 1);
+const round = (v, digits = 2) => Math.round(v * 10 ** digits) / 10 ** digits;
+
+export function createThrow() {
+  return {
+    step: 'center', time: 0, stepTime: 0, speed: 0, angle: 0, wasPress: false, needRelease: false, done: false,
+    speedState: 'slow', offBand: {}, scores: {},
+    pressure: 0, overHold: 0, wobble: 1, collapses: 0, centerHalf: false,
+    depth: 0, pierced: false,
+    pull: null, pulls: [], guide: 0, handY: 0,
+    shapeX: 0, shapeGrab: null, shapeMoved: 0, holdTime: 0, shape: null,
+    twisted: false, cutAt: null,
+  };
+}
+
+/** いちばん近い形 */
+export function nearestShape(x) {
+  return SHAPE_IDS.reduce((best, id) => Math.abs(SHAPES[id].x - x) < Math.abs(SHAPES[best].x - x) ? id : best, 'wan');
+}
+
+export function gradeFor(score) {
+  return score >= 90 ? 'S' : score >= 75 ? 'A' : score >= 55 ? 'B' : 'C';
+}
+
+/** 挽き上げ1回ぶんの出来（0〜1）。指と金の輪の平均のずれから決める */
+export function pullAccuracy(meanError) {
+  return clamp01(1 - Math.max(0, meanError - 0.03) / 0.2);
+}
+
+/** 壁の高さの進み（0〜3）。描画用 */
+export function wallProgress(s) {
+  return s.pulls.length + (s.pull ? clamp01(s.pull.t / PULL.duration) : 0);
+}
+
+function finishStep(s, name, score, events) {
+  s.scores[name] = Math.round(clamp(score, 0, 100));
+  events.push({ type: 'stepDone', step: name, score: s.scores[name] });
+  const next = STEPS[STEPS.indexOf(name) + 1];
+  s.stepTime = 0;
+  s.needRelease = true; // 次の工程は、いったん指を離してから（押しっぱなしのまま次の操作が始まらない）
+  if (next) {
+    s.step = next;
+    events.push({ type: 'stepStart', step: next });
+  }
+}
+
+function offBandPenalty(s, name, perSecond) {
+  return Math.max(0, (s.offBand[name] || 0) - 0.6) * perSecond;
+}
+
+/**
+ * 1コマ進める。input: { pedal 0〜1, press 押しているか, handX -1〜1（パッドの横）, handY 0〜1（パッドの縦。下が0） }
+ * 戻り値: その間に起きた出来事の配列（stepDone / stepStart / collapse / pierce / shallow / pullStart / pullDone / shapeHint / cut / done）
+ */
+export function step(s, dt, input = {}) {
+  const events = [];
+  if (s.done) return events;
+  dt = clamp(Number.isFinite(dt) ? dt : 0, 0, 0.1);
+  s.time += dt;
+  s.stepTime += dt;
+  const pedal = clamp01(input.pedal);
+  s.speed += (pedal - s.speed) * Math.min(1, dt * 3);
+  if (Math.abs(pedal - s.speed) < 1e-4) s.speed = pedal;
+  s.angle = (s.angle + s.speed * dt * Math.PI * 2 * 2.2) % (Math.PI * 2);
+  let press = !!input.press;
+  if (s.needRelease) { if (press) press = false; else s.needRelease = false; }
+  const down = press && !s.wasPress, up = !press && s.wasPress;
+  s.wasPress = press;
+  const [lo, hi] = SPEED_BANDS[s.step];
+  s.speedState = s.speed < lo - 0.02 ? 'slow' : s.speed > hi + 0.02 ? 'fast' : 'ok';
+  const speedOk = s.speedState === 'ok';
+  if (!speedOk && s.step !== 'cut') s.offBand[s.step] = (s.offBand[s.step] || 0) + dt;
+
+  switch (s.step) {
+    case 'center': {
+      s.pressure = press ? Math.min(1, s.pressure + CENTER.rise * dt) : Math.max(0, s.pressure - CENTER.fall * dt);
+      if (s.pressure > CENTER.burst) {
+        s.overHold += dt;
+        if (s.overHold >= CENTER.burstHold) {
+          s.collapses += 1;
+          s.wobble = Math.min(1, s.wobble + 0.35);
+          s.pressure = 0.2;
+          s.overHold = 0;
+          events.push({ type: 'collapse' });
+        }
+      } else s.overHold = 0;
+      const [a, b] = CENTER.band;
+      if (s.pressure >= a && s.pressure <= b) {
+        // 帯の真ん中ほど早く落ち着く。回転が足りないと、なかなか芯が出ない
+        const sweet = 1 - Math.abs(s.pressure - CENTER.sweet) / ((b - a) / 2) * 0.5;
+        s.wobble = Math.max(0, s.wobble - CENTER.rate * dt * sweet * (speedOk ? 1 : 0.35));
+      }
+      if (!s.centerHalf && s.wobble < 0.5) { s.centerHalf = true; events.push({ type: 'centerHalf' }); }
+      if (s.wobble <= CENTER.done) {
+        const score = 100 - s.collapses * 18 - Math.max(0, s.stepTime - CENTER.budget) * 3 - offBandPenalty(s, 'center', 4);
+        s.wobble = 0;
+        s.pressure = 0;
+        finishStep(s, 'center', score, events);
+      }
+      break;
+    }
+    case 'open': {
+      if (press) {
+        const rate = speedOk ? OPEN.rate : OPEN.offRate;
+        s.depth = Math.min(1, s.depth + rate * dt * (s.depth > 0.6 ? OPEN.slow : 1));
+        if (s.depth >= OPEN.pierce) {
+          s.pierced = true;
+          s.depth = OPEN.ideal;
+          events.push({ type: 'pierce' });
+          finishStep(s, 'open', 40 - offBandPenalty(s, 'open', 4), events);
+          break;
+        }
+      }
+      if (up) {
+        if (s.depth >= OPEN.target[0]) {
+          finishStep(s, 'open', 100 - Math.abs(s.depth - OPEN.ideal) * 500 - offBandPenalty(s, 'open', 4), events);
+        } else if (s.depth > 0.3) events.push({ type: 'shallow', depth: round(s.depth) });
+      }
+      break;
+    }
+    case 'pull': {
+      const handY = clamp01(input.handY);
+      s.handY = handY;
+      if (!s.pull && down) {
+        s.pull = { t: 0, err: 0, off: 0 };
+        events.push({ type: 'pullStart', index: s.pulls.length });
+      }
+      if (s.pull) {
+        if (press) {
+          s.pull.t += dt;
+          s.guide = clamp01(s.pull.t / PULL.duration);
+          s.pull.err += Math.abs(handY - s.guide) * dt;
+          if (!speedOk) s.pull.off += dt;
+        }
+        const complete = s.pull.t >= PULL.duration;
+        if (complete || !press) {
+          const t = Math.max(s.pull.t, 1e-3);
+          let accuracy = pullAccuracy(s.pull.err / t);
+          if (!complete) accuracy *= clamp01(s.pull.t / PULL.duration);
+          if (s.pull.off / t > 0.3) accuracy *= 0.8;
+          accuracy = round(accuracy);
+          s.pulls.push(accuracy);
+          events.push({ type: 'pullDone', index: s.pulls.length - 1, accuracy, short: !complete, offSpeed: s.pull.off / t > 0.3 });
+          s.pull = null;
+          s.guide = 0;
+          if (s.pulls.length >= PULL.count) {
+            const mean = s.pulls.reduce((a, b) => a + b, 0) / s.pulls.length;
+            finishStep(s, 'pull', mean * 100, events);
+          }
+        }
+      }
+      break;
+    }
+    case 'shape': {
+      const handX = clamp(Number.isFinite(input.handX) ? input.handX : 0, -1, 1);
+      if (down) { s.shapeGrab = { x0: handX, s0: s.shapeX }; s.holdTime = 0; s.shapeMoved = 0; }
+      if (press && s.shapeGrab) {
+        s.holdTime += dt;
+        const next = clamp(s.shapeGrab.s0 + (handX - s.shapeGrab.x0) * 1.6, -1, 1);
+        s.shapeMoved += Math.abs(next - s.shapeX);
+        s.shapeX = next;
+      }
+      if (up && s.shapeGrab) {
+        s.shapeGrab = null;
+        if (s.shapeMoved >= 0.15 && s.holdTime >= 0.3) {
+          s.shape = nearestShape(s.shapeX);
+          const miss = Math.abs(s.shapeX - SHAPES[s.shape].x);
+          finishStep(s, 'shape', 100 - miss * 150 - offBandPenalty(s, 'shape', 5), events);
+        } else events.push({ type: 'shapeHint' });
+      }
+      break;
+    }
+    case 'cut': {
+      if (down) {
+        s.twisted = s.speed > SPEED_BANDS.cut[1] + 0.02;
+        s.cutAt = s.time;
+        events.push({ type: 'cut', twisted: s.twisted });
+        finishStep(s, 'cut', s.twisted ? 50 : 100, events);
+        s.done = true;
+        events.push({ type: 'done' });
+      }
+      break;
+    }
+  }
+  return events;
+}
+
+/** 器の均一さ（0〜1）。芯出しと挽き上げの出来から。ねじれ・底抜けで少し下がる */
+export function evenness(s) {
+  const pulls = s.pulls.length ? s.pulls.reduce((a, b) => a + b, 0) / s.pulls.length : 0;
+  return round(clamp01(0.3 * (s.scores.center ?? 0) / 100 + 0.7 * pulls - (s.twisted ? 0.1 : 0) - (s.pierced ? 0.05 : 0)));
+}
+
+export function totalScore(scores) {
+  return Math.round(STEPS.reduce((sum, name) => sum + WEIGHTS[name] * clamp(Number(scores[name]) || 0, 0, 100), 0));
+}
+
+/** 焼き上がるハガルの性能。本編の装備データはこれを読む（バックエンドの担当）。形の分からない結果は null */
+export function hagalSpec(result) {
+  const shape = SHAPES[result?.shape];
+  if (!shape || !GRADES.includes(result.grade)) return null;
+  return {
+    id: `rokuro_${result.shape}`,
+    name: `雲窯の${shape.label}ハガル`,
+    shape: result.shape,
+    capacity: shape.capacity,
+    widthFactor: round(shape.widthFactor + GRADE_BONUS[result.grade]),
+    // 示温釉: 熱で藍から朱へ色が移る。器の色で熱が読めるので、温度の目安（点線）が洞察★1つ分狭くなる
+    glaze: 'thermo',
+    insightBonus: 1,
+    warped: !!result.warped,
+    grade: result.grade,
+    art: { cool: `bowl_empty_rokuro_${result.shape}.png`, hot: `bowl_empty_rokuro_${result.shape}_hot.png` },
+  };
+}
+
+/** 挽き終えた結果（本編へ送る形）。まだ終わっていなければ null */
+export function throwResult(s) {
+  if (!s.done || !s.shape) return null;
+  const score = totalScore(s.scores);
+  const even = evenness(s);
+  const result = {
+    type: 'rokuro-result', version: RESULT_VERSION,
+    grade: gradeFor(score), score, shape: s.shape,
+    steps: Object.fromEntries(STEPS.map(name => [name, s.scores[name] ?? 0])),
+    evenness: even, warped: even < WARP_LINE,
+    collapses: s.collapses, piercedBottom: s.pierced, twisted: s.twisted,
+  };
+  result.hagal = hagalSpec(result);
+  return result;
+}
+
+/** 本編が受け取った結果を検査する（形の合わないものは null）。性能は送られた値を信じず、形と評価から作り直す */
+export function readRokuroResult(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+  if (data.type !== undefined && data.type !== 'rokuro-result') return null;
+  if (data.version !== RESULT_VERSION || !SHAPES[data.shape] || !GRADES.includes(data.grade)) return null;
+  const score = Number(data.score), even = Number(data.evenness);
+  if (!Number.isFinite(score) || score < 0 || score > 100 || !Number.isFinite(even) || even < 0 || even > 1) return null;
+  if (gradeFor(score) !== data.grade) return null;
+  const result = {
+    grade: data.grade, score: Math.round(score), shape: data.shape, evenness: round(even), warped: even < WARP_LINE,
+    collapses: Number.isInteger(data.collapses) && data.collapses >= 0 ? data.collapses : 0,
+    piercedBottom: data.piercedBottom === true, twisted: data.twisted === true,
+  };
+  result.hagal = hagalSpec(result);
+  return result;
+}
+
+/**
+ * 試験用の自動操縦（?pilot=auto）。いまの状態から、上手な人の入力を返す。shape は目指す形
+ */
+export function pilotInput(s, shape = 'wan', memory = {}) {
+  const band = SPEED_BANDS[s.step];
+  const pedal = s.step === 'cut' ? 0 : (band[0] + band[1]) / 2;
+  const input = { pedal, press: false, handX: 0, handY: 0 };
+  if (s.needRelease) return input;
+  switch (s.step) {
+    case 'center':
+      if (s.speedState !== 'ok') break;
+      memory.hold = s.pressure < 0.56 ? true : s.pressure > 0.68 ? false : memory.hold ?? true;
+      input.press = memory.hold;
+      break;
+    case 'open':
+      if (s.speedState !== 'ok') break;
+      input.press = s.depth < OPEN.ideal - 0.005;
+      if (!input.press && s.depth < OPEN.target[0]) input.press = true;
+      break;
+    case 'pull':
+      if (s.speedState !== 'ok') break;
+      // 1回挽くごとに指を離し、下から押し直す
+      if (s.pull) input.press = true;
+      else {
+        memory.idle = (memory.idle || 0) + 1;
+        input.press = memory.idle > 10;
+        if (input.press) memory.idle = 0;
+      }
+      input.handY = s.pull ? clamp01((s.pull.t + 1 / 60) / PULL.duration) : 0;
+      break;
+    case 'shape': {
+      if (s.speedState !== 'ok') break;
+      memory.t = (memory.t || 0) + 1;
+      const goal = SHAPES[shape]?.x ?? 0;
+      if (memory.t < 4) { input.press = true; input.handX = 0; break; }
+      if (memory.t < 30) { input.press = true; input.handX = goal === 0 ? 0.3 * Math.sin(memory.t / 4) : goal / 1.6 * Math.min(1, (memory.t - 4) / 20); break; }
+      input.press = memory.t < 34;
+      input.handX = goal / 1.6;
+      break;
+    }
+    case 'cut':
+      input.press = s.speed <= 0.05;
+      break;
+  }
+  return input;
+}
