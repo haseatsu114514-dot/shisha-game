@@ -95,9 +95,12 @@ function computeBands(cs, entries, damage, flavorById) {
   if (!Number.isFinite(t) || t <= 0 || !validBand(IDEAL) || !validBand(OPTIMAL)) t = 1;
   const makerWidth = entries.length
     ? entries.reduce((sum, [id, w]) => sum + w * MAKER_SPECS[makerOfFlavor(id, flavorById)].widthFactor, 0) : 1;
-  const equipWidth = (bowlSpec(cs?.equip?.bowl)?.widthFactor ?? 1)
-    * (EQUIP_WIDTH_FACTORS.hms[cs?.equip?.hms] || 1) * coalWarmth(cs ?? {}).widthFactor;
-  const delicateShare = cs?.equip?.bowl === "silicone_bowl" && usesCraftEquipment(cs)
+  const equippedCraft = usesCraftEquipment(cs);
+  const bowlWidth = equippedCraft ? bowlSpec(cs.equip?.bowl)?.widthFactor : EQUIP_WIDTH_FACTORS.bowl[cs?.equip?.bowl];
+  // 教材は表示用の装備を切り替える。持ち込み制作でだけ、実際に置いた混合炭の幅を使う。
+  const coalWidth = equippedCraft ? coalWarmth(cs).widthFactor : EQUIP_WIDTH_FACTORS.charcoal[cs?.equip?.charcoal];
+  const equipWidth = (bowlWidth ?? 1) * (EQUIP_WIDTH_FACTORS.hms[cs?.equip?.hms] || 1) * (coalWidth ?? 1.04);
+  const delicateShare = cs?.equip?.bowl === "silicone_bowl" && equippedCraft
     ? entries.reduce((sum, [id, w]) => sum + (isDelicateAmericanLeaf(id, flavorById) ? w : 0), 0) : 0;
   const totalWidthScale = makerWidth * equipWidth * (1 + .12 * delicateShare);
   const center = .54 * t + SERVING_HEAT_SHIFT;

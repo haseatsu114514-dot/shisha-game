@@ -545,7 +545,10 @@ await suite("mix-temperature", async check => {
     for (const row of result.cases) {
       near(row.start, row.bands.center); near(row.invalid, row.bands.center);
       assert(row.actual.optimal && row.care.optimal, JSON.stringify(row));
-      near(row.actual.temp, row.bands.center); assert.equal(row.strain, 0);
+      // 虹が2目盛りをまたぐと、停止位置はその間に寄る。実際の一口で虹の内側へ届くかを確かめる。
+      const [low, high] = row.bands.rainbow;
+      assert(row.actual.temp >= low && row.actual.temp <= high, `${row.id}: ${row.actual.temp} outside rainbow ${low}–${high}`);
+      assert.equal(row.strain, 0);
     }
     // The old session cannot change the newly mounted shisha's thermal display.
     const stale = await page.evaluate(() => {
