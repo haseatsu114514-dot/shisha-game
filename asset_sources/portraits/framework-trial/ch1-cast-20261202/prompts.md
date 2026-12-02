@@ -184,3 +184,109 @@ Maki Onozaki, woman who runs the local axe-throwing bar that can be visited in c
 ```text
 Edit image 1, the full-body casual outfit portrait ("Oneesan"). Image 2 is the exact same adult woman (Minto) at work, and is the sole identity reference for the small face/near-face adjustment. Deliver a single full-body sprite of Oneesan in the existing pose and entire existing outfit from image 1. The desired narrative effect is that a player realizes this is the same person only when looking at her face closely. Make image 1's underlying face construction unmistakably image 2's under comparison: match the slightly upturned outer eyelids and longer outer black upper lash, equal eye spacing and iris size, precisely the same jade-to-lime green inner iris with its little highlight shape but lowered brightness consistent with everyday lighting, same low eyebrow arch, the curve of the left cheek into the same short soft tapered chin, the same tiny nose offset, and the same slight asymmetry of the closed smile. Keep her casual expression a little calmer and blush subtler. Match image 2's black hair with very subdued cool plum undertone and the same distinctive small uneven lock in the bangs just above the eye. Do not transfer the horns, bat-wing clips, café costume, choker, work makeup, or the cheek-touch gesture. Preserve image 1's existing cardigan, neckline, green clover pendant, small green earring, bag with green heart charm, hands, skirt, tights and shoes. Keep all of image 1 below the neck visually identical. No added clues or text, no new jewelry or facial marks. Original hand-drawn matte cel shading with genuine cutout transparency, full 1024x1536 composition. Keep at least a small transparent margin around her hair and both shoe soles.
 ```
+
+## 肌色の調整
+
+元の立ち絵と試作を並べ、肌が暗く、黄橙色に寄っていた14枚を補正した。キャラごとの肌の色味と陰影、顔立ちを基準に選んだ。比較画像は左から元絵・補正前・補正後。
+
+### はじめ
+
+```text
+This is a precise color correction to image 1, a finished transparent full-body sprite. Keep image 1 as the editing canvas. Image 2 is that same character's official game sprite, used EXCLUSIVELY as the skin palette reference. Adjust ONLY the fills and subtle texture color inside the EXISTING exposed skin contours in image 1. Match the lightness and gentle hue of image 2's lit skin and midtones as closely as possible, with the same pink/peach/olive balance, slightly lifting any over-dark cast and neutralizing excess orange where indicated. Keep intentional blush, animated warm shading and the character's distinctive complexion. Leave the original face, pose, expression, eyes, body proportions, hair and fringes, accessories and colors outside the skin, clothing, linework, and composition of image 1 exactly in place. Do not copy image 2's drawing, face pose, outfit, linework or style. Preserve the thumbnail silhouette, hands and all fingers. Preserve 1024x1536 RGBA, real transparent alpha, no background or shadows outside the figure. The result should read as the identical image 1 with an art director's local skin color pass, one character only.
+
+Match the original's noticeably airier light neutral peach with a subtle pink undertone, especially directly under the cap, cheeks, nose and neck. Lift the yellow-brown cast in the midtones so his face reads youthful and softly lit again. Preserve the tiny cap steam emblem verbatim.
+```
+
+### スミさん
+
+```text
+Edit the existing isolated full-body portrait. Maintain a perfectly clean alpha cutout as the top priority: every background pixel, all canvas corners, every edge and the gaps between limbs outside the silhouette are fully transparent with zero alpha. The art is a single isolated 1024 × 1536 RGBA sprite. Keep the original silhouette and padding as well as its exact art, composition, linework, hair, accessories, shadows and clothes. Change only exposed skin locally. The face and hands should retain a naturally tan peach-gold complexion (roughly #FABA84 in light areas), with a very slight lift and neutralization of orange. Preserve the bearded face and expressions, apron, glasses, shoes, and same pose. Clean original sprite rendering and true flat transparent background, no checkerboard drawn, no vignette, no gray or any background wash, no lighting or contact shadows in the empty background.
+```
+
+### つむぎ
+
+```text
+This is a precise color correction to image 1, a finished transparent full-body sprite. Keep image 1 as the editing canvas. Image 2 is that same character's official game sprite, used EXCLUSIVELY as the skin palette reference. Adjust ONLY the fills and subtle texture color inside the EXISTING exposed skin contours in image 1. Match the lightness and gentle hue of image 2's lit skin and midtones as closely as possible, with the same pink/peach/olive balance, slightly lifting any over-dark cast and neutralizing excess orange where indicated. Keep intentional blush, animated warm shading and the character's distinctive complexion. Leave the original face, pose, expression, eyes, body proportions, hair and fringes, accessories and colors outside the skin, clothing, linework, and composition of image 1 exactly in place. Do not copy image 2's drawing, face pose, outfit, linework or style. Preserve the thumbnail silhouette, hands and all fingers. Preserve 1024x1536 RGBA, real transparent alpha, no background or shadows outside the figure. The result should read as the identical image 1 with an art director's local skin color pass, one character only.
+
+Keep the original's delicate pale peach-pink and the tiny muted cheek blush. Slightly lift shadow and reduce yellow-brown in the face, fingers and visible legs only. Do not change tablet or sleeve embroidery.
+```
+
+### みんと
+
+```text
+This is a precise color correction to image 1, a finished transparent full-body sprite. Keep image 1 as the editing canvas. Image 2 is that same character's official game sprite, used EXCLUSIVELY as the skin palette reference. Adjust ONLY the fills and subtle texture color inside the EXISTING exposed skin contours in image 1. Match the lightness and gentle hue of image 2's lit skin and midtones as closely as possible, with the same pink/peach/olive balance, slightly lifting any over-dark cast and neutralizing excess orange where indicated. Keep intentional blush, animated warm shading and the character's distinctive complexion. Leave the original face, pose, expression, eyes, body proportions, hair and fringes, accessories and colors outside the skin, clothing, linework, and composition of image 1 exactly in place. Do not copy image 2's drawing, face pose, outfit, linework or style. Preserve the thumbnail silhouette, hands and all fingers. Preserve 1024x1536 RGBA, real transparent alpha, no background or shadows outside the figure. The result should read as the identical image 1 with an art director's local skin color pass, one character only.
+
+Use the off-duty portrait's same soft clear light peach-pink complexion. The official reference face is the skin palette: a lightly lit neutral-peach base with a whisper of cool pink, not bronzed. Leave her bright green irises, fringe, cheek-touch pose and cheek blush verbatim.
+Pair continuity: Minto's café and casual image corrections both use the same clear peach-pink skin while preserving those existing nearly identical facial features.
+```
+
+### お姉さん（みんとの私服）
+
+```text
+This is a precise color correction to image 1, a finished transparent full-body sprite. Keep image 1 as the editing canvas. Image 2 is that same character's official game sprite, used EXCLUSIVELY as the skin palette reference. Adjust ONLY the fills and subtle texture color inside the EXISTING exposed skin contours in image 1. Match the lightness and gentle hue of image 2's lit skin and midtones as closely as possible, with the same pink/peach/olive balance, slightly lifting any over-dark cast and neutralizing excess orange where indicated. Keep intentional blush, animated warm shading and the character's distinctive complexion. Leave the original face, pose, expression, eyes, body proportions, hair and fringes, accessories and colors outside the skin, clothing, linework, and composition of image 1 exactly in place. Do not copy image 2's drawing, face pose, outfit, linework or style. Preserve the thumbnail silhouette, hands and all fingers. Preserve 1024x1536 RGBA, real transparent alpha, no background or shadows outside the figure. The result should read as the identical image 1 with an art director's local skin color pass, one character only.
+
+This is Minto off duty, the SAME person as the café outfit. Use that same soft light neutral peach and pink undertone per the official reference face. Preserve the deliberately synchronized eyes, shape and color of irises, uneven forelock, cheeks and one-corner smile. Lift only the skin midtone gently; no new makeup or blush.
+Pair continuity: Minto's café and casual image corrections both use the same clear peach-pink skin while preserving those existing nearly identical facial features.
+```
+
+### アダム
+
+```text
+Edit this transparent 2:3 full-body PNG sprite without redrawing it. Only color-correct the man's exposed skin to a slightly less orange and slightly brighter warm peach while keeping his natural tan and existing skin shadow shapes. Preserve the exact drawing, eyebrow and eye shapes, outline, stance, shoes, white shirt, and red-left green-right hair. The background and every corner must have alpha 0, including transparent gaps between limbs. The bottom margin below the shoes remains entirely transparent. No added marks, lighting, or backdrop.
+```
+
+### 凛想
+
+```text
+This is a precise color correction to image 1, a finished transparent full-body sprite. Keep image 1 as the editing canvas. Image 2 is that same character's official game sprite, used EXCLUSIVELY as the skin palette reference. Adjust ONLY the fills and subtle texture color inside the EXISTING exposed skin contours in image 1. Match the lightness and gentle hue of image 2's lit skin and midtones as closely as possible, with the same pink/peach/olive balance, slightly lifting any over-dark cast and neutralizing excess orange where indicated. Keep intentional blush, animated warm shading and the character's distinctive complexion. Leave the original face, pose, expression, eyes, body proportions, hair and fringes, accessories and colors outside the skin, clothing, linework, and composition of image 1 exactly in place. Do not copy image 2's drawing, face pose, outfit, linework or style. Preserve the thumbnail silhouette, hands and all fingers. Preserve 1024x1536 RGBA, real transparent alpha, no background or shadows outside the figure. The result should read as the identical image 1 with an art director's local skin color pass, one character only.
+
+Restore the source's gentle pale neutral pink-peach skin, particularly the face under the fringe, hands and upper chest. Make only a subtle lift and cool the brown cast, preserving the low-key expression and separate shadows under hair.
+```
+
+### ひより
+
+```text
+This is a precise color correction to image 1, a finished transparent full-body sprite. Keep image 1 as the editing canvas. Image 2 is that same character's official game sprite, used EXCLUSIVELY as the skin palette reference. Adjust ONLY the fills and subtle texture color inside the EXISTING exposed skin contours in image 1. Match the lightness and gentle hue of image 2's lit skin and midtones as closely as possible, with the same pink/peach/olive balance, slightly lifting any over-dark cast and neutralizing excess orange where indicated. Keep intentional blush, animated warm shading and the character's distinctive complexion. Leave the original face, pose, expression, eyes, body proportions, hair and fringes, accessories and colors outside the skin, clothing, linework, and composition of image 1 exactly in place. Do not copy image 2's drawing, face pose, outfit, linework or style. Preserve the thumbnail silhouette, hands and all fingers. Preserve 1024x1536 RGBA, real transparent alpha, no background or shadows outside the figure. The result should read as the identical image 1 with an art director's local skin color pass, one character only.
+
+Restore the reference's softly lit neutral-rose peach. Address darker yellow midtone and cheek and jaw specifically. Preserve her wistful underslung gaze and rosy outer cheeks, and do not brighten the red hair.
+```
+
+### サメちゃん
+
+```text
+Edit the existing transparent 2:3 full-body PNG of Same-chan. Gently lighten the exposed face and hands to the clear tone of the original game character. Use #FCD0BA, a light pink peach, as representative lit-cheek color, with the existing shadow positions and adorable pink blush. Preserve the existing eyes, expression, fingers, identity, shark hood and puppet, colors on fabric, semitransparent dark tights design, and whole pose. Keep the original footwear fully inside the canvas without touching its lower edge. Background alpha exactly 0 outside the silhouette, all margins and corners clean, no added effect. No other visual changes.
+```
+
+### あげは
+
+```text
+This is a precise color correction to image 1, a finished transparent full-body sprite. Keep image 1 as the editing canvas. Image 2 is that same character's official game sprite, used EXCLUSIVELY as the skin palette reference. Adjust ONLY the fills and subtle texture color inside the EXISTING exposed skin contours in image 1. Match the lightness and gentle hue of image 2's lit skin and midtones as closely as possible, with the same pink/peach/olive balance, slightly lifting any over-dark cast and neutralizing excess orange where indicated. Keep intentional blush, animated warm shading and the character's distinctive complexion. Leave the original face, pose, expression, eyes, body proportions, hair and fringes, accessories and colors outside the skin, clothing, linework, and composition of image 1 exactly in place. Do not copy image 2's drawing, face pose, outfit, linework or style. Preserve the thumbnail silhouette, hands and all fingers. Preserve 1024x1536 RGBA, real transparent alpha, no background or shadows outside the figure. The result should read as the identical image 1 with an art director's local skin color pass, one character only.
+
+Match the original's light clear neutral peach-pink illumined palette, with naturally rosy cheeks. Remove a tiny warm orange midtone cast, retain brightness, face shape and amber eyes. Make no change to hair, bear clips, outfit or dark hosiery.
+```
+
+### 千須 豪
+
+```text
+Precisely adjust ONLY existing skin colors in this full-body transparent PNG of chairman Sensu. Relative to the provided image, INCREASE midtone and diffuse-highlight brightness visibly but subtly, approximately +5/255 green and +5/255 blue and +1/255 red. The intended lit cheek is natural golden peach #F3BD8D. Keep the underlying tan, same hue family, skin shadow design and aged angular face. Do not lower exposed skin brightness anywhere. Keep all features, expression, hair, entire suit and accessories, stance, silhouette and transparent framing exactly. Return the same shape, 2:3 full body, zero-alpha background including all edges and empty spaces. No lighting outside the sprite.
+```
+
+### 上園 文太郎
+
+```text
+Edit the existing isolated full-body portrait. Maintain a perfectly clean alpha cutout as the top priority: every background pixel, all canvas corners, every edge and the gaps between limbs outside the silhouette are fully transparent with zero alpha. The art is a single isolated 1024 × 1536 RGBA sprite. Keep the original silhouette and padding as well as its exact art, composition, linework, hair, accessories, shadows and clothes. Change only exposed skin locally. The face and hands should retain the reference's light natural peach (#FBC395 as a representative mid-light cheek), shifting the golden cast slightly toward pink peach. Preserve the round glasses, airy smile, navy jacket and entire open-hand wave. Clean original sprite rendering and true flat transparent background, no checkerboard drawn, no vignette, no gray or any background wash, no lighting or contact shadows in the empty background.
+```
+
+### チャコール博士
+
+```text
+This is a precise color correction to image 1, a finished transparent full-body sprite. Keep image 1 as the editing canvas. Image 2 is that same character's official game sprite, used EXCLUSIVELY as the skin palette reference. Adjust ONLY the fills and subtle texture color inside the EXISTING exposed skin contours in image 1. Match the lightness and gentle hue of image 2's lit skin and midtones as closely as possible, with the same pink/peach/olive balance, slightly lifting any over-dark cast and neutralizing excess orange where indicated. Keep intentional blush, animated warm shading and the character's distinctive complexion. Leave the original face, pose, expression, eyes, body proportions, hair and fringes, accessories and colors outside the skin, clothing, linework, and composition of image 1 exactly in place. Do not copy image 2's drawing, face pose, outfit, linework or style. Preserve the thumbnail silhouette, hands and all fingers. Preserve 1024x1536 RGBA, real transparent alpha, no background or shadows outside the figure. The result should read as the identical image 1 with an art director's local skin color pass, one character only.
+
+Match the official sprite's soft clear light peach-pink on cheeks, nose, neck, hands and toes. Slightly soften the ochre cast, without touching his brown hair, beard, green eyes, glasses, stained coat or sandals.
+```
+
+### 斧崎マキ
+
+```text
+Recolor only the skin of this current game sprite. Keep the identical character drawing, full-body standing pose, art style and silhouette. Match the existing sprite's warm peach skin but lighten the brown-orange overly dark cast slightly toward the original's lit cheek (#F4B898). Keep the exact wide smile and same jaw, all hair, clothes, shadows, colors outside the exposed skin. Output as a genuine transparent PNG. Exterior alpha is 0 at every background pixel, all four corners and all margins, no background wash, no shadow or fog outside the solid figure. Keep the original proportions and 2:3 framing, clear space between the drawing and the canvas boundaries.
+```
