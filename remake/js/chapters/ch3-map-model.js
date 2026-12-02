@@ -1,4 +1,5 @@
 // 東京の地図は保存済みの行程を読むだけ。読了・所在・行動枠をここで更新しない。
+import { ROKURO_PLACE } from "../core/rokuro.js";
 const place = (id, label, x, y) => Object.freeze({ id, label, x, y });
 
 // 座標は地図画像に対する百分率。実在の東京駅は地区の高架駅と区別する。
@@ -11,6 +12,7 @@ export const TOKYO_MAP_PLACES = Object.freeze({
   steve: place("steve", "Smoke & Glory", 23.3, 36.1),
   volk: place("volk", "鉄の煙", 55.9, 40.4),
   gym: place("gym", "サクッとジム", 34.9, 75.9),
+  kumogama: place("kumogama", ROKURO_PLACE.label, ROKURO_PLACE.x, ROKURO_PLACE.y),
   park: place("park", "公園", 69, 62),
   // 心得の盤の内省（SPEC 2.8・#1788）。火種がある時だけ出る。地図の右下の池に浮かぶお堂（IR26・SBD98）。
   // お堂そのもの（昼の地図の 91,83 あたり）は右下の案内パネルの裏になるので、ピンの先は池の北の岸（お堂の真上）に置く。
@@ -77,7 +79,7 @@ export function chapterThreeMapModel(value, scenes, { sceneId, allowGym = false,
       .map(pin => ({ ...pin, actions: actionsAt(pin.id) })),
     landmarks: TOKYO_MAP_LANDMARKS.filter(item => !reached.has(item.id)).map(item => ({ ...item })),
     member, canTrain: allowGym === true && member, freeTime: freeTime === true,
-    note: freeTime ? choices.length ? `自由時間です。内省と作業台の試作${choices.some(action => action.dj) ? "、地下の店のDJ" : ""}は予定を進めません。それ以外の行き先は一回の自由時間を使います。`
+    note: freeTime ? choices.length ? `自由時間です。内省と作業台の試作${choices.some(action => action.dj) ? "、地下の店のDJ" : ""}は予定を進めません。${choices.some(action => action.id === "kumogama" && !action.consumes) ? "器の受け取りも時間を使いません。" : ""}それ以外の行き先は一回の自由時間を使います。`
       : "自由時間です。これまでに訪ねた場所を地図で確かめられます。"
       : target?.id === "ch3_naru_work"
       ? "別会場の場面です。地図では東京で訪ねた場所を確かめられます。"
