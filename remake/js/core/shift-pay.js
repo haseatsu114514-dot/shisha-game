@@ -27,8 +27,8 @@ export function shiftPayNote(value, base = 8000) {
   return `基本${shiftBasePay(value, base).toLocaleString("ja-JP")}円${achievement ? `（${achievement.label}を反映）` : ""}`;
 }
 
-// tonari の店番（昼と夜の2コマ・#4252）。章進行で基本給が上がる。
-const FLOOR_SHIFT_BASE = Object.freeze([8000, 10000, 12000, 14000, 16000]);
+// 昼と夜を使う店番の基本給。第3章からは東京の1コマ勤務より高くする。
+const FLOOR_SHIFT_BASE = Object.freeze([8000, 10000, 18000, 21000, 24000]);
 export const FLOOR_COMMISSION_PERCENT = 10;
 export const floorShiftBasePay = (chapter = 1) => FLOOR_SHIFT_BASE[Math.min(chapter, FLOOR_SHIFT_BASE.length) - 1] ?? FLOOR_SHIFT_BASE[0];
 

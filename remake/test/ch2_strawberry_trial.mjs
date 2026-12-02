@@ -202,7 +202,7 @@ resetDay();
 const regularVisit = await visit("makanai", { grape: 6, mint: 6 });
 assert.equal(regularVisit.used, true);
 assert.equal(makanaiOffered(), true, "通常のまかないはシフト上がりで選べる");
-assert.deepEqual({ ...regularVisit.exp }, { key: "tonari_shift", place: "tonari_shift" }, "行動の学びはシフトの分だけ");
+assert.deepEqual({ ...regularVisit.exp }, { key: "tonari_shift", place: "tonari_shift", shiftSlots: 2 }, "行動の学びはシフトの分だけ");
 assert.equal(state.visitedDay.tonari_practice, state.day, "苺との同日判定に使う記録");
 assert.equal(state.flavorMastery.grape, 1);
 assert.equal(state.flavorMastery.mint, 1);

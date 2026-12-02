@@ -1141,7 +1141,7 @@ test("締め: 全組を送り出すか時間で終わる。早じまいもでき
 });
 
 test("報酬は章ごとの基本給と売上の1割。円未満は切り捨て、評価は歩合に影響しない", () => {
-  for (const [i, base] of [8000, 10000, 12000, 14000, 16000].entries()) {
+  for (const [i, base] of [8000, 10000, 18000, 21000, 24000].entries()) {
     const night = createFloorNight({ chapter: i + 1 });
     night.sales = 12349;
     const low = floorResult(night);
