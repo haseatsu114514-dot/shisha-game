@@ -18,6 +18,8 @@ await suite("debug-tools", async check => {
     ];
     await page.evaluate(() => localStorage.setItem("suien_remake_save", '{"debugSentinel":true}'));
     for (const [id, screen] of games) {
+      // 鉄子の終了時はタイトルを開き直す。登場演出がEnterを受ける間は、次のゲームを開かない。
+      await page.locator("#screen > .title.enter:not(.is-ready)").waitFor({ state: "hidden" });
       await openPanel(page);
       await page.locator(t(`debug-minigame-${id}`)).click();
       await page.locator(t(screen)).waitFor({ timeout: 30000 });
