@@ -206,6 +206,7 @@
     "name": "SHISHA-9000",
     "role": "hidden_boss_ch5",
     "age": "N/A（AI）",
+    "height_cm": 175,
     "nationality": "Japan",
     "affiliation": "SMOKE LAB（チャコール博士の研究室）",
     "play_style": "「最適化されたアルゴリズム」",
@@ -237,6 +238,7 @@
     "name": "綾取 陣（あやとり じん）",
     "role": "rival_ch3",
     "age": 23,
+    "height_cm": 163,
     "nationality": "Japan",
     "affiliation": "福岡を拠点に活動／東京の間借り店・煙幕（えんまく。全国大会のための期間限定が、好評につき延長営業）",
     "play_style": "「香りの物語と相手の判断を操る勝負師」",
@@ -253,7 +255,7 @@
       "23 year old adult Japanese shisha shop owner with a slim compact silhouette, uneven espresso-brown hair and warm amber eyes, short soot-black work jacket with three diagonal closure tabs, a glimpse of burgundy lining, blank tasting cards in a broken-stitch chest pocket, cream open-neck henley with no scarf, practical charcoal trousers, indigo notebook pouch, soft rounder amber eyes and an inviting but faintly knowing uneven smile",
       "the same young adult competitor on stage, one hand spread by his face and notebook in the other, eyebrows uneven and amber eyes suddenly wide in a delighted crooked grin; his kindness remains real while he reads the opponent's next choice"
     ],
-    "spriteScale": 0.99,
+    "spriteScale": 0.944,
     "intro_cutin": {
       "title": "噂を自分で流す店主",
       "display_name": "綾取《あやとり》 陣《じん》",
@@ -273,6 +275,7 @@
     "name": "スティーブ / スティーブ・A・アッシュ",
     "role": "rival_ch3",
     "age": 30,
+    "height_cm": 180,
     "nationality": "USA",
     "affiliation": "Smoke & Glory（スモーク・アンド・グローリー・スティーブの個人店）",
     "play_style": "「レモンライムの爽快さを、二口目まで軽く残す低温の研究家」",
@@ -301,6 +304,10 @@
       "face": "normal",
       "color": "#f07a3a",
       "motion": "sharp"
+    },
+    "spriteScale": 1.025,
+    "spriteScaleVariants": {
+      "new": 1.023
     }
   },
   {
@@ -310,6 +317,7 @@
     "name": "ヴォルク / ヴォルク・イヴァノフ",
     "role": "rival_ch3",
     "age": 37,
+    "height_cm": 186,
     "nationality": "Russia",
     "affiliation": "NIGHTSIDE（ナイトサイド）経営者／東京の店 Железный Дым（ジェレーズヌイ・ドゥイム／鉄の煙）",
     "play_style": "「熱と部屋を測る精度（Точность）」",
@@ -333,6 +341,10 @@
       "face": "normal",
       "color": "#8fb4d8",
       "motion": "still"
+    },
+    "spriteScale": 1.058,
+    "spriteScaleVariants": {
+      "new": 1.058
     }
   },
   {
@@ -344,6 +356,7 @@
     "reading": "くらうど",
     "role": "rival_ch2",
     "age": 25,
+    "height_cm": 170,
     "nationality": "Japan",
     "affiliation": "V系コンセプトカフェ「貴方ノ為ノ此ノ煙。」店長",
     "play_style": "「カシスの余韻を、曲間のように聴かせる」",
@@ -395,7 +408,8 @@
       "color": "#b0102a",
       "name": "alias",
       "motion": "soft"
-    }
+    },
+    "spriteScale": 0.96
   },
   {
     "id": "master_hookah",
@@ -440,6 +454,7 @@
     "name": "つむぎ / 猫洞 つむぎ（ねこがほら つむぎ）",
     "role": "sub_character",
     "age": 21,
+    "height_cm": 160,
     "nationality": "Japan",
     "affiliation": "tonari常連",
     "play_style": "N/A",
@@ -456,7 +471,7 @@
       "21 year old petite japanese art student, brown bob cut with straight bangs, reddish-brown eyes, bare earlobes, oversized purple zip hoodie with floral embroidery on the sleeves, black pleated skirt, black knee socks and dark loafers, hugging a cracked tablet to her chest, quiet calm expression",
       "reticent young illustrator at a window seat of a small shisha cafe, drawing a cat with leaf ears and a smoke tail on a cracked tablet, calm and self-accepting rather than lonely, soft lavender smoke"
     ],
-    "spriteScale": 0.88,
+    "spriteScale": 0.914,
     "spriteScaleVariants": {
       "new": 0.9
     },
@@ -499,6 +514,7 @@
     "display_name": "凛想",
     "role": "heroine_ch1",
     "age": 27,
+    "height_cm": 172,
     "nationality": "Japan",
     "affiliation": "フレーバー卸『Dr.fookah』直営店（問屋街）2階／海外メーカーNIGHTSIDE日本代理店デスク",
     "play_style": "「商材は全部、自分の鼻と肺で確かめる」",
@@ -585,6 +601,7 @@
     "full_name": "表 克己（おもて かつみ）",
     "role": "story_character",
     "age": 41,
+    "height_cm": 170,
     "nationality": "Japan",
     "affiliation": "tonari常連",
     "play_style": "N/A",
@@ -608,6 +625,10 @@
       "face": "normal",
       "color": "#a49b8e",
       "motion": "soft"
+    },
+    "spriteScale": 0.962,
+    "spriteScaleVariants": {
+      "new": 0.963
     }
   },
   {
@@ -761,6 +782,7 @@
     "name": "エミル / エミル・ユルマズ",
     "role": "judge",
     "age": 48,
+    "height_cm": 175,
     "nationality": "Turkey",
     "affiliation": "大会審査員（元トプハーネ地区ナルギレ職人）",
     "play_style": "N/A",
@@ -784,7 +806,8 @@
       "face": "normal",
       "color": "#4a8be0",
       "motion": "still"
-    }
+    },
+    "spriteScale": 0.989
   },
   {
     "id": "sheikh",
@@ -826,6 +849,7 @@
     "name": "ダ・シルヴァ太陽 / エンリケ・ダ・シルヴァ・太陽",
     "role": "judge",
     "age": 28,
+    "height_cm": 181,
     "nationality": "Brazil (Japanese Brazilian)",
     "affiliation": "第4章ゲスト審査員",
     "play_style": "「フェスタ（祝祭）＆ショーマンシップ」",
@@ -849,6 +873,10 @@
       "face": "normal",
       "color": "#2fd27a",
       "motion": "bounce"
+    },
+    "spriteScale": 1.03,
+    "spriteScaleVariants": {
+      "new": 1.033
     }
   },
   {
@@ -894,6 +922,7 @@
     "name": "辻占のオババ（つじうらのオババ）",
     "role": "sub_character",
     "age": null,
+    "height_cm": 150,
     "nationality": "Japan",
     "affiliation": "橙須や東京の路上",
     "play_style": "N/A",
@@ -916,6 +945,10 @@
       "face": "normal",
       "color": "#aa83c7",
       "motion": "soft"
+    },
+    "spriteScale": 0.899,
+    "spriteScaleVariants": {
+      "new": 0.904
     }
   },
   {
@@ -949,6 +982,7 @@
     "name": "ムカイさん / 向井 然（むかい しかり）",
     "role": "sub_character",
     "age": 48,
+    "height_cm": 176,
     "nationality": "Japan",
     "affiliation": "mukai（店長）",
     "play_style": "N/A",
@@ -976,6 +1010,10 @@
     "voice": {
       "first_person": "俺",
       "hajime": "はじめくん"
+    },
+    "spriteScale": 1.02,
+    "spriteScaleVariants": {
+      "new": 1.046
     }
   },
   {
@@ -985,6 +1023,7 @@
     "name": "上園 文太郎",
     "role": "judge",
     "age": 39,
+    "height_cm": 174,
     "nationality": "Japan",
     "affiliation": "大会審査員",
     "play_style": "N/A",

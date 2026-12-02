@@ -1328,7 +1328,9 @@ function frame(img, p) {
   const target = (cat ? FRAMING.catTarget : pakki ? FRAMING.pakkiTarget : FRAMING.target) * p.scale;
   const sink = cat ? -FRAMING.catLift : pakki ? FRAMING.pakkiSink : FRAMING.sink;
   const hPct = Math.min(target / p.h, 2.4) * 100;             // 画像の高さ（ステージ高さ比 %）
-  const contentTop = (p.h + (p.topOverhang || 0)) * hPct - sink * 100; // 小物も含む上端。人物の倍率は通常基準。
+  // 頭の上へ出る小物（ひよりの斧など・manifest の topOverhang）の分は空けない。人物の頭で天井を合わせ、小物は上で切れてよい
+  // （2026-12-02 オーナー「余白は含めないカットもしていい」。ひよりだけ頭が約70px低く見えていた・#3759）。
+  const contentTop = p.h * hPct - sink * 100;
   const extra = Math.max(0, contentTop - 97);                // 頭が見切れないように沈める
   img.style.height = `${hPct}%`;
   img.style.bottom = `${-(p.b * hPct + sink * 100 + extra)}%`;
