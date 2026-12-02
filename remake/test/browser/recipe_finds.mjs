@@ -1,6 +1,6 @@
 // 第3章以降の「新しい一台を発見する」連鎖（#2020 G・daily/recipe-finds.js）。
 // 1) 第3章の東京の日常ループで、実際の地図から Smoke & Glory に通う → 一服の後にスティーブがヒントを教える（メモ）
-//    → レシピ帳に載った後の来店で、名前を付けた一台を返す。代金・体力・好感度は来店のぶんだけ。
+//    → 聞いた配合を試した後の来店で、名前を付けた一台を返す。代金・体力・好感度は来店のぶんだけ。
 // 2) 6件すべての台本が本物の会話の画面で読め、ヒント→返すが一度ずつ。資源は増えない。
 // 3) 会話の途中でLOADしたら、何も残さない。
 // 店を訪ねるほかの検査では support.mjs が居合わせる人と一緒に止めているので、この検査だけ "suien_recipe_finds" を "on" にする。
@@ -109,11 +109,12 @@ await suite("recipe-finds", async check => {
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save")));
     assert.equal(saved.flags._note_recipe_hint_lime_second_puff, true, "the note is saved");
 
-    // 作ってレシピ帳に載った（配合の確定・家シーシャが書くのと同じ形）。同じ時間帯からやり直して、もう一度通う
+    // 配合を確定した時と同じ処理を通し、同じ時間帯からもう一度通う
     await page.evaluate(async before => {
       const core = await import("./js/core/state.js");
       Object.assign(core.state, { day: before.day, slot: 0, visitedDay: before.visitedDay });
-      core.state.recipes.lime_second_puff = { day: before.day, home: true };
+      const { DB } = await import("./js/core/data.js");
+      (await import("./js/daily/cafe-ideas.js")).markNotedMixTried(core.state, DB.recipes.find(r => r.id === "lime_second_puff"));
       core.state.flags._ch3_intro.stage = before.flags._ch3_intro.stage;
       core.save();
     }, before);
@@ -144,7 +145,7 @@ await suite("recipe-finds", async check => {
         const hintScenes = [...new Set(R.trace.map(x => x.scene))];
         const noted = R.core.state.flags[`_note_${recipe.hint_note}`] === true;
         const early = await R.finds.recipeFindAfterVisit({ id: hintAt }); // 作る前にもう一度来ても何も無い
-        R.core.state.recipes[recipe.id] = { day: 41 };
+        (await import("./js/daily/cafe-ideas.js")).markNotedMixTried(R.core.state, recipe);
         const backAt = recipe.find.at[recipe.find.at.length - 1];
         R.core.state.chapter = recipe.find.chapters[recipe.find.chapters.length - 1];
         R.trace = [];

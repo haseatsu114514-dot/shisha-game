@@ -17,6 +17,7 @@ await suite("craft-layout-2190", async check => {
     });
     for (const mode of ["tutorial", "rehearsal"]) {
       await page.evaluate(async mode => {
+        if (mode === "rehearsal") window.__remake.state.recipes.ice_lemonade = { day: 1 }; // 旧セーブの記録
         window.layoutCS = layoutSession.newSession(mode);
         // The observed first mix is lemon + mint. Use real controls for its quantities.
         layoutCS.orderFlavorIds = ["lemon", "mint"];
@@ -28,7 +29,9 @@ await suite("craft-layout-2190", async check => {
       for (const id of ["lemon", "mint"]) {
         for (let n = 0; n < 6; n++) await page.locator(`[data-test="mix-plus-${id}"]`).click();
       }
-      assert.match(await page.locator(".recipe-line").textContent(), /氷レモネード/);
+      const name = await page.locator(".recipe-line").textContent();
+      if (mode === "tutorial") assert.equal(name, "");
+      else assert.match(name, /氷レモネード/);
       // Reserve the scrollbar width even on hosts using overlay scrollbars.
       await page.locator(".mix-side").evaluate(node => { node.style.scrollbarGutter = "stable"; });
       const layout = await page.locator(".mix-side").evaluate(side => {
@@ -38,7 +41,7 @@ await suite("craft-layout-2190", async check => {
       });
       assert.equal(layout.scrollTop, 0);
       assert(layout.scrollWidth <= layout.clientWidth + 1, `${mode}: sideways overflow ${JSON.stringify(layout)}`);
-      assert(inside(layout.recipe, layout.side), `${mode}: detected recipe hidden ${JSON.stringify(layout)}`);
+      if (mode === "rehearsal") assert(inside(layout.recipe, layout.side), `${mode}: detected recipe hidden ${JSON.stringify(layout)}`);
       // Longer explanation remains reachable; fixing the recipe must not disable its scroll.
       await page.locator('.mix-taste [data-test="mix-mastery-summary"]').click();
       await page.locator(".mix-side").evaluate(node => { node.scrollTop = node.scrollHeight; });
@@ -50,6 +53,7 @@ await suite("craft-layout-2190", async check => {
       assert(inside(explanation.rect, explanation.scroller), `${mode}: last explanation unreachable`);
       await page.locator('[data-test="mix-ok"]').click();
       await page.evaluate(() => window.layoutMixDone);
+      if (mode === "tutorial") assert.deepEqual(await page.evaluate(() => window.__remake.state.recipes), {});
     }
   }, { viewport });
 

@@ -2048,6 +2048,27 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual(shell, { scene: "craft", layout: "full", hint: "none", guard: "" }, `${label}: the craft scene fills the shell, without the rotate hint`);
   }
 
+  await check("first-water-coaching-while-pouring", async page => {
+    await waitScene(page, "title");
+    await runCraftStep(page, { module: "./js/craft/water-view.js", fn: "stepWater", setup: { onboarding: true } });
+    await page.locator(`${t("vt-water-pour")}:not([disabled])`).waitFor();
+    assert.match(await page.locator(".vtc-say-text").innerText(), /長押し/);
+    const level = () => page.locator(t("water-meter")).getAttribute("aria-valuenow");
+    await holdShell(page, "vt-water-pour", 400);
+    assert(Number(await level()) > 0);
+    await page.waitForFunction(() => document.querySelector(".vtc-say-text")?.textContent.includes("もう少し注いで"));
+    await holdShell(page, "vt-water-pour", 0, async () => {
+      await page.waitForFunction(() => Number(document.querySelector('[data-test="water-meter"]').getAttribute("aria-valuenow")) > 64);
+    });
+    await page.waitForFunction(() => document.querySelector(".vtc-say-text")?.textContent.includes("少し多い"));
+    await holdShell(page, "vt-water-drain", 0, async () => {
+      await page.waitForFunction(() => Number(document.querySelector('[data-test="water-meter"]').getAttribute("aria-valuenow")) <= 51);
+    });
+    assert(Number(await level()) < 56);
+    await page.locator(t("vt-water-ok")).tap();
+    await page.waitForFunction(() => window.vtStepDone);
+  }, { ...TALL, pageEntry: entry });
+
   await check("craft-water-in-the-shell", async (page) => {
     // 水入れ（VPN31）: 縦の作る場面の流し台とボトル。外枠の「注ぐ」「こぼす」の長押しを本編のボタンへ pointerdown／pointerup で中継し、
     // 本編の水量（毎フレーム読む）がボトルの水面になる。「決定」で本編の水入れが終わり、水量が cs.water に入る

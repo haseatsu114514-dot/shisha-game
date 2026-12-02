@@ -194,7 +194,7 @@ function fitMapCrop(pins) {
   stage.style.setProperty("--map-crop", `${Math.round(crop)}px`);
 }
 
-function openMap({ notice = "", reminder = "", eventPin = null, eventPinLabel = "", guide = null, onShown = null, onBeforeGo = null, visitBlock = null, regions = null, regionId = null, onRegionChange = null, onStationDeparture = null }, initialUrl, initialBackdrop) {
+function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = null, eventPinLabel = "", guide = null, onShown = null, onBeforeGo = null, visitBlock = null, regions = null, regionId = null, onRegionChange = null, onStationDeparture = null }, initialUrl, initialBackdrop) {
   return new Promise((resolve) => {
     const night = timeOfDay() === "night";
     const tod = night ? "night" : "day";
@@ -675,6 +675,8 @@ function openMap({ notice = "", reminder = "", eventPin = null, eventPinLabel = 
       guide ? el("div.map-guide", { dataset: { test: "map-guide" } }, [
         el("b", { text: "次にやること" }), el("span", { text: guide.text }),
         tomorrowForecast() ? el("span.map-guide-forecast", { text: `明日は${tomorrowForecast()}` }) : null,
+      ]) : visitReminder ? el("div.map-guide", { role: "status", dataset: { test: "tokyo-visit-reminder" } }, [
+        el("b", { text: "LIME" }), el("span", { text: visitReminder }),
       ]) : null,
       info,
     ]);

@@ -428,13 +428,18 @@ const removeCateringShift = (value, offer) => {
     && shift.day === offer.jobDay && shift.slot === slot && shift.cateringMsg === offer.msg));
 };
 
+export const CATERING_ADVICE = [
+  { id: "taste", text: "最初に、好きな香りを聞いてみて", report: "さっぱりした香りが好きだと聞いて、最初の一台は柑橘にしました" },
+  { id: "quiet", text: "輪の外にいる人にも声をかけてみて", report: "少し離れて見ていた方に声をかけたら、初めてだそうで。吸い方からお話ししました" },
+];
+
 /** つむぎに任せる。予約だけでは行動・体力・手取りを動かさない。 */
-export function delegateCatering(value, msg, { day, blocked = false } = {}) {
+export function delegateCatering(value, msg, { day, blocked = false, advice } = {}) {
   const record = cateringState(value);
   if (record.offer?.msg !== msg || cateringDelegationBlock(value, day, blocked)) return false;
   store(value, { ...record, offer: { ...record.offer, accepted: record.offer.accepted ?? value.day,
     until: record.offer.accepted === null ? value.day + JOB_DAYS : record.offer.until,
-    assigned: "tsumugi", jobDay: day } });
+    assigned: "tsumugi", jobDay: day, ...(CATERING_ADVICE.some(option => option.id === advice) ? { advice } : {}) } });
   value.trpg ||= {};
   value.trpg.shifts = [cateringShift(cateringState(value).offer, cateringRequestById(record.offer.id).slot),
     ...(Array.isArray(value.trpg.shifts) ? value.trpg.shifts : [])];
@@ -466,6 +471,7 @@ export function settleDelegatedCatering(value, { throughDay = value?.day, throug
   const record = cateringState(value);
   const paid = payCatering(entry, pay);
   const result = { id: entry.id, day: booking.jobDay, performer: "tsumugi", fit: "delegated", tickets: 0, payout: entry.payout, paid,
+    ...(booking.advice ? { advice: booking.advice } : {}),
     ...(booking.repeat === true ? { repeat: true } : {}) };
   store(value, { ...record, offer: null, next: Math.max(value.day, booking.jobDay) + REQUEST_GAP_DAYS,
     served: { ...record.served, [entry.id]: (record.served[entry.id] || 0) + 1 }, last: result });

@@ -290,6 +290,7 @@ function itemsTab(showRecipe) {
   const grams = (id) => `${flavorStock(id)}g · ${masteryLabel(state, id, DB.flavorById)}`;
   const inUse = new Set(Object.values(state.equip));
   const gifts = eq.filter((e) => e.gift);
+  const recipes = DB.recipes.filter(recipe => state.recipes?.[recipe.id]);
   return el("div.st-items", [
     el("h4", { text: "記念品" }),
     el("div.keepsake-list", state.keepsakes?.length ? state.keepsakes.map((id) => {
@@ -312,17 +313,15 @@ function itemsTab(showRecipe) {
     el("h4", { text: "フレーバー" }),
     el("div.chips", fl.length ? fl.map((f) => el("span.chip", [f.short_name || f.name, el("small.chip-g", { text: grams(f.id) })])) : [el("span.chip.dim", { text: "所持0" })]),
     el("p.st-note", { text: "1箱50g。自宅の試作・店への持ち込み・大会の課題以外の葉で消費。大会の課題フレーバーは支給され、本番中は好きなだけ使える（在庫は減らない）。熟練度はLv.5まで。" }),
-    el("h4", { text: "レシピ帳" }),
     growthCraftMemo(state,"_free") ? el("div.recipe-detail", { dataset: { test: "craft-memo-free" } }, [
       el("h4", { text: "レシピ名のない一台のメモ" }), ...craftMemoRows("_free"),
     ]) : null,
-    el("p.st-note", { text: "名前をタップすると、材料・黄金比・発見日を確認できる。" }),
-    el("div.chips", (() => {
-      const found = DB.recipes.filter((r) => state.recipes?.[r.id]);
-      return found.length ? found.map((r) => el("button.chip.gold.recipe-chip", {
+    ...(recipes.length ? [el("h4", { text: "レシピ帳" }),
+      el("p.st-note", { text: "名前をタップすると、材料・黄金比・発見日を確認できる。" }),
+      el("div.chips", recipes.map(r => el("button.chip.gold.recipe-chip", {
         text: r.name, dataset: { recipe: r.id, test: `recipe-${r.id}` }, onclick: () => showRecipe(r.id),
-      })) : [el("span.chip.dim", { text: "まだ白紙" })];
-    })()),
+      }))),
+    ] : []),
     // 喫茶こはくで思いついた・ライバルから聞いた、まだ作っていない配合
     ...(() => {
       const later = triedLater(state, DB.recipes);

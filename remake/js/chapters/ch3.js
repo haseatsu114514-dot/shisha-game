@@ -725,7 +725,7 @@ async function renderFreeTime(owner, window) {
       : "大会前夜。誰と過ごすか、決めきれないまま夜になった。"
       : eligible ? `${name}と${plan.met ? "東京の街を散歩する" : "東京駅で合流する"}時間になった。`
       : plan ? "この時間は静かに過ごそう。会えなくても、二人の関係は変わらない。"
-        : "次の予定まで、少し時間がある。地図で行き先を選ぶか、休んで過ごそう。", [
+        : social.tokyoVisitReminder() || "次の予定まで、少し時間がある。地図で行き先を選ぶか、休んで過ごそう。", [
     ...(eligible ? [button(owner, eveningNow ? "前夜を過ごす" : plan.met ? "二人で散歩する" : "東京駅へ迎えに行く", "visit", async () => {
       const kind = plan.met ? "date" : "meetup";
       if (dueTokyoVisit(state, window)?.id !== plan.id) return;
