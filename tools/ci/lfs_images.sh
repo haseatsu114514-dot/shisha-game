@@ -45,7 +45,7 @@ fi
 # predates these image directories. It also checks the film scenes that the dot
 # cinema shows on its screen (remake/img/cinema/screens/, #4484).
 if [ -f remake/test/dot_art.mjs ] \
-  && { [ ! -f remake/img/backgrounds/dot/bg_tonari_inside_day.webp ] || [ ! -f remake/img/cinema/screens/shark_1.webp ]; } \
+  && { [ ! -f remake/img/backgrounds/dot/bg_tonari_inside_day.webp ] || [ ! -f remake/img/cinema/screens/shark_boat.webp ]; } \
   && [ "$(git config --bool core.sparseCheckout || true)" = true ]; then
   GIT_LFS_SKIP_SMUDGE=1 git sparse-checkout add \
     '/remake/img/backgrounds/dot/' \

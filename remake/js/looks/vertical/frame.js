@@ -278,7 +278,8 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   const black = !node || node.classList.contains("black");
   // 切り抜き位置を SVG の viewBox で決める時は、絵の場所の大きさが変わったら置き直す
   const boxSig = art && focusX !== 50 ? `${host.clientWidth}x${host.clientHeight}` : "";
-  const sig = `${url}|${art ? art.outerHTML.length : 0}|${cs?.filter || ""}|${black}|${focusX},${focusY}|${wideStage},${kemuriya},${edenFirstVisit}|${boxSig}`;
+  const screenSig = art?.querySelector("g.cinema-screen")?.dataset.scene || ""; // 映画館の紙芝居の場面が替わったら写し直す
+  const sig = `${url}|${art ? art.outerHTML.length : 0}|${cs?.filter || ""}|${black}|${focusX},${focusY}|${wideStage},${kemuriya},${edenFirstVisit}|${boxSig}|${screenSig}`;
   if (host.dataset.sig === sig) return url;
   host.dataset.sig = sig;
   const layer = el("div.vt-bgimg");

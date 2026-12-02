@@ -30,6 +30,7 @@ import { needsIntro, playIntro, prefetchIntro, markIntroSeen, introSeenKey } fro
 import { buyKeepsake } from "../core/keepsakes.js";
 import { chekiShot, tarotFlip, limeExchange, purikuraShot, sceneMoment, gazeCutin } from "../core/scene-motions.js";
 import { showShishaDiagram, hideShishaDiagram } from "./shisha-diagram.js";
+import { setCinemaScreen, cinemaSceneUrl, CINEMA_SCENES } from "../core/scene-art.js";
 import { reducedMotion } from "../core/transition-kit.js";
 import { vnBreath } from "./breath.js";
 
@@ -413,6 +414,7 @@ export function play(idOrDlg, opts = {}) {
     dom.inner.hidden = true;
     dom.box.classList.remove("has-inner");
     hideShishaDiagram(); // 前の場面やLOAD前の図解を残さない（#1128）
+    setCinemaScreen(null); // 映画館のスクリーンは、screen 行が来るまで作品の代表の場面を流す（#4484・BGU18）
     dom.name.textContent = "";
     dom.name.classList.remove("show");
     const meta = dlg.metadata || {};
@@ -520,6 +522,7 @@ const PREFETCH_AHEAD = 16; // 送りに合わせて、この先の何行ぶん�
 function collectArt(lines, urls) {
   for (const l of lines || []) {
     if (!l.type) for (const url of linePortraits(l)) urls.add(url);
+    if (l.type === "screen" && CINEMA_SCENES.includes(l.scene)) urls.add(cinemaSceneUrl(l.scene));
     if (l.type === "show_cg") {
       if (!l.portrait_only) urls.add(cgUrl(l.cg_id));
       else if (document.documentElement.dataset.vt === "on") urls.add(portraitStillUrl(l.cg_id));
@@ -594,6 +597,7 @@ function finish(cancelled = false) {
   dom.portraits.replaceChildren();
   cutin?.clear();
   hideShishaDiagram(); // 会話終了（SKIP/キャンセル含む）で図解を片付ける（#1128）
+  setCinemaScreen(null, { redraw: false }); // 紙芝居の場面は会話の中だけ。次に映画館を描く時は代表の場面から
   dom.effect.dataset.effect = "";
   layers.vn.classList.remove("sepia", "flashback");
   // SKIPは会話が終わっても解除しない（場面をまたいで保持する。#3558 項目7・オーナー決定 2026-11-25）
@@ -739,6 +743,8 @@ function next() {
       return;
     }
     if (type === "sfx") { playSe(line.id); continue; }
+    // 映画館の紙芝居（#4484・BGU18）: スクリーンにその場面の絵を映す（"off" で消す）。背景は替えない
+    if (type === "screen") { setCinemaScreen(line.scene || null); continue; }
     // 一服の「間」（KMR11）: 口元から煙を吐き、煙が顔の前に広がるまで短く待ってから次の行へ（晴れると表情が変わっている）。
     // 早送り中は煙も間も出さない
     if (type === "fx" && line.id === "exhale") {

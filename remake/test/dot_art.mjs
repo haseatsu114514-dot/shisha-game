@@ -1,6 +1,6 @@
 // 背景はドット絵が既定。立ち絵の配置と、ドット版が無い素材のフォールバックも検証する。
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import * as dot from '../js/core/dot-art.js';
 import * as data from '../js/core/data.js';
 import { CONFIG_KEY, loadConfig, saveConfig } from '../js/core/state.js';
@@ -139,11 +139,11 @@ test('dot cinema shows the film scenes on the cut-out screen', () => {
   }
   data.useManifest({ backgrounds: [], webp: [], sceneProps: [] });
   const urls = art.sceneArtUrls('img/backgrounds/dot/bg_rojiura_cinema_monster.webp');
-  const scenes = urls.filter(url => /cinema\/screens\/monster_\d\.webp$/.test(url));
-  assert.equal(scenes.length, art.CINEMA_FILMS.monster, 'the scenes are preloaded with the room');
-  for (const [film, count] of Object.entries(art.CINEMA_FILMS)) for (let n = 1; n <= count; n++) {
-    assert.ok(existsSync(new URL(`img/cinema/screens/${film}_${n}.webp`, root)), `${film}_${n}`);
-  }
+  const auto = art.CINEMA_FILMS.monster.slice(0, 3);
+  assert.deepEqual(urls.filter(url => /cinema\/screens\//.test(url)).map(url => url.split('/').pop()), auto.map(id => `${id}.webp`),
+    'the representative scenes are preloaded with the room');
+  for (const id of art.CINEMA_SCENES) assert.ok(existsSync(new URL(`img/cinema/screens/${id}.webp`, root)), id);
+  assert.equal(new Set(art.CINEMA_SCENES).size, art.CINEMA_SCENES.length, 'scene ids are unique');
   const { x, y, width, height } = art.CINEMA_SCREEN;
   assert.ok(x >= 0 && y >= 0 && x + width <= 1280 && y + height <= 720, 'the screen sits inside the 1280×720 room');
 });
@@ -157,6 +157,22 @@ test('vertical crop position is set per redrawn background', () => {
   for (const [name, x] of Object.entries(dot.DOT_VERTICAL_FOCUS)) {
     assert.ok(dot.DOT_BACKGROUNDS.has(name), name);
     assert.ok(x >= 0 && x <= 100, `${name}: ${x}`);
+  }
+});
+
+// 映画館の紙芝居（#4484・BGU18）: 上映の台本は screen 行で、その作品の場面だけを3〜4枚映す
+test('each screening is a picture-story of its own film', () => {
+  const { dialogues } = JSON.parse(readFileSync(new URL('../data/dialogue/cinema.json', root), 'utf8'));
+  const screenings = dialogues.filter(d => d.metadata?.cinema_film);
+  assert.equal(screenings.length, 12);
+  for (const d of screenings) {
+    const film = art.CINEMA_FILMS[d.metadata.cinema_film];
+    assert.ok(film, d.dialogue_id);
+    const shown = d.lines.filter(l => l.type === 'screen');
+    assert.equal(d.lines[0].type, 'screen', `${d.dialogue_id}: the screen is set before the first line`);
+    for (const l of shown) assert.ok(l.scene === 'off' || film.includes(l.scene), `${d.dialogue_id}: ${l.scene} belongs to ${d.metadata.cinema_film}`);
+    const slides = shown.filter(l => l.scene !== 'off').length;
+    assert.ok(slides >= 3 && slides <= 4, `${d.dialogue_id}: ${slides} slides`);
   }
 });
 

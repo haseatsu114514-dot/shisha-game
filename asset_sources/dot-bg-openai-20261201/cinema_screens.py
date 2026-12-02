@@ -3,8 +3,8 @@
 
 - 客席: full/redraw4_cinema_01.png（座席からの一人称・左右に均等な席）のスクリーンの内側（CINEMA_SCREEN）を、何も映っていない暗いスクリーンの色で塗る
   → remake/img/backgrounds/dot/bg_rojiura_cinema{,_space,_monster,_detective}.webp（4つとも同じ絵。作品は名前で決まる）
-- 場面: originals/screen2_<作品>_<n>_01.png を、スクリーンの縦横比で中央から切り、2pxのマス・64色に整える
-  → remake/img/cinema/screens/<作品>_<n>.webp（456×234）
+- 紙芝居の場面: originals/film_<場面ID>_01.png を、スクリーンの縦横比で中央から切り、2pxのマス・64色に整える
+  → remake/img/cinema/screens/<場面ID>.webp（456×234・25枚）
 ゲームは remake/js/core/scene-art.js の CINEMA_SCREEN の四角へ場面を重ねて、切り替えながら流す。
 """
 from pathlib import Path
@@ -15,7 +15,14 @@ GAME = ROOT.parent.parent / "remake" / "img"
 SCREEN = (412, 112, 456, 234)  # x, y, w, h（scene-art.js の CINEMA_SCREEN と同じ。座席からの一人称の客席・2026-12-02）
 CELL = 2
 UNLIT = (22, 26, 38)  # 映していないスクリーンの色
-FILMS = {"shark": 3, "space": 3, "monster": 3, "detective": 3}
+# 紙芝居の場面（scene-art.js の CINEMA_FILMS と同じID）。原画は originals/film_<ID>_01.png（2026-12-02・BGU18）
+SCENES = ["shark_boat", "shark_fly", "shark_watch", "shark_small", "shark_shadow", "shark_lighthouse",
+          "space_land", "space_explore", "space_storm", "space_radio", "space_takeoff",
+          "monster_appear", "monster_tower", "monster_sea", "monster_bird", "monster_footprints", "monster_paperboat", "monster_lastprint",
+          "det_shadow", "det_key", "det_interrogation", "det_door", "det_cat", "det_hat", "det_cat_desk"]
+# 台本と食い違った1回目を描き直した場面（隊長は一人／翌朝に怪獣は写らない）
+REDRAWN = {"space_radio": "film_space_radio_r2_01.png", "monster_paperboat": "film_monster_paperboat_r2_01.png",
+           "monster_lastprint": "film_monster_lastprint_r2_01.png"}
 
 
 def base_room():
@@ -50,11 +57,13 @@ def main():
     base_room()
     out = GAME / "cinema" / "screens"
     out.mkdir(parents=True, exist_ok=True)
-    for film, count in FILMS.items():
-        for n in range(1, count + 1):
-            src = ROOT / "originals" / f"screen2_{film}_{n}_01.png"
-            scene(src, out / f"{film}_{n}.webp")
-            print(f"{film}_{n} <- {src.name}")
+    for old in out.glob("*.webp"):
+        if old.stem not in SCENES:
+            old.unlink()  # 以前の仮の場面（shark_1 など）は使わない
+    for scene_id in SCENES:
+        src = ROOT / "originals" / REDRAWN.get(scene_id, f"film_{scene_id}_01.png")
+        scene(src, out / f"{scene_id}.webp")
+        print(f"{scene_id} <- {src.name}")
 
 
 if __name__ == "__main__":
