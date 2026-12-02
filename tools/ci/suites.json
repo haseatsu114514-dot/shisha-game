@@ -4871,11 +4871,11 @@
     },
     {
       "id": "pwa-network-regression",
-      "title": "Service Worker freshness and routes on a standalone server: registration, no-store freshness, versioned build caching, dialogue loader and failed image visit (#4613)",
+      "title": "Service Worker freshness and routes on a standalone server: registration, no-store freshness, versioned build caching, content-hashed fonts keep the HTTP cache, dialogue loader and failed image visit (#4610, #4613)",
       "kind": "browser",
       "weight": 1,
       "timeout": 5,
-      "paths": ["remake/sw.js", "remake/js/core/chapter-data.js", "remake/js/core/state.js", "remake/js/core/data.js", "remake/js/core/ui.js", "remake/js/chapters/ch2-preparation.js", "data/dialogue/ch2_preparation.json", "assets/backgrounds/bg_ch2_rei_entry.webp", "remake/test/browser/pwa_network_regression.mjs"],
+      "paths": ["remake/sw.js", "remake/tools/stamp_deploy.py", "remake/js/core/chapter-data.js", "remake/js/core/state.js", "remake/js/core/data.js", "remake/js/core/ui.js", "remake/js/chapters/ch2-preparation.js", "data/dialogue/ch2_preparation.json", "assets/backgrounds/bg_ch2_rei_entry.webp", "remake/test/browser/pwa_network_regression.mjs"],
       "run": ["node remake/test/browser/pwa_network_regression.mjs"]
     },
     {
