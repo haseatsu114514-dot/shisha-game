@@ -101,6 +101,7 @@ async function seedBeach(page, withSwim) {
     value.finales.samechan = { day: 21, chapter: 2, route: "friend" };
     value.met.samechan = true;
     value.flags._intro_samechan = true;
+    value.flags._samechan_swimming_known = true; // 泳げない秘密を知っている枝（浮き輪の場面）を読む。水着の笑顔はこの枝にある
     if (!progress.advanceToChapterFour(value) || !chooseOverseasCompanion(value, null)) throw new Error("Chapter 4 setup failed");
     value.flags._ch4.titleSeen = true;
     for (const id of progress.CH4_PREP_SCENES) {

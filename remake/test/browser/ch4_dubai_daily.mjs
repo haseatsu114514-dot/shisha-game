@@ -51,6 +51,8 @@ async function loadSlot(page, slot = 0) {
   await page.locator(dt("title-load")).click();
   await arm(page);
   await page.locator(dt(`slot-${slot}`)).click();
+  // 読み込みが済むまで待つ（直後に state を読む検査がある。reload 直後は state が null）
+  await page.waitForFunction(() => !!window.__remake?.state);
 }
 
 /** 第3章クリアから第4章へ入り、準備3日と出発前の2場面を済ませた、出発の朝の保存。 */
