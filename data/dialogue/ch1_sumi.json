@@ -83,12 +83,12 @@
         {
           "speaker": "salaryman",
           "face": "normal",
-          "text": "……この水、何のために入ってるんですか"
+          "text": "……毎日吸ってるのに、この水の役目を知らなくて"
         },
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "吸うと、ここで音がするだろ"
+          "text": "毎日、吸うたびにここで鳴ってるだろ"
         },
         {
           "speaker": "hajime",
@@ -194,7 +194,7 @@
         {
           "speaker": "salaryman",
           "face": "normal",
-          "text": "助かりました"
+          "text": "……長いこと、知らずに吸ってました"
         },
         {
           "speaker": "",
