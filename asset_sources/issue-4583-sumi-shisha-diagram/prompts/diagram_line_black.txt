@@ -1,0 +1,22 @@
+A clean explanatory diagram of how a hookah (shisha) works, drawn with colored dry-erase markers on a white whiteboard in a Japanese shisha bar. Portrait 3:4. No people, no hands. Flat, front side view of ONE complete modern Japanese-bar shisha, centered, filling most of the board height, drawn ONLY as clean black marker outlines: NO shading, NO fills, NO metallic rendering, NO gradients on any hardware — like a teacher's quick but precise line drawing.
+
+Hardware (must be physically correct):
+- Base: a wide clear glass bottle-shaped base with a SHORT straight thick neck. The water fills only the lower third of the base.
+- Stem: one single straight vertical thin stainless-steel rod. Its lower end goes straight down through the center of the neck into the base (the downstem) and its tip is submerged a few centimeters in the water; the tip ends in a short perforated cylinder (diffuser).
+- Hose port: a short horizontal nozzle sticking out of the SIDE OF THE STEM, a little above the top of the glass neck (NOT from the glass). A flexible hose hangs from it in a gentle curve down to the right and ends in a rigid straight handle.
+- Tray: one flat round metal ash tray mounted horizontally on the UPPER part of the stem, just below the bowl. It is much wider than the bowl.
+- Bowl: a small round silicone bowl sitting on top of the stem.
+- Heat management device: a low round metal "lotus" style lid-pot with a small side handle, sitting directly on the bowl, closed lid with petal-shaped vents. The coals are inside it (draw two small glowing orange-red coal cubes peeking through the vents).
+
+Explanatory marks (thin marker lines only, no fills):
+- Short wavy black arrows going DOWN from the coal into the bowl (heat).
+- A dotted line of small circles going down inside the stem (smoke), drawn in black; small black outline circles (bubbles) rising up through the water; the water surface is a single black wavy line (no blue fill).
+- A black arrow from the upper part of the glass base out through the hose port and along the hose to the handle.
+
+Text: Japanese labels hand-written in neat black marker, each with a thin leader line to the part:
+「炭」 pointing at the coals in the lid, 「ボウル（葉っぱ）」 pointing at the bowl, 「受け皿」 at the tray, 「ステム」 at the stem, 「ボトル」 at the glass base, 「水」 at the water, 「ホース」 at the hose.
+Title at the top, underlined: 「シーシャの仕組み」.
+Small note at the bottom: 「水は煙を冷やして吸いやすくする（害への効果は諸説あり）」.
+Only these texts. No English, no brand names, no logos, no extra numbers.
+
+Look: tidy teacher-style whiteboard line diagram, hand-drawn with markers, precise and symmetrical, ONLY black marker on white, no other colors, generous white margin, thin aluminum whiteboard frame visible at the edges. Readable when shown small. Not a photo, not 3D render, no glossy reflections.

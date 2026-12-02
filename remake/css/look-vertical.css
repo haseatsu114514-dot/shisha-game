@@ -91,6 +91,14 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-bg, .vt-bgimg { position: absolute; inset: 0; }
 .vt-bgimg { background-size: cover; background-repeat: no-repeat; }
 .vt-bgimg.black { background: #000; }
+/* タイトルの上の確かめの小窓（はじめから等・#4555）: タイトルと同じく、キービジュアルを画面いっぱいに写して下を暗く溶かし、
+   十字キー・決定は出さない（タイトル画面にも無い。返事は札を直接押す）。小窓は画面の下、タイトルのメニューがあった所に置く。 */
+.vt-bgimg.vt-title-dialog-art { background-position: 50% 0; }
+.vt-shell[data-title-dialog] .vt-pic { height: 100%; -webkit-mask-image: none; mask-image: none; }
+.vt-shell[data-title-dialog] .vt-veil { top: 30%; background: linear-gradient(180deg, transparent 0%, #0b081259 24%, #0b0812c7 48%, #0b0812eb 100%); }
+.vt-shell[data-title-dialog] .vt-body { grid-template-rows: 1fr 0; }
+.vt-shell[data-title-dialog] .vt-ctrl { visibility: hidden; overflow: hidden; }
+.vt-shell[data-title-dialog] .vt-telop { max-height: none; margin-bottom: max(calc(3.2 * var(--u)), env(safe-area-inset-bottom, 0px)); }
 .vt-bgimg > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* 開会の引き絵は台と会場を同じ縮尺で見せ、上下は同じ背景のぼかしでつなぐ。 */
 .vt-bgimg.wide-stage::before { content: ""; position: absolute; inset: 0; background: inherit; filter: blur(calc(2 * var(--u))) brightness(.55); transform: scale(1.08); }
@@ -167,6 +175,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-actor.enter { opacity: 0; transform: translateY(calc(2.6 * var(--u))) scale(1.03); }
 .vt-actor.flip { scale: -1 1; }
 .vt-actor.hop { animation: vt-hop 0.34s var(--ease-out); }
+.vt-actor.leave { opacity: 0; transform: translateY(calc(1.6 * var(--u))); pointer-events: none; }
 @keyframes vt-hop { 0% { translate: 0 0; } 38% { translate: 0 calc(-1 * var(--u)); } 100% { translate: 0 0; } }
 .vt-cg { position: absolute; inset: 0; transition: opacity 0.3s; }
 .vt-cg > i { position: absolute; inset: 0; background-repeat: no-repeat; }
@@ -183,6 +192,49 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
    帽子のつばが上の端にかかる栞は、途中まで。ひよりも下へ寄せきって、顔を上に残したまま太ももまでできるだけ見せる。絵そのもの（画素）は切らない。 */
 .vt-cg.tall[data-cg^="cg_ch4_beach_lover_"] .vt-cg-art { background-position: 50% 100%; }
 .vt-cg.tall[data-cg="cg_ch4_beach_lover_minto"] .vt-cg-art { background-position: 50% 60%; }
+/* シーシャの図解（#4583）: ホワイトボードの絵を絵の場所いっぱいに置き、テロップと重ならないように下を空ける。 */
+.vt-diagram {
+  position: absolute;
+  left: calc(1.6 * var(--u));
+  right: calc(1.6 * var(--u));
+  top: calc(2.4 * var(--u));
+  bottom: 42%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.vt-diagram[hidden] { display: none; }
+.vt-diagram .sd-diagram,
+.vt-diagram .vt-sd {
+  position: static;
+  top: auto;
+  right: auto;
+  width: auto;
+  max-width: 100%;
+  max-height: 100%;
+  animation: none;
+  z-index: auto;
+  filter: drop-shadow(0 8px 18px #0006);
+}
+.vt-diagram .sd-art {
+  width: auto;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.vt-diagram .sd-photo {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
 /* 会話カットイン（VPT13）: 本編の帯の写しを、縦の絵の場所の大きさに縮めて置く（js/looks/vertical/talk.js の syncCutin） */
 .vt-cutin { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
 .vt-cutin[hidden] { display: none; }
@@ -862,43 +914,144 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
    画面いっぱい（十字キーと丸ボタンは隠す。登場カットインのポスターと同じ）。上・真ん中・下の3段:
    上の空きにゲームタイトル（本編のタイトルのロゴ）、縦の真ん中に章タイトルの絵、下の空きに章の情報
    （CHAPTER n・章名を本編の明朝で・金の線・英題）。後ろには同じ絵を暗くぼかして敷く。
-   絵は縦画面用の文字の無い正方形の絵（data-shape="square"・VPN28）で、幅いっぱい（低い画面では高さの半分まで）。正方形の絵が無い章は横長の絵（16:9）を切らずに置く */
-.vt-ct { position: absolute; inset: 0; z-index: 3; display: grid; grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); overflow: hidden; overflow: clip;
+   絵は縦画面用の文字の無い正方形の絵（data-shape="square"・VPN28）で、幅いっぱい（低い画面では高さの半分まで）。正方形の絵が無い章は横長の絵（16:9）を切らずに置く。
+   置き方（2026-12-01 オーナー「ロゴの位置とか実際のプレイだと高く感じる」）: 全章で、絵を画面の真ん中に、ロゴを絵のすぐ上に付ける
+   （第1章だけ上の空きの真ん中にロゴを置いて絵も上へ寄せていたのをやめた）。画面の上下の切り欠き（safe-area）の分は空けて数える。
+   出し方（同日「出現の仕方とかなんかしょぼい」）: 時刻は効果音 cue/chapter_call.wav と同じ（絵を読み終えた data-ready="1" から）。
+     0〜0.46秒   光の線が真ん中を横に走る（効果音: 上がっていく風）
+     0.46秒      線から絵が上下に開き、白く光って画面が少し揺れる（効果音: ドン）。開いた縁に金の線が残る。絵は少し寄った所から引く（1.5秒で元の大きさ）
+     0.7秒〜     ロゴが降りてきて、1.4秒に光が走る。1.0秒〜 CHAPTER n が字間を詰めて現れ、1.1秒〜 章の名前が一字ずつ浮かぶ（効果音: 鈴）
+     ずっと      下から薄い煙が立ちのぼり、火の粉が上がる
+   本編が .out（第1章は data-leaving）を付けたら、煙に溶けるように上へ薄れる。「揺れ・閃光を減らす」で揺れと白い光、端末の「動きを減らす」で動きを止める */
+.vt-ct { position: absolute; inset: 0; z-index: 3; overflow: hidden; overflow: clip;
   color: #fff; background: var(--deep); pointer-events: auto; transition: opacity 0.9s ease; }
 .vt-ct[hidden] { display: none; }
 .vt-ct.out { opacity: 0; }
-.vt-ct-amb { position: absolute; left: -10%; top: -10%; width: 120%; height: 120%; max-width: none; object-fit: cover; filter: blur(calc(2.8 * var(--u))) brightness(0.34) saturate(1.3); }
+/* 3段（上の空き・絵・下の空き）。画面の上下の切り欠きの分は空けて、その間で絵を真ん中に置く */
+.vt-ct-in { position: absolute; z-index: 3; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); transition: transform 0.9s ease, filter 0.9s ease; }
+.vt-ct.out .vt-ct-in { transform: translateY(calc(-1.2 * var(--u))) scale(1.02); filter: blur(calc(0.3 * var(--u))); }
+/* 絵を読み終えるまでは暗いまま（動きは data-ready="1" から始まる） */
+.vt-ct:not([data-ready="1"]) > :not(.vt-ct-amb) { visibility: hidden; }
+.vt-ct-amb { position: absolute; z-index: 0; left: -10%; top: -10%; width: 120%; height: 120%; max-width: none; object-fit: cover; filter: blur(calc(2.8 * var(--u))) brightness(0.34) saturate(1.3); opacity: 0; }
+.vt-ct[data-ready="1"] .vt-ct-amb { opacity: 1; animation: vt-ct-fade 1.1s ease-out 0.42s both; }
+@keyframes vt-ct-fade { from { opacity: 0; } }
 /* 四隅を沈めて、真ん中の絵と文字に目が行くように */
-.vt-ct::before { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 70% at 50% 50%, transparent 40%, #0b0812cc 100%); pointer-events: none; }
-.vt-ct-head { grid-row: 1; align-self: end; position: relative; z-index: 1; display: flex; justify-content: center; padding: 0 calc(2.8 * var(--u)) calc(3.4 * var(--u)); }
-.vt-ct-logo { display: block; width: min(100%, calc(30 * var(--u))); height: auto; filter: drop-shadow(0 calc(0.3 * var(--u)) calc(1.6 * var(--u)) #000c);
-  animation: vt-ct-logo 1.2s cubic-bezier(.16, 1, .3, 1) 0.15s both; }
-@keyframes vt-ct-logo { from { opacity: 0; transform: translateY(calc(-1.2 * var(--u))); filter: blur(calc(0.5 * var(--u))) drop-shadow(0 0 0 #0000); } }
-.vt-ct-pic { grid-row: 2; position: relative; z-index: 1; justify-self: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; overflow: clip;
-  box-shadow: 0 0 calc(3.6 * var(--u)) #000c; }
-.vt-ct[data-shape="square"] .vt-ct-pic { width: min(100%, 50dvh); aspect-ratio: 1 / 1; }
-.vt-ct[data-tone="light"] .vt-ct-pic { background: #fff; }
-.vt-ct[data-chapter="1"] { grid-template-rows: minmax(0, .8fr) auto minmax(0, 1.2fr); }
-.vt-ct[data-chapter="1"] .vt-ct-head { align-self: stretch; align-items: center; padding-block: var(--u); }
-.vt-ct[data-chapter="1"] .vt-ct-logo { width: min(88%, 38vh); }
-/* 絵の上下の端に、細い金の線 */
-.vt-ct-pic::before, .vt-ct-pic::after { content: ""; position: absolute; left: 0; right: 0; z-index: 1; height: 1px; background: linear-gradient(90deg, transparent, #e9c98acc 18%, #e9c98acc 82%, transparent); }
-.vt-ct-pic::before { top: 0; }
-.vt-ct-pic::after { bottom: 0; }
-.vt-ct-art { position: absolute; left: 0; top: 0; width: 100%; height: auto; max-width: none;
-  animation: vt-ct-art 1.6s cubic-bezier(.22, .61, .36, 1) 0.1s both; }
-@keyframes vt-ct-art { 0% { opacity: 0; filter: blur(calc(0.6 * var(--u))) brightness(.72); } 45% { opacity: 1; } 100% { opacity: 1; filter: none; } }
+.vt-ct::before { content: ""; position: absolute; z-index: 1; inset: 0; background: radial-gradient(120% 70% at 50% 50%, transparent 40%, #0b0812cc 100%); pointer-events: none; }
+
+/* 煙: 画面の下と絵の下から、薄いもやがゆっくり立ちのぼる */
+.vt-ct-smoke { position: absolute; z-index: 1; inset: 0; pointer-events: none; }
+.vt-ct-smoke i { position: absolute; width: 62%; aspect-ratio: 1.4; border-radius: 50%; background: radial-gradient(closest-side, #e8defa2e, #e8defa12 55%, transparent);
+  filter: blur(calc(1.6 * var(--u))); opacity: 0; }
+.vt-ct-smoke i:nth-child(1) { left: -14%; bottom: -6%; }
+.vt-ct-smoke i:nth-child(2) { right: -16%; bottom: 2%; width: 70%; }
+.vt-ct-smoke i:nth-child(3) { left: 10%; bottom: 22%; width: 54%; }
+.vt-ct-smoke i:nth-child(4) { right: 0; bottom: 30%; width: 48%; }
+.vt-ct[data-ready="1"] .vt-ct-smoke i { animation: vt-ct-smoke 7.5s ease-in-out infinite both; }
+.vt-ct[data-ready="1"] .vt-ct-smoke i:nth-child(1) { animation-delay: 0.3s; }
+.vt-ct[data-ready="1"] .vt-ct-smoke i:nth-child(2) { animation-delay: 0.9s; animation-duration: 8.5s; }
+.vt-ct[data-ready="1"] .vt-ct-smoke i:nth-child(3) { animation-delay: 1.6s; animation-duration: 9s; }
+.vt-ct[data-ready="1"] .vt-ct-smoke i:nth-child(4) { animation-delay: 2.4s; animation-duration: 8s; }
+@keyframes vt-ct-smoke { 0% { opacity: 0; transform: translate(0, 0) scale(0.8); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(2 * var(--u)), calc(-22 * var(--u))) scale(1.35); } }
+/* 火の粉: 炭の小さな光が下から上がる（位置・大きさ・速さは cover.js の EMBERS） */
+.vt-ct-embers { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
+.vt-ct-embers i { position: absolute; left: var(--x); bottom: -2%; width: calc(var(--s) * 0.28 * var(--u)); aspect-ratio: 1; border-radius: 50%;
+  background: #ffe2a8; box-shadow: 0 0 calc(0.6 * var(--u)) #ffb85c, 0 0 calc(1.4 * var(--u)) #ff8a3d99; opacity: 0; }
+.vt-ct[data-ready="1"] .vt-ct-embers i { animation: vt-ct-ember var(--t) linear calc(0.5s + var(--d)) infinite; }
+@keyframes vt-ct-ember { 0% { opacity: 0; transform: translate(0, 0); } 12% { opacity: 0.9; } 70% { opacity: 0.55; } 100% { opacity: 0; transform: translate(calc(2.4 * var(--u)), -78cqh); } }
+
+/* ロゴ: 絵のすぐ上。降りてきて、文字の形の中を光が走る */
+.vt-ct-head { grid-row: 1; align-self: end; position: relative; z-index: 1; display: flex; justify-content: center; padding: 0 calc(2.8 * var(--u)) calc(2.2 * var(--u)); }
+.vt-ct-mark { position: relative; width: min(100%, calc(30 * var(--u))); }
+.vt-ct-logo { display: block; width: 100%; height: auto; filter: drop-shadow(0 calc(0.3 * var(--u)) calc(1.6 * var(--u)) #000c); }
+.vt-ct-mark::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(105deg, transparent 38%, #fff8e6 48%, #ffffff 50%, #fff8e6 52%, transparent 62%) no-repeat; background-size: 260% 100%; background-position: 120% 0;
+  -webkit-mask: var(--logo) center / 100% 100% no-repeat; mask: var(--logo) center / 100% 100% no-repeat; }
+.vt-ct[data-ready="1"] .vt-ct-mark { animation: vt-ct-logo 0.9s cubic-bezier(.16, 1, .3, 1) 0.7s both; }
+.vt-ct[data-ready="1"] .vt-ct-mark::after { animation: vt-ct-shine 0.95s ease-in-out 1.4s both; }
+@keyframes vt-ct-logo { from { opacity: 0; transform: translateY(calc(-1.4 * var(--u))); filter: blur(calc(0.5 * var(--u))); } }
+@keyframes vt-ct-shine { 0% { opacity: 0.95; background-position: 120% 0; } 100% { opacity: 0.95; background-position: -20% 0; } }
+
+/* 絵と、絵の上に重ねる枠（光の線・金の縁）。どちらも同じ升目に同じ大きさで重ねる */
+.vt-ct-pic, .vt-ct-frame { grid-row: 2; grid-column: 1; justify-self: center; width: 100%; aspect-ratio: 16 / 9; }
+.vt-ct[data-shape="square"] :is(.vt-ct-pic, .vt-ct-frame) { width: min(100%, 50dvh); aspect-ratio: 1 / 1; }
+.vt-ct-pic { position: relative; z-index: 1; overflow: hidden; overflow: clip; box-shadow: 0 0 calc(3.6 * var(--u)) #000c; }
+.vt-ct-art { position: absolute; left: 0; top: 0; width: 100%; height: auto; max-width: none; transform-origin: 50% 50%; }
+/* 真ん中の線から上下へ開き（0.46秒〜）、白く光ってから元の色へ。少し寄った所から引いて、1.5秒で元の大きさ（そこから先は切らずに全部見える） */
+.vt-ct[data-ready="1"] .vt-ct-pic { animation: vt-ct-open 0.52s cubic-bezier(.2, .85, .25, 1) 0.46s both; }
+.vt-ct[data-ready="1"] .vt-ct-art { animation: vt-ct-art 1.05s cubic-bezier(.16, 1, .3, 1) 0.46s both; }
+@keyframes vt-ct-open { from { clip-path: inset(50% 0 50% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes vt-ct-art { from { transform: scale(1.12); filter: brightness(2.1) saturate(0.6); } to { transform: none; filter: none; } }
+.vt-ct-frame { position: relative; z-index: 2; pointer-events: none; }
+.vt-ct-slash { position: absolute; left: 0; right: 0; top: 50%; height: max(2px, calc(0.24 * var(--u))); margin-top: max(-1px, calc(-0.12 * var(--u)));
+  background: linear-gradient(90deg, transparent, #fff3d6 22%, #ffffff 50%, #fff3d6 78%, transparent);
+  box-shadow: 0 0 calc(1.2 * var(--u)) #ffe2a6, 0 0 calc(3.2 * var(--u)) #e9c98acc; opacity: 0; }
+.vt-ct[data-ready="1"] .vt-ct-slash { animation: vt-ct-slash 0.78s cubic-bezier(.5, 0, .2, 1) both; }
+@keyframes vt-ct-slash { 0% { opacity: 1; transform: scaleX(0); } 58% { opacity: 1; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1.05) scaleY(9); } }
+/* 開いた縁に残る金の線 */
+.vt-ct-edge { position: absolute; left: 0; right: 0; height: 1px; margin-top: -0.5px;
+  background: linear-gradient(90deg, transparent, #e9c98acc 18%, #f6deaa 50%, #e9c98acc 82%, transparent); box-shadow: 0 0 calc(0.8 * var(--u)) #e9c98a99; }
+.vt-ct-edge.top { top: 0; }
+.vt-ct-edge.bottom { top: 100%; }
+.vt-ct[data-ready="1"] .vt-ct-edge.top { animation: vt-ct-edge-top 0.52s cubic-bezier(.2, .85, .25, 1) 0.46s both; }
+.vt-ct[data-ready="1"] .vt-ct-edge.bottom { animation: vt-ct-edge-bottom 0.52s cubic-bezier(.2, .85, .25, 1) 0.46s both; }
+@keyframes vt-ct-edge-top { from { top: 50%; opacity: 0; } 12% { opacity: 1; } }
+@keyframes vt-ct-edge-bottom { from { top: 50%; opacity: 0; } 12% { opacity: 1; } }
+/* 白地の絵（第1章）: 上下の白い余白を暗い画面へ溶かし（人物の帯はそのまま）、光の帯のように見せる。金の縁は開いたあと消す */
+.vt-ct[data-tone="light"] .vt-ct-pic { background: #fff; box-shadow: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 2%, #000 27%, #000 75%, transparent 98%); mask-image: linear-gradient(180deg, transparent 2%, #000 27%, #000 75%, transparent 98%); }
+/* 低い画面で絵が画面の幅より狭い時は、左右の端も溶かす（人物は端から 4% より内側） */
+@container vtshell (min-aspect-ratio: 1 / 2) {
+  .vt-ct[data-tone="light"] .vt-ct-pic {
+    -webkit-mask-image: linear-gradient(180deg, transparent 2%, #000 27%, #000 75%, transparent 98%), linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(180deg, transparent 2%, #000 27%, #000 75%, transparent 98%), linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+    mask-composite: intersect; }
+}
+.vt-ct[data-tone="light"] .vt-ct-frame::before { content: ""; position: absolute; inset: 8% -12%; z-index: -1; border-radius: 50%;
+  background: radial-gradient(closest-side, #ffffff24, #ffffff0a 60%, transparent); opacity: 0; }
+.vt-ct[data-tone="light"][data-ready="1"] .vt-ct-frame::before { opacity: 1; animation: vt-ct-fade 1.2s ease-out 0.5s both; }
+.vt-ct[data-tone="light"][data-ready="1"] .vt-ct-edge { animation-name: vt-ct-edge-top-light; }
+.vt-ct[data-tone="light"][data-ready="1"] .vt-ct-edge.bottom { animation-name: vt-ct-edge-bottom-light; }
+.vt-ct[data-tone="light"] .vt-ct-edge { opacity: 0; }
+@keyframes vt-ct-edge-top-light { from { top: 50%; opacity: 0; } 12% { opacity: 1; } 60% { opacity: 1; } to { top: 24%; opacity: 0; } }
+@keyframes vt-ct-edge-bottom-light { from { top: 50%; opacity: 0; } 12% { opacity: 1; } 60% { opacity: 1; } to { top: 78%; opacity: 0; } }
+
+/* 絵が開く瞬間の白い光と、画面の小さな揺れ */
+.vt-ct-flash { position: absolute; z-index: 5; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(140% 13% at 50% 50%, #ffffff, #fff4e0cc 35%, #ffe9c400 75%), radial-gradient(90% 40% at 50% 50%, #fff4e066, #ffe9c400 80%), #fff3e01f; }
+.vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-flash 0.75s ease-out 0.46s both; }
+@keyframes vt-ct-flash { 0% { opacity: 0; } 8% { opacity: 0.78; } 100% { opacity: 0; } }
+.vt-ct[data-ready="1"] .vt-ct-in { animation: vt-ct-shake 0.34s linear 0.47s; }
+@keyframes vt-ct-shake { 0% { transform: translate(0, 0); } 15% { transform: translate(0, calc(0.5 * var(--u))); } 35% { transform: translate(calc(-0.3 * var(--u)), calc(-0.3 * var(--u))); }
+  55% { transform: translate(calc(0.2 * var(--u)), calc(0.15 * var(--u))); } 75% { transform: translate(0, calc(-0.1 * var(--u))); } 100% { transform: translate(0, 0); } }
+body.reduce-shake .vt-ct[data-ready="1"] .vt-ct-in { animation: none; }
+body.reduce-shake .vt-ct-flash { display: none; }
+
+/* 章の情報: CHAPTER n が字間を詰めて現れ、章の名前が一字ずつ浮かび、金の線が伸び、英題が出る */
 .vt-ct-copy { grid-row: 3; align-self: start; position: relative; z-index: 1; display: grid; justify-items: center; gap: calc(0.8 * var(--u));
-  padding: calc(3.4 * var(--u)) calc(2.8 * var(--u)) 0; text-align: center;
-  text-shadow: 0 calc(0.2 * var(--u)) calc(1.8 * var(--u)) #000, 0 0 calc(0.4 * var(--u)) #000; animation: vt-ct-copy 1.2s cubic-bezier(.16, 1, .3, 1) 0.7s both; }
-@keyframes vt-ct-copy { from { opacity: 0; transform: translateY(calc(1.6 * var(--u))); } }
+  padding: calc(2.6 * var(--u)) calc(2.8 * var(--u)) 0; text-align: center;
+  text-shadow: 0 calc(0.2 * var(--u)) calc(1.8 * var(--u)) #000, 0 0 calc(0.4 * var(--u)) #000; }
 .vt-ct-en { font-family: var(--mincho); font-size: calc(1.4 * var(--u)); letter-spacing: 0.42em; margin-right: -0.42em; color: #e9c98a; }
 .vt-ct-name { font-family: var(--mincho); font-size: calc(4.8 * var(--u)); font-weight: 700; letter-spacing: 0.08em; margin-right: -0.08em; line-height: 1.2; }
 .vt-ct-name.long { font-size: calc(4 * var(--u)); }
-.vt-ct-rule { display: block; width: calc(16 * var(--u)); height: calc(0.1 * var(--u)); margin: calc(0.2 * var(--u)) 0; background: linear-gradient(90deg, transparent, #e9c98a, transparent); animation: vt-ct-rule 0.9s cubic-bezier(.16, 1, .3, 1) 1.1s both; }
-@keyframes vt-ct-rule { from { transform: scaleX(0); } }
+.vt-ct-name span { display: inline-block; }
+.vt-ct-rule { display: block; width: calc(16 * var(--u)); height: calc(0.1 * var(--u)); margin: calc(0.2 * var(--u)) 0; background: linear-gradient(90deg, transparent, #e9c98a, transparent); }
 .vt-ct-read { font-family: "Times New Roman", "Suien Name", serif; font-style: italic; font-size: calc(1.8 * var(--u)); letter-spacing: 0.1em; opacity: 0.9; }
-@media (prefers-reduced-motion: reduce) { .vt-ct-logo, .vt-ct-art, .vt-ct-copy, .vt-ct-rule { animation: none; } }
+.vt-ct[data-ready="1"] .vt-ct-en { animation: vt-ct-en 0.85s cubic-bezier(.16, 1, .3, 1) 1s both; }
+.vt-ct[data-ready="1"] .vt-ct-name span { animation: vt-ct-char 0.62s cubic-bezier(.16, 1, .3, 1) calc(1.1s + var(--i) * 0.08s) both; }
+.vt-ct[data-ready="1"] .vt-ct-rule { animation: vt-ct-rule 0.8s cubic-bezier(.16, 1, .3, 1) 1.55s both; }
+.vt-ct[data-ready="1"] .vt-ct-read { animation: vt-ct-read 0.9s cubic-bezier(.16, 1, .3, 1) 1.75s both; }
+@keyframes vt-ct-en { from { opacity: 0; letter-spacing: 1.2em; margin-right: -1.2em; } }
+@keyframes vt-ct-char { from { opacity: 0; transform: translateY(calc(0.9 * var(--u))) scale(1.3); filter: blur(calc(0.6 * var(--u))); } 60% { opacity: 1; } to { opacity: 1; transform: none; filter: none; } }
+@keyframes vt-ct-rule { from { transform: scaleX(0); } }
+@keyframes vt-ct-read { from { opacity: 0; transform: translateY(calc(0.6 * var(--u))); } }
+@media (prefers-reduced-motion: reduce) {
+  .vt-ct[data-ready="1"], .vt-ct[data-ready="1"] *, .vt-ct[data-ready="1"] *::before, .vt-ct[data-ready="1"] *::after { animation: none !important; }
+  .vt-ct-amb, .vt-ct[data-tone="light"] .vt-ct-frame::before { opacity: 1; }
+  .vt-ct-slash, .vt-ct-flash, .vt-ct-embers, .vt-ct-smoke, .vt-ct-mark::after { display: none; }
+  .vt-ct-in, .vt-ct.out .vt-ct-in { transform: none; filter: none; transition: none; }
+}
 
 /* ───────── 演出の縦の舞台（VPO02・js/looks/vertical/motion-layer.js・js/core/motion-frame.js） ─────────
    縦持ちの間、モーショングラフィックスは本編の画面（見えなくしてある）ではなく、ここで画面いっぱいに見せる。

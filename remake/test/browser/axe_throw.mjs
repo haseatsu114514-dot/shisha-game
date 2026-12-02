@@ -325,7 +325,8 @@ await suite("axe-throw", async run => {
     await page.locator('[data-call="normal"]').click(); assert.match(await page.locator(".axe-call-status").textContent(),/残り2回/);
     await page.locator('[data-test="axe-action"]:not([disabled])').waitFor();
     await page.locator('[data-test="axe-action"]').focus(); await page.keyboard.press("Enter");
-    await phase(page,"horizontal"); await page.waitForTimeout(300);
+    // 二度押しの守り（T.guard）が明けるまで待つ。ゲームの時計は1フレーム最大50msなので、CIが重いと固定の300msでは明けない
+    await phase(page,"horizontal"); await page.locator('[data-test="axe-action"]:not([disabled])').waitFor();
     await game(page).evaluate(root=>root.dispatchEvent(new KeyboardEvent("keydown",{key:" ",repeat:true,bubbles:true})));
     assert.equal(await game(page).getAttribute("data-phase"),"horizontal");
     assert(await game(page).evaluate(root=>root.contains(document.activeElement)),"Disabling the primary button must keep focus inside the game");
@@ -378,6 +379,13 @@ await suite("axe-throw", async run => {
     assert.match(await page.locator(".axe-note").textContent(),/読み込めません/);
     await page.unrouteAll(); await pressReady(page); await phase(page,"choice"); await page.keyboard.press("Escape");
   });
+  await check("without-abort-signal-any",async page => {
+    // Safari / iOS 17.4 未満には AbortSignal.any が無い。読み込み中で止まらず始められること（#4612）
+    await page.addInitScript(() => { delete AbortSignal.any; });
+    await standalone(page);
+    assert.equal(await page.evaluate(() => typeof AbortSignal.any),"undefined");
+    await page.keyboard.press("Escape");
+  });
   for (const relationship of ["friend-legacy", "friend", "lover"]) await check("api-" + relationship, async page => {
     // These cases exercise the story host; the others begin at the small axe page.
     await page.evaluate(async relationship => {
@@ -396,9 +404,10 @@ await suite("axe-throw", async run => {
       A.duplicate = A.flow === A.mini.runAxeThrow();
       A.friendBefore = A.route.hiyoriIsFriend();
     }, relationship);
-    assert(await page.evaluate(() => A.duplicate)); assert.equal(await game(page).count(), 1);
+    assert(await page.evaluate(() => A.duplicate));
     if (relationship === "friend") assert(await page.evaluate(() => A.friendBefore));
-    await phase(page, "choice"); await fit(page);
+    // ゲームの CSS を読み終えてから舞台を作る（11/28 から）。始まった時点で、二重に呼んでも舞台は1つだけ
+    await phase(page, "choice"); assert.equal(await game(page).count(), 1); await fit(page);
     await shoot(page); await fit(page);
     await page.locator('[data-test="axe-rules"]').click();await page.locator('[data-test="axe-rules-panel"]').waitFor();
     if(shotsPath)await page.screenshot({path:shotsPath+'/story-rules-'+relationship+'.png'});

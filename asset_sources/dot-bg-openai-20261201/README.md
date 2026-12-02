@@ -2,9 +2,60 @@
 
 2026-12-01。Issue #4484 の続き（オーナー「背景作成は OpenAI モデルにやらせるからイシューへ」）。
 
-**採用済みの `remake/img/backgrounds/dot/` は上書きしていません。全88枚の量産もしていません。** 方向を選んでもらってから全体をそろえます。
+2026-12-02 にオーナーが2回目（元の16:9を参考に描き直し）の方向に決め、直しを入れた3か所をゲームに採用した（下の「3回目」）。残りの背景は、この決まりで別の作業として作る。
 
-## 2回目: 元の16:9の背景を参考に描き直し（`gpt-image-2.6-sunburst`・いまの本命）
+## 7回目: 縦画面の店番の店内画（2026-12-02・#4639・VPN36）
+
+本編の縦画面の店番を、縦画面の試作と同じ画面にした（#4639）。上の店内は、ドットのトナリと同じ描き手の正方形の絵。
+- 原画: `originals/floor_tonari_day_02.png`（試作の店内画 `remake/previews/portrait-stage/img/floor-tonari-day.webp` を配置の参考、6回目のトナリ `originals/redraw7_tonari_day_02.png` を画風の参考に渡した。`prompts/floor_tonari_day.txt`）。夜は `originals/night_tonari_floor_01.png`
+- 配置: 奥の壁に同じソファ3組（20%・50%・80%）、手前左に左の壁際のソファ、手前右にカウンターと椅子。試作の席の表（`floor-scene.js` の `VENUE_VIEW`）の5つの位置にそのまま合う
+- ゲーム用: `floor_art.py` で 1024×1024・4pxのマス・128色（縦画面の上の画面に約43rem で出すので、背景の2pxのマスと同じくらいの粒に見える）→ `remake/img/ui/tonari-floor/vertical-room-tonari-{day,night}.webp`
+- 前と今回の縦画面: [`compare/floor_vertical_main.png`](compare/floor_vertical_main.png)（撮影は `vfloor_shot.mjs`）
+
+## 6回目: トナリの雰囲気を戻す（2026-12-02・BGU19）
+
+オーナー「トナリはなんか雰囲気なくなっちゃった　ソファの向きが変だったり　ドットにしたにしてもぺたっとした塗りになっちゃったり」。
+
+- 原因: 4〜5回目で、店番の5卓に合わせてカメラを引いて高くし、同じソファを奥の壁に一列に並べた（待合室のような並び・床と壁の空白・日差しと陰影が弱い）。下絵からの描き直しを重ねて塗りも平らになった。
+- 直し方: 雰囲気のあった3回目の原画 `originals/redraw2_tonari_day_01.png` を渡し、構図・光・描き込みはそのままに、ソファだけを4組とも同じ2人掛けにさせた（`prompts/redraw7_tonari_day.txt`。3案のうち `originals/redraw7_tonari_day_02.png` を採用）。夜は `originals/night_tonari_v7_01.png`。
+- 前（5回目）との比較: [`compare/tonari_atmosphere.png`](compare/tonari_atmosphere.png)
+
+## 5回目: トナリの手前のソファ・路地裏シネマの紙芝居（2026-12-02・BGU17〜BGU18）
+
+- **トナリ**: 4回目の昼の原画を渡し、手前左のソファだけを左の壁に付けて右向きにさせた（`prompts/redraw6_tonari_day.txt`）。比較: [`compare/tonari_sofa_floor.png`](compare/tonari_sofa_floor.png)（6回目で作り直し）
+- **紙芝居の場面**: 25枚（[`compare/film_slides.png`](compare/film_slides.png)）。共通の画風 `prompts/_style_film.txt`、作品ごとの設定 `prompts/_film_<作品>.txt`、場面ごとの指示 `prompts/film_<場面ID>.txt`。作品ごとに基準の1枚（サメ=`shark_fly`・宇宙=`space_land`・怪獣=`monster_appear`・探偵=`det_interrogation`）を先に作り、残りはその絵を参考に渡した（`_style_film_ref.txt`）。台本と食い違った3枚は描き直した（`originals/film_*_r2_01.png`）。ゲーム用は `cinema_screens.py`（456×234・2pxのマス・64色）
+- **どこで何を出すか**: 台本 `data/dialogue/cinema.json` の `{ "type": "screen", "scene": "<場面ID>" }` の行。本編の縦画面で初回のサメ映画を通した様子: [`compare/screening_first_shark.png`](compare/screening_first_shark.png)。撮影は `cinema_shot.mjs`
+
+## 4回目: トナリを店番の5卓に合わせる・縦の切り抜き位置・映画館を座席からの視点に（2026-12-02・BGU14〜BGU16）
+
+オーナー「ソファの大きさバラバラなの気になる」「接客ゲームは各ソファとカウンターで合計5個UIを配置できるかな」「縦画面で背景として使うとき、その画像のどこを縦として切り抜くのがいいかも考えて設定して」「映画館は…席は一人称視点にしたい　均等に椅子があり」。
+
+| ゲームのファイル（`remake/img/`） | 原画 | 作り方 |
+|---|---|---|
+| `backgrounds/dot/bg_tonari_inside_day.webp` | `originals/redraw5_tonari_day_01.png` | 同じ型・同じ大きさのソファ4組（奥に3組・手前左に1組）とカウンターの配置で描かせ（`prompts/redraw4_tonari_day.txt`）、奥の3組を縦画面の店番の札の列（左・中央・右）へ移した下絵 `originals/_layout_mock_tonari.png` を一枚の絵に描き直させた（`prompts/redraw5_tonari_day.txt`） |
+| `backgrounds/dot/bg_tonari_inside_night.webp` | `originals/night_tonari_v5_01.png` | 上の昼の原画から同じ構図の夜（`prompts/night_tonari.txt`） |
+| `backgrounds/dot/bg_rojiura_cinema{,_space,_monster,_detective}.webp` | `originals/redraw4_cinema_01.png` | 真ん中の席から見る一人称の視点・左右に均等な席・5列×10席ほど（`prompts/redraw4_cinema.txt`）。スクリーンの内側を空にした（`cinema_screens.py`。スクリーンは 412,112 から 456×234） |
+| `cinema/screens/*.webp` | 3回目と同じ12枚 | 新しいスクリーンの大きさ（456×234）に切り直した |
+
+縦画面の切り抜き位置は `remake/js/core/dot-art.js` の `DOT_VERTICAL_FOCUS`（MELTY PUFF は 36%。ほかは中央）。
+
+見てほしい画像: 店番の5卓 [`compare/floor_five_tables.png`](compare/floor_five_tables.png) ／ 縦画面の会話 [`compare/round4_vertical.png`](compare/round4_vertical.png)
+
+## 3回目: 直しを入れてゲームに採用（2026-12-02・要望台帳 BGU10〜BGU13）
+
+オーナー「パターンビーの描き直したやついいね」。直し: MELTY PUFF はソファ・カウンター・今どきのプリクラが見える配置に、外は商店街ではなく柚ヶ谷の大通りに／トナリは棚の裏にソファがあるのが変／映画館は正面のアングルで、スクリーンを切り抜いて映画の場面を流す／どの店もシーシャ台・タッパーは描かない。
+
+| ゲームのファイル（`remake/img/`） | 原画 | 作り方 |
+|---|---|---|
+| `backgrounds/dot/bg_tonari_inside_day.webp` | `originals/redraw2_tonari_day_01.png` | 元の16:9の絵と2回目の描き直しを参考に渡し、右の棚を壁に付けて直した（`prompts/redraw2_tonari_day.txt`・共通 `_style_redraw2.txt`） |
+| `backgrounds/dot/bg_tonari_inside_night.webp` | `originals/night_tonari_01.png` | 上の昼の原画を渡して、同じ構図の夜に（`prompts/night_tonari.txt`） |
+| `backgrounds/dot/bg_ageha_shop.webp` | `originals/redraw3_ageha_shop_01.png` | 2回の描き直しでもソファが左端に寄ったので、ソファの部分を中央寄りへ切り貼りした下絵 `originals/_layout_mock_ageha.png` を作り、それを一枚の絵として描き直させた（`prompts/redraw3_ageha_shop.txt`）。外は柚ヶ谷の大通り |
+| `backgrounds/dot/bg_rojiura_cinema{,_space,_monster,_detective}.webp`（4つとも同じ絵） | `originals/redraw_cinema_centered_01.png` | 正面のアングルの客席のスクリーンの内側を、何も映っていない暗い色で塗った（`cinema_screens.py`。`full/cinema_room_unlit.png`） |
+| `cinema/screens/<作品>_<1〜3>.webp`（446×234・12枚） | `originals/screen2_<作品>_<n>_01.png` | 作品（サメ・宇宙・怪獣・探偵）ごとに3場面を生成（`prompts/screen2_*.txt`・共通 `_style_screen2.txt`）。スクリーンの縦横比で切り、2pxのマス・64色に（`cinema_screens.py`） |
+
+映画の流し方はゲームのコード（`remake/js/core/scene-art.js` の `CINEMA_SCREEN`・`CINEMA_FILMS`）: スクリーンの四角へ場面を重ね、約7秒ごとにゆっくり切り替える。客席の絵は4つとも同じで、作品は背景の名前で決まる。
+
+## 2回目: 元の16:9の背景を参考に描き直し（`gpt-image-2.6-sunburst`・この方向に決定）
 
 オーナー指示（2026-12-01・要望台帳 BGU09）: 「オープンAIの2.6サンバーストでやるなら　現行のやつはなんかおかしいので少し前まで使ってた16:9をドットにしたような感じでグロックでやってたような　少し前に使ってた背景を参考にしつつ、新たに描き直すみたいな　あとシーシャ台やフレーバーやタッパーは書かずにあくまでも店内に雰囲気」。
 
@@ -114,7 +165,6 @@ python3 sheets.py
 
 ## まだやっていないこと（次の一手）
 
-1. オーナーが 2回目（元の16:9を参考に描き直し）の方向でよいか、MELTY PUFF はプリクラ有り無し・路地裏シネマは元の構図かスクリーン中央か、を選ぶ（または直しの指示）。
-2. 選ばれた方向で残りの背景（全88枚・昼夜の差分は同じ原画から作る）を量産する。採用分だけ `remake/img/backgrounds/dot/` に置き換え、指示文を `tools/bg_prompts.txt` へ移す。
-3. バイト接客の背景（トナリ昼夜・ムカイ昼夜・ドバイのカフェ昼。舞台は 16:9・卓は `STAGES.classic` の％位置）は、この試作には含めていない。
-4. 路地裏シネマの B級3本立て（Draft PR #4595）のスクリーン絵は、採用された客席のスクリーン位置で合成し直す（`cinema_swap.py` がそのまま使える）。
+1. 残りのドット背景（`remake/js/core/dot-art.js` の一覧のうち、トナリ昼夜・MELTY PUFF・路地裏シネマ4枚を除く80枚ほど）を、3回目と同じ決まり（元の16:9を参考に描き直し・16:9の全面・2pxのマス・128色・シーシャ台やタッパーは描かない・縦画面で見える中央に場所の特徴を集める）で章ごとに作る。昼夜の差分は昼の原画から作る。指示文は `tools/bg_prompts.txt` へ移す。
+2. 店番（バイト接客）の舞台はトナリの店内画をそのまま使うので、トナリは今回の差し替えで新しい絵になった。ムカイの店・ドバイのカフェは1の量産で一緒に直す。
+3. 路地裏シネマの B級3本立て（Draft PR #4595）は、作品ごとの「スクリーンの場面の絵」だけを `remake/img/cinema/screens/` に足し、`scene-art.js` の `CINEMA_FILMS` に作品名と場面の数を足せば、同じ客席で流れる（背景を作品ごとに合成し直す必要はない）。

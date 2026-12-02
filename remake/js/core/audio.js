@@ -122,7 +122,13 @@ const RECORDED_SE = {
   jingle: { files: ["ui_jingle.wav"], gain: .4 },
   reelBigBonus: { files: ["pakki_bonus_big.mp3"], gain: 1 },
   reelRegBonus: { files: ["pakki_bonus_reg.mp3"], gain: 1 },
-  ch1Title: { files: ["trpg/jingle_success.wav"], gain: .4 },
+  // 章タイトルコール（2026-12-01 オーナー「章のタイトルコールだけど効果音とか出現の仕方とかなんかしょぼい」）。
+  // 光の線が走る風→0.5秒で絵が開く「ドン」→1.05秒から章の名前の鈴。縦画面の演出（css/look-vertical.css の .vt-ct）と同じ時刻で組んだ自作の合成音。
+  // 第1章（ch1Title）もほかの章（chapterCall）も同じ音。作り方は asset_sources/music/chapter-call-sfx/。
+  ch1Title: { files: ["cue/chapter_call.wav"], gain: .42 },
+  chapterCall: { files: ["cue/chapter_call.wav"], gain: .42 },
+  // ロード画面の準備完了（同日「ロード完了したらちょっとした効果音流したい」）。何度も聞く所なので小さく短い「シャラン」。
+  loadingReady: { files: ["cue/loading_ready.wav"], gain: .25 },
   card: { files: ["ui_card.wav"], gain: .35 },
   phone: { files: ["lime_glass.wav"], gain: .4 },
   doorbell: { files: ["shop_bell.wav"], gain: 1 },
@@ -189,8 +195,8 @@ function loadSeBuffer(file) {
 
 const allSeFiles = () => [...new Set([...Object.values(RECORDED_SE).flatMap(s => s.files), INTRO_DRUM, WATER_LOOP, WATER_END])];
 // タイトル・メニュー・保存と、初回から鳴りうるボーナス音を先に読む（#3500 D-1）。
-const FIRST_SE = ["uiCursor", "uiDecide", "click", "textAdvance", "select", "cancel", "whoosh", "jingle", "ch1Title", "card", "save",
-  "reelBigBonus", "reelRegBonus"];
+const FIRST_SE = ["uiCursor", "uiDecide", "click", "textAdvance", "select", "cancel", "whoosh", "jingle", "ch1Title", "chapterCall", "loadingReady",
+  "card", "save", "reelBigBonus", "reelRegBonus"];
 let seWarm = null;
 
 /** 録音SEを全部、今すぐ読む（音の確認ページ・検査用）。全部読めたら true。 */
@@ -623,7 +629,8 @@ const SYNTH_SE_GAIN = Object.freeze({
   burst: 0.51,
   cancel: 1.35,
   card: 2.21,
-  ch1Title: 1.52,
+  ch1Title: 1,
+  chapterCall: 1,
   click: 1.92,
   coalPlace: 6.39,
   coalSnip: 8.67,
@@ -651,6 +658,7 @@ const SYNTH_SE_GAIN = Object.freeze({
   kujiImpact: 0.68,
   kujiNote: 1.5,
   kujiRare: 0.92,
+  loadingReady: 1.2,
   mew: 1.9,
   miss: 3,
   money: 1.39,
@@ -892,6 +900,21 @@ export const SE = {
   },
   crack: () => { noise({ dur: 0.08, vol: 0.25, filter: 3000 }); tone({ freq: 300, to: 80, type: "square", dur: 0.12, vol: 0.12 }); },
   jingle: () => [523, 659, 784, 1047].forEach((f, i) => tone({ freq: f, type: "triangle", dur: 0.22, vol: 0.14, delay: i * 0.09 })),
+  // 章タイトルコールの録音（cue/chapter_call.wav）が読めない時の代わり。同じ時刻で、上がる風→低い「ドン」と金属の鳴り→鈴の4音
+  chapterCall: () => {
+    noise({ dur: 0.5, vol: 0.12, filter: 300, q: 0.7, sweepTo: 5000 });
+    tone({ freq: 98, to: 147, type: "triangle", dur: 0.48, vol: 0.06, attack: 0.4 });
+    tone({ freq: 165, to: 48, type: "sine", dur: 0.9, vol: 0.34, delay: 0.5, attack: 0.002 });
+    noise({ dur: 0.16, vol: 0.18, filter: 800, q: 0.5, type: "lowpass", delay: 0.5 });
+    [147, 220, 294, 441, 659].forEach((freq, i) => tone({ freq, type: "triangle", dur: 1.4 - i * 0.15, vol: 0.05, delay: 0.5, attack: 0.002 }));
+    [880, 1175, 1319, 1760].forEach((freq, i) => tone({ freq, type: "sine", dur: 0.9, vol: 0.09, delay: 1.05 + i * 0.085 }));
+  },
+  // ロード完了の録音（cue/loading_ready.wav）が読めない時の代わり。上がる粒のあと、柔らかい2音
+  loadingReady: () => {
+    [1319, 1480, 1661, 1976, 2217].forEach((freq, i) => tone({ freq, type: "sine", dur: 0.12, vol: 0.03, delay: i * 0.032 }));
+    tone({ freq: 784, type: "sine", dur: 0.7, vol: 0.08, delay: 0.17 });
+    tone({ freq: 1175, type: "sine", dur: 0.6, vol: 0.06, delay: 0.2 });
+  },
   fanfare: () => {
     [[523, 0], [659, 0.12], [784, 0.24], [1047, 0.36], [784, 0.56], [1047, 0.68]].forEach(([f, d]) => tone({ freq: f, type: "square", dur: 0.2, vol: 0.09, delay: d }));
     tone({ freq: 1047, type: "triangle", dur: 1.2, vol: 0.12, delay: 0.8 });
@@ -1089,7 +1112,7 @@ export const SYNTH_SE = {};
 /** 録音のある効果音のIDと、そのファイル（試聴ページ用）。 */
 export const recordedSeFiles = () => Object.fromEntries(Object.entries(RECORDED_SE).map(([id, cue]) => [id, [...cue.files]]));
 const lastPlayedAt = new Map();
-SE.ch1Title = SE.jingle; // 章題の録音が未読込なら、従来の合成ジングルで補う。
+SE.ch1Title = SE.chapterCall; // 章題の録音が未読込なら、ほかの章と同じ合成音で補う。
 SE.uiCursor = SE.click;
 SE.uiDecide = SE.select;
 for (const id of Object.keys(RECORDED_SE)) {

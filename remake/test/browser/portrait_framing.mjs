@@ -37,7 +37,7 @@ async function scene(page, ids, style, face = 'normal') {
   return tag;
 }
 async function inspect(page, label, tag) {
-  const rows = await page.locator('.vn-portraits img').evaluateAll(imgs => imgs.map(im => {
+  const rows = await page.locator('.vn-portraits img').evaluateAll(async imgs => { const {portraitInfo}=await import('./js/core/data.js'); return imgs.map(im => {
     const stage=document.querySelector('#stage').getBoundingClientRect(), r=im.getBoundingClientRect();
     const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;
     const ctx=c.getContext('2d');ctx.drawImage(im,0,0);const a=ctx.getImageData(0,0,c.width,c.height).data;
@@ -55,12 +55,14 @@ async function inspect(page, label, tag) {
       top:(r.top-stage.top+top*r.height/c.height)*k,
       headLeft:(r.left-stage.left+left*r.width/c.width)*k,
       headRight:(r.left-stage.left+right*r.width/c.width)*k,
-      frame:im.style.cssText};
-  }));
+      frame:im.style.cssText,
+      // 頭の上へ出る小物（ひよりの斧・manifest の topOverhang）は画面の上で切れてよい（2026-12-02 オーナー）。その分だけ上端の許容を広げる
+      propAllowance:(portraitInfo(im.dataset.speaker,im.dataset.face||'normal')?.topOverhang||0)*r.height*k};
+  }); });
   for(const row of rows){
     if(rows.length===1 && row.speaker==='ageha' && row.src.includes('character_variants/new/')) assert.ok(Math.abs(row.headCenter-640)<=1,`${tag}: Ageha upper silhouette must be centered ${JSON.stringify(row)}`);
     assert.ok(row.opaque>0,`${tag}: no visible raster pixels ${JSON.stringify(row)}`);
-    assert.ok(row.top>=-.5,`${tag}: clipped upper silhouette ${JSON.stringify(row)}`);
+    assert.ok(row.top>=-.5-row.propAllowance,`${tag}: clipped upper silhouette ${JSON.stringify(row)}`);
     assert.ok(row.headLeft>=-.5 && row.headRight<=1280.5,`${tag}: horizontally clipped upper silhouette ${JSON.stringify(row)}`);
   }
   if(rows.length===2){const sorted=[...rows].sort((a,b)=>a.headLeft-b.headLeft);
@@ -90,7 +92,13 @@ await suite('portrait-framing',async check=>{
       for(const id of inventory.classic){const tag=await scene(page,[id],'classic');await inspect(page,label,tag);}
       for(const [style,portraits] of Object.entries(inventory.variants))for(const [id,p] of Object.entries(portraits))for(const face of p.faces){const tag=await scene(page,[id],style,face);await inspect(page,label,tag);}
       for(const style of ['classic','new'])for(const ids of [['sumi','tsumugi'],['kumicho','mashiro'],['sumi','minto'],['naru','tsumugi'],['hiyori','adam']]){
-        const tag=await scene(page,ids,style);await inspect(page,label,tag);
+        const tag=await scene(page,ids,style);const rows=await inspect(page,label,tag);
+        // 2人が並んだとき、設定の身長差（倍率で約14cm以上）は頭の高さに残る。天井で別々に張り付いて消えない（立ち絵の身長そろえ）。
+        const scales=await page.evaluate(async({ids,style})=>{const {DB}=await import('./js/core/data.js');
+          return Object.fromEntries(ids.map(id=>[id,DB.characters[id]?.spriteScaleVariants?.[style]||DB.characters[id]?.spriteScale||1]));},{ids,style});
+        const [a,b]=ids.map(id=>rows.find(r=>r.speaker===id));
+        const [tall,short]=scales[ids[0]]>=scales[ids[1]]?[a,b]:[b,a];
+        if(Math.abs(scales[ids[0]]-scales[ids[1]])>=.08)assert.ok(short.top-tall.top>=20,`${tag}: height difference lost ${JSON.stringify({scales,tall:tall.top,short:short.top})}`);
       }
       }
       const tag=await scene(page,['sumi','tsumugi'],'new');

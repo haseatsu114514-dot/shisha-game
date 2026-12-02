@@ -30,6 +30,7 @@ import { needsIntro, playIntro, prefetchIntro, markIntroSeen, introSeenKey } fro
 import { buyKeepsake } from "../core/keepsakes.js";
 import { chekiShot, tarotFlip, limeExchange, purikuraShot, sceneMoment, gazeCutin } from "../core/scene-motions.js";
 import { showShishaDiagram, hideShishaDiagram } from "./shisha-diagram.js";
+import { setCinemaScreen, cinemaSceneUrl, CINEMA_SCENES } from "../core/scene-art.js";
 import { reducedMotion } from "../core/transition-kit.js";
 import { vnBreath } from "./breath.js";
 
@@ -75,6 +76,7 @@ let settingsReady = null;
 let openVnConfig = null;
 let running = null;     // 再生中の会話の状態
 export const activeDialogueId = () => running?.currentId || "";
+export const activeSpeaker = () => running?.speaker || "";
 /** ページ分割に関係なく、再生中の台本の主列の行を指定する。 */
 export const isActiveDialogueLine = (index) => !!running?.activeSeenKey && running.activeSeenKey === lineKey(running.currentId, "main", index);
 let autoMode = false;
@@ -413,6 +415,7 @@ export function play(idOrDlg, opts = {}) {
     dom.inner.hidden = true;
     dom.box.classList.remove("has-inner");
     hideShishaDiagram(); // 前の場面やLOAD前の図解を残さない（#1128）
+    setCinemaScreen(null); // 映画館のスクリーンは、screen 行が来るまで作品の代表の場面を流す（#4484・BGU18）
     dom.name.textContent = "";
     dom.name.classList.remove("show");
     const meta = dlg.metadata || {};
@@ -521,6 +524,7 @@ const PREFETCH_AHEAD = 16; // 送りに合わせて、この先の何行ぶん�
 function collectArt(lines, urls) {
   for (const l of lines || []) {
     if (!l.type) for (const url of linePortraits(l)) urls.add(url);
+    if (l.type === "screen" && CINEMA_SCENES.includes(l.scene)) urls.add(cinemaSceneUrl(l.scene));
     if (l.type === "show_cg") {
       if (!l.portrait_only) urls.add(cgUrl(l.cg_id));
       else if (document.documentElement.dataset.vt === "on") urls.add(portraitStillUrl(l.cg_id));
@@ -595,6 +599,7 @@ function finish(cancelled = false) {
   dom.portraits.replaceChildren();
   cutin?.clear();
   hideShishaDiagram(); // 会話終了（SKIP/キャンセル含む）で図解を片付ける（#1128）
+  setCinemaScreen(null, { redraw: false }); // 紙芝居の場面は会話の中だけ。次に映画館を描く時は代表の場面から
   dom.effect.dataset.effect = "";
   layers.vn.classList.remove("sepia", "flashback");
   // SKIPは会話が終わっても解除しない（場面をまたいで保持する。#3558 項目7・オーナー決定 2026-11-25）
@@ -740,6 +745,8 @@ function next() {
       return;
     }
     if (type === "sfx") { playSe(line.id); continue; }
+    // 映画館の紙芝居（#4484・BGU18）: スクリーンにその場面の絵を映す（"off" で消す）。背景は替えない
+    if (type === "screen") { setCinemaScreen(line.scene || null); continue; }
     // 一服の「間」（KMR11）: 口元から煙を吐き、煙が顔の前に広がるまで短く待ってから次の行へ（晴れると表情が変わっている）。
     // 早送り中は煙も間も出さない
     if (type === "fx" && line.id === "exhale") {
@@ -1322,16 +1329,38 @@ function frame(img, p) {
   const target = (cat ? FRAMING.catTarget : pakki ? FRAMING.pakkiTarget : FRAMING.target) * p.scale;
   const sink = cat ? -FRAMING.catLift : pakki ? FRAMING.pakkiSink : FRAMING.sink;
   const hPct = Math.min(target / p.h, 2.4) * 100;             // 画像の高さ（ステージ高さ比 %）
-  const contentTop = (p.h + (p.topOverhang || 0)) * hPct - sink * 100; // 小物も含む上端。人物の倍率は通常基準。
+  // 頭の上へ出る小物（ひよりの斧など・manifest の topOverhang）の分は空けない。人物の頭で天井を合わせ、小物は上で切れてよい
+  // （2026-12-02 オーナー「余白は含めないカットもしていい」。ひよりだけ頭が約70px低く見えていた・#3759）。
+  const contentTop = p.h * hPct - sink * 100;
   const extra = Math.max(0, contentTop - 97);                // 頭が見切れないように沈める
   img.style.height = `${hPct}%`;
   img.style.bottom = `${-(p.b * hPct + sink * 100 + extra)}%`;
   img.style.setProperty("--ax", `${-(p.ax * 100)}%`);
+  // 同時に出る人の足元の高さをそろえるための記録（shareCeilingSink）。人だけが対象で、パッキー・てつこは独自の置き方のまま
+  portraitFrames.set(img, { base: p.b * hPct + sink * 100, extra, shared: !cat && !pakki });
+  if (img.parentElement) shareCeilingSink(img.parentElement);
+}
+
+/**
+ * 同時に出る人どうしの身長差を、設定の身長に近いまま画面に出す。
+ * 天井で頭が切れないための沈み込み（frame() の extra）は、背の高い人ほど大きい。人ごとに別々に沈めると、
+ * 背の高い人の頭が全員同じ高さに揃って身長差が消える（スミさん182cmとつむぎが並ぶと、つむぎも天井に張り付く高さに見える）。
+ * そこで背の高い人の沈み込みとの差だけ、低い人も下げる（足元の高さが共通になる）。
+ * ただし下げすぎると会話の箱に体が隠れて頭しか見えなくなるので、下げる量は SHARED_SINK_MAX（画面高さの%）まで。
+ * 1人だけのときは今までと同じ。
+ */
+const SHARED_SINK_MAX = 20;
+const portraitFrames = new WeakMap(); // img → { base, extra, shared }（frame() が書く）
+function shareCeilingSink(host) {
+  const shared = [...host.querySelectorAll("img")].map((img) => [img, portraitFrames.get(img)]).filter(([, f]) => f?.shared);
+  const common = Math.max(0, ...shared.map(([, f]) => f.extra));
+  for (const [img, f] of shared) img.style.bottom = `${-(f.base + f.extra + Math.min(common - f.extra, SHARED_SINK_MAX))}%`;
 }
 
 function layoutPortraits() {
   const imgs = [...dom.portraits.querySelectorAll("img")];
   dom.portraits.dataset.count = String(imgs.length);
+  shareCeilingSink(dom.portraits);
   for (const img of imgs) {
     const pos = imgs.length <= 1 ? "center" : img.dataset.slot === "0" ? "left" : "right";
     img.dataset.pos = pos;

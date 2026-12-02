@@ -115,7 +115,7 @@ body[data-scene-mood="dread"] #bg::after { content: ""; position: absolute; inse
   /* 話していない側は落とすが、落としすぎると暖色の背景で茶色く沈む（2026-11-14 オーナー指摘）:
      brightness 0.62 → 0.74、saturate 0.85 → 0.92 に緩めた。話し手との差（1.0）は残る。 */
   filter: brightness(0.74) saturate(0.92);
-  transition: filter 0.25s ease, left 0.35s var(--ease-out), opacity 0.3s ease, translate 0.35s var(--ease-out);
+  transition: filter 0.25s ease, left 0.35s var(--ease-out), bottom 0.35s var(--ease-out), opacity 0.3s ease, translate 0.35s var(--ease-out);
   image-rendering: auto;
   -webkit-user-drag: none;
 }

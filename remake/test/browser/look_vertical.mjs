@@ -496,6 +496,46 @@ await suite("look_vertical", async (check) => {
     await assertNoRise();
   }, { ...TALL, pageEntry: entry });
 
+  // #4555: タイトルの「はじめから」の確かめは、場の背景（bg_title のドット風の煙とシーシャ台）を縦に拡大せず、タイトルのキービジュアルを写す
+  await check("title-new-confirm-shows-title-key-visual", async (page) => {
+    await waitScene(page, "title");
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      Object.assign(core.newGame(), { chapter: 1, phase: "daily", day: 7 });
+      core.save();
+      (await import("./js/scenes/title.js")).showTitle();
+    });
+    await waitScene(page, "title");
+    await page.locator(".vt-tt.vt-tt-ready").waitFor();
+    await page.locator("#screen > .title .title-art.ready").waitFor({ state: "attached" });
+    await page.locator(t("vt-title-new")).tap();
+    await waitScene(page, "menu");
+    await page.locator(t("vt-confirm-new")).waitFor();
+    const art = page.locator(t("vt-title-dialog-art"));
+    await art.waitFor();
+    const files = await page.evaluate(() => {
+      const name = (value) => (/url\((['"]?)(.*?)\1\)/.exec(value || "")?.[2] || "").split("/").pop();
+      return {
+        shown: name(document.querySelector('[data-test="vt-title-dialog-art"]').style.backgroundImage),
+        title: name(getComputedStyle(document.querySelector("#screen > .title .title-art")).backgroundImage),
+      };
+    });
+    assert.match(files.shown, /^title_art_/, JSON.stringify(files));
+    assert.equal(files.shown, files.title, "the dialog shows the same key visual as the title");
+    const look = await page.evaluate(() => {
+      const shell = document.querySelector('[data-test="vt-shell"]');
+      const pic = document.querySelector('[data-test="vt-picture"]').getBoundingClientRect();
+      const choice = document.querySelector('[data-test="vt-cancel-new"]').getBoundingClientRect();
+      return { flag: shell.dataset.titleDialog, pad: getComputedStyle(document.querySelector('[data-test="vt-dpad"]')).visibility,
+        picFull: Math.round(pic.height) >= innerHeight - 1, choiceLow: choice.bottom > innerHeight * 0.8 };
+    });
+    assert.deepEqual(look, { flag: "on", pad: "hidden", picFull: true, choiceLow: true }, "full-screen key visual, no pad, choices where the title menu was");
+    await page.locator(t("vt-cancel-new")).tap();
+    await waitScene(page, "title");
+    assert.equal(await art.count(), 0, "the key visual leaves with the dialog");
+    assert.equal(await page.locator(t("vt-shell")).evaluate(shell => shell.dataset.titleDialog), undefined, "the title-dialog look leaves with it");
+  }, { ...TALL, pageEntry: entry });
+
   await check("title-and-conversation-in-two-line-pages", async (page) => {
     await waitScene(page, "title");
     assert.equal(await page.evaluate(() => document.documentElement.dataset.look), "vertical");
@@ -1112,7 +1152,10 @@ await suite("look_vertical", async (check) => {
         shape: root.dataset.shape,
         artWhole: Math.abs(art.width - shell.width) <= 1 && Math.abs(art.height - shell.width) <= 1.5 && Math.abs(pic.height - art.height) <= 1,
         centered: Math.abs((pic.top + pic.bottom) / 2 - (shell.top + shell.bottom) / 2) <= 2,
-        order: logo.bottom <= pic.top && copy.top >= pic.bottom };
+        order: logo.bottom <= pic.top && copy.top >= pic.bottom, logoGap: pic.top - logo.bottom,
+        // 出し方（2026-12-01）: 絵を読み終えてから動き出し、章の名前は一字ずつ、光の線と金の縁は絵の上の枠に
+        ready: root.dataset.ready, chars: root.querySelectorAll(".vt-ct-name span").length,
+        frame: !!root.querySelector(".vt-ct-frame .vt-ct-slash") && root.querySelectorAll(".vt-ct-frame .vt-ct-edge").length === 2 };
     });
     assert.equal(call.scene, "cover");
     assert.equal(call.cover, "title");
@@ -1128,12 +1171,15 @@ await suite("look_vertical", async (check) => {
     assert(call.artWhole, "the square art is shown whole at full width");
     assert(call.centered, "the art sits in the vertical middle");
     assert(call.order, "logo above the art, chapter info below it");
+    assert(call.logoGap <= 40, `the logo sits right above the art (${call.logoGap}px)`);
+    assert.deepEqual([call.ready, call.chars, call.frame], ["1", [..."才能の壁"].length, true], "the reveal ran: art decoded, one span per character, the light line and gold edges");
     await page.evaluate(() => window.titleRun);
     await page.waitForFunction(() => document.querySelector(".vt-ct")?.hidden !== false || !document.querySelector(".chapter-title-shield"));
   }, { ...TALL, pageEntry: entry });
 
   await check("chapter-one-title-call-square-art", async (page) => {
     // VPN28: 第1章の専用の演出（ch1-title-motion）の間も同じ3段。絵は縦画面用の文字の無い正方形の絵（白地のドット絵）。白地なので後ろのぼかした絵は敷かない
+    // 2026-12-01 オーナー「ロゴの位置とか実際のプレイだと高く感じる」: 第1章もほかの章と同じく、絵を縦の真ん中に、ロゴを絵のすぐ上に付ける
     await waitScene(page, "title");
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js"); const s = core.newGame(); Object.assign(s, { phase: "daily", chapter: 1, day: 1 });
@@ -1145,18 +1191,22 @@ await suite("look_vertical", async (check) => {
     const call = await page.evaluate(() => {
       const root = document.querySelector(".vt-ct"), shell = document.querySelector(".vt-shell").getBoundingClientRect();
       const pic = root.querySelector(".vt-ct-pic").getBoundingClientRect(), art = root.querySelector(".vt-ct-art").getBoundingClientRect();
+      const logoBox = root.querySelector(".vt-ct-logo").getBoundingClientRect();
       return { cover: document.querySelector(".vt-shell").dataset.cover, en: root.querySelector(".vt-ct-en").textContent, name: root.querySelector(".vt-ct-name").textContent,
         read: root.querySelector(".vt-ct-read").textContent, art: root.querySelector(".vt-ct-art").getAttribute("src"), shape: root.dataset.shape, tone: root.dataset.tone,
         amb: !!root.querySelector(".vt-ct-amb"), text: [...root.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.textContent).join(""),
         square: Math.abs(pic.width - pic.height) <= 1 && Math.abs(art.height - pic.height) <= 1, wide: Math.abs(art.width - shell.width) <= 1,
-        logo: root.querySelector(".vt-ct-logo").naturalWidth, headerHeight: pic.top - shell.top };
+        logo: root.querySelector(".vt-ct-logo").naturalWidth, logoGap: pic.top - logoBox.bottom,
+        centered: Math.abs((pic.top + pic.bottom) / 2 - (shell.top + shell.bottom) / 2) <= 2 };
     });
     assert.equal(call.cover, "title");
     assert.deepEqual([call.en, call.name, call.read], ["CHAPTER 1", "煙がつなぐ街", "Smoke & Ties"]);
     assert.match(call.art, /ch1-title-square\.webp/, "the square art made for the vertical screen (VPN28)");
     assert.equal(call.text, "", "no stray text (such as \"null\") in the call");
     assert.deepEqual([call.shape, call.tone, call.amb], ["square", "light", false], "no blurred copy of the white art behind");
-    assert(call.square && call.wide && call.logo > 0 && call.headerHeight < 200, `the logo and compact header leave room for the full-width square ${JSON.stringify(call)}`);
+    assert(call.square && call.wide && call.logo > 0, `the full-width square and the logo ${JSON.stringify(call)}`);
+    assert(call.centered, `the art sits in the vertical middle like the other chapters ${JSON.stringify(call)}`);
+    assert(call.logoGap >= 0 && call.logoGap <= 40, `the logo sits right above the art, not high up in the empty space ${JSON.stringify(call)}`);
     await page.evaluate(() => window.titleRun);
   }, { ...TALL, pageEntry: entry });
 
@@ -2503,5 +2553,109 @@ await suite("look_vertical", async (check) => {
     const spots = await page.evaluate(() => [...document.querySelectorAll(".vt-pin")].map((n) => n.dataset.spot));
     assert(spots.includes("ch5_to_tokyo"), `the trip to Tokyo is a pin: ${spots}`);
     await assertPadHome(page, "chapter 5 map");
+  }, { ...TALL, pageEntry: entry });
+
+  await check("standing-portrait-is-speaker-only-and-centered", async (page) => {
+    // 縦の会話では、今話している人の立ち絵だけを中央に出す（2026-11-29 オーナー「話者だけ出して」「センタリングを」）。
+    // 大きさは 1.18 倍基準＋spriteScale のずれの約6割。はじめ・地の文では本編と同じく直前の相手を残す。
+    const { play, waitCast, advance, measure } = (() => {
+      const play = (lines, tag) => page.evaluate(async ({ lines, tag }) => {
+        const core = await import("./js/core/state.js");
+        const { DB } = await import("./js/core/data.js");
+        const { markIntroSeen } = await import("./js/vn/intro.js");
+        const { play } = await import("./js/vn/engine.js");
+        window.__vtScaleAbort?.abort();
+        if (!core.state) core.newGame();
+        for (const id of Object.keys(DB.characters)) markIntroSeen(id);
+        core.config.textSpeed = 4; core.config.portraitStyle = "new"; core.config.reduceShake = true;
+        window.__vtScaleAbort = new AbortController();
+        void play({
+          dialogue_id: `__vt_scale_${tag}`,
+          metadata: { bg: "bg_tonari_inside" },
+          lines,
+        }, { signal: window.__vtScaleAbort.signal });
+      }, { lines, tag });
+      const waitCast = async (tag, n, id) => {
+        await page.waitForFunction((t) => document.querySelector(".vt-text")?.textContent === t, tag, { timeout: 20000 });
+        await page.waitForFunction(({ n, id }) => {
+          const actors = [...document.querySelectorAll(".vt-actors img.vt-actor:not(.leave)")];
+          if (actors.length !== n) return false;
+          if (id && actors[0]?.dataset.id !== id) return false;
+          return actors.every((im) => im.complete && im.naturalWidth && !im.classList.contains("enter")
+            && Number(getComputedStyle(im).opacity) > 0.98);
+        }, { n, id }, { timeout: 20000 });
+        await page.waitForTimeout(550);
+      };
+      const advance = () => page.evaluate(() => {
+        const box = document.querySelector("#vn.active .vn-box");
+        if (!box) return;
+        const init = { bubbles: true, cancelable: true, view: window };
+        box.dispatchEvent(new PointerEvent("pointerup", { ...init, pointerId: 1, pointerType: "touch", isPrimary: true }));
+      });
+      const measure = (id) => page.evaluate(async (id) => {
+        const img = document.querySelector(`.vt-actors img.vt-actor[data-id="${id}"]:not(.leave)`);
+        const host = document.querySelector(".vt-actors");
+        const ids = [...document.querySelectorAll(".vt-actors img.vt-actor:not(.leave)")].map((n) => n.dataset.id);
+        if (!img || !host) return { ids };
+        const { portraitInfo } = await import("./js/core/data.js");
+        const { bodyAxis } = await import("./js/looks/vertical/body-axis.js");
+        const info = portraitInfo(id, "normal") || {};
+        const c = { h: info.h || 0.9, b: info.b ?? 0.05, scale: info.scale || 1, ax: info.ax ?? 0.5 };
+        const h = host.clientWidth ? host.clientHeight : 0;
+        const body = h * 1.18, feet = h * 1.38;
+        const compressed = 1 + (c.scale - 1) * 0.6;
+        const expectedH = body * compressed / c.h;
+        const expectedTop = (feet - body * compressed) - (1 - c.b - c.h) * expectedH;
+        const ax = bodyAxis(img, c.ax);
+        const imgW = parseFloat(img.style.height) * (img.naturalWidth / img.naturalHeight || 896 / 1200);
+        const bodyX = parseFloat(img.style.left) + imgW * ax;
+        return {
+          ids,
+          height: parseFloat(img.style.height), top: parseFloat(img.style.top), left: parseFloat(img.style.left),
+          expectedH, expectedTop, ax, bodyX, hostW: host.clientWidth, offCenter: bodyX - host.clientWidth / 2,
+          active: img.classList.contains("active"), hush: img.classList.contains("hush"),
+        };
+      }, id);
+      return { play, waitCast, advance, measure };
+    })();
+
+    await play([
+      { speaker: "sheikh", face: "normal", text: "sheikh-turn", portrait: "mashiro", portrait_face: "normal" },
+      { speaker: "mashiro", face: "normal", text: "mashiro-turn" },
+    ], "pair-turns");
+    await waitCast("sheikh-turn", 1, "sheikh");
+    const sheikh = await measure("sheikh");
+    assert.deepEqual(sheikh.ids, ["sheikh"], `sheikh's turn should show only sheikh ${JSON.stringify(sheikh)}`);
+    assert.ok(sheikh.active && !sheikh.hush, `sheikh should be the live speaker ${JSON.stringify(sheikh)}`);
+    assert.ok(Math.abs(sheikh.height - sheikh.expectedH) <= 0.5, `sheikh: height is not 60% compression ${JSON.stringify(sheikh)}`);
+    assert.ok(Math.abs(sheikh.top - sheikh.expectedTop) <= 0.5, `sheikh: top is not 60% compression ${JSON.stringify(sheikh)}`);
+    assert.ok(Math.abs(sheikh.offCenter) <= 8, `sheikh: body axis is off center by ${sheikh.offCenter}px ${JSON.stringify(sheikh)}`);
+
+    await advance();
+    await waitCast("mashiro-turn", 1, "mashiro");
+    const mashiro = await measure("mashiro");
+    assert.deepEqual(mashiro.ids, ["mashiro"], `mashiro's turn should show only mashiro ${JSON.stringify(mashiro)}`);
+    assert.ok(mashiro.active && !mashiro.hush, `mashiro should be the live speaker ${JSON.stringify(mashiro)}`);
+    assert.ok(Math.abs(mashiro.height - mashiro.expectedH) <= 0.5, `mashiro: height is not 60% compression ${JSON.stringify(mashiro)}`);
+    assert.ok(Math.abs(mashiro.offCenter) <= 8, `mashiro: body axis is off center by ${mashiro.offCenter}px ${JSON.stringify(mashiro)}`);
+
+    await play([
+      { speaker: "minto", face: "normal", text: "minto-line" },
+      { speaker: "hajime", face: "normal", text: "hajime-line" },
+    ], "hajime-keeps");
+    await waitCast("minto-line", 1, "minto");
+    const minto = await measure("minto");
+    assert.deepEqual(minto.ids, ["minto"], `minto's turn should show only minto ${JSON.stringify(minto)}`);
+    assert.ok(minto.active && !minto.hush, `minto should be the live speaker ${JSON.stringify(minto)}`);
+    assert.ok(Math.abs(minto.height - minto.expectedH) <= 0.5, `minto: height is not 60% compression ${JSON.stringify(minto)}`);
+    assert.ok(Math.abs(minto.offCenter) <= 8, `minto: body axis is off center by ${minto.offCenter}px ${JSON.stringify(minto)}`);
+
+    await advance();
+    await waitCast("hajime-line", 1, "minto");
+    const kept = await measure("minto");
+    assert.deepEqual(kept.ids, ["minto"], `hajime's line should keep the last non-hajime speaker ${JSON.stringify(kept)}`);
+    assert.ok(kept.hush && !kept.active, `kept minto should be hushed while hajime speaks ${JSON.stringify(kept)}`);
+    assert.ok(Math.abs(kept.height - minto.height) <= 0.5 && Math.abs(kept.top - minto.top) <= 0.5, `kept minto should not change size ${JSON.stringify({ minto, kept })}`);
+    assert.ok(Math.abs(kept.offCenter) <= 8, `kept minto: body axis is off center by ${kept.offCenter}px ${JSON.stringify(kept)}`);
   }, { ...TALL, pageEntry: entry });
 }, { acknowledgeGrowth: false }); // 盤を自分で操作する（成長のお知らせを自動で閉じる仕組みは、開いた盤をすぐ閉じてしまう）

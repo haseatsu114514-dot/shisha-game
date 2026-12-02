@@ -100,7 +100,8 @@ export async function boot() {
     primeLoadingArt(bootComic, [...($("#boot")?.querySelectorAll(".boot-comic img") || [])]);
   }
   const bootComic = comicLoadingRequired()
-    ? { ...gameLoadingOptions(peekSave()), fixed: true, onProceed: unlockAudio }
+    // 読み込み中に触れたら、その時に音を解禁する（準備完了の音を鳴らせるように。触れなければ「進む」のタップで解禁）
+    ? { ...gameLoadingOptions(peekSave()), fixed: true, onProceed: unlockAudio, onGesture: unlockAudio }
     : { context: "boot", chapter: 1 };
   let titleArt, titleArtPromise;
   await withLoading(async ({ report }) => {

@@ -1,6 +1,6 @@
 // 背景はドット絵が既定。立ち絵の配置と、ドット版が無い素材のフォールバックも検証する。
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import * as dot from '../js/core/dot-art.js';
 import * as data from '../js/core/data.js';
 import { CONFIG_KEY, loadConfig, saveConfig } from '../js/core/state.js';
@@ -122,6 +122,57 @@ test('every listed dot asset exists', () => {
   for (const [id, faces] of Object.entries(dot.DOT_PORTRAITS)) for (const face of faces) {
     const p = dot.applyDotPortrait(all, resolved(id, face));
     assert.ok(existsSync(new URL(`img/${p.rel}`, root)), p.rel);
+  }
+});
+
+// 路地裏シネマ（#4484・BGU11）: ドット絵の客席はスクリーンを切り抜いた絵で、上映中の場面をスクリーンへ重ねて流す
+const art = await import('../js/core/scene-art.js');
+test('dot cinema shows the film scenes on the cut-out screen', () => {
+  assert.equal(art.cinemaFilm('img/backgrounds/dot/bg_rojiura_cinema.webp'), 'shark');
+  assert.equal(art.cinemaFilm('img/backgrounds/dot/bg_rojiura_cinema_space.webp'), 'space');
+  assert.equal(art.cinemaFilm('img/backgrounds/dot/bg_rojiura_cinema_detective.webp?v=2'), 'detective');
+  assert.equal(art.cinemaFilm('img/backgrounds/bg_rojiura_cinema_space.webp'), null, 'the painted art already shows the film');
+  assert.equal(art.cinemaFilm('img/backgrounds/dot/bg_rojiura_cinema_unknown.webp'), null);
+  assert.equal(art.cinemaFilm('img/backgrounds/dot/bg_tonari_inside_day.webp'), null);
+  for (const name of ['bg_rojiura_cinema', 'bg_rojiura_cinema_space', 'bg_rojiura_cinema_monster', 'bg_rojiura_cinema_detective']) {
+    assert.ok(dot.DOT_BACKGROUNDS.has(`${name}.png`), name);
+  }
+  data.useManifest({ backgrounds: [], webp: [], sceneProps: [] });
+  const urls = art.sceneArtUrls('img/backgrounds/dot/bg_rojiura_cinema_monster.webp');
+  const auto = art.CINEMA_FILMS.monster.slice(0, 3);
+  assert.deepEqual(urls.filter(url => /cinema\/screens\//.test(url)).map(url => url.split('/').pop()), auto.map(id => `${id}.webp`),
+    'the representative scenes are preloaded with the room');
+  for (const id of art.CINEMA_SCENES) assert.ok(existsSync(new URL(`img/cinema/screens/${id}.webp`, root)), id);
+  assert.equal(new Set(art.CINEMA_SCENES).size, art.CINEMA_SCENES.length, 'scene ids are unique');
+  const { x, y, width, height } = art.CINEMA_SCREEN;
+  assert.ok(x >= 0 && y >= 0 && x + width <= 1280 && y + height <= 720, 'the screen sits inside the 1280×720 room');
+});
+
+// 縦画面の切り抜き位置（#4484・BGU15）: 決めた絵だけ横位置を返し、ほかは中央（null）
+test('vertical crop position is set per redrawn background', () => {
+  assert.equal(dot.dotVerticalFocus('img/backgrounds/dot/bg_ageha_shop.webp'), 36);
+  assert.equal(dot.dotVerticalFocus('http://x/remake/img/backgrounds/dot/bg_ageha_shop.webp?v=3'), 36);
+  assert.equal(dot.dotVerticalFocus('img/backgrounds/bg_ageha_shop.webp'), null, 'the painted art keeps the centre');
+  assert.equal(dot.dotVerticalFocus('img/backgrounds/dot/bg_street_day.webp'), null);
+  for (const [name, x] of Object.entries(dot.DOT_VERTICAL_FOCUS)) {
+    assert.ok(dot.DOT_BACKGROUNDS.has(name), name);
+    assert.ok(x >= 0 && x <= 100, `${name}: ${x}`);
+  }
+});
+
+// 映画館の紙芝居（#4484・BGU18）: 上映の台本は screen 行で、その作品の場面だけを3〜4枚映す
+test('each screening is a picture-story of its own film', () => {
+  const { dialogues } = JSON.parse(readFileSync(new URL('../data/dialogue/cinema.json', root), 'utf8'));
+  const screenings = dialogues.filter(d => d.metadata?.cinema_film);
+  assert.equal(screenings.length, 12);
+  for (const d of screenings) {
+    const film = art.CINEMA_FILMS[d.metadata.cinema_film];
+    assert.ok(film, d.dialogue_id);
+    const shown = d.lines.filter(l => l.type === 'screen');
+    assert.equal(d.lines[0].type, 'screen', `${d.dialogue_id}: the screen is set before the first line`);
+    for (const l of shown) assert.ok(l.scene === 'off' || film.includes(l.scene), `${d.dialogue_id}: ${l.scene} belongs to ${d.metadata.cinema_film}`);
+    const slides = shown.filter(l => l.scene !== 'off').length;
+    assert.ok(slides >= 3 && slides <= 4, `${d.dialogue_id}: ${slides} slides`);
   }
 });
 
