@@ -107,6 +107,8 @@ export function tonariMenu({ talks = [] } = {}) {
         el("b", { text: title }), el("small", { text: done ? `${desc} ── ${done}` : desc }),
       ]);
     };
+    const customerTitle = state.chapter === 1 && tsumugiKnown && tsumugiPresent && !DONE.customer
+      ? "つむぎのいる客席で一服" : "お客さんとして一服";
     const shiftNew = shiftStory ? "【新しい話（シフト後）】" : "";
     const shiftCard = opt(manager ? "店長として店に立つ" : "シフトに入る（バイト）", `${shiftNew}${shiftNote()}`, "baito", "tonari-baito");
     fillFloorForecast(shiftCard, shiftNew);
@@ -114,7 +116,7 @@ export function tonariMenu({ talks = [] } = {}) {
       el("h2.sub-title", { text: "tonari" }),
       el("p.sub-lead", { text: manager ? "店長として任されたtonari。出かける時は、人手に合わせてスミさんが店に立ってくれる。今日はどうする？" : state.slot === 0 ? "昼のtonari。窓際でスミさんが道具を整えている。今日はどうする？" : "夜のtonari。客席から常連の笑い声が聞こえる。今日はどうする？" }),
       el("div.sub-choices", [
-        opt("お客さんとして一服", `${customerStory ? "【新しい話】" : ""}${!tsumugiPresent ? "客席でゆっくり一服する"
+        opt(customerTitle, `${customerStory ? "【新しい話】" : ""}${!tsumugiPresent ? "客席でゆっくり一服する"
           : manager ? "客席でゆっくり。つむぎが接客をしている" : tsumugiKnown ? "客席でゆっくり。常連席にはつむぎがいる" : "客席でゆっくり。常連席にはいつもの子がいる"}`, "customer", "tonari-customer"),
         // #2213 B04: 「まかないで練習」はシフト上がりのメニューへ移した（独立の行動にしない）
         // #1650: 第2章の試煙会のあと、一度だけ。試供品の苺で熱を確かめ、スミさんに吸ってもらう

@@ -166,6 +166,12 @@ await suite("map-guests", async check => {
       await assertFits(page, '.pin-people');
       await page.locator('[data-test="pin-tonari"]').click();
       await assertGoFits(page);
+      assert.equal(await page.locator('[data-test="map-visit-hint"]').innerText(), "客席でつむぎに会える");
+      await page.locator('[data-test="map-go"]').click();
+      await page.evaluate(async () => { void (await import("./js/daily/tonari.js")).tonariMenu(); });
+      const customer = page.locator('[data-test="tonari-customer"]');
+      assert.equal(await customer.locator('b').innerText(), "つむぎのいる客席で一服");
+      await assertFits(page, '[data-test="tonari-customer"]');
     }, options);
   }
 });
