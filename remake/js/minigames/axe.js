@@ -126,8 +126,19 @@ function shortHiyori(text, phase, shot, called, context, actor) {
   return actor === "opponent" ? "私も投げるね" : "肩の力を抜いてね";
 }
 
+// 斧投げの CSS を読んでいる間も、同じ舞台への二度目の呼び出しには一度目と同じ約束を返す
+// （始まった後の startAxeThrow の active と同じ決まり。CSS を後から読む形にした 1bebe1b5 で、読み込み中だけ崩れていた）
+const starting = new WeakMap();
 export function runAxeThrow(options = {}) {
-  return withMinigameStyles("axe", options.signal, () => startAxeThrow(options));
+  const host = options.host === undefined ? document.getElementById("stage") || document.getElementById("axe-app") : options.host;
+  const known = host && typeof host === "object" ? starting.get(host) ?? active.get(host) : null;
+  if (known) return known;
+  const flow = withMinigameStyles("axe", options.signal, () => startAxeThrow(options));
+  if (!host || typeof host !== "object") return flow;
+  starting.set(host, flow);
+  const clear = () => { if (starting.get(host) === flow) starting.delete(host); };
+  flow.then(clear, clear);
+  return flow;
 }
 
 function startAxeThrow({ host = document.getElementById("stage") || document.getElementById("axe-app"),
