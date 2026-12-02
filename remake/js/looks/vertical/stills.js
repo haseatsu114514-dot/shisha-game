@@ -41,6 +41,11 @@ export const PORTRAIT_STILLS = new Set([
   "cg_bond_ayatori",
   "cg_bond_steve",
   "cg_bond_sheikh",
+  // 第4章の水着回・解散後の二人の時間（縦だけの絵・portrait_only。2026-12-02 オーナー t508u 採用、Issue #4481）。
+  // 凛想の濡れたタオルの絵（#4468）もここに無いと縦で出なかったので、一緒に足す。原画は asset_sources/beach-lover-stills-20261202/。
+  "cg_rio_lover_wet",
+  "cg_ch4_beach_lover_tsumugi", "cg_ch4_beach_lover_minto", "cg_ch4_beach_lover_rio", "cg_ch4_beach_lover_ageha",
+  "cg_ch4_beach_lover_mashiro", "cg_ch4_beach_lover_samechan", "cg_ch4_beach_lover_hiyori", "cg_ch4_beach_lover_noor",
 ]);
 
 /** 縦の絵の URL（無ければ null） */

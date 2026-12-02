@@ -164,7 +164,7 @@ test('vertical crop position is set per redrawn background', () => {
 test('each screening is a picture-story of its own film', () => {
   const { dialogues } = JSON.parse(readFileSync(new URL('../data/dialogue/cinema.json', root), 'utf8'));
   const screenings = dialogues.filter(d => d.metadata?.cinema_film);
-  assert.equal(screenings.length, 12);
+  assert.equal(screenings.length, 20); // 定番4本の12通り＋章ごとの新作8本（#4595）
   for (const d of screenings) {
     const film = art.CINEMA_FILMS[d.metadata.cinema_film];
     assert.ok(film, d.dialogue_id);

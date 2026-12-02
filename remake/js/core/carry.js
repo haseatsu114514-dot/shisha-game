@@ -369,6 +369,18 @@ export const FLAG_EXACT_RULES = [
   ["_ch5_tokyo_talks", "progression"],
   ["_cheat_go", "progression"],
   ["_cinema_visit", "progression"],
+  ["_cinema_seen_ch2_shark", "progression"],
+  ["_cinema_seen_ch2_kungfu", "progression"],
+  ["_cinema_seen_ch2_mascot", "progression"],
+  ["_cinema_seen_ch2_space", "progression"],
+  ["_cinema_seen_ch2_monster", "progression"],
+  ["_cinema_seen_ch2_detective", "progression"],
+  ["_cinema_seen_ch4_shark", "progression"],
+  ["_cinema_seen_ch4_zombie", "progression"],
+  ["_cinema_seen_ch4_shisha", "progression"],
+  ["_cinema_seen_ch5_shark", "progression"],
+  ["_cinema_seen_ch5_monster", "progression"],
+  ["_cinema_seen_ch5_champ", "progression"],
   ["_city_guest_day", "progression"],
   ["_coal_cube_learned", "unlock"], // キューブ炭の授業（M-W1）
   ["_coal_four_unlocked", "unlock"], // 炭の4点置き（M-W2）
@@ -685,6 +697,8 @@ export const FLAG_EXACT_RULES = [
   ["_sumi_rig_received_day", "progression"],
   // 凛想が味の不調に気づいた回（第2章）を読んだか。第3・4章の出発前の凛想の会話が分岐に使う（data/dialogue/ch3_ch4_home.json）
   ["_talk_seen_ch2_rio_taste", "person"],
+  // なるの看板の電球の回（第2章）を読んだか。休業の夜の消えた看板と、第4章の到着で再開後の看板を一言返す分岐に使う（STK81・STK85）
+  ["_talk_seen_ch2_naru_sign_light", "person"],
   // #3097 PR-I: サメちゃんの第2章の会話（daily/samechan.js）と、鉄仮面さんのシフト上がり（daily/tonari.js）。後日の LIME の条件に使う
   ["_talk_seen_ch2_samechan_resting_shark", "person"],
   ["_talk_seen_ch2_shift_talk_salaryman", "person"],
@@ -813,6 +827,8 @@ export const FLAG_FAMILY_RULES = [
   ["_cafe_recall_*", "progression"],
   ["_city_guest_count_*", "progression"], // 繰り返しの来店の巡回の位置（daily/city-guests.js・RVE07）
   ["_city_guest_seen_*", "progression"],
+  ["_cinema_seen_*", "progression"], // 路地裏シネマで観た作品（core/cinema-discovery.js）。周回では最初から観直す
+  ["_cinema_count_*", "progression"], // 作品ごとに次に流す上映の位置（core/cinema-discovery.js の countFlag）
   ["_petit_seen_*", "progression"], // プチ修羅場の読んだ場面（core/petit-shuraba.js の petitSeenFlag）
   ["_roam_seen_*", "person"],
   ["_trpg_topic_*", "person"], // 部活の話は周回ごとに対面し直す
