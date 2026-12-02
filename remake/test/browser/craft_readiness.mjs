@@ -144,6 +144,30 @@ await suite("craft-readiness", async check => {
     } finally { release(); }
   });
 
+  await check("ready-waits-for-workbench-behind-scene-curtain", async page => {
+    await init(page);
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    await page.route(/[?]bench-slow-background=1$/, async route => { await held; await route.continue(); });
+    try {
+      const connectedWhileHeld = await page.evaluate(async () => {
+        const { setBg } = await import("./js/core/ui.js");
+        const home = T.data.bgUrl("bg_home");
+        await setBg(home, { instant: true });
+        const previous = new URL(home, document.baseURI);
+        previous.searchParams.set("bench-slow-background", "1");
+        void setBg(previous.href);
+        const bench = T.session.openBench(T.session.newSession("drill"));
+        window.connectedWhenReady = bench.ready.then(() => bench.root.isConnected);
+        await bench.ready.assetsReady;
+        return bench.root.isConnected;
+      });
+      assert.equal(connectedWhileHeld, false);
+    } finally { release(); }
+    assert.equal(await page.evaluate(() => connectedWhenReady), true, "作業台を表示する前に工程の開始を許可した");
+    assert.equal(await page.locator(".bench").evaluate(node => node.inert), false);
+  });
+
   await check("mixed-shapes-keyboard-and-automatic-removal", async page => {
     await init(page);
     // This fixture exercises unlocked mixed coals, independently of the lesson-gate tests.

@@ -210,22 +210,30 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
     sequence: steps.map(([id]) => id), prefetchSteps: new Set() };
   const b = bench;
   let mounted = root.isConnected;
-  const observer = new MutationObserver(() => {
-    // 場面の幕が開くまで showScreen が挿入を遅らせることがある。
-    mounted ||= root.isConnected;
-    if (root.classList.contains("done") || (mounted && !root.isConnected)) b.dispose();
+  let finishMount = () => {};
+  const mountReady = mounted ? Promise.resolve() : new Promise(resolve => { finishMount = resolve; });
+  const observer = new MutationObserver(records => {
+    // 幕で一時的に空になる。挿入前は別の画面が確定したときだけ破棄する。
+    const connected = root.isConnected;
+    if (!mounted && connected) {
+      mounted = true;
+      finishMount();
+    }
+    const screenChanged = records.some(record => record.target === layers.screen && record.attributeName === "data-screen");
+    if (root.classList.contains("done") || (!connected && (mounted || screenChanged))) b.dispose();
   });
   b.dispose = () => {
     if (b.disposed) return;
     b.disposed = true;
     observer.disconnect();
+    finishMount();
     thermal.dispose();
     worker.dispose();
     b.rankCue?.stop();
     b.rankHud?.dispose();
     b.rivals?.dispose();
   };
-  observer.observe(layers.screen, { childList: true });
+  observer.observe(layers.screen, { childList: true, attributes: true, attributeFilter: ["data-screen"] });
   observer.observe(root, { attributes: true, attributeFilter: ["class"] });
   // 再開時には工程表を省略する呼び出しもある。その場合は保存済みの配点と盤を引き継ぐ。
   if (bench.sequence.length) {
@@ -267,8 +275,7 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
   // 背景の演出が終わるまで操作は止める。本編の読み込み表示は素材の待機だけで決める。
   const gate = prepareBenchEntry(cs.preview ? Promise.all([background, assets]) : assets,
     cs.chapter, preparationSteps, { preview: !!cs.preview });
-  bench.ready = waitForBenchAssets(bench, Promise.all([background, gate]), assets, false);
-  void b.ready.then(() => { if (!root.isConnected) b.dispose(); }, () => { if (!root.isConnected) b.dispose(); });
+  bench.ready = waitForBenchAssets(bench, Promise.all([background, gate, mountReady]), assets, false);
   // 水入れから直接始めるレッスンでは、入場が水入れの準備も兼ねる。
   if (entryStep === "water") void b.ready.then(() => prefetchAfter(b, "water"), () => {});
   if (b.rankCue && b.rankGrade === "D" && b.sequence.length && !Object.keys(cs.arcade?.parts || {}).length) {
