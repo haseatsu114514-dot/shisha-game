@@ -227,6 +227,8 @@ await suite("samechan-confession", async check => {
         const sharkLime = K.romance.loverMessages().filter(m => m.sender === "samechan");
         s.lovers.push("mashiro"); s.loveLevel.mashiro = 1; s.lovePts.mashiro = 9;
         s.loverSince.mashiro = 18; s.limeRead.push("_lover_private_account_mashiro");
+        // ましろが通常の誘いを送れるように、初デートの節目（Lv1）を読了済みにする。
+        s.loverEventsSeen.push("lover_mashiro_lv1");
         const otherLime = K.romance.loverMessages().filter(m => m.sender === "mashiro");
         s.lovers = []; s.flags._friend_samechan = true;
         K.romance.onDialogueEnter("confession_samechan_accept", K.data.DB.dialogues.confession_samechan_accept);
