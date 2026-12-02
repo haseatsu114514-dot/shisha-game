@@ -14,7 +14,7 @@
 //     積み上がった評判が多いほど、客が増える（25ごとに一人。3人まで）。10からは、本編の人物（レア客）が遊びに来る。
 //   フィーバーは、切れるまで終了できない（VPM27）。
 //   アダムのダブルアップル（VPM28。ネタ）: アダムの注文を選んでシャッフルすると、ミックス案がすべてダブルアップルになる。出した後は、もとの並びへ戻る。
-//   ミックス案（VPM21）: はじめは4つ。心得の盤で6つまで開く（開くまでは鎖）。本編の規則の handSize を、店の差し替えで渡す。
+//   ミックス案（VPM21）: はじめは4つ。心得の盤で6つまで開く（未解放枠は鍵の札）。本編の規則の handSize を、店の差し替えで渡す。
 //   ケアの手（VPM24）: 「炭を替える」「炭を下ろす」を「温度調整」ひとつにした。「あとで」は無い。
 // 会計の客が出たら、チリーンと鳴らす（VPM13。音はこの一つだけ）。
 // 本編の進行・所持金・保存には触れない（試作として開いた時）。
@@ -99,12 +99,11 @@ const REP_KEY = "portrait-stage/floor-rep";     // 試作だけの保存先（�
 const REP_SAMPLE = 48;                          // 見本一覧に並べる時の、はじめの評判
 const ADAM_MIX = "apple";                        // アダムのダブルアップル（VPM28）: ダブルアップル単
 // ケアの手（VPM24）: 温度調整＝本編の「炭を替える」「炭を下ろす」を一つにしたもの。ほかの3つは本編の名前のまま
-const CARE = [{ id: "heat", label: "温度調整", icon: "heat" }, ...[["water", "glass"], ["teach", "ask"], ["chat", "talk"]].map(([id, icon]) => ({ id, label: VERBS.find((v) => v.id === id).label, icon }))];
+const CARE = [{ id: "heat", label: "温度調整" }, ...["water", "teach", "chat"].map((id) => ({ id, label: VERBS.find((v) => v.id === id).label }))];
 
 // 記号（24×24。本編 remake/js/daily/tonari-floor-art.js の GLYPHS と同じ形）
 const FL_ICONS = {
   tap: '<path d="M9.500 12.500V6a1.600 1.600 0 0 1 3.200 0v5"/><path d="M12.700 10.500a1.500 1.500 0 0 1 3 0v1"/><path d="M15.700 11.500a1.400 1.400 0 0 1 2.800 0V15a6 6 0 0 1-6 6h-.800a5 5 0 0 1-4.200-2.300L4.800 14.400a1.500 1.500 0 0 1 2.500-1.700l2.200 2.800"/><path d="M6.200 5.200a5 5 0 0 1 9.800 0"/>',
-  heat: '<path d="M10 4.500a2 2 0 0 1 4 0v8.700a4.200 4.200 0 1 1-4 0z"/><path d="M12 9.500v7"/><path d="M17 5h3M17 8.500h2"/>',
   guest: '<circle cx="12" cy="8" r="3.400"/><path d="M5 20c.600-4 3.400-6 7-6s6.400 2 7 6"/>',
   order: '<path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h3"/>',
   cook: '<path d="M5 11h14a7 7 0 0 1-14 0z"/><path d="M9 21h6M12 18v3"/><path d="M15 3l-3 8"/>',
@@ -296,7 +295,8 @@ export class FloorScene {
 
   /** 客の顔（ふだんと笑顔）・満足の顔・判定の印・メダルを先に読んでおく（替わる瞬間に、窓が空にならないように）。 */
   preload() {
-    const urls = [...Object.values(MOOD_ART), "verdict-best", "verdict-bad", ...Object.values(MEDAL)].map((name) => this.art(name));
+    const urls = [...Object.values(MOOD_ART), "verdict-best", "verdict-bad", ...Object.values(MEDAL),
+      "mix-locked", ...CARE.map(({ id }) => `care-${id}`)].map((name) => this.art(name));
     for (const guest of Object.values(this.s.guests)) {
       if (guest.charId) continue;
       for (const happy of [false, true]) { const m = this.guestImg(guest, happy).match(/src="([^"]+)"/); if (m) urls.push(m[1]); } // 実際に出す1枚だけ
@@ -758,9 +758,9 @@ export class FloorScene {
 
   /** 下の画面＝選んでいる卓の画面（VPM17）。上から、その卓の客と一言／ミックス案（2列×3段。VPM21）／いちばん下の段。
    *  ミックス案は、いつも同じ場所に並ぶ（ふだんは見るだけ。注文を聞いている間は、その客との合い方 ◎○× が付き、押して出す）。
-   *  まだ開いていない枠は、鎖（心得の盤で開く）。頼みを聞いている間は、同じ場所が4つの手に替わる（VPM24）。 */
+   *  まだ開いていない枠は鍵の札。頼みを聞いている間は、同じ場所が4つの手に替わる（VPM24）。 */
   syncDeck() {
-    const s = this.s, { deck, rows, busy, head } = this.refs, { icon, esc, REMAKE_IMG } = this.kit;
+    const s = this.s, { deck, rows, busy, head } = this.refs, { esc } = this.kit;
     const panel = this.mode === "panel" ? this.panel : null;
     const table = s.tables[(panel?.id ?? this.sel) - 1];
     const kind = !panel ? "info" : panel.kind === "care" ? "care" : "mix";
@@ -774,7 +774,7 @@ export class FloorScene {
       html = () => this.panelOptions().map(({ care, action }, i) => {
         const ok = !this.coach || this.coachExpects(action); // チュートリアル: 今の段でやる一つだけを押せる
         return `<button class="fl-opt" data-act="fl-pick" data-i="${i}" aria-label="${care.label}"${ok ? "" : " disabled"}${this.coach && ok ? ` data-coach="true"` : ""}>
-          <span class="fl-opt-icon">${icon(care.icon)}</span><span class="fl-opt-text"><b>${care.label}</b></span></button>`;
+          <span class="fl-opt-icon"><img src="${this.art(`care-${care.id}`)}" alt=""></span><span class="fl-opt-text"><b>${care.label}</b></span></button>`;
       }).join("");
     } else {
       const live = kind === "mix"; // 注文を聞いている間だけ、押して出せる
@@ -788,8 +788,8 @@ export class FloorScene {
           aria-label="${mix.full}、${WISH[mix.main].label}${mix.sub ? `・${WISH[mix.sub].label}` : ""}${mix.rating ? `、${table.id}卓に${RATE_MARK[mix.rating]}` : ""}"${live && !ok ? " disabled" : ""}${live && this.coach && ok ? ` data-coach="true"` : ""}>
           ${attrHtml(this.art, mix.id)}<span class="fl-opt-text"><b>${esc(mix.name)}</b>${mix.single ? "" : `<small>${mix.recipe.map(esc).join("・<wbr>")}</small>`}</span>
           ${mix.rating ? `<i class="fl-opt-rate" data-rating="${mix.rating}"><svg viewBox="0 0 24 24" aria-hidden="true">${RATE_SVG[mix.rating]}</svg></i>` : ""}</button>`;
-      }).join("") + Array.from({ length: HAND_MAX - list.length }, () => `<span class="fl-opt fl-opt-locked" role="img" aria-label="まだ開いていない、ミックス案の枠（心得の盤で開く）">
-          <i class="fl-chain"></i><i class="fl-chain"></i><img src="${REMAKE_IMG}ui/growth_board/wall_seal.webp" alt=""></span>`).join("");
+      }).join("") + Array.from({ length: HAND_MAX - list.length }, () => `<span class="fl-opt fl-opt-locked" role="img" aria-label="ミックス案の枠。未解放">
+          <img src="${this.art("mix-locked")}" alt=""></span>`).join("");
     }
     if (deck.dataset.key !== key) {
       deck.dataset.key = key;

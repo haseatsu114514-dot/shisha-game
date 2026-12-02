@@ -181,7 +181,7 @@
           { "speaker": "samechan", "face": "surprise", "text": "……それは言わぬ約束じゃ！" },
           { "speaker": "hajime", "face": "smile", "text": "練習したの、聞かせてください" },
           { "speaker": "samechan", "face": "normal", "text": "……うむ。ならば、コロちゃんは少し休んでおれ" },
-          { "speaker": "", "face": "", "text": "サメちゃんは右手からコロちゃんを外して、膝に座らせた。" },
+          { "speaker": "", "face": "", "text": "サメちゃんは右手を膝に下ろし、コロちゃんをそこに座らせた。" },
           { "speaker": "samechan", "face": "normal", "text": "……世界一、おめでとう。これは、わしの口から言うのじゃ" },
           { "speaker": "hajime", "face": "normal", "text": "ありがとうございます。……練習した甲斐、ありました？" },
           { "speaker": "samechan", "face": "surprise", "text": "……甲斐があったかは、お主が決めることじゃ" },
@@ -190,7 +190,7 @@
           { "speaker": "", "face": "", "text": "膝の上のコロちゃんは、こちらを向いたまま、口を閉じていた。" },
           { "speaker": "samechan", "face": "normal", "text": "次は、SHISHARKでも祝うのじゃ。お主の席、空けておく" },
           { "speaker": "hajime", "face": "smile", "text": "はい。必ず行きます" },
-          { "speaker": "", "face": "", "text": "グラスを置いたサメちゃんの手が、俺の手をきゅっと握った。今度は、自分の手で。" }
+          { "speaker": "", "face": "", "text": "グラスを置いたサメちゃんの左手が、俺の手をきゅっと握った。今度は、自分の手で。" }
         ],
         "met_hiyori": [
           { "type": "condition", "condition_type": "met", "char_id": "hiyori", "next_true": "check_hiyori", "next_false": "default" }
@@ -324,10 +324,10 @@
       "lines": [
         { "speaker": "", "face": "", "text": "サメちゃんは、カウンターの端で、コロちゃんにグラスを持たせようとしていた。" },
         { "speaker": "samechan", "face": "ventriloquism", "text": "勇者はじめよ、よくぞ戻った。世界の王の座、大儀であった", "voice": "korochan" },
-        { "speaker": "", "face": "", "text": "サメちゃんは右手からコロちゃんを外して、膝に座らせた。" },
+        { "speaker": "", "face": "", "text": "サメちゃんは右手を膝に下ろし、コロちゃんをそこに座らせた。" },
         { "speaker": "samechan", "face": "normal", "text": "……世界一、おめでとう。これは、わしの口から言うのじゃ" },
-        { "speaker": "", "face": "", "text": "サメちゃんの手が、俺の手をきゅっと握った。今度は、自分の手で。" },
-        { "speaker": "", "face": "", "text": "コロちゃんのいない手は、隠してくれるものが何もなかった。" }
+        { "speaker": "", "face": "", "text": "サメちゃんの左手が、俺の手をきゅっと握った。今度は、自分の手で。" },
+        { "speaker": "", "face": "", "text": "膝の上で、コロちゃんはじっと俺たちを見ていた。" }
       ]
     },
     {

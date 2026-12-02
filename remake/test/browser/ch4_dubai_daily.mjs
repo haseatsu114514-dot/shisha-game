@@ -28,23 +28,31 @@ async function go(page, pin) {
   await page.locator(dt(`pin-${pin}`)).click();
   await page.locator(dt("map-go")).click();
 }
-// 水着回（強制・SPC25）: 砂浜の札が出るのを待ち、picks の順に遊ぶ。遊べる回数（顔ぶれが少なければ全員）を返す。
-async function playBeach(page, picks) {
-  await page.locator(dt("ch4-beach")).waitFor({ timeout: 60000 });
-  const need = Number((await page.locator(dt("ch4-beach")).innerText()).match(/あと(\d)か所/)[1]);
-  assert.equal(need, picks.length, `beach picks ${picks}`);
-  for (const [i, id] of picks.entries()) {
-    if (i) await page.locator(dt("ch4-beach")).filter({ hasText: `あと${need - i}か所` }).waitFor({ timeout: 60000 });
-    await page.locator(dt(`ch4-beach-${id}`)).click();
+// 水着回（強制・SPC25）: みんなで一本の場面を読み、解散のあと「誰か誘う？」が出たら invite（恋人の id か null）を選ぶ。
+// invitees は「誰か誘う？」に並ぶはずの恋人（出ないなら空）。済ませた記録（{ cast, invited }）を返す。
+async function playBeach(page, { invitees = [], invite = null } = {}) {
+  const card = dt("ch4-beach-invite");
+  await page.waitForFunction(selector => !!window.__remake.state.flags._ch4_beach || !!document.querySelector(selector), card, { timeout: 60000 });
+  if (invitees.length) {
+    await page.locator(card).waitFor();
+    assert.match(await page.locator(card).innerText(), /誰か誘う？/);
+    const shown = await page.locator(`${card} [data-test^="ch4-beach-invite-"]`).evaluateAll(nodes => nodes.map(node => node.dataset.test));
+    assert.deepEqual(shown, [...invitees.map(id => `ch4-beach-invite-${id}`), "ch4-beach-invite-none"], "present lovers, one button each, and no");
+    await page.locator(dt(`ch4-beach-invite-${invite || "none"}`)).click();
   }
   await page.waitForFunction(() => !!window.__remake.state.flags._ch4_beach, null, { timeout: 60000 });
-  return need;
+  assert.equal(await page.locator(card).count(), 0);
+  const record = (await get(page)).flags._ch4_beach;
+  assert.equal(record.invited, invite);
+  return record;
 }
 async function loadSlot(page, slot = 0) {
   await page.reload();
   await page.locator(dt("title-load")).click();
   await arm(page);
   await page.locator(dt(`slot-${slot}`)).click();
+  // 読み込みが済むまで待つ（直後に state を読む検査がある。reload 直後は state が null）
+  await page.waitForFunction(() => !!window.__remake?.state);
 }
 
 /** 第3章クリアから第4章へ入り、準備3日と出発前の2場面を済ませた、出発の朝の保存。 */
@@ -685,8 +693,9 @@ await suite("ch4-dubai-daily", async check => {
     assert.equal((await get(page)).flags._ch4.read.ch4_rio_dubai_girlfriend, true);
     assert.match(await page.locator(dt("ch4-arrival")).innerText(), /もう一人着いたらしい/);
     await page.locator(dt("ch4-continue")).click();
-    // 到着の後は、必ず砂浜へ（水着回は強制イベント・SPC25）。凛想・ましろちゃん・なるの3人と遊ぶ。
-    await playBeach(page, ["rio", "mashiro", "naru"]);
+    // 到着の後は、必ず砂浜へ（水着回は強制イベント・SPC25）。凛想・ましろちゃん・なるみんなで遊び、解散のあと恋人の凛想を誘う。
+    assert.deepEqual((await playBeach(page, { invitees: ["rio"], invite: "rio" })).cast, ["rio", "mashiro", "naru"]);
+    assert((await backlog(page)).some(text => text.includes("さっきのデータの続き")), "Rio's moment for two after the group");
     // #3097: 到着した凛想（恋人版）と、視察で来たましろちゃん（友人版）とも、前夜祭の前に夕方を一度ずつ過ごせる。
     const eveCard = `${dt("ch4-eve")}[data-scene="ch4_wang_reception"]`;
     await page.locator(eveCard).waitFor({ timeout: 60000 });
@@ -739,7 +748,10 @@ await suite("ch4-dubai-daily", async check => {
       await page.locator(dt("ch4-continue")).click();
       await page.waitForFunction(n => Object.keys(window.__remake.state.flags._ch4.read).filter(id => /_dubai_(girlfriend|friend)$/.test(id)).length === n, i + 1);
     }
-    await playBeach(page, ["minto", "hiyori", "naru"]);
+    // 恋人が二人（栞さん・ひよりさん）: 誘えるのは一人だけ。ここでは誰も誘わない。
+    const beach = await playBeach(page, { invitees: ["minto", "hiyori"], invite: null });
+    assert.deepEqual(beach.cast, ["tsumugi", "minto", "mashiro", "hiyori", "naru"]);
+    assert(!(await backlog(page)).some(text => text.includes("……誘うの、遅い")), "declining skips the moment for two");
     const state = await get(page);
     assert.equal(state.flags._ch4_lovers_inner, true, "the inner voice is read once before the beach");
     assert.equal(state.flags._petit_seen_dubai, true, "the six o'clock clash counts as a petit shuraba");
@@ -781,8 +793,8 @@ await suite("ch4-dubai-daily", async check => {
     const evening = dt("ch4-arrival-evening-samechan");
     assert.equal(await page.locator(evening).count(), 0, "The arrival comes first");
     await page.locator(dt("ch4-continue")).click();
-    // 到着の後は、必ず砂浜へ（強制・SPC25）。サメちゃんとなるの2人だけなので、2か所で終わる。
-    assert.equal(await playBeach(page, ["samechan", "naru"]), 2);
+    // 到着の後は、必ず砂浜へ（強制・SPC25）。サメちゃんとなるで遊び、解散のあと恋人のサメちゃんを誘う。
+    assert.deepEqual((await playBeach(page, { invitees: ["samechan"], invite: "samechan" })).cast, ["samechan", "naru"]);
     assert.equal(await page.locator(evening).count(), 0, "The beach comes before the evening");
     const eveCard = `${dt("ch4-eve")}[data-scene="ch4_wang_reception"]`;
     await page.locator(eveCard).waitFor({ timeout: 60000 });
@@ -808,7 +820,7 @@ await suite("ch4-dubai-daily", async check => {
     await page.waitForFunction(() => !!window.__remake.state.flags._ch4_evening, null, { timeout: 60000 });
     state = await get(page);
     assert.deepEqual(state.flags._ch4_evening, { kind: "date", participants: ["samechan"] });
-    assert.deepEqual(state.flags._ch4_beach, { picks: ["samechan", "naru"] }, "The forced beach was recorded");
+    assert.deepEqual(state.flags._ch4_beach, { cast: ["samechan", "naru"], invited: "samechan" }, "The forced beach was recorded");
   });
   // 水着回（SPC18・Issue #3657）: 前夜祭の日の夕方、到着した人たちと砂浜へ。砂浜にいる人から3人まで選んで遊ぶ。
   // 恋人でも友人でも同じ台本。最後まで読んだ時だけ遊んだ相手を確定し、好感度・お金は動かさない。一度だけ。
@@ -834,30 +846,24 @@ await suite("ch4-dubai-daily", async check => {
       await page.locator(dt("ch4-continue")).click();
     }
     const eveCard = `${dt("ch4-eve")}[data-scene="ch4_wang_reception"]`;
-    // 水着回は強制イベント（SPC25）。到着を読み終えると、ボタンを押さずに砂浜へ進む。
-    await page.locator(dt("ch4-beach")).waitFor({ timeout: 60000 });
+    // 水着回は強制イベント（SPC25）。到着を読み終えると、ボタンを押さずに砂浜へ。来た人みんなで一本の場面（「〜と遊ぶ」の札は無い）。
+    const before = await get(page);
+    await page.locator(dt("ch4-beach-invite")).waitFor({ timeout: 60000 });
     assert.equal(await page.locator(eveCard).count(), 0, "The beach comes before the eve card");
     assert((await backlog(page)).some(line => line.includes("それは考えてなかった")), "Steve's arrival was read");
-    const before = await get(page);
-    assert.match(await page.locator(dt("ch4-beach")).innerText(), /あと3か所、遊べる/);
-    for (const id of ["tsumugi", "rio", "mashiro", "naru", "steve"]) assert.equal(await page.locator(dt(`ch4-beach-${id}`)).count(), 1, id);
-    for (const id of ["minto", "ageha", "samechan", "hiyori", "noor", "adam", "volk"]) assert.equal(await page.locator(dt(`ch4-beach-${id}`)).count(), 0, `${id} is not there`);
-    await page.locator(dt("ch4-beach-rio")).click();
-    await page.locator(dt("ch4-beach")).filter({ hasText: "あと2か所" }).waitFor({ timeout: 60000 });
-    assert.equal(await page.locator(dt("ch4-beach-rio")).count(), 0, "Each person once");
     assert.equal((await get(page)).flags._ch4_beach, undefined, "Nothing is committed until the end");
-    await page.locator(dt("ch4-beach-tsumugi")).click();
-    await page.locator(dt("ch4-beach")).filter({ hasText: "あと1か所" }).waitFor({ timeout: 60000 });
-    await page.locator(dt("ch4-beach-steve")).click();
+    for (const id of ["tsumugi", "mashiro", "naru", "steve"]) assert.equal(await page.locator(dt(`ch4-beach-invite-${id}`)).count(), 0, `${id} is not a lover`);
+    const record = await playBeach(page, { invitees: ["rio"], invite: "rio" });
     await page.locator(eveCard).waitFor({ timeout: 60000 });
     const state = await get(page);
-    assert.deepEqual(state.flags._ch4_beach, { picks: ["rio", "tsumugi", "steve"] });
+    assert.deepEqual(record, { cast: ["tsumugi", "rio", "mashiro", "naru", "steve"], invited: "rio" });
     assert.deepEqual([state.money, state.affinity, state.stats, state.day, state.flags._ch4.part],
       [before.money, before.affinity, before.stats, before.day, "eve"], "The beach pays nothing and keeps the day");
     assert.equal(await page.locator(dt("ch4-go-beach")).count(), 0, "The beach is once");
     const lines = await backlog(page);
-    for (const text of ["十二月なのに", "使用感のテスト", "体が足りないので", "これも二口目の色だ", "前夜祭の時間だ"])
+    for (const text of ["十二月なのに", "使用感のテスト", "葉っぱの耳の", "雲ごしの夕日も、悪くない", "ひとまず解散だ", "さっきのデータの続き", "前夜祭の時間だ"])
       assert(lines.some(line => line.includes(text)), text);
+    for (const text of ["……誘うの、遅い", "ヌールさんが", "温度計を", "首まで砂に"]) assert(!lines.some(line => line.includes(text)), `absent: ${text}`);
   });
 });
 

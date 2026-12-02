@@ -45,8 +45,9 @@ import { CH4_MORNING_FILES, CH4_MORNING_FLAG, chapterFourMorningDue, chapterFour
 import { CH4_LOVERS_FILES, CH4_LOVERS_FLAG, CH4_LOVERS_PETIT, CH4_LOVERS_SCENE, chapterFourLoversDue, chapterFourLoversScript } from "./ch4-lovers.js";
 import { markPetit } from "../core/petit-shuraba.js";
 import { strainSuspect } from "../core/lover-strain.js";
-import { CH4_BEACH_SCENES, CH4_BEACH_SCENE_FILES, CH4_BEACH_BG, chapterFourBeachCast, chapterFourBeachDue,
-  chapterFourBeachCostume, chapterFourBeachLoverScene, chapterFourBeachPickCount, commitChapterFourBeach } from "./ch4-beach.js";
+import { CH4_BEACH_SCENES, CH4_BEACH_SCENE_FILES, CH4_BEACH_BG, CH4_BEACH_GROUP_SCENE, chapterFourBeachCast, chapterFourBeachDue,
+  chapterFourBeachCostume, chapterFourBeachGroupCostume, chapterFourBeachInvitees, chapterFourBeachLoverScene, chapterFourBeachScript,
+  commitChapterFourBeach } from "./ch4-beach.js";
 import { CH4_EVENING_DIALOGUE_FILES, CH4_EVENING_BG, selectChapterFourEvening, chapterFourEveningPartner,
   chapterFourEveningRecord } from "./ch4-story-wiring.js";
 import { CH4_CAMEL_SCENE_FILES, camelSceneBg, visitCamelRace } from "./ch4-camel-race.js";
@@ -154,7 +155,7 @@ async function readScene(owner, id, portraitCostume) {
     if (!current(owner)) return false;
     showScreen("homecoming", null); // 帰国済みの表示。読了するまで保存の段は進めない。
   }
-  await setBg(bgUrl(CH4_SCENE_BG[id] || camelSceneBg(id) || (CH4_BEACH_SCENE_FILES.ch4_beach.includes(id) ? CH4_BEACH_BG : null)
+  await setBg(bgUrl(CH4_SCENE_BG[id] || camelSceneBg(id) || (id === CH4_BEACH_GROUP_SCENE || CH4_BEACH_SCENE_FILES.ch4_beach.includes(id) ? CH4_BEACH_BG : null)
     || CH4_EVENING_BG));
   if (!current(owner)) return false;
   playBgm(CH4_SCENE_BGM[id] || CH4_DEFAULT_BGM);
@@ -505,41 +506,51 @@ async function renderEve(owner) {
 }
 
 /**
- * 水着回（SPC18・Issue #3657）。導入を読み、砂浜にいる人から遊ぶ相手を選んで一人ずつ読み、締めを読む。
- * 最後まで読んだ時だけ遊んだ相手を確定・保存する。途中でやめた・LOADした時は何も残さず、導入からやり直す（強制・SPC25）。
- * 恋人かどうかでセリフは変えない（台本は一人一本）。好感度・能力・お金・日付は動かさない。
+ * 水着回（SPC18・Issue #3657）。2026-12-02 オーナー（t499u・t500u・t501u）: いるメンバーみんなで行く一本の場面。
+ * 導入から解散までを、来た人の追加セリフだけ足した一本の台本（chapterFourBeachScript）で読む（いる人は全員水着、ヌールは仕事服）。
+ * 解散のあと、来ている恋人がいれば「誰か誘う？」で一人だけ選んで二人の時間を読む（誘わないこともできる。恋人がいなければ出さない）。締めを読む。
+ * 締めまで読んだ時だけ確定・保存する。途中でやめた・LOADした時は何も残さず、導入からやり直す（強制・SPC25）。好感度・能力・お金・日付は動かさない。
  */
 async function renderBeach(owner) {
   if (!chapterFourBeachDue(state)) return renderStage(owner);
-  if (!await readScene(owner, CH4_BEACH_SCENES.open)) return;
-  owner.beach = { picks: [] };
-  await renderBeachHub(owner);
+  const cast = chapterFourBeachCast(state);
+  DB.dialogues[CH4_BEACH_GROUP_SCENE] = chapterFourBeachScript(cast, DB.dialogues);
+  if (!await readScene(owner, CH4_BEACH_GROUP_SCENE, chapterFourBeachGroupCostume(cast))) return;
+  const invitees = chapterFourBeachInvitees(state, cast);
+  if (!invitees.length) { await finishBeach(owner, null); return; }
+  await renderBeachInvite(owner, invitees);
 }
 
-async function renderBeachHub(owner) {
-  const run = owner.beach;
-  if (!run || !current(owner) || !chapterFourBeachDue(state)) { owner.beach = null; return renderStage(owner); }
-  const cast = chapterFourBeachCast(state);
-  const need = chapterFourBeachPickCount(state);
-  const name = id => id === "mashiro" ? "ましろちゃん"
-    : displayName(id, state, { context: (state.lovers || []).includes(id) ? "private" : undefined });
+/** 解散のあと「誰か誘う？」。来ている恋人から一人だけ。誘わずに宿へ戻ることもできる。
+ * 4人までは全員を並べ、5人以上なら3人ずつページをめくる（t503u）。ページを動かしても確定・保存はしない。 */
+async function renderBeachInvite(owner, invitees, page = 0) {
+  if (!current(owner) || !chapterFourBeachDue(state)) return renderStage(owner);
+  const name = id => id === "mashiro" ? "ましろちゃん" : displayName(id, state, { context: "private" });
   await enterScene(bgUrl(CH4_BEACH_BG));
   if (!current(owner)) return;
-  card(owner, "beach", `DAY ${chapterFourEveDay(state)}・前夜祭の日`,
-    `宿の裏の砂浜。あと${need - run.picks.length}か所、遊べる。`,
-    cast.filter(id => !run.picks.includes(id)).map(id => button(owner, `${name(id)}と遊ぶ`, `beach-${id}`, async () => {
-      const scene = CH4_BEACH_SCENES.people[id];
-      if (!await readScene(owner, scene, chapterFourBeachCostume(id, scene))) return;
-      // 恋人だけの続き（Issue #4468 X1）。元の会話を読み終えた後に、その人が恋人の時だけ
-      const loverScene = chapterFourBeachLoverScene(state, id);
-      if (loverScene && DB.dialogues[loverScene] && !await readScene(owner, loverScene, chapterFourBeachCostume(id, loverScene))) return;
-      run.picks.push(id);
-      if (run.picks.length < need) { await renderBeachHub(owner); return; }
-      if (!await readScene(owner, CH4_BEACH_SCENES.close)) return;
-      if (commitChapterFourBeach(state, run.picks)) save();
-      owner.beach = null;
-      await renderStage(owner);
-    })), "誰と遊んでも、好感度や明日の大会には影響しません。", CH4_BEACH_SCENES.open);
+  const paged = invitees.length >= 5;
+  const size = 3;
+  const start = paged ? page * size : 0;
+  const shown = paged ? invitees.slice(start, start + size) : invitees;
+  const actions = [
+    ...shown.map(id => button(owner, `${name(id)}を誘う`, `beach-invite-${id}`, async () => {
+      const scene = chapterFourBeachLoverScene(state, id);
+      if (scene && DB.dialogues[scene] && !await readScene(owner, scene, chapterFourBeachCostume(id, scene))) return;
+      await finishBeach(owner, id);
+    }, invitees.length === 1)),
+  ];
+  if (paged && page > 0) actions.push(button(owner, "前の人を見る", "beach-invite-prev", () => renderBeachInvite(owner, invitees, page - 1)));
+  if (paged && start + size < invitees.length) actions.push(button(owner, "ほかの人を見る", "beach-invite-more", () => renderBeachInvite(owner, invitees, page + 1)));
+  actions.push(button(owner, "誰も誘わずに宿へ戻る", "beach-invite-none", () => finishBeach(owner, null)));
+  card(owner, "beach-invite", `DAY ${chapterFourEveDay(state)}・前夜祭の日`,
+    "ひとまず解散になった。前夜祭まで、もう少しだけ時間がある。誰か誘う？", actions,
+    "誘っても誘わなくても、好感度や明日の大会には影響しません。", CH4_BEACH_SCENES.dusk);
+}
+
+async function finishBeach(owner, invited) {
+  if (!await readScene(owner, CH4_BEACH_SCENES.close)) return;
+  if (commitChapterFourBeach(state, invited)) save();
+  await renderStage(owner);
 }
 
 /**
@@ -605,7 +616,7 @@ async function renderTournament(owner) {
 /** 確定済み result の票と順位だけを再表示する。再開時も投票・報酬には触れない。 */
 async function showChapterFourCommittedResult(result) {
   const parts = Object.entries(result.parts).map(([key, score]) =>
-    `${({ holes: "穴", heat: "炭", shisha: "完成品", care1: "調整1", care2: "調整2" })[key]} ${score.toFixed(1)}`).join(" ／ ");
+    `${({ water: "水入れ", holes: "穴", heat: "炭", shisha: "完成品", care1: "調整1", care2: "調整2" })[key]} ${score.toFixed(1)}`).join(" ／ ");
   const match = chapterFourProgress(state).match;
   const notes = [result.failure ? "完了した工程から振り返ろう。" : `はじめは${result.rank}位。審査員三人、それぞれの10点が出揃った。`,
     ...(result.failure ? [] : [`総合 ${result.total.toFixed(1)} ／ ${parts}`]),
