@@ -1681,7 +1681,7 @@ await suite("look_vertical", async (check) => {
     const serve = page.locator(t("vt-pull-serve"));
     await page.locator(t("vt-pull-stop") + ":enabled").waitFor();
     const tutorialSpokes = await assertEvenPullSpokes(page, 31);
-    assert.deepEqual(await page.locator(".vtc-pull-legend span").allTextContents(), ["下げ吸い", "キープ", "上げ吸い"]);
+    assert.deepEqual(await page.locator(".vtc-pull-legend span").allTextContents(), ["左ほど強く下げる", "キープ", "右ほど強く上げる"]);
     const regions = await page.locator(".vtc-pull-bands .meter").evaluate(svg => {
       const { downEnd, keepEnd } = document.querySelector(".pull-dial").dataset;
       const points = [.1, +downEnd - .015, +downEnd + .015, .5, +keepEnd - .015, +keepEnd + .015, .92];
