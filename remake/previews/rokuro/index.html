@@ -28,7 +28,7 @@
   </section>
   <!-- メグルの一言 -->
   <section class="talk" aria-label="瀬戸メグルの一言">
-    <img class="face" id="face" alt="瀬戸メグル">
+    <div class="face-wrap"><img class="face" id="face" alt="瀬戸メグル"><span class="name" aria-hidden="true">メグル</span></div>
     <p id="say" class="say" aria-live="polite"></p>
   </section>
   <!-- 下: 左にペダル（回転）、右に操作パッド -->
@@ -51,6 +51,7 @@
   <!-- 始める前の札 -->
   <section id="intro" class="card intro" aria-label="はじめに">
     <img class="intro-art" id="intro-art" alt="">
+    <p class="kicker">雲窯 東京工房</p>
     <h1>ろくろで、ハガルを挽こう</h1>
     <p>熱で色が変わる、雲窯の器</p>
     <button id="start" type="button" class="gold big">はじめる</button>
@@ -69,7 +70,8 @@
   </section>
   <!-- 結果の札 -->
   <section id="result" class="card result" aria-label="できあがり" hidden>
-    <div class="res-art"><img class="cool" id="res-cool" alt=""><img class="hot" id="res-hot" alt=""><span class="thermo">温めると朱に</span></div>
+    <p class="res-title" aria-hidden="true">できあがり</p>
+    <div class="res-art"><i class="burst" aria-hidden="true"></i><img class="cool" id="res-cool" alt=""><img class="hot" id="res-hot" alt=""><span class="thermo">温めると朱に</span></div>
     <div class="res-head"><b class="res-grade" id="res-grade"></b><h2 id="res-name"></h2></div>
     <ul class="res-stats">
       <li><small>詰める量</small><b id="res-capacity"></b></li>
