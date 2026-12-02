@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>つむぎの作中絵を選ぶ</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --paper: #18151b;
+    --panel: #242029;
+    --canvas: #110f15;
+    --text: #fcf3eb;
+    --sub: #c7bbc7;
+    --line: #483b48;
+    --gold: #f0be8a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--text); background: var(--paper); font: 15px/1.64 "Noto Sans CJK JP", system-ui, sans-serif; }
+  button, textarea, input { font: inherit; }
+  button, a, input, summary, textarea { -webkit-tap-highlight-color: transparent; }
+  button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+  }
+  a, summary { color: var(--gold); }
+  button { padding: .42rem .76rem; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: .4rem; cursor: pointer; }
+  button[aria-pressed="true"], .copy { background: var(--gold); border-color: var(--gold); color: #241920; }
+  header { padding: 1.4rem 0 .95rem; background: #211b25; border-bottom: 1px solid var(--line); }
+  .frame { width: min(1130px, 100% - 2.2rem); margin-inline: auto; }
+  h1, h2, p, figure { margin: 0; }
+  h1 { font: 650 clamp(1.9rem, 5vw, 3rem)/1.25 "Noto Serif CJK JP", serif; letter-spacing: .04em; }
+  h2 { font-size: clamp(1.3rem, 4vw, 1.8rem); }
+  nav, .toolbar, .scene-head, .actions, .zoom-nav { display: flex; flex-wrap: wrap; gap: .5rem .85rem; align-items: center; }
+  nav { margin-top: .72rem; }
+  .toolbar { padding: .85rem 0; justify-content: space-between; border-bottom: 1px solid var(--line); }
+  .toolbar .actions, .zoom-nav .actions { gap: .4rem; }
+  section { padding: 1.15rem 0 1.45rem; border-bottom: 1px solid var(--line); scroll-margin: .35rem; }
+  .scene-head span, .sub, figcaption { color: var(--sub); }
+  .scene-head { gap: .35rem .8rem; }
+  .scene-head span { font-size: .85rem; white-space: nowrap; }
+  .sub { margin-top: .3rem; }
+  .baseline { margin: 0; padding: .85rem 0 0; border: 0; }
+  .baseline legend { padding: 0; font-size: 1.2rem; font-weight: 650; }
+  .style-options { display: flex; flex-wrap: wrap; gap: .45rem; }
+  label { display: flex; align-items: center; cursor: pointer; gap: .53rem; }
+  input[type="radio"] { accent-color: var(--gold); flex: none; width: 1.1rem; height: 1.1rem; margin: 0; }
+  .style-choice { padding: .46rem .7rem; border-radius: .45rem; background: var(--panel); border: 1px solid var(--line); }
+  .style-choice:has(input:checked), .card[data-effective] { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+  .actions { margin-top: .55rem; }
+  .toolbar .actions, .zoom-nav .actions { margin-top: 0; }
+  .scene-group { min-width: 0; padding: 0; margin: 0; border: 0; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .scene-grid, .reference-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .84rem; }
+  .scene-grid { margin-top: .75rem; padding: 3px; margin-inline: -3px; }
+  .card { min-width: 0; overflow: hidden; border-radius: .55rem; border: 1px solid var(--line); background: var(--panel); }
+  .art-button { display: block; width: 100%; border: 0; border-radius: 0; background: var(--canvas); padding: 0; }
+  .art-button:hover .preview, .art-button:focus-visible .preview { outline: 1px solid var(--gold); outline-offset: -2px; }
+  .preview { position: relative; aspect-ratio: 2/3; overflow: hidden; background: var(--canvas); }
+  .preview img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .speech { display: none; position: absolute; inset: auto 3% 2.5%; min-height: 19%; padding: 4% 5%; text-align: left; font-size: clamp(.74rem, 1.25vw, 1rem); background: #21162eea; border: 1px solid #cfb8df5a; border-radius: .5rem; overflow-wrap: anywhere; }
+  body[data-mode="scene"] .speech { display: block; }
+  .pick { padding: .57rem .76rem; min-height: 3rem; }
+  .pick strong { margin-right: .32rem; color: var(--gold); }
+  .effective { font-size: .78rem; color: var(--gold); margin-left: auto; white-space: nowrap; }
+  .card:not([data-effective]) .effective { display: none; }
+  .mobile-nav { display: none; }
+  details { margin-top: .7rem; }
+  summary { cursor: pointer; }
+  .reference-grid { grid-template-columns: repeat(2, minmax(0,1fr)); margin-top: .65rem; }
+  .reference-button { display: block; width: 100%; padding: 0; background: var(--canvas); overflow: hidden; }
+  .reference-button img { display: block; width: 100%; height: min(40vh, 21rem); object-fit: contain; }
+  figcaption { margin-top: .28rem; }
+  textarea { width: 100%; min-height: 9.25rem; margin: .65rem 0 .3rem; background: var(--canvas); color: var(--text); border: 1px solid var(--line); border-radius: .45rem; padding: .55rem .7rem; resize: vertical; }
+  footer { padding-bottom: 1.2rem; }
+  dialog { width: min(565px, 100% - .9rem); max-height: 96dvh; padding: .65rem; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: .55rem; }
+  dialog::backdrop { background: #0b090be3; }
+  .zoom-nav { justify-content: space-between; margin-bottom: .55rem; }
+  dialog .preview { width: min(100%, 52dvh); margin-inline: auto; }
+  dialog .reference-art { display: block; width: 100%; max-height: 75dvh; object-fit: contain; }
+  @media (max-width: 660px) {
+    .frame { width: calc(100% - 1.15rem); }
+    .scene-grid { grid-template-columns: repeat(3, 84%); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .42rem; }
+    .card { scroll-snap-align: start; }
+    .mobile-nav { display: flex; gap: .38rem; margin-top: .55rem; }
+    .mobile-nav button { min-width: 2.7rem; }
+    .reference-grid { grid-template-columns: 1fr; }
+    .speech { font-size: .9rem; }
+    .toolbar { justify-content: flex-start; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="frame">
+    <h1>つむぎの作中絵を選ぶ</h1>
+    <p class="sub">アトリエのキメラ絵を起点にした、4場面・各3案。</p>
+    <nav aria-label="場面へ移動">
+      <a href="#portfolio">投稿画面のキメラ</a>
+      <a href="#notes">観察スケッチ</a>
+      <a href="#contest">応募作の完成画</a>
+      <a href="#chalk">店先の黒板</a>
+      <a href="#decision">選別結果</a>
+    </nav>
+  </div>
+</header>
+<main class="frame">
+  <section id="baseline-section">
+    <fieldset class="baseline">
+      <legend>全体の基準を選ぶ</legend>
+      <div class="style-options" id="styles"></div>
+    </fieldset>
+    <p class="sub">基準を全場面に適用し、場面ごとに別の案も選べます。</p>
+    <details id="references">
+      <summary>作風の参照絵</summary>
+      <div id="artist-reference" class="reference-grid"></div>
+    </details>
+  </section>
+  <div class="toolbar">
+    <div class="actions" aria-label="表示方法">
+      <button type="button" data-mode-choice="plain" aria-pressed="true">原画</button>
+      <button type="button" data-mode-choice="scene" aria-pressed="false">会話帯を重ねる</button>
+    </div>
+    <p id="progress" aria-live="polite"></p>
+  </div>
+  <div id="scenes"></div>
+  <section id="decision">
+    <h2>選別結果</h2>
+    <label class="visually-hidden" for="results">選別結果のテキスト</label>
+    <textarea id="results" readonly></textarea>
+    <div class="actions">
+      <button type="button" id="copy" class="copy">結果をコピー</button>
+      <span id="copy-status" role="status"></span>
+    </div>
+  </section>
+  <footer><a href="../TSUMUGI_SCENES.md">章ごとの場面と使い方を見る</a></footer>
+</main>
+<dialog id="zoom" aria-labelledby="zoom-title">
+  <div class="zoom-nav">
+    <strong id="zoom-title"></strong>
+    <div class="actions">
+      <button type="button" id="previous" aria-label="前の案">←</button>
+      <button type="button" id="next" aria-label="次の案">→</button>
+      <button type="button" id="choose-in-zoom">この場面で選ぶ</button>
+      <form method="dialog"><button type="submit">閉じる</button></form>
+    </div>
+  </div>
+  <div id="zoom-art"></div>
+</dialog>
+<script id="media" type="application/json">
+{
+  "portfolio-a": "../tsumugi-variants/portfolio-a.png",
+  "portfolio-b": "../tsumugi-variants/portfolio-b.png",
+  "portfolio-c": "../tsumugi-variants/portfolio-c.png",
+  "notes-a": "../tsumugi-variants/notes-a.png",
+  "notes-b": "../tsumugi-variants/notes-b.png",
+  "notes-c": "../tsumugi-variants/notes-c.png",
+  "contest-a": "../tsumugi-variants/contest-a.png",
+  "contest-b": "../tsumugi-variants/contest-b.png",
+  "contest-c": "../tsumugi-variants/contest-c.png",
+  "chalk-a": "../tsumugi-variants/chalk-a.png",
+  "chalk-b": "../tsumugi-variants/chalk-b.png",
+  "chalk-c": "../tsumugi-variants/chalk-c.png",
+  "studio": "../../../remake/img/ui/title_arts/title_art_tsumugi_04_painting_studio.webp",
+  "tablet": "../../../remake/img/ui/title_arts/title_art_tsumugi_02_tablet_cat.webp",
+  "portfolioOld": "../originals/cg_ch1_tsumugi_portfolio.png",
+  "notesOld": "../originals/cg_ch1_tsumugi_tonari_notes.png",
+  "contestOld": "../../../remake/img/cgs/portrait/cg_ch1_tsumugi_heart_art.webp",
+  "chalkOld": "../originals/cg_ch5_tsumugi_chalkboard.png"
+}
+</script>
+<script>
+  const media = JSON.parse(document.querySelector("#media").textContent);
+  const styles = [
+    ["A", "鉛筆線と淡彩"],
+    ["B", "にじみを重ねた絵具"],
+    ["C", "色鉛筆・パステル"]
+  ];
+  const letters = styles.map(([letter]) => letter);
+  const scenes = [
+    {id: "portfolio", chapter: "第1章", name: "投稿画面のキメラ",
+      focus: "猫・鳥・鹿に、同じ人の線と色が見えるか。",
+      line: "つむぎが自分の投稿画面を開く。葉の耳の猫、苔の羽の鳥、角に森のある鹿。",
+      old: ["portfolioOld", "前の投稿画面の試作"]},
+    {id: "notes", chapter: "第1章", name: "tonariの観察スケッチ",
+      focus: "窓の光や手元の観察に、つむぎの線の癖が残っているか。",
+      line: "窓から差す光、テーブルのグラス、スミさんが棚へ伸ばす手。",
+      old: ["notesOld", "前の観察スケッチの試作"]},
+    {id: "contest", chapter: "第1章・第3章", name: "応募作の完成画",
+      focus: "窓辺の葉耳の猫と、tonariで働く手や煙が一枚につながっているか。",
+      line: "窓辺には、あの猫がいる。店の中のいくつもの手元が、一枚に収まっていた。",
+      old: ["contestOld", "現行の応募作スチル"]},
+    {id: "chalk", chapter: "第5章", name: "店先の黒板",
+      focus: "少ないチョークの線でも、応募作と同じ葉耳と煙の尾が読めるか。",
+      line: "窓辺で眠る、葉っぱの耳の猫。その尻尾の煙を、今日のおすすめの三行に巻きつけた。",
+      old: ["chalkOld", "前の店先の黒板の試作"]}
+  ];
+  const storageKey = "shisha-game:tsumugi-4647:art-selection";
+  const decisions = {base: "", byScene: {}, mode: "plain"};
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    if (letters.includes(saved?.base)) decisions.base = saved.base;
+    if (saved?.mode === "scene") decisions.mode = "scene";
+    for (const scene of scenes) {
+      const letter = saved?.byScene?.[scene.id];
+      if (letters.includes(letter)) decisions.byScene[scene.id] = letter;
+    }
+  } catch {}
+
+  const styleName = letter => styles.find(([value]) => value === letter)?.[1] || "";
+  const variantKey = (scene, letter) => `${scene.id}-${letter.toLowerCase()}`;
+  const preview = (scene, letter) => `<div class="preview">
+    <img src="${media[variantKey(scene, letter)]}" alt="${scene.name} ${letter}案" loading="lazy">
+    <span class="speech">${scene.line}</span>
+  </div>`;
+  const reference = ([key, name]) => `<figure>
+    <button type="button" class="reference-button" data-reference="${key}" aria-label="${name}を拡大">
+      <img src="${media[key]}" alt="${name}" loading="lazy">
+    </button>
+    <figcaption>${name}</figcaption>
+  </figure>`;
+
+  document.querySelector("#styles").innerHTML = styles.map(([letter, name]) =>
+    `<label class="style-choice"><input type="radio" name="base" value="${letter}">${letter} ${name}</label>`
+  ).join("") + '<label class="style-choice"><input type="radio" name="base" value="">未選択</label>';
+  document.querySelector("#artist-reference").innerHTML = [
+    ["studio", "アトリエのキメラ絵 · 作風の主参照"],
+    ["tablet", "タブレットのキメラ絵 · 葉耳と煙の尾"]
+  ].map(reference).join("");
+
+  document.querySelector("#scenes").innerHTML = scenes.map(scene => `
+    <section id="${scene.id}" aria-labelledby="${scene.id}-title">
+      <div class="scene-head"><h2 id="${scene.id}-title">${scene.name}</h2><span>${scene.chapter}</span></div>
+      <p class="sub">${scene.focus}</p>
+      <div class="mobile-nav" aria-label="${scene.name}の案へ移動">
+        ${letters.map(letter => `<button type="button" data-scroll="${letter}" aria-label="${letter}案へ移動">${letter}</button>`).join("")}
+      </div>
+      <fieldset class="scene-group">
+        <legend class="visually-hidden">${scene.name}の個別選択</legend>
+        <div class="scene-grid">
+          ${styles.map(([letter, name]) => `<article class="card" data-letter="${letter}">
+            <button type="button" class="art-button" data-zoom="${letter}" aria-label="${scene.name} ${letter}案を拡大">${preview(scene, letter)}</button>
+            <label class="pick">
+              <input type="radio" name="${scene.id}" value="${letter}">
+              <span><strong>${letter}</strong>${name}</span><span class="effective">使用案</span>
+            </label>
+          </article>`).join("")}
+        </div>
+        <div class="actions">
+          <button type="button" data-clear>全体の基準に戻す</button>
+          <span class="sub" data-scene-status></span>
+        </div>
+      </fieldset>
+      <details><summary>前の絵を見る</summary><div class="reference-grid">${reference(scene.old)}</div></details>
+    </section>`).join("");
+
+  const result = document.querySelector("#results");
+  const status = document.querySelector("#copy-status");
+  function update() {
+    const baseText = decisions.base ? `${decisions.base}案（${styleName(decisions.base)}）` : "未選択";
+    const overrides = scenes.filter(scene => decisions.byScene[scene.id]).length;
+    document.body.dataset.mode = decisions.mode;
+    document.querySelector("#progress").textContent = `全体の基準 ${baseText} · 個別選択 ${overrides} / ${scenes.length}`;
+    for (const option of document.querySelectorAll("input[name='base']")) {
+      option.checked = option.value === decisions.base;
+    }
+    for (const modeButton of document.querySelectorAll("[data-mode-choice]")) {
+      modeButton.setAttribute("aria-pressed", String(modeButton.dataset.modeChoice === decisions.mode));
+    }
+    const lines = scenes.map(scene => {
+      const section = document.getElementById(scene.id);
+      const override = decisions.byScene[scene.id];
+      const effective = override || decisions.base;
+      for (const card of section.querySelectorAll(".card")) {
+        const input = card.querySelector("input");
+        input.checked = input.value === override;
+        card.toggleAttribute("data-effective", input.value === effective);
+      }
+      section.querySelector("[data-clear]").disabled = !override;
+      const state = override ? `${override}案を個別に選択` : effective ? `全体の基準 ${effective}案` : "未選択";
+      section.querySelector("[data-scene-status]").textContent = state;
+      return `- ${scene.name}　${state}`;
+    });
+    result.value = `つむぎの作中絵 選別結果\n全体の基準　${baseText}\n${lines.join("\n")}`;
+    status.textContent = "";
+    try { localStorage.setItem(storageKey, JSON.stringify(decisions)); } catch {}
+  }
+
+  const zoom = document.querySelector("#zoom");
+  const zoomArt = document.querySelector("#zoom-art");
+  const zoomTitle = document.querySelector("#zoom-title");
+  const previous = document.querySelector("#previous");
+  const next = document.querySelector("#next");
+  const choose = document.querySelector("#choose-in-zoom");
+  let zoomScene = null;
+  let zoomLetter;
+
+  function showVariant(scene, letter) {
+    zoomScene = scene;
+    zoomLetter = letter;
+    previous.hidden = next.hidden = choose.hidden = false;
+    zoomTitle.textContent = `${scene.name} · ${letter}案 ${styleName(letter)}`;
+    zoomArt.innerHTML = preview(scene, letter);
+    if (!zoom.open) zoom.showModal();
+  }
+  function showReference(button) {
+    zoomScene = null;
+    previous.hidden = next.hidden = choose.hidden = true;
+    const image = button.querySelector("img").cloneNode();
+    image.removeAttribute("loading");
+    image.className = "reference-art";
+    zoomTitle.textContent = image.alt;
+    zoomArt.replaceChildren(image);
+    zoom.showModal();
+  }
+  function step(direction) {
+    if (!zoomScene) return;
+    const position = (letters.indexOf(zoomLetter) + direction + letters.length) % letters.length;
+    showVariant(zoomScene, letters[position]);
+  }
+  previous.addEventListener("click", () => step(-1));
+  next.addEventListener("click", () => step(1));
+  choose.addEventListener("click", () => {
+    if (!zoomScene) return;
+    decisions.byScene[zoomScene.id] = zoomLetter;
+    zoom.close();
+    update();
+  });
+  zoom.addEventListener("keydown", event => {
+    if (!zoomScene || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    step(event.key === "ArrowLeft" ? -1 : 1);
+  });
+
+  document.querySelector("#styles").addEventListener("change", ({target}) => {
+    decisions.base = target.value;
+    update();
+  });
+  for (const button of document.querySelectorAll("[data-mode-choice]")) {
+    button.addEventListener("click", () => {
+      decisions.mode = button.dataset.modeChoice;
+      update();
+    });
+  }
+  for (const button of document.querySelectorAll("[data-reference]")) {
+    button.addEventListener("click", () => showReference(button));
+  }
+  for (const scene of scenes) {
+    const section = document.getElementById(scene.id);
+    const grid = section.querySelector(".scene-grid");
+    section.querySelector(".scene-group").addEventListener("change", ({target}) => {
+      decisions.byScene[scene.id] = target.value;
+      update();
+    });
+    section.querySelector("[data-clear]").addEventListener("click", () => {
+      delete decisions.byScene[scene.id];
+      update();
+    });
+    for (const button of section.querySelectorAll("[data-zoom]")) {
+      button.addEventListener("click", () => showVariant(scene, button.dataset.zoom));
+    }
+    for (const button of section.querySelectorAll("[data-scroll]")) {
+      button.addEventListener("click", () => {
+        const card = grid.querySelector(`[data-letter="${button.dataset.scroll}"]`);
+        const left = card.getBoundingClientRect().left - grid.getBoundingClientRect().left + grid.scrollLeft - grid.clientLeft;
+        const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+        grid.scrollTo({left, behavior});
+      });
+    }
+  }
+  document.querySelector("#copy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(result.value);
+      status.textContent = "コピーしました";
+    } catch {
+      result.select();
+      status.textContent = "選択されたテキストをコピーできます";
+    }
+  });
+  update();
+</script>
+</body>
+</html>
