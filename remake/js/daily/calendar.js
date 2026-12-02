@@ -68,6 +68,8 @@ const fixedNight = (day) => nightOccupied(chapterDef.nightEvents, day);
  * @param def.slotEvent () => { beat?, run: async () => boolean } | null。この時間帯の行動を使う本筋の場面・約束
  *   （第3章の東京の昼の場面・恋人の東京訪問）。読み終えて true なら行動を一つ使う。中断・失敗は行動を残す
  * @param def.wakeBackground () => 背景ID。朝に目を覚ます場所（無ければ家）
+ * @param def.restCall async () => { id, done } | null。家で休む場面の代わりに読む電話（第5章のヌールのテレビ電話・#4640）。
+ *   体調の悪くない休みだけ。読み終えた時だけ done(state) が記録する（daily/spots.js の restAtHome）
  */
 export async function runDaily(def) {
   chapterDef = def;
@@ -528,6 +530,11 @@ async function deliver({ charId, scene, text }, { guide = true, errand = false }
 
 // ---------------------------------------------------------------- 行動
 
+/** 家で休む場面の代わりに読む章の電話（def.restCall）。無い・読めない時は null（いつもの休む場面）。 */
+async function restCall() {
+  try { return await chapterDef.restCall?.() || null; } catch { return null; }
+}
+
 async function staminaGuard(cost, { mandatory = false } = {}) {
   if (!(cost < 0) || !coldRisk(staminaAfter(cost) / maxStamina({ forCondition: true }))) return true;
   const go = await modal({
@@ -821,7 +828,12 @@ async function performSpotAction(spot, saveGate) {
       } else if (!(await confirmLimeReminder(spot))) return { used: false, exerted };
       else await restAtHome(spot);
     } else if (!(await confirmLimeReminder(spot))) return { used: false, exerted };
-    else await restAtHome(spot);
+    else {
+      // 体調の悪くない休みだけ、章の電話（第5章のヌールのテレビ電話・#4640）が休む場面の代わりに届くことがある
+      const call = await restCall();
+      if (state !== actionOwner) return { used: false, exerted: false };
+      await restAtHome(spot, { call });
+    }
   } else if (spot.kind === "fortune") {
     await doFortune(); // 時間は使わない（占ってもらったら、この出現はおしまい）
     save();

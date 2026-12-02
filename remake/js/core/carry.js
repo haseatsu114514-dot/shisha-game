@@ -340,6 +340,7 @@ export const FLAG_EXACT_RULES = [
   ["_overseas_companion", "progression"],
   ["_ch4_strategy", "progression"],
   ["_ch5", "progression"],
+  ["_ch5_noor_calls", "progression"], // 第5章の地元の家で休んだ時に読んだ、恋人のヌールのテレビ電話（場面ID→読んだ日。chapters/ch5-noor-calls.js・#4640）。周回では持ち越さない
   ["_ch5_cleared", "progression"],
   ["_ch5_match_scheduled", "progression"],
   ["_ch5_match_started", "progression"],

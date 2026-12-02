@@ -871,7 +871,11 @@ async function maybeCafeIdea(spot, visit) {
 export const REST_SCENES = Object.freeze(["remake_rest", "remake_rest_b", "remake_rest_c", "remake_rest_d", "remake_rest_e"]);
 export const REST_RAIN_SCENES = Object.freeze(["remake_rest_rain"]);
 
-export async function restAtHome(spot, { fullDay = false } = {}) {
+/**
+ * @param options.call 休む場面の代わりに読む電話（章の定義の restCall が返す { id, done }。第5章のヌールのテレビ電話・#4640）。
+ *   読み終えた時だけ done(owner) で記録し、休む場面の巡回は進めない。全部休む日（fullDay）には使わない
+ */
+export async function restAtHome(spot, { fullDay = false, call = null } = {}) {
   const owner = state;
   // 家で休む間は、直前の店の曲（tonari・ライバル店など）を流し続けない。帰宅と同じ街の曲へ戻す。
   playBgm(state.chapter === 2 ? "bgm_yuzugaya" : state.chapter === 4 ? "bgm_dubai" : "kansetsu_shomei_to_black_coffee");
@@ -879,12 +883,14 @@ export async function restAtHome(spot, { fullDay = false } = {}) {
   delete state.flags._cold_pending;
   delete state.flags._overwork;
   state.flags._home_tonight = state.slot >= 1;
-  const rainy = !fullDay && isRainy();
-  const turn = fullDay ? null : rainy && quietTurn("rest", REST_RAIN_SCENES, "rain") || quietTurn("rest", REST_SCENES);
+  const callId = !fullDay && call?.id ? call.id : null;
+  const rainy = !fullDay && !callId && isRainy();
+  const turn = fullDay || callId ? null : rainy && quietTurn("rest", REST_RAIN_SCENES, "rain") || quietTurn("rest", REST_SCENES);
   // 第2章の雨の日は、雨の回を章の台本に一度だけ差し替える（#3097 PR-B。休む回は経験値の付かない場面で、巡回はそのまま進む）
   const rain = rainy ? chapterRainScene("rest", state, DB.dialogues, true) : null;
-  const result = await play(fullDay ? "remake_rest_day" : rain || turn?.id || REST_SCENES[0]);
+  const result = await play(callId || (fullDay ? "remake_rest_day" : rain || turn?.id || REST_SCENES[0]));
   if (state !== owner || !result || result.cancelled) return;
+  if (callId) call.done?.(owner);
   if (turn) owner.flags[turn.key] = turn.count + 1;
   if (owner.chapter === 2) {
     if (!owner.flags._ch2_rest_taken) {

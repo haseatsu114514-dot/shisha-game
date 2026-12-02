@@ -527,6 +527,12 @@
       "run": ["node remake/test/ch5_shop_stamps.mjs"]
     },
     {
+      "id": "ch5-noor-calls-4640",
+      "title": "Chapter 5 video calls from Noor (lover in Dubai) when resting at home: lover/home/shuraba gate, day=Dubai morning and night=Dubai sunset, once each, day gap, record only after reading, script checks (#4640)",
+      "kind": "quick",
+      "run": ["node remake/test/ch5_noor_calls.mjs"]
+    },
+    {
       "id": "growth-levelup-browser-1",
       "title": "Growth HUD gauge, EXP chip, night level-up and hidane badge (?growth=1), part 1/2",
       "kind": "browser",
@@ -2488,6 +2494,24 @@
       ],
       "run": [
         "node remake/test/browser/ch5_shop_stamps.mjs"
+      ]
+    },
+    {
+      "id": "ch5-noor-calls-browser",
+      "title": "Chapter 5 home rest on the real map: Noor's video call replaces the rest scene for a lover, not on the same night, not for a friend, not recorded when another save takes over (#4640)",
+      "kind": "browser",
+      "weight": 1.2,
+      "timeout": 5,
+      "paths": [
+        "remake/js/chapters/ch5-noor-calls.js",
+        "remake/js/chapters/ch5-daily.js",
+        "remake/js/daily/calendar.js",
+        "remake/js/daily/spots.js",
+        "data/dialogue/ch5_noor_calls.json",
+        "remake/test/browser/ch5_noor_calls.mjs"
+      ],
+      "run": [
+        "node remake/test/browser/ch5_noor_calls.mjs"
       ]
     },
     {
