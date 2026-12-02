@@ -99,7 +99,9 @@ const REP_KEY = "portrait-stage/floor-rep";     // 試作だけの保存先（�
 const REP_SAMPLE = 48;                          // 見本一覧に並べる時の、はじめの評判
 const ADAM_MIX = "apple";                        // アダムのダブルアップル（VPM28）: ダブルアップル単
 // ケアの手（VPM24）: 温度調整＝本編の「炭を替える」「炭を下ろす」を一つにしたもの。ほかの3つは本編の名前のまま
-const CARE = [{ id: "heat", label: "温度調整" }, ...["water", "teach", "chat"].map((id) => ({ id, label: VERBS.find((v) => v.id === id).label }))];
+// 見える文言は短い語（#4646 A1）。読み上げ（aria-label）には元の文（label）を残す
+const CARE_SHORT = { heat: "温度", water: "お水", teach: "吸い方", chat: "雑談" };
+const CARE = [{ id: "heat", label: "温度調整" }, ...["water", "teach", "chat"].map((id) => ({ id, label: VERBS.find((v) => v.id === id).label }))].map((c) => ({ ...c, short: CARE_SHORT[c.id] }));
 
 // 記号（24×24。本編 remake/js/daily/tonari-floor-art.js の GLYPHS と同じ形）
 const FL_ICONS = {
@@ -774,7 +776,7 @@ export class FloorScene {
       html = () => this.panelOptions().map(({ care, action }, i) => {
         const ok = !this.coach || this.coachExpects(action); // チュートリアル: 今の段でやる一つだけを押せる
         return `<button class="fl-opt" data-act="fl-pick" data-i="${i}" aria-label="${care.label}"${ok ? "" : " disabled"}${this.coach && ok ? ` data-coach="true"` : ""}>
-          <span class="fl-opt-icon"><img src="${this.art(`care-${care.id}`)}" alt=""></span><span class="fl-opt-text"><b>${care.label}</b></span></button>`;
+          <span class="fl-opt-icon"><img src="${this.art(`care-${care.id}`)}" alt=""></span><span class="fl-opt-text"><b>${care.short}</b></span></button>`;
       }).join("");
     } else {
       const live = kind === "mix"; // 注文を聞いている間だけ、押して出せる
