@@ -233,6 +233,15 @@ await suite("cinema", async check => {
           C.screening = C.cinema.visitCinema({ signal: C.abort.signal });
         }, index);
         await page.locator("#vn.active").waitFor();
+        // 送りを止めているので、ポスター棚で index 番目まで送って題名の札で決める。
+        for (let i = 0; i < 40 && !await page.locator("#vn .vn-choices.posters.show").count(); i++) {
+          if (options.hasTouch) await page.locator("#vn .vn-box").tap({ timeout: 2000 }).catch(() => {});
+          else await page.keyboard.press("Enter");
+          await page.waitForTimeout(150);
+        }
+        for (let i = 0; i < index; i++) await page.keyboard.press("ArrowRight");
+        await page.locator(`.vn-poster-swipe[data-index="${index}"]`).waitFor({ state: "attached" });
+        await hit(page, "#vn .vn-poster-confirm");
         await page.waitForFunction(shot => [...document.querySelectorAll("#bg .bg-img")].some(node =>
           node.style.backgroundImage.includes(shot) && !node.dataset.tint), shot);
         await page.waitForFunction(() => document.querySelector("#vn .vn-next.show"));
