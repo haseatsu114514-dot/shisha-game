@@ -371,6 +371,21 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .chapter-poem:popover-open .cp-page { inset: 0 0 5dvh; }
 
 /* 知らせ（トースト・報酬の札） */
+/* 地図の上端に、本編のLIME通知をスマホ幅で表示する。 */
+.vt-shell > .lime-push {
+  z-index: 31;
+  top: max(8px, env(safe-area-inset-top, 0px));
+  width: min(400px, calc(100% - 24px));
+  min-height: 48px;
+  gap: 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vt-shell > .lime-push.show { animation: vt-lime-in .32s ease-out; }
+  @keyframes vt-lime-in { from { transform: translate(-50%, -140%); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vt-shell > .lime-push { transition: none; }
+}
 .vt-notices { position: absolute; z-index: 30; left: calc(2 * var(--u)); right: calc(2 * var(--u)); top: calc(7.4 * var(--u) + env(safe-area-inset-top, 0px)); display: grid; justify-items: center; gap: calc(0.6 * var(--u)); pointer-events: none; }
 .vt-notice { max-width: 100%; padding: calc(0.9 * var(--u)) calc(1.6 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff40; border-radius: calc(1.4 * var(--u)); font-size: calc(1.4 * var(--u)); font-weight: 700; line-height: 1.45; text-align: center; color: #fff; background: #120c1df0; box-shadow: 0 var(--u) calc(2.4 * var(--u)) #000b; animation: vt-pop 0.3s var(--ease-out); }
 @keyframes vt-pop { from { opacity: 0; transform: translateY(calc(-0.8 * var(--u))); } }

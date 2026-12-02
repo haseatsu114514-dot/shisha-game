@@ -423,6 +423,8 @@ export function createMapScene(frame) {
   function sync() {
     const map = liveMap();
     if (!map) return;
+    // 通知は本物のボタンごと縦の舞台へ移す。開く相手・表示期限は受信側が管理する。
+    for (const notice of document.querySelectorAll("#toasts > .lime-push")) frame.root.append(notice);
     const region = map.dataset.region || "home";
     const key = `${state?.chapter}:${region}`;
     if (regionKey !== key) {
@@ -546,6 +548,7 @@ export function createMapScene(frame) {
       viewBox = null; cam = null; overview = false; listOpen = false; lastLiveSel = null; sel = null;
     },
     leave() {
+      for (const notice of frame.root.querySelectorAll(":scope > .lime-push")) document.getElementById("toasts").append(notice);
       tutorial.hide();
       sheet.hidden = true; listOpen = false;
       frame.telop.classList.remove("map-revealing");

@@ -30,6 +30,15 @@
 .vtc-ic .f { fill: currentColor; stroke: none; }
 .vtc [hidden] { display: none !important; }
 
+/* 大会の観客コメント。工程結果の札と次へ進むボタンより上の空きに流す。 */
+.vtc-comments {
+  position: absolute; inset: 12% 0 auto; height: 41%; z-index: 7;
+  overflow: hidden; pointer-events: none; container-type: inline-size;
+}
+.vtc-comments .nico { font-size: clamp(14px, calc(1.7 * var(--u)), 21px); }
+#stage[data-portrait-scene] .bench > .bc-lane {
+  top: 14%; bottom: auto; height: 30%; clip-path: none;
+}
 /* 上の絵（作業台の背景を暗くぼかして敷き、工程の絵を重ねる） */
 .vtc-pic { position: absolute; isolation: isolate; left: 0; right: 0; top: 0; height: calc(100% - var(--cp) - var(--coach-gap) - var(--band) - var(--safe-b)); overflow: hidden; overflow: clip;
   -webkit-mask-image: linear-gradient(180deg, #000 0, #000 86%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 86%, transparent 100%); }
