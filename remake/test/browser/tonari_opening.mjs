@@ -68,9 +68,12 @@ await suite("tonari-opening", async check => {
       assert(await standing.evaluate(image => image.complete && image.naturalWidth > 0));
       await assertFits(page, ".vn-box, .vn-controls");
       const text = await page.locator(".vn-text").textContent();
-      await page.locator('[data-test="vn-config"]').click();
+      // #4696: 会話の立ち絵の切替は設定画面から外した（DBG に残る）。保存キーを替え、設定で選んだ時と同じ当て直しを呼ぶ
       for (const style of ["new", "classic"]) {
-        await page.locator(`[data-test="cfg-portrait-style"] button[value="${style}"]`).click();
+        await page.evaluate(async style => {
+          (await import("./js/core/state.js")).config.portraitStyle = style;
+          (await import("./js/vn/engine.js")).refreshPortraits();
+        }, style);
         await page.waitForFunction(() => {
           const image = document.querySelector('.vn-portraits img[data-speaker="hajime"]');
           return image.complete && image.naturalWidth > 0;
@@ -79,8 +82,6 @@ await suite("tonari-opening", async check => {
           await page.evaluate(() => O531.data.portraitInfo("hajime", "smile").src));
         assert.equal(await page.locator(".vn-text").textContent(), text, "Art switching does not advance the scene");
       }
-      await page.locator('[data-test="cfg-close"]').click();
-      await page.locator("#modal.show").waitFor({ state: "hidden" });
       await page.screenshot({ path: path.join(captures, `${label}-hajime-before-intro.png`) });
       // The long thought has two pages on some layouts. Advance only until the actual cut-in begins.
       for (let n = 0; n < 5 && !await page.locator('.cutin[data-char="hajime"]').count(); n++) {

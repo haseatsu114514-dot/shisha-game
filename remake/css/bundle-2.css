@@ -1814,7 +1814,8 @@ html:root[data-ui-theme="paper"] .gal :is(button, .gal-cell):focus-visible { out
 
 /* ===== css/settings.css ===== */
 /* 設定モーダル（#2857・#2729 優先7）。寸法は 1280×720 の舞台座標。
-   スマホ横持ちで舞台が縮む（--k は main.js の fitStage）ときは、実寸の下限（文字 11.5px・押せる部品 39px）を max() で守る。
+   スマホ横持ちで舞台が縮む（--k は main.js の fitStage）ときは、実寸の下限（文字 13px・押せる部品 44px）を max() で守る。
+   #4696（オーナー「細かったり見づらい」）: 下限を 11.5px・39px から上げ、行・字・押す所を一段大きく、見出しは細い下線をやめて太い縦の印に。
    #2851 の共通規格が入ったら html[data-density="phone"] 側へ寄せられる。
    行は .cfg-row の1列なので、あとから足す項目（#2856 の全画面案内・セーブの書き出し等）も同じ並びに入る。 */
 .modal-box.cfg-modal {
@@ -1829,36 +1830,38 @@ html:root[data-ui-theme="paper"] .gal :is(button, .gal-cell):focus-visible { out
 }
 .cfg-modal h3 { flex: none; margin-bottom: 10px; font-size: max(26px, 12px / var(--k, 1)); }
 .cfg-modal .modal-body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding-right: 6px; }
-.cfg-modal .cfg { min-width: 0; gap: 10px; }
+.cfg-modal .cfg { min-width: 0; gap: 14px; }
 .cfg-modal .cfg-heading {
-  margin: 14px 0 0;
-  padding: 0 0 8px;
-  border-bottom: 1px solid var(--panel-edge);
+  margin: 24px 0 0;
+  padding: 4px 0 4px 14px;
+  border-left: 6px solid var(--gold-hi);
   color: var(--gold-hi);
-  font-size: max(22px, 11.5px / var(--k, 1));
+  font-size: max(24px, 13px / var(--k, 1));
+  font-weight: 700;
+  line-height: 1.3;
   letter-spacing: 0.06em;
   break-after: avoid;
 }
 .cfg-modal .cfg-heading:first-child { margin-top: 0; }
-html:root[data-ui-theme="paper"] .cfg-modal .cfg-heading { border-color: var(--lavender-line); color: var(--lavender); }
+html:root[data-ui-theme="paper"] .cfg-modal .cfg-heading { border-color: var(--lavender); color: var(--lavender); }
 .cfg-modal .cfg-row {
-  min-height: max(60px, 40px / var(--k, 1));
-  font-size: max(22px, 11.5px / var(--k, 1));
-  line-height: 1.3;
+  min-height: max(68px, 44px / var(--k, 1));
+  font-size: max(24px, 13px / var(--k, 1));
+  line-height: 1.35;
 }
 .cfg-modal .cfg-row > span { min-width: 0; }
 
 /* 段ボタン */
-.cfg-seg { display: inline-flex; flex: none; border: 1px solid var(--panel-edge); border-radius: 8px; overflow: hidden; }
+.cfg-seg { display: inline-flex; flex: none; border: 2px solid var(--panel-edge); border-radius: 10px; overflow: hidden; }
 .cfg-seg-btn {
-  min-width: max(88px, 39px / var(--k, 1));
-  min-height: max(56px, 39px / var(--k, 1));
-  padding: 0 16px;
+  min-width: max(96px, 44px / var(--k, 1));
+  min-height: max(60px, 44px / var(--k, 1));
+  padding: 0 18px;
   border: 0;
-  border-left: 1px solid var(--panel-edge);
+  border-left: 2px solid var(--panel-edge);
   background: var(--ink-2);
   color: var(--text-dim);
-  font-size: max(22px, 11.5px / var(--k, 1));
+  font-size: max(24px, 13px / var(--k, 1));
   cursor: pointer;
 }
 .cfg-seg-btn:first-child { border-left: 0; }
@@ -1868,10 +1871,10 @@ html:root[data-ui-theme="paper"] .cfg-modal .cfg-heading { border-color: var(--l
 /* ミュートのトグル */
 .cfg-mute {
   flex: none;
-  width: max(64px, 39px / var(--k, 1));
-  height: max(64px, 39px / var(--k, 1));
+  width: max(68px, 44px / var(--k, 1));
+  height: max(68px, 44px / var(--k, 1));
   padding: 0;
-  border: 1px solid var(--panel-edge);
+  border: 2px solid var(--panel-edge);
   border-radius: 12px;
   background: var(--ink-2);
   font-size: max(32px, 18px / var(--k, 1));
@@ -1884,38 +1887,38 @@ html:root[data-ui-theme="paper"] .cfg-modal .cfg-heading { border-color: var(--l
 /* チェックボックス（行全体が label なので文言のタップでも切り替わる） */
 .cfg-modal .cfg-row input[type="checkbox"] {
   flex: none;
-  width: max(40px, 39px / var(--k, 1));
-  height: max(40px, 39px / var(--k, 1));
+  width: max(44px, 44px / var(--k, 1));
+  height: max(44px, 44px / var(--k, 1));
   margin: 0;
   accent-color: var(--gold);
 }
 
-/* スライダー: つまみ 44px・トラック 12px */
+/* スライダー: つまみ 48px・トラック 14px（押せる高さは実寸 44px 以上） */
 .cfg-modal .cfg-row input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   flex: none;
-  width: 320px;
-  height: max(44px, 39px / var(--k, 1));
+  width: 340px;
+  height: max(52px, 44px / var(--k, 1));
   margin: 0;
   background: transparent;
   cursor: pointer;
 }
-.cfg-modal .cfg-row input[type="range"]::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: var(--panel-edge); }
-.cfg-modal .cfg-row input[type="range"]::-moz-range-track { height: 12px; border-radius: 6px; background: var(--panel-edge); }
+.cfg-modal .cfg-row input[type="range"]::-webkit-slider-runnable-track { height: 14px; border-radius: 7px; background: var(--panel-edge); }
+.cfg-modal .cfg-row input[type="range"]::-moz-range-track { height: 14px; border-radius: 7px; background: var(--panel-edge); }
 .cfg-modal .cfg-row input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: max(44px, 39px / var(--k, 1));
-  height: max(44px, 39px / var(--k, 1));
-  margin-top: calc((12px - max(44px, 39px / var(--k, 1))) / 2);
+  width: max(48px, 40px / var(--k, 1));
+  height: max(48px, 40px / var(--k, 1));
+  margin-top: calc((14px - max(48px, 40px / var(--k, 1))) / 2);
   border: 3px solid var(--ink);
   border-radius: 50%;
   background: var(--gold-hi);
 }
 .cfg-modal .cfg-row input[type="range"]::-moz-range-thumb {
-  width: max(44px, 39px / var(--k, 1));
-  height: max(44px, 39px / var(--k, 1));
+  width: max(48px, 40px / var(--k, 1));
+  height: max(48px, 40px / var(--k, 1));
   border: 3px solid var(--ink);
   border-radius: 50%;
   background: var(--gold-hi);
@@ -1924,16 +1927,16 @@ html:root[data-ui-theme="paper"] .cfg-modal .cfg-heading { border-color: var(--l
 
 /* UIデザインだけは選択肢が多いので <select> のまま、文字を実寸 16px 以上に */
 .cfg-modal .ui-theme-select {
-  min-height: max(56px, 39px / var(--k, 1));
-  font-size: max(22px, 16.5px / var(--k, 1));
+  min-height: max(60px, 44px / var(--k, 1));
+  font-size: max(24px, 16.5px / var(--k, 1));
 }
 
 /* 閉じる: 72px */
 .cfg-modal .modal-actions { flex: none; margin-top: 14px; }
 .cfg-modal .modal-actions .btn {
   min-width: 240px;
-  min-height: max(72px, 39px / var(--k, 1));
-  font-size: max(24px, 12px / var(--k, 1));
+  min-height: max(72px, 44px / var(--k, 1));
+  font-size: max(26px, 13px / var(--k, 1));
 }
 
 /* 紙テーマ（既定）の配色 */
@@ -3380,8 +3383,8 @@ body #stage[data-wide] .dmenu .dm-sheet {
 /* ---------------------------------------------------------------- 設定（タイトル・MENU 共通） */
 /* 縦1列で長くスクロールしていた行を、広げた枠の2段組みにする（上から下へ読み、右の段へ続く） */
 body #stage[data-wide] .modal-box.cfg-modal { width: calc(1180px + var(--wide-grow)); max-width: calc(1232px + var(--wide-grow)); }
-body #stage[data-wide] .cfg-modal .cfg { display: block; columns: 2; column-gap: 56px; column-rule: 1px solid var(--lavender-line, var(--panel-edge)); }
-body #stage[data-wide] .cfg-modal .cfg > * { break-inside: avoid; margin-bottom: 10px; }
+body #stage[data-wide] .cfg-modal .cfg { display: block; columns: 2; column-gap: 56px; column-rule: 2px solid var(--lavender-line, var(--panel-edge)); }
+body #stage[data-wide] .cfg-modal .cfg > * { break-inside: avoid; margin-bottom: 14px; }
 
 /* ---------------------------------------------------------------- セーブ／ロード */
 /* 枠を広げ、文字と顔を一段大きく（スマホでは実寸の下限を保つ） */
@@ -3437,12 +3440,13 @@ body #stage[data-wide] .dmenu .dm-chip { font-size: max(16px, var(--dm-min)); mi
 body #stage[data-wide] .dmenu .dm-btn { min-height: max(52px, var(--dm-tap)); font-size: max(18px, var(--dm-min)); }
 body #stage[data-wide] .dmenu .dm-close { font-size: max(20px, var(--dm-min)); }
 
-/* 設定: 行の文字 22→24px、段ボタン・閉じるも一段 */
-body #stage[data-wide] .cfg-modal h3 { font-size: max(28px, calc(13px / var(--k, 1))); }
-body #stage[data-wide] .cfg-modal .cfg-row { font-size: max(24px, var(--wide-min)); min-height: max(64px, var(--wide-tap)); }
-body #stage[data-wide] .cfg-seg-btn { font-size: max(24px, var(--wide-min)); min-height: max(60px, var(--wide-tap)); min-width: max(92px, var(--wide-tap)); }
-body #stage[data-wide] .cfg-modal .ui-theme-select { font-size: max(24px, calc(17px / var(--k, 1))); min-height: max(60px, var(--wide-tap)); }
-body #stage[data-wide] .cfg-modal .modal-actions .btn { min-height: max(76px, var(--wide-tap)); font-size: max(26px, calc(13px / var(--k, 1))); }
+/* 設定: 行の文字 24→26px、段ボタン・閉じるも一段。#4696 で実寸の下限を文字 13.5px・押す所 44px に上げた（settings.css の一段上） */
+body #stage[data-wide] .cfg-modal h3 { font-size: max(28px, calc(14px / var(--k, 1))); }
+body #stage[data-wide] .cfg-modal .cfg-heading { font-size: max(26px, calc(13.5px / var(--k, 1))); }
+body #stage[data-wide] .cfg-modal .cfg-row { font-size: max(26px, calc(13.5px / var(--k, 1))); min-height: max(72px, calc(44px / var(--k, 1))); }
+body #stage[data-wide] .cfg-seg-btn { font-size: max(26px, calc(13.5px / var(--k, 1))); min-height: max(64px, calc(44px / var(--k, 1))); min-width: max(100px, calc(44px / var(--k, 1))); }
+body #stage[data-wide] .cfg-modal .ui-theme-select { font-size: max(26px, calc(17px / var(--k, 1))); min-height: max(64px, calc(44px / var(--k, 1))); }
+body #stage[data-wide] .cfg-modal .modal-actions .btn { min-height: max(76px, calc(44px / var(--k, 1))); font-size: max(28px, calc(14px / var(--k, 1))); }
 
 /* セーブ／ロード: 4枠を表示し、縮小後も文字を読める寸法にする。 */
 body #stage[data-wide] .saveload-modal h3 { font-size: max(32px, var(--wide-min)); }

@@ -1,13 +1,18 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { suite, storageSnapshot, assertFits } from "./support.mjs";
+import { suite, storageSnapshot } from "./support.mjs";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const selector = '[data-test="cfg-portrait-style"]';
-// 設定の段ボタン（#2857）。押された段の value が保存値。
-const choice = (page, value) => page.locator(`${selector} button[value="${value}"]`);
-const chosen = page => page.locator(`${selector} [aria-checked="true"]`).getAttribute("value");
+// #4696: 会話の立ち絵の切替は設定画面から外した（保存キー portraitStyle・DBG・会話プレビューの切替は残る）。
+// 設定で選んだ時と同じく、保存して会話の立ち絵を当て直す。
+const pickStyle = (page, value) => page.evaluate(async value => {
+  const { config, saveConfig } = await import("./js/core/state.js");
+  config.portraitStyle = value; saveConfig();
+  (await import("./js/vn/engine.js")).refreshPortraits();
+}, value);
+const chosen = page => page.evaluate(async () => (await import("./js/core/state.js")).config.portraitStyle);
 const portraits = ".vn-portraits img";
 const savedWithoutConfig = async page => {
   const snapshot = await storageSnapshot(page);
@@ -77,16 +82,15 @@ await suite("portrait-style", async check => {
     const activate = async locator => touch ? locator.tap() : locator.click();
     const settings = async page => {
       await activate(page.locator('[data-test="vn-config"]'));
-      await page.locator(selector).waitFor();
-      await page.locator(selector).scrollIntoViewIfNeeded();
-      await assertFits(page, selector);
+      await page.locator(".cfg-modal").waitFor();
+      assert.equal(await page.locator(selector).count(), 0, "The portrait style is no longer a normal setting");
     };
     const close = async page => {
       await activate(page.locator('[data-test="cfg-close"]'));
       await page.locator("#modal.show").waitFor({ state: "hidden" });
     };
     const change = async (page, value) => {
-      await activate(choice(page, value));
+      await pickStyle(page, value);
       await decoded(page);
     };
     await check(`${label}-retired-settings-migrate-once`, async page => {
@@ -99,10 +103,8 @@ await suite("portrait-style", async check => {
         await page.locator('[data-test="title-new"]').waitFor();
         assert.equal(await page.evaluate(async () => (await import("./js/core/state.js")).config.portraitStyle), "new");
         assert.deepEqual(await savedWithoutConfig(page), saved);
-        await activate(page.locator('[data-test="title-config"]'));
         assert.equal(await chosen(page), "new");
-        await choice(page, "classic").click();
-        await close(page);
+        await pickStyle(page, "classic");
         await page.reload({ waitUntil: "load" });
         await page.locator('[data-test="title-new"]').waitFor();
         assert.equal(await page.evaluate(async () => (await import("./js/core/state.js")).config.portraitStyle), "classic");
@@ -122,7 +124,6 @@ await suite("portrait-style", async check => {
       const before = await snapshot(page), saved = await savedWithoutConfig(page);
       const srcs = await page.locator(portraits).evaluateAll(images => images.map(image => image.src));
       await settings(page);
-      assert.deepEqual(await page.locator(selector + " button").evaluateAll(options => options.map(option => option.value)), ["classic", "new"]);
       await page.screenshot({ path: path.resolve(root, process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser", `portrait-style-${label}-settings.png`) });
       for (const value of ["new", "classic", "new", "classic", "new"]) {
         await change(page, value);
