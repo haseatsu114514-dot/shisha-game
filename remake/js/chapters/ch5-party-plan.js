@@ -1,5 +1,5 @@
 // 打ち上げの席と振り分け（純粋。DOM・保存に触れない）。再生は chapters/ch5-party.js。
-import { selectPostEndingConflict } from "../core/story-routes.js";
+import { conflictReactionOrder, selectPostEndingConflict } from "../core/story-routes.js";
 
 // はじめの呼び方（台本での呼び方に合わせる。店の外の打ち上げでも、みんとは「みんと」）
 // ヌールはドバイに住むので席には座らない（打ち上げにはテレビ電話で加わる・DSR20）。名前の表として持つ。
@@ -48,9 +48,9 @@ export function partyScenes(routes, value, seat) {
   // テレビ電話の恋人も数える（席にいる恋人と合わせて2人以上で修羅場）。着信は席の前（partyBeforeSeat）で済んでいる
   if (conflictBound(routes, { lovers, remote })) {
     const conflict = selectPostEndingConflict(routes, value, { present: [...present, ...remote] });
-    // 隣に座った恋人の反応は最後に読む（さっきまで隣で笑っていた人が、いちばん後に口を開く）。記録する並び（participants）は変えない
-    const order = [...conflict.participants.filter(id => id !== seat), ...conflict.participants.filter(id => id === seat)];
-    const reactions = order.map(id => routes.romance[id].conflict);
+    // 反応は弱い怒りから強い怒りへの固定順（core/story-routes.js の CONFLICT_REACTION_ORDER。2026-12-03 オーナー決定・Issue #4690）。
+    // 隣に座った席では並びを変えない。記録する並び（participants）は変えない
+    const reactions = conflictReactionOrder(conflict.participants).map(id => routes.romance[id].conflict);
     return { kind: "conflict", participants: conflict.participants, remote: conflict.participants.filter(id => remote.includes(id)), reactions,
       scenes: [partyTrigger(lovers, seat), "ch5_party_shuraba_open", ...reactions, routes.conflict.close, "ch5_party_shuraba_close"] };
   }
