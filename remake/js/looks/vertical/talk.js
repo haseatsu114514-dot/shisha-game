@@ -162,7 +162,7 @@ export function createTalkScene(frame) {
     const cs = node ? getComputedStyle(node) : null;
     const landscape = cs ? cssUrl(cs.backgroundImage) : "";
     const id = node?.dataset.portraitCg || node?.dataset.cg || "";
-    const portrait = portraitStillUrl(id);
+    const portrait = !node?.dataset.portraitCg && node?.dataset.wideFallback === id ? null : portraitStillUrl(id);
     const portraitOnly = !!(node?.dataset.portraitCg && portrait);
     const opacity = cs ? (portraitOnly ? 1 : parseFloat(cs.opacity)) * parseFloat(getComputedStyle(node.parentElement).opacity) : 0;
     const on = !!(landscape || portraitOnly) && opacity > 0.05;
