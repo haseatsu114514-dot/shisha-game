@@ -114,6 +114,7 @@ export function newState() {
     },
     kuji: {},                  // くじの箱（grade -> {order, drawn, emptyDay}）
     kujiTickets: 0,            // くじ券（KJ05）。第5章の限定台くじを1枚で1回引ける。周回には持ち越さない
+    kujiFree: {},              // くじの無料券（アワードの報酬・#4619）。くじのID -> 枚数。そのくじを1回お金を使わずに引ける
     goods: [],                 // くじ等で得た売れる小物 [{name, sell}]
     // 恋人（master_spec #24）: 好感度MAX→告白→付き合う/友達のまま。恋人の絆はデート等でだけ深まる
     lovers: [],
@@ -528,6 +529,9 @@ function migrate(s) {
   if (s.carryOptions !== null && (typeof s.carryOptions !== "object" || Array.isArray(s.carryOptions))) s.carryOptions = null;
   // くじ券（KJ05）。無い・壊れた・負の値は0、上限より多い分は捨てる（スキーマは変えない。欠けていれば0から）。
   s.kujiTickets = Number.isInteger(s.kujiTickets) && s.kujiTickets > 0 ? Math.min(KUJI_TICKET_MAX, s.kujiTickets) : 0;
+  // くじの無料券（#4619）。くじのID -> 1以上の整数だけ残す（無い保存は空から）
+  s.kujiFree = Object.fromEntries(Object.entries(s.kujiFree && typeof s.kujiFree === "object" && !Array.isArray(s.kujiFree) ? s.kujiFree : {})
+    .filter(([id, n]) => /^g\d+$/.test(id) && Number.isInteger(n) && n > 0).map(([id, n]) => [id, Math.min(KUJI_TICKET_MAX, n)]));
   // プレイ時間（#2902）。数え始める前の保存は 0 から数え、最初からの時間ではないことを残す。
   if (!Number.isFinite(s.playMs) || s.playMs < 0) s.playMs = 0;
   // schema27以前は初回の白火6を所持にだけ加算した。実際に渡した印がある保存だけ、

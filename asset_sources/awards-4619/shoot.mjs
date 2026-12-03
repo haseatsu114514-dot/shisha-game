@@ -80,6 +80,16 @@ try {
   });
   await shotWhenShown(page, "axe_ace", "ingame_notice_dialogue.png");
 
+  // ③' 受け取ったブロンズの報酬のシーシャくじ無料券: 地元の店のシーシャくじに「無料券で引く」が出る
+  await page.evaluate(async () => { void (await import("./js/daily/shop.js")).openShop({ direct: true }); });
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => document.querySelector('.shop-tab[data-tab="kuji"]')?.click());
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: out + "ingame_kuji_free.png" });
+  // 店を出る（本編の「← 店を出る」）。（会話の撮影の後にする。店に寄ると、その後の進み方が変わる）
+  await page.evaluate(() => document.querySelector('[data-test="shop-leave"]')?.click());
+  await page.waitForFunction(() => window.__verticalLook?.scene?.() === "map", null, { timeout: 15000 }).catch(() => {});
+  await page.waitForTimeout(800);
   // ④ タイトル → ギャラリー → アワード（獲得済みは新しい順、未獲得は灰色、隠しアワードは ？？？）
   await page.goto(base + "?look=vertical");
   await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title", null, { timeout: 30000 });

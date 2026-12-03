@@ -28,6 +28,10 @@ export const HEART3_POINTS = 33;
 export const HEART5_POINTS = 66;
 /** 店番の記録（daily/floor-venues.js の progressFlag）。 */
 export const FLOOR_FLAGS = Object.freeze(["_tonari_floor", "_mukai_floor", "_dubai_floor"]);
+/** パッキースロットの天井（daily/reel.js の CEILING.mainRun。test/awards.mjs が照合する）。 */
+export const SLOT_CEILING = 15;
+/** 設定6が確定するパッキーの一言（daily/reel.js の SETTING_HINTS の six。test/awards.mjs が照合する）。 */
+export const SLOT_SIX_HINT = "……今日は、ボクにまかせて。";
 /** TRPG の最後の本（data/trpg_catalog.json の finale: true。test/awards.mjs が照合する）。 */
 export const TRPG_FINALE = "mist-kingdom";
 /** 「休日が足りない」の4つの遊び（core/play-tiers.js の TIER_GAMES）。 */
@@ -91,6 +95,11 @@ export const AWARD_CHECKS = Object.freeze({
   trpg_finale: s => object(s?.trpg?.cleared?.[TRPG_FINALE]) && s.trpg.cleared[TRPG_FINALE].ending !== "trial",
   // てつこのなかよし（flags._tetsuko_time.affection。満タンは100・core/growth.js の TETSUKO_AFFECTION_FULL）
   tetsuko_heart: s => (Number(flagsOf(s)._tetsuko_time?.affection) || 0) >= 100,
+  // パッキースロット（daily/reel.js の reel と、スロットノート reel.note）
+  slot_first: s => (Number(s?.reel?.bonusCount) || 0) > 0,
+  slot_ceiling: s => (Number(s?.reel?.note?.maxGap) || 0) >= SLOT_CEILING,
+  slot_big10: s => (Number(s?.reel?.note?.big) || 0) + (Number(s?.reel?.note?.overlapBig) || 0) >= 10,
+  slot_six: s => Array.isArray(s?.reel?.note?.hints) && s.reel.note.hints.some(h => h?.text === SLOT_SIX_HINT),
   // パッキースロットのフリーズ（reel.freezeCount）
   slot_freeze: s => (Number(s?.reel?.freezeCount) || 0) > 0,
   // シーシャくじの箱を引ききった（限定台くじは除く）。寝る前の精算でラストワン賞を受け取った記録（growth.rewards の kuji:）で読む。
