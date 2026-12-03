@@ -1,5 +1,5 @@
 // ろくろ（陶芸のミニゲーム・remake/previews/rokuro/）を実際のブラウザで: 縦の板が画面に収まる、はじめの札と「？」の遊び方、
-// 手で芯出しを進められる、本編から開いた時（iframe・?embed=1）に「これにする」で結果を1回だけ送って閉じる、画像が読める。
+// 手で芯出しを進められる、立体（WebGL）の手と道具の絵・2D に戻した時も遊べる、本編から開いた時（iframe・?embed=1）に「これにする」で結果を1回だけ送って閉じる、画像が読める。
 // サーバーを8123で起動後: node remake/test/browser/rokuro_preview.mjs（ARTIFACT_DIR に画面を保存）
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -47,6 +47,15 @@ try {
     await page.screenshot({ path: `${out}/phone-intro.png` });
     await page.locator('#start').tap();
     assert.equal((await snap(page)).phase, 'play');
+    // 立体（WebGL）で描けるブラウザでは、自分の目から見た手と道具の絵が読める（描けない時は 2D の描き方に戻る）
+    if ((await snap(page)).gl) {
+      const pov = await page.evaluate(async () => {
+        const { POV_ART } = await import('./pov.mjs');
+        await Promise.all(Object.values(POV_ART).map(im => im.decode().catch(() => {})));
+        return Object.entries(POV_ART).filter(([, im]) => !(im.naturalWidth > 0)).map(([name]) => name);
+      });
+      assert.deepEqual(pov, [], '手と道具の絵が読めない');
+    }
     assert(await page.locator('#intro').isHidden());
     // 「？」で遊び方。開いている間は進まない
     await page.locator('#help').tap();
@@ -140,8 +149,10 @@ try {
     const context = await browser.newContext({ viewport: { width: 375, height: 667 } });
     const page = await context.newPage(), errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    await page.goto(page_url('mute=1&tiers=easy&tier=easy&pilot=auto&shape=wan&rate=4'));
+    // ?gl=0: 立体を使わない 2D の描き方でも最後まで挽ける
+    await page.goto(page_url('mute=1&tiers=easy&tier=easy&pilot=auto&shape=wan&rate=4&gl=0'));
     await until(page, '結果の札', s => s.phase === 'result');
+    assert.equal((await snap(page)).gl, false);
     assert.equal((await snap(page)).tier, 'easy');
     await page.locator('#again').click();
     assert(await page.locator('#intro').isVisible(), '「もう一度」は、はじめの札（段を選び直す）');

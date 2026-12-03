@@ -10,10 +10,13 @@
 //       ?tiers=easy,normal（選べる段）&tier=normal（はじめに選んでおく段）&cleared=easy（クリア済みの段）
 //       … 本編が渡す。単体で開いた時（embed なし・tiers なし）は全部の段を選べて、はじめは中級
 //       ?pilot=auto&shape=tsutsu|wan|hira&rate=1〜6（試験用の自動操縦。上手な人の入力で最後まで挽く）
+//       ?gl=0（立体を使わず 2D で描く）/ ?hq=1（GPU の無い環境でも立体を細かく描く。試験の撮影用）
 import { STEPS, STEP_LABELS, SPEED_BANDS, SHAPES, createThrow, step, throwResult, pilotInput, nearestShape,
   TIERS, TIER_LABEL, ROKURO_CLEAR_GRADE } from './model.mjs';
 import { tierLockNote } from '../../js/core/play-tiers.js';
-import { draw, targetParams, easeParams, spawnSlip } from './render.mjs';
+import { draw, targetParams, easeParams, spawnSlip, ART } from './render.mjs';
+import { createGL } from './gl.mjs';
+import { drawOverlay, surface } from './pov.mjs';
 import { createSfx } from './sfx.mjs';
 
 const params = new URLSearchParams(location.search);
@@ -28,6 +31,9 @@ const tell = message => { try { if (embedded) window.parent.postMessage(message,
 
 const $ = id => document.getElementById(id);
 const board = $('board'), canvas = $('wheel'), ctx = canvas.getContext('2d');
+// 立体の土と盤（WebGL）。使えない時（?gl=0 も）は 2D の描き方だけで描く
+const gl3d = params.get('gl') === '0' ? null : createGL($('clay3d'), { texture: ART.clay, full: params.get('hq') === '1' });
+const night = params.get('time') === 'night';
 const IMG = '../../img/';
 const art = name => `${IMG}ui/making/${name.replace(/\.png$/, '.webp')}`;
 $('studio').src = `${IMG}backgrounds/bg_kumogama_studio_${params.get('time') === 'night' ? 'night' : 'day'}.webp`;
@@ -125,6 +131,7 @@ function fit() {
   ctx.setTransform(pr, 0, 0, pr, 0, 0);
   view.w = w;
   view.h = h;
+  view.pr = pr;
 }
 addEventListener('resize', fit);
 fit();
@@ -431,7 +438,7 @@ addEventListener('pagehide', () => sfx.stop());
 // ── 毎コマ ──
 let last = performance.now();
 function frame(now) {
-  const real = Math.min(0.05, Math.max(0, (now - last) / 1000));
+  const real = Math.min(0.1, Math.max(0, (now - last) / 1000)); // 遅い端末でもゆっくり再生にならないよう、1コマ 0.1 秒まで進める
   last = now;
   const dt = real * rate;
   clock += dt;
@@ -446,8 +453,13 @@ function frame(now) {
   fx.collapse = Math.max(0, fx.collapse - dt * 1.6);
   if (s.done) fx.lift = Math.min(1, fx.lift + dt * 1.5);
   viewParams = easeParams(viewParams, targetParams(s, fx), dt);
-  spawnSlip(fx, view, s, viewParams, dt, reduced);
-  draw(view, s, viewParams, fx);
+  if (gl3d) {
+    gl3d.render(view, s, viewParams, fx, { dt: real, phase, night, ...surface(s, fx, dt) });
+    drawOverlay(view, s, viewParams, fx, gl3d, { dt, reduced, night });
+  } else {
+    spawnSlip(fx, view, s, viewParams, dt, reduced);
+    draw(view, s, viewParams, fx);
+  }
   updateUI();
   const touch = phase === 'play' && input.press && !s.needRelease ? (s.step === 'center' ? s.pressure : 0.6) : 0;
   sfx.update(phase === 'play' ? s.speed : 0, touch);
@@ -459,5 +471,6 @@ else say('ready');
 
 /** 試験用: いまの状態 */
 export function snapshot() {
-  return { phase, tier: s.tier, chosenTier: tier, sessionClears: [...sessionClears], step: s.step, done: s.done, scores: { ...s.scores }, speed: s.speed, pedal: input.pedal, pulls: [...s.pulls], shape: s.shape, result: lastResult, kept, say: $('say').dataset.line || '' };
+  return { phase, tier: s.tier, chosenTier: tier, sessionClears: [...sessionClears], step: s.step, done: s.done, scores: { ...s.scores }, speed: s.speed, pedal: input.pedal, pulls: [...s.pulls], shape: s.shape, result: lastResult, kept, say: $('say').dataset.line || '',
+    time: s.time, stepTime: s.stepTime, pressure: s.pressure, depth: s.depth, pulling: !!s.pull, guide: s.guide, grab: !!s.shapeGrab, gl: !!gl3d };
 }
