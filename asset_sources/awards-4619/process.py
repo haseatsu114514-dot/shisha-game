@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""#4619 原画（originals/<名前>_01.png）からゲーム用の絵を作る。
+- アワードの絵: 256×256 の webp（remake/img/ui/awards/<id>.webp）。ギャラリーで最大 約128px・知らせで 約56px に出す（2倍まで）
+- 等級の杯: 透明部分を詰めて正方形に置き直し、128×128 の webp（remake/img/ui/awards/cup-<等級>.webp）
+"""
+from pathlib import Path
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT.parents[1] / "remake" / "img" / "ui" / "awards"
+OUT.mkdir(parents=True, exist_ok=True)
+for src in sorted((ROOT / "originals").glob("*_01.png")):
+    name = src.stem[:-3]
+    im = Image.open(src)
+    if name.startswith("cup_"):
+        im = im.convert("RGBA")
+        box = im.getchannel("A").point(lambda a: 255 if a > 24 else 0).getbbox()
+        im = im.crop(box)
+        side = max(im.size)
+        sq = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+        sq.paste(im, ((side - im.width) // 2, (side - im.height) // 2))
+        sq.resize((128, 128), Image.LANCZOS).save(OUT / f"cup-{name[4:]}.webp", "WEBP", quality=88, method=6)
+    else:
+        im.convert("RGB").resize((256, 256), Image.LANCZOS).save(OUT / f"{name}.webp", "WEBP", quality=84, method=6)
+print("\n".join(sorted(f"{p.name} {p.stat().st_size}" for p in OUT.iterdir())))

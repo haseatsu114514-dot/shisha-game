@@ -14,11 +14,15 @@ class Element {
     this.style = { setProperty(name, value) { this[name] = value; }, getPropertyValue(name) { return this[name] || ""; } };
     this.classList = { add: (...v) => v.forEach((c) => this.classes.add(c)), remove: (...v) => v.forEach((c) => this.classes.delete(c)),
       contains: (c) => this.classes.has(c), toggle: (c, yes) => yes ? this.classes.add(c) : this.classes.delete(c) };
-    if (classes.includes("dodge-word") || classes.includes("dodge-object")) spawned++;
     this.offsetWidth = classes.includes("dodge-word") ? 160 : 22;
     this.offsetHeight = classes.includes("dodge-word") ? 28 : 22;
   }
-  append(...nodes) { this.children.push(...nodes.flat().filter(Boolean)); }
+  append(...nodes) {
+    // 出現数は生成数ではなく box への追加回数で数える（プール再利用でも出現は1回と数える。#4540）
+    const flat = nodes.flat().filter(Boolean);
+    for (const node of flat) if (node.classes?.has("dodge-word") || node.classes?.has("dodge-object")) spawned++;
+    this.children.push(...flat);
+  }
   replaceChildren(...nodes) { this.children = []; this.append(...nodes); }
   cloneNode(deep = false) {
     const node = new Element([this.tag, ...this.classes].join("."));

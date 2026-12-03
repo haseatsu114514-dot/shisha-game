@@ -483,6 +483,57 @@
         ],
         "mode": "RGBA"
       }
+    },
+    "new/sad": {
+      "prompt": "Expression variant of the SAME character, Noor Salim (27, a desert guide in Dubai who also helps at her father's shisha cafe). Reference roles IN ORDER: image 1 is the APPROVED new-style Noor normal original: keep this exact person's face design, age, tan skin, black fringe and loose low ponytail, sunglasses pushed up on the head, beige scarf, olive field shirt with rolled sleeves over a black top, tan cargo trousers, black hiking boots, adult athletic build, the exact hand-on-hip pose and arm positions, head size, figure height, outline weight and standing position, so that image 1 and this sprite can switch in the game without the head changing size, the body moving or the feet moving. Image 2 Rio is female head-to-body proportion context only, never identity. Images 3 Minto and 4 Ageha are rendering-style context only; never copy their faces, hair, bodies or clothes. Change ONLY the face (eyebrows, eyes, mouth, cheeks). Keep the body pose, both arms, both hands and the scarf exactly as image 1. Do not add props.\n\nSTYLE STANDARD (shisha-game cast): draw this character in the same artist's hand as the approved Minto, Ageha and Rio sprites. Japanese 2D visual-novel game art; confident dark outlines, slightly heavier on the outer silhouette and thinner inside; flat local colors with two to three clearly shaped cel-shadow steps; highlights only as a few deliberate bands on the hair and small catchlights in the eyes. No skin gloss, no airbrush gradients, no rim light or glow, no photographic texture, no pore or fabric micro-detail, no dense ornamental noise, no hundreds of thin hair strands. Limited palette: hair and skin plus three or four main colors. Keep this character's own eye, brow, nose and mouth shapes and natural age and gender differences; do not drift toward a generic AI pretty face.\n\nOutput ONE complete figure on a tall canvas, the figure filling the height like image 1, from the top of the hair to the soles. Entire hair, sunglasses, both hands (five fingers each) and both boots visible with a transparent margin on every side. True RGBA transparent background, also between the limbs. No floor, cast shadow, glow, border, text, labels, grid, watermark or extra objects.\n\nExpression SAD: quietly sad and a little apologetic, not crying and no tears: the inner ends of the eyebrows lifted, eyes looking slightly down, mouth closed in a small downward curve. Same pose as image 1.",
+      "generator": "OpenAI images/edits (gpt-image-2.6-sunburst, quality high, 1024x1536, transparent)",
+      "script": "asset_sources/portraits/noor-2703/gen_4640.py",
+      "issue": 4640,
+      "date": "2026-12-02",
+      "references": [
+        "asset_sources/portraits/noor-2703/new/normal-source.png",
+        "assets/sprites/character_variants/new/rio/chr_rio_normal.png",
+        "assets/sprites/character_variants/new/minto/chr_minto_normal.png",
+        "assets/sprites/character_variants/new/ageha/chr_ageha_normal.png"
+      ],
+      "source": "asset_sources/portraits/noor-2703/new/sad-source.png",
+      "source_sha256": "5fee88a0a08234a44b5cd0580fc01c901f3116453bc0a10088b0a2ac6127b1e1",
+      "output": "assets/sprites/character_variants/new/noor/chr_noor_sad.png",
+      "output_sha256": "2536482a7ee12567088fbcc34875ef859d9f46b5df399f354d8290800d4913e4"
+    },
+    "new/serious": {
+      "prompt": "Expression variant of the SAME character, Noor Salim (27, a desert guide in Dubai who also helps at her father's shisha cafe). Reference roles IN ORDER: image 1 is the APPROVED new-style Noor normal original: keep this exact person's face design, age, tan skin, black fringe and loose low ponytail, sunglasses pushed up on the head, beige scarf, olive field shirt with rolled sleeves over a black top, tan cargo trousers, black hiking boots, adult athletic build, the exact hand-on-hip pose and arm positions, head size, figure height, outline weight and standing position, so that image 1 and this sprite can switch in the game without the head changing size, the body moving or the feet moving. Image 2 Rio is female head-to-body proportion context only, never identity. Images 3 Minto and 4 Ageha are rendering-style context only; never copy their faces, hair, bodies or clothes. Change ONLY the face (eyebrows, eyes, mouth, cheeks). Keep the body pose, both arms, both hands and the scarf exactly as image 1. Do not add props.\n\nSTYLE STANDARD (shisha-game cast): draw this character in the same artist's hand as the approved Minto, Ageha and Rio sprites. Japanese 2D visual-novel game art; confident dark outlines, slightly heavier on the outer silhouette and thinner inside; flat local colors with two to three clearly shaped cel-shadow steps; highlights only as a few deliberate bands on the hair and small catchlights in the eyes. No skin gloss, no airbrush gradients, no rim light or glow, no photographic texture, no pore or fabric micro-detail, no dense ornamental noise, no hundreds of thin hair strands. Limited palette: hair and skin plus three or four main colors. Keep this character's own eye, brow, nose and mouth shapes and natural age and gender differences; do not drift toward a generic AI pretty face.\n\nOutput ONE complete figure on a tall canvas, the figure filling the height like image 1, from the top of the hair to the soles. Entire hair, sunglasses, both hands (five fingers each) and both boots visible with a transparent margin on every side. True RGBA transparent background, also between the limbs. No floor, cast shadow, glow, border, text, labels, grid, watermark or extra objects.\n\nExpression SERIOUS: earnest and focused, not angry: eyebrows level and slightly lowered, eyes steady and looking straight ahead, mouth closed in a straight line. Same pose as image 1.",
+      "generator": "OpenAI images/edits (gpt-image-2.6-sunburst, quality high, 1024x1536, transparent)",
+      "script": "asset_sources/portraits/noor-2703/gen_4640.py",
+      "issue": 4640,
+      "date": "2026-12-02",
+      "references": [
+        "asset_sources/portraits/noor-2703/new/normal-source.png",
+        "assets/sprites/character_variants/new/rio/chr_rio_normal.png",
+        "assets/sprites/character_variants/new/minto/chr_minto_normal.png",
+        "assets/sprites/character_variants/new/ageha/chr_ageha_normal.png"
+      ],
+      "source": "asset_sources/portraits/noor-2703/new/serious-source.png",
+      "source_sha256": "df0ce1add80146ee33082b2371845d46f03b4dde24964f64789fc89e76c78c31",
+      "output": "assets/sprites/character_variants/new/noor/chr_noor_serious.png",
+      "output_sha256": "26263f2b896881a9ed1a23a0a96ff112411197aef2a85fe40ef483e2821d1874"
+    },
+    "new/blush": {
+      "prompt": "Expression variant of the SAME character, Noor Salim (27, a desert guide in Dubai who also helps at her father's shisha cafe). Reference roles IN ORDER: image 1 is the APPROVED new-style Noor normal original: keep this exact person's face design, age, tan skin, black fringe and loose low ponytail, sunglasses pushed up on the head, beige scarf, olive field shirt with rolled sleeves over a black top, tan cargo trousers, black hiking boots, adult athletic build, the exact hand-on-hip pose and arm positions, head size, figure height, outline weight and standing position, so that image 1 and this sprite can switch in the game without the head changing size, the body moving or the feet moving. Image 2 Rio is female head-to-body proportion context only, never identity. Images 3 Minto and 4 Ageha are rendering-style context only; never copy their faces, hair, bodies or clothes. Change ONLY the face (eyebrows, eyes, mouth, cheeks). Keep the body pose, both arms, both hands and the scarf exactly as image 1. Do not add props.\n\nSTYLE STANDARD (shisha-game cast): draw this character in the same artist's hand as the approved Minto, Ageha and Rio sprites. Japanese 2D visual-novel game art; confident dark outlines, slightly heavier on the outer silhouette and thinner inside; flat local colors with two to three clearly shaped cel-shadow steps; highlights only as a few deliberate bands on the hair and small catchlights in the eyes. No skin gloss, no airbrush gradients, no rim light or glow, no photographic texture, no pore or fabric micro-detail, no dense ornamental noise, no hundreds of thin hair strands. Limited palette: hair and skin plus three or four main colors. Keep this character's own eye, brow, nose and mouth shapes and natural age and gender differences; do not drift toward a generic AI pretty face.\n\nOutput ONE complete figure on a tall canvas, the figure filling the height like image 1, from the top of the hair to the soles. Entire hair, sunglasses, both hands (five fingers each) and both boots visible with a transparent margin on every side. True RGBA transparent background, also between the limbs. No floor, cast shadow, glow, border, text, labels, grid, watermark or extra objects.\n\nExpression BLUSH: shy and happy: a light pink blush across both cheeks and the bridge of the nose drawn as a flat cel color (no airbrush), eyes glancing a little to the side, a small closed-mouth smile. Same pose as image 1.",
+      "generator": "OpenAI images/edits (gpt-image-2.6-sunburst, quality high, 1024x1536, transparent)",
+      "script": "asset_sources/portraits/noor-2703/gen_4640.py",
+      "issue": 4640,
+      "date": "2026-12-02",
+      "references": [
+        "asset_sources/portraits/noor-2703/new/normal-source.png",
+        "assets/sprites/character_variants/new/rio/chr_rio_normal.png",
+        "assets/sprites/character_variants/new/minto/chr_minto_normal.png",
+        "assets/sprites/character_variants/new/ageha/chr_ageha_normal.png"
+      ],
+      "source": "asset_sources/portraits/noor-2703/new/blush-source.png",
+      "source_sha256": "fa8301b91e172bcf703225e626a355c7ab10c29b1e1e0f0addae1638dda6d748",
+      "output": "assets/sprites/character_variants/new/noor/chr_noor_blush.png",
+      "output_sha256": "619593b4bd26d546d0944f51ccfaed93765b290db0c668b42a03b157556930cb"
     }
   }
 }

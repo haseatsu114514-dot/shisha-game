@@ -129,6 +129,7 @@ export const HOME_CALLS = Object.freeze([
   { scene: "ch3_home_call_adam_menu_back", from: "adam" },
   { scene: "ch3_home_call_rio_attachment", from: "rio" },
   { scene: "ch3_home_call_kumicho_glasses", from: "kumicho" },
+  { scene: "ch3_home_call_tsumugi_blue", from: "tsumugi" },
   { scene: "ch3_home_call_kuraudo_wrong_case", from: "kuraudo", night: true },
 ].map(call => Object.freeze(call)));
 export const HOME_CALL_IDS = Object.freeze(HOME_CALLS.map(call => call.scene));

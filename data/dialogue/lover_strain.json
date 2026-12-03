@@ -1918,7 +1918,7 @@
       "lines": [
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "serious",
           "text": "……ハジメ。今、話せる？"
         },
         {
@@ -1939,7 +1939,7 @@
       "lines": [
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "sad",
           "text": "……この話、前にもしたよね。同じ砂に、また埋まっちゃった"
         }
       ]
@@ -1955,7 +1955,7 @@
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "sad",
           "text": "遠いのは、最初から分かってた。……でも、構ってもらえないのは、さみしい"
         }
       ]
@@ -1966,7 +1966,7 @@
       "lines": [
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "serious",
           "text": "LIME、何日も開いてないでしょ。こっちは、時差の分も待ってるのに"
         },
         {
@@ -1982,7 +1982,7 @@
       "lines": [
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "serious",
           "text": "画面のハジメ、最近、こっちを見てない時がある"
         },
         {
@@ -2008,7 +2008,7 @@
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "sad",
           "text": "友達なら、時差を数えなくていい。……私、数えるの、疲れちゃった"
         },
         {
@@ -2067,7 +2067,7 @@
           },
           {
             "speaker": "noor",
-            "face": "normal",
+            "face": "sad",
             "text": "もう少しだけ待つ。でも、さみしいのは、まだ残ってるからね"
           },
           {
@@ -2083,7 +2083,7 @@
           },
           {
             "speaker": "noor",
-            "face": "normal",
+            "face": "sad",
             "text": "……うん。……分かった"
           },
           {
@@ -2145,12 +2145,12 @@
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "blush",
           "text": "……日本の時計、ホームから消せなかったの。友達に戻ってからも"
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "serious",
           "text": "条件、ひとつ。黙る時は、先に「黙る」って言うこと"
         },
         {

@@ -592,7 +592,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
         ]),
       ]),
     ]),
-    el("span.axe-flick-caption", { "aria-hidden": "true", text: "上へフリック" }),
+    el("span.axe-flick-caption", { "aria-hidden": "true", text: "枠内で上へフリック" }),
   ]);
   let swipeShown = false, arrowBend = 0;
   pullHandle.addEventListener("animationend", e => {

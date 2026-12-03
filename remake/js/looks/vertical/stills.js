@@ -46,9 +46,19 @@ export const PORTRAIT_STILLS = new Set([
   "cg_rio_lover_wet",
   "cg_ch4_beach_lover_tsumugi", "cg_ch4_beach_lover_minto", "cg_ch4_beach_lover_rio", "cg_ch4_beach_lover_ageha",
   "cg_ch4_beach_lover_mashiro", "cg_ch4_beach_lover_samechan", "cg_ch4_beach_lover_hiyori", "cg_ch4_beach_lover_noor",
+  // ヒロイン同士の百合スチル（縦だけの絵・portrait_only。2026-12-03 オーナー承認、Issue #4691 ペア2 ひより×みんと）。
+  // 画像は未生成のため、着地までは PENDING_PORTRAIT_STILLS で先読みと表示を抑止し、既存の立ち絵・表情で成立させる。
+  "cg_hiyori_minto_seat",
 ]);
 
-/** 縦の絵の URL（無ければ null） */
+/** 登録・配線済みだが画像ファイル（remake/img/cgs/portrait/<id>.webp）が未着地のスチル。画像を追加したらここから外す。 */
+export const PENDING_PORTRAIT_STILLS = new Set([
+  "cg_hiyori_minto_seat",
+]);
+
+/** 縦の絵の URL（無ければ null。画像未着地のスチルも 404 や空白表示を防ぐため null を返す） */
 export function portraitStillUrl(id) {
-  return id && PORTRAIT_STILLS.has(id) ? imgFileUrl(`cgs/portrait/${id}.webp`) : null;
+  return id && PORTRAIT_STILLS.has(id) && !PENDING_PORTRAIT_STILLS.has(id)
+    ? imgFileUrl(`cgs/portrait/${id}.webp`)
+    : null;
 }

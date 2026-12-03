@@ -285,7 +285,7 @@
         ],
         "silent": [
           { "speaker": "", "face": "", "text": "返事までに、少し間があいた。" },
-          { "speaker": "noor", "face": "normal", "text": "……電波、遠いね。五時間ぶん" }
+          { "speaker": "noor", "face": "sad", "text": "……電波、遠いね。五時間ぶん" }
         ]
       }
     },
