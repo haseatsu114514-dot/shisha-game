@@ -197,12 +197,13 @@ await suite("debug-tools", async check => {
         assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_config")).portraitStyle), style);
       }
       await page.locator(t("debug-toggle")).click();
+      // #4696: 通常の設定画面からは外した。端末の設定がほかの所（会話プレビューなど）で変わっても、開き直した DBG は追随する
       await page.locator(t("vn-config")).click();
-      assert.equal(await page.locator(`${t("cfg-portrait-style")} [aria-checked="true"]`).getAttribute("value"), "new");
-      await page.locator(`${t("cfg-portrait-style")} button[value="classic"]`).click();
+      assert.equal(await page.locator(t("cfg-portrait-style")).count(), 0, "normal CONFIG no longer shows the portrait style");
       await page.locator(t("cfg-close")).click();
+      await page.evaluate(async () => { (await import("./js/core/state.js")).config.portraitStyle = "classic"; });
       await openPanel(page);
-      assert.equal(await select.inputValue(), "classic", "DBG syncs changes from normal CONFIG");
+      assert.equal(await select.inputValue(), "classic", "DBG syncs the shared device setting when reopened");
       await select.selectOption("classic");
       await page.locator(t("debug-toggle")).click();
       await page.waitForTimeout(350);

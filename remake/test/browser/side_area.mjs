@@ -257,12 +257,19 @@ await suite("side-area", async check => {
   }, { viewport: { width: 1024, height: 768 }, isMobile: true, hasTouch: true });
 
   await check("setting-switches-back-to-blur-only", async page => {
+    // #4696: 設定画面の「左右の余白」は外した。保存キー sideArea と読む側は残すので、保存して当て直すと切り替わる
+    const setSideArea = (value) => page.evaluate(async (value) => {
+      const { config, saveConfig } = await import("./js/core/state.js");
+      config.sideArea = value; saveConfig();
+      (await import("./js/core/side-area.js")).refreshSideArea();
+    }, value);
     await page.locator(t("title-config")).click();
     await page.locator(".cfg-modal").waitFor();
-    await page.locator(`${t("cfg-side-area")} button[value="plain"]`).click();
+    assert.equal(await page.locator(t("cfg-side-area")).count(), 0, "設定画面には出さない");
+    await setSideArea("plain");
     assert.deepEqual(await mode(page), { side: "off", pad: "off" });
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_config") || "{}").sideArea), "plain");
-    await page.locator(`${t("cfg-side-area")} button[value="full"]`).click();
+    await setSideArea("full");
     assert.deepEqual(await mode(page), { side: "wide", pad: "on" });
   }, PHONE);
 

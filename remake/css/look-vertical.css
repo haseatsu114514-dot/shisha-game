@@ -840,6 +840,29 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-shell[data-scene="sheet"] .vt-over { inset: 0 0 var(--bottom-h) 0; }
 .vt-shell[data-scene="sheet"][data-layout="full"] .vt-over { inset: 0; }
 .vt-shell[data-layout="full"][data-sheet="modal"] .vt-sheet-host { inset: max(var(--u), env(safe-area-inset-top)) var(--u) max(var(--u), env(safe-area-inset-bottom)); }
+/* 設定（#4696 オーナー「細かったり見づらい」）: 見出しは左に金の印を付けた帯、項目名は 1.5→1.7u の太字、
+   押す所（段・ON/OFF・ミュート・セーブの引っ越し）は高さ 4.4→5.2u・字 1.7u、スライダーは高さ 5.2u・つまみ 2.8u（標準の小さなつまみをやめる） */
+.vt-sheet-host .vt-sheet-pane .s-cfg > .rs-h.s-cfg-heading {
+  margin-top: calc(1.2 * var(--u));
+  padding: calc(0.7 * var(--u)) calc(1.2 * var(--u));
+  border-left: calc(0.5 * var(--u)) solid var(--r-gold);
+  border-radius: calc(0.6 * var(--u));
+  background: var(--r-panel);
+  font-size: calc(1.9 * var(--u));
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.06em;
+}
+.vt-sheet-host .vt-sheet-pane .s-cfg > .rs-h.s-cfg-heading:first-child { margin-top: 0; }
+.vt-sheet-host .vt-sheet-pane .s-cfg-row > .rs-inl:first-child { font-size: calc(1.7 * var(--u)); line-height: 1.4; }
+.vt-shell .vt-sheet-host .vt-sheet-pane .s-cfg :is(.rs-btn, .rs-check) { min-height: max(44px, calc(5.2 * var(--u))); padding: calc(0.8 * var(--u)) calc(1.4 * var(--u)); font-size: calc(1.7 * var(--u)); line-height: 1.35; }
+.vt-shell .vt-sheet-host .vt-sheet-pane .s-cfg .rs-check { min-width: calc(9 * var(--u)); font-weight: 700; }
+.vt-sheet-host .vt-sheet-pane .s-cfg .rs-range { -webkit-appearance: none; appearance: none; height: max(44px, calc(5.2 * var(--u))); background: transparent; cursor: pointer; }
+.vt-sheet-host .vt-sheet-pane .s-cfg .rs-range::-webkit-slider-runnable-track { height: calc(0.9 * var(--u)); border-radius: var(--u); background: var(--r-black); box-shadow: inset 0 0 0 calc(0.15 * var(--u)) var(--r-line); }
+.vt-sheet-host .vt-sheet-pane .s-cfg .rs-range::-moz-range-track { height: calc(0.9 * var(--u)); border-radius: var(--u); background: var(--r-black); box-shadow: inset 0 0 0 calc(0.15 * var(--u)) var(--r-line); }
+.vt-sheet-host .vt-sheet-pane .s-cfg .rs-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: calc(2.8 * var(--u)); height: calc(2.8 * var(--u)); margin-top: calc(-0.95 * var(--u)); border: calc(0.3 * var(--u)) solid var(--r-ink); border-radius: 50%; background: var(--r-gold); }
+.vt-sheet-host .vt-sheet-pane .s-cfg .rs-range::-moz-range-thumb { width: calc(2.8 * var(--u)); height: calc(2.8 * var(--u)); border: calc(0.3 * var(--u)) solid var(--r-ink); border-radius: 50%; background: var(--r-gold); }
+.vt-sheet-host .vt-sheet-pane .s-cfg .rs-range:focus-visible { outline: calc(0.2 * var(--u)) solid #ffffff; outline-offset: calc(0.3 * var(--u)); }
 
 /* 背の低い画面（試作の @container phone (max-height: 80rem)・(max-height: 71rem) と同じ段階。外枠の幅は 39u なので、高さ 80u 以下 ＝ 縦横比 39/80 以上）。
    上と下の高さは外枠の直下の層ごとに計算し直す（外枠に書いた式は外枠の値で決まってしまうため） */

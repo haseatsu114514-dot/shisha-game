@@ -233,10 +233,11 @@
   align-items: flex-start;
   text-align: left;
 }
-.vt-sheet-pane .s-cfg { gap: calc(var(--d) * 6); }
-.vt-sheet-pane .s-cfg-row { display: flex; flex-direction: column; align-items: stretch; gap: calc(var(--d) * 3); padding-bottom: calc(var(--d) * 5); border-bottom: calc(var(--d) * 1) solid var(--r-line); }
-.vt-sheet-pane .s-cfg-row > .rs-inl:first-child { color: var(--r-lilac); }
-.vt-sheet-pane .s-cfg-seg { gap: calc(var(--d) * 3); }
+/* 設定の行（#4696 オーナー「細かったり見づらい」）: 細い罫線で区切らず、間を空けて見出しの帯でまとめる。字・押す所の大きさは look-vertical.css */
+.vt-sheet-pane .s-cfg { gap: calc(var(--d) * 10); }
+.vt-sheet-pane .s-cfg-row { display: flex; flex-direction: column; align-items: stretch; gap: calc(var(--d) * 5); }
+.vt-sheet-pane .s-cfg-row > .rs-inl:first-child { color: var(--r-lilac); font-weight: 700; }
+.vt-sheet-pane .s-cfg-seg { gap: calc(var(--d) * 4); }
 .vt-sheet-pane .s-cfg-seg > .rs-btn { flex: 1 1 0; justify-content: center; }
 .vt-sheet-pane .s-xfer-btns { display: flex; flex-wrap: wrap; gap: calc(var(--d) * 3); }
 .vt-sheet-host .vt-sheet-pane .rs-btn.s-save-slot { flex-direction: column; align-items: stretch; width: 100%; }

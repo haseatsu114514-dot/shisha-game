@@ -1,4 +1,3 @@
-import { VOTE_SETTING_OPTIONS } from "../core/vote-style.js";
 // タイトル画面。
 import { parseCastSave } from "../core/legacy-cast-save.js";
 import { el } from "../core/util.js";
@@ -17,8 +16,6 @@ import { extraUnlocked } from "../core/extra-games.js";
 import { loadWithRecovery, saveHeadline } from "./saves.js";
 import { pickTitleArt, prepareTitleArt } from "./title-art.js";
 import { createUiThemeSelect } from "../core/ui-theme.js";
-import { normalizeCraftVersion } from "../core/craft-version.js";
-import { refreshSideArea } from "../core/side-area.js";
 import { comicLoadingRequired, setLoadingComicsMode } from "../core/loading.js";
 import { fullscreenButton, saveTransferRow } from "./save-transfer.js";
 
@@ -526,19 +523,6 @@ export async function openConfig(opts = {}) {
   const loadingComics = document.body?.dataset?.screen === "preview" ? null :
     segRow("ロード画面の漫画", "cfg-loading-comics", [["always", "いつも"], ["wait", "待つ時だけ"]],
       comicLoadingRequired() ? "always" : "wait", setLoadingComicsMode);
-  // #3795: 通常制作は桜井版。第1章大会の既存の切替だけ残し、次の試合から効かせる。
-  const craftVersion = segRow("第1章大会の審査方式", "cfg-craft-version", VOTE_SETTING_OPTIONS,
-    normalizeCraftVersion(config.craftVersion), (v) => setConfig("craftVersion", v));
-  const portraits = segRow("会話の立ち絵", "cfg-portrait-style", [["classic", "旧"], ["new", "新"]],
-    config.portraitStyle === "classic" ? "classic" : "new", (v) => setConfig("portraitStyle", v));
-  const introArt = segRow("登場カットインの絵柄", "cfg-intro-art", [["classic", "旧"], ["graphic", "新"]],
-    config.introArtStyle === "classic" ? "classic" : "graphic", (v) => setConfig("introArtStyle", v));
-  // 立ち絵から登場カットインへの「変身」（2026-11-02 オーナー採用。グラフィック絵柄のときだけ効く）
-  const introTransition = segRow("登場カットインへの変身", "cfg-intro-transition", [["none", "なし"], ["morph", "変身"]],
-    config.introTransition === "none" ? "none" : "morph", (v) => setConfig("introTransition", v));
-  // 左右の余白（横長のスマホでステージの外に余る所・YHK）。余白が無い画面では何も変わらない。
-  const sideArea = segRow("左右の余白", "cfg-side-area", [["full", "帯とボタン"], ["plain", "ぼかしだけ"]],
-    config.sideArea === "plain" ? "plain" : "full", (v) => { setConfig("sideArea", v); refreshSideArea(); });
   const reduceShake = el("input", {
     type: "checkbox", dataset: { test: "cfg-reduce-shake" },
     onchange: (e) => { config.reduceShake = e.target.checked; document.body.classList.toggle("reduce-shake", config.reduceShake); persist(); opts.onChange?.("reduceShake", config.reduceShake); },
@@ -563,11 +547,6 @@ export async function openConfig(opts = {}) {
   });
   // 既存端末の片方だけオンの値は開いただけでは変えず、操作時に両方へ反映する。
   shortSeen.checked = !!(config.shortSeen || config.fastDaily);
-  const effectColors = el("input", {
-    type: "checkbox", dataset: { test: "cfg-stat-effect-colors" },
-    onchange: (e) => { config.statEffectColors = e.target.checked; persist(); opts.onChange?.("statEffectColors", config.statEffectColors); },
-  });
-  effectColors.checked = config.statEffectColors !== false;
   // ミュートは 🔇 のトグル（#2857）。保存キーは従来どおり config.mute。
   const mute = el("button.cfg-mute", {
     type: "button", dataset: { test: "cfg-mute" }, "aria-label": "ミュート", "aria-pressed": String(!!config.mute),
@@ -596,16 +575,10 @@ export async function openConfig(opts = {}) {
       autoSpeed,
       skipMode,
       loadingComics,
-      introArt,
-      introTransition,
       row("揺れ・閃光を減らす", reduceShake),
       row("演出を短く", shortSeen),
       heading("画面"),
       row("UIデザイン", createUiThemeSelect(config.uiTheme, value => { config.uiTheme = value; persist(); opts.onChange?.("uiTheme", value); })),
-      portraits,
-      sideArea,
-      craftVersion,
-      row("能力の効き目を色で表示", effectColors),
       ...(fullscreen ? [el("div.cfg-row", [el("span", { text: "全画面" }), fullscreen])] : []),
     ]),
     options: [{ label: "閉じる", value: true, primary: true, test: "cfg-close" }],
