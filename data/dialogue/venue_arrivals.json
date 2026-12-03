@@ -8,7 +8,7 @@
         { "type": "sfx", "id": "axe_impact" },
         { "speaker": "", "face": "", "text": "金網の向こうから、斧が板に刺さる乾いた音が響いてくる。" },
         { "speaker": "hajime", "face": "normal", "text": "（……どこで声をかければいいんだろう）" },
-        { "speaker": "maki", "face": "normal", "text": "いらっしゃい！　そこ、突っ立ってないで入んな" },
+        { "speaker": "maki", "face": "normal", "text": "いらっしゃい！ そこ、突っ立ってないで入んな" },
         { "speaker": "", "face": "", "text": "革のエプロンの女の人が、布で斧の柄を拭きながら歩いてきた。" },
         { "type": "condition", "condition_type": "flag", "flag": "_hiyori_real_self_known", "next_true": "came_before", "next_false": "brand_new" }
       ],
@@ -66,7 +66,7 @@
       "dialogue_id": "axe_arrival_regulars",
       "lines": [
         { "speaker": "", "face": "", "text": "店に入ると、奥のレーンで歓声が上がった。仕事帰りらしい三人組だ。" },
-        { "speaker": "maki", "face": "smile", "text": "いらっしゃい！　今ね、あそこの一人が初めて真ん中に刺したとこ" },
+        { "speaker": "maki", "face": "smile", "text": "いらっしゃい！ 今ね、あそこの一人が初めて真ん中に刺したとこ" },
         { "speaker": "hajime", "face": "normal", "text": "それで、あんなに喜んでるんですね" },
         { "speaker": "maki", "face": "smile", "text": "一本刺さると、みんな同じ顔になる。歳も肩書きも関係なくね" },
         { "speaker": "hajime", "face": "smile", "text": "（いい顔だ。うちの店で、最初の一口を吸った人みたいだ）" },
@@ -90,7 +90,7 @@
       "lines": [
         { "speaker": "", "face": "", "text": "入口で頭を下げると、マキさんが自分の手のひらを見せてきた。" },
         { "speaker": "maki", "face": "normal", "text": "いらっしゃい。あんた、今日は手、荒れてないかい" },
-        { "speaker": "hajime", "face": "normal", "text": "手、ですか？　仕事で洗ってばかりなので、少し" },
+        { "speaker": "hajime", "face": "normal", "text": "手、ですか？ 仕事で洗ってばかりなので、少し" },
         { "speaker": "maki", "face": "normal", "text": "乾いた手は滑る。投げる前に、そこの粉を少しだけつけな" },
         { "speaker": "hajime", "face": "normal", "text": "粉の量でも、変わるんですね" },
         { "speaker": "maki", "face": "smile", "text": "つけすぎると今度は離れない。何でも、ちょうどがあるのさ" },
@@ -127,7 +127,7 @@
         { "speaker": "", "face": "", "text": "レーンの前で、マキさんが二人連れに持ち方を教えていた。" },
         { "speaker": "maki", "face": "normal", "text": "……そう、両手で。振りかぶったら、あとは前に置いてくるだけ" },
         { "speaker": "", "face": "", "text": "一投目は板に当たって落ちた。二人が顔を見合わせて笑う。" },
-        { "speaker": "maki", "face": "smile", "text": "惜しい！　今のでいいんだよ、次は刺さる" },
+        { "speaker": "maki", "face": "smile", "text": "惜しい！ 今のでいいんだよ、次は刺さる" },
         { "speaker": "", "face": "", "text": "こちらに気づいたマキさんが、片手を上げた。" },
         { "speaker": "maki", "face": "normal", "text": "いらっしゃい。あんたは説明なしでいいね。どっちで投げる？" }
       ]
@@ -135,7 +135,7 @@
     {
       "dialogue_id": "axe_regular_a",
       "lines": [
-        { "speaker": "maki", "face": "smile", "text": "いらっしゃい！　いつものレーン、空けてあるよ" },
+        { "speaker": "maki", "face": "smile", "text": "いらっしゃい！ いつものレーン、空けてあるよ" },
         { "speaker": "hajime", "face": "smile", "text": "ありがとうございます。今日もお願いします" }
       ]
     },
@@ -184,7 +184,7 @@
       "dialogue_id": "axe_arrival_champion",
       "lines": [
         { "speaker": "", "face": "", "text": "店に入ると、マキさんがカウンターから身を乗り出した。" },
-        { "speaker": "maki", "face": "excited", "text": "来た来た！　聞いたよ、大会で優勝したんだって？" },
+        { "speaker": "maki", "face": "excited", "text": "来た来た！ 聞いたよ、大会で優勝したんだって？" },
         { "speaker": "hajime", "face": "surprise", "text": "え、どこで聞いたんですか" },
         { "speaker": "maki", "face": "smile", "text": "うちの客が教えてくれたのさ。この辺の店の子が勝ったって" },
         { "speaker": "hajime", "face": "smile", "text": "ありがとうございます。……なんだか照れますね" },
@@ -235,7 +235,7 @@
     {
       "dialogue_id": "axe_finish_record",
       "lines": [
-        { "speaker": "maki", "face": "excited", "text": "おっ、自己ベスト！　いい仕事したねえ、あんたも斧も！" },
+        { "speaker": "maki", "face": "excited", "text": "おっ、自己ベスト！ いい仕事したねえ、あんたも斧も！" },
         { "speaker": "hajime", "face": "smile", "text": "ありがとうございます。最後の一投、手が勝手に動きました" },
         { "speaker": "maki", "face": "smile", "text": "それが「斧に仕事をさせる」ってことさ。黒板、書き換えとくよ" },
         { "speaker": "", "face": "", "text": "店を出ても、刺さった時の手応えが、しばらく手のひらに残っていた。" }
@@ -253,7 +253,7 @@
     {
       "dialogue_id": "axe_finish_a",
       "lines": [
-        { "speaker": "maki", "face": "smile", "text": "お疲れ！　刺さった時の手応え、次も覚えときなよ" },
+        { "speaker": "maki", "face": "smile", "text": "お疲れ！ 刺さった時の手応え、次も覚えときなよ" },
         { "speaker": "hajime", "face": "smile", "text": "はい。肩が軽くなりました" },
         { "speaker": "maki", "face": "normal", "text": "それで十分。またおいで" },
         { "speaker": "", "face": "", "text": "扉を閉めると、斧の音が遠くなった。夜風が、汗をかいた首に気持ちいい。" }
@@ -271,7 +271,7 @@
     {
       "dialogue_id": "axe_finish_c",
       "lines": [
-        { "speaker": "maki", "face": "smile", "text": "はい、お疲れ！　今日の分、ちゃんと書いといたからね" },
+        { "speaker": "maki", "face": "smile", "text": "はい、お疲れ！ 今日の分、ちゃんと書いといたからね" },
         { "speaker": "hajime", "face": "smile", "text": "次は、もう少し真ん中に寄せます" },
         { "speaker": "maki", "face": "normal", "text": "欲張ると肩に出るよ。ま、その欲も嫌いじゃないけどね" },
         { "speaker": "", "face": "", "text": "裏通りを抜けると、商店街の灯りはもう半分消えていた。" }
@@ -556,7 +556,7 @@
         { "speaker": "hajime", "face": "normal", "text": "最初の一人って、勇気がいりますよね" },
         { "speaker": "yoru", "face": "normal", "text": "本人は勇気だと思ってないよ。音が来たから、動いてるだけ" },
         { "speaker": "hajime", "face": "normal", "text": "（最初に感想を言ってくれるお客さんみたいだ）" },
-        { "speaker": "yoru", "face": "normal", "text": "はじめくんも、最初の一曲を置いてみる？　デッキは空いてる" }
+        { "speaker": "yoru", "face": "normal", "text": "はじめくんも、最初の一曲を置いてみる？ デッキは空いてる" }
       ]
     },
     {
@@ -651,7 +651,7 @@
       "dialogue_id": "camel_arrival_water",
       "lines": [
         { "speaker": "", "face": "", "text": "朝のレース場。柵の内側で、ハリールがバケツの水を替えていた。" },
-        { "speaker": "faris", "face": "smile", "text": "ハジメ、おはよう！　今日のハビーバ、朝ごはん全部食べたって" },
+        { "speaker": "faris", "face": "smile", "text": "ハジメ、おはよう！ 今日のハビーバ、朝ごはん全部食べたって" },
         { "speaker": "hajime", "face": "smile", "text": "おはようございます。じゃあ、機嫌はいいんですね" },
         { "speaker": "khalil", "face": "normal", "text": "腹が満ちた日は、前半に行きたがる。お前が抑えろ" },
         { "speaker": "hajime", "face": "normal", "text": "声を、遅らせるんですか？" },
@@ -676,7 +676,7 @@
       "dialogue_id": "camel_arrival_ears",
       "lines": [
         { "speaker": "", "face": "", "text": "柵のそばで、ハビーバがこちらを見ていた。耳が、片方だけ前を向く。" },
-        { "speaker": "faris", "face": "excited", "text": "ほら！　ハジメの足音、もう覚えてるんだよ" },
+        { "speaker": "faris", "face": "excited", "text": "ほら！ ハジメの足音、もう覚えてるんだよ" },
         { "speaker": "hajime", "face": "smile", "text": "本当かな。おはよう、ハビーバ" },
         { "speaker": "", "face": "", "text": "名前を呼ぶと、ハビーバは鼻を一度鳴らして、ゆっくり首を戻した。" },
         { "speaker": "khalil", "face": "normal", "text": "返事をした。今日は、お前の声を聞く気がある" },
@@ -686,7 +686,7 @@
     {
       "dialogue_id": "camel_regular_a",
       "lines": [
-        { "speaker": "faris", "face": "smile", "text": "ハジメ、おはよう！　ハビーバ、もう柵の前で待ってる" },
+        { "speaker": "faris", "face": "smile", "text": "ハジメ、おはよう！ ハビーバ、もう柵の前で待ってる" },
         { "speaker": "hajime", "face": "smile", "text": "おはようございます。今日もお願いします" },
         { "speaker": "khalil", "face": "normal", "text": "乗りなさい" }
       ]

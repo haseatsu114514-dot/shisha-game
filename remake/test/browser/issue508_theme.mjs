@@ -147,7 +147,7 @@ await suite("issue508-theme", async checkAll => {
       } else assert.deepEqual(result.current, result.before, `Changed state effect: ${JSON.stringify(opts)}`);
       const ls = result.lines;
       if (opts.id === "ch1_naru_fourth") {
-        assert.equal(ls.includes("なるは台に目を落とし、炭をひとつ、少し動かした。"), opts.naru >= 3);
+        assert.equal(ls.includes("なるは台に目を落とし、炭を一つ、少し動かした。"), opts.naru >= 3);
         assert(ls.includes("（──たぶん、気のせいだ）"));
       }
       if (opts.id === "ch1_tournament_arrival") {
@@ -202,7 +202,7 @@ await suite("issue508-theme", async checkAll => {
       await prepare(page);
       await page.evaluate(() => { T.vn.vnTest.turbo = false; T.core.config.textSpeed = 4; T.fresh(); window.finished = false;
         T.vn.play("ch1_salaryman_regular").then(() => { window.finished = true; }); });
-      await advanceTo(page, "いつもの鉄仮面さんが、いつもの席に座る。襟元に指を入れて、無言でメニューを指差した。", touch);
+      await advanceTo(page, "いつもの鉄仮面さんが、いつもの席に座る。襟元に指を入れて、無言でメニューを指さした。", touch);
       await snapshotPortrait(page, "normal");
       await page.screenshot({ path: `${shotDir}/${label}-salaryman-regular.png` });
       const skip = page.getByRole("button", { name: "SKIP", exact: true });

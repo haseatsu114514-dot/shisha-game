@@ -273,7 +273,7 @@
         { "speaker": "volk", "face": "normal", "text": "……ドバイの店は、どうだった" },
         { "speaker": "hajime", "face": "normal", "text": "どこも冷房が強くて、空気が乾いてました。炭が、tonariより早く白くなって" },
         { "speaker": "volk", "face": "normal", "text": "乾いた部屋か……書いておく" },
-        { "speaker": "", "text": "ヴォルクは手帳に一行足してから、木箱のふたを開けた。" },
+        { "speaker": "", "text": "ヴォルクは手帳に一行足してから、木箱の蓋を開けた。" },
         { "speaker": "", "text": "中には、素焼きのハガルが一つ。胴に、短い線が何十本も刻んである。" },
         { "speaker": "hajime", "face": "surprise", "text": "こんなに、線が……何本あるんですか" },
         { "speaker": "volk", "face": "normal", "text": "数えるな。ブラストミントを作り直すたびに、一本ずつ刻んだ" },
