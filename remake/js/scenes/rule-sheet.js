@@ -5,7 +5,7 @@ import { REGULATION, regulationFor } from "../craft/steps.js";
 import { voteStyleFrom } from "../core/vote-style.js";
 import { COMPARISON_MARGIN } from "../chapters/tournament-ballot.js";
 import { ch1RoundPoints, isSakuraiVotes, SAKURAI } from "../craft/ch1-votes.js";
-import { JUDGE_PROFILES as CH2_JUDGE_PROFILES, SPEND as CH2_SPEND } from "../chapters/ch2-tournament-state.js";
+import { CH2_JUDGE_BIAS, JUDGE_PROFILES as CH2_JUDGE_PROFILES, SPEND as CH2_SPEND, chapterTwoJudges } from "../chapters/ch2-tournament-state.js";
 import { JUDGE_PROFILES as CH3_JUDGE_PROFILES, SPEND as CH3_SPEND } from "../chapters/ch3-tournament-state.js";
 import { CH4_JUDGE_WEIGHTS, CH4_SPEND } from "../chapters/ch4-tournament-state.js";
 
@@ -68,10 +68,12 @@ const standings = order =>
 
 function laterJudging(chapter) {
   if (chapter === 2) {
-    const { uezono, dr_charcoal, sensu } = CH2_JUDGE_PROFILES;
+    const progress = state?.flags?._ch2_tournament;
+    const [guest, doctor, chair] = chapterTwoJudges(progress);
+    const { ageha, kuraudo } = CH2_JUDGE_BIAS[guest];
     return [
-      `その回までの出来栄えを比べる。${uezono.label}は好みであげはに4点、クラウドに1点、${dr_charcoal.label}は神崎竜二に3点、${sensu.label}はクラウドに3点を評価に加える。`,
-      allocation(CH2_SPEND, state?.flags?._ch2_tournament),
+      `その回までの出来栄えを比べる。${CH2_JUDGE_PROFILES[guest].label}はあげはに${ageha}点、クラウドに${kuraudo}点、${CH2_JUDGE_PROFILES[doctor].label}は神崎竜二に${CH2_JUDGE_BIAS[doctor].kumicho}点、${CH2_JUDGE_PROFILES[chair].label}はクラウドに${CH2_JUDGE_BIAS[chair].kuraudo}点を評価に加える。`,
+      allocation(CH2_SPEND, progress),
       standings("あげは・はじめ・神崎竜二・クラウド"),
     ];
   }

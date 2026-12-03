@@ -1660,6 +1660,90 @@
           }
         ]
       }
+    },
+    {
+      "dialogue_id": "ch2_samechan_tasting_seats",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "受付を抜けると、客席の端でサメちゃんが椅子と椅子の間に拳を入れていた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "何してるの、サメちゃん。"
+        },
+        {
+          "type": "set_flag",
+          "flag": "_samechan_nickname_known"
+        },
+        {
+          "speaker": "samechan",
+          "face": "serious",
+          "text": "隣の椅子まで、拳二つじゃ。ここでホースを渡すと、肘が当たるのう。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "サメちゃんが隣の席へホースの持ち手を向けると、コロちゃんの尾びれが椅子の背に触れた。"
+        },
+        {
+          "speaker": "samechan",
+          "face": "ventriloquism",
+          "text": "「余の尾びれが証拠じゃ」"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "人の肘で試さないんだ。"
+        },
+        {
+          "speaker": "sensu",
+          "face": "normal",
+          "text": "そこの間を、もう測ったのか。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "通路を来た千須会長が、自分で椅子を半歩ぶん引いた。"
+        },
+        {
+          "speaker": "samechan",
+          "face": "smile",
+          "text": "おお、これなら座ったまま受け取れるぞ。"
+        },
+        {
+          "speaker": "sensu",
+          "face": "normal",
+          "text": "吸う前に、客の手が止まるところか。"
+        },
+        {
+          "speaker": "samechan",
+          "face": "normal",
+          "text": "肘に気を遣っておると、最初の香りを覚えておらんのじゃ。うちの店でも、何度かやった。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "店でも、お客さんが座る方から確かめるんだ。"
+        },
+        {
+          "speaker": "samechan",
+          "face": "normal",
+          "text": "そうじゃ。ホースの向こうに人が座っとるからのう。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "千須会長はもう一脚を引き、今度は自分でそこに座って持ち手を受け取った。"
+        },
+        {
+          "speaker": "sensu",
+          "face": "normal",
+          "text": "……なるほど。これなら水にも手が届く。"
+        }
+      ]
     }
   ]
 }

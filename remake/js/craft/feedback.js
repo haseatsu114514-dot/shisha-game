@@ -29,6 +29,12 @@ const COMMENTS = {
     care: ["最後まで温度が安定していますね", "立て直せています。次は変化を早めに見ましょう", "熱の振れが大きいですね。一手ずつ確かめましょう"],
     default: ["いい状態です。丁寧な手順ですね", "形になっています。もう少し整えてみましょう", "一度手順を確かめましょう。まだ調整できます"],
   },
+  samechan: {
+    heat: ["火が落ち着いたのう。客はもう最初の一口を待っておるぞ", "慌てず、火が落ち着いてから頼むぞ", "席の方まで焦げが来ぬよう、火を見ておくのじゃ"],
+    pull: ["一口目から香りがすっと抜けるのう。もう一口くれぬか", "香りは届いたぞ。次に吸う頃も残っているかのう", "熱が先に来ると客はホースを置いてしまうぞ。急がずいくのじゃ"],
+    care: ["置いたホースに、また手が伸びる。いい煙じゃのう", "少し待ってから、香りが戻るかもう一口じゃ", "吸い終わりに重さが残るのう。次は軽く抜けるところを見たいぞ"],
+    default: ["もう少し長居したくなる席じゃ", "次に手を伸ばしたくなるか、見ておるぞ", "慌てんでよい。客はまだ座っておるぞ"],
+  },
   uezono: {
     steam: ["お、落ち着いてるねえ！ 続きも楽しみだ", "踏ん張ったねえ。そのままいこう", "ちょっと力が入ってるねえ。肩の力を抜こうか"],
     pull: ["シーシャはおいしいねえ！ いい温度だ", "いいねえ。次は温度をもっと揃えたいね", "少し熱が合わなかったねえ。次は一口ずついこう"],
@@ -69,6 +75,16 @@ export function judgeComment(cs) {
 // 工程（穴・炭・調整）の一言と、完成品の中身（香り・味の濃さ・持ち・熱の安定・焦げやすさ・煙・吸い心地）の一言。
 // 完成品の中身は、その審査員の見る所の2つだけを持つ。チャコール博士は味そのものを評さない（character_profiles）。
 export const JUDGE_DEDUCTION_LINES = {
+  samechan: {
+    holes: "穴：力を入れずに吸える通り道が欲しいのう",
+    heat: "炭：香りより先に熱が来ぬようにな",
+    shisha: "完成品：一口目で何の香りが届くか、確かめるのじゃ",
+    care1: "調整1：ホースを置く間にも香りが残るとよいのう",
+    care2: "調整2：吸い終わりは軽く抜けてほしいぞ",
+    aroma: "香り：一口目の輪郭をもう少し出せそうじゃ",
+    draw: "吸い心地：もう少し軽く吸えると長居できるのう",
+    clear: "客席：もう一杯、水を頼みたくなる席じゃ",
+  },
   uezono: {
     holes: "穴：次は間隔を揃えてみようか",
     heat: "炭：取り出す頃合いを見てみようか",
@@ -130,6 +146,7 @@ export const JUDGE_DEDUCTION_LINES = {
  * 完成品の重みは2つの中身へ半分ずつ分ける。safety は 100−焦げやすさ。
  */
 export const JUDGE_VIEWS = Object.freeze({
+  samechan: Object.freeze({ axis: "客席の吸い心地", steps: Object.freeze({ holes: 10, heat: 10, shisha: 25, care1: 20, care2: 30 }), cup: Object.freeze(["aroma", "draw"]) }),
   uezono: Object.freeze({ axis: "味", steps: Object.freeze({ holes: 15, heat: 15, shisha: 30, care1: 20, care2: 20 }), cup: Object.freeze(["aroma", "taste"]) }),
   dr_charcoal: Object.freeze({ axis: "火", steps: Object.freeze({ holes: 20, heat: 30, shisha: 10, care1: 20, care2: 20 }), cup: Object.freeze(["heatStability", "safety"]) }),
   sensu: Object.freeze({ axis: "煙", steps: Object.freeze({ holes: 20, heat: 20, shisha: 20, care1: 20, care2: 20 }), cup: Object.freeze(["smoke", "draw"]) }),
@@ -212,6 +229,7 @@ const WATCH = {
     heat: "炭の熾き具合を見ていきます", place: "炭の置き方を見てみましょう", care: "ここからの熱の管理を見ていきます",
     default: "ここからの手順を見ていきますね",
   },
+  samechan: { mix: "客席までどんな香りが来るかのう", steam: "……", pull: "席に座った客のつもりで、いただくぞ", default: "わしは席から見ておるぞ" },
   uezono: { steam: "さて、蒸らしだねえ。楽しみだ", pull: "どんな味になるか見てみよう", default: "ここからだねえ、楽しみにしてるよ" },
   emil: { mix: "……配分を見ている", steam: "……葉の時間を見ている", pull: "……味の変化を見ている", default: "……ここからを見ている" },
   sensu: { care: "……ここからの手際を見ていよう", default: "……ここからを見ていよう" },
@@ -237,6 +255,11 @@ const LIVE = {
     heat: ["全面に熱が入ってきていますね", "炭の中と表面では、温まり方が違いますね"],
     care: ["温度が落ち着いてきましたね", "熱の流れが変わりましたね"],
     default: ["手順が落ち着いていますね", "少し手が急いでいるようですね"],
+  },
+  samechan: {
+    steam: ["……", "……"],
+    pull: ["香りがすっと来たのう", "席まで来る香りを待っておるぞ"],
+    default: ["うむ、客席から見ておる", "わしはまだ座っておる。慌てぬでよいぞ"],
   },
   uezono: {
     steam: ["……", "……"],

@@ -77,11 +77,19 @@ for (const event of ['interlude_pull','interlude3']) {
  assert(d.lines.every(l=>['','pakki','hajime','ageha','kumicho','kuraudo'].includes(l.speaker)),`${event}_2 used another chapter's cast`);
  assert.doesNotMatch(d.lines.map(l=>l.text).join('\n'),/優勝|県代表|震え/,`${event}_2 must not reveal results or the secret`);
 }
+// サメちゃんの入った試合は、共用工程・提供・試飲・区切りもゲストの声を使う。
+const guestCraft = { ...cs, chapter: 2, audienceIds: ["sensu", "samechan", "dr_charcoal"] };
+for (const event of ["opening", "packed", "waiting", "serve", "tasting"]) {
+  const dialogue = tournamentStoryDialogue(guestCraft, event, () => .99);
+  assert(!dialogue.lines.some(line => line.speaker === "uezono" || /上園/.test(line.text)), event);
+  if (event !== "serve") assert(dialogue.lines.some(line => line.speaker === "samechan"), event);
+}
 // #1649: 第2章の提供後の掛け合いは、実際に投入された票（castVotes の結果）と提供の実績から選ぶ。
 {
  const T=await import('../js/chapters/ch2-tournament-state.js');
- const empty=()=>({votes:Object.fromEntries(T.JUDGES.map(j=>[j,Object.fromEntries(T.CONTESTANTS.map(c=>[c,0]))])),voted:0});
- const agehaOf=progress=>T.JUDGES.reduce((sum,j)=>sum+(progress.lastVotes[j].points.ageha||0),0);
+ const legacyJudges=["uezono","dr_charcoal","sensu"];
+ const empty=()=>({votes:Object.fromEntries(legacyJudges.map(j=>[j,Object.fromEntries(T.CONTESTANTS.map(c=>[c,0]))])),voted:0});
+ const agehaOf=progress=>legacyJudges.reduce((sum,j)=>sum+(progress.lastVotes[j].points.ageha||0),0);
  const banter=(progress,c={...cs,chapter:2})=>tournamentStoryDialogue(c,'interlude1',()=>0,{progress});
  const agehaText=d=>d.lines.filter(l=>l.speaker==='ageha').map(l=>l.text).join('\n');
  // 多数票: はじめが低い一台では、上園があげはを一番に推す。
@@ -93,8 +101,8 @@ for (const event of ['interlude_pull','interlude3']) {
  assert.match(agehaText(banter(strong)),/二番手/);
  // あげは0票（旧値で投じられた保存など）: 「票、入ってる」と言わない。
  const zero=empty(); for(const r of [0,1]) T.castVotes(zero,r,98);
- for(const j of T.JUDGES){ zero.votes[j].kumicho+=zero.votes[j].ageha; zero.votes[j].ageha=0; }
- for(const j of T.JUDGES){ const l=zero.lastVotes[j]; if(l.second==='ageha'){ l.second='kumicho'; l.points={[l.first]:l.points[l.first],kumicho:1}; } }
+ for(const j of legacyJudges){ zero.votes[j].kumicho+=zero.votes[j].ageha; zero.votes[j].ageha=0; }
+ for(const j of legacyJudges){ const l=zero.lastVotes[j]; if(l.second==='ageha'){ l.second='kumicho'; l.points={[l.first]:l.points[l.first],kumicho:1}; } }
  assert.equal(agehaOf(zero),0); const zt=agehaText(banter(zero));
  assert.match(zt,/一点も入ってない/); assert.doesNotMatch(zt,/票、入ってる|一番に/);
  // 「一回目」とは言わない（この場面は提供後、2回目の投票の後）。票の記録が無ければ票に触れない。

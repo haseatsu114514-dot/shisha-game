@@ -288,19 +288,11 @@
           "text": "（覇者……。地元の外でも、そう呼ばれるのか）"
         },
         {
-          "speaker": "",
-          "face": "",
-          "text": "四台の向こうで、上園、チャコール博士、千須が席についた。"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "博士は席に着くなり、ノートPCを開いた。千須会長は、四台を順に一度ずつ見ただけだった。"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "（地元大会で、俺の台を二口吸ってくれた人だ）"
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch2_samechan_judge",
+          "next_true": "entrance_guest",
+          "next_false": "entrance_legacy"
         },
         {
           "speaker": "",
@@ -365,6 +357,79 @@
             "speaker": "hajime",
             "face": "normal",
             "text": "（一人だけ、手帳を開いてる。誰だろう）"
+          }
+        ],
+        "entrance_legacy": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "四台の向こうで、上園、チャコール博士、千須が席についた。"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "博士は席に着くなり、ノートPCを開いた。千須会長は、四台を順に一度ずつ見ただけだった。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "（地元大会で、俺の台を二口吸ってくれた人だ）"
+          }
+        ],
+        "entrance_guest": [
+          {
+            "speaker": "pakki",
+            "face": "normal",
+            "text": "審査席には千須会長、チャコール博士！ そして客席代表のゲスト、SHISHARK店主、サメちゃんですッ！"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_samechan_nickname_known"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "博士がノートPCを開く。その横の椅子だけ、膝の高さにサメのぬいぐるみがいる。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "サメちゃん？　なんで審査席に……"
+          },
+          {
+            "speaker": "samechan",
+            "face": "smile",
+            "text": "呼ばれたから来たぞ。千須殿が「客の席から吸う者が一人ほしい」と言うたのじゃ。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "試煙会で、椅子の間を測ってたから？"
+          },
+          {
+            "speaker": "sensu",
+            "face": "normal",
+            "text": "座ってから何が届くか、その人はよく見ていた。今日はそこを聞きたい。"
+          },
+          {
+            "speaker": "samechan",
+            "face": "serious",
+            "text": "わしが見るのは、一口目からホースを置いたあとまでじゃ。もう少しここに座っていたいと思えたか。"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "サメちゃんは、コロちゃんの腹を膝の上にそっと座らせた。"
+          },
+          {
+            "speaker": "samechan",
+            "face": "ventriloquism",
+            "text": "「余はここから四台を見ておるぞ、勇者はじめ」"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "（入口の箱に膝が当たったとき、客の目だって言ってたっけ。今日は俺が、客を迎える方だ）"
           }
         ]
       }
@@ -580,9 +645,11 @@
           "text": "第弐条ッ！ 一台を作って提供し、二度の調整まで同じ一台で勝負です！ ぷぷぷっ！"
         },
         {
-          "speaker": "uezono",
-          "face": "serious",
-          "text": "調整のたびに、全員の一台を吸わせてもらいます。楽しみだねえ"
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch2_samechan_judge",
+          "next_true": "rules_guest",
+          "next_false": "rules_legacy"
         },
         {
           "speaker": "dr_charcoal",
@@ -657,6 +724,20 @@
             "speaker": "hajime",
             "face": "normal",
             "text": "（試煙会で吸った苺だ。熱に弱い。神崎さんは、炭を縁に寄せていた）"
+          }
+        ],
+        "rules_legacy": [
+          {
+            "speaker": "uezono",
+            "face": "serious",
+            "text": "調整のたびに、全員の一台を吸わせてもらいます。楽しみだねえ"
+          }
+        ],
+        "rules_guest": [
+          {
+            "speaker": "samechan",
+            "face": "serious",
+            "text": "調整のたびに、四台とも吸うぞ。ひと息ついてから、まだ香りが残っておるか見せてくれ。"
           }
         ]
       }
@@ -788,14 +869,11 @@
           "text": "答えるより先に、会長はもう背を向けていた。"
         },
         {
-          "speaker": "uezono",
-          "face": "smile",
-          "text": "いやあ、四台とも、おいしかったねえ。逢縁くんの手順、きれいだったよ"
-        },
-        {
-          "speaker": "uezono",
-          "face": "normal",
-          "text": "……ただ、今日の苺は、少し緊張してたかな。君と一緒でね"
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch2_samechan_judge",
+          "next_true": "farewell_guest",
+          "next_false": "farewell_legacy"
         },
         {
           "speaker": "hajime",
@@ -882,6 +960,30 @@
             "speaker": "ageha",
             "face": "smile",
             "text": "……覚えてたんだ。ありがと、ハジメっち"
+          }
+        ],
+        "farewell_legacy": [
+          {
+            "speaker": "uezono",
+            "face": "smile",
+            "text": "いやあ、四台とも、おいしかったねえ。逢縁くんの手順、きれいだったよ"
+          },
+          {
+            "speaker": "uezono",
+            "face": "normal",
+            "text": "……ただ、今日の苺は、少し緊張してたかな。君と一緒でね"
+          }
+        ],
+        "farewell_guest": [
+          {
+            "speaker": "samechan",
+            "face": "smile",
+            "text": "四台とも、ホースを置いたあとの香りが違ったぞ。お主の台は、座って待った分だけよく覚えておる。"
+          },
+          {
+            "speaker": "samechan",
+            "face": "smile",
+            "text": "票の話はここまでじゃ。店なら、先に水を出しておくぞ。"
           }
         ]
       }
@@ -1241,7 +1343,10 @@
           "face": "",
           "text": "棚のしろくまグミを手に取る。甘い匂いに、少しだけ口元がゆるんだ。"
         },
-        {"type": "show_cg", "cg_id": "cg_ch2_ageha_white_bear"},
+        {
+          "type": "show_cg",
+          "cg_id": "cg_ch2_ageha_white_bear"
+        },
         {
           "speaker": "ageha",
           "face": "smile",
@@ -1257,7 +1362,9 @@
           "face": "",
           "text": "あげはは小さく笑って、店の明かりを落とした。"
         },
-        {"type": "hide_cg"}
+        {
+          "type": "hide_cg"
+        }
       ],
       "branches": {
         "secret": [

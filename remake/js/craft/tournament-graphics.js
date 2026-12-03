@@ -8,6 +8,7 @@ import { autoSkill } from "./common.js";
 
 /** 審査員ごとの色と短い呼び名 */
 export const JUDGE_LOOK = {
+  samechan: { short: "サメちゃん", color: "#aabfff" },
   uezono: { short: "上園", color: "#ff8db4" },
   emil: { short: "エミル", color: "#8fb2ff" },
   dr_charcoal: { short: "博士", color: "#5fe2cf" },
