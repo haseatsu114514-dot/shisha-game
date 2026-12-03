@@ -4,7 +4,7 @@
 使い方: python3 gen.py <prompt名>... [--model gpt-image-2.6-sunburst] [--quality high] [--jobs 4]
   prompts/<prompt名>.txt の本文に共通の画風（cup_* は _style_cup.txt、frame_* は _style_frame.txt、ほかは _style_icon.txt）を足して送り、
   originals/<prompt名>_<連番>.png に無加工で保存する。記録は originals/log.jsonl に追記する。
-  等級の杯（cup_*）と人ごとのアワードの枠（frame_*）は透明背景で頼む。
+  等級の杯（cup_*）・人ごとのアワードの枠（frame_*）・等級の外枠（tierframe_*）は透明背景で頼む。
 """
 from __future__ import annotations
 import argparse, base64, hashlib, json, os, sys, time
@@ -19,9 +19,10 @@ API = "https://api.openai.com/v1/images/generations"
 def prompt_for(name: str) -> tuple[str, bool]:
     cup = name.startswith("cup_")
     frame = name.startswith("frame_")
+    tier = name.startswith("tierframe_")
     body = (ROOT / "prompts" / f"{name}.txt").read_text(encoding="utf-8").strip()
-    style = (ROOT / "prompts" / ("_style_cup.txt" if cup else "_style_frame.txt" if frame else "_style_icon.txt")).read_text(encoding="utf-8").strip()
-    return f"{body}\n\n{style}", cup or frame
+    style = (ROOT / "prompts" / ("_style_cup.txt" if cup else "_style_frame.txt" if frame else "_style_tierframe.txt" if tier else "_style_icon.txt")).read_text(encoding="utf-8").strip()
+    return f"{body}\n\n{style}", cup or frame or tier
 
 
 def generate(name: str, args) -> str:

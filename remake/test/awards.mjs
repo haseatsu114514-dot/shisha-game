@@ -44,7 +44,16 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
   for (const frame of Object.values(D.AWARD_FRAMES)) assert(hasFile(frame), `${frame} exists`);
   // プラチナの対象は人ごとのアワードを除く22個
   assert(D.PLATINUM_TARGETS.every(id => D.AWARD_BY_ID[id].kind !== "character"));
-  for (const tier of Object.values(D.AWARD_TIERS)) assert(hasFile(tier.cup), `${tier.cup} exists`);
+  for (const tier of Object.values(D.AWARD_TIERS)) assert(hasFile(tier.cup) && hasFile(tier.frame), `${tier.cup} / ${tier.frame} exist`);
+  // 等級は難しさで（2026-12-03 オーナー「ランク分け再度やって難易度に相応しいのを」）:
+  // ゴールドは腕前の挑戦だけ。勝つまでやり直せる大会の1位と第1〜4章のクリアはブロンズ。第5章クリア（全クリア）はシルバー
+  const tierOf = id => D.AWARD_BY_ID[id].tier;
+  assert.deepEqual(D.AWARDS.filter(a => a.tier === "gold").map(a => a.id).sort(), ["axe_ace", "camel_win", "ch5_win", "smoke_three_stars"]);
+  for (const id of ["first_crown", "ch1_clear", "ch2_clear", "ch3_clear", "ch4_win", "ch4_clear", "holiday_short"]) assert.equal(tierOf(id), "bronze", id);
+  assert.equal(tierOf("ch5_clear"), "silver");
+  // 人ごと: 締めくくりが第3章以降（東京・ドバイの短い期間）の人はシルバー、第1〜2章からの人はブロンズ
+  const late = ["mashiro", "ayatori", "steve", "volk", "master_hookah", "da_silva", "sheikh", "noor"];
+  for (const c of D.AWARD_CHARACTERS) assert.equal(tierOf(`bond_${c.id}`), late.includes(c.id) ? "silver" : "bronze", c.id);
   assert.deepEqual(D.AWARD_TIER_ORDER, ["platinum", "gold", "silver", "bronze"]);
   // 隠しアワードは博士戦と恋愛の2つ
   assert.deepEqual(D.AWARDS.filter(a => a.hidden).map(a => a.id).sort(), ["ch5_win", "two_timer"]);

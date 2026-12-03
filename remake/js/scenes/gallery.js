@@ -58,8 +58,8 @@ export function galleryAwardsPanel(entries = awardEntries(), { known = new Set()
     return el(`li.gal-award.tier-${e.tier}${e.earned ? "" : ".locked"}`, { dataset: { test: "gal-award-" + e.id, earned: String(e.earned) } }, [
       el("div.gal-award-art", [
         // 隠しアワードは絵も伏せる（灰色の絵でも題材が読めてしまう）
-        hide ? el("span.gal-award-icon.gal-award-secret", { text: "？", "aria-hidden": "true" }) : awardArt(e, "gal-award-icon", { lazy: true }),
-        el("img.gal-award-cup", { src: tier.cup, alt: "", decoding: "async" }),
+        // 等級は絵の外枠の色（core/award-art.js）。隠しアワード・まだ会っていない人は中の絵を「？」に
+        awardArt(e, "gal-award-icon", { lazy: true, secret: hide }),
       ]),
       el("div.gal-award-body", [
         el("strong.gal-award-name", { text: e.earned ? e.name : "？？？" }),
