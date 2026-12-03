@@ -522,7 +522,7 @@ export function unlockAudio(options) {
     syncRain(); syncPulls();
     // resume() is asynchronous. Read the latest request only after it succeeds;
     // stop/scene changes during unlock must not revive an old title request.
-    if (pendingBgm) {
+    if (pendingBgm && bgmEnabled()) {
       const k = pendingBgm; pendingBgm = null;
       if (k === currentKey && currentEl) {
         // play() の拒否は読み込み失敗ではない。次の操作でも同じ曲・位置を使う。
@@ -546,6 +546,7 @@ export function unlockAudio(options) {
 
 export function applyVolumes() {
   const muted = config.mute || config.muted;
+  if (bgmEnabled() && pendingBgm && !currentEl) playBgm(pendingBgm);
   if (seBus) seBus.gain.value = muted ? 0 : config.seVolume;
   bgmBus?.gain.cancelScheduledValues?.(ctx.currentTime);
   if (bgmBus) bgmBus.gain.value = muted || bgmPaused || bgmSilences ? 0 : config.bgmVolume * bgmDuck;
@@ -1334,6 +1335,7 @@ export const bgmDuckLevel = () => bgmDuck;
 
 // 新規大会曲は約 -14 LUFS にそろえる。設定変更・フェード中も曲ごとの倍率を保つ。
 const BGM_GAIN = { sweets_or_sweets: 0.55, bgm_tournament_edm: 0.51, bgm_tournament_craft: 0.67, bgm_continue_urgent: 0.68, bgm_axe: 0.79 };
+const bgmEnabled = () => !config.mute && !config.muted && Number(config.bgmVolume) > 0;
 const bgmLevel = (key) => config.mute || config.muted || bgmPaused ? 0
   : config.bgmVolume * (BGM_GAIN[key] ?? 1) * bgmDuck;
 
@@ -1505,6 +1507,7 @@ function discardPrepared(entry) {
 
 /** 必要になった1曲だけ、取得・復号とAudio要素の再生準備まで待つ。失敗は次回再試行。 */
 export function preloadBgm(key) {
+  if (!bgmEnabled()) return Promise.resolve(false);
   const url = bgmUrl(key);
   if (!url) return Promise.resolve(false);
   // HTMLMediaElementを持たない環境ではURLの復元まで。
@@ -1575,6 +1578,8 @@ export function playBgm(key) {
   stopBgm(0.6);
   currentKey = key;
   if (!key) return;
+  // 無音の新しい曲は、設定を戻したときにだけ取りに行く。すでに鳴った曲は applyVolumes が位置を保つ。
+  if (!bgmEnabled()) { pendingBgm = key; currentKey = null; return; }
   const c = ensureCtx();
   // AudioContext が操作前から running のブラウザでも、最初の操作まで曲を取得しない。
   if ((key === "title" && !audioUnlocked) || !c || c.state === "suspended" || c.state === "interrupted") { pendingBgm = key; currentKey = null; return; }

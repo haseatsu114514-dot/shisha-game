@@ -565,7 +565,10 @@ function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = nu
       const eventLabel = !locked && eventPin === s.id ? eventPinLabel : "";
       const timing = locked ? "" : timeTag(s);
       const status = [eventLabel, av.tag || timing].filter(Boolean).join("・");
-      const badge = locked || eventLabel ? null
+      const objective = !locked ? s.mapObjective : null;
+      const badge = locked ? null
+        : objective && av.ok ? el("i.evt-badge", { text: "!", "aria-label": objective.label })
+        : eventLabel ? null
         : hidane > 0 ? el("i.evt-badge.hidane-badge", { text: String(Math.min(99, hidane)), "aria-label": `火種 ${hidane}・内省で灯せる`, dataset: { test: "kannon-hidane" } })
         : eventPin === s.id || guide?.pin === s.id ? el("i.evt-badge", { text: "!" })
         : known && av.ok && hasNewEvent(s) ? el("i.evt-badge.story", { text: "!", "aria-label": "新しいイベント" })
@@ -577,8 +580,9 @@ function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = nu
       const cost = s.cost && !freeGuide(s) ? s.cost : 0;
       const btn = el(`button.spot-pin.pin-${locked ? "locked" : s.theme}${av.ok || av.guided ? "" : ".off"}${guideCls}${logo ? ".branded" : ""}${hasFacilityIcon(s.id) && s.facilityIcon !== false && !logo ? ".facility-location" : ""}${facility ? ".facility-pin" : ""}${closed ? ".closed" : ""}`, {
         style: { left: `${s.x}%`, top: `${s.y}%` },
+        ...(objective ? { "data-objective": objective.label, "data-objective-order": objective.order } : {}),
         dataset: { test: `pin-${s.id}`, spot: s.id, cost: locked ? 0 : cost },
-        "aria-label": `${pinSpeech(s, locked, caption)}${s.playCost ? `・プレイ ${yen(s.playCost)}・記録閲覧無料` : cost ? `・利用料 ${yen(cost)}` : ""}${status ? `（${status}）` : ""}${hidane > 0 ? `・火種 ${hidane}・内省で灯せる` : badge ? "・新しいイベント" : ""}${people.length ? `・在店：${people.map(p => p.name).join("、")}` : ""}${lessons.length ? `・授業「${lessons.map((l) => l.name).join("」「")}」を相談できる` : ""}`,
+        "aria-label": `${pinSpeech(s, locked, caption)}${s.playCost ? `・プレイ ${yen(s.playCost)}・記録閲覧無料` : cost ? `・利用料 ${yen(cost)}` : ""}${status ? `（${status}）` : ""}${objective ? `・${objective.label}` : ""}${hidane > 0 ? `・火種 ${hidane}・内省で灯せる` : badge ? "・新しいイベント" : ""}${people.length ? `・在店：${people.map(p => p.name).join("、")}` : ""}${lessons.length ? `・授業「${lessons.map((l) => l.name).join("」「")}」を相談できる` : ""}`,
         onclick: () => (selected === s && av.ok ? go(s) : select(s, btn)),
       }, [
         el("div.pin-visual", [

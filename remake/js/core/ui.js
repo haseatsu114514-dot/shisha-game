@@ -992,7 +992,6 @@ export async function chapterTitle({ no, name, read, sub }) {
   const blockRelease = event => { if (event.key !== "Control") blockAdvance(event); };
   window.addEventListener("keyup", blockRelease, true);
   try {
-    const art = chapterTitleArt(no);
     const copy = el("div.cc-copy", [
       el("div.cc-no", { text: no }),
       el("div.cc-name", { text: name }),
@@ -1001,12 +1000,10 @@ export async function chapterTitle({ no, name, read, sub }) {
     ]);
     const card = el("div.chapter-card.static-title", { dataset: { chapter: no, art: "text" } }, [copy]);
     let hold = 3200;
-    // 縦画面のタイトルコール（looks/vertical/cover.js）は縦画面用の正方形の絵を使うので、それも読み終えてから始める。
-    // 絵が開く瞬間と効果音（SE.chapterCall の「ドン」）を合わせるため（2026-12-01）。読めなくても章は進める。
+    // 表示する比率の絵だけ先に読み、絵が開く瞬間に効果音を鳴らす。失敗時は文字で章進行を続ける。
     const square = document.documentElement.dataset.vt === "on" ? CHAPTER_TITLE_ART.find(entry => entry.no === no)?.square : null;
-    // 画像が準備できるまでは本編の上に空白のカードを出さない。
-    // 失敗・タイムアウト時は既存の文字表示で章進行を続ける。
-    if (art && (await Promise.all([imageReady(art, 15000), square ? imageReady(square, 15000) : true]))[0]) {
+    const art = square || chapterTitleArt(no);
+    if (art && await imageReady(art, 15000)) {
       copy.hidden = true; // 章名は採用画像に含まれているため重ねて描かない。
       // 出現は共通の .ct-reveal（css/motions/chapter-title.css）。画像は動かさず、もやが晴れて現れる。
       card.classList.add("illustrated", "ct-reveal");

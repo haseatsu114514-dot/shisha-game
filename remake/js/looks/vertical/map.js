@@ -65,6 +65,8 @@ function readPins(source) {
       id: pin.dataset.spot || "",
       name,
       status: textOf(pin.querySelector(".pin-status")),
+      objective: pin.dataset.objective || "",
+      objectiveOrder: Number(pin.dataset.objectiveOrder ?? Infinity),
       badge: badge ? textOf(badge) : "",
       hidane: !!badge?.classList.contains("hidane-badge"),
       off: pin.classList.contains("off") || pin.classList.contains("guided-off"),
@@ -98,7 +100,7 @@ export function createMapScene(frame) {
   const tutorial = createMapTutorial(frame, { name, card });
 
   let lastMap = null, sourcePins = [], list = [], ordered = [];
-  let sel = null, overview = false, listOpen = false, cam = null, viewBox = null;
+  let sel = null, overview = false, listOpen = false, cam = null, viewBox = null, lastMarked = null;
   let pinList = null, pinWidth = null, pinViews = new Map(), markedPin = null;
   let cardPin = null, cardVisitHint = "", sheetSig = "", actionSig = "", lastLiveSel = null;
   let photo = null, photoUrl = "", photoPin = null, photoCatalog = null, photoTime = null;
@@ -269,7 +271,8 @@ export function createMapScene(frame) {
     if (cardPin === pin && cardVisitHint === visitHint) return;
     cardPin = pin;
     cardVisitHint = visitHint;
-    name.innerHTML = `<b>${escapeHtml(pin?.name || "")}</b>`;
+    name.replaceChildren(el("b", { text: pin?.name || "" }));
+    if (pin?.objective) name.append(el("small.vt-map-objective", { text: pin.objective }));
     if (!pin) { card.replaceChildren(); return; }
     const [primary, ...guests] = pin.people;
     const who = primary?.name || pin.area || pin.name;
@@ -310,24 +313,30 @@ export function createMapScene(frame) {
     photo = image;
   }
 
+  const priority = pin => pin.off || pin.closed ? Infinity : pin.objectiveOrder;
+  const byObjective = (a, b) => Math.sign(priority(a) - priority(b)) || 0;
+  const markedSpots = () => ordered.filter(pin => pin.badge && !pin.hidane && !pin.off && !pin.closed).sort(byObjective);
+
   function renderSheet() {
     sheet.hidden = !listOpen;
     if (!listOpen) return;
-    const sig = JSON.stringify([ordered.map((pin) => [pin.id, pin.name, pin.badge, pin.cost, pin.status, pin.off, pin.people]), sel]);
+    const rows = [...ordered].sort(byObjective);
+    const sig = JSON.stringify([rows.map((pin) => [pin.id, pin.name, pin.badge, pin.cost, pin.status, pin.off, pin.people, pin.objective]), sel]);
     if (sig === sheetSig) return;
     sheetSig = sig;
     sheet.replaceChildren(
       el("header", { html: `${icon("list")}<span>行き先</span>` }, [el("button", { type: "button", text: "閉じる", onclick: (event) => { event.stopPropagation(); listOpen = false; renderSelection(); } })]),
-      el("div.vt-rows", ordered.map((pin) => el(`button.vt-row${pin.off || pin.closed ? ".closed" : ""}`, {
+      el("div.vt-rows", rows.map((pin) => el(`button.vt-row${pin.off || pin.closed ? ".closed" : ""}`, {
         type: "button", "aria-current": String(pin.id === sel), dataset: { test: `vt-row-${pin.id}` },
         onclick: (event) => { event.stopPropagation(); listOpen = false; select(pin.id); },
       }, [
         avatars(pin),
-        el("span.vt-row-main", [el("b", { text: pin.name }), el("small", { text: pin.people.map((p) => p.name).join("・") || pin.area })]),
+        el("span.vt-row-main", [el("b", { text: pin.name }), el("small", { text: pin.objective || pin.people.map((p) => p.name).join("・") || pin.area })]),
         el("span.vt-row-side", { html: `${pin.badge ? `<em>${escapeHtml(pin.badge)}</em>` : ""}${pin.off || pin.closed ? `<small class="stop">${escapeHtml(pin.status || "×")}</small>` : pin.cost ? `<small>${yen(pin.cost)}</small>` : ""}` }),
       ]))),
     );
-    sheet.querySelector('.vt-row[aria-current="true"]')?.scrollIntoView?.({ block: "nearest" });
+    if (!rows[0]?.objective || rows[0].off || rows[0].closed)
+      sheet.querySelector('.vt-row[aria-current="true"]')?.scrollIntoView?.({ block: "nearest" });
   }
 
   /** 地図の案内の箱に出たボタン（駅の行き先・配達メモなど）。選んだ店へ「行く」1つだけのボタンは決定に任せる。 */
@@ -380,7 +389,7 @@ export function createMapScene(frame) {
 
   let hud = null;
   function renderChips() {
-    const marks = list.filter((item) => item.badge && !item.hidane).length;
+    const marks = markedSpots().length;
     const lime = shown(document.querySelector("#hud .hud-lime")), menu = shown(document.querySelector("#hud .hud-menu"));
     frame.setChips([
       lime ? { id: "lime", icon: "chat", label: "LIME", badge: hud?.unread || "", name: hud?.unread ? `LIME（未読${hud.unread}件）` : "LIME" } : null,
@@ -388,7 +397,7 @@ export function createMapScene(frame) {
       marks ? { id: "next", icon: "bang", label: "用事", badge: String(marks), name: "用事のある店へ" } : null,
       list.length ? { id: "list", icon: "list", label: "一覧", on: listOpen, name: "行き先の一覧" } : null,
       { id: "wide", icon: overview ? "near" : "wide", label: overview ? "寄る" : "全体", on: overview, name: overview ? "寄る" : "全体を見る" },
-    ].filter(Boolean));
+    ].filter(Boolean).map(item => ({ ...item, disabled: !!revealSpot })));
   }
 
   function renderSelection() {
@@ -537,7 +546,7 @@ export function createMapScene(frame) {
       frame.over.hidden = false;
       frame.setAccent(ACC);
       sheetSig = actionSig = "";
-      lastMap = pinList = cardPin = revealSpot = revealPosition = poppingPin = null;
+      lastMap = pinList = cardPin = revealSpot = revealPosition = poppingPin = lastMarked = null;
       photo = photoPin = photoCatalog = photoTime = regionKey = getRegionSpots = regionDefinitions = null;
       photoUrl = "";
       sourcePins = []; list = []; ordered = [];
@@ -592,13 +601,22 @@ export function createMapScene(frame) {
       if (revealSpot) return;
       if (id === "lime") document.querySelector("#hud .hud-lime")?.click();
       else if (id === "menu") document.querySelector("#hud .hud-menu")?.click();
-      else if (id === "list") { listOpen = !listOpen; renderSelection(); }
+      else if (id === "list") {
+        listOpen = !listOpen;
+        renderSelection();
+        const first = sheet.querySelector(".vt-row");
+        if (listOpen && ordered.some(pin => Number.isFinite(priority(pin)))) first?.scrollIntoView({ block: "start" });
+      }
       else if (id === "wide") { overview = !overview; listOpen = false; cam = null; renderSelection(); camera(true); }
       else if (id === "next") {
-        const marked = ordered.filter((pin) => pin.badge && !pin.hidane);
+        const marked = markedSpots();
         if (!marked.length) return;
         const at = marked.findIndex((pin) => pin.id === sel);
-        select(marked[(at + 1) % marked.length].id);
+        const first = marked[0];
+        const target = first.objective && !marked[at]?.objective && sel !== lastMarked
+          ? first : marked[(at + 1) % marked.length];
+        select(target.id);
+        lastMarked = target.id;
       }
     },
     tap() {},

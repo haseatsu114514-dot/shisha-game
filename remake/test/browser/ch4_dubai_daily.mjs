@@ -8,7 +8,7 @@
 // 街の手触り（2026-11-02 オーナー「2以外は採用」）: 昼の屋外は暑さで体力を多めに使い、カフェ・専門店は夜がにぎわう（夜の一行・
 // 初めての夜は短い場面）。スークの後は屋台で軽く買える（体力が少し戻る）。値段には約何ディルハムかを添える。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { baseURL, suite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
@@ -283,12 +283,13 @@ await suite("ch4-dubai-daily", async check => {
     const festa = page.locator(dt("pin-ch4_dubai_festa"));
     const cafe = page.locator(dt("pin-ch4_dubai_cafe"));
     assert.equal(await festa.locator(".pin-status").innerText(), "今夜の予定");
-    assert.match(await festa.getAttribute("aria-label"), /今夜の予定/);
+    assert.match(await festa.getAttribute("aria-label"), /今夜の予定.*今日が期限/);
+    assert.equal(await page.locator(dt("pin-ch4_dubai_souq")).getAttribute("data-objective"), "DAY 8まで");
     assert.match(await page.locator(dt("map-reminder")).innerText(), /今夜の予定：FESTA/);
     assert.equal(await cafe.locator(".evt-badge.story").innerText(), "!");
     await go(page, "ch4_dubai_festa");
     await dubaiMap(page, { day: 54, slot: 1 });
-    assert.doesNotMatch(await festa.getAttribute("aria-label"), /今夜の予定/);
+    assert.doesNotMatch(await festa.getAttribute("aria-label"), /今夜の予定|今日が期限/);
     assert.doesNotMatch(await page.locator(".map-info").innerText(), /今夜の予定：FESTA/);
     assert.equal(await cafe.locator(".evt-badge.story").innerText(), "!");
     const meetingCount = async () => (await backlog(page)).filter(line => line.startsWith("FESTAのブースに入ると")).length;
@@ -298,6 +299,29 @@ await suite("ch4-dubai-daily", async check => {
     assert.equal(await meetingCount(), 1, "昼の出会いを夜に二重再生しない");
     assert.equal((await get(page)).flags._ch4.read.ch4_festa, true);
   }, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+
+  await check("vertical-deadline-visits-first", async page => {
+    await seed(page, (value, progress) => {
+      for (const id of ["ch4_opening", "ch4_arrival_inn"]) progress.completeChapterFourScene(value, id);
+      value.day += 5;
+      value.flags._ch4.day = 6;
+      value.flags._vertical_map_tutorial_done = true;
+    });
+    await page.reload();
+    await page.locator(dt("vt-title-continue")).tap();
+    await dubaiMap(page, { day: 54, slot: 0 });
+    await arm(page);
+    const list = page.locator(dt("vt-chip-list"));
+    await list.tap();
+    const rows = page.locator(".vt-rows .vt-row");
+    assert.deepEqual(await rows.evaluateAll(items => items.slice(0, 2).map(row => row.dataset.test)),
+      ["vt-row-ch4_dubai_festa", "vt-row-ch4_dubai_souq"]);
+    assert.match(await rows.first().innerText(), /今日が期限/);
+    assert.match(await rows.nth(1).innerText(), /DAY 8まで/);
+    await page.locator(dt("vt-row-ch4_dubai_cafe")).tap();
+    await page.locator(dt("vt-chip-next")).tap();
+    assert.match(await page.locator(dt("vt-map-name")).innerText(), /FESTA/);
+  }, { pageEntry: new URL("?look=vertical", baseURL).href, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
   // FESTA（審査員の太陽と会う場面）に寄らないまま DAY6 の夜を迎えると、その夜に会場の出張ブースで読む。
   await check("festa-is-read-on-its-deadline-night-if-skipped", async page => {

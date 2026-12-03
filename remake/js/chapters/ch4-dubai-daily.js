@@ -76,6 +76,11 @@ const TALKS_FLAG = "_ch4_dubai_talks"; // 再訪の会話の巡回の回数（�
 
 // 必須の出会いの期限（ドバイDAY。この日の夜までに寄らなければ、その夜に読む）。路地裏は出会いの2日後から。
 const DEADLINE = Object.freeze({ festa: 6, first: 8, second: 11 });
+const MANDATORY_VISITS = Object.freeze({
+  festa: { scene: "ch4_festa", day: DEADLINE.festa },
+  souq: { scene: "ch4_stranger_first", day: DEADLINE.first },
+  alley_cafe: { scene: "ch4_stranger_second", day: DEADLINE.second },
+});
 
 // 再訪の会話（data/dialogue/ch4_dubai_daily.json）。既存の再訪（ch4_main.json）と並べて巡回する。
 // カフェの *_culture_* は現地のシーシャ文化の話（吸いながら店の人・常連から聞く。注文の後に読む）。
@@ -207,7 +212,14 @@ export function chapterFourDubaiSpots() {
     if (entry.place === "naru") return nextTalk("naru", { once: true }) !== null;
     if (entry.place === "mosque") return canReflect(state);
     return true;
-  }).map(spotNow);
+  }).map(entry => {
+    const spot = spotNow(entry);
+    const visit = MANDATORY_VISITS[entry.place];
+    if (!visit || read(visit.scene)) return spot;
+    const day = dubaiDay();
+    const label = day > visit.day ? "期限を過ぎた" : day === visit.day ? "今日が期限" : `DAY ${visit.day}まで`;
+    return { ...spot, mapObjective: { label, order: visit.day } };
+  });
   const camel = camelSpot();
   if (camel) spots.splice(spots.findIndex(entry => entry.place === "inn"), 0, camel);
   spots.push(...desertDailySpots(state, dubaiDay())); // 砂漠ツアーのデスク／ヌールと砂丘へ（任意・ch4-desert.js）
@@ -526,16 +538,22 @@ async function performDubaiSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
   // 夜がにぎわう店（ch4-dubai-local.js）: 先に店の夜を読む。初めての夜は短い場面、二度目からは最初の一行だけ。
   const night = nightVisit(state, entry.place);
   if (night && !await readNight(night, entry, owner)) return unused;
+  let compactReel = false;
   let done = false, longlong = null, innTrial = false, festaBond = null, withCompanion = false, after = null, souqChain = null;
   if (entry.place === "inn") {
+    const rests = innRestCount();
     const visit = await visitInn(io, owner, staminaGuard);
     done = visit.done; innTrial = visit.trial; withCompanion = !!visit.companion;
+    compactReel = done && state === owner && rests > 0 && innRestCount() > rests;
   }
   else if (entry.place === "creek") {
     // 昼・夜それぞれの場面を順番に読む（SPV03）
     const turn = quietTurn(CREEK_TURN, CREEK_SCENES[state.slot ? "night" : "day"], state.slot ? "night" : "");
     done = await readPlain(turn?.id || (state.slot ? "ch4_creek_walk_night" : "ch4_creek_walk_day"), "bg_dubai_street_night", owner);
-    if (done && turn) state.flags[turn.key] = turn.count + 1;
+    if (done && turn) {
+      compactReel = turn.count > 0;
+      state.flags[turn.key] = turn.count + 1;
+    }
   }
   else if (entry.place === "longlong") {
     // ♥5の締めくくりが来ていれば、段階や小会話より先に一度だけ読む（客の一台ではないので代金は取らない）。
@@ -601,7 +619,7 @@ async function performDubaiSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
   // 心得の盤の授業（SPEC 2.6・SBD50）: 会いに行った店で、灯した授業があれば相談して話を聞く（FESTA＝太陽）。
   // 路地裏のカフェの日常の会話で話すのは店員で、シェイクの授業は大会で名を明かすまで伏せる。シェイクへの相談は第5章の屋敷（ch5-dubai.js）。
   if (entry.teacher && state === owner) await keepDailyHud(() => consultLessons(entry.teacher));
-  return { used: true, exerted: innTrial || (entry.stamina || 0) < 0 };
+  return { used: true, exerted: innTrial || (entry.stamina || 0) < 0, compactReel };
 }
 
 /**

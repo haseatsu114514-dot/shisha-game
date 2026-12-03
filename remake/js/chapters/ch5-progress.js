@@ -479,7 +479,7 @@ export function chapterFiveCallOpen(value) {
     && !!progress.prep && progress.prep.adjusted !== null;
 }
 /** 博士に連絡できるようになった時の知らせ（試作を終えた時に一度）。 */
-export const CH5_CALL_OPEN_NOTE = "準備の区切りがついた。勝負の日は、自宅の電話で博士と決められる";
+export const CH5_CALL_OPEN_NOTE = "博士に連絡できるようになった。地図の「用事」か自宅の電話から勝負の日を決められる。";
 
 export const canAffordChapterFivePrepTrial = value => value.stamina >= CH5_PREP_TRIAL_STAMINA;
 

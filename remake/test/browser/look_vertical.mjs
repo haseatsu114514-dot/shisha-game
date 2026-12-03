@@ -1186,6 +1186,11 @@ await suite("look_vertical", async (check) => {
     // VPN27・VPN28: 章タイトル（タイトルコール）は画面いっぱいの3段。上にゲームタイトルのロゴ、縦の真ん中に縦画面用の文字の無い正方形の絵を幅いっぱいに、
     // 下に章の情報（CHAPTER n・章名を本編の明朝で・英題。「〇〇編」は出さない・VPN23）。十字キーと丸ボタンは隠し、本編の覆いの文字は二重に出さない
     await waitScene(page, "title");
+    const chapterArtRequests = new Set();
+    page.on("request", req => {
+      const name = new URL(req.url()).pathname.split("/").at(-1);
+      if (/^ch2-title(?:-square)?\.webp$/.test(name)) chapterArtRequests.add(name);
+    });
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js"); const s = core.newGame(); Object.assign(s, { phase: "daily", chapter: 2, day: 15 });
       document.body.dataset.screen = "none"; (await import("./js/core/ui.js")).clearScreen();
@@ -1221,6 +1226,7 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual([call.en, call.name, call.read, call.sub], ["CHAPTER 2", "才能の壁", "Hollow Crown", ""], "no 「〇〇編」 line (VPN23)");
     assert.match(call.art, /ch2-title-square\.webp/, "the square art made for the vertical screen (VPN28)");
     assert.equal(call.shape, "square");
+    assert.deepEqual([...chapterArtRequests], ["ch2-title-square.webp"]);
     assert.match(call.logo, /ui_title_logo_rich\.webp/, "the game title is the title screen's logo");
     assert.equal(call.text, "", "no stray text (such as \"null\") in the call");
     assert(call.full, "the title call covers the whole frame");

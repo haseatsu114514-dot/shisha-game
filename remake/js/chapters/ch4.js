@@ -610,6 +610,11 @@ async function renderTournament(owner) {
   if (chapterFourTournamentOutcome(state) === "loss" && progress.read[CH4_TOURNAMENT_SCENES.loss]) return renderDefeat(owner);
   await enterScene(bgUrl(CH4_SCENE_BG[CH4_TOURNAMENT_SCENES.start]));
   if (!current(owner)) return;
+  if (!progress.match?.craft) {
+    void import("../craft/session.js").then(({ warmBenchEntry }) => {
+      if (current(owner)) return warmBenchEntry("tournament");
+    }).catch(() => {}); // 先読みが失敗しても大会のボタンは使える。
+  }
   card(owner, "tournament", `DAY ${chapterFourTournamentDay(state)}・大会当日`, "会場へ向かう。",
     [button(owner, "大会へ", "start", () => runTournament(owner), true)],
     progress.attempts ? "同じ大会に、もう一度挑む。" : "", CH4_TOURNAMENT_SCENES.start);
@@ -674,13 +679,12 @@ async function runTournament(owner) {
     revealChapterFourSheikh(state);
     if (!await readAndCommit(owner, start)) return;
   }
-  const [{ runChapterFourCraft }, { playEntrance }, { warmBenchEntry }] = await Promise.all([
-    import("./ch4-tournament.js"), import("./tournament-entrance.js"), import("../craft/session.js"),
+  const [{ runChapterFourCraft }, { playEntrance }] = await Promise.all([
+    import("./ch4-tournament.js"), import("./tournament-entrance.js"),
   ]);
   if (!current(owner)) return;
   // 入場カットインは一度だけ（制作の途中から再開したときは出さない）。
   if (!chapterFourProgress(state).match?.craft) {
-    void warmBenchEntry("tournament");
     await playEntrance(4);
     if (!current(owner)) return;
   }
