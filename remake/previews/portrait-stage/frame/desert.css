@@ -1,17 +1,17 @@
 /* 縦画面の試作: DESERT RIDE の縦の並べ方（frame/desert.html が読む）。
    本編の画面（js/minigames/desert-ride.js を layout: "portrait" で呼ぶ）の部品を使い、縦用に画面を組み替える。
    ステージは幅 640（スマホの幅 390px で 0.61 倍）。字は 22px 以上（実寸 13px）、押す所は 72px 以上（実寸 44px）。
-   並べ方: 上＝滑走の絵（横長の絵を板の上いっぱいの高さに置き、左右を切る）。空の所に、やめる・道のり・時計・得点。
-           下＝砂景色からつながる操作の板。上からブーストのゲージ、速度計、左・右｜ブースト・ジャンプ（左の親指で曲がり、右の親指でブーストと跳ぶ）。
+   並べ方: 上＝滑走の絵（横長の絵を板の上いっぱいの高さに置き、左右を切る）。空の所に、やめる・道のり・時計・得点・速度計とその外周のブースト。
+           下＝砂景色からつながる操作の板。左・右｜ブースト・ジャンプ（左の親指で曲がり、右の親指でブーストと跳ぶ）。
            ブーストはよく押すので、ジャンプの隣（下の段・親指を伸ばさずに届く所）に同じ大きさで置く（2026-11-27 オーナー「ブーストよく押すから使いやすい位置に」）。
    文字を減らす: SCORE・TIME・km/h の添え字、コースの名前の札は出さない（数字と形で分かる）。 */
 
-#stage .desert-ride { --deck: 410px; --lap: 84px; background: #1c0f08; }
+#stage .desert-ride { --controls-lift: 20px; --deck: 256px; --lap: 72px; --dial: 116px; --dial-top: 104px; --dial-right: 33px; background: #1c0f08; }
 
 /* ───────── 滑走の絵 ───────── */
 #stage .dr-canvas, #stage .dr-fx { inset: 0 auto auto 50%; width: auto; height: calc(100% - var(--deck) + var(--lap)); aspect-ratio: 16 / 9; transform: translateX(-50%); }
-/* 砂景色に重ねて色を深くし、絵の下端で操作の板の地色につなぐ。 */
-#stage .desert-ride::after { content: ""; position: absolute; inset: auto 0 0; height: calc(var(--deck) + 22px); z-index: 1; pointer-events: none;
+/* 砂景色に重ねて色を深くし、ボタンを上げた分だけフェードも上げる。 */
+#stage .desert-ride::after { content: ""; position: absolute; inset: auto 0 0; height: calc(var(--deck) + 22px + var(--controls-lift)); z-index: 1; pointer-events: none;
   background: linear-gradient(180deg, transparent, rgba(47, 28, 13, .2) 25px, rgba(42, 24, 13, .65) 65px,
     #2c1a10 calc(var(--lap) + 22px), #170c06); }
 #stage .desert-ride:is([data-phase="menu"], [data-phase="practiced"], [data-phase="result"])::after { display: none; }
@@ -55,22 +55,34 @@
 #stage .dr-cutin-words b { font-size: 60px; } #stage .dr-cutin-words span { font-size: 30px; }
 #stage .dr-cutin-band[data-grade="perfect"] .dr-cutin-words { color: #ffe27a; }
 
-/* ゲージは砂と板がなじむ帯に、速度計は板の地色に収める。 */
-#stage .dr-boost-meter { position: absolute; left: 24px; right: 24px; bottom: calc(var(--deck) - 68px); margin: 0; height: 40px; gap: 10px; z-index: 3; }
-#stage .dr-bolt { width: 34px; height: 40px; font-size: 34px; }
-#stage .dr-gauge { height: 30px; border-radius: 15px; border: 2px solid rgba(255, 226, 166, .7); background: rgba(20, 10, 4, .7); }
-#stage .dr-gauge i { border-radius: 13px; }
+/* 速度計の針と同心の270度の帯。左下から時計回りに蓄え、発動中は残り時間を示す。 */
 #stage .dr-hud-right { box-shadow: none; }
-#stage .dr-speedo { --dial: 116px; position: absolute; left: 30px; bottom: 188px; width: 300px; height: var(--dial); grid-template-columns: var(--dial) minmax(0, 1fr); column-gap: 12px; padding: 0; }
+#stage .dr-speedo, #stage .dr-boost-meter { position: absolute; top: var(--dial-top); right: var(--dial-right);
+  width: var(--dial); height: var(--dial); margin: 0; padding: 0; }
+#stage .dr-speedo { grid-template-columns: var(--dial); }
 #stage .dr-speedo-dial { width: var(--dial); height: var(--dial); }
-#stage .dr-speedo-read { align-items: flex-start; }
-#stage .dr-kmh { font-size: 76px; color: #fff3d6; text-shadow: 0 4px 0 rgba(0, 0, 0, .45); }
+#stage .dr-speedo-read { position: absolute; inset: auto 0 -35px; align-items: center; }
+#stage .dr-kmh { font-size: 51px; color: #fff3d6; -webkit-text-stroke: 3px #54280c; paint-order: stroke fill; text-shadow: 0 3px 3px #643614aa; }
 #stage .dr-speedo[data-fast="boost"] .dr-kmh { color: #ffb347; }
+#stage .dr-bolt { position: absolute; left: -22px; bottom: -3px; width: 26px; height: 29px; filter: drop-shadow(0 1px 2px #67320d); }
+#stage .dr-gauge { position: absolute; inset: -15px; height: auto; border-radius: 50%; box-shadow: none;
+  background: conic-gradient(from 225deg, #794015 270deg, transparent 270deg);
+  mask: radial-gradient(closest-side, transparent 78%, black 80%); }
+#stage .dr-gauge > i, #stage .dr-zap-gauge { display: none; }
+#stage .dr-gauge::after { inset: 3px; border-radius: 50%;
+  background: conic-gradient(from 225deg, var(--fuel, #e29443) var(--arc, 0deg), #503021 0 270deg, transparent 0);
+  mask: radial-gradient(closest-side, transparent 83%, black 85%); }
+#stage .dr-gauge[data-state="full"] { --fuel: #ffce35; }
+#stage .dr-gauge[data-state="boost"] { --fuel: #ff6925; }
+#stage .dr-gauge[data-gain="on"] { filter: brightness(1.4); }
+#stage .dr-gauge-min { left: 50% !important; bottom: auto !important; height: 15px; transform-origin: center 73px; transform: rotate(var(--mark-angle)); }
+#stage .dr-boost-meter:has(.dr-gauge[data-state="full"]) { filter: drop-shadow(0 0 5px #ffae22); }
+#stage .desert-ride[data-phase="practice"] .dr-guide { right: 188px; }
 
 /* ───────── 操作の板 ───────── */
 #stage .dr-controls { inset: auto 0 0; height: var(--deck); padding: 0; display: block; z-index: 4; }
 #stage .dr-controls[hidden] { display: none; }
-#stage .dr-touch-pair { position: absolute; display: block; bottom: 18px; height: 164px; }
+#stage .dr-touch-pair { position: absolute; display: block; bottom: calc(18px + var(--controls-lift)); height: 164px; }
 #stage .dr-touch-pair .dr-touch { position: absolute; bottom: 0; }
 #stage .dr-steer-pair { left: 10px; width: 286px; }
 #stage .dr-steer-pair .dr-touch { width: 142px; height: 142px; bottom: 8px; }
