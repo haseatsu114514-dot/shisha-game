@@ -76,6 +76,10 @@
 #stage .dr-touch.dr-jump { right: 0; width: 162px; height: 162px; }
 /* 着地の札（重なったら押す → 今！ → 構えた！）: ジャンプのすぐ上 */
 #stage .dr-land-tag { bottom: calc(100% + 6px); left: auto; right: 0; translate: 0 0; padding: 5px 14px; font-size: 24px; z-index: 7; }
+#stage .dr-land-ring { transform: scale(calc(1 + var(--land, 1) * .1)); }
+#stage .dr-jump[data-land="now"].art-ready { animation: none; }
+#stage .dr-jump[data-land="now"] .dr-land-tag { left: 50%; right: auto; translate: -50% 0;
+  min-width: 100px; text-align: center; font-size: 32px; box-shadow: 0 0 16px #ffbe51; }
 
 /* 練習の説明（ヌールの吹き出し）: 得点の下。2行まで */
 #stage .dr-guide { left: 16px; right: 16px; top: 104px; width: auto; transform: none; align-items: flex-start; gap: 12px; padding: 10px 16px 12px; border-radius: 18px; z-index: 3; }

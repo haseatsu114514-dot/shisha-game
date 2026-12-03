@@ -327,7 +327,9 @@ await suite("portrait_live_scenes", async check => {
     await start(page);
     await page.evaluate(async () => {
       const { state } = await import("./js/core/state.js");
+      const { BOND_GIFTS, JOY_MAX } = await import("./js/minigames/tetsuko-model.js");
       Object.assign(state, { chapter: 3, day: 33 });
+      state.flags._tetsuko_time = { affection: JOY_MAX, gifts: BOND_GIFTS.map(gift => gift.id), peaks: 13 };
       void (await import("./js/minigames/tetsuko-time.js")).openTetsukoTime({ value: state, visitKey: "visit" });
     });
     await native(page, "tetsuko");
@@ -351,6 +353,25 @@ await suite("portrait_live_scenes", async check => {
     assert(cards.every(height => height >= 43.5), "all three rows have roughly 44 px tap targets on a short phone");
     await rotate(page, "tetsuko");
     await button(page, "tetsuko-panel-close").tap();
+
+    await page.setViewportSize({ width: 320, height: 568 });
+    await button(page, "tetsuko-book").tap();
+    const compactTargets = await book.locator(".tt-card").evaluateAll(nodes => nodes.map(node => {
+      const { left, top, width, height } = node.getBoundingClientRect();
+      return width >= 43.5 && height >= 43.5 && node.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+    }));
+    assert.equal(compactTargets.length, 12);
+    assert(compactTargets.every(Boolean), "all twelve cards remain tappable on the smallest portrait screen");
+    const lastCard = book.locator(".tt-card").last();
+    await lastCard.tap();
+    assert.equal(await lastCard.getAttribute("aria-pressed"), "true");
+    await button(page, "tetsuko-book-bond").tap();
+    const gifts = button(page, "tetsuko-book-gift-detail").locator('[data-got="true"]');
+    assert.equal(await gifts.count(), 3);
+    assert(await gifts.last().evaluate(gift => gift.getBoundingClientRect().bottom <= gift.closest(".tt-page").getBoundingClientRect().bottom + 1),
+      "the lower page fits all the earned gifts");
+    await button(page, "tetsuko-panel-close").tap();
+
     await button(page, "tetsuko-time-back").tap();
     await button(page, "tetsuko-quit-confirm").tap();
     await page.locator(".tetsuko-time").waitFor({ state: "detached" });
