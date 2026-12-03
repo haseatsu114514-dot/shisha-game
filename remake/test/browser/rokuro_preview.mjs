@@ -45,9 +45,8 @@ try {
     assert(await page.locator('#intro').isVisible());
     assert.equal(await page.locator('#say').getAttribute('data-line'), 'ready', '始める前もメグルが一言');
     await page.screenshot({ path: `${out}/phone-intro.png` });
-    await page.locator('#start').tap();
-    assert.equal((await snap(page)).phase, 'play');
-    // 立体（WebGL）で描けるブラウザでは、自分の目から見た手と道具の絵が読める（描けない時は 2D の描き方に戻る）
+    // 立体（WebGL）で描けるブラウザでは、自分の目から見た手と道具の絵が読める（描けない時は 2D の描き方に戻る）。
+    // 芯出しの持ち時間を使わないよう、始める前に確かめる
     if ((await snap(page)).gl) {
       const pov = await page.evaluate(async () => {
         const { POV_ART } = await import('./pov.mjs');
@@ -56,6 +55,8 @@ try {
       });
       assert.deepEqual(pov, [], '手と道具の絵が読めない');
     }
+    await page.locator('#start').tap();
+    assert.equal((await snap(page)).phase, 'play');
     assert(await page.locator('#intro').isHidden());
     // 「？」で遊び方。開いている間は進まない
     await page.locator('#help').tap();
@@ -81,7 +82,7 @@ try {
     }
     const state = await snap(page);
     assert.equal(state.step, 'open', `手で芯出しを終えられる ${JSON.stringify(state)}`);
-    assert(state.scores.center >= 85, `合図どおりなら芯出しが安定する ${state.scores.center}`);
+    assert(state.scores.center >= 85, `合図どおりなら芯出しが安定する ${state.scores.center} ${JSON.stringify({ time: state.time, gl: state.gl, speed: state.speed })}`);
     assert(await page.locator('#lamps li[data-step="center"]').evaluate(el => el.classList.contains('done')), '終えた工程のランプ');
     assert(await page.locator('#lamps li[data-step="open"]').evaluate(el => el.classList.contains('now')), 'いまの工程のランプ');
     assert.deepEqual(errors, []);

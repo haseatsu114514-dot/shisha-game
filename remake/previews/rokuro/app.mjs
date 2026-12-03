@@ -438,7 +438,7 @@ addEventListener('pagehide', () => sfx.stop());
 // ── 毎コマ ──
 let last = performance.now();
 function frame(now) {
-  const real = Math.min(0.1, Math.max(0, (now - last) / 1000)); // 遅い端末でもゆっくり再生にならないよう、1コマ 0.1 秒まで進める
+  const real = Math.min(0.05, Math.max(0, (now - last) / 1000));
   last = now;
   const dt = real * rate;
   clock += dt;
