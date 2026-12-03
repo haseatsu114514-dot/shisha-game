@@ -118,18 +118,22 @@
 /* 手帳の見開きの絵（横長・左右2ページ）は縦に合わないので、縦では縦開きのリング手帳の絵（生成した絵。上の紙・リング・下の紙）を敷き、2枚の紙の位置に中身を置く。
    紙の位置は絵の寸法から（上の紙 7〜45%、下の紙 51〜89%、左右 5〜95%） */
 #stage .tetsuko-time .tt-book-spread { display: block; position: absolute; inset: 0; width: auto; height: auto; padding: 0; border: 0; border-radius: 0; box-shadow: none;
-  background: url("../../../img/ui/tetsuko/ui_tk_book_portrait.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 calc(8 * var(--u)) calc(14 * var(--u)) rgba(0, 0, 0, .45)); }
+  background: url("../../../img/ui/tetsuko/ui_tk_book_portrait.webp") center / 100% 100% no-repeat,
+    linear-gradient(#f6e6c6, #f6e6c6) center / 90% 91% no-repeat;
+  filter: drop-shadow(0 calc(8 * var(--u)) calc(14 * var(--u)) rgba(0, 0, 0, .45)); }
 #stage .tetsuko-time .tt-book-spread::after { display: none; }
 #stage .tetsuko-time .tt-page { position: absolute; left: 7%; right: 7%; box-sizing: border-box; padding: calc(4 * var(--u)) calc(8 * var(--u)); border: 0; border-radius: 0; background: none; box-shadow: none; overflow: hidden; }
 #stage .tetsuko-time .tt-page.left h3 { margin-left: 0; }
 #stage .tetsuko-time .tt-page.left { top: 8%; height: 36.5%; display: flex; flex-direction: column; }
 /* 下の紙は、絵の左下の毛糸玉の飾りに字が重ならない所まで */
 #stage .tetsuko-time .tt-page.right { top: 52%; height: 30.5%; align-items: flex-start; }
-/* 写真は紙の高さに合わせて縮め、一言は写真の横（題の下）に置く（縦が短い端末でも一言が切れない・左下の飾りに重ならない） */
-#stage .tetsuko-time .tt-page.right .tt-detail { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: calc(12 * var(--u)); row-gap: calc(6 * var(--u)); height: 100%; align-items: start; }
-#stage .tetsuko-time .tt-page.right .tt-polaroid { grid-row: 1 / 3; align-self: start; }
-#stage .tetsuko-time .tt-page.right .tt-detail h4 { margin-top: calc(6 * var(--u)); }
-#stage .tetsuko-time .tt-page.right .tt-detail-memo { align-self: start; }
+/* 写真の隣で、しぐさの題・一言・探すボタンを縦に読めるようにする。 */
+#stage .tetsuko-time .tt-page.right .tt-detail:has(.tt-polaroid) { display: grid;
+  grid-template: "photo title" auto "photo memo" auto "photo seek" auto / min(38%, calc(128 * var(--u))) minmax(0, 1fr);
+  column-gap: calc(12 * var(--u)); row-gap: calc(6 * var(--u)); align-content: start; align-items: start; }
+#stage .tetsuko-time .tt-page.right .tt-polaroid { grid-area: photo; }
+#stage .tetsuko-time .tt-page.right .tt-detail:has(.tt-polaroid) h4 { grid-area: title; margin-top: calc(6 * var(--u)); }
+#stage .tetsuko-time .tt-page.right .tt-detail-memo { grid-area: memo; }
 /* しぐさの札は、上の紙の残りの高さを3段で分け合う（縦が短い端末でも3段とも入る） */
 #stage .tetsuko-time .tt-page.left .tt-cards { flex: 1 1 0; min-height: 0; grid-template-rows: repeat(3, minmax(0, 1fr)); align-content: stretch; }
 #stage .tetsuko-time .tt-page.left .tt-card { min-height: 0; }
@@ -147,16 +151,24 @@
 #stage .tt-card b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #stage .tt-card .tt-stamp { width: calc(16 * var(--u)); height: calc(16 * var(--u)); }
 #stage .tt-detail { flex-direction: row; align-items: flex-start; gap: calc(12 * var(--u)); max-width: none; width: 100%; text-align: left; flex-wrap: wrap; }
-#stage .tetsuko-time .tt-polaroid { flex: none; width: calc(128 * var(--u)); padding: calc(8 * var(--u)) calc(8 * var(--u)) calc(24 * var(--u)); }
-#stage .tetsuko-time .tt-polaroid .tt-thumb { width: calc(112 * var(--u)); height: calc(112 * var(--u)); }
+#stage .tetsuko-time .tt-polaroid { box-sizing: border-box; width: 100%; padding: calc(8 * var(--u)) calc(8 * var(--u)) calc(24 * var(--u)); }
+#stage .tetsuko-time .tt-polaroid .tt-thumb { width: 100%; height: auto; aspect-ratio: 1; }
 #stage .tt-polaroid .tt-thumb.unknown { font-size: calc(48 * var(--u)); }
 #stage .tt-polaroid small, #stage .tt-detail-hint { font-size: var(--fs-sub); }
 #stage .tt-polaroid small { text-align: center; }
 #stage .tt-tape { width: calc(70 * var(--u)); height: calc(18 * var(--u)); margin-left: calc(-35 * var(--u)); top: calc(-8 * var(--u)); }
 #stage .tt-detail h4 { flex: 1 1 calc(100% - 150 * var(--u)); margin: calc(4 * var(--u)) 0 0; font-size: calc(17 * var(--u)); line-height: 1.35; }
 #stage .tt-detail-memo { flex: 1 1 100%; font-size: var(--fs); line-height: 1.55; }
-#stage .tetsuko-time .tt-seek { font-size: var(--fs); min-height: calc(48 * var(--u)); margin-top: 0; padding: 0 calc(16 * var(--u)); }
+#stage .tetsuko-time .tt-seek { grid-area: seek; justify-self: start; font-size: var(--fs); min-height: calc(48 * var(--u)); margin-top: 0; padding: 0 calc(6 * var(--u)); }
 #stage .tt-book-close { right: calc(22 * var(--u)); bottom: calc(18 * var(--u)); }
+@media (max-height: 700px) {
+  #stage .tetsuko-time .tt-page.left { height: 38%; }
+  #stage .tt-page.left .tt-cards { row-gap: calc(4 * var(--u)); }
+}
+@media (max-width: 350px) {
+  #stage .tetsuko-time .tt-page.right { height: 33%; }
+  #stage .tt-page.right .tt-detail h4 { font-size: calc(15 * var(--u)); }
+}
 
 /* ───────── あそびかた: 1列。長い時は中だけ送れる ───────── */
 #stage .tetsuko-time .tt-help { display: flex; align-items: center; justify-content: center; left: calc(var(--vl) + var(--pad)); right: calc(var(--vl) + var(--pad)); top: calc(74 * var(--u)); bottom: var(--pad); }
