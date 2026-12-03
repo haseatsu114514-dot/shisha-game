@@ -53,7 +53,7 @@
   --ease-out: cubic-bezier(.22, 1, .36, 1);
   font-family: system-ui, sans-serif;
 }
-.activity-tutorial[hidden], .activity-tutorial [hidden], .activity-tutorial-replay[hidden] { display: none !important; }
+.activity-tutorial[hidden], .activity-tutorial [hidden] { display: none !important; }
 .activity-tutorial-name { font-size: max(12px, calc(1.45 * var(--u))); color: var(--acc); }
 .activity-tutorial .vtc-tut-say { font-size: max(13px, calc(1.7 * var(--u))); }
 .activity-tutorial :is(.vtc-tut-next, .activity-tutorial-skip) {
@@ -67,14 +67,6 @@
 .activity-tutorial .vtc-tut-next::before { left: auto; right: calc(.6 * var(--u)); }
 .activity-tutorial .vtc-tut-go { font-size: max(12px, calc(1.7 * var(--u))); cursor: pointer; }
 .activity-tutorial button:focus-visible { outline: 2px solid #fff4de; outline-offset: -2px; border-radius: calc(1.2 * var(--u)); }
-.activity-tutorial-replay {
-  border: 1px solid #d6a972;
-  border-radius: 999px;
-  padding: .55em .85em;
-  background: #211728;
-  color: #ffe2a6;
-  cursor: pointer;
-}
 @media (prefers-reduced-motion: reduce) {
   .activity-tutorial *, .activity-tutorial *::before { animation: none !important; transition: none !important; }
 }

@@ -28,11 +28,11 @@ function loadStyles() {
 
 /**
  * 縦画面のゲームに、作業台と同じスポットライトを出す。
- * target は root 内のセレクタ、要素、または要素を返す関数。steps は表示直前に作る関数にもできる。
+ * target は root 内のセレクタ、要素、または要素を返す関数。
  * 計時のあるゲームは開始前に open({ once: true, onClose: start }) を呼び、false の場合はそのまま始める。
  */
 export function addActivityTutorial(root, {
-  id, speaker, name = speaker, face, steps, mount = root, controls, signal, onClose, auto = true, remember = true,
+  id, speaker, name = speaker, face, steps, mount = root, signal, onClose, auto = true, remember = true,
   isPortrait = activityTutorialPortrait, holdOnRotate = document.documentElement.dataset.look === "vertical",
 }) {
   const key = `suien_activity_tutorial_${id}`;
@@ -69,17 +69,6 @@ export function addActivityTutorial(root, {
   });
   next.before(skip);
 
-  const button = controls && el("button.activity-tutorial-replay", {
-    type: "button", text: "遊び方", dataset: { test: "activity-tutorial-replay" },
-    onclick: () => open(),
-  });
-  if (button) {
-    controls.append(button);
-    updateReplay();
-    portrait.addEventListener("change", updateReplay);
-    void loadStyles().catch(() => {});
-  }
-
   overlay.addEventListener("keydown", (event) => {
     event.stopPropagation();
     if (event.key !== "Tab") return;
@@ -88,10 +77,6 @@ export function addActivityTutorial(root, {
     (skip.hidden || document.activeElement === skip ? advance : skip).focus({ preventScroll: true });
   });
   overlay.addEventListener("keyup", (event) => event.stopPropagation());
-
-  function updateReplay() {
-    button.hidden = !isPortrait();
-  }
 
   function hasSeen() {
     try { return completed.has(key) || localStorage.getItem(key) === "1"; }
@@ -127,7 +112,7 @@ export function addActivityTutorial(root, {
     finishLabel = "やってみる", skipLabel = "スキップ" } = {}) {
     if (destroyed || active || signal?.aborted || !root.isConnected || !mount.isConnected ||
         !isPortrait() || (once && hasSeen())) return false;
-    const pages = (typeof steps === "function" ? steps() : steps)
+    const pages = steps
       .filter((step) => step?.text)
       .map((step) => ({ ...step, say: step.text.replace(/。$/, "") }));
     if (!pages.length) return false;
@@ -209,13 +194,11 @@ export function addActivityTutorial(root, {
   function destroy() {
     close();
     destroyed = true;
-    portrait.removeEventListener("change", updateReplay);
     signal?.removeEventListener("abort", destroy);
-    button?.remove();
   }
 
   if (signal?.aborted) destroy();
   else signal?.addEventListener("abort", destroy, { once: true });
   if (auto) requestAnimationFrame(() => open({ once: true }));
-  return { open, destroy, button, get showing() { return !!active; } };
+  return { open, destroy, get showing() { return !!active; } };
 }
