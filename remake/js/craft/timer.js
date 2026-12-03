@@ -88,6 +88,12 @@ export async function runSteamTimer(cs) {
     render();
   });
   if (!await explainStepOnce(cs, "timer", "steam")) return;
-  if (autoSkill()) { seconds = 300; render(); setTimeout(() => start.click(), 40); }
+  const auto = autoSkill();
+  if (auto) {
+    // 焦がすテストは、炭の出来にばらつきがあっても温度が上がるよう最長まで蒸らす。
+    seconds = auto === "burn" ? MAX_STEAM_SECONDS : 300;
+    render();
+    setTimeout(() => start.click(), 40);
+  }
   return started;
 }

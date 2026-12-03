@@ -373,13 +373,13 @@ export function setDotArtSource(read) { dotArt = typeof read === "function" ? re
 
 export const bgUrl = (ref, timeOfDay) => sceneBg(ref, timeOfDay).url;
 
-export function portraitInfo(speaker, face, style = portraitStyle(), costume) {
+export function portraitInfo(speaker, face, style = portraitStyle(true), costume) {
   const base = resolvePortrait(DB.manifest, speaker, face, style, costume);
   const resolved = dotArt()?.portraits === true ? applyDotPortrait(DB.manifest, base) : base; // #4447 デバッグのドット絵
   if (!resolved) return null;
   const { folder } = resolved;
   return {
-    ...resolved, src: resolved.dot ? `img/${resolved.rel}` : img(resolved.rel),
+    ...resolved, src: resolved.rel.endsWith(".webp") ? `img/${resolved.rel}` : img(resolved.rel),
     scale: (resolved.style === "new" ? DB.characters[folder]?.spriteScaleVariants?.new : null)
       || DB.characters[folder]?.spriteScale || DB.characters[speaker]?.spriteScale || 1,
   };

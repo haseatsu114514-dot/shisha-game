@@ -151,6 +151,16 @@ def portraits(character_ids=None, base=None, style=None):
     return out
 
 
+def handdrawn_portraits():
+    """新版と共通の枠を使うゲーム用 WebP。実際にある差分だけを登録する。"""
+    base = OUT.parent.parent / "img/sprites/character_variants/new/handdrawn"
+    entries = {}
+    for path in sorted(base.glob("*/chr_*.webp")):
+        stem = path.parent.name
+        entries.setdefault(stem, []).append(path.stem.removeprefix(f"chr_{stem}_"))
+    return actor_keys(entries)
+
+
 def making_boxes(names=None):
     """作業台パーツ（assets/ui/making）の実コンテンツ bbox（画像比 l,t,r,b）。
     キャンバスの余白が素材ごとにバラバラでも、CSS 側で絵そのものを正確に置けるようにする。"""
@@ -481,6 +491,7 @@ def main():
         "generated": generated,
         "limeMedia": lime_media(),
         "portraits": portraits(),
+        "handdrawnPortraits": handdrawn_portraits(),
         "portraitVariants": {style: portraits(base=ASSETS / f"sprites/character_variants/{style}", style=style) for style in ("new", "nanami")},
         "backgrounds": listing("backgrounds"),
         # 仮置きCG（文字だけの画像）は載せない＝場面では飛ばし、ギャラリーにも出さない

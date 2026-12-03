@@ -131,8 +131,8 @@ await suite("portrait-style", async check => {
         const actual = await page.locator(portraits).evaluateAll(images => images.map(image => image.src));
         if(value === "classic") assert.deepEqual(actual, srcs);
         else if(value === "new") {
-          assert.match(actual[0], /character_variants\/new\/tsumugi\/chr_tsumugi_smile/);
-          assert.match(actual[1], /character_variants\/new\/minto\/chr_minto_normal/, "Missing new Minto serious retains the same-style normal");
+          assert.match(actual[0], /character_variants\/new\/handdrawn\/tsumugi\/chr_tsumugi_smile/);
+          assert.match(actual[1], /character_variants\/new\/handdrawn\/minto\/chr_minto_normal/, "Missing new Minto serious retains the same-style normal");
         }
         assert.equal(await page.evaluate(async () => (await import("./js/core/data.js")).portraitInfo('tsumugi','smile').scale), value === 'new' ? .9 : .88);
         assert.equal(await page.evaluate(() => JSON.parse(localStorage.suien_remake_config).portraitStyle), value);
@@ -168,6 +168,7 @@ await suite("portrait-style", async check => {
       }));
       await page.evaluate(async () => {
         const { DB } = await import("./js/core/data.js");
+        delete DB.manifest.handdrawnPortraits;
         DB.manifest.portraitVariants = { new: {
           tsumugi: { faces: ["normal", "smile"], h: .88, b: .01, ax: .52, aspect: .75 },
           minto: { faces: ["normal", "smile"], h: .9, b: .02, ax: .5, aspect: .75 },
