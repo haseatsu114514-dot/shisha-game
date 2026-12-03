@@ -6834,12 +6834,33 @@
    "swim_smile",
    "swim_surprise"
   ],
+  "da_silva": [
+   "excited",
+   "normal",
+   "serious",
+   "smile",
+   "surprise"
+  ],
   "dr_charcoal": [
    "evil",
    "normal",
    "serious",
    "smile",
    "surprise"
+  ],
+  "emil": [
+   "normal",
+   "serious",
+   "smile",
+   "surprise",
+   "thinking"
+  ],
+  "faris": [
+   "excited",
+   "normal",
+   "smile",
+   "surprise",
+   "wink"
   ],
   "hajime": [
    "excited",
@@ -6872,6 +6893,21 @@
    "swim_surprise",
    "tears"
   ],
+  "khalil": [
+   "normal",
+   "smile"
+  ],
+  "kumicho": [
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "smug",
+   "surprise",
+   "swim_normal",
+   "swim_serious",
+   "swim_smile"
+  ],
   "uezono": [
    "excited",
    "normal",
@@ -6882,6 +6918,35 @@
   "maki": [
    "excited",
    "normal",
+   "serious",
+   "smile",
+   "surprise"
+  ],
+  "mashiro": [
+   "normal",
+   "sad",
+   "serious",
+   "sleep",
+   "smile",
+   "surprise",
+   "swim_normal",
+   "swim_sleep",
+   "swim_smile",
+   "swim_yawn",
+   "yawn"
+  ],
+  "master_hookah": [
+   "angry",
+   "laugh",
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "surprise"
+  ],
+  "meguru": [
+   "normal",
+   "sad",
    "serious",
    "smile",
    "surprise"
@@ -6902,6 +6967,13 @@
    "ura_surprise",
    "wink"
   ],
+  "mukai_master": [
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "surprise"
+  ],
   "naru": [
    "excited",
    "normal",
@@ -6913,6 +6985,16 @@
    "swim_smile",
    "swim_surprise"
   ],
+  "noor": [
+   "blush",
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "surprise",
+   "swim_normal",
+   "swim_smile"
+  ],
   "pakki": [
    "angry",
    "evil",
@@ -6921,6 +7003,21 @@
    "smile",
    "smoke",
    "surprise"
+  ],
+  "regulara": [
+   "normal"
+  ],
+  "regularb": [
+   "normal"
+  ],
+  "kuraudo": [
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "surprise",
+   "swim_normal",
+   "swim_smile"
   ],
   "rio": [
    "normal",
@@ -6932,6 +7029,26 @@
    "surprise",
    "swim_normal",
    "swim_smug"
+  ],
+  "sai": [
+   "normal",
+   "serious",
+   "smile",
+   "surprise",
+   "thinking"
+  ],
+  "ayatori": [
+   "nervous",
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "smug",
+   "surprise",
+   "swim_normal",
+   "swim_smile",
+   "swim_smug",
+   "wild"
   ],
   "salaryman": [
    "normal",
@@ -6949,6 +7066,26 @@
    "swim_surprise",
    "ventriloquism"
   ],
+  "sheikh": [
+   "normal",
+   "serious",
+   "smile",
+   "smug",
+   "surprise"
+  ],
+  "shisha_9000": [
+   "normal"
+  ],
+  "steve": [
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "surprise",
+   "swim_normal",
+   "swim_serious",
+   "swim_smile"
+  ],
   "sensu": [
    "normal",
    "serious",
@@ -6962,6 +7099,13 @@
    "smile",
    "surprise",
    "thinking"
+  ],
+  "tetsuko": [
+   "normal",
+   "serious",
+   "sleep",
+   "smile",
+   "surprise"
   ],
   "tsumugi": [
    "baito_bow",
@@ -6982,6 +7126,23 @@
    "swim_smile"
   ],
   "uranaishi": [
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "surprise"
+  ],
+  "volk": [
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "surprise",
+   "swim_normal",
+   "swim_serious",
+   "swim_smile"
+  ],
+  "yoru": [
    "normal",
    "sad",
    "serious",
