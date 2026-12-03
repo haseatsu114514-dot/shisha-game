@@ -1,5 +1,6 @@
 @import url("look-vertical-sheet.css");
 @import url("look-vertical-home.css");
+@import url("look-vertical-kuji.css");
 /* 縦画面「煙の舞台」（C案・js/looks/vertical.js）。様式「縦画面」で読み込む（index.html の styles-look-vertical）。
    寸法は試作 remake/previews/portrait-stage/style.css と同じ比。試作の 1rem を、ここでは --u（スマホの幅 39 で 1 単位）と書く。
    本編の画面（#viewport）はレイアウトを生かしたまま見えなくし（会話の折り返しが .vn-text の実幅を測るため display は変えない）、

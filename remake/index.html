@@ -372,6 +372,7 @@ if ("serviceWorker" in navigator) {
     event.preventDefault();
     console.error("ゲーム中のモジュールを読み込めませんでした", error);
     if (recovery.open) return;
+    document.getElementById("update-note")?.remove();
     recovery.querySelector("p").textContent = resumeAfterUpdate()
       ? "読み直すと、最後のオートセーブから再開します。"
       : "通信を確認してから、ゲームを読み直してください。";
@@ -380,11 +381,11 @@ if ("serviceWorker" in navigator) {
   // 遊んでいる途中で新しい版が出たら、勝手に読み直さず上に知らせるだけ（タブへ戻ったとき）
   let lastCheck = Date.now();
   const recheck = async (force = false) => {
-    if (BUILD === "dev" || document.hidden || document.getElementById("update-note")) return;
+    if (BUILD === "dev" || document.hidden || recovery.open || document.getElementById("update-note")) return;
     if (!force && Date.now() - lastCheck < 60000) return;
     lastCheck = Date.now();
     const info = await latest(8000);
-    if (!info?.build || info.build === BUILD) return;
+    if (!info?.build || info.build === BUILD || recovery.open || document.getElementById("update-note")) return;
     const note = document.createElement("div");
     note.id = "update-note";
     const go = document.createElement("button");

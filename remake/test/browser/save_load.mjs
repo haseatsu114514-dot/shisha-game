@@ -47,10 +47,12 @@ await suite("save-load", async check => {
     await page.reload();
     await page.locator('[data-test="title-new"]').click();
     await page.waitForFunction(() => document.body.dataset.screen !== "title" && !!localStorage.getItem("suien_remake_save"));
+    assert.equal(await page.locator("#update-note").count(), 0, "更新を検出する前に帯を出さない");
     latestBuild = "bbbbbbb";
     await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
     const update = page.locator('[data-test="update-go"]');
     await update.waitFor();
+    assert.equal(await page.locator("#update-note").count(), 1, "更新帯は一枚だけ");
     assert.match(await update.textContent(), /オートセーブから再開/);
     await update.click();
     await page.waitForURL(url => url.searchParams.get("v") === latestBuild);
@@ -73,6 +75,7 @@ await suite("save-load", async check => {
     await page.reload();
     await page.locator('[data-test="vt-title-new"]').click();
     await page.waitForFunction(() => document.body.dataset.screen !== "title" && !!localStorage.getItem("suien_remake_save"));
+    assert.equal(await page.locator("#update-note").count(), 0, "新しい版の帯が無い状態から始める");
     const checkpoint = await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
       Object.assign(core.state, { phase: "daily", day: 4, slot: 1, money: 21345 });
@@ -83,6 +86,9 @@ await suite("save-load", async check => {
       return { saved: localStorage.getItem(core.SAVE_KEY), timeOrigin: performance.timeOrigin };
     });
     published = "bbbbbbb";
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+    await page.locator('[data-test="update-go"]').waitFor();
+    assert.equal(await page.locator("#update-note").count(), 1, "先に更新帯が出た状態を作る");
     const failure = page.waitForResponse(response => response.url() === oldChunk.href);
     await page.evaluate(url => { void import(url); }, oldChunk.href);
     assert.equal((await failure).status(), 404);
@@ -91,6 +97,7 @@ await suite("save-load", async check => {
     const retry = page.locator('[data-test="module-recovery-retry"]');
     await retry.waitFor();
     assert.match(await recovery.innerText(), /最後のオートセーブから再開/);
+    assert.equal(await page.locator("#update-note").count(), 0, "復帰画面と更新帯を重ねない");
     assert.deepEqual(await page.evaluate(() => ({ saved: localStorage.getItem("suien_remake_save"), timeOrigin: performance.timeOrigin })), checkpoint,
       "The failed import preserves the checkpoint and waits for the player");
 

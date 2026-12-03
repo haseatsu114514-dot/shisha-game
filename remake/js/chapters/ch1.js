@@ -154,6 +154,7 @@ async function openingPart() {
   clearScreen();
   if (!progress.introDone) {
     stopBgm();
+    void preloadBgm("tonari"); // 無音の導入で店の曲を準備し、再生は詩と章題の後に始める。
     void preparePoemPanel(1); // コールドオープンを読んでいる間に、続く巻頭ポエムの横長の漫画を読んでおく（OSP20）
     await setBg(null, { instant: true }); // 先に暗転を置いてから場面を重ねる（後から来た暗転に場面が隠れないように）
     // コールドオープン: 1年後の世界大会の決勝の一瞬（顔も会場の全景も見せない）。
@@ -168,8 +169,10 @@ async function openingPart() {
     if (!await playChapterPoem(1) || state !== owner) return false; // 章タイトルの前の巻頭ポエム（序詩を兼ねる。brand/chant_poems.md）
     const titleResult = await playCh1Title();
     if (titleResult.cancelled || state !== owner) return false;
-    playBgm("tonari");
-    await playTonariOpening();
+    await playTonariOpening({ onRoomReady: () => {
+      if (state === owner) playBgm("tonari");
+    } });
+    if (state !== owner) return false;
     progress.introDone = true;
     save();
   }
@@ -746,6 +749,7 @@ async function tournamentDay() {
   for (const id of ["naru", "adam", "minto", "sensu", "uezono", "dr_charcoal"]) markMet(id);
   const openingBgmReady = preloadBgm("bgm_tournament_edm");
   const craftBgmReady = preloadBgm("bgm_tournament_craft");
+  void preloadBgm("bgm_tournament_wait"); // 会場に切り替わる煙の幕の間に待機曲を読む。
   void warmGameOver();
   await smokeWipe(() => playBgm("bgm_tournament_wait"), { color: "dark" });
   await playTournamentArrival();

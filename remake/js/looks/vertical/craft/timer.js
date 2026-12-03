@@ -24,9 +24,10 @@ const PRESETS = [3, 5, 8];
 const SEG_DIGITS = ["abcdef", "bc", "abdeg", "abcdg", "bcfg", "acdfg", "acdefg", "abc", "abcdefg", "abcdfg"];
 const SEG_PATHS = { a: "M6 2h28l4 4-4 4H6L2 6Z", b: "m38 8 4 4v20l-4 4-4-4V12Z", c: "m38 38 4 4v20l-4 4-4-4V42Z", d: "M6 64h28l4 4-4 4H6l-4-4Z",
   e: "m2 38 4 4v20l-4 4-4-4V42Z", f: "m2 8 4 4v20l-4 4-4-4V12Z", g: "M6 33h28l4 4-4 4H6l-4-4Z" };
-const lcdSvg = (digits) => `<svg viewBox="-4 -2 223 80" aria-hidden="true">${[2, 52, 122, 172].map((x, i) => `<g transform="translate(${x} 0)">${
-  Object.entries(SEG_PATHS).map(([k, p]) => `<path class="${SEG_DIGITS[Number(digits[i])]?.includes(k) ? "on" : ""}" d="${p}"/>`).join("")}</g>`).join("")
+const lcdSvg = `<svg viewBox="-4 -2 223 80" aria-hidden="true">${[2, 52, 122, 172].map((x) => `<g transform="translate(${x} 0)">${
+  Object.values(SEG_PATHS).map((p) => `<path d="${p}"/>`).join("")}</g>`).join("")
 }<circle class="on" cx="108" cy="25" r="3"/><circle class="on" cx="108" cy="50" r="3"/></svg>`;
+const segments = Object.keys(SEG_PATHS);
 const pc = (v) => `${v}%`;
 // 本編の説明。チュートリアル・練習の初回は TUTORIAL_STEP_HELP.timer、大会・リハーサルの初回とチュートリアル以外の「?」は
 // 本編 craft/timer.js の runSteamTimer が stepPanel に渡す文（TIMER_HINT。本編の文が変わったら、既定の段＝「。」で区切って操作の段を指す、に戻る）。
@@ -61,8 +62,11 @@ export const timerView = {
   },
   create({ relay }) {
     let panel = null, sig = "", started = false;
+    let shownDigits = "";
     const lcd = el("output.vtc-lcd", { "aria-live": "polite", dataset: { test: "vt-timer-lcd" },
+      html: lcdSvg,
       style: { left: pc(KTIMER.lcd[0]), top: pc(KTIMER.lcd[1]), width: pc(KTIMER.lcd[2]), height: pc(KTIMER.lcd[3]) } });
+    const digitGroups = [...lcd.querySelectorAll("g")];
     const keys = {};
     for (const [id, [x, y, w, h, fs]] of Object.entries(KTIMER.keys)) {
       keys[id] = el(`button.vtc-kt.vtc-kt-${id}`, { type: "button", dataset: { key: id, test: `vt-timer-key-${id}` },
@@ -86,11 +90,16 @@ export const timerView = {
     const ctrl = el("div.vtc-timer-ctrl", [el("div.vtc-presets", [...presets, presetReset]), tMin, tSec, tStart]);
 
     const liveOf = (key) => panel?.querySelector(`[data-test="${key.startsWith("p") ? `timer-preset-${key.slice(1)}` : LIVE[key]}"]`);
+    const hitMotion = new Map();
     /** 押した印（絵の物理ボタンが一瞬沈む）。下の段の分・秒・スタート・リセットも同じボタンを押したことにする */
     const hit = (key) => {
       const kt = keys[key];
       if (!kt) return;
-      kt.classList.remove("hit"); void kt.offsetWidth; kt.classList.add("hit");
+      hitMotion.get(key)?.cancel();
+      hitMotion.set(key, kt.animate([
+        { backgroundColor: "#0003", transform: "translate(-50%, calc(-50% + 0.25cqw))" },
+        { backgroundColor: "transparent", transform: "translate(-50%, -50%)" },
+      ], { duration: 200, easing: "ease-out" }));
     };
     function press(key) {
       if (started) return; // スタートを押した後は、本編が次の工程へ移るまで受けない
@@ -124,13 +133,24 @@ export const timerView = {
         const seconds = (mm || 0) * 60 + (ss || 0);
         const shortLive = liveOf("shorten");
         // 本編がタイマーを出す前（初回の説明の間）は、押せる形で見せる（押しても本編のボタンが無いので何も起きない）
-        const preview = !panel.querySelector(`[data-test="${LIVE.start}"]`);
-        const state = Object.fromEntries(["min", "sec", "start", "reset"].map((key) => [key, !preview && (!liveOf(key) || liveOf(key).disabled)]));
+        const startLive = liveOf("start");
+        const state = Object.fromEntries(Object.keys(keys).map((key) => {
+          const live = key === "start" ? startLive : liveOf(key);
+          return [key, !!startLive && (!live || live.disabled)];
+        }));
         const next = JSON.stringify([clock, state, shortLive ? shortLive.getAttribute("aria-pressed") : null, started]);
         if (next === sig) return;
         sig = next;
-        lcd.innerHTML = lcdSvg(clock.replace(":", "").padStart(4, "0"));
-        lcd.setAttribute("aria-label", `蒸らし時間 ${Math.floor(seconds / 60)}分${seconds % 60}秒`);
+        const digits = clock.replace(":", "").padStart(4, "0");
+        if (digits !== shownDigits) {
+          digitGroups.forEach((group, i) => {
+            if (digits[i] === shownDigits[i]) return;
+            const lit = SEG_DIGITS[Number(digits[i])] || "";
+            segments.forEach((segment, j) => group.children[j].classList.toggle("on", lit.includes(segment)));
+          });
+          shownDigits = digits;
+          lcd.setAttribute("aria-label", `蒸らし時間 ${Math.floor(seconds / 60)}分${seconds % 60}秒`);
+        }
         for (const button of presets) button.setAttribute("aria-pressed", String(seconds === Number(button.dataset.key.slice(1)) * 60));
         for (const [key, off] of Object.entries(state)) {
           keys[key].disabled = off || started;
@@ -148,7 +168,7 @@ export const timerView = {
           shorten.disabled = started;
         }
       },
-      leave() { panel = null; },
+      leave() { for (const motion of hitMotion.values()) motion.cancel(); panel = null; },
     };
   },
 };

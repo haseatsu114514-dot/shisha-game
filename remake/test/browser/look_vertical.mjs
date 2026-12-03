@@ -935,6 +935,94 @@ await suite("look_vertical", async (check) => {
     }), { money: 30000, stock: 50, expensed: true });
   }, { ...TALL, pageEntry: entry });
 
+  // GCH18〜20: くじタブはソシャゲのガチャ画面の並び。バナー（S賞の絵・名前・値段・箱の残り）→くじ券→引くボタン→景品の一覧。
+  // 開いてすぐ、スクロールなしでバナー・くじ券・引くボタンが全部見える。低い画面（664px）でも券と引くボタンは下端に貼りついて見え、
+  // 景品の一覧は最後（ラストワン賞）まで送れる。
+  await check("kuji-tab-reads-like-a-gacha-screen", async page => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { openShop } = await import("./js/daily/shop.js");
+      const s = newGame();
+      Object.assign(s, { phase: "daily", chapter: 5, day: 5, slot: 0, money: 300000, kujiTickets: 3 });
+      s.flags._kuji_seen = true;
+      void openShop({ direct: true });
+    });
+    const tab = page.locator(t("vt-chip-shop-kuji"));
+    await tab.waitFor({ timeout: 60000 });
+    await page.waitForFunction(() => document.querySelector('[data-test="vt-sheet-host"]')?.getAnimations().length === 0);
+    await tab.tap();
+    const draw = page.locator(t("sheet-kuji-g20000"));
+    const ticket = page.locator(t("sheet-kuji-g20000-ticket"));
+    await draw.waitFor();
+    const banner = page.locator(".vt-sheet-pane .s-kuji-banner");
+    assert.match(await banner.innerText(), /限定台くじ[\s\S]*1回 ¥10,000[\s\S]*S賞[\s\S]*くじ限定の台 3種[\s\S]*残り 30\/30枚/);
+    assert.equal(await banner.locator(".s-kuji-pickup-item img").count(), 3, "S賞の台3種の絵がバナーに並ぶ");
+    assert.match(await page.locator(".vt-sheet-pane .s-kuji-ticket-stub").innerText(), /くじ券\s*3枚/);
+    assert.equal(await ticket.isDisabled(), false);
+    assert.deepEqual(await page.locator(".vt-sheet-pane .s-kuji-draws .rs-btn").allInnerTexts().then(all => all.map(s => s.replace(/\s+/g, ""))),
+      ["1回引く¥10,000", "5回引く¥50,000", "10回引く¥100,000"]);
+    assert.deepEqual(await page.locator(".vt-sheet-pane .s-kuji-odd > :first-child").allInnerTexts(), ["S", "A", "B", "C", "ラストワン"], "賞ごとの残りの札");
+    const layout = () => page.evaluate(() => {
+      const body = document.querySelector(".vt-sheet-pane .rs-body");
+      const view = body.getBoundingClientRect();
+      const box = sel => { const r = document.querySelector(`.vt-sheet-pane ${sel}`).getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; };
+      const smallest = Math.min(...[...document.querySelectorAll(".vt-sheet-pane :is(.s-kuji-row, .s-kuji-lineup) *")]
+        .filter(n => n.childElementCount === 0 && n.textContent.trim() && n.getBoundingClientRect().width > 0)
+        .map(n => parseFloat(getComputedStyle(n).fontSize)));
+      return { view: { top: view.top, bottom: view.bottom, left: view.left, right: view.right }, scroll: body.scrollTop,
+        overflow: body.scrollWidth - body.clientWidth, smallest,
+        banner: box(".s-kuji-banner"), ticket: box(".s-kuji-ticket-row"), draws: box(".s-kuji-draws"), last: box(".s-kuji-lineup-item:last-child") };
+    });
+    const inside = (part, view) => part.top >= view.top - 1 && part.bottom <= view.bottom + 1 && part.left >= view.left - 1 && part.right <= view.right + 1;
+    let at = await layout();
+    assert.equal(at.overflow <= 1, true, `くじタブが横にはみ出さない ${JSON.stringify(at)}`);
+    assert(at.smallest >= 11, `くじタブの一番小さい字は11px以上 ${at.smallest}`);
+    for (const part of ["banner", "ticket", "draws"]) assert(inside(at[part], at.view), `${part} は開いてすぐ見える ${JSON.stringify(at)}`);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/gch-kuji-844.png` });
+    await page.locator(".vt-sheet-pane .rs-body").evaluate(body => { body.scrollTop = body.scrollHeight; });
+    at = await layout();
+    assert(at.scroll > 0 && inside(at.last, at.view), `一覧は最後の景品まで送れる ${JSON.stringify(at)}`);
+    await page.setViewportSize(SHORT.viewport);
+    await page.locator(".vt-sheet-pane .rs-body").evaluate(body => { body.scrollTop = 0; });
+    at = await layout();
+    for (const part of ["ticket", "draws"]) assert(inside(at[part], at.view), `${part} は低い画面でも開いてすぐ見える ${JSON.stringify(at)}`);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/gch-kuji-664.png` });
+    // 縦画面の写しの「くじ券で引く」を押すと、元のボタンが動き、くじ券が1枚減る（お金は使わない）。
+    await ticket.tap();
+    await page.waitForFunction(() => window.__remake.state.kujiTickets === 2);
+    assert.equal(await page.evaluate(() => window.__remake.state.money), 300000);
+  }, { ...TALL, pageEntry: entry, reducedMotion: "reduce" });
+
+  // くじの無料券（アワードの報酬・#4619）を持っている時は、引くボタンの上に青緑の券の札。札が増えても開いてすぐ箱の残りまで見える。
+  await check("kuji-free-ticket-fits-on-the-gacha-screen", async page => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { openShop } = await import("./js/daily/shop.js");
+      const s = newGame();
+      Object.assign(s, { phase: "daily", chapter: 1, day: 5, slot: 0, money: 50000, kujiFree: { g1000: 3 } });
+      s.flags._kuji_seen = true;
+      void openShop({ direct: true });
+    });
+    const tab = page.locator(t("vt-chip-shop-kuji"));
+    await tab.waitFor({ timeout: 60000 });
+    await page.waitForFunction(() => document.querySelector('[data-test="vt-sheet-host"]')?.getAnimations().length === 0);
+    await tab.tap();
+    const free = page.locator(t("sheet-kuji-g1000-free"));
+    await free.waitFor();
+    assert.match(await page.locator(".vt-sheet-pane .s-kuji-free-row .s-kuji-ticket-stub").innerText(), /無料券\s*3枚/);
+    const parts = await page.evaluate(() => {
+      const view = document.querySelector(".vt-sheet-pane .rs-body").getBoundingClientRect();
+      return [".s-kuji-box", ".s-kuji-free-row", ".s-kuji-draws"].map(sel => {
+        const r = document.querySelector(`.vt-sheet-pane ${sel}`).getBoundingClientRect();
+        return { sel, inside: r.top >= view.top - 1 && r.bottom <= view.bottom + 1 };
+      });
+    });
+    assert.deepEqual(parts.filter(p => !p.inside), [], "箱の残り・無料券の札・引くボタンが開いてすぐ見える");
+    await free.tap();
+    await page.waitForFunction(() => window.__remake.state.kujiFree?.g1000 === 2);
+    assert.equal(await page.evaluate(() => window.__remake.state.money), 50000, "無料券で引くとお金は使わない");
+  }, { ...TALL, pageEntry: entry, reducedMotion: "reduce" });
+
   await check("chapter-one-fullscreen-interludes-return-to-map", async (page) => {
     await setupDaily(page);
     const padBox = await page.locator(t("vt-dpad")).boundingBox();

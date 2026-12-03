@@ -1,4 +1,5 @@
-"""originals/*.png（generate.py）を、ろくろの場面（remake/previews/rokuro/pov.mjs）で使う WebP にする → remake/img/ui/rokuro/pov_<名前>.webp。
+"""anime/*.png（restyle.py。ゲームの絵柄に描き直した手。2026-12-03 RKR17）を、ろくろの場面（remake/previews/rokuro/pov.mjs）で使う WebP にする → remake/img/ui/rokuro/pov_<名前>.webp。
+写真のような手（originals/*.png。generate.py）は描き直しの姿勢の見本で、ゲームには使わない。
 - 余白を切り詰め（下の辺で切れた前腕はそのまま下の辺に付ける）、幅 480 に縮める
 - 当たる所（指先・親指の先・コテの縁・持ち手の金具・海綿の下）と、前腕の下の辺の真ん中を、絵の幅・高さに対する割合で出す → pov.mjs の SPRITES
 使い方: python3 build.py
@@ -8,7 +9,7 @@ from PIL import Image
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-SRC = HERE / "originals"
+SRC = HERE / "anime"
 DEST = HERE.parents[2] / "remake/img/ui/rokuro"
 WIDTH = 480
 

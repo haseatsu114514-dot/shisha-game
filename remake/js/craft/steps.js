@@ -723,7 +723,9 @@ export async function stepVent(cs) {
   const preview = el("div.vent-preview", { role: "img", dataset: { test: "vent-preview" } });
   const drawVent = (value) => {
     const open = value !== "closed";
-    preview.dataset.vent = open ? "open" : "closed";
+    const vent = open ? "open" : "closed";
+    if (preview.dataset.vent === vent) return;
+    preview.dataset.vent = vent;
     preview.setAttribute("aria-label", open ? "蓋の通気：開けた状態。熱が外へ逃げる" : "蓋の通気：閉じた状態。熱がこもる");
     preview.innerHTML = ventLidSvg(open) + `<p><b>${open ? "通気を開ける" : "通気を閉じる"}</b><span>${open ? "熱が外へ逃げる（標準）" : "熱がこもる"}</span></p>`;
   };

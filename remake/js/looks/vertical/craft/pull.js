@@ -30,7 +30,7 @@ export const pullView = {
       el("span", { text: "右ほど強く上げる" }),
     ]);
     const life = el("span.vtc-pull-life", { role: "img" });
-    let leafSignature = "", bandSignature = "", needleObserver;
+    let leafSignature = "", bandSignature = "", needleObserver, shownCount;
     const actions = el("div.vtc-pull-actions");
     const ctrl = el("div.vtc-pull-controls", [legend, gauge, life, actions]);
     let panel, sourceBench, buttons = [], sourceDial, sourcePlay, layer, poseTimer;
@@ -82,6 +82,7 @@ export const pullView = {
           play.addEventListener("pull-exhale", exhale);
           sourceDial = dial;
           bandSignature = "";
+          shownCount = undefined;
           needleObserver?.disconnect();
           const needle = dial.querySelector(".pg-needle");
           const aim = () => { pointer.style.transform = `rotate(${Number(needle.dataset.pos) * 1.8 - 90}deg)`; };
@@ -141,10 +142,11 @@ export const pullView = {
           const text = source.querySelector(".btn-label")?.firstChild?.textContent || source.textContent;
           setText(label, kind === "pull-stop" ? "吸う" : kind === "pull-serve" && panel.dataset.step === "pull" ? "提供" : text);
           setAttr(button, "aria-label", text + (dots.children.length ? " " + count + "口" : ""));
-          [...dots.children].forEach((dot, i) => dot.classList.toggle("on", i < count));
+          if (shownCount !== count) Array.from(dots.children).forEach((dot, i) => dot.classList.toggle("on", i < count));
           setFlag(button, "disabled", source.disabled);
           if (source.hasAttribute("aria-pressed")) setAttr(button, "aria-pressed", source.getAttribute("aria-pressed"));
         }
+        shownCount = count;
       },
     };
   },
