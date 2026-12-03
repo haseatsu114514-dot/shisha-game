@@ -38,6 +38,11 @@ const floorNights = (s, key) => Number(flagsOf(s)[key]?.nights) || 0;
 const tierAny = (s, game) => tierRecord(s, game).cleared.length > 0;
 const isLover = (s, id) => Array.isArray(s?.lovers) && s.lovers.includes(id);
 const loverCount = s => AWARD_HEROINES.filter(id => isLover(s, id)).length;
+// 第5章のフィナーレを読み終えた保存（章をクリアした時）。次の周回（第1章から）では立たない
+const endingReached = s => Number(s?.chapter) === 5 && chapterCleared(s, 5);
+// 一度でも恋人になったか（別れても loverSince・loveLevel は残る。core/lover-strain.js の endLoverRelation）
+const everLover = s => loverCount(s) > 0 || Object.keys(object(s?.loverSince) ? s.loverSince : {}).length > 0
+  || Object.keys(object(s?.loveLevel) ? s.loveLevel : {}).length > 0;
 // 恋人は♥5扱い（core/stats.js の affinityLevel）
 const heartAtLeast = (s, id, points) => isLover(s, id) || (Number(s?.affinity?.[id]) || 0) >= points;
 const heartLevel3 = (s, id) => heartAtLeast(s, id, HEART3_POINTS);
@@ -73,6 +78,10 @@ export const AWARD_CHECKS = Object.freeze({
   lovers_2: s => loverCount(s) >= 2,
   lovers_3: s => loverCount(s) >= 3,
   lovers_8: s => loverCount(s) >= AWARD_HEROINES.length,
+  // 恋人の人数で迎えるエンディング
+  solo_clear: s => endingReached(s) && !everLover(s),
+  womanizer_clear: s => endingReached(s) && loverCount(s) >= 3,
+  harem_clear: s => endingReached(s) && loverCount(s) >= AWARD_HEROINES.length,
   wide_circle: s => AWARD_HEROINES.filter(id => heartLevel3(s, id)).length >= 3,
   three_shops: s => FLOOR_FLAGS.every(key => floorNights(s, key) > 0),
   purikura_book: (s, progress) => ["solo", "pair", "guest"].every(mode => purikuraModes(s, progress).has(mode)),

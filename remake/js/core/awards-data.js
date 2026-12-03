@@ -43,6 +43,7 @@ const REWARDS = Object.freeze({
   two_timer: { money: 20000 }, wide_circle: { exp: 200 }, three_shops: { money: 30000 }, no_shuffle: { wisdom: 1 },
   purikura_book: { flavors: { white_gummy_bear: 1 } }, recipe_return: { exp: 100 }, holiday_short: { money: 10000 }, one_flavor: { exp: 200 },
   lovers_2: { money: 20000 }, lovers_3: { any: 2 }, lovers_8: { any: 3 }, bonds_all: { any: 3, money: 100000 }, all_awards: { any: 5 },
+  solo_clear: { any: 1 }, womanizer_clear: { any: 2 }, harem_clear: { any: 5 },
 });
 /** 人ごとの絆の報酬にする推しフレーバー（data/characters.json の favorite_flavor をゲームのフレーバーIDにしたもの。test/awards.mjs が照合する）。 */
 export const FAVORITE_FLAVORS = Object.freeze({
@@ -106,7 +107,7 @@ export const AWARDS = Object.freeze([
   award("minto_cheki", "bronze", "game", "余白にサイン", "PEPPERMINT でみんとに頼める通常のソロチェキを1種類受け取る。",
     { locked: "みんとに頼める通常のソロチェキを1種類受け取る。" }),
   // プラチナ（2026-12-03 オーナー「プラチナも何種か欲しい　8股とか大変なやつで」）。八方美人のほかは、対象がそろうと自動で獲得する（AUTO_AWARDS）
-  award("platinum", "platinum", "game", "煙の殿堂", "ゲーム系・ユニーク系のアワード（プラチナを除く）26個をすべて獲得する。別のセーブ・別の周回で集めてもよい。"),
+  award("platinum", "platinum", "game", "煙の殿堂", "ゲーム系・ユニーク系のアワード（プラチナを除く）28個をすべて獲得する。別のセーブ・別の周回で集めてもよい。"),
   award("bonds_all", "platinum", "game", "十九人の絆", "人ごとのアワード19個をすべて獲得する（好感度のある全員を♥5にする）。別のセーブ・別の周回で集めてもよい。"),
   award("all_awards", "platinum", "game", "煙のすべて", "ほかのアワードを、プラチナも含めてひとつ残らず獲得する。"),
   // ユニーク系 — 遊び方に名前を付ける
@@ -126,6 +127,11 @@ export const AWARDS = Object.freeze([
   award("lovers_2", "silver", "unique", "両手に花", "一つのセーブで、同時に2人と恋人になる。"),
   award("lovers_3", "gold", "unique", "三つ巴", "一つのセーブで、同時に3人と恋人になる。"),
   award("lovers_8", "platinum", "unique", "八方美人", "一つのセーブで、恋人になれる8人全員と同時に恋人になる。"),
+  // 恋人の人数で迎えるエンディング（2026-12-03 オーナー「8股でクリアとか逆に誰とも恋人にならずクリアとか　3人以上とかも女の敵とか欲しい」）。
+  // 第5章のフィナーレを読み終えて章をクリアした時の恋人で決める（core/awards.js の endingLovers）
+  award("solo_clear", "silver", "unique", "孤高の煙", "一度も誰とも恋人にならないまま、第5章をクリアする。"),
+  award("womanizer_clear", "gold", "unique", "女の敵", "恋人が3人以上いるまま、第5章をクリアする。"),
+  award("harem_clear", "platinum", "unique", "八股の大団円", "恋人になれる8人全員と恋人のまま、第5章をクリアする。"),
   // 人ごと — ♥5（19人）。並びは core/state.js の AFFINITY_CHARACTERS
   ...characterAwards(),
 ]);

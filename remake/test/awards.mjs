@@ -24,20 +24,20 @@ const events = [];
 on("award-earned", e => events.push(e.id));
 const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0; };
 
-// ---- 一覧: 49個（ゲーム系19・ユニーク系11・人ごと19）、IDは一意、絵と等級の杯がある
+// ---- 一覧: 52個（ゲーム系19・ユニーク系14・人ごと19）、IDは一意、絵と等級の杯がある
 {
-  assert.equal(D.AWARDS.length, 49);
+  assert.equal(D.AWARDS.length, 52);
   assert.equal(D.AWARDS.filter(a => a.kind === "game").length, 19);
-  assert.equal(D.AWARDS.filter(a => a.kind === "unique").length, 11);
+  assert.equal(D.AWARDS.filter(a => a.kind === "unique").length, 14);
   assert.equal(D.AWARDS.filter(a => a.kind === "character").length, 19);
   assert.equal(D.AWARDS.filter(a => a.id.startsWith("lover_")).length, 0, "恋人は♥5に一本化（恋人は♥5でないとなれない）");
-  assert.equal(new Set(D.AWARDS.map(a => a.id)).size, 49, "ids are unique");
+  assert.equal(new Set(D.AWARDS.map(a => a.id)).size, 52, "ids are unique");
   // プラチナは4つ（2026-12-03 オーナー「プラチナも何種か欲しい　8股とか大変なやつで」）
-  assert.deepEqual(D.AWARDS.filter(a => a.tier === "platinum").map(a => a.id), ["platinum", "bonds_all", "all_awards", "lovers_8"]);
-  assert.equal(D.PLATINUM_TARGETS.length, 26);
-  assert(D.AWARD_BY_ID.platinum.condition.includes("26個"), "煙の殿堂の条件の数は対象の数と同じ");
+  assert.deepEqual(D.AWARDS.filter(a => a.tier === "platinum").map(a => a.id), ["platinum", "bonds_all", "all_awards", "lovers_8", "harem_clear"]);
+  assert.equal(D.PLATINUM_TARGETS.length, 28);
+  assert(D.AWARD_BY_ID.platinum.condition.includes(`${D.PLATINUM_TARGETS.length}個`), "煙の殿堂の条件の数は対象の数と同じ");
   assert.deepEqual(D.AUTO_AWARDS.map(r => r.id), ["platinum", "bonds_all", "all_awards"], "煙のすべては最後");
-  assert.equal(D.AUTO_AWARDS.at(-1).requires.length, 48);
+  assert.equal(D.AUTO_AWARDS.at(-1).requires.length, D.AWARDS.length - 1);
   // 報酬: どのアワードにもある。絆はその人の推しフレーバー（data/characters.json の favorite_flavor・data/flavors.json に実在）
   const flavorData = JSON.parse(fs.readFileSync(new URL("../../data/flavors.json", import.meta.url), "utf8"));
   const flavorList = flavorData.flavors || flavorData;
@@ -69,9 +69,10 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
   // 等級は難しさで（2026-12-03 オーナー「ランク分け再度やって難易度に相応しいのを」）:
   // ゴールドは腕前の挑戦だけ。勝つまでやり直せる大会の1位と第1〜4章のクリアはブロンズ。第5章クリア（全クリア）はシルバー
   const tierOf = id => D.AWARD_BY_ID[id].tier;
-  assert.deepEqual(D.AWARDS.filter(a => a.tier === "gold").map(a => a.id).sort(), ["axe_ace", "camel_win", "ch5_win", "lovers_3", "smoke_three_stars"]);
+  assert.deepEqual(D.AWARDS.filter(a => a.tier === "gold").map(a => a.id).sort(), ["axe_ace", "camel_win", "ch5_win", "lovers_3", "smoke_three_stars", "womanizer_clear"]);
   assert.deepEqual(["craft_s", "craft_ss", "smoke_three_stars"].map(tierOf), ["bronze", "silver", "gold"]);
   assert.deepEqual(["lovers_2", "lovers_3", "lovers_8"].map(tierOf), ["silver", "gold", "platinum"]);
+  assert.deepEqual(["solo_clear", "womanizer_clear", "harem_clear"].map(tierOf), ["silver", "gold", "platinum"]);
   for (const id of ["first_crown", "ch1_clear", "ch2_clear", "ch3_clear", "ch4_win", "ch4_clear", "holiday_short"]) assert.equal(tierOf(id), "bronze", id);
   assert.equal(tierOf("ch5_clear"), "silver");
   // 人ごと: 締めくくりが第3章以降（東京・ドバイの短い期間）の人はシルバー、第1〜2章からの人はブロンズ
@@ -269,15 +270,16 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   assert.deepEqual(A.grantAward("one_flavor"), ["one_flavor", "platinum"]);
   assert.deepEqual(events, ["one_flavor", "platinum"], "platinum is announced last");
   let stats = A.awardStats();
-  assert.deepEqual([stats.earned, stats.total], [27, 49], "character awards are not needed for 煙の殿堂");
+  assert.deepEqual([stats.earned, stats.total], [D.PLATINUM_TARGETS.length + 1, D.AWARDS.length], "character awards are not needed for 煙の殿堂");
   assert.deepEqual(stats.byKind.character, { earned: 0, total: 19 });
   // 人ごと19個で十九人の絆。八方美人（state から読む）がそろうと、最後に煙のすべて
   const bonds = D.AWARD_CHARACTERS.map(c => `bond_${c.id}`);
   assert.deepEqual(A.grantAwards(bonds, { notify: false }).slice(-1), ["bonds_all"]);
   assert(!A.readAwards().earned.all_awards);
-  assert.deepEqual(A.grantAward("lovers_8"), ["lovers_8", "all_awards"]);
+  assert.deepEqual(A.grantAward("lovers_8"), ["lovers_8"]);
+  assert.deepEqual(A.grantAward("harem_clear"), ["harem_clear", "all_awards"]);
   stats = A.awardStats();
-  assert.deepEqual([stats.earned, stats.total, stats.rate], [49, 49, 100]);
+  assert.deepEqual([stats.earned, stats.total, stats.rate], [52, 52, 100]);
 }
 
 // ---- 人ごとのアワードの名前と顔を出してよい人: 会った人だけ。シェイクは正体が明かされるまで伏せる
@@ -299,6 +301,25 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   assert(met(s).has("lovers_3") && !met(s).has("lovers_8"));
   s.lovers = [...A.AWARD_HEROINES];
   assert(met(s).has("lovers_8"));
+  assert(!met(s).has("harem_clear"), "クリアまでは八股の大団円にならない");
+}
+
+// ---- 恋人の人数で迎えるエンディング（第5章のフィナーレを読み終えた保存）
+{
+  const ending = (lovers, extra = {}) => Object.assign(core.newState(), { chapter: 5, phase: "cleared", lovers, ...extra,
+    flags: { _ch5_cleared: true, ...(extra.flags || {}) } });
+  const solo = met(ending([]));
+  assert(solo.has("solo_clear") && !solo.has("womanizer_clear") && !solo.has("harem_clear"));
+  // 一度恋人になって別れた（loverSince・loveLevel は残る）なら「孤高」ではない
+  assert(!met(ending([], { loverSince: { minto: 12 }, loveLevel: { minto: 1 } })).has("solo_clear"));
+  assert(!met(ending(["minto"])).has("solo_clear"));
+  assert(!met(ending(["minto", "rio"])).has("womanizer_clear"));
+  assert(met(ending(["minto", "rio", "ageha"])).has("womanizer_clear"));
+  const all = met(ending([...A.AWARD_HEROINES]));
+  assert(all.has("harem_clear") && all.has("womanizer_clear") && all.has("lovers_8"));
+  // 次の周回（第1章から）に持ち越した旗では立たない。第5章のクリア前も立たない
+  assert(!met(Object.assign(core.newState(), { chapter: 1, lovers: [], flags: { _ch5_cleared: true } })).has("solo_clear"));
+  assert(!met(Object.assign(core.newState(), { chapter: 5, lovers: [], flags: {} })).has("solo_clear"));
 }
 
 // ---- 記録の正規化・統合（同じIDは分かっている日時の早い方）
