@@ -892,7 +892,6 @@ html:root[data-ui-theme="paper"] .gal-switch button:focus-visible { outline: 3px
 .gal-award-name { font-size: 17px; line-height: 1.35; color: #fff; }
 .gal-award-tier { font-size: 14px; font-weight: 700; letter-spacing: .06em; color: var(--award-c); }
 .gal-award-cond { margin: 0; font-size: 14px; line-height: 1.5; color: #ffffffc8; }
-.gal-award-date { font-size: 14px; color: #ffffffa8; }
 /* 報酬（#4619）: どの札にも中身を書き、MENU から開いた時は「受け取る」 */
 .gal-award-reward { margin: 2px 0 0; font-size: 14px; line-height: 1.45; color: var(--award-c); }
 .gal-award-claim, .gal-award-claimed, .gal-award-claim-note { justify-self: start; margin-top: 4px; font-size: 14px; font-weight: 700; }
@@ -924,7 +923,7 @@ html:root[data-ui-theme="paper"] .gal-switch button:focus-visible { outline: 3px
 #stage[data-portrait-scene] .gal-award { grid-template-columns: 112px 1fr; padding: 14px; }
 #stage[data-portrait-scene] :is(.gal-award-art, .gal-award-icon) { width: 112px; height: 112px; }
 #stage[data-portrait-scene] .gal-award-name { font-size: 24px; }
-#stage[data-portrait-scene] :is(.gal-award-tier, .gal-award-date) { font-size: 18px; }
+#stage[data-portrait-scene] .gal-award-tier { font-size: 18px; }
 #stage[data-portrait-scene] .gal-award-cond { font-size: 20px; }
 #stage[data-portrait-scene] :is(.gal-award-reward, .gal-award-claimed, .gal-award-claim-note) { font-size: 19px; }
 #stage[data-portrait-scene] .gal-award-claim { min-height: 60px; padding: 8px 24px; font-size: 21px; }

@@ -155,14 +155,14 @@ assert.deepEqual(levelEvents.map((e) => [e.from, e.to, e.parts]), [
   [stockStart + 1, stockStart + 3, [{ kind: "any", n: 4 }]],
 ], "1回の経験値で2つ上がれば、一つの知らせに Lv と火種をまとめる");
 
-// 節目 Lv.10: 色の火1つと白火1つ（SBD109）。色は前の節目から一番灯した盤（同数なら段の低い盤）
+// 節目 Lv.10: 色の火1つと火種1つ（SBD109）。色は前の節目から一番灯した盤（同数なら段の低い盤）
 growth.noteLit(g, "wisdom", 3);
 growth.noteLit(g, "sense", 5);
 const earnedBefore = g.earned, levelBefore = g.level, whiteBefore = g.hidane.any;
 growth.gainExp(growth.totalExpFor(10) - g.xp);
 assert.equal(g.level, 10);
 assert.equal(g.hidane.sense, 1, "節目の色の火は1つ");
-assert.equal(g.hidane.any - whiteBefore, 2 * (10 - levelBefore) + 1, "レベルの白火に、節目の白火1つ");
+assert.equal(g.hidane.any - whiteBefore, 2 * (10 - levelBefore) + 1, "レベルの火種に、節目の火種1つ");
 assert.equal(g.earned - earnedBefore, 2 * (10 - levelBefore) + 2, "節目でもらう数は今までと同じ2つ");
 const ms = levelEvents.at(-1);
 assert.deepEqual([ms.from, ms.to, ms.milestone], [levelBefore, 10, true]);
@@ -171,7 +171,7 @@ assert.deepEqual(g.milestones, [10]);
 assert.deepEqual(g.litSince, { body: 0, sense: 0, wisdom: 0 }, "節目で数え直す");
 assert.equal(growth.milestoneSystem(g), "body", "同数（0）なら段の低い盤、それも同じなら才能");
 
-// ♥5の人から、その人のタイプの色の火1つと白火1つ（周回ごとに1回。SBD109）
+// ♥5の人から、その人のタイプの色の火1つと火種1つ（周回ごとに1回。SBD109）
 core.state.affinity.minto = 999;
 giftEvents.length = 0;
 const gift = growth.giftAtMaxHeart("minto");
@@ -219,7 +219,7 @@ core.state.flags._axe_bar_records = { classic: { plays: 9, best: { total: 85, ma
 assert.deepEqual(claim(), [], "斧投げのご褒美は Aランクの1回だけ");
 delete core.state.flags._axe_bar_records; core.state.trpg.cleared = {}; core.state.kuji = {};
 
-// 旧セーブの配布量に支払い済みも含める。色を支払っても枠は復活せず、あふれた贈り物は白火になる。
+// 旧セーブの配布量に支払い済みも含める。色を支払っても枠は復活せず、あふれた贈り物は火種になる。
 {
   const owner = core.state;
   const v = core.newGame();
@@ -386,9 +386,9 @@ const finishedCraft={pullDone:true,careHistory:[{score:60},{score:70}],heat:{sco
 assert.equal(growth.awardTournamentExp(3,finishedCraft),40);
 assert.equal(core.state.growth.hidane.sense,2);
 assert.equal(growth.awardTournamentExp(2,finishedCraft),40);
-assert.equal(growth.hidaneTotal(),4,"2位まででは優勝の白火は出ない（大会の学びの色の火2つ＋Lv.2の白火2つ）");
+assert.equal(growth.hidaneTotal(),4,"2位まででは優勝の火種は出ない（大会の学びの色の火2つ＋Lv.2の火種2つ）");
 assert.equal(growth.awardTournamentExp(1,finishedCraft),80);
-assert.equal(core.state.growth.hidane.any,2+growth.WIN_HIDANE,"優勝で白火3つ（SBD110）");
+assert.equal(core.state.growth.hidane.any,2+growth.WIN_HIDANE,"優勝で火種3つ（SBD110）");
 assert.equal(growth.awardTournamentExp(4,finishedCraft),0);
 core.save();core.load();
 assert.equal(growth.awardTournamentExp(1,finishedCraft),0);

@@ -65,7 +65,7 @@ await suite("rokuro-workshop", async check => {
     assert.equal(fired.flags._rokuro_plays, 1);
     assert.equal(fired.flags._rokuro_pending.shape, "hira");
     assert.equal(fired.flags._rokuro_pending.readyDay, 35);
-    // はじめは初級だけが選べる。自動操縦の器は評価B以上なので、初級のクリアを窯入れと一緒に記録する（白火は上級だけ）
+    // はじめは初級だけが選べる。自動操縦の器は評価B以上なので、初級のクリアを窯入れと一緒に記録する（火種は上級だけ）
     assert.equal(fired.flags._rokuro_pending.tier, "easy");
     assert.deepEqual(fired.growth.playTiers.rokuro, { cleared: ["easy"], last: "easy" });
     assert.notEqual(fired.growth.rewards?.["rokuro-hard"], true);
@@ -118,7 +118,7 @@ await suite("rokuro-workshop", async check => {
     assert(gear.art);
   });
 
-  await check("上級を初めてクリアして窯に入れると白火1つ", async page => {
+  await check("上級を初めてクリアして窯に入れると火種1つ", async page => {
     await turbo(page);
     await page.route("**/previews/rokuro/index.html?*", route => {
       const url = new URL(route.request().url());
@@ -146,7 +146,7 @@ await suite("rokuro-workshop", async check => {
     const s = await stateOf(page);
     assert.equal(s.flags._rokuro_pending.tier, "hard");
     assert.deepEqual(s.growth.playTiers.rokuro, { cleared: ["easy", "normal", "hard"], last: "hard" });
-    assert.equal(s.growth.rewards["rokuro-hard"], true, "上級クリアの白火");
+    assert.equal(s.growth.rewards["rokuro-hard"], true, "上級クリアの火種");
     assert.equal(s.money, 0);
   });
 

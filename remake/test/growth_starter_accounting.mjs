@@ -1,4 +1,4 @@
-// Issue #3118: 初回の白火、上限、旧SAVE、全盤、周回の獲得会計を本番関数で確かめる。
+// Issue #3118: 初回の火種、上限、旧SAVE、全盤、周回の獲得会計を本番関数で確かめる。
 import assert from "node:assert/strict";
 
 const storage = new Map();
@@ -30,7 +30,7 @@ const T = growth.BOARD_TOTAL; // 盤の全部＝受け取りの上限（v15 で 
 const STARTER = tutorial.STARTER_HIDANE; // 最初にそろえる手元の数（SBD153: 6つ渡す → 手元が3つになるまで）
 assert.equal(STARTER, 3);
 
-// 未配布と配布済み。手元が3つになるまでの白火が、所持と累計の両方へ一度だけ入る。
+// 未配布と配布済み。手元が3つになるまでの火種が、所持と累計の両方へ一度だけ入る。
 {
   const { s, g } = fresh(0);
   assert.equal(tutorial.grantStarterHidane(s, g), 3);
@@ -110,7 +110,7 @@ for (const room of [1, 2, 3, 4, 5, 0]) {
   assert.equal(tutorial.grantStarterHidane(next, next.growth), 0, "NG+で二重付与しない");
   assert.deepEqual(account(next.growth), { earned: T, held: 0, paid: T });
 
-  // 修正前（初回の白火6を累計に数えていなかった頃）に上限＋6個を得て全盤を灯した旧SAVEは、用途のない6を自動没収しない。
+  // 修正前（初回の火種6を累計に数えていなかった頃）に上限＋6個を得て全盤を灯した旧SAVEは、用途のない6を自動没収しない。
   const legacyFull = structuredClone(loaded);
   legacyFull.schema = 27;
   legacyFull.growth.earned = T;

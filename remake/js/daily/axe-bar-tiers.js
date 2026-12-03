@@ -1,7 +1,7 @@
 // 斧投げBarの10投ゲームの三段階（#3779。2026-11-20 オーナー「各ミニゲームに三段階の難易度を追加」「火種の報酬をつけたい」）。
 // DOM・保存に触れない。段は WATL のリーグの部門そのもの: 初級＝レク・中級＝アマ・上級＝プロ（minigames/axe-model.js の DIVISIONS）。
 // 投げる物理・揺れ・点の数え方は変えず、当てた後に閉じる的だけが部門で違う。3投練習は段の外（今どおりレクの決まり）。
-// 解放・記録・上級クリアの白火は core/play-tiers.js の共通の型。クリアの線は TIER_GAMES.axe.clear（初級はB・中級と上級はAランク以上）。
+// 解放・記録・上級クリアの火種は core/play-tiers.js の共通の型。クリアの線は TIER_GAMES.axe.clear（初級はB・中級と上級はAランク以上）。
 // 線を段で変えるのは、部門の差が閉じ方だけで、Bでは「ふつう」の腕がどの部門もほぼ100%になるため（2026-11-20 計測。docs/spec/axe_throw.md）。
 import { rankOf } from "../minigames/axe-challenges.js";
 import { MODES } from "../minigames/axe-model.js";

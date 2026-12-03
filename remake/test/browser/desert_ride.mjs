@@ -1015,11 +1015,11 @@ await suite("desert-ride", async check => {
     assert.equal(value.desert.runs, 3); assert.equal(value.desert.bestRank, "S"); assert.equal(value.flags._ch4_desert.outings, 1);
     assert.equal(value.desert.wins, 1);
     assert.match(await resultText(page), /自己ベスト更新/);
-    // 上級を初めてクリアすると白火1つ（各ゲーム一度だけ・growth.js が精算）
+    // 上級を初めてクリアすると火種1つ（各ゲーム一度だけ・growth.js が精算）
     const earned = value.growth.earned;
     await page.locator(t("desert-choose-tier")).click();
     await phase(page, "menu");
-    assert.match(await tier("hard").innerText(), /クリアで白火1/);
+    assert.match(await tier("hard").innerText(), /クリアで火種1/);
     // なる（DSR107）: 中級でヌールに勝っても来ない。札は「？？？」のまま
     assert.equal(await page.locator(t("desert-tier-naru")).isDisabled(), true, "a middle-tier win does not bring Naru");
     assert.equal((await page.locator(t("desert-tier-naru")).innerText()).trim(), "？？？");
@@ -1027,7 +1027,7 @@ await suite("desert-ride", async check => {
     await page.locator(t("desert-start")).click();
     await autoplayToResult(page, "expert");
     assert.equal(await page.locator(t("desert-result-tier")).innerText(), "上級");
-    assert.equal(await page.locator(t("desert-tier-note")).innerText(), "サンドボードの上級をクリア！ 白火が1つ届く。");
+    assert.equal(await page.locator(t("desert-tier-note")).innerText(), "サンドボードの上級をクリア！ 火種が1つ届く。");
     // 上級クリアで、なるが開く（結果に「なると勝負」。入口のなるの札は NEW）
     assert.equal(await page.locator(t("desert-start-naru")).count(), 1, "clearing the top tier opens Naru");
     value = await get(page);
