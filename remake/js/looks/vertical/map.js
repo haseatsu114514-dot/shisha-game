@@ -5,6 +5,7 @@
 import { el } from "../../core/util.js";
 import { state, timeOfDay } from "../../core/state.js";
 import { bgUrl } from "../../core/data.js";
+import { facilityIconLayout } from "../../daily/facility-icons.js";
 import { storeLogo } from "../../core/store-logos.js";
 import { SE } from "../../core/audio.js";
 import { gaugeInfo, growthEnabled, growthView } from "../../core/growth.js";
@@ -52,7 +53,7 @@ const PIN_POSITIONS = {
 function pinPosition(pin) {
   const id = pin.dataset.spot;
   let position = PIN_POSITIONS[id];
-  if (id === "ch4_dubai_camel") position = pin.dataset.destinationType === "game" ? [89, 82] : [70, 32];
+  if (id === "ch4_dubai_camel") position = pin.dataset.destinationType === "game" ? [89, 82] : [73, 40];
   if (id === "ch4_dubai_tour_desk" && state?.chapter === 5) position = [31, 69];
   const [x, y] = position || [parseFloat(pin.style.left) || 0, parseFloat(pin.style.top) || 0];
   return { x, y };
@@ -245,11 +246,22 @@ export function createMapScene(frame) {
       ? el("img", { src: person.src, alt: "" }) : el("i", { text: "？" })]);
   }
 
+  function placeThumbnail(pin) {
+    if (pin.art?.kind !== "facility") return el("span.vt-ava", { html: icon(DESTINATION_LABELS[pin.category][0]) });
+    const size = 48;
+    const art = facilityIconLayout(pin.art.node.dataset.facility, size);
+    const em = pixels => `${pixels / size}em`;
+    return el("span.vt-facility-thumb", [el("span", { style: {
+      width: em(art.width), height: em(art.height), backgroundImage: `url("${art.src}")`,
+      backgroundSize: `${em(art.sheetWidth)} ${em(art.sheetHeight)}`, backgroundPosition: `${em(art.left)} ${em(art.top)}`,
+    } })]);
+  }
+
   // 行き先カードと一覧では、先頭の顔にもう1人の顔と人数を重ねる。
   function avatars(pin) {
     const [primary, guest] = pin.people;
     return el("span.vt-avatars", { "aria-hidden": "true" }, [
-      primary ? face(primary) : el("span.vt-ava", { html: icon(DESTINATION_LABELS[pin.category][0]) }),
+      primary ? face(primary) : placeThumbnail(pin),
       guest ? face(guest, "span.vt-ava.guest") : null,
       guest ? el("span.vt-guest-count", { text: `+${pin.people.length - 1}` }) : null,
     ]);

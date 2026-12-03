@@ -4,7 +4,6 @@ export const FACILITY_SHEET_SIZE = Object.freeze([2172, 724]);
 export const FACILITY_EXTRA_SHEET = new URL('../../../assets/ui/map-facilities-extra-579.webp', import.meta.url).href;
 export const CINEMA_ICON = new URL('../../../assets/ui/map-rojiura-cinema.webp', import.meta.url).href;
 // 地図アイコンの追加分（2026-11-02 MPI。Codex の候補からオーナーが採用）。1枚ずつの透過 WebP（長辺384px）。
-// 路上占いは「どこに現れても違和感のない」持ち運びの出店に作り直した（旧版は extra シートの店構え。シートは残す）。
 const single = (file, label, [width, height], badge) => Object.freeze({ badge: Object.freeze(badge), label,
   src: new URL(`../../../assets/ui/${file}`, import.meta.url).href,
   sheetSize: Object.freeze([width, height]), rect: Object.freeze([0, 0, width, height]) });
@@ -18,7 +17,6 @@ export const FACILITY_ICONS = Object.freeze({
   axe_bar: Object.freeze({ badge: Object.freeze([688, 153]), label: '斧投げBar', extra: true, rect: Object.freeze([56, 14, 655, 495]) }),
   choizap: Object.freeze({ badge: Object.freeze([1466, 178]), label: 'サクッとジム', extra: true, rect: Object.freeze([844, 49, 633, 459]) }),
   trpg_bar: Object.freeze({ badge: Object.freeze([1425, 650]), label: 'ボドゲカフェ', extra: true, rect: Object.freeze([821, 512, 664, 494]) }),
-  // 路上占いは水晶玉だけのシール風アイコンに作り直し（2026-11-10 オーナー採用C案。旧出店アイコンは廃止）。
   tokyo_park: single('map-facilities-tokyo-park.webp', '東京の公園', [384, 347], [361, 120]),
   mukai_back_room: single('map-facilities-mukai-back-room.webp', 'mukaiの奥の部屋', [384, 327], [368, 82]),
   mukai_attic: single('map-facilities-mukai-attic.webp', 'mukaiの屋根裏', [384, 377], [379, 134]),
@@ -33,6 +31,7 @@ export const FACILITY_ICONS = Object.freeze({
   // MPI07（2026-11-02 オーナー「おまかせで」）: 後から入ったドバイの行き先
   desert_tour_desk: single('map-facilities-desert-tour-desk.webp', '砂漠ツアーのデスク', [384, 333], [376, 136]),
   desert_dunes: single('map-facilities-desert-dunes.webp', '砂丘', [384, 259], [343, 128]),
+  fookah_storefront: single('map-facilities-fookah-storefront.webp', 'Dr.fookah の店先', [384, 286], [372, 109]),
   camel_race_track: single('map-facilities-camel-race-track.webp', 'ラクダレース場', [384, 276], [372, 109]),
   // #3022（2026-11-10 オーナー採用）: Dr.fookah の配送便。銀箱＋水色キャブのトラック（Grok 生成・清書済み）
   delivery_truck: single('map-facilities-delivery-truck.webp', '配送便', [384, 334], [346, 130]),
@@ -49,13 +48,13 @@ const SPOT_ICONS = Object.freeze({ kannon: 'kannondo', rest: 'home', cafe: 'koha
   // 第5章の東京への行き来は Dr.fookah の配送便（FIN13）。当初は文字の盾（「便」）だったが、配送便専用の絵を #3022 で制作し
   // 2026-11-10 にオーナーが採用したので、行きも帰りもトラックのアイコンにする。新幹線の駅の絵は使わない（FACILITY_ICONS には残す）。
   ch5_to_tokyo: 'delivery_truck', ch5_tokyo_home: 'delivery_truck',
-  // MPI07: 砂漠ツアーのデスク・砂丘・ラクダレース場（ラクダは誘われた後のレース場だけ。店先の段階は facilityIcon: false）
+  // MPI07: 砂漠ツアーのデスク・砂丘・ラクダレース場（店先は章の行き先データで絵を指定）
   ch4_dubai_tour_desk: 'desert_tour_desk', ch4_dubai_dunes: 'desert_dunes', ch4_dubai_camel: 'camel_race_track',
   ch4_dubai_souq: 'dubai_souq', ch4_dubai_creek: 'dubai_creek', ch4_dubai_mosque: 'dubai_mosque', ch4_dubai_inn: 'dubai_inn',
   ch4_dubai_naru: 'dubai_inn_lobby', ch4_dubai_practice: 'dubai_practice_hall',
   // 第5章のドバイも同じ場所の絵（SLG05）
   ch5_dubai_souq: 'dubai_souq', ch5_dubai_creek: 'dubai_creek', ch5_dubai_mosque: 'dubai_mosque' });
-export const hasFacilityIcon = id => Object.hasOwn(SPOT_ICONS, id);
+export const hasFacilityIcon = (spotId, art = SPOT_ICONS[spotId]) => typeof art === 'string' && Object.hasOwn(FACILITY_ICONS, art);
 
 // Morphology follows the alpha silhouette, rather than adding a rectangular backing.
 function ensureStickerOutline(document) {
@@ -70,8 +69,8 @@ function ensureStickerOutline(document) {
   document.body.append(svg);
 }
 
-export function createMapFacilityIcon(spotId) {
-  return hasFacilityIcon(spotId) ? createFacilityIcon(SPOT_ICONS[spotId], { size: 96, decorative: true, sticker: true }) : null;
+export function createMapFacilityIcon(spotId, art = SPOT_ICONS[spotId]) {
+  return hasFacilityIcon(spotId, art) ? createFacilityIcon(art, { size: 96, decorative: true, sticker: true }) : null;
 }
 
 export function facilityIconLayout(id, size = 48) {

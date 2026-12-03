@@ -41,7 +41,7 @@ function destinationType(spot, locked, known) {
   if (!known && spot.unknownLabel) return "unknown";
   if (spot.boardOnly || spot.reflect || spot.place === "shrine" || spot.place === "mosque") return "board";
   if (spot.catering) return "work";
-  if (spot.place === "camel") return spot.facilityIcon === false ? "meeting" : "game";
+  if (spot.destinationType) return spot.destinationType;
   if (spot.kind === "axe" || spot.kind === "trpg") return "game";
   if (spot.place === "tour_desk") return "cafe";
   if (spot.place === "kumogama" || spot.id === "ch5_tokyo_kumogama") return "workshop";
@@ -576,8 +576,7 @@ function openMap({ plannerContext = null, notice = "", reminder = "", visitRemin
       const locked = av.why === "locked";
       const known = knowsOwner(s);
       const people = locked ? [] : spotPeople(s, { visitBlock });
-      // facilityIcon: false の行き先は、同じ id でも今の段階では絵を出さない（ラクダレースの「Dr.fookah の店先」）。
-      const facility = !(s.id === "trpg_bar" && hasStoreLogo(s.id)) && !locked && !(!known && s.unknownLabel) && s.facilityIcon !== false ? createMapFacilityIcon(s.id) : null;
+      const facility = !(s.id === "trpg_bar" && hasStoreLogo(s.id)) && !locked && !(!known && s.unknownLabel) ? createMapFacilityIcon(s.id, s.facilityIcon) : null;
       const logo = !facility && !locked && !(!known && s.unknownLabel) && hasStoreLogo(s.id) ? storeLogo(s.id, { width: 82, height: 46 }) : null;
       const hidane = s.boardOnly && growthEnabled() ? hidaneTotal() : 0;
       // 灯した授業を相談できる店（SBD141）: 看板の左に「相談」の吹き出し。右上の「!」・火種の数、上の顔とは別の場所に置く
@@ -596,7 +595,7 @@ function openMap({ plannerContext = null, notice = "", reminder = "", visitRemin
       const guideCls = guide ? (guide.pin === s.id ? ".guide" : ".guided-off") : "";
       // 縦画面の店カードも、配達・店持ちを反映した同じ料金を読む。
       const cost = s.cost && !freeGuide(s) ? s.cost : 0;
-      const btn = el(`button.spot-pin.pin-${locked ? "locked" : s.theme}${av.ok || av.guided ? "" : ".off"}${guideCls}${logo ? ".branded" : ""}${hasFacilityIcon(s.id) && s.facilityIcon !== false && !logo ? ".facility-location" : ""}${facility ? ".facility-pin" : ""}${closed ? ".closed" : ""}`, {
+      const btn = el(`button.spot-pin.pin-${locked ? "locked" : s.theme}${av.ok || av.guided ? "" : ".off"}${guideCls}${logo ? ".branded" : ""}${hasFacilityIcon(s.id, s.facilityIcon) && !logo ? ".facility-location" : ""}${facility ? ".facility-pin" : ""}${closed ? ".closed" : ""}`, {
         style: { left: `${s.x}%`, top: `${s.y}%` },
         dataset: { test: `pin-${s.id}`, spot: s.id, cost: locked ? 0 : cost, destinationType: destinationType(s, locked, known) },
         "aria-label": `${pinSpeech(s, locked, caption)}${s.playCost ? `・プレイ ${yen(s.playCost)}・記録閲覧無料` : cost ? `・利用料 ${yen(cost)}` : ""}${status ? `（${status}）` : ""}${hidane > 0 ? `・火種 ${hidane}・内省で灯せる` : badge ? "・新しいイベント" : ""}${people.length ? `・在店：${people.map(p => p.name).join("、")}` : ""}${lessons.length ? `・授業「${lessons.map((l) => l.name).join("」「")}」を相談できる` : ""}`,

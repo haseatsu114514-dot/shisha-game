@@ -23,7 +23,7 @@ assert.deepEqual(Object.entries(FACILITY_ICONS).map(([id, { label }]) => [id, la
     ['shinkansen_station', '新幹線の駅'], ['dubai_souq', 'スーク'], ['dubai_creek', 'クリーク沿い'], ['dubai_mosque', '風の回廊モスク'],
     ['dubai_inn', '旧市街の宿'], ['dubai_inn_lobby', '宿のロビー'], ['dubai_practice_hall', '公式練習会場'],
     // MPI07: 後から入ったドバイの行き先
-    ['desert_tour_desk', '砂漠ツアーのデスク'], ['desert_dunes', '砂丘'], ['camel_race_track', 'ラクダレース場'],
+    ['desert_tour_desk', '砂漠ツアーのデスク'], ['desert_dunes', '砂丘'], ['fookah_storefront', 'Dr.fookah の店先'], ['camel_race_track', 'ラクダレース場'],
     // #3022: 配送便のトラック（2026-11-10 オーナー採用）
     ['delivery_truck', '配送便']]);
 for (const id of ['kannon', 'rest', 'cafe', 'rojiura_cinema', 'axe_bar', 'choizap', 'trpg_bar', 'ch3_tokyo_gym', 'ch5_tokyo_gym',

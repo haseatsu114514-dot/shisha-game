@@ -1074,9 +1074,11 @@ await suite("look_vertical", async (check) => {
     const price = await card.locator(".vt-perk").boundingBox();
     assert(fragments.length && Math.max(...fragments.map(r => r.top)) < Math.min(...fragments.map(r => r.bottom))
       && fragments.every(r => r.right < price.x), "all glyphs share one line and stay clear of the price");
-    const meeting = page.locator('.vt-pin[data-spot="ch4_dubai_camel"] .vt-pin-dot');
-    assert.equal(await meeting.getAttribute("title"), "待ち合わせ");
-    assert.equal(await meeting.locator("svg").count(), 1);
+    const meeting = page.locator('.vt-pin[data-spot="ch4_dubai_camel"] .vt-pin-sign.facility');
+    assert.equal(await page.locator('[data-test="pin-ch4_dubai_camel"]').getAttribute("data-destination-type"), "meeting");
+    const doorstep = meeting.locator('[data-facility="fookah_storefront"] img');
+    await doorstep.evaluate(image => image.decode());
+    assert.equal(await doorstep.evaluate(image => image.naturalWidth), 384);
     const pin = page.locator('.vt-pin[data-spot="ch4_dubai_festa"]');
     const [face, badge, logo] = await pin.evaluate(node => [".vt-pin-faces", ".vt-pin-badge.event", ".vt-pin-art"]
       .map(selector => node.querySelector(selector).getBoundingClientRect().toJSON()));
@@ -1116,6 +1118,10 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("vt-chip-wide")).tap();
     await page.locator(".vt-map.overview").waitFor();
     await assertSameSignSize();
+    await openMapList(page);
+    await page.locator(t("vt-row-ch4_dubai_camel")).tap();
+    assert.match(await card.locator(".vt-facility-thumb > span").evaluate(el => getComputedStyle(el).backgroundImage), /map-facilities-fookah-storefront/);
+    assert.match(await page.locator(t("vt-map-name")).innerText(), /待ち合わせ/);
   }, { ...TALL, pageEntry: entry });
 
   await check("first-shop-errand-shows-lemon-plus-without-scrolling", async page => {
