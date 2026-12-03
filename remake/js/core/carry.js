@@ -463,10 +463,6 @@ export const FLAG_EXACT_RULES = [
   ["_flavor_sakura", "unlock"],
   ["_flavor_violet_rose", "unlock"],
   ["_flavor_white_rose", "unlock"],
-  ["_fortune_choice_sight", "pending"],
-  ["_fortune_wander", "progression"],
-  ["_fortune_go", "progression"],
-  ["_fortune_met", "progression"],
   ["_friend_hiyori", "person"],
   ["_friend_minto", "person"],
   ["_friend_noor", "person"],
@@ -846,7 +842,6 @@ export const FLAG_FAMILY_RULES = [
   ["_venue_arrival_*", "progression"], // 遊び場の来店のやり取り（daily/venue-arrivals.js）。巡回・一度きりの回は周回ごとに読み直す
   ["_date_inv_*", "person"],
   ["_delivery_*", "progression"],
-  ["_fortune_*", "progression"],
   ["_friend_*", "person"],
   ["_hiyori_shop_*", "progression"],
   ["_intro_*", "progression"],

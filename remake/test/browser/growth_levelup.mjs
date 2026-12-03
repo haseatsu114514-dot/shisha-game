@@ -1291,9 +1291,6 @@ await suite("growth-levelup", async (runCheck) => {
           scheduleDecision: null, aftermath: 0, finale: 0, finaleScenes: null, won: null, secondCup: null },
         _ch5_match_scheduled: false, _ch5_match_started: false };
       Object.assign(value.met, { steve: true, volk: true, mukai_master: true, sheikh: true });
-      const fortune = await import("./js/daily/fortune-schedule.js");
-      const plan = fortune.fortunePlan({ seed: value.seed, chapter: 5 });
-      value.flags._fortune_wander = { chapter: 5, shown: plan.map(() => null), used: plan.map(() => true) };
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false }); core.saveConfig();
       Object.assign(core.state, value);
       (await import("./js/core/growth.js")).ensureGrowth().hidane.any = 1;
@@ -1352,9 +1349,6 @@ await suite("growth-levelup", async (runCheck) => {
       if (!progress.advanceToChapterThree(value)) throw new Error("chapter three");
       value.day += 3; if (!progress.departChapterThree(value)) throw new Error("departure");
       value.flags._ch3_intro.titleSeen = true;
-      const fortune = await import("./js/daily/fortune-schedule.js");
-      const plan = fortune.fortunePlan({ seed: value.seed, chapter: 3 });
-      value.flags._fortune_wander = { chapter: 3, shown: plan.map(() => null), used: plan.map(() => true) };
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false }); core.saveConfig();
       Object.assign(core.state, value); core.save();
     });
@@ -1403,9 +1397,6 @@ await suite("growth-levelup", async (runCheck) => {
       value.day = intro.startDay + 12; value.phase = "daily";
       Object.assign(value.met, { ayatori: true, steve: true, volk: true, mashiro: true, mukai_master: true });
       value.flags._ch3_opening_read = value.flags._ch3_registration_read = value.flags._ch3_rules_read = true;
-      const fortune = await import("./js/daily/fortune-schedule.js");
-      const plan = fortune.fortunePlan({ seed: value.seed, chapter: 3 });
-      value.flags._fortune_wander = { chapter: 3, shown: plan.map(() => null), used: plan.map(() => true) };
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false }); core.saveConfig();
       Object.assign(core.state, value); core.save();
     });
@@ -1463,9 +1454,6 @@ await suite("growth-levelup", async (runCheck) => {
       value.tokyoVisits.plans.push({ id: `tokyo.tsumugi.${value.day}`, characterId: "tsumugi", arrivalDay: value.day, returnDay: value.day + 2,
         meetup: { id: "d6-noon", day: value.day, slot: 0 }, date: { id: "d7-noon", day: value.day + 1, slot: 0 },
         status: "booked", met: false, dateDone: false });
-      const fortune = await import("./js/daily/fortune-schedule.js");
-      const plan = fortune.fortunePlan({ seed: value.seed, chapter: 3 });
-      value.flags._fortune_wander = { chapter: 3, shown: plan.map(() => null), used: plan.map(() => true) };
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false }); core.saveConfig();
       Object.assign(core.state, value); core.save();
     });

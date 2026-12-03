@@ -26,7 +26,7 @@ import { hiyoriRoute, hiyoriStoriesDone, hiyoriFinaleReady } from "../core/hiyor
 import { noorStoriesDone } from "../chapters/ch4-desert-progress.js";
 import { longlongStoriesDone } from "../chapters/ch4-longlong.js";
 import { DUBAI_BOND_FINALES, dubaiBondStoriesDone } from "../chapters/dubai-bonds.js";
-// #2090: 第2章の対峙（決裂・休業）以降か。spots.js / core/fortune-effects.js の naruRiftActive と同じ条件（試験の依存を増やさないため写し）
+// #2090: 第2章の対峙（決裂・休業）以降か。spots.js の naruRiftActive と同じ条件（試験の依存を増やさないため写し）
 const naruRiftActive = (save) => (save?.chapter || 1) >= 2 && !!(save?.flags?._ch2_read_ch2_naru_confrontation
   || save?.flags?._ch2_night_11_done || save?.flags?._ch2_naru_listened || save?.flags?._ch2_naru_hurt);
 

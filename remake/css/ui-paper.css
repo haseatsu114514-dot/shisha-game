@@ -265,8 +265,6 @@ html:root[data-ui-theme="paper"] .gboard.has-art .gb-goal:is(:hover, :focus-visi
 html:root[data-ui-theme="paper"] .gboard.has-art .gb-hidane i { filter: none; }
 
 /* 占いの「当たり」の選択肢は赤で示す。紙の札の上では淡い赤が読みにくいので、濃い赤にする（影なし）。 */
-html:root[data-ui-theme="paper"] .vn-choice.fortune-hint { color: #c2334a; text-shadow: none; }
-html:root[data-ui-theme="paper"] .vn-choice.fortune-hint:is(:hover, :focus-visible) { color: #fff; background: #c2334a; border-color: #c2334a; }
 
 /* 第1〜2章から使う、ギャラリーの操作面（くじの結果は専用の舞台: css/motions/garagara.css）。 */
 html:root[data-ui-theme="paper"] .gal {

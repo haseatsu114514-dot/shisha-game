@@ -15,7 +15,7 @@ export const AUDIO_PREVIEW_ROWS = [
     now: () => SE.shutter(), before: () => SYNTH_SE.shutter() },
   { name: "猫の鳴き声", where: "てつこが鳴く・ねだる・去る", src: "Kerzoven「Cat Purr & Meow」／IgnasD「Meow」（押すたびに交互）",
     now: () => SE.mew(), before: () => SYNTH_SE.mew() },
-  { name: "炭のはぜる音", where: "炭を焼き始める時・家シーシャ・くじ・占い", src: "AntumDeluge「Fire Crackling」（3種類を入れ替えて）",
+  { name: "炭のはぜる音", where: "炭を焼き始める時・家シーシャ・くじ", src: "AntumDeluge「Fire Crackling」（3種類を入れ替えて）",
     now: () => SE.crackle(), before: () => SYNTH_SE.crackle() },
   { name: "好感度のベル", where: "好感度が少し上がった通知", src: "Spring Spring「Pleasing Bell Sound Effect」",
     now: () => SE.affinity(), before: null },

@@ -39,7 +39,6 @@
    "out": "motions/bundle.css",
    "files": [
     "motions/cheki.css",
-    "motions/tarot.css",
     "motions/gift.css",
     "motions/shift.css",
     "motions/shark.css",

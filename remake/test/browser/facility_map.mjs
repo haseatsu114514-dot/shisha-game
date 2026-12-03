@@ -10,7 +10,7 @@ fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ headless: true,
   ...(process.env.CHROME_EXECUTABLE_PATH ? { executablePath: process.env.CHROME_EXECUTABLE_PATH } : {}) });
 const results = [];
-const expected = { kannon: 'kannondo', rest: 'home', cafe: 'kohaku', choizap: 'choizap', axe_bar: 'axe_bar', fortune: 'fortune' };
+const expected = { kannon: 'kannondo', rest: 'home', cafe: 'kohaku', choizap: 'choizap', axe_bar: 'axe_bar' };
 const protectedLogos = ['tonari', 'naru', 'adam', 'minto', 'shop', 'c_station'];
 async function selectVisiblePin(page, pin, touch) {
   await pin.scrollIntoViewIfNeeded();
@@ -58,12 +58,9 @@ try {
           slot: ['night', 'legacy'].includes(scenario) ? 1 : 0, seed: 131, weatherSeed: 4, money: 90000, stamina: 90 });
         if (scenario === 'chapter2') s.flags._kuraudo_trpg_introduced = true;
         if (scenario !== 'locked') {
-          for (const id of ['sumi', 'tsumugi', 'naru', 'adam', 'minto', 'rio', 'uranaishi']) s.met[id] = true;
+          for (const id of ['sumi', 'tsumugi', 'naru', 'adam', 'minto', 'rio']) s.met[id] = true;
           s.flags._spot_guide_naru = s.flags._spot_guide_adam = s.flags._spot_guide_minto = true;
           s.flags._cafe_introduced = true; // #780: 喫茶店は紹介後に地図へ出る
-          s.flags._fortune_rumor_heard=true; // #780: 対面の噂を完読済みの表示fixture
-          // 占い師は章で1〜2回・予定の無い時間帯に現れる（台帳 URA）。この時間帯に出す
-          (await import('./js/daily/fortune-schedule.js')).placeFortuneNow(s);
           if (scenario === 'legacy') s.flags._axe_bar_legacy_access = true;
           else s.flags._axe_bar_rumor_done = true;
         }
@@ -131,10 +128,10 @@ try {
         const pin = pins.find(p => p.id === id);
         if (!pin) {
           // #780: 未解放の施設は「？？？」でなく地図から外す。
-          assert((id === 'fortune' && scenario === 'chapter2') || scenario === 'locked', `${scenario}/${id} pin missing; pins=${pins.map(p => p.id).join(',')}`);
+          assert(scenario === 'locked', `${scenario}/${id} pin missing; pins=${pins.map(p => p.id).join(',')}`);
           continue;
         }
-        const hidden = pin.locked; // #780: 路上占いは未面識でも「？？？」にせず施設として見せる
+        const hidden = pin.locked;
         assert.equal(pin.facility, !baseline && !hidden ? facility : null, `${scenario}/${id} facility visibility`);
         if (!baseline && !hidden) {
           if (pin.eventContactDelta) assert(Math.abs(pin.eventContactDelta[0] - 8) < 1 && Math.abs(pin.eventContactDelta[1] + 3) < 1, `${id} event mark must touch its opaque contour anchor`);
@@ -174,7 +171,7 @@ try {
           assert.equal(await pin.evaluate(p => p.classList.contains('sel')), true, `${device}/${layout}/${scenario}/${id} failed to get sel class`);
         }
         assert.equal(await page.evaluate(() => JSON.stringify(F.core.state)), saved, 'pin selection changes save');
-        for (const id of ['rest', 'fortune']) {
+        for (const id of ['rest', 'cafe']) {
           const pin = page.locator(`[data-test="pin-${id}"]`);
           await pin.scrollIntoViewIfNeeded();
           await selectVisiblePin(page, pin, touch);
@@ -201,8 +198,6 @@ try {
       const saved = await page.evaluate(async id => {
         if (window.mapFlow) { F.map.interruptMap(null); await window.mapFlow; }
         Object.assign(F.core.state, { chapter: id === 'trpg_bar' ? 2 : 1, day: 3, slot: id === 'axe_bar' ? 1 : 0 });
-        // 占い師は現れた時間帯だけ地図に出る（台帳 URA01）。時刻を動かしたので、この時間帯に出し直す
-        if (id === 'fortune') (await import('./js/daily/fortune-schedule.js')).placeFortuneNow(F.core.state);
         const before = JSON.stringify(F.core.state);
         window.mapFlow = F.map.chooseSpot({ eventPin: id });
         return before;

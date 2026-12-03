@@ -47,10 +47,7 @@ await dataModule.link(async spec => {
     });
     return module;
   }
-  assert.equal(spec, './fortune-effects.js', 'unexpected data import');
-  return new vm.SyntheticModule(['registerFortuneReadings'], function () {
-    this.setExport('registerFortuneReadings', () => {});
-  }, { context });
+  throw new Error('Unexpected data import: ' + spec);
 });
 await dataModule.evaluate();
 const data=dataModule.namespace;await data.loadAll();

@@ -11,6 +11,7 @@ import { gaugeInfo, growthEnabled, growthView } from "../../core/growth.js";
 import { icon, escapeHtml, textOf, shown, liveBackground, cssUrl } from "./frame.js";
 import { readHud } from "./hud.js";
 import { regionSpots } from "./map-places.js";
+import { drawPlanner } from "./planner.js";
 import { createMapTutorial } from "./map-tutorial.js";
 
 const ACC = "#c3b0ff";
@@ -25,7 +26,7 @@ const DESTINATION_LABELS = {
   rest: ["home", "休憩場所"], cafe: ["cup", "喫茶店"], market: ["shop", "市場"],
   temple: ["pin", "寺院"], workshop: ["pin", "工房"], park: ["pin", "散策"],
   gym: ["pin", "ジム"], cinema: ["pin", "映画館"], aquarium: ["pin", "水族館"], bath: ["pin", "銭湯"],
-  fortune: ["pin", "占い"], venue: ["pin", "大会会場"], meeting: ["chat", "待ち合わせ"],
+  venue: ["pin", "大会会場"], meeting: ["chat", "待ち合わせ"],
   call: ["chat", "連絡"], work: ["shisha", "出張シーシャ"], locked: ["help", "未解放"], unknown: ["help", "未確認"],
   place: ["pin", "スポット"],
 };
@@ -102,7 +103,6 @@ function readPins(source) {
       locked: pin.classList.contains("pin-locked"),
       guide: pin.classList.contains("guide"),
       people,
-      glyph: def?.glyph || [...name][0] || "・",
       area: def?.area || "",
       cost: Number(pin.dataset.cost) || 0,
       category: pin.dataset.destinationType || (pin.classList.contains("pin-station") ? "travel" : "place"),
@@ -126,6 +126,15 @@ export function createMapScene(frame) {
   const card = el("div.vt-glass.vt-dest", { dataset: { test: "vt-dest" } });
   const actions = el("div.vt-choices.vt-map-actions", { hidden: true });
   const sheet = el("div.vt-sheet", { hidden: true, dataset: { test: "vt-map-list" } });
+  const planner = el("section.vt-planner", { hidden: true, role: "dialog", "aria-label": "スケジュール帳", dataset: { test: "vt-planner" } });
+  function closePlanner() {
+    planner.hidden = true;
+    renderSelection();
+    frame.root.querySelector('[data-id="planner"]')?.focus({ preventScroll: true });
+  }
+  planner.addEventListener("keydown", event => {
+    if (event.key === "Escape") { event.stopPropagation(); closePlanner(); }
+  });
   const tutorial = createMapTutorial(frame, { name, card });
 
   let lastMap = null, sourcePins = [], list = [], ordered = [];
@@ -233,25 +242,28 @@ export function createMapScene(frame) {
 
   function face(person, className = "span.vt-ava") {
     return el(className, [person.src
-      ? el("img", { src: person.src, alt: "" }) : el("i", { text: person.glyph || "？" })]);
+      ? el("img", { src: person.src, alt: "" }) : el("i", { text: "？" })]);
   }
 
   // 行き先カードと一覧では、先頭の顔にもう1人の顔と人数を重ねる。
   function avatars(pin) {
-    const [primary = { glyph: pin.glyph }, guest] = pin.people;
+    const [primary, guest] = pin.people;
     return el("span.vt-avatars", { "aria-hidden": "true" }, [
-      face(primary),
+      primary ? face(primary) : el("span.vt-ava", { html: icon(DESTINATION_LABELS[pin.category][0]) }),
       guest ? face(guest, "span.vt-ava.guest") : null,
       guest ? el("span.vt-guest-count", { text: `+${pin.people.length - 1}` }) : null,
     ]);
   }
 
   /**
-   * 看板の絵: 本編のピンの絵をそのまま写し、地図の縮尺（地図の絵の幅 / 1280）に合わせて縮める。絵の無い行き先は一文字の丸。
+   * 看板の絵: 本編のピンの絵をそのまま写し、地図の縮尺（地図の絵の幅 / 1280）に合わせて縮める。絵の無い行き先は用途を表すアイコン。
    * 店の看板は全店共通の大きさにし、ロゴだけを縦横比を保って内側に収める。
    */
   function signOf(pin, mapK) {
-    if (!pin.art) return el("span.vt-pin-dot", [el("i", { text: pin.glyph })]);
+    if (!pin.art) {
+      const [symbol, label] = DESTINATION_LABELS[pin.category];
+      return el("span.vt-pin-dot", { html: icon(symbol), title: label, "aria-hidden": "true" });
+    }
     if (pin.art.kind === "logo") {
       const width = 116 * mapK, height = 76 * mapK;
       const inset = 4 * mapK;
@@ -433,12 +445,15 @@ export function createMapScene(frame) {
 
   let hud = null;
   function renderChips() {
-    const marks = list.filter((item) => item.badge && !item.hidane).length;
+    if (!planner.hidden) {
+      frame.setChips([{ id: "planner", icon: "book", label: "手帳", on: true, name: "スケジュール帳を閉じる" }]);
+      return;
+    }
     const lime = shown(document.querySelector("#hud .hud-lime")), menu = shown(document.querySelector("#hud .hud-menu"));
     frame.setChips([
       lime ? { id: "lime", icon: "chat", label: "LIME", badge: hud?.unread || "", name: hud?.unread ? `LIME（未読${hud.unread}件）` : "LIME" } : null,
       menu ? { id: "menu", icon: "menu", label: "MENU", badge: hud?.hidane || "" } : null,
-      marks ? { id: "next", icon: "bang", label: "用事", badge: String(marks), name: "用事のある店へ" } : null,
+      { id: "planner", icon: "book", label: "手帳", name: "スケジュール帳を開く" },
       list.length ? { id: "list", icon: "list", label: "一覧", on: listOpen, name: "行き先の一覧" } : null,
       { id: "wide", icon: overview ? "near" : "wide", label: overview ? "寄る" : "全体", on: overview, name: overview ? "寄る" : "全体を見る" },
     ].filter(Boolean));
@@ -452,6 +467,10 @@ export function createMapScene(frame) {
     const buttons = infoButtons();
     const single = goButton(buttons);
     renderActions(buttons.filter((button) => button !== single));
+    if (!planner.hidden) {
+      frame.setPad({ dirs: ["up", "down"], a: { text: "閉じる", label: "手帳を閉じる" } });
+      return;
+    }
     if (revealSpot) { frame.setPad(); return; }
     const choosing = actionsOpen() && !overview;
     const pin = current();
@@ -586,7 +605,7 @@ export function createMapScene(frame) {
       frame.picture.dataset.kind = "map";
       frame.picture.append(view);
       frame.telop.append(unlock, guide, actions, name, card);
-      frame.over.append(sheet);
+      frame.over.append(sheet, planner);
       frame.over.hidden = false;
       frame.setAccent(ACC);
       sheetSig = actionSig = "";
@@ -600,6 +619,7 @@ export function createMapScene(frame) {
     leave() {
       for (const notice of frame.root.querySelectorAll(":scope > .lime-push")) document.getElementById("toasts").append(notice);
       tutorial.hide();
+      planner.hidden = true;
       sheet.hidden = true; listOpen = false;
       frame.telop.classList.remove("map-revealing");
       frame.root.classList.remove("vt-leaving");
@@ -607,6 +627,11 @@ export function createMapScene(frame) {
     sync,
     relayout() { camera(false); tutorial.relayout(); },
     dir(dir) {
+      if (!planner.hidden) {
+        const days = planner.querySelector(".vt-planner-days");
+        if (dir === "up" || dir === "down") days.scrollBy(0, (dir === "up" ? -1 : 1) * days.clientHeight * 0.75);
+        return;
+      }
       if (revealSpot) return;
       if (listOpen) {
         const at = ordered.findIndex((pin) => pin.id === sel);
@@ -635,6 +660,7 @@ export function createMapScene(frame) {
       }
     },
     a() {
+      if (!planner.hidden) { closePlanner(); return; }
       if (revealSpot) return;
       if (listOpen) { listOpen = false; renderSelection(); return; }
       if (overview) { overview = false; cam = null; renderSelection(); camera(true); return; }
@@ -647,11 +673,13 @@ export function createMapScene(frame) {
       else if (id === "menu") document.querySelector("#hud .hud-menu")?.click();
       else if (id === "list") { listOpen = !listOpen; renderSelection(); }
       else if (id === "wide") { overview = !overview; listOpen = false; cam = null; renderSelection(); camera(true); }
-      else if (id === "next") {
-        const marked = ordered.filter((pin) => pin.badge && !pin.hidane);
-        if (!marked.length) return;
-        const at = marked.findIndex((pin) => pin.id === sel);
-        select(marked[(at + 1) % marked.length].id);
+      else if (id === "planner") {
+        if (!planner.hidden) { closePlanner(); return; }
+        listOpen = false;
+        drawPlanner(planner, state, liveMap()?.plannerContext?.() || {}, closePlanner);
+        planner.hidden = false;
+        renderSelection();
+        planner.querySelector("button").focus({ preventScroll: true });
       }
     },
     tap() {},

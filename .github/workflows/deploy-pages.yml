@@ -40,7 +40,6 @@ jobs:
             /assets/
             /data/
             /remake/
-            !/remake/img/ui/transitions/tarot/arcana/
             /promo/
             /experiments/proto/street/
             /icon.svg

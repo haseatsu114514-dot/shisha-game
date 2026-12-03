@@ -26,7 +26,6 @@ export function spotAvailability(s, { guide = null, visitBlock = null } = {}) {
   if (guide && s.id !== guide.pin) return { ok: false, why: "今はスミさんの頼みが先", guided: true };
   const hours = openingStatus(s, state);
   if (!hours.ok) return hours;
-  // 占い師は現れた1回につき1度（占ってもらうと、その出現は終わって地図から消える。daily/fortune-schedule.js）。
   if (isClosed(s)) {
     const tag = isTemporaryClosed(s) ? "本日臨時休業" : isEarlyClosed(s) ? "今夜は早じまい" : "本日定休日";
     return { ok: false, why: tag, tag };

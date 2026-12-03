@@ -303,7 +303,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-choice[aria-current="true"] > i { background: var(--acc); box-shadow: 0 0 0 calc(0.3 * var(--u)) color-mix(in srgb, var(--acc) 30%, transparent), 0 0 var(--u) var(--acc); }
 .vt-choice[aria-disabled="true"], .vt-choice[disabled] { color: #ffffff73; }
 .vt-choice[aria-disabled="true"] small { color: #ff9a8f; }
-.vt-choice[data-hint="fortune"] b::after, .vt-choice[data-hint="growth"] b::after { content: "　✦"; color: #ffe2a6; }
+.vt-choice[data-hint="growth"] b::after { content: "　✦"; color: #ffe2a6; }
 /* 会話の返事の札（#4604 案B・会話UIの色）: 黒い地と黒い影（「黒ぶち」）をやめ、テロップと同じ白の細線と薄いすりガラスにする。
    選んでいる札は人物の色の細線と、左から人物の色が淡く差す地。地図・メニューの札（同じ .vt-choice）は変えない */
 .vt-shell[data-scene="vn"] .vt-choices > .vt-choice { border-color: #ffffff30; border-radius: calc(1.2 * var(--u)); background: #1a12226b; -webkit-backdrop-filter: blur(calc(1.2 * var(--u))) saturate(1.2); backdrop-filter: blur(calc(1.2 * var(--u))) saturate(1.2); box-shadow: inset 0 calc(0.1 * var(--u)) 0 #ffffff1f; text-shadow: 0 calc(0.1 * var(--u)) calc(0.4 * var(--u)) #000c; }
@@ -514,7 +514,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-pin { position: absolute; width: 0; height: 0; transform: scale(var(--inv, 1)); transition: opacity 0.3s; }
 .vt-pin-dot { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); width: calc(3.4 * var(--u)); height: calc(3.4 * var(--u)); border-radius: 50%; display: grid; place-items: center; overflow: visible; font-family: var(--mincho); font-size: calc(1.5 * var(--u)); font-weight: 900; line-height: 1; color: #1a1228; background: #fff; box-shadow: 0 0 0 calc(0.25 * var(--u)) #0b0812b3, 0 calc(0.4 * var(--u)) calc(0.8 * var(--u)) #000c; transition: width 0.125s, height 0.125s; }
 .vt-pin-dot img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-.vt-pin-dot > i { font-style: normal; }
+.vt-pin-dot > .vt-ic { width: 67%; height: 67%; }
 /* 看板（VPN10）: 元の横画面の地図と同じ店のロゴ（クリーム色の札）・施設の絵（シール）を、地図の縮尺で小さく。地点の真上に立てる */
 .vt-pin-body { position: absolute; left: 0; top: 0; transform: translate(-50%, -92%); transform-origin: 50% 100%; transition: transform 0.125s var(--ease-out), filter 0.25s; }
 .vt-pin:not(.has-art) .vt-pin-body { transform: translate(-50%, -50%); transform-origin: 50% 50%; }
@@ -1287,3 +1287,37 @@ body.reduce-shake .vt-ct-flash { display: none; }
 
 .vt-affinity { display: grid; grid-template-columns: auto 1fr; align-items: center; justify-items: start; column-gap: .7em; }
 .vt-affinity .gc-badge { grid-row: 1 / span 3; width: 2.8em; height: 2.8em; object-fit: contain; }
+
+/* 章の手帳。見出しを残し、日付・昼・夜の罫線だけを一緒に送る。 */
+.vt-planner {
+  position: absolute; z-index: 21; inset: calc(7.5 * var(--u) + env(safe-area-inset-top, 0px)) 2.3% 1% 2.3%;
+  display: flex; flex-direction: column; overflow: hidden; color: #372e36;
+  background: #fffaf0; border: 1px solid #cdbdab; border-left: 5px solid #826179;
+  border-radius: 5px 15px 15px 5px; box-shadow: 1px 3px 0 #e0d2bf, 2px 6px 0 #80697b, 0 9px 36px #170b22ad;
+  font-family: var(--gothic); --planner-date: 16%;
+}
+.vt-ava > .vt-ic { width: 65%; height: 65%; }
+.vt-planner[hidden] { display: none; }
+.vt-planner-head, .vt-planner-goal { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.vt-planner-head { padding: 12px 15px 4px; }
+.vt-planner-head small { color: #7d526b; font-size: 11px; font-weight: 700; }
+.vt-planner-head h2 { margin: 0; font: 700 clamp(19px, 5.6vw, 27px)/1.4 var(--mincho); color: #382a39; }
+.vt-planner-head button { padding: 9px 11px; font: 600 12px var(--gothic); color: #594853; border: 1px solid #c9b9b7; border-radius: 20px; background: #fffdf8; }
+.vt-planner-goal { margin: 3px 15px 10px; font-size: clamp(11px, 3vw, 15px); color: #735064; }
+.vt-planner-goal span { white-space: nowrap; }
+.vt-planner-columns, .vt-planner-row { display: grid; grid-template-columns: var(--planner-date) 1fr 1fr; }
+.vt-planner-columns { background: #ebe1db; padding: 5px 0; font-weight: 700; text-align: center; font-size: 12px; color: #624f5a; }
+.vt-planner-days { overflow: auto; overscroll-behavior: contain; min-height: 0; scrollbar-width: thin; touch-action: pan-y; }
+.vt-planner-row { border-bottom: 1px solid #d7c9bb; min-height: 57px; }
+.vt-planner-row[data-today="true"] { background: #f5e8e0; box-shadow: inset 3px 0 #994e76; }
+.vt-planner-date { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 0; line-height: 1.05; color: #62515f; }
+.vt-planner-date small { font: 700 10px var(--gothic); letter-spacing: .08em; }
+.vt-planner-date b { font: 700 clamp(18px, 5.6vw, 26px)/1.1 Georgia, serif; font-variant-numeric: tabular-nums; }
+.vt-planner-date em { font: 700 10px var(--gothic); color: #893958; }
+.vt-planner-cell, .vt-planner-final { display: flex; flex-direction: column; justify-content: center; gap: 6px; border-left: 1px solid #dfd1c5; padding: 7px 8px; overflow-wrap: anywhere; }
+.vt-planner-cell[data-past="true"] { background: #57485809; }
+.vt-planner-entry { font: 600 clamp(12px, 3.3vw, 16px)/1.4 var(--gothic); }
+.vt-planner-entry small, .vt-planner-final small { display: block; color: #81556d; font: 700 10px var(--gothic); }
+.vt-planner-entry[data-kind="offer"] small, .vt-planner-entry[data-kind="booked"] small { color: #246747; }
+.vt-planner-empty { color: #80766f; font-size: 12px; }
+.vt-planner-final { grid-column: span 2; color: #6b3e58; background: #f1e3de; }

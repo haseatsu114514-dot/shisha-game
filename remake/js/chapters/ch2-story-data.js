@@ -100,10 +100,10 @@ export const CH2_NIGHTS = [
 // 同じ朝に行動を使う場面があれば、その前に読む。病気の朝（slot が進んだ朝）には出さないのは同じ。
 // VOL17 朝のメモ（DAY7）: 耳鼻科で言われたとおり、眠りと食事を書き留め、吸って確かめずに出かける。DAY10の夜の採点表と対になる。
 export const CH2_DAY_SCENES = Object.freeze([
-  Object.freeze({ day: 6, id: "ch2_ent_clinic", file: "ch2_story_extra", bg: "bg_street_day", when: ({ flags }) => !!flags._ch2_taste_distant }),
-  Object.freeze({ day: 7, id: "ch2_morning_notes", file: "ch2_story_extra", bg: "bg_home", keepsAction: true,
+  Object.freeze({ day: 6, id: "ch2_ent_clinic", label: "耳鼻科へ", file: "ch2_story_extra", bg: "bg_street_day", when: ({ flags }) => !!flags._ch2_taste_distant }),
+  Object.freeze({ day: 7, id: "ch2_morning_notes", label: "朝の記録", file: "ch2_story_extra", bg: "bg_home", keepsAction: true,
     when: ({ flags }) => !!flags._ch2_read_ch2_ent_clinic }),
-  Object.freeze({ day: 8, id: "ch2_naru_lunch", file: "ch2_story_extra", bg: "kemurikusa" }),
+  Object.freeze({ day: 8, id: "ch2_naru_lunch", label: "KEMURIYAで昼食", file: "ch2_story_extra", bg: "kemurikusa" }),
 ]);
 /**
  * 今朝読む昼の本筋（無ければ null）。day は章内日。dialogues は台詞の表（読めない台本は出さない）。

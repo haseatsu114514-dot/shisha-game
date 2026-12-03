@@ -17,7 +17,7 @@ for (const data of [bytes, copy]) {
 }
 assert.deepEqual(Object.entries(FACILITY_ICONS).map(([id, { label }]) => [id, label]),
   [['rojiura_cinema', '路地裏シネマ'], ['kannondo', '観音堂'], ['home', '自宅'], ['kohaku', '喫茶こはく'], ['axe_bar', '斧投げBar'],
-    ['choizap', 'サクッとジム'], ['trpg_bar', 'ボドゲカフェ'], ['fortune', '路上占い'],
+    ['choizap', 'サクッとジム'], ['trpg_bar', 'ボドゲカフェ'],
     // MPI（2026-11-02 オーナー採用）: 1枚ずつの透過 WebP
     ['tokyo_park', '東京の公園'], ['mukai_back_room', 'mukaiの奥の部屋'], ['mukai_attic', 'mukaiの屋根裏'], ['smartphone', 'スマホ'],
     ['shinkansen_station', '新幹線の駅'], ['dubai_souq', 'スーク'], ['dubai_creek', 'クリーク沿い'], ['dubai_mosque', '風の回廊モスク'],
@@ -26,7 +26,7 @@ assert.deepEqual(Object.entries(FACILITY_ICONS).map(([id, { label }]) => [id, la
     ['desert_tour_desk', '砂漠ツアーのデスク'], ['desert_dunes', '砂丘'], ['camel_race_track', 'ラクダレース場'],
     // #3022: 配送便のトラック（2026-11-10 オーナー採用）
     ['delivery_truck', '配送便']]);
-for (const id of ['kannon', 'rest', 'cafe', 'rojiura_cinema', 'axe_bar', 'choizap', 'fortune', 'trpg_bar', 'ch3_tokyo_gym', 'ch5_tokyo_gym',
+for (const id of ['kannon', 'rest', 'cafe', 'rojiura_cinema', 'axe_bar', 'choizap', 'trpg_bar', 'ch3_tokyo_gym', 'ch5_tokyo_gym',
   'ch3_tokyo_park', 'ch5_tokyo_park', 'ch3_tokyo_room', 'ch5_tokyo_attic', 'ch5_call',
   'ch4_dubai_souq', 'ch4_dubai_creek', 'ch4_dubai_mosque', 'ch4_dubai_inn', 'ch4_dubai_naru', 'ch4_dubai_practice', 'ch4_dubai_tour_desk', 'ch4_dubai_dunes', 'ch4_dubai_camel',
   'ch5_dubai_souq', 'ch5_dubai_creek', 'ch5_dubai_mosque',

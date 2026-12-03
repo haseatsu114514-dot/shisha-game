@@ -1003,6 +1003,48 @@ await suite("look_vertical", async (check) => {
     }
   }, { ...SHORT, hasTouch: false, isMobile: false, pageEntry: entry });
 
+  await check("map-chapter-planner", async page => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { runDaily } = await import("./js/daily/calendar.js");
+      const { NIGHT_EVENTS } = await import("./js/chapters/ch1.js");
+      const s = newGame();
+      Object.assign(s, { chapter: 1, day: 8, slot: 0, phase: "daily", money: 28000 });
+      Object.assign(s.flags, { _morning_8: true, _vertical_map_tutorial_done: true,
+        _lime_tut: 1, _errand_scout_done: true, _delivery_adam_done: true, _delivery_minto_done: true, _ev_first_practice: true,
+        _tsumugi_contest_progress: true });
+      s.met.tsumugi = true;
+      s.inbox.push({ id: "planner-invite", day: 8, msg: { id: "planner-invite", sender: "tsumugi",
+        type: "invitation", time_slot: "night", accept_event: "outing_tsumugi_1" } });
+      void runDaily({ nightEvents: NIGHT_EVENTS });
+    });
+    const book = page.locator(t("vt-planner"));
+    const chip = page.locator(t("vt-chip-planner"));
+    await chip.tap();
+    assert.equal(await book.locator(".vt-planner-row").count(), 7);
+    const today = book.locator('[data-day="8"] [data-slot="1"]');
+    assert.match(await today.innerText(), /LIME・返事待ち/);
+    assert.match(await book.locator('[data-day="9"] [data-slot="1"]').innerText(), /行動後[\s\S]*出場者説明会/);
+    assert.equal(await book.locator('[data-day="14"] .vt-planner-final b').innerText(), "SMOKE CROWN CUP");
+    await book.getByRole("button", { name: "閉じる" }).tap();
+    await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      const item = state.inbox.find(item => item.id === "planner-invite");
+      item.done = true; item.result = "accepted";
+      state.pendingInvite = { day: 8, slot: 1, sender: "tsumugi", event: item.msg.accept_event, afterClose: true };
+    });
+    await chip.tap();
+    assert.match(await today.innerText(), /LIME・約束[\s\S]*つむぎと閉店後に会う/);
+    assert.equal(await book.getByText("LIME・返事待ち").count(), 0);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/chapter-planner.png` });
+    await page.locator(t("vt-a")).tap();
+    assert(await book.isHidden());
+    assert.deepEqual(await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      return [state.day, state.slot, state.pendingInvite.sender];
+    }), [8, 0, "tsumugi"]);
+  }, { ...TALL, pageEntry: entry });
+
   await check("festa-owner-and-event-on-map", async page => {
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js");
@@ -1032,6 +1074,9 @@ await suite("look_vertical", async (check) => {
     const price = await card.locator(".vt-perk").boundingBox();
     assert(fragments.length && Math.max(...fragments.map(r => r.top)) < Math.min(...fragments.map(r => r.bottom))
       && fragments.every(r => r.right < price.x), "all glyphs share one line and stay clear of the price");
+    const meeting = page.locator('.vt-pin[data-spot="ch4_dubai_camel"] .vt-pin-dot');
+    assert.equal(await meeting.getAttribute("title"), "待ち合わせ");
+    assert.equal(await meeting.locator("svg").count(), 1);
     const pin = page.locator('.vt-pin[data-spot="ch4_dubai_festa"]');
     const [face, badge, logo] = await pin.evaluate(node => [".vt-pin-faces", ".vt-pin-badge.event", ".vt-pin-art"]
       .map(selector => node.querySelector(selector).getBoundingClientRect().toJSON()));

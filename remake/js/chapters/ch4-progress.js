@@ -131,6 +131,8 @@ export const CH4_EVE_DAY = 4;
 export const CH4_TOURNAMENT_DAY = 5;
 // ドバイも日常ループで遊ぶ行程（版2・VOL04・2026-11-02 オーナー「3も4も14日」）。DAY1〜12は日常（昼夜1行動ずつ。
 // chapters/ch4-dubai-daily.js）、DAY13は前夜祭と前夜（今までの「前夜」の流れ）、DAY14が世界大会。
+export const DUBAI_DEADLINES = Object.freeze({ festa: 6, first: 8, second: 11 });
+export const NARU_TALK_DEADLINES = Object.freeze([2, 4, 10]);
 export const CH4_DAILY_EVE_DAY = 13;
 export const CH4_DAILY_TOURNAMENT_DAY = 14;
 export const chapterFourDaily = value => value?.chapter === 4 && value.flags?._ch4?.routeVersion === 2;

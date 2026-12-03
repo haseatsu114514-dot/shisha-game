@@ -960,32 +960,6 @@
    ],
    "blob": "67fff31bea79471dab2b63f89fcd8ea5c94165e0"
   },
-  "uranaishi": {
-   "eyes": [
-    [
-     384,
-     151
-    ],
-    [
-     429,
-     137
-    ]
-   ],
-   "chin": [
-    426,
-    200
-   ],
-   "crown": [
-    420,
-    74
-   ],
-   "cheeks": [
-    370,
-    462,
-    155
-   ],
-   "blob": "1ac3c3696e9f82faee6b60a097f2fded11ebbb8c"
-  },
   "volk": {
    "eyes": [
     [
@@ -1415,32 +1389,6 @@
     ],
     "class": "petite",
     "blob": "b761f4f547db0010fecc91cd28aa85af45c9608f"
-   },
-   "uranaishi": {
-    "eyes": [
-     [
-      364,
-      199
-     ],
-     [
-      405,
-      187
-     ]
-    ],
-    "chin": [
-     398,
-     245
-    ],
-    "crown": [
-     380,
-     125
-    ],
-    "cheeks": [
-     352,
-     435,
-     204
-    ],
-    "blob": "667611dd4e96224297dbcbb5eec8c95e732425a9"
    },
    "volk": {
     "eyes": [

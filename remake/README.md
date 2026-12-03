@@ -195,7 +195,7 @@ remake/
 4. **文字は題字として組む**: 章題と同じ明朝（`Suien Name`）で大きく、または登場カットインの生成りの帯に載せる（行き先の題字・ROUND の帯・贈り物の札）。
 5. **数を絞り、山場に寄せる**: 毎日見るものは1〜2秒で静かに。時間を使うのは物語の要所と一度きりの出来事だけ。
 
-就寝→翌朝は部屋の夜と朝の絵をつなぎ、左下に日付の題字（`nightToMorning`）。マップ→場所の移動は `core/transition-moves.js`（既定は帰宅が lights、ほかは zoom。`?move=pin` などで切り替え）。場面ごとの演出は `core/scene-motions.js` が窓口で、中身は `js/motions/<場面>.js`・`css/motions/<場面>.css`。各場面の a／b（10月の型）と c（作り直した型）を持ち、本編は `core/mg-kit.js` の `ADOPTED_VARIANT`（2026-11-13: チェキ・占い・贈り物・バイト終業・サメちゃん・スケッチ・電車・飛行機と配送便・新幹線が c、扉は a）。比べるときは `?movar=a|b|c`（c の無い場面は採用の型のまま）・`__remake.dev.motionVariant("b")`（`"auto"` で採用に戻す）。a／b の配色は紫1色（既定）／場面ごとの色（`?mopal=free`）で、c は配色の切り替えを使わない。大会の会場入り（`ui.smokeWipe`）・ROUND の帯（`ui.roundCut`）・敗北の入り（`defeatFade`）・再挑戦（`retryStroke`）・回想から現在へ（`motions/moments.js` の `leafWave`）・フィナーレの混ざる煙（`mixedSmoke`）は1つの型だけ。龍の煙（`dragonSmoke`）は一枚絵の到着待ち（Issue #3413）。第2〜4章の山場（#3965・TMG61〜63）は同じ `motions/moments.js` に、第2章の味が遠のく煙（`tasteFade`・台本の `{"type": "motion", "id": "taste"}`）、第3章の結果発表の前に会場の光を絞る（`stageHush`・その場で発表へ進んだ時だけ）、第4章の四つ目の台に立つ男の影がほどける（`shadowUnveil`・台本の `{"type": "motion", "id": "unveil", "char_id": "sheikh"}`）。`__remake.dev.motion("taste")`／`"hush"`／`"unveil"` で再生。`__remake.dev.motion("cheki")` などで再生、夜明けの天気は `dawn-sun`／`dawn-cloud`／`dawn-rain`／`dawn-sick`。DAYカードの天気（晴れ・くもり・雨）は `daily/weather.js` の `weatherOf()` で、くもりは見た目だけ。会話の中では `show_cg` の `"effect": "cheki"` と `{"type": "motion", "id": "tarot"}` で呼ぶ。SKIP中と動きを減らす設定では省く。録画は `asset_sources/transitions/`。
+就寝→翌朝は部屋の夜と朝の絵をつなぎ、左下に日付の題字（`nightToMorning`）。マップ→場所の移動は `core/transition-moves.js`（既定は帰宅が lights、ほかは zoom。`?move=pin` などで切り替え）。場面ごとの演出は `core/scene-motions.js` が窓口で、中身は `js/motions/<場面>.js`・`css/motions/<場面>.css`。各場面の a／b（10月の型）と c（作り直した型）を持ち、本編は `core/mg-kit.js` の `ADOPTED_VARIANT`（2026-11-13: チェキ・贈り物・バイト終業・サメちゃん・スケッチ・電車・飛行機と配送便・新幹線が c、扉は a）。比べるときは `?movar=a|b|c`（c の無い場面は採用の型のまま）・`__remake.dev.motionVariant("b")`（`"auto"` で採用に戻す）。a／b の配色は紫1色（既定）／場面ごとの色（`?mopal=free`）で、c は配色の切り替えを使わない。大会の会場入り（`ui.smokeWipe`）・ROUND の帯（`ui.roundCut`）・敗北の入り（`defeatFade`）・再挑戦（`retryStroke`）・回想から現在へ（`motions/moments.js` の `leafWave`）・フィナーレの混ざる煙（`mixedSmoke`）は1つの型だけ。龍の煙（`dragonSmoke`）は一枚絵の到着待ち（Issue #3413）。第2〜4章の山場（#3965・TMG61〜63）は同じ `motions/moments.js` に、第2章の味が遠のく煙（`tasteFade`・台本の `{"type": "motion", "id": "taste"}`）、第3章の結果発表の前に会場の光を絞る（`stageHush`・その場で発表へ進んだ時だけ）、第4章の四つ目の台に立つ男の影がほどける（`shadowUnveil`・台本の `{"type": "motion", "id": "unveil", "char_id": "sheikh"}`）。`__remake.dev.motion("taste")`／`"hush"`／`"unveil"` で再生。`__remake.dev.motion("cheki")` などで再生、夜明けの天気は `dawn-sun`／`dawn-cloud`／`dawn-rain`／`dawn-sick`。DAYカードの天気（晴れ・くもり・雨）は `daily/weather.js` の `weatherOf()` で、くもりは見た目だけ。会話の中では `show_cg` の `"effect": "cheki"` で呼ぶ。SKIP中と動きを減らす設定では省く。録画は `asset_sources/transitions/`。
 
 **LIME交換**（#931）: 連絡先を交換した直後に、はじめのスマホの画面で「友だち追加→『追加』をタップ→友だち一覧に1行増える」を見せる（`js/motions/lime.js`・`css/motions/lime.css`）。端末・緑・アカウント名はゲーム内のLIMEと同じで、友だち一覧は演出の中だけの画面。a はアイコンが一覧へ飛んで収まる、b は画面ごと横にスライドする（採用待ち。既定は a、`?movar=b` で比べる）。`__remake.dev.motion("lime")`・`"lime-adam"`・`"lime-minto-private"`（栞の私用アカウント）で再生。SKIP中も見せ、動きを減らす設定では追加し終えた画面だけを見せる（#833）。
 
@@ -206,7 +206,7 @@ remake/
 PR226の14種の専用イラスト背景と極太ゴシック・斜め帯を `vn/intro-art.js` と `css/intro.css` へ接続。
 背景は `assets/ui/character_intros/`、配色・現行人物PNGの配置は自動生成の `manifest.introArt`。背景・帯・人物・文字は独立して動かす。
 動きを減らす設定では静止表示。Noto Sans JPは紹介に必要な文字だけを同梱し、実行時の外部ダウンロードは不要。
-綾取・スティーブ・ヴォルク・ましろ・マキ・サイ・辻占のオババも専用背景へ接続済み。
+綾取・スティーブ・ヴォルク・ましろ・マキ・サイも専用背景へ接続済み。
 `character-intros-preview.html` で7人を再生確認できる。マキとサイは案内画面の初回入店に表示する。
 既読はセーブの `flags._intro_<id>`。DAY4のあげは初遭遇は台本の `type: "intro", variant: "unknown"` で明示的に出し、
 `intro_cutin_unknown` と別既読 `_intro_ageha_unknown` を使う。第2章用のnormal・名乗り版は通常の `intro_cutin` を使う。
@@ -252,8 +252,6 @@ PR226の14種の専用イラスト背景と極太ゴシック・斜め帯を `vn
    - **雨の日**（`daily/weather.js`・旧版 A8/W4）: セーブ固有の種で約3割（DAY1 は晴れ）。マップに雨・DAYカードに「☂ 雨」。
      観音堂・喫茶こはくは雨の回（2本ずつを順番に読む。`RAIN_SPOT_TEXTS`）、ほかの店は入りの1行が雨に、つむぎは仲良くなると長居（`remake_repeat_tsumugi_rain`）。
      バイトは雨の回の接客が出て、長居客の追加注文ぶん +500円
-   - **辻占のオババ**（`daily/fortune.js`・旧版 F11）: 週2日（DAY3/6/10/13）だけアーケード脇に出店。会うまでは「？」。
-     時間を使わない・1日1回・相性占い3,000円。占ってもらった相手と次に会ったとき一度だけ好感度の伸びが1.5倍
    - **フレーバーはグラム在庫**（旧版 N3）: 1箱50g。買うと+50g、大会では持ち込んだ在庫から詰み、使った分だけ減る
      （第1章のレモンは #1887 以降、大会当日の支給。GAME OVERからの再挑戦は開始在庫に戻す）。固定授業は支給、自主制作はまかないと私物を使う
    - 正体を伏せた客（覆面レビュアー・上園）はバイトに一度だけ混ざり、レビュアーは C.STATION の2回目以降で記事の噂として回収

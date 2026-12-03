@@ -412,7 +412,6 @@ assert.equal(await hiyori.meetHiyoriAtTonari(), true); assert.deepEqual(hiyoriPl
     "./tsumugi-schedule.js": { tsumugiAtTonari: () => tsumugiHere },
     "./spots.js": { hasNewStory: id => id === "tsumugi" && tsumugiNew, visitChar: async id => { calls.push(["visit", id]); return true; } },
     "../vn/engine.js": { play: async () => ({}) },
-    "./fortune-rumor.js": { hearFortuneRumor: async () => true },
     "../core/growth.js": { consultLessons: async () => [] },
   });
   for (const [here, fresh, prepTalk] of [[true, true, false], [true, false, true], [false, true, true]]) {

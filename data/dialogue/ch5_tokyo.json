@@ -341,18 +341,6 @@
       ]
     },
     {
-      "dialogue_id": "ch5_tokyo_fortune",
-      "lines": [
-        { "speaker": "", "face": "", "text": "路地の角に、紫の布をかけた小さな机が出ていた。" },
-        { "speaker": "uranaishi", "face": "normal", "text": "……ヒヒ。こんな所で会うとはね" },
-        { "speaker": "hajime", "face": "surprise", "text": "東京にも、出るんですか？" },
-        { "speaker": "uranaishi", "face": "smile", "text": "縁のある所なら、どこへでも。……理由は聞かない方がいい" },
-        { "speaker": "", "face": "", "text": "布の端が風に揺れて、机の上のタロットの束が路地の灯りを小さく受けている。" },
-        { "speaker": "uranaishi", "face": "normal", "text": "……前に会った時より、いい顔をしてるじゃないか" },
-        { "speaker": "uranaishi", "face": "normal", "text": "さて。今日は誰との縁が気になるんだい？" }
-      ]
-    },
-    {
       "dialogue_id": "ch5_tokyo_gym_day",
       "comment": "東京に泊まっている昼の サクッとジム（会員の時だけ・#2033）。無人のジムなので話す相手はいない。第3章の ch3_choizap_* とは別の、第5章の言葉にする。ましろ・綾取は出さない。",
       "lines": [

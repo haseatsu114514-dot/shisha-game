@@ -14,7 +14,7 @@ import { captureChapterStart, captureUnrecordedChapterStart, isChapterStart } fr
 
 export const SAVE_KEY = "suien_remake_save";
 export const CONFIG_KEY = "suien_remake_config";
-export const SCHEMA = 29; // 29: TRPGの完了記録を本棚で閲覧 / 28: 初回の白火6を累計獲得へ計上 / 27: 好感度名簿と既知キャラの初期♥1 / 26: キャラID改名（IDREN01）の旧セーブ付け替え / 25: 盤のデンスパック制限から旧セーブの選択肢を保護 / 24: 凛想の味の話を第4回へ移し、旧セーブの不足分を補う / 23: 味の話を第4回へ移し、読了済みセーブの不足分を補う / 22: 周回（NG+）の周回数・周回ID・開始時能力・引き継ぎ選択 / 21: フレーバー熟練度・まかない在庫 / 20: 東京訪問の旅程と自由時間 / 19: ダブルアップルの受取を卓上台と同時に移す / 18: 第1章の大会開始資源 / 17: 第1章の敗北回数・今回限りの操作補助 / 16: 斧Barの旧保存利用許可 / 15: TRPG部活の設立・入部 / 14: TRPGの入荷・購入・卓の記録 / 13: サメちゃんのID統一 / 12: 当日休養・延期した夜の予定 / 11: チェキ等の記念品 / 10: C.STATIONでスロット導入 / 2: スロット・くじ・恋人 / 3: LIME の受信箱 / 4: グラム在庫・天気 / 5: 交流の記憶 / 6: 好感度の端数・LIME返信と予約 / 7: 恋人の端数・接客履歴 / 8: 隠し恋愛値・交友の締めくくり / 9: 通常1P・成長の端数を進捗率へ
+export const SCHEMA = 30; // 30: 廃止した路上イベントの保存記録を整理 / 29: TRPGの完了記録を本棚で閲覧 / 28: 初回の白火6を累計獲得へ計上 / 27: 好感度名簿と既知キャラの初期♥1 / 26: キャラID改名（IDREN01）の旧セーブ付け替え / 25: 盤のデンスパック制限から旧セーブの選択肢を保護 / 24: 凛想の味の話を第4回へ移し、旧セーブの不足分を補う / 23: 味の話を第4回へ移し、読了済みセーブの不足分を補う / 22: 周回（NG+）の周回数・周回ID・開始時能力・引き継ぎ選択 / 21: フレーバー熟練度・まかない在庫 / 20: 東京訪問の旅程と自由時間 / 19: ダブルアップルの受取を卓上台と同時に移す / 18: 第1章の大会開始資源 / 17: 第1章の敗北回数・今回限りの操作補助 / 16: 斧Barの旧保存利用許可 / 15: TRPG部活の設立・入部 / 14: TRPGの入荷・購入・卓の記録 / 13: サメちゃんのID統一 / 12: 当日休養・延期した夜の予定 / 11: チェキ等の記念品 / 10: C.STATIONでスロット導入 / 2: スロット・くじ・恋人 / 3: LIME の受信箱 / 4: グラム在庫・天気 / 5: 交流の記憶 / 6: 好感度の端数・LIME返信と予約 / 7: 恋人の端数・接客履歴 / 8: 隠し恋愛値・交友の締めくくり / 9: 通常1P・成長の端数を進捗率へ
 
 // 実際の任意交流で好感度を育てられる人物。占い・STATUS・初対面報酬で共用する。
 // ひよりは交流機会が少なくても対象に残す（Issue #2750）。
@@ -284,9 +284,7 @@ function migrate(s) {
     }
     for (const id of Object.keys(s.affinity)) if (!hasAffinity(id)) delete s.affinity[id];
     for (const id of Object.keys(s.affinityCarry || {})) if (!hasAffinity(id)) delete s.affinityCarry[id];
-    if (s.fortune && !hasAffinity(s.fortune.char)) delete s.fortune;
     if (s.flags) {
-      if (!hasAffinity(s.flags._fortune_choice_sight?.char)) delete s.flags._fortune_choice_sight;
       for (const key of Object.keys(s.flags)) {
         const pending = key.match(/^_affinity_first_meeting_pending_(.+)$/);
         if (pending && !hasAffinity(pending[1])) delete s.flags[key];
@@ -311,6 +309,22 @@ function migrate(s) {
     s.flags._lime_contact_noor = true;
     if (!Array.isArray(s.contacts)) s.contacts = [];
     if (!s.contacts.includes("noor")) s.contacts.push("noor");
+  }
+  // 旧セーブから廃止したスポット・人物・噂の履歴を取り除く。
+  if (oldSchema < 30) {
+    delete s.fortune;
+    delete s.fortuneDay;
+    for (const key of Object.keys(s.flags)) {
+      if (key.startsWith("_fortune_") || key.includes("uranaishi") || key.includes("_fortune_rumor")) delete s.flags[key];
+    }
+    for (const table of [s.met, s.affinity, s.affinityCarry, s.story]) delete table?.uranaishi;
+    delete s.visits?.uranaishi;
+    delete s.visits?.fortune;
+    delete s.visitedDay?.fortune;
+    const rumor = "lime_tsumugi_fortune_rumor";
+    s.contacts = (s.contacts || []).filter(id => id !== "uranaishi");
+    s.limeRead = (s.limeRead || []).filter(id => id !== rumor);
+    s.inbox = (Array.isArray(s.inbox) ? s.inbox : []).filter(item => item?.id !== rumor && item?.msg?.id !== rumor && item?.msg?.sender !== "uranaishi");
   }
   // #577: 旧保存は未訪問でもBAR利用と従来の初対面を維持する。噂・目撃・面識は補わない。
   // 現行schemaで再保存してもこの許可を保持し、新規ゲームには付けない。

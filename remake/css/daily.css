@@ -1324,9 +1324,7 @@ html:root[data-density="phone"] .sleep-recovery:not(.mo-portrait) .sleep-label {
 .hud-card .hud-stamina > span { font-size: 14px; }
 .hud-card .hud-stamina .hud-bar { flex: 1 1 auto; min-width: 24px; max-width: 100%; margin-right: -9px; }
 
-.vn-choice.fortune-hint, .vn-choice.fortune-hint:hover, .vn-choice.fortune-hint:focus-visible { color: #ff777f; text-shadow: 0 1px 2px #000; }
 
-.vn-choice.fortune-hint:hover, .vn-choice.fortune-hint:focus-visible { background: linear-gradient(100deg, #382132, #261626); }
 
 /* Movement waits for the brief reveal; interrupt always clears its local lock. */
 .map[data-revealing="true"] .map-pins, .map[data-revealing="true"] .map-info { pointer-events: none; }

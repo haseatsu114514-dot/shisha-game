@@ -19,7 +19,6 @@ export const FACILITY_ICONS = Object.freeze({
   choizap: Object.freeze({ badge: Object.freeze([1466, 178]), label: 'サクッとジム', extra: true, rect: Object.freeze([844, 49, 633, 459]) }),
   trpg_bar: Object.freeze({ badge: Object.freeze([1425, 650]), label: 'ボドゲカフェ', extra: true, rect: Object.freeze([821, 512, 664, 494]) }),
   // 路上占いは水晶玉だけのシール風アイコンに作り直し（2026-11-10 オーナー採用C案。旧出店アイコンは廃止）。
-  fortune: single('map-facilities-fortune-crystal.webp', '路上占い', [384, 384], [285, 150]),
   tokyo_park: single('map-facilities-tokyo-park.webp', '東京の公園', [384, 347], [361, 120]),
   mukai_back_room: single('map-facilities-mukai-back-room.webp', 'mukaiの奥の部屋', [384, 327], [368, 82]),
   mukai_attic: single('map-facilities-mukai-attic.webp', 'mukaiの屋根裏', [384, 377], [379, 134]),
@@ -41,7 +40,7 @@ export const FACILITY_ICONS = Object.freeze({
 export const FACILITY_ICON_SIZES = Object.freeze([32, 48, 64, 80, 96, 128]);
 const SPOT_ICONS = Object.freeze({ kannon: 'kannondo', rest: 'home', cafe: 'kohaku',
   rojiura_cinema: 'rojiura_cinema',
-  axe_bar: 'axe_bar', choizap: 'choizap', fortune: 'fortune', trpg_bar: 'trpg_bar',
+  axe_bar: 'axe_bar', choizap: 'choizap', trpg_bar: 'trpg_bar',
   ch3_tokyo_gym: 'choizap', // 第3章の東京のサクッとジム（同じチェーンの高架下の店）
   ch5_tokyo_gym: 'choizap', // 第5章の東京でも同じ店（会員の時だけ地図に出る）
   // MPI: 東京・ドバイ・第5章の行き先。路地裏の神社は場所の決定待ち（#2166）

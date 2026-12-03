@@ -33,7 +33,7 @@ await suite('hiyori-gate', async check => {
       const results = await page.evaluate(async () => {
         const rows = [];
         for (const start of [30, 33, 47, 66]) {
-          let s = H.fresh(); s.affinity.hiyori = start; s.fortune = { char: 'hiyori' };
+          let s = H.fresh(); s.affinity.hiyori = start;
           s.stats.charm = 100;
           for (let n = 0; n < 20; n++) H.stats.gainAffinity('hiyori', 10);
           const locked = s.affinity.hiyori, held = s.flags._hiyori_affinity_waiting_pts || 0, carry = s.affinityCarry.hiyori;
@@ -48,7 +48,7 @@ await suite('hiyori-gate', async check => {
           const again = H.stats.releaseHiyoriAffinity();
           rows.push({ start, locked, held, carry, beforeRead, read, after, legacyReleased, stageReleased, duplicate, again,
             final: H.core.state.affinity.hiyori, done: H.core.state.flags._hiyori_tonari_return_done,
-            retained: H.core.state.flags._hiyori_affinity_waiting_pts || 0, fortuneUsed: !H.core.state.fortune });
+            retained: H.core.state.flags._hiyori_affinity_waiting_pts || 0 });
         }
         let s = H.fresh(); H.stats.ensureAffinityLevel('hiyori', 4);
         const guaranteed = s.flags._hiyori_affinity_waiting_pts || 0;
@@ -62,11 +62,11 @@ await suite('hiyori-gate', async check => {
         return { rows, guarantee, lover, minto: s.affinity.minto };
       });
       for (const r of results.rows) {
-        assert.equal(r.locked, r.start + 209); assert.equal(r.held,0);
-        assert.equal(r.beforeRead, 0); assert(r.read && r.done && r.fortuneUsed);
+        assert.equal(r.locked, r.start + 204); assert.equal(r.held,0);
+        assert.equal(r.beforeRead, 0); assert(r.read && r.done);
         assert.equal(r.legacyReleased, 0); assert.equal(r.stageReleased,0);
         assert.equal(r.retained,0);
-        assert.equal(r.after, r.start + 219, JSON.stringify(r));
+        assert.equal(r.after, r.start + 214, JSON.stringify(r));
         assert(!r.duplicate); assert.equal(r.again, 0); assert.equal(r.final, r.after);
       }
       assert.deepEqual(results.guarantee, { points: 48, guaranteed: 0, again: 0 });

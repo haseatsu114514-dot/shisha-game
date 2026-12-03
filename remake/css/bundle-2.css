@@ -1267,8 +1267,6 @@ html[data-ui-theme]:not([data-ui-theme="classic"]) :is(.btn,.vn-choice,.mi-go,.m
   border-radius: var(--ui-button-radius); color: var(--text); filter: none; clip-path: none; box-shadow: none;
 }
 /* 占いのヒントは配色テーマより意味色を優先する。 */
-html:root[data-ui-theme] .vn-choice.fortune-hint,
-html:root[data-ui-theme] .vn-choice.fortune-hint:is(:hover,:focus-visible) { color:#ff777f; text-shadow:0 1px 2px #000; }
 html[data-ui-theme]:not([data-ui-theme="classic"]) :is(.btn,.vn-choice,.mi-go,.st-tab,.shop-tab,.vn-ctl):is(:hover,:focus-visible,.on,.primary) {
   color: var(--gold-hi); background: var(--inner-active); border-color: var(--gold); filter: none;
   box-shadow: inset 0 -2px 0 color-mix(in srgb,var(--gold) 45%,transparent);
@@ -1791,8 +1789,6 @@ html:root[data-ui-theme="paper"] .gboard.has-art .gb-goal:is(:hover, :focus-visi
 html:root[data-ui-theme="paper"] .gboard.has-art .gb-hidane i { filter: none; }
 
 /* 占いの「当たり」の選択肢は赤で示す。紙の札の上では淡い赤が読みにくいので、濃い赤にする（影なし）。 */
-html:root[data-ui-theme="paper"] .vn-choice.fortune-hint { color: #c2334a; text-shadow: none; }
-html:root[data-ui-theme="paper"] .vn-choice.fortune-hint:is(:hover, :focus-visible) { color: #fff; background: #c2334a; border-color: #c2334a; }
 
 /* 第1〜2章から使う、ギャラリーの操作面（くじの結果は専用の舞台: css/motions/garagara.css）。 */
 html:root[data-ui-theme="paper"] .gal {
@@ -6444,12 +6440,6 @@ html:root[data-side-pad="on"][data-density="phone"][data-ui-theme] body:not(:roo
   color: var(--neo-gold);
   opacity: .85;
   pointer-events: none;
-}
-:root[data-look="neo"] body:not(:root) #stage #vn .vn-choice.fortune-hint { color: #ff8f96; text-shadow: 0 1px 2px #000; }
-:root[data-look="neo"] body:not(:root) #stage #vn .vn-choice.fortune-hint:is(:hover, :focus-visible) {
-  --neo-c-fill: #a52c44;
-  --neo-c-edge: #ff9aa6;
-  color: #fff;
 }
 :root[data-look="neo"] body:not(:root) #stage #vn .vn-choice[aria-disabled="true"] { opacity: .8; cursor: default; }
 :root[data-look="neo"] body:not(:root) #stage #vn .vn-choice[aria-disabled="true"]:is(:hover, :focus-visible) {
