@@ -143,6 +143,27 @@ for (const judge of ["uezono", "dr_charcoal", "sensu", "emil", "da_silva"]) {
     }
   }
 }
+// 各会場の実際の審査席で、共通の講評にその章の単体・ミックス用の講評が加わる。
+const venues = { 2: ["uezono", "dr_charcoal", "sensu"], 3: ["emil", "dr_charcoal", "sensu"], 4: ["sensu", "da_silva", "emil"] };
+const random = Math.random;
+try {
+  Math.random = () => 1 - Number.EPSILON;
+  for (const [chapter, judges] of Object.entries(venues)) {
+    for (const judge of judges) {
+      for (const [kind, mix] of [["single", { lemon: 12 }], ["mix", { lemon: 8, mint: 4 }]]) {
+        const lines = DB.broadcast.tournamentBallotLines[chapter][judge][kind];
+        const expected = lines.map(line => line.replaceAll("{main}", "レモン").replaceAll("{side}", "ミント")
+          .replaceAll("{mainNote}", "果実の香り").replaceAll("{sideNote}", "すっと抜ける清涼感"));
+        assert.equal(new Set(expected).size, 2);
+        const draw = () => ballotFlavorComment(judge, mix, chapter);
+        assert.deepEqual([draw(), draw()], [...expected].reverse());
+        assert(!expected.includes(draw()), "The next remark rotates back to the shared pool");
+      }
+    }
+  }
+} finally {
+  Math.random = random;
+}
 // 同じ文を全銘柄に当てて、銘柄ごとの台本なしで台帳の属性を引けることを確かめる。
 DB.broadcast.judgeBallot.testJudge = { single: ["{mainNote}"] };
 for (const leaf of Object.values(DB.flavorById)) {

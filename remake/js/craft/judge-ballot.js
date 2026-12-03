@@ -59,7 +59,8 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
   ]);
   const line = el("p");
   const comment = el("div.ballot-comment.pending", [el("small", { text: "審査員講評" }), line]);
-  scene.append(header, hero, el("div.ballot-verdict", { "aria-live": "polite" }, [rack, board, comment]));
+  const verdict = el("div.ballot-verdict", { "aria-live": "polite" }, [rack, board, comment]);
+  scene.append(el("div.ballot-stage", [header, hero]), verdict);
   const step = el("button.ballot-next", { type: "button" });
   const skip = el("button.ballot-skip", { type: "button", text: "演出をスキップ" });
   const actions = el("footer.ballot-actions", [skip, step]);
@@ -147,7 +148,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
       progress,
       el("div.ballot-round", [el("span", { text: `ROUND ${String(round).padStart(2, "0")}` }), ROUNDS[round - 1]]),
     );
-    const portrait = bustOf(judge, { cls: ".ballot-bust", zoom: 2.62, headTop: 0.035, name: nameOf(judge) });
+    const portrait = bustOf(judge, { cls: ".ballot-bust", closeup: true, zoom: 2.62, headTop: 0.035, name: nameOf(judge) });
     const title = el("div.ballot-title", [
       el("span.ballot-speaker-role", { text: judge === "sensu" ? "審査員長" : "審査員" }),
       el("h1", { text: nameOf(judge) }),
@@ -160,8 +161,8 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     // 毎回ひと席は工程を見る。配合と手元の両方を聞けるよう、担当は回ごとに巡る。
     const talksAboutLeaves = gifts.length === 1 || index !== round % gifts.length;
     if (!to.length && judge === "sensu" && round === 1) line.textContent = "……準備は見た。票は、一口吸ってからだ。";
-    else line.textContent = (talksAboutLeaves && ballotFlavorComment(judge, craft?.mix)) || commentFor(judge, round, craft);
-    scene.scrollTop = 0;
+    else line.textContent = (talksAboutLeaves && ballotFlavorComment(judge, craft?.mix, round > 1 ? chapter : undefined)) || commentFor(judge, round, craft);
+    verdict.scrollTop = 0;
     step.textContent = "投票を見る　›";
     // 回線が遅い時にも、開票が立ち絵の読み込みを追い越さないようにする。
     const ready = portrait.querySelector("img")?.decode().catch(() => {}) || Promise.resolve();

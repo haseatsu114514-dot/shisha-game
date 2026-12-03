@@ -241,15 +241,34 @@ await suite("look_vertical", async (check) => {
     const ballot = page.locator("dialog.judge-ballot[open]");
     const cards = ballot.locator(".ballot-paper li");
     const order = () => cards.evaluateAll(items => items.map(item => item.dataset.contestant));
-    await ballot.locator(".ballot-comment:visible").waitFor();
+    async function checkPortrait() {
+      await ballot.locator(".ballot-comment:visible").waitFor();
+      const { stageShare, faceSize, eyeX, eyeY, titleY, judge } = await ballot.evaluate(async dialog => {
+        const { faceFrame, portraitInfo } = await import("./js/core/data.js");
+        const judge = dialog.dataset.judge;
+        const portrait = portraitInfo(judge, "normal");
+        const { eye, unit } = faceFrame(portrait.folder, portrait.style);
+        const rect = selector => dialog.querySelector(selector).getBoundingClientRect();
+        const bust = rect(".ballot-bust"), image = rect(".ballot-bust img");
+        return { judge, stageShare: rect(".ballot-stage").height / dialog.clientHeight,
+          faceSize: unit * image.width / 896 / bust.width,
+          eyeX: (image.x + image.width * eye[0] / 896 - bust.x) / bust.width,
+          eyeY: image.y + image.height * eye[1] / 1200, titleY: rect(".ballot-title").top };
+      });
+      assert(stageShare >= 0.499 && faceSize >= 0.33, "上半分に表情が読める大きさで映す");
+      assert(eyeY < titleY, "名前帯が目元に重ならない");
+      assert(Math.abs(eyeX - ({ uezono: .50, dr_charcoal: .53, sensu: .52 }[judge])) < .01,
+        "博士と会長は姿勢に合わせて目元を少し右に置く");
+    }
+    await checkPortrait();
     const firstOrder = await order();
     await ballot.locator(".ballot-next").tap();
-    await ballot.locator(".ballot-comment:visible").waitFor();
+    await checkPortrait();
     const secondOrder = await order();
     assert.notEqual(firstOrder[0], "hajime");
     assert.equal(secondOrder[0], "hajime", "博士の票ではじめが前の選手を追い抜く");
     await ballot.locator(".ballot-next").tap();
-    await ballot.locator(".ballot-comment:visible").waitFor();
+    await checkPortrait();
     assert.equal(await ballot.getAttribute("data-judge"), "sensu");
     assert.match(await ballot.locator(".ballot-balance").innerText(), /見送り.*10 点/);
     assert.equal(await ballot.locator(".ballot-chips .available").count(), 10);

@@ -153,14 +153,15 @@ dialog.judge-ballot {
 .judge-ballot[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
 .judge-ballot [hidden] { display: none !important; }
 .judge-ballot .ballot-scene {
-  isolation: isolate; position: relative; display: flex; flex-direction: column;
-  overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; min-height: 0;
+  isolation: isolate; position: relative; display: grid; grid-template-rows: minmax(52cqh,1fr) minmax(0,max-content);
+  min-height: 0; overflow: hidden;
   background: linear-gradient(to top, var(--night) 18%, #122235 42%, transparent 74%),
     linear-gradient(115deg, #0b162bb3, #17112230 55%, #14122270), var(--venue) center top / auto 70% no-repeat, #141f2c;
 }
+.ballot-stage { display: flex; flex-direction: column; min-height: 0; }
 .ballot-header {
-  z-index: 2; flex: none; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px;
-  padding: max(12px,env(safe-area-inset-top)) 5cqw 9px; border-bottom: 1px solid #889fb575;
+  z-index: 2; flex: none; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 3px;
+  padding: max(6px,env(safe-area-inset-top)) 4cqw 5px; border-bottom: 1px solid #889fb575;
   background: linear-gradient(100deg,#0d192a 8%,#111e34e8 54%,#1422399e), url('../img/ui/tournament-show/result-foil.webp') right 43% / cover;
 }
 .ballot-broadcast { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font: italic 800 clamp(16px,4.7cqw,24px)/1.15 Arial,sans-serif; letter-spacing: .03em; }
@@ -170,22 +171,23 @@ dialog.judge-ballot {
 .ballot-progress i.lit { background: var(--ink-accent); }
 .ballot-round { grid-column: 1; grid-row: 2; display: flex; align-items: center; gap: 8px; color: #e0e8f1; font: 700 clamp(12px,3.4cqw,17px)/1.3 var(--font); }
 .ballot-round span { padding: 2px 6px; color: #d9e9fb; border: 1px solid #7599bb70; font: 700 10px/1.2 Arial,sans-serif; letter-spacing: .09em; }
-.ballot-hero { isolation: isolate; flex: 1 1 30cqh; min-height: min(175px,25cqh); position: relative; overflow: hidden; }
-.ballot-hero .ballot-bust { position: absolute; inset: 0; width: 100%; height: 100%; border: none; background: none; }
+.ballot-hero { isolation: isolate; flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.ballot-hero .ballot-bust { container-type: size; position: absolute; inset: 0; width: 100%; height: 100%; border: none; background: none; }
 .ballot-hero .ballot-bust img { animation: ballot-arrive .52s ease-out both; transform-origin: center top; }
-.ballot-bust[data-who="dr_charcoal"]:not(.fallback) img { margin-left: 8%; }
-.ballot-hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg,var(--night),#0d182a55 24%,transparent 46%); }
+.ballot-bust[data-who="dr_charcoal"] { --ballot-eye-x: 53%; }
+.ballot-bust[data-who="sensu"] { --ballot-eye-x: 52%; }
+.ballot-hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg,var(--night),#0d182a40 12%,transparent 26%); }
 .ballot-title {
-  z-index: 1; position: absolute; bottom: 3%; left: 0; max-width: 90%; padding: 5px 9cqw 8px 5cqw;
+  z-index: 1; position: absolute; bottom: 2%; left: 0; max-width: 92%; display: flex; align-items: baseline; gap: 7px; padding: 4px 6cqw 6px 4cqw;
   border-left: 4px solid var(--ink-accent); clip-path: polygon(0 0,100% 0,calc(100% - 17px) 100%,0 100%);
   background: linear-gradient(105deg,#0a1728f5,#162a40dd 73%,#172a4070);
 }
 .ballot-speaker-role { display: block; color: var(--ink-accent); font: 700 12px/1.2 var(--font); letter-spacing: .12em; }
-.judge-ballot .ballot-title h1 { margin: 3px 0 0; color: #eff7ff; font: 700 clamp(29px,9.3cqw,50px)/1.17 "Suien Name",serif; letter-spacing: .025em; }
+.judge-ballot .ballot-title h1 { margin: 0; color: #eff7ff; font: 700 clamp(20px,6cqw,32px)/1.17 "Suien Name",serif; letter-spacing: .025em; }
 .ballot-index { position: absolute; z-index: 1; top: 4%; right: 5cqw; display: flex; align-items: baseline; gap: 3px; padding: 2px 8px 4px; border-bottom: 2px solid var(--ink-accent); background: #0a1626cc; color: #eff7ff; }
 .ballot-index b { font: italic 800 clamp(24px,6.6cqw,34px)/1 Arial,sans-serif; font-variant-numeric: tabular-nums; }
 .ballot-index small { color: #bdcfe0; font: 700 10px/1 Arial,sans-serif; }
-.ballot-verdict { flex: none; padding: 3px 4cqw 0; box-sizing: border-box; }
+.ballot-verdict { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 3px 4cqw 0; box-sizing: border-box; }
 .ballot-rack {
   padding: 5px 9px 8px; border: 1px solid #5b778e; border-top-color: #9ab2c4;
   background: linear-gradient(115deg,#21334a,#0d1928 65%); box-shadow: inset 0 -2px #070e17;
@@ -253,6 +255,20 @@ dialog.judge-ballot {
 }
 
 @container (max-height: 640px) {
-  .ballot-header { gap: 5px; padding-block: max(7px,env(safe-area-inset-top)) 5px; }
-  .ballot-hero { min-height: min(130px,22cqh); }
+  .ballot-header { gap: 2px; padding-block: max(4px,env(safe-area-inset-top)) 3px; }
+  .judge-ballot .ballot-scene { grid-template-rows: minmax(50cqh,1fr) minmax(0,max-content); }
+  .ballot-rack { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 6px; padding: 4px 6px; }
+  .ballot-rack-caption { flex-direction: column; gap: 0; margin: 0; }
+  .ballot-rack-caption small { font-size: 10px; }
+  .ballot-chips { grid-template-columns: repeat(5,1fr) 2px repeat(5,1fr); gap: 1px; }
+  .ballot-paper { padding-block: 4px; }
+  .ballot-paper ul { margin-top: 2px; }
+  .ballot-paper li { display: grid; grid-template-columns: auto auto; grid-template-rows: auto 1fr auto; justify-content: center; align-items: end; column-gap: 2px; }
+  .ballot-place { position: static; grid-column: 1 / -1; }
+  .ballot-paper .ballot-name { grid-column: 1 / -1; grid-row: 2; align-self: start; font-size: 12px; line-height: 1.15; }
+  .ballot-paper li img { grid-column: 1; grid-row: 3; width: 20px; height: 20px; }
+  .ballot-paper li strong { grid-column: 2; grid-row: 3; justify-content: center; gap: 1px; font-size: 21px; }
+  .ballot-actions { padding-block: 3px max(4px,env(safe-area-inset-bottom)); }
+  .ballot-comment { margin: 4px 0; padding-block: 4px; }
+  .judge-ballot .ballot-comment p { margin-top: 2px; font-size: 15px; line-height: 1.35; }
 }
