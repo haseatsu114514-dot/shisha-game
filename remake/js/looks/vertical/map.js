@@ -264,7 +264,7 @@ export function createMapScene(frame) {
 
   function renderCard() {
     const pin = current();
-    const visitHint = state?.chapter === 1 && pin?.id === "tonari"
+    const visitHint = pin?.id === "tonari"
       ? textOf(liveMap()?.querySelector('[data-test="map-visit-hint"]')) : "";
     if (cardPin === pin && cardVisitHint === visitHint) return;
     cardPin = pin;

@@ -48,13 +48,13 @@ export function rehearsalGrade(cs, computeShisha) {
  * tonari を選んだ時に呼ぶ。null なら通常の tonari メニューへ（「いつものtonari」）。
  * 練習は提供まで終えて初めて完了にする（中断・LOADでは既読も体力も残さない）。保存は calendar の行動の精算に任せる。
  */
-export async function offerCraftPrep(prep, { staminaGuard, bg }) {
+export async function offerCraftPrep(prep, { staminaGuard, bg, trial = false }) {
   const owner = state;
   const options = prep.id !== "rehearsal"
     ? [{ label: "スミさんに一台見てもらう", value: "full", primary: true, test: "ch2-prep-full" }]
     : [{ label: "通しで一台（本番と同じ）", value: "full", primary: true, test: "ch2-prep-full" },
       { label: "工程を選んで練習する", value: "drill", test: "ch2-prep-drill" }];
-  options.push({ label: "いつものtonariへ", value: "usual", test: "ch2-prep-usual" }, { label: "やめておく", value: "cancel", test: "ch2-prep-cancel" });
+  options.push({ label: trial ? "いつものtonariへ（苺の試作もここ）" : "いつものtonariへ", value: "usual", test: "ch2-prep-usual" }, { label: "やめておく", value: "cancel", test: "ch2-prep-cancel" });
   const pick = await modal({ title: `大会準備：${prep.label}`, body: prep.body, options });
   if (state !== owner || !pick || pick === "cancel") return { used: false, exerted: false };
   if (pick === "usual") return null;
