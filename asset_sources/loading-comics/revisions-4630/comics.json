@@ -1,0 +1,330 @@
+{
+  "issue": 4630,
+  "generator": "OpenAI image generation",
+  "description": "既存の配信用コマを参照して描き直した原画と、採用した配信用画像の記録。選別時の原画は元の台帳に残す。",
+  "revisions": [
+    {
+      "id": "sui-stamp-card",
+      "source": {
+        "file": "sui-stamp-card-1.png",
+        "sha256": "e9b21c79fb1fd6a0298cdd940e82b859f4a484d6e09a19a25c184a2331d55f7b"
+      },
+      "change": "自己紹介を現行の姓に修正",
+      "dialogue": [
+        "千須だ",
+        "会長さん……"
+      ],
+      "panels": [
+        {
+          "file": "remake/img/loading/sui-stamp-card-1.webp",
+          "width": 720,
+          "height": 480,
+          "sha256": "668523a03190d2750750b87c07b555e7eb59bd7538d9ca5afd97c6fe1f7bb560"
+        }
+      ]
+    },
+    {
+      "id": "naru-onion-tears",
+      "source": {
+        "file": "naru-onion-tears.png",
+        "sha256": "e9079b6ec2e4f7cc52f9a983c8472c7fe129f35117e3ad1b54401de8fd6cc88e"
+      },
+      "change": "両コマのなるの衣装を現行立ち絵に合わせる",
+      "dialogue": [
+        "泣くかもな",
+        "切るこっちもつらい"
+      ],
+      "panels": [
+        {
+          "file": "remake/img/loading/naru-onion-tears-1.webp",
+          "width": 720,
+          "height": 480,
+          "sha256": "2a996528a97a6634aaa1bbd7f76761858ba3e1db2f40415e1a9c0e466d60b331"
+        },
+        {
+          "file": "remake/img/loading/naru-onion-tears-2.webp",
+          "width": 720,
+          "height": 480,
+          "sha256": "00a6e649bd053f51134fa4f8a91e15aeb234269ed8517965fd2ccd96fb697764"
+        }
+      ]
+    },
+    {
+      "id": "kuraudo-shadow-rose",
+      "source": {
+        "file": "kuraudo-shadow-rose-1.png",
+        "sha256": "001b62c3fda7c458b8d52e57dc5402be45101758af4f0c64fa14240ca8ced84f"
+      },
+      "change": "はじめとクラウドの左右を2コマ目と揃える",
+      "dialogue": [
+        "……黒が似合う"
+      ],
+      "panels": [
+        {
+          "file": "remake/img/loading/kuraudo-shadow-rose-1.webp",
+          "width": 720,
+          "height": 480,
+          "sha256": "49bc073157d79e49e559d36c6e35bb12da4460f9d91ae69ca8b6f4274a308d8c"
+        }
+      ]
+    },
+    {
+      "id": "sheikh-fourth-cup",
+      "source": {
+        "file": "sheikh-fourth-cup-1.png",
+        "sha256": "01a8f7bbf9144b22c04219bb65b9e3bcccb688990a8c6490ee7f0d36b88c9c11"
+      },
+      "change": "シェイクが注ぐ描写をなくし、杯を振る動作を示す",
+      "dialogue": [
+        "杯を振ると終わりだ",
+        "もう四杯目です"
+      ],
+      "panels": [
+        {
+          "file": "remake/img/loading/sheikh-fourth-cup-1.webp",
+          "width": 720,
+          "height": 480,
+          "sha256": "4bf2a9d95ad8e302cd926c177a1bea4df9a74e6e5b5d9ffb58c9f830427d61c3"
+        }
+      ]
+    },
+    {
+      "id": "sheikh-fourth-cup",
+      "source": {
+        "file": "sheikh-fourth-cup-2.png",
+        "sha256": "24ecaab9cef8944de450aa1863849c39d765dcfbd8db51a75a8d5e85828d28cd"
+      },
+      "change": "1コマ目に合わせてポットを画面から除く",
+      "dialogue": [
+        "先に教えてください！"
+      ],
+      "panels": [
+        {
+          "file": "remake/img/loading/sheikh-fourth-cup-2.webp",
+          "width": 720,
+          "height": 480,
+          "sha256": "1b600633b60a5c9248b17eb7d6e6ec8b6677cc9e46e178443a7a7037007963e2"
+        }
+      ]
+    },
+    {
+      "id": "sumi-pudding-permission",
+      "source": {
+        "file": "sumi-pudding-permission-2.png",
+        "sha256": "8e653f5d90bc286ca8681b49e3dbd11919224ff864e19044b5fa774eb5be9ee0"
+      },
+      "change": "電話の質問を上に、スミさんの返事を下に配置",
+      "dialogue": [
+        "今、食べてます？",
+        "食っていいかの確認だ"
+      ],
+      "panels": [
+        {
+          "file": "remake/img/loading/sumi-pudding-permission-2.webp",
+          "width": 720,
+          "height": 480,
+          "sha256": "d508fa308f005fdad2083aeb8e8830ff3451c33a25a152f40f539fe8160bf2a7"
+        }
+      ]
+    },
+    {
+      "id": "emil-one-year-part",
+      "source": {
+        "file": "emil-one-year-part-2-retained.png",
+        "sha256": "3b868bc7588b4bd8d51bcf2776678de367cea7f7b9100a4fb0c455a93a00c29b"
+      },
+      "change": "画像生成結果の吹き出しの紙色を使い、文末の句点の範囲だけを修正",
+      "dialogue": [
+        "こいつだけ一年目"
+      ],
+      "panels": [
+        {
+          "file": "remake/img/loading/emil-one-year-part-2.webp",
+          "width": 759,
+          "height": 506,
+          "sha256": "900fd30679c625f2b6b9119f3e5b08b28baaabd1591d570dbe86001d45cb11a0"
+        }
+      ]
+    },
+    {
+      "id": "restored-02",
+      "source": {
+        "file": "restored-02-2.png",
+        "sha256": "f95517265f6fa6a1ec582f1a7882bfff6aa30804e92eb0f583f2280b471eaa98"
+      },
+      "change": "神崎の発言を先に読める位置に移動",
+      "dialogue": [
+        "吸い口は別な",
+        "そこは徹底"
+      ],
+      "panels": [
+        {
+          "file": "remake/img/loading/restored-02-2.webp",
+          "width": 720,
+          "height": 480,
+          "sha256": "85790c28fe0c1a3352e9b2b13b5f544c2e26e6475a04567032bfe81ce9c5de61"
+        }
+      ]
+    },
+    {
+      "id": "faris-shadow-finish",
+      "source": {
+        "file": "faris-shadow-finish-1.png",
+        "sha256": "fea8578be112a7d3ae380c24944d79573340cf61036216d0ae323c959d165354"
+      },
+      "change": "ファーリスとはじめの左右を2コマ目と揃え、台詞を2行に調整",
+      "dialogue": [
+        "先に線を越えた方が勝ち！"
+      ],
+      "panels": [
+        {
+          "file": "remake/img/loading/faris-shadow-finish-1.webp",
+          "width": 720,
+          "height": 480,
+          "sha256": "0f62e1e5ff726ac993e330b0f0508184dcd9cebfd2de841a322c60fce305f869"
+        }
+      ]
+    },
+    {
+      "id": "cake-apology",
+      "source": {
+        "file": "cake-apology-1.png",
+        "sha256": "1d466d762b9dfedf26743a560854f55f22dfcdbfc9a9a9ecc0a7d025cba29b35"
+      },
+      "change": "なるの発言を先に読める位置に移動",
+      "dialogue": [
+        "失敗した",
+        "次がありますよ"
+      ],
+      "panels": [
+        {
+          "file": "remake/img/loading/cake-apology-1.webp",
+          "width": 720,
+          "height": 480,
+          "sha256": "3f4939b15ff91625f11aec2938493487b046b598a0bbdacef4e915fe9cb90e6f"
+        }
+      ]
+    },
+    {
+      "id": "sumi-pudding-permission",
+      "source": {
+        "file": "sumi-pudding-permission-1.png",
+        "sha256": "1bd5e46e23e4ae35025c5e572707e17e17e703dc26f2c5fa2143dd2fb0eed956"
+      },
+      "change": "台詞を2行に調整",
+      "dialogue": [
+        "冷蔵庫のプリン、お前のか"
+      ],
+      "panels": [
+        {
+          "file": "remake/img/loading/sumi-pudding-permission-1.webp",
+          "width": 720,
+          "height": 480,
+          "sha256": "fc9c85ad269d49e73b769d27a890f8b3f5b3a49ce234fec8e97589299cd7d04e"
+        }
+      ]
+    },
+    {
+      "id": "rio-scent-expression",
+      "source": {
+        "file": "rio-scent-expression-2.png",
+        "sha256": "0067341846fca32beb991ffd64764fe97215cb3d8426eb964f1eb2083dbad010"
+      },
+      "change": "吹き出しの尾を発話者の凛想に向ける",
+      "dialogue": [
+        "酸っぱい、っと"
+      ],
+      "panels": [
+        {
+          "file": "remake/img/loading/rio-scent-expression-2.webp",
+          "width": 720,
+          "height": 480,
+          "sha256": "ed68f2ac646e93b07b84122d0d38a48239a15c561932cf72c7d629c79139d6c5"
+        }
+      ]
+    },
+    {
+      "id": "maki-bigger-name",
+      "source": {
+        "file": "maki-bigger-name-2.png",
+        "sha256": "0efafdc9b203b6f11101f2760f118b327b52f195adcadcfb6b2e1443579ea6d2"
+      },
+      "change": "台詞を2行に調整",
+      "dialogue": [
+        "通うと字が大きくなる"
+      ],
+      "panels": [
+        {
+          "file": "remake/img/loading/maki-bigger-name-2.webp",
+          "width": 720,
+          "height": 480,
+          "sha256": "2a961ebb8c93bb8fee74a0e1d1db3a6bd869fb6f42aaa77a72a80b3294e689e7"
+        }
+      ]
+    },
+    {
+      "id": "adam-stolen-catchphrase",
+      "source": {
+        "file": "adam-stolen-catchphrase.png",
+        "sha256": "a4fa1477eb68fddf6dc77ce97f1ae14de32e8766e9722be387e6862ea5b6b22d"
+      },
+      "change": "両コマの人物の左右を揃え、1コマ目の台詞を短縮し各吹き出しを2行以内に調整。両目の色を立ち絵に合わせる。",
+      "dialogue": [
+        "煙は二種類しかない",
+        "ダブルアップルと、それ以外",
+        "先に言われると寂しいな"
+      ],
+      "panels": [
+        {
+          "file": "remake/img/loading/adam-stolen-catchphrase-1.webp",
+          "width": 720,
+          "height": 480,
+          "sha256": "530d73d557738ad0f31942c851f4ce6db618c43b19941c5014d92755b6c8e7fb"
+        },
+        {
+          "file": "remake/img/loading/adam-stolen-catchphrase-2.webp",
+          "width": 720,
+          "height": 480,
+          "sha256": "f2bf31ae99c7856f8c4b7a158c1d582407bc2105b29510566d9b448c60f55f0e"
+        }
+      ]
+    },
+    {
+      "id": "salaryman-extra-mint",
+      "source": {
+        "file": "salaryman-extra-mint-2.png",
+        "sha256": "86e4cacb018b134491d6d9b1b6ad752bb97a692637702683c830bd91872d1049"
+      },
+      "change": "ミントを増やす理由を残して台詞を短縮し、2行に調整",
+      "dialogue": [
+        "多めで 頭、冷やしたいんで"
+      ],
+      "panels": [
+        {
+          "file": "remake/img/loading/salaryman-extra-mint-2.webp",
+          "width": 720,
+          "height": 480,
+          "sha256": "0ce74fb4b4b4469511e41888321cf0e79ed9ca6d0925490119d22c01541471f3"
+        }
+      ]
+    }
+  ],
+  "reencoded": [
+    {
+      "file": "remake/img/loading/sai-cleaning-game-1.webp",
+      "sourceRevision": "070291eb0614474071fd7e50cb2965335248ca4f",
+      "sourceSha256": "b273b28e04dac735a81d63f818a6df5bc722a07215c93a142db3cc8f70023391",
+      "width": 1440,
+      "height": 960,
+      "sha256": "caddcb1f29a72982626523d041cf2c841c6c73efaab1deb8da29ef460501297b"
+    },
+    {
+      "file": "remake/img/loading/sai-cleaning-game-2.webp",
+      "sourceRevision": "070291eb0614474071fd7e50cb2965335248ca4f",
+      "sourceSha256": "3ad201906411387d132f723b23c9a6a75da3acd02cc05d76250a84323004d841",
+      "width": 1440,
+      "height": 960,
+      "sha256": "4f87213fb358f5530cc29128040e206660268cb5506d955d56d9b500fcf5ebc6"
+    }
+  ]
+}
