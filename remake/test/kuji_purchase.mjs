@@ -134,7 +134,8 @@ window.K = {prepare, snapshot, finish, forceOld:()=>force(old),
   abandon:()=>{layers.modal.replaceChildren(); layers.modal.classList.remove('show');},
   refill:()=>{state.day+=3;paint();return snapshot();},
   ticket:()=>root.querySelector('[data-test="kuji-g20000-ticket"]'),
-  ticketText:()=>root.querySelector('[data-test="kuji-g20000-ticket"]')?.textContent,
+  // くじ券の札の枚数と、くじ券のボタンの字（GCH19: 枚数は券の形の札、ボタンは「くじ券で引く」）
+  ticketText:()=>{const row=root.querySelector('[data-test="kuji-ticket-row-g20000"]'); return row && (row.querySelector('.kuji-ticket-stub b').textContent + '・' + row.querySelector('[data-test="kuji-g20000-ticket"]').textContent);},
   ticketDisabled:()=>root.querySelector('[data-test="kuji-g20000-ticket"]')?.disabled,
   ticketClick:()=>oldTicket.click(), ticketForceOld:()=>force(oldTicket),
   ticketBurst:()=>{for(let i=0;i<5;i++) force(oldTicket);},
@@ -277,15 +278,15 @@ try {
     const fresh = await run("K.oldBox('g3000', 0)");
     assert.equal(fresh.box.order.length, 40, "未開封の旧箱は今の箱に入れ替わる");
     assert.equal(fresh.box.price, 1000); assert.equal(fresh.box.drawn, 0);
-    assert.match(fresh.text, /機材くじ（1回1,000円）[\s\S]*残り 40\/40枚/);
+    assert.match(fresh.text, /機材くじ1回 ¥1,000[\s\S]*残り 40\/40枚/);
     assert.doesNotMatch(fresh.text, /旧箱/);
     // 引き途中の旧箱は、当時の景品と当時の値段（1回3,000円）のまま引き切る。安くなった値段で前の中身は引けない。
     const before = await run("K.prepare({grade:'g3000',money:10000})");
     const kept = await run("K.oldBox('g3000', 3)");
     assert.equal(kept.box.order.length, 20, "引き途中の旧箱はそのまま");
     assert.equal(kept.box.price, 3000, "1回の値段は値下げ前のもの");
-    assert.match(kept.text, /機材くじ（1回3,000円）[\s\S]*残り 17\/20枚[\s\S]*（旧箱・次回は40枚で1回1,000円）/);
-    assert.equal(kept.button, "×1 ¥3,000");
+    assert.match(kept.text, /機材くじ1回 ¥3,000[\s\S]*旧箱・次回は40枚で1回1,000円[\s\S]*残り 17\/20枚/);
+    assert.equal(kept.button, "1回引く¥3,000");
     await run("K.click()");
     const drawn = await run("K.snapshot()");
     assert.equal(drawn.state.money, before.state.money - 3000, "旧箱は1回3,000円を払う");
@@ -324,7 +325,7 @@ try {
     assert.deepEqual(await run("K.rows()"), ["kuji-row-g1000"], "第4章までの本店はシーシャくじ");
     const before = await run("K.prepare({grade:'g20000',chapter:5,tickets:1})");
     assert.deepEqual(await run("K.rows()"), ["kuji-row-g20000"], "第5章の本店は限定台くじに入れ替わる（KJ11）");
-    assert.equal(await run("K.ticketText()"), "くじ券で引く（残り1枚）");
+    assert.equal(await run("K.ticketText()"), "1枚・くじ券で引く");
     assert.equal(await run("K.ticketDisabled()"), false);
     await run("K.ticketClick(); K.ticketBurst(); K.click();");
     const used = await run("K.snapshot()");
@@ -335,7 +336,7 @@ try {
     assert.equal(used.saves, 1); assert.equal(used.moneyEvents, 0); assert.equal(used.overlays, 1);
     await run("K.finish()");
     const done = await run("K.snapshot()");
-    assert.equal(await run("K.ticketText()"), "くじ券で引く（残り0枚）");
+    assert.equal(await run("K.ticketText()"), "0枚・くじ券で引く");
     assert.equal(await run("K.ticketDisabled()"), true, "0枚では押せない");
     await run("K.ticketForceOld(); K.ticketForceOld()");
     assert.deepEqual(await run("K.snapshot()"), done, "古いくじ券のボタンでは引けない");
@@ -351,7 +352,7 @@ try {
     assert.equal(dupe.state.owned.filter(id => id === "stand_custom_melty").length, 1);
     assert.match(await run("(async()=>{await sleep(500);return K.revealText();})()"), /持っているので、くじ券を1枚受け取った/, "結果のカードにくじ券と出す");
     await run("K.finish()");
-    assert.equal(await run("K.ticketText()"), "くじ券で引く（残り1枚）");
+    assert.equal(await run("K.ticketText()"), "1枚・くじ券で引く");
     await run("K.ticket().click()");
     const second = await run("K.snapshot()");
     assert.equal(second.state.kujiTickets, 0);
