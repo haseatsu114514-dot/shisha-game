@@ -9,7 +9,7 @@ import { play, hooks } from "../vn/engine.js";
 const TONARI = "res://assets/backgrounds/bg_tonari_inside.png";
 const SHOTS = new Set(["room", "lamps", "coal", "bowl", "customer", "hose", "depart", "empty"]);
 
-export async function playTonariOpening({ signal, dialogue = DB.dialogues.ch1_opening } = {}) {
+export async function playTonariOpening({ signal, dialogue = DB.dialogues.ch1_opening, onRoomReady } = {}) {
   if (signal?.aborted) return { cancelled: true };
   const { url, tint } = sceneBg(TONARI, timeOfDay());
   const urls = {
@@ -21,7 +21,9 @@ export async function playTonariOpening({ signal, dialogue = DB.dialogues.ch1_op
   };
   // 先読みは場面の入口で一度だけ。失敗したカットは店内に戻し、会話を止めない。
   const [, loaded] = await Promise.all([
-    setBg(url, { tint }),
+    setBg(url, { tint }).then(() => {
+      if (!signal?.aborted) onRoomReady?.(); // 手元のカットや最初の台詞を待たず、店内の背景に合わせる。
+    }),
     Promise.all(Object.entries(urls).map(async ([key, src]) => [key, await imageReady(src, 15000, { keep: true })])),
   ]);
   if (signal?.aborted) return { cancelled: true };
