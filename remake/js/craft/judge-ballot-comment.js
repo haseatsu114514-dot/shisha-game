@@ -8,7 +8,8 @@ const recentByPool = new WeakMap();
 export function ballotFlavorComment(judge, mix) {
   const entries = Object.entries(mix || {}).filter(([, grams]) => Number.isFinite(grams) && grams > 0)
     .sort((a, b) => b[1] - a[1]);
-  const names = entries.slice(0, 2).map(([id]) => DB.flavorById[id]?.short_name || DB.flavorById[id]?.name);
+  const leaves = entries.slice(0, 2).map(([id]) => DB.flavorById[id]);
+  const names = leaves.map(leaf => leaf?.short_name || leaf?.name);
   if (!names.length || names.some(name => !name)) return null;
   const pool = DB.broadcast.judgeBallot?.[judge]?.[entries.length === 1 ? "single" : "mix"];
   if (!pool?.length) return null;
@@ -17,5 +18,7 @@ export function ballotFlavorComment(judge, mix) {
   let [main, side] = names.map(withoutMakerPrefix);
   // 同じ香りの別銘柄は、メーカー名を残すと二つの葉を区別できる。
   if (main === side) [main, side] = names;
-  return template.replaceAll("{main}", main).replaceAll("{side}", side || "");
+  const note = leaf => DB.broadcast.ballotAromas?.[leaf?.category] || "香り";
+  return template.replaceAll("{main}", main).replaceAll("{side}", side || "")
+    .replaceAll("{mainNote}", note(leaves[0])).replaceAll("{sideNote}", note(leaves[1]));
 }

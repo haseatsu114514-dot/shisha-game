@@ -25,29 +25,33 @@ function commentFor(judge, round, craft) {
   }[judge] || "この一台に投票します";
 }
 
-export function showJudgeBallots({ host, gifts, contestants, initialScore, chapter, round, event, craft, bustOf, colorOf, budget, remainingOf, still }) {
+export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAfter, initialScore, chapter, round, event, craft, bustOf, colorOf, budget, remainingOf, still,
+  tieBreak = (a, b) => contestants.indexOf(a) - contestants.indexOf(b) }) {
   const nameOf = id => id === "hajime" ? "はじめ" : displayName(id, state);
   const dialog = el("dialog.judge-ballot", { "aria-label": "審査員の投票" });
   const scene = el("article.ballot-scene");
   const header = el("header.ballot-header");
   const hero = el("div.ballot-hero");
   const balance = el("span.ballot-balance");
-  const chips = Array.from({ length: budget }, () => el("i"));
+  const chips = Array.from({ length: budget }, () => el("i", [el("span.ballot-token")]));
   const rack = el("div.ballot-rack", [
     el("div.ballot-rack-caption", [el("small", { text: "審査員の持ち点" }), balance]),
     el("div.ballot-chips", { "aria-hidden": "true" }, chips),
   ]);
   const totals = new Map();
-  const cells = contestants.map(id => {
+  const cells = rankBefore.map(({ id, rank }) => {
     const score = initialScore(id);
     const number = el("b", { text: String(score) });
-    totals.set(id, { score, number });
+    const place = el("small.ballot-place", { text: rank + "位" });
     const face = faceIconUrl(id);
-    return el("li", { dataset: { contestant: id } }, [
+    const cell = el("li", { dataset: { contestant: id } }, [
+      place,
       face ? el("img", { src: face, alt: "" }) : null,
       el("span.ballot-name", { text: nameOf(id) }),
       el("strong", [number, el("em", { text: "点" })]),
     ]);
+    totals.set(id, { score, number, cell, place });
+    return cell;
   });
   const board = el("section.ballot-paper", { "aria-label": "出場者の累計得点" }, [
     el("div.ballot-score-heading", { text: "累計得点" }),
@@ -92,6 +96,25 @@ export function showJudgeBallots({ host, gifts, contestants, initialScore, chapt
       chip.classList.toggle("cast", i >= left && i < before);
     });
   }
+  function reorderScores() {
+    const list = board.querySelector("ul");
+    const entries = Array.from(list.children, cell => [cell.dataset.contestant, totals.get(cell.dataset.contestant)]);
+    const oldX = new Map(entries.map(([id, { cell }]) => [id, cell.offsetLeft]));
+    const order = index === gifts.length - 1 ? rankAfter : entries
+      .sort(([idA, a], [idB, b]) => b.score - a.score || tieBreak(idA, idB))
+      .map(([id, { score }], i) => ({ id, rank: chapter === 1 ? 1 + entries.filter(([, rival]) => rival.score > score).length : i + 1 }));
+    for (const { id, rank } of order) {
+      const { cell, place } = totals.get(id);
+      place.textContent = rank + "位";
+      list.append(cell);
+    }
+    if (still) return;
+    for (const [id, { cell }] of entries) {
+      const dx = oldX.get(id) - cell.offsetLeft;
+      if (dx) cell.animate([{ transform: `translateX(${dx}px)` }, { transform: "translateX(0)" }],
+        { duration: 420, easing: "cubic-bezier(.2,.8,.2,1)" });
+    }
+  }
   function showVotes() {
     clearTimeout(voteTimer);
     phase = "vote";
@@ -105,12 +128,14 @@ export function showJudgeBallots({ host, gifts, contestants, initialScore, chapt
       entry.number.textContent = String(entry.score);
       entry.number.classList.add("scored");
     }
+    if (spent || index === gifts.length - 1) reorderScores();
+    if (!spent) balance.textContent = left ? `見送り · ${left} 点` : "投票済み · 0 点";
     step.textContent = "講評を読む　›";
-    SE.stamp?.();
+    if (spent) SE.stamp?.();
     commentTimer = setTimeout(showComment, still ? 0 : 560);
   }
   function present() {
-    const { judge } = gifts[index];
+    const { judge, to } = gifts[index];
     const current = String(index + 1).padStart(2, "0");
     phase = "portrait";
     dialog.style.setProperty("--ink-accent", colorOf(judge));
@@ -134,7 +159,8 @@ export function showJudgeBallots({ host, gifts, contestants, initialScore, chapt
     comment.classList.add("pending");
     // 毎回ひと席は工程を見る。配合と手元の両方を聞けるよう、担当は回ごとに巡る。
     const talksAboutLeaves = gifts.length === 1 || index !== round % gifts.length;
-    line.textContent = (talksAboutLeaves && ballotFlavorComment(judge, craft?.mix)) || commentFor(judge, round, craft);
+    if (!to.length && judge === "sensu" && round === 1) line.textContent = "……準備は見た。票は、一口吸ってからだ。";
+    else line.textContent = (talksAboutLeaves && ballotFlavorComment(judge, craft?.mix)) || commentFor(judge, round, craft);
     scene.scrollTop = 0;
     step.textContent = "投票を見る　›";
     // 回線が遅い時にも、開票が立ち絵の読み込みを追い越さないようにする。

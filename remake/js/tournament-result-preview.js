@@ -24,6 +24,7 @@ async function preview() {
   const params = new URLSearchParams(location.search);
   if (params.get("scene") === "vote") {
     if (params.get("recipe") === "single") craft.mix = { lemon: 12 };
+    const round = ["1", "2", "3"].includes(params.get("round")) ? Number(params.get("round")) : 2;
     const root = document.documentElement;
     root.dataset.look = "vertical";
     root.removeAttribute("data-vt-result");
@@ -33,8 +34,8 @@ async function preview() {
     for (;;) {
       attempt.voteAttempt = null;
       beginCh1Votes(attempt, { style: voteStyleFrom(config) });
-      castCh1Votes(attempt, 0, craft);
-      await showStandings(2, craft.total, craft, attempt);
+      for (let i = 0; i < round - 1; i++) castCh1Votes(attempt, i, craft);
+      await showStandings(round, craft.total, craft, attempt);
     }
   }
   for (;;) {

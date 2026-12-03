@@ -680,6 +680,7 @@ function prepareTournamentAttempt(newTournament) {
   // 審査の方式（いままで／桜井式・SKR04）は、この試合を始める時の設定で決め、試合の途中では変えない。
   if (t.rulesVersion >= 2) beginCh1Votes(t, {
     style: savedVote ? savedVote.style : voteStyleFrom(config),
+    personalBallots: savedVote ? !!savedVote.personalBallots : true,
     comparisonBallot: savedVote ? !!savedVote.comparisonBallot : true,
     rivalForm: savedVote ? savedVote.rivalForm : drawRivalForm(Object.keys(CH1_RIVALS), state.weatherSeed, 1, t.attempts),
   });

@@ -132,7 +132,8 @@ DB.broadcast = JSON.parse(fs.readFileSync(new URL("../data/broadcast.json", impo
 for (const judge of ["uezono", "dr_charcoal", "sensu", "emil", "da_silva"]) {
   for (const [kind, mix] of [["single", { lemon: 12, mint: 0 }], ["mix", { cola: 1, mint: 4, lemon: 7 }]]) {
     const pool = DB.broadcast.judgeBallot[judge][kind];
-    const expected = pool.map(line => line.replaceAll("{main}", "レモン").replaceAll("{side}", "ミント"));
+    const expected = pool.map(line => line.replaceAll("{main}", "レモン").replaceAll("{side}", "ミント")
+      .replaceAll("{mainNote}", "果実の香り").replaceAll("{sideNote}", "すっと抜ける清涼感"));
     const recent = [];
     for (let i = 0; i < 12; i++) {
       const line = ballotFlavorComment(judge, mix);
@@ -142,6 +143,14 @@ for (const judge of ["uezono", "dr_charcoal", "sensu", "emil", "da_silva"]) {
     }
   }
 }
+// 同じ文を全銘柄に当てて、銘柄ごとの台本なしで台帳の属性を引けることを確かめる。
+DB.broadcast.judgeBallot.testJudge = { single: ["{mainNote}"] };
+for (const leaf of Object.values(DB.flavorById)) {
+  const expected = DB.broadcast.ballotAromas[leaf.category];
+  assert(expected);
+  assert.equal(ballotFlavorComment("testJudge", { [leaf.id]: 8 }), expected);
+}
+delete DB.broadcast.judgeBallot.testJudge;
 assert.equal(ballotFlavorComment("uezono", { lemon: 0, mint: -1 }), null);
 assert.equal(ballotFlavorComment("uezono", { unknown: 12 }), null);
 console.log("PASS: single and mixed ballot feedback uses actual flavors and varies by judge");

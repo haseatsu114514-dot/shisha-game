@@ -22,7 +22,7 @@ const craft = parts => ({ holes: { score: parts[0] }, heat: { score: parts[1] },
   total: parts.reduce((a, b) => a + b, 0) / 5 });
 function match(parts, serveBonus = 0, legacy = false) {
   const attempt = {};
-  beginCh1Votes(attempt);
+  beginCh1Votes(attempt, { personalBallots: !legacy });
   if (legacy) delete attempt.voteAttempt.comparisonBallot;
   const cs = craft(parts);
   for (let round = 0; round < 4; round++) {
@@ -49,8 +49,8 @@ const mint = match([90, 90, 90, 90, 90], 0, true);
 assert.equal(CH1_JUDGES.reduce((sum, judge) => sum + mint.votes[judge].minto, 0), 0, "旧方式のみんと0票を再現");
 assert.equal(mint.result.rows.find(row => row.id === "minto").points, 1);
 assert.equal(CH1_CONTESTANTS.length, 4);
-// 千須の最後の1点は、出来によらず、もう一口吸った台（はじめ）へ入る（#3916）。80点台の一台は3位どまり。
-assert.equal(match([80, 80, 80, 80, 80]).result.rank, 3);
+// 千須の最後の1点は、出来によらず、もう一口吸った台（はじめ）へ入る（#3916）。80点の一台は入賞を逃す。
+assert.equal(match([80, 80, 80, 80, 80]).result.rank, 4);
 assert.equal(match([90, 90, 90, 90, 90]).result.rank, 1);
 for (const score of [60, 80, 90, 100]) assert.equal(match([score, score, score, score, score]).lastPoint, "hajime");
 // 最後の1点ははじめへ。審査点で並んだ工程でもはじめに票が入る。

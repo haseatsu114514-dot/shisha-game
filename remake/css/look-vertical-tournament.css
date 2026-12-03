@@ -187,24 +187,44 @@ dialog.judge-ballot {
 .ballot-index small { color: #bdcfe0; font: 700 10px/1 Arial,sans-serif; }
 .ballot-verdict { flex: none; padding: 3px 4cqw 0; box-sizing: border-box; }
 .ballot-rack {
-  display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid #52718a; border-top-color: #93aec3;
-  background: linear-gradient(110deg,#1d3045,#0b1727 60%); box-shadow: inset 0 -3px #0a121d;
+  padding: 5px 9px 8px; border: 1px solid #5b778e; border-top-color: #9ab2c4;
+  background: linear-gradient(115deg,#21334a,#0d1928 65%); box-shadow: inset 0 -2px #070e17;
 }
-.ballot-rack-caption { flex: 1 0 auto; }
-.ballot-rack-caption small { display: block; color: #c0d3e5; font: 700 11px/1.3 var(--font); }
-.ballot-balance { display: block; color: #f9e2a4; font: 700 clamp(14px,3.9cqw,19px)/1.25 var(--font); font-variant-numeric: tabular-nums; }
-.ballot-chips { flex: 0 1 72%; display: grid; grid-template-columns: repeat(10,minmax(0,1fr)); gap: 2px; align-items: center; }
+.ballot-rack-caption { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+.ballot-rack-caption small { color: #c0d3e5; font: 700 11px/1.25 var(--font); letter-spacing: .08em; }
+.ballot-balance { color: #ffe3a1; font: 700 clamp(13px,3.8cqw,18px)/1.2 var(--font); font-variant-numeric: tabular-nums; }
+.ballot-chips {
+  display: grid; grid-template-columns: repeat(5,1fr) 5px repeat(5,1fr); align-items: center; justify-items: center;
+  gap: 2px; padding: 3px 4px 4px; border-radius: 4px; background: #0a1421; box-shadow: inset 0 2px 3px #020811,0 1px #547088;
+}
 .ballot-chips i {
-  position: relative; aspect-ratio: 1; border-radius: 50%; background: #101d2a; box-shadow: inset 0 1px 3px #03080e,0 1px 0 #66819687;
+  isolation: isolate; position: relative; display: grid; place-items: center; width: 100%; max-width: 38px; aspect-ratio: 1.08;
+  border-radius: 50%; background: #152335; box-shadow: inset 0 2px 3px #060b12,0 1px 0 #536378;
 }
-.ballot-chips i::after { content: ""; position: absolute; inset: 0; background: url('../img/ui/tournament-show/vote-token.webp') center / contain no-repeat; opacity: .14; filter: grayscale(1); }
-.ballot-chips .available::after { opacity: 1; filter: none; }
-.ballot-chips .cast::after { animation: ballot-spend .38s ease-out; }
+.ballot-chips i:nth-child(6) { grid-column: 7; }
+.ballot-token {
+  position: absolute; inset: 0 0 2px; border: 1px solid #f1dda8; border-radius: 50%; opacity: 0;
+  background: repeating-conic-gradient(from -12deg,#e4dcba 0deg 18deg,#354c6b 19deg 59deg,#9baabc 60deg);
+  box-shadow: inset 0 1px 1px #fff9,0 1px #716747,0 2px #455366,0 3px 2px #020815;
+}
+.ballot-token::before {
+  content: ""; position: absolute; inset: 15%; border: 1px solid #e0c591; border-radius: 50%;
+  background: linear-gradient(145deg,#506887,#17283f 57%,#354d67); box-shadow: 0 0 0 1px #172638;
+}
+.ballot-token::after {
+  content: ""; position: absolute; inset: 32% 28% 29%;
+  background: linear-gradient(155deg,#fff2c3 35%,#e0ac56 92%);
+  clip-path: polygon(0 13%,29% 41%,50% 0,72% 41%,100% 13%,85% 79%,15% 79%,15% 90%,85% 90%,82% 100%,18% 100%);
+}
+.ballot-chips .available .ballot-token { opacity: 1; }
+.ballot-chips .cast .ballot-token { animation: ballot-spend .4s ease-out; }
 .ballot-paper { margin: 5px 0 0; padding: 6px 8px 8px; border-top: 2px solid var(--rail); clip-path: var(--cut); color: var(--ice); background: var(--panel); }
 .ballot-score-heading { display: flex; align-items: center; gap: 8px; color: #ccdef0; font: 700 12px/1.2 var(--font); letter-spacing: .12em; }
 .ballot-score-heading::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg,#71899f90,transparent); }
 .ballot-paper ul { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); list-style: none; padding: 0; margin: 4px 0 0; }
-.ballot-paper li { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 0 2px; text-align: center; }
+.ballot-paper li { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 0 2px; text-align: center; }
+.ballot-place { position: absolute; left: 1px; top: 0; color: #bbcada; font: 700 clamp(9px,2.4cqw,12px)/1.2 var(--font); }
+.ballot-paper li:first-child .ballot-place { color: #ffdc97; }
 .ballot-paper li + li { border-inline-start: 1px solid #92b3ce44; }
 .ballot-paper li img { width: 30px; height: 30px; object-fit: contain; background: radial-gradient(ellipse closest-side,#b7d2e066,transparent); }
 .ballot-paper .ballot-name { color: #e2edf8; font: 700 clamp(13px,3.4cqw,18px)/1.25 var(--font); overflow-wrap: anywhere; }
@@ -224,10 +244,15 @@ dialog.judge-ballot {
 .ballot-next { padding: 0 22px; border: 1px solid #9bc9e4; border-left: 4px solid var(--ink-accent); color: white; background: linear-gradient(110deg,#2a4761,#1a3049); clip-path: var(--cut); }
 .ballot-actions button:focus-visible { outline: 2px solid white; outline-offset: -4px; }
 .ballot-next:focus-visible { outline: none; box-shadow: inset 0 -3px var(--ink-accent); border-color: #d4eeff; background: linear-gradient(110deg,#375976,#243f59); }
-@keyframes ballot-spend { from { opacity: 1; filter: none; transform: translateY(0); } 45% { opacity: .9; transform: translateY(-3px); } }
+@keyframes ballot-spend { from { opacity: 1; filter: none; transform: translateY(0); } 45% { opacity: .94; transform: translateY(-4px); } to { opacity: 0; transform: translateY(-6px); } }
 @keyframes ballot-arrive { from { opacity: .3; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
 @keyframes ballot-score-in { from { color: white; transform: scale(1.24); } to { transform: scale(1); } }
 @keyframes ballot-comment-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .ballot-hero .ballot-bust img, .ballot-paper b.scored, .ballot-chips .cast::after, .ballot-comment { animation: none; }
+  .ballot-hero .ballot-bust img, .ballot-paper b.scored, .ballot-chips .cast .ballot-token, .ballot-comment { animation: none; }
+}
+
+@container (max-height: 640px) {
+  .ballot-header { gap: 5px; padding-block: max(7px,env(safe-area-inset-top)) 5px; }
+  .ballot-hero { min-height: min(130px,22cqh); }
 }

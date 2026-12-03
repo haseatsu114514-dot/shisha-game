@@ -2,6 +2,31 @@
 // 通常の2番手と僅差なら、その回に注目した台にも票を入れる。
 export const COMPARISON_MARGIN = 12;
 
+export const STANDARD_SPEND = Object.freeze([2, 3, 2, 3]);
+// 準備・提供・一度目の調整・最終。審査員が票を厚く入れたい工程は共通しない。
+const JUDGE_PACE = {
+  uezono: [[2, 4, 2, 2], [1, 5, 2, 2]],
+  dr_charcoal: [[3, 2, 3, 2], [4, 2, 2, 2]],
+  sensu: [[0, 3, 2, 5], [0, 2, 4, 4]],
+  emil: [[1, 2, 4, 3], [2, 2, 4, 2]],
+  da_silva: [[3, 4, 1, 2], [2, 4, 2, 2]],
+};
+
+export function judgeSpendPlan(progress, judge) {
+  if (!progress?.personalBallots) return STANDARD_SPEND;
+  // 保存済みの当日の卓の調子を使い、再挑戦で間合いを変え、再開時には同じ配点を再現する。
+  const form = Object.values(progress.rivalForm || {});
+  const pace = JUDGE_PACE[judge];
+  const seat = Object.keys(JUDGE_PACE).indexOf(judge);
+  return form[seat % form.length] > 0 ? pace[1] : pace[0];
+}
+
+export function roundPick(first, second, amount) {
+  if (!amount) return { first: null, second: null, points: {} };
+  if (amount === 1) return { first, second: null, points: { [first]: 1 } };
+  return { first, second, points: { [first]: amount - 1, [second]: 1 } };
+}
+
 export function tournamentBallot(contestants, judgeIndex, round, scoreOf, tie, comparisonBallot, rivalForm) {
   const sorted = [...contestants].sort((a, b) => scoreOf(b) - scoreOf(a) || tie(a, b));
   const [first, second] = sorted;

@@ -236,6 +236,26 @@ await suite("look_vertical", async (check) => {
     assert.equal(await page.locator("#rotate-hint").isVisible(), false);
   }, { ...TALL, pageEntry: entry });
 
+  await check("judge-vote-reorders-and-can-hold", async (page) => {
+    await page.evaluate(() => { void window.__remake.dev.show("vote-1"); });
+    const ballot = page.locator("dialog.judge-ballot[open]");
+    const cards = ballot.locator(".ballot-paper li");
+    const order = () => cards.evaluateAll(items => items.map(item => item.dataset.contestant));
+    await ballot.locator(".ballot-comment:visible").waitFor();
+    const firstOrder = await order();
+    await ballot.locator(".ballot-next").tap();
+    await ballot.locator(".ballot-comment:visible").waitFor();
+    const secondOrder = await order();
+    assert.notEqual(firstOrder[0], "hajime");
+    assert.equal(secondOrder[0], "hajime", "博士の票ではじめが前の選手を追い抜く");
+    await ballot.locator(".ballot-next").tap();
+    await ballot.locator(".ballot-comment:visible").waitFor();
+    assert.equal(await ballot.getAttribute("data-judge"), "sensu");
+    assert.match(await ballot.locator(".ballot-balance").innerText(), /見送り.*10 点/);
+    assert.equal(await ballot.locator(".ballot-chips .available").count(), 10);
+    assert.deepEqual(await order(), secondOrder, "見送りで順位が動かない");
+  }, { ...SHORT, pageEntry: entry });
+
   await check("tournament-interim-vote-on-short-screen", async (page) => {
     await page.evaluate(() => { window.voteRead = window.__remake.dev.show("vote-2"); });
     await waitScene(page, "tournament");
@@ -250,8 +270,8 @@ await suite("look_vertical", async (check) => {
     const chips = ballot.locator(".ballot-chips i");
     const available = ballot.locator(".ballot-chips i.available");
     assert.equal(await chips.count(), 10);
-    assert.equal(await available.count(), 5);
-    assert.match(await ballot.locator(".ballot-balance").innerText(), /8 → 5 点/);
+    assert.equal(await available.count(), 4);
+    assert.match(await ballot.locator(".ballot-balance").innerText(), /8 → 4 点/);
     const { baseVotes, picks } = await page.evaluate(() => window.__remake.state.tournament.voteAttempt);
     const expected = { ...baseVotes };
     const add = ({ points }) => {
@@ -264,11 +284,14 @@ await suite("look_vertical", async (check) => {
     await ballot.locator(".ballot-next").tap();
     assert.equal(await ballot.getAttribute("data-judge"), "dr_charcoal");
     assert.deepEqual(await readScores(), expected, "all four scores carry over before the next vote");
-    assert.equal(await available.count(), 8);
+    assert.equal(await available.count(), 7);
     await ballot.locator(".ballot-comment:visible").waitFor();
     assert.equal(await available.count(), 5);
     add(picks[1].dr_charcoal);
     assert.deepEqual(await readScores(), expected);
+    const sorted = Object.values(await readScores());
+    assert.deepEqual(sorted, [...sorted].sort((a, b) => b - a));
+    assert.deepEqual(await cells.locator(".ballot-place").allTextContents(), sorted.map(n => (1 + sorted.filter(s => s > n).length) + "位"));
     await ballot.locator(".ballot-skip").tap();
     await next.and(page.locator(":enabled")).waitFor();
     assert.equal(await page.locator(".sd-row").count(), 4);

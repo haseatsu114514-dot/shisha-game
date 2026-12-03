@@ -261,12 +261,12 @@ const setNumber = (node, value) => {
 export function voteCeremony(o) {
   const { host, judges, contestants, before, after, base = {}, rankBefore, rankAfter, rowOf, pointsOf, medalOf, chipOf,
     held = [], medalText = String, me = "hajime", onJudge = null, lead = 520 } = o;
-  const gifts = judges.map((judge) => ({ judge, to: contestants
-    .map((id) => ({ id, points: (after[judge]?.[id] || 0) - (before[judge]?.[id] || 0) })).filter((g) => g.points > 0) }))
-    .filter((step) => step.to.length);
+  const ballots = judges.map((judge) => ({ judge, to: contestants
+    .map((id) => ({ id, points: (after[judge]?.[id] || 0) - (before[judge]?.[id] || 0) })).filter((g) => g.points > 0) }));
+  const gifts = ballots.filter(step => step.to.length);
   const total = (table, id) => (base[id] || 0) + judges.reduce((sum, j) => sum + (table[j]?.[id] || 0), 0);
   if (o.ballot && host?.isConnected && gifts.length && verticalPortraits() && showMode() !== "off") {
-    return showJudgeBallots({ host, gifts, contestants, initialScore: id => total(before, id), ...o.ballot, bustOf, still: showMode() === "still",
+    return showJudgeBallots({ host, gifts: ballots, contestants, rankBefore, rankAfter, tieBreak: o.tieBreak, initialScore: id => total(before, id), ...o.ballot, bustOf, still: showMode() === "still",
       budget: JUDGE_BUDGET, remainingOf: judge => JUDGE_BUDGET - givenBy(before, judge),
       colorOf: judge => JUDGE_LOOK[judge]?.color || "#d6bd94" });
   }
@@ -439,12 +439,13 @@ export function contestCeremony(o) {
     [id, (votes[judge]?.[id] || 0) - (last[judge]?.points?.[id] || 0)]))])) : null);
   if (!before || !root?.isConnected) return { moved: false, done: Promise.resolve() };
   const total = (id) => (base[id] || 0) + judges.reduce((sum, judge) => sum + (before[judge]?.[id] || 0), 0);
-  const rankBefore = [...contestants].sort((a, b) => total(b) - total(a) || (quality[b] || 0) - (quality[a] || 0) || tie(a, b))
+  const tieBreak = (a, b) => (quality[b] || 0) - (quality[a] || 0) || tie(a, b);
+  const rankBefore = [...contestants].sort((a, b) => total(b) - total(a) || tieBreak(a, b))
     .map((id, index) => ({ id, rank: index + 1 }));
   for (const node of late) node?.classList.add("ts-vote-late");
   const locked = buttons.filter((button) => button && !button.disabled);
   const ceremony = voteCeremony({
-    host: root, judges, contestants, before, after: votes, ballot: o.ballot, base, rankBefore, rankAfter: rows.map(({ id, rank }) => ({ id, rank })), me,
+    host: root, judges, contestants, before, after: votes, ballot: o.ballot, base, rankBefore, tieBreak, rankAfter: rows.map(({ id, rank }) => ({ id, rank })), me,
     rowOf: (id) => root.querySelector(`.ch2-contest-rival[data-contestant="${id}"]`), pointsOf: (row) => row.querySelector("strong"),
     medalOf: (row) => row.querySelector(".rank-medal"), chipOf: (judge) => root.querySelector(`.judge-chip[data-judge="${judge}"]`),
     lead: sting ? 950 : 500,
