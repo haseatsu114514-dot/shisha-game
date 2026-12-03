@@ -264,6 +264,11 @@ await suite("look_vertical", async (check) => {
     // 自動で消える表彰演出は、アニメーション中も画面中央をタップして進める。
     await page.touchscreen.tap(SHORT.viewport.width / 2, SHORT.viewport.height / 2);
     await page.locator(".result-table.ts-revealed").waitFor();
+    const advice = page.locator(".rt-layout > .rt-next-tip");
+    await advice.waitFor();
+    const tip = await advice.boundingBox(), ranking = await page.locator(".rt-ranking").boundingBox();
+    assert(tip.y + tip.height <= ranking.y, "the next practice tip is above the standings");
+    await advice.evaluate(node => { window.nextTip = node; });
     await page.locator(".vote-breakdown").tap();
     const dialog = page.locator("dialog.review[open]");
     assert.equal(await dialog.locator(".rt-votes").count(), 4);
@@ -272,6 +277,7 @@ await suite("look_vertical", async (check) => {
     await page.waitForFunction(() => !document.documentElement.hasAttribute("data-vt-result"));
     assert.equal(await page.locator(".rt-name .rt-votes").count(), 4);
     assert(await page.locator(".rt-name .rt-votes").first().evaluate(node => node === window.firstVotes));
+    assert(await page.locator(".rt-detail-scroll .rt-next-tip").evaluate(node => node === window.nextTip));
     assert.equal(await page.locator("dialog.review").count(), 0);
     await page.setViewportSize(SHORT.viewport);
     await waitScene(page, "tournamentResult");

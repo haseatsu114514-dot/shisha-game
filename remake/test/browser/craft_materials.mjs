@@ -56,6 +56,32 @@ async function setup(page) {
 await suite("craft-materials", async check => {
   for (const [device, touch, options] of [["pc", false, {}], ["touch", true,
     { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" }]]) {
+    await check(`${device}-foil-free-lid-shows-vent-guidance`, async page => {
+      await page.evaluate(async () => {
+        const core = await import("./js/core/state.js"), session = await import("./js/craft/session.js");
+        const { runHoles } = await import("./js/craft/holes.js");
+        core.newGame();
+        const cs = session.newSession("tournament");
+        cs.equip.hms = "lotos_hagal";
+        session.openBench(cs, { steps: [["holes", "穴あけ"]] });
+        window.ventResult = runHoles(cs).then(() => ({ vent: cs.vent, skipped: cs.holes.skipped }));
+      });
+      const lid = page.locator('[data-test="vent-preview"]');
+      const worker = page.locator('[data-test="worker-window"]');
+      assert.equal(await lid.getAttribute("data-vent"), "open");
+      assert.match(await page.locator('[data-test="craft-feedback"]').getAttribute("data-raw"), /蓋の通気/);
+      assert.equal(await worker.locator(".bench-worker-caption").textContent(), "蓋の通気を選ぶ");
+      assert.equal(await worker.getAttribute("data-step"), "vent");
+      assert.notEqual(await worker.getAttribute("data-scene"), "holes");
+      assert.equal(await page.locator(".bench-guide .bench-demo-link").count(), 0);
+      const close = page.locator('[data-test="opt-closed"]');
+      await close.focus();
+      assert.equal(await lid.getAttribute("data-vent"), "closed");
+      assert.match(await lid.getAttribute("aria-label"), /熱がこもる/);
+      await click(page, '[data-test="opt-closed"]', touch);
+      assert.deepEqual(await page.evaluate(() => window.ventResult), { vent: "closed", skipped: true });
+    }, { ...options, reducedMotion: "reduce" });
+
     await check(`${device}-chapter-five-exact-12g`, async page => {
       for (const bowl of ["silicone_bowl", "hagal_80beat", "suyaki_hagal"]) {
         await page.evaluate(async bowl => {

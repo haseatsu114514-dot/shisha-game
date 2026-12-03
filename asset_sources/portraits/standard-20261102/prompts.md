@@ -439,6 +439,34 @@ Output ONE complete figure on a tall canvas about 1085x1450, the figure at least
 | ファーリス | wink | `Expression: a playful teasing wink: one eye closed as a curved line, the other open, a lopsided grin; the tin hand is raised a little closer to the face, the other hand stays in the pocket.` |
 | ハリール | smile | `Expression: a rare, restrained smile: only the corners of the mouth relax under the beard, the eyes soften slightly; still reserved and quiet, not a grin, no teeth. Pose, remote control and headcloth exactly as image 1.` |
 
+## 表情差分：ヌール（HSC09・#4640）
+
+#4640 で Codex が足した悲しみ・真剣・照れは、現行（旧版）の枠に新バージョンの絵をそのまま入れていたため外した（2026-12-02 オーナー「全部外す」。外した6枚は PR #4659 のコミット `cb58e0c7` に残る）。**新バージョンの3表情を、同じ日に OpenAI 画像API（images/edits）で作り直して採用した**（`asset_sources/portraits/noor-2703/gen_4640.py`。下の文の「ポーズ」を、表情を切り替えても絵が跳ばないよう「通常のまま」に絞った版）。縦画面（既定）はいつも新バージョンの絵で、横画面で現行の画風を選んだ時だけ、無い表情が通常の顔になる（`remake/js/core/portrait-resolver.js`）ので、現行の枠には入れない。
+
+参照（1回の生成で4枚・1表情。リポジトリのファイルを渡す）：
+- ① 合格済みの新しい通常の原画 `asset_sources/portraits/noor-2703/new/normal-source.png`（本人・顔・服・頭の大きさ・足元・線の太さの基準）
+- ② 凛想の新バージョン通常 `assets/sprites/character_variants/new/rio/chr_rio_normal.png`（女性の頭身の目安だけ）
+- ③ みんとの新バージョン通常 `assets/sprites/character_variants/new/minto/chr_minto_normal.png`・④ あげはの新バージョン通常 `assets/sprites/character_variants/new/ageha/chr_ageha_normal.png`（画風の目標だけ）
+
+保存と組み込み：原画は `asset_sources/portraits/noor-2703/new/<face>-source.png`、`asset_sources/portraits/noor-2703/fit.py` で通常と同じ 896×1200・同じ足元に置いて `assets/sprites/character_variants/new/noor/chr_noor_<face>.png`。`python3 tools/portrait_metrics.py faces noor` で通常との差を見る（頭の大きさ±5%以内・足元が動かない）。合格は会話画面で通常・笑顔・驚きと切り替えて、頭と足が動かないこと。依頼文と道具の記録は `asset_sources/portraits/noor-2703/prompts.json` に足す。
+
+```
+--- 1/3: assets/sprites/character_variants/new/noor/chr_noor_sad.png ---
+--- 2/3: assets/sprites/character_variants/new/noor/chr_noor_serious.png ---
+--- 3/3: assets/sprites/character_variants/new/noor/chr_noor_blush.png ---
+（1回に1表情。下の共通文の後に、その表情の1行だけを付けて生成する）
+
+Expression variant of the SAME character, Noor Salim (27, desert guide in Dubai). Reference roles IN ORDER: image 1 is the APPROVED new-style Noor normal original: keep this exact person's face design, age, tan skin, black fringe and loose low ponytail, sunglasses pushed up on the head, beige scarf, olive field shirt with rolled sleeves over a black top, tan cargo trousers, black hiking boots, adult athletic build, hand-on-hip pose, head size, figure height, outline weight and standing position, so that image 1 and this sprite can switch in the game without the head changing size or the feet moving. Image 2 Rio is female head-to-body proportion context only, never identity. Images 3 Minto and 4 Ageha are rendering-style context only; never copy their faces, hair, bodies or clothes. Change only the facial expression and the small matching pose change written below. Do not add props.
+
+STYLE STANDARD (shisha-game cast): draw this character in the same artist's hand as the approved Minto, Ageha and Rio sprites. Japanese 2D visual-novel game art; confident dark outlines, slightly heavier on the outer silhouette and thinner inside; flat local colors with two to three clearly shaped cel-shadow steps; highlights only as a few deliberate bands on the hair and small catchlights in the eyes. No skin gloss, no airbrush gradients, no rim light or glow, no photographic texture, no pore or fabric micro-detail, no dense ornamental noise, no hundreds of thin hair strands. Limited palette: hair and skin plus three or four main colors. Keep this character's own eye, brow, nose and mouth shapes and natural age and gender differences; do not drift toward a generic AI pretty face.
+
+Output ONE complete figure on a tall canvas about 1085x1450, the figure at least 1300 px tall from the top of the hair to the soles. Entire hair, sunglasses, both hands (five fingers each) and both boots visible with a transparent margin on every side. True RGBA transparent background, also between the limbs. No floor, cast shadow, glow, border, text, labels, grid, watermark or extra objects.
+
+sad:     Expression SAD: quietly sad and a little apologetic, not crying and no tears: inner ends of the eyebrows lifted, eyes looking slightly down, mouth closed in a small downward curve. Same pose as image 1.
+serious: Expression SERIOUS: earnest and focused, not angry: eyebrows level and slightly lowered, eyes steady and looking straight ahead, mouth closed in a straight line. Pose exactly as image 1, hand on hip.
+blush:   Expression BLUSH: shy and happy: a light pink blush across both cheeks and the bridge of the nose drawn as a flat cel color (no airbrush), eyes glancing a little to the side, a small closed-mouth smile. Same pose as image 1.
+```
+
 ## 試作1回目でわかったこと（2026-11-02）
 
 Codex が上の3つの英文で各3案（計9案）を生成した。頭身は次のとおりで、指定した拡大率どおりにはならなかった。

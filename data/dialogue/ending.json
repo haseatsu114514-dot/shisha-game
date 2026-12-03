@@ -319,6 +319,21 @@
           "speaker": "tsumugi",
           "face": "normal",
           "text": "……はじめさんと、散歩したいです。手は、このままで"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……帰りに、tonariの前を通ってもいいですか。閉まってても、いいので"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "見るだけ？"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "smile",
+          "text": "はい。……おやすみなさいを、言いたくて"
         }
       ],
       "metadata": {
@@ -343,6 +358,9 @@
           "face": "normal",
           "text": "了解。飲み物、何がいい？"
         },
+        {"type": "show_cg", "cg_id": "cg_ageha_sofa_epilogue"},
+        {"speaker": "", "face": "", "text": "あげはが膝の上で、白いクマのぬいぐるみを座らせ直した。"},
+        {"type": "hide_cg"},
         {
           "speaker": "ageha",
           "face": "normal",
@@ -446,6 +464,9 @@
           "face": "",
           "text": "伸びてきた手を握った。どちらも道具を持っていない手だった。"
         },
+        {"type": "show_cg", "cg_id": "cg_mashiro_tea_epilogue"},
+        {"speaker": "", "face": "", "text": "湯気が指のあいだを通った。ましろちゃんは、カップの方へ手を戻さなかった。"},
+        {"type": "hide_cg"},
         {
           "speaker": "mashiro",
           "face": "smile",

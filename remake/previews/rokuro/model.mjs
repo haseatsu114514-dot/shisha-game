@@ -3,7 +3,7 @@
 // ろくろの結果を本編へ渡す。焼き上がる器の表は本編と共有する。
 //
 // 工程は5つ。どの工程も「ペダル（ろくろの回転）」と「操作パッド」の2つだけで遊ぶ。
-//   center 芯出し : 長押しで土を押さえる。力（pressure）を金の帯に保つと、ぶれ（wobble）が減る。強すぎると土が逃げる（collapse）
+//   center 芯出し : 押す・離すで力（pressure）を金の帯に保つと、ぶれ（wobble）が減る。強すぎると土が逃げる（collapse）
 //   open   穴あけ : 長押しで親指を沈める。金の線（target）で離すと底ができる。沈めすぎると底が抜ける（pierce。メグルがつなぐ）
 //   pull   挽き上げ: 金の輪が下から上へ上がる。指（handY）で追う。3回
 //   shape  形     : 左右に動かして口の広さを決める。離すと、近い形（筒・椀・平）に決まる
@@ -22,7 +22,7 @@ export const STEP_LABELS = Object.freeze({ center: '芯出し', open: '穴あけ
 export const SPEED_BANDS = Object.freeze({ center: [0.65, 1], open: [0.45, 0.8], pull: [0.3, 0.6], shape: [0.25, 0.55], cut: [0, 0.2] });
 export const CENTER = Object.freeze({ band: [0.45, 0.78], sweet: 0.615, burst: 0.92, burstHold: 0.5, done: 0.06, rise: 0.5, fall: 0.6, rate: 0.36, budget: 7 });
 export const OPEN = Object.freeze({ target: [0.78, 0.86], ideal: 0.82, pierce: 0.97, rate: 0.32, slow: 0.6, offRate: 0.12 });
-export const PULL = Object.freeze({ count: 3, duration: 1.6, tolerance: 0.12, slack: 0.03, span: 0.2 });
+export const PULL = Object.freeze({ count: 3, duration: 1.6, tolerance: 0.12, slack: 0.03, span: 0.2, tapDuration: 0.24, tapTravel: 0.08 });
 /**
  * 段ごとの難しさ。中級は試作の時の値（上の CENTER・OPEN・PULL）。
  * - 初級: 金の帯・金の線が広く、押しすぎ・沈めすぎに余裕がある。輪はゆっくり上がり、少しずれても満点
@@ -104,7 +104,7 @@ function offBandPenalty(s, name, perSecond) {
 
 /**
  * 1コマ進める。input: { pedal 0〜1, press 押しているか, handX -1〜1（パッドの横）, handY 0〜1（パッドの縦。下が0） }
- * 戻り値: その間に起きた出来事の配列（stepDone / stepStart / collapse / pierce / shallow / pullStart / pullDone / shapeHint / cut / done）
+ * 戻り値: その間に起きた出来事の配列（stepDone / stepStart / collapse / pierce / shallow / pullStart / pullTap / pullDone / shapeHint / cut / done）
  */
 export function step(s, dt, input = {}) {
   const events = [];
@@ -177,27 +177,33 @@ export function step(s, dt, input = {}) {
       const handY = clamp01(input.handY);
       s.handY = handY;
       if (!s.pull && down) {
-        s.pull = { t: 0, err: 0, off: 0 };
+        s.pull = { t: 0, err: 0, off: 0, startY: handY, rise: 0 };
         events.push({ type: 'pullStart', index: s.pulls.length });
       }
       if (s.pull) {
+        const pull = s.pull;
         if (press) {
-          s.pull.t += dt;
-          s.guide = clamp01(s.pull.t / PULL.duration);
-          s.pull.err += Math.abs(handY - s.guide) * dt;
-          if (!speedOk) s.pull.off += dt;
+          pull.t += dt;
+          s.guide = clamp01(pull.t / PULL.duration);
+          pull.err += Math.abs(handY - s.guide) * dt;
+          if (!speedOk) pull.off += dt;
         }
-        const complete = s.pull.t >= PULL.duration;
+        pull.rise = Math.max(pull.rise, handY - pull.startY);
+        const complete = pull.t >= PULL.duration;
         if (complete || !press) {
-          const t = Math.max(s.pull.t, 1e-3);
-          let accuracy = pullAccuracy(s.pull.err / t, PULL);
-          if (!complete) accuracy *= clamp01(s.pull.t / PULL.duration);
-          if (s.pull.off / t > 0.3) accuracy *= 0.8;
-          accuracy = round(accuracy);
-          s.pulls.push(accuracy);
-          events.push({ type: 'pullDone', index: s.pulls.length - 1, accuracy, short: !complete, offSpeed: s.pull.off / t > 0.3 });
           s.pull = null;
           s.guide = 0;
+          if (pull.t < PULL.tapDuration && pull.rise < PULL.tapTravel) {
+            events.push({ type: 'pullTap' });
+            break;
+          }
+          const t = Math.max(pull.t, 1e-3);
+          let accuracy = pullAccuracy(pull.err / t, PULL);
+          if (!complete) accuracy *= clamp01(pull.t / PULL.duration);
+          if (pull.off / t > 0.3) accuracy *= 0.8;
+          accuracy = round(accuracy);
+          s.pulls.push(accuracy);
+          events.push({ type: 'pullDone', index: s.pulls.length - 1, accuracy, short: !complete, offSpeed: pull.off / t > 0.3 });
           if (s.pulls.length >= PULL.count) {
             const mean = s.pulls.reduce((a, b) => a + b, 0) / s.pulls.length;
             finishStep(s, 'pull', mean * 100, events);

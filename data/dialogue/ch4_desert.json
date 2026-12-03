@@ -592,7 +592,7 @@
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "serious",
           "text": "ねえハジメ。前から聞きたかったこと、聞いてもいい？"
         },
         {
@@ -643,7 +643,7 @@
           },
           {
             "speaker": "noor",
-            "face": "surprise",
+            "face": "blush",
             "text": "……えっ。待って、急に言われると、私も……"
           },
           {
@@ -738,7 +738,7 @@
         {
           "speaker": "noor",
           "text": "……ハジメは、いつか日本に帰っちゃうんだよね",
-          "face": "normal"
+          "face": "sad"
         },
         {
           "speaker": "hajime",
@@ -1024,7 +1024,7 @@
         },
         {
           "speaker": "noor",
-          "face": "smile",
+          "face": "serious",
           "text": "もらって。[pause]大事だから、ハジメに持っててほしいの"
         },
         {
@@ -1089,7 +1089,7 @@
         "lover": [
           {
             "speaker": "noor",
-            "face": "smile",
+            "face": "blush",
             "text": "恋人に渡すの、ちょっと照れるね。……でも、渡すならハジメって決めてた"
           },
           {
@@ -1605,7 +1605,7 @@
         },
         {
           "speaker": "noor",
-          "face": "smile",
+          "face": "serious",
           "text": "今決めた。……次は負けないからね、ハジメ"
         },
         {

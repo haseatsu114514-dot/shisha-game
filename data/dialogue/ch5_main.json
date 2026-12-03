@@ -1089,6 +1089,7 @@
           "face": "normal",
           "text": "甘いの、かな。でも、むせたら恥ずかしくて"
         },
+        {"speaker": "", "face": "", "text": "水を二つ運んだ。グラスを置くと、まだ固かったお客さんの指が、ようやく開いた。"},
         {
           "speaker": "tsumugi",
           "face": "baito_smile",
@@ -5293,6 +5294,9 @@
           "face": "normal",
           "text": "甘いの、かな。でも、むせたら恥ずかしくて"
         },
+        {"type": "show_cg", "cg_id": "cg_ch5_tsumugi_water"},
+        {"speaker": "", "face": "", "text": "つむぎは二人の前に水を置き、グラスを取りやすい方へ少し寄せた。"},
+        {"type": "hide_cg"},
         {
           "speaker": "tsumugi",
           "face": "baito_smile",
@@ -5645,6 +5649,31 @@
           "speaker": "tsumugi",
           "face": "baito_smile",
           "text": "……明日も、ちゃんと来ます"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "つむぎちゃん、この店、ほんとに好きだね"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "baito_evil",
+          "text": "……はい。好きすぎて、閉める時、少し困ります"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "baito_normal",
+          "text": "椅子を上げる時、一つずつ、ありがとうって言ってました。……声には、出してないです"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "出てたよ"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "baito_surprise",
+          "text": "……出てましたか"
         }
       ]
     },

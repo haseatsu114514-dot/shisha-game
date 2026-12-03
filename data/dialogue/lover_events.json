@@ -162,6 +162,26 @@
           "speaker": "",
           "face": "",
           "text": "藍色のページだけ、お気に入りの印がついていた。何度も開いた跡だった。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "俺のページ、全部で何枚あるの？"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……はじめさんだけで、四十三枚です、……多いですか"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "多いけど、……うれしい"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "evil",
+          "text": "……よかった、……まだ、増えるので"
         }
       ]
     },
@@ -226,6 +246,31 @@
           "speaker": "tsumugi",
           "face": "normal",
           "text": "この一台の色は、描かずに、目で持って帰ります"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……この炭の置き方は、他の人にも、するんですか"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "しないよ。つむぎちゃんが長く吸うから、そうしただけ"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "evil",
+          "text": "……よかった。……って、言いそうになりました。言いません"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "もう言ってる"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……顔に、出てましたか"
         },
         {
           "speaker": "",
@@ -503,6 +548,31 @@
           "speaker": "tsumugi",
           "face": "smile",
           "text": "捨てませんよ。ここまでの色も、ぜんぶ、私なので"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "布の端から、折りたたんだ紙ナプキンが、何枚かのぞいていた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "それ、もしかして"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……はじめさんの手を描いた、ナプキンです。捨てられなくて"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "持っててくれたんだ"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "evil",
+          "text": "……全部、取ってあります、……多いですか"
         },
         {
           "speaker": "",
@@ -1405,6 +1475,10 @@
           "face": "smile",
           "text": "いいね、それ。お互い、分かったふりは禁止"
         },
+        {"speaker": "", "face": "", "text": "駅を出てすぐの豆屋の軒先で、凛想さんが眼鏡を出した。値札の細い字に、ぐっと顔を寄せる。"},
+        {"speaker": "rio", "face": "normal", "text": "ブルーベリーの香り、だって。豆だけで？ これは気になる"},
+        {"speaker": "hajime", "face": "normal", "text": "分かったら、ノートに書くんですか？"},
+        {"speaker": "rio", "face": "smile", "text": "今夜は書かない。一杯ずつ頼んで、君と答え合わせしたい"},
         {
           "speaker": "",
           "face": "",
@@ -4951,7 +5025,7 @@
         },
         {
           "speaker": "noor",
-          "face": "surprise",
+          "face": "blush",
           "text": "……困った。手を離さないと、運転できない"
         },
         {
@@ -5096,7 +5170,7 @@
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "blush",
           "text": "……今は隣にいるから、小さい声でも届くね"
         },
         {
@@ -5394,7 +5468,7 @@
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "blush",
           "text": "……水、止めよっか。もう、びしょびしょだし"
         },
         {
@@ -5473,12 +5547,12 @@
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "serious",
           "text": "……会いたい時は、その時に言う。だから、今言う"
         },
         {
           "speaker": "noor",
-          "face": "smile",
+          "face": "blush",
           "text": "ハジメ、会いたかった。隣にいるのに"
         },
         {
@@ -5846,7 +5920,7 @@
         },
         {
           "speaker": "noor",
-          "face": "smile",
+          "face": "blush",
           "text": "ごめん、ブレーキ忘れた"
         },
         {
@@ -5866,7 +5940,7 @@
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "blush",
           "text": "砂だから、どこも痛くない。……ただ、顔が熱い。砂のせいにしていい？"
         },
         {

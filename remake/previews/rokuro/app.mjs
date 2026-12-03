@@ -85,6 +85,7 @@ const LINES = {
   pullGood: '……きれいすぎる。／もう一回、下から',
   pullOk: 'うん、いい厚み。／もう一回、下から',
   pullBad: '急かしたね。／土は全部覚えてるよ',
+  pullTap: '指をつけたまま、／金の輪を追ってごらん',
   pullShort: '途中で離すと、／そこで段になるよ',
   pullFast: '挽くときは、回転をゆるめて',
   shape: '左右に動かして、／口の広さを決めよう',
@@ -101,7 +102,9 @@ const LINES = {
   C: 'いいねえ、これ。／僕はこういうのが好き',
   finish: '削りと脚と穴は、／乾いたら僕がやっとく',
 };
-const PAD_WORDS = { center: '押さえる', open: '沈める', pull: '下から上へ', shape: '', cut: '糸を引く' };
+const PAD_WORDS = { open: '沈める', pull: '下から上へ', shape: '', cut: 'タップで切る' };
+// 帯の端に届く少し前に合図し、指を動かす余裕を作る。帯は段で違う（s.cfg.center）
+const centerCue = () => { const c = s.cfg.center; return { press: (c.band[0] + c.sweet) / 2, release: (c.sweet + c.band[1]) / 2 }; };
 
 let s = createThrow(), phase = 'intro', viewParams = null, lastResult = null, kept = false, memory = {};
 const fx = { collapse: 0, lift: 0, parts: [] };
@@ -167,11 +170,11 @@ function coachHtml() {
     return s.speedState === 'slow' ? '<em>ペダルを踏んで</em>、回転を上げよう' : '<em>ペダルを戻して</em>、回転を落とそう';
   }
   switch (s.step) {
-    case 'center': return '長押しで押さえて、ぶれを止める';
+    case 'center': return '<em>金の帯</em>に合わせて、押す・離す';
     case 'open': return '長押しで沈めて、<em>金の線</em>で離す';
     case 'pull': return `<em>金の輪</em>を追って、下から上へ（${Math.min(s.cfg.pull.count, s.pulls.length + 1)}/${s.cfg.pull.count}）`;
     case 'shape': return '左右に動かして、離すと決まる';
-    case 'cut': return s.speed > SPEED_BANDS.cut[1] + 0.02 ? '<em>ペダルを戻して</em>、回転を止めよう' : '止まった。糸を引こう';
+    case 'cut': return s.speed > SPEED_BANDS.cut[1] + 0.02 ? '<em>ペダルを戻して</em>、回転を止めよう' : '止まった。パッドをタップして切る';
   }
   return '';
 }
@@ -208,6 +211,7 @@ function handle(events) {
         pop('底が抜けた', true);
         say('pierce', { force: true });
         break;
+      case 'pullTap': say('pullTap'); break;
       case 'pullDone':
         sfx.play('pull', e.accuracy);
         if (s.pulls.length < s.cfg.pull.count) {
@@ -261,6 +265,12 @@ function updateUI() {
   pad.classList.toggle('down', input.press && phase === 'play');
   setOnce('release', !!(s.needRelease && input.press), v => pad.classList.toggle('release', v));
   let word = s.needRelease && input.press ? 'いったん離す' : PAD_WORDS[s.step] ?? '';
+  const cue = centerCue(), centerRelease = s.step === 'center' && input.press && s.pressure >= cue.release;
+  setOnce('centerRelease', centerRelease, v => pad.classList.toggle('center-release', v));
+  if (s.step === 'center') {
+    if (input.press) word = centerRelease ? '離す' : '押したまま';
+    else word = s.pressure > cue.press ? '待つ' : '押す';
+  }
   if (s.step === 'shape') word = `◀ ${SHAPES[nearestShape(s.shapeX)].label} ▶`;
   if (s.step === 'cut' && s.speed > SPEED_BANDS.cut[1] + 0.02) word = '止めてから';
   if (s.done) word = '';

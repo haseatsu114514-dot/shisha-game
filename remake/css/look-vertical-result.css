@@ -1,6 +1,7 @@
 /* 大会の縦表彰と第1章の順位表。横持ちへ戻ると本編の配置に復帰する。 */
 :root[data-vt-result] {
 #stage { width: min(100vw, 430px); height: min(100dvh, 920px); --stage-gutter: 0px; transform: translate(-50%, -50%); }
+#stage:has(#screen > .result-table.ts-revealed:not(.done)) { width: min(100vw, 560px); }
 #preview-status { padding: 20px; color: #fff0cb; }
 #stage .ts-splash.win {
   background: linear-gradient(0deg, #081121 16%, #0e192b 42%, transparent 66%),
@@ -83,6 +84,11 @@
   flex: 1 1 auto; min-height: 0; overflow-y: auto; display: block; scrollbar-width: thin; margin: 0;
   overscroll-behavior: contain;
 }
+#stage .rt-layout > .rt-next-tip {
+  display: block; margin: 0 0 14px; padding: 10px 12px;
+  border-left: 3px solid #d5b875; background: #203047; color: #fff0d2;
+  font: 600 16px/1.5 var(--font); text-wrap: pretty;
+}
 #stage .rt-ranking,#stage .rt-detail {
   margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; height: auto;
   overflow: visible;
@@ -152,7 +158,7 @@
 #stage .result-actions .rt-save { width: 40%; display: flex; margin: 0; }
 #stage .result-actions .rt-save button { flex: 1; color: #ebdbba; background: #1a2738; border: 1px solid #766c57; }
 dialog.review {
-  width: min(360px,94vw); max-height: 78dvh; padding: 18px; overflow: hidden; border: 1px solid #d3b878;
+  width: min(500px,94vw); max-height: 78dvh; padding: 18px; overflow: hidden; border: 1px solid #d3b878;
   border-radius: 7px; background: #152032; color: #f8efdf; font: 500 16px/1.55 var(--font);
 }
 dialog.review[open] { display: flex; flex-direction: column; }

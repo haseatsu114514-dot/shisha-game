@@ -9116,7 +9116,7 @@ body:not(:root) .bench[data-step="pack"] .mix-temperature-preview {
 .pull-omen:empty { display:none; }
 
 /* 明るい会場でも、観客の一言の文字と輪郭が背景へ溶けない。 */
-.nico { background:#160f21b8;border-radius:6px;padding:2px 8px;-webkit-text-stroke:1px #190e21;paint-order:stroke fill; }
+.nico { -webkit-text-stroke: 1px #190e21; paint-order: stroke fill; }
 
 /* #2862 「?」の中の補足（詰め方の一覧など。工程が替わると外れる）。 */
 .bench-guide-extra ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
@@ -10154,6 +10154,11 @@ html:root[data-density="phone"] body:not(:root) .reel-note .rn-close { min-heigh
   .award-notice.show::after, .award-notice.show .award-notice-icon { animation: none; }
 }
 
+/* 人ごとのアワードの絵: 顔アイコンを丸く抜き、枠（♥5 は金の輪・恋人はリボンの輪）を重ねる（js/core/award-art.js） */
+.award-face { position: relative; display: block; flex: none; background: radial-gradient(circle at 50% 40%, #4a3170, #1a1128 78%); }
+.award-face-img { position: absolute; left: 17%; top: 17%; width: 66%; height: 66%; border-radius: 50%; object-fit: cover; object-position: 50% 30%; background: radial-gradient(circle at 50% 35%, #6a4a92, #2a1a40); }
+.award-face-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+
 /* ───────── ギャラリーのアワード ───────── */
 .gal-switch { display: flex; gap: 8px; margin: 0 0 10px; }
 .gal-switch button {
@@ -10183,6 +10188,7 @@ html:root[data-ui-theme="paper"] .gal-switch button:focus-visible { outline: 3px
 .gal-award-tiers { display: flex; flex-wrap: wrap; gap: 6px 12px; }
 .gal-award-tiers span { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: var(--award-c); }
 .gal-award-tiers img { width: 22px; height: 22px; object-fit: contain; }
+.gal-award-section { margin: 10px 0 0; padding: 8px 14px; border-radius: 10px; background: linear-gradient(90deg, #3a2457, #1a1128); color: #fff; font-size: 17px; letter-spacing: .06em; }
 .gal-award-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .gal-award {
   display: grid;
@@ -10224,6 +10230,7 @@ html:root[data-ui-theme="paper"] .gal-switch button:focus-visible { outline: 3px
 #stage[data-portrait-scene] :is(.gal-award-tier, .gal-award-date) { font-size: 18px; }
 #stage[data-portrait-scene] .gal-award-cond { font-size: 20px; }
 #stage[data-portrait-scene] .gal-award-summary strong { font-size: 24px; }
+#stage[data-portrait-scene] .gal-award-section { font-size: 23px; padding: 12px 16px; }
 #stage[data-portrait-scene] .gal-award-tiers span { font-size: 19px; }
 #stage[data-portrait-scene] .gal-award-tiers img { width: 30px; height: 30px; }
 

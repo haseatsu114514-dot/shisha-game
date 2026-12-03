@@ -5,6 +5,10 @@
 // - hidden: 未獲得の間は絵も伏せる（博士戦・恋愛の隠し条件）。名前は全アワードで伏せる
 // - locked: 未獲得の間に出すヒント（物語の先の地名・大会名を伏せる）。無ければ condition をそのまま出す
 // - 絵は img/ui/awards/<id>.webp（原画と作り方は asset_sources/awards-4619/）
+// - 人ごとのアワード（kind: character・2026-12-02 オーナー「好感度マックスとか恋人になるとか人ごとのトロフィーも欲しいかも」）:
+//   好感度のある19人それぞれの♥5（〇〇との絆）。恋人は♥5にならないとなれないので、恋人のアワードは分けず♥5に一本化した
+//   （2026-12-03 オーナー「好感度マックスになるに統一でもいいかも　好感度マックスじゃないと恋人にならないし」）。
+//   絵はその人の顔アイコンに枠を重ねる（icon は枠の絵、charId の顔は core/award-art.js が重ねる）。プラチナの対象には入れない
 
 export const AWARD_TIERS = Object.freeze({
   bronze: Object.freeze({ label: "ブロンズ", cup: "img/ui/awards/cup-bronze.webp" }),
@@ -14,7 +18,25 @@ export const AWARD_TIERS = Object.freeze({
 });
 export const AWARD_TIER_ORDER = Object.freeze(["platinum", "gold", "silver", "bronze"]);
 
-const award = (id, tier, kind, name, condition, extra = {}) => Object.freeze({ id, tier, kind, name, condition, ...extra });
+const award = (id, tier, kind, name, condition, extra = {}) => Object.freeze({ id, tier, kind, name, condition, icon: `img/ui/awards/${id}.webp`, ...extra });
+
+/**
+ * 人ごとのアワードの対象と呼び名（data/characters.json の呼び名。core/data.js の realName と同じ。test/awards.mjs が照合する）。
+ * 並びは core/state.js の AFFINITY_CHARACTERS（好感度のある人）。lover は恋人になれる人（data/story_routes.json の heroine_ids。
+ * 消えたセーブ枠で恋人になった記録から♥5を補うのに使う）。
+ */
+export const AWARD_CHARACTERS = Object.freeze([
+  ["sumi", "スミさん"], ["tsumugi", "つむぎ", true], ["naru", "なる"], ["adam", "アダム"], ["minto", "みんと", true],
+  ["rio", "凛想", true], ["hiyori", "ひより", true], ["samechan", "サメちゃん", true], ["ageha", "あげは", true],
+  ["kumicho", "神崎竜二"], ["kuraudo", "†黒羅雨℃†"], ["mashiro", "ましろ", true], ["ayatori", "綾取陣"], ["steve", "スティーブ"],
+  ["volk", "ヴォルク"], ["da_silva", "ダ・シルヴァ太陽"], ["master_hookah", "王煙楼"], ["sheikh", "シェイク"], ["noor", "ヌール", true],
+].map(([id, label, lover = false]) => Object.freeze({ id, label, lover })));
+export const AWARD_FRAMES = Object.freeze({ bond: "img/ui/awards/frame-bond.webp" });
+
+function characterAwards() {
+  return AWARD_CHARACTERS.map(({ id, label }) =>
+    award(`bond_${id}`, "bronze", "character", `${label}との絆`, `${label}の好感度を♥5（MAX）にする。`, { charId: id, icon: AWARD_FRAMES.bond }));
+}
 
 export const AWARDS = Object.freeze([
   // ゲーム系 — 進行・腕前・収集
@@ -37,9 +59,9 @@ export const AWARDS = Object.freeze([
   award("first_lover", "bronze", "game", "ふたりになった日", "告白が実り、初めて誰かと恋人になる。"),
   award("first_shift", "bronze", "game", "おつかれさま、店長代理", "tonari・mukai・ドバイのカフェのどこかで、本編の店番を1回最後まで終えて精算する。",
     { locked: "本編の店番を1回最後まで終えて精算する。" }),
-  award("axe_pro", "gold", "game", "十投の腕前", "本編の斧投げで、上級の10投を A ランク以上で終える。"),
-  award("camel_podium", "silver", "game", "砂上の表彰台", "本編のラクダレースで、段の対象になる大会を3位以内で完走する。",
-    { locked: "本編のラクダレースの大会で3位以内に入る。" }),
+  // 斧とラクダは「段のクリア」（上級A・3位以内）では甘いので、いちばん上の成績にする（2026-12-03 オーナー「ラクダレース3位とか甘すぎるのもあってその辺は1位とかに」）
+  award("axe_ace", "gold", "game", "十投の腕前", "本編の斧投げで、上級の10投を S ランクで終える。"),
+  award("camel_win", "gold", "game", "砂上の一番乗り", "本編のラクダレースの上級大会で1位になる。"),
   award("minto_cheki", "bronze", "game", "余白にサイン", "PEPPERMINT でみんとに頼める通常のソロチェキを1種類受け取る。",
     { locked: "みんとに頼める通常のソロチェキを1種類受け取る。" }),
   award("platinum", "platinum", "game", "煙の殿堂", "ほかのアワード22個をすべて獲得する。別のセーブ・別の周回で集めてもよい。"),
@@ -56,10 +78,14 @@ export const AWARDS = Object.freeze([
   award("holiday_short", "silver", "unique", "休日が足りない", "一つのセーブで、斧投げ・DJ・ラクダレース・サンドボードの初級をすべてクリアする。",
     { locked: "一つのセーブで、4つの遊びの初級をすべてクリアする。" }),
   award("one_flavor", "silver", "unique", "この味ひと筋", "好きなフレーバー1系統の熟練度を★5にする。"),
+  // 人ごと — ♥5（19人）。並びは core/state.js の AFFINITY_CHARACTERS
+  ...characterAwards(),
 ]);
 
 export const PLATINUM_AWARD = "platinum";
+
 export const AWARD_BY_ID = Object.freeze(Object.fromEntries(AWARDS.map(a => [a.id, a])));
-export const awardIcon = id => `img/ui/awards/${id}.webp`;
-/** プラチナの対象（プラチナ以外の全部）。 */
-export const PLATINUM_TARGETS = Object.freeze(AWARDS.filter(a => a.id !== PLATINUM_AWARD).map(a => a.id));
+/** アワードの絵（人ごとのアワードは枠の絵。顔は core/award-art.js が重ねる）。 */
+export const awardIcon = id => AWARD_BY_ID[id]?.icon || `img/ui/awards/${id}.webp`;
+/** プラチナの対象（プラチナと人ごとのアワードを除く22個）。 */
+export const PLATINUM_TARGETS = Object.freeze(AWARDS.filter(a => a.id !== PLATINUM_AWARD && a.kind !== "character").map(a => a.id));

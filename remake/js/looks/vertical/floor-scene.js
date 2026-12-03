@@ -685,7 +685,7 @@ export class FloorScene {
     return `<img src="${this.art(`guest-${key}${happy ? "-happy" : ""}`)}" alt="">`;
   }
 
-  /** 卓の札の上に出る用件: [記号, 言葉, 札の色, 見出しを出すか]。見出しを出すのは、押すと進む用件と「おかわり中」だけ（本編と同じ）。 */
+  /** 卓の札の上に出る用件: [記号, 言葉, 札の色, 目立たせるか]。押すと進む用件と「おかわり中」を強調する。 */
   wantFor(table) {
     const s = this.s, feverOn = table.fever && s.feverLeft > 0;
     switch (table.phase) {
@@ -731,7 +731,7 @@ export class FloorScene {
     if (k.want !== wantKey) {
       k.want = wantKey;
       spot.want.innerHTML = !wantKey ? "" : table.phase === "order" ? this.wishChip(guest.order, { refill: table.refill })
-        : `<span class="fl-need" data-tone="${want[2]}">${icon(want[0])}<b>${want[1]}</b></span>`;
+        : `<span class="fl-need" data-tone="${want[2]}" data-quiet="${!want[3]}">${icon(want[0])}<b>${want[1]}</b></span>`;
     }
     // 右の上の行: 注文待ちは残り秒、仕込み中は器の印と残り秒（順番待ちは時計の印だけ）、提供後は満足の顔（言葉は出さない。顔の印で分かる）。
     // 頼み・会計を待たせている残り秒は、カードの右下の角の赤い札
@@ -1421,13 +1421,19 @@ export class FloorScene {
         <i class="fl-pages"><i class="on"></i><i></i></i>
       </section>`;
     }
-    const counts = [["add", "いい調整", result.counts.tend, "回"], ["talk", "いいケア", result.counts.care, "回"], ["glass", "追加ドリンク", result.counts.drink, "杯"],
-      ["top", "おかわり", result.counts.extend, "人"], ["lamp", "フィーバー", result.fevers, "回"], ...(result.streak >= 2 ? [["star", "ぴったり", result.streak, "連続"]] : [])];
+    const counts = [
+      ["add", "いい調整", result.counts.tend, "回"],
+      ["talk", "いいケア", result.counts.care, "回"],
+      ["glass", "追加ドリンク", result.counts.drink, "杯"],
+      ["top", "おかわり", result.counts.extend, "人"],
+      ["lamp", "フィーバー", result.fevers, "回"],
+      ["star", "ぴったり連続", result.streak, "回"],
+    ];
     return `<section class="fl-result page2" data-rank="${result.rank}" role="dialog" aria-label="本日の精算">${head}
       <h3 class="fl-sub">好評だったミックス</h3>
       <ul class="fl-tops">${result.mixes.length ? result.mixes.map((m, i) => `<li><i>${i + 1}</i>${attrHtml(this.art, m.id)}<span class="fl-opt-text"><b>${esc(mixName(m.id))}</b>${mixIsSingle(m.id) ? "" : `<small>（${mixFlavorNames(m.id).join("・")}）</small>`}</span>
         <em aria-label="${floorStage(m.avg).label}・${m.n}台"><img src="${this.art(MOOD_ART[floorStage(m.avg).id])}" alt="">${m.n}台</em></li>`).join("") : `<li class="none">提供できた一台がありませんでした</li>`}</ul>
-      <p class="fl-counts">${counts.map(([name, label, value, unit]) => `<span aria-label="${label} ${value}${unit}">${icon(name)}<b>${value}</b></span>`).join("")}</p>
+      <dl class="fl-counts" aria-label="営業の記録">${counts.map(([name, label, value, unit]) => `<div><dt>${label}</dt><dd>${icon(name)}<b>${value}<small>${unit}</small></b></dd></div>`).join("")}</dl>
       <div class="coach fl-boss">${this.view.boss ? `<img src="${this.face(this.view.boss)}" alt="${esc(this.venue.boss.name)}">` : ""}<span class="say"><span class="say-text">${esc(result.comment)}</span></span></div>
       <p class="fl-pay"><span>基本給 <b>${yen(pay.base)}</b></span><span>歩合${result.commissionBonus ? `（${floorVenueCommissionPercent(this.venue, result.commissionBonus)}%）` : ""} <b>${yen(pay.commission)}</b></span><strong>支給額 <b>${yen(pay.total)}</b></strong></p>
       <i class="fl-pages"><i></i><i class="on"></i></i>
