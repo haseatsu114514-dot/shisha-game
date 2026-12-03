@@ -26,6 +26,10 @@
       "lines": [{ "speaker": "hajime", "face": "serious", "text": "少しばらついた。押す指に、力が入っていた" }]
     },
     {
+      "dialogue_id": "craft_inner_vent_watch",
+      "lines": [{ "speaker": "hajime", "face": "normal", "text": "蓋を開ければ熱が逃げる。どこまで熱を残そうか" }]
+    },
+    {
       "dialogue_id": "craft_inner_heat_watch",
       "lines": [{ "speaker": "hajime", "face": "normal", "text": "黒いところが消えるまで。角まで赤くなるのを待とう" }]
     },

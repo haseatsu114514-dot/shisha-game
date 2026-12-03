@@ -13,7 +13,11 @@ await suite('craft-phone-detail-links', async check => {
       const core = await import('./js/core/state.js'); core.newGame();
       window.S = await import('./js/craft/session.js');
       const { CRAFT_STEPS } = await import('./js/craft/practice.js');
-      const bench = S.openBench(S.newSession('tournament'), { steps: CRAFT_STEPS });
+      // 本編は共通作業台へ移行済み。吸い出し動画が残るリニューアル版の試遊で、リンクの押しやすさを検査する。
+      const session = S.newSession('tournament');
+      session.preview = true;
+      session.craftVersion = 'renewal';
+      const bench = S.openBench(session, { steps: CRAFT_STEPS });
       while (!bench.root.isConnected) await new Promise(requestAnimationFrame);
       await bench.ready;
       S.stepPanel('pack', '詰め方', '詰め方');

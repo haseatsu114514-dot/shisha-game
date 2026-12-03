@@ -457,7 +457,7 @@ export function preparationGauge(cs) {
 }
 
 /** 工程の見出しを切り替え、パネルを空にして返す */
-export function stepPanel(id, titleText, hintText = "", { brief = STEP_BRIEFS[id] || hintText, lessonStep = id } = {}) {
+export function stepPanel(id, titleText, hintText = "", { brief = STEP_BRIEFS[id] || hintText, presentationStep = id, lessonStep = presentationStep } = {}) {
   const b = bench;
   if (b.rankLive) setBenchRankProgress(b.cs, null);
   clearComments();
@@ -483,7 +483,7 @@ export function stepPanel(id, titleText, hintText = "", { brief = STEP_BRIEFS[id
   // 短い操作案内は、隠れている見出しではなく既存のスミさんの欄へ。
   // 蒸らし弾幕中は従来どおり無言とし、説明は「?」で読み返せる。
   const coaching = lesson && lessonStep !== "steam" ? `スミ「${lesson.brief}」` : hintText;
-  b.audience?.setStep(coaching, id);
+  b.audience?.setStep(coaching, presentationStep);
   // 吸い出しの情報欄へ移した葉を、工程を消す前に作業風景へ戻す。
   b.worker.footer.append(b.leaf.root);
   b.panel.replaceChildren();
@@ -496,9 +496,9 @@ export function stepPanel(id, titleText, hintText = "", { brief = STEP_BRIEFS[id
     gauge.updateBands();
     b.panel.before(gauge.root);
   } else b.preheat?.root.remove();
-  b.worker.setStep(id);
+  b.worker.setStep(presentationStep);
   renderFatigue();
-  b.worker.caption.textContent = WORKER_STEPS[id] || titleText;
+  b.worker.caption.textContent = WORKER_STEPS[presentationStep] || titleText;
   b.thermal.setStep(id);
   b.leaf.root.hidden = !["pull", "care"].includes(id);
   b.leaf.render(b.cs.leaf);
