@@ -625,7 +625,8 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
     const ZAP_EVERY = 1 / 15;
     const ZAP_SLOTS = 7;
     let zapAt = 0, zapClock = 0.35, zapBurstT = 0, zapBurstShown = false;
-    const jumpButton = holdButton("ジャンプ／着地", "dr-jump", "desert-jump", act, () => {}, "jump");
+    const jumpButton = holdButton("ジャンプ", "dr-jump", "desert-jump", act, () => {}, "jump");
+    const jumpLabel = jumpButton.querySelector("span");
     const boostButton = holdButton("BOOST", "dr-boost", "desert-boost", doBoost, () => {}, "boost");
     // ブーストの放電（2026-11-11 オーナー「ブーストは溜まるとどんどん放電みたいな演出つけたい」）: ボタンの縁から稲妻
     const buttonZap = makeZap("dr-zap dr-zap-button", "0 0 208 208");
@@ -1112,11 +1113,14 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
     // ---- HUD ---------------------------------------------------------------------------
     /**
      * 着地のボタンの合図（大ジャンプの空中だけ）。state: wait（まだ）→ soon（良い）→ now（完璧）、押した後は set。
-     * ring: 輪の大きさ 1→0（0 でボタンに重なる＝残り JUMP.landingWindow 秒）。ホップ・跳ね返りでは出さない（着地の採点が無い）。
+     * ring: 輪の大きさ 1→0（0 でボタンに重なる＝残り JUMP.landingWindow 秒）。ホップは自動着地の札だけを出す。
      */
     const noLandingCue = { state: "", ring: 1, tag: "" };
+    const hopLandingCue = { state: "hop", ring: 1, tag: "自動着地" };
     function landingCue(g) {
-      if (!(g.air > 0) || g.airKind !== "big" || g.fallT > 0) return noLandingCue;
+      if (!(g.air > 0) || g.fallT > 0) return noLandingCue;
+      if (g.airKind === "hop") return hopLandingCue;
+      if (g.airKind !== "big") return noLandingCue;
       const ring = Math.max(0, Math.min(1, (g.air - JUMP.landingWindow) / Math.max(0.01, g.airTotal - JUMP.landingWindow)));
       if (g.landingPress !== null && g.landingPress <= JUMP.goodWindow) return { state: "set", ring: 0, tag: "構えた！" };
       if (g.air <= JUMP.landingWindow) return { state: "now", ring: 0, tag: "今！" };
@@ -1224,11 +1228,13 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       const direction = returnGuide(running ? game : null);
       returnCue.hidden = !direction;
       if (direction) setText(returnCue, direction === "right" ? "→ 右へ戻ろう" : "← 左へ戻ろう");
-      const airborne = game?.air > 0;
-      actionCue.hidden = !running || mode !== "practice" || game.fallT > 0 || (airborne && game.airKind === "bounce");
+      const airKind = game?.air > 0 ? game.airKind : null;
+      const bigJump = airKind === "big";
+      const hop = airKind === "hop";
+      actionCue.hidden = !running || mode !== "practice" || game.fallT > 0 || airKind === "bounce";
       if (!actionCue.hidden) {
-        setText(actionKey, airborne ? "LAND" : "ジャンプ");
-        setText(actionRole, airborne ? "着地" : "跳ぶ");
+        setText(actionKey, bigJump ? "LAND" : hop ? "小ジャンプ" : "ジャンプ");
+        setText(actionRole, bigJump ? "着地" : hop ? "自動着地" : "跳ぶ");
       }
 
       if (!hudNodes || !game) return;
@@ -1267,10 +1273,9 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       const charge = boosting ? 0 : Math.max(0, Math.min(1, game.gauge));
       setData(root, "charge", charge >= 0.999 ? "max" : charge >= 0.5 ? "mid" : charge > 0 ? "low" : "");
       updateZaps(charge, hudNodes.gaugeZap);
-      const canBrace = game.air > 0 && game.airKind !== "bounce";
-      setData(jumpButton, "air", canBrace ? "true" : "");
-      const aria = canBrace ? "着地" : "ジャンプ";
-      if (jumpButton.getAttribute("aria-label") !== aria) jumpButton.setAttribute("aria-label", aria);
+      setData(jumpButton, "air", bigJump ? "true" : "");
+      setText(jumpLabel, bigJump ? "着地" : hop ? "小ジャンプ" : "ジャンプ");
+      setAttr(jumpButton, "aria-label", bigJump ? "着地" : hop ? "着地の構え（任意）" : "ジャンプ");
       const landing = landingCue(game);
       setData(jumpButton, "land", landing.state);
       const ring = landing.ring.toFixed(2); // 着地リングは 0.01 刻みで十分滑らか

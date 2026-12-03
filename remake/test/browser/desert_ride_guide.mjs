@@ -45,8 +45,8 @@ await suite("desert-ride-guide", async check => {
       assert(lines.every(line => line.length <= 36 && !/[。！!？?]/.test(line)), "every lesson is one short sentence");
       if (suffix === "pc") await page.keyboard.press("Space");
       else await page.locator(t("jump")).tap();
-      await page.waitForFunction(() => document.querySelector('[data-test="desert-action-cue"]').textContent.endsWith("着地"));
-      assert.equal(await cue.locator("kbd").innerText(), "LAND");
+      await page.waitForFunction(() => document.querySelector('[data-test="desert-action-cue"]').textContent.endsWith("自動着地"));
+      assert.equal(await cue.innerText(), "小ジャンプ\n自動着地", "a hop teaches automatic landing");
       await page.waitForFunction(() => window.__desertRide.game.air <= 0);
       await page.waitForFunction(() => document.querySelector('[data-test="desert-action-cue"]').textContent.endsWith("跳ぶ"));
       await page.keyboard.press("Escape");

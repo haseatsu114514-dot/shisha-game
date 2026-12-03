@@ -1,8 +1,8 @@
 /* 縦画面の試作: DESERT RIDE の縦の並べ方（frame/desert.html が読む）。
-   本編の画面（js/minigames/desert-ride.js を layout: "portrait" で呼ぶ）の部品をそのまま使い、置き場所と大きさだけ縦用に替える。色・絵・動きは css/desert-ride.css のまま。
+   本編の画面（js/minigames/desert-ride.js を layout: "portrait" で呼ぶ）の部品を使い、縦用に画面を組み替える。
    ステージは幅 640（スマホの幅 390px で 0.61 倍）。字は 22px 以上（実寸 13px）、押す所は 72px 以上（実寸 44px）。
    並べ方: 上＝滑走の絵（横長の絵を板の上いっぱいの高さに置き、左右を切る）。空の所に、やめる・道のり・時計・得点。
-           下＝操作の板。上の縁にブーストのゲージ、いちばん下の段に左から 左・右｜ブースト・ジャンプ（左の親指で曲がり、右の親指でブーストと跳ぶ）。速さはその上。
+           下＝砂景色からつながる操作の板。上からブーストのゲージ、速度計、左・右｜ブースト・ジャンプ（左の親指で曲がり、右の親指でブーストと跳ぶ）。
            ブーストはよく押すので、ジャンプの隣（下の段・親指を伸ばさずに届く所）に同じ大きさで置く（2026-11-27 オーナー「ブーストよく押すから使いやすい位置に」）。
    文字を減らす: SCORE・TIME・km/h の添え字、コースの名前の札は出さない（数字と形で分かる）。 */
 
@@ -10,9 +10,10 @@
 
 /* ───────── 滑走の絵 ───────── */
 #stage .dr-canvas, #stage .dr-fx { inset: 0 auto auto 50%; width: auto; height: calc(100% - var(--deck) + var(--lap)); aspect-ratio: 16 / 9; transform: translateX(-50%); }
-/* 絵の裾を操作の板へ溶かす */
-#stage .desert-ride::after { content: ""; position: absolute; left: 0; right: 0; bottom: calc(var(--deck) - var(--lap)); height: var(--lap); z-index: 1; pointer-events: none;
-  background: linear-gradient(180deg, rgba(28, 15, 8, 0), rgba(28, 15, 8, .55) 55%, #1c0f08); }
+/* 砂景色に重ねて色を深くし、絵の下端で操作の板の地色につなぐ。 */
+#stage .desert-ride::after { content: ""; position: absolute; inset: auto 0 0; height: calc(var(--deck) + 22px); z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(47, 28, 13, .2) 25px, rgba(42, 24, 13, .65) 65px,
+    #2c1a10 calc(var(--lap) + 22px), #170c06); }
 #stage .desert-ride:is([data-phase="menu"], [data-phase="practiced"], [data-phase="result"])::after { display: none; }
 
 /* ───────── HUD: 上（空の所）と、操作の板の上 ───────── */
@@ -31,8 +32,11 @@
 #stage .dr-clock::before { content: ""; width: 22px; height: 22px; box-sizing: border-box; border: 3px solid #ffe2a6; border-radius: 50%; background: linear-gradient(#ffe2a6, #ffe2a6) 50% 22% / 3px 7px no-repeat, linear-gradient(#ffe2a6, #ffe2a6) 68% 50% / 7px 3px no-repeat; }
 #stage .dr-time { font-size: 28px; }
 /* やめる（左上） */
-#stage .dr-hud-right .dr-quit { left: 14px; right: auto; top: 12px; bottom: auto; --q-hit: 88px; --q-font: 34px; color: #fff5e6; }
+#stage .dr-hud-right .dr-quit { left: 14px; right: auto; top: 12px; bottom: auto; --q-hit: 88px; color: #fff5e6; font-size: 0; }
 #stage .dr-hud-right .dr-quit::before { background: rgba(40, 22, 12, .62); border: 2px solid rgba(255, 226, 166, .8); }
+#stage .dr-hud-right .dr-quit::after { content: ""; position: absolute; inset: 0; margin: auto; width: 24px; height: 24px; pointer-events: none;
+  background: linear-gradient(45deg, transparent 45%, currentColor 45% 55%, transparent 55%),
+    linear-gradient(-45deg, transparent 45%, currentColor 45% 55%, transparent 55%); }
 /* 得点とコンボ（左・道のりの下） */
 #stage .dr-score { position: absolute; left: 24px; top: 112px; font-size: 64px; color: #fffaf0; -webkit-text-stroke: 2px #4a2408; paint-order: stroke fill; text-shadow: 0 4px 0 rgba(60, 24, 6, .55), 0 0 18px rgba(255, 200, 120, .35); }
 #stage .dr-combo { position: absolute; left: 26px; top: 180px; margin: 0; min-height: 0; padding: 3px 14px; border-radius: 999px; font-size: 24px; color: #fff5e6; background: rgba(150, 52, 12, .85); white-space: nowrap; }
@@ -51,14 +55,14 @@
 #stage .dr-cutin-words b { font-size: 60px; } #stage .dr-cutin-words span { font-size: 30px; }
 #stage .dr-cutin-band[data-grade="perfect"] .dr-cutin-words { color: #ffe27a; }
 
-/* 操作の板の上: ブーストのゲージ（板の上の縁いっぱい）と、速さ（左右の上） */
-#stage .dr-boost-meter { position: absolute; left: 24px; right: 24px; bottom: calc(var(--deck) - 58px); margin: 0; height: 40px; gap: 10px; z-index: 3; }
+/* ゲージは砂と板がなじむ帯に、速度計は板の地色に収める。 */
+#stage .dr-boost-meter { position: absolute; left: 24px; right: 24px; bottom: calc(var(--deck) - 68px); margin: 0; height: 40px; gap: 10px; z-index: 3; }
 #stage .dr-bolt { width: 34px; height: 40px; font-size: 34px; }
 #stage .dr-gauge { height: 30px; border-radius: 15px; border: 2px solid rgba(255, 226, 166, .7); background: rgba(20, 10, 4, .7); }
 #stage .dr-gauge i { border-radius: 13px; }
 #stage .dr-hud-right { box-shadow: none; }
-#stage .dr-speedo { position: absolute; left: 30px; bottom: 196px; width: 300px; height: 128px; grid-template-columns: 128px minmax(0, 1fr); column-gap: 12px; padding: 0; }
-#stage .dr-speedo-dial { width: 128px; height: 128px; }
+#stage .dr-speedo { --dial: 116px; position: absolute; left: 30px; bottom: 188px; width: 300px; height: var(--dial); grid-template-columns: var(--dial) minmax(0, 1fr); column-gap: 12px; padding: 0; }
+#stage .dr-speedo-dial { width: var(--dial); height: var(--dial); }
 #stage .dr-speedo-read { align-items: flex-start; }
 #stage .dr-kmh { font-size: 76px; color: #fff3d6; text-shadow: 0 4px 0 rgba(0, 0, 0, .45); }
 #stage .dr-speedo[data-fast="boost"] .dr-kmh { color: #ffb347; }
@@ -76,6 +80,10 @@
 #stage .dr-touch.dr-jump { right: 0; width: 162px; height: 162px; }
 /* 着地の札（重なったら押す → 今！ → 構えた！）: ジャンプのすぐ上 */
 #stage .dr-land-tag { bottom: calc(100% + 6px); left: auto; right: 0; translate: 0 0; padding: 5px 14px; font-size: 24px; z-index: 7; }
+#stage .dr-land-ring { transform: scale(calc(1 + var(--land, 1) * .1)); }
+#stage .dr-jump[data-land="now"].art-ready { animation: none; }
+#stage .dr-jump[data-land="now"] .dr-land-tag { left: 50%; right: auto; translate: -50% 0;
+  min-width: 100px; text-align: center; font-size: 32px; box-shadow: 0 0 16px #ffbe51; }
 
 /* 練習の説明（ヌールの吹き出し）: 得点の下。2行まで */
 #stage .dr-guide { left: 16px; right: 16px; top: 104px; width: auto; transform: none; align-items: flex-start; gap: 12px; padding: 10px 16px 12px; border-radius: 18px; z-index: 3; }
@@ -90,11 +98,6 @@
 #stage .dr-start-pop { top: 21%; font-size: 150px; }
 #stage .dr-versus { top: 46%; padding: 12px 40px 14px; white-space: nowrap; }
 #stage .dr-versus b { font-size: 54px; }
-
-/* 操作の板の地: 革の色の面に、金の細い縁 */
-#stage .dr-controls::before { content: ""; position: absolute; inset: calc(var(--lap) - 6px) 0 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(180deg, rgba(255, 210, 140, .16), rgba(255, 210, 140, 0) 10px), linear-gradient(180deg, #2c1a10, #170c06);
-  border-top: 2px solid rgba(233, 183, 106, .55); }
 
 /* ───────── 入口・練習のおわり: 上に題字、真ん中に滑る二人、下（親指の届く所）に板 ───────── */
 #stage .desert-ride:is([data-phase="menu"], [data-phase="practiced"]) .dr-panel {
