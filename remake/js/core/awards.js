@@ -10,7 +10,7 @@
 // - 試遊・確認用のページ（*-preview.html など）では記録しない。本編（index.html）だけが獲得できる。
 import { emit } from "./bus.js";
 import { parseCastSave } from "./legacy-cast-save.js";
-import { AWARDS, AWARD_BY_ID, AWARD_CHARACTERS, PLATINUM_AWARD, PLATINUM_TARGETS } from "./awards-data.js";
+import { AWARDS, AWARD_BY_ID, AWARD_CHARACTERS, AUTO_AWARDS } from "./awards-data.js";
 import { readGalleryProgress } from "./gallery-progress.js";
 import { MINTO_CHEKIS } from "./minto-cheki-data.js";
 import { tierRecord } from "./play-tiers.js";
@@ -37,6 +37,12 @@ const chapterCleared = (s, n) => on(flagsOf(s)[`_ch${n}_cleared`]) || [1, 2].inc
 const floorNights = (s, key) => Number(flagsOf(s)[key]?.nights) || 0;
 const tierAny = (s, game) => tierRecord(s, game).cleared.length > 0;
 const isLover = (s, id) => Array.isArray(s?.lovers) && s.lovers.includes(id);
+const loverCount = s => AWARD_HEROINES.filter(id => isLover(s, id)).length;
+// 第5章のフィナーレを読み終えた保存（章をクリアした時）。次の周回（第1章から）では立たない
+const endingReached = s => Number(s?.chapter) === 5 && chapterCleared(s, 5);
+// 一度でも恋人になったか（別れても loverSince・loveLevel は残る。core/lover-strain.js の endLoverRelation）
+const everLover = s => loverCount(s) > 0 || Object.keys(object(s?.loverSince) ? s.loverSince : {}).length > 0
+  || Object.keys(object(s?.loveLevel) ? s.loveLevel : {}).length > 0;
 // 恋人は♥5扱い（core/stats.js の affinityLevel）
 const heartAtLeast = (s, id, points) => isLover(s, id) || (Number(s?.affinity?.[id]) || 0) >= points;
 const heartLevel3 = (s, id) => heartAtLeast(s, id, HEART3_POINTS);
@@ -68,6 +74,14 @@ export const AWARD_CHECKS = Object.freeze({
   camel_win: s => [flagsOf(s)._camel_cups?.expert, flagsOf(s)._ch4_camel?.cups?.expert].some(cup => Number(cup?.best?.rank) === 1),
   minto_cheki: s => Array.isArray(s?.keepsakes) && s.keepsakes.some(id => SOLO_CHEKIS.has(id)),
   two_timer: s => on(flagsOf(s)._petit_seen_date_call),
+  // 同時に何人と恋人か（攻略対象の8人のうち、いま恋人の人数）
+  lovers_2: s => loverCount(s) >= 2,
+  lovers_3: s => loverCount(s) >= 3,
+  lovers_8: s => loverCount(s) >= AWARD_HEROINES.length,
+  // 恋人の人数で迎えるエンディング
+  solo_clear: s => endingReached(s) && !everLover(s),
+  womanizer_clear: s => endingReached(s) && loverCount(s) >= 3,
+  harem_clear: s => endingReached(s) && loverCount(s) >= AWARD_HEROINES.length,
   wide_circle: s => AWARD_HEROINES.filter(id => heartLevel3(s, id)).length >= 3,
   three_shops: s => FLOOR_FLAGS.every(key => floorNights(s, key) > 0),
   purikura_book: (s, progress) => ["solo", "pair", "guest"].every(mode => purikuraModes(s, progress).has(mode)),
@@ -110,28 +124,40 @@ export function awardsMetBy(value, progress = null) {
 
 const validAt = at => at === null || typeof at === "string" && Number.isFinite(Date.parse(at));
 
-/** 保存済みの記録をそろえる（知らないID・壊れた日時は落とす）。 */
+/**
+ * 保存済みの記録をそろえる（知らないID・壊れた日時は落とす）。
+ * claimed は報酬を受け取ったアワード（ID → 受け取った日時）。受け取りは全セーブで1回だけ（core/award-rewards.js）。
+ */
 export function normalizeAwards(value) {
-  const earned = {};
+  const earned = {}, claimed = {};
   if (object(value?.earned)) {
     for (const [id, rec] of Object.entries(value.earned)) {
       if (!Object.hasOwn(AWARD_BY_ID, id)) continue;
       earned[id] = { at: object(rec) && validAt(rec.at) ? rec.at : null };
     }
   }
-  return { version: AWARDS_VERSION, earned };
+  if (object(value?.claimed)) {
+    for (const [id, at] of Object.entries(value.claimed)) {
+      if (Object.hasOwn(earned, id) && typeof at === "string" && Number.isFinite(Date.parse(at))) claimed[id] = at;
+    }
+  }
+  return { version: AWARDS_VERSION, earned, claimed };
 }
 
 /** 2つの記録を合わせる（セーブの引っ越し）。同じIDは、分かっている日時の早い方。 */
 export function mergeAwards(a, b) {
   const earned = { ...normalizeAwards(a).earned };
-  for (const [id, rec] of Object.entries(normalizeAwards(b).earned)) {
+  const other = normalizeAwards(b);
+  for (const [id, rec] of Object.entries(other.earned)) {
     const old = earned[id];
     if (!old) { earned[id] = rec; continue; }
     const times = [old.at, rec.at].filter(Boolean).sort((x, y) => Date.parse(x) - Date.parse(y));
     earned[id] = { at: times[0] || null };
   }
-  return { version: AWARDS_VERSION, earned };
+  // 受け取りは、どちらかで受け取っていれば受け取り済み（二重に受け取れないように）
+  const claimed = { ...normalizeAwards(a).claimed };
+  for (const [id, at] of Object.entries(other.claimed)) if (!claimed[id] || Date.parse(at) < Date.parse(claimed[id])) claimed[id] = at;
+  return { version: AWARDS_VERSION, earned, claimed };
 }
 
 // 保存できない端末（プライベートウィンドウ等）でも、開いている間は二度知らせない控え。
@@ -179,12 +205,33 @@ export function grantAwards(ids, { notify = true, past = false } = {}) {
     ledger.earned[id] = { at: past ? null : now() };
     added.push(id);
   };
-  for (const id of ids) if (id !== PLATINUM_AWARD) add(id);
-  if (PLATINUM_TARGETS.every(id => ledger.earned[id])) add(PLATINUM_AWARD);
+  const auto = new Set(AUTO_AWARDS.map(rule => rule.id));
+  for (const id of ids) if (!auto.has(id)) add(id);
+  addAutoAwards(ledger, add);
   if (!added.length) return [];
   writeLedger(ledger);
   if (notify) for (const id of added) emit("award-earned", { id, award: AWARD_BY_ID[id], at: ledger.earned[id].at });
   return added;
+}
+
+/** 対象がそろったプラチナ（AUTO_AWARDS）を、並びの順に足す。煙のすべては他のプラチナの後。 */
+function addAutoAwards(ledger, add) {
+  for (const rule of AUTO_AWARDS) if (!ledger.earned[rule.id] && rule.requires.every(id => ledger.earned[id])) add(rule.id);
+}
+
+/** 報酬を受け取ったか。 */
+export const awardClaimed = (id, ledger = readAwards()) => Object.hasOwn(ledger.claimed, id);
+/** 報酬を受け取った印を付ける（獲得していないアワードには付けない）。戻り値は付けたか。 */
+export function markAwardClaimed(id) {
+  const ledger = readAwards();
+  if (!ledger.earned[id] || ledger.claimed[id]) return false;
+  ledger.claimed[id] = now();
+  writeLedger(ledger); // 書けない端末でも開いている間は覚えておく（memory）
+  return true;
+}
+/** まだ受け取っていない報酬の数（獲得済みで、報酬のあるアワード）。 */
+export function unclaimedAwardCount(ledger = readAwards()) {
+  return AWARDS.filter(a => ledger.earned[a.id] && !ledger.claimed[a.id] && Object.keys(a.reward || {}).length).length;
 }
 
 /** その場で確定した1つを授与する（SSS・大会の1位の発表など）。 */
@@ -203,7 +250,7 @@ export function ensureAwardsLedger(seeds = () => []) {
   for (const value of saves) for (const id of awardsMetBy(value, progress)) ids.add(id);
   const ledger = normalizeAwards(null);
   for (const id of ids) ledger.earned[id] = { at: null };
-  if (PLATINUM_TARGETS.every(id => ledger.earned[id])) ledger.earned[PLATINUM_AWARD] = { at: null };
+  addAutoAwards(ledger, id => { ledger.earned[id] ||= { at: null }; });
   writeLedger(ledger);
   return true;
 }
@@ -221,7 +268,7 @@ export function scanAwards(value, { notify = false, seeds } = {}) {
 
 /** ギャラリー用の一覧（一覧の順・獲得の有無と日時つき）。 */
 export function awardEntries(ledger = readAwards()) {
-  return AWARDS.map(a => ({ ...a, earned: !!ledger.earned[a.id], at: ledger.earned[a.id]?.at ?? null }));
+  return AWARDS.map(a => ({ ...a, earned: !!ledger.earned[a.id], at: ledger.earned[a.id]?.at ?? null, claimed: Object.hasOwn(ledger.claimed, a.id) }));
 }
 
 /** 獲得数と、等級ごと・種類ごと（game / unique / character）の数。 */

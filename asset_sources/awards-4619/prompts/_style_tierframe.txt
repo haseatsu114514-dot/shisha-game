@@ -1,0 +1,5 @@
+A single ornate SQUARE frame (border only) for a game achievement icon, perfectly centered and symmetrical, filling the whole image, on a fully transparent background.
+The inner square opening (about 80% of the image width, centered, with slightly rounded corners) must be completely EMPTY and fully transparent: nothing drawn inside, no background, no glass. The icon artwork will be placed behind it later.
+The border band is about 9% of the image width: a luxurious metal bezel with a fine inner bead line and an outer raised rim, ornate filigree flourishes on the four corners, and a small ornament at the top center and the bottom center.
+Rendering: polished anime-game UI illustration, glossy metal with crisp specular highlights, cel shading with 2-3 shade steps, clean and readable at 64 pixels, no blur.
+Absolutely no text, letters, numbers or logos. No people.

@@ -2,7 +2,8 @@
 """#4619 原画（originals/<名前>_01.png）からゲーム用の絵を作る。
 - アワードの絵: 256×256 の webp（remake/img/ui/awards/<id>.webp）。ギャラリーで最大 約128px・知らせで 約56px に出す（2倍まで）
 - 等級の杯: 透明部分を詰めて正方形に置き直し、128×128 の webp（remake/img/ui/awards/cup-<等級>.webp）
-- 人ごとのアワードの枠: 256×256 の透明 webp（remake/img/ui/awards/frame-<bond|lover>.webp）
+- 人ごとのアワードの枠: 256×256 の透明 webp（remake/img/ui/awards/frame-bond.webp）
+- 等級の外枠: 256×256 の透明 webp（remake/img/ui/awards/tierframe-<等級>.webp）
 """
 from pathlib import Path
 from PIL import Image
@@ -19,7 +20,10 @@ for src in sorted((ROOT / "originals").glob("*_01.png")):
         continue
     name = RENAMED.get(name, name)
     im = Image.open(src)
-    if name.startswith("frame_"):
+    if name.startswith("tierframe_"):
+        # 等級の色の豪華な外枠（AWD08。真ん中は透明。どのアワードの絵にも重ねる）。2案のうち 01 を採用
+        im.convert("RGBA").resize((256, 256), Image.LANCZOS).save(OUT / f"tierframe-{name[10:]}.webp", "WEBP", quality=88, method=6)
+    elif name.startswith("frame_"):
         # 人ごとのアワードの枠（真ん中は透明。顔アイコンを後ろに重ねる）。2案のうち 01 を採用
         im.convert("RGBA").resize((256, 256), Image.LANCZOS).save(OUT / f"frame-{name[6:]}.webp", "WEBP", quality=88, method=6)
     elif name.startswith("cup_"):

@@ -23,6 +23,7 @@ import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from 
 import { triedLater, comboName } from "./cafe-ideas.js";
 import { tierFx, STATUS_PEOPLE, giftNote, recipeDetails } from "./status.js";
 import { fullscreenButton } from "../scenes/save-transfer.js";
+import { unclaimedAwardCount } from "../core/awards.js";
 
 export const MENU_TABS = Object.freeze([
   { id: "status", icon: "👤", label: "ステータス" },
@@ -86,6 +87,7 @@ async function runAction(action, { canSave, current, leave, saveRule }) {
     if (await loadWithRecovery({ inGame: true })) { leave(); requestResumeOnBoot(); location.reload(); }
   }
   if (action === "config") await (await import("../scenes/title.js")).openConfig();
+  if (action === "awards") await (await import("../scenes/gallery.js")).openAwards();
   if (action === "day2-guide") await (await import("../scenes/day2-guide.js")).openDay2Guide();
   if (action === "reel") await (await import("./reel.js")).openNote();
   if (action === "rules") await (await import("../scenes/rule-sheet.js")).openRuleSheet();
@@ -482,11 +484,19 @@ const SYSTEM = [
   { id: "save", label: "セーブ", primary: true },
   { id: "load", label: "ロード" },
   { id: "config", label: "設定" },
+  // アワード（#4619）: 一覧と報酬の受け取り（scenes/gallery.js の openAwards）。受け取っていない報酬があれば数を出す
+  { id: "awards", label: "アワード" },
   { id: "reel", label: "スロットノート", visible: () => state.reel?.installed },
   { id: "rules", label: "大会の規則" },
   { id: "title", label: "タイトルへ戻る" },
   { id: "day2-guide", label: "DAY2の案内", visible: () => state.chapter === 1 && state.phase === "daily" && state.day >= 2 },
 ];
+
+/** アワードの札の言葉。受け取っていない報酬があれば「アワード（受け取り 3）」。 */
+function awardsLabel() {
+  const n = unclaimedAwardCount();
+  return n ? `アワード（受け取り ${n}）` : "アワード";
+}
 
 /** 全画面ボタンはタイトルの部品（.btn.xfer-btn）なので、MENUのほかの操作と同じ札の見た目にそろえる（#3555）。 */
 function systemFullscreenButton() {
@@ -500,7 +510,7 @@ function systemTab(choose, saveOk, saveRule) {
   return [
     ...tabHeading("システム", ["行動のたびに自動でセーブされている。", saveRule, "タイトルへ戻ると、行動前のオートセーブから再開する。"], "system"),
     el("div.dm-system", SYSTEM.filter((s) => !s.visible || s.visible()).map((s) => el(`button.dm-btn.dm-sys${s.primary ? ".primary" : ""}`, {
-      type: "button", text: s.label, dataset: { test: `menu-${s.id}` },
+      type: "button", text: s.id === "awards" ? awardsLabel() : s.label, dataset: { test: `menu-${s.id}` },
       disabled: s.id === "save" && !saveOk,
       onclick: () => choose(s.id),
     })).concat(systemFullscreenButton())),

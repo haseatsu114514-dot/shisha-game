@@ -1,0 +1,66 @@
+// アワードの報酬（#4619・2026-12-03 オーナー「アワード解放の報酬もそれぞれ書いとこう　盤の火とか経験値とかお金とかフレーバーとか」
+// 「アワードメニューから受け取る感じで」）。中身は core/awards-data.js の reward。
+// - 受け取りは全セーブで1回だけ（アワードの記録 suien_remake_awards_v1 の claimed）。いま遊んでいるセーブに入れて、その場で保存する。
+// - 受け取る場所: ゲーム中の MENU → システム →「アワード」（scenes/gallery.js の openAwards）。タイトルのギャラリーは見るだけ。
+// - フレーバーはその章で売っている物だけ（data/flavors.json の chapter_min より前の章では、その章まで待つ）。
+import { state, save } from "./state.js";
+import { DB } from "./data.js";
+import { addMoney } from "./stats.js";
+import { gainExp, giveRewardFire } from "./growth.js";
+import { growthEnabled } from "./growth-mode.js";
+import { AWARD_BY_ID } from "./awards-data.js";
+import { readAwards, markAwardClaimed } from "./awards.js";
+
+const FIRE = Object.freeze({ any: "白火", body: "才能の火", sense: "感覚の火", wisdom: "理論の火" });
+/** フレーバー1箱のグラム（daily/shop.js の FLAVOR_BOX_GRAMS と同じ。店の部品を読み込まずに済むよう写す。test/awards.mjs が照合する） */
+export const REWARD_BOX_GRAMS = 50;
+/** 在庫に足す（daily/shop.js の addFlavorStock と同じ決まり: 在庫のグラムを増やし、持ったことのある味に加える） */
+function addStock(s, id, grams) {
+  s.flavorStock = s.flavorStock || {};
+  s.flavorStock[id] = Math.max(0, (s.flavorStock[id] || 0) + grams);
+  if (grams > 0 && Array.isArray(s.flavors) && !s.flavors.includes(id)) s.flavors.push(id);
+}
+const flavorName = id => DB.flavorById?.[id]?.short_name || DB.flavorById?.[id]?.name || id;
+const flavorChapter = id => Number(DB.flavorById?.[id]?.chapter_min) || 1;
+
+/** 報酬の中身を、画面に出す短い言葉の並びにする（例: ["白火2", "経験値150", "10,000円", "カルダモン2箱"]）。 */
+export function rewardParts(reward = {}) {
+  const parts = [];
+  for (const key of ["any", "body", "sense", "wisdom"]) if (reward[key] > 0) parts.push(`${FIRE[key]}${reward[key]}`);
+  if (reward.exp > 0) parts.push(`経験値${reward.exp}`);
+  if (reward.money > 0) parts.push(`${reward.money.toLocaleString("ja-JP")}円`);
+  for (const [id, boxes] of Object.entries(reward.flavors || {})) if (boxes > 0) parts.push(`${flavorName(id)}${boxes}箱`);
+  return parts;
+}
+export const rewardText = reward => rewardParts(reward).join("・");
+export const hasReward = reward => rewardParts(reward).length > 0;
+
+/** 受け取れるか。{ ok, reason }。reason は受け取れない時に札へ出す言葉。 */
+export function claimStatus(id, ledger = readAwards()) {
+  const award = AWARD_BY_ID[id];
+  if (!award || !hasReward(award.reward)) return { ok: false, reason: "報酬なし" };
+  if (!ledger.earned[id]) return { ok: false, reason: "未獲得" };
+  if (Object.hasOwn(ledger.claimed, id)) return { ok: false, reason: "受け取り済み" };
+  if (!state) return { ok: false, reason: "ゲーム中の MENU で受け取れる" };
+  const fire = ["any", "body", "sense", "wisdom", "exp"].some(key => award.reward[key] > 0);
+  if (fire && !growthEnabled()) return { ok: false, reason: "心得の盤が開いてから" };
+  const late = Object.keys(award.reward.flavors || {}).map(flavorChapter).find(n => n > (Number(state.chapter) || 1));
+  if (late) return { ok: false, reason: `第${late}章から受け取れる` };
+  return { ok: true, reason: "" };
+}
+
+/** 報酬を受け取る。いま遊んでいるセーブに入れて保存し、受け取った中身の言葉を返す（受け取れなければ null）。 */
+export async function claimAward(id) {
+  const award = AWARD_BY_ID[id];
+  if (!claimStatus(id).ok) return null;
+  const reward = award.reward;
+  const label = `アワード「${award.name}」`;
+  const fire = Object.fromEntries(["any", "body", "sense", "wisdom"].filter(key => reward[key] > 0).map(key => [key, reward[key]]));
+  if (Object.keys(fire).length) giveRewardFire(fire, label);
+  if (reward.exp > 0) gainExp(reward.exp, { key: "award", tag: "アワード", chapterScaled: true });
+  if (reward.money > 0) addMoney(reward.money);
+  for (const [flavor, boxes] of Object.entries(reward.flavors || {})) if (boxes > 0) addStock(state, flavor, boxes * REWARD_BOX_GRAMS);
+  markAwardClaimed(id);
+  save();
+  return rewardText(reward);
+}
