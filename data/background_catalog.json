@@ -509,24 +509,28 @@
    "time": "day",
    "weather": "",
    "size": [
-    1280,
-    720
+    1672,
+    941
    ],
-   "luma": 161,
-   "blob": "7d43b0640a64f7d41cdc7f8e46e1c6d981dcd51a",
-   "accepted": "2026-11-06 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
+   "luma": 132,
+   "blob": "9174b21122ec9c1e35bbf602495b41c6038d74ef",
+   "accepted": "2026-12-03 市街地マップの生成原寸。拡大なし。",
+   "prompt": "tools/bg_prompts.txt の「市街地マップの描き直し（2026-12-03）」",
+   "note": "夕景版と同じクリーク・斜張橋・遠景の塔を昼の光にした版。"
   },
   "bg_dubai_map_dusk.webp": {
    "place": "dubai_map",
    "time": "dusk",
    "weather": "",
    "size": [
-    1280,
-    720
+    1672,
+    941
    ],
-   "luma": 101,
-   "blob": "0f4cf2889f655db641e405e6bb2c608918f9c134",
-   "accepted": "2026-11-06 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
+   "luma": 113,
+   "blob": "f52577a9716e8c89b5b768c1168405ef28e7d73f",
+   "accepted": "2026-12-03 市街地マップの生成原寸。拡大なし。",
+   "prompt": "tools/bg_prompts.txt の「市街地マップの描き直し（2026-12-03）」",
+   "note": "既存の夕景を構図の基準に、植栽を整理して遠景に段状の塔を加えた版。"
   },
   "bg_dubai_sheikh_residence.png": {
    "place": "dubai_sheikh_residence",
@@ -854,24 +858,28 @@
    "time": "day",
    "weather": "",
    "size": [
-    1280,
-    720
+    1671,
+    941
    ],
-   "luma": 136,
-   "blob": "9ad95b3d28556d076288c557f6c35bb823e3eb41",
-   "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
+   "luma": 145,
+   "blob": "4ef2f99561f322eb27cb32838cf6b3a3c472d1b0",
+   "accepted": "2026-12-03 市街地マップの生成原寸。拡大なし。",
+   "prompt": "tools/bg_prompts.txt の「市街地マップの描き直し（2026-12-03）」",
+   "note": "観音堂と公園の緑を残し、家のピンの位置に賃貸マンションを描いた昼版。"
   },
   "bg_osu_map_night.png": {
    "place": "osu_map",
    "time": "night",
    "weather": "",
    "size": [
-    1280,
-    720
+    1670,
+    941
    ],
-   "luma": 97,
-   "blob": "05df2729f7003a00b58bfa567159deb070ad4663",
-   "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
+   "luma": 107,
+   "blob": "c66443a2f2660f9b96f51a0bda5654dd350d89ac",
+   "accepted": "2026-12-03 市街地マップの生成原寸。拡大なし。",
+   "prompt": "tools/bg_prompts.txt の「市街地マップの描き直し（2026-12-03）」",
+   "note": "昼版と同じ街区・建物を夜の照明にした版。"
   },
   "bg_ramen_counter_night.png": {
    "place": "ramen_counter",
@@ -1153,9 +1161,11 @@
     1672,
     941
    ],
-   "luma": 135,
-   "blob": "d10858eb4634b8a2c9e8ebb8aa2f084f54a95efe",
-   "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
+   "luma": 154,
+   "blob": "3ef80ddd56360e0c73b790bba0083bd06f74565e",
+   "accepted": "2026-12-03 市街地マップの生成原寸。拡大なし。",
+   "prompt": "tools/bg_prompts.txt の「市街地マップの描き直し（2026-12-03）」",
+   "note": "公園と弁天堂の池の緑を残し、市街地の舗装を増やした昼版。"
   },
   "bg_tokyo_map_night.png": {
    "place": "tokyo_map",
@@ -1165,9 +1175,11 @@
     1672,
     941
    ],
-   "luma": 77,
-   "blob": "922769d75a41e62fbd065bba5a9cdbd58ef24e0f",
-   "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
+   "luma": 70,
+   "blob": "21c7219e2a945b80195b308760257c4c1083d6a7",
+   "accepted": "2026-12-03 市街地マップの生成原寸。拡大なし。",
+   "prompt": "tools/bg_prompts.txt の「市街地マップの描き直し（2026-12-03）」",
+   "note": "昼版の駅・高架・給水塔・公園を同じ配置で夜の照明にした版。"
   },
   "bg_tokyo_park_day.png": {
    "place": "tokyo_park",
@@ -1398,24 +1410,28 @@
    "time": "day",
    "weather": "",
    "size": [
-    1280,
-    720
+    1672,
+    941
    ],
-   "luma": 135,
-   "blob": "ddd2a3c9f413b181b5a979d56bb5ca3ec22ac8cc",
-   "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
+   "luma": 144,
+   "blob": "d17c1e2b0ea6c30b3b06ecd07e5515ad2b811d91",
+   "accepted": "2026-12-03 市街地マップの生成原寸。拡大なし。",
+   "prompt": "tools/bg_prompts.txt の「市街地マップの描き直し（2026-12-03）」",
+   "note": "駅前広場と街路の植栽を減らし、舗装を描き込んだ昼版。"
   },
   "bg_widehanga_map_night.webp": {
    "place": "widehanga_map",
    "time": "night",
    "weather": "",
    "size": [
-    1280,
-    720
+    1672,
+    941
    ],
-   "luma": 96,
-   "blob": "93a8a7f44ee2abbdc7fb75fb15507df65152e1ba",
-   "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
+   "luma": 110,
+   "blob": "4d30a18020d4647e13c3e641431b315cab61923e",
+   "accepted": "2026-12-03 市街地マップの生成原寸。拡大なし。",
+   "prompt": "tools/bg_prompts.txt の「市街地マップの描き直し（2026-12-03）」",
+   "note": "駅と交差点の位置を昼版と揃え、夜の照明とした版。"
   },
   "bg_widehanga_station_day.webp": {
    "place": "widehanga_station",
