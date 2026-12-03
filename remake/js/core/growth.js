@@ -571,6 +571,18 @@ export function giftAtMaxHeart(id) {
   return parts;
 }
 
+/**
+ * アワードの報酬の火種（core/award-rewards.js・#4619）。set は { any, body, sense, wisdom } の数。
+ * 色は配布上限まで、超えた分は白火（ほかのご褒美と同じ giveSet）。戻り値=渡した内訳。盤が無効なら何も渡さない。
+ */
+export function giveRewardFire(set, label) {
+  if (!growthEnabled() || !state) return [];
+  const g = ensureGrowth();
+  const parts = giveSet(g, set);
+  if (parts.length) announceGift({ label, parts });
+  return parts;
+}
+
 /** ご褒美の火種が届いたことを、その場の短い演出で知らせる（火種そのものは渡し済み。操作は止めない） */
 function announceGift(gift) {
   emit("hud");

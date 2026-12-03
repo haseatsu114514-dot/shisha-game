@@ -51,6 +51,22 @@ try {
   await shotWhenShown(page, "smoke_three_stars", "ingame_notice_map_gold.png");
   await shotWhenShown(page, "no_shuffle", "ingame_notice_map_silver.png");
 
+  // ②' 報酬の受け取り: MENU → システム →「アワード（受け取り N）」→ アワードのメニューで「まとめて受け取る」
+  await page.evaluate(async () => { void (await import("./js/daily/menu.js")).openMenu({ tab: "system" }); });
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: out + "ingame_menu_awards.png" });
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(800);
+  await page.evaluate(async () => { void (await import("./js/scenes/gallery.js")).openAwards(); });
+  await page.waitForSelector('[data-test="awards-menu"]');
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: out + "ingame_awards_claim.png" });
+  await page.locator('[data-test="gal-award-claim-all"]').click();
+  await page.waitForTimeout(1000);
+  await page.screenshot({ path: out + "ingame_awards_claimed.png" });
+  await page.locator('[data-test="awards-close"]').click();
+  await page.waitForTimeout(800);
+
   // ③ 会話の途中（tonari に入ってスミさんと話す）: 会話の箱・下の操作には重ならない
   await page.evaluate(async () => { const vn = await import("./js/vn/engine.js"); vn.vnTest.turbo = false; });
   for (let i = 0; i < 6 && await scene(page) !== "vn"; i++) {

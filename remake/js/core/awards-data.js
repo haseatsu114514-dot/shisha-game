@@ -27,7 +27,33 @@ export const AWARD_TIER_ORDER = Object.freeze(["platinum", "gold", "silver", "br
  * 等級の色の枠（豪華な外枠）は tier の frame（img/ui/awards/tierframe-<等級>.webp）。core/award-art.js が絵に重ねる。
  */
 
-const award = (id, tier, kind, name, condition, extra = {}) => Object.freeze({ id, tier, kind, name, condition, icon: `img/ui/awards/${id}.webp`, ...extra });
+/**
+ * アワードを解放した報酬（2026-12-03 オーナー「アワード解放の報酬もそれぞれ書いとこう　盤の火とか経験値とかお金とかフレーバーとか
+ * 絆はブロンズでそのキャラの推しフレーバー貰えるとかでもいいかもね」「アワードメニューから受け取る感じで」）。
+ * money: 円／exp: 経験値（章の倍率は掛けない）／any: 白火／body・sense・wisdom: 才能・感覚・理論の火／flavors: { フレーバーID: 箱数（1箱50g） }。
+ * 量の目安: 店番1日が約16,000円、フレーバー1箱が約1,600円、レベル1つで火種2つ、♥5の人から火種2つ、上級クリアで白火1つ。
+ * 受け取りは全セーブで1回だけ。いま遊んでいるセーブに入る（core/award-rewards.js・ゲーム中の MENU →「アワード」）。
+ */
+const REWARDS = Object.freeze({
+  craft_s: { exp: 100 }, craft_ss: { any: 1 }, smoke_three_stars: { any: 2 },
+  first_crown: { money: 10000 }, ch1_clear: { exp: 150 }, ch2_clear: { exp: 200 }, ch3_clear: { exp: 250 },
+  ch4_win: { money: 20000 }, ch4_clear: { exp: 300 }, ch5_win: { any: 2 }, ch5_clear: { any: 1, money: 50000 },
+  first_lover: { money: 10000 }, first_shift: { money: 5000 }, axe_ace: { body: 1, any: 1 }, camel_win: { sense: 1, any: 1 },
+  minto_cheki: { flavors: { mint: 1 } }, platinum: { any: 3, money: 100000 },
+  two_timer: { money: 20000 }, wide_circle: { exp: 200 }, three_shops: { money: 30000 }, no_shuffle: { wisdom: 1 },
+  purikura_book: { flavors: { white_gummy_bear: 1 } }, recipe_return: { exp: 100 }, holiday_short: { money: 10000 }, one_flavor: { exp: 200 },
+  lovers_2: { money: 20000 }, lovers_3: { any: 2 }, lovers_8: { any: 3 }, bonds_all: { any: 3, money: 100000 }, all_awards: { any: 5 },
+});
+/** 人ごとの絆の報酬にする推しフレーバー（data/characters.json の favorite_flavor をゲームのフレーバーIDにしたもの。test/awards.mjs が照合する）。 */
+export const FAVORITE_FLAVORS = Object.freeze({
+  sumi: "cardamom", tsumugi: "lavender", naru: "vanilla", adam: "double_apple", minto: "mint", rio: "blueberry", hiyori: "peach",
+  samechan: "spring_water", ageha: "white_gummy_bear", kumicho: "dragonfruit", kuraudo: "cassis", mashiro: "black_tea",
+  ayatori: "absal_earlgrey", steve: "mountain_mist", volk: "nightside_blast_mint", da_silva: "passion_fruit", master_hookah: "lychee",
+  sheikh: "grape", noor: "guava",
+});
+
+const award = (id, tier, kind, name, condition, extra = {}) => Object.freeze({ id, tier, kind, name, condition, icon: `img/ui/awards/${id}.webp`,
+  reward: Object.freeze({ ...(REWARDS[id] || {}) }), ...extra });
 
 /**
  * 人ごとのアワードの対象と呼び名（data/characters.json の呼び名。core/data.js の realName と同じ。test/awards.mjs が照合する）。
@@ -45,11 +71,16 @@ export const AWARD_FRAMES = Object.freeze({ bond: "img/ui/awards/frame-bond.webp
 
 function characterAwards() {
   return AWARD_CHARACTERS.map(({ id, label, late }) =>
-    award(`bond_${id}`, late ? "silver" : "bronze", "character", `${label}との絆`, `${label}の好感度を♥5（MAX）にする。`, { charId: id, icon: AWARD_FRAMES.bond }));
+    award(`bond_${id}`, late ? "silver" : "bronze", "character", `${label}との絆`, `${label}の好感度を♥5（MAX）にする。`,
+      // 報酬はその人の推しフレーバー（ブロンズ2箱・シルバー3箱）
+      { charId: id, icon: AWARD_FRAMES.bond, reward: Object.freeze({ flavors: Object.freeze({ [FAVORITE_FLAVORS[id]]: late ? 3 : 2 }) }) }));
 }
 
 export const AWARDS = Object.freeze([
   // ゲーム系 — 進行・腕前・収集
+  // 制作ランク（2026-12-03 オーナー「SSとかも届かせたらアワード欲しい」）: S・SS・SSS の三段
+  award("craft_s", "bronze", "game", "煙の一つ星", "本編で完成させた一台の最終制作ランクが S 以上になる。"),
+  award("craft_ss", "silver", "game", "煙の二つ星", "本編で完成させた一台の最終制作ランクが SS 以上になる。"),
   award("smoke_three_stars", "gold", "game", "煙の三つ星", "本編で完成させた一台の最終制作ランクが SSS になる。"),
   award("first_crown", "bronze", "game", "最初の王冠", "第1章 SMOKE CROWN CUP の最終順位で1位になる。",
     { locked: "第1章の大会で1位になる。" }),
@@ -74,7 +105,10 @@ export const AWARDS = Object.freeze([
   award("camel_win", "gold", "game", "砂上の一番乗り", "本編のラクダレースの上級大会で1位になる。"),
   award("minto_cheki", "bronze", "game", "余白にサイン", "PEPPERMINT でみんとに頼める通常のソロチェキを1種類受け取る。",
     { locked: "みんとに頼める通常のソロチェキを1種類受け取る。" }),
-  award("platinum", "platinum", "game", "煙の殿堂", "ほかのアワード22個をすべて獲得する。別のセーブ・別の周回で集めてもよい。"),
+  // プラチナ（2026-12-03 オーナー「プラチナも何種か欲しい　8股とか大変なやつで」）。八方美人のほかは、対象がそろうと自動で獲得する（AUTO_AWARDS）
+  award("platinum", "platinum", "game", "煙の殿堂", "ゲーム系・ユニーク系のアワード（プラチナを除く）26個をすべて獲得する。別のセーブ・別の周回で集めてもよい。"),
+  award("bonds_all", "platinum", "game", "十九人の絆", "人ごとのアワード19個をすべて獲得する（好感度のある全員を♥5にする）。別のセーブ・別の周回で集めてもよい。"),
+  award("all_awards", "platinum", "game", "煙のすべて", "ほかのアワードを、プラチナも含めてひとつ残らず獲得する。"),
   // ユニーク系 — 遊び方に名前を付ける
   award("two_timer", "silver", "unique", "浮気者", "恋人が同時に2人以上いる間に、デート中の着信でバレかける「プチ修羅場」を最後まで読む。",
     { hidden: true, locked: "同時に2人以上と恋人になり、デートを進める。" }),
@@ -88,6 +122,10 @@ export const AWARDS = Object.freeze([
   award("holiday_short", "bronze", "unique", "休日が足りない", "一つのセーブで、斧投げ・DJ・ラクダレース・サンドボードの初級をすべてクリアする。",
     { locked: "一つのセーブで、4つの遊びの初級をすべてクリアする。" }),
   award("one_flavor", "silver", "unique", "この味ひと筋", "好きなフレーバー1系統の熟練度を★5にする。"),
+  // 同時に何人と恋人か（2026-12-03 オーナー「あと2股以上とか」「8股とか大変なやつで」）。別れ話は引き止めれば何度でも恋人のまま
+  award("lovers_2", "silver", "unique", "両手に花", "一つのセーブで、同時に2人と恋人になる。"),
+  award("lovers_3", "gold", "unique", "三つ巴", "一つのセーブで、同時に3人と恋人になる。"),
+  award("lovers_8", "platinum", "unique", "八方美人", "一つのセーブで、恋人になれる8人全員と同時に恋人になる。"),
   // 人ごと — ♥5（19人）。並びは core/state.js の AFFINITY_CHARACTERS
   ...characterAwards(),
 ]);
@@ -97,5 +135,14 @@ export const PLATINUM_AWARD = "platinum";
 export const AWARD_BY_ID = Object.freeze(Object.fromEntries(AWARDS.map(a => [a.id, a])));
 /** アワードの絵（人ごとのアワードは枠の絵。顔は core/award-art.js が重ねる）。 */
 export const awardIcon = id => AWARD_BY_ID[id]?.icon || `img/ui/awards/${id}.webp`;
-/** プラチナの対象（プラチナと人ごとのアワードを除く22個）。 */
-export const PLATINUM_TARGETS = Object.freeze(AWARDS.filter(a => a.id !== PLATINUM_AWARD && a.kind !== "character").map(a => a.id));
+/** 煙の殿堂の対象（ゲーム系・ユニーク系でプラチナを除く26個）。 */
+export const PLATINUM_TARGETS = Object.freeze(AWARDS.filter(a => a.tier !== "platinum" && a.kind !== "character").map(a => a.id));
+/**
+ * 対象がそろうと自動で獲得するプラチナ（並びの順に確かめる。煙のすべては最後）。
+ * 八方美人（lovers_8）は state から読む条件なので、ここには入れない。
+ */
+export const AUTO_AWARDS = Object.freeze([
+  Object.freeze({ id: PLATINUM_AWARD, requires: PLATINUM_TARGETS }),
+  Object.freeze({ id: "bonds_all", requires: Object.freeze(AWARDS.filter(a => a.kind === "character").map(a => a.id)) }),
+  Object.freeze({ id: "all_awards", requires: Object.freeze(AWARDS.filter(a => a.id !== "all_awards").map(a => a.id)) }),
+]);

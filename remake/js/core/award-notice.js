@@ -35,7 +35,8 @@ function card({ id, award }) {
         el("span", { text: "アワード獲得" }),
       ]),
       el("strong.award-notice-name", { text: award.name }),
-      el("span.award-notice-tier", { text: tier.label }),
+      // 報酬のあるアワードは、受け取る場所も一言で（ゲーム中の MENU → システム →「アワード」）
+      el("span.award-notice-tier", { text: Object.keys(award.reward || {}).length ? `${tier.label}・報酬は MENU のアワードで` : tier.label }),
     ]),
   ]);
 }

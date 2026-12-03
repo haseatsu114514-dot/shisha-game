@@ -8,6 +8,7 @@
 - 描き方: `python3 gen.py <id>...`（`OPENAI_API_KEY` を使う。並列 `--jobs`）
 - ゲーム用: `python3 process.py` → `remake/img/ui/awards/<id>.webp`（256×256）と `cup-<等級>.webp`（透明部分を詰めて 128×128）。条件を締めた2つ（AWD07）は絵をそのまま使い、ゲーム用のファイル名だけ新しい ID にした（`camel_podium_01.png` → `camel_win.webp`、`axe_pro_01.png` → `axe_ace.webp`）
 - 人ごとのアワードの枠（2026-12-02 追加・AWD06）: `prompts/frame_bond.txt`（金の輪とハート5つ）・`prompts/frame_lover.txt`（リボンとハートの輪）、共通 `prompts/_style_frame.txt`（真ん中を透明に）。2案ずつ描いて 01 を採用（lover の 02 は上に薄い曇りが残った）。ゲーム用は `frame-bond.webp`（256×256）。恋人の枠（frame_lover）は、恋人のアワードを♥5に一本化した（2026-12-03・AWD06）のでゲームでは使っていない（原画だけ残す）
-- 等級の外枠（2026-12-03 追加・AWD08）: `prompts/tierframe_<等級>.txt`、共通 `prompts/_style_tierframe.txt`（四角い豪華な枠・真ん中を透明に）。2案ずつ描いて 01 を採用。ゲーム用は `tierframe-<等級>.webp`（256×256）。どのアワードの絵にも重ねる。見本: [`compare/tierframes.png`](compare/tierframes.png)顔はゲームの顔アイコンをそのまま後ろに置く（顔は生成しない）
+- 等級の外枠（2026-12-03 追加・AWD08）: `prompts/tierframe_<等級>.txt`、共通 `prompts/_style_tierframe.txt`（四角い豪華な枠・真ん中を透明に）。2案ずつ描いて 01 を採用。ゲーム用は `tierframe-<等級>.webp`（256×256）。どのアワードの絵にも重ねる。見本: [`compare/tierframes.png`](compare/tierframes.png)
+- 追加の7枚（2026-12-03・AWD10〜AWD12）: 煙の一つ星・二つ星（`craft_s`・`craft_ss`。三つ星と同じ並び）、両手に花・三つ巴・八方美人（`lovers_2`・`lovers_3`・`lovers_8`）、十九人の絆（`bonds_all`）、煙のすべて（`all_awards`）。指示は `prompts/<id>.txt`。報酬の受け取りの画面は `compare/ingame_menu_awards.png`・`ingame_awards_claim.png`・`ingame_awards_claimed.png`顔はゲームの顔アイコンをそのまま後ろに置く（顔は生成しない）
 
 ゲームでの使い方は `remake/js/core/awards-data.js`（一覧の正本）・`core/awards.js`（判定と記録）・`core/award-notice.js`（獲得の知らせ）・`scenes/gallery.js`（ギャラリーのアワード）。

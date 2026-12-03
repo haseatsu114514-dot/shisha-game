@@ -2,7 +2,7 @@
 import { parseCastSave } from "../core/legacy-cast-save.js";
 import { el } from "../core/util.js";
 import { DB, cgUrl, cgThumbUrl, realName } from "../core/data.js";
-import { layers, loadingNotice } from "../core/ui.js";
+import { layers, loadingNotice, toast } from "../core/ui.js";
 import { withLoadingNotice } from "../core/module-loading.js";
 import { state, SAVE_SLOTS, readSlot } from "../core/state.js";
 import { SE } from "../core/audio.js";
@@ -12,6 +12,7 @@ import { printedPurikura, doodledPhoto } from "../core/purikura-photo.js";
 import { awardEntries, awardStats, scanAwards, awardKnownCharacters } from "../core/awards.js";
 import { AWARD_TIERS, AWARD_TIER_ORDER } from "../core/awards-data.js";
 import { awardArt } from "../core/award-art.js";
+import { rewardText, hasReward, claimStatus, claimAward } from "../core/award-rewards.js";
 
 const KEY = "suien_remake_gallery";
 const photoName = id => id === "samechan" ? "サメちゃん" : id === "minto" ? "みんと" : realName(id);
@@ -38,8 +39,10 @@ export function awardDate(at) {
 /**
  * アワード（#4619）の一覧。獲得済みを新しい順、未獲得は一覧の順。未獲得は名前を伏せてヒントを出す。
  * 人ごとのアワードは下の「人ごと」に人の順で並べ、まだ出会っていない人（known に無い人）は顔とヒントも伏せる。
+ * どの札にも報酬を書く（まだ会っていない人の推しフレーバーは伏せる）。onClaim を渡すと（ゲーム中の MENU から開いた時）、
+ * 獲得済みで未受け取りの札に「受け取る」と、上に「まとめて受け取る」を出す。渡さない時（タイトルのギャラリー）は見るだけ。
  */
-export function galleryAwardsPanel(entries = awardEntries(), { known = new Set() } = {}) {
+export function galleryAwardsPanel(entries = awardEntries(), { known = new Set(), onClaim = null } = {}) {
   const stats = awardStats(entries);
   const time = e => (e.at ? Date.parse(e.at) : 0);
   const main = entries.filter(e => e.kind !== "character");
@@ -66,17 +69,77 @@ export function galleryAwardsPanel(entries = awardEntries(), { known = new Set()
         el("span.gal-award-tier", { text: e.earned ? tier.label : `${tier.label}・未獲得` }),
         el("p.gal-award-cond", { text: stranger ? "まだ出会っていない人のアワード。" : e.earned ? e.condition : e.locked || e.condition }),
         e.earned ? el("span.gal-award-date", { text: awardDate(e.at) }) : null,
+        hasReward(e.reward) ? el("p.gal-award-reward", { text: `報酬：${stranger ? "？？？" : rewardText(e.reward)}` }) : null,
+        e.earned && hasReward(e.reward) ? claimLine(e) : null,
       ]),
     ]);
   };
+  // 受け取りの札。MENU から開いた時だけ押せる。タイトルでは受け取れる場所を書く
+  const claimLine = e => {
+    if (e.claimed) return el("span.gal-award-claimed", { text: "受け取り済み", dataset: { test: "gal-award-claimed-" + e.id } });
+    if (!onClaim) return el("span.gal-award-claim-note", { text: "ゲーム中の MENU →「アワード」で受け取れる" });
+    const status = claimStatus(e.id);
+    return el("button.gal-award-claim", { type: "button", text: status.ok ? "受け取る" : status.reason, disabled: !status.ok,
+      dataset: { test: "gal-award-claim-" + e.id }, onclick: () => onClaim([e.id]) });
+  };
+  const ready = onClaim ? entries.filter(e => e.earned && !e.claimed && claimStatus(e.id).ok) : [];
   return el("section.gal-awards", { "aria-label": "アワード", dataset: { test: "gallery-awards" } }, [
     el("div.gal-award-summary", [
       el("strong", { text: `アワード ${stats.earned} / ${stats.total}（${stats.rate}%）` }), tiers,
+      ready.length ? el("button.gal-award-claim.gal-award-claim-all", { type: "button", text: `まとめて受け取る（${ready.length}）`,
+        dataset: { test: "gal-award-claim-all" }, onclick: () => onClaim(ready.map(e => e.id)) }) : null,
     ]),
     el("ul.gal-award-list", [...earned, ...locked].map(row)),
     people.length ? el("h3.gal-award-section", { text: `人ごと ${stats.byKind.character.earned} / ${stats.byKind.character.total}` }) : null,
     people.length ? el("ul.gal-award-list.gal-award-people", people.map(row)) : null,
   ]);
+}
+
+/**
+ * アワードのメニュー（ゲーム中の MENU → システム →「アワード」）。ギャラリーと同じ一覧に「受け取る」を付けて開く。
+ * 縦画面でもギャラリーと同じ縦長の舞台に出る（looks/vertical/live-stage.js の .gal-overlay）。閉じたら解決する。
+ */
+export function openAwards() {
+  if (!state) return Promise.resolve();
+  const saves = [state, ...SAVE_SLOTS.map(slot => readSlot(slot.key))];
+  saves.forEach(value => scanAwards(value));
+  const known = awardKnownCharacters(saves);
+  return new Promise(resolve => {
+    let closed = false, busy = false;
+    const closeButton = el("button.gal-close", { text: "閉じる", dataset: { test: "awards-close" }, onclick: () => close() });
+    const box = el("div.gal.gal-awards-menu", [el("div.gal-head", [el("h2", { text: "AWARDS" }), closeButton])]);
+    const overlay = el("div.gal-overlay", { dataset: { test: "awards-menu" } }, [box]);
+    let panel = null;
+    const draw = () => {
+      const keep = panel?.scrollTop || 0;
+      const next = galleryAwardsPanel(awardEntries(), { known, onClaim: claim });
+      if (panel) panel.replaceWith(next); else box.append(next);
+      panel = next;
+      panel.scrollTop = keep;
+    };
+    async function claim(ids) {
+      if (busy || closed) return;
+      busy = true;
+      try {
+        const got = [];
+        for (const id of ids) { const text = await claimAward(id); if (text) got.push(text); }
+        if (got.length) { SE.get?.(); toast(`受け取った：${got.join("・")}`, { kind: "good", ms: 3600 }); }
+      } finally { busy = false; }
+      if (!closed) draw();
+    }
+    function close() {
+      if (closed) return;
+      closed = true;
+      document.removeEventListener("keydown", onKey);
+      if (overlay.parentNode === layers.modal) { layers.modal.classList.remove("show"); layers.modal.replaceChildren(); }
+      SE.cancel(); resolve();
+    }
+    function onKey(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } }
+    draw();
+    layers.modal.replaceChildren(overlay); layers.modal.classList.add("show");
+    document.addEventListener("keydown", onKey);
+    closeButton.focus({ preventScroll: true }); SE.card();
+  });
 }
 
 export function openGallery() {
