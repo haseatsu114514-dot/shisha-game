@@ -24,10 +24,32 @@ function commentFor(judge, round, craft) {
   }[judge] || "この一台に投票します";
 }
 
-export function showJudgeBallots({ host, gifts, chapter, round, event, craft, bustOf, colorOf, remainingOf, still }) {
+export function showJudgeBallots({ host, gifts, contestants, initialScore, chapter, round, event, craft, bustOf, colorOf, remainingOf, still }) {
   const nameOf = id => id === "hajime" ? "はじめ" : displayName(id, state);
   const dialog = el("dialog.judge-ballot", { "aria-label": "審査員の投票" });
   const scene = el("article.ballot-scene");
+  const header = el("header.ballot-header");
+  const hero = el("div.ballot-hero");
+  const balance = el("span.ballot-balance");
+  const totals = new Map();
+  const cells = contestants.map(id => {
+    const score = initialScore(id);
+    const number = el("b", { text: String(score) });
+    totals.set(id, { score, number });
+    const face = faceIconUrl(id);
+    return el("li", { dataset: { contestant: id } }, [
+      face ? el("img", { src: face, alt: "" }) : null,
+      el("span.ballot-name", { text: nameOf(id) }),
+      el("strong", [number, el("em", { text: "点" })]),
+    ]);
+  });
+  const board = el("section.ballot-paper", { "aria-label": "出場者の累計得点" }, [
+    el("div.ballot-paper-head", [el("b", { text: "累計得点" }), balance]),
+    el("ul", cells),
+  ]);
+  const line = el("p");
+  const comment = el("div.ballot-comment", { hidden: true }, [el("small", { text: "審査員講評" }), line]);
+  scene.append(header, hero, el("div.ballot-verdict", { "aria-live": "polite" }, [board, comment]));
   const step = el("button.ballot-next", { type: "button" });
   const skip = el("button.ballot-skip", { type: "button", text: "演出をスキップ" });
   const actions = el("footer.ballot-actions", [skip, step]);
@@ -53,7 +75,7 @@ export function showJudgeBallots({ host, gifts, chapter, round, event, craft, bu
   function showComment() {
     clearTimeout(commentTimer);
     phase = "comment";
-    scene.querySelector(".ballot-comment").hidden = false;
+    comment.hidden = false;
     const finalAction = chapter === 1 && round === 4 ? "最後の1点へ　›" : "集計を見る　›";
     step.textContent = index === gifts.length - 1 ? finalAction : "次の審査員へ　›";
   }
@@ -63,47 +85,41 @@ export function showJudgeBallots({ host, gifts, chapter, round, event, craft, bu
     const { judge, to } = gifts[index];
     const left = remainingOf(judge);
     const spent = to.reduce((sum, gift) => sum + gift.points, 0);
-    scene.querySelector(".ballot-balance").textContent = `持ち点　${left} → ${left - spent} 点`;
-    scene.querySelector(".ballot-pending").hidden = true;
-    scene.querySelector(".ballot-paper ul").hidden = false;
+    balance.textContent = `持ち点　${left} → ${left - spent} 点`;
+    for (const { id, points } of to) {
+      const entry = totals.get(id);
+      entry.score += points;
+      entry.number.textContent = String(entry.score);
+      entry.number.classList.add("scored");
+    }
     step.textContent = "講評を読む　›";
     SE.stamp?.();
     commentTimer = setTimeout(showComment, still ? 0 : 560);
   }
   function present() {
-    const { judge, to } = gifts[index];
+    const { judge } = gifts[index];
     const current = String(index + 1).padStart(2, "0");
     phase = "portrait";
     dialog.style.setProperty("--ink-accent", colorOf(judge));
     dialog.dataset.judge = judge;
     const progress = el("div.ballot-progress", { "aria-label": `審査員 ${index + 1}人目、全${gifts.length}人` },
       gifts.map((_, i) => el(i <= index ? "i.lit" : "i")));
-    const header = el("header.ballot-header", [
+    header.replaceChildren(
       el("div.ballot-broadcast", [el("b", { text: "LIVE" }), el("span", { text: event })]),
       progress,
       el("div.ballot-round", [el("span", { text: `ROUND ${String(round).padStart(2, "0")}` }), ROUNDS[round - 1]]),
-    ]);
+    );
     const portrait = bustOf(judge, { cls: ".ballot-bust", zoom: 2.62, headTop: 0.035, name: nameOf(judge) });
     const title = el("div.ballot-title", [
       el("span.ballot-speaker-role", { text: judge === "sensu" ? "審査員長" : "審査員" }),
       el("h1", { text: nameOf(judge) }),
     ]);
-    const hero = el("div.ballot-hero", [portrait, title,
-      el("div.ballot-index", { "aria-hidden": "true" }, [el("b", { text: current }), el("small", { text: `／ ${String(gifts.length).padStart(2, "0")}` })])]);
-    const rows = [...to].sort((a, b) => b.points - a.points).map(({ id, points }) => {
-      const face = faceIconUrl(id);
-      return el("li", [face ? el("img", { src: face, alt: "" }) : null, el("span", { text: nameOf(id) }),
-        el("strong", [el("small", { text: "+" }), String(points), el("em", { text: "点" })])]);
-    });
-    const paper = el("section.ballot-paper", { "aria-label": "今回の投票先と加点" }, [
-      el("div.ballot-paper-head", [el("b", { text: "投票先" }), el("span.ballot-balance", { text: `持ち点　${remainingOf(judge)} 点` })]),
-      el("p.ballot-pending", { text: "投票を待っています…" }),
-      el("ul", { hidden: true }, rows),
-    ]);
-    const comment = el("div.ballot-comment", { hidden: true }, [
-      el("small", { text: "審査員講評" }), el("p", { text: commentFor(judge, round, craft) }),
-    ]);
-    scene.replaceChildren(header, hero, el("div.ballot-verdict", { "aria-live": "polite" }, [paper, comment]));
+    hero.replaceChildren(portrait, title,
+      el("div.ballot-index", { "aria-hidden": "true" }, [el("b", { text: current }), el("small", { text: `／ ${String(gifts.length).padStart(2, "0")}` })]));
+    balance.textContent = `持ち点　${remainingOf(judge)} 点`;
+    for (const { number } of totals.values()) number.classList.remove("scored");
+    comment.hidden = true;
+    line.textContent = commentFor(judge, round, craft);
     scene.scrollTop = 0;
     step.textContent = "投票を見る　›";
     // 回線が遅い時にも、開票が立ち絵の読み込みを追い越さないようにする。

@@ -244,10 +244,24 @@ await suite("look_vertical", async (check) => {
     const ballot = page.locator("dialog.judge-ballot[open]");
     assert.equal(await ballot.getAttribute("data-judge"), "uezono");
     await ballot.locator(".ballot-comment:visible").waitFor();
-    assert(await ballot.locator(".ballot-paper li:visible").count() > 0);
+    const cells = ballot.locator(".ballot-paper li:visible");
+    const readScores = () => cells.evaluateAll(items => Object.fromEntries(items.map(item =>
+      [item.dataset.contestant, Number(item.querySelector("strong b").textContent)])));
+    const { baseVotes, picks } = await page.evaluate(() => window.__remake.state.tournament.voteAttempt);
+    const expected = { ...baseVotes };
+    const add = ({ points }) => {
+      for (const [id, amount] of Object.entries(points)) expected[id] += amount;
+    };
+    Object.values(picks[0]).forEach(add);
+    add(picks[1].uezono);
+    assert.equal(await cells.count(), 4);
+    assert.deepEqual(await readScores(), expected);
     await ballot.locator(".ballot-next").tap();
     assert.equal(await ballot.getAttribute("data-judge"), "dr_charcoal");
-    assert(await ballot.locator(".ballot-paper ul").isHidden(), "the next judge appears before their votes");
+    assert.deepEqual(await readScores(), expected, "all four scores carry over before the next vote");
+    await ballot.locator(".ballot-comment:visible").waitFor();
+    add(picks[1].dr_charcoal);
+    assert.deepEqual(await readScores(), expected);
     await ballot.locator(".ballot-skip").tap();
     await next.and(page.locator(":enabled")).waitFor();
     assert.equal(await page.locator(".sd-row").count(), 4);

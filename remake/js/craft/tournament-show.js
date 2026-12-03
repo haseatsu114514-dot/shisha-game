@@ -264,12 +264,12 @@ export function voteCeremony(o) {
   const gifts = judges.map((judge) => ({ judge, to: contestants
     .map((id) => ({ id, points: (after[judge]?.[id] || 0) - (before[judge]?.[id] || 0) })).filter((g) => g.points > 0) }))
     .filter((step) => step.to.length);
+  const total = (table, id) => (base[id] || 0) + judges.reduce((sum, j) => sum + (table[j]?.[id] || 0), 0);
   if (o.ballot && host?.isConnected && gifts.length && verticalPortraits() && showMode() !== "off") {
-    return showJudgeBallots({ host, gifts, ...o.ballot, bustOf, still: showMode() === "still",
+    return showJudgeBallots({ host, gifts, contestants, initialScore: id => total(before, id), ...o.ballot, bustOf, still: showMode() === "still",
       remainingOf: judge => 10 - givenBy(before, judge),
       colorOf: judge => JUDGE_LOOK[judge]?.color || "#d6bd94" });
   }
-  const total = (table, id) => (base[id] || 0) + judges.reduce((sum, j) => sum + (table[j]?.[id] || 0), 0);
   if (!showMoves() || !gifts.length || !host?.isConnected) {
     if (host) host.dataset.ceremony = "done";
     return { done: Promise.resolve(), skip() {}, moved: false };
