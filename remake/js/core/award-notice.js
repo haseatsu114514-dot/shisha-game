@@ -1,7 +1,8 @@
 // アワード獲得の知らせ（#4619）。PlayStation のトロフィーのように、獲得した瞬間に画面上の空いている所へカードを出す。
 // - 置き場所: 縦画面は上のHUD（章・日付・所持金）のすぐ下の帯。横画面・旧版は右上。会話・選択肢・下の操作には重ねない
 //   （縦画面で知らせを出している間は、ほかの知らせ .vt-notices をカードの下へずらす。css/awards.css）
-// - 1件ずつ約4秒。続けて獲得したら順に出す（プラチナは最後）。押せない・フォーカスを奪わない・読み上げは polite
+// - 1件ずつ約4秒。続けて獲得したら順に出し、後ろに待ちがある間は1件を約2.6秒に縮める（恋人になると「ふたりになった日」
+//   「〇〇との絆」「〇〇の恋人」が一度に来る）。プラチナは最後。押せない・フォーカスを奪わない・読み上げは polite
 // - 画面がかくれている間・ロード画面の間は待ってから出す。記録は core/awards.js がすでに済ませている
 import { on } from "./bus.js";
 import { el } from "./util.js";
@@ -10,6 +11,8 @@ import { AWARD_TIERS } from "./awards-data.js";
 import { awardArt } from "./award-art.js";
 
 export const AWARD_NOTICE_MS = 4200;
+/** 後ろに待ちがある時の1件の長さ（名前を読める長さは残す）。 */
+export const AWARD_NOTICE_QUEUED_MS = 2600;
 const queue = [];
 let showing = false;
 let installed = false;
@@ -48,7 +51,7 @@ async function next() {
   root.dataset.awardNotice = item.award.tier;
   requestAnimationFrame(() => requestAnimationFrame(() => node.classList.add("show")));
   if (item.award.tier === "platinum" || item.award.tier === "gold") SE.jingle?.(); else SE.get?.();
-  await new Promise(resolve => setTimeout(resolve, AWARD_NOTICE_MS));
+  await new Promise(resolve => setTimeout(resolve, queue.length ? AWARD_NOTICE_QUEUED_MS : AWARD_NOTICE_MS));
   node.classList.remove("show");
   node.classList.add("out");
   await new Promise(resolve => setTimeout(resolve, 360));
