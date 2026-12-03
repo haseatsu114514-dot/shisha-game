@@ -18,26 +18,42 @@ import("../../daily/spots.js").then((module) => { spotsModule = module; }).catch
 const spotDef = (id) => { try { return spotsModule?.spotById(id) || null; } catch { return null; } };
 const MAP_ASPECT = 16 / 9;
 const CROSS_AXIS_WEIGHT = 2.5;
+const DESTINATION_LABELS = {
+  shisha: ["shisha", "シーシャ屋"], shop: ["shop", "ショップ"], board: ["board", "心得の盤"],
+  game: ["game", "ミニゲーム"], home: ["home", "自宅"], travel: ["train", "移動"],
+  rest: ["home", "休憩場所"], cafe: ["cup", "喫茶店"], market: ["shop", "市場"],
+  temple: ["pin", "寺院"], workshop: ["pin", "工房"], park: ["pin", "散策"],
+  gym: ["pin", "ジム"], cinema: ["pin", "映画館"], aquarium: ["pin", "水族館"], bath: ["pin", "銭湯"],
+  fortune: ["pin", "占い"], venue: ["pin", "大会会場"], meeting: ["chat", "待ち合わせ"],
+  call: ["chat", "連絡"], work: ["shisha", "出張シーシャ"], locked: ["help", "未解放"], unknown: ["help", "未確認"],
+  place: ["pin", "スポット"],
+};
 
 const liveMap = () => document.querySelector("#screen > .map:not(.done)");
 const livePin = (id, map = liveMap()) => map?.querySelector(`.map-pins > .spot-pin[data-spot="${CSS.escape(id)}"]`);
 
-// 近接する看板に余白を作る。カメラも同じ位置を使う。
-const PIN_OFFSETS = {
-  tonari: [-5.5, 3], rest: [5, 2],
-  ch3_tokyo_enmaku: [-1, -3], ch3_tokyo_volk: [5, -3],
-  ch3_tokyo_room: [0, 4], ch3_tokyo_gym: [-1, 9], ch5_tokyo_gym: [-1, 9],
-  ch4_dubai_alley: [-1, -2], ch4_dubai_creek: [5, 3], ch4_dubai_shop: [-3, 3],
-  ch5_dubai_alley: [-1, -2], ch5_dubai_creek: [5, 3], ch5_dubai_sheikh: [-4, -8],
-};
-const CHAPTER_PIN_OFFSETS = {
-  4: { ch4_dubai_camel: [12, -8] },
-  5: { ch4_dubai_tour_desk: [-4, 9] },
+// 縦地図では各地区に看板を分けて置く。カメラとピン移動も同じ表示座標を使う。
+const PIN_POSITIONS = {
+  tonari: [80.5, 39], rest: [94, 46],
+  ch3_tokyo_shop: [13, 29], ch5_tokyo_shop: [13, 29],
+  ch3_tokyo_steve: [32, 33], ch5_tokyo_steve: [32, 33],
+  ch3_tokyo_volk: [63, 31], ch5_tokyo_volk: [63, 31],
+  ch3_tokyo_enmaku: [46, 49], ch5_tokyo_saku: [46, 49],
+  ch3_tokyo_room: [46, 71], ch5_tokyo_attic: [46, 71],
+  ch3_tokyo_gym: [32, 85], ch5_tokyo_gym: [32, 85], ch5_tokyo_home: [46, 20],
+  ch4_dubai_shop: [73, 55], ch5_dubai_shop: [73, 55],
+  ch4_dubai_alley: [17, 83], ch5_dubai_alley: [17, 83],
+  ch4_dubai_creek: [42, 86], ch5_dubai_creek: [42, 86],
+  ch4_dubai_practice: [74, 18], ch4_dubai_cafe: [90, 64],
+  ch5_dubai_sheikh: [14, 32], ch5_dubai_taiyo: [33, 37],
 };
 function pinPosition(pin) {
   const id = pin.dataset.spot;
-  const [dx, dy] = CHAPTER_PIN_OFFSETS[state?.chapter]?.[id] || PIN_OFFSETS[id] || [0, 0];
-  return { x: (parseFloat(pin.style.left) || 0) + dx, y: (parseFloat(pin.style.top) || 0) + dy };
+  let position = PIN_POSITIONS[id];
+  if (id === "ch4_dubai_camel") position = pin.dataset.destinationType === "game" ? [89, 82] : [70, 32];
+  if (id === "ch4_dubai_tour_desk" && state?.chapter === 5) position = [31, 69];
+  const [x, y] = position || [parseFloat(pin.style.left) || 0, parseFloat(pin.style.top) || 0];
+  return { x, y };
 }
 
 /**
@@ -88,6 +104,7 @@ function readPins(source) {
       glyph: def?.glyph || [...name][0] || "・",
       area: def?.area || "",
       cost: Number(pin.dataset.cost) || 0,
+      category: pin.dataset.destinationType || (pin.classList.contains("pin-station") ? "travel" : "place"),
       ...pinPosition(pin),
       speech: peopleRow ? speech.replace(peopleRow.getAttribute("aria-label"), `在店：${people.map(person => person.name).join("、")}`) : speech,
     };
@@ -279,7 +296,7 @@ export function createMapScene(frame) {
             owner ? face(owner) : null,
             guestCount ? el("span.vt-guest-count", { text: `+${guestCount}` }) : null,
           ]) : null,
-          pin.closed ? el("em.vt-pin-badge.off", { text: "休" }) : pin.badge ? el(`em.vt-pin-badge${pin.hidane ? ".hidane" : ""}`, { text: pin.badge }) : null,
+          pin.closed ? el("em.vt-pin-badge.off", { text: "休" }) : pin.badge ? el(`em.vt-pin-badge${pin.hidane ? ".hidane" : pin.badge === "!" ? ".event" : ""}`, { text: pin.badge }) : null,
           pin.lesson ? el("em.vt-pin-lesson", { text: pin.lesson }) : null,
           logo ? hit : null,
         ]),
@@ -298,13 +315,16 @@ export function createMapScene(frame) {
     if (!pin) { card.replaceChildren(); return; }
     const [primary, ...guests] = pin.people;
     const who = primary?.name || pin.area || pin.name;
+    const [categoryIcon, categoryLabel] = DESTINATION_LABELS[pin.category];
     // tonari の客席では料金を取らない。入店後に有料の別行動を選ぶ場合はそちらで表示する。
     const price = pin.cost > 0 || (pin.id === "tonari" && !pin.locked)
       ? el("span.vt-perk.price", [el("b", { text: yen(pin.cost) }), el("small", { text: "円" })]) : null;
     card.replaceChildren(
       ...(photo ? [photo] : []),
       el("div.vt-who", [
-        avatars(pin), el("b", { text: who }),
+        avatars(pin),
+        el("span.vt-dest-type", { html: icon(categoryIcon) }, [categoryLabel]),
+        el("b", { text: who }),
         guests.length ? el("span.sr-only", { text: `ほか在店：${guests.map((person) => person.name).join("、")}` }) : null,
       ]),
       ...(price ? [price] : []),

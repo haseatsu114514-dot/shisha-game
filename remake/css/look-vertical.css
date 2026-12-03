@@ -536,6 +536,11 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-pin-badge { position: absolute; right: calc(-0.9 * var(--u)); top: calc(-0.9 * var(--u)); min-width: calc(1.9 * var(--u)); height: calc(1.9 * var(--u)); padding: 0 calc(0.3 * var(--u)); display: grid; place-items: center; border-radius: var(--u); font-family: var(--gothic); font-style: normal; font-size: calc(1.15 * var(--u)); font-weight: 900; color: #3a2408; background: #ffe2a6; box-shadow: 0 0 0 calc(0.2 * var(--u)) #0b0812, 0 0 calc(0.8 * var(--u)) #ffcf6b; }
 .vt-pin-badge.off { color: #fff; background: #b5413a; box-shadow: 0 0 0 calc(0.2 * var(--u)) #0b0812; }
 .vt-pin-badge.hidane { color: #fff; background: #ff8a5c; }
+.vt-pin-badge.event {
+  top: auto; right: calc(-0.37 * var(--u)); bottom: calc(-0.29 * var(--u));
+  min-width: calc(1.38 * var(--u)); height: calc(1.58 * var(--u)); border-radius: calc(0.44 * var(--u));
+  border: 1px solid #fff3ce; box-shadow: 0 1px 3px #1b1228b0; pointer-events: none;
+}
 .vt-pin-lesson { position: absolute; left: 50%; bottom: calc(-1.4 * var(--u)); transform: translateX(-50%); padding: 0 calc(0.5 * var(--u)); border-radius: calc(0.6 * var(--u)); font-style: normal; font-size: calc(1 * var(--u)); font-weight: 900; line-height: 1.5; white-space: nowrap; color: #3a2408; background: #c3f7d6; }
 .vt-pin.off .vt-pin-body { filter: grayscale(0.8) brightness(0.7); }
 .vt-pin.has-art .vt-pin-hit { left: calc(-3.6 * var(--u)); top: calc(-5.6 * var(--u)); width: calc(7.2 * var(--u)); height: calc(6.4 * var(--u)); border-radius: calc(1 * var(--u)); }
@@ -588,8 +593,11 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-map-tutorial button:focus-visible { outline: calc(0.15 * var(--u)) solid var(--acc); outline-offset: calc(-0.15 * var(--u)); border-radius: var(--u); }
 .vt-map-tutorial .vtc-tut-go:focus-visible { outline-color: var(--deep); }
 @media (prefers-reduced-motion: reduce) { .vt-dest-photo { transition: none; } }
-.vt-who { display: flex; align-items: center; gap: calc(1.3 * var(--u)); min-width: 0; font-size: max(15px, calc(2 * var(--u))); font-weight: 700; line-height: 1.3; color: #f6f1fb; }
+.vt-who { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: calc(0.28 * var(--u)) calc(1.3 * var(--u)); min-width: 0; font-size: max(15px, calc(2 * var(--u))); font-weight: 700; line-height: 1.3; color: #f6f1fb; }
+.vt-who > .vt-avatars { grid-row: span 2; }
 .vt-who b { min-width: 0; overflow-wrap: anywhere; }
+.vt-dest-type { display: flex; align-items: center; gap: calc(0.42 * var(--u)); color: #e3d6f3; font-size: max(11px, calc(1.2 * var(--u))); }
+.vt-dest-type .vt-ic { width: max(13px, calc(1.45 * var(--u))); height: max(13px, calc(1.45 * var(--u))); }
 .vt-avatars { --face-size: calc(4.9 * var(--u)); --face-overlap: calc(-1.05 * var(--u)); position: relative; flex: none; display: inline-flex; align-items: center; isolation: isolate; }
 .vt-ava { flex: none; width: var(--face-size); height: var(--face-size); border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #2a2040; box-shadow: 0 0 0 calc(0.15 * var(--u)) var(--acc), 0 calc(0.3 * var(--u)) calc(0.7 * var(--u)) #000a; }
 .vt-ava:first-child { position: relative; z-index: 1; }

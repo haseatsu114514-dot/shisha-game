@@ -24,6 +24,32 @@ import { newlyRevealedSpots, startSpotReveal, spotRevealNotice } from "./map-rev
 import { createMapFacilityIcon, hasFacilityIcon, FACILITY_SHEET } from "./facility-icons.js";
 import { STATION_FARE, WALK_HOME_STAMINA, stationDestinations, prepareStationTrip, stationArrival } from "./station-travel.js";
 
+const DESTINATION_TYPES = {
+  rest: "home", kannon: "temple", c_station: "shisha", ch2_c_station: "shisha", shishark: "shisha",
+  rojiura_cinema: "cinema", ch2_aquarium: "aquarium", ch2_sento: "bath",
+  ch3_tokyo_club: "game", ch5_tokyo_club: "game", ch5_call: "call",
+  ch5_to_tokyo: "travel", ch5_to_dubai: "travel", ch5_tokyo_home: "travel", ch5_dubai_home: "travel",
+  ch4_dubai_naru: "meeting", ch5_dubai_sheikh: "meeting", ch5_dubai_taiyo: "meeting",
+  ch4_dubai_souq: "market", ch5_dubai_souq: "market",
+};
+const DESTINATION_THEMES = {
+  baito: "shisha", rival: "shisha", store: "shisha", shop: "shop", cafe: "cafe", gym: "gym",
+  park: "park", rest: "rest", stadium: "venue", station: "travel",
+};
+
+function destinationType(spot, locked, known) {
+  if (locked) return "locked";
+  if (!known && spot.unknownLabel) return "unknown";
+  if (spot.boardOnly || spot.reflect || spot.place === "shrine" || spot.place === "mosque") return "board";
+  if (spot.catering) return "work";
+  if (spot.place === "camel") return spot.facilityIcon === false ? "meeting" : "game";
+  if (spot.kind === "axe" || spot.kind === "trpg") return "game";
+  if (spot.kind === "fortune") return "fortune";
+  if (spot.place === "tour_desk") return "cafe";
+  if (spot.place === "kumogama" || spot.id === "ch5_tokyo_kumogama") return "workshop";
+  return DESTINATION_TYPES[spot.id] || DESTINATION_THEMES[spot.theme] || "place";
+}
+
 /** 未面識の相手は共通の人影。画像URL・名前・DOM属性にも正体を出さない。 */
 function peopleRow(people) {
   if (!people.length) return null;
@@ -577,7 +603,7 @@ function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = nu
       const cost = s.cost && !freeGuide(s) ? s.cost : 0;
       const btn = el(`button.spot-pin.pin-${locked ? "locked" : s.theme}${av.ok || av.guided ? "" : ".off"}${guideCls}${logo ? ".branded" : ""}${hasFacilityIcon(s.id) && s.facilityIcon !== false && !logo ? ".facility-location" : ""}${facility ? ".facility-pin" : ""}${closed ? ".closed" : ""}`, {
         style: { left: `${s.x}%`, top: `${s.y}%` },
-        dataset: { test: `pin-${s.id}`, spot: s.id, cost: locked ? 0 : cost },
+        dataset: { test: `pin-${s.id}`, spot: s.id, cost: locked ? 0 : cost, destinationType: destinationType(s, locked, known) },
         "aria-label": `${pinSpeech(s, locked, caption)}${s.playCost ? `・プレイ ${yen(s.playCost)}・記録閲覧無料` : cost ? `・利用料 ${yen(cost)}` : ""}${status ? `（${status}）` : ""}${hidane > 0 ? `・火種 ${hidane}・内省で灯せる` : badge ? "・新しいイベント" : ""}${people.length ? `・在店：${people.map(p => p.name).join("、")}` : ""}${lessons.length ? `・授業「${lessons.map((l) => l.name).join("」「")}」を相談できる` : ""}`,
         onclick: () => (selected === s && av.ok ? go(s) : select(s, btn)),
       }, [

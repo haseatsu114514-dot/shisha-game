@@ -848,7 +848,8 @@ await suite("look_vertical", async (check) => {
         Object.assign(s, { phase: "daily", day: 8, slot: 0, money: 42000, weatherSeed: 3 });
         s.met.tsumugi = true;
         Object.assign(s.flags, { _vertical_map_tutorial_done: true,
-          _tsumugi_contest_research: true, _tsumugi_contest_progress: true });
+          _tsumugi_contest_research: true, _tsumugi_contest_progress: true,
+          _kannon_growth_intro_done: true, _spot_guide_adam: true, _axe_bar_rumor_done: true });
         if (withHiyori) {
           s.met.hiyori = true;
           Object.assign(s.flags, { _hiyori_meeting_done: true, _hiyori_sumi_message_done: true,
@@ -864,6 +865,7 @@ await suite("look_vertical", async (check) => {
     });
     const card = page.locator(t("vt-dest"));
     const name = card.locator(".vt-who > b");
+    const category = card.locator(".vt-dest-type");
     const count = card.locator(".vt-guest-count");
     const pin = page.locator('.vt-pin[data-spot="tonari"]');
     const pinCount = pin.locator(".vt-guest-count");
@@ -872,6 +874,7 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("vt-chip-list")).click();
     await page.locator(t("vt-row-tonari")).click();
     assert.equal(await name.textContent(), expected[0]);
+    assert.equal(await category.textContent(), "シーシャ屋");
     assert.equal(await card.locator(".vt-perk").textContent(), "0円");
     assert.doesNotMatch(await card.textContent(), /客席でつむぎに会える/);
     assert.equal(await count.textContent(), "+1");
@@ -910,6 +913,14 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("vt-chip-wide")).click();
     await assertSignLayout();
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-sign-overview.png` });
+    for (const [id, label] of [["shop", "ショップ"], ["kannon", "心得の盤"], ["axe_bar", "ミニゲーム"], ["rest", "自宅"]]) {
+      await page.locator(t("vt-chip-list")).click();
+      await page.locator(t(`vt-row-${id}`)).click();
+      assert.equal(await category.textContent(), label);
+      assert.equal(await category.locator("svg").count(), 1);
+      await assertFits(page, "map");
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-type-${id}.png` });
+    }
   }, { ...SHORT, hasTouch: false, isMobile: false, pageEntry: entry });
 
   await check("first-shop-errand-shows-lemon-plus-without-scrolling", async page => {
