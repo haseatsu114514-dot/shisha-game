@@ -5,6 +5,7 @@ import fs from "node:fs";
 import vm from "node:vm";
 
 const source = fs.readFileSync(new URL("../js/chapters/ch4-dubai-daily.js", import.meta.url), "utf8");
+const deadlines = source.slice(source.indexOf("const DEADLINE ="), source.indexOf("\n\n", source.indexOf("const MANDATORY_VISITS =")));
 const spotSource = source.slice(source.indexOf("const spotNow ="), source.indexOf("/** 今の時間・物語の時点で地図に出す行き先。 */"));
 const actionSource = source.slice(source.indexOf("async function performDubaiSpot("), source.indexOf("/**\n * ラクダレース。"));
 assert(spotSource && actionSource, "read actual production functions");
@@ -38,7 +39,7 @@ const context = vm.createContext({
   // 通いの続き（#4010）はこの検査では開かない（龍龍水煙所での再生は visit_chains_wiring.mjs）
   chainVisitDue: async () => null, playChainStage: async () => false,
 });
-vm.runInContext(`${spotSource}\n${actionSource}\nthis.mapSpot = spotNow; this.perform = performDubaiSpot;`, context);
+vm.runInContext(`${deadlines}\n${spotSource}\n${actionSource}\nthis.mapSpot = spotNow; this.perform = performDubaiSpot;`, context);
 const reset = money => {
   context.state = state(money); due = true; cancel = false; switchOnBg = false; night = null;
   payments = []; stamina = []; learned = []; played = []; guards = []; bondAfter = null; bondAfterLoad = true; bondAfterMarked = [];

@@ -25,7 +25,6 @@ await suite("judge-comment-2190", async check => {
         finalize(cs);
         window.J = { saved: JSON.stringify(cs), finalize, result: await import("./js/craft/result.js") };
       });
-      const storage = await storageSnapshot(page);
       for (const [kind, expected] of [
         ["three-ideal", /提供も2回の調整も、いい温度だった/],
         ["three-ideal-next", /提供も2回の調整も、いい温度だった/],
@@ -42,8 +41,11 @@ await suite("judge-comment-2190", async check => {
           if (kind === "recorded-miss") Object.assign(J.cs.careHistory[1], { temp: .2, score: 40, inZone: false });
           if (kind === "legacy") delete J.cs.pull.inZone;
           J.before = JSON.stringify(J.cs);
-          J.run = J.result.resultTable(J.cs, J.result.outcomeOf(J.cs.total).rank);
         }, kind);
+        const storage = await storageSnapshot(page);
+        await page.evaluate(() => {
+          J.run = J.result.resultTable(J.cs, J.result.outcomeOf(J.cs.total).rank);
+        });
         await page.locator('[data-test="result-next"]').waitFor();
         const deductions = page.locator(".rt-judge-deduction");
         assert.equal(await deductions.count(), 3);
@@ -88,6 +90,7 @@ await suite("judge-comment-2190", async check => {
         await page.locator('[data-test="tournament-result"]').waitFor({ state: "detached" });
       }
       // Chapters two and three share this judge panel; chapter four renders its actual final standings view.
+      const storage = await storageSnapshot(page);
       for (const chapter of [2, 3, 4]) {
         const expectedIds = chapter === 2 ? ["uezono", "dr_charcoal", "sensu"] : chapter === 3 ? ["emil", "dr_charcoal", "sensu"] : ["sensu", "da_silva", "emil"];
         await page.evaluate(async ({ chapter, expectedIds }) => {

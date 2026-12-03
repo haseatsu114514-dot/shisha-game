@@ -147,7 +147,7 @@ export const CH4_DUBAI_SPOTS = Object.freeze([
   spot({ ...DUBAI_MAP_PLACES.alley_cafe, id: "ch4_dubai_alley", place: "alley_cafe", area: "路地の奥", theme: "store", glyph: "茶",
     preview: CH4_PLACE_BG.alley_cafe, cost: 3000, stamina: -10, stat: "technique", desc: "古い台が並ぶ小さなカフェ。現地のメニューから一台頼んで吸う。一台3,000円（約70ディルハム）。夜は常連が集まる。" }),
   // 龍龍水煙所（王煙楼の店）は最初から出す。王煙楼に会うまでは店主の顔は「？」（daily/spot-people.js）。背景は仮置き。
-  spot({ id: "ch4_dubai_longlong", place: "longlong", label: "龍龍水煙所", area: "世界大会のあいだの店", x: 47, y: 44, theme: "rival", glyph: "龍",
+  spot({ id: "ch4_dubai_longlong", place: "longlong", label: "龍龍水煙所", area: "世界大会のあいだの店", x: 59, y: 45, theme: "rival", glyph: "龍",
     face: LONGLONG_CHAR, freshnessKey: LONGLONG_CHAR, preview: LONGLONG_BG, cost: 6000, stamina: -12, stat: "insight",
     closedOn: 5, closedFrom: value => !!value?.met?.[LONGLONG_CHAR],
     desc: "中国の水煙の老舗が、世界大会に合わせて出した店。一台6,000円（約140ディルハム）。夜がにぎわう。" }),
