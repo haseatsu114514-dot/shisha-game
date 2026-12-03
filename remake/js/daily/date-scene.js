@@ -84,7 +84,7 @@ function shortDateScene(id, venue, short, { growth = true } = {}) {
     lines: [
       { speaker: "", text: `${state.slot === 0 ? "定休日の午後。" : "仕事を終えてから。"}『${venue.name}』で、${name}といつもの一台を分け合う。` },
       ...short.lines.map(line => ({ speaker: line.speaker ?? id, ...(line.face ? { face: line.face } : {}), text: line.text,
-        ...(line.inner ? { inner: line.inner } : {}) })),
+        ...(line.inner ? { inner: line.inner } : {}), ...(line.voice ? { voice: line.voice } : {}) })), // voice: コロちゃんの腹話術（korochan）
       ...(growth ? [{ type: "apply", stats: { [short.stat]: 2 } }] : []),
     ],
     branches: {},

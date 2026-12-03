@@ -191,7 +191,8 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
   const width = s => [...s].reduce((n, c) => n + (c.charCodeAt(0) < 128 ? 0.5 : 1), 0);
   const own = { minto: "pepermint", rio: "drfookah", samechan: "shishark" };
   const written = Object.keys(data.shortDates || {});
-  assert.ok(written.includes("tsumugi"), "tsumugi has the first set of everyday dates");
+  // ましろは第3章から東京に住み、地元のデートの誘いが来ない（daily/romance.js の hometownDateOpen）ので書かない（LDS02）
+  assert.deepEqual(written.sort(), ids.filter(id => id !== "mashiro").sort(), "every hometown lover has everyday dates");
   assert.equal(SHORT_DATE_CYCLE, 3);
   for (const id of written) {
     assert.ok(ids.includes(id), `${id}: everyday dates only for lovers with dates`);
@@ -209,6 +210,8 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
           assert.doesNotMatch(line.text, /。$/, `${id}/${venue}: speech has no trailing 。 (${line.text})`);
           assert.ok(assetExists(`assets/sprites/characters/${id}/chr_${id}_${line.face}.png`), `${id}/${venue}: face ${line.face}`);
         }
+        // 声を変えるのは、サメちゃんのコロちゃん（腹話術の表情）だけ
+        if ("voice" in line) assert.ok(id === "samechan" && line.voice === "korochan" && line.face === "ventriloquism", `${id}/${venue}: voice`);
       }
       assert.doesNotMatch(JSON.stringify(short), /上がった|【/, `${id}/${venue}: no reward cue in the text`);
     }
@@ -257,6 +260,11 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
     assert.deepEqual(scene.lines.at(-1), { type: "apply", stats: { [plan.short.stat]: 2 } });
     assert.ok(!dateScene("tsumugi", venue, { growth: false }).lines.some(line => line.type === "apply"), "Samechan's flow adds the stat itself");
   }
+  // コロちゃんの行は、腹話術の声のまま画面へ渡す
+  state.lovers = ["samechan"]; state.chapter = 2; state.loveLevel.samechan = 5;
+  state.flags[dateTopicFlag("samechan")] = 7;
+  const korochan = dateScene("samechan", dateVenue("samechan")).lines.filter(line => line.voice);
+  assert.deepEqual(korochan.map(line => [line.speaker, line.face, line.voice]), [["samechan", "ventriloquism", "korochan"]]);
   // 話題のデートの回は、今までどおり選択肢つきの台本
   state.flags[dateTopicFlag("tsumugi")] = 9;
   assert.ok(dateScene("tsumugi", dateVenue("tsumugi")).lines.some(line => line.type === "choice"));
