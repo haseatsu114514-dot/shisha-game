@@ -184,6 +184,7 @@ function readStage(value, chainId, stage, choose, factsNow = {}) {
   const queue = [...scene.lines];
   const texts = [];
   const remembered = [];
+  let visibleStill = null;
   while (queue.length) {
     const line = queue.shift();
     if (line.type === "choice") {
@@ -199,9 +200,17 @@ function readStage(value, chainId, stage, choose, factsNow = {}) {
       if (key) queue.unshift(...scene.branches[key]);
     } else if (line.type === "remember") remembered.push(line.memory_id);
     else if (line.type === "sfx") assert(line.id, `${stage.id}: SE ID`);
-    else if (!line.type) texts.push(line.text);
+    else if (line.type === "show_cg") {
+      assert.equal(visibleStill, null);
+      assert.equal(line.cg_id, "cg_hiyori_after_work");
+      visibleStill = line.cg_id;
+    } else if (line.type === "hide_cg") {
+      assert(visibleStill, stage.id);
+      visibleStill = null;
+    } else if (!line.type) texts.push(line.text);
     else assert.fail(`${stage.id}: 想定外の行 ${line.type}`);
   }
+  assert.equal(visibleStill, null, stage.id);
   assert(recordChainStage(value, chainId, stage.id, pending[stage.id] ?? null), `${stage.id}: 記録できない`);
   return { texts, remembered };
 }

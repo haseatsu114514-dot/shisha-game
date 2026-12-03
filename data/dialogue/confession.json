@@ -1662,7 +1662,7 @@
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "blush",
           "text": "ハジメ。私、ハジメが好き。……お客さんとしてじゃなくて"
         },
         {
@@ -1694,24 +1694,24 @@
         "before_leave": [
           {
             "speaker": "noor",
-            "face": "normal",
+            "face": "sad",
             "text": "ハジメは、いつか日本に帰る。分かってる。だから、言わないでおこうと思ってた"
           },
           {
             "speaker": "noor",
-            "face": "normal",
+            "face": "serious",
             "text": "でも、言わないまま見送ったら、きっと毎日ここで後悔する"
           }
         ],
         "came_back": [
           {
             "speaker": "noor",
-            "face": "normal",
+            "face": "sad",
             "text": "ハジメが日本に帰ってから、毎日ここで後悔してた"
           },
           {
             "speaker": "noor",
-            "face": "normal",
+            "face": "serious",
             "text": "言わないまま、行かせちゃったって。……だから、今日は言う"
           }
         ],
@@ -1727,12 +1727,12 @@
         "visiting": [
           {
             "speaker": "noor",
-            "face": "normal",
+            "face": "sad",
             "text": "ハジメは、また日本に帰る。分かってる。だから、言わないでおこうと思ってた"
           },
           {
             "speaker": "noor",
-            "face": "normal",
+            "face": "serious",
             "text": "でも、言わないまま帰したら、きっと毎日ここで後悔する"
           }
         ]
@@ -1812,7 +1812,7 @@
         },
         {
           "speaker": "noor",
-          "face": "smile",
+          "face": "blush",
           "text": "指切りじゃなくて、こっち。……今日から、恋人だから"
         },
         {
@@ -1847,7 +1847,7 @@
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "sad",
           "text": "……そっか。うん。ちゃんと言ってくれて、ありがと"
         },
         {

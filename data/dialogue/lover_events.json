@@ -1405,6 +1405,10 @@
           "face": "smile",
           "text": "いいね、それ。お互い、分かったふりは禁止"
         },
+        {"speaker": "", "face": "", "text": "駅を出てすぐの豆屋の軒先で、凛想さんが眼鏡を出した。値札の細い字に、ぐっと顔を寄せる。"},
+        {"speaker": "rio", "face": "normal", "text": "ブルーベリーの香り、だって。豆だけで？ これは気になる"},
+        {"speaker": "hajime", "face": "normal", "text": "分かったら、ノートに書くんですか？"},
+        {"speaker": "rio", "face": "smile", "text": "今夜は書かない。一杯ずつ頼んで、君と答え合わせしたい"},
         {
           "speaker": "",
           "face": "",
@@ -4951,7 +4955,7 @@
         },
         {
           "speaker": "noor",
-          "face": "surprise",
+          "face": "blush",
           "text": "……困った。手を離さないと、運転できない"
         },
         {
@@ -5096,7 +5100,7 @@
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "blush",
           "text": "……今は隣にいるから、小さい声でも届くね"
         },
         {
@@ -5394,7 +5398,7 @@
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "blush",
           "text": "……水、止めよっか。もう、びしょびしょだし"
         },
         {
@@ -5473,12 +5477,12 @@
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "serious",
           "text": "……会いたい時は、その時に言う。だから、今言う"
         },
         {
           "speaker": "noor",
-          "face": "smile",
+          "face": "blush",
           "text": "ハジメ、会いたかった。隣にいるのに"
         },
         {
@@ -5846,7 +5850,7 @@
         },
         {
           "speaker": "noor",
-          "face": "smile",
+          "face": "blush",
           "text": "ごめん、ブレーキ忘れた"
         },
         {
@@ -5866,7 +5870,7 @@
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "blush",
           "text": "砂だから、どこも痛くない。……ただ、顔が熱い。砂のせいにしていい？"
         },
         {
