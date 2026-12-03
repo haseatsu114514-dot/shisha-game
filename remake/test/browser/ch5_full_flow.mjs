@@ -763,14 +763,15 @@ await suite("ch5-full-flow", async check => {
     assert.equal(state.flags._story_shuraba_unresolved, true, "Two lovers at the party: the affair comes out and stays unresolved");
     assert.deepEqual(state.flags._ch5_party_conflict, ["tsumugi", "minto"], "Those who reacted at the party are recorded (#2815)");
     assert.equal(state.slot, 0, "The party does not use a free action");
-    // 2026-11-11 演出: 席の引き金（みんとの隣）→ 打ち明け → つむぎ → 隣に座ったみんとが最後 → お開き。
+    // 2026-11-11 演出: 席の引き金（みんとの隣）→ 打ち明け → 反応 → お開き。
+    // 反応は弱い怒りから強い怒りへの固定順で、みんと → つむぎ（2026-12-03 オーナー決定・Issue #4690。隣に座った人を最後にしない）。
     const read = await page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map(row => row.text));
     const at = needle => read.findIndex(text => text.includes(needle));
     for (const needle of ["今日は、隣に座っていいんだよね", "隣からじゃ、なかった", "一人だけじゃ、ありません", "ちゃんと聞くのは、初めてです",
       "私たち、付き合ってるよね", "本当にごめんなさい", "店が広くなった"]) assert(at(needle) >= 0, `Read: ${needle}`);
     assert(at("今日は、隣に座っていいんだよね") < at("隣からじゃ、なかった"), "The seat triggers it");
     assert(at("隣からじゃ、なかった") < at("一人だけじゃ、ありません"), "Then the confession");
-    assert(at("ちゃんと聞くのは、初めてです") < at("私たち、付き合ってるよね"), "The lover next to Hajime speaks last");
+    assert(at("私たち、付き合ってるよね") < at("ちゃんと聞くのは、初めてです"), "Reactions in the fixed order, not the seat");
     assert(read.includes("正直に言う"), "The answer is the player's choice");
     assert.equal(await page.evaluate(() => document.body.dataset.sceneMood), undefined, "The shuraba air is cleared after the party");
     // 話し直しが済むまで、恋人からは何も届かない（朝のひとこと・誘い・物語のLIME）。

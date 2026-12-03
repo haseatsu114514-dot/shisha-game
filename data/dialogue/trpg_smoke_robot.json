@@ -311,7 +311,7 @@
       "answers": {
         "since": {
           "title": "技師が引退した日",
-          "text": "三か月前、ピコを作った技師が引退して地球へ帰った日から。",
+          "text": "三ヶ月前、ピコを作った技師が引退して地球へ帰った日から。",
           "lines": "trpg_smoke_robot_ask_maker_since"
         },
         "route": {
@@ -1143,7 +1143,7 @@
           "speaker": "samechan",
           "role": "管制AIナビ／物語",
           "face": "serious",
-          "text": "失敗は三か月前から。ピコを作った技師が、地球へ帰った日です"
+          "text": "失敗は三ヶ月前から。ピコを作った技師が、地球へ帰った日です"
         },
         {
           "speaker": "hajime",

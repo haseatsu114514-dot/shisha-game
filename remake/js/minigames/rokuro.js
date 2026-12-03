@@ -1,10 +1,15 @@
 import { readRokuroResult } from "../../previews/rokuro/model.mjs";
 import { portraitStyle } from "../core/portrait-style.js";
 
-export function runRokuro({ host, signal, muted = false, volume = 0.6, time = "day" } = {}) {
+/**
+ * 雲窯のろくろを iframe で開く。tiers（選べる段）・tier（はじめに選んでおく段）・cleared（クリア済みの段）は play-tiers.js の記録から。
+ * 戻り値は「これにする」を押した結果（readRokuroResult で検査済み。clears にこの回クリアした段）か、やめたら null。
+ */
+export function runRokuro({ host, signal, muted = false, volume = 0.6, time = "day", tiers = ["easy"], tier = "easy", cleared = [] } = {}) {
   if (!host || signal?.aborted) return Promise.resolve(null);
   const src = new URL("../../previews/rokuro/index.html", import.meta.url);
-  src.search = new URLSearchParams({ embed: "1", mute: muted ? "1" : "0", vol: String(volume), time, style: portraitStyle() });
+  src.search = new URLSearchParams({ embed: "1", mute: muted ? "1" : "0", vol: String(volume), time, style: portraitStyle(),
+    tiers: tiers.join(","), tier, cleared: cleared.join(",") });
   return new Promise(resolve => {
     const frame = document.createElement("iframe");
     frame.className = "rokuro-frame";

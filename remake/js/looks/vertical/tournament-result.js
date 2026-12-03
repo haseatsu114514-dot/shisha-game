@@ -54,7 +54,9 @@ function arrangeRecord(table) {
   table.append(footer);
   added.push(footer);
   const detail = $(".rt-detail-scroll");
-  const note = detail.querySelector(".rt-good-point, .rt-next-tip");
+  const nextTip = detail.querySelector(".rt-next-tip");
+  if (nextTip) $(".rt-layout").prepend(keep(nextTip));
+  const note = detail.querySelector(".rt-good-point");
   note?.classList.add("review-line");
   const parts = [...detail.children].filter(node => !node.matches("h4, .rt-part.total, .review-line"));
   detail.append(review("工程別の評価・審査員評", parts.map(keep), "review-more"));

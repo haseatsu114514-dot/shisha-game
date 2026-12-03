@@ -93,7 +93,20 @@ for (const id of ["hajime", "hazime"]) {
 }
 assert(all.allFaceIconUrls().includes(all.faceIconUrl("hajime")));
 assert(!all.allFaceIconUrls().includes("img/ui/face_icons/new/face_hajime.webp"));
-assert.equal(all.portraitInfo("minto", "normal").src, "img/sprites/character_variants/new/minto/chr_minto_normal.webp");
+assert.equal(all.portraitInfo("minto", "normal").src, "img/sprites/character_variants/new/handdrawn/minto/chr_minto_normal.webp");
+for (const [id, faces] of Object.entries(all.DB.manifest.handdrawnPortraits)) {
+  for (const face of faces) {
+    const current = all.portraitInfo(id, face);
+    assert.equal(current.face, face);
+    assert.ok(current.src.includes("/new/handdrawn/"), current.src);
+    const previous = all.portraitInfo(id, face, "new");
+    assert.ok(!previous.src.includes("/handdrawn/"));
+    if (id === "hiyori" && face.startsWith("axe_rage")) assert.equal(previous.face, "office_mukii");
+  }
+}
+assert.match(all.portraitInfo("oneesan", "smile").src, /handdrawn\/minto\/chr_minto_ura_smile\.webp$/);
+assert.match(all.portraitInfo("minto", "smile", undefined, "swim").src, /handdrawn\/minto\/chr_minto_swim_smile\.webp$/);
+assert.equal(all.portraitInfo("mashiro", "normal").src, all.portraitInfo("mashiro", "normal", "new").src);
 assert.equal(all.img("backgrounds/bg_tonari_inside_day.png"), "img/backgrounds/bg_tonari_inside_day.webp");
 assert.equal(all.faceIconUrl("oneesan", null, { style: "classic" }), "img/ui/face_icons/face_minto_private.webp");
 assert.equal(all.faceIconUrl("oneesan"), "img/ui/face_icons/new/face_minto_private.webp");

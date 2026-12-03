@@ -34,7 +34,9 @@ def scan(node, file):
         speaker, face = node.get("speaker"), node.get("face")
         if isinstance(speaker, str) and speaker in portraits and isinstance(face, str):
             checked += 1
-            if face not in portraits[speaker].get("faces", []) and face not in variant_faces.get(speaker, {}).get("faces", []):
+            if (face not in portraits[speaker].get("faces", [])
+                    and face not in variant_faces.get(speaker, {}).get("faces", [])
+                    and face not in manifest.get("handdrawnPortraits", {}).get(speaker, [])):
                 warn("portrait-face", file, f"{speaker}.{face}")
         metadata = node.get("metadata")
         if isinstance(metadata, dict):

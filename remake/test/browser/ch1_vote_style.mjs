@@ -5,7 +5,12 @@ import { suite, baseURL } from "./support.mjs";
 const CONFIG_KEY = "suien_remake_config";
 const t = (id) => `[data-test="${id}"]`;
 const titleReady = (page) => page.locator(t("title-new")).waitFor({ timeout: 40000 });
-const checkedVersion = (page) => page.locator(`${t("cfg-craft-version")} button[aria-checked="true"]`).getAttribute("value");
+// #4696: 審査方式の切替は通常の設定画面から外した（保存キー craftVersion と DBG の切替は残る）。
+const savedVersion = (page) => page.evaluate(async () => (await import("./js/core/craft-version.js")).normalizeCraftVersion((await import("./js/core/state.js")).config.craftVersion));
+const setVersion = (page, value) => page.evaluate(async (value) => {
+  const { config, saveConfig } = await import("./js/core/state.js");
+  config.craftVersion = value; saveConfig();
+}, value);
 const benchVersion = (page) => page.locator(".bench").first().getAttribute("data-craft-version");
 const LONG = 150000;
 
@@ -33,18 +38,17 @@ const ruleText = (page) => page.evaluate(async () => (await import("./js/scenes/
 await suite("ch1-vote-style", async (check) => {
   await check("defaults-and-choice-persist", async (page) => {
     await page.locator(t("title-config")).click();
-    assert.deepEqual(await page.locator(`${t("cfg-craft-version")} button`).allTextContents(), ["いままで", "桜井式"]);
+    assert.equal(await page.locator(t("cfg-craft-version")).count(), 0, "審査方式は設定画面に出さない（DBG で切り替える）");
     assert.equal(await page.locator(t("cfg-vote-style")).count(), 0, "審査の方式だけの設定は無い（版で決まる）");
-    assert.equal(await checkedVersion(page), "renewal", "何も選んでいない端末はリニューアル");
+    assert.equal(await savedVersion(page), "renewal", "何も選んでいない端末はリニューアル");
     assert.match(await ruleText(page), /第四条　審査.*その回までに仕上げた工程/);
-    // 桜井版を選ぶと保存され、次に開いても桜井版のまま。競技規則に桜井式の審査の条が出る。
-    await page.locator(`${t("cfg-craft-version")} button[value="sakurai"]`).click();
+    // 桜井版を保存すると、読み込み直しても桜井版のまま。競技規則に桜井式の審査の条が出る。
+    await setVersion(page, "sakurai");
     assert.equal(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).craftVersion, CONFIG_KEY), "sakurai");
     await page.reload(); await titleReady(page);
-    await page.locator(t("title-config")).click();
-    assert.equal(await checkedVersion(page), "sakurai", "選んだ版は保たれる");
+    assert.equal(await savedVersion(page), "sakurai", "選んだ版は保たれる");
     assert.match(await ruleText(page), /第四条　審査.*その回に仕上げた工程.*制作ボーナス.*攻めの帯/);
-    await page.locator(`${t("cfg-craft-version")} button[value="renewal"]`).click();
+    await setVersion(page, "renewal");
     assert.match(await ruleText(page), /その回までに仕上げた工程/, "リニューアルへ戻すと、いままでの規則");
   });
 

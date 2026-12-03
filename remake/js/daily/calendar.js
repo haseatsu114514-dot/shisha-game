@@ -31,7 +31,7 @@ import { samechanDateReady, playSamechanDate } from "./samechan-date.js";
 import { afterStory, isFinaleEvent, playFinale, isFriendEvent, playFriendHangout } from "./bonds.js";
 import { syncSamechanKnowledge, maybeSamechanEncounter, visitSamechan } from "./samechan.js";
 
-import { invitationCost, invitationGrowth, storeInvitationSpot, storeInvitationDialogue, invitationVisitSpot, immediateInvitation } from "./invitations.js";
+import { invitationCost, invitationGrowth, invitationSlots, storeInvitationSpot, storeInvitationDialogue, invitationVisitSpot, immediateInvitation } from "./invitations.js";
 import { bondInvitation } from "./lime-pacing.js";
 import { visitHiyoriAtShop, playHiyoriEvent, playHiyoriHangout, hiyoriShopLocation } from "./hiyori.js";
 import { cityGuestAtShop, visitCityGuestAtShop } from "./city-guests.js";
@@ -879,7 +879,7 @@ function spotExpTarget(spot) {
 function invitationExp(inv) {
   if (!inv?.sender) return null;
   const target = { key: inv.sender, person: inv.sender, bond: bondInvitation(inv.event, inv.sender) };
-  if (inv.event === "__sumi_baito__") target.shiftSlots = SHIFT_SLOTS;
+  if (inv.event === "__sumi_baito__") target.shiftSlots = invitationSlots(inv.event);
   return target;
 }
 
@@ -939,7 +939,10 @@ async function runInvitation(inv, { advanceSlot = false } = {}) {
         state.flags._private_night_char = inv.sender;
       }
       // スミさんに呼ばれたシフトも、昼から夜までの店番（2コマ）
-      if (advanceSlot) state.slot = inv.event === "__sumi_baito__" ? Math.min(2, slot + SHIFT_SLOTS) : state.slot + 1;
+      if (advanceSlot) {
+        const slots = invitationSlots(inv.event);
+        state.slot = slots > 1 ? Math.min(2, slot + slots) : state.slot + slots;
+      }
     }
     return { done, spent, xp };
   } finally { releaseSave(); }

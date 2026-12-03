@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
-import { VOTE_SETTING_OPTIONS } from "../js/core/vote-style.js";
-import * as craftVersion from '../js/core/craft-version.js';
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const storage = new Map();
 const context = vm.createContext({ console, setTimeout, clearTimeout, localStorage: {
@@ -57,6 +55,17 @@ test('private missing fallback remains private or absent', () => {
 test('explicit comparison does not change saved preference', () => {assert.equal(data.portraitInfo('tsumugi','normal','classic').style,'classic');assert.equal(state.config.portraitStyle,'new');});
 test('config survives reload independently of game state', () => {
  state.config.portraitStyle='new';state.saveConfig();state.config.portraitStyle='classic';state.loadConfig();assert.equal(state.config.portraitStyle,'new');assert.equal(state.state,null);
+});
+test('debug rollback persists, then the latest edition can be restored', () => {
+ for (const choice of ['previous','new']) {
+  state.config.portraitStyle=choice;
+  state.saveConfig();
+  state.config.portraitStyle='classic';
+  state.loadConfig();
+  assert.equal(state.config.portraitStyle,choice);
+  assert.equal(style.portraitStyle(true),choice==='previous'?'new':'latest');
+  assert.equal(style.portraitStyle(),'new');
+ }
 });
 test('old config without key migrates to new without touching other settings', () => {
  storage.set(state.CONFIG_KEY,'{"mute":true,"bgmVolume":0.25}');state.config.portraitStyle='classic';state.loadConfig();
@@ -178,17 +187,19 @@ function el(selector,attrs={},children=[]) {
 const configCtx = vm.createContext({config:state.config,document:{body:{dataset:{screen:'vn'}}},el,
  saveConfig(){saves++;},applyVolumes(){},createUiThemeSelect(){return {};},
  LOOKS:[{id:'classic',label:'現行'},{id:'neo',label:'新版'}],DISABLED_LOOKS:['neo'],normalizeLook(v){return v||'classic';},setLook(){},
- VOTE_SETTING_OPTIONS,normalizeCraftVersion:craftVersion.normalizeCraftVersion,
  comicLoadingRequired:loading.comicLoadingRequired,setLoadingComicsMode:loading.setLoadingComicsMode,
  fullscreenButton(){return null;},saveTransferRow(){return {};},
  modal(args){modalArgs=args;return Promise.resolve(true);}});
 vm.runInContext(titleSource.slice(titleSource.indexOf('export async function openConfig')).replace('export async function','async function')+';globalThis.openConfig=openConfig;',configCtx);
 await configCtx.openConfig({onChange:(key,value)=>changed=[key,value]});
 const find = (node,test) => node?.dataset?.test===test ? node : (node?.children||[]).map(n=>find(n,test)).find(Boolean);
-const control=find(modalArgs.body,'cfg-portrait-style');
-test('settings expose independent classic/new control',()=>{assert.ok(control);assert.deepEqual(Array.from(control.children,option=>option.value),['classic','new']);assert.ok(find(modalArgs.body,'cfg-intro-art'));assert.equal(find(modalArgs.body,'title-layout-settings'),undefined);});
-test('changing settings persists and notifies current VN',()=>{const pick=value=>control.children.find(b=>b.value===value).onclick();pick('new');assert.equal(saves,1);assert.deepEqual(changed,['portraitStyle','new']);assert.deepEqual(Array.from(control.children,b=>b['aria-checked']),['false','true']);});
-configCtx.document.body.dataset.screen='preview';control.children.find(b=>b.value==='classic').onclick();
+// #4696: 開発向けの5項目（審査方式・会話の立ち絵・カットインの絵柄と変身・左右の余白・効き目の色）は設定から外した。
+// 保存キーと読む側は残すので、画風の切替は DBG と会話プレビューで行う。
+const RETIRED_CONTROLS=['cfg-craft-version','cfg-portrait-style','cfg-intro-art','cfg-intro-transition','cfg-side-area','cfg-stat-effect-colors'];
+const control=find(modalArgs.body,'cfg-text-speed');
+test('settings omit the developer-facing controls',()=>{for(const id of RETIRED_CONTROLS) assert.equal(find(modalArgs.body,id),undefined,id);assert.equal(find(modalArgs.body,'title-layout-settings'),undefined);});
+test('changing settings persists and notifies current VN',()=>{const pick=value=>control.children.find(b=>b.value===value).onclick();pick('3');assert.equal(saves,1);assert.deepEqual(changed,['textSpeed',3]);assert.deepEqual(Array.from(control.children,b=>b['aria-checked']),['false','false','true','false']);});
+configCtx.document.body.dataset.screen='preview';control.children.find(b=>b.value==='2').onclick();
 test('isolated preview does not write user settings',()=>assert.equal(saves,1));
 await configCtx.openConfig();
 test('isolated preview omits the loading comic preference',()=>assert.equal(find(modalArgs.body,'cfg-loading-comics'),undefined));
@@ -212,9 +223,9 @@ await configCtx.openConfig();
 test('reopened settings reflect the saved loading comic preference',()=>{
  assert.equal(find(modalArgs.body,'cfg-loading-comics').children[1]['aria-checked'],'true');
 });
-test('settings use four sections and retain undecided options',()=>{
+test('settings keep four sections without the developer-facing controls',()=>{
  assert.deepEqual(Array.from(modalArgs.body.children.filter(n=>n.selector==='h4.cfg-heading'),n=>n.text),['セーブ','音','文字と演出','画面']);
- for(const id of ['cfg-craft-version','cfg-portrait-style','cfg-intro-art','cfg-intro-transition','cfg-side-area','cfg-stat-effect-colors']) assert.ok(find(modalArgs.body,id),id);
+ for(const id of RETIRED_CONTROLS) assert.equal(find(modalArgs.body,id),undefined,id);
  assert.equal(find(modalArgs.body,'cfg-fast-daily'),undefined);
 });
 state.config.shortSeen=false;state.config.fastDaily=true;

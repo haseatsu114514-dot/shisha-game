@@ -47,7 +47,7 @@ Keep the menus visually tied to the game world, not to a SaaS app aesthetic. Use
 
 For a design-only request, name one affected screen, reuse its current art and exact game state, and propose two concrete compositions within the approved direction. Explain the three most important differences and provide comparable images or an existing preview. Do not describe a static mockup as working gameplay.
 
-For an implementation request, apply the selected direction to the existing components, compare the real render at desktop and landscape phone sizes, and report the verified result.
+For an implementation request, apply the selected direction to the existing components, compare the real render in the vertical look at a portrait phone size (landscape is no longer used; AGENTS.md), and report the verified result.
 
 ## Upstream source
 

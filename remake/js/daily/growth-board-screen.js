@@ -502,7 +502,7 @@ export function openBoard({ place = null, onExit = null } = {}) {
       return p ? placed(el("img.gb-portrait", { src: p.src, alt: "", dataset: { who: node.who, face: p.face, test: "board-portrait" } }), node.who, p.style) : null;
     }
     if (node.kind === "skill" && shown !== "hidden") {
-      const p = portraitInfo("hajime", PANEL_FACE[node.id] || "normal");
+      const p = portraitInfo("hajime", PANEL_FACE[node.id] || "normal", portraitStyle());
       return p ? placed(el("img.gb-portrait", { src: p.src, alt: "", dataset: { who: "hajime", face: p.face, test: "board-portrait" } }), "hajime", p.style) : null;
     }
     return null;

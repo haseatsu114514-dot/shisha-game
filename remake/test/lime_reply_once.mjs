@@ -6,6 +6,7 @@ import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import test from 'node:test';
 import { chapterFeatureEnabled } from '../js/core/chapter-features.js';
+import { invitationSlots } from '../js/daily/invitations.js';
 
 const source = await fs.readFile(new URL('../js/daily/phone.js', import.meta.url), 'utf8');
 const mediaCatalog = JSON.parse(await fs.readFile(new URL('../data/lime_media.json', import.meta.url), 'utf8'));
@@ -59,7 +60,7 @@ async function fixture({ lover = false, reply = response, invitation = false, co
     // 朝の配分（LM08）。この試験は1件のやりとりだけを見るので、配分は使わない
     'lime-pacing.js': { LIME_PACING: { softCap: 2, hardCap: 3, backlog: 3, quietDays: 2 }, isWorkInvite: m => ['__sumi_baito__', '__mukai_baito__'].includes(m?.accept_event),
       storyPaceClass: () => 'must', pacingHistory: () => ({ lastBySender: new Map(), lastAny: -Infinity, yesterday: 0, unread: 0 }), overdue: () => 1.5, urgency: () => 1, dayCap: () => 2, bondInvitation: () => false },
-    'invitations.js': { invitationCost: () => cost, storeInvitationSpot: noop, visitReminderSpot: noop, invitationVisitSpot: noop, immediateInvitation: () => false, missedInvitationNote: () => null },
+    'invitations.js': { invitationCost: () => cost, invitationSlots, storeInvitationSpot: noop, visitReminderSpot: noop, invitationVisitSpot: noop, immediateInvitation: () => false, missedInvitationNote: () => null },
   };
   const context = vm.createContext({ console, setTimeout: (fn, ms) => { const id = {}; timers.set(id, { fn, ms }); return id; }, clearTimeout: id => timers.delete(id), requestAnimationFrame: noop, document: {}, Math, Date, Set, Promise });
   const modules = new Map();
@@ -373,7 +374,9 @@ test('accepted invitation saves one existing acknowledgement after the player re
   assert.deepEqual(JSON.parse(JSON.stringify(generated)), legacy);
   f.item.msg = JSON.parse(JSON.stringify(legacy)); // A serialized pre-template save.
   assert.equal(f.item.msg.accept_reply.stamp, 'st_sumi_ack');
-  const run = f.run(); f.picks[0].resolve({ text: '入ります！', go: true });
+  const run = f.run();
+  assert.equal(f.picks[0].options[0].label, '入ります！（行動2回）');
+  f.picks[0].resolve(f.picks[0].options[0]);
   await flush(); await f.finish(); await run;
   assert.deepEqual(logs(f.item).slice(0, 2), [
     { me: true, text: '入ります！' }, { me: false, sender: 'sumi', stamp: 'st_sumi_ack' },

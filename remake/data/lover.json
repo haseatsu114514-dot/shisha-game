@@ -1,6 +1,6 @@
 {
   "_comment": "恋人まわりの文面（旧版 web/js/game.js の定数から抽出・リメイク版専用）。{n} は付き合って何日目か。恋人とは LIME の誘い・連絡でつながる（会いに行くボタンは無し）。朝のひとこと（morning）は返事なしで読むだけ（2026-10-31 LM01）。",
-  "_comment_dateTopics": "topics: デートの話題（#4030）。デートを読み終えるたびに、元の台本（0）→ topics[0] → … と順に進み、一周したら元へ戻る（daily/date-scene.js の dateTopic）。arrive は元の台本のまま、mid・choiceQ・optA・optB・close を差し替える。店の名前は venues から入るので、話題はどの店でも成り立つように書く。",
+  "_comment_dateTopics": "topics: デートの話題（#4030）。デートを読み終えるたびに、元の台本（0）→ topics[0] → … と順に進み、一周したら元へ戻る（daily/date-scene.js の datePlan）。いつものデート（shortDates）を書いた恋人は、一周の後は短い版2回と話題1回の順になる（LDS01）。arrive は元の台本のまま、mid・choiceQ・optA・optB・close を差し替える。店の名前は venues から入るので、話題はどの店でも成り立つように書く。",
   "inviteLines": {
     "tsumugi": [
       "あの……",
@@ -2167,6 +2167,390 @@
           }
         }
       ]
+    }
+  },
+  "_comment_shortDates": "shortDates: いつものデート（2026-12-02 オーナー「そうしよう　友人キャラも結局そうだしね」・台帳 LDS01）。デートの話題（元の台本＋topics）を一周した後は、短い版2回に話題のデート1回の順で出す（daily/date-scene.js の datePlan）。恋人ごとに、店（venues の id）ごとに1本。短い版は書いてある店を順に回るので、同じ短い版は続けて出ない。店に着いた一行（「仕事を終えてから。『店』で、〇〇といつもの一台を分け合う。」）はコードが付ける。lines は2〜3行（speaker を省くと恋人の台詞、\"\" は地の文。voice: \"korochan\" はサメちゃんの腹話術の行だけ）。選択肢は無く、stat は能力+2の行き先（話題のデートの選択肢と同じ量）。話題をすべて読んだ後にだけ出るので、話題の中身を受けた一言を書いてよい。まだ書いていない恋人は、今までどおり話題のデートだけを巡回する（ましろは第3章から東京に住み、地元のデートが無いので書かない・LDS02）。",
+  "shortDates": {
+    "tsumugi": {
+      "kemurikusa": {
+        "stat": "technique",
+        "lines": [
+          {
+            "face": "smile",
+            "text": "……ここの煙、出てくるのが早いです。迷わない、まっすぐな黄色"
+          },
+          {
+            "speaker": "",
+            "text": "つむぎはタブレットに、まっすぐな線を一本だけ引いた。"
+          },
+          {
+            "face": "smile",
+            "text": "……今日は、この一本で完成です"
+          }
+        ]
+      },
+      "eden": {
+        "stat": "sense",
+        "lines": [
+          {
+            "face": "normal",
+            "text": "……ダブルアップルの煙は、焼いたりんごの、皮の色です"
+          },
+          {
+            "face": "smile",
+            "text": "……甘い色なので、今日は、甘えてもいい日です"
+          },
+          {
+            "speaker": "",
+            "text": "そう言って、つむぎは肩を少しだけこちらへ寄せた。"
+          }
+        ]
+      },
+      "pepermint": {
+        "stat": "charm",
+        "lines": [
+          {
+            "face": "normal",
+            "text": "……ここ、壁がにぎやかで、煙の色が見えにくいです"
+          },
+          {
+            "face": "smile",
+            "text": "……なので今日は、はじめさんの顔を見てます"
+          },
+          {
+            "speaker": "",
+            "text": "宣言どおり、つむぎは最後まで、こちらばかり見ていた。"
+          }
+        ]
+      },
+      "hideaway": {
+        "stat": "insight",
+        "lines": [
+          {
+            "face": "smile",
+            "text": "……ここ、静かで好きです。話さなくても、いい場所"
+          },
+          {
+            "speaker": "",
+            "text": "それきり二人とも黙って、同じ一台を交互に吸った。"
+          },
+          {
+            "face": "smile",
+            "text": "……黙ってても、今日の煙は、ちゃんと二人の色でした"
+          }
+        ]
+      }
+    },
+    "minto": {
+      "kemurikusa": {
+        "stat": "insight",
+        "lines": [
+          {
+            "face": "ura_normal",
+            "text": "……ここ、頼んでから出てくるまで、すごく早いね"
+          },
+          {
+            "face": "ura_smile",
+            "text": "……つい、時間を数えちゃった。お店の癖"
+          },
+          {
+            "face": "ura_smile",
+            "text": "……今日はお客さんだから、もう数えない"
+          }
+        ]
+      },
+      "eden": {
+        "stat": "sense",
+        "lines": [
+          {
+            "face": "ura_normal",
+            "text": "……ミントの入ってない煙、久しぶりに吸った"
+          },
+          {
+            "face": "ura_smile",
+            "text": "……はじめくんの隣だと、ちゃんと甘い味がする"
+          },
+          {
+            "speaker": "",
+            "text": "二口目は、さっきより少しだけ長く吸っていた。"
+          }
+        ]
+      },
+      "hideaway": {
+        "stat": "charm",
+        "lines": [
+          {
+            "face": "ura_normal",
+            "text": "……ここなら、誰にも見つからないね"
+          },
+          {
+            "face": "ura_smile",
+            "text": "……みんとじゃなくて、栞でいられる場所、ひとつ増えた"
+          },
+          {
+            "speaker": "",
+            "text": "テーブルの下で、小指だけそっと絡めてきた。"
+          }
+        ]
+      }
+    },
+    "rio": {
+      "kemurikusa": {
+        "stat": "technique",
+        "lines": [
+          {
+            "face": "smug",
+            "text": "出てくるの、早いね。……炭の置き方に、迷いがない"
+          },
+          {
+            "face": "normal",
+            "text": "仕事なら、ここの手順を一枚の紙にまとめるところ"
+          },
+          {
+            "face": "smile",
+            "text": "今日はやめとく。君の顔のほうを見ていたいから"
+          }
+        ]
+      },
+      "eden": {
+        "stat": "sense",
+        "lines": [
+          {
+            "face": "normal",
+            "text": "ダブルアップル、ここのはアニスが強めだね。……好きな配合"
+          },
+          {
+            "face": "smug",
+            "text": "君、今ちょっと甘いって顔した。当たり？"
+          },
+          {
+            "speaker": "",
+            "text": "答える前に、もう笑われていた。"
+          }
+        ]
+      },
+      "pepermint": {
+        "stat": "charm",
+        "lines": [
+          {
+            "face": "normal",
+            "text": "にぎやかな内装なのに、一台はすごく丁寧。……こういう店、好き"
+          },
+          {
+            "face": "smug",
+            "text": "仕事の目で見てたでしょって？　見てたよ。半分だけ"
+          },
+          {
+            "face": "smile",
+            "text": "残りの半分は、ずっと君を見てた"
+          }
+        ]
+      },
+      "hideaway": {
+        "stat": "insight",
+        "lines": [
+          {
+            "face": "normal",
+            "text": "看板のない店、好き。……香りが、外に逃げない"
+          },
+          {
+            "face": "smile",
+            "text": "この店の煙、君の上着に移ってる。……帰り道まで、一緒に吸える"
+          }
+        ]
+      }
+    },
+    "ageha": {
+      "kemurikusa": {
+        "stat": "technique",
+        "lines": [
+          {
+            "face": "surprise",
+            "text": "ちょ、出てくんの早っ！　うちが頼んだの、さっきじゃん！"
+          },
+          {
+            "face": "smile",
+            "text": "この速さ、うちの店でもマネしよ。……ムリか、バイブスちがうわ"
+          },
+          {
+            "face": "smile",
+            "text": "ハジメっちとなら、ゆっくりのほうがいいけどね"
+          }
+        ]
+      },
+      "eden": {
+        "stat": "sense",
+        "lines": [
+          {
+            "face": "normal",
+            "text": "ダブルアップル、オトナの味って感じ。……うち、背伸びしてる？"
+          },
+          {
+            "face": "smile",
+            "text": "ハジメっちが美味そうに吸うから、うちも好きになってきた"
+          },
+          {
+            "speaker": "",
+            "text": "ホースを持つ指は、今日は震えていなかった。"
+          }
+        ]
+      },
+      "pepermint": {
+        "stat": "charm",
+        "lines": [
+          {
+            "face": "surprise",
+            "text": "え、ここの内装カワイすぎん！？　ガチで推せる"
+          },
+          {
+            "face": "smile",
+            "text": "ハジメっち、撮って撮って。うちと煙、両方入るやつ"
+          },
+          {
+            "speaker": "",
+            "text": "撮ったその場で、待ち受けに設定していた。"
+          }
+        ]
+      },
+      "hideaway": {
+        "stat": "insight",
+        "lines": [
+          {
+            "face": "normal",
+            "text": "シーッ、て感じの店だね。……うち、声デカくない？"
+          },
+          {
+            "face": "smile",
+            "text": "静かなとこで、ハジメっちの声だけ聞いてんの、悪くないわ"
+          }
+        ]
+      }
+    },
+    "hiyori": {
+      "kemurikusa": {
+        "stat": "insight",
+        "lines": [
+          {
+            "face": "normal",
+            "text": "……私、この店の煙みたいに、すぐ消えちゃうの"
+          },
+          {
+            "face": "smile",
+            "text": "……なんてね。回転が早いお店、見てて気持ちいい！"
+          },
+          {
+            "speaker": "",
+            "text": "帰るまで、店の動きを楽しそうに目で追っていた。"
+          }
+        ]
+      },
+      "eden": {
+        "stat": "sense",
+        "lines": [
+          {
+            "face": "normal",
+            "text": "甘い煙に溶けて、私、いなくなっちゃいそう……"
+          },
+          {
+            "face": "smile",
+            "text": "……うそ。おなかすいた。帰りに、桃の何か食べよ"
+          }
+        ]
+      },
+      "pepermint": {
+        "stat": "charm",
+        "lines": [
+          {
+            "face": "surprise",
+            "text": "この内装、儚い女には眩しすぎる……！"
+          },
+          {
+            "face": "smile",
+            "text": "今日は儚いのやめた。この店では、はしゃぐほうが正解"
+          }
+        ]
+      },
+      "hideaway": {
+        "stat": "technique",
+        "lines": [
+          {
+            "face": "normal",
+            "text": "……静かな店って、つい炭の数を数えちゃうんだよね"
+          },
+          {
+            "face": "smile",
+            "text": "三つ。……あ、今のは元バイトの癖。忘れて"
+          },
+          {
+            "face": "love_blush",
+            "text": "……忘れなくていいか。君には、もうバレてるし"
+          }
+        ]
+      }
+    },
+    "samechan": {
+      "kemurikusa": {
+        "stat": "insight",
+        "lines": [
+          {
+            "face": "serious",
+            "text": "ほう、出てくるのが早いのじゃ。通路も、迷わぬ造りじゃな"
+          },
+          {
+            "face": "ventriloquism",
+            "text": "側近よ。今日は店の点検は休みのはずである",
+            "voice": "korochan"
+          },
+          {
+            "face": "smile",
+            "text": "……うむ。そうじゃった。今日は、お主と吸う日じゃ"
+          }
+        ]
+      },
+      "eden": {
+        "stat": "sense",
+        "lines": [
+          {
+            "face": "normal",
+            "text": "この店の椅子、深く沈むのじゃ。……わしの店にも、ほしいのう"
+          },
+          {
+            "face": "smile",
+            "text": "……いや、やめた。お主と座る椅子は、どこでもよいのじゃ"
+          }
+        ]
+      },
+      "pepermint": {
+        "stat": "charm",
+        "lines": [
+          {
+            "face": "surprise",
+            "text": "壁が、にぎやかじゃな！　……わしの店も、もっと飾るべきかの"
+          },
+          {
+            "face": "ventriloquism",
+            "text": "側近の店には、余がおる。それで十分である",
+            "voice": "korochan"
+          },
+          {
+            "face": "smile",
+            "text": "……コロちゃん、たまには良いことを言うのじゃ"
+          }
+        ]
+      },
+      "hideaway": {
+        "stat": "guts",
+        "lines": [
+          {
+            "face": "normal",
+            "text": "看板のない店とは、隠れ家のようじゃな。岩陰で休むサメの気分じゃ"
+          },
+          {
+            "face": "smile",
+            "text": "お主と二人で、しばらくここに潜っていたいのう"
+          }
+        ]
+      }
     }
   },
   "inviteOpening": {

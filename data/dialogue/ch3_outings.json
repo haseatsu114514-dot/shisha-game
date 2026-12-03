@@ -10,7 +10,7 @@
         {
           "speaker": "mashiro",
           "face": "normal",
-          "text": "はじめくん、手伝ってくれるの？　今日は客席が忙しくなりそう"
+          "text": "はじめくん、手伝ってくれるの？ 今日は客席が忙しくなりそう"
         },
         {
           "speaker": "hajime",
@@ -206,7 +206,7 @@
         {
           "speaker": "mashiro",
           "face": "smile",
-          "text": "分かる？　そこ、分かってもらえるの、うれしいなぁ"
+          "text": "分かる？ そこ、分かってもらえるの、うれしいなぁ"
         },
         {
           "speaker": "hajime",
@@ -232,7 +232,7 @@
         {
           "speaker": "customer",
           "face": "",
-          "text": "おすすめって、どれですか？　甘いのがいいんですけど"
+          "text": "おすすめって、どれですか？ 甘いのがいいんですけど"
         },
         {
           "speaker": "hajime",
@@ -666,7 +666,7 @@
         {
           "speaker": "ayatori",
           "face": "smile",
-          "text": "あれ、来てくれたんだ。今日は吸う？　休む？"
+          "text": "あれ、来てくれたんだ。今日は吸う？ 休む？"
         },
         {
           "speaker": "hajime",
@@ -701,7 +701,7 @@
         {
           "speaker": "ayatori",
           "face": "smug",
-          "text": "君もノート、つけてみたら？　僕の組織、書記も募集中"
+          "text": "君もノート、つけてみたら？ 僕の組織、書記も募集中"
         },
         {
           "speaker": "hajime",
@@ -808,7 +808,7 @@
         {
           "speaker": "steve",
           "face": "smile",
-          "text": "ヘイ、ハジメ。今日は客？　それとも偵察？"
+          "text": "ヘイ、ハジメ。今日は客？ それとも偵察？"
         },
         {
           "speaker": "hajime",
@@ -1157,7 +1157,7 @@
           {
             "speaker": "mashiro",
             "face": "smile",
-            "text": "てつこちゃん、ちゃんと食べた？　えらいねぇ"
+            "text": "てつこちゃん、ちゃんと食べた？ えらいねぇ"
           },
           {
             "speaker": "",
@@ -1849,7 +1849,7 @@
         {
           "speaker": "ayatori",
           "face": "surprise",
-          "text": "え、いいの？　……じゃあ、そっちのボウルをお願い"
+          "text": "え、いいの？ ……じゃあ、そっちのボウルをお願い"
         },
         {
           "speaker": "ayatori",
@@ -1894,7 +1894,7 @@
         {
           "speaker": "ayatori",
           "face": "smile",
-          "text": "それ、手帳？　何を書いてるの"
+          "text": "それ、手帳？ 何を書いてるの"
         },
         {
           "speaker": "hajime",

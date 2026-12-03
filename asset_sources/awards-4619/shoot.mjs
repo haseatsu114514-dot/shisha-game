@@ -32,13 +32,15 @@ try {
   }
   console.log("scene:", await scene(page));
 
-  // ① 地図の画面で、告白が実った保存（恋人ができた）→ 保存のたびの判定で「ふたりになった日」（ブロンズ）
+  // ① 地図の画面で、告白が実った保存（みんとと恋人になった）→ 保存のたびの判定で
+  //    「ふたりになった日」（ブロンズ）→ 人ごとの「みんととの絆」（恋人は♥5扱い。恋人のアワードは♥5に一本化）
   await page.evaluate(async () => {
     const core = await import("./js/core/state.js");
     core.state.lovers = ["minto"];
     core.save();
   });
   await shotWhenShown(page, "first_lover", "ingame_notice_map_bronze.png");
+  await shotWhenShown(page, "bond_minto", "ingame_notice_bond.png");
 
   // ② 続けて獲得したら1つずつ順に: 「煙の三つ星」（ゴールド）→「手札のままで」（シルバー）
   await page.evaluate(async () => {
@@ -49,6 +51,22 @@ try {
   await shotWhenShown(page, "smoke_three_stars", "ingame_notice_map_gold.png");
   await shotWhenShown(page, "no_shuffle", "ingame_notice_map_silver.png");
 
+  // ②' 報酬の受け取り: MENU → システム →「アワード（受け取り N）」→ アワードのメニューで「まとめて受け取る」
+  await page.evaluate(async () => { void (await import("./js/daily/menu.js")).openMenu({ tab: "system" }); });
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: out + "ingame_menu_awards.png" });
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(800);
+  await page.evaluate(async () => { void (await import("./js/scenes/gallery.js")).openAwards(); });
+  await page.waitForSelector('[data-test="awards-menu"]');
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: out + "ingame_awards_claim.png" });
+  await page.locator('[data-test="gal-award-claim-all"]').click();
+  await page.waitForTimeout(1000);
+  await page.screenshot({ path: out + "ingame_awards_claimed.png" });
+  await page.locator('[data-test="awards-close"]').click();
+  await page.waitForTimeout(800);
+
   // ③ 会話の途中（tonari に入ってスミさんと話す）: 会話の箱・下の操作には重ならない
   await page.evaluate(async () => { const vn = await import("./js/vn/engine.js"); vn.vnTest.turbo = false; });
   for (let i = 0; i < 6 && await scene(page) !== "vn"; i++) {
@@ -58,9 +76,9 @@ try {
   console.log("scene:", await scene(page));
   await page.evaluate(async () => {
     const { grantAward } = await import("./js/core/awards.js");
-    grantAward("axe_pro");
+    grantAward("axe_ace");
   });
-  await shotWhenShown(page, "axe_pro", "ingame_notice_dialogue.png");
+  await shotWhenShown(page, "axe_ace", "ingame_notice_dialogue.png");
 
   // ④ タイトル → ギャラリー → アワード（獲得済みは新しい順、未獲得は灰色、隠しアワードは ？？？）
   await page.goto(base + "?look=vertical");
@@ -73,9 +91,13 @@ try {
   await page.waitForSelector('[data-test="gallery-awards"]');
   await page.waitForTimeout(1200);
   await page.screenshot({ path: out + "ingame_gallery_awards.png" });
-  await page.locator('[data-test="gallery-awards"]').evaluate(node => { node.scrollTop = node.scrollHeight * 0.45; });
+  await page.locator('[data-test="gallery-awards"]').evaluate(node => { node.scrollTop = node.scrollHeight * 0.22; });
   await page.waitForTimeout(800);
   await page.screenshot({ path: out + "ingame_gallery_awards_locked.png" });
+  // 人ごと（会った人は顔と名前、まだ会っていない人は伏せる）
+  await page.locator(".gal-award-section").evaluate(node => node.scrollIntoView({ block: "start" }));
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: out + "ingame_gallery_people.png" });
 } finally {
   await browser.close();
 }

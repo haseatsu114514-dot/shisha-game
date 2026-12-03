@@ -189,8 +189,8 @@ export function mountDebugPanel() {
   })));
   const portraitSelect = el("select", { dataset: { test: "debug-portrait-style" }, title: "会話の立ち絵の画風",
     onchange: () => { config.portraitStyle = portraitSelect.value; saveConfig(); refreshPortraits(); } },
-    [["new", "新バージョン"], ["classic", "現行"]].map(([value, label]) => el("option", { value, textContent: label })));
-  const syncPortraitStyle = () => { portraitSelect.value = config.portraitStyle === "classic" ? "classic" : "new"; };
+    [["new", "最新版"], ["previous", "従来版"], ["classic", "初期版"]].map(([value, label]) => el("option", { value, textContent: label })));
+  const syncPortraitStyle = () => { portraitSelect.value = config.portraitStyle; };
   syncPortraitStyle();
   const portraitRow = el("div", { className: "dbg-row" }, [portraitSelect]);
   // 立ち絵と背景の画風を別々に切り替える。

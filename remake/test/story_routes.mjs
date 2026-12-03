@@ -3,7 +3,7 @@ import fs from 'node:fs';
 const root = new URL('../../', import.meta.url);
 const routes = JSON.parse(fs.readFileSync(new URL('data/story_routes.json', root)));
 const source = fs.readFileSync(new URL('remake/js/core/story-routes.js', root), 'utf8');
-const {selectStoryEvening, selectStoryEnding, selectPostEndingConflict, canReadOptionalStory} = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+const {selectStoryEvening, selectStoryEnding, selectPostEndingConflict, canReadOptionalStory, CONFLICT_REACTION_ORDER} = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 const sceneData = new Map(fs.readdirSync(new URL('data/dialogue/', root)).filter(f => f.endsWith('.json'))
   .flatMap(f => JSON.parse(fs.readFileSync(new URL(`data/dialogue/${f}`, root))).dialogues || []).map(s => [s.dialogue_id, s]));
 const scenes = new Set(sceneData.keys());
@@ -29,6 +29,24 @@ for (const id of all) {
   assert.equal(selectPostEndingConflict(routes, state, ctx).kind, 'none');
 }
 assert.equal(selectStoryEvening(routes, {chapter: 3, lovers: ['ageha']}, {...context, selected: 'ageha'}).kind, 'rest');
+// 修羅場の反応は、弱い怒りから強い怒りへの固定順（2026-12-03 オーナー決定・Issue #4690）。恋人になった順には左右されない。
+// その場にいる恋人だけを、この順で読む。participants・unresolved・talks は恋人になった順のまま。
+const reactionOrder = ['rio', 'mashiro', 'noor', 'samechan', 'minto', 'ageha', 'hiyori', 'tsumugi'];
+assert.deepEqual([...CONFLICT_REACTION_ORDER], reactionOrder);
+assert.deepEqual([...reactionOrder].sort(), [...all].sort(), 'every heroine has a place in the order');
+for (let mask = 0; mask < 1 << all.length; mask++) {
+  const chosen = all.filter((_, i) => mask & (1 << i));
+  if (chosen.length < routes.conflict.minimum_present_lovers) continue;
+  for (const lovers of [chosen, [...chosen].reverse()]) {
+    const result = selectPostEndingConflict(routes, {lovers}, {present: [...all, 'steve']});
+    assert.equal(result.kind, 'conflict', chosen.join());
+    assert.deepEqual(result.participants, lovers, 'the recorded order stays the lovers order');
+    assert.deepEqual(result.scenes, [routes.conflict.open,
+      ...reactionOrder.filter(id => chosen.includes(id)).map(id => routes.romance[id].conflict),
+      routes.conflict.close, routes.conflict.pending_ending], `${lovers.join()}: present lovers only, in the fixed order`);
+    assert.deepEqual(result.talks, lovers.map(id => routes.romance[id].talk), 'talks keep the lovers order');
+  }
+}
 for (let n = 2; n <= all.length; n++) {
   const lovers = all.slice(0, n);
   const state = {chapter: 4, lovers};
@@ -37,6 +55,8 @@ for (let n = 2; n <= all.length; n++) {
   assert.equal(result.kind, 'conflict');
   assert.deepEqual(result.participants, lovers);
   assert.equal(result.scenes.length, n + 3);
+  assert.deepEqual(result.scenes.slice(1, n + 1), reactionOrder.filter(id => lovers.includes(id)).map(id => routes.romance[id].conflict),
+    'reactions in the fixed order');
   assert.deepEqual(result.unresolved, lovers);
   assert.deepEqual(result.talks, lovers.map(id => routes.romance[id].talk), 'one talk per hurt lover, in order');
   result.scenes.forEach(id => assert.ok(scenes.has(id), id));
@@ -63,8 +83,9 @@ const partial = selectPostEndingConflict(routes, {...pair, lovers: all}, {presen
 assert.deepEqual(partial.participants, ['minto', 'rio'], 'only present lovers confront him');
 assert(!partial.scenes.flatMap(id => sceneData.get(id).lines).some(row => row.speaker === 'steve'), 'no comic interruption after the ending');
 // #1716: 各人の反応ははじめの個別の返答で閉じる。話し直しは一人ずつで、許しや未解決の解除を決めない。
+// 縦画面のスチルの表示命令（portrait_only の show_cg / hide_cg。#4690）は台詞ではないので除いて見る。
 for (const id of all) {
-  const reply = sceneData.get(routes.romance[id].conflict).lines.at(-1);
+  const reply = sceneData.get(routes.romance[id].conflict).lines.filter(row => !row.portrait_only).at(-1);
   assert.equal(reply.speaker, 'hajime', id);
   const talk = sceneData.get(routes.romance[id].talk)?.lines;
   assert.ok(talk, `${id} talk`);

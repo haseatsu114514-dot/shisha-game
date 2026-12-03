@@ -34,6 +34,7 @@ RIGHT_EDGE = 640  # 人物はこの線より右に出さない（名前・一言
 SKIP = {"pakki"}  # マスコットは全身で見せるので、共通の配置のまま
 SAFE_TOP_IDS = {"master_hookah", "emil", "da_silva", "yoru", "sheikh", "mukai_master", "rei"}
 MAX_FRAME_WIDTH = {"da_silva": 900, "emil": 1024, "mukai_master": 1024}
+MIN_VERTICAL_WIDTH = {"dr_kemuri": 48}  # 縦画面の名前帯まで白衣をつなげる。
 SAFE_HAND_LEFT = {"adam": -110, "emil": -170, "mukai_master": -200, "rei": -310}
 
 
@@ -79,6 +80,7 @@ def frame_for(pid, head_top, chin, face_x):
     # 縦画面は幅39単位。はじめの元の配置（画像幅52・上1.5）から頭頂・顎・顔の中心を合わせる。
     # 帽子や頭布が高い人は、上端から顎までを29単位に収める。
     portrait_scale = min((500 - 20) * 52 / 1024 / (chin - head_top), 29 / (chin - bounds[1]))
+    portrait_scale = max(portrait_scale, MIN_VERTICAL_WIDTH.get(pid, 0) / size)
     portrait_top = max(1.5 + 20 * 52 / 1024 - head_top * portrait_scale, .6 - bounds[1] * portrait_scale)
     frame["vertical"] = {
         "width": round(size * portrait_scale, 2),

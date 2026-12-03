@@ -1039,15 +1039,16 @@ for (const scenes of [
     roundTrip(resumed);
   }
 
-  // 恋人2人・3人: 修羅場はその場の恋人全員の反応を順に、話し直しは同じ順に一人ずつ。
-  for (const lovers of [["minto", "tsumugi"], ["rio", "hiyori", "samechan"]]) {
+  // 恋人2人・3人: 修羅場はその場の恋人全員の反応を、弱い怒りから強い怒りへの固定順で（2026-12-03 オーナー決定・Issue #4690）。
+  // 話し直しは恋人になった順に一人ずつ（反応の並びには合わせない）。
+  for (const [lovers, reactions] of [[["minto", "tsumugi"], ["minto", "tsumugi"]], [["rio", "hiyori", "samechan"], ["rio", "samechan", "hiyori"]]]) {
     const save = credits(toCleared(lovers));
     assert.deepEqual(save.flags._ch5.finaleScenes, ["ending_start", "ending_normal", "ending_daily_smoke"],
       "Two or more lovers keep the common ending before the roll");
     assert.equal(chapterFiveTrueEndReached(save), true, "The true end is the roll; the talk comes after it");
     assert.deepEqual(chapterFivePostEndingContext(routes, save), { present: lovers, unresolved: [] });
     const plan = chapterFivePostEndingPlan(routes, save);
-    const conflict = [CH5_POST_ENDING.open, ...lovers.map(id => CH5_CONFLICT_SCENES[id]), CH5_POST_ENDING.close,
+    const conflict = [CH5_POST_ENDING.open, ...reactions.map(id => CH5_CONFLICT_SCENES[id]), CH5_POST_ENDING.close,
       CH5_POST_ENDING.pending];
     const talks = lovers.map(id => CH5_TALK_SCENES[id]);
     assert.deepEqual(plan, { kind: "conflict", scenes: [...conflict, ...talks, CH5_POST_ENDING.aftercare], unresolved: lovers });
@@ -1057,13 +1058,13 @@ for (const scenes of [
     assert.deepEqual(chapterFivePostEndingUnresolved(save), lovers);
     assert.deepEqual(chapterFivePostEndingNext(save), { id: CH5_POST_ENDING.open, talk: null, index: 0, total: lovers.length });
     // 今読むべき場面だけ。先の反応・話し直しや、別の恋人の場面は確定しない。
-    for (const wrong of [CH5_CONFLICT_SCENES[lovers[0]], CH5_POST_ENDING.close, talks[0], CH5_CONFLICT_SCENES.ageha, "ending_normal"])
+    for (const wrong of [CH5_CONFLICT_SCENES[reactions[0]], CH5_POST_ENDING.close, talks[0], CH5_CONFLICT_SCENES.ageha, "ending_normal"])
       rejects(save, v => completeChapterFivePostEnding(v, wrong));
     // 修羅場の途中で保存→読み込み: 読み終えた場面の次から。
     read(save, CH5_POST_ENDING.open);
-    read(save, CH5_CONFLICT_SCENES[lovers[0]]);
+    read(save, CH5_CONFLICT_SCENES[reactions[0]]);
     const midConflict = JSON.parse(JSON.stringify(save));
-    assert.equal(chapterFivePostEndingNext(midConflict).id, CH5_CONFLICT_SCENES[lovers[1]], "Resumes mid-conflict");
+    assert.equal(chapterFivePostEndingNext(midConflict).id, CH5_CONFLICT_SCENES[reactions[1]], "Resumes mid-conflict");
     rejects(midConflict, v => completeChapterFivePostEnding(v, CH5_POST_ENDING.open));
     for (const id of conflict.slice(2)) read(save, id);
     assert.equal(save.flags._story_shuraba_unresolved, true, "The apology leaves it unresolved");

@@ -186,23 +186,25 @@ await suite("debug-tools", async check => {
       const before = await snapshot();
       await openPanel(page);
       const select = page.locator(t("debug-portrait-style"));
-      assert.deepEqual(await select.locator("option").evaluateAll(options => options.map(option => option.value)), ["new", "classic"]);
-      for (const style of ["classic", "new", "classic", "new"]) {
+      assert.deepEqual(await select.locator("option").evaluateAll(options => options.map(option => option.value)), ["new", "previous", "classic"]);
+      for (const style of ["classic", "new", "previous", "classic", "new"]) {
         await select.selectOption(style);
         await page.waitForFunction(() => [...document.querySelectorAll(".vn-portraits img")].every(i => i.complete && i.naturalWidth > 0));
         const actual = await page.locator('.vn-portraits img[data-speaker="minto"]').getAttribute("src");
         if (style === "classic") assert.match(actual, /sprites\/characters\/minto\//);
-        else assert.match(actual, new RegExp(`character_variants/${style}/minto/`));
+        else if (style === "previous") assert.match(actual, /character_variants\/new\/minto\//);
+        else assert.match(actual, /character_variants\/new\/handdrawn\/minto\//);
         assert.deepEqual(await snapshot(), before, "DBG changes only the shared device setting");
         assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_config")).portraitStyle), style);
       }
       await page.locator(t("debug-toggle")).click();
+      // #4696: 通常の設定画面からは外した。端末の設定がほかの所（会話プレビューなど）で変わっても、開き直した DBG は追随する
       await page.locator(t("vn-config")).click();
-      assert.equal(await page.locator(`${t("cfg-portrait-style")} [aria-checked="true"]`).getAttribute("value"), "new");
-      await page.locator(`${t("cfg-portrait-style")} button[value="classic"]`).click();
+      assert.equal(await page.locator(t("cfg-portrait-style")).count(), 0, "normal CONFIG no longer shows the portrait style");
       await page.locator(t("cfg-close")).click();
+      await page.evaluate(async () => { (await import("./js/core/state.js")).config.portraitStyle = "classic"; });
       await openPanel(page);
-      assert.equal(await select.inputValue(), "classic", "DBG syncs changes from normal CONFIG");
+      assert.equal(await select.inputValue(), "classic", "DBG syncs the shared device setting when reopened");
       await select.selectOption("classic");
       await page.locator(t("debug-toggle")).click();
       await page.waitForTimeout(350);

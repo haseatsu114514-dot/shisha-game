@@ -35,7 +35,7 @@
         { "speaker": "hajime", "face": "normal", "text": "逢縁はじめです。えっと……クラブって、踊るところですよね" },
         { "speaker": "yoru", "face": "smile", "text": "踊ってもいいし、聴いてるだけでもいい。今夜はオープンデッキの日" },
         { "speaker": "yoru", "face": "normal", "text": "誰が回してもいい夜。はじめくんも、一回やっていきなよ" },
-        { "speaker": "hajime", "face": "surprise", "text": "DJですか？　俺、やったことないです" },
+        { "speaker": "hajime", "face": "surprise", "text": "DJですか？ 俺、やったことないです" },
         { "speaker": "yoru", "face": "normal", "text": "みんな最初はそう。触るのは、ほとんど二つだけ" },
         { "type": "bg", "bg": "bg_club_seam" },
         { "speaker": "", "text": "階段を下りると、暗いフロアの奥で、皿が二枚並んだ機材が光っていた。" },

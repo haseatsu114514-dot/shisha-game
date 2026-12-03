@@ -14,11 +14,16 @@ export function characterPortraitStyle(folder, style) {
 // 本編と独立ページのミニゲームで同じ manifest の画風・表情差分を選ぶ。
 export function resolvePortrait(manifest, speaker, face = "normal", style = "new", requestedCostume) {
   const folder = ({ tumugi: "tsumugi", hazime: "hajime", oneesan: "minto" })[speaker] || speaker;
-  style = characterPortraitStyle(folder, style === "classic" ? "classic" : "new");
+  const art = characterArtStem(folder);
+  const handdrawn = style === "latest" ? manifest.handdrawnPortraits?.[folder] : null;
+  style = handdrawn && manifest.portraitVariants?.new?.[folder] ? "new"
+    : characterPortraitStyle(folder, style === "classic" ? "classic" : "new");
   const p = manifest.portraits?.[folder];
   if (!p) return null;
   const candidate = style === "new" ? manifest.portraitVariants?.new?.[folder] : null;
-  let f = face || "normal";
+  // ひよりの反論は従来版の同じ場面で使っていた表情へ戻せるようにする。
+  const rage = folder === "hiyori" && (face === "axe_rage" || face === "axe_rage_tears");
+  let f = rage ? "office_mukii" : face || "normal";
   const styleFaces = style === "new" ? candidate?.faces : p.faces;
   // 通常の水着が揃った画風だけ切り替える。揃っていなければ元の表情で解決する。
   if (speaker !== "oneesan" && requestedCostume === "swim" && styleFaces?.includes("swim_normal")) {
@@ -40,9 +45,10 @@ export function resolvePortrait(manifest, speaker, face = "normal", style = "new
   const variantFace = candidate?.faces?.includes(f) ? f : candidate?.faces?.includes(normal) ? normal : null;
   const useVariant = variantFace !== null;
   const metrics = useVariant ? candidate : p;
-  const actualFace = useVariant ? variantFace : f;
-  const art = characterArtStem(folder);
-  const rel = `sprites/${useVariant ? `character_variants/${style}` : "characters"}/${art}/chr_${art}_${actualFace}.png`;
+  const actualFace = rage && handdrawn?.includes(face) && variantFace === "office_mukii" ? face : (variantFace ?? f);
+  const rel = useVariant && handdrawn?.includes(actualFace)
+    ? `sprites/character_variants/new/handdrawn/${art}/chr_${art}_${actualFace}.webp`
+    : `sprites/${useVariant ? `character_variants/${style}` : "characters"}/${art}/chr_${art}_${actualFace}.png`;
   return { folder, face: actualFace, style: useVariant ? style : "classic", rel,
     h: metrics.h || 0.85, b: useVariant ? (metrics.b ?? 0.02) : (p.b || 0.02),
     ax: metrics.ax ?? 0.5, aspect: metrics.aspect || 0.75, topOverhang: metrics.topOverhang || 0 };
@@ -51,7 +57,7 @@ export function resolvePortrait(manifest, speaker, face = "normal", style = "new
 export function portraitAsset(manifest, speaker, face = "normal", style = "new") {
   const portrait = resolvePortrait(manifest, speaker, face, style);
   if (!portrait) return null;
-  const webp = (manifest.webp || []).includes(portrait.rel);
+  const webp = portrait.rel.endsWith(".webp") || (manifest.webp || []).includes(portrait.rel);
   return { ...portrait, src: new URL(webp
     ? `../../img/${portrait.rel.replace(/\.png$/, ".webp")}`
     : `../../../assets/${portrait.rel}`, import.meta.url).href };

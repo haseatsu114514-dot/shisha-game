@@ -850,7 +850,7 @@ export function loadConfig() {
     savedPortraitVersion = saved?.portraitStyleVersion;
   } catch { /* noop */ }
   if ("muted" in config) { config.mute = !!(config.mute || config.muted); delete config.muted; }
-  if (savedPortraitVersion !== 1 || config.portraitStyle !== "classic") config.portraitStyle = "new";
+  if (savedPortraitVersion !== 1 || !["classic", "previous"].includes(config.portraitStyle)) config.portraitStyle = "new";
   config.portraitStyleVersion = 1;
   // 旧版は既定のオフも保存していた。新しい版で明示的にオフにした場合だけ復元する。
   config.dotBackgrounds = !(saved?.dotBackgroundsVersion === DOT_BACKGROUNDS_VERSION && saved.dotBackgrounds === false);

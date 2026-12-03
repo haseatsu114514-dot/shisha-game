@@ -6811,5 +6811,182 @@
     }
    }
   }
+ },
+ "handdrawnPortraits": {
+  "adam": [
+   "intense",
+   "normal",
+   "serious",
+   "smile",
+   "surprise",
+   "swim_normal",
+   "swim_serious",
+   "swim_smile",
+   "swim_surprise"
+  ],
+  "ageha": [
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "surprise",
+   "swim_normal",
+   "swim_smile",
+   "swim_surprise"
+  ],
+  "dr_charcoal": [
+   "evil",
+   "normal",
+   "serious",
+   "smile",
+   "surprise"
+  ],
+  "hajime": [
+   "excited",
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "smug",
+   "surprise"
+  ],
+  "hiyori": [
+   "axe_laugh",
+   "axe_normal",
+   "axe_rage",
+   "axe_rage_tears",
+   "axe_shout",
+   "axe_throw",
+   "love_blush",
+   "normal",
+   "office_mukii",
+   "sad",
+   "serious",
+   "smile",
+   "student_smile",
+   "surprise",
+   "swim_normal",
+   "swim_sad",
+   "swim_serious",
+   "swim_smile",
+   "swim_surprise",
+   "tears"
+  ],
+  "uezono": [
+   "excited",
+   "normal",
+   "serious",
+   "smile",
+   "surprise"
+  ],
+  "maki": [
+   "excited",
+   "normal",
+   "serious",
+   "smile",
+   "surprise"
+  ],
+  "minto": [
+   "normal",
+   "sad",
+   "smile",
+   "surprise",
+   "swim_normal",
+   "swim_smile",
+   "swim_surprise",
+   "swim_wink",
+   "ura_normal",
+   "ura_sad",
+   "ura_smile",
+   "ura_smug",
+   "ura_surprise",
+   "wink"
+  ],
+  "naru": [
+   "excited",
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "surprise",
+   "swim_normal",
+   "swim_smile",
+   "swim_surprise"
+  ],
+  "pakki": [
+   "angry",
+   "evil",
+   "excited",
+   "normal",
+   "smile",
+   "smoke",
+   "surprise"
+  ],
+  "rio": [
+   "normal",
+   "sad",
+   "serious",
+   "shock",
+   "smile",
+   "smug",
+   "surprise",
+   "swim_normal",
+   "swim_smug"
+  ],
+  "salaryman": [
+   "normal",
+   "smile"
+  ],
+  "samechan": [
+   "excited",
+   "normal",
+   "serious",
+   "smile",
+   "surprise",
+   "swim_normal",
+   "swim_serious",
+   "swim_smile",
+   "swim_surprise",
+   "ventriloquism"
+  ],
+  "sensu": [
+   "normal",
+   "serious",
+   "smile",
+   "surprise",
+   "thinking"
+  ],
+  "sumi": [
+   "normal",
+   "serious",
+   "smile",
+   "surprise",
+   "thinking"
+  ],
+  "tsumugi": [
+   "baito_bow",
+   "baito_evil",
+   "baito_normal",
+   "baito_sad",
+   "baito_serious",
+   "baito_smile",
+   "baito_surprise",
+   "bow",
+   "evil",
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "surprise",
+   "swim_normal",
+   "swim_smile"
+  ],
+  "uranaishi": [
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "surprise"
+  ]
  }
 }

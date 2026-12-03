@@ -6,7 +6,8 @@ import { bgUrl } from "../core/data.js";
 import { layers, modal, setBg, showScreen, toast } from "../core/ui.js";
 import { readDialogues } from "../core/chapter-data.js";
 import { currentBgm, playBgm, stopBgm } from "../core/audio.js";
-import { GRADES, ROKURO_FEE, ROKURO_PLACE, collectRokuro, fireRokuro, hagalSpec, kilnPiece, workshopOpen } from "../core/rokuro.js";
+import { ROKURO_FEE, ROKURO_PLACE, collectRokuro, fireRokuro, hagalSpec, keepsOlderPiece, kilnPiece, workshopOpen } from "../core/rokuro.js";
+import { TIERS, TIER_LABEL, defaultTier, openTiers, recordTierClear, rememberTier, tierRecord } from "../core/play-tiers.js";
 import { play } from "../vn/engine.js";
 import { playIntro } from "../vn/intro.js";
 import { runRokuro } from "../minigames/rokuro.js";
@@ -54,10 +55,12 @@ export async function visitWorkshop({ signal, isCurrent = () => true, holdSaveUn
       if (day < pending.readyDay) { await read("drying"); return false; }
       if (!await read("pickup")) return false;
       const spec = hagalSpec(pending);
-      const best = owner.flags._rokuro_pieces?.[pending.shape]?.grade;
-      const keepBest = GRADES.indexOf(best) >= GRADES.indexOf(pending.grade);
+      const held = owner.flags._rokuro_pieces?.[pending.shape];
+      const keepBest = keepsOlderPiece(owner, pending);
+      const heldLabel = held ? `${TIER_LABEL[TIERS.includes(held.tier) ? held.tier : "normal"]}・評価${held.grade}` : "";
       const pick = await modal({ title: spec.name, signal: controller.signal,
-        body: `焼き上がりは評価${pending.grade}。${pending.warped ? "口縁に少し歪みがある。" : ""}${keepBest ? "手元の同じ形の器（評価" + best + "）を残す。" : "今日からシーシャ作りに使える。"}`,
+        body: `${TIER_LABEL[spec.tier]}で挽いた器。焼き上がりは評価${pending.grade}。${pending.warped ? "口縁に少し歪みがある。" : ""}くせは「${spec.quirk}」。`
+          + (keepBest ? `手元の同じ形の器（${heldLabel}）を残す。` : "今日からシーシャ作りに使える。"),
         options: [{ label: "受け取って装備", value: "equip", test: "rokuro-equip", primary: true },
           { label: "受け取ってしまう", value: "store", test: "rokuro-store" },
           { label: "あとで受け取る", value: null, test: "rokuro-back" }] });
@@ -75,15 +78,20 @@ export async function visitWorkshop({ signal, isCurrent = () => true, holdSaveUn
     stopBgm(0.3);
     let result;
     try {
-      result = await runRokuro({ host: document.getElementById("stage"), signal: controller.signal, muted: !!config.mute, volume: config.seVolume, time });
+      result = await runRokuro({ host: document.getElementById("stage"), signal: controller.signal, muted: !!config.mute, volume: config.seVolume, time,
+        tiers: openTiers(owner, "rokuro"), tier: defaultTier(owner, "rokuro"), cleared: tierRecord(owner, "rokuro").cleared });
     } finally {
       if (before && current()) playBgm(before);
     }
     if (!result || !current() || !await read("firing") || !affordable() || kilnPiece(owner)) return false;
-    // 窯入れ・支払いと、呼び出し側の昼→夜を同じ保存に収める。
+    // 窯入れ・支払い・段のクリアと、呼び出し側の昼→夜を同じ保存に収める。
     holdSaveUntilActionEnds?.();
     if (!fireRokuro(owner, result)) return false;
     addMoney(-ROKURO_FEE);
+    rememberTier(owner, "rokuro", result.tier);
+    // この回（「もう一度」を含む）にクリアした段のうち、いちばん上を記録する（下の段も一緒に。上級を初めてなら growth.js が白火を精算する）
+    const top = [...TIERS].reverse().find(t => result.clears.includes(t));
+    if (top) recordTierClear(owner, "rokuro", top);
     return true;
   } catch (error) {
     if (current()) { console.error(error); toast("工房を開けませんでした。地図からもう一度入れます"); }

@@ -27,7 +27,7 @@ import { hiyoriEventStatus } from "../core/hiyori-route.js";
 import { casualMessages } from "./casual-lime.js";
 import { LIME_PACING, isWorkInvite, storyPaceClass, pacingHistory, overdue, urgency, dayCap, bondInvitation } from "./lime-pacing.js";
 
-import { invitationCost, storeInvitationSpot, visitReminderSpot, missedInvitationNote } from "./invitations.js";
+import { invitationCost, invitationSlots, storeInvitationSpot, visitReminderSpot, missedInvitationNote } from "./invitations.js";
 // #2090: 第2章の対峙（決裂・休業）以降か。spots.js / core/fortune-effects.js の naruRiftActive と同じ条件（試験の依存を増やさないため写し）
 const naruRiftActive = (save) => (save?.chapter || 1) >= 2 && !!(save?.flags?._ch2_read_ch2_naru_confrontation
   || save?.flags?._ch2_night_11_done || save?.flags?._ch2_naru_listened || save?.flags?._ch2_naru_hurt);
@@ -1209,6 +1209,7 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null } = {
     }
     const polite = POLITE.has(m.sender);
     const cost = invitationCost(m.accept_event);
+    const slots = invitationSlots(m.accept_event);
     const affordable = spendableMoney(state) >= cost;
     const go = m.accept_text || (polite ? "行きます！" : "行く！");
     const no = st === "busy"
@@ -1221,12 +1222,12 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null } = {
     const conflicts = !forced && st === "open" ? conflictingInvites(item, ui.inviteOptions).length : 0;
     // 絆の深い相手（恋人・締めくくりを読んだ相手）からの誘いは、乗った時に入る経験が多い（LM11）
     const bondNote = bondInvitation(m.accept_event, m.sender) ? "絆の深い相手からの誘いは、入る経験が多い。" : "";
-    const hint = st === "busy" ? null : first ? m.hint || `誘いに乗ると行動を1回使う。返事は今日の${deadline}ならできる。断っても嫌われたりはしない` : `${bondNote}返事は今日の${deadline}`;
+    const hint = st === "busy" ? null : first ? m.hint || `誘いに乗ると行動を${slots}回使う。返事は今日の${deadline}ならできる。断っても嫌われたりはしない` : `${bondNote}返事は今日の${deadline}`;
     const pick = await ui.choose(
       [
         st === "busy"
           ? { label: "（今日はもう別の約束がある）", disabled: true }
-          : { label: `${go}（行動1回${cost ? `・${yen(cost)}必要${affordable ? "" : "・所持金不足"}` : /^friend_/.test(m.accept_event) ? "・無料" : ""}）`, text: go, go: true, disabled: !affordable, wrap: !!cost },
+          : { label: `${go}（行動${slots}回${cost ? `・${yen(cost)}必要${affordable ? "" : "・所持金不足"}` : /^friend_/.test(m.accept_event) ? "・無料" : ""}）`, text: go, go: true, disabled: !affordable, wrap: !!cost },
         { text: no, go: false },
         ...(!forced ? [{ text: "あとで返事する（トーク一覧へ）", later: true }] : []),
       ],

@@ -106,7 +106,11 @@ await suite("romance-hesitation", async check => {
     const bgm = await page.evaluate(async () => (await import("./js/core/audio.js")).currentBgm());
     await choose(page, 0);
     await page.locator('[data-test="vn-config"]').click();
-    await page.locator('[data-test="cfg-portrait-style"] button[value="classic"]').click();
+    // #4696: 会話の立ち絵の切替は設定画面から外した。設定を開いたまま、保存キーを替えて同じ当て直しを呼ぶ
+    await page.evaluate(async () => {
+      (await import("./js/core/state.js")).config.portraitStyle = "classic";
+      (await import("./js/vn/engine.js")).refreshPortraits();
+    });
     await page.locator('[data-test="cfg-close"]').click();
     await choose(page, 0);
     await page.waitForFunction(() => [...document.querySelectorAll("#vn .vn-portraits img")].every(img => img.complete && img.naturalWidth > 0));

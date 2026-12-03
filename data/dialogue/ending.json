@@ -319,6 +319,21 @@
           "speaker": "tsumugi",
           "face": "normal",
           "text": "……はじめさんと、散歩したいです。手は、このままで"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……帰りに、tonariの前を通ってもいいですか。閉まってても、いいので"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "見るだけ？"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "smile",
+          "text": "はい。……おやすみなさいを、言いたくて"
         }
       ],
       "metadata": {
@@ -1103,7 +1118,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "ホースを置く手が、いつもよりゆっくり動く。会計を済ませたあと、口元がほんの少し緩んだ。"
+          "text": "ホースを置く手が、いつもよりゆっくり動く。会計を済ませたあと、口元がほんの少しゆるんだ。"
         },
         {
           "speaker": "salaryman",
