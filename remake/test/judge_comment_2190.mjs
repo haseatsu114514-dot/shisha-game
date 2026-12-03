@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { ballotFlavorComment } from "../js/craft/judge-ballot-comment.js";
 import { judgeComment, evaluationOf, feedbackLine } from "../js/craft/feedback.js";
 import { temperatureBands, isIdealTemperature } from "../js/craft/temperature-model.js";
 import { allRecordedTemperaturesIdeal } from "../js/craft/temperature-records.js";
@@ -126,3 +127,51 @@ for (const [part, expected] of [["holes", /針が目印に重なったところ/
 assert.equal(feedbackLine("uezono", "pull", evaluationOf(80)), "いいねえ。次は温度をもっと揃えたいね");
 assert.deepEqual([64, 65, 89, 90].map(value => evaluationOf(value).mark), ["△", "○", "○", "◎"]);
 console.log("PASS: saved stage temperatures drive final comments; composite quality, legacy data and leaf narrowing stay separate");
+
+DB.broadcast = JSON.parse(fs.readFileSync(new URL("../data/broadcast.json", import.meta.url)));
+for (const judge of ["uezono", "dr_charcoal", "sensu", "emil", "da_silva"]) {
+  for (const [kind, mix] of [["single", { lemon: 12, mint: 0 }], ["mix", { cola: 1, mint: 4, lemon: 7 }]]) {
+    const pool = DB.broadcast.judgeBallot[judge][kind];
+    const expected = pool.map(line => line.replaceAll("{main}", "レモン").replaceAll("{side}", "ミント")
+      .replaceAll("{mainNote}", "果実の香り").replaceAll("{sideNote}", "すっと抜ける清涼感"));
+    const recent = [];
+    for (let i = 0; i < 12; i++) {
+      const line = ballotFlavorComment(judge, mix);
+      assert(expected.includes(line), "Uses the recorded leaves and the judge's matching recipe pool");
+      assert(!recent.slice(-2).includes(line), "The last two lines do not repeat");
+      recent.push(line);
+    }
+  }
+}
+// 各会場の実際の審査席で、共通の講評にその章の単体・ミックス用の講評が加わる。
+const venues = { 2: ["uezono", "dr_charcoal", "sensu"], 3: ["emil", "dr_charcoal", "sensu"], 4: ["sensu", "da_silva", "emil"] };
+const random = Math.random;
+try {
+  Math.random = () => 1 - Number.EPSILON;
+  for (const [chapter, judges] of Object.entries(venues)) {
+    for (const judge of judges) {
+      for (const [kind, mix] of [["single", { lemon: 12 }], ["mix", { lemon: 8, mint: 4 }]]) {
+        const lines = DB.broadcast.tournamentBallotLines[chapter][judge][kind];
+        const expected = lines.map(line => line.replaceAll("{main}", "レモン").replaceAll("{side}", "ミント")
+          .replaceAll("{mainNote}", "果実の香り").replaceAll("{sideNote}", "すっと抜ける清涼感"));
+        assert.equal(new Set(expected).size, 2);
+        const draw = () => ballotFlavorComment(judge, mix, chapter);
+        assert.deepEqual([draw(), draw()], [...expected].reverse());
+        assert(!expected.includes(draw()), "The next remark rotates back to the shared pool");
+      }
+    }
+  }
+} finally {
+  Math.random = random;
+}
+// 同じ文を全銘柄に当てて、銘柄ごとの台本なしで台帳の属性を引けることを確かめる。
+DB.broadcast.judgeBallot.testJudge = { single: ["{mainNote}"] };
+for (const leaf of Object.values(DB.flavorById)) {
+  const expected = DB.broadcast.ballotAromas[leaf.category];
+  assert(expected);
+  assert.equal(ballotFlavorComment("testJudge", { [leaf.id]: 8 }), expected);
+}
+delete DB.broadcast.judgeBallot.testJudge;
+assert.equal(ballotFlavorComment("uezono", { lemon: 0, mint: -1 }), null);
+assert.equal(ballotFlavorComment("uezono", { unknown: 12 }), null);
+console.log("PASS: single and mixed ballot feedback uses actual flavors and varies by judge");

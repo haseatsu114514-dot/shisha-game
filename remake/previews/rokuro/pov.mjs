@@ -1,7 +1,8 @@
 // 立体のろくろ（gl.mjs）の上に、2D の canvas で重ねる物: 自分の手と道具・案内（金の輪・深さの目盛り）・切り糸・泥水と水の滴。
 // 位置は gl.mjs の project（世界の点 → 板の上の位置）で決めるので、カメラが寄っても、土がぶれても、手は土の縁に付いたまま動く。
 //
-// 手と道具の絵（2026-12-03 オーナー「リアルで本格的にろくろをやってるような体験」。原画と指示文は asset_sources/ui/rokuro-pov-20261203/）は、
+// 手と道具の絵（2026-12-03 オーナー「リアルで本格的にろくろをやってるような体験」。続けて「腕がなんかリアルすぎる」で、ゲームの絵柄（アニメ調の塗り）に描き直した。
+// 原画と指示文は asset_sources/ui/rokuro-pov-20261203/）は、
 // 座った自分の目から見た手。どの絵も前腕が絵の下の辺から入るので、前腕が画面の外の肩へ向くように回して置き、下の辺を画面の外まで伸ばす。
 //   芯出し: 両手で土の脇を包む（左手の絵を反転して右手）／穴あけ: 両手の親指を真ん中に沈める
 //   挽き上げ: 右手で外の壁を下から押し上げる（器の中の左手は、器の口と金の輪を隠すので描かない）
@@ -19,12 +20,12 @@ const ready = im => im && im.complete && im.naturalWidth > 0;
  * len = 絵の幅（世界の長さ。土の半径がおよそ 1）
  */
 const SPRITES = {
-  cup: { ax: 0.998, ay: 0.161, bx: 0.382, ratio: 2.312, len: 1.75 },
-  thumb: { ax: 0.996, ay: 0.06, bx: 0.37, ratio: 1.919, len: 1.7 },
-  outside: { ax: 0, ay: 0.239, bx: 0.566, ratio: 2.275, len: 1.6 },
-  rib: { ax: 0.002, ay: 0.225, bx: 0.627, ratio: 2.112, len: 1.65 },
-  wire: { ax: 0.998, ay: 0.106, bx: 0.283, ratio: 1.61, len: 1.6 },
-  sponge: { ax: 0.214, ay: 0.451, bx: 0.681, ratio: 1.625, len: 1.7 },
+  cup: { ax: 0.996, ay: 0.163, bx: 0.373, ratio: 2.329, len: 1.75 },
+  thumb: { ax: 0.996, ay: 0.059, bx: 0.338, ratio: 1.962, len: 1.7 },
+  outside: { ax: 0.002, ay: 0.259, bx: 0.578, ratio: 2.248, len: 1.6 },
+  rib: { ax: 0.002, ay: 0.239, bx: 0.631, ratio: 2.104, len: 1.65 },
+  wire: { ax: 0.998, ay: 0.115, bx: 0.270, ratio: 1.608, len: 1.6 },
+  sponge: { ax: 0.206, ay: 0.464, bx: 0.688, ratio: 1.600, len: 1.7 },
 };
 export const POV_ART = Object.fromEntries(Object.keys(SPRITES).map(name => {
   const im = new Image();
@@ -194,7 +195,9 @@ export function drawOverlay(view, s, p, fx, gl, { dt = 0.016, reduced = false, n
     }
   } else if (s.step === 'shape' && !s.done) {
     // 右手のコテを外の壁に当てる（触っていない間は少し離す）
-    const q = edges(gl, p, H * 0.55, 0.02).r, off = s.shapeGrab ? 0 : scale * 0.16;
+    // 当てる高さは器の胴（ハガルの脚の上）
+    const stem = (p.stem ?? 0.42) * clamp01(p.neck || 0), y = H * (stem + (1 - stem) * 0.5);
+    const q = edges(gl, p, y, 0.02).r, off = s.shapeGrab ? 0 : scale * 0.16;
     hand('rib', { x: q.x + off, y: q.y }, R, { alpha: s.shapeGrab ? 1 : 0.75 });
     if (s.shapeGrab) contacts.push(q);
   }

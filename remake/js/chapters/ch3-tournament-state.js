@@ -2,7 +2,7 @@ import { finishTournamentStep } from "./tournament-finish-step.js";
 import { tournamentResources, restoreTournamentResources, recoverTournamentResources } from "./tournament-resource-snapshot.js";
 import { ChapterSaveError } from "../core/chapter-save.js";
 import { tournamentStandings } from "./tournament-standings.js";
-import { drawRivalForm, rivalScores, tournamentBallot } from "./tournament-ballot.js";
+import { drawRivalForm, rivalScores, tournamentBallot, judgeSpendPlan, roundPick, STANDARD_SPEND } from "./tournament-ballot.js";
 import { initialBaseVotes } from "./tournament-base-votes.js";
 import { payTournamentPrize } from "./tournament-prize.js";
 import { liftRivalScore, observeRivalScore } from "../core/ngplus-difficulty.js";
@@ -15,7 +15,7 @@ export const CONTESTANTS = Object.freeze(["hajime", "ayatori", "steve", "volk"])
 // Preserve the established tie order independently of how the actor IDs are spelled.
 const tieOrder = (a, b) => CONTESTANTS.indexOf(a) - CONTESTANTS.indexOf(b);
 export const JUDGES = Object.freeze(["emil", "dr_charcoal", "sensu"]);
-export const SPEND = Object.freeze([2, 3, 2, 3]);
+export const SPEND = STANDARD_SPEND;
 // 試合途中の旧保存は旧基準で最後まで進め、新しい挑戦だけ最新の版を使う。
 // 版2（2026-11-03「3・4章を難しく調整」）は ふつうの腕前で約36%と厳しすぎたため、
 // 版3（2026-11-20 #3916・WIN11「大会自体、7.6.5.3割」）で3人とも−1.5にして約5割にした
@@ -113,7 +113,7 @@ export function startAttempt(value, craft) {
   Object.assign(p, {
     rulesVersion: TOURNAMENT_RULES_VERSION, stage: "craft", step: 0, craft: copy(craft), rollback: null,
     rivalForm: drawRivalForm(Object.keys(RIVAL_QUALITY), value.weatherSeed, 3, p.attempts),
-    comparisonBallot: true, votes: initialVotes(), baseVotes: initialBaseVotes(CONTESTANTS), voted: 0, lastVotes: null, roundVotes: [], result: null, failure: null, defeatRead: false,
+    personalBallots: true, comparisonBallot: true, votes: initialVotes(), baseVotes: initialBaseVotes(CONTESTANTS), voted: 0, lastVotes: null, roundVotes: [], result: null, failure: null, defeatRead: false,
     tastingSeed: seed, tastingPlan: buildTastingPlan(seed),
   });
   value.phase = "tournament";
@@ -172,8 +172,9 @@ export function castVotes(p, round, performance, prefByJudge = null, carryP = 0)
   const additions = {};
   for (const [judgeIndex, judge] of JUDGES.entries()) {
     const profile = JUDGE_PROFILES[judge], row = p.votes?.[judge];
+    const spend = judgeSpendPlan(p, judge);
     if (!row || CONTESTANTS.some(id => !Number.isInteger(row[id]) || row[id] < 0)
-      || CONTESTANTS.reduce((sum, id) => sum + row[id], 0) !== SPEND.slice(0, round).reduce((sum, n) => sum + n, 0)) {
+      || CONTESTANTS.reduce((sum, id) => sum + row[id], 0) !== spend.slice(0, round).reduce((sum, n) => sum + n, 0)) {
       throw new ChapterSaveError(3, "審査員の持ち点が不足しています", "_ch3_tournament.votes." + judge);
     }
     // 最初の票は吸い出し・提供前の手元評価。残り香は一口目以降だけ効く。
@@ -188,7 +189,7 @@ export function castVotes(p, round, performance, prefByJudge = null, carryP = 0)
       CONTESTANTS, judgeIndex, round, scoreOf, tieOrder,
       p.comparisonBallot && rulesVersion(p) === TOURNAMENT_RULES_VERSION, p.rivalForm,
     );
-    additions[judge] = { first, second, points: { [first]: SPEND[round] - 1, [second]: 1 }, tactic };
+    additions[judge] = { ...roundPick(first, second, spend[round]), tactic };
   }
   for (const judge of JUDGES) {
     const { points } = additions[judge];

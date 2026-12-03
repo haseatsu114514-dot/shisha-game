@@ -326,7 +326,7 @@ async function renderStage(owner) {
       await renderStage(owner);
     }, true),
     ...detourActions(owner),
-  ], scene.dayAfterWin === 0 ? "全国大会の夜" : scene.dayAfterWin === 1 ? "全国大会の翌日" : "帰郷してから", scene.id);
+  ], scene.id === "ch3_enmaku_cleanup" ? "帰郷の日の朝" : scene.dayAfterWin === 0 ? "全国大会の夜" : scene.dayAfterWin === 1 ? "全国大会の翌日" : "帰郷してから", scene.id);
 }
 
 function renderError(owner) {

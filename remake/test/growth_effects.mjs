@@ -441,6 +441,7 @@ function savedBoundaryVote(rounds, version) {
   const value = { chapter: 3, day: 42, weatherSeed: 1, flags: {} };
   const progress = legacyTournament.startAttempt(value, { careHistory: [] });
   delete progress.comparisonBallot;
+  delete progress.personalBallots;
   delete progress.rivalForm;
   progress.rulesVersion = version;
   if (version === 1) {
@@ -459,13 +460,13 @@ assert.deepEqual(savedBoundaryVote([80, 84, 80, 84], 1), { rank: 1, points: 11 }
 assert.deepEqual(savedBoundaryVote([83, 88, 83, 85], 3), { rank: 2, points: 10 });
 assert.deepEqual(savedBoundaryVote([83, 88, 83, 87], 3), { rank: 1, points: 12 });
 
-// seed 3 の新規挑戦は、同じ出来の差で調子と比較票を含めて10票から13票に増え、逆転する。
+// seed 6 の新規挑戦は、同じ出来の差で審査員別の配分と比較票を含めて8票から13票に増え、逆転する。
 const currentBoundary = createCh3TournamentEvaluate({ performanceOf: scenario => ({ rounds: [83, 88, 83, scenario.final] }) });
-const currentWithout = currentBoundary({ id: "without", final: 85 }, 3, { p: 0 });
-const currentWith = currentBoundary({ id: "with", final: 87 }, 3, { p: 0 });
+const currentWithout = currentBoundary({ id: "without", final: 85 }, 6, { p: 0 });
+const currentWith = currentBoundary({ id: "with", final: 87 }, 6, { p: 0 });
 assert.equal(currentWithout.rank, 2);
 assert.equal(currentWith.rank, 1);
-assert.equal(currentWithout.votes.hajime, 10);
+assert.equal(currentWithout.votes.hajime, 8);
 assert.equal(currentWith.votes.hajime, 13);
 console.log("[grape lesson] PASS: family/unique-most, learned/off/failure, +2 once/cap/SAVE/LOAD, legacy/current C3 vote totals and rank boundaries",JSON.stringify(voteImpact));
 {

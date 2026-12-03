@@ -78,7 +78,8 @@ assert.equal(call.kind, "conflict");
 assert.deepEqual(call.participants, ["noor", "tsumugi"]);
 assert.deepEqual(call.scenes, ["ch5_party_trigger_sumi", "ch5_party_shuraba_open", "shuraba_noor", "shuraba_tsumugi", "shuraba_accountability", "ch5_party_shuraba_close"]);
 assert.deepEqual(call.remote, ["noor"], "Noor looks on through the video call (gaze cut-in)");
-assert.match(dialogues.shuraba_noor.lines[0].text + dialogues.shuraba_noor.lines[1].text, /テレビ電話/, "Noor joins by video call");
+assert.match(dialogues.shuraba_noor.lines.filter(line => typeof line.text === "string").slice(0, 2).map(line => line.text).join(""),
+  /テレビ電話/, "Noor joins by video call");
 assert.match(dialogues.ch5_party_noor_call.lines[0].text, /スマホ/);
 // #2815: 修羅場になる打ち上げでは、ヌールの着信を席を選ぶ前（打ち明けより前）に読む。反応の「つながったまま」「聞こえてた」と合わせる。
 // 修羅場にならない打ち上げ（ヌールだけが恋人）は、従来どおり席の後の途中で着信する。地元の恋人だけの修羅場には着信を挟まない。
@@ -148,17 +149,11 @@ for (const id of routes.heroine_ids) {
 
 // #4690: 反応の頭で、その人だけの縦の絵（はじめの視点）を一枚出し、反応の最後に閉じる（次の人の絵に切り替わる）。
 // 縦画面だけの絵（portrait_only。横画面では出さない・水着の絵と同じ）。分岐には絵を置かない。
-const stillNotWired = ["noor"]; // ヌールは #4659（shuraba_noor の表情行）のマージ後に配線する。配線したら外す
 for (const id of routes.heroine_ids) {
   const reaction = dialogues[routes.romance[id].conflict];
   const shows = reaction.lines.filter(line => line.type === "show_cg");
   const stillLines = reaction.lines.filter(line => line.type === "show_cg" || line.type === "hide_cg");
   assert(!Object.values(reaction.branches || {}).flat().some(line => line.type === "show_cg" || line.type === "hide_cg"), `${id}: no still in a branch`);
-  if (stillNotWired.includes(id)) {
-    assert.deepEqual(stillLines, [], `${id}: still wired after #4659`);
-    assert(!PORTRAIT_STILLS.has(`cg_ch5_shuraba_${id}`), `${id}: registered together with the wiring`);
-    continue;
-  }
   const cg = `cg_ch5_shuraba_${id}`;
   assert.deepEqual(shows.map(line => line.cg_id), [cg], `${id}: exactly one still, her own`);
   assert.equal(reaction.lines[0].type, "show_cg", `${id}: the still comes with her first line`);

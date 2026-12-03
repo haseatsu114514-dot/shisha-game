@@ -1,0 +1,547 @@
+/* 縦画面: ショップの「シーシャくじ」タブ（引く前の画面）をソシャゲのガチャ画面のように（GCH18〜GCH20・2026-12-03 オーナー要望）。
+   中身は daily/kuji.js の kujiRows が作り、縦画面では looks/vertical/sheet-mirror.js がそれを写す（元のクラスは「s-元の名前」）。
+   写しには元の CSS が効かないので、バナー・ゲージ・券・引くボタン・景品の一覧の見た目はここで組む。
+   バナーの色は店の抽選器の見た目（s-kuji-look-*）に合わせ、光の筋と抽選器の胴はくじの演出と同じ描いた絵（img/ui/kuji/）を使う。 */
+
+/* 店の抽選器の見た目ごとの色。kb-1・kb-2＝バナーの地、kb-acc＝縁と字の差し色、kb-glow＝景品の後ろの光 */
+.vt-sheet-pane .s-kuji-row { --kb-1: #5d3524; --kb-2: #1f110b; --kb-acc: #f1c46c; --kb-glow: #ffb44d; --kb-drum: url("../img/ui/kuji/garagara-drum.webp"); }
+.vt-sheet-pane .s-kuji-row.s-kuji-look-steel { --kb-1: #35516d; --kb-2: #0f1824; --kb-acc: #d6e8f5; --kb-glow: #9fd2ff; --kb-drum: url("../img/ui/kuji/garagara-drum-steel.webp"); }
+.vt-sheet-pane .s-kuji-row.s-kuji-look-brass { --kb-1: #6e1d36; --kb-2: #1e0812; --kb-acc: #f3c95e; --kb-glow: #ffcf66; --kb-drum: url("../img/ui/kuji/garagara-drum-brass.webp"); }
+.vt-sheet-pane .s-kuji-row.s-kuji-look-marble { --kb-1: #13605b; --kb-2: #06201f; --kb-acc: #f6df9b; --kb-glow: #fff0b5; --kb-drum: url("../img/ui/kuji/garagara-drum-marble.webp"); }
+.vt-sheet-pane .s-kuji-row.s-kuji-look-lacquer { --kb-1: #41185a; --kb-2: #07040b; --kb-acc: #f3c95e; --kb-glow: #d98cff; --kb-drum: url("../img/ui/kuji/garagara-drum-lacquer.webp"); }
+
+/* 棚の前のひとこと（凛想・店員）: 吹き出し */
+.vt-sheet-pane[data-kind="shop"] .s-kuji-note {
+  position: relative;
+  margin: 0 0 calc(.4 * var(--u));
+  padding: calc(.6 * var(--u)) calc(1 * var(--u));
+  border: 1px solid var(--r-line);
+  border-radius: calc(1 * var(--u));
+  color: var(--r-text);
+  background: #fff;
+  font-size: calc(1.3 * var(--u));
+  line-height: 1.45;
+}
+.vt-sheet-pane[data-kind="shop"] .s-kuji-note::after {
+  content: "";
+  position: absolute;
+  left: calc(2.2 * var(--u));
+  bottom: calc(-.6 * var(--u));
+  width: calc(1.1 * var(--u));
+  height: calc(1.1 * var(--u));
+  border-right: 1px solid var(--r-line);
+  border-bottom: 1px solid var(--r-line);
+  background: #fff;
+  transform: rotate(45deg);
+}
+
+/* くじの札全体（バナー・券・引くボタン）。shop-row の格子をやめ、縦に積む */
+.vt-sheet-pane[data-kind="shop"] .s-shop-row.s-kuji-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: calc(.8 * var(--u));
+  padding: calc(.7 * var(--u));
+  border-color: #d9c9a3;
+  border-radius: calc(1.5 * var(--u));
+  background: linear-gradient(180deg, #fffdf7, #f4ecdf);
+}
+
+/* ── バナー ── */
+.vt-sheet-pane[data-kind="shop"] .s-kuji-banner {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: calc(.5 * var(--u));
+  overflow: hidden;
+  padding: calc(.9 * var(--u)) calc(1.1 * var(--u)) calc(1 * var(--u));
+  border: calc(.2 * var(--u)) solid var(--kb-acc);
+  border-radius: calc(1.1 * var(--u));
+  color: #fff;
+  background:
+    radial-gradient(ellipse 62% 40% at 50% 47%, color-mix(in srgb, var(--kb-glow) 34%, transparent), transparent 72%),
+    repeating-linear-gradient(118deg, #ffffff0a 0 calc(.25 * var(--u)), transparent calc(.25 * var(--u)) calc(1.6 * var(--u))),
+    linear-gradient(170deg, var(--kb-1), var(--kb-2) 78%);
+  box-shadow: inset 0 0 0 calc(.15 * var(--u)) #0007, inset 0 0 calc(2.4 * var(--u)) #0009, 0 calc(.3 * var(--u)) calc(.8 * var(--u)) #2a170f40;
+  text-shadow: 0 1px 2px #000a;
+}
+/* 抽選器の胴（その店の見た目の描いた絵）を右上に大きく透かす */
+.vt-sheet-pane[data-kind="shop"] .s-kuji-banner::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: calc(-5.5 * var(--u));
+  top: calc(-2.5 * var(--u));
+  width: calc(19 * var(--u));
+  height: calc(19 * var(--u));
+  background: var(--kb-drum) center / contain no-repeat;
+  opacity: .2;
+  transform: rotate(14deg);
+}
+/* 左下の金の玉（S賞の玉） */
+.vt-sheet-pane[data-kind="shop"] .s-kuji-banner::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: calc(-1.4 * var(--u));
+  top: calc(9 * var(--u));
+  width: calc(5.4 * var(--u));
+  height: calc(5.4 * var(--u));
+  background: url("../img/ui/kuji/ball-s.webp") center / contain no-repeat;
+  opacity: .55;
+  filter: blur(.6px);
+}
+.vt-sheet-pane[data-kind="shop"] .s-kuji-banner-head {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  gap: calc(.7 * var(--u));
+  min-height: calc(2.4 * var(--u));
+}
+.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup {
+  flex: none;
+  padding: calc(.15 * var(--u)) calc(.9 * var(--u)) calc(.15 * var(--u)) calc(.7 * var(--u));
+  color: #3a2206;
+  background: linear-gradient(180deg, #fff2b8, #f2bf43 55%, #c98a17);
+  clip-path: polygon(0 0, 100% 0, calc(100% - .7em) 100%, 0 100%);
+  font-size: calc(1.15 * var(--u));
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: .08em;
+  line-height: 1.3;
+  text-shadow: none;
+}
+.vt-sheet-pane[data-kind="shop"] .s-kuji-shop {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: color-mix(in srgb, var(--kb-acc) 80%, #fff);
+  font-size: calc(1.15 * var(--u));
+  font-weight: 700;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-btn.s-kuji-help {
+  position: relative;
+  flex: none;
+  justify-content: center;
+  width: calc(2.4 * var(--u));
+  min-height: 0;
+  height: calc(2.4 * var(--u));
+  padding: 0;
+  border: 1px solid #fff9;
+  border-radius: 50%;
+  color: #fff;
+  background: #0005;
+  box-shadow: none;
+  font-size: calc(1.3 * var(--u));
+  font-weight: 800;
+  text-align: center;
+}
+/* 押せる範囲は見た目より広く（ほかの「?」と同じ・#2958） */
+.vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-btn.s-kuji-help::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(4.6 * var(--u));
+  height: calc(4.6 * var(--u));
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.vt-sheet-pane[data-kind="shop"] .s-kuji-title {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: baseline;
+  gap: calc(.2 * var(--u)) calc(.9 * var(--u));
+}
+.vt-sheet-pane[data-kind="shop"] .s-kuji-name {
+  color: #fff;
+  font-size: calc(2.55 * var(--u));
+  font-weight: 900;
+  letter-spacing: .04em;
+  line-height: 1.15;
+  text-shadow: 0 0 calc(.8 * var(--u)) color-mix(in srgb, var(--kb-glow) 70%, transparent), 0 calc(.15 * var(--u)) 0 #0009;
+}
+.vt-sheet-pane[data-kind="shop"] .s-kuji-price {
+  padding: 0 calc(.6 * var(--u));
+  border: 1px solid color-mix(in srgb, var(--kb-acc) 70%, transparent);
+  border-radius: calc(1 * var(--u));
+  color: var(--kb-acc);
+  background: #0004;
+  font-size: calc(1.2 * var(--u));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* S賞の景品の絵。後ろで光の筋がゆっくり回る */
+.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-art {
+  position: relative;
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: calc(.8 * var(--u));
+  height: clamp(calc(8.5 * var(--u)), calc(100dvh - 73 * var(--u)), calc(11.5 * var(--u)));
+}
+/* 券の段（無料券・くじ券の使える所の一行）がある時は、その分だけ絵を低くして、開いてすぐ箱の残りまで見えるようにする */
+.vt-sheet-pane[data-kind="shop"] .s-kuji-row:has(.s-kuji-ticket-row, .s-kuji-ticket-note) .s-kuji-pickup-art {
+  height: clamp(calc(6.5 * var(--u)), calc(100dvh - 76.5 * var(--u)), calc(11.5 * var(--u)));
+}
+/* 限定台くじ（S賞3種）は、くじ券の段の分だけ絵を少し低くする */
+.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-art.s-many { height: calc(7.6 * var(--u)); }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-art::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+  margin: calc(-15 * var(--u)) 0 0 calc(-15 * var(--u));
+  background: url("../img/ui/kuji/burst.webp") center / contain no-repeat;
+  mix-blend-mode: screen;
+  opacity: .95;
+  animation: vt-kuji-spin 48s linear infinite;
+}
+@keyframes vt-kuji-spin { to { transform: rotate(360deg); } }
+@keyframes vt-kuji-float { 50% { transform: translateY(calc(-.35 * var(--u))); } }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-item {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+  filter: drop-shadow(0 0 calc(.9 * var(--u)) color-mix(in srgb, var(--kb-glow) 65%, transparent)) drop-shadow(0 calc(.3 * var(--u)) calc(.3 * var(--u)) #000a);
+  animation: vt-kuji-float 3.6s ease-in-out infinite;
+}
+.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-item:nth-child(2) { animation-delay: -1.2s; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-item:nth-child(3) { animation-delay: -2.4s; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-item.s-is-out { opacity: .38; filter: grayscale(1); animation: none; }
+/* 絵の窓（写しの rs-crop）は、高さを枠に合わせ、横長の絵は幅で収める（--crop-ar＝幅÷高さ） */
+.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-item .rs-crop { height: min(100%, calc(24 * var(--u) / var(--crop-ar, 1))); }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-art.s-many .s-kuji-pickup-item .rs-crop { height: min(100%, calc(10.5 * var(--u) / var(--crop-ar, 1))); }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-art.s-many .s-kuji-pickup-item .s-kj-gift { width: calc(7 * var(--u)); height: calc(7 * var(--u)); }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-item :is(.s-kj-art-pack, .s-kj-art-fan) { display: flex; align-items: flex-end; height: 100%; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-item .s-kj-gift { width: calc(10 * var(--u)); height: calc(10 * var(--u)); }
+/* S賞の帯 */
+.vt-sheet-pane[data-kind="shop"] .s-kuji-top-prize {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  gap: calc(.7 * var(--u));
+  margin: 0 calc(-1.1 * var(--u));
+  padding: calc(.25 * var(--u)) calc(1.1 * var(--u));
+  border-block: 1px solid color-mix(in srgb, var(--kb-acc) 75%, transparent);
+  background: linear-gradient(90deg, #0000, #000b 14%, #000b 86%, #0000);
+}
+.vt-sheet-pane[data-kind="shop"] .s-kuji-top-rank {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(2.7 * var(--u));
+  height: calc(2.7 * var(--u));
+  border-radius: 50%;
+  color: #4a2a00;
+  background: radial-gradient(circle at 35% 30%, #fff6c8, #f4c443 45%, #b97909 100%);
+  box-shadow: 0 0 calc(.7 * var(--u)) #ffd36a99;
+  font-size: calc(1.2 * var(--u));
+  font-weight: 900;
+  text-shadow: none;
+}
+.vt-sheet-pane[data-kind="shop"] .s-kuji-top-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: #fff3cf;
+  font-size: calc(1.5 * var(--u));
+  font-weight: 800;
+  line-height: 1.25;
+}
+.vt-sheet-pane[data-kind="shop"] .s-kuji-top-left {
+  flex: none;
+  color: var(--kb-acc);
+  font-size: calc(1.2 * var(--u));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* 3台の名前は、縦画面ではバナーに出さない（すぐ下の景品の一覧に絵と名前が並ぶ。844px の画面で箱の残りまで券の段に隠れず収める） */
+.vt-sheet-pane[data-kind="shop"] .s-kuji-top-names {
+  display: none;
+  margin: calc(-.15 * var(--u)) 0 0;
+  color: #f2e6d2;
+  font-size: calc(1.1 * var(--u));
+  line-height: 1.35;
+  text-align: center;
+}
+/* ラストワン賞の札（見出しの行・中身は伏せる）。左に紫の玉 */
+.vt-sheet-pane[data-kind="shop"] .s-kuji-lastone {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: none;
+  padding: calc(.1 * var(--u)) calc(.6 * var(--u)) calc(.1 * var(--u)) calc(2.5 * var(--u));
+  border: 1px solid #b9b4d8aa;
+  border-radius: calc(.6 * var(--u));
+  color: #ece9fb;
+  background: url("../img/ui/kuji/ball-last.webp") calc(.4 * var(--u)) 50% / calc(1.8 * var(--u)) no-repeat, #1d1a3acc;
+  line-height: 1.15;
+  text-align: left;
+}
+.vt-sheet-pane[data-kind="shop"] .s-kuji-lastone > :first-child { font-size: calc(1.15 * var(--u)); font-weight: 800; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-lastone > :last-child { color: #c9c3ea; font-size: calc(1.1 * var(--u)); letter-spacing: .02em; }
+/* 次が最後の1枚 */
+.vt-sheet-pane[data-kind="shop"] .s-kuji-lastcall {
+  margin: 0;
+  padding: calc(.25 * var(--u)) calc(.7 * var(--u));
+  border-radius: calc(.6 * var(--u));
+  color: #2a1600;
+  background: linear-gradient(90deg, #ffe08a, #ffc24a);
+  font-size: calc(1.25 * var(--u));
+  font-weight: 900;
+  text-align: center;
+  text-shadow: none;
+  animation: vt-kuji-blink 1.6s ease-in-out infinite;
+}
+@keyframes vt-kuji-blink { 50% { filter: brightness(1.18); } }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-oldbox { color: #f3dfb9; font-size: calc(1.1 * var(--u)); }
+/* 箱の残りのゲージ */
+.vt-sheet-pane[data-kind="shop"] .s-kuji-box {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(.7 * var(--u));
+  margin-top: calc(.1 * var(--u));
+  font-size: calc(1.15 * var(--u));
+}
+.vt-sheet-pane[data-kind="shop"] .s-kuji-box-label { color: #ddd0bf; font-weight: 700; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-gauge.rs-meter {
+  flex: none;
+  min-width: 0;
+  height: calc(1 * var(--u));
+  border: 1px solid #ffffff38;
+  border-radius: var(--u);
+  background: #0008;
+  overflow: hidden;
+}
+.vt-sheet-pane[data-kind="shop"] .s-kuji-gauge > .rs-fill {
+  border-radius: var(--u);
+  background: linear-gradient(180deg, #fff1b0, var(--kb-acc) 55%, color-mix(in srgb, var(--kb-acc) 60%, #6a3b00));
+  box-shadow: 0 0 calc(.5 * var(--u)) color-mix(in srgb, var(--kb-glow) 70%, transparent);
+}
+.vt-sheet-pane[data-kind="shop"] .s-kuji-box-count { color: #fff; font-size: calc(1.3 * var(--u)); font-weight: 800; font-variant-numeric: tabular-nums; }
+/* 売り切れの箱: 絵を暗く、ゲージの字を目立たせる */
+.vt-sheet-pane[data-kind="shop"] .s-kuji-banner.s-is-empty .s-kuji-pickup-art { opacity: .45; filter: grayscale(.8); }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-banner.s-is-empty .s-kuji-box-count { color: #ffd0c4; font-size: calc(1.2 * var(--u)); }
+
+/* ── くじ券（無料券）: 券の形の札と「くじ券で引く」（1段） ── */
+.vt-sheet-pane[data-kind="shop"] .s-kuji-ticket-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(.7 * var(--u));
+  padding: calc(.4 * var(--u)) calc(.5 * var(--u));
+  border: 1px dashed #c98ab0;
+  border-radius: calc(1 * var(--u));
+  background: linear-gradient(180deg, #fff4fa, #fbe4f0);
+}
+.vt-sheet-pane[data-kind="shop"] .s-kuji-ticket-stub {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: baseline;
+  gap: calc(.4 * var(--u));
+  padding: calc(.3 * var(--u)) calc(1.1 * var(--u));
+  color: #fff;
+  background: linear-gradient(135deg, #e0569a, #a52d74);
+  /* 両端の半円の切り欠き（券の形） */
+  -webkit-mask: radial-gradient(circle calc(.6 * var(--u)) at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle calc(.6 * var(--u)) at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle calc(.6 * var(--u)) at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle calc(.6 * var(--u)) at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.vt-sheet-pane[data-kind="shop"] .s-kuji-ticket-stub > :first-child { font-size: calc(1.1 * var(--u)); font-weight: 700; letter-spacing: .08em; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-ticket-stub > :last-child { font-size: calc(1.75 * var(--u)); font-weight: 900; font-variant-numeric: tabular-nums; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-ticket-row.s-is-empty .s-kuji-ticket-stub { background: linear-gradient(135deg, #b9a8b4, #8a7887); }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-ticket-text { color: #7b3a62; font-size: calc(1.1 * var(--u)); font-weight: 700; line-height: 1.3; }
+/* くじの無料券（アワードの報酬・#4619）は、くじ券（ピンク）と分けて青緑の札 */
+.vt-sheet-pane[data-kind="shop"] .s-kuji-ticket-row.s-kuji-free-row { border-color: #6cb5a8; background: linear-gradient(180deg, #f1fbf8, #dcf2ec); }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-free-row .s-kuji-ticket-stub { background: linear-gradient(135deg, #2fa590, #1d6f63); }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-free-row .s-kuji-ticket-text { color: #23584f; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-ticket-note {
+  margin: 0;
+  padding: calc(.35 * var(--u)) calc(.8 * var(--u));
+  border-radius: calc(.8 * var(--u));
+  color: #7b3a62;
+  background: #fbe4f0;
+  font-size: calc(1.15 * var(--u));
+  font-weight: 700;
+}
+
+/* ── 引くボタン ── */
+/* 券の行と引くボタンのまとまり。背の低い画面では一覧の下端に貼りつき、スクロールしても押せる（くじの札の中だけ） */
+.vt-sheet-pane[data-kind="shop"] .s-kuji-actions {
+  position: sticky;
+  z-index: 3;
+  bottom: calc(-.9 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: calc(.6 * var(--u));
+  margin: 0 calc(-.7 * var(--u)) calc(-.7 * var(--u));
+  padding: calc(.7 * var(--u)) calc(.7 * var(--u)) calc(1 * var(--u));
+  border-radius: 0 0 calc(1.5 * var(--u)) calc(1.5 * var(--u));
+  background: #f4ecdf;
+  box-shadow: 0 calc(-.5 * var(--u)) calc(.8 * var(--u)) calc(-.4 * var(--u)) #38283f30;
+}
+.vt-sheet-pane[data-kind="shop"] .s-kuji-draws {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: calc(.7 * var(--u));
+}
+.vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-btn.s-kuji-draw {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  min-width: 0;
+  min-height: calc(5.8 * var(--u));
+  padding: calc(.5 * var(--u)) calc(.4 * var(--u));
+  border: 1px solid #4a2d5c;
+  border-radius: calc(1 * var(--u));
+  color: #fff;
+  background: linear-gradient(180deg, #8d68a3, #5d3b72 60%, #4b2d5e);
+  box-shadow: inset 0 1px #fff5, 0 calc(.35 * var(--u)) 0 #2f1c3b, 0 calc(.5 * var(--u)) calc(.6 * var(--u)) #2f1c3b55;
+  text-align: center;
+  text-shadow: 0 1px 1px #0008;
+}
+.vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-btn.s-kuji-draw:active:not([disabled]) {
+  transform: translateY(calc(.3 * var(--u)));
+  box-shadow: inset 0 1px #fff5, 0 calc(.05 * var(--u)) 0 #2f1c3b;
+}
+.vt-sheet-pane[data-kind="shop"] .s-kuji-draw-label { font-size: calc(1.5 * var(--u)); font-weight: 900; letter-spacing: .04em; line-height: 1.25; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-draw-cost { font-size: calc(1.3 * var(--u)); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.25; opacity: .92; }
+/* いちばん多く引けるボタン（10回）は金色 */
+.vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-btn.s-kuji-draw.s-kuji-draw-best {
+  border-color: #8a5a06;
+  color: #3d2300;
+  background: linear-gradient(180deg, #fff3bf, #f6cb4f 45%, #dc9a1c);
+  box-shadow: inset 0 1px #fff, 0 calc(.35 * var(--u)) 0 #8a5a06, 0 calc(.5 * var(--u)) calc(.8 * var(--u)) #c98a1766;
+  text-shadow: 0 1px 0 #fff8;
+}
+/* くじ券で引く（ピンク） */
+.vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-btn.s-kuji-draw.s-kuji-draw-ticket {
+  min-width: calc(10.5 * var(--u));
+  min-height: calc(3.8 * var(--u));
+  padding-block: calc(.3 * var(--u));
+  font-size: calc(1.4 * var(--u));
+  font-weight: 900;
+  border-color: #7d2156;
+  background: linear-gradient(180deg, #f07ab4, #c93b86 60%, #a52d6f);
+  box-shadow: inset 0 1px #fff6, 0 calc(.35 * var(--u)) 0 #6b1c49;
+}
+.vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-btn.s-kuji-draw.s-kuji-draw-free:not([disabled]) {
+  border-color: #165a50;
+  background: linear-gradient(180deg, #4cc2aa, #23917e 60%, #1b7466);
+  box-shadow: inset 0 1px #fff6, 0 calc(.35 * var(--u)) 0 #134a42;
+}
+.vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-btn.s-kuji-draw[disabled] {
+  border-color: #cfc6d3;
+  color: #9b8fa1;
+  background: #ece6ee;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+/* ── 景品の一覧（提供内容） ── */
+.vt-sheet-pane[data-kind="shop"] .s-kuji-lineup { display: flex; flex-direction: column; align-items: stretch; gap: calc(.7 * var(--u)); padding: calc(.4 * var(--u)) 0 0; }
+.vt-sheet-host .vt-sheet-pane[data-kind="shop"] .s-kuji-lineup-head.rs-h {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: baseline;
+  gap: 0 calc(.8 * var(--u));
+  margin: 0;
+  color: var(--r-text);
+  font-size: calc(1.6 * var(--u));
+  font-weight: 800;
+  line-height: 1.3;
+}
+.vt-sheet-pane[data-kind="shop"] .s-kuji-lineup-head > :first-child { padding-left: calc(.7 * var(--u)); border-left: calc(.4 * var(--u)) solid #c9a24a; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-lineup-head > :last-child { color: var(--r-dim); font-size: calc(1.15 * var(--u)); font-weight: 500; }
+/* 賞ごとの残りの札 */
+.vt-sheet-pane[data-kind="shop"] .s-kuji-odds { display: flex; flex-flow: row wrap; gap: calc(.5 * var(--u)); margin: 0; padding: 0; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-odd {
+  --odd: #8d8376;
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  gap: calc(.4 * var(--u));
+  padding: 0 calc(.6 * var(--u)) 0 0;
+  border: 1px solid color-mix(in srgb, var(--odd) 55%, #fff);
+  border-radius: var(--u);
+  background: #fff;
+  font-size: calc(1.2 * var(--u));
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+.vt-sheet-pane[data-kind="shop"] .s-kuji-odd > :first-child { padding: calc(.1 * var(--u)) calc(.6 * var(--u)); color: #fff; background: var(--odd); font-weight: 900; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-odd > :last-child { color: var(--r-text); font-weight: 700; }
+.vt-sheet-pane[data-kind="shop"] :is(.s-kuji-odd, .s-kuji-lineup-item).s-rank-S { --odd: #d9a11f; }
+.vt-sheet-pane[data-kind="shop"] :is(.s-kuji-odd, .s-kuji-lineup-item).s-rank-A { --odd: #d8433b; }
+.vt-sheet-pane[data-kind="shop"] :is(.s-kuji-odd, .s-kuji-lineup-item).s-rank-B { --odd: #3f7fe0; }
+.vt-sheet-pane[data-kind="shop"] :is(.s-kuji-odd, .s-kuji-lineup-item).s-rank-C { --odd: #8d8376; }
+.vt-sheet-pane[data-kind="shop"] :is(.s-kuji-odd, .s-kuji-lineup-item).s-rank-LAST { --odd: #2a2648; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-odd.s-is-out { opacity: .45; }
+/* 一覧の札: 左に賞の色の帯、絵・賞と名前・残り */
+.vt-sheet-pane[data-kind="shop"] .s-kuji-lineup-list { display: flex; flex-direction: column; align-items: stretch; gap: calc(.5 * var(--u)); margin: 0; padding: 0; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-lineup-item {
+  --odd: #8d8376;
+  display: grid;
+  grid-template-columns: calc(5.4 * var(--u)) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(.8 * var(--u));
+  min-height: calc(5.8 * var(--u));
+  padding: calc(.3 * var(--u)) calc(.9 * var(--u)) calc(.3 * var(--u)) calc(.5 * var(--u));
+  border: 1px solid var(--r-line);
+  border-left: calc(.5 * var(--u)) solid var(--odd);
+  border-radius: calc(.8 * var(--u));
+  background: #fffdf9;
+}
+.vt-sheet-pane[data-kind="shop"] .s-kuji-lineup-item.s-rank-S { background: linear-gradient(90deg, #fff4d2, #fffdf6); }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-lineup-item.s-rank-LAST { background: #f0eef6; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-lineup-item.s-is-out { opacity: .45; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-lineup-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(5.4 * var(--u));
+  height: calc(5.2 * var(--u));
+}
+.vt-sheet-pane[data-kind="shop"] .s-kuji-lineup-art .rs-crop { height: min(calc(5 * var(--u)), calc(5.4 * var(--u) / var(--crop-ar, 1))); }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-lineup-art .s-kj-art-pack { display: flex; align-items: center; justify-content: center; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-lineup-art .s-kj-art-fan { display: flex; flex-flow: row nowrap; align-items: center; justify-content: center; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-lineup-art .s-kj-art-fan .rs-crop { height: min(calc(3.8 * var(--u)), calc(3 * var(--u) / var(--crop-ar, 1))); }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-lineup-art .s-kj-art-fan > * + * { margin-left: calc(-1.4 * var(--u)); }
+.vt-sheet-pane[data-kind="shop"] .s-kj-gift { width: calc(4.4 * var(--u)); height: calc(4.4 * var(--u)); background: url("../img/ui/kuji/gift.webp") center bottom / contain no-repeat; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-lineup-secret {
+  display: grid;
+  place-items: center;
+  width: calc(4 * var(--u));
+  height: calc(4 * var(--u));
+  border-radius: 50%;
+  color: #e6e7f0;
+  background: #2a2648;
+  box-shadow: inset 0 0 0 calc(.3 * var(--u)) #b9b4d8;
+  font-size: calc(2 * var(--u));
+  font-weight: 800;
+}
+.vt-sheet-pane[data-kind="shop"] .s-kuji-lineup-main { display: flex; flex-direction: column; gap: calc(.1 * var(--u)); min-width: 0; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-lineup-rank { color: var(--odd); font-size: calc(1.2 * var(--u)); font-weight: 900; letter-spacing: .06em; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-lineup-name { color: var(--r-text); font-size: calc(1.4 * var(--u)); font-weight: 700; line-height: 1.3; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-lineup-left { color: var(--r-dim); font-size: calc(1.2 * var(--u)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-art::before,
+  .vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-item { animation: none; }
+}

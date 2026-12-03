@@ -740,6 +740,11 @@ function updateBenchRank({ live = !!bench?.rankLive, pulse = false, miss = false
   else if (cumulative) score = cumulativeRankScore(cs, DB.flavorById, bench.rankLive);
   else score = climbingCraftScore(cs, bench.sequence, thresholds, bench.rankLive);
   const progress = score === null ? null : craftRankProgress(score, thresholds);
+  // 初回制作では、水を注ぐ前と配合の秤が空の間は札を隠す。確定した水の点とゲージは引き継ぐ。
+  if (cs.chapter === 1 && cs.mode === "tutorial") {
+    const emptyMix = bench.panel.dataset.step === "mix" && !Object.values(cs.mix).some(grams => grams > 0);
+    bench.rankHud.root.hidden = !progress || emptyMix;
+  }
   const before = bench.rankGrade ?? null;
   const order = grade => CRAFT_GRADES.indexOf(grade);
   const gauge = progress && cumulative && !legacyFinal ? stepRankGauge(bench, thresholds, progress.grade) : null;

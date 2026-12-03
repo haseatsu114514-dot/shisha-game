@@ -272,8 +272,7 @@ export function liveBackground() {
 
 /** 背景の層を、縦の絵の場所へ写す（絵を覆う大きさに置き直す。店の台を重ねた SVG もそのまま写す）。
  * focusX を渡さない時は、背景ごとの切り抜き位置（core/dot-art.js の DOT_VERTICAL_FOCUS）、無ければ中央。 */
-export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dialogueId = "", wideTournamentStage = false } = {}) {
-  const node = liveBackground();
+export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dialogueId = "", wideTournamentStage = false } = {}, node = liveBackground()) {
   // 冒頭の2場面は背景画像ではなく、手元・煙・店内を重ねた舞台。
   if (node?.matches(".cold-open, .tonari-opening")) {
     const kind = node.matches(".cold-open") ? "cold-open" : "tonari-opening";

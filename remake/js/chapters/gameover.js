@@ -120,7 +120,7 @@ export function buildGameOver({ reason = "rank", rank = 0, variant = null, onRet
   let active = true, started = false;
   let pauseReasons = new Set(["not-connected"]);
   const view = createContinueView({ script, speaker, character: script.name || "スミさん",
-    lover: speaker !== "sumi", layout, background,
+    lover: speaker !== "sumi", layout, background, chapter: detail.chapter,
     onType: () => { if (active && started && !pauseReasons.size) audio.voice(speaker); } });
   const { root } = view;
   const owner = state;

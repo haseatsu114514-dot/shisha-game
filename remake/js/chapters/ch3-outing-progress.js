@@ -22,7 +22,7 @@ import { tournamentFinished } from "../core/story-context.js";
  * visitAffinity（一度きりの話と通いの1回目は段階会話の +16、通いの2回目からは小会話の +8）。本筋の場面には付けない。
  */
 export const TOKYO_OUTINGS = Object.freeze([
-  { id: "mukai_help", place: "mukai", label: "mukaiを手伝う", repeat: true, stamina: -14, money: 8000, stat: "charm",
+  { id: "mukai_help", place: "mukai", label: "店番ゲームで働く", repeat: true, stamina: -14, money: 8000, stat: "charm",
     reason: { lost: "味が戻るまでは、煙の量と客の顔で手伝える", back: "戻った舌で、客席の調整を任せてもらう" } },
   // 綾取の好感度は煙幕への外出で付く（#2028・AFB02）。♥1でLIME交換の任意場面が開く（ch3-story-wiring.js）。
   { id: "enmaku_notes", place: "enmaku", after: "ch3_ayatori_first", before: "ch3_ayatori_advice", label: "煙幕に顔を出す",
@@ -36,7 +36,7 @@ export const TOKYO_OUTINGS = Object.freeze([
     stamina: -10, stat: "insight", affinityWith: "ayatori", reason: "綾取の店で、少し一緒に過ごす" },
   // スティーブがmukaiへ客として来る（#1696）。タイマー越しに香りの山を逃す癖と、全国へ来た理由。店を訪ねる前まで
   // 何度でも来る（AFB02。2回目からは合図を試す回と、客の顔の回を交互）。
-  { id: "mukai_steve", place: "mukai", before: "ch3_steve_low_heat", met: "steve", label: "mukaiで店番をする", repeat: true,
+  { id: "mukai_steve", place: "mukai", before: "ch3_steve_low_heat", met: "steve", label: "スティーブを迎える", repeat: true,
     talks: ["ch3_outing_mukai_steve", "ch3_outing_mukai_steve_b", "ch3_outing_mukai_steve_c"],
     stamina: -8, money: 3000, stat: "insight", affinityWith: "steve",
     reason: "配達先のスティーブが、今日は客として来るらしい", reasonAgain: "スティーブが、また客として来るらしい" },

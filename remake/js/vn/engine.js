@@ -535,13 +535,15 @@ function sceneSetBg(ref, ready = [], unscaledBgWait = false) {
 
 const PREFETCH_FIRST = 16; // 会話の入口（開始・jump）で先に読む枚数
 const PREFETCH_AHEAD = 16; // 送りに合わせて、この先の何行ぶんを先に読むか（#3500 C-8）
+function sceneStill(id) {
+  return globalThis.document?.documentElement?.dataset?.vt === "on" ? portraitStillUrl(id) : null;
+}
 function collectArt(lines, urls) {
   for (const l of lines || []) {
     if (!l.type) for (const url of linePortraits(l)) urls.add(url);
     if (l.type === "screen" && CINEMA_SCENES.includes(l.scene)) urls.add(cinemaSceneUrl(l.scene));
     if (l.type === "show_cg") {
-      if (!l.portrait_only) urls.add(cgUrl(l.cg_id));
-      else if (document.documentElement.dataset.vt === "on") urls.add(portraitStillUrl(l.cg_id));
+      urls.add(sceneStill(l.cg_id) || (!l.portrait_only && cgUrl(l.cg_id)));
     }
   }
   return urls;
@@ -894,13 +896,21 @@ async function showPortraitCg(id) {
 async function showCg(id, effect = "") {
   delete dom.cg.dataset.portraitCg;
   const r = running;
-  const url = cgUrl(id);
-  if (!url) return; // 素材待ちのCGは黙って飛ばす
-  const loaded = await waitSceneAssets(imageReady(url, 15000), r);
-  if (running !== r || !loaded) return;
+  // 縦の一枚絵は横版の取得を待たない。縦版が読めない時だけ横版を使う。
+  const portrait = sceneStill(id);
+  let url = portrait || cgUrl(id);
+  if (!url) return;
+  if (!await waitSceneAssets(imageReady(url, 15000), r)) {
+    if (running !== r || !portrait) return;
+    url = cgUrl(id);
+    if (!url || !await waitSceneAssets(imageReady(url, 15000), r)) return;
+  }
+  if (running !== r) return;
   // effect:"cheki": シャッター→フラッシュ→フィルムが出てきて現像されたところで、同じ位置にCGを置く
   const place = (instant) => {
     if (running !== r) return;
+    if (portrait && url !== portrait) dom.cg.dataset.wideFallback = id;
+    else delete dom.cg.dataset.wideFallback;
     dom.cg.dataset.cg = id;
     dom.cg.style.backgroundImage = `url("${url}")`;
     if (instant) dom.cg.style.transition = "none";

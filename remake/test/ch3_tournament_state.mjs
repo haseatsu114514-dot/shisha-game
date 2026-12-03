@@ -1,5 +1,6 @@
 import "./tournament_resource_snapshot.mjs";
 import "./tournament_standings.mjs";
+import { judgeSpendPlan } from "../js/chapters/tournament-ballot.js";
 import assert from "node:assert/strict";
 import { newState } from "../js/core/state.js";
 import { CONTESTANTS, JUDGES, SPEND, tournamentProgress, resources, startAttempt,
@@ -63,6 +64,7 @@ const withWater = startAttempt(makeState(), craft);
 const withoutWater = startAttempt(makeState(), craft);
 // この数値の旧残り香テストは、保存互換の版1としてそのまま残す。
 withWater.rulesVersion = 1; withoutWater.rulesVersion = 1;
+delete withWater.personalBallots; delete withoutWater.personalBallots;
 withWater.tastingPlan[1].dr_charcoal = { ...direct, waterAfterSaku: true };
 withoutWater.tastingPlan[1].dr_charcoal = direct;
 castVotes(withWater, 0, 83);
@@ -84,7 +86,7 @@ for (const [round, quality] of [95, 40, 97, 95].entries()) {
     const gained = Object.fromEntries(CONTESTANTS.map(id => [id, p.votes[judge][id] - prior[judge][id]])
       .filter(([, points]) => points > 0));
     assert.deepEqual(last.points, gained);
-    assert.equal(Object.values(gained).reduce((sum, points) => sum + points, 0), SPEND[round]);
+    assert.equal(Object.values(gained).reduce((sum, points) => sum + points, 0), judgeSpendPlan(p, judge)[round]);
   }
   const after = copy(p.votes);
   assert.equal(castVotes(p, round, quality), false);

@@ -16,7 +16,7 @@ const values = {createChapterMenu: () => () => {},
   bgUrl: id => id, el: node, save: () => saves++,
   layers: { hud: { replaceChildren() {}, classList: { remove() {} } } },
   showScreen: (_, tree) => { screen = tree; }, setBg: async () => {}, enterScene: async () => {},
-  playBgm() {}, toast: text => notices.push(text), hooks: {},
+  playBgm() {}, preloadBgm() {}, toast: text => notices.push(text), hooks: {},
   awardChapterClearExp() {},
   // 結果発表の後ろの、来てくれた人の一言（ch4-morning.js）。顔ぶれと並びは ch4_beach.mjs で確かめる
   chapterFourResultScript: source => source,
