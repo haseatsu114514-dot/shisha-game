@@ -37,7 +37,7 @@ try {
     const page = await context.newPage(), errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(page_url('mute=1'));
-    await page.locator('#start').waitFor();
+    await page.locator('#say[data-line=ready]').waitFor();
     const fit = await fits(page);
     assert(fit.inside && fit.scroll, `縦の板が画面に収まる ${JSON.stringify(fit)}`);
     assert(fit.w > 380, 'スマホの幅いっぱいに使う');
@@ -55,20 +55,24 @@ try {
     await page.screenshot({ path: `${out}/phone-help.png` });
     await page.locator('#howto-close').tap();
     assert(await page.locator('#howto').isHidden());
-    // ペダルを踏んで、パッドを押さえたり離したりして芯を出す（マウスで、押す長さを変えて）
+    // ペダルを踏んで、パッドの合図だけを見ながら押す・離すを繰り返す。
     const pedal = await page.locator('.pedal-track').boundingBox(), pad = await page.locator('#pad').boundingBox();
     await page.mouse.click(pedal.x + pedal.width / 2, pedal.y + pedal.height * 0.15);
     assert((await snap(page)).pedal > 0.75, 'ペダルの上を押すと速く回る');
+    await page.locator('#coach').filter({ hasText: '押す・離す' }).waitFor();
     await page.mouse.move(pad.x + pad.width / 2, pad.y + pad.height / 2);
-    for (let i = 0; i < 40 && (await snap(page)).step === 'center'; i++) {
+    const waitForCue = word => page.waitForFunction(cue =>
+      document.getElementById('board').dataset.step !== 'center' || document.getElementById('pad-word').textContent === cue,
+    word, { timeout: 5000 });
+    for (let i = 0; i < 25 && (await snap(page)).step === 'center'; i++) {
+      await waitForCue('押す');
       await page.mouse.down();
-      await page.waitForTimeout(i === 0 ? 1100 : 380);
+      await waitForCue('離す');
       await page.mouse.up();
-      await page.waitForTimeout(300);
     }
     const state = await snap(page);
     assert.equal(state.step, 'open', `手で芯出しを終えられる ${JSON.stringify(state)}`);
-    assert(state.scores.center > 0);
+    assert(state.scores.center >= 85, `合図どおりなら芯出しが安定する ${state.scores.center}`);
     assert(await page.locator('#lamps li[data-step="center"]').evaluate(el => el.classList.contains('done')), '終えた工程のランプ');
     assert(await page.locator('#lamps li[data-step="open"]').evaluate(el => el.classList.contains('now')), 'いまの工程のランプ');
     assert.deepEqual(errors, []);
@@ -90,15 +94,19 @@ try {
       document.body.append(frame);
     }, page_url(`embed=1&mute=1&pilot=auto&shape=${shape}&rate=4`));
     const frame = await (await page.waitForSelector('#rokuro')).contentFrame();
-    await frame.waitForSelector('#board');
+    await frame.locator('#say[data-line=ready], #board[data-phase=play]').first().waitFor({ state: 'attached' });
     assert(await frame.locator('#exit').isVisible(), '本編から開くと ← が出る');
     await until(frame, '結果の札', s => s.phase === 'result');
     await frame.locator('#result').waitFor();
-    const shown = await frame.evaluate(() => ({
+    const shown = await frame.evaluate(async () => ({
       name: document.getElementById('res-name').textContent,
       capacity: document.getElementById('res-capacity').textContent,
       grade: document.getElementById('res-grade').textContent,
-      images: ['res-cool', 'res-hot', 'studio', 'face'].map(id => { const im = document.getElementById(id); return [id, im.complete && im.naturalWidth > 0]; }),
+      images: await Promise.all(['res-cool', 'res-hot', 'studio', 'face'].map(async id => {
+        const image = document.getElementById(id);
+        await image.decode().catch(() => {});
+        return [id, image.complete && image.naturalWidth > 0];
+      })),
     }));
     assert.equal(shown.capacity, `${capacity}g`);
     assert.equal(shown.grade, 'S');
@@ -128,6 +136,7 @@ try {
     const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
     const page = await context.newPage();
     await page.goto(page_url('mute=1&time=night'));
+    await page.locator('#say[data-line=ready]').waitFor();
     await page.locator('#start').click();
     const fit = await fits(page);
     assert(fit.inside, `横長でも収まる ${JSON.stringify(fit)}`);

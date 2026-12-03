@@ -113,6 +113,38 @@ await suite("camel-judge-feedback", async check => {
     }, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
   }
 
+  await check("touch-distinguishes-voice-window-and-keeps-whip-held-through-drift", async page => {
+    await page.locator(quick).tap();
+    const voice = page.locator('[data-test="camel-voice"]');
+    const whip = page.locator('[data-test="camel-signal"]');
+    const voiceLabel = voice.locator("strong");
+    const cue = state => page.locator(`[data-test="camel-voice"][data-cue="${state}"]`);
+
+    await cue("soon").waitFor();
+    assert.equal(await voiceLabel.textContent(), "まもなく");
+    await cue("on").waitFor();
+    assert.equal(await voiceLabel.textContent(), "今！");
+    await voice.tap();
+    assert.match(await voice.getAttribute("data-hit"), /^(good|perfect)$/);
+
+    const box = await whip.boundingBox();
+    assert(box && box.width > 70);
+    const x = Math.round(box.x + box.width / 2), y = Math.round(box.y + box.height / 2);
+    const session = await page.context().newCDPSession(page);
+    const send = (type, touchPoints) => session.send("Input.dispatchTouchEvent", { type, touchPoints });
+    try {
+      await send("touchStart", [{ x, y }]);
+      await page.locator('[data-test="camel-signal"][data-state="whipping"]').waitFor();
+      await send("touchMove", [{ x: x + 35, y }]);
+      await page.waitForTimeout(300);
+      assert.equal(await page.evaluate(() => window.__camelRace.fx.whipHeld), true);
+      await send("touchEnd", []);
+      await page.waitForFunction(() => !window.__camelRace.fx.whipHeld);
+    } finally {
+      await session.detach();
+    }
+  }, { pageEntry: new URL("camel-race.html", baseURL).href, viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+
   await check("wasted-voice-without-cue", async page => {
     await startRace(page);
     const cueAtPress = await page.evaluate(() => {

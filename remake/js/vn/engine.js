@@ -884,7 +884,9 @@ function scent(c1, c2) {
 // 縦の外枠だけが使う絵。横では読み込まず、回転した時のために表示区間の ID だけを持つ。
 async function showPortraitCg(id) {
   const r = running;
-  const url = document.documentElement.dataset.vt === "on" ? portraitStillUrl(id) : null;
+  const target = portraitStillUrl(id);
+  if (!target) return; // 未登録・画像未着地の縦スチルは黙って飛ばす（立ち絵・表情を維持）
+  const url = document.documentElement.dataset.vt === "on" ? target : null;
   if (url && !await waitSceneAssets(imageReady(url, 15000), r)) return;
   if (running === r) dom.cg.dataset.portraitCg = id;
 }

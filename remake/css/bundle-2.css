@@ -1830,6 +1830,17 @@ html:root[data-ui-theme="paper"] .gal :is(button, .gal-cell):focus-visible { out
 .cfg-modal h3 { flex: none; margin-bottom: 10px; font-size: max(26px, 12px / var(--k, 1)); }
 .cfg-modal .modal-body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding-right: 6px; }
 .cfg-modal .cfg { min-width: 0; gap: 10px; }
+.cfg-modal .cfg-heading {
+  margin: 14px 0 0;
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--panel-edge);
+  color: var(--gold-hi);
+  font-size: max(22px, 11.5px / var(--k, 1));
+  letter-spacing: 0.06em;
+  break-after: avoid;
+}
+.cfg-modal .cfg-heading:first-child { margin-top: 0; }
+html:root[data-ui-theme="paper"] .cfg-modal .cfg-heading { border-color: var(--lavender-line); color: var(--lavender); }
 .cfg-modal .cfg-row {
   min-height: max(60px, 40px / var(--k, 1));
   font-size: max(22px, 11.5px / var(--k, 1));

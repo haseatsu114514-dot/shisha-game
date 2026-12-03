@@ -10,6 +10,12 @@
   ],
   "suites": [
     {
+      "id": "awards-4619",
+      "title": "PS風アワード（トロフィー）: 一覧と絵・保存した state からの判定・初回の静かな補完・獲得の知らせは一度だけ・プラチナ・引っ越しの統合・試遊ページで記録しない",
+      "kind": "quick",
+      "run": ["node remake/test/awards.mjs"]
+    },
+    {
       "id": "pull-gauge-4560",
       "title": "吸い出しゲージの虹中心確定と両端へ単調に強まる火力",
       "kind": "quick",
@@ -1074,6 +1080,13 @@
       "title": "NG+ title next-cycle entry and start options (U10, #1228)",
       "kind": "quick",
       "run": ["node --experimental-vm-modules remake/test/ngplus_title.mjs"]
+    },
+    {
+      "id": "title-debug-entry",
+      "title": "Vertical title version label relays taps to the debug five-tap toggle (#4696)",
+      "kind": "quick",
+      "run": ["node remake/test/title_debug_entry.mjs"],
+      "paths": ["remake/js/looks/vertical/title.js", "remake/js/scenes/title.js", "remake/test/title_debug_entry.mjs"]
     },
     {
       "id": "ngplus-cycle-meta",

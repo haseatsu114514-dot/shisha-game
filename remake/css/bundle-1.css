@@ -9116,7 +9116,7 @@ body:not(:root) .bench[data-step="pack"] .mix-temperature-preview {
 .pull-omen:empty { display:none; }
 
 /* 明るい会場でも、観客の一言の文字と輪郭が背景へ溶けない。 */
-.nico { background:#160f21b8;border-radius:6px;padding:2px 8px;-webkit-text-stroke:1px #190e21;paint-order:stroke fill; }
+.nico { -webkit-text-stroke: 1px #190e21; paint-order: stroke fill; }
 
 /* #2862 「?」の中の補足（詰め方の一覧など。工程が替わると外れる）。 */
 .bench-guide-extra ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
@@ -10071,6 +10071,161 @@ html:root[data-density="phone"] body:not(:root) .reel-note .rn-close { min-heigh
 /* 自分でらくがきしたプリクラ（VPO22）の一覧の小さな絵と、拡大表示 */
 .gal-cell .gal-doodle-thumb { height: 100%; width: auto; aspect-ratio: 640 / 1080; margin: 0 auto; border: 0; box-shadow: none; }
 .gal-viewer-content > .purikura-photo-doodle { height: min(100%, 900px); max-width: 100%; }
+
+/* ===== css/awards.css ===== */
+/* アワード（#4619）。獲得の知らせ（js/core/award-notice.js）と、ギャラリーのアワード一覧（js/scenes/gallery.js）。
+   等級の色: ブロンズ・シルバー・ゴールド・プラチナ。色だけでなく杯の絵と等級の文字でも伝える。 */
+.award-notice, .gal-awards { --award-bronze: #e3a173; --award-silver: #dbe2ef; --award-gold: #f6d064; --award-platinum: #dccdff; }
+.tier-bronze { --award-c: var(--award-bronze); }
+.tier-silver { --award-c: var(--award-silver); }
+.tier-gold { --award-c: var(--award-gold); }
+.tier-platinum { --award-c: var(--award-platinum); }
+
+/* ───────── 獲得の知らせ ───────── */
+/* 横画面・旧版: 右上。縦画面は下で上書きして、上のHUDのすぐ下の帯へ。押せず、フォーカスも取らない */
+.award-notice {
+  --s: 1px;
+  position: fixed;
+  z-index: 1500;
+  top: max(12px, env(safe-area-inset-top, 0px));
+  right: 16px;
+  width: min(360px, calc(100vw - 32px));
+  display: grid;
+  grid-template-columns: calc(56 * var(--s)) 1fr;
+  align-items: center;
+  gap: calc(12 * var(--s));
+  padding: calc(9 * var(--s)) calc(14 * var(--s)) calc(9 * var(--s)) calc(9 * var(--s));
+  border: calc(1.5 * var(--s)) solid color-mix(in srgb, var(--award-c) 70%, transparent);
+  border-radius: calc(14 * var(--s));
+  background: linear-gradient(120deg, #2a1846f5 0%, #160e26f5 55%, #0f0a19f5 100%);
+  box-shadow: 0 calc(8 * var(--s)) calc(28 * var(--s)) #000b, 0 0 calc(18 * var(--s)) color-mix(in srgb, var(--award-c) 28%, transparent), inset 0 0 0 calc(1 * var(--s)) #ffffff10;
+  color: #fff;
+  font-family: var(--font, "Suien Gothic", "Noto Sans JP", sans-serif);
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(calc(-14 * var(--s)));
+  transition: transform .42s cubic-bezier(.16, 1, .3, 1), opacity .3s ease-out;
+}
+.award-notice.show { opacity: 1; transform: none; }
+.award-notice.out { opacity: 0; transform: translateY(calc(-10 * var(--s))); transition-duration: .3s; }
+/* 獲得した瞬間に一度だけ光が横切る */
+.award-notice::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, color-mix(in srgb, var(--award-c) 38%, transparent) 48%, #ffffff50 50%, transparent 62%);
+  transform: translateX(-110%);
+  pointer-events: none;
+}
+.award-notice.show::after { animation: award-shine 1.1s .25s cubic-bezier(.4, 0, .2, 1) both; }
+@keyframes award-shine { to { transform: translateX(110%); } }
+.award-notice-icon {
+  width: calc(56 * var(--s));
+  height: calc(56 * var(--s));
+  border-radius: calc(10 * var(--s));
+  box-shadow: 0 0 0 calc(1.5 * var(--s)) color-mix(in srgb, var(--award-c) 75%, transparent), 0 calc(2 * var(--s)) calc(8 * var(--s)) #0009;
+  object-fit: cover;
+}
+.award-notice.show .award-notice-icon { animation: award-pop .5s .1s cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes award-pop { from { transform: scale(.6); } }
+.award-notice-text { display: grid; gap: calc(1 * var(--s)); min-width: 0; }
+.award-notice-head { display: flex; align-items: center; gap: calc(5 * var(--s)); font-size: calc(13 * var(--s)); font-weight: 700; letter-spacing: .02em; color: var(--award-c); }
+.award-notice-cup { width: calc(18 * var(--s)); height: calc(18 * var(--s)); object-fit: contain; filter: drop-shadow(0 0 calc(3 * var(--s)) color-mix(in srgb, var(--award-c) 60%, transparent)); }
+.award-notice-name { overflow: hidden; font-size: calc(16 * var(--s)); line-height: 1.3; letter-spacing: .03em; text-overflow: ellipsis; white-space: nowrap; }
+.award-notice-tier { font-size: calc(12 * var(--s)); font-weight: 700; color: #ffffffb3; letter-spacing: .02em; }
+
+/* 縦画面: 縦の外枠の幅（--vt-width）を39等分した単位で、上のHUDのすぐ下・左右中央に置く */
+:root[data-vt="on"] .award-notice {
+  --s: calc(var(--vt-width) / 390);
+  top: calc(env(safe-area-inset-top, 0px) + 56 * var(--s));
+  left: 50%;
+  right: auto;
+  width: calc(var(--vt-width) - 40 * var(--s));
+  transform: translate(-50%, calc(-14 * var(--s)));
+}
+:root[data-vt="on"] .award-notice.show { transform: translate(-50%, 0); }
+:root[data-vt="on"] .award-notice.out { transform: translate(-50%, calc(-10 * var(--s))); }
+/* 知らせを出している間は、ほかの知らせ（報酬の札・トースト）をカードの下へずらす */
+:root[data-award-notice] .vt-notices { top: calc(15.2 * var(--u) + env(safe-area-inset-top, 0px)); transition: top .3s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .award-notice, .award-notice.show, .award-notice.out { transition: opacity .2s; }
+  .award-notice.show::after, .award-notice.show .award-notice-icon { animation: none; }
+}
+
+/* ───────── ギャラリーのアワード ───────── */
+.gal-switch { display: flex; gap: 8px; margin: 0 0 10px; }
+.gal-switch button {
+  flex: 1;
+  min-height: 44px;
+  border: 1px solid #ffffff30;
+  border-radius: 999px;
+  background: #ffffff0c;
+  color: var(--text, #eee);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  cursor: pointer;
+}
+.gal-switch button[aria-pressed="true"] { border-color: var(--gold, #d8b45a); background: linear-gradient(180deg, #3a2a5a, #241838); color: var(--gold-hi, #ffe7a3); }
+/* 紙の配色（ui-paper.css）では、作品の種類の札と同じラベンダーの札にする */
+html:root[data-ui-theme="paper"] .gal-switch button { color: var(--lavender); background: var(--paper-card); border-color: var(--lavender-line); }
+html:root[data-ui-theme="paper"] .gal-switch button[aria-pressed="true"] { color: #fff; background: var(--lavender); border-color: var(--lavender); }
+html:root[data-ui-theme="paper"] .gal-switch button:focus-visible { outline: 3px solid var(--amber-ink); outline-offset: 2px; }
+.gal-awards { flex: 1 1 auto; display: grid; align-content: start; gap: 12px; min-height: 0; overflow: auto; padding-right: 4px; }
+/* 作品とアワードの切り替えで隠す部品（各部品の display より強くする） */
+.gal [hidden] { display: none !important; }
+/* 一覧の上の集計と各アワードの札は、どの配色（紙・夜）でも暗い盾の板にする */
+.gal-award-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 14px; border: 1px solid #ffffff22; border-radius: 12px; background: linear-gradient(120deg, #2a1846, #150d22); color: #fff; }
+.gal-award-summary strong { font-size: 18px; letter-spacing: .04em; color: #fff; }
+.gal-award-tiers { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.gal-award-tiers span { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: var(--award-c); }
+.gal-award-tiers img { width: 22px; height: 22px; object-fit: contain; }
+.gal-award-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.gal-award {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, var(--award-c) 45%, transparent);
+  border-radius: 12px;
+  background: linear-gradient(120deg, #241640e6, #120c1de6);
+}
+.gal-award-art { position: relative; width: 72px; height: 72px; }
+.gal-award-icon { width: 72px; height: 72px; border-radius: 10px; object-fit: cover; box-shadow: 0 0 0 1px color-mix(in srgb, var(--award-c) 70%, transparent); }
+.gal-award-cup { position: absolute; right: -6px; bottom: -6px; width: 28px; height: 28px; object-fit: contain; filter: drop-shadow(0 1px 2px #000c); }
+.gal-award-body { display: grid; gap: 3px; min-width: 0; }
+.gal-award-name { font-size: 17px; line-height: 1.35; color: #fff; }
+.gal-award-tier { font-size: 14px; font-weight: 700; letter-spacing: .06em; color: var(--award-c); }
+.gal-award-cond { margin: 0; font-size: 14px; line-height: 1.5; color: #ffffffc8; }
+.gal-award-date { font-size: 14px; color: #ffffffa8; }
+.gal-award.locked { border-color: #ffffff1c; background: #0f0b17d9; }
+.gal-award.locked .gal-award-icon { filter: grayscale(1) brightness(.35); box-shadow: 0 0 0 1px #ffffff22; }
+.gal-award-secret { display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #3a2a55, #140e20); color: #ffffff70; font-size: 34px; font-weight: 700; }
+.gal-award.locked .gal-award-secret { filter: none; }
+#stage[data-portrait-scene] .gal-award-secret { font-size: 44px; }
+.gal-award.locked .gal-award-cup { filter: grayscale(1) brightness(.6); opacity: .6; }
+.gal-award.locked .gal-award-name { color: #ffffffa0; }
+.gal-award.locked .gal-award-tier { color: #ffffff80; }
+.gal-award.locked .gal-award-cond { color: #ffffff90; }
+
+/* 縦画面のギャラリー（幅640の縦長の舞台・css/look-vertical-live.css）: 1列にして大きな文字で。
+   置き場の行を舞台の高さに収め、作品・アワードの一覧をその中でスクロールさせる（行が中身の高さに伸びて下が切れていた） */
+#stage[data-portrait-scene] .gal-overlay { grid-template-rows: minmax(0, 1fr); }
+#stage[data-portrait-scene] .gal-switch button { min-height: 64px; font-size: 22px; }
+#stage[data-portrait-scene] .gal-award-list { grid-template-columns: 1fr; }
+#stage[data-portrait-scene] .gal-award { grid-template-columns: 96px 1fr; padding: 14px; }
+#stage[data-portrait-scene] :is(.gal-award-art, .gal-award-icon) { width: 96px; height: 96px; }
+#stage[data-portrait-scene] .gal-award-cup { width: 36px; height: 36px; }
+#stage[data-portrait-scene] .gal-award-name { font-size: 24px; }
+#stage[data-portrait-scene] :is(.gal-award-tier, .gal-award-date) { font-size: 18px; }
+#stage[data-portrait-scene] .gal-award-cond { font-size: 20px; }
+#stage[data-portrait-scene] .gal-award-summary strong { font-size: 24px; }
+#stage[data-portrait-scene] .gal-award-tiers span { font-size: 19px; }
+#stage[data-portrait-scene] .gal-award-tiers img { width: 30px; height: 30px; }
 
 /* ===== css/ui-art.css ===== */
 /* 生成画像の共通スキン。文字・入力・ゲージ・ハートは従来のDOMのまま。

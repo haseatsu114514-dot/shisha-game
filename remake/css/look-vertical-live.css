@@ -607,12 +607,17 @@ html body #viewport #stage[data-portrait-scene="steam"] #screen .bench .bench-wo
 }
 #stage[data-portrait-scene="axe"] .axe-first-person .axe-pull-track { max-height: var(--axe-portrait-flick); }
 #stage[data-portrait-scene="axe"] .axe-first-person .axe-pull-handle { justify-content: center; padding: 0; }
+#stage[data-portrait-scene="axe"] .axe-first-person .axe-pull-handle::before {
+  content: ""; position: absolute; inset: 0; border: 2px solid #c6a57988; border-radius: 18px;
+  background: linear-gradient(180deg, #c6a5791c, #c6a57908); pointer-events: none;
+}
+#stage[data-portrait-scene="axe"] .axe-first-person .axe-pull-handle:active::before { border-color: #f2d4a0; }
 #stage[data-portrait-scene="axe"] .axe-first-person .axe-flick-emblem {
-  position: absolute; inset: 0; display: block; width: auto; height: auto;
+  position: absolute; inset: 36px 0 4px; display: block; width: auto; height: auto;
 }
 #stage[data-portrait-scene="axe"] .axe-first-person .axe-flick-arrows { position: absolute; inset: 0; display: block; }
 #stage[data-portrait-scene="axe"] .axe-first-person .axe-flick-caption {
-  display: block; position: absolute; top: 8px; inset-inline-start: 8px;
+  display: block; position: absolute; inset: 8px 8px auto; text-align: center;
   color: var(--axe-ink); font: 700 25px/1.2 system-ui, sans-serif; pointer-events: none;
 }
 #stage[data-portrait-scene="axe"] .axe-first-person[data-phase="flight"] .axe-swipe-release {

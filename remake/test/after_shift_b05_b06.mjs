@@ -117,6 +117,7 @@ synthetic("ui.js", {
 });
 synthetic("audio.js", { SE: new Proxy({}, { get: () => () => {} }), playBgm() {}, currentBgm: () => null });
 synthetic("bus.js", { on: (_, fn) => { hudListener = fn; return () => { hudListener = null; }; } });
+synthetic("awards.js", { grantAward() {} }); // アワード（#4619）の記録はこの検査の外（test/awards.mjs）
 synthetic("axe.js", { runAxeThrow: async () => {} });
 synthetic("engine.js", {
   play: async (scene, { signal } = {}) => {

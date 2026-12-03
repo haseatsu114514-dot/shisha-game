@@ -74,7 +74,7 @@
   min-height: var(--rh); padding: .6cqw 1.3cqw .6cqw .9cqw; border: 1px solid rgba(255,255,255,.16); border-radius: 1.4cqw; color: var(--cr-sand); font: inherit; text-align: left; cursor: pointer;
   background: linear-gradient(180deg, rgba(48,32,18,.9), rgba(20,13,7,.92)); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -3px 0 rgba(0,0,0,.35), 0 6px 16px rgba(0,0,0,.4);
   touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; transition: transform .08s, box-shadow .15s, border-color .15s; }
-.camel-signal { --tone: var(--cr-amber); }
+.camel-signal { --tone: var(--cr-amber); touch-action: none; }
 .camel-control-icon { position: relative; display: grid; place-items: center; width: max(34px, 3.6cqw); height: max(34px, 3.6cqw); border-radius: 50%; color: var(--cr-ink);
   background: radial-gradient(circle at 35% 30%, #fff6d6, var(--tone) 60%, color-mix(in srgb, var(--tone) 70%, #000)); box-shadow: 0 0 0 3px rgba(0,0,0,.35), inset 0 -2px 0 rgba(0,0,0,.2); }
 .camel-control::before, .camel-control-icon::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; }
@@ -100,8 +100,10 @@
 @keyframes camel-opacity-alt { from { opacity: 0; } to { opacity: 1; } }
 .camel-control:active { transform: translateY(2px) scale(.985); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), inset 0 -1px 0 rgba(0,0,0,.35), 0 2px 8px rgba(0,0,0,.35); }
 .camel-control:focus-visible { outline: 2px solid var(--cr-gold); outline-offset: 2px; }
+.camel-voice[data-cue="soon"] strong { color: var(--cr-dim); }
+.camel-voice[data-cue="on"] strong { color: #fff4b8; }
 .camel-voice[data-cue="on"] { border-color: rgba(255,215,122,.75); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 1px rgba(255,215,122,.35), 0 0 22px rgba(255,215,122,.35); }
-.camel-voice[data-cue="on"] .camel-control-icon::before { box-shadow: 0 0 0 7px rgba(255,215,122,.25); animation: camel-opacity 1.25s ease-in-out infinite; }
+.camel-voice[data-cue="on"] .camel-control-icon::before { opacity: 1; box-shadow: 0 0 0 7px rgba(255,215,122,.6); }
 .camel-control-cool { position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--cool, 0)); background: rgba(0,0,0,.42); pointer-events: none; transition: transform .1s linear; }
 .camel-signal[data-state="cooling"] .camel-control-icon { filter: grayscale(.7) brightness(.8); }
 .camel-signal[data-state="spurt"] { border-color: rgba(255,179,71,.8); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 1px rgba(255,179,71,.35), 0 0 24px rgba(255,179,71,.45); }
@@ -152,7 +154,7 @@
 .camel-banner[data-kind="spurt"] { font-size: clamp(22px, 4.4cqw, 50px); }
 .camel-banner[data-kind="tired"] { color: #ff8e8e; border-color: #ff8e8e; font-size: clamp(16px, 2.4cqw, 24px); }
 @keyframes camel-banner { 0% { transform: translateX(-50%) scale(1.8); opacity: 0; } 55% { transform: translateX(-50%) scale(.94); opacity: 1; } 100% { transform: translateX(-50%) scale(1); } }
-.camel-countdown { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); font-size: clamp(56px, 12cqw, 120px); font-weight: 900; color: #fff6e5; text-shadow: 0 4px 0 rgba(0,0,0,.4), 0 0 30px rgba(0,0,0,.45); opacity: 0; pointer-events: none; }
+.camel-countdown { position: absolute; left: 50%; top: 27%; transform: translate(-50%, -50%); font-size: clamp(56px, 12cqw, 120px); font-weight: 900; color: #fff6e5; text-shadow: 0 4px 0 rgba(0,0,0,.4), 0 0 30px rgba(0,0,0,.45); opacity: 0; pointer-events: none; }
 .camel-countdown.show { opacity: 1; animation: camel-count .38s ease-out both; }
 @keyframes camel-count { from { transform: translate(-50%, -50%) scale(1.38); opacity: 0; } 18% { opacity: 1; } to { transform: translate(-50%, -50%) scale(1); } }
 .camel-live { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -233,7 +235,7 @@
 @media (prefers-reduced-motion: reduce) {
   .camel-result .camel-medal, .camel-result .camel-grade-letter, .camel-result .camel-score-bar i, .camel-flash.show,
   .camel-signal[data-state="whipping"] .camel-control-icon,
-  .camel-feedback.show, .camel-banner.show, .camel-countdown.show, .camel-standings li[data-move], .camel-voice[data-cue="on"] .camel-control-icon::before, .camel-signal[data-stamina="spent"]::before, .camel-control[data-duel="on"]::before { animation: none; }
+  .camel-feedback.show, .camel-banner.show, .camel-countdown.show, .camel-standings li[data-move], .camel-signal[data-stamina="spent"]::before, .camel-control[data-duel="on"]::before { animation: none; }
   .camel-standings li { transition: none; }
 }
 
@@ -264,6 +266,7 @@
   .camel-hud { font-size: max(min(clamp(18px, 1.5cqw, 22px), 3.2cqh), var(--cr-min)); }
   .camel-title, .camel-speed-read small, .camel-progress-spurt span, .camel-call-body b { font-size: max(.85em, var(--cr-min)); }
   .camel-clock-sub, .camel-speed-bar, .camel-rhythm small, .camel-voice .camel-control-text strong, .camel-signal-head { display: none; }
+  .camel-voice:not([data-cue="off"]) .camel-control-text strong { display: block; }
   .camel-progress { left: 22cqw; right: 22cqw; }
   .camel-close { min-height: max(44px, var(--cr-tap)); padding-inline: 18px; font-size: max(18px, var(--cr-min)); }
   .camel-standings { --row-h: 2.2em; --row-gap: .3em; top: calc(1.6cqw + var(--q-hit) + 2px); width: 12em; }
@@ -645,8 +648,8 @@ html:root[data-density="phone"] .camel-game .camel-cup strong { font-size: max(2
 }
 .camel-game.cr-remote :is(.camel-voice[data-cue="on"], .camel-signal[data-coach="on"]) .camel-control-icon::before {
   box-shadow: 0 0 0 calc(var(--rh) * 11 / 240) rgba(255,215,122,.9), 0 0 calc(var(--rh) * 40 / 240) calc(var(--rh) * 8 / 240) rgba(255,215,122,.65);
-  animation: camel-opacity 1.25s ease-in-out infinite;
 }
+.camel-game.cr-remote .camel-signal[data-coach="on"] .camel-control-icon::before { animation: camel-opacity 1.25s ease-in-out infinite; }
 /* 従来は枠の色で示していた状態（声の合図＝金・スパート＝橙・ムチ＝朱・息が少ない＝黄・息が空＝点滅）を、絵の縁に細い線で示す */
 .camel-game.cr-remote .camel-control { outline: 2px solid var(--remote-edge, transparent); outline-offset: -2px; }
 .camel-game.cr-remote .camel-control:focus-visible { outline: 2px solid var(--cr-gold); outline-offset: 2px; }
@@ -657,7 +660,7 @@ html:root[data-density="phone"] .camel-game .camel-cup strong { font-size: max(2
 .camel-game.cr-remote .camel-signal[data-stamina="spent"]::before { animation: camel-opacity 1s steps(2) infinite; }
 @media (prefers-reduced-motion: reduce) {
   .camel-game.cr-remote .camel-voice[data-cue="on"] .camel-control-icon { box-shadow: 0 0 0 calc(var(--rh) * 11 / 240) rgba(255,215,122,.9); }
-  .camel-game.cr-remote :is(.camel-voice[data-cue="on"], .camel-signal[data-coach="on"]) .camel-control-icon::before { animation: none; }
+  .camel-game.cr-remote .camel-signal[data-coach="on"] .camel-control-icon::before { animation: none; }
   .camel-game.cr-remote .camel-signal[data-stamina="spent"]::before { animation: none; }
   .camel-game.cr-remote .camel-signal[data-stamina="spent"] { --remote-edge: rgba(255,142,122,.85); }
 }

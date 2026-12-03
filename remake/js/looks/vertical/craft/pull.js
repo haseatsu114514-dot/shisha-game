@@ -40,6 +40,8 @@ export const pullView = {
     }
     function exhale({ detail }) {
       endPose();
+      layer?.destroy();
+      layer = null;
       pic.classList.add("exhaling");
       const { breaths } = portraitBreath(detail.temp, detail, { ...detail, x: .34, y: .62 });
       const duration = Math.max(...breaths.map(b => (b.delay || 0) + (b.dur || 0)));
@@ -54,6 +56,7 @@ export const pullView = {
       leave() {
         endPose();
         layer?.destroy();
+        layer = null;
         needleObserver?.disconnect();
         sourceBench?.removeAttribute("data-portrait-pull");
         sourcePlay?.removeEventListener("pull-exhale", exhale);

@@ -44,6 +44,7 @@ import { readDialogues, loadStoryRoutes } from "../core/chapter-data.js";
 import { CH4_MORNING_FILES, CH4_MORNING_FLAG, chapterFourMorningDue, chapterFourMorningScript, chapterFourResultScript } from "./ch4-morning.js";
 import { CH4_LOVERS_FILES, CH4_LOVERS_FLAG, CH4_LOVERS_PETIT, CH4_LOVERS_SCENE, chapterFourLoversDue, chapterFourLoversScript } from "./ch4-lovers.js";
 import { markPetit } from "../core/petit-shuraba.js";
+import { grantAward } from "../core/awards.js";
 import { strainSuspect } from "../core/lover-strain.js";
 import { CH4_BEACH_SCENES, CH4_BEACH_SCENE_FILES, CH4_BEACH_BG, CH4_BEACH_GROUP_SCENE, chapterFourBeachCast, chapterFourBeachDue,
   chapterFourBeachCostume, chapterFourBeachGroupCostume, chapterFourBeachInvitees, chapterFourBeachLoverScene, chapterFourBeachScript,
@@ -689,6 +690,7 @@ async function runTournament(owner) {
   await showChapterFourCommittedResult(result);
   if (!current(owner)) return;
   if (chapterFourTournamentOutcome(state) === "win") {
+    grantAward("ch4_win"); // アワード「砂漠の頂点」（#4619）は、最終票の発表を見せ終えた所で
     clearContinueHistory(state);
     if (!await readAndCommit(owner, win)) return;
     const received = chapterFourProgress(state).prizeReceived;

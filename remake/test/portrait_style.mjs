@@ -212,6 +212,34 @@ await configCtx.openConfig();
 test('reopened settings reflect the saved loading comic preference',()=>{
  assert.equal(find(modalArgs.body,'cfg-loading-comics').children[1]['aria-checked'],'true');
 });
+test('settings use four sections and retain undecided options',()=>{
+ assert.deepEqual(Array.from(modalArgs.body.children.filter(n=>n.selector==='h4.cfg-heading'),n=>n.text),['セーブ','音','文字と演出','画面']);
+ for(const id of ['cfg-craft-version','cfg-portrait-style','cfg-intro-art','cfg-intro-transition','cfg-side-area','cfg-stat-effect-colors']) assert.ok(find(modalArgs.body,id),id);
+ assert.equal(find(modalArgs.body,'cfg-fast-daily'),undefined);
+});
+state.config.shortSeen=false;state.config.fastDaily=true;
+const beforeCombined=saves, combinedChanges=[];
+await configCtx.openConfig({onChange:(key,value)=>combinedChanges.push([key,value])});
+const combined=find(modalArgs.body,'cfg-short-seen');
+test('mixed saved values display on without changing either key',()=>{
+ assert.equal(combined.checked,true);
+ assert.equal(state.config.shortSeen,false);
+ assert.equal(state.config.fastDaily,true);
+ assert.equal(saves,beforeCombined);
+});
+combined.onchange({target:{checked:false}});
+test('combined switch writes both legacy keys and notifies both',()=>{
+ assert.equal(state.config.shortSeen,false);
+ assert.equal(state.config.fastDaily,false);
+ assert.equal(saves,beforeCombined+1);
+ assert.deepEqual(combinedChanges,[['shortSeen',false],['fastDaily',false]]);
+});
+combined.onchange({target:{checked:true}});
+test('combined switch also turns both modes on',()=>{
+ assert.equal(state.config.shortSeen,true);
+ assert.equal(state.config.fastDaily,true);
+ assert.equal(saves,beforeCombined+2);
+});
 const previewSource=await read('js/vn/conversation-preview.js');
 const previewStart=previewSource.indexOf('const portraitStyleSelect=');
 const previewEnd=previewSource.indexOf('const faceSelect=',previewStart);

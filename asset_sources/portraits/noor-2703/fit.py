@@ -6,10 +6,12 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE = Path(__file__).resolve().parent
+# 新バージョンだけ #4640（HSC09）で sad / serious / blush を足した（gen_4640.py・OpenAI 画像API）。比較用の nanami は3表情のまま
+EXPRESSIONS = {'new': ('normal', 'smile', 'surprise', 'sad', 'serious', 'blush'), 'nanami': ('normal', 'smile', 'surprise')}
 for style in ('new', 'nanami'):
     out_dir = ROOT / 'assets/sprites/character_variants' / style / 'noor'
     out_dir.mkdir(parents=True, exist_ok=True)
-    for expression in ('normal', 'smile', 'surprise'):
+    for expression in EXPRESSIONS[style]:
         source = Image.open(SOURCE / style / f'{expression}-source.png').convert('RGBA')
         alpha = np.asarray(source.getchannel('A'))
         ys, xs = np.where(alpha >= 24)
