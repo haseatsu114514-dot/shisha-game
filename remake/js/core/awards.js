@@ -63,8 +63,9 @@ export const AWARD_CHECKS = Object.freeze({
   ch5_clear: s => chapterCleared(s, 5),
   first_lover: s => Array.isArray(s?.lovers) && s.lovers.length > 0,
   first_shift: s => FLOOR_FLAGS.some(key => floorNights(s, key) > 0),
-  axe_pro: s => tierRecord(s, "axe").cleared.includes("hard"),
-  camel_podium: s => tierAny(s, "camel"),
+  // 十投の腕前（上級の S）は daily/axe-bar.js の結果から授与する（段の記録には S が残らない）。
+  // 砂上の一番乗りは chapters/ch4-camel-race.js から授与し、ここでは上級大会の最高記録が1位の保存から補う
+  camel_win: s => [flagsOf(s)._camel_cups?.expert, flagsOf(s)._ch4_camel?.cups?.expert].some(cup => Number(cup?.best?.rank) === 1),
   minto_cheki: s => Array.isArray(s?.keepsakes) && s.keepsakes.some(id => SOLO_CHEKIS.has(id)),
   two_timer: s => on(flagsOf(s)._petit_seen_date_call),
   wide_circle: s => AWARD_HEROINES.filter(id => heartLevel3(s, id)).length >= 3,
@@ -73,11 +74,8 @@ export const AWARD_CHECKS = Object.freeze({
   recipe_return: s => Object.entries(flagsOf(s)).some(([key, value]) => key.startsWith("_recipe_return_") && !!value),
   holiday_short: s => HOLIDAY_GAMES.every(game => tierAny(s, game)),
   one_flavor: s => Object.values(object(s?.flavorMastery) ? s.flavorMastery : {}).some(xp => Number(xp) >= 60),
-  // 人ごと: ♥5（恋人は♥5扱い）と恋人
-  ...Object.fromEntries(AWARD_CHARACTERS.flatMap(({ id, lover }) => [
-    [`bond_${id}`, s => heartAtLeast(s, id, HEART5_POINTS)],
-    ...(lover ? [[`lover_${id}`, s => isLover(s, id)]] : []),
-  ])),
+  // 人ごと: ♥5（恋人は♥5扱い）
+  ...Object.fromEntries(AWARD_CHARACTERS.map(({ id }) => [`bond_${id}`, s => heartAtLeast(s, id, HEART5_POINTS)])),
 });
 
 /** コレクションの記録（セーブ枠の外）だけで確かめられる条件。消えたセーブ枠の章クリア・写真を補う。 */
@@ -90,9 +88,9 @@ function progressAwards(progress) {
   if (cleared.has(4)) ids.push("ch4_win", "ch4_clear");
   if (cleared.has(5)) ids.push("ch5_clear");
   if (Object.values(progress?.routeRecords || {}).some(r => r?.becameLover)) ids.push("first_lover");
-  // 恋人になった記録（消えたセーブ枠の分も）。恋人は♥5扱いなので絆も
+  // 恋人になった記録（消えたセーブ枠の分も）。恋人は♥5扱いなので、その人の絆
   for (const { id, lover } of AWARD_CHARACTERS) {
-    if (lover && progress?.routeRecords?.[id]?.becameLover) ids.push(`lover_${id}`, `bond_${id}`);
+    if (lover && progress?.routeRecords?.[id]?.becameLover) ids.push(`bond_${id}`);
   }
   if ((progress?.keepsakes || []).some(id => SOLO_CHEKIS.has(id))) ids.push("minto_cheki");
   if (AWARD_CHECKS.purikura_book(null, progress)) ids.push("purikura_book");

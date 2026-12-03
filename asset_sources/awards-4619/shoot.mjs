@@ -33,7 +33,7 @@ try {
   console.log("scene:", await scene(page));
 
   // ① 地図の画面で、告白が実った保存（みんとと恋人になった）→ 保存のたびの判定で
-  //    「ふたりになった日」（ブロンズ）→ 人ごとの「みんととの絆」（恋人は♥5扱い）→「みんとの恋人」
+  //    「ふたりになった日」（ブロンズ）→ 人ごとの「みんととの絆」（恋人は♥5扱い。恋人のアワードは♥5に一本化）
   await page.evaluate(async () => {
     const core = await import("./js/core/state.js");
     core.state.lovers = ["minto"];
@@ -41,7 +41,6 @@ try {
   });
   await shotWhenShown(page, "first_lover", "ingame_notice_map_bronze.png");
   await shotWhenShown(page, "bond_minto", "ingame_notice_bond.png");
-  await shotWhenShown(page, "lover_minto", "ingame_notice_lover.png");
 
   // ② 続けて獲得したら1つずつ順に: 「煙の三つ星」（ゴールド）→「手札のままで」（シルバー）
   await page.evaluate(async () => {
@@ -61,9 +60,9 @@ try {
   console.log("scene:", await scene(page));
   await page.evaluate(async () => {
     const { grantAward } = await import("./js/core/awards.js");
-    grantAward("axe_pro");
+    grantAward("axe_ace");
   });
-  await shotWhenShown(page, "axe_pro", "ingame_notice_dialogue.png");
+  await shotWhenShown(page, "axe_ace", "ingame_notice_dialogue.png");
 
   // ④ タイトル → ギャラリー → アワード（獲得済みは新しい順、未獲得は灰色、隠しアワードは ？？？）
   await page.goto(base + "?look=vertical");

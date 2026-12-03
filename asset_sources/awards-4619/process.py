@@ -10,8 +10,14 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT.parents[1] / "remake" / "img" / "ui" / "awards"
 OUT.mkdir(parents=True, exist_ok=True)
+# 条件を締めて ID を替えたもの（AWD07）と、使わなくなった枠（AWD06。恋人のアワードを♥5に一本化）
+RENAMED = {"camel_podium": "camel_win", "axe_pro": "axe_ace"}
+UNUSED = {"frame_lover"}
 for src in sorted((ROOT / "originals").glob("*_01.png")):
     name = src.stem[:-3]
+    if name in UNUSED:
+        continue
+    name = RENAMED.get(name, name)
     im = Image.open(src)
     if name.startswith("frame_"):
         # 人ごとのアワードの枠（真ん中は透明。顔アイコンを後ろに重ねる）。2案のうち 01 を採用
