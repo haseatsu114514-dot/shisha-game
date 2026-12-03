@@ -2,7 +2,7 @@
 import { difficultyForRun, liftRivalScore, observeRivalScore } from "../core/ngplus-difficulty.js";
 import { difficultyEvidence } from "../core/cycle-start.js";
 import { ChapterSaveError } from "../core/chapter-save.js";
-import { drawRivalForm, rivalScores, tournamentBallot } from "./tournament-ballot.js";
+import { drawRivalForm, rivalScores, tournamentBallot, judgeSpendPlan, roundPick, STANDARD_SPEND } from "./tournament-ballot.js";
 import { initialBaseVotes, baseVoteOf } from "./tournament-base-votes.js";
 
 export const CH4_CONTESTANTS = Object.freeze(["hajime", "naru", "master_hookah", "sheikh"]);
@@ -41,8 +41,8 @@ export const CH4_RIVAL_CURVE = Object.freeze({
 // 互換用: 最後の票の値。
 export const CH4_RIVAL_QUALITY = Object.freeze(Object.fromEntries(
   Object.entries(CH4_RIVAL_CURVE).map(([id, curve]) => [id, curve.at(-1)])));
-export const CH4_LEGACY_SPEND = Object.freeze([2, 3, 2, 3]);
-export const CH4_SPEND = Object.freeze([2, 3, 2, 3]);
+export const CH4_LEGACY_SPEND = STANDARD_SPEND;
+export const CH4_SPEND = STANDARD_SPEND;
 export const CH4_CRAFT_STEP_COUNT = 11;
 // 第4章の投票確定地点。工程確定と同時に投入し、最後の票で結果も確定する。
 export const CH4_VOTE_AFTER_STEPS = Object.freeze([8, 9, 10, 11]);
@@ -51,8 +51,8 @@ function rulesFor(p) {
   const version = rulesVersion(p);
   if (version !== 1 && version !== 2 && version !== 3 && version !== CH4_RULES_VERSION)
     throw new ChapterSaveError(4, "世界大会の採点規則を確認できません", "_ch4.match.rulesVersion");
-  return version === 1 ? { curve: CH4_LEGACY_RIVAL_CURVE, spend: CH4_LEGACY_SPEND }
-    : { curve: version === CH4_RULES_VERSION ? CH4_RIVAL_CURVE : CH4_V3_RIVAL_CURVE, spend: CH4_SPEND };
+  return version === 1 ? { curve: CH4_LEGACY_RIVAL_CURVE }
+    : { curve: version === CH4_RULES_VERSION ? CH4_RIVAL_CURVE : CH4_V3_RIVAL_CURVE };
 }
 const clone = value => structuredClone(value);
 // 同点時の並びは改名前（wang）の文字列順を保つ。
@@ -85,6 +85,7 @@ export function startChapterFourCraft(value, craft) {
   if (p.craft) return p;
   p.entry ||= resources(value);
   p.rulesVersion = CH4_RULES_VERSION;
+  p.personalBallots = true;
   p.comparisonBallot = true;
   p.rivalForm = drawRivalForm(Object.keys(CH4_RIVAL_CURVE), value.weatherSeed, 4, p.history.length + 1);
   p.baseVotes = initialBaseVotes(CH4_CONTESTANTS);
@@ -171,10 +172,9 @@ export function chapterFourStandings(p) {
     .map((id, index) => ({ id, rank: index + 1, points: points[id] }));
 }
 
-function commitChapterFourVote(p, craft, quality, rules, round) {
+function commitChapterFourVote(p, craft, quality, round) {
   p.quality = quality;
   const picks = {};
-  const firstPoints = rules.spend[round] - 1;
   for (const [judgeIndex, judge] of CH4_JUDGES.entries()) {
     const hajimeScore = rulesVersion(p) >= 3 ? chapterFourJudgeQuality(craft, round, judge) : p.quality.hajime;
     const score = id => id === "hajime" ? hajimeScore : p.quality[id];
@@ -182,9 +182,9 @@ function commitChapterFourVote(p, craft, quality, rules, round) {
       CH4_CONTESTANTS, judgeIndex, round, score, byTie,
       p.comparisonBallot && rulesVersion(p) === CH4_RULES_VERSION, p.rivalForm,
     );
-    picks[judge] = { points: { [first]: firstPoints, [second]: 1 } };
-    p.votes[judge][first] += firstPoints;
-    p.votes[judge][second] += 1;
+    const { points } = roundPick(first, second, judgeSpendPlan(p, judge)[round]);
+    picks[judge] = { points };
+    for (const [id, amount] of Object.entries(points)) p.votes[judge][id] += amount;
   }
   (p.roundVotes ||= [])[round] = picks;
   p.voted++;
@@ -214,7 +214,7 @@ export function finishChapterFourStep(value, craft) {
       const row = p.votes?.[judge];
       if (!row || CH4_CONTESTANTS.some(id => !Number.isInteger(row[id]) || row[id] < 0)
         || CH4_CONTESTANTS.reduce((sum, id) => sum + row[id], 0)
-          !== rules.spend.slice(0, round).reduce((sum, n) => sum + n, 0)) {
+          !== judgeSpendPlan(p, judge).slice(0, round).reduce((sum, n) => sum + n, 0)) {
         throw new ChapterSaveError(4, "世界大会の持ち点が不足しています", "_ch4.match.votes." + judge);
       }
     }
@@ -235,7 +235,7 @@ export function finishChapterFourStep(value, craft) {
   p.craft = clone(craft);
   p.rollback = null;
   p.step = nextStep;
-  if (quality) commitChapterFourVote(p, craft, quality, rules, round);
+  if (quality) commitChapterFourVote(p, craft, quality, round);
   if (craft.failed || p.step === CH4_CRAFT_STEP_COUNT) commitChapterFourResult(p, craft);
   return p;
 }

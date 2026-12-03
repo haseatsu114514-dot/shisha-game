@@ -25,7 +25,9 @@
 {"id": "sumi-cold-tea", "title": "冷めた紅茶", "caption": "シーシャの話は、つい長くなる二人。", "panels": [{"src": "loading/sumi-cold-tea-1.webp", "alt": "左: はじめが冷めた紅茶を見て「お茶、冷めました。」。右のスミさんは頬杖で「話しすぎたな。」。"}, {"src": "loading/sumi-cold-tea-2.webp", "alt": "スミさんが指を立てて楽しそうに話を続け、はじめはノートを開く。はじめ「話はまだ熱い。」。"}]},
 {"id": "sumi-cloth-fold", "title": "畳みの極意", "caption": "スミさんに、ふきんの畳み方を習う。", "panels": [{"src": "loading/sumi-cloth-fold-1.webp", "alt": "左: はじめが清潔な白いふきんを持ち「畳み方は？」。スミさんが「角をそろえろ。」。"}, {"src": "loading/sumi-cloth-fold-2.webp", "alt": "はじめが折り紙の鶴そっくりに畳んだ白ふきんを手にして困惑「鶴になった。」。スミさんは無言で眼鏡をずらし驚く。布の鶴は飛ばない。"}]},
 {"id": "restored-17", "title": "似顔絵", "caption": "つむぎの似顔絵は、なぜか猫になる。", "panels": [{"src": "loading/restored-17-1.webp", "alt": "タブレットで絵を描くつむぎに、はじめが身を乗り出して「俺も描いて。」。"}, {"src": "loading/restored-17-2.webp", "alt": "つむぎが見せた絵は、はじめの帽子とパーカーの猫。はじめ「猫になった。」。つむぎ「似てます。」。"}]},
-{"id": "tsumugi-route-map", "title": "道順の地図", "caption": "つむぎが描くと、道順も冒険の地図。", "panels": [{"src": "loading/tsumugi-route-map-1.webp", "alt": "店のソファ席で、はじめがメモ帳を差し出して「道順、描いてくれる？」。タブレットを抱えたつむぎが「……はい。」。"}, {"src": "loading/tsumugi-route-map-2.webp", "alt": "はじめが広げた道順は、山・川・森と葉っぱの耳の猫まで描き込まれた冒険の地図のような大作。はじめ「地図が壮大だ。」。"}]}
+{"id": "tsumugi-route-map", "title": "道順の地図", "caption": "つむぎが描くと、道順も冒険の地図。", "panels": [{"src": "loading/tsumugi-route-map-1.webp", "alt": "店のソファ席で、はじめがメモ帳を差し出して「道順、描いてくれる？」。タブレットを抱えたつむぎが「……はい。」。"}, {"src": "loading/tsumugi-route-map-2.webp", "alt": "はじめが広げた道順は、山・川・森と葉っぱの耳の猫まで描き込まれた冒険の地図のような大作。はじめ「地図が壮大だ。」。"}]},
+{"id": "hajime-entered-already", "title": "出るとはまだ", "caption": "初めての大会に誘われた日。", "panels": [{"src": "loading/hajime-entered-already-1.webp", "alt": "スミさんが布巾を畳みながら、はじめに「大会、出ろ」と告げる。"}, {"src": "loading/hajime-entered-already-2.webp", "alt": "返事をしようとするはじめの前に道具が並ぶ。スミさんは「明日から特訓だ」と腕を組む。"}]},
+{"id": "tsumugi-black-margin", "title": "黒い余白", "caption": "つむぎが絵に合わせたい色。", "panels": [{"src": "loading/tsumugi-black-margin-1.webp", "alt": "つむぎが植物画を示し、はじめの黒パーカーを指して「黒、借りていいですか」。"}, {"src": "loading/tsumugi-black-margin-2.webp", "alt": "パーカーを額に着せて「いい余白です」。白いTシャツになったはじめは腕を抱える。"}]}
 ]
 </script>
 <script>
@@ -370,6 +372,7 @@ if ("serviceWorker" in navigator) {
     event.preventDefault();
     console.error("ゲーム中のモジュールを読み込めませんでした", error);
     if (recovery.open) return;
+    document.getElementById("update-note")?.remove();
     recovery.querySelector("p").textContent = resumeAfterUpdate()
       ? "読み直すと、最後のオートセーブから再開します。"
       : "通信を確認してから、ゲームを読み直してください。";
@@ -378,11 +381,11 @@ if ("serviceWorker" in navigator) {
   // 遊んでいる途中で新しい版が出たら、勝手に読み直さず上に知らせるだけ（タブへ戻ったとき）
   let lastCheck = Date.now();
   const recheck = async (force = false) => {
-    if (BUILD === "dev" || document.hidden || document.getElementById("update-note")) return;
+    if (BUILD === "dev" || document.hidden || recovery.open || document.getElementById("update-note")) return;
     if (!force && Date.now() - lastCheck < 60000) return;
     lastCheck = Date.now();
     const info = await latest(8000);
-    if (!info?.build || info.build === BUILD) return;
+    if (!info?.build || info.build === BUILD || recovery.open || document.getElementById("update-note")) return;
     const note = document.createElement("div");
     note.id = "update-note";
     const go = document.createElement("button");

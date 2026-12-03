@@ -232,12 +232,13 @@ await suite('reel-registration-load', async check => {
     await guide.waitFor();
     assert.deepEqual(await guide.locator('b').allTextContents(), ['大会', '公式アプリ', '昼と夜', '配達']);
     const descriptions = await guide.locator('p').allTextContents();
-    for (const [i, pattern] of [/DAY14.*レモン.*2g以上/, /MOKUMOKUパッキー.*自動で1回転/, /昼と夜で1回ずつ/, /PEPPERMINT.*EDEN.*tonari/].entries()) {
+    assert.equal(descriptions[0].split("（大会支給）").length - 1, 1);
+    for (const [i, pattern] of [/DAY14.*レモン.*2g以上/, /MOKUMOKUパッキー.*自動で1回転/, /昼と夜で1回ずつ.*シフトに入ると昼も夜も店番/, /PEPPERMINT.*EDEN.*tonari/].entries()) {
       assert.match(descriptions[i], pattern);
     }
     const beforeRules = await snapshot(page);
     await tap(page, '[data-test="day2-guide-rules"]', touch);
-    assert.match(await page.locator('[data-test="rule-sheet"]').innerText(), /2・3・2・3点.*もう一口吸いたい一台/);
+    assert.match(await page.locator('[data-test="rule-sheet"]').innerText(), /どこで何点入れるかは審査員次第.*もう一口吸いたい一台/);
     await tap(page, '[data-test="rule-sheet-close"]', touch);
     await guide.waitFor();
     assert.deepEqual(await snapshot(page), beforeRules);

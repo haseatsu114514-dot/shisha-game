@@ -25,6 +25,7 @@ await suite("judge-comment-2190", async check => {
         finalize(cs);
         window.J = { saved: JSON.stringify(cs), finalize, result: await import("./js/craft/result.js") };
       });
+      let storage = await storageSnapshot(page);
       for (const [kind, expected] of [
         ["three-ideal", /提供も2回の調整も、いい温度だった/],
         ["three-ideal-next", /提供も2回の調整も、いい温度だった/],
@@ -42,7 +43,16 @@ await suite("judge-comment-2190", async check => {
           if (kind === "legacy") delete J.cs.pull.inZone;
           J.before = JSON.stringify(J.cs);
         }, kind);
-        const storage = await storageSnapshot(page);
+        // 採点時にS・SSの実績が付く。採点を終えた状態から、結果表の表示と終了に副作用がないかを調べる。
+        if (kind === "three-ideal-next") {
+          const scored = await storageSnapshot(page);
+          const key = await page.evaluate(async () => (await import("./js/core/awards.js")).AWARDS_KEY);
+          const awards = JSON.parse(scored.local[key]);
+          assert.deepEqual(Object.keys(awards.earned).sort(), ["craft_s", "craft_ss"]);
+          assert.deepEqual(awards.claimed, {});
+          assert.deepEqual(scored, { ...storage, local: { ...storage.local, [key]: scored.local[key] } });
+          storage = scored;
+        }
         await page.evaluate(() => {
           J.run = J.result.resultTable(J.cs, J.result.outcomeOf(J.cs.total).rank);
         });
@@ -88,9 +98,9 @@ await suite("judge-comment-2190", async check => {
           const { dropRetired } = await import("./js/core/ui.js"); dropRetired();
         });
         await page.locator('[data-test="tournament-result"]').waitFor({ state: "detached" });
+        assert.deepEqual(await storageSnapshot(page), storage, "Closing the result does not change storage");
       }
       // Chapters two and three share this judge panel; chapter four renders its actual final standings view.
-      const storage = await storageSnapshot(page);
       for (const chapter of [2, 3, 4]) {
         const expectedIds = chapter === 2 ? ["uezono", "dr_charcoal", "sensu"] : chapter === 3 ? ["emil", "dr_charcoal", "sensu"] : ["sensu", "da_silva", "emil"];
         await page.evaluate(async ({ chapter, expectedIds }) => {

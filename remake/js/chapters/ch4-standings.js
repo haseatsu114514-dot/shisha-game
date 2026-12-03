@@ -54,6 +54,7 @@ export const CH4_CONTEST_MODAL = "ts-contest-modal";
 export function playChapterFourVotes(view, p, { before, rows = chapterFourStandings(p), votes = p.votes, final = false, late = [] } = {}) {
   if (!before) return { moved: false, done: Promise.resolve() };
   return contestCeremony({
+    ballot: { chapter: 4, round: final ? 4 : p.voted, event: "HAZE: GRAND SMOKE", craft: p.craft },
     root: view, judges: CH4_JUDGES, contestants: CH4_CONTESTANTS, votes, before, base: p.baseVotes || {}, rows, quality: p.quality || {},
     buttons: [...(view.closest(".modal-box")?.querySelectorAll(".modal-actions button") || [])],
     late: [...late, view.querySelector(".tournament-result-reason")],

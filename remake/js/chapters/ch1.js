@@ -154,6 +154,7 @@ async function openingPart() {
   clearScreen();
   if (!progress.introDone) {
     stopBgm();
+    void preloadBgm("tonari"); // 無音の導入で店の曲を準備し、再生は詩と章題の後に始める。
     void preparePoemPanel(1); // コールドオープンを読んでいる間に、続く巻頭ポエムの横長の漫画を読んでおく（OSP20）
     await setBg(null, { instant: true }); // 先に暗転を置いてから場面を重ねる（後から来た暗転に場面が隠れないように）
     // コールドオープン: 1年後の世界大会の決勝の一瞬（顔も会場の全景も見せない）。
@@ -168,8 +169,10 @@ async function openingPart() {
     if (!await playChapterPoem(1) || state !== owner) return false; // 章タイトルの前の巻頭ポエム（序詩を兼ねる。brand/chant_poems.md）
     const titleResult = await playCh1Title();
     if (titleResult.cancelled || state !== owner) return false;
-    playBgm("tonari");
-    await playTonariOpening();
+    await playTonariOpening({ onRoomReady: () => {
+      if (state === owner) playBgm("tonari");
+    } });
+    if (state !== owner) return false;
     progress.introDone = true;
     save();
   }
@@ -680,6 +683,7 @@ function prepareTournamentAttempt(newTournament) {
   // 審査の方式（いままで／桜井式・SKR04）は、この試合を始める時の設定で決め、試合の途中では変えない。
   if (t.rulesVersion >= 2) beginCh1Votes(t, {
     style: savedVote ? savedVote.style : voteStyleFrom(config),
+    personalBallots: savedVote ? !!savedVote.personalBallots : true,
     comparisonBallot: savedVote ? !!savedVote.comparisonBallot : true,
     rivalForm: savedVote ? savedVote.rivalForm : drawRivalForm(Object.keys(CH1_RIVALS), state.weatherSeed, 1, t.attempts),
   });
@@ -746,6 +750,7 @@ async function tournamentDay() {
   for (const id of ["naru", "adam", "minto", "sensu", "uezono", "dr_charcoal"]) markMet(id);
   const openingBgmReady = preloadBgm("bgm_tournament_edm");
   const craftBgmReady = preloadBgm("bgm_tournament_craft");
+  void preloadBgm("bgm_tournament_wait"); // 会場に切り替わる煙の幕の間に待機曲を読む。
   void warmGameOver();
   await smokeWipe(() => playBgm("bgm_tournament_wait"), { color: "dark" });
   await playTournamentArrival();
@@ -861,7 +866,7 @@ async function tournamentDay() {
   save();
 
   if (out.rank === 1) {
-    state.tournament.victory = { step: 0, revealed: false };
+    state.tournament.victory = { step: 0, revealed: false, voteMix: { ...cs.mix } };
     save();
     // 千須の二口 →「もうだめだ」→ 10カウント → プチュン → 千須の持ち点10が先頭のはじめへ入り、優勝を締める（逆転ではない・#1282）
     // 審査待ちのなるの一言は、実際の調整実績（安定／立て直し／終盤帯外／記録不足）に合わせて差し替える。
@@ -874,7 +879,7 @@ async function tournamentDay() {
     await resultCountdown(cs, out.kind, state.tournament);
     retireScreen(); // カウント画面は次の場面で片付く
     playBgm("bgm_aftermath");
-    await sensuCutin(1, state.tournament);
+    await sensuCutin(1, state.tournament, cs);
     await playLive("ch1_tournament_reveal", venue("結果発表"));
     await resultTable(cs, 1, state.tournament);
     state.tournament.victory.revealed = true;
@@ -885,7 +890,7 @@ async function tournamentDay() {
     await playTournamentEvent(cs, "preresult", venue("まもなく結果発表"));
     await resultCountdown(cs, out.kind, state.tournament);
     retireScreen();
-    await sensuCutin(out.rank, state.tournament);
+    await sensuCutin(out.rank, state.tournament, cs);
     await resultTable(cs, out.rank, state.tournament);
     await playLive("ch1_tournament_defeat", venue("結果発表"));
     await play("remake_defeat_follow", { bg: TONARI_N });
@@ -993,7 +998,7 @@ async function resumeVictory() {
   playBgm("bgm_aftermath");
   const v = owner.tournament.victory;
   if (!v.revealed) {
-    await sensuCutin(1, state.tournament);
+    await sensuCutin(1, state.tournament, { mix: v.voteMix });
     if (state !== owner) return;
     await play("ch1_tournament_reveal", { bg: STAGE });
     if (state !== owner) return;

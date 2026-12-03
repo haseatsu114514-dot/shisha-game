@@ -871,6 +871,11 @@
       "comment": "DSR20 ヌールの修羅場の反応。ヌールはドバイにいるので、テレビ電話で加わる（オーナー「修羅場イベントではテレビ電話で参戦」）。第5章の打ち上げ（ch5-party-plan.js）とスタッフロールの後（ch5-progress.js）の両方で読む。許し・別れは決めない。 petit_noticed は、この人の「気づきかけ」（petit_notice_noor）を読んだ保存だけに足す一行。",
       "lines": [
         {
+          "type": "show_cg",
+          "cg_id": "cg_ch5_shuraba_noor",
+          "portrait_only": true
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "カウンターに立てかけたスマホの画面に、ヌールさんが映っていた。"
@@ -924,6 +929,10 @@
           "speaker": "hajime",
           "face": "sad",
           "text": "……はい。話せる時まで、待ってます"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         }
       ],
       "branches": {

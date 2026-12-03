@@ -45,6 +45,7 @@ for (const seed of [1, 7, 42, 7317, 0xffffffff]) {
       const value = { chapter: 3, day: 42, weatherSeed: seed, flags: {} };
       const progress = tournament.startAttempt(value, { careHistory: [] });
       delete progress.rulesVersion; // 版のない旧保存。新規挑戦の版2と混ぜない。
+      delete progress.personalBallots;
       delete progress.baseVotes; // 旧保存には基礎票も無い。
       for (let round = 0; round < 4; round++) {
         tournament.castVotes(progress, round, performance, { emil: -1, dr_charcoal: .5, sensu: 1 }, p);
@@ -73,6 +74,7 @@ for (const seed of [1, 7, 42, 7317, 0xffffffff]) {
       const progress = tournament.startAttempt(value, { careHistory: [] });
       equal(progress.rulesVersion, 3);
       progress.rulesVersion = 2;
+      delete progress.personalBallots;
       for (let round = 0; round < 4; round++) {
         assert(tournament.castVotes(progress, round, performance, { emil: -1, dr_charcoal: .5, sensu: 1 }, p));
         if (p === 0) currentDigest.update(fixtureVotes([progress.votes, progress.lastVotes, progress.quality, tournament.standings(progress)]));
@@ -98,9 +100,9 @@ const disabled = runCarry({ cycle: 2, cycleStartStats: stats(100), carryOptions:
 const enabled = runCarry({ cycle: 2, cycleStartStats: stats(100), carryOptions: { groups: { stats: true } } });
 equal([initial, disabled, enabled], [0, 0, 1]);
 
-function ch1Match(style, craft, carry, legacy = false) {
+function ch1Match(style, craft, carry, legacy = false, personalBallots = true) {
   const attempt = {};
-  beginCh1Votes(attempt, { style });
+  beginCh1Votes(attempt, { style, personalBallots });
   if (legacy) delete attempt.voteAttempt.comparisonBallot;
   for (let round = 0; round < 4; round++) assert(castCh1Votes(attempt, round, craft, { carryP: carry }));
   return attempt.voteAttempt;
@@ -117,8 +119,8 @@ for (const style of ["classic", "sakurai"]) {
     };
     const match = ch1Match(style, craft, initial);
     equal(ch1Match(style, craft, disabled), match);
-    ch1Digest.update(JSON.stringify(match));
-    oldCh1Digest.update(JSON.stringify(ch1Match(style, craft, initial, true)));
+    ch1Digest.update(JSON.stringify(ch1Match(style, craft, initial, false, false)));
+    oldCh1Digest.update(JSON.stringify(ch1Match(style, craft, initial, true, false)));
     ch1Samples.push({ style, craft, match });
   }
 }

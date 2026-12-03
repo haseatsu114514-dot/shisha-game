@@ -4,24 +4,30 @@
 
 ろくろの場面を立体（`remake/previews/rokuro/gl.mjs`。WebGL）にしたのに合わせ、手と道具を「座った自分の目から見た手」の絵にした。立体の上に `remake/previews/rokuro/pov.mjs` が重ねる。どれも OpenAI 画像API（`images/edits`・quality high・透過）で作り、指示文は `generate.py` が正本。絵には文字を描かせない。
 
-- 作る: `python3 generate.py [<job>[:<suffix>] ...]` → `originals/<job>.png`（キーは環境変数 `OPENAI_API_KEY`。クラウド環境ではプロキシが付ける）
-- 組み込む: `python3 build.py` → `remake/img/ui/rokuro/pov_<job>.webp`（余白を切り詰めて幅 480。当たる所と前腕の下の辺の真ん中を割合で出す → `pov.mjs` の `SPRITES`）
+**ゲームの絵柄に描き直した**（2026-12-03 オーナー「腕がなんかリアルすぎる」RKR17）。最初に作った写真のような手（`originals/`）は姿勢の見本として残し、ゲームでは使わない。ゲームで使うのは、同じ姿勢をメグルの立ち絵と同じアニメ調の塗りで描き直した `anime/`。
+
+- 姿勢の見本を作る: `python3 generate.py [<job>[:<suffix>] ...]` → `originals/<job>.png`（キーは環境変数 `OPENAI_API_KEY`。クラウド環境ではプロキシが付ける）
+- 絵柄を描き直す: `python3 restyle.py [<job>[:<suffix>] ...]` → `anime/<job>.png`。1枚目に姿勢の見本（`originals/<job>.png`）、2枚目に絵柄の見本（`../rokuro-scene-20261202/originals/hand_side.png`。2D の描き方の手で、立ち絵の画風）を渡す。指示文は `restyle.py` が正本（線は細い茶色、塗りは2〜3段のアニメ塗り、毛・毛穴・血管・しわは描かない、指は4本と親指1本、姿勢と前腕が下の辺から入る構図は1枚目のまま）
+- 組み込む: `python3 build.py` → `remake/img/ui/rokuro/pov_<job>.webp`（`anime/` の余白を切り詰めて幅 480。当たる所と前腕の下の辺の真ん中を割合で出す → `pov.mjs` の `SPRITES`）
 - 見本: `ref_scene.png`（立体にした場面の画面写し。手は描いていない）を渡し、画風・光（左上の窓）・カメラ（座った自分の目、30度ほど見下ろす）だけを合わせた。土・盤・背景は描かせていない
 - どの絵も、前腕が絵の下の辺から真っすぐ入る。ゲームでは当たる所を土の縁（立体のカメラで求めた画面の位置）に合わせ、前腕が画面の外の肩へ向くように回し、下の辺を引き伸ばして画面の端まで届かせる。左手の絵は左右反転して右手にも使う
 
-| 原画（1024×1536 透過） | 使い先（`remake/img/ui/rokuro/`） | 画面での使い方（`pov.mjs`） | SHA-256 |
+| ゲームで使う原画（`anime/`。1024×1536 透過） | 使い先（`remake/img/ui/rokuro/`） | 画面での使い方（`pov.mjs`） | SHA-256 |
 |---|---|---|---|
-| `cup.png` | `pov_cup.webp` 480×1110 | 芯出し。両手で土の脇を包む（左手を反転して右手にも）。押すほど深く包む | `0e049813ebe99cc46d00503be361ea0f4ba16dfb3731372a7cf7507bed99cc9a` |
-| `thumb.png` | `pov_thumb.webp` 480×921 | 穴あけ。両手の親指の先を真ん中に沈める（左手を反転して右手にも） | `1bae0ad01bb4e544790f6e25a5c918a344731649de9d9c78696e17f2a9565847` |
-| `outside.png` | `pov_outside.webp` 480×1092 | 挽き上げ。右手の人差し指の第二関節で、外の壁を下から押し上げる | `d8611a47b59817e0ddca60cb6036b66fea72b5835f25261731502af24d2dcd61` |
-| `rib.png` | `pov_rib.webp` 480×1014 | 形。右手の木のコテの縁を外の壁に当てる | `55163e2b1b0650e995ec7b3c8b0f02f6e6368767dcf40502335669712f6b5584` |
-| `wire.png` | `pov_wire.webp` 480×773 | 糸切り。両手で切り糸の持ち手をつまむ（左手を反転して右手にも）。糸はゲームで描く | `22a97eca991d8fb5a0896cf703f4a4be7ef9000c45f8eec057f7996933788de6` |
-| `sponge.png` | `pov_sponge.webp` 480×780 | 水。穴あけと挽き上げの始めに、海綿を絞って水を足す。滴はゲームで描く | `e5056655b0b3ef8c734579fa4a6e3e91535d684139aed51381a8b604320cca2c` |
+| `anime/cup.png` | `pov_cup.webp` 480×1118 | 芯出し。両手で土の脇を包む（左手を反転して右手にも）。押すほど深く包む | `1f52b1ba41786096a1ae22090f3d1219509cfdb5fea5f913580c7dcbe5bbeeaa` |
+| `anime/thumb.png` | `pov_thumb.webp` 480×942 | 穴あけ。両手の親指の先を真ん中に沈める（左手を反転して右手にも） | `b2eacccb4eab4010a3def6b74177b8ba79bde1a3a1b00bce527fd8cfceaf78d8` |
+| `anime/outside.png` | `pov_outside.webp` 480×1079 | 挽き上げ。右手の人差し指の第二関節で、外の壁を下から押し上げる | `4a0db1f3bd515abd3f2872c716e2056523c81cc2023444f8ddfc275f23a82ff6` |
+| `anime/rib.png` | `pov_rib.webp` 480×1010 | 形。右手の木のコテの縁を外の壁に当てる | `e6ab6af2dd364a15b6a1a29ac2d40dac5ff5139ef4b3d6465d687df7404214f1` |
+| `anime/wire.png` | `pov_wire.webp` 480×772 | 糸切り。両手で切り糸の持ち手をつまむ（左手を反転して右手にも）。糸はゲームで描く | `9978508d5aff29b5246642eb5cb36e71efb333346fc0a592a0020c99e4cc7ab4` |
+| `anime/sponge.png` | `pov_sponge.webp` 480×768 | 水。穴あけと挽き上げの始めに、海綿を絞って水を足す。滴はゲームで描く | `dc059d749edcbcbd49d8e9866f3b0a14f76cd335dbdb97ac5364847982884d49` |
+
+`originals/` の同じ名前の6点（写真のような手）は、描き直しの姿勢の見本。ゲームには使わない。
 
 ## 確認したこと
 
 - 390×844 の縦画面で、芯出し・穴あけ・挽き上げ・形・糸切り・結果と、夜の工房・2D に戻した時（`?gl=0`）を2倍で撮影。指先・親指・コテの縁・持ち手が土の縁に乗り、カメラが寄っても土がぶれても付いて動く
 - 6点とも文字・擬似文字なし。指は4本と親指1本
+- 描き直した後も、姿勢・当たる所（指先・親指・コテの縁・持ち手・海綿）は写真の手と同じ所にあり、`build.py` で出し直した `SPRITES` で土の縁に乗る（390×844 の縦画面で、芯出し・水・穴あけ・挽き上げ・形・糸切りを撮って確認）
 
 ## 不採用
 

@@ -117,8 +117,9 @@ await suite("ch3-tokyo-daily", async check => {
     });
     assert.deepEqual(parity, [12000, 12000, 17000], "mukai uses tournament achievement wages and the called bonus");
     await go(page, "ch3_tokyo_mukai");
-    const help = page.locator(`#modal.show button`, { hasText: "シフトに入る" });
+    const help = page.locator(`#modal.show button`, { hasText: "店番ゲームで働く" });
     await help.waitFor();
+    assert.equal(await help.getAttribute("data-test"), "tokyo-mukai-0", "the paid game comes before optional scenes");
     assert.match(await help.innerText(), /12,000/, "mukai shows the chapter 3 base pay for a one-slot shift");
     await help.click();
     // mukai のシフトは店番（TFL62。今日の注文の二択は TFL63 で廃止）。ブラウザ検査では店番を通り過ぎる（support.mjs の suien_floor=instant）→ 日当。
@@ -148,7 +149,7 @@ await suite("ch3-tokyo-daily", async check => {
     await tokyoMap(page, { day: 33, slot: 1 });
     const before = await get(page);
     await go(page, "ch3_tokyo_mukai");
-    const help = page.locator(`#modal.show button`, { hasText: "シフトに入る" });
+    const help = page.locator(`#modal.show button`, { hasText: "店番ゲームで働く" });
     await help.waitFor();
     await help.click();
     await page.locator(dt("tokyo-tetsuko-game")).waitFor({ timeout: 60000 });
@@ -201,7 +202,7 @@ await suite("ch3-tokyo-daily", async check => {
     await page.locator(dt("rule-sheet-close")).click();
     await tokyoMap(page, { day: 33, slot: 1 });
     await go(page, "ch3_tokyo_mukai");
-    const help = page.locator(`#modal.show button`, { hasText: "シフトに入る" });
+    const help = page.locator(`#modal.show button`, { hasText: "店番ゲームで働く" });
     await help.waitFor();
     await help.click();
     await page.locator(dt("tokyo-tetsuko-game")).click({ timeout: 60000 });
@@ -232,7 +233,7 @@ await suite("ch3-tokyo-daily", async check => {
     await page.locator(dt("rule-sheet-close")).click();
     await tokyoMap(page, { day: 33, slot: 1 });
     await go(page, "ch3_tokyo_mukai");
-    const help = page.locator(`#modal.show button`, { hasText: "シフトに入る" });
+    const help = page.locator(`#modal.show button`, { hasText: "店番ゲームで働く" });
     await help.waitFor();
     await help.click();
     await page.locator(dt("tokyo-tetsuko-game")).click({ timeout: 60000 });
@@ -279,7 +280,7 @@ await suite("ch3-tokyo-daily", async check => {
     await page.locator(dt("rule-sheet-close")).click();
     await tokyoMap(page, { day: 33, slot: 1 });
     await go(page, "ch3_tokyo_mukai");
-    const help = page.locator(`#modal.show button`, { hasText: "シフトに入る" });
+    const help = page.locator(`#modal.show button`, { hasText: "店番ゲームで働く" });
     await help.waitFor();
     await help.click();
     const doneBtn = page.locator(dt("tokyo-tetsuko-done"));

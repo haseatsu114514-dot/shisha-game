@@ -229,14 +229,90 @@ await suite("look_vertical", async (check) => {
     assert.equal(await page.locator("#rotate-hint").isVisible(), false);
   }, { ...TALL, pageEntry: entry });
 
+  await check("judge-vote-reorders-and-can-hold", async (page) => {
+    await page.evaluate(() => { void window.__remake.dev.show("vote-1"); });
+    const ballot = page.locator("dialog.judge-ballot[open]");
+    const cards = ballot.locator(".ballot-paper li");
+    const order = () => cards.evaluateAll(items => items.map(item => item.dataset.contestant));
+    async function checkPortrait() {
+      await ballot.locator(".ballot-comment:visible").waitFor();
+      const { stageShare, faceShare, eyeX, spaceBelowEyes, judge } = await ballot.evaluate(async dialog => {
+        const { faceFrame, portraitInfo } = await import("./js/core/data.js");
+        const judge = dialog.dataset.judge;
+        const portrait = portraitInfo(judge, "normal");
+        const { eye, unit } = faceFrame(portrait.folder, portrait.style);
+        const rect = selector => dialog.querySelector(selector).getBoundingClientRect();
+        const bust = rect(".ballot-bust"), image = rect(".ballot-bust img");
+        const faceSize = unit * image.width / 896;
+        const eyeY = image.y + image.height * eye[1] / 1200;
+        return { judge, stageShare: rect(".ballot-stage").height / dialog.clientHeight,
+          faceShare: faceSize / Math.min(bust.width, bust.height),
+          eyeX: (image.x + image.width * eye[0] / 896 - bust.x) / bust.width,
+          spaceBelowEyes: (rect(".ballot-title").top - eyeY) / faceSize };
+      });
+      assert(stageShare >= .499 && faceShare >= .35 && faceShare <= .41, "上半分に審査員を胸元まで映す");
+      assert(spaceBelowEyes >= 1.2, "名前帯の上に肩と胸元が見える余白を取る");
+      assert(Math.abs(eyeX - ({ uezono: .50, dr_charcoal: .53, sensu: .52 }[judge])) < .01,
+        "博士と会長は姿勢に合わせて目元を少し右に置く");
+    }
+    await checkPortrait();
+    const firstOrder = await order();
+    await ballot.locator(".ballot-next").tap();
+    await checkPortrait();
+    const secondOrder = await order();
+    assert.notEqual(firstOrder[0], "hajime");
+    assert.equal(secondOrder[0], "hajime", "博士の票ではじめが前の選手を追い抜く");
+    await ballot.locator(".ballot-next").tap();
+    await checkPortrait();
+    assert.equal(await ballot.getAttribute("data-judge"), "sensu");
+    assert.match(await ballot.locator(".ballot-balance").innerText(), /見送り.*10 点/);
+    assert.equal(await ballot.locator(".ballot-chips .available").count(), 10);
+    assert.deepEqual(await order(), secondOrder, "見送りで順位が動かない");
+  }, { ...SHORT, pageEntry: entry });
+
   await check("tournament-interim-vote-on-short-screen", async (page) => {
     await page.evaluate(() => { window.voteRead = window.__remake.dev.show("vote-2"); });
     await waitScene(page, "tournament");
     const next = page.locator(t("standings-next"));
     assert(await next.isDisabled());
-    // 入場中の行へ自動スクロールすると舞台が横へずれる。画面に見えている順位行を指で押す。
-    const row = await page.locator(".standings .sd-row").first().boundingBox();
-    await page.touchscreen.tap(row.x + row.width / 2, row.y + row.height / 2);
+    const ballot = page.locator("dialog.judge-ballot[open]");
+    assert.equal(await ballot.getAttribute("data-judge"), "uezono");
+    await ballot.locator(".ballot-comment:visible").waitFor();
+    const cells = ballot.locator(".ballot-paper li:visible");
+    const readScores = () => cells.evaluateAll(items => Object.fromEntries(items.map(item =>
+      [item.dataset.contestant, Number(item.querySelector("strong b").textContent)])));
+    const chips = ballot.locator(".ballot-chips i");
+    const available = ballot.locator(".ballot-chips i.available");
+    assert.equal(await chips.count(), 10);
+    assert.equal(await available.count(), 4);
+    assert.match(await ballot.locator(".ballot-balance").innerText(), /8 → 4 点/);
+    const { baseVotes, picks } = await page.evaluate(() => window.__remake.state.tournament.voteAttempt);
+    const expected = { ...baseVotes };
+    const add = ({ points }) => {
+      for (const [id, amount] of Object.entries(points)) expected[id] += amount;
+    };
+    Object.values(picks[0]).forEach(add);
+    add(picks[1].uezono);
+    assert.equal(await cells.count(), 4);
+    assert.deepEqual(await readScores(), expected);
+    await ballot.locator(".ballot-next").tap();
+    assert.equal(await ballot.getAttribute("data-judge"), "dr_charcoal");
+    assert.deepEqual(await readScores(), expected, "all four scores carry over before the next vote");
+    assert.equal(await available.count(), 7);
+    await ballot.locator(".ballot-comment:visible").waitFor();
+    assert.equal(await available.count(), 5);
+    add(picks[1].dr_charcoal);
+    assert.deepEqual(await readScores(), expected);
+    const sorted = Object.values(await readScores());
+    assert.deepEqual(sorted, [...sorted].sort((a, b) => b - a));
+    assert.deepEqual(await cells.locator(".ballot-place").allTextContents(), sorted.map(n => (1 + sorted.filter(s => s > n).length) + "位"));
+    assert(await cells.evaluateAll(items => items.every(item => {
+      const place = item.querySelector(".ballot-place"), rank = place.querySelector("b"), face = item.querySelector("img");
+      return Number.parseFloat(getComputedStyle(rank).fontSize) >= 20 && rank.textContent === item.dataset.rank
+        && face.alt.trim().length > 0 && item.textContent === place.textContent + item.querySelector("strong").textContent
+        && place.getBoundingClientRect().right <= face.getBoundingClientRect().left + 1;
+    })), "入れ替わった札は順位と得点を表示し、顔の代替テキストで選手を識別できる");
+    await ballot.locator(".ballot-skip").tap();
     await next.and(page.locator(":enabled")).waitFor();
     assert.equal(await page.locator(".sd-row").count(), 4);
     const board = page.locator(".standings");
@@ -935,6 +1011,94 @@ await suite("look_vertical", async (check) => {
     }), { money: 30000, stock: 50, expensed: true });
   }, { ...TALL, pageEntry: entry });
 
+  // GCH18〜20: くじタブはソシャゲのガチャ画面の並び。バナー（S賞の絵・名前・値段・箱の残り）→くじ券→引くボタン→景品の一覧。
+  // 開いてすぐ、スクロールなしでバナー・くじ券・引くボタンが全部見える。低い画面（664px）でも券と引くボタンは下端に貼りついて見え、
+  // 景品の一覧は最後（ラストワン賞）まで送れる。
+  await check("kuji-tab-reads-like-a-gacha-screen", async page => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { openShop } = await import("./js/daily/shop.js");
+      const s = newGame();
+      Object.assign(s, { phase: "daily", chapter: 5, day: 5, slot: 0, money: 300000, kujiTickets: 3 });
+      s.flags._kuji_seen = true;
+      void openShop({ direct: true });
+    });
+    const tab = page.locator(t("vt-chip-shop-kuji"));
+    await tab.waitFor({ timeout: 60000 });
+    await page.waitForFunction(() => document.querySelector('[data-test="vt-sheet-host"]')?.getAnimations().length === 0);
+    await tab.tap();
+    const draw = page.locator(t("sheet-kuji-g20000"));
+    const ticket = page.locator(t("sheet-kuji-g20000-ticket"));
+    await draw.waitFor();
+    const banner = page.locator(".vt-sheet-pane .s-kuji-banner");
+    assert.match(await banner.innerText(), /限定台くじ[\s\S]*1回 ¥10,000[\s\S]*S賞[\s\S]*くじ限定の台 3種[\s\S]*残り 30\/30枚/);
+    assert.equal(await banner.locator(".s-kuji-pickup-item img").count(), 3, "S賞の台3種の絵がバナーに並ぶ");
+    assert.match(await page.locator(".vt-sheet-pane .s-kuji-ticket-stub").innerText(), /くじ券\s*3枚/);
+    assert.equal(await ticket.isDisabled(), false);
+    assert.deepEqual(await page.locator(".vt-sheet-pane .s-kuji-draws .rs-btn").allInnerTexts().then(all => all.map(s => s.replace(/\s+/g, ""))),
+      ["1回引く¥10,000", "5回引く¥50,000", "10回引く¥100,000"]);
+    assert.deepEqual(await page.locator(".vt-sheet-pane .s-kuji-odd > :first-child").allInnerTexts(), ["S", "A", "B", "C", "ラストワン"], "賞ごとの残りの札");
+    const layout = () => page.evaluate(() => {
+      const body = document.querySelector(".vt-sheet-pane .rs-body");
+      const view = body.getBoundingClientRect();
+      const box = sel => { const r = document.querySelector(`.vt-sheet-pane ${sel}`).getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; };
+      const smallest = Math.min(...[...document.querySelectorAll(".vt-sheet-pane :is(.s-kuji-row, .s-kuji-lineup) *")]
+        .filter(n => n.childElementCount === 0 && n.textContent.trim() && n.getBoundingClientRect().width > 0)
+        .map(n => parseFloat(getComputedStyle(n).fontSize)));
+      return { view: { top: view.top, bottom: view.bottom, left: view.left, right: view.right }, scroll: body.scrollTop,
+        overflow: body.scrollWidth - body.clientWidth, smallest,
+        banner: box(".s-kuji-banner"), ticket: box(".s-kuji-ticket-row"), draws: box(".s-kuji-draws"), last: box(".s-kuji-lineup-item:last-child") };
+    });
+    const inside = (part, view) => part.top >= view.top - 1 && part.bottom <= view.bottom + 1 && part.left >= view.left - 1 && part.right <= view.right + 1;
+    let at = await layout();
+    assert.equal(at.overflow <= 1, true, `くじタブが横にはみ出さない ${JSON.stringify(at)}`);
+    assert(at.smallest >= 11, `くじタブの一番小さい字は11px以上 ${at.smallest}`);
+    for (const part of ["banner", "ticket", "draws"]) assert(inside(at[part], at.view), `${part} は開いてすぐ見える ${JSON.stringify(at)}`);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/gch-kuji-844.png` });
+    await page.locator(".vt-sheet-pane .rs-body").evaluate(body => { body.scrollTop = body.scrollHeight; });
+    at = await layout();
+    assert(at.scroll > 0 && inside(at.last, at.view), `一覧は最後の景品まで送れる ${JSON.stringify(at)}`);
+    await page.setViewportSize(SHORT.viewport);
+    await page.locator(".vt-sheet-pane .rs-body").evaluate(body => { body.scrollTop = 0; });
+    at = await layout();
+    for (const part of ["ticket", "draws"]) assert(inside(at[part], at.view), `${part} は低い画面でも開いてすぐ見える ${JSON.stringify(at)}`);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/gch-kuji-664.png` });
+    // 縦画面の写しの「くじ券で引く」を押すと、元のボタンが動き、くじ券が1枚減る（お金は使わない）。
+    await ticket.tap();
+    await page.waitForFunction(() => window.__remake.state.kujiTickets === 2);
+    assert.equal(await page.evaluate(() => window.__remake.state.money), 300000);
+  }, { ...TALL, pageEntry: entry, reducedMotion: "reduce" });
+
+  // くじの無料券（アワードの報酬・#4619）を持っている時は、引くボタンの上に青緑の券の札。札が増えても開いてすぐ箱の残りまで見える。
+  await check("kuji-free-ticket-fits-on-the-gacha-screen", async page => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { openShop } = await import("./js/daily/shop.js");
+      const s = newGame();
+      Object.assign(s, { phase: "daily", chapter: 1, day: 5, slot: 0, money: 50000, kujiFree: { g1000: 3 } });
+      s.flags._kuji_seen = true;
+      void openShop({ direct: true });
+    });
+    const tab = page.locator(t("vt-chip-shop-kuji"));
+    await tab.waitFor({ timeout: 60000 });
+    await page.waitForFunction(() => document.querySelector('[data-test="vt-sheet-host"]')?.getAnimations().length === 0);
+    await tab.tap();
+    const free = page.locator(t("sheet-kuji-g1000-free"));
+    await free.waitFor();
+    assert.match(await page.locator(".vt-sheet-pane .s-kuji-free-row .s-kuji-ticket-stub").innerText(), /無料券\s*3枚/);
+    const parts = await page.evaluate(() => {
+      const view = document.querySelector(".vt-sheet-pane .rs-body").getBoundingClientRect();
+      return [".s-kuji-box", ".s-kuji-free-row", ".s-kuji-draws"].map(sel => {
+        const r = document.querySelector(`.vt-sheet-pane ${sel}`).getBoundingClientRect();
+        return { sel, inside: r.top >= view.top - 1 && r.bottom <= view.bottom + 1 };
+      });
+    });
+    assert.deepEqual(parts.filter(p => !p.inside), [], "箱の残り・無料券の札・引くボタンが開いてすぐ見える");
+    await free.tap();
+    await page.waitForFunction(() => window.__remake.state.kujiFree?.g1000 === 2);
+    assert.equal(await page.evaluate(() => window.__remake.state.money), 50000, "無料券で引くとお金は使わない");
+  }, { ...TALL, pageEntry: entry, reducedMotion: "reduce" });
+
   await check("chapter-one-fullscreen-interludes-return-to-map", async (page) => {
     await setupDaily(page);
     const padBox = await page.locator(t("vt-dpad")).boundingBox();
@@ -1599,16 +1763,24 @@ await suite("look_vertical", async (check) => {
       const { newSession, openBench } = await import("./js/craft/session.js");
       const { configureFirstBrew } = await import("./js/chapters/first-brew.js");
       const { TUTORIAL_STEPS } = await import("./js/chapters/ch1.js");
+      const { stepWater } = await import("./js/craft/water-view.js");
       const { stepMix } = await import("./js/craft/steps.js");
       const cs = configureFirstBrew(newSession("tutorial"));
       cs.onboarding = true;
-      openBench(cs, { steps: TUTORIAL_STEPS });
-      window.firstMix = stepMix(cs);
+      await openBench(cs, { steps: TUTORIAL_STEPS, entryStep: "water" }).ready;
+      window.firstMix = stepWater(cs).then(() => stepMix(cs));
       window.firstMixSession = cs;
     });
+    const rank = page.locator(t("vt-craft-rank"));
+    await page.locator(`${t("vt-water-pour")}:not([disabled])`).waitFor();
+    assert.equal(await rank.isHidden(), true);
+    await holdShell(page, "vt-water-pour", 0, () => rank.waitFor());
+    await page.locator(t("vt-water-ok")).tap();
     await finishSpots(page);
     await page.locator(t("vt-craft-tut")).waitFor({ state: "hidden" });
     await page.locator(t("vt-mix-select-mint")).waitFor();
+    assert.equal(await page.locator(".vtc-scale-digits").innerText(), "0.0g");
+    assert.equal(await rank.isHidden(), true);
     assert.equal(await page.locator(".vtc-steps > [data-step=water].done").count(), 1);
     await page.evaluate(() => document.fonts.ready);
 
@@ -1637,6 +1809,11 @@ await suite("look_vertical", async (check) => {
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/4422-first-mix-${viewport.height}.png` });
     }
     const mint = page.locator(t("vt-mix-select-mint"));
+    await mint.tap();
+    await rank.waitFor();
+    assert.equal(await rank.getAttribute("aria-label"), "制作ランク D");
+    await page.locator(t("vt-mix-minus-mint")).tap();
+    await rank.waitFor({ state: "hidden" });
     await mint.tap();
     assert.equal(await page.evaluate(() => window.firstMixSession.mix.mint), 1);
     assert.equal(await mint.getAttribute("aria-pressed"), "true");

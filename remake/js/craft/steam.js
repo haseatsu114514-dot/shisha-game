@@ -638,7 +638,10 @@ export async function runSteamDodge(cs) {
           grazeCue = { time, angle: Math.atan2(dy, dx) };
           SE.steamGraze();
         }
-        if (portrait) box.style.setProperty("--steam-left", Math.max(0, 1 - time / dur).toFixed(3));
+        if (portrait) {
+          const remaining = Math.max(0, 1 - time / dur).toFixed(3);
+          if (box.style.getPropertyValue("--steam-left") !== remaining) box.style.setProperty("--steam-left", remaining);
+        }
         clock.update(Math.max(0, Math.ceil((dur - time) * seconds / dur)));
         const level = mental.update(time, hits);
         setPlayerMental(cs, level); setData(box, "mental", level);

@@ -175,8 +175,11 @@ await check("auto good confirms neutral water; auto bad and manual keep the curr
 });
 await check("a blocked view keeps one animation frame while the wave settles (no doubling freeze)", async () => {
   // 注いだ直後（水面がまだ揺れている）に説明や MENU を開く。予約したコマが毎回2つに増えると、数秒で画面が固まる。
-  const m = mounted({ quantity: .3 });
+  const readings = [];
+  const m = mounted({ quantity: .3, onLevel: q => readings.push(q) });
+  assert.deepEqual(readings, [], "opening water setup must not publish a rank reading");
   down(m); tick(200); fire(m.button("pour"), "pointerup", { pointerId: 1 });
+  assert.equal(readings.at(-1), quantity(m), "the first pour publishes its current level");
   assert.equal(frames.size, 1, "the settling wave keeps animating after release");
   document.blocked = true;
   let most = 0;

@@ -58,7 +58,7 @@ await suite("ch1-vote-style", async (check) => {
     await page.locator(t("menu-tab-system")).click();
     await page.locator(t("menu-rules")).click();
     const rules = page.locator(t("rule-sheet"));
-    assert.match(await rules.innerText(), /審査員3人が各10点.*2・3・2・3点.*その回までに仕上げた工程/);
+    assert.match(await rules.innerText(), /審査員3人が各10点.*どこで何点入れるかは審査員次第.*その回までに仕上げた工程/);
     await page.locator(t("rule-sheet-close")).click();
     assert(await page.locator(".bench").isVisible());
     assert.equal((await voteAttempt(page)).voted, 0, "規則の確認で試合の工程を進めない");
