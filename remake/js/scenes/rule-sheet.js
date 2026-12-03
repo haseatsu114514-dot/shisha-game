@@ -27,6 +27,7 @@ export function ruleSheetPanel(chapter = state?.chapter || 1) {
     el("h2", { text: "競技規則" }),
     el("p.rule-sheet-lead", { text: chapter === 2
       ? `苺${regulation.min}g以上で一台を提供し、同じ台を2回調整する。`
+      : chapter === 3 ? `支給チョコ${regulation.min}g以上／提供後に調整2回／投票${CH3_SPEND.length}回`
       : "出場前に確認する項目" }),
     article("一", "課題", challenge),
     article("二", "材料", stock),

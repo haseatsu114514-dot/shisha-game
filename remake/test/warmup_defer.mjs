@@ -229,6 +229,7 @@ const storeRequests = (requested) => requested.filter((u) => STORE_URLS.includes
     };
     await vm.runInNewContext(`${warmUpSource}\nwarmUp()`, ctx);
     assert(calls.includes(frame), 'title prepares the selected dialogue frame');
+    assert(!calls.includes('fonts'), 'dialogue fonts wait for scene entry');
     assert(!calls.includes('ui'), 'map art and store logos wait for the map');
     assert.equal(calls.filter(u => u.startsWith('bg_')).length, chapter === 1 ? 3 : 0);
     calls.length = 0;

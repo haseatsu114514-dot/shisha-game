@@ -83,7 +83,7 @@ async function openTetsuko(page) {
   });
   await page.locator(dt("pin-ch3_tokyo_mukai")).click();
   await page.locator(dt("map-go")).click();
-  const help = page.locator("#modal.show button", { hasText: "シフトに入る" });
+  const help = page.locator("#modal.show button", { hasText: "店番ゲームで働く" });
   await help.waitFor();
   await help.click();
   // suite の既定では店番が早じまいになり、そのまま裏口の選択へ進む。

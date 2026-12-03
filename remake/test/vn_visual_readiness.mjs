@@ -1,6 +1,6 @@
 // SKIPでも未読込の表情を出さず、CGと場面転換が終わってから次へ進む。
 import assert from "node:assert/strict";
-import { suite } from "./browser/support.mjs";
+import { baseURL, suite } from "./browser/support.mjs";
 
 async function prepare(page) {
   await page.evaluate(async () => {
@@ -49,6 +49,20 @@ await suite("vn-visual-readiness", async (check) => {
       assert.equal(await page.locator("body.vn-skip").count(), 1, "SKIP was cleared after the scene");
     }, { viewport });
   }
+
+  await check("ch3-portrait-cg", async page => {
+    await prepare(page);
+    const id = "cg_ch3_childhood_offered_hand";
+    const requests = [];
+    page.on("request", request => { if (request.url().endsWith(`/${id}.webp`)) requests.push(request.url()); });
+    await page.evaluate(id => {
+      window.scene = V.engine.play({ dialogue_id: "ch3-portrait", lines: [
+        { type: "show_cg", cg_id: id }, { text: "少年は絵を伏せた。" },
+      ] });
+    }, id);
+    await page.locator(`.vt-cg.tall[data-cg="${id}"]`).waitFor();
+    assert.ok(requests.length && requests.every(url => url.includes("/cgs/portrait/")), "the portrait scene must not depend on the wide CG");
+  }, { viewport: { width: 390, height: 844 }, pageReadySelector: '[data-test="vt-title"]', pageEntry: new URL("?look=vertical", baseURL).href });
 
   await check("cg-fade-and-choice", async page => {
     await prepare(page);

@@ -1369,7 +1369,7 @@ await suite("growth-levelup", async (runCheck) => {
       g.nodes = [...new Set([...g.nodes, "M-B5"])]; g.learned = g.learned.filter((id) => id !== "M-B5");
     });
     await page.locator(t("pin-ch3_tokyo_mukai")).click(); await page.locator(t("map-go")).click();
-    await page.locator("#modal.show button", { hasText: "シフトに入る" }).click();
+    await page.locator("#modal.show button", { hasText: "店番ゲームで働く" }).click();
     // シフトは店番（Issue #4254・adf149fd）になり、注文を選ぶ手順は無くなった（検査では店番を即終了する・support.mjs）
     await page.locator(t("tokyo-tetsuko-yes")).click({ timeout: 60000 });
     for (let i = 0; i < 200 && !(await page.evaluate(() => __remake.state.growth.learned.includes("M-B5"))); i++) {

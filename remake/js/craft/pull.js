@@ -395,7 +395,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   panel.append(el(`div.pull${mode.drift ? ".pull-care" : ""}`, [thermometer.root, main]));
   thermometer.root.append(readout);
   thermometer.update(T);
-  if (tutorial && !await explainTutorialStep(cs, mode.store)) return false;
+  if (tutorial && !mode.drift && !await explainTutorialStep(cs, mode.store)) return false;
   const gameClock = createCraftClock(panel);
   dockBenchLeaf(cs, lifeLeaves);
 
@@ -951,6 +951,13 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     render();
     let pick;
     const picked = new Promise((r) => { pick = r; });
+    // 説明のスポットライトに実際の置き方・交換数を写してから、操作を始める。
+    if (tutorial && !await explainTutorialStep(cs, mode.store)) {
+      abandoned = true;
+      choice.remove();
+      choosing = false;
+      return;
+    }
     const auto = autoSkill();
     if (auto) {
       const plans = options.flatMap((n) => n ? COAL_PLACES.map((p) => [n, p.id]) : [[0, "std"]]);
