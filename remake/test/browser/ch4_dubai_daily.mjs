@@ -277,28 +277,39 @@ await suite("ch4-dubai-daily", async check => {
       for (const id of ["ch4_opening", "ch4_arrival_inn"]) progress.completeChapterFourScene(value, id);
       value.day = value.flags._ch4.startDay + 5;
       value.flags._ch4.day = 6;
+      value.flags._vertical_map_tutorial_done = true;
     });
-    await loadSlot(page);
+    await page.reload();
+    await page.locator(dt("vt-title-continue")).tap();
     await dubaiMap(page, { day: 54, slot: 0 });
+    await arm(page);
+    const visit = async id => {
+      await page.locator(dt("vt-chip-list")).tap();
+      await page.locator(dt(`vt-row-${id}`)).tap();
+      await page.locator(dt("vt-a")).tap();
+    };
     const festa = page.locator(dt("pin-ch4_dubai_festa"));
     const cafe = page.locator(dt("pin-ch4_dubai_cafe"));
     assert.equal(await festa.locator(".pin-status").innerText(), "今夜の予定");
     assert.match(await festa.getAttribute("aria-label"), /今夜の予定.*今日が期限/);
     assert.equal(await page.locator(dt("pin-ch4_dubai_souq")).getAttribute("data-objective"), "DAY 8まで");
-    assert.match(await page.locator(dt("map-reminder")).innerText(), /今夜の予定：FESTA/);
+    await page.locator(dt("vt-chip-list")).tap();
+    await page.locator(dt("vt-row-ch4_dubai_cafe")).tap();
+    await page.locator(dt("vt-chip-next")).tap();
+    assert.match(await page.locator(dt("vt-map-name")).innerText(), /FESTA.*今日が期限/s);
     assert.equal(await cafe.locator(".evt-badge.story").innerText(), "!");
-    await go(page, "ch4_dubai_festa");
+    await visit("ch4_dubai_festa");
     await dubaiMap(page, { day: 54, slot: 1 });
     assert.doesNotMatch(await festa.getAttribute("aria-label"), /今夜の予定|今日が期限/);
-    assert.doesNotMatch(await page.locator(".map-info").innerText(), /今夜の予定：FESTA/);
+    assert.equal(await festa.getAttribute("data-objective"), null);
     assert.equal(await cafe.locator(".evt-badge.story").innerText(), "!");
     const meetingCount = async () => (await backlog(page)).filter(line => line.startsWith("FESTAのブースに入ると")).length;
     assert.equal(await meetingCount(), 1);
-    await go(page, "ch4_dubai_creek");
+    await visit("ch4_dubai_creek");
     await dubaiMap(page, { day: 55, slot: 0 });
     assert.equal(await meetingCount(), 1, "昼の出会いを夜に二重再生しない");
     assert.equal((await get(page)).flags._ch4.read.ch4_festa, true);
-  }, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+  }, { pageEntry: new URL("?look=vertical", baseURL).href, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
   await check("vertical-deadline-visits-first", async page => {
     await seed(page, (value, progress) => {
