@@ -702,8 +702,6 @@
 .rc-title { position: absolute; left: 0; right: 0; top: 40px; text-align: center; font-size: 22px; letter-spacing: 0.8em; color: rgba(255, 255, 255, 0.5); }
 .count-screen .rc-title { position: absolute; }
 .rc-num { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); font-family: var(--font); font-weight: 800; font-size: 220px; color: #fff; text-shadow: 0 0 40px rgba(255, 255, 255, 0.6); }
-.rc-num.pop { animation: rc-pop 0.45s var(--ease-out); }
-@keyframes rc-pop { from { transform: translate(-50%, -50%) scale(1.6); opacity: 0.2; } }
 .rc-cut { position: absolute; padding: 8px 18px; font-size: 22px; font-weight: 700; color: #000; background: var(--neon-amber); transform: rotate(var(--r)); animation: cut-flash 0.9s ease-out forwards; }
 @keyframes cut-flash { 0% { opacity: 0; transform: rotate(var(--r)) scale(1.4); } 20% { opacity: 1; transform: rotate(var(--r)) scale(1); } 100% { opacity: 0; } }
 .rc-pray { position: absolute; left: 0; right: 0; bottom: 50px; display: flex; justify-content: center; gap: 26px; }
@@ -1442,17 +1440,6 @@ body:not(:root) .bench[data-step="pack"] .mix-temperature-preview {
 .bench-guide-extra li b { min-width: 6.5em; }
 
 /* ---------- CRN06: 吸い出しの手応え（押した瞬間・行き先の予告・吸っている間の残り） ---------- */
-/* 止めた瞬間、針先が白く光り、止めた帯がふくらむ。芯に止めたら、その帯の芯が強く光る（文字・金色は出さない・TH36） */
-.pull-play[data-stopped] .pg-needle { animation: pull-needle-stop .32s ease-out; }
-@keyframes pull-needle-stop { 0% { filter: drop-shadow(0 0 0 #fff) brightness(2.2); } 100% { filter: none; } }
-.pull-play[data-stopped][data-stop-zone="down"] .z-down .pg-just,
-.pull-play[data-stopped][data-stop-zone="keep"] .z-keep .pg-just,
-.pull-play[data-stopped][data-stop-zone="up"] .z-up .pg-just { animation: pull-zone-stop .45s ease-out; }
-.pull-play[data-stopped="just"][data-stop-zone="down"] .z-down .pg-just,
-.pull-play[data-stopped="just"][data-stop-zone="keep"] .z-keep .pg-just,
-.pull-play[data-stopped="just"][data-stop-zone="up"] .z-up .pg-just { animation: pull-just-stop .7s ease-out; }
-@keyframes pull-zone-stop { 0% { filter: brightness(1.35); } 100% { filter: none; } }
-@keyframes pull-just-stop { 0% { filter: brightness(2.1) drop-shadow(0 0 10px #ffffff); } 100% { filter: none; } }
 /* 吸っている間の残り時間。半円の外側の弧が、吸い終わりに向けて縮む（下げ吸いは長いので、待つ間に見るものを置く） */
 .pull-dial .pg-draw-arc { stroke: #f3e6c8; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 0; opacity: 0; transition: opacity .15s; }
 .pull-play[data-draw] .pull-dial .pg-draw-arc { opacity: .85; stroke-dashoffset: calc(-1 * var(--draw-progress, 0)); }
@@ -1471,9 +1458,6 @@ body:not(:root) .bench[data-step="pack"] .mix-temperature-preview {
 /* CRN10: 蒸らしの集中の札 */
 html .bench[data-mode] .pull-tag.focus[data-tone="calm"] { color: #d9f6ff; border-color: #8fd0ff99; background: #2a4a6a55; }
 html .bench[data-mode] .pull-tag.focus[data-tone="rush"] { color: #ffd2b8; border-color: #ff9a6a99; background: #6a2a2a55; }
-@media (prefers-reduced-motion: reduce) {
-  .pull-play[data-stopped] .pg-needle, .pull-play[data-stopped] .pg-just { animation: none !important; }
-}
 
 /* 炭焼きの判定文字も、出た瞬間だけ明るく光らせる（大きさと場所は変えない。札の幅に収まったまま） */
 .heat-feedback .stamp { animation: heat-stamp-in .22s ease-out !important; }
