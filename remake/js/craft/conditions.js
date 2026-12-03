@@ -1,4 +1,5 @@
 // 穴の数・天候は採点の直減点ではなく、実際の温度の動きへつなぐ。
+import { rokuroShape } from "../core/rokuro.js";
 import { clamp, rand } from "../core/util.js";
 import { DB } from "../core/data.js";
 import { state } from "../core/state.js";
@@ -7,7 +8,7 @@ import { steamSecondsOf, steamHeatFor } from "./steam-time.js";
 import { foilHeatProfile } from "./holes_logic.js";
 import { steamClimate } from "./steam-climate.js";
 import { coalWarmth } from "./coals.js";
-import { temperatureBands, temperatureFitness, isIdealTemperature, isOptimalTemperature } from "./temperature-model.js";
+import { temperatureBands, temperatureFitness, isIdealTemperature, isOptimalTemperature, handlingFactor, usesCraftEquipment } from "./temperature-model.js";
 import { BURST_TEMP, COLD_OUT } from "./temperature-model.js";
 
 export { IDEAL, OPTIMAL, DANGER_TEMP, BURST_TEMP, COLD_OUT, temperatureBands, isIdealTemperature, isOptimalTemperature, isRainbowTemperature, visualTemperature } from "./temperature-model.js";
@@ -26,7 +27,7 @@ export function temperatureAfterSteam(cs, seconds, variation = 0) {
   const transfer = typeof variation === "number" ? 1 : variation.transfer ?? 1;
   const chosen = steamSecondsOf(cs), elapsed = clamp(seconds ?? chosen, 0, chosen);
   const { warmup } = foilHeatProfile(cs.holes);
-  const power = coalWarmth(cs).power;
+  const power = coalWarmth(cs).power * handlingFactor(cs, "steamRate");
   const burn = clamp(.7 + (cs.heat?.heatPower ?? 50) / 100 * .6, .65, 1.3);
   const pack = cs.pack === "firm" ? .85 : cs.pack === "fluffy" ? 1.08 : 1;
   const grams = cs.mixInfo?.total || Object.values(cs.mix || {}).reduce((a, b) => a + b, 0) || 12;
@@ -44,7 +45,8 @@ export function steamTemperatureRange(cs, seconds) {
   if (!seconds) return null;
   const selected = { ...cs, steamSeconds: seconds };
   const prediction = cs.steamPrediction ?? { precision: 0, offset: 0, transfer: 1 };
-  const basePrecision = clamp(prediction.precision ?? 0, 0, 1);
+  const glazeBonus = rokuroShape(cs.equip?.bowl) ? 1 / 9 : 0;
+  const basePrecision = clamp((prediction.precision ?? 0) + glazeBonus, 0, 1);
   const mastery = mixMasteryProfile(cs.masteryAtStart ? { flavorMastery: cs.masteryAtStart } : state, cs.mix, DB.flavorById);
   const precision = basePrecision + (1 - basePrecision) * mastery.forecastGain;
   const readBonus = clamp(prediction.readBonus || 0, 0, .3), observedRead = Math.min(.9, precision * .6 + readBonus);
@@ -94,11 +96,18 @@ export function craftConditions(cs) {
   return { rainy: !!cs.environment?.rainy };
 }
 
-/** アルミの配置と炭で吸引への反応が変わる。雨は熱が入る側だけ少し鈍い。 */
-export function heatDelta(cs, delta) {
+/** 器・蓋とアルミで一口の変化量が変わる。火力と雨は熱が入る側に効く。 */
+export function heatDelta(cs, delta, { tasting = false } = {}) {
   const { rainy } = craftConditions(cs);
-  return delta * foilHeatProfile(cs.holes).response * (rainy && delta > 0 ? 0.9 : 1)
+  const response = handlingFactor(cs, "pullRate");
+  // 調整は炭が主役。味を確かめる小さな吸いでは、器と蓋による差も小さい。
+  const draw = tasting ? 1 + (response - 1) * .35 : response;
+  return delta * draw * foilHeatProfile(cs.holes).response * (rainy && delta > 0 ? 0.9 : 1)
     * (delta > 0 ? coalWarmth(cs).pullResponse : 1);
+}
+
+export function careCoolingRate(cs) {
+  return usesCraftEquipment(cs) ? handlingFactor(cs, "coolingRate") * coalWarmth(cs).coolFactor : 1;
 }
 
 /** 提供時の温度で評価。表情を作り分けられる葉は適温帯内の低め・高めも成功。 */

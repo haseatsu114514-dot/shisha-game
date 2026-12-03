@@ -21,6 +21,7 @@ import { openShop } from "../daily/shop.js";
 import { fortuneSpot, TOKYO_VISIT_COST, quietTurn } from "../daily/spots.js";
 import { TOKYO_GYM_SCENES, TOKYO_GYM_IDS, TOKYO_GYM_TURN } from "./ch3-activity-progress.js";
 import { spendableMoney } from "../core/travel-budget.js";
+import { ROKURO_PLACE, kilnPiece, workshopOpen } from "../core/rokuro.js";
 import { canReflect, reflectAt } from "../daily/reflection.js";
 import { consultLessons } from "../core/growth.js";
 import { readDialogues, loadStoryRoutes } from "../core/chapter-data.js";
@@ -103,6 +104,8 @@ export const CH3_TOKYO_SPOTS = Object.freeze([
     face: "steve", teacher: "steve", freshnessKey: "steve", preview: "bg_steve_shop", fee: TOKYO_VISIT_COST, desc: "タイマーの並ぶ店。", met: "steve" }),
   spot({ id: "ch3_tokyo_volk", place: "volk", label: "鉄の煙", area: "ヴォルクの店", x: 55.9, y: 40.4, theme: "rival", glyph: "煙", closedOn: 1,
     face: "volk", teacher: "volk", freshnessKey: "volk", preview: "bg_volk_shop", fee: TOKYO_VISIT_COST, desc: "熱と部屋を測る店。", met: "volk" }),
+  spot({ id: "ch3_tokyo_kumogama", place: "kumogama", ...ROKURO_PLACE,
+    desc: "ろくろでハガルを挽く。体験は昼の行動1回・3,000円。受け取りは翌日から。" }),
   spot({ id: "ch3_tokyo_park", place: "park", label: "公園", area: "池のある公園", x: 69, y: 62, theme: "park", glyph: "園",
     preview: "bg_tokyo_park", stamina: 20, desc: "何も決めずに歩いて、少し体を休める。" }),
   spot({ id: "ch3_tokyo_shop", place: "shop", label: "Dr.fookah 東京店", area: "駅前の店", x: 15, y: 51, theme: "shop", glyph: "卸",
@@ -148,11 +151,12 @@ export function chapterThreeTokyoSpots() {
   return CH3_TOKYO_SPOTS.filter(entry => {
     if (entry.met && !state.met?.[entry.met]) return false;
     if (["enmaku", "steve", "volk"].includes(entry.place)) return !!rivalFinaleAt(entry.place) || optionalAt(entry.place).length > 0 || outingsAt(entry.place).length > 0;
+    if (entry.place === "kumogama") return workshopOpen(state);
     if (entry.place === "gym") return !!state.flags._gym_member;
     if (entry.place === "shrine") return canReflect(state);
     if (entry.place === "club") return night;
     return true;
-  }).concat([fortuneSpot(TOKYO)].filter(Boolean)); // 辻占のオババは東京にも現れる（章で1〜2回・理由は語らない。VOL15）
+  }).map(entry => entry.place === "kumogama" && kilnPiece(state) ? { ...entry, kind: "shop", noTime: true } : entry).concat([fortuneSpot(TOKYO)].filter(Boolean)); // 辻占のオババは東京にも現れる（章で1〜2回・理由は語らない。VOL15）
 }
 
 // ---- 読む -------------------------------------------------------------------------------
@@ -198,6 +202,7 @@ export function chapterThreeTokyoDefinition(io) {
         regionId: TOKYO,
         regions: [{ id: TOKYO, label: "東京", background: () => bgUrl(`bg_tokyo_map_${timeOfDay()}`), spots: chapterThreeTokyoSpots }],
         onRegionChange: () => {},
+        visitReminder: tokyoSocial?.tokyoVisitReminder(),
         notice: firstFreeNight ? "今夜は、地図から好きな行き先を選べる。" : "",
         onShown: firstFreeNight ? () => {
           if (state !== owner) return;
@@ -236,10 +241,11 @@ let tokyoSocial = null;
 function tokyoContactsShortcut() {
   const offers = Object.values(state.tokyoVisits?.offers || {}).filter(offer => !offer.held).length;
   const unread = pendingLoverLime({ senders: state.lovers || [] }).length;
+  const reminder = tokyoSocial?.tokyoVisitReminder();
   return {
     id: "tokyo_contacts", label: "地元との連絡", icon: "☎",
-    sub: offers ? "東京へ来る相談が届いている" : unread ? "恋人から新しいLIME" : "デートの相談・地元の知り合いと話す",
-    tag: offers ? "相談" : null, attention: offers > 0 || unread > 0,
+    sub: reminder || (offers ? "東京へ来る相談が届いている" : unread ? "恋人から新しいLIME" : "デートの相談・地元の知り合いと話す"),
+    tag: reminder || offers ? "相談" : null, attention: !!reminder || offers > 0 || unread > 0,
     run: async () => {
       const social = await import("./ch3-social.js");
       await keepDailyHud(() => social.openTokyoLime({}));
@@ -461,6 +467,11 @@ async function performTokyoSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
   if (state !== owner) return unused;
   if (entry.place === "shop") { await openShop({ branch: "tokyo" }); return unused; }
   if (entry.place === "shrine") { await keepDailyHud(() => reflectAt("tokyo_shrine")); return unused; }
+  if (entry.place === "kumogama") {
+    const { visitWorkshop } = await import("../daily/rokuro-workshop.js");
+    const used = await keepDailyHud(() => visitWorkshop({ isCurrent: () => state === owner, holdSaveUntilActionEnds }));
+    return { used, exerted: false };
+  }
   if (entry.place === "club") {
     const club = await import("../daily/dj-club.js");
     await keepDailyHud(() => club.visitDjClub({ isCurrent: () => state === owner }));

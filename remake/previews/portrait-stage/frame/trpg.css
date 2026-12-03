@@ -607,6 +607,8 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
 #stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room.interactive .trpg-spot:disabled { opacity: .5; }
 /* 絵の上の端は、上の帯（道具・段の進み）が読めるよう薄く暗く。左右の端は、となりの範囲に続きがあることを示す暗がり */
 #stage .p-pan { display: none; position: absolute; z-index: 30; inset: 0; pointer-events: none; }
+/* DBG の起動枠より手前に出し、左／中／右を押して切り替えられるようにする。 */
+#stage:has(> [data-test="debug-minigame-host"]) > .p-pan { z-index: 101; }
 #stage[data-exploring="true"] .p-pan { display: block; }
 #stage .p-pan::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--ex-h, 1185px); box-sizing: border-box; border-bottom: 3px solid #d2ae66b0;
   background: linear-gradient(180deg, #071317d9 0, #07131700 170px), linear-gradient(0deg, #071317b3 0, #07131700 120px); }

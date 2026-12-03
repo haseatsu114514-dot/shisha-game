@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
+import { VOTE_SETTING_OPTIONS } from "../js/core/vote-style.js";
 import * as craftVersion from '../js/core/craft-version.js';
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const storage = new Map();
@@ -177,7 +178,7 @@ function el(selector,attrs={},children=[]) {
 const configCtx = vm.createContext({config:state.config,document:{body:{dataset:{screen:'vn'}}},el,
  saveConfig(){saves++;},applyVolumes(){},createUiThemeSelect(){return {};},
  LOOKS:[{id:'classic',label:'現行'},{id:'neo',label:'新版'}],DISABLED_LOOKS:['neo'],normalizeLook(v){return v||'classic';},setLook(){},
- CRAFT_VERSIONS:craftVersion.CRAFT_VERSIONS,normalizeCraftVersion:craftVersion.normalizeCraftVersion,
+ VOTE_SETTING_OPTIONS,normalizeCraftVersion:craftVersion.normalizeCraftVersion,
  comicLoadingRequired:loading.comicLoadingRequired,setLoadingComicsMode:loading.setLoadingComicsMode,
  fullscreenButton(){return null;},saveTransferRow(){return {};},
  modal(args){modalArgs=args;return Promise.resolve(true);}});
@@ -210,6 +211,34 @@ storage.set('suien_loading_comics','wait');
 await configCtx.openConfig();
 test('reopened settings reflect the saved loading comic preference',()=>{
  assert.equal(find(modalArgs.body,'cfg-loading-comics').children[1]['aria-checked'],'true');
+});
+test('settings use four sections and retain undecided options',()=>{
+ assert.deepEqual(Array.from(modalArgs.body.children.filter(n=>n.selector==='h4.cfg-heading'),n=>n.text),['セーブ','音','文字と演出','画面']);
+ for(const id of ['cfg-craft-version','cfg-portrait-style','cfg-intro-art','cfg-intro-transition','cfg-side-area','cfg-stat-effect-colors']) assert.ok(find(modalArgs.body,id),id);
+ assert.equal(find(modalArgs.body,'cfg-fast-daily'),undefined);
+});
+state.config.shortSeen=false;state.config.fastDaily=true;
+const beforeCombined=saves, combinedChanges=[];
+await configCtx.openConfig({onChange:(key,value)=>combinedChanges.push([key,value])});
+const combined=find(modalArgs.body,'cfg-short-seen');
+test('mixed saved values display on without changing either key',()=>{
+ assert.equal(combined.checked,true);
+ assert.equal(state.config.shortSeen,false);
+ assert.equal(state.config.fastDaily,true);
+ assert.equal(saves,beforeCombined);
+});
+combined.onchange({target:{checked:false}});
+test('combined switch writes both legacy keys and notifies both',()=>{
+ assert.equal(state.config.shortSeen,false);
+ assert.equal(state.config.fastDaily,false);
+ assert.equal(saves,beforeCombined+1);
+ assert.deepEqual(combinedChanges,[['shortSeen',false],['fastDaily',false]]);
+});
+combined.onchange({target:{checked:true}});
+test('combined switch also turns both modes on',()=>{
+ assert.equal(state.config.shortSeen,true);
+ assert.equal(state.config.fastDaily,true);
+ assert.equal(saves,beforeCombined+2);
 });
 const previewSource=await read('js/vn/conversation-preview.js');
 const previewStart=previewSource.indexOf('const portraitStyleSelect=');
@@ -347,32 +376,43 @@ for(const choice of ['new','classic']) {
  });
 }
 const workerSource=await read('js/craft/worker.js');
+const workerScenesSource=await read('js/craft/worker-scenes.js');
 for(const choice of ['new','classic']) {
  state.config.portraitStyle=choice;
  const calls=[],loaded=[],nodes=[];
- const layoutEl=(...args)=>{const n=layoutNode(...args);nodes.push(n);return n;};
- const ctx=vm.createContext({el:layoutEl,portraitInfo:(...args)=>{calls.push(args);return data.portraitInfo(...args);},
+ const layoutEl=(...args)=>{
+  const n=layoutNode(...args);
+  Object.assign(n,{isConnected:true,naturalWidth:100,decode:async()=>{},remove(){
+   const stage=nodes.find(node=>node.selector==='div.bench-worker-stage');
+   stage.children=stage.children.filter(child=>child!==n);
+  }});
+  nodes.push(n);return n;
+ };
+ const ctx=vm.createContext({el:layoutEl,setTimeout,clearTimeout,portraitInfo:(...args)=>{calls.push(args);return data.portraitInfo(...args);},
   bgUrl:()=>null,makingUrl:()=>null,timeOfDay:()=> 'day',artHeight:()=>20,artImg:()=>layoutEl('img.art'),
-  buildWorkerActions:()=>({root:layoutEl('div.actions'),ready:Promise.resolve(),show:()=>null,prepare:async()=>{}}),
-  buildWorkerHoles:()=>({root:layoutEl('div.holes'),ready:Promise.resolve(),show(){},reset(){},prepare:async()=>{}}),
-  imageReady:async url=>{loaded.push(url);return true;},workerSceneKey:()=>null,sceneArtUrls:()=>[],readyWorkerImage:async()=>true});
+  buildWorkerHoles:()=>({root:layoutEl('div.holes'),show(){},reset(){},prepare:async()=>{}}),
+  imageReady:async url=>{loaded.push(url);return true;},sceneArtUrls:()=>[]});
+ vm.runInContext(executable(workerScenesSource),ctx);
  vm.runInContext(executable(workerSource)+';this.build=buildWorkerScene;',ctx);
  const worker=ctx.build({mode:'practice'});await worker.ready;
- const actor=nodes.find(n=>n.selector==='img.worker-actor');
+ const actor=()=>nodes.find(n=>n.selector==='div.bench-worker-stage').children.find(n=>n.selector==='img.worker-actor');
+ assert.deepEqual(loaded,[data.portraitInfo('hajime','serious','classic').src]);
  for(const [mental,face] of [['steady','serious'],['unsteady','sad'],['shaken','surprise']]) {
   worker.setMental(mental);
-  assert.equal(actor.src,data.portraitInfo('hajime',face,'classic').src);
-  assert(loaded.includes(actor.src),'Displayed worker expression is preloaded');
+  await new Promise(setImmediate);
+  assert.equal(actor().src,data.portraitInfo('hajime',face,'classic').src);
+  assert(loaded.includes(actor().src),'Displayed worker expression has loaded');
  }
  worker.setMental('steady');worker.setFatigue(1);
- assert.equal(actor.src,data.portraitInfo('hajime','normal','classic').src);
+ await new Promise(setImmediate);
+ assert.equal(actor().src,data.portraitInfo('hajime','normal','classic').src);
  test(`craft worker ${choice} setting keeps fixed face overlays on measured art`,()=>{
   assert(calls.length>5 && calls.every(args=>args[2]==='classic'));
   assert.equal(state.config.portraitStyle,choice);
  });
 }
 const sceneCtx=vm.createContext({});
-vm.runInContext(executable(await read('js/craft/worker-scenes.js'))+';this.key=workerSceneKey;',sceneCtx);
+vm.runInContext(executable(workerScenesSource)+';this.key=workerSceneKey;',sceneCtx);
 const workerSceneKey=sceneCtx.key;
 const readinessSource=await read('js/craft/readiness.js');
 const readinessCtx=vm.createContext({makingUrl:()=>null,bgUrl:()=>null,faceIconUrl:()=>null,audienceAssetUrls:()=>[],WORKER_SCENES:{},workerSceneKey,bowlArtFiles:()=>[],craftStepSkinUrls:()=>[],

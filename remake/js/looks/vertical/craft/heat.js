@@ -50,9 +50,27 @@ export const heatView = {
     const pic = el("div.vtc-heat-pic", { dataset: { test: "vt-heat-pic" } }, [up]);
     const stove = el("div.vtc-stove", { dataset: { test: "vt-heat-stove" } }, [el("img", { src: `${ART}ui-stove-zoom.webp`, alt: "", draggable: "false" })]);
     const ctrl = el("div.vtc-heat-ctrl", [stove]);
-    let panel = null, coals = [], raf = 0, stampSig = "";
-
-    const liveCoals = () => [...(panel?.querySelectorAll(".heat .stove .coal") || [])];
+    let panel = null, coals = [], raf = 0, stampSig = "", liveList = [], sourceHeat = null, sourceStamp = null, stoveOn = null, judgeDirty = true;
+    const refreshSources = () => {
+      liveList = [...(panel?.querySelectorAll(".heat .stove .coal") || [])];
+      sourceHeat = panel?.querySelector(".heat") || null;
+      sourceStamp = panel?.querySelector(".heat-feedback .stamp") || null;
+    };
+    const sourceObserver = new MutationObserver((changes) => {
+      let relevant = false;
+      for (const change of changes) {
+        const target = change.target.nodeType === 1 ? change.target : change.target.parentElement;
+        if (target?.closest?.(".heat-feedback")) { judgeDirty = true; relevant = true; }
+        if (target?.closest?.(".heat .stove")) relevant = true;
+        for (const node of [...change.addedNodes, ...change.removedNodes]) {
+          if (node.nodeType !== 1) continue;
+          const feedback = node.matches?.(".heat-feedback") || node.querySelector?.(".heat-feedback");
+          if (feedback) judgeDirty = true;
+          if (feedback || node.matches?.(".heat") || node.querySelector?.(".heat")) relevant = true;
+        }
+      }
+      if (relevant) refreshSources();
+    });
     /**
      * 本編の炭の数に合わせて、コンロの上の炭を作る（炭の絵は本編の炭と同じ種類）。list の null は、本編が炭を出す前に見せる
      * まだ焼いていない炭（フラットの絵。押しても何も起きない）。
@@ -71,7 +89,7 @@ export const heatView = {
         // 本編と同じく、押した瞬間に取る（離すまで待たない）。キーボードの決定でも取れる
         button.addEventListener("pointerdown", (event) => { if (event.button === 0) { event.preventDefault(); pick(i); } });
         button.addEventListener("click", (event) => { if (event.detail === 0) pick(i); });
-        return { button, live, cold, lit, taken: false };
+        return { button, live, cold, lit, taken: false, red: null, ash: null, phase: null, pikan: null };
       });
       stove.replaceChildren(stove.firstElementChild, ...coals.map((coal) => coal.button));
       slots.replaceChildren();
@@ -90,7 +108,7 @@ export const heatView = {
     }
     /** 判定の札（本編の .heat-feedback の .stamp）。炭ごとに1枚、少しすると薄くなる。 */
     function judge() {
-      const stamp = panel?.querySelector(".heat-feedback .stamp");
+      const stamp = sourceStamp;
       const taken = coals.filter((coal) => coal.taken).length;
       const text = textOf(stamp);
       const sig = stamp ? `${taken}|${text}` : "";
@@ -105,26 +123,26 @@ export const heatView = {
     /** 毎フレーム: 本編の炭の焼け具合・光・取った炭を写す。 */
     function frame() {
       raf = requestAnimationFrame(frame);
-      const list = liveCoals();
+      const list = liveList;
       if (!list.length) {
         if (!coals.length) build(Array.from({ length: PREVIEW_COALS }, () => null)); // 本編が炭を出す前（初回の説明の間）
         return;
       }
       if (list.length !== coals.length || list.some((live, i) => coals[i].live !== live)) build(list);
-      const on = panel.querySelector(".heat")?.getAttribute("aria-busy") === "false";
-      stove.classList.toggle("on", on);
-      up.classList.toggle("on", on);
+      const on = sourceHeat?.getAttribute("aria-busy") === "false";
+      if (on !== stoveOn) { stove.classList.toggle("on", on); up.classList.toggle("on", on); stoveOn = on; }
       coals.forEach((coal, i) => {
         const { live, button } = coal;
         if (coal.taken) return;
-        for (const name of ["--red", "--ash"]) {
-          const value = live.style.getPropertyValue(name);
-          if (button.style.getPropertyValue(name) !== value) button.style.setProperty(name, value);
-        }
-        if (button.dataset.phase !== live.dataset.phase) button.dataset.phase = live.dataset.phase;
-        button.classList.toggle("pikan", live.classList.contains("pikan"));
+        const red = live.style.getPropertyValue("--red"), ash = live.style.getPropertyValue("--ash");
+        if (coal.red !== red) { coal.red = red; button.style.setProperty("--red", red); }
+        if (coal.ash !== ash) { coal.ash = ash; button.style.setProperty("--ash", ash); }
+        if (coal.phase !== live.dataset.phase) { coal.phase = live.dataset.phase; button.dataset.phase = coal.phase; }
+        const pikan = live.classList.contains("pikan");
+        if (coal.pikan !== pikan) { coal.pikan = pikan; button.classList.toggle("pikan", pikan); }
         if (live.classList.contains("picked")) {
           coal.taken = true;
+          judgeDirty = true;
           // 放っておいて自動で落ちた炭（本編の取り出し結果の行が「自動」）は、炭壺へ入れずに落とす
           const dropped = /自動/.test(textOf(panel.querySelector(`[data-test="coal-timing-${i}"]`)));
           button.classList.remove("pikan");
@@ -133,7 +151,7 @@ export const heatView = {
           if (!dropped) place(coal, live.dataset.phase);
         }
       });
-      judge();
+      if (judgeDirty) { judgeDirty = false; judge(); }
     }
     raf = requestAnimationFrame(frame);
 
@@ -143,10 +161,17 @@ export const heatView = {
       coach: () => "ふちが光ったら取れ",
       thermo: () => null, // 試作の炭焼きは温度計を出さない（コンロとはじめを大きく）
       sync(livePanel) {
+        if (panel !== livePanel) {
+          sourceObserver.disconnect();
+          panel = livePanel;
+          if (panel) sourceObserver.observe(panel, { subtree: true, childList: true, characterData: true });
+          refreshSources();
+          judgeDirty = true;
+        }
         panel = livePanel;
         for (const coal of coals) if (!coal.taken && coal.live) coal.button.disabled = !coal.live.isConnected || coal.live.disabled || !!coal.live.closest("[inert]");
       },
-      leave() { cancelAnimationFrame(raf); raf = 0; panel = null; },
+      leave() { cancelAnimationFrame(raf); raf = 0; panel = null; sourceObserver.disconnect(); },
     };
   },
 };

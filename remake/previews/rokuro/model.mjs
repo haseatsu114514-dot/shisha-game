@@ -1,6 +1,6 @@
 // ろくろ（陶芸工房「雲窯 東京工房」でハガルを挽くミニゲーム）の仕組み。2026-12-02 試作。
 // 画面・音には触れない純粋な計算だけを置く（node のテスト remake/test/rokuro_model.mjs から直接呼ぶ）。
-// 本編との受け渡し（rokuro-result）と、焼き上がったハガルの性能（hagalSpec）もここが正本。
+// ろくろの結果を本編へ渡す。焼き上がる器の表は本編と共有する。
 //
 // 工程は5つ。どの工程も「ペダル（ろくろの回転）」と「操作パッド」の2つだけで遊ぶ。
 //   center 芯出し : 長押しで土を押さえる。力（pressure）を金の帯に保つと、ぶれ（wobble）が減る。強すぎると土が逃げる（collapse）
@@ -9,6 +9,10 @@
 //   shape  形     : 左右に動かして口の広さを決める。離すと、近い形（筒・椀・平）に決まる
 //   cut    糸切り : ペダルを戻して、止まってから糸を引く（回ったまま切ると底がねじれる）
 
+import { SHAPES, SHAPE_IDS, GRADES, hagalSpec } from "../../js/core/rokuro.js";
+export { SHAPES, SHAPE_IDS, GRADES, hagalSpec };
+export { GRADE_BONUS } from "../../js/core/rokuro.js";
+
 export const STEPS = Object.freeze(['center', 'open', 'pull', 'shape', 'cut']);
 export const STEP_LABELS = Object.freeze({ center: '芯出し', open: '穴あけ', pull: '挽き上げ', shape: '形', cut: '糸切り' });
 /** 工程ごとの、ちょうどよい回転（ペダル 0〜1）。芯出しは速く、挽き上げ・形はゆっくり、糸切りは止める */
@@ -16,16 +20,6 @@ export const SPEED_BANDS = Object.freeze({ center: [0.65, 1], open: [0.45, 0.8],
 export const CENTER = Object.freeze({ band: [0.45, 0.78], sweet: 0.615, burst: 0.92, burstHold: 0.5, done: 0.06, rise: 0.5, fall: 0.6, rate: 0.36, budget: 7 });
 export const OPEN = Object.freeze({ target: [0.78, 0.86], ideal: 0.82, pierce: 0.97, rate: 0.32, slow: 0.6, offRate: 0.12 });
 export const PULL = Object.freeze({ count: 3, duration: 1.6, tolerance: 0.12 });
-/** 形の表。x は形の工程の位置（-1＝すぼまる・+1＝開く）。容量（g）と適温帯の広さ（EQUIP_WIDTH_FACTORS.bowl と同じ倍率） */
-export const SHAPES = Object.freeze({
-  tsutsu: Object.freeze({ x: -0.7, label: '筒', capacity: 18, widthFactor: 0.96 }),
-  wan: Object.freeze({ x: 0, label: '椀', capacity: 15, widthFactor: 1.04 }),
-  hira: Object.freeze({ x: 0.75, label: '平', capacity: 13, widthFactor: 1.1 }),
-});
-export const SHAPE_IDS = Object.freeze(Object.keys(SHAPES));
-export const GRADES = Object.freeze(['C', 'B', 'A', 'S']);
-/** 出来の評価による、適温帯の広さの上乗せ */
-export const GRADE_BONUS = Object.freeze({ S: 0.06, A: 0.04, B: 0.02, C: 0 });
 /** これより均一さ（evenness）が低い器は「ゆがみ」の説明が付く（性能には効かない） */
 export const WARP_LINE = 0.55;
 export const WEIGHTS = Object.freeze({ center: 0.25, open: 0.2, pull: 0.3, shape: 0.15, cut: 0.1 });
@@ -229,25 +223,6 @@ export function totalScore(scores) {
   return Math.round(STEPS.reduce((sum, name) => sum + WEIGHTS[name] * clamp(Number(scores[name]) || 0, 0, 100), 0));
 }
 
-/** 焼き上がるハガルの性能。本編の装備データはこれを読む（バックエンドの担当）。形の分からない結果は null */
-export function hagalSpec(result) {
-  const shape = SHAPES[result?.shape];
-  if (!shape || !GRADES.includes(result.grade)) return null;
-  return {
-    id: `rokuro_${result.shape}`,
-    name: `雲窯の${shape.label}ハガル`,
-    shape: result.shape,
-    capacity: shape.capacity,
-    widthFactor: round(shape.widthFactor + GRADE_BONUS[result.grade]),
-    // 示温釉: 熱で藍から朱へ色が移る。器の色で熱が読めるので、温度の目安（点線）が洞察★1つ分狭くなる
-    glaze: 'thermo',
-    insightBonus: 1,
-    warped: !!result.warped,
-    grade: result.grade,
-    art: { cool: `bowl_empty_rokuro_${result.shape}.png`, hot: `bowl_empty_rokuro_${result.shape}_hot.png` },
-  };
-}
-
 /** 挽き終えた結果（本編へ送る形）。まだ終わっていなければ null */
 export function throwResult(s) {
   if (!s.done || !s.shape) return null;
@@ -268,7 +243,7 @@ export function throwResult(s) {
 export function readRokuroResult(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
   if (data.type !== undefined && data.type !== 'rokuro-result') return null;
-  if (data.version !== RESULT_VERSION || !SHAPES[data.shape] || !GRADES.includes(data.grade)) return null;
+  if (data.version !== RESULT_VERSION || !SHAPE_IDS.includes(data.shape) || !GRADES.includes(data.grade)) return null;
   const score = Number(data.score), even = Number(data.evenness);
   if (!Number.isFinite(score) || score < 0 || score > 100 || !Number.isFinite(even) || even < 0 || even > 1) return null;
   if (gradeFor(score) !== data.grade) return null;

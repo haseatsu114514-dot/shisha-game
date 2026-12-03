@@ -2,7 +2,7 @@
 import { $, el, sleep, nextFrame } from "./util.js";
 import { setData } from "./dom-write.js";
 import { syncBackdrop } from "./stage-fit.js";
-import { on } from "./bus.js";
+import { emit, on } from "./bus.js";
 import { SE, setRainAmbience } from "./audio.js";
 import { state, STAT_KEYS, config } from "./state.js";
 import { reducedMotion } from "./transition-kit.js";
@@ -41,14 +41,20 @@ export function initLayers() {
     gainCard({ kind: "stat", stat: key, points: stepped ? 0 : total, badge: STAT_BADGE[key], top: stepped ? "STEP UP" : "STATUS UP",
       main: stepped ? `${name} ${currentStep}段に上がった` : name, evolution: stepped, fx, progress });
   });
-  on("affinity-gain", ({ id, level, levelUp, prevPts, pts, bond }) => {
-    if (!id || id === "???" || !state?.met?.[id]) return;
+  on("affinity-gain", (payload, view) => {
+    const { id, level, levelUp, prevPts, pts, bond } = payload;
+    if (!id || id === "???") return;
+    if (document.documentElement.dataset.vt === "on") {
+      if (state?.met?.[id] || view?.reply) emit("vertical-affinity", affinityNoticeModel(payload, view));
+      return;
+    }
+    if (!state?.met?.[id]) return;
     gainCard({
       kind: "affinity",
       bond: !!bond,
       face: faceIconUrl(id, state, { context: bond ? "private" : null }),
       badge: [...displayName(id, state, { context: bond ? "private" : null })][0],
-      chime: levelUp ? "up" : "",
+      chime: view?.reply ? "silent" : levelUp ? "up" : "",
       top: bond ? (levelUp ? "BOND UP" : "BOND") : levelUp ? "AFFINITY UP" : "AFFINITY",
       main: displayName(id, state, { context: bond ? "private" : null }), // 恋人の絆は私的な場面でだけ深まる
       sub: bond
@@ -61,6 +67,10 @@ export function initLayers() {
   });
   on("notice", ({ text }) => toast(text, { ms: 3000 }));
   on("lovers", ({ id }) => {
+    if (document.documentElement.dataset.vt === "on") {
+      emit("vertical-affinity", affinityNoticeModel({ id, bond: true, levelUp: true, relationship: true }, { bell: true }));
+      return;
+    }
     gainCard({ kind: "affinity", bond: true, face: faceIconUrl(id, state, { context: "private" }), badge: "♥", top: "NEW RELATIONSHIP", chime: "up", main: displayName(id, state, { context: "private" }), sub: "恋人になった" });
   });
 }
@@ -540,7 +550,7 @@ export function withChapterLoading(load, label) {
 export function withSceneLoading(task, label, { signal, test, notice = true } = {}) {
   if (useSceneLoadingComics()) {
     return withLoading(() => task, {
-      label, delayMs: LOADING_NOTICE_DELAY_MS, autoAdvance: true, signal, ...gameLoadingOptions(state, { record: false }),
+      label, delayMs: LOADING_NOTICE_DELAY_MS, autoAdvance: true, signal, ...gameLoadingOptions(state),
     });
   }
   if (!notice) return task;
@@ -570,11 +580,28 @@ export function withScenePreparation(task) {
 const STAT_BADGE = { technique: "技", sense: "感", guts: "根", charm: "魅", insight: "察" };
 const AFF_PTS = AFFINITY_RANK_PTS; // stats.js の AFFINITY_RANK_PTS と同じ段階
 /** 好感度ポイント → 5つのハートそれぞれの塗り率（%） */
-function heartState(pts = 0) {
-  let lv = 0;
-  for (let i = 1; i < AFF_PTS.length; i++) if (pts >= AFF_PTS[i]) lv = i;
-  const frac = lv >= 5 ? 1 : (pts - AFF_PTS[lv]) / (AFF_PTS[lv + 1] - AFF_PTS[lv]);
-  return [0, 1, 2, 3, 4].map((i) => (i < lv ? 100 : i === lv ? Math.round(frac * 100) : 0));
+function heartState(pts = 0, round = true) {
+  return AFF_PTS.slice(1).map((end, i) => {
+    const start = AFF_PTS[i];
+    const fill = Math.max(0, Math.min(100, (pts - start) * 100 / (end - start)));
+    return round ? Math.round(fill) : fill;
+  });
+}
+
+/** 縦画面に渡す表示データ。絆は固定のハートと今回の加算量だけを使う。 */
+export function affinityNoticeModel({ id, level, levelUp, prevPts, pts, bond, relationship }, view = {}) {
+  const context = bond ? "private" : null;
+  const full = Array(5).fill(100);
+  const name = displayName(id, state, { context });
+  return {
+    id, kind: relationship ? "relationship" : bond ? "bond" : "affinity",
+    name,
+    face: name === "？？？" ? null : faceIconUrl(id, state, { context }),
+    level: bond ? 5 : level,
+    levelUp, bell: !!view.bell, delta: bond ? view.delta : undefined,
+    hearts: bond ? { from: full, to: full }
+      : { from: heartState(view.from ?? prevPts, false), to: heartState(view.to ?? pts, false) },
+  };
 }
 
 const bannerQueue = [];
@@ -668,7 +695,7 @@ function pumpBanners() {
     }
     // 好感度・恋人の絆: ハートが動くのに合わせてベル。段階が上がった時と恋人になった時は2回（SE.affinityUp）。
     // 何枚か同時に出る時は1回だけ（0.3秒あける）。
-    else if (o.kind === "affinity" && performance.now() - lastAffinityChime > 300) {
+    else if (o.kind === "affinity" && o.chime !== "silent" && performance.now() - lastAffinityChime > 300) {
       lastAffinityChime = performance.now();
       (o.chime === "up" ? SE.affinityUp : SE.affinity)();
     }

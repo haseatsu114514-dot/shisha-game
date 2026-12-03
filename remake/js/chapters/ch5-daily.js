@@ -37,6 +37,7 @@ import { introduceCateringBusiness } from "./ch5-catering-origin.js";
 import { CATERING_SPOT_ID, isTsumugiCateringAway } from "./ch5-catering-model.js";
 import { noteShopStamp, shopStampsShortcut } from "./ch5-shop-stamps.js";
 import { chainStageAt } from "./visit-chains.js";
+import { noorRestCall } from "./ch5-noor-calls.js";
 import {
   chapterFiveProgress, chapterFiveFreeRemaining, chapterFiveRead, chapterFiveTimeoutPending,
   chapterFivePreparation, chapterFivePrepPending, recordChapterFivePrepTrial, recordChapterFivePrepAdjustment,
@@ -160,6 +161,8 @@ export function chapterFiveDailyDefinition(io) {
     performSpot: (spot, options) => performChapterFiveSpot(spot, io, options),
     // ムカイさんの LIME で呼ばれたシフト（VOL10）
     mukaiShift: ({ called = false } = {}) => chapterFiveMukaiShift(state, { called }),
+    // 恋人のヌール（ドバイに住む）からのテレビ電話。地元の家で休むと、休む場面の代わりに届く（#4640・chapters/ch5-noor-calls.js）
+    restCall: () => noorRestCall(state, { night: state.slot >= 1 }),
   };
 }
 

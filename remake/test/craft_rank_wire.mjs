@@ -246,9 +246,9 @@ test('misses can demote a cup mid-step and recovery is earned once', () => {
   for (const step of ['pull','care1','care2']) {
     const beforeDraw = points();
     cs.pullRankLive = { step, extra: 1 };
-    assert(Math.abs((beforeDraw - points()) - 2 / .94) < .1);
+    assert(Math.abs((beforeDraw - points()) - 2.5 / .94) < .1);
     cs.pullRankLive.extra = 2;
-    assert(Math.abs((beforeDraw - points()) - 4 / .94) < .1);
+    assert(Math.abs((beforeDraw - points()) - 5 / .94) < .1);
     delete cs.pullRankLive;
     const done = { score: 80, extraPulls: 2 };
     if (step === 'pull') { cs.pull = done; cs.pullDone = true; }

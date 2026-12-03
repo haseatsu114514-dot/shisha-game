@@ -1215,7 +1215,7 @@ await suite("look_vertical", async (check) => {
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js");
       const state = newGame();
-      Object.assign(state, { phase: "daily", chapter: 1, day: 14 });
+      Object.assign(state, { phase: "daily", chapter: 1, day: 7 });
       (await import("./js/core/ui.js")).clearScreen();
       const cs = (await import("./js/craft/practice.js")).newCarePracticeSession("rehearsal");
       cs.practiceKind = "midcheck";
@@ -1240,6 +1240,8 @@ await suite("look_vertical", async (check) => {
         assert(meter?.width > 0 && card.x + card.width <= meter.x, "Naru's whole notice fits beside the visible rank meter");
         assert(await notice.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight));
       }
+      await page.locator(".vtc-pull-dial .vtc-pull-pointer").waitFor();
+      assert.match(await page.locator(t("vt-pull-serve")).innerText(), /整え終える/);
       await page.locator(t("vt-pull-stop")).tap();
       await page.locator(t("vt-pull-serve")).tap();
       await page.locator(t("vt-craft-result-next")).tap();
@@ -1398,7 +1400,7 @@ await suite("look_vertical", async (check) => {
       const { runSteamTimer } = await import("./js/craft/timer.js");
       window.timerRun = runSteamTimer(window.vtCraft).then(() => { window.timerDone = true; }, (error) => { window.vtCraftError = String(error.stack || error); });
     });
-    // 初回の説明: タイマーの絵と液晶→分・秒→早見→（温度計はまだ無いので）液晶→スタートを順に明るく抜く
+    // 初回の説明: タイマーの絵と液晶→分・秒→早見→温度計→スタートを順に明るく抜く
     await page.locator(t("vt-craft-tut")).waitFor();
     const timerLive = await page.evaluate(() => document.querySelector("#screen .bench .bench-guide-tip > p").textContent);
     const timerSpots = (thermo) => [
@@ -1408,7 +1410,7 @@ await suite("look_vertical", async (check) => {
       { target: thermo ? t("vt-craft-thermo") : t("vt-timer-lcd"), say: "熱の目安を見て、3〜10分の範囲で時間を決めろ", live: timerLive },
       { target: t("vt-timer-start"), say: "時間を決めたら、スタートだ", last: true },
     ];
-    for (const [i, spot] of timerSpots(false).entries()) {
+    for (const [i, spot] of timerSpots(true).entries()) {
       if (i) await nextSpot(page);
       await expectSpot(page, { index: i + 1, count: 5, ...spot });
     }
@@ -1681,7 +1683,7 @@ await suite("look_vertical", async (check) => {
     const serve = page.locator(t("vt-pull-serve"));
     await page.locator(t("vt-pull-stop") + ":enabled").waitFor();
     const tutorialSpokes = await assertEvenPullSpokes(page, 31);
-    assert.deepEqual(await page.locator(".vtc-pull-legend span").allTextContents(), ["下げ吸い", "キープ", "上げ吸い"]);
+    assert.deepEqual(await page.locator(".vtc-pull-legend span").allTextContents(), ["左ほど強く下げる", "キープ", "右ほど強く上げる"]);
     const regions = await page.locator(".vtc-pull-bands .meter").evaluate(svg => {
       const { downEnd, keepEnd } = document.querySelector(".pull-dial").dataset;
       const points = [.1, +downEnd - .015, +downEnd + .015, .5, +keepEnd - .015, +keepEnd + .015, .92];
@@ -1923,7 +1925,9 @@ await suite("look_vertical", async (check) => {
     await start(.644, false, { mint: 8, vanilla: 4 });
     await windowOf(); // This blend has a narrower visible bar even when adjacent landing cells could reach it.
     await start(.545, false, { mint: 12 });
-    // #4560/#4578: 上げ吸いは右の端ほど強くなったので、冷えた所からこの広い帯に届くのは右端の2目盛り（以前は一番強い1目盛り）
+    // 冷えた所からの上げ吸い。シリコンではいちばん強い一目盛り、反応の大きい80beatでは二目盛りが届く。
+    await windowOf();
+    await start(.545, false, { mint: 12 }, { equip: { bowl: "hagal_80beat", hms: "lotos_hagal", charcoal: "flat_charcoal" } });
     await windowOf(2);
 
     await page.setViewportSize({ width: 320, height: 568 });
@@ -2047,6 +2051,27 @@ await suite("look_vertical", async (check) => {
     }));
     assert.deepEqual(shell, { scene: "craft", layout: "full", hint: "none", guard: "" }, `${label}: the craft scene fills the shell, without the rotate hint`);
   }
+
+  await check("first-water-coaching-while-pouring", async page => {
+    await waitScene(page, "title");
+    await runCraftStep(page, { module: "./js/craft/water-view.js", fn: "stepWater", setup: { onboarding: true } });
+    await page.locator(`${t("vt-water-pour")}:not([disabled])`).waitFor();
+    assert.match(await page.locator(".vtc-say-text").innerText(), /長押し/);
+    const level = () => page.locator(t("water-meter")).getAttribute("aria-valuenow");
+    await holdShell(page, "vt-water-pour", 400);
+    assert(Number(await level()) > 0);
+    await page.waitForFunction(() => document.querySelector(".vtc-say-text")?.textContent.includes("もう少し注いで"));
+    await holdShell(page, "vt-water-pour", 0, async () => {
+      await page.waitForFunction(() => Number(document.querySelector('[data-test="water-meter"]').getAttribute("aria-valuenow")) > 64);
+    });
+    await page.waitForFunction(() => document.querySelector(".vtc-say-text")?.textContent.includes("少し多い"));
+    await holdShell(page, "vt-water-drain", 0, async () => {
+      await page.waitForFunction(() => Number(document.querySelector('[data-test="water-meter"]').getAttribute("aria-valuenow")) <= 51);
+    });
+    assert(Number(await level()) < 56);
+    await page.locator(t("vt-water-ok")).tap();
+    await page.waitForFunction(() => window.vtStepDone);
+  }, { ...TALL, pageEntry: entry });
 
   await check("craft-water-in-the-shell", async (page) => {
     // 水入れ（VPN31）: 縦の作る場面の流し台とボトル。外枠の「注ぐ」「こぼす」の長押しを本編のボタンへ pointerdown／pointerup で中継し、

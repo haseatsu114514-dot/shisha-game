@@ -12,7 +12,6 @@ export const dodgeView = {
   create() {
     const pic = el("div.vtc-dodge-arena");
     const ctrl = el("div.vtc-dodge-input");
-    const swap = el("button.vtc-dodge-swap", { type: "button", text: "精密に切替", hidden: true });
     const spots = { field: pic, controls: ctrl };
     let resize, source, board;
     const restores = [], icons = [];
@@ -44,15 +43,6 @@ export const dodgeView = {
         const progress = el("i.vtc-dodge-time", { "aria-hidden": "true" }, [el("i")]);
         board.append(progress);
         icons.push(progress);
-        const learned = controls.querySelector(".dodge-slash").dataset.locked === "false";
-        controls.dataset.sub = learned ? "attack" : "slow";
-        swap.hidden = !learned;
-        swap.onclick = () => {
-          const slow = controls.dataset.sub === "attack";
-          controls.dataset.sub = slow ? "slow" : "attack";
-          swap.textContent = slow ? "アタックに切替" : "精密に切替";
-        };
-        ctrl.append(swap);
         for (const [selector, tool] of [[".dodge-precision","slow"], [".dodge-refresh","bomb"], [".dodge-slash","attack"]]) {
           const icon = el("span.vtc-dodge-icon", { html: portraitTools[tool], "aria-hidden": "true" });
           const button = controls.querySelector(selector);

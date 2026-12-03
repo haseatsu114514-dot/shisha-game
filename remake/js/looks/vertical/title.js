@@ -49,10 +49,18 @@ export function createTitleScene(frame) {
     setTimeout(() => { skipClick = false; }, 500);
   });
   root.addEventListener("click", (event) => {
+    if (event.target.closest(".vt-tt-ver")) return;
     if (!skipClick) return;
     skipClick = false;
     event.preventDefault(); event.stopPropagation();
   }, true);
+  // 版表示は入場スキップの対象にせず、本編の5回タップ判定へそのまま渡す。
+  ver.addEventListener("pointerdown", (event) => event.stopPropagation());
+  ver.addEventListener("click", (event) => {
+    event.stopPropagation();
+    if (!entryReady()) return;
+    document.querySelector("#screen > .title .title-ver")?.click();
+  });
   items.addEventListener("click", (event) => {
     // 「つづきから」の行の「セーブを選ぶ」（本編の行の右下の押し所と同じ・EXT02）。押しても行（つづきから）にはしない
     const sub = event.target.closest(".vt-tt-sub");

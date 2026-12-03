@@ -493,6 +493,16 @@
           {
             "speaker": "sensu",
             "face": "normal",
+            "text": "課題のレモンはこちらで用意する。2g以上使って、一台出してくれ"
+          },
+          {
+            "speaker": "sensu",
+            "face": "normal",
+            "text": "提供したら、同じ一台を二度調整する。細かい規則はあとで確認できる"
+          },
+          {
+            "speaker": "sensu",
+            "face": "normal",
             "text": "公式アプリを入れておくように。会場の案内はそこに届く"
           },
           {

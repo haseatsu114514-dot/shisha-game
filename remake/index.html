@@ -52,17 +52,33 @@
       new Promise((resolve) => setTimeout(resolve, 15000)),
     ]),
   };
-  let mode = null, read = [], list = [];
+  let mode = null, list = [];
   try { mode = localStorage.getItem("suien_loading_comics"); } catch (_) { /* 保存を読めない環境はプレイヤーの既定 */ }
   // 漫画を毎回出すのはプレイヤーの既定。自動操作のブラウザ（既存の検査）は従来どおり出さない（js/core/loading.js の comicLoadingRequired と同じ）。
   if (!(mode === "always" || (mode !== "wait" && navigator.webdriver !== true))) return;
   try { list = JSON.parse(document.getElementById("boot-comics").textContent); } catch (_) { return; }
-  try { read = JSON.parse(localStorage.getItem("suien_remake_loading_comics_read") || "[]"); } catch (_) { read = []; }
-  const unread = list.filter((comic) => !(Array.isArray(read) && read.includes(comic.id)));
-  const pool = unread.length ? unread : list;
+  // モジュールが届く前にも、本編と同じ表示順（旧版は読了順）で選ぶ。
+  const shownKey = "suien_remake_loading_comics_shown";
+  const history = () => {
+    for (const key of [shownKey, "suien_remake_loading_comics_read"]) {
+      try {
+        const ids = JSON.parse(localStorage.getItem(key));
+        if (Array.isArray(ids)) return ids;
+      } catch (_) { /* 保存不可・壊れた記録 */ }
+    }
+    return [];
+  };
+  const shown = history();
+  const oldest = Math.min(...list.map(comic => shown.indexOf(comic.id)));
+  const pool = list.filter(comic => shown.indexOf(comic.id) === oldest);
   if (!pool.length) return;
   const comic = pool[crypto.getRandomValues(new Uint32Array(1))[0] % pool.length];
   window.SUIEN_BOOT_COMIC = comic;
+  window.SUIEN_RECORD_BOOT_COMIC = () => {
+    const ids = history();
+    if (ids.at(-1) === comic.id) return;
+    try { localStorage.setItem(shownKey, JSON.stringify([...ids.filter(id => id !== comic.id), comic.id])); } catch (_) { /* 保存不可 */ }
+  };
   for (const panel of comic.panels) {
     const link = document.createElement("link");
     link.rel = "preload"; link.as = "image"; link.href = "img/" + panel.src; link.setAttribute("fetchpriority", "high");
@@ -133,6 +149,19 @@
 #boot.is-failed .loading-gauge { margin-top: 16px; }
 #boot .boot-msg { margin: 8px 0 0; }
 #boot .boot-retry { margin: 8px 0; }
+#module-recovery {
+  box-sizing: border-box;
+  width: min(24rem, calc(100% - 2rem));
+  padding: 1.25rem;
+  border: 1px solid #886f8b;
+  border-radius: .75rem;
+  background: #23182a;
+  color: #f9f0df;
+  font: 1rem/1.6 system-ui, sans-serif;
+}
+#module-recovery::backdrop { background: #100716b8; }
+#module-recovery h2 { margin: 0; font-size: 1.125rem; }
+#module-recovery button { min-height: 44px; }
 </style>
 </head>
 <body data-screen="boot">
@@ -225,6 +254,7 @@
     if (ok) {
       sheet.classList.remove("is-waiting");
       sheet.classList.add("is-ready");
+      window.SUIEN_RECORD_BOOT_COMIC();
     } else {
       // 絵が届かないとき（通信が切れた等）は、漫画のない起動画面に戻す（紙面の場所はそのまま）。
       sheet.classList.replace("is-waiting", "is-blank");
@@ -235,6 +265,11 @@
 })();
 </script>
 <div id="rotate-hint"><div>📱 スマホは横向きでお楽しみください</div><div class="portrait-required" role="status">縦向きにしてください</div></div>
+<dialog id="module-recovery" aria-labelledby="module-recovery-title" aria-describedby="module-recovery-message">
+  <h2 id="module-recovery-title">ゲームの続きを読み込めませんでした</h2>
+  <p id="module-recovery-message"></p>
+  <button class="btn primary" type="button" data-test="module-recovery-retry" autofocus>もう一度読み込む</button>
+</dialog>
 <noscript>このゲームは JavaScript が必要です。</noscript>
 <script>
 // 公開版をインストール可能にする。更新確認は起動ごとに行い、プレイ中の再読み込みはしない。
@@ -312,8 +347,35 @@ if ("serviceWorker" in navigator) {
     location.replace(next.href);
   };
 
-  // 遊んでいる途中で新しい版が出たら、勝手に読み直さず上に知らせるだけ（タブへ戻ったとき）
   let resumeAfterUpdate;
+  // 配信更新で旧版の遅延チャンクが消えると、同じ文書で import を再試行しても失敗する。
+  // 専用の復帰画面が拾わなかった失敗だけ、確定済みのオートセーブから文書ごと開き直す。
+  const recovery = document.getElementById("module-recovery");
+  const reload = recovery.querySelector("button");
+  // 移動演出などがキーを止めたままでも、復帰ボタンのキー操作はブラウザに任せる。
+  for (const type of ["keydown", "keyup"]) {
+    window.addEventListener(type, event => { if (recovery.open) event.stopImmediatePropagation(); }, true);
+  }
+  recovery.addEventListener("cancel", event => event.preventDefault());
+  reload.addEventListener("click", () => {
+    reload.disabled = true;
+    resumeAfterUpdate({ request: true });
+    location.reload();
+  });
+  window.addEventListener("unhandledrejection", event => {
+    if (BUILD === "dev" || !resumeAfterUpdate || ["boot", "title"].includes(document.body.dataset.screen)
+      || new URLSearchParams(location.search).has("trial")) return;
+    const error = event.reason;
+    if (error?.name !== "TypeError" || !/^(Failed to fetch dynamically imported module(?::|$)|error loading dynamically imported module(?::|$)|Importing a module script failed[.]?$)/i.test(error.message)) return;
+    event.preventDefault();
+    console.error("ゲーム中のモジュールを読み込めませんでした", error);
+    if (recovery.open) return;
+    recovery.querySelector("p").textContent = resumeAfterUpdate()
+      ? "読み直すと、最後のオートセーブから再開します。"
+      : "通信を確認してから、ゲームを読み直してください。";
+    recovery.showModal();
+  });
+  // 遊んでいる途中で新しい版が出たら、勝手に読み直さず上に知らせるだけ（タブへ戻ったとき）
   let lastCheck = Date.now();
   const recheck = async (force = false) => {
     if (BUILD === "dev" || document.hidden || document.getElementById("update-note")) return;

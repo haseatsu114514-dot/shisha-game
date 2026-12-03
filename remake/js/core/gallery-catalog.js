@@ -98,6 +98,7 @@ const labels = {
   cg_ch3_mashiro_no_craft_day: "作らないと決めた昼",
   cg_ch4_traveler_chair: "日陰の椅子",
   cg_ch5_doctor_yunomi: "湯のみを包む博士",
+  cg_ch5_noor_dawn: "五時間向こうの食卓",
   cg_naru_after_hours: "なる・旅先のやり直し",
   cg_naru_last_chance: "なる・勝って帰る日",
   cg_naru_next_entry: "なる・もう一つの予選",

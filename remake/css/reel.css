@@ -385,8 +385,8 @@
 /* 設定変更（観音堂のあと）: 白く光って一筋の光が走る。虹は当たり専用なので使わない */
 .rw-bubble.setting { color: #1b2a3a; background: #e9f7ff; box-shadow: 0 0 12px rgba(160, 225, 255, 0.9); }
 .rw-bubble.setting::after { border-top-color: #e9f7ff; }
-.reel-widget.setting-change .rw-machine { border-color: #bfeaff; box-shadow: 0 0 14px 4px rgba(170, 230, 255, 0.8); animation: rw-setting-glow 0.6s ease-in-out 3 alternate; overflow: hidden; }
-.reel-widget.setting-change .rw-machine::before {
+.reel-widget.setting-change .rw-machine { border-color: #bfeaff; box-shadow: 0 0 14px 4px rgba(170, 230, 255, 0.8); animation: rw-setting-glow 0.6s ease-in-out 3 alternate; }
+.reel-widget.setting-change .rw-machine::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -409,7 +409,7 @@
   .lamp-lit[data-lamp-pattern]:where(:not([data-lamp-pattern="gold"]), :root[data-look="vertical"] #stage *) .rw-lamp-wrap::before,
   .lamp-lit[data-lamp-pattern]:where(:not([data-lamp-pattern="gold"]), :root[data-look="vertical"] #stage *) .rw-lamp.lit::before,
   .rc-board.reach .rc-reels::after,
-  .reel-widget.setting-change .rw-machine, .reel-widget.setting-change .rw-machine::before { animation: none; }
+  .reel-widget.setting-change .rw-machine, .reel-widget.setting-change .rw-machine::after { animation: none; }
 }
 
 /* ---- カットイン（ボーナス揃え／フリーズ）。操作を邪魔しない自走演出 ---- */

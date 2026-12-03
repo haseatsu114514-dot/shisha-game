@@ -632,6 +632,10 @@
 
 /* ---------------------------------------------------------------- 吸い出し */
 .pull { display: flex; gap: 30px; align-items: center; height: 100%; }
+.rokuro-glaze { position: absolute; left: 100%; bottom: 1%; display: grid; width: 68px; aspect-ratio: 1; pointer-events: none; }
+.rokuro-glaze > img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: contain; }
+.rokuro-glaze > img + img { opacity: var(--glaze-heat, 0); }
+.vtc-thermo > .rokuro-glaze { left: auto; right: 100%; width: calc(9 * var(--u)); }
 .thermo { position: relative; display: flex; gap: 8px; height: 440px; }
 .thermo-tube { position: relative; width: 44px; height: 100%; border-radius: 22px; background: rgba(255, 255, 255, 0.08); border: 2px solid rgba(255, 255, 255, 0.25); overflow: hidden; }
 .thermo-zone { position: absolute; left: 0; right: 0; background: rgba(142, 230, 168, 0.35); border-top: 2px solid var(--good); border-bottom: 2px solid var(--good); z-index: 1; }
@@ -1430,7 +1434,7 @@ body:not(:root) .bench[data-step="pack"] .mix-temperature-preview {
 .pull-omen:empty { display:none; }
 
 /* 明るい会場でも、観客の一言の文字と輪郭が背景へ溶けない。 */
-.nico { background:#160f21b8;border-radius:6px;padding:2px 8px;-webkit-text-stroke:1px #190e21;paint-order:stroke fill; }
+.nico { -webkit-text-stroke: 1px #190e21; paint-order: stroke fill; }
 
 /* #2862 「?」の中の補足（詰め方の一覧など。工程が替わると外れる）。 */
 .bench-guide-extra ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }

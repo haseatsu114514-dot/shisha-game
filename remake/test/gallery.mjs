@@ -211,6 +211,7 @@ const adoptedStills = [
   ["cg_ch4_creek_dhow", 4, "other", "クリークの荷積み"],
   ["cg_ch5_party_toast", 5, "other", "世界一の乾杯"],
   ["cg_ch5_doctor_yunomi", 5, "other", "湯のみを包む博士"],
+  ["cg_ch5_noor_dawn", 5, "other", "五時間向こうの食卓"],
   ["cg_ch5_tsumugi_serves_hajime", 5, "tsumugi", "最初は、ゆっくりどうぞ"],
   ["cg_ch5_adam_two_bowls", 5, "other", "どの顔だった"],
   ["cg_ch5_regular_hose_lap", 5, "other", "今日は時間、あるから"],

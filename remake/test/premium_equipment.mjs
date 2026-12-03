@@ -26,10 +26,12 @@ const home = await import("../js/daily/home-shisha.js");
 const { EQUIP_WIDTH_FACTORS, EQUIP_THERMAL_SPECS, temperatureBands, temperatureFitness } = await import("../js/craft/temperature-model.js");
 const { usesFoil } = await import("../js/craft/holes_logic.js");
 const { coalWarmth, coalTypes } = await import("../js/craft/coals.js");
-const { computeShisha, finalize } = await import("../js/craft/score.js");
+const { computeShisha, finalize, giftBowlEffect } = await import("../js/craft/score.js");
+const { bowlAromaBonus } = await import("../js/craft/temperature-records.js");
+const { careStartTemp } = await import("../js/craft/pull.js");
 const { outcomeOf } = await import("../js/craft/result.js");
 const { evaluateMix } = await import("../js/craft/steps.js");
-const { pullResult } = await import("../js/craft/conditions.js");
+const { pullResult, heatDelta, temperatureAfterSteam, careCoolingRate } = await import("../js/craft/conditions.js");
 const { HEAT_GRADES } = await import("../js/craft/heat_logic.js");
 const { equipmentUse } = await import("../js/craft/flavor-guide.js");
 
@@ -73,12 +75,13 @@ assert(EQUIP_WIDTH_FACTORS.bowl.kumogama_phunnel < EQUIP_WIDTH_FACTORS.bowl.nigh
 assert(EQUIP_WIDTH_FACTORS.hms.lotos_plus < EQUIP_WIDTH_FACTORS.hms.tanukish_lid, "適温幅はタヌキッシュリッドに及ばない");
 assert.equal(usesFoil({ equip: { hms: "lotos_plus" } }), false, "ロートスプラスはアルミを張らない");
 assert.equal(usesFoil({ equip: { hms: "tanukish_lid" } }), true);
-// 炭: 高密度フラットは火力・反応・焦げはフラットと同じで、適温帯だけ ×1.04 → ×1.06。
+// 高密度フラットは立ち上げの火力・反応・焦げが同じ。適温が少し広く、以後の冷却が遅い。
 const flat = coalWarmth({ equip: { charcoal: "flat_charcoal" }, place: "triangle" });
 const dense = coalWarmth({ equip: { charcoal: "dense_flat_charcoal" }, place: "triangle" });
 const cube = coalWarmth({ equip: { charcoal: "cube_charcoal" }, place: "triangle" });
 assert.deepEqual(coalTypes({ equip: { charcoal: "dense_flat_charcoal" }, place: "triangle" }), Array(3).fill("dense_flat_charcoal"));
-assert.deepEqual({ ...dense, widthFactor: flat.widthFactor }, flat);
+assert.deepEqual({ ...dense, widthFactor: flat.widthFactor, coolFactor: flat.coolFactor }, flat);
+assert(Math.abs(dense.coolFactor - .8) < 1e-12);
 assert(Math.abs(dense.widthFactor - 1.06) < 1e-12 && Math.abs(flat.widthFactor - 1.04) < 1e-12);
 // 炭の火力・反応・焦げやすさ・煙量は配置分を合算する。
 assert.deepEqual([flat.power, flat.pullResponse, flat.burnRisk, flat.smokeBonus], [.9, .94, 0, 0]);
@@ -153,6 +156,49 @@ for (const name of ["rough", "unattended"]) {
 // ロートスプラスの仕上がり補正は表示どおり +2（ロートス2 → 4）。
 const stability = hms => computeShisha({ ...craft(scenarios.careful, { ...STARTER, hms }, LEMON12) }).heatStability;
 assert.equal(stability("lotos_plus") - stability("lotos_hagal"), 2, "熱安定の差は表示の +2");
+
+// 同じ12g・同じ天候・同じ上げ吸いを通す。配合はg比で連続して効き、メーカー名だけでは発動しない。
+const make = (bowl, mix = { white_gummy_bear: 12 }) => ({ mode: "tournament", equip: { ...STARTER, bowl }, mix, steamSeconds: 480 });
+const silicone = make("silicone_bowl"), standard = make("hagal_80beat");
+assert(temperatureAfterSteam(silicone) < temperatureAfterSteam(standard));
+assert(heatDelta(silicone, .15) < heatDelta(standard, .15) * .8);
+assert(Math.abs(heatDelta(silicone, -.15)) < Math.abs(heatDelta(standard, -.15)));
+const width = cs => temperatureBands(cs).ideal[1] - temperatureBands(cs).ideal[0];
+assert(width(silicone) > width(standard), "得意な低温の葉ではシリコンが80beatより広い");
+assert(width(make("silicone_bowl", { death_by_ice: 12 })) < width(make("hagal_80beat", { death_by_ice: 12 })));
+for (const grams of [0, 1, 3, 6, 12]) {
+  const cup = make("silicone_bowl", { red_gummy_bear: grams, death_by_ice: 12 - grams });
+  const bands = temperatureBands(cup);
+  assert(Math.abs(bands.delicateShare - grams / 12) < 1e-9);
+  assert.equal(bowlAromaBonus(cup), 0, "選ぶだけでは加点しない");
+  cup.pull = { temp: bands.optimal[0], score: 90, inZone: true };
+  assert(Math.abs(bowlAromaBonus(cup) - 4 * grams / 12) < 1e-8);
+  cup.pull.temp = bands.center;
+  assert.equal(bowlAromaBonus(cup), 0);
+  cup.pull = { temp: bands.ideal[0] - .001, score: 65, inZone: false };
+  assert.equal(bowlAromaBonus(cup), 0);
+}
+const cloud = make("kumogama_phunnel");
+cloud.pull = { temp: temperatureBands(cloud).center, score: 100, inZone: true };
+assert.equal(bowlAromaBonus(cloud), 0, "最初の調整が必要");
+cloud.careHistory = [{ ...cloud.pull }];
+assert.equal(bowlAromaBonus(cloud), 4);
+cloud.careHistory[0].inZone = false;
+assert.equal(bowlAromaBonus(cloud), 0);
+for (const bowl of DB.equipment.filter(e => e.id.startsWith("suyaki_"))) {
+  const cup = make(bowl.id);
+  assert.equal(width(cup), width(make("suyaki_hagal")), bowl.name);
+  assert(careStartTemp({ ...cup, careRound: 1, pull: { temp: .6 } }) > careStartTemp({ ...standard, careRound: 1, pull: { temp: .6 } }));
+}
+const careCoal = { ...standard, coalTypes: ["flat_charcoal", "flat_charcoal", "flat_charcoal"] };
+const oldBands = temperatureBands(careCoal);
+careCoal.coalTypes[0] = "dense_flat_charcoal";
+assert(temperatureBands(careCoal).equipWidth > oldBands.equipWidth && careCoolingRate(careCoal) < 1, "置いた炭を変えると予測と温度帯も変わる");
+const player = core.newGame();
+player.owned.push("suyaki_rei", "suyaki_samechan");
+assert.equal(giftBowlEffect(make("suyaki_rei", { cassis: 3 }))?.bonus, 1);
+assert.equal(giftBowlEffect(make("suyaki_rei", { cassis: 2, rose: 10 })), null);
+assert.equal(giftBowlEffect(make("suyaki_samechan", { cassis: 12 })), null);
 
 // 4. 家シーシャの台: 一番伸びる台を使い、経験値は台ごとの値。店や大会の点には効かない。
 let s = core.newGame();

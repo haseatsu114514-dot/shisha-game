@@ -76,6 +76,15 @@ def frame_for(pid, head_top, chin, face_x):
         frame["fade"] = FADE
     if left + width > RIGHT_EDGE:
         frame["right"] = round((RIGHT_EDGE - left) / width * 100, 1)
+    # 縦画面は幅39単位。はじめの元の配置（画像幅52・上1.5）から頭頂・顎・顔の中心を合わせる。
+    # 帽子や頭布が高い人は、上端から顎までを29単位に収める。
+    portrait_scale = min((500 - 20) * 52 / 1024 / (chin - head_top), 29 / (chin - bounds[1]))
+    portrait_top = max(1.5 + 20 * 52 / 1024 - head_top * portrait_scale, .6 - bounds[1] * portrait_scale)
+    frame["vertical"] = {
+        "width": round(size * portrait_scale, 2),
+        "left": round(22.75 - face_x * portrait_scale, 2),
+        "top": round(portrait_top, 2),
+    }
     return frame
 
 

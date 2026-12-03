@@ -50,7 +50,7 @@ async function fixture({ lover = false, reply = response, invitation = false, co
       assert.equal(base, 5); assert.equal(key, 'lime_chat'); assert.equal(silent, true);
       current.xp += xpAward; return xpAward;
     } },
-    'audio.js': { SE: { phoneReceive: noop, click: noop } }, 'engine.js': { hooks: {} }, 'text.js': { formatHtml: String },
+    'audio.js': { SE: { phoneReceive: noop, phoneSend: noop, click: noop } }, 'engine.js': { hooks: {} }, 'text.js': { formatHtml: String },
     'spots.js': { hasContact: noop, spotById: noop, isClosed: noop },
     'romance.js': { loverMessages: noop, isLover: id => current.lovers.includes(id), dateSchedule: noop },
     'bonds.js': { bondInvites: noop, friendMessages: noop },
@@ -108,7 +108,7 @@ test('two pending selections for the same message settle once before animation',
   assert.equal(f.item.replyState, 'replied'); assert.deepEqual(logs(f.item), expectedLog);
   await f.finish(); await Promise.all([a, b]);
   assert.equal(f.original.gains.length, 1);
-  assert.deepEqual(f.notes, ['♡ ほんの少し仲良くなった']);
+  assert.deepEqual(f.notes, ['♡ 好感度 +0.2125 pt']);
 });
 
 test('back/reentry during the sent bubble cannot offer another reply', async () => {
@@ -119,7 +119,7 @@ test('back/reentry during the sent bubble cannot offer another reply', async () 
   await f.finish(); await Promise.all([first, reopened]);
   assert.equal(f.original.gains.length, 1);
   assert.equal(f.bubbles.filter(b => b.animate).length, 1, 'old generation must not start the peer animation');
-  assert.deepEqual(f.notes, ['♡ ほんの少し仲良くなった']);
+  assert.deepEqual(f.notes, ['♡ 好感度 +0.2125 pt']);
 });
 
 test('a selected choice whose item was already completed is rejected', async () => {
@@ -231,7 +231,7 @@ test('maxed friend: selecting a rewarded reply grants one EXP award and no affin
 test('friend whose reply just reaches MAX earns only normal affinity', async () => {
   const f = await fixture({ affinity: 65 }); f.item.msg.friend = true;
   await finishReply(f); assert.equal(f.original.affinity, 66); assert.equal(f.original.xp, 0);
-  assert.deepEqual(f.notes, ['♡ ほんの少し仲良くなった']);
+  assert.deepEqual(f.notes, ['♡ 好感度 +0.2125 pt']);
 });
 
 test('resends and duplicate origins cannot award EXP', async () => {
@@ -498,6 +498,29 @@ test('reply layout is established before scrolling to the last message', async (
   assert.match(buttons[0].spec, /\.multiline/);
   assert.doesNotMatch(buttons[1].spec, /\.multiline/);
   ui.cancel(); await choice;
+});
+
+test('a reply affinity marker follows the sent bubble and becomes stale when leaving the thread', async () => {
+  const f = await fixture();
+  const ui = f.api.phoneShell({ time: '昼', title: 'test' });
+  const payload = { id: 'minto', level: 1, levelUp: true };
+  const view = { delta: .6375 };
+  let promotions = 0;
+  await ui.bubble('返信', true, 'minto', true, { payload, view, promote: () => promotions++ });
+  const [row, marker] = ui.chat.children;
+  assert.equal(row.spec, 'div.lime-row.me');
+  assert.equal(marker.spec, 'div.lime-affinity-reply');
+  assert.equal(marker.hidden, true);
+  const reward = f.api.limeReplyAffinity(marker);
+  assert.equal(reward.payload, payload);
+  assert.equal(reward.view, view);
+  assert.equal(reward.name, 'minto');
+  assert.equal(reward.live(), true);
+  assert.equal(promotions, 0, 'promotion waits for the mirrored reply');
+  ui.gen++;
+  assert.equal(reward.live(), false);
+  await ui.bubble('履歴の返信', true, 'minto', false);
+  assert.equal(ui.chat.children.filter(node => node.spec === 'div.lime-affinity-reply').length, 1);
 });
 
 test('attachment space is reserved before scrolling, including unread and history draws', async () => {

@@ -24,6 +24,7 @@ const ports={
  showHud:noop,initHud:noop,setPhoneBadge:noop,updateHud:noop,unreadCount:()=>0,syncSamechanKnowledge:noop,expireInvitations:noop,presentNow:async()=>{},
  spotById:id=>id==='tonari'?tonari:other,facilityGrowth:()=>({}),toast:text=>notices.push(text),
  paidAction:async fn=>{paid++;return {value:await fn(),spent:0};},addStamina:n=>{staminaCalls++;state.stamina+=n;},
+ playBgm:key=>assert.equal(key,"kansetsu_shomei_to_black_coffee"),
  chooseSpot:async opts=>{lastOptions=opts;choices++;if(choices===1)return 'tonari';assert.equal(opts.visitBlock(other),null);throw Error('next destination boundary');},
 };
 const stateModules=[];

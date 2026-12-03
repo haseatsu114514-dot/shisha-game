@@ -34,6 +34,12 @@ const GAMES = [
     if (signal.aborted) return;
     return runDjSet({ host, signal, set: set.id, muted: !!(config.mute || config.muted), volume: config.bgmVolume });
   } })),
+  // ろくろ（第3章東京の雲窯）も iframe なので、DJ と同じく stage の外に出して開く。焼いたハガルは記録しない（本編の状態に触れない）。
+  { id: "rokuro", label: "ろくろ（雲窯）", fixed: true, start: async (host, signal) => {
+    const { runRokuro } = await import("../minigames/rokuro.js");
+    if (signal.aborted) return;
+    return runRokuro({ host, signal, muted: !!(config.mute || config.muted), volume: config.seVolume });
+  } },
   { id: "ichidai", label: "一台勝負（カード）", start: async (host, signal) => {
     const { runIchidai } = await import("../minigames/ichidai.js");
     if (signal.aborted) return;

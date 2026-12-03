@@ -122,7 +122,7 @@ await suite("home-shisha", async check => {
       });
       await page.locator('[data-tab="items"]').click();
       assert.equal(await page.locator('[data-recipe]').count(), 0);
-      assert.match(await page.locator('.st-items').innerText(), /まだ白紙/);
+      assert.doesNotMatch(await page.locator('.st-items').innerText(), /レシピ帳|まだ白紙/);
       // 持ち物・発見数が増えても、詳細先頭と元のスクロール位置へ戻れる。
       const lastId = await page.evaluate(async () => {
         const { DB } = await import("./js/core/data.js");
@@ -199,7 +199,11 @@ await suite("home-shisha", async check => {
       assert.deepEqual(await snapshot(page), after, "Reload must preserve the half point and consumption");
       assert.equal(await page.evaluate(() => repeatOffer), null, "Same night cannot be smoked twice after LOAD");
 
-      await page.evaluate(() => { __remake.state.day++; });
+      assert.deepEqual(await page.evaluate(() => __remake.state.recipes), {}, "ミックスを作ってもレシピ帳は白紙");
+      await page.evaluate(() => {
+        __remake.state.day++;
+        __remake.state.recipes.ice_lemonade = { day: 1 }; // 旧セーブの記録からは再現できる
+      });
       await offer(page); await hit("home-shisha-recipe");
       await page.locator(t("home-recipe-ice_lemonade")).waitFor();
       assert.doesNotMatch(await page.locator(".home-shisha-dialog").innerText(), /配合/);

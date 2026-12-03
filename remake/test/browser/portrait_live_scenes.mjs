@@ -1,7 +1,7 @@
 // 縦試作の入口を経由せず、本編の操作・回転・終了コールバックを確かめる。
 import assert from "node:assert/strict";
 import { suite, baseURL } from "./support.mjs";
-import { stanceAt, flickFromHandle } from "./axe_flick_input.mjs";
+import { flickFromHandle } from "./axe_flick_input.mjs";
 
 const tall = { width: 390, height: 844 }, wide = { width: 844, height: 390 };
 const button = (page, id) => page.locator(`[data-test="${id}"]`);
@@ -85,39 +85,22 @@ await suite("portrait_live_scenes", async check => {
       openBench(cs, {});
       void runSteamDodge(cs);
     });
-    const attack = button(page, "dodge-slash"), swap = page.locator(".vtc-dodge-swap");
+    const attack = button(page, "dodge-slash");
     await attack.tap();
     assert.equal(await attack.getAttribute("data-uses"), "1");
-    await swap.tap();
     await button(page, "dodge-precision").tap();
     assert.equal(await button(page, "dodge-precision").getAttribute("aria-pressed"), "true");
-    await swap.tap();
     assert(await attack.isVisible());
   }, { ...options, viewport: { width: 320, height: 568 } });
 
-  await check("day-7-foil-choice-shows-complete-rig", async page => {
+  await check("day-7-match-opens-standard-water-step", async page => {
     await start(page, { chapter: 1, day: 7, slot: 2 });
     await page.evaluate(async () => {
       const { runFullPractice } = await import("./js/craft/practice.js");
       void runFullPractice({ kind: "midcheck", orderId: "naru_match" });
     });
-    await native(page, "equipment");
-    await button(page, "opt-true").waitFor();
-    const equipment = await page.locator(".bench:not(.done) .bench-left").evaluate(left => {
-      const frame = left.getBoundingClientRect();
-      const speech = left.querySelector(".bench-audience").getBoundingClientRect();
-      return ["bowl", "tray", "stem", "base"].map(part => {
-        const art = left.querySelector(`.worker-${part}`);
-        const { top, right, bottom, left: x, width, height } = art.getBoundingClientRect();
-        return { part, visible: width > 0 && height > 0 && getComputedStyle(art).visibility === "visible",
-          fits: x >= frame.left && right <= frame.right && top >= frame.top && bottom <= frame.bottom,
-          clear: x >= speech.right || right <= speech.left || top >= speech.bottom || bottom <= speech.top };
-      });
-    });
-    assert(equipment.every(part => part.visible && part.fits && part.clear), JSON.stringify(equipment));
-    await button(page, "opt-true").tap();
-    await button(page, "opt-true").waitFor({ state: "detached" });
-    assert.equal(await page.locator(".naru-match-foil").count(), 0);
+    await button(page, "vt-water-ok").waitFor();
+    assert.equal(await button(page, "opt-false").count(), 0);
   }, options);
 
   await check("vent-and-charcoal-commit-the-tapped-choices", async page => {
@@ -265,11 +248,31 @@ await suite("portrait_live_scenes", async check => {
       }));
     assert.equal(cameras.length, 3);
     for (const camera of cameras.slice(1)) assert.deepEqual(camera, cameras[0]);
-    await stanceAt(page, { touch: true });
+    const action = button(page, "axe-action");
+    const call = button(page, "axe-call-picker");
+    const board = await page.locator(".axe-board-pane").boundingBox();
+    const primary = await action.boundingBox();
+    const kill = await call.boundingBox();
+    assert(primary.height >= 44 && kill.height >= 44 && kill.y >= board.y + board.height, "the main controls are below the board with touch-size targets");
+    await call.tap();
+    assert(await call.getAttribute("data-target"));
+    await button(page, "axe-call-cancel").tap();
+    for (const aiming of ["horizontal", "vertical"]) {
+      await action.tap();
+      await phase(aiming);
+      assert(Math.abs((await action.boundingBox()).y - primary.y) < 2, "the aim button stays where the player started");
+    }
+    await action.tap();
     await phase("power");
-    await flickFromHandle(page, { touch: true });
+    const guide = await button(page, "axe-pull-handle").boundingBox();
+    const grip = await page.locator(".axe-swipe-grip").boundingBox();
+    const powerCall = await call.boundingBox();
+    assert(guide.width > page.viewportSize().width * .85, "the flick area reaches both thumbs");
+    assert(grip.y >= guide.y && grip.y + grip.height <= guide.y + guide.height, "the grip stays inside the guide");
+    assert(powerCall.y >= board.y + board.height && powerCall.y + powerCall.height <= guide.y, "the kill-shot button remains below the board and above the flick area");
+    await flickFromHandle(page, { touch: true, x: guide.x + guide.width / 4, y: guide.y + guide.height * .8 });
     await phase("result");
-  }, options);
+  }, { ...options, viewport: { width: 360, height: 640 } });
 
   await check("desert-help-rotate-and-return", async page => {
     await start(page);
@@ -328,6 +331,13 @@ await suite("portrait_live_scenes", async check => {
       void (await import("./js/minigames/tetsuko-time.js")).openTetsukoTime({ value: state, visitKey: "visit" });
     });
     await native(page, "tetsuko");
+    await page.setViewportSize({ width: 390, height: 664 });
+    await button(page, "tetsuko-help").tap();
+    const closeHelp = button(page, "tetsuko-panel-close").filter({ visible: true });
+    const help = await page.locator(".tt-help-groups").boundingBox();
+    const close = await closeHelp.boundingBox();
+    assert(help.y + help.height <= close.y + 1 && close.y + close.height <= 664, "the help text and close button have separate space");
+    await closeHelp.tap();
     await button(page, "tetsuko-book").tap();
     await rotate(page, "tetsuko");
     await button(page, "tetsuko-panel-close").tap();

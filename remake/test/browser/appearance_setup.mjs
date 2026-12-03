@@ -28,7 +28,7 @@ export function prepareAppearanceCatalog(root = repositoryRoot) {
   fs.writeFileSync(target, text, { flag: "wx" });
 }
 
-// Continue from the Lotos foil choice to water/mix when the starter HMD is equipped.
+// Wait for water/mix after equipment setup.
 // A loading gate that showed its comic (#1153) waits for a tap after preparation; tap through it.
 export async function waitForSetupContinuation(page, { touch = false } = {}) {
   const next = page.locator('.bench [data-test="water-confirm"], .bench [data-test="mix-ok"]').first();
@@ -37,10 +37,6 @@ export async function waitForSetupContinuation(page, { touch = false } = {}) {
     if (Date.now() > deadline) break;
     const ready = page.locator(".loading-gate.is-ready");
     if (await ready.count()) await ready.first().dispatchEvent("pointerdown").catch(() => {});
-    const noFoil = page.locator('.bench [data-test="opt-false"]');
-    if (await noFoil.isVisible()) {
-      if (touch) await noFoil.tap(); else await noFoil.click();
-    }
     await page.waitForTimeout(100);
   }
   await next.waitFor({ state: "visible" });

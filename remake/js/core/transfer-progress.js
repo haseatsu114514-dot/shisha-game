@@ -2,9 +2,11 @@
 import { parseCastSave } from "./legacy-cast-save.js";
 import { GALLERY_PROGRESS_KEY, normalizeGalleryProgress, purikuraId } from "./gallery-progress.js";
 import { CYCLE_META_KEY, CYCLE_META_VERSION, normalizeCycleMeta } from "./cycle-meta.js";
+import { AWARDS_KEY, AWARDS_VERSION, normalizeAwards, mergeAwards } from "./awards.js";
 
 const CG_KEY = "suien_remake_gallery";
-export const TRANSFER_PROGRESS_KEYS = [CG_KEY, GALLERY_PROGRESS_KEY, CYCLE_META_KEY];
+// アワード（#4619）の記録も枠の外の記録として引っ越す。IDの和集合で合わせる。
+export const TRANSFER_PROGRESS_KEYS = [CG_KEY, GALLERY_PROGRESS_KEY, CYCLE_META_KEY, AWARDS_KEY];
 const object = v => v !== null && typeof v === "object" && !Array.isArray(v);
 const union = (a, b) => [...new Set([...a, ...b])];
 
@@ -17,6 +19,10 @@ function normalize(key, value) {
   if (key === CYCLE_META_KEY) {
     if (value.version !== CYCLE_META_VERSION) throw Error("unsupported cycle record");
     return normalizeCycleMeta(value);
+  }
+  if (key === AWARDS_KEY) {
+    if (value.version !== AWARDS_VERSION) throw Error("unsupported award record");
+    return normalizeAwards(value);
   }
   return normalizeGalleryProgress(value);
 }
@@ -82,7 +88,8 @@ export function mergedTransferProgress(progress) {
     const raw = localStorage.getItem(key);
     const old = raw === null ? null : normalize(key, parseCastSave(raw));
     const value = old === null ? incoming : key === CG_KEY ? union(old, incoming)
-      : key === GALLERY_PROGRESS_KEY ? mergeGallery(old, incoming) : mergeCycle(old, incoming);
+      : key === GALLERY_PROGRESS_KEY ? mergeGallery(old, incoming)
+      : key === AWARDS_KEY ? mergeAwards(old, incoming) : mergeCycle(old, incoming);
     return { key, raw: JSON.stringify(value) };
   });
 }

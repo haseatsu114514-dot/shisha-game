@@ -1,3 +1,4 @@
+import { VOTE_SETTING_OPTIONS } from "../core/vote-style.js";
 // タイトル画面。
 import { parseCastSave } from "../core/legacy-cast-save.js";
 import { el } from "../core/util.js";
@@ -16,7 +17,7 @@ import { extraUnlocked } from "../core/extra-games.js";
 import { loadWithRecovery, saveHeadline } from "./saves.js";
 import { pickTitleArt, prepareTitleArt } from "./title-art.js";
 import { createUiThemeSelect } from "../core/ui-theme.js";
-import { CRAFT_VERSIONS, normalizeCraftVersion } from "../core/craft-version.js";
+import { normalizeCraftVersion } from "../core/craft-version.js";
 import { refreshSideArea } from "../core/side-area.js";
 import { comicLoadingRequired, setLoadingComicsMode } from "../core/loading.js";
 import { fullscreenButton, saveTransferRow } from "./save-transfer.js";
@@ -526,7 +527,7 @@ export async function openConfig(opts = {}) {
     segRow("ロード画面の漫画", "cfg-loading-comics", [["always", "いつも"], ["wait", "待つ時だけ"]],
       comicLoadingRequired() ? "always" : "wait", setLoadingComicsMode);
   // #3795: 通常制作は桜井版。第1章大会の既存の切替だけ残し、次の試合から効かせる。
-  const craftVersion = segRow("第1章大会の版", "cfg-craft-version", CRAFT_VERSIONS.map(({ id, label }) => [id, label]),
+  const craftVersion = segRow("第1章大会の審査方式", "cfg-craft-version", VOTE_SETTING_OPTIONS,
     normalizeCraftVersion(config.craftVersion), (v) => setConfig("craftVersion", v));
   const portraits = segRow("会話の立ち絵", "cfg-portrait-style", [["classic", "旧"], ["new", "新"]],
     config.portraitStyle === "classic" ? "classic" : "new", (v) => setConfig("portraitStyle", v));
@@ -552,11 +553,16 @@ export async function openConfig(opts = {}) {
   const shortSeen = el("input", {
     type: "checkbox",
     dataset: { test: "cfg-short-seen" },
-    onchange: (e) => { config.shortSeen = e.target.checked; persist(); opts.onChange?.("shortSeen", config.shortSeen); },
+    onchange: (e) => {
+      config.shortSeen = e.target.checked;
+      config.fastDaily = e.target.checked;
+      persist();
+      opts.onChange?.("shortSeen", config.shortSeen);
+      opts.onChange?.("fastDaily", config.fastDaily);
+    },
   });
-  shortSeen.checked = config.shortSeen;
-  const fastDaily = segRow("日常演出（スロット・朝・既読の帰宅）", "cfg-fast-daily", [["normal", "ふつう"], ["fast", "短く"]],
-    config.fastDaily ? "fast" : "normal", value => setConfig("fastDaily", value === "fast"));
+  // 既存端末の片方だけオンの値は開いただけでは変えず、操作時に両方へ反映する。
+  shortSeen.checked = !!(config.shortSeen || config.fastDaily);
   const effectColors = el("input", {
     type: "checkbox", dataset: { test: "cfg-stat-effect-colors" },
     onchange: (e) => { config.statEffectColors = e.target.checked; persist(); opts.onChange?.("statEffectColors", config.statEffectColors); },
@@ -574,27 +580,31 @@ export async function openConfig(opts = {}) {
     },
   });
   const fullscreen = fullscreenButton();
+  const heading = (text) => el("h4.cfg-heading", { text });
   return modal({
     title: "設定",
     body: el("div.cfg", [
+      heading("セーブ"),
       saveTransferRow(),
-      row("UIデザイン", createUiThemeSelect(config.uiTheme, value => { config.uiTheme = value; persist(); opts.onChange?.("uiTheme", value); })),
+      heading("音"),
       row("ミュート（すべての音を消す）", mute),
       row("BGM 音量", range("bgmVolume", 0, 1, 0.05, "cfg-bgm-volume")),
       row("効果音 音量", range("seVolume", 0, 1, 0.05, "cfg-se-volume")),
+      row("文字送りの声", blip),
+      heading("文字と演出"),
       speed,
       autoSpeed,
       skipMode,
       loadingComics,
-      portraits,
       introArt,
       introTransition,
+      row("揺れ・閃光を減らす", reduceShake),
+      row("演出を短く", shortSeen),
+      heading("画面"),
+      row("UIデザイン", createUiThemeSelect(config.uiTheme, value => { config.uiTheme = value; persist(); opts.onChange?.("uiTheme", value); })),
+      portraits,
       sideArea,
       craftVersion,
-      row("揺れ・閃光を減らす", reduceShake),
-      row("文字送りの声", blip),
-      row("見た演出を短く", shortSeen),
-      fastDaily,
       row("能力の効き目を色で表示", effectColors),
       ...(fullscreen ? [el("div.cfg-row", [el("span", { text: "全画面" }), fullscreen])] : []),
     ]),

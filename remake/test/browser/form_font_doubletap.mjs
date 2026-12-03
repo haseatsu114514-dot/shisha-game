@@ -13,7 +13,7 @@ const missing = new Set();
 const server = http.createServer(async (req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
   const file = resolve(root, `.${pathname}`);
-  const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
+  const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json" };
   if (!file.startsWith(root + sep) || !types[extname(file)]) { res.writeHead(404).end(); return; }
   try {
     const body = await readFile(file);
@@ -34,7 +34,7 @@ try {
     const context = await browser.newContext({ viewport: size, isMobile: true, hasTouch: true });
     await context.route("**/*", route => {
       const url = new URL(route.request().url());
-      return url.origin === origin && /\.(html|js|css|json)$/.test(url.pathname) ? route.continue() : route.abort();
+      return url.origin === origin && /\.(html|m?js|css|json)$/.test(url.pathname) ? route.continue() : route.abort();
     });
     const page = await context.newPage();
     page.setDefaultTimeout(15000);

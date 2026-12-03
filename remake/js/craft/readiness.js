@@ -2,6 +2,7 @@
 import { makingUrl, portraitInfo, bgUrl, faceIconUrl } from "../core/data.js";
 import { timeOfDay } from "../core/state.js";
 import { imageReady } from "../core/ui.js";
+import { imgFileUrl } from "../core/img-file.js";
 import { coalCount, coalTypes } from "./coals.js";
 import { coalSpriteFiles } from "./heat_view.js";
 import { bowlArtFiles } from "./art.js";
@@ -19,9 +20,32 @@ const STEPS = {
   heat: ["heat_stove.png", "heat_carrier.png"],
   place: ["coal_just.png", "coal_flat_just.png"],
   timer: ["kitchen_timer.png", "hajime_steam_wait.png"],
-  steam: ["hajime_steam_wait.png", "ui_refresh_button.png", "ui_temperature_frame.png"],
+  steam: ["hajime_steam_wait.png", "ui_refresh_button.png", "steam_mind_world.png",
+    "steam_stick_simple_base.png", "steam_refresh_simple.png", "steam_precision_simple.png"],
   pull: ["ui_mockup_inhale_button.png", "ui_mockup_flavor_leaf.png", "ui_temperature_frame.png", "hajime_craft_pull.png"],
 };
+
+// 縦画面は本編の操作を写すが、小道具は縦専用の絵に差し替える。
+const VERTICAL_PROPS = {
+  water: ["ui-sink-faucet", "ui-bottle-open"],
+  pack: ["ui-bowl-airy", "ui-bowl-normal", "ui-bowl-firm"],
+  heat: ["ui-stove-zoom"],
+  timer: ["ui-ktimer-tall"],
+};
+const VERTICAL_PREVIEW_ART = {
+  mix: ["ui-scale", "ui-bowl-empty", "ui-bowl-partial-brown", "ui-bowl-partial", "ui-bowl-normal-brown", "ui-bowl-normal"],
+  pull: ["craft-pull-hajime", "craft-pull-hajime-exhale"],
+};
+function verticalCraftAssetUrls(step) {
+  const doc = globalThis.document;
+  if (doc?.documentElement.dataset.vt !== "on") return [];
+  return [
+    ...(VERTICAL_PROPS[step] || []).map(file => imgFileUrl(`ui/vertical-craft/${file}.webp`)),
+    ...(VERTICAL_PREVIEW_ART[step] || []).map(file => new URL(`previews/portrait-stage/img/${file}.webp`, doc.baseURI).href),
+    ...(step === "heat" ? [imgFileUrl("sprites/characters/hajime/chr_hajime_normal.webp")] : []),
+  ];
+}
+
 export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null, count = null } = {}) {
   const care = ["care", "care1", "care2"].includes(step);
   const kind = care ? "pull" : step;
@@ -38,6 +62,7 @@ export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null,
   return [...new Set([
     ...files.map(makingUrl),
     ...craftStepSkinUrls(care ? "care" : step),
+    ...verticalCraftAssetUrls(step),
     bgUrl(cs ? benchBgRef(cs) : mode === "tournament" ? "bg_tournament_stage" : "bg_tonari_inside", cs ? timeOfDay() : undefined),
     portraitInfo("hajime", mode === "tutorial" && ["setup", "mix"].includes(kind) ? "normal" : "serious", "classic")?.src, // 作業窓の固定配置と同じ版
     ...people.map(faceIconUrl),

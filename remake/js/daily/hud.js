@@ -9,6 +9,7 @@ import { HOME_CITY_EN, currentCity } from "../core/city-locations.js";
 import { el, yen, sleep } from "../core/util.js";
 import { layers, gainCard } from "../core/ui.js";
 import { on } from "../core/bus.js";
+import { mountMotion } from "../core/motion-frame.js";
 import { SE } from "../core/audio.js";
 import { state } from "../core/state.js";
 import { staminaRatio, currentCondition, maxStamina } from "../core/stats.js";
@@ -309,23 +310,35 @@ export function setPhoneBadge(unread) {
 }
 
 /** 朝の家の画面で、就寝前の残量から回復後までゲージを伸ばす。 */
+/** 朝の回復の一言。数字は出さず、眠った結果だけを言う（体力の量はゲージの伸びと色で見せる）。 */
+function sleepRecoveryNote(after, maximum) {
+  if (state.restDay?.illnessHealth) return "眠って、体力が少し戻った";
+  return after >= maximum ? "ぐっすり眠って、体力が全快した" : "ぐっすり眠って、体力が回復した";
+}
+
 export async function presentSleepRecovery({ before, after }) {
   if (after <= before) return;
   pendingRecovery = null;
   const maximum = maxStamina();
+  const note = sleepRecoveryNote(after, maximum);
   const fill = el("b", { style: `width:${Math.min(100, before / maximum * 100)}%` });
+  // 月の印と一言で「眠って回復した」こと、左の「体力」でHUDの同じゲージだと分かるようにする。
   const panel = el("div.sleep-recovery", { dataset: { test: "sleep-recovery", health: conditionForRatio(after / maxStamina({ forCondition: true })).health }, role: "status" }, [
-    el("p", { text: "ぐっすり眠って、体力が回復した" }),
-    el("div.sleep-gauge", { role: "img", "aria-label": "睡眠で体力が回復している" }, [fill]),
+    el("p.sleep-note", [el("i.sleep-moon", { "aria-hidden": "true" }), el("span", { text: note })]),
+    el("div.sleep-meter", [
+      el("span.sleep-label", { text: "体力", "aria-hidden": "true" }),
+      el("div.sleep-gauge", { role: "img", "aria-label": "睡眠で体力が回復している" }, [fill]),
+    ]),
   ]);
-  layers.fx.append(panel);
+  const mounted = mountMotion(panel, { portrait: true, host: layers.fx });
   await sleep(30);
   panel.classList.add("show");
-  await sleep(180);
+  await sleep(160);
   fill.style.width = `${Math.min(100, after / maximum * 100)}%`;
   panel.querySelector(".sleep-gauge").setAttribute("aria-label", "睡眠で体力が回復した");
-  await sleep(1250);
+  // 伸び切ったあと、一言を読み終えるまで残す。
+  await sleep(1150);
   panel.classList.remove("show");
-  await sleep(220);
-  panel.remove();
+  await sleep(180);
+  mounted.remove();
 }

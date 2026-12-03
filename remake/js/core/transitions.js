@@ -412,7 +412,9 @@ export function bgSnapshot() {
   copy.classList.add("tr-dawn-pic");
   copy.style.transition = "none";
   copy.style.opacity = "1";
-  const filter = typeof getComputedStyle === "function" ? getComputedStyle(top).filter : "";
+  const style = typeof getComputedStyle === "function" ? getComputedStyle(top) : null;
+  if (style) copy.style.backgroundPosition = style.backgroundPosition;
+  const filter = style?.filter;
   if (filter && filter !== "none") copy.style.filter = filter; // 天気・夜の色づけ（#bg の下でだけ効く指定）を写す
   return copy;
 }
@@ -429,10 +431,26 @@ export async function nightToMorning(host, mid) {
   const unhold = holdCover();
   const node = el("div.tr-dawn", { "aria-hidden": "true", dataset: { transition: "dawn" } });
   // 縦画面を縦持ちで使っている間は、縦の舞台（core/motion-frame.js・VPO18）で画面いっぱいに見せる。
-  // 部屋の絵は窓（光の出どころ）が横の同じ割合の所に来るよう寄せて敷き、日付の題字は画面の下の方に大きく出す（css/base.css の .mo-portrait.tr-dawn）
+  // 部屋の絵は自宅の上窓に合わせ、日付の題字は画面の下の方に大きく出す（css/base.css の .mo-portrait.tr-dawn）
   const mounted = mountMotion(node, { portrait: true, host });
   const tall = mounted.frame.portrait;
-  const fitPic = (pic) => { if (tall && pic && isHome(pic)) pic.style.backgroundPosition = "61% 50%"; return pic; };
+  const room = tall && document.querySelector(".vt-shell .vt-pic")?.getBoundingClientRect();
+  const stageBox = tall && node.getBoundingClientRect();
+  const scale = tall && stageBox.width / mounted.frame.W;
+  const fitPic = (pic) => {
+    if (tall && pic && isHome(pic)) {
+      // 自宅を表示する縦画面の上窓と同じ範囲で切り抜く。所有台を描くSVGも同じ大きさになる。
+      if (room?.width && room.height && scale > 0) {
+        pic.style.inset = "auto";
+        pic.style.left = `${(room.left - stageBox.left) / scale}px`;
+        pic.style.top = `${(room.top - stageBox.top) / scale}px`;
+        pic.style.width = `${room.width / scale}px`;
+        pic.style.height = `${room.height / scale}px`;
+      }
+      pic.style.backgroundPosition = "50% 40%";
+    }
+    return pic;
+  };
   try {
     // 1. 眠る前の絵（写し）の上で灯りが落ちる。写しは元の絵と同じなので、上に出ていた画面だけが消えていく
     const night = fitPic(bgSnapshot()) || el("div.tr-dawn-pic.blank");

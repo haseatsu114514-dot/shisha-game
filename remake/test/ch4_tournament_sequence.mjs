@@ -144,7 +144,7 @@ assert.equal(success.value.flags._ch4.match.step, 11);
 assert.deepEqual(success.trace.filter(item => ["setup", "water", "mix", "pack", "holes", "place", "heat", "steam-time", "steam", "pull", "care1", "care2"].includes(item)),
   ["setup", "water", "mix", "pack", "holes", "place", "heat", "steam-time", "steam", "pull", "care1", "care2"]);
 assert(success.trace.indexOf("pull") < success.trace.indexOf("ch4_customer_1"));
-// #2031: 投票が動いた3回（提供・調整1・調整2の前）だけ途中順位を見せ、最後の票は結果画面に任せる。
+// #2031: 提供後に準備票と提供票、調整1回目の後に調整票を見せ、最後の票は結果画面に任せる。
 assert.deepEqual(success.trace.filter(item => String(item).startsWith("standings:")), ["standings:1", "standings:2", "standings:3"]);
 assert(success.trace.indexOf("standings:1") < success.trace.indexOf("ch4_customer_1"));
 assert(success.trace.indexOf("ch4_customer_1") < success.trace.indexOf("care1"));
@@ -157,7 +157,7 @@ for (const failure of ["pull", "care1", "care2"]) {
   const failed = await run({ failure });
   assert.equal(failed.error, undefined);
   assert.equal(failed.result.win, false);
-  if (failure === "pull") assert(!failed.trace.includes("care1"));
+  if (failure === "pull") assert(!failed.trace.some(item => item === "care1" || String(item).startsWith("standings:")));
   if (failure === "care1") assert(!failed.trace.includes("care2"));
 }
 const abandoned = await run({ abandon: true });
@@ -191,8 +191,8 @@ assert.equal(resumed.value.flags._ch4.match.voted, 4);
   // #3060: 開始前の掛け合いは制作の最初の工程・opening の前。
   assert(story(t, "prestart") < story(t, "opening"));
   // #3060: 提供開始の掛け合いは吸い出しの前、結果発表前の掛け合いは二度目の調整の後・結果の前。
-  assert(at(t, "standings:1") < story(t, "serve") && story(t, "serve") < at(t, "pull"));
-  assert(at(t, "standings:1") < story(t, "interlude_pull") && story(t, "interlude_pull") < story(t, "serve"));
+  assert(story(t, "serve") < at(t, "pull") && at(t, "pull") < at(t, "standings:1"));
+  assert(story(t, "interlude_pull") < story(t, "serve"));
   assert(story(t, "preresult") > at(t, "care2") && story(t, "preresult") < at(t, "retire"));
   assert(story(t, "opening") < at(t, "setup"));
   assert(at(t, "pack") < story(t, "packed") && story(t, "packed") < at(t, "holes"));

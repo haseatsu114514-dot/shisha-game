@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { findRecipes, recipeFindAt, recipeFindScenes, settleRecipeFind, hintFlag, returnFlag, hintSceneId, returnSceneId }
   from "../js/daily/recipe-finds-model.js";
+import { markNotedMixTried } from "../js/daily/cafe-ideas.js";
 import { classifyFlag, flagVerdict, buildCarryPackage } from "../js/core/carry.js";
 
 const root = new URL("../../", import.meta.url);
@@ -112,8 +113,8 @@ const hearts = levels => id => levels[id] || 0;
   assert.equal(s.flags[hintFlag(steve)], true);
   assert.equal(s.flags._note_recipe_hint_lime_second_puff, true);
   assert.equal(recipeFindAt(s, "ch3_tokyo_steve", recipes, hearts({ steve: 5 })), null);
-  // 作ってレシピ帳に載る（craft/steps.js・家シーシャが state.recipes に書く）→ 次の来店で返す
-  s.recipes.lime_second_puff = { day: 9 };
+  markNotedMixTried(s, steve);
+  assert.deepEqual(s.recipes, {}, "相手に報告できてもレシピ帳に増えない");
   const back = recipeFindAt(s, "ch3_tokyo_steve", recipes, hearts({ steve: 2 }));
   assert.deepEqual([back.kind, back.sceneId], ["return", "recipe_find_lime_second_puff_return"]);
   settleRecipeFind(s, back);

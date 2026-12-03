@@ -13,7 +13,6 @@ import { basicsExperienced } from "./practice-history.js";
 
 export async function runSteamTimer(cs) {
   const panel = stepPanel("steam", "蒸らし", "分・秒ボタンか下の時間で蒸らし時間を設定し、スタートで開始する", { brief: "", lessonStep: "timer" });
-  if (!await explainStepOnce(cs, "timer", "steam")) return;
   // スマホで画面から外した補足の2文は「?」で読む（PHN）
   panel.closest?.(".bench")?.querySelector?.(".bench-guide-tip > p")?.after?.(el("div.bench-guide-extra.bench-guide-phone", [
     el("p", { text: "雑念回避は、選んだ蒸らし時間をその長さに縮めて遊びます。蒸らし後の温度は、気温や炭の状態で目安から前後します。" }),
@@ -56,7 +55,7 @@ export async function runSteamTimer(cs) {
     start.disabled = seconds < minimumSeconds;
     panel.querySelectorAll("[data-test='timer-minute-up'], [data-test='timer-second-up']").forEach((b) => { b.disabled = seconds >= MAX_STEAM_SECONDS; });
   };
-  return new Promise((resolve) => {
+  const started = new Promise((resolve) => {
     const addMinute = () => { SE.click(); seconds = normalizeSteamSeconds(seconds + 60); render(); };
     const addSecond = () => { SE.click(); seconds = normalizeSteamSeconds(seconds + 10); render(); };
     const button = (label, test, column, action) => el("button.timer-button", {
@@ -87,6 +86,8 @@ export async function runSteamTimer(cs) {
       forecast.root, thermometer.root,
     ]));
     render();
-    if (autoSkill()) { seconds = 300; render(); setTimeout(() => start.click(), 40); }
   });
+  if (!await explainStepOnce(cs, "timer", "steam")) return;
+  if (autoSkill()) { seconds = 300; render(); setTimeout(() => start.click(), 40); }
+  return started;
 }

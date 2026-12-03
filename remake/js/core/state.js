@@ -8,6 +8,7 @@ import { MAX_MONEY, TOURNAMENT_DAY, KUJI_TICKET_MAX } from "./rules.js";
 import { MASTERY_THRESHOLDS, RENAMED_MASTERY_KEYS, learnFlavorStory } from "./flavor-mastery.js";
 import { emit } from "./bus.js";
 import { recordGalleryProgress } from "./gallery-progress.js";
+import { scanAwards } from "./awards.js";
 import { LEGACY_STARTER_HIDANE, STARTER_FLAG } from "./growth-starter.js";
 import { captureChapterStart, captureUnrecordedChapterStart, isChapterStart } from "./chapter-save.js";
 
@@ -609,6 +610,9 @@ export function holdActionSave(owner) {
   };
 }
 
+/** アワードの記録を初めて作る時に、すでに満たした条件を補う元（オートと手動の枠）。 */
+const awardSeeds = () => SAVE_SLOTS.map(slot => readSlot(slot.key));
+
 function writeSave(target = state, { manualLoad = false, expectedRaw = autoBaseRaw } = {}) {
   // 一時保留は容量エラーではない。最後の安全なAUTOを保ち、呼出側の行動末で通常保存する。
   if (target && actionSaveHolds.has(target)) return { raw: null, saved: false };
@@ -618,11 +622,13 @@ function writeSave(target = state, { manualLoad = false, expectedRaw = autoBaseR
     const oldRaw = localStorage.getItem(SAVE_KEY);
     if (oldRaw && oldRaw !== lastComplementedAutosaveRaw) {
       const oldSave = parseCastSave(oldRaw);
-      if (oldSave && typeof oldSave === "object") recordGalleryProgress(oldSave);
+      if (oldSave && typeof oldSave === "object") { recordGalleryProgress(oldSave); scanAwards(oldSave, { seeds: awardSeeds }); }
       lastComplementedAutosaveRaw = oldRaw;
     }
   } catch { /* 旧記録の補完失敗で現在の保存を妨げない */ }
   recordGalleryProgress(target);
+  // アワード（#4619）。いま遊んでいる state だけ獲得を知らせる。判定の失敗で保存を止めない。
+  try { scanAwards(target, { notify: target === state, seeds: awardSeeds }); } catch { /* 記録できなくても遊べる */ }
   if (target === state) tickPlayTime();
   target.savedAt = Date.now();
   let raw = null;
@@ -791,6 +797,7 @@ export function consumeResumeOnBoot() {
 
 export function wipeSave() {
   recordGalleryProgress(peekSave());
+  try { scanAwards(peekSave(), { seeds: awardSeeds }); } catch { /* 記録できなくても消せる */ }
   try { localStorage.removeItem(SAVE_KEY); } catch { /* noop */ }
 }
 
@@ -877,6 +884,9 @@ export const emptyTokyoVisits = () => ({ version: 1, plans: [], offers: {}, clos
 function restoreTokyoVisits(raw) {
   if (!raw || raw.version !== 1 || !Array.isArray(raw.plans)) return emptyTokyoVisits();
   const restored = emptyTokyoVisits();
+  if (typeof raw.wish?.characterId === "string" && /^d(?:[1-9]|1[0-3])-(?:noon|night)$/.test(raw.wish.dateId)) {
+    restored.wish = { characterId: raw.wish.characterId, dateId: raw.wish.dateId };
+  }
   const seenIds = new Set();
   restored.closedSlots = [...new Set((Array.isArray(raw.closedSlots) ? raw.closedSlots : [])
     .filter(id => /^d\d+-(noon|night)$/.test(id)))];

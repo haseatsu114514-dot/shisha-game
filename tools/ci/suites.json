@@ -10,6 +10,12 @@
   ],
   "suites": [
     {
+      "id": "awards-4619",
+      "title": "PS風アワード（トロフィー）: 一覧と絵・保存した state からの判定・初回の静かな補完・獲得の知らせは一度だけ・プラチナ・引っ越しの統合・試遊ページで記録しない",
+      "kind": "quick",
+      "run": ["node remake/test/awards.mjs"]
+    },
+    {
       "id": "pull-gauge-4560",
       "title": "吸い出しゲージの虹中心確定と両端へ単調に強まる火力",
       "kind": "quick",
@@ -527,6 +533,12 @@
       "run": ["node remake/test/ch5_shop_stamps.mjs"]
     },
     {
+      "id": "ch5-noor-calls-4640",
+      "title": "Chapter 5 video calls from Noor (lover in Dubai) when resting at home: lover/home/shuraba gate, day=Dubai morning and night=Dubai sunset, once each, day gap, record only after reading, script checks (#4640)",
+      "kind": "quick",
+      "run": ["node remake/test/ch5_noor_calls.mjs"]
+    },
+    {
       "id": "growth-levelup-browser-1",
       "title": "Growth HUD gauge, EXP chip, night level-up and hidane badge (?growth=1), part 1/2",
       "kind": "browser",
@@ -778,8 +790,17 @@
       "kind": "browser",
       "weight": 0.4,
       "timeout": 3,
-      "paths": ["remake/previews/rokuro/**", "remake/test/rokuro_model.mjs", "remake/test/browser/rokuro_preview.mjs", "remake/img/ui/making/bowl_empty_rokuro_*", "remake/img/backgrounds/bg_kumogama_studio_*"],
+      "paths": ["remake/previews/rokuro/**", "remake/js/core/rokuro.js", "remake/test/rokuro_model.mjs", "remake/test/browser/rokuro_preview.mjs", "remake/img/ui/making/bowl_empty_rokuro_*", "remake/img/backgrounds/bg_kumogama_studio_*"],
       "run": ["node remake/test/browser/rokuro_preview.mjs"]
+    },
+    {
+      "id": "rokuro-workshop",
+      "title": "Tokyo pottery workshop, kiln pickup after saving, and the equipped thermo-glaze bowl",
+      "kind": "browser",
+      "weight": 1,
+      "timeout": 5,
+      "paths": ["remake/test/browser/rokuro_workshop.mjs", "remake/js/core/rokuro.js", "remake/js/minigames/rokuro.js", "remake/js/daily/rokuro-workshop.js", "remake/previews/rokuro/**", "data/dialogue/ch3_kumogama.json", "data/equipment.json", "remake/js/chapters/ch3-tokyo-daily.js", "remake/js/chapters/ch5-tokyo.js", "remake/js/craft/temperature-model.js", "remake/js/craft/conditions.js", "remake/js/craft/thermometer.js"],
+      "run": ["node remake/test/browser/rokuro_workshop.mjs"]
     },
     {
       "id": "hobby-gear-vol07",
@@ -1061,6 +1082,13 @@
       "run": ["node --experimental-vm-modules remake/test/ngplus_title.mjs"]
     },
     {
+      "id": "title-debug-entry",
+      "title": "Vertical title version label relays taps to the debug five-tap toggle (#4696)",
+      "kind": "quick",
+      "run": ["node remake/test/title_debug_entry.mjs"],
+      "paths": ["remake/js/looks/vertical/title.js", "remake/js/scenes/title.js", "remake/test/title_debug_entry.mjs"]
+    },
+    {
       "id": "ngplus-cycle-meta",
       "title": "NG+ cycle meta layer (U2): true-end record, idempotent re-notify, cycle-start notice (#1228)",
       "kind": "quick",
@@ -1077,6 +1105,12 @@
       "title": "Deferred module loading notice: delay, failure cleanup, retry, single-flight",
       "kind": "quick",
       "run": ["node remake/test/module_loading.mjs"]
+    },
+    {
+      "id": "stale-module-recovery",
+      "title": "Stale build chunk failure after boot: detect dynamic import failure, offer reload to resume from autosave (#3463)",
+      "kind": "quick",
+      "run": ["node remake/test/stale_module_recovery.mjs"]
     },
     {
       "id": "warmup-defer",
@@ -1381,7 +1415,8 @@
       "kind": "quick",
       "run": [
         "node --experimental-vm-modules remake/test/affinity_stages.mjs",
-        "node --experimental-vm-modules --test remake/test/lime_affinity_scale.mjs remake/test/lime_reply_once.mjs"
+        "node --experimental-vm-modules --test remake/test/lime_affinity_scale.mjs remake/test/lime_reply_once.mjs",
+        "node --experimental-vm-modules remake/test/affinity_notice_b.mjs"
       ]
     },
     {
@@ -2472,6 +2507,24 @@
       ],
       "run": [
         "node remake/test/browser/ch5_shop_stamps.mjs"
+      ]
+    },
+    {
+      "id": "ch5-noor-calls-browser",
+      "title": "Chapter 5 home rest on the real map: Noor's video call replaces the rest scene for a lover, not on the same night, not for a friend, not recorded when another save takes over (#4640)",
+      "kind": "browser",
+      "weight": 1.2,
+      "timeout": 5,
+      "paths": [
+        "remake/js/chapters/ch5-noor-calls.js",
+        "remake/js/chapters/ch5-daily.js",
+        "remake/js/daily/calendar.js",
+        "remake/js/daily/spots.js",
+        "data/dialogue/ch5_noor_calls.json",
+        "remake/test/browser/ch5_noor_calls.mjs"
+      ],
+      "run": [
+        "node remake/test/browser/ch5_noor_calls.mjs"
       ]
     },
     {
@@ -3711,6 +3764,7 @@
       "timeout": 20,
       "paths": [
         "remake/index.html",
+        "remake/js/core/rokuro.js",
         "remake/css/**",
         "remake/data/manifest.json",
         "assets/ui/**",

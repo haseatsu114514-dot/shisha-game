@@ -3,14 +3,13 @@
 // ・出来栄えは観客の反応とパッキーの実況で伝える
 // ・MC の前振りは固定の人物欄へ。流れるコメントは工程の結果確認中だけ出す
 // 文面は remake/data/broadcast.json。
-import { el, pick } from "../core/util.js";
+import { el, pick, rand } from "../core/util.js";
 import { DB } from "../core/data.js";
 import { state } from "../core/state.js";
 import { layers } from "../core/ui.js";
 import { tickerSay, benchRoot } from "./session.js";
 
-const ROWS = 5;
-let nextRow = 0; // 行は順番に回して、同時に流れるコメントが重ならないようにする
+const ROWS = [0, 1, 2, 3, 4];
 let generation = 0;
 const timers = new Set();
 // 一台の間だけ抽選履歴を保持。表示の消去では忘れず、セーブには書き込まない。
@@ -50,13 +49,15 @@ export function comment(cs, text, { cls = "", row = null } = {}) {
   if (!live(cs)) return;
   const b = ensure(cs);
   if (!b) return;
-  if (b.lane.children.length >= ROWS) return;
   const occupied = new Set([...b.lane.children].map(node => Number(node.dataset.row)));
-  let r = row != null ? row % ROWS : nextRow++ % ROWS;
-  for (let i = 0; i < ROWS && occupied.has(r); i++) r = (r + 1) % ROWS;
-  if (occupied.has(r)) return;
-  const dur = 7.2;
-  const c = el(`div.nico${cls ? "." + cls : ""}`, { text, dataset: { row: r }, style: { top: `${5 + r * 15}%`, animationDuration: `${dur}s` } });
+  const free = ROWS.filter(r => !occupied.has(r));
+  if (!free.length) return;
+  const preferred = row == null ? null : row % ROWS.length;
+  const r = free.includes(preferred) ? preferred : pick(free);
+  // 同時表示中の行は共有せず、行内の高さも少しずらす。
+  const top = 5 + r * 18 + rand(-1.5, 1.5);
+  const dur = 4; // 文字の先頭が右端に入ってから末尾が左端を抜けるまで（秒）。
+  const c = el(`div.nico${cls ? "." + cls : ""}`, { text, dataset: { row: r }, style: { top: `${top}%`, animationDuration: `${dur}s` } });
   b.lane.append(c);
   c.addEventListener("animationend", () => c.remove(), { once: true });
   defer(cs, () => c.remove(), dur * 1000 + 250);
@@ -130,9 +131,13 @@ export function completed(cs, step, score) {
     ? [...pickFresh(cs, local, 1), ...pickFresh(cs, shared, 1)]
     : pickFresh(cs, [...shared, ...local], 2);
   const lines = specific.length ? [...specific, ...pickFresh(cs, generic, 3)] : pickFresh(cs, generic, 3);
+  let delay = 0;
   lines.forEach((text, i) => {
     if (i === 0) comment(cs, text, { cls });
-    else defer(cs, () => comment(cs, text, { cls }), i * 600);
+    else {
+      delay += rand(320, 650);
+      defer(cs, () => comment(cs, text, { cls }), delay);
+    }
   });
 }
 
@@ -141,6 +146,5 @@ export function clearComments() {
   generation++;
   for (const timer of timers) clearTimeout(timer);
   timers.clear();
-  nextRow = 0;
   layers.screen.querySelectorAll(".bc-lane").forEach((l) => l.replaceChildren());
 }

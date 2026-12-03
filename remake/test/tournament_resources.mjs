@@ -12,6 +12,7 @@ import { difficultyForRun } from "../js/core/ngplus-difficulty.js";
 import { difficultyEvidence } from "../js/core/cycle-start.js";
 globalThis.document ||= { addEventListener() {} };
 globalThis.window ||= {};
+const { newSession } = await import("../js/craft/session.js");
 const { recordTournamentLoss } = await import("../js/chapters/retry-assist.js");
 const { regulationFor } = await import("../js/craft/steps.js");
 
@@ -94,7 +95,8 @@ const prefix = boundaries + source.slice(start, end) + '  return startTournament
 core.newGame(); // regulationFor closes over the real core.state, not the sandbox's `state`; reset it to Chapter 1 defaults
 const entrant = core.newState();
 Object.assign(entrant, { phase: "daily", day: 14, stamina: 52, flavorStock: {} });
-const saves = [], sessions = [], notices = [], played = [], stub = () => {}, session = {};
+const saves = [], sessions = [], notices = [], played = [], stub = () => {};
+let session;
 const context = vm.createContext({
   state: entrant, TOURNAMENT_DAY: 14, NIGHT_EVENTS: [], SHOP_FLAVORS: ["lemon"], TONARI: "", TONARI_N: "", STAGE: "",
   syncNightQueue: stub, runNightPlan: stub, playTsumugiStory: stub, sketchScene: stub,
@@ -110,7 +112,7 @@ const context = vm.createContext({
   save: () => saves.push(copy(entrant)), toast: stub,
   markMet: stub, preloadBgm: stub, warmGameOver: stub, smokeWipe: fn => fn(),
   playTournamentArrival: () => played.push("arrival-sequence"),
-  entrance: stub, newSession: () => { sessions.push(copy(entrant)); return session; },
+  entrance: stub, newSession: (mode) => { sessions.push(copy(entrant)); session = newSession(mode); return session; },
   withSceneLoading: async (task, label) => { notices.push({ label }); return await task; },
   loadTournamentCraftDialogue: async () => {},
 });

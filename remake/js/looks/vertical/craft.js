@@ -14,6 +14,8 @@
 import { imgFileUrl } from "../../core/img-file.js";
 import { el } from "../../core/util.js";
 import { mirrorCraftRankMeter } from "../../craft/rank-hud.js";
+import { sessionAtBench } from "../../craft/session.js";
+import { bowlAromaBonus } from "../../craft/temperature-records.js";
 import { relayTap, relayPress, mirrorBackground, cssUrl, liveBackground, textOf } from "./frame.js";
 import { createThermo } from "./craft/thermo.js";
 import { createSpotlight, readGuide, tutorialSteps } from "./craft/tutorial.js";
@@ -46,7 +48,7 @@ import { timerView } from "./craft/timer.js";
  *   tutorial     … 説明のスポットライトの段（無くてよい。書き方は craft/tutorial.js の冒頭）。
  *                  例: tutorial: (guide) => [{ target: "pic", say: "…" }, { target: "cards", say: "…" }, { target: "ok", say: "…" }]
  */
-const VIEWS = [waterView, mixView, packView, holesView, heatView, timerView, dodgeView, pullView, careView];
+const VIEWS = [waterView, mixView, packView, holesView, heatView, timerView, dodgeView, pullView, careView, { ...pullView, step: "care", intro: false }];
 
 const IMG = imgFileUrl("");
 const SUMI_FACE = `${IMG}ui/face_icons/new/face_sumi.webp`;
@@ -184,9 +186,11 @@ export function createCraftScene(frame) {
   const result = el("div.vtc-result", { hidden: true, role: "dialog", "aria-label": "工程の結果", dataset: { test: "vt-craft-result" } }, [
     el("div.vtc-result-card", [el("div.vtc-result-head", [resultMark, resultTitle]), resultLines, resultNext]),
   ]);
-  // 始まりの 3・2・1・GO!（本編の .countdown）を絵の真ん中に写す
+  // 始まりの 3・2・1・GO!（本編の .countdown）を工程別の空き領域に写す
   const count = el("b.vtc-count", { hidden: true, "aria-live": "assertive", dataset: { test: "vt-craft-count" } });
-  const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, rank, thermo.root, count, body, result, spotlight.root]);
+  const comments = el("div.vtc-comments", { "aria-hidden": "true" });
+  const mirroredComments = new Map();
+  const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, rank, thermo.root, count, body, comments, result, spotlight.root]);
 
   let bench = null, view = null, viewDef = null, panel = null, content = null;
   let rankGrade = "", rankMotion;
@@ -317,6 +321,10 @@ export function createCraftScene(frame) {
     }
     const summary = [...card.querySelectorAll(".rc-summary p")].map(textOf).filter(Boolean);
     const lines = summary.length ? summary : [...card.querySelectorAll(".rc-lines li")].map(textOf).filter(Boolean).slice(0, 3);
+    if (viewDef?.id === "pull" || viewDef?.id === "care") {
+      const cs = sessionAtBench(bench), aroma = cs && bowlAromaBonus(cs);
+      if (aroma >= .05) lines.push(`${cs.equip.bowl === "silicone_bowl" ? "低めで葉の香りが開いた" : "最初の調整まで香りが残った"} · 香り +${Number(aroma.toFixed(1))}`);
+    }
     const mark = card.querySelector(".rc-evaluation");
     const sig = JSON.stringify([textOf(card.querySelector(".rc-title")), textOf(mark), lines, textOf(button), button.disabled]);
     result.hidden = false;
@@ -345,8 +353,26 @@ export function createCraftScene(frame) {
     if (text) { count.classList.remove("pop"); void count.offsetWidth; count.classList.add("pop"); }
   }
 
+  // 抽選・行・表示期限は大会中継側が持つ。同じコメントを同期のたびに先頭から流さない。
+  function syncComments() {
+    const live = bench?.querySelector(".bc-lane");
+    for (const [source, copy] of mirroredComments) {
+      if (!live || source.parentNode !== live) {
+        copy.remove();
+        mirroredComments.delete(source);
+      }
+    }
+    for (const source of live?.children || []) {
+      if (mirroredComments.has(source)) continue;
+      const copy = source.cloneNode(true);
+      mirroredComments.set(source, copy);
+      comments.append(copy);
+    }
+  }
+
   function sync() {
     bench = liveBench();
+    syncComments();
     const nextDef = viewFor(bench);
     const nextPanel = bench?.querySelector(".bench-panel") || null;
     // 本編の工程の部品を作り直した時（やり直し・同じ工程の2回目）も、外枠の画面を作り直す
@@ -383,7 +409,7 @@ export function createCraftScene(frame) {
       count.hidden = true;
       sync();
     },
-    leave() { rankMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; delete bgHost.dataset.sig; },
+    leave() { rankMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
     sync,
     relayout() { spotlight.relayout(); },
     dir() {}, a() {}, chip() {}, tap() {},

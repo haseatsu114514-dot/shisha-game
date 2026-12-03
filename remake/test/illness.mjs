@@ -220,9 +220,9 @@ console.log("[full-day rest] PASS: remaining slots/recovery, half/cancel/healthy
 
 // #2446: 黄色の現在値でも行動後に赤くなると警告する。文言は行動後の予測を示す。
 await run({ stamina: 40, answers: [false], paths: ["tonari", "rest"] });
-assert.match(guardBodies[0], /この行動の後は/);
-assert.match(guardBodies[0], /行動後の残り/);
-assert.match(guardBodies[0], /翌朝は休養の時間を取れないまま本番に入る/);
+assert.match(guardBodies[0], /この行動で体力が赤くなる/);
+assert.match(guardBodies[0], /風邪をひくと/);
+assert.match(guardBodies[0], /休めずに大会本番/);
 for (const scenario of [
   { day: 1, chapter: 1, untilDay: 3, flags: { _errand_scout_done: true, _c_station_registered: true, _delivery_adam_done: true, _delivery_minto_done: true }, expectedDay: 2 },
   { day: 6, chapter: 1, untilDay: 14, flags: {}, expectedDay: 7 },

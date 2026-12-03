@@ -66,12 +66,18 @@
           "speaker": "",
           "face": "",
           "text": "奥まった席に、常連がいる。表情ひとつ変えないスーツ姿の、通称「鉄仮面さん」。",
-          "shot": "customer"
+          "shot": "customer",
+          "portrait": "salaryman",
+          "intro_on_portrait": true
         },
         {
           "speaker": "",
           "face": "",
           "text": "仕事帰りに必ず寄る。いつも同じ席。"
+        },
+        {
+          "type": "hide_portrait",
+          "char_id": "salaryman"
         },
         {
           "speaker": "",
@@ -168,7 +174,7 @@
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "ああいうふうに言ってもらえると、明日も作りたくなりますね"
+          "text": "ああいうふうに言ってもらえると、明日も作りたくなりますね。俺の一台、初めての人にも届くのかな"
         },
         {
           "speaker": "",
@@ -235,7 +241,7 @@
           "id": "opening_decision",
           "choices": [
             {
-              "text": "出ます。なんか、いける気がするんで",
+              "text": "出ます。俺の一台が初めての人にどう届くか知りたい",
               "next": "accept"
             },
             {
@@ -2458,12 +2464,7 @@
           },
           {
             "type": "intro",
-            "char_id": "tsumugi",
-            "intro": {
-              "title": "tonariで煙を描く常連",
-              "line": "……",
-              "face": "normal"
-            }
+            "char_id": "tsumugi"
           }
         ]
       }

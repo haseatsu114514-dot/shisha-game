@@ -54,6 +54,8 @@ export function createFrame(handlers) {
   const body = el("div.vt-body", [telop, ctrl]);
   const over = el("div.vt-over", { hidden: true, dataset: { test: "vt-over" } });
   const notices = el("div.vt-notices", { role: "status", dataset: { test: "vt-notices" } });
+  // 外枠が転換中に隠れても、専用通知の要素は外したり作り直したりしない。
+  const affinityLayer = el("div.vt-affinity-layer", { "data-paused": true });
   const root = el("div.vt-shell", { hidden: true, lang: "ja", dataset: { test: "vt-shell", scene: "", kind: "" } },
     [amb, picture, veil, hud, body, over, notices]);
 
@@ -77,7 +79,9 @@ export function createFrame(handlers) {
     handlers.tapTelop?.();
   });
 
-  let ambSrc = "", chipSig = "", padSig = "", hudSig = "", noticeSig = "";
+  let ambSrc = "", chipSig = "", padSig = "", hudSig = "";
+  const affinityNotices = new WeakMap();
+  let previousNotices = [];
 
   /** 外枠全体の背景（ぼかした場の絵）。 */
   function setAmbient(url) {
@@ -162,10 +166,25 @@ export function createFrame(handlers) {
   /** 上に重ねる知らせ（トースト・報酬の札）。 */
   function setNotices(lines) {
     const list = lines.filter(Boolean).slice(-3);
-    const sig = list.join("\n");
-    if (sig === noticeSig) return;
-    noticeSig = sig;
-    notices.replaceChildren(...list.map((text) => el("div.vt-notice", { text })));
+    const rows = list.map(item => {
+      if (typeof item === "string") return item;
+      let row = affinityNotices.get(item);
+      if (!row) {
+        row = el("div.vt-notice.vt-affinity", [
+          item.querySelector(".gc-badge")?.cloneNode(true),
+          el("b", { text: item.querySelector(".gc-main")?.textContent }),
+          el("span", { text: item.querySelector(".gc-sub")?.textContent }),
+          item.querySelector(".gc-hearts")?.cloneNode(true),
+        ]);
+        affinityNotices.set(item, row);
+      }
+      const hearts = row.querySelectorAll(".ui-heart");
+      item.querySelectorAll(".ui-heart").forEach((heart, i) => hearts[i].style.setProperty("--fill", heart.style.getPropertyValue("--fill")));
+      return row;
+    });
+    if (rows.length === previousNotices.length && rows.every((row, i) => row === previousNotices[i])) return;
+    previousNotices = rows;
+    notices.replaceChildren(...rows.map(row => typeof row === "string" ? el("div.vt-notice", { text: row }) : row));
   }
 
   /** 場面の色（名前の線・押せる所の光）。 */
@@ -187,10 +206,10 @@ export function createFrame(handlers) {
   }
 
   return {
-    root, picture, telop, over, hud, ctrl, chips, dpad, buttonA,
+    root, picture, telop, over, hud, ctrl, chips, dpad, buttonA, affinityLayer,
     setAmbient, setChips, setPad, setHud, setNotices, setAccent, reset,
-    mount() { document.body.append(root); },
-    unmount() { root.remove(); },
+    mount() { document.body.append(root, affinityLayer); },
+    unmount() { affinityLayer.remove(); root.remove(); },
   };
 }
 

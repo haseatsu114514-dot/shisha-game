@@ -76,14 +76,17 @@ await suite("ch3-tournament", async check => {
     await page.locator(t("entry")).waitFor();
     await page.locator(t("start")).click();
     await page.locator(t("ready")).waitFor();
+    await page.evaluate(async () => {
+      const { hooks } = await import("./js/vn/engine.js");
+      const { craftTest } = await import("./js/craft/session.js");
+      hooks.onLine = id => { if (id === "tournament_craft_3_serve") craftTest.auto = null; };
+    });
     await page.locator(t("craft-start")).click();
-    await page.locator(t("votes")).waitFor();
+    await page.locator(".pull-play").waitFor();
     const before = await get(page);
     assert.equal(before.flags._ch3_tournament.step, 8);
     assert.equal(before.flags._ch3_tournament.voted, 1);
-    await page.evaluate(async () => { (await import("./js/craft/session.js")).craftTest.auto = null; });
-    await page.locator(t("continue")).click();
-    await page.locator(".pull-play").waitFor();
+    assert.equal(await page.locator(t("votes")).count(), 0);
     await page.evaluate(async () => {
       const { state } = await import("./js/core/state.js");
       state.stamina -= 7;
@@ -99,10 +102,8 @@ await suite("ch3-tournament", async check => {
     assert.equal(after.day, before.day);
     assert.equal(after.slot, before.slot);
     assert.deepEqual(p.votes, before.flags._ch3_tournament.votes);
-    // 吸い出しの前の掛け合い（#3060）は読み終えた分だけ制作保存に残る。それ以外の制作記録は変わらない。
-    const beforeStory = before.flags._ch3_tournament.craft.tournamentStory;
-    assert.deepEqual(p.craft.tournamentStory.seen, [...beforeStory.seen, "serve"]);
-    assert.deepEqual({ ...p.craft, tournamentStory: beforeStory }, before.flags._ch3_tournament.craft);
+    assert(p.craft.tournamentStory.seen.includes("serve"));
+    assert.deepEqual(p.craft, before.flags._ch3_tournament.craft);
     assert.equal(p.rollback, null);
     assert.equal(after.stamina, before.stamina);
     assert.deepEqual(after.flavorStock, before.flavorStock);
@@ -115,7 +116,7 @@ await suite("ch3-tournament", async check => {
     await page.locator(t("votes")).waitFor();
     const retried = await get(page);
     assert.equal(retried.flags._ch3_tournament.step, 9);
-    assert.equal(retried.flags._ch3_tournament.voted, 2);
+    assert.equal(retried.flags._ch3_tournament.voted, 1);
     assert.equal(retried.flags._ch3_tournament.attempts, before.flags._ch3_tournament.attempts);
     assert.deepEqual(retried.flavorStock, before.flavorStock);
   }, { reducedMotion: "reduce" });

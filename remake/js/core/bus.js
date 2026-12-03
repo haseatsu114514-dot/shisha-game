@@ -8,6 +8,6 @@ export function on(type, fn) {
   return () => handlers.get(type).delete(fn);
 }
 
-export function emit(type, payload) {
-  for (const fn of handlers.get(type) || []) fn(payload);
+export function emit(type, payload, ...details) {
+  for (const fn of handlers.get(type) || []) fn(payload, ...details);
 }

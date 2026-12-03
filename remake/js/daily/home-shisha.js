@@ -4,7 +4,8 @@ import { gainFlavorExperience, masteryLabel } from "../core/flavor-mastery.js";
 // 一日の終わり（帰宅のあと・就寝の前）に聞く。自分の葉を12g決めたら、あとは短い場面が進む。
 // 自分で葉を選んで味の特徴を覚える。レシピ帳からも作れる。
 // 育つのは配合したフレーバーの熟練度だけ。ステータスは増えず、体力24を使う。
-import { DB } from "../core/data.js";
+import { homeRigFile } from "../core/scene-art.js";
+import { DB, img } from "../core/data.js";
 import { state, save } from "../core/state.js";
 import { growthLesson } from "../core/growth-effects.js";
 import { addStamina, staminaAfter, maxStamina } from "../core/stats.js";
@@ -15,6 +16,7 @@ import { modal, toast } from "../core/ui.js";
 import { emit } from "../core/bus.js";
 import { play, vnTest } from "../vn/engine.js";
 import { flavorStock, addFlavorStock, ownedFlavorIds } from "./shop.js";
+import { markNotedMixTried } from "./cafe-ideas.js";
 import { evaluateMix, goldenLabel } from "../craft/steps.js";
 import { mixPercents } from "../craft/mix-ratio.js";
 import { homeRig, homeRigXp } from "./home-rig.js";
@@ -68,7 +70,7 @@ export function homeShishaOffer(s = state, { eve = false } = {}) {
   return rig;
 }
 
-/** 一服の結果を反映する（葉を減らす・体力・レシピ帳）。呼び出し側は同じ同期処理で成長も付与してから保存する */
+/** 一服の結果を反映する（葉を減らす・体力・聞いた配合の記録）。呼び出し側は同じ同期処理で成長も付与してから保存する */
 export function applyHomeShisha(mix, rig, s = state) {
   const entries = Object.entries(mix || {});
   if (s.flags._home_shisha_day === dayKey(s) || entries.some(([id, g]) => !DB.flavorById[id] || !Number.isFinite(g) || g <= 0 || flavorStock(id) < g)
@@ -83,10 +85,8 @@ export function applyHomeShisha(mix, rig, s = state) {
   }
   const info = evaluateMix({ mode: "home", mix, equip: { bowl: s.equip?.bowl || "silicone_bowl" } });
   const taste = tasteOf(info);
-  // 自分で組んで当てたレシピはレシピ帳へ。発見によるセンス加算も行わない。
-  const found = info.recipe && !s.recipes?.[info.recipe.id] ? info.recipe : null;
-  if (found) (s.recipes ||= {})[found.id] = { day: s.day, home: true };
-  return { info, taste, found, masteryGains, mix: { ...mix } };
+  markNotedMixTried(s, info.recipe);
+  return { info, taste, masteryGains, mix: { ...mix } };
 }
 
 // ---------------------------------------------------------------- 画面
@@ -316,11 +316,16 @@ export async function runHomeShisha({ eve = false } = {}) {
   while (!mix) {
     if (!current()) return false;
     const canRecipe = (DB.recipes || []).some((r) => state.recipes?.[r.id] && recipeMix(r));
+    const rigArt = homeRigFile(rig.id);
     const how = await modal({ title: "寝る前の家シーシャ", className: "home-shisha-dialog",
-      body: `まだ体力に余裕がある。${rig.name}で家シーシャをする？ 自分の葉${HOME_GRAMS}gと体力を使う。使った味の熟練度が育つ。`,
+      body: el("div.home-shisha-setup", [
+        rigArt ? el("img", { src: img("ui/scene_props/" + rigArt), alt: "" }) : null,
+        el("div", [el("b", { text: rig.name }), el("p", { text: "明かりを落として、葉の缶を並べる。今夜はどの香りにしよう。" }),
+          el("small", { text: `葉${HOME_GRAMS}gと体力を使う。使った味の熟練度が育つ。` })]),
+      ]),
       options: [
-        { label: "家シーシャをする（フレーバーを選ぶ）", value: "mix", primary: true, test: "home-shisha-mix" },
-        ...(canRecipe ? [{ label: "家シーシャをする（レシピ帳）", value: "recipe", test: "home-shisha-recipe" }] : []),
+        { label: "葉を選んで作る", value: "mix", primary: true, test: "home-shisha-mix" },
+        ...(canRecipe ? [{ label: "レシピ帳から作る", value: "recipe", test: "home-shisha-recipe" }] : []),
         { label: "今日は寝る", value: null, test: "home-shisha-skip" },
       ] });
     if (!how || !current()) return false;
@@ -331,8 +336,7 @@ export async function runHomeShisha({ eve = false } = {}) {
   // 消費・実施済み印・成長を、会話や再読み込みを挟む前に一括で保存する。
   if (!result) return false;
   save();
-  if (result.found) toast(`📖 レシピ帳に書き加えた「${result.found.name}」`, { kind: "good", se: "page" });
-  if (result.info.golden === "hit") toast(`✨ 黄金比！ ${result.info.recipe.name}は ${goldenLabel(result.info.recipe)}`, { kind: "good", se: "twinkle" });
+  if (result.info.golden === "hit") toast(`✨ 黄金比！ ${goldenLabel(result.info.recipe)}`, { kind: "good", se: "twinkle" });
   await play(homeShishaDialogue(result, rig, Math.random, { distant: tasteDistant() }));
   if (state !== owner) return true;
   notifyMastery(result.masteryGains, result.mix);
