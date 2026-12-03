@@ -11,6 +11,7 @@
 - 配置: 奥の壁に同じソファ3組（20%・50%・80%）、手前左に左の壁際のソファ、手前右にカウンターと椅子。試作の席の表（`floor-scene.js` の `VENUE_VIEW`）の5つの位置にそのまま合う
 - ゲーム用: `floor_art.py` で 1024×1024・4pxのマス・128色（縦画面の上の画面に約43rem で出すので、背景の2pxのマスと同じくらいの粒に見える）→ `remake/img/ui/tonari-floor/vertical-room-tonari-{day,night}.webp`
 - 前と今回の縦画面: [`compare/floor_vertical_main.png`](compare/floor_vertical_main.png)（撮影は `vfloor_shot.mjs`）
+- 文字を印に替えた前後（#4646 A2・A4・A5。用件の無い卓の札は印だけ・開店前の予報は1行・下画面の見出しは1語）: [`compare/floor_4646_icons.jpg`](compare/floor_4646_icons.jpg)（撮影は `floor_audit.mjs`）
 
 ## 6回目: トナリの雰囲気を戻す（2026-12-02・BGU19）
 
