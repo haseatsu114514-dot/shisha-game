@@ -625,7 +625,7 @@ test("chapter 5 Dubai: Café Oasis until Noor's finale, the dunes once invited; 
   let [cafe] = spots;
   assert.deepEqual(spots.map(entry => entry.id), [DESERT_SPOT_IDS.desk], "never met: the café only");
   assert.deepEqual([cafe.x, cafe.y, cafe.label, cafe.area, cafe.place, cafe.region, cafe.kind, cafe.unavailable],
-    [60, 28, "砂漠ツアーのカフェ", "旧市街の通り", "tour_desk", "dubai", "ch4_desert", ""]);
+    [14, 72, "砂漠ツアーのカフェ", "旧市街の通り", "tour_desk", "dubai", "ch4_desert", ""]);
   assert.doesNotMatch([cafe.label, cafe.area, cafe.desc].join(""), /宿/, "Hajime stays at the Sheikh's residence in Chapter 5");
   assert.match(cafe.desc, /3,000円/);
   assert.equal(cafe.hasNew(), true);
@@ -635,7 +635,7 @@ test("chapter 5 Dubai: Café Oasis until Noor's finale, the dunes once invited; 
   assert.deepEqual([chapterFour.label, chapterFour.area, chapterFour.x, chapterFour.y], ["宿の隣のカフェ", "宿の隣", 34, 26]);
   assert(completeDesertTalk(value, DESERT_TALKS[0], 60, noorHeart(value)));
   [cafe] = desertChapterFiveSpots(value, 61);
-  assert.deepEqual([cafe.label, cafe.area, cafe.x, cafe.y], ["カフェ・オアシス", "旧市街の通り", 60, 28], "after meeting her");
+  assert.deepEqual([cafe.label, cafe.area, cafe.x, cafe.y], ["カフェ・オアシス", "旧市街の通り", 14, 72], "after meeting her");
   // 誘われた（砂丘へは一度も出かけていない）: カフェと砂丘。初めての砂丘は無料
   value.flags[DESERT_FLAG] = { v: 2, talks: 3, chats: 2, lastTalkDay: 9, outings: 0, lastOutingDay: null };
   invite(value);

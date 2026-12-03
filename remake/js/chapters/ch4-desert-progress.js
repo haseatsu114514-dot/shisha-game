@@ -420,7 +420,7 @@ export const desertDailySpotById = (value, day, id) => desertDailySpots(value, d
 // 第4章と同じ順。好感度は第5章の通いの値）。締めくくりの後は、一台を頼まず昼の表のデスクで話せる。
 // はじめは宿ではなくシェイクの屋敷に泊まるので「宿の隣」と書かず、第5章の地図（中庭の太陽 34,32・ラクダの店先 48,36）と重ならない所に置く。
 // day は通算の日（第4章は章内の日 ≤14 で記録したので、第5章の通算の日は必ずそれより大きく、1日1回の判定は崩れない）。
-const CH5_CAFE = Object.freeze({ x: 60, y: 28, area: "旧市街の通り" });
+const CH5_CAFE = Object.freeze({ x: 14, y: 72, area: "旧市街の通り" });
 export const CH5_NOOR_DESK_ID = "ch5_dubai_noor_desk";
 const CH5_CAFE_FIRST = Object.freeze({ label: "砂漠ツアーのカフェ",
   desc: `表に砂漠ツアーのデスクがあるシーシャカフェ。一台${DESERT_CAFE_PRICE.toLocaleString("ja-JP")}円（約70ディルハム）。` });
