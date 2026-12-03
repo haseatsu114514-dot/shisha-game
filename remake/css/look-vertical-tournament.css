@@ -193,7 +193,9 @@ dialog.judge-ballot {
   background: linear-gradient(115deg,#21334a,#0d1928 65%); box-shadow: inset 0 -2px #070e17;
 }
 .ballot-rack-caption { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
-.ballot-rack-caption small { color: #c0d3e5; font: 700 11px/1.25 var(--font); letter-spacing: .08em; }
+.ballot-rack-caption small {
+  color: #c0d3e5; font-family: var(--font); font-size: 12px; font-weight: 700; line-height: 1.25; letter-spacing: .02em;
+}
 .ballot-balance { color: #ffe3a1; font: 700 clamp(13px,3.8cqw,18px)/1.2 var(--font); font-variant-numeric: tabular-nums; }
 .ballot-chips {
   display: grid; grid-template-columns: repeat(5,1fr) 5px repeat(5,1fr); align-items: center; justify-items: center;
@@ -259,7 +261,6 @@ dialog.judge-ballot {
   .judge-ballot .ballot-scene { grid-template-rows: minmax(50cqh,1fr) minmax(0,max-content); }
   .ballot-rack { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 6px; padding: 4px 6px; }
   .ballot-rack-caption { flex-direction: column; gap: 0; margin: 0; }
-  .ballot-rack-caption small { font-size: 10px; }
   .ballot-chips { grid-template-columns: repeat(5,1fr) 2px repeat(5,1fr); gap: 1px; }
   .ballot-paper { padding-block: 4px; }
   .ballot-paper ul { margin-top: 2px; }
