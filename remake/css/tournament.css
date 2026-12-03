@@ -11,9 +11,20 @@
 .tournament-face.loaded .face-fallback { visibility: hidden; }
 /* ===== 大会の中継グラフィック（中間投票・千須の一括投入・結果発表）=====
    ゲーム内1280×720基準。色: 金=主役/はじめ、審査員は --c（上園=桃・博士=青緑・千須=金）。 */
-.tournament-live { display: inline-block; margin-right: 10px; padding: 2px 8px 2px 18px; position: relative; border-radius: 3px; background: #d8304f; color: #fff; font-size: 12px; font-weight: 700; font-style: normal; letter-spacing: .02em; vertical-align: 2px; }
-.tournament-live::before { content: ""; position: absolute; left: 7px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: #fff; animation: live-blink 1.2s steps(2) infinite; }
-@keyframes live-blink { 50% { opacity: .2; } }
+.tournament-live {
+  display: inline-flex; align-items: center; gap: .42em; margin-right: 10px; padding: 2px 8px;
+  border-radius: 3px; background: #d8304f; color: #fff; font-size: 12px; font-weight: 700; font-style: normal; letter-spacing: .02em; vertical-align: 2px;
+}
+.tournament-live::before {
+  content: ""; flex: none; width: .52em; height: .52em; border-radius: 50%;
+  background: currentColor; box-shadow: 0 0 .36em #fff9;
+  animation: tournament-live-pulse 2.4s ease-in-out infinite;
+}
+@keyframes tournament-live-pulse {
+  0%, 15%, 100% { opacity: 1; transform: scale(1); }
+  60%, 70% { opacity: .36; transform: scale(.84); }
+}
+.reduce-shake .tournament-live::before { animation: none; }
 
 /* 順位のメダル（1=金・2=銀・3=銅・ほか=無地） */
 .rank-medal { display: grid; place-items: center; flex: none; width: 40px; height: 40px; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); background: linear-gradient(160deg, #4b4057, #2a2233); color: #e9e1ef; font-size: 20px; font-weight: 900; font-style: italic; font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 #0008; }
