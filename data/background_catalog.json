@@ -686,6 +686,17 @@
    "luma": 68,
    "blob": "761c6f2d8452b7c0f3797ff07df98c49f512cdfb"
   },
+  "bg_home_shisha_night.png": {
+   "place": "home_shisha",
+   "time": "night",
+   "weather": "",
+   "size": [
+    1920,
+    1080
+   ],
+   "luma": 69,
+   "blob": "90c000edcc3572dea639525e29f61d5579d20f19"
+  },
   "bg_kannon_day.png": {
    "place": "kannon",
    "time": "day",
