@@ -907,6 +907,13 @@ await suite("look_vertical", async (check) => {
     await guestHint.waitFor();
     assert.equal(await guestHint.textContent(), `来客：${more.slice(1).join("、")}`);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-two-guests.png` });
+    const focusedWidth = (await guestHint.boundingBox()).width;
+    await page.locator(t("vt-chip-wide")).click();
+    await pin.locator(".vt-pin-hit").hover();
+    await guestHint.waitFor();
+    const overview = await guestHint.boundingBox();
+    assert(Math.abs(overview.width - focusedWidth) < 1, "the guest tooltip stays the same size in the map overview");
+    assert(overview.x >= 0 && overview.x + overview.width <= page.viewportSize().width, "the guest tooltip fits inside the map overview");
   }, { ...SHORT, hasTouch: false, isMobile: false, pageEntry: entry });
 
   await check("first-shop-errand-shows-lemon-plus-without-scrolling", async page => {

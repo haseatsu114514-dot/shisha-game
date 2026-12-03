@@ -539,7 +539,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-pin.off .vt-pin-body { filter: grayscale(0.8) brightness(0.7); }
 .vt-pin.has-art .vt-pin-hit { left: calc(-3.6 * var(--u)); top: calc(-5.6 * var(--u)); width: calc(7.2 * var(--u)); height: calc(6.4 * var(--u)); border-radius: calc(1 * var(--u)); }
 /* 全体を見る時は、看板を地図と一緒に少し縮める（重なりすぎないように） */
-.vt-map.overview .vt-pin { transform: scale(calc(var(--inv, 1) * 0.62)); }
+.vt-map.overview .vt-pin { --pin-scale: 0.62; transform: scale(calc(var(--inv, 1) * var(--pin-scale))); }
 .vt-pin[aria-current="true"] { z-index: 3; transition: none; }
 .vt-map.revealing .vt-map-pins { pointer-events: none; }
 .vt-telop.map-revealing > :not(.vt-map-unlock) { display: none; }
@@ -554,7 +554,9 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-pin[aria-current="true"] .vt-pin-dot { width: calc(4.6 * var(--u)); height: calc(4.6 * var(--u)); background: var(--acc); box-shadow: 0 0 0 calc(0.25 * var(--u)) #0b0812cc, 0 0 0 calc(0.45 * var(--u)) var(--acc), 0 0 calc(2 * var(--u)) var(--acc); }
 .vt-pin-hit { position: absolute; left: calc(-2.6 * var(--u)); top: calc(-2.6 * var(--u)); width: calc(5.2 * var(--u)); height: calc(5.2 * var(--u)); border-radius: 50%; }
 .vt-pin-guests {
-  display: none; position: absolute; top: calc(1.8 * var(--u)); left: 0; transform: translateX(-50%);
+  display: none; position: absolute; top: calc(1.8 * var(--u)); left: 0;
+  transform-origin: var(--guest-tip-origin, 50%) 0;
+  transform: translateX(calc(-1 * var(--guest-tip-origin, 50%))) scale(calc(1 / var(--pin-scale, 1)));
   width: max-content; max-width: calc(23 * var(--u)); pointer-events: none; overflow-wrap: anywhere;
   padding: calc(0.45 * var(--u)) calc(0.9 * var(--u)); border: 1px solid #e4d9f377;
   border-radius: calc(0.8 * var(--u)); color: #f6f1fb; background: #211831; box-shadow: 0 3px 10px #0008;

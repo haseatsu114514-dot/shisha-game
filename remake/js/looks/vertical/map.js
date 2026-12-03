@@ -197,8 +197,13 @@ export function createMapScene(frame) {
 
   function markPinUnder(node) {
     if (!viewBox || !node) return;
-    const py = viewBox.y + viewBox.mh * viewBox.scale * parseFloat(node.style.top) / 100;
-    node.classList.toggle("under", node.dataset.spot !== (revealSpot || sel) && py < viewBox.w * 0.2);
+    const { x, y, mw, mh, scale, w } = viewBox;
+    const py = y + mh * scale * parseFloat(node.style.top) / 100;
+    node.classList.toggle("under", node.dataset.spot !== (revealSpot || sel) && py < w * 0.2);
+    if (node.lastElementChild?.classList.contains("vt-pin-guests")) {
+      const px = x + mw * scale * parseFloat(node.style.left) / 100;
+      node.style.setProperty("--guest-tip-origin", px < w * 0.3 ? "0%" : px > w * 0.7 ? "100%" : "50%");
+    }
   }
 
   function face(person, className = "span.vt-ava") {
