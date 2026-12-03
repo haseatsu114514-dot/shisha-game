@@ -199,14 +199,14 @@ await suite('craft-rank-wire', async check => {
     const readings = await page.evaluate(() => new Promise(resolve => {
       const source = document.querySelector('.craft-rank-meter i');
       const portrait = document.querySelector('.vtc-rank-meter i');
-      const heart = document.querySelector('.dodge-heart');
       const read = bar => parseFloat(bar.style.width);
       const start = read(source);
       let before = start;
       let hit;
       const observer = new MutationObserver(() => {
         const after = read(source);
-        if (!hit && heart.classList.contains('hit')) hit = { before, after };
+        // The live hit count is published with the source rank update, independently of the hit animation.
+        if (!hit && window.steamCheck.cs.steamLive?.hits > 0) hit = { before, after };
         before = after;
         if (!hit || read(portrait) !== hit.after) return;
         observer.disconnect();
@@ -214,7 +214,6 @@ await suite('craft-rank-wire', async check => {
       });
       observer.observe(source, { attributes: true, attributeFilter: ['style'] });
       observer.observe(portrait, { attributes: true, attributeFilter: ['style'] });
-      observer.observe(heart, { attributes: true, attributeFilter: ['class'] });
       setTimeout(() => { observer.disconnect(); resolve({ start, ...hit, portrait: read(portrait) }); }, 45000);
     }));
     assert(readings.before > readings.start && readings.after < readings.before, JSON.stringify(readings));
