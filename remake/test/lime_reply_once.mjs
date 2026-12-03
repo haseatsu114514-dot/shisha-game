@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import test from 'node:test';
+import { chapterDay } from '../js/core/chapter-clock.js';
 import { chapterFeatureEnabled } from '../js/core/chapter-features.js';
 import { invitationSlots } from '../js/daily/invitations.js';
 
@@ -37,7 +38,7 @@ async function fixture({ lover = false, reply = response, invitation = false, co
     'data.js': { DB: { lime: [], limeTemplates, manifest: { limeMedia: mediaCatalog } }, displayName: String, limeAccountName: String, faceIconUrl: noop },
     'lime-icons.js': { customLimeIconUrl: () => null },
     'ui.js': { layers: { modal: element('modal') }, toast: noop }, 'tsumugi-schedule.js': { tsumugiAtTonari: () => false, TSUMUGI_STORY: [] }, 'casual-lime.js': { casualMessages: () => [] }, 'state.js': { state: current }, 'rules.js': { TOURNAMENT_DAY: 14 },
-    'chapter-clock.js': { chapterDay: () => 5 },
+    'chapter-clock.js': { chapterDay },
     'chapter-features.js': { chapterFeatureEnabled },
     'travel-budget.js': { spendableMoney: () => 30000 },
     'stats.js': { gainAffinity: (id, pts, opts) => { current.gains.push({ id, pts, private: bond.private });
@@ -64,7 +65,7 @@ async function fixture({ lover = false, reply = response, invitation = false, co
   };
   const context = vm.createContext({ console, setTimeout: (fn, ms) => { const id = {}; timers.set(id, { fn, ms }); return id; }, clearTimeout: id => timers.delete(id), requestAnimationFrame: noop, document: {}, Math, Date, Set, Promise });
   const modules = new Map();
-  const phone = new vm.SourceTextModule(source + '\nexport { runItem as testRunItem, receiveItem, scheduledInvitation, messageContent, phoneShell, sumiBaitoInvite };', { context });
+  const phone = new vm.SourceTextModule(source + '\nexport { dayLabel, runItem as testRunItem, receiveItem, scheduledInvitation, messageContent, phoneShell, sumiBaitoInvite };', { context });
   await phone.link(async specifier => {
     const key = specifier.split('/').at(-1);
     if (!modules.has(key)) {
@@ -99,6 +100,20 @@ async function fixture({ lover = false, reply = response, invitation = false, co
   };
 }
 
+test('LIME keeps chapter 2 dates local in past chats and across chapters', async () => {
+  const { original, api } = await fixture();
+  Object.assign(original, { chapter: 2, day: 28 });
+  original.flags._ch2_day1 = { startDay: 15 };
+  const label = day => api.dayLabel({ chapter: 2, day });
+  assert.equal(label(18), 'DAY 4');
+  assert.equal(label(27), '昨日');
+  assert.equal(label(28), '今日');
+  Object.assign(original, { chapter: 3, day: 29 });
+  assert.equal(label(28), '第2章 DAY 14');
+  assert.equal(label(4), '第2章 DAY 4');
+  assert.equal(api.dayLabel({ chapter: 1, day: 12 }), '第1章 DAY 12');
+});
+
 const logs = item => JSON.parse(JSON.stringify(item.log));
 const expectedLog = [ { me: true, text: response.text }, { me: false, text: response.response } ];
 
@@ -109,7 +124,7 @@ test('two pending selections for the same message settle once before animation',
   assert.equal(f.item.replyState, 'replied'); assert.deepEqual(logs(f.item), expectedLog);
   await f.finish(); await Promise.all([a, b]);
   assert.equal(f.original.gains.length, 1);
-  assert.deepEqual(f.notes, ['♡ 好感度 +0.2125 pt']);
+  assert.deepEqual(f.notes, ['♡ 仲が少し深まった']);
 });
 
 test('back/reentry during the sent bubble cannot offer another reply', async () => {
@@ -120,7 +135,7 @@ test('back/reentry during the sent bubble cannot offer another reply', async () 
   await f.finish(); await Promise.all([first, reopened]);
   assert.equal(f.original.gains.length, 1);
   assert.equal(f.bubbles.filter(b => b.animate).length, 1, 'old generation must not start the peer animation');
-  assert.deepEqual(f.notes, ['♡ 好感度 +0.2125 pt']);
+  assert.deepEqual(f.notes, ['♡ 仲が少し深まった']);
 });
 
 test('a selected choice whose item was already completed is rejected', async () => {
@@ -232,7 +247,7 @@ test('maxed friend: selecting a rewarded reply grants one EXP award and no affin
 test('friend whose reply just reaches MAX earns only normal affinity', async () => {
   const f = await fixture({ affinity: 65 }); f.item.msg.friend = true;
   await finishReply(f); assert.equal(f.original.affinity, 66); assert.equal(f.original.xp, 0);
-  assert.deepEqual(f.notes, ['♡ 好感度 +0.2125 pt']);
+  assert.deepEqual(f.notes, ['♡ 仲が少し深まった']);
 });
 
 test('resends and duplicate origins cannot award EXP', async () => {

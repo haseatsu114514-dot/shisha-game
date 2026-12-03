@@ -12,7 +12,7 @@ fs.mkdirSync(out, { recursive: true });
 const measurements = [];
 const control = (page, test) => page.locator(`[data-test="${test}"]`);
 const expectedGain = .6375; // 返信の伸び 0.85 × LIME の倍率 0.75（#4197 で 0.25 から変更）
-const expectedNote = '♡ 好感度 +0.6375 pt';
+const expectedNote = '♡ 仲が少し深まった';
 const snap = page => page.evaluate(() => {
   const s = QA.core.state, item = s.inbox.find(i => i.id === 'lime_minto_day5');
   return { affinity: s.affinity.minto, carry: s.affinityCarry.minto,

@@ -2,6 +2,7 @@ import { DB, bgUrl } from "../core/data.js";
 import { state, save, markMet } from "../core/state.js";
 import { imageReady, setBg } from "../core/ui.js";
 import { play } from "../vn/engine.js";
+import { preloadBgm } from "../core/audio.js";
 import { MAP, ROOMS } from "./ch2-city-data.js";
 import { CH2_NIGHTS, CH2_FREE_NIGHTS, C_STATION_TASTING_BG, chapterTwoDaySceneDue, syncAgehaVibes } from "./ch2-story-data.js";
 import { grantStrawberrySample } from "./ch2-strawberry-trial.js";
@@ -13,6 +14,10 @@ async function readStep(step) {
   const owner = state;
   const flag = `_ch2_read_${step.id}`;
   if (owner.flags[flag] || (step.when && !step.when(owner))) return;
+  if (step.id === "ch2_kumicho_greeting") {
+    const track = DB.dialogues.ch2_slump_taste?.metadata?.bgm;
+    if (track) void preloadBgm(track);
+  }
   const original = DB.dialogues[step.id];
   let script = step.id;
   if (!original) throw new Error(`台本がありません: ${step.id}`);
