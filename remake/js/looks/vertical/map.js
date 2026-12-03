@@ -121,7 +121,7 @@ export function createMapScene(frame) {
   const view = el("div.vt-map", { dataset: { test: "vt-map" } }, [pan, el("i.vt-rain", { "aria-hidden": "true" })]);
   const guide = el("div.vt-guide", { hidden: true, dataset: { test: "vt-map-guide" } });
   const unlock = el("div.vt-guide.vt-map-unlock", { hidden: true, role: "status", dataset: { test: "vt-map-unlock" } });
-  const name = el("div.vt-name.place", { dataset: { test: "vt-map-name" } });
+  const name = el("div.vt-name.place.vt-map-place", { dataset: { test: "vt-map-name" } });
   const card = el("div.vt-glass.vt-dest", { dataset: { test: "vt-dest" } });
   const actions = el("div.vt-choices.vt-map-actions", { hidden: true });
   const sheet = el("div.vt-sheet", { hidden: true, dataset: { test: "vt-map-list" } });
@@ -284,6 +284,12 @@ export function createMapScene(frame) {
       const owner = pin.people.find(person => person.role === "owner");
       const guestCount = pin.people.filter(person => person.role === "guest").length;
       const logo = pin.art?.kind === "logo";
+      const people = owner || guestCount ? el("span.vt-avatars.vt-pin-faces", [
+        owner ? face(owner) : null,
+        guestCount ? el("span.vt-guest-count", { text: `+${guestCount}` }) : null,
+      ]) : null;
+      const badge = pin.closed ? el("em.vt-pin-badge.off", { text: "休" })
+        : pin.badge ? el(`em.vt-pin-badge${pin.hidane ? ".hidane" : pin.badge === "!" ? ".event" : ""}`, { text: pin.badge }) : null;
       const hit = el("button.vt-pin-hit", { type: "button", "aria-label": pin.speech, dataset: { test: `vt-pin-${pin.id}` },
         onclick: (event) => { event.stopPropagation(); if (pin.id === sel && !overview) go(); else select(pin.id); } });
       return el(`div.vt-pin${pin.off ? ".off" : ""}${pin.closed ? ".closed" : ""}${pin.guide ? ".guide" : ""}${pin.art ? ".has-art" : ""}`, {
@@ -292,11 +298,7 @@ export function createMapScene(frame) {
         el("i.vt-pin-ring"),
         el("span.vt-pin-body", [
           signOf(pin, mapK),
-          owner || guestCount ? el("span.vt-avatars.vt-pin-faces", { "aria-hidden": "true" }, [
-            owner ? face(owner) : null,
-            guestCount ? el("span.vt-guest-count", { text: `+${guestCount}` }) : null,
-          ]) : null,
-          pin.closed ? el("em.vt-pin-badge.off", { text: "休" }) : pin.badge ? el(`em.vt-pin-badge${pin.hidane ? ".hidane" : pin.badge === "!" ? ".event" : ""}`, { text: pin.badge }) : null,
+          people || badge ? el("span.vt-pin-status", { "aria-hidden": "true" }, [people, badge]) : null,
           pin.lesson ? el("em.vt-pin-lesson", { text: pin.lesson }) : null,
           logo ? hit : null,
         ]),
@@ -311,11 +313,14 @@ export function createMapScene(frame) {
     const pin = current();
     if (cardPin === pin) return;
     cardPin = pin;
-    name.innerHTML = `<b>${escapeHtml(pin?.name || "")}</b>`;
-    if (!pin) { card.replaceChildren(); return; }
+    if (!pin) { name.replaceChildren(); card.replaceChildren(); return; }
     const [primary, ...guests] = pin.people;
     const who = primary?.name || pin.area || pin.name;
     const [categoryIcon, categoryLabel] = DESTINATION_LABELS[pin.category];
+    name.replaceChildren(
+      el("b", { text: pin.name }),
+      el("span.vt-dest-type", { html: icon(categoryIcon) }, [categoryLabel]),
+    );
     // tonari の客席では料金を取らない。入店後に有料の別行動を選ぶ場合はそちらで表示する。
     const price = pin.cost > 0 || (pin.id === "tonari" && !pin.locked)
       ? el("span.vt-perk.price", [el("b", { text: yen(pin.cost) }), el("small", { text: "円" })]) : null;
@@ -323,8 +328,7 @@ export function createMapScene(frame) {
       ...(photo ? [photo] : []),
       el("div.vt-who", [
         avatars(pin),
-        el("span.vt-dest-type", { html: icon(categoryIcon) }, [categoryLabel]),
-        el("b", { text: who }),
+        el("span.vt-person-name", [el("b", { text: who, style: { "--name-length": String(Math.max(1, [...who].length)) } })]),
         guests.length ? el("span.sr-only", { text: `ほか在店：${guests.map((person) => person.name).join("、")}` }) : null,
       ]),
       ...(price ? [price] : []),

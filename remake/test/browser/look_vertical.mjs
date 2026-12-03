@@ -864,8 +864,9 @@ await suite("look_vertical", async (check) => {
       return window.openGuestMap(false);
     });
     const card = page.locator(t("vt-dest"));
-    const name = card.locator(".vt-who > b");
-    const category = card.locator(".vt-dest-type");
+    const name = card.locator(".vt-person-name b");
+    const heading = page.locator(t("vt-map-name"));
+    const category = heading.locator(".vt-dest-type");
     const count = card.locator(".vt-guest-count");
     const pin = page.locator('.vt-pin[data-spot="tonari"]');
     const pinCount = pin.locator(".vt-guest-count");
@@ -875,6 +876,9 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("vt-row-tonari")).click();
     assert.equal(await name.textContent(), expected[0]);
     assert.equal(await category.textContent(), "シーシャ屋");
+    const title = await heading.locator("b").boundingBox();
+    const type = await category.boundingBox();
+    assert(type.x >= title.x + title.width && type.y < title.y + title.height, "the type is beside the shop name");
     assert.equal(await card.locator(".vt-perk").textContent(), "0円");
     assert.doesNotMatch(await card.textContent(), /客席でつむぎに会える/);
     assert.equal(await count.textContent(), "+1");
@@ -922,6 +926,40 @@ await suite("look_vertical", async (check) => {
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-type-${id}.png` });
     }
   }, { ...SHORT, hasTouch: false, isMobile: false, pageEntry: entry });
+
+  await check("festa-owner-and-event-on-map", async page => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { chooseSpot } = await import("./js/daily/map.js");
+      const { chapterFourDubaiDefinition } = await import("./js/chapters/ch4-dubai-daily.js");
+      const { CH4_PROLOGUE } = await import("./js/chapters/ch4-progress.js");
+      const s = newGame();
+      Object.assign(s, { chapter: 4, day: 50, slot: 1, phase: "daily", money: 42000 });
+      Object.assign(s.flags, { _vertical_map_tutorial_done: true, _ch2_region: "dubai",
+        _ch4: { part: "free", stage: CH4_PROLOGUE.length, titleSeen: true, firstDay: 1,
+          day: 5, startDay: 46, read: {}, resolution: 0, attempts: 0, routeVersion: 2 } });
+      s.met.da_silva = true;
+      void chooseSpot(chapterFourDubaiDefinition({}).mapOptions());
+    });
+    await openMapList(page);
+    await page.locator(t("vt-row-ch4_dubai_festa")).tap();
+    const card = page.locator(t("vt-dest"));
+    const owner = card.locator(".vt-person-name b");
+    assert.equal(await owner.textContent(), "ダ・シルヴァ太陽");
+    assert.equal(await card.locator(".vt-perk").textContent(), "6,000円");
+    const lines = await owner.evaluate(async el => {
+      await document.fonts.ready;
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getClientRects().length;
+    });
+    assert.equal(lines, 1, "the full name fits on one line beside the price");
+    const pin = page.locator('.vt-pin[data-spot="ch4_dubai_festa"]');
+    const [face, badge, logo] = await pin.evaluate(node => [".vt-pin-faces", ".vt-pin-badge.event", ".vt-pin-art"]
+      .map(selector => node.querySelector(selector).getBoundingClientRect().toJSON()));
+    assert(badge.x >= face.x + face.width && badge.y < face.y + face.height && badge.y + badge.height <= logo.y,
+      "the event badge is beside the owner above the logo");
+  }, { ...TALL, pageEntry: entry });
 
   await check("first-shop-errand-shows-lemon-plus-without-scrolling", async page => {
     await page.evaluate(async () => {
