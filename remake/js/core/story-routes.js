@@ -53,9 +53,20 @@ export function selectStoryEnding(routes, state, context = {}) {
   return [routes.ending.start, routes.ending.normal, ...epilogue, routes.ending.daily];
 }
 
+// 修羅場の反応（romance[id].conflict）を読む並び。弱い怒りから強い怒りへの固定順（2026-12-03 オーナー決定・Issue #4690）。
+// その場にいる恋人だけを、この順で読む。恋人になった順・隣に座った席には左右されない（打ち上げとスタッフロールの後で同じ並び）。
+export const CONFLICT_REACTION_ORDER = Object.freeze(["rio", "mashiro", "noor", "samechan", "minto", "ageha", "hiyori", "tsumugi"]);
+const reactionRank = id => {
+  const at = CONFLICT_REACTION_ORDER.indexOf(id);
+  return at < 0 ? CONFLICT_REACTION_ORDER.length : at;
+};
+/** 反応の並びに並べ替える（表に無い id は、元の順のまま最後に回す）。 */
+export const conflictReactionOrder = ids => [...ids].sort((a, b) => reactionRank(a) - reactionRank(b));
+
 // ending_daily_smoke とスタッフロールの後に呼ぶ。前夜の茶化しとは別の場面。
 // unresolved は修羅場で傷ついた恋人（location_contract.unresolved）。context.unresolved は先に修羅場を済ませた恋人。
 // talks はその一人ずつの話し直し（romance[id].talk）を unresolved と同じ順に並べたもの。読み終えた人から解除する（runner 側）。
+// participants・unresolved・talks は恋人になった順のまま。反応の場面だけを CONFLICT_REACTION_ORDER の順で読む。
 export function selectPostEndingConflict(routes, state, context = {}) {
   const lovers = [...new Set(state.lovers || [])].filter(id => routes.heroine_ids.includes(id));
   const local = lovers.filter(id => (context.present || []).includes(id));
@@ -64,7 +75,7 @@ export function selectPostEndingConflict(routes, state, context = {}) {
     const unresolved = [...new Set([...(context.unresolved || []), ...local])];
     return {
       kind: "conflict", participants: local,
-      scenes: [routes.conflict.open, ...local.map(id => routes.romance[id].conflict),
+      scenes: [routes.conflict.open, ...conflictReactionOrder(local).map(id => routes.romance[id].conflict),
         routes.conflict.close, routes.conflict.pending_ending],
       unresolved, talks: talks(unresolved),
     };

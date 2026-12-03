@@ -448,6 +448,11 @@
       "dialogue_id": "shuraba_minto",
       "lines": [
         {
+          "type": "show_cg",
+          "cg_id": "cg_ch5_shuraba_minto",
+          "portrait_only": true
+        },
+        {
           "speaker": "minto",
           "face": "ura_normal",
           "text": "私たち、付き合ってるよね",
@@ -480,6 +485,10 @@
           "speaker": "hajime",
           "face": "sad",
           "text": "みんとなら笑って許してくれるって、甘えてた。……ごめん"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         }
       ],
       "branches": {
@@ -497,6 +506,11 @@
       "dialogue_id": "shuraba_tsumugi",
       "lines": [
         {
+          "type": "show_cg",
+          "cg_id": "cg_ch5_shuraba_tsumugi",
+          "portrait_only": true
+        },
+        {
           "speaker": "tsumugi",
           "face": "evil",
           "text": "……ちゃんと聞くのは、初めてです",
@@ -510,25 +524,29 @@
         },
         {
           "speaker": "tsumugi",
-          "face": "sad",
-          "text": "今も、一緒に描きたいもの、探してたのに"
+          "face": "evil",
+          "text": "そうですか。私だけじゃ、なかったんですね"
         },
         {
           "speaker": "tsumugi",
-          "face": "sad",
-          "text": "でも今は、スケッチブックを開く気になれません"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "sad",
-          "text": "少し、離れます。……今は、描きたくないです",
+          "face": "evil",
+          "text": "怒ってません。……全部、覚えてるだけです。いつ、どの席で、誰の隣にいたか",
           "beat": 400,
           "duck": true
         },
         {
+          "speaker": "tsumugi",
+          "face": "evil",
+          "text": "だから、どこにも行かないでください。……ね、はじめさん"
+        },
+        {
           "speaker": "hajime",
           "face": "sad",
-          "text": "……分かった。ごめん"
+          "text": "……つむぎちゃん"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         }
       ],
       "branches": {
@@ -545,6 +563,11 @@
     {
       "dialogue_id": "shuraba_rio",
       "lines": [
+        {
+          "type": "show_cg",
+          "cg_id": "cg_ch5_shuraba_rio",
+          "portrait_only": true
+        },
         {
           "speaker": "rio",
           "face": "serious",
@@ -578,6 +601,10 @@
           "speaker": "hajime",
           "face": "sad",
           "text": "取り替えるつもりは……いや。そう扱いました"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         }
       ],
       "branches": {
@@ -594,6 +621,11 @@
     {
       "dialogue_id": "shuraba_ageha",
       "lines": [
+        {
+          "type": "show_cg",
+          "cg_id": "cg_ch5_shuraba_ageha",
+          "portrait_only": true
+        },
         {
           "speaker": "ageha",
           "face": "serious",
@@ -627,6 +659,10 @@
           "speaker": "hajime",
           "face": "sad",
           "text": "……察してほしいって、黙ってた"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         }
       ],
       "branches": {
@@ -643,6 +679,11 @@
     {
       "dialogue_id": "shuraba_mashiro",
       "lines": [
+        {
+          "type": "show_cg",
+          "cg_id": "cg_ch5_shuraba_mashiro",
+          "portrait_only": true
+        },
         {
           "speaker": "mashiro",
           "face": "sad",
@@ -676,6 +717,10 @@
           "speaker": "hajime",
           "face": "sad",
           "text": "……うん。今日は、追いかけない"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         }
       ],
       "branches": {
@@ -693,6 +738,11 @@
       "dialogue_id": "shuraba_samechan",
       "lines": [
         {
+          "type": "show_cg",
+          "cg_id": "cg_ch5_shuraba_samechan",
+          "portrait_only": true
+        },
+        {
           "speaker": "samechan",
           "face": "ventriloquism",
           "text": "勇者よ、ほかの者にも誓いを立てていたのか",
@@ -709,6 +759,11 @@
           "face": "serious",
           "text": "今は、わしが話すのじゃ",
           "beat": 400
+        },
+        {
+          "speaker": "samechan",
+          "face": "serious",
+          "text": "……ひどいのじゃ"
         },
         {
           "type": "condition",
@@ -731,6 +786,10 @@
           "speaker": "hajime",
           "face": "sad",
           "text": "……信じて待ってくれてたのに、隠してました。ごめんなさい"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         }
       ],
       "branches": {
@@ -748,15 +807,15 @@
       "dialogue_id": "shuraba_hiyori",
       "lines": [
         {
+          "type": "show_cg",
+          "cg_id": "cg_ch5_shuraba_hiyori",
+          "portrait_only": true
+        },
+        {
           "speaker": "hiyori",
           "face": "normal",
           "text": "私にも、好きって言ってくれたよね",
           "beat": 500
-        },
-        {
-          "speaker": "hiyori",
-          "face": "sad",
-          "text": "……大丈夫って、先に言いそうになっちゃった"
         },
         {
           "type": "condition",
@@ -766,11 +825,20 @@
         },
         {
           "speaker": "hiyori",
-          "face": "serious",
-          "text": "大丈夫じゃないよ、今は",
-          "inner": "怒っていい。笑って片付けなくていい",
+          "face": "office_mukii",
+          "text": "……ごめん、もう無理。儚い女は、やめた"
+        },
+        {
+          "speaker": "hiyori",
+          "face": "axe_shout",
+          "text": "ちょっと表、出ようか。斧、持ってきてるから",
           "beat": 400,
           "duck": true
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "持ってきてるの！？ ……ごめん、ほんとにごめん"
         },
         {
           "speaker": "hiyori",
@@ -781,6 +849,10 @@
           "speaker": "hajime",
           "face": "sad",
           "text": "……平気な顔、させようとしてました"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         }
       ],
       "branches": {

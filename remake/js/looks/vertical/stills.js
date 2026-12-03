@@ -46,9 +46,22 @@ export const PORTRAIT_STILLS = new Set([
   "cg_rio_lover_wet",
   "cg_ch4_beach_lover_tsumugi", "cg_ch4_beach_lover_minto", "cg_ch4_beach_lover_rio", "cg_ch4_beach_lover_ageha",
   "cg_ch4_beach_lover_mashiro", "cg_ch4_beach_lover_samechan", "cg_ch4_beach_lover_hiyori", "cg_ch4_beach_lover_noor",
+  // 第5章の修羅場の反応（縦だけの絵・portrait_only。1枚1人、はじめの視点。2026-12-03 オーナー決定、Issue #4690）。
+  // ヌール（cg_ch5_shuraba_noor）は #4659 の後で足す。
+  "cg_ch5_shuraba_rio", "cg_ch5_shuraba_mashiro", "cg_ch5_shuraba_samechan", "cg_ch5_shuraba_minto",
+  "cg_ch5_shuraba_ageha", "cg_ch5_shuraba_hiyori", "cg_ch5_shuraba_tsumugi",
+]);
+
+// 台本と登録だけ先に入れ、絵のファイルがまだ無い縦の絵。ここにある間は URL を返さず、会話は立ち絵のまま進む
+// （絵の無い登録を読むと 404 が出て、横持ちから縦へ回した時は空の絵の枠が立ち絵を隠す）。
+// 絵を remake/img/cgs/portrait/<id>.webp に置いたら、ここから外す。
+export const PORTRAIT_STILLS_AWAITING_ART = new Set([
+  // 第5章の修羅場の反応（Issue #4690。絵は未生成）
+  "cg_ch5_shuraba_rio", "cg_ch5_shuraba_mashiro", "cg_ch5_shuraba_samechan", "cg_ch5_shuraba_minto",
+  "cg_ch5_shuraba_ageha", "cg_ch5_shuraba_hiyori", "cg_ch5_shuraba_tsumugi",
 ]);
 
 /** 縦の絵の URL（無ければ null） */
 export function portraitStillUrl(id) {
-  return id && PORTRAIT_STILLS.has(id) ? imgFileUrl(`cgs/portrait/${id}.webp`) : null;
+  return id && PORTRAIT_STILLS.has(id) && !PORTRAIT_STILLS_AWAITING_ART.has(id) ? imgFileUrl(`cgs/portrait/${id}.webp`) : null;
 }
