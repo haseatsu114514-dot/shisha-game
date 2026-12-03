@@ -1,5 +1,5 @@
 // 穴の数・天候は採点の直減点ではなく、実際の温度の動きへつなぐ。
-import { rokuroShape } from "../core/rokuro.js";
+import { SHAPES, rokuroShape } from "../core/rokuro.js";
 import { clamp, rand } from "../core/util.js";
 import { DB } from "../core/data.js";
 import { state } from "../core/state.js";
@@ -45,7 +45,8 @@ export function steamTemperatureRange(cs, seconds) {
   if (!seconds) return null;
   const selected = { ...cs, steamSeconds: seconds };
   const prediction = cs.steamPrediction ?? { precision: 0, offset: 0, transfer: 1 };
-  const glazeBonus = rokuroShape(cs.equip?.bowl) ? 1 / 9 : 0;
+  // 雲窯の器の示温釉: 形ごとの洞察★の数だけ、目安が細かくなる（椀は★2つ・ほかは★1つ。core/rokuro.js の SHAPES）
+  const glazeBonus = (SHAPES[rokuroShape(cs.equip?.bowl)]?.insightBonus ?? 0) / 9;
   const basePrecision = clamp((prediction.precision ?? 0) + glazeBonus, 0, 1);
   const mastery = mixMasteryProfile(cs.masteryAtStart ? { flavorMastery: cs.masteryAtStart } : state, cs.mix, DB.flavorById);
   const precision = basePrecision + (1 - basePrecision) * mastery.forecastGain;

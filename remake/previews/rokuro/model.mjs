@@ -8,10 +8,13 @@
 //   pull   挽き上げ: 金の輪が下から上へ上がる。指（handY）で追う。3回
 //   shape  形     : 左右に動かして口の広さを決める。離すと、近い形（筒・椀・平）に決まる
 //   cut    糸切り : ペダルを戻して、止まってから糸を引く（回ったまま切ると底がねじれる）
+//
+// 段（初級・中級・上級。2026-12-02 オーナー「上級まであってクリアで火種」）は、ほかのミニゲームと同じ共通の型（core/play-tiers.js）。
+// 段で変わるのは金の帯・金の線の幅、挽き上げの輪の速さ、形のずれの厳しさだけで、工程と評価の線は同じ。クリアはどの段も評価B以上。
 
-import { SHAPES, SHAPE_IDS, GRADES, hagalSpec } from "../../js/core/rokuro.js";
-export { SHAPES, SHAPE_IDS, GRADES, hagalSpec };
-export { GRADE_BONUS } from "../../js/core/rokuro.js";
+import { SHAPES, SHAPE_IDS, GRADES, hagalSpec, rokuroCleared, ROKURO_CLEAR_GRADE } from "../../js/core/rokuro.js";
+import { TIERS, TIER_LABEL } from "../../js/core/play-tiers.js";
+export { SHAPES, SHAPE_IDS, GRADES, hagalSpec, rokuroCleared, ROKURO_CLEAR_GRADE, TIERS, TIER_LABEL };
 
 export const STEPS = Object.freeze(['center', 'open', 'pull', 'shape', 'cut']);
 export const STEP_LABELS = Object.freeze({ center: '芯出し', open: '穴あけ', pull: '挽き上げ', shape: '形', cut: '糸切り' });
@@ -19,18 +22,41 @@ export const STEP_LABELS = Object.freeze({ center: '芯出し', open: '穴あけ
 export const SPEED_BANDS = Object.freeze({ center: [0.65, 1], open: [0.45, 0.8], pull: [0.3, 0.6], shape: [0.25, 0.55], cut: [0, 0.2] });
 export const CENTER = Object.freeze({ band: [0.45, 0.78], sweet: 0.615, burst: 0.92, burstHold: 0.5, done: 0.06, rise: 0.5, fall: 0.6, rate: 0.36, budget: 7 });
 export const OPEN = Object.freeze({ target: [0.78, 0.86], ideal: 0.82, pierce: 0.97, rate: 0.32, slow: 0.6, offRate: 0.12 });
-export const PULL = Object.freeze({ count: 3, duration: 1.6, tolerance: 0.12 });
+export const PULL = Object.freeze({ count: 3, duration: 1.6, tolerance: 0.12, slack: 0.03, span: 0.2 });
+/**
+ * 段ごとの難しさ。中級は試作の時の値（上の CENTER・OPEN・PULL）。
+ * - 初級: 金の帯・金の線が広く、押しすぎ・沈めすぎに余裕がある。輪はゆっくり上がり、少しずれても満点
+ * - 上級: 金の帯・金の線が細く、押しすぎるとすぐ崩れ、底もすぐ抜ける。輪は速く、ずれに厳しい。形も狙った位置に止める
+ */
+export const TIER_PARAMS = Object.freeze({
+  easy: Object.freeze({
+    center: Object.freeze({ ...CENTER, band: [0.4, 0.82], sweet: 0.61, burst: 0.95, burstHold: 0.7, rate: 0.5, budget: 9 }),
+    open: Object.freeze({ ...OPEN, target: [0.74, 0.88], ideal: 0.81, pierce: 0.985, rate: 0.28 }),
+    pull: Object.freeze({ ...PULL, duration: 2.0, slack: 0.05, span: 0.26 }),
+    shapeMiss: 110,
+  }),
+  normal: Object.freeze({ center: CENTER, open: OPEN, pull: PULL, shapeMiss: 150 }),
+  hard: Object.freeze({
+    center: Object.freeze({ ...CENTER, band: [0.5, 0.72], sweet: 0.61, burst: 0.86, burstHold: 0.35, rate: 0.3, budget: 6 }),
+    open: Object.freeze({ ...OPEN, target: [0.8, 0.845], ideal: 0.82, pierce: 0.95, rate: 0.36 }),
+    pull: Object.freeze({ ...PULL, duration: 1.3, slack: 0.02, span: 0.16 }),
+    shapeMiss: 190,
+  }),
+});
+export const tierParams = tier => TIER_PARAMS[TIERS.includes(tier) ? tier : 'normal'];
 /** これより均一さ（evenness）が低い器は「ゆがみ」の説明が付く（性能には効かない） */
 export const WARP_LINE = 0.55;
 export const WEIGHTS = Object.freeze({ center: 0.25, open: 0.2, pull: 0.3, shape: 0.15, cut: 0.1 });
-export const RESULT_VERSION = 1;
+export const RESULT_VERSION = 2; // 2: 段（tier）と、この回にクリアした段（clears）を足した
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const clamp01 = v => clamp(Number.isFinite(v) ? v : 0, 0, 1);
 const round = (v, digits = 2) => Math.round(v * 10 ** digits) / 10 ** digits;
 
-export function createThrow() {
+export function createThrow(tier = 'normal') {
+  const t = TIERS.includes(tier) ? tier : 'normal';
   return {
+    tier: t, cfg: TIER_PARAMS[t],
     step: 'center', time: 0, stepTime: 0, speed: 0, angle: 0, wasPress: false, needRelease: false, done: false,
     speedState: 'slow', offBand: {}, scores: {},
     pressure: 0, overHold: 0, wobble: 1, collapses: 0, centerHalf: false,
@@ -51,13 +77,13 @@ export function gradeFor(score) {
 }
 
 /** 挽き上げ1回ぶんの出来（0〜1）。指と金の輪の平均のずれから決める */
-export function pullAccuracy(meanError) {
-  return clamp01(1 - Math.max(0, meanError - 0.03) / 0.2);
+export function pullAccuracy(meanError, cfg = PULL) {
+  return clamp01(1 - Math.max(0, meanError - cfg.slack) / cfg.span);
 }
 
 /** 壁の高さの進み（0〜3）。描画用 */
 export function wallProgress(s) {
-  return s.pulls.length + (s.pull ? clamp01(s.pull.t / PULL.duration) : 0);
+  return s.pulls.length + (s.pull ? clamp01(s.pull.t / (s.cfg?.pull ?? PULL).duration) : 0);
 }
 
 function finishStep(s, name, score, events) {
@@ -98,6 +124,7 @@ export function step(s, dt, input = {}) {
   s.speedState = s.speed < lo - 0.02 ? 'slow' : s.speed > hi + 0.02 ? 'fast' : 'ok';
   const speedOk = s.speedState === 'ok';
   if (!speedOk && s.step !== 'cut') s.offBand[s.step] = (s.offBand[s.step] || 0) + dt;
+  const cfg = s.cfg ?? TIER_PARAMS.normal, CENTER = cfg.center, OPEN = cfg.open, PULL = cfg.pull;
 
   switch (s.step) {
     case 'center': {
@@ -163,7 +190,7 @@ export function step(s, dt, input = {}) {
         const complete = s.pull.t >= PULL.duration;
         if (complete || !press) {
           const t = Math.max(s.pull.t, 1e-3);
-          let accuracy = pullAccuracy(s.pull.err / t);
+          let accuracy = pullAccuracy(s.pull.err / t, PULL);
           if (!complete) accuracy *= clamp01(s.pull.t / PULL.duration);
           if (s.pull.off / t > 0.3) accuracy *= 0.8;
           accuracy = round(accuracy);
@@ -193,7 +220,7 @@ export function step(s, dt, input = {}) {
         if (s.shapeMoved >= 0.15 && s.holdTime >= 0.3) {
           s.shape = nearestShape(s.shapeX);
           const miss = Math.abs(s.shapeX - SHAPES[s.shape].x);
-          finishStep(s, 'shape', 100 - miss * 150 - offBandPenalty(s, 'shape', 5), events);
+          finishStep(s, 'shape', 100 - miss * cfg.shapeMiss - offBandPenalty(s, 'shape', 5), events);
         } else events.push({ type: 'shapeHint' });
       }
       break;
@@ -230,7 +257,7 @@ export function throwResult(s) {
   const even = evenness(s);
   const result = {
     type: 'rokuro-result', version: RESULT_VERSION,
-    grade: gradeFor(score), score, shape: s.shape,
+    grade: gradeFor(score), score, shape: s.shape, tier: s.tier ?? 'normal', cleared: rokuroCleared(gradeFor(score)),
     steps: Object.fromEntries(STEPS.map(name => [name, s.scores[name] ?? 0])),
     evenness: even, warped: even < WARP_LINE,
     collapses: s.collapses, piercedBottom: s.pierced, twisted: s.twisted,
@@ -243,12 +270,15 @@ export function throwResult(s) {
 export function readRokuroResult(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
   if (data.type !== undefined && data.type !== 'rokuro-result') return null;
-  if (data.version !== RESULT_VERSION || !SHAPE_IDS.includes(data.shape) || !GRADES.includes(data.grade)) return null;
+  if (data.version !== RESULT_VERSION || !SHAPE_IDS.includes(data.shape) || !GRADES.includes(data.grade) || !TIERS.includes(data.tier)) return null;
   const score = Number(data.score), even = Number(data.evenness);
   if (!Number.isFinite(score) || score < 0 || score > 100 || !Number.isFinite(even) || even < 0 || even > 1) return null;
   if (gradeFor(score) !== data.grade) return null;
+  // この回（「もう一度」を含む）にクリアした段。この結果自身がクリアなら、その段も入れる。知らない段は捨てる
+  const clears = TIERS.filter(t => (Array.isArray(data.clears) && data.clears.includes(t)) || (t === data.tier && rokuroCleared(data.grade)));
   const result = {
-    grade: data.grade, score: Math.round(score), shape: data.shape, evenness: round(even), warped: even < WARP_LINE,
+    grade: data.grade, score: Math.round(score), shape: data.shape, tier: data.tier, cleared: rokuroCleared(data.grade), clears,
+    evenness: round(even), warped: even < WARP_LINE,
     collapses: Number.isInteger(data.collapses) && data.collapses >= 0 ? data.collapses : 0,
     piercedBottom: data.piercedBottom === true, twisted: data.twisted === true,
   };
@@ -260,6 +290,7 @@ export function readRokuroResult(data) {
  * 試験用の自動操縦（?pilot=auto）。いまの状態から、上手な人の入力を返す。shape は目指す形
  */
 export function pilotInput(s, shape = 'wan', memory = {}) {
+  const cfg = s.cfg ?? TIER_PARAMS.normal, OPEN = cfg.open, PULL = cfg.pull;
   const band = SPEED_BANDS[s.step];
   const pedal = s.step === 'cut' ? 0 : (band[0] + band[1]) / 2;
   const input = { pedal, press: false, handX: 0, handY: 0 };
@@ -284,7 +315,7 @@ export function pilotInput(s, shape = 'wan', memory = {}) {
         input.press = memory.idle > 10;
         if (input.press) memory.idle = 0;
       }
-      input.handY = s.pull ? clamp01((s.pull.t + 1 / 60) / PULL.duration) : 0;
+      input.handY = s.pull ? clamp01((s.pull.t + (memory.dt ?? 1 / 60)) / PULL.duration) : 0;
       break;
     case 'shape': {
       if (s.speedState !== 'ok') break;

@@ -658,7 +658,7 @@
       "capacity": 18,
       "not_for_sale": true,
       "unsellable": true,
-      "description": "細身で深く、適温の幅は狭め。熱で藍から朱に変わる示温釉をかけた、自分で挽いた器。"
+      "description": "自分で挽いた、店には並ばない器。深い筒に熱がこもり、蒸らしで早く温まって冷めにくいが、適温の幅は狭い。熱で藍から朱に変わる示温釉。"
     },
     {
       "id": "rokuro_wan",
@@ -673,7 +673,7 @@
       "capacity": 15,
       "not_for_sale": true,
       "unsellable": true,
-      "description": "丸い口で、適温の幅はやや広め。熱で藍から朱に変わる示温釉をかけた、自分で挽いた器。"
+      "description": "自分で挽いた、店には並ばない器。丸い胴に示温釉が厚くのり、熱の色がいちばん読みやすい。適温の幅はやや狭め。"
     },
     {
       "id": "rokuro_hira",
@@ -688,7 +688,7 @@
       "capacity": 13,
       "not_for_sale": true,
       "unsellable": true,
-      "description": "浅く口が開き、適温の幅は広め。熱で藍から朱に変わる示温釉をかけた、自分で挽いた器。"
+      "description": "自分で挽いた、店には並ばない器。浅く口が開いて、ひと口ごとに熱が大きく動き、すぐ冷める。熱で藍から朱に変わる示温釉。"
     },
     {
       "id": "kumogama_phunnel",

@@ -19,20 +19,38 @@
 
 工程が変わる時は、いったん指を離してから次の操作が始まる（押しっぱなしのまま次の工程が勝手に進まない）。上手に遊ぶと約15秒、初めてなら1〜2分。
 
-評価は5工程の点（0〜100）の重み付き合計（芯出し 25%・穴あけ 20%・挽き上げ 30%・形 15%・糸切り 10%）。S は 90 以上、A は 75 以上、B は 55 以上、それ未満は C。段（初級・中級・上級）は持たない「体験」として作った（てつこと同じ扱いにするかは Issue でオーナーに確認する）。
+評価は5工程の点（0〜100）の重み付き合計（芯出し 25%・穴あけ 20%・挽き上げ 30%・形 15%・糸切り 10%）。S は 90 以上、A は 75 以上、B は 55 以上、それ未満は C。上の表の数値は中級のもの。
+
+## 段（初級・中級・上級）と火種
+
+2026-12-02 オーナー「上級まであってクリアで火種」。ほかのミニゲームと同じ共通の型（`remake/js/core/play-tiers.js`・`docs/master_spec.md` の「ミニゲームの三段階」）に乗せた。
+
+- 初級は最初から、中級・上級はひとつ下の段のクリアで開く。**クリアはどの段も評価B以上**。上の段をクリアしたら下の段もクリア済み。はじめの札で段を選ぶ（前に選んだ段か、開いている中でいちばん上）。
+- 段で変わるのは難しさだけ（`model.mjs` の `TIER_PARAMS`。工程・評価の線・ハガルの性能は同じ）:
+
+| 段 | 芯出しの金の帯 | 押しすぎ（崩れ） | 穴あけの金の帯 | 底が抜ける | 金の輪 | ずれの甘さ |
+|---|---|---|---|---|---|---|
+| 初級 | 0.40〜0.82 | 0.95 を 0.7 秒 | 0.74〜0.88 | 0.985 | 2.0 秒 | 0.05 まで満点 |
+| 中級 | 0.45〜0.78 | 0.92 を 0.5 秒 | 0.78〜0.86 | 0.97 | 1.6 秒 | 0.03 まで満点 |
+| 上級 | 0.50〜0.72 | 0.86 を 0.35 秒 | 0.80〜0.845 | 0.95 | 1.3 秒 | 0.02 まで満点 |
+
+- 「もう一度」は、はじめの札に戻る（この回にクリアして開いた段も選べる）。
+- 段のクリアは、本編で器を窯に入れた時に記録する（この回にクリアした段のうち、いちばん上。`growth.playTiers.rokuro`）。**上級を初めてクリアしたら白火1つ**（`growth-board-data.js` の `rokuro-hard`。周回でも一度だけ）。体験をやめた（←）ら何も記録しない。デバッグのミニゲームから開いた時も記録しない。
 
 ## 焼き上がるハガル（示温釉）
 
 雲窯の試作の釉薬「示温釉」は、熱で藍から朱へ色が移る。性能は本編と共通の `remake/js/core/rokuro.js` で決まり、試遊ページの `model.mjs` からも `hagalSpec(result)` を使える。
 
-| 形 | 詰める量 | 適温帯の広さ | 絵 |
-|---|---|---|---|
-| 筒（tsutsu） | 18g | ×0.96 | `bowl_empty_rokuro_tsutsu.png` / `_hot` |
-| 椀（wan） | 15g | ×1.04 | `bowl_empty_rokuro_wan.png` / `_hot` |
-| 平（hira） | 13g | ×1.10 | `bowl_empty_rokuro_hira.png` / `_hot` |
+2026-12-02 オーナー「ガチ勢が使うってよりは市販ではない面白いスペック　ほぼコレクションアイテム」: 適温帯の広さは店のファンネル（80beat ×1.08・雲窯ファンネル ×1.10・ナイトサイド ×1.12）より下にし、代わりに**形ごとのくせ**を付けた。評価と段は器の記録で、性能は変えない（前は評価で広さに +0.06 まで上乗せし、平の S が ×1.16 でいちばん強かった）。
 
-- 評価で適温帯の広さに上乗せ: S +0.06、A +0.04、B +0.02、C 0。
-- 示温釉（`glaze: 'thermo'`、`insightBonus: 1`）: 器の色で熱が読めるので、蒸らし温度の目安が洞察★1つ分狭くなる。温度計の横の器も実温度に合わせて色が移る。
+| 形 | 詰める量 | 適温帯の広さ | くせ | 絵 |
+|---|---|---|---|---|
+| 筒（tsutsu） | 18g | ×0.92 | 熱がこもる: 蒸らしで早く温まり（`steamRate` 1.12）、冷めにくい（`coolingRate` 0.8） | `bowl_empty_rokuro_tsutsu.png` / `_hot` |
+| 椀（wan） | 15g | ×0.96 | 色がよく見える: 示温釉で読める目安が洞察★2つ分（`insightBonus: 2`） | `bowl_empty_rokuro_wan.png` / `_hot` |
+| 平（hira） | 13g | ×1.00 | ひと口で熱が動く: 吸うたびに熱が大きく動き（`pullRate` 1.2）、すぐ冷める（`coolingRate` 1.15） | `bowl_empty_rokuro_hira.png` / `_hot` |
+
+- 示温釉（`glaze: 'thermo'`、`insightBonus`）: 器の色で熱が読めるので、蒸らし温度の目安が洞察★の数だけ狭くなる（椀は★2つ、筒・平は★1つ）。温度計の横の器も実温度に合わせて色が移る。
+- 同じ形は1個だけ手元に残す。残すのは上の段で挽いた器、同じ段なら評価が高い器（段の無い古い器は中級として比べる）。
 - 均一さ（`evenness`）が 0.55 未満なら `warped: true`。説明文（「少しゆがんだ。それも味」）だけで、性能には効かない。
 - 絵は `assets/ui/making/`（WebP は `remake/img/ui/making/`）。冷たい藍と、熱した朱の2枚を、結果の札でゆっくり切り替えて見せる。
 
@@ -41,18 +59,19 @@
 開き方は DJ（`remake/js/minigames/dj.js` の `runDjSet`）と同じ。`?embed=1` で開くと「←」が出る。送るのは2つだけ（`postMessage`、同じオリジン）:
 
 ```js
-// 結果の札で「これにする」を押した時に1回だけ（「もう一度」で挽き直した分は送らない）
-{ type: 'rokuro-result', version: 1, grade: 'A', score: 82, shape: 'wan',
+// 結果の札で「これにする」を押した時に1回だけ（「もう一度」で挽き直した器は送らない）。
+// tier はこの器を挽いた段、clears はこの回（「もう一度」を含む）にクリアした段
+{ type: 'rokuro-result', version: 2, grade: 'A', score: 82, shape: 'wan', tier: 'normal', cleared: true, clears: ['easy', 'normal'],
   steps: { center: 90, open: 84, pull: 76, shape: 88, cut: 100 },
   evenness: 0.79, warped: false, collapses: 0, piercedBottom: false, twisted: false,
-  hagal: { id: 'rokuro_wan', name: '雲窯の椀ハガル', shape: 'wan', capacity: 15, widthFactor: 1.08,
-           glaze: 'thermo', insightBonus: 1, warped: false, grade: 'A',
+  hagal: { id: 'rokuro_wan', name: '雲窯の椀ハガル', shape: 'wan', capacity: 15, widthFactor: 0.96,
+           glaze: 'thermo', insightBonus: 2, quirk: '色がよく見える', quirkNote: '…', warped: false, grade: 'A', tier: 'normal',
            art: { cool: 'bowl_empty_rokuro_wan.png', hot: 'bowl_empty_rokuro_wan_hot.png' } } }
 // 「←」か「これにする」の後。本編は iframe を片付ける
 { type: 'rokuro-exit' }
 ```
 
-本編は `readRokuroResult(data)`（`model.mjs`）で検査する。版・形・評価と点の対応が合わないものは `null`。性能は送られた値を使わず、形と評価から作り直す。
+本編は `readRokuroResult(data)`（`model.mjs`）で検査する。版・形・段・評価と点の対応が合わないものは `null`。性能は送られた値を使わず、形から作り直す。clears の知らない段は捨てる。
 
 引数:
 
@@ -63,6 +82,7 @@
 | `time=night` | 夜の工房（背景 `bg_kumogama_studio_night`） |
 | `style=classic` | メグルの顔アイコンを現行版の絵にする（既定は新版） |
 | `pilot=auto&shape=tsutsu\|wan\|hira&rate=1〜6` | 試験用の自動操縦（上手な人の入力で最後まで挽く） |
+| `tiers=easy,normal&tier=normal&cleared=easy` | 選べる段・はじめに選んでおく段・クリア済みの段（本編が `play-tiers.js` の記録から渡す）。`embed` も `tiers` も無い単体の時は全部の段を選べて、はじめは中級 |
 
 ## ファイル
 
@@ -74,7 +94,7 @@
 
 ## デバッグから遊ぶ
 
-`?debug=1` で開き、左下の「DBG」→「ミニゲーム（セーブに記録しない）」の「ろくろ（雲窯）」。本編と同じ画面を開くが、焼いたハガルは記録しない（`remake/js/dev/minigame-launcher.js`）。右上の「←」か左下の「DBG・終了」で閉じる。
+`?debug=1` で開き、左下の「DBG」→「ミニゲーム（セーブに記録しない）」の「ろくろ（雲窯）」。本編と同じ画面を開き、段は全部選べる。焼いたハガルも段のクリアも記録しない（`remake/js/dev/minigame-launcher.js`）。右上の「←」か左下の「DBG・終了」で閉じる。
 
 ## テスト
 
