@@ -150,6 +150,7 @@ export function detectState(own = [], vertical = document.documentElement.datase
   const modal = byId("modal");
   const rect = stage.getBoundingClientRect();
   if (!rect.width || !rect.height) return GAP;
+  if (vertical && stage.querySelector("dialog.judge-ballot[open]")) return { kind: "scene", name: "tournament" };
   if (modal?.classList.contains("show")) {
     // 演出の層の操作する画面（心得の盤など）が上に出ていれば、そちらを現行の画面で見せる
     if (byId("fx")?.querySelector(FX_INTERACTIVE)) return NONE;

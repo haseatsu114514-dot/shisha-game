@@ -747,7 +747,7 @@ html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-ver
   flex: 0 0 132px !important; width: 132px !important; height: 72px !important; margin-left: auto !important;
 }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .bench-top > .craft-rank .craft-rank-wide { inset: 0 !important; }
-html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .bench-top > .craft-rank[data-grade="unavailable"] {
+html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .bench-top > .craft-rank[data-grade="unavailable"]:not([hidden]) {
   flex-basis: auto !important; width: auto !important; height: 46px !important; padding: 0 16px; display: flex !important; align-items: center; gap: 8px;
   border: 1px solid #a98fc466; border-radius: 23px; background: #1b112a99;
 }

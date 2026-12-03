@@ -18,7 +18,7 @@ import { SENSU_BAR } from "./score.js";
 import { castCh1Votes, isSakuraiVotes, SAKURAI, sakuraiFocusOf, ch1RoundPoints, ch1BeforeLastStandings } from "./ch1-votes.js";
 import { evaluationOf, judgeComment, judgeDeductionReason } from "./feedback.js";
 import { craftRecognition } from "./recognition.js";
-import { VOTE_SCALE, voteStack as stackOf, judgePanel as panelOf, judgeLegend as legendOf, countUp, JUDGE_LOOK } from "./tournament-graphics.js";
+import { givenBy, VOTE_SCALE, voteStack as stackOf, judgePanel as panelOf, judgeLegend as legendOf, countUp, JUDGE_LOOK } from "./tournament-graphics.js";
 import { tournamentResultReason } from "./tournament-result-reason.js";
 import { tournamentStylesReady, stageLights, voteCeremony, showSting, showConfetti, sparkBurst, bustOf, flyToken,
   localPoint, showMoves, showMode, resultSplash } from "./tournament-show.js";
@@ -118,7 +118,8 @@ export async function showStandings(round, mine, cs = null, attempt = null, carr
   const table = attempt?.rulesVersion >= 2 ? attempt.voteAttempt.votes : interimPointTable(round);
   const values = totals(table, JUDGES.length, attempt?.voteAttempt?.baseVotes);
   const valuesBefore = totals(beforeTable, JUDGES.length, attempt?.voteAttempt?.baseVotes);
-  const feed = attempt?.rulesVersion >= 2 ? ["3人の審査員が、ここまでの工程に投票", `千須審査員長も${round}回目の配点を投入`] : round === 1
+  const chairVoted = givenBy(table, "sensu") > givenBy(beforeTable, "sensu");
+  const feed = attempt?.rulesVersion >= 2 ? ["ここまでの工程の審査が終了", chairVoted ? `千須審査員長も${round}回目の配点を投入` : "千須審査員長、持ち点を温存"] : round === 1
     ? [`${displayName("uezono", state)}、なるに2点・はじめに1点投入！`, "千須審査員長、まだ動かず"]
     : round === 2
       ? ["チャコール博士、アダムに3点投入！", "千須審査員長、10点まるまる温存"]
@@ -159,6 +160,7 @@ export async function showStandings(round, mine, cs = null, attempt = null, carr
   // 票が入る瞬間（TSH02）。板は入れた後の値で組んであり、ここで入れる前へ戻してから審査員ごとに票を飛ばす。板を押すと早送り。
   const ranked = (v) => ordered(v).map((id) => ({ id, rank: rankOf(id, v) }));
   const ceremony = voteCeremony({
+    ballot: { chapter: 1, round, event: "SMOKE CROWN CUP", craft: cs },
     host: board, judges: JUDGE_IDS, contestants: CONTESTANTS, before: beforeTable, after: table,
     base: attempt?.voteAttempt?.baseVotes || {}, rankBefore: ranked(valuesBefore), rankAfter: ranked(values),
     rowOf: (id) => board.querySelector(`.sd-row[data-id="${id}"]`), pointsOf: (row) => row.querySelector(".sd-points"),
@@ -167,11 +169,11 @@ export async function showStandings(round, mine, cs = null, attempt = null, carr
     onJudge: (judge, chip) => chip?.querySelectorAll(".ts-wait").forEach((node) => node.classList.remove("ts-wait")),
     lead: 1000,
   });
-  if (ceremony.moved) { SE.whoosh(); showSting(layers.fx, { eyebrow: `ROUND ${round}`, title: "JUDGES' VOTE", sub: "審査員の票が入ります", ms: 720 }); }
-  else SE.crowd(1.6);
+  if (ceremony.moved && !ceremony.closeup) { SE.whoosh(); showSting(layers.fx, { eyebrow: `ROUND ${round}`, title: "JUDGES' VOTE", sub: "審査員の票が入ります", ms: 720 }); }
+  else if (!ceremony.moved) SE.crowd(1.6);
   const skipCeremony = (event) => {
     if (event.type === "keydown" && event.key !== "Enter" && event.key !== " ") return;
-    if (board.dataset.ceremony !== "running") return;
+    if (ceremony.closeup || board.dataset.ceremony !== "running") return;
     if (event.type === "keydown") { event.preventDefault(); event.stopPropagation(); }
     ceremony.skip();
   };
@@ -248,7 +250,7 @@ export async function showStandings(round, mine, cs = null, attempt = null, carr
 function sakuraiBoard(p, index) {
   const info = SAKURAI.rounds[index], next = SAKURAI.rounds[index + 1];
   const points = ch1RoundPoints("uezono", index);
-  const allocation = p.comparisonBallot ? `本命に${points - 1}票・比較票1票`
+  const allocation = p.personalBallots ? "投入する点数は審査員次第" : p.comparisonBallot ? `本命に${points - 1}票・比較票1票`
     : points === 2 ? "1位も2位も1票" : "1位に2票・2位に1票";
   const views = p.views?.[index] || {}, picks = p.picks?.[index] || {};
   // 速報の行は凡例と同じ短い呼び名（上園・博士・千須）にそろえる。
@@ -265,7 +267,7 @@ function sakuraiBoard(p, index) {
       const pick = picks[judge];
       return [
         el("small.judge-focus", { text: `見る所：${sakuraiFocusOf(judge, index)}`, dataset: { test: "judge-focus", judge } }),
-        pick ? el("small.judge-pick.ts-vote-late", { text: `→ ${nameOf(pick.first)}${pick.points[pick.first]}・${nameOf(pick.second)}1`, dataset: { test: "judge-pick", judge } }) : null,
+        pick ? el("small.judge-pick.ts-vote-late", { text: pick.first ? `→ ${Object.entries(pick.points).map(([id, n]) => nameOf(id) + n).join("・")}` : "今回は見送り", dataset: { test: "judge-pick", judge } }) : null,
       ].filter(Boolean);
     },
   };
@@ -401,7 +403,7 @@ async function parin(screen, disaster) {
 
 // ---------------------------------------------------------------- 千須カットイン（持ち点の一括投入）
 
-export async function sensuCutin(rank, attempt = null) {
+export async function sensuCutin(rank, attempt = null, craft = null) {
   const styles = tournamentStylesReady();
   if (styles) await styles;
   const modern = attempt?.rulesVersion >= 2;
@@ -443,6 +445,7 @@ export async function sensuCutin(rank, attempt = null) {
     faceOf(judge, ".judge-face"), el("b", { text: JUDGE_LOOK[judge]?.short || judgeName(judge) }), el("i.judge-pips")])));
   if (opening && showMoves()) ov.append(callers);
   ceremony = opening ? voteCeremony({
+    ballot: { chapter: 1, round: 4, event: "SMOKE CROWN CUP", craft },
     host: ov, judges: JUDGE_IDS, contestants: CONTESTANTS, before: opening, after: beforeTable, base: base || {},
     rankBefore: ranked(openingTotals), rankAfter: ranked(before),
     rowOf, pointsOf: (row) => row.querySelector(".nc-pt"), medalOf: (row) => row.querySelector(".nc-rank"),
@@ -453,7 +456,7 @@ export async function sensuCutin(rank, attempt = null) {
   ov.classList.add("show");
   SE.crowd(2);
   if (ceremony?.moved) {
-    showSting(ov, { eyebrow: "FINAL ROUND", title: "LAST VOTE", sub: "最後の票が入ります", ms: 700 });
+    if (!ceremony.closeup) showSting(ov, { eyebrow: "FINAL ROUND", title: "LAST VOTE", sub: "最後の票が入ります", ms: 700 });
     await ceremony.done;
     callers.classList.add("out");
     await pause(500);

@@ -77,8 +77,8 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
       level.style.bottom = `${q * 100}%`;
       level.hidden = q === 0;
       meter.setAttribute("aria-valuenow", String(q * 100));
+      if (drawnQuantity !== null) onLevel?.(q, spilled);
       drawnQuantity = q;
-      onLevel?.(q, spilled);
     }
     const percent = Math.ceil(spilled * 100 - 1e-8);
     if (drawnSpilled !== percent) {
@@ -283,8 +283,7 @@ export async function stepWater(cs) {
     cs.waterRankPreview = reading;
     refreshBench();
   };
-  view = mountWater(panel, { quantity, coached, isCurrent: () => state === ownerState && !!benchRoot(cs), onLevel(q, spilled) {
-    if (level === null && q === waterQuantity(quantity ?? 0) && !spilled) return; // mountWater と同じく未設定は空から
+  view = mountWater(panel, { quantity, coached, isCurrent: () => state === ownerState && !!benchRoot(cs), onLevel(q) {
     level = q;
     preview();
   } });

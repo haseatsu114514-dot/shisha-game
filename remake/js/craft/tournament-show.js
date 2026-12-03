@@ -4,12 +4,14 @@
 // ・自動操作（craftTest.auto）と会話の早送り中は何も動かさず、最後の状態をそのまま出す（fx.js の fxMode と同じ条件）。
 // ・端末の「動きを減らす」でも動かさない。設定「揺れ・閃光を減らす」では閃光と粒を省き、票の動きは残す。
 import { el, rand, sleep } from "../core/util.js";
-import { portraitInfo, faceIconUrl } from "../core/data.js";
+import { portraitInfo, faceIconUrl, faceFrame } from "../core/data.js";
 import { SE } from "../core/audio.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { layers, flash, withSceneLoading } from "../core/ui.js";
+import { showJudgeBallots } from "./judge-ballot.js";
+import { verticalPortraits } from "../core/portrait-resolver.js";
 import { fxMode } from "./fx.js";
-import { VOTE_SCALE, givenBy, judgeLeftText, JUDGE_LOOK } from "./tournament-graphics.js";
+import { VOTE_SCALE, JUDGE_BUDGET, givenBy, judgeLeftText, JUDGE_LOOK } from "./tournament-graphics.js";
 
 // 単独で開く入場・中継・結果も本編と同じ CSS を待つ。章の準備で読了済みなら同期で進む。
 export function tournamentStylesReady(sheets = "tournament") {
@@ -162,15 +164,22 @@ export function crestImg({ metal = "gold" } = {}) {
  * 枠の大きさ・切り抜きは CSS（.ts-bust に幅と高さ、overflow: hidden）。立ち絵が無い人は顔アイコンか頭文字。
  * @param zoom 枠の幅に対する立ち絵の幅（倍）。身長の割合で割り、頭の大きさを人物間でそろえる。
  */
-export function bustOf(id, { face = "normal", cls = "", zoom = 2.3, headTop = 0.07, name = "" } = {}) {
+export function bustOf(id, { face = "normal", cls = "", zoom = 2.3, headTop = 0.07, closeup = false, name = "" } = {}) {
   const root = el(`span.ts-bust${cls}`, { "aria-hidden": "true", dataset: { who: id } });
   const p = portraitInfo(id, face) || portraitInfo(id, "normal");
   if (p?.src) {
     const width = (zoom * 0.85) / (p.h || 0.85), top = Math.max(0, 1 - p.h - p.b - (p.topOverhang || 0));
-    root.append(el("img", { src: p.src, alt: "", decoding: "async", draggable: "false", style: {
+    const frame = closeup && faceFrame(p.folder, p.style);
+    // 投票では全身の中心線から外れる眼鏡・前傾姿勢も、立ち絵の実測した目の位置に合わせる。
+    const placement = frame ? {
+      width: `calc(min(39cqw, 38cqh) * ${896 / frame.unit})`,
+      left: "var(--ballot-eye-x, 50%)", top: "35%",
+      transform: `translate(${-100 * frame.eye[0] / 896}%, ${-100 * frame.eye[1] / 1200}%)`,
+    } : {
       width: `${(width * 100).toFixed(1)}%`, left: "50%", top: `${(headTop * 100).toFixed(1)}%`,
       transform: `translate(${(-p.ax * 100).toFixed(2)}%, ${(-top * 100).toFixed(2)}%)`,
-    } }));
+    };
+    root.append(el("img", { src: p.src, alt: "", decoding: "async", draggable: "false", style: placement }));
     return root;
   }
   const icon = faceIconUrl(id);
@@ -266,10 +275,15 @@ const setNumber = (node, value) => {
 export function voteCeremony(o) {
   const { host, judges, contestants, before, after, base = {}, rankBefore, rankAfter, rowOf, pointsOf, medalOf, chipOf,
     held = [], medalText = String, me = "hajime", onJudge = null, lead = 520 } = o;
-  const gifts = judges.map((judge) => ({ judge, to: contestants
-    .map((id) => ({ id, points: (after[judge]?.[id] || 0) - (before[judge]?.[id] || 0) })).filter((g) => g.points > 0) }))
-    .filter((step) => step.to.length);
+  const ballots = judges.map((judge) => ({ judge, to: contestants
+    .map((id) => ({ id, points: (after[judge]?.[id] || 0) - (before[judge]?.[id] || 0) })).filter((g) => g.points > 0) }));
+  const gifts = ballots.filter(step => step.to.length);
   const total = (table, id) => (base[id] || 0) + judges.reduce((sum, j) => sum + (table[j]?.[id] || 0), 0);
+  if (o.ballot && host?.isConnected && gifts.length && verticalPortraits() && showMode() !== "off") {
+    return showJudgeBallots({ host, gifts: ballots, contestants, rankBefore, rankAfter, tieBreak: o.tieBreak, initialScore: id => total(before, id), ...o.ballot, bustOf, still: showMode() === "still",
+      budget: JUDGE_BUDGET, remainingOf: judge => JUDGE_BUDGET - givenBy(before, judge),
+      colorOf: judge => JUDGE_LOOK[judge]?.color || "#d6bd94" });
+  }
   if (!showMoves() || !gifts.length || !host?.isConnected) {
     if (host) host.dataset.ceremony = "done";
     return { done: Promise.resolve(), skip() {}, moved: false };
@@ -437,24 +451,25 @@ export function contestCeremony(o) {
     tie = (a, b) => a.localeCompare(b), buttons = [], late = [], sting = null, me = "hajime" } = o;
   const before = o.before || (last ? Object.fromEntries(judges.map((judge) => [judge, Object.fromEntries(contestants.map((id) =>
     [id, (votes[judge]?.[id] || 0) - (last[judge]?.points?.[id] || 0)]))])) : null);
-  if (!before || !root?.isConnected || !showMoves()) return { moved: false, done: Promise.resolve() };
+  if (!before || !root?.isConnected) return { moved: false, done: Promise.resolve() };
   const total = (id) => (base[id] || 0) + judges.reduce((sum, judge) => sum + (before[judge]?.[id] || 0), 0);
-  const rankBefore = [...contestants].sort((a, b) => total(b) - total(a) || (quality[b] || 0) - (quality[a] || 0) || tie(a, b))
+  const tieBreak = (a, b) => (quality[b] || 0) - (quality[a] || 0) || tie(a, b);
+  const rankBefore = [...contestants].sort((a, b) => total(b) - total(a) || tieBreak(a, b))
     .map((id, index) => ({ id, rank: index + 1 }));
   for (const node of late) node?.classList.add("ts-vote-late");
   const locked = buttons.filter((button) => button && !button.disabled);
   const ceremony = voteCeremony({
-    host: root, judges, contestants, before, after: votes, base, rankBefore, rankAfter: rows.map(({ id, rank }) => ({ id, rank })), me,
+    host: root, judges, contestants, before, after: votes, ballot: o.ballot, base, rankBefore, tieBreak, rankAfter: rows.map(({ id, rank }) => ({ id, rank })), me,
     rowOf: (id) => root.querySelector(`.ch2-contest-rival[data-contestant="${id}"]`), pointsOf: (row) => row.querySelector("strong"),
     medalOf: (row) => row.querySelector(".rank-medal"), chipOf: (judge) => root.querySelector(`.judge-chip[data-judge="${judge}"]`),
     lead: sting ? 950 : 500,
   });
   if (!ceremony.moved) return { moved: false, done: Promise.resolve() };
   for (const button of locked) button.disabled = true;
-  if (sting) { SE.whoosh?.(); showSting(document.getElementById("fx"), { ...sting, ms: 700 }); }
+  if (sting && !ceremony.closeup) { SE.whoosh?.(); showSting(document.getElementById("fx"), { ...sting, ms: 700 }); }
   const skip = (event) => {
     if (event.type === "keydown" && event.key !== "Enter" && event.key !== " ") return;
-    if (root.dataset.ceremony !== "running") return;
+    if (ceremony.closeup || root.dataset.ceremony !== "running") return;
     // 同じ Enter が、開いたばかりのボタンまで押さないように止める。
     if (event.type === "keydown") { event.preventDefault(); event.stopPropagation(); }
     ceremony.skip();
