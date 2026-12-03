@@ -310,9 +310,9 @@ await check("automated-boot-stays-plain", async page => {
   assert.deepEqual(old, { small: true, gone: true, value: 5, gate: false });
 });
 await check("config-controls-the-next-boot", async page => {
-  const group = page.getByRole("radiogroup", { name: "ロード画面の漫画" });
-  const always = group.getByRole("radio", { name: "いつも" });
-  const wait = group.getByRole("radio", { name: "待つ時だけ" });
+  const settings = page.locator('[data-test="vt-sheet-host"]');
+  const always = settings.getByRole("button", { name: "いつも", exact: true });
+  const wait = settings.getByRole("button", { name: "待つ時だけ", exact: true });
   const config = page.locator('[data-test="vt-title-config"]');
   await config.click();
   assert.equal(await wait.getAttribute("aria-checked"), "true");
