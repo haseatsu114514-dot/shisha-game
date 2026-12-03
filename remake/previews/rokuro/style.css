@@ -312,3 +312,13 @@ button:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--gold);outl
 }
 /* はじめの札を出している間は、いまやることの行を出さない（札の器の絵が重なるため。案内は「はじめる」の後に出る） */
 #board[data-phase=intro] .coach{visibility:hidden}
+
+/* ── 縦画面で、ろくろの場面を大きく（2026-12-03 オーナー「縦画面だとメインのろくろが小さく見えるかも　もっと見せていい」RKR18） ──
+   「いまやること」の1行は場面の上に重ね、メグルの一言と下の操作部を少し詰めて、その高さを場面に回す。左右の余白も詰める */
+#board{grid-template-rows:96px 1fr 112px 324px}
+.coach{grid-row:2;grid-column:1;align-self:start;position:relative;z-index:4;height:58px;margin:16px 46px 0}
+.scene{grid-row:2;grid-column:1;margin:4px 6px}
+.talk{grid-row:3;padding:4px 18px 2px}
+.controls{grid-row:4;padding:12px 16px 18px}
+#board .pad-art,#board[data-step] .pad-art{width:140px;height:140px}
+.toast{bottom:360px}

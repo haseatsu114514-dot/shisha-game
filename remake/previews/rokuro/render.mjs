@@ -29,12 +29,27 @@ function clayPattern(ctx) {
 }
 const clamp01 = v => Math.min(1, Math.max(0, v));
 
+/**
+ * ハガルの形（2026-12-03 オーナー「見た目が器を作ってるのにハガルになるの違和感」）。上に器、下に細い脚（くびれて、盤の上で少し広がる）。
+ * h = 全体の高さ、stem = 脚の高さ（h に対する割合）、Rb = 脚の裾、Rn = くびれ、Rc = 器の底（脚とつながる所）、Rm = 器の胴、Rt = 器の口。
+ * 筒・椀・平は器の形の違い（結果の札の絵 bowl_empty_rokuro_* に合わせた）。挽き上げで、土の塊からこの形へ少しずつ寄せる（neck = 0〜1）
+ */
+export const HAGAL = Object.freeze({
+  tsutsu: Object.freeze({ h: 2.05, stem: 0.42, Rb: 0.5, Rn: 0.3, Rc: 0.56, Rm: 0.68, Rt: 0.64 }),
+  wan: Object.freeze({ h: 1.85, stem: 0.42, Rb: 0.52, Rn: 0.3, Rc: 0.52, Rm: 0.9, Rt: 0.86 }),
+  hira: Object.freeze({ h: 1.6, stem: 0.5, Rb: 0.54, Rn: 0.31, Rc: 0.58, Rm: 1.04, Rt: 1.14 }),
+});
+/** 挽き上げを終えた時の形（形の工程で、筒・椀・平へ寄せる前） */
+const PULLED = Object.freeze({ h: 1.95, stem: 0.42, Rb: 0.52, Rn: 0.31, Rc: 0.56, Rm: 0.74, Rt: 0.72 });
+/** 器の底（内側）の高さ: 脚の上に、底の厚みを残す */
+const cupFloorY = q => q.h * q.stem + 0.12;
+
 /** 形の工程の位置 x（-1〜1）から、筒・椀・平のあいだを補う */
 function shapeParams(x) {
   const anchors = [
-    [SHAPES.tsutsu.x, { h: 1.85, Rb: 0.8, Rm: 0.8, Rt: 0.64 }],
-    [SHAPES.wan.x, { h: 1.55, Rb: 0.78, Rm: 0.98, Rt: 1.02 }],
-    [SHAPES.hira.x, { h: 1.05, Rb: 0.84, Rm: 1.2, Rt: 1.34 }],
+    [SHAPES.tsutsu.x, HAGAL.tsutsu],
+    [SHAPES.wan.x, HAGAL.wan],
+    [SHAPES.hira.x, HAGAL.hira],
   ];
   if (x <= anchors[0][0]) return { ...anchors[0][1] };
   if (x >= anchors[2][0]) return { ...anchors[2][1] };
@@ -48,21 +63,23 @@ export function targetParams(s, fx = {}) {
   switch (s.step) {
     case 'center': {
       const k = s.pressure;
-      p = { h: 0.92 + k * 0.28, Rb: 1.08 - k * 0.12, Rm: 1.0 - k * 0.16, Rt: 0.3 - k * 0.05, dome: 1, rin: 0, floor: 0 };
+      p = { h: 0.92 + k * 0.28, Rb: 1.08 - k * 0.12, Rm: 1.0 - k * 0.16, Rt: 0.3 - k * 0.05, dome: 1, rin: 0, floor: 0, ...LUMP };
       break;
     }
     case 'open':
-      p = { h: 1.0, Rb: 1.04, Rm: 0.98, Rt: 0.62, dome: 0.35, rin: 0.1 + s.depth * 0.34, floor: s.depth * 0.82 };
+      p = { h: 1.0, Rb: 1.04, Rm: 0.98, Rt: 0.62, dome: 0.35, rin: 0.1 + s.depth * 0.34, floor: s.depth * 0.82, ...LUMP };
       break;
     case 'pull': {
-      const q = wallProgress(s) / 3;
-      const Rt = lerp(0.6, 0.76, q);
-      p = { h: lerp(1.0, 1.82, q), Rb: lerp(1.0, 0.84, q), Rm: lerp(0.96, 0.82, q), Rt, dome: lerp(0.3, 0, Math.min(1, q * 3)), rin: Rt - lerp(0.36, 0.14, q), floor: lerp(0.82, 1.6, q) };
+      // 挽くたびに背が伸び、下がくびれて脚になる（3回で PULLED の形）。器の底は脚の上へ上がる
+      const q = wallProgress(s) / 3, e = PULLED;
+      const h = lerp(1.0, e.h, q), Rt = lerp(0.6, e.Rt, q);
+      p = { h, Rb: lerp(1.0, e.Rb, q), Rm: lerp(0.96, e.Rm, q), Rt, dome: lerp(0.3, 0, Math.min(1, q * 3)), rin: Rt - lerp(0.36, 0.14, q),
+        floor: h - lerp(1 - 0.82 * 0.82, cupFloorY(e), q), neck: q, stem: e.stem, Rn: e.Rn, Rc: e.Rc };
       break;
     }
     default: {
       const q = shapeParams(s.shapeX);
-      p = { ...q, dome: 0, rin: q.Rt - 0.13, floor: q.h - 0.18 };
+      p = { ...q, dome: 0, rin: q.Rt - 0.13, floor: q.h - cupFloorY(q), neck: 1 };
     }
   }
   if (fx.collapse > 0) { // 崩れた: 一瞬つぶれて横へ広がる
@@ -81,12 +98,27 @@ export function easeParams(cur, target, dt) {
   return cur;
 }
 
+/** 土の塊のあいだ（芯出し・穴あけ）は脚が無い。挽き上げで寄せるハガルの脚の値を先に入れておく（工程が変わっても値が飛ばないように） */
+const LUMP = Object.freeze({ neck: 0, stem: PULLED.stem, Rn: PULLED.Rn, Rc: PULLED.Rc });
+
 /** 高さ y（0〜h）での外側の半径 */
 export function radiusAt(p, y) {
-  const f = clamp01(y / Math.max(p.h, 1e-3));
+  const h = Math.max(p.h, 1e-3), f = clamp01(y / h);
   const lin = (1 - f) * p.Rb + f * p.Rt + (p.Rm - (p.Rb + p.Rt) / 2) * Math.sin(Math.PI * f);
   const dome = p.Rb * Math.pow(Math.max(0, 1 - Math.pow(f, 2.2)), 0.55) + p.Rt * f * f * 0.3;
-  return lerp(lin, dome, p.dome || 0);
+  const lump = lerp(lin, dome, p.dome || 0), neck = clamp01(p.neck || 0);
+  if (neck <= 0.001) return lump;
+  // ハガル: 上の器（底 Rc → 胴 Rm → 口 Rt）と、下の脚（裾 Rb → くびれ Rn → 器の底 Rc）
+  const hs = h * clamp01(p.stem ?? 0.42);
+  let hagal;
+  if (y >= hs) {
+    const g = clamp01((y - hs) / Math.max(h - hs, 1e-3));
+    hagal = (1 - g) * p.Rc + g * p.Rt + (p.Rm - (p.Rc + p.Rt) / 2) * Math.sin(Math.PI * g) + (p.Rm - p.Rc) * 0.35 * Math.sin(Math.PI * Math.min(1, g * 2)) * (1 - g);
+  } else {
+    const g = clamp01(y / Math.max(hs, 1e-3)), waist = 0.5;
+    hagal = g < waist ? p.Rn + (p.Rb - p.Rn) * Math.pow(1 - g / waist, 1.8) : p.Rn + (p.Rc - p.Rn) * Math.pow((g - waist) / (1 - waist), 1.7);
+  }
+  return lerp(lump, hagal, neck);
 }
 
 function ellipse(ctx, x, y, rx, ry, start = 0, end = Math.PI * 2, ccw = false) {
