@@ -883,7 +883,7 @@
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "serious",
           "text": "……聞こえてたよ、ハジメ。ドバイまで、ちゃんと",
           "beat": 500
         },
@@ -900,7 +900,7 @@
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "sad",
           "text": "遠いから、隠せると思った？ それとも、遠いから、言わなくていいと思った？",
           "duck": true
         },
@@ -1500,7 +1500,7 @@
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "serious",
           "text": "砂丘で言ったこと、私は本気だった。ハジメは？"
         },
         {
@@ -1530,17 +1530,17 @@
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "sad",
           "text": "遠いのは、ハジメのせいじゃない。でも、黙ってたのは、ハジメが決めたこと"
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "serious",
           "text": "許すかどうかは、まだ決めない。砂を見るみたいに、もう少し時間をかけたいの"
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "sad",
           "text": "次にかけるのは、私から。……それまで、待ってて"
         },
         {

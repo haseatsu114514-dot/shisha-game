@@ -105,6 +105,13 @@ for (const shape of SHAPE_IDS) {
   assert(pullAccuracy(PULL.tolerance) > 0.5 && pullAccuracy(PULL.tolerance) < 0.6);
   const s = advanceTo('pull');
   run(s, DT * 2, { pedal: mid('pull') });
+  // 短く触れただけなら、始めた挽き上げを取り消して回数を残す。
+  run(s, 0.12, { pedal: mid('pull'), press: true, handY: 0.4 });
+  const tap = run(s, DT, { pedal: mid('pull'), handY: 0.42 });
+  assert.deepEqual(types(tap), ['pullTap']);
+  assert.deepEqual(s.pulls, []);
+  assert.equal(s.pull, null);
+  assert.equal(s.guide, 0);
   // 1回目: 金の輪と同じ速さでなぞる
   let t = 0;
   run(s, PULL.duration + 0.1, () => { t += DT; return { pedal: mid('pull'), press: true, handY: Math.min(1, t / PULL.duration) }; });
@@ -128,6 +135,19 @@ for (const shape of SHAPE_IDS) {
   assert(done.accuracy <= 0.8);
   assert.equal(s.step, 'shape');
   assert(s.scores.pull < 80);
+}
+
+// 短い入力でも、上へ動かした途中で離せば1回として採点する。
+{
+  const s = advanceTo('pull');
+  const pedal = mid('pull');
+  run(s, DT * 2, { pedal });
+  run(s, 0.08, { pedal, press: true, handY: 0.2 });
+  run(s, 0.08, { pedal, press: true, handY: 0.34 });
+  const [result] = run(s, DT, { pedal, handY: 0.34 });
+  assert.equal(result.type, 'pullDone');
+  assert.equal(result.short, true);
+  assert.equal(s.pulls.length, 1);
 }
 
 // 6. 形: 動かさずに離すと決まらない。左右に動かして離すと、近い形に決まる

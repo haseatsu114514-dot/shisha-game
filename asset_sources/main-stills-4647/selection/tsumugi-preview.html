@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>つむぎの絵 · 会話つきプレビュー</title>
+<style>
+  :root {color-scheme:dark;--base:#18141b;--surface:#252029;--rule:#4a3e4e;--ink:#faf0e9;--quiet:#c7b8c5;--accent:#ecc995}
+  * {box-sizing:border-box}
+  body {margin:0;color:var(--ink);background:var(--base);font:15px/1.6 "Noto Sans CJK JP",system-ui,sans-serif}
+  button {font:inherit;color:inherit;background:var(--surface);border:1px solid var(--rule);border-radius:.45rem;padding:.5rem .72rem;cursor:pointer}
+  button[aria-current="step"],button[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#2b1c22}
+  button:disabled {opacity:.42;cursor:default}
+  button:focus-visible {outline:2px solid var(--accent);outline-offset:4px}
+  main {width:min(870px,calc(100% - 1.4rem));margin:1.4rem auto 2rem}
+  h1 {margin:0;font:650 clamp(1.5rem,4vw,2.25rem)/1.3 "Noto Serif CJK JP",serif}
+  p {margin:.45rem 0}
+  .sub {color:var(--quiet)}
+  nav {display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0}
+  .layout {display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:1.3rem;align-items:start}
+  .phone {width:100%;aspect-ratio:390/844;container-type:inline-size;position:relative;isolation:isolate;background:#100b1a;overflow:hidden;border:1px solid var(--rule);border-radius:.6rem}
+  .picture {position:absolute;inset:0 0 auto;height:146.15cqw;overflow:hidden}
+  .picture img {width:100%;height:100%;display:block;object-fit:cover;object-position:50% top;mask-image:linear-gradient(#000 0 83%,transparent)}
+  .dialogue {position:absolute;inset:auto 3.1cqw 0;min-height:29.7cqw;padding:3.85cqw 4.6cqw 4.4cqw;border:1px solid #c6b4d75c;border-radius:4.9cqw;background:linear-gradient(#21182fba,#100b1cdd);backdrop-filter:blur(3.7cqw);box-shadow:0 3cqw 8cqw #090612d0}
+  .name {position:absolute;bottom:calc(100% + 1cqw);left:1cqw;color:#faf0d7;text-shadow:0 2px 8px #000;font-weight:650;font-size:5.5cqw}
+  .line {margin:0;line-height:1.72;letter-spacing:.025em;font-size:4.7cqw;overflow-wrap:anywhere;text-shadow:0 1px 4px black}
+  .phone[data-art="true"] .dialogue {display:none}
+  .phone[data-art="true"] .picture img {mask-image:none;object-fit:contain}
+  .controls {position:absolute;inset:150cqw 3.1cqw auto;display:flex;justify-content:center;gap:3cqw}
+  .controls button {min-height:44px;padding:2cqw 3.2cqw}
+  .controls #next {font-weight:700;background:var(--accent);color:#2b1c22;border-color:var(--accent)}
+  .controls #next:disabled {opacity:.45}
+  .meta {padding:.7rem 0}
+  .meta h2 {font-size:1.35rem;margin:0}
+  .meta a {color:var(--accent)}
+  @media (max-width:680px) {
+    main {margin-top:.75rem}
+    .layout {display:flex;flex-direction:column;align-items:center;gap:.45rem}
+    .phone {max-width:390px}
+    .meta {width:min(390px,100%);padding-top:0}
+    nav button {font-size:.85rem}
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>つむぎの絵 · 会話つきプレビュー</h1>
+  <p class="sub">採用した4場面を、縦画面の会話帯と台本の抜粋で確認できます。</p>
+  <nav id="scenes" aria-label="場面を選ぶ"></nav>
+  <div class="layout">
+    <section class="phone" aria-label="縦画面">
+      <div class="picture">
+        <img id="art" src="" alt="">
+        <div class="dialogue" aria-live="polite">
+          <div class="name" id="speaker"></div>
+          <p class="line" id="line"></p>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="previous" type="button">前の台詞</button>
+        <button id="next" type="button">次の台詞</button>
+      </div>
+    </section>
+    <section class="meta" aria-label="場面の情報">
+      <h2 id="scene-title"></h2>
+      <p id="chapter" class="sub"></p>
+      <p id="progress" aria-live="polite"></p>
+      <button id="art-only" type="button" aria-pressed="false">会話帯を隠す</button>
+      <p class="sub">左右の矢印キーでも台詞を送れます。</p>
+      <p><a href="../TSUMUGI_SCENES.md">場面ごとの配置を見る</a></p>
+    </section>
+  </div>
+</main>
+<script id="preview-media" type="application/json">
+{
+  "portfolio": "../tsumugi-approved/portfolio-b.png",
+  "notes": "../tsumugi-approved/notes-a.png",
+  "contest": "../tsumugi-approved/contest-b.png",
+  "chalk": "../tsumugi-approved/chalk-b.png"
+}
+</script>
+<script>
+  const media = JSON.parse(document.querySelector("#preview-media").textContent);
+  const scenes = [
+    {
+      id: "portfolio", title: "投稿画面のキメラ", chapter: "第1章 · 投稿 B",
+      dialogue: [
+        ["", "つむぎが自分の投稿画面を開く。葉の耳の猫、苔の羽の鳥、角に森のある鹿。"],
+        ["つむぎ", "この前みたいに、寝顔の話をしてほしいです"],
+        ["はじめ", "あ、うん。……この鳥、雨が嫌そうな顔してる"],
+        ["つむぎ", "……それは、わりと好きな顔です"]
+      ]
+    },
+    {
+      id: "notes", title: "tonariの観察スケッチ", chapter: "第1章 · 観察 A",
+      dialogue: [
+        ["", "画面には、tonariのスケッチが並んでいた。"],
+        ["", "窓から差す光、テーブルのグラス、スミさんが棚へ伸ばす手。"],
+        ["", "その隅に、炭を置く俺の手が、小さく描き込まれている。"],
+        ["", "横に「音を立てずに置く」と、短いメモが添えてあった。"],
+        ["はじめ", "……あ。ここの手、俺の？"],
+        ["つむぎ", "……はい。炭を替えてた時の、です"]
+      ]
+    },
+    {
+      id: "contest", title: "応募作の完成画", chapter: "第1章 · 応募 B",
+      dialogue: [
+        ["つむぎ", "……できました。応募する絵"],
+        ["", "tonariの照明。棚のボトル。煙の向こうで、客席を向く俺の後ろ姿。"],
+        ["", "窓辺には、あの猫がいる。店の中のいくつもの手元が、一枚に収まっていた。"],
+        ["はじめ", "この猫も、一緒に応募するんだ"],
+        ["つむぎ", "……はい。葉っぱを描かない日もあるけど、いつも、この子です"],
+        ["つむぎ", "知らない人にも、ここで座ってる感じが伝わればいいなって"],
+        ["はじめ", "うん。見た人、きっとこの店に来たくなるよ"],
+        ["スミ", "店の名前も入ってるな。いい宣伝だ"]
+      ]
+    },
+    {
+      id: "chalk", title: "店先の黒板", chapter: "第5章 · 黒板 B",
+      dialogue: [
+        ["", "翌朝。開店前に、黒板の前でチョークを握った。"],
+        ["", "窓辺で眠る、葉っぱの耳の猫。その尻尾の煙を、今日のおすすめの三行に巻きつけた。"],
+        ["", "隅に、小さく書き足す。『はじめての方も、どうぞ』。"],
+        ["", "描き終わる前から、黒板の前に、小さな人だかりができていた。"],
+        ["客", "……かわいい。ここ、入っていいんですか"],
+        ["つむぎ", "はい。いらっしゃいませ"],
+        ["", "声は、裏返らなかった。"]
+      ]
+    }
+  ];
+  const nav = document.querySelector("#scenes");
+  const art = document.querySelector("#art");
+  const speaker = document.querySelector("#speaker");
+  const line = document.querySelector("#line");
+  const previous = document.querySelector("#previous");
+  const next = document.querySelector("#next");
+  const artToggle = document.querySelector("#art-only");
+  const phone = document.querySelector(".phone");
+  let sceneIndex = Math.max(0, scenes.findIndex(scene => location.hash.slice(1) === scene.id));
+  let lineIndex = 0;
+  const buttons = scenes.map((scene, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = scene.title;
+    button.addEventListener("click", () => showScene(index));
+    nav.append(button);
+    return button;
+  });
+  function showScene(index) {
+    sceneIndex = index;
+    lineIndex = 0;
+    const scene = scenes[index];
+    art.src = media[scene.id];
+    art.alt = scene.title;
+    document.querySelector("#scene-title").textContent = scene.title;
+    document.querySelector("#chapter").textContent = scene.chapter;
+    buttons.forEach((button, position) => {
+      if (position === index) button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+    });
+    history.replaceState(null, "", "#" + scene.id);
+    showLine();
+  }
+  function showLine() {
+    const scene = scenes[sceneIndex];
+    const [name, text] = scene.dialogue[lineIndex];
+    speaker.textContent = name;
+    speaker.hidden = !name;
+    line.textContent = text;
+    document.querySelector("#progress").textContent = `${lineIndex + 1} / ${scene.dialogue.length} 行`;
+    previous.disabled = sceneIndex === 0 && lineIndex === 0;
+    const lastLine = lineIndex === scene.dialogue.length - 1;
+    next.disabled = lastLine && sceneIndex === scenes.length - 1;
+    next.textContent = lastLine && !next.disabled ? "次の場面" : "次の台詞";
+  }
+  function step(direction) {
+    const scene = scenes[sceneIndex];
+    const target = lineIndex + direction;
+    if (target >= 0 && target < scene.dialogue.length) {
+      lineIndex = target;
+      showLine();
+      return;
+    }
+    const neighbor = sceneIndex + direction;
+    if (neighbor < 0 || neighbor >= scenes.length) return;
+    showScene(neighbor);
+    if (direction < 0) {
+      lineIndex = scenes[neighbor].dialogue.length - 1;
+      showLine();
+    }
+  }
+  previous.addEventListener("click", () => step(-1));
+  next.addEventListener("click", () => step(1));
+  document.addEventListener("keydown", event => {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      step(-1);
+    }
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      step(1);
+    }
+  });
+  artToggle.addEventListener("click", () => {
+    const on = phone.dataset.art !== "true";
+    phone.dataset.art = String(on);
+    artToggle.setAttribute("aria-pressed", String(on));
+    artToggle.textContent = on ? "会話帯を表示する" : "会話帯を隠す";
+  });
+  showScene(sceneIndex);
+</script>
+</body>
+</html>

@@ -208,6 +208,8 @@ button:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--gold);outl
 #board[data-step=shape] .pad-art{display:none}
 .pad.down .pad-art{transform:scale(.94)}
 .pad-word{padding:4px 26px;border-radius:999px;background:rgba(12,16,34,.72);color:var(--washi);box-shadow:0 0 0 2px rgba(217,180,90,.7)}
+#board[data-step=center] .pad-word{order:-1}
+.pad.center-release .pad-word{color:var(--lac3);background:var(--leaf2)}
 .gauge{background:var(--lac3);box-shadow:inset 0 0 0 2px var(--leaf)}
 .gauge .g-fill{background:linear-gradient(90deg,var(--vermi),var(--leaf2))}
 .shape-marks li{background:rgba(12,16,34,.75);color:var(--washi);box-shadow:0 0 0 2px rgba(217,180,90,.5)}

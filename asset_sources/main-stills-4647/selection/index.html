@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>本編スチル選別</title>
+<style>
+  :root { color-scheme: dark; --bg: #171419; --panel: #221e25; --line: #3d3440; --ink: #fbf4ed; --mute: #c3b7c1; --gold: #f5c386; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.65 "Noto Sans CJK JP", system-ui, sans-serif; }
+  button, textarea { font: inherit; }
+  button { cursor: pointer; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: .4rem; padding: .48rem .78rem; }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  button[aria-pressed="true"] { color: #261b14; background: var(--gold); border-color: var(--gold); }
+  a { color: var(--gold); }
+  .frame { width: min(1120px, 100% - 2rem); margin: auto; }
+  header { background: #211b23; border-bottom: 1px solid var(--line); }
+  header .frame { padding: 1.4rem 0 1rem; }
+  h1, h2, p { margin: 0; }
+  h1 { font: 650 clamp(1.9rem, 5vw, 3rem)/1.25 "Noto Serif CJK JP", serif; letter-spacing: .04em; }
+  h2 { font-size: clamp(1.25rem, 4vw, 1.8rem); line-height: 1.35; }
+  .sub { margin-top: .55rem; color: var(--mute); }
+  .toolbar, nav, .scene-header, .dialog-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+  nav { margin-top: .85rem; }
+  .toolbar { justify-content: space-between; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+  .toolbar div { display: flex; gap: .35rem; }
+  section { padding: 1.4rem 0; border-bottom: 1px solid var(--line); }
+  .scene-header { justify-content: space-between; }
+  .scene-header small, figcaption, .note { color: var(--mute); }
+  .variants { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .8rem; margin: .7rem 0 .8rem; }
+  .card { min-width: 0; border: 1px solid var(--line); border-radius: .55rem; background: var(--panel); overflow: hidden; }
+  .card:has(input:checked) { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+  .art-button { display: block; width: 100%; border: 0; border-radius: 0; padding: 0; background: #0e0b11; }
+  .art-button:hover .preview { outline: 1px solid var(--gold); outline-offset: -1px; }
+  .preview { position: relative; aspect-ratio: 2/3; overflow: hidden; background: #0d0a12; }
+  .preview img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .speech { display: none; position: absolute; inset: auto 3% 2%; min-height: 21%; text-align: left; padding: 3% 4%; border: 1px solid #cdb6df5a; border-radius: .6rem; background: #1c142be0; font-size: clamp(.65rem, 2vw, .96rem); }
+  body[data-mode="scene"] .sketch .speech { display: block; }
+  body[data-mode="scene"] .dragon .preview img { transform: scale(1.07); }
+  .pick { display: flex; align-items: center; padding: .56rem .7rem; gap: .55rem; min-height: 3rem; cursor: pointer; }
+  input { accent-color: var(--gold); width: 1.15rem; height: 1.15rem; margin: 0; flex-shrink: 0; }
+  .pick strong { color: var(--gold); margin-right: .28rem; }
+  details { margin-top: .85rem; }
+  summary { cursor: pointer; color: var(--gold); }
+  .references { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .7rem; margin-top: .7rem; }
+  .artworks { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .8rem; margin-top: .7rem; }
+  .image-button { display: block; width: 100%; padding: 0; border: 0; }
+  .reference-art { display: block; width: 100%; max-height: 76dvh; object-fit: contain; }
+  figure { margin: 0; min-width: 0; }
+  figure img { display: block; width: 100%; max-height: 23rem; object-fit: contain; background: #0e0b11; border: 1px solid var(--line); border-radius: .4rem; }
+  figcaption { padding-top: .25rem; }
+  textarea { width: 100%; min-height: 5.5rem; background: #121015; color: var(--ink); border: 1px solid var(--line); border-radius: .4rem; margin: .65rem 0; padding: .6rem; resize: vertical; }
+  footer { padding: 1rem 0 2rem; }
+  dialog { width: min(540px, 100% - .9rem); max-height: 96dvh; padding: .7rem; background: var(--panel); border: 1px solid var(--line); border-radius: .55rem; color: inherit; }
+  dialog::backdrop { background: #0b090bd9; }
+  dialog .dialog-bar { justify-content: space-between; margin-bottom: .5rem; }
+  dialog .preview { width: min(100%, 53dvh); margin: auto; }
+  @media (max-width: 660px) {
+    .frame { width: calc(100% - 1.15rem); }
+    .variants { grid-template-columns: repeat(3, 74%); overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 3px .45rem; }
+    .card { scroll-snap-align: start; }
+    .references, .artworks { grid-template-columns: 1fr; }
+  }
+</style>
+<header><div class="frame">
+  <h1>本編スチル選別</h1>
+  <p class="sub">縦画面用の3案を、同じ大きさで見比べる。</p>
+  <nav aria-label="場面へ移動">
+    <a href="#sketch">第1章 つむぎの下描き</a>
+    <a href="#dragon">第4章 龍の煙</a>
+    <a href="#tsumugi-other">つむぎの別の絵</a>
+    <a href="#backgrounds">店内の照合</a>
+  </nav>
+</div></header>
+<main class="frame">
+  <div class="toolbar">
+    <div aria-label="表示方法">
+      <button type="button" id="plain" aria-pressed="true">原画</button>
+      <button type="button" id="scene" aria-pressed="false">会話帯・演出の寄り</button>
+    </div>
+    <p id="progress" aria-live="polite">0 / 2 場面を選択</p>
+  </div>
+  <div id="scenes"></div>
+  <section id="tsumugi-other">
+    <h2>つむぎの別の絵</h2>
+    <p class="sub">葉耳の猫がつながる場面のほかに、台本にある別の題材を描いた3枚。</p>
+    <div id="tsumugi-artworks" class="artworks"></div>
+  </section>
+  <section id="backgrounds">
+    <h2>店内の照合</h2>
+    <div id="background-pairs"></div>
+  </section>
+  <section>
+    <h2>選別結果</h2>
+    <p class="sub">この端末で選んだ案を、テキストで共有できます。</p>
+    <textarea id="results" readonly aria-label="選別結果"></textarea>
+    <button type="button" id="copy">結果をコピー</button>
+    <span id="status" role="status"></span>
+  </section>
+  <footer class="note">調査時点の物語スチルは93点。縦素材91点のうち、本編の縦表示リストに登録済みは79点。</footer>
+</main>
+<dialog id="zoom" aria-labelledby="zoom-title">
+  <div class="dialog-bar">
+    <strong id="zoom-title"></strong>
+    <div>
+      <button type="button" id="previous">前の案</button>
+      <button type="button" id="next">次の案</button>
+      <form method="dialog" style="display:inline"><button>閉じる</button></form>
+    </div>
+  </div>
+  <div id="zoom-art"></div>
+</dialog>
+<script>
+  const media = {
+    sketchA: "../originals/cg_ch1_tsumugi_sketch_wip.png",
+    sketchB: "../variants/sketch-b.png",
+    sketchC: "../variants/sketch-c.png",
+    sketchWide: "../../../remake/img/cgs/cg_ch1_tsumugi_sketch_wip.webp",
+    dragonA: "../originals/cg_ch4_dragon_smoke.png",
+    dragonB: "../variants/dragon-b.png",
+    dragonC: "../variants/dragon-c.png",
+    dragonWide: "../../../remake/img/cgs/cg_ch4_dragon_smoke.webp",
+    stage: "../../../remake/img/backgrounds/bg_dubai_grand_smoke_stage.webp",
+    tonariNight: "../../../remake/img/backgrounds/bg_tonari_inside_night.webp",
+    tonariDay: "../../../remake/img/backgrounds/bg_tonari_inside_day.webp",
+    mukai: "../../../remake/img/backgrounds/bg_mukai_shop.webp",
+    bag: "../originals/cg_ch2_taste_distant.png",
+    notebook: "../originals/cg_ch5_shop_handoff_notebook.png",
+    tea: "../originals/cg_ch5_mashiro_tea_visit.png",
+    chalk: "../originals/cg_ch5_tsumugi_chalkboard.png",
+    mashiro: "../originals/cg_mashiro_double_apple.png",
+    portfolio: "../originals/cg_ch1_tsumugi_portfolio.png",
+    observations: "../originals/cg_ch1_tsumugi_tonari_notes.png",
+    dubaiSky: "../originals/cg_ch4_tsumugi_dubai_sky.png"
+  };
+  const scenes = [
+    { id: "sketch", chapter: "第1章", name: "つむぎの下描き",
+      check: "葉耳の猫、右側の小さな鉛筆画、色見本の見え方を比較。",
+      line: "紙の右半分は、まだ鉛筆の線と、小さな色見本だけ。",
+      variants: [["sketchA", "色見本が中央寄り"], ["sketchB", "紙を正面から大きく"], ["sketchC", "紙を少し傾けた構図"]],
+      references: [["sketchWide", "元の横スチル"], ["tonariNight", "作中の背景 · tonari 夜"]] },
+    { id: "dragon", chapter: "第4章", name: "龍の煙",
+      check: "足元と作業台の高さ、演出で寄ったときの龍の輪郭を比較。",
+      variants: [["dragonA", "作業台全体と両手が見える"], ["dragonB", "煙を横に大きく広げた形"], ["dragonC", "煙の流れを少し下にまとめた形"]],
+      references: [["dragonWide", "元の横スチル"], ["stage", "作中の背景 · GRAND SMOKE 前夜祭"]] }
+  ];
+  const backgroundPairs = [
+    ["tonari 夜", "木のカウンター、オリーブ色の席、モザイクランプを参照。鞄とノートはカウンターを別の向きから見た場面。",
+     [["tonariNight", "作中の背景"], ["bag", "味が遠のく夜"], ["notebook", "引き継ぎノート"]]],
+    ["tonari 昼・店先", "ましろの訪問と黒板は、昼の店内の窓枠と内装を手がかりに入口を描いた。店先は台本から補った構図。",
+     [["tonariDay", "作中の背景"], ["tea", "勝負のない日のお茶"], ["chalk", "黒板の葉耳猫"]]],
+    ["mukai 夜", "ダブルアップルの背景を、青い腰壁、黒い壁付け照明、窓、階段、丸テーブルに合わせて修正。",
+     [["mukai", "作中の背景"], ["mashiro", "ダブルアップルの修正版"]]]
+  ];
+  const letters = ["A", "B", "C"];
+  const storageKey = "shisha-game:stills-4647:selection";
+  let decisions = {};
+  try { decisions = JSON.parse(localStorage.getItem(storageKey) || "{}") || {}; } catch {}
+  const tsumugiWorks = [
+    ["portfolio", "第1章 · 苔の羽の鳥と、角に森のある鹿"],
+    ["observations", "第1章 · 窓の光、グラス、働く手のデッサン"],
+    ["dubaiSky", "第4章 · ドバイの広い空と小さな人影"]
+  ];
+  const figure = ([file, caption]) => `<figure><button type="button" class="image-button" data-image="${file}" aria-label="${caption}を拡大"><img loading="lazy" src="${media[file]}" alt="${caption}"></button><figcaption>${caption}</figcaption></figure>`;
+  const referenceGrid = files => `<div class="references">${files.map(figure).join("")}</div>`;
+  const preview = (set, n) => `<div class="preview"><img src="${media[set.variants[n][0]]}" alt="${set.name} ${letters[n]}案">${set.line ? `<div class="speech">${set.line}</div>` : ""}</div>`;
+  document.querySelector("#scenes").innerHTML = scenes.map(set => `
+    <section id="${set.id}" class="${set.id}" aria-labelledby="${set.id}-title">
+      <div class="scene-header"><h2 id="${set.id}-title">${set.name}</h2><small>${set.chapter}</small></div>
+      <p class="sub">${set.check}</p>
+      <div class="variants" role="radiogroup" aria-label="${set.name}の候補">
+        ${set.variants.map(([, caption], n) => `<article class="card">
+          <button class="art-button" type="button" data-set="${set.id}" data-number="${n}" aria-label="${set.name} ${letters[n]}案を拡大">${preview(set, n)}</button>
+          <label class="pick"><input type="radio" name="${set.id}" value="${letters[n]}"><span><strong>${letters[n]}</strong>${caption}</span></label>
+        </article>`).join("")}
+      </div>
+      <button type="button" data-clear="${set.id}">選択を取り消す</button>
+      <details><summary>元の横版と作中の背景</summary>${referenceGrid(set.references)}</details>
+    </section>`).join("");
+  document.querySelector("#background-pairs").innerHTML = backgroundPairs.map(([name, note, pictures]) =>
+    `<details><summary>${name}</summary><p class="sub">${note}</p>${referenceGrid(pictures)}</details>`).join("");
+  document.querySelector("#tsumugi-artworks").innerHTML = tsumugiWorks.map(figure).join("");
+  const result = document.querySelector("#results");
+  const status = document.querySelector("#status");
+  function update() {
+    const chosen = scenes.filter(set => letters.includes(decisions[set.id]));
+    document.querySelector("#progress").textContent = `${chosen.length} / ${scenes.length} 場面を選択`;
+    result.value = "#4647 本編スチル選別\n" + scenes.map(set => `- ${set.name}　${letters.includes(decisions[set.id]) ? decisions[set.id] + "案" : "未選択"}`).join("\n");
+    try { localStorage.setItem(storageKey, JSON.stringify(decisions)); } catch {}
+  }
+  for (const input of document.querySelectorAll(".pick input")) {
+    input.checked = decisions[input.name] === input.value;
+    input.addEventListener("change", () => { decisions[input.name] = input.value; update(); });
+  }
+  for (const button of document.querySelectorAll("[data-clear]")) {
+    button.addEventListener("click", () => {
+      const id = button.dataset.clear;
+      const checked = document.querySelector(`input[name="${id}"]:checked`);
+      if (checked) checked.checked = false;
+      delete decisions[id];
+      update();
+    });
+  }
+  for (const button of document.querySelectorAll("#plain, #scene")) {
+    button.addEventListener("click", () => {
+      document.body.dataset.mode = button.id;
+      for (const sibling of document.querySelectorAll("#plain, #scene")) sibling.setAttribute("aria-pressed", String(sibling === button));
+    });
+  }
+  document.querySelector("#copy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(result.value);
+      status.textContent = "コピーしました";
+    } catch {
+      result.select();
+      status.textContent = "選択された結果をコピーしてください";
+    }
+  });
+  const zoom = document.querySelector("#zoom");
+  let currentSet;
+  let currentIndex = 0;
+  const previous = document.querySelector("#previous");
+  const next = document.querySelector("#next");
+  function showZoom() {
+    previous.hidden = next.hidden = false;
+    zoom.className = currentSet.id;
+    document.querySelector("#zoom-title").textContent = `${currentSet.name} · ${letters[currentIndex]}案`;
+    document.querySelector("#zoom-art").innerHTML = preview(currentSet, currentIndex);
+  }
+  function step(delta) {
+    currentIndex = (currentIndex + delta + letters.length) % letters.length;
+    showZoom();
+  }
+  for (const button of document.querySelectorAll(".art-button")) {
+    button.addEventListener("click", () => {
+      currentSet = scenes.find(set => set.id === button.dataset.set);
+      currentIndex = Number(button.dataset.number);
+      showZoom();
+      zoom.showModal();
+    });
+  }
+  for (const button of document.querySelectorAll("[data-image]")) {
+    button.addEventListener("click", () => {
+      currentSet = null;
+      previous.hidden = next.hidden = true;
+      zoom.className = "";
+      const image = document.createElement("img");
+      image.className = "reference-art";
+      image.src = media[button.dataset.image];
+      image.alt = button.querySelector("img").alt;
+      document.querySelector("#zoom-art").replaceChildren(image);
+      document.querySelector("#zoom-title").textContent = image.alt;
+      zoom.showModal();
+    });
+  }
+  previous.addEventListener("click", () => step(-1));
+  next.addEventListener("click", () => step(1));
+  zoom.addEventListener("keydown", event => {
+    if (!currentSet) return;
+    if (event.key === "ArrowLeft") { event.preventDefault(); step(-1); }
+    if (event.key === "ArrowRight") { event.preventDefault(); step(1); }
+  });
+  update();
+</script>
+</html>

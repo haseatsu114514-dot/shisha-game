@@ -50,18 +50,22 @@ export const PORTRAIT_STILLS = new Set([
   // ヌール（cg_ch5_shuraba_noor）は #4659 の後で足す。
   "cg_ch5_shuraba_rio", "cg_ch5_shuraba_mashiro", "cg_ch5_shuraba_samechan", "cg_ch5_shuraba_minto",
   "cg_ch5_shuraba_ageha", "cg_ch5_shuraba_hiyori", "cg_ch5_shuraba_tsumugi",
+  // ヒロイン同士の百合スチル（縦だけの絵・portrait_only。2026-12-03 オーナー承認、Issue #4691 ペア2 ひより×みんと）。
+  // 画像は未生成のため、着地までは PENDING_PORTRAIT_STILLS で先読みと表示を抑止し、既存の立ち絵・表情で成立させる。
+  "cg_hiyori_minto_seat",
 ]);
 
-// 台本と登録だけ先に入れ、絵のファイルがまだ無い縦の絵。ここにある間は URL を返さず、会話は立ち絵のまま進む
-// （絵の無い登録を読むと 404 が出て、横持ちから縦へ回した時は空の絵の枠が立ち絵を隠す）。
-// 絵を remake/img/cgs/portrait/<id>.webp に置いたら、ここから外す。
-export const PORTRAIT_STILLS_AWAITING_ART = new Set([
+/** 登録・配線済みだが画像ファイル（remake/img/cgs/portrait/<id>.webp）が未着地のスチル。画像を追加したらここから外す。 */
+export const PENDING_PORTRAIT_STILLS = new Set([
+  "cg_hiyori_minto_seat",
   // 第5章の修羅場の反応（Issue #4690。絵は未生成）
   "cg_ch5_shuraba_rio", "cg_ch5_shuraba_mashiro", "cg_ch5_shuraba_samechan", "cg_ch5_shuraba_minto",
   "cg_ch5_shuraba_ageha", "cg_ch5_shuraba_hiyori", "cg_ch5_shuraba_tsumugi",
 ]);
 
-/** 縦の絵の URL（無ければ null） */
+/** 縦の絵の URL（無ければ null。画像未着地のスチルも 404 や空白表示を防ぐため null を返す） */
 export function portraitStillUrl(id) {
-  return id && PORTRAIT_STILLS.has(id) && !PORTRAIT_STILLS_AWAITING_ART.has(id) ? imgFileUrl(`cgs/portrait/${id}.webp`) : null;
+  return id && PORTRAIT_STILLS.has(id) && !PENDING_PORTRAIT_STILLS.has(id)
+    ? imgFileUrl(`cgs/portrait/${id}.webp`)
+    : null;
 }

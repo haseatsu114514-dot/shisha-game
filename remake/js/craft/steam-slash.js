@@ -123,21 +123,35 @@ export function wordCutGeometry(b, hx, hy, angle, reach = SLASH_REACH, rotation 
 }
 
 // 元の文字列と回転を保ち、切断面に垂直な方向へ判定のない破片を離す。
-export function buildWordCutFx(b, hx, hy, angle, reach = SLASH_REACH) {
+export function buildWordCutFx(b, hx, hy, angle, reach = SLASH_REACH, reusable = null) {
+  const node = reusable || el("div.dodge-word-cut", { "aria-hidden": "true" }, [
+    el("span.dodge-cut-half.upper"), el("span.dodge-cut-half.lower"),
+  ]);
+  return updateWordCutFx(node, b, hx, hy, angle, reach);
+}
+
+// 切断する言葉ごとに形だけ書き換え、二つの破片は使い回す。
+function updateWordCutFx(node, b, hx, hy, angle, reach = SLASH_REACH) {
   const matrix = new DOMMatrix(b.node.style.transform || "none");
   const cut = wordCutGeometry(b, hx, hy, angle, reach, Math.atan2(matrix.b, matrix.a));
   const polygon = points => `polygon(${points.map(([x, y]) => `${(x * 100 / b.w).toFixed(3)}% ${(y * 100 / b.h).toFixed(3)}%`).join(",")})`;
-  return el("div.dodge-word-cut", { "aria-hidden": "true", style: {
+  Object.assign(node.style, {
     left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px`,
     transform: `matrix(${matrix.a},${matrix.b},${matrix.c},${matrix.d},0,0)`, transformOrigin: b.node.style.transformOrigin || "center",
-    "--cut-gradient-angle": `${Math.atan2(cut.normal.x, -cut.normal.y)}rad`,
-  } }, cut.halves.map((points, i) => {
+  });
+  node.style.setProperty("--cut-gradient-angle", `${Math.atan2(cut.normal.x, -cut.normal.y)}rad`);
+  cut.halves.forEach((points, i) => {
     const sign = i ? -1 : 1;
-    return el(`span.dodge-cut-half.${i ? "lower" : "upper"}`, { text: b.node.textContent, style: {
-      clipPath: polygon(points), "--cut-x": `${cut.normal.x * sign * 20}px`, "--cut-y": `${cut.normal.y * sign * 20}px`,
-      "--cut-still-x": `${cut.normal.x * sign * 2}px`, "--cut-still-y": `${cut.normal.y * sign * 2}px`, "--cut-turn": `${sign * 9}deg`,
-    } });
-  }));
+    const half = node.children[i];
+    half.textContent = b.node.textContent;
+    half.style.clipPath = polygon(points);
+    half.style.setProperty("--cut-x", `${cut.normal.x * sign * 20}px`);
+    half.style.setProperty("--cut-y", `${cut.normal.y * sign * 20}px`);
+    half.style.setProperty("--cut-still-x", `${cut.normal.x * sign * 2}px`);
+    half.style.setProperty("--cut-still-y", `${cut.normal.y * sign * 2}px`);
+    half.style.setProperty("--cut-turn", `${sign * 9}deg`);
+  });
+  return node;
 }
 
 /** 大きな噛みつきは周囲の矩形と円の交差。見た目と同じ半径を使う。 */

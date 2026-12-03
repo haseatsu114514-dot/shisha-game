@@ -9,6 +9,7 @@
 - フレーバー熟練度・レモン課題・日々の体力収支: [docs/spec/flavor_mastery_and_stamina.md](../docs/spec/flavor_mastery_and_stamina.md)
 - 経験値・レベル・火種（心得の盤）: [docs/stat-design/README.md](../docs/stat-design/README.md)
 - タイトルのメディアギャラリー: [docs/spec/title_media_gallery.md](../docs/spec/title_media_gallery.md)
+- アワード（PS風のトロフィー・獲得の知らせ・ギャラリーの一覧）: [docs/spec/awards.md](../docs/spec/awards.md)
 - 共通ロード画面と２コマ漫画: [docs/spec/loading_screen_and_comics.md](../docs/spec/loading_screen_and_comics.md)
 - 章末と章タイトルコール（次回予告は廃止・削除済み）: [docs/spec/chapter_previews.md](../docs/spec/chapter_previews.md)
 - 第4章ドバイのラクダレース（CAMEL RACE・任意ミニゲーム）: [docs/spec/camel_race.md](../docs/spec/camel_race.md)

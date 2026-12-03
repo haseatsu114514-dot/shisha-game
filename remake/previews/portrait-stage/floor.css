@@ -147,6 +147,7 @@
 .fl-again { position: absolute; left: -0.7rem; top: -0.7rem; width: 1.9rem; height: 1.9rem; display: grid; place-items: center; border-radius: 50%; color: #1a1228; background: #9fe08a; box-shadow: 0 0 0 0.14rem #0b0812; } .fl-again .ic { font-size: 1.2rem; }
 .fl-visit-kind .fl-wish.long { white-space: nowrap; font-size: 1.5rem; } .fl-visit-kind .fl-again { width: 2.2rem; height: 2.2rem; } .fl-wishes .fl-again { display: none; }
 .fl-need { --c: var(--gold); } .fl-need[data-tone="tend"] { --c: #ffb45a; } .fl-need[data-tone="fine"] { --c: #9fe08a; }
+.fl-table .fl-need[data-tone="fine"][data-quiet="true"] { --c: #26372d; color: #dcead6; box-shadow: 0 0.3rem 0.8rem #0008, inset 0 0 0 0.1rem #9fe08a66; }
 .fl-table[data-tone="act"] .fl-need, .fl-table[data-tone="tend"] .fl-need { animation: fl-call 1.1s ease-in-out infinite; }
 @keyframes fl-call { 50% { transform: translateY(-0.25rem); box-shadow: 0 0.5rem 1.2rem #000a, 0 0 1.2rem var(--c); } }
 .fl-pop { --c: #fff; padding: 0 1rem; animation: fl-pop 1.7s var(--ease-out) forwards; }
@@ -413,8 +414,12 @@
 .fl-tops .fl-attr { width: 3.2rem; height: 3.2rem; } .fl-tops .fl-opt-text b { font-size: 1.6rem; } .fl-tops em { display: flex; align-items: center; gap: 0.4rem; font-style: normal; font-size: 1.3rem; font-weight: 700; white-space: nowrap; } .fl-tops em img { width: 2.6rem; height: 2.6rem; }
 .fl-tops .fl-opt-text small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* 2行に折ると「ー）」だけが残った */
 .fl-tops li.none { display: block; padding: 1.2rem; font-size: 1.36rem; text-align: center; color: #ffffffb3; }
-.fl-counts { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem 1.5rem; }
-.fl-counts span { display: flex; align-items: center; gap: 0.4rem; font-size: 1.7rem; font-weight: 700; } .fl-counts .ic { font-size: 2rem; color: var(--gold); }
+.fl-counts { width: 100%; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+.fl-counts > div { display: grid; justify-items: center; gap: 0.2rem; }
+.fl-counts dt { font-size: 1.3rem; color: #ece1f8; white-space: nowrap; }
+.fl-counts dd { margin: 0; display: flex; align-items: center; gap: 0.4rem; font-size: 1.7rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.fl-counts dd small { margin-left: 0.15em; font-size: 0.72em; font-weight: 400; }
+.fl-counts .ic { font-size: 1.7rem; color: var(--gold); }
 .fl-boss { margin: 0; align-items: center; } .fl-boss img { width: 4.6rem; height: 4.6rem; } .fl-boss .say { flex: 1 1 auto; padding: 0.8rem 1.3rem 0.9rem; font-size: 1.6rem; line-height: 1.5; }
 .fl-pay { width: 100%; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem 1.6rem; padding: 0.9rem 1.2rem 1rem; border-radius: 1.4rem; font-size: 1.3rem; background: #0b081280; }
 .fl-pay span, .fl-pay strong { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; white-space: nowrap; } .fl-pay span { color: #ffffffb3; } .fl-pay span b { color: #fff; }
@@ -454,7 +459,7 @@
   .fl-intro { gap: 0.8rem; padding-bottom: 1.8rem; } .fl-orn { width: 19rem; margin-top: -2.8rem; } .fl-title { font-size: 2.3rem; width: 28rem; } .fl-forecast { font-size: 1.46rem; }
   .fl-result { top: 3.6rem; padding: 2rem 1.3rem 1.8rem; gap: 0.2rem; } .fl-total b { font-size: 3.1rem; } .fl-items { padding: 0.7rem 1rem; gap: 0.3rem 1.4rem; } .fl-items div { font-size: 1.24rem; }
   .fl-stages img { width: 2.4rem; height: 2.4rem; } .fl-stages span { font-size: 1.6rem; } .fl-tops li { min-height: 4.2rem; } .fl-tops .fl-opt-text b { font-size: 1.46rem; } .fl-sub { font-size: 1.7rem; }
-  .fl-counts span { font-size: 1.5rem; } .fl-boss .say { font-size: 1.46rem; } .fl-pay { padding: 0.6rem 1rem 0.7rem; } .fl-pay strong b { font-size: 2.1rem; } .fl-band { height: 8.6rem; } .fl-band b { font-size: 3.5rem; }
+  .fl-counts dd { font-size: 1.5rem; } .fl-boss .say { font-size: 1.46rem; } .fl-pay { padding: 0.6rem 1rem 0.7rem; } .fl-pay strong b { font-size: 2.1rem; } .fl-band { height: 8.6rem; } .fl-band b { font-size: 3.5rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .fl-table, .fl-table .fl-box, .fl-table .fl-box::before, .fl-table .fl-box::after, .fl-cue .ic, .fl-no, .fl-need, .fl-opt, .fl-act, .fl-go, .fl-door, .fl-lights, .fl-anger, .fl-confetti i, .fl-busy .ic { animation: none !important; }

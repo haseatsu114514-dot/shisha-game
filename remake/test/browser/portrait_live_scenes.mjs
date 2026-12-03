@@ -339,6 +339,16 @@ await suite("portrait_live_scenes", async check => {
     assert(help.y + help.height <= close.y + 1 && close.y + close.height <= 664, "the help text and close button have separate space");
     await closeHelp.tap();
     await button(page, "tetsuko-book").tap();
+    const book = button(page, "tetsuko-book-panel");
+    assert.match(await book.locator(".tt-book-spread").evaluate(spread => getComputedStyle(spread).backgroundImage), /linear-gradient/,
+      "the paper stays opaque while the notebook image loads");
+    const photo = await book.locator(".tt-polaroid").boundingBox();
+    const hint = await book.locator(".tt-detail-memo").boundingBox();
+    const seek = await button(page, "tetsuko-seek").boundingBox();
+    assert(photo.x + photo.width <= seek.x && hint.y + hint.height <= seek.y, "the search button is below the hint and clear of the photo");
+    const cards = await book.locator(".tt-card").evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().height));
+    assert.equal(cards.length, 12);
+    assert(cards.every(height => height >= 43.5), "all three rows have roughly 44 px tap targets on a short phone");
     await rotate(page, "tetsuko");
     await button(page, "tetsuko-panel-close").tap();
     await button(page, "tetsuko-time-back").tap();

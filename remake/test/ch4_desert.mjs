@@ -803,10 +803,13 @@ test("chapter 5: a lover Noor meets hajime at the airport once, then walks him t
   assert.equal(noorLoverSceneDue(lover(), "bogus"), null);
   const scenes = Object.fromEntries(JSON.parse(readFileSync(new URL("../../data/dialogue/ch5_dubai.json", import.meta.url), "utf8")).dialogues
     .map(d => [d.dialogue_id, d]));
+  const portraitManifest = JSON.parse(readFileSync(new URL("../data/manifest.json", import.meta.url), "utf8"));
+  const noorFaces = new Set([...portraitManifest.portraits.noor.faces, ...(portraitManifest.portraitVariants?.new?.noor?.faces || [])]);
   for (const id of Object.values(NOOR_LOVER_SCENES)) {
     assert(scenes[id]?.lines?.some(line => line.speaker === "noor"), id);
     assert.equal(scenes[id].metadata?.private_scene, true, `${id}: a private scene`);
-    assert(scenes[id].lines.every(line => !line.face || ["normal", "smile", "surprise"].includes(line.face) || line.speaker !== "noor"), `${id}: faces`);
+    // 表情は立ち絵の目録にあるものだけ（現行の3つと、新バージョンだけの sad / serious / blush・#4640 HSC09）
+    assert(scenes[id].lines.every(line => !line.face || noorFaces.has(line.face) || line.speaker !== "noor"), `${id}: faces`);
   }
   const ch5Dubai = readFileSync(new URL("../js/chapters/ch5-dubai.js", import.meta.url), "utf8");
   assert.match(ch5Dubai, /noorLoverSceneDue\(state, "welcome"\)/);

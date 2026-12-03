@@ -359,6 +359,7 @@ export const CHAPTER_TALKS = Object.freeze({
     { chapter: 2, scene: "ch2_tsumugi_charcoal_bread" },
     { chapter: 2, scene: "ch2_tsumugi_train_cat" },
     { chapter: 2, scene: "ch2_tsumugi_customer_seat" },
+    { chapter: 2, scene: "ch2_tsumugi_window_paper" },
     { chapter: 3, scene: "ch3_prep_tsumugi", prep: true },
     { chapter: 4, scene: "ch4_prep_tsumugi", prep: true },
   ]),

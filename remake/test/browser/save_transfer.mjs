@@ -201,7 +201,10 @@ await suite("save-transfer", async check => {
     await check(`save-guide-is-discoverable-${label}`, async page => {
       await page.locator('[data-test="title-config"]').click();
       const row = page.locator("[data-test=save-transfer]");
-      assert.equal(await row.evaluate(node => node.parentElement.firstElementChild === node), true);
+      assert.equal(await row.evaluate(node => {
+        const first = node.parentElement.firstElementChild;
+        return first.tagName === "H4" && first.textContent === "セーブ" && first.nextElementSibling === node;
+      }), true);
       await assertSizes(page, '[data-test="save-transfer"] button');
       await page.locator('[data-test="save-transfer-help"]').click();
       const guide = await page.locator('[data-test="save-storage-guide"]').textContent();

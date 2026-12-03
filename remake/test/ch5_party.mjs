@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { partyBeforeSeat, partyGuests, partyScenes, partyTrigger, SEAT_LABELS } from "../js/chapters/ch5-party-plan.js";
-import { PORTRAIT_STILLS, PORTRAIT_STILLS_AWAITING_ART, portraitStillUrl } from "../js/looks/vertical/stills.js";
+import { PORTRAIT_STILLS, PENDING_PORTRAIT_STILLS, portraitStillUrl } from "../js/looks/vertical/stills.js";
 
 const root = new URL("../../", import.meta.url);
 const routes = JSON.parse(fs.readFileSync(new URL("data/story_routes.json", root), "utf8"));
@@ -167,17 +167,17 @@ for (const id of routes.heroine_ids) {
   assert(stillLines.every(line => line.portrait_only === true), `${id}: portrait-only still`);
   assert(PORTRAIT_STILLS.has(cg), `${cg}: registered for the vertical look`);
 }
-// 絵が届くまで（PORTRAIT_STILLS_AWAITING_ART）は URL を返さず、立ち絵のまま読む（404 と空の絵の枠を出さない）。ほかの縦の絵には効かない。
-// 絵を remake/img/cgs/portrait/ に置いたら、AWAITING_ART から外す（外し忘れると、置いた絵が出ないままになるので、ここで止める）。
+// 絵が届くまで（PENDING_PORTRAIT_STILLS）は URL を返さず、立ち絵のまま読む（404 と空の絵の枠を出さない）。ほかの縦の絵には効かない。
+// 絵を remake/img/cgs/portrait/ に置いたら、PENDING_PORTRAIT_STILLS から外す（外し忘れると、置いた絵が出ないままになるので、ここで止める）。
 const assetExists = rel => {
   if (fs.existsSync(new URL(rel, root))) return true;
   // quick CI は画像を sparse-checkout しないので、作業ツリーに無ければ git の索引で確かめる（ch4_beach.mjs と同じ）
   try { execFileSync("git", ["ls-files", "--error-unmatch", rel], { cwd: root, stdio: "ignore" }); return true; } catch { return false; }
 };
-for (const cg of PORTRAIT_STILLS_AWAITING_ART) {
-  assert(PORTRAIT_STILLS.has(cg), `${cg}: awaiting art only for a registered still`);
+for (const cg of PENDING_PORTRAIT_STILLS) {
+  assert(PORTRAIT_STILLS.has(cg), `${cg}: pending only for a registered still`);
   assert.equal(portraitStillUrl(cg), null, `${cg}: no URL until the art arrives`);
-  assert(!assetExists(`remake/img/cgs/portrait/${cg}.webp`), `${cg}: the art has arrived; remove it from PORTRAIT_STILLS_AWAITING_ART`);
+  assert(!assetExists(`remake/img/cgs/portrait/${cg}.webp`), `${cg}: the art has arrived; remove it from PENDING_PORTRAIT_STILLS`);
 }
 assert.match(portraitStillUrl("cg_ch4_beach_lover_hiyori"), /\/cgs\/portrait\/cg_ch4_beach_lover_hiyori\.webp$/, "other stills keep their URL");
 console.log("ch5 party: ok");

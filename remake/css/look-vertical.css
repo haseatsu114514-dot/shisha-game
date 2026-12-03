@@ -192,6 +192,9 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
    帽子のつばが上の端にかかる栞は、途中まで。ひよりも下へ寄せきって、顔を上に残したまま太ももまでできるだけ見せる。絵そのもの（画素）は切らない。 */
 .vt-cg.tall[data-cg^="cg_ch4_beach_lover_"] .vt-cg-art { background-position: 50% 100%; }
 .vt-cg.tall[data-cg="cg_ch4_beach_lover_minto"] .vt-cg-art { background-position: 50% 60%; }
+/* ヒロイン同士の百合スチル・ペア2 ひより×みんと（9:16・Issue #4691）:
+   顔と肩・髪への接触が画面の上〜中に収まり、下部はテロップ用に空く初期位置。画像着地後に実物で最終調整する。画素の切り抜きはしない。 */
+.vt-cg.tall[data-cg="cg_hiyori_minto_seat"] .vt-cg-art { background-position: 50% 10%; }
 /* シーシャの図解（#4583）: ホワイトボードの絵を絵の場所いっぱいに置き、テロップと重ならないように下を空ける。 */
 .vt-diagram {
   position: absolute;
@@ -371,6 +374,21 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .chapter-poem:popover-open .cp-page { inset: 0 0 5dvh; }
 
 /* 知らせ（トースト・報酬の札） */
+/* 地図の上端に、本編のLIME通知をスマホ幅で表示する。 */
+.vt-shell > .lime-push {
+  z-index: 31;
+  top: max(8px, env(safe-area-inset-top, 0px));
+  width: min(400px, calc(100% - 24px));
+  min-height: 48px;
+  gap: 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vt-shell > .lime-push.show { animation: vt-lime-in .32s ease-out; }
+  @keyframes vt-lime-in { from { transform: translate(-50%, -140%); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vt-shell > .lime-push { transition: none; }
+}
 .vt-notices { position: absolute; z-index: 30; left: calc(2 * var(--u)); right: calc(2 * var(--u)); top: calc(7.4 * var(--u) + env(safe-area-inset-top, 0px)); display: grid; justify-items: center; gap: calc(0.6 * var(--u)); pointer-events: none; }
 .vt-notice { max-width: 100%; padding: calc(0.9 * var(--u)) calc(1.6 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff40; border-radius: calc(1.4 * var(--u)); font-size: calc(1.4 * var(--u)); font-weight: 700; line-height: 1.45; text-align: center; color: #fff; background: #120c1df0; box-shadow: 0 var(--u) calc(2.4 * var(--u)) #000b; animation: vt-pop 0.3s var(--ease-out); }
 @keyframes vt-pop { from { opacity: 0; transform: translateY(calc(-0.8 * var(--u))); } }
@@ -620,7 +638,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-tt-ember { position: absolute; left: 0; right: 0; bottom: 0; height: 46%; background: radial-gradient(ellipse at 50% 100%, #ff7a3d59 0, transparent 62%); mix-blend-mode: screen; pointer-events: none; animation: vt-tt-ember 4.6s ease-in-out infinite alternate; }
 @keyframes vt-tt-ember { from { opacity: 0.35; } to { opacity: 0.95; } }
 .vt-tt-veil { position: absolute; left: 0; right: 0; top: 30%; bottom: 0; background: linear-gradient(180deg, transparent 0%, #0b081259 24%, #0b0812c7 48%, #0b0812eb 100%); pointer-events: none; }
-.vt-tt-ver { position: absolute; z-index: 5; right: calc(1.4 * var(--u)); top: max(calc(1.3 * var(--u)), env(safe-area-inset-top, 0px)); font-size: calc(1.1 * var(--u)); letter-spacing: 0.06em; color: #ffffff8c; text-shadow: 0 calc(0.1 * var(--u)) calc(0.4 * var(--u)) #000; pointer-events: none; }
+.vt-tt-ver { position: absolute; z-index: 5; right: calc(1.4 * var(--u)); top: max(calc(1.3 * var(--u)), env(safe-area-inset-top, 0px)); padding: 10px; margin: -10px; font-size: calc(1.1 * var(--u)); letter-spacing: 0.06em; color: #ffffff8c; text-shadow: 0 calc(0.1 * var(--u)) calc(0.4 * var(--u)) #000; cursor: default; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .vt-tt-body { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 calc(1.4 * var(--u)) var(--pad-b); }
 .vt-tt-brand { position: relative; display: grid; justify-items: center; margin: 0 0 calc(1.6 * var(--u)); }
 .vt-tt-logo { position: relative; z-index: 1; width: min(calc(32 * var(--u)), calc(var(--shell-h) * 0.37)); height: auto; filter: drop-shadow(0 calc(0.5 * var(--u)) calc(1.4 * var(--u)) #000c) drop-shadow(0 0 calc(0.4 * var(--u)) #0b0812); }

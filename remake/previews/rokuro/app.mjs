@@ -7,7 +7,7 @@
 //   {type:'rokuro-exit'} … 「←」か「これにする」の後。本編は iframe を片付ける
 // 引数: ?embed=1 / ?mute=1 / ?vol=0〜1 / ?time=night（夜の工房）/ ?style=classic（顔アイコンを現行版の絵に）
 //       ?pilot=auto&shape=tsutsu|wan|hira&rate=1〜6（試験用の自動操縦。上手な人の入力で最後まで挽く）
-import { STEPS, STEP_LABELS, SPEED_BANDS, SHAPES, PULL, createThrow, step, throwResult, pilotInput, nearestShape } from './model.mjs';
+import { STEPS, STEP_LABELS, SPEED_BANDS, SHAPES, CENTER, PULL, createThrow, step, throwResult, pilotInput, nearestShape } from './model.mjs';
 import { draw, targetParams, easeParams, spawnSlip } from './render.mjs';
 import { createSfx } from './sfx.mjs';
 
@@ -46,6 +46,7 @@ const LINES = {
   pullGood: '……きれいすぎる。／もう一回、下から',
   pullOk: 'うん、いい厚み。／もう一回、下から',
   pullBad: '急かしたね。／土は全部覚えてるよ',
+  pullTap: '指をつけたまま、／金の輪を追ってごらん',
   pullShort: '途中で離すと、／そこで段になるよ',
   pullFast: '挽くときは、回転をゆるめて',
   shape: '左右に動かして、／口の広さを決めよう',
@@ -62,7 +63,10 @@ const LINES = {
   C: 'いいねえ、これ。／僕はこういうのが好き',
   finish: '削りと脚と穴は、／乾いたら僕がやっとく',
 };
-const PAD_WORDS = { center: '押さえる', open: '沈める', pull: '下から上へ', shape: '', cut: '糸を引く' };
+const PAD_WORDS = { open: '沈める', pull: '下から上へ', shape: '', cut: 'タップで切る' };
+// 帯の端に届く少し前に合図し、指を動かす余裕を作る。
+const CENTER_PRESS_CUE = (CENTER.band[0] + CENTER.sweet) / 2;
+const CENTER_RELEASE_CUE = (CENTER.sweet + CENTER.band[1]) / 2;
 
 let s = createThrow(), phase = 'intro', viewParams = null, lastResult = null, kept = false, memory = {};
 const fx = { collapse: 0, lift: 0, parts: [] };
@@ -128,11 +132,11 @@ function coachHtml() {
     return s.speedState === 'slow' ? '<em>ペダルを踏んで</em>、回転を上げよう' : '<em>ペダルを戻して</em>、回転を落とそう';
   }
   switch (s.step) {
-    case 'center': return '長押しで押さえて、ぶれを止める';
+    case 'center': return '<em>金の帯</em>に合わせて、押す・離す';
     case 'open': return '長押しで沈めて、<em>金の線</em>で離す';
     case 'pull': return `<em>金の輪</em>を追って、下から上へ（${Math.min(PULL.count, s.pulls.length + 1)}/${PULL.count}）`;
     case 'shape': return '左右に動かして、離すと決まる';
-    case 'cut': return s.speed > SPEED_BANDS.cut[1] + 0.02 ? '<em>ペダルを戻して</em>、回転を止めよう' : '止まった。糸を引こう';
+    case 'cut': return s.speed > SPEED_BANDS.cut[1] + 0.02 ? '<em>ペダルを戻して</em>、回転を止めよう' : '止まった。パッドをタップして切る';
   }
   return '';
 }
@@ -169,6 +173,7 @@ function handle(events) {
         pop('底が抜けた', true);
         say('pierce', { force: true });
         break;
+      case 'pullTap': say('pullTap'); break;
       case 'pullDone':
         sfx.play('pull', e.accuracy);
         if (s.pulls.length < PULL.count) {
@@ -221,6 +226,12 @@ function updateUI() {
   pad.classList.toggle('down', input.press && phase === 'play');
   setOnce('release', !!(s.needRelease && input.press), v => pad.classList.toggle('release', v));
   let word = s.needRelease && input.press ? 'いったん離す' : PAD_WORDS[s.step] ?? '';
+  const centerRelease = s.step === 'center' && input.press && s.pressure >= CENTER_RELEASE_CUE;
+  setOnce('centerRelease', centerRelease, v => pad.classList.toggle('center-release', v));
+  if (s.step === 'center') {
+    if (input.press) word = centerRelease ? '離す' : '押したまま';
+    else word = s.pressure > CENTER_PRESS_CUE ? '待つ' : '押す';
+  }
   if (s.step === 'shape') word = `◀ ${SHAPES[nearestShape(s.shapeX)].label} ▶`;
   if (s.step === 'cut' && s.speed > SPEED_BANDS.cut[1] + 0.02) word = '止めてから';
   if (s.done) word = '';

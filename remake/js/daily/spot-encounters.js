@@ -9,6 +9,7 @@ export const RIO_AWAY_DAY_COPY = 2;
 
 const ENCOUNTERS = {
   cafe: [
+    { id: "cafe_ch2_shiori_walk", chapter: 2, flag: "_minto_private_done" },
     { id: "cafe_ch2_commute", chapter: 2 },
     // 味の不調（第2章DAY5の夜から）を知っている時だけ
     { id: "cafe_ch2_taste", chapter: 2, flag: "_ch2_taste_distant" },
