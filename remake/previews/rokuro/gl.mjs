@@ -246,13 +246,31 @@ export function noiseData(size = 256) {
   return data;
 }
 
+const rendererOf = gl => {
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  return String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+};
+const isSoftware = renderer => /swiftshader|llvmpipe|software|softpipe/i.test(renderer);
+/** GPU の無い描き方（ソフトウェア）か。本番の canvas とは別の使い捨ての canvas で確かめる（縁を滑らかにするかは作る時にしか決められないため） */
+function probeSoftware() {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl');
+    if (!gl) return false;
+    const software = isSoftware(rendererOf(gl));
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return software;
+  } catch { return false; }
+}
+
 /**
  * WebGL の描き手を作る。使えなければ null。texture = 土の肌の絵、full = GPU が無くても画素を減らさない（試験の撮影用）。
- * 戻り値: { render(view, s, params, fx, dt) / project(x, y, z) → {x, y, scale} / clayInfo }
+ * 戻り値: { render(view, s, params, fx, dt) / project(x, y, z) → {x, y, scale} / quality（画素の細かさの倍率。重い端末で下げる）/ dispose() }
  */
 export function createGL(canvas, { texture, full = false } = {}) {
   let gl = null;
-  try { gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: false }); } catch { gl = null; }
+  // GPU の無い描き方では、縁を滑らかにする処理（重い）を使わない
+  const antialias = full || !probeSoftware();
+  try { gl = canvas.getContext('webgl', { antialias, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: false }); } catch { gl = null; }
   if (!gl) return null;
   let prog;
   try {
@@ -301,9 +319,7 @@ export function createGL(canvas, { texture, full = false } = {}) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   // GPU の無い描き方（ソフトウェア）では、画素を減らして軽くする
-  const info = gl.getExtension('WEBGL_debug_renderer_info');
-  const renderer = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
-  const software = /swiftshader|llvmpipe|software|softpipe/i.test(renderer);
+  const software = isSoftware(rendererOf(gl));
   // 土の肌の絵（無くても描ける）
   const tex = gl.createTexture();
   let hasTex = false;
@@ -394,6 +410,15 @@ export function createGL(canvas, { texture, full = false } = {}) {
   const api = {
     cam,
     software,
+    /** 画素の細かさの倍率（1 = 標準）。描くのが遅い端末では、app.mjs が下げる */
+    quality: 1,
+    /** 使い終わった GPU の資源をすぐ返す（本編の iframe を閉じた時・2D の描き方に切り替えた時） */
+    dispose() {
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      canvas.width = canvas.height = 1;
+    },
+    /** GPU の都合で描けなくなった（context lost） */
+    lost: () => gl.isContextLost(),
     /** 世界の点 → 板の上の位置（CSS px）。scale = その点での 1 単位の長さ（px） */
     project(x, y, z) {
       if (!vp) return { x: 0, y: 0, scale: 1, w: 1 };
@@ -410,8 +435,8 @@ export function createGL(canvas, { texture, full = false } = {}) {
       const el = cam.elev * Math.PI / 180;
       eye = [0, cam.ty + Math.sin(el) * cam.dist, Math.cos(el) * cam.dist];
       vp = mul(perspective(cam.fov * Math.PI / 180, W / H, 0.5, 40), lookAt(eye, [0, cam.ty, 0]));
-      // 画素の細かさ: GPU は 1.5 倍まで。GPU の無い描き方は粗くする（full は試験の撮影用に細かいまま）
-      const pr = Math.min(view.pr || 1, full ? 2 : software ? 0.55 : 1.5);
+      // 画素の細かさ: GPU は 1.5 倍まで。GPU の無い描き方は粗くする。描くのが遅い端末では quality で下げる（full は試験の撮影用に細かいまま）
+      const pr = full ? Math.min(view.pr || 1, 2) : Math.min(view.pr || 1, software ? 0.55 : 1.5) * api.quality;
       if (canvas.width !== Math.round(W * pr) || canvas.height !== Math.round(H * pr)) {
         canvas.width = Math.round(W * pr); canvas.height = Math.round(H * pr);
       }

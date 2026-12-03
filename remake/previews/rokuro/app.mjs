@@ -32,7 +32,7 @@ const tell = message => { try { if (embedded) window.parent.postMessage(message,
 const $ = id => document.getElementById(id);
 const board = $('board'), canvas = $('wheel'), ctx = canvas.getContext('2d');
 // 立体の土と盤（WebGL）。使えない時（?gl=0 も）は 2D の描き方だけで描く
-const gl3d = params.get('gl') === '0' ? null : createGL($('clay3d'), { texture: ART.clay, full: params.get('hq') === '1' });
+let gl3d = params.get('gl') === '0' ? null : createGL($('clay3d'), { texture: ART.clay, full: params.get('hq') === '1' });
 const night = params.get('time') === 'night';
 const IMG = '../../img/';
 const art = name => `${IMG}ui/making/${name.replace(/\.png$/, '.webp')}`;
@@ -433,13 +433,37 @@ function setHelp(open) {
 }
 $('help').addEventListener('click', () => setHelp($('howto').hidden));
 $('howto-close').addEventListener('click', () => setHelp(false));
-addEventListener('pagehide', () => sfx.stop());
+addEventListener('pagehide', () => { sfx.stop(); gl3d?.dispose(); });
+
+/**
+ * 描くのが遅い端末: 毎秒24コマに届かない状態が続いたら、立体の画素を段階的に減らす（0.75 倍ずつ、半分まで）。
+ * いちばん粗くしても遅い時と、GPU の都合で描けなくなった時は、軽い 2D の描き方に切り替える。
+ * コマが遅いと、合図を見て押す・離すまでに力が大きく動いてしまうため。
+ */
+const pace = { avg: 1 / 60, slow: 0 };
+function keepPace(frameTime) {
+  if (!gl3d || params.get('hq') === '1') return;
+  if (gl3d.lost()) return fallBack2D();
+  if (frameTime > 0.5) return; // 別のタブから戻った時などの長い1コマは数えない
+  pace.avg += (frameTime - pace.avg) * 0.1;
+  pace.slow = pace.avg > 1 / 24 ? pace.slow + frameTime : 0;
+  if (pace.slow < 0.7) return;
+  pace.slow = 0;
+  if (gl3d.quality > 0.5) gl3d.quality = Math.max(0.5, gl3d.quality * 0.75);
+  else fallBack2D();
+}
+function fallBack2D() {
+  gl3d.dispose();
+  gl3d = null;
+  $('clay3d').hidden = true;
+}
 
 // ── 毎コマ ──
 let last = performance.now();
 function frame(now) {
-  const real = Math.min(0.05, Math.max(0, (now - last) / 1000));
+  const elapsed = Math.max(0, (now - last) / 1000), real = Math.min(0.05, elapsed);
   last = now;
+  keepPace(elapsed);
   const dt = real * rate;
   clock += dt;
   if (phase === 'play' && $('howto').hidden) {
@@ -472,5 +496,5 @@ else say('ready');
 /** 試験用: いまの状態 */
 export function snapshot() {
   return { phase, tier: s.tier, chosenTier: tier, sessionClears: [...sessionClears], step: s.step, done: s.done, scores: { ...s.scores }, speed: s.speed, pedal: input.pedal, pulls: [...s.pulls], shape: s.shape, result: lastResult, kept, say: $('say').dataset.line || '',
-    time: s.time, stepTime: s.stepTime, pressure: s.pressure, depth: s.depth, pulling: !!s.pull, guide: s.guide, grab: !!s.shapeGrab, gl: !!gl3d };
+    time: s.time, stepTime: s.stepTime, pressure: s.pressure, depth: s.depth, pulling: !!s.pull, guide: s.guide, grab: !!s.shapeGrab, gl: !!gl3d, quality: gl3d?.quality ?? 0 };
 }
