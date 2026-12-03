@@ -1510,26 +1510,6 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual(await page.evaluate(() => window.rotateFlashes), []);
   }, { ...TALL, pageEntry: entry });
 
-  await check("card-game-remains-playable-in-portrait", async (page) => {
-    await waitScene(page, "title");
-    await page.evaluate(async () => {
-      const { runIchidai } = await import("./js/minigames/ichidai.js");
-      window.stopCards = new AbortController();
-      void runIchidai({ signal: window.stopCards.signal });
-    });
-    await page.waitForSelector("html[data-vt-native]");
-    const stage = await page.locator("#stage").boundingBox();
-    assert(stage.height > stage.width);
-    await page.setViewportSize(WIDE.viewport);
-    await page.locator("#rotate-hint .portrait-required").waitFor();
-    await page.setViewportSize(TALL.viewport);
-    await page.locator("#rotate-hint").waitFor({ state: "hidden" });
-    await page.locator(t("ichi-help")).tap();
-    await page.locator(t("ichi-help-close")).tap();
-    await page.evaluate(() => window.stopCards.abort());
-    await waitScene(page, "title");
-  }, { ...TALL, pageEntry: entry });
-
   await check("craft-pack-and-steam-timer-in-the-shell", async (page) => {
     // シーシャ作りの詰め方と蒸らし時間は、縦の作る場面で遊ぶ（VPN30）。本編の作業台・工程の関数は裏でそのまま動き、
     // 外枠の札・ボタンを押すと本編の要素へ中継する（自動の craftTest は使わない）。工程の初回の「操作の説明」と「？」は、

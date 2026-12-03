@@ -3,6 +3,8 @@ import { beatAt, lowCutDb, PHRASE, FOLLOW_BAND, REQUESTS, phaseError, SNAP_BAND,
 import { FEEL, applyFeelOverrides } from './feel.mjs';
 import { DJSfx } from './sfx.mjs';
 import { TRACKS, SETS } from './tracks.mjs';
+import { addActivityTutorial } from '../../js/core/activity-tutorial.js';
+import { setTutorialFocus } from './portrait.mjs';
 // View of the DJ set (2026-11-11 renewal, DJS20〜). Three things the screen always answers:
 //   1. いま何をするか — the navi line + the gold arrow on the control to touch (▶ / 横フェーダー / ズレた時の皿).
 //   2. お客さんがどう感じたか — the floor: heat meter with a mood word, the crowd getting brighter and raising hands, voices in speech bubbles.
@@ -26,6 +28,7 @@ let best = params.has('best') && Number.isFinite(bestParam) && bestParam >= 0 &&
 applyFeelOverrides(params.get('feel')); // ?feel=hold.PERFECT:140,… (feel.mjs)
 const tell = message => { try { if (embedded) window.parent.postMessage(message, location.origin); } catch { /* host optional */ } };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)'), coarse = matchMedia('(pointer: coarse)');
+const portraitLayout = () => document.documentElement.dataset.layout === 'portrait';
 const THUMB = document.documentElement.dataset.density === 'phone' ? 72 : 54; // crossfader cap width (style.css)
 const sideOf = id => id ? '右' : '左', deckOf = id => id ? 'B' : 'A';
 const pickOne = list => list[Math.floor(Math.random() * list.length)];
@@ -89,6 +92,41 @@ function showDecks() {
 }
 buildBand();
 create();
+
+const djTutorial = addActivityTutorial($('dj-stage'), {
+  id: 'dj', speaker: 'yoru', name: '針間ヨル', auto: false,
+  isPortrait: portraitLayout, holdOnRotate: embedded && params.get('layout') === 'auto',
+  steps: [
+    { target: '#play-a', onShow: () => setTutorialFocus('a'), text: 'まず左の▶で一曲目をかけよう' },
+    { target: '#play-b', onShow: () => setTutorialFocus('b'), text: 'カウントが0になる頭で、光る▶を押して次の曲を入れる' },
+    { target: '.xtrack', onShow: () => setTutorialFocus('wide'), text: '金の帯を追って、横フェーダーを次の曲の方へゆっくり渡す' },
+    { target: '.channels', onShow: () => setTutorialFocus('wide'), text: '拍がズレたら、光った矢印で金の点を真ん中の枠に戻そう' },
+    { target: () => $('pick').hidden ? document.querySelector('.heat') : $('pick'),
+      onShow: () => setTutorialFocus('wide'), text: 'お客さんの声に合う曲を選ぼう。うまくつなぐとフロアの熱が上がるよ' },
+  ],
+  onClose: () => {
+    setTutorialFocus(null);
+    const player = tutorialAudio;
+    tutorialAudio = null;
+    if (player === audio && !document.hidden && player.mix.resumeDecks.length) void startDeck(player.mix.resumeDecks[0]);
+  },
+});
+let tutorialAudio = null;
+
+function syncPortraitTutorial() {
+  const help = $('help');
+  if (portraitLayout()) {
+    help.removeAttribute('aria-controls');
+    help.removeAttribute('aria-pressed');
+    help.setAttribute('aria-haspopup', 'dialog');
+    if (audio.mix.phase === 'idle' && !audio.busy && !fx.played && !document.documentElement.hasAttribute('data-fixed')) djTutorial.open({ once: true });
+  } else {
+    help.removeAttribute('aria-haspopup');
+    help.setAttribute('aria-controls', 'howto');
+    help.setAttribute('aria-pressed', String(!$('howto').hidden));
+  }
+}
+addEventListener('resize', syncPortraitTutorial);
 // The starting covers are requested by the decks. Fetch the other jackets in the background during the opening mix.
 window.addEventListener('load', () => {
   for (const key of Object.keys(TRACKS)) {
@@ -119,7 +157,7 @@ for (const id of [0, 1]) {
 $('retry-audio').addEventListener('click', () => { if (retryDeck !== null) startDeck(retryDeck); });
 async function startDeck(id) {
   const player = audio;
-  if (player.busy) return;
+  if (player.busy || djTutorial.showing) return;
   const key = id ? 'b' : 'a';
   // 予約中の ▶ をもう一度押すと、予約を取り消して入りの待機に戻る（DJR01・2026-11-25 オーナー指示）。ほかの鳴っている ▶ は何もしない
   if (audio.mix.decks[id].playing) { if (view?.reserved && audio.cancelReserve(id)) unreserved(id); return; } // ▶ only starts: a deck leaves the air when its transition ends
@@ -222,7 +260,14 @@ function commitPick(index) {
       say(picked.rating); sfx.play('pick', { rating: picked.rating }); buzz(picked.rating === '◎' ? FEEL.buzz.GOOD : null); bump(PICK_FLOOR[picked.rating], { '◎': '待ってた曲！', '○': '悪くない選曲', '△': '今ほしい曲と違う' }[picked.rating]);
       status(`選曲：${TRACKS[picked.key].title}（${picked.rating}）`);
 }
-$('help').addEventListener('click', () => { helpManual = $('howto').hidden; });
+$('help').addEventListener('click', () => {
+  if (!portraitLayout()) { helpManual = $('howto').hidden; return; }
+  if (audio.busy || !djTutorial.open()) return;
+  if (audio.mix.running) {
+    tutorialAudio = audio;
+    void pause();
+  }
+});
 $('exit').hidden = !embedded;
 $('exit').addEventListener('click', async () => { if (!embedded) return; await audio.pause().catch(() => {}); tell({ type: 'dj-exit' }); });
 $('restart').addEventListener('click', async () => { const old = audio; create(); await old.dispose().catch(() => {}); status('最初から'); });
@@ -244,7 +289,6 @@ for (const jog of jogs) {
 // （◀ ＝ 左回り＝戻す、▶ ＝ 右回り＝先へ）。ひと押しは矢印キー1回ぶん、押し続けると一定の速さで回り続ける。判定・採点は皿と同じ（回した分を同じ所へ送る）。
 // 縦画面（?layout=portrait）では、つなぎの間は真ん中のミキサーへ寄っていて皿が見えないので、案内もボタンを指す。
 // 横の画面にも出す（2026-11-27「横にも出す」）。横は皿も見えているので、案内は皿を先に言い、ボタンは脇の一言で添える（皿で直すのが本筋、ボタンは救済）。
-const portraitLayout = () => document.documentElement.dataset.layout === 'portrait';
 const NUDGE = { holdAfterMs: 220, beatsPerSecond: .32 };
 for (const [id, dir] of [['nudge-back', -1], ['nudge-fwd', 1]]) {
   const el = $(id);
@@ -552,6 +596,7 @@ function countUp(perf) {
 }
 // The afterglow and the count-up never hold the player: a tap / click, Enter, Space or Esc moves on (not in the first 0.3 s, so the hand still on the fader does not skip it).
 function skipAhead(event) {
+  if (djTutorial.showing) return;
   const state = fx.result; if (!state) return;
   if (!state.shown) { if (performance.now() - state.at > 300) state.until = 0; }
   else if (fx.count && !event.target?.closest?.('button')) fx.count.at = -1e9;
@@ -713,13 +758,17 @@ function render() {
   showNavi(retry.hidden ? n : { ...n, main: audio.busy ? '音源を読み込み中…' : '音源を読み込めませんでした', sub: '', points: [], count: '', warn: true }, m);
   beatMeter(m);
   countTicks(m, now);
-  const help = helpManual ?? (m.phase === 'idle');
-  if ($('howto').hidden === help) { $('howto').hidden = !help; $('help').setAttribute('aria-pressed', String(help)); }
+  const help = !portraitLayout() && (helpManual ?? (m.phase === 'idle'));
+  if ($('howto').hidden === help) {
+    $('howto').hidden = !help;
+    if (!portraitLayout()) $('help').setAttribute('aria-pressed', String(help));
+  }
   controllerLeds();
   drawFloor(fx.pending ? fx.holdBeat : beatAt(master, now), m.floor, m.running, !!fx.pending);
   frame = requestAnimationFrame(render);
 }
 render();
+syncPortraitTutorial();
 // Controller LEDs only (no input/scoring effect): channel meters and the AUTO EQ lamp (the bass swap itself is in audio.mjs).
 function controllerLeds() {
   const m = audio.mix, level = Math.min(1, audio.level() * 6), g = gains(m.mix), cut = lowCutDb(m.mix);

@@ -109,7 +109,7 @@
 #stage .tt-item b { font-size: var(--fs); line-height: 1.2; white-space: normal; text-align: center; }
 #stage .tt-item-pic { height: calc(44 * var(--u)); zoom: calc(1 / var(--k, 1) / var(--z, 1) * .8); }
 #stage .tt-item-at, #stage .tt-new { font-size: var(--fs-sub); }
-#stage .tetsuko-time .btn.small:is(.tt-drawer-close, .tt-book-close, .tt-help-close) { min-width: calc(110 * var(--u)); min-height: calc(50 * var(--u)); padding: 0 calc(16 * var(--u)); font-size: calc(16 * var(--u)); border-width: calc(2 * var(--u)); border-radius: calc(13 * var(--u)); }
+#stage .tetsuko-time .btn.small:is(.tt-drawer-close, .tt-book-close, .tt-help-close, .tt-help-replay) { min-width: calc(110 * var(--u)); min-height: calc(50 * var(--u)); padding: 0 calc(16 * var(--u)); font-size: calc(16 * var(--u)); border-width: calc(2 * var(--u)); border-radius: calc(13 * var(--u)); }
 #stage .tt-drawer-close { flex: none; align-self: flex-end; }
 #stage .tt-drag-ghost { font-size: var(--fs); padding: calc(6 * var(--u)) calc(12 * var(--u)); }
 

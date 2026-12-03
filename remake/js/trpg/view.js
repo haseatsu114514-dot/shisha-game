@@ -1,4 +1,5 @@
 import { el } from "../core/util.js";
+import { activityTutorialPortrait, addActivityTutorial } from "../core/activity-tutorial.js";
 import { TrpgSession, HEAT, heatTier, DICE, STATS, PLAYER_SEAT, approachesOf, approachBase, buildPc, randomPc, grownStats, phasesOf, checkKindsOf, rewardKindOf, nearMissOf } from "./session.js";
 import { displayName, gmCostumeRole, GMPC_TITLE, isTrpgReading, npcIdFor, npcPortraitUrl, portraitBoxStyle, portraitUrl,
   portraitAx, portraitHeadTop, sceneUrl, trpgLineKind, trpgRoleName } from "./presentation.js";
@@ -1633,11 +1634,33 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     ], [button("結末に戻る", "trpg-recap-close", () => pop.close(), { class: "primary" })], { wide: true });
   }
   /** The shopkeeper explains the table to first-timers, with a small diagram for each idea. */
+  let spotlight;
   function playTutorial() {
     if (busy || overlay || !tutorialLines?.length || session.snapshot().phase !== "cover") return;
+    if (portraitTutorial()?.open()) return;
+    playIllustratedTutorial();
+  }
+  function playIllustratedTutorial() {
     talk(tutorialLines, () => {
       renderBody(); onTutorialDone();
     }, scenario.builder ? "trpg-build" : "trpg-start");
+  }
+  function portraitTutorial() {
+    if (!tutorialLines?.length || typeof window === "undefined" || typeof window.matchMedia !== "function") return null;
+    return spotlight ??= addActivityTutorial(root, {
+      id: "trpg", speaker: "sai", name: name("sai"), auto: false, remember: false,
+      face: new URL("../../img/ui/face_icons/new/face_sai.webp", import.meta.url).href,
+      steps: [
+        { target: '.trpg-cover-person:has([data-part="gm"])', text: gm === "sai"
+          ? "この卓のGMは私です。場面をお話ししますから、どう動くか選んでください"
+          : `この卓のGMは${name(gm)}さんです。場面を聞いて、どう動くか選んでください` },
+        ...(scenario.builder ? [{ target: '[data-test="trpg-build"]', text: "演じる役はここで作れます。得意なことを選んでみましょう" }] : []),
+        { target: '[data-test="trpg-sheets"]', text: "役の得意なことやスキルは、ここからシートを開くと読めます" },
+        { target: '[data-test="trpg-help"]', text: "判定は出目二つと能力を足して、30以上で成功。細かい決まりはこの「？」でどうぞ" },
+        { target: '[data-test="trpg-start"]', text: "さあ、物語をはじめましょう。どんな目が出ても、そこからお話は続きます" },
+      ],
+      onClose: onTutorialDone,
+    });
   }
   let panelNode = null, panelKind = null;
   function showPanel(kind) {
@@ -1892,6 +1915,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     document.removeEventListener("visibilitychange", visibility);
     root.removeEventListener("keydown", keys);
     if (typeof window !== "undefined") { window.removeEventListener?.("resize", fitRoomCrop); window.removeEventListener?.("resize", wrapSpeech); }
+    spotlight?.destroy();
     root.remove();
   }
   function keys(event) {
@@ -1928,7 +1952,13 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   visibility();
   renderBody(); root.focus({ preventScroll: true });
   if (resumed) log.push({ speaker: gm, text: "（しおりから、前回の続き）" });
-  else if (tutorial) playTutorial();
+  else if (tutorial && tutorialLines?.length) {
+    if (typeof window !== "undefined" && typeof window.matchMedia === "function" && activityTutorialPortrait()) {
+      entrance.finished.then(() => {
+        if (!disposed && !busy && !overlay && session.snapshot().phase === "cover") portraitTutorial()?.open();
+      });
+    } else playIllustratedTutorial();
+  }
   return { finished, snapshot: () => session.snapshot(),
     destroy: () => finish(completed || { cancelled: true, scenarioId: scenario.id }), get disposed() { return disposed; } };
 }

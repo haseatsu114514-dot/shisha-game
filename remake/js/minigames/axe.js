@@ -1,5 +1,6 @@
 import { withMinigameStyles } from "./minigame-styles.js";
 import { openMinigamePause } from "./minigame-pause.js";
+import { activityTutorialPortrait, addActivityTutorial } from "../core/activity-tutorial.js";
 // Caller awaits preceding VN. Practice never reads or writes story/save state.
 import { el } from "../core/util.js";
 import { anySignal } from "../core/abort-signal.js";
@@ -198,6 +199,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
   const faceArt = (id, face) => portraitAsset(portraitManifest, id, face, portraitStyle());
   let declareTimer = 0, declareNode = null, declareMarker = null;
   let held = 0, focusUntil = -1, focusUsed = false, helpPanel = null, coachPanel = null, coachLines = null, quiver = null;
+  let spotlight = null;
   const taught = new Set();
   let pauseDialog = null;
   let pullInput = null, rawPower = 0, windowFocused = true;
@@ -205,7 +207,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
   // 接触の止め（ヒットストップ）: この投で板に当たった音を鳴らしたか、止めの間のフレーム数、着弾の揺れの位相（投ごとに変える）
   let contacted = null, holdFrame = 0, shakePhase = [0, 0], missNote = "";
   const T = AXE_FEEL.tempo, C = AXE_FEEL.cue;
-  const isPaused = () => document.hidden || !windowFocused || Boolean(helpPanel || coachPanel || pauseDialog?.open);
+  const isPaused = () => document.hidden || !windowFocused || Boolean(helpPanel || coachPanel || spotlight?.showing || pauseDialog?.open);
   const suddenDeath = () => versus && inSuddenDeath(match);
   /** The thrower's newest resolved shot: a sudden-death round once the ten throws are in, else the game history. */
   const latest = id => { const round = match?.suddenDeath.at(-1); return round?.[id] && match[id].length === rules.throws ? round[id] : (versus ? match[id] : shots).at(-1); };
@@ -756,7 +758,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
     portrait.src = art.src;
   }
   function openRules() {
-    if (helpPanel || coachPanel || phase === "closed") return;
+    if (helpPanel || coachPanel || spotlight?.showing || phase === "closed") return;
     pullInput?.cancel();
     helpPanel = axeRules(() => {
       helpPanel.remove(); helpPanel = null; heading.inert = body.inert = scoreboard.inert = false;
@@ -766,7 +768,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
     root.append(helpPanel); stamp = null; render(); helpPanel.querySelector("button").focus();
   }
   function teach(id) {
-    if (!tutorial || !coachLines || coachPanel || phase === "closed") return;
+    if (!tutorial || !coachLines || coachPanel || spotlight?.showing || phase === "closed") return;
     pullInput?.cancel();
     // 弾いて投げるレッスンは6枚。先に投げさせ、刺さった所の点を見てから得点の決まりを言う。
     // 旧ゲージ式は今までどおり7枚。
@@ -780,19 +782,71 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
     const scoreLine = last ? `今回は${last.score}点。${shotFeedback(last, { inputMode, source: lastThrowInput }).tip}` : "";
     const text = tapPull && id === "target" && last ? scoreLine + "\n" + line
       : line + (id === "result" && last ? " " + scoreLine : "");
-    const close = () => {
-      coachPanel.remove(); coachPanel = null; heading.inert = body.inert = scoreboard.inert = false;
-      stamp = null; render(); root.focus();
+    const next = () => {
+      coachPanel?.remove(); coachPanel = null;
+      spotlight?.destroy(); spotlight = null;
+      heading.inert = body.inert = scoreboard.inert = false;
+      stamp = null; render(); root.focus({ preventScroll: true });
       // 説明の裏で弾き方の見本が終わってしまわないよう、閉じた所で見せ直す
       if (showsFlickHint()) playFlickHint();
+      if (id === "welcome" && !tapPull) teach("target");
+      else if (id === "finish") cleanup(true);
     };
+    const skip = () => cleanup(false);
+    if (document.documentElement.dataset.vt === "on" && activityTutorialPortrait() && teachPortrait(id, line.split("\n"), last, scoreLine, next, skip)) return;
     coachPanel = coachDialog({ text, title: titles[id], step: ids.indexOf(id) + 1, total: ids.length, kind: id, context: lessonContext,
       portrait: faceArt("maki", "normal"), nextLabel: tapPull && id === "target" ? "わかった" : null,
-      onNext: () => { close(); if (id === "welcome" && !tapPull) teach("target"); else if (id === "finish") cleanup(true); },
-      onSkip: () => cleanup(false) });
+      onNext: next, onSkip: skip });
     coachPanel.dataset.lesson = id;
     heading.inert = body.inert = scoreboard.inert = true;
     root.append(coachPanel); stamp = null; render(); coachPanel.querySelector('[data-test="axe-coach-next"]').focus();
+  }
+  function teachPortrait(id, lines, last, scoreLine, onClose, onSkip) {
+    const aimCue = { target: action, text: "このボタンでも針を止められるよ" };
+    const guided = {
+      welcome: [
+        { target: plank, text: lines[0] },
+        { target: action, text: lines[1] },
+        { target: action, text: lines[2] },
+      ],
+      horizontal: [
+        { target: plank, text: "針が左右に動くよ。金の印に重なったら的をタップしな" },
+        aimCue,
+      ],
+      vertical: [
+        { target: plank, text: "今度は上下に動く針だよ。金の印に重なったら、もう一度タップ" },
+      ],
+      power: tapPull ? [
+        { target: pullTrack, text: "狙いが決まったら、この帯をまっすぐ上へ弾きな" },
+        { target: pullTrack, text: "速すぎても遅すぎても斧が落ちる。ひと息で弾くよ" },
+      ] : [
+        { target: gauge, text: lines[0] },
+        { target: gauge, text: lines[1] },
+        { target: focusButton, text: "「息を整える」で、1投に1回だけ揺れを抑えられるよ" },
+      ],
+      target: [
+        ...(tapPull && last ? [{ target: resultCard, text: scoreLine }] : []),
+        ...lines.map((text, i) => ({ target: i === 1 && last?.stuck ? zoom : plank, text })),
+      ],
+      result: [
+        { target: resultCard, text: scoreLine || lines[0] },
+        { target: last?.stuck ? zoom : resultCard, text: last?.stuck ? lines[1] : lines[2] },
+      ],
+      finish: lines.map((text, i) => ({ target: i === 0 ? resultCard : action, text })),
+    }[id];
+    spotlight = addActivityTutorial(root, {
+      id: `axe-${id}`, speaker: "maki", name: "斧崎マキ", steps: guided,
+      face: imgFileUrl(`ui/face_icons/${portraitStyle() === "new" ? "new/" : ""}face_maki.webp`),
+      auto: false, remember: false, signal: lifetime.signal,
+    });
+    const finishLabel = id === "finish" ? ({ first: "本番へ", event: "投げに行く" }[lessonContext] || "レッスンを終える")
+      : id === "welcome" ? "1投教わる" : id === "target" && tapPull ? "わかった" : "やってみる";
+    if (spotlight.open({ finishLabel, skipLabel: lessonContext ? "説明をとばす" : "レッスンをやめる", onClose, onSkip })) {
+      stamp = null; render();
+      return true;
+    }
+    spotlight.destroy(); spotlight = null;
+    return false;
   }
   function loadArt() {
     setPhase("loading");
@@ -1045,7 +1099,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
     if (phase === "closed" || pauseDialog?.open) return;
     // 集計画面の×は結果を確定しない（確定は集計画面の「終了」だけ）。
     if (phase === "summary") { cleanup(false); return; }
-    if (["loading", "failed"].includes(phase) || phase === "choice" && shots.length === 0 && gameIndex === 0 && !coachPanel) {
+    if (["loading", "failed"].includes(phase) || phase === "choice" && shots.length === 0 && gameIndex === 0 && !coachPanel && !spotlight?.showing) {
       cleanup(false);
       return;
     }
@@ -1218,7 +1272,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       const value = i === 0 ? axisText(aim.x, "左", "右") : i === 1 ? axisText(aim.y, "上", "下") : Math.round(power * 100) + "%";
       step.lastChild.textContent = locked ? "✓ " + value : live ? value : "—";
     }
-    timing.hidden = tapPull ? actor !== "player" || phase !== "power" || isPaused() : !moving && !displayedShot;
+    timing.hidden = tapPull ? actor !== "player" || phase !== "power" || isPaused() && !spotlight?.showing : !moving && !displayedShot;
     timing.dataset.active = String(powerActive); feedback.hidden = ["loading", "failed", "summary"].includes(phase);
     const sdRound = versus ? match.suddenDeath.length : 0;
     const roundNumber = Math.min(currentShots.length + (shown ? 0 : 1), rules.throws);

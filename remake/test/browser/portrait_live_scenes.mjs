@@ -232,6 +232,83 @@ await suite("portrait_live_scenes", async check => {
     assert.equal(await page.locator('[data-test="vt-floor"]').count(), 0);
   }, options);
 
+  await check("floor-venue-tutorial-spotlights-and-replay", async page => {
+    await start(page, { chapter: 4, slot: 0, money: 5000, stamina: 100 });
+    await page.evaluate(async () => {
+      const { runVenueFloorShift } = await import("./js/daily/floor-shift.js");
+      const { verticalFloorTest } = await import("./js/looks/vertical/floor.js");
+      window.floorScene = () => verticalFloorTest.scene;
+      window.floorAbort = new AbortController();
+      window.venueShift = runVenueFloorShift({ venue: "dubai", signal: window.floorAbort.signal });
+    });
+    const floor = page.locator('[data-test="vt-floor"]');
+    const coach = floor.locator(".fl-coach");
+    const next = () => floor.locator('.fl-acts [data-act="fl-coach"]').tap();
+    const table = (id) => floor.locator(`.fl-table[data-id="${id}"]`);
+    const step = (id) => page.waitForFunction(id => window.floorScene()?.coach?.step.id === id, id);
+    const advance = () => page.evaluate(() => window.floorScene().advance(50));
+    const assertSpot = (selector) => page.waitForFunction(selector => {
+      const scene = window.floorScene();
+      const rect = scene?.el.querySelector(".fl-spotlight rect").getBoundingClientRect();
+      const node = scene?.el.querySelector(selector)?.getBoundingClientRect();
+      return rect && node && rect.width > 0 && rect.left <= node.left && rect.top <= node.top && rect.right >= node.right - 1 && rect.bottom >= node.bottom - 1;
+    }, selector);
+    await floorOpen(page);
+    await floorAct(page, "fl-start");
+    assert.equal(await coach.getAttribute("data-speaker"), "cafe_staff");
+    assert.match(await coach.textContent(), /店員.*段取り/s);
+    await next();
+    await advance();
+    await step("wish");
+    await assertSpot('.fl-table[data-id="1"]');
+    await next();
+    await table(2).tap(); // 光っていない卓では進まない
+    await step("open");
+    await table(1).tap();
+    const choiceSelector = '.fl-opt[data-coach="true"]';
+    const choice = () => floor.locator(choiceSelector).first();
+    await assertSpot(choiceSelector);
+    await choice().tap();
+    await advance();
+    await step("shuffle");
+    await next();
+    await assertSpot(".fl-chip-shuffle");
+    await floorAct(page, "fl-shuffle");
+    await advance();
+    await step("quick");
+    await choice().tap();
+    await advance();
+    await step("care");
+    await table(1).tap();
+    await assertSpot(choiceSelector);
+    await choice().tap();
+    await step("tend");
+    await floor.locator('.phone[data-fl-mode="live"]').waitFor();
+    await table(2).tap();
+    await step("bill");
+    await table(1).tap();
+    await step("fever");
+    await next();
+    await floorAct(page, "fl-fever");
+    await floorLive(page);
+    await next();
+    await advance();
+    await step("done");
+    await next();
+
+    // 練習の会計では歩合や評判は入らず、同じシフトの開店前に進む
+    await floor.locator(".fl-forecast-today").waitFor();
+    assert.equal(await page.evaluate(async () => (await import("./js/core/state.js")).state.money), 5000);
+    await floorAct(page, "fl-howto");
+    await floor.locator(".fl-forecast").filter({ hasText: "店員と、一通りやってみる" }).waitFor();
+    await page.evaluate(() => window.floorAbort.abort());
+    const outcome = await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      return { result: await window.venueShift, stamina: state.stamina, progress: state.flags._dubai_floor ?? null };
+    });
+    assert.deepEqual(outcome, { result: null, stamina: 100, progress: null });
+  }, options);
+
   await check("axe-aim-and-release", async page => {
     await start(page);
     await page.evaluate(async () => {
@@ -284,6 +361,20 @@ await suite("portrait_live_scenes", async check => {
     await button(page, "desert-help").tap();
     await rotate(page, "desert");
     await button(page, "desert-help-close").tap();
+    await button(page, "desert-practice").tap();
+    const guide = button(page, "activity-tutorial").filter({ hasText: "ヌール" });
+    await guide.waitFor();
+    assert.equal(await guide.getAttribute("data-speaker"), "noor");
+    assert.equal(await page.evaluate(() => window.__desertRide.game.t), 0);
+    const count = Number(await guide.getAttribute("data-count"));
+    for (let i = 1; i < count; i++) {
+      await button(page, "activity-tutorial-next").tap();
+      if (i === 2) assert.equal(await button(page, "desert-jump").getAttribute("data-land"), "now");
+    }
+    await button(page, "activity-tutorial-go").tap();
+    await page.waitForFunction(() => window.__desertRide.game.t > 0);
+    await button(page, "desert-quit").tap();
+    await button(page, "desert-quit-confirm").tap();
     await button(page, "desert-leave").tap();
     assert.ok(await page.evaluate(() => window.ride));
   }, options);
@@ -292,7 +383,14 @@ await suite("portrait_live_scenes", async check => {
     await start(page);
     await page.evaluate(async () => { void (await import("./js/minigames/camel-race.js")).runCamelRace(); });
     await native(page, "camel");
-    await button(page, "camel-tutorial-skip").tap();
+    const guide = button(page, "activity-tutorial").filter({ hasText: "ファーリス" });
+    await guide.waitFor();
+    assert.equal(await guide.getAttribute("data-speaker"), "faris");
+    const spot = await button(page, "activity-tutorial-hole").boundingBox();
+    const voice = await button(page, "camel-voice").boundingBox();
+    assert(spot.height >= voice.height && spot.y <= voice.y && spot.y + spot.height >= voice.y + voice.height);
+    assert.equal(await page.evaluate(() => window.__camelRace.fx.phase), "tutorial");
+    await button(page, "activity-tutorial-skip").tap();
     await page.waitForFunction(() => ["countdown", "racing", "race"].includes(document.querySelector(".camel-game")?.dataset.phase));
   }, options);
 
@@ -304,9 +402,25 @@ await suite("portrait_live_scenes", async check => {
     await native(page, "dj");
     const frame = page.frameLocator(".dj-frame");
     await frame.locator('html[data-layout="portrait"]').waitFor();
+    const guide = frame.locator('[data-test="activity-tutorial"][data-activity="dj"]');
+    const skip = guide.locator('[data-test="activity-tutorial-skip"]');
+    const playing = frame.locator('#deck-a[data-playing="true"]');
+    await guide.waitFor();
+    assert.equal(await guide.getAttribute("data-speaker"), "yoru");
+    await skip.tap();
+    await frame.locator("#play-a").tap();
+    await playing.waitFor({ timeout: 30000 });
     await frame.locator("#help").tap();
+    await guide.waitFor();
+    await playing.waitFor({ state: "hidden" });
+    const next = guide.locator('[data-test="activity-tutorial-next"]');
+    await next.tap();
     await rotate(page, "dj");
     await frame.locator('html[data-layout="portrait"]').waitFor();
+    await guide.waitFor();
+    assert.equal(await guide.getAttribute("data-index"), "2");
+    await skip.tap();
+    await playing.waitFor();
     assert.equal(await page.locator(".dj-frame").count(), 1);
   }, options);
 

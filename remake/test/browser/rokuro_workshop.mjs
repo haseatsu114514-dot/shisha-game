@@ -25,6 +25,41 @@ const mapAt = (page, day, slot) => page.waitForFunction(([day, slot]) => window.
   && !document.querySelector("#modal.show"), [day, slot], { timeout: 30000 });
 
 await suite("rokuro-workshop", async check => {
+  await check("縦持ちでメグルの案内が終わってからろくろを始める", async page => {
+    await page.evaluate(async () => {
+      const { runRokuro } = await import("./js/minigames/rokuro.js");
+      const host = document.createElement("div");
+      host.style.cssText = "position:fixed;inset:0;z-index:2147482000";
+      document.body.append(host);
+      void runRokuro({ host, muted: true });
+    });
+    const frame = page.frameLocator(dt("rokuro-frame"));
+    const guide = frame.locator(dt("activity-tutorial"));
+    const snap = () => frame.locator("#board").evaluate(async () => (await import("./app.mjs")).snapshot());
+    await frame.locator(dt("rokuro-tutorial-replay")).waitFor({ state: "attached" });
+    await frame.locator("#start").tap();
+    await guide.waitFor();
+    assert.match(await guide.getAttribute("aria-label"), /瀬戸メグル/);
+    for (let step = 0; step < 6; step++) {
+      assert((await guide.locator(dt("activity-tutorial-hole")).boundingBox())?.width > 10);
+      await guide.locator(dt("activity-tutorial-next")).tap();
+    }
+    assert.equal((await snap()).time, 0, "メグルの説明中はろくろの持ち時間を使わない");
+    await guide.locator(dt("activity-tutorial-go")).tap();
+    assert.equal((await snap()).phase, "play");
+    await frame.locator("#help").tap();
+    await frame.locator(dt("rokuro-tutorial-replay")).tap();
+    await guide.waitFor();
+    const before = (await snap()).time;
+    await guide.locator(dt("activity-tutorial-next")).tap();
+    assert.equal((await snap()).time, before, "遊び方から聞き直しても時計は一時停止のまま");
+    await guide.locator(dt("activity-tutorial-skip")).tap();
+    assert(await frame.locator("#howto").isVisible());
+    await frame.locator("#howto-close").tap();
+    await frame.locator("#exit").tap();
+    await page.locator(dt("rokuro-frame")).waitFor({ state: "detached" });
+  }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
   await check("東京の地図から窯入れ、翌日の受け取りと装備", async page => {
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js"), progress = await import("./js/chapters/ch3-progress.js");

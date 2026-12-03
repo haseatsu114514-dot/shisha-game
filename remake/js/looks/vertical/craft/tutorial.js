@@ -72,7 +72,7 @@ const visible = (node) => !!node?.isConnected && node.getClientRects().length > 
  *   pick(target) … 名前・関数の target を、明るく抜く要素（か要素の配列）にする（craft.js が今の工程の画面から引く）
  *   onClose()    … 最後の段の「やってみる」（本編の説明を閉じて進む）
  */
-export function createSpotlight({ face, pick, onClose }) {
+export function createSpotlight({ face, pick, onClose, onStep }) {
   const hole = el("i.vtc-tut-hole", { "aria-hidden": "true", dataset: { test: "vt-craft-tut-hole" } });
   const label = el("b.vtc-tut-label", { hidden: true });
   const say = el("span.vtc-tut-text");
@@ -85,10 +85,13 @@ export function createSpotlight({ face, pick, onClose }) {
     example,
     el("div.vtc-tut-foot", [dots, next, go]),
   ]);
-  const coach = el("div.vtc-tut-coach", { dataset: { test: "vt-craft-tut-coach" } }, [el("img", { src: face, alt: "", draggable: "false" }), card]);
+  const coach = el("div.vtc-tut-coach", { dataset: { test: "vt-craft-tut-coach" } }, [
+    face ? el("img", { src: face, alt: "", draggable: "false" }) : null, card,
+  ]);
   const root = el("div.vtc-tut", { hidden: true, role: "dialog", "aria-modal": "true", "aria-label": "スミさんの説明", dataset: { test: "vt-craft-tut" } }, [hole, coach]);
 
   let steps = [], index = 0, key = null, placed = "", nudgeTimer = 0, fitted = "";
+  const popEffect = "vtc-tut-pop", nudgeEffect = "vtc-tut-nudge";
 
   /** 一言を吹き出しの幅で2行に折る（本編の組版。収まらなければ一段小さく）。 */
   function fit() {
@@ -120,32 +123,39 @@ export function createSpotlight({ face, pick, onClose }) {
     const box = root.getBoundingClientRect();
     if (!box.width || !box.height) return;
     fit(); // 画面の大きさが変わった時は、吹き出しの幅で折り直す
-    const u = box.width / 39, nodes = targets(steps[index]?.target);
+    const width = root.clientWidth, height = root.clientHeight;
+    if (!width || !height) return;
+    const sx = box.width / width, sy = box.height / height;
+    const u = width / 39;
+    const nodes = targets(steps[index]?.target).filter((node) => {
+      const r = node.getBoundingClientRect();
+      return r.right > box.left && r.left < box.right && r.bottom > box.top && r.top < box.bottom;
+    });
     let rect = null, radius = 1.6 * u;
     if (nodes.length) {
       const rs = nodes.map((node) => node.getBoundingClientRect());
       const pad = 0.7 * u, edge = 0.4 * u;
-      const left = Math.max(edge, Math.min(...rs.map((r) => r.left)) - box.left - pad);
-      const top = Math.max(edge, Math.min(...rs.map((r) => r.top)) - box.top - pad);
-      const right = Math.min(box.width - edge, Math.max(...rs.map((r) => r.right)) - box.left + pad);
-      const bottom = Math.min(box.height - edge, Math.max(...rs.map((r) => r.bottom)) - box.top + pad);
+      const left = Math.max(edge, (Math.min(...rs.map((r) => r.left)) - box.left) / sx - pad);
+      const top = Math.max(edge, (Math.min(...rs.map((r) => r.top)) - box.top) / sy - pad);
+      const right = Math.min(width - edge, (Math.max(...rs.map((r) => r.right)) - box.left) / sx + pad);
+      const bottom = Math.min(height - edge, (Math.max(...rs.map((r) => r.bottom)) - box.top) / sy + pad);
       rect = { left, top, width: Math.max(0, right - left), height: Math.max(0, bottom - top) };
       // 丸いボタン1つなら丸く、角の丸い札などはその丸みに余白を足す
       if (nodes.length === 1) {
         const css = getComputedStyle(nodes[0]).borderTopLeftRadius, own = parseFloat(css) || 0;
-        const r = css.endsWith("%") ? Math.min(rs[0].width, rs[0].height) * own / 100 : own;
+        const r = css.endsWith("%") ? Math.min(rs[0].width / sx, rs[0].height / sy) * own / 100 : own;
         radius = Math.max(1.2 * u, r + pad);
       }
       radius = Math.min(radius, Math.min(rect.width, rect.height) / 2);
     }
     const coachH = coach.offsetHeight, gap = 1.2 * u, margin = u;
     let top, side = "middle";
-    if (!rect) top = (box.height - coachH) / 2;
+    if (!rect) top = (height - coachH) / 2;
     else {
       // 吹き出しは抜いた所を隠さない側（上と下の空いている方）へ
-      const bottom = rect.top + rect.height, above = rect.top - margin, below = box.height - bottom - margin;
+      const bottom = rect.top + rect.height, above = rect.top - margin, below = height - bottom - margin;
       side = below >= above ? "below" : "above";
-      top = side === "below" ? Math.min(bottom + gap, box.height - margin - coachH) : Math.max(margin, rect.top - gap - coachH);
+      top = side === "below" ? Math.min(bottom + gap, height - margin - coachH) : Math.max(margin, rect.top - gap - coachH);
     }
     const sig = JSON.stringify([rect && Object.values(rect).map((v) => v.toFixed(1)), radius.toFixed(1), top.toFixed(1)]);
     if (sig === placed) return;
@@ -161,6 +171,7 @@ export function createSpotlight({ face, pick, onClose }) {
   function show(i) {
     index = i;
     const step = steps[index];
+    onStep?.(step, index);
     const last = index >= steps.length - 1;
     label.textContent = step?.label || "";
     label.hidden = !step?.label;
@@ -172,7 +183,7 @@ export function createSpotlight({ face, pick, onClose }) {
     root.dataset.index = String(index + 1);
     root.dataset.count = String(steps.length);
     root.dataset.target = [].concat(step?.target ?? "ctrl").map((t) => typeof t === "function" ? "custom" : t).join("|");
-    coach.classList.remove("pop"); void coach.offsetWidth; coach.classList.add("pop");
+    coach.classList.remove(popEffect); void coach.offsetWidth; coach.classList.add(popEffect);
     place();
     (last ? go : next).focus({ preventScroll: true });
   }
@@ -186,9 +197,9 @@ export function createSpotlight({ face, pick, onClose }) {
   }
 
   function nudge() {
-    for (const node of [coach, go]) { node.classList.remove("nudge"); void node.offsetWidth; node.classList.add("nudge"); }
+    for (const node of [coach, go]) { node.classList.remove(nudgeEffect); void node.offsetWidth; node.classList.add(nudgeEffect); }
     clearTimeout(nudgeTimer);
-    nudgeTimer = setTimeout(() => { coach.classList.remove("nudge"); go.classList.remove("nudge"); }, 600);
+    nudgeTimer = setTimeout(() => { coach.classList.remove(nudgeEffect); go.classList.remove(nudgeEffect); }, 600);
   }
 
   function hide() {

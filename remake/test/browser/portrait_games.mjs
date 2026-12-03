@@ -122,12 +122,19 @@ await suite("portrait-games", async check => {
       assert(book.height > book.width * 1.3, `the book opens top to bottom: ${JSON.stringify(book)}`);
       await turnToTrpgBook(page, "trpg-play-ordinary-cup");
       await page.locator(t("play-ordinary-cup")).tap();
-      // 初めての卓は店長の説明が先。表紙（物語をはじめる）が出るまで送る
-      for (let i = 0; i < 80 && !await page.locator(`${t("start")}:visible`).count(); i++) {
-        const next = page.locator(`${t("next")}:visible`);
-        if (await next.count()) await next.first().tap().catch(() => {});
-        await page.waitForTimeout(150);
-      }
+      // 初めての卓では、六角サイが表紙の操作を指しながら説明する。
+      const guide = page.locator('[data-test="activity-tutorial"]');
+      await guide.waitFor();
+      assert.match(await guide.getAttribute("aria-label"), /六角サイ/);
+      const spot = guide.locator('[data-test="activity-tutorial-hole"]');
+      const gm = page.locator('.trpg-cover-person:has([data-part="gm"])');
+      const [holeBox, gmBox] = await Promise.all([spot.boundingBox(), gm.boundingBox()]);
+      assert(holeBox && gmBox && holeBox.x <= gmBox.x && holeBox.x + holeBox.width >= gmBox.x + gmBox.width,
+        "the opening spotlight frames the game master");
+      const nextStep = guide.locator('[data-test="activity-tutorial-next"]');
+      while (await nextStep.isVisible()) await nextStep.tap();
+      await guide.locator('[data-test="activity-tutorial-go"]').tap();
+      await guide.waitFor({ state: "hidden" });
       await boxesInside(page, [t("start"), t("exit")], { tap: 44 });
       await startTrpgStory(page);
       await page.locator(`${t("next")}:visible`).waitFor({ timeout: 30000 });
@@ -154,6 +161,22 @@ await suite("portrait-games", async check => {
     // DJ は本体のページ（previews/dj）が ?layout=portrait の時だけ縦になる。ブースは横と同じ機材の配置のまま、次に触る側へ寄って拡大する（VPG13）
     await check(`dj-portrait-zooms-to-the-next-touch-${suffix}`, async page => {
       const focus = () => page.evaluate(() => document.getElementById("dj-stage").dataset.focus);
+      const guide = page.locator('[data-test="activity-tutorial"][data-activity="dj"]');
+      await guide.waitFor();
+      assert.equal(await guide.getAttribute("data-speaker"), "yoru");
+      const next = guide.locator('[data-test="activity-tutorial-next"]');
+      for (const [target, side] of [["#play-a", "a"], ["#play-b", "b"], ["#crossfader", "wide"]]) {
+        assert.equal(await focus(), side);
+        const control = await page.locator(target).boundingBox();
+        await page.waitForFunction(({ x, y, width, height }) => {
+          const spot = document.querySelector('[data-test="activity-tutorial-hole"]').getBoundingClientRect();
+          return spot.left <= x + 1 && spot.right >= x + width - 1 && spot.top <= y + 1 && spot.bottom >= y + height - 1;
+        }, control);
+        await boxesInside(page, ["[data-test='activity-tutorial-hole']", ".vtc-tut-coach"]);
+        await next.tap();
+      }
+      await guide.locator('[data-test="activity-tutorial-skip"]').tap();
+      await guide.waitFor({ state: "hidden" });
       /** 窓（画面）の中に、その部品がどれだけ見えているか（0〜1）。 */
       const seen = id => page.evaluate(id => {
         const r = document.getElementById(id).getBoundingClientRect(), w = Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0)), h = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0));
