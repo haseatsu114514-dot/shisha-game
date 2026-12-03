@@ -19,7 +19,7 @@ import { playChapterPoem } from "../scenes/chapter-poem.js";
 import { chapterGrowthChart } from "../daily/status.js";
 import { paidAction } from "../core/stats.js";
 import { awardChapterClearExp, awardSceneExp, presentNight, consultLessons } from "../core/growth.js";
-import { stopBgm, playBgm, SE } from "../core/audio.js";
+import { stopBgm, playBgm, preloadBgm, SE } from "../core/audio.js";
 import { CHAPTER_TITLE_ART } from "../core/chapter-title-art.js";
 import { CH4_PROLOGUE, CH4_RESOLUTION, CH4_SCENE_BG, CH4_SCENE_BGM, CH4_DEFAULT_BGM, CH4_SCENE_FILES, CH4_TOURNAMENT_SCENES,
   CH4_VISITOR_SCENE_FILES, CH4_STORY_FILES, canAdvanceToChapterFour, advanceToChapterFour, chapterFourProgress, completeChapterFourScene,
@@ -114,6 +114,8 @@ async function openChapter(advance) {
   window.addEventListener("pagehide", () => { owner.active = false; owner.controller?.abort(); }, { once: true });
   await perform(owner, async () => {
     // 台本不足のまま第3章のクリアセーブを進めない。文字だけの画面の待ちは、長いと漫画のロード画面にする（core/ui.js）。
+    const openingBgm = CH4_SCENE_BGM[CH4_PROLOGUE[0].id];
+    if (advance) void preloadBgm(openingBgm);
     await withSceneLoading(loadDialogues(), "ドバイの場面を準備しています…");
     if (!current(owner)) return;
     if (advance) {
@@ -124,7 +126,7 @@ async function openChapter(advance) {
     if (!current(owner)) return;
     const progress = chapterFourProgress(state);
     // 到着前（日本のプロローグ）は店の曲。到着済み・本編はドバイの仮曲（CH4_DEFAULT_BGM）。
-    playBgm((progress.part !== "prologue" || chapterFourRead(state, "ch4_opening")) ? CH4_DEFAULT_BGM : "tonari");
+    playBgm((progress.part !== "prologue" || chapterFourRead(state, "ch4_opening")) ? CH4_DEFAULT_BGM : openingBgm);
     if (progress.part === "prologue" && !progress.titleSeen) {
       await setBg(bgUrl(CH4_SCENE_BG[CH4_PROLOGUE[0].id]), { instant: true });
       if (!current(owner)) return;
@@ -149,6 +151,8 @@ async function readScene(owner, id, portraitCostume) {
     : id === "ch4_defeat" && craft ? chapterFourDefeatDialogue(source, state, craft)
     : id === "ch4_result" ? chapterFourResultScript(source, state, DB.dialogues) : source;
   const dialogue = { ...actual, metadata: { ...source.metadata, bg: "" } };
+  const bgm = CH4_SCENE_BGM[id] || CH4_DEFAULT_BGM;
+  void preloadBgm(bgm);
   showScreen("none", null);
   hud();
   // ドバイ→日本の帰国は、機窓で夕方から日本の夜の街の灯へ（#2688 A4）。読み直し（既読）では乗らない
@@ -160,7 +164,7 @@ async function readScene(owner, id, portraitCostume) {
   await setBg(bgUrl(CH4_SCENE_BG[id] || camelSceneBg(id) || (id === CH4_BEACH_GROUP_SCENE || CH4_BEACH_SCENE_FILES.ch4_beach.includes(id) ? CH4_BEACH_BG : null)
     || CH4_EVENING_BG));
   if (!current(owner)) return false;
-  playBgm(CH4_SCENE_BGM[id] || CH4_DEFAULT_BGM);
+  playBgm(bgm);
   // 読了のcheckpointまで保存を出さない。会話中のMENUは置かない。
   const controller = new AbortController();
   owner.controller = controller;
@@ -246,6 +250,7 @@ async function renderPrep(owner) {
   if (!departChapterFour(state)) throw new Error("ドバイへ出発できません");
   save();
   // 日本→ドバイ。機窓の外が夜から朝焼けへ移り、砂の地平線が見えたところで空港に着く（#2688 A4）
+  void preloadBgm(CH4_DEFAULT_BGM);
   await planeRide(() => setBg(bgUrl(CH4_SCENE_BG.ch4_opening), { instant: true }), { to: "dubai" });
   if (!current(owner)) return;
   await renderStage(owner);

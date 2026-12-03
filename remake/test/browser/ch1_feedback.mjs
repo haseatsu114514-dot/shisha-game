@@ -27,7 +27,7 @@ await suite('ch1-feedback', async check => {
         F.showKuji(); return JSON.parse(JSON.stringify(F.core.state));
       });
       const rows = await page.locator('.kuji-row').allTextContents();
-      for (const row of rows) { assert.match(row, /40/); assert.match(row, /ラストワン賞・シークレット/); assert(!row.includes('ナイトサイド')); }
+      for (const row of rows) { assert.match(row, /40/); assert.match(row, /ラストワン賞[\s\S]*シークレット/); assert(!row.includes('ナイトサイド')); }
       // Verify the actual deck includes exactly one S before consuming it.
       const deck = await page.evaluate(id => {
         const b = F.core.state.kuji[id]; return { size: b.order.length, s: b.order.filter(i => b.prizes[i].rank === 'S').length };

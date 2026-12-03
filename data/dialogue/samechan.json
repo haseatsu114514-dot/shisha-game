@@ -301,7 +301,7 @@
           {
             "speaker": "samechan",
             "face": "smile",
-            "text": "はじめ、よう来た！ 開いた店を、お主にいちばん見せたかったのじゃぞ"
+            "text": "お主、よう来た！ 開いた店を、いちばんに見せたかったのじゃぞ"
           },
           {
             "speaker": "hajime",
@@ -421,7 +421,7 @@
           {
             "speaker": "samechan",
             "face": "normal",
-            "text": "さて、勇者よ。どんな香りがお主の好みじゃ？"
+            "text": "さて、お主。どんな香りが好みじゃ？"
           },
           {
             "speaker": "hajime",
@@ -565,7 +565,7 @@
         {
           "speaker": "samechan",
           "face": "smile",
-          "text": "はじめ。映画の話を、少しだけしてもよいか？ 本当に、ひとつだけなのじゃ"
+          "text": "お主。映画の話を、少しだけしてもよいか？ 本当に、ひとつだけなのじゃ"
         },
         {
           "speaker": "hajime",
@@ -1502,7 +1502,7 @@
         {
           "speaker": "samechan",
           "face": "excited",
-          "text": "はじめ、はじめ。路地裏シネマには、もう行ったかの？"
+          "text": "お主、お主。路地裏シネマには、もう行ったかの？"
         },
         {
           "type": "condition",
@@ -2642,7 +2642,7 @@
         {
           "speaker": "samechan",
           "face": "excited",
-          "text": "はじめ、よう来た！ 逃げずに参陣したのう！"
+          "text": "お主、よう来た！ 逃げずに参陣したのう！"
         },
         {
           "speaker": "hajime",

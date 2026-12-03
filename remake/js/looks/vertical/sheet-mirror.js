@@ -15,7 +15,8 @@ const SKIP_TAGS = new Set(["script", "style", "svg", "canvas", "video", "audio",
 // 写さない飾り（端末の枠・幕・入力中の点々の顔の空き）。新版（looks/neo）が現行の画面に足す飾り（neo- で始まるクラス）も写さない
 const SKIP = ".phone-notch, .phone-status, .modal-backdrop, .dm-backdrop, .lime-face.gap, .modal-ghost, [class^='neo-'], [class*=' neo-']";
 const INTERACTIVE = "button, a[href], [role='button'], [role='tab'], [role='radio'], [role='switch'], summary";
-const CROP = ".shop-product-art, .store-logo";
+// くじの景品の絵（daily/kuji-prize-art.js の窓の中の台・機材の絵）も、切り抜いた窓のまま写す
+const CROP = ".shop-product-art, .store-logo, .kj-art-img";
 // 絵文字（アイコン代わりの記号）は写さない。♥♡★☆♪ は文字として残す
 const PICTO = /(?![♡♥★☆♪])[\u{1F000}-\u{1FAFF}\u{2300}-\u{23FF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu;
 // 意味を持つ記号は文字に置き換えてから外す（店の入口の「⏱ 0」＝時間を使わない）
@@ -280,6 +281,9 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {}, affinitySlots
         setAttr(node, "aria-label", src.getAttribute("aria-label"));
         const ratio = `${Math.round(part.w * 100) / 100} / ${Math.round(part.h * 100) / 100}`;
         if (node.style.aspectRatio !== ratio) node.style.aspectRatio = ratio;
+        // 縦横比の数（幅÷高さ）。正方形の枠に収める所（くじの景品）は、CSS がこれで高さを決める
+        const ar = String(Math.round(part.w / part.h * 1000) / 1000);
+        if (node.style.getPropertyValue("--crop-ar") !== ar) node.style.setProperty("--crop-ar", ar);
         const pic = node.firstElementChild;
         if (pic.getAttribute("src") !== url) pic.src = url;
         const pct = (v, total) => `${Math.round(v / total * 10000) / 100}%`;

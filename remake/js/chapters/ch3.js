@@ -16,7 +16,7 @@ import { chapterTitleEntry } from "../core/chapter-title-art.js";
 import { saveFlow } from "../scenes/saves.js";
 import { play, hooks } from "../vn/engine.js";
 import { playChapterPoem } from "../scenes/chapter-poem.js";
-import { stopBgm, playBgm } from "../core/audio.js";
+import { stopBgm, playBgm, preloadBgm } from "../core/audio.js";
 import { shinkansenRide, sceneMoment } from "../core/scene-motions.js";
 import { onDialogueEnter } from "../daily/romance.js";
 import { pendingFriendLime, readFriendLime } from "./friend-entry.js";
@@ -197,11 +197,13 @@ async function openChapter(advance, resumeError) {
   await perform(owner, async () => {
     if (resumeError) throw resumeError;
     // 台本不足のまま第2章のクリアセーブを進めない。
+    void preloadBgm("tonari");
     await withSceneLoading(Promise.all([loadIntroDialogues(), withMinigameStyles("ch3")]), "東京の場面を準備しています…");
     if (!current(owner)) return;
     if (advance) {
       if (!advanceToChapterThree(state)) return;
       stopBgm();
+      void preloadBgm("tonari"); // 前章で同じ曲が鳴っていた場合も、停止後に次の再生へ備える。
       save();
     }
     if (!current(owner)) return;
@@ -333,6 +335,7 @@ async function renderPrep(owner) {
   }
   if (prep.step === 5) {
     stopBgm();
+    void preloadBgm("tonari");
     if (!await readPrologue(owner, "ch3_train_departure", "bg_ch3_train_arrival")) return;
     prep.step = 6;
     save();

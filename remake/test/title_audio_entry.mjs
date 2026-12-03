@@ -227,20 +227,44 @@ before = renders; configCloses.shift()(); await flush(); assert.equal(renders, b
 hudClasses.add("show"); show(); assert.equal(hudClasses.has("show"), false);
 console.log("PASS: direct continue uses the displayed latest save, LOAD opens the picker, and accepted exits and stale-close guards hold");
 
-// First narration must be entered even when the cold-open decoration is still decoding.
+// Pending decoration and BGM preparation must not gate narration or start music during the silent intro.
 let mounted = false, firstDialogue = null;
+const openingAudio = [];
+let finishColdOpen, finishTitle, showRoom;
+const coldOpenDone = new Promise(resolve => { finishColdOpen = resolve; });
+const titleDone = new Promise(resolve => { finishTitle = resolve; });
+const roomReady = new Promise(resolve => { showRoom = resolve; });
+const tonari = await load(await read("../js/scenes/tonari-opening.js"), {
+  DB: { dialogues: { ch1_opening: {} } },
+  sceneBg: () => ({ url: "/tonari.webp" }),
+  setBg: () => { openingAudio.push("tonari-scene"); return roomReady; },
+  imageReady: () => new Promise(() => {}),
+});
 const chapter = await load(await read("../js/chapters/ch1.js"), {
   state: { flags: {} }, hooks: {}, CRAFT_STEPS: [],
   DB: { dialogues: { ch1_cold_open: { dialogue_id: "ch1_cold_open", metadata: { effect: "smoke" }, lines: [] } } },
   setBg: async () => {},
   mountColdOpen: () => { mounted = true; return { ready: new Promise(() => {}), stop() {} }; },
-  play: dialogue => { firstDialogue = dialogue; return new Promise(() => {}); },
+  stopBgm: () => openingAudio.push("stop"),
+  preloadBgm: key => { openingAudio.push(`prepare:${key}`); return new Promise(() => {}); },
+  playBgm: key => openingAudio.push(`play:${key}`),
+  play: dialogue => { firstDialogue = dialogue; return coldOpenDone; },
+  playChapterPoem: async () => { openingAudio.push("poem"); return true; },
+  playCh1Title: () => { openingAudio.push("chapter-title"); return titleDone; },
+  playTonariOpening: tonari.playTonariOpening,
 });
 void chapter.startNewGame(); await flush();
 assert.equal(mounted, true);
 assert.equal(firstDialogue?.dialogue_id, "ch1_cold_open", "decoration decode must not gate first narration");
 assert.equal(firstDialogue.metadata.effect, "", "the existing cold-open scene still owns the presentation");
-console.log("PASS: pending decorative assets do not block the initial dialogue call");
+assert.deepEqual(openingAudio, ["stop", "prepare:tonari"], "only preload during the cold open");
+finishColdOpen(); await flush();
+assert.deepEqual(openingAudio, ["stop", "prepare:tonari", "poem", "chapter-title"], "no playback is requested during the poem or title");
+finishTitle({ cancelled: false }); await flush();
+assert.deepEqual(openingAudio, ["stop", "prepare:tonari", "poem", "chapter-title", "tonari-scene"], "enter tonari while its BGM is still loading");
+showRoom(); await flush();
+assert.deepEqual(openingAudio.slice(-2), ["tonari-scene", "play:tonari"], "request playback as the room opens, even before the first line");
+console.log("PASS: the opening stays silent through the poem and title, and pending assets never gate scene entry");
 // Display behavior still requires an actual browser; this assertion only protects the guard's presence.
 const css = await read("../css/daily.css");
 assert.match(css, /body\[data-screen="boot"\] #hud, body\[data-screen="title"\] #hud \{ display: none; \}/);
