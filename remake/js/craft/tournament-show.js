@@ -6,9 +6,16 @@
 import { el, rand, sleep } from "../core/util.js";
 import { portraitInfo, faceIconUrl } from "../core/data.js";
 import { SE } from "../core/audio.js";
-import { layers, flash } from "../core/ui.js";
+import { withMinigameStyles } from "../minigames/minigame-styles.js";
+import { layers, flash, withSceneLoading } from "../core/ui.js";
 import { fxMode } from "./fx.js";
 import { VOTE_SCALE, givenBy, judgeLeftText, JUDGE_LOOK } from "./tournament-graphics.js";
+
+// 単独で開く入場・中継・結果も本編と同じ CSS を待つ。章の準備で読了済みなら同期で進む。
+export function tournamentStylesReady(sheets = "tournament") {
+  const pending = withMinigameStyles(sheets);
+  return pending && withSceneLoading(pending, "大会の準備をしています…");
+}
 
 /** 演出の出し方。"off"＝自動操作・早送り／"still"＝動きを減らす／"calm"＝揺れ・閃光を減らす／"full" */
 export const showMode = () => fxMode();
@@ -528,6 +535,9 @@ export function liveFrame(host, { event = "", phase = "", standings = [] } = {})
  */
 export async function eyecatch(host, { title = "", sub = "", note = "", ms = 1250 } = {}) {
   if (!showMoves() || !host?.isConnected) return;
+  const ready = tournamentStylesReady();
+  if (ready) await ready;
+  if (!host.isConnected) return;
   const node = el("div.ts-eyecatch", { role: "presentation" }, [
     el("i.ts-eyecatch-l"), el("i.ts-eyecatch-r"),
     haloOf(".ts-eyecatch-halo"),

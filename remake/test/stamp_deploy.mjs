@@ -72,7 +72,7 @@ try {
   const bundleCount = JSON.parse(fs.readFileSync(path.join(remake, "css/bundles.json"), "utf8")).segments.length;
   assert.equal(links.length, bundleCount);
   for (const href of links) assert.match(href, /^css\/[\w./-]+\.css\?v=abc1234$/, href);
-  for (const group of ["axe", "camel-race", "desert-ride", "ichidai", "tetsuko"]) {
+  for (const group of ["axe", "camel-race", "desert-ride", "ichidai", "tetsuko", "extra", "look-vertical", "look-vertical-live", "craft-vertical"]) {
     const template = html.match(new RegExp('<template id="styles-' + group + '">([\\s\\S]*?)<\\/template>'));
     assert.ok(template, group);
     const files = [...template[1].matchAll(/href="([^"]+)"/g)].map(m => m[1]);
@@ -90,8 +90,8 @@ try {
 
   // CSS の @import は版付き。フォントの url() は中身のハッシュ付きで、先読みと同じ URL になる
   const trpg = fs.readFileSync(path.join(out, "css/trpg.css"), "utf8");
-  assert.match(trpg, /@import url\("venue-host\.css\?v=abc1234"\)/);
-  for (const [filename, count] of Object.entries({ "base.css": 7, "bundle-base.css": 7, "bundle-1.css": 2, "bundle-2.css": 2 })) {
+  assert.match(trpg, /@import url\("trpg-stage\.css\?v=abc1234"\)/);
+  for (const [filename, count] of Object.entries({ "base.css": 7, "bundle-base.css": 7, "bundle-1.css": 1, "bundle-craft-base.css": 1, "bundle-ui.css": 2 })) {
     const css = fs.readFileSync(path.join(out, "css", filename), "utf8");
     const fontUrls = [...css.matchAll(/url\("([^"\n]+\.woff2[^"\n]*)"\)/g)].map(match => match[1]);
     assert.equal(fontUrls.length, count, filename);

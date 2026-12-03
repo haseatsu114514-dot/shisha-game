@@ -1,3 +1,4 @@
+import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { guardCompletionCardInput, trackCompletionTaps } from "./completion-card-input.js";
 // 全国大会の勝利後。結果発表は大会ランナーが読了・保存し、ここでは再生しない。
 import { DB, bgUrl, displayName, loadConfessionDialogue } from "../core/data.js";
@@ -268,7 +269,9 @@ async function renderStage(owner) {
   if (scene?.id === "ch3_naru_reconcile" && state.flags._ch3_naru_party_ready) {
     const actions = [];
     if (chapterThreePartyGuests(state).length >= 2) actions.push(button(owner, "ピザとシーシャの夜を開く", "party", async () => {
-      const { openChapterThreeParty } = await import("./ch3-party.js");
+      const [{ openChapterThreeParty }] = await withSceneLoading(Promise.all([
+        import("./ch3-party.js"), withMinigameStyles("ch3"),
+      ]), "場面を準備しています…");
       if (!live(owner)) return;
       const controller = owner.controller = new AbortController();
       try { await openChapterThreeParty({ signal: controller.signal, isCurrent: () => live(owner) }); }

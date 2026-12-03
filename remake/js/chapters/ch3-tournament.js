@@ -40,7 +40,7 @@ import { voteStack, judgePanel, judgeLegend, craftReviewBlock, voteReasonBlock }
 import { tournamentResultReason } from "../craft/tournament-result-reason.js";
 import { craftReviewLines } from "../craft/advice.js";
 import { playTournamentEvent } from "../craft/tournament-story.js";
-import { contestCeremony, liveOf, intervalCard, resultSplash, countdownKind, showConfetti } from "../craft/tournament-show.js";
+import { tournamentStylesReady, contestCeremony, liveOf, intervalCard, resultSplash, countdownKind, showConfetti } from "../craft/tournament-show.js";
 import { resultCountdown } from "../craft/result.js";
 import { TOURNAMENT_STORY_STEPS } from "../craft/tournament-story-data.js";
 import { readDialogues } from "../core/chapter-data.js";
@@ -179,7 +179,7 @@ export async function runChapterThreeTournament() {
   document.body.classList.add("ch2-tournament", "ch3-tournament");
   window.addEventListener("pagehide", () => { owner.active = false; owner.continueRoot?.cleanupContinue(); owner.controller?.abort(); }, { once: true });
   await perform(owner, async () => {
-    await loadTournamentCraftDialogue();
+    await Promise.all([loadTournamentCraftDialogue(), tournamentStylesReady()]);
     // 必要な場面が揃うまで、保存・日付・大会の試行回数を変更しない。
     const dialogues = await readDialogues("ch3_main", REQUIRED);
     if (!live(owner)) return;

@@ -1,9 +1,44 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { withMinigameStyles } from '../js/minigames/minigame-styles.js';
 import { withLoadingNotice, singleFlight } from '../js/core/module-loading.js';
 
 const defer = () => { let resolve, reject; const promise = new Promise((res, rej) => { resolve = res; reject = rej; }); return { promise, resolve, reject }; };
+
+// 分かれた作業台の各 stylesheet は元の template の位置で並行に読む。
+{
+  const templates = new Map(), links = [];
+  for (const name of ['craft', 'craft-stage']) {
+    templates.set('styles-' + name, {
+      content: { cloneNode: () => {
+        const link = { href: name, remove() { this.removed = true; } };
+        return { querySelectorAll: () => [link] };
+      } },
+      before(fragment) { links.push(...fragment.querySelectorAll('link')); },
+      remove() { templates.delete('styles-' + name); },
+    });
+  }
+  globalThis.document = { getElementById: id => templates.get(id) };
+  try {
+    let shown = 0;
+    const enter = () => withMinigameStyles(['craft', 'craft-stage'], null, () => ++shown);
+    const first = enter(), shared = enter();
+    assert.deepEqual(links.map(link => link.href), ['craft', 'craft-stage']);
+    links[0].onload();
+    assert.equal(shown, 0);
+    links[1].onerror();
+    await Promise.all([assert.rejects(first, /craft-stage/), assert.rejects(shared, /craft-stage/)]);
+    assert.equal(shown, 0, 'a partially styled bench must stay off screen');
+    assert(links[1].removed);
+    const retry = enter();
+    assert.deepEqual(links.map(link => link.href), ['craft', 'craft-stage', 'craft-stage']);
+    links[2].onload();
+    await retry;
+    assert.equal(shown, 1);
+    assert.equal(enter(), 2, 'a warm or standalone entry remains synchronous');
+  } finally { delete globalThis.document; }
+}
 
 // 遅延: delayMs 以内に終われば通知を一切出さない（速い読み込みでスピナーを点滅させない）。
 {

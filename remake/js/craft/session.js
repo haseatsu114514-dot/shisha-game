@@ -38,7 +38,7 @@ import { artImg } from "./art.js";
 import { LEAF_MAX, flavorLeafStages, ensureFlavorLife } from "./flavor-life.js";
 import { buildCraftProgress } from "./progress.js";
 import { warmCraftAssets } from "./readiness.js";
-import { prepareBenchEntry } from "./loading.js";
+import { prepareBenchEntry, craftStylesReady } from "./loading.js";
 import { applyCoalTraining } from "./coals.js";
 import { attachBenchAppearance } from "../appearance/bench.js";
 import { mountCraftRank, craftRankProgress, CRAFT_GRADES } from "./rank-hud.js";
@@ -125,6 +125,8 @@ const usesSmokeArt = step => ["timer", "steam", "pull", "care", "care1", "care2"
 
 /** 入場が決まった会話から、同じ URL の取得とデコードを先行させる。制作状態や画面はまだ作らない。 */
 export function warmBenchEntry(mode, step = "setup", { timeout = null } = {}) {
+  // 会話中の先読みは失敗しても進行を止めない。入場ゲートで再試行して必ず待つ。
+  craftStylesReady(mode)?.catch(() => {});
   const chapter = state.chapter;
   const cs = { mode, chapter, audienceIds: audienceFor(mode, chapter) };
   // imageReady が入場時や別経路からの同じ URL をまとめる。実際の画面ではその時点の素材を選ぶ。
@@ -179,6 +181,7 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
     return bench;
   }
   bench?.dispose();
+  const stylesReady = craftStylesReady(cs.mode);
   const worker = buildWorkerScene(cs);
   const audience = buildAudience(cs);
   const title = el("div.bench-title");
@@ -204,7 +207,7 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
   root.querySelector(".bench-right").prepend(panelSmoke.root);
   applyCraftSkin(root);
   const thermal = buildThermalAtmosphere(root, worker, cs);
-  showScreen("bench", root);
+  showScreen("bench", root, { ready: stylesReady });
   bench = { cs, owner:state, root, worker, audience, panel, title, hint, guide, progress, progressCount, phaseProgress, thermal, leaf, panelSmoke,
     sequence: steps.map(([id]) => id), prefetchSteps: new Set() };
   const b = bench;
@@ -232,6 +235,7 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
     b.rankHud?.dispose();
     b.rivals?.dispose();
   };
+  stylesReady?.catch(b.dispose);
   observer.observe(layers.screen, { childList: true, attributes: true, attributeFilter: ["data-screen"] });
   observer.observe(root, { attributes: true, attributeFilter: ["class"] });
   // 再開時には工程表を省略する呼び出しもある。その場合は保存済みの配点と盤を引き継ぐ。
@@ -268,8 +272,9 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
   }
   attachBenchAppearance(bench, cs);
   const background = bg();
-  // A missing entryAssets is an already completed fourth step in the loading count.
-  const preparationSteps = [background.assetsReady, warmCraftAssets(cs.mode, { cs, step: entryStep }), worker.ready, entryAssets];
+  // 背景と様式が揃った時に表示準備を1件と数える。既存のゲージは4件のまま。
+  const sceneReady = stylesReady ? Promise.all([background.assetsReady, stylesReady]) : background.assetsReady;
+  const preparationSteps = [sceneReady, warmCraftAssets(cs.mode, { cs, step: entryStep }), worker.ready, entryAssets];
   const assets = Promise.all(preparationSteps);
   // 背景の演出が終わるまで操作は止める。本編の読み込み表示は素材の待機だけで決める。
   const gate = prepareBenchEntry(cs.preview ? Promise.all([background, assets]) : assets,

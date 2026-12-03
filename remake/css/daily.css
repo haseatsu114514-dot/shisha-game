@@ -246,7 +246,7 @@ body[data-screen="bench"]:has(.bench[data-mode="tournament"][data-chapter="1"]) 
 body[data-screen="bench"]:has(.bench[data-mode="tournament"][data-chapter="1"]) #hud.show :is(.hud-card, .hud-lime) { display: none; }
 
 /* 左上の DAY カード（墨×金・角飾り） */
-.hud-card, .hud-level, .hud-menu, .hud-stamina {
+.hud-card, .hud-menu, .hud-stamina {
   position: relative;
   color: var(--text);
   background: linear-gradient(160deg, rgba(16, 10, 24, 0.95), rgba(28, 18, 38, 0.95));
@@ -255,15 +255,15 @@ body[data-screen="bench"]:has(.bench[data-mode="tournament"][data-chapter="1"]) 
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
 }
 .hud-card { display: flex; align-items: stretch; padding: 9px 14px 9px 14px; font-family: var(--font); }
-.hud-card::before, .hud-card::after, .hud-level::before, .hud-level::after {
+.hud-card::before, .hud-card::after {
   content: "";
   position: absolute;
   width: 11px;
   height: 11px;
   border: 1px solid var(--gold);
 }
-.hud-card::before, .hud-level::before { top: -2px; left: -2px; border-right: none; border-bottom: none; }
-.hud-card::after, .hud-level::after { bottom: -2px; right: -2px; border-left: none; border-top: none; }
+.hud-card::before { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+.hud-card::after { bottom: -2px; right: -2px; border-left: none; border-top: none; }
 .dc-main { display: flex; flex-direction: column; justify-content: center; min-width: 70px; }
 .dc-area { font-family: var(--font); font-size: 14px; letter-spacing: 0.02em; color: var(--gold); line-height: 1; margin-bottom: 3px; }
 .dc-area-short { display: none; }
@@ -293,7 +293,7 @@ body[data-screen="bench"]:has(.bench[data-mode="tournament"][data-chapter="1"]) 
 .money-pop.minus { color: #ff9b9b; }
 @keyframes money-pop { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(18px); } }
 
-/* 右上: ステータスの五角形・LIME・MENU（体力は左上の1枚へ統合） */
+/* 右上: LIME・MENU（体力は左上の1枚へ統合） */
 .hud-right { display: flex; align-items: center; gap: 8px; pointer-events: auto; }
 .hud-stamina { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; font-size: 13px; letter-spacing: .02em; color: var(--text-dim); }
 .hud-stamina .gauge-track { position: relative; }
@@ -304,11 +304,6 @@ body[data-screen="bench"]:has(.bench[data-mode="tournament"][data-chapter="1"]) 
 @media (prefers-reduced-motion: reduce) { .hud-stamina.recovering { animation: none; } }
 .hud-stamina.low .hud-bar b { background: linear-gradient(90deg, #ff6b6b, #ffae6b); animation: blink 1s infinite; }
 @keyframes blink { 50% { opacity: 0.5; } }
-.hud-level { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; cursor: pointer; }
-.hud-level:hover { border-color: var(--gold); box-shadow: 0 0 12px rgba(244, 210, 122, 0.4); }
-.hud-radar { width: 44px; height: 44px; display: block; }
-.hr-grid { fill: none; stroke: rgba(244, 210, 122, 0.3); stroke-width: 0.8; }
-.hr-fill { fill: rgba(255, 158, 109, 0.45); stroke: #ffd35e; stroke-width: 1.2; stroke-linejoin: round; transition: all 0.4s; }
 /* LIME は正方形のアプリアイコン（緑の角丸＋白い吹き出し）。 */
 .hud-lime {
   position: relative;
@@ -1368,7 +1363,6 @@ html:root[data-density="phone"] .sleep-recovery:not(.mo-portrait) .sleep-label {
 .hud-exp .hx-target[hidden] { display: none; }
 .hud-exp[data-milestone="true"] .hx-bar::after { content: ""; position: absolute; right: 1px; top: 1px; width: 8px; height: 2px; border-radius: 1px; background: radial-gradient(circle, #ffb347 40%, transparent 45%) 0 0 / 4px 2px repeat-x; }
 /* 未使用の火種: 琥珀の炎の丸と個数（LIMEの赤丸と別の色） */
-.hud-level { position: relative; }
 .hidane-badge { position: absolute; right: -7px; top: -7px; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; display: grid; place-items: center;
   border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%; font: 700 12px/1 var(--font); font-style: normal; color: #3a1a00;
   background: radial-gradient(circle at 50% 70%, #fff1b8, #ffb43c 55%, #e86a12); box-shadow: 0 0 8px rgba(255, 150, 40, 0.8); pointer-events: none; }

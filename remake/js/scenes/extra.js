@@ -9,7 +9,7 @@
 // 遊びの始め方は DBG のミニゲーム一覧（dev/minigame-launcher.js）と同じで、本編の状態には触れず、結果は捨てる（記録・お金・好感度・
 // セーブは変わらない）。各遊びの「やめる」（DJ は中の出口、ボドゲカフェは「EXTRAへ戻る」）で抜けると、この画面に戻る。
 import { el } from "../core/util.js";
-import { toast } from "../core/ui.js";
+import { toast, withSceneLoading } from "../core/ui.js";
 import { config } from "../core/state.js";
 import { playBgm, stopBgm, SE } from "../core/audio.js";
 import { EXTRA_GAMES, extraPlayed } from "../core/extra-games.js";
@@ -88,7 +88,9 @@ const START = {
   },
   // ボドゲカフェは、いちばん進んだセーブの本棚・部員のまま、使い捨ての写しで開く（trpg/trial.js の from）
   trpg: async (host, signal, _pick, progress) => {
-    const { mountTrpgTrial } = await import("../trpg/trial.js");
+    const [{ mountTrpgTrial }] = await withSceneLoading(Promise.all([
+      import("../trpg/trial.js"), withMinigameStyles("trpg", signal),
+    ]), "場面を準備しています…", { signal });
     if (signal.aborted) return;
     playBgm("bgm_trpg");
     const owner = progress?.trpg?.owner;

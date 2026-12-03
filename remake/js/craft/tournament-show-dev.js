@@ -1,3 +1,4 @@
+import { withMinigameStyles } from "../minigames/minigame-styles.js";
 // 大会のショー演出（TSH）を、試合を進めずに見るための開発用の入口。
 // コンソールで __remake.dev.show("vote-2") など。※今のセーブを上書きする（main.js の開発用ジャンプと同じ）。
 //   vote-1 / vote-2 / vote-3 … 中間投票（票が入る進行）
@@ -8,7 +9,7 @@
 //   result / result-lose      … カウント → 最後の投票 → 大見出し → 順位表を通しで
 import { newGame, state, markMet, config } from "../core/state.js";
 import { bgUrl, loadTournamentCraftDialogue } from "../core/data.js";
-import { clearScreen, setBg, retireScreen } from "../core/ui.js";
+import { clearScreen, setBg, retireScreen, withSceneLoading } from "../core/ui.js";
 import { showStandings, resultCountdown, sensuCutin, resultTable, ch1LiveStandings } from "./result.js";
 import { beginCh1Votes, castCh1Votes } from "./ch1-votes.js";
 import { newSession } from "./session.js";
@@ -38,7 +39,7 @@ export async function playShow(name = "vote-2") {
   Object.assign(state, { phase: "tournament", day: 14 });
   clearScreen();
   const stage = bgUrl("bg_tournament_stage");
-  await setBg(stage);
+  await Promise.all([setBg(stage), withSceneLoading(withMinigameStyles(["tournament", "craft-effects"]), "大会の準備をしています…")]);
   const cs = sampleCraft(lose), attempt = state.tournament;
   attempt.rulesVersion = 2;
   beginCh1Votes(attempt, { style: voteStyleFrom(config) });
