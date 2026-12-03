@@ -74,6 +74,21 @@
           "text": "……あれは、言えなくて。今日のは、わざとです"
         },
         {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……この道、次も通れるように、角の数、数えてます"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "もう迷子にならないね"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "smile",
+          "text": "……なります。……次も、わざとなので"
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "帰り道は、いつもの倍かかった。それでも、あっという間に駅だった。"
@@ -182,6 +197,91 @@
           "speaker": "tsumugi",
           "face": "evil",
           "text": "……よかった、……まだ、増えるので"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "lover_tsumugi_lv2_b",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_tonari_inside_night.png",
+        "private_scene": true,
+        "hometown": true
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "閉店後のtonari。つむぎは椅子の背を一つずつ撫でて回っていた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "席を移るたび、カウンターにいる俺の顔をじっと見た。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "何してるの"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……明日も、同じ場所で、ここが待っててくれるか、確かめてました"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……奥の席からだと、はじめさんの頬は、片方だけ暗いんです"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "テーブルのスケッチブックには、椅子の数だけ俺の横顔が並んでいた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "そろそろ、電気消すよ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "スイッチに手を伸ばすと、つむぎの指が窓際の椅子で止まった。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "evil",
+          "text": "……あと、三十秒だけ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "俺はスイッチから手を離した。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……私が帰ってからも、はじめさんは、ここにいるんですよね"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "片づけが済むまではね"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "つむぎは椅子の背から手を離して、鉛筆を拾った。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "evil",
+          "text": "……店に、嫉妬しそうでした。……いえ、嘘です。半分です"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "つむぎは頬の影を一筆足し、スケッチブックを閉じてドアに向かった。"
         }
       ]
     },
@@ -356,6 +456,26 @@
           "speaker": "tsumugi",
           "face": "smile",
           "text": "……いえ。……あったかい、ほうです。……ずっと、借りててもいいですか"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "いいよ。洗って返してくれれば"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……洗うと、匂いが、なくなっちゃいます"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "それは洗って"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "smile",
+          "text": "……半分だけ、洗います"
         },
         {
           "speaker": "",
@@ -1515,6 +1635,11 @@
           "text": "声が、少しずつ小さくなっていく。"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_rio_lover_desk",
+          "portrait_only": true
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "頬に手を乗せたまま、凛想さんのまぶたが、ゆっくり落ちてきた。"
@@ -1593,6 +1718,10 @@
           "speaker": "rio",
           "face": "normal",
           "text": "……そういう、ささいなところ、……好きだな、と思う"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "rio",
@@ -4038,6 +4167,11 @@
           "text": "今日の設定は、湯あたりですか"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_hiyori_lover_sento",
+          "portrait_only": true
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "館内着の襟から、うなじと鎖骨がのぞいている。"
@@ -4126,6 +4260,10 @@
           "speaker": "hiyori",
           "face": "smile",
           "text": "……うん。……あと、湯上がりの私が可愛かったら、可愛いって言っていいよ"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "hajime",
@@ -4743,6 +4881,11 @@
           "text": "水深、三十センチですけど"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_samechan_lover_pool",
+          "portrait_only": true
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "水着の上にパーカーを羽織ったサメちゃんは、縁に腰かけたまま、足を水の上で止めている。"
@@ -4817,6 +4960,10 @@
           "speaker": "samechan",
           "face": "serious",
           "text": "……今のうちに考えておくのじゃ。一言でよい。嘘は、いらぬ"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "hajime",

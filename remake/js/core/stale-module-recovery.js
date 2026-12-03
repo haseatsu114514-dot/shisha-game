@@ -34,8 +34,8 @@ export function createStaleModuleRecovery({ canResume, requestResume, reload, no
     return true;
   };
   return {
-    handleError: (event) => handle(event?.error ?? event),
-    handleRejection: (event) => handle(event?.reason ?? event),
+    handleError: (event) => event?.defaultPrevented ? false : handle(event?.error ?? event),
+    handleRejection: (event) => event?.defaultPrevented ? false : handle(event?.reason ?? event),
     get shown() { return shown; },
   };
 }

@@ -13,10 +13,11 @@
 //   live-stage.js が本編の要素を縦に配置する。
 import { imgFileUrl } from "../../core/img-file.js";
 import { el } from "../../core/util.js";
+import { setAttr, setData, setFlag } from "../../core/dom-write.js";
 import { mirrorCraftRankMeter } from "../../craft/rank-hud.js";
 import { sessionAtBench } from "../../craft/session.js";
 import { bowlAromaBonus } from "../../craft/temperature-records.js";
-import { relayTap, relayPress, mirrorBackground, cssUrl, liveBackground, textOf } from "./frame.js";
+import { relayTap, relayPress, mirrorBackground, liveBackground, textOf } from "./frame.js";
 import { createThermo } from "./craft/thermo.js";
 import { createSpotlight, readGuide, tutorialSteps } from "./craft/tutorial.js";
 import { dodgeView } from "./craft/dodge.js";
@@ -73,7 +74,8 @@ export const craftIcon = (paths, viewBox = "0 0 24 24") => `<svg class="vtc-ic" 
 /** 写してよい作業台（表示中で、上に小窓・読み込み・操作する覆いが無い）。無ければ null。 */
 function liveBench() {
   const bench = document.querySelector("#screen > .bench:not(.done)");
-  if (!bench || !bench.getClientRects().length) return null;
+  // 作業台と親の層は DOM にある間は描画される。非表示フラグはレイアウトを読まずに確認する。
+  if (!bench || bench.closest("[hidden]")) return null;
   if (document.getElementById("modal")?.classList.contains("show") || document.querySelector(".loading-gate")) return null;
   if (bench.dataset.demoPaused === "true" || bench.querySelector(".bench-demo-sheet")) return null;
   for (const node of document.getElementById("fx")?.children || []) {
@@ -193,8 +195,10 @@ export function createCraftScene(frame) {
   const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, rank, thermo.root, count, body, comments, result, spotlight.root]);
 
   let bench = null, view = null, viewDef = null, panel = null, content = null;
-  let rankGrade = "", rankMotion;
-  let stepSig = "", rankSig = "", resultSig = "", countSig = "", coachText = null;
+  let rankGrade = "", rankMotion, countMotion;
+  let stepSig = "", rankSig = "", countSig = "", coachText = null;
+  let shownResult, shownGuide;
+  let backgroundLayer, backgroundObserver, backgroundDirty = true, ambientUrl;
 
   const kit = { relay: relayTap, hold: holdButton, icon: craftIcon, img: IMG };
 
@@ -239,29 +243,33 @@ export function createCraftScene(frame) {
     const sig = phases.map(({ id, state }) => `${id}:${state}`).join(",");
     if (sig === stepSig) return;
     stepSig = sig;
-    steps.replaceChildren(...phases.map(({ source, id, state }) => {
+    if (steps.children.length !== phases.length || phases.some(({ id }, i) => steps.children[i].dataset.step !== id)) {
+      steps.replaceChildren(...phases.map(({ id }) => el("li", { dataset: { step: id }, html: STEP_ICONS[id] ? craftIcon(STEP_ICONS[id]) : "" })));
+    }
+    phases.forEach(({ source, id, state }, i) => {
+      const item = steps.children[i];
       const name = source ? textOf(source.querySelector(".bench-phase-copy b")) || id : "水入れ";
-      const paths = STEP_ICONS[id];
-      const mark = paths ? craftIcon(paths) : craftIcon(source?.querySelector("svg")?.innerHTML || "", "0 0 36 36");
-      return el(`li${state ? `.${state}` : ""}`, {
-        "aria-label": name, "aria-current": state === "now" ? "step" : null, dataset: { step: id }, html: mark,
-      });
-    }));
+      setAttr(item, "aria-label", name);
+      if (state === "now") setAttr(item, "aria-current", "step");
+      else if (item.hasAttribute("aria-current")) item.removeAttribute("aria-current");
+      if (item.className !== state) item.className = state;
+      if (!STEP_ICONS[id]) item.innerHTML = craftIcon(source?.querySelector("svg")?.innerHTML || "", "0 0 36 36");
+    });
   }
 
   /** 制作ランク（本編の .craft-rank）。ランク対象の一台で未計測なら「—」。 */
   function syncRank() {
     const live = bench.querySelector(".craft-rank");
+    const visible = !!live && !live.hidden;
     const grade = GRADES.includes(live?.dataset.grade) ? live.dataset.grade : "";
     const meter = live?.querySelector(".craft-rank-meter");
     mirrorCraftRankMeter(rankMeter, meter);
-    const sig = `${!!live}|${grade}`;
+    const sig = `${visible}|${grade}`;
     if (sig === rankSig) return;
     rankSig = sig;
-    if (grade !== lighting.dataset.grade) {
-      lighting.hidden = !grade;
-      lighting.dataset.grade = grade;
-    }
+    rank.hidden = !visible;
+    lighting.hidden = !visible || !grade;
+    lighting.dataset.grade = grade;
     if (grade !== rankGrade) {
       rankMotion?.cancel();
       // 本編の札と同じく、上がる時（初めて付いた時も）は弾み、下がる時は傾いて崩れかけてから持ち直す（CRN22）。
@@ -284,7 +292,6 @@ export function createCraftScene(frame) {
       }
       rankGrade = grade;
     }
-    rank.hidden = !live;
     if (!live) return;
     const label = live.getAttribute("aria-label");
     if (rank.getAttribute("aria-label") !== label) rank.setAttribute("aria-label", label);
@@ -304,11 +311,17 @@ export function createCraftScene(frame) {
    */
   function syncGuide() {
     const live = liveGuide();
-    help.hidden = !live || live.hidden;
+    setFlag(help, "hidden", !live || live.hidden);
     if (!live?.open || live.hidden || !viewDef) { spotlight.hide(); return; }
     const guide = readGuide(live.querySelector(".bench-guide-tip"), bench.dataset.mode || "");
-    const key = JSON.stringify([viewDef.id, guide.text, guide.extras]);
-    spotlight.open(key, tutorialSteps(viewDef, guide));
+    const previous = shownGuide?.guide;
+    if (spotlight.showing && shownGuide?.id === viewDef.id && guide.text === previous.text && guide.extras.length === previous.extras.length
+      && guide.extras.every(({ label, say }, i) => label === previous.extras[i].label && say === previous.extras[i].say)) {
+      spotlight.place();
+      return;
+    }
+    shownGuide = { id: viewDef.id, guide };
+    spotlight.open(shownGuide, tutorialSteps(viewDef, guide));
   }
 
   /** 工程の結果の札。題・評価の印・まとめ（無ければ詳しい行の先頭）と、次へ進むボタン。 */
@@ -316,7 +329,7 @@ export function createCraftScene(frame) {
     const card = panel?.querySelector(":scope > .result-card:not(.done)");
     const button = card?.querySelector(".rc-next");
     if (!card || !button) {
-      if (!result.hidden) { result.hidden = true; resultSig = ""; delete root.dataset.result; }
+      if (!result.hidden) { result.hidden = true; shownResult = null; delete root.dataset.result; }
       return;
     }
     const summary = [...card.querySelectorAll(".rc-summary p")].map(textOf).filter(Boolean);
@@ -326,31 +339,34 @@ export function createCraftScene(frame) {
       if (aroma >= .05) lines.push(`${cs.equip.bowl === "silicone_bowl" ? "低めで葉の香りが開いた" : "最初の調整まで香りが残った"} · 香り +${Number(aroma.toFixed(1))}`);
     }
     const mark = card.querySelector(".rc-evaluation");
-    const sig = JSON.stringify([textOf(card.querySelector(".rc-title")), textOf(mark), lines, textOf(button), button.disabled]);
-    result.hidden = false;
-    root.dataset.result = "on";
-    if (sig === resultSig) return;
-    resultSig = sig;
-    resultTitle.textContent = textOf(card.querySelector(".rc-title"));
-    resultMark.textContent = textOf(mark);
+    const title = textOf(card.querySelector(".rc-title")), evaluation = textOf(mark), next = textOf(button), disabled = button.disabled;
+    setFlag(result, "hidden", false);
+    setData(root, "result", "on");
+    if (shownResult && title === shownResult.title && evaluation === shownResult.evaluation && next === shownResult.next
+      && disabled === shownResult.disabled && lines.length === shownResult.lines.length && lines.every((line, i) => line === shownResult.lines[i])) return;
+    shownResult = { title, evaluation, next, disabled, lines };
+    resultTitle.textContent = title;
+    resultMark.textContent = evaluation;
     resultMark.hidden = !mark;
     resultMark.dataset.tone = ["bright", "warm", "quiet"].find((tone) => mark?.classList.contains(tone)) || "";
     if (mark) resultMark.setAttribute("aria-label", mark.getAttribute("aria-label") || ""); else resultMark.removeAttribute("aria-label");
     resultLines.replaceChildren(...lines.map((text) => el("p", { text })));
-    resultNext.textContent = textOf(button) || "次へ";
-    resultNext.disabled = button.disabled;
+    resultNext.textContent = next || "次へ";
+    resultNext.disabled = disabled;
   }
 
   /** 始まりの数え（本編の .countdown。穴あけは演出の層、炭焼きは炭壺の欄に出る）。 */
   function syncCount() {
     const live = document.querySelector("#fx > .countdown") || bench?.querySelector(".countdown");
     const text = textOf(live);
-    count.hidden = !text;
     if (text === countSig) return;
     countSig = text;
+    count.hidden = !text;
     count.textContent = text;
     count.classList.toggle("go", /GO/.test(text));
-    if (text) { count.classList.remove("pop"); void count.offsetWidth; count.classList.add("pop"); }
+    countMotion?.cancel();
+    if (text) countMotion = count.animate([{ transform: "scale(1.6)", opacity: 0 }, { transform: "none", opacity: 1 }],
+      { duration: 450, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
   }
 
   // 抽選・行・表示期限は大会中継側が持つ。同じコメントを同期のたびに先頭から流さない。
@@ -370,19 +386,29 @@ export function createCraftScene(frame) {
     }
   }
 
+  function syncBackground() {
+    if (backgroundObserver.takeRecords().length) backgroundDirty = true;
+    if (!backgroundDirty) return;
+    const source = liveBackground();
+    // フェード中は DOM に変化がなくても、見えている層が変わる。
+    backgroundDirty = !source || source !== backgroundLayer?.firstElementChild || source.nextElementSibling !== null
+      || !source.classList.contains("show") || !!source.style.opacity || source.matches(".cold-open, .tonari-opening");
+    const url = mirrorBackground(bgHost, { focusX: 30, focusY: 50 }, source);
+    if (url !== ambientUrl) { ambientUrl = url; frame.setAmbient(url); }
+  }
+
   function sync() {
     bench = liveBench();
-    syncComments();
     const nextDef = viewFor(bench);
     const nextPanel = bench?.querySelector(".bench-panel") || null;
     // 本編の工程の部品を作り直した時（やり直し・同じ工程の2回目）も、外枠の画面を作り直す
     const nextContent = nextPanel?.firstElementChild || null;
+    if (nextDef !== viewDef) backgroundDirty = true; // 工程ごとに背景の切り抜きの寸法が変わる
     if (nextDef !== viewDef || nextPanel !== panel || (nextContent !== content && !nextDef?.persist)) mount(nextDef, nextPanel);
+    if (nextDef) syncBackground();
+    syncComments();
     content = nextContent;
     if (!bench || !view) return;
-    const bg = liveBackground();
-    frame.setAmbient(bg ? cssUrl(getComputedStyle(bg).backgroundImage) : "");
-    mirrorBackground(bgHost, { focusX: 30, focusY: 50 });
     syncSteps();
     syncRank();
     view.sync(panel, bench);
@@ -403,15 +429,22 @@ export function createCraftScene(frame) {
       frame.setHud("none");
       frame.setAccent("#ffc978");
       rankGrade = "";
-      stepSig = rankSig = resultSig = countSig = ""; coachText = null;
+      stepSig = rankSig = countSig = ""; coachText = null;
+      shownResult = shownGuide = null;
       spotlight.hide();
       result.hidden = true; delete root.dataset.result;
       count.hidden = true;
+      backgroundLayer = document.getElementById("bg");
+      backgroundDirty = true;
+      ambientUrl = null;
+      backgroundObserver = new MutationObserver(() => { backgroundDirty = true; });
+      if (backgroundLayer) backgroundObserver.observe(backgroundLayer, { subtree: true, childList: true, attributes: true });
+      backgroundObserver.observe(document.body, { attributeFilter: ["data-weather", "data-weather-sky"] });
       sync();
     },
-    leave() { rankMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
+    leave() { backgroundObserver.disconnect(); rankMotion?.cancel(); countMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
     sync,
-    relayout() { spotlight.relayout(); },
+    relayout() { backgroundDirty = true; spotlight.relayout(); },
     dir() {}, a() {}, chip() {}, tap() {},
   };
 }

@@ -395,7 +395,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   panel.append(el(`div.pull${mode.drift ? ".pull-care" : ""}`, [thermometer.root, main]));
   thermometer.root.append(readout);
   thermometer.update(T);
-  if (tutorial && !await explainTutorialStep(cs, mode.store)) return false;
+  if (tutorial && !mode.drift && !await explainTutorialStep(cs, mode.store)) return false;
   const gameClock = createCraftClock(panel);
   dockBenchLeaf(cs, lifeLeaves);
 
@@ -414,7 +414,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   };
   const focusNote = renewal && mode.store === "pull" ? steamFocusNote(cs) : null;
   // 針が動く間は毎フレーム呼ばれる。状態の一語・札は、中身が変わった時だけ作り直す（#3500 F-1）。
-  let readoutKey = "", tagsKey = "";
+  let readoutKey = "", tagsKey = "", shownCompleted = -1;
   let deepHovered = false, deepFocused = false;
   const render = () => {
     const canPull = running && !drawing && !finished && !failed && pulls < MAX_PULLS;
@@ -422,19 +422,26 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     updateRainbowAim(showDestination);
     thermometer.update(T);
     setBenchTemperature(cs, T);
-    const deep = deepHovered || deepFocused;
-    const landing = deep ? stopPosition(pos) : landingAt(pos);
-    const delta = deep ? LESSON_TUNING.deepHeat : actionAt(landing).delta;
-    const predicted = predictPullTemperature(landing, pullHeat(delta), deep);
-    thermometer.preview(showDestination ? predicted : null);
-    const [destWord, destTone] = temperatureWord(predicted, guidanceBands ?? bands);
-    setText(destination, showDestination ? `止めると → ${destWord}` : "");
-    setData(destination, "tone", showDestination ? destTone : "");
-    if (omen) setText(omen, !showDestination ? "" : isBurnt(predicted) ? "次の一口で焦げそうだ"
-      : mode.drift && predicted <= COLD_OUT + .04 ? "冷え切る前に熱を戻したい"
-      : predicted >= harshTemp ? "次の一口は熱が強すぎそうだ"
-      : pulls + 1 > safeLimit && cs.leaf.hp <= 1 ? "これ以上吸うと、最後の葉が抜けそうだ"
-      : pulls + 1 > safeLimit ? "次の一口から葉を傷めそうだ" : "");
+    if (showDestination) {
+      const deep = deepHovered || deepFocused;
+      const landing = deep ? stopPosition(pos) : landingAt(pos);
+      const delta = deep ? LESSON_TUNING.deepHeat : actionAt(landing).delta;
+      const predicted = predictPullTemperature(landing, pullHeat(delta), deep);
+      thermometer.preview(predicted);
+      const [destWord, destTone] = temperatureWord(predicted, guidanceBands ?? bands);
+      setText(destination, `止めると → ${destWord}`);
+      setData(destination, "tone", destTone);
+      if (omen) setText(omen, isBurnt(predicted) ? "次の一口で焦げそうだ"
+        : mode.drift && predicted <= COLD_OUT + .04 ? "冷え切る前に熱を戻したい"
+        : predicted >= harshTemp ? "次の一口は熱が強すぎそうだ"
+        : pulls + 1 > safeLimit && cs.leaf.hp <= 1 ? "これ以上吸うと、最後の葉が抜けそうだ"
+        : pulls + 1 > safeLimit ? "次の一口から葉を傷めそうだ" : "");
+    } else {
+      thermometer.preview(null);
+      setText(destination, "");
+      setData(destination, "tone", "");
+      if (omen) setText(omen, "");
+    }
     if (choosing) return;
     // 虹の成功演出は温度計と同じ帯を使う。
     // 今の温度を短い一語で。温度計の印と同じ色にする。
@@ -456,7 +463,10 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     ].filter(Boolean));
     const completed = pulls - Number(drawing);
     const remaining = Math.max(0, mode.min - completed);
-    pips.forEach((pip, i) => pip.classList.toggle("on", i < completed));
+    if (shownCompleted !== completed) {
+      shownCompleted = completed;
+      pips.forEach((pip, i) => pip.classList.toggle("on", i < completed));
+    }
     setText(pullCount, `${completed}/${MAX_PULLS}`);
     setData(counter, "pulls", pulls);
     setAttr(counter, "aria-label", `吸い終えた回数 ${completed}回、上限${MAX_PULLS}回`);
@@ -733,6 +743,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     if (evaluatePull().score === rankScore) { rankAt = now; return; }
     publishDrawRank(rankProgress, { pulse: false });
   };
+  let needleFlash, zoneFlash;
   const doPull = async (at = pos, deep = false) => {
     if (state!==owner || failed || !running || drawing || finished || pulls >= MAX_PULLS || gameClock.paused) return;
     updateRainbowAim(true);
@@ -756,12 +767,17 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     moveNeedle(snapNeedle ? at : landed);
     // CRN06: 押した瞬間に返す。針先と止めた帯が光り、芯ならその帯の芯が強く光る（判定の文字は出さない・TH36）
     if (renewal) {
-      if (play.dataset.stopped && !play.closest?.("[data-portrait-pull]")) {
-        delete play.dataset.stopped;
-        void play.offsetWidth; // 同じ帯をもう一度止めたとき、表示中の光を先頭から再生する。
-      }
       play.dataset.stopped = isJust ? "just" : "plain";
       play.dataset.stopZone = z.id;
+      needleFlash?.cancel?.();
+      zoneFlash?.cancel?.();
+      if (!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
+        const zone = justs$[zones.findIndex(zone => zone.id === z.id)];
+        needleFlash = needle.animate?.([{ filter: "drop-shadow(0 0 0 #fff) brightness(2.2)" }, { filter: "none" }],
+          { duration: 320, easing: "ease-out" });
+        zoneFlash = zone?.animate?.([{ filter: isJust ? "brightness(2.1) drop-shadow(0 0 10px #ffffff)" : "brightness(1.35)" }, { filter: "none" }],
+          { duration: isJust ? 700 : 450, easing: "ease-out" });
+      }
       SE.click?.();
     }
     pulls++;
@@ -951,6 +967,13 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     render();
     let pick;
     const picked = new Promise((r) => { pick = r; });
+    // 説明のスポットライトに実際の置き方・交換数を写してから、操作を始める。
+    if (tutorial && !await explainTutorialStep(cs, mode.store)) {
+      abandoned = true;
+      choice.remove();
+      choosing = false;
+      return;
+    }
     const auto = autoSkill();
     if (auto) {
       const plans = options.flatMap((n) => n ? COAL_PLACES.map((p) => [n, p.id]) : [[0, "std"]]);

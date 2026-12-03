@@ -132,8 +132,10 @@ for (const flags of [{ _ch1_opening: { introDone: true } }, { _ev_salaryman: tru
 // A comic with two characters needs both; a spoiler comic also waits for its chapter.
 const multi = LOADING_COMICS.filter(c => c.cast.length > 1);
 for (const comic of multi) {
-  const partial = { ...fresh, met: { [comic.cast[0]]: true } };
-  assert(!craft(9, partial).includes(comic.id), `${comic.id}: meeting only ${comic.cast[0]} must not unlock it`);
+  for (const id of comic.cast) {
+    const partial = { ...fresh, contacts: [], met: { [id]: true } };
+    assert(!craft(9, partial).includes(comic.id), `${comic.id}: meeting only ${id} must not unlock it`);
+  }
 }
 const everyone = { ...fresh, met: Object.fromEntries([...characterIds].map(id => [id, true])) };
 const spoilers = LOADING_COMICS.filter(c => c.minChapter > 1);

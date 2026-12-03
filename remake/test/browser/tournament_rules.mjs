@@ -38,9 +38,9 @@ await suite("tournament-rules", async check => {
     assert.match(rules.second, /課題の葉は大会が用意/);
     assert.match(rules.third, /ドバジ チョコレート.*4g以上.*大会支給/s);
     assert(!/私物持ち込み/.test(rules.third), "No brought-in wording once the challenge leaf is supplied");
-    assert.match(rules.first, /審査員3人が各10点.*2・3・2・3点.*比較票.*その回までに仕上げた工程/);
+    assert.match(rules.first, /審査員3人が各10点.*どこで何点入れるかは審査員次第.*比較票.*その回までに仕上げた工程/);
     for (const sheet of [rules.second, rules.third, rules.fourth]) {
-      assert.match(sheet, /第四条　審査.*各10点.*2・3・2・3点.*比較票.*基礎票1点/);
+      assert.match(sheet, /第四条　審査.*各10点.*どこで何点入れるかは審査員次第.*比較票.*基礎票1点/);
       assert.match(sheet, /評価が同じなら.*最終順位は総得票で決め、同点なら.*最終回の出来栄え/);
     }
     assert.match(rules.second, /上園は好みであげはに4点、クラウドに1点.*チャコール博士は神崎竜二に3点.*千須はクラウドに3点/);

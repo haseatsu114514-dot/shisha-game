@@ -1,7 +1,7 @@
 // 第1章の新規試合。票は各工程の確定時に一度だけ記録し、結果表にも同じ記録を使う。
 // 方式は2つ（core/vote-style.js）: いままで（rulesVersion 2・各回はそこまでの全工程の平均）と、
 // 桜井式（rulesVersion 3・試作。各回はその回に仕上げた工程・提供時の制作ボーナス・攻めの帯の上積み）。
-import { rivalScores, tournamentBallot } from "../chapters/tournament-ballot.js";
+import { rivalScores, tournamentBallot, judgeSpendPlan, roundPick } from "../chapters/tournament-ballot.js";
 import { initialBaseVotes, baseVoteOf } from "../chapters/tournament-base-votes.js";
 import { liftRivalScore, observeRivalScore } from "../core/ngplus-difficulty.js";
 import { ATTACK_BAND } from "./attack-band.js";
@@ -19,7 +19,6 @@ export const CH1_WEIGHTS = Object.freeze({
   dr_charcoal: Object.freeze([20, 30, 10, 20, 20]),
   sensu: Object.freeze([20, 20, 20, 20, 20]),
 });
-const SPEND = [2, 3, 2, 3];
 const emptyVotes = () => Object.fromEntries(CH1_JUDGES.map(j => [j,
   Object.fromEntries(CH1_CONTESTANTS.map(id => [id, 0]))]));
 const byId = (a, b) => CH1_CONTESTANTS.indexOf(a) - CH1_CONTESTANTS.indexOf(b);
@@ -34,11 +33,11 @@ function liftCh1Rival(base, carryP) {
 }
 
 /** style: "sakurai" で桜井式の試合を始める。それ以外（省略を含む）はいままでの審査。始めた後は方式を変えない。 */
-export function beginCh1Votes(attempt, { style = null, rivalForm, comparisonBallot = true } = {}) {
+export function beginCh1Votes(attempt, { style = null, rivalForm, comparisonBallot = true, personalBallots = true } = {}) {
   if (attempt.voteAttempt) return attempt.voteAttempt;
   const sakurai = style === "sakurai";
   return attempt.voteAttempt = { rulesVersion: sakurai ? CH1_SAKURAI_VERSION : CH1_VOTE_VERSION,
-    ...(rivalForm ? { rivalForm } : {}), comparisonBallot, picks: [], ...(sakurai ? { style: "sakurai", views: [], attacks: [] } : {}),
+    ...(rivalForm ? { rivalForm } : {}), ...(personalBallots ? { personalBallots: true } : {}), comparisonBallot, picks: [], ...(sakurai ? { style: "sakurai", views: [], attacks: [] } : {}),
     voted: 0, votes: emptyVotes(), baseVotes: initialBaseVotes(CH1_CONTESTANTS), finalVotes: null, result: null };
 }
 export const isSakuraiVotes = (p) => p?.style === "sakurai" && p?.rulesVersion === CH1_SAKURAI_VERSION;
@@ -64,9 +63,9 @@ function judgeRivals(form, scoreOf, carryP) {
 }
 function checkBudget(p, round) {
   for (const judge of CH1_JUDGES) {
-    const expected = SPEND.slice(0, round).reduce((a, b) => a + b, 0) - (judge === "sensu" && round > 3 ? 1 : 0);
+    const expected = judgeSpendPlan(p, judge).slice(0, round).reduce((a, b) => a + b, 0);
     const spent = Object.values(p.votes[judge]).reduce((a, b) => a + b, 0);
-    if (spent !== expected || spent + SPEND[round] - (judge === "sensu" && round === 3 ? 1 : 0) > 10)
+    if (spent !== expected || spent + ch1RoundPoints(judge, round, p) > 10)
       throw new Error("第1章の持ち点が一致しません");
   }
 }
@@ -77,7 +76,7 @@ function checkBudget(p, round) {
  */
 export const CH1_LAST_POINT = "hajime";
 /** その回に審査員が入れる点。千須だけ最後の回は1点を残し、最後の1点に回す。 */
-export const ch1RoundPoints = (judge, round) => SPEND[round] - (judge === "sensu" && round === 3 ? 1 : 0);
+export const ch1RoundPoints = (judge, round, progress) => judgeSpendPlan(progress, judge)[round] - (judge === "sensu" && round === 3 ? 1 : 0);
 export function castCh1Votes(attempt, round, cs, { carryP = 0, serveBonus = 0 } = {}) {
   const p = beginCh1Votes(attempt);
   if (p.result || p.voted !== round || round < 0 || round > 3) return false;
@@ -95,13 +94,11 @@ export function castCh1Votes(attempt, round, cs, { carryP = 0, serveBonus = 0 } 
       CH1_CONTESTANTS, judgeIndex, round, id => scores[id], voteTie,
       p.comparisonBallot, p.rivalForm,
     );
-    const amount = ch1RoundPoints(judge, round);
-    picks[judge] = { first, second, points: { [first]: amount - 1, [second]: 1 } };
-    p.votes[judge][first] += amount - 1;
-    p.votes[judge][second]++;
-    if (round === 3) {
-      p.finalVotes[judge][first] += amount - 1;
-      p.finalVotes[judge][second]++;
+    const pick = roundPick(first, second, ch1RoundPoints(judge, round, p));
+    picks[judge] = pick;
+    for (const [id, amount] of Object.entries(pick.points)) {
+      p.votes[judge][id] += amount;
+      if (round === 3) p.finalVotes[judge][id] += amount;
     }
   }
   (p.picks ||= [])[round] = picks;
@@ -139,7 +136,7 @@ export function ch1BeforeLastStandings(p, mineTotal) {
 // ---------------------------------------------------------------- 桜井式（試作・rulesVersion 3）
 // 2026-11-13 オーナー「桜井式も作ってみて　なお気に入らなかったら戻せるようにはしといて」（SKR04）。
 // 案は docs/reports/sakurai_review_20261113.md の柱1〜4（1回ごとの勝負・審査員の見る所・攻めの帯・ライバルの票田）。
-// 持ち点（各10点を 2・3・2・3 点）・基礎票・千須の最後の1点（はじめへ）は、いままでと同じ。
+// 持ち点（各10点）・基礎票・千須の最後の1点（はじめへ）は、いままでと同じ。
 // 数値は試作値。根拠（remake/tools/balance/measure.mjs --votes sakurai）は docs/master_spec.md の 2026-11-13 の節。
 export const SAKURAI = Object.freeze({
   /** 攻めの帯で提供・調整を終えた回の上積み（その回の、はじめへの全審査員の評価に足す） */
@@ -229,15 +226,13 @@ function castSakurai(p, round, cs, carryP, serveBonus) {
       CH1_CONTESTANTS, judgeIndex, round, id => scores[id], voteTie,
       p.comparisonBallot, p.rivalForm,
     );
-    const amount = ch1RoundPoints(judge, round);
-    p.votes[judge][first] += amount - 1;
-    p.votes[judge][second]++;
-    if (round === 3) {
-      p.finalVotes[judge][first] += amount - 1;
-      p.finalVotes[judge][second]++;
+    const pick = roundPick(first, second, ch1RoundPoints(judge, round, p));
+    for (const [id, amount] of Object.entries(pick.points)) {
+      p.votes[judge][id] += amount;
+      if (round === 3) p.finalVotes[judge][id] += amount;
     }
     views[judge] = scores;
-    picks[judge] = { first, second, points: { [first]: amount - 1, [second]: 1 } };
+    picks[judge] = pick;
   }
   p.views[round] = views;
   p.picks[round] = picks;

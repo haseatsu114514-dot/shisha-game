@@ -77,8 +77,9 @@ export const holesView = {
       : [...lines.map((say) => ({ say })), ...extras]).flatMap((line) => sayLines(line.say).map((say) => ({ ...line, say, target: aimOf(line) }))),
   ],
   create({ hold, relay, icon }) {
-    const marks = el("div.vtc-foil-plane", { html: '<svg class="vtc-foil-marks" viewBox="-100 -100 200 200" aria-hidden="true"></svg>' });
+    const marks = el("div.vtc-foil-plane", { html: '<svg class="vtc-foil-marks" viewBox="-100 -100 200 200" aria-hidden="true"><g></g><g></g><circle class="vtc-grow" r="0"/><circle class="vtc-tip" r="5.2" style="display: none"/></svg>' });
     const svg = marks.firstElementChild;
+    const [holeLayer, markerLayer, grow, tip] = svg.children;
     const dots = el("div.vtc-foil-dots"); // 前回の穴の開け直しで押す穴
     const judges = el("div.vtc-judges", { "aria-live": "polite", dataset: { test: "vt-holes-judge" } });
     const foil = el("div.vtc-foil", { dataset: { test: "vt-holes-foil" } }, [el("img", { src: FOIL, alt: "", draggable: "false" }), marks, dots, judges]);
@@ -100,8 +101,9 @@ export const holesView = {
     const punch = el("div.vtc-hp", [poke, count, next]);
     const ctrl = el("div.vtc-holes-ctrl", [choose, punch]);
 
-    let panel = null, phase = "", drawSig = "", countSig = "", cardSig = "", ctrlSig = "", stampSig = "", holeCount = -1;
-    let pressedAt = 0, raf = 0, sentDone = false, cursor = null, tip = null, grow = null;
+    let panel = null, phase = "", countSig = "", cardSig = "", ctrlSig = "", stampSig = "", holeCount = -1;
+    let foilSig = "", holeParts = [], markerHtml = "", redoSig = "";
+    let pressedAt = 0, raf = 0, sentDone = false, cursor = null;
     const shown = new WeakMap();
     const attr = (node, name, value) => {
       let values = shown.get(node);
@@ -149,23 +151,34 @@ export const holesView = {
       const markers = [...host.querySelectorAll(".foil-marker")];
       const holes = [...host.querySelectorAll(".foil-holes > .foil-hole")];
       const redo = [...host.querySelectorAll(".foil-reuse-dot")];
-      const sig = JSON.stringify([markers.map((node) => [node.style.left, node.style.top, node.className]), holes.map((node) => [node.style.left, node.style.top, node.className]),
-        redo.map((node) => [node.style.left, node.style.top, node.getAttribute("aria-pressed"), node.querySelector(".foil-hole")?.className])]);
-      if (sig === drawSig) return;
-      drawSig = sig;
-      const parts = [];
-      for (const hole of holes) {
+      const nextRedo = JSON.stringify(redo.map((node) => [node.style.left, node.style.top, node.dataset.test, node.getAttribute("aria-pressed"),
+        node.getAttribute("aria-label"), node.querySelector(".foil-hole")?.className]));
+      const nextFoil = JSON.stringify([holes, markers].map(group => group.map(node => [node.style.left, node.style.top, node.className])));
+      if (foilSig === nextFoil && redoSig === nextRedo) return;
+      foilSig = nextFoil;
+      const parts = holes.map((hole) => {
         const [x, y] = at(hole);
-        parts.push(`<circle class="vtc-hole${goodHole(hole) ? " good" : ""}" cx="${fixed(x)}" cy="${fixed(y)}" r="${HOLE_R[depthOf(hole)]}"/>`);
+        return `<circle class="vtc-hole${goodHole(hole) ? " good" : ""}" cx="${fixed(x)}" cy="${fixed(y)}" r="${HOLE_R[depthOf(hole)]}"/>`;
+      });
+      if (parts.length < holeParts.length || holeParts.some((part, i) => part !== parts[i])) {
+        holeLayer.innerHTML = parts.join("");
+      } else if (parts.length > holeParts.length) {
+        holeLayer.insertAdjacentHTML("beforeend", parts.slice(holeParts.length).join(""));
       }
-      for (const marker of markers) {
+      holeParts = parts;
+      const nextMarkers = markers.map((marker) => {
         const [x, y] = at(marker);
         if (marker.classList.contains("next")) {
-          parts.push(`<g class="vtc-target" transform="translate(${fixed(x)} ${fixed(y)})"><rect x="${-TARGET / 2}" y="${-TARGET / 2}" width="${TARGET}" height="${TARGET}" transform="rotate(45)"/><circle class="vtc-ideal" r="${HOLE_R.small}"/></g>`);
-        } else parts.push(`<circle class="vtc-todo${marker.classList.contains("cur") || marker.classList.contains("planned") ? "" : " later"}" cx="${fixed(x)}" cy="${fixed(y)}" r="${TODO_R}"/>`);
+          return `<g class="vtc-target" transform="translate(${fixed(x)} ${fixed(y)})"><rect x="${-TARGET / 2}" y="${-TARGET / 2}" width="${TARGET}" height="${TARGET}" transform="rotate(45)"/><circle class="vtc-ideal" r="${HOLE_R.small}"/></g>`;
+        }
+        return `<circle class="vtc-todo${marker.classList.contains("cur") || marker.classList.contains("planned") ? "" : " later"}" cx="${fixed(x)}" cy="${fixed(y)}" r="${TODO_R}"/>`;
+      }).join("");
+      if (markerHtml !== nextMarkers) {
+        markerHtml = nextMarkers;
+        markerLayer.innerHTML = markerHtml;
       }
-      svg.innerHTML = `${parts.join("")}<circle class="vtc-grow" r="0"/><circle class="vtc-tip" r="5.2"/>`;
-      tip = svg.querySelector(".vtc-tip"); grow = svg.querySelector(".vtc-grow");
+      if (redoSig === nextRedo) return;
+      redoSig = nextRedo;
       dots.replaceChildren(...redo.map((dot) => {
         const hole = dot.querySelector(".foil-hole");
         return el("button.vtc-redo", { type: "button", style: { left: dot.style.left, top: dot.style.top }, "aria-pressed": dot.getAttribute("aria-pressed") || "false",
@@ -252,7 +265,7 @@ export const holesView = {
       thermo: () => null, // 試作の穴あけは温度計を出さない（箔を真ん中に大きく）
       sync(livePanel, bench) {
         const panelChanged = panel !== livePanel;
-        const previousPhase = phase, previousCursorSignature = cursorSignature, previousTip = tip;
+        const previousPhase = phase, previousCursorSignature = cursorSignature;
         if (panelChanged) {
           sourceObserver.disconnect();
           if (livePanel) sourceObserver.observe(livePanel, { subtree: true, childList: true, attributes: true,
@@ -272,7 +285,7 @@ export const holesView = {
         drawFoil();
         cursor = plane()?.querySelector(".foil-cursor") || null;
         cursorSignature = cursor ? `${cursor.style.cssText}|${cursor.className}|${cursor.hidden}|${cursor.dataset.depth}` : "";
-        if (panelChanged || phase !== previousPhase || cursorSignature !== previousCursorSignature || tip !== previousTip) wake();
+        if (panelChanged || phase !== previousPhase || cursorSignature !== previousCursorSignature) wake();
         if (phase === "choose") {
           const options = [...panel.querySelectorAll(".ht-option, .hole-reuse")];
           const items = options.map((node) => ({ live: node.dataset.test, name: textOf(node.querySelector(".btn-label")) || textOf(node), on: node.getAttribute("aria-pressed") === "true", off: !live(node),

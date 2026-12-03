@@ -161,7 +161,7 @@
           },
           {
             "speaker": "tsumugi",
-            "face": "smile",
+            "face": "evil",
             "text": "……じゃあ、もう一度だけ、待ちます。待つのは、慣れてるので"
           },
           {
@@ -182,7 +182,7 @@
           },
           {
             "speaker": "tsumugi",
-            "face": "sad",
+            "face": "evil",
             "text": "……知ってます。忙しいのは、ずっと見てましたから"
           },
           {
@@ -206,6 +206,11 @@
             "face": "sad",
             "text": "……はい。……明日からは、常連の猫洞です",
             "beat": 400
+          },
+          {
+            "speaker": "tsumugi",
+            "face": "sad",
+            "text": "……席は、窓際のままで、いいですか。ほかの席は、まだ、座れないので"
           },
           {
             "speaker": "tsumugi",

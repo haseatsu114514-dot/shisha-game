@@ -21,6 +21,7 @@ varying vec3 vPos; varying vec3 vNor; varying vec3 vAux;
 uniform vec3 uEye; uniform float uAngle; uniform float uRingAmp; uniform float uRingFreq; uniform float uWet;
 uniform float uTop; uniform float uFloor; uniform float uRb; uniform vec2 uShadow; uniform float uShadowR;
 uniform sampler2D uTex; uniform float uHasTex; uniform float uNight; uniform float uRough; uniform sampler2D uNoise;
+uniform float uHoles; uniform float uFloorR;
 vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }
 vec3 aces(vec3 x){ return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
 // 模様の元（なめらかな乱れ。r・g・b は別々の模様）。先に作った絵を引くだけにして軽くする。絵は上下左右につながる
@@ -56,6 +57,18 @@ void main(){
       float d = clamp((uTop - y) / max(uTop - uFloor, 0.05), 0.0, 1.0);
       ao = mix(0.95, 0.22, pow(d, 0.8));
       wet *= 1.2;
+      // ハガルの底の穴（真ん中に1つ、まわりに4つ）。糸で切って持ち上げると見えてくる。土と一緒に回る
+      if (uHoles > 0.001 && abs(y - uFloor) < 0.01) {
+        vec2 q = vec2(cos(th), sin(th)) * length(vPos.xz);
+        float k = uFloorR / 0.3, hole = 1.0 - smoothstep(0.05 * k, 0.062 * k, length(q));
+        for (int i = 0; i < 4; i++) {
+          float a = float(i) * 1.5707963 + 0.4;
+          hole = max(hole, 1.0 - smoothstep(0.034 * k, 0.044 * k, length(q - vec2(cos(a), sin(a)) * 0.52 * uFloorR)));
+        }
+        hole *= uHoles;
+        albedo *= 1.0 - 0.92 * hole;
+        wet *= 1.0 - hole;
+      }
     } else {
       ao = mix(0.5, 1.0, smoothstep(0.0, 0.22, y));
     }
@@ -127,16 +140,17 @@ function mul(a, b) {
 
 /**
  * 工程ごとのカメラ（座った自分の目）。dist = 土からの距離、elev = 見下ろす角度（度）、ty = 見る高さ、fov = 縦の画角（度）。
- * 芯出しは土の全体、穴あけは上から覗き込み、挽き上げ・形は壁の高さ、糸切りは低く根元を見る
+ * 芯出しは土の全体、穴あけは上から覗き込み、挽き上げ・形は壁の高さ、糸切りは低く根元を見る。切った後は上から、ハガルの底の穴まで見せる。
+ * 縦画面で土を大きく見せる（2026-12-03 オーナー「もっと見せていい」RKR18）ので、盤の端は画面から少し切れてよい
  */
 export const CAMERA = Object.freeze({
-  intro: { dist: 10.5, elev: 30, ty: 0.45, fov: 36 },
-  center: { dist: 9.0, elev: 32, ty: 0.5, fov: 36 },
-  open: { dist: 8.0, elev: 46, ty: 0.65, fov: 36 },
-  pull: { dist: 8.8, elev: 28, ty: 0.9, fov: 36 },
-  shape: { dist: 8.8, elev: 29, ty: 0.85, fov: 36 },
-  cut: { dist: 9.0, elev: 21, ty: 0.5, fov: 36 },
-  done: { dist: 9.4, elev: 24, ty: 0.75, fov: 36 },
+  intro: { dist: 9.2, elev: 30, ty: 0.5, fov: 36 },
+  center: { dist: 7.4, elev: 32, ty: 0.5, fov: 36 },
+  open: { dist: 6.6, elev: 46, ty: 0.65, fov: 36 },
+  pull: { dist: 7.4, elev: 27, ty: 0.95, fov: 36 },
+  shape: { dist: 7.4, elev: 28, ty: 0.95, fov: 36 },
+  cut: { dist: 7.6, elev: 22, ty: 0.6, fov: 36 },
+  done: { dist: 6.9, elev: 64, ty: 1.05, fov: 36 },
 });
 
 // 土の網の大きさ（断面の行 × 周りの列）。行の数は穴の有る無しで変えない（無いときは内側の行を上の真ん中に畳む）
@@ -284,7 +298,7 @@ export function createGL(canvas, { texture, full = false } = {}) {
     return null;
   }
   const loc = name => gl.getUniformLocation(prog, name);
-  const U = Object.fromEntries(['uVP', 'uEye', 'uAngle', 'uRingAmp', 'uRingFreq', 'uWet', 'uTop', 'uFloor', 'uRb', 'uShadow', 'uShadowR', 'uTex', 'uHasTex', 'uNight', 'uRough', 'uNoise']
+  const U = Object.fromEntries(['uVP', 'uEye', 'uAngle', 'uRingAmp', 'uRingFreq', 'uWet', 'uTop', 'uFloor', 'uRb', 'uShadow', 'uShadowR', 'uTex', 'uHasTex', 'uNight', 'uRough', 'uNoise', 'uHoles', 'uFloorR']
     .map(n => [n, loc(n)]));
   const A = { pos: gl.getAttribLocation(prog, 'aPos'), nor: gl.getAttribLocation(prog, 'aNor'), aux: gl.getAttribLocation(prog, 'aAux') };
 
@@ -352,6 +366,7 @@ export function createGL(canvas, { texture, full = false } = {}) {
     const lean = fx.collapse > 0 ? Math.sin(Math.min(1, fx.collapse) * Math.PI) * 0.35 : 0;
     const lift = (fx.lift || 0) * 0.12;
     state.ox = ox; state.oz = oz; state.lift = lift;
+    state.floorR = rows[OUT_N + RIM_N + IN_N - 1].r; // 器の底（内側）の半径
     const h = Math.max(0.2, p.h), P = new Float32Array(ROWS * (SEG + 1) * 3);
     for (let i = 0; i < ROWS; i++) {
       const row = rows[i], f = row.y / h;
@@ -430,7 +445,7 @@ export function createGL(canvas, { texture, full = false } = {}) {
     /** 1コマ描く。view = { w, h, pr }（CSS px と画素の比）。dt で カメラを寄せる */
     render(view, s, p, fx, { dt = 0.016, phase = 'play', night = false, ringAmp = 0, wet = 0.8, snap = false } = {}) {
       W = view.w; H = view.h;
-      const want = camFor(s, phase), k = snap ? 1 : 1 - Math.exp(-dt * 2.2);
+      const want = camFor(s, phase), k = snap ? 1 : 1 - Math.exp(-dt * (s.done ? 3.6 : 2.2)); // 切った後は結果の札が出る前に覗き込む
       for (const key of Object.keys(want)) cam[key] = lerp(cam[key], want[key], k);
       const el = cam.elev * Math.PI / 180;
       eye = [0, cam.ty + Math.sin(el) * cam.dist, Math.cos(el) * cam.dist];
@@ -461,6 +476,8 @@ export function createGL(canvas, { texture, full = false } = {}) {
       gl.uniform1f(U.uShadowR, Math.max(0.4, (p.Rb + p.Rm) / 2));
       gl.uniform1f(U.uNight, night ? 1 : 0);
       gl.uniform1f(U.uRough, s.step === 'center' && !s.done ? Math.min(1, s.wobble) * 0.6 : 0);
+      gl.uniform1f(U.uHoles, s.done ? Math.min(1, (fx.lift || 0) * 1.4) : 0);
+      gl.uniform1f(U.uFloorR, Math.max(0.05, state.floorR || 0.3));
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.uniform1i(U.uTex, 0); gl.uniform1f(U.uHasTex, hasTex ? 1 : 0);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, noise);

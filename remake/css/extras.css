@@ -9,7 +9,6 @@
 
 /* ---- シーシャくじ ---- */
 .kuji-note { margin: 0 0 6px; padding: 8px 12px; font-size: 14px; color: var(--gold-hi); background: rgba(244, 210, 122, 0.08); border-left: 3px solid var(--gold); border-radius: 4px; }
-.kuji-cat { border-color: #ff9ec4 !important; color: #ffc2da !important; }
 /* くじの暗幕・賞の札・連続の結果は css/motions/garagara.css（2026-11-11 にガチャ風の演出へ作り直し） */
 
 /* ---- ギャラリー ---- */

@@ -43,7 +43,7 @@ async function run({ failure = null, abandon = false, invalidate = false, resume
     },
     startChapterFourCraft: (value, cs) => {
       const p = match.startChapterFourCraft(value, cs);
-      if (rulesVersion !== undefined) p.rulesVersion = rulesVersion;
+      if (rulesVersion !== undefined) { p.rulesVersion = rulesVersion; delete p.personalBallots; }
       return p;
     },
     newSession: initial,
@@ -242,8 +242,8 @@ assert.equal(resumed.value.flags._ch4.match.voted, 4);
   const average = await run({ quality: 89, rulesVersion: 1 });
   const legacyStrong = await run({ rulesVersion: 1 });
   const currentStrong = await run({ quality: 100 });
-  // 比較票を使う試合では、93の一台が提供後になるに先行され、最後の票で逆転する。
-  const currentContested = await run({ quality: 93 });
+  // 比較票を使う試合では、93の一台が調整後になるに先行され、最後の票で逆転する。
+  const currentContested = await run({ quality: 93.25 });
   assert.equal(currentContested.result.win, true);
   assert(legacyStrong.trace.includes("story:interlude1:1"), "Legacy strong crafts keep the original story context");
   assert.equal(currentStrong.result.win, true);
@@ -265,8 +265,8 @@ assert.equal(resumed.value.flags._ch4.match.voted, 4);
   assert.equal(told(legacyStrong, "interlude2").leader, "hajime");
   assert.equal(told(currentStrong, "interlude1").leader, "hajime");
   assert.equal(told(currentStrong, "interlude2").leader, "hajime");
-  assert.equal(told(currentContested, "interlude1").leader, "naru", "Current mid-game Naru lead is passed to the story, never a stale fixed rank");
-  assert.equal(told(currentContested, "interlude1").rank, 2);
+  assert.equal(told(currentContested, "interlude2").leader, "naru", "Current mid-game Naru lead is passed to the story, never a stale fixed rank");
+  assert.equal(told(currentContested, "interlude2").rank, 2);
 }
 const noAsk = await run({ ask: false });
 assert.deepEqual(noAsk.value.flags._ch4.match.craft.customerChecks, [false, false]);

@@ -1264,7 +1264,7 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null } = {
         declineConflictingInvites(item, ui.inviteOptions);
       }
       const t = m.accept_event === "__sumi_baito__" ? "このあと tonari のシフトに入る"
-        : m.accept_event === "__mukai_baito__" ? "このあと mukai のシフトに入る"
+        : m.accept_event === "__mukai_baito__" ? "このあと mukai で店番ゲームを始める"
         : m.temporary_closed ? "臨時休暇の午後に会う約束ができた"
         : m.after_close ? "仕事を終えたあとに会う約束ができた"
         : m.closed_on != null ? "定休日の午後に会う約束ができた"
