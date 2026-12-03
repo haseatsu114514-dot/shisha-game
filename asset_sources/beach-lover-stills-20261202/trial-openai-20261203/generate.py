@@ -1,22 +1,31 @@
-"""水着回ひよりのスチル（Grok版）を OpenAI 画像API（images/edits）で、ソシャゲ・美少女ゲーム寄りに作り直す試作（2026-12-03・1枚）。
+"""水着回ひよりのスチル（Grok版）を OpenAI 画像API（images/edits）で作り直す試作（2026-12-03）。
+
+2つの画風で、場面・構図・参照画像は同じ:
+  gacha    … ソシャゲ・美少女ゲーム寄り（つや・リムライト・瞳のきらめき）。オーナー「少しソシャゲや美少女ゲーム感を増して」
+  standard … 縦スチルの標準の画風（asset_sources/stills-portrait-20261128/generate.py の STYLE と BG_OUTDOOR をそのまま使い、
+              画風の目標に立ち絵2枚を足す）。オーナー「ソシャゲとか美少女ゲームは忘れて同じシーン作ってみて」
 
 キーはコードに書かない。環境変数 OPENAI_API_KEY があれば付ける（クラウド環境ではプロキシが付ける）。
-使い方: python3 generate.py [出力先（既定はこのフォルダ）] [タグ（既定 01）]
+使い方: python3 generate.py [gacha|standard（既定 gacha）] [タグ（既定 01）] [出力先（既定はこのフォルダ）]
 """
-import base64, json, os, sys, time, urllib.error, urllib.request, uuid
+import base64, importlib.util, json, os, sys, time, urllib.error, urllib.request, uuid
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE
+MODE = sys.argv[1] if len(sys.argv) > 1 else "gacha"
 TAG = sys.argv[2] if len(sys.argv) > 2 else "01"
+OUT = Path(sys.argv[3]) if len(sys.argv) > 3 else HERE
 MODEL = os.environ.get("OPENAI_IMAGE_MODEL", "gpt-image-2.6-sunburst")
+SPRITES = ROOT / "remake/img/sprites/character_variants/new"
 
 REFS = [
     ROOT / "asset_sources/beach-lover-stills-20261202/originals/cg_ch4_beach_lover_hiyori.jpg",
-    ROOT / "remake/img/sprites/character_variants/new/hiyori/chr_hiyori_swim_smile.webp",
-    ROOT / "remake/img/sprites/character_variants/new/hiyori/chr_hiyori_love_blush.webp",
+    SPRITES / "hiyori/chr_hiyori_swim_smile.webp",
+    SPRITES / "hiyori/chr_hiyori_love_blush.webp",
 ]
+# standard だけ: 画風の目標（縦スチルの標準と同じ選び方。ひよりが写るので STYLE_REFS の先頭2人）
+STYLE_TARGETS = [SPRITES / "minto/chr_minto_normal.webp", SPRITES / "ageha/chr_ageha_normal.webp"]
 
 PROMPT = """FORMAT: one finished vertical story still (portrait 2:3) for a Japanese romance visual-novel game played on a smartphone held upright. The game shows this picture across the full width of the phone screen, and later lays its OWN dialogue box over the bottom 30% and its own small status text over the top 6%. Do NOT draw those yourself: no dialogue box, text window, name plate, panel, frame, status bar, icons, buttons or any other interface anywhere; paint only the scene, continuing to all four edges. Put her face, her hands and the towel between 8% and 62% of the image height (measured from the top). Fill the bottom 30% with a calm, simpler continuation of the scene (her thighs and the sarong, the beach towel, the sand) with nothing important in it; never an empty band, border or frame.
 
@@ -44,15 +53,31 @@ def multipart(fields, files):
     return bytes(out), f"multipart/form-data; boundary={b}"
 
 
+def standard_prompt():
+    """gacha の文面から、画風の段だけを縦スチルの標準（STYLE・BG_OUTDOOR）に替える。場面・構図・安全の段は同じ文"""
+    spec = importlib.util.spec_from_file_location("stills_portrait", ROOT / "asset_sources/stills-portrait-20261128/generate.py")
+    std = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(std)
+    fmt, ref, scene, _gacha_style, safety, last = PROMPT.split("\n\n")
+    ref = ref.replace("redraw the whole picture anew, more polished and more charming.", "redraw the whole picture anew.")
+    ref += (" IMAGES 4 and 5 are other official sprites given ONLY as the style target (line weight, cel shading, color handling). "
+            "Do not put these two characters in the picture.")
+    safety = safety.replace("like the ones in mainstream mobile games", "like the ones in mainstream games")
+    return "\n\n".join([fmt, ref, scene, std.BG_OUTDOOR, std.STYLE, safety, last])
+
+
 def main():
-    for r in REFS:
+    if MODE not in ("gacha", "standard"):
+        raise SystemExit("画風は gacha か standard")
+    prompt, refs = (PROMPT, REFS) if MODE == "gacha" else (standard_prompt(), REFS + STYLE_TARGETS)
+    for r in refs:
         if r.stat().st_size < 1000:
             raise SystemExit(f"LFS未取得: {r}")
     OUT.mkdir(parents=True, exist_ok=True)
-    stem = OUT / f"cg_ch4_beach_lover_hiyori-gacha-{TAG}"
+    stem = OUT / f"cg_ch4_beach_lover_hiyori-{MODE}-{TAG}"
     stem.with_suffix(".prompt.txt").write_text(
-        PROMPT + "\n\nREFS:\n" + "\n".join(str(r.relative_to(ROOT)) for r in REFS) + f"\nMODEL: {MODEL}\n", encoding="utf-8")
-    body, ctype = multipart({"model": MODEL, "prompt": PROMPT, "size": "1024x1536", "quality": "high", "n": "1"}, REFS)
+        prompt + "\n\nREFS:\n" + "\n".join(str(r.relative_to(ROOT)) for r in refs) + f"\nMODEL: {MODEL}\n", encoding="utf-8")
+    body, ctype = multipart({"model": MODEL, "prompt": prompt, "size": "1024x1536", "quality": "high", "n": "1"}, refs)
     for attempt in range(3):
         req = urllib.request.Request("https://api.openai.com/v1/images/edits", data=body, method="POST")
         req.add_header("Content-Type", ctype)

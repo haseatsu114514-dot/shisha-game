@@ -19,18 +19,17 @@ Issue #4481 / Draft PR #4625。恋人8人の「二人の時間」（`data/dialog
 - はじめの顔は出さない（手・腕・肩だけ）。
 - 縦の画面で出すため、id を `remake/js/looks/vertical/stills.js` の `PORTRAIT_STILLS` に載せている（`portrait_only` の絵は、ここに無いと出ない）。
 
-## 試作: OpenAI APIで作り直し、ソシャゲ・美少女ゲーム寄りにした版（2026-12-03・ひより1枚・未採用）
+## 試作: OpenAI APIで作り直した2案（2026-12-03・ひより・未採用）
 
-オーナー「グロックで作った履歴があるサービスシーンスチルを試しにオープンAIのAPIで再生成してみて　少しソシャゲや美少女ゲーム感を増して　ためしに一枚頼む」。
-ひより（`cg_ch4_beach_lover_hiyori`）で1枚試した。**ゲームには組み込んでいない**（`remake/img/cgs/portrait/` は Grok 版のまま）。
+ひより（`cg_ch4_beach_lover_hiyori`）を OpenAI 画像API（`images/edits`・1024×1536・quality high）で作り直した。**ゲームには組み込んでいない**（`remake/img/cgs/portrait/` は Grok 版のまま）。置き場所は `trial-openai-20261203/`。
 
-| 場所 | 中身 |
-|---|---|
-| `trial-openai-gacha-20261203/cg_ch4_beach_lover_hiyori-gacha-01.png` | 生成したまま（1024×1536・2:3。`images/edits`・quality high） |
-| `trial-openai-gacha-20261203/compare_hiyori_grok_vs_openai.jpg` | 左が今の Grok 版、右が今回の版 |
-| `trial-openai-gacha-20261203/*.prompt.txt`・`generate.py` | 渡した文面・参照画像・モデル名と、生成に使ったスクリプト |
+| 案 | オーナーの依頼 | 画風の指示 |
+|---|---|---|
+| `cg_ch4_beach_lover_hiyori-gacha-01.png` | 「グロックで作った履歴があるサービスシーンスチルを試しにオープンAIのAPIで再生成してみて　少しソシャゲや美少女ゲーム感を増して　ためしに一枚頼む」 | 高レアのカード絵・恋愛ゲームのイベントCG のつや。髪のハイライトの帯、瞳の重ねたハイライト、頬の赤み、夕日のリムライト、肌の水滴 |
+| `cg_ch4_beach_lover_hiyori-standard-01.png` | 「次はソシャゲとか美少女ゲームは忘れて同じシーン作ってみて」 | 縦スチルの標準（`asset_sources/stills-portrait-20261128/generate.py` の STYLE と BG_OUTDOOR をそのまま読み込む）。立ち絵と同じ手の線、つやのないセル塗り、リムライトやきらめきなし。画風の目標に `chr_minto_normal`・`chr_ageha_normal` を足す |
 
-- 参照画像は3枚: 今の Grok 版（場面・ポーズ・場所・夕日の中身だけ）、ひよりの水着の立ち絵 `chr_hiyori_swim_smile`（本人と水着）、照れの立ち絵 `chr_hiyori_love_blush`（照れ顔）。
-- 画風の指示は `asset_sources/stills-portrait-20261128/generate.py` の STYLE（つや・リムライト・瞳のきらめきを禁止して AI 臭さを減らす決まり）を使わず、今回だけ逆方向にした: 高レアのカード絵・恋愛ゲームのイベントCG のつや、髪のハイライトの帯、瞳の重ねたハイライト、頬の赤み、夕日のリムライト、肌の水滴。顔の作り・年齢（25歳）・体格・水着は立ち絵どおり。
-- 構図・会話帯（下30%）・場所（カイトビーチ、木の浜小屋、ヤシ、遠くの細い塔）・二枚目のタオルを絵に入れない点は Grok 版と同じ。表情は台本の「……見ないでください。髪、ぼさぼさなので」に合わせ、照れて口を少し開けた顔にした。
-- 採用する場合は、WebP（品質84）にして `remake/img/cgs/portrait/cg_ch4_beach_lover_hiyori.webp` を差し替える。ほかの7枚も同じ方向に揃えるかは、オーナーの判断待ち。
+- 比較: `compare_hiyori_grok_gacha_standard.jpg`（左から Grok 版・ソシャゲ寄り・標準）。
+- 2案とも、場面・構図・安全の文と、参照画像のうち次の3枚は同じ: 今の Grok 版（場面・ポーズ・場所・夕日の中身だけ）、ひよりの水着の立ち絵 `chr_hiyori_swim_smile`（本人と水着）、照れの立ち絵 `chr_hiyori_love_blush`。変えたのは画風の段だけ（`generate.py` の `standard_prompt()`）。渡した文面は各 `*.prompt.txt`。
+- 構図・会話帯（下30%）・場所（カイトビーチ、木の浜小屋、ヤシ、遠くの細い塔）・二枚目のタオルを絵に入れない点は Grok 版と同じ。立ち絵を参照にしたので、髪色が立ち絵どおりの赤みのあるピンクブラウンになった（Grok 版は茶色寄り）。
+- 生成: `python3 generate.py gacha|standard <タグ>`（キーは環境変数 `OPENAI_API_KEY`）。
+- 採用する場合は、選んだ案を WebP（品質84）にして `remake/img/cgs/portrait/cg_ch4_beach_lover_hiyori.webp` を差し替える。ほかの7枚も揃えるかは、オーナーの判断待ち。
