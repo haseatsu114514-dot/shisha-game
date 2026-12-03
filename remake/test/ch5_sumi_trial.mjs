@@ -162,7 +162,7 @@ assert.equal(sumiTrialResult({ ...cup({ heat: 85, steam: 90, pull: 88 }), holes:
   }
   const sumiWords = SUMI_TRIAL_RESULTS.map(result => byId[sumiTrialScene(result)].lines.filter(line => line.speaker === "sumi").map(line => line.text).join("/"));
   assert.equal(new Set(sumiWords).size, sumiWords.length, "工程ごとに違う返答");
-  assert.match(byId[SUMI_TRIAL_INTRO].lines.map(line => line.text).join(""), /12グラム/);
+  assert.match(byId[SUMI_TRIAL_INTRO].lines.map(line => line.text).join(""), /十二グラム/);
 }
 
 // 5. 画面と制作の接続（ch5-daily.js）: 試作の会話の続きを先に、作業台はその後、いつもの tonari の場面より前

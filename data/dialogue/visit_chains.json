@@ -834,7 +834,7 @@
           {
             "speaker": "customer",
             "face": "",
-            "text": "五分も？　炭が冷めちまうだろう"
+            "text": "五分も？ 炭が冷めちまうだろう"
           },
           {
             "speaker": "hajime",
@@ -2072,7 +2072,7 @@
         {
           "speaker": "steve",
           "face": "normal",
-          "text": "ハジメ、タイマーは？　俺のは正確だぞ"
+          "text": "ハジメ、タイマーは？ 俺のは正確だぞ"
         },
         {
           "type": "choice",
@@ -2818,7 +2818,7 @@
           {
             "speaker": "da_silva",
             "face": "excited",
-            "text": "それは、知ってる！　アリガトウ！"
+            "text": "それは、知ってる！ アリガトウ！"
           },
           {
             "speaker": "hajime",
@@ -2907,7 +2907,7 @@
         {
           "speaker": "da_silva",
           "face": "excited",
-          "text": "見たか、ハジメ！　じいさん、あれ、毎日連れて歩いてる"
+          "text": "見たか、ハジメ！ じいさん、あれ、毎日連れて歩いてる"
         },
         {
           "speaker": "hajime",
@@ -3060,7 +3060,7 @@
         {
           "speaker": "da_silva",
           "face": "excited",
-          "text": "ハジメ！　屋敷のみんなに、全部配った。庭番のじいさんも、厨房のおばちゃんも"
+          "text": "ハジメ！ 屋敷のみんなに、全部配った。庭番のじいさんも、厨房のおばちゃんも"
         },
         {
           "speaker": "hajime",
@@ -3185,7 +3185,7 @@
           {
             "speaker": "da_silva",
             "face": "excited",
-            "text": "アリガトウ！　……言うのは、慣れてる"
+            "text": "アリガトウ！ ……言うのは、慣れてる"
           },
           {
             "speaker": "da_silva",
@@ -4106,7 +4106,7 @@
         {
           "speaker": "ageha",
           "face": "normal",
-          "text": "でしょ？　でも好みって、飲んでから分かるじゃん"
+          "text": "でしょ？ でも好みって、飲んでから分かるじゃん"
         },
         {
           "speaker": "hajime",
@@ -4221,7 +4221,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "四角？　ここからだと隅がよく見えません"
+          "text": "四角？ ここからだと隅がよく見えません"
         },
         {
           "speaker": "ayatori",
@@ -4261,7 +4261,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "茶の葉を見せます？　俺なら、まず香りかな"
+          "text": "茶の葉を見せます？ 俺なら、まず香りかな"
         },
         {
           "speaker": "volk",
@@ -4997,7 +4997,7 @@
         {
           "speaker": "noor",
           "face": "smile",
-          "text": "うん。歩く方がいい？　それなら、短い方から教えるよ"
+          "text": "うん。歩く方がいい？ それなら、短い方から教えるよ"
         }
       ]
     },

@@ -13,7 +13,7 @@
         {
           "speaker": "hajime",
           "face": "surprise",
-          "text": "スミさん？　はい、はじめです"
+          "text": "スミさん？ はい、はじめです"
         },
         {
           "speaker": "sumi",
@@ -63,7 +63,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "缶のふたを開ける音がして、小さな部品を探る音がしばらく続いた。"
+          "text": "缶の蓋を開ける音がして、小さな部品を探る音がしばらく続いた。"
         },
         {
           "speaker": "sumi",
@@ -234,7 +234,7 @@
         {
           "speaker": "samechan",
           "face": "normal",
-          "text": "起きておったか？　起こしたなら、すまぬ"
+          "text": "起きておったか？ 起こしたなら、すまぬ"
         },
         {
           "speaker": "hajime",
@@ -260,7 +260,7 @@
         {
           "speaker": "samechan",
           "face": "surprise",
-          "text": "…コロちゃん！　言わぬ約束じゃろう"
+          "text": "…コロちゃん！ 言わぬ約束じゃろう"
         },
         {
           "speaker": "hajime",
@@ -346,7 +346,7 @@
         {
           "speaker": "rio",
           "face": "normal",
-          "text": "東京で、うちの袋、見かけた？　日本語の書いてない袋"
+          "text": "東京で、うちの袋、見かけた？ 日本語の書いてない袋"
         },
         {
           "speaker": "hajime",
@@ -720,7 +720,7 @@
         {
           "speaker": "minto",
           "face": "smile",
-          "text": "はじめくーん！　今、ちょっとだけいい？　休憩中なの"
+          "text": "はじめくーん！ 今、ちょっとだけいい？ 休憩中なの"
         },
         {
           "speaker": "hajime",
@@ -745,7 +745,7 @@
         {
           "speaker": "minto",
           "face": "surprise",
-          "text": "窓が鳴るの！？　何それ、かわいい"
+          "text": "窓が鳴るの！？ 何それ、かわいい"
         },
         {
           "speaker": "hajime",
@@ -770,7 +770,7 @@
         {
           "speaker": "minto",
           "face": "smile",
-          "text": "やった♡　……あ、お客さん来た。じゃあね、ちゃんと休むんだよ"
+          "text": "やった♡ ……あ、お客さん来た。じゃあね、ちゃんと休むんだよ"
         },
         {
           "speaker": "",
@@ -867,7 +867,7 @@
         {
           "speaker": "samechan",
           "face": "excited",
-          "text": "お主！　東京には、大きな水族館があるそうじゃな！"
+          "text": "お主！ 東京には、大きな水族館があるそうじゃな！"
         },
         {
           "speaker": "hajime",
@@ -877,7 +877,7 @@
         {
           "speaker": "samechan",
           "face": "serious",
-          "text": "行かぬのか！？　……いや、修行中じゃったな。すまぬ"
+          "text": "行かぬのか！？ ……いや、修行中じゃったな。すまぬ"
         },
         {
           "speaker": "samechan",
@@ -898,7 +898,7 @@
         {
           "speaker": "samechan",
           "face": "surprise",
-          "text": "…違う！　わしは見た目も中身も怖いのじゃ！"
+          "text": "…違う！ わしは見た目も中身も怖いのじゃ！"
         },
         {
           "speaker": "hajime",
@@ -954,7 +954,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "それ、いつもの椅子？　床に傷が二本あって"
+          "text": "それ、いつもの椅子？ 床に傷が二本あって"
         },
         {
           "speaker": "tsumugi",
@@ -1105,7 +1105,7 @@
         {
           "speaker": "ageha",
           "face": "normal",
-          "text": "星ごと引いたら開いた！　これなら中から見えてるし"
+          "text": "星ごと引いたら開いた！ これなら中から見えてるし"
         },
         {
           "speaker": "hajime",
@@ -1382,7 +1382,7 @@
         {
           "speaker": "rio",
           "face": "normal",
-          "text": "一つ聞いていい？　新しい葉を開けるとき、袋のどこを見る？"
+          "text": "一つ聞いていい？ 新しい葉を開けるとき、袋のどこを見る？"
         },
         {
           "speaker": "hajime",
@@ -1477,7 +1477,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "通話が切れてから、ペットボトルのふたを握ったままだったのに気がついた。"
+          "text": "通話が切れてから、ペットボトルの蓋を握ったままだったのに気がついた。"
         }
       ]
     },
@@ -1676,7 +1676,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "薄いプラスチックのふたを開ける音がした。"
+          "text": "薄いプラスチックの蓋を開ける音がした。"
         },
         {
           "speaker": "kuraudo",
@@ -1711,7 +1711,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "電話口で、ケースのふたがかちりと閉じた。"
+          "text": "電話口で、ケースの蓋がかちりと閉じた。"
         },
         {
           "speaker": "kuraudo",
