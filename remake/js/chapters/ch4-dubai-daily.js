@@ -188,6 +188,12 @@ const camelSpot = () => camelDailySpot(state, { region: DUBAI, kind: "ch4_dubai"
 /** 今の時間（昼の暑さ）に合わせた行き先（ch4-dubai-local.js）。 */
 const spotNow = entry => {
   const current = dubaiSpotAt(entry, state.slot);
+  const visit = MANDATORY_VISITS[current?.place];
+  if (visit && !read(visit.scene)) {
+    const day = dubaiDay();
+    const label = day > visit.day ? "期限を過ぎた" : day === visit.day ? "今日が期限" : `DAY ${visit.day}まで`;
+    return { ...current, mapObjective: { label, order: visit.day } };
+  }
   if (current?.place === "inn") {
     const visitHint = innDayCallHint()?.short;
     return visitHint ? { ...current, visitHint } : current;
@@ -212,14 +218,7 @@ export function chapterFourDubaiSpots() {
     if (entry.place === "naru") return nextTalk("naru", { once: true }) !== null;
     if (entry.place === "mosque") return canReflect(state);
     return true;
-  }).map(entry => {
-    const spot = spotNow(entry);
-    const visit = MANDATORY_VISITS[entry.place];
-    if (!visit || read(visit.scene)) return spot;
-    const day = dubaiDay();
-    const label = day > visit.day ? "期限を過ぎた" : day === visit.day ? "今日が期限" : `DAY ${visit.day}まで`;
-    return { ...spot, mapObjective: { label, order: visit.day } };
-  });
+  }).map(spotNow);
   const camel = camelSpot();
   if (camel) spots.splice(spots.findIndex(entry => entry.place === "inn"), 0, camel);
   spots.push(...desertDailySpots(state, dubaiDay())); // 砂漠ツアーのデスク／ヌールと砂丘へ（任意・ch4-desert.js）
@@ -257,11 +256,11 @@ async function keepDailyHud(task) {
  * 本筋ではない短い会話。読み終えたら true。id の代わりに台本そのもの（前に一行足したもの）も渡せる。
  * growthScene はスポット固有の場面として初めて読み終えた時に経験値（X5s）の候補にする（vn/engine.js）。
  */
-async function readPlain(id, bg, owner, { growthScene = false } = {}) {
+async function readPlain(id, bg, owner, { growthScene = false, brief = false } = {}) {
   const dialogue = typeof id === "string" ? DB.dialogues[id] : id;
   if (!dialogue?.lines?.length) return false;
   const url = bgUrl(bg);
-  await setBg(url);
+  await setBg(url, { brief });
   if (state !== owner) return false;
   const result = await play(dialogue, { bg: url, ...(growthScene ? { growthScene: true } : {}) });
   return state === owner && !!result && !result.cancelled;
@@ -538,22 +537,17 @@ async function performDubaiSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
   // 夜がにぎわう店（ch4-dubai-local.js）: 先に店の夜を読む。初めての夜は短い場面、二度目からは最初の一行だけ。
   const night = nightVisit(state, entry.place);
   if (night && !await readNight(night, entry, owner)) return unused;
-  let compactReel = false;
   let done = false, longlong = null, innTrial = false, festaBond = null, withCompanion = false, after = null, souqChain = null;
   if (entry.place === "inn") {
-    const rests = innRestCount();
     const visit = await visitInn(io, owner, staminaGuard);
     done = visit.done; innTrial = visit.trial; withCompanion = !!visit.companion;
-    compactReel = done && state === owner && rests > 0 && innRestCount() > rests;
   }
   else if (entry.place === "creek") {
     // 昼・夜それぞれの場面を順番に読む（SPV03）
     const turn = quietTurn(CREEK_TURN, CREEK_SCENES[state.slot ? "night" : "day"], state.slot ? "night" : "");
-    done = await readPlain(turn?.id || (state.slot ? "ch4_creek_walk_night" : "ch4_creek_walk_day"), "bg_dubai_street_night", owner);
-    if (done && turn) {
-      compactReel = turn.count > 0;
-      state.flags[turn.key] = turn.count + 1;
-    }
+    done = await readPlain(turn?.id || (state.slot ? "ch4_creek_walk_night" : "ch4_creek_walk_day"),
+      "bg_dubai_street_night", owner, { brief: turn?.count > 0 });
+    if (done && turn) state.flags[turn.key] = turn.count + 1;
   }
   else if (entry.place === "longlong") {
     // ♥5の締めくくりが来ていれば、段階や小会話より先に一度だけ読む（客の一台ではないので代金は取らない）。
@@ -619,7 +613,7 @@ async function performDubaiSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
   // 心得の盤の授業（SPEC 2.6・SBD50）: 会いに行った店で、灯した授業があれば相談して話を聞く（FESTA＝太陽）。
   // 路地裏のカフェの日常の会話で話すのは店員で、シェイクの授業は大会で名を明かすまで伏せる。シェイクへの相談は第5章の屋敷（ch5-dubai.js）。
   if (entry.teacher && state === owner) await keepDailyHud(() => consultLessons(entry.teacher));
-  return { used: true, exerted: innTrial || (entry.stamina || 0) < 0, compactReel };
+  return { used: true, exerted: innTrial || (entry.stamina || 0) < 0 };
 }
 
 /**
@@ -706,7 +700,7 @@ async function readInnRest(bg, owner) {
     return true;
   }
   const turn = quietTurn("ch4_dubai_inn", INN_REST_SCENES);
-  if (!turn || !await readPlain(turn.id, bg, owner)) return false;
+  if (!turn || !await readPlain(turn.id, bg, owner, { brief: turn.count > 0 })) return false;
   owner.flags[turn.key] = turn.count + 1;
   return true;
 }

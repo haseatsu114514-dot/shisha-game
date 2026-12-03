@@ -278,6 +278,7 @@ await suite("ch4-dubai-daily", async check => {
       value.day = value.flags._ch4.startDay + 5;
       value.flags._ch4.day = 6;
       value.flags._vertical_map_tutorial_done = true;
+      value.flags._spot_turn_dubai_creek_night = 1;
     });
     await page.reload();
     await page.locator(dt("vt-title-continue")).tap();
@@ -298,6 +299,14 @@ await suite("ch4-dubai-daily", async check => {
     await page.locator(dt("vt-chip-next")).tap();
     assert.match(await page.locator(dt("vt-map-name")).innerText(), /FESTA.*今日が期限/s);
     assert.equal(await cafe.locator(".evt-badge.story").innerText(), "!");
+    await page.evaluate(() => {
+      window.visitCurtains = [];
+      new MutationObserver(records => {
+        for (const record of records) for (const node of record.addedNodes) {
+          if (node.matches?.(".scene-curtain[data-transition]")) window.visitCurtains.push(node.dataset.transition);
+        }
+      }).observe(document.getElementById("fx"), { childList: true });
+    });
     await visit("ch4_dubai_festa");
     await dubaiMap(page, { day: 54, slot: 1 });
     assert.doesNotMatch(await festa.getAttribute("aria-label"), /今夜の予定|今日が期限/);
@@ -305,8 +314,14 @@ await suite("ch4-dubai-daily", async check => {
     assert.equal(await cafe.locator(".evt-badge.story").innerText(), "!");
     const meetingCount = async () => (await backlog(page)).filter(line => line.startsWith("FESTAのブースに入ると")).length;
     assert.equal(await meetingCount(), 1);
+    assert((await page.evaluate(() => window.visitCurtains)).includes("move-zoom"), "初回のFESTAは地図の寄りを使う");
+    await page.evaluate(() => { window.visitCurtains.length = 0; });
     await visit("ch4_dubai_creek");
     await dubaiMap(page, { day: 55, slot: 0 });
+    const creekCurtains = await page.evaluate(() => window.visitCurtains);
+    assert(!creekCurtains.includes("move-zoom") && creekCurtains.some(kind => ["smoke", "fade"].includes(kind)),
+      `クリーク沿いの再訪は短い幕を使う: ${creekCurtains}`);
+    assert.equal((await get(page)).flags._spot_turn_dubai_creek_night, 2);
     assert.equal(await meetingCount(), 1, "昼の出会いを夜に二重再生しない");
     assert.equal((await get(page)).flags._ch4.read.ch4_festa, true);
   }, { pageEntry: new URL("?look=vertical", baseURL).href, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });

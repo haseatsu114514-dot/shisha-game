@@ -758,7 +758,7 @@ function lampOff() {
  * 筐体を host に置き、溜まった結果を順に見せる。戻り値=見せ終わったら解決する Promise
  * （マップでは待たずに操作できる。夜の行動のあとは calendar が待ってから一日を終える）
  */
-export function mountReel(host, { delay = 500, compact = false } = {}) {
+export function mountReel(host, { delay = 500 } = {}) {
   if (!state?.reel?.installed) return Promise.resolve();
   const owner = state;
   // 演出中は、停止処理が参照している同じリールを新しいマップへ移す。
@@ -810,7 +810,7 @@ export function mountReel(host, { delay = 500, compact = false } = {}) {
       for (const [i, r] of items.entries()) {
         if (state !== owner || queue[0] !== r) return;
         // 積み残しが複数なら最後の1件だけフル演出。リプレイ連鎖は何が起きたか分かるようにフルで見せる
-        const fast = compact || i < items.length - 1 && !(r.role === "replay" || r.afterReplay);
+        const fast = i < items.length - 1 && !(r.role === "replay" || r.afterReplay);
         await presentSpin(r, fast);
         if (state !== owner || queue[0] !== r || r.applied === false) return;
         queue.shift();
@@ -828,25 +828,20 @@ let current = Promise.resolve();
 export const reelsIdle = () => current;
 
 /** 行動のあと: その場でスロットを見せてから次の場面へ進む */
-export async function presentNow({ label = "今夜のスロット", hideLabelInPortrait = false, compact = false } = {}) {
+export async function presentNow({ label = "今夜のスロット", hideLabelInPortrait = false } = {}) {
   const owner = state;
   await current; // 昼の分の演出が途中なら、終わってから今夜の分を回す
   if (state !== owner) return;
   if (!state?.reel?.installed || !state.reel.pending?.length) return;
-  // 再訪の普通のハズレだけを短くする。当たり・連鎖・予告・設定告知は見せ切る。
-  const reel = state.reel;
-  const brief = compact && reel.introDone && !reel.settingNotice && reel.pending.length === 1
-    && reel.pending.every(r => r.role === "miss" && !r.overlap && !r.cued && !r.nextCue && !r.afterReplay
-      && !r.gakkun && !(r.ceilingRemain > 0 && r.ceilingRemain <= 5));
   const caption = el("div.rn-label", { text: label });
   caption.toggleAttribute("data-hide-in-portrait", hideLabelInPortrait);
   const host = el("div.reel-night", [caption]);
   layers.fx.append(host);
   requestAnimationFrame(() => host.classList.add("show"));
   // フェードインした時点で今夜の回転を始めておく。前回の停止出目を見せて待たない。
-  await mountReel(host, { delay: 0, compact: brief });
+  await mountReel(host, { delay: 0 });
   if (config?.fastDaily) { host.remove(); return; }
-  await sleep(brief ? 260 : 900);
+  await sleep(900);
   host.classList.remove("show");
   await sleep(300);
   host.remove();
