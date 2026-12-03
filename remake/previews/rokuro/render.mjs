@@ -8,7 +8,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 
 // 絵（2026-12-02 オーナー「API使っていいからちゃんとろくろとか手とか見た目を整えて」。原画と指示文は asset_sources/ui/rokuro-scene-20261202/）。
 // 読み込めるまでは、下の手描き（図形）で描く。
-const ART = Object.fromEntries(['wheel', 'clay', 'hand_side', 'hand_thumb'].map(name => {
+export const ART = Object.fromEntries(['wheel', 'clay', 'hand_side', 'hand_thumb'].map(name => {
   const im = new Image();
   im.decoding = 'async';
   im.src = new URL(`../../img/ui/rokuro/${name}.webp`, import.meta.url).href;
@@ -82,7 +82,7 @@ export function easeParams(cur, target, dt) {
 }
 
 /** 高さ y（0〜h）での外側の半径 */
-function radiusAt(p, y) {
+export function radiusAt(p, y) {
   const f = clamp01(y / Math.max(p.h, 1e-3));
   const lin = (1 - f) * p.Rb + f * p.Rt + (p.Rm - (p.Rb + p.Rt) / 2) * Math.sin(Math.PI * f);
   const dome = p.Rb * Math.pow(Math.max(0, 1 - Math.pow(f, 2.2)), 0.55) + p.Rt * f * f * 0.3;
@@ -255,7 +255,7 @@ function drawClay(ctx, v, s, p, fx) {
 }
 
 /** 土に添える手。(x, y) が指先の当たる所、w が手の長さ、h が手の高さ。flip で右手（左右反転） */
-function drawHand(ctx, x, y, w, h, flip, alpha = 1) {
+export function drawHand(ctx, x, y, w, h, flip, alpha = 1) {
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(x, y);

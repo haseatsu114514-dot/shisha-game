@@ -1,0 +1,475 @@
+// ろくろの盤・受け皿・土を WebGL で立体として描く（見た目だけ。判定は model.mjs）。
+// 2026-12-03 オーナー「リアルで本格的にろくろをやってるような体験ができるようなUIや見た目に仕上げたい」。
+// - 土は回転体: 形の数値（render.mjs の targetParams）から外側の壁・口の縁・内側の壁・底の断面を作り、ぐるりと回して網にする
+// - 光は左上の窓から。濡れた土の艶（光は止まったまま、土の模様と挽き目だけが回る）、挽き目の凹凸、内側の暗さ、盤に落ちる影
+// - 芯が出ていない土は、でこぼこのまま軸の周りを振れて回る。芯が出るほど、なめらかで真っすぐになる
+// - カメラは座った自分の目の高さから。工程ごとに寄ったり見下ろしたりする
+// 手・道具・案内（金の輪など）は pov.mjs が 2D の canvas に重ねる。WebGL が使えないときは createGL が null を返し、
+// app.mjs は render.mjs の 2D の描き方に戻る。
+import { radiusAt } from './render.mjs';
+
+const VS = `
+attribute vec3 aPos; attribute vec3 aNor; attribute vec3 aAux;
+uniform mat4 uVP;
+varying vec3 vPos; varying vec3 vNor; varying vec3 vAux;
+void main(){ vPos = aPos; vNor = aNor; vAux = aAux; gl_Position = uVP * vec4(aPos, 1.0); }`;
+
+// aAux: x = 土の回る向きの位置（0〜1）、y = 断面の上の位置、z = 種類（0 土の外・1 土の内と底・2 盤の上・3 盤の横・4 受け皿）
+const FS = `
+precision highp float;
+varying vec3 vPos; varying vec3 vNor; varying vec3 vAux;
+uniform vec3 uEye; uniform float uAngle; uniform float uRingAmp; uniform float uRingFreq; uniform float uWet;
+uniform float uTop; uniform float uFloor; uniform float uRb; uniform vec2 uShadow; uniform float uShadowR;
+uniform sampler2D uTex; uniform float uHasTex; uniform float uNight; uniform float uRough; uniform sampler2D uNoise;
+vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }
+vec3 aces(vec3 x){ return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
+// 模様の元（なめらかな乱れ。r・g・b は別々の模様）。先に作った絵を引くだけにして軽くする。絵は上下左右につながる
+vec4 nz(vec2 p){ return texture2D(uNoise, p); }
+void main(){
+  vec3 n = normalize(vNor), v = normalize(uEye - vPos);
+  if (dot(n, v) < 0.0) n = -n;
+  float kind = vAux.z, y = vPos.y;
+  vec3 albedo; float wet = 0.0, ao = 1.0, gloss = 1.0;
+  if (kind < 1.5) {
+    // 土: u = 回る向きの位置（土と一緒に回る。0〜1 で一周）、Y = 断面の上の位置。挽き目は高さに沿った細かい凹凸で、少しだけ螺旋にゆらぐ
+    float u = vAux.x, Y = vAux.y, th = u * 6.2831853;
+    vec3 up = vec3(0.0, 1.0, 0.0) - n * n.y;
+    up = length(up) > 1e-3 ? normalize(up) : vec3(0.0);
+    float ph = Y * uRingFreq * 6.2831853 + 0.5 * sin(th + Y * 3.0) + 2.2 * nz(vec2(u, Y * 0.45)).r;
+    float amp = uRingAmp * (0.6 + 0.8 * nz(vec2(u * 2.0, Y * 0.9) + 0.37).g);
+    n = normalize(n - up * sin(ph) * amp);
+    // 芯が出ていない土の、ざらついたでこぼこ（芯が出るほど消える）。回っているので、横に流れた筋に見える
+    if (uRough > 0.001) {
+      vec3 side = cross(up, n);
+      vec2 q = vec2(u, Y * 2.4);
+      float b0 = nz(q).b, bu = nz(q + vec2(0.0, 0.014)).b, bs = nz(q + vec2(0.014, 0.0)).b;
+      n = normalize(n + (up * (bu - b0) * 1.6 + side * (bs - b0) * 0.5) * uRough * 9.0);
+    }
+    float tex = uHasTex > 0.5 ? dot(texture2D(uTex, vec2(u * 3.0, Y * 0.55)).rgb, vec3(0.3333)) : 0.45;
+    float mott = nz(vec2(u * 3.0, Y * 0.8) + 0.61).b;
+    albedo = lin(vec3(0.5, 0.31, 0.22)) * (0.82 + 0.9 * (tex - 0.45) + 0.45 * (mott - 0.5));
+    // 泥水（どべ）の膜: 艶がまだらに強い所
+    float slip = nz(vec2(u * 2.0, Y * 0.5) + 0.23).r;
+    wet = uWet * (0.65 + 0.7 * slip);
+    albedo *= mix(1.0, 0.86, smoothstep(0.45, 0.8, slip) * uWet);
+    if (kind > 0.5) {
+      float d = clamp((uTop - y) / max(uTop - uFloor, 0.05), 0.0, 1.0);
+      ao = mix(0.95, 0.22, pow(d, 0.8));
+      wet *= 1.2;
+    } else {
+      ao = mix(0.5, 1.0, smoothstep(0.0, 0.22, y));
+    }
+  } else if (kind < 2.5) {
+    // 盤（アルミの鋳物。土と一緒に回る）: 細い旋盤の筋と、回って伸びた泥水の跡。土の根元は泥水が溜まり、影になる
+    float r = length(vPos.xz), a = atan(vPos.z, vPos.x) + uAngle;
+    vec2 m = vec2(cos(a), sin(a)) * r;
+    albedo = lin(vec3(0.44, 0.44, 0.43)) * (0.92 + 0.05 * sin(r * 110.0) + 0.12 * (nz(m * 0.35).g - 0.5));
+    float smear = smoothstep(0.5, 0.78, nz(vec2(a / 6.2831853 * 3.0, r * 0.35) + 0.5).r);
+    float collar = exp(-max(r - uRb, 0.0) * 3.2);
+    float slip = clamp(smear * 0.75 + collar * 0.95, 0.0, 1.0);
+    albedo = mix(albedo, lin(vec3(0.42, 0.27, 0.2)), slip);
+    wet = 0.35 + 0.55 * slip;
+    gloss = 0.8;
+    float sh = smoothstep(uShadowR * 1.3, uShadowR * 0.55, length(vPos.xz - uShadow));
+    ao = (1.0 - 0.5 * sh) * (1.0 - 0.45 * exp(-max(r - uRb, 0.0) * 10.0)) * mix(0.75, 1.0, smoothstep(2.05, 1.85, r));
+  } else if (kind < 3.5) {
+    albedo = lin(vec3(0.3, 0.3, 0.29));
+    wet = 0.25; gloss = 0.6;
+    ao = 0.7;
+  } else {
+    // 受け皿（樹脂。動かない）: 飛んだ泥水の跡
+    vec2 m = vPos.xz;
+    albedo = lin(vec3(0.16, 0.16, 0.17));
+    float sp = (smoothstep(0.6, 0.78, nz(m * 0.33 + 0.4).r) + 0.5 * smoothstep(0.7, 0.9, nz(m * 0.9).g)) * smoothstep(2.92, 2.8, length(m));
+    albedo = mix(albedo, lin(vec3(0.42, 0.27, 0.2)), clamp(sp, 0.0, 1.0) * 0.85);
+    wet = 0.25 + 0.35 * clamp(sp, 0.0, 1.0); gloss = 0.7;
+    ao = mix(0.55, 1.0, smoothstep(-0.42, -0.05, y));
+  }
+  // 光: 左上の窓（暖かい）と、右からの弱い返し（冷たい）。夜は窓の光を弱め、手元の灯りの色に寄せる
+  vec3 L1 = normalize(vec3(-0.55, 0.92, 0.5)), L2 = normalize(vec3(0.95, 0.3, 0.05));
+  vec3 C1 = mix(vec3(1.0, 0.89, 0.76) * 1.9, vec3(1.0, 0.78, 0.55) * 1.6, uNight);
+  vec3 C2 = mix(vec3(0.45, 0.52, 0.7) * 0.55, vec3(0.3, 0.35, 0.55) * 0.4, uNight);
+  float d1 = max(dot(n, L1), 0.0), d2 = max(dot(n, L2), 0.0);
+  vec3 amb = mix(vec3(0.05, 0.04, 0.035), vec3(0.24, 0.2, 0.17), n.y * 0.5 + 0.5) * mix(1.0, 0.7, uNight);
+  vec3 col = albedo * (C1 * d1 + C2 * d2 + amb) * ao;
+  vec3 h1 = normalize(L1 + v), h2 = normalize(L2 + v);
+  float spec = pow(max(dot(n, h1), 0.0), mix(14.0, 160.0, clamp(wet, 0.0, 1.0)) * gloss) * wet * 1.5
+    + pow(max(dot(n, h1), 0.0), 8.0) * wet * 0.12
+    + pow(max(dot(n, h2), 0.0), 50.0) * wet * 0.35;
+  col += C1 * spec * 0.55 * mix(1.0, ao, 0.6);
+  float F = 0.04 + 0.96 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
+  vec3 env = mix(vec3(0.06, 0.05, 0.04), vec3(0.55, 0.46, 0.36), clamp(reflect(-v, n).y * 0.5 + 0.5, 0.0, 1.0));
+  col += env * F * wet * 0.7 * ao;
+  gl_FragColor = vec4(pow(aces(col), vec3(1.0 / 2.2)), 1.0);
+}`;
+
+// ── 行列 ──
+function perspective(fovy, aspect, near, far) {
+  const f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
+  return [f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0];
+}
+function lookAt(e, t) {
+  let zx = e[0] - t[0], zy = e[1] - t[1], zz = e[2] - t[2];
+  let l = Math.hypot(zx, zy, zz); zx /= l; zy /= l; zz /= l;
+  let xx = zz, xy = 0, xz = -zx; // up = (0,1,0) × z
+  l = Math.hypot(xx, xy, xz); xx /= l; xy /= l; xz /= l;
+  const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+  return [xx, yx, zx, 0, xy, yy, zy, 0, xz, yz, zz, 0,
+    -(xx * e[0] + xy * e[1] + xz * e[2]), -(yx * e[0] + yy * e[1] + yz * e[2]), -(zx * e[0] + zy * e[1] + zz * e[2]), 1];
+}
+function mul(a, b) {
+  const o = new Array(16);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+    o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+  }
+  return o;
+}
+
+/**
+ * 工程ごとのカメラ（座った自分の目）。dist = 土からの距離、elev = 見下ろす角度（度）、ty = 見る高さ、fov = 縦の画角（度）。
+ * 芯出しは土の全体、穴あけは上から覗き込み、挽き上げ・形は壁の高さ、糸切りは低く根元を見る
+ */
+export const CAMERA = Object.freeze({
+  intro: { dist: 10.5, elev: 30, ty: 0.45, fov: 36 },
+  center: { dist: 9.0, elev: 32, ty: 0.5, fov: 36 },
+  open: { dist: 8.0, elev: 46, ty: 0.65, fov: 36 },
+  pull: { dist: 8.8, elev: 28, ty: 0.9, fov: 36 },
+  shape: { dist: 8.8, elev: 29, ty: 0.85, fov: 36 },
+  cut: { dist: 9.0, elev: 21, ty: 0.5, fov: 36 },
+  done: { dist: 9.4, elev: 24, ty: 0.75, fov: 36 },
+});
+
+// 土の網の大きさ（断面の行 × 周りの列）。行の数は穴の有る無しで変えない（無いときは内側の行を上の真ん中に畳む）
+const OUT_N = 46, RIM_N = 10, IN_N = 26, FLOOR_N = 6, ROWS = OUT_N + RIM_N + IN_N + FLOOR_N, SEG = 96;
+
+/** 断面（外の壁 → 口の縁 → 内の壁 → 底の真ん中）。r = 半径、y = 高さ、kind 0 外 / 1 内 */
+export function profile(p) {
+  const rows = [], h = Math.max(0.2, p.h);
+  for (let i = 0; i < OUT_N; i++) {
+    const y = h * (1 - Math.pow(1 - i / (OUT_N - 1), 1.6)); // 上ほど細かく（芯出しの山の頂や口の近く）
+    rows.push({ r: Math.max(0.005, radiusAt(p, y)), y, kind: 0 });
+  }
+  const rTop = rows[OUT_N - 1].r, hole = (p.rin || 0) > 0.02;
+  const rin = hole ? Math.max(0.02, Math.min(p.rin, rTop - 0.06)) : 0;
+  const lip = Math.max(0.005, (rTop - rin) / 2), c = (rTop + rin) / 2, bump = hole ? Math.min(lip, 0.07) : 0;
+  for (let i = 1; i <= RIM_N; i++) {
+    const a = Math.PI * i / RIM_N;
+    rows.push({ r: Math.max(0, c + lip * Math.cos(a)), y: h + bump * Math.sin(a), kind: hole && i > RIM_N / 2 ? 1 : 0 });
+  }
+  const yF = hole ? Math.max(0.12, Math.min(h - 0.05, h - (p.floor || 0))) : h, T = Math.max(0.07, rTop - rin);
+  let riF = 0;
+  for (let i = 1; i <= IN_N; i++) {
+    if (!hole) { rows.push({ r: 0, y: h, kind: 1 }); continue; }
+    const t = 1 - i / IN_N, y = yF + (h - yF) * t; // t: 上 1 → 底 0
+    let ri = radiusAt(p, y) - T * (1 + 0.35 * (1 - t));
+    if ((p.dome || 0) > 0.01) ri = Math.min(ri, rin * (0.62 + 0.38 * Math.sqrt(t)));
+    ri = Math.max(0.03, Math.min(ri, radiusAt(p, y) - 0.05));
+    const corner = 1 - Math.pow(1 - Math.min(1, t * 6), 2); // 底の角を丸める
+    riF = ri;
+    rows.push({ r: ri * (0.75 + 0.25 * corner), y, kind: 1 });
+  }
+  for (let i = 1; i <= FLOOR_N; i++) {
+    if (!hole) { rows.push({ r: 0, y: h, kind: 1 }); continue; }
+    rows.push({ r: riF * 0.75 * (1 - i / FLOOR_N), y: yF, kind: 1 });
+  }
+  return rows;
+}
+
+function compile(gl, type, src) {
+  const sh = gl.createShader(type);
+  gl.shaderSource(sh, src);
+  gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh) || 'shader');
+  return sh;
+}
+
+/** 回転体の網（静かな物: 盤・受け皿）。rows = [{r, y, kind}] */
+function lathe(rows, seg) {
+  const verts = [], idx = [];
+  for (let i = 0; i < rows.length; i++) {
+    const a = rows[Math.max(0, i - 1)], b = rows[Math.min(rows.length - 1, i + 1)];
+    let nr = b.y - a.y, ny = -(b.r - a.r);
+    const l = Math.hypot(nr, ny) || 1; nr /= l; ny /= l;
+    for (let j = 0; j <= seg; j++) {
+      const t = j / seg * Math.PI * 2, c = Math.cos(t), s = Math.sin(t);
+      verts.push(rows[i].r * c, rows[i].y, rows[i].r * s, nr * c, ny, nr * s, j / seg, rows[i].y, rows[i].kind);
+    }
+  }
+  for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < seg; j++) {
+    const a = i * (seg + 1) + j, b = a + seg + 1;
+    idx.push(a, b, a + 1, a + 1, b, b + 1);
+  }
+  return { verts: new Float32Array(verts), idx: new Uint16Array(idx) };
+}
+
+/** 盤（上の面・横）と受け皿 */
+function wheelRows() {
+  // 横（下から上）→ 縁 → 上の面（外から真ん中へ）。法線が外・上を向く順
+  const R = 2.05, rows = [{ r: R + 0.03, y: -0.2, kind: 3 }, { r: R + 0.03, y: -0.06, kind: 3 }, { r: R + 0.02, y: -0.02, kind: 2 }];
+  for (let i = 14; i >= 0; i--) rows.push({ r: R * i / 14, y: 0, kind: 2 });
+  return rows;
+}
+function panRows() {
+  // 受け皿: 外の側（下から）→ 縁 → 内の立ち上がり → 底（盤の下）。法線が外・上・内を向く順
+  return [
+    { r: 2.98, y: -1.4, kind: 4 }, { r: 2.98, y: -0.3, kind: 4 }, { r: 2.96, y: -0.02, kind: 4 }, { r: 2.9, y: 0.03, kind: 4 },
+    { r: 2.83, y: 0.02, kind: 4 }, { r: 2.78, y: -0.06, kind: 4 }, { r: 2.72, y: -0.25, kind: 4 }, { r: 2.62, y: -0.38, kind: 4 },
+    { r: 2.4, y: -0.42, kind: 4 }, { r: 2.1, y: -0.42, kind: 4 },
+  ];
+}
+
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/** 模様の元（上下左右につながる、なめらかな乱れ）。r・g・b に別々の模様。毎回同じ模様になるよう乱数の種を決める */
+export function noiseData(size = 256) {
+  let seed = 0x5eed1234;
+  const rand = () => { seed = (seed + 0x6d2b79f5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  const data = new Uint8Array(size * size * 4);
+  for (let ch = 0; ch < 3; ch++) {
+    const out = new Float32Array(size * size);
+    let amp = 0.5, total = 0;
+    for (let o = 0; o < 4; o++) {
+      const cells = 4 << o, grid = Float32Array.from({ length: cells * cells }, rand);
+      for (let y = 0; y < size; y++) {
+        const fy = y / size * cells, iy = Math.floor(fy), ty = fy - iy, sy = ty * ty * (3 - 2 * ty), y0 = iy % cells, y1 = (iy + 1) % cells;
+        for (let x = 0; x < size; x++) {
+          const fx = x / size * cells, ix = Math.floor(fx), tx = fx - ix, sx = tx * tx * (3 - 2 * tx), x0 = ix % cells, x1 = (ix + 1) % cells;
+          const a0 = lerp(grid[y0 * cells + x0], grid[y0 * cells + x1], sx), a1 = lerp(grid[y1 * cells + x0], grid[y1 * cells + x1], sx);
+          out[y * size + x] += amp * lerp(a0, a1, sy);
+        }
+      }
+      total += amp; amp *= 0.5;
+    }
+    for (let i = 0; i < size * size; i++) data[i * 4 + ch] = Math.round(out[i] / total * 255);
+  }
+  for (let i = 0; i < size * size; i++) data[i * 4 + 3] = 255;
+  return data;
+}
+
+const rendererOf = gl => {
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  return String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+};
+const isSoftware = renderer => /swiftshader|llvmpipe|software|softpipe/i.test(renderer);
+/** GPU の無い描き方（ソフトウェア）か。本番の canvas とは別の使い捨ての canvas で確かめる（縁を滑らかにするかは作る時にしか決められないため） */
+function probeSoftware() {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl');
+    if (!gl) return false;
+    const software = isSoftware(rendererOf(gl));
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return software;
+  } catch { return false; }
+}
+
+/**
+ * WebGL の描き手を作る。使えなければ null。texture = 土の肌の絵、full = GPU が無くても画素を減らさない（試験の撮影用）。
+ * 戻り値: { render(view, s, params, fx, dt) / project(x, y, z) → {x, y, scale} / quality（画素の細かさの倍率。重い端末で下げる）/ dispose() }
+ */
+export function createGL(canvas, { texture, full = false } = {}) {
+  let gl = null;
+  // GPU の無い描き方では、縁を滑らかにする処理（重い）を使わない
+  const antialias = full || !probeSoftware();
+  try { gl = canvas.getContext('webgl', { antialias, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: false }); } catch { gl = null; }
+  if (!gl) return null;
+  let prog;
+  try {
+    prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl, gl.VERTEX_SHADER, VS));
+    gl.attachShader(prog, compile(gl, gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) || 'link');
+  } catch (e) {
+    console.warn('rokuro: WebGL の準備に失敗。2D で描く', e);
+    return null;
+  }
+  const loc = name => gl.getUniformLocation(prog, name);
+  const U = Object.fromEntries(['uVP', 'uEye', 'uAngle', 'uRingAmp', 'uRingFreq', 'uWet', 'uTop', 'uFloor', 'uRb', 'uShadow', 'uShadowR', 'uTex', 'uHasTex', 'uNight', 'uRough', 'uNoise']
+    .map(n => [n, loc(n)]));
+  const A = { pos: gl.getAttribLocation(prog, 'aPos'), nor: gl.getAttribLocation(prog, 'aNor'), aux: gl.getAttribLocation(prog, 'aAux') };
+
+  const mesh = data => {
+    const vb = gl.createBuffer(), ib = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, data.verts, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, data.idx, gl.STATIC_DRAW);
+    return { vb, ib, count: data.idx.length };
+  };
+  const wheel = mesh(lathe(wheelRows(), 96)), pan = mesh(lathe(panRows(), 96));
+  // 土（毎コマ作り直す）
+  const clayVerts = new Float32Array(ROWS * (SEG + 1) * 9);
+  const clayIdx = (() => {
+    const idx = new Uint16Array((ROWS - 1) * SEG * 6);
+    let k = 0;
+    for (let i = 0; i < ROWS - 1; i++) for (let j = 0; j < SEG; j++) {
+      const a = i * (SEG + 1) + j, b = a + SEG + 1;
+      idx[k++] = a; idx[k++] = b; idx[k++] = a + 1; idx[k++] = a + 1; idx[k++] = b; idx[k++] = b + 1;
+    }
+    return idx;
+  })();
+  const clay = { vb: gl.createBuffer(), ib: gl.createBuffer(), count: clayIdx.length };
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, clay.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, clayIdx, gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, clay.vb); gl.bufferData(gl.ARRAY_BUFFER, clayVerts.byteLength, gl.DYNAMIC_DRAW);
+
+  // 模様の元（つなぎ目が出ないよう、縮小の段は作らない）
+  const noise = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, noise);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, noiseData(256));
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  // GPU の無い描き方（ソフトウェア）では、画素を減らして軽くする
+  const software = isSoftware(rendererOf(gl));
+  // 土の肌の絵（無くても描ける）
+  const tex = gl.createTexture();
+  let hasTex = false;
+  const upload = im => {
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+    const pow2 = (im.naturalWidth & (im.naturalWidth - 1)) === 0 && (im.naturalHeight & (im.naturalHeight - 1)) === 0;
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, pow2 ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, pow2 ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, pow2 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    if (pow2) gl.generateMipmap(gl.TEXTURE_2D);
+    hasTex = true;
+  };
+  if (texture) {
+    if (texture.complete && texture.naturalWidth) upload(texture);
+    else texture.addEventListener('load', () => upload(texture), { once: true });
+  }
+
+  const cam = { ...CAMERA.intro };
+  let vp = null, eye = [0, 0, 0], W = 1, H = 1;
+  const state = { wet: 0.75, rows: null, ox: 0, oz: 0, lift: 0 };
+
+  /** 土の網を作る（芯のぶれ・でこぼこ・崩れの傾き・持ち上げを含む） */
+  function buildClay(p, s, fx) {
+    const rows = profile(p);
+    state.rows = rows;
+    const wob = (s.step === 'center' && !s.done ? s.wobble : 0) + (fx.collapse > 0 ? Math.sin(Math.min(1, fx.collapse) * Math.PI) * 0.5 : 0);
+    const ox = wob * 0.17 * Math.cos(s.angle * 1.0), oz = wob * 0.17 * Math.sin(s.angle * 1.0);
+    const lean = fx.collapse > 0 ? Math.sin(Math.min(1, fx.collapse) * Math.PI) * 0.35 : 0;
+    const lift = (fx.lift || 0) * 0.12;
+    state.ox = ox; state.oz = oz; state.lift = lift;
+    const h = Math.max(0.2, p.h), P = new Float32Array(ROWS * (SEG + 1) * 3);
+    for (let i = 0; i < ROWS; i++) {
+      const row = rows[i], f = row.y / h;
+      for (let j = 0; j <= SEG; j++) {
+        const t = j / SEG * Math.PI * 2, m = t - s.angle; // m: 土の上の位置（土と一緒に回る）
+        let r = row.r;
+        if (wob > 0.001 && row.kind === 0) {
+          const lump = 0.6 * Math.sin(2 * m + 1.1 + row.y * 1.7) + 0.4 * Math.sin(3 * m - 0.7 + row.y * 3.1) + 0.25 * Math.sin(5 * m + row.y * 5.3);
+          r *= 1 + wob * 0.085 * lump;
+        }
+        const k = (i * (SEG + 1) + j) * 3;
+        P[k] = r * Math.cos(t) + ox * Math.min(1, f + 0.3) + lean * f * f;
+        P[k + 1] = row.y + lift;
+        P[k + 2] = r * Math.sin(t) + oz * Math.min(1, f + 0.3);
+      }
+    }
+    // 法線: 網の隣どうしの差から（でこぼこも陰になる）。潰れた所（点に畳んだ行）は断面から
+    for (let i = 0; i < ROWS; i++) {
+      const i0 = Math.max(0, i - 1), i1 = Math.min(ROWS - 1, i + 1);
+      const a = rows[i0], b = rows[i1];
+      let pr = b.y - a.y, py = -(b.r - a.r);
+      const pl = Math.hypot(pr, py) || 1; pr /= pl; py /= pl;
+      for (let j = 0; j <= SEG; j++) {
+        const jm = j === 0 ? SEG - 1 : j - 1, jp = j === SEG ? 1 : j + 1;
+        const at = (ii, jj) => (ii * (SEG + 1) + jj) * 3;
+        const ax = P[at(i1, j)] - P[at(i0, j)], ay = P[at(i1, j) + 1] - P[at(i0, j) + 1], az = P[at(i1, j) + 2] - P[at(i0, j) + 2];
+        const bx = P[at(i, jp)] - P[at(i, jm)], by = P[at(i, jp) + 1] - P[at(i, jm) + 1], bz = P[at(i, jp) + 2] - P[at(i, jm) + 2];
+        let nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+        const l = Math.hypot(nx, ny, nz);
+        const t = j / SEG * Math.PI * 2;
+        if (l < 1e-6) { nx = pr * Math.cos(t); ny = py; nz = pr * Math.sin(t); } else { nx /= l; ny /= l; nz /= l; }
+        const k = (i * (SEG + 1) + j) * 9, q = (i * (SEG + 1) + j) * 3;
+        clayVerts[k] = P[q]; clayVerts[k + 1] = P[q + 1]; clayVerts[k + 2] = P[q + 2];
+        clayVerts[k + 3] = nx; clayVerts[k + 4] = ny; clayVerts[k + 5] = nz;
+        clayVerts[k + 6] = j / SEG - s.angle / (Math.PI * 2); // 割った余りにしない（つなぎ目の三角形が一周ぶん飛ぶため）
+        clayVerts[k + 7] = rows[i].y;
+        clayVerts[k + 8] = rows[i].kind;
+      }
+    }
+  }
+
+  function bind(m) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.vb);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib);
+    gl.enableVertexAttribArray(A.pos); gl.vertexAttribPointer(A.pos, 3, gl.FLOAT, false, 36, 0);
+    gl.enableVertexAttribArray(A.nor); gl.vertexAttribPointer(A.nor, 3, gl.FLOAT, false, 36, 12);
+    gl.enableVertexAttribArray(A.aux); gl.vertexAttribPointer(A.aux, 3, gl.FLOAT, false, 36, 24);
+  }
+
+  function camFor(s, phase) {
+    if (phase === 'intro') return CAMERA.intro;
+    if (s.done) return CAMERA.done;
+    return CAMERA[s.step] || CAMERA.center;
+  }
+
+  const api = {
+    cam,
+    software,
+    /** 画素の細かさの倍率（1 = 標準）。描くのが遅い端末では、app.mjs が下げる */
+    quality: 1,
+    /** 使い終わった GPU の資源をすぐ返す（本編の iframe を閉じた時・2D の描き方に切り替えた時） */
+    dispose() {
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      canvas.width = canvas.height = 1;
+    },
+    /** GPU の都合で描けなくなった（context lost） */
+    lost: () => gl.isContextLost(),
+    /** 世界の点 → 板の上の位置（CSS px）。scale = その点での 1 単位の長さ（px） */
+    project(x, y, z) {
+      if (!vp) return { x: 0, y: 0, scale: 1, w: 1 };
+      const cx = vp[0] * x + vp[4] * y + vp[8] * z + vp[12], cy = vp[1] * x + vp[5] * y + vp[9] * z + vp[13], cw = vp[3] * x + vp[7] * y + vp[11] * z + vp[15];
+      return { x: (cx / cw * 0.5 + 0.5) * W, y: (1 - (cy / cw * 0.5 + 0.5)) * H, scale: H / 2 / Math.tan(cam.fov * Math.PI / 360) / cw, w: cw };
+    },
+    eye: () => eye,
+    clay: () => state,
+    /** 1コマ描く。view = { w, h, pr }（CSS px と画素の比）。dt で カメラを寄せる */
+    render(view, s, p, fx, { dt = 0.016, phase = 'play', night = false, ringAmp = 0, wet = 0.8, snap = false } = {}) {
+      W = view.w; H = view.h;
+      const want = camFor(s, phase), k = snap ? 1 : 1 - Math.exp(-dt * 2.2);
+      for (const key of Object.keys(want)) cam[key] = lerp(cam[key], want[key], k);
+      const el = cam.elev * Math.PI / 180;
+      eye = [0, cam.ty + Math.sin(el) * cam.dist, Math.cos(el) * cam.dist];
+      vp = mul(perspective(cam.fov * Math.PI / 180, W / H, 0.5, 40), lookAt(eye, [0, cam.ty, 0]));
+      // 画素の細かさ: GPU は 1.5 倍まで。GPU の無い描き方は粗くする。描くのが遅い端末では quality で下げる（full は試験の撮影用に細かいまま）
+      const pr = full ? Math.min(view.pr || 1, 2) : Math.min(view.pr || 1, software ? 0.55 : 1.5) * api.quality;
+      if (canvas.width !== Math.round(W * pr) || canvas.height !== Math.round(H * pr)) {
+        canvas.width = Math.round(W * pr); canvas.height = Math.round(H * pr);
+      }
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      gl.disable(gl.CULL_FACE);
+      gl.useProgram(prog);
+      buildClay(p, s, fx);
+      const h = Math.max(0.2, p.h), L = [-0.55, 0.92, 0.5];
+      gl.uniformMatrix4fv(U.uVP, false, new Float32Array(vp));
+      gl.uniform3fv(U.uEye, eye);
+      gl.uniform1f(U.uAngle, s.angle);
+      gl.uniform1f(U.uRingAmp, ringAmp);
+      gl.uniform1f(U.uRingFreq, 6.5);
+      gl.uniform1f(U.uWet, wet);
+      gl.uniform1f(U.uTop, h + state.lift);
+      gl.uniform1f(U.uFloor, Math.max(0.12, h - (p.floor || 0)) + state.lift);
+      gl.uniform1f(U.uRb, Math.max(0.3, p.Rb));
+      gl.uniform2f(U.uShadow, state.ox - L[0] / L[1] * h * 0.35, state.oz - L[2] / L[1] * h * 0.35);
+      gl.uniform1f(U.uShadowR, Math.max(0.4, (p.Rb + p.Rm) / 2));
+      gl.uniform1f(U.uNight, night ? 1 : 0);
+      gl.uniform1f(U.uRough, s.step === 'center' && !s.done ? Math.min(1, s.wobble) * 0.6 : 0);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.uniform1i(U.uTex, 0); gl.uniform1f(U.uHasTex, hasTex ? 1 : 0);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, noise);
+      gl.uniform1i(U.uNoise, 1);
+      bind(pan); gl.drawElements(gl.TRIANGLES, pan.count, gl.UNSIGNED_SHORT, 0);
+      bind(wheel); gl.drawElements(gl.TRIANGLES, wheel.count, gl.UNSIGNED_SHORT, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, clay.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, clayVerts);
+      bind(clay); gl.drawElements(gl.TRIANGLES, clay.count, gl.UNSIGNED_SHORT, 0);
+    },
+  };
+  return api;
+}
