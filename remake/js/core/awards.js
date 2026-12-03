@@ -14,6 +14,8 @@ import { AWARDS, AWARD_BY_ID, AWARD_CHARACTERS, AUTO_AWARDS } from "./awards-dat
 import { readGalleryProgress } from "./gallery-progress.js";
 import { MINTO_CHEKIS } from "./minto-cheki-data.js";
 import { tierRecord } from "./play-tiers.js";
+import { CINEMA_FILM_LIST } from "./cinema-discovery.js";
+import { BOARD_NODE_IDS } from "./growth-board-data.js";
 
 export const AWARDS_KEY = "suien_remake_awards_v1";
 export const AWARDS_VERSION = 1;
@@ -26,6 +28,8 @@ export const HEART3_POINTS = 33;
 export const HEART5_POINTS = 66;
 /** 店番の記録（daily/floor-venues.js の progressFlag）。 */
 export const FLOOR_FLAGS = Object.freeze(["_tonari_floor", "_mukai_floor", "_dubai_floor"]);
+/** TRPG の最後の本（data/trpg_catalog.json の finale: true。test/awards.mjs が照合する）。 */
+export const TRPG_FINALE = "mist-kingdom";
 /** 「休日が足りない」の4つの遊び（core/play-tiers.js の TIER_GAMES）。 */
 export const HOLIDAY_GAMES = Object.freeze(["axe", "dj", "camel", "desert"]);
 const SOLO_CHEKIS = new Set(MINTO_CHEKIS.filter(c => c.kind === "solo").map(c => c.id));
@@ -78,6 +82,24 @@ export const AWARD_CHECKS = Object.freeze({
   lovers_2: s => loverCount(s) >= 2,
   lovers_3: s => loverCount(s) >= 3,
   lovers_8: s => loverCount(s) >= AWARD_HEROINES.length,
+  // 遊びとの連動
+  // DJ の上級（SET 3）の自己ベストが S（minigames/dj.js の s.dj.sets。S はいちばん上のランク）
+  dj_ace: s => object(s?.dj?.sets) && s.dj.sets[3]?.best?.rank === "S",
+  // サンドボードの裏の相手（なる）に勝った回数（chapters/ch4-desert-progress.js の desert.naruWins）
+  desert_rival: s => (Number(s?.desert?.naruWins) || 0) > 0,
+  // TRPG の最後の本（data/trpg_catalog.json の finale）を本編の卓で遊びきった（試遊の記録 ending: "trial" は数えない）
+  trpg_finale: s => object(s?.trpg?.cleared?.[TRPG_FINALE]) && s.trpg.cleared[TRPG_FINALE].ending !== "trial",
+  // てつこのなかよし（flags._tetsuko_time.affection。満タンは100・core/growth.js の TETSUKO_AFFECTION_FULL）
+  tetsuko_heart: s => (Number(flagsOf(s)._tetsuko_time?.affection) || 0) >= 100,
+  // パッキースロットのフリーズ（reel.freezeCount）
+  slot_freeze: s => (Number(s?.reel?.freezeCount) || 0) > 0,
+  // シーシャくじの箱を引ききった（限定台くじは除く）。寝る前の精算でラストワン賞を受け取った記録（growth.rewards の kuji:）で読む。
+  // 限定台くじは精算が記録しない（core/growth.js の claimPlayRewards・#2455）ので、限定台の区別はここで持たない
+  kuji_lastone: s => Object.keys(object(s?.growth?.rewards) ? s.growth.rewards : {}).some(key => key.startsWith("kuji:")),
+  // 路地裏シネマの12本すべて（core/cinema-discovery.js の seenFlag）
+  cinema_all: s => CINEMA_FILM_LIST.every(film => flagsOf(s)[film.seenFlag] === true),
+  // 心得の盤の、火種で灯すマスがすべて灯った（core/growth-board-data.js の BOARD_NODE_IDS。core/growth.js の盤が埋まったかと同じ）
+  board_all: s => Array.isArray(s?.growth?.nodes) && Object.values(BOARD_NODE_IDS).every(ids => ids.every(id => s.growth.nodes.includes(id))),
   // 恋人の人数で迎えるエンディング
   solo_clear: s => endingReached(s) && !everLover(s),
   womanizer_clear: s => endingReached(s) && loverCount(s) >= 3,

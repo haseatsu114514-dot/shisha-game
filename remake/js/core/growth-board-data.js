@@ -220,6 +220,14 @@ export const STAT_UPGRADES = [
   { id:"K20", cell:"-3,-1", board:"body", ring:2, cost:2, perk:"charm", worth:2 },
 ];
 
+/** 盤ごとの、火種で灯すマスのID（能力のマス・関門・スキル・能力の強化。授業は含まない）。core/growth.js の盤が埋まったかの判定と、
+ *  アワード「心得を灯しきる」（core/awards.js）が読む。 */
+export const BOARD_NODE_IDS = Object.freeze(Object.fromEntries(BOARD_KEYS.map((b) => [b, Object.freeze([
+  ...Array.from({ length: STAT_SQUARES[b] }, (_, i) => `${BOARD_PREFIX[b]}${i + 1}`),
+  ...Array.from({ length: BOARD_SHAPES[b].cells.filter(([, kind]) => kind === "gate").length }, (_, i) => `${BOARD_PREFIX[b]}G${i + 1}`),
+  ...[...SKILLS, ...STAT_UPGRADES].filter((x) => x.board === b).map((x) => x.id),
+])])));
+
 export const LESSONS = [
   { id: "M-B1", cell: "-1,-1", board: "body", who: "minto", need: 5, sig: true, reward: "skill", name: "呼び込み上手",
     hint: "みんとと仲良くなると、お客さんの呼び方を教えてもらえそう",

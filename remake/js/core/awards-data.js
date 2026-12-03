@@ -44,6 +44,8 @@ const REWARDS = Object.freeze({
   purikura_book: { flavors: { white_gummy_bear: 1 } }, recipe_return: { exp: 100 }, holiday_short: { money: 10000 }, one_flavor: { exp: 200 },
   lovers_2: { money: 20000 }, lovers_3: { any: 2 }, lovers_8: { any: 3 }, bonds_all: { any: 3, money: 100000 }, all_awards: { any: 5 },
   solo_clear: { any: 1 }, womanizer_clear: { any: 2 }, harem_clear: { any: 5 },
+  cinema_all: { exp: 200 }, board_all: { money: 300000 }, dj_ace: { sense: 1, any: 1 }, desert_rival: { body: 1, any: 1 },
+  trpg_finale: { wisdom: 1 }, tetsuko_heart: { exp: 200 }, slot_freeze: { money: 50000 }, kuji_lastone: { money: 30000 },
 });
 /** 人ごとの絆の報酬にする推しフレーバー（data/characters.json の favorite_flavor をゲームのフレーバーIDにしたもの。test/awards.mjs が照合する）。 */
 export const FAVORITE_FLAVORS = Object.freeze({
@@ -104,10 +106,22 @@ export const AWARDS = Object.freeze([
   // 斧とラクダは「段のクリア」（上級A・3位以内）では甘いので、いちばん上の成績にする（2026-12-03 オーナー「ラクダレース3位とか甘すぎるのもあってその辺は1位とかに」）
   award("axe_ace", "gold", "game", "十投の腕前", "本編の斧投げで、上級の10投を S ランクで終える。"),
   award("camel_win", "gold", "game", "砂上の一番乗り", "本編のラクダレースの上級大会で1位になる。"),
+  // 遊びとの連動（2026-12-03 オーナー「B級映画を全部見るとか盤を全て解放とか　他にもミニゲーム連動とかあったっけ」）。
+  // 一台勝負（保留中）とろくろ（本編に未接続）は入れない
+  award("dj_ace", "gold", "game", "フロアの頂点", "本編の DJ の上級（SET 3）を S ランクで回しきる。"),
+  award("desert_rival", "gold", "game", "砂丘の好敵手", "本編のサンドボードで、上級をクリアすると現れる好敵手のなるに勝つ。",
+    { locked: "本編のサンドボードで、上級をクリアすると現れる相手に勝つ。" }),
+  award("trpg_finale", "silver", "game", "霧の晴れた朝", "TRPG の最後の本「朝霧の王国と、最後の一台」を遊びきる。",
+    { locked: "TRPG の最後の本を遊びきる。" }),
+  award("tetsuko_heart", "silver", "game", "てつこの親友", "てつこといっしょの時間で、なかよしを肉球5つ（満タン）にする。"),
+  award("slot_freeze", "silver", "game", "凍りつくリール", "パッキースロットで、いちばん珍しいフリーズを引く。"),
+  award("kuji_lastone", "silver", "game", "ラストワン", "シーシャくじの箱を最後の1枚まで引ききる（限定台くじは除く）。"),
+  award("cinema_all", "silver", "game", "B級映画の常連", "路地裏シネマの映画12本を、一つのセーブですべて見る。"),
   award("minto_cheki", "bronze", "game", "余白にサイン", "PEPPERMINT でみんとに頼める通常のソロチェキを1種類受け取る。",
     { locked: "みんとに頼める通常のソロチェキを1種類受け取る。" }),
   // プラチナ（2026-12-03 オーナー「プラチナも何種か欲しい　8股とか大変なやつで」）。八方美人のほかは、対象がそろうと自動で獲得する（AUTO_AWARDS）
-  award("platinum", "platinum", "game", "煙の殿堂", "ゲーム系・ユニーク系のアワード（プラチナを除く）28個をすべて獲得する。別のセーブ・別の周回で集めてもよい。"),
+  award("platinum", "platinum", "game", "煙の殿堂", "ゲーム系・ユニーク系のアワード（プラチナを除く）35個をすべて獲得する。別のセーブ・別の周回で集めてもよい。"),
+  award("board_all", "platinum", "game", "心得を灯しきる", "心得の盤の、火種で灯すマスをすべて灯す。"),
   award("bonds_all", "platinum", "game", "十九人の絆", "人ごとのアワード19個をすべて獲得する（好感度のある全員を♥5にする）。別のセーブ・別の周回で集めてもよい。"),
   award("all_awards", "platinum", "game", "煙のすべて", "ほかのアワードを、プラチナも含めてひとつ残らず獲得する。"),
   // ユニーク系 — 遊び方に名前を付ける
