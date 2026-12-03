@@ -233,7 +233,6 @@ dialog.judge-ballot {
 .ballot-paper li[data-rank="1"] .ballot-place { color: #ffdc97; }
 .ballot-paper li + li { border-inline-start: 1px solid #92b3ce44; }
 .ballot-paper li img { width: 30px; height: 30px; object-fit: contain; background: radial-gradient(ellipse closest-side,#b7d2e066,transparent); }
-.ballot-paper .ballot-name { color: #e2edf8; font: 700 clamp(13px,3.4cqw,18px)/1.25 var(--font); overflow-wrap: anywhere; }
 .ballot-paper li strong { display: flex; align-items: baseline; gap: 3px; margin-top: auto; font: italic 800 clamp(24px,7cqw,38px)/1 Arial,sans-serif; font-variant-numeric: tabular-nums; }
 .ballot-paper li em { color: #b7c8dc; font: 700 11px/1 var(--font); }
 .ballot-paper b.scored { color: var(--ink-accent); animation: ballot-score-in .4s ease-out; }
@@ -266,7 +265,6 @@ dialog.judge-ballot {
   .ballot-chips { grid-template-columns: repeat(5,1fr) 2px repeat(5,1fr); gap: 1px; }
   .ballot-paper { margin-top: 3px; padding: 3px 5px; }
   .ballot-paper ul { margin-top: 2px; }
-  .ballot-paper .ballot-name { font-size: 12px; line-height: 1.15; }
   .ballot-paper li img { width: 20px; height: 20px; }
   .ballot-paper li strong { gap: 1px; font-size: 21px; }
   .ballot-actions { padding-block: 3px max(4px,env(safe-area-inset-bottom)); }

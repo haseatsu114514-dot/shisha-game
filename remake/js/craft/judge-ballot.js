@@ -47,9 +47,8 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     const cell = el("li", { dataset: { contestant: id, rank: String(rank) } }, [
       el("div.ballot-standing", [
         el("small.ballot-place", [place, "位"]),
-        face ? el("img", { src: face, alt: "" }) : null,
+        face ? el("img", { src: face, alt: nameOf(id) }) : el("span.sr-only", { text: nameOf(id) }),
       ]),
-      el("span.ballot-name", { text: nameOf(id) }),
       el("strong", [number, el("em", { text: "点" })]),
     ]);
     totals.set(id, { score, number, cell, place });

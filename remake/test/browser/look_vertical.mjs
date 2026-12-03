@@ -316,8 +316,9 @@ await suite("look_vertical", async (check) => {
     assert(await cells.evaluateAll(items => items.every(item => {
       const place = item.querySelector(".ballot-place"), rank = place.querySelector("b"), face = item.querySelector("img");
       return Number.parseFloat(getComputedStyle(rank).fontSize) >= 20 && rank.textContent === item.dataset.rank
+        && face.alt.trim().length > 0 && item.textContent === place.textContent + item.querySelector("strong").textContent
         && place.getBoundingClientRect().right <= face.getBoundingClientRect().left + 1;
-    })), "入れ替わった順位が顔に重ならず大きく表示される");
+    })), "入れ替わった札は順位と得点を表示し、顔の代替テキストで選手を識別できる");
     await ballot.locator(".ballot-skip").tap();
     await next.and(page.locator(":enabled")).waitFor();
     assert.equal(await page.locator(".sd-row").count(), 4);
