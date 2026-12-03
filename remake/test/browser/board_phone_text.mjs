@@ -53,7 +53,7 @@ const scanText = (minFont) => {
   return small;
 };
 
-// 支払い・今の状態の一行（.gb-p-state。「白火1で払う」など）が、右の説明の下端に置いた「灯す／目標にする」の後ろに隠れず、
+// 支払い・今の状態の一行（.gb-p-state。「火種1で払う」など）が、右の説明の下端に置いた「灯す／目標にする」の後ろに隠れず、
 // 枠の中で見えていること（#3987）。行の上の9点を elementFromPoint で叩き、いちばん上に描かれているのが行そのものかを見る。
 const paymentLine = () => {
   const side = document.querySelector(".gb-side");
@@ -102,7 +102,7 @@ await suite("board-phone-text", async (check) => {
   }, { ...phone, reducedMotion: "reduce" });
 
   // #3987 実プレイ: DAY3 に感覚の「かわし」(S1) を灯し、DAY7 の観音堂で「火加減」(S4) を選ぶと、844×390 で
-  // 右下の支払い行「白火1で払う」が固定の「灯す（火種1）／目標にする」の後ろに隠れた。説明の長いマス・授業・スキルも同じに見る
+  // 右下の支払い行「火種1で払う」が固定の「灯す（火種1）／目標にする」の後ろに隠れた。説明の長いマス・授業・スキルも同じに見る
   const PAY_CASES = [
     ["phone-844x390", phone],
     ["phone-844x340", { ...phone, viewport: { width: 844, height: 340 } }],
@@ -123,7 +123,7 @@ await suite("board-phone-text", async (check) => {
         const line = await page.evaluate(paymentLine);
         const where = `${label} ${id} ${JSON.stringify(line)}`;
         if (id === "S4") {
-          assert.equal(line.text, "白火1で払う", where);
+          assert.equal(line.text, "火種1で払う", where);
           assert.deepEqual(line.actions, ["灯す（火種1）", "目標にする"], where);
         }
         assert.deepEqual(line.covered, [], `支払い行の上に別の部品が重なる: ${where}`);

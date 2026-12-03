@@ -1799,7 +1799,7 @@ async function levelUp(page, { phone }) {
   assert(light(card.lv.ink) && inside(card.lv, card.plate, 1) && inside(card.count, card.plate, 1), `レベルと火種の数は札の中 ${JSON.stringify(card)}`);
   assert(card.lv.real >= (phone ? 20 : 30) && card.count.real >= (phone ? 16 : 24), `数字は大きく ${JSON.stringify([card.lv, card.count])}`);
   assert.match(card.text, /LEVEL UP[\s\S]*Lv\.3[\s\S]*×4/);
-  assert.equal(card.line, "LEVEL UP Lv.3　白火 ＋4");
+  assert.equal(card.line, "LEVEL UP Lv.3　火種 ＋4");
   assert.equal(card.events, "none", "押せない飾り（操作を止めない）");
   assert.equal(await page.locator('.levelup-backdrop, .levelup-band, [data-test="levelup-ok"]').count(), 0, "止めて見せる画面は無い");
   await page.locator('[data-test="levelup"]').waitFor({ state: "detached", timeout: 15000 });

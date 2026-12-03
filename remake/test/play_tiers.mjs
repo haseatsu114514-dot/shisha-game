@@ -1,4 +1,4 @@
-// ミニゲームの三段階（#3779・core/play-tiers.js）: 解放・クリア記録・旧保存の取り込み・上級クリアの白火（一度だけ・周回でも二度渡さない）。
+// ミニゲームの三段階（#3779・core/play-tiers.js）: 解放・クリア記録・旧保存の取り込み・上級クリアの火種（一度だけ・周回でも二度渡さない）。
 import assert from "node:assert/strict";
 const storage = new Map();
 globalThis.localStorage = { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)), removeItem: k => storage.delete(k) };
@@ -9,7 +9,7 @@ const { PLAY_REWARDS } = await import("../js/core/growth-board-data.js");
 const { buildCarryPackage } = await import("../js/core/carry.js");
 const T = await import("../js/core/play-tiers.js");
 
-// 段の名前と、上級クリアの報酬はゲームごとに1つ（白火1）
+// 段の名前と、上級クリアの報酬はゲームごとに1つ（火種1）
 assert.deepEqual(T.TIERS, ["easy", "normal", "hard"]);
 assert.deepEqual(Object.values(T.TIER_LABEL), ["初級", "中級", "上級"]);
 for (const game of Object.keys(T.TIER_GAMES)) {
@@ -37,12 +37,12 @@ assert(!T.TIER_GAMES.ichidai, "the card game is on hold");
   const jump = core.newState();
   assert.deepEqual(T.recordTierClear(jump, "axe", "hard"), ["easy", "normal", "hard"]);
   assert.equal(T.tierLine(jump, "axe"), "初級✓ 中級✓ 上級✓ · 上級クリア済み");
-  assert.equal(T.tierLine(core.newState(), "axe"), "初級— 中級— 上級— · 上級クリアで白火1");
+  assert.equal(T.tierLine(core.newState(), "axe"), "初級— 中級— 上級— · 上級クリアで火種1");
   // 知らない段・知らないゲームは記録しない
   assert.deepEqual(T.recordTierClear(s, "trpg", "hard"), []);
   assert.deepEqual(T.recordTierClear(s, "desert", "secret"), []);
   assert.equal(T.tierUnlockNote("desert", ["easy"]), "初級をクリア。中級が開いた。");
-  assert.match(T.tierUnlockNote("desert", ["normal", "hard"]), /上級をクリア！ 白火が1つ届く/);
+  assert.match(T.tierUnlockNote("desert", ["normal", "hard"]), /上級をクリア！ 火種が1つ届く/);
   assert.equal(T.tierUnlockNote("desert", []), null);
 }
 
@@ -75,7 +75,7 @@ assert(!T.TIER_GAMES.ichidai, "the card game is on hold");
   assert.equal(JSON.stringify(fresh.growth.playTiers), after, "a later import adds nothing");
 }
 
-// 上級クリアの白火: その場で一度だけ。保存／読込・周回（NG+）でも二度は渡さない。盤が埋まっていれば架空の+1を出さない
+// 上級クリアの火種: その場で一度だけ。保存／読込・周回（NG+）でも二度は渡さない。盤が埋まっていれば架空の+1を出さない
 {
   const s = core.newState();
   core.setState(s);
@@ -112,7 +112,7 @@ assert(!T.TIER_GAMES.ichidai, "the card game is on hold");
   assert.equal(cg.earned, growth.BOARD_TOTAL, "no fire past the board total");
 }
 
-// 旧保存の上級（ラクダの上級大会3位以内）は、次の精算で白火1つ
+// 旧保存の上級（ラクダの上級大会3位以内）は、次の精算で火種1つ
 {
   const old = core.newState();
   old.flags._camel_cups = { rookie: { qualified: true }, standard: { qualified: true, mastered: true }, expert: { qualified: true } };
@@ -123,7 +123,7 @@ assert(!T.TIER_GAMES.ichidai, "the card game is on hold");
   assert(g.rewards["camel-hard"]);
   assert(g.earned - start >= 1);
 }
-// てつこは段を持たず、来訪をまたいで溜まる、なかよしが肉球5つ（満タン）に届いたら白火1つ（2026-11-20 オーナー「てつこは難易度とかないや」）。
+// てつこは段を持たず、来訪をまたいで溜まる、なかよしが肉球5つ（満タン）に届いたら火種1つ（2026-11-20 オーナー「てつこは難易度とかないや」）。
 // 肉球3つ（60）で色つきの火種1つ（2026-11-27 オーナー「仲の良さが一定までいくと何なものくれたり火種とか」）。どちらも一度だけ
 {
   assert(!T.TIER_GAMES.tetsuko, "てつこ has no tiers");
@@ -172,7 +172,7 @@ assert(!T.TIER_GAMES.ichidai, "the card game is on hold");
   assert(og.rewards["tetsuko-bond"] && !og.rewards["tetsuko-heart"]);
   assert.equal(og.earned - before, 1);
 }
-// TRPG は三段階にせず、最後の本（サイが立ちはだかる）を初めてクリアしたら白火1つ。ほかの本では出ない
+// TRPG は三段階にせず、最後の本（サイが立ちはだかる）を初めてクリアしたら火種1つ。ほかの本では出ない
 {
   const finale = PLAY_REWARDS.find(r => r.id === "trpg-finale");
   assert.deepEqual(finale.gift, { any: 1 });

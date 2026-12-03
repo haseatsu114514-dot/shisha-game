@@ -46,6 +46,12 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
   const people = Object.fromEntries(JSON.parse(fs.readFileSync(new URL("../../data/characters.json", import.meta.url), "utf8")).map(c => [c.id, c]));
   const kujiGrades = JSON.parse(fs.readFileSync(new URL("../../data/kuji.json", import.meta.url), "utf8")).grades;
   assert.equal(D.KUJI_TICKET_SET, 3);
+  // 恋愛・人との絆のアワードは、お金やくじではなく経験値と火種のセット（2026-12-03 AWD21）
+  for (const id of D.ROMANCE_AWARDS) {
+    const r = D.AWARD_BY_ID[id].reward;
+    assert(r.exp > 0 && r.any > 0 && !r.money && !r.kuji && !r.flavors, `${id}: 経験値と火種のセット`);
+  }
+  for (const id of ["first_lover", "two_timer", "lovers_2", "lovers_3", "lovers_8", "bonds_all", "solo_clear", "womanizer_clear", "harem_clear"]) assert(D.ROMANCE_AWARDS.includes(id), id);
   assert.deepEqual(D.AWARDS.filter(a => a.reward.kuji).map(a => a.id).sort(),
     ["holiday_short", "kuji_lastone", "platinum", "slot_ceiling", "slot_first", "slot_six"], "無料券は一部のアワードだけ（2026-12-03 AWD20）");
   for (const a of D.AWARDS) {
@@ -434,8 +440,8 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   DB.kuji = JSON.parse(fs.readFileSync(new URL("../../data/kuji.json", import.meta.url), "utf8"));
   const R = await import("../js/core/award-rewards.js");
   assert.match(fs.readFileSync(new URL("../js/daily/shop.js", import.meta.url), "utf8"), new RegExp(`FLAVOR_BOX_GRAMS = ${R.REWARD_BOX_GRAMS};`), "1箱のグラムは店と同じ");
-  assert.equal(R.rewardText(D.AWARD_BY_ID.axe_ace.reward), "白火1・才能の火1");
-  assert.equal(R.rewardText(D.AWARD_BY_ID.ch5_clear.reward), "白火1・50,000円");
+  assert.equal(R.rewardText(D.AWARD_BY_ID.axe_ace.reward), "火種1・紅火1");
+  assert.equal(R.rewardText(D.AWARD_BY_ID.ch5_clear.reward), "火種1・50,000円");
   assert.match(R.rewardText(D.AWARD_BY_ID.bond_sumi.reward), /カルダモン1箱$/);
   const s = core.newState();
   Object.assign(s, { day: 3, chapter: 1, money: 1000 });
@@ -443,7 +449,7 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   assert.deepEqual(R.claimStatus("first_shift"), { ok: false, reason: "未獲得" });
   A.grantAwards(["first_shift", "smoke_three_stars", "bond_steve", "ch1_clear", "holiday_short", "slot_first", "slot_six"], { notify: false });
   assert.equal(A.unclaimedAwardCount(), 7);
-  assert.equal(R.rewardText(D.AWARD_BY_ID.platinum.reward), "白火3・100,000円・特注台くじ無料券3枚");
+  assert.equal(R.rewardText(D.AWARD_BY_ID.platinum.reward), "火種3・100,000円・特注台くじ無料券3枚");
   // お金
   assert.equal(await R.claimAward("first_shift"), "5,000円");
   // くじの無料券（くじごとに持つ）
@@ -454,9 +460,9 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   assert.equal(core.state.money, 6000);
   assert.equal(await R.claimAward("first_shift"), null, "二度は受け取れない");
   assert.deepEqual(R.claimStatus("first_shift"), { ok: false, reason: "受け取り済み" });
-  // 火種（白火2）と経験値
+  // 火種2と経験値
   const fireBefore = core.state.growth?.hidane?.any || 0;
-  assert.equal(await R.claimAward("smoke_three_stars"), "白火2");
+  assert.equal(await R.claimAward("smoke_three_stars"), "火種2");
   assert.equal(core.state.growth.hidane.any - fireBefore, 2);
   const xpBefore = core.state.growth.xp;
   assert.equal(await R.claimAward("ch1_clear"), "経験値150");

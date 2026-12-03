@@ -865,12 +865,12 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
         for (const node of card.querySelectorAll('.tt-heart[data-opens="true"]')) node.dataset.locked = "false";
         if (outcome.levelUp) { SE.perfect?.(); } else if (outcome.gain > 0) SE.good?.();
       }, reduced ? 0 : RESULT_FILL_MS));
-      // 節目のごほうび: おみやげ（絵と名前）と、火種の節目に届いた時は火種のしるし（肉球3つは色つき、5つは白火）。
+      // 節目のごほうび: おみやげ（絵と名前）と、火種の節目に届いた時は火種のしるし（肉球3つは色つき、5つは火種）。
       if (outcome.gifts.length || outcome.embers.length) resultTimers.push(setTimeout(() => {
         gifts.replaceChildren(...outcome.gifts.map(id => el("span.tt-result-gift", { dataset: { test: `tetsuko-result-gift-${id}` } },
           [giftNode(id), el("b", { text: BOND_GIFTS.find(item => item.id === id)?.name || "" })])),
         ...outcome.embers.map(at => el("span.tt-result-gift.tt-result-ember", { dataset: { test: `tetsuko-result-ember-${at}`, white: String(at >= JOY_MAX) } },
-          [el("i.tt-bond-mark", { "aria-hidden": "true", dataset: { mark: "ember", got: "true", white: String(at >= JOY_MAX) }, html: EMBER_SVG }), el("b", { text: at >= JOY_MAX ? "白火" : "火種" })])));
+          [el("i.tt-bond-mark", { "aria-hidden": "true", dataset: { mark: "ember", got: "true", white: String(at >= JOY_MAX) }, html: EMBER_SVG }), el("b", { text: at >= JOY_MAX ? "火種" : "蒼火" })])));
         card.dataset.gift = "1";
         SE.twinkle?.();
         if (outcome.gifts.length)

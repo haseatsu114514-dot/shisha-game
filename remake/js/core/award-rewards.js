@@ -9,9 +9,11 @@ import { addMoney } from "./stats.js";
 import { gainExp, giveRewardFire } from "./growth.js";
 import { growthEnabled } from "./growth-mode.js";
 import { AWARD_BY_ID } from "./awards-data.js";
+import { HIDANE_NAME } from "./growth-board-data.js";
 import { readAwards, markAwardClaimed } from "./awards.js";
 
-const FIRE = Object.freeze({ any: "白火", body: "才能の火", sense: "感覚の火", wisdom: "理論の火" });
+// 盤の火の名前（core/growth-board-data.js の HIDANE_NAME と同じ。ふつうの火種と、色の火の紅火・蒼火・翠火）
+const FIRE = HIDANE_NAME;
 /** フレーバー1箱のグラム（daily/shop.js の FLAVOR_BOX_GRAMS と同じ。店の部品を読み込まずに済むよう写す。test/awards.mjs が照合する） */
 export const REWARD_BOX_GRAMS = 50;
 /** くじの無料券の上限（くじ売り場の無料券の上限と同じ99枚。限定台くじの券の部品は読まない＝test/kuji_limited.mjs の決まり） */
@@ -32,7 +34,7 @@ const flavorChapter = id => Number(DB.flavorById?.[id]?.chapter_min) || 1;
 /** くじの名前（data/kuji.json の label から「（1回◯円）」を除く。例: シーシャくじ） */
 const kujiName = id => (DB.kuji?.grades?.[id]?.label || id).replace(/（[^）]*）/g, "");
 
-/** 報酬の中身を、画面に出す短い言葉の並びにする（例: ["白火2", "経験値150", "10,000円", "カルダモン2箱"]）。 */
+/** 報酬の中身を、画面に出す短い言葉の並びにする（例: ["火種2", "経験値150", "10,000円", "カルダモン2箱"]）。 */
 export function rewardParts(reward = {}) {
   const parts = [];
   for (const key of ["any", "body", "sense", "wisdom"]) if (reward[key] > 0) parts.push(`${FIRE[key]}${reward[key]}`);
