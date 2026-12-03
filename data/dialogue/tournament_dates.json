@@ -1092,11 +1092,6 @@
         ],
         "home": [
           {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "お土産、大事にします。会えてよかったです"
-          },
-          {
             "type": "condition",
             "condition_type": "tournament_finished",
             "tournament_chapter": 3,
@@ -1106,12 +1101,22 @@
         ],
         "home_tokyo": [
           {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "お土産、大事にします。会えてよかったです"
+          },
+          {
             "speaker": "",
             "face": "",
             "text": "サメちゃんが手を離すと、コロちゃんが先にお辞儀をした。本人は、少し遅れて手を振った。"
           }
         ],
         "home_dubai": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "お土産、楽しみにしてます。会えてよかったです"
+          },
           {
             "speaker": "",
             "face": "",
