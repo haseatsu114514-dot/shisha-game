@@ -248,14 +248,16 @@ export function createMapScene(frame) {
 
   /**
    * 看板の絵: 本編のピンの絵をそのまま写し、地図の縮尺（地図の絵の幅 / 1280）に合わせて縮める。絵の無い行き先は一文字の丸。
-   * 店の看板は縦横比に沿って余白を付け、横長の文字や丸い紋章も同じ密度で見せる。
+   * 店の看板は全店共通の大きさにし、ロゴだけを縦横比を保って内側に収める。
    */
   function signOf(pin, mapK) {
     if (!pin.art) return el("span.vt-pin-dot", [el("i", { text: pin.glyph })]);
     if (pin.art.kind === "logo") {
-      const logo = storeLogo(pin.art.node.dataset.storeLogo, { width: 104 * mapK, height: 64 * mapK, mapPin: true });
+      const width = 116 * mapK, height = 76 * mapK;
+      const inset = 4 * mapK;
+      const logo = storeLogo(pin.art.node.dataset.storeLogo, { width: width - 2 * inset, height: height - 2 * inset, mapPin: true });
       return el(`span.vt-pin-sign.logo${pin.art.dark ? ".dark" : ""}`, {
-        "aria-hidden": "true", style: { padding: `${5 * mapK}px`, minWidth: `${68 * mapK}px`, minHeight: `${40 * mapK}px` },
+        "aria-hidden": "true", style: { width: `${width}px`, height: `${height}px` },
       }, [el("span.vt-pin-art", [logo])]);
     }
     const w = pin.art.w * mapK, h = pin.art.h * mapK;

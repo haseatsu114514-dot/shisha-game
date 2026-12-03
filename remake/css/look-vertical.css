@@ -518,12 +518,11 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-pin-body { position: absolute; left: 0; top: 0; transform: translate(-50%, -92%); transform-origin: 50% 100%; transition: transform 0.125s var(--ease-out), filter 0.25s; }
 .vt-pin:not(.has-art) .vt-pin-body { transform: translate(-50%, -50%); transform-origin: 50% 50%; }
 .vt-pin-body .vt-pin-dot { position: relative; left: auto; top: auto; transform: none; }
-.vt-pin[aria-current="true"] .vt-pin-body { transform: translate(-50%, -92%) scale(1.22); }
-.vt-pin[aria-current="true"]:not(.has-art) .vt-pin-body { transform: translate(-50%, -50%); }
+.vt-pin[aria-current="true"] .vt-pin-body:has(> .vt-pin-sign.facility) { transform: translate(-50%, -92%) scale(1.22); }
 .vt-pin-sign { position: relative; display: block; border-radius: calc(0.7 * var(--u)); }
-/* 店の札はロゴの形に沿って余白を取り、絵を中央に置く。 */
+/* 店の札は選択中も同じ寸法。白い台紙の中央に各店のロゴを置く。 */
 .vt-pin-sign.logo { display: grid; place-items: center; border: calc(0.1 * var(--u)) solid #d9c7a5; border-radius: calc(0.8 * var(--u)); background: #fffaf0; box-shadow: 0 calc(0.4 * var(--u)) calc(0.9 * var(--u)) #000b; }
-.vt-pin-sign.logo.dark { background: #1f1a29; }
+.vt-pin-sign.logo.dark .vt-pin-art { border-radius: 2px; background: #1f1a29; }
 .vt-pin-sign.facility { filter: drop-shadow(0 calc(0.3 * var(--u)) calc(0.6 * var(--u)) #000c); }
 .vt-pin-art { position: relative; display: block; }
 .vt-pin-art [data-store-logo="minto"] > img { filter: brightness(2) saturate(1.25); }
@@ -547,7 +546,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-pin.has-art .vt-pin-body > .vt-pin-hit { left: 50%; top: 50%; transform: translate(-50%, -50%); width: max(100%, 44px); height: max(100%, 44px); }
 /* 全体を見る時は、看板を地図と一緒に少し縮める（重なりすぎないように） */
 .vt-map.overview .vt-pin { transform: scale(calc(var(--inv, 1) * 0.62)); }
-.vt-map.overview .vt-pin.has-art[aria-current="true"] .vt-pin-body { transform: translate(-50%, -92%) scale(1.1); }
+.vt-map.overview .vt-pin[aria-current="true"] .vt-pin-body:has(> .vt-pin-sign.facility) { transform: translate(-50%, -92%) scale(1.1); }
 .vt-pin[aria-current="true"] { z-index: 3; transition: none; }
 .vt-map.revealing .vt-map-pins { pointer-events: none; }
 .vt-telop.map-revealing > :not(.vt-map-unlock) { display: none; }

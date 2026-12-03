@@ -980,6 +980,21 @@ await suite("look_vertical", async (check) => {
       return [left / canvas.width, 1 - right / canvas.width, top / canvas.height, 1 - bottom / canvas.height];
     });
     assert(margins.every(m => m > .02 && m < .15), `FESTA's visible artwork has a small margin on all sides: ${margins}`);
+    const assertSameSignSize = async () => {
+      const sizes = await page.locator(".vt-pin-sign.logo").evaluateAll(signs => signs.map(sign => {
+        const { width, height } = sign.getBoundingClientRect();
+        return { width, height };
+      }));
+      assert(sizes.length >= 3, "compare FESTA with the other Dubai shops");
+      const [first] = sizes;
+      assert(first.height > 0 && Math.abs(first.width / first.height - 116 / 76) < .01);
+      assert(sizes.every(s => Math.abs(s.width - first.width) < .1 && Math.abs(s.height - first.height) < .1),
+        "selected and unselected shop signs use identical windows");
+    };
+    await assertSameSignSize();
+    await page.locator(t("vt-chip-wide")).tap();
+    await page.locator(".vt-map.overview").waitFor();
+    await assertSameSignSize();
   }, { ...TALL, pageEntry: entry });
 
   await check("first-shop-errand-shows-lemon-plus-without-scrolling", async page => {
