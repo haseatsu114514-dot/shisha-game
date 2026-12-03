@@ -1198,6 +1198,7 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       });
       hudNodes.gaugeBox = el("div.dr-gauge", { dataset: { test: "desert-gauge" }, title: `BOOST · 目印（${BOOST_MIN_PERCENT}%）から使える` },
         [hudNodes.gauge, hudNodes.gaugeMark, hudNodes.gaugeZap.svg]);
+      hudNodes.gaugeBox.style.setProperty("--mark-angle", `${270 * BOOST.minGauge - 135}deg`);
       hudNodes.speedo.append(el("div.dr-speedo-dial", [dial.svg]), el("div.dr-speedo-read", [hudNodes.kmh, el("small", { text: "km/h" })]));
       hud.replaceChildren(
         el("div.dr-hud-left", [el("small", { text: mode === "practice" ? "PRACTICE" : "SCORE" }), hudNodes.score, hudNodes.combo, feedback]),
@@ -1264,7 +1265,9 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       setAttr(hudNodes.speedFill, "stroke-dashoffset", (SPEEDO_ARC * (1 - t)).toFixed(2));
       setAttr(hudNodes.needle, "transform", `rotate(${dialAngle(shownKmh).toFixed(1)} ${DIAL.c} ${DIAL.c})`);
       const ready = !game.finished && game.gauge >= BOOST.minGauge;
-      setStyle(hudNodes.gauge, "width", `${Math.floor(100 * (boosting ? game.boostT / BOOST.duration : game.gauge))}%`);
+      const fillPercent = Math.floor(100 * (boosting ? game.boostT / BOOST.duration : game.gauge));
+      setStyle(hudNodes.gauge, "width", `${fillPercent}%`);
+      if (portrait) hudNodes.gaugeBox.style.setProperty("--arc", `${fillPercent * 2.7}deg`);
       setStyle(hudNodes.gaugeMark, "visibility", boosting ? "hidden" : "visible");
       setData(hudNodes.gaugeBox, "state", boosting ? "boost" : ready ? "full" : "");
       setData(root, "gauge", boosting ? "boost" : ready ? "full" : "");
@@ -3597,8 +3600,10 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       const { cr, gr } = orbRects;
       if (!cr.width || !gr.width) return;
       const sx = W / cr.width, sy = H / cr.height;
-      const fill = Math.max(0.04, Math.min(1, game.boostT > 0 ? game.boostT / 3 : game.gauge));
-      const tx = (gr.left + gr.width * fill - cr.left) * sx, ty = (gr.top + gr.height / 2 - cr.top) * sy;
+      const fill = Math.max(0.04, Math.min(1, game.boostT > 0 ? game.boostT / BOOST.duration : game.gauge));
+      const angle = (fill * 1.5 - 0.75) * Math.PI;
+      const tx = (gr.left + gr.width * (portrait ? 0.5 + 0.45 * Math.sin(angle) : fill) - cr.left) * sx;
+      const ty = (gr.top + gr.height * (portrait ? 0.5 - 0.45 * Math.cos(angle) : 0.5) - cr.top) * sy;
       fxCtx.save();
       fxCtx.lineCap = "round"; fxCtx.lineJoin = "round";
       for (const o of orbs) {

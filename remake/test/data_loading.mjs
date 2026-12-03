@@ -106,7 +106,8 @@ for (const [id, faces] of Object.entries(all.DB.manifest.handdrawnPortraits)) {
 }
 assert.match(all.portraitInfo("oneesan", "smile").src, /handdrawn\/minto\/chr_minto_ura_smile\.webp$/);
 assert.match(all.portraitInfo("minto", "smile", undefined, "swim").src, /handdrawn\/minto\/chr_minto_swim_smile\.webp$/);
-assert.equal(all.portraitInfo("mashiro", "normal").src, all.portraitInfo("mashiro", "normal", "new").src);
+assert.match(all.portraitInfo("mashiro", "sleep").src, /handdrawn\/mashiro\/chr_mashiro_sleep\.webp$/);
+assert.match(all.portraitInfo("mashiro", "sleep", "new").src, /new\/mashiro\/chr_mashiro_sleep\.webp$/);
 assert.equal(all.img("backgrounds/bg_tonari_inside_day.png"), "img/backgrounds/bg_tonari_inside_day.webp");
 assert.equal(all.faceIconUrl("oneesan", null, { style: "classic" }), "img/ui/face_icons/face_minto_private.webp");
 assert.equal(all.faceIconUrl("oneesan"), "img/ui/face_icons/new/face_minto_private.webp");

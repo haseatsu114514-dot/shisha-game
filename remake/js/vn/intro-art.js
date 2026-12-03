@@ -44,6 +44,14 @@ export function nameNode(tag, source, attrs = {}) {
 /** 一言の改行位置の指定「／」を除いた本文 */
 export const plainLine = (text = "") => String(text).replace(/([！？♪])／/g, "$1 ").replaceAll("／", "");
 
+/** 横・縦のカットインで同じ文節を使い、かぎ括弧は両端に添える。 */
+export function introQuoteParts(raw = "") {
+  const cut = raw.indexOf("／");
+  return cut > 0
+    ? [`「${plainLine(raw.slice(0, cut))}`, `${plainLine(raw.slice(cut + 1))}」`]
+    : [`「${plainLine(raw)}」`];
+}
+
 /** グラフィック絵柄で名前の欄を右へ寄せる量（px）。intro.css の [data-art="graphic"] と合わせる */
 export const GRAPHIC_META_SHIFT = 56;
 
@@ -117,7 +125,7 @@ function fitWidth(node, scaleX, high, low, limit) {
   return lo;
 }
 
-/** 一言は1行に収まれば42px（無理なら38px）、収まらなければ「／」で2行・36px。2行なら true */
+/** 一言は1行を優先し、収まらなければ文節の切れ目で2行にする。 */
 export function layoutIntro(host, id, variant, intro) {
   // グラフィック絵柄は人物が大きいので、名前の欄を右へ寄せたぶん幅を詰める（intro.css と同じ値）
   const shift = host.dataset.art === "graphic" ? GRAPHIC_META_SHIFT : 0;
@@ -133,21 +141,20 @@ export function layoutIntro(host, id, variant, intro) {
   const title = host.querySelector(".ci-title");
   title.style.fontSize = "28px";
   if (title.scrollWidth > 580 - shift) fitWidth(title, 1, 27, 20, 580 - shift);
-  const quote = host.querySelector(".ci-line"), raw = intro.line || "", text = plainLine(raw);
+  const quote = host.querySelector(".ci-line"), raw = intro.line || "";
+  quote.textContent = `「${plainLine(raw)}」`;
   const oneLine = () => quote.offsetHeight <= parseFloat(getComputedStyle(quote).lineHeight) + 1;
   for (const size of [42, 38]) {
     quote.style.fontSize = `${size}px`;
     if (oneLine()) return false;
   }
   quote.style.fontSize = "36px";
-  const cut = raw.indexOf("／");
-  if (cut > 0) {
-    quote.replaceChildren(
-      el("span", { text: `「${plainLine(raw.slice(0, cut))}` }),
-      el("span", { text: `${plainLine(raw.slice(cut + 1))}」` }),
-    );
-  } else quote.textContent = `「${text}」`;
-  return true;
+  const parts = introQuoteParts(raw);
+  if (parts.length > 1 && !oneLine()) {
+    quote.replaceChildren(...parts.map(part => el("span", { text: part })));
+    fitWidth(quote, 1, 36, 20, quote.parentElement.clientWidth);
+  }
+  return !oneLine();
 }
 
 /** 型ごとの登場。戻り値は止めるための Animation の配列 */

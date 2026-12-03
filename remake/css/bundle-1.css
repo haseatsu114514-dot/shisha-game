@@ -4432,9 +4432,9 @@ body:not(:root) .vn-choices:has(> .vn-choice:nth-child(6)) > .vn-choice {
 .cutin.art-intro[data-variant="unknown"] .ci-title { font-weight:500; }
 .cutin.art-intro[data-char="hiyori"]:not([data-art="graphic"]) .ci-flavor { color:#553e50; text-shadow:0 1px 8px #fffaf6; }
 .cutin.art-intro[data-char="hiyori"]:not([data-art="graphic"]) .ci-flavor-label { color:#9b6a80; }
-.cutin.art-intro .ci-line { all:unset; display:block; white-space:normal; font-size:42px; font-weight:700; letter-spacing:-.02em; line-height:1.36; line-break:strict; overflow-wrap:anywhere; color:#f8f6ee; }
+.cutin.art-intro .ci-line { all:unset; display:block; max-width:100%; text-wrap:balance; white-space:normal; font-size:42px; font-weight:700; letter-spacing:-.02em; line-height:1.36; line-break:strict; overflow-wrap:anywhere; color:#f8f6ee; }
 .cutin.art-intro .ci-line::before { display:none; }
-.art-intro .ci-line span { display:block; }
+.art-intro .ci-line span { display:block; white-space:nowrap; }
 /* ひよりは淡い線香花火。名前の帯と火玉を覆わず、白いブラウスも背景から分ける。 */
 .cutin.art-intro[data-char="hiyori"]:not([data-art="graphic"]) { background:#fbf5f1; }
 .art-intro[data-char="hiyori"]:not([data-art="graphic"]) .ci-art-veil { background:linear-gradient(90deg,#e9dde3b3 0%,#f5eaeb66 32%,transparent 52%); }
@@ -10082,66 +10082,71 @@ html:root[data-density="phone"] body:not(:root) .reel-note .rn-close { min-heigh
 .tier-platinum { --award-c: var(--award-platinum); }
 
 /* ───────── 獲得の知らせ ───────── */
-/* 横画面・旧版: 右上。縦画面は下で上書きして、上のHUDのすぐ下の帯へ。押せず、フォーカスも取らない */
+/* 横画面・旧版: 右上。縦画面は下で上書きして、上のHUDのすぐ下の帯へ。押せず、フォーカスも取らない。
+   見た目（2026-12-03 オーナー「アワード獲得の通知をもう少しスッキリ見た目をよくしたい」）: 中身の幅だけのすりガラスの札に、
+   絵（等級の外枠つき）と2行（「アワード獲得」＋名前）だけ。等級は外枠・左の細い線・小さな杯の色で伝え、報酬の案内は MENU に任せる */
 .award-notice {
   --s: 1px;
   position: fixed;
   z-index: 1500;
   top: max(12px, env(safe-area-inset-top, 0px));
   right: 16px;
-  width: min(360px, calc(100vw - 32px));
+  width: max-content;
+  min-width: calc(220 * var(--s));
+  max-width: min(360px, calc(100vw - 32px));
   display: grid;
-  grid-template-columns: calc(66 * var(--s)) 1fr;
+  grid-template-columns: calc(52 * var(--s)) minmax(0, 1fr);
   align-items: center;
-  gap: calc(12 * var(--s));
-  padding: calc(9 * var(--s)) calc(14 * var(--s)) calc(9 * var(--s)) calc(9 * var(--s));
-  border: calc(1.5 * var(--s)) solid color-mix(in srgb, var(--award-c) 70%, transparent);
-  border-radius: calc(14 * var(--s));
-  background: linear-gradient(120deg, #2a1846f5 0%, #160e26f5 55%, #0f0a19f5 100%);
-  box-shadow: 0 calc(8 * var(--s)) calc(28 * var(--s)) #000b, 0 0 calc(18 * var(--s)) color-mix(in srgb, var(--award-c) 28%, transparent), inset 0 0 0 calc(1 * var(--s)) #ffffff10;
+  gap: calc(11 * var(--s));
+  padding: calc(7 * var(--s)) calc(20 * var(--s)) calc(7 * var(--s)) calc(8 * var(--s));
+  border: calc(1 * var(--s)) solid #ffffff1f;
+  border-radius: calc(16 * var(--s));
+  background: linear-gradient(180deg, #ffffff0f, #ffffff00 45%), #110c1ce6;
+  -webkit-backdrop-filter: blur(calc(10 * var(--s))) saturate(1.2);
+  backdrop-filter: blur(calc(10 * var(--s))) saturate(1.2);
+  box-shadow: 0 calc(10 * var(--s)) calc(28 * var(--s)) #0009, inset calc(3 * var(--s)) 0 0 var(--award-c);
   color: #fff;
   font-family: var(--font, "Suien Gothic", "Noto Sans JP", sans-serif);
   pointer-events: none;
   overflow: hidden;
   opacity: 0;
-  transform: translateY(calc(-14 * var(--s)));
-  transition: transform .42s cubic-bezier(.16, 1, .3, 1), opacity .3s ease-out;
+  transform: translateY(calc(-12 * var(--s))) scale(.97);
+  transition: transform .45s cubic-bezier(.16, 1, .3, 1), opacity .3s ease-out;
 }
 .award-notice.show { opacity: 1; transform: none; }
-.award-notice.out { opacity: 0; transform: translateY(calc(-10 * var(--s))); transition-duration: .3s; }
-/* 獲得した瞬間に一度だけ光が横切る */
+.award-notice.out { opacity: 0; transform: translateY(calc(-8 * var(--s))); transition-duration: .3s; }
+/* 獲得した瞬間に一度だけ、等級の色の光がうすく横切る */
 .award-notice::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(105deg, transparent 30%, color-mix(in srgb, var(--award-c) 38%, transparent) 48%, #ffffff50 50%, transparent 62%);
+  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--award-c) 22%, transparent) 50%, transparent 65%);
   transform: translateX(-110%);
   pointer-events: none;
 }
-.award-notice.show::after { animation: award-shine 1.1s .25s cubic-bezier(.4, 0, .2, 1) both; }
+.award-notice.show::after { animation: award-shine 1.2s .3s cubic-bezier(.4, 0, .2, 1) both; }
 @keyframes award-shine { to { transform: translateX(110%); } }
-.award-notice-icon { width: calc(66 * var(--s)); height: calc(66 * var(--s)); filter: drop-shadow(0 calc(2 * var(--s)) calc(6 * var(--s)) #000a); }
-.award-notice.show .award-notice-icon { animation: award-pop .5s .1s cubic-bezier(.34, 1.56, .64, 1) both; }
-@keyframes award-pop { from { transform: scale(.6); } }
-.award-notice-text { display: grid; gap: calc(1 * var(--s)); min-width: 0; }
-.award-notice-head { display: flex; align-items: center; gap: calc(5 * var(--s)); font-size: calc(13 * var(--s)); font-weight: 700; letter-spacing: .02em; color: var(--award-c); }
-.award-notice-cup { width: calc(18 * var(--s)); height: calc(18 * var(--s)); object-fit: contain; filter: drop-shadow(0 0 calc(3 * var(--s)) color-mix(in srgb, var(--award-c) 60%, transparent)); }
-.award-notice-name { overflow: hidden; font-size: calc(16 * var(--s)); line-height: 1.3; letter-spacing: .03em; text-overflow: ellipsis; white-space: nowrap; }
-.award-notice-tier { font-size: calc(12 * var(--s)); font-weight: 700; color: #ffffffb3; letter-spacing: .02em; }
+.award-notice-icon { width: calc(52 * var(--s)); height: calc(52 * var(--s)); filter: drop-shadow(0 calc(2 * var(--s)) calc(5 * var(--s)) #0009); }
+.award-notice.show .award-notice-icon { animation: award-pop .5s .08s cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes award-pop { from { transform: scale(.7); } }
+.award-notice-text { display: grid; gap: calc(2 * var(--s)); min-width: 0; }
+.award-notice-head { display: flex; align-items: center; gap: calc(5 * var(--s)); font-size: calc(12 * var(--s)); font-weight: 700; letter-spacing: .02em; color: var(--award-c); }
+.award-notice-cup { width: calc(16 * var(--s)); height: calc(16 * var(--s)); object-fit: contain; }
+.award-notice-name { overflow: hidden; font-size: calc(16 * var(--s)); font-weight: 700; line-height: 1.3; letter-spacing: .02em; text-overflow: ellipsis; white-space: nowrap; }
 
-/* 縦画面: 縦の外枠の幅（--vt-width）を39等分した単位で、上のHUDのすぐ下・左右中央に置く */
+/* 縦画面: 縦の外枠の幅（--vt-width）を390等分した単位で、上のHUDのすぐ下・左右中央に置く */
 :root[data-vt="on"] .award-notice {
   --s: calc(var(--vt-width) / 390);
-  top: calc(env(safe-area-inset-top, 0px) + 56 * var(--s));
+  top: calc(env(safe-area-inset-top, 0px) + 58 * var(--s));
   left: 50%;
   right: auto;
-  width: calc(var(--vt-width) - 40 * var(--s));
-  transform: translate(-50%, calc(-14 * var(--s)));
+  max-width: calc(var(--vt-width) - 40 * var(--s));
+  transform: translate(-50%, calc(-12 * var(--s))) scale(.97);
 }
 :root[data-vt="on"] .award-notice.show { transform: translate(-50%, 0); }
-:root[data-vt="on"] .award-notice.out { transform: translate(-50%, calc(-10 * var(--s))); }
+:root[data-vt="on"] .award-notice.out { transform: translate(-50%, calc(-8 * var(--s))); }
 /* 知らせを出している間は、ほかの知らせ（報酬の札・トースト）をカードの下へずらす */
-:root[data-award-notice] .vt-notices { top: calc(15.2 * var(--u) + env(safe-area-inset-top, 0px)); transition: top .3s; }
+:root[data-award-notice] .vt-notices { top: calc(13.4 * var(--u) + env(safe-area-inset-top, 0px)); transition: top .3s; }
 
 @media (prefers-reduced-motion: reduce) {
   .award-notice, .award-notice.show, .award-notice.out { transition: opacity .2s; }

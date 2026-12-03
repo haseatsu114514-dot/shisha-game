@@ -62,6 +62,7 @@ export const STATE_KEY_RULES = {
   reel: { verdict: "carry", note: "日常スロット一式（§2.1）" },
   kuji: { verdict: "conditional", note: "くじの抽選状態（§2.1）。第5章の限定台くじの箱だけはリセット（KJ05）" },
   kujiTickets: { verdict: "reset", note: "くじ券（KJ05）。第5章の限定台くじ専用で、周回へ持ち越さない" },
+  kujiFree: { verdict: "carry", note: "くじの無料券（アワードの報酬・#4619）。受け取りは全セーブで1回だけなので、使い残しは次の周回へ持ち越す" },
   goods: { verdict: "carry", note: "売却小物（§2.1）" },
   lovers: { verdict: "reset", note: "§2.4" },
   loveLevel: { verdict: "reset", note: "§2.4" },
@@ -928,6 +929,7 @@ export function buildCarryPackage(s) {
   data.kuji = clone(s?.kuji && typeof s.kuji === "object" && !Array.isArray(s.kuji) ? s.kuji : {});
   for (const grade of KUJI_LIMITED_GRADES) delete data.kuji[grade];
   data.reel = clone(s?.reel ?? {});
+  data.kujiFree = clone(s?.kujiFree && typeof s.kujiFree === "object" && !Array.isArray(s.kujiFree) ? s.kujiFree : {});
   data.best = clone(s?.best ?? {});
   // 装備: くじ限定の台（KJ05）を除いた所持を引き継ぐ。好感度の締めくくりでもらった専用ハガルも引き継ぐ（NGC01）。
   // 装備中の枠も、残った所持にあるものだけを残す（空いた枠を既定装備に戻すのは周回開始側の仕事で、ここでは枠ごと落とす）。

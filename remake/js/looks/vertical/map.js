@@ -447,6 +447,7 @@ export function createMapScene(frame) {
     const pin = current();
     const down = nearestVertical(1);
     const rest = pin?.id === "rest";
+    const returning = pin?.id === "station" && pin.name === "駅へ戻る";
     frame.setPad(listOpen
       ? { dirs: ["up", "down"], a: { text: "選ぶ", label: "選ぶ" } }
       : choosing
@@ -455,7 +456,7 @@ export function createMapScene(frame) {
         dirs: nearestVertical(-1) ? ["up", "down", "left", "right"] : ["down", "left", "right"],
         marks: down ? {} : { down: ["list", "一覧"] },
         a: overview ? { text: "拡大", label: "地図を拡大" }
-          : pin && canGo(single) ? { text: rest ? "休む" : "行く", label: rest ? "家で休む" : `${pin.name}へ行く` }
+          : pin && canGo(single) ? { text: rest ? "休む" : returning ? "戻る" : "行く", label: rest ? "家で休む" : returning ? pin.name : `${pin.name}へ行く` }
           : { text: "行けない", label: pin?.status || "いまは行けない", disabled: true },
       });
   }
