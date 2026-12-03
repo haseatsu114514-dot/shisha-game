@@ -394,7 +394,7 @@ async function parin(screen, disaster) {
 
 // ---------------------------------------------------------------- 千須カットイン（持ち点の一括投入）
 
-export async function sensuCutin(rank, attempt = null) {
+export async function sensuCutin(rank, attempt = null, craft = null) {
   const modern = attempt?.rulesVersion >= 2;
   const table = modern ? attempt.voteAttempt.votes : pointTable(rank);
   const base = modern ? attempt.voteAttempt.baseVotes : null;
@@ -434,7 +434,7 @@ export async function sensuCutin(rank, attempt = null) {
     faceOf(judge, ".judge-face"), el("b", { text: JUDGE_LOOK[judge]?.short || judgeName(judge) }), el("i.judge-pips")])));
   if (opening && showMoves()) ov.append(callers);
   ceremony = opening ? voteCeremony({
-    ballot: { chapter: 1, round: 4, event: "SMOKE CROWN CUP" },
+    ballot: { chapter: 1, round: 4, event: "SMOKE CROWN CUP", craft },
     host: ov, judges: JUDGE_IDS, contestants: CONTESTANTS, before: opening, after: beforeTable, base: base || {},
     rankBefore: ranked(openingTotals), rankAfter: ranked(before),
     rowOf, pointsOf: (row) => row.querySelector(".nc-pt"), medalOf: (row) => row.querySelector(".nc-rank"),

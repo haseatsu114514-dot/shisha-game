@@ -10,7 +10,7 @@ import { layers, flash } from "../core/ui.js";
 import { showJudgeBallots } from "./judge-ballot.js";
 import { verticalPortraits } from "../core/portrait-resolver.js";
 import { fxMode } from "./fx.js";
-import { VOTE_SCALE, givenBy, judgeLeftText, JUDGE_LOOK } from "./tournament-graphics.js";
+import { VOTE_SCALE, JUDGE_BUDGET, givenBy, judgeLeftText, JUDGE_LOOK } from "./tournament-graphics.js";
 
 /** 演出の出し方。"off"＝自動操作・早送り／"still"＝動きを減らす／"calm"＝揺れ・閃光を減らす／"full" */
 export const showMode = () => fxMode();
@@ -267,7 +267,7 @@ export function voteCeremony(o) {
   const total = (table, id) => (base[id] || 0) + judges.reduce((sum, j) => sum + (table[j]?.[id] || 0), 0);
   if (o.ballot && host?.isConnected && gifts.length && verticalPortraits() && showMode() !== "off") {
     return showJudgeBallots({ host, gifts, contestants, initialScore: id => total(before, id), ...o.ballot, bustOf, still: showMode() === "still",
-      remainingOf: judge => 10 - givenBy(before, judge),
+      budget: JUDGE_BUDGET, remainingOf: judge => JUDGE_BUDGET - givenBy(before, judge),
       colorOf: judge => JUDGE_LOOK[judge]?.color || "#d6bd94" });
   }
   if (!showMoves() || !gifts.length || !host?.isConnected) {

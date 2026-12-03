@@ -247,6 +247,11 @@ await suite("look_vertical", async (check) => {
     const cells = ballot.locator(".ballot-paper li:visible");
     const readScores = () => cells.evaluateAll(items => Object.fromEntries(items.map(item =>
       [item.dataset.contestant, Number(item.querySelector("strong b").textContent)])));
+    const chips = ballot.locator(".ballot-chips i");
+    const available = ballot.locator(".ballot-chips i.available");
+    assert.equal(await chips.count(), 10);
+    assert.equal(await available.count(), 5);
+    assert.match(await ballot.locator(".ballot-balance").innerText(), /8 → 5 点/);
     const { baseVotes, picks } = await page.evaluate(() => window.__remake.state.tournament.voteAttempt);
     const expected = { ...baseVotes };
     const add = ({ points }) => {
@@ -259,7 +264,9 @@ await suite("look_vertical", async (check) => {
     await ballot.locator(".ballot-next").tap();
     assert.equal(await ballot.getAttribute("data-judge"), "dr_charcoal");
     assert.deepEqual(await readScores(), expected, "all four scores carry over before the next vote");
+    assert.equal(await available.count(), 8);
     await ballot.locator(".ballot-comment:visible").waitFor();
+    assert.equal(await available.count(), 5);
     add(picks[1].dr_charcoal);
     assert.deepEqual(await readScores(), expected);
     await ballot.locator(".ballot-skip").tap();

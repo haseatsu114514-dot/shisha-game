@@ -861,7 +861,7 @@ async function tournamentDay() {
   save();
 
   if (out.rank === 1) {
-    state.tournament.victory = { step: 0, revealed: false };
+    state.tournament.victory = { step: 0, revealed: false, voteMix: { ...cs.mix } };
     save();
     // 千須の二口 →「もうだめだ」→ 10カウント → プチュン → 千須の持ち点10が先頭のはじめへ入り、優勝を締める（逆転ではない・#1282）
     // 審査待ちのなるの一言は、実際の調整実績（安定／立て直し／終盤帯外／記録不足）に合わせて差し替える。
@@ -874,7 +874,7 @@ async function tournamentDay() {
     await resultCountdown(cs, out.kind, state.tournament);
     retireScreen(); // カウント画面は次の場面で片付く
     playBgm("bgm_aftermath");
-    await sensuCutin(1, state.tournament);
+    await sensuCutin(1, state.tournament, cs);
     await playLive("ch1_tournament_reveal", venue("結果発表"));
     await resultTable(cs, 1, state.tournament);
     state.tournament.victory.revealed = true;
@@ -885,7 +885,7 @@ async function tournamentDay() {
     await playTournamentEvent(cs, "preresult", venue("まもなく結果発表"));
     await resultCountdown(cs, out.kind, state.tournament);
     retireScreen();
-    await sensuCutin(out.rank, state.tournament);
+    await sensuCutin(out.rank, state.tournament, cs);
     await resultTable(cs, out.rank, state.tournament);
     await playLive("ch1_tournament_defeat", venue("結果発表"));
     await play("remake_defeat_follow", { bg: TONARI_N });
@@ -993,7 +993,7 @@ async function resumeVictory() {
   playBgm("bgm_aftermath");
   const v = owner.tournament.victory;
   if (!v.revealed) {
-    await sensuCutin(1, state.tournament);
+    await sensuCutin(1, state.tournament, { mix: v.voteMix });
     if (state !== owner) return;
     await play("ch1_tournament_reveal", { bg: STAGE });
     if (state !== owner) return;

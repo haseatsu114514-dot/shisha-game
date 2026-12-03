@@ -21,7 +21,9 @@ async function preview() {
   const retries = new URLSearchParams(location.search).has("retries");
   const craft = sampleCraft(retries), attempt = sample.tournament;
   attempt.rulesVersion = 2;
-  if (new URLSearchParams(location.search).get("scene") === "vote") {
+  const params = new URLSearchParams(location.search);
+  if (params.get("scene") === "vote") {
+    if (params.get("recipe") === "single") craft.mix = { lemon: 12 };
     const root = document.documentElement;
     root.dataset.look = "vertical";
     root.removeAttribute("data-vt-result");
