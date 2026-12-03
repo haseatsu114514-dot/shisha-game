@@ -94,7 +94,8 @@ await suite("mix-temperature", async check => {
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, "portrait-equipment-choices.png"), animations: "disabled" });
     await comparison.locator("summary").click();
     assert.match(await comparison.locator("li").filter({ hasText: "80beat" }).textContent(), /一口で ＋12 → 15%/);
-    assert.match(await comparison.locator("li").filter({ hasText: "雲窯の椀" }).textContent(), /適温の幅 1.04 → 1.14倍/);
+    // 雲窯の器は評価で広さが変わらない（2026-12-02 RKR14。椀は ×0.96 で、店のハガルより狭い）
+    assert.match(await comparison.locator("li").filter({ hasText: "雲窯の椀" }).textContent(), /適温の幅 1.04 → 1倍/);
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, "portrait-equipment-comparison.png"), animations: "disabled" });
     await comparison.locator("summary").click();
     await page.locator('[data-test="opt-silicone_bowl"]').click();

@@ -113,6 +113,8 @@ try {
     assert.match(shown.name, /^雲窯の(筒|平)ハガル$/);
     for (const [id, ok] of shown.images) assert(ok, `画像が読めない: ${id}`);
     assert.deepEqual(await page.evaluate(() => window.__messages), [], '「これにする」の前は何も送らない');
+    assert.deepEqual([await frame.locator('#res-tier-name').textContent(), await frame.locator('#res-tier-text').textContent()],
+      ['初級', 'クリア！ 中級が開いた'], '結果の札に段とクリア');
     await page.screenshot({ path: `${out}/embed-result-${shape}.png` });
     await frame.locator('#keep').click();
     await page.waitForFunction(() => window.__messages.length >= 2);
@@ -122,11 +124,42 @@ try {
     assert.equal(messages.length, 2, `結果1回と閉じる合図だけ: ${JSON.stringify(messages)}`);
     const [result, exit] = messages;
     assert.equal(result.type, 'rokuro-result');
-    assert.equal(result.version, 1);
+    assert.equal(result.version, 2);
     assert.equal(result.shape, shape);
+    assert.equal(result.tier, 'easy', '本編が段を渡さなければ初級だけ');
+    assert.deepEqual(result.clears, ['easy']);
     assert.equal(result.hagal.capacity, capacity);
     assert.equal(result.hagal.glaze, 'thermo');
     assert.deepEqual(exit, { type: 'rokuro-exit' });
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+
+  // 段の札: 閉じた段は選べない。クリアすると、「もう一度」で戻ったはじめの札で、ひとつ上の段を選べる
+  {
+    const context = await browser.newContext({ viewport: { width: 375, height: 667 } });
+    const page = await context.newPage(), errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto(page_url('mute=1&tiers=easy&tier=easy&pilot=auto&shape=wan&rate=4'));
+    await until(page, '結果の札', s => s.phase === 'result');
+    assert.equal((await snap(page)).tier, 'easy');
+    await page.locator('#again').click();
+    assert(await page.locator('#intro').isVisible(), '「もう一度」は、はじめの札（段を選び直す）');
+    assert(await page.locator('[data-test="rokuro-tier-normal"]').isEnabled(), '初級をクリアすると中級が開く');
+    assert(await page.locator('[data-test="rokuro-tier-hard"]').isDisabled(), '上級は中級をクリアするまで閉じたまま');
+    assert.equal(await page.locator('[data-test="rokuro-tier-hard"] small').innerText(), '中級クリアで開く');
+    const fit = await page.locator('#intro').evaluate(el => {
+      const card = el.getBoundingClientRect(), talk = document.querySelector('.talk').getBoundingClientRect();
+      return { bottom: card.bottom, talk: talk.top };
+    });
+    assert(fit.bottom <= fit.talk + 1, `はじめの札がメグルの一言にかからない ${JSON.stringify(fit)}`);
+    await page.screenshot({ path: `${out}/tiers-again.png` });
+    await page.locator('[data-test="rokuro-tier-normal"]').click();
+    assert.equal(await page.locator('[data-test="rokuro-tier-normal"]').getAttribute('aria-pressed'), 'true');
+    await page.locator('#start').click();
+    const s = await snap(page);
+    assert.equal(s.tier, 'normal');
+    assert.deepEqual(s.sessionClears, ['easy']);
     assert.deepEqual(errors, []);
     await context.close();
   }

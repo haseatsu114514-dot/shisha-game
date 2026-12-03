@@ -83,8 +83,8 @@ button:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--gold);outl
 #board[data-step=cut] .pad-art{background-image:linear-gradient(transparent 58%,#fff 58% 61%,transparent 61%),radial-gradient(ellipse at 50% 46%,#c48a62 0 36%,transparent 37%)}
 .gauge{position:relative;width:78%;height:30px;border-radius:15px;background:#120c09;box-shadow:inset 0 0 0 2px #4a3324;display:none}
 #board[data-step=center] .gauge{display:block}
-.gauge .g-band{position:absolute;top:-4px;bottom:-4px;left:45%;width:33%;border:3px solid var(--gold);border-radius:8px;background:rgba(242,193,78,.25)}
-.gauge .g-over{position:absolute;top:0;bottom:0;left:92%;right:0;border-radius:0 15px 15px 0;background:rgba(224,87,58,.55)}
+.gauge .g-band{position:absolute;top:-4px;bottom:-4px;left:calc(var(--lo,.45) * 100%);width:calc((var(--hi,.78) - var(--lo,.45)) * 100%);border:3px solid var(--gold);border-radius:8px;background:rgba(242,193,78,.25)}
+.gauge .g-over{position:absolute;top:0;bottom:0;left:calc(var(--burst,.92) * 100%);right:0;border-radius:0 15px 15px 0;background:rgba(224,87,58,.55)}
 .gauge .g-fill{position:absolute;left:3px;top:5px;bottom:5px;width:calc(var(--p,0) * (100% - 6px));border-radius:10px;background:linear-gradient(90deg,#c48a62,#f2cfb4)}
 .gauge.over .g-fill{background:linear-gradient(90deg,#e0673a,#ffb199)}
 .shape-marks{position:absolute;left:0;right:0;bottom:16px;margin:0;padding:0;list-style:none;display:none}
@@ -285,3 +285,30 @@ button:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--gold);outl
 /* はじめの札は、場面（ろくろ）の中に収める（板の高さが最小の 1180 でも吹き出しにかからない） */
 .intro{top:15%}
 .intro-art{width:200px;height:200px;margin:-118px 0 0}
+/* 段（初級・中級・上級）。はじめの札で選ぶ。選んだ段は金、閉じた段は薄く、開き方を小さく添える */
+.intro p{margin-bottom:12px}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;margin:0 0 6px}
+.tier{display:grid;gap:2px;justify-items:center;padding:8px 4px 9px;border-radius:14px;border:3px solid rgba(29,43,82,.45);
+  background:linear-gradient(#fbf4e6,#efe2c8);color:#1d2033;box-shadow:0 4px 0 rgba(29,43,82,.35);font:inherit;cursor:pointer}
+.tier b{font-size:28px;font-weight:900;line-height:1.1}
+.tier small{font-size:17px;font-weight:700;color:#3d5a9e;line-height:1.2}
+.tier[aria-pressed=true]{border-color:var(--leaf);background:linear-gradient(#24356b,var(--lac));color:#fff6e6;box-shadow:0 0 0 3px var(--lac),0 4px 0 #070a16,0 0 16px rgba(243,220,154,.55)}
+.tier[aria-pressed=true] small{color:var(--leaf2)}
+.tier:disabled{opacity:.55;cursor:default;box-shadow:none}
+.tier:disabled small{color:#8a4a2a}
+.intro .tier-note{margin:0 0 14px;font-size:20px;color:#6b4a36}
+/* 結果の札の段の一言（クリアは金、まだなら控えめに） */
+.res-tier{display:flex;align-items:center;gap:12px;margin:2px 0 0;font-size:24px;font-weight:900;color:#6b4a36}
+.res-tier b{padding:2px 14px;border-radius:999px;background:var(--lac);color:#fff6e6;font-size:22px;box-shadow:0 0 0 2px var(--leaf)}
+.res-tier[data-cleared=true] span{color:#b0631a;text-shadow:0 0 10px rgba(243,220,154,.9)}
+/* 縦の短い画面（板の高さが 1440 未満）では、段の札を足した分だけはじめの札を詰める */
+@media (min-aspect-ratio: 1/2){
+  .intro{top:13%}
+  .intro-art{width:168px;height:168px;margin:-100px 0 -6px}
+  .intro p{font-size:22px;margin-bottom:8px}
+  .intro .tier-note{margin-bottom:10px;font-size:18px}
+  .tier{padding:6px 4px 7px}
+  .tier small{font-size:15px}
+}
+/* はじめの札を出している間は、いまやることの行を出さない（札の器の絵が重なるため。案内は「はじめる」の後に出る） */
+#board[data-phase=intro] .coach{visibility:hidden}

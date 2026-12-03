@@ -1,10 +1,11 @@
 // ろくろ（陶芸のミニゲーム・remake/previews/rokuro/model.mjs）の仕組み: 5工程の進み方、失敗（崩れ・底抜け・ねじれ）、
-// 評価と、焼き上がるハガルの性能（形の表と評価の上乗せ）、本編が受け取る結果の検査。
+// 評価と、焼き上がるハガルの性能（形ごとの表。評価・段は記録だけ）、段（初級・中級・上級）の難しさとクリア、本編が受け取る結果の検査。
 // node remake/test/rokuro_model.mjs
-import { workshopOpen, fireRokuro, collectRokuro } from '../js/core/rokuro.js';
+import { workshopOpen, fireRokuro, collectRokuro, keepsOlderPiece } from '../js/core/rokuro.js';
+import { EQUIP_WIDTH_FACTORS } from '../js/craft/temperature-model.js';
 import assert from 'node:assert/strict';
 import {
-  STEPS, SPEED_BANDS, CENTER, OPEN, PULL, SHAPES, SHAPE_IDS, GRADE_BONUS, WARP_LINE,
+  STEPS, SPEED_BANDS, CENTER, OPEN, PULL, SHAPES, SHAPE_IDS, WARP_LINE, TIERS, TIER_PARAMS, rokuroCleared,
   createThrow, step, throwResult, hagalSpec, readRokuroResult, gradeFor, nearestShape, pilotInput, totalScore, pullAccuracy,
 } from '../previews/rokuro/model.mjs';
 
@@ -36,9 +37,11 @@ for (const shape of SHAPE_IDS) {
   assert.equal(result.shape, shape);
   assert.equal(result.grade, 'S', `${shape}: ${result.score}`);
   assert.equal(result.hagal.capacity, SHAPES[shape].capacity);
-  assert.equal(result.hagal.widthFactor, Math.round((SHAPES[shape].widthFactor + GRADE_BONUS.S) * 100) / 100);
+  assert.equal(result.hagal.widthFactor, SHAPES[shape].widthFactor, '評価で広さは変わらない');
   assert.equal(result.hagal.glaze, 'thermo');
-  assert.equal(result.hagal.insightBonus, 1);
+  assert.equal(result.hagal.insightBonus, SHAPES[shape].insightBonus);
+  assert.equal(result.tier, 'normal', '段を選ばなければ中級（試作の時の難しさ）');
+  assert.equal(result.cleared, true);
   assert.equal(result.warped, false);
   assert.deepEqual(result.hagal.art, { cool: `bowl_empty_rokuro_${shape}.png`, hot: `bowl_empty_rokuro_${shape}_hot.png` });
 }
@@ -103,6 +106,7 @@ for (const shape of SHAPE_IDS) {
 {
   assert.equal(pullAccuracy(0.02), 1);
   assert(pullAccuracy(PULL.tolerance) > 0.5 && pullAccuracy(PULL.tolerance) < 0.6);
+  assert(pullAccuracy(0.1, TIER_PARAMS.easy.pull) > pullAccuracy(0.1) && pullAccuracy(0.1) > pullAccuracy(0.1, TIER_PARAMS.hard.pull), '初級ほど、ずれに甘い');
   const s = advanceTo('pull');
   run(s, DT * 2, { pedal: mid('pull') });
   // 短く触れただけなら、始めた挽き上げを取り消して回数を残す。
@@ -187,9 +191,21 @@ assert.deepEqual([95, 90, 89, 75, 74, 55, 54, 0].map(gradeFor), ['S', 'S', 'A', 
 assert.equal(totalScore({ center: 100, open: 100, pull: 100, shape: 100, cut: 100 }), 100);
 assert.equal(totalScore({}), 0);
 assert.deepEqual(Object.fromEntries(SHAPE_IDS.map(id => [id, [SHAPES[id].capacity, SHAPES[id].widthFactor]])),
-  { tsutsu: [18, 0.96], wan: [15, 1.04], hira: [13, 1.1] }, '筒は多く詰めて狭い、平は少なく広い');
-assert.equal(hagalSpec({ shape: 'wan', grade: 'C' }).widthFactor, 1.04);
-assert.equal(hagalSpec({ shape: 'wan', grade: 'B' }).widthFactor, 1.06);
+  { tsutsu: [18, 0.92], wan: [15, 0.96], hira: [13, 1] }, '筒は多く詰めて狭い、平は少なく広い');
+// 2026-12-02 オーナー「ガチ勢が使うってよりは市販ではない面白いスペック　ほぼコレクションアイテム」:
+// どの形・どの評価でも、店で買えるファンネル（80beat・ナイトサイド・雲窯ファンネル）より適温の幅が狭い。代わりに形ごとのくせを持つ
+const shopBest = Math.min(...['hagal_80beat', 'nightside_premier_hagal', 'kumogama_phunnel'].map(id => EQUIP_WIDTH_FACTORS.bowl[id]));
+for (const shape of SHAPE_IDS) for (const grade of ['C', 'B', 'A', 'S']) for (const tier of TIERS) {
+  const spec = hagalSpec({ shape, grade, tier });
+  assert(spec.widthFactor < shopBest, `${shape} ${grade} ${tier}: 店のファンネルより狭い`);
+  assert.equal(spec.widthFactor, SHAPES[shape].widthFactor, '評価・段は性能を変えない');
+  assert.equal(spec.tier, tier);
+  assert(spec.quirk && spec.quirkNote, `${shape}: くせがある`);
+}
+assert.equal(SHAPES.tsutsu.steamRate > 1 && SHAPES.tsutsu.coolingRate < 1, true, '筒は熱がこもる');
+assert.equal(SHAPES.wan.insightBonus, 2, '椀は示温釉がいちばん読みやすい');
+assert.equal(SHAPES.hira.pullRate > 1 && SHAPES.hira.coolingRate > 1, true, '平はひと口で熱が動き、すぐ冷める');
+assert.equal(hagalSpec({ shape: 'wan', grade: 'C' }).tier, 'normal', '段の分からない器は中級');
 assert.equal(hagalSpec({ shape: 'hira', grade: 'S', warped: true }).warped, true);
 assert.equal(hagalSpec({ shape: 'round', grade: 'S' }), null);
 assert.equal(hagalSpec(null), null);
@@ -203,7 +219,11 @@ assert(WARP_LINE > 0 && WARP_LINE < 1);
   const read = readRokuroResult(structuredClone(sent));
   assert.deepEqual(read.hagal, sent.hagal);
   assert.equal(readRokuroResult({ ...sent, hagal: { capacity: 99, widthFactor: 3 } }).hagal.capacity, 18, '送られた性能を信じない');
-  for (const bad of [null, [], 'x', { ...sent, type: 'dj-result' }, { ...sent, version: 2 }, { ...sent, shape: 'round' }, { ...sent, shape: '__proto__' }, { ...sent, grade: 'SS' },
+  assert.equal(read.tier, 'normal');
+  assert.deepEqual(read.clears, ['normal'], 'この結果自身のクリアも数える');
+  assert.deepEqual(readRokuroResult({ ...sent, clears: ['easy', 'hard', 'nope'] }).clears, ['easy', 'normal', 'hard'], '知らない段は捨てる');
+  assert.deepEqual(readRokuroResult({ ...sent, score: 40, grade: 'C', clears: 'hard' }).clears, [], 'C はクリアでない');
+  for (const bad of [null, [], 'x', { ...sent, type: 'dj-result' }, { ...sent, version: 1 }, { ...sent, tier: undefined }, { ...sent, tier: 'expert' }, { ...sent, shape: 'round' }, { ...sent, shape: '__proto__' }, { ...sent, grade: 'SS' },
     { ...sent, score: 120 }, { ...sent, score: 40 }, { ...sent, evenness: 2 }, { ...sent, evenness: 'a' }]) {
     assert.equal(readRokuroResult(bad), null, `受け取らない: ${JSON.stringify(bad)?.slice(0, 80)}`);
   }
@@ -227,12 +247,64 @@ assert(WARP_LINE > 0 && WARP_LINE < 1);
     assert(fireRokuro(s, piece(grade))); s.day++;
     assert(collectRokuro(s, true));
   }
-  assert.deepEqual(s.flags._rokuro_pieces, { wan: { grade: 'S', warped: false } });
+  assert.deepEqual(s.flags._rokuro_pieces, { wan: { grade: 'S', tier: 'normal', warped: false } });
   assert.deepEqual(s.owned, ['rokuro_wan']);
   assert.equal(s.equip.bowl, 'rokuro_wan');
   assert.equal(s.flags._rokuro_plays, 3);
   s.slot = 1;
   assert(!workshopOpen(s) && !fireRokuro(s, piece('S')));
+}
+
+// 10. 段: 初級は帯・線が広く輪がゆっくり、上級は細く速い。上手な人ならどの段でも最後まで挽けてクリア（評価B以上）
+{
+  const { easy, normal, hard } = TIER_PARAMS;
+  const width = band => band[1] - band[0];
+  assert(width(easy.center.band) > width(normal.center.band) && width(normal.center.band) > width(hard.center.band), '芯出しの金の帯');
+  assert(width(easy.open.target) > width(normal.open.target) && width(normal.open.target) > width(hard.open.target), '穴あけの金の線');
+  assert(easy.open.pierce > normal.open.pierce && normal.open.pierce > hard.open.pierce, '底の抜けやすさ');
+  assert(easy.pull.duration > normal.pull.duration && normal.pull.duration > hard.pull.duration, '金の輪の速さ');
+  assert(easy.center.burst > normal.center.burst && normal.center.burst > hard.center.burst, '押しすぎの余裕');
+  assert.equal(normal.center, CENTER, '中級は試作の時の値');
+  for (const tier of TIERS) for (const shape of SHAPE_IDS) {
+    const s = createThrow(tier), memory = {};
+    run(s, 60, state => pilotInput(state, shape, memory));
+    const r = throwResult(s);
+    assert.equal(r.tier, tier);
+    assert(r.cleared && rokuroCleared(r.grade), `${tier} ${shape}: 上手ならクリア（${r.grade} ${r.score}）`);
+  }
+  assert.equal(createThrow('expert').tier, 'normal', '知らない段は中級');
+  // 同じ雑な押し方でも、上級ほど早く崩れる
+  const collapseAt = tier => {
+    const s = createThrow(tier);
+    run(s, 0.5, { pedal: mid('center') });
+    let time = 0;
+    while (!s.collapses && time < 5) { step(s, DT, { pedal: mid('center'), press: true }); time += DT; }
+    return time;
+  };
+  assert(collapseAt('hard') < collapseAt('normal') && collapseAt('normal') < collapseAt('easy'), '上級ほど早く崩れる');
+  // クリアの線はどの段も評価B以上
+  assert.deepEqual(['S', 'A', 'B', 'C'].map(rokuroCleared), [true, true, true, false]);
+}
+
+// 11. 手元に残す器: 上の段ほど・同じ段なら評価が高いほど残る（性能は同じなので、記録としての順）
+{
+  const s = { chapter: 3, day: 10, slot: 0, flags: {}, owned: [], equip: {} };
+  const take = (grade, tier) => { assert(fireRokuro(s, { shape: 'hira', grade, tier })); s.day++; assert(collectRokuro(s, false)); };
+  take('S', 'easy');
+  assert.equal(keepsOlderPiece(s, { shape: 'hira', grade: 'B', tier: 'normal' }), false, '中級の B は初級の S より上');
+  take('B', 'normal');
+  assert.deepEqual(s.flags._rokuro_pieces.hira, { grade: 'B', tier: 'normal', warped: false });
+  assert.equal(keepsOlderPiece(s, { shape: 'hira', grade: 'S', tier: 'easy' }), true);
+  take('S', 'easy');
+  assert.equal(s.flags._rokuro_pieces.hira.tier, 'normal', '下の段の器では入れ替わらない');
+  // 段の無い古い記録は中級として比べる
+  s.flags._rokuro_pieces = { hira: { grade: 'A', warped: false } };
+  assert.equal(keepsOlderPiece(s, { shape: 'hira', grade: 'S', tier: 'easy' }), true);
+  assert.equal(keepsOlderPiece(s, { shape: 'hira', grade: 'C', tier: 'hard' }), false);
+  // 段の無い窯の器（段ができる前に窯に入れた）も受け取れる
+  s.flags._rokuro_pending = { shape: 'wan', grade: 'A', warped: false, readyDay: s.day };
+  assert(collectRokuro(s, false));
+  assert.equal(s.flags._rokuro_pieces.wan.tier, 'normal');
 }
 
 console.log('rokuro model ok');

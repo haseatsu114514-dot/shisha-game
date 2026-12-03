@@ -2,12 +2,17 @@
 // 仕組みは model.mjs、描画は render.mjs、音は sfx.mjs。ここは入力・毎コマの進行・画面の文字・本編との受け渡し。
 //
 // 本編からは DJ と同じく iframe で重ねて開く（?embed=1）。本編へ送るのは2つだけ:
-//   {type:'rokuro-result', version:1, grade, score, shape, steps, evenness, warped, collapses, piercedBottom, twisted, hagal}
-//     … 結果の札で「これにする」を押した時に1回だけ（「もう一度」で挽き直した分は送らない）
+//   {type:'rokuro-result', version:2, grade, score, shape, tier, cleared, clears, steps, evenness, warped, collapses, piercedBottom, twisted, hagal}
+//     … 結果の札で「これにする」を押した時に1回だけ（「もう一度」で挽き直した器は送らない）。clears は、この回
+//       （「もう一度」を含む）にクリアした段。本編は窯に入れた時に段のクリアを記録する（上級を初めてなら白火1つ）
 //   {type:'rokuro-exit'} … 「←」か「これにする」の後。本編は iframe を片付ける
 // 引数: ?embed=1 / ?mute=1 / ?vol=0〜1 / ?time=night（夜の工房）/ ?style=classic（顔アイコンを現行版の絵に）
+//       ?tiers=easy,normal（選べる段）&tier=normal（はじめに選んでおく段）&cleared=easy（クリア済みの段）
+//       … 本編が渡す。単体で開いた時（embed なし・tiers なし）は全部の段を選べて、はじめは中級
 //       ?pilot=auto&shape=tsutsu|wan|hira&rate=1〜6（試験用の自動操縦。上手な人の入力で最後まで挽く）
-import { STEPS, STEP_LABELS, SPEED_BANDS, SHAPES, CENTER, PULL, createThrow, step, throwResult, pilotInput, nearestShape } from './model.mjs';
+import { STEPS, STEP_LABELS, SPEED_BANDS, SHAPES, createThrow, step, throwResult, pilotInput, nearestShape,
+  TIERS, TIER_LABEL, ROKURO_CLEAR_GRADE } from './model.mjs';
+import { tierLockNote } from '../../js/core/play-tiers.js';
 import { draw, targetParams, easeParams, spawnSlip } from './render.mjs';
 import { createSfx } from './sfx.mjs';
 
@@ -29,6 +34,40 @@ $('studio').src = `${IMG}backgrounds/bg_kumogama_studio_${params.get('time') ===
 $('face').src = `${IMG}ui/face_icons/${params.get('style') === 'classic' ? '' : 'new/'}face_meguru.webp`;
 $('intro-art').src = art('bowl_empty_rokuro_wan.png');
 if (embedded) $('exit').hidden = false;
+
+// ── 段（初級・中級・上級）。初級は最初から、上の段はひとつ下の段のクリアで開く（この回にクリアした段でも開く） ──
+const tierList = name => (params.get(name) || '').split(',').filter(t => TIERS.includes(t));
+const givenOpen = embedded || params.has('tiers') ? tierList('tiers') : [...TIERS];
+const knownClears = new Set(tierList('cleared')), sessionClears = new Set();
+const clearedTier = t => knownClears.has(t) || sessionClears.has(t);
+function tierIsOpen(t) {
+  const i = TIERS.indexOf(t);
+  return i === 0 || givenOpen.includes(t) || TIERS.some((c, j) => j >= i - 1 && clearedTier(c));
+}
+const highestOpen = () => [...TIERS].reverse().find(tierIsOpen);
+const wantedTier = params.get('tier') || (embedded ? null : 'normal');
+let tier = TIERS.includes(wantedTier) && tierIsOpen(wantedTier) ? wantedTier : highestOpen();
+const TIER_HINT = { easy: '帯が広く、ゆっくり', normal: 'ふつう', hard: '帯が細く、輪が速い' };
+function renderTiers() {
+  $('tiers').replaceChildren(...TIERS.map(t => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tier';
+    b.dataset.tier = t;
+    b.dataset.test = `rokuro-tier-${t}`;
+    b.disabled = !tierIsOpen(t);
+    b.setAttribute('aria-pressed', String(t === tier));
+    const name = document.createElement('b'), note = document.createElement('small');
+    name.textContent = TIER_LABEL[t] + (clearedTier(t) ? ' ✓' : '');
+    note.textContent = tierIsOpen(t) ? TIER_HINT[t] : tierLockNote(t);
+    b.append(name, note);
+    b.addEventListener('click', () => { tier = t; renderTiers(); });
+    return b;
+  }));
+  const gift = embedded ? (clearedTier('hard') ? '上級はクリア済み' : '上級を初めてクリアすると白火1つ') : '';
+  $('tier-note').textContent = `評価${ROKURO_CLEAR_GRADE}以上でクリア。${gift}`;
+}
+renderTiers();
 
 // メグルの一言（「／」で改行。台詞の終わりに「。」を付けない）
 const LINES = {
@@ -64,9 +103,8 @@ const LINES = {
   finish: '削りと脚と穴は、／乾いたら僕がやっとく',
 };
 const PAD_WORDS = { open: '沈める', pull: '下から上へ', shape: '', cut: 'タップで切る' };
-// 帯の端に届く少し前に合図し、指を動かす余裕を作る。
-const CENTER_PRESS_CUE = (CENTER.band[0] + CENTER.sweet) / 2;
-const CENTER_RELEASE_CUE = (CENTER.sweet + CENTER.band[1]) / 2;
+// 帯の端に届く少し前に合図し、指を動かす余裕を作る。帯は段で違う（s.cfg.center）
+const centerCue = () => { const c = s.cfg.center; return { press: (c.band[0] + c.sweet) / 2, release: (c.sweet + c.band[1]) / 2 }; };
 
 let s = createThrow(), phase = 'intro', viewParams = null, lastResult = null, kept = false, memory = {};
 const fx = { collapse: 0, lift: 0, parts: [] };
@@ -134,7 +172,7 @@ function coachHtml() {
   switch (s.step) {
     case 'center': return '<em>金の帯</em>に合わせて、押す・離す';
     case 'open': return '長押しで沈めて、<em>金の線</em>で離す';
-    case 'pull': return `<em>金の輪</em>を追って、下から上へ（${Math.min(PULL.count, s.pulls.length + 1)}/${PULL.count}）`;
+    case 'pull': return `<em>金の輪</em>を追って、下から上へ（${Math.min(s.cfg.pull.count, s.pulls.length + 1)}/${s.cfg.pull.count}）`;
     case 'shape': return '左右に動かして、離すと決まる';
     case 'cut': return s.speed > SPEED_BANDS.cut[1] + 0.02 ? '<em>ペダルを戻して</em>、回転を止めよう' : '止まった。パッドをタップして切る';
   }
@@ -176,7 +214,7 @@ function handle(events) {
       case 'pullTap': say('pullTap'); break;
       case 'pullDone':
         sfx.play('pull', e.accuracy);
-        if (s.pulls.length < PULL.count) {
+        if (s.pulls.length < s.cfg.pull.count) {
           pop(`${e.index + 1}回目 ${mark(e.accuracy * 100)}`, e.accuracy < 0.6);
           say(e.short ? 'pullShort' : e.offSpeed ? 'pullFast' : e.accuracy >= 0.85 ? 'pullGood' : e.accuracy >= 0.6 ? 'pullOk' : 'pullBad', { force: true });
         }
@@ -188,6 +226,7 @@ function handle(events) {
         break;
       case 'done':
         lastResult = throwResult(s);
+        tierNews = clearNews(lastResult);
         setTimeout(showResult, reduced ? 300 : 1500);
         break;
     }
@@ -226,11 +265,11 @@ function updateUI() {
   pad.classList.toggle('down', input.press && phase === 'play');
   setOnce('release', !!(s.needRelease && input.press), v => pad.classList.toggle('release', v));
   let word = s.needRelease && input.press ? 'いったん離す' : PAD_WORDS[s.step] ?? '';
-  const centerRelease = s.step === 'center' && input.press && s.pressure >= CENTER_RELEASE_CUE;
+  const cue = centerCue(), centerRelease = s.step === 'center' && input.press && s.pressure >= cue.release;
   setOnce('centerRelease', centerRelease, v => pad.classList.toggle('center-release', v));
   if (s.step === 'center') {
     if (input.press) word = centerRelease ? '離す' : '押したまま';
-    else word = s.pressure > CENTER_PRESS_CUE ? '待つ' : '押す';
+    else word = s.pressure > cue.press ? '待つ' : '押す';
   }
   if (s.step === 'shape') word = `◀ ${SHAPES[nearestShape(s.shapeX)].label} ▶`;
   if (s.step === 'cut' && s.speed > SPEED_BANDS.cut[1] + 0.02) word = '止めてから';
@@ -259,6 +298,10 @@ function showResult() {
   $('res-name').textContent = h.name;
   $('res-capacity').textContent = `${h.capacity}g`;
   $('res-width').textContent = `×${h.widthFactor.toFixed(2)}`;
+  $('res-quirk').textContent = h.quirk;
+  $('res-tier-name').textContent = TIER_LABEL[r.tier];
+  $('res-tier-text').textContent = tierNews;
+  $('res-tier').dataset.cleared = String(r.cleared);
   $('res-note').textContent = r.warped ? '少しゆがんだ。それも味' : r.piercedBottom ? '底はメグルがつないだ' : r.twisted ? '底が少しねじれた' : '';
   $('result').hidden = false;
   $('keep').disabled = false;
@@ -268,8 +311,25 @@ function showResult() {
   $('keep').focus({ preventScroll: true });
 }
 
+/** 結果の札の段の一言。クリアなら、この回にクリアした段に入れる（開いた段は「もう一度」で選べる） */
+let tierNews = '';
+function clearNews(r) {
+  if (!r.cleared) return `評価${ROKURO_CLEAR_GRADE}以上でクリア`;
+  const first = !clearedTier(r.tier);
+  sessionClears.add(r.tier);
+  renderTiers();
+  if (!first) return 'クリア';
+  if (r.tier === 'hard') return embedded ? 'はじめてのクリア！ 窯に入れると白火が1つ届く' : 'はじめてのクリア！';
+  return `クリア！ ${TIER_LABEL[TIERS[TIERS.indexOf(r.tier) + 1]]}が開いた`;
+}
+
 function begin() {
-  s = createThrow();
+  s = createThrow(tier);
+  board.dataset.tier = s.tier;
+  const gauge = $('gauge'), c = s.cfg.center;
+  gauge.style.setProperty('--lo', String(c.band[0]));
+  gauge.style.setProperty('--hi', String(c.band[1]));
+  gauge.style.setProperty('--burst', String(c.burst));
   memory = {};
   viewParams = null;
   lastResult = null;
@@ -342,12 +402,21 @@ addEventListener('keyup', event => {
 });
 
 $('start').addEventListener('click', () => { sfx.start(); begin(); });
-$('again').addEventListener('click', () => { begin(); });
+// もう一度: はじめの札に戻って、段を選び直せる（この回に開いた段も選べる）
+$('again').addEventListener('click', () => {
+  phase = 'intro';
+  board.dataset.phase = phase;
+  lastResult = null;
+  $('result').hidden = true;
+  $('intro').hidden = false;
+  renderTiers();
+  $('start').focus({ preventScroll: true });
+});
 $('keep').addEventListener('click', () => {
   if (!lastResult || kept) return;
   kept = true;
   $('keep').disabled = true;
-  tell(lastResult);
+  tell({ ...lastResult, clears: TIERS.filter(t => sessionClears.has(t)) });
   if (embedded) { sfx.stop(); tell({ type: 'rokuro-exit' }); } else toast('このハガルに決めた');
 });
 $('exit').addEventListener('click', () => { if (!embedded) return; sfx.stop(); tell({ type: 'rokuro-exit' }); });
@@ -367,8 +436,8 @@ function frame(now) {
   const dt = real * rate;
   clock += dt;
   if (phase === 'play' && $('howto').hidden) {
-    if (pilot) Object.assign(input, pilotInput(s, pilotShape, memory));
-    else if (keyHold && s.step === 'pull' && s.pull) input.handY = Math.min(1, input.handY + dt / PULL.duration);
+    if (pilot) { memory.dt = dt; Object.assign(input, pilotInput(s, pilotShape, memory)); }
+    else if (keyHold && s.step === 'pull' && s.pull) input.handY = Math.min(1, input.handY + dt / s.cfg.pull.duration);
     const events = step(s, dt, input);
     offTime = s.speedState === 'ok' || s.done ? 0 : offTime + dt;
     handle(events);
@@ -390,5 +459,5 @@ else say('ready');
 
 /** 試験用: いまの状態 */
 export function snapshot() {
-  return { phase, step: s.step, done: s.done, scores: { ...s.scores }, speed: s.speed, pedal: input.pedal, pulls: [...s.pulls], shape: s.shape, result: lastResult, kept, say: $('say').dataset.line || '' };
+  return { phase, tier: s.tier, chosenTier: tier, sessionClears: [...sessionClears], step: s.step, done: s.done, scores: { ...s.scores }, speed: s.speed, pedal: input.pedal, pulls: [...s.pulls], shape: s.shape, result: lastResult, kept, say: $('say').dataset.line || '' };
 }

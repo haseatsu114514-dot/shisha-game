@@ -65,6 +65,10 @@ await suite("rokuro-workshop", async check => {
     assert.equal(fired.flags._rokuro_plays, 1);
     assert.equal(fired.flags._rokuro_pending.shape, "hira");
     assert.equal(fired.flags._rokuro_pending.readyDay, 35);
+    // はじめは初級だけが選べる。自動操縦の器は評価B以上なので、初級のクリアを窯入れと一緒に記録する（白火は上級だけ）
+    assert.equal(fired.flags._rokuro_pending.tier, "easy");
+    assert.deepEqual(fired.growth.playTiers.rokuro, { cleared: ["easy"], last: "easy" });
+    assert.notEqual(fired.growth.rewards?.["rokuro-hard"], true);
     assert(!fired.owned.includes("rokuro_hira"));
     await visit(page);
     await mapAt(page, 34, 1);
@@ -114,6 +118,38 @@ await suite("rokuro-workshop", async check => {
     assert(gear.art);
   });
 
+  await check("上級を初めてクリアして窯に入れると白火1つ", async page => {
+    await turbo(page);
+    await page.route("**/previews/rokuro/index.html?*", route => {
+      const url = new URL(route.request().url());
+      url.searchParams.set("pilot", "auto"); url.searchParams.set("shape", "wan"); url.searchParams.set("rate", "4");
+      return route.fulfill({ status: 302, headers: { location: url.href } });
+    }, { times: 1 });
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const { visitWorkshop } = await import("./js/daily/rokuro-workshop.js");
+      const s = core.newGame();
+      Object.assign(s, { chapter: 3, day: 34, slot: 0, money: 3000 });
+      Object.assign(s.flags, { _ch2_region: "tokyo", _intro_meguru: true, _rokuro_guided: true });
+      s.met.meguru = true;
+      s.growth = { ...s.growth, playTiers: { rokuro: { cleared: ["easy", "normal"] } } };
+      window.kilnVisit = visitWorkshop();
+    });
+    await page.locator(dt("rokuro-play")).click();
+    const src = await page.locator(dt("rokuro-frame")).getAttribute("src");
+    const query = new URL(src, "http://x").searchParams;
+    assert.equal(query.get("tiers"), "easy,normal,hard", "中級までクリア済みなら上級まで選べる");
+    assert.equal(query.get("tier"), "hard", "開いている中でいちばん上の段から");
+    assert.equal(query.get("cleared"), "easy,normal");
+    await page.frameLocator(dt("rokuro-frame")).locator("#keep").click({ timeout: 30000 });
+    assert.equal(await page.evaluate(() => window.kilnVisit), true);
+    const s = await stateOf(page);
+    assert.equal(s.flags._rokuro_pending.tier, "hard");
+    assert.deepEqual(s.growth.playTiers.rokuro, { cleared: ["easy", "normal", "hard"], last: "hard" });
+    assert.equal(s.growth.rewards["rokuro-hard"], true, "上級クリアの白火");
+    assert.equal(s.money, 0);
+  });
+
   await check("体験料と中断、第5章での受け取り", async page => {
     await turbo(page);
     await page.evaluate(async () => {
@@ -137,7 +173,7 @@ await suite("rokuro-workshop", async check => {
     await page.locator(dt("rokuro-play")).click();
     const frame = page.frameLocator(dt("rokuro-frame"));
     await frame.locator("#start").waitFor();
-    const result = { type: "rokuro-result", version: 1, shape: "tsutsu", grade: "S", score: 98, evenness: .9 };
+    const result = { type: "rokuro-result", version: 2, shape: "tsutsu", grade: "S", score: 98, evenness: .9, tier: "hard", clears: ["hard"] };
     await page.evaluate(data => window.postMessage(data, location.origin), result);
     await frame.locator("#exit").click();
     assert.equal(await page.evaluate(() => window.kilnVisit), false, "結果は工房のフレームからだけ受け取る");
@@ -163,7 +199,7 @@ await suite("rokuro-workshop", async check => {
     const received = await stateOf(page);
     assert.deepEqual([received.day, received.slot, received.money], [80, 1, 1000]);
     assert(received.owned.includes("rokuro_tsutsu"));
-    assert.deepEqual(received.flags._rokuro_pieces.tsutsu, { grade: "A", warped: true });
+    assert.deepEqual(received.flags._rokuro_pieces.tsutsu, { grade: "A", tier: "normal", warped: true }, "段のない古い窯の器は中級として残す");
     assert.equal(await page.evaluate(async () => (await import("./js/chapters/ch5-tokyo.js"))
       .tokyoSpotsNow().some(item => item.id === "ch5_tokyo_kumogama")), false);
   });

@@ -24,6 +24,8 @@ export const TIER_GAMES = Object.freeze({
   camel: Object.freeze({ title: "ラクダレース", clear: "その大会で3位以内" }),
   desert: Object.freeze({ title: "サンドボード", clear: "その段でヌールより先にゴール" }),
   dj: Object.freeze({ title: "DJ", clear: "そのセットをBランク以上で回しきる" }),
+  // 雲窯のろくろ（第3章東京。2026-12-02 オーナー「上級まであってクリアで火種」）。段のクリアは、器を窯に入れた時に記録する
+  rokuro: Object.freeze({ title: "ろくろ", clear: "その段で評価B以上の器を挽く" }),
 });
 
 /**

@@ -54,6 +54,8 @@
     <p class="kicker">雲窯 東京工房</p>
     <h1>ろくろで、ハガルを挽こう</h1>
     <p>熱で色が変わる、雲窯の器</p>
+    <div class="tiers" id="tiers" role="group" aria-label="難しさ"></div>
+    <p class="tier-note" id="tier-note"></p>
     <button id="start" type="button" class="gold big">はじめる</button>
   </section>
   <!-- 遊び方（？で開く） -->
@@ -66,17 +68,19 @@
       <li><i>5</i><b>糸切り</b><span>回転を止めて、パッドをタップ</span></li>
     </ol>
     <p class="how-foot">左のペダルで回転。<em>金の帯</em>がちょうどいい速さ</p>
+    <p class="how-foot">段は初級・中級・上級。評価B以上でクリアすると、ひとつ上の段が開く</p>
     <button id="howto-close" type="button" class="round close" aria-label="閉じる">✕</button>
   </section>
   <!-- 結果の札 -->
   <section id="result" class="card result" aria-label="できあがり" hidden>
     <p class="res-title" aria-hidden="true">できあがり</p>
     <div class="res-art"><i class="burst" aria-hidden="true"></i><img class="cool" id="res-cool" alt=""><img class="hot" id="res-hot" alt=""><span class="thermo">温めると朱に</span></div>
+    <p class="res-tier" id="res-tier"><b id="res-tier-name"></b><span id="res-tier-text"></span></p>
     <div class="res-head"><b class="res-grade" id="res-grade"></b><h2 id="res-name"></h2></div>
     <ul class="res-stats">
       <li><small>詰める量</small><b id="res-capacity"></b></li>
       <li><small>適温の広さ</small><b id="res-width"></b></li>
-      <li><small>示温釉</small><b>熱が色で見える</b></li>
+      <li><small>くせ</small><b id="res-quirk"></b></li>
     </ul>
     <p class="res-note" id="res-note"></p>
     <div class="res-btns"><button id="again" type="button">もう一度</button><button id="keep" type="button" class="gold">これにする</button></div>
