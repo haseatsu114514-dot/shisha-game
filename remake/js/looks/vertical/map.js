@@ -53,9 +53,11 @@ function readPins(source) {
     const peopleRow = pin.querySelector(".pin-people");
     const people = Array.from(peopleRow?.querySelectorAll(".pin-person") || [], (person) => {
       const name = person.getAttribute("alt") || person.getAttribute("aria-label") || "";
+      const role = person.dataset.personRole;
       return {
         src: person.localName === "img" ? person.currentSrc || person.src : "",
-        name: shop && person.dataset.personRole === "owner" && name === "見知らぬ客" ? "？？？" : name,
+        name: shop && role === "owner" && name === "見知らぬ客" ? "？？？" : name,
+        role,
       };
     });
     const speech = pin.getAttribute("aria-label") || name;
@@ -100,7 +102,7 @@ export function createMapScene(frame) {
   let lastMap = null, sourcePins = [], list = [], ordered = [];
   let sel = null, overview = false, listOpen = false, cam = null, viewBox = null;
   let pinList = null, pinWidth = null, pinViews = new Map(), markedPin = null;
-  let cardPin = null, cardVisitHint = "", sheetSig = "", actionSig = "", lastLiveSel = null;
+  let cardPin = null, sheetSig = "", actionSig = "", lastLiveSel = null;
   let photo = null, photoUrl = "", photoPin = null, photoCatalog = null, photoTime = null;
   let regionKey = null, getRegionSpots = null, regionDefinitions = null;
   let revealSpot = null, revealPosition = null, poppingPin = null;
@@ -199,15 +201,18 @@ export function createMapScene(frame) {
     node.classList.toggle("under", node.dataset.spot !== (revealSpot || sel) && py < viewBox.w * 0.2);
   }
 
-  // 在店データの先頭に店主が来る。顔は先頭と来客1人を重ね、後ろの人数を数で出す。
-  function avatars(pin, onMap = false) {
-    const [primary = { glyph: pin.glyph }, guest] = pin.people;
-    const face = (person, className) => el(className, [person.src
+  function face(person, className = "span.vt-ava") {
+    return el(className, [person.src
       ? el("img", { src: person.src, alt: "" }) : el("i", { text: person.glyph || "？" })]);
-    return el(onMap ? "span.vt-avatars.vt-pin-faces" : "span.vt-avatars", { "aria-hidden": "true" }, [
-      face(primary, "span.vt-ava"),
+  }
+
+  // 行き先カードと一覧では、先頭の顔にもう1人の顔と人数を重ねる。
+  function avatars(pin) {
+    const [primary = { glyph: pin.glyph }, guest] = pin.people;
+    return el("span.vt-avatars", { "aria-hidden": "true" }, [
+      face(primary),
       guest ? face(guest, "span.vt-ava.guest") : null,
-      guest && !onMap ? el("span.vt-guest-count", { text: `+${pin.people.length - 1}` }) : null,
+      guest ? el("span.vt-guest-count", { text: `+${pin.people.length - 1}` }) : null,
     ]);
   }
 
@@ -244,47 +249,50 @@ export function createMapScene(frame) {
     pinList = list;
     pinWidth = mapK;
     markedPin = highlight;
-    pins.replaceChildren(...list.map((pin) => el(`div.vt-pin${pin.off ? ".off" : ""}${pin.closed ? ".closed" : ""}${pin.guide ? ".guide" : ""}${pin.art ? ".has-art" : ""}`, {
-      style: { left: `${pin.x}%`, top: `${pin.y}%` }, dataset: { spot: pin.id }, "aria-current": String(pin.id === highlight),
-    }, [
-      el("i.vt-pin-ring"),
-      el("span.vt-pin-body", [
-        signOf(pin, mapK),
-        // 居る人の顔は、看板の左上に小さく（元の地図の顔の列と同じ役割）
-        pin.people.length ? avatars(pin, true) : null,
-        pin.closed ? el("em.vt-pin-badge.off", { text: "休" }) : pin.badge ? el(`em.vt-pin-badge${pin.hidane ? ".hidane" : ""}`, { text: pin.badge }) : null,
-        pin.lesson ? el("em.vt-pin-lesson", { text: pin.lesson }) : null,
-      ]),
-      el("button.vt-pin-hit", { type: "button", "aria-label": pin.speech, dataset: { test: `vt-pin-${pin.id}` },
-        onclick: (event) => { event.stopPropagation(); if (pin.id === sel && !overview) go(); else select(pin.id); } }),
-    ])));
+    pins.replaceChildren(...list.map((pin) => {
+      const owner = pin.people.find(person => person.role === "owner");
+      const guests = pin.people.filter(person => person.role === "guest");
+      return el(`div.vt-pin${pin.off ? ".off" : ""}${pin.closed ? ".closed" : ""}${pin.guide ? ".guide" : ""}${pin.art ? ".has-art" : ""}`, {
+        style: { left: `${pin.x}%`, top: `${pin.y}%` }, dataset: { spot: pin.id }, "aria-current": String(pin.id === highlight),
+      }, [
+        el("i.vt-pin-ring"),
+        el("span.vt-pin-body", [
+          signOf(pin, mapK),
+          owner || guests.length ? el("span.vt-avatars.vt-pin-faces", { "aria-hidden": "true" }, [
+            owner ? face(owner) : null,
+            guests.length ? el("span.vt-guest-count", { text: `+${guests.length}` }) : null,
+          ]) : null,
+          pin.closed ? el("em.vt-pin-badge.off", { text: "休" }) : pin.badge ? el(`em.vt-pin-badge${pin.hidane ? ".hidane" : ""}`, { text: pin.badge }) : null,
+          pin.lesson ? el("em.vt-pin-lesson", { text: pin.lesson }) : null,
+        ]),
+        el("button.vt-pin-hit", { type: "button", "aria-label": pin.speech, dataset: { test: `vt-pin-${pin.id}` },
+          onclick: (event) => { event.stopPropagation(); if (pin.id === sel && !overview) go(); else select(pin.id); } }),
+        // 名前はボタンの読み上げにも含まれるので、補足の吹き出しは視覚表示だけにする。
+        guests.length ? el("span.vt-pin-guests", { "aria-hidden": "true", text: `来客：${guests.map(person => person.name).join("、")}` }) : null,
+      ]);
+    }));
     pinViews = new Map([...pins.children].map(node => [node.dataset.spot, node]));
     markUnder();
   }
 
   function renderCard() {
     const pin = current();
-    const visitHint = state?.chapter === 1 && pin?.id === "tonari"
-      ? textOf(liveMap()?.querySelector('[data-test="map-visit-hint"]')) : "";
-    if (cardPin === pin && cardVisitHint === visitHint) return;
+    if (cardPin === pin) return;
     cardPin = pin;
-    cardVisitHint = visitHint;
     name.innerHTML = `<b>${escapeHtml(pin?.name || "")}</b>`;
     if (!pin) { card.replaceChildren(); return; }
     const [primary, ...guests] = pin.people;
     const who = primary?.name || pin.area || pin.name;
-    const perk = pin.closed || pin.off
-      ? el("span.vt-perk.stop", { text: pin.status || "いまは行けない" })
-      : pin.cost ? el("span.vt-perk.price", [el("b", { text: yen(pin.cost) }), el("small", { text: "円" })])
-      : visitHint || pin.status ? el("span.vt-perk", [el("small", { text: visitHint || pin.status })]) : null;
-    card.classList.toggle("closed", pin.closed || pin.off);
+    // tonari の客席では料金を取らない。入店後に有料の別行動を選ぶ場合はそちらで表示する。
+    const price = pin.cost > 0 || (pin.id === "tonari" && !pin.locked)
+      ? el("span.vt-perk.price", [el("b", { text: yen(pin.cost) }), el("small", { text: "円" })]) : null;
     card.replaceChildren(
       ...(photo ? [photo] : []),
       el("div.vt-who", [
         avatars(pin), el("b", { text: who }),
         guests.length ? el("span.sr-only", { text: `ほか在店：${guests.map((person) => person.name).join("、")}` }) : null,
       ]),
-      ...(perk ? [perk] : []),
+      ...(price ? [price] : []),
     );
   }
 

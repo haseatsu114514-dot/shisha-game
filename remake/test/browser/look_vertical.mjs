@@ -865,30 +865,49 @@ await suite("look_vertical", async (check) => {
     const card = page.locator(t("vt-dest"));
     const name = card.locator(".vt-who > b");
     const count = card.locator(".vt-guest-count");
+    const pin = page.locator('.vt-pin[data-spot="tonari"]');
+    const pinCount = pin.locator(".vt-guest-count");
+    const guestHint = pin.locator(".vt-pin-guests");
     assert.equal(expected.length, 2);
     await waitScene(page, "map");
-    await openMapList(page);
-    await page.locator(t("vt-row-tonari")).tap();
+    await page.locator(t("vt-chip-list")).click();
+    await page.locator(t("vt-row-tonari")).click();
     assert.equal(await name.textContent(), expected[0]);
+    assert.equal(await card.locator(".vt-perk").textContent(), "0円");
+    assert.doesNotMatch(await card.textContent(), /客席でつむぎに会える/);
     assert.equal(await count.textContent(), "+1");
     assert.deepEqual(await card.locator(".vt-avatars img").evaluateAll(faces => faces.map(face => face.currentSrc.split("/").at(-1))),
       ["face_sumi.webp", "face_tsumugi.webp"]);
     assert.equal(await card.locator(".sr-only").textContent(), `ほか在店：${expected[1]}`);
     const bounds = await card.locator(".vt-ava").evaluateAll(faces => faces.map(face => face.getBoundingClientRect().toJSON()));
     assert(bounds[0].width > bounds[1].width && bounds[0].right > bounds[1].left, "the host is larger and overlaps the guest");
+    assert.equal(await pinCount.textContent(), "+1");
+    assert.deepEqual(await pin.locator(".vt-ava img").evaluateAll(faces => faces.map(face => face.src.split("/").at(-1))), ["face_sumi.webp"]);
+    await guestHint.waitFor({ state: "hidden" });
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-one-guest.png` });
+    // 札の上にある移動ボタンが、来客人数の表示を含む範囲のポインター操作を受ける。
+    await pinCount.hover({ force: true });
+    await guestHint.waitFor();
+    assert.equal(await guestHint.textContent(), `来客：${expected[1]}`);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-guest-hover.png` });
+    await page.mouse.move(0, 0);
+    await guestHint.waitFor({ state: "hidden" });
 
     const more = await page.evaluate(() => window.openGuestMap(true));
     assert.equal(more.length, 3);
     await page.waitForFunction(() => document.querySelector('[data-test="pin-tonari"] .pin-people')?.children.length === 3);
-    await openMapList(page);
-    await page.locator(t("vt-row-tonari")).tap();
+    await page.locator(t("vt-chip-list")).click();
+    await page.locator(t("vt-row-tonari")).click();
     assert.equal(await name.textContent(), more[0]);
     assert.equal(await count.textContent(), "+2");
     assert.equal(await card.locator(".vt-ava").count(), 2);
     assert.equal(await card.locator(".sr-only").textContent(), `ほか在店：${more.slice(1).join("、")}`);
+    assert.equal(await pinCount.textContent(), "+2");
+    await pinCount.hover({ force: true });
+    await guestHint.waitFor();
+    assert.equal(await guestHint.textContent(), `来客：${more.slice(1).join("、")}`);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-two-guests.png` });
-  }, { ...SHORT, pageEntry: entry });
+  }, { ...SHORT, hasTouch: false, isMobile: false, pageEntry: entry });
 
   await check("first-shop-errand-shows-lemon-plus-without-scrolling", async page => {
     await page.evaluate(async () => {
