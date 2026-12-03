@@ -713,7 +713,7 @@ export async function stepVent(cs) {
   await waitBenchReady(cs, "holes");
   const first = ["rehearsal", "practice", "tournament"].includes(cs.mode) && !state.flags._lotos_vent_hint;
   const hint = first ? "スミ「迷ったら通気は開けとけ。閉じれば熱がこもって、待ちも一口も強くなる」" : "";
-  const panel = stepPanel("holes", "蓋の通気", hint, { brief: "蓋の通気を選ぶ" });
+  const panel = stepPanel("holes", "蓋の通気", hint, { brief: "蓋の通気を選ぶ", presentationStep: "vent" });
   if (first) state.flags._lotos_vent_hint = true;
   // 作業面には蓋そのものを出す。ボタンへ触れる・フォーカスするたびに、通気の開け閉めの絵を切り替える。
   const preview = el("div.vent-preview", { role: "img", dataset: { test: "vent-preview" } });

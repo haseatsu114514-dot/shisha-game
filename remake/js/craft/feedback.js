@@ -205,16 +205,17 @@ function neutralDeductionReason(cs) {
 
 // 判定前の「見ている」間に出す一言。地の文の説明ではなく、本人が話す体で短く。
 const WATCH = {
-  sumi: { default: "手元を見ているぞ。落ち着いていけ" },
+  sumi: { vent: "迷ったら蓋の通気は開けとけ。閉じると熱がこもる", default: "手元を見ているぞ。落ち着いていけ" },
   dr_charcoal: {
     setup: "水の加減、見ていきますね", pack: "詰め方を見ていきます", holes: "穴の配置を見ていきましょう",
+    vent: "蓋の通気で熱の逃げ方が変わります",
     heat: "炭の熾き具合を見ていきます", place: "炭の置き方を見てみましょう", care: "ここからの熱の管理を見ていきます",
     default: "ここからの手順を見ていきますね",
   },
   uezono: { steam: "さて、蒸らしだねえ。楽しみだ", pull: "どんな味になるか見てみよう", default: "ここからだねえ、楽しみにしてるよ" },
   emil: { mix: "……配分を見ている", steam: "……葉の時間を見ている", pull: "……味の変化を見ている", default: "……ここからを見ている" },
   sensu: { care: "……ここからの手際を見ていよう", default: "……ここからを見ていよう" },
-  da_silva: { holes: "さて、通り道の作り方だ", heat: "炭、見せてもらうぞ", default: "審査席から見てるぞ" },
+  da_silva: { holes: "さて、通り道の作り方だ", vent: "蓋を閉じれば熱が残るぞ", heat: "炭、見せてもらうぞ", default: "審査席から見てるぞ" },
 };
 
 export function watchLine(id, step) {

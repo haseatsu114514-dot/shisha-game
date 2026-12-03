@@ -8,6 +8,7 @@ export function invitationCost(event) {
   return 0;
 }
 export const invitationGrowth = (event) => event === "__sumi_baito__" || event === "__mukai_baito__" ? { points: 1 } : { budget: 1, points: 2 };
+export const invitationSlots = (event) => event === "__sumi_baito__" ? 2 : 1;
 
 // 店内の試飲だけは当日の夜にも向かえる。昼限定の外出・定休日の私的な約束は延長しない。
 export const storeInvitationSpot = (message) => message?.accept_event === "interaction_minto_noon_01"
