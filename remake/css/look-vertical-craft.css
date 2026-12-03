@@ -488,8 +488,6 @@
 /* 穴あけのアルミと雑念回避の盤は絵の中央を使う。数字は工程の帯の下、盤の上端へ。 */
 .vtc:is([data-step="holes"], [data-step="dodge"]) .vtc-count { top: calc(8 * var(--u)); height: calc(6.5 * var(--u)); font-size: calc(6 * var(--u)); }
 .vtc-count.go { color: #ffe2a6; }
-.vtc-count.pop { animation: vtc-count-pop 0.45s var(--ease-out); }
-@keyframes vtc-count-pop { from { transform: scale(1.6); opacity: 0; } }
 
 /* ───────── 蒸らし時間（試作の timer・VPL105・VPL127〜VPL130）: 上に縦長のキッチンタイマー、下に早見とリセット、分・秒・スタート ───────── */
 .vtc[data-step="timer"] .vtc-pic { -webkit-mask-image: linear-gradient(180deg, #000 0, #000 93%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 93%, transparent 100%); }
@@ -503,8 +501,6 @@
 .vtc-lcd path, .vtc-lcd circle { fill: #192e2812; } .vtc-lcd .on { fill: currentColor; }
 .vtc-kt { position: absolute; transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 3cqw; background: transparent; color: #27342e; font-weight: 800; line-height: 1.1; mix-blend-mode: multiply; touch-action: manipulation; }
 .vtc-kt:disabled { opacity: 0.4; }
-.vtc-kt.hit { animation: vtc-kt-hit 0.2s ease-out; }
-@keyframes vtc-kt-hit { 0% { background: #0003; transform: translate(-50%, calc(-50% + 0.25cqw)); } 100% { background: transparent; transform: translate(-50%, -50%); } }
 .vtc-timer.go .vtc-lcd { animation: vtc-lcd-go 0.6s steps(2) 1; }
 @keyframes vtc-lcd-go { 50% { opacity: 0.25; } }
 /* 慣れた人だけの「雑念回避を短めにする」（工程の並びのすぐ下） */

@@ -1,6 +1,6 @@
 // 本編の在庫と計量ボタンを、縦試作のジャンル別の棚に並べる。
 import { el } from "../../../core/util.js";
-import { setText } from "../../../core/dom-write.js";
+import { setAttr, setFlag, setText } from "../../../core/dom-write.js";
 import { DB } from "../../../core/data.js";
 import { FLAVORS } from "../../../daily/tonari-floor-data.js";
 import { GENRES } from "./art.js";
@@ -50,6 +50,7 @@ export const mixView = {
     const ctrl = el("div.vtc-mix-controls", [shelfHead, shelf, el("div.vtc-mix-footer", [tools, selected, ok])]);
     let panel, selection, rows = [], chosen, sort;
     const extras = [], holds = [];
+    const layerOpacity = [];
     const available = source => source?.isConnected && !source.disabled && !source.closest("[inert]");
     function proxy(source, repeat = false) {
       const button = el("button.vtc-bench-button", { type: "button", text: source.textContent,
@@ -179,25 +180,33 @@ export const mixView = {
         let red = 0;
         for (const item of rows) {
           const amount = item.liveAmount.textContent;
-          setText(item.amount, amount);
-          const weight = parseFloat(amount);
-          setText(item.badge, weight ? String(weight) : "");
-          if (redLeaves.has(item.id)) red += weight;
+          if (item.shownAmount !== amount) {
+            item.shownAmount = amount;
+            item.weight = parseFloat(amount);
+            setText(item.amount, amount);
+            setText(item.badge, item.weight ? String(item.weight) : "");
+          }
+          if (redLeaves.has(item.id)) red += item.weight;
         }
         for (const { source, button } of extras) {
-          button.disabled = source.disabled;
-          if (source.hasAttribute("aria-pressed")) button.setAttribute("aria-pressed", source.getAttribute("aria-pressed"));
+          setFlag(button, "disabled", source.disabled);
+          if (source.hasAttribute("aria-pressed")) setAttr(button, "aria-pressed", source.getAttribute("aria-pressed"));
         }
         const lcd = live.querySelector(".lcd").textContent;
         const [total, cap] = lcd.split("/").map(parseFloat);
         const fill = total / cap, redRatio = total ? red / total : 0;
         const alpha = v => Math.max(0, Math.min(1, v));
         const partial = alpha(fill / .26), full = alpha((fill - .5) / .5);
-        [1, partial, partial * redRatio, full, full * redRatio].forEach((a, i) => { layers[i].style.opacity = a.toFixed(2); });
+        [1, partial, partial * redRatio, full, full * redRatio].forEach((a, i) => {
+          const opacity = a.toFixed(2);
+          if (layerOpacity[i] === opacity) return;
+          layerOpacity[i] = opacity;
+          layers[i].style.opacity = opacity;
+        });
         setText(grams, `${total.toFixed(1)}g`);
         const source = live.querySelector('[data-test="mix-ok"]');
-        ok.disabled = source.disabled;
-        ok.title = source.textContent;
+        setFlag(ok, "disabled", source.disabled);
+        setAttr(ok, "title", source.textContent);
       },
     };
   },
