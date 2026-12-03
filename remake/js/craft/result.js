@@ -325,12 +325,16 @@ export async function resultCountdown(cs, kind, attempt = null, opts = {}) {
     `${leafName}の香り`, "審査員の目元", "会場のざわめき", "スミさんの背中", "tonariのカウンター",
   ];
   SE.drumroll(fast ? 0.5 : 5.5);
+  let countMotion;
+  num.classList.add("pop");
   for (let n = 10; n >= 0; n--) {
     num.textContent = String(n);
     ring.style.setProperty("--count", String(n / 10));
-    num.classList.remove("pop");
-    void num.offsetWidth;
-    num.classList.add("pop");
+    countMotion?.cancel();
+    countMotion = num.animate([
+      { transform: "translate(-50%, -50%) scale(1.6)", opacity: 0.2 },
+      { transform: "translate(-50%, -50%)", opacity: 1 },
+    ], { duration: 450, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
     screen.dataset.count = String(n);
     cards.forEach((card, k) => card.classList.toggle("spot", n <= 1 || spotOrder[(10 - n) % 4] === k));
     SE.count();

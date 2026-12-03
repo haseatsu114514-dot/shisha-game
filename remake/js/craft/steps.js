@@ -419,6 +419,10 @@ export async function stepMix(cs) {
     temperaturePreview.title = `${expressive ? "緑はおいしく作れる範囲。低めと高めで香りが変わる。" : "緑は適温の目安。中央はこの配合で合わせやすい温度。"} 装備×メーカー適温幅 ×${m.totalWidthScale.toFixed(2)}（${synergyText}）`;
     regLine.textContent = reg ? `${info.regOk ? "✓" : "✗"} ${reg.label}` : "";
     regLine.classList.toggle("ok", info.regOk);
+    if (reg === REGULATION[2]) {
+      const berry = flavorFamilyGrams(cs.mix, reg.flavor);
+      regLine.dataset.progress = `合計 ${Number(total.toFixed(1))}/12g　苺 ${Number(berry.toFixed(1))}/${reg.min}g`;
+    }
     recipeLine.textContent = info.recipe && state.recipes?.[info.recipe.id] ? `📖 ${info.recipe.name}` : "";
     okBtn.disabled = !(total >= 12 && total <= cap && info.regOk && (!singleStyle || !cs.singleStyle || Object.values(cs.mix).filter(g=>g>0).length===1));
     if(singleStyle)singleStyle.setAttribute("aria-pressed",String(!!cs.singleStyle));
@@ -719,7 +723,9 @@ export async function stepVent(cs) {
   const preview = el("div.vent-preview", { role: "img", dataset: { test: "vent-preview" } });
   const drawVent = (value) => {
     const open = value !== "closed";
-    preview.dataset.vent = open ? "open" : "closed";
+    const vent = open ? "open" : "closed";
+    if (preview.dataset.vent === vent) return;
+    preview.dataset.vent = vent;
     preview.setAttribute("aria-label", open ? "蓋の通気：開けた状態。熱が外へ逃げる" : "蓋の通気：閉じた状態。熱がこもる");
     preview.innerHTML = ventLidSvg(open) + `<p><b>${open ? "通気を開ける" : "通気を閉じる"}</b><span>${open ? "熱が外へ逃げる（標準）" : "熱がこもる"}</span></p>`;
   };

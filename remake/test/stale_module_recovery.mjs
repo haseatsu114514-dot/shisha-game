@@ -33,6 +33,24 @@ import { isDynamicImportFailure, createStaleModuleRecovery, installStaleModuleRe
   assert.equal(recovery.shown, true);
 }
 
+// 先に登録された復帰画面が同じイベントを処理したら、帯を重ねず次の未処理イベントは拾える。
+{
+  const notes = [];
+  const recovery = createStaleModuleRecovery({
+    canResume: () => true,
+    requestResume: () => {},
+    reload: () => {},
+    notify: note => notes.push(note),
+  });
+  const failure = new TypeError('Failed to fetch dynamically imported module: chunk.js');
+  assert.equal(recovery.handleRejection({ reason: failure, defaultPrevented: true }), false);
+  assert.equal(recovery.handleError({ error: failure, defaultPrevented: true }), false);
+  assert.equal(recovery.shown, false);
+  assert.equal(notes.length, 0);
+  assert.equal(recovery.handleRejection({ reason: failure, defaultPrevented: false }), true);
+  assert.equal(notes.length, 1);
+}
+
 // 再読み込みの手順: 再開できる時は「再開要求→再読み込み」の順で、保存は行わない。
 {
   const order = [];

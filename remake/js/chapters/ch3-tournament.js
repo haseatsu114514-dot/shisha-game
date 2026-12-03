@@ -56,7 +56,11 @@ import { JUDGES, CONTESTANTS, tournamentProgress, restoreResources,
 
 const REQUIRED = ["tournament_day", "national_craft", "national_adjustment", "national_result", "national_defeat"]
   .map(id => `ch3_${id}`);
-const setupWithWater = async cs => { await stepSetup(cs); await stepWater(cs); };
+const setupWithWater = async cs => {
+  await stepSetup(cs);
+  await waitBenchReady(cs, "water");
+  if (benchRoot(cs)) await stepWater(cs);
+};
 const STEPS = [setupWithWater, stepMix, stepPack, runHoles, stepPlace, runHeat,
   stepSteamTime, runSteamDodge, cs => runPull(cs, { holdFailedResult: true }),
   cs => runCare(cs, { round: 1, holdFailedResult: true }), cs => runCare(cs, { round: 2, holdFailedResult: true })];
@@ -212,6 +216,7 @@ function renderEntry(owner) {
 
 function renderReady(owner) {
   void warmBenchEntry("tournament");
+  void warmBenchEntry("tournament", "water");
   card(owner, "ready", "一台で、最後まで。", "四人一斉の一発勝負。提供後も同じ一台を二度調整し、審査員の持ち点で順位を決める。", [
     button(owner, "制作を始める", "craft-start", async () => {
       const p = progress();

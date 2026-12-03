@@ -87,7 +87,7 @@ const LINES = {
   shallow: 'もう少し深く。／底は指一本ぶん残すんだ',
   pierce: 'あ、抜けた。いいねえ。／底は僕がつなぐよ',
   openDone: 'いい底。／フレーバーがちゃんと座る',
-  pull: '壁を挽き上げよう。／金の輪について、下から上へ',
+  pull: '壁を挽き上げよう。／パッドの金の輪を、下から上へ',
   pullGood: '……きれいすぎる。／もう一回、下から',
   pullOk: 'うん、いい厚み。／もう一回、下から',
   pullBad: '急かしたね。／土は全部覚えてるよ',
@@ -179,7 +179,7 @@ function coachHtml() {
   switch (s.step) {
     case 'center': return '<em>金の帯</em>に合わせて、押す・離す';
     case 'open': return '長押しで沈めて、<em>金の線</em>で離す';
-    case 'pull': return `<em>金の輪</em>を追って、下から上へ（${Math.min(s.cfg.pull.count, s.pulls.length + 1)}/${s.cfg.pull.count}）`;
+    case 'pull': return `パッドで<em>金の輪</em>を追う（${Math.min(s.cfg.pull.count, s.pulls.length + 1)}/${s.cfg.pull.count}）`;
     case 'shape': return '左右に動かして、離すと決まる';
     case 'cut': return s.speed > SPEED_BANDS.cut[1] + 0.02 ? '<em>ペダルを戻して</em>、回転を止めよう' : '止まった。パッドをタップして切る';
   }
@@ -285,6 +285,12 @@ function updateUI() {
   if (s.step === 'center') {
     $('gauge').style.setProperty('--p', s.pressure.toFixed(3));
     setOnce('over', s.pressure > 0.86, v => $('gauge').classList.toggle('over', v));
+  }
+  if (s.step === 'pull') {
+    const guide = $('pull-guide');
+    guide.style.setProperty('--target-y', `${(100 - s.guide * 100).toFixed(1)}%`);
+    guide.style.setProperty('--hand-y', `${(100 - s.handY * 100).toFixed(1)}%`);
+    setOnce('pulling', !!s.pull, v => guide.classList.toggle('pulling', v));
   }
   if (s.step === 'shape') {
     pad.style.setProperty('--x', s.shapeX.toFixed(3));

@@ -479,6 +479,8 @@ await suite("growth-levelup", async (runCheck) => {
   await check("zero-steam-and-deep-pull-lesson",async(page)=>{
     await setupDaily(page);
     await page.evaluate(async()=>{
+      // 晴れの日の上昇量を測る。雨の熱の入り方を抽選で混ぜない。
+      (await import("./js/core/state.js")).state.weatherSeed=3;
       const growth=await import("./js/core/growth.js");growth.setGrowthPreview(true);
       Object.assign(growth.ensureGrowth(),{nodes:["M-W4","M-S4","M-W5"],learned:["M-W4","M-S4","M-W5"]});
       window.lessonSession=await import("./js/craft/session.js");lessonSession.craftTest.auto=null;
@@ -1367,7 +1369,7 @@ await suite("growth-levelup", async (runCheck) => {
       g.nodes = [...new Set([...g.nodes, "M-B5"])]; g.learned = g.learned.filter((id) => id !== "M-B5");
     });
     await page.locator(t("pin-ch3_tokyo_mukai")).click(); await page.locator(t("map-go")).click();
-    await page.locator("#modal.show button", { hasText: "シフトに入る" }).click();
+    await page.locator("#modal.show button", { hasText: "店番ゲームで働く" }).click();
     // シフトは店番（Issue #4254・adf149fd）になり、注文を選ぶ手順は無くなった（検査では店番を即終了する・support.mjs）
     await page.locator(t("tokyo-tetsuko-yes")).click({ timeout: 60000 });
     for (let i = 0; i < 200 && !(await page.evaluate(() => __remake.state.growth.learned.includes("M-B5"))); i++) {

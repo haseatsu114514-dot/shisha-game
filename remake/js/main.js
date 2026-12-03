@@ -7,7 +7,6 @@ import { initStageFit } from "./core/stage-fit.js";
 import { initCraftStage } from "./craft/stage-layout.js";
 import { initIchidaiSwitch } from "./daily/ichidai-table.js";
 import { loadAll, loadDeferredDialogues, DB, bgUrl, setDotArtSource } from "./core/data.js";
-import { loadVnFonts } from "./core/vn-fonts.js";
 import { initLayers, imageReady, FRAME_ART } from "./core/ui.js";
 import { installAwardNotice } from "./core/award-notice.js";
 import { loadConfig, saveConfig, state, load, peekSave, consumeResumeOnBoot, requestResumeOnBoot, tickPlayTime } from "./core/state.js";
@@ -177,7 +176,6 @@ async function warmUp() {
   // Foreground scene entry already requests its own fonts/data/images. Speculation
   // must yield before each job, and stop if START/LOAD changes its owner.
   const jobs = [
-    () => loadVnFonts(),
     () => loadDeferredDialogues(),
     // 店ロゴ・顔アイコン・地図の部品は、地図を開くときに uiArtReady と storeLogosReady が読む。
     () => imageReady(uiThemeFrame(document.documentElement.dataset.uiTheme), 15000, { keep: true }),

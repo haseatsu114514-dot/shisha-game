@@ -11,7 +11,7 @@ import { settleGrowth } from "../core/growth.js";
 import { SE } from "../core/audio.js";
 import { addFlavorStock, FLAVOR_BOX_GRAMS } from "./shop.js";
 import { RIO_AWAY_DAY, KUJI_TICKET_MAX } from "../core/rules.js";
-import { kujiTickets, grantKujiTickets, spendKujiTicket } from "./kuji-tickets.js";
+import { kujiTickets, grantKujiTickets, spendKujiTicket, freeKujiTickets, spendFreeKujiTicket } from "./kuji-tickets.js";
 import { reveal, revealMany } from "./kuji-reveal.js";
 import { prizeArt } from "./kuji-prize-art.js";
 import { growthSkill, SKILL_TUNING } from "../core/growth-effects.js";
@@ -197,8 +197,10 @@ export function kujiRows(rerender, shop = "home", budget = () => spendableMoney(
     // 限定台くじ（KJ05）はS賞が3種あるので、行には種類の数だけ出し、名前は行を押した案内に載せる（行を横にはみ出させない）
     const top = g.limited ? `くじ限定の台${tops.length}種` : tops.join("・");
     const drawn = box.drawn, order = box.order;
-    // pay: "money"＝1回の値段を払う、"ticket"＝くじ券1枚で1回（限定台くじだけ。お金は使わない）
+    // pay: "money"＝1回の値段を払う、"ticket"＝くじ券1枚で1回（限定台くじだけ。お金は使わない）、
+    // "free"＝このくじの無料券1枚で1回（アワードの報酬・限定台くじ以外。お金は使わない）
     const affordable = (count, pay) => pay === "ticket" ? !!g.limited && count === 1 && kujiTickets() >= 1
+      : pay === "free" ? !g.limited && count === 1 && freeKujiTickets(g.id) >= 1
       : budget() >= price * count;
     const buyButton = (count, label, test, pay = "money") => {
       const button = el("button.btn.small", {
@@ -252,6 +254,19 @@ export function kujiRows(rerender, shop = "home", budget = () => spendableMoney(
       el("div.kuji-actions", actions),
     ]));
     help = null;
+    // くじの無料券（アワードの報酬・#4619）: 持っている時だけ、このくじの行のすぐ下に「無料券で引く」を置く
+    const free = g.limited ? 0 : freeKujiTickets(g.id);
+    if (free > 0) {
+      rows.push(el("div.shop-row.kuji-ticket-row", { dataset: { test: `kuji-free-row-${g.id}` } }, [
+        // 縦画面の写し（looks/vertical/sheet-mirror.js）は絵文字を写さないので、文字の「券」は使わない（説明の行と重なる）
+        el("span.shop-cat.kuji-cat", { text: "🎟", "aria-label": "無料券" }),
+        el("div.shop-main", [
+          el("b", { text: `無料券 ${free}枚` }),
+          el("small", { text: "アワードの報酬。1枚で、お金を使わずにこのくじを1回引ける" }),
+        ]),
+        el("div.kuji-actions", [buyButton(1, `無料券で引く（残り${free}枚）`, `kuji-${g.id}-free`, "free")]),
+      ]));
+    }
     // くじ券（KJ05）: 限定台くじの行のすぐ下に、残りの枚数と「くじ券で引く」を置く。0枚・売り切れでは押せない
     if (g.limited) {
       const tickets = kujiTickets();
@@ -274,6 +289,9 @@ function takeTicket(g, box, pay = "money") {
   if (pay === "ticket") {
     // くじ券は限定台くじだけに使える。1枚減らし、お金は動かさない（0枚なら引かない）
     if (!g.limited || !spendKujiTicket()) return;
+  } else if (pay === "free") {
+    // 無料券はそのくじ（限定台くじ以外）だけに使える。1枚減らし、お金は動かさない
+    if (g.limited || !spendFreeKujiTicket(g.id)) return;
   } else {
     // 1回の値段はその箱のもの（引き途中の旧箱は当時の値段）
     const price = box.price ?? g.price;

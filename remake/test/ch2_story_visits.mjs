@@ -30,6 +30,7 @@ const mocks = {
     earnStat: (id, n) => { state.growth.push([id, n]); }, gainAffinity: (id, n) => { state.affinity.push([id, n]); },
     visitAffinity: kind => ({ story: 16, talk: 8 })[kind] }, // 来店の好感度（AFB01）
   "remake/js/core/ui.js": { withScenePreparation: task => task, imageReady: async () => true, setBg: async () => {}, toast: () => {} },
+  "remake/js/core/audio.js": { preloadBgm: () => {} },
   "remake/js/vn/engine.js": { play: async (id, opts) => {
     played.push([id, opts?.bg || null]);
     if (mode === "cancel" && id === "ch2_naru_window") return { cancelled: true };

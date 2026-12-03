@@ -71,9 +71,8 @@ def encode(src: Path, rel: str) -> bytes:
             if best is None or len(b.getvalue()) < len(best):
                 best = b.getvalue()
         return best
-    # 比較用の画風（nanami）・地図・チェキの手書き文字・斧投げの絵は、再ビルド時も可逆で保つ。
+    # 比較用の画風（nanami）・チェキの手書き文字・斧投げの絵は、再ビルド時も可逆で保つ。
     if (rel.startswith("sprites/character_variants/")
-            or rel in ("backgrounds/bg_osu_map_day.png", "backgrounds/bg_osu_map_night.png")
             or rel == "cgs/cg_minto_first_cheki.png"
             or rel.startswith("ui/axe_throw/")):
         b = io.BytesIO()

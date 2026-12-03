@@ -3,7 +3,8 @@
 // - 中身は使い捨ての状態（newState）。セーブは読み書きせず、水着回を済ませた記録も付けない。
 // - 台本のつなぎ方・衣装・誘える人は本編と同じ関数（chapterFourBeachScript・chapterFourBeachGroupCostume・chapterFourBeachInvitees・
 //   chapterFourBeachLoverScene・chapterFourBeachCostume）。本編では好感度・到着で決まる「来る人」と「恋人」を、ここでは押しボタンで選ぶ。
-// - 流れ: 導入 → みんなで遊ぶ一本の場面（来た人の追加セリフだけ）→ 解散 →（来ている恋人がいれば「誰か誘う？」→ 二人の時間）→ 締め。
+// - 流れ: 導入 → みんなで遊ぶ一本の場面（来た人の追加セリフだけ）→ 解散 →（来ている恋人がいれば「誰か誘う？」→ 二人の時間）→ 締め
+//   （二人の時間のあとは夕日の続き、誘わなかった・恋人がいない時はそのまま宿へ）。
 import { DB, bgUrl, displayName } from "../core/data.js";
 import { el } from "../core/util.js";
 import { setState, state } from "../core/state.js";
@@ -12,8 +13,8 @@ import { playBgm } from "../core/audio.js";
 import { play } from "../vn/engine.js";
 import { readDialogues } from "../core/chapter-data.js";
 import { CH4_DEFAULT_BGM } from "./ch4-progress.js";
-import { CH4_BEACH_SCENES, CH4_BEACH_SCENE_FILES, CH4_BEACH_BG, CH4_BEACH_PEOPLE, chapterFourBeachScript, chapterFourBeachGroupCostume,
-  chapterFourBeachInvitees, chapterFourBeachLoverScene, chapterFourBeachCostume } from "./ch4-beach.js";
+import { CH4_BEACH_SCENE_FILES, CH4_BEACH_BG, CH4_BEACH_PEOPLE, chapterFourBeachScript, chapterFourBeachGroupCostume,
+  chapterFourBeachInvitees, chapterFourBeachLoverScene, chapterFourBeachCostume, chapterFourBeachCloseScene } from "./ch4-beach.js";
 import { CH4_BEACH_TRIAL_CAST, CH4_BEACH_TRIAL_LOVERS, CH4_BEACH_TRIAL_PRESETS, beachTrialState } from "./ch4-beach-trial-cast.js";
 
 export { CH4_BEACH_TRIAL_CAST, CH4_BEACH_TRIAL_LOVERS, CH4_BEACH_TRIAL_PRESETS, beachTrialState };
@@ -81,13 +82,15 @@ export async function openBeachTrial({ exitLabel = "タイトルへ戻る" } = {
     const present = cast();
     if (!await readScene(chapterFourBeachScript(present, DB.dialogues), chapterFourBeachGroupCostume(present))) return;
     const invitees = chapterFourBeachInvitees(state, present);
+    let picked = null;
     if (invitees.length) {
-      const picked = await invite(invitees);
+      picked = await invite(invitees);
       log.push(`invite:${picked || "none"}`);
       const scene = picked && chapterFourBeachLoverScene(state, picked);
       if (scene && !await readScene(DB.dialogues[scene], chapterFourBeachCostume(picked, scene))) return;
     }
-    await readScene(DB.dialogues[CH4_BEACH_SCENES.close]);
+    // 締め: 二人の時間のあとは夕日の続き、誘わなかった・恋人がいない時はそのまま宿へ（本編と同じ。BCH01）
+    await readScene(DB.dialogues[chapterFourBeachCloseScene(picked)]);
   }
   const act = action => async () => {
     if (busy) return;

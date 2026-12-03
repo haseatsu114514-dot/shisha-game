@@ -9,7 +9,7 @@ import { syncRespecOpportunity } from "./growth-respec.js";
 const GROUP_KEYS = {
   stats: ["stats", "statXp", "growth"],
   money: ["money"],
-  items: ["owned", "equip", "goods", "kuji", "reel", "trpg", "flavorStock", "keepsakes"],
+  items: ["owned", "equip", "goods", "kuji", "kujiFree", "reel", "trpg", "flavorStock", "keepsakes"],
   knowledge: ["flavors", "flavorMastery", "flavorLessons", "recipes", "best"],
 };
 

@@ -96,7 +96,7 @@ const spot = fields => Object.freeze({ region: TOKYO, kind: "ch3_tokyo", ...fiel
 const visitBg = { mukai: "bg_mukai_shop", enmaku: "bg_yohaku_shop", steve: "bg_steve_shop", volk: "bg_volk_shop", park: "bg_tokyo_park" };
 export const CH3_TOKYO_SPOTS = Object.freeze([
   spot({ id: "ch3_tokyo_mukai", place: "mukai", label: "mukai", area: "高架下の商店街", x: 29.6, y: 62.7, theme: "baito", glyph: "店",
-    face: "mukai_master", teacher: "mashiro", preview: "bg_mukai_shop", desc: "働かせてもらっている店。手伝い、ましろちゃんとの時間、作業台。帰りに裏口のてつこにも会える。" }),
+    face: "mukai_master", teacher: "mashiro", preview: "bg_mukai_shop", desc: "店番ゲームで日当を稼げる。ましろちゃんとの時間や作業台も。帰りに裏口のてつこにも会える。" }),
   // 東京のライバルの店の定休日（day % 7。2026-11-28 オーナー「東京やドバイの店にも定休日を作って」）。mukai は働いている店なので休まない
   spot({ id: "ch3_tokyo_enmaku", place: "enmaku", label: "煙幕", area: "綾取の店", x: 45.3, y: 49.7, theme: "rival", glyph: "煙", closedOn: 3,
     face: "ayatori", teacher: "ayatori", freshnessKey: "ayatori", preview: "bg_yohaku_shop", fee: TOKYO_VISIT_COST, desc: "綾取の店。お茶と、ノートの続き。", met: "ayatori" }),
@@ -620,8 +620,12 @@ async function visitMukai(io, staminaGuard, owner, holdSaveUntilActionEnds = nul
   const trials = availableChapterThreeTrials(state);
   const options = [
     ...(bond ? [{ label: bond === "lover" ? "ましろちゃんと過ごす（恋人）" : ["question", "after"].includes(bond) ? "ましろちゃんと話す" : "ましろちゃんに呼ばれる", value: `bond:${bond}` }] : []),
+    ...outings.map(outing => ({
+      label: outing.id === "mukai_help" ? `${outing.label}（${mukaiShiftPayText(state)}）`
+        : outing.id === "mukai_steve" ? `${outing.label}（会話・日当${outing.money.toLocaleString("ja-JP")}円）` : outing.label,
+      value: `outing:${outing.id}`,
+    })),
     ...scenes.map(scene => ({ label: scene.label, value: `scene:${scene.id}` })),
-    ...outings.map(outing => ({ label: outing.id === "mukai_help" ? `シフトに入る（店番・${mukaiShiftPayText(state)}）` : outing.label, value: `outing:${outing.id}` })),
     ...trials.map(trial => ({ label: `作業台で${trial.label}（時間は進まない）`, value: `trial:${trial.id}` })),
     ...chainOptions("mukai"),
   ];

@@ -253,7 +253,7 @@ const copy = (v) => JSON.parse(JSON.stringify(v));
 
   const pkg = buildCarryPackage(s);
   const allowed = ["stats", "statXp", "money", "flavors", "flavorStock", "flavorMastery", "flavorLessons",
-    "recipes", "goods", "kuji", "reel", "best", "owned", "equip", "keepsakes", "trpg", "flags"];
+    "recipes", "goods", "kuji", "kujiFree", "reel", "best", "owned", "equip", "keepsakes", "trpg", "flags"]; // kujiFree: アワードの報酬のくじの無料券（#4619）
   assert.deepEqual(Object.keys(pkg).sort(), [...allowed].sort());
   assert.ok(!("_brand_new_unclassified" in pkg), "未知のトップレベルキーは引き継がない");
 

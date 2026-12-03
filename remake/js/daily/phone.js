@@ -907,9 +907,16 @@ export function invitationReadBeforeMeeting(invite) {
 }
 
 const plain = (raw) => String(hooks.interpolate ? hooks.interpolate(String(raw)) : raw).replace(/\[\/?[a-z]+[^\]]*\]/gi, "").replace(/<[^>]+>/g, "");
-const dayLabel = (item) => (item.chapter != null && item.chapter !== state.chapter
-  ? `第${item.chapter}章 DAY ${item.day}`
-  : item.day === state.day ? "今日" : item.day === state.day - 1 ? "昨日" : `DAY ${item.day}`);
+function dayLabel(item) {
+  const otherChapter = item.chapter != null && item.chapter !== state.chapter;
+  if (!otherChapter && item.day === state.day) return "今日";
+  if (!otherChapter && item.day === state.day - 1) return "昨日";
+  // 第2章の履歴は通算日で保存する。章をまたいだ後も当時の開始日から数える。
+  const start = state.flags?._ch2_day1?.startDay;
+  const day = item.chapter === 2 && item.day >= start
+    ? chapterDay({ chapter: 2, day: item.day, flags: state.flags }) : item.day;
+  return otherChapter ? `第${item.chapter}章 DAY ${day}` : `DAY ${day}`;
+}
 const isPastDay = (item) => {
   if (!item) return false;
   if (item.chapter != null && state.chapter != null && item.chapter !== state.chapter) return item.chapter < state.chapter;
@@ -1257,7 +1264,7 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null } = {
         declineConflictingInvites(item, ui.inviteOptions);
       }
       const t = m.accept_event === "__sumi_baito__" ? "このあと tonari のシフトに入る"
-        : m.accept_event === "__mukai_baito__" ? "このあと mukai のシフトに入る"
+        : m.accept_event === "__mukai_baito__" ? "このあと mukai で店番ゲームを始める"
         : m.temporary_closed ? "臨時休暇の午後に会う約束ができた"
         : m.after_close ? "仕事を終えたあとに会う約束ができた"
         : m.closed_on != null ? "定休日の午後に会う約束ができた"
@@ -1326,9 +1333,9 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null } = {
         gainAffinity(m.sender, points * (isLover(m.sender) ? 3 : 1), {
           source: "lime",
           // 確定した返信だけに添える。履歴には保存せず、再表示では通知しない。
-          onGain: (delta, gain) => {
-            if (vertical) reward = gain;
-            ui.note(`♡ ${bond.private ? "絆" : "好感度"} +${Number(delta.toFixed(6))} pt`);
+          onGain: (_delta, gain) => {
+            if (vertical && gain) reward = gain;
+            else ui.note(bond.private ? "♡ 心の距離が近づいた" : "♡ 仲が少し深まった");
           },
         });
       } finally {
