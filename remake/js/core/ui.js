@@ -407,7 +407,7 @@ export function refreshWeather() {
 
 /** 画面を差し替える。name は CSS の data-screen（見た目の切替）とテスト用 */
 let screenRevision = 0;
-export function showScreen(name, node) {
+export function showScreen(name, node, { ready = null } = {}) {
   const host = layers.screen;
   const revision = ++screenRevision;
   const commit = () => {
@@ -417,12 +417,14 @@ export function showScreen(name, node) {
     document.body.dataset.screen = name;
     refreshWeather();
   };
+  // CSS の失敗は呼び手の準備ゲートが扱う。待ちがある画面だけ、揃ってから差し替える。
+  const show = ready ? () => ready.then(commit, () => {}) : commit;
   if (activeCurtain && name !== "none") {
     // 覆ったところで古い地図を片付け、開いている戸口には背景だけを見せる。
     // 後から別の画面が指定されたときは、古い予約で消したり差し替えたりしない。
     activeCurtain.covered.then(() => { if (revision === screenRevision) host.replaceChildren(); });
-    bgTask.then(commit);
-  } else commit();
+    bgTask.then(show);
+  } else show();
   return node;
 }
 

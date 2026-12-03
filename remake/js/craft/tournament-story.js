@@ -2,13 +2,15 @@ import { play } from "../vn/engine.js";
 import { layers } from "../core/ui.js";
 import { clearComments } from "./broadcast.js";
 import { tournamentStoryDialogue, tournamentStoryLeadIn } from "./tournament-story-data.js";
-import { liveFrame, eyecatch } from "./tournament-show.js";
+import { liveFrame, eyecatch, tournamentStylesReady } from "./tournament-show.js";
 
 /**
  * 大会の会場での会話。中継の枠（LIVE の帯・いまの順位・舞台の光）を付けて読む（TSH04）。枠は会話の間だけ出す。
  * @param options.live 枠の中身 { event, phase, standings }、またはそれを返す関数。無ければ今までどおりの会話
  */
 export async function playLive(dialogue, { live = null, ...options } = {}) {
+  const styles = live && tournamentStylesReady();
+  if (styles) await styles;
   const frame = typeof live === "function" ? live() : live;
   // 会話レイヤーの組み立ては play() の中で済む（初回の会話で作り直される）。枠はその後に足す。
   const reading = play(dialogue, options);

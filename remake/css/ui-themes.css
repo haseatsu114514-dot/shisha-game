@@ -41,7 +41,7 @@ html[data-ui-theme="tissue"] {
   --vn-lounge-frame: url("../img/ui/vn-faithful/tissue.webp"); --vn-lounge-narration: url("../img/ui/vn-faithful/tissue.webp");
 }
 
-html[data-ui-theme]:not([data-ui-theme="classic"]) :is(.panel,.modal-box,.ink-panel,.vn-log,.map-info,.map-notice,.map-time,.hud-card,.hud-level,.hud-menu,.hud-stamina,.toast,.shop-item,.st-row) {
+html[data-ui-theme]:not([data-ui-theme="classic"]) :is(.panel,.modal-box,.ink-panel,.vn-log,.map-info,.map-notice,.map-time,.hud-card,.hud-menu,.hud-stamina,.toast,.shop-item,.st-row) {
   background: var(--panel); border: 1px solid var(--ui-edge); border-image: none;
   border-radius: var(--ui-radius); box-shadow: var(--ui-shadow); backdrop-filter: none;
 }
