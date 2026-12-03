@@ -4,6 +4,7 @@ import { state } from "./state.js";
 import { on } from "./bus.js";
 import { TOURNAMENT_VENUE_BG } from "./tournament-venues.js";
 import { imgFileUrl } from "./img-file.js";
+import { pickHomeRigId } from "./home-rig-pick.js";
 
 const tournamentRigs = positions => positions.map(([x, y, h]) => ({
   file: "shisha_c_station.png", x, y, h, ratio: 424 / 768,
@@ -32,6 +33,24 @@ export function homeRigFile(id) {
 }
 
 const isHome = (url) => /^bg_home(?:_(?:overcast_)?(?:day|night))?\.png$/.test(sceneFile(url));
+
+// 寝る前の一服（daily/home-shisha.js・2026-12-03 オーナー「家シーシャパートの見た目が簡易的すぎる」）の卓:
+// 窓辺のローテーブルの寄りの絵（台は描いていない。原画は asset_sources/home-shisha-night-20261203/）。
+// その夜に使う台（家シーシャと同じ選び方・home-rig-pick.js）を、天板の真ん中（ランプとノートの間）へ置く。
+// 縦画面で見えるのは横の 415〜865・縦の 0〜540（会話の帯の上）なので、台の底を帯の上に、頭を窓の中に収めた。
+// h は台本体の高さ。卓上台がいちばん小さく、床置きの台は実物の比で高い（特注台をもとにしたくじの台は特注台と同じ）。
+export const HOME_SHISHA_BG = "bg_home_shisha_night.png";
+const HOME_SHISHA_TABLE = { x: 640, y: 502 };
+const HOME_SHISHA_HEIGHT = { home_rig_set: 212, home_rig_pro: 378, stand_walnut: 344, stand_stainless: 360, stand_custom: 330 };
+const isHomeShisha = (url) => sceneFile(url) === HOME_SHISHA_BG;
+const isHomeScene = (url) => isHome(url) || isHomeShisha(url);
+function homeShishaProps(available) {
+  const id = pickHomeRigId(state?.owned || []);
+  const prop = HOME_SCENE_PROPS.find((p) => p.owned === id);
+  if (!prop || !available.has(prop.file)) return [];
+  const h = HOME_SHISHA_HEIGHT[id] || HOME_SHISHA_HEIGHT[DB.equipById?.[id]?.base] || HOME_SHISHA_HEIGHT.stand_custom;
+  return [{ ...prop, ...HOME_SHISHA_TABLE, h }];
+}
 
 // C.STATION の店内（bg_c_station_day / bg_c_station_night）には台を重ねない（#3818）。
 // オーナー「ソファの上とか変なとこにシーシャの画像合成されてて違和感　これはなくしたい　基本的にシーシャの絵はマップ内に書き込んであるの以外入れない」。
@@ -192,6 +211,7 @@ function homeProps(available) {
 function propsFor(url, { homeRigs = true } = {}) {
   const available = new Set(DB.manifest.sceneProps || []);
   if (isHome(url)) return homeRigs ? homeProps(available) : [];
+  if (isHomeShisha(url)) return homeRigs ? homeShishaProps(available) : [];
   return (SCENE_PROPS[sceneFile(url)] || []).filter((p) => available.has(p.file));
 }
 export function sceneArtUrls(url, options) {
@@ -207,7 +227,7 @@ export function renderSceneArt(host, url, { homeRigs = true } = {}) {
   delete host.dataset.homeScene;
   delete host.dataset.homeRigs;
   // 制作画面の家背景は所持品が変わっても台を足さないので、再描画の対象にしない。
-  if (isHome(url) && homeRigs) {
+  if (isHomeScene(url) && homeRigs) {
     host.dataset.homeScene = url;
     host.dataset.homeRigs = propsFor(url).map((p) => p.owned).join(",");
   }
@@ -271,7 +291,8 @@ export function renderSceneArt(host, url, { homeRigs = true } = {}) {
     if (/_night\.png$/.test(file)) node.style.filter = "brightness(0.74)";
     // 自室の所持品は、部屋の暖かい光に合わせて色を寄せる（無補正だと合成感が強い・#3418）
     if (p.owned && /^bg_home/.test(file)) {
-      node.style.filter = /_night\.png$/.test(file) ? "brightness(0.74) sepia(0.18)" : "sepia(0.25) saturate(0.95) brightness(1.02)";
+      node.style.filter = file === HOME_SHISHA_BG ? "brightness(0.9) sepia(0.22) saturate(1.05)"
+        : /_night\.png$/.test(file) ? "brightness(0.74) sepia(0.18)" : "sepia(0.25) saturate(0.95) brightness(1.02)";
     }
   }
   host.prepend(svg);

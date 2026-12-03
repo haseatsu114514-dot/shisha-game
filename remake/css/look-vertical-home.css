@@ -1,0 +1,178 @@
+/* 縦画面「煙の舞台」の寝る前の家シーシャ（js/looks/vertical/home.js・要望台帳 HSN01）。look-vertical.css から読む（縦画面を使う時だけ）。
+   外枠の十字キーと丸ボタンは出さず（data-layout="full"）、画面いっぱいに組む:
+   上＝窓辺のローテーブルと今夜の台（会話の背景と同じ絵）／下＝今の段の操作（今夜の一服・葉を詰める・レシピ帳・レシピの確認）。
+   葉を詰める段とレシピの確認は、絵を暗くしてボウルと12gの目盛りを重ねる。寸法は外枠の --u（幅 39 で 1 単位）で組む。
+   色はシーシャ作りの縦の画面（look-vertical-craft.css）にそろえた（暗い紫の札・金の縁・明朝の見出し）。クラスは vth- で始める。 */
+
+.vth {
+  --acc: #ffc978;
+  --gold: #f3d49a;
+  --card: #150e1ff0;
+  --line: #ffffff2b;
+  --pic: 58%;
+  position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; overflow: clip;
+  color: #fff8ec; background: #0b0812;
+}
+.vth[data-mode="mix"] { --pic: 44%; }
+.vth[data-mode="mix"][data-shelf="large"] { --pic: 52%; }
+.vth[data-mode="mix"][data-shelf="compact"] { --pic: 35%; }
+.vth[data-mode="recipes"] { --pic: 40%; }
+.vth[data-mode="confirm"] { --pic: 46%; }
+.vth [hidden] { display: none !important; }
+.vth button { font: inherit; color: inherit; }
+
+/* ───────── 上の絵 ───────── */
+.vth-pic { position: relative; flex: 0 0 var(--pic); container: vthpic / size; isolation: isolate; overflow: hidden; overflow: clip; transition: flex-basis .35s var(--ease-out, ease);
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 80%, transparent 100%); }
+.vth-room { position: absolute; inset: 0; z-index: -2; background: 50% 40% / cover no-repeat; transition: filter .35s ease, transform .35s ease; }
+.vth[data-mode="mix"] .vth-room, .vth[data-mode="confirm"] .vth-room { filter: brightness(.42) saturate(.85) blur(calc(.18 * var(--u))); transform: scale(1.05); }
+.vth[data-mode="recipes"] .vth-room { filter: brightness(.7); }
+/* ランプの暖かい光が天板に溜まる（ゆっくり揺らぐ。動きを減らす設定では止める） */
+.vth-glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(ellipse 62% 34% at 34% 78%, #ffb86a3d, transparent 70%), radial-gradient(ellipse 40% 22% at 50% 86%, #ff9f5a2e, transparent 72%);
+  animation: vth-lamp 5.5s ease-in-out infinite alternate; }
+.vth:is([data-mode="mix"], [data-mode="confirm"]) .vth-glow { opacity: .4; animation: none; }
+@keyframes vth-lamp { from { opacity: .78; } to { opacity: 1; } }
+.vth-pic::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(9 * var(--u)); background: linear-gradient(180deg, #0b0812b0, transparent); pointer-events: none; }
+.vth-chip { position: absolute; z-index: 2; top: max(calc(1.4 * var(--u)), env(safe-area-inset-top)); left: calc(1.4 * var(--u));
+  display: flex; align-items: center; gap: calc(.5 * var(--u)); padding: calc(.45 * var(--u)) calc(1.2 * var(--u)) calc(.45 * var(--u)) calc(.9 * var(--u));
+  border: 1px solid #ffe2a74d; border-radius: 99px; background: #0b0812b8; color: var(--gold);
+  font: 600 calc(1.45 * var(--u)) / 1.2 var(--mincho); letter-spacing: .12em; }
+.vth-chip svg { width: calc(1.5 * var(--u)); height: calc(1.5 * var(--u)); }
+
+/* ボウルと12gの目盛り（時計の文字盤のように12の札が輪になって並ぶ） */
+.vth-dial { position: absolute; inset: calc(4.4 * var(--u)) 0 calc(1.4 * var(--u)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(.6 * var(--u)); }
+.vth-dial-face { position: relative; height: min(calc(21 * var(--u)), 64%); aspect-ratio: 1; }
+.vth-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.vth-cell { fill: #ffffff14; stroke: #ffffff3d; stroke-width: .8; transition: fill .18s ease, filter .18s ease; }
+.vth-cell.on { stroke: #0b0812b3; stroke-width: 1.2; filter: drop-shadow(0 0 2.5px #ffffff59); }
+.vth-dial[data-full="true"] .vth-ring { filter: drop-shadow(0 0 calc(.6 * var(--u)) #ffd28a99); }
+.vth-bowls { position: absolute; inset: 20%; }
+.vth-bowl { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .2s ease; pointer-events: none; }
+.vth-bowl:first-child { opacity: 1; }
+.vth-dial-info { display: flex; flex-direction: column; align-items: center; gap: calc(.6 * var(--u)); }
+/* 絵の場所が横長（背の低い画面・葉が多い時）は、目盛りを左に大きく、合計と割合を右に並べる */
+@container vthpic (min-aspect-ratio: 8 / 5) {
+  .vth-dial { flex-direction: row; gap: calc(1.6 * var(--u)); padding: 0 calc(1.6 * var(--u)); }
+  .vth-dial-face { height: 96%; }
+  .vth-dial-info { align-items: flex-start; }
+  .vth-legend { flex-direction: column; align-items: flex-start; max-width: none; }
+}
+.vth-total { display: flex; align-items: baseline; gap: calc(.2 * var(--u)); padding: 0 calc(1.2 * var(--u)); border-radius: 99px; background: #0b0812c7; border: 1px solid #ffffff26; }
+.vth-total b { font: 700 calc(2.5 * var(--u)) / 1.2 var(--mincho); color: var(--gold); font-variant-numeric: tabular-nums; }
+.vth-total small { font-size: calc(1.3 * var(--u)); color: #e8dccb; }
+.vth-dial[data-full="true"] .vth-total { border-color: #ffd28a99; box-shadow: 0 0 calc(1 * var(--u)) #ffc97855; }
+.vth-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(.4 * var(--u)); max-width: calc(36 * var(--u)); min-height: calc(2.6 * var(--u)); }
+
+/* 葉の色の点つきの名前（配合の割合・レシピの材料） */
+.vth-chip-leaf { display: inline-flex; align-items: center; gap: calc(.35 * var(--u)); padding: calc(.2 * var(--u)) calc(.7 * var(--u)); border-radius: 99px;
+  background: #0b0812c7; border: 1px solid color-mix(in srgb, var(--leaf) 55%, transparent); font-size: calc(1.2 * var(--u)); line-height: 1.3; white-space: nowrap; }
+.vth-chip-leaf i { width: calc(.9 * var(--u)); height: calc(.9 * var(--u)); border-radius: 50%; background: var(--leaf); box-shadow: 0 0 0 1px #0006; }
+.vth-chip-leaf b { color: var(--gold); font-variant-numeric: tabular-nums; }
+
+/* ───────── 下の操作 ───────── */
+.vth-body { position: relative; flex: 1 1 auto; min-height: 0; margin-top: calc(-3.2 * var(--u)); display: flex; flex-direction: column;
+  padding: 0 calc(1.4 * var(--u)) max(calc(1.4 * var(--u)), env(safe-area-inset-bottom)); }
+.vth:is([data-mode="mix"], [data-mode="confirm"]) .vth-body { margin-top: 0; }
+.vth-panel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: calc(.9 * var(--u)); }
+
+.vth-card { padding: calc(1.3 * var(--u)) calc(1.5 * var(--u)); border: 1px solid #ffe2a73d; border-radius: calc(1.4 * var(--u)); background: var(--card);
+  box-shadow: 0 calc(.6 * var(--u)) calc(2 * var(--u)) #0008; }
+.vth-rig { display: block; font: 700 calc(1.9 * var(--u)) / 1.3 var(--mincho); color: var(--gold); letter-spacing: .06em; }
+.vth-lead { margin: calc(.5 * var(--u)) 0 0; font-size: calc(1.6 * var(--u)); line-height: 1.6; }
+.vth-note { margin: calc(.6 * var(--u)) 0 0; color: #d9cbe6; font-size: calc(1.25 * var(--u)); line-height: 1.5; }
+.vth-head b { display: block; font: 700 calc(1.8 * var(--u)) / 1.3 var(--mincho); color: var(--gold); letter-spacing: .06em; }
+.vth-head p { margin: calc(.3 * var(--u)) 0 0; color: #d9cbe6; font-size: calc(1.3 * var(--u)); line-height: 1.5; }
+
+.vth-actions { display: flex; flex-direction: column; gap: calc(.7 * var(--u)); margin-top: auto; }
+.vth-action { min-height: calc(5.2 * var(--u)); padding: calc(.6 * var(--u)) calc(1.4 * var(--u)); border: 1px solid var(--line); border-radius: calc(1.3 * var(--u));
+  background: #1b1328e6; font-size: calc(1.6 * var(--u)); font-weight: 600; letter-spacing: .05em; transition: transform .12s ease, filter .12s ease; }
+.vth-action:active:not(:disabled) { transform: scale(.98); filter: brightness(1.15); }
+.vth-action.primary { border-color: #fff1c9a6; background: linear-gradient(180deg, #f8dc9c, #d6a253); color: #2a1706; font-family: var(--mincho); font-size: calc(1.8 * var(--u));
+  box-shadow: 0 0 calc(1.4 * var(--u)) #ffc97852, inset 0 1px 0 #fff6; }
+.vth-action.vth-quiet { min-height: calc(4.2 * var(--u)); background: transparent; border-color: #ffffff24; color: #d9cbe6; font-weight: 500; font-size: calc(1.4 * var(--u)); }
+.vth-action:disabled { filter: grayscale(.85); opacity: .5; }
+
+/* 葉を詰める: 葉の箱の棚 */
+.vth-hint { margin: 0; text-align: center; color: #d9cbe6; font-size: calc(1.25 * var(--u)); }
+.vth-shelf { flex: 1 1 auto; min-height: calc(12 * var(--u)); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: calc(12.6 * var(--u));
+  gap: calc(.55 * var(--u)); align-content: start; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: calc(.2 * var(--u)) calc(.1 * var(--u)); scrollbar-width: none; }
+.vth-shelf::-webkit-scrollbar { display: none; }
+.vth-shelf[data-size="compact"] { grid-auto-rows: calc(11.6 * var(--u)); }
+.vth-shelf[data-size="large"] { grid-template-columns: repeat(auto-fit, minmax(calc(8.2 * var(--u)), 1fr)); grid-auto-rows: calc(14 * var(--u)); align-content: center; }
+.vth-leaf { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 1px; padding: calc(.5 * var(--u)) calc(.2 * var(--u)) calc(.4 * var(--u));
+  border: 1px solid #ffffff2b; border-radius: var(--u); background: #120c1de6; line-height: 1.15; overflow: hidden;
+  box-shadow: inset 0 calc(.32 * var(--u)) 0 color-mix(in srgb, var(--leaf) 70%, transparent); transition: transform .1s ease, border-color .15s ease, background .15s ease; }
+.vth-leaf:active { transform: scale(.96); }
+.vth-leaf.in { border-color: color-mix(in srgb, var(--leaf) 70%, #fff 10%); background: color-mix(in srgb, var(--leaf) 14%, #120c1d); }
+.vth-leaf[aria-pressed="true"] { border-color: var(--acc); box-shadow: inset 0 calc(.32 * var(--u)) 0 var(--leaf), 0 0 0 1px var(--acc), 0 0 calc(1 * var(--u)) #ffc97855; }
+.vth-pack { display: grid; place-items: center; height: calc(6 * var(--u)); width: 100%; flex: none; }
+.vth-pack > * { max-height: 100%; }
+/* 絵の無い葉の缶（丸い缶の側面に葉の色の帯と頭文字） */
+.vth-tin { position: relative; display: grid; place-items: center; width: calc(4.2 * var(--u)); height: calc(5 * var(--u)); border-radius: calc(.5 * var(--u)) / calc(.4 * var(--u));
+  background: linear-gradient(90deg, #2b2233, #4a3f55 35%, #241c2c 80%); box-shadow: inset 0 calc(.45 * var(--u)) 0 #8d8198, inset 0 calc(-.3 * var(--u)) 0 #17111d, 0 calc(.2 * var(--u)) calc(.4 * var(--u)) #0008; }
+.vth-tin::before { content: ""; position: absolute; left: 0; right: 0; top: 34%; height: 36%; background: linear-gradient(90deg, color-mix(in srgb, var(--leaf) 70%, #000), var(--leaf) 40%, color-mix(in srgb, var(--leaf) 60%, #000)); }
+.vth-tin b { position: relative; font: 700 calc(1.5 * var(--u)) var(--mincho); color: #fff; text-shadow: 0 1px 2px #000c; }
+.vth-leaf-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(1.2 * var(--u)); font-weight: 600; }
+.vth-leaf-stock { color: #d0c2dd; font-size: calc(1 * var(--u)); }
+.vth-leaf-stars { color: #ffd88a; font-size: calc(.85 * var(--u)); letter-spacing: .02em; }
+.vth-leaf-g { position: absolute; right: calc(.25 * var(--u)); top: calc(.4 * var(--u)); min-width: 1.4em; padding: .06em .32em; border-radius: 1em;
+  background: #ffdc95; color: #241509; font-size: calc(1.1 * var(--u)); line-height: 1.2; text-align: center; font-variant-numeric: tabular-nums; }
+.vth-leaf-g:empty { display: none; }
+.vth-shelf[data-size="large"] .vth-pack { height: calc(7.2 * var(--u)); }
+
+.vth-mix-footer { display: grid; gap: calc(.7 * var(--u)); }
+.vth-selected { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: calc(.4 * var(--u));
+  min-height: calc(5.6 * var(--u)); padding: calc(.5 * var(--u)) calc(.6 * var(--u)) calc(.5 * var(--u)) calc(1.1 * var(--u));
+  border: 1px solid #b99866; border-radius: calc(1.3 * var(--u)); background: #261b2c; }
+.vth-sel-name { min-width: 0; line-height: 1.2; }
+.vth-sel-name b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(1.5 * var(--u)); }
+.vth-sel-name small { display: block; margin-top: .2em; color: #dbc9b3; font-size: calc(1.05 * var(--u)); white-space: nowrap; }
+.vth-step { width: calc(4.2 * var(--u)); height: calc(4.2 * var(--u)); border: 1px solid #c3aad366; border-radius: 50%; background: radial-gradient(at 50% 30%, #44334f, #17111f);
+  font-size: calc(2.2 * var(--u)) !important; line-height: 1; }
+.vth-step:disabled { opacity: .4; }
+.vth-sel-g { min-width: 2.4em; text-align: center; font: 700 calc(1.8 * var(--u)) var(--mincho); font-variant-numeric: tabular-nums; }
+.vth-mix-go { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: calc(.6 * var(--u)); align-items: stretch; }
+.vth-mix-go .vth-action { min-height: calc(5 * var(--u)); }
+.vth-mix-go .vth-quiet { padding-inline: calc(1.6 * var(--u)); }
+
+/* レシピ帳 */
+.vth-recipes { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: calc(.6 * var(--u)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.vth-recipes::-webkit-scrollbar { display: none; }
+.vth-action.vth-recipe { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: calc(.4 * var(--u)) calc(.6 * var(--u)); align-items: center; text-align: left; flex: none; }
+.vth-recipe > b { font: 700 calc(1.55 * var(--u)) / 1.3 var(--mincho); color: #fff3dc; }
+.vth-recipe-leaves { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: calc(.35 * var(--u)); }
+.vth-golden { grid-row: 1; grid-column: 2; padding: .1em .6em; border-radius: 99px; border: 1px solid #ffd88a80; color: var(--gold); font-size: calc(1.05 * var(--u)); }
+
+/* レシピの確認 */
+.vth-uses { margin: 0; padding: calc(.9 * var(--u)) calc(1.2 * var(--u)); list-style: none; display: grid; gap: calc(.45 * var(--u));
+  border: 1px solid var(--line); border-radius: calc(1.2 * var(--u)); background: var(--card); }
+.vth-uses li { display: flex; align-items: center; gap: calc(.6 * var(--u)); font-size: calc(1.35 * var(--u)); }
+.vth-uses i { flex: none; width: calc(1.1 * var(--u)); height: calc(1.1 * var(--u)); border-radius: 50%; background: var(--leaf); box-shadow: 0 0 0 1px #0006; }
+
+/* 背の低い画面（look-vertical-craft.css と同じ段階） */
+@container vtshell (min-aspect-ratio: 39 / 80) {
+  .vth { --pic: 52%; }
+  .vth[data-mode="mix"] { --pic: 40%; }
+  .vth[data-mode="mix"][data-shelf="large"] { --pic: 48%; }
+  .vth[data-mode="mix"][data-shelf="compact"] { --pic: 34%; }
+  .vth[data-mode="confirm"] { --pic: 40%; }
+  .vth-shelf { grid-auto-rows: calc(11.6 * var(--u)); }
+  .vth-pack { height: calc(5.2 * var(--u)); }
+}
+@container vtshell (min-aspect-ratio: 39 / 71) {
+  .vth { --pic: 46%; }
+  .vth[data-mode="mix"] { --pic: 35%; }
+  .vth[data-mode="mix"][data-shelf="large"] { --pic: 42%; }
+  .vth[data-mode="mix"][data-shelf="compact"] { --pic: 31%; }
+  .vth[data-mode="recipes"] { --pic: 32%; }
+  .vth[data-mode="confirm"] { --pic: 36%; }
+  .vth-lead { font-size: calc(1.45 * var(--u)); line-height: 1.5; }
+  .vth-hint { display: none; }
+  .vth-action { min-height: calc(4.6 * var(--u)); }
+  .vth-dial-face { height: min(calc(17 * var(--u)), 60%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vth-glow { animation: none; }
+  .vth-pic, .vth-room, .vth-cell, .vth-bowl { transition: none; }
+}

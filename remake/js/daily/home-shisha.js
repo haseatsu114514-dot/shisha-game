@@ -24,7 +24,8 @@ import { chapterThreeScenes } from "../chapters/ch3-scenes.js";
 
 export const HOME_GRAMS = 12;
 export const HOME_STAMINA = -24;
-const HOME_BG = "res://assets/backgrounds/bg_home_night.png";
+// 窓辺のローテーブルの寄り。その夜に使う台を天板の真ん中に置く（core/scene-art.js の HOME_SHISHA_BG）
+export const HOME_BG = "res://assets/backgrounds/bg_home_shisha_night.png";
 
 const leafName = (id) => String(DB.flavorById?.[id]?.short_name || DB.flavorById?.[id]?.name || id).split(" ").pop();
 const familyOf = (id) => DB.flavorById?.[id]?.family || id;
@@ -217,9 +218,8 @@ export function homeShishaDialogue(result, rig, random = Math.random, { distant 
     : "（この味の感触、覚えておこう。片付けたら今日は寝よう）" });
   // 会話の間だけ夜の曲に替え、終わったら元の曲へ戻る。味覚不調の章は ch2 の既存曲に合わせる
   const bgm = distant ? "bgm_taste_distant" : "kansetsu_shomei_to_black_coffee";
-  // #2447 item10: この場面だけ、卓上・床の台を本文ボックスの上辺まで持ち上げて全体を見せる
-  // （台の下半分が会話ウィンドウに隠れないように）。他の家の場面は従来どおり机へ接地させる。
-  return { dialogue_id: "home_shisha_night", metadata: { bg: HOME_BG, bgm, lift_scene_props: true }, lines };
+  // 背景は窓辺の卓の寄りで、台は会話の帯より上の天板に置いてある（#2447 item10 の持ち上げ lift_scene_props は要らない）
+  return { dialogue_id: "home_shisha_night", metadata: { bg: HOME_BG, bgm }, lines };
 }
 
 /** 自分で配合する（合計12gちょうど）。決めたら mix、やめたら null */
@@ -237,7 +237,7 @@ async function chooseMix() {
       if (next) mix[id] = next; else delete mix[id];
       redraw();
     };
-    const row = el("div.home-mix-row", [
+    const row = el("div.home-mix-row", { dataset: { flavor: id } }, [
       el("span.home-mix-name", { text: `${leafName(id)}（残り${flavorStock(id)}g） ${masteryLabel(state, id, DB.flavorById)}` }),
       el("button.fr-btn", { text: "−", "aria-label": `${leafName(id)}を1g減らす`, dataset: { test: `home-minus-${id}` }, onclick: () => change(-1) }),
       g,
@@ -283,7 +283,7 @@ async function chooseRecipe(current) {
     el("p", { text: `自分の葉を合計${HOME_GRAMS}g使う。` }),
     el("ul", stock.map(({ id, g, before }) => el("li", {
       text: `${DB.flavorById[id].short_name || DB.flavorById[id].name}：${g}g使用 → 残り${before - g}g`,
-      dataset: { test: `home-recipe-leaf-${id}` },
+      dataset: { test: `home-recipe-leaf-${id}`, flavor: id, grams: g },
     }))),
     el("p", { text: `体力を使う。体調：${condition(before)} → ${condition(after)}`, dataset: { test: "home-recipe-condition" } }),
   ]);
