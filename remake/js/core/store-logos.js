@@ -19,9 +19,9 @@ export const STORE_LOGOS = Object.freeze({ ...BASE_LOGOS,
   ch2_shop: { ...BASE_LOGOS.shop, name: "Dr.fookah 柚ヶ谷店" },
   ch2_c_station: { ...BASE_LOGOS.c_station, name: "C.STATION 柚ヶ谷店" },
   ch2_aquarium: { name: "都市型水族館", file: "ch2-aquarium", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512] },
-  ch2_sento: { name: "銭湯・サウナ", file: "ch2-sento", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512] },
+  ch2_sento: { name: "銭湯・サウナ", file: "ch2-sento", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512], pinFrame: [12, 55, 746, 405] },
   trpg_bar: { name: "ボドゲカフェ / TRPG BAR", file: "trpg-bar", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512] },
-  ch4_festa: { name: "FESTA", file: "ch4-festa", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512] },
+  ch4_festa: { name: "FESTA", file: "ch4-festa", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512], pinFrame: [103, 61, 566, 390] },
   ch4_dubai_longlong: { name: "龍龍水煙所", file: "ch4-longlong", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512] },
   // 2026-11-07 オーナー採用（SLG01〜SLG03: 1-B、2-C、3-A）。外形に合わせた表示窓で小さな地図ピンにも収める。
   shishark: { name: "SHISHARK", file: "shishark", ext: "webp", sheet: [768, 512], frame: [60, 9, 648, 497] },
@@ -29,7 +29,7 @@ export const STORE_LOGOS = Object.freeze({ ...BASE_LOGOS,
   ch4_dubai_alley: { name: "路地裏のカフェ", file: "ch4-dubai-alley-cafe", ext: "webp", sheet: [768, 512], frame: [78, 17, 595, 482] },
   // 第3章・東京（#2034）。キーは ch3-map-model.js の地点 id に ch3_ を付けたもの。
   ch3_enmaku: { name: "煙幕", file: "ch3-enmaku", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512] },
-  ch3_steve: { name: "Smoke & Glory", file: "ch3-smoke-and-glory", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512] },
+  ch3_steve: { name: "Smoke & Glory", file: "ch3-smoke-and-glory", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512], pinFrame: [1, 32, 766, 447] },
   ch3_volk: { name: "Железный Дым（鉄の煙）", file: "ch3-iron-smoke", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512] },
   ch3_mukai: { name: "mukai", file: "ch3-mukai", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512] },
   ch3_club: { name: "SEAM", file: "ch3-seam", ext: "webp", sheet: [768, 512], frame: [20, 191, 728, 130], dark: true }, // クラブSEAM（DJS15・#2199）。横長の文字ロゴなので外枠を文字の周りに詰める。白い文字なので暗い札に載せる
@@ -54,11 +54,11 @@ export const storeLogoUrl = (id) => hasStoreLogo(id)
   ? new URL(`../../../assets/ui/store_logos/${STORE_LOGOS[logoKey(id)].file}.${STORE_LOGOS[logoKey(id)].ext || "png"}`, import.meta.url).href : null;
 export const allStoreLogoUrls = () => Object.keys(STORE_LOGOS).map(storeLogoUrl);
 
-/** 店舗ごとに異なる縦横比を保ち、指定された枠へ収める。 */
-export function storeLogo(id, { width = 104, height = 60 } = {}) {
+/** 店舗ごとに異なる縦横比を保ち、指定された枠へ収める。縦地図の小さな看板では、透明な外周を詰めた範囲を使う。 */
+export function storeLogo(id, { width = 104, height = 60, mapPin = false } = {}) {
   if (!hasStoreLogo(id)) return null;
   const logo = STORE_LOGOS[logoKey(id)];
-  const [x, y, w, h] = logo.frame;
+  const [x, y, w, h] = mapPin && logo.pinFrame ? logo.pinFrame : logo.frame;
   const scale = Math.min(width / w, height / h);
   const node = el(logo.dark ? "span.store-logo.on-dark" : "span.store-logo", {
     role: "img", "aria-label": `${logo.name}のロゴ`, dataset: { storeLogo: id },

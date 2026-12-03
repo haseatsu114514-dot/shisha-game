@@ -947,18 +947,39 @@ await suite("look_vertical", async (check) => {
     const owner = card.locator(".vt-person-name b");
     assert.equal(await owner.textContent(), "ダ・シルヴァ太陽");
     assert.equal(await card.locator(".vt-perk").textContent(), "6,000円");
-    const lines = await owner.evaluate(async el => {
+    const fragments = await owner.evaluate(async el => {
       await document.fonts.ready;
       const range = document.createRange();
       range.selectNodeContents(el);
-      return range.getClientRects().length;
+      return [...range.getClientRects()].map(rect => rect.toJSON());
     });
-    assert.equal(lines, 1, "the full name fits on one line beside the price");
+    const price = await card.locator(".vt-perk").boundingBox();
+    assert(fragments.length && Math.max(...fragments.map(r => r.top)) < Math.min(...fragments.map(r => r.bottom))
+      && fragments.every(r => r.right < price.x), "all glyphs share one line and stay clear of the price");
     const pin = page.locator('.vt-pin[data-spot="ch4_dubai_festa"]');
     const [face, badge, logo] = await pin.evaluate(node => [".vt-pin-faces", ".vt-pin-badge.event", ".vt-pin-art"]
       .map(selector => node.querySelector(selector).getBoundingClientRect().toJSON()));
     assert(badge.x >= face.x + face.width && badge.y < face.y + face.height && badge.y + badge.height <= logo.y,
       "the event badge is beside the owner above the logo");
+    const margins = await pin.locator(".vt-pin-sign.logo").evaluate(async sign => {
+      const image = sign.querySelector("img");
+      await image.decode();
+      const plate = sign.getBoundingClientRect(), art = image.getBoundingClientRect();
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(plate.width); canvas.height = Math.round(plate.height);
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(image, art.left - plate.left, art.top - plate.top, art.width, art.height);
+      const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      let left = canvas.width, top = canvas.height, right = 0, bottom = 0;
+      for (let i = 3; i < data.length; i += 4) {
+        if (data[i] < 32) continue;
+        const p = (i - 3) / 4, x = p % canvas.width, y = Math.floor(p / canvas.width);
+        left = Math.min(left, x); right = Math.max(right, x + 1);
+        top = Math.min(top, y); bottom = Math.max(bottom, y + 1);
+      }
+      return [left / canvas.width, 1 - right / canvas.width, top / canvas.height, 1 - bottom / canvas.height];
+    });
+    assert(margins.every(m => m > .02 && m < .15), `FESTA's visible artwork has a small margin on all sides: ${margins}`);
   }, { ...TALL, pageEntry: entry });
 
   await check("first-shop-errand-shows-lemon-plus-without-scrolling", async page => {

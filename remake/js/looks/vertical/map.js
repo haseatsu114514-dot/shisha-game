@@ -5,6 +5,7 @@
 import { el } from "../../core/util.js";
 import { state, timeOfDay } from "../../core/state.js";
 import { bgUrl } from "../../core/data.js";
+import { storeLogo } from "../../core/store-logos.js";
 import { SE } from "../../core/audio.js";
 import { gaugeInfo, growthEnabled, growthView } from "../../core/growth.js";
 import { icon, escapeHtml, textOf, shown, liveBackground, cssUrl } from "./frame.js";
@@ -247,18 +248,21 @@ export function createMapScene(frame) {
 
   /**
    * 看板の絵: 本編のピンの絵をそのまま写し、地図の縮尺（地図の絵の幅 / 1280）に合わせて縮める。絵の無い行き先は一文字の丸。
-   * 店のロゴは共通サイズの札の中央に置き、周囲に余白を取る。
+   * 店の看板は縦横比に沿って余白を付け、横長の文字や丸い紋章も同じ密度で見せる。
    */
   function signOf(pin, mapK) {
     if (!pin.art) return el("span.vt-pin-dot", [el("i", { text: pin.glyph })]);
-    const logo = pin.art.kind === "logo";
-    const artScale = logo ? mapK * 1.22 : mapK;
-    const w = pin.art.w * artScale, h = pin.art.h * artScale;
-    const plate = logo ? { width: `${(116 * mapK).toFixed(1)}px`, height: `${(76 * mapK).toFixed(1)}px` } : null;
+    if (pin.art.kind === "logo") {
+      const logo = storeLogo(pin.art.node.dataset.storeLogo, { width: 104 * mapK, height: 64 * mapK, mapPin: true });
+      return el(`span.vt-pin-sign.logo${pin.art.dark ? ".dark" : ""}`, {
+        "aria-hidden": "true", style: { padding: `${5 * mapK}px`, minWidth: `${68 * mapK}px`, minHeight: `${40 * mapK}px` },
+      }, [el("span.vt-pin-art", [logo])]);
+    }
+    const w = pin.art.w * mapK, h = pin.art.h * mapK;
     const copy = pin.art.node.cloneNode(true);
     copy.removeAttribute("role");
-    Object.assign(copy.style, { position: "absolute", left: "0", top: "0", transformOrigin: "0 0", transform: `scale(${artScale})` });
-    return el(`span.vt-pin-sign.${pin.art.kind}${pin.art.dark ? ".dark" : ""}`, { "aria-hidden": "true", style: plate || {} }, [
+    Object.assign(copy.style, { position: "absolute", left: "0", top: "0", transformOrigin: "0 0", transform: `scale(${mapK})` });
+    return el("span.vt-pin-sign.facility", { "aria-hidden": "true" }, [
       el("span.vt-pin-art", { style: { width: `${w.toFixed(1)}px`, height: `${h.toFixed(1)}px` } }, [copy]),
     ]);
   }

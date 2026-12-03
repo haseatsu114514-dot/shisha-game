@@ -521,7 +521,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-pin[aria-current="true"] .vt-pin-body { transform: translate(-50%, -92%) scale(1.22); }
 .vt-pin[aria-current="true"]:not(.has-art) .vt-pin-body { transform: translate(-50%, -50%); }
 .vt-pin-sign { position: relative; display: block; border-radius: calc(0.7 * var(--u)); }
-/* 店のロゴの札は全店同じ形（大きさは map.js が地図の縮尺で決める）。ロゴは札の真ん中に収める */
+/* 店の札はロゴの形に沿って余白を取り、絵を中央に置く。 */
 .vt-pin-sign.logo { display: grid; place-items: center; border: calc(0.1 * var(--u)) solid #d9c7a5; border-radius: calc(0.8 * var(--u)); background: #fffaf0; box-shadow: 0 calc(0.4 * var(--u)) calc(0.9 * var(--u)) #000b; }
 .vt-pin-sign.logo.dark { background: #1f1a29; }
 .vt-pin-sign.facility { filter: drop-shadow(0 calc(0.3 * var(--u)) calc(0.6 * var(--u)) #000c); }
@@ -544,7 +544,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-pin-lesson { position: absolute; left: 50%; bottom: calc(-1.4 * var(--u)); transform: translateX(-50%); padding: 0 calc(0.5 * var(--u)); border-radius: calc(0.6 * var(--u)); font-style: normal; font-size: calc(1 * var(--u)); font-weight: 900; line-height: 1.5; white-space: nowrap; color: #3a2408; background: #c3f7d6; }
 .vt-pin.off .vt-pin-body { filter: grayscale(0.8) brightness(0.7); }
 .vt-pin.has-art .vt-pin-hit { left: calc(-3.6 * var(--u)); top: calc(-5.6 * var(--u)); width: calc(7.2 * var(--u)); height: calc(6.4 * var(--u)); border-radius: calc(1 * var(--u)); }
-.vt-pin.has-art .vt-pin-body > .vt-pin-hit { inset: 0; width: 100%; height: 100%; }
+.vt-pin.has-art .vt-pin-body > .vt-pin-hit { left: 50%; top: 50%; transform: translate(-50%, -50%); width: max(100%, 44px); height: max(100%, 44px); }
 /* 全体を見る時は、看板を地図と一緒に少し縮める（重なりすぎないように） */
 .vt-map.overview .vt-pin { transform: scale(calc(var(--inv, 1) * 0.62)); }
 .vt-map.overview .vt-pin.has-art[aria-current="true"] .vt-pin-body { transform: translate(-50%, -92%) scale(1.1); }
@@ -599,7 +599,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-dest-type .vt-ic { width: max(13px, calc(1.45 * var(--u))); height: max(13px, calc(1.45 * var(--u))); }
 .vt-who { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--u); min-width: 0; font-size: max(15px, calc(2 * var(--u))); font-weight: 700; line-height: 1.3; color: #f6f1fb; }
 .vt-person-name { container-type: inline-size; }
-.vt-person-name b { font-size: clamp(15px, calc(100cqi / var(--name-length)), max(15px, 2 * var(--u))); overflow-wrap: anywhere; text-wrap: balance; }
+.vt-person-name b { font-size: clamp(15px, calc(96cqi / var(--name-length)), max(15px, 2 * var(--u))); letter-spacing: normal; overflow-wrap: anywhere; text-wrap: balance; }
 .vt-avatars { --face-size: calc(4.9 * var(--u)); --face-overlap: calc(-1.05 * var(--u)); position: relative; flex: none; display: inline-flex; align-items: center; isolation: isolate; }
 .vt-ava { flex: none; width: var(--face-size); height: var(--face-size); border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #2a2040; box-shadow: 0 0 0 calc(0.15 * var(--u)) var(--acc), 0 calc(0.3 * var(--u)) calc(0.7 * var(--u)) #000a; }
 .vt-ava:first-child { position: relative; z-index: 1; }
