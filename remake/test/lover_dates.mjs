@@ -33,8 +33,8 @@ console.log("OK: all seven romance dates have complete data and Mashiro's voice 
 
 // 恋人の節目は台詞中のキューも能力の加算元になる。入れ子の分岐を含めて残さない。
 const milestones = JSON.parse(readFileSync(new URL("../../data/dialogue/lover_events.json", import.meta.url), "utf8")).dialogues;
-// #3112 のヌール恋人Lv1〜5を含めて42本。ドキドキ強化（#4468）の追加b台本15本と、第3弾の7本を足して64本。
-assert.equal(milestones.length, 64);
+// これまでの64本に、つむぎの閉店後のLv2追加場面（#4689）を加えて65本。
+assert.equal(milestones.length, 65);
 for (const id of ["tsumugi", "minto", "rio", "ageha", "mashiro", "samechan", "hiyori", "noor"]) {
   for (let level = 1; level <= 5; level++) {
     const scene = milestones.find(scene => scene.dialogue_id === `lover_${id}_lv${level}`);
@@ -312,7 +312,8 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
 {
   const dialogues = JSON.parse(readFileSync(new URL("../../data/dialogue/lover_events.json", import.meta.url), "utf8")).dialogues;
   const extra = {
-    lover_tsumugi_lv3_b: "tsumugi", lover_tsumugi_lv4_b: "tsumugi", lover_minto_lv3_b: "minto", lover_minto_lv4_b: "minto",
+    lover_tsumugi_lv2_b: "tsumugi", lover_tsumugi_lv3_b: "tsumugi", lover_tsumugi_lv4_b: "tsumugi",
+    lover_minto_lv3_b: "minto", lover_minto_lv4_b: "minto",
     lover_rio_lv3_b: "rio", lover_ageha_lv3_b: "ageha", lover_ageha_lv5_b: "ageha", lover_mashiro_lv2_b: "mashiro",
     lover_mashiro_lv4_b: "mashiro", lover_samechan_lv2_b: "samechan", lover_samechan_lv3_b: "samechan",
     lover_hiyori_lv2_b: "hiyori", lover_hiyori_lv3_b: "hiyori", lover_noor_lv3_b: "noor", lover_noor_lv5_b: "noor",
@@ -334,6 +335,11 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
     // 台詞の文末に句点を付けない
     assert.ok(!scene.lines.some(line => /。$/.test(line.speaker ? line.text : "")), `${id}: no sentence-final 。 in speech`);
   }
+  const tsumugiClose = dialogues.find(entry => entry.dialogue_id === "lover_tsumugi_lv2_b");
+  assert.deepEqual(tsumugiClose.lines.filter(line => line.speaker === "tsumugi" && line.face === "evil").map(line => line.text), [
+    "……あと、三十秒だけ",
+    "……店に、嫉妬しそうでした。……いえ、嘘です。半分です",
+  ]);
   // 絵のある3場面: 既存の絵への接続（X3）と、試作の3枚（凛想・ヌール・ひより）の採用
   const cgOf = id => (dialogues.find(entry => entry.dialogue_id === id)?.lines || []).filter(line => line.type === "show_cg").map(line => line.cg_id);
   assert.deepEqual(cgOf("lover_hiyori_lv5"), ["cg_hiyori_lover_shoulder"]);

@@ -70,7 +70,7 @@
         ],
         "silent": [
           { "speaker": "", "face": "", "text": "うまい言葉が、出てこなかった。" },
-          { "speaker": "tsumugi", "face": "normal", "text": "……言いたくなったら、でいいです。待つのは、慣れてるので" }
+          { "speaker": "tsumugi", "face": "evil", "text": "……言いたくなったら、でいいです。待つのは、慣れてるので" }
         ]
       }
     },

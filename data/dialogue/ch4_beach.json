@@ -1003,6 +1003,31 @@
         {
           "speaker": "",
           "face": "",
+          "text": "ページの端に、同じ手の形が、薄く何度も重ねて描いてあった。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……これ、何枚目？"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……数えてません。……嘘です。七枚目です"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "多いね"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "swim_normal",
+          "text": "……はい。……明日の分は、まだ、足りないので"
+        },
+        {
+          "speaker": "",
+          "face": "",
           "text": "波の音の中で、鉛筆の音が、もう一度だけ鳴った。"
         }
       ]
