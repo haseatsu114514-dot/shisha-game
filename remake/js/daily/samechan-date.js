@@ -4,7 +4,7 @@ import { state, save, STAT_KEYS } from "../core/state.js";
 import { spendableMoney } from "../core/travel-budget.js";
 import { addMoney, addStamina, earnStat, gainAffinity, paidAction, prepareLoveAffinity, privateBondScope } from "../core/stats.js";
 import { play, isPlaying } from "../vn/engine.js";
-import { dateVenue, dateScene, relationshipDayTotal, relationshipDayOf, dateTopic, advanceDateTopic } from "./date-scene.js";
+import { dateVenue, dateScene, relationshipDayTotal, relationshipDayOf, dateStat, advanceDateTopic } from "./date-scene.js";
 import { playSamechanMilestone } from "./samechan-bonds.js";
 import { invitationGrowth } from "./invitations.js";
 import { petitAfterDate } from "./petit-shuraba.js";
@@ -57,15 +57,17 @@ export async function playSamechanDate({ invite = null, cost = 0, advanceSlot = 
       const result = await play(dateScene("samechan", venue, { choice, choiceFlags, growth: false }), { growthScene: true });
       if (state !== owner || !result || result.cancelled) return false;
       const selected = state.flags[choiceFlags.a] ? "optA" : state.flags[choiceFlags.b] ? "optB" : null;
-      if (!selected) return false;
+      // 話題のデートは選んだ方、いつものデート（選択肢なし・LDS01）は店ごとに決まった能力
+      const stat = dateStat("samechan", selected);
+      if (!stat) return false;
       addMoney(-cost);
       addStamina(-10);
-      earnStat(dateTopic("samechan")[selected].stat, 2);
+      earnStat(stat, 2);
       gainAffinity("samechan", 10);
       return true;
     }, { ...invitationGrowth("date_samechan"), exp: { key: "samechan", person: "samechan", bond: true } });
     if (!done || state !== owner) return no;
-    advanceDateTopic("samechan"); // 次のデートは次の話題（#4030）。読み終えた時だけ
+    advanceDateTopic("samechan"); // 次のデートは次の回（話題・いつものデート。#4030・LDS01）。読み終えた時だけ
     state.lastDate.samechan = state.day;
     state.flags._samechan_last_date_chapter = state.chapter;
     if (advanceSlot) state.slot = Math.min(2, state.slot + 1);

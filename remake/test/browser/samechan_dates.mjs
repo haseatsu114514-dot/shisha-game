@@ -33,6 +33,29 @@ await suite("samechan-dates", async check => {
   for (const [mode, opts] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     const options = { ...opts, reducedMotion: "reduce" };
     const press = (page, selector) => opts.hasTouch ? page.locator(selector).tap() : page.locator(selector).click();
+    // いつものデート（LDS01）: 話題を一周した後は、選択肢の無い短い版でも代金・能力・回数が一度で確定する
+    await check(`${mode}-everyday-date-after-full-cycle`, async page => {
+      await setup(page);
+      const r = await page.evaluate(async () => {
+        K.core.state.flags._date_topic_samechan = 7;
+        let chose = 0; K.vn.vnTest.choose = () => { chose++; return 0; };
+        const before = K.snap(), backlog = K.vn.backlog().length;
+        const result = await K.dates.playSamechanDate({ cost: 3000 });
+        const s = K.snap();
+        return { result, chose, before, s, events: K.events, log: K.vn.backlog().slice(backlog).map(x => x.text),
+          kemuriya: K.data.DB.lover.shortDates.samechan.kemurikusa.lines.map(line => line.text) };
+      });
+      assert.equal(r.result.done, true); assert.equal(r.chose, 0, "an everyday date has no choice");
+      assert.equal(r.events.filter(id => id === "remake_date_samechan").length, 1);
+      assert(r.log.some(text => /『KEMURIYA』で、.+といつもの一台を分け合う。/.test(text)), "the first everyday date is at KEMURIYA");
+      for (const text of r.kemuriya) assert(r.log.includes(text), `missing line: ${text}`);
+      assert.equal(r.s.money, r.before.money - 3000); assert.equal(r.s.flags._date_topic_samechan, 8);
+      assert.equal(r.s.lastDate.samechan, 4); assert(r.s.flags._samechan_date.complete);
+      assert(r.s.lovePts.samechan > r.before.lovePts.samechan);
+      if (await page.evaluate(async () => (await import("./js/core/growth-mode.js")).growthEnabled())) {
+        assert((r.s.growth?.xp || 0) > (r.before.growth?.xp || 0), "The date earns EXP");
+      } else assert.equal(r.s.stats.insight, r.before.stats.insight + 2);
+    }, options);
     await check(`${mode}-real-lime-booking-date-choice-and-save`, async page => {
       await setup(page);
       await page.evaluate(() => {
