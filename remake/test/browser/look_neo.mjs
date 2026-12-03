@@ -866,7 +866,8 @@ async function dailyMenu(page, { phone }) {
     const r = node.getBoundingClientRect(), style = getComputedStyle(node);
     return { test: node.dataset.test, real: r.height, frame: style.borderImageSource, face: style.backgroundImage + style.backgroundColor, color: style.color };
   }));
-  assert.deepEqual(system.map((button) => button.test).slice(0, 5), ["menu-save", "menu-load", "menu-config", "menu-rules", "menu-title"]);
+  // アワード（#4619）は設定の次。スロットノートは導入した時だけなので、この状態には無い
+  assert.deepEqual(system.map((button) => button.test).slice(0, 6), ["menu-save", "menu-load", "menu-config", "menu-awards", "menu-rules", "menu-title"]);
   for (const button of system) assert(button.real >= 38 && noPaperFrame(button.frame) && !/ui\/paper/.test(button.face), `システムのボタン ${JSON.stringify(button)}`);
 
   // 閉じられる。閉じた後に人物の絵（閉じる動きの写しも含む）を残さない。
