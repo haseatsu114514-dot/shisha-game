@@ -16,7 +16,7 @@ import { playChapterPoem } from "../scenes/chapter-poem.js";
 import { MAP, STATION, STOPS, ROOMS, loadChapterTwoDialogues, loadPreparationDialogues } from "./ch2-city-data.js";
 import { trainRide } from "../core/scene-motions.js";
 import { cueTransition } from "../core/transitions.js";
-import { playBgm } from "../core/audio.js";
+import { playBgm, preloadBgm } from "../core/audio.js";
 import { TRAIN_ICON_SVG } from "../core/train-icon.js";
 import { advanceToChapterTwo, dayOneProgress, cityVisits, recordCityVisit } from "./ch2-progress.js";
 
@@ -79,6 +79,7 @@ async function openChapter(advance) {
     if (!advance && state.chapter === 2 && (chapterDay(state) >= 14 || state.flags._ch2_tournament)) {
       await tournament(); return;
     }
+    if (advance) void preloadBgm("tonari"); // 台本ロード中に出発前の店の曲を読む。
     await withSceneLoading(loadChapterTwoDialogues(), "街の台本を準備しています…");
     if (!current(owner)) return;
     // 必要台本を読み込めた後で初めて保存を次章へ進める。通信失敗でクリア記録を失わない。
@@ -108,12 +109,14 @@ async function scene(id, background, dialogue = id, place = null) {
   showHud(false);
   if (!DB.dialogues[id]) throw new Error(`台本がありません: ${id}`);
   owner.scene = id;
+  const bgm = background?.includes("bg_tonari_inside") ? "tonari" : CITY_BGM;
   if (background) {
+    void preloadBgm(bgm);
     if (place) cueTransition("place", { spotId: place.id, label: place.name, area: CH2_CITY_NAME });
     await withScenePreparation(enterScene(background));
   }
   if (!current(owner)) return false;
-  playBgm(background?.includes("bg_tonari_inside") ? "tonari" : CITY_BGM);
+  playBgm(bgm);
   showScreen("none", null);
   layers.hud.replaceChildren();
   const controller = new AbortController();
@@ -157,6 +160,7 @@ async function continueDayOne() {
         acceptChapterTwoDeliveries(state); save();
       }
       // 電車で隣町へ。車内が通り過ぎる間に駅前へ替える（駅前の絵が遅いときは地図の昼）
+      void preloadBgm(CITY_BGM);
       await trainRide(async () => { await setBg(await imageReady(STATION, 15000) ? STATION : MAP.day, { instant: true }); }, { from: "home", to: "widehanga" });
       if (!current(owner)) return;
       await checkpoint("arrival");
@@ -172,6 +176,7 @@ async function continueDayOne() {
       return;
     } else if (stage === "return") {
       if (!await scene("ch2_city_return", MAP.night)) return;
+      void preloadBgm("tonari");
       await trainRide(() => setBg(bgUrl("bg_tonari_inside", "night"), { instant: true }), { from: "widehanga", to: "home" });
       if (!current(owner)) return;
       state.slot = 1;
