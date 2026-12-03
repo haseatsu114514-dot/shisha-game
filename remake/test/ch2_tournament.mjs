@@ -24,6 +24,7 @@ finishStep(s, { ...craft, mix:{ double_apple:9 } });
 const committed = copy(s); recoverStep(committed);
 assert.equal(committed.flavorStock.double_apple, 31); assert.equal(committed.stamina, 75);
 assert.equal(tournamentProgress(committed).step, 1);
+assert.deepEqual(Object.keys(p.votes), ['samechan', 'dr_charcoal', 'sensu']);
 let previous = copy(p.votes);
 for (const [round, quality] of [95,30,98,96].entries()) {
   const prior = copy(p.votes);
@@ -84,6 +85,9 @@ for (const [scores, rank, points, text] of [
 ]) {
   const value = newState(); value.chapter = 2; value.weatherSeed = 0; // 通常の調子で講評の文面を固定。
   const attempt = startAttempt(value, { careHistory: [{ score: scores[2] }, { score: scores[3] }] });
+  // 旧セーブで始まった審査も、当時の審査席と配点から同じ講評を返す。
+  attempt.votes.uezono = attempt.votes.samechan;
+  delete attempt.votes.samechan;
   scores.forEach((score, round) => assert(castVotes(attempt, round, score)));
   const result = recordResult(value, scores[3]);
   const saved = tournamentProgress(copy(value));
