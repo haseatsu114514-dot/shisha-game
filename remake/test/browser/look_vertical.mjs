@@ -243,20 +243,22 @@ await suite("look_vertical", async (check) => {
     const order = () => cards.evaluateAll(items => items.map(item => item.dataset.contestant));
     async function checkPortrait() {
       await ballot.locator(".ballot-comment:visible").waitFor();
-      const { stageShare, faceSize, eyeX, eyeY, titleY, judge } = await ballot.evaluate(async dialog => {
+      const { stageShare, faceShare, eyeX, spaceBelowEyes, judge } = await ballot.evaluate(async dialog => {
         const { faceFrame, portraitInfo } = await import("./js/core/data.js");
         const judge = dialog.dataset.judge;
         const portrait = portraitInfo(judge, "normal");
         const { eye, unit } = faceFrame(portrait.folder, portrait.style);
         const rect = selector => dialog.querySelector(selector).getBoundingClientRect();
         const bust = rect(".ballot-bust"), image = rect(".ballot-bust img");
+        const faceSize = unit * image.width / 896;
+        const eyeY = image.y + image.height * eye[1] / 1200;
         return { judge, stageShare: rect(".ballot-stage").height / dialog.clientHeight,
-          faceSize: unit * image.width / 896 / bust.width,
+          faceShare: faceSize / Math.min(bust.width, bust.height),
           eyeX: (image.x + image.width * eye[0] / 896 - bust.x) / bust.width,
-          eyeY: image.y + image.height * eye[1] / 1200, titleY: rect(".ballot-title").top };
+          spaceBelowEyes: (rect(".ballot-title").top - eyeY) / faceSize };
       });
-      assert(stageShare >= 0.499 && faceSize >= 0.33, "上半分に表情が読める大きさで映す");
-      assert(eyeY < titleY, "名前帯が目元に重ならない");
+      assert(stageShare >= .499 && faceShare >= .35 && faceShare <= .41, "上半分に審査員を胸元まで映す");
+      assert(spaceBelowEyes >= 1.2, "名前帯の上に肩と胸元が見える余白を取る");
       assert(Math.abs(eyeX - ({ uezono: .50, dr_charcoal: .53, sensu: .52 }[judge])) < .01,
         "博士と会長は姿勢に合わせて目元を少し右に置く");
     }
@@ -311,6 +313,11 @@ await suite("look_vertical", async (check) => {
     const sorted = Object.values(await readScores());
     assert.deepEqual(sorted, [...sorted].sort((a, b) => b - a));
     assert.deepEqual(await cells.locator(".ballot-place").allTextContents(), sorted.map(n => (1 + sorted.filter(s => s > n).length) + "位"));
+    assert(await cells.evaluateAll(items => items.every(item => {
+      const place = item.querySelector(".ballot-place"), rank = place.querySelector("b"), face = item.querySelector("img");
+      return Number.parseFloat(getComputedStyle(rank).fontSize) >= 20 && rank.textContent === item.dataset.rank
+        && place.getBoundingClientRect().right <= face.getBoundingClientRect().left + 1;
+    })), "入れ替わった順位が顔に重ならず大きく表示される");
     await ballot.locator(".ballot-skip").tap();
     await next.and(page.locator(":enabled")).waitFor();
     assert.equal(await page.locator(".sd-row").count(), 4);

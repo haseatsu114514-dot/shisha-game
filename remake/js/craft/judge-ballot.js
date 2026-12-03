@@ -42,11 +42,13 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
   const cells = rankBefore.map(({ id, rank }) => {
     const score = initialScore(id);
     const number = el("b", { text: String(score) });
-    const place = el("small.ballot-place", { text: rank + "位" });
+    const place = el("b", { text: String(rank) });
     const face = faceIconUrl(id);
-    const cell = el("li", { dataset: { contestant: id } }, [
-      place,
-      face ? el("img", { src: face, alt: "" }) : null,
+    const cell = el("li", { dataset: { contestant: id, rank: String(rank) } }, [
+      el("div.ballot-standing", [
+        el("small.ballot-place", [place, "位"]),
+        face ? el("img", { src: face, alt: "" }) : null,
+      ]),
       el("span.ballot-name", { text: nameOf(id) }),
       el("strong", [number, el("em", { text: "点" })]),
     ]);
@@ -106,7 +108,8 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
       .map(([id, { score }], i) => ({ id, rank: chapter === 1 ? 1 + entries.filter(([, rival]) => rival.score > score).length : i + 1 }));
     for (const { id, rank } of order) {
       const { cell, place } = totals.get(id);
-      place.textContent = rank + "位";
+      place.textContent = String(rank);
+      cell.dataset.rank = String(rank);
       list.append(cell);
     }
     if (still) return;
@@ -148,7 +151,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
       progress,
       el("div.ballot-round", [el("span", { text: `ROUND ${String(round).padStart(2, "0")}` }), ROUNDS[round - 1]]),
     );
-    const portrait = bustOf(judge, { cls: ".ballot-bust", closeup: true, zoom: 2.62, headTop: 0.035, name: nameOf(judge) });
+    const portrait = bustOf(judge, { cls: ".ballot-bust", closeup: true, zoom: 2.1, headTop: 0.035, name: nameOf(judge) });
     const title = el("div.ballot-title", [
       el("span.ballot-speaker-role", { text: judge === "sensu" ? "審査員長" : "審査員" }),
       el("h1", { text: nameOf(judge) }),

@@ -165,8 +165,8 @@ export function bustOf(id, { face = "normal", cls = "", zoom = 2.3, headTop = 0.
     const frame = closeup && faceFrame(p.folder, p.style);
     // 投票では全身の中心線から外れる眼鏡・前傾姿勢も、立ち絵の実測した目の位置に合わせる。
     const placement = frame ? {
-      width: `calc(min(50cqw, 48cqh) * ${896 / frame.unit})`,
-      left: "var(--ballot-eye-x, 50%)", top: "44%",
+      width: `calc(min(39cqw, 38cqh) * ${896 / frame.unit})`,
+      left: "var(--ballot-eye-x, 50%)", top: "35%",
       transform: `translate(${-100 * frame.eye[0] / 896}%, ${-100 * frame.eye[1] / 1200}%)`,
     } : {
       width: `${(width * 100).toFixed(1)}%`, left: "50%", top: `${(headTop * 100).toFixed(1)}%`,
