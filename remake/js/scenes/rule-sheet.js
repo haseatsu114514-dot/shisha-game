@@ -25,8 +25,10 @@ export function ruleSheetPanel(chapter = state?.chapter || 1) {
   return el("article.rule-sheet", { dataset: { test: "rule-sheet", chapter: String(chapter) }, "aria-label": `${tournament}の競技規則` }, [
     el("p.rule-sheet-eyebrow", { text: tournament }),
     el("h2", { text: "競技規則" }),
-    el("p.rule-sheet-lead", { text: chapter === 3
-      ? `支給チョコ${regulation.min}g以上／提供後に調整2回／投票${CH3_SPEND.length}回` : "出場前に確認する項目" }),
+    el("p.rule-sheet-lead", { text: chapter === 2
+      ? `苺${regulation.min}g以上で一台を提供し、同じ台を2回調整する。`
+      : chapter === 3 ? `支給チョコ${regulation.min}g以上／提供後に調整2回／投票${CH3_SPEND.length}回`
+      : "出場前に確認する項目" }),
     article("一", "課題", challenge),
     article("二", "材料", stock),
     article("三", "一台の進行", "一台を制作し、吸い出して提供する。その後も同じ一台を二度調整する。"),
