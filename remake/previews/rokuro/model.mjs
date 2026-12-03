@@ -81,6 +81,19 @@ export function pullAccuracy(meanError, cfg = PULL) {
   return clamp01(1 - Math.max(0, meanError - cfg.slack) / cfg.span);
 }
 
+/** 平均のずれに向きがあれば、指を速める・遅くする目安にする。 */
+function pullIssue(pull, complete, offSpeed, accuracy) {
+  if (!complete) return 'early';
+  if (offSpeed) {
+    if (pull.fast >= pull.off * 0.75) return 'fastWheel';
+    if (pull.fast <= pull.off * 0.25) return 'slowWheel';
+    return 'wheel';
+  }
+  if (accuracy >= 0.85) return null;
+  if (Math.abs(pull.bias) < pull.err / 3) return 'trace';
+  return pull.bias < 0 ? 'lag' : 'lead';
+}
+
 /** 壁の高さの進み（0〜3）。描画用 */
 export function wallProgress(s) {
   return s.pulls.length + (s.pull ? clamp01(s.pull.t / (s.cfg?.pull ?? PULL).duration) : 0);
@@ -177,7 +190,7 @@ export function step(s, dt, input = {}) {
       const handY = clamp01(input.handY);
       s.handY = handY;
       if (!s.pull && down) {
-        s.pull = { t: 0, err: 0, off: 0, startY: handY, rise: 0 };
+        s.pull = { t: 0, err: 0, bias: 0, off: 0, fast: 0, startY: handY, rise: 0 };
         events.push({ type: 'pullStart', index: s.pulls.length });
       }
       if (s.pull) {
@@ -185,8 +198,11 @@ export function step(s, dt, input = {}) {
         if (press) {
           pull.t += dt;
           s.guide = clamp01(pull.t / PULL.duration);
-          pull.err += Math.abs(handY - s.guide) * dt;
+          const offset = handY - s.guide;
+          pull.err += Math.abs(offset) * dt;
+          pull.bias += offset * dt;
           if (!speedOk) pull.off += dt;
+          if (s.speedState === 'fast') pull.fast += dt;
         }
         pull.rise = Math.max(pull.rise, handY - pull.startY);
         const complete = pull.t >= PULL.duration;
@@ -198,12 +214,14 @@ export function step(s, dt, input = {}) {
             break;
           }
           const t = Math.max(pull.t, 1e-3);
+          const offSpeed = pull.off / t > 0.3;
           let accuracy = pullAccuracy(pull.err / t, PULL);
           if (!complete) accuracy *= clamp01(pull.t / PULL.duration);
-          if (pull.off / t > 0.3) accuracy *= 0.8;
+          if (offSpeed) accuracy *= 0.8;
           accuracy = round(accuracy);
           s.pulls.push(accuracy);
-          events.push({ type: 'pullDone', index: s.pulls.length - 1, accuracy, short: !complete, offSpeed: pull.off / t > 0.3 });
+          events.push({ type: 'pullDone', index: s.pulls.length - 1, accuracy, short: !complete, offSpeed,
+            issue: pullIssue(pull, complete, offSpeed, accuracy) });
           if (s.pulls.length >= PULL.count) {
             const mean = s.pulls.reduce((a, b) => a + b, 0) / s.pulls.length;
             finishStep(s, 'pull', mean * 100, events);

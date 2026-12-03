@@ -90,9 +90,9 @@ const LINES = {
   pull: '壁を挽き上げよう。／パッドの金の輪を、下から上へ',
   pullGood: '……きれいすぎる。／もう一回、下から',
   pullOk: 'うん、いい厚み。／もう一回、下から',
-  pullBad: '急かしたね。／土は全部覚えてるよ',
   pullTap: '指をつけたまま、／金の輪を追ってごらん',
   pullShort: '途中で離すと、／そこで段になるよ',
+  pullTrace: '土の壁をそろえるよ。／指の高さを輪に合わせて',
   pullFast: '挽くときは、回転をゆるめて',
   shape: '左右に動かして、／口の広さを決めよう',
   shapeHint: '押したまま、／左右にずらしてみて',
@@ -108,11 +108,21 @@ const LINES = {
   C: 'いいねえ、これ。／僕はこういうのが好き',
   finish: '削りと脚と穴は、／乾いたら僕がやっとく',
 };
+const PULL_TIPS = {
+  early: '輪が上に着くまで指を離さない',
+  fastWheel: 'ペダルを戻して回転を落とす',
+  slowWheel: 'ペダルを踏んで回転を上げる',
+  wheel: '回転をペダルの金の帯に保つ',
+  lag: '指を少し速く動かす',
+  lead: '指を少しゆっくり動かす',
+  trace: '指と金の輪の高さを合わせる',
+};
 const PAD_WORDS = { open: '沈める', pull: '下から上へ', shape: '', cut: 'タップで切る' };
 // 帯の端に届く少し前に合図し、指を動かす余裕を作る。帯は段で違う（s.cfg.center）
 const centerCue = () => { const c = s.cfg.center; return { press: (c.band[0] + c.sweet) / 2, release: (c.sweet + c.band[1]) / 2 }; };
 
 let s = createThrow(), phase = 'intro', viewParams = null, lastResult = null, kept = false, memory = {};
+let weakestPull = null;
 const fx = { collapse: 0, lift: 0, parts: [] };
 const input = { pedal: 0, press: false, handX: 0, handY: 0 };
 const view = { ctx, w: 720, h: 600 };
@@ -148,11 +158,12 @@ function say(key, { force = false } = {}) {
   void el.offsetWidth;
   el.classList.add('pulse');
 }
-function pop(text, bad = false) {
+function pop(text, bad = false, pullFeedback = false) {
   if (!text) return;
   const el = $('pop');
   el.textContent = text;
   el.classList.toggle('bad', bad);
+  el.classList.toggle('pull-feedback', pullFeedback);
   el.classList.remove('show');
   void el.offsetWidth;
   el.classList.add('show');
@@ -201,7 +212,9 @@ function handle(events) {
         break;
       case 'stepDone':
         sfx.play('step');
-        pop(e.step === 'shape' ? `${SHAPES[s.shape].label} ${mark(e.score)}` : e.step === 'cut' ? '' : `${STEP_LABELS[e.step]} ${mark(e.score)}`);
+        if (e.step !== 'pull') {
+          pop(e.step === 'shape' ? `${SHAPES[s.shape].label} ${mark(e.score)}` : e.step === 'cut' ? '' : `${STEP_LABELS[e.step]} ${mark(e.score)}`);
+        }
         if (e.step === 'shape') say(s.shape, { force: true });
         break;
       case 'centerHalf': say('centerHalf'); break;
@@ -219,13 +232,21 @@ function handle(events) {
         say('pierce', { force: true });
         break;
       case 'pullTap': say('pullTap'); break;
-      case 'pullDone':
-        sfx.play('pull', e.accuracy);
-        if (s.pulls.length < s.cfg.pull.count) {
-          pop(`${e.index + 1}回目 ${mark(e.accuracy * 100)}`, e.accuracy < 0.6);
-          say(e.short ? 'pullShort' : e.offSpeed ? 'pullFast' : e.accuracy >= 0.85 ? 'pullGood' : e.accuracy >= 0.6 ? 'pullOk' : 'pullBad', { force: true });
-        }
+      case 'pullStart':
+        if ($('pop').classList.contains('pull-feedback')) $('pop').classList.remove('show');
         break;
+      case 'pullDone': {
+        sfx.play('pull', e.accuracy);
+        const tip = PULL_TIPS[e.issue];
+        const score = Math.round(e.accuracy * 100);
+        pop(tip ? `${e.index + 1}回目 ${score}点　${tip}` : `${e.index + 1}回目 ${score}点`, !!tip, true);
+        if (tip && (!weakestPull || e.accuracy < weakestPull.accuracy)) weakestPull = e;
+        if (s.pulls.length === s.cfg.pull.count) break;
+        const reaction = !tip ? 'pullGood' : e.accuracy >= 0.6 ? 'pullOk' : 'pullTrace';
+        const speedLine = e.issue === 'fastWheel' ? 'pullFast' : 'pull';
+        say(e.short ? 'pullShort' : e.offSpeed ? speedLine : reaction, { force: true });
+        break;
+      }
       case 'shapeHint': say('shapeHint', { force: true }); break;
       case 'cut':
         sfx.play('cut');
@@ -315,6 +336,8 @@ function showResult() {
   $('res-tier-name').textContent = TIER_LABEL[r.tier];
   $('res-tier-text').textContent = tierNews;
   $('res-tier').dataset.cleared = String(r.cleared);
+  $('res-pull-score').textContent = `${r.steps.pull}点`;
+  $('res-pull-tip').textContent = weakestPull ? PULL_TIPS[weakestPull.issue] : '';
   $('res-note').textContent = r.warped ? '少しゆがんだ。それも味' : r.piercedBottom ? '底はメグルがつないだ' : r.twisted ? '底が少しねじれた' : '';
   $('result').hidden = false;
   $('keep').disabled = false;
@@ -344,6 +367,8 @@ function begin() {
   gauge.style.setProperty('--hi', String(c.band[1]));
   gauge.style.setProperty('--burst', String(c.burst));
   memory = {};
+  weakestPull = null;
+  $('pop').classList.remove('show');
   viewParams = null;
   lastResult = null;
   kept = false;

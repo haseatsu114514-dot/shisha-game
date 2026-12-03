@@ -182,6 +182,10 @@ button:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--gold);outl
 /* ろくろの場面: 金の縁 */
 .scene{border:3px solid var(--leaf);box-shadow:0 0 0 4px var(--lac),0 10px 24px rgba(0,0,0,.6);margin:4px 14px}
 .pop{color:#fff7dc;text-shadow:0 0 18px rgba(243,220,154,.95),0 4px 0 #3a2008;-webkit-text-stroke:2px #7a4a10}
+.pop.pull-feedback{inset:auto 20px 12px;width:fit-content;max-width:calc(100% - 40px);margin-inline:auto;padding:8px 20px;
+  font-size:26px;border:2px solid var(--leaf);border-radius:18px;background:rgba(12,16,34,.94);text-shadow:none;-webkit-text-stroke:0}
+.pop.pull-feedback.show{animation:pull-feedback 2.4s linear both}
+@keyframes pull-feedback{0%,87%{opacity:1}100%{opacity:0}}
 
 /* メグルの顔と名札・吹き出し */
 .face-wrap{position:relative;width:104px;height:104px}
@@ -248,8 +252,8 @@ button:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--gold);outl
 /* 結果: 後光・評価のメダル・出の動き（ガチャの結果のように） */
 .result{padding:0 8px 8px}
 .res-title{margin:-6px -30px 0;padding:12px 0 18px;width:calc(100% + 60px);text-align:center;background:url("../../img/ui/rokuro/ribbon.webp") center/100% 100% no-repeat;color:#fff6e6;font-size:30px;font-weight:900;letter-spacing:.3em;text-shadow:0 2px 0 #6a240c}
-.res-art{width:300px;height:300px;margin-top:2px}
-.res-art .burst{position:absolute;inset:-90px;background:url("../../img/ui/rokuro/burst.webp") center/contain no-repeat;animation:burst-in .7s ease-out both,spin 28s linear .7s infinite;pointer-events:none}
+.res-art{width:255px;height:255px;margin-top:2px}
+.res-art .burst{position:absolute;inset:-64px;background:url("../../img/ui/rokuro/burst.webp") center/contain no-repeat;animation:burst-in .7s ease-out both,spin 28s linear .7s infinite;pointer-events:none}
 .res-art img{animation:rise .6s cubic-bezier(.2,1.3,.4,1) .15s both}
 .res-art .hot{animation:rise .6s cubic-bezier(.2,1.3,.4,1) .15s both,heat 3.6s ease-in-out .8s infinite alternate}
 @keyframes burst-in{0%{opacity:0;transform:scale(.4) rotate(-20deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
@@ -265,7 +269,12 @@ button:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--gold);outl
 .res-stats li{background:linear-gradient(90deg,rgba(29,43,82,.12),rgba(29,43,82,.03));border:1px solid rgba(217,180,90,.65);border-radius:12px}
 .res-stats small{color:#3d5a9e}
 .res-stats b{color:#1d2033}
-.res-btns{gap:10px}
+.res-pull{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px;width:100%;margin:6px 0 0;
+  padding:7px 16px;color:#fff6e6;background:var(--lac);border-radius:12px;font-size:24px;font-weight:700}
+.res-pull span:first-child{white-space:nowrap}
+.res-pull b{color:var(--leaf2);font-weight:900}
+.res-pull span:empty{display:none}
+.res-btns{gap:10px;margin-top:12px}
 .res-btns button{height:92px;min-width:0;width:270px;font-size:32px}
 .toast{background:rgba(12,16,34,.94);border-color:var(--leaf)}
 #board[data-phase=intro] .controls,#board[data-phase=intro] .talk{filter:brightness(.5) saturate(.8)}
@@ -320,6 +329,21 @@ button:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--gold);outl
   .intro .tier-note{margin-bottom:10px;font-size:18px}
   .tier{padding:6px 4px 7px}
   .tier small{font-size:15px}
+  .result{grid-template-columns:2fr 3fr;align-items:center}
+  .result > :not(.res-art,.res-tier,.res-head){grid-column:1 / -1}
+  .res-art{grid-column:1;grid-row:2 / 4;width:190px;height:190px}
+  .res-art .burst{inset:-26px}
+  .res-art .thermo{right:0;bottom:0;font-size:16px;padding:4px 8px}
+  .res-tier,.res-head{grid-column:2;justify-self:stretch}
+  .res-tier{font-size:20px;gap:8px}
+  .res-tier b{white-space:nowrap}
+  .res-head{gap:8px}
+  .res-head h2{font-size:27px}
+  .res-grade,.res-grade[data-grade]{flex:0 0 86px;width:86px;height:86px;padding-bottom:10px;font-size:44px}
+  .res-stats{margin-top:8px;gap:5px}
+  .res-stats li{padding-block:6px}
+  .res-btns{margin-top:10px}
+  .res-btns button{height:80px}
 }
 /* はじめの札を出している間は、いまやることの行を出さない（札の器の絵が重なるため。案内は「はじめる」の後に出る） */
 #board[data-phase=intro] .coach{visibility:hidden}

@@ -129,6 +129,7 @@ for (const shape of SHAPE_IDS) {
   const early = [...run(s, 0.6, { pedal: mid('pull'), press: true, handY: 0.3 }), ...run(s, DT, { pedal: mid('pull') })];
   const short = early.find(e => e.type === 'pullDone');
   assert(short?.short, '途中で離すと短い挽き上げ');
+  assert.equal(short.issue, 'early');
   assert(short.accuracy < 0.5);
   // 3回目: 回転が速すぎる
   run(s, DT * 2, { pedal: 0.95 });
@@ -136,9 +137,30 @@ for (const shape of SHAPE_IDS) {
   const fast = run(s, PULL.duration + 0.1, () => { t += DT; return { pedal: 0.95, press: true, handY: Math.min(1, t / PULL.duration) }; });
   const done = fast.find(e => e.type === 'pullDone');
   assert(done?.offSpeed, '速すぎる回転を教える');
+  assert.equal(done.issue, 'fastWheel');
   assert(done.accuracy <= 0.8);
   assert.equal(s.step, 'shape');
   assert(s.scores.pull < 80);
+}
+
+// 指と輪の上下のずれと、回転不足を区別して伝える。
+for (const [issue, pedal, offset] of [
+  ['lag', mid('pull'), () => -0.2],
+  ['lead', mid('pull'), () => 0.2],
+  ['trace', mid('pull'), t => t < 0.5 ? 0.2 : -0.2],
+  ['slowWheel', 0.1, () => 0],
+  [null, mid('pull'), () => 0],
+]) {
+  const s = advanceTo('pull');
+  run(s, 1, { pedal });
+  let t = 0;
+  const events = run(s, PULL.duration + 0.1, () => {
+    t += DT / PULL.duration;
+    return { pedal, press: true, handY: t + offset(t) };
+  });
+  const done = events.find(e => e.type === 'pullDone');
+  assert(done);
+  assert.equal(done.issue, issue);
 }
 
 // 短い入力でも、上へ動かした途中で離せば1回として採点する。
