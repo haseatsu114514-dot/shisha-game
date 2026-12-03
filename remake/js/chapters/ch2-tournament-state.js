@@ -2,7 +2,7 @@ import { finishTournamentStep } from "./tournament-finish-step.js";
 import { tournamentResources, restoreTournamentResources, recoverTournamentResources } from "./tournament-resource-snapshot.js";
 import { ChapterSaveError } from "../core/chapter-save.js";
 import { tournamentStandings } from "./tournament-standings.js";
-import { drawRivalForm, rivalScores, tournamentBallot } from "./tournament-ballot.js";
+import { drawRivalForm, rivalScores, tournamentBallot, judgeSpendPlan, roundPick, STANDARD_SPEND } from "./tournament-ballot.js";
 import { initialBaseVotes } from "./tournament-base-votes.js";
 import { liftRivalScore, observeRivalScore } from "../core/ngplus-difficulty.js";
 // 第2章の保存境界と持ち点。第1章のstate.tournament/固定逆転票には触れない。
@@ -12,7 +12,7 @@ import { payTournamentPrize } from "./tournament-prize.js";
 export const CH2_PRIZE = 100000;
 export const CONTESTANTS = ["hajime", "ageha", "kumicho", "kuraudo"];
 export const JUDGES = ["uezono", "dr_charcoal", "sensu"];
-export const SPEND = [2, 3, 2, 3];
+export const SPEND = STANDARD_SPEND;
 // 章2の比較用の出来であり、キャラクターの能力値ではない。
 // あげは83は上園の好み補正(+4)で87となり、神崎86・クラウド85（+1）を上回る（#1649）。上園の票には毎回あげはが強く出る。
 // はじめが全審査員で1位を取る境目はチャコール博士の89（神崎86+3）。
@@ -81,7 +81,7 @@ export function startAttempt(value, craft) {
   p.attempts++;
   Object.assign(p, { stage: "craft", step: 0, craft: copy(craft), rollback: null,
     rivalForm: drawRivalForm(Object.keys(RIVAL_QUALITY), value.weatherSeed, 2, p.attempts),
-    comparisonBallot: true, votes: Object.fromEntries(JUDGES.map(id => [id, Object.fromEntries(CONTESTANTS.map(c => [c, 0]))])),
+    personalBallots: true, comparisonBallot: true, votes: Object.fromEntries(JUDGES.map(id => [id, Object.fromEntries(CONTESTANTS.map(c => [c, 0]))])),
     baseVotes: initialBaseVotes(CONTESTANTS), voted: 0, lastVotes: null, roundVotes: [], result: null, failure: null });
   value.phase = "tournament";
   return p;
@@ -121,17 +121,15 @@ export function castVotes(p, round, performance, prefByJudge = null, carryP = 0)
       CONTESTANTS, judgeIndex, round, scoreOf, byChapterTwoTie,
       p.comparisonBallot, p.rivalForm,
     );
-    const amount = SPEND[round], row = p.votes[judge];
+    const amount = judgeSpendPlan(p, judge)[round], row = p.votes[judge];
     const available = 10 - Object.values(row).reduce((sum, n) => sum + n, 0);
     if (available < amount) throw new ChapterSaveError(2, "審査員の持ち点が不足しています", "_ch2_tournament.votes." + judge);
     // 表示専用（#909）。この回に誰へ何点入れたか。得点・順位の計算には使わない。
-    lastVotes[judge] = { first, second, points: { [first]: amount - 1, [second]: 1 } };
+    lastVotes[judge] = roundPick(first, second, amount);
   }
   // 全審査員の持ち点を確認できてから、この一回分をまとめて確定する。
   for (const judge of JUDGES) {
-    const { first, second } = lastVotes[judge], row = p.votes[judge];
-    row[first] += SPEND[round] - 1;
-    row[second]++;
+    for (const [id, amount] of Object.entries(lastVotes[judge].points)) p.votes[judge][id] += amount;
   }
   p.lastVotes = lastVotes;
   (p.roundVotes ||= [])[round] = lastVotes;

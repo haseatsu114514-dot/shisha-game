@@ -58,7 +58,7 @@ export async function playShow(name = "vote-2") {
   castThrough(4);
   const rank = attempt.voteAttempt.result.rank, outcome = rank === 1 ? "win" : rank <= 3 ? "close" : "lose";
   if (kind === "count" || kind === "result") { await resultCountdown(cs, outcome, attempt); retireScreen(); }
-  if (kind === "final" || kind === "result") await sensuCutin(rank, attempt);
+  if (kind === "final" || kind === "result") await sensuCutin(rank, attempt, cs);
   if (kind === "count" || kind === "final") return rank;
   return resultTable(cs, rank, attempt);
 }

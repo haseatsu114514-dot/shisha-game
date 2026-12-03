@@ -1,9 +1,28 @@
 import assert from "node:assert/strict";
-import { drawRivalForm, rivalScores } from "../js/chapters/tournament-ballot.js";
+import { drawRivalForm, rivalScores, judgeSpendPlan } from "../js/chapters/tournament-ballot.js";
 import { beginCh1Votes, castCh1Votes, CH1_RIVALS } from "../js/craft/ch1-votes.js";
 import * as ch2 from "../js/chapters/ch2-tournament-state.js";
 import * as ch3 from "../js/chapters/ch3-tournament-state.js";
 import * as ch4 from "../js/chapters/ch4-tournament-state.js";
+
+// 各自10枚。旧保存は共通配分、新規試合は当日の卓に応じても得意な工程を外さない。
+for (const [judge, usual, peak] of [
+  ["uezono", [2, 4, 2, 2], 1], ["dr_charcoal", [3, 2, 3, 2], 0],
+  ["sensu", [0, 3, 2, 5], 3], ["emil", [1, 2, 4, 3], 2], ["da_silva", [3, 4, 1, 2], 1],
+]) {
+  assert.deepEqual(judgeSpendPlan({}, judge), [2, 3, 2, 3]);
+  assert.deepEqual(judgeSpendPlan({ personalBallots: true }, judge), usual);
+  const plans = new Set();
+  for (let attempt = 1; attempt <= 7; attempt++) {
+    const match = { personalBallots: true, rivalForm: drawRivalForm(["a", "b", "c"], 42, 1, attempt) };
+    const plan = judgeSpendPlan(match, judge);
+    assert.equal(plan.reduce((a, b) => a + b, 0), 10);
+    assert.equal(plan[peak], Math.max(...plan));
+    assert.deepEqual(judgeSpendPlan(JSON.parse(JSON.stringify(match)), judge), plan);
+    plans.add(String(plan));
+  }
+  assert.equal(plans.size, 2);
+}
 
 const craft = {
   holes: { score: 75 }, heat: { score: 75 }, servedQuality: 75,

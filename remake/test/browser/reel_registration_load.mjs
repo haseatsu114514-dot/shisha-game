@@ -238,7 +238,7 @@ await suite('reel-registration-load', async check => {
     }
     const beforeRules = await snapshot(page);
     await tap(page, '[data-test="day2-guide-rules"]', touch);
-    assert.match(await page.locator('[data-test="rule-sheet"]').innerText(), /2・3・2・3点.*もう一口吸いたい一台/);
+    assert.match(await page.locator('[data-test="rule-sheet"]').innerText(), /どこで何点入れるかは審査員次第.*もう一口吸いたい一台/);
     await tap(page, '[data-test="rule-sheet-close"]', touch);
     await guide.waitFor();
     assert.deepEqual(await snapshot(page), beforeRules);

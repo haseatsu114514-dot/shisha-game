@@ -6,7 +6,7 @@ import { el } from "./core/util.js";
 import { voteStyleFrom } from "./core/vote-style.js";
 import { drawRivalForm } from "./chapters/tournament-ballot.js";
 import { CH1_RIVALS, beginCh1Votes, castCh1Votes } from "./craft/ch1-votes.js";
-import { resultTable } from "./craft/result.js";
+import { resultTable, showStandings } from "./craft/result.js";
 import { sampleCraft } from "./craft/tournament-show-dev.js";
 import { createTournamentResultScene } from "./looks/vertical/tournament-result.js";
 
@@ -21,6 +21,23 @@ async function preview() {
   const retries = new URLSearchParams(location.search).has("retries");
   const craft = sampleCraft(retries), attempt = sample.tournament;
   attempt.rulesVersion = 2;
+  const params = new URLSearchParams(location.search);
+  if (params.get("scene") === "vote") {
+    if (params.get("recipe") === "single") craft.mix = { lemon: 12 };
+    const round = ["1", "2", "3"].includes(params.get("round")) ? Number(params.get("round")) : 2;
+    const root = document.documentElement;
+    root.dataset.look = "vertical";
+    root.removeAttribute("data-vt-result");
+    root.setAttribute("data-vt-tournament", "");
+    document.title = "SMOKE CROWN CUP ─ 審査員の投票";
+    layers.screen.replaceChildren();
+    for (;;) {
+      attempt.voteAttempt = null;
+      beginCh1Votes(attempt, { style: voteStyleFrom(config) });
+      for (let i = 0; i < round - 1; i++) castCh1Votes(attempt, i, craft);
+      await showStandings(round, craft.total, craft, attempt);
+    }
+  }
   for (;;) {
     if (!attempt.voteAttempt || retries) {
       attempt.voteAttempt = null;

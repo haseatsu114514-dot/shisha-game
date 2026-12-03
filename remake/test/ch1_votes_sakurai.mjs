@@ -15,9 +15,9 @@ function craft({ holes = null, heat = 86, pull = 100, stats = BASE_STATS, care =
     pull: { score: pull, ...(attack.includes(1) ? { attack: true } : {}) }, stats: { ...stats },
     careHistory: care.map((score, i) => ({ score, ...(attack.includes(i + 2) ? { attack: true } : {}) })), total: 90 };
 }
-function match(cs, style = "sakurai") {
+function match(cs, style = "sakurai", personalBallots = true) {
   const attempt = {};
-  beginCh1Votes(attempt, { style });
+  beginCh1Votes(attempt, { style, personalBallots });
   for (let round = 0; round < 4; round++) {
     assert.equal(castCh1Votes(attempt, round, cs), true);
     assert.equal(castCh1Votes(attempt, round, cs), false, "二重投入しない");
@@ -35,7 +35,7 @@ for (const [settings, total, beforeLeader, beforePoints, afterPoints, text] of [
   [{ heat: 95, pull: 65, care: [99, 96] }, 90, "minto", [10, 9], [10, 10],
     "千須の最後の1点で同点。判定ではじめが首位に立った。"],
 ]) {
-  const p = JSON.parse(JSON.stringify(match({ ...craft(settings), total })));
+  const p = JSON.parse(JSON.stringify(match({ ...craft(settings), total }, "sakurai", false)));
   const saved = structuredClone(p);
   const beforeLast = ch1BeforeLastStandings(p, total);
   assert.equal(beforeLast[0].id, beforeLeader);

@@ -108,8 +108,15 @@ function drive(value, cs, { failAt = -1, failureKind = "burnt" } = {}) {
   assert.equal(p.result.rulesVersion, CH4_RULES_VERSION);
   assert(new Set(CH4_JUDGES.map(j => JSON.stringify(p.votes[j]))).size > 1, "審査員別の重みが実票に出る");
   const agreed = drive(entry(), craft(100));
-  assert(CH4_JUDGES.every(j => agreed.votes[j].hajime === 6), "満点の本命票は全審査員で一致する");
-  assert.deepEqual(agreed.result.rows.map(row => row.points), [19, 5, 5, 5], "他3人は比較票を分け合う");
+  for (const judge of CH4_JUDGES) {
+    const expected = agreed.roundVotes.reduce((sum, r) => {
+      const spend = Object.values(r[judge].points).reduce((a, b) => a + b, 0);
+      return sum + (spend >= 2 ? spend - 1 : spend);
+    }, 0);
+    assert.equal(agreed.votes[judge].hajime, expected, "満点の一台が各審査員の本命票を得る");
+  }
+  assert.equal(agreed.result.rows[0].id, "hajime");
+  assert(agreed.result.rows.slice(1).every(row => row.points > 1), "他3人にも比較票が入る");
 }
 // Poor complete craft loses; burnt/cold/leaf failure cannot be promoted to a completed victory.
 for (const [failAt, failureKind] of [[-1, null], [8, "burnt"], [9, "cold"], [10, "leaf"]]) {
@@ -305,6 +312,7 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   const startLegacy = (value, cs) => {
     startChapterFourCraft(value, cs);
     chapterFourMatch(value).rulesVersion = 1;
+    delete chapterFourMatch(value).personalBallots;
   };
   // 回ごとに、各人が得た票と直後の途中順位を残しながら最後まで通す。
   const byRound = (value, cs) => {
@@ -413,6 +421,7 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   const run = (value, cs) => {
     setState(value);
     startChapterFourCraft(value, cs);
+    delete chapterFourMatch(value).personalBallots;
     chapterFourMatch(value).rulesVersion = 2; // 既存の版2シナリオを保持
     const rounds = [];
     let previous = 0;
