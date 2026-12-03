@@ -5649,6 +5649,31 @@
           "speaker": "tsumugi",
           "face": "baito_smile",
           "text": "……明日も、ちゃんと来ます"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "つむぎちゃん、この店、ほんとに好きだね"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "baito_evil",
+          "text": "……はい。好きすぎて、閉める時、少し困ります"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "baito_normal",
+          "text": "椅子を上げる時、一つずつ、ありがとうって言ってました。……声には、出してないです"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "出てたよ"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "baito_surprise",
+          "text": "……出てましたか"
         }
       ]
     },
