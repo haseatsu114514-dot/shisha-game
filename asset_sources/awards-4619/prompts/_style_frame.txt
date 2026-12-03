@@ -1,0 +1,5 @@
+A single round ornamental portrait frame for a game achievement icon, centered, on a fully transparent background.
+The inner circle of the frame (about 66% of the image width, centered) must be completely EMPTY and fully transparent: nothing drawn inside it, no background, no glass, no face. A character portrait will be placed behind it later.
+The ring itself is slim (about 8% of the image width) so the portrait stays large.
+Rendering: polished anime-game UI illustration, glossy metal with crisp highlights, cel shading with 2-3 shade steps, readable at 64 pixels.
+Absolutely no text, letters, numbers or logos. No people, no faces.

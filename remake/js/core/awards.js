@@ -10,7 +10,7 @@
 // - 試遊・確認用のページ（*-preview.html など）では記録しない。本編（index.html）だけが獲得できる。
 import { emit } from "./bus.js";
 import { parseCastSave } from "./legacy-cast-save.js";
-import { AWARDS, AWARD_BY_ID, PLATINUM_AWARD, PLATINUM_TARGETS } from "./awards-data.js";
+import { AWARDS, AWARD_BY_ID, AWARD_CHARACTERS, PLATINUM_AWARD, PLATINUM_TARGETS } from "./awards-data.js";
 import { readGalleryProgress } from "./gallery-progress.js";
 import { MINTO_CHEKIS } from "./minto-cheki-data.js";
 import { tierRecord } from "./play-tiers.js";
@@ -22,6 +22,8 @@ export const AWARDS_VERSION = 1;
 export const AWARD_HEROINES = Object.freeze(["tsumugi", "minto", "rio", "ageha", "mashiro", "samechan", "hiyori", "noor"]);
 /** ♥3 に要る好感度（core/stats.js の AFFINITY_RANK_PTS[3]。state.js との循環を避けて写す。test/awards.mjs が照合する）。 */
 export const HEART3_POINTS = 33;
+/** ♥5（MAX）に要る好感度（AFFINITY_RANK_PTS[5]。同上）。 */
+export const HEART5_POINTS = 66;
 /** 店番の記録（daily/floor-venues.js の progressFlag）。 */
 export const FLOOR_FLAGS = Object.freeze(["_tonari_floor", "_mukai_floor", "_dubai_floor"]);
 /** 「休日が足りない」の4つの遊び（core/play-tiers.js の TIER_GAMES）。 */
@@ -34,10 +36,10 @@ const on = v => v === true || v === 1;
 const chapterCleared = (s, n) => on(flagsOf(s)[`_ch${n}_cleared`]) || [1, 2].includes(n) && s?.chapter === n && s?.phase === "cleared";
 const floorNights = (s, key) => Number(flagsOf(s)[key]?.nights) || 0;
 const tierAny = (s, game) => tierRecord(s, game).cleared.length > 0;
-function heartLevel3(s, id) {
-  if (Array.isArray(s?.lovers) && s.lovers.includes(id)) return true; // 恋人は♥5扱い（core/stats.js の affinityLevel）
-  return (Number(s?.affinity?.[id]) || 0) >= HEART3_POINTS;
-}
+const isLover = (s, id) => Array.isArray(s?.lovers) && s.lovers.includes(id);
+// 恋人は♥5扱い（core/stats.js の affinityLevel）
+const heartAtLeast = (s, id, points) => isLover(s, id) || (Number(s?.affinity?.[id]) || 0) >= points;
+const heartLevel3 = (s, id) => heartAtLeast(s, id, HEART3_POINTS);
 const purikuraModes = (s, progress) => new Set([
   ...(Array.isArray(progress?.purikura) ? progress.purikura : []),
   ...(Array.isArray(flagsOf(s)._ageha_purikura_history) ? flagsOf(s)._ageha_purikura_history : []),
@@ -61,8 +63,9 @@ export const AWARD_CHECKS = Object.freeze({
   ch5_clear: s => chapterCleared(s, 5),
   first_lover: s => Array.isArray(s?.lovers) && s.lovers.length > 0,
   first_shift: s => FLOOR_FLAGS.some(key => floorNights(s, key) > 0),
-  axe_pro: s => tierRecord(s, "axe").cleared.includes("hard"),
-  camel_podium: s => tierAny(s, "camel"),
+  // 十投の腕前（上級の S）は daily/axe-bar.js の結果から授与する（段の記録には S が残らない）。
+  // 砂上の一番乗りは chapters/ch4-camel-race.js から授与し、ここでは上級大会の最高記録が1位の保存から補う
+  camel_win: s => [flagsOf(s)._camel_cups?.expert, flagsOf(s)._ch4_camel?.cups?.expert].some(cup => Number(cup?.best?.rank) === 1),
   minto_cheki: s => Array.isArray(s?.keepsakes) && s.keepsakes.some(id => SOLO_CHEKIS.has(id)),
   two_timer: s => on(flagsOf(s)._petit_seen_date_call),
   wide_circle: s => AWARD_HEROINES.filter(id => heartLevel3(s, id)).length >= 3,
@@ -71,6 +74,8 @@ export const AWARD_CHECKS = Object.freeze({
   recipe_return: s => Object.entries(flagsOf(s)).some(([key, value]) => key.startsWith("_recipe_return_") && !!value),
   holiday_short: s => HOLIDAY_GAMES.every(game => tierAny(s, game)),
   one_flavor: s => Object.values(object(s?.flavorMastery) ? s.flavorMastery : {}).some(xp => Number(xp) >= 60),
+  // 人ごと: ♥5（恋人は♥5扱い）
+  ...Object.fromEntries(AWARD_CHARACTERS.map(({ id }) => [`bond_${id}`, s => heartAtLeast(s, id, HEART5_POINTS)])),
 });
 
 /** コレクションの記録（セーブ枠の外）だけで確かめられる条件。消えたセーブ枠の章クリア・写真を補う。 */
@@ -83,6 +88,10 @@ function progressAwards(progress) {
   if (cleared.has(4)) ids.push("ch4_win", "ch4_clear");
   if (cleared.has(5)) ids.push("ch5_clear");
   if (Object.values(progress?.routeRecords || {}).some(r => r?.becameLover)) ids.push("first_lover");
+  // 恋人になった記録（消えたセーブ枠の分も）。恋人は♥5扱いなので、その人の絆
+  for (const { id, lover } of AWARD_CHARACTERS) {
+    if (lover && progress?.routeRecords?.[id]?.becameLover) ids.push(`bond_${id}`);
+  }
   if ((progress?.keepsakes || []).some(id => SOLO_CHEKIS.has(id))) ids.push("minto_cheki");
   if (AWARD_CHECKS.purikura_book(null, progress)) ids.push("purikura_book");
   return ids;
@@ -215,16 +224,35 @@ export function awardEntries(ledger = readAwards()) {
   return AWARDS.map(a => ({ ...a, earned: !!ledger.earned[a.id], at: ledger.earned[a.id]?.at ?? null }));
 }
 
-/** 獲得数と、等級ごとの数。 */
+/** 獲得数と、等級ごと・種類ごと（game / unique / character）の数。 */
 export function awardStats(entries = awardEntries()) {
-  const byTier = {};
+  const byTier = {}, byKind = {};
   for (const e of entries) {
-    byTier[e.tier] ||= { earned: 0, total: 0 };
-    byTier[e.tier].total += 1;
-    if (e.earned) byTier[e.tier].earned += 1;
+    for (const [table, key] of [[byTier, e.tier], [byKind, e.kind]]) {
+      table[key] ||= { earned: 0, total: 0 };
+      table[key].total += 1;
+      if (e.earned) table[key].earned += 1;
+    }
   }
   const earned = entries.filter(e => e.earned).length;
-  return { earned, total: entries.length, rate: entries.length ? Math.floor(earned * 100 / entries.length) : 0, byTier };
+  return { earned, total: entries.length, rate: entries.length ? Math.floor(earned * 100 / entries.length) : 0, byTier, byKind };
+}
+
+/**
+ * 出会った人（人ごとのアワードの名前と顔を出してよい人）。セーブ枠の state の met から。
+ * シェイクは正体が明かされるまで（_ch4_sheikh_revealed）は出会っていない扱い。
+ */
+export function awardKnownCharacters(saves = []) {
+  const known = new Set();
+  for (const s of saves) {
+    if (!object(s?.met)) continue;
+    for (const { id } of AWARD_CHARACTERS) {
+      if (!s.met[id]) continue;
+      if (id === "sheikh" && flagsOf(s)._ch4_sheikh_revealed !== true && (Number(s.chapter) || 1) <= 4) continue;
+      known.add(id);
+    }
+  }
+  return known;
 }
 
 /** 検査用: 開いている間の控えを捨てる。 */
