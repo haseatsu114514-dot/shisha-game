@@ -58,6 +58,17 @@ test('explicit comparison does not change saved preference', () => {assert.equal
 test('config survives reload independently of game state', () => {
  state.config.portraitStyle='new';state.saveConfig();state.config.portraitStyle='classic';state.loadConfig();assert.equal(state.config.portraitStyle,'new');assert.equal(state.state,null);
 });
+test('debug rollback persists, then the latest edition can be restored', () => {
+ for (const choice of ['previous','new']) {
+  state.config.portraitStyle=choice;
+  state.saveConfig();
+  state.config.portraitStyle='classic';
+  state.loadConfig();
+  assert.equal(state.config.portraitStyle,choice);
+  assert.equal(style.portraitStyle(true),choice==='previous'?'new':'latest');
+  assert.equal(style.portraitStyle(),'new');
+ }
+});
 test('old config without key migrates to new without touching other settings', () => {
  storage.set(state.CONFIG_KEY,'{"mute":true,"bgmVolume":0.25}');state.config.portraitStyle='classic';state.loadConfig();
  assert.equal(style.portraitStyle(),'new');assert.equal(state.config.mute,true);assert.equal(state.config.bgmVolume,.25);assert.equal(state.state,null);

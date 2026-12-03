@@ -87,7 +87,7 @@ async function loadSlot(page, slot) {
 
 const samechanArrival = `${dt("ch4-arrival")}[data-scene="ch4_samechan_dubai_friend"]`;
 const samechanArt = (face, style = "new") =>
-  `img/sprites/${style === "new" ? "character_variants/new" : "characters"}/samechan/chr_samechan_${face}.webp`;
+  `img/sprites/${style === "new" ? "character_variants/new/handdrawn" : "characters"}/samechan/chr_samechan_${face}.webp`;
 
 async function seedBeach(page, withSwim) {
   await seed(page);

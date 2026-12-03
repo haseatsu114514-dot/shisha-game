@@ -186,13 +186,14 @@ await suite("debug-tools", async check => {
       const before = await snapshot();
       await openPanel(page);
       const select = page.locator(t("debug-portrait-style"));
-      assert.deepEqual(await select.locator("option").evaluateAll(options => options.map(option => option.value)), ["new", "classic"]);
-      for (const style of ["classic", "new", "classic", "new"]) {
+      assert.deepEqual(await select.locator("option").evaluateAll(options => options.map(option => option.value)), ["new", "previous", "classic"]);
+      for (const style of ["classic", "new", "previous", "classic", "new"]) {
         await select.selectOption(style);
         await page.waitForFunction(() => [...document.querySelectorAll(".vn-portraits img")].every(i => i.complete && i.naturalWidth > 0));
         const actual = await page.locator('.vn-portraits img[data-speaker="minto"]').getAttribute("src");
         if (style === "classic") assert.match(actual, /sprites\/characters\/minto\//);
-        else assert.match(actual, new RegExp(`character_variants/${style}/minto/`));
+        else if (style === "previous") assert.match(actual, /character_variants\/new\/minto\//);
+        else assert.match(actual, /character_variants\/new\/handdrawn\/minto\//);
         assert.deepEqual(await snapshot(), before, "DBG changes only the shared device setting");
         assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_config")).portraitStyle), style);
       }
