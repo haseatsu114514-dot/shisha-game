@@ -1540,16 +1540,24 @@ await suite("look_vertical", async (check) => {
       const { newSession, openBench } = await import("./js/craft/session.js");
       const { configureFirstBrew } = await import("./js/chapters/first-brew.js");
       const { TUTORIAL_STEPS } = await import("./js/chapters/ch1.js");
+      const { stepWater } = await import("./js/craft/water-view.js");
       const { stepMix } = await import("./js/craft/steps.js");
       const cs = configureFirstBrew(newSession("tutorial"));
       cs.onboarding = true;
-      openBench(cs, { steps: TUTORIAL_STEPS });
-      window.firstMix = stepMix(cs);
+      await openBench(cs, { steps: TUTORIAL_STEPS, entryStep: "water" }).ready;
+      window.firstMix = stepWater(cs).then(() => stepMix(cs));
       window.firstMixSession = cs;
     });
+    const rank = page.locator(t("vt-craft-rank"));
+    await page.locator(`${t("vt-water-pour")}:not([disabled])`).waitFor();
+    assert.equal(await rank.isHidden(), true);
+    await holdShell(page, "vt-water-pour", 0, () => rank.waitFor());
+    await page.locator(t("vt-water-ok")).tap();
     await finishSpots(page);
     await page.locator(t("vt-craft-tut")).waitFor({ state: "hidden" });
     await page.locator(t("vt-mix-select-mint")).waitFor();
+    assert.equal(await page.locator(".vtc-scale-digits").innerText(), "0.0g");
+    assert.equal(await rank.isHidden(), true);
     assert.equal(await page.locator(".vtc-steps > [data-step=water].done").count(), 1);
     await page.evaluate(() => document.fonts.ready);
 
@@ -1578,6 +1586,11 @@ await suite("look_vertical", async (check) => {
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/4422-first-mix-${viewport.height}.png` });
     }
     const mint = page.locator(t("vt-mix-select-mint"));
+    await mint.tap();
+    await rank.waitFor();
+    assert.equal(await rank.getAttribute("aria-label"), "制作ランク D");
+    await page.locator(t("vt-mix-minus-mint")).tap();
+    await rank.waitFor({ state: "hidden" });
     await mint.tap();
     assert.equal(await page.evaluate(() => window.firstMixSession.mix.mint), 1);
     assert.equal(await mint.getAttribute("aria-pressed"), "true");

@@ -252,16 +252,16 @@ export function createCraftScene(frame) {
   /** 制作ランク（本編の .craft-rank）。ランク対象の一台で未計測なら「—」。 */
   function syncRank() {
     const live = bench.querySelector(".craft-rank");
+    const visible = !!live && !live.hidden;
     const grade = GRADES.includes(live?.dataset.grade) ? live.dataset.grade : "";
     const meter = live?.querySelector(".craft-rank-meter");
     mirrorCraftRankMeter(rankMeter, meter);
-    const sig = `${!!live}|${grade}`;
+    const sig = `${visible}|${grade}`;
     if (sig === rankSig) return;
     rankSig = sig;
-    if (grade !== lighting.dataset.grade) {
-      lighting.hidden = !grade;
-      lighting.dataset.grade = grade;
-    }
+    rank.hidden = !visible;
+    lighting.hidden = !visible || !grade;
+    lighting.dataset.grade = grade;
     if (grade !== rankGrade) {
       rankMotion?.cancel();
       // 本編の札と同じく、上がる時（初めて付いた時も）は弾み、下がる時は傾いて崩れかけてから持ち直す（CRN22）。
@@ -284,7 +284,6 @@ export function createCraftScene(frame) {
       }
       rankGrade = grade;
     }
-    rank.hidden = !live;
     if (!live) return;
     const label = live.getAttribute("aria-label");
     if (rank.getAttribute("aria-label") !== label) rank.setAttribute("aria-label", label);

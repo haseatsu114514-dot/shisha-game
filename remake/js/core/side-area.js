@@ -234,7 +234,7 @@ function updateStrip() {
 /** 作業台のランクを右の余白の下へ大きく写す（PHN19）。親指ボタンを出している時だけ（<html data-side-rank="on"> の間、作業台の元のランクは css/side-area.css で見えなくする）。 */
 function syncRank() {
   const node = dom.rank;
-  const source = html().dataset.sidePad === "on" ? document.querySelector("#screen .bench:not(.done) .bench-top > .craft-rank") : null;
+  const source = html().dataset.sidePad === "on" ? document.querySelector("#screen .bench:not(.done) .bench-top > .craft-rank:not([hidden])") : null;
   if (node.hidden !== !source) node.hidden = !source;
   setAttr(html(), "data-side-rank", source ? "on" : "off");
   const [, picture, mark, meter] = node.children;
