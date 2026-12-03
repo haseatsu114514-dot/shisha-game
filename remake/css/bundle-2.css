@@ -8021,6 +8021,7 @@ html:root[data-side-pad="on"][data-density="phone"][data-ui-theme] body:not(:roo
 :root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .btn:disabled { opacity: .5; }
 /* くじの売り場: 券の行・「？」・景品の一覧。賞の色（S＝金・A＝赤・B＝青・ラストワン）は左の帯と賞の字に残し、暗い面で読める明るさにする。 */
 :root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-ticket-row { background: rgba(240, 122, 180, .1); border-color: rgba(240, 122, 180, .45); }
+:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-ticket-row.kuji-free-row { background: rgba(76, 194, 170, .1); border-color: rgba(76, 194, 170, .45); }
 :root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-help { color: var(--neo-ui-ink); background: var(--neo-ui-card); border-color: var(--neo-ui-lav); }
 :root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-lineup-head { color: #fff; }
 :root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-lineup-head small { color: var(--neo-ui-dim); }
@@ -8247,9 +8248,11 @@ html:root[data-side-pad="on"][data-density="phone"][data-ui-theme] body:not(:roo
 :root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-row .btn.kuji-draw { color: #fff; background: linear-gradient(180deg, #8d68a3, #5d3b72 60%, #4b2d5e); border-color: #c9a7e6; text-shadow: 0 1px 1px #0008; }
 :root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-row .btn.kuji-draw-best { color: #3d2300; background: linear-gradient(180deg, #fff3bf, #f6cb4f 45%, #dc9a1c); border-color: #fff3bf; text-shadow: none; }
 :root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-row .btn.kuji-draw-ticket { color: #fff; background: linear-gradient(180deg, #f07ab4, #c93b86 60%, #a52d6f); border-color: #f7b6d6; }
+:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-row .btn.kuji-draw-free { color: #fff; background: linear-gradient(180deg, #4cc2aa, #23917e 60%, #1b7466); border-color: #9fe3d4; }
 :root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-row .btn.kuji-draw:disabled { color: var(--neo-ui-dim); background: var(--neo-ui-card); border-color: var(--neo-ui-edge); text-shadow: none; }
 :root[data-look="neo"] body:not(:root) #stage #screen .shop-paper :is(.kuji-ticket-text, .kuji-ticket-note) { color: #f7c6de; }
 :root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-ticket-note { background: rgba(240, 122, 180, .14); }
+:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-free-row .kuji-ticket-text { color: #bdeee3; }
 :root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-note { color: var(--neo-ui-ink); background: rgba(46, 29, 69, .55); border-color: var(--neo-ui-edge); }
 :root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-odd { background: rgba(46, 29, 69, .55); }
 :root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-odd span { color: #fff; }

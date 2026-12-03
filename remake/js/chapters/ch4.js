@@ -48,7 +48,7 @@ import { grantAward } from "../core/awards.js";
 import { strainSuspect } from "../core/lover-strain.js";
 import { CH4_BEACH_SCENES, CH4_BEACH_SCENE_FILES, CH4_BEACH_BG, CH4_BEACH_GROUP_SCENE, chapterFourBeachCast, chapterFourBeachDue,
   chapterFourBeachCostume, chapterFourBeachGroupCostume, chapterFourBeachInvitees, chapterFourBeachLoverScene, chapterFourBeachScript,
-  commitChapterFourBeach } from "./ch4-beach.js";
+  chapterFourBeachCloseScene, commitChapterFourBeach } from "./ch4-beach.js";
 import { CH4_EVENING_DIALOGUE_FILES, CH4_EVENING_BG, selectChapterFourEvening, chapterFourEveningPartner,
   chapterFourEveningRecord } from "./ch4-story-wiring.js";
 import { CH4_CAMEL_SCENE_FILES, camelSceneBg, visitCamelRace } from "./ch4-camel-race.js";
@@ -509,7 +509,8 @@ async function renderEve(owner) {
 /**
  * 水着回（SPC18・Issue #3657）。2026-12-02 オーナー（t499u・t500u・t501u）: いるメンバーみんなで行く一本の場面。
  * 導入から解散までを、来た人の追加セリフだけ足した一本の台本（chapterFourBeachScript）で読む（いる人は全員水着、ヌールは仕事服）。
- * 解散のあと、来ている恋人がいれば「誰か誘う？」で一人だけ選んで二人の時間を読む（誘わないこともできる。恋人がいなければ出さない）。締めを読む。
+ * 解散のあと、来ている恋人がいれば「誰か誘う？」で一人だけ選んで二人の時間を読む（誘わないこともできる。恋人がいなければ出さない）。
+ * 締めは、二人の時間を読んだら夕日の続き（close）、誘わなかった・恋人がいない時は浜に残らずそのまま宿へ（closeDirect。2026-12-03 BCH01）。
  * 締めまで読んだ時だけ確定・保存する。途中でやめた・LOADした時は何も残さず、導入からやり直す（強制・SPC25）。好感度・能力・お金・日付は動かさない。
  */
 async function renderBeach(owner) {
@@ -549,7 +550,7 @@ async function renderBeachInvite(owner, invitees, page = 0) {
 }
 
 async function finishBeach(owner, invited) {
-  if (!await readScene(owner, CH4_BEACH_SCENES.close)) return;
+  if (!await readScene(owner, chapterFourBeachCloseScene(invited))) return;
   if (commitChapterFourBeach(state, invited)) save();
   await renderStage(owner);
 }

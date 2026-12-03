@@ -564,6 +564,30 @@ await suite("shop-ui", async check => {
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem(S.core.SAVE_KEY)));
     assert.equal(saved.kuji.g1000.drawn, 1);
   });
+  // GCH19・#4619: くじの無料券（アワードの報酬）は、そのくじの引くボタンのすぐ上に券の形の札で枚数と「無料券で引く」。
+  // 持っていないくじには出さない。1枚で1回、お金を使わずに引け、使い切ると札が消える。限定台くじのくじ券の札は出ない。
+  await run('kuji-free-ticket-row', async page => {
+    await setup(page, { chapter: 2, money: 500, kujiFree: { g1000: 1, g3000: 3 } }); await open(page);
+    await page.locator('[data-tab="kuji"]').click();
+    const row = page.locator('[data-test="kuji-free-row-g1000"]');
+    assert.match(await row.locator('.kuji-ticket-stub').innerText(), /無料券\s*1枚/);
+    assert.match(await row.innerText(), /アワードの報酬/);
+    assert.equal(await page.locator('[data-test="kuji-ticket-row-g1000"], [data-test="kuji-free-row-g3000"]').count(), 0, "くじ券の札・ほかのくじの無料券は出さない");
+    const free = page.locator('[data-test="kuji-g1000-free"]');
+    assert.equal(await free.innerText(), "無料券で引く");
+    assert(await free.isEnabled());
+    // 札とボタンはバナーの下の同じまとまり（引くボタンのすぐ上）
+    assert.equal(await row.evaluate(n => n.parentElement.matches('.kuji-actions') && n.nextElementSibling?.matches('.kuji-draws')), true);
+    assert.equal(await page.locator('.kuji-row, .kuji-ticket-row').evaluateAll(rows => rows.filter(r => r.scrollWidth > r.clientWidth + 1).length), 0, "横にはみ出さない");
+    await capture(page, 'kuji-free-row');
+    await free.click();
+    await page.locator('.kuji-card.reveal').waitFor(); await tap(page, 'kuji-reveal');
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem(S.core.SAVE_KEY)));
+    assert.equal(saved.money, 500, "無料券で引くとお金は使わない");
+    assert.deepEqual(saved.kujiFree, { g3000: 3 }, "使った分だけ減り、0枚のくじは消える");
+    assert.equal(saved.kuji.g1000.drawn, 1);
+    assert.equal(await row.count(), 0, "使い切ると札は消える");
+  });
   // KJ11: くじは店ごとに1種類。章が進むと、新しい街の店に上位のくじがある（本店500円・柚ヶ谷店1,000円・東京店3,000円・ドバイ店5,000円。値段は KJ15 で1ランク下げた）。
   // GCH13: 行の下に、その箱の景品の一覧（賞・名前・残り枚数。ラストワン賞は中身を伏せる）。
   // KJ17・KJ18: 値段に合わせて中身を調整し（ハズレの葉はお試し10g）、箱は40枚前後（本店・柚ヶ谷・東京40枚・ドバイ45枚・限定30枚）。

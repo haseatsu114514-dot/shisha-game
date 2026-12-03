@@ -1,4 +1,5 @@
-// アワード獲得の知らせ（#4619）。PlayStation のトロフィーのように、獲得した瞬間に画面上の空いている所へカードを出す。
+// アワード獲得の知らせ（#4619）。PlayStation のトロフィーのように、獲得した瞬間に画面上の空いている所へ小さな札を出す。
+// 札は絵（等級の外枠つき）と2行（「アワード獲得・等級」＋名前）だけ（2026-12-03「もう少しスッキリ見た目をよく」）。報酬の案内は MENU の「アワード（受け取り N）」に任せる。
 // - 置き場所: 縦画面は上のHUD（章・日付・所持金）のすぐ下の帯。横画面・旧版は右上。会話・選択肢・下の操作には重ねない
 //   （縦画面で知らせを出している間は、ほかの知らせ .vt-notices をカードの下へずらす。css/awards.css）
 // - 1件ずつ約4秒。続けて獲得したら順に出し、後ろに待ちがある間は1件を約2.6秒に縮める（章クリアと人ごとの♥5などが
@@ -31,12 +32,10 @@ function card({ id, award }) {
     awardArt(award, "award-notice-icon"),
     el("div.award-notice-text", [
       el("span.award-notice-head", [
-        el("img.award-notice-cup", { src: tier.cup, alt: "", width: 18, height: 18, decoding: "async" }),
-        el("span", { text: "アワード獲得" }),
+        el("img.award-notice-cup", { src: tier.cup, alt: "", width: 16, height: 16, decoding: "async" }),
+        el("span", { text: `アワード獲得・${tier.label}` }),
       ]),
       el("strong.award-notice-name", { text: award.name }),
-      // 報酬のあるアワードは、受け取る場所も一言で（ゲーム中の MENU → システム →「アワード」）
-      el("span.award-notice-tier", { text: Object.keys(award.reward || {}).length ? `${tier.label}・報酬は MENU のアワードで` : tier.label }),
     ]),
   ]);
 }

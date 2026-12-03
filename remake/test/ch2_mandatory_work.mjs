@@ -75,6 +75,7 @@ const modules = new Map([
   ["remake/js/core/state.js", statePort],
   ["remake/js/core/data.js", fixed({ DB: { dialogues }, bgUrl: id => id })],
   ["remake/js/core/ui.js", fixed({ imageReady: async () => true, setBg: async () => {} })],
+  ["remake/js/core/audio.js", fixed({ preloadBgm: () => {} })],
   ["remake/js/vn/engine.js", fixed({ play })],
   ["remake/js/chapters/ch2-city-data.js", fixed({ MAP: { night: "night" }, ROOMS: {} })],
   ["remake/js/chapters/ch2-strawberry-trial.js", fixed({ grantStrawberrySample: () => {} })],

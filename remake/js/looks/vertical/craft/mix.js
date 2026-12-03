@@ -100,6 +100,8 @@ export const mixView = {
     return { pic, ctrl, spots: { shelf, selected, ok },
       leave() { holds.forEach(h => h.end()); },
       coach(bench) {
+        const progress = panel?.querySelector(".reg-line")?.dataset.progress;
+        if (progress) return progress;
         const plan = mixHeatPlan(sessionAtBench(bench));
         const regulation = panel?.querySelector(".reg-line:not(.ok)")?.textContent;
         return plan ? [regulation, plan].filter(Boolean).join("。") : bench.querySelector(".bench-hint")?.textContent || "";

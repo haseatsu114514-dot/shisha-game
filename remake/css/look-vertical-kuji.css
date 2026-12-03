@@ -186,6 +186,10 @@
   gap: calc(.8 * var(--u));
   height: clamp(calc(8.5 * var(--u)), calc(100dvh - 73 * var(--u)), calc(11.5 * var(--u)));
 }
+/* 券の段（無料券・くじ券の使える所の一行）がある時は、その分だけ絵を低くして、開いてすぐ箱の残りまで見えるようにする */
+.vt-sheet-pane[data-kind="shop"] .s-kuji-row:has(.s-kuji-ticket-row, .s-kuji-ticket-note) .s-kuji-pickup-art {
+  height: clamp(calc(6.5 * var(--u)), calc(100dvh - 76.5 * var(--u)), calc(11.5 * var(--u)));
+}
 /* 限定台くじ（S賞3種）は、くじ券の段の分だけ絵を少し低くする */
 .vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-art.s-many { height: calc(7.6 * var(--u)); }
 .vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-art::before {
@@ -359,6 +363,10 @@
 .vt-sheet-pane[data-kind="shop"] .s-kuji-ticket-stub > :last-child { font-size: calc(1.75 * var(--u)); font-weight: 900; font-variant-numeric: tabular-nums; }
 .vt-sheet-pane[data-kind="shop"] .s-kuji-ticket-row.s-is-empty .s-kuji-ticket-stub { background: linear-gradient(135deg, #b9a8b4, #8a7887); }
 .vt-sheet-pane[data-kind="shop"] .s-kuji-ticket-text { color: #7b3a62; font-size: calc(1.1 * var(--u)); font-weight: 700; line-height: 1.3; }
+/* くじの無料券（アワードの報酬・#4619）は、くじ券（ピンク）と分けて青緑の札 */
+.vt-sheet-pane[data-kind="shop"] .s-kuji-ticket-row.s-kuji-free-row { border-color: #6cb5a8; background: linear-gradient(180deg, #f1fbf8, #dcf2ec); }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-free-row .s-kuji-ticket-stub { background: linear-gradient(135deg, #2fa590, #1d6f63); }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-free-row .s-kuji-ticket-text { color: #23584f; }
 .vt-sheet-pane[data-kind="shop"] .s-kuji-ticket-note {
   margin: 0;
   padding: calc(.35 * var(--u)) calc(.8 * var(--u));
@@ -432,6 +440,11 @@
   border-color: #7d2156;
   background: linear-gradient(180deg, #f07ab4, #c93b86 60%, #a52d6f);
   box-shadow: inset 0 1px #fff6, 0 calc(.35 * var(--u)) 0 #6b1c49;
+}
+.vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-btn.s-kuji-draw.s-kuji-draw-free:not([disabled]) {
+  border-color: #165a50;
+  background: linear-gradient(180deg, #4cc2aa, #23917e 60%, #1b7466);
+  box-shadow: inset 0 1px #fff6, 0 calc(.35 * var(--u)) 0 #134a42;
 }
 .vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-btn.s-kuji-draw[disabled] {
   border-color: #cfc6d3;

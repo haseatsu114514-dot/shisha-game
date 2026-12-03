@@ -29,14 +29,7 @@ async function pad(page, dir) {
 const pressA = (page) => page.locator(t("vt-a")).tap();
 
 async function openMapList(page) {
-  const index = await page.locator(".vt-pin").evaluateAll(nodes => {
-    const pins = nodes.map(node => ({ x: parseFloat(node.style.left), y: parseFloat(node.style.top) }));
-    pins.sort((a, b) => a.x - b.x || a.y - b.y);
-    const bottom = Math.max(...pins.map(pin => pin.y));
-    return pins.findIndex(pin => pin.y === bottom);
-  });
-  await page.locator(".vt-dots button").nth(index).tap();
-  await pad(page, "down");
+  await page.locator(t("vt-chip-list")).tap();
 }
 
 /**
@@ -698,19 +691,19 @@ await suite("look_vertical", async (check) => {
     const byY = await page.locator(".vt-pin").evaluateAll(nodes => nodes.map(node => ({
       id: node.dataset.spot, y: parseFloat(node.style.top),
     })).sort((a, b) => b.y - a.y));
-    const selectDot = id => page.locator(".vt-dots button").nth(order.indexOf(id)).tap();
     const selectRow = async id => {
-      await selectDot(byY[0].id);
-      await pad(page, "down");
+      await openMapList(page);
+      assert.equal(await page.locator(t("vt-chip-list")).getAttribute("aria-pressed"), "true");
       await page.locator(t("vt-row-" + id)).tap();
+      assert.equal(await page.locator(t("vt-chip-list")).getAttribute("aria-pressed"), "false");
     };
     // 横に近い斜めの EDEN より、縦に並ぶ PEPPERMINT と Dr.fookah を優先する。
-    await selectDot("shop");
+    await selectRow("shop");
     await pad(page, "down");
     assert.deepEqual(await selected(), { mine: "minto", live: "minto" });
     await pad(page, "up");
     assert.deepEqual(await selected(), { mine: "shop", live: "shop" });
-    await selectDot("adam");
+    await selectRow("adam");
     const disabled = page.locator(t("vt-a"));
     assert.equal(await disabled.textContent(), "行けない");
     assert(await disabled.isDisabled());
@@ -732,7 +725,7 @@ await suite("look_vertical", async (check) => {
     await pad(page, "up");
     assert.equal((await selected()).mine, top);
 
-    await selectDot(byY[0].id);
+    await selectRow(byY[0].id);
     assert.equal(await page.locator(t("vt-dp-down")).getAttribute("aria-label"), "一覧");
     await pad(page, "down");
     assert(await page.locator(t("vt-map-list")).isVisible());
@@ -771,13 +764,16 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("vt-pin-tonari")).tap();
     await page.waitForFunction(() => !document.querySelector(".vt-map.overview"));
     assert.deepEqual(await selected(), { mine: "tonari", live: "tonari" });
-    // 下＝一覧 → PEPPERMINT を選んで決定
+    // 一覧 → PEPPERMINT を選んで決定
     await selectRow("minto");
     await page.waitForFunction(() => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot === "minto");
     assert.match(await page.locator(t("vt-dest")).textContent(), /みんと/);
+    assert.equal(await page.locator(".vt-dest .vt-perk.price").textContent(), "3,000円");
+    assert.equal(await page.locator(".vt-dest .vt-dots").count(), 0);
     const photo = page.locator(".vt-dest-photo.ready");
     await photo.waitFor();
     assert.match(await photo.getAttribute("src"), /\/peppermint\.webp$/);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-destination-price.png` });
     await page.locator(t("vt-chip-wide")).tap();
     await page.waitForFunction(() => document.querySelector(".vt-map.overview"));
     const action = page.locator(t("vt-a"));
@@ -836,6 +832,63 @@ await suite("look_vertical", async (check) => {
       .catch(() => assert.fail("the telop shows the lines again after choosing"));
     assert.equal(await page.evaluate(() => window.dailyError || ""), "");
   }, { ...TALL, pageEntry: entry });
+
+  await check("map-destination-guest-stack", async (page) => {
+    const expected = await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const map = await import("./js/daily/map.js");
+      const data = await import("./js/core/data.js");
+      const hud = await import("./js/daily/hud.js");
+      const { spotPeople } = await import("./js/daily/spot-people.js");
+      const { spotById } = await import("./js/daily/spots.js");
+      await data.loadDeferredDialogues();
+      window.openGuestMap = async (withHiyori) => {
+        if (window.guestMap) { map.interruptMap(null); await window.guestMap; }
+        const s = core.newGame();
+        Object.assign(s, { phase: "daily", day: 8, slot: 0, money: 42000, weatherSeed: 3 });
+        s.met.tsumugi = true;
+        Object.assign(s.flags, { _vertical_map_tutorial_done: true,
+          _tsumugi_contest_research: true, _tsumugi_contest_progress: true });
+        if (withHiyori) {
+          s.met.hiyori = true;
+          Object.assign(s.flags, { _hiyori_meeting_done: true, _hiyori_sumi_message_done: true,
+            _hiyori_message_delivered: true, _hiyori_cracks_done: true, _hiyori_tonari_return_done: true });
+        }
+        const people = spotPeople(spotById("tonari"));
+        hud.initHud({});
+        hud.showHud(true);
+        window.guestMap = map.chooseSpot();
+        return people.map((person) => person.name);
+      };
+      return window.openGuestMap(false);
+    });
+    const card = page.locator(t("vt-dest"));
+    const name = card.locator(".vt-who > b");
+    const count = card.locator(".vt-guest-count");
+    assert.equal(expected.length, 2);
+    await waitScene(page, "map");
+    await openMapList(page);
+    await page.locator(t("vt-row-tonari")).tap();
+    assert.equal(await name.textContent(), expected[0]);
+    assert.equal(await count.textContent(), "+1");
+    assert.deepEqual(await card.locator(".vt-avatars img").evaluateAll(faces => faces.map(face => face.currentSrc.split("/").at(-1))),
+      ["face_sumi.webp", "face_tsumugi.webp"]);
+    assert.equal(await card.locator(".sr-only").textContent(), `ほか在店：${expected[1]}`);
+    const bounds = await card.locator(".vt-ava").evaluateAll(faces => faces.map(face => face.getBoundingClientRect().toJSON()));
+    assert(bounds[0].width > bounds[1].width && bounds[0].right > bounds[1].left, "the host is larger and overlaps the guest");
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-one-guest.png` });
+
+    const more = await page.evaluate(() => window.openGuestMap(true));
+    assert.equal(more.length, 3);
+    await page.waitForFunction(() => document.querySelector('[data-test="pin-tonari"] .pin-people')?.children.length === 3);
+    await openMapList(page);
+    await page.locator(t("vt-row-tonari")).tap();
+    assert.equal(await name.textContent(), more[0]);
+    assert.equal(await count.textContent(), "+2");
+    assert.equal(await card.locator(".vt-ava").count(), 2);
+    assert.equal(await card.locator(".sr-only").textContent(), `ほか在店：${more.slice(1).join("、")}`);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-two-guests.png` });
+  }, { ...SHORT, pageEntry: entry });
 
   await check("first-shop-errand-shows-lemon-plus-without-scrolling", async page => {
     await page.evaluate(async () => {
@@ -938,6 +991,36 @@ await suite("look_vertical", async (check) => {
     await ticket.tap();
     await page.waitForFunction(() => window.__remake.state.kujiTickets === 2);
     assert.equal(await page.evaluate(() => window.__remake.state.money), 300000);
+  }, { ...TALL, pageEntry: entry, reducedMotion: "reduce" });
+
+  // くじの無料券（アワードの報酬・#4619）を持っている時は、引くボタンの上に青緑の券の札。札が増えても開いてすぐ箱の残りまで見える。
+  await check("kuji-free-ticket-fits-on-the-gacha-screen", async page => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { openShop } = await import("./js/daily/shop.js");
+      const s = newGame();
+      Object.assign(s, { phase: "daily", chapter: 1, day: 5, slot: 0, money: 50000, kujiFree: { g1000: 3 } });
+      s.flags._kuji_seen = true;
+      void openShop({ direct: true });
+    });
+    const tab = page.locator(t("vt-chip-shop-kuji"));
+    await tab.waitFor({ timeout: 60000 });
+    await page.waitForFunction(() => document.querySelector('[data-test="vt-sheet-host"]')?.getAnimations().length === 0);
+    await tab.tap();
+    const free = page.locator(t("sheet-kuji-g1000-free"));
+    await free.waitFor();
+    assert.match(await page.locator(".vt-sheet-pane .s-kuji-free-row .s-kuji-ticket-stub").innerText(), /無料券\s*3枚/);
+    const parts = await page.evaluate(() => {
+      const view = document.querySelector(".vt-sheet-pane .rs-body").getBoundingClientRect();
+      return [".s-kuji-box", ".s-kuji-free-row", ".s-kuji-draws"].map(sel => {
+        const r = document.querySelector(`.vt-sheet-pane ${sel}`).getBoundingClientRect();
+        return { sel, inside: r.top >= view.top - 1 && r.bottom <= view.bottom + 1 };
+      });
+    });
+    assert.deepEqual(parts.filter(p => !p.inside), [], "箱の残り・無料券の札・引くボタンが開いてすぐ見える");
+    await free.tap();
+    await page.waitForFunction(() => window.__remake.state.kujiFree?.g1000 === 2);
+    assert.equal(await page.evaluate(() => window.__remake.state.money), 50000, "無料券で引くとお金は使わない");
   }, { ...TALL, pageEntry: entry, reducedMotion: "reduce" });
 
   await check("chapter-one-fullscreen-interludes-return-to-map", async (page) => {

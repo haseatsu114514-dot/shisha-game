@@ -221,6 +221,13 @@ body:not(:root) .shop.shop-paper, body:not(:root) .shop-entry { top: 24px; width
 .shop-paper .kuji-ticket-row.is-empty .kuji-ticket-stub { background: linear-gradient(135deg, #b9a8b4, #8a7887); }
 .shop-paper .kuji-ticket-text { color: #7b3a62; font-size: 15px; font-weight: 700; }
 .shop-paper .kuji-ticket-note { margin: 0; padding: 6px 10px; border-radius: 8px; color: #7b3a62; background: #fbe4f0; font-size: 15px; font-weight: 700; }
+.shop-paper .kuji-row .kuji-actions .btn.kuji-draw-ticket:hover:enabled { color: #fff; background: linear-gradient(180deg, #f48cbf, #d24b91 60%, #b0387a); }
+/* くじの無料券（アワードの報酬・#4619）は、くじ券（ピンク）と分けて青緑の札 */
+.shop-paper .kuji-ticket-row.kuji-free-row { border-color: #6cb5a8; background: linear-gradient(180deg, #f1fbf8, #dcf2ec); }
+.shop-paper .kuji-free-row .kuji-ticket-stub { background: linear-gradient(135deg, #2fa590, #1d6f63); }
+.shop-paper .kuji-free-row .kuji-ticket-text { color: #23584f; }
+.shop-paper .kuji-row .kuji-actions .btn.kuji-draw-free:enabled { border-color: #165a50; background: linear-gradient(180deg, #4cc2aa, #23917e 60%, #1b7466); box-shadow: inset 0 1px #fff6, 0 4px 0 #134a42; }
+.shop-paper .kuji-row .kuji-actions .btn.kuji-draw-free:hover:enabled { background: linear-gradient(180deg, #5ccdb6, #2a9e8a 60%, #1f8070); }
 /* くじの「?」: 見た目は文字ほどの小さな丸。押せる範囲は透明な ::before で 72px 四方に広げる（#2958・オーナー指示） */
 .shop-paper .kuji-help { --help-size: 30px; --help-hit: 72px; position: relative; flex: none; width: var(--help-size); height: var(--help-size); padding: 0; border-radius: 50%; border: 1.5px solid #9676a8; background: #fffcf8; color: #58386c; font-size: 18px !important; font-weight: 700; line-height: 1; }
 .shop-paper .kuji-help::before { content: ""; position: absolute; left: 50%; top: 50%; width: var(--help-hit); height: var(--help-hit); transform: translate(-50%, -50%); border-radius: 50%; }

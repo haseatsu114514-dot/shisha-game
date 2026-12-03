@@ -22,6 +22,7 @@ const ports = new Map([
   ['remake/js/core/state.js', statePort],
   ['remake/js/core/data.js', fixed({ DB: { dialogues: new Proxy({}, { get: () => ({ lines: [{}] }) }) }, bgUrl: id => id })],
   ['remake/js/core/ui.js', fixed({ imageReady: async () => true, setBg: async () => {} })],
+  ['remake/js/core/audio.js', fixed({ preloadBgm: () => {} })],
   ['remake/js/vn/engine.js', fixed({ play: async id => { played.push(id); return {}; } })],
   ['remake/js/chapters/ch2-city-data.js', fixed({ MAP: { night: 'night' }, ROOMS: {} })],
   ['remake/js/chapters/ch2-strawberry-trial.js', fixed({ grantStrawberrySample: () => {} })],

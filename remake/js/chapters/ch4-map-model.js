@@ -7,17 +7,18 @@ import { desertDestinations } from "./ch4-desert-progress.js";
 
 const place = (id, label, x, y) => Object.freeze({ id, label, x, y });
 
-// 座標は地図画像に対する百分率。仮置き（Q10 の安全側: 看板名・店員名は出さない）。
+// 昼・夕景で共通の、クリークと橋がある地図画像に対する百分率。
 export const DUBAI_MAP_PLACES = Object.freeze({
-  souq: place("souq", "スーク", 22, 58),
-  festa: place("festa", "FESTA", 48, 34),
-  center_cafe: place("center_cafe", "中心地のカフェ", 70, 52),
+  souq: place("souq", "スーク", 19, 53),
+  festa: place("festa", "FESTA", 87, 38),
+  center_cafe: place("center_cafe", "中心地のカフェ", 88, 56),
   alley_cafe: place("alley_cafe", "路地裏のカフェ", 30, 78),
-  inn: place("inn", "宿", 12, 24),
-  mosque: place("mosque", "風の回廊モスク", 58, 70),
-  shop: place("shop", "Dr.fookah ドバイ店", 40, 50),
-  venue: place("venue", "大会会場", 86, 20),
+  inn: place("inn", "宿", 12, 33),
+  mosque: place("mosque", "風の回廊モスク", 6, 41),
+  shop: place("shop", "Dr.fookah ドバイ店", 37, 53),
+  venue: place("venue", "大会会場", 85, 18),
 });
+export const DUBAI_CREEK_WALK = Object.freeze({ x: 38, y: 82 });
 
 const SCENE = Object.freeze({
   souq: "ch4_dubai_souq", souqRevisit: "ch4_dubai_souq_revisit", first: "ch4_stranger_first",
