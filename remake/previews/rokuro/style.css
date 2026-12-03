@@ -210,6 +210,17 @@ button:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--gold);outl
 .pad-word{padding:4px 26px;border-radius:999px;background:rgba(12,16,34,.72);color:var(--washi);box-shadow:0 0 0 2px rgba(217,180,90,.7)}
 #board[data-step=center] .pad-word{order:-1}
 .pad.center-release .pad-word{color:var(--lac3);background:var(--leaf2)}
+/* 挽き上げの目標と指。パッド内の脇に置き、指で隠れにくくする。 */
+.pull-guide{--edge:22px;display:none;position:absolute;inset:0 34px 0 auto;width:86px;pointer-events:none;
+  background:linear-gradient(rgba(12,16,34,.62),rgba(12,16,34,.62)) center/4px calc(100% - 2 * var(--edge)) no-repeat}
+#board[data-phase=play][data-step=pull] .pull-guide{display:block}
+.pull-guide::before,.pull-guide::after{content:"";position:absolute;left:50%;
+  top:clamp(var(--edge),var(--marker-y,100%),calc(100% - var(--edge)));transform:translate(-50%,-50%);box-sizing:border-box}
+.pull-guide::before{--marker-y:var(--target-y);width:78px;height:26px;
+  border:4px solid var(--gold);border-radius:50%;background:rgba(12,16,34,.78);box-shadow:0 0 6px #141b36}
+.pull-guide::after{--marker-y:var(--hand-y);display:none;width:48px;border-top:4px solid #fff;
+  border-radius:4px;box-shadow:0 0 4px #141b36}
+.pull-guide.pulling::after{display:block}
 .gauge{background:var(--lac3);box-shadow:inset 0 0 0 2px var(--leaf)}
 .gauge .g-fill{background:linear-gradient(90deg,var(--vermi),var(--leaf2))}
 .shape-marks li{background:rgba(12,16,34,.75);color:var(--washi);box-shadow:0 0 0 2px rgba(217,180,90,.5)}
