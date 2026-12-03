@@ -24,12 +24,13 @@ const events = [];
 on("award-earned", e => events.push(e.id));
 const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0; };
 
-// ---- 一覧: 23個（ゲーム系15・ユニーク系8）、IDは一意、絵と等級の杯がある
+// ---- 一覧: 50個（ゲーム系15・ユニーク系8・人ごと27）、IDは一意、絵と等級の杯がある
 {
-  assert.equal(D.AWARDS.length, 23);
+  assert.equal(D.AWARDS.length, 50);
   assert.equal(D.AWARDS.filter(a => a.kind === "game").length, 15);
   assert.equal(D.AWARDS.filter(a => a.kind === "unique").length, 8);
-  assert.equal(new Set(D.AWARDS.map(a => a.id)).size, 23, "ids are unique");
+  assert.equal(D.AWARDS.filter(a => a.kind === "character").length, 27);
+  assert.equal(new Set(D.AWARDS.map(a => a.id)).size, 50, "ids are unique");
   assert.equal(D.AWARDS.filter(a => a.tier === "platinum").length, 1);
   assert.equal(D.PLATINUM_TARGETS.length, 22);
   for (const a of D.AWARDS) {
@@ -39,6 +40,9 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
     // 獲得前の判定は state から読むか、確定した所から授与する（SSS・手札のままで）。プラチナは自動
     assert(Object.hasOwn(A.AWARD_CHECKS, a.id) || ["smoke_three_stars", "no_shuffle", "platinum"].includes(a.id), `${a.id}: has a trigger`);
   }
+  for (const frame of Object.values(D.AWARD_FRAMES)) assert(hasFile(frame), `${frame} exists`);
+  // プラチナの対象は人ごとのアワードを除く22個
+  assert(D.PLATINUM_TARGETS.every(id => D.AWARD_BY_ID[id].kind !== "character"));
   for (const tier of Object.values(D.AWARD_TIERS)) assert(hasFile(tier.cup), `${tier.cup} exists`);
   assert.deepEqual(D.AWARD_TIER_ORDER, ["platinum", "gold", "silver", "bronze"]);
   // 隠しアワードは博士戦と恋愛の2つ
@@ -66,6 +70,24 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
   const routes = JSON.parse(fs.readFileSync(new URL("../../data/story_routes.json", import.meta.url), "utf8"));
   assert.deepEqual([...A.AWARD_HEROINES], routes.heroine_ids, "heroines = story_routes.json heroine_ids");
   assert.equal(A.HEART3_POINTS, AFFINITY_RANK_PTS[3], "♥3 points = core/stats.js");
+  assert.equal(A.HEART5_POINTS, AFFINITY_RANK_PTS[5], "♥5 points = core/stats.js");
+  // 人ごと: ♥5 は好感度のある全員（AFFINITY_CHARACTERS の順）、恋人は攻略対象の全員
+  assert.deepEqual(D.AWARD_CHARACTERS.map(c => c.id), [...core.AFFINITY_CHARACTERS]);
+  assert.deepEqual(D.AWARD_CHARACTERS.filter(c => c.lover).map(c => c.id).sort(), [...routes.heroine_ids].sort());
+  // 呼び名は data/characters.json（core/data.js の realName と同じ取り出し方）
+  const people = Object.fromEntries(JSON.parse(fs.readFileSync(new URL("../../data/characters.json", import.meta.url), "utf8")).map(c => [c.id, c]));
+  const realName = id => {
+    const c = people[id];
+    if (c.display_name) return c.display_name;
+    const outer = c.name.replace(/（[^）]*）/g, "");
+    if (outer.includes(" / ")) return outer.split(" / ")[0].trim();
+    const inParen = /（[^）]*\/\s*([^）]+)）/.exec(c.name);
+    return inParen ? inParen[1].trim() : outer.replace(/\s+/g, "").trim();
+  };
+  for (const c of D.AWARD_CHARACTERS) assert.equal(c.label, realName(c.id), `${c.id} label`);
+  assert.equal(D.AWARD_BY_ID.bond_sumi.name, "スミさんとの絆");
+  assert.equal(D.AWARD_BY_ID.lover_minto.name, "みんとの恋人");
+  assert.equal(D.AWARD_BY_ID.lover_sumi, undefined, "no lover award for non-heroines");
   for (const game of A.HOLIDAY_GAMES) assert(Object.hasOwn(T.TIER_GAMES, game), `${game} is a tiered game`);
 }
 
@@ -132,6 +154,18 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   T.recordTierClear(play, "dj", "easy"); T.recordTierClear(play, "desert", "easy");
   assert(met(play).has("holiday_short"));
 
+  // 人ごと: ♥5（好感度66）と恋人。恋人は♥5扱い
+  const people = core.newState();
+  people.affinity = { naru: 65, adam: 66 };
+  people.lovers = ["noor"];
+  const got = met(people);
+  assert(!got.has("bond_naru") && got.has("bond_adam"));
+  assert(got.has("lover_noor") && got.has("bond_noor"));
+  assert(!got.has("lover_minto") && !got.has("bond_minto"));
+  // 消えたセーブ枠で恋人になった記録（コレクションのルート記録）からも
+  const fromRoutes = met(core.newState(), { routeRecords: { mashiro: { becameLover: true, eventsSeen: [], trueEndAsLover: false } } });
+  assert(fromRoutes.has("lover_mashiro") && fromRoutes.has("bond_mashiro"));
+
   // 写真・プチ修羅場・味
   const misc = core.newState();
   misc.keepsakes = ["minto_first_cheki"];
@@ -167,21 +201,22 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
 
   core.state.lovers = ["tsumugi"];
   core.save();
-  assert.deepEqual(events, ["first_lover"], "a new achievement is announced");
+  const firstLove = ["first_lover", "bond_tsumugi", "lover_tsumugi"]; // 恋人は♥5扱いなので、その人の絆も同時に
+  assert.deepEqual(events, firstLove, "new achievements are announced");
   ledger = A.readAwards();
   assert(Number.isFinite(Date.parse(ledger.earned.first_lover.at)), "with the date");
   core.save();
-  assert.deepEqual(events, ["first_lover"], "only once");
+  assert.deepEqual(events, firstLove, "only once");
 
   // 手動の枠を読むだけ（ほかの枠の記録）は知らせない
   assert.deepEqual(A.scanAwards({ ...old, flags: { _ch2_cleared: true } }), ["ch2_clear"]);
   assert.equal(A.readAwards().earned.ch2_clear.at, null);
-  assert.deepEqual(events, ["first_lover"]);
+  assert.deepEqual(events, firstLove);
 
   // その場で確定するアワード（SSS など）は一度だけ
   assert.deepEqual(A.grantAward("smoke_three_stars"), ["smoke_three_stars"]);
   assert.deepEqual(A.grantAward("smoke_three_stars"), []);
-  assert.deepEqual(events, ["first_lover", "smoke_three_stars"]);
+  assert.deepEqual(events, [...firstLove, "smoke_three_stars"]);
   assert.deepEqual(A.grantAward("unknown_award"), [], "unknown ids are ignored");
 }
 
@@ -194,8 +229,17 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   assert.deepEqual(A.grantAward("one_flavor"), ["one_flavor", "platinum"]);
   assert.deepEqual(events, ["one_flavor", "platinum"], "platinum is announced last");
   const stats = A.awardStats();
-  assert.deepEqual([stats.earned, stats.total, stats.rate], [23, 23, 100]);
+  assert.deepEqual([stats.earned, stats.total, stats.rate], [23, 50, 46], "character awards are not needed for platinum");
   assert.deepEqual(stats.byTier.platinum, { earned: 1, total: 1 });
+  assert.deepEqual(stats.byKind.character, { earned: 0, total: 27 });
+}
+
+// ---- 人ごとのアワードの名前と顔を出してよい人: 会った人だけ。シェイクは正体が明かされるまで伏せる
+{
+  const known = A.awardKnownCharacters([null, { met: { minto: true, sheikh: true, hajime: true }, chapter: 4, flags: {} },
+    { met: { noor: true }, chapter: 4, flags: {} }]);
+  assert.deepEqual([...known].sort(), ["minto", "noor"]);
+  assert(A.awardKnownCharacters([{ met: { sheikh: true }, chapter: 4, flags: { _ch4_sheikh_revealed: true } }]).has("sheikh"));
 }
 
 // ---- 記録の正規化・統合（同じIDは分かっている日時の早い方）

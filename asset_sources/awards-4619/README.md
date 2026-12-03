@@ -4,8 +4,9 @@
 
 - 画風: 大会の冠の紋章（`remake/img/ui/tournament-show/crest-gold.webp`）に合わせ、深い紫の地にラベンダーの煙と金。共通の指示は `prompts/_style_icon.txt`（アワードの絵）と `prompts/_style_cup.txt`（等級の杯・透明背景）、絵ごとの指示は `prompts/<id>.txt`
 - 人物・顔・文字・シーシャ台（ボウル・ホース・炭）は描かせていない（[画像生成の必須手順](../../docs/shisha_reference.md#4-画像生成の必須手順機材の形と構造)の対象外にするため）
-- 原画: `originals/<id>_01.png`（無加工。記録は `originals/log.jsonl`）。一覧: [`compare/sheet_01.png`](compare/sheet_01.png)
+- 原画: `originals/<id>_01.png`（無加工。記録は `originals/log.jsonl`）。一覧: [`compare/sheet_01.png`](compare/sheet_01.png)。ゲームの画面での見え方: [`compare/ingame_overview.png`](compare/ingame_overview.png)（撮影は `shoot.mjs`）
 - 描き方: `python3 gen.py <id>...`（`OPENAI_API_KEY` を使う。並列 `--jobs`）
 - ゲーム用: `python3 process.py` → `remake/img/ui/awards/<id>.webp`（256×256）と `cup-<等級>.webp`（透明部分を詰めて 128×128）
+- 人ごとのアワードの枠（2026-12-02 追加・AWD06）: `prompts/frame_bond.txt`（金の輪とハート5つ）・`prompts/frame_lover.txt`（リボンとハートの輪）、共通 `prompts/_style_frame.txt`（真ん中を透明に）。2案ずつ描いて 01 を採用（lover の 02 は上に薄い曇りが残った）。ゲーム用は `frame-bond.webp`・`frame-lover.webp`（256×256）。顔はゲームの顔アイコンをそのまま後ろに置く（顔は生成しない）
 
 ゲームでの使い方は `remake/js/core/awards-data.js`（一覧の正本）・`core/awards.js`（判定と記録）・`core/award-notice.js`（獲得の知らせ）・`scenes/gallery.js`（ギャラリーのアワード）。

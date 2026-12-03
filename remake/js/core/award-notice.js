@@ -6,7 +6,8 @@
 import { on } from "./bus.js";
 import { el } from "./util.js";
 import { SE } from "./audio.js";
-import { AWARD_TIERS, awardIcon } from "./awards-data.js";
+import { AWARD_TIERS } from "./awards-data.js";
+import { awardArt } from "./award-art.js";
 
 export const AWARD_NOTICE_MS = 4200;
 const queue = [];
@@ -24,7 +25,7 @@ function busy() {
 function card({ id, award }) {
   const tier = AWARD_TIERS[award.tier];
   return el(`div.award-notice.tier-${award.tier}`, { role: "status", "aria-live": "polite", dataset: { test: "award-notice", award: id } }, [
-    el("img.award-notice-icon", { src: awardIcon(id), alt: "", width: 56, height: 56, decoding: "async" }),
+    awardArt(award, "award-notice-icon"),
     el("div.award-notice-text", [
       el("span.award-notice-head", [
         el("img.award-notice-cup", { src: tier.cup, alt: "", width: 18, height: 18, decoding: "async" }),

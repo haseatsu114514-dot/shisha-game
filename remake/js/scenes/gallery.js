@@ -9,8 +9,9 @@ import { SE } from "../core/audio.js";
 import { readGalleryProgress, recordGalleryProgress, shouldAnnounceCompletion, markCompletionAnnounced } from "../core/gallery-progress.js";
 import { CHAR_LABELS, GALLERY_TABS, galleryEntries, galleryStats, galleryHint } from "../core/gallery-catalog.js";
 import { printedPurikura, doodledPhoto } from "../core/purikura-photo.js";
-import { awardEntries, awardStats, scanAwards } from "../core/awards.js";
-import { AWARD_TIERS, AWARD_TIER_ORDER, awardIcon } from "../core/awards-data.js";
+import { awardEntries, awardStats, scanAwards, awardKnownCharacters } from "../core/awards.js";
+import { AWARD_TIERS, AWARD_TIER_ORDER } from "../core/awards-data.js";
+import { awardArt } from "../core/award-art.js";
 
 const KEY = "suien_remake_gallery";
 const photoName = id => id === "samechan" ? "サメちゃん" : id === "minto" ? "みんと" : realName(id);
@@ -34,31 +35,36 @@ export function awardDate(at) {
   return Number.isFinite(d.getTime()) ? `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} 獲得` : "過去の記録";
 }
 
-/** アワード（#4619）の一覧。獲得済みを新しい順、未獲得は一覧の順。未獲得は名前を伏せてヒントを出す。 */
-export function galleryAwardsPanel(entries = awardEntries()) {
+/**
+ * アワード（#4619）の一覧。獲得済みを新しい順、未獲得は一覧の順。未獲得は名前を伏せてヒントを出す。
+ * 人ごとのアワードは下の「人ごと」に人の順で並べ、まだ出会っていない人（known に無い人）は顔とヒントも伏せる。
+ */
+export function galleryAwardsPanel(entries = awardEntries(), { known = new Set() } = {}) {
   const stats = awardStats(entries);
   const time = e => (e.at ? Date.parse(e.at) : 0);
-  const earned = entries.filter(e => e.earned).sort((a, b) => time(b) - time(a));
-  const locked = entries.filter(e => !e.earned);
+  const main = entries.filter(e => e.kind !== "character");
+  const people = entries.filter(e => e.kind === "character");
+  const earned = main.filter(e => e.earned).sort((a, b) => time(b) - time(a));
+  const locked = main.filter(e => !e.earned);
   const tiers = el("div.gal-award-tiers", AWARD_TIER_ORDER.filter(tier => stats.byTier[tier]).map(tier =>
     el(`span.tier-${tier}`, { title: AWARD_TIERS[tier].label }, [
       el("img", { src: AWARD_TIERS[tier].cup, alt: AWARD_TIERS[tier].label, decoding: "async" }),
       el("b", { text: `${stats.byTier[tier].earned}/${stats.byTier[tier].total}` }),
     ])));
   const row = e => {
-    const hide = !e.earned && e.hidden;
+    const stranger = e.charId && !e.earned && !known.has(e.charId);
+    const hide = !e.earned && (e.hidden || stranger);
     const tier = AWARD_TIERS[e.tier];
     return el(`li.gal-award.tier-${e.tier}${e.earned ? "" : ".locked"}`, { dataset: { test: "gal-award-" + e.id, earned: String(e.earned) } }, [
       el("div.gal-award-art", [
         // 隠しアワードは絵も伏せる（灰色の絵でも題材が読めてしまう）
-        hide ? el("span.gal-award-icon.gal-award-secret", { text: "？", "aria-hidden": "true" })
-          : el("img.gal-award-icon", { src: awardIcon(e.id), alt: "", loading: "lazy", decoding: "async" }),
+        hide ? el("span.gal-award-icon.gal-award-secret", { text: "？", "aria-hidden": "true" }) : awardArt(e, "gal-award-icon", { lazy: true }),
         el("img.gal-award-cup", { src: tier.cup, alt: "", decoding: "async" }),
       ]),
       el("div.gal-award-body", [
         el("strong.gal-award-name", { text: e.earned ? e.name : "？？？" }),
         el("span.gal-award-tier", { text: e.earned ? tier.label : `${tier.label}・未獲得` }),
-        el("p.gal-award-cond", { text: e.earned ? e.condition : e.locked || e.condition }),
+        el("p.gal-award-cond", { text: stranger ? "まだ出会っていない人のアワード。" : e.earned ? e.condition : e.locked || e.condition }),
         e.earned ? el("span.gal-award-date", { text: awardDate(e.at) }) : null,
       ]),
     ]);
@@ -68,6 +74,8 @@ export function galleryAwardsPanel(entries = awardEntries()) {
       el("strong", { text: `アワード ${stats.earned} / ${stats.total}（${stats.rate}%）` }), tiers,
     ]),
     el("ul.gal-award-list", [...earned, ...locked].map(row)),
+    people.length ? el("h3.gal-award-section", { text: `人ごと ${stats.byKind.character.earned} / ${stats.byKind.character.total}` }) : null,
+    people.length ? el("ul.gal-award-list.gal-award-people", people.map(row)) : null,
   ]);
 }
 
@@ -76,8 +84,10 @@ export function openGallery() {
   recordGalleryProgress(state);
   SAVE_SLOTS.forEach(slot => recordGalleryProgress(readSlot(slot.key)));
   // アワードも同じく、各枠で満たした条件を「過去の記録」として静かに足す（獲得の知らせは出さない）
-  [state, ...SAVE_SLOTS.map(slot => readSlot(slot.key))].forEach(value => scanAwards(value));
+  const saves = [state, ...SAVE_SLOTS.map(slot => readSlot(slot.key))];
+  saves.forEach(value => scanAwards(value));
   const awards = awardEntries();
+  const knownPeople = awardKnownCharacters(saves);
   const awardCount = awardStats(awards);
   const progress = readGalleryProgress();
   const entries = galleryEntries(DB.manifest, DB.gallery, progress, seen());
@@ -138,7 +148,7 @@ export function openGallery() {
       if (view === id) return;
       view = id;
       viewSwitch.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
-      if (view === "awards" && !awardsPanel) { awardsPanel = galleryAwardsPanel(awards); box.append(awardsPanel); }
+      if (view === "awards" && !awardsPanel) { awardsPanel = galleryAwardsPanel(awards, { known: knownPeople }); box.append(awardsPanel); }
       for (const node of works) node.hidden = view !== "works";
       if (awardsPanel) awardsPanel.hidden = view !== "awards";
       SE.select();
