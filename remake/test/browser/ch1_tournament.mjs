@@ -608,7 +608,7 @@ await suite("ch1-tournament", async check => {
     Object.fromEntries(rows.map(row => [row.dataset.id, parseInt(row.querySelector('.sd-points').textContent, 10)])));
   const boardSpent = page => page.locator('[data-test="standings"] .judge-chip').evaluateAll(chips =>
     Object.fromEntries(chips.map(chip => [chip.dataset.judge, [Number(chip.dataset.spent), chip.querySelectorAll('.judge-pips .on').length, chip.querySelector('.judge-left').textContent]])));
-  const settled = { uezono: [5, 5, '投入 5 ／ 残り 5'], dr_charcoal: [5, 5, '投入 5 ／ 残り 5'], sensu: [5, 5, '投入 5 ／ 残り 5'] };
+  const settled = { uezono: [6, 6, '投入 6 ／ 残り 4'], dr_charcoal: [5, 5, '投入 5 ／ 残り 5'], sensu: [3, 3, '投入 3 ／ 残り 7'] };
   for (const mode of ["plays-through", "tap-skips", "key-skips", "reduced-motion"]) await check(`vote-ceremony-${mode}`, async page => {
     await init(page);
     const expected = await startVoteBoard(page);
@@ -623,7 +623,7 @@ await suite("ch1-tournament", async check => {
     } else {
       assert.equal(await board.getAttribute("data-ceremony"), "running");
       assert.deepEqual(await boardPoints(page), expected.before, "The board starts from the points before this round");
-      assert.deepEqual(await boardSpent(page), { uezono: [2, 2, '投入 2 ／ 残り 8'], dr_charcoal: [2, 2, '投入 2 ／ 残り 8'], sensu: [2, 2, '投入 2 ／ 残り 8'] });
+      assert.deepEqual(await boardSpent(page), { uezono: [2, 2, '投入 2 ／ 残り 8'], dr_charcoal: [3, 3, '投入 3 ／ 残り 7'], sensu: [0, 0, '投入 0 ／ 残り 10'] });
       assert.equal(await next.isDisabled(), true);
       assert.equal(await page.locator('.ts-sting').count(), 1, "The vote opens with the heading band");
       if (mode === "plays-through") {

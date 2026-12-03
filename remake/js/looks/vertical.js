@@ -52,7 +52,7 @@ export async function setActive(on) {
   // 横持ちで起動しても、最初の回転前に縦表示の準備とエラー処理を済ませる。
   const orientation = window.matchMedia(PHONE_LANDSCAPE);
   query = orientation;
-  await withMinigameStyles("look-vertical", null, () => {
+  await withMinigameStyles(["look-vertical", "look-vertical-live"], null, () => {
     if (query !== orientation) return;
     query.addEventListener("change", syncOrientation);
     syncOrientation();

@@ -1,4 +1,6 @@
 // The debug menu calls the current game implementations directly. Results live only in memory.
+import { withMinigameStyles } from "../minigames/minigame-styles.js";
+import { withSceneLoading } from "../core/ui.js";
 import { config, newState } from "../core/state.js";
 import { bgmDuckLevel, duckBgm, playBgm, requestedBgm, stopBgm } from "../core/audio.js";
 import { DJ_SETS, djUrl } from "../minigames/dj.js";
@@ -73,7 +75,9 @@ const GAMES = [
   // ボドゲカフェは、本編と同じ本棚と卓を使い捨ての状態で開く試遊（TRF21。URL の ?trial=trpg と同じもの）。
   // 入口は1つに統一し、夜・物語（ready）から始める。昼（noon）は中の「試遊の設定」から選び直せる。
   { id: "trpg", label: "ボドゲカフェ（TRPG）", start: async (host, signal) => {
-    const { mountTrpgTrial } = await import("../trpg/trial.js");
+    const [{ mountTrpgTrial }] = await withSceneLoading(Promise.all([
+      import("../trpg/trial.js"), withMinigameStyles("trpg", signal),
+    ]), "場面を準備しています…", { signal });
     if (signal.aborted) return;
     playBgm("bgm_trpg");
     return mountTrpgTrial(host, { preset: "ready", signal, exitLabel: "試遊を閉じる" }).finished;

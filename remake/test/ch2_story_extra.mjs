@@ -38,7 +38,7 @@ const night = day => CH2_NIGHTS.find(entry => entry.day === day);
   const ids = day => night(day).steps.map(step => step.id);
   // C（盛りすぎた写真）は 2026-11-15 オーナー指示で外した（SPC29）
   assert.deepEqual(ids(3).slice(0, 2), ["ch2_naru_warm", "remake_ch2_ageha_scout"]);
-  assert.deepEqual(ids(9).slice(1, 4), ["remake_ch2_ageha_tasting", "ch2_ageha_lesson", "ch2_strawberry_sample"]);
+  assert.deepEqual(ids(9).slice(-3), ["remake_ch2_ageha_tasting", "ch2_ageha_lesson", "ch2_strawberry_sample"]);
   const step = (day, id) => night(day).steps.find(entry => entry.id === id);
   assert(step(9, "ch2_ageha_lesson").when({ flags: {} }));
   assert(!step(9, "ch2_ageha_lesson").when({ flags: { _ch2_read_ch2_strawberry_sample: true } }));

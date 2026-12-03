@@ -48,6 +48,11 @@ export function hajimeServedState(cs) {
 // 第2章の工程の区切り（提供・調整1・調整2）に、合間の掛け合いの前に置くパッキーと審査員の実況（#2213 DR-08）。
 // 第1章の r2_end／r3_end／remake_round4_end に当たる。結果や点数は言わない。
 const CH2_ROUND_ENDS = { interlude1: "served", interlude2: "care1", interlude3: "care2" };
+function craftScene(cs, id) {
+  const key = `tournament_craft_${id}`;
+  const guest = cs?.chapter === 2 && cs.audienceIds?.includes("samechan");
+  return (guest && DB.dialogues[`${key}_guest`]) || DB.dialogues[key];
+}
 // 第4章の提供後・調整1回目の後の審査員の一言（#3097 第2弾・2026-11-21 オーナー「大会中の途中の会話とかも厚くしたい」）。
 // その後に客席の応援の声（大会の朝に一言をくれた人。chapters/ch4-morning.js の順＝恋人が先）を続ける。
 // 調整1回目の後は一人目、提供後は二人目（来てくれた人が二人以上の時だけ）。
@@ -64,7 +69,7 @@ const CH4_STANDS_AT = { interlude1: 1, interlude2: 0 };
 export function tournamentStoryLeadIn(cs, event, { supporters = [] } = {}) {
   const chapter = cs?.chapter;
   const part = ROUND_ENDS[chapter]?.[event] || null;
-  const scene = part && DB.dialogues[`tournament_craft_roundend_${chapter}_${part}`];
+  const scene = part && craftScene(cs, `roundend_${chapter}_${part}`);
   if (part && !scene) throw new Error(`大会演出の台本がありません: roundend_${chapter}_${part}`);
   if (!scene) return null;
   const supporter = chapter === 4 ? supporters?.[CH4_STANDS_AT[event]] : null;
@@ -120,7 +125,7 @@ export function tournamentStoryDialogue(cs, event, random = Math.random, context
     dialogue_id: `tournament_craft_${chapter}_${event}`,
     lines: ids.flatMap(id => {
       const sceneId = sceneIdFor(chapter, id);
-      const scene = DB.dialogues[`tournament_craft_${sceneId}`];
+      const scene = craftScene(cs, sceneId);
       if (!scene) throw new Error(`大会演出の台本がありません: ${id}`);
       const named = id.startsWith("aroma_") ? aromaFlavors : flavors;
       return scene.lines.map(line => ({ ...line, text: line.text

@@ -82,7 +82,8 @@ function visibleNoteLines(note) {
 export function audienceFor(mode, chapter) {
   if (mode === "tournament") return chapter === 3 ? ["sensu", "emil", "dr_charcoal"]
     : chapter === 4 ? ["sensu", "emil", "da_silva"]
-    : [1, 2].includes(chapter) ? ["sensu", "uezono", "dr_charcoal"] : [];
+    : chapter === 2 ? ["sensu", "samechan", "dr_charcoal"]
+    : chapter === 1 ? ["sensu", "uezono", "dr_charcoal"] : [];
   if (mode === "drill") return ["hajime"];
   return mode === "tutorial" || mode === "rehearsal" ? ["sumi"] : [];
 }
@@ -181,7 +182,8 @@ export function buildAudience(cs) {
     setStep(hint, id) {
       step = id;
       const judge = cs.chapter === 4 ? STEP_JUDGE_CH4[id] : cs.chapter === 3 ? STEP_JUDGE_CH3[id] : STEP_JUDGE[id];
-      primary = ids.includes(judge) ? judge : ids[0];
+      const speakerId = judge === "uezono" && ids.includes("samechan") ? "samechan" : judge;
+      primary = ids.includes(speakerId) ? speakerId : ids[0];
       showPerson(primary, "watch");
       mark.hidden = true; caption.textContent = active === "hajime" ? "心の声" : ""; delete root.dataset.tone;
       setNote(active === "hajime" ? innerVoiceLine(step, "watch") : cs.mode === "tutorial" && active === "sumi"

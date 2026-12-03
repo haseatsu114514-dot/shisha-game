@@ -44,14 +44,14 @@ import { voteStack, judgePanel, judgeLegend, craftReviewBlock, voteReasonBlock }
 import { tournamentResultReason } from "../craft/tournament-result-reason.js";
 import { craftReviewLines } from "../craft/advice.js";
 import { playTournamentEvent } from "../craft/tournament-story.js";
-import { contestCeremony, liveOf, intervalCard, resultSplash, countdownKind, showConfetti } from "../craft/tournament-show.js";
+import { tournamentStylesReady, contestCeremony, liveOf, intervalCard, resultSplash, countdownKind, showConfetti } from "../craft/tournament-show.js";
 import { resultCountdown } from "../craft/result.js";
 import { TOURNAMENT_STORY_STEPS } from "../craft/tournament-story-data.js";
 import { strawberryTournamentMemory } from "./ch2-story-data.js";
 import { readDialogues } from "../core/chapter-data.js";
 import { chapterTwoCheers, chapterTwoCongratulations, recordSentLime } from "./ch2-lime.js";
 import { CH2_SCENE_BACKGROUNDS } from "../core/city-locations.js";
-import { JUDGES, CONTESTANTS, byChapterTwoTie, tournamentProgress, restoreResources,
+import { chapterTwoJudges, CONTESTANTS, byChapterTwoTie, tournamentProgress, restoreResources,
   startAttempt, recoverStep, beginStep, finishStep, castVotes, standings, recordResult } from "./ch2-tournament-state.js";
 
 const REQUIRED = ["lobby", "entrance", "stations", "rules", "verdict", "farewell", "tasteless", "ageha_heart"].map(id => `ch2_tournament_${id}`);
@@ -147,7 +147,7 @@ export async function runChapterTwoTournament() {
   document.body.classList.add("ch2-tournament");
   window.addEventListener("pagehide", () => { owner.active = false; owner.continueRoot?.cleanupContinue(); owner.controller?.abort(); }, { once: true });
   await perform(owner, async () => {
-    await loadTournamentCraftDialogue();
+    await Promise.all([loadTournamentCraftDialogue(), tournamentStylesReady()]);
     // 全場面が揃うまでDAY14の保存や在庫を変更しない。
     const dialogues = await readDialogues(CHAPTER_DIALOGUE_FILES.ch2Tournament, REQUIRED);
     if (!live(owner)) return;
@@ -176,6 +176,7 @@ function renderReady(owner) {
       applyAssistRecovery(state, assisted, maxStamina());
       owner.cs = newSession("tournament");
       owner.cs.eventTitle = "HAZE: OPEN CLOUD";
+      state.flags._ch2_samechan_judge = chapterTwoJudges(p)[0] === "samechan";
       owner.cs.retryAssist = assisted; // 救済は次の一台だけ（#590）
       owner.cs.retryAssistLevel = assistLevel; // 3敗ごとに一段ずつ判定が広がる（WIN13）
       p.craft = clone(owner.cs);
@@ -214,9 +215,10 @@ function partScores(cs, round) {
 export function voteReason(p, cs, final = false) {
   const last = p.lastVotes;
   if (!last) return null;
-  const got = JUDGES.reduce((sum, j) => sum + (last[j]?.points?.hajime || 0), 0);
+  const judges = chapterTwoJudges(p);
+  const got = judges.reduce((sum, j) => sum + (last[j]?.points?.hajime || 0), 0);
   const names = list => list.map(j => displayName(j, state)).join("・");
-  const firsts = JUDGES.filter(j => last[j]?.first === "hajime"), seconds = JUDGES.filter(j => last[j]?.second === "hajime");
+  const firsts = judges.filter(j => last[j]?.first === "hajime"), seconds = judges.filter(j => last[j]?.second === "hajime");
   const secondPick = p.comparisonBallot ? "比較票で" : "二番手に";
   const who = [firsts.length ? `${names(firsts)}が一番に` : "", seconds.length ? `${names(seconds)}が${secondPick}` : ""].filter(Boolean).join("、");
   const noVotes = p.comparisonBallot ? "今回は本命票も比較票も入らなかった。" : "今回は、どの審査員の上位2人にも入らなかった。";
@@ -225,7 +227,7 @@ export function voteReason(p, cs, final = false) {
   if (parts.length) {
     const weakest = parts.reduce((low, part) => part.score < low.score ? part : low);
     const step = weakest.label === "アルミ穴あけ" ? "holes" : weakest.label === "炭の温度" ? "heat" : weakest.label.includes("調整") ? "care" : "pull";
-    const judge = step === "pull" ? "uezono" : "dr_charcoal";
+    const judge = step === "pull" ? judges[0] : "dr_charcoal";
     lines.push(`${weakest.label}：${evaluationOf(weakest.score).mark}　${displayName(judge, state)}「${feedbackLine(judge, step, evaluationOf(weakest.score))}」`);
   }
   return lines;
@@ -239,6 +241,7 @@ function renderVotes(owner, final = false, { splash = false } = {}) {
     else SE.stamp?.();
   };
   const p = progress(), rows = final ? p.result.rows : standings(p);
+  const seats = chapterTwoJudges(p);
   const craft = owner.cs || (p.craft ? clone(p.craft) : null);
   const reason = voteReasonBlock(voteReason(p, craft, final), id("vote-reason"), final);
   const verdict = final ? tournamentResultReason(rows, { rounds: p.roundVotes, quality: p.quality }) : null;
@@ -246,11 +249,11 @@ function renderVotes(owner, final = false, { splash = false } = {}) {
   const review = final ? craftReviewBlock(craftReviewLines(craft), id("craft-review")) : null;
   const row = value => el(`li.ch2-contest-rival${value.id === "hajime" ? ".me" : ""}`, { dataset: { contestant: value.id, rank: String(value.rank) } }, [
     el("b.rank-medal", { text: String(value.rank) }), contestantAvatar(value.id),
-    el("span", { text: displayName(value.id, state) }), voteStack(p.votes, value.id, "ch2-contest-stack", JUDGES),
+    el("span", { text: displayName(value.id, state) }), voteStack(p.votes, value.id, "ch2-contest-stack", seats),
     el("strong", [String(value.points), el("small", { text: "pt" })]),
   ]);
   const judgeFace = judge => { const face = contestantAvatar(judge); face.classList.add("judge-face"); return face; };
-  const judges = judgePanel(p.votes, JUDGES, { cls: ".ch2-contest-judges", face: judgeFace, craft: final ? craft : null });
+  const judges = judgePanel(p.votes, seats, { cls: ".ch2-contest-judges", face: judgeFace, craft: final ? craft : null });
   const screen = card(owner, final ? "result" : "votes", final ? "県大会の結果" : "いま、動いた持ち点。",
     verdict ? el("div.ch2-contest-description.tournament-result-reason", { text: verdict, dataset: { test: "tournament-result-reason" } })
       : final ? `はじめは${p.result.rank}位。審査員3人、それぞれの10点が出揃いました。` : ["全台の提供が終わりました。まずは準備工程の得票です。", "提供を終えた一台。次は客席での調整。", "一度目の調整を終え、同じ一台をもう一度確かめます。"][p.voted - 1], [
@@ -265,14 +268,14 @@ function renderVotes(owner, final = false, { splash = false } = {}) {
       }, true),
     ], "", "", [final ? null : reason,
       p.baseVotes ? el("p.ch2-contest-note", { text: "全出場者に基礎票1点" }) : null,
-      el("section.ch2-contest-board", [judgeLegend(JUDGES), el("ol.ch2-contest-ranking", rows.map(row))]), judges,
+      el("section.ch2-contest-board", [judgeLegend(seats), el("ol.ch2-contest-ranking", rows.map(row))]), judges,
       final ? reason : null, review,
       el("p.ch2-contest-note", { text: "投入された点は戻りません。同点の場合は一台の出来栄えで順位を決めます。" })]);
   // 票が入る瞬間（TSH05）: 審査員ごとに票が飛び、点が数え上がり、並びが入れ替わる。同じ回を見せるのは一度だけ（再表示は出そろった板から）。
   const shown = `${p.attempts ?? 0}:${p.voted}:${final ? "result" : "votes"}`;
   const show = owner.votesShown === shown ? { moved: false } : contestCeremony({
     ballot: { chapter: 2, round: final ? 4 : p.voted, event: "HAZE: OPEN CLOUD", craft },
-    root: screen, judges: JUDGES, contestants: CONTESTANTS, votes: p.votes, last: p.lastVotes, base: p.baseVotes || {}, rows, quality: p.quality || {},
+    root: screen, judges: seats, contestants: CONTESTANTS, votes: p.votes, last: p.lastVotes, base: p.baseVotes || {}, rows, quality: p.quality || {},
     tie: byChapterTwoTie,
     buttons: [...screen.querySelectorAll(".ch2-contest-actions button")],
     late: [...screen.querySelectorAll(`.ch2-contest-reason${final ? ", .ch2-contest-description" : ""}`)],
@@ -364,10 +367,11 @@ async function drive(owner) {
       markMet("ageha"); checkpoint("entrance");
     } else if (p.stage === "entrance") {
       playBgm("bgm_tournament_edm");
+      state.flags._ch2_samechan_judge = chapterTwoJudges(p).includes("samechan");
       if (!await read(owner, "entrance")) return;
       await playEntrance(2);
       if (!live(owner)) return;
-      for (const who of ["kumicho", "kuraudo", ...JUDGES]) markMet(who);
+      for (const who of ["kumicho", "kuraudo", ...chapterTwoJudges(p)]) markMet(who);
       state.flags._ch2_kumicho_public_reveal = true;
       checkpoint("stations");
     } else if (p.stage === "stations") {
@@ -381,6 +385,7 @@ async function drive(owner) {
     else if (p.stage === "craft") {
       owner.cs ||= clone(p.craft);
       const cs = owner.cs;
+      cs.audienceIds = ["sensu", chapterTwoJudges(p)[0], "dr_charcoal"];
       playBgm("bgm_tournament_craft");
       // 吸い出しの前は4人の心の声。提供後と調整後は、発表した票に合わせて掛け合う。
       const interlude = p.step === 8 ? "interlude_pull" : p.step === 9 ? "interlude1" : p.step === 10 ? "interlude2" : null;

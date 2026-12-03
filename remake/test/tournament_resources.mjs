@@ -114,7 +114,7 @@ const context = vm.createContext({
   playTournamentArrival: () => played.push("arrival-sequence"),
   entrance: stub, newSession: (mode) => { sessions.push(copy(entrant)); session = newSession(mode); return session; },
   withSceneLoading: async (task, label) => { notices.push({ label }); return await task; },
-  loadTournamentCraftDialogue: async () => {},
+  loadTournamentCraftDialogue: async () => {}, withMinigameStyles: stub,
 });
 await vm.runInContext(prefix + "\ntournamentDay()", context);
 assert.equal(played.filter(id => id === "arrival-sequence").length, 1);

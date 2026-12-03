@@ -1,3 +1,4 @@
+import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { craftContinueContext, recordContinueContext, clearContinueHistory } from "./continue-context.js";
 // 第1章「煙がつなぐ街（スモーク・アンド・タイズ）」── SMOKE CROWN CUP 編 の台本。
 // 章の流れはこのファイルを上から読めば追えるようにしてある（正史: brand/story_and_structure.md 第1章）。
@@ -221,7 +222,8 @@ export async function resumeGame() {
   if (state.chapter === 4) return resumeChapterModule(() => import("./ch4.js"), m => m.resumeChapterFour(), "第4章へ戻っています…");
   if (state.chapter === 5) return resumeChapterModule(() => import("./ch5.js"), m => m.resumeChapterFive(), "第5章へ戻っています…");
   // 第1章の保存からの再開も決まった場面: プレイヤーの既定では漫画のロード画面を出してから続ける（core/ui.js）。
-  await withChapterLoading(() => null, "続きを準備しています…");
+  await withChapterLoading(() => state.phase === "tournament" && state.tournament?.victory && !state.tournament.victory.revealed
+    ? withMinigameStyles("tournament") : null, "続きを準備しています…");
   if (state.phase === "cleared") return showClear();
   if (state.phase === "aftermath") return finishAfterTournament();
   // 第1章の制作途中は保存しない。大会本体のLOADは当日冒頭から入場と一台をやり直す。
@@ -754,7 +756,7 @@ async function tournamentDay() {
   void warmGameOver();
   await smokeWipe(() => playBgm("bgm_tournament_wait"), { color: "dark" });
   await playTournamentArrival();
-  await withSceneLoading(openingBgmReady, "音楽を準備しています…");
+  await withSceneLoading(Promise.all([openingBgmReady, withMinigameStyles("tournament")]), "音楽を準備しています…");
   playBgm("bgm_tournament_edm");
   await playLive("ch1_tournament_opening", venue("開会"));
   const regulation = regulationFor({ mode: "tournament" });

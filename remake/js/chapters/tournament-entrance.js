@@ -6,7 +6,7 @@ import { layers, imageReady } from "../core/ui.js";
 import { SE } from "../core/audio.js";
 import { vnTest } from "../vn/engine.js";
 import { introSources } from "../vn/intro.js";
-import { stageLights } from "../craft/tournament-show.js";
+import { stageLights, tournamentStylesReady } from "../craft/tournament-show.js";
 
 // 章ごとの入場カード。ring＝二つ名、note＝はじめの心の声。face は人物素材の id（内部名と違う人物だけ）。
 export const ENTRANCE_CARDS = Object.freeze({
@@ -66,6 +66,8 @@ function entryTag(number) {
 
 /** cards を順に1枚ずつ出す。chapter を渡すと ENTRANCE_CARDS の章のカードを使う。heroNote ははじめのカードの一言を差し替える。 */
 export async function playEntrance(chapterOrCards, { auto = Boolean(window.__remake?.craftTest?.auto || vnTest.turbo), heroNote = null } = {}) {
+  const styles = tournamentStylesReady();
+  if (styles) await styles;
   const cards = Array.isArray(chapterOrCards) ? chapterOrCards : ENTRANCE_CARDS[chapterOrCards];
   if (!cards?.length || !layers?.fx) return;
   const host = el("div.entrance");

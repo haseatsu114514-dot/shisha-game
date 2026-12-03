@@ -1,3 +1,4 @@
+import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { CH2_CITY_NAME, CH2_CITY_EN } from "../core/city-locations.js";
 // 第2章「才能の壁」初日。第1章の状態を引き継ぎ、読んだ場面の区切りだけを保存する。
 import { DB, bgUrl } from "../core/data.js";
@@ -430,10 +431,13 @@ async function continuePreparation() {
 }
 
 async function tournament() {
-  session.scene = "tournament";
+  const owner = session;
+  owner.scene = "tournament";
   showHud(false);
-  const mod = await withSceneLoading(import("./ch2-tournament.js"), "第2章の大会を準備しています…");
-  await mod.runChapterTwoTournament();
+  const [mod] = await withSceneLoading(Promise.all([
+    import("./ch2-tournament.js"), withMinigameStyles("tournament"),
+  ]), "第2章の大会を準備しています…");
+  if (current(owner)) await mod.runChapterTwoTournament();
 }
 
 function renderError(retry) {

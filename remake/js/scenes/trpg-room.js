@@ -1,11 +1,21 @@
+import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { el } from "../core/util.js";
-import { layers, showScreen } from "../core/ui.js";
+import { layers, showScreen, withSceneLoading } from "../core/ui.js";
 import { stopBgm } from "../core/audio.js";
 import { mountTrpgCampaign } from "../trpg/campaign-view.js";
 import { peekSave } from "../core/state.js";
 
 /** Title reads the saved bookshelf only. All playing/purchasing belongs to the daily bar. */
 export function openTrpgRoom(onReturn) {
+  const styles = withMinigameStyles("trpg");
+  if (!styles) return showRoom(onReturn);
+  const previous = layers.screen.firstElementChild;
+  return withSceneLoading(styles, "場面を準備しています…").then(() => {
+    if (layers.screen.firstElementChild === previous) return showRoom(onReturn);
+  });
+}
+
+function showRoom(onReturn) {
   const host = el("section.trpg-screen", { "aria-label": "短編TRPGの遊び場" });
   showScreen("trpg", host);
   stopBgm(.2);
