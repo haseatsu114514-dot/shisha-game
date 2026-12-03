@@ -259,7 +259,7 @@
     "intro_cutin": {
       "title": "噂を自分で流す店主",
       "display_name": "綾取《あやとり》 陣《じん》",
-      "line": "噂を流したのも僕だけどね。／がっかりした？",
+      "line": "噂を流したのも／僕だけどね。がっかりした？",
       "face": "normal",
       "color": "#8c7564",
       "motion": "sharp"
@@ -906,7 +906,7 @@
     "intro_cutin": {
       "title": "mukaiの眠たげな店員",
       "display_name": "黒葉《くろは》 ましろ",
-      "line": "僕も、ここで働いてるの。／よろしくねぇ",
+      "line": "僕も、ここで／働いてるの。よろしくねぇ",
       "face": "smile",
       "color": "#e8eef6",
       "motion": "soft"
