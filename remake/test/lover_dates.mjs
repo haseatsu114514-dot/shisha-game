@@ -348,13 +348,15 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
   // 構図が被らないよう、場面ごとに別の絵（手つなぎを山場にしない・#4468 オーナー指示）
   const wired = { lover_tsumugi_lv3_b: "cg_tsumugi_lover_rain", lover_minto_lv3_b: "cg_minto_lover_wall", lover_ageha_lv5_b: "cg_ageha_lover_backhug",
     lover_mashiro_lv2_b: "cg_mashiro_lover_lap", lover_samechan_lv2_b: "cg_samechan_lover_cinema",
-    lover_minto_lv5_b: "cg_minto_lover_balcony", lover_noor_lv4_b: "cg_noor_lover_hose", lover_ageha_lv4_b: "cg_ageha_lover_aan" };
+    lover_minto_lv5_b: "cg_minto_lover_balcony", lover_noor_lv4_b: "cg_noor_lover_hose", lover_ageha_lv4_b: "cg_ageha_lover_aan",
+    lover_rio_lv2_b: "cg_rio_lover_desk", lover_samechan_lv4_b: "cg_samechan_lover_pool", lover_hiyori_lv4_b: "cg_hiyori_lover_sento" };
   for (const [scene, cg] of Object.entries(wired)) assert.deepEqual(cgOf(scene), [cg], scene);
-  // 作り直し待ちの4枚（2026-12-01 オーナーの見た目確認・#4601）。新しい絵が入るまでは文だけで読み、古い絵は出さない。
-  // 絵が入ったら show_cg / hide_cg を戻し、この4組を上の wired へ移す。
-  const redo = { lover_rio_lv2_b: "cg_rio_lover_desk", lover_samechan_lv4_b: "cg_samechan_lover_pool",
-    lover_mashiro_lv3_b: "cg_mashiro_lover_summer", lover_hiyori_lv4_b: "cg_hiyori_lover_sento" };
-  for (const scene of Object.keys(redo)) assert.deepEqual(cgOf(scene), [], `${scene}: 作り直し待ちの間はスチルを出さない`);
+  // #4601: ましろの夏（cg_mashiro_lover_summer）はストーリーに合わないため対象外。本編ではスチルを出さず文だけ。
+  const redo = { lover_mashiro_lv3_b: "cg_mashiro_lover_summer" };
+  for (const scene of Object.keys(redo)) assert.deepEqual(cgOf(scene), [], `${scene}: 対象外の間はスチルを出さない`);
+  const { PORTRAIT_STILLS } = await import("../js/looks/vertical/stills.js");
+  for (const cg of ["cg_rio_lover_desk", "cg_samechan_lover_pool", "cg_hiyori_lover_sento"])
+    assert.ok(PORTRAIT_STILLS.has(cg), `${cg}: shown in the vertical look`);
   const allCgs = Object.keys(wired).map(k => wired[k]).concat(Object.values(redo), ["cg_hiyori_lover_stool", "cg_noor_lover_tumble", "cg_rio_lover_wet", "cg_hiyori_lover_shoulder", "cg_ageha_shaky_hand"]);
   assert.equal(new Set(allCgs).size, allCgs.length, "each still is its own picture");
   const dates = JSON.parse(readFileSync(new URL("../../data/dialogue/tournament_dates.json", import.meta.url), "utf8")).dialogues;
