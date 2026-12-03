@@ -157,6 +157,7 @@ export async function showStandings(round, mine, cs = null, attempt = null, carr
   // 票が入る瞬間（TSH02）。板は入れた後の値で組んであり、ここで入れる前へ戻してから審査員ごとに票を飛ばす。板を押すと早送り。
   const ranked = (v) => ordered(v).map((id) => ({ id, rank: rankOf(id, v) }));
   const ceremony = voteCeremony({
+    ballot: { chapter: 1, round, event: "SMOKE CROWN CUP", craft: cs },
     host: board, judges: JUDGE_IDS, contestants: CONTESTANTS, before: beforeTable, after: table,
     base: attempt?.voteAttempt?.baseVotes || {}, rankBefore: ranked(valuesBefore), rankAfter: ranked(values),
     rowOf: (id) => board.querySelector(`.sd-row[data-id="${id}"]`), pointsOf: (row) => row.querySelector(".sd-points"),
@@ -165,11 +166,11 @@ export async function showStandings(round, mine, cs = null, attempt = null, carr
     onJudge: (judge, chip) => chip?.querySelectorAll(".ts-wait").forEach((node) => node.classList.remove("ts-wait")),
     lead: 1000,
   });
-  if (ceremony.moved) { SE.whoosh(); showSting(layers.fx, { eyebrow: `ROUND ${round}`, title: "JUDGES' VOTE", sub: "審査員の票が入ります", ms: 720 }); }
-  else SE.crowd(1.6);
+  if (ceremony.moved && !ceremony.closeup) { SE.whoosh(); showSting(layers.fx, { eyebrow: `ROUND ${round}`, title: "JUDGES' VOTE", sub: "審査員の票が入ります", ms: 720 }); }
+  else if (!ceremony.moved) SE.crowd(1.6);
   const skipCeremony = (event) => {
     if (event.type === "keydown" && event.key !== "Enter" && event.key !== " ") return;
-    if (board.dataset.ceremony !== "running") return;
+    if (ceremony.closeup || board.dataset.ceremony !== "running") return;
     if (event.type === "keydown") { event.preventDefault(); event.stopPropagation(); }
     ceremony.skip();
   };
@@ -433,6 +434,7 @@ export async function sensuCutin(rank, attempt = null) {
     faceOf(judge, ".judge-face"), el("b", { text: JUDGE_LOOK[judge]?.short || judgeName(judge) }), el("i.judge-pips")])));
   if (opening && showMoves()) ov.append(callers);
   ceremony = opening ? voteCeremony({
+    ballot: { chapter: 1, round: 4, event: "SMOKE CROWN CUP" },
     host: ov, judges: JUDGE_IDS, contestants: CONTESTANTS, before: opening, after: beforeTable, base: base || {},
     rankBefore: ranked(openingTotals), rankAfter: ranked(before),
     rowOf, pointsOf: (row) => row.querySelector(".nc-pt"), medalOf: (row) => row.querySelector(".nc-rank"),
@@ -443,7 +445,7 @@ export async function sensuCutin(rank, attempt = null) {
   ov.classList.add("show");
   SE.crowd(2);
   if (ceremony?.moved) {
-    showSting(ov, { eyebrow: "FINAL ROUND", title: "LAST VOTE", sub: "最後の票が入ります", ms: 700 });
+    if (!ceremony.closeup) showSting(ov, { eyebrow: "FINAL ROUND", title: "LAST VOTE", sub: "最後の票が入ります", ms: 700 });
     await ceremony.done;
     callers.classList.add("out");
     await pause(500);

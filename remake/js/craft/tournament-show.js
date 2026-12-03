@@ -7,6 +7,8 @@ import { el, rand, sleep } from "../core/util.js";
 import { portraitInfo, faceIconUrl } from "../core/data.js";
 import { SE } from "../core/audio.js";
 import { layers, flash } from "../core/ui.js";
+import { showJudgeBallots } from "./judge-ballot.js";
+import { verticalPortraits } from "../core/portrait-resolver.js";
 import { fxMode } from "./fx.js";
 import { VOTE_SCALE, givenBy, judgeLeftText, JUDGE_LOOK } from "./tournament-graphics.js";
 
@@ -262,6 +264,11 @@ export function voteCeremony(o) {
   const gifts = judges.map((judge) => ({ judge, to: contestants
     .map((id) => ({ id, points: (after[judge]?.[id] || 0) - (before[judge]?.[id] || 0) })).filter((g) => g.points > 0) }))
     .filter((step) => step.to.length);
+  if (o.ballot && host?.isConnected && gifts.length && verticalPortraits() && showMode() !== "off") {
+    return showJudgeBallots({ host, gifts, ...o.ballot, bustOf, still: showMode() === "still",
+      remainingOf: judge => 10 - givenBy(before, judge),
+      colorOf: judge => JUDGE_LOOK[judge]?.color || "#d6bd94" });
+  }
   const total = (table, id) => (base[id] || 0) + judges.reduce((sum, j) => sum + (table[j]?.[id] || 0), 0);
   if (!showMoves() || !gifts.length || !host?.isConnected) {
     if (host) host.dataset.ceremony = "done";
@@ -430,24 +437,24 @@ export function contestCeremony(o) {
     tie = (a, b) => a.localeCompare(b), buttons = [], late = [], sting = null, me = "hajime" } = o;
   const before = o.before || (last ? Object.fromEntries(judges.map((judge) => [judge, Object.fromEntries(contestants.map((id) =>
     [id, (votes[judge]?.[id] || 0) - (last[judge]?.points?.[id] || 0)]))])) : null);
-  if (!before || !root?.isConnected || !showMoves()) return { moved: false, done: Promise.resolve() };
+  if (!before || !root?.isConnected) return { moved: false, done: Promise.resolve() };
   const total = (id) => (base[id] || 0) + judges.reduce((sum, judge) => sum + (before[judge]?.[id] || 0), 0);
   const rankBefore = [...contestants].sort((a, b) => total(b) - total(a) || (quality[b] || 0) - (quality[a] || 0) || tie(a, b))
     .map((id, index) => ({ id, rank: index + 1 }));
   for (const node of late) node?.classList.add("ts-vote-late");
   const locked = buttons.filter((button) => button && !button.disabled);
   const ceremony = voteCeremony({
-    host: root, judges, contestants, before, after: votes, base, rankBefore, rankAfter: rows.map(({ id, rank }) => ({ id, rank })), me,
+    host: root, judges, contestants, before, after: votes, ballot: o.ballot, base, rankBefore, rankAfter: rows.map(({ id, rank }) => ({ id, rank })), me,
     rowOf: (id) => root.querySelector(`.ch2-contest-rival[data-contestant="${id}"]`), pointsOf: (row) => row.querySelector("strong"),
     medalOf: (row) => row.querySelector(".rank-medal"), chipOf: (judge) => root.querySelector(`.judge-chip[data-judge="${judge}"]`),
     lead: sting ? 950 : 500,
   });
   if (!ceremony.moved) return { moved: false, done: Promise.resolve() };
   for (const button of locked) button.disabled = true;
-  if (sting) { SE.whoosh?.(); showSting(document.getElementById("fx"), { ...sting, ms: 700 }); }
+  if (sting && !ceremony.closeup) { SE.whoosh?.(); showSting(document.getElementById("fx"), { ...sting, ms: 700 }); }
   const skip = (event) => {
     if (event.type === "keydown" && event.key !== "Enter" && event.key !== " ") return;
-    if (root.dataset.ceremony !== "running") return;
+    if (ceremony.closeup || root.dataset.ceremony !== "running") return;
     // 同じ Enter が、開いたばかりのボタンまで押さないように止める。
     if (event.type === "keydown") { event.preventDefault(); event.stopPropagation(); }
     ceremony.skip();

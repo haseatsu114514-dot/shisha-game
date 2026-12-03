@@ -241,9 +241,14 @@ await suite("look_vertical", async (check) => {
     await waitScene(page, "tournament");
     const next = page.locator(t("standings-next"));
     assert(await next.isDisabled());
-    // 入場中の行へ自動スクロールすると舞台が横へずれる。画面に見えている順位行を指で押す。
-    const row = await page.locator(".standings .sd-row").first().boundingBox();
-    await page.touchscreen.tap(row.x + row.width / 2, row.y + row.height / 2);
+    const ballot = page.locator("dialog.judge-ballot[open]");
+    assert.equal(await ballot.getAttribute("data-judge"), "uezono");
+    await ballot.locator(".ballot-comment:visible").waitFor();
+    assert(await ballot.locator(".ballot-paper li:visible").count() > 0);
+    await ballot.locator(".ballot-next").tap();
+    assert.equal(await ballot.getAttribute("data-judge"), "dr_charcoal");
+    assert(await ballot.locator(".ballot-paper ul").isHidden(), "the next judge appears before their votes");
+    await ballot.locator(".ballot-skip").tap();
     await next.and(page.locator(":enabled")).waitFor();
     assert.equal(await page.locator(".sd-row").count(), 4);
     const board = page.locator(".standings");
