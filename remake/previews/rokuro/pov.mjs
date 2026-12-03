@@ -5,11 +5,12 @@
 // 原画と指示文は asset_sources/ui/rokuro-pov-20261203/）は、
 // 座った自分の目から見た手。どの絵も前腕が絵の下の辺から入るので、前腕が画面の外の肩へ向くように回して置き、下の辺を画面の外まで伸ばす。
 //   芯出し: 両手で土の脇を包む（左手の絵を反転して右手）／穴あけ: 両手の親指を真ん中に沈める
-//   挽き上げ: 右手で外の壁を下から押し上げる（器の中の左手は、器の口と金の輪を隠すので描かない）
+//   挽き上げ: 外の手を壁に沿わせ、断面図で内側から支える指も示す
 //   形: 右手の木のコテを外の壁に当てる／糸切り: 両手で切り糸の持ち手を持ち、土の下を手前へ引き抜く
 //   穴あけと挽き上げの始めに、海綿（スポンジ）を絞って水を足す（土の艶が戻る）
 import { OPEN, wallProgress } from './model.mjs';
-import { radiusAt } from './render.mjs';
+import { pullWallY, radiusAt } from './render.mjs';
+import { drawPullSection } from './guide-diagram.mjs';
 
 const clamp01 = v => Math.min(1, Math.max(0, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -183,23 +184,24 @@ export function drawOverlay(view, s, p, fx, gl, { dt = 0.016, reduced = false, n
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(gx - 26, my); ctx.lineTo(gx - 42, my - 11); ctx.lineTo(gx - 42, my + 11); ctx.fill();
     ctx.restore();
   } else if (s.step === 'pull' && !s.done) {
-    // 左手は器の中（指の付け根が縁の上）、右手は外の壁。挽いている間は、右手が金の輪を追って上がる
-    const fy = s.pull ? clamp01(s.handY) : 0.04, hy = H * fy;
+    // 内側から支えられる、器の底から口の縁の手前までを挽く
+    const fy = s.pull ? clamp01(s.handY) : 0;
     // 採点と白い輪は入力値を使い、絵の手だけ次の回の開始位置へなめらかに戻す
     fx.handY = reduced ? fy : lerp(fx.handY ?? fy, fy, 1 - Math.exp(-dt * (s.pull ? 35 : 10)));
-    const out = edges(gl, p, H * fx.handY, 0.02).r;
-    // 器の中の左手は描かない（器の口と手前の壁、金の輪が隠れるため。外の右手だけで壁を押し上げる）
+    const out = edges(gl, p, pullWallY(p, fx.handY), 0.02).r;
     hand('outside', out, R, { alpha: visibleHand * (s.pull ? 1 : 0.85) });
     // 金の輪（目標）と白い輪（指）は手より上に描く
     if (s.pull) {
-      const gy = H * clamp01(s.guide);
+      const gy = pullWallY(p, s.guide), hy = pullWallY(p, fy);
       ring(ctx, gl, gy, radiusAt(p, gy) + 0.07, '#f2c14e', 5, 14);
       ring(ctx, gl, hy, radiusAt(p, hy) + 0.05, 'rgba(255,255,255,.85)', 2.5);
       contacts.push(out);
     } else {
       const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 220);
-      ring(ctx, gl, H * 0.04, radiusAt(p, H * 0.04) + 0.07, `rgba(242,193,78,${0.5 + pulse * 0.5})`, 4 + pulse * 3, 10 + pulse * 10);
+      const start = pullWallY(p, 0);
+      ring(ctx, gl, start, radiusAt(p, start) + 0.07, `rgba(242,193,78,${0.5 + pulse * 0.5})`, 4 + pulse * 3, 10 + pulse * 10);
     }
+    drawPullSection(ctx, fx.handY);
   } else if (s.step === 'shape' && !s.done) {
     // 右手のコテを外の壁に当てる（触っていない間は少し離す）
     // 当てる高さは器の胴（ハガルの脚の上）

@@ -18,6 +18,7 @@ import { draw, targetParams, easeParams, spawnSlip, ART } from './render.mjs';
 import { createGL } from './gl.mjs';
 import { drawOverlay, surface, POV_ART } from './pov.mjs';
 import { createSfx } from './sfx.mjs';
+import { drawGuide } from './guide-diagram.mjs';
 
 const params = new URLSearchParams(location.search);
 const embedded = params.get('embed') === '1' && window.parent !== window;
@@ -107,7 +108,34 @@ const LINES = {
   A: 'いい器になるよ。／焼いたら、もっと正直になる',
   B: 'ちゃんとハガルだ。／指の跡が残ってて、いい',
   C: 'いいねえ、これ。／僕はこういうのが好き',
-  finish: '削りと脚と穴は、／乾いたら僕がやっとく',
+  finish: '少し乾いたら、／脚を削って通気穴を開けるよ',
+};
+const GUIDE = {
+  center: {
+    purpose: '手を固定して、回る土のぶれを抑える',
+    explanation: '手をぶらさず横と上から力をかける。出っ張りがならされて、土の中心が回転の中心にそろう。',
+    input: '押す・離すを繰り返し、押す力を金の帯に保つ。',
+  },
+  open: {
+    purpose: '底の厚みを残して、中心をくぼませる',
+    explanation: '中心に親指を沈め、底になる土を残す。実際のろくろでは、そのあと指を横へ動かしてくぼみを広げる。',
+    input: '長押しで親指を沈め、深さが金の帯に入ったら離す。',
+  },
+  pull: {
+    purpose: '内と外から壁をはさみ、薄く高く伸ばす',
+    explanation: '器の内側と外側に指を当て、壁の根元から両手を一緒に上げる。はさんだ土が上に伸びて、壁が薄くなる。',
+    input: '指をつけたまま、パッドの金の輪を下から上まで追う。これを3回。',
+  },
+  shape: {
+    purpose: '内側で支えながら、口の広さを整える',
+    explanation: '内側の指で壁を外へ押すと口が広がる。外に当てたコテで支えると、壁が崩れにくく形も整う。',
+    input: '押したまま左右へ動かし、筒・椀・平の形を選んで離す。',
+  },
+  cut: {
+    purpose: '底に沿って糸を引き、ろくろから外す',
+    explanation: '張った糸を器の底と盤の間に通す。通気穴は、土が少し硬くなってから工房で開ける。',
+    input: 'ペダルを戻して回転を落とし、パッドをタップして切る。',
+  },
 };
 const PULL_TIPS = {
   early: '輪が上に着くまで指を離さない',
@@ -181,7 +209,7 @@ const mark = score => score >= 85 ? '◎' : score >= 60 ? '○' : '△';
 const later = (key, still, ms = 1800) => setTimeout(() => { if (still()) say(key, { force: true }); }, ms / rate);
 
 function coachHtml() {
-  if (s.done) return 'できあがり';
+  if (s.done) return 'ろくろでの成形ができた';
   if (s.needRelease && input.press) return 'いったん指を離そう';
   if (offTime > 0.8) {
     if (s.step === 'cut') return '<em>ペダルを戻して</em>、回転を止めよう';
@@ -189,7 +217,7 @@ function coachHtml() {
   }
   switch (s.step) {
     case 'center': return '<em>金の帯</em>に合わせて、押す・離す';
-    case 'open': return '長押しで沈めて、<em>金の線</em>で離す';
+    case 'open': return '長押しで沈めて、<em>金の帯</em>で離す';
     case 'pull': return `パッドで<em>金の輪</em>を追う（${Math.min(s.cfg.pull.count, s.pulls.length + 1)}/${s.cfg.pull.count}）`;
     case 'shape': return '左右に動かして、離すと決まる';
     case 'cut': return s.speed > SPEED_BANDS.cut[1] + 0.02 ? '<em>ペダルを戻して</em>、回転を止めよう' : '止まった。パッドをタップして切る';
@@ -283,6 +311,7 @@ function updateUI() {
     }
   });
   setOnce('coach', coachHtml(), v => { $('coach').innerHTML = v; $('coach').classList.toggle('warn', /いったん|ペダル/.test(v)); });
+  setOnce('coachWhy', s.done ? '削り・通気穴・焼成は工房で' : GUIDE[s.step].purpose, v => { $('coach-why').textContent = v; });
   const [lo, hi] = SPEED_BANDS[s.step];
   const pedal = $('pedal');
   setOnce('band', `${lo},${hi}`, () => { pedal.style.setProperty('--lo', String(lo)); pedal.style.setProperty('--hi', String(hi)); });
@@ -347,7 +376,7 @@ function showResult() {
   sfx.play('result', r.grade);
   say(r.grade, { force: true });
   setTimeout(() => { if (phase === 'result') say('finish', { force: true }); }, 2600);
-  $('keep').focus({ preventScroll: true });
+  if ($('howto').hidden) $('keep').focus({ preventScroll: true });
   scheduleFrame();
 }
 
@@ -425,6 +454,10 @@ pedalEl.addEventListener('pointerup', pedalUp);
 pedalEl.addEventListener('pointercancel', pedalUp);
 // キーボード（画面には出さない）: スペース＝押す、上下＝ペダル、左右＝形。挽き上げでスペースを押している間は、指が一定の速さで上がる
 addEventListener('keydown', event => {
+  if (!$('howto').hidden) {
+    if (event.key === 'Escape') setHelp(false);
+    return;
+  }
   if (event.target.closest?.('button') && (event.key === 'Enter' || event.key === ' ')) return;
   if (event.key === ' ' || event.key === 'Enter') {
     sfx.start();
@@ -466,9 +499,30 @@ $('keep').addEventListener('click', () => {
   if (embedded) { sfx.stop(); tell({ type: 'rokuro-exit' }); } else toast('このハガルに決めた');
 });
 $('exit').addEventListener('click', () => { if (!embedded) return; sfx.stop(); tell({ type: 'rokuro-exit' }); });
+const guideSteps = document.querySelectorAll('[data-guide-step]');
+const guideBackground = [board.querySelector('.top'), board.querySelector('.controls'), $('intro'), $('result')];
+function showGuideStep(step) {
+  const lesson = GUIDE[step];
+  for (const button of guideSteps) button.setAttribute('aria-pressed', String(button.dataset.guideStep === step));
+  $('guide-title').textContent = lesson.purpose;
+  $('guide-explanation').textContent = lesson.explanation;
+  $('guide-input').textContent = lesson.input;
+  drawGuide($('guide-diagram'), step);
+}
+for (const button of guideSteps) {
+  button.addEventListener('click', () => showGuideStep(button.dataset.guideStep));
+}
 function setHelp(open) {
   $('howto').hidden = !open;
+  board.toggleAttribute('data-guide-open', open);
   $('help').setAttribute('aria-expanded', String(open));
+  for (const region of guideBackground) region.inert = open;
+  if (open) {
+    showGuideStep(s.step);
+    $('howto-close').focus({ preventScroll: true });
+  } else {
+    $('help').focus({ preventScroll: true });
+  }
   scheduleFrame();
 }
 $('help').addEventListener('click', () => setHelp($('howto').hidden));

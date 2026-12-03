@@ -4,7 +4,7 @@
 <meta name="color-scheme" content="dark"><meta name="description" content="陶芸工房「雲窯 東京工房」で、ろくろを回してハガルを挽くミニゲーム。芯出し・穴あけ・挽き上げ・形・糸切りの5工程。"><title>ろくろ</title>
 <link rel="stylesheet" href="./style.css">
 <div id="viewport"><main id="board" data-step="center" data-phase="intro">
-  <!-- 上: 工程のランプ（いまの工程が光る）と、？（遊び方）・←（本編へ戻る。本編から開いた時だけ） -->
+  <!-- 上: 工程のランプ、手元の解説、本編へ戻るボタン -->
   <header class="top">
     <ol class="lamps" id="lamps" aria-label="工程">
       <li data-step="center"><i>1</i><span>芯出し</span></li>
@@ -14,12 +14,14 @@
       <li data-step="cut"><i>5</i><span>切る</span></li>
     </ol>
     <div class="top-btns">
-      <button id="help" type="button" class="round" aria-label="遊び方" aria-controls="howto" aria-expanded="false">？</button>
+      <button id="help" type="button" class="round guide-button" aria-controls="howto" aria-expanded="false">手元の解説</button>
       <button id="exit" type="button" class="round" aria-label="ろくろをやめて戻る" hidden>←</button>
     </div>
   </header>
-  <!-- いまやること（1行） -->
-  <p id="coach" class="coach" aria-live="polite"></p>
+  <div class="coach">
+    <p id="coach" aria-live="polite"></p>
+    <p id="coach-why"></p>
+  </div>
   <!-- 真ん中: 工房とろくろ -->
   <section class="scene" id="scene" aria-label="ろくろと土">
     <img class="studio" id="studio" alt="" aria-hidden="true">
@@ -38,7 +40,7 @@
       <div class="pedal-track"><i class="band" id="pedal-band"></i><i class="needle" id="pedal-needle"></i><b class="knob" id="pedal-knob"></b></div>
       <span class="pedal-cap"><i class="hint" aria-hidden="true"></i>回転</span>
     </div>
-    <div class="pad" id="pad" role="button" tabindex="0" aria-label="操作パッド" aria-describedby="coach">
+    <div class="pad" id="pad" role="button" tabindex="0" aria-label="操作パッド" aria-describedby="coach coach-why">
       <i class="pad-art" id="pad-art" aria-hidden="true"></i>
       <b class="pad-word" id="pad-word"></b>
       <div class="gauge" id="gauge" aria-hidden="true"><i class="g-band"></i><i class="g-over"></i><i class="g-fill" id="gauge-fill"></i></div>
@@ -60,22 +62,24 @@
     <p class="tier-note" id="tier-note"></p>
     <button id="start" type="button" class="gold big">はじめる</button>
   </section>
-  <!-- 遊び方（？で開く） -->
-  <section id="howto" class="card howto" aria-label="遊び方" hidden>
-    <ol>
-      <li><i>1</i><b>芯出し</b><span>右の目盛りを見て、<br>金の帯に合わせて押す・離す</span></li>
-      <li><i>2</i><b>穴あけ</b><span>沈めて、金の線で離す</span></li>
-      <li><i>3</i><b>挽き上げ</b><span>パッドの金の輪を、<br>指をつけたまま下から上へ×3</span></li>
-      <li><i>4</i><b>形</b><span>左右に動かして、離すと決まる</span></li>
-      <li><i>5</i><b>糸切り</b><span>回転を止めて、パッドをタップ</span></li>
+  <section id="howto" class="card howto" role="dialog" aria-modal="true" aria-label="手元の解説" hidden>
+    <ol aria-label="工程">
+      <li><button type="button" data-guide-step="center"><i aria-hidden="true"></i>芯出し</button></li>
+      <li><button type="button" data-guide-step="open"><i aria-hidden="true"></i>穴あけ</button></li>
+      <li><button type="button" data-guide-step="pull"><i aria-hidden="true"></i>挽き上げ</button></li>
+      <li><button type="button" data-guide-step="shape"><i aria-hidden="true"></i>形</button></li>
+      <li><button type="button" data-guide-step="cut"><i aria-hidden="true"></i>糸切り</button></li>
     </ol>
-    <p class="how-foot">左のペダルで回転。<em>金の帯</em>がちょうどいい速さ</p>
-    <p class="how-foot">段は初級・中級・上級。評価B以上でクリアすると、ひとつ上の段が開く</p>
+    <h2 id="guide-title"></h2>
+    <canvas id="guide-diagram" width="576" height="240" aria-hidden="true"></canvas>
+    <p id="guide-explanation"></p>
+    <p class="guide-control"><b>パッド操作</b><span id="guide-input"></span></p>
+    <p class="how-foot">左のペダルで回転を調整。金の帯がその工程の目安</p>
     <button id="howto-close" type="button" class="round close" aria-label="閉じる">✕</button>
   </section>
   <!-- 結果の札 -->
-  <section id="result" class="card result" aria-label="できあがり" hidden>
-    <p class="res-title" aria-hidden="true">できあがり</p>
+  <section id="result" class="card result" aria-label="焼き上がり見本" hidden>
+    <p class="res-title" aria-hidden="true">焼き上がり見本</p>
     <div class="res-art"><i class="burst" aria-hidden="true"></i><img class="cool" id="res-cool" alt=""><img class="hot" id="res-hot" alt=""><span class="thermo">温めると朱に</span></div>
     <p class="res-tier" id="res-tier"><b id="res-tier-name"></b><span id="res-tier-text"></span></p>
     <div class="res-head"><b class="res-grade" id="res-grade"></b><h2 id="res-name"></h2></div>
