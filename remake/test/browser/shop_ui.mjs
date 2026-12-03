@@ -569,11 +569,12 @@ await suite("shop-ui", async check => {
   // KJ17・KJ18: 値段に合わせて中身を調整し（ハズレの葉はお試し10g）、箱は40枚前後（本店・柚ヶ谷・東京40枚・ドバイ45枚・限定30枚）。
   for (const [platform, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     await run(`${platform}-kuji-tiers-by-chapter`, async page => {
-      const labels = () => page.locator('.kuji-row b').allTextContents();
+      // バナーのくじの名前と1回の値段（GCH18）
+      const labels = () => page.locator('.kuji-row .kuji-title').evaluateAll(ts => ts.map(t => `${t.querySelector('.kuji-name').textContent}（${t.querySelector('.kuji-price').textContent}）`));
       await setup(page, { chapter: 2, money: 500000 }); await open(page);
       await page.locator('[data-tab="kuji"]').click();
-      assert.deepEqual(await labels(), ["シーシャくじ（1回500円）"], "本店（地元）は第2章でもシーシャくじ1種類");
-      assert.match(await page.locator('.kuji-row').first().innerText(), /残り 40\/40枚・S賞：大会公式モデルの台/);
+      assert.deepEqual(await labels(), ["シーシャくじ（1回 ¥500）"], "本店（地元）は第2章でもシーシャくじ1種類");
+      assert.match(await page.locator('.kuji-row').first().innerText(), /S賞[\s\S]*大会公式モデルの台[\s\S]*残り 40\/40枚/);
       // 景品の一覧: 箱の景品6種＋ラストワン賞。残り枚数が出て、ラストワン賞の中身は出さない。横にはみ出さない。
       const lineup = page.locator('[data-test="kuji-lineup-g1000"] .kuji-lineup-item');
       assert.deepEqual(await lineup.evaluateAll(items => items.map(n => [n.dataset.rank, n.querySelector('.kuji-lineup-name').textContent, n.querySelector('.kuji-lineup-left').textContent])), [
@@ -600,8 +601,9 @@ await suite("shop-ui", async check => {
       assert(help.stage <= 34 && help.width < 40, `「?」の見た目は文字ほどの小さな丸: ${JSON.stringify(help)}`);
       const reach = platform === 'touch' ? 38 : 44;
       assert(help.across >= reach && help.down >= reach, `「?」の押せる範囲は見た目より広い（${reach}px 以上）: ${JSON.stringify(help)}`);
-      await tap(page, 'kuji-help'); await page.locator('[data-test="kuji-help-close"]').click();
-      assert.equal(await page.locator('.modal-box').filter({ hasText: 'シーシャくじ（1回500円）' }).count(), 0, '「?」で行の詳細は開かない');
+      await tap(page, 'kuji-help');
+      assert.match(await page.locator('.modal-box.shop-dialog').innerText(), /棚の案内には、残り枚数と景品が書かれている/);
+      await page.locator('[data-test="kuji-help-close"]').click();
       await page.locator('[data-test="shop-leave"]').click();
       // 支店を開いて、その店のくじだけが並ぶことを見る。
       const branchLabels = async (chapter, branch) => {
@@ -610,8 +612,8 @@ await suite("shop-ui", async check => {
         return labels();
       };
       // 第2章の柚ヶ谷店: 機材くじ（1回1,000円）だけ。
-      assert.deepEqual(await branchLabels(2, "widehanga"), ["機材くじ（1回1,000円）"]);
-      assert.match(await page.locator('.kuji-row').first().innerText(), /残り 40\/40枚・S賞：ステンレス削り出しの台/);
+      assert.deepEqual(await branchLabels(2, "widehanga"), ["機材くじ（1回 ¥1,000）"]);
+      assert.match(await page.locator('.kuji-row').first().innerText(), /S賞[\s\S]*ステンレス削り出しの台[\s\S]*残り 40\/40枚/);
       // 景品の絵が、賞と名前の字に重ならない（3種セットはパッケージを3つ重ねた絵で、枠からはみ出しやすい）。
       assert.equal(await page.locator('[data-test="kuji-lineup-g3000"] .kuji-lineup-item[data-rank="B"] .kj-art-fan > *').count(), 3);
       assert.deepEqual(await page.locator('.kuji-lineup-item').evaluateAll(items => items.filter(item => {
@@ -621,13 +623,13 @@ await suite("shop-ui", async check => {
       assert.equal(await page.locator('.kuji-row').first().locator('[data-test="kuji-help"]').count(), 1, "「?」はどの店でも最初のくじの横");
       await page.locator('[data-test="shop-leave"]').click();
       // 第3章の東京店: 上級機材くじ（1回3,000円）だけ。
-      assert.deepEqual(await branchLabels(3, "tokyo"), ["上級機材くじ（1回3,000円）"]);
-      assert.match(await page.locator('.kuji-row').first().innerText(), /残り 40\/40枚・S賞：くるみ材と真鍮の台/);
+      assert.deepEqual(await branchLabels(3, "tokyo"), ["上級機材くじ（1回 ¥3,000）"]);
+      assert.match(await page.locator('.kuji-row').first().innerText(), /S賞[\s\S]*くるみ材と真鍮の台[\s\S]*残り 40\/40枚/);
       await page.locator('[data-test="shop-leave"]').click();
       // 第4章のドバイ店: 特注台くじ（1回5,000円）だけ。S賞（特注台）を引くと持ち物に入る。
-      assert.deepEqual(await branchLabels(4, "dubai"), ["特注台くじ（1回5,000円）"]);
+      assert.deepEqual(await branchLabels(4, "dubai"), ["特注台くじ（1回 ¥5,000）"]);
       const top = page.locator('.kuji-row').filter({ has: page.locator('[data-test="kuji-g10000"]') });
-      assert.match(await top.innerText(), /残り 45\/45枚・S賞：職人仕立ての特注台/);
+      assert.match(await top.innerText(), /S賞[\s\S]*職人仕立ての特注台[\s\S]*残り 45\/45枚/);
       assert.equal(await page.evaluate(() => S.core.state.kuji.g3000.order.length), 40, "柚ヶ谷店の箱は、ほかの街へ行っても残る");
       assert.equal(await page.locator('.kuji-row').evaluateAll(rows => rows.filter(r => r.scrollWidth > r.clientWidth + 1).length), 0, "行が横にはみ出さない");
       // 箱の先頭を S賞・A賞（ロートスプラス）に並べ替え、ロートスプラスは持っておく（持っている機材は中古買い取りの額になる）。
@@ -668,17 +670,18 @@ await suite("shop-ui", async check => {
   // KJ05・KJ11: 第5章の本店は、シーシャくじが限定台くじ（1回10,000円）に入れ替わり、くじ券の行が並ぶ。行は横にはみ出さず、持っている限定の台はくじ券に替わり、くじ券で1回引ける。
   for (const [platform, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     await run(`${platform}-kuji-limited-ch5`, async page => {
-      const labels = () => page.locator('.kuji-row b').allTextContents();
+      // バナーのくじの名前と1回の値段（GCH18）
+      const labels = () => page.locator('.kuji-row .kuji-title').evaluateAll(ts => ts.map(t => `${t.querySelector('.kuji-name').textContent}（${t.querySelector('.kuji-price').textContent}）`));
       const savedState = () => page.evaluate(() => JSON.parse(localStorage.getItem(S.core.SAVE_KEY)));
       await setup(page, { chapter: 4, money: 500000 }); await open(page);
       await page.locator('[data-tab="kuji"]').click();
-      assert.deepEqual(await labels(), ["シーシャくじ（1回500円）"]);
+      assert.deepEqual(await labels(), ["シーシャくじ（1回 ¥500）"]);
       assert.equal(await page.locator('[data-test="kuji-g20000"], .kuji-ticket-row').count(), 0, "第4章には限定台くじもくじ券の行も無い");
       await page.locator('[data-test="shop-leave"]').click();
       await page.evaluate(() => { Object.assign(S.core.state, { chapter: 5, money: 500000, kujiTickets: 0 }); S.open(); });
       await page.locator('[data-test="shop-enter"]').click();
       await page.locator('.shop-tabs').waitFor(); await page.locator('[data-tab="kuji"]').click();
-      assert.deepEqual(await labels(), ["限定台くじ（1回10,000円）"], "第5章の本店は限定台くじ1種類");
+      assert.deepEqual(await labels(), ["限定台くじ（1回 ¥10,000）"], "第5章の本店は限定台くじ1種類");
       assert.equal(await page.locator('[data-test="kuji-lineup-g20000"] .kuji-lineup-item').count(), 13, "景品12種＋ラストワン賞");
       assert.match(await page.locator('[data-test="kuji-lineup-g20000"]').innerText(), /各地の葉 3種セット（各25g）[\s\S]*残り 4 \/ 4/);
       assert.equal(await page.locator('[data-test="kuji-lineup-g20000"] .kuji-lineup-item[data-rank="S"]').count(), 3, "S賞はくじ限定の台3種");
@@ -686,22 +689,24 @@ await suite("shop-ui", async check => {
       const row = page.locator('[data-test="kuji-row-g20000"]');
       const ticketRow = page.locator('[data-test="kuji-ticket-row-g20000"]');
       const ticket = page.locator('[data-test="kuji-g20000-ticket"]');
-      assert.match(await row.innerText(), /残り 30\/30枚・S賞：くじ限定の台3種/);
-      assert.match(await ticketRow.innerText(), /くじ券 0枚/);
-      assert.equal(await ticket.innerText(), "くじ券で引く（残り0枚）");
+      assert.match(await row.innerText(), /S賞[\s\S]*くじ限定の台 3種[\s\S]*残り 30\/30枚/);
+      // くじ券（GCH19）: 券の形の札に枚数、その横に「くじ券で引く」
+      const ticketCount = () => ticketRow.locator('.kuji-ticket-stub').innerText();
+      assert.match(await ticketCount(), /くじ券\s*0枚/);
+      assert.equal(await ticket.innerText(), "くじ券で引く");
       assert(await ticket.isDisabled(), "0枚では押せない");
       await ticketRow.scrollIntoViewIfNeeded();
       assert.equal(await page.locator('.kuji-row, .kuji-ticket-row').evaluateAll(rows => rows.filter(r => r.scrollWidth > r.clientWidth + 1).length), 0, "行が横にはみ出さない");
       await assertFits(page, '[data-test="kuji-ticket-row-g20000"] .btn');
       await assertFits(page, '[data-test="kuji-row-g20000"] .kuji-actions .btn');
       await capture(page, `kuji-limited-row-${platform}`);
-      // 行を押すと、S賞の限定の台3種の名前とくじ券の決まりが読める。見出しの横の「?」は案内で、押せる範囲が
-      // 見た目より広い（72px 四方）ので、「?」から離れた左端の券の印を押す。
-      await row.locator('.kuji-cat').click();
+      // S賞の限定の台3種の名前はバナーに出る。「?」の案内で、名前とくじ券の決まりが読める（行を押す詳細は廃止・GCH18）。
+      assert.match(await row.innerText(), /MELTY PUFF柄の特注台・橙須限定色の特注台・名入れの特注台（逢縁）/);
+      await tap(page, 'kuji-help');
       const detail = await page.locator('.modal-box.shop-dialog').innerText();
       assert.match(detail, /MELTY PUFF柄の特注台・橙須限定色の特注台・名入れの特注台（逢縁）/);
       assert.match(detail, /くじ券1枚に替わる/);
-      await tap(page, 'kuji-detail-close');
+      await tap(page, 'kuji-help-close');
       // 箱の先頭を限定の台にして、それを持っておく → お金ではなくくじ券1枚。
       await page.evaluate(() => {
         const s = S.core.state, box = s.kuji.g20000;
@@ -722,7 +727,8 @@ await suite("shop-ui", async check => {
       assert.equal(saved.money, 490000, "1回分だけ払い、買い取りのお金は無い");
       assert.equal(saved.kujiTickets, 1);
       assert.equal(saved.owned.filter(id => id === "stand_custom_melty").length, 1);
-      assert.equal(await ticket.innerText(), "くじ券で引く（残り1枚）");
+      assert.match(await ticketCount(), /くじ券\s*1枚/);
+      assert.equal(await ticket.innerText(), "くじ券で引く");
       await ticket.scrollIntoViewIfNeeded(); await ticket.click();
       await page.locator('.kuji-card.reveal').waitFor(); await tap(page, 'kuji-reveal');
       saved = await savedState();

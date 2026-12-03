@@ -95,13 +95,33 @@ const noted = (prize) => prize.dupCash == null && prize.dupTicket == null ? priz
   dupShort: prize.dupTicket == null ? yen(prize.dupCash) : prize.dupTicket > 0 ? `券+${prize.dupTicket}` : "券上限" };
 
 const RANK_NAME = { S: "S賞", A: "A賞", B: "B賞", C: "C賞", LAST: "ラストワン賞" };
-/** 景品の一覧（棚の案内・GCH13）。その箱の景品を賞の順に並べ、絵とのこり枚数を出す。くじは店ごとに1種類なので、行の下の空いた所に置く。
- * 引き途中の箱は、その箱を作った時の景品（box.prizes）で数える。ラストワン賞は今までどおり中身を伏せる（獲得してから） */
-function lineup(g, box) {
+const RANKS = ["S", "A", "B", "C"];
+/** その箱に残っている枚数（景品の番号ごと）。引き途中の箱は、その箱を作った時の景品（box.prizes）で数える */
+function leftOf(box) {
   const left = box.prizes.map(() => 0);
   for (const i of box.order.slice(box.drawn)) left[i] += 1;
-  // count が空（もう残っていない）の景品は薄くする（data-out）
-  const item = (rank, art, name, count) => el("li.kuji-lineup-item", { dataset: count ? { rank } : { rank, out: "1" } }, [
+  return left;
+}
+/** 賞ごとの残りの札（S・A・B・C・ラストワン）。一覧の見出しに並べて「何がどれだけ残っているか」を一目で見せる（GCH20）。
+ * 賞の色は縦画面の写しにも効くよう、data 属性ではなくクラス（rank-S など）で持つ */
+function oddsChips(box, left) {
+  const chips = RANKS.filter((rank) => box.prizes.some((p) => p.rank === rank)).map((rank) => {
+    const total = box.prizes.reduce((n, p) => n + (p.rank === rank ? p.count : 0), 0);
+    const rest = box.prizes.reduce((n, p, i) => n + (p.rank === rank ? left[i] : 0), 0);
+    return el(`li.kuji-odd.rank-${rank}${rest ? "" : ".is-out"}`, [el("b", { text: rank }), el("span", { text: `${rest}/${total}` })]);
+  });
+  if (box.lastOne) {
+    const rest = box.drawn < box.order.length ? 1 : 0;
+    chips.push(el(`li.kuji-odd.rank-LAST${rest ? "" : ".is-out"}`, [el("b", { text: "ラストワン" }), el("span", { text: `${rest}/1` })]));
+  }
+  return el("ul.kuji-odds", { "aria-label": "賞ごとの残り枚数" }, chips);
+}
+/** 景品の一覧（棚の案内・GCH13 → ガチャ画面の提供内容・GCH20）。その箱の景品を賞の順に並べ、絵とのこり枚数を出す。
+ * くじは店ごとに1種類なので、引くボタンの下に置く。ラストワン賞は今までどおり中身を伏せる（獲得してから） */
+function lineup(g, box) {
+  const left = leftOf(box);
+  // count が空（もう残っていない）の景品は薄くする（data-out。縦画面の写し用に is-out のクラスも付ける）
+  const item = (rank, art, name, count) => el(`li.kuji-lineup-item.rank-${rank}${count ? "" : ".is-out"}`, { dataset: count ? { rank } : { rank, out: "1" } }, [
     el("span.kuji-lineup-art", art ? [art] : []),
     el("span.kuji-lineup-main", [el("b.kuji-lineup-rank", { text: RANK_NAME[rank] || `${rank}賞` }), el("span.kuji-lineup-name", { text: name })]),
     el("span.kuji-lineup-left", { text: count }),
@@ -111,8 +131,59 @@ function lineup(g, box) {
     "最後の1枚に付く・中身は秘密", box.drawn < box.order.length ? "残り 1 / 1" : ""));
   return el("section.kuji-lineup", { dataset: { test: `kuji-lineup-${g.id}` }, "aria-label": "この箱の景品" }, [
     el("h4.kuji-lineup-head", [el("span", { text: "この箱の景品" }), el("small", { text: "当たった分だけ、残りが減る" })]),
+    oddsChips(box, left),
     el("ul.kuji-lineup-list", items),
   ]);
+}
+
+/** くじを置いている店の呼び名（バナーの上の小さな札） */
+const SHOP_LABEL = { home: "本店", widehanga: "柚ヶ谷店", tokyo: "東京店", dubai: "ドバイ店" };
+
+/**
+ * ガチャ画面のバナー（GCH18）。S賞の景品の絵を光の筋の前に大きく置き、くじの名前・店・S賞の帯・ラストワン賞の予告・箱の残りのゲージを重ねる。
+ * 色は店の抽選器の見た目（data/kuji.json の machine）に合わせる（kuji-look-walnut など。縦画面の写しにも効くようクラスで持つ）。
+ * help は最初のくじの「?」（見出しの横に小さく置く・#2958）。
+ */
+function banner(g, box, { name, price, left, size, empty, refillIn, old, shop, help }) {
+  const rest = leftOf(box);
+  const tops = box.prizes.map((p, i) => ({ p, i })).filter(({ p }) => p.rank === "S");
+  const many = tops.length > 1;
+  // S賞の絵。限定台くじ（KJ05）は3種を並べる。当たって無くなった景品は薄くする
+  const art = el(`div.kuji-pickup-art${many ? ".many" : ""}`, tops.slice(0, 3).map(({ p, i }) =>
+    el(`span.kuji-pickup-item${rest[i] ? "" : ".is-out"}`, [prizeArt(p, many ? 88 : 132)])));
+  const sLeft = tops.reduce((n, { i }) => n + rest[i], 0), sTotal = tops.reduce((n, { p }) => n + p.count, 0);
+  const topName = many ? `くじ限定の台 ${tops.length}種` : tops[0]?.p.name || "";
+  const ribbon = el("div.kuji-top-prize", [
+    el("span.kuji-top-rank", { text: "S賞" }),
+    el("span.kuji-top-name", { text: topName }),
+    el("span.kuji-top-left", { text: sLeft ? `残り ${sLeft}/${sTotal}` : "出た！" }),
+  ]);
+  const names = many ? el("p.kuji-top-names", { text: tops.map(({ p }) => p.name).join("・") }) : null;
+  // ラストワン賞は見出しの行の小さな札（中身は伏せる）。次が最後の1枚の時だけ、ゲージの上に目立つ一行を出す
+  const lastOne = box.lastOne && !empty ? el("span.kuji-lastone", [el("b", { text: "ラストワン賞" }), el("small", { text: "シークレット" })]) : null;
+  const lastCall = box.lastOne && left === 1 ? el("p.kuji-lastcall", { text: "次が最後の1枚！ ラストワン賞・シークレットつき" }) : null;
+  const gauge = el("div.kuji-box", [
+    el("span.kuji-box-label", { text: "箱の残り" }),
+    el("span.kuji-gauge", { role: "meter", "aria-label": "箱の残り", "aria-valuemin": "0", "aria-valuemax": String(size), "aria-valuenow": String(Math.max(0, left)), "aria-valuetext": `残り ${Math.max(0, left)}/${size}枚` },
+      [el("i.kuji-gauge-fill", { style: { width: `${Math.round(Math.max(0, left) / (size || 1) * 1000) / 10}%` } })]),
+    el("span.kuji-box-count", { text: empty ? `売り切れ（あと${refillIn}日で新しい箱）` : `残り ${left}/${size}枚` }),
+  ]);
+  const head = el("div.kuji-banner-head", [
+    el("span.kuji-pickup", { text: "PICK UP" }),
+    el("span.kuji-shop", { text: `Dr.fookah ${SHOP_LABEL[shop] || ""}`.trim() }),
+    lastOne,
+    help,
+  ]);
+  return el(`div.kuji-banner${empty ? ".is-empty" : ""}`, [
+    head,
+    el("div.kuji-title", [el("b.kuji-name", { text: name }), el("span.kuji-price", { text: `1回 ${yen2(price)}` })]),
+    art,
+    ribbon,
+    names,
+    lastCall,
+    old ? el("small.kuji-oldbox", { text: `旧箱・次回は${g.boxSize}枚${price !== g.price ? `で1回${yen(g.price)}` : ""}` }) : null,
+    gauge,
+  ].filter(Boolean));
 }
 
 // シーシャくじの棚の前のひとこと（ミニゲームのドラマ・2026-11-15 オーナー「始めるきっかけや途中や一区切り」・SPC26）。
@@ -179,30 +250,35 @@ export function kujiRows(rerender, shop = "home", budget = () => spendableMoney(
   const stock = list.map((g) => ({ g, box: boxOf(g) }));
   const clerk = kujiClerkLine(stock[0].box, { first: firstSeen, rio: staffed && shop === "home", rioName: displayName("rio", state) });
   if (clerk) rows.push(el("p.kuji-note", { text: clerk.text, dataset: { test: "kuji-clerk", kind: clerk.kind } }));
-  // 「?」は専用の行を作らず、最初のくじの見出しの横に小さく置く（行を押した時の詳細は開かない）。
+  // 「?」は専用の行を作らず、最初のくじのバナーの見出しの横に小さく置く。
+  // 限定台くじ（KJ05）は、S賞の限定の台とくじ券の決まりも載せる（以前は行を押した案内に載せていた）
+  const top = stock[0].g;
+  const guideBody = () => !top.limited ? guide : el("div.kuji-detail", [
+    el("p", { text: guide }),
+    el("p", { text: `S賞（くじ限定の台。店では売っていない）: ${stock[0].box.prizes.filter((p) => p.rank === "S").map((p) => p.name).join("・")}` }),
+    el("p", { text: "持っている限定の台が当たったら、お金ではなくくじ券1枚に替わる。くじ券1枚で、このくじを1回引ける。" }),
+  ]);
   let help = el("button.kuji-help", {
     text: "?", "aria-label": "くじの案内", dataset: { test: "kuji-help" },
-    onclick: (event) => { event.stopPropagation(); SE.select(); modal({ title: "くじの案内", className: "shop-dialog", body: guide, options: [{ label: "閉じる", value: null, primary: true, test: "kuji-help-close" }] }); },
+    onclick: (event) => { event.stopPropagation(); SE.select(); modal({ title: "くじの案内", className: "shop-dialog", body: guideBody(), options: [{ label: "閉じる", value: null, primary: true, test: "kuji-help-close" }] }); },
   });
   const refill = DB.kuji.meta?.refillDays || 3;
   for (const { g, box } of stock) {
     const size = box.order.length;
     const left = size - box.drawn;
     const empty = left <= 0;
-    // 引き途中の旧箱は、枚数も1回の値段も作った時のまま。名前の「1回◯円」もその箱の値段で出す
+    // 引き途中の旧箱は、枚数も1回の値段も作った時のまま。バナーの「1回◯円」もその箱の値段で出す
     const price = box.price ?? g.price;
     const old = size !== g.boxSize || price !== g.price;
-    const label = price === g.price ? g.label : g.label.replace(/1回[\d,]+円/, `1回${yen(price)}`);
-    const tops = box.prizes.filter((p) => p.rank === "S").map((p) => p.name);
-    // 限定台くじ（KJ05）はS賞が3種あるので、行には種類の数だけ出し、名前は行を押した案内に載せる（行を横にはみ出させない）
-    const top = g.limited ? `くじ限定の台${tops.length}種` : tops.join("・");
+    const name = machineOf(g).title;
     const drawn = box.drawn, order = box.order;
     // pay: "money"＝1回の値段を払う、"ticket"＝くじ券1枚で1回（限定台くじだけ。お金は使わない）
     const affordable = (count, pay) => pay === "ticket" ? !!g.limited && count === 1 && kujiTickets() >= 1
       : budget() >= price * count;
-    const buyButton = (count, label, test, pay = "money") => {
-      const button = el("button.btn.small", {
-        text: label,
+    // 引くボタンは、上に「◯回引く」、下に値段（くじ券は「券1枚」）。content は文字か、ボタンの中身の要素
+    const buyButton = (count, content, test, pay = "money", extra = "") => {
+      const button = el(`button.btn.small.kuji-draw${extra}`, {
+        ...(typeof content === "string" ? { text: content } : {}),
         disabled: empty || count > left || !affordable(count, pay) || null,
         dataset: { test },
         onclick: async () => {
@@ -223,47 +299,37 @@ export function kujiRows(rerender, shop = "home", budget = () => spendableMoney(
             if (live(button)) rerender();
           }
         },
-      });
+      }, typeof content === "string" ? [] : content);
       buttons.push(button);
       return button;
     };
-    const actions = [buyButton(1, empty ? "売り切れ" : `×1 ${yen2(price)}`, `kuji-${g.id}`)];
+    const face = (label, cost) => [el("span.kuji-draw-label", { text: label }), el("span.kuji-draw-cost", { text: cost })];
+    // ガチャ画面の引くボタン（GCH18）: 1回・5回・10回。いちばん多く引けるボタンを金色に（kuji-draw-best）
+    const counts = [1];
     for (const target of [5, 10]) {
       const count = Math.min(target, left);
       if (count < 2 || (target === 10 && count <= 5)) continue;
-      actions.push(buyButton(count, `×${count} ${yen2(price * count)}`, `kuji-${g.id}-${target}`));
+      counts.push(count);
     }
-    const secret = el("small.kuji-secret", { hidden: true, text: left === 1 ? "次が最後の1枚！ ラストワン賞・シークレットつき" : "ラストワン賞・シークレット（中身は獲得してから）" });
-    const detailBody = () => g.limited ? el("div.kuji-detail", [
-      el("p", { text: `S賞（くじ限定の台。店では売っていない）: ${tops.join("・")}` }),
-      el("p", { text: "持っている限定の台が当たったら、お金ではなくくじ券1枚に替わる。くじ券1枚で、このくじを1回引ける。" }),
-      el("p", { text: secret.textContent }),
-    ]) : secret.textContent;
-    const openDetail = () => { SE.select(); modal({ title: label, className: "shop-dialog", body: detailBody(), options: [{ label: "閉じる", value: null, primary: true, test: "kuji-detail-close" }] }); };
-    rows.push(el("div.shop-row.kuji-row", { dataset: { test: `kuji-row-${g.id}` }, onclick: (e) => { if (!e.target.closest(".kuji-actions")) openDetail(); } }, [
-      el("span.shop-cat.kuji-cat", { text: "🎫", "aria-label": "くじ" }),
-      el("div.shop-main", [
-        help ? el("span.kuji-title", [el("b", { text: label }), help]) : el("b", { text: label }),
-        el("small", { text: empty
-          ? `売り切れ（あと${Math.max(0, refill - (state.day - box.emptyDay))}日で新しい箱）`
-          : `残り ${left}/${size}枚・S賞：${top}${old ? `（旧箱・次回は${g.boxSize}枚${price !== g.price ? `で1回${yen(g.price)}` : ""}）` : ""}` }),
-        secret,
-      ]),
-      el("div.kuji-actions", actions),
+    const actions = empty ? [buyButton(1, "売り切れ", `kuji-${g.id}`)]
+      : counts.map((count, i) => buyButton(count, face(`${count}回引く`, yen2(price * count)),
+        i === 0 ? `kuji-${g.id}` : `kuji-${g.id}-${count > 5 ? 10 : 5}`, "money", counts.length > 1 && i === counts.length - 1 ? ".kuji-draw-best" : ""));
+    // くじ券（KJ05・GCH19）: 限定台くじは、引くボタンのすぐ上に券の形の札で枚数と「くじ券で引く」を置く。0枚・売り切れでは押せない
+    const tickets = kujiTickets();
+    const ticketRow = g.limited ? el(`div.kuji-ticket-row${tickets ? "" : ".is-empty"}`, { dataset: { test: `kuji-ticket-row-${g.id}` } }, [
+      el("span.kuji-ticket-stub", [el("small", { text: "くじ券" }), el("b", { text: `${tickets}枚` })]),
+      el("span.kuji-ticket-text", { text: "1枚で1回、お金を使わずに引ける" }),
+      buyButton(1, "くじ券で引く", `kuji-${g.id}-ticket`, "ticket", ".kuji-draw-ticket"),
+    ]) : null;
+    // くじ券は本店の限定台くじだけに使える。ほかの店でも持っている枚数と使える所を一行で出す（第5章の東京・ドバイ・柚ヶ谷）
+    const ticketNote = !g.limited && tickets > 0 && state.chapter >= 5
+      ? el("p.kuji-ticket-note", { text: `くじ券 ${tickets}枚は、地元の本店の限定台くじで使える` }) : null;
+    // 券の行と引くボタンは一つのまとまり（縦画面では一覧の下端に一緒に貼りつく）
+    rows.push(el(`div.shop-row.kuji-row.kuji-look-${machineOf(g).look}`, { dataset: { test: `kuji-row-${g.id}` } }, [
+      banner(g, box, { name, price, left, size, empty, refillIn: Math.max(0, refill - (state.day - box.emptyDay)), old, shop, help }),
+      el("div.kuji-actions", [ticketRow, ticketNote, el("div.kuji-draws", actions)]),
     ]));
     help = null;
-    // くじ券（KJ05）: 限定台くじの行のすぐ下に、残りの枚数と「くじ券で引く」を置く。0枚・売り切れでは押せない
-    if (g.limited) {
-      const tickets = kujiTickets();
-      rows.push(el("div.shop-row.kuji-ticket-row", { dataset: { test: `kuji-ticket-row-${g.id}` } }, [
-        el("span.shop-cat.kuji-cat", { text: "券", "aria-label": "くじ券" }),
-        el("div.shop-main", [
-          el("b", { text: `くじ券 ${tickets}枚` }),
-          el("small", { text: "1枚で、お金を使わずに限定台くじを1回引ける" }),
-        ]),
-        el("div.kuji-actions", [buyButton(1, `くじ券で引く（残り${tickets}枚）`, `kuji-${g.id}-ticket`, "ticket")]),
-      ]));
-    }
     rows.push(lineup(g, box));
   }
   return rows;
