@@ -20,7 +20,8 @@ const RIVALS_ARRIVED = "ch4_arrival_inn";
 /** 砂浜に来られる人の全員（顔ぶれの並び: 渡航してくるヒロイン → ドバイに住むヌール → なる → ♥5の男の友人）。 */
 export const CH4_BEACH_PEOPLE = Object.freeze([...OVERSEAS_HEROINES, ...CH4_BEACH_RESIDENTS, ...CH4_BEACH_RIVALS, ...OVERSEAS_GUESTS]);
 /**
- * 台本の id。導入（open）→ 一本のグループ場面（来た人の追加セリフだけを足す）→ 解散 →（恋人がいれば「誰か誘う？」→ 二人の時間）→ 締め（close）。
+ * 台本の id。導入（open）→ 一本のグループ場面（来た人の追加セリフだけを足す）→ 解散 →（恋人がいれば「誰か誘う？」→ 二人の時間）→
+ * 締め（二人の時間のあとは close、誘わなかった・恋人がいない時はそのまま宿へ戻る closeDirect）。
  * - join: その人が砂浜で遊び始める短い追加セリフ。wave: みんなに来る大波への、その人の反応（join の続き）。
  *   来ていない人の join / wave は読まない。骨格（groupOpen / wave / dusk）だけでも話は通る。
  * - many: 二人以上いる時だけ足す、にぎやかさの一行（一人の時は読まない）。
@@ -33,6 +34,7 @@ export const CH4_BEACH_SCENES = Object.freeze({
   wave: "ch4_beach_group_wave",
   dusk: "ch4_beach_group_dusk",
   close: "ch4_beach_close",
+  closeDirect: "ch4_beach_close_direct",
   join: byPerson("ch4_beach_join_"),
   waves: byPerson("ch4_beach_wave_"),
 });
@@ -47,6 +49,13 @@ export const CH4_BEACH_LOVER_SCENES = Object.freeze({
   tsumugi: "ch4_beach_lover_tsumugi", minto: "ch4_beach_lover_minto", rio: "ch4_beach_rio_lover", ageha: "ch4_beach_lover_ageha",
   mashiro: "ch4_beach_lover_mashiro", samechan: "ch4_beach_lover_samechan", hiyori: "ch4_beach_lover_hiyori", noor: "ch4_beach_lover_noor",
 });
+/**
+ * 締めの台本（2026-12-03 オーナー BCH01「恋人いないと発生しなくもしたい　そのままホテルに帰ることに」）。
+ * 恋人を誘って二人の時間を読んだ時は、夕日の続きの締め（close）。来ている恋人がいない時・誰も誘わなかった時は、
+ * 浜に残らず解散のまま宿へ戻る締め（closeDirect）。
+ */
+export const chapterFourBeachCloseScene = invited => invited ? CH4_BEACH_SCENES.close : CH4_BEACH_SCENES.closeDirect;
+
 /** その人が恋人で「二人の時間」の台本があれば、その id。無ければ null。 */
 export const chapterFourBeachLoverScene = (value, speaker) =>
   (value?.lovers || []).includes(speaker) && Object.hasOwn(CH4_BEACH_LOVER_SCENES, speaker) ? CH4_BEACH_LOVER_SCENES[speaker] : null;
@@ -68,7 +77,7 @@ export function chapterFourBeachCostume(speaker, scene) {
 export const CH4_BEACH_SCENE_FILES = Object.freeze({
   ch4_beach: Object.freeze([CH4_BEACH_SCENES.open, CH4_BEACH_SCENES.groupOpen, CH4_BEACH_SCENES.many, CH4_BEACH_SCENES.wave,
     CH4_BEACH_SCENES.dusk, ...Object.values(CH4_BEACH_SCENES.join), ...Object.values(CH4_BEACH_SCENES.waves),
-    ...Object.values(CH4_BEACH_LOVER_SCENES), CH4_BEACH_SCENES.close]),
+    ...Object.values(CH4_BEACH_LOVER_SCENES), CH4_BEACH_SCENES.close, CH4_BEACH_SCENES.closeDirect]),
 });
 /** 砂浜の背景。専用の絵（ドバイの砂浜）が届くまでは、モスクの見える水辺の夕方を仮に使う。 */
 export const CH4_BEACH_BG = "bg_dubai_map_dusk";

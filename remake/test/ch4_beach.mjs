@@ -9,7 +9,8 @@ import { CH4_PROLOGUE, CH4_PREP_SCENES, CH4_DAILY_TOURNAMENT_DAY, advanceToChapt
 import { OVERSEAS_HEROINES, OVERSEAS_GUESTS, chooseOverseasCompanion } from "../js/core/overseas-companion.js";
 import { CH4_BEACH_SCENES, CH4_BEACH_SCENE_FILES, CH4_BEACH_RESIDENTS, CH4_BEACH_RIVALS, CH4_BEACH_PEOPLE, CH4_BEACH_GROUP_SCENE,
   CH4_BEACH_LOVER_SCENES, chapterFourBeachCast, chapterFourBeachCostume, chapterFourBeachGroupCostume, chapterFourBeachDue,
-  chapterFourBeachInvitees, chapterFourBeachLoverScene, chapterFourBeachRecord, chapterFourBeachScript, commitChapterFourBeach } from "../js/chapters/ch4-beach.js";
+  chapterFourBeachInvitees, chapterFourBeachLoverScene, chapterFourBeachRecord, chapterFourBeachScript, chapterFourBeachCloseScene,
+  commitChapterFourBeach } from "../js/chapters/ch4-beach.js";
 import { ROMANCEABLE } from "../js/core/stats.js";
 import { classifyFlag } from "../js/core/carry.js";
 import { CH4_MORNING_SCENES, CH4_MORNING_FILES, CH4_MORNING_FLAG, CH4_MORNING_CHEERS_MAX, chapterFourMorningCheers,
@@ -65,7 +66,8 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
   assert(samechan.branches[condition.next_true]?.length && samechan.branches[condition.next_false]?.length);
   assert(!samechan.branches[condition.next_false].some(line => /泳げ/.test(line.text || "")), "The swimming secret stays hidden until it is known");
   // 導入・骨格・締めは人数に触れない（一人でも全員でも成り立つ）。「あちこち」の一行は二人以上の時だけ足す（下の組み合わせの検査）。
-  for (const id of [CH4_BEACH_SCENES.open, CH4_BEACH_SCENES.groupOpen, CH4_BEACH_SCENES.wave, CH4_BEACH_SCENES.dusk, CH4_BEACH_SCENES.close]) {
+  for (const id of [CH4_BEACH_SCENES.open, CH4_BEACH_SCENES.groupOpen, CH4_BEACH_SCENES.wave, CH4_BEACH_SCENES.dusk, CH4_BEACH_SCENES.close,
+    CH4_BEACH_SCENES.closeDirect]) {
     const text = rows.find(row => row.dialogue_id === id).lines.map(line => line.text).join("");
     assert(!/みんな|全員|二人|三人|ふたり|一人|ひとり|それぞれ|あちこち/.test(text), `${id} does not count the people`);
   }
@@ -268,6 +270,19 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
   for (const source of [beach, readFileSync(new URL("../js/chapters/ch4-beach.js", import.meta.url), "utf8")]) {
     assert(!/と遊ぶ`|か所、遊べる|CH4_BEACH_PICKS|chapterFourBeachPickCount/.test(source), "no 'play with X' hub any more");
   }
+  // 締め（2026-12-03 オーナー BCH01「恋人いないと発生しなくもしたい　そのままホテルに帰ることに」）:
+  // 二人の時間を読んだら夕日の続きの締め。恋人がいない・誰も誘わなかった時は、浜に残らずそのまま宿へ戻る締め。
+  assert.equal(chapterFourBeachCloseScene(null), CH4_BEACH_SCENES.closeDirect, "no lover / nobody invited: straight back to the inn");
+  for (const id of Object.keys(CH4_BEACH_LOVER_SCENES)) assert.equal(chapterFourBeachCloseScene(id), CH4_BEACH_SCENES.close, `${id}: the sunset close`);
+  const finish = beach.slice(beach.indexOf("async function finishBeach("));
+  assert.match(finish, /readScene\(owner, chapterFourBeachCloseScene\(invited\)\)/, "finishBeach reads the close for this path");
+  const trial = readFileSync(new URL("../js/chapters/ch4-beach-trial.js", import.meta.url), "utf8");
+  assert.match(trial, /DB\.dialogues\[chapterFourBeachCloseScene\(picked\)\]/, "the trial reads the same close");
+  const rows = readData("dialogue/ch4_beach").dialogues;
+  const text = id => rows.find(row => row.dialogue_id === id).lines.map(line => line.text).join("");
+  assert.match(text(CH4_BEACH_SCENES.closeDirect), /そのまま宿へ/, "the direct close goes back to the inn");
+  assert(!/砂浜の色|日が傾いて/.test(text(CH4_BEACH_SCENES.closeDirect)), "the direct close does not linger on the beach");
+  for (const id of [CH4_BEACH_SCENES.close, CH4_BEACH_SCENES.closeDirect]) assert.match(text(id), /前夜祭の時間だ/, `${id}: on to the eve festival`);
 }
 
 // ---- 顔ぶれ: 恋人ゼロ・同行なし → いつも来るつむぎ・ましろ（友人版）。到着を読むまでは砂浜にいない。

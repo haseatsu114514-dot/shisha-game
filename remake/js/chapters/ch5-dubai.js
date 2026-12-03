@@ -11,6 +11,7 @@
 // ラクダレース（第4章で走っていなければ店先の出会いから）・カフェ・オアシス（ヌールの締めくくりまで）・「ヌールと砂丘へ」（誘われていれば）にも
 // 行ける（chapterFiveDubaiLeisureSpots。2026-11-07 オーナー決定「第4章を飛ばしたプレイヤーも、第5章側で前提を補ってルートに入れる」）。
 import { chapterFiveTalkIds } from "./ch5-talks.js";
+import { DUBAI_CREEK_WALK, DUBAI_MAP_PLACES } from "./ch4-map-model.js";
 import { state, save, timeOfDay, markMet } from "../core/state.js";
 import { DB, sceneBg } from "../core/data.js";
 import { modal, setBg, toast, layers } from "../core/ui.js";
@@ -56,22 +57,22 @@ export const DUBAI_SPOTS = Object.freeze([
     face: "da_silva", preview: RESIDENCE_BG, stamina: -10, stat: "charm", teacher: "da_silva",
     talks: chapterFiveTalkIds("ch5_dubai_taiyo"),
     desc: "休暇で屋敷に遊びに来ている太陽。今日は審査じゃなく、ただのフェスタ。" }),
-  spot({ id: "ch5_dubai_souq", label: "スーク", area: "旧市街の市場", x: 22, y: 58, theme: "shop", glyph: "市",
+  spot({ ...DUBAI_MAP_PLACES.souq, id: "ch5_dubai_souq", area: "旧市街の市場", theme: "shop", glyph: "市",
     preview: "bg_dubai_souq_day", stamina: -10, stat: "insight", talks: ["ch5_dubai_souq", "ch5_dubai_souq_b", "ch5_dubai_souq_c"],
     desc: "スパイスの匂いが立つ市場を歩く。" }),
-  spot({ id: "ch5_dubai_alley", label: "路地裏のカフェ", area: "路地の奥", x: 30, y: 78, theme: "store", glyph: "茶",
+  spot({ ...DUBAI_MAP_PLACES.alley_cafe, id: "ch5_dubai_alley", area: "路地の奥", theme: "store", glyph: "茶",
     preview: "bg_dubai_alley_cafe_night", cost: 3000, stamina: -10, stat: "technique", talks: ["ch5_dubai_alley", "ch5_dubai_alley_b", "ch5_dubai_alley_c"],
     // 小会話を一通り読んだ後の、店員に一台を渡す通いの続き（chapters/visit-chains.js）が読める時に「！」
     hasNew: () => !!chainStageAt(state, "ch5_dubai_alley"),
     desc: "前に旅装のシェイクと向かい合った、小さなカフェ。一台3,000円（約70ディルハム）。" }),
-  spot({ id: "ch5_dubai_creek", label: "クリーク沿い", area: "水辺の遊歩道", x: 58, y: 86, theme: "park", glyph: "水",
+  spot({ ...DUBAI_CREEK_WALK, id: "ch5_dubai_creek", label: "クリーク沿い", area: "水辺の遊歩道", theme: "park", glyph: "水",
     preview: "bg_dubai_street_night", stamina: 20, desc: "水辺を歩いて、少し体を休める。" }),
-  spot({ id: "ch5_dubai_shop", kind: "shop", label: "Dr.fookah ドバイ店", area: "街の中心", x: 40, y: 50, theme: "shop", glyph: "卸",
+  spot({ ...DUBAI_MAP_PLACES.shop, id: "ch5_dubai_shop", kind: "shop", area: "街の中心", theme: "shop", glyph: "卸",
     preview: "bg_fookah_dubai", desc: "日本で出た葉が全部そろう（時間は使わない）。" }),
   spot({ id: "ch5_dubai_guest", label: "客間", area: "シェイクの屋敷の二階", x: 8, y: 60, theme: "rest", glyph: "休", preview: RESIDENCE_BG,
     stamina: 55, desc: "屋敷の客間で休む。体力が大きく戻る。" }),
   // 心得の盤の内省（SPEC 2.8）: 第4章と同じ風の回廊モスク。灯せる火種がある時だけ地図に出す（ch5-daily.js）。時間は使わない。
-  spot({ id: "ch5_dubai_mosque", reflect: "dubai_mosque", label: "風の回廊モスク", area: "見学の回廊", x: 58, y: 70, theme: "rest", glyph: "回",
+  spot({ ...DUBAI_MAP_PLACES.mosque, id: "ch5_dubai_mosque", reflect: "dubai_mosque", area: "見学の回廊", theme: "rest", glyph: "回",
     preview: "bg_dubai_map", desc: "案内付きで見学し、中庭の回廊で振り返る（昼だけ・時間は使わない）。" }),
   spot({ id: "ch5_dubai_home", label: "地元へ帰る", area: "ドバイ国際空港", x: 88, y: 42, theme: "rest", glyph: "空", preview: "bg_dubai_airport_day",
     desc: "迎えの車で空港へ。帰りの便は往復の切符に入っている・1行動。" }),

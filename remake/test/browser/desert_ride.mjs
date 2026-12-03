@@ -684,12 +684,19 @@ await suite("desert-ride", async check => {
     const cue = () => page.evaluate(() => {
       const r = window.__desertRide; r.redraw();
       const button = document.querySelector('[data-test="desert-jump"]'), tag = button.querySelector(".dr-land-tag"), ring = button.querySelector(".dr-land-ring");
-      return { state: button.dataset.land, ring: Number(button.style.getPropertyValue("--land")), tag: tag.textContent, shown: getComputedStyle(tag).opacity === "1" && getComputedStyle(ring).opacity === "1", air: r.game.air };
+      return { state: button.dataset.land, air: r.game.air, art: button.dataset.air, label: button.getAttribute("aria-label"),
+        ring: Number(button.style.getPropertyValue("--land")), ringShown: getComputedStyle(ring).opacity === "1",
+        tag: tag.textContent, tagShown: getComputedStyle(tag).opacity === "1" };
     });
-    // 平地のホップは着地の採点が無いので、合図を出さない
+    // 平地のホップは自動着地。大ジャンプの輪は出さず、任意の構えはできる。
     await ride(page, () => { const r = window.__desertRide; r.advance(1, {}); r.press(); r.advance(0.05, {}); });
     let c = await cue();
-    assert(c.air > 0 && c.state === "" && !c.shown, "a hop shows no landing cue");
+    assert(c.air > 0 && c.state === "hop" && c.tagShown && !c.ringShown, "a hop shows its own tag without a timing ring");
+    assert.equal(c.tag, "自動着地");
+    assert.equal(c.art, "");
+    assert.equal(c.label, "着地の構え（任意）");
+    assert(await ride(page, () => { const r = window.__desertRide; r.press(); r.redraw(); return r.game.landingPress !== null && r.fx.pose === "riderBrace"; }),
+      "pressing during a hop can still brace the rider");
     // 大ジャンプ: 輪が外から縮み「重なったら押す」→ 完璧の窓で輪がボタンに重なり「今！」→ 押すと「構えた！」
     await ride(page, async () => {
       const r = window.__desertRide;
@@ -699,7 +706,8 @@ await suite("desert-ride", async check => {
       r.press(); r.advance(0.1, {});
     });
     c = await cue();
-    assert.equal(c.state, "wait"); assert.equal(c.tag, "重なったら押す"); assert(c.shown, "the ring and the tag show in the air");
+    assert.equal(c.state, "wait"); assert.equal(c.tag, "重なったら押す"); assert(c.tagShown && c.ringShown, "the ring and the tag show in the air");
+    assert.equal(c.art, "true"); assert.equal(c.label, "着地");
     assert(c.ring > 0.5 && c.ring <= 1, `the ring starts wide (${c.ring})`);
     await ride(page, () => { const r = window.__desertRide; while (r.game.air > 0.45) r.advance(1 / 60, {}); });
     const soon = await cue();
@@ -712,7 +720,7 @@ await suite("desert-ride", async check => {
     assert.equal(c.state, "set"); assert.equal(c.tag, "構えた！");
     await ride(page, () => { const r = window.__desertRide; while (r.game.air > 0) r.advance(1 / 60, {}); });
     c = await cue();
-    assert(c.state === "" && !c.shown, "the cue leaves on landing");
+    assert(c.state === "" && !c.tagShown && !c.ringShown, "the cue leaves on landing");
     assert(await ride(page, () => window.__desertRide.game.stats.perfect >= 1), "pressing on the cue lands perfectly");
     // 放電: 溜まるほど BOOST ボタンとゲージの稲妻が増え、満タンで最大。ブースト中は止まる
     const zaps = level => page.evaluate(async level => {

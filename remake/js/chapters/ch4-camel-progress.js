@@ -73,7 +73,7 @@ export const CAMEL_SHOP_BG = "bg_fookah_dubai"; // Dr.fookah ドバイ店
 // 通いの朝のやり取り（camel_arrival_*・data/dialogue/venue_arrivals.json）もレース場の朝。
 export const camelSceneBg = id => id === CAMEL_SCENES.meet || id === CAMEL_SCENES.invite ? CAMEL_SHOP_BG
   : Object.values(CAMEL_SCENES).includes(id) || CH4_CAMEL_SCENE_FILES.ch4_camel_race.includes(id) || String(id).startsWith("camel_arrival_") ? CAMEL_TRACK_BG : null;
-export const CAMEL_PLACE = Object.freeze({ id: "camel", x: 66, y: 84 });
+export const CAMEL_PLACE = Object.freeze({ id: "camel", x: 94, y: 84 });
 export const CAMEL_STAGES = Object.freeze({ unknown: 0, met: 1, invited: 2, unlocked: 3 });
 
 const record = value => value && typeof value === "object" && !Array.isArray(value) ? value : null;

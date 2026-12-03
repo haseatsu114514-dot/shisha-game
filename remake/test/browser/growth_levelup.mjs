@@ -479,6 +479,8 @@ await suite("growth-levelup", async (runCheck) => {
   await check("zero-steam-and-deep-pull-lesson",async(page)=>{
     await setupDaily(page);
     await page.evaluate(async()=>{
+      // 晴れの日の上昇量を測る。雨の熱の入り方を抽選で混ぜない。
+      (await import("./js/core/state.js")).state.weatherSeed=3;
       const growth=await import("./js/core/growth.js");growth.setGrowthPreview(true);
       Object.assign(growth.ensureGrowth(),{nodes:["M-W4","M-S4","M-W5"],learned:["M-W4","M-S4","M-W5"]});
       window.lessonSession=await import("./js/craft/session.js");lessonSession.craftTest.auto=null;

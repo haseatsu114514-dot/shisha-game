@@ -58,6 +58,15 @@ await suite("portrait-games", async check => {
       for (const hidden of [".dr-hud-left > small", ".dr-clock > small", ".dr-speedo-read > small", '[data-test="desert-course"]']) {
         assert.equal(await page.locator(hidden).first().isVisible(), false, `${hidden} is not shown in portrait`);
       }
+      const dial = await page.locator(".dr-speedo-dial").boundingBox(), ring = await page.locator(".dr-gauge").boundingBox();
+      assert(ring.x > view.width / 2 && ring.y < view.height / 4 && ring.width > dial.width, "boost surrounds the upper-right dial");
+      for (const axis of ["x", "y"]) {
+        const size = axis === "x" ? "width" : "height";
+        assert(Math.abs(ring[axis] + ring[size] / 2 - dial[axis] - dial[size] / 2) < 1, "boost and speed share a center");
+      }
+      assert(view.height - jump.y - jump.height >= 18, "leave thumb room below the controls");
+      // 効果音の準備後に走行が始まってから入力する。
+      await page.waitForFunction(() => window.__desertRide.game.z > 0);
       // 指で左を押し続けると左へ、ジャンプで宙へ
       const x0 = await page.evaluate(() => window.__desertRide.game.x);
       const x1 = await hold(page, '[data-test="desert-left"]', 500, () => window.__desertRide.game.x);
