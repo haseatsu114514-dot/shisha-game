@@ -33,12 +33,14 @@ void main(){
   vec3 albedo; float wet = 0.0, ao = 1.0, gloss = 1.0;
   if (kind < 1.5) {
     // 土: u = 回る向きの位置（土と一緒に回る。0〜1 で一周）、Y = 断面の上の位置。挽き目は高さに沿った細かい凹凸で、少しだけ螺旋にゆらぐ
-    float u = vAux.x, Y = vAux.y, th = u * 6.2831853;
+    float u = vAux.x - uAngle / 6.2831853, Y = vAux.y, th = u * 6.2831853;
     vec3 up = vec3(0.0, 1.0, 0.0) - n * n.y;
     up = length(up) > 1e-3 ? normalize(up) : vec3(0.0);
-    float ph = Y * uRingFreq * 6.2831853 + 0.5 * sin(th + Y * 3.0) + 2.2 * nz(vec2(u, Y * 0.45)).r;
-    float amp = uRingAmp * (0.6 + 0.8 * nz(vec2(u * 2.0, Y * 0.9) + 0.37).g);
-    n = normalize(n - up * sin(ph) * amp);
+    if (uRingAmp > 0.001) {
+      float ph = Y * uRingFreq * 6.2831853 + 0.5 * sin(th + Y * 3.0) + 2.2 * nz(vec2(u, Y * 0.45)).r;
+      float amp = uRingAmp * (0.6 + 0.8 * nz(vec2(u * 2.0, Y * 0.9) + 0.37).g);
+      n = normalize(n - up * sin(ph) * amp);
+    }
     // 芯が出ていない土の、ざらついたでこぼこ（芯が出るほど消える）。回っているので、横に流れた筋に見える
     if (uRough > 0.001) {
       vec3 side = cross(up, n);
@@ -154,7 +156,15 @@ export const CAMERA = Object.freeze({
 });
 
 // 土の網の大きさ（断面の行 × 周りの列）。行の数は穴の有る無しで変えない（無いときは内側の行を上の真ん中に畳む）
-const OUT_N = 46, RIM_N = 10, IN_N = 26, FLOOR_N = 6, ROWS = OUT_N + RIM_N + IN_N + FLOOR_N, SEG = 96;
+const OUT_N = 46, RIM_N = 10, IN_N = 26, FLOOR_N = 6, ROWS = OUT_N + RIM_N + IN_N + FLOOR_N, SEG = 64;
+const STRIDE = SEG + 1;
+const circle = Array.from({ length: STRIDE }, (_, j) => {
+  const t = j / SEG * Math.PI * 2;
+  return { c: Math.cos(t), s: Math.sin(t),
+    c2: Math.cos(2 * t), s2: Math.sin(2 * t),
+    c3: Math.cos(3 * t), s3: Math.sin(3 * t),
+    c5: Math.cos(5 * t), s5: Math.sin(5 * t) };
+});
 
 /** 断面（外の壁 → 口の縁 → 内の壁 → 底の真ん中）。r = 半径、y = 高さ、kind 0 外 / 1 内 */
 export function profile(p) {
@@ -175,9 +185,10 @@ export function profile(p) {
   for (let i = 1; i <= IN_N; i++) {
     if (!hole) { rows.push({ r: 0, y: h, kind: 1 }); continue; }
     const t = 1 - i / IN_N, y = yF + (h - yF) * t; // t: 上 1 → 底 0
-    let ri = radiusAt(p, y) - T * (1 + 0.35 * (1 - t));
+    const outer = radiusAt(p, y);
+    let ri = outer - T * (1 + 0.35 * (1 - t));
     if ((p.dome || 0) > 0.01) ri = Math.min(ri, rin * (0.62 + 0.38 * Math.sqrt(t)));
-    ri = Math.max(0.03, Math.min(ri, radiusAt(p, y) - 0.05));
+    ri = Math.max(0.03, Math.min(ri, outer - 0.05));
     const corner = 1 - Math.pow(1 - Math.min(1, t * 6), 2); // 底の角を丸める
     riF = ri;
     rows.push({ r: ri * (0.75 + 0.25 * corner), y, kind: 1 });
@@ -308,9 +319,10 @@ export function createGL(canvas, { texture, full = false } = {}) {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, data.idx, gl.STATIC_DRAW);
     return { vb, ib, count: data.idx.length };
   };
-  const wheel = mesh(lathe(wheelRows(), 96)), pan = mesh(lathe(panRows(), 96));
-  // 土（毎コマ作り直す）
-  const clayVerts = new Float32Array(ROWS * (SEG + 1) * 9);
+  const wheel = mesh(lathe(wheelRows(), SEG)), pan = mesh(lathe(panRows(), SEG));
+  // 土の形や傾きが動いた時だけ、同じ配列の中身を更新する
+  const clayVerts = new Float32Array(ROWS * STRIDE * 9);
+  const points = new Float32Array(ROWS * STRIDE * 3);
   const clayIdx = (() => {
     const idx = new Uint16Array((ROWS - 1) * SEG * 6);
     let k = 0;
@@ -355,57 +367,70 @@ export function createGL(canvas, { texture, full = false } = {}) {
 
   const cam = { ...CAMERA.intro };
   let vp = null, eye = [0, 0, 0], W = 1, H = 1;
-  const state = { wet: 0.75, rows: null, ox: 0, oz: 0, lift: 0 };
+  const state = { ox: 0, oz: 0, lift: 0 };
+  let lastClay = null;
 
   /** 土の網を作る（芯のぶれ・でこぼこ・崩れの傾き・持ち上げを含む） */
   function buildClay(p, s, fx) {
-    const rows = profile(p);
-    state.rows = rows;
     const wob = (s.step === 'center' && !s.done ? s.wobble : 0) + (fx.collapse > 0 ? Math.sin(Math.min(1, fx.collapse) * Math.PI) * 0.5 : 0);
-    const ox = wob * 0.17 * Math.cos(s.angle * 1.0), oz = wob * 0.17 * Math.sin(s.angle * 1.0);
     const lean = fx.collapse > 0 ? Math.sin(Math.min(1, fx.collapse) * Math.PI) * 0.35 : 0;
     const lift = (fx.lift || 0) * 0.12;
+    const angle = wob > 0 ? s.angle : 0;
+    if (lastClay && lastClay.wob === wob && lastClay.lean === lean && lastClay.lift === lift &&
+      lastClay.angle === angle && Object.keys(p).every(key => p[key] === lastClay.shape[key])) return false;
+    lastClay = { wob, lean, lift, angle, shape: { ...p } };
+    const rows = profile(p);
+    const ox = wob * 0.17 * Math.cos(angle), oz = wob * 0.17 * Math.sin(angle);
     state.ox = ox; state.oz = oz; state.lift = lift;
     state.floorR = rows[OUT_N + RIM_N + IN_N - 1].r; // 器の底（内側）の半径
-    const h = Math.max(0.2, p.h), P = new Float32Array(ROWS * (SEG + 1) * 3);
+    const h = Math.max(0.2, p.h), P = points;
     for (let i = 0; i < ROWS; i++) {
       const row = rows[i], f = row.y / h;
+      const dx = ox * Math.min(1, f + 0.3) + lean * f * f, dz = oz * Math.min(1, f + 0.3);
+      const y = row.y + lift, uneven = wob > 0.001 && row.kind === 0;
+      const a2 = 1.1 + row.y * 1.7 - 2 * angle, a3 = -0.7 + row.y * 3.1 - 3 * angle, a5 = row.y * 5.3 - 5 * angle;
+      const c2 = Math.cos(a2) * 0.6, s2 = Math.sin(a2) * 0.6;
+      const c3 = Math.cos(a3) * 0.4, s3 = Math.sin(a3) * 0.4;
+      const c5 = Math.cos(a5) * 0.25, s5 = Math.sin(a5) * 0.25;
       for (let j = 0; j <= SEG; j++) {
-        const t = j / SEG * Math.PI * 2, m = t - s.angle; // m: 土の上の位置（土と一緒に回る）
+        const turn = circle[j];
         let r = row.r;
-        if (wob > 0.001 && row.kind === 0) {
-          const lump = 0.6 * Math.sin(2 * m + 1.1 + row.y * 1.7) + 0.4 * Math.sin(3 * m - 0.7 + row.y * 3.1) + 0.25 * Math.sin(5 * m + row.y * 5.3);
+        if (uneven) {
+          // sin(t + a) のうち、円周の位置 t による値は表を使う
+          const lump = turn.s2 * c2 + turn.c2 * s2 + turn.s3 * c3 + turn.c3 * s3 + turn.s5 * c5 + turn.c5 * s5;
           r *= 1 + wob * 0.085 * lump;
         }
-        const k = (i * (SEG + 1) + j) * 3;
-        P[k] = r * Math.cos(t) + ox * Math.min(1, f + 0.3) + lean * f * f;
-        P[k + 1] = row.y + lift;
-        P[k + 2] = r * Math.sin(t) + oz * Math.min(1, f + 0.3);
+        const k = (i * STRIDE + j) * 3;
+        P[k] = r * turn.c + dx;
+        P[k + 1] = y;
+        P[k + 2] = r * turn.s + dz;
       }
     }
     // 法線: 網の隣どうしの差から（でこぼこも陰になる）。潰れた所（点に畳んだ行）は断面から
     for (let i = 0; i < ROWS; i++) {
       const i0 = Math.max(0, i - 1), i1 = Math.min(ROWS - 1, i + 1);
       const a = rows[i0], b = rows[i1];
+      const upper = i1 * STRIDE, lower = i0 * STRIDE, current = i * STRIDE;
       let pr = b.y - a.y, py = -(b.r - a.r);
       const pl = Math.hypot(pr, py) || 1; pr /= pl; py /= pl;
       for (let j = 0; j <= SEG; j++) {
         const jm = j === 0 ? SEG - 1 : j - 1, jp = j === SEG ? 1 : j + 1;
-        const at = (ii, jj) => (ii * (SEG + 1) + jj) * 3;
-        const ax = P[at(i1, j)] - P[at(i0, j)], ay = P[at(i1, j) + 1] - P[at(i0, j) + 1], az = P[at(i1, j) + 2] - P[at(i0, j) + 2];
-        const bx = P[at(i, jp)] - P[at(i, jm)], by = P[at(i, jp) + 1] - P[at(i, jm) + 1], bz = P[at(i, jp) + 2] - P[at(i, jm) + 2];
-        let nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
-        const l = Math.hypot(nx, ny, nz);
-        const t = j / SEG * Math.PI * 2;
-        if (l < 1e-6) { nx = pr * Math.cos(t); ny = py; nz = pr * Math.sin(t); } else { nx /= l; ny /= l; nz /= l; }
-        const k = (i * (SEG + 1) + j) * 9, q = (i * (SEG + 1) + j) * 3;
+        const hi = (upper + j) * 3, lo = (lower + j) * 3;
+        const next = (current + jp) * 3, prev = (current + jm) * 3;
+        const ax = P[hi] - P[lo], ay = P[hi + 1] - P[lo + 1], az = P[hi + 2] - P[lo + 2];
+        const bx = P[next] - P[prev], bz = P[next + 2] - P[prev + 2];
+        let nx = ay * bz, ny = az * bx - ax * bz, nz = -ay * bx;
+        const l = Math.sqrt(nx * nx + ny * ny + nz * nz);
+        if (l < 1e-6) { nx = pr * circle[j].c; ny = py; nz = pr * circle[j].s; } else { nx /= l; ny /= l; nz /= l; }
+        const k = (current + j) * 9, q = (current + j) * 3;
         clayVerts[k] = P[q]; clayVerts[k + 1] = P[q + 1]; clayVerts[k + 2] = P[q + 2];
         clayVerts[k + 3] = nx; clayVerts[k + 4] = ny; clayVerts[k + 5] = nz;
-        clayVerts[k + 6] = j / SEG - s.angle / (Math.PI * 2); // 割った余りにしない（つなぎ目の三角形が一周ぶん飛ぶため）
+        clayVerts[k + 6] = j / SEG; // 一周の境目で 1 を残し、シェーダー側で回転角を引く
         clayVerts[k + 7] = rows[i].y;
         clayVerts[k + 8] = rows[i].kind;
       }
     }
+    return true;
   }
 
   function bind(m) {
@@ -461,7 +486,7 @@ export function createGL(canvas, { texture, full = false } = {}) {
       gl.enable(gl.DEPTH_TEST);
       gl.disable(gl.CULL_FACE);
       gl.useProgram(prog);
-      buildClay(p, s, fx);
+      const clayChanged = buildClay(p, s, fx);
       const h = Math.max(0.2, p.h), L = [-0.55, 0.92, 0.5];
       gl.uniformMatrix4fv(U.uVP, false, new Float32Array(vp));
       gl.uniform3fv(U.uEye, eye);
@@ -482,10 +507,12 @@ export function createGL(canvas, { texture, full = false } = {}) {
       gl.uniform1i(U.uTex, 0); gl.uniform1f(U.uHasTex, hasTex ? 1 : 0);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, noise);
       gl.uniform1i(U.uNoise, 1);
-      bind(pan); gl.drawElements(gl.TRIANGLES, pan.count, gl.UNSIGNED_SHORT, 0);
+      // 手前の土から描き、隠れる盤と受け皿の色計算を深度テストで省く
+      bind(clay);
+      if (clayChanged) gl.bufferSubData(gl.ARRAY_BUFFER, 0, clayVerts);
+      gl.drawElements(gl.TRIANGLES, clay.count, gl.UNSIGNED_SHORT, 0);
       bind(wheel); gl.drawElements(gl.TRIANGLES, wheel.count, gl.UNSIGNED_SHORT, 0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, clay.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, clayVerts);
-      bind(clay); gl.drawElements(gl.TRIANGLES, clay.count, gl.UNSIGNED_SHORT, 0);
+      bind(pan); gl.drawElements(gl.TRIANGLES, pan.count, gl.UNSIGNED_SHORT, 0);
     },
   };
   return api;

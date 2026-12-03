@@ -16,12 +16,13 @@ import { STEPS, STEP_LABELS, SPEED_BANDS, SHAPES, createThrow, step, throwResult
 import { tierLockNote } from '../../js/core/play-tiers.js';
 import { draw, targetParams, easeParams, spawnSlip, ART } from './render.mjs';
 import { createGL } from './gl.mjs';
-import { drawOverlay, surface } from './pov.mjs';
+import { drawOverlay, surface, POV_ART } from './pov.mjs';
 import { createSfx } from './sfx.mjs';
 
 const params = new URLSearchParams(location.search);
 const embedded = params.get('embed') === '1' && window.parent !== window;
 const pilot = params.get('pilot') === 'auto';
+const fullQuality = params.get('hq') === '1';
 const pilotShape = Object.hasOwn(SHAPES, params.get('shape') || '') ? params.get('shape') : 'wan';
 const rate = pilot ? Math.min(6, Math.max(1, Number(params.get('rate')) || 1)) : 1;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -32,7 +33,7 @@ const tell = message => { try { if (embedded) window.parent.postMessage(message,
 const $ = id => document.getElementById(id);
 const board = $('board'), canvas = $('wheel'), ctx = canvas.getContext('2d');
 // 立体の土と盤（WebGL）。使えない時（?gl=0 も）は 2D の描き方だけで描く
-let gl3d = params.get('gl') === '0' ? null : createGL($('clay3d'), { texture: ART.clay, full: params.get('hq') === '1' });
+let gl3d = params.get('gl') === '0' ? null : createGL($('clay3d'), { texture: ART.clay, full: fullQuality });
 const night = params.get('time') === 'night';
 const IMG = '../../img/';
 const art = name => `${IMG}ui/making/${name.replace(/\.png$/, '.webp')}`;
@@ -123,7 +124,8 @@ const centerCue = () => { const c = s.cfg.center; return { press: (c.band[0] + c
 
 let s = createThrow(), phase = 'intro', viewParams = null, lastResult = null, kept = false, memory = {};
 let weakestPull = null;
-const fx = { collapse: 0, lift: 0, parts: [] };
+const startEffects = () => ({ collapse: 0, lift: 0, parts: [] });
+let fx = startEffects();
 const input = { pedal: 0, press: false, handX: 0, handY: 0 };
 const view = { ctx, w: 720, h: 600 };
 let offTime = 0, lastSaid = { key: '', at: -9 }, clock = 0, keyHold = false;
@@ -135,16 +137,17 @@ function fit() {
   k = Math.min(innerWidth / 720, innerHeight / H);
   board.style.setProperty('--h', `${H}px`);
   board.style.setProperty('--k', String(k));
-  const scene = $('scene'), w = scene.clientWidth, h = scene.clientHeight, pr = Math.min(2, Math.max(1, (devicePixelRatio || 1) * k));
-  canvas.width = Math.round(w * pr);
-  canvas.height = Math.round(h * pr);
+  const scene = $('scene'), w = scene.clientWidth, h = scene.clientHeight;
+  const pixelRatio = gl3d?.software && !fullQuality ? 1 : devicePixelRatio || 1;
+  const pr = fullQuality ? Math.min(2, Math.max(1, pixelRatio * k)) : Math.min(1.5, pixelRatio * k);
+  canvas.width = Math.max(1, Math.round(w * pr));
+  canvas.height = Math.max(1, Math.round(h * pr));
   ctx.setTransform(pr, 0, 0, pr, 0, 0);
   view.w = w;
   view.h = h;
   view.pr = pr;
+  scheduleFrame();
 }
-addEventListener('resize', fit);
-fit();
 
 // ── メグルの一言・案内・ポップ ──
 function say(key, { force = false } = {}) {
@@ -152,11 +155,8 @@ function say(key, { force = false } = {}) {
   if (!text || (!force && lastSaid.key === key && clock - lastSaid.at < 4)) return;
   lastSaid = { key, at: clock };
   const el = $('say');
-  el.replaceChildren(...text.split('／').flatMap((part, i) => i ? [document.createElement('br'), part] : [part]));
+  el.textContent = text.replaceAll('／', '\n');
   el.dataset.line = key;
-  el.classList.remove('pulse');
-  void el.offsetWidth;
-  el.classList.add('pulse');
 }
 function pop(text, bad = false, pullFeedback = false) {
   if (!text) return;
@@ -272,6 +272,7 @@ function idleHints() {
 // ── 画面の更新（値が変わった所だけ） ──
 const lastUI = {};
 const setOnce = (key, value, apply) => { if (lastUI[key] !== value) { lastUI[key] = value; apply(value); } };
+const setStyle = (el, name, value) => setOnce(name, value, v => el.style.setProperty(name, v));
 function updateUI() {
   setOnce('step', s.done ? 'done' : s.step, v => {
     board.dataset.step = v;
@@ -285,8 +286,8 @@ function updateUI() {
   const [lo, hi] = SPEED_BANDS[s.step];
   const pedal = $('pedal');
   setOnce('band', `${lo},${hi}`, () => { pedal.style.setProperty('--lo', String(lo)); pedal.style.setProperty('--hi', String(hi)); });
-  pedal.style.setProperty('--speed', s.speed.toFixed(3));
-  pedal.style.setProperty('--pedal', input.pedal.toFixed(3));
+  setStyle(pedal, '--speed', s.speed.toFixed(3));
+  setStyle(pedal, '--pedal', input.pedal.toFixed(3));
   setOnce('pedalNow', Math.round(input.pedal * 100), v => pedal.setAttribute('aria-valuenow', String(v)));
   setOnce('pedalState', phase === 'play' && offTime > 0.8 ? s.speedState : 'ok', v => { pedal.dataset.state = v; });
   const pad = $('pad');
@@ -304,18 +305,20 @@ function updateUI() {
   if (s.done) word = '';
   setOnce('word', word, v => { $('pad-word').textContent = v; });
   if (s.step === 'center') {
-    $('gauge').style.setProperty('--p', s.pressure.toFixed(3));
+    setStyle($('gauge'), '--p', s.pressure.toFixed(3));
     setOnce('over', s.pressure > 0.86, v => $('gauge').classList.toggle('over', v));
   }
   if (s.step === 'pull') {
     const guide = $('pull-guide');
-    guide.style.setProperty('--target-y', `${(100 - s.guide * 100).toFixed(1)}%`);
-    guide.style.setProperty('--hand-y', `${(100 - s.handY * 100).toFixed(1)}%`);
+    setStyle(guide, '--target-y', `${(100 - s.guide * 100).toFixed(1)}%`);
+    setStyle(guide, '--hand-y', `${(100 - s.handY * 100).toFixed(1)}%`);
     setOnce('pulling', !!s.pull, v => guide.classList.toggle('pulling', v));
   }
   if (s.step === 'shape') {
-    pad.style.setProperty('--x', s.shapeX.toFixed(3));
-    $('shape-cursor').style.setProperty('--x', s.shapeX.toFixed(3));
+    setOnce('shapeX', s.shapeX.toFixed(3), v => {
+      pad.style.setProperty('--x', v);
+      $('shape-cursor').style.setProperty('--x', v);
+    });
     setOnce('near', nearestShape(s.shapeX), v => { for (const li of $('shape-marks').children) li.classList.toggle('near', li.dataset.shape === v); });
   }
 }
@@ -345,6 +348,7 @@ function showResult() {
   say(r.grade, { force: true });
   setTimeout(() => { if (phase === 'result') say('finish', { force: true }); }, 2600);
   $('keep').focus({ preventScroll: true });
+  scheduleFrame();
 }
 
 /** 結果の札の段の一言。クリアなら、この回にクリアした段に入れる（開いた段は「もう一度」で選べる） */
@@ -372,9 +376,7 @@ function begin() {
   viewParams = null;
   lastResult = null;
   kept = false;
-  fx.collapse = 0;
-  fx.lift = 0;
-  fx.parts.length = 0;
+  fx = startEffects();
   offTime = 0;
   input.press = false;
   phase = 'play';
@@ -382,6 +384,7 @@ function begin() {
   $('intro').hidden = true;
   $('result').hidden = true;
   say('center', { force: true });
+  scheduleFrame();
 }
 
 // ── 入力: パッド（押す・なぞる・左右）とペダル（回転）。マルチタッチで同時に触れる ──
@@ -444,10 +447,15 @@ $('start').addEventListener('click', () => { sfx.start(); begin(); });
 $('again').addEventListener('click', () => {
   phase = 'intro';
   board.dataset.phase = phase;
+  s = createThrow(tier);
+  viewParams = null;
+  fx = startEffects();
   lastResult = null;
   $('result').hidden = true;
   $('intro').hidden = false;
   renderTiers();
+  say('ready', { force: true });
+  scheduleFrame();
   $('start').focus({ preventScroll: true });
 });
 $('keep').addEventListener('click', () => {
@@ -461,10 +469,14 @@ $('exit').addEventListener('click', () => { if (!embedded) return; sfx.stop(); t
 function setHelp(open) {
   $('howto').hidden = !open;
   $('help').setAttribute('aria-expanded', String(open));
+  scheduleFrame();
 }
 $('help').addEventListener('click', () => setHelp($('howto').hidden));
 $('howto-close').addEventListener('click', () => setHelp(false));
-addEventListener('pagehide', () => { sfx.stop(); gl3d?.dispose(); });
+addEventListener('pagehide', event => {
+  sfx.stop();
+  if (!event.persisted) gl3d?.dispose();
+});
 
 /**
  * 描くのが遅い端末: 毎秒24コマに届かない状態が続いたら、立体の画素を段階的に減らす（0.75 倍ずつ、半分まで）。
@@ -473,8 +485,9 @@ addEventListener('pagehide', () => { sfx.stop(); gl3d?.dispose(); });
  */
 const pace = { avg: 1 / 60, slow: 0 };
 function keepPace(frameTime) {
-  if (!gl3d || params.get('hq') === '1') return;
+  if (!gl3d) return;
   if (gl3d.lost()) return fallBack2D();
+  if (fullQuality) return;
   if (frameTime > 0.5) return; // 別のタブから戻った時などの長い1コマは数えない
   pace.avg += (frameTime - pace.avg) * 0.1;
   pace.slow = pace.avg > 1 / 24 ? pace.slow + frameTime : 0;
@@ -487,17 +500,26 @@ function fallBack2D() {
   gl3d.dispose();
   gl3d = null;
   $('clay3d').hidden = true;
+  fit();
 }
 
-// ── 毎コマ ──
-let last = performance.now();
+// ── プレー中に描画し、札や遊び方を出している間は最後の絵を残す ──
+let last = 0;
+let frameId = 0;
+function scheduleFrame() {
+  if (!frameId && !document.hidden) frameId = requestAnimationFrame(frame);
+}
+
 function frame(now) {
-  const elapsed = Math.max(0, (now - last) / 1000), real = Math.min(0.05, elapsed);
-  last = now;
-  keepPace(elapsed);
+  frameId = 0;
+  const playing = phase === 'play' && $('howto').hidden;
+  const elapsed = last ? (now - last) / 1000 : 1 / 60;
+  const real = playing ? Math.min(0.05, elapsed) : 0;
+  last = playing ? now : 0;
+  if (playing || gl3d?.lost()) keepPace(elapsed);
   const dt = real * rate;
   clock += dt;
-  if (phase === 'play' && $('howto').hidden) {
+  if (playing) {
     if (pilot) { memory.dt = dt; Object.assign(input, pilotInput(s, pilotShape, memory)); }
     else if (keyHold && s.step === 'pull' && s.pull) input.handY = Math.min(1, input.handY + dt / s.cfg.pull.duration);
     const events = step(s, dt, input);
@@ -509,18 +531,30 @@ function frame(now) {
   if (s.done) fx.lift = Math.min(1, fx.lift + dt * 1.5);
   viewParams = easeParams(viewParams, targetParams(s, fx), dt);
   if (gl3d) {
-    gl3d.render(view, s, viewParams, fx, { dt: real, phase, night, ...surface(s, fx, dt) });
+    gl3d.render(view, s, viewParams, fx, { dt: real, phase, night, snap: phase === 'intro', ...surface(s, fx, dt) });
     drawOverlay(view, s, viewParams, fx, gl3d, { dt, reduced, night });
   } else {
     spawnSlip(fx, view, s, viewParams, dt, reduced);
     draw(view, s, viewParams, fx);
   }
   updateUI();
-  const touch = phase === 'play' && input.press && !s.needRelease ? (s.step === 'center' ? s.pressure : 0.6) : 0;
-  sfx.update(phase === 'play' ? s.speed : 0, touch);
-  requestAnimationFrame(frame);
+  const touch = playing && input.press && !s.needRelease ? (s.step === 'center' ? s.pressure : 0.6) : 0;
+  sfx.update(playing ? s.speed : 0, touch);
+  if (playing) scheduleFrame();
 }
-requestAnimationFrame(frame);
+addEventListener('resize', fit);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    cancelAnimationFrame(frameId);
+    frameId = last = 0;
+    sfx.update(0, 0);
+  } else scheduleFrame();
+});
+$('clay3d').addEventListener('webglcontextlost', scheduleFrame);
+for (const image of [...Object.values(ART), ...Object.values(POV_ART)]) {
+  if (!image.complete) image.addEventListener('load', scheduleFrame, { once: true });
+}
+fit();
 if (pilot) begin();
 else say('ready');
 

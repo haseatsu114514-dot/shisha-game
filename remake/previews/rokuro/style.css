@@ -46,12 +46,10 @@ button:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--gold);outl
 @keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 
 /* ── メグルの一言 ── */
-.talk{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:14px;padding:8px 18px 6px}
-.face{width:104px;height:104px;border-radius:18px;border:3px solid #a8764f;background:#3a2a20;object-fit:cover}
-.say{position:relative;margin:0;min-height:88px;display:flex;align-items:center;padding:10px 22px;border-radius:20px;background:#f6ede4;color:#2a1a10;font-size:27px;font-weight:700;line-height:1.38;box-shadow:0 4px 0 #0a0705}
+.talk{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:16px}
+.face{display:block;width:100%;height:100%;object-fit:cover}
+.say{position:relative;margin:0;height:96px;display:grid;align-content:center;padding:6px 22px;border-radius:18px;white-space:pre-line;font-size:27px;font-weight:700;line-height:1.28}
 .say::before{content:"";position:absolute;left:-14px;top:50%;margin-top:-12px;border:12px solid transparent;border-right:16px solid #f6ede4;border-left:0}
-.say.pulse{animation:say .35s ease-out}
-@keyframes say{0%{transform:scale(.96)}100%{transform:scale(1)}}
 
 /* ── 下: ペダルとパッド ── */
 .controls{display:grid;grid-template-columns:148px 1fr;gap:14px;padding:6px 16px 22px}
@@ -188,9 +186,9 @@ button:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--gold);outl
 @keyframes pull-feedback{0%,87%{opacity:1}100%{opacity:0}}
 
 /* メグルの顔と名札・吹き出し */
-.face-wrap{position:relative;width:104px;height:104px}
-.face{border:4px solid var(--leaf);border-radius:22px;background:var(--lac);box-shadow:0 0 0 3px var(--lac),0 4px 0 #070a16}
-.name{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);padding:1px 12px;border-radius:999px;background:linear-gradient(#e07a46,#b24a22);border:2px solid var(--leaf2);color:#fff6e6;font-size:17px;font-weight:900;letter-spacing:.06em;white-space:nowrap;box-shadow:0 2px 0 #3a1608}
+.face-wrap{display:grid;grid-template-rows:minmax(0,1fr) auto;width:96px;height:96px;border:3px solid var(--leaf);border-radius:18px;overflow:hidden;background:var(--lac);box-shadow:0 3px 0 #070a16}
+.face{min-height:0;object-fit:contain}
+.name{padding:2px 0;background:var(--lac3);border-top:1px solid var(--leaf);color:var(--washi);font-size:18px;font-weight:900;line-height:1.15;letter-spacing:.06em;text-align:center;white-space:nowrap}
 .say{background:linear-gradient(#fbf4e6,var(--washi));color:#1d2033;border:3px solid var(--lac);box-shadow:0 0 0 2px var(--leaf),0 5px 0 #070a16}
 .say::before{left:-19px;border-right-color:var(--lac)}
 .say::after{content:"";position:absolute;left:-13px;top:50%;margin-top:-9px;border:9px solid transparent;border-right:13px solid #f8f0e1;border-left:0}
@@ -204,13 +202,14 @@ button:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--gold);outl
 .pedal-cap{color:var(--leaf2)}
 .pedal[data-state=slow],.pedal[data-state=fast]{border-color:var(--warn);box-shadow:0 5px 0 #070a16,0 0 18px rgba(255,154,122,.6)}
 .pad{background:url("../../img/ui/rokuro/pad.webp") center/cover;border:4px solid var(--leaf);box-shadow:inset 0 0 0 3px rgba(29,43,82,.9),inset 0 -10px 24px rgba(0,0,0,.35),0 5px 0 #070a16}
-.pad.down{background:url("../../img/ui/rokuro/pad.webp") center/cover;border-color:var(--leaf2);filter:brightness(1.1);box-shadow:inset 0 0 0 3px rgba(29,43,82,.9),0 0 26px rgba(243,220,154,.75),0 5px 0 #070a16}
+.pad.down{background:url("../../img/ui/rokuro/pad.webp") center/cover;border-color:var(--leaf2);box-shadow:inset 0 0 0 3px rgba(29,43,82,.9),0 0 20px rgba(243,220,154,.65),0 5px 0 #070a16}
 #board .pad-art,#board[data-step] .pad-art{width:168px;height:168px;border-radius:50%;background:url("../../img/ui/rokuro/step_icons.webp") no-repeat 0 0/500% 100%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
 #board[data-step=open] .pad-art{background-position:25% 0}
 #board[data-step=pull] .pad-art{background-position:50% 0}
 #board[data-step=cut] .pad-art{background-position:100% 0}
 #board[data-step=shape] .pad-art{display:none}
-.pad.down .pad-art{transform:scale(.94)}
+.pad-art{transition:transform .12s ease-out}
+.pad.down .pad-art{transform:scale(.96)}
 .pad-word{padding:4px 26px;border-radius:999px;background:rgba(12,16,34,.72);color:var(--washi);box-shadow:0 0 0 2px rgba(217,180,90,.7)}
 #board[data-step=center] .pad-word{order:-1}
 .pad.center-release .pad-word{color:var(--lac3);background:var(--leaf2)}
@@ -282,6 +281,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--gold);outl
 @media (prefers-reduced-motion: reduce){
   .lamps li.now i,.res-art .burst,.res-art img,.res-grade,.res-grade[data-grade]{animation:none}
   .res-art .hot{animation:none;opacity:.5}
+  .pad-art{transition:none}
 }
 /* 9分割の切り位置（部品の原寸 → 画面上の太さ）。枠は panel.webp 512px の角の雲まで、ボタンは端の雲まで */
 .card{--frame-slice:58;--frame-w:46px}
@@ -353,7 +353,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--gold);outl
 #board{grid-template-rows:96px 1fr 112px 324px}
 .coach{grid-row:2;grid-column:1;align-self:start;position:relative;z-index:4;height:58px;margin:16px 46px 0}
 .scene{grid-row:2;grid-column:1;margin:4px 6px}
-.talk{grid-row:3;padding:4px 18px 2px}
+.talk{grid-row:3;padding:6px 18px}
 .controls{grid-row:4;padding:12px 16px 18px}
 #board .pad-art,#board[data-step] .pad-art{width:140px;height:140px}
 .toast{bottom:360px}

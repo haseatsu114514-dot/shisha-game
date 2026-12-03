@@ -94,7 +94,10 @@ export function targetParams(s, fx = {}) {
 export function easeParams(cur, target, dt) {
   if (!cur) return { ...target };
   const k = 1 - Math.exp(-dt * 9);
-  for (const key of Object.keys(target)) cur[key] = lerp(cur[key] ?? target[key], target[key], k);
+  for (const key of Object.keys(target)) {
+    const next = lerp(cur[key] ?? target[key], target[key], k);
+    cur[key] = Math.abs(next - target[key]) < 0.0005 ? target[key] : next;
+  }
   return cur;
 }
 
