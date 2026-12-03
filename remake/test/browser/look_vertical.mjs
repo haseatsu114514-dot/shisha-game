@@ -867,7 +867,6 @@ await suite("look_vertical", async (check) => {
     const count = card.locator(".vt-guest-count");
     const pin = page.locator('.vt-pin[data-spot="tonari"]');
     const pinCount = pin.locator(".vt-guest-count");
-    const guestHint = pin.locator(".vt-pin-guests");
     assert.equal(expected.length, 2);
     await waitScene(page, "map");
     await page.locator(t("vt-chip-list")).click();
@@ -883,15 +882,9 @@ await suite("look_vertical", async (check) => {
     assert(bounds[0].width > bounds[1].width && bounds[0].right > bounds[1].left, "the host is larger and overlaps the guest");
     assert.equal(await pinCount.textContent(), "+1");
     assert.deepEqual(await pin.locator(".vt-ava img").evaluateAll(faces => faces.map(face => face.src.split("/").at(-1))), ["face_sumi.webp"]);
-    await guestHint.waitFor({ state: "hidden" });
+    await pin.locator(".vt-pin-hit").hover();
+    assert.doesNotMatch(await pin.innerText(), /来客|つむぎ/);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-one-guest.png` });
-    // 札の上にある移動ボタンが、来客人数の表示を含む範囲のポインター操作を受ける。
-    await pinCount.hover({ force: true });
-    await guestHint.waitFor();
-    assert.equal(await guestHint.textContent(), `来客：${expected[1]}`);
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-guest-hover.png` });
-    await page.mouse.move(0, 0);
-    await guestHint.waitFor({ state: "hidden" });
 
     const more = await page.evaluate(() => window.openGuestMap(true));
     assert.equal(more.length, 3);
@@ -903,17 +896,20 @@ await suite("look_vertical", async (check) => {
     assert.equal(await card.locator(".vt-ava").count(), 2);
     assert.equal(await card.locator(".sr-only").textContent(), `ほか在店：${more.slice(1).join("、")}`);
     assert.equal(await pinCount.textContent(), "+2");
-    await pinCount.hover({ force: true });
-    await guestHint.waitFor();
-    assert.equal(await guestHint.textContent(), `来客：${more.slice(1).join("、")}`);
+    const assertSignLayout = async () => {
+      await pin.locator(".vt-pin-hit").hover();
+      const plate = await pin.locator(".vt-pin-sign.logo").boundingBox();
+      const logo = await pin.locator(".vt-pin-art").boundingBox();
+      const indicator = await pin.locator(".vt-pin-faces").boundingBox();
+      assert(indicator.y + indicator.height < logo.y, "the people indicator sits clear of the logo");
+      assert(logo.x > plate.x && logo.x + logo.width < plate.x + plate.width && logo.y > plate.y
+        && logo.y + logo.height < plate.y + plate.height, "the plate has padding around the logo");
+    };
+    await assertSignLayout();
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-two-guests.png` });
-    const focusedWidth = (await guestHint.boundingBox()).width;
     await page.locator(t("vt-chip-wide")).click();
-    await pin.locator(".vt-pin-hit").hover();
-    await guestHint.waitFor();
-    const overview = await guestHint.boundingBox();
-    assert(Math.abs(overview.width - focusedWidth) < 1, "the guest tooltip stays the same size in the map overview");
-    assert(overview.x >= 0 && overview.x + overview.width <= page.viewportSize().width, "the guest tooltip fits inside the map overview");
+    await assertSignLayout();
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-sign-overview.png` });
   }, { ...SHORT, hasTouch: false, isMobile: false, pageEntry: entry });
 
   await check("first-shop-errand-shows-lemon-plus-without-scrolling", async page => {

@@ -22,11 +22,22 @@ const CROSS_AXIS_WEIGHT = 2.5;
 const liveMap = () => document.querySelector("#screen > .map:not(.done)");
 const livePin = (id, map = liveMap()) => map?.querySelector(`.map-pins > .spot-pin[data-spot="${CSS.escape(id)}"]`);
 
-// 近接している家とtonariの看板を左右に離す。カメラも同じ位置を使う。
-const PIN_X_OFFSETS = { tonari: -4, rest: 5 };
+// 近接する看板に余白を作る。カメラも同じ位置を使う。
+const PIN_OFFSETS = {
+  tonari: [-5.5, 3], rest: [5, 2],
+  ch3_tokyo_enmaku: [-1, -3], ch3_tokyo_volk: [5, -3],
+  ch3_tokyo_room: [0, 4], ch3_tokyo_gym: [-1, 9], ch5_tokyo_gym: [-1, 9],
+  ch4_dubai_alley: [-1, -2], ch4_dubai_creek: [5, 3], ch4_dubai_shop: [-3, 3],
+  ch5_dubai_alley: [-1, -2], ch5_dubai_creek: [5, 3], ch5_dubai_sheikh: [-4, -8],
+};
+const CHAPTER_PIN_OFFSETS = {
+  4: { ch4_dubai_camel: [12, -8] },
+  5: { ch4_dubai_tour_desk: [-4, 9] },
+};
 function pinPosition(pin) {
-  const offset = PIN_X_OFFSETS[pin.dataset.spot] ?? 0;
-  return { x: (parseFloat(pin.style.left) || 0) + offset, y: parseFloat(pin.style.top) || 0 };
+  const id = pin.dataset.spot;
+  const [dx, dy] = CHAPTER_PIN_OFFSETS[state?.chapter]?.[id] || PIN_OFFSETS[id] || [0, 0];
+  return { x: (parseFloat(pin.style.left) || 0) + dx, y: (parseFloat(pin.style.top) || 0) + dy };
 }
 
 /**
@@ -197,13 +208,9 @@ export function createMapScene(frame) {
 
   function markPinUnder(node) {
     if (!viewBox || !node) return;
-    const { x, y, mw, mh, scale, w } = viewBox;
+    const { y, mh, scale, w } = viewBox;
     const py = y + mh * scale * parseFloat(node.style.top) / 100;
     node.classList.toggle("under", node.dataset.spot !== (revealSpot || sel) && py < w * 0.2);
-    if (node.lastElementChild?.classList.contains("vt-pin-guests")) {
-      const px = x + mw * scale * parseFloat(node.style.left) / 100;
-      node.style.setProperty("--guest-tip-origin", px < w * 0.3 ? "0%" : px > w * 0.7 ? "100%" : "50%");
-    }
   }
 
   function face(person, className = "span.vt-ava") {
@@ -223,15 +230,17 @@ export function createMapScene(frame) {
 
   /**
    * 看板の絵: 本編のピンの絵をそのまま写し、地図の縮尺（地図の絵の幅 / 1280）に合わせて縮める。絵の無い行き先は一文字の丸。
-   * 店のロゴの札は、元の地図と同じく全店同じ大きさ（幅 90・高さ 58。ロゴは 82×46 の窓に収めて真ん中に置く。VPN12）。
+   * 店のロゴは共通サイズの札の中央に置き、周囲に余白を取る。
    */
   function signOf(pin, mapK) {
     if (!pin.art) return el("span.vt-pin-dot", [el("i", { text: pin.glyph })]);
-    const w = pin.art.w * mapK, h = pin.art.h * mapK;
-    const plate = pin.art.kind === "logo" ? { width: `${(90 * mapK).toFixed(1)}px`, height: `${(58 * mapK).toFixed(1)}px` } : null;
+    const logo = pin.art.kind === "logo";
+    const artScale = logo ? mapK * 1.22 : mapK;
+    const w = pin.art.w * artScale, h = pin.art.h * artScale;
+    const plate = logo ? { width: `${(116 * mapK).toFixed(1)}px`, height: `${(76 * mapK).toFixed(1)}px` } : null;
     const copy = pin.art.node.cloneNode(true);
     copy.removeAttribute("role");
-    Object.assign(copy.style, { position: "absolute", left: "0", top: "0", transformOrigin: "0 0", transform: `scale(${mapK})` });
+    Object.assign(copy.style, { position: "absolute", left: "0", top: "0", transformOrigin: "0 0", transform: `scale(${artScale})` });
     return el(`span.vt-pin-sign.${pin.art.kind}${pin.art.dark ? ".dark" : ""}`, { "aria-hidden": "true", style: plate || {} }, [
       el("span.vt-pin-art", { style: { width: `${w.toFixed(1)}px`, height: `${h.toFixed(1)}px` } }, [copy]),
     ]);
@@ -256,24 +265,25 @@ export function createMapScene(frame) {
     markedPin = highlight;
     pins.replaceChildren(...list.map((pin) => {
       const owner = pin.people.find(person => person.role === "owner");
-      const guests = pin.people.filter(person => person.role === "guest");
+      const guestCount = pin.people.filter(person => person.role === "guest").length;
+      const logo = pin.art?.kind === "logo";
+      const hit = el("button.vt-pin-hit", { type: "button", "aria-label": pin.speech, dataset: { test: `vt-pin-${pin.id}` },
+        onclick: (event) => { event.stopPropagation(); if (pin.id === sel && !overview) go(); else select(pin.id); } });
       return el(`div.vt-pin${pin.off ? ".off" : ""}${pin.closed ? ".closed" : ""}${pin.guide ? ".guide" : ""}${pin.art ? ".has-art" : ""}`, {
         style: { left: `${pin.x}%`, top: `${pin.y}%` }, dataset: { spot: pin.id }, "aria-current": String(pin.id === highlight),
       }, [
         el("i.vt-pin-ring"),
         el("span.vt-pin-body", [
           signOf(pin, mapK),
-          owner || guests.length ? el("span.vt-avatars.vt-pin-faces", { "aria-hidden": "true" }, [
+          owner || guestCount ? el("span.vt-avatars.vt-pin-faces", { "aria-hidden": "true" }, [
             owner ? face(owner) : null,
-            guests.length ? el("span.vt-guest-count", { text: `+${guests.length}` }) : null,
+            guestCount ? el("span.vt-guest-count", { text: `+${guestCount}` }) : null,
           ]) : null,
           pin.closed ? el("em.vt-pin-badge.off", { text: "休" }) : pin.badge ? el(`em.vt-pin-badge${pin.hidane ? ".hidane" : ""}`, { text: pin.badge }) : null,
           pin.lesson ? el("em.vt-pin-lesson", { text: pin.lesson }) : null,
+          logo ? hit : null,
         ]),
-        el("button.vt-pin-hit", { type: "button", "aria-label": pin.speech, dataset: { test: `vt-pin-${pin.id}` },
-          onclick: (event) => { event.stopPropagation(); if (pin.id === sel && !overview) go(); else select(pin.id); } }),
-        // 名前はボタンの読み上げにも含まれるので、補足の吹き出しは視覚表示だけにする。
-        guests.length ? el("span.vt-pin-guests", { "aria-hidden": "true", text: `来客：${guests.map(person => person.name).join("、")}` }) : null,
+        logo ? null : hit,
       ]);
     }));
     pinViews = new Map([...pins.children].map(node => [node.dataset.spot, node]));
