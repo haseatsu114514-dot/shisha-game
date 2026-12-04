@@ -40,10 +40,14 @@ await suite("rokuro-workshop", async check => {
     await frame.locator("#start").tap();
     await guide.waitFor();
     assert.match(await guide.getAttribute("aria-label"), /瀬戸メグル/);
-    for (let step = 0; step < 6; step++) {
-      assert((await guide.locator(dt("activity-tutorial-hole")).boundingBox())?.width > 10);
-      await guide.locator(dt("activity-tutorial-next")).tap();
+    const hole = guide.locator(dt("activity-tutorial-hole"));
+    for (let step = 0; step < 7; step++) {
+      // 初級はペダルを出さない。どの段も、見えている操作を照らす（動きの途中の幅で通らないよう、置いた結果を見る）
+      assert.equal(await hole.getAttribute("data-empty"), "false", `${step + 1}段目の照らす所が画面に無い`);
+      assert.doesNotMatch(await guide.getAttribute("data-target") ?? "", /pedal/, "初級ではペダルを照らさない");
+      if (step < 6) await guide.locator(dt("activity-tutorial-next")).tap();
     }
+    assert((await hole.boundingBox())?.width > 10);
     assert.equal((await snap()).time, 0, "メグルの説明中はろくろの持ち時間を使わない");
     await guide.locator(dt("activity-tutorial-go")).tap();
     assert.equal((await snap()).phase, "play");
@@ -58,6 +62,26 @@ await suite("rokuro-workshop", async check => {
     await frame.locator("#howto-close").tap();
     await frame.locator("#exit").tap();
     await page.locator(dt("rokuro-frame")).waitFor({ state: "detached" });
+  }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  await check("縦持ちの中級ではメグルがペダルを照らす", async page => {
+    await page.evaluate(async () => {
+      const { runRokuro } = await import("./js/minigames/rokuro.js");
+      const host = document.createElement("div");
+      host.style.cssText = "position:fixed;inset:0;z-index:2147482000";
+      document.body.append(host);
+      void runRokuro({ host, muted: true, tiers: ["easy", "normal"], tier: "normal", cleared: ["easy"] });
+    });
+    const frame = page.frameLocator(dt("rokuro-frame"));
+    const guide = frame.locator(dt("activity-tutorial"));
+    await frame.locator(dt("rokuro-tutorial-replay")).waitFor({ state: "attached" });
+    await frame.locator("#start").tap();
+    await guide.waitFor();
+    await guide.locator(dt("activity-tutorial-next")).tap();
+    assert.equal(await guide.getAttribute("data-target"), ".pedal-track");
+    assert.equal(await guide.locator(dt("activity-tutorial-hole")).getAttribute("data-empty"), "false", "中級のペダルが照らされていない");
+    await guide.locator(dt("activity-tutorial-skip")).tap();
+    await guide.waitFor({ state: "detached" });
   }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
   await check("東京の地図から窯入れ、翌日の受け取りと装備", async page => {

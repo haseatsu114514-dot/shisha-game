@@ -5,22 +5,40 @@ const board = document.getElementById("board");
 const start = document.getElementById("start");
 const intro = document.getElementById("intro");
 const howto = document.getElementById("howto");
+// 中級・上級はペダルを自分で踏む。初級はペダルを出さず自動で回すので、ペダルの段を照らさない。
+const PEDAL_STEPS = [
+  { target: "#lamps", text: "光ってる札が、今の工程。土が器になるまで、この順で手を入れていこう" },
+  { target: ".pedal-track", text: "左でろくろを回すよ。上ほど速い。白い針を金の帯の中に入れて" },
+  { target: "#pad", text: "まずは芯出し。右のパッドが「押す」「離す」って言うから、それに合わせて" },
+  { target: '#lamps [data-step="open"]', text: "穴あけはパッドを押して、金の線で離す。底は残してね" },
+  { target: '#lamps [data-step="pull"]', text: "挽き上げは、金の輪を指で下から上へ。指をつけたまま、三回ね" },
+  { target: '#lamps [data-step="shape"]', text: "形は、押したまま左右に動かして選ぶ。離すと決まるよ" },
+  { target: '#lamps [data-step="cut"]', text: "最後は左のペダルを下げて、ろくろを止める。右をタップして糸を引こう" },
+];
+const EASY_STEPS = [
+  PEDAL_STEPS[0],
+  { target: "#pad", text: "ろくろは僕が回しておくね。手を使うのは、下のパッドだけ" },
+  { target: "#pad", text: "まずは芯出し。土のぶれが消えるまで、パッドを長押しね" },
+  { target: '#lamps [data-step="open"]', text: "穴あけも長押し。「離す」の合図で指を離してね" },
+  { target: '#lamps [data-step="pull"]', text: "挽き上げは、指で下から上へなぞる。二回ね" },
+  { target: '#lamps [data-step="shape"]', text: "形は、出てきた札から好きなのをタップすればいいよ" },
+  { target: '#lamps [data-step="cut"]', text: "最後はタップで糸を引いて、器を切り離そう" },
+];
+const steps = [];
+/** 選んでいる難しさに合わせて、メグルの説明を入れ替える。 */
+function useTier() {
+  steps.splice(0, steps.length, ...(board.dataset.tier === "easy" ? EASY_STEPS : PEDAL_STEPS));
+}
+useTier();
 const tutorial = addActivityTutorial(board, {
   id: "rokuro", speaker: "meguru", name: "瀬戸メグル", face: document.getElementById("face").src, auto: false,
   holdOnRotate: parent.document.documentElement.dataset.look === "vertical",
-  steps: [
-    { target: "#lamps", text: "光ってる札が、今の工程。土が器になるまで、この順で手を入れていこう" },
-    { target: ".pedal-track", text: "左でろくろを回すよ。上ほど速い。白い針を金の帯の中に入れて" },
-    { target: "#pad", text: "まずは芯出し。右のパッドが「押す」「離す」って言うから、それに合わせて" },
-    { target: '#lamps [data-step="open"]', text: "穴あけはパッドを押して、金の線で離す。底は残してね" },
-    { target: '#lamps [data-step="pull"]', text: "挽き上げは、金の輪を指で下から上へ。指をつけたまま、三回ね" },
-    { target: '#lamps [data-step="shape"]', text: "形は、押したまま左右に動かして選ぶ。離すと決まるよ" },
-    { target: '#lamps [data-step="cut"]', text: "最後は左のペダルを下げて、ろくろを止める。右をタップして糸を引こう" },
-  ],
+  steps,
 });
 
 function explain({ once = false, begin = null } = {}) {
   const atIntro = board.dataset.phase === "intro";
+  useTier();
   const done = () => {
     if (atIntro) {
       intro.hidden = false;
