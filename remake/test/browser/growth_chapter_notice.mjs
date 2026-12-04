@@ -1,5 +1,6 @@
 // 章が変わった時の心得の盤の知らせ（SPEC 6.3・11章・5.2。#1801 C10）: 本物の runDaily で、第2章の最初の朝に
-// 「盤に新しいスキルがNつ」と「今なら盤を組み直せる」のカードを出し、地図の右下の案内に組み直しの期限を添える（上の帯はピンと重なるので使わない）。一度だけ出すこと・旧セーブ・周回は node の growth_chapter_notice.mjs で見る。
+// 「今なら盤を組み直せる」のカードを出し、地図の右下の案内に組み直しの期限を添える（上の帯はピンと重なるので使わない）。
+// 盤は章で閉じないので（SBD159・2026-12-04）、「盤に新しいスキルがNつ」のカードは出さない。一度だけ出すこと・旧セーブ・周回は node の growth_chapter_notice.mjs で見る。
 import assert from "node:assert/strict";
 import { suite } from "./support.mjs";
 
@@ -20,7 +21,6 @@ async function setup(page) {
     R.board.commitPending(R.board.pathTo("B1", new Set(g.nodes)).path);
     g.chapterNotice = { key: `${s.cycleId || `cycle:${s.cycle || 1}`}:1`, ring: 1 };
     s.chapter = 2; s.day = 17;
-    R.expected = R.data.SKILLS.filter(k => k.ring === 2).map(k => k.name);
     R.run = () => { R.failure = null; R.promise = R.calendar.runDaily({ nightEvents: {}, untilDay: 30 }).catch(e => R.failure = e.stack); };
   });
 }
@@ -31,13 +31,8 @@ await suite("growth-chapter-notice", async check => {
   for (const [label, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) await check(`ch2-first-morning-${label}`, async page => {
     await setup(page);
     await page.evaluate(() => R.run());
-    const skills = page.locator(".gain-card", { hasText: "盤に新しいスキルが" });
-    await skills.waitFor();
-    const expected = await page.evaluate(() => R.expected);
-    assert.equal(await skills.locator(".gc-main").textContent(), `盤に新しいスキルが${expected.length}つ`);
-    assert.equal(await skills.locator(".gc-sub").textContent(), expected.join("・"));
-    assert.equal(await skills.locator(".gc-top").textContent(), "NEW SKILL");
     await page.locator(".gain-card", { hasText: "今なら盤を組み直せる" }).waitFor();
+    assert.equal(await page.locator(".gain-card", { hasText: "盤に新しいスキルが" }).count(), 0, "章で増えるスキルの知らせは無い");
     const map = page.locator(".map:not(.done)");
     const reminder = map.locator('[data-test="map-reminder"]');
     await reminder.waitFor();

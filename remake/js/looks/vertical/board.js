@@ -52,7 +52,7 @@ const shortPerkValue = (text) => /[＋−][\d.]+(?:%|ポイント)?/.exec(text |
 const fmtPerk = (text, sum) => text.replace(/[\d.]+/, fmtNum(sum));
 const whoName = (who) => (who === "sumi" ? "スミさん" : displayName(who, state));
 const CHEVRON = '<svg class="vt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>';
-const STATUS_WORD = { unlocked: "灯してある", pending: "仮置き中", locked: "結界の先", sealed: "授業の錠", far: "道がまだ", short: "火種が足りない", available: "今灯せる" };
+const STATUS_WORD = { unlocked: "灯してある", pending: "仮置き中", sealed: "授業の錠", far: "道がまだ", short: "火種が足りない", available: "今灯せる" };
 
 let screenModule = null;
 const loadScreen = () => screenModule ? Promise.resolve(screenModule)
@@ -159,7 +159,7 @@ export function createBoardScene(frame) {
     refs.lines.setAttribute("viewBox", `0 0 ${PLANE_W} ${PLANE_H}`);
     // 線: 紋から隣へ、マスからマスへ。灯した道は盤の色、仮置きの道は金の点線
     const [hx, hy] = planeXY(board, 0, 0);
-    const seg = (a, b, x1, y1, x2, y2) => `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" class="${lit(a) && lit(b) ? "lit" : on(a) && on(b) ? "pending" : ""}${[a, b].some((id) => id !== HUB && stOf[id] === "locked") ? " locked" : ""}"/>`;
+    const seg = (a, b, x1, y1, x2, y2) => `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" class="${lit(a) && lit(b) ? "lit" : on(a) && on(b) ? "pending" : ""}"/>`;
     const lines = [];
     for (const n of nodes) if (n.links.includes(HUB)) { const [x, y] = planeXY(board, n.gx, n.gy); lines.push(seg(HUB, n.id, hx, hy, x, y)); }
     for (const [a, b] of layout.edges) {
@@ -175,19 +175,15 @@ export function createBoardScene(frame) {
       const st = stOf[node.id], [x, y] = planeXY(board, node.gx, node.gy);
       const known = lessonKnown(node, peek.g), perk = perkOf(node);
       const kind = node.peak ? "peak" : node.kind;
-      // 結界の入口（開いている章のマスと線でつながる、まだ開いていないマス）にだけ錠を出す
-      const entrance = st === "locked" && node.links.some((id) => id === HUB || statusOf(NODE_BY_ID[id]) !== "locked");
       // マスの下の短い札: 能力＝増える量、スキル＝火種の数、授業＝今の段（♥・今・相談）
       let tag = "";
-      if (st !== "locked") {
-        const lock = lessonLock(node, v.unlocked);
-        if (node.kind === "stat" || node.kind === "gate") tag = st === "unlocked" ? "" : `<span class="vb-tag">${shortPerkValue(perk?.text)}</span>`;
-        else if (node.kind === "skill") tag = st === "unlocked" || hiddenSkill(node) ? "" : `<span class="vb-tag cost">${image(art("hidane_any"), "火")}${node.cost}</span>`;
-        else if (!known) tag = "";
-        else if (st === "unlocked") tag = `<span class="vb-tag talk">相談</span>`;
-        else if (lock) tag = `<span class="vb-tag heart">♥${lock.heartNow}/${node.need}</span>`;
-        else if (st === "available") tag = `<span class="vb-tag now">今</span>`;
-      }
+      const lock = lessonLock(node, v.unlocked);
+      if (node.kind === "stat" || node.kind === "gate") tag = st === "unlocked" ? "" : `<span class="vb-tag">${shortPerkValue(perk?.text)}</span>`;
+      else if (node.kind === "skill") tag = st === "unlocked" || hiddenSkill(node) ? "" : `<span class="vb-tag cost">${image(art("hidane_any"), "火")}${node.cost}</span>`;
+      else if (!known) tag = "";
+      else if (st === "unlocked") tag = `<span class="vb-tag talk">相談</span>`;
+      else if (lock) tag = `<span class="vb-tag heart">♥${lock.heartNow}/${node.need}</span>`;
+      else if (st === "available") tag = `<span class="vb-tag now">今</span>`;
       const veiled = hiddenSkill(node) || (node.kind === "lesson" && !known);
       return `<button type="button" class="vb-node k-${kind} s-${st}${node.notable ? " notable" : ""}" data-act="node" data-id="${node.id}" aria-pressed="${cursor === node.id}"
           style="left:${px(x)};top:${px(y)}" aria-label="${esc(ctl?.nodeTitle(node.id) || node.id)}（${STATUS_WORD[st] || ""}）" data-test="vt-board-node-${node.id}">
@@ -195,13 +191,13 @@ export function createBoardScene(frame) {
         ${veiled ? `<b class="vb-q">?</b>` : ""}${node.feature ? `<b class="vb-star">✦</b>` : ""}
         ${st === "unlocked" ? `<em class="vb-mark">✓</em>` : st === "pending" ? `<em class="vb-mark plus">＋</em>` : ""}
         ${peek.target === node.id && st !== "unlocked" ? `<em class="vb-aim">◎</em>` : ""}
-        ${entrance ? `${image(art("wall_seal"), "", "vb-lock")}` : ""}${tag}
+        ${tag}
       </button>`;
     }).join("");
   }
 
-  /** そのマスを目標にできるか（まだ灯していない・仮置きでない・結界の内・誰の授業か分かっている）。 */
-  const canTarget = (node, st) => !peek.g.nodes.includes(node.id) && st !== "pending" && st !== "locked" && !(node.kind === "lesson" && !lessonKnown(node, peek.g));
+  /** そのマスを目標にできるか（まだ灯していない・仮置きでない・誰の授業か分かっている）。 */
+  const canTarget = (node, st) => !peek.g.nodes.includes(node.id) && st !== "pending" && !(node.kind === "lesson" && !lessonKnown(node, peek.g));
 
   /** 丸ボタンの働き（選んでいるマスでできる、いちばん主なこと）。 */
   function primary() {
@@ -310,7 +306,7 @@ export function createBoardScene(frame) {
     for (const n of boardNodes(board)) {
       if (v.unlocked.has(n.id) || n.peak || !(n.kind === "skill" || n.kind === "lesson" || n.kind === "gate" || n.feature || n.notable)) continue;
       const st = statusOf(n);
-      if (st === "locked" || (n.kind === "lesson" && !lessonKnown(n, peek.g)) || hiddenSkill(n)) continue;
+      if ((n.kind === "lesson" && !lessonKnown(n, peek.g)) || hiddenSkill(n)) continue;
       goals.push({ n, st, cost: route(n.id).cost });
     }
     goals.sort((a, b) => a.cost - b.cost || a.n.ring - b.n.ring);

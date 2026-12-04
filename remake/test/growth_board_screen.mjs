@@ -187,7 +187,9 @@ await closeScenario(scenario);
 
 s.chapter = 1; g.ringsOpen = 1;
 scenario = (await openScenario()).done;
-assert.match(targetLine(), /火種6・色の台座1（色火あと1）・次は結界の先/);
+// 盤は章で閉じない（SBD159）: 第1章でも「結界の先」にはならず、足りないのは色の火だけ
+assert.match(targetLine(), /火種6・色の台座1（色火あと1）・次は色火が足りない/);
+assert.equal(root.querySelector('[data-test="board-wall"]'), null, "結界の錠は描かない");
 await closeScenario(scenario);
 
 Object.assign(g, { nodes: [], paid: {}, hidane: { any: 20, body: 0, sense: 2, wisdom: 0 }, earned: 20, target: "M-S2" });
@@ -278,7 +280,7 @@ const data = await import("../js/core/data.js");
 data.DB.manifest = JSON.parse(readFileSync(new URL("../data/manifest.json", import.meta.url)));
 data.DB.characters = Object.fromEntries(JSON.parse(readFileSync(new URL("../../data/characters.json", import.meta.url))).map(c => [c.id, c]));
 const panelStart = source.indexOf("  function panelPortrait(");
-const panelEnd = source.indexOf("  /** 章ごとの見せ方", panelStart);
+const panelEnd = source.indexOf("  /** スキルの見せ方", panelStart);
 assert(panelStart > 0 && panelEnd > panelStart);
 const constants = [source.match(/const BOARD_FACES = new Set\(\[[\s\S]*?\]\);/)[0], source.match(/const BOARD_FACE_PER_UNIT = [^;]+;/)[0],
   source.match(/function portraitEyes\([\s\S]*?\n\}/)[0], source.match(/function boardFaceUrl\([\s\S]*?\n\}/)[0],

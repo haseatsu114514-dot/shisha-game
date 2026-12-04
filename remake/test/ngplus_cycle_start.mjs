@@ -269,8 +269,8 @@ for (let cycle = 1; cycle <= 3; cycle++) {
   assert.equal(core.state.cycle, cycle);
   assert.deepEqual(core.state.stats, rawStats, "周回のたびに盤の恩恵を旧能力へ書き込まない");
   assert.deepEqual(boardSnapshot(), retainedBoard);
-  assert.equal(maxStamina(), 188, "旧最大160＋B1の8（近くの帯×2。SBD111）＋習得済みひよりの20");
-  assert.equal(effects.growthPerks(core.state).charm, 5, "旧K20の開放・支払を人柄へ引き継ぐ（火種2のマスは＋5%。SBD112）");
+  assert.equal(maxStamina(), 190, "旧最大160＋B1の10（近くの帯×2・1マス＋5。SBD160）＋習得済みひよりの20");
+  assert.equal(effects.growthPerks(core.state).charm, 10, "旧K20の開放・支払を人柄へ引き継ぐ（火種2のマスは＋10%。SBD112・SBD160）");
   assert.equal(effects.densePackAvailable(core.state), true);
   assert.equal(effects.growthLesson(core.state, "M-W1"), true, "交流をやり直しても習得済み授業は有効");
   for (let chapter = 1; chapter <= 5; chapter++) {

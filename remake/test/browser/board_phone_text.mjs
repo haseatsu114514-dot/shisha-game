@@ -95,7 +95,7 @@ await suite("board-phone-text", async (check) => {
     const panel = page.locator(t("board-preview"));
     const [explanation, preview] = await Promise.all([bubble.boundingBox(), panel.boundingBox()]);
     assert(explanation.x + explanation.width <= preview.x, "The tutorial bubble must stay to the left of the details");
-    assert.match(await panel.innerText(), /最大体力\s*＋8/);
+    assert.match(await panel.innerText(), /最大体力\s*＋10/);
     assert.deepEqual((await page.evaluate(paymentLine)).covered, []);
     await page.locator(t("board-light")).tap();
     assert.equal(await node.getAttribute("data-status"), "pending");

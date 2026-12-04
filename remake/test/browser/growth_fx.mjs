@@ -166,7 +166,7 @@ await suite("growth-fx", async (check) => {
       });
       const board = page.locator(t("growth-board"));
       await page.locator(`${t("growth-board")}[data-art]`).waitFor();
-      // 近い目的地: 3つまで。結界の先・まだ分からない授業・現れていないスキルは出さない
+      // 近い目的地: 3つまで。まだ分からない授業・現れていないスキルは出さない
       await page.locator(t("board-node-K07")).evaluate((node) => node.blur());
       await tap(t("board-tab-sense"));
       const goals = page.locator(`${t("board-goals")} .gb-goal`);
@@ -179,7 +179,7 @@ await suite("growth-fx", async (check) => {
       assert.equal(await goals.locator(".gb-goal-cost").count(), 3, "どの行にも火種の粒か「今」");
       await assertFits(page, t("board-goals"));
       // 右の横棒はアイコン・棒・数字だけ。押すと名前と合計が一行で出て、もう一度押すと閉じる（SBD117）
-      assert.deepEqual(await page.locator(`${t("board-bars")} .gb-bar-sum`).allInnerTexts(), ["＋0%", "＋0%", "−0%", "＋0", "＋0pt"], "どの能力にも符号つきの短い数字");
+      assert.deepEqual(await page.locator(`${t("board-bars")} .gb-bar-sum`).allInnerTexts(), ["＋0%", "＋0%", "−0%", "＋0", "＋0%", "＋0pt"], "どの能力にも符号つきの短い数字");
       assert.equal(await page.locator(t("board-bar-note")).count(), 0);
       await tap(t("board-bar-heat"));
       assert.match(await page.locator(t("board-bar-note")).innerText(), /火加減[\s\S]*炭焼き・熱管理のジャスト帯 ＋0%/);

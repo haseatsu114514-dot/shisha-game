@@ -33,7 +33,11 @@ export const nodeLabel = (node) => node.kind === "stat"
 
 // ---------------------------------------------------------------- 規則（2.3）
 
-/** 開いている章の範囲。第N章で第N輪（周回の引き継ぎは growth.ringsOpen） */
+/**
+ * 物語の進み（第N章で第N輪。周回の引き継ぎは growth.ringsOpen）。
+ * 2026-12-04 オーナー「好きに育成できるように章でのロックは外したり」（SBD159）: 盤のマス（能力のマス・色の台座・スキル・極み）は
+ * 章で閉じない。道と火種さえあれば第1章からどこでも灯せる。これを読むのは授業だけ（その人に会う章まで中身を伏せる。lessonKnown）。
+ */
 export function ringsOpen(s = state) {
   return Math.min(5, Math.max(1, Number(s?.chapter) || 1, Number(s?.growth?.ringsOpen) || 1));
 }
@@ -173,9 +177,9 @@ export function payContext(g, unlocked) {
 }
 const spend = (hidane, pay) => { for (const [k, n] of Object.entries(pay)) hidane[k] -= n; };
 
-/** そのマスが今の積み方で取れるか（火種は見ない） */
+/** そのマスが今の積み方で取れるか（火種は見ない。章では閉じない。SBD159） */
 function reachable(node, unlocked, s, g) {
-  return node.ring <= ringsOpen(s) && lessonKnown(node, g, s) && !lessonLock(node, unlocked, s) && connected(node, unlocked);
+  return lessonKnown(node, g, s) && !lessonLock(node, unlocked, s) && connected(node, unlocked);
 }
 
 /**
@@ -208,12 +212,11 @@ export function replay(g, pendingIds, s = state) {
 
 /**
  * マスの状態（6.2）: unlocked | pending | available | short | far（まだつながっていない）
- * | locked（章で開く）| sealed（授業の錠。会っていない・♥が足りない）
+ * | sealed（授業の錠。会っていない・その章まで来ていない・♥が足りない）。章で閉じる「locked」は SBD159 で無くした。
  */
 export function nodeStatus(node, g, view, s = state) {
   if (g.nodes.includes(node.id)) return "unlocked";
   if (view.pending.includes(node.id)) return "pending";
-  if (node.ring > ringsOpen(s)) return "locked";
   if (lessonLock(node, view.unlocked, s) || !lessonKnown(node, g, s)) return "sealed";
   if (!connected(node, view.unlocked)) return "far";
   return paymentFor(node, view.hidane, view.ctx) ? "available" : "short";
@@ -236,7 +239,7 @@ export function commitPending(pendingIds, s = state) {
 
 // ---------------------------------------------------------------- 目標（2.4）
 
-/** 目標までの一番安い道（灯した所は0、未解放はその火種）。章や錠は見ない。戻り値 { cost, path: 未解放のID（紋に近い順） } */
+/** 目標までの一番安い道（灯した所は0、未解放はその火種）。錠は見ない。戻り値 { cost, path: 未解放のID（紋に近い順） } */
 export function pathTo(id, unlocked) {
   const goal = NODE_BY_ID[id];
   if (!goal) return { cost: 0, path: [] };
@@ -287,7 +290,7 @@ function pathsFrom(board, unlocked) {
   };
 }
 
-/** 「目標まで灯す」: 道の手前から、火種と章と錠が許すところまで仮置きに足す */
+/** 「目標まで灯す」: 道の手前から、火種と授業の錠が許すところまで仮置きに足す */
 export function pendingTowards(g, pending, id, s = state) {
   const view = replay(g, pending, s);
   const next = [...view.pending];

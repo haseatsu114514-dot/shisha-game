@@ -1,8 +1,8 @@
 // 章が変わった時の心得の盤の知らせ（SPEC 6.3「章が変わった」・11章の章はじめの再案内・5.2 の組み直しの一言。C10）。
-// - 章（周回）ごとに一度だけ、新しい章の日常の最初の朝に「盤に新しいスキルがNつ」と、組み直せる時はその案内を出す。
+// - 章（周回）ごとに一度だけ、新しい章の日常の最初の朝に、組み直せる時はその案内を出す。
+// - 「盤に新しいスキルがNつ」「結界が解けた」は、盤が章で閉じなくなったので出さない（SBD159・2026-12-04）。
 // - 旧セーブを初めて読んだ章では出さない（組み直しの機会と同じく、初読だけで知らせを作らない）。
 // - DOM に触れない。カードの中身を返すだけで、出すのは日常の側（daily/calendar.js）。
-import { SKILLS } from "./growth-board-data.js";
 import { NODE_BY_ID } from "./growth-board-layout.js";
 import { growthEnabled } from "./growth-mode.js";
 import { ensureGrowth } from "./growth.js";
@@ -18,7 +18,7 @@ const respecWorthwhile = (g, s) => canRespec(g, s) && g.nodes.some(id => NODE_BY
 
 /**
  * 章はじめの知らせを一度だけ取り出す。出すものが無い時・出し済みの時は null。
- * 戻り値: { skills: 新しく灯せるようになったスキル, opened: 章の範囲が広がったか, respec: 組み直せるか }
+ * 戻り値: { respec: 組み直せるか }
  */
 export function takeChapterBoardNotice(s) {
   if (!growthEnabled() || !s?.growth || s.phase !== "daily") return null;
@@ -28,19 +28,13 @@ export function takeChapterBoardNotice(s) {
   const seen = g.chapterNotice;
   if (seen.key === key) return null;
   g.chapterNotice = { key, ring };
-  const skills = SKILLS.filter(k => k.ring > seen.ring && k.ring <= ring);
-  const opened = ring > seen.ring, respec = respecWorthwhile(g, s);
-  return opened || respec ? { skills, opened, respec } : null;
+  return respecWorthwhile(g, s) ? { respec: true } : null;
 }
 
 /** 知らせのカード（ui.js の gainCard にそのまま渡す形） */
 export function chapterBoardCards(notice) {
   if (!notice) return [];
   const cards = [];
-  const where = "火種を灯す場所　地図のメニュー・内省先";
-  if (notice.opened) cards.push(notice.skills.length
-    ? { kind: "info", badge: "盤", top: "NEW SKILL", main: `盤に新しいスキルが${notice.skills.length}つ`, sub: notice.skills.map(k => k.name).join("・"), fx: where }
-    : { kind: "info", badge: "盤", top: "BOARD", main: "心得の盤の結界が解けた", sub: "新しい道の先まで灯せる", fx: where });
   if (notice.respec) cards.push({ kind: "info", badge: "盤", top: "REBUILD", main: "今なら盤を組み直せる",
     sub: "最初の自由行動か、日付が変わるまで", fx: "灯した火種が戻る（授業はそのまま）。内省の場所で盤を開く" });
   return cards;

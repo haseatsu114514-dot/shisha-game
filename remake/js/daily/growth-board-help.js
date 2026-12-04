@@ -27,10 +27,11 @@ const step = (i) => el("span.gh-step", [pic(`flow_${i}.webp`, ".gh-step-pic"), e
 /** 能力のアイコンの意味（盤の右の横棒・能力のマスの絵）。数字は盤の右に出るので、ここは何が伸びるかだけ */
 export const PERK_HELP = Object.freeze({
   stamina: "最大体力が増える", sleep: "寝た時の体力の戻りが増える", charm: "好感度が上がりやすい", stage: "大会の審査員の第一印象が上がる",
-  heat: "炭焼き・熱管理のジャスト帯が広がる", pull: "吸い出しのジャスト帯が広がる", dodge: "蒸らしの当たり判定が小さくなる", breath: "リフレッシュの範囲が広がる",
+  heat: "炭焼き・熱管理のジャスト帯が広がる", pull: "吸い出しのジャスト帯が広がる", dodge: "蒸らしで雑念に当たりにくくなる", breath: "リフレッシュの範囲が広がる",
   floorRare: "店番にレア客が来やすくなる", floorTop: "店番でトップ替えを頼まれやすくなる",
   floorMatch: "店番のシャッフルで注文に合うミックスが出やすくなる",
-  gauge: "作りのゲージがゆっくりになる", leaf: "吸いすぎの葉のダメージが減る", tongue: "フレーバーの熟練度が伸びやすい", coal: "炭の熱が下がりにくい",
+  gauge: "作りのゲージがゆっくりになる", leaf: "吸いすぎても葉が傷みにくい", tongue: "フレーバーの熟練度が伸びやすい", coal: "炭の熱が下がりにくい",
+  exp: "もらえる経験値が増える（レベルが早く上がる）", luck: "パッキースロットで揃った時の経験値が増える",
 });
 
 /** ページ（題・絵つきの行）。id は開く場所の指定に使う */
@@ -91,7 +92,6 @@ export const HELP_PAGES = Object.freeze([
     row(sample("stat", "pending"), "仮置き", "「決定」を押すまでは戻せる"),
     row(sample("stat", "ready"), "今灯せる", "明滅して、上に小さな火"),
     row(sample("stat", "far"), "道がまだ", "線でつながった隣を先に灯す。どの道から進んでもいい"),
-    row(el("span.gh-seal", { "aria-hidden": "true" }, [pic("wall_seal.webp")]), "結界の先", "物語が進むと解ける"),
     row(sample("lesson", "sealed", pic("silhouette_unknown.webp")), "授業の錠・影絵", "まだ会っていない／♥が足りない"),
   ]) },
   { id: "how", title: "操作", build: () => el("ul.gh-list.gh-plain", [

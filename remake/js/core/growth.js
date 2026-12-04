@@ -381,7 +381,10 @@ export function gainExp(base, { key = null, tag = null, silent = false, source =
   const room = totalExpFor(MAX_LEVEL) - g.xp;
   const firstBonus = first && growthSkill(state, "K04") ? 1 + SKILL_TUNING.first : 1;
   const chapterMultiplier = chapterScaled ? 1 : CHAPTER_MULT[state.chapter] || 1;
-  const amount = Math.min(room, Math.round(base * chapterMultiplier * firstBonus));
+  // 盤の「学び」（理論盤）と「勘」（感覚盤。スロットの上乗せだけ）。SBD160。スロットの上乗せは学びを足した行動の経験値から出るので、学びは重ねない
+  const perks = growthPerks(state);
+  const perkBonus = 1 + ((key === "pakki_slot" ? perks?.luck : perks?.exp) || 0) / 100;
+  const amount = Math.min(room, Math.round(base * chapterMultiplier * firstBonus * perkBonus));
   if (!(amount > 0)) return 0;
   g.xp += amount;
   g.today.xp += amount;

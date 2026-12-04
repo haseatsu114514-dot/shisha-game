@@ -90,7 +90,7 @@ await suite("growth-levelup", async (runCheck) => {
         fire:finalCore.state.growth.hidane.any,node:finalCore.state.growth.nodes.includes("B1"),xp:finalCore.state.growth.xp,
         maximum:(await import("./js/core/stats.js")).maxStamina()-finalBefore.maximum,intro:finalCore.state.flags._kannon_growth_intro_done};
     });
-    assert(result.same&&result.node&&result.intro);assert.equal(result.fire,3);assert.equal(result.xp,460);assert.equal(result.maximum,8,"B1 の最大体力 +8（近くの帯×2。SBD111）");
+    assert(result.same&&result.node&&result.intro);assert.equal(result.fire,3);assert.equal(result.xp,460);assert.equal(result.maximum,10,"B1 の最大体力 +10（近くの帯×2・1マス＋5。SBD111・SBD160）");
     await page.evaluate(async()=>{void (await import("./js/chapters/ch5.js")).resumeChapterFive();});
     await page.locator(t("ch5-complete")).waitFor();assert.equal(await page.locator(BLOCKING).count(),0);
   });
@@ -408,7 +408,7 @@ await suite("growth-levelup", async (runCheck) => {
       window.k20Board=(await import("./js/daily/growth-board-screen.js")).openBoard({place:"kannon"});
     });
     const node=page.locator(t("board-node-K20"));await node.waitFor();assert.match(await node.getAttribute("class"),/gb-node stat/);
-    await node.click();assert.match(await page.locator(t("board-perk")).innerText(),/好感度.*＋5%/,"火種2のマスは恩恵も2マス分（SBD112）");
+    await node.click();assert.match(await page.locator(t("board-perk")).innerText(),/好感度.*＋10%/,"火種2のマスは恩恵も2マス分（SBD112・SBD160）");
     assert.doesNotMatch(await page.locator(t("board-preview")).innerText(),/差し入れ|手土産/);
     assert.match(await page.locator(t("board-tab-body")).getAttribute("aria-label"),/\/26/);
     await page.locator(t("board-close")).click();
@@ -1061,7 +1061,7 @@ await suite("growth-levelup", async (runCheck) => {
     assert.equal(await page.evaluate(async () => (await import("./js/daily/reflection.js")).eveReflection("kannon")), false, "同じ章の前夜は一度だけ");
   }, { viewport: { width: 1331, height: 760 } });
 
-  // 章の範囲は章の数を出さず封で見せ、章が進んで初めて開くと「封が解けた」（SBD42）。ご褒美だけの夜は短い帯（SBD39・40）
+  // 盤は章で閉じない（SBD159・2026-12-04）: 第1章でも章の鍵のマスは無く、章が進んでも「結界が解けた」は出さない。ご褒美だけの夜は短い帯（SBD39・40）
   await check("chapter-seal-and-gifts", async (page) => {
     await setupDaily(page);
     await page.evaluate(async () => { (await import("./js/core/growth.js")).ensureGrowth().hidane.any = 2; void (await import("./js/core/growth.js")).openGrowthBoard(); });
@@ -1069,21 +1069,16 @@ await suite("growth-levelup", async (runCheck) => {
     await board.waitFor();
     const text = await board.innerText();
     assert.doesNotMatch(text, /[0-9０-９]章/, "盤に章の数を書かない");
-    assert.ok(await page.locator('[data-status="locked"]').count() > 0);
+    assert.equal(await page.locator('[data-status="locked"]').count(), 0, "第1章でも章で閉じたマスは無い");
+    assert.equal(await page.locator(t("board-wall")).count(), 0, "結界の錠は描かない");
     assert.equal(await page.locator(t("board-opened")).count(), 0, "第1章では演出なし");
     await page.locator(t("board-close")).click();
     await board.waitFor({ state: "detached" });
     await page.evaluate(async () => { __remake.state.chapter = 2; void (await import("./js/core/growth.js")).openGrowthBoard(); });
-    await page.locator(t("board-opened")).waitFor();
-    assert.match(await page.locator(t("board-opened")).innerText(), /結界が解けた/);
-    assert.ok(await page.locator(".gb-node.just-opened").count() > 0);
-    await page.waitForTimeout(500);
-    await page.screenshot({ path: `${out}/growth-board-unseal.png` });
-    await page.locator(t("board-close")).click();
-    await board.waitFor({ state: "detached" });
-    await page.evaluate(async () => { void (await import("./js/core/growth.js")).openGrowthBoard(); });
     await board.waitFor();
-    assert.equal(await page.locator(t("board-opened")).count(), 0, "演出は一度だけ");
+    await page.waitForTimeout(500);
+    assert.equal(await page.locator(t("board-opened")).count(), 0, "章が進んでも「結界が解けた」は出さない");
+    assert.equal(await page.locator(".gb-node.just-opened").count(), 0);
     await page.locator(t("board-close")).click();
     await board.waitFor({ state: "detached" });
     // くじを引き切った日（レベルは上がっていない）: 夜の区切りで火種を拾い、その場の短い札で知らせる（止めない・SBD122）
@@ -1574,8 +1569,8 @@ await suite("growth-levelup", async (runCheck) => {
     await page.locator(t(`board-node-${first}`)).click();
     const perk = await page.locator(t("board-perk")).innerText();
     const total = await page.locator(t("board-perk-total")).innerText();
-    // 最初のマスは才能の B2（眠り）。#4255 で2マス分を集約し、一つ灯すと従来（＋4%・SBD111）の2倍の＋8%。
-    assert.match(total, /の合計：.*＋0%（端数は次の睡眠へ） → .*＋8%（端数は次の睡眠へ）/, `いま→灯すと（近くの眠り B2 は＋8%。#4255）: ${total}`);
+    // 最初のマスは才能の B2（眠り）。#4255 で2マス分を集約し、一つ灯すと近くの1マス（＋6%・SBD160）の2倍の＋12%。
+    assert.match(total, /の合計：.*＋0%（端数は次の睡眠へ） → .*＋12%（端数は次の睡眠へ）/, `いま→灯すと（近くの眠り B2 は＋12%。#4255）: ${total}`);
     await page.locator(t("board-light")).click();
     await page.locator(t(`board-node-${first}`)).click(); // 仮置きで隣へ選択が進むので戻す
     assert.match(await page.locator(t("board-perk-total")).innerText(), /仮置き中/);

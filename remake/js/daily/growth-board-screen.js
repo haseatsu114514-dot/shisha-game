@@ -21,7 +21,7 @@ import { affinityLevel } from "../core/stats.js";
 import { ensureGrowth, gaugeInfo, HIDANE_KEYS, lessonLearned, readyLessons } from "../core/growth.js";
 import {
   BOARD_KEYS, BOARD_JA, BOARD_HEAD, REWARD_JA, FEATURES,
-  HUB, NODES, NODE_BY_ID, boardNodes, ringsOpen, statCount, statTotal, replay, nodeStatus, commitPending, connected,
+  HUB, NODE_BY_ID, boardNodes, statCount, statTotal, replay, nodeStatus, commitPending, connected,
   pathTo, pendingTowards, lessonLock, hasMet, availableCount, paymentFor, spendableHidane,
   GRID, lessonKnown, perkIcon, perkOf, HIDANE_NAME, perkTotals, featuresOf, statsFilled, HUB_AT, statRatio, boardRoutes, NOTABLES, overlapNote,
 } from "../core/growth-board.js";
@@ -343,11 +343,10 @@ export function openBoard({ place = null, onExit = null } = {}) {
 
   function renderBoard(v) {
     // 授業はいつも盤に出す。まだ分からない授業（会っていない・その章まで来ていない）は「？」の札（SBD67）
+    // 盤のマスは章で閉じない（SBD159）。結界・曇りは描かない
     const nodes = boardNodes(board);
-    const open = ringsOpen();
     const lit = (id) => id === HUB || v.unlocked.has(id);
     const goal = g.target && NODE_BY_ID[g.target]?.board === board ? new Set(routeTo(g.target, v).path) : new Set();
-    const walls = [];
     // 広い盤全体へのノイズ・ぼかしフィルターは避け、光と曇りは静的な線・グラデーションで重ねる。
     const parts = [svg("defs", {}, [
       svg("radialGradient", { id: "gb-ember", cx: "50%", cy: "62%", r: "60%" }, [
@@ -369,10 +368,6 @@ export function openBoard({ place = null, onExit = null } = {}) {
     // 方眼のうすい点（横13×縦9）
     const [hx, hy] = hubAt();
     for (let gx = -GRID.w; gx <= GRID.w; gx++) for (let gy = -GRID.h; gy <= 0; gy++) { const p = at(gx - hx, gy - hy); parts.push(svg("circle", { cx: p.x, cy: p.y, r: 1.5, class: "gb-dot" })); }
-    // まだ開いていない範囲は、ガラスが曇って沈む
-    const fog = svg("g", { class: "gb-fog-layer" });
-    for (const n of nodes) if (n.ring > open) { const p = at(n.gx, n.gy); fog.append(svg("circle", { cx: p.x, cy: p.y, r: 52, fill: "url(#gb-fog)" })); }
-    parts.push(fog);
     // 道（使うマスどうしだけ。紋の隣は紋とつなぐ）。消えた管は暗い管と薄いハイライト、灯った管は盤の色のにじみと白い芯
     const glow = svg("g", { class: "gb-glow-layer" }), cores = [];
     const drawn = new Set();
@@ -383,7 +378,6 @@ export function openBoard({ place = null, onExit = null } = {}) {
         drawn.add(key);
         const a = at(n.gx, n.gy), b = id === HUB ? at(0, 0) : at(NODE_BY_ID[id].gx, NODE_BY_ID[id].gy);
         const on = lit(n.id) && lit(id), aim = (goal.has(n.id) || lit(n.id)) && (id === HUB || goal.has(id) || lit(id)) && (goal.has(n.id) || goal.has(id));
-        const closedA = n.ring > open, closedB = id !== HUB && NODE_BY_ID[id].ring > open;
         const line = (cls, from = a, to = b) => svg("line", { x1: from.x, y1: from.y, x2: to.x, y2: to.y, class: cls });
         if (on) {
           const provisional = pending.includes(n.id) || pending.includes(id);
@@ -392,22 +386,10 @@ export function openBoard({ place = null, onExit = null } = {}) {
           const [from, to] = !provisional || ia === -1 || (ib !== -1 && ia < ib) ? [a, b] : [b, a];
           glow.append(line(`gb-tube-glow${provisional ? " pending" : ""}`, from, to)); cores.push(line(`gb-path lit${provisional ? " pending" : ""}`, from, to));
         }
-        else if (closedA || closedB) parts.push(line("gb-path sealed"));
         else { parts.push(line("gb-path"), line("gb-path-hi")); if (aim) parts.push(line("gb-path aim")); }
-        // 開いている所と、まだ開いていない所の境に結界（章の数は出さない。SBD42。文字の「封」はやめ、鎖の壁で「この先はまだ」を見せる。SBD74）
-        if (closedA !== closedB) {
-          const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, horiz = a.y === b.y;
-          const wall = svg("g", { class: "gb-wall", transform: `translate(${mx} ${my})${root.classList.contains("has-art") ? "" : ` rotate(${horiz ? 90 : 0})`}`, "data-test": "board-wall" });
-          // 結界は鎖を X に組んだ大きな錠（SBD79「鎖や鍵感をもっと出したい」）。道の上に置き、下に暗い丸を敷いてどの背景でも浮かせる
-          wall.append(svg("circle", { cx: 0, cy: 0, r: 25, class: "gb-wall-back" }));
-          if (root.classList.contains("has-art")) wall.append(svg("image", { href: `${ART_DIR}wall_seal.webp`, x: -27, y: -27, width: 54, height: 54, class: "gb-wall-art" }));
-          else wall.append(svg("line", { x1: -30, y1: -6, x2: 30, y2: -6, class: "gb-seal" }), svg("line", { x1: -30, y1: 6, x2: 30, y2: 6, class: "gb-seal" }), svg("circle", { cx: 0, cy: 0, r: 7, class: "gb-seal-lock" }));
-          const tip = svg("title"); tip.textContent = "この先は物語が進むと開く"; wall.prepend(tip);
-          walls.push(wall);
-        }
       }
     }
-    parts.push(glow, ...cores, ...walls);
+    parts.push(glow, ...cores);
     const hub = at(0, 0);
     if (root.classList.contains("has-art")) {
       // 紋: 生成した輪の画像（hub_<盤>.webp）。漢字はコードで重ねる
@@ -432,22 +414,22 @@ export function openBoard({ place = null, onExit = null } = {}) {
     nodeLayer.replaceChildren(...nodes.map((node) => {
       const p = at(node.gx, node.gy), st = status(node, v);
       const shown = revealOf(node);
-      const glyph = st === "locked" && node.kind !== "stat" && node.kind !== "lesson" ? "" : node.kind === "stat" ? (node.peak ? "極" : perkOf(node)?.glyph || "") : node.kind === "gate" ? "関" : node.kind === "lesson" ? (lessonKnown(node, g) ? whoName(node.who).slice(0, 1) : "") : shown === "hidden" ? "？" : node.glyph;
+      const glyph = node.kind === "stat" ? (node.peak ? "極" : perkOf(node)?.glyph || "") : node.kind === "gate" ? "関" : node.kind === "lesson" ? (lessonKnown(node, g) ? whoName(node.who).slice(0, 1) : "") : shown === "hidden" ? "？" : node.glyph;
       const qStep = node.feature && !g.nodes.includes(node.id);
       const sizeCls = node.kind === "skill" ? (node.cost <= 2 ? ".sz-s" : node.cost >= 7 ? ".sz-l" : ".sz-m") : "";
       const icon = iconOf(node);
       const phase = lessonPhase(node, st, v);
-      return el(`button.gb-node.${node.kind}.s-${st}${phase ? `.lp-${phase}` : ""}${sizeCls}${node.notable ? ".notable" : ""}${fresh.has(node.id) ? ".just-opened" : ""}${node.peak ? ".peak" : ""}${node.sig ? ".sig" : ""}${selected === node.id ? ".selected" : ""}${g.target === node.id ? ".target" : ""}${goal.has(node.id) ? ".on-path" : ""}`, {
+      return el(`button.gb-node.${node.kind}.s-${st}${phase ? `.lp-${phase}` : ""}${sizeCls}${node.notable ? ".notable" : ""}${node.peak ? ".peak" : ""}${node.sig ? ".sig" : ""}${selected === node.id ? ".selected" : ""}${g.target === node.id ? ".target" : ""}${goal.has(node.id) ? ".on-path" : ""}`, {
         style: { left: `${p.x}px`, top: `${p.y}px` },
         title: nodeTitle(node, shown), "aria-label": `${nodeTitle(node, shown)}（${statusWord(node, st)}）`,
         dataset: { test: `board-node-${node.id}`, status: st },
         onclick: () => tapNode(node.id),
       }, [
         el("span.gb-face", { "aria-hidden": "true" }, [el("span.gb-glyph", { text: glyph }), lessonFace(node, st),
-          // 漢字の代わりにアイコン（SBD73・SBD85「まだ華とか漢字のアイコンがある」）。結界の先の能力・関門・極みもアイコンを薄く出す。結界の先のスキルは中身を伏せる
+          // 漢字の代わりにアイコン（SBD73・SBD85「まだ華とか漢字のアイコンがある」）。盤は章で閉じない（SBD159）ので、どのマスも中身を見せる
           // 色の台座には、その盤の色の火（紅火・蒼火・翠火）がはまる（SBD89）。はめる前は暗いくぼみ、はめると光る
           node.kind === "gate" ? el("img.gb-gate-gem", { src: `${ART_DIR}hidane_${node.board}.webp`, alt: "", draggable: "false", loading: "lazy" }) : null,
-          icon && node.kind !== "gate" && (st !== "locked" || node.kind !== "skill") ? iconImg(icon) : null,
+          icon && node.kind !== "gate" ? iconImg(icon) : null,
         ]),
         // 授業の ✓ は習得してから（灯しただけの間は「相談」の印。SBD140）
         st === "pending" || st === "unlocked" && (node.kind !== "lesson" || lessonLearned(node.id)) ? el("span.gb-node-state", { text: st === "unlocked" ? "✓" : "+", "aria-hidden": "true" }) : null,
@@ -554,7 +536,6 @@ export function openBoard({ place = null, onExit = null } = {}) {
     const heartOk = !node.need || affinityLevel(node.who) >= node.need;
     if (st === "unlocked") return heartOk ? "talk" : "heart"; // 周回で♥が戻った時は、灯してあっても「あとは♥だけ」
     if (st === "pending") return "ready";
-    if (st === "locked") return "far";
     const road = connected(node, v.unlocked);
     return heartOk ? (road ? "ready" : node.need ? "road" : "open") : road ? "heart" : "far";
   }
@@ -565,7 +546,7 @@ export function openBoard({ place = null, onExit = null } = {}) {
    */
   function lessonTag(node, st, v) {
     const phase = lessonPhase(node, st, v);
-    if (!phase || phase === "unknown" || phase === "done" || phase === "open" || st === "pending" || st === "locked") return null;
+    if (!phase || phase === "unknown" || phase === "done" || phase === "open" || st === "pending") return null;
     const heart = node.need ? Math.min(node.need, affinityLevel(node.who)) : 0, who = whoName(node.who);
     const tag = (kind, text, label) => el(`span.gb-lesson-tag.t-${kind}`, { "aria-hidden": "true", title: label, text });
     if (phase === "far") return node.need ? tag("heart", `♥${heart}/${node.need}`, `${who}と♥${node.need}まで仲良くなると教われる`) : null;
@@ -575,11 +556,9 @@ export function openBoard({ place = null, onExit = null } = {}) {
     return st === "available" && canLight ? tag("now", "今", "今教われる") : null;
   }
 
-  /** 章ごとの見せ方（2.5）: open=全部 / next=名前と効果（絵は影絵）/ hidden=？？？ */
-  function revealOf(node) {
-    if (node.kind !== "skill") return "open";
-    const open = ringsOpen();
-    return node.ring <= open ? "open" : node.ring === open + 1 ? "next" : "hidden";
+  /** スキルの見せ方（2.5）: open=全部 / next=名前と効果（絵は影絵）/ hidden=？？？。章で閉じないので（SBD159）いつも全部見せる */
+  function revealOf() {
+    return "open";
   }
   function nodeTitle(node, shown = revealOf(node)) {
     if (node.kind === "stat") return node.peak ? `${BOARD_JA[node.board]}のマス（極み）` : node.notable ? `要のマス「${perkOf(node)?.notable?.name}」・${perkOf(node)?.name || ""}` : `${BOARD_JA[node.board]}のマス・${perkOf(node)?.name || ""}`;
@@ -609,8 +588,7 @@ export function openBoard({ place = null, onExit = null } = {}) {
     const gateText = gates ? `・色の台座${gates}${v.ctx.capped ? "（火種も可）" : missingColors ? `（色火あと${missingColors}）` : ""}` : "";
     const first = route.path[0] && NODE_BY_ID[route.path[0]];
     const next = first && status(first, v);
-    const reason = next === "locked" ? "・次は結界の先"
-      : next === "sealed" ? "・次は授業の錠"
+    const reason = next === "sealed" ? "・次は授業の錠"
       : next === "short" && first.kind === "gate" ? `・次は${v.ctx.capped ? "色火か火種" : "色火"}が足りない`
       : next === "short" ? colorReservedFor(first, v) ? "・色火は台座用に確保中" : "・次は火種が足りない"
       : next === "far" ? "・次は道がまだ" : "";
@@ -776,14 +754,14 @@ export function openBoard({ place = null, onExit = null } = {}) {
 
   /**
    * 近い目的地（SBD104）: まだ灯していないスキル・授業・✦・要のマス・色の台座を、紋からの火種が少ない順に。
-   * 結界の先と、まだ分からない授業・現れていないスキルは出さない（伏せている中身を一覧で明かさない）。
+   * まだ分からない授業・現れていないスキルは出さない（伏せている中身を一覧で明かさない）。
    */
   function nearGoals(v, limit = 3) {
     const route = boardRoutes(board, v.unlocked), goals = [];
     for (const n of boardNodes(board)) {
       if (v.unlocked.has(n.id) || n.peak || !(n.kind === "skill" || n.kind === "lesson" || n.kind === "gate" || n.feature || n.notable)) continue;
       const st = status(n, v);
-      if (st === "locked" || (n.kind === "lesson" && !lessonKnown(n, g)) || (n.kind === "skill" && revealOf(n) !== "open")) continue;
+      if ((n.kind === "lesson" && !lessonKnown(n, g)) || (n.kind === "skill" && revealOf(n) !== "open")) continue;
       const r = route(n.id);
       goals.push({ n, st, cost: r.cost, gates: r.path.filter((id) => NODE_BY_ID[id].kind === "gate").length });
     }
@@ -834,7 +812,6 @@ export function openBoard({ place = null, onExit = null } = {}) {
       return `相談できる。次に${who}に会った時に話を聞こう`;
     }
     if (st === "pending") return "仮置き中。決定するまでは「やめる」で戻せる";
-    if (st === "locked") return "結界の先。物語が進むと結界が解けて道が開く";
     // 授業は、ながれの図の「今」の手順を一文で言う（SBD139）
     if (node.kind === "lesson") {
       if (!lessonKnown(node, g)) return "物語が進んで出会うと、誰の授業かが分かる";
@@ -1245,20 +1222,7 @@ export function openBoard({ place = null, onExit = null } = {}) {
     close();
   }
 
-  // 章が進んで初めて盤を開いた: 新しく開いた範囲のマスを光らせ、封が解けたことを知らせる（SBD42）
-  const fresh = new Set();
-  if (ringsOpen() > g.seenRing) {
-    for (const n of NODES) if (n.ring > g.seenRing && n.ring <= ringsOpen()) fresh.add(n.id);
-    const firstFresh = NODES.find((n) => fresh.has(n.id));
-    if (firstFresh) board = firstFresh.board;
-    g.seenRing = ringsOpen();
-    const banner = el("div.gb-opened", { role: "status", dataset: { test: "board-opened" } }, [
-      el("b", { text: "結界が解けた" }), el("span", { text: "心得の盤に、新しい道が開いた" }),
-    ]);
-    root.append(banner);
-    setTimeout(() => banner.remove(), 3200);
-    setTimeout(() => { fresh.clear(); if (current?.owner === owner && root.isConnected) render(); }, 3200);
-  }
+  // 章が進んで結界が解けた知らせ（SBD42）は、盤が章で閉じなくなったので出さない（SBD159）
   const control = {
     peek: () => ({ board, selected, armed, pending: [...pending], target: g.target || null, canLight, place, rebuilding: !!rebuilding,
       finishing, g, view: renderedView || view() }),

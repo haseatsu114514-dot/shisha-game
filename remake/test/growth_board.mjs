@@ -207,7 +207,7 @@ for (const k of board.BOARD_KEYS) {
   assert.equal(board.perkOf(board.boardNodes("body").find((n) => n.peak)).name, "基礎", "極みは基礎");
   const notable = board.boardNodes("body").find((n) => n.notable === "ironsleep");
   assert.equal(board.perkOf(notable).notable.name, "不眠の体");
-  assert.equal(board.perkOf(notable).text, "寝た時の体力の回復 ＋9%（端数は次の睡眠へ）", "要のマスは帯の倍率×1.5（SBD73）。眠りの単位は2%（2026-11-02 補正）");
+  assert.equal(board.perkOf(notable).text, "寝た時の体力の回復 ＋13.5%（端数は次の睡眠へ）", "要のマスは帯の倍率×1.5（SBD73）。眠りの単位は3%（2026-11-02 に2%・SBD160 で3%）");
   for (const n of board.NODES.filter((x) => x.kind === "stat" && !x.peak)) assert(board.SQUARE_PERKS[n.board].perks[n.perk], `${n.id}: 恩恵が決まっている`);
 }
 // 店番の能力は近くと台座の先に分け、同じ帯の能力2マス分を1マスに集約する。
@@ -221,7 +221,7 @@ for (const [key, boardKey, ids, amounts] of [
   assert.equal(total(ids), amounts[0] + amounts[1]);
   assert.deepEqual(ids.map((id) => N[id].band), [1, 3]);
 }
-for (const [id, value] of Object.entries({ B2: 8, B17: 1.8, S3: 12, S14: 18, W1: 4, W13: 6 })) {
+for (const [id, value] of Object.entries({ B2: 12, B17: 2.4, S3: 16, S14: 24, W1: 8, W13: 12 })) { // SBD160 で基準を上げた後の値
   assert.equal(Number(/[\d.]+/.exec(board.perkOf(N[id]).text)[0]), value);
 }
 assert.deepEqual(board.HIDANE_NAME, { any: "火種", body: "紅火", sense: "蒼火", wisdom: "翠火" }, "火種の名前（SBD62）");
@@ -239,7 +239,7 @@ assert.equal(board.statCount("body", new Set([...bodyCore, "K20"])), 25);
 assert.equal(board.statsFilled("body", bodyCore), true, "K20は極みの条件に含めない");
 assert.deepEqual(board.BOARD_KEYS.map(board.statTotal), [26, 26, 26]);
 assert.equal(N.K20.kind,"stat");assert.equal(N.K20.perk,"charm");assert.equal(N.K20.cost,2);
-assert.equal(board.perkOf(N.K20).text,"好感度が上がりやすく（＋5%）","火種2のマスは恩恵も2マス分（SBD112）");
+assert.equal(board.perkOf(N.K20).text,"好感度が上がりやすく（＋10%）","火種2のマスは恩恵も2マス分（SBD112。人柄の基準は SBD160 で1→2）");
 for (const k of board.BOARD_KEYS) {
   const sk = [...board.SKILLS,...board.STAT_UPGRADES].filter((x) => x.board === k);
   assert.equal(sk.reduce((n, x) => n + x.cost, 0), 38, `${k}: スキルの火種は各38（v15 でユニークなスキルの火種2を足した。v16 は店番のスキルの2を、火種7→6の2つで相殺）`);
@@ -252,10 +252,8 @@ assert.equal(board.BOARD_TOTAL_COST, 204, "盤の全部で204（v15。v14 まで
 // v15（SBD154）で盤が198→204になったので、設計の140だけでは 68.6%。優勝の火種（SBD110 以降の上乗せ）を数えて約7割（71.6%）
 assert(146 >= 0.7 * board.BOARD_TOTAL_COST, "中央の1周目の火種（約146）で、3つの盤をどれも7割まで開ける");
 assert.equal(board.BOARD_TOTAL_COST, growth.BOARD_TOTAL, "盤の全部と火種の上限が同じ");
-const cumulative = [1, 2, 3, 4, 5].map((r) => board.NODES.filter((n) => n.ring <= r).reduce((a, n) => a + n.cost, 0));
-const received = [29, 58, 87, 116, 155]; // 中央の遊び方で章末までに受け取る火種（1.6。1レベル2つ）に、各章の大会の優勝の火種3つ（SBD110）を足した上振れ
-cumulative.forEach((c, i) => assert(c > received[i], `第${i + 1}章: 開く範囲（${c}）が受け取る火種（${received[i]}）より多い`));
-for (let i = 1; i < 5; i++) assert(cumulative[i] > cumulative[i - 1], `第${i + 1}章で新しい範囲が開く`);
+// 章ごとに開く範囲（51／104／157／201／204）は SBD159（2026-12-04 オーナー「好きに育成できるように章でのロックは外したり」）で無くした。
+// 盤は第1章から全部開いていて、受け取った火種より灯せる所が少なくなる章は無い（下の「規則」で第1章から全部灯せることを確かめる）
 assert(board.LESSONS.every((l) => N[l.id].cost === 0), "授業は火種いらず");
 // 段はなくした（SBD63）。段の「できること」は ✦のマスに移した
 for (const name of ["STEP_TEXT", "QUALITY_STEPS", "RANKS", "LESSON_MIN_STEP", "stepOf", "stepForCount", "squaresToNextStep", "rankOfStep"]) assert.equal(board[name], undefined, `${name} は無い`);
@@ -273,11 +271,22 @@ const firstOf = (k) => board.boardNodes(k).find((n) => n.kind === "stat" && n.li
 const B = firstOf("body"), S = firstOf("sense"), W = firstOf("wisdom");
 const nextOf = (id, exclude = []) => N[id].links.find((l) => l !== board.HUB && N[l].kind === "stat" && !exclude.includes(l));
 
-// 火種が無い・つながっていない・章で開く
+// 火種が無い・つながっていない。章では閉じない（SBD159）
 assert.equal(status(B), "short");
 assert.equal(status(nextOf(B)), "far", "隣が灯っていないマスはつながっていない");
 const ring2 = board.boardNodes("body").find((n) => n.ring === 2 && n.kind === "stat");
-assert.equal(status(ring2.id), "locked", "第2章の範囲は第1章では鍵");
+assert.equal(status(ring2.id), "far", "第2章向けのマスも第1章で鍵にならない（道がまだなだけ）");
+assert(board.NODES.every((n) => status(n.id) !== "locked"), "第1章でも「章で閉じた」マスは無い");
+{
+  // 第1章のまま、火種と色の火が十分あれば、授業のほかは盤の全部（色の台座・関門の先の強いスキル・極み）を灯せる
+  const keep = JSON.parse(JSON.stringify(g));
+  Object.assign(g.hidane, { any: 400, body: 4, sense: 4, wisdom: 4 });
+  const all = board.NODES.filter((n) => n.kind !== "lesson").map((n) => n.id);
+  // スミさんの授業（第1章から分かる・♥いらず）は道の途中にあるので一緒に灯す
+  const lit = board.replay(g, [...all, ...board.LESSONS.filter((l) => l.who === "sumi").map((l) => l.id)]).pending;
+  assert.deepEqual(all.filter((id) => !lit.includes(id)), [], "第1章で盤の全部に届く");
+  Object.assign(g, keep);
+}
 g.hidane.any = 3;
 assert.equal(status(B), "available");
 
@@ -419,7 +428,7 @@ core.state.affinity.adam = 0;
   const known = (id) => board.lessonKnown(N[id], gg);
   assert.equal(board.lessonShown(N["M-B2"], gg), true, "授業のマスはいつも盤に出る");
   assert.equal(known("M-B2"), false, "まだ会っていないクラウドの授業は伏せる");
-  assert.equal(board.nodeStatus(N["M-B2"], gg, board.replay(gg, [])), "locked", "第1章では第2章の授業は封");
+  assert.equal(board.nodeStatus(N["M-B2"], gg, board.replay(gg, [])), "sealed", "第1章では第2章の人の授業は伏せた錠（盤の章のロックは無い。SBD159）");
   assert.equal(board.NODES.filter((n) => n.trail).length, 0, "授業だけにつながる小道のマスは無い");
   assert.equal(known("M-S1"), true, "スミさんは最初から");
   core.state.affinity.kuraudo = 1;
@@ -527,10 +536,10 @@ assert.equal(board.LESSONS.filter((l) => l.reward === "stat").length, 0);
 assert.equal(board.statCount("sense", new Set(["M-S3"])), 0);
 assert.equal(board.LESSONS.find((l) => l.id === "M-S3").name, "安心できる色");
 
-// 第2章で第2章の範囲が開く
+// 物語の進み（授業の中身が分かる章）は第2章で2
 core.state.chapter = 2;
 assert.equal(board.ringsOpen(), 2);
-assert.notEqual(status(ring2.id), "locked");
+assert.equal(status(ring2.id), status(ring2.id, []), "第2章でも盤のマスの状態は章で変わらない");
 core.state.chapter = 1;
 
 // v2 の盤の灯し方は、払った火種を同じ種類で返して最初から（習得した授業は残す。SBD53）
