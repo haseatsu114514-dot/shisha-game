@@ -883,7 +883,7 @@ await suite("look_vertical", async (check) => {
       await page.locator(t("vt-row-" + id)).tap();
       assert.equal(await page.locator(t("vt-map-list")).isVisible(), false, "choosing a row closes the list");
     };
-    // 斜め向かいの店より、Dr.fookah の下に並ぶ観音堂を優先する。
+    // 斜め下の PEPPERMINT より、Dr.fookah の下に並ぶ観音堂を優先する。
     await selectRow("shop");
     await pad(page, "down");
     assert.deepEqual(await selected(), { mine: "kannon", live: "kannon" });
@@ -894,7 +894,8 @@ await suite("look_vertical", async (check) => {
     assert.equal(await disabled.textContent(), "行けない");
     assert(await disabled.isDisabled());
 
-    // 家の真上に近い tonari を優先し、同じ経路で家へ戻る。
+    // 家（右のマンション）から上は、遠くの KEMURIYA より左上の tonari を選ぶ。
+    // tonari から下は、斜め下の家より真下の EDEN を優先し、同じ経路で tonari へ戻る。
     await selectRow("rest");
     assert.equal(await page.locator(t("vt-a")).textContent(), "休む");
     const samePin = await page.locator(t("vt-pin-tonari")).elementHandle();
@@ -902,7 +903,9 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual(await selected(), { mine: "tonari", live: "tonari" });
     assert.equal(await page.locator(t("vt-dp-down")).getAttribute("aria-label"), "下");
     await pad(page, "down");
-    assert.deepEqual(await selected(), { mine: "rest", live: "rest" });
+    assert.deepEqual(await selected(), { mine: "adam", live: "adam" });
+    await pad(page, "up");
+    assert.deepEqual(await selected(), { mine: "tonari", live: "tonari" });
     assert.equal(await page.locator(t("vt-map-list")).isVisible(), false);
     assert(await samePin.evaluate(node => node.isConnected), "moving the camera keeps the signs mounted");
     const top = byY.at(-1).id;
