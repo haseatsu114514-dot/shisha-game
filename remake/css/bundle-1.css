@@ -1666,7 +1666,7 @@ button.lime-push:focus-visible { outline: 3px solid var(--lime); outline-offset:
   position: absolute; right: -2px; bottom: -1px;
   padding: 1px 3px; border-radius: 4px;
   color: white; background: #16723a;
-  font-size: 10px; font-weight: 800; line-height: 1.1; letter-spacing: 0;
+  font-size: 12px; font-weight: 800; line-height: 1.1; letter-spacing: 0;
 }
 .lp-body { flex: 1; min-width: 0; }
 .lp-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; line-height: 18px; }
