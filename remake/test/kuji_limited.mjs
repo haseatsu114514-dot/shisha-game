@@ -142,6 +142,8 @@ const source = readText("remake/js/daily/kuji.js");
 const pick = (re, label) => { const m = source.match(re)?.[0]; assert(m, `kuji.js の ${label} が見つかる`); return m; };
 const grantSource = pick(/^function grant\(prize, price = 0\) \{[\s\S]*?^\}\n/m, "grant()");
 const takeSource = pick(/^function takeTicket\(g, box, pay = "money"\) \{[\s\S]*?^\}\n/m, "takeTicket()");
+const drawSource = pick(/^async function draw\(g, box, pay = "money"\) \{[\s\S]*?^\}\n/m, "draw()");
+const notedSource = pick(/^const noted = \(prize\) =>[\s\S]*?券上限" \};\n/m, "noted");
 const dupeSource = pick(/^const withDupe = [^\n]*\n/m, "withDupe");
 const ticketSource = readText("remake/js/daily/kuji-tickets.js").replace(/^import .*;\s*$/gm, "").replace(/\bexport /g, "");
 function setup({ owned = [], money = 0, tickets = 0 } = {}) {
@@ -153,8 +155,11 @@ function setup({ owned = [], money = 0, tickets = 0 } = {}) {
     spendableMoney: st => st.money,
     settleGrowth() { return { claimed: [] }; }, // 限定の台くじを引き切っても火種は出ない
     save() { ctx.saves += 1; },
+    yen: n => String(n),
+    machineOf: () => ({ look: "walnut", title: "シーシャくじ" }),
+    reveal: async () => { ctx.revealedAt = ctx.saves; }, // 演出に入った時点で保存が済んでいるかを見る
   };
-  vm.runInNewContext(`${ticketSource}${grantSource}${dupeSource}${takeSource}this.grant = grant; this.withDupe = withDupe; this.takeTicket = takeTicket;`, ctx);
+  vm.runInNewContext(`${ticketSource}${grantSource}${dupeSource}${takeSource}${notedSource}${drawSource}this.grant = grant; this.withDupe = withDupe; this.takeTicket = takeTicket; this.draw = draw;`, ctx);
   return ctx;
 }
 const melty = sPrizes.find(p => p.equipId === "stand_custom_melty");
@@ -195,7 +200,13 @@ assert.equal(got.prize.equipId, "stand_custom_engraved");
 assert.equal(box.drawn, 1);
 assert.equal(t.state.kujiTickets, 1, "くじ券を20枚使った");
 assert.equal(t.state.money, 50000, "お金は使わない");
-assert.equal(t.saves, 1, "引いた直後に保存");
+// 保存は takeTicket でなく draw() が担う（#4767の一括保存化で移動）。引いた直後・演出の前に1回だけ保存される。
+const td = setup({ money: 50000, tickets: 21 });
+const drawBox = boxOf(g, "stand_custom_engraved");
+await td.draw(g, drawBox, "ticket");
+assert.equal(drawBox.drawn, 1);
+assert.equal(td.saves, 1, "引いた直後に保存");
+assert.equal(td.revealedAt, 1, "保存は演出の前");
 assert.equal(t.takeTicket(g, box, "ticket"), undefined, "20枚に足りなければ引けない");
 assert.equal(box.drawn, 1);
 assert.equal(t.state.kujiTickets, 1, "足りない時は減らさない");

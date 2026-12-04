@@ -176,11 +176,11 @@ console.log('PASS: initial report and legacy complete checkpoint automatically e
 // #1925: actual calendar invitation paths + actual commute/station/fare logic.
 // UI, meeting VN and reward presentation are controlled; LOAD is owner replacement.
 const invitations = new vm.SourceTextModule(read('remake/js/daily/invitations.js'), { context });
-await invitations.link(() => { throw Error('Unexpected invitation import'); });
+await invitations.link(spec => spec === '../core/travel-budget.js' ? moduleAt('remake/js/core/travel-budget.js') : (() => { throw Error('Unexpected invitation import'); })());
 await invitations.evaluate();
 const invitationHook = prep.match(/beforeInvitation: ([\s\S]*?),\n    mapOptions:/);
 assert(invitationHook, 'Chapter 2 connects invitation travel');
-const beforeInvitation = vm.runInNewContext('(' + invitationHook[1] + ')', { returnCityHome: commute.namespace.returnCityHome });
+const beforeInvitation = vm.runInNewContext('(' + invitationHook[1] + ')', { returnCityHome: commute.namespace.returnCityHome, travelToLocalInvitation: commute.namespace.travelToLocalInvitation });
 const takeSource = calendar.slice(calendar.indexOf('async function takeAction()'), calendar.indexOf('\nasync function performSpotAction('));
 const invitationSource = calendar.slice(calendar.indexOf('function postponeUnaffordableInvitation('), calendar.indexOf('\nfunction cancelSamechanAppointment('));
 const endSource = calendar.slice(calendar.indexOf('async function endDay('), calendar.indexOf('\nasync function advanceDay('));
