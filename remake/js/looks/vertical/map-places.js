@@ -25,9 +25,11 @@ export async function regionSpots(chapter, region) {
 }
 
 // 縦画面の全体地図。看板の下端が街路や建物に来るよう、背景に対する百分率で配置する。
+// 橙須の地図は、ピンの足元の建物をその店らしく描いてある（#4772。asset_sources/map-osu-redraw-4772/）。
+// 位置を動かす時は地図の絵も合わせて描き直す。線路・タワー・ドーム・観音堂・アーケード・招き猫には看板を立てない。
 const HOME_PINS = {
-  shop: [15, 20], naru: [56, 22], shishark: [80, 24],
-  station: [9, 39], choizap: [26, 44], adam: [47, 46], tonari: [69, 46],
+  naru: [38, 19], shop: [62, 17], adam: [50, 30], shishark: [88, 38],
+  station: [9, 39], choizap: [26, 40], tonari: [69, 46],
   kannon: [17, 65], minto: [35, 69], c_station: [55, 71], cafe: [78, 71],
   ch5_to_tokyo: [9, 90], axe_bar: [32, 94], rest: [68, 91],
 };
