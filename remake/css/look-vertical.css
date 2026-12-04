@@ -1484,9 +1484,22 @@ body.reduce-shake .vt-ct-flash { display: none; }
 .vt-motion { position: fixed; left: 0; top: 0; z-index: 1000; width: 720px; height: 1280px; overflow: hidden; transform-origin: 0 0; pointer-events: none; font-family: var(--font); }
 .vt-motion:empty { visibility: hidden; }
 .vt-motion > * { pointer-events: auto; }
-/* 入店の看板。720px の演出の舞台に合わせ、地図から独立した明るい台紙に採用部分を大きく出す。 */
-.vt-motion > .store-arrival { background: #0e0a18a8; pointer-events: none; }
+/* 入店の看板。720px の演出の舞台に合わせ、光の中で採用ロゴの台紙が立ち上がって店内へ抜ける。 */
+.vt-motion > .store-arrival { background: radial-gradient(circle at 50% 48%, #261c38d8, #0b0814ec 74%); pointer-events: none; }
+.vt-motion > .store-arrival .store-arrival-aura {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 760px;
+  height: 760px;
+  margin: -380px 0 0 -380px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff5dc7a 0%, #f1d49438 42%, transparent 72%);
+  pointer-events: none;
+}
 .vt-motion > .store-arrival.mo-portrait .store-arrival-card {
+  position: relative;
+  overflow: hidden;
   box-sizing: border-box;
   width: 648px;
   min-height: 390px;
@@ -1494,11 +1507,25 @@ body.reduce-shake .vt-ct-flash { display: none; }
   background: #fffdf7;
   border: 2px solid #d9c7a5;
   border-radius: 18px;
-  box-shadow: 0 24px 72px #08050eb3;
+  box-shadow: 0 0 48px #ffe4a840, 0 24px 72px #08050eb3;
+}
+.vt-motion > .store-arrival.bare.mo-portrait .store-arrival-card::after {
+  content: "";
+  position: absolute;
+  inset: -20% -35%;
+  background: linear-gradient(110deg, transparent 36%, #ffffff85 50%, transparent 64%);
+  transform: translateX(-110%);
+  animation: vt-store-sheen 0.62s 0.14s ease-out both;
+  pointer-events: none;
+}
+@keyframes vt-store-sheen { from { transform: translateX(-110%); } to { transform: translateX(110%); } }
+@media (prefers-reduced-motion: reduce) {
+  .vt-motion > .store-arrival.bare.mo-portrait .store-arrival-card::after { display: none; animation: none; }
 }
 .vt-motion > .store-arrival.mo-portrait .store-arrival-card:has(.store-logo.on-dark) {
   background: #1f1a29;
   border-color: #9d879e;
+  box-shadow: 0 0 48px #c3b0ff38, 0 24px 72px #08050eb3;
 }
 .vt-motion > .store-arrival .store-logo { transform: scale(1.55); }
 .vt-motion > .store-arrival .store-logo.missing { font-size: 26px; }

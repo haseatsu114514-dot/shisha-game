@@ -7,20 +7,43 @@ import { SE } from "./audio.js";
 import { mountMotion } from "./motion-frame.js";
 
 export function withStoreArrival(host, curtain, opts, { fast = false, reduced = false } = {}) {
-  if (opts?.anonymous || !hasStoreLogo(opts?.spotId)) return curtain; // 名前を伏せた行き先ではロゴで明かさない
+  const logoId = opts?.logoId || opts?.spotId;
+  if (opts?.anonymous || !hasStoreLogo(logoId)) return curtain; // 名前を伏せた行き先ではロゴで明かさない
   const bare = !!curtain.bareLogo && !fast && !reduced;
-  let node = null, shownAt = 0, released = false;
+  let node = null, card = null, aura = null, shownAt = 0, released = false;
   const covered = curtain.covered.then(() => {
+    card = el("div.store-arrival-card", [
+      storeLogo(logoId, { width: 360, height: 208 }),
+    ]);
     node = el(bare ? "div.store-arrival.bare" : "div.store-arrival", {
       "aria-hidden": "true", dataset: { test: "store-arrival", store: opts.spotId },
-    }, [el("div.store-arrival-card", [
-      storeLogo(opts.spotId, { width: 360, height: 208 }),
-    ])]);
+    }, [card]);
     const { frame } = mountMotion(node, { host, portrait: true });
+    if (bare && frame.portrait) {
+      aura = el("i.store-arrival-aura", { "aria-hidden": "true" });
+      node.prepend(aura);
+    }
     if (!fast) SE.door?.(); // 店のロゴが出るのに合わせて扉の音（早送り中は鳴らさない）
     shownAt = performance.now();
-    if (bare) move(node, [{ opacity: 0, transform: frame.portrait ? "scale(.96)" : "scale(.92)" }, { opacity: 1, transform: "none" }], 220, { easing: "ease-out" });
-    else if (!fast && !reduced) move(node, [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], 160, { easing: "ease-out" });
+    if (bare) {
+      if (frame.portrait) {
+        move(node, [{ opacity: 0 }, { opacity: 1 }], 200, { easing: "ease-out" });
+        if (aura) move(aura, [{ opacity: 0, transform: "scale(.55)" }, { opacity: 1, transform: "scale(1.06)" }], 380, { easing: "cubic-bezier(.16,1,.3,1)" });
+        move(card, [
+          { opacity: 0, transform: "translateY(22px) scale(.76)" },
+          { opacity: 1, transform: "translateY(-3px) scale(1.03)", offset: 0.7 },
+          { opacity: 1, transform: "none" },
+        ], 320, { easing: "cubic-bezier(.16,1,.3,1)" });
+      } else {
+        move(node, [
+          { opacity: 0, transform: "scale(.86)" },
+          { opacity: 1, transform: "scale(1.02)", offset: 0.72 },
+          { opacity: 1, transform: "none" },
+        ], 260, { easing: "cubic-bezier(.16,1,.3,1)" });
+      }
+    } else if (!fast && !reduced) {
+      move(node, [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], 160, { easing: "ease-out" });
+    }
   });
   // 煙のにじみ（transitions.js smokeCurtain）と地図へ寄る移動は、前の背景を受け取る dissolve() も中継する
   return { covered, ...(curtain.dissolve ? { dissolve: (nodes) => curtain.dissolve(nodes) } : {}), async release() {
@@ -28,11 +51,18 @@ export function withStoreArrival(host, curtain, opts, { fast = false, reduced = 
     released = true;
     try {
       await covered;
-      await sleep(Math.max(0, (fast ? 80 : 650) - (performance.now() - shownAt)));
+      await sleep(Math.max(0, (fast ? 80 : 700) - (performance.now() - shownAt)));
       if (bare) {
         // ロゴがふくらんで消えるのと同時に、光が引いて店内が見えはじめる
-        const scale = node.classList.contains("mo-portrait") ? 1.08 : 1.18;
-        await Promise.all([move(node, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: `scale(${scale})` }], 300, { easing: "ease-in" }), curtain.release()]);
+        const portrait = node.classList.contains("mo-portrait");
+        const scale = portrait ? 1.14 : 1.18;
+        const exit = portrait && card
+          ? Promise.all([
+            move(card, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: `scale(${scale})` }], 300, { easing: "ease-in" }),
+            move(node, [{ opacity: 1 }, { opacity: 0 }], 320, { easing: "ease-in" }),
+          ])
+          : move(node, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: `scale(${scale})` }], 300, { easing: "ease-in" });
+        await Promise.all([exit, curtain.release()]);
         return;
       }
       if (!fast && !reduced) await move(node, [{ opacity: 1 }, { opacity: 0 }], 130, { easing: "ease-in" });

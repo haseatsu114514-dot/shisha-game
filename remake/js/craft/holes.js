@@ -53,7 +53,7 @@ function previousFoil(cs, templates) {
   return { foil, template };
 }
 
-async function chooseTemplate(panel, cs) {
+async function chooseTemplate(panel, cs, freshPhases) {
   // Saved sessions keep their captured choices and selected legacy layout.
   const available = cs.availableHoleTemplateIds || availableHoleTemplates().map(template => template.id);
   const templates = HOLE_TEMPLATES.filter(template => available.includes(template.id) || template.id === cs.holeTemplateId);
@@ -115,7 +115,7 @@ async function chooseTemplate(panel, cs) {
     ringsForTemplate(selected).forEach((ring, i) => {
       for (let k = 0; k < ring.targets; k++) {
         if (!recalled) {
-          const a = -Math.PI / 2 + k * 2 * Math.PI / ring.targets;
+          const a = (freshPhases?.get(ring.id) ?? -Math.PI / 2) + k * 2 * Math.PI / ring.targets;
           plane.append(el("i.foil-marker.planned", { style: holePosition(a, ring.r), dataset: { ring: ring.id } }));
           continue;
         }
@@ -181,7 +181,9 @@ export async function runHoles(cs) {
   // 穴あけのお手本動画は廃止（#3815）。押し加減は「穴を開ける」の中の目盛りと「?」の説明で伝える。
   const panel = stepPanel("holes", "アルミ穴あけ", "配置図を見てテンプレートを選ぶ。開始すると、光る目印の近くを針が動く", { brief: "穴の配置を選んでから、穴あけを始める" });
   if (tutorial && !await explainTutorialStep(cs, "holes")) return;
-  const { template, recalled, redo } = await chooseTemplate(panel, cs);
+  // 開始直後のプレビューと本番で目印の配置がずれないよう、リングごとの開始位相はここで一度だけ決めて両方で共有する。
+  const freshPhases = new Map(RINGS.map((ring) => [ring.id, rand(0, Math.PI * 2)]));
+  const { template, recalled, redo } = await chooseTemplate(panel, cs, freshPhases);
   if (!isCurrent()) return;
   // リニューアル（CRN02・05・08）: リングが埋まると自動で次へ・判定は穴のそば・刺した点の閃光・結果でアルミを残す。
   // 桜井版（CRN16）: リニューアル前のとおり「次のリングへ」「穴あけを終えて結果へ」のボタン・判定は右の札・小さな火の粉だけ。
@@ -276,7 +278,7 @@ export async function runHoles(cs) {
     const holes = saved ? saved.holes.filter(({ k }) => !redo.has(`${i}:${k}`)) : [];
     const taken = Array.from({ length: rg.targets }, (_, k) => !!saved && !redo.has(`${i}:${k}`));
     const ring = {
-      ...rg, holes, taken, phase: saved?.phase ?? rand(0, Math.PI * 2), extra: 0,
+      ...rg, holes, taken, phase: saved?.phase ?? freshPhases.get(rg.id) ?? -Math.PI / 2, extra: 0,
       aim: Math.max(0, taken.indexOf(false)), // いま狙っている目印
     };
     holes.forEach(hole => countHole(ring, hole));
@@ -337,7 +339,11 @@ export async function runHoles(cs) {
       next?.classList.add("next");
       highlighted = next;
     }
-    putProp(cursor, "hidden", ringComplete());
+    const hidden = ringComplete();
+    if (cursor.hidden !== hidden) {
+      cursor.hidden = hidden;
+      cursor._onNeedle?.({ hidden });
+    }
   };
   let lastNeedle = null;
   const drawNeedle = (t) => {
@@ -355,6 +361,15 @@ export async function runHoles(cs) {
     putClass(cursor, "pressing", !!press);
     if (cursor.style.getPropertyValue?.("--press") !== pressed) cursor.style.setProperty("--press", pressed);
     putData(cursor, "depth", depth);
+    cursor._onNeedle?.({
+      x: Math.cos(angle) * ring.r * 100,
+      y: Math.sin(angle) * ring.r * 100,
+      resting,
+      pressing: !!press,
+      pressed: Number(pressed),
+      depth,
+      hidden: cursor.hidden,
+    });
     if (tutorial) putText(punchLabel, firstHole && depth
       ? (depth === "shallow" ? "少し押したまま" : depth === "small" ? "今、離そう" : "次は早めに離そう")
       : "穴を開ける");
