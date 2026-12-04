@@ -13,28 +13,32 @@
    （day_01 は店が正面向きの箱で街から浮いていた。2026-12-04 オーナー「斜めになってるスポットが多いので自然に　駅も自然に」）
 4. `python3 regen.py fit day_05.png --n 3` … 店の建物を、周りの建物1棟ぶん（2〜3階建て）の大きさに縮めて描き直す → `originals/day_06.png`〜`day_08.png`
    （day_05 は店がアーケードや周りの建物の2〜3倍あり、街に馴染まなかった。2026-12-04 オーナー「アーケードに対して店がやけに大きいとかへん」）
-5. `python3 regen.py night day_07.png --n 2` … 採用した昼を、前の夜版の照明で夜にする → `originals/night_05.png`・`night_06.png`
-6. `python3 regen.py export day_07.png night_06.png` … 1920x1080 に縮めて `assets/backgrounds/bg_osu_map_{day,night}.png` へ。
+5. `python3 regen.py blend day_07.png --n 3` … 店も周りと同じ格子・角度・造りの普通の建物にし、1階にだけ控えめな手がかり（日よけの色・店先）を残す
+   → `originals/day_09.png`〜`day_11.png`（day_07 は店が斜めや正面を向き、造りも周りと違って浮いていた。
+   2026-12-04 オーナー「店が斜めを向いてたりも変　ぱっと見で分からなくてもいいから街に馴染ませたい」）
+6. `python3 regen.py night day_11.png --n 2` … 採用した昼を、前の夜版の照明で夜にする → `originals/night_07.png`・`night_08.png`
+7. `python3 regen.py export day_11.png night_08.png` … 1920x1080 に縮めて `assets/backgrounds/bg_osu_map_{day,night}.png` へ。
    続けて `python3 remake/tools/build_images.py`（webp）と `python3 tools/background_catalog.py sync`
 
 各回のプロンプト・入力・所要時間は `originals/log.jsonl`。
 
 ## 採用
 
-- 昼: `day_07.png`（day_05 の店を街の縮尺に縮めた版。店は周りと同じ向き、駅はホームの屋根・改札・バスとタクシーの駅前広場）
-- 夜: `night_06.png`
-- 不採用: day_01〜03（店が正面向き）、day_04（駅前が狭い）、day_05（店が大きすぎる）、day_06（下の段の店がまだ大きい）、day_08（KEMURIYA がまだ大きい）、
-  night_01〜04（前の昼から作った夜）、night_05（明るすぎる）
+- 昼: `day_11.png`（店は周りと同じ大きさ・角度・造りの普通の建物で、1階の日よけの色や店先だけが手がかり。SHISHARK は店先に小さなサメ）
+- 夜: `night_08.png`
+- 不採用: day_01〜03（店が正面向き）、day_04（駅前が狭い）、day_05（店が大きすぎる）、day_06〜08（店が斜めや正面を向き、造りが周りと違う）、
+  day_09・10（day_11 とほぼ同じ。SHISHARK の手がかりが無い）、night_01〜07（前の昼から作った夜、または明るすぎる）
 
 ## 描き方の決まり
 
 - 名所は前の地図の位置のまま: 線路と川（左上）・テレビ塔と楕円のガラス屋根の広場（右上）・観音堂と鳥居（左）・十字のアーケードと招き猫（中央）・神社（中央右）・右の賃貸マンション＝家
-- 店の建物は周りの建物1棟ぶんの大きさ（2〜3階建て）で、周りと同じ等角の向き。店先を通りに向け、色・日よけ・店先・小さな飾り一つで何の店か分かるようにする
+- 店の建物は周りの建物1棟ぶんの大きさ（2〜3階建て）で、周りと同じ等角の向き・同じ造り（屋上の室外機や窓の並び）にする。
+  街に馴染むことを、ぱっと見で何の店か分かることより優先し、手がかりは1階の日よけの色や店先だけにする
 - ピンの看板は店の屋根の上に足を立て、店先が看板の下に見えるようにする
 - 文字・ロゴ・ピン・アイコンは描かせない。シーシャ・フーカー・水たばこの道具は描かせない（描くときは `docs/shisha_reference.md` の手順が要る）
 - ピンは出来上がった地図で建物の位置を測って `remake/js/looks/vertical/map-places.js` の `HOME_PINS` に置く。1章の7か所（Dr.fookah・KEMURIYA・tonari・家・観音堂・PEPPERMINT・EDEN）が地図の全体に散るようにした
 
 ## ドット風の試作（MSV03・オーナーの選択待ち）
 
-- `python3 regen.py pixel day_07.png` … 同じ構図のままドット絵に描き直す → `originals/pixel_02.png`（pixel_01 は前の day_05 から）
-- 見比べた段: 元の絵／粗くするだけ（升目3px・4px。縮めて減色し、最近傍で戻す）／ドット絵に描き直し（`pixel_02` を升目3px・4px にそろえる）
+- `python3 regen.py pixel day_11.png` … 同じ構図のままドット絵に描き直す → `originals/pixel_03.png`（pixel_01・02 は前の day_05・day_07 から）
+- 見比べた段: 元の絵／粗くするだけ（升目3px・4px。縮めて減色し、最近傍で戻す）／ドット絵に描き直し（`pixel_03` を升目3px・4px にそろえる）

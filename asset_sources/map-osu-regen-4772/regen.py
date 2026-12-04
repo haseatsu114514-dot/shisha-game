@@ -6,6 +6,8 @@ python3 regen.py day [--n 2]        下絵から昼の地図を描く → origin
 python3 regen.py fix <昼の原画> [--n 2]  描いた昼の地図の店と駅を、街の斜めの向き（等角の格子）に合わせて描き直す
                                     → originals/day_NN.png
 python3 regen.py fit <昼の原画> [--n 3]  店の建物を街の縮尺（隣の建物1棟ぶん）に縮めて描き直す → originals/day_NN.png
+python3 regen.py blend <昼の原画> [--n 3]  店も街の格子・角度にそろえた普通の建物にし、1階に控えめな手がかりだけ残す
+                                    → originals/day_NN.png
 python3 regen.py pixel <昼の原画>   描いた地図を、同じ構図のままドット絵に描き直す試作 → originals/pixel_NN.png
 python3 regen.py night <昼の原画>   採用した昼の地図を、同じ街の夜にする → originals/night_NN.png
 python3 regen.py export <昼> <夜>   採用した2枚を原画 assets/backgrounds/bg_osu_map_*.png（1920x1080）に書き出す
@@ -129,6 +131,36 @@ FIT = ("Image 1 is the daytime city map of a Japanese visual novel game: a hand-
        "awning, shop front and one small decoration, with the same detail and brightness as its neighbours:\n{places}\n\n"
        "No icons, map pins, labels, readable text, letters, numbers or logos anywhere in the picture (sign panels stay plain). "
        "No shisha, hookah or water-pipe equipment.")
+# day_07 で店の建物がある場所（建物の中心。地図に対する百分率）と、1階に残す控えめな手がかり。
+# 店が斜めや正面を向いて街から浮く（2026-12-04 オーナー「店が斜めを向いてたりも変　ぱっと見で分からなくてもいいから街に馴染ませたい」）
+BLEND_AT = {
+    "shop": ((20, 39), "a dark grey shop front with a half-raised rolling shutter"),
+    "naru": ((47.5, 30), "a deep green awning over a calm warm-lit shop front"),
+    "choizap": ((34, 48), "a glass ground floor with a few exercise machines inside"),
+    "tonari": ((70, 51), "a honey-coloured wooden shop front with a few small coloured lantern lights"),
+    "shishark": ((84.5, 39), "a cobalt-blue shop front with round porthole windows and a small shark figure above the door"),
+    "cafe": ((57.7, 76), "red-brown brick walls and a brown-and-cream striped awning"),
+    "minto": ((37, 89), "a mint-green ground floor with a pink and white striped awning"),
+    "axe_bar": ((52.5, 92), "a dark timber shop front with a big glass garage door"),
+    "adam": ((66, 90), "ivy on the walls, a crimson door and two small potted trees at the entrance"),
+    "c_station": ((86.7, 89), "a tall glass ground floor with warm light and teal sofas inside"),
+    "ch5_to_tokyo": ((9.5, 89), "a grey warehouse with a loading bay and a teal-cab delivery truck"),
+}
+BLEND = ("Image 1 is the daytime city map of a Japanese visual novel game: a hand-painted isometric bird's-eye view of a Japanese "
+         "downtown. Its ordinary buildings all stand on one isometric grid: their walls run parallel to the two diagonal street "
+         "directions, so every building shows its left face and its right face at the same angle. A few special buildings in it "
+         "break this: they are turned to a different angle, show one flat face to the viewer, or are drawn in a different way "
+         "from their neighbours, so they stand out and look pasted on. Repaint the whole map as one finished, seamless "
+         "illustration with exactly the same camera angle, framing, painted style and town layout: the same streets, "
+         "crossings, trees, the station on the elevated railway at the top left, and these landmarks unchanged: {landmarks}.\n\n"
+         "Make every building without exception stand on the same isometric grid at the same angle as its neighbours, with the "
+         "same proportions, rooftop clutter (air-conditioning units, water tanks), rows of windows, colours and level of detail. "
+         "The buildings at the positions below (percent of the picture from the left and from the top) are small shops: draw "
+         "each one as an ordinary low building of this town, the same size and angle as the buildings next to it, and give it "
+         "only a subtle hint on its ground floor that can be found when looking closely. Blending into the town matters more "
+         "than being recognisable:\n{places}\n\n"
+         "No icons, map pins, labels, readable text, letters, numbers or logos anywhere in the picture (sign panels stay plain). "
+         "No shisha, hookah or water-pipe equipment.")
 PIXEL = ("Image 1 is the finished daytime city map of a Japanese visual novel game. Redraw it as pixel art, like the town "
          "map of a polished 16-bit era role-playing game: the whole picture about 480 square pixels wide, crisp pixel edges, "
          "clean dark pixel outlines on the buildings, a limited colour palette with flat shading steps, no blur, no "
@@ -242,6 +274,15 @@ def fit(args):
         print("\n".join(pool.map(lambda _: call(files, prompt, args, "day"), range(args.n))))
 
 
+def blend(args):
+    d = Image.open(ROOT / "originals" / args.names[0]).convert("RGB")
+    places = "\n".join(f"- at about {x}% / {y}%: {hint}" for (x, y), hint in BLEND_AT.values())
+    prompt = BLEND.format(landmarks=LANDMARKS, places=places)
+    files = [("image[]", (args.names[0], png(d), "image/png"))]
+    with ThreadPoolExecutor(args.n) as pool:
+        print("\n".join(pool.map(lambda _: call(files, prompt, args, "day"), range(args.n))))
+
+
 def pixel(args):
     d = Image.open(ROOT / "originals" / args.names[0]).convert("RGB")
     files = [("image[]", (args.names[0], png(d), "image/png"))]
@@ -267,7 +308,7 @@ def export(args):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["guide", "day", "fix", "fit", "pixel", "night", "export"])
+    ap.add_argument("mode", choices=["guide", "day", "fix", "fit", "blend", "pixel", "night", "export"])
     ap.add_argument("names", nargs="*")
     ap.add_argument("--model", default="gpt-image-2.6-sunburst")
     ap.add_argument("--quality", default="high")
@@ -276,7 +317,7 @@ def main() -> int:
     if args.mode == "guide":
         print(guide())
     else:
-        {"day": day, "fix": fix, "fit": fit, "pixel": pixel, "night": night, "export": export}[args.mode](args)
+        {"day": day, "fix": fix, "fit": fit, "blend": blend, "pixel": pixel, "night": night, "export": export}[args.mode](args)
     return 0
 
 
