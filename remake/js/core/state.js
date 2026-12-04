@@ -942,17 +942,17 @@ const DOT_BACKGROUNDS_VERSION = 2;
 export const config = {
   portraitStyle: "new", // 採用済みの新版が既定。現行も設定で選べる
   portraitStyleVersion: 1, // 旧版の既定値・廃止画風を一度だけ新版へ移行
-  uiTheme: "paper",    // 会話枠と共通UI。ゲームの進行とは別の端末設定（既定は紙とラベンダー・DUI08）。
+  uiTheme: "paper",    // 会話枠と共通UIはこの一種類に固定（#4821で選択を廃止。既定は紙とラベンダー・DUI08）。
   look: "classic",     // 見た目の様式（新版／旧版／縦画面・core/look.js）。ここは保存が無い時の素の値で、既定（縦画面）は起動時に main.js の migrateLook が決める（LK24）。
   mute: false,       // すべての音を一時的に消す（旧キー muted は読み込み時に mute へ統一）
   bgmVolume: 0.5,
   seVolume: 0.7,
-  textSpeed: 2,      // 1=ゆっくり 2=ふつう 3=はやい 4=瞬時
+  textSpeed: 2,      // 1=ゆっくり 2=ふつう 3=はやい（4=瞬時は #4821 で廃止。旧保存値は読み込み時に2へ寄せる）
   autoSpeed: 2,      // 1=ゆっくり 2=ふつう 3=はやい
   skipSeenOnly: false, // SKIPは未読も送る。設定から既読のみにもできる。
   skipRangeVersion: 1,
   reduceShake: false,
-  voiceBlip: true,   // 文字送りの声（キャラ別の音程）
+  voiceBlip: true,   // 文字送りの声（キャラ別の音程）。#4821 でオフ設定を廃止し常時オン（旧保存値は読み込み時に無視）
   // 一度見た演出（連絡先交換・シフト終了）を2回目以降だけ短くする。初回は必ずフルで見せる。
   // 既定オフ＝現状どおり。くじ・チェキ・MG(#1081 H05)は短縮しない。既読判定は state.flags を使う。
   shortSeen: false,
@@ -986,6 +986,10 @@ export function loadConfig() {
     savedPortraitVersion = saved?.portraitStyleVersion;
   } catch { /* noop */ }
   if ("muted" in config) { config.mute = !!(config.mute || config.muted); delete config.muted; }
+  // #4821: 廃止した設定の旧保存値は無視し、固定の挙動へ寄せる（壊さないための正規化）。
+  config.uiTheme = "paper";
+  if (![1, 2, 3].includes(config.textSpeed)) config.textSpeed = 2;
+  config.voiceBlip = true;
   if (savedPortraitVersion !== 1 || !["classic", "previous"].includes(config.portraitStyle)) config.portraitStyle = "new";
   config.portraitStyleVersion = 1;
   // 既定は従来の絵（#4810）。新しい版で明示的にドット絵を選んだ場合だけ復元する。
