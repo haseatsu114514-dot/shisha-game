@@ -631,14 +631,15 @@ async function showChapterFourCommittedResult(result) {
   const parts = Object.entries(result.parts).map(([key, score]) =>
     `${({ water: "水入れ", holes: "穴", heat: "炭", shisha: "完成品", care1: "調整1", care2: "調整2" })[key]} ${score.toFixed(1)}`).join(" ／ ");
   const match = chapterFourProgress(state).match;
-  const notes = [result.failure ? "完了した工程から振り返ろう。" : `はじめは${result.rank}位。審査員三人、それぞれの10点が出揃った。`,
+  const votes = result.votes || match?.votes;
+  const judgeCount = Object.keys(votes || {}).length;
+  const notes = [result.failure ? "完了した工程から振り返ろう。" : `はじめは${result.rank}位。審査員の票が出揃った。`,
     ...(result.failure ? [] : [`総合 ${result.total.toFixed(1)} ／ ${parts}`]),
     ...craftReviewLines(match?.craft)];
   const { chapterFourStandingsView, playChapterFourVotes, CH4_CONTEST_MODAL, chapterFourNameOf } = await import("./ch4-standings.js");
   const show_ = await import("../craft/tournament-show.js");
   // 結果発表: 会場の拍手（1位はファンファーレも）。制作を完了できなかった時は鳴らさない。
   const reaction = () => { if (!result.failure) { SE.crowd?.(2.4); if (result.rank === 1) SE.fanfare?.(); } };
-  const votes = result.votes || match?.votes;
   const view = match?.votes ? chapterFourStandingsView({ ...match, votes }, { rows: result.rows, notes, test: "ch4-result", final: true }) : null;
   // この場で最後の票を入れた時だけ、票が入る進行を見せる（TSH05）。出そろうまで、見出しの順位と講評の行は伏せる。
   const before = view && !result.failure ? (await import("./ch4-tournament.js")).takeChapterFourLastVotes() : null;
@@ -647,7 +648,7 @@ async function showChapterFourCommittedResult(result) {
     const { resultCountdown } = await import("../craft/result.js");
     const { CH4_CONTESTANTS } = await import("./ch4-tournament-state.js");
     await resultCountdown(match.craft, show_.countdownKind(result.rank), null, { contestants: CH4_CONTESTANTS,
-      event: "HAZE: GRAND SMOKE", sub: "審査員3人、最後の持ち点の行方。", nameOf: chapterFourNameOf });
+      event: "HAZE: GRAND SMOKE", sub: `審査員${judgeCount}人、最後の持ち点の行方。`, nameOf: chapterFourNameOf });
     retireScreen();
   }
   const closed = modal({ title: result.failure ? "制作を完了できなかった" : before ? "世界大会の結果" : `世界大会 ${result.rank}位`,

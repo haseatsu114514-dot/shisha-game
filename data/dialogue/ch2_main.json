@@ -1672,7 +1672,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "何してるの、サメちゃん。"
+          "text": "何してるんですか、サメちゃん"
         },
         {
           "type": "set_flag",
@@ -1681,7 +1681,7 @@
         {
           "speaker": "samechan",
           "face": "serious",
-          "text": "隣の椅子まで、拳二つじゃ。ここでホースを渡すと、肘が当たるのう。"
+          "text": "隣の椅子まで、拳二つじゃ。ここでホースを渡すと、肘が当たるのう"
         },
         {
           "speaker": "",
@@ -1691,12 +1691,12 @@
         {
           "speaker": "samechan",
           "face": "ventriloquism",
-          "text": "余の尾びれが証拠じゃ。"
+          "text": "余の尾びれが証拠だ"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "人の肘で試さないんだ。"
+          "text": "人の肘で試さないんですね"
         },
         {
           "speaker": "sensu",

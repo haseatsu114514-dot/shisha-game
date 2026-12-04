@@ -1471,8 +1471,8 @@ await suite("ch5-full-flow", async check => {
     assert.equal(afterCraft.length, 5, JSON.stringify(afterCraft));
     assert.equal(afterCraft[0][1], "", "The adjustment line is narration");
     assert.deepEqual(afterCraft.slice(1), [
-      ["ch5_second_cup_adjust", "", "隣の席は、初めて見る顔だった。ホースを持つ手が、まだ硬い。"],
-      ["ch5_second_cup_adjust", "hajime", "初めてですよね。今日は、どのくらいゆっくりできますか"],
+      ["ch5_second_cup_adjust", "", "隣の席では、別の客が時計を見てからホースを手に取った。"],
+      ["ch5_second_cup_adjust", "hajime", "このあと、どのくらいゆっくりできますか"],
       ["ch5_second_cup_adjust", "customer", "……三十分くらい。このあと、人と会うので"],
       ["ch5_second_cup_adjust", "hajime", "なら、先にどうぞ。いちばん香るのは、今なので"],
     ]);
@@ -1502,7 +1502,7 @@ await suite("ch5-full-flow", async check => {
     assert.deepEqual(first.slice(-6).map(([, speaker, text]) => [speaker, text]).slice(0, 5), [
       ["sensu", "一つだけ聞く。君が作れない夜に来た客は、どうする"],
       ["hajime", "俺が作れない日は、つむぎちゃんが作ります。つむぎちゃんが作れない日は、俺が"],
-      ["", "客席の端で、つむぎがスケッチブックを胸に抱え直した。"],
+      ["", "見学席の端で、つむぎがスケッチブックを胸に抱え直した。"],
       ["sensu", "……それを、店と呼ぶんだろうな"],
       ["sensu", "だが、うちの新人の夜には、まだ隣がいない。……そこは、私の宿題だ"],
     ]);
@@ -1511,7 +1511,7 @@ await suite("ch5-full-flow", async check => {
     // 後半: 検品札で始まり、博士の最後の一言で終わる。温度計の一言は、第2章で借りていない保存では出ない。
     const second = (await readLines()).map(([, , text]) => text);
     assert.equal(second[1], "博士はケースを開けた。配線に、小さな検品札が付いている。");
-    assert(second.includes("私は三つの大会で、君に点を入れました。味は、分からないまま"));
+    assert(second.includes("私はこれまでの大会で、君に点を入れました。味は、分からないまま"));
     assert(!second.some(text => /温度計/.test(text)), "No thermometer line without the Chapter 2 loan");
     assert.equal(second.at(-1), "……味は、まだ遠いです。でも、手は覚えていました");
     state = await get(page);
@@ -1554,7 +1554,7 @@ await suite("ch5-full-flow", async check => {
     const first = await readLines();
     assert(first.includes("……正解の味を、一つだけ探していたのかもしれません"), "The winner's first half keeps the doctor's own words");
     assert.equal(first.at(-5), "俺が作れない日は、つむぎちゃんが作ります。つむぎちゃんが作れない日は、俺が");
-    assert.equal(first.at(-4), "客席の端で、つむぎがスケッチブックを胸に抱え直した。");
+    assert.equal(first.at(-4), "見学席の端で、つむぎがスケッチブックを胸に抱え直した。");
     await page.locator(dt("ch5-continue")).click();
     await page.locator(scene("ch5_return_to_tonari")).waitFor();
     const second = await readLines();

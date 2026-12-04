@@ -6,12 +6,12 @@ import { modal } from "../core/ui.js";
 import { voteStack, judgePanel, judgeLegend } from "../craft/tournament-graphics.js";
 import { tournamentResultReason } from "../craft/tournament-result-reason.js";
 import { contestCeremony, tournamentStylesReady } from "../craft/tournament-show.js";
-import { CH4_JUDGES, CH4_CONTESTANTS, chapterFourStandings } from "./ch4-tournament-state.js";
+import { CH4_CONTESTANTS, chapterFourJudges, chapterFourStandings } from "./ch4-tournament-state.js";
 
 // 開会の場面で紹介した大会名簿。店での面識・旧セーブの既読状態と切り離す。
 const NAME = Object.freeze({
   hajime: "はじめ", naru: "なる", master_hookah: "王 煙楼", sheikh: "シェイク",
-  sensu: "千須", da_silva: "ダ・シルヴァ太陽", emil: "エミル",
+  sensu: "千須", da_silva: "ダ・シルヴァ太陽", emil: "エミル", dr_charcoal: "チャコール博士",
 });
 export const chapterFourNameOf = id => NAME[id] || "？？？";
 const NOTES = [
@@ -28,19 +28,20 @@ function avatar(id) {
 }
 
 export function chapterFourStandingsView(p, { rows = chapterFourStandings(p), notes = null, test = "ch4-standings", final = false } = {}) {
+  const judges = chapterFourJudges(p);
   const lead = notes || [NOTES[Math.max(0, Math.min(NOTES.length - 1, p.voted - 1))]];
   const reason = final && p.result && !p.result.failure ? tournamentResultReason(rows, { rounds: p.roundVotes, quality: p.quality }) : null;
   return el("div.ch4-standings", { dataset: { test } }, [
     reason ? el("div.tournament-result-reason", { text: reason, dataset: { test: "tournament-result-reason" } }) : null,
     ...lead.map(text => el("p.ch2-contest-note", { text })),
     p.baseVotes ? el("p.ch2-contest-note", { text: "全出場者に基礎票1点" }) : null,
-    el("section.ch2-contest-board", [judgeLegend(CH4_JUDGES, chapterFourNameOf), el("ol.ch2-contest-ranking", rows.map(row =>
+    el("section.ch2-contest-board", [judgeLegend(judges, chapterFourNameOf), el("ol.ch2-contest-ranking", rows.map(row =>
       el(`li.ch2-contest-rival${row.id === "hajime" ? ".me" : ""}`, { dataset: { contestant: row.id, rank: String(row.rank) } }, [
         el("b.rank-medal", { text: String(row.rank) }), avatar(row.id), el("span", { text: chapterFourNameOf(row.id) }),
-        voteStack(p.votes, row.id, "ch2-contest-stack", CH4_JUDGES),
+        voteStack(p.votes, row.id, "ch2-contest-stack", judges),
         el("strong", [String(row.points), el("small", { text: "pt" })]),
       ])))]),
-    judgePanel(p.votes, CH4_JUDGES, { name: chapterFourNameOf, cls: ".ch2-contest-judges", craft: final ? p.craft : null }),
+    judgePanel(p.votes, judges, { name: chapterFourNameOf, cls: ".ch2-contest-judges", craft: final ? p.craft : null }),
   ]);
 }
 
@@ -55,7 +56,7 @@ export function playChapterFourVotes(view, p, { before, rows = chapterFourStandi
   if (!before) return { moved: false, done: Promise.resolve() };
   return contestCeremony({
     ballot: { chapter: 4, round: final ? 4 : p.voted, event: "HAZE: GRAND SMOKE", craft: p.craft },
-    root: view, judges: CH4_JUDGES, contestants: CH4_CONTESTANTS, votes, before, base: p.baseVotes || {}, rows, quality: p.quality || {},
+    root: view, judges: chapterFourJudges(p), contestants: CH4_CONTESTANTS, votes, before, base: p.baseVotes || {}, rows, quality: p.quality || {},
     buttons: [...(view.closest(".modal-box")?.querySelectorAll(".modal-actions button") || [])],
     late: [...late, view.querySelector(".tournament-result-reason")],
     sting: { eyebrow: "HAZE: GRAND SMOKE", title: final ? "FINAL VOTE" : "JUDGES' VOTE", sub: final ? "最後の票が入ります" : "審査員の票が入ります" },
