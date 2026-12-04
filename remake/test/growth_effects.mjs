@@ -455,7 +455,7 @@ assert.deepEqual(savedBoundaryVote([80, 84, 80, 84], 1), { rank: 1, points: 11 }
 assert.deepEqual(savedBoundaryVote([83, 88, 83, 85], 3), { rank: 2, points: 10 });
 assert.deepEqual(savedBoundaryVote([83, 88, 83, 87], 3), { rank: 1, points: 12 });
 
-// seed 6 の4人審査は、同じ出来の差で審査員別の配分と比較票を含めて13票から18票に増え、逆転する。
+// seed 6 の新規挑戦は、同じ出来の差で審査員別の配分と比較票を含めて13票から18票に増え、逆転する。
 const currentBoundary = createCh3TournamentEvaluate({ performanceOf: scenario => ({ rounds: [83, 88, 83, scenario.final] }) });
 const currentWithout = currentBoundary({ id: "without", final: 85 }, 6, { p: 0 });
 const currentWith = currentBoundary({ id: "with", final: 87 }, 6, { p: 0 });

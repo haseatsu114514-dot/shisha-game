@@ -44,10 +44,10 @@ for (const seed of [1, 7, 42, 7317, 0xffffffff]) {
     for (const p of [0, .5, 1]) {
       const value = { chapter: 3, day: 42, weatherSeed: seed, flags: {} };
       const progress = tournament.startAttempt(value, { careHistory: [] });
-      delete progress.rulesVersion; // 版のない旧保存。審査席は三人。
-      delete progress.votes.uezono;
+      delete progress.rulesVersion; // 版のない旧保存。新規挑戦の版2と混ぜない。
       delete progress.personalBallots;
       delete progress.baseVotes; // 旧保存には基礎票も無い。
+      delete progress.votes.uezono; // 旧保存には版4で増えた上園の審査席も無い。
       for (let round = 0; round < 4; round++) {
         tournament.castVotes(progress, round, performance, { emil: -1, dr_charcoal: .5, sensu: 1 }, p);
         if (p === 0) digest.update(fixtureVotes([progress.votes, progress.lastVotes, progress.quality, tournament.standings(progress)]));
@@ -62,7 +62,7 @@ assert(events.some(e => e.p > 0 && e.lifted !== e.rival)); checks++;
 assert(events.filter(e => e.p === 0).every(e => Object.is(e.rival, e.lifted))); checks++;
 equal([...new Set(events.map(e => e.p))], [0, .5, 1]);
 // オーナー承認の強化版（版2）も別の固定値で全4投票/全順位/持ち込みを検査。旧ゴールデン値は上で維持する。
-// 版2で始めた途中保存は、当時の曲線と三人の審査席で最後まで進む。
+// 新しい挑戦は版4（審査席に上園を追加）だが、版2で始めた途中保存はこの値で最後まで進むので、版2に固定して同じ値を検査し続ける。
 equal(tournament.V2_RIVAL_QUALITY, { ayatori: 86, steve: 85, volk: 88 });
 equal(tournament.RIVAL_QUALITY, { ayatori: 84.5, steve: 83.5, volk: 86.5 });
 equal(tournament.TOURNAMENT_RULES_VERSION, 4);
@@ -76,7 +76,7 @@ for (const seed of [1, 7, 42, 7317, 0xffffffff]) {
       equal(progress.rulesVersion, 4);
       progress.rulesVersion = 2;
       delete progress.personalBallots;
-      delete progress.votes.uezono;
+      delete progress.votes.uezono; // 版2の途中保存には上園の審査席も無い。
       for (let round = 0; round < 4; round++) {
         assert(tournament.castVotes(progress, round, performance, { emil: -1, dr_charcoal: .5, sensu: 1 }, p));
         if (p === 0) currentDigest.update(fixtureVotes([progress.votes, progress.lastVotes, progress.quality, tournament.standings(progress)]));

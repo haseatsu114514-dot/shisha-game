@@ -31,12 +31,12 @@ const craft = {
 };
 const reload = value => JSON.parse(JSON.stringify(value));
 const rivalOrder = rows => rows.filter(row => row.id !== "hajime").map(row => row.id).join("/");
-function checkSeries(name, play, voteTotal = 34) {
+function checkSeries(name, play, total = 34) {
   const orders = new Set(), forms = new Set(), leaders = new Set();
   for (let attempt = 1; attempt <= 7; attempt++) {
     const { rows, form } = play(attempt);
     const order = rivalOrder(rows);
-    assert.equal(rows.reduce((n, row) => n + row.points, 0), voteTotal);
+    assert.equal(rows.reduce((n, row) => n + row.points, 0), total);
     assert.equal(rows[0].id === "hajime", false);
     assert(!forms.has(JSON.stringify(form)), "each new challenge draws a fresh form in the cycle");
     forms.add(JSON.stringify(form)); orders.add(order); leaders.add(rows[0].id);
@@ -61,7 +61,8 @@ for (const style of ["classic", "sakurai"]) {
     return { rows: match.voteAttempt.result.rows, form: match.voteAttempt.rivalForm };
   });
 }
-for (const [chapter, api] of [[2, ch2], [3, ch3]]) {
+// 合計票: 第1・2章は審査員30票＋基礎票4、第3・4章は審査員40票＋基礎票4。
+for (const [chapter, api, total] of [[2, ch2, 34], [3, ch3, 44]]) {
   const game = { chapter, day: 42, weatherSeed: 42, flags: {} };
   checkSeries("ch" + chapter, () => {
     const p = api.startAttempt(game, craft);
@@ -76,7 +77,7 @@ for (const [chapter, api] of [[2, ch2], [3, ch3]]) {
     assert.deepEqual(api.tournamentProgress(saved).result, p.result);
     p.stage = "defeat";
     return { rows: p.result.rows, form: p.rivalForm };
-  }, chapter === 3 ? 44 : 34);
+  }, total);
 }
 {
   const game = { chapter: 4, weatherSeed: 42, flags: { _ch4: { part: "tournament", read: { ch4_tournament_start: true } } } };
