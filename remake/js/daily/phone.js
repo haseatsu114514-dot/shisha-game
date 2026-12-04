@@ -258,7 +258,8 @@ function eligible(m, { tournamentDay = false } = {}) {
   // みんとの最初の私的な買い出しは、♥3到達だけで正体判明より先行させない。
   if (m.id === "lime_outing_minto_1" && !state.flags._minto_identity_revealed) return false;
   // サメちゃんの♥3の外出（#2025）は、本人から路地裏シネマを紹介された後にだけ届く。
-  if (m.id === "lime_outing_samechan_1" && !cinemaDiscovered(state)) return false;
+  // 路地裏シネマは柚ヶ谷（地元側）の映画館。東京・ドバイにいる間は誘わない（region は章と組で使う決まりなので、ここで分ける）
+  if (m.id === "lime_outing_samechan_1" && (!cinemaDiscovered(state) || awayFromHome(state))) return false;
   // 凛想の♥3の外出（#2025）は問屋街の豆屋。はじめが地元にいる第1・2章だけ届く。
   if (m.id === "lime_outing_rio_1" && !chapterFeatureEnabled(state.chapter || 1, "rioHomeOuting")) return false;
   // ひよりの♥3の外出（#2025）は第1章の昼だけ。tonariでの再会（スミさんのLIME）の後に届き、夜や締めくくりの前提は増やさない。
