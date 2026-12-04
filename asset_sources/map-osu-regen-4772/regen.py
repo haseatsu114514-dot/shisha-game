@@ -8,8 +8,12 @@ python3 regen.py fix <昼の原画> [--n 2]  描いた昼の地図の店と駅�
 python3 regen.py fit <昼の原画> [--n 3]  店の建物を街の縮尺（隣の建物1棟ぶん）に縮めて描き直す → originals/day_NN.png
 python3 regen.py blend <昼の原画> [--n 3]  店も街の格子・角度にそろえた普通の建物にし、1階に控えめな手がかりだけ残す
                                     → originals/day_NN.png
+python3 regen.py flat <昼の原画> --size 2560x1440 [--n 3]  同じ構図のままフラットベクター調に描き直す
+                                    → originals/flat_NN.png（#4800 オーナー決定3「パターンA（フラットベクター）」）
 python3 regen.py pixel <昼の原画>   描いた地図を、同じ構図のままドット絵に描き直す試作 → originals/pixel_NN.png
 python3 regen.py night <昼の原画>   採用した昼の地図を、同じ街の夜にする → originals/night_NN.png
+python3 regen.py hires <原画> --size 2560x1440  採用した絵を、構図も中身も変えずに大きい画素数で描き直す
+                                    → originals/hires_NN.png（#4800 で地図は 2560x1440 に決定）
 python3 regen.py export <昼> <夜>   採用した2枚を原画 assets/backgrounds/bg_osu_map_*.png（1920x1080）に書き出す
                                     （続けて python3 remake/tools/build_images.py と python3 tools/background_catalog.py sync）
 
@@ -30,7 +34,7 @@ REPO = ROOT.parents[1]
 API = "https://api.openai.com/v1/images/edits"
 BASE = "8f595ebc"  # 作り直す前の地図（main）
 OUT_SIZE = "2048x1152"
-FINAL = (1920, 1080)
+FINAL = (2560, 1440)  # #4800 オーナー決定: 16:9・2560x1440（生成で出せなければ 2048x1152 を原寸で）
 LOGO = "assets/ui/store_logos/{}.webp"
 SHEET = "assets/ui/map-facilities-579.webp"
 EXTRA = "assets/ui/map-facilities-extra-579.webp"
@@ -161,6 +165,19 @@ BLEND = ("Image 1 is the daytime city map of a Japanese visual novel game: a han
          "than being recognisable:\n{places}\n\n"
          "No icons, map pins, labels, readable text, letters, numbers or logos anywhere in the picture (sign panels stay plain). "
          "No shisha, hookah or water-pipe equipment.")
+HIRES = ("Image 1 is the finished city map of a Japanese visual novel game. Repaint it at a higher resolution as exactly the "
+         "same picture: the same camera, framing, composition, every street, building, shop front, vehicle, tree and landmark "
+         "in exactly the same place, size, shape and colour, the same painted style and lighting. Only add finer, crisper "
+         "detail to edges, windows and textures. No text, no labels, no map pins.")
+FLAT = ("Image 1 is the finished daytime city map of a Japanese visual novel game. Redraw it as a clean flat vector "
+        "illustration, like a polished SVG city map: flat solid colour fills with at most two flat shade steps per surface "
+        "(a lit side and a shaded side), crisp clean geometric edges, simple shapes, no painterly brushwork, no texture, no "
+        "noise, no soft gradients, no photographic detail. Keep exactly the same composition, isometric camera angle and "
+        "framing: every street, crossing, building footprint and height, vehicle, tree and landmark in the same place and "
+        "size, with the same colours. Simplify small clutter (rooftop units, tiny windows, railings) into neat simple shapes. "
+        "Keep the subtle ground-floor hints of the small shops (awning colours, shop fronts, the ivy, the small shark, the "
+        "delivery truck) so they can still be found when looking closely, and keep every building on the same isometric "
+        "grid. Landmarks to keep: {landmarks}. No text, no labels, no logos, no map pins.")
 PIXEL = ("Image 1 is the finished daytime city map of a Japanese visual novel game. Redraw it as pixel art, like the town "
          "map of a polished 16-bit era role-playing game: the whole picture about 480 square pixels wide, crisp pixel edges, "
          "clean dark pixel outlines on the buildings, a limited colour palette with flat shading steps, no blur, no "
@@ -171,7 +188,9 @@ NIGHT = ("Image 1 is the finished daytime city map of a Japanese visual novel ga
          "town: use it only as the reference for the night lighting and colours. Repaint Image 1 as the same map at night: keep "
          "every street, building, shop front, landmark, tree and detail of Image 1 exactly where and as they are, with the "
          "same camera and framing, and change only the lighting: deep blue-violet night shading, warm glowing windows, lit "
-         "shop fronts, street lamps and the warm glow of the shopping arcade, like Image 2. No text, no labels, no map pins.")
+         "shop fronts, street lamps and the warm glow of the shopping arcade, like Image 2. Keep the drawing style of Image 1 "
+         "exactly (for a flat vector map: flat colour fills, at most two flat shade steps, crisp edges, no painterly texture); "
+         "take only the colours of the night light from Image 2. No text, no labels, no map pins.")
 
 
 def git_image(rel: str) -> Image.Image:
@@ -208,7 +227,7 @@ def png(im: Image.Image) -> bytes:
 
 
 def call(files, prompt, args, tag):
-    data = {"model": args.model, "prompt": prompt, "size": OUT_SIZE, "quality": args.quality, "n": "1", "output_format": "png"}
+    data = {"model": args.model, "prompt": prompt, "size": args.size, "quality": args.quality, "n": "1", "output_format": "png"}
     headers = {"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"}
     t0 = time.time()
     for attempt in range(3):
@@ -230,7 +249,7 @@ def call(files, prompt, args, tag):
         except FileExistsError:
             n += 1
     rec = {"file": dest.name, "sha256": hashlib.sha256(raw).hexdigest(), "model": args.model, "quality": args.quality,
-           "size": OUT_SIZE, "endpoint": "images/edits", "inputs": [f[1][0] for f in files], "prompt": prompt,
+           "size": args.size, "endpoint": "images/edits", "inputs": [f[1][0] for f in files], "prompt": prompt,
            "seconds": round(time.time() - t0, 1)}
     with open(out / "log.jsonl", "a", encoding="utf-8") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
@@ -283,6 +302,21 @@ def blend(args):
         print("\n".join(pool.map(lambda _: call(files, prompt, args, "day"), range(args.n))))
 
 
+def hires(args):
+    d = Image.open(ROOT / "originals" / args.names[0]).convert("RGB")
+    files = [("image[]", (args.names[0], png(d), "image/png"))]
+    with ThreadPoolExecutor(args.n) as pool:
+        print("\n".join(pool.map(lambda _: call(files, HIRES, args, "hires"), range(args.n))))
+
+
+def flat(args):
+    d = Image.open(ROOT / "originals" / args.names[0]).convert("RGB")
+    files = [("image[]", (args.names[0], png(d), "image/png"))]
+    prompt = FLAT.format(landmarks=LANDMARKS)
+    with ThreadPoolExecutor(args.n) as pool:
+        print("\n".join(pool.map(lambda _: call(files, prompt, args, "flat"), range(args.n))))
+
+
 def pixel(args):
     d = Image.open(ROOT / "originals" / args.names[0]).convert("RGB")
     files = [("image[]", (args.names[0], png(d), "image/png"))]
@@ -308,16 +342,17 @@ def export(args):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["guide", "day", "fix", "fit", "blend", "pixel", "night", "export"])
+    ap.add_argument("mode", choices=["guide", "day", "fix", "fit", "blend", "hires", "flat", "pixel", "night", "export"])
     ap.add_argument("names", nargs="*")
     ap.add_argument("--model", default="gpt-image-2.6-sunburst")
     ap.add_argument("--quality", default="high")
     ap.add_argument("--n", type=int, default=1)
+    ap.add_argument("--size", default=OUT_SIZE)
     args = ap.parse_args()
     if args.mode == "guide":
         print(guide())
     else:
-        {"day": day, "fix": fix, "fit": fit, "blend": blend, "pixel": pixel, "night": night, "export": export}[args.mode](args)
+        {"day": day, "fix": fix, "fit": fit, "blend": blend, "hires": hires, "flat": flat, "pixel": pixel, "night": night, "export": export}[args.mode](args)
     return 0
 
 

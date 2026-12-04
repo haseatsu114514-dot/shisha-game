@@ -21,7 +21,9 @@ OUT = ROOT / "remake" / "img"
 MANIFEST = ROOT / "remake" / "data" / "manifest.json"
 MAX_EDGE = {"ui/making": 1280}
 # 再描画した自宅は輪郭を保ちながら、晴れ昼夜の合計を旧WebP容量内に収める。
-WEBP_QUALITY = {"backgrounds/bg_home_": 74, "backgrounds/bg_tonari_inside_": 62, "backgrounds/bg_street_": 62}
+# 橙須の地図は 2560x1440 で、1枚 1.2MB 以下に収める（#4800 オーナー決定・品質80目安）。
+WEBP_QUALITY = {"backgrounds/bg_home_": 74, "backgrounds/bg_tonari_inside_": 62, "backgrounds/bg_street_": 62,
+                "backgrounds/bg_osu_map_day": 80, "backgrounds/bg_osu_map_night": 80}
 
 
 def targets(m):

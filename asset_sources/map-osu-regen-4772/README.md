@@ -38,7 +38,16 @@
 - 文字・ロゴ・ピン・アイコンは描かせない。シーシャ・フーカー・水たばこの道具は描かせない（描くときは `docs/shisha_reference.md` の手順が要る）
 - ピンは出来上がった地図で建物の位置を測って `remake/js/looks/vertical/map-places.js` の `HOME_PINS` に置く。1章の7か所（Dr.fookah・KEMURIYA・tonari・家・観音堂・PEPPERMINT・EDEN）が地図の全体に散るようにした
 
-## ドット風の試作（MSV03・オーナーの選択待ち）
+## 画風とサイズ（#4800 オーナー決定 2026-12-05・MSV03）
+
+- 地図は 16:9・**2560×1440**（`--size 2560x1440` で直接生成できる。拡大はしない）。WebP は1枚1.2MB以下（`remake/tools/build_images.py` で地図だけ品質80）。
+  昼夜は同じ画素数・同じ構図（夜は昼の原画から照明だけ変える）。
+- 決定3「パターンA（フラットベクター）」: `python3 regen.py flat day_11.png --size 2560x1440 --n 3` → `flat_01`〜`flat_03`（`flat_03` を仮採用）。
+  夜は `python3 regen.py night flat_03.png --size 2560x1440 --n 2` → `night_09`・`night_10`（`night_10` を仮採用。昼とのずれ0px）。
+- 今までの手描きの画風を同じ大きさで: `python3 regen.py hires day_11.png --size 2560x1440` → `hires_01`（オーナーが見比べ中）。
+- セーフエリア（#4800 で正本）: 名所・店の建物は横4〜96%・縦10〜86%、ピンの足元は縦16〜94%・横5〜95%。
+
+## ドット風の試作（MSV03・#4800 でフラットベクターに決まり、不採用）
 
 - `python3 regen.py pixel day_11.png` … 同じ構図のままドット絵に描き直す → `originals/pixel_03.png`（pixel_01・02 は前の day_05・day_07 から）
 - 見比べた段: 元の絵／粗くするだけ（升目3px・4px。縮めて減色し、最近傍で戻す）／ドット絵に描き直し（`pixel_03` を升目3px・4px にそろえる）

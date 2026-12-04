@@ -869,28 +869,28 @@
    "time": "day",
    "weather": "",
    "size": [
-    1920,
-    1080
+    2560,
+    1440
    ],
-   "luma": 152,
-   "blob": "055264c2347b707238ba4324475f6b99e8794eb5",
-   "accepted": "2026-12-04 #4772 2048x1152 の生成を 1920x1080 に縮小。",
-   "prompt": "asset_sources/map-osu-regen-4772/regen.py の day・fix・fit・blend（記録は originals/log.jsonl）",
-   "note": "店や施設のピンの場所の建物を、周りと同じ大きさ・同じ角度の普通の建物にし、1階にだけ店の手がかり（日よけの色・店先）を描いた昼版。駅は高架の線路に組み込んだ。名所（線路と川・テレビ塔・楕円の広場・観音堂・十字のアーケードと招き猫・神社・右のマンション＝家）は前の地図の位置のまま。"
+   "luma": 166,
+   "blob": "26691533a28c7f75ffffe05ba85151067ceeead5",
+   "accepted": "2026-12-05 #4800 オーナー決定: 縦画面の地図は寄った表示で画面幅の約2.2倍に拡大されるため 16:9・2560x1440（生成の原寸。拡大なし）",
+   "prompt": "asset_sources/map-osu-regen-4772/regen.py の day・fix・fit・blend・flat（記録は originals/log.jsonl）",
+   "note": "フラットベクター調（#4800 決定3・パターンA）の昼版。店や施設のピンの場所は周りと同じ大きさ・角度の普通の建物で、1階の日よけの色や店先だけが手がかり。名所（線路と川・テレビ塔・楕円の広場・観音堂・十字のアーケードと招き猫・神社・右のマンション＝家）は前の地図の位置のまま。"
   },
   "bg_osu_map_night.png": {
    "place": "osu_map",
    "time": "night",
    "weather": "",
    "size": [
-    1920,
-    1080
+    2560,
+    1440
    ],
-   "luma": 102,
-   "blob": "cbe3a8a7105eee074e49f15ce2d066733cbc1303",
-   "accepted": "2026-12-04 #4772 2048x1152 の生成を 1920x1080 に縮小。",
+   "luma": 107,
+   "blob": "74dafa1ea7c9adb7ee031f57538c0042b375031c",
+   "accepted": "2026-12-05 #4800 オーナー決定: 縦画面の地図は寄った表示で画面幅の約2.2倍に拡大されるため 16:9・2560x1440（生成の原寸。拡大なし）",
    "prompt": "asset_sources/map-osu-regen-4772/regen.py の night（記録は originals/log.jsonl）",
-   "note": "昼版と同じ街区・建物を夜の照明にした版。"
+   "note": "昼版と同じ構図・同じ画素数で、照明だけ夜にした版（フラットベクター調）。"
   },
   "bg_ramen_counter_night.png": {
    "place": "ramen_counter",
