@@ -677,7 +677,11 @@ export function autoSaveResult() {
 }
 
 export function save() {
-  return autoSaveResult().saved;
+  const { saved } = autoSaveResult();
+  if (saved) {
+    try { emit("autosave-saved"); } catch { /* 保存は完了している。通知の失敗でもプレイは続ける */ }
+  }
+  return saved;
 }
 
 function parseSave(raw) {
