@@ -152,7 +152,16 @@ try {
     page.on('pageerror', e => errors.push(e.message));
     // ?gl=0: 立体を使わない 2D の描き方でも最後まで挽ける
     await page.goto(page_url('mute=1&tiers=easy&tier=easy&pilot=auto&shape=wan&rate=4&gl=0'));
+    await page.evaluate(async () => {
+      for (const name of ['tsutsu', 'wan', 'hira', 'tool', 'hole', 'plug']) {
+        const image = new Image();
+        image.src = `../../img/ui/rokuro/finish_${name}.webp`;
+        await image.decode();
+      }
+    });
+    await page.locator('#finishing').waitFor({ state: 'visible' });
     await until(page, '結果の札', s => s.phase === 'result');
+    assert.equal(await page.locator('#finish-count').getAttribute('aria-valuenow'), '5', '焼き上がりまでに5つの穴を開ける');
     assert.equal((await snap(page)).gl, false);
     assert.equal((await snap(page)).tier, 'easy');
     await page.locator('#again').click();

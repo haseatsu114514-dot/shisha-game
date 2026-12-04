@@ -9,7 +9,7 @@
 //   形: 右手の木のコテを外の壁に当てる／糸切り: 両手で切り糸の持ち手を持ち、土の下を手前へ引き抜く
 //   穴あけと挽き上げの始めに、海綿（スポンジ）を絞って水を足す（土の艶が戻る）
 import { OPEN, PULL, wallProgress } from './model.mjs';
-import { pullWallY, radiusAt } from './render.mjs';
+import { ART, pullWallY, radiusAt } from './render.mjs';
 import { drawPullSection } from './guide-diagram.mjs';
 
 const clamp01 = v => Math.min(1, Math.max(0, v));
@@ -34,6 +34,7 @@ export const POV_ART = Object.fromEntries(Object.keys(SPRITES).map(name => {
   im.src = new URL(`../../img/ui/rokuro/pov_${name}.webp`, import.meta.url).href;
   return [name, im];
 }));
+const pullSectionArt = { thumb: POV_ART.thumb, outside: POV_ART.outside, hand_side: ART.hand_side, clay: ART.clay };
 
 /** 土の肌の様子: 挽き目の深さ（芯出しはなめらか、挽くほど筋が立ち、形のコテでならす）と濡れ具合（水を足すと艶が増し、乾くと落ちる） */
 export function surface(s, fx, dt) {
@@ -206,7 +207,7 @@ export function drawOverlay(view, s, p, fx, gl, { dt = 0.016, reduced = false, n
       const start = pullWallY(p, 0);
       ring(ctx, gl, start, radiusAt(p, start) + 0.07, `rgba(242,193,78,${0.5 + pulse * 0.5})`, 4 + pulse * 3, 10 + pulse * 10);
     }
-    drawPullSection(ctx, fx.handY);
+    drawPullSection(ctx, fx.handY, pullSectionArt);
   } else if (s.step === 'shape' && !s.done) {
     // 右手のコテを外の壁に当てる（触っていない間は少し離す）
     // 当てる高さは器の胴（ハガルの脚の上）

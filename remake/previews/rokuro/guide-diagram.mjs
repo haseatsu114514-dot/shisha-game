@@ -166,51 +166,105 @@ export function drawGuide(canvas, key) {
   ctx.restore();
 }
 
-/** 器の右側の壁を横から切って見た図。内と外の指が壁を挟んで一緒に上がる。 */
-export function drawPullSection(ctx, hand) {
-  const handY = 96 - 42 * hand;
-  const inside = 100 + 9 * hand;
-  const outside = 132 - 9 * hand;
-  ctx.save();
-  ctx.translate(20, 135);
-  ctx.beginPath();
-  ctx.roundRect(0, 0, 232, 144, 14);
-  ctx.fillStyle = '#151729ee';
-  ctx.fill();
-  ctx.strokeStyle = '#908c99';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#fff6e7';
-  ctx.font = '700 24px "Suien Gothic", sans-serif';
-  ctx.fillText('壁の断面', 116, 30);
-  ctx.fillText('内の指', 54, 130);
-  ctx.fillText('外の指', 178, 130);
-  ctx.fillStyle = '#bc7953';
-  ctx.beginPath();
-  ctx.moveTo(111, 42);
-  ctx.lineTo(121, 42);
-  ctx.lineTo(134, 106);
-  ctx.lineTo(98, 106);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#f6c6a5';
-  ctx.beginPath();
-  ctx.roundRect(inside - 32, handY - 10, 32, 16, [6, 8, 8, 6]);
-  ctx.roundRect(outside, handY - 6, 32, 16, [8, 6, 6, 8]);
-  ctx.fill();
-  ctx.strokeStyle = '#e5e6ef';
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = 3;
-  for (const x of [48, 184]) {
-    ctx.beginPath();
-    ctx.moveTo(x, 93);
-    ctx.lineTo(x, 55);
-    ctx.moveTo(x - 7, 63);
-    ctx.lineTo(x, 55);
-    ctx.lineTo(x + 7, 63);
-    ctx.stroke();
+const SECTION_WIDTH = 254;
+const SECTION_HEIGHT = 176;
+const SECTION_PAPER = 'M 8 3 Q 97 0 245 3 L 250 8 L 253 165 L 246 173 Q 125 177 5 172 L 1 166 L 2 10 Z';
+const SECTION_WALL = 'M 120 27 Q 127 20 145 26 L 151 31 C 149 65 148 100 149 125 Q 149 137 157 143 L 154 153 L 85 153 L 87 144 Q 104 138 109 115 C 115 91 116 57 120 27 Z';
+const SECTION_SPRITES = {
+  thumb: { x: 0.996, y: 0.059, end: 0.58, width: 81 },
+  outside: { x: 0.002, y: 0.259, end: 0.62, width: 81 },
+  side: { x: 0.998, y: 0.311, end: 1, width: 85 },
+};
+const hasArt = image => image?.complete && image.naturalWidth > 0;
+
+/** 壁との接点に指先を置く。内側の手首は口へ、外側の手首は下へ向ける。 */
+function sectionHand(ctx, x, y, inside, art) {
+  const kind = inside ? 'thumb' : 'outside';
+  const useSide = !hasArt(art[kind]);
+  const image = useSide ? art.hand_side : art[kind];
+  if (!hasArt(image)) {
+    finger(ctx, x + (inside ? -67 : 67), y - (inside ? 31 : 4), x, y, 26);
+    return;
   }
+  const sprite = SECTION_SPRITES[useSide ? 'side' : kind];
+  const height = sprite.width * image.naturalHeight / image.naturalWidth;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(useSide && !inside ? -1 : 1, inside ? -1 : 1);
+  ctx.drawImage(image, 0, 0, image.naturalWidth, image.naturalHeight * sprite.end,
+    -sprite.x * sprite.width, -sprite.y * height, sprite.width, height * sprite.end);
+  ctx.restore();
+}
+
+/** 陶器の内外から壁を支える指を、断面の挿絵で同時に見せる。 */
+export function drawPullSection(ctx, hand, art) {
+  const handY = 125 - 71 * hand;
+  const inside = 108 + 9 * hand;
+  const outside = 149 + hand;
+  ctx.save();
+  ctx.translate(19, 126);
+  const paper = new Path2D(SECTION_PAPER);
+  const wash = ctx.createLinearGradient(0, 0, SECTION_WIDTH, SECTION_HEIGHT);
+  wash.addColorStop(0, '#f7e6c5');
+  wash.addColorStop(0.55, '#ebc99b');
+  wash.addColorStop(1, '#d6aa7e');
+  ctx.fillStyle = 'rgba(27, 20, 23, .55)';
+  ctx.save();
+  ctx.translate(2, 4);
+  ctx.fill(paper);
+  ctx.restore();
+  ctx.fillStyle = wash;
+  ctx.fill(paper);
+  ctx.clip(paper);
+
+  const wall = new Path2D(SECTION_WALL);
+  const clayWash = ctx.createLinearGradient(107, 27, 158, 143);
+  clayWash.addColorStop(0, '#b76850');
+  clayWash.addColorStop(0.38, '#a65541');
+  clayWash.addColorStop(1, '#66362d');
+  ctx.fillStyle = clayWash;
+  ctx.fill(wall);
+  if (hasArt(art.clay)) {
+    ctx.save();
+    ctx.clip(wall);
+    ctx.globalAlpha = 0.23;
+    ctx.drawImage(art.clay, 85, 23, 74, 131);
+    ctx.restore();
+  }
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#703d35';
+  ctx.stroke(wall);
+  const lip = new Path2D('M 120 27 Q 131 22 145 26 L 150 31 Q 136 32 120 27 Z');
+  ctx.fillStyle = '#d78a66';
+  ctx.fill(lip);
+  ctx.beginPath();
+  ctx.moveTo(120, 32);
+  ctx.bezierCurveTo(116, 63, 115, 101, 108, 122);
+  ctx.strokeStyle = '#e8a47b';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(5, 5, SECTION_WIDTH - 10, 132);
+  ctx.clip();
+  sectionHand(ctx, inside, handY, true, art);
+  sectionHand(ctx, outside, handY, false, art);
+  ctx.restore();
+
+  // 矢印は両手に共通。図が小さくても、上への一つの動きとして読める。
+  const up = new Path2D('M 230 26 L 242 44 H 235 V 94 H 225 V 44 H 218 Z');
+  ctx.fillStyle = '#633d48';
+  ctx.fill(up);
+  ctx.strokeStyle = '#f4d48b';
+  ctx.lineWidth = 1.5;
+  ctx.stroke(up);
+  ctx.fillStyle = '#412c36';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '800 27px "Suien Gothic", "Noto Sans CJK JP", sans-serif';
+  ctx.fillText('内側', 60, 153);
+  ctx.fillText('外側', 197, 153);
   ctx.restore();
 }

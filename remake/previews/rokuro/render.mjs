@@ -393,7 +393,7 @@ function drawGuides(ctx, v, s, p, clay) {
       const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 220);
       ringAt(0, `rgba(242,193,78,${0.5 + pulse * 0.5})`, 4 + pulse * 3, 10 + pulse * 10);
     }
-    drawPullSection(ctx, s.pull ? clamp01(s.handY) : 0);
+    drawPullSection(ctx, s.pull ? clamp01(s.handY) : 0, ART);
   }
   if (s.step === 'shape') {
     const q = pts[pts.length - 3];
