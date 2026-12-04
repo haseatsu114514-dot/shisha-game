@@ -418,32 +418,6 @@ export const LOADING_COMICS = [
     ],
   },
   {
-    id: "uranaishi-kotatsu",
-    title: "机の正体",
-    cast: ["uranaishi"],
-    contexts: ["craft", "minigame"],
-    minChapter: 1,
-    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2399:allcast-uranaishi-kotatsu）",
-    caption: "雪の路地で占うオババ。",
-    panels: [
-      { src: imgFileUrl("loading/uranaishi-kotatsu-1.webp"), alt: "雪の降る路地で、マフラー姿のはじめが震えながら「寒くないですか？」。フードの占い師が占いの机の前で「ヒヒ、平気さ。」。" },
-      { src: imgFileUrl("loading/uranaishi-kotatsu-2.webp"), alt: "はじめが机の布をめくると、中はこたつ。占い師はみかんを横にお茶を飲んでいる。はじめ「こたつだった。」。" },
-    ],
-  },
-  {
-    id: "uranaishi-beach",
-    title: "海にも出店",
-    cast: ["uranaishi"],
-    contexts: ["craft", "minigame"],
-    minChapter: 1,
-    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2399:allcast-uranaishi-beach）",
-    caption: "路上の占い師は、思わぬ所にも現れる。",
-    panels: [
-      { src: imgFileUrl("loading/uranaishi-beach-1.webp"), alt: "路地の占いの机で、浮き輪を持ったはじめが「明日から海です！」。フードの占い師が頬杖で「ヒヒ、いいねえ。」。" },
-      { src: imgFileUrl("loading/uranaishi-beach-2.webp"), alt: "翌日の砂浜。水着で浮き輪を持つはじめの横に、パラソルの下で占いの机を出した占い師がいる。はじめ「海にもいる。」。" },
-    ],
-  },
-  {
     id: "samechan-watermelon-bite",
     title: "スイカの一口",
     cast: ["samechan"],
@@ -1262,19 +1236,6 @@ export const LOADING_COMICS = [
     panels: [
       { src: imgFileUrl("loading/tetsuko-flattened-box-1.webp"), alt: "はじめが空き箱に手を添え「さすがに小さいね」。てつこは箱のそばに座っている。" },
       { src: imgFileUrl("loading/tetsuko-flattened-box-2.webp"), alt: "てつこが座ると箱の四隅がほどけ、平らな敷物になる。はじめ「箱が諦めた」。" },
-    ],
-  },
-  {
-    id: "uranaishi-payment-first",
-    title: "代金は先に",
-    cast: ["uranaishi"],
-    contexts: ["craft"],
-    minChapter: 1,
-    note: "番外編の2コマ漫画。左から右へ。",
-    caption: "お金が消えるという占い。",
-    panels: [
-      { src: imgFileUrl("loading/uranaishi-payment-first-1.webp"), alt: "辻占のオババがカードをめくり「お金が消えるねぇ」。はじめの硬貨が机に載る。" },
-      { src: imgFileUrl("loading/uranaishi-payment-first-2.webp"), alt: "オババが占い代の硬貨を布の下へさらって「ほら当たった」。" },
     ],
   },
   {

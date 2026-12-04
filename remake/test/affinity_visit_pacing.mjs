@@ -1,5 +1,5 @@
 // Actual visit entrypoints and gainAffinity, with neutral stat modifiers and UI/VN stubs.
-// No fortune/LIME/board bonus. This does not replace the full VN/browser regression.
+// No LIME/board bonus. This does not replace the full VN/browser regression.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -13,7 +13,7 @@ function harness(id, initial = 9) {
   const s={chapter:2,day:16,slot:1,phase:'daily',money:100000,stamina:100,flags:{},story:{},visits:{},met:{[id]:true},affinity:{[id]:initial},affinityCarry:{},contacts:[],finales:{},lovers:[],romanceChoices:{}};
   const c={console,AbortController,state:s,DB:{dialogues:{}},played,gains,charges,stats,
     cancel:null,swap:null,answer:1,missingAnswer:false,hasAffinity:()=>true,firstMeetingAction:()=>false,
-    queueAffinityGain:()=>{},tier01:()=>0,growthPerks:()=>({}),fortuneMult:()=>1,
+    queueAffinityGain:()=>{},tier01:()=>0,growthPerks:()=>({}),
     releaseAffinity:()=>0,affinityPointCap:()=>Infinity,AFFINITY_PACE:.85,LIME_AFFINITY_SCALE:.25,
     reportAffinityGain:()=>{},AFFINITY_RANK_PTS:thresholds,
     affinityLevel:who=>level(c.state.affinity[who]||0),visitAffinity:kind=>({story:16,talk:8})[kind],

@@ -46,9 +46,6 @@ async function seedTokyo(page) {
     value.day += 3;
     if (!progress.departChapterThree(value)) throw new Error("Departure failed");
     value.flags._ch3_intro.titleSeen = true;
-    const fortune = await import("./js/daily/fortune-schedule.js");
-    const fortunePlan = fortune.fortunePlan({ seed: value.seed, chapter: 3 });
-    value.flags._fortune_wander = { chapter: 3, shown: fortunePlan.map(() => null), used: fortunePlan.map(() => true) };
     const intro = value.flags._ch3_intro;
     intro.stage = progress.CH3_INTRO_SCENES.findIndex(scene => scene.id === "ch3_strategy");
     value.day = intro.startDay + 12; value.slot = 0; value.phase = "daily";

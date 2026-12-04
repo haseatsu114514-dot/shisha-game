@@ -293,7 +293,7 @@ export function createTalkScene(frame) {
         const main = [...source.childNodes].filter((node) => node !== reason).map((node) => node.textContent).join("").replace(/\s+/g, " ").trim();
         const button = el("button.vt-choice", {
           type: "button", style: { "--i": String(index) },
-          dataset: { index: String(index), test: `vt-choice-${index}`, hint: source.matches(".fortune-hint") ? "fortune" : source.matches(".growth-hint") ? "growth" : "" },
+          dataset: { index: String(index), test: `vt-choice-${index}`, hint: source.matches(".growth-hint") ? "growth" : "" },
           "aria-disabled": usable(source) ? null : "true",
         }, [el("i"), el("span", [el("b", { text: main }), reason ? el("small", { text: textOf(reason) }) : null])]);
         return button;

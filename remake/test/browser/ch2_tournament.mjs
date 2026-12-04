@@ -26,7 +26,7 @@ async function seed(page, { known = false, stage = '', auto = 'good', progress =
     s.inbox=[{id:'qa_old',originId:'qa_old',day:20,read:true,done:true,replyState:'none',log:[{text:'大切な約束'}],msg:{sender:'minto',type:'message',messages:['また会おうね']}}];
     s.tournament.lastRank=1; s.tournament.lastTotal=88;
     if(opts.known) for(const who of ['ageha','kumicho','kuraudo'])s.met[who]=true;
-    for(const who of ['ageha','kumicho','kuraudo','pakki','uezono','dr_charcoal','sensu','hajime','sumi'])s.flags[`_intro_${who}`]=true;
+    for(const who of ['ageha','kumicho','kuraudo','pakki','samechan','dr_charcoal','sensu','hajime','sumi'])s.flags[`_intro_${who}`]=true;
     if(opts.stage) (await import('./js/chapters/ch2-tournament-state.js')).tournamentProgress(s).stage=opts.stage;
     if(opts.progress) Object.assign((await import('./js/chapters/ch2-tournament-state.js')).tournamentProgress(s),opts.progress);
     Object.assign(core.config,{textSpeed:4,bgmVolume:0,seVolume:0,voiceBlip:false});core.saveConfig();core.save();
@@ -96,7 +96,11 @@ async function playAttempt(page,touch=false,reloadCare=false) {
   assert.equal(p.craft.chapter,2);
   assert.deepEqual(p.craft.tournamentStory.seen,['opening','packed','waiting','interlude_pull','serve','interlude1','interlude2','interlude3','tasting','preresult']);
   assert(Number.isFinite(p.craft.tournamentStory.servedAroma));
-  assert(await page.locator('.ch2-contest-rival img').evaluateAll(async imgs=>{await Promise.all(imgs.map(i=>i.decode()));return imgs.every(i=>i.naturalWidth>0);}));assert.deepEqual(p.craft.audienceIds.slice().sort(),['dr_charcoal','sensu','uezono']);
+  assert(await page.locator('.ch2-contest-rival img').evaluateAll(async imgs=>{await Promise.all(imgs.map(i=>i.decode()));return imgs.every(i=>i.naturalWidth>0);}));
+  // 旧DAY14のセーブでも、投票を始めていなければ今の審査員で始まる（#4753）。
+  const judges = ['dr_charcoal', 'samechan', 'sensu'];
+  assert.deepEqual(Object.keys(p.votes).sort(), judges);
+  assert.deepEqual(p.craft.audienceIds.slice().sort(), judges);
   // 同じ配分で計算された総合値がそのまま章2の記録に残る。
   assert.equal(p.result.total,p.craft.total);
   // #1107 B2: 穴あけを飛ばした場合は穴あけを除外する。水入れを行った場合はその点と重みも含めて正規化する。
@@ -514,6 +518,7 @@ await suite('ch2-tournament',async check=>{
     const core=await import('./js/core/state.js');
     const model=await import('./js/chapters/ch2-tournament-state.js');
     (await import('./js/vn/engine.js')).vnTest.turbo=false; // 早送りの検査設定を外し、演出を出す
+    core.state.weatherSeed=0; // 当日の卓の調子を固定し、結果の票差を毎回同じにする。
     const p=model.startAttempt(core.state,{holes:{score:88},heat:{score:90},pack:'normal',mix:{strawberry:8,mint:4},careHistory:[{score:90},{score:92}],
       total:90,parts:{holes:88,heat:90,shisha:86,care1:90,care2:92}});
     const sum=()=>Object.fromEntries(model.CONTESTANTS.map(id=>[id,(p.baseVotes?.[id]||0)+model.JUDGES.reduce((n,judge)=>n+p.votes[judge][id],0)]));
@@ -545,7 +550,7 @@ await suite('ch2-tournament',async check=>{
     if(final){
       const reason=board.locator(dt('tournament-result-reason'));
       const details=board.locator(t('vote-reason'));
-      assert.equal(await reason.textContent(),'提供後の投票で、2位より5点多く取った。最終14点差。');
+      assert.equal(await reason.textContent(),'二度目の調整後の投票で、2位より7点多く取った。最終16点差。');
       assert(await reason.evaluate(node=>parseFloat(getComputedStyle(node).fontSize)>=24),'The result reason is displayed as a larger line');
       assert.equal(await details.evaluate(node=>node.open),false);
       assert.equal(await details.locator('p').first().isVisible(),false);

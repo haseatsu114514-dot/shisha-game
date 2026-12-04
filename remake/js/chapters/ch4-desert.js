@@ -1,5 +1,5 @@
 // 第4章ドバイ・砂丘のサンドボード（DESERT RIDE）の本編接続。
-// 宿の隣の砂漠ツアーのデスクで現地ガイドのヌール（characters.json の noor）と3回話すと、昼の外出「ヌールと砂丘へ」が地図に出る。
+// カフェ・オアシスでヌールに誘われると、昼に砂丘へ向かう集合場所が地図に出る。
 // 外出は昼の行動枠を1つ使う（value.slot を 1 にする。ラクダレースと同じで、同じ日の昼にもう一方へは行けない）。
 // 同じ外出の中の再挑戦は追加の行動を使わない。記録は state.desert、進み具合は flags._ch4_desert。
 // 報酬は初回完走の経験値（core/growth.js の awardActionExp。心得の盤が有効な時だけ入る）と、
@@ -125,7 +125,9 @@ export async function visitDesert(destination, { day, isCurrent = () => true, si
         const { playIntro } = await import("../vn/intro.js");
         if (current()) await playIntro(DESERT_GUIDE);
       }
-      if (id === DESERT_TALKS[DESERT_INVITE_STAGE - 1] && current()) toast("昼の行き先に「ヌールと砂丘へ」が加わった", { kind: "good" });
+      if (id === DESERT_TALKS[DESERT_INVITE_STAGE - 1] && current()) {
+        toast(paid ? "マップに「サンドボード集合場所」が追加された" : "昼の行き先に「ヌールと砂丘へ」が加わった", { kind: "good" });
+      }
       if (!await readStories() || !pair || !current()) return changed;
       // 段階の物語の後に、その日の数分の休憩として一度。好感度は動かさない
       if (await read(pair, bgUrl("bg_dubai_cafe_salim_day")) && completeNoorFaris(owner, pair, day)) save();
@@ -238,7 +240,7 @@ export async function visitDesert(destination, { day, isCurrent = () => true, si
 
 /**
  * 日常ループ（版2）の行き先の処理。戻り値は calendar の performSpot の形 { used, exerted, slotsUsed }。
- * デスクの会話は時間を使わない（used: false）。砂丘は visitDesert の中で昼の行動（slot）を使い済みなので slotsUsed: 0。
+ * カフェに入ると日常側で1コマ進む。砂丘は visitDesert の中で昼の行動（slot）を使うので slotsUsed: 0。
  * 体力は使わない（砂丘は気分転換。日常ループが外出のたびに経験値を足さないようにし、育成は初回完走の分だけにする）。
  * naru: false は第5章（なるを砂丘に呼ばない）。scene は第5章の書き出しの差し替え（visitDesert）。
  */

@@ -40,7 +40,7 @@ await suite("ch1-visual-quality", async check => {
             const dialogue = place === "home"
               ? (time === "day" ? "remake_sick_half" : "remake_homecoming_0")
               : place === "street"
-                ? (time === "day" ? "remake_fortune_again" : "ch1_adam_outing_dagurikura")
+                ? "ch1_adam_outing_dagurikura"
                 : (time === "day" ? "remake_tutorial_offer" : "remake_midcheck");
             void engine.play(dialogue);
             return { weather: wx.weatherOf(), url: art.url, tint: art.tint, dimensions: [image.naturalWidth, image.naturalHeight], rain: wx.rainScene(art.url, "vn"), windows: wx.rainScene(`img/backgrounds/bg_${place}_${time}.webp`, "vn")?.windows };
@@ -53,7 +53,7 @@ await suite("ch1-visual-quality", async check => {
           const text = place === "home"
             ? (time === "day" ? "朝。喉の奥が痛い。" : "店明かりの落ちた商店街")
             : place === "street"
-              ? (time === "day" ? "また会ったね" : "今夜、俺と共に") // 辻占のオババの作り替え（神出鬼没・84e1483a）で台詞が「また来たね」→「……また会ったね」
+              ? "今夜、俺と共に"
               : (time === "day" ? "はじめ、あのお姉さんの注文で" : "大会まであと");
           await page.locator(".vn-text").filter({ hasText: text }).waitFor();
           await page.waitForFunction(() => Number(getComputedStyle(document.getElementById("vn")).opacity) >= .99);

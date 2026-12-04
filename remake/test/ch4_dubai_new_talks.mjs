@@ -1,5 +1,6 @@
 // Existing Dubai revisit progress drives the map marker. No new save keys or dialogue.
 // node --experimental-vm-modules remake/test/ch4_dubai_new_talks.mjs
+import { DUBAI_DEADLINES, NARU_TALK_DEADLINES } from "../js/chapters/ch4-progress.js";
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
@@ -32,7 +33,7 @@ const overrides = {
   state, DB, layers: { hud: { firstElementChild: null } }, CH4_PLACE_BG: {}, CH4_SCENE_BG: {}, CH4_FREE_SCENE_IDS: [],
   CAFE_PLACES: [], CAFE_TASTE_IDS: [], NIGHT_SCENE_IDS: [], STALL_SCENE_IDS: [],
   INN_TRIAL_IDS: [], REHEARSAL_IDS: [], LONGLONG_IDS: [],
-  CH4_DAILY_EVE_DAY: 13,
+  DUBAI_DEADLINES, NARU_TALK_DEADLINES, CH4_DAILY_EVE_DAY: 13,
   chapterFourProgress: value => value.flags._ch4,
   chapterFourSecondAvailable: () => canReadSecond,
   syncChapterFourDay() {},

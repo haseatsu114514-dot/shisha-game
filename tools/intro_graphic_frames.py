@@ -43,7 +43,6 @@ VERTICAL_FOCUS_X = {
     "shisha_9000": 581,
     "sumi": 496,
     "tsumugi": 530,
-    "uranaishi": 499,
     "volk": 586,
 }
 SAFE_HAND_LEFT = {"adam": -110, "emil": -170, "mukai_master": -200, "rei": -310}

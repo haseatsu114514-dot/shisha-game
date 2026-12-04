@@ -93,16 +93,8 @@ try {
         out.push({ charm, pts, times, got: state.affinity.naru, legacy: Math.round(pts * mult) * times, carry: state.affinityCarry.naru });
       }
     }
-    // 占い（一度だけ ×1.5。#4197・台帳 URA03）
-    let state = fresh();
-    state.story.rio = spots.VISIT_SEQ.rio.length;
-    state.fortune = { char: "rio" };
-    stats.gainAffinity("rio", 10);
-    const fortune = { got: state.affinity.rio, carry: state.affinityCarry.rio, left: state.fortune };
-    stats.gainAffinity("rio", 10);
-    fortune.second = state.affinity.rio;
     // 恋人の絆: 私的な場面でだけ、従来の半分
-    state = fresh({ lovers: ["tsumugi"], loveLevel: { tsumugi: 1 }, lovePts: { tsumugi: 9 } });
+    let state = fresh({ lovers: ["tsumugi"], loveLevel: { tsumugi: 1 }, lovePts: { tsumugi: 9 } });
     await stats.prepareLoveAffinity(["tsumugi"]);
     stats.gainAffinity("tsumugi", 10);
     const shop = state.lovePts.tsumugi;
@@ -124,20 +116,19 @@ try {
     await spots.visitChar("tsumugi"); // heart4 story is oldest unread despite numeric heart5
     await spots.visitChar("tsumugi"); // remaining heart5 story precedes the finale
     const max = { level: stats.affinityLevel("tsumugi"), due: state.flags._confession_due ?? null };
-    return { out, fortune, lover, waiting, answer, max };
+    return { out, lover, waiting, answer, max };
   });
   for (const r of pace.out) {
     assert(r.got <= r.legacy, `more than legacy: ${JSON.stringify(r)}`);
     assert(Math.abs(r.got + r.carry - r.legacy * 0.85) < 1e-6, `not 85%: ${JSON.stringify(r)}`);
   }
   assert.deepEqual(pace.out.filter((r) => r.pts === 1).map((r) => r.got), [85, 85, 85, 85, 85]);
-  assert.equal(pace.fortune.got, 12); assert.equal(pace.fortune.left, undefined); assert.equal(pace.fortune.second, 12 + 9); // 占いは×1.5（#4197）: 15×0.85=12.75 → 12（0.75を持ち越す）、次は8.5＋0.75=9.25 → 9
   assert.equal(pace.lover.shop, 9, "lover affinity must not grow outside private scenes");
   assert.equal(pace.lover.after, 9 + 5 + 1); assert.equal(pace.lover.carry, 0);
   assert.deepEqual(pace.waiting, { level: 5, answer: null, due: null });
   assert.equal(pace.answer, 1);
   assert.equal(pace.max.level, 5); assert.equal(pace.max.due, null);
-  log("HF01 pace: small rewards <= legacy, 85% at every charm tier, fortune once, lover half/private only, no MAX auto-confession");
+  log("HF01 pace: small rewards <= legacy, 85% at every charm tier, lover half/private only, no MAX auto-confession");
 
   // 端数・絆・好感度は保存とロードで消えない（旧スキーマ7からも）
   const carry = await page.evaluate(() => {

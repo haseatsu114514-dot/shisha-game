@@ -300,19 +300,6 @@
    "ax": 0.4994,
    "aspect": 0.7467
   },
-  "uranaishi": {
-   "faces": [
-    "normal",
-    "sad",
-    "serious",
-    "smile",
-    "surprise"
-   ],
-   "h": 0.975,
-   "b": 0.0167,
-   "ax": 0.5502,
-   "aspect": 0.7467
-  },
   "ayatori": {
    "faces": [
     "nervous",
@@ -806,7 +793,6 @@
   "face_sumi.png",
   "face_tetsuko.png",
   "face_tsumugi.png",
-  "face_uranaishi.png",
   "face_volk.png",
   "face_yoru.png"
  ],
@@ -1956,19 +1942,6 @@
      "width": 866.361,
      "left": -119.87,
      "top": 29.298
-    }
-   }
-  },
-  "uranaishi": {
-   "color": "#aa83c7",
-   "secondary": "#ddc296",
-   "shadow": "#20132e",
-   "background": "ui/character_intros/uranaishi.png",
-   "frames": {
-    "normal": {
-     "width": 873.026,
-     "left": -124.294,
-     "top": 28.256
     }
    }
   },
@@ -3329,11 +3302,6 @@
   "sprites/character_variants/nanami/tetsuko/chr_tetsuko_sleep.png",
   "sprites/character_variants/nanami/tetsuko/chr_tetsuko_smile.png",
   "sprites/character_variants/nanami/tetsuko/chr_tetsuko_surprise.png",
-  "sprites/character_variants/nanami/uranaishi/chr_uranaishi_normal.png",
-  "sprites/character_variants/nanami/uranaishi/chr_uranaishi_sad.png",
-  "sprites/character_variants/nanami/uranaishi/chr_uranaishi_serious.png",
-  "sprites/character_variants/nanami/uranaishi/chr_uranaishi_smile.png",
-  "sprites/character_variants/nanami/uranaishi/chr_uranaishi_surprise.png",
   "sprites/character_variants/nanami/volk/chr_volk_normal.png",
   "sprites/character_variants/nanami/volk/chr_volk_sad.png",
   "sprites/character_variants/nanami/volk/chr_volk_serious.png",
@@ -3535,11 +3503,6 @@
   "sprites/character_variants/new/tsumugi/chr_tsumugi_serious.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_smile.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_surprise.png",
-  "sprites/character_variants/new/uranaishi/chr_uranaishi_normal.png",
-  "sprites/character_variants/new/uranaishi/chr_uranaishi_sad.png",
-  "sprites/character_variants/new/uranaishi/chr_uranaishi_serious.png",
-  "sprites/character_variants/new/uranaishi/chr_uranaishi_smile.png",
-  "sprites/character_variants/new/uranaishi/chr_uranaishi_surprise.png",
   "sprites/character_variants/new/volk/chr_volk_normal.png",
   "sprites/character_variants/new/volk/chr_volk_sad.png",
   "sprites/character_variants/new/volk/chr_volk_serious.png",
@@ -3726,11 +3689,6 @@
   "sprites/characters/tsumugi/chr_tsumugi_serious.png",
   "sprites/characters/tsumugi/chr_tsumugi_smile.png",
   "sprites/characters/tsumugi/chr_tsumugi_surprise.png",
-  "sprites/characters/uranaishi/chr_uranaishi_normal.png",
-  "sprites/characters/uranaishi/chr_uranaishi_sad.png",
-  "sprites/characters/uranaishi/chr_uranaishi_serious.png",
-  "sprites/characters/uranaishi/chr_uranaishi_smile.png",
-  "sprites/characters/uranaishi/chr_uranaishi_surprise.png",
   "sprites/characters/volk/chr_volk_normal.png",
   "sprites/characters/volk/chr_volk_sad.png",
   "sprites/characters/volk/chr_volk_serious.png",
@@ -3772,7 +3730,6 @@
   "ui/character_intros/sui.png",
   "ui/character_intros/sumi.png",
   "ui/character_intros/tsumugi.png",
-  "ui/character_intros/uranaishi.png",
   "ui/character_intros/volk.png",
   "ui/character_intros/yoru.png",
   "ui/character_intros/meguru.png",
@@ -3820,7 +3777,6 @@
   "ui/face_icons/face_sumi.png",
   "ui/face_icons/face_tetsuko.png",
   "ui/face_icons/face_tsumugi.png",
-  "ui/face_icons/face_uranaishi.png",
   "ui/face_icons/face_volk.png",
   "ui/face_icons/face_yoru.png",
   "ui/face_icons/new/face_adam.png",
@@ -3857,7 +3813,6 @@
   "ui/face_icons/new/face_sumi.png",
   "ui/face_icons/new/face_tetsuko.png",
   "ui/face_icons/new/face_tsumugi.png",
-  "ui/face_icons/new/face_uranaishi.png",
   "ui/face_icons/new/face_volk.png",
   "ui/face_icons/new/face_yoru.png",
   "ui/face_icons/new/face_meguru.png",
@@ -4841,19 +4796,6 @@
     "ax": 0.4997,
     "aspect": 0.7467
    },
-   "uranaishi": {
-    "faces": [
-     "normal",
-     "sad",
-     "serious",
-     "smile",
-     "surprise"
-    ],
-    "h": 0.9008,
-    "b": 0.0492,
-    "ax": 0.4993,
-    "aspect": 0.7467
-   },
    "volk": {
     "faces": [
      "normal",
@@ -5302,19 +5244,6 @@
     "ax": 0.4994,
     "aspect": 0.7467
    },
-   "uranaishi": {
-    "faces": [
-     "normal",
-     "sad",
-     "serious",
-     "smile",
-     "surprise"
-    ],
-    "h": 0.9,
-    "b": 0.05,
-    "ax": 0.4997,
-    "aspect": 0.7467
-   },
    "volk": {
     "faces": [
      "normal",
@@ -5558,7 +5487,6 @@
    "face_sumi.png",
    "face_tetsuko.png",
    "face_tsumugi.png",
-   "face_uranaishi.png",
    "face_volk.png",
    "face_yoru.png"
   ]
@@ -5823,18 +5751,6 @@
      420
     ],
     "unit": 127.7
-   },
-   "uranaishi": {
-    "box": [
-     295,
-     2,
-     241
-    ],
-    "eye": [
-     416,
-     144
-    ],
-    "unit": 107.7
    },
    "volk": {
     "box": [
@@ -6408,18 +6324,6 @@
      417
     ],
     "unit": 122.8
-   },
-   "uranaishi": {
-    "box": [
-     274,
-     52,
-     237
-    ],
-    "eye": [
-     394,
-     193
-    ],
-    "unit": 99.8
    },
    "volk": {
     "box": [
@@ -7126,13 +7030,6 @@
    "surprise",
    "swim_normal",
    "swim_smile"
-  ],
-  "uranaishi": [
-   "normal",
-   "sad",
-   "serious",
-   "smile",
-   "surprise"
   ],
   "volk": [
    "normal",

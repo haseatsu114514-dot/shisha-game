@@ -305,7 +305,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-choice[aria-current="true"] > i { background: var(--acc); box-shadow: 0 0 0 calc(0.3 * var(--u)) color-mix(in srgb, var(--acc) 30%, transparent), 0 0 var(--u) var(--acc); }
 .vt-choice[aria-disabled="true"], .vt-choice[disabled] { color: #ffffff73; }
 .vt-choice[aria-disabled="true"] small { color: #ff9a8f; }
-.vt-choice[data-hint="fortune"] b::after, .vt-choice[data-hint="growth"] b::after { content: "　✦"; color: #ffe2a6; }
+.vt-choice[data-hint="growth"] b::after { content: "　✦"; color: #ffe2a6; }
 /* 会話の返事の札（#4604 案B・会話UIの色）: 黒い地と黒い影（「黒ぶち」）をやめ、テロップと同じ白の細線と薄いすりガラスにする。
    選んでいる札は人物の色の細線と、左から人物の色が淡く差す地。地図・メニューの札（同じ .vt-choice）は変えない */
 .vt-shell[data-scene="vn"] .vt-choices > .vt-choice { border-color: #ffffff30; border-radius: calc(1.2 * var(--u)); background: #1a12226b; -webkit-backdrop-filter: blur(calc(1.2 * var(--u))) saturate(1.2); backdrop-filter: blur(calc(1.2 * var(--u))) saturate(1.2); box-shadow: inset 0 calc(0.1 * var(--u)) 0 #ffffff1f; text-shadow: 0 calc(0.1 * var(--u)) calc(0.4 * var(--u)) #000c; }
@@ -516,33 +516,40 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-pin { position: absolute; width: 0; height: 0; transform: scale(var(--inv, 1)); transition: opacity 0.3s; }
 .vt-pin-dot { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); width: calc(3.4 * var(--u)); height: calc(3.4 * var(--u)); border-radius: 50%; display: grid; place-items: center; overflow: visible; font-family: var(--mincho); font-size: calc(1.5 * var(--u)); font-weight: 900; line-height: 1; color: #1a1228; background: #fff; box-shadow: 0 0 0 calc(0.25 * var(--u)) #0b0812b3, 0 calc(0.4 * var(--u)) calc(0.8 * var(--u)) #000c; transition: width 0.125s, height 0.125s; }
 .vt-pin-dot img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-.vt-pin-dot > i { font-style: normal; }
+.vt-pin-dot > .vt-ic { width: 67%; height: 67%; }
 /* 看板（VPN10）: 元の横画面の地図と同じ店のロゴ（クリーム色の札）・施設の絵（シール）を、地図の縮尺で小さく。地点の真上に立てる */
 .vt-pin-body { position: absolute; left: 0; top: 0; transform: translate(-50%, -92%); transform-origin: 50% 100%; transition: transform 0.125s var(--ease-out), filter 0.25s; }
 .vt-pin:not(.has-art) .vt-pin-body { transform: translate(-50%, -50%); transform-origin: 50% 50%; }
 .vt-pin-body .vt-pin-dot { position: relative; left: auto; top: auto; transform: none; }
-.vt-pin[aria-current="true"] .vt-pin-body { transform: translate(-50%, -92%) scale(1.22); }
-.vt-pin[aria-current="true"]:not(.has-art) .vt-pin-body { transform: translate(-50%, -50%); }
+.vt-pin[aria-current="true"] .vt-pin-body:has(> .vt-pin-sign.facility) { transform: translate(-50%, -92%) scale(1.22); }
 .vt-pin-sign { position: relative; display: block; border-radius: calc(0.7 * var(--u)); }
-/* 店のロゴの札は全店同じ形（大きさは map.js が地図の縮尺で決める）。ロゴは札の真ん中に収める */
+/* 店の札は選択中も同じ寸法。白い台紙の中央に各店のロゴを置く。 */
 .vt-pin-sign.logo { display: grid; place-items: center; border: calc(0.1 * var(--u)) solid #d9c7a5; border-radius: calc(0.8 * var(--u)); background: #fffaf0; box-shadow: 0 calc(0.4 * var(--u)) calc(0.9 * var(--u)) #000b; }
-.vt-pin-sign.logo.dark { background: #1f1a29; }
+.vt-pin-sign.logo.dark .vt-pin-art { border-radius: 2px; background: #1f1a29; }
 .vt-pin-sign.facility { filter: drop-shadow(0 calc(0.3 * var(--u)) calc(0.6 * var(--u)) #000c); }
 .vt-pin-art { position: relative; display: block; }
 .vt-pin-art [data-store-logo="minto"] > img { filter: brightness(2) saturate(1.25); }
 .vt-pin[aria-current="true"] .vt-pin-sign.logo { border-color: #ffe9a8; box-shadow: 0 0 0 calc(0.22 * var(--u)) var(--acc), 0 0 calc(1.8 * var(--u)) var(--acc), 0 calc(0.4 * var(--u)) calc(0.9 * var(--u)) #000b; }
 .vt-pin[aria-current="true"] .vt-pin-sign.facility { filter: drop-shadow(0 0 calc(0.3 * var(--u)) #ffe9a8) drop-shadow(0 0 calc(1.2 * var(--u)) var(--acc)); }
-.vt-avatars.vt-pin-faces { --face-size: calc(2.7 * var(--u)); --face-overlap: calc(-0.56 * var(--u)); position: absolute; left: calc(-1.1 * var(--u)); top: calc(-1.5 * var(--u)); }
+.vt-pin-status { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); display: flex; align-items: center; gap: calc(0.32 * var(--u)); white-space: nowrap; pointer-events: none; }
+.vt-avatars.vt-pin-faces { --face-size: calc(2.7 * var(--u)); }
 .vt-pin-faces .vt-ava { box-shadow: 0 0 0 calc(0.14 * var(--u)) #f5eefe, 0 calc(0.2 * var(--u)) calc(0.5 * var(--u)) #000a; }
 .vt-pin-faces .vt-ava i { font-size: calc(1.2 * var(--u)); color: #fff; }
-.vt-pin-badge { position: absolute; right: calc(-0.9 * var(--u)); top: calc(-0.9 * var(--u)); min-width: calc(1.9 * var(--u)); height: calc(1.9 * var(--u)); padding: 0 calc(0.3 * var(--u)); display: grid; place-items: center; border-radius: var(--u); font-family: var(--gothic); font-style: normal; font-size: calc(1.15 * var(--u)); font-weight: 900; color: #3a2408; background: #ffe2a6; box-shadow: 0 0 0 calc(0.2 * var(--u)) #0b0812, 0 0 calc(0.8 * var(--u)) #ffcf6b; }
+.vt-pin-badge { min-width: calc(1.9 * var(--u)); height: calc(1.9 * var(--u)); padding: 0 calc(0.3 * var(--u)); display: grid; place-items: center; border-radius: var(--u); font-family: var(--gothic); font-style: normal; font-size: calc(1.15 * var(--u)); font-weight: 900; color: #3a2408; background: #ffe2a6; box-shadow: 0 0 0 calc(0.2 * var(--u)) #0b0812, 0 0 calc(0.8 * var(--u)) #ffcf6b; }
 .vt-pin-badge.off { color: #fff; background: #b5413a; box-shadow: 0 0 0 calc(0.2 * var(--u)) #0b0812; }
 .vt-pin-badge.hidane { color: #fff; background: #ff8a5c; }
+.vt-pin-badge.event {
+  min-width: calc(1.75 * var(--u)); height: calc(1.9 * var(--u)); border-radius: calc(0.55 * var(--u));
+  border: 1px solid #fff3ce; color: #422000; background: #ffd27b; box-shadow: 0 1px 3px #1b1228dd;
+  font-size: calc(1.4 * var(--u)); line-height: 1;
+}
 .vt-pin-lesson { position: absolute; left: 50%; bottom: calc(-1.4 * var(--u)); transform: translateX(-50%); padding: 0 calc(0.5 * var(--u)); border-radius: calc(0.6 * var(--u)); font-style: normal; font-size: calc(1 * var(--u)); font-weight: 900; line-height: 1.5; white-space: nowrap; color: #3a2408; background: #c3f7d6; }
 .vt-pin.off .vt-pin-body { filter: grayscale(0.8) brightness(0.7); }
 .vt-pin.has-art .vt-pin-hit { left: calc(-3.6 * var(--u)); top: calc(-5.6 * var(--u)); width: calc(7.2 * var(--u)); height: calc(6.4 * var(--u)); border-radius: calc(1 * var(--u)); }
+.vt-pin.has-art .vt-pin-body > .vt-pin-hit { left: 50%; top: 50%; transform: translate(-50%, -50%); width: max(100%, 44px); height: max(100%, 44px); }
 /* 全体を見る時は、看板を地図と一緒に少し縮める（重なりすぎないように） */
 .vt-map.overview .vt-pin { transform: scale(calc(var(--inv, 1) * 0.62)); }
+.vt-map.overview .vt-pin[aria-current="true"] .vt-pin-body:has(> .vt-pin-sign.facility) { transform: translate(-50%, -92%) scale(1.1); }
 .vt-pin[aria-current="true"] { z-index: 3; transition: none; }
 .vt-map.revealing .vt-map-pins { pointer-events: none; }
 .vt-telop.map-revealing > :not(.vt-map-unlock) { display: none; }
@@ -566,6 +573,24 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 }
 @keyframes vt-ring { 0% { opacity: 0.9; transform: scale(0.45); } 100% { opacity: 0; transform: scale(1.3); } }
 .vt-pin.under { opacity: 0.28; } .vt-pin.under .vt-pin-hit { pointer-events: none; }
+/* ドバイでは施設の絵と付随する表示の大きさで優先度を出す。店の白い看板とタップ範囲は共通の寸法。 */
+.vt-map[data-region="dubai"] { --facility-recede: 0.84; --facility-off: 0.68; }
+.vt-map[data-region="dubai"].overview { --facility-recede: 0.68; --facility-off: 0.62; }
+.vt-map[data-region="dubai"] .vt-pin[aria-current="false"]:not(.guide, .reveal-pop, :focus-within) > .vt-pin-body:has(> .vt-pin-sign.facility) {
+  transform: translate(-50%, -92%) scale(var(--facility-recede));
+}
+.vt-map[data-region="dubai"]:not(.overview) .vt-pin:not(.off):has(.vt-pin-badge.event) { --facility-recede: 1; }
+.vt-map[data-region="dubai"] .vt-pin.off { --facility-recede: var(--facility-off); }
+.vt-map[data-region="dubai"] .vt-pin[aria-current="false"]:not(.guide, .reveal-pop, :focus-within) .vt-pin-faces {
+  --face-size: calc(2.1 * var(--u));
+}
+.vt-map[data-region="dubai"].overview .vt-pin[aria-current="false"]:not(.guide, .reveal-pop, :focus-within) .vt-pin-badge {
+  min-width: calc(1.5 * var(--u));
+  height: calc(1.6 * var(--u));
+  font-size: calc(1.15 * var(--u));
+  box-shadow: 0 1px 3px #1b1228dd;
+}
+.vt-map[data-region="dubai"].overview .vt-pin[aria-current="false"]:not(.guide, .reveal-pop, :focus-within) .vt-pin-faces { display: none; }
 .vt-rain { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='90' height='140'><g stroke='white' stroke-opacity='0.6' stroke-width='1.1' stroke-linecap='round'><line x1='12' y1='4' x2='8' y2='24'/><line x1='54' y1='38' x2='50' y2='58'/><line x1='82' y1='84' x2='78' y2='104'/><line x1='30' y1='98' x2='26' y2='118'/><line x1='68' y1='122' x2='65' y2='136'/></g></svg>"), url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='130' height='200'><g stroke='white' stroke-opacity='0.35' stroke-width='0.9' stroke-linecap='round'><line x1='20' y1='20' x2='17' y2='36'/><line x1='96' y1='70' x2='93' y2='86'/><line x1='60' y1='140' x2='57' y2='156'/></g></svg>");
   background-size: calc(9 * var(--u)) calc(14 * var(--u)), calc(13 * var(--u)) calc(20 * var(--u)); }
@@ -639,20 +664,30 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-map-tutorial button:focus-visible { outline: calc(0.15 * var(--u)) solid var(--acc); outline-offset: calc(-0.15 * var(--u)); border-radius: var(--u); }
 .vt-map-tutorial .vtc-tut-go:focus-visible { outline-color: var(--deep); }
 @media (prefers-reduced-motion: reduce) { .vt-dest-photo { transition: none; } }
-.vt-who { display: flex; align-items: center; gap: calc(1.3 * var(--u)); min-width: 0; font-size: max(15px, calc(2 * var(--u))); font-weight: 700; line-height: 1.3; color: #f6f1fb; }
-.vt-who b { min-width: 0; overflow-wrap: anywhere; }
+.vt-map-place { align-items: center; gap: calc(0.75 * var(--u)); }
+.vt-map-place b { min-width: 0; white-space: normal; overflow-wrap: anywhere; text-wrap: balance; }
+.vt-map-place[data-category="sandboard"] b { font-size: max(15px, calc(2.05 * var(--u))); letter-spacing: normal; }
+.vt-dest-type { flex: none; display: inline-flex; align-items: center; gap: calc(0.35 * var(--u)); padding: calc(0.2 * var(--u)) calc(0.65 * var(--u)); border: 1px solid #d6c3ec60; border-radius: var(--u); color: #f1e8ff; background: #251b35e6; font: 700 max(11px, calc(1.2 * var(--u))) / 1.35 var(--gothic); text-shadow: none; }
+.vt-dest-type .vt-ic { width: max(13px, calc(1.45 * var(--u))); height: max(13px, calc(1.45 * var(--u))); }
+.vt-who { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--u); min-width: 0; font-size: max(15px, calc(2 * var(--u))); font-weight: 700; line-height: 1.3; color: #f6f1fb; }
+.vt-person-name { container-type: inline-size; }
+.vt-person-name b { font-size: clamp(15px, calc(96cqi / var(--name-length)), max(15px, 2 * var(--u))); letter-spacing: normal; overflow-wrap: anywhere; text-wrap: balance; }
+.vt-dest-summary { display: block; font: 600 max(13px, calc(1.45 * var(--u))) / 1.45 var(--gothic); white-space: pre-line; }
+.vt-person-name b + .vt-dest-summary { margin-top: calc(0.25 * var(--u)); }
 .vt-avatars { --face-size: calc(4.9 * var(--u)); --face-overlap: calc(-1.05 * var(--u)); position: relative; flex: none; display: inline-flex; align-items: center; isolation: isolate; }
 .vt-ava { flex: none; width: var(--face-size); height: var(--face-size); border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #2a2040; box-shadow: 0 0 0 calc(0.15 * var(--u)) var(--acc), 0 calc(0.3 * var(--u)) calc(0.7 * var(--u)) #000a; }
+.vt-facility-thumb { width: 1em; height: 1em; font-size: var(--face-size); display: grid; place-items: center; filter: drop-shadow(0 1px 2px #100a19b3); }
+.vt-facility-thumb > span { background-repeat: no-repeat; }
 .vt-ava:first-child { position: relative; z-index: 1; }
 .vt-ava.guest { width: calc(var(--face-size) * 0.72); height: calc(var(--face-size) * 0.72); margin-left: var(--face-overlap); box-shadow: 0 0 0 calc(0.12 * var(--u)) #e4d9f3a6; }
 .vt-ava img { width: 100%; height: 100%; object-fit: cover; }
 .vt-ava i { font-family: var(--mincho); font-style: normal; font-size: calc(1.9 * var(--u)); color: var(--acc); }
 .vt-guest-count { position: absolute; z-index: 2; right: calc(-0.18 * var(--u)); bottom: calc(-0.22 * var(--u)); min-width: calc(1.7 * var(--u)); padding: 0 calc(0.3 * var(--u)); border: 1px solid #e4d9f3a6; border-radius: var(--u); color: #f4ecff; background: #2a2040; text-align: center; font: 700 max(10px, calc(1.11 * var(--u))) / 1.28 var(--gothic); }
-.vt-perk { justify-self: end; max-width: calc(14 * var(--u)); display: flex; align-items: baseline; gap: calc(0.25 * var(--u)); padding: calc(0.45 * var(--u)) calc(1.15 * var(--u)); border: calc(0.1 * var(--u)) solid #ffe2a64d; border-radius: calc(1.5 * var(--u)); color: #ffe2a6; background: #ffe2a614; }
+.vt-pin-faces .vt-guest-count { position: relative; bottom: auto; right: auto; margin-left: calc(-0.65 * var(--u)); align-self: flex-end; white-space: nowrap; }
+.vt-pin-faces .vt-guest-count:only-child { margin-left: 0; }
+.vt-perk { justify-self: end; display: flex; align-items: baseline; gap: calc(0.25 * var(--u)); padding: calc(0.45 * var(--u)) calc(1.15 * var(--u)); border: calc(0.1 * var(--u)) solid #ffe2a64d; border-radius: calc(1.5 * var(--u)); color: #ffe2a6; background: #ffe2a614; white-space: nowrap; }
 .vt-perk b { font-family: var(--gothic); font-size: max(17px, calc(2.17 * var(--u))); font-variant-numeric: tabular-nums; line-height: 1.2; }
-.vt-perk small { font-size: max(11px, calc(1.3 * var(--u))); font-weight: 700; overflow-wrap: anywhere; }
-.vt-perk.price { max-width: none; white-space: nowrap; }
-.vt-perk.stop { color: #ffaaa1; border-color: #ff9a8f66; background: #ff9a8f14; font-size: max(11px, calc(1.3 * var(--u))); font-weight: 700; overflow-wrap: anywhere; }
+.vt-perk small { font-size: max(11px, calc(1.3 * var(--u))); font-weight: 700; }
 /* 行き先の一覧（上の絵とテロップの場所に重ねる。パッドは残す） */
 .vt-sheet { position: absolute; z-index: 20; left: var(--u); right: var(--u); top: calc(7.6 * var(--u) + env(safe-area-inset-top, 0px)); bottom: calc(1 * var(--u)); display: flex; flex-direction: column; border: calc(0.1 * var(--u)) solid #ffffff38; border-radius: calc(2 * var(--u)); background: #120c1df0; -webkit-backdrop-filter: blur(calc(1.6 * var(--u))); backdrop-filter: blur(calc(1.6 * var(--u))); box-shadow: 0 calc(2 * var(--u)) calc(4 * var(--u)) #000c; animation: vt-sheet-in 0.3s var(--ease-out); }
 .vt-sheet[hidden] { display: none; }
@@ -1328,3 +1363,37 @@ body.reduce-shake .vt-ct-flash { display: none; }
 
 .vt-affinity { display: grid; grid-template-columns: auto 1fr; align-items: center; justify-items: start; column-gap: .7em; }
 .vt-affinity .gc-badge { grid-row: 1 / span 3; width: 2.8em; height: 2.8em; object-fit: contain; }
+
+/* 章の手帳。見出しを残し、日付・昼・夜の罫線だけを一緒に送る。 */
+.vt-planner {
+  position: absolute; z-index: 21; inset: calc(7.5 * var(--u) + env(safe-area-inset-top, 0px)) 2.3% 1% 2.3%;
+  display: flex; flex-direction: column; overflow: hidden; color: #372e36;
+  background: #fffaf0; border: 1px solid #cdbdab; border-left: 5px solid #826179;
+  border-radius: 5px 15px 15px 5px; box-shadow: 1px 3px 0 #e0d2bf, 2px 6px 0 #80697b, 0 9px 36px #170b22ad;
+  font-family: var(--gothic); --planner-date: 16%;
+}
+.vt-ava > .vt-ic { width: 65%; height: 65%; }
+.vt-planner[hidden] { display: none; }
+.vt-planner-head, .vt-planner-goal { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.vt-planner-head { padding: 12px 15px 4px; }
+.vt-planner-head small { color: #7d526b; font-size: 12px; font-weight: 700; }
+.vt-planner-head h2 { margin: 0; font: 700 clamp(19px, 5.6vw, 27px)/1.4 var(--mincho); color: #382a39; }
+.vt-planner-head button { padding: 9px 11px; font: 600 12px var(--gothic); color: #594853; border: 1px solid #c9b9b7; border-radius: 20px; background: #fffdf8; }
+.vt-planner-goal { margin: 3px 15px 10px; font-size: clamp(11px, 3vw, 15px); color: #735064; }
+.vt-planner-goal span { white-space: nowrap; }
+.vt-planner-columns, .vt-planner-row { display: grid; grid-template-columns: var(--planner-date) 1fr 1fr; }
+.vt-planner-columns { background: #ebe1db; padding: 5px 0; font-weight: 700; text-align: center; font-size: 12px; color: #624f5a; }
+.vt-planner-days { overflow: auto; overscroll-behavior: contain; min-height: 0; scrollbar-width: thin; touch-action: pan-y; }
+.vt-planner-row { border-bottom: 1px solid #d7c9bb; min-height: 57px; }
+.vt-planner-row[data-today="true"] { background: #f5e8e0; box-shadow: inset 3px 0 #994e76; }
+.vt-planner-date { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 0; line-height: 1.05; color: #62515f; }
+.vt-planner-date small { font: 700 10px var(--gothic); letter-spacing: .08em; }
+.vt-planner-date b { font: 700 clamp(18px, 5.6vw, 26px)/1.1 Georgia, serif; font-variant-numeric: tabular-nums; }
+.vt-planner-date em { font: 700 10px var(--gothic); color: #893958; }
+.vt-planner-cell, .vt-planner-final { display: flex; flex-direction: column; justify-content: center; gap: 6px; border-left: 1px solid #dfd1c5; padding: 7px 8px; overflow-wrap: anywhere; }
+.vt-planner-cell[data-past="true"] { background: #57485809; }
+.vt-planner-entry { font: 600 clamp(12px, 3.3vw, 16px)/1.4 var(--gothic); }
+.vt-planner-entry small, .vt-planner-final small { display: block; color: #81556d; font: 700 10px var(--gothic); }
+.vt-planner-entry[data-kind="offer"] small, .vt-planner-entry[data-kind="booked"] small { color: #246747; }
+.vt-planner-empty { color: #80766f; font-size: 12px; }
+.vt-planner-final { grid-column: span 2; color: #6b3e58; background: #f1e3de; }

@@ -34,7 +34,7 @@ import { consultLessons } from "../core/growth.js";
 import { openingStatus, MOSQUE_VISITING_HOURS } from "../daily/spot-hours.js";
 import { spendableMoney } from "../core/travel-budget.js";
 import { readDialogues } from "../core/chapter-data.js";
-import { CH4_PLACE_BG, CH4_SCENE_BG, CH4_DAILY_EVE_DAY, CH4_FREE_SCENE_IDS, chapterFourProgress, syncChapterFourDay,
+import { DUBAI_DEADLINES, NARU_TALK_DEADLINES, CH4_PLACE_BG, CH4_SCENE_BG, CH4_DAILY_EVE_DAY, CH4_FREE_SCENE_IDS, chapterFourProgress, syncChapterFourDay,
   chapterFourSecondAvailable, chapterFourStoryNightDue, CH4_SUMI_CALL, chapterFourLastNightCall, skipChapterFourLastNightCall } from "./ch4-progress.js";
 import { CAMEL_DAILY_SPOT_ID, camelDailySpot, camelSceneBg } from "./ch4-camel-progress.js";
 import { DUBAI_CREEK_WALK, DUBAI_MAP_PLACES } from "./ch4-map-model.js";
@@ -75,11 +75,12 @@ const SUMI_CALL_TSUMUGI = "ch4_sumi_call_c";
 const TALKS_FLAG = "_ch4_dubai_talks"; // 再訪の会話の巡回の回数（行き先ごと。スミさんの夜の電話は sumi_call）
 
 // 必須の出会いの期限（ドバイDAY。この日の夜までに寄らなければ、その夜に読む）。路地裏は出会いの2日後から。
-const DEADLINE = Object.freeze({ festa: 6, first: 8, second: 11 });
+export { NARU_TALK_DEADLINES };
+
 const MANDATORY_VISITS = Object.freeze({
-  festa: { scene: "ch4_festa", day: DEADLINE.festa },
-  souq: { scene: "ch4_stranger_first", day: DEADLINE.first },
-  alley_cafe: { scene: "ch4_stranger_second", day: DEADLINE.second },
+  festa: { scene: "ch4_festa", day: DUBAI_DEADLINES.festa },
+  souq: { scene: "ch4_stranger_first", day: DUBAI_DEADLINES.first },
+  alley_cafe: { scene: "ch4_stranger_second", day: DUBAI_DEADLINES.second },
 });
 
 // 再訪の会話（data/dialogue/ch4_dubai_daily.json）。既存の再訪（ch4_main.json）と並べて巡回する。
@@ -221,7 +222,7 @@ export function chapterFourDubaiSpots() {
   }).map(spotNow);
   const camel = camelSpot();
   if (camel) spots.splice(spots.findIndex(entry => entry.place === "inn"), 0, camel);
-  spots.push(...desertDailySpots(state, dubaiDay())); // 砂漠ツアーのデスク／ヌールと砂丘へ（任意・ch4-desert.js）
+  spots.push(...desertDailySpots(state, dubaiDay())); // カフェ・オアシスとサンドボード集合場所
   return spots;
 }
 
@@ -329,10 +330,10 @@ export async function runChapterFourDubai(io) {
 /** 期限を過ぎた必須の出会い（story_routes の順）。前のものを読むまで次は来ない。 */
 function dueMandatory() {
   const day = dubaiDay();
-  if (!read("ch4_festa")) return day >= DEADLINE.festa ? [{ id: "ch4_festa", pin: "ch4_dubai_festa", beat: "夜。会場の出張ブースから、手拍子が聞こえてくる──" }] : null;
-  if (!read("ch4_stranger_first")) return day >= DEADLINE.first
+  if (!read("ch4_festa")) return day >= DUBAI_DEADLINES.festa ? [{ id: "ch4_festa", pin: "ch4_dubai_festa", beat: "夜。会場の出張ブースから、手拍子が聞こえてくる──" }] : null;
+  if (!read("ch4_stranger_first")) return day >= DUBAI_DEADLINES.first
     ? [...(read("ch4_dubai_souq") ? [] : [{ id: "ch4_stranger_first_forced_in" }]), { id: "ch4_stranger_first", pin: "ch4_dubai_souq", beat: "夜。香辛料の匂いがする方へ、足が向いた──" }] : null;
-  if (!read("ch4_stranger_second")) return day >= DEADLINE.second && chapterFourSecondAvailable(state)
+  if (!read("ch4_stranger_second")) return day >= DUBAI_DEADLINES.second && chapterFourSecondAvailable(state)
     ? [{ id: "ch4_stranger_second", pin: "ch4_dubai_alley", beat: "夜。約束した路地の奥の店へ──" }] : null;
   return null;
 }
@@ -384,7 +385,6 @@ function withOverdueStory(event, io) {
 // なるとの会話（4-3・SPC28）: 地図の「なると会う」で読まなかった分は、この章内日の夜に読む（期限の夜）。
 // 本筋の夜（説明会3・下見・買い出し・電話・記者会見・色紙の 1/3/5/7/9/11 日目）と重ならない日。地図で先に読めば、その分は来ない。
 // 期限の夜に読んだ分は好感度を付けない（強制イベント）。巡回の回数は地図で読んだ時と同じく数える。
-export const NARU_TALK_DEADLINES = Object.freeze([2, 4, 10]);
 export function dueNaruTalk(value = state) {
   const count = value?.flags?.[TALKS_FLAG]?.naru || 0;
   const scene = TALKS.naru[count], deadline = NARU_TALK_DEADLINES[count];
