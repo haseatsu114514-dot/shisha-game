@@ -331,21 +331,21 @@ await suite("growth-levelup", async (runCheck) => {
     await setupDaily(page);
     await page.evaluate(async()=>{
       window.homeCore=await import("./js/core/state.js");window.homeVn=await import("./js/vn/engine.js");window.homeModule=await import("./js/daily/home-shisha.js");
-      window.startHome=()=>{homeCore.newGame();const s=homeCore.state;Object.assign(s,{phase:"daily",day:3,slot:1,stamina:100});s.stats.guts=100;s.owned.push("home_rig_set");s.flavorStock={lemon:100,mint:100};s.flavors=["lemon","mint"];s.recipes.ice_lemonade={day:1};homeVn.vnTest.turbo=false;window.homeUiRun=homeModule.runHomeShisha();};startHome();
+      window.startHome=()=>{homeCore.newGame();const s=homeCore.state;Object.assign(s,{phase:"daily",day:3,slot:1,stamina:100});s.stats.guts=100;s.owned.push("home_rig_set");s.flavorStock={lemon:100,lime:100};s.flavors=["lemon","lime"];s.recipes.lime_second_puff={day:1};homeVn.vnTest.turbo=false;window.homeUiRun=homeModule.runHomeShisha();};startHome();
     });
     // 体力の数値は画面に出さない（FML07）。レシピを選んだ後に、使う葉と体調の変化を確かめてから吸う（main の P18）
     assert.doesNotMatch(await page.locator(".modal-body").innerText(),/\d+→\d+|消費/);
-    await page.locator(t("home-shisha-recipe")).click();const recipe=page.locator(t("home-recipe-ice_lemonade"));
-    await recipe.waitFor();await assertFits(page,t("home-recipe-ice_lemonade"));
-    assert.deepEqual(await page.evaluate(()=>({stock:homeCore.state.flavorStock,stamina:homeCore.state.stamina})),{stock:{lemon:100,mint:100},stamina:100});
+    await page.locator(t("home-shisha-recipe")).click();const recipe=page.locator(t("home-recipe-lime_second_puff"));
+    await recipe.waitFor();await assertFits(page,t("home-recipe-lime_second_puff"));
+    assert.deepEqual(await page.evaluate(()=>({stock:homeCore.state.flavorStock,stamina:homeCore.state.stamina})),{stock:{lemon:100,lime:100},stamina:100});
     await page.evaluate(()=>{homeVn.vnTest.turbo=true;});await recipe.click();
     await page.locator(t("home-recipe-confirm-ok")).waitFor();
     const confirmText=await page.locator(t("home-recipe-confirm")).innerText();
-    assert.match(confirmText,/レモン：8g使用 → 残り92g/);assert.match(confirmText,/ミント：4g使用 → 残り96g/);assert.doesNotMatch(confirmText,/体力\s*\d/);
-    assert.deepEqual(await page.evaluate(()=>({stock:homeCore.state.flavorStock,stamina:homeCore.state.stamina})),{stock:{lemon:100,mint:100},stamina:100},"確認するまで何も使わない");
+    assert.match(confirmText,/レモン：9g使用 → 残り91g/);assert.match(confirmText,/ライム：3g使用 → 残り97g/);assert.doesNotMatch(confirmText,/体力\s*\d/);
+    assert.deepEqual(await page.evaluate(()=>({stock:homeCore.state.flavorStock,stamina:homeCore.state.stamina})),{stock:{lemon:100,lime:100},stamina:100},"確認するまで何も使わない");
     await page.locator(t("home-recipe-confirm-ok")).click();
     const applied=await page.evaluate(async()=>{await homeUiRun;return {stock:homeCore.state.flavorStock,stamina:homeCore.state.stamina,day:homeCore.state.day,slot:homeCore.state.slot};});
-    assert.deepEqual(applied,{stock:{lemon:92,mint:96},stamina:82,day:3,slot:1});
+    assert.deepEqual(applied,{stock:{lemon:91,lime:97},stamina:82,day:3,slot:1});
     // 確認の間に別のセーブへ替わったら、古い確認では何も使わない
     await page.evaluate(()=>startHome());await page.locator(t("home-shisha-recipe")).click();await recipe.waitFor();await recipe.click();
     await page.locator(t("home-recipe-confirm-ok")).waitFor();
@@ -623,15 +623,15 @@ await suite("growth-levelup", async (runCheck) => {
     await page.evaluate(async()=>{
       window.memoCore=await import("./js/core/state.js");const growth=await import("./js/core/growth.js");
       const memory=await import("./js/core/growth-memory.js");growth.setGrowthPreview(true);growth.ensureGrowth().nodes=["K02","K24"];
-      memory.rememberGrowthMix(memoCore.state,{lemon:9,mint:3});memoCore.state.recipes.ice_lemonade={day:1};
-      memoCore.state.flavors=["lemon","mint"];memoCore.state.flavorStock={lemon:100,mint:100};
+      memory.rememberGrowthMix(memoCore.state,{lemon:9,lime:3});memoCore.state.recipes.lime_second_puff={day:1};
+      memoCore.state.flavors=["lemon","lime"];memoCore.state.flavorStock={lemon:100,lime:100};
       window.memoSession=await import("./js/craft/session.js");memoSession.craftTest.auto=null;
       window.memoCs=memoSession.newSession("rehearsal");memoCs.staffPractice=true;memoSession.openBench(memoCs);
       window.memoMix=(await import("./js/craft/steps.js")).stepMix(memoCs);
     });
     await page.locator(".mix-recall summary").click();await page.locator(t("mix-recall-last")).click();
-    assert.deepEqual(await page.evaluate(()=>memoCs.mix),{lemon:9,mint:3});
-    assert.deepEqual(await page.evaluate(()=>memoCore.state.flavorStock),{lemon:100,mint:100});
+    assert.deepEqual(await page.evaluate(()=>memoCs.mix),{lemon:9,lime:3});
+    assert.deepEqual(await page.evaluate(()=>memoCore.state.flavorStock),{lemon:100,lime:100});
     await assertFits(page,".mix-recall");await page.locator(t("mix-ok")).click();
     const score=await page.evaluate(async()=>{
       await memoMix;const {finalize}=await import("./js/craft/score.js");
@@ -643,7 +643,7 @@ await suite("growth-levelup", async (runCheck) => {
       finalize(memoCs);const score=memoCs.total;memoCore.save();memoCore.load();
       void(await import("./js/daily/status.js")).openStatus();return score;
     });
-    await page.locator('.st-tab[data-tab="items"]').click();await page.locator(t("recipe-ice_lemonade")).click();
+    await page.locator('.st-tab[data-tab="items"]').click();await page.locator(t("recipe-lime_second_puff")).click();
     await page.locator(t("recipe-detail")).waitFor();
     assert.match(await page.locator(t("recipe-detail")).innerText(),new RegExp(`直近の一台：${score.toFixed(1)}点`));
     assert.match(await page.locator(t("recipe-detail")).innerText(),/9g.*3g/s);

@@ -493,6 +493,7 @@ export const FLAG_EXACT_RULES = [
   ["_hole_outer24_unlocked", "unlock"],
   ["_home_shisha_day", "progression"],
   ["_home_lavender_sleep", "progression"],
+  ["_home_research", "progression"], // 家シーシャの研究ノート（まだ見つけていないレシピへの気づき・daily/home-research.js・HSN06）。見つけたレシピ（recipes）は持ち越す
   ["_dense_pack_legacy", "unlock"],
   ["_dubai_bonds", "progression"], // 太陽・シェイクの段階・手紙の既読（chapters/dubai-bonds.js）
   ["_home_tonight", "progression"],
