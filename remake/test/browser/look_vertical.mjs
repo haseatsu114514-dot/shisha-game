@@ -697,7 +697,7 @@ await suite("look_vertical", async (check) => {
 
       const targets = [
         [".vt-dpad"], [".vt-name.place", ".vt-dest"], [".vt-a"],
-        [".vt-chip[data-id=next]", ".vt-chip[data-id=wide]"],
+        [".vt-chip[data-id=planner]", ".vt-chip[data-id=wide]"],
       ];
       for (let index = 0; index < (skip ? 2 : targets.length); index++) {
         await page.waitForFunction(({ selectors, index }) => {
@@ -785,10 +785,10 @@ await suite("look_vertical", async (check) => {
       await page.locator(t("vt-row-" + id)).tap();
       assert.equal(await page.locator(t("vt-chip-list")).getAttribute("aria-pressed"), "false");
     };
-    // 横に近い斜めの EDEN より、縦に並ぶ PEPPERMINT と Dr.fookah を優先する。
+    // 斜め向かいの店より、Dr.fookah の下に並ぶ観音堂を優先する。
     await selectRow("shop");
     await pad(page, "down");
-    assert.deepEqual(await selected(), { mine: "minto", live: "minto" });
+    assert.deepEqual(await selected(), { mine: "kannon", live: "kannon" });
     await pad(page, "up");
     assert.deepEqual(await selected(), { mine: "shop", live: "shop" });
     await selectRow("adam");
@@ -1091,6 +1091,9 @@ await suite("look_vertical", async (check) => {
     const doorstep = meeting.locator('[data-facility="fookah_storefront"] img');
     await doorstep.evaluate(image => image.decode());
     assert.equal(await doorstep.evaluate(image => image.naturalWidth), 384);
+    const dragon = page.locator('.vt-pin[data-spot="ch4_dubai_longlong"] .vt-pin-sign.logo img');
+    await dragon.evaluate(image => image.decode());
+    assert.match(await dragon.getAttribute("src"), /\/ch4-longlong-map-seal\.webp$/);
     const pin = page.locator('.vt-pin[data-spot="ch4_dubai_festa"]');
     const [face, badge, logo] = await pin.evaluate(node => [".vt-pin-faces", ".vt-pin-badge.event", ".vt-pin-art"]
       .map(selector => node.querySelector(selector).getBoundingClientRect().toJSON()));
@@ -3056,6 +3059,9 @@ await suite("look_vertical", async (check) => {
     assert.match(await page.locator(".vt-hud").textContent(), /第5章/);
     const spots = await page.evaluate(() => [...document.querySelectorAll(".vt-pin")].map((n) => n.dataset.spot));
     assert(spots.includes("ch5_to_tokyo"), `the trip to Tokyo is a pin: ${spots}`);
+    const truck = page.locator('.vt-pin[data-spot="ch5_to_tokyo"] .vt-pin-sign.facility [data-facility="delivery_truck"] img');
+    await truck.evaluate(image => image.decode());
+    assert.match(await truck.getAttribute("src"), /\/map-facilities-delivery-truck-teal\.webp$/);
     await assertPadHome(page, "chapter 5 map");
   }, { ...TALL, pageEntry: entry });
 

@@ -23,15 +23,15 @@ async function go(page, pin) {
 const RESULTS = ["great", "holes", "heat", "steam", "pull", "failed"];
 
 /** 第5章の自由行動。閉店後の練習と試作の会話（熱→直す）を終えた夜の保存。 */
-async function seed(page, { slot = 1, trial = undefined, dubai = false } = {}) {
+async function seed(page, { slot = 1, trial = undefined, dubai = false, region = "home" } = {}) {
   page.setDefaultTimeout(30000);
-  await page.evaluate(async ({ slot, trial, dubai }) => {
+  await page.evaluate(async ({ slot, trial, dubai, region }) => {
     const core = await import("./js/core/state.js");
     const value = core.newGame();
     Object.assign(value, { chapter: 5, day: 53, slot, phase: "daily", money: 50000, stamina: 100,
       weatherSeed: 5, lovers: [], contacts: ["sumi"] });
     value.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
-      _ch2_preparation_started: true, _ch2_region: "home", _ch5_region_started: true, _lime_opened: true, _lime_tut: 1,
+      _ch2_preparation_started: true, _ch2_region: region, _ch5_region_started: true, _lime_opened: true, _lime_tut: 1,
       _ch5: { startDay: 51, stage: 2, part: "free", titleSeen: true,
         read: { ch5_bridge_after_return: true, ch5_opening: true, ch5_free_mashiro_visit: true,
           ch5_free_first_visitor: true, ch5_free_tonari_practice: true },
@@ -46,7 +46,7 @@ async function seed(page, { slot = 1, trial = undefined, dubai = false } = {}) {
     value.stats = { technique: 60, sense: 60, guts: 60, charm: 60, insight: 60 };
     Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
     core.saveConfig(); core.save();
-  }, { slot, trial, dubai });
+  }, { slot, trial, dubai, region });
   await page.reload();
   await page.locator(dt("title-load")).click();
   await arm(page);
@@ -59,14 +59,13 @@ await suite("ch5-sumi-trial", async check => {
     ["pc", 1280, 720, false],
   ]) {
     await check(`${name}-doctor-and-dubai-map-labels-select-their-own-pin`, async page => {
-      await seed(page, { slot: 0, dubai: true });
-      await mapReady(page, { day: 53, slot: 0 });
-      const ids = ["ch5_call", "ch5_to_dubai"];
+      const ids = [["ch5_call", "home"], ["ch5_to_dubai", "tokyo"]];
       const selector = id => `${dt(`pin-${id}`)} .sub-label`;
-      for (const id of ids) await page.locator(selector(id)).waitFor();
-
-      // 未選択の地図で、ラベルの四隅寄りと中央がそれぞれのピンに届くことを確かめる。
-      for (const id of ids) {
+      for (const [id, region] of ids) {
+        await seed(page, { slot: 0, dubai: true, region });
+        await page.locator(`.map:not(.done)[data-region="${region}"] ${selector(id)}`).waitFor();
+        await page.waitForFunction(() => !document.querySelector('.map[data-revealing="true"]'));
+        // 地図で未選択のラベルの四隅寄りと中央が、対応するピンに届くことを確かめる。
         const label = page.locator(selector(id));
         const box = await label.boundingBox();
         assert(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height,
@@ -77,16 +76,6 @@ await suite("ch5-sumi-trial", async check => {
             document.elementFromPoint(x + width * dx, y + height * dy)?.closest(".spot-pin")?.dataset.spot);
         });
         assert.deepEqual(hits, Array(5).fill(id), `all sampled points on ${id} select its own pin`);
-      }
-
-      // 詳細パネルが開くと地図上の当たり判定も変わるので、地図を開き直してから左端を押す。
-      for (const id of ids) {
-        if (id === "ch5_to_dubai") {
-          await seed(page, { slot: 0, dubai: true });
-          await mapReady(page, { day: 53, slot: 0 });
-        }
-        const box = await page.locator(selector(id)).boundingBox();
-        assert(box);
         const x = box.x + box.width * .1;
         const y = box.y + box.height / 2;
         if (hasTouch) await page.touchscreen.tap(x, y);

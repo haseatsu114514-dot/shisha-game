@@ -1,4 +1,4 @@
-import { normalizeCommuteState, chooseMorningCity, readMorningStationCommute, returnCityHome } from "./ch2-commute.js";
+import { normalizeCommuteState, chooseMorningCity, readMorningStationCommute, returnCityHome, travelToLocalInvitation } from "./ch2-commute.js";
 import { spendableMoney } from "../core/travel-budget.js";
 import { CH2_CITY_NAME, HOME_CITY_NAME } from "../core/city-locations.js";
 // 第2章の自由日。日常の消費・練習・保存・LIME・就寝は既存calendarを使う。
@@ -180,7 +180,7 @@ export async function visitPreparationSpot(spot, { staminaGuard, roamer = null, 
   if (craftPrep) return offerCraftPrep(craftPrep, {
     staminaGuard, bg: bgRef("bg_tonari_inside"), trial: strawberryTrialReady(state, DB.dialogues),
   });
-  if (spot.region !== "widehanga") return null;
+  if (spot.region !== "widehanga" || spot.id === "rojiura_cinema") return null;
   if (!(await staminaGuard(spot.stamina))) return { used: false, exerted: false };
   const owner = state, id = spot.charId;
   if (spot.id === CITY_SHOP.id) {
@@ -413,8 +413,7 @@ export async function runChapterTwoPreparation() {
       ? returnCityHome() : true,
     startNextDay: true, untilDay: startDay + 13, tournamentName: "HAZE: OPEN CLOUD",
     // LIMEの会場が地元と分かる場合も、面会の前に既存の帰路を通す。
-    beforeInvitation: destination => destination && (destination.region || "home") === "home"
-      ? returnCityHome() : true,
+    beforeInvitation: travelToLocalInvitation,
     mapOptions: () => ({
       regionId: state.flags._ch2_region,
       onShown: () => {
@@ -425,7 +424,7 @@ export async function runChapterTwoPreparation() {
         }
       },
       regions: [
-        { id: "home", label: `地元・${HOME_CITY_NAME}`, background: () => bgUrl(`bg_osu_map_${timeOfDay()}`), spots: () => allSpots().filter(spot => spot.kind !== "trpg")
+        { id: "home", label: `地元・${HOME_CITY_NAME}`, background: () => bgUrl(`bg_osu_map_${timeOfDay()}`), spots: () => allSpots("home").filter(spot => spot.kind !== "trpg")
           .map(spot => {
             if (spot.kind !== "tonari") return spot;
             const trial = strawberryTrialReady(state, DB.dialogues);
@@ -434,7 +433,7 @@ export async function runChapterTwoPreparation() {
               hasNew: () => trial || !!craftPrepDue(state) || hasNewEvent(spot),
             };
           }) },
-        { id: "widehanga", label: `隣町・${CH2_CITY_NAME}`, background: () => MAP[timeOfDay()], spots: () => [...PREPARATION_SPOTS, CITY_SHOP, ...knownCityOutings(state).filter(spot => spot.kind !== "trpg"), trpgSpot()].filter(Boolean) },
+        { id: "widehanga", label: `隣町・${CH2_CITY_NAME}`, background: () => MAP[timeOfDay()], spots: () => [...PREPARATION_SPOTS, CITY_SHOP, ...knownCityOutings(state).filter(spot => spot.kind !== "trpg"), trpgSpot(), ...allSpots("widehanga")].filter(Boolean) },
       ],
       onRegionChange: id => {
         state.flags._ch2_region = id;

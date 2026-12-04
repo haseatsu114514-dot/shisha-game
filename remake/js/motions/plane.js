@@ -80,8 +80,8 @@ function clouds(host) {
 export async function windowRide(mid, { kind = "plane", to = "dubai" } = {}) {
   const host = document.getElementById("fx");
   if (!host) { await mid?.(); return; }
-  const sky = SKIES[to] || SKIES.dubai;
   const plane = kind !== "van";
+  const sky = plane && to === "tokyo" ? { ...SKIES.home, label: SKIES.tokyo.label } : SKIES[to] || SKIES.dubai;
   const win = plane ? { x: 470, y: 150, width: 340, height: 420, rx: 150 } : { x: 260, y: 190, width: 760, height: 300, rx: 46 };
   const release = holdCover();
   const node = el(`div.mo-plane.${plane ? "is-plane" : "is-van"}`, { "aria-hidden": "true", dataset: { motion: plane ? "plane" : "van", to } });
@@ -139,6 +139,7 @@ const WIN_ZOOM = 6.6; // 窓が場面いっぱいを覆う寄り
 const FLIGHTS = {
   dubai: { from: "night", to: "dawn", label: "ドバイへ", sub: "日本 → ドバイ" },
   home: { from: "dawn", to: "night", label: "日本へ", sub: "ドバイ → 日本" },
+  tokyo: { from: "dawn", to: "night", label: "東京へ", sub: "ドバイ → 東京" },
 };
 const ROADS = { tokyo: { label: "東京へ", sub: "配送便" }, town: { label: "地元へ", sub: "配送便" } };
 
@@ -176,11 +177,12 @@ async function van(mid, { to = "tokyo" } = {}) {
   }
 }
 
-export async function c(mid, { kind = "plane", to = "dubai" } = {}) {
+export async function c(mid, { kind = "plane", from, to = "dubai" } = {}) {
   if (kind === "van") return van(mid, { to });
   const host = document.getElementById("fx");
   if (!host) { await mid?.(); return; }
-  const flight = FLIGHTS[to] || FLIGHTS.dubai;
+  const flight = to === "dubai" && from === "tokyo"
+    ? { ...FLIGHTS.dubai, sub: "東京 → ドバイ" } : FLIGHTS[to] || FLIGHTS.dubai;
   await preload([FLY_ART.cabin, FLY_ART[flight.from], FLY_ART[flight.to]]);
   const release = holdCover();
   const node = el("div.mo-plane.mo-fly", { "aria-hidden": "true", dataset: { motion: "plane", to } });

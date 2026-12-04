@@ -106,7 +106,8 @@ export const SPOT_PREVIEW = {
 export const FACILITY_GROWTH_SPOTS = Object.freeze(["kannon", "choizap", "cafe", "axe_bar", "rojiura_cinema"]);
 export const facilityGrowth = (spot) => FACILITY_GROWTH_SPOTS.includes(spot?.id)
   ? { budget: 1, points: 2, primary: spot.stat || null } : {};
-export const allSpots = () => [...SPOTS, ...[samechanSpot(), trpgSpot(), cinemaSpot()].filter(Boolean)];
+export const allSpots = (region = null) => [...SPOTS, ...[samechanSpot(), trpgSpot(), cinemaSpot()].filter(Boolean)]
+  .filter(spot => !region || (spot.region || "home") === region);
 export const spotById = (id) => allSpots().find((s) => s.id === id);
 
 /**

@@ -1232,7 +1232,7 @@ const CHAPTER_MAPS = {
     await mapSettled(page, "ch4_dubai_inn");
   } },
   // 第5章の地元（HUD に「勝負の日まで」）。
-  ch5: { expect: { day: "3", goal: "勝負の日まで未定", pins: ["tonari", "c_station", "ch5_to_dubai"], menu: ["DAY3", "勝負の日まで未定", "所持金50,000円"] }, async open(page) {
+  ch5: { expect: { day: "3", goal: "勝負の日まで未定", pins: ["tonari", "c_station", "ch5_to_tokyo"], menu: ["DAY3", "勝負の日まで未定", "所持金50,000円"] }, async open(page) {
     await loadSeeded(page, async (common) => {
       const core = await import("./js/core/state.js");
       const value = core.newGame();
@@ -1514,7 +1514,7 @@ const CARD_PARTS = [["#screen .ch2-contest", ALL], ["#screen .ch2-contest-header
   ["#screen .ch2-contest-description", [""]], ["#screen .ch2-contest-actions .btn", ALL], ["#screen .ch2-contest-header .btn", ALL]];
 const GOAL_MAP_PARTS = [["#hud .hud-card", ALL], ["#hud .dc-main", [""]], ["#hud .dc-meta", [""]], ["#hud .dc-row.money", ALL], ["#hud .dc-row.goal", ALL], ["#hud .dc-row.goal b", [""]],
   ["#hud .hud-stamina", ALL], ["#hud .hud-stamina .hud-bar", [""]], ["#hud .hud-exp", [""]], ["#hud .hx-lv", [""]], ["#hud .hx-bar", ALL],
-  ['[data-test="pin-c_station"] .sub-label', [""]], ['[data-test="pin-ch5_to_dubai"]', [""]], ['[data-test="pin-ch5_to_dubai"] .shield', ALL]];
+  ['[data-test="pin-c_station"] .sub-label', [""]], ['[data-test="pin-ch5_to_tokyo"]', [""]], ['[data-test="pin-ch5_to_tokyo"] .shield', ALL]];
 
 // ---------------------------------------------------------------- ショップ・LIME・レベルアップ・ギャラリー（LK05 の残り）
 

@@ -26,7 +26,7 @@ async function setup(page, { introduced = false, run = false } = {}) {
     const s = C.core.newGame();
     Object.assign(s, { chapter: 2, day: 16, slot: 0, phase: "daily", money: 12000, stamina: 80, weatherSeed: 7 });
     Object.assign(s.flags, { _morning_16: true, _intro_samechan: true, _samechan_quiet_seat_done: true,
-      _lime_opened: true, _lime_tut: true });
+      _lime_opened: true, _lime_tut: true, _ch2_preparation_started: true, _ch2_region: run ? "widehanga" : "home" });
     if (introduced) s.flags._samechan_cinema_introduced = true;
     s.flags._vertical_map_tutorial_done = true; // 縦の地図の初回の説明（スポットライト）は map_reveals.mjs の担当。ここでは出さない
     s.story.samechan = 4; s.met.samechan = true; s.affinity.samechan = 20;
@@ -40,11 +40,12 @@ async function setup(page, { introduced = false, run = false } = {}) {
     const enter = C.vn.hooks.onEnter;
     C.vn.hooks.onEnter = (id, scene) => { C.events.push(id); enter?.(id, scene); };
     C.snapshot = () => structuredClone(C.core.state);
+    const route = (await import("./js/chapters/departure-prep.js")).departurePrepDefinition({ destination: "ドバイ" });
     window.reopenCinemaMap = async () => {
       if (C.flow) { C.map.interruptMap(null); await C.flow; }
-      C.flow = C.map.chooseSpot();
+      C.flow = C.map.chooseSpot(route.mapOptions());
     };
-    if (run) void (await import("./js/daily/calendar.js")).runDaily({ nightEvents: {}, untilDay: 30 });
+    if (run) void (await import("./js/daily/calendar.js")).runDaily({ mapOptions: route.mapOptions, performSpot: route.performSpot, nightEvents: {}, untilDay: 30 });
   }, { introduced, run });
   if (run) await page.locator(map).waitFor();
 }
@@ -58,9 +59,16 @@ await suite("cinema", async check => {
     const hit = async (page, selector) => options.hasTouch ? page.locator(selector).tap() : page.locator(selector).click();
     await check(`${mode}-introduction-map-and-load`, async page => {
       await setup(page);
-      await page.evaluate(() => reopenCinemaMap());
+      await page.evaluate(async () => {
+        C.core.state.flags._ch2_region = "widehanga";
+        await reopenCinemaMap();
+      });
       await page.locator(map).waitFor();
       assert.equal(await page.locator(t("pin-rojiura_cinema")).count(), 0);
+      await hit(page, t("station-open"));
+      await hit(page, t("station-destination-home"));
+      await hit(page, t("station-confirm"));
+      await page.locator(`${map}[data-station-arrived="home"]`).waitFor();
       const result = await page.evaluate(async () => {
         C.map.interruptMap(null); await C.flow; C.flow = null;
         const before = C.snapshot();
@@ -75,7 +83,12 @@ await suite("cinema", async check => {
       assert(result.after.flags._samechan_cinema_introduced);
       assert.equal(result.after.money, result.before.money - 3000);
       assert.equal(result.after.story.samechan, result.before.story.samechan + 1);
+      assert.equal(await page.locator(t("pin-rojiura_cinema")).count(), 0, "the cinema is outside the home map");
+      await hit(page, t("station-open"));
+      await hit(page, t("station-destination-widehanga"));
+      await hit(page, t("station-confirm"));
       await page.locator(t("pin-rojiura_cinema")).waitFor();
+      assert.equal(await page.locator(map).getAttribute("data-region"), "widehanga");
       await page.locator('.map-unlock-notice').filter({ hasText: "サメちゃん" }).waitFor();
       await settled(page);
       await hit(page, t("pin-rojiura_cinema"));
@@ -93,6 +106,38 @@ await suite("cinema", async check => {
       assert(loaded.flags._samechan_cinema_introduced);
       assert.equal(await page.locator('.newly-revealed').count(), 0, "LOAD does not celebrate old unlocks");
       assert.equal(await page.locator(t("pin-rojiura_cinema") + " .pin-people").count(), 0, "no automatic companion");
+    }, options);
+
+    await check(`${mode}-evening-appointment-travel`, async page => {
+      await setup(page, { introduced: true });
+      const trip = await page.evaluate(async () => {
+        const { travelToLocalInvitation } = await import("./js/chapters/ch2-commute.js");
+        const { invitationTravelFare, invitationVisitSpot } = await import("./js/daily/invitations.js");
+        const state = C.core.state;
+        state.slot = 2;
+        const invite = { event: "outing_samechan_1" };
+        const cinema = C.spots.spotById(invitationVisitSpot(invite));
+        const quotedFare = invitationTravelFare(invite.event, state);
+        state.money = quotedFare - 1;
+        const shortOnFare = await travelToLocalInvitation(cinema);
+        const before = C.snapshot();
+        state.money = quotedFare;
+        const arrived = await travelToLocalInvitation(cinema);
+        const after = C.snapshot();
+        const retry = await travelToLocalInvitation(cinema);
+        return { quotedFare, shortOnFare, before, arrived, after, retry, retryMoney: state.money, events: C.events };
+      });
+      assert.equal(trip.quotedFare, 400);
+      assert.equal(trip.shortOnFare, false);
+      assert.equal(trip.before.money, 399);
+      assert.equal(trip.before.flags._ch2_region, "home");
+      assert.equal(trip.arrived, true);
+      assert.equal(trip.after.flags._ch2_region, "widehanga");
+      assert.equal(trip.after.money, 200, "The return fare remains available");
+      assert.equal(trip.after.slot, 2, "The train does not consume another action");
+      assert.equal(trip.retry, true);
+      assert.equal(trip.retryMoney, 200, "Resuming at the cinema does not buy another ticket");
+      assert.deepEqual(trip.events, ["__cinema_train"]);
     }, options);
 
     await check(`${mode}-calendar-screening-and-poor`, async page => {
