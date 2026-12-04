@@ -1043,8 +1043,15 @@ await suite("look_vertical", async (check) => {
     assert.equal(ask.label, ask.source.replace(/\n/g, ""), "the reply cards are labelled with the prompt");
     await assertFits(page, "choice");
     await assertPadHome(page, "choice", talkHome);
+    // 十字キーで札を動かすと小さなカーソル音、決定は決定の音（#4716 2026-12-04 オーナー「カーソル移動にもちょっとした効果音」）
+    await page.evaluate(async () => {
+      const { SE } = await import("./js/core/audio.js");
+      window.__se = [];
+      for (const id of ["uiCursor", "uiDecide"]) { const play = SE[id]; SE[id] = (...args) => { window.__se.push(id); return play?.(...args); }; }
+    });
     await pad(page, "down");
     assert.equal(await page.locator('.vt-choice[aria-current="true"]').getAttribute("data-index"), "1");
+    assert.deepEqual(await page.evaluate(() => window.__se), ["uiCursor"], "moving the reply cursor plays the cursor sound once");
     // 本編の2番目の選択肢が押されること（決定は本編のボタンへの click として中継する）
     await page.evaluate(() => {
       window.__picked = -1;
@@ -1053,6 +1060,7 @@ await suite("look_vertical", async (check) => {
     await pressA(page);
     await page.waitForFunction(() => !document.querySelector("#vn .vn-choices.show"));
     assert.equal(await page.evaluate(() => window.__picked), 1, "the chosen reply is relayed to the engine");
+    assert.deepEqual(await page.evaluate(() => window.__se), ["uiCursor", "uiDecide"], "deciding plays the decide sound, not another cursor sound");
     await page.waitForFunction(() => document.querySelector('[data-test="vt-prompt"]').hidden
       && getComputedStyle(document.querySelector('[data-test="vt-text"]')).display !== "none", null, { timeout: 5000 })
       .catch(() => assert.fail("the telop shows the lines again after choosing"));
