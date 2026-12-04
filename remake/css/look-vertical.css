@@ -1138,7 +1138,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
 
 .vt-shell[data-scene="sheet"] .vt-over { inset: 0 0 var(--bottom-h) 0; }
 .vt-shell[data-scene="sheet"][data-layout="full"] .vt-over { inset: 0; }
-.vt-shell[data-layout="full"][data-sheet="modal"] .vt-sheet-host { inset: max(var(--u), env(safe-area-inset-top)) var(--u) max(var(--u), env(safe-area-inset-bottom)); }
+.vt-shell[data-layout="full"]:is([data-sheet="modal"], [data-sheet="shop"]) .vt-sheet-host { inset: max(var(--u), env(safe-area-inset-top)) var(--u) max(var(--u), env(safe-area-inset-bottom)); }
 /* 設定（#4696 オーナー「細かったり見づらい」）: 見出しは左に金の印を付けた帯、項目名は 1.5→1.7u の太字、
    押す所（段・ON/OFF・ミュート・セーブの引っ越し）は高さ 4.4→5.2u・字 1.7u、スライダーは高さ 5.2u・つまみ 2.8u（標準の小さなつまみをやめる） */
 .vt-sheet-host .vt-sheet-pane .s-cfg > .rs-h.s-cfg-heading {
