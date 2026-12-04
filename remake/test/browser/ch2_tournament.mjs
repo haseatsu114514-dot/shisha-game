@@ -127,6 +127,8 @@ async function playAttempt(page,touch=false,reloadCare=false) {
 async function reload(page,touch=false) {
   const press=sel=>touch?page.locator(sel).tap():page.locator(sel).click();
   await page.reload();
+  // タイトルが出るまで待つ（本体のモジュールは版の確認のあとに読むので、reload 直後は window.__remake がまだ無い）。
+  await page.locator(dt('title-continue')).waitFor();
   await page.evaluate(()=>{window.__remake.vnTest.turbo=true;window.__remake.vnTest.choose=()=>0;});
   await press(dt('title-continue'));
 }
