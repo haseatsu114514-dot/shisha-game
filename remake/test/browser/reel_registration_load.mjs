@@ -89,7 +89,7 @@ async function readIntro(page, touch, keyboard = false) {
     await page.keyboard.down('Enter');
     await page.keyboard.up('Enter');
   } else await next.dblclick();
-  assert.match(await intro.locator('.ri-text').innerText(), /かってに1回転.*ボクの顔をタップ/);
+  assert.match(await intro.locator('.ri-text').innerText(), /体力を使う自由行動で.*かってに1回転.*メニューでスロットノート/);
   assert.equal(await page.evaluate(async () =>
     (await import('./js/core/state.js')).state.reel.count), countBefore,
   'Drew before the explanation finished');
