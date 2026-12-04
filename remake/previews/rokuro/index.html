@@ -99,14 +99,25 @@
       <span id="finish-count" role="progressbar" aria-label="開いた通気穴" aria-valuenow="0" aria-valuemax="5">0 / 5</span>
     </div>
     <canvas id="finish-scene" width="576" height="400" role="img" aria-label="半乾きのハガルに、筒状の道具を通して通気穴を開ける工程"></canvas>
-    <button id="finish-skip" type="button" class="gold">焼き上がりへ</button>
+    <button id="finish-skip" type="button" class="gold">焼き上がり見本へ</button>
   </section>
   <!-- 結果の札 -->
   <section id="result" class="card result" aria-label="焼き上がり見本" hidden>
     <p class="res-title" aria-hidden="true">焼き上がり見本</p>
-    <div class="res-art"><i class="burst" aria-hidden="true"></i><img class="cool" id="res-cool" alt=""><img class="hot" id="res-hot" alt=""><span class="thermo">温めると朱に</span></div>
-    <p class="res-tier" id="res-tier"><b id="res-tier-name"></b><span id="res-tier-text"></span></p>
-    <div class="res-head"><b class="res-grade" id="res-grade"></b><h2 id="res-name"></h2></div>
+    <div class="res-hero">
+      <div class="res-art" id="res-art" role="img" aria-label="温度で釉薬の色が変わるハガル">
+        <i class="burst" aria-hidden="true"></i><i class="heat-glow" aria-hidden="true"></i>
+        <img class="cool" id="res-cool" alt=""><img class="hot" id="res-hot" alt="">
+      </div>
+      <div class="res-details">
+        <p class="res-tier" id="res-tier"><b id="res-tier-name"></b><span id="res-tier-text"></span></p>
+        <div class="res-head"><b class="res-grade" id="res-grade"></b><h2 id="res-name"></h2></div>
+        <div class="heat-demo">
+          <p id="heat-label" role="status">常温・藍</p>
+          <button id="heat-toggle" type="button" aria-controls="res-art heat-label">見本を温める</button>
+        </div>
+      </div>
+    </div>
     <ul class="res-stats">
       <li><small>詰める量</small><b id="res-capacity"></b></li>
       <li><small>適温の広さ</small><b id="res-width"></b></li>

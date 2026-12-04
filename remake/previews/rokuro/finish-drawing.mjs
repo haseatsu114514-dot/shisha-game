@@ -5,8 +5,8 @@ const CENTER_X = 273;
 const BASE_Y = 321;
 export const PUNCH_START = 0.14;
 export const PUNCH_COMPLETE = 0.90;
-const CONTACT = 0.51;
-const REVEAL = 0.72;
+const CONTACT = 0.46;
+const REVEAL = 0.70;
 const SHAPES = {
   tsutsu: { rimY: 164, radius: 136, rimDepth: 72, floorY: 205, floorRadius: 87, floorDepth: 30, shoulderY: 262 },
   wan: { rimY: 175, radius: 151, rimDepth: 77, floorY: 213, floorRadius: 91, floorDepth: 34, shoulderY: 262 },
@@ -22,8 +22,8 @@ const ART_LAYOUT = {
 };
 const art = {};
 export function prepareFinishing() {
-  if (art.tool) return;
-  for (const name of [...Object.keys(ART_LAYOUT), 'tool', 'hole', 'plug']) {
+  if (art.tool_refined) return;
+  for (const name of [...Object.keys(ART_LAYOUT), 'tool_refined', 'hole', 'plug', 'kiln']) {
     const image = new Image();
     image.decoding = 'async';
     image.src = new URL(`../../img/ui/rokuro/finish_${name}.webp`, import.meta.url).href;
@@ -43,6 +43,7 @@ export const FINISH_STILLS = [0, ...HOLE_LAYOUT.map((_, i) => cueTime(i, REVEAL 
 
 const clamp = value => Math.max(0, Math.min(1, value));
 const lerp = (from, to, t) => from + (to - from) * t;
+const ready = image => image?.complete && image.naturalWidth > 0;
 function ease(value) {
   const t = clamp(value);
   return t * t * (3 - 2 * t);
@@ -247,108 +248,106 @@ function paintSection(ctx, alpha) {
   ctx.restore();
 }
 
-function paintToolArt(ctx, x, y, twist) {
-  const image = art.tool;
-  const height = 179;
+function paintToolArt(ctx, x, y, twist, floor) {
+  const image = art.tool_refined;
+  const height = 324;
   const width = height * image.naturalWidth / image.naturalHeight;
-  const left = -width * 0.137, top = -height * 0.98;
-  const sourceSplit = Math.round(image.naturalWidth * 0.66);
-  const split = width * sourceSplit / image.naturalWidth;
   ctx.save();
+  // 刃が土に入ったぶんだけ、底面より下の先端を隠す。
+  if (y > floor) {
+    ctx.beginPath();
+    ctx.rect(0, 0, WIDTH, floor + 0.5);
+    ctx.clip();
+  }
   ctx.translate(x, y);
-  ctx.rotate(0.042 * twist);
-  ctx.drawImage(image, 0, 0, sourceSplit, image.naturalHeight, left, top, split, height);
-  // 袖口を画面の端まで通す。道具と指の部分は伸縮させない。
-  const length = Math.max(width - split, WIDTH - x - left - split + 22);
-  ctx.drawImage(image, sourceSplit, 0, image.naturalWidth - sourceSplit, image.naturalHeight,
-    left + split, top, length, height);
+  ctx.rotate(0.025 * twist);
+  ctx.drawImage(image, -width * 0.125, -height * 0.995, width, height);
   ctx.restore();
-}
-
-function paintImpact(ctx, x, y, progress) {
-  const force = 1 - progress;
-  ctx.save();
-  ctx.globalAlpha = force * 0.65;
-  ctx.strokeStyle = '#ffe4ad';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.ellipse(x, y, 12 + 25 * progress, 5 + 12 * progress, 0, 0.05, Math.PI * 0.91);
-  ctx.stroke();
-  for (let i = 0; i < 7; i++) {
-    const angle = i * 2.4 + 0.5;
-    ellipse(ctx, x + Math.cos(angle) * (13 + 24 * progress), y + Math.sin(angle) * (6 + 15 * progress),
-      1 + (i % 3) * 0.6, 1 + (i % 2) * 0.5, i % 2 ? '#f7c594' : '#ac694b');
-  }
-  ctx.restore();
-}
-
-function paintExtractedClay(ctx, time, siteAt, reduced) {
-  for (let i = 0; i < HOLE_LAYOUT.length; i++) {
-    const toss = (time - cueTime(i, 0.90)) / (cueTime(0, 0.46) - PUNCH_START);
-    if (toss < 0) continue;
-    const progress = reduced ? 1 : clamp(toss);
-    const [startX, startY] = siteAt(i);
-    const endX = 424 + (i % 3) * 25, endY = 334 + Math.floor(i / 3) * 19;
-    const x = lerp(startX, endX, progress), y = lerp(startY - 45, endY, progress) - Math.sin(Math.PI * progress) * 41;
-    if (progress === 1) ellipse(ctx, x + 3, y + 7, 11, 4, 'rgba(25, 22, 29, .40)');
-    ctx.drawImage(art.plug, x - 8, y - 8, 16, 16);
-  }
 }
 
 function paintFinishingArt(ctx, image, form, time, index, phase, reduced, night) {
   const [cx, cy, rx, ry] = form;
   const fadeIn = ease(time / PUNCH_START);
   const showTool = time >= PUNCH_START && time < PUNCH_COMPLETE;
-  const hit = showTool && phase >= CONTACT && phase < CONTACT + 0.23 ? (phase - CONTACT) / 0.23 : 1;
-  const zoom = reduced ? 1 : 1 + fadeIn * 0.041 + ease((time - PUNCH_COMPLETE) / 0.10) * 0.027;
-  const shake = reduced ? 0 : Math.sin(hit * Math.PI * 3) * (1 - hit) * 3;
+  const zoom = reduced ? 1 : 1 + fadeIn * 0.025 + ease((time - PUNCH_COMPLETE) / 0.10) * 0.019;
   const siteAt = i => [cx + HOLE_LAYOUT[i][0] * rx, cy + HOLE_LAYOUT[i][1] * ry];
   ctx.save();
-  ctx.translate(cx + shake, cy + Math.abs(shake) * 0.34);
+  ctx.translate(cx, cy);
   ctx.scale(zoom, zoom);
   ctx.translate(-cx, -cy);
   ctx.drawImage(image, -4, -2, WIDTH + 8, HEIGHT + 4);
   const marks = ease((time - 0.045) / 0.065);
-  const holeCount = index + Number(phase >= REVEAL);
   for (let i = 0; i < HOLE_LAYOUT.length; i++) {
     const [x, y] = siteAt(i);
-    if (i < holeCount) {
-      // 芯が抜けた位置に、生成した穴の縁と暗い内側を重ねる。
-      ellipse(ctx, x, y + 1, 10.5, 5, '#251b1b');
-      ctx.drawImage(art.hole, x - 12, y - 7, 24, 14);
-    } else if (marks) {
-      ellipse(ctx, x, y, 1.9, 1.2, `rgba(70, 39, 28, ${0.7 * marks})`);
+    const open = i < index ? 1 : i === index ? ease((phase - REVEAL) / 0.08) : 0;
+    if (open < 1 && marks) ellipse(ctx, x, y, 1.3, 0.9, `rgba(75, 42, 28, ${0.52 * marks * (1 - open)})`);
+    if (open > 0) {
+      ctx.globalAlpha = open;
+      ellipse(ctx, x, y + 0.4, 6.9, 3.6, '#251b1b');
+      ctx.drawImage(art.hole, x - 8, y - 4.85, 16, 9.7);
+      ctx.globalAlpha = 1;
     }
   }
 
   if (showTool) {
     const [toX, toY] = siteAt(index);
-    const [fromX, fromY] = index === 0 ? [WIDTH + 17, toY] : siteAt(index - 1);
-    const approach = ease(phase / 0.23);
-    const down = ease((phase - 0.23) / 0.28);
-    const up = ease((phase - 0.63) / 0.34);
-    const exit = index === HOLE_LAYOUT.length - 1 ? ease((phase - 0.84) / 0.16) : 0;
-    const x = lerp(fromX, toX, approach) + exit * 83;
-    const y = lerp(fromY, toY, approach) - 52 * (1 - down + up) - exit * 45;
-    const twist = Math.sin(Math.PI * clamp((phase - 0.48) / 0.24));
+    const approach = ease(phase / 0.22);
+    const down = ease((phase - 0.22) / (CONTACT - 0.22));
+    const up = ease((phase - 0.62) / 0.24);
+    const exit = ease((phase - 0.83) / 0.17);
+    const press = Math.sin(Math.PI * clamp((phase - CONTACT) / 0.23));
+    const x = toX + (1 - approach) * 59 + exit * 46;
+    const y = toY - 49 * (1 - down + up) - (1 - approach) * (toY - 33) - exit * (toY - 30) + press * 6;
     if (approach > 0.9) {
-      const opacity = 0.11 + 0.26 * down * (1 - up);
-      ellipse(ctx, toX + 6, toY + 2, 14, 6, `rgba(42, 25, 23, ${opacity})`);
+      const opacity = 0.22 * down * (1 - up);
+      ellipse(ctx, toX + 4, toY + 2, 9, 4, `rgba(42, 25, 23, ${opacity})`);
     }
-    if (phase >= REVEAL && phase < 0.90) {
-      const height = 8 + 7 * ease((phase - REVEAL) / 0.13);
-      ctx.drawImage(art.plug, x - 8, y - 2, 16, height);
+    if (phase >= REVEAL && y < toY - 5) {
+      const length = 5 + 6 * ease((phase - REVEAL) / 0.11);
+      ctx.drawImage(art.plug, x - 4.5, y - 2, 9, length);
     }
-    paintToolArt(ctx, x, y, twist);
-    if (!reduced && hit < 1) paintImpact(ctx, toX, toY, hit);
+    paintToolArt(ctx, x, y, press, toY);
   }
-  paintExtractedClay(ctx, time, siteAt, reduced);
   if (night) {
     ctx.fillStyle = 'rgba(27, 26, 52, 0.27)';
     ctx.fillRect(-10, -12, WIDTH + 20, HEIGHT + 24);
   }
   ctx.restore();
   if (time > PUNCH_COMPLETE) paintSection(ctx, reduced ? 1 : ease((time - PUNCH_COMPLETE) / 0.08));
+}
+
+export function drawKiln(canvas, progress, piece, reduced = false) {
+  const ctx = canvas.getContext('2d');
+  const glow = reduced ? 0.82 : ease(progress / 0.55);
+  ctx.save();
+  ctx.setTransform(canvas.width / WIDTH, 0, 0, canvas.height / HEIGHT, 0, 0);
+  ctx.fillStyle = '#43221a';
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  if (ready(art.kiln)) ctx.drawImage(art.kiln, 0, 0, WIDTH, HEIGHT);
+  if (ready(piece)) {
+    const height = 188, width = height * piece.naturalWidth / piece.naturalHeight;
+    ctx.save();
+    ctx.translate(291, 307);
+    ctx.scale(1, 0.17);
+    const shadow = ctx.createRadialGradient(0, 0, 4, 0, 0, 67);
+    shadow.addColorStop(0, 'rgba(24, 9, 7, .66)');
+    shadow.addColorStop(0.45, 'rgba(35, 13, 8, .44)');
+    shadow.addColorStop(1, 'rgba(37, 14, 8, 0)');
+    ellipse(ctx, 0, 0, 67, 67, shadow);
+    ctx.restore();
+    ctx.save();
+    ctx.filter = `sepia(${0.70 + glow * 0.22}) saturate(${1 + glow * 0.45}) brightness(${0.7 + glow * 0.36})`;
+    ctx.drawImage(piece, 288 - width / 2, 316 - height, width, height);
+    ctx.restore();
+  }
+  const heat = ctx.createRadialGradient(287, 232, 12, 287, 232, 341);
+  heat.addColorStop(0, `rgba(244, 144, 64, ${glow * 0.19})`);
+  heat.addColorStop(1, 'rgba(38, 13, 15, .46)');
+  ctx.fillStyle = heat;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.fillStyle = `rgba(19, 9, 15, ${reduced ? 0 : 0.46 * (1 - glow) + 0.78 * ease((progress - 0.78) / 0.22)})`;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.restore();
 }
 
 export function drawFinishing(canvas, progress, shape, { reduced = false, night = false } = {}) {
@@ -368,7 +367,7 @@ export function drawFinishing(canvas, progress, shape, { reduced = false, night 
   ctx.save();
   ctx.setTransform(canvas.width / WIDTH, 0, 0, canvas.height / HEIGHT, 0, 0);
   const artwork = art[shape] ?? art.wan;
-  if ([artwork, art.tool, art.hole, art.plug].every(image => image?.complete && image.naturalWidth > 0)) {
+  if ([artwork, art.tool_refined, art.hole, art.plug].every(ready)) {
     paintFinishingArt(ctx, artwork, ART_LAYOUT[shape] ?? ART_LAYOUT.wan, time, index, phase, reduced, night);
     ctx.restore();
     return;

@@ -19,7 +19,7 @@ import { createGL } from './gl.mjs';
 import { drawOverlay, surface, POV_ART } from './pov.mjs';
 import { createSfx } from './sfx.mjs';
 import { drawGuide } from './guide-diagram.mjs';
-import { prepareFinishing, drawFinishing, PUNCH_START, PUNCH_COMPLETE, FINISH_STILLS, FINISH_SOUND_CUES } from './finish-drawing.mjs';
+import { prepareFinishing, drawFinishing, drawKiln, PUNCH_START, PUNCH_COMPLETE, FINISH_STILLS, FINISH_SOUND_CUES } from './finish-drawing.mjs';
 
 const params = new URLSearchParams(location.search);
 const embedded = params.get('embed') === '1' && window.parent !== window;
@@ -173,6 +173,7 @@ const centerCue = () => { const c = s.cfg.center; return { press: (c.band[0] + c
 let s = createThrow(tier), phase = 'intro', viewParams = null, lastResult = null, kept = false, memory = {};
 let weakestPull = null;
 let finishElapsed = 0, finishCue = 0;
+let heatLevel = 0, heatTarget = 0, heatTick = 0;
 const startEffects = () => ({ collapse: 0, lift: 0, parts: [] });
 let fx = startEffects();
 const input = { pedal: 0, press: false, handX: 0, handY: 0, shapeChoice: null, cutTap: false };
@@ -402,6 +403,26 @@ function updateUI() {
   }
 }
 
+function updateHeatArt() {
+  const eased = heatLevel * heatLevel * (3 - 2 * heatLevel);
+  $('res-art').style.setProperty('--heat', eased.toFixed(3));
+}
+
+function finishHeatChange() {
+  updateHeatArt();
+  $('heat-label').textContent = heatLevel ? '温まった色・朱' : '常温・藍';
+  if (heatLevel === 1) sfx.play('heatReady');
+}
+
+function heatFrame(now) {
+  const elapsed = heatTick ? Math.min(75, now - heatTick) : 0;
+  heatTick = now;
+  if (heatTarget) heatLevel = Math.min(1, heatLevel + elapsed / 1900);
+  else heatLevel = Math.max(0, heatLevel - elapsed / 2300);
+  if (heatLevel === heatTarget) finishHeatChange();
+  else { updateHeatArt(); scheduleFrame(); }
+}
+
 function showResult() {
   if (!lastResult || phase !== 'finishing') return;
   $('finishing').hidden = true;
@@ -410,8 +431,10 @@ function showResult() {
   board.dataset.phase = phase;
   sfx.setMode('result');
   const r = lastResult, h = r.hagal;
-  $('res-cool').src = art(h.art.cool);
-  $('res-hot').src = art(h.art.hot);
+  heatLevel = heatTarget = heatTick = 0;
+  delete $('heat-toggle').dataset.heating;
+  $('heat-toggle').textContent = '見本を温める';
+  finishHeatChange();
   $('res-grade').textContent = r.grade;
   $('res-grade').dataset.grade = r.grade;
   $('res-name').textContent = h.name;
@@ -573,6 +596,22 @@ $('keep').addEventListener('click', () => {
   tell({ ...lastResult, clears: TIERS.filter(t => sessionClears.has(t)) });
   if (embedded) { sfx.stop(); tell({ type: 'rokuro-exit' }); } else toast('このハガルに決めた');
 });
+$('heat-toggle').addEventListener('click', () => {
+  if (phase !== 'result' || !$('howto').hidden) return;
+  sfx.start();
+  heatTarget = 1 - heatTarget;
+  heatTick = 0;
+  $('heat-toggle').dataset.heating = String(!!heatTarget);
+  $('heat-toggle').textContent = heatTarget ? '見本を冷ます' : '見本を温める';
+  if (heatTarget) sfx.play('warm');
+  if (reduced || heatLevel === heatTarget) {
+    heatLevel = heatTarget;
+    finishHeatChange();
+  } else {
+    $('heat-label').textContent = heatTarget ? '温めています' : '冷ましています';
+    scheduleFrame();
+  }
+});
 $('exit').addEventListener('click', () => { if (!embedded) return; sfx.stop(); tell({ type: 'rokuro-exit' }); });
 const guideSteps = document.querySelectorAll('[data-guide-step]');
 const guideBackground = [board.querySelector('.top'), board.querySelector('.controls'), $('intro'), $('result')];
@@ -596,6 +635,7 @@ function setHelp(open) {
   $('help').setAttribute('aria-expanded', String(open));
   for (const region of guideBackground) region.inert = open;
   if (phase === 'play') sfx.setMode(open ? 'paused' : 'play');
+  if (open) heatTick = 0;
   if (open) {
     showGuideStep(s.step);
     $('howto-close').focus({ preventScroll: true });
@@ -647,13 +687,21 @@ function scheduleFrame() {
 
 const FINISH_DURATION = 8300;
 const FINISH_HOLD = 950;
+const KILN_DURATION = 2550;
 
 function startFinishing() {
   phase = 'finishing';
   board.dataset.phase = phase;
   finishElapsed = finishCue = last = 0;
   for (const region of guideBackground) region.inert = true;
+  $('res-cool').src = art(lastResult.hagal.art.cool);
+  $('res-hot').src = art(lastResult.hagal.art.hot);
+  $('finishing').dataset.finishingStage = 'holes';
   $('finish-caption').textContent = '半乾きの土';
+  $('finish-scene').setAttribute('aria-label', '半乾きの器の底に、筒状の道具を通して通気穴を開ける');
+  $('finish-count').hidden = false;
+  $('finish-count').textContent = '0 / 5';
+  $('finish-count').setAttribute('aria-valuenow', '0');
   drawFinishing($('finish-scene'), 0, lastResult.shape, { reduced, night });
   $('finishing').hidden = false;
   $('finish-skip').focus({ preventScroll: true });
@@ -665,6 +713,22 @@ function startFinishing() {
 function finishFrame(now) {
   finishElapsed += last ? Math.min(80, now - last) * rate : 0;
   last = now;
+  const kilnElapsed = finishElapsed - FINISH_DURATION - FINISH_HOLD;
+  if (kilnElapsed >= 0) {
+    if ($('finishing').dataset.finishingStage !== 'kiln') {
+      $('finishing').dataset.finishingStage = 'kiln';
+      $('finish-caption').textContent = '窯焼きの見本';
+      $('finish-count').hidden = true;
+      $('finish-scene').setAttribute('aria-label', '窯に入れた器を焼く様子');
+      delete lastUI.kilnPicture;
+      sfx.play('kiln');
+    }
+    const kiln = reduced ? 0.6 : Math.min(1, kilnElapsed / KILN_DURATION);
+    setOnce('kilnPicture', kiln, value => drawKiln($('finish-scene'), value, $('res-cool'), reduced));
+    if (kilnElapsed >= KILN_DURATION) showResult();
+    else scheduleFrame();
+    return;
+  }
   const progress = Math.min(1, finishElapsed / FINISH_DURATION);
   while (FINISH_SOUND_CUES[finishCue]?.time <= progress) {
     const cue = FINISH_SOUND_CUES[finishCue++];
@@ -680,13 +744,13 @@ function finishFrame(now) {
   if (reduced) picture = progress >= PUNCH_COMPLETE ? 1 : FINISH_STILLS.findLast(time => time <= progress);
   setOnce('finishCaption', caption, value => { $('finish-caption').textContent = value; });
   setOnce('finishPicture', picture, value => drawFinishing($('finish-scene'), value, lastResult.shape, { reduced, night }));
-  if (finishElapsed >= FINISH_DURATION + FINISH_HOLD) showResult();
-  else scheduleFrame();
+  scheduleFrame();
 }
 
 function frame(now) {
   frameId = 0;
   if (phase === 'finishing') return finishFrame(now);
+  if (phase === 'result' && heatLevel !== heatTarget && $('howto').hidden) return heatFrame(now);
   const playing = phase === 'play' && $('howto').hidden;
   const elapsed = last ? (now - last) / 1000 : 1 / 60;
   const real = playing ? Math.min(0.05, elapsed) : 0;
@@ -730,6 +794,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     cancelAnimationFrame(frameId);
     frameId = last = 0;
+    heatTick = 0;
   } else scheduleFrame();
 });
 $('clay3d').addEventListener('webglcontextlost', scheduleFrame);

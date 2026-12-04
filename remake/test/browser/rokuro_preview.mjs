@@ -153,15 +153,23 @@ try {
     // ?gl=0: 立体を使わない 2D の描き方でも最後まで挽ける
     await page.goto(page_url('mute=1&tiers=easy&tier=easy&pilot=auto&shape=wan&rate=4&gl=0'));
     await page.evaluate(async () => {
-      for (const name of ['tsutsu', 'wan', 'hira', 'tool', 'hole', 'plug']) {
+      for (const name of ['tsutsu', 'wan', 'hira', 'tool_refined', 'hole', 'plug', 'kiln']) {
         const image = new Image();
         image.src = `../../img/ui/rokuro/finish_${name}.webp`;
         await image.decode();
       }
     });
     await page.locator('#finishing').waitFor({ state: 'visible' });
+    await page.locator('#finishing[data-finishing-stage="kiln"]').waitFor();
+    assert(await page.locator('#finish-count').isHidden(), '窯焼きには穴のカウンターを出さない');
     await until(page, '結果の札', s => s.phase === 'result');
     assert.equal(await page.locator('#finish-count').getAttribute('aria-valuenow'), '5', '焼き上がりまでに5つの穴を開ける');
+    const heatLabel = page.locator('#heat-label');
+    assert.equal(await heatLabel.innerText(), '常温・藍');
+    await page.locator('#heat-toggle').click();
+    await heatLabel.filter({ hasText: '温まった色・朱' }).waitFor();
+    await page.locator('#heat-toggle').click();
+    await heatLabel.filter({ hasText: '常温・藍' }).waitFor();
     assert.equal((await snap(page)).gl, false);
     assert.equal((await snap(page)).tier, 'easy');
     await page.locator('#again').click();

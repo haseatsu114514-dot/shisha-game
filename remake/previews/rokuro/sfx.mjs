@@ -80,7 +80,7 @@ export function createSfx({ muted = false, volume = 0.6, musicVolume = volume } 
     oscillator.stop(time + length + 0.02);
   }
 
-  function burst(time, { length, gain, from, to, type = 'bandpass' }) {
+  function burst(time, { length, gain, from, to, type = 'bandpass', attack = 0.012 }) {
     const { ac, fx, noise } = audio;
     const source = ac.createBufferSource(), filter = ac.createBiquadFilter(), envelope = ac.createGain();
     source.buffer = noise;
@@ -89,7 +89,7 @@ export function createSfx({ muted = false, volume = 0.6, musicVolume = volume } 
     filter.frequency.setValueAtTime(from, time);
     filter.frequency.exponentialRampToValueAtTime(to, time + length);
     envelope.gain.setValueAtTime(0, time);
-    envelope.gain.linearRampToValueAtTime(gain, time + 0.012);
+    envelope.gain.linearRampToValueAtTime(gain, time + attack);
     envelope.gain.exponentialRampToValueAtTime(0.0001, time + length);
     source.connect(filter).connect(envelope).connect(fx);
     source.start(time, Math.random() * (noise.duration - length));
@@ -209,19 +209,32 @@ export function createSfx({ muted = false, volume = 0.6, musicVolume = volume } 
       tone(audio.fx, twisted ? 196 : 294, time + 0.06, { length: 0.24, gain: 0.22, end: twisted ? 109 : 226 });
     },
     punch(time, index = 0, completing = false) {
-      const base = 142 + Math.min(6, Math.max(0, index)) * 17;
-      tone(audio.fx, base, time, { length: 0.19, gain: 0.36, type: 'triangle', end: 71, attack: 0.004 });
-      tone(audio.fx, base * 3.25, time + 0.008, { length: 0.083, gain: completing ? 0.20 : 0.14, end: base * 2.7 });
-      burst(time + 0.012, { length: 0.15, gain: 0.45, from: 1720, to: 390 });
+      const contact = 164 + Math.min(6, Math.max(0, index)) * 4;
+      tone(audio.fx, contact, time, { length: 0.13, gain: 0.28, type: 'triangle', end: 126, attack: 0.004 });
+      burst(time + 0.006, { length: 0.12, gain: completing ? 0.44 : 0.34, from: 1150, to: 370 });
     },
     unplug(time) {
-      tone(audio.fx, 298, time, { length: 0.15, gain: 0.21, type: 'triangle', end: 625 });
-      burst(time + 0.015, { length: 0.18, gain: 0.29, from: 670, to: 1910 });
+      tone(audio.fx, 286, time, { length: 0.11, gain: 0.11, end: 357 });
+      burst(time + 0.013, { length: 0.13, gain: 0.31, from: 760, to: 1460 });
     },
     finished(time) {
       for (const [i, note] of [67, 72, 76].entries()) {
         tone(audio.fx, hz(note), time + i * 0.073, { length: 0.29, gain: 0.16 });
       }
+    },
+    kiln(time) {
+      tone(audio.fx, 174, time, { length: 0.24, gain: 0.22, type: 'triangle', end: 147, attack: 0.005 });
+      tone(audio.fx, 511, time + 0.009, { length: 0.15, gain: 0.071 });
+      burst(time + 0.017, { length: 0.21, gain: 0.29, from: 1380, to: 440 });
+    },
+    warm(time) {
+      burst(time, { length: 0.79, gain: 0.45, from: 470, to: 1380, attack: 0.125 });
+      burst(time + 0.135, { length: 0.31, gain: 0.18, from: 1830, to: 820, attack: 0.022 });
+    },
+    heatReady(time) {
+      tone(audio.fx, hz(64), time, { length: 0.48, gain: 0.125, sustain: 0.09 });
+      tone(audio.fx, hz(69), time + 0.095, { length: 0.57, gain: 0.14, sustain: 0.12 });
+      tone(audio.fx, hz(81), time + 0.095, { length: 0.19, gain: 0.028 });
     },
     result(time, grade) {
       for (const [i, note] of (FINALE[grade] || FINALE.B).entries()) {
