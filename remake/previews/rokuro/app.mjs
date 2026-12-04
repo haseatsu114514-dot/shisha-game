@@ -19,6 +19,7 @@ import { createGL } from './gl.mjs';
 import { drawOverlay, surface, POV_ART } from './pov.mjs';
 import { createSfx } from './sfx.mjs';
 import { drawGuide } from './guide-diagram.mjs';
+import { drawFinishing, PUNCH_START, PUNCH_COMPLETE } from './finish-drawing.mjs';
 
 const params = new URLSearchParams(location.search);
 const embedded = params.get('embed') === '1' && window.parent !== window;
@@ -80,61 +81,68 @@ renderTiers();
 // メグルの一言（「／」で改行。台詞の終わりに「。」を付けない）
 const LINES = {
   ready: '手、見せて。……うん、／火を触ってる手だ',
-  center: 'まずは芯出し。／土の真ん中を探して',
+  center: '土が逃げないようにね',
   centerHalf: 'ほら、逃げない逃げない。／……土に言ったんだよ',
   tooHard: '強いなあ。／土が嫌がってる',
   collapse: 'あはは、逃げた。／正直でいいねえ',
   centerSlow: '芯出しは、ペダルを深めに踏んで',
-  open: '次は真ん中に親指を沈めて、／底を作るよ',
-  shallow: 'もう少し深く。／底は指一本ぶん残すんだ',
+  open: 'あんまり深いと、底が抜けるよ',
+  shallow: 'もう少しだけ。／底の土は残してね',
   pierce: 'あ、抜けた。いいねえ。／底は僕がつなぐよ',
   openDone: 'いい底。／フレーバーがちゃんと座る',
-  pull: '壁を挽き上げよう。／パッドの金の輪を、下から上へ',
+  pull: '指は、縁の手前まで',
   pullGood: '……きれいすぎる。／もう一回、下から',
   pullOk: 'うん、いい厚み。／もう一回、下から',
   pullTap: '指をつけたまま、／金の輪を追ってごらん',
   pullShort: '途中で離すと、／そこで段になるよ',
   pullTrace: '土の壁をそろえるよ。／指の高さを輪に合わせて',
   pullFast: '挽くときは、回転をゆるめて',
-  shape: '左右に動かして、／口の広さを決めよう',
+  shape: 'さて、どんな口にしようか',
   shapeHint: '押したまま、／左右にずらしてみて',
   tsutsu: '筒か。欲張りだねえ。／たっぷり詰められるよ',
   wan: '椀。素直すぎて、／ちょっと退屈だな',
   hira: '平か。いいね、／熱が回りやすい軽い器だ',
-  cut: '最後は糸で切り離す。／ろくろを止めてからね',
+  cut: '糸は水平にね',
   twisted: 'あ、ねじれた。……いいね、／その底は直さないでおこう',
   cleanCut: 'はい、切れた',
   S: 'きれいすぎて、つまんない。／器としては満点だけど',
   A: 'いい器になるよ。／焼いたら、もっと正直になる',
   B: 'ちゃんとハガルだ。／指の跡が残ってて、いい',
   C: 'いいねえ、これ。／僕はこういうのが好き',
-  finish: '少し乾いたら、／脚を削って通気穴を開けるよ',
+  finish: 'あとは窯の仕事だね',
 };
+const THROW_DEMO = 'https://www.youtube.com/watch?v=rLcj-9tmnww';
+const HOLE_DEMO = 'https://www.lakesidepottery.com/HTML%20Text/Tips/making-large-hookah-bowl-tutorial.htm#:~:text=When%20clay%20is%20leather-hard';
 const GUIDE = {
   center: {
-    purpose: '手を固定して、回る土のぶれを抑える',
-    explanation: '手をぶらさず横と上から力をかける。出っ張りがならされて、土の中心が回転の中心にそろう。',
-    input: '押す・離すを繰り返し、押す力を金の帯に保つ。',
+    purpose: '土のぶれを抑える',
+    diagram: '横と上から土を支えて回転の中心にそろえる図',
+    input: '押す・離すで力を金の帯に',
+    demo: 317,
   },
   open: {
-    purpose: '底の厚みを残して、中心をくぼませる',
-    explanation: '中心に親指を沈め、底になる土を残す。実際のろくろでは、そのあと指を横へ動かしてくぼみを広げる。',
-    input: '長押しで親指を沈め、深さが金の帯に入ったら離す。',
+    purpose: '底を残してくぼませる',
+    diagram: '親指を中心に沈め、底の厚みを残して横へ広げる図',
+    input: '長押し → 金の帯で離す',
+    demo: 477,
   },
   pull: {
-    purpose: '内と外から壁をはさみ、薄く高く伸ばす',
-    explanation: '器の内側と外側に指を当て、壁の根元から両手を一緒に上げる。はさんだ土が上に伸びて、壁が薄くなる。',
-    input: '指をつけたまま、パッドの金の輪を下から上まで追う。これを3回。',
+    purpose: '壁を薄く高く伸ばす',
+    diagram: '内と外から壁を挟み、両方の指を一緒に上げる断面図',
+    input: '金の輪を下から上へ ×3',
+    demo: 523,
   },
   shape: {
-    purpose: '内側で支えながら、口の広さを整える',
-    explanation: '内側の指で壁を外へ押すと口が広がる。外に当てたコテで支えると、壁が崩れにくく形も整う。',
-    input: '押したまま左右へ動かし、筒・椀・平の形を選んで離す。',
+    purpose: '口の広さを整える',
+    diagram: '内側から壁を支え、外側にコテを当てて口の広さを変える図',
+    input: '押して左右へ → 離して決定',
+    demo: 708,
   },
   cut: {
-    purpose: '底に沿って糸を引き、ろくろから外す',
-    explanation: '張った糸を器の底と盤の間に通す。通気穴は、土が少し硬くなってから工房で開ける。',
-    input: 'ペダルを戻して回転を落とし、パッドをタップして切る。',
+    purpose: '底に糸を通して外す',
+    diagram: '張った糸を器の底に沿わせ、水平に引く図',
+    input: 'ペダルを戻す → タップ',
+    demo: 1154,
   },
 };
 const PULL_TIPS = {
@@ -152,6 +160,7 @@ const centerCue = () => { const c = s.cfg.center; return { press: (c.band[0] + c
 
 let s = createThrow(), phase = 'intro', viewParams = null, lastResult = null, kept = false, memory = {};
 let weakestPull = null;
+let finishElapsed = 0;
 const startEffects = () => ({ collapse: 0, lift: 0, parts: [] });
 let fx = startEffects();
 const input = { pedal: 0, press: false, handX: 0, handY: 0 };
@@ -209,18 +218,18 @@ const mark = score => score >= 85 ? '◎' : score >= 60 ? '○' : '△';
 const later = (key, still, ms = 1800) => setTimeout(() => { if (still()) say(key, { force: true }); }, ms / rate);
 
 function coachHtml() {
-  if (s.done) return 'ろくろでの成形ができた';
+  if (s.done) return '成形完了';
   if (s.needRelease && input.press) return 'いったん指を離そう';
   if (offTime > 0.8) {
-    if (s.step === 'cut') return '<em>ペダルを戻して</em>、回転を止めよう';
-    return s.speedState === 'slow' ? '<em>ペダルを踏んで</em>、回転を上げよう' : '<em>ペダルを戻して</em>、回転を落とそう';
+    if (s.step === 'cut') return '<em>ペダルを戻す</em>';
+    return s.speedState === 'slow' ? '<em>回転を上げる</em>' : '<em>回転を落とす</em>';
   }
   switch (s.step) {
-    case 'center': return '<em>金の帯</em>に合わせて、押す・離す';
-    case 'open': return '長押しで沈めて、<em>金の帯</em>で離す';
-    case 'pull': return `パッドで<em>金の輪</em>を追う（${Math.min(s.cfg.pull.count, s.pulls.length + 1)}/${s.cfg.pull.count}）`;
-    case 'shape': return '左右に動かして、離すと決まる';
-    case 'cut': return s.speed > SPEED_BANDS.cut[1] + 0.02 ? '<em>ペダルを戻して</em>、回転を止めよう' : '止まった。パッドをタップして切る';
+    case 'center': return '<em>金の帯</em>で押す・離す';
+    case 'open': return '長押し → <em>金の帯</em>で離す';
+    case 'pull': return `<em>金の輪</em>を追う（${Math.min(s.cfg.pull.count, s.pulls.length + 1)}/${s.cfg.pull.count}）`;
+    case 'shape': return '左右へ動かす → 離して決定';
+    case 'cut': return s.speed > SPEED_BANDS.cut[1] + 0.02 ? '<em>ペダルを戻す</em>' : 'タップで切る';
   }
   return '';
 }
@@ -283,7 +292,6 @@ function handle(events) {
       case 'done':
         lastResult = throwResult(s);
         tierNews = clearNews(lastResult);
-        setTimeout(showResult, reduced ? 300 : 1500);
         break;
     }
   }
@@ -310,8 +318,8 @@ function updateUI() {
       li.classList.toggle('done', s.done || i < now);
     }
   });
-  setOnce('coach', coachHtml(), v => { $('coach').innerHTML = v; $('coach').classList.toggle('warn', /いったん|ペダル/.test(v)); });
-  setOnce('coachWhy', s.done ? '削り・通気穴・焼成は工房で' : GUIDE[s.step].purpose, v => { $('coach-why').textContent = v; });
+  setOnce('coach', coachHtml(), v => { $('coach').innerHTML = v; $('coach').classList.toggle('warn', /いったん|ペダル|回転を/.test(v)); });
+  setOnce('coachWhy', s.done ? '' : GUIDE[s.step].purpose, v => { $('coach-why').textContent = v; });
   const [lo, hi] = SPEED_BANDS[s.step];
   const pedal = $('pedal');
   setOnce('band', `${lo},${hi}`, () => { pedal.style.setProperty('--lo', String(lo)); pedal.style.setProperty('--hi', String(hi)); });
@@ -353,7 +361,9 @@ function updateUI() {
 }
 
 function showResult() {
-  if (!lastResult) return;
+  if (!lastResult || phase !== 'finishing') return;
+  $('finishing').hidden = true;
+  for (const region of guideBackground) region.inert = false;
   phase = 'result';
   board.dataset.phase = phase;
   const r = lastResult, h = r.hagal;
@@ -454,6 +464,10 @@ pedalEl.addEventListener('pointerup', pedalUp);
 pedalEl.addEventListener('pointercancel', pedalUp);
 // キーボード（画面には出さない）: スペース＝押す、上下＝ペダル、左右＝形。挽き上げでスペースを押している間は、指が一定の速さで上がる
 addEventListener('keydown', event => {
+  if (phase === 'finishing') {
+    if (event.key === 'Escape') showResult();
+    return;
+  }
   if (!$('howto').hidden) {
     if (event.key === 'Escape') setHelp(false);
     return;
@@ -505,10 +519,13 @@ function showGuideStep(step) {
   const lesson = GUIDE[step];
   for (const button of guideSteps) button.setAttribute('aria-pressed', String(button.dataset.guideStep === step));
   $('guide-title').textContent = lesson.purpose;
-  $('guide-explanation').textContent = lesson.explanation;
   $('guide-input').textContent = lesson.input;
+  $('guide-reference').href = `${THROW_DEMO}&t=${lesson.demo}s`;
+  $('guide-hole-reference').hidden = step !== 'cut';
+  $('guide-diagram').setAttribute('aria-label', lesson.diagram);
   drawGuide($('guide-diagram'), step);
 }
+$('guide-hole-reference').href = HOLE_DEMO;
 for (const button of guideSteps) {
   button.addEventListener('click', () => showGuideStep(button.dataset.guideStep));
 }
@@ -527,6 +544,7 @@ function setHelp(open) {
 }
 $('help').addEventListener('click', () => setHelp($('howto').hidden));
 $('howto-close').addEventListener('click', () => setHelp(false));
+$('finish-skip').addEventListener('click', showResult);
 addEventListener('pagehide', event => {
   sfx.stop();
   if (!event.persisted) gl3d?.dispose();
@@ -564,8 +582,39 @@ function scheduleFrame() {
   if (!frameId && !document.hidden) frameId = requestAnimationFrame(frame);
 }
 
+const FINISH_STILLS = [0, 0.17, 0.3, 0.46, 0.61, 0.76];
+const FINISH_DURATION = 6400;
+const FINISH_HOLD = 800;
+
+function startFinishing() {
+  phase = 'finishing';
+  board.dataset.phase = phase;
+  finishElapsed = last = 0;
+  for (const region of guideBackground) region.inert = true;
+  $('finish-caption').textContent = '半乾きの土';
+  drawFinishing($('finish-scene'), 0, lastResult.shape);
+  $('finishing').hidden = false;
+  $('finish-skip').focus({ preventScroll: true });
+  sfx.update(0, 0);
+  scheduleFrame();
+}
+
+function finishFrame(now) {
+  finishElapsed += last ? Math.min(80, now - last) * rate : 0;
+  last = now;
+  const progress = Math.min(1, finishElapsed / FINISH_DURATION);
+  const caption = progress < PUNCH_START ? '半乾きの土' : progress < PUNCH_COMPLETE ? '通気穴を開ける' : '穴あけ完了';
+  let picture = progress;
+  if (reduced) picture = progress >= PUNCH_COMPLETE ? 1 : FINISH_STILLS.findLast(time => time <= progress);
+  setOnce('finishCaption', caption, value => { $('finish-caption').textContent = value; });
+  setOnce('finishPicture', picture, value => drawFinishing($('finish-scene'), value, lastResult.shape));
+  if (finishElapsed >= FINISH_DURATION + FINISH_HOLD) showResult();
+  else scheduleFrame();
+}
+
 function frame(now) {
   frameId = 0;
+  if (phase === 'finishing') return finishFrame(now);
   const playing = phase === 'play' && $('howto').hidden;
   const elapsed = last ? (now - last) / 1000 : 1 / 60;
   const real = playing ? Math.min(0.05, elapsed) : 0;
@@ -573,7 +622,7 @@ function frame(now) {
   if (playing || gl3d?.lost()) keepPace(elapsed);
   const dt = real * rate;
   clock += dt;
-  if (playing) {
+  if (playing && !s.done) {
     if (pilot) { memory.dt = dt; Object.assign(input, pilotInput(s, pilotShape, memory)); }
     else if (keyHold && s.step === 'pull' && s.pull) input.handY = Math.min(1, input.handY + dt / s.cfg.pull.duration);
     const events = step(s, dt, input);
@@ -594,6 +643,10 @@ function frame(now) {
   updateUI();
   const touch = playing && input.press && !s.needRelease ? (s.step === 'center' ? s.pressure : 0.6) : 0;
   sfx.update(playing ? s.speed : 0, touch);
+  if (playing && s.done) {
+    fx.afterCut = (fx.afterCut ?? 0) + real;
+    if (fx.afterCut >= (reduced ? 0.25 : 1.2)) return startFinishing();
+  }
   if (playing) scheduleFrame();
 }
 addEventListener('resize', fit);

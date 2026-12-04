@@ -17,7 +17,7 @@ import { TIERS, TIER_LABEL } from "../../js/core/play-tiers.js";
 export { SHAPES, SHAPE_IDS, GRADES, hagalSpec, rokuroCleared, ROKURO_CLEAR_GRADE, TIERS, TIER_LABEL };
 
 export const STEPS = Object.freeze(['center', 'open', 'pull', 'shape', 'cut']);
-export const STEP_LABELS = Object.freeze({ center: '芯出し', open: '穴あけ', pull: '挽き上げ', shape: '形', cut: '糸切り' });
+export const STEP_LABELS = Object.freeze({ center: '芯出し', open: 'くぼみ', pull: '挽き上げ', shape: '形', cut: '糸切り' });
 /** 工程ごとの、ちょうどよい回転（ペダル 0〜1）。芯出しは速く、挽き上げ・形はゆっくり、糸切りは止める */
 export const SPEED_BANDS = Object.freeze({ center: [0.65, 1], open: [0.45, 0.8], pull: [0.3, 0.6], shape: [0.25, 0.55], cut: [0, 0.2] });
 export const CENTER = Object.freeze({ band: [0.45, 0.78], sweet: 0.615, burst: 0.92, burstHold: 0.5, done: 0.06, rise: 0.5, fall: 0.6, rate: 0.36, budget: 7 });
