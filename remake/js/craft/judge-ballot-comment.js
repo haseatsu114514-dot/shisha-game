@@ -1,8 +1,11 @@
-// 投票の講評。実際に詰めた葉の属性と配分を読む。
+// 投票の講評。配合、各工程で記録した温度、完成した一台の制作ランクを読む。
 import { DB } from "../core/data.js";
 import { pickFresh } from "../core/util.js";
 import { flavorFamily } from "../core/flavor-mastery.js";
 import { mixPercents } from "./mix-ratio.js";
+import { recordedTemperatureState, temperatureStateAtFinish } from "./temperature-records.js";
+import { temperatureBands } from "./temperature-model.js";
+import { CRAFT_GRADES } from "./rank-hud.js";
 
 const recentByPool = new WeakMap();
 
@@ -45,4 +48,26 @@ export function ballotFlavorComment(judge, mix, requiredFlavor) {
   return kind === "single"
     ? template.replaceAll("{base}", first.family === requiredFlavor ? "課題の葉" : first.category)
     : template.replaceAll("{blend}", describeBlend(leaves, requiredFlavor));
+}
+
+export function ballotTemperatureComment(judge, round, craft) {
+  const result = [craft?.pull, craft?.careHistory?.[0], craft?.careHistory?.[1]][round - 2];
+  const voice = DB.broadcast.judgeBallot?.[judge];
+  if (!voice || result?.failed || result?.skipped || !Number.isFinite(result?.temp)) return null;
+  const saved = recordedTemperatureState(result);
+  // 工程終了時の判定を優先する。判定の記録がない旧版だけ適温帯を引く。
+  const bands = saved === null ? temperatureBands(craft) : null;
+  const ideal = saved ?? temperatureStateAtFinish(result, bands);
+  if (ideal === null) return null;
+  if (ideal) return voice.ideal;
+  if (result.over ?? (bands && result.temp > bands.ideal[1])) return voice.hot;
+  if (result.under ?? (bands && result.temp < bands.ideal[0])) return voice.cold;
+  return voice.outside;
+}
+
+export function ballotRankComment(judge, grade) {
+  const voice = DB.broadcast.judgeBallot?.[judge];
+  const rankIndex = CRAFT_GRADES.indexOf(grade);
+  if (!voice || rankIndex < 0) return null;
+  return rankIndex >= CRAFT_GRADES.indexOf("B") ? voice.rankGood : voice.rankLow;
 }

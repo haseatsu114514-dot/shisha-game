@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { ballotFlavorComment } from "../js/craft/judge-ballot-comment.js";
+import { ballotFlavorComment, ballotTemperatureComment, ballotRankComment } from "../js/craft/judge-ballot-comment.js";
 import { judgeComment, evaluationOf, feedbackLine } from "../js/craft/feedback.js";
 import { temperatureBands, isIdealTemperature } from "../js/craft/temperature-model.js";
 import { allRecordedTemperaturesIdeal } from "../js/craft/temperature-records.js";
@@ -129,6 +129,28 @@ assert.deepEqual([64, 65, 89, 90].map(value => evaluationOf(value).mark), ["△"
 console.log("PASS: saved stage temperatures drive final comments; composite quality, legacy data and leaf narrowing stay separate");
 
 DB.broadcast = JSON.parse(fs.readFileSync(new URL("../data/broadcast.json", import.meta.url)));
+{
+  const craft = {
+    ...cup(),
+    pull: { temp: .54, score: 49, inZone: true },
+    careHistory: [
+      { temp: .7, score: 84, inZone: false, over: true, under: false },
+      { temp: .35, score: 84, inZone: false, over: false, under: true },
+    ],
+  };
+  const judge = "uezono", voice = DB.broadcast.judgeBallot[judge];
+  assert.equal(ballotTemperatureComment(judge, 1, craft), null);
+  assert.equal(ballotTemperatureComment(judge, 2, craft), voice.ideal);
+  assert.equal(ballotTemperatureComment(judge, 3, craft), voice.hot);
+  assert.equal(ballotTemperatureComment(judge, 4, craft), voice.cold);
+  for (const grade of ["B", "A", "S", "SS", "SSS"]) assert.equal(ballotRankComment(judge, grade), voice.rankGood);
+  for (const grade of ["C", "D"]) assert.equal(ballotRankComment(judge, grade), voice.rankLow);
+  assert.equal(ballotRankComment(judge, null), null);
+  assert.equal(ballotTemperatureComment(judge, 2, {}), null);
+  assert.equal(ballotTemperatureComment(judge, 2, { pull: { ...craft.pull, failed: "burnt" } }), null);
+  assert.equal(ballotTemperatureComment(judge, 2, { pull: { temp: .9, score: 95 } }), voice.hot);
+  assert.equal(ballotTemperatureComment(judge, 2, { pull: { temp: .54, score: 95, inZone: false } }), voice.outside);
+}
 for (const judge of ["uezono", "samechan", "dr_charcoal", "sensu", "emil", "da_silva"]) {
   for (const [kind, mix, expectedDetail] of [
     ["single", { lemon: 12, mint: 0 }, "課題の葉"],
