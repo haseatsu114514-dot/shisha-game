@@ -109,15 +109,16 @@ export function createFrame(handlers) {
     amb.hidden = !ambSrc;
   }
 
-  /** 補助ボタンの段（案1「名前つきの段」）。items: [{ id, icon, label, name, badge, on, disabled }] */
+  /** 補助ボタンの段（案1「名前つきの段」）。items: [{ id, icon, label, name, badge, fire, on, disabled }]
+   *  badge は右上の赤丸（LIME の未読・受け取れるアワードの数など）、fire は左上の火の印（MENU の未使用の火種の数）。 */
   function setChips(items) {
-    const sig = JSON.stringify(items.map((item) => [item.id, item.icon, item.label, item.badge || "", !!item.on, !!item.disabled]));
+    const sig = JSON.stringify(items.map((item) => [item.id, item.icon, item.label, item.name || "", item.badge || "", item.fire || "", !!item.on, !!item.disabled]));
     if (sig === chipSig) return;
     chipSig = sig;
     chips.replaceChildren(...items.map((item) => el(`button.vt-chip${item.on ? ".on" : ""}`, {
       type: "button", disabled: !!item.disabled, dataset: { id: item.id, test: `vt-chip-${item.id}` }, "aria-label": item.name || item.label,
       "aria-pressed": item.on == null ? null : String(!!item.on),
-      html: `${icon(item.icon)}<span>${escapeHtml(item.label)}</span>${item.badge ? `<em>${escapeHtml(String(item.badge))}</em>` : ""}`,
+      html: `${icon(item.icon)}<span>${escapeHtml(item.label)}</span>${item.badge ? `<em>${escapeHtml(String(item.badge))}</em>` : ""}${item.fire ? `<em class="fire">${escapeHtml(String(item.fire))}</em>` : ""}`,
     })));
     root.dataset.chips = String(items.length);
   }

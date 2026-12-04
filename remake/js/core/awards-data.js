@@ -50,8 +50,9 @@ const tickets = draws500 => ({ kuji: draws500 });
 export const ROMANCE_AWARDS = Object.freeze(["first_lover", "two_timer", "lovers_2", "lovers_3", "lovers_8", "bonds_all", "solo_clear", "womanizer_clear", "harem_clear"]);
 const REWARDS = Object.freeze({
   craft_s: { exp: 100 }, craft_ss: { any: 1 }, smoke_three_stars: { any: 2 },
-  first_crown: { money: 10000 }, ch1_clear: { exp: 150 }, ch2_clear: { exp: 200 }, ch3_clear: { exp: 250 },
-  ch4_win: { money: 20000 }, ch4_clear: { exp: 300 }, ch5_win: { any: 2 }, ch5_clear: { any: 1, money: 50000 },
+  // 大会の1位のアワードは経験値（賞金は大会の結果でそのまま渡す。2026-12-04 オーナー「やはり賞金は賞金にして　アワードは何か経験値とかでいいや　一度きりの」）
+  first_crown: { exp: 150 }, ch1_clear: { exp: 150 }, ch2_clear: { exp: 200 }, ch3_clear: { exp: 250 },
+  ch4_win: { exp: 300 }, ch4_clear: { exp: 300 }, ch5_win: { any: 2 }, ch5_clear: { any: 1, money: 50000 },
   first_lover: { exp: 100, any: 1 }, first_shift: { money: 5000 }, axe_ace: { body: 1, any: 1 }, camel_win: { sense: 1, any: 1 },
   minto_cheki: { flavors: { mint: 1 } }, platinum: { any: 3, money: 100000, ...tickets(30) },
   two_timer: { exp: 150, any: 1 }, wide_circle: { exp: 200 }, three_shops: { money: 30000 }, no_shuffle: { wisdom: 1 },
@@ -133,7 +134,8 @@ export const AWARDS = Object.freeze([
   award("slot_first", "bronze", "game", "はじめてのプカ", "パッキースロットで、初めてボーナスを当てる。"),
   award("slot_ceiling", "bronze", "unique", "天井の向こう側", "パッキースロットで、ボーナスなしの回転が天井（15回転）に届く。"),
   award("slot_big10", "silver", "game", "プカの常連", "パッキースロットで、BIG ボーナスを通算10回当てる。"),
-  award("slot_six", "silver", "unique", "ボクにまかせて", "パッキースロットで、設定6が確定するパッキーの一言を聞く。"),
+  // 前は「ボクにまかせて」（設定6確定の一言）。運だけで2周でも1割ほどしか届かないので、一言の種類にした（2026-12-04 AWD29・core/awards.js の SLOT_LINES_NEEDED）
+  award("slot_six", "silver", "unique", "パッキーの話し相手", "パッキースロットで、パッキーの設定の一言（水色の吹き出し）を9種類聞く。"),
   award("slot_freeze", "silver", "game", "凍りつくリール", "パッキースロットで、いちばん珍しいフリーズを引く。"),
   award("kuji_lastone", "silver", "game", "ラストワン", "シーシャくじの箱を最後の1枚まで引ききる（限定台くじは除く）。"),
   award("cinema_all", "silver", "game", "B級映画の常連", "路地裏シネマの映画12本を、一つのセーブですべて見る。"),

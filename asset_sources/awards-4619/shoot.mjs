@@ -53,7 +53,7 @@ try {
   await shotWhenShown(page, "smoke_three_stars", "ingame_notice_map_gold.png");
   await shotWhenShown(page, "no_shuffle", "ingame_notice_map_silver.png");
 
-  // ②' 報酬の受け取り: MENU → システム →「アワード（受け取り N）」→ アワードのメニューで「まとめて受け取る」
+  // ②' 報酬の受け取り: MENU →「アワード」（当時はシステムの中の「アワード（受け取り N）」。AWD23 で MENU の札へ）→ アワードのメニューで「まとめて受け取る」
   await page.evaluate(async () => { void (await import("./js/daily/menu.js")).openMenu({ tab: "system" }); });
   await page.waitForTimeout(1500);
   await page.screenshot({ path: out + "ingame_menu_awards.png" });

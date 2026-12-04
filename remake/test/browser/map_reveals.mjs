@@ -28,6 +28,7 @@ try {
       R.core.config.bgmVolume = 0; R.hud.initHud({}); R.hud.showHud(true);
       Object.assign(R.core.newGame(), { phase: 'daily', day: 3, seed: 131, weatherSeed: 4 });
       R.core.state.flags._vertical_map_tutorial_done = true;
+      R.core.state.flags._award_tutorial = 4; // はじめてのアワードの案内は look_vertical.mjs の担当
       R.shown = 0;
       R.phaseObserver = new MutationObserver(records => {
         const map = records.find(r => r.target.dataset.revealPhase === 'pause')?.target;

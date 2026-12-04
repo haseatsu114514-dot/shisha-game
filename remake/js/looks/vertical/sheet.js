@@ -4,8 +4,9 @@
 // 本体のボタン（MENU のタブ・閉じる・もどる・店の売り場）は補助ボタンの段へ並べる。
 import { el } from "../../core/util.js";
 import { createSheetMirror } from "./sheet-mirror.js";
+import { awardTutorial } from "./award-tutorial.js";
 
-const ICON_OF = { close: "close", back: "back", lime: "chat", "tab-status": "heart", "tab-people": "chat", "tab-items": "list", "tab-system": "gear" };
+const ICON_OF = { close: "close", back: "back", lime: "chat", "tab-status": "heart", "tab-people": "chat", "tab-items": "list", "tab-system": "gear", "tab-awards": "trophy" };
 
 export function createSheetScene(frame) {
   const host = el("div.vt-sheet-host", { dataset: { paint: "hd", scene: "sheet", test: "vt-sheet-host" } });
@@ -36,6 +37,8 @@ export function createSheetScene(frame) {
     const close = keys.find((key) => key.id === "close");
     frame.setPad({ dirs: ["up", "down"], marks: {}, a: close ? { face: "close", label: "閉じる" } : null });
     frame.setHud(fullModal ? "none" : "place", { place: title });
+    // はじめてアワードを取った後の案内の②: MENU のアワードの札（award-tutorial.js）
+    awardTutorial(frame).syncMenu(inner.kind === "menu");
   }
 
   return {
@@ -47,7 +50,7 @@ export function createSheetScene(frame) {
       inner.pane.hidden = false;
       inner.enter();
     },
-    leave() { inner.leave(); inner.pane.hidden = true; delete frame.root.dataset.sheet; frame.root.dataset.layout = ""; keys = []; },
+    leave() { awardTutorial(frame).hide("menu"); inner.leave(); inner.pane.hidden = true; delete frame.root.dataset.sheet; frame.root.dataset.layout = ""; keys = []; },
     sync,
     syncAffinity: inner.syncAffinity,
     clearAffinity: inner.clearAffinity,

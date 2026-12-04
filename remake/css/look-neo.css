@@ -686,6 +686,9 @@
 :root[data-look="neo"] body:not(:root) .dmenu .dm-tab[data-tab="items"] .dm-icon {
   --neo-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 11.2c0-2.9 2.3-4.7 6-4.7s6 1.8 6 4.7v7.6a1.7 1.7 0 0 1-1.7 1.7H7.7A1.7 1.7 0 0 1 6 18.8z'/%3E%3Cpath d='M9.4 6.8V5.6a2 2 0 0 1 2-2h1.2a2 2 0 0 1 2 2v1.2'/%3E%3Cpath d='M9.2 13.6h5.6v3.4H9.2z'/%3E%3C/svg%3E");
 }
+:root[data-look="neo"] body:not(:root) .dmenu .dm-tab[data-tab="awards"] .dm-icon {
+  --neo-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 14v4m-4 3h8l-1-3H9z'/%3E%3C/svg%3E");
+}
 :root[data-look="neo"] body:not(:root) .dmenu .dm-tab[data-tab="system"] .dm-icon {
   --neo-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 5.3 L10.6 2.8 L13.4 2.8 L13.7 5.3 L15.5 6.1 L17.5 4.5 L19.5 6.5 L17.9 8.5 L18.7 10.3 L21.2 10.6 L21.2 13.4 L18.7 13.7 L17.9 15.5 L19.5 17.5 L17.5 19.5 L15.5 17.9 L13.7 18.7 L13.4 21.2 L10.6 21.2 L10.3 18.7 L8.5 17.9 L6.5 19.5 L4.5 17.5 L6.1 15.5 L5.3 13.7 L2.8 13.4 L2.8 10.6 L5.3 10.3 L6.1 8.5 L4.5 6.5 L6.5 4.5 L8.5 6.1z'/%3E%3Ccircle cx='12' cy='12' r='2.9'/%3E%3C/svg%3E");
 }
@@ -1540,6 +1543,7 @@
 }
 :root[data-look="neo"] body:not(:root) #stage #modal > .dmenu .dm-cycle { color: var(--neo-ui-gold-hi); background: rgba(227, 189, 110, .14); border-color: rgba(227, 189, 110, .55); }
 :root[data-look="neo"] body:not(:root) #stage #modal > .dmenu .dm-tabs { gap: 8px; }
+:root[data-look="neo"] body:not(:root) #stage #modal > .dmenu .dm-awards { margin-top: 8px; }
 :root[data-look="neo"] body:not(:root) #stage #modal > .dmenu .dm-tab {
   position: relative;
   padding: 0 12px 0 16px;

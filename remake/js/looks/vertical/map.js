@@ -12,10 +12,11 @@ import { storeLogo } from "../../core/store-logos.js";
 import { SE } from "../../core/audio.js";
 import { gaugeInfo, growthEnabled, growthView } from "../../core/growth.js";
 import { icon, escapeHtml, textOf, shown, liveBackground, cssUrl } from "./frame.js";
-import { readHud } from "./hud.js";
+import { readHud, menuChip } from "./hud.js";
 import { regionPinPosition, regionSpots } from "./map-places.js";
 import { drawPlanner } from "./planner.js";
 import { createMapTutorial } from "./map-tutorial.js";
+import { awardTutorial } from "./award-tutorial.js";
 
 const ACC = "#c3b0ff";
 let spotsModule = null;
@@ -507,7 +508,7 @@ export function createMapScene(frame) {
     const lime = shown(document.querySelector("#hud .hud-lime")), menu = shown(document.querySelector("#hud .hud-menu"));
     frame.setChips([
       lime ? { id: "lime", icon: "chat", label: "LIME", badge: hud?.unread || "", name: hud?.unread ? `LIME（未読${hud.unread}件）` : "LIME" } : null,
-      menu ? { id: "menu", icon: "menu", label: "MENU", badge: hud?.hidane || "" } : null,
+      menu ? menuChip(hud) : null,
       { id: "planner", icon: "book", label: "手帳", name: "スケジュール帳を開く" },
       list.length ? { id: "list", icon: "list", label: "一覧", on: listOpen, name: "行き先の一覧" } : null,
       { id: "wide", icon: overview ? "near" : "wide", label: overview ? "寄る" : "全体", on: overview, name: overview ? "寄る" : "全体を見る" },
@@ -626,6 +627,8 @@ export function createMapScene(frame) {
       money: hud?.money ? hud.money : "",
     });
     tutorial.sync(!revealSpot && !!current());
+    // はじめてアワードを取った後の案内（地図の案内の後・award-tutorial.js）
+    awardTutorial(frame).syncMap(!revealSpot && !!current());
   }
 
   // 指で地図をずらす（選び直すと選んだ店へ戻る）
@@ -675,13 +678,14 @@ export function createMapScene(frame) {
     leave() {
       for (const notice of frame.root.querySelectorAll(":scope > .lime-push")) document.getElementById("toasts").append(notice);
       tutorial.hide();
+      awardTutorial(frame).hide("map");
       planner.hidden = true;
       sheet.hidden = true; listOpen = false;
       frame.telop.classList.remove("map-revealing");
       frame.root.classList.remove("vt-leaving");
     },
     sync,
-    relayout() { camera(false); tutorial.relayout(); },
+    relayout() { camera(false); tutorial.relayout(); awardTutorial(frame).relayout(); },
     dir(dir) {
       if (!planner.hidden) {
         const days = planner.querySelector(".vt-planner-days");

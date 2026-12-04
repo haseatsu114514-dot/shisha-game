@@ -144,15 +144,17 @@ async function assertPadHome(page, label, home = null) {
 }
 
 /** 第1章 DAY5 の昼の地図を、本物の日常ループ（runDaily）で出す。 */
-async function setupDaily(page, { slot = 0, talk = false, mapTutorial = false } = {}) {
+async function setupDaily(page, { slot = 0, talk = false, mapTutorial = false, awardTutorial = false } = {}) {
   await arm(page);
-  await page.evaluate(async ({ slot, talk, mapTutorial }) => {
+  await page.evaluate(async ({ slot, talk, mapTutorial, awardTutorial }) => {
     const core = await import("./js/core/state.js");
     const s = core.newGame();
     Object.assign(s, { phase: "daily", chapter: 1, day: 5, slot, money: 42000, stamina: 80, weatherSeed: 1234 });
     Object.assign(s.flags, { _morning_5: true, _errand_scout_done: true, _delivery_adam_done: true, _delivery_minto_done: true,
       _lime_tut: 1, _lime_opened: true, _intro_minto: true, known_name_minto: true });
     if (!mapTutorial) s.flags._vertical_map_tutorial_done = true;
+    // はじめてのアワードの案内（つむぎの♥5で、保存の時に知らせつきで取る）は award-tutorial-first-award だけで出す
+    if (!awardTutorial) s.flags._award_tutorial = 4;
     for (const id of ["minto", "naru", "adam", "tsumugi", "rio"]) s.met[id] = true;
     s.contacts.push("minto", "naru", "tsumugi");
     Object.assign(s.affinity, { minto: 40, sumi: 22, naru: 12, tsumugi: 66 });
@@ -169,7 +171,7 @@ async function setupDaily(page, { slot = 0, talk = false, mapTutorial = false } 
     (await import("./js/core/ui.js")).clearScreen();
     window.dailyRun = (await import("./js/daily/calendar.js")).runDaily({ untilDay: 14, nightEvents: {} })
       .catch((error) => { window.dailyError = String(error.stack || error); });
-  }, { slot, talk, mapTutorial });
+  }, { slot, talk, mapTutorial, awardTutorial });
   await page.locator("#screen .map:not(.done)").waitFor({ state: "attached", timeout: 20000 });
   await page.waitForFunction(() => !document.querySelector('.map[data-revealing="true"]'));
   await waitScene(page, "map");
@@ -742,6 +744,84 @@ await suite("look_vertical", async (check) => {
     }, { ...(skip ? SHORT : TALL), pageEntry: entry });
   }
 
+  // はじめてのアワードの案内（AWD25）: 知らせを出して取った時だけ、知らせが消えてから地図で MENU の赤い数字（AWD24）→
+  // MENU の「アワード」（AWD23）→ 一覧の「受け取る」・まだのアワードのヒント・集めた数を順に指す。知らせずに補った記録では出さない
+  await check("award-tutorial-first-award", async (page) => {
+    await setupDaily(page, { awardTutorial: true });
+    const menuBadge = page.locator(`${t("vt-chip-menu")} em:not(.fire)`);
+    const flag = () => page.evaluate(async () => (await import("./js/core/state.js")).state.flags._award_tutorial ?? 0);
+    /** 案内の抜いた所が、指す要素を囲み、吹き出しと重ならない */
+    const lit = (test, selector, index) => page.waitForFunction(({ test, selector, index }) => {
+      const root = document.querySelector(`[data-test="${test}"]`);
+      if (!root || root.hidden || root.dataset.index !== String(index)) return false;
+      const hole = root.querySelector(".vtc-tut-hole").getBoundingClientRect(), coach = root.querySelector(".vtc-tut-coach").getBoundingClientRect();
+      const box = document.querySelector(selector)?.getBoundingClientRect();
+      return !!box?.width && hole.left <= box.left + 1 && hole.right >= box.right - 1 && hole.top <= box.top + 1 && hole.bottom >= box.bottom - 1
+        && (coach.bottom <= hole.top + 1 || coach.top >= hole.bottom - 1);
+    }, { test, selector, index }, { timeout: 8000 }).catch(() => assert.fail(`${test} step ${index} lights ${selector}`));
+    // 用意したセーブの保存で、つむぎの♥5（つむぎとの絆）を知らせつきで取っている → 案内を待ちにする
+    assert.equal(await flag(), 1, "an award earned with its notice queues the tutorial");
+    // ここからは知らせずに足した記録で確かめる: 赤い数字は増えるが、案内は待ちにならない
+    await page.evaluate(async () => { (await import("./js/core/state.js")).state.flags._award_tutorial = 0; });
+    await page.locator(t("vt-award-tutorial")).waitFor({ state: "detached" });
+    const base = await page.evaluate(async () => (await import("./js/core/awards.js")).unclaimedAwardCount());
+    const red = (n) => n > 0 ? String(n) : "";
+    await page.evaluate(async () => (await import("./js/core/awards.js")).grantAwards(["holiday_short"], { notify: false }));
+    await page.waitForFunction((text) => document.querySelector('[data-test="vt-chip-menu"] em:not(.fire)')?.textContent === text, red(base + 1));
+    assert.equal(await flag(), 0, "a silent backfill does not start the tutorial");
+
+    // 知らせを出して取る → 知らせが消えたら地図の段
+    await page.evaluate(async () => (await import("./js/core/awards.js")).grantAward("smoke_three_stars"));
+    const coach = page.locator(`${t("vt-award-tutorial")}:not([hidden])`);
+    await coach.waitFor({ timeout: 20000 });
+    assert.equal(await menuBadge.textContent(), red(base + 2), "the red number counts the rewards not yet claimed");
+    assert((await page.locator(t("vt-chip-menu")).getAttribute("aria-label")).includes(`受け取れるアワード ${base + 2}`));
+    await lit("vt-award-tutorial", '.vt-chip[data-id="menu"]', 1);
+    await page.keyboard.press("m");
+    assert.equal(await page.locator("#modal.show").count(), 0, "the M key does not open MENU under the tutorial");
+    for (const index of [2, 3]) {
+      await coach.getByRole("button", { name: "つぎへ", exact: true }).tap();
+      await lit("vt-award-tutorial", '.vt-chip[data-id="menu"]', index);
+    }
+    await coach.getByRole("button", { name: "やってみる" }).tap();
+
+    // MENU の段: 「アワード」のチップ（赤い数字つき）
+    await waitScene(page, "sheet");
+    await coach.waitFor();
+    await lit("vt-award-tutorial", '.vt-chip[data-id="tab-awards"]', 1);
+    assert.equal(await page.locator(`${t("vt-chip-tab-awards")} em`).textContent(), red(base + 2));
+    await page.waitForTimeout(1200);
+    assert.equal(await scene(page), "sheet", "MENU stays mirrored while the tutorial covers it");
+    await coach.getByRole("button", { name: "やってみる" }).tap();
+
+    // 一覧の段: 受け取る → まだのアワード（ヒント） → 集めた数
+    const list = page.locator(`${t("vt-award-list-tutorial")}:not([hidden])`);
+    await list.waitFor({ timeout: 10000 });
+    assert.equal(await page.locator('#modal.show [data-test="awards-menu"]').count(), 1);
+    await lit("vt-award-list-tutorial", '[data-test="gal-award-claim-all"]', 1);
+    await list.getByRole("button", { name: "つぎへ", exact: true }).click();
+    await lit("vt-award-list-tutorial", ".gal-award.locked", 2);
+    await list.getByRole("button", { name: "つぎへ", exact: true }).click();
+    await lit("vt-award-list-tutorial", ".gal-award-summary", 3);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/award-tutorial-list.png` });
+    await list.getByRole("button", { name: "やってみる" }).click();
+    await page.locator(t("vt-award-list-tutorial")).waitFor({ state: "detached" });
+    assert.equal(await flag(), 4, "the tutorial is done");
+
+    // 受け取ると赤い数字が消える。もう一度取っても案内は出ない
+    await page.locator('[data-test="gal-award-claim-all"]').click();
+    await page.locator('[data-test="awards-close"]').click();
+    await waitScene(page, "sheet");
+    assert.equal(await page.locator(`${t("vt-chip-tab-awards")} em`).count(), 0, "no red number once claimed");
+    await pressA(page);
+    await waitScene(page, "map");
+    assert.equal(await menuBadge.count(), 0);
+    await page.evaluate(async () => (await import("./js/core/awards.js")).grantAward("no_shuffle"));
+    await page.waitForFunction(() => !document.documentElement.dataset.awardNotice && document.querySelector('[data-test="vt-chip-menu"] em:not(.fire)')?.textContent === "1", null, { timeout: 20000 });
+    await page.waitForTimeout(600);
+    assert.equal(await page.locator(t("vt-award-tutorial")).count(), 0, "the tutorial shows only once");
+  }, { ...TALL, pageEntry: entry });
+
   await check("map-shop-and-choice", async (page) => {
     await setupDaily(page);
     await assertFits(page, "map");
@@ -933,7 +1013,7 @@ await suite("look_vertical", async (check) => {
         const s = core.newGame();
         Object.assign(s, { phase: "daily", day: 8, slot: 0, money: 42000, weatherSeed: 3 });
         s.met.tsumugi = true;
-        Object.assign(s.flags, { _vertical_map_tutorial_done: true,
+        Object.assign(s.flags, { _vertical_map_tutorial_done: true, _award_tutorial: 4,
           _tsumugi_contest_research: true, _tsumugi_contest_progress: true,
           _kannon_growth_intro_done: true, _spot_guide_adam: true, _axe_bar_rumor_done: true });
         if (withHiyori) {
@@ -1020,7 +1100,7 @@ await suite("look_vertical", async (check) => {
       const { NIGHT_EVENTS } = await import("./js/chapters/ch1.js");
       const s = newGame();
       Object.assign(s, { chapter: 1, day: 8, slot: 0, phase: "daily", money: 28000 });
-      Object.assign(s.flags, { _morning_8: true, _vertical_map_tutorial_done: true,
+      Object.assign(s.flags, { _morning_8: true, _vertical_map_tutorial_done: true, _award_tutorial: 4,
         _lime_tut: 1, _errand_scout_done: true, _delivery_adam_done: true, _delivery_minto_done: true, _ev_first_practice: true,
         _tsumugi_contest_progress: true });
       s.met.tsumugi = true;
@@ -1063,7 +1143,7 @@ await suite("look_vertical", async (check) => {
       const { CH4_PROLOGUE } = await import("./js/chapters/ch4-progress.js");
       const s = newGame();
       Object.assign(s, { chapter: 4, day: 50, slot: 1, phase: "daily", money: 42000 });
-      Object.assign(s.flags, { _vertical_map_tutorial_done: true, _ch2_region: "dubai",
+      Object.assign(s.flags, { _vertical_map_tutorial_done: true, _award_tutorial: 4, _ch2_region: "dubai",
         _ch4: { part: "free", stage: CH4_PROLOGUE.length, titleSeen: true, firstDay: 1,
           day: 5, startDay: 46, read: {}, resolution: 0, attempts: 0, routeVersion: 2 } });
       s.met.da_silva = true;
