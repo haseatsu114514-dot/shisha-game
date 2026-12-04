@@ -1,5 +1,5 @@
 {
-  "_comment": "炭の箱（ショップの商品絵・COAL05）。2026-12-04 オーナー「炭のパッケージ箱も生成して　APIで」「実在の炭のパッケージ参考にして　キングココとか」。OpenAI 画像API（images/edits・透過背景・quality high・1024×1024）で生成し、候補（各2枚）から選んだ原画（PNG）を残す。実在のシーシャ炭の箱の作り（黒いマットな箱・かぶせ蓋と指かけの切り欠き・正面のネオンのストリートアート・側面の丸い印）にそろえ、柄は架空の動物（通常＝フラットはオオハシ、キューブはゴリラ）。PRO は同じ柄で、蓋と動物を金のインクで刷った上位版。箱は印刷した段ボール（COAL07）。配信は原画を368pxへ縮め、512×512の透明な枠の (72,72) に置いた WEBP（quality 88。tools/build_shop_equipment_art.py と同じ置き方）。delivery_box は配信画像の中で絵がある範囲 [x, y, 幅, 高さ]（remake/js/daily/coal-box-art.js）。文字・ロゴ・炎・煙は描かない（docs/shisha_reference.md §4）。最初の版（クラフト紙の箱・フラットの厚みを直した版）はこの版で置き換えた。",
+  "_comment": "炭の箱（ショップの商品絵・COAL05・COAL07〜09）。2026-12-04 オーナー「炭のパッケージ箱も生成して　APIで」のあと、実在の箱3つ（KINGCO・COCOMELT・COCO TOKYO）の写真を添えて「パッケージはこの辺のやつをうまいこと混ぜてつくってみてオリジナルで」。OpenAI 画像API（images/edits・透過背景・quality high・1024×1024）で生成し、候補から選んだ原画（PNG）を残す。実物の写真は生成に渡さず、要素だけを言葉で指定した（上に垂れる塗料の色の帯、中ほどに白い札とヤシの葉とココナツの紋章、下にひし形に並べた赤く光る炭と火の粉、底に黒い帯）。箱は印刷した段ボール（COAL07）。通常のフラット炭は赤、キューブ炭は緑。PRO は黒い段ボールに金のインクで、細い赤・緑の線で見分ける。箱の手前に、ゲームの炭の絵（remake/img/shop/equipment-v2/）と同じ形の炭を3個置く。フラット炭は 25×25×17mm（キューブの7割の高さ）の1個として描き、薄い板を重ねない（COAL08）。配信は原画を368pxへ縮め、512×512の透明な枠の (72,72) に置いた WEBP（quality 88。tools/build_shop_equipment_art.py と同じ置き方）。delivery_box は配信画像の中で絵がある範囲 [x, y, 幅, 高さ]（remake/js/daily/coal-box-art.js）。文字・ロゴ・実在の柄は描かない。手前の炭は火の付いていない灰黒の角炭で、炎・煙は描かない（docs/shisha_reference.md §4。ひし形の中の赤く光る炭は箱に刷った絵）。前の版（クラフト紙の箱、黒い箱にネオンの動物の箱、その段ボール版）はこの版で置き換えた。",
   "model": "gpt-image-2.6-sunburst",
   "date": "2026-12-04",
   "items": [
@@ -7,34 +7,22 @@
       "id": "flat_charcoal",
       "name": "フラット炭",
       "source": "asset_sources/coal-boxes-coal05/flat_charcoal.png",
-      "sha256": "a1611ad718c2557e3f815ec611e3bfc42c66799cb2e5a1dac8cee67133dce26c",
+      "sha256": "16a989b2509091f8d943e89c2d227db51e8b21cb1b5b27bd615564894aa33ac9",
       "delivery": "remake/img/shop/coal-boxes/flat_charcoal.webp",
       "delivery_box": [
+        122,
         82,
-        141,
-        348,
-        280
+        273,
+        354
       ],
       "steps": [
         {
           "api": "images/edits",
-          "prompt": "Product illustration of ONE closed retail box of coconut-shell hookah (shisha) charcoal, 1 kg size, for the shop screen of a Japanese shisha game. Match the rendering style of the reference flavor boxes exactly: painterly semi-realistic product art, clean three-quarter view from slightly above showing the front and one side, soft even studio light, the box centered and filling about 75% of the image height, isolated on a fully transparent background, no table, no floor, no scenery, at most a very faint contact shadow. Packaging style like real imported hookah-charcoal boxes sold in shisha shops: a sturdy matte BLACK printed cardboard box with a separate telescoping lid that covers the top fifth of the box (a visible lid seam and two small half-moon finger notches on the side of the lid). The large front panel carries a bold, vivid street-art / graffiti-style illustration of an original animal mascot head with paint splashes, spray drips and neon brush strokes on the black background. The side panel shows three plain round colored badges with simple white pictograms of charcoal pieces (no writing in them) and a short decorative color stripe. Absolutely no text, no letters, no numbers, no logos, no brand names, no barcodes, no labels with writing, no crown. No flames, no smoke, no glowing red embers, no hookah, no other objects outside the box. EVERYDAY FLAT box: a fairly wide, low rectangular box (wider than tall). Mascot: a toucan head drawn in electric cyan, teal and lime-green neon graffiti. One of the side badges shows a thin flat square charcoal piece (25 x 25 x 17 mm, clearly thinner than a cube). Bright, cheerful, everyday look with no gold or metallic parts. Reference images: the first three are the flavor boxes whose style to match; the last is the charcoal piece shape for the side badge pictogram and for the material look.",
+          "prompt": "Product illustration of one closed 1 kg retail box of coconut-shell hookah (shisha) charcoal, an ORIGINAL package design. The box is an upright rectangular carton made of printed CORRUGATED CARDBOARD: matte printed surface with a slight paper texture, softly rounded folded corners, and the brown kraft corrugated flute layer visible on the cut edges of the top flaps. Three-quarter view from slightly above showing the front panel and the right side panel, painterly but realistic product-art rendering, soft studio light, transparent background, the whole box and the loose pieces fully inside the frame with margin. FRONT PANEL LAYOUT from top to bottom: (a) a bold solid vermilion red band across the top whose lower edge melts into thick glossy paint drips running down; (b) below it, a rectangular warm off-white label panel with an original symmetrical ornamental crest printed in the same vermilion red: a crown-like filigree silhouette formed from curling coconut palm fronds around a halved coconut, with a tiny ember at its top; (c) the lower third is a row of large diamond (rotated square) tiles in a harlequin pattern, each tile a close-up of charcoal surface glowing orange with fine golden sparks flying across it; (d) a deep charcoal-black band along the bottom edge. The right side panel continues the vermilion red drips at the top and is otherwise dark charcoal grey with a few faint sparks. No badges or icons on the side. In front of the box, resting on the ground at its lower right corner, three loose FLAT charcoal briquettes exactly like the charcoal reference image: each piece is a chunky square block 25 mm wide, 25 mm deep and 17 mm tall, about seventy percent as tall as a cube, clearly thick and solid, matte black with fine cracks. NOT thin tiles, NOT wafers, NOT plates, and NOT stacked: two pieces lie flat side by side and the third leans against them on its edge so its 17 mm thickness shows. All three pieces are identical in size. Shown slightly enlarged for clarity (each piece about one sixth of the box height). Box shape: a moderately upright carton, about 1.2 times as tall as it is wide. Absolutely no text, no letters, no numbers, no logos, no brand names, no barcodes, no seals with writing. No real-world brand artwork. No flames or smoke outside the printed tiles. ",
           "references": [
-            "remake/img/shop/flavor-cartons-3287/coffee.webp",
-            "remake/img/shop/limited/lavender.webp",
-            "remake/img/shop/packages/mango.webp",
-            "remake/img/shop/equipment-v2/coal_flat.webp"
-          ],
-          "why": "2026-12-04 オーナー「実在の炭のパッケージ参考にして　キングココとか」→ 実在のシーシャ炭の箱（黒い箱にかぶせ蓋・正面にネオンのストリートアートの動物・側面に丸い印）の作りを言葉で指示して描き直した。実在の箱の写真は参照に渡さず、文字・ロゴ・実在の柄（王冠のライオンなど）は描かない。"
-        },
-        {
-          "api": "images/edits",
-          "prompt": "Edit this product illustration of a closed retail box of coconut-shell hookah (shisha) charcoal. Keep the same view angle, the same box proportions, the same mascot artwork, colors and composition on the front, the transparent background and the painterly product-art rendering. Change only these things: (1) MATERIAL: the box and its telescoping lid are made of printed CORRUGATED CARDBOARD, like a real 1 kg shipping-style charcoal box: matte printed surface with a slight paper texture, softly rounded folded corners, and the cut edges of the lid rim and the finger notches show the wavy corrugated flute layer in brown kraft. No gloss, no plastic, no metal, not a rigid gift box. (2) SIDE BADGES: the three round badges on the side panel show, from top to bottom: a halved coconut; a small neat stack of identical flat square charcoal tiles, every tile exactly the same thickness (25 x 25 x 17 mm, a flat square tile about two thirds as tall as it is wide, like the charcoal reference image); and a simple leaf. No cubes and no pieces of other thicknesses anywhere on this box. Absolutely no text, no letters, no numbers, no logos, no brand names, no barcodes. No flames, no smoke, no glowing embers. Reference images: the first is the box illustration to edit; the second is the charcoal piece shape.",
-          "references": [
-            "(上の生成結果)",
             "remake/img/shop/equipment-v2/flat_charcoal.webp"
           ],
-          "why": "2026-12-04 オーナー「フラット炭がなんかパッケージにいろんな厚さ書かれてて気になる　あと箱は段ボールです」→ 箱を印刷した段ボール（蓋のふちに波の断面）にし、側面の印の炭をその箱の炭と同じ形・同じ厚みだけにした（COAL07）"
+          "why": "2026-12-04 オーナーが実在の箱3つ（KINGCO・COCOMELT・COCO TOKYO）の写真を添えて「フラットの見た目がやはり変　なんか薄いのが何枚も重なってて　キューブの7割の高さってだけなのに本来」「パッケージはこの辺のやつをうまいこと混ぜてつくってみてオリジナルで」→ 3つの箱の要素（垂れる塗料の色の帯・白い札と紋章・ひし形に並べた炭の写真・火の粉・手前に置いた炭）を混ぜたオリジナルの箱にし、側面の印をやめて、実物と同じ形の炭を箱の手前に置いた（COAL08・COAL09）。この絵を同じ並びの3種の見本にした"
         }
       ]
     },
@@ -42,34 +30,23 @@
       "id": "cube_charcoal",
       "name": "キューブ炭",
       "source": "asset_sources/coal-boxes-coal05/cube_charcoal.png",
-      "sha256": "4aeaf329b8f0ce5b8a3fca1640377d252f22b484919fb26e4874dd30181a5b98",
+      "sha256": "f2de70d3e357d721ee089309dc9f320b9afc932df8089586538da7c43fc531b0",
       "delivery": "remake/img/shop/coal-boxes/cube_charcoal.webp",
       "delivery_box": [
-        118,
-        91,
-        273,
-        337
+        122,
+        81,
+        281,
+        350
       ],
       "steps": [
         {
           "api": "images/edits",
-          "prompt": "Product illustration of ONE closed retail box of coconut-shell hookah (shisha) charcoal, 1 kg size, for the shop screen of a Japanese shisha game. Match the rendering style of the reference flavor boxes exactly: painterly semi-realistic product art, clean three-quarter view from slightly above showing the front and one side, soft even studio light, the box centered and filling about 75% of the image height, isolated on a fully transparent background, no table, no floor, no scenery, at most a very faint contact shadow. Packaging style like real imported hookah-charcoal boxes sold in shisha shops: a sturdy matte BLACK printed cardboard box with a separate telescoping lid that covers the top fifth of the box (a visible lid seam and two small half-moon finger notches on the side of the lid). The large front panel carries a bold, vivid street-art / graffiti-style illustration of an original animal mascot head with paint splashes, spray drips and neon brush strokes on the black background. The side panel shows three plain round colored badges with simple white pictograms of charcoal pieces (no writing in them) and a short decorative color stripe. Absolutely no text, no letters, no numbers, no logos, no brand names, no barcodes, no labels with writing, no crown. No flames, no smoke, no glowing red embers, no hookah, no other objects outside the box. EVERYDAY CUBE box: a squarer box, almost a cube, a little taller than a flat-charcoal box. Mascot: a roaring gorilla head drawn in hot orange, magenta-pink and violet neon graffiti. One of the side badges shows a stack of chunky 25 mm cube charcoal pieces. Bright, loud, everyday look with no gold or metallic parts, clearly a different color scheme from a cyan-and-lime box. Reference images: the first three are the flavor boxes whose style to match; the last is the charcoal piece shape for the side badge pictogram and for the material look.",
+          "prompt": "The first reference image is the approved sibling box of this series: keep the same design language, the same drip band, label panel, crest, diamond ember tiles, bottom band, cardboard material, viewing angle and rendering style, changing only what this prompt says. The second reference image shows the exact charcoal piece shape. Product illustration of one closed 1 kg retail box of coconut-shell hookah (shisha) charcoal, an ORIGINAL package design. The box is an upright rectangular carton made of printed CORRUGATED CARDBOARD: matte printed surface with a slight paper texture, softly rounded folded corners, and the brown kraft corrugated flute layer visible on the cut edges of the top flaps. Three-quarter view from slightly above showing the front panel and the right side panel, painterly but realistic product-art rendering, soft studio light, transparent background, the whole box and the loose pieces fully inside the frame with margin. FRONT PANEL LAYOUT from top to bottom: (a) a bold solid emerald green band across the top whose lower edge melts into thick glossy paint drips running down; (b) below it, a rectangular warm off-white label panel with an original symmetrical ornamental crest printed in the same emerald green: a crown-like filigree silhouette formed from curling coconut palm fronds around a halved coconut, with a tiny ember at its top; (c) the lower third is a row of large diamond (rotated square) tiles in a harlequin pattern, each tile a close-up of charcoal surface glowing orange with fine golden sparks flying across it; (d) a deep charcoal-black band along the bottom edge. The right side panel continues the emerald green drips at the top and is otherwise dark charcoal grey with a few faint sparks. No badges or icons on the side. In front of the box, resting on the ground at its lower right corner, three loose charcoal CUBES exactly like the charcoal reference image: identical 25 mm cubes, matte black with fine cracks, two side by side with the third on top in a small pyramid. Shown slightly enlarged for clarity (each cube about one sixth of the box height). Box shape: a taller, narrower carton, about 1.5 times as tall as it is wide. Absolutely no text, no letters, no numbers, no logos, no brand names, no barcodes, no seals with writing. No real-world brand artwork. No flames or smoke outside the printed tiles. ",
           "references": [
-            "remake/img/shop/flavor-cartons-3287/coffee.webp",
-            "remake/img/shop/limited/lavender.webp",
-            "remake/img/shop/packages/mango.webp",
-            "remake/img/shop/equipment-v2/coal_cube.webp"
-          ],
-          "why": "2026-12-04 オーナー「実在の炭のパッケージ参考にして　キングココとか」→ 実在のシーシャ炭の箱（黒い箱にかぶせ蓋・正面にネオンのストリートアートの動物・側面に丸い印）の作りを言葉で指示して描き直した。実在の箱の写真は参照に渡さず、文字・ロゴ・実在の柄（王冠のライオンなど）は描かない。"
-        },
-        {
-          "api": "images/edits",
-          "prompt": "Edit this product illustration of a closed retail box of coconut-shell hookah (shisha) charcoal. Keep the same view angle, the same box proportions, the same mascot artwork, colors and composition on the front, the transparent background and the painterly product-art rendering. Change only these things: (1) MATERIAL: the box and its telescoping lid are made of printed CORRUGATED CARDBOARD, like a real 1 kg shipping-style charcoal box: matte printed surface with a slight paper texture, softly rounded folded corners, and the cut edges of the lid rim and the finger notches show the wavy corrugated flute layer in brown kraft. No gloss, no plastic, no metal, not a rigid gift box. (2) SIDE BADGES: the three round badges on the side panel show, from top to bottom: a halved coconut; a small neat pyramid of identical 25 mm charcoal cubes (like the charcoal reference image); and a simple leaf. Every charcoal piece is the same cube; no flat tiles anywhere on this box. Absolutely no text, no letters, no numbers, no logos, no brand names, no barcodes. No flames, no smoke, no glowing embers. Reference images: the first is the box illustration to edit; the second is the charcoal piece shape.",
-          "references": [
-            "(上の生成結果)",
+            "asset_sources/coal-boxes-coal05/flat_charcoal.png",
             "remake/img/shop/equipment-v2/cube_charcoal.webp"
           ],
-          "why": "2026-12-04 オーナー「フラット炭がなんかパッケージにいろんな厚さ書かれてて気になる　あと箱は段ボールです」→ 箱を印刷した段ボール（蓋のふちに波の断面）にし、側面の印の炭をその箱の炭と同じ形・同じ厚みだけにした（COAL07）"
+          "why": "2026-12-04 オーナーが実在の箱3つ（KINGCO・COCOMELT・COCO TOKYO）の写真を添えて「フラットの見た目がやはり変　なんか薄いのが何枚も重なってて　キューブの7割の高さってだけなのに本来」「パッケージはこの辺のやつをうまいこと混ぜてつくってみてオリジナルで」→ 3つの箱の要素（垂れる塗料の色の帯・白い札と紋章・ひし形に並べた炭の写真・火の粉・手前に置いた炭）を混ぜたオリジナルの箱にし、側面の印をやめて、実物と同じ形の炭を箱の手前に置いた（COAL08・COAL09）。選んだフラット炭の箱を見本に、色と炭の形だけを変えた"
         }
       ]
     },
@@ -77,34 +54,23 @@
       "id": "dense_flat_charcoal",
       "name": "フラット炭PRO",
       "source": "asset_sources/coal-boxes-coal05/dense_flat_charcoal.png",
-      "sha256": "0a723dd080b4be735b8e27218d2ac3b5d3268025d1d5cab42b7610330224acb1",
+      "sha256": "c6b532d0f2813d7b1553f3178ae7c126abb04ae955034cfb2ac71612344fb7ee",
       "delivery": "remake/img/shop/coal-boxes/dense_flat_charcoal.webp",
       "delivery_box": [
-        89,
-        106,
-        333,
-        302
+        122,
+        82,
+        273,
+        353
       ],
       "steps": [
         {
           "api": "images/edits",
-          "prompt": "Product illustration of ONE closed retail box of coconut-shell hookah (shisha) charcoal, 1 kg size, for the shop screen of a Japanese shisha game. Match the rendering style of the reference flavor boxes exactly: painterly semi-realistic product art, clean three-quarter view from slightly above showing the front and one side, soft even studio light, the box centered and filling about 75% of the image height, isolated on a fully transparent background, no table, no floor, no scenery, at most a very faint contact shadow. Packaging style like real imported hookah-charcoal boxes sold in shisha shops: a sturdy matte BLACK printed cardboard box with a separate telescoping lid that covers the top fifth of the box (a visible lid seam and two small half-moon finger notches on the side of the lid). The large front panel carries a bold, vivid street-art / graffiti-style illustration of an original animal mascot head with paint splashes, spray drips and neon brush strokes on the black background. The side panel shows three plain round colored badges with simple white pictograms of charcoal pieces (no writing in them) and a short decorative color stripe. Absolutely no text, no letters, no numbers, no logos, no brand names, no barcodes, no labels with writing, no crown. No flames, no smoke, no glowing red embers, no hookah, no other objects outside the box. PREMIUM 'PRO' FLAT box: the same wide, low box shape and the same toucan mascot as the everyday flat box, but upgraded: the lid is wrapped in shiny metallic GOLD foil, the toucan is drawn in gold-foil line art with electric-cyan neon accents, and thin gold-foil pinstripes frame the front panel. One side badge shows a dense flat square charcoal piece with crisp edges. Clearly the higher-grade version of the same product line, luxurious and premium. Reference images: the first three are the flavor boxes whose style to match; the last is the charcoal piece shape for the side badge pictogram and for the material look.",
+          "prompt": "The first reference image is the approved sibling box of this series: keep the same design language, the same drip band, label panel, crest, diamond ember tiles, bottom band, cardboard material, viewing angle and rendering style, changing only what this prompt says. The second reference image shows the exact charcoal piece shape. Product illustration of one closed 1 kg retail box of coconut-shell hookah (shisha) charcoal, an ORIGINAL package design. The box is an upright rectangular carton made of printed CORRUGATED CARDBOARD: matte printed surface with a slight paper texture, softly rounded folded corners, and the brown kraft corrugated flute layer visible on the cut edges of the top flaps. Three-quarter view from slightly above showing the front panel and the right side panel, painterly but realistic product-art rendering, soft studio light, transparent background, the whole box and the loose pieces fully inside the frame with margin. FRONT PANEL LAYOUT from top to bottom: (a) a bold solid metallic gold ink band across the top whose lower edge melts into thick glossy paint drips running down; (b) below it, a rectangular matte black label panel with an original symmetrical ornamental crest printed in metallic gold ink with a thin vermilion red outline: a crown-like filigree silhouette formed from curling coconut palm fronds around a halved coconut, with a tiny ember at its top; (c) the lower third is a row of large diamond (rotated square) tiles in a harlequin pattern, each tile a close-up of charcoal surface glowing orange with fine golden sparks flying across it; (d) a deep charcoal-black band along the bottom edge. The right side panel continues the metallic gold ink drips at the top and is otherwise matte black with a few faint sparks. No badges or icons on the side. In front of the box, resting on the ground at its lower right corner, three loose FLAT charcoal briquettes exactly like the charcoal reference image: each piece is a chunky square block 25 mm wide, 25 mm deep and 17 mm tall, about seventy percent as tall as a cube, clearly thick and solid, matte black with fine cracks. NOT thin tiles, NOT wafers, NOT plates, and NOT stacked: two pieces lie flat side by side and the third leans against them on its edge so its 17 mm thickness shows. All three pieces are identical in size. Shown slightly enlarged for clarity (each piece about one sixth of the box height). Box shape: a moderately upright carton, about 1.2 times as tall as it is wide. PREMIUM version: the whole carton is matte black printed cardboard; every gold part is satin metallic gold INK printed on cardboard (not foil, not metal, not mirror-like), and the top flaps still show brown corrugated flute edges. A thin vermilion red pinstripe runs just above the black bottom band.  Absolutely no text, no letters, no numbers, no logos, no brand names, no barcodes, no seals with writing. No real-world brand artwork. No flames or smoke outside the printed tiles. ",
           "references": [
-            "remake/img/shop/flavor-cartons-3287/coffee.webp",
-            "remake/img/shop/limited/lavender.webp",
-            "remake/img/shop/packages/mango.webp",
-            "remake/img/shop/equipment-v2/coal_flat.webp"
-          ],
-          "why": "2026-12-04 オーナー「実在の炭のパッケージ参考にして　キングココとか」→ 実在のシーシャ炭の箱（黒い箱にかぶせ蓋・正面にネオンのストリートアートの動物・側面に丸い印）の作りを言葉で指示して描き直した。実在の箱の写真は参照に渡さず、文字・ロゴ・実在の柄（王冠のライオンなど）は描かない。"
-        },
-        {
-          "api": "images/edits",
-          "prompt": "Edit this product illustration of a closed retail box of coconut-shell hookah (shisha) charcoal. Keep the same view angle, the same box proportions, the same mascot artwork, colors and composition on the front, the transparent background and the painterly product-art rendering. Change only these things: (1) MATERIAL: the box and its telescoping lid are made of printed CORRUGATED CARDBOARD, like a real 1 kg shipping-style charcoal box: matte printed surface with a slight paper texture, softly rounded folded corners, and the cut edges of the lid rim and the finger notches show the wavy corrugated flute layer in brown kraft. No gloss, no plastic, no metal, not a rigid gift box. (2) GOLD: the gold parts are metallic gold ink printed on the same corrugated cardboard (satin, not mirror-like), and the lid is still clearly cardboard with brown corrugated flute edges, not a metal lid. (3) SIDE BADGES: the three round badges on the side panel show, from top to bottom: a halved coconut; a small neat stack of identical flat square charcoal tiles, every tile exactly the same thickness (25 x 25 x 17 mm, a flat square tile about two thirds as tall as it is wide, like the charcoal reference image); and a simple leaf. No cubes and no pieces of other thicknesses anywhere on this box. Absolutely no text, no letters, no numbers, no logos, no brand names, no barcodes. No flames, no smoke, no glowing embers. Reference images: the first is the box illustration to edit; the second is the charcoal piece shape.",
-          "references": [
-            "(上の生成結果)",
+            "asset_sources/coal-boxes-coal05/flat_charcoal.png",
             "remake/img/shop/equipment-v2/flat_charcoal.webp"
           ],
-          "why": "2026-12-04 オーナー「フラット炭がなんかパッケージにいろんな厚さ書かれてて気になる　あと箱は段ボールです」→ 箱を印刷した段ボール（蓋のふちに波の断面）にし、側面の印の炭をその箱の炭と同じ形・同じ厚みだけにした（COAL07）"
+          "why": "2026-12-04 オーナーが実在の箱3つ（KINGCO・COCOMELT・COCO TOKYO）の写真を添えて「フラットの見た目がやはり変　なんか薄いのが何枚も重なってて　キューブの7割の高さってだけなのに本来」「パッケージはこの辺のやつをうまいこと混ぜてつくってみてオリジナルで」→ 3つの箱の要素（垂れる塗料の色の帯・白い札と紋章・ひし形に並べた炭の写真・火の粉・手前に置いた炭）を混ぜたオリジナルの箱にし、側面の印をやめて、実物と同じ形の炭を箱の手前に置いた（COAL08・COAL09）。選んだフラット炭の箱を見本に、色と炭の形だけを変えた"
         }
       ]
     },
@@ -112,34 +78,23 @@
       "id": "dense_cube_charcoal",
       "name": "キューブ炭PRO",
       "source": "asset_sources/coal-boxes-coal05/dense_cube_charcoal.png",
-      "sha256": "3589baccbd0989f9b4201b1cf4456ba95427ee9a134938847857010318d2a361",
+      "sha256": "09ea4babcdf39d4614ada46ef45797872246467e90d4da50f6d76cc83154fae6",
       "delivery": "remake/img/shop/coal-boxes/dense_cube_charcoal.webp",
       "delivery_box": [
-        126,
-        96,
-        256,
-        321
+        130,
+        78,
+        274,
+        359
       ],
       "steps": [
         {
           "api": "images/edits",
-          "prompt": "Product illustration of ONE closed retail box of coconut-shell hookah (shisha) charcoal, 1 kg size, for the shop screen of a Japanese shisha game. Match the rendering style of the reference flavor boxes exactly: painterly semi-realistic product art, clean three-quarter view from slightly above showing the front and one side, soft even studio light, the box centered and filling about 75% of the image height, isolated on a fully transparent background, no table, no floor, no scenery, at most a very faint contact shadow. Packaging style like real imported hookah-charcoal boxes sold in shisha shops: a sturdy matte BLACK printed cardboard box with a separate telescoping lid that covers the top fifth of the box (a visible lid seam and two small half-moon finger notches on the side of the lid). The large front panel carries a bold, vivid street-art / graffiti-style illustration of an original animal mascot head with paint splashes, spray drips and neon brush strokes on the black background. The side panel shows three plain round colored badges with simple white pictograms of charcoal pieces (no writing in them) and a short decorative color stripe. Absolutely no text, no letters, no numbers, no logos, no brand names, no barcodes, no labels with writing, no crown. No flames, no smoke, no glowing red embers, no hookah, no other objects outside the box. PREMIUM 'PRO' CUBE box: the same squarer, almost-cube box shape and the same roaring gorilla mascot as the everyday cube box, but upgraded: the lid is wrapped in shiny metallic GOLD foil, the gorilla is drawn in gold-foil line art with magenta-pink neon accents, and thin gold-foil pinstripes frame the front panel. One side badge shows dense crisp 25 mm cube charcoal pieces. Clearly the higher-grade version of the same product line, luxurious and premium. Reference images: the first three are the flavor boxes whose style to match; the last is the charcoal piece shape for the side badge pictogram and for the material look.",
+          "prompt": "The first reference image is the approved sibling box of this series: keep the same design language, the same drip band, label panel, crest, diamond ember tiles, bottom band, cardboard material, viewing angle and rendering style, changing only what this prompt says. The second reference image shows the exact charcoal piece shape. Product illustration of one closed 1 kg retail box of coconut-shell hookah (shisha) charcoal, an ORIGINAL package design. The box is an upright rectangular carton made of printed CORRUGATED CARDBOARD: matte printed surface with a slight paper texture, softly rounded folded corners, and the brown kraft corrugated flute layer visible on the cut edges of the top flaps. Three-quarter view from slightly above showing the front panel and the right side panel, painterly but realistic product-art rendering, soft studio light, transparent background, the whole box and the loose pieces fully inside the frame with margin. FRONT PANEL LAYOUT from top to bottom: (a) a bold solid metallic gold ink band across the top whose lower edge melts into thick glossy paint drips running down; (b) below it, a rectangular matte black label panel with an original symmetrical ornamental crest printed in metallic gold ink with a thin emerald green outline: a crown-like filigree silhouette formed from curling coconut palm fronds around a halved coconut, with a tiny ember at its top; (c) the lower third is a row of large diamond (rotated square) tiles in a harlequin pattern, each tile a close-up of charcoal surface glowing orange with fine golden sparks flying across it; (d) a deep charcoal-black band along the bottom edge. The right side panel continues the metallic gold ink drips at the top and is otherwise matte black with a few faint sparks. No badges or icons on the side. In front of the box, resting on the ground at its lower right corner, three loose charcoal CUBES exactly like the charcoal reference image: identical 25 mm cubes, matte black with fine cracks, two side by side with the third on top in a small pyramid. Shown slightly enlarged for clarity (each cube about one sixth of the box height). Box shape: a taller, narrower carton, about 1.5 times as tall as it is wide. PREMIUM version: the whole carton is matte black printed cardboard; every gold part is satin metallic gold INK printed on cardboard (not foil, not metal, not mirror-like), and the top flaps still show brown corrugated flute edges. A thin emerald green pinstripe runs just above the black bottom band.  Absolutely no text, no letters, no numbers, no logos, no brand names, no barcodes, no seals with writing. No real-world brand artwork. No flames or smoke outside the printed tiles. ",
           "references": [
-            "remake/img/shop/flavor-cartons-3287/coffee.webp",
-            "remake/img/shop/limited/lavender.webp",
-            "remake/img/shop/packages/mango.webp",
-            "remake/img/shop/equipment-v2/coal_cube.webp"
-          ],
-          "why": "2026-12-04 オーナー「実在の炭のパッケージ参考にして　キングココとか」→ 実在のシーシャ炭の箱（黒い箱にかぶせ蓋・正面にネオンのストリートアートの動物・側面に丸い印）の作りを言葉で指示して描き直した。実在の箱の写真は参照に渡さず、文字・ロゴ・実在の柄（王冠のライオンなど）は描かない。"
-        },
-        {
-          "api": "images/edits",
-          "prompt": "Edit this product illustration of a closed retail box of coconut-shell hookah (shisha) charcoal. Keep the same view angle, the same box proportions, the same mascot artwork, colors and composition on the front, the transparent background and the painterly product-art rendering. Change only these things: (1) MATERIAL: the box and its telescoping lid are made of printed CORRUGATED CARDBOARD, like a real 1 kg shipping-style charcoal box: matte printed surface with a slight paper texture, softly rounded folded corners, and the cut edges of the lid rim and the finger notches show the wavy corrugated flute layer in brown kraft. No gloss, no plastic, no metal, not a rigid gift box. (2) GOLD: the gold parts are metallic gold ink printed on the same corrugated cardboard (satin, not mirror-like), and the lid is still clearly cardboard with brown corrugated flute edges, not a metal lid. (3) SIDE BADGES: the three round badges on the side panel show, from top to bottom: a halved coconut; a small neat pyramid of identical 25 mm charcoal cubes (like the charcoal reference image); and a simple leaf. Every charcoal piece is the same cube; no flat tiles anywhere on this box. Absolutely no text, no letters, no numbers, no logos, no brand names, no barcodes. No flames, no smoke, no glowing embers. Reference images: the first is the box illustration to edit; the second is the charcoal piece shape.",
-          "references": [
-            "(上の生成結果)",
+            "asset_sources/coal-boxes-coal05/flat_charcoal.png",
             "remake/img/shop/equipment-v2/cube_charcoal.webp"
           ],
-          "why": "2026-12-04 オーナー「フラット炭がなんかパッケージにいろんな厚さ書かれてて気になる　あと箱は段ボールです」→ 箱を印刷した段ボール（蓋のふちに波の断面）にし、側面の印の炭をその箱の炭と同じ形・同じ厚みだけにした（COAL07）"
+          "why": "2026-12-04 オーナーが実在の箱3つ（KINGCO・COCOMELT・COCO TOKYO）の写真を添えて「フラットの見た目がやはり変　なんか薄いのが何枚も重なってて　キューブの7割の高さってだけなのに本来」「パッケージはこの辺のやつをうまいこと混ぜてつくってみてオリジナルで」→ 3つの箱の要素（垂れる塗料の色の帯・白い札と紋章・ひし形に並べた炭の写真・火の粉・手前に置いた炭）を混ぜたオリジナルの箱にし、側面の印をやめて、実物と同じ形の炭を箱の手前に置いた（COAL08・COAL09）。選んだフラット炭の箱を見本に、色と炭の形だけを変えた"
         }
       ]
     }

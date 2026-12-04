@@ -3,8 +3,8 @@
 // 炭は1箱ずつ買う消耗品なので、店・炭選びでは箱の絵を出す（炭そのものの絵は SHOP_EQUIPMENT_ART に残し、ミニゲームのカードなどで使う）。
 const art = (id, box) => ({ url: new URL(`../../img/shop/coal-boxes/${id}.webp`, import.meta.url).href, size: [512, 512], box });
 export const COAL_BOX_ART = Object.freeze({
-  flat_charcoal: art("flat_charcoal", [82, 141, 348, 280]),
-  cube_charcoal: art("cube_charcoal", [118, 91, 273, 337]),
-  dense_flat_charcoal: art("dense_flat_charcoal", [89, 106, 333, 302]),
-  dense_cube_charcoal: art("dense_cube_charcoal", [126, 96, 256, 321]),
+  flat_charcoal: art("flat_charcoal", [122, 82, 273, 354]),
+  cube_charcoal: art("cube_charcoal", [122, 81, 281, 350]),
+  dense_flat_charcoal: art("dense_flat_charcoal", [122, 82, 273, 353]),
+  dense_cube_charcoal: art("dense_cube_charcoal", [130, 78, 274, 359]),
 });
