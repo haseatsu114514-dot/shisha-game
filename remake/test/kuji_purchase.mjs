@@ -28,6 +28,10 @@ const [kuji, core, util, stats, data, travelBudget, galleryProgress, kujiTickets
 ]);
 // くじ限定の台（KJ05）だけ実データを渡す（重複でくじ券に替わるかの判定に使う）
 const kujiOnly = Object.fromEntries(JSON.parse(equipment).equipment.filter(e => e.kuji_only).map(e => [e.id, e]));
+// 本番の save（引数は版で変わる。#4716 で force が増えた）を persistState に改名し、回数を数える save で包む。頭が見つからなければ止める
+const SAVE_HEAD = /function save\((\{[^)]*\} = \{\})\)/;
+assert.match(strip(core), SAVE_HEAD, "state.js の save の頭が見つからない");
+const coreWithPersist = strip(core).replace(SAVE_HEAD, "function persistState($1)");
 const html = `<!doctype html><meta charset="utf-8"><div id="screen"></div><div id="modal"></div><script>
 ${strip(util)}
 ${strip(travelBudget)}
@@ -44,8 +48,8 @@ ${strip(flavorMastery)}
 ${strip(growthStarter)}
 ${strip(legacyCastSave)}
 ${strip(chapterSave)}
-${strip(core).replace('function save({ quiet = false } = {})', 'function persistState({ quiet = false } = {})')}
-function save() { saves++; persistState(); }
+${coreWithPersist}
+function save(options) { saves++; return persistState(options); }
 ${strip(stats.match(/export function addMoney\(n\) \{[\s\S]*?\n\}/)[0])}
 const DB = {kuji:${data}, equipById:${JSON.stringify(kujiOnly)}}, displayName = () => 'リン';
 const layers = {screen:document.querySelector('#screen'), modal:document.querySelector('#modal')};
