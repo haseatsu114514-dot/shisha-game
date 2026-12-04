@@ -499,7 +499,6 @@
 }
 /* 引くボタンが1つの時（券を持っていない時）は、回数と引くボタンを同じ段に並べる */
 .vt-sheet-pane[data-kind="shop"] .s-kuji-actions:has(> .s-kuji-count):not(:has(> .s-kuji-draws.s-two)) { flex-flow: row wrap; align-items: center; gap: calc(.4 * var(--u)) calc(.7 * var(--u)); }
-.vt-sheet-pane[data-kind="shop"] .s-kuji-actions:has(> .s-kuji-count):not(:has(> .s-kuji-draws.s-two)) > .s-kuji-ticket-note { flex: 1 0 100%; }
 .vt-sheet-pane[data-kind="shop"] .s-kuji-actions:has(> .s-kuji-count):not(:has(> .s-kuji-draws.s-two)) > .s-kuji-count { flex: none; }
 .vt-sheet-pane[data-kind="shop"] .s-kuji-actions:has(> .s-kuji-count):not(:has(> .s-kuji-draws.s-two)) > .s-kuji-draws { flex: 1 1 0; min-width: 0; }
 .vt-sheet-pane[data-kind="shop"] .s-kuji-count {
@@ -529,7 +528,7 @@
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
-/* 持っている券の枚数（券の形の札。くじ券＝ピンク、無料券＝青緑）。説明は書かない */
+/* 持っているくじ券の枚数（ピンクの券の形の札）。説明は書かない */
 .vt-sheet-pane[data-kind="shop"] .s-kuji-pass {
   display: flex;
   flex-flow: row nowrap;
@@ -545,7 +544,6 @@
   line-height: 1.2;
   white-space: nowrap;
 }
-.vt-sheet-pane[data-kind="shop"] .s-kuji-pass.s-kuji-pass-free { background: linear-gradient(135deg, #2fa590, #1d6f63); }
 .vt-sheet-pane[data-kind="shop"] .s-kuji-pass.s-is-empty { background: linear-gradient(135deg, #b9a8b4, #8a7887); }
 .vt-sheet-pane[data-kind="shop"] .s-kuji-pass > :first-child { font-size: calc(1.1 * var(--u)); font-weight: 700; }
 .vt-sheet-pane[data-kind="shop"] .s-kuji-pass > :last-child { font-size: calc(1.6 * var(--u)); font-weight: 900; font-variant-numeric: tabular-nums; }
@@ -596,28 +594,12 @@
   box-shadow: inset 0 1px #fff6, 0 calc(.35 * var(--u)) 0 #6b1c49;
   text-shadow: 0 1px 1px #0008;
 }
-/* 無料券で引く（アワードの報酬・#4619）は、くじ券と分けて青緑 */
-.vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-btn.s-kuji-draw.s-kuji-draw-free:not([disabled]) {
-  border-color: #165a50;
-  background: linear-gradient(180deg, #4cc2aa, #23917e 60%, #1b7466);
-  box-shadow: inset 0 1px #fff6, 0 calc(.35 * var(--u)) 0 #134a42;
-}
 .vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-btn.s-kuji-draw[disabled] {
   border-color: #cfc6d3;
   color: #9b8fa1;
   background: #ece6ee;
   box-shadow: none;
   text-shadow: none;
-}
-/* くじ券を持っているのに、この店のくじでは使えない時の一行（第5章の東京・ドバイ・柚ヶ谷） */
-.vt-sheet-pane[data-kind="shop"] .s-kuji-ticket-note {
-  margin: 0;
-  padding: calc(.25 * var(--u)) calc(.8 * var(--u));
-  border-radius: calc(.8 * var(--u));
-  color: #7b3a62;
-  background: #fbe4f0;
-  font-size: calc(1.15 * var(--u));
-  font-weight: 700;
 }
 
 @media (prefers-reduced-motion: reduce) {

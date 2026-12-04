@@ -23,7 +23,7 @@ const [kuji, core, util, stats, data, travelBudget, galleryProgress, kujiTickets
   read("../js/core/legacy-cast-save.js"), read("../js/core/chapter-save.js"),
   read("../js/core/minto-cheki-data.js"), // gallery-progress.js がチェキの絵の一覧（ALL_MINTO_CHEKIS）を読む（PFC14 から）
   read("../js/core/motion-frame.js"), // kuji-reveal.js が縦の舞台かを見る（VPO17。この検査は横の #modal のまま）
-  read("../js/core/rules.js"), // 無料券の枚数の決まり（GCH25: どのくじにも1枚500円分）は本物を使う
+  read("../js/core/rules.js"), // くじ券の決まり（GCH25: どのくじにも1枚500円分・上限）は本物を使う
 ]);
 // くじ限定の台（KJ05）だけ実データを渡す（重複でくじ券に替わるかの判定に使う）
 const kujiOnly = Object.fromEntries(JSON.parse(equipment).equipment.filter(e => e.kuji_only).map(e => [e.id, e]));
@@ -31,8 +31,8 @@ const html = `<!doctype html><meta charset="utf-8"><div id="screen"></div><div i
 ${strip(util)}
 ${strip(travelBudget)}
 let moneyEvents = 0, saves = 0, flavorGrants = 0, renders = 0, reentry = null, settlements = 0, notices = [];
-const MAX_MONEY = 999999999, TOURNAMENT_DAY = 14, KUJI_TICKET_MAX = 99;
-${strip(rules.match(/export const FREE_TICKET_YEN[\s\S]*?\nexport const freeTicketsPerDraw[^\n]*\n/)[0])}
+const MAX_MONEY = 999999999, TOURNAMENT_DAY = 14;
+${strip(rules.match(/export const KUJI_TICKET_YEN[\s\S]*?\nexport const kujiTicketsPerDraw[^\n]*\n/)[0])}
 const emit = event => {
   if (event === 'money') { moneyEvents++; const callback=reentry; reentry=null; callback?.(); }
 };
@@ -145,10 +145,10 @@ window.K = {prepare, snapshot, finish, forceOld:()=>force(old),
   load:loadSnapshot,
   abandon:()=>{layers.modal.replaceChildren(); layers.modal.classList.remove('show');},
   refill:()=>{state.day+=3;paint();return snapshot();},
-  ticket:()=>root.querySelector('[data-test="kuji-g20000-ticket"]'),
-  // くじ券の札の枚数と、くじ券のボタンの字（GCH19・GCH23: 枚数は回数の段の券の形の札、ボタンは「くじ券で◯回」と使う枚数）
-  ticketText:()=>{const pass=root.querySelector('[data-test="kuji-pass-g20000"]'); return pass && (pass.querySelector('b').textContent + '・' + root.querySelector('[data-test="kuji-g20000-ticket"]').textContent);},
-  ticketDisabled:()=>root.querySelector('[data-test="kuji-g20000-ticket"]')?.disabled,
+  ticket:(grade='g20000')=>root.querySelector('[data-test="kuji-'+grade+'-ticket"]'),
+  // くじ券の札の枚数と、くじ券のボタンの字（GCH19・GCH23・GCH25: 枚数は回数の段の券の形の札、ボタンは「くじ券で◯回」と使う枚数）
+  ticketText:(grade='g20000')=>{const pass=root.querySelector('[data-test="kuji-pass-'+grade+'"]'); return pass && (pass.querySelector('b').textContent + '・' + root.querySelector('[data-test="kuji-'+grade+'-ticket"]').textContent);},
+  ticketDisabled:(grade='g20000')=>root.querySelector('[data-test="kuji-'+grade+'-ticket"]')?.disabled,
   ticketClick:()=>oldTicket.click(), ticketForceOld:()=>force(oldTicket),
   ticketBurst:()=>{for(let i=0;i<5;i++) force(oldTicket);},
   revealText:()=>layers.modal.textContent,
@@ -159,6 +159,13 @@ window.K = {prepare, snapshot, finish, forceOld:()=>force(old),
     state.kuji[grade]={order:prizes.flatMap((p,i)=>Array(p.count).fill(i)).reverse(),drawn,emptyDay:null,version:2,prizes,lastOne:null};
     paint(); old=root.querySelector('[data-test="kuji-'+grade+'"]');
     return {text:root.querySelector('.kuji-row').textContent, button:old.textContent, box:JSON.parse(JSON.stringify(state.kuji[grade]))};
+  },
+  // GCH28 より前の中身（meta.version 3）で作った、今の値段の箱。drawn 枚だけ引いた状態にして描き直す
+  olderContents:(grade, drawn)=>{
+    const g=DB.kuji.grades[grade], prizes=structuredClone(g.prizes).map(p=>p.rank==='C'?{...p,name:p.name.replace(/（.*）$/,'（お試し10g）'),grams:10}:p);
+    state.kuji[grade]={order:prizes.flatMap((p,i)=>Array(p.count).fill(i)),drawn,emptyDay:null,price:g.price,version:3,prizes,lastOne:structuredClone(g.lastOne)};
+    paint();
+    return JSON.parse(JSON.stringify(state.kuji[grade]));
   },
 };
 </script>`;
@@ -307,6 +314,19 @@ try {
     assert.deepEqual((await run("K.load()")).state.kuji.g3000, drawn.state.kuji.g3000, "旧箱の値段は保存される");
     console.log("PASS pre-price-cut box: untouched → new box, in progress → old contents at the old price");
   }
+  // GCH28: B賞以下を豪華にする前（meta.version 3）の箱。まだ1枚も引いていなければ今の中身に入れ替え、引き途中ならそのまま引き切る
+  {
+    await run("K.prepare({grade:'g3000'})");
+    const fresh = await run("K.olderContents('g3000', 0)");
+    assert.equal(fresh.version, 4, "未開封の前の版の箱は今の中身に入れ替わる");
+    assert.deepEqual(fresh.prizes.filter(p => p.rank === 'C').map(p => p.grams), [25, 25, 25], "ハズレは25g");
+    assert.equal(fresh.price, 1000); assert.equal(fresh.drawn, 0); assert.equal(fresh.order.length, 40);
+    const kept = await run("K.olderContents('g3000', 2)");
+    assert.equal(kept.version, 3, "引き途中の箱はそのまま");
+    assert.deepEqual(kept.prizes.filter(p => p.rank === 'C').map(p => p.grams), [10, 10, 10]);
+    assert.equal(kept.drawn, 2);
+    console.log("PASS GCH28 older contents: untouched → new contents, in progress → kept");
+  }
   for (const count of [5, 10]) {
     const before = await run("K.prepare({grade:'g1000'})");
     await run(`K.batch('g1000', ${count}); K.batch('g1000', ${count});`);
@@ -330,41 +350,42 @@ try {
   assert.equal(batchCards.length, 4, "last-one appears beside three tickets");
   assert.match(batchCards.at(-1), /(?<!火種 )紅火 \+1/);
   console.log("PASS 5/10 batch charge, immediate saves, last-one result and load");
-  // KJ05: 限定台くじは第5章だけ。くじ券1枚で1回（お金は使わない）、連打・古いボタンでも1枚だけ。0枚では押せない。
+  // KJ05: 限定台くじは第5章だけ。くじ券は1枚500円分なので、1回10,000円の限定台くじは20枚で1回（お金は使わない・GCH25）。
+  // 連打・古いボタンでも1回分だけ。足りなければ押せない。
   {
     await run("K.prepare({grade:'g1000',chapter:4})");
     assert.equal(await run("K.ticket()"), null, "第4章には限定台くじもくじ券の行も無い");
     assert.deepEqual(await run("K.rows()"), ["kuji-row-g1000"], "第4章までの本店はシーシャくじ");
-    const before = await run("K.prepare({grade:'g20000',chapter:5,tickets:1})");
+    const before = await run("K.prepare({grade:'g20000',chapter:5,tickets:20})");
     assert.deepEqual(await run("K.rows()"), ["kuji-row-g20000"], "第5章の本店は限定台くじに入れ替わる（KJ11）");
-    assert.equal(await run("K.ticketText()"), "1枚・くじ券で1回1枚使う");
+    assert.equal(await run("K.ticketText()"), "20枚・くじ券で1回20枚使う");
     assert.equal(await run("K.ticketDisabled()"), false);
     await run("K.ticketClick(); K.ticketBurst(); K.click();");
     const used = await run("K.snapshot()");
-    assert.equal(used.state.kujiTickets, 0, "くじ券を1枚使った");
+    assert.equal(used.state.kujiTickets, 0, "くじ券を20枚使った");
     assert.equal(used.state.money, before.state.money, "お金は使わない");
     assert.equal(used.state.kuji.g20000.drawn, 1, "1回だけ引いた");
     assert(used.state.owned.includes("stand_custom_melty"), "S賞の限定の台が持ち物に入る");
     assert.equal(used.saves, 1); assert.equal(used.moneyEvents, 0); assert.equal(used.overlays, 1);
     await run("K.finish()");
     const done = await run("K.snapshot()");
-    assert.equal(await run("K.ticketText()"), "0枚・くじ券で1回1枚使う");
+    assert.equal(await run("K.ticketText()"), "0枚・くじ券で1回20枚使う");
     assert.equal(await run("K.ticketDisabled()"), true, "0枚では押せない");
     await run("K.ticketForceOld(); K.ticketForceOld()");
     assert.deepEqual(await run("K.snapshot()"), done, "古いくじ券のボタンでは引けない");
     assert.deepEqual((await run("K.load()")).state, used.state, "くじ券で引いた結果は SAVE/LOAD で残る");
   }
   {
-    // 持っている限定の台が当たったら、お金ではなくくじ券1枚。そのくじ券で次の1回を引ける。
+    // 持っている限定の台が当たったら、お金ではなく、このくじ1回分のくじ券（20枚）。そのくじ券で次の1回を引ける。
     const before = await run("K.prepare({grade:'g20000',chapter:5,owned:['stand_custom_melty'],money:100000})");
     await run("K.click(); K.burst()");
     const dupe = await run("K.snapshot()");
     assert.equal(dupe.state.money, before.state.money - 10000, "1回10,000円だけ払い、買い取りのお金は無い");
-    assert.equal(dupe.state.kujiTickets, 1);
+    assert.equal(dupe.state.kujiTickets, 20);
     assert.equal(dupe.state.owned.filter(id => id === "stand_custom_melty").length, 1);
-    assert.match(await run("(async()=>{await sleep(500);return K.revealText();})()"), /持っているので、くじ券を1枚受け取った/, "結果のカードにくじ券と出す");
+    assert.match(await run("(async()=>{await sleep(500);return K.revealText();})()"), /持っているので、くじ券を20枚受け取った/, "結果のカードにくじ券と出す");
     await run("K.finish()");
-    assert.equal(await run("K.ticketText()"), "1枚・くじ券で1回1枚使う");
+    assert.equal(await run("K.ticketText()"), "20枚・くじ券で1回20枚使う");
     await run("K.ticket().click()");
     const second = await run("K.snapshot()");
     assert.equal(second.state.kujiTickets, 0);
@@ -375,21 +396,37 @@ try {
     assert.deepEqual((await run("K.load()")).state, second.state, "くじ券と箱の状態は SAVE/LOAD で残る");
   }
   {
-    // GCH23: くじ券が何枚かあれば、最初の回数は券の枚数。券のボタンで、その枚数ぶんまとめて引ける（お金は使わない）。連打しても1回分だけ
-    const before = await run("K.prepare({grade:'g20000',chapter:5,tickets:3,money:100000})");
-    assert.equal(await run("K.ticketText()"), "3枚・くじ券で3連3枚使う");
+    // GCH23・GCH25: くじ券が何回分かあれば、最初の回数は券で引ける回数。券のボタンで、その回数ぶんまとめて引ける（お金は使わない）。連打しても1回分だけ
+    const before = await run("K.prepare({grade:'g20000',chapter:5,tickets:65,money:100000})");
+    assert.equal(await run("K.ticketText()"), "65枚・くじ券で3連60枚使う");
     await run("K.ticket().click(); K.ticket()?.click();");
     const used = await run("K.snapshot()");
-    assert.equal(used.state.kujiTickets, 0, "3枚使った");
+    assert.equal(used.state.kujiTickets, 5, "60枚使い、端の5枚は残る");
     assert.equal(used.state.money, before.state.money, "お金は使わない");
     assert.equal(used.state.kuji.g20000.drawn, 3);
     assert.equal(used.saves, 3, "1玉ごとに保存");
     assert.equal((await run("K.batchResults()")).length, 3);
     await run("K.finishBatch()");
-    assert.equal(await run("K.ticketText()"), "0枚・くじ券で1回1枚使う", "使い切ると回数は1回に戻る");
+    assert.equal(await run("K.ticketText()"), "5枚・くじ券で1回20枚使う", "1回分に足りなければ回数は1回に戻る");
+    assert.equal(await run("K.ticketDisabled()"), true, "1回分に足りなければ押せない");
     assert.deepEqual((await run("K.load()")).state, used.state, "まとめて引いた結果は SAVE/LOAD で残る");
   }
-  console.log("PASS ch5 limited tier: ticket draw once / no money / disabled at 0 / dupe → ticket / tickets N連 / save-load");
+  {
+    // GCH25: くじ券はどのくじにも使える。1回1,000円のくじは2枚で1回（オーナーの例「くじ券で3連(6枚消費)」）
+    const before = await run("K.prepare({grade:'g3000',tickets:6,money:100000})");
+    assert.equal(await run("K.ticketText('g3000')"), "6枚・くじ券で3連6枚使う");
+    await run("K.ticket('g3000').click(); K.ticket('g3000')?.click();");
+    const used = await run("K.snapshot()");
+    assert.equal(used.state.kujiTickets, 0, "6枚使った");
+    assert.equal(used.state.money, before.state.money, "お金は使わない");
+    assert.equal(used.state.kuji.g3000.drawn, 3);
+    await run("K.finishBatch()");
+    assert.equal(await run("K.ticket('g3000')"), null, "使い切ったら、ほかのくじには券の段を出さない");
+    // 1回500円のくじは1枚で1回（前の検査で選んだ回数は忘れさせる）
+    await run("picked.delete('g1000'); K.prepare({grade:'g1000',tickets:1})");
+    assert.equal(await run("K.ticketText('g1000')"), "1枚・くじ券で1回1枚使う");
+  }
+  console.log("PASS kuji tickets: limited 20/draw / no money / disabled when short / dupe → 20 tickets / tickets N連 / other kuji 2/draw / save-load");
   console.log("PASS kuji purchase guard (isolated real DOM; turbo reveal; actual state save/load)");
 } finally {
   clearTimeout(watchdog); child.kill(); await exited;

@@ -1,6 +1,6 @@
 // 第5章の出張シーシャの依頼（DLV・chapters/ch5-catering.js）を、実際の朝のLIME・地図・場面で確かめる。
 // 1. 依頼のLIMEが届く → 「引き受けます」→ その日は地図に出ない → 翌日、決まった時間帯に「出張シーシャ」→ 葉の組み合わせを選ぶ
-//    → ぴったりならくじ券+2、合うなら+1（手取り入金・行動1回・体力を使う）。
+//    → ぴったりならくじ券+40、合うなら+20（くじ券は1枚500円分・GCH25。手取り入金・行動1回・体力を使う）。
 // 2. 「今回は見送ります」→ 何も減らず、地図にも出ない。次の依頼は数日後。
 // 3. 期限: 引き受けたまま日が過ぎたら、スミさんの「気にすんな」が届いて地図から消える。返事をしないまま締め切られた依頼は、返事のボタンが出ない。
 import assert from "node:assert/strict";
@@ -145,7 +145,7 @@ await suite("ch5-catering", async check => {
     state = await get(page);
     const text = await logText(page);
     assert.match(text, /道具を返しに、tonariへ寄った/, "back at tonari with Sumi after the job");
-    assert.equal(state.kujiTickets, fit === "best" ? 2 : 1, `${fit} → tickets`);
+    assert.equal(state.kujiTickets, fit === "best" ? 40 : 20, `${fit} → tickets`);
     assert.equal(state.money, before.money + entry.payout, "the contract take-home pay is credited once");
     assert.equal(offerOf(state), null, "the request is done");
     assert.equal(state.flags._ch5_catering.served[entry.id], 1);

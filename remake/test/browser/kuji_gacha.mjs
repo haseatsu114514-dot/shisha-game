@@ -41,7 +41,7 @@ async function setCount(page, grade, n) {
 const drawN = async (page, grade, n) => { await setCount(page, grade, n); await tap(page, `kuji-${grade}`); };
 const gone = (page, test) => page.locator(`[data-test="${test}"]`).waitFor({ state: "detached" });
 const saved = page => page.evaluate(() => JSON.parse(localStorage.getItem(G.core.SAVE_KEY)));
-// 上級機材くじ（g5000）の景品の番号: 0＝S賞 くるみ材と真鍮の台、1〜3＝A賞、4＝B賞 東京の葉 3種セット、5〜8＝C賞
+// 上級機材くじ（g5000）の景品の番号: 0＝S賞 くるみ材と真鍮の台、1〜3＝A賞、4＝B賞 東京の葉 3種セット（各100g）、5〜8＝C賞（各50g・GCH28）
 const S = 0, A = 2, B = 4, C = 5;
 
 await suite("kuji-gacha", async check => {
@@ -87,7 +87,7 @@ await suite("kuji-gacha", async check => {
     assert.equal(await page.locator(".kuji-card.reveal").count(), 0, "札はガラガラのあとに開く");
     assert((await page.locator('[data-test="kuji-skip"]').boundingBox()).height >= 40);
     await page.locator(".kuji-card.reveal.rank-C").waitFor({ timeout: 9000 });
-    assert.match(await page.locator(".kuji-card.reveal").innerText(), /C賞[\s\S]*AF ライム（お試し10g）/);
+    assert.match(await page.locator(".kuji-card.reveal").innerText(), /C賞[\s\S]*AF ライム（50g）/);
     assert.equal(await page.locator(".kuji-card.reveal .kj-banner").count(), 0, "大当たりの帯はS賞だけ");
     assert((await page.locator(".kuji-card.reveal .kj-art").locator("img, .kj-gift").count()) >= 1, "景品の絵（無ければ包み）が載る");
     // 札の地は描いた絵（C賞は白い箔の札）

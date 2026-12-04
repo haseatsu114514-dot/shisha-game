@@ -107,7 +107,7 @@ assert.equal(current.money, 1000);
 choices = ['go', entry.options.findIndex(o => o.fit === 'best')];
 const done = await C.performCateringSpot({ id: M.CATERING_SPOT_ID });
 assert.equal(done.used, true); assert.equal(current.money, 1000 + entry.payout);
-assert.equal(current.kujiTickets, 2); assert.equal(current.stamina, 86);
+assert.equal(current.kujiTickets, 40); assert.equal(current.stamina, 86);
 assert.equal((await C.performCateringSpot({ id: M.CATERING_SPOT_ID })).used, false);
 assert.equal(current.money, 1000 + entry.payout);
 

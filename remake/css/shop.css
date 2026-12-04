@@ -252,23 +252,19 @@ body:not(:root) .shop.shop-paper, body:not(:root) .shop-entry { top: 24px; width
 .shop-paper .kuji-pass { display: flex; align-items: baseline; gap: 4px; margin-left: auto; padding: 2px 14px; color: #fff; background: linear-gradient(135deg, #e0569a, #a52d74); white-space: nowrap;
   -webkit-mask: radial-gradient(circle 6px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 6px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
   mask: radial-gradient(circle 6px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 6px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat; }
-.shop-paper .kuji-pass.kuji-pass-free { background: linear-gradient(135deg, #2fa590, #1d6f63); }
 .shop-paper .kuji-pass.is-empty { background: linear-gradient(135deg, #b9a8b4, #8a7887); }
 .shop-paper .kuji-pass small { font-size: 13px; font-weight: 700; }
 .shop-paper .kuji-pass b { font-size: 20px; font-weight: 900; }
 .shop-paper .kuji-draws { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
-/* お金で引くボタンは金色（ガチャのボタン）。券で引くボタンは、くじ券＝ピンク・無料券＝青緑 */
+/* お金で引くボタンは金色（ガチャのボタン）。くじ券で引くボタンはピンク */
 .shop-paper .kuji-row .kuji-actions .btn.kuji-draw { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 64px; padding: 6px; border: 1px solid #8a5a06; border-radius: 10px;
   color: #3d2300; background: linear-gradient(180deg, #fff3bf, #f6cb4f 45%, #dc9a1c); box-shadow: inset 0 1px #fff, 0 4px 0 #8a5a06; text-shadow: 0 1px 0 #fff8; }
 .shop-paper .kuji-row .kuji-actions .btn.kuji-draw:hover:enabled { color: #3d2300; background: linear-gradient(180deg, #fff7d6, #f8d468 45%, #e3a52c); }
 .shop-paper .kuji-row .kuji-actions .btn.kuji-draw-ticket:enabled { border-color: #7d2156; color: #fff; background: linear-gradient(180deg, #f07ab4, #c93b86 60%, #a52d6f); box-shadow: inset 0 1px #fff6, 0 4px 0 #6b1c49; text-shadow: 0 1px 1px #0008; }
 .shop-paper .kuji-row .kuji-actions .btn.kuji-draw-ticket:hover:enabled { color: #fff; background: linear-gradient(180deg, #f48cbf, #d24b91 60%, #b0387a); }
-.shop-paper .kuji-row .kuji-actions .btn.kuji-draw-free:enabled { border-color: #165a50; background: linear-gradient(180deg, #4cc2aa, #23917e 60%, #1b7466); box-shadow: inset 0 1px #fff6, 0 4px 0 #134a42; }
-.shop-paper .kuji-row .kuji-actions .btn.kuji-draw-free:hover:enabled { background: linear-gradient(180deg, #5ccdb6, #2a9e8a 60%, #1f8070); }
 .shop-paper .kuji-row .kuji-actions .btn.kuji-draw:disabled { border-color: #cfc6d3; color: #9b8fa1; background: #ece6ee; box-shadow: none; text-shadow: none; }
 .shop-paper .kuji-draw-label { font-size: 21px; font-weight: 900; line-height: 1.25; }
 .shop-paper .kuji-draw-cost { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.shop-paper .kuji-ticket-note { margin: 0; padding: 6px 10px; border-radius: 8px; color: #7b3a62; background: #fbe4f0; font-size: 15px; font-weight: 700; }
 /* くじの「?」: 見た目は文字ほどの小さな丸。押せる範囲は透明な ::before で 72px 四方に広げる（#2958・オーナー指示） */
 .shop-paper .kuji-help { --help-size: 30px; --help-hit: 72px; position: relative; flex: none; width: var(--help-size); height: var(--help-size); margin-right: calc((var(--help-hit) - var(--help-size)) / 2); padding: 0; border-radius: 50%; border: 1.5px solid #9676a8; background: #fffcf8; color: #58386c; font-size: 18px !important; font-weight: 700; line-height: 1; }
 .shop-paper .kuji-help::before { content: ""; position: absolute; left: 50%; top: 50%; width: var(--help-hit); height: var(--help-hit); transform: translate(-50%, -50%); border-radius: 50%; }
@@ -329,7 +325,7 @@ body:not(:root) .shop.shop-paper, body:not(:root) .shop-entry { top: 24px; width
   .shop-paper .kuji-row { grid-template-columns: minmax(0, 1fr) 440px; }
   .shop-paper .kuji-row .kuji-actions .btn.kuji-draw { min-width: 0; min-height: var(--shop-tap); }
   .shop-paper :is(.kuji-draw-label, .kuji-count-value) { font-size: var(--shop-label); }
-  .shop-paper :is(.kuji-draw-cost, .kuji-shop, .kuji-price, .kuji-top-tag, .kuji-top-left, .kuji-pickup-name, .kuji-box, .kuji-box-label, .kuji-box-count, .kuji-oldbox, .kuji-ticket-note, .kuji-note, .kuji-lastcall, .kuji-refill,
+  .shop-paper :is(.kuji-draw-cost, .kuji-shop, .kuji-price, .kuji-top-tag, .kuji-top-left, .kuji-pickup-name, .kuji-box, .kuji-box-label, .kuji-box-count, .kuji-oldbox, .kuji-note, .kuji-lastcall, .kuji-refill,
     .kuji-lastone b, .kuji-lastone small, .kuji-prize-rank, .kuji-prize-names, .kuji-prize-each, .kuji-prize-left, .kuji-count-label, .kuji-pass small, .kuji-pass b, .kuji-pickup) { font-size: var(--shop-text); }
   .shop-paper .kuji-step-max { font-size: var(--shop-text) !important; }
   .shop-paper .kuji-count-label { display: none; }

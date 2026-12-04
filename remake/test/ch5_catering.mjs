@@ -1,6 +1,6 @@
 // 第5章の出張シーシャの依頼（DLV・chapters/ch5-catering-model.js）の決まりを、ブラウザ無しで確かめる。
 // 届く日（第5章の自由行動・地元だけ・一度に一つ）・返事と作りに行ける期限・合い方とくじ券の枚数・手取り・委託予約と不在・
-// 周回で持ち越さないこと・#2455（火種・心得の盤・大会・エンディング・進行の条件につながない）。
+// 依頼の記録を周回で持ち越さないこと（くじ券は持ち越す・GCH25）・#2455（火種・心得の盤・大会・エンディング・進行の条件につながない）。
 // 実際の LIME・地図・場面は remake/test/browser/ch5_catering.mjs。
 // node remake/test/ch5_catering.mjs
 import assert from "node:assert/strict";
@@ -188,7 +188,7 @@ const jobSave = (fit, fields = {}) => {
   v.slot = entry.slot;
   return { v, entry, index: entry.options.findIndex(o => o.fit === fit) };
 };
-for (const [fit, want] of Object.entries({ best: 2, ok: 1, off: 0 })) {
+for (const [fit, want] of Object.entries({ best: 40, ok: 20, off: 0 })) {
   const { v, entry, index } = jobSave(fit);
   let calls = 0;
   const result = M.settleCatering(v, index, n => { calls += 1; return grantKujiTickets(n, "delivery", v); }, payTo(v));
@@ -219,18 +219,18 @@ for (const [fit, want] of Object.entries({ best: 2, ok: 1, off: 0 })) {
 }
 assert.equal(M.cateringServedTotal(save({ flags: { [M.CATERING_FLAG]: { served: { a: 2, b: 1, c: "x" } } } })), 3);
 
-// ---------------------------------------------------------------- 5. 周回（NG+）: 依頼の記録もくじ券も持ち越さない
+// ---------------------------------------------------------------- 5. 周回（NG+）: 依頼の記録は持ち越さない。くじ券はどのくじにも使えるので持ち越す（GCH25）
 {
   assert.equal(carry.classifyFlag(M.CATERING_FLAG), "progression");
   assert.equal(carry.flagVerdict(M.CATERING_FLAG), "reset");
-  assert.equal(carry.STATE_KEY_RULES.kujiTickets.verdict, "reset");
+  assert.equal(carry.STATE_KEY_RULES.kujiTickets.verdict, "carry");
   const s = newGame();
   s.chapter = 5;
   s.kujiTickets = 4;
   s.flags[M.CATERING_FLAG] = { next: 9, offers: 3, offer: null, served: { wedding_party: 2 }, last: null };
   const pkg = carry.buildCarryPackage(s);
   assert(!(M.CATERING_FLAG in pkg.flags), "依頼の記録は持ち越さない");
-  assert(!("kujiTickets" in pkg), "くじ券は持ち越さない");
+  assert.equal(pkg.kujiTickets, 4, "くじ券は持ち越す");
 }
 
 // ---------------------------------------------------------------- 6. #2455: 火種・心得の盤・大会・エンディング・進行の条件につながない
@@ -265,7 +265,7 @@ assert.equal(M.cateringServedTotal(save({ flags: { [M.CATERING_FLAG]: { served: 
   assert.deepEqual(hits.filter(f => !allowed.includes(f)), [], "ほかの仕組み（心得の盤・大会・エンディング・進行）から参照しない");
 }
 
-console.log("[ch5 catering] PASS: data, schedule (ch5 free days, home, one at a time), reply/job expiry, fit → tickets (2/1/0) + payout, NG+ reset, #2455");
+console.log("[ch5 catering] PASS: data, schedule (ch5 free days, home, one at a time), reply/job expiry, fit → tickets (40/20/0) + payout, NG+ resets requests, #2455");
 
 
 await import("./ch5_catering_delegation.mjs");

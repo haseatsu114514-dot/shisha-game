@@ -1,7 +1,7 @@
 // 周回開始（Issue #1228、NGPLUS-DESIGN.md §2・§3.3〜§3.5・§8）。
-import { state, newState, newCycleId, setState, save, STAT_KEYS, freeTicketCount } from "./state.js";
+import { state, newState, newCycleId, setState, save, STAT_KEYS, legacyFreeTickets } from "./state.js";
 import { readCycleMeta } from "./cycle-meta.js";
-import { MAX_MONEY, KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT } from "./rules.js";
+import { MAX_MONEY, KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_MAX } from "./rules.js";
 import { maxStamina } from "./stats.js";
 import { syncRespecOpportunity } from "./growth-respec.js";
 
@@ -9,7 +9,7 @@ import { syncRespecOpportunity } from "./growth-respec.js";
 const GROUP_KEYS = {
   stats: ["stats", "statXp", "growth"],
   money: ["money"],
-  items: ["owned", "equip", "goods", "kuji", "kujiFree", "reel", "trpg", "flavorStock", "keepsakes"],
+  items: ["owned", "equip", "goods", "kuji", "kujiTickets", "reel", "trpg", "flavorStock", "keepsakes"],
   knowledge: ["flavors", "flavorMastery", "flavorLessons", "recipes", "best"],
 };
 
@@ -53,11 +53,14 @@ export function startNextCycle(pkg, options = {}) {
     }
   }
   if (groups.money) next.money = Math.min(MAX_MONEY, next.money);
-  // くじの無料券は枚数（昔のパッケージのくじごとの形も、どのくじにも使える枚数に直す・GCH25）
-  next.kujiFree = freeTicketCount(next.kujiFree);
+  // くじ券は0〜上限の枚数（GCH25）。昔のパッケージはくじ券を持たず、無料券をくじごとの枚数（kujiFree）で持つので、
+  // 持ち物を持ち越す時だけ1枚500円分のくじ券に直して足す
+  const tickets = Number.isInteger(next.kujiTickets) && next.kujiTickets > 0 ? next.kujiTickets : 0;
+  const legacy = groups.items && Object.hasOwn(pkg, "kujiFree") ? legacyFreeTickets(pkg.kujiFree) : 0;
+  next.kujiTickets = Math.min(KUJI_TICKET_MAX, tickets + legacy);
   // flags はパッケージ側で carry 判定済みなので、グループ選択によらず適用する。
   if (Object.hasOwn(pkg, "flags")) next.flags = structuredClone(pkg.flags);
-  // KJ05: くじ限定の台と第5章の限定台くじの箱は、どう作ったパッケージから始めても持ち越さない（くじ券は newState の0のまま）。
+  // KJ05: くじ限定の台と第5章の限定台くじの箱は、どう作ったパッケージから始めても持ち越さない。
   if (Array.isArray(next.owned)) next.owned = next.owned.filter((id) => !KUJI_ONLY_EQUIPMENT.includes(id));
   if (next.kuji && typeof next.kuji === "object") for (const grade of KUJI_LIMITED_GRADES) delete next.kuji[grade];
 
