@@ -3,7 +3,7 @@ import "./tournament_standings.mjs";
 import { judgeSpendPlan } from "../js/chapters/tournament-ballot.js";
 import assert from "node:assert/strict";
 import { newState } from "../js/core/state.js";
-import { CONTESTANTS, JUDGES, SPEND, tournamentProgress, resources, startAttempt,
+import { CONTESTANTS, JUDGES, SPEND, judgesFor, tournamentProgress, resources, startAttempt,
   beginStep, finishStep, recoverStep, buildTastingPlan, tastingEffect,
   castVotes, standings, recordResult, CH3_PRIZE, TOURNAMENT_RULES_VERSION,
   LEGACY_RIVAL_QUALITY, V2_RIVAL_QUALITY, RIVAL_QUALITY } from "../js/chapters/ch3-tournament-state.js";
@@ -19,9 +19,21 @@ const makeState = () => {
   return value;
 };
 const craft = { careHistory: [], total: 0 };
+function legacyRules(p, version) {
+  if (version === undefined) delete p.rulesVersion;
+  else p.rulesVersion = version;
+  delete p.votes.uezono;
+  p.tastingPlan = buildTastingPlan(p.tastingSeed, judgesFor(p));
+  if (version !== 3) {
+    delete p.personalBallots;
+    delete p.comparisonBallot;
+    delete p.rivalForm;
+  }
+  return p;
+}
 
 assert.deepEqual(CONTESTANTS, ["hajime", "ayatori", "steve", "volk"]);
-assert.deepEqual(JUDGES, ["emil", "dr_charcoal", "sensu"]);
+assert.deepEqual(JUDGES, ["emil", "dr_charcoal", "sensu", "uezono"]);
 assert.equal(SPEND.reduce((sum, value) => sum + value, 0), 10);
 const value = makeState(), before = copy(value);
 assert.equal(tournamentProgress(value).stage, "entry");
@@ -60,17 +72,15 @@ assert(plans.some(plan => plan.order[0] === "ayatori"));
 assert(plans.some(plan => plan.order[0] !== "ayatori"));
 assert(plans.some(plan => plan.waterAfterSaku));
 assert(plans.some(plan => !plan.waterAfterSaku));
-const withWater = startAttempt(makeState(), craft);
-const withoutWater = startAttempt(makeState(), craft);
 // この数値の旧残り香テストは、保存互換の版1としてそのまま残す。
-withWater.rulesVersion = 1; withoutWater.rulesVersion = 1;
-delete withWater.personalBallots; delete withoutWater.personalBallots;
+const withWater = legacyRules(startAttempt(makeState(), craft), 1);
+const withoutWater = legacyRules(startAttempt(makeState(), craft), 1);
 withWater.tastingPlan[1].dr_charcoal = { ...direct, waterAfterSaku: true };
 withoutWater.tastingPlan[1].dr_charcoal = direct;
 castVotes(withWater, 0, 83);
 castVotes(withoutWater, 0, 83);
 assert.deepEqual(withWater.votes, withoutWater.votes, "The pre-service poll cannot taste Ayatori's aroma");
-assert(JUDGES.every(judge => withWater.lastVotes[judge].tactic === null));
+assert(judgesFor(withWater).every(judge => withWater.lastVotes[judge].tactic === null));
 castVotes(withWater, 1, 83);
 castVotes(withoutWater, 1, 83);
 assert.equal(withWater.votes.dr_charcoal.hajime, 0);
@@ -96,7 +106,7 @@ for (const [round, quality] of [95, 40, 97, 95].entries()) {
 }
 for (const judge of JUDGES) assert.equal(CONTESTANTS.reduce((sum, id) => sum + p.votes[judge][id], 0), 10);
 assert(standings(p).every(row => row.points >= 1));
-assert.equal(standings(p).reduce((sum, row) => sum + row.points, 0), 34);
+assert.equal(standings(p).reduce((sum, row) => sum + row.points, 0), 44);
 assert.deepEqual(standings(p).map(row => [row.id, row.rank]),
   standings({ ...p, baseVotes: undefined }).map(row => [row.id, row.rank]));
 
@@ -149,34 +159,75 @@ for (const [quality, expectedWin] of [[98, true], [25, false]]) {
 }
 assert.throws(() => tournamentProgress({ chapter: 2, flags: {} }), /第3章/);
 
-// 新しい挑戦は最新の版（版3・#3916 WIN11）。旧保存の残り票と確定済みの結果は再評価しない。
-assert.equal(TOURNAMENT_RULES_VERSION, 3);
+// 版4は4人審査。旧保存の残り票と確定済みの結果は再評価しない。
+assert.equal(TOURNAMENT_RULES_VERSION, 4);
 assert.deepEqual(LEGACY_RIVAL_QUALITY, { ayatori: 82, steve: 80, volk: 84 });
 assert.deepEqual(V2_RIVAL_QUALITY, { ayatori: 86, steve: 85, volk: 88 });
 assert.deepEqual(RIVAL_QUALITY, { ayatori: 84.5, steve: 83.5, volk: 86.5 });
 {
   const fresh = makeState(); fresh.weatherSeed = 0; // 通常の調子で各版の基準値を照合。
   const current = startAttempt(fresh, craft);
-  assert.equal(current.rulesVersion, 3);
+  assert.equal(current.rulesVersion, 4);
   castVotes(current, 0, 84);
   assert.equal(current.quality.volk, 86.5);
   // 版2で始めた試合（2026-11-20以前の途中保存）は、版2の値のまま最後まで進む。
-  const v2State = makeState(), v2 = startAttempt(v2State, craft);
-  v2.rulesVersion = 2;
+  const v2State = makeState();
+  legacyRules(startAttempt(v2State, craft), 2);
   const v2Loaded = copy(v2State), v2Progress = tournamentProgress(v2Loaded);
   castVotes(v2Progress, 0, 84);
   assert.equal(v2Progress.quality.volk, 88);
-  const old = makeState(), legacy = startAttempt(old, craft);
-  delete legacy.rulesVersion; // rulesVersion が無い実保存は版1。
+  const old = makeState(), legacy = legacyRules(startAttempt(old, craft), undefined);
   castVotes(legacy, 0, 84);
   const committed = copy(legacy.votes);
   const loaded = copy(old), resumed = tournamentProgress(loaded);
   castVotes(resumed, 1, 84);
   assert.equal(resumed.quality.volk, 84);
-  for (const judge of JUDGES) for (const id of CONTESTANTS) assert(resumed.votes[judge][id] >= committed[judge][id]);
+  for (const judge of judgesFor(resumed)) for (const id of CONTESTANTS) assert(resumed.votes[judge][id] >= committed[judge][id]);
   assert.equal(startAttempt(loaded, craft).rulesVersion, undefined, "Continuing a running legacy craft keeps its rule set");
   resumed.stage = "defeat";
-  assert.equal(startAttempt(loaded, craft).rulesVersion, 3, "Only a new attempt opts into the new rules");
+  assert.equal(startAttempt(loaded, craft).rulesVersion, 4, "Only a new attempt opts into the new rules");
+}
+{
+  const old = makeState(), v3 = legacyRules(startAttempt(old, craft), 3);
+  const current = startAttempt(makeState(), craft);
+  for (const p of [v3, current]) {
+    p.rivalForm = { ayatori: 8, steve: 0, volk: -8 };
+    castVotes(p, 0, 85);
+  }
+  const reloaded = copy(old), resumed = tournamentProgress(reloaded);
+  for (const [index, quality] of [86, 83, 98].entries()) {
+    castVotes(resumed, index + 1, quality);
+    castVotes(current, index + 1, quality);
+  }
+  assert.deepEqual(Object.keys(resumed.votes), ["emil", "dr_charcoal", "sensu"]);
+  for (const judge of judgesFor(resumed)) {
+    assert.deepEqual(current.votes[judge], resumed.votes[judge]);
+    assert.deepEqual(current.roundVotes.map(row => row[judge]), resumed.roundVotes.map(row => row[judge]));
+  }
+  assert.equal(resumed.quality.ayatori, 86.5, "Version 3 keeps the saved rival form");
+  resumed.step = 11;
+  resumed.craft.careHistory = [{ score: 83 }, { score: 98 }];
+  const result = recordResult(reloaded, 98);
+  assert.equal(result.rulesVersion, 3);
+  assert.equal(result.rows.reduce((sum, row) => sum + row.points, 0), 34);
+  assert.deepEqual(recordResult(copy(reloaded), 0), result);
+}
+{
+  const voteWithAroma = servedAroma => {
+    const value = makeState(); value.weatherSeed = 0;
+    const p = startAttempt(value, { ...craft, tournamentStory: { servedAroma } });
+    p.tastingPlan[1].uezono.waterAfterSaku = true;
+    castVotes(p, 0, 85);
+    castVotes(p, 1, 85);
+    return p.roundVotes;
+  };
+  const strong = voteWithAroma(100), faint = voteWithAroma(60);
+  assert.deepEqual(strong[0], faint[0], "Prepared leaf aroma does not affect votes before service");
+  assert.equal(strong[1].uezono.first, "hajime");
+  assert.notEqual(faint[1].uezono.first, "hajime");
+  for (const judge of JUDGES.filter(id => id !== "uezono")) {
+    assert.deepEqual(strong[1][judge], faint[1][judge]);
+  }
 }
 {
   const cases = [NaN, Infinity, -Infinity, -1, 101, "90", null];
@@ -185,7 +236,7 @@ assert.deepEqual(RIVAL_QUALITY, { ayatori: 84.5, steve: 83.5, volk: 86.5 });
     assert.throws(() => castVotes(bad, 0, invalid), /工程成績/);
     assert.deepEqual(bad, before, "Invalid performance cannot commit any votes");
   }
-  for (const invalid of [null, 0, 4, "2", NaN]) {
+  for (const invalid of [null, 0, 5, "2", NaN]) {
     const v = makeState(), bad = startAttempt(v, craft);
     bad.rulesVersion = invalid;
     assert.throws(() => tournamentProgress(v), /採点規則/);
@@ -199,10 +250,10 @@ assert.deepEqual(RIVAL_QUALITY, { ayatori: 84.5, steve: 83.5, volk: 86.5 });
   assert.throws(() => recordResult(v, Infinity), /総合成績/);
   assert.deepEqual(v, before, "Invalid final score cannot pay a prize or record a result");
   const result = recordResult(v, 98);
-  assert.equal(result.rulesVersion, 3);
+  assert.equal(result.rulesVersion, 4);
   assert.equal(recordResult(v, 1), result, "A saved winning result is not recomputed");
 }
-console.log("PASS: chapter3 four-person 3x10 voting, conditional citrus, save rollback, retry and honest ranking");
+console.log("PASS: chapter3 four-person 4x10 voting, conditional citrus, save rollback, retry and honest ranking");
 
 // #2031: 賞金の共通化は、章別の結果確定・支払済みフラグ・丸めと上限を変えない。新規支払いは実加算額も記録する。
 // 旧支払ブロックを同じ章モジュールへ戻し、公開recordResultの返却値・例外・全stateを比較する。

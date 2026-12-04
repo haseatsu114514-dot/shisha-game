@@ -232,8 +232,9 @@ await suite("ch3-full-flow", async check => {
     assert.equal(result.rank, 1, "A Chapter 2 level character should be able to win with a well-made craft");
     assert.equal(result.win, true);
     assert.equal(state.flags._ch3_tournament_won, undefined, "Win cannot be committed before the result scene");
+    assert.deepEqual(Object.keys(result.votes), ["emil", "dr_charcoal", "sensu", "uezono"]);
     assert.deepEqual(Object.values(result.votes).map(row => Object.values(row).reduce((sum, points) => sum + points, 0)),
-      [10, 10, 10], "Each judge must spend exactly ten points");
+      [10, 10, 10, 10], "Each judge must spend exactly ten points");
     await page.locator(t("continue")).click();
     await page.locator(t("complete")).waitFor();
     state = await get(page);

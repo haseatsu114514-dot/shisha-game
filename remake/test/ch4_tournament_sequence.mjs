@@ -43,7 +43,12 @@ async function run({ failure = null, abandon = false, invalidate = false, resume
     },
     startChapterFourCraft: (value, cs) => {
       const p = match.startChapterFourCraft(value, cs);
-      if (rulesVersion !== undefined) { p.rulesVersion = rulesVersion; delete p.personalBallots; }
+      if (rulesVersion !== undefined) {
+        p.rulesVersion = rulesVersion;
+        p.votes = Object.fromEntries(match.chapterFourJudges(p).map(judge => [judge, p.votes[judge]]));
+        delete p.craft.audienceIds;
+        delete p.personalBallots;
+      }
       return p;
     },
     newSession: initial,
@@ -200,8 +205,7 @@ assert.equal(resumed.value.flags._ch4.match.voted, 4);
   assert(at(t, "standings:2") < story(t, "interlude1") && story(t, "interlude1") < at(t, "ch4_craft_advice_9"));
   assert(at(t, "ch4_craft_advice_9") < at(t, "ch4_customer_1"));
   assert(at(t, "standings:3") < story(t, "interlude2") && story(t, "interlude2") < at(t, "ch4_customer_2"));
-  // 提供後の掛け合いには実際の順位を渡す。版4（#3916 WIN12・相手の曲線−2.5）では炭/調整96の一台は提供後も先頭のまま
-  // （なるに並ばれるのは92の一台。下の「なるを強くする」の検査で固定する）。
+  // 提供後の掛け合いには実際の順位を渡す。炭・調整96の一台は提供後も先頭のまま。
   assert(t.includes("story:interlude1:1"));
   assert.deepEqual(success.value.flags._ch4.match.craft.tournamentStory.seen, ["prestart", "opening", "packed", "waiting", "interlude_pull", "serve", "interlude1", "interlude2", "preresult"]);
   // 保存から再開しても、読んだ掛け合いは繰り返さない。提供で失敗した一台に調整前の掛け合いは出ない。
@@ -242,8 +246,8 @@ assert.equal(resumed.value.flags._ch4.match.voted, 4);
   const average = await run({ quality: 89, rulesVersion: 1 });
   const legacyStrong = await run({ rulesVersion: 1 });
   const currentStrong = await run({ quality: 100 });
-  // 比較票を使う試合では、93の一台が調整後になるに先行され、最後の票で逆転する。
-  const currentContested = await run({ quality: 93.25 });
+  // 審査員4人の試合でも、なるの中盤のリードから最後の票で逆転する一台がある。
+  const currentContested = await run({ quality: 93.125 });
   assert.equal(currentContested.result.win, true);
   assert(legacyStrong.trace.includes("story:interlude1:1"), "Legacy strong crafts keep the original story context");
   assert.equal(currentStrong.result.win, true);

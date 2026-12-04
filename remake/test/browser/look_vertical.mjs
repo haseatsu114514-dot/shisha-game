@@ -278,6 +278,9 @@ await suite("look_vertical", async (check) => {
     const ballot = page.locator("dialog.judge-ballot[open]");
     assert.equal(await ballot.getAttribute("data-judge"), "uezono");
     await ballot.locator(".ballot-comment:visible").waitFor();
+    const comment = await ballot.locator(".ballot-comment p").innerText();
+    assert.match(comment, /課題の葉が67％、残りは清涼系/);
+    assert.doesNotMatch(comment, /レモン|ミント/);
     const cells = ballot.locator(".ballot-paper li:visible");
     const readScores = () => cells.evaluateAll(items => Object.fromEntries(items.map(item =>
       [item.dataset.contestant, Number(item.querySelector("strong b").textContent)])));
