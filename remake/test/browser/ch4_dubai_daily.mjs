@@ -8,7 +8,7 @@
 // 街の手触り（2026-11-02 オーナー「2以外は採用」）: 昼の屋外は暑さで体力を多めに使い、カフェ・専門店は夜がにぎわう（夜の一行・
 // 初めての夜は短い場面）。スークの後は屋台で軽く買える（体力が少し戻る）。値段には約何ディルハムかを添える。
 import assert from "node:assert/strict";
-import { baseURL, suite } from "./support.mjs";
+import { baseURL, openVerticalMapList, pickMapPin, suite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
@@ -284,8 +284,7 @@ await suite("ch4-dubai-daily", async check => {
     await dubaiMap(page, { day: 54, slot: 0 });
     await arm(page);
     const visit = async id => {
-      await page.locator(dt("vt-chip-list")).tap();
-      await page.locator(dt(`vt-row-${id}`)).tap();
+      await pickMapPin(page, id);
       await page.locator(dt("vt-a")).tap();
     };
     const festa = page.locator(dt("pin-ch4_dubai_festa"));
@@ -294,8 +293,7 @@ await suite("ch4-dubai-daily", async check => {
     assert.match(await festa.getAttribute("aria-label"), /今夜の予定.*今日が期限/);
     assert.equal(await page.locator(dt("pin-ch4_dubai_souq")).getAttribute("data-objective"), "DAY 8まで");
     // 「用事」の札は地図の再編（#4729）で無くなった。期限は一覧の並び・行・名前の札で届く。
-    await page.locator(dt("vt-chip-list")).tap();
-    await page.locator(dt("vt-row-ch4_dubai_festa")).tap();
+    await pickMapPin(page, "ch4_dubai_festa");
     assert.match(await page.locator(dt("vt-map-name")).innerText(), /FESTA.*今日が期限/s);
     assert.equal(await cafe.locator(".evt-badge.story").innerText(), "!");
     await page.evaluate(() => {
@@ -336,8 +334,7 @@ await suite("ch4-dubai-daily", async check => {
     await page.locator(dt("vt-title-continue")).tap();
     await dubaiMap(page, { day: 54, slot: 0 });
     await arm(page);
-    const list = page.locator(dt("vt-chip-list"));
-    await list.tap();
+    await openVerticalMapList(page); // 一覧は十字キーの下で開く（「一覧」の札はセーブに替えた・#4716）
     const rows = page.locator(".vt-rows .vt-row");
     assert.deepEqual(await rows.evaluateAll(items => items.slice(0, 2).map(row => row.dataset.test)),
       ["vt-row-ch4_dubai_festa", "vt-row-ch4_dubai_souq"]);

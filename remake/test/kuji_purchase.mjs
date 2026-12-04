@@ -13,7 +13,7 @@ const strip = source => source
   .replace(/^import .*;\s*$/gm, "")
   .replace(/^export\s*\{[^}]*\};\s*$/gm, "")
   .replace(/^export /gm, "");
-const [kuji, core, util, stats, data, travelBudget, galleryProgress, kujiTickets, equipment, kujiReveal, flavorMastery, growthStarter, legacyCastSave, chapterSave, mintoCheki, motionFrame, rules] = await Promise.all([
+const [kuji, core, util, stats, data, travelBudget, galleryProgress, kujiTickets, equipment, kujiReveal, flavorMastery, growthStarter, legacyCastSave, chapterSave, mintoCheki, motionFrame, rules, coalStock] = await Promise.all([
   read("../js/daily/kuji.js"), read("../js/core/state.js"), read("../js/core/util.js"),
   read("../js/core/stats.js"), read("../../data/kuji.json"), read("../js/core/travel-budget.js"),
   read("../js/core/gallery-progress.js"), read("../js/daily/kuji-tickets.js"), read("../../data/equipment.json"),
@@ -24,15 +24,20 @@ const [kuji, core, util, stats, data, travelBudget, galleryProgress, kujiTickets
   read("../js/core/minto-cheki-data.js"), // gallery-progress.js がチェキの絵の一覧（ALL_MINTO_CHEKIS）を読む（PFC14 から）
   read("../js/core/motion-frame.js"), // kuji-reveal.js が縦の舞台かを見る（VPO17。この検査は横の #modal のまま）
   read("../js/core/rules.js"), // くじ券の決まり（GCH25: どのくじにも1枚500円分・上限）は本物を使う
+  read("../js/core/coal-stock.js"), // 炭の在庫（COAL01）: くじの炭の箱は在庫に加わる。始めの在庫は state.js が作る
 ]);
 // くじ限定の台（KJ05）だけ実データを渡す（重複でくじ券に替わるかの判定に使う）
 const kujiOnly = Object.fromEntries(JSON.parse(equipment).equipment.filter(e => e.kuji_only).map(e => [e.id, e]));
+// 本番の save（引数は版で変わる。#4716 で force が増えた）を persistState に改名し、回数を数える save で包む。頭が見つからなければ止める
+const SAVE_HEAD = /function save\((\{[^)]*\} = \{\})\)/;
+assert.match(strip(core), SAVE_HEAD, "state.js の save の頭が見つからない");
+const coreWithPersist = strip(core).replace(SAVE_HEAD, "function persistState($1)");
 const html = `<!doctype html><meta charset="utf-8"><div id="screen"></div><div id="modal"></div><script>
 ${strip(util)}
 ${strip(travelBudget)}
 let moneyEvents = 0, saves = 0, flavorGrants = 0, renders = 0, reentry = null, settlements = 0, notices = [];
 const MAX_MONEY = 999999999, TOURNAMENT_DAY = 14;
-${strip(rules.match(/export const KUJI_TICKET_YEN[\s\S]*?\nexport const kujiTicketsPerDraw[^\n]*\n/)[0])}
+${strip(rules.match(/export const COAL_BOX_PIECES[\s\S]*?\nexport const kujiTicketsPerDraw[^\n]*\n/)[0])}
 const emit = event => {
   if (event === 'money') { moneyEvents++; const callback=reentry; reentry=null; callback?.(); }
 };
@@ -43,8 +48,8 @@ ${strip(flavorMastery)}
 ${strip(growthStarter)}
 ${strip(legacyCastSave)}
 ${strip(chapterSave)}
-${strip(core).replace('function save({ quiet = false } = {})', 'function persistState({ quiet = false } = {})')}
-function save() { saves++; persistState(); }
+${coreWithPersist}
+function save(options) { saves++; return persistState(options); }
 ${strip(stats.match(/export function addMoney\(n\) \{[\s\S]*?\n\}/)[0])}
 const DB = {kuji:${data}, equipById:${JSON.stringify(kujiOnly)}}, displayName = () => 'リン';
 const layers = {screen:document.querySelector('#screen'), modal:document.querySelector('#modal')};
@@ -65,6 +70,7 @@ function addFlavorStock(id, grams) {
   state.flavorStock[id] = (state.flavorStock[id] || 0) + grams;
   if (!state.flavors.includes(id)) state.flavors.push(id);
 }
+${strip(coalStock)}
 ${strip(kujiTickets)}
 ${strip(motionFrame)}
 ${strip(kujiReveal)}
@@ -318,8 +324,10 @@ try {
   {
     await run("K.prepare({grade:'g3000'})");
     const fresh = await run("K.olderContents('g3000', 0)");
-    assert.equal(fresh.version, 4, "未開封の前の版の箱は今の中身に入れ替わる");
-    assert.deepEqual(fresh.prizes.filter(p => p.rank === 'C').map(p => p.grams), [25, 25, 25], "ハズレは25g");
+    // meta.version 5（COAL06・KJC01・KJC02）: 柚ヶ谷のハズレは1回1,000円の7割までの20g、A賞に炭の箱
+    assert.equal(fresh.version, 5, "未開封の前の版の箱は今の中身に入れ替わる");
+    assert.deepEqual(fresh.prizes.filter(p => p.rank === 'C').map(p => p.grams), [20, 20, 20], "ハズレは20g");
+    assert(fresh.prizes.some(p => p.equipId === 'cube_charcoal' && p.boxes === 2), "炭の箱が入る");
     assert.equal(fresh.price, 1000); assert.equal(fresh.drawn, 0); assert.equal(fresh.order.length, 40);
     const kept = await run("K.olderContents('g3000', 2)");
     assert.equal(kept.version, 3, "引き途中の箱はそのまま");

@@ -9,7 +9,7 @@
 // 第2〜5章の日常（朝の小窓・地図・駅から隣町・場面カード・東京の地図の小窓・第5章の地図）も縦の外枠のまま。
 // 自動操作のブラウザの既定は旧版なので ?look=vertical を付けて選ぶ。
 import assert from "node:assert/strict";
-import { suite, baseURL } from "./support.mjs";
+import { suite, baseURL, openVerticalMapList } from "./support.mjs";
 import { arm, seedChapterTwoDaily, seedChapterThree, seedChapterFive } from "./look_chapter_seeds.mjs";
 
 const t = (id) => `[data-test="${id}"]`;
@@ -28,9 +28,7 @@ async function pad(page, dir) {
 }
 const pressA = (page) => page.locator(t("vt-a")).tap();
 
-async function openMapList(page) {
-  await page.locator(t("vt-chip-list")).tap();
-}
+const openMapList = openVerticalMapList;
 
 /**
  * 作る場面のスミさんの説明のスポットライト（VPN32）の段: 画面全体を暗い幕で覆い、抜いた所が指す要素（target のセレクタに合う全部）を囲み、
@@ -882,11 +880,10 @@ await suite("look_vertical", async (check) => {
     })).sort((a, b) => b.y - a.y));
     const selectRow = async id => {
       await openMapList(page);
-      assert.equal(await page.locator(t("vt-chip-list")).getAttribute("aria-pressed"), "true");
       await page.locator(t("vt-row-" + id)).tap();
-      assert.equal(await page.locator(t("vt-chip-list")).getAttribute("aria-pressed"), "false");
+      assert.equal(await page.locator(t("vt-map-list")).isVisible(), false, "choosing a row closes the list");
     };
-    // 斜め向かいの店より、Dr.fookah の下に並ぶ観音堂を優先する。
+    // 斜め下の PEPPERMINT より、Dr.fookah の下に並ぶ観音堂を優先する。
     await selectRow("shop");
     await pad(page, "down");
     assert.deepEqual(await selected(), { mine: "kannon", live: "kannon" });
@@ -897,7 +894,8 @@ await suite("look_vertical", async (check) => {
     assert.equal(await disabled.textContent(), "行けない");
     assert(await disabled.isDisabled());
 
-    // 家の真上に近い tonari を優先し、同じ経路で家へ戻る。
+    // 家（右のマンション）から上は、遠くの KEMURIYA より左上の tonari を選ぶ。
+    // tonari から下は、斜め下の家より真下の EDEN を優先し、同じ経路で tonari へ戻る。
     await selectRow("rest");
     assert.equal(await page.locator(t("vt-a")).textContent(), "休む");
     const samePin = await page.locator(t("vt-pin-tonari")).elementHandle();
@@ -905,7 +903,9 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual(await selected(), { mine: "tonari", live: "tonari" });
     assert.equal(await page.locator(t("vt-dp-down")).getAttribute("aria-label"), "下");
     await pad(page, "down");
-    assert.deepEqual(await selected(), { mine: "rest", live: "rest" });
+    assert.deepEqual(await selected(), { mine: "adam", live: "adam" });
+    await pad(page, "up");
+    assert.deepEqual(await selected(), { mine: "tonari", live: "tonari" });
     assert.equal(await page.locator(t("vt-map-list")).isVisible(), false);
     assert(await samePin.evaluate(node => node.isConnected), "moving the camera keeps the signs mounted");
     const top = byY.at(-1).id;
@@ -1098,7 +1098,7 @@ await suite("look_vertical", async (check) => {
     const pinCount = pin.locator(".vt-guest-count");
     assert.equal(expected.length, 2);
     await waitScene(page, "map");
-    await page.locator(t("vt-chip-list")).click();
+    await openMapList(page);
     await page.locator(t("vt-row-tonari")).click();
     assert.equal(await name.textContent(), expected[0]);
     assert.equal(await category.textContent(), "シーシャ屋");
@@ -1122,7 +1122,7 @@ await suite("look_vertical", async (check) => {
     const more = await page.evaluate(() => window.openGuestMap(true));
     assert.equal(more.length, 3);
     await page.waitForFunction(() => document.querySelector('[data-test="pin-tonari"] .pin-people')?.children.length === 3);
-    await page.locator(t("vt-chip-list")).click();
+    await openMapList(page);
     await page.locator(t("vt-row-tonari")).click();
     assert.equal(await name.textContent(), more[0]);
     assert.equal(await count.textContent(), "+2");
@@ -1144,7 +1144,7 @@ await suite("look_vertical", async (check) => {
     await assertSignLayout();
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-sign-overview.png` });
     for (const [id, label] of [["shop", "ショップ"], ["kannon", "心得の盤"], ["axe_bar", "ミニゲーム"], ["rest", "自宅"]]) {
-      await page.locator(t("vt-chip-list")).click();
+      await openMapList(page);
       await page.locator(t(`vt-row-${id}`)).click();
       assert.equal(await category.textContent(), label);
       assert.equal(await category.locator("svg").count(), 1);
@@ -1152,6 +1152,68 @@ await suite("look_vertical", async (check) => {
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-type-${id}.png` });
     }
   }, { ...SHORT, hasTouch: false, isMobile: false, pageEntry: entry });
+
+  // 地図の「一覧」の札はセーブに替えた（#4716 OPF01・2026-12-04 オーナー「一覧はボツにしていいのでその代わりに」）。
+  // オートセーブは寝て日付が変わる時だけ。同じ日の途中は書かず、地図のセーブで今を残し、ロードで前のセーブへ戻る。
+  await check("map-save-button-and-bedtime-autosave", async page => {
+    await setupDaily(page);
+    const chips = await page.locator(".vt-chips .vt-chip").evaluateAll(nodes => nodes.map(node => node.dataset.id));
+    assert(chips.includes("save") && !chips.includes("list"), `map chips: ${chips.join(",")}`);
+    assert.equal((await page.locator(t("vt-chip-save")).innerText()).trim(), "セーブ");
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-save-chip.png` });
+    const saved = () => page.evaluate(async () => (await import("./js/core/state.js")).peekSave()?.money);
+    const setMoney = money => page.evaluate(async money => {
+      const core = await import("./js/core/state.js");
+      core.useBedtimeSaves(true);
+      core.state.money = money;
+      return core.save();
+    }, money);
+    assert.equal(await setMoney(51234), true, "a mid-day save is not a failure");
+    assert.equal(await saved(), 42000, "a mid-day save waits for bedtime");
+
+    await page.locator(t("vt-chip-save")).tap();
+    await waitScene(page, "menu");
+    const lead = page.locator(".vt-shell .vt-glass.ask");
+    assert.equal((await lead.innerText()).replaceAll("\u2060", ""), "寝ると自動でセーブします。前のセーブ：第1章 DAY 5・昼");
+    // 「DAY 5」「前のセーブ：」の途中では折らない（2行で、2行目は「前のセーブ：」から）
+    const leadLines = await lead.locator(".vt-text").evaluate(node => {
+      const range = document.createRange(), rows = new Map();
+      const text = node.firstChild;
+      for (let i = 0; i < text.length; i++) {
+        range.setStart(text, i); range.setEnd(text, i + 1);
+        const rect = range.getClientRects()[0];
+        if (!rect) continue;
+        const top = Math.round(rect.top);
+        rows.set(top, (rows.get(top) || "") + text.data[i]);
+      }
+      return [...rows.values()].map(row => row.replaceAll("\u2060", ""));
+    });
+    assert.deepEqual(leadLines, ["寝ると自動でセーブします。", "前のセーブ：第1章 DAY 5・昼"]);
+    assert.deepEqual(await page.locator(`${t("vt-menu-choices")} .vt-choice b`).allInnerTexts(), ["セーブする", "ロードする", "閉じる"]);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-save-sheet.png` });
+    await page.locator(t("vt-map-save-now")).tap();
+    await waitScene(page, "map");
+    assert.equal(await saved(), 51234, "the map save writes the current progress");
+    await page.locator(`${t("autosave-notice")}:text("セーブしました")`).waitFor();
+
+    assert.equal(await setMoney(99999), true);
+    assert.equal(await saved(), 51234);
+    await page.locator(t("vt-chip-save")).tap();
+    await waitScene(page, "menu");
+    await page.locator(t("vt-map-save-load")).tap();
+    await page.locator(t("vt-map-load-confirm")).waitFor();
+    assert.match((await page.locator(".vt-shell .vt-glass.ask").innerText()).replaceAll("\u2060", ""), /^前のセーブ（第1章 DAY 5・昼）から再開します。/);
+    await page.locator(t("vt-map-load-confirm")).tap();
+    // 読み直してタイトルを飛ばし、前のセーブの日から再開する（その日の流れは本編のまま）
+    await page.waitForEvent("load");
+    await page.locator("#boot").waitFor({ state: "detached", timeout: 30000 });
+    await page.locator('.vt-shell[data-scene="vn"], #screen .map').first().waitFor({ state: "attached", timeout: 30000 });
+    assert.equal(await page.locator('[data-test="title-new"]').count(), 0, "loading skips the title");
+    assert.deepEqual(await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      return [state.money, state.day];
+    }), [51234, 5], "loading resumes the last save");
+  }, { ...TALL, pageEntry: entry });
 
   await check("map-chapter-planner", async page => {
     await page.evaluate(async () => {

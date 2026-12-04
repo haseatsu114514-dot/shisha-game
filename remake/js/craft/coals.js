@@ -14,11 +14,14 @@ export function applyCoalTraining(cs, flags = {}) {
 }
 export const coalCount = (cs) => cs.place === "four" ? 4 : 3;
 // 炭1個あたりの性能。gentle はフラット系（序盤の穏やかな3個置きの対象）。表に無いIDはフラット扱い。
+// steam は蒸らしの温まりやすさ（PRO は短い蒸らしでも温度が上がりやすい・COAL02）。
 const COAL_SPECS = {
-  flat_charcoal: { gentle: true, power: 1, response: 1.00, width: 1.04, burnRisk: 0, smoke: 0, cool: 1.00 },
-  cube_charcoal: { gentle: false, power: 1.13, response: 1.12, width: 0.94, burnRisk: 2.5, smoke: 2, cool: 0.92 },
-  // 火力は普通のフラットと同じ。提供後の温度低下が遅い。
-  dense_flat_charcoal: { gentle: true, power: 1, response: 1.00, width: 1.06, burnRisk: 0, smoke: 0, cool: .80 },
+  flat_charcoal: { gentle: true, power: 1, response: 1.00, width: 1.04, burnRisk: 0, smoke: 0, cool: 1.00, steam: 1 },
+  cube_charcoal: { gentle: false, power: 1.13, response: 1.12, width: 0.94, burnRisk: 2.5, smoke: 2, cool: 0.92, steam: 1 },
+  // PRO（2026-12-04 オーナー「炭もランクいいの使うと持ちがよかったり、蒸らしの時間短くても温度あがりやすかったり」）。
+  // 火力・反応・焦げは元の炭と同じ。提供後の温度低下が遅く（cool）、蒸らしで温まりやすい（steam）。適温帯も少し広い
+  dense_flat_charcoal: { gentle: true, power: 1, response: 1.00, width: 1.06, burnRisk: 0, smoke: 0, cool: .80, steam: 1.08 },
+  dense_cube_charcoal: { gentle: false, power: 1.13, response: 1.12, width: 0.96, burnRisk: 2.5, smoke: 2, cool: .74, steam: 1.08 },
 };
 const coalSpec = (type) => COAL_SPECS[type] || COAL_SPECS.flat_charcoal;
 export function coalTypes(cs, count = coalCount(cs)) {
@@ -39,5 +42,6 @@ export function coalWarmth(cs) {
   const burnRisk = specs.reduce((sum, spec) => sum + spec.burnRisk, 0);
   const smokeBonus = specs.reduce((sum, spec) => sum + spec.smoke, 0);
   const coolFactor = specs.reduce((sum, spec) => sum + spec.cool, 0) / n;
-  return { power, count: n, response, pullResponse: flatThree ? .94 : 1, widthFactor, burnRisk, smokeBonus, coolFactor };
+  const steamFactor = specs.reduce((sum, spec) => sum + spec.steam, 0) / n;
+  return { power, count: n, response, pullResponse: flatThree ? .94 : 1, widthFactor, burnRisk, smokeBonus, coolFactor, steamFactor };
 }

@@ -869,28 +869,28 @@
    "time": "day",
    "weather": "",
    "size": [
-    1671,
-    941
+    2560,
+    1440
    ],
-   "luma": 145,
-   "blob": "4ef2f99561f322eb27cb32838cf6b3a3c472d1b0",
-   "accepted": "2026-12-03 市街地マップの生成原寸。拡大なし。",
-   "prompt": "tools/bg_prompts.txt の「市街地マップの描き直し（2026-12-03）」",
-   "note": "観音堂と公園の緑を残し、家のピンの位置に賃貸マンションを描いた昼版。"
+   "luma": 151,
+   "blob": "ba599f4a7fb57f6c6eb758c26c580229cdcc1ff9",
+   "accepted": "2026-12-05 #4800 オーナー決定: 縦画面の地図は寄った表示で画面幅の約2.2倍に拡大されるため 16:9・2560x1440（生成の原寸。拡大なし）",
+   "prompt": "asset_sources/map-osu-regen-4772/regen.py の day・fix・fit・blend・hires・expand・shops（記録は originals/log.jsonl）",
+   "note": "今までの手描きの画風（2026-12-05 オーナー選択）の昼版。街を0.85倍にして四方へ住宅街・公園・川と線路の続きを描き足し、下の段の店先も縦86%より上に置いた。店や施設は周りと同じ大きさ・角度の建物で、外観は内装の背景と台詞で決まっている姿（tonari は2階の角部屋と1階の階段口・黒板、Dr.fookah は2階の黒いフィルムの窓と非常階段、C.STATION は上の階のガラス張り、喫茶こはくは赤い日よけとテラス席、SHISHARK は木造2階建ての1階と屋上）。名所（線路と川・テレビ塔・楕円の広場・観音堂・十字のアーケードと招き猫・神社・右のマンション＝家）は前の地図の並びのまま。"
   },
   "bg_osu_map_night.png": {
    "place": "osu_map",
    "time": "night",
    "weather": "",
    "size": [
-    1670,
-    941
+    2560,
+    1440
    ],
-   "luma": 107,
-   "blob": "c66443a2f2660f9b96f51a0bda5654dd350d89ac",
-   "accepted": "2026-12-03 市街地マップの生成原寸。拡大なし。",
-   "prompt": "tools/bg_prompts.txt の「市街地マップの描き直し（2026-12-03）」",
-   "note": "昼版と同じ街区・建物を夜の照明にした版。"
+   "luma": 101,
+   "blob": "17d5d986778979178ffea6edd294c4d8fbc32feb",
+   "accepted": "2026-12-05 #4800 オーナー決定: 縦画面の地図は寄った表示で画面幅の約2.2倍に拡大されるため 16:9・2560x1440（生成の原寸。拡大なし）",
+   "prompt": "asset_sources/map-osu-regen-4772/regen.py の night（記録は originals/log.jsonl）",
+   "note": "昼版と同じ構図・同じ画素数で、照明だけ夜にした版（手描きの画風）。"
   },
   "bg_ramen_counter_night.png": {
    "place": "ramen_counter",

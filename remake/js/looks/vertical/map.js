@@ -15,6 +15,7 @@ import { icon, escapeHtml, textOf, shown, liveBackground, cssUrl } from "./frame
 import { readHud, menuChip } from "./hud.js";
 import { regionPinPosition, regionSpots } from "./map-places.js";
 import { drawPlanner } from "./planner.js";
+import { openMapSave } from "./map-save.js";
 import { createMapTutorial } from "./map-tutorial.js";
 import { awardTutorial } from "./award-tutorial.js";
 
@@ -518,7 +519,8 @@ export function createMapScene(frame) {
       lime ? { id: "lime", icon: "chat", label: "LIME", badge: hud?.unread || "", name: hud?.unread ? `LIME（未読${hud.unread}件）` : "LIME" } : null,
       menu ? menuChip(hud) : null,
       { id: "planner", icon: "book", label: "手帳", name: "スケジュール帳を開く" },
-      list.length ? { id: "list", icon: "list", label: "一覧", on: listOpen, name: "行き先の一覧" } : null,
+      // 「一覧」の札はやめ、その場所にセーブ（#4716 OPF01・2026-12-04 オーナー「一覧はボツにしていいのでその代わりに」）。行き先の一覧は十字キーの下で開く
+      { id: "save", icon: "save", label: "セーブ", name: "セーブ・ロード" },
       { id: "wide", icon: overview ? "near" : "wide", label: overview ? "寄る" : "全体", on: overview, name: overview ? "寄る" : "全体を見る" },
     ].filter(Boolean).map(item => ({ ...item, disabled: !!revealSpot })));
   }
@@ -739,12 +741,7 @@ export function createMapScene(frame) {
       if (revealSpot) return;
       if (id === "lime") document.querySelector("#hud .hud-lime")?.click();
       else if (id === "menu") document.querySelector("#hud .hud-menu")?.click();
-      else if (id === "list") {
-        listOpen = !listOpen;
-        renderSelection();
-        const first = sheet.querySelector(".vt-row");
-        if (listOpen && ordered.some(pin => Number.isFinite(priority(pin)))) first?.scrollIntoView({ block: "start" });
-      }
+      else if (id === "save") { listOpen = false; renderSelection(); void openMapSave(); }
       else if (id === "wide") { overview = !overview; listOpen = false; cam = null; renderSelection(); camera(true); }
       else if (id === "planner") {
         if (!planner.hidden) { closePlanner(); return; }

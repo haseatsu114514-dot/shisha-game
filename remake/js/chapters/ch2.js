@@ -5,7 +5,7 @@ import { DB, bgUrl } from "../core/data.js";
 import { el, yen } from "../core/util.js";
 import { createChapterActions } from "../core/chapter-actions.js";
 import { storeLogo } from "../core/store-logos.js";
-import { state, save, requestResumeOnBoot } from "../core/state.js";
+import { state, save, requestResumeOnBoot, flushPendingSave } from "../core/state.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { layers, showScreen, setBg, enterScene, imageReady, chapterTitle, toast, withScenePreparation, withSceneLoading } from "../core/ui.js";
 import { chapterTitleEntry } from "../core/chapter-title-art.js";
@@ -70,7 +70,8 @@ async function openChapter(advance) {
       session.controller?.abort();
     });
     window.addEventListener("pageshow", event => {
-      if (event.persisted && state?.chapter === 2) { requestResumeOnBoot(); location.reload(); }
+      // 寝る時のオートセーブで書かずにおいた、最後に保存した場面から（#4716 OPF01）
+      if (event.persisted && state?.chapter === 2) { flushPendingSave(); requestResumeOnBoot(); location.reload(); }
     });
     window.__ch2Main = { get scene() { return session?.scene; } };
   }

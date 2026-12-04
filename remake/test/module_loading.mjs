@@ -240,6 +240,8 @@ function recoveryHarness() {
   const owner = { active: true, state: {}, controller: { abort: () => events.push('abort') } };
   const context = vm.createContext({
     requestResumeOnBoot: () => events.push('resume-on-boot'),
+    // 寝る時のオートセーブ（#4716 OPF01）で書かずにおいた、最後に save() した時点だけを書く（途中の state は書かない）
+    flushPendingSave: () => events.push('flush-last-save-point'),
     location: { reload: () => events.push('reload') },
     save: () => assert.fail('Do not save partially completed state'),
     runChapterThreeAftermath: () => assert.fail('Do not retry a failed import in the same document'),
@@ -250,7 +252,7 @@ function recoveryHarness() {
   context.renderError(owner);
   assert.equal(actions.length, 1);
   await actions[0]();
-  assert.deepEqual(events, ['abort', 'resume-on-boot', 'reload']);
+  assert.deepEqual(events, ['abort', 'flush-last-save-point', 'resume-on-boot', 'reload']);
   assert.equal(owner.active, false);
   await actions[0]();
   assert.equal(events.filter(e => e === 'reload').length, 1);

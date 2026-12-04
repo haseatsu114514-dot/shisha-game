@@ -3,7 +3,7 @@ import { guardCompletionCardInput, trackCompletionTaps } from "./completion-card
 // 全国大会の勝利後。結果発表は大会ランナーが読了・保存し、ここでは再生しない。
 import { DB, bgUrl, displayName, loadConfessionDialogue } from "../core/data.js";
 import { el } from "../core/util.js";
-import { state, save, loadFromSlot, requestResumeOnBoot } from "../core/state.js";
+import { state, save, loadFromSlot, requestResumeOnBoot, flushPendingSave } from "../core/state.js";
 import { completionActions, createChapterActions } from "../core/chapter-actions.js";
 import { createChapterMenu } from "../core/chapter-menu.js";
 import { chapterDay } from "../core/chapter-clock.js";
@@ -338,6 +338,7 @@ function renderError(owner) {
       // 途中のstateは保存せず、最後に正常完了したcheckpointから新しい文書で再開する。
       owner.active = false;
       owner.controller?.abort();
+      flushPendingSave(); // 寝る時のオートセーブで書かずにおいた、最後に保存した場面（#4716 OPF01）
       requestResumeOnBoot();
       location.reload();
     }, true),

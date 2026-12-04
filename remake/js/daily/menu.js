@@ -19,6 +19,7 @@ import { BOARD_KEYS, BOARD_JA, BOARD_HEAD, BOARD_WHERE, statTotal, statCount, pe
 import { returnToTitle } from "../scenes/saves.js";
 import { isRainy } from "./weather.js";
 import { flavorStock, ownedFlavorIds } from "./shop.js";
+import { coalChipText } from "../core/coal-stock.js";
 import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from "./relationship-status.js";
 import { triedLater, comboName } from "./cafe-ideas.js";
 import { tierFx, STATUS_PEOPLE, giftNote, recipeDetails } from "./status.js";
@@ -444,6 +445,7 @@ function itemsTab(openRecipe) {
   return [
     ...tabHeading("持ち物", [
       "フレーバーは1箱50g。自宅の試作・店への持ち込み・大会の課題以外の葉で消費。大会の課題フレーバーは支給され、本番中は好きなだけ使える（在庫は減らない）。熟練度はLv.5まで。",
+      "炭は1箱（フラット54個・キューブ36個）で、残りの個数が札に出る。家シーシャで3個、大会は炭の配置と調整で使い、足りない分は大会がフラット炭を支給する。",
       "機材は紫の札が今使っているもの。点線の札は贈り物。",
       recipes.length ? "レシピ帳は名前をタップすると、材料・黄金比・発見日を確認できる。" : null,
     ], "items"),
@@ -461,7 +463,7 @@ function itemsTab(openRecipe) {
       ], "menu-flavors"),
       el("div.dm-col", [
         card("機材", [
-          el("div.dm-chips", equipment.length ? equipment.map((e) => el(`span.dm-chip${inUse.has(e.id) ? ".on" : ""}${e.gift ? ".gift" : ""}`, { text: e.name })) : [el("span.dm-empty", { text: "まだ持っていない" })]),
+          el("div.dm-chips", equipment.length ? equipment.map((e) => el(`span.dm-chip${inUse.has(e.id) ? ".on" : ""}${e.gift ? ".gift" : ""}`, { text: coalChipText(e) })) : [el("span.dm-empty", { text: "まだ持っていない" })]),
           gifts.length ? el("div.dm-gifts", gifts.map(giftNote)) : null,
         ], "menu-equipment"),
         gear.length ? card("遊びの道具", [
@@ -514,7 +516,8 @@ function systemFullscreenButton() {
 
 function systemTab(choose, saveOk, saveRule) {
   return [
-    ...tabHeading("システム", ["行動や一日の終わりに自動で保存します。", saveRule], "system"),
+    // オートセーブは寝て日付が変わる時（#4716 OPF01）。縦画面は地図の「セーブ」でも保存できる
+    ...tabHeading("システム", ["寝て一日を終えると、自動で保存します。", saveRule], "system"),
     el("div.dm-system", SYSTEM.filter((s) => !s.visible || s.visible()).map((s) => el(`button.dm-btn.dm-sys${s.primary ? ".primary" : ""}`, {
       type: "button", text: s.label, dataset: { test: `menu-${s.id}` },
       onclick: () => choose(s.id),
