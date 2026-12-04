@@ -23,11 +23,12 @@ const MAP_ASPECT = 16 / 9;
 const CROSS_AXIS_WEIGHT = 2.5;
 const DESTINATION_LABELS = {
   shisha: ["shisha", "シーシャ屋"], shop: ["shop", "ショップ"], board: ["board", "心得の盤"],
-  game: ["game", "ミニゲーム"], home: ["home", "自宅"], travel: ["train", "移動"],
-  rest: ["home", "休憩場所"], cafe: ["cup", "喫茶店"], market: ["shop", "市場"],
-  temple: ["pin", "寺院"], workshop: ["pin", "工房"], park: ["pin", "散策"],
-  gym: ["pin", "ジム"], cinema: ["pin", "映画館"], aquarium: ["pin", "水族館"], bath: ["pin", "銭湯"],
-  venue: ["pin", "大会会場"], meeting: ["chat", "待ち合わせ"],
+  game: ["game", "ミニゲーム"], dj: ["record", "DJ"], sandboard: ["sandboard", "サンドボード"],
+  home: ["home", "自宅"], travel: ["train", "移動"], flight: ["plane", "飛行機"], truck: ["truck", "配送便"],
+  rest: ["bed", "休憩場所"], cafe: ["cup", "喫茶店"], market: ["shop", "市場"],
+  temple: ["pin", "寺院"], workshop: ["pottery", "工房"], park: ["pin", "散策"], tour: ["reception", "受付"],
+  gym: ["dumbbell", "ジム"], cinema: ["film", "映画館"], aquarium: ["fish", "水族館"], bath: ["hotBath", "銭湯"],
+  venue: ["trophy", "大会会場"], meeting: ["chat", "待ち合わせ"],
   call: ["chat", "連絡"], work: ["shisha", "出張シーシャ"], locked: ["help", "未解放"], unknown: ["help", "未確認"],
   place: ["pin", "スポット"],
 };
@@ -47,14 +48,14 @@ const PIN_POSITIONS = {
   ch4_dubai_shop: [73, 55], ch5_dubai_shop: [73, 55],
   ch4_dubai_alley: [17, 83], ch5_dubai_alley: [17, 83],
   ch4_dubai_creek: [42, 86], ch5_dubai_creek: [42, 86],
-  ch4_dubai_practice: [74, 18], ch4_dubai_cafe: [90, 64],
-  ch5_dubai_sheikh: [14, 32], ch5_dubai_taiyo: [33, 37],
+  ch4_dubai_practice: [74, 18], ch4_dubai_cafe: [90, 64], ch4_dubai_dunes: [9, 74],
+  ch5_dubai_sheikh: [14, 32], ch5_dubai_taiyo: [33, 37], ch5_dubai_guest: [8, 56],
 };
 function pinPosition(pin) {
   const id = pin.dataset.spot;
   let position = PIN_POSITIONS[id];
   if (id === "ch4_dubai_camel") position = pin.dataset.destinationType === "game" ? [89, 82] : [73, 40];
-  if (id === "ch4_dubai_tour_desk" && state?.chapter === 5) position = [31, 69];
+  if (id === "ch5_dubai_noor_desk" || (id === "ch4_dubai_tour_desk" && state?.chapter === 5)) position = [31, 69];
   const [x, y] = position || [parseFloat(pin.style.left) || 0, parseFloat(pin.style.top) || 0];
   return { x, y };
 }

@@ -26,9 +26,10 @@ import { STATION_FARE, WALK_HOME_STAMINA, stationDestinations, prepareStationTri
 const DESTINATION_TYPES = {
   rest: "home", kannon: "temple", c_station: "shisha", ch2_c_station: "shisha", shishark: "shisha",
   rojiura_cinema: "cinema", ch2_aquarium: "aquarium", ch2_sento: "bath",
-  ch3_tokyo_club: "game", ch5_tokyo_club: "game", ch5_call: "call",
-  ch5_to_tokyo: "travel", ch5_to_dubai: "travel", ch5_tokyo_home: "travel", ch5_dubai_home: "travel",
+  ch3_tokyo_club: "dj", ch5_tokyo_club: "dj", ch5_call: "call",
+  ch5_to_tokyo: "truck", ch5_tokyo_home: "truck", ch5_to_dubai: "flight", ch5_dubai_home: "flight",
   ch4_dubai_naru: "meeting", ch5_dubai_sheikh: "meeting", ch5_dubai_taiyo: "meeting",
+  ch4_dubai_dunes: "sandboard", ch5_dubai_noor_desk: "tour",
   ch4_dubai_souq: "market", ch5_dubai_souq: "market",
 };
 const DESTINATION_THEMES = {
@@ -63,7 +64,6 @@ const knowsOwner = (s) => !s.charId || !!state.met[s.charId];
 const spotPortrait = (s) => (s.charId ? portraitInfo(s.charId, "normal")?.src || null : null);
 
 // 施設は大きな記号、その下に名前。顔のある店は同じ場所に店主の顔を置く。
-const POND_HALL = '<path d="M2 10 12 4l10 6M5 10v8M19 10v8M9 18v-5h6v5M2 21c2.5-1.5 4.5 1.5 7 0s4.5 1.5 7 0 4.5 1.5 6 0"/>';
 const PIN_SYMBOLS = {
   axe_bar: '<path d="m7 22 7-18M12 5l7-2 3 8-8-1M11 8l4 2"/>',
   trpg_bar: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 7h.01M17 7h.01M12 12h.01M7 17h.01M17 17h.01"/>',
@@ -73,8 +73,6 @@ const PIN_SYMBOLS = {
   choizap: '<path d="M7 12h10M3 8H1v8h2M21 8h2v8h-2"/><rect x="3" y="5" width="4" height="14" rx="1"/><rect x="17" y="5" width="4" height="14" rx="1"/>',
   c_station: '<path d="M3 20v-9c4-4 14-4 18 0v9H3ZM3 15c4-3 14-3 18 0M12 3v5M12 3h6l-2 3h-4M8 16v4M16 16v4"/>',
   rest: '<path d="m2 11 10-8 10 8M5 9v12h14V9M9 21v-7h6v7"/>',
-  // 東京の池の弁天堂（IR26。id は仮置きの神社の時のまま）: 水の上のお堂。店の印にしない
-  ch3_tokyo_shrine: POND_HALL, ch5_tokyo_shrine: POND_HALL,
 };
 function pinSymbol(s) {
   return el("span.pin-symbol", { html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PIN_SYMBOLS[s.id] || PIN_SYMBOLS.store}</svg>` });
