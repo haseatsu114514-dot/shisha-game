@@ -6,7 +6,7 @@ import test from 'node:test';
 
 const phone = await fs.readFile(new URL('../js/daily/phone.js', import.meta.url), 'utf8');
 
-test('盤なしでは従来の整数丸め・LIME倍率・端数と、会ったときだけの占い消費を実処理で保つ', async () => {
+test('盤なしでは従来の整数丸め・LIME倍率・端数を実処理で保つ', async () => {
   const storage = new Map();
   globalThis.localStorage = { getItem:k=>storage.get(k)??null, setItem:(k,v)=>storage.set(k,String(v)), removeItem:k=>storage.delete(k) };
   globalThis.document ||= { addEventListener() {} }; globalThis.window ||= {};
@@ -15,20 +15,16 @@ test('盤なしでは従来の整数丸め・LIME倍率・端数と、会った�
   const growthApi = await import('../js/core/growth.js');
   growthApi.setGrowthPreview(false);
   assert.equal(statApi.LIME_AFFINITY_SCALE,.75); assert.equal(statApi.AFFINITY_PACE,.85);
-  for (const raw of [0,10,11,50,99,100]) for (const source of ['lime','ordinary']) for (const fortune of [false,true]) {
+  for (const raw of [0,10,11,50,99,100]) for (const source of ['lime','ordinary']) {
     const s = stateApi.newGame(); s.stats.charm=raw;
-    if (fortune) s.fortune={char:'adam'};
     const tier=(Math.max(1,Math.min(10,Math.ceil(raw/10)))-1)/9;
     let expected=0;
     for (let i=0;i<24;i++) {
-      // 占いは会ったとき（LIME以外）だけ ×FORTUNE_AFFINITY_MULT。LIMEでは倍にせず消費もしない（台帳 URA07）
-      const points=1+i%3, multiplier=(1+.2*tier)*(fortune&&i===0&&source!=='lime'?statApi.FORTUNE_AFFINITY_MULT:1);
+      const points=1+i%3, multiplier=(1+.2*tier);
       expected+=Math.round(points*multiplier)*.85*(source==='lime'?.75:1);
       statApi.gainAffinity('adam',points,source==='lime'?{source:'lime',onGain(){}}:{});
       const actual=(s.affinity.adam||0)+(s.affinityCarry.adam||0);
-      assert(Math.abs(actual-expected)<1e-9,`${raw}/${source}/${fortune}/${i}: ${actual} vs ${expected}`);
-      if (fortune && source==='lime') assert.deepEqual(s.fortune,{char:'adam'},'LIMEでは占いを消費しない');
-      else assert.equal(s.fortune,undefined,'占いは会って最初に獲得したときだけ消費する');
+      assert(Math.abs(actual-expected)<1e-9,`${raw}/${source}/${i}: ${actual} vs ${expected}`);
     }
     assert.equal(s.growth,undefined,'盤なしでは旧成長の保存形を変えない');
   }

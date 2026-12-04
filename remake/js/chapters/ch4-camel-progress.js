@@ -202,7 +202,9 @@ export function camelDailySpot(value, fields = {}) {
     area: race ? "郊外の砂漠" : "街の中心",
     // レース場はアイコン（MPI07）が入るので、右下の案内の札に重ならない位置へ（84,76 → 86,62）。
     x: race ? 86 : 46, y: race ? 62 : 42,
-    ...(race ? {} : { facilityIcon: false }), // 店先の段階は会話の場所。レース場の絵を出さない
+    facilityIcon: race ? "camel_race_track" : "fookah_storefront",
+    storeLogo: race ? "dubai_camel_race" : null,
+    destinationType: race ? "game" : "meeting",
     theme: race ? "park" : "shop", glyph: race ? "駱" : "話",
     preview: race ? CAMEL_TRACK_BG : CAMEL_SHOP_BG,
     desc: destination.purpose,

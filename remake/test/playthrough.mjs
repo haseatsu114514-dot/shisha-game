@@ -92,7 +92,6 @@ let resultUnderPhone = false;
 let feelSeen = false;
 let nicoSeen = false;
 let rtFeelSeen = false;
-let fortuneTried = false;
 let slotLoaded = false;
 let stock0 = null;
 let limeCoach = 0;
@@ -190,7 +189,7 @@ for (;;) {
   }
   if (key !== lastKey) { lastKey = key; lastProgress = Date.now(); }
   if (Date.now() - lastProgress > 30000) {
-    log("stall-detail", JSON.stringify({ snap, limeCoach, limeOpened, fortuneTried,
+    log("stall-detail", JSON.stringify({ snap, limeCoach, limeOpened,
       text: await page.locator('body').innerText() }));
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/stuck.png` });
     if (errors.length) log("errors before stall:", JSON.stringify(errors));
@@ -326,13 +325,6 @@ for (;;) {
   // LIME: 朝は通知だけ。はじめて届いた日はアイコンが照らされる（案内）→ 以後は赤丸があれば自分で開く
   if (snap.screen === "map" && (await click('[data-test="coach-lime"]'))) { limeCoach++; continue; }
   if (snap.screen === "map" && snap.rain) rainMaps++;
-  // 辻占のオババ（週2日だけ出る）: 見かけたら一度だけ占ってもらう（時間は使わない）
-  if (snap.screen === "map" && !fortuneTried && snap.money >= 3000 && (await page.$('[data-test="pin-fortune"]:not(.off)'))) {
-    if (!await click('[data-test="pin-fortune"]') || !await click('[data-test="map-go"]'))
-      throw new Error("Fortune input failed before visiting");
-    fortuneTried = true;
-    continue;
-  }
   if (snap.screen === "map" && (await page.$(".hud-lime.has")) && (await click('[data-test="hud-phone"]'))) { limeOpened++; continue; }
   if (snap.screen === "map") {
     // シフト（店番・TFL62）は昼からだけ入れて、昼と夜の2コマを使う。夜に当たったシフトは、先の外出と入れ替えて次の昼へ回す
@@ -506,10 +498,9 @@ log(`screen leaks during VN=${screenLeaks} resultUnderPhone=${resultUnderPhone}`
 if (screenLeaks) throw new Error(`previous screen visible behind a scene (${screenLeaks} samples)`);
 if (resultUnderPhone) throw new Error("result table left behind the LIME");
 // 雨の日: 種を固定したので雨のマップを必ず通る
-log(`rain maps=${rainMaps} / slot load=${slotLoaded} / fortune day=${s.fortuneDay} met=${!!s.flags._fortune_met}`);
+log(`rain maps=${rainMaps} / slot load=${slotLoaded}`);
 if (!rainMaps) throw new Error("no rainy map shown");
 if (!slotLoaded) throw new Error("manual save/load not verified");
-if (!s.flags._fortune_met || !s.fortuneDay) throw new Error("fortune teller not visited");
 // 実況と観客の反応、結果表の印と審査員コメントで手応えを伝える
 log(`broadcast: feel=${feelSeen} nico=${nicoSeen} resultFeel=${rtFeelSeen}`);
 if (!feelSeen || !nicoSeen || !rtFeelSeen) throw new Error("tournament broadcast layer missing");

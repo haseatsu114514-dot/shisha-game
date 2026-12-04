@@ -179,11 +179,6 @@
   "blob": "67fff31bea79471dab2b63f89fcd8ea5c94165e0",
   "webp": "540baf74f379a8ff14e6b2519d8b9bb7003281dd"
  },
- "face_uranaishi.png": {
-  "sprite": "assets/sprites/characters/uranaishi/chr_uranaishi_normal.png",
-  "blob": "1ac3c3696e9f82faee6b60a097f2fded11ebbb8c",
-  "webp": "4c2b41245b84cc27055bf78f67b48b13fc866f64"
- },
  "face_volk.png": {
   "sprite": "assets/sprites/characters/volk/chr_volk_normal.png",
   "blob": "d451f0bf01f91983422754ad8d56b621fabdd654",
@@ -368,11 +363,6 @@
   "sprite": "assets/sprites/character_variants/new/tsumugi/chr_tsumugi_normal.png",
   "blob": "b761f4f547db0010fecc91cd28aa85af45c9608f",
   "webp": "8eab6fb93f10e6f7c327e7432a8169c8e5654688"
- },
- "new/face_uranaishi.png": {
-  "sprite": "assets/sprites/character_variants/new/uranaishi/chr_uranaishi_normal.png",
-  "blob": "667611dd4e96224297dbcbb5eec8c95e732425a9",
-  "webp": "1094a7535130093f18c27bf1f0a38f37d83556a5"
  },
  "new/face_volk.png": {
   "sprite": "assets/sprites/character_variants/new/volk/chr_volk_normal.png",

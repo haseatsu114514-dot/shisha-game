@@ -71,7 +71,7 @@ await suite("hiyori-encounters", async (check) => {
           shop: s.flags._hiyori_meeting_shop, contact: s.contacts.includes("hiyori") });
       }
       H.fresh();
-      const excluded = ["tonari", "rest", "cafe", "kannon", "choizap", "fortune", "shop"].map((id) => H.daily.hiyoriShopEligible(H.spots.spotById(id)));
+      const excluded = ["tonari", "rest", "cafe", "kannon", "choizap", "shop"].map((id) => H.daily.hiyoriShopEligible(H.spots.spotById(id)));
       H.core.state.chapter = 2;
       const futureShop = H.daily.hiyoriShopEligible(H.data.DB.samechan.spot);
       return { shops, excluded, futureShop };

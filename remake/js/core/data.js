@@ -5,7 +5,6 @@
 
 import { portraitStyle } from "./portrait-style.js";
 import { characterArtStem, characterPortraitStyle, resolvePortrait } from "./portrait-resolver.js";
-import { registerFortuneReadings } from "./fortune-effects.js";
 import { applyDotPortrait, dotBackgroundRel } from "./dot-art.js";
 
 const ROOT = "../";
@@ -19,8 +18,7 @@ export function setBackgroundWeatherSource(source) { backgroundWeather = source;
 export const DB = {
   characters: {},     // id -> キャラ定義（characters.json）
   samechan: {},         // シーシャークの会話・店
-  fortuneTrivia: {},
-  fortuneHints: {},
+  choiceHints: {},
   hiyori: {},         // 登場方法が決まるまで無効のルート定義と、表示確認用台本
   flavors: [],
   flavorById: {},
@@ -154,8 +152,7 @@ export async function loadAll(onProgress = () => {}, onManifest = () => {}) {
     ["broadcast", "data/broadcast.json"],
     ["manifest", "data/manifest.json"],
     ["gallery", "data/gallery.json"],
-    ["fortuneTrivia", "data/fortune-trivia.json"],
-    ["fortuneHints", "data/fortune-choice-hints.json"],
+    ["choiceHints", "data/choice-hints.json"],
     ...DIALOGUE_FILES.map((f) => [`dlg:${f}`, `${ROOT}data/dialogue/${f}.json`]),
   ];
   let done = 0, next = 0, failed = false;
@@ -203,8 +200,7 @@ export async function loadAll(onProgress = () => {}, onManifest = () => {}) {
   DB.casualLime = raw.casualLime;
   DB.statusTexts = raw.statusTexts;
   DB.broadcast = raw.broadcast;
-  DB.fortuneTrivia = raw.fortuneTrivia;
-  DB.fortuneHints = raw.fortuneHints;
+  DB.choiceHints = raw.choiceHints;
   DB.manifest = raw.manifest;
   DB.gallery = raw.gallery;
   WEBP = new Set(DB.manifest.webp || []);
@@ -212,7 +208,6 @@ export async function loadAll(onProgress = () => {}, onManifest = () => {}) {
     if (!key.startsWith("dlg:")) continue;
     for (const d of v.dialogues || []) DB.dialogues[d.dialogue_id] = d;
   }
-  registerFortuneReadings(DB);
   return DB;
 }
 

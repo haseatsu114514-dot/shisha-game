@@ -18,7 +18,7 @@ import { rescheduleInvitation } from "../daily/phone.js";
 import { CH2_CITY_NAME, HOME_CITY_NAME } from "../core/city-locations.js";
 import { runDaily } from "../daily/calendar.js";
 import { updateHud } from "../daily/hud.js";
-import { allSpots, fortuneSpot } from "../daily/spots.js";
+import { allSpots } from "../daily/spots.js";
 import { openShop } from "../daily/shop.js";
 import { canReflect } from "../daily/reflection.js";
 import { trpgSpot } from "../daily/trpg.js";
@@ -74,7 +74,6 @@ export const CH5_CALL_SPOT = Object.freeze({
 //   naru（KEMURIYA）・c_station: 第5章の通いの小会話だけで出す（chapters/ch5-shops.js。#2033 F）
 //   minto（PEPPERMINT）/ shishark（SHISHARK）: ヒロインの店も同じく通いの小会話で出す（恋人でも友人でも自然な会話）
 //   trpg_bar: 柚ヶ谷の店（隣町の地域で出す）
-// 占い師は第5章にも現れる（章で1〜2回・予定の無い昼か夜。daily/fortune-schedule.js）。
 const HIDDEN_SPOTS = Object.freeze(["naru", "minto", "shishark", "c_station", "trpg_bar"]);
 
 /**
@@ -140,7 +139,7 @@ export function chapterFiveDailyDefinition(io) {
         { id: "home", label: `地元・${HOME_CITY_NAME}`, background: () => bgUrl(`bg_osu_map_${timeOfDay()}`), spots: () => chapterFiveHomeSpots({ tonariDue: !!dueTonariScene() }) },
         { id: "widehanga", label: `隣町・${CH2_CITY_NAME}`, background: () => MAP[timeOfDay()], spots: chapterFiveCitySpots },
         { id: TOKYO, label: "東京", background: () => bgUrl(`bg_tokyo_map_${timeOfDay()}`), spots: chapterFiveTokyoSpots },
-        // ドバイの地図は第4章と同じ（昼は真昼、夜は夕景）。占い師はドバイには現れない（台帳 URA）。
+        // ドバイの地図は第4章と同じ（昼は真昼、夜は夕景）。
         { id: DUBAI, label: "ドバイ", background: () => bgUrl(timeOfDay() === "night" ? "bg_dubai_map_dusk" : "bg_dubai_map"), spots: chapterFiveDubaiSpots },
       ],
       onRegionChange: id => { state.flags._ch2_region = id; save(); },
@@ -191,9 +190,8 @@ const currentRegion = () => ["widehanga", TOKYO, DUBAI].includes(state.flags._ch
  * 東京の行き先（スティーブ・ヴォルクの店は会ったことがあれば。帰りの配送便は昼だけ）。
  * サクッとジム は会員の時だけ、クラブSEAM は夜だけ（第3章の東京と同じ）。クラブは店主に会う前も「地下の店」として出す（unknownLabel）。
  */
-// 占い師は東京にも現れる（理由は語らない・台帳 URA）。
-export const chapterFiveTokyoSpots = () => [...tokyoSpotsNow().filter(spot => (!spot.charId || spot.unknownLabel || state.met?.[spot.charId])
-  && (!spot.gym || !!state.flags._gym_member) && (!spot.night || state.slot >= 1) && reflectable(spot)), fortuneSpot(TOKYO)].filter(Boolean);
+export const chapterFiveTokyoSpots = () => tokyoSpotsNow().filter(spot => (!spot.charId || spot.unknownLabel || state.met?.[spot.charId])
+  && (!spot.gym || !!state.flags._gym_member) && (!spot.night || state.slot >= 1) && reflectable(spot));
 /** ドバイの行き先（モスクは灯せる火種がある時だけ）。 */
 // シェイクの屋敷・中庭の太陽は、新しい段階の会話か締めくくりがある時に「！」（chapters/ch5-dubai.js の dubaiBondHasNew）。
 export const chapterFiveDubaiSpots = () => [...DUBAI_SPOTS.filter(reflectable)

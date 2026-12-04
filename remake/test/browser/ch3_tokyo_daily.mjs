@@ -46,10 +46,6 @@ async function seed(page, extraFlags = {}) {
     if (!progress.departChapterThree(value)) throw new Error("Departure failed");
     value.flags._ch3_intro.titleSeen = true;
     Object.assign(value.flags, extraFlags);
-    // 辻占のオババ（章で1〜2回・現れる時間帯は保存の種しだい）が地図の演出を挟まないよう、この章の出現は済んだことにする。
-    const fortune = await import("./js/daily/fortune-schedule.js");
-    const fortunePlan = fortune.fortunePlan({ seed: value.seed, chapter: 3 });
-    value.flags._fortune_wander = { chapter: 3, shown: fortunePlan.map(() => null), used: fortunePlan.map(() => true) };
     Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
     core.saveConfig();
     Object.assign(core.state, value);
@@ -544,49 +540,6 @@ await suite("ch3-tokyo-daily", async check => {
     assert.equal(state.flags._ch3_room_rests, 1);
   });
 
-  // VOL15: 辻占のオババは東京にも現れる（理由は語らない）。地図の行き先になり、時間を使わずに3,000円で占う。
-  await check("the-street-fortune-teller-appears-in-tokyo-too", async page => {
-    await seed(page);
-    const day = await page.evaluate(async () => {
-      const core = await import("./js/core/state.js");
-      const progress = await import("./js/chapters/ch3-progress.js");
-      const fortune = await import("./js/daily/fortune-schedule.js");
-      const value = core.state, intro = value.flags._ch3_intro;
-      // 東京DAY6の昼（本筋の予定が無い時間帯）。占い師とは地元で会ったことがある。
-      intro.stage = progress.CH3_INTRO_SCENES.findIndex(scene => scene.id === "ch3_naru_contact_before_tournament");
-      value.day = intro.startDay + 5; value.slot = 0; value.phase = "daily";
-      Object.assign(value.met, { mashiro: true, mukai_master: true, naru: true, uranaishi: true });
-      value.affinity.naru = 20; value.flags._fortune_met = true;
-      value.flags._ch3_opening_read = value.flags._ch3_registration_read = value.flags._ch3_rules_read = true;
-      // この検査は1回の出現と退場。2回分の未消化予定が同時に来る種は別の条件なので除く。
-      while (fortune.fortunePlan(value).length !== 1) value.seed++;
-      delete value.flags._fortune_wander;
-      if (!fortune.placeFortuneNow(value, "tokyo")) throw new Error("Fortune teller placement failed");
-      core.save();
-      return value.day;
-    });
-    await loadSlot(page, 0);
-    await tokyoMap(page, { day, slot: 0 });
-    // #2765 からスミさん・つむぎも最初から占いの相手に並ぶ。この検査は東京で会ったなるを占う
-    await page.evaluate(async () => {
-      const vn = await import("./js/vn/engine.js");
-      const { displayName } = await import("./js/core/data.js");
-      const naru = displayName("naru", window.__remake.state);
-      vn.vnTest.choose = (_id, texts) => Math.max(0, texts.indexOf(naru));
-    });
-    assert.equal(await page.locator(dt("pin-fortune")).count(), 1, "The fortune teller is on the Tokyo map");
-    const before = await get(page);
-    await go(page, "fortune");
-    await page.waitForFunction(() => !!window.__remake?.state?.fortune, null, { timeout: 60000 });
-    await tokyoMap(page, { day, slot: 0 });
-    const state = await get(page);
-    assert.equal(state.money, before.money - 3000, "The reading costs 3,000 yen");
-    assert.equal(state.fortune.char, "naru");
-    assert.equal(state.slot, 0, "No time is used");
-    assert.equal(await page.locator(dt("pin-fortune")).count(), 0, "She is gone after the reading");
-    const lines = await page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map(entry => entry.text));
-    assert(lines.includes("……ヒヒ。ずいぶん遠くまで来たね"), "The Tokyo greeting is read");
-  });
 
   // MPI09: 地元の恋人のほうから「東京へ行ってもいい？」が朝の LIME で届き、返事で約束が決まる（オーナー「連絡はあっちからくるように」）。
   await check("a-hometown-lover-asks-to-visit-tokyo-by-lime", async page => {

@@ -77,8 +77,8 @@ for(const id of ['naru','adam','minto','rio','tsumugi','sumi'])await check(`${id
  const after=JSON.parse(JSON.stringify(s)),loaded=f.roundTrip(),copy=JSON.parse(JSON.stringify(loaded));delete after.savedAt;delete copy.savedAt;assert.deepEqual(copy,after);
  assert.equal(f.stats.affinityLevel(id),1);assert.equal(loaded.story[id],1);
 });
-await check('first face meeting ignores charm, board and fortune and discards fractional visit rewards', async f=>{
- const s=first(f,'naru');s.stats.charm=100;s.fortune={char:'naru'};
+await check('first face meeting ignores charm and board and discards fractional visit rewards', async f=>{
+ const s=first(f,'naru');s.stats.charm=100;
  f.stats.setExpHooks({enabled:()=>true,perks:()=>({charm:100}),affinity(){}});
  const levels=[];
  await f.stats.paidAction(async()=>{
@@ -88,10 +88,9 @@ await check('first face meeting ignores charm, board and fortune and discards fr
   f.stats.gainAffinity('naru',16);levels.push(s.affinity.naru);
  });
  assert.deepEqual(levels,[9]);assert.equal(s.affinity.naru,9);assert.equal(s.affinityCarry.naru,0);
- assert.equal(s.fortune.char,'naru','first meeting does not consume a multiplier without a real gain');
  f.tick();assert.equal(f.events.filter(event=>event.type==='affinity-gain').length,1,'dialogue and visit must share one first-meeting card');
  await f.stats.paidAction(async()=>{f.stats.gainAffinity('naru',16);});
- assert(s.affinity.naru>9,'second actual meeting earns normal points');assert.equal(s.fortune,undefined);
+ assert(s.affinity.naru>9,'second actual meeting earns normal points');
 });
 await check('already met first shop visit gains normally and does not reset old points or carry', async f=>{
  const s=first(f,'adam');s.met.adam=true;s.affinity.adam=9;s.affinityCarry.adam=.4;

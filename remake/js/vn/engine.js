@@ -11,7 +11,6 @@ import { romanceIntent, createRomanceHesitation } from "../core/romance-hesitati
 import { createNameFit } from "./name-fit.js";
 import { conversationCutinCue, conversationCutinAllowed, conversationCutinSrc, createConversationCutin } from "./conversation-cutin.js";
 import { uiThemeFrame } from "../core/ui-theme.js";
-import { fortuneChoiceIndex } from "../core/fortune-effects.js";
 import { el, sleep, fitOneLine, nextFrame } from "../core/util.js";
 import { DB, displayName, portraitInfo, sceneBg, cgUrl, preload } from "../core/data.js";
 import { portraitStillUrl } from "../looks/vertical/stills.js";
@@ -28,7 +27,7 @@ import { createTypedHtml } from "./typed-html.js";
 import { rememberRelationship, relationshipReflectionLines } from "../core/relationships.js";
 import { needsIntro, playIntro, prefetchIntro, markIntroSeen, introSeenKey } from "./intro.js";
 import { buyKeepsake } from "../core/keepsakes.js";
-import { chekiShot, tarotFlip, limeExchange, purikuraShot, sceneMoment, gazeCutin } from "../core/scene-motions.js";
+import { chekiShot, limeExchange, purikuraShot, sceneMoment, gazeCutin } from "../core/scene-motions.js";
 import { showShishaDiagram, hideShishaDiagram } from "./shisha-diagram.js";
 import { setCinemaScreen, cinemaSceneUrl, CINEMA_SCENES } from "../core/scene-art.js";
 import { reducedMotion } from "../core/transition-kit.js";
@@ -698,7 +697,7 @@ function next() {
     // 一度きりのモーショングラフィックス（core/scene-motions.js）。終わるまで次の行へ進まない
     if (type === "motion") {
       if (vnTest.turbo) continue;
-      const run = { tarot: () => tarotFlip(), lime: () => limeExchange(line.char_id, line.context), purikura: () => purikuraShot(),
+      const run = { lime: () => limeExchange(line.char_id, line.context), purikura: () => purikuraShot(),
         dragon: () => sceneMoment("dragonSmoke"), // dragon: 第4章 前夜祭の龍の煙（#2688 A5）
         taste: () => sceneMoment("tasteFade"), // taste: 第2章 一口ぶんの煙から甘さの色だけが抜ける（#3965）
         // unveil: 第4章 四つ目の台に立つ男の影がほどけて本人の姿になる（#3965）。立ち絵は会話と同じ枠取りで渡す
@@ -1417,9 +1416,7 @@ function showChoices(line) {
   r.choiceLine = line;
   dropPosterShelf();
   if (line.layout === "posters" && line.choices?.length) return showPosterChoices(line);
-  // 実回答の記録はpickChoiceのフックへ。占いは対象/期限/台詞照合済みの2択だけ示す。
-  const fortuneHint = fortuneChoiceIndex(state, r.id, line, DB.fortuneHints);
-  const growthHint = growthChoiceIndex(state, r.currentId || r.id, line, DB.fortuneHints, r.growthScene);
+  const growthHint = growthChoiceIndex(state, r.currentId || r.id, line, DB.choiceHints, r.growthScene);
   const reasons = [];
   let focused, highlighted;
   const moveSound = (button) => {
@@ -1430,9 +1427,9 @@ function showChoices(line) {
   };
   const buttons = (line.choices || []).map((c, i) => {
     const shortfall = c.condition_type === "money" ? Number(c.threshold || 0) - state.money : 0;
-    const hint = i === fortuneHint ? "占いの予感" : i === growthHint ? "会話の気配" : null;
+    const hint = i === growthHint ? "会話の気配" : null;
     const reasonId = `vn-choice-money-reason-${i}`;
-    const button = el(`button.vn-choice${i === fortuneHint ? ".fortune-hint" : ""}${i === growthHint ? ".growth-hint" : ""}`, {
+    const button = el(`button.vn-choice${i === growthHint ? ".growth-hint" : ""}`, {
       html: formatHtml(c.text || "……"),
       "aria-label": shortfall > 0 ? `${c.text || "……"}${hint ? `（${hint}）` : ""}` : hint ? `${c.text}（${hint}）` : null,
       "aria-describedby": shortfall > 0 ? reasonId : null,

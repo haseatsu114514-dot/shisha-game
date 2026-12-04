@@ -2,6 +2,7 @@
 // 予定の日を過ぎていれば、その夜の予定の後に続けて読む。一夜に本筋は一本まで。予定の日当日の本筋は従来どおり空いた夜へ。
 // 本物の chapters/ch4-dubai-daily.js を vm で読み、本物の ch4-progress.js の判定（chapterFourStoryNightDue）につなぐ。
 // node --experimental-vm-modules remake/test/ch4_story_overdue.mjs
+import { DUBAI_DEADLINES, NARU_TALK_DEADLINES } from "../js/chapters/ch4-progress.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
@@ -38,7 +39,7 @@ let staff = null; // { id, finished } 今夜の店の手伝い
 const ch4 = await load("chapters/ch4-dubai-daily.js", {
   get state() { return state; }, save() {}, timeOfDay: () => "night", DB: { dialogues: {} }, bgUrl: id => id,
   layers: { hud: { firstElementChild: null } }, setBg: async () => {}, toast() {}, showHud() {},
-  modal: async () => "skip", CH4_PLACE_BG: { inn: "bg_inn" }, CH4_SCENE_BG: {}, CH4_DAILY_EVE_DAY: 13, CH4_FREE_SCENE_IDS: [],
+  modal: async () => "skip", CH4_PLACE_BG: { inn: "bg_inn" }, CH4_SCENE_BG: {}, DUBAI_DEADLINES, NARU_TALK_DEADLINES, CH4_DAILY_EVE_DAY: 13, CH4_FREE_SCENE_IDS: [],
   chapterFourProgress, chapterFourStoryNightDue, chapterFourLastNightCall, CH4_SUMI_CALL: "ch4_story_sumi_call",
   syncChapterFourDay() {}, chapterFourSecondAvailable: () => false,
   // 一覧に広げられる定数（この試験では使わない）

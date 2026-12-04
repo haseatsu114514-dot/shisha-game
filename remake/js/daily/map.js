@@ -16,13 +16,39 @@ import { mountReel } from "./reel.js";
 import { isRainy, tomorrowForecast } from "./weather.js";
 // 行き先の人物の立ち絵を、地図を見ている間に読んでおく（入店直後の「場面を準備しています…」を減らす・LD05）
 import { portraitInfo } from "../core/data.js";
-import { fortuneToday } from "./fortune.js";
 import { spotVisible, spotAvailability, freeGuide as isFreeGuide } from "./spot-access.js";
 import { spotPeople } from "./spot-people.js";
 import { hasStoreLogo, storeLogo } from "../core/store-logos.js";
 import { newlyRevealedSpots, startSpotReveal, spotRevealNotice } from "./map-reveals.js";
 import { createMapFacilityIcon, hasFacilityIcon, FACILITY_SHEET } from "./facility-icons.js";
 import { STATION_FARE, WALK_HOME_STAMINA, stationDestinations, prepareStationTrip, stationArrival } from "./station-travel.js";
+
+const DESTINATION_TYPES = {
+  rest: "home", kannon: "temple", c_station: "shisha", ch2_c_station: "shisha", shishark: "shisha",
+  rojiura_cinema: "cinema", ch2_aquarium: "aquarium", ch2_sento: "bath",
+  ch3_tokyo_club: "dj", ch5_tokyo_club: "dj", ch5_call: "call",
+  ch5_to_tokyo: "truck", ch5_tokyo_home: "truck", ch5_to_dubai: "flight", ch5_dubai_home: "flight",
+  ch4_dubai_naru: "meeting", ch5_dubai_sheikh: "meeting", ch5_dubai_taiyo: "meeting",
+  ch5_dubai_noor_desk: "cafe",
+  ch4_dubai_souq: "market", ch5_dubai_souq: "market",
+};
+const DESTINATION_THEMES = {
+  baito: "shisha", rival: "shisha", store: "shisha", shop: "shop", cafe: "cafe", gym: "gym",
+  park: "park", rest: "rest", stadium: "venue", station: "travel",
+};
+const ACTIVITY_SIGNS = new Set(["game", "gym", "cinema", "dj", "workshop"]);
+
+function destinationType(spot, locked, known) {
+  if (locked) return "locked";
+  if (!known && spot.unknownLabel) return "unknown";
+  if (spot.boardOnly || spot.reflect || spot.place === "shrine" || spot.place === "mosque") return "board";
+  if (spot.catering) return "work";
+  if (spot.destinationType) return spot.destinationType;
+  if (spot.kind === "axe" || spot.kind === "trpg") return "game";
+  if (spot.place === "tour_desk") return "cafe";
+  if (spot.place === "kumogama" || spot.id === "ch5_tokyo_kumogama") return "workshop";
+  return DESTINATION_TYPES[spot.id] || DESTINATION_THEMES[spot.theme] || "place";
+}
 
 /** 未面識の相手は共通の人影。画像URL・名前・DOM属性にも正体を出さない。 */
 function peopleRow(people) {
@@ -39,7 +65,6 @@ const knowsOwner = (s) => !s.charId || !!state.met[s.charId];
 const spotPortrait = (s) => (s.charId ? portraitInfo(s.charId, "normal")?.src || null : null);
 
 // 施設は大きな記号、その下に名前。顔のある店は同じ場所に店主の顔を置く。
-const POND_HALL = '<path d="M2 10 12 4l10 6M5 10v8M19 10v8M9 18v-5h6v5M2 21c2.5-1.5 4.5 1.5 7 0s4.5 1.5 7 0 4.5 1.5 6 0"/>';
 const PIN_SYMBOLS = {
   axe_bar: '<path d="m7 22 7-18M12 5l7-2 3 8-8-1M11 8l4 2"/>',
   trpg_bar: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 7h.01M17 7h.01M12 12h.01M7 17h.01M17 17h.01"/>',
@@ -49,9 +74,6 @@ const PIN_SYMBOLS = {
   choizap: '<path d="M7 12h10M3 8H1v8h2M21 8h2v8h-2"/><rect x="3" y="5" width="4" height="14" rx="1"/><rect x="17" y="5" width="4" height="14" rx="1"/>',
   c_station: '<path d="M3 20v-9c4-4 14-4 18 0v9H3ZM3 15c4-3 14-3 18 0M12 3v5M12 3h6l-2 3h-4M8 16v4M16 16v4"/>',
   rest: '<path d="m2 11 10-8 10 8M5 9v12h14V9M9 21v-7h6v7"/>',
-  fortune: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2H3v16h2m7-10 1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3Z"/>',
-  // 東京の池の弁天堂（IR26。id は仮置きの神社の時のまま）: 水の上のお堂。店の印にしない
-  ch3_tokyo_shrine: POND_HALL, ch5_tokyo_shrine: POND_HALL,
 };
 function pinSymbol(s) {
   return el("span.pin-symbol", { html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PIN_SYMBOLS[s.id] || PIN_SYMBOLS.store}</svg>` });
@@ -75,7 +97,7 @@ let warmImage = null;
 function timeTag(s) {
   if (s.boardOnly) return "盤は時間消費なし";
   if (s.id === "shop" && s.kind === "shop") return "1階は時間消費なし";
-  return s.noTime || s.reflect || s.kind === "fortune" || s.kind === "shop" ? "時間消費なし" : "";
+  return s.noTime || s.reflect || s.kind === "shop" ? "時間消費なし" : "";
 }
 function freshnessTag(s) {
   if (!growthEnabled()) return null;
@@ -195,7 +217,7 @@ function fitMapCrop(pins) {
   stage.style.setProperty("--map-crop", `${Math.round(crop)}px`);
 }
 
-function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = null, eventPinLabel = "", guide = null, onShown = null, onBeforeGo = null, visitBlock = null, regions = null, regionId = null, onRegionChange = null, onStationDeparture = null }, initialUrl, initialBackdrop) {
+function openMap({ plannerContext = null, notice = "", reminder = "", visitReminder = "", eventPin = null, eventPinLabel = "", guide = null, onShown = null, onBeforeGo = null, visitBlock = null, regions = null, regionId = null, onRegionChange = null, onStationDeparture = null }, initialUrl, initialBackdrop) {
   return new Promise((resolve) => {
     const night = timeOfDay() === "night";
     const tod = night ? "night" : "day";
@@ -287,7 +309,7 @@ function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = nu
       const warm = async () => {
         if (!active()) return;
         // 行ける場所の写真から1枚ずつ準備し、閉店中の場所と立ち絵は後に回す（LD05・#3823）。
-        const visible = mapSpots().filter((s) => spotVisible(s) && (s.kind !== "fortune" || fortuneToday()) && availability(s).why !== "locked");
+        const visible = mapSpots().filter((s) => spotVisible(s) && availability(s).why !== "locked");
         const available = [], unavailable = [];
         for (const s of visible) (availability(s).ok ? available : unavailable).push(s);
         const ordered = [...available, ...unavailable];
@@ -543,10 +565,8 @@ function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = nu
       stopReveal();
       pins.replaceChildren();
       const freshPins = [];
-      const spots = mapSpots().filter(s => spotVisible(s) && (s.kind !== "fortune" || fortuneToday()));
-      const fortune = guide ? null : spots.find(s => s.kind === "fortune");
-      mapNotice.textContent = [notice, fortune ? `辻占のオババが${fortune.area}に来ている。` : ""].filter(Boolean).join(" ／ ");
-      mapNotice.dataset.test = fortune ? "map-fortune-notice" : "";
+      const spots = mapSpots().filter(spotVisible);
+      mapNotice.textContent = notice || "";
       const reveals = newlyRevealedSpots(state, region?.id || "osu", spots.map(s => ({
         id: s.id, revealed: isUnlocked(s) && !(!knowsOwner(s) && s.unknownLabel),
       })));
@@ -554,10 +574,15 @@ function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = nu
       const av = availability(s);
       const locked = av.why === "locked";
       const known = knowsOwner(s);
+      const category = destinationType(s, locked, known);
+      const activitySign = ACTIVITY_SIGNS.has(category);
+      const artVisible = category !== "locked" && category !== "unknown";
+      const hasFacility = hasFacilityIcon(s.id, s.facilityIcon);
       const people = locked ? [] : spotPeople(s, { visitBlock });
-      // facilityIcon: false の行き先は、同じ id でも今の段階では絵を出さない（ラクダレースの「Dr.fookah の店先」）。
-      const facility = !(s.id === "trpg_bar" && hasStoreLogo(s.id)) && !locked && !(!known && s.unknownLabel) && s.facilityIcon !== false ? createMapFacilityIcon(s.id) : null;
-      const logo = !facility && !locked && !(!known && s.unknownLabel) && hasStoreLogo(s.id) ? storeLogo(s.id, { width: 82, height: 46 }) : null;
+      const preferLogo = s.id === "trpg_bar" || activitySign && portraitMap();
+      const logoId = s.storeLogo || s.id;
+      const logo = artVisible && (preferLogo || !hasFacility) && hasStoreLogo(logoId) ? storeLogo(logoId, { width: 82, height: 46 }) : null;
+      const facility = artVisible && hasFacility && !logo ? createMapFacilityIcon(s.id, s.facilityIcon) : null;
       const hidane = s.boardOnly && growthEnabled() ? hidaneTotal() : 0;
       // 灯した授業を相談できる店（SBD141）: 看板の左に「相談」の吹き出し。右上の「!」・火種の数、上の顔とは別の場所に置く
       const lessons = locked ? [] : spotLessons(s);
@@ -575,9 +600,9 @@ function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = nu
       const guideCls = guide ? (guide.pin === s.id ? ".guide" : ".guided-off") : "";
       // 縦画面の店カードも、配達・店持ちを反映した同じ料金を読む。
       const cost = s.cost && !freeGuide(s) ? s.cost : 0;
-      const btn = el(`button.spot-pin.pin-${locked ? "locked" : s.theme}${av.ok || av.guided ? "" : ".off"}${guideCls}${logo ? ".branded" : ""}${hasFacilityIcon(s.id) && s.facilityIcon !== false && !logo ? ".facility-location" : ""}${facility ? ".facility-pin" : ""}${closed ? ".closed" : ""}`, {
+      const btn = el(`button.spot-pin.pin-${locked ? "locked" : s.theme}${av.ok || av.guided ? "" : ".off"}${guideCls}${logo ? ".branded" : ""}${hasFacility && !logo ? ".facility-location" : ""}${facility ? ".facility-pin" : ""}${closed ? ".closed" : ""}`, {
         style: { left: `${s.x}%`, top: `${s.y}%` },
-        dataset: { test: `pin-${s.id}`, spot: s.id, cost: locked ? 0 : cost },
+        dataset: { test: `pin-${s.id}`, spot: s.id, cost: locked ? 0 : cost, destinationType: category, storeSign: !!logo || activitySign },
         "aria-label": `${pinSpeech(s, locked, caption)}${s.playCost ? `・プレイ ${yen(s.playCost)}・記録閲覧無料` : cost ? `・利用料 ${yen(cost)}` : ""}${status ? `（${status}）` : ""}${hidane > 0 ? `・火種 ${hidane}・内省で灯せる` : badge ? "・新しいイベント" : ""}${people.length ? `・在店：${people.map(p => p.name).join("、")}` : ""}${lessons.length ? `・授業「${lessons.map((l) => l.name).join("」「")}」を相談できる` : ""}`,
         onclick: () => (selected === s && av.ok ? go(s) : select(s, btn)),
       }, [
@@ -647,7 +672,7 @@ function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = nu
                 btn.querySelector(".shield").append(el("span.pin-reveal-ring", { "aria-hidden": "true" }),
                   el("span.pin-reveal-label", { text: "NEW", "aria-hidden": "true" }));
               }
-              revealNotice.textContent = group.map(({ spot }) => spotRevealNotice(spot, state)).join("。 ");
+              revealNotice.textContent = group.map(({ spot }) => spotRevealNotice(spot)).join("。 ");
             },
             settle: () => {
               clearReveal(group);
@@ -684,6 +709,7 @@ function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = nu
       ]) : null,
       info,
     ]);
+    root.plannerContext = plannerContext;
     if (region) root.dataset.region = region.id;
     renderPins();
     showScreen("map", root);
