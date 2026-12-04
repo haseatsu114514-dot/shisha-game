@@ -107,7 +107,10 @@ await suite("axe-bar-discovery", async check => {
       await page.evaluate(async () => {
         A.core.saveToSlot("suien_remake_slot1"); A.core.newGame(); A.core.loadFromSlot("suien_remake_slot1"); A.core.save(); A.core.load();
         A.core.state.day = 6; A.core.state.slot = 0;
-        const spot = A.spots.spotById(A.daily.hiyoriShopLocation());
+        if (!A.daily.hiyoriShopLocation()) A.core.state.slot = 1;
+        const location = A.daily.hiyoriShopLocation();
+        if (!location) throw Error("No first meeting was scheduled on the day after the sighting");
+        const spot = A.spots.spotById(location);
         A.vn.vnTest.turbo = true;
         A.result = null; A.flow = A.daily.visitHiyoriAtShop(spot).then(r => A.result = r);
       });

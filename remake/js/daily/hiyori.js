@@ -100,8 +100,8 @@ export const hiyoriShopEligible = (spot) => !!spot && (spot.kind === "rival" || 
   || spot.id === "c_station");
 
 // 同じ訪問をロードしても再抽選しない。店主・施設側の来店テーブルはそのまま使う。
-function encounterRoll(spot) {
-  const key = `hiyori:${state.chapter}:${state.day}:${state.slot}:${spot.id}`;
+function encounterRoll(id) {
+  const key = `hiyori:${state.chapter}:${state.day}:${state.slot}:${id}`;
   let salt = 2166136261;
   for (const char of key) salt = Math.imul(salt ^ char.charCodeAt(0), 16777619) >>> 0;
   return seeded(state.seed, salt);
@@ -137,13 +137,17 @@ export function hiyoriShopLocation() {
     && (state.pendingInvite.sender === "hiyori" || state.pendingInvite.event === "hiyori_tonari_return")) return null;
   if (state.flags._hiyori_encounter_day === `${state.chapter}:${state.day}`) return null;
   const first = hiyoriEventStatus("meeting") === "ready";
+  // 目撃の翌日は、昼か夜から必ず一軒に居合わせる。会えなかった場合は次の日以降も候補を出す。
+  // 目撃日を持たない旧セーブでは、従来どおり空いている時間帯から会える。
+  if (first && state.slot === 0 && state.flags._axe_bar_sighting_done
+    && state.day === state.flags._axe_bar_sighting_day + 1 && encounterRoll("first-meeting") < 0.5) return null;
   if (!first && !state.flags._hiyori_sumi_message_done) return null;
   const ready = first || hiyoriEventStatus("relay") === "ready" || hiyoriEventStatus("cracks") === "ready"
     || !!DB.dialogues[`hiyori_shop_repeat_${Number(state.flags._hiyori_repeat_count || 0) % 4}`]?.lines?.length;
   if (!ready) return null;
   const candidates = [...allSpots(), ...extraShopSource()].filter(spot => hiyoriShopEligible(spot) && isUnlocked(spot)
     && !isClosed(spot) && !spot.unavailable && state.visitedDay?.[spot.id] !== state.day)
-    .map(spot => ({ id: spot.id, roll: encounterRoll(spot), quiet: shortNormalVisit(spot) }))
+    .map(spot => ({ id: spot.id, roll: encounterRoll(spot.id), quiet: shortNormalVisit(spot) }))
     .filter(spot => first || spot.roll < 0.2)
     .sort((a, b) => Number(b.quiet) - Number(a.quiet) || a.roll - b.roll || a.id.localeCompare(b.id));
   return candidates[0]?.id || null;

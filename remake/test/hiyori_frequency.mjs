@@ -61,6 +61,39 @@ for (let seed = 0; seed < 500; seed++) {
 const eligibleShops = shops.filter(s => s.id !== "shop");
 assert.deepEqual([...firstLocations].sort(), eligibleShops.map(s => s.id).sort());
 assert(!firstLocations.has("shop"), "Dr.fookah showroom must never be chosen for first meeting");
+// New games follow the actual sighting prerequisite. The first appearance starts at noon or at
+// night, and every seed has a location by night. Missing that day cannot lose the first meeting.
+const startSlots = new Set(), newGameLocations = new Set();
+for (let seed = 0; seed < 200; seed++) {
+  reset(seed, { _axe_bar_rumor_done: true });
+  Object.assign(state, { phase: "daily", day: 5, slot: 1, met: {} });
+  assert.equal(hiyoriShopLocation(), null, "No formal meeting before the sighting");
+  Object.assign(state.flags, { _axe_bar_sighting_done: true, _axe_bar_sighting_day: 5, _axe_bar_sighting_chapter: 1 });
+  assert.equal(hiyoriShopLocation(), null, "No formal meeting on the same day as the sighting");
+  Object.assign(state, { day: 6, slot: 0 });
+  const noon = hiyoriShopLocation();
+  if (!noon) state.slot = 1;
+  const before = JSON.stringify(state), firstShop = hiyoriShopLocation();
+  assert(firstShop && firstShop !== "shop", "Every seed schedules a smoking venue by night");
+  startSlots.add(state.slot);
+  newGameLocations.add(firstShop);
+  assert.equal(shops.filter(hiyoriShopEncounterDue).length, 1);
+  assert.equal(JSON.stringify(state), before);
+  Object.assign(state, JSON.parse(before));
+  assert.equal(hiyoriShopLocation(), firstShop, "Reload preserves the time and shop");
+  assert.equal(saves, 0);
+  if (seed % 2 === 0) {
+    Object.assign(state, { day: 7, slot: 0, chapter: 2 });
+    assert(hiyoriShopLocation(), "A missed first meeting remains available in Chapter 2");
+  }
+  const location = hiyoriShopLocation();
+  assert(await visitHiyoriAtShop(shops.find(s => s.id === location)));
+  assert.equal(state.flags._hiyori_meeting_shop, location);
+  assert.equal(hiyoriShopLocation(), null);
+}
+assert.deepEqual([...startSlots].sort(), [0, 1]);
+assert.deepEqual([...newGameLocations].sort(), eligibleShops.map(s => s.id).sort());
+
 let encounters = 0, absent = 0;
 for (let seed = 0; seed < 100; seed++) {
   reset(seed);
