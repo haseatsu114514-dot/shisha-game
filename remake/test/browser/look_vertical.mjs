@@ -688,7 +688,7 @@ await suite("look_vertical", async (check) => {
 
       const targets = [
         [".vt-dpad"], [".vt-name.place", ".vt-dest"], [".vt-a"],
-        [".vt-chip[data-id=next]", ".vt-chip[data-id=wide]"],
+        [".vt-chip[data-id=planner]", ".vt-chip[data-id=wide]"],
       ];
       for (let index = 0; index < (skip ? 2 : targets.length); index++) {
         await page.waitForFunction(({ selectors, index }) => {
