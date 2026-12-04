@@ -75,7 +75,7 @@ await suite('attack-lesson', async check => {
         assert(helpClear, 'help target is reachable and clear of controls and explanation');
         await page.locator('.bench-guide summary').click();
       }
-      await page.waitForFunction(()=>!document.querySelector('[data-test="dodge-refresh"]').disabled);
+      await page.locator('[data-test="dodge-refresh"]:enabled').waitFor();
       assert(await button.isDisabled()); await assertFits(page,'[data-test="slash-lock"]');
       assert.equal(await page.locator('[data-test="slash-lock"]').innerText(),'🔒');
       assert.equal(await page.locator('[data-test="slash-lock"]').getAttribute('aria-hidden'),'true');
