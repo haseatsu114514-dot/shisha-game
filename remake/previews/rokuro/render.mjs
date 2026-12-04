@@ -1,7 +1,8 @@
 // ろくろの場面を canvas に描く（見た目だけ。判定は model.mjs）。
 // 土は「回転体」として描く: 高さごとの半径（輪郭）を決め、左右の縁・上の口の楕円・挽き目の線・濡れた艶を重ねる。
 // 形の数値（params）は工程が変わるたびに急に変えず、毎コマ少しずつ目標へ寄せる（ease）。崩れたときは一瞬つぶれて揺れる。
-import { SHAPES, OPEN, wallProgress } from './model.mjs';
+import { SHAPES, OPEN, PULL, wallProgress } from './model.mjs';
+import { drawPullSection } from './guide-diagram.mjs';
 
 const TILT = 0.26; // 上から見下ろす角度（楕円の縦横比）
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -70,10 +71,11 @@ export function targetParams(s, fx = {}) {
       p = { h: 1.0, Rb: 1.04, Rm: 0.98, Rt: 0.62, dome: 0.35, rin: 0.1 + s.depth * 0.34, floor: s.depth * 0.82, ...LUMP };
       break;
     case 'pull': {
-      // 挽くたびに背が伸び、下がくびれて脚になる（3回で PULLED の形）。器の底は脚の上へ上がる
-      const q = wallProgress(s) / 3, e = PULLED;
+      // 段ごとの回数に合わせて、挽くたびに背が伸び、下がくびれて脚になる
+      const count = s.cfg?.pull.count ?? PULL.count;
+      const q = wallProgress(s) / count, e = PULLED;
       const h = lerp(1.0, e.h, q), Rt = lerp(0.6, e.Rt, q);
-      p = { h, Rb: lerp(1.0, e.Rb, q), Rm: lerp(0.96, e.Rm, q), Rt, dome: lerp(0.3, 0, Math.min(1, q * 3)), rin: Rt - lerp(0.36, 0.14, q),
+      p = { h, Rb: lerp(1.0, e.Rb, q), Rm: lerp(0.96, e.Rm, q), Rt, dome: lerp(0.3, 0, Math.min(1, q * count)), rin: Rt - lerp(0.36, 0.14, q),
         floor: h - lerp(1 - 0.82 * 0.82, cupFloorY(e), q), neck: q, stem: e.stem, Rn: e.Rn, Rc: e.Rc };
       break;
     }
@@ -94,8 +96,18 @@ export function targetParams(s, fx = {}) {
 export function easeParams(cur, target, dt) {
   if (!cur) return { ...target };
   const k = 1 - Math.exp(-dt * 9);
-  for (const key of Object.keys(target)) cur[key] = lerp(cur[key] ?? target[key], target[key], k);
+  for (const key of Object.keys(target)) {
+    const next = lerp(cur[key] ?? target[key], target[key], k);
+    cur[key] = Math.abs(next - target[key]) < 0.0005 ? target[key] : next;
+  }
   return cur;
+}
+
+/** 挽き上げの手と輪が動く高さ。器の内側の底から、口の縁の少し手前まで。 */
+export function pullWallY(p, t) {
+  const h = Math.max(0.2, p.h);
+  const floor = Math.max(0.12, Math.min(h - 0.05, h - (p.floor || 0)));
+  return lerp(floor, h, 0.06 + 0.86 * clamp01(t));
 }
 
 /** 土の塊のあいだ（芯出し・穴あけ）は脚が無い。挽き上げで寄せるハガルの脚の値を先に入れておく（工程が変わっても値が飛ばないように） */
@@ -348,38 +360,40 @@ function drawGuides(ctx, v, s, p, clay) {
       ctx.beginPath(); ctx.roundRect(topCx - U * 0.11, tipY - U * 0.9, U * 0.22, U * 0.9, U * 0.11); ctx.fill(); ctx.stroke();
     }
     ctx.restore();
-    // 深さの目盛り: 上が土の上面、下が盤。金の帯で離す、赤い線は底が抜ける所
-    const gx = Math.max(...pts.map(q => q.r)) + U * 0.6, gy0 = clay.top.y - U * 0.1, gh = U * 1.45;
-    ctx.save();
-    ctx.fillStyle = 'rgba(12,8,6,.62)'; ctx.beginPath(); ctx.roundRect(gx - 20, gy0 - 12, 40, gh + 24, 20); ctx.fill();
-    const open = s.cfg?.open ?? OPEN, [a, b] = open.target;
-    ctx.fillStyle = 'rgba(242,193,78,.35)'; ctx.fillRect(gx - 17, gy0 + gh * a, 34, gh * (b - a));
-    ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 3; ctx.strokeRect(gx - 17, gy0 + gh * a, 34, gh * (b - a));
-    ctx.fillStyle = '#e0573a'; ctx.fillRect(gx - 17, gy0 + gh * open.pierce - 2, 34, 5);
-    ctx.fillStyle = '#d8a07a'; ctx.beginPath(); ctx.roundRect(gx - 8, gy0, 16, Math.max(2, gh * s.depth), 8); ctx.fill();
-    const my = gy0 + gh * s.depth;
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(gx - 26, my); ctx.lineTo(gx - 42, my - 11); ctx.lineTo(gx - 42, my + 11); ctx.fill();
-    ctx.restore();
+    if (s.tier !== 'easy') {
+      // 深さの目盛り: 上が土の上面、下が盤。金の帯で離す、赤い線は底が抜ける所
+      const gx = Math.max(...pts.map(q => q.r)) + U * 0.6, gy0 = clay.top.y - U * 0.1, gh = U * 1.45;
+      ctx.save();
+      ctx.fillStyle = 'rgba(12,8,6,.62)'; ctx.beginPath(); ctx.roundRect(gx - 20, gy0 - 12, 40, gh + 24, 20); ctx.fill();
+      const open = s.cfg?.open ?? OPEN, [a, b] = open.target;
+      ctx.fillStyle = 'rgba(242,193,78,.35)'; ctx.fillRect(gx - 17, gy0 + gh * a, 34, gh * (b - a));
+      ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 3; ctx.strokeRect(gx - 17, gy0 + gh * a, 34, gh * (b - a));
+      ctx.fillStyle = '#e0573a'; ctx.fillRect(gx - 17, gy0 + gh * open.pierce - 2, 34, 5);
+      ctx.fillStyle = '#d8a07a'; ctx.beginPath(); ctx.roundRect(gx - 8, gy0, 16, Math.max(2, gh * s.depth), 8); ctx.fill();
+      const my = gy0 + gh * s.depth;
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(gx - 26, my); ctx.lineTo(gx - 42, my - 11); ctx.lineTo(gx - 42, my + 11); ctx.fill();
+      ctx.restore();
+    }
   }
   if (s.step === 'pull') {
     // 金の輪（目標）と白い輪（指）。挽く前は、金の輪が下で脈打つ
     const ringAt = (f, color, width, glow) => {
-      const i = Math.round(clamp01(f) * (pts.length - 1)), q = pts[i], r = (q.r - q.l) / 2 + U * 0.08, c = (q.l + q.r) / 2;
+      const y = pullWallY(p, f), r = (radiusAt(p, y) + 0.08) * U, cy = pts[0].y - y * U;
       ctx.save();
       ctx.strokeStyle = color; ctx.lineWidth = width; ctx.shadowColor = color; ctx.shadowBlur = glow;
-      ctx.beginPath(); ellipse(ctx, c, q.y, r, r * TILT); ctx.stroke();
+      ctx.beginPath(); ellipse(ctx, topCx, cy, r, r * TILT); ctx.stroke();
       ctx.restore();
-      return q;
+      return { x: topCx + r, y: cy };
     };
     if (s.pull) {
-      ringAt(s.guide, '#f2c14e', 5, 14);
+      if (s.tier !== 'easy') ringAt(s.guide, '#f2c14e', 5, 14);
       const q = ringAt(s.handY, 'rgba(255,255,255,.9)', 3, 0);
-      drawHand(ctx, q.l + U * 0.04, q.y, U * HAND_LEN, U * 0.5, false, 0.95);
-      drawHand(ctx, q.r - U * 0.04, q.y, U * HAND_LEN, U * 0.5, true, 0.95);
-    } else {
+      drawHand(ctx, q.x - U * 0.08, q.y, U * HAND_LEN, U * 0.5, true, 0.95);
+    } else if (s.tier !== 'easy') {
       const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 220);
-      ringAt(0.04, `rgba(242,193,78,${0.5 + pulse * 0.5})`, 4 + pulse * 3, 10 + pulse * 10);
+      ringAt(0, `rgba(242,193,78,${0.5 + pulse * 0.5})`, 4 + pulse * 3, 10 + pulse * 10);
     }
+    drawPullSection(ctx, s.pull ? clamp01(s.handY) : 0, ART);
   }
   if (s.step === 'shape') {
     const q = pts[pts.length - 3];

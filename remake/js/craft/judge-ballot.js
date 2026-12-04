@@ -4,16 +4,23 @@ import { bgUrl, displayName, faceIconUrl } from "../core/data.js";
 import { state } from "../core/state.js";
 import { SE } from "../core/audio.js";
 import { TOURNAMENT_VENUE_BG } from "../core/tournament-venues.js";
-import { ballotFlavorComment } from "./judge-ballot-comment.js";
+import { ballotFlavorComment, ballotTemperatureComment, ballotRankComment } from "./judge-ballot-comment.js";
 import { feedbackLine, evaluationOf } from "./feedback.js";
+import { regulationFor } from "./steps.js";
+import { craftRankThresholds } from "./common.js";
+import { craftRankProgress, CRAFT_GRADES } from "./rank-hud.js";
 
 const ROUNDS = ["準備の審査", "提供の審査", "調整の審査", "最終審査"];
 
+function finalGrade(craft) {
+  if (!craft || craft.failed) return null;
+  if (CRAFT_GRADES.includes(craft.rank)) return craft.rank;
+  return Number.isFinite(craft.total) ? craftRankProgress(craft.total, craftRankThresholds(craft)).grade : null;
+}
+
 function commentFor(judge, round, craft) {
-  const score = [craft?.heat?.score, craft?.pull?.score, craft?.careHistory?.[0]?.score][round - 1];
-  if (round < 4 && Number.isFinite(score)) {
-    const step = ["heat", "pull", "care"][round - 1];
-    return feedbackLine(judge, step, evaluationOf(score));
+  if (round === 1 && Number.isFinite(craft?.heat?.score)) {
+    return feedbackLine(judge, "heat", evaluationOf(craft.heat.score));
   }
   // 古い記録と最終審査にも、次の工程や勝敗を先取りしない一言を使う。
   return {
@@ -28,6 +35,11 @@ function commentFor(judge, round, craft) {
 
 export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAfter, initialScore, chapter, round, event, craft, bustOf, colorOf, budget, remainingOf, still,
   tieBreak = (a, b) => contestants.indexOf(a) - contestants.indexOf(b) }) {
+  const regulation = regulationFor({ mode: "tournament" });
+  const requiredFlavor = regulation?.min > 0 ? regulation.flavor : null;
+  const processSeat = round % gifts.length;
+  const rankSeat = round === 4 ? (processSeat + 1) % gifts.length : -1;
+  const grade = round === 4 ? finalGrade(craft) : null;
   const nameOf = id => id === "hajime" ? "はじめ" : displayName(id, state);
   const dialog = el("dialog.judge-ballot", { "aria-label": "審査員の投票" });
   const scene = el("article.ballot-scene");
@@ -161,10 +173,13 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     showBalance(remainingOf(judge));
     for (const { number } of totals.values()) number.classList.remove("scored");
     comment.classList.add("pending");
-    // 毎回ひと席は工程を見る。配合と手元の両方を聞けるよう、担当は回ごとに巡る。
-    const talksAboutLeaves = gifts.length === 1 || index !== round % gifts.length;
+    // 工程と配合を分担し、最終回では制作ランクにも一言返す。
+    const temperature = index === processSeat ? ballotTemperatureComment(judge, round, craft) : null;
+    const rank = index === rankSeat ? ballotRankComment(judge, grade) : null;
+    const assessment = [temperature, rank].filter(Boolean).join("。");
+    const talksAboutLeaves = gifts.length === 1 || index !== processSeat || round === 4;
     if (!to.length && judge === "sensu" && round === 1) line.textContent = "……準備は見た。票は、一口吸ってからだ。";
-    else line.textContent = (talksAboutLeaves && ballotFlavorComment(judge, craft?.mix, round > 1 ? chapter : undefined)) || commentFor(judge, round, craft);
+    else line.textContent = assessment || (talksAboutLeaves && ballotFlavorComment(judge, craft?.mix, requiredFlavor)) || commentFor(judge, round, craft);
     verdict.scrollTop = 0;
     step.textContent = "投票を見る　›";
     // 回線が遅い時にも、開票が立ち絵の読み込みを追い越さないようにする。

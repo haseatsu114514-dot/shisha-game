@@ -102,17 +102,18 @@ await suite("judge-comment-2190", async check => {
       }
       // Chapters two and three share this judge panel; chapter four renders its actual final standings view.
       for (const chapter of [2, 3, 4]) {
-        const expectedIds = chapter === 2 ? ["uezono", "dr_charcoal", "sensu"] : chapter === 3 ? ["emil", "dr_charcoal", "sensu"] : ["sensu", "da_silva", "emil"];
+        const expectedIds = chapter === 2 ? ["samechan", "dr_charcoal", "sensu"]
+          : chapter === 3 ? ["emil", "dr_charcoal", "sensu", "uezono"] : ["sensu", "da_silva", "emil", "dr_charcoal"];
         await page.evaluate(async ({ chapter, expectedIds }) => {
           const { modal } = await import("./js/core/ui.js");
           const { judgePanel } = await import("./js/craft/tournament-graphics.js");
-          const { CH4_CONTESTANTS } = await import("./js/chapters/ch4-tournament-state.js");
+          const { CH4_CONTESTANTS, CH4_RULES_VERSION } = await import("./js/chapters/ch4-tournament-state.js");
           const votes = Object.fromEntries(expectedIds.map(judge => [judge, { hajime: 10 }]));
           let body = judgePanel(votes, expectedIds, { cls: ".ch2-contest-judges", craft: J.cs });
           if (chapter === 4) {
             const { chapterFourStandingsView } = await import("./js/chapters/ch4-standings.js");
-            const p = { voted: 4, craft: J.cs, votes };
-            const rows = CH4_CONTESTANTS.map((id, i) => ({ id, rank: i + 1, points: id === "hajime" ? 30 : 0 }));
+            const p = { rulesVersion: CH4_RULES_VERSION, voted: 4, craft: J.cs, votes };
+            const rows = CH4_CONTESTANTS.map((id, i) => ({ id, rank: i + 1, points: id === "hajime" ? 40 : 0 }));
             const options = { rows, notes: [], final: true };
             body = chapterFourStandingsView(p, options);
             if (chapterFourStandingsView(p, { ...options, final: false }).querySelector(".judge-deduction")) throw new Error("Interim standings must not show final deductions");
@@ -120,9 +121,9 @@ await suite("judge-comment-2190", async check => {
           J.modal = modal({ title: "審査結果", body, options: [{ label: "次へ", value: true, test: "deduction-close" }] });
         }, { chapter, expectedIds });
         const lines = page.locator(".judge-deduction");
-        assert.equal(await lines.count(), 3);
+        assert.equal(await lines.count(), expectedIds.length);
         assert.deepEqual(await lines.evaluateAll(nodes => nodes.map(node => node.dataset.judge)), expectedIds);
-        assert.equal(new Set(await lines.allTextContents()).size, 3);
+        assert.equal(new Set(await lines.allTextContents()).size, expectedIds.length);
         for (const line of await lines.all()) {
           await line.scrollIntoViewIfNeeded();
           if (viewport.width === 1280) {

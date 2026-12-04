@@ -37,10 +37,12 @@ export async function readLoverLime({ senders = null, exclude = [], home, title 
  * 大会当日の朝の応援（第1・2章の大会の朝と同じ lover.json の gameday。恋人1人につき1通・最大3通）。
  * 届いたその場で台本順に読む。返信の絆・既読は phone.js が付けるので、読み直しても増えない。
  * @param opts.away 会場の街にいない恋人（配信で見る側の文面 gameday_away。第3章の東京・IR19）
+ * @param opts.others 恋人の応援の後に同じ画面で読む、恋人以外からの応援（第3章の店の中継・#4688 案C）
  */
-export async function readTournamentCheers({ away = [], time = "AM 7:40" } = {}) {
+export async function readTournamentCheers({ away = [], time = "AM 7:40", others = [] } = {}) {
   const delivered = new Set((state.inbox || []).map(item => item.id));
-  const due = loverMessages({ tournamentDay: true, away }).filter(m => !delivered.has(m.id)).slice(0, 3);
+  const due = [...loverMessages({ tournamentDay: true, away }).filter(m => !delivered.has(m.id)).slice(0, 3),
+    ...others.filter(m => !delivered.has(m.id))];
   if (!due.length) return false;
   const owner = state;
   const items = due.map(deliverLimeMessage);

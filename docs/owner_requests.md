@@ -9,6 +9,14 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-04 あげはの端末はスマホ（AGPH01・#4541）
+
+#4541 の判断待ち「あげはの端末はスマホかデコケータイか」に、オーナー「スマホです」。
+
+| ID | 状態 | オーナー要望・対応 |
+|---|---|---|
+| AGPH01 | ✅ 本PR | **あげはの端末を「スマホ」にそろえる** → 第2章の初来店後（`ch2_preparation`「デコケータイを閉じた」→「デコスマホを伏せた」）・PEPPERMINT で会う場面（`ch2_city_guests`）・大会の控室の前（`ch2_tournament` 2行）・よその店で会う場面（`roaming_guests` 2行）の6行を「デコスマホ」に。盛った見た目は残した。第4章・恋人回・人物の正本・12/2 のスチルはもともと「スマホ」。MELTY PUFF の棚と背景に飾った「デコられたケータイ」は店の飾り（平成ギャルの小物）なので残した。添削規則 D4 を「スマホ（ケータイと書かない）」に改めた |
+
 ## 2026-12-03 白火を「火種」に改名（SBD158）
 
 オーナー「白火って分かりずらい名称変えた方がいいかも？」。名前の候補を聞いたところ「万能というよりは普通のやつなんですよ　他の色付きなのが特殊なだけで」、候補から「火種」を選択。

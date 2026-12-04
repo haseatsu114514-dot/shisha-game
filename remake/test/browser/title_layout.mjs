@@ -125,6 +125,15 @@ try {
       await p.locator("#modal.show .cfg").waitFor();
       await p.locator("#modal.show .modal-actions button").click();
       await button(p, "title-gallery").click();
+      // 旧セーブの実績をギャラリーで取り込む。アワード台帳だけ増え、セーブの元データは変わらない。
+      const { awardsKey, ledger } = await p.evaluate(async () => {
+        const { AWARDS_KEY } = await import("./js/core/awards.js");
+        return { awardsKey: AWARDS_KEY, ledger: localStorage.getItem(AWARDS_KEY) };
+      });
+      assert.equal(Object.hasOwn(before, awardsKey), false, "legacy fixture has no award ledger");
+      assert.deepEqual(JSON.parse(ledger), {
+        version: 1, earned: { first_lover: { at: null }, bond_hiyori: { at: null } }, claimed: {},
+      });
       if (device === "phone") {
         const reachable = await p.evaluate(() => {
           const hit = node => {
@@ -141,7 +150,7 @@ try {
       await button(p, "title-load").click(); await button(p, "slot-cancel").click();
       await button(p, "title-load").click(); await button(p, "slot-cancel").click();
       await button(p, "title-new").click(); await button(p, "cancel-new").click();
-      assert.deepEqual(await snapshot(p), before, "opening/cancelling menus changed save");
+      assert.deepEqual(await snapshot(p), { ...before, [awardsKey]: ledger }, "opening/cancelling menus changed save");
       assert.equal(await button(p, "title-trpg").count(), 0);
       await landscapeOnly(p);
     });
