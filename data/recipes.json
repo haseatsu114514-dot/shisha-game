@@ -1,26 +1,18 @@
 {
-  "_comment": "配合レシピ帳（S1/W2・2026-07-16 全面書き換え。旧内容はGodot時代の遺物で、廃止済みプレゼン仕様を参照しており未使用だった。復元はgit履歴から）。flavors はフレーバーIDの完全一致セット（順不同・他の葉が混ざると成立しない）。ミックス確定時に一致すると発見＝レシピ帳に登録される。hint_note は会話の type:\"note\" 行の note_id と対応し、未発見でも聞いた話としてヒント表示される。名前に「ミント」「ストロベリー」を含めない（テストドライバが .mix-total の文字列で課題フレーバーを判定するため）。golden は黄金比（#627・オーナー確定分だけ）: キーは flavors と同じ系統ID、値は正の整数の比。割合の差が±5ポイント以内（境界を含む）で黄金比、±12ポイント以内で惜しい。配合点には足さない。find は第3章以降の「ヒントを聞く→自分で試す→名前のある発見→相手に返す」連鎖（#2020 G・daily/recipe-finds.js）: person＝ヒントをくれて一台を返す相手、chapters＝出る章、at＝返す店（地図の行き先ID）、hint_at＝ヒントを聞く店（省略時は at）、heart＝ヒントに要る好感度。台詞は data/dialogue/recipe_finds.json の recipe_find_<id>_hint / _return",
+  "_comment": "配合レシピ帳（S1/W2・2026-07-16 全面書き換え。旧内容はGodot時代の遺物で、廃止済みプレゼン仕様を参照しており未使用だった。復元はgit履歴から）。flavors はフレーバーIDの完全一致セット（順不同・他の葉が混ざると成立しない）。店の制作では配合が一致してもレシピ帳に載せない（UXC04）。寝る前の家シーシャだけ、系統の組が同じで割合が ratio の目安に近いと発見＝レシピ帳に載る（HSN05・daily/home-research.js。近い時は「もう少し○○を」と気づく・HSN06）。ratio は割合の目安（キーは flavors と同じ系統ID、値は正の整数の比。12g で作れる比にする）。レシピを足すときは flavors と ratio を書けば家で見つかる（HSN08）。hint_note は会話の type:\"note\" 行の note_id と対応し、未発見でも聞いた話としてヒント表示される。名前に「ミント」「ストロベリー」を含めない（テストドライバが .mix-total の文字列で課題フレーバーを判定するため）。golden は黄金比（#627・オーナー確定分だけ。2026-12-04 に氷レモネードを没にして、今は無い・HSN07）: キーは flavors と同じ系統ID、値は正の整数の比。割合の差が±5ポイント以内（境界を含む）で黄金比、±12ポイント以内で惜しい。配合点には足さない。find は第3章以降の「ヒントを聞く→自分で試す→名前のある発見→相手に返す」連鎖（#2020 G・daily/recipe-finds.js）: person＝ヒントをくれて一台を返す相手、chapters＝出る章、at＝返す店（地図の行き先ID）、hint_at＝ヒントを聞く店（省略時は at）、heart＝ヒントに要る好感度。台詞は data/dialogue/recipe_finds.json の recipe_find_<id>_hint / _return",
   "recipes": [
     {
       "id": "sumi_basic",
       "name": "スミさんの基本形",
       "flavors": ["double_apple", "mint"],
+      "ratio": {"double_apple": 2, "mint": 1},
       "memo": "最初の稽古でスミさんが見せた型。迷ったら、ここへ帰ってくればいい。"
-    },
-    {
-      "id": "ice_lemonade",
-      "name": "氷レモネード",
-      "flavors": ["mint", "lemon"],
-      "hint_note": "recipe_hint_ice_lemonade",
-      "golden": {"lemon": 7, "mint": 3},
-      "hint_text": "なるさん「レモンとミントを7対3。輪郭が化ける」",
-      "memo": "レモン7対ミント3の割合で、酸味の輪郭が締まって別モノになる。",
-      "recall": ["（そういえば、なるさんが言ってたな）", "（レモンとミントを7対3。輪郭が化けるって。今度、試してみよう）"]
     },
     {
       "id": "peach_sorbet",
       "name": "白桃ソルベ",
       "flavors": ["peach", "mint"],
+      "ratio": {"peach": 3, "mint": 1},
       "hint_note": "recipe_hint_peach_sorbet",
       "hint_text": "みんとさん「ピーチにミントをちょっとだけ♡」",
       "memo": "PEPPERMINT仕込み。甘い桃がひとつまみの清涼で冷たいソルベになる。",
@@ -30,6 +22,7 @@
       "id": "apple_pie",
       "name": "焼きたてアップルパイ",
       "flavors": ["double_apple", "cinnamon"],
+      "ratio": {"double_apple": 5, "cinnamon": 1},
       "hint_note": "recipe_hint_apple_pie",
       "hint_text": "アダムさん「ダブルアップルにシナモンをひとつまみ」",
       "memo": "アダム直伝。アニスの影に、焚き火のような温もりが灯る。邪道と呼ぶ者もいるが、うまい。",
@@ -39,6 +32,7 @@
       "id": "perfume",
       "name": "香水の記憶",
       "flavors": ["rose", "lychee"],
+      "ratio": {"rose": 1, "lychee": 1},
       "hint_note": "recipe_hint_perfume",
       "hint_text": "凛想さん「ローズにライチ。香水みたいでしょ」",
       "memo": "凛想さん仕込み。薔薇とライチの含み香が、香水のように長く残る。",
@@ -48,6 +42,7 @@
       "id": "berry_milk",
       "name": "ベリーミルク",
       "flavors": ["blueberry", "vanilla"],
+      "ratio": {"blueberry": 2, "vanilla": 1},
       "memo": "ブルーベリーの果実にバニラの厚み。デザートみたいな一台。",
       "idea": {"met": "tsumugi", "lines": ["（つむぎちゃんの絵、夜みたいな青紫だったな）", "（ブルーベリーにバニラ。あんな色の、やさしい煙にできるかも）"]},
       "idea_hint": "つむぎちゃんの絵から浮かんだ「ブルーベリーにバニラ」"
@@ -56,6 +51,7 @@
       "id": "tropical_noon",
       "name": "南国の昼下がり",
       "flavors": ["mango", "coconut"],
+      "ratio": {"mango": 2, "coconut": 1},
       "memo": "マンゴーとココナッツ。目を閉じると、行ったことのない島が見える。",
       "idea": {"lines": ["（メニューの端に、マンゴーとココナッツのジュース）", "（この二つ、煙でも合いそうだ。目を閉じたら島が見えるような）"]},
       "idea_hint": "こはくのメニューから浮かんだ「マンゴーにココナッツ」"
@@ -64,6 +60,7 @@
       "id": "cream_soda",
       "name": "クリームソーダ",
       "flavors": ["melon", "vanilla"],
+      "ratio": {"melon": 2, "vanilla": 1},
       "memo": "喫茶店のあの緑色を煙で再現。メロンにバニラを重ねるだけ。",
       "idea": {"lines": ["（隣の席のクリームソーダ、きれいな緑だな）", "（メロンにバニラを重ねたら、煙でも作れるかも。今度、試してみよう）"]},
       "idea_hint": "こはくで思いついた「メロンにバニラ」"
@@ -72,6 +69,7 @@
       "id": "yudachi_suika",
       "name": "夕立ちスイカ",
       "flavors": ["watermelon", "mint"],
+      "ratio": {"watermelon": 3, "mint": 1},
       "memo": "雨上がりの縁側の味。スイカの水気に、すっと通る涼しさ。",
       "idea": {"rain": true, "lines": ["（窓の外は夕立ちだ。子どもの頃の縁側を思い出す）", "（スイカにミント……雨上がりみたいな涼しさ、出せるかも）"]},
       "idea_hint": "雨のこはくで思いついた「スイカにミント」"
@@ -80,6 +78,7 @@
       "id": "orangette",
       "name": "オランジェット",
       "flavors": ["orange", "cinnamon"],
+      "ratio": {"orange": 3, "cinnamon": 1},
       "memo": "柑橘とスパイスは好相性。洋菓子屋の棚から拝借した組み合わせ。",
       "idea": {"lines": ["（焼き菓子のオランジェット。オレンジの皮にチョコか）", "（オレンジにシナモン。洋菓子みたいな一台になりそうだ）"]},
       "idea_hint": "こはくで思いついた「オレンジにシナモン」"
@@ -88,6 +87,7 @@
       "id": "banana_shake",
       "name": "バナナシェイク",
       "flavors": ["banana", "vanilla"],
+      "ratio": {"banana": 1, "vanilla": 1},
       "memo": "クリーミーの二乗。重たい煙が、ゆっくり甘く落ちていく。",
       "idea": {"met": "naru", "lines": ["（なるさんなら、お菓子の味から配合を組み立てるんだろうな）", "（バナナシェイクなら……バナナにバニラ。クリーミーの二乗だ）"]},
       "idea_hint": "なるさんを思い出して浮かんだ「バナナにバニラ」"
@@ -96,6 +96,7 @@
       "id": "melty_summer",
       "name": "メルティ・サマー",
       "flavors": ["mango", "peach", "mint"],
+      "ratio": {"mango": 2, "peach": 2, "mint": 1},
       "memo": "あげはと作った夏の一台。マンゴーの厚みとピーチの香りに、ミントで出口を作る。",
       "idea_hint": "あげはと作った「マンゴー＋ピーチ＋ミント」"
     },
@@ -103,6 +104,7 @@
       "id": "kajitsushu_no_yume",
       "name": "果実酒の夢",
       "flavors": ["grape", "orange", "cinnamon"],
+      "ratio": {"grape": 3, "orange": 2, "cinnamon": 1},
       "memo": "ぶどうと柑橘にスパイスをひと振り。三種を揃える手間のぶん、贅沢。",
       "idea": {"lines": ["（マスターの後ろの棚に、果実酒の瓶が並んでる）", "（ぶどうとオレンジにシナモン。三種そろえたら、贅沢な一台になりそうだ）"]},
       "idea_hint": "こはくの棚から浮かんだ「ぶどう・オレンジ・シナモン」"
@@ -111,6 +113,7 @@
       "id": "lime_second_puff",
       "name": "二口目のライム",
       "flavors": ["lemon", "lime"],
+      "ratio": {"lemon": 3, "lime": 1},
       "hint_note": "recipe_hint_lime_second_puff",
       "hint_text": "スティーブ「レモンを主役に、ライムを少しだけ。ライムは後から来る」",
       "memo": "スティーブ直伝。レモンの立ち上がりに、ライムが二口目から追いついてくる。熱を急がない一台。",
@@ -121,6 +124,7 @@
       "id": "weekend_citron",
       "name": "ウィークエンド・シトロン",
       "flavors": ["frozen_citrus", "black_tea"],
+      "ratio": {"frozen_citrus": 2, "black_tea": 1},
       "hint_note": "recipe_hint_weekend_citron",
       "hint_text": "綾取「シトラスを先に立たせて、ブラックティーで追いかける」",
       "memo": "綾取の話から。凍った柑橘の後に紅茶が追いかけて、入れていない焼き菓子の香りが立つ。",
@@ -131,6 +135,7 @@
       "id": "lychee_jasmine_tea",
       "name": "ライチ茉莉花茶",
       "flavors": ["lychee", "jasmine"],
+      "ratio": {"lychee": 3, "jasmine": 1},
       "hint_note": "recipe_hint_lychee_jasmine_tea",
       "hint_text": "王煙楼「ライチを主にして、ジャスミンは控えめに」",
       "memo": "王煙楼の話から。ライチの甘さを、ジャスミンの花が上から包む。花は控えめに。",
@@ -141,6 +146,7 @@
       "id": "festa_punch",
       "name": "フェスタ・パンチ",
       "flavors": ["pineapple", "passion_fruit"],
+      "ratio": {"pineapple": 3, "passion_fruit": 1},
       "hint_note": "recipe_hint_festa_punch",
       "hint_text": "太陽「パイナップルに、パッションフルーツを少し。フェスタの味だ」",
       "memo": "太陽のお祭りミックス。パイナップルの明るさに、強いパッションフルーツを少しだけ。",
@@ -151,6 +157,7 @@
       "id": "russian_tea",
       "name": "ロシアンティー",
       "flavors": ["black_tea", "raspberry"],
+      "ratio": {"black_tea": 3, "raspberry": 1},
       "hint_note": "recipe_hint_russian_tea",
       "hint_text": "ヴォルク「ブラックティーに、ラズベリーを少し。量は測るな」",
       "memo": "ヴォルクの祖母の紅茶と、赤いジャム。ブラックティーにラズベリーの甘酸っぱさを添える。量は測らない。",
@@ -161,6 +168,7 @@
       "id": "luqaimat",
       "name": "ルカイマット",
       "flavors": ["honey", "cardamom"],
+      "ratio": {"honey": 5, "cardamom": 1},
       "hint_note": "recipe_hint_luqaimat",
       "hint_text": "なる「ハニーを主役に、カルダモンをひとつまみ」",
       "memo": "なると煙にしたドバイの屋台の菓子。ハニーの蜜に、生地のカルダモンが香る。",

@@ -22,15 +22,18 @@ DB.ngMixes = read("../../data/ng_mixes.json").ng_mixes;
 const save = newGame();
 save.chapter = 1;
 
-// データ: golden はオーナー確定分だけ。キーは flavors と同じ系統ID、値は正の整数
+// データ: golden はオーナー確定分だけ。キーは flavors と同じ系統ID、値は正の整数。
+// 確定していた氷レモネード（レモン7：ミント3）は 2026-12-04 に没（HSN07）にしたので、今は無い。
 const withGolden = recipes.filter((r) => r.golden);
-assert.deepEqual(withGolden.map((r) => r.id), ["ice_lemonade"], "golden is only for owner-confirmed recipes");
+assert.deepEqual(withGolden.map((r) => r.id), [], "golden is only for owner-confirmed recipes (none since ice_lemonade was dropped)");
 for (const r of withGolden) {
   assert.deepEqual(Object.keys(r.golden).sort(), [...r.flavors].sort(), `${r.id}: golden keys must match flavors`);
   for (const v of Object.values(r.golden)) assert(Number.isInteger(v) && v > 0, `${r.id}: golden values are positive integers`);
 }
-const lemonade = recipes.find((r) => r.id === "ice_lemonade");
-assert.deepEqual(lemonade.golden, { lemon: 7, mint: 3 });
+// 判定の仕組みは残す（今後のレシピで使う）。没にした氷レモネードと同じ形の fixture で確かめる
+const lemonade = { id: "test_golden_lemon_mint", name: "黄金比fixture", flavors: ["mint", "lemon"], golden: { lemon: 7, mint: 3 } };
+const withFixture = [...recipes, lemonade];
+DB.recipes = withFixture;
 assert.equal(goldenLabel(lemonade), "レモン7：ミント3");
 
 const judge = (mix) => goldenRatioOf(lemonade, mix)?.level ?? null;
@@ -53,13 +56,13 @@ assert.equal(goldenRatioOf(recipes.find((r) => r.id === "sumi_basic"), { double_
 // 採点: 配合点は黄金比の有無で変わらない（加点の置き場所は未決定）
 const mixOf = (mix, mode = "practice") => evaluateMix({ mode, mix, equip: { bowl: "silicone_bowl" } });
 const hit = mixOf({ lemon: 9, mint: 3 });
-assert.equal(hit.recipe?.id, "ice_lemonade");
+assert.equal(hit.recipe?.id, "test_golden_lemon_mint");
 assert.equal(hit.golden, "hit");
 assert.equal(mixOf({ lemon: 10, mint: 2 }).golden, null);
 // 同じ配合を golden 無しのデータで採点して、点・減点が同じことを確かめる
 const withoutGolden = (fn) => {
-  DB.recipes = recipes.map(({ golden, ...r }) => r);
-  try { return fn(); } finally { DB.recipes = recipes; }
+  DB.recipes = withFixture.map(({ golden, ...r }) => r);
+  try { return fn(); } finally { DB.recipes = withFixture; }
 };
 for (const [mix, mode] of [[{ lemon: 9, mint: 3 }, "practice"], [{ lemon: 7, mint: 5 }, "practice"], [{ lemon: 13, mint: 7 }, "tournament"], [{ lemon: 14, mint: 6 }, "tournament"]]) {
   const plain = withoutGolden(() => mixOf(mix, mode));
@@ -78,11 +81,11 @@ const heavy = mixOf({ lemon: 13, mint: 7 }, "tournament");
 assert.equal(heavy.golden, "hit");
 assert(heavy.notes.some((n) => n.includes("ミントが強すぎ")), "mint penalty still applies to a golden mix");
 
-// 台詞: なるの「ミントにレモンをひとつまみ」はレモン主体の 7対3 にそろえる
-const naru = read("../../data/dialogue/ch1_naru.json");
-const texts = JSON.stringify(naru) + JSON.stringify(lemonade);
-assert(!texts.includes("ミントにレモン"), "old mint-first wording is gone");
-assert(lemonade.hint_text.includes("7対3") && lemonade.recall[1].includes("7対3") && lemonade.memo.includes("7対ミント3"));
+// 台詞: 氷レモネードは没（HSN07）。なるのヒント（レモンとミントを7対3）とメモの印も残さない
+const naru = JSON.stringify(read("../../data/dialogue/ch1_naru.json"));
+assert(!naru.includes("recipe_hint_ice_lemonade") && !naru.includes("7対3") && !naru.includes("ミントにレモン"), "naru's lemonade hint is gone");
+assert(!recipes.some((r) => r.id === "ice_lemonade"), "ice_lemonade is dropped");
+DB.recipes = recipes;
 
 console.log("[golden ratio] PASS: data, 5pt boundary, near band, family sum, score unchanged, separate from mint penalty, wording");
 
