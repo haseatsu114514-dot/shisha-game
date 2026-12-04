@@ -255,13 +255,15 @@ assert.equal(home.homeShishaOffer(state, { eve: true }), null, "大会前夜は�
   state.stamina = 80;
 }
 
-// レシピ帳から作る: 黄金比があればそれで（氷レモネード 12g → レモン8・ミント4）、なければ主役2:1
-const lemonade = DB.recipes.find((r) => r.id === "ice_lemonade");
-state.flavorStock = { lemon: 20, mint: 20, double_apple: 20, cinnamon: 20 };
-assert.deepEqual(home.recipeMix(lemonade), { mint: 4, lemon: 8 });
-assert.deepEqual(home.recipeMix(DB.recipes.find((r) => r.id === "apple_pie")), { double_apple: 8, cinnamon: 4 });
-state.flavorStock = { lemon: 3, mint: 20 };
-assert.equal(home.recipeMix(lemonade), null, "在庫が足りなければ作れない");
+// レシピ帳から作る: 黄金比があればそれで、なければ割合の目安（ratio）、どちらも無ければ主役2:1（HSN05）
+const limeRecipe = DB.recipes.find((r) => r.id === "lime_second_puff");
+state.flavorStock = { lemon: 20, mint: 20, double_apple: 20, cinnamon: 20, lime: 20 };
+assert.deepEqual(home.recipeMix(limeRecipe), { lemon: 9, lime: 3 }, "割合の目安 3:1");
+assert.deepEqual(home.recipeMix(DB.recipes.find((r) => r.id === "apple_pie")), { double_apple: 10, cinnamon: 2 }, "割合の目安 5:1");
+assert.deepEqual(home.recipeMix({ flavors: ["double_apple", "cinnamon"] }), { double_apple: 8, cinnamon: 4 }, "目安が無ければ主役2:1");
+assert.deepEqual(home.recipeMix({ flavors: ["mint", "lemon"], golden: { lemon: 7, mint: 3 }, ratio: { lemon: 1, mint: 1 } }), { mint: 4, lemon: 8 }, "黄金比を先に使う");
+state.flavorStock = { lemon: 3, lime: 20 };
+assert.equal(home.recipeMix(limeRecipe), null, "在庫が足りなければ作れない");
 
 // 味の手応え: 単体も完成した一台。知らないレシピや種類数だけでは失敗にしない。
 const { evaluateMix } = await import("../js/craft/steps.js");
@@ -277,33 +279,35 @@ const singleMix = { mint: 12 };
 const single = home.applyHomeShisha(singleMix, rig.homeRig());
 assert.equal(single.taste, "great");
 assert.equal(state.flavorStock.mint, 38);
-assert.equal(single.found, null, "単体を架空レシピとして登録しない");
+assert.deepEqual(state.recipes, {}, "単体を架空レシピとして登録しない");
 assert.deepEqual(single.mix, { mint: 12 }, "感想には今回使った葉を渡す（SAVE項目は増やさない）");
 assert.notEqual(single.mix, singleMix, "結果は選択画面のmixの参照を持ち続けない");
 assert(!home.homeShishaDialogue(single, rig.homeRig()).lines.some(l => /イマイチ|もう一歩/.test(l.text)));
-assert.equal(home.tasteOf({ recipe: lemonade, score: 100 }), "great");
+assert.equal(home.tasteOf({ recipe: limeRecipe, score: 100 }), "great");
 assert.equal(home.tasteOf({ recipe: null, score: 88 }), "fine");
 assert.equal(home.tasteOf({ recipe: null, score: 68 }), "meh");
 
-// 一服: 葉12g・体力24（根性で軽減）・行動枠不変・レシピ帳へ。熟練度のみ、能力成長なし
+// 一服: 葉12g・体力24（根性で軽減）・行動枠不変。組み合わせと割合が目安に合えばレシピ帳に載る（HSN05）。熟練度のみ、能力成長なし
 state = newGame();
 state.stats = { technique: 20, sense: 12, guts: 30, charm: 14, insight: 25 };
 state.statXp = Object.fromEntries(STAT_KEYS.map((k) => [k, 0]));
 state.owned.push(rig.SUMI_RIG);
-state.flavorStock = { lemon: 20, mint: 20 };
+state.flavorStock = { double_apple: 20, mint: 20 };
 state.stamina = 80;
 const slotBefore = state.slot;
 const statsBefore = structuredClone({stats:state.stats,xp:state.statXp});
-const r1 = home.applyHomeShisha({ lemon: 9, mint: 3 }, rig.homeRig());
-assert.deepEqual(state.flavorStock, { lemon: 11, mint: 17 });
+const r1 = home.applyHomeShisha({ double_apple: 8, mint: 4 }, rig.homeRig());
+assert.deepEqual(state.flavorStock, { double_apple: 12, mint: 16 });
 assert.equal(state.stamina, 57);
 assert.equal(state.slot, slotBefore, "行動の枠は使わない");
 assert.equal(r1.taste, "great");
-assert.equal(r1.info.golden, "hit");
-assert.equal(r1.found?.id, "ice_lemonade");
-assert(state.recipes.ice_lemonade?.home);
+assert.equal(r1.info.golden, null, "黄金比のレシピは今は無い（氷レモネードは没・HSN07）");
+assert.equal(r1.info.recipe.id, "sumi_basic");
+assert.equal(r1.research.level, "found");
+assert.deepEqual(state.recipes, { sumi_basic: { day: state.day, home: true } }, "スミさんの基本形（ダブルアップル2：ミント1）を家で見つける");
+assert.equal(state.flags._tried_mix_notes, undefined, "聞いていない配合はメモにも追加しない");
 assert.deepEqual({stats:state.stats,xp:state.statXp},statsBefore,"レシピ発見を含め、家ではステータスは育たない");
-assert.deepEqual(state.flavorMastery,{lemon:4.5,mint:1.5});
+assert.deepEqual(state.flavorMastery,{double_apple:4,mint:2});
 assert.equal(home.homeShishaOffer(), null, "同じ日に二度は聞かない");
 saveGame();
 const savedHomeState = JSON.parse(store.get(SAVE_KEY));
@@ -315,8 +319,8 @@ assert.equal(Object.hasOwn(savedHomeState, "mix"), false, "使用した葉の感
 assert.equal(home.homeShishaOffer(), null, "LOAD後も同じ日の消費・成長を繰り返さない");
 // 大会公式モデルも熟練度のみ。6gずつなら半分ずつ育つ。
 state.day++;state.owned.push(rig.PRO_RIG);
-home.applyHomeShisha({lemon:6,mint:6},rig.homeRig());
-assert.deepEqual(state.flavorMastery,{lemon:8.25,mint:5.25});
+assert.equal(home.applyHomeShisha({double_apple:6,mint:6},rig.homeRig()).research, null, "載ったレシピは研究しない");
+assert.deepEqual(state.flavorMastery,{double_apple:7.75,mint:5.75});
 assert.deepEqual({stats:state.stats,xp:state.statXp},statsBefore);
 
 // #1081 D07: 単品もミックスも使った銘柄の味を学ぶ。内部評価・量の講評は出さない。
@@ -406,6 +410,7 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
     get state() { return core.state; }, DB, HOME_GRAMS: home.HOME_GRAMS, HOME_STAMINA: home.HOME_STAMINA,
     dayKey: s => `${s.chapter || 1}:${s.day}`, vnTest: { turbo: false },
     recipeMix: home.recipeMix, homeShishaOffer: home.homeShishaOffer, applyHomeShisha: home.applyHomeShisha,
+    homeRigFile: (await import("../js/core/scene-art.js")).homeRigFile, img: path => path,
     homeShishaDialogue: home.homeShishaDialogue, tasteDistant: home.tasteDistant,
     flavorStock: shop.flavorStock, staminaAfter: stats.staminaAfter, maxStamina: stats.maxStamina, conditionForRatio,
     el: (tag, attrs = {}, children = []) => ({ tag, ...(Array.isArray(attrs) ? { children: attrs } : { ...attrs, children }) }),
@@ -422,14 +427,14 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
     pending = []; saves = 0;
     state = newGame(); Object.assign(state, { phase: "daily", day: 9, slot: 2, stamina: 63 });
     state.stats.guts = 0; state.owned.push(rig.SUMI_RIG);
-    state.flavorStock = { lemon: 20, mint: 10, absal_mint: 30 };
-    state.recipes.ice_lemonade = { day: 1 };
+    state.flavorStock = { double_apple: 20, mint: 10, absal_mint: 30 };
+    state.recipes.sumi_basic = { day: 1 };
     return flow.runHomeShisha();
   };
   const confirm = async () => {
     await advance("home-shisha-recipe", "recipe");
-    await advance("home-recipe-ice_lemonade", "ice_lemonade");
-    assert.match(text(pending[0].body), /12g.*アフサール ミント：4g使用 → 残り26g.*レモン：8g使用 → 残り12g/);
+    await advance("home-recipe-sumi_basic", "sumi_basic");
+    assert.match(text(pending[0].body), /12g.*ダブルアップル：8g使用 → 残り12g.*アフサール ミント：4g使用 → 残り26g/);
     assert.match(text(pending[0].body), /体調：好調 → 通常/);
     assert.doesNotMatch(text(pending[0].body), /体力\s*\d|63|39/);
   };
@@ -437,9 +442,9 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
   const original = JSON.stringify(state);
   await confirm(); assert.equal(JSON.stringify(state), original, "確認するまで何も消費しない"); assert.equal(saves, 0);
   await advance("home-recipe-confirm-ok", true); assert.equal(await enough, true);
-  assert.deepEqual(state.flavorStock, { lemon: 12, mint: 10, absal_mint: 26 }, "確認した実銘柄だけを消費する");
+  assert.deepEqual(state.flavorStock, { double_apple: 12, mint: 10, absal_mint: 26 }, "確認した実銘柄だけを消費する");
   assert.equal(state.stamina, expectedAfter); assert.equal(state.flags._home_shisha_day, "1:9");
-  assert.deepEqual(state.flavorMastery, { lemon: 4, mint: 2 }, "熟練度は従来どおり系統へ付与する");
+  assert.deepEqual(state.flavorMastery, { double_apple: 4, mint: 2 }, "熟練度は従来どおり系統へ付与する");
   const saved = JSON.stringify(loadGame()); assert.equal(await flow.runHomeShisha(), false); assert.equal(JSON.stringify(core.state), saved);
 
   const cancelled = start(), beforeCancel = JSON.stringify(state);
@@ -447,19 +452,19 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
   assert.equal(await cancelled, false); assert.equal(JSON.stringify(state), beforeCancel); assert.equal(saves, 0);
 
   const strong = start(); state.stats.guts = 100; state.stamina = 100;
-  await advance("home-shisha-recipe", "recipe"); await advance("home-recipe-ice_lemonade", "ice_lemonade");
+  await advance("home-shisha-recipe", "recipe"); await advance("home-recipe-sumi_basic", "sumi_basic");
   assert.equal(conditionForRatio((100 + home.HOME_STAMINA) / stats.maxStamina()).label, "通常");
   assert.match(text(pending[0].body), /体調：好調 → 好調/, "固定24ではなく根性補正後の体調を表示する");
   await advance("home-recipe-confirm-back", false); await advance("home-shisha-skip", null); assert.equal(await strong, false);
 
-  for (const change of [s => { s.flavorStock.lemon = 3; }, s => { s.flavorStock.absal_mint += 1; }, s => { s.stamina -= 1; }]) {
+  for (const change of [s => { s.flavorStock.double_apple = 3; }, s => { s.flavorStock.absal_mint += 1; }, s => { s.stamina -= 1; }]) {
     const changed = start(); await confirm(); change(state); const before = JSON.stringify(state);
     await advance("home-recipe-confirm-ok", true); await advance("home-shisha-skip", null);
     assert.equal(await changed, false); assert.equal(JSON.stringify(state), before); assert.equal(saves, 0);
   }
   const insufficient = start(); await advance("home-shisha-recipe", "recipe");
-  state.flavorStock.lemon = 3; const beforeInsufficient = JSON.stringify(state);
-  await advance("home-recipe-ice_lemonade", "ice_lemonade");
+  state.flavorStock.double_apple = 3; const beforeInsufficient = JSON.stringify(state);
+  await advance("home-recipe-sumi_basic", "sumi_basic");
   assert(!pending[0].options.some(o => o.test === "home-shisha-recipe"), "不足したレシピを再提示しない");
   await advance("home-shisha-skip", null); assert.equal(await insufficient, false);
   assert.equal(JSON.stringify(state), beforeInsufficient); assert.equal(saves, 0);
@@ -467,9 +472,9 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
   for (const at of ["list", "confirm"]) {
     const loaded = start(); saveGame();
     await advance("home-shisha-recipe", "recipe");
-    if (at === "confirm") await advance("home-recipe-ice_lemonade", "ice_lemonade");
+    if (at === "confirm") await advance("home-recipe-sumi_basic", "sumi_basic");
     state = loadGame(); const before = JSON.stringify(state);
-    await advance(at === "list" ? "home-recipe-ice_lemonade" : "home-recipe-confirm-ok", at === "list" ? "ice_lemonade" : true);
+    await advance(at === "list" ? "home-recipe-sumi_basic" : "home-recipe-confirm-ok", at === "list" ? "sumi_basic" : true);
     assert.equal(await loaded, false); assert.equal(JSON.stringify(state), before); assert.equal(saves, 0);
   }
   for (const field of ["day", "slot"]) {

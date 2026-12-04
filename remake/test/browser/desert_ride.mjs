@@ -684,12 +684,19 @@ await suite("desert-ride", async check => {
     const cue = () => page.evaluate(() => {
       const r = window.__desertRide; r.redraw();
       const button = document.querySelector('[data-test="desert-jump"]'), tag = button.querySelector(".dr-land-tag"), ring = button.querySelector(".dr-land-ring");
-      return { state: button.dataset.land, ring: Number(button.style.getPropertyValue("--land")), tag: tag.textContent, shown: getComputedStyle(tag).opacity === "1" && getComputedStyle(ring).opacity === "1", air: r.game.air };
+      return { state: button.dataset.land, air: r.game.air, art: button.dataset.air, label: button.getAttribute("aria-label"),
+        ring: Number(button.style.getPropertyValue("--land")), ringShown: getComputedStyle(ring).opacity === "1",
+        tag: tag.textContent, tagShown: getComputedStyle(tag).opacity === "1" };
     });
-    // 平地のホップは着地の採点が無いので、合図を出さない
+    // 平地のホップは自動着地。大ジャンプの輪は出さず、任意の構えはできる。
     await ride(page, () => { const r = window.__desertRide; r.advance(1, {}); r.press(); r.advance(0.05, {}); });
     let c = await cue();
-    assert(c.air > 0 && c.state === "" && !c.shown, "a hop shows no landing cue");
+    assert(c.air > 0 && c.state === "hop" && c.tagShown && !c.ringShown, "a hop shows its own tag without a timing ring");
+    assert.equal(c.tag, "自動着地");
+    assert.equal(c.art, "");
+    assert.equal(c.label, "着地の構え（任意）");
+    assert(await ride(page, () => { const r = window.__desertRide; r.press(); r.redraw(); return r.game.landingPress !== null && r.fx.pose === "riderBrace"; }),
+      "pressing during a hop can still brace the rider");
     // 大ジャンプ: 輪が外から縮み「重なったら押す」→ 完璧の窓で輪がボタンに重なり「今！」→ 押すと「構えた！」
     await ride(page, async () => {
       const r = window.__desertRide;
@@ -699,7 +706,8 @@ await suite("desert-ride", async check => {
       r.press(); r.advance(0.1, {});
     });
     c = await cue();
-    assert.equal(c.state, "wait"); assert.equal(c.tag, "重なったら押す"); assert(c.shown, "the ring and the tag show in the air");
+    assert.equal(c.state, "wait"); assert.equal(c.tag, "重なったら押す"); assert(c.tagShown && c.ringShown, "the ring and the tag show in the air");
+    assert.equal(c.art, "true"); assert.equal(c.label, "着地");
     assert(c.ring > 0.5 && c.ring <= 1, `the ring starts wide (${c.ring})`);
     await ride(page, () => { const r = window.__desertRide; while (r.game.air > 0.45) r.advance(1 / 60, {}); });
     const soon = await cue();
@@ -712,7 +720,7 @@ await suite("desert-ride", async check => {
     assert.equal(c.state, "set"); assert.equal(c.tag, "構えた！");
     await ride(page, () => { const r = window.__desertRide; while (r.game.air > 0) r.advance(1 / 60, {}); });
     c = await cue();
-    assert(c.state === "" && !c.shown, "the cue leaves on landing");
+    assert(c.state === "" && !c.tagShown && !c.ringShown, "the cue leaves on landing");
     assert(await ride(page, () => window.__desertRide.game.stats.perfect >= 1), "pressing on the cue lands perfectly");
     // 放電: 溜まるほど BOOST ボタンとゲージの稲妻が増え、満タンで最大。ブースト中は止まる
     const zaps = level => page.evaluate(async level => {
@@ -1007,11 +1015,11 @@ await suite("desert-ride", async check => {
     assert.equal(value.desert.runs, 3); assert.equal(value.desert.bestRank, "S"); assert.equal(value.flags._ch4_desert.outings, 1);
     assert.equal(value.desert.wins, 1);
     assert.match(await resultText(page), /自己ベスト更新/);
-    // 上級を初めてクリアすると白火1つ（各ゲーム一度だけ・growth.js が精算）
+    // 上級を初めてクリアすると火種1つ（各ゲーム一度だけ・growth.js が精算）
     const earned = value.growth.earned;
     await page.locator(t("desert-choose-tier")).click();
     await phase(page, "menu");
-    assert.match(await tier("hard").innerText(), /クリアで白火1/);
+    assert.match(await tier("hard").innerText(), /クリアで火種1/);
     // なる（DSR107）: 中級でヌールに勝っても来ない。札は「？？？」のまま
     assert.equal(await page.locator(t("desert-tier-naru")).isDisabled(), true, "a middle-tier win does not bring Naru");
     assert.equal((await page.locator(t("desert-tier-naru")).innerText()).trim(), "？？？");
@@ -1019,7 +1027,7 @@ await suite("desert-ride", async check => {
     await page.locator(t("desert-start")).click();
     await autoplayToResult(page, "expert");
     assert.equal(await page.locator(t("desert-result-tier")).innerText(), "上級");
-    assert.equal(await page.locator(t("desert-tier-note")).innerText(), "サンドボードの上級をクリア！ 白火が1つ届く。");
+    assert.equal(await page.locator(t("desert-tier-note")).innerText(), "サンドボードの上級をクリア！ 火種が1つ届く。");
     // 上級クリアで、なるが開く（結果に「なると勝負」。入口のなるの札は NEW）
     assert.equal(await page.locator(t("desert-start-naru")).count(), 1, "clearing the top tier opens Naru");
     value = await get(page);
@@ -1045,11 +1053,9 @@ await suite("desert-ride", async check => {
     value = await get(page);
     assert.equal(value.flags._ch4.day, 3); assert.equal(value.day, 48, "the trip itself does not advance the calendar");
     // SAVE → LOAD: 記録と行動の消費が残る
-    await page.locator(t("ch4-menu")).click(); await page.locator(t("ch4-save")).click(); await page.locator(t("slot-1")).click();
     await page.reload();
-    await page.locator(t("title-load")).click();
+    await page.locator(t("title-continue")).click();
     await arm();
-    await page.locator(t("slot-1")).click();
     await page.locator(t("ch4-free")).waitFor({ timeout: 60000 });
     value = await get(page);
     assert.equal(value.desert.bestRank, "S"); assert.equal(value.desert.runs, 4);
@@ -1149,6 +1155,7 @@ await suite("desert-ride", async check => {
       "three unread Noor café stories are read and saved after the staged talk");
     assert.equal(value.flags._noor_story_water_glass, undefined, "the remaining stories wait for another visit");
     await page.locator(t("pin-ch4_dubai_dunes")).waitFor();
+    assert.match(await page.locator(t("pin-ch4_dubai_dunes")).getAttribute("aria-label"), /サンドボード集合場所/);
     assert.equal(await page.locator(t("pin-ch4_dubai_tour_desk")).count(), 1, "the café stays on the map");
     // 砂丘は昼だけ。宿で夜を越して翌日の昼に出かける
     await go("ch4_dubai_inn");
@@ -1158,6 +1165,7 @@ await suite("desert-ride", async check => {
     await phase(page, "practice");
     value = await get(page);
     assert.equal(value.slot, 1, "the trip spends the daytime action once");
+    assert.equal(value.money, before.money, "the first outing is free");
     assert.equal(value.flags._ch4_desert.outings, 1);
     await page.evaluate(() => { window.__desertRide.autoplay("perfect"); window.__desertRide.setSpeedUp(8); });
     await phase(page, "practiced");
@@ -1366,9 +1374,9 @@ await suite("desert-ride", async check => {
     }, variant);
     const before = await get(page);
     await page.reload();
-    await page.locator(t("title-load")).click();
+    await page.locator(t("title-continue")).click();
     await page.evaluate(async () => { const vn = await import("./js/vn/engine.js"); vn.vnTest.turbo = true; vn.vnTest.choose = () => 0; });
-    await page.locator(t("slot-0")).click();
+
     await page.waitForFunction(() => document.querySelector('.map:not(.done) [data-test="pin-ch4_dubai_inn"]') && !document.querySelector("#modal.show")
       && !document.querySelector(".map[data-revealing]"), null, { timeout: 60000 });
     await page.evaluate(async () => { void (await import("./js/daily/status.js")).openStatus(); });

@@ -1709,9 +1709,53 @@
           "inner": "笑うとこじゃないのに。……でも、ちょっと笑った"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_hiyori_minto_seat",
+          "portrait_only": true
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "みんとが隣へ寄り、そっと肩に手を添えた。"
+        },
+        {
+          "speaker": "hiyori",
+          "face": "sad",
+          "text": "……この席、私を溶かすために用意したの？",
+          "inner": "肩、触れてる。……下手に動かないでおこう"
+        },
+        {
+          "speaker": "minto",
+          "face": "smile",
+          "text": "えへへ、ランプ暗いほうが、ひよりさんのペースでしょ♡"
+        },
+        {
+          "type": "condition",
+          "condition_type": "lover",
+          "char_id": "minto",
+          "next_true": "seat_minto_lover",
+          "next_false": "seat_minto_plain"
+        },
+        {
+          "type": "condition",
+          "condition_type": "lover",
+          "char_id": "hiyori",
+          "next_true": "seat_hiyori_lover",
+          "next_false": "seat_hiyori_plain"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（俺が入った時には、もう二人とも奥にいた）"
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "ひよりさんは、それきり何も演じないで、紅茶を両手で包んでいた。"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "",
@@ -1733,7 +1777,37 @@
           "face": "smile",
           "text": "なにがー？ みんと、お客さんの好きな席を探すのが得意なだけだよ♡"
         }
-      ]
+      ],
+      "branches": {
+        "seat_minto_plain": [
+          {
+            "speaker": "minto",
+            "face": "wink",
+            "text": "沈んでていいよ。閉店までは、みんとの指定席"
+          }
+        ],
+        "seat_minto_lover": [
+          {
+            "speaker": "minto",
+            "face": "smile",
+            "text": "沈んでていいよ。閉店までは、予約席……なんてね♡"
+          }
+        ],
+        "seat_hiyori_plain": [
+          {
+            "speaker": "hiyori",
+            "face": "smile",
+            "text": "……じゃあ、あと少しだけ、ここにいさせて"
+          }
+        ],
+        "seat_hiyori_lover": [
+          {
+            "speaker": "hiyori",
+            "face": "smile",
+            "text": "……今夜は、少しだけ。……このまま、いさせて"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "hiyori_tonari_afterwork",
@@ -1831,7 +1905,7 @@
           "speaker": "hiyori",
           "text": "夜の木って……どこか寂しそうだね……。今日は、ここで少しだけ",
           "face": "axe_normal",
-          "inner": "三投！　腕が鳴る！　ちゃんと狙って三投！"
+          "inner": "三投！ 腕が鳴る！ ちゃんと狙って三投！"
         },
         {
           "speaker": "hajime",
@@ -1875,7 +1949,7 @@
         },
         {
           "speaker": "hiyori",
-          "text": "え……？　気の、せいかもしれないね……",
+          "text": "え……？ 気の、せいかもしれないね……",
           "face": "axe_normal",
           "inner": "まずい、顔に出てる。いや、もう楽しみで仕方ないんだけど"
         },
@@ -1943,12 +2017,12 @@
         {
           "speaker": "hiyori",
           "text": "だから儚いんだってば！！ どっからどう見ても消えそうじゃん！！",
-          "face": "office_mukii"
+          "face": "axe_rage"
         },
         {
           "speaker": "hiyori",
           "text": "換気扇を強にしたら、煙ごと吸い込まれて消える女なんだからね！！",
-          "face": "office_mukii"
+          "face": "axe_rage_tears"
         },
         {
           "speaker": "hajime",
@@ -2124,6 +2198,7 @@
         },
         {
           "type": "choice",
+          "prompt": "また誘っていいかについて聞かれている",
           "id": "bond_q1_hiyori",
           "romance_char": "hiyori",
           "choices": [
@@ -2299,7 +2374,7 @@
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "そろそろ炭をひとつ足していい頃だ。待った分だけ、後半が伸びる"
+          "text": "そろそろ炭を一つ足していい頃だ。待った分だけ、後半が伸びる"
         },
         {
           "speaker": "",
@@ -2479,7 +2554,7 @@
         },
         {
           "speaker": "",
-          "text": "箱の中は、素焼きのボウル。外側に、小さな斧と葉が彫られている。",
+          "text": "箱の中は、素焼きのハガル。外側に、小さな斧と葉が彫られている。",
           "face": ""
         },
         {
@@ -2522,7 +2597,7 @@
         },
         {
           "speaker": "",
-          "text": "ひよりさんは箱のふたを開けたまま、こちらへ押した。斧の彫りが、灯りの下で小さく光った。",
+          "text": "ひよりさんは箱の蓋を開けたまま、こちらへ押した。斧の彫りが、灯りの下で小さく光った。",
           "face": ""
         }
       ],
@@ -2549,6 +2624,7 @@
           },
           {
             "type": "choice",
+            "prompt": "気持ちの続きについて聞かれている",
             "id": "bond_q2_hiyori",
             "romance_char": "hiyori",
             "choices": [
@@ -2637,7 +2713,7 @@
         },
         {
           "speaker": "hiyori",
-          "text": "そっちはどう？　東京の煙は、こっちより濃い？",
+          "text": "そっちはどう？ 東京の煙は、こっちより濃い？",
           "face": "normal"
         },
         {

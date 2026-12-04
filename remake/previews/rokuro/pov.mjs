@@ -1,0 +1,256 @@
+// 立体のろくろ（gl.mjs）の上に、2D の canvas で重ねる物: 自分の手と道具・案内（金の輪・深さの目盛り）・切り糸・泥水と水の滴。
+// 位置は gl.mjs の project（世界の点 → 板の上の位置）で決めるので、カメラが寄っても、土がぶれても、手は土の縁に付いたまま動く。
+//
+// 手と道具の絵（2026-12-03 オーナー「リアルで本格的にろくろをやってるような体験」。続けて「腕がなんかリアルすぎる」で、ゲームの絵柄（アニメ調の塗り）に描き直した。
+// 原画と指示文は asset_sources/ui/rokuro-pov-20261203/）は、
+// 座った自分の目から見た手。どの絵も前腕が絵の下の辺から入るので、前腕が画面の外の肩へ向くように回して置き、下の辺を画面の外まで伸ばす。
+//   芯出し: 両手で土の脇を包む（左手の絵を反転して右手）／穴あけ: 両手の親指を真ん中に沈める
+//   挽き上げ: 外の手を壁に沿わせ、断面図で内側から支える指も示す
+//   形: 右手の木のコテを外の壁に当てる／糸切り: 両手で切り糸の持ち手を持ち、土の下を手前へ引き抜く
+//   穴あけと挽き上げの始めに、海綿（スポンジ）を絞って水を足す（土の艶が戻る）
+import { OPEN, PULL, wallProgress } from './model.mjs';
+import { ART, pullWallY, radiusAt } from './render.mjs';
+import { drawPullSection } from './guide-diagram.mjs';
+
+const clamp01 = v => Math.min(1, Math.max(0, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ready = im => im && im.complete && im.naturalWidth > 0;
+
+/**
+ * 手と道具の絵（build.py が出す）。ax, ay = 当たる所、bx = 前腕の下の辺の真ん中（絵の幅・高さに対する割合）。
+ * len = 絵の幅（世界の長さ。土の半径がおよそ 1）
+ */
+const SPRITES = {
+  cup: { ax: 0.996, ay: 0.163, bx: 0.373, ratio: 2.329, len: 1.75 },
+  thumb: { ax: 0.996, ay: 0.059, bx: 0.338, ratio: 1.962, len: 1.7 },
+  outside: { ax: 0.002, ay: 0.259, bx: 0.578, ratio: 2.248, len: 1.6 },
+  rib: { ax: 0.002, ay: 0.239, bx: 0.631, ratio: 2.104, len: 1.65 },
+  wire: { ax: 0.998, ay: 0.115, bx: 0.270, ratio: 1.608, len: 1.6 },
+  sponge: { ax: 0.206, ay: 0.464, bx: 0.688, ratio: 1.600, len: 1.7 },
+};
+export const POV_ART = Object.fromEntries(Object.keys(SPRITES).map(name => {
+  const im = new Image();
+  im.decoding = 'async';
+  im.src = new URL(`../../img/ui/rokuro/pov_${name}.webp`, import.meta.url).href;
+  return [name, im];
+}));
+const pullSectionArt = { thumb: POV_ART.thumb, outside: POV_ART.outside, hand_side: ART.hand_side, clay: ART.clay };
+
+/** 土の肌の様子: 挽き目の深さ（芯出しはなめらか、挽くほど筋が立ち、形のコテでならす）と濡れ具合（水を足すと艶が増し、乾くと落ちる） */
+export function surface(s, fx, dt) {
+  fx.wet = fx.wet ?? 0.85;
+  fx.wet = Math.max(0.5, fx.wet - dt * 0.025);
+  let ringAmp = 0;
+  if (s.step === 'open') ringAmp = 0.04;
+  else if (s.step === 'pull') ringAmp = 0.06 + 0.1 * clamp01(wallProgress(s) / (s.cfg?.pull.count ?? PULL.count));
+  else if (s.step === 'shape' || s.step === 'cut' || s.done) {
+    fx.ribbed = clamp01((fx.ribbed || 0) + (s.shapeGrab ? dt * 0.6 : 0));
+    ringAmp = lerp(0.16, 0.05, fx.ribbed);
+  }
+  return { ringAmp, wet: fx.wet };
+}
+
+/** 高さ y（世界）での、土の左右の縁（画面）。カメラから見た接点（少し手前）を使う */
+function edges(gl, p, y, extra = 0) {
+  const c = gl.clay(), r = Math.max(0.01, radiusAt(p, y)) + extra, ez = Math.max(1, gl.eye()[2]);
+  const k = Math.sqrt(Math.max(0, 1 - (r / ez) ** 2)), z = r * r / ez;
+  const l = gl.project(c.ox - r * k, y + c.lift, c.oz + z), R = gl.project(c.ox + r * k, y + c.lift, c.oz + z);
+  return { l, r: R, y: (l.y + R.y) / 2, scale: (l.scale + R.scale) / 2 };
+}
+
+/** 高さ y・半径 r の輪（世界）を画面に描く */
+function ring(ctx, gl, y, r, style, width, glow = 0, from = 0, to = Math.PI * 2) {
+  const c = gl.clay();
+  ctx.save();
+  ctx.strokeStyle = style; ctx.lineWidth = width;
+  if (!gl.software && glow > 0) { ctx.shadowColor = style; ctx.shadowBlur = glow; }
+  ctx.beginPath();
+  const n = 64;
+  for (let i = 0; i <= n; i++) {
+    const t = from + (to - from) * i / n, q = gl.project(c.ox + r * Math.cos(t), y + c.lift, c.oz + r * Math.sin(t));
+    if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+/**
+ * 手（道具）の絵を1枚置く。at = 当たる所（画面）、shoulder = 前腕を向ける先（画面の外の肩）、size = 絵の幅（px）。
+ * mirror で左右反転（左手の絵を右手に）。前腕は、絵の下の辺の帯を引き伸ばして画面の外まで続ける
+ */
+function place(ctx, name, at, shoulder, size, { mirror = false, alpha = 1, night = false } = {}) {
+  const sp = SPRITES[name], im = POV_ART[name];
+  if (!ready(im) || alpha <= 0.01) return false;
+  const sw = size, sh = sw * sp.ratio;
+  const vx = (sp.bx - sp.ax) * sw * (mirror ? -1 : 1), vy = (1 - sp.ay) * sh;
+  const rot = Math.atan2(shoulder.y - at.y, shoulder.x - at.x) - Math.atan2(vy, vx);
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  if (night) ctx.filter = 'brightness(0.82) saturate(0.92)';
+  ctx.translate(at.x, at.y);
+  ctx.rotate(rot);
+  if (mirror) ctx.scale(-1, 1);
+  ctx.drawImage(im, -sp.ax * sw, -sp.ay * sh, sw, sh);
+  const reach = Math.hypot(shoulder.x - at.x, shoulder.y - at.y) - Math.hypot(vx, vy) + sw * 0.35;
+  if (reach > 0) ctx.drawImage(im, 0, im.naturalHeight - 3, im.naturalWidth, 2, -sp.ax * sw, (1 - sp.ay) * sh - 1.5, sw, reach);
+  ctx.restore();
+  return true;
+}
+
+function drawParticles(ctx, parts) {
+  ctx.save();
+  for (const d of parts) {
+    ctx.globalAlpha = clamp01(d.life / d.max) * (d.alpha ?? 1);
+    ctx.fillStyle = d.color;
+    ctx.beginPath(); ctx.ellipse(d.x, d.y, d.r, d.r * (d.stretch || 1), 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+/** 糸（切り糸）: a → b の線。下に濃い縁を付けて、明るい盤の上でも見えるように */
+function thread(ctx, pts, alpha = 1) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const [color, width] of [['rgba(40,24,14,.55)', 3.4], ['rgba(250,244,230,.95)', 1.6]]) {
+    ctx.strokeStyle = color; ctx.lineWidth = width;
+    ctx.beginPath();
+    pts.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y));
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/** 1コマ重ねる。view = { ctx, w, h } */
+export function drawOverlay(view, s, p, fx, gl, { dt = 0.016, reduced = false, night = false } = {}) {
+  const { ctx, w, h } = view;
+  ctx.clearRect(0, 0, w, h);
+  const c = gl.clay(), H = Math.max(0.2, p.h), top = edges(gl, p, H), scale = edges(gl, p, H * 0.45).scale;
+  const L = { x: -w * 0.12, y: h * 1.18 }, R = { x: w * 1.12, y: h * 1.18 }; // 左右の肩（画面の外）
+  const size = name => SPRITES[name].len * scale * 1.08; // 手は土より少し手前にあるので、少し大きく
+  const hand = (name, at, shoulder, o = {}) => place(ctx, name, at, shoulder, size(name), { night, ...o });
+  const contacts = [];
+  const pressing = s.wasPress && !s.needRelease;
+
+  // 工程が変わった: 穴あけと挽き上げの始めに水を足す。糸を引いた時から数える
+  if (fx.lastStep !== s.step) {
+    if (s.step === 'open' || s.step === 'pull') { fx.sponge = 0; fx.spongeInterrupted = false; fx.wet = 1; }
+    fx.toolAlpha = reduced ? 1 : 0.25;
+    fx.lastStep = s.step;
+  }
+  if (fx.sponge != null) fx.sponge += dt;
+  if (pressing || s.done) fx.spongeInterrupted = true;
+  const sponging = !fx.spongeInterrupted && fx.sponge != null && fx.sponge < 1.8;
+  const spongeTarget = sponging ? Math.min(1, fx.sponge / 0.25, (1.8 - fx.sponge) / 0.3) : 0;
+  fx.spongeAlpha = reduced ? 0 : lerp(fx.spongeAlpha ?? 0, spongeTarget, 1 - Math.exp(-dt * 20));
+  fx.toolAlpha = lerp(fx.toolAlpha, 1, 1 - Math.exp(-dt * 18));
+  const visibleHand = fx.toolAlpha * (1 - fx.spongeAlpha);
+  if (s.done) fx.cutT = (fx.cutT ?? 0) + dt; else fx.cutT = null;
+
+  if (fx.spongeAlpha > 0.01) {
+    // 海綿を土の上で絞る（少し沈んで、戻る）
+    const t = fx.sponge, dip = Math.sin(Math.min(1, t / 0.9) * Math.PI) * 0.12;
+    const at = gl.project(c.ox + 0.1, H + 0.55 - dip + c.lift, c.oz + 0.15);
+    hand('sponge', at, R, { alpha: fx.spongeAlpha });
+    fx.dropAcc = (fx.dropAcc || 0) + (sponging && t > 0.3 && t < 1.4 ? dt * 16 : 0);
+    const parts = fx.parts || (fx.parts = []);
+    while (fx.dropAcc >= 1) {
+      fx.dropAcc -= 1;
+      parts.push({ x: at.x + (Math.random() - 0.5) * scale * 0.18, y: at.y, vx: (Math.random() - 0.5) * 12, vy: 40 + Math.random() * 60, r: 1.4 + Math.random() * 1.6, stretch: 2.2, life: 0.9, max: 0.9, color: 'rgba(214,232,255,.85)', alpha: 0.9, floor: top.y });
+    }
+  }
+  if (s.step === 'center' && !s.done) {
+    // 両手で土の脇を包む。押すほど深く包み、指が土にかかる
+    const k = s.pressure, m = edges(gl, p, H * 0.42), inset = scale * (0.02 + k * 0.12);
+    hand('cup', { x: m.l.x + inset, y: m.l.y }, L);
+    hand('cup', { x: m.r.x - inset, y: m.r.y }, R, { mirror: true });
+    if (k > 0.2) contacts.push(m.l, m.r);
+  } else if (s.step === 'open' && !s.done) {
+    // 両手の親指を真ん中に沈める（押している間だけ深く）
+    const y = H + 0.03 - s.depth * 0.45;
+    const lt = gl.project(c.ox - 0.06, y + c.lift, c.oz + 0.06), rt = gl.project(c.ox + 0.06, y + c.lift, c.oz + 0.06);
+    hand('thumb', lt, L, { alpha: visibleHand });
+    hand('thumb', rt, R, { mirror: true, alpha: visibleHand });
+    if (pressing) contacts.push(lt, rt);
+    if (s.tier !== 'easy') {
+      // 深さの目盛り（土の右）: 金の帯で離す、赤い線は底が抜ける所
+      const gx = Math.min(w - 30, top.r.x + scale * 0.95), gy0 = top.y - scale * 0.05, gh = Math.min(h * 0.42, scale * 1.5);
+      ctx.save();
+      ctx.fillStyle = 'rgba(12,8,6,.62)'; ctx.beginPath(); ctx.roundRect(gx - 20, gy0 - 12, 40, gh + 24, 20); ctx.fill();
+      const open = s.cfg?.open ?? OPEN, [a, b] = open.target;
+      ctx.fillStyle = 'rgba(242,193,78,.35)'; ctx.fillRect(gx - 17, gy0 + gh * a, 34, gh * (b - a));
+      ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 3; ctx.strokeRect(gx - 17, gy0 + gh * a, 34, gh * (b - a));
+      ctx.fillStyle = '#e0573a'; ctx.fillRect(gx - 17, gy0 + gh * open.pierce - 2, 34, 5);
+      ctx.fillStyle = '#d8a07a'; ctx.beginPath(); ctx.roundRect(gx - 8, gy0, 16, Math.max(2, gh * s.depth), 8); ctx.fill();
+      const my = gy0 + gh * s.depth;
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(gx - 26, my); ctx.lineTo(gx - 42, my - 11); ctx.lineTo(gx - 42, my + 11); ctx.fill();
+      ctx.restore();
+    }
+  } else if (s.step === 'pull' && !s.done) {
+    // 内側から支えられる、器の底から口の縁の手前までを挽く
+    const fy = s.pull ? clamp01(s.handY) : 0;
+    // 採点と白い輪は入力値を使い、絵の手だけ次の回の開始位置へなめらかに戻す
+    fx.handY = reduced ? fy : lerp(fx.handY ?? fy, fy, 1 - Math.exp(-dt * (s.pull ? 35 : 10)));
+    const out = edges(gl, p, pullWallY(p, fx.handY), 0.02).r;
+    hand('outside', out, R, { alpha: visibleHand * (s.pull ? 1 : 0.85) });
+    // 金の輪（目標）と白い輪（指）は手より上に描く
+    if (s.pull) {
+      if (s.tier !== 'easy') {
+        const gy = pullWallY(p, s.guide);
+        ring(ctx, gl, gy, radiusAt(p, gy) + 0.07, '#f2c14e', 5, 14);
+      }
+      const hy = pullWallY(p, fy);
+      ring(ctx, gl, hy, radiusAt(p, hy) + 0.05, 'rgba(255,255,255,.85)', 2.5);
+      contacts.push(out);
+    } else if (s.tier !== 'easy') {
+      const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 220);
+      const start = pullWallY(p, 0);
+      ring(ctx, gl, start, radiusAt(p, start) + 0.07, `rgba(242,193,78,${0.5 + pulse * 0.5})`, 4 + pulse * 3, 10 + pulse * 10);
+    }
+    drawPullSection(ctx, fx.handY, pullSectionArt);
+  } else if (s.step === 'shape' && !s.done) {
+    // 右手のコテを外の壁に当てる（触っていない間は少し離す）
+    // 当てる高さは器の胴（ハガルの脚の上）
+    const stem = (p.stem ?? 0.42) * clamp01(p.neck || 0), y = H * (stem + (1 - stem) * 0.5);
+    const q = edges(gl, p, y, 0.02).r, off = s.shapeGrab ? 0 : scale * 0.16;
+    hand('rib', { x: q.x + off, y: q.y }, R, { alpha: visibleHand * (s.shapeGrab ? 1 : 0.75) });
+    if (s.shapeGrab) contacts.push(q);
+  }
+  if ((s.step === 'cut' || s.done) && !sponging) {
+    // 糸切り: 両手で持ち手を持ち、糸は土の向こう側を回る。引くと、土の下をくぐって手前へ抜ける
+    const t = s.done ? clamp01((fx.cutT ?? 0) / 0.45) : 0, away = s.done ? clamp01(((fx.cutT ?? 0) - 0.5) / 0.7) : 0;
+    const rb = Math.max(0.3, p.Rb) + 0.03, pull = t * 0.5 + away * 0.6;
+    const hz = c.oz + rb * 0.6 + 0.45 + pull, hy = 0.08 - away * 0.25;
+    const lh = gl.project(c.ox - rb - 0.5 + t * 0.25, hy, hz), rh = gl.project(c.ox + rb + 0.5 - t * 0.25, hy, hz);
+    const midZ = c.oz + lerp(-rb, rb + 0.3, t) + pull * 0.5;
+    const alpha = (1 - away) * visibleHand;
+    if (midZ < c.oz + rb * 0.9) {
+      const base = edges(gl, p, 0.0, 0.03);
+      thread(ctx, [lh, { x: base.l.x, y: base.l.y + 1 }], alpha);
+      thread(ctx, [rh, { x: base.r.x, y: base.r.y + 1 }], alpha);
+    } else {
+      thread(ctx, [lh, gl.project(c.ox, 0.02, midZ), rh], alpha);
+    }
+    hand('wire', lh, L, { alpha });
+    hand('wire', rh, R, { mirror: true, alpha });
+  }
+
+  // 跳ねる泥水（ろくろが速く、手が触れている所から）と、海綿から落ちる水
+  const parts = fx.parts || (fx.parts = []);
+  if (reduced) parts.length = 0;
+  else {
+    fx.slipAcc = (fx.slipAcc || 0) + (contacts.length ? s.speed * 30 * dt : 0);
+    while (fx.slipAcc >= 1) {
+      fx.slipAcc -= 1;
+      if (parts.length >= 90) continue;
+      const at = contacts[Math.floor(Math.random() * contacts.length)], side = at.x < w / 2 ? -1 : 1;
+      parts.push({ x: at.x, y: at.y, vx: side * (40 + Math.random() * 140) * s.speed, vy: -30 - Math.random() * 70, r: 1.2 + Math.random() * 2.2, life: 0.55, max: 0.55, color: Math.random() < 0.5 ? '#6f432d' : '#8f5c42', alpha: 0.85 });
+    }
+    for (const d of parts) {
+      d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 420 * dt; d.life -= dt;
+      if (d.floor != null && d.y >= d.floor) d.life = 0; // 水の滴は土の上で消える
+    }
+    for (let i = parts.length - 1; i >= 0; i--) if (parts[i].life <= 0) parts.splice(i, 1);
+  }
+  drawParticles(ctx, parts);
+}

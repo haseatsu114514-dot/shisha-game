@@ -1,0 +1,44 @@
+{
+  "dialogues": [
+    {
+      "dialogue_id": "ch3_kumogama_first",
+      "lines": [
+        { "speaker": "", "text": "路地の敷石に、割れた器のかけらが埋め込まれている。" },
+        { "speaker": "", "text": "戸を開けると、棚に素焼きの器がずらりと並んでいた。" },
+        { "speaker": "meguru", "face": "normal", "text": "お兄さん、まず手、見せて。挨拶は置いといても腐らないよ" },
+        { "speaker": "hajime", "face": "surprise", "text": "手……ですか？" },
+        { "speaker": "", "text": "差し出した手を、男は黙ってひっくり返した。" },
+        { "speaker": "meguru", "face": "smile", "text": "……小さい火傷。火を扱う手だね。うん、座っていいよ" },
+        { "speaker": "hajime", "face": "surprise", "text": "棚の器、裏に雲の印……これ、雲窯のハガルですか？" },
+        { "speaker": "meguru", "face": "normal", "text": "ハガルって言うの？　店の人に形を頼まれて焼いたんだ" },
+        { "speaker": "meguru", "face": "smile", "text": "雲はうちの窯印。僕は瀬戸メグル、雲窯の二代目だよ" }
+      ]
+    },
+    {
+      "dialogue_id": "ch3_kumogama_guide",
+      "lines": [
+        { "speaker": "hajime", "face": "smile", "text": "逢縁はじめです。シーシャに使うんです。底の穴を煙が通ります" },
+        { "speaker": "hajime", "face": "normal", "text": "俺にも、こういうの挽けますか？" },
+        { "speaker": "meguru", "face": "normal", "text": "挽けるよ。きれいに挽かなくていい。きれいな器はね、嘘をつくから" },
+        { "speaker": "meguru", "face": "smile", "text": "はじめくんの器には、うちの青い釉薬をかけようか" },
+        { "speaker": "meguru", "face": "normal", "text": "熱が入ると、青が朱に変わる。器にも、熱を喋らせたくてさ" }
+      ]
+    },
+    {
+      "dialogue_id": "ch3_kumogama_return",
+      "lines": [{ "speaker": "meguru", "face": "smile", "text": "おかえり、はじめくん。戸はそっとね、あれ意外と根に持つから" }]
+    },
+    {
+      "dialogue_id": "ch3_kumogama_firing",
+      "lines": [{ "speaker": "meguru", "face": "normal", "text": "半乾きになったら脚を削って、穴も開けとく。明日おいで" }]
+    },
+    {
+      "dialogue_id": "ch3_kumogama_drying",
+      "lines": [{ "speaker": "meguru", "face": "normal", "text": "まだ乾いてないよ、明日おいで。急かして早くなるのは僕の返事だけ" }]
+    },
+    {
+      "dialogue_id": "ch3_kumogama_pickup",
+      "lines": [{ "speaker": "meguru", "face": "smile", "text": "はじめくんの器、窯から出しておいたよ。……割らずに我慢した。君の器だからね" }]
+    }
+  ]
+}

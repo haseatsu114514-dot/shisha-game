@@ -3,6 +3,7 @@
 // 色の意味は本編と同じ: 管の色＝本編の目盛りの色、白い刻みの帯＝適温の目安、虹＝理想の温度、上の炎＝焦げる。
 // 見せ方（view.thermo の mode）: "bands"＝加熱前の帯だけ（詰め方）、"forecast"＝蒸らし後の目安の幅と針（蒸らし時間）、"live"＝今の温度の線と針。
 import { el } from "../../../core/util.js";
+import { setFlag } from "../../../core/dom-write.js";
 import { THERMO_RAINBOW_FILL, thermoPlatinumMark } from "../../../craft/thermometer.js";
 
 const THERMO = '<path d="M10 14.5v-9a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9v8"/>';
@@ -20,13 +21,20 @@ export function createThermo(icon) {
   const root = el("div.vtc-thermo", { hidden: true, role: "img", dataset: { test: "vt-craft-thermo" } }, [
     el("span.vtc-th-icon", { html: icon(THERMO) }), el("span.vtc-th-tube", [bar, pointer]), note,
   ]);
-  let sig = "";
+  let sig = "", glazeSource = null, glaze = null;
 
   /** spec: { node: 本編の .thermo, mode, label, note }。null なら隠す。 */
   function sync(spec) {
     const live = spec?.node;
-    if (!live) { root.hidden = true; sig = ""; return; }
+    if (!live) { setFlag(root, "hidden", true); sig = ""; return; }
     const part = (selector) => live.querySelector(selector);
+    const source = spec.mode === "live" ? part(".rokuro-glaze") : null;
+    if (source !== glazeSource) {
+      glaze?.remove();
+      glazeSource = source;
+      glaze = source?.cloneNode(true) || null;
+      if (glaze) root.append(glaze);
+    }
     const zoneLive = part(".thermo-zone"), bestLive = part(".thermo-optimal"), dangerLive = part(".thermo-danger"), rangeLive = part(".thermo-range");
     const platinumLive = [...live.querySelectorAll(".thermo-platinum")];
     const selected = live.dataset.selected !== "false";
@@ -45,9 +53,10 @@ export function createThermo(icon) {
     const value = spec.mode === "live" ? live.getAttribute("aria-valuetext") : "";
     const next = JSON.stringify([spec.mode, selected, live.style.getPropertyValue("--thermo-gradient"), box(zoneLive), box(bestLive), dangerLive?.style.bottom,
       platinumLive.map(box), modeState, forecast ? box(rangeLive) : null, shown ? temp.toFixed(4) : "", label, value, spec.note || ""]);
-    root.hidden = false;
+    setFlag(root, "hidden", false);
     if (next === sig) return;
     sig = next;
+    if (glaze) glaze.style.setProperty("--glaze-heat", source.style.getPropertyValue("--glaze-heat"));
     root.dataset.mode = spec.mode;
     root.dataset.selected = String(spec.mode === "forecast" ? forecast : selected);
     bar.style.background = live.style.getPropertyValue("--thermo-gradient") || "";

@@ -7,8 +7,8 @@ import { initStageFit } from "./core/stage-fit.js";
 import { initCraftStage } from "./craft/stage-layout.js";
 import { initIchidaiSwitch } from "./daily/ichidai-table.js";
 import { loadAll, loadDeferredDialogues, DB, bgUrl, setDotArtSource } from "./core/data.js";
-import { loadVnFonts } from "./core/vn-fonts.js";
 import { initLayers, imageReady, FRAME_ART } from "./core/ui.js";
+import { installAwardNotice } from "./core/award-notice.js";
 import { loadConfig, saveConfig, state, load, peekSave, consumeResumeOnBoot, requestResumeOnBoot, tickPlayTime } from "./core/state.js";
 import { unlockAudio } from "./core/audio.js";
 import { applyUiTheme, uiThemeFrame } from "./core/ui-theme.js";
@@ -22,6 +22,8 @@ import { gameLoadingOptions } from "./core/loading-context.js";
 import { vnTest, enableSeenLinePersistence, enableLogReload, tapAdvance } from "./vn/engine.js";
 import { initSideArea } from "./core/side-area.js";
 import { installSaveFailedNotice } from "./core/save-failed-notice.js";
+import { installAutosaveNotice } from "./core/autosave-notice.js";
+import { installStaleModuleRecovery } from "./core/stale-module-recovery.js";
 import { createDevInspector } from "./core/dev-inspector.js";
 import { createEventPreview } from "./core/dev-event-preview.js";
 import { createIsolatedEventPlayer } from "./core/dev-isolated-player.js";
@@ -51,6 +53,8 @@ export async function boot() {
   initStageFit($("#stage")); // 画面の当て方は共通部品（core/stage-fit.js・#3076）
   installRotateGuard(); // 縦持ちの回転ガード中は、制作の時計と音を止める（#2941）
   initLayers();
+  installAwardNotice(); // アワード獲得の知らせ（#4619）
+  installAutosaveNotice();
   installSaveFailedNotice(); // 端末で保存できるようになるまで未保存の印を出す。
   // DS風表示（上下2画面）は廃止して横画面一本にした（オーナー決定 2026-11-04／11-10）。
   // 以前に「DS風」を選んだ端末に残る表示設定は読まずに消すだけ（セーブ・設定には触れない）。
@@ -100,7 +104,8 @@ export async function boot() {
     primeLoadingArt(bootComic, [...($("#boot")?.querySelectorAll(".boot-comic img") || [])]);
   }
   const bootComic = comicLoadingRequired()
-    ? { ...gameLoadingOptions(peekSave()), fixed: true, onProceed: unlockAudio }
+    // 読み込み中に触れたら、その時に音を解禁する（準備完了の音を鳴らせるように。触れなければ「進む」のタップで解禁）
+    ? { ...gameLoadingOptions(peekSave()), fixed: true, onProceed: unlockAudio, onGesture: unlockAudio }
     : { context: "boot", chapter: 1 };
   let titleArt, titleArtPromise;
   await withLoading(async ({ report }) => {
@@ -142,7 +147,21 @@ export async function boot() {
       trial = await (await import("./daily/trpg-trial.js")).openTrpgTrial();
     } catch { showTitle(titleArt); } // 試遊を用意できなかった時は、ふだんのタイトルへ
   }
+  // 水着回の試写（Issue #4481）: ?trial=beach で、来る人・恋人を切り替えて、グループ場面→解散→「誰か誘う？」→締めを使い捨ての状態で通して読む。
+  // セーブは読み書きしない。本編の水着回は変えない（同じ台本・同じつなぎ方を使うだけ）。「タイトルへ戻る」でふだんのタイトルへ。
+  else if (new URLSearchParams(location.search).get("trial") === "beach") {
+    try {
+      trial = await (await import("./chapters/ch4-beach-trial.js")).openBeachTrial();
+    } catch (error) { console.error("[beach-trial]", error); showTitle(titleArt); }
+  }
   else showTitle(titleArt);
+  // 起動後の動的 import 取得失敗（公開更新で旧版チャンクが消えた場合）への復帰導線（#3463）。
+  // 起動中の失敗は index.html の受け皿が担うので、接続は起動が済んでからにする。
+  installStaleModuleRecovery({
+    canResume: () => resumeAfterUpdate(),
+    requestResume: requestResumeOnBoot,
+    reload: () => location.reload(),
+  });
   // タイトルを描けたことを確認してから、読み込み画面を閉じる。
   $("#boot").classList.add("done");
   setTimeout(() => $("#boot")?.remove(), 700);
@@ -159,7 +178,6 @@ async function warmUp() {
   // Foreground scene entry already requests its own fonts/data/images. Speculation
   // must yield before each job, and stop if START/LOAD changes its owner.
   const jobs = [
-    () => loadVnFonts(),
     () => loadDeferredDialogues(),
     // 店ロゴ・顔アイコン・地図の部品は、地図を開くときに uiArtReady と storeLogosReady が読む。
     () => imageReady(uiThemeFrame(document.documentElement.dataset.uiTheme), 15000, { keep: true }),
@@ -224,7 +242,7 @@ window.__remake = {
       if (name) kit.setMotionVariant(name);
       return Object.fromEntries(Object.keys(kit.ADOPTED_VARIANT).map((k) => [k, kit.motionVariant(k)]));
     },
-    // 場面ごとのモーショングラフィックスを本来の背景・会話つきで見る（cheki / tarot / gift / shift / shark / sketch / taste / hush / unveil）。
+    // 場面ごとのモーショングラフィックスを本来の背景・会話つきで見る（cheki / gift / shift / shark / sketch / taste / hush / unveil）。
     // 夜明けの天気は dawn-sun / dawn-cloud / dawn-rain / dawn-sick（DAY3→4）。くじのガラガラは garagara-S / -A / -B / -C、ラストワン賞は garagara-LAST（C賞のあとに続けて見るなら garagara-C+LAST）。連続は garagara-10 / -10A / -10S / -10LAST（5回なら garagara-5S）。章題は chapter-1 / -2 / -4 / -5。※今のセーブを上書きする
     async motion(name = "cheki") {
       const core = await import("./core/state.js");
@@ -251,10 +269,6 @@ window.__remake = {
         state.flags[`_lime_contact_${id}`] = true;
         await setBg(bgUrl("bg_tonari_inside", "night"));
         return motions.limeExchange(id, context);
-      }
-      if (name === "tarot") {
-        state.fortune = { char: "tsumugi" };
-        return play("remake_fortune_result", { bg: bgRef("bg_street") });
       }
       if (name === "gift") {
         await setBg(bgUrl("bg_tonari_inside", "night"));

@@ -448,6 +448,11 @@
       "dialogue_id": "shuraba_minto",
       "lines": [
         {
+          "type": "show_cg",
+          "cg_id": "cg_ch5_shuraba_minto",
+          "portrait_only": true
+        },
+        {
           "speaker": "minto",
           "face": "ura_normal",
           "text": "私たち、付き合ってるよね",
@@ -480,6 +485,10 @@
           "speaker": "hajime",
           "face": "sad",
           "text": "みんとなら笑って許してくれるって、甘えてた。……ごめん"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         }
       ],
       "branches": {
@@ -497,6 +506,11 @@
       "dialogue_id": "shuraba_tsumugi",
       "lines": [
         {
+          "type": "show_cg",
+          "cg_id": "cg_ch5_shuraba_tsumugi",
+          "portrait_only": true
+        },
+        {
           "speaker": "tsumugi",
           "face": "evil",
           "text": "……ちゃんと聞くのは、初めてです",
@@ -510,25 +524,29 @@
         },
         {
           "speaker": "tsumugi",
-          "face": "sad",
-          "text": "今も、一緒に描きたいもの、探してたのに"
+          "face": "evil",
+          "text": "そうですか。私だけじゃ、なかったんですね"
         },
         {
           "speaker": "tsumugi",
-          "face": "sad",
-          "text": "でも今は、スケッチブックを開く気になれません"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "sad",
-          "text": "少し、離れます。……今は、描きたくないです",
+          "face": "evil",
+          "text": "怒ってません。……全部、覚えてるだけです。いつ、どの席で、誰の隣にいたか",
           "beat": 400,
           "duck": true
         },
         {
+          "speaker": "tsumugi",
+          "face": "evil",
+          "text": "だから、どこにも行かないでください。……ね、はじめさん"
+        },
+        {
           "speaker": "hajime",
           "face": "sad",
-          "text": "……分かった。ごめん"
+          "text": "……つむぎちゃん"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         }
       ],
       "branches": {
@@ -545,6 +563,11 @@
     {
       "dialogue_id": "shuraba_rio",
       "lines": [
+        {
+          "type": "show_cg",
+          "cg_id": "cg_ch5_shuraba_rio",
+          "portrait_only": true
+        },
         {
           "speaker": "rio",
           "face": "serious",
@@ -578,6 +601,10 @@
           "speaker": "hajime",
           "face": "sad",
           "text": "取り替えるつもりは……いや。そう扱いました"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         }
       ],
       "branches": {
@@ -594,6 +621,11 @@
     {
       "dialogue_id": "shuraba_ageha",
       "lines": [
+        {
+          "type": "show_cg",
+          "cg_id": "cg_ch5_shuraba_ageha",
+          "portrait_only": true
+        },
         {
           "speaker": "ageha",
           "face": "serious",
@@ -627,6 +659,10 @@
           "speaker": "hajime",
           "face": "sad",
           "text": "……察してほしいって、黙ってた"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         }
       ],
       "branches": {
@@ -643,6 +679,11 @@
     {
       "dialogue_id": "shuraba_mashiro",
       "lines": [
+        {
+          "type": "show_cg",
+          "cg_id": "cg_ch5_shuraba_mashiro",
+          "portrait_only": true
+        },
         {
           "speaker": "mashiro",
           "face": "sad",
@@ -676,6 +717,10 @@
           "speaker": "hajime",
           "face": "sad",
           "text": "……うん。今日は、追いかけない"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         }
       ],
       "branches": {
@@ -693,6 +738,11 @@
       "dialogue_id": "shuraba_samechan",
       "lines": [
         {
+          "type": "show_cg",
+          "cg_id": "cg_ch5_shuraba_samechan",
+          "portrait_only": true
+        },
+        {
           "speaker": "samechan",
           "face": "ventriloquism",
           "text": "勇者よ、ほかの者にも誓いを立てていたのか",
@@ -702,13 +752,18 @@
         {
           "speaker": "",
           "face": "",
-          "text": "サメちゃんは右手からコロちゃんを外して、膝に置いた。"
+          "text": "サメちゃんはコロちゃんをはめた右手を、膝に下ろした。"
         },
         {
           "speaker": "samechan",
           "face": "serious",
           "text": "今は、わしが話すのじゃ",
           "beat": 400
+        },
+        {
+          "speaker": "samechan",
+          "face": "serious",
+          "text": "……ひどいのじゃ"
         },
         {
           "type": "condition",
@@ -731,6 +786,10 @@
           "speaker": "hajime",
           "face": "sad",
           "text": "……信じて待ってくれてたのに、隠してました。ごめんなさい"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         }
       ],
       "branches": {
@@ -748,15 +807,15 @@
       "dialogue_id": "shuraba_hiyori",
       "lines": [
         {
+          "type": "show_cg",
+          "cg_id": "cg_ch5_shuraba_hiyori",
+          "portrait_only": true
+        },
+        {
           "speaker": "hiyori",
           "face": "normal",
           "text": "私にも、好きって言ってくれたよね",
           "beat": 500
-        },
-        {
-          "speaker": "hiyori",
-          "face": "sad",
-          "text": "……大丈夫って、先に言いそうになっちゃった"
         },
         {
           "type": "condition",
@@ -766,11 +825,20 @@
         },
         {
           "speaker": "hiyori",
-          "face": "serious",
-          "text": "大丈夫じゃないよ、今は",
-          "inner": "怒っていい。笑って片付けなくていい",
+          "face": "office_mukii",
+          "text": "……ごめん、もう無理。儚い女は、やめた"
+        },
+        {
+          "speaker": "hiyori",
+          "face": "axe_shout",
+          "text": "ちょっと表、出ようか。斧、持ってきてるから",
           "beat": 400,
           "duck": true
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "持ってきてるの！？ ……ごめん、ほんとにごめん"
         },
         {
           "speaker": "hiyori",
@@ -781,6 +849,10 @@
           "speaker": "hajime",
           "face": "sad",
           "text": "……平気な顔、させようとしてました"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         }
       ],
       "branches": {
@@ -799,6 +871,11 @@
       "comment": "DSR20 ヌールの修羅場の反応。ヌールはドバイにいるので、テレビ電話で加わる（オーナー「修羅場イベントではテレビ電話で参戦」）。第5章の打ち上げ（ch5-party-plan.js）とスタッフロールの後（ch5-progress.js）の両方で読む。許し・別れは決めない。 petit_noticed は、この人の「気づきかけ」（petit_notice_noor）を読んだ保存だけに足す一行。",
       "lines": [
         {
+          "type": "show_cg",
+          "cg_id": "cg_ch5_shuraba_noor",
+          "portrait_only": true
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "カウンターに立てかけたスマホの画面に、ヌールさんが映っていた。"
@@ -811,7 +888,7 @@
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "serious",
           "text": "……聞こえてたよ、ハジメ。ドバイまで、ちゃんと",
           "beat": 500
         },
@@ -828,7 +905,7 @@
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "sad",
           "text": "遠いから、隠せると思った？ それとも、遠いから、言わなくていいと思った？",
           "duck": true
         },
@@ -852,6 +929,10 @@
           "speaker": "hajime",
           "face": "sad",
           "text": "……はい。話せる時まで、待ってます"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         }
       ],
       "branches": {
@@ -1266,7 +1347,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "それだけ言うと、サメちゃんはコロちゃんを外して、膝に置いた。"
+          "text": "それだけ言うと、サメちゃんは右手のコロちゃんを、そっと膝に伏せた。"
         },
         {
           "speaker": "samechan",
@@ -1428,7 +1509,7 @@
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "serious",
           "text": "砂丘で言ったこと、私は本気だった。ハジメは？"
         },
         {
@@ -1458,17 +1539,17 @@
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "sad",
           "text": "遠いのは、ハジメのせいじゃない。でも、黙ってたのは、ハジメが決めたこと"
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "serious",
           "text": "許すかどうかは、まだ決めない。砂を見るみたいに、もう少し時間をかけたいの"
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "sad",
           "text": "次にかけるのは、私から。……それまで、待ってて"
         },
         {

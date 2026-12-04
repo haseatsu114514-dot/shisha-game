@@ -24,7 +24,7 @@ const facesFor = (style, character) =>
 // 画風ごとの置き場所まで照合する（同じファイル名の別の画風を取り違えない）
 const artStem = character => ({ uezono: "maezono", sensu: "sui" })[character] || character;
 const expectedSrc = (style, character, face) =>
-  `/${style === "new" ? "character_variants/new" : "characters"}/${artStem(character)}/chr_${artStem(character)}_${face}.webp`;
+  `/${style === "new" ? "character_variants/new/handdrawn" : "characters"}/${artStem(character)}/chr_${artStem(character)}_${face}.webp`;
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const browser = await chromium.launch({
   headless: true,

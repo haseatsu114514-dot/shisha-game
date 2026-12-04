@@ -2,6 +2,7 @@ import { withMinigameStyles } from "./minigame-styles.js";
 import { openMinigamePause } from "./minigame-pause.js";
 // Caller awaits preceding VN. Practice never reads or writes story/save state.
 import { el } from "../core/util.js";
+import { anySignal } from "../core/abort-signal.js";
 import { buildVersioned } from "../core/asset-version.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { onStageFit } from "../core/stage-fit.js";
@@ -125,8 +126,19 @@ function shortHiyori(text, phase, shot, called, context, actor) {
   return actor === "opponent" ? "私も投げるね" : "肩の力を抜いてね";
 }
 
+// 斧投げの CSS を読んでいる間も、同じ舞台への二度目の呼び出しには一度目と同じ約束を返す
+// （始まった後の startAxeThrow の active と同じ決まり。CSS を後から読む形にした 1bebe1b5 で、読み込み中だけ崩れていた）
+const starting = new WeakMap();
 export function runAxeThrow(options = {}) {
-  return withMinigameStyles("axe", options.signal, () => startAxeThrow(options));
+  const host = options.host === undefined ? document.getElementById("stage") || document.getElementById("axe-app") : options.host;
+  const known = host && typeof host === "object" ? starting.get(host) ?? active.get(host) : null;
+  if (known) return known;
+  const flow = withMinigameStyles("axe", options.signal, () => startAxeThrow(options));
+  if (!host || typeof host !== "object") return flow;
+  starting.set(host, flow);
+  const clear = () => { if (starting.get(host) === flow) starting.delete(host); };
+  flow.then(clear, clear);
+  return flow;
 }
 
 function startAxeThrow({ host = document.getElementById("stage") || document.getElementById("axe-app"),
@@ -580,6 +592,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
         ]),
       ]),
     ]),
+    el("span.axe-flick-caption", { "aria-hidden": "true", text: "枠内で上へフリック" }),
   ]);
   let swipeShown = false, arrowBend = 0;
   pullHandle.addEventListener("animationend", e => {
@@ -639,12 +652,12 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
   // 的は中央。狙いの札（通常・青の宣言）は的の上に重ね、構えたら消える。回転ゲージは的のすぐ右に縦で立つ。
   // 左は見守りの一言とチャレンジ（投げている間は消える）、右は結果と操作のボタンだけ。
   const throwZone = el("div.axe-throw", { dataset: { test: "axe-throw" } }, [action, retry]);
-  const aimPanel = tapPull ? el("div.axe-aim-panel", [callControls]) : calls;
+  const aimPanel = tapPull ? el("div.axe-aim-panel", [callControls]) : null;
   const boardPane = el("div.axe-board-pane", [
-    el("p.axe-legend", { text: "赤6 · 5の円 · リング4〜1 · 宣言した青7／8" }), artBoard, board, zoom, aimPanel, status, handFront]),
+    el("p.axe-legend", { text: "赤6 · 5の円 · リング4〜1 · 宣言した青7／8" }), artBoard, board, zoom, calls, status, handFront]),
     side = el("aside.axe-side", { dataset: { test: "axe-side" } }, [matchScore, goals, companionCard]),
     panel = el("aside.axe-panel", [matchRecords, steps, liveScore, resultCard, note, feedback, steadiness, stability, keyhint, controls, throwZone]);
-  const body = el("div.axe-body", [side, boardPane, timing, panel]);
+  const body = el("div.axe-body", [side, boardPane, aimPanel, timing, panel]);
   // #2729 (2026-11-08): the per-throw strip shares the sign's row (between the title and the total), so the board gets that row's height.
   if (scorePill) scorePill.append(scoreFigures, scoreboard); else heading.insertBefore(scoreboard, total);
   root.append(heading, body, announcement);
@@ -786,7 +799,13 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
     const timeout = new AbortController(), timer = setTimeout(() => timeout.abort(), 15000);
     const stopTimer = () => clearTimeout(timer);
     lifetime.signal.addEventListener("abort", stopTimer, { once: true });
-    fetch(new URL("../../data/manifest.json", import.meta.url), { cache: "no-cache", signal: AbortSignal.any([lifetime.signal, timeout.signal]) })
+    let signal;
+    // 最初の取得も Promise の中で始め、同期的な失敗でも下の「failed」（再試行の案内）へ入れる（#4612）
+    Promise.resolve()
+      .then(() => {
+        signal = anySignal([lifetime.signal, timeout.signal]);
+        return fetch(new URL("../../data/manifest.json", import.meta.url), { cache: "no-cache", signal });
+      })
       .then(response => { if (!response.ok) throw new Error("Axe artwork catalogue unavailable"); return response.json(); })
       .then(manifest => {
         if (phase === "closed") return;
@@ -795,7 +814,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
         if (tutorial) {
           if (!manifest.portraits?.maki?.faces?.includes("normal")) throw new Error("Teacher artwork missing from catalogue");
           lessonArt.push(decodeArt(faceArt("maki", "normal").src),
-            fetch(new URL("../../../data/dialogue/axe_tutorial.json", import.meta.url), { signal: AbortSignal.any([lifetime.signal, timeout.signal]) })
+            fetch(new URL("../../../data/dialogue/axe_tutorial.json", import.meta.url), { signal })
               .then(response => { if (!response.ok) throw new Error("Axe lesson unavailable"); return response.json(); })
               .then(data => {
                 coachLines = Object.fromEntries(data.dialogues.map(dialogue => [dialogue.lines[0].id, dialogue.lines.map(line => line.text).join("\n")]));
@@ -814,7 +833,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
         showFace(companion.faces[0]);
         return Promise.all([
           ...[...artwork, ...companion.faces.map(face => faceArt(portraitKey, face).src)].map(decodeArt),
-          ...(versus ? [fetch(new URL("../../../data/dialogue/axe_versus.json", import.meta.url), { signal: AbortSignal.any([lifetime.signal, timeout.signal]) })
+          ...(versus ? [fetch(new URL("../../../data/dialogue/axe_versus.json", import.meta.url), { signal })
             .then(response => { if (!response.ok) throw new Error("Axe match dialogue unavailable"); return response.json(); })
             .then(data => {
               matchLines = Object.fromEntries((opponent === "adam" ? data.axe_versus.adam.lines : data.axe_versus.lines).map(line => [line.id, line.text]));

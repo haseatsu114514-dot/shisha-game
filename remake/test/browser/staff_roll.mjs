@@ -52,9 +52,9 @@ const readResult = page => page.evaluate(() => Object.fromEntries([...document.q
 
 async function openSlot(page, turbo = true) {
   await page.reload();
-  await page.locator(dt("title-load")).click();
+  await page.locator(dt("title-continue")).click();
   await arm(page, turbo);
-  await page.locator(dt("slot-0")).click();
+
 }
 async function loadSlot(page, turbo = true) {
   await openSlot(page, turbo);

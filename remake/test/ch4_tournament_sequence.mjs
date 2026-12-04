@@ -43,7 +43,12 @@ async function run({ failure = null, abandon = false, invalidate = false, resume
     },
     startChapterFourCraft: (value, cs) => {
       const p = match.startChapterFourCraft(value, cs);
-      if (rulesVersion !== undefined) p.rulesVersion = rulesVersion;
+      if (rulesVersion !== undefined) {
+        p.rulesVersion = rulesVersion;
+        p.votes = Object.fromEntries(match.chapterFourJudges(p).map(judge => [judge, p.votes[judge]]));
+        delete p.craft.audienceIds;
+        delete p.personalBallots;
+      }
       return p;
     },
     newSession: initial,
@@ -144,7 +149,7 @@ assert.equal(success.value.flags._ch4.match.step, 11);
 assert.deepEqual(success.trace.filter(item => ["setup", "water", "mix", "pack", "holes", "place", "heat", "steam-time", "steam", "pull", "care1", "care2"].includes(item)),
   ["setup", "water", "mix", "pack", "holes", "place", "heat", "steam-time", "steam", "pull", "care1", "care2"]);
 assert(success.trace.indexOf("pull") < success.trace.indexOf("ch4_customer_1"));
-// #2031: 投票が動いた3回（提供・調整1・調整2の前）だけ途中順位を見せ、最後の票は結果画面に任せる。
+// #2031: 提供後に準備票と提供票、調整1回目の後に調整票を見せ、最後の票は結果画面に任せる。
 assert.deepEqual(success.trace.filter(item => String(item).startsWith("standings:")), ["standings:1", "standings:2", "standings:3"]);
 assert(success.trace.indexOf("standings:1") < success.trace.indexOf("ch4_customer_1"));
 assert(success.trace.indexOf("ch4_customer_1") < success.trace.indexOf("care1"));
@@ -157,7 +162,7 @@ for (const failure of ["pull", "care1", "care2"]) {
   const failed = await run({ failure });
   assert.equal(failed.error, undefined);
   assert.equal(failed.result.win, false);
-  if (failure === "pull") assert(!failed.trace.includes("care1"));
+  if (failure === "pull") assert(!failed.trace.some(item => item === "care1" || String(item).startsWith("standings:")));
   if (failure === "care1") assert(!failed.trace.includes("care2"));
 }
 const abandoned = await run({ abandon: true });
@@ -191,8 +196,8 @@ assert.equal(resumed.value.flags._ch4.match.voted, 4);
   // #3060: 開始前の掛け合いは制作の最初の工程・opening の前。
   assert(story(t, "prestart") < story(t, "opening"));
   // #3060: 提供開始の掛け合いは吸い出しの前、結果発表前の掛け合いは二度目の調整の後・結果の前。
-  assert(at(t, "standings:1") < story(t, "serve") && story(t, "serve") < at(t, "pull"));
-  assert(at(t, "standings:1") < story(t, "interlude_pull") && story(t, "interlude_pull") < story(t, "serve"));
+  assert(story(t, "serve") < at(t, "pull") && at(t, "pull") < at(t, "standings:1"));
+  assert(story(t, "interlude_pull") < story(t, "serve"));
   assert(story(t, "preresult") > at(t, "care2") && story(t, "preresult") < at(t, "retire"));
   assert(story(t, "opening") < at(t, "setup"));
   assert(at(t, "pack") < story(t, "packed") && story(t, "packed") < at(t, "holes"));
@@ -200,8 +205,7 @@ assert.equal(resumed.value.flags._ch4.match.voted, 4);
   assert(at(t, "standings:2") < story(t, "interlude1") && story(t, "interlude1") < at(t, "ch4_craft_advice_9"));
   assert(at(t, "ch4_craft_advice_9") < at(t, "ch4_customer_1"));
   assert(at(t, "standings:3") < story(t, "interlude2") && story(t, "interlude2") < at(t, "ch4_customer_2"));
-  // 提供後の掛け合いには実際の順位を渡す。版4（#3916 WIN12・相手の曲線−2.5）では炭/調整96の一台は提供後も先頭のまま
-  // （なるに並ばれるのは92の一台。下の「なるを強くする」の検査で固定する）。
+  // 提供後の掛け合いには実際の順位を渡す。炭・調整96の一台は提供後も先頭のまま。
   assert(t.includes("story:interlude1:1"));
   assert.deepEqual(success.value.flags._ch4.match.craft.tournamentStory.seen, ["prestart", "opening", "packed", "waiting", "interlude_pull", "serve", "interlude1", "interlude2", "preresult"]);
   // 保存から再開しても、読んだ掛け合いは繰り返さない。提供で失敗した一台に調整前の掛け合いは出ない。
@@ -242,8 +246,8 @@ assert.equal(resumed.value.flags._ch4.match.voted, 4);
   const average = await run({ quality: 89, rulesVersion: 1 });
   const legacyStrong = await run({ rulesVersion: 1 });
   const currentStrong = await run({ quality: 100 });
-  // 比較票を使う試合では、93の一台が提供後になるに先行され、最後の票で逆転する。
-  const currentContested = await run({ quality: 93 });
+  // 審査員4人の試合でも、なるの中盤のリードから最後の票で逆転する一台がある。
+  const currentContested = await run({ quality: 93.125 });
   assert.equal(currentContested.result.win, true);
   assert(legacyStrong.trace.includes("story:interlude1:1"), "Legacy strong crafts keep the original story context");
   assert.equal(currentStrong.result.win, true);
@@ -265,8 +269,8 @@ assert.equal(resumed.value.flags._ch4.match.voted, 4);
   assert.equal(told(legacyStrong, "interlude2").leader, "hajime");
   assert.equal(told(currentStrong, "interlude1").leader, "hajime");
   assert.equal(told(currentStrong, "interlude2").leader, "hajime");
-  assert.equal(told(currentContested, "interlude1").leader, "naru", "Current mid-game Naru lead is passed to the story, never a stale fixed rank");
-  assert.equal(told(currentContested, "interlude1").rank, 2);
+  assert.equal(told(currentContested, "interlude2").leader, "naru", "Current mid-game Naru lead is passed to the story, never a stale fixed rank");
+  assert.equal(told(currentContested, "interlude2").rank, 2);
 }
 const noAsk = await run({ ask: false });
 assert.deepEqual(noAsk.value.flags._ch4.match.craft.customerChecks, [false, false]);
@@ -277,17 +281,17 @@ const previewStorage = new Map();
 globalThis.localStorage = {getItem:key=>previewStorage.get(key)??null,setItem:(key,value)=>previewStorage.set(key,String(value))};
 growth.setGrowthPreview(true);
 const grown=await run(); assert.equal(grown.error,undefined);
-// 経験値はその場でレベルと火種になる（SBD108・SBD122）: 大会の学びの色の火2＋Lv.3までの白火4＋優勝の白火3（SBD110）
+// 経験値はその場でレベルと火種になる（SBD108・SBD122）: 大会の学びの色の火2＋Lv.3までの火種4＋優勝の火種3（SBD110）
 assert.equal(grown.value.growth.xp,525);assert.equal(grown.value.growth.earned,9);
 const grownReload=await run({resume:structuredClone(grown.value)});
 assert.equal(grownReload.value.growth.xp,525);assert.equal(grownReload.value.growth.earned,9,"保存から再開しても二重に渡さない");
 const grownLoss=await run({failure:"pull"});
-assert.equal(grownLoss.value.growth.xp,245);assert.equal(grownLoss.value.growth.earned,2,"敗北では Lv.2 の白火2だけ。色の火・優勝の白火は無い");
+assert.equal(grownLoss.value.growth.xp,245);assert.equal(grownLoss.value.growth.earned,2,"敗北では Lv.2 の火種2だけ。色の火・優勝の火種は無い");
 assert(match.resetChapterFourCraft(grownLoss.value));
 const grownRetry=await run({resume:structuredClone(grownLoss.value)});
 assert.equal(grownRetry.error,undefined);assert.equal(grownRetry.value.growth.xp,525);
 assert(grownRetry.trace.includes("story:opening:1"),"再挑戦は大会の最初からなので、開幕の掛け合いも読み直す");
-assert.equal(grownRetry.value.growth.earned,9,"再挑戦は順位の差分だけ。色の火種は完成後に一度、優勝の白火も一度");
+assert.equal(grownRetry.value.growth.earned,9,"再挑戦は順位の差分だけ。色の火種は完成後に一度、優勝の火種も一度");
 previewStorage.clear();
 // 版2の強化と同時に既存の操作補助を接続。明示的な3敗からだけ、次の一台に適用する。
 {

@@ -1,6 +1,6 @@
 // 斧投げBarの10投の三段階（#3779・daily/axe-bar-tiers.js と core/play-tiers.js）:
 // 段＝部門（初級 レク・中級 アマ・上級 プロ）。クリアはその部門の10投で、初級は B・中級と上級は A ランク以上だけ。
-// 3投練習・中断・対戦・レッスンは数えない。閉じた段は開かない・上級の白火は一度だけ・旧保存の取り込み（play-tiers.js の LEGACY.axe）。
+// 3投練習・中断・対戦・レッスンは数えない。閉じた段は開かない・上級の火種は一度だけ・旧保存の取り込み（play-tiers.js の LEGACY.axe）。
 import assert from "node:assert/strict";
 const storage = new Map();
 globalThis.localStorage = { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)), removeItem: k => storage.delete(k) };
@@ -74,10 +74,10 @@ assert.equal(axeTierClear(null), null);
   assert.deepEqual(tally(league("am", 35)), [], "中級の B では上級は開かない");
   assert.deepEqual(tally(league("am", A_LINE)), ["normal"]);
   assert.deepEqual(T.openTiers(s, "axe"), ["easy", "normal", "hard"]);
-  assert.equal(T.tierLine(s, "axe"), "初級✓ 中級✓ 上級— · 上級クリアで白火1");
+  assert.equal(T.tierLine(s, "axe"), "初級✓ 中級✓ 上級— · 上級クリアで火種1");
 }
 
-// 上級（プロの10投で A 以上）を初めてクリアしたら白火1つ。もう一度クリアしても、保存／読込でも二度は渡さない
+// 上級（プロの10投で A 以上）を初めてクリアしたら火種1つ。もう一度クリアしても、保存／読込でも二度は渡さない
 {
   const s = core.newState();
   core.setState(s);
@@ -89,7 +89,7 @@ assert.equal(axeTierClear(null), null);
   assert.deepEqual(T.recordTierClear(s, "axe", axeTierClear(league("pro", A_LINE))), ["hard"]);
   assert.equal(g.earned - start, 1);
   assert(g.rewards["axe-hard"]);
-  assert.match(T.tierUnlockNote("axe", ["hard"]), /斧投げの上級をクリア！ 白火が1つ届く/);
+  assert.match(T.tierUnlockNote("axe", ["hard"]), /斧投げの上級をクリア！ 火種が1つ届く/);
   assert.deepEqual(T.recordTierClear(s, "axe", axeTierClear(league("pro", 64))), []);
   core.save(); core.load(); growth.settleGrowth();
   assert.equal(core.state.growth.earned - start, 1, "二度は渡さない");

@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import vm from "node:vm";
+import { VOTE_SETTING_OPTIONS } from "../js/core/vote-style.js";
 import * as craftVersion from "../js/core/craft-version.js";
 const read = path => fs.readFile(new URL(path, import.meta.url), "utf8");
 const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
@@ -173,47 +174,45 @@ function el(selector, attrs = {}, children = []) {
 }
 const title = await load(await read("../js/scenes/title.js"), {
   el, bgUrl: () => "title-bg", layers: { hud: { classList: { remove: k => hudClasses.delete(k) } } },
-  showScreen: name => { body.dataset.screen = name; renders++; }, peekSave: () => ({}),
-  peekLatestSaveEntry: () => latest, saveHeadline: data => data ? `DAY ${data.day}` : "",
+  showScreen: name => { body.dataset.screen = name; renders++; },
+  peekResumeSaveEntry: () => latest, saveHeadline: data => data ? `DAY ${data.day}` : "",
   playBgm: k => events.push(k), stopBgm: fade => events.push(`stop:${fade}`),
   SE: { select() {} }, withScenePreparation: task => task, smokeWipe: fn => fn(), titleStartFade: fn => fn(), toast: () => {},
   modal: options => options.title === "設定" ? new Promise(resolve => configCloses.push(resolve)) : Promise.resolve(confirm),
   loadWithRecovery: async ({ initialSlot, beforeLoad }) => { loadRequests.push(initialSlot); return !!selectedSlot && await beforeLoad(); },
-  wipeSave: () => wipes++,
+  newGame: () => wipes++,
   resumeGame: () => events.push("resume"), startNewGame: () => events.push("new"),
   openGallery: () => new Promise(resolve => galleryCloses.push(resolve)),
   pickTitleArt: () => ({ ready: true, file: `art-${++picks}`, character: `character-${picks}`, url: "test" }),
   createUiThemeSelect: () => el("select"),
   LOOKS: [{ id: "classic", label: "現行" }, { id: "neo", label: "新版" }], DISABLED_LOOKS: ["neo"], normalizeLook: (value) => value || "classic", setLook() {},
-  CRAFT_VERSIONS: craftVersion.CRAFT_VERSIONS, normalizeCraftVersion: craftVersion.normalizeCraftVersion,
+  VOTE_SETTING_OPTIONS, normalizeCraftVersion: craftVersion.normalizeCraftVersion,
   config: {},
 }, { document: { body }, performance: { now: () => 0 }, window: {} });
 const art = { ready: true, file: "test", character: "test", url: "test" };
 const show = () => { buttons = new Map(); title.showTitle(art); };
 const click = async id => { buttons.get(id).onclick(); await new Promise(resolve => setImmediate(resolve)); };
 show(); assert.equal(body.dataset.screen, "title"); assert.equal(hudClasses.has("show"), false);
-// ロードは「つづきから」の行の中の押し所「セーブを選ぶ」（EXT02）、空いた1行は EXTRA（EXT01）
-assert.deepEqual([...buttons.keys()], ["title-new", "title-continue", "title-load", "title-extra", "title-gallery", "title-config"]);
+assert.deepEqual([...buttons.keys()], ["title-new", "title-continue", "title-extra", "title-gallery", "title-config"]);
 assert.equal(buttons.get("title-continue").querySelector(".ti-note").text, "DAY 12");
-assert.equal(buttons.get("title-load").querySelector(".ti-note"), undefined);
 for (const [id, closes] of [["title-gallery", galleryCloses], ["title-config", configCloses]]) {
   const before = renders, beforePicks = picks;
   await click(id); assert.equal(renders, before, "keep title until subview closes");
   closes.shift()(); await flush();
   assert.equal(renders, before + 1); assert.equal(picks, beforePicks, "closing a subview reuses the current art");
 }
-for (const id of ["title-new", "title-load"]) {
+for (const id of ["title-new", "title-continue"]) {
   const before = renders, beforePicks = picks;
   await click(id);
   assert.equal(renders, before + 1); assert.equal(picks, beforePicks, "cancelling reuses the current art");
   assert.equal(wipes, 0, "cancelling must not erase saves");
 }
-for (const [id, expected] of [["title-continue", "resume"], ["title-load", "resume"], ["title-new", "new"]]) {
+for (const [id, expected] of [["title-continue", "resume"], ["title-new", "new"]]) {
   show(); await click("title-gallery");
   selectedSlot = "slot1"; confirm = true;
   const before = renders, beforePicks = picks;
   await click(id); assert.deepEqual(events.slice(-2), ["stop:0", expected]);
-  if (expected === "resume") assert.equal(loadRequests.at(-1), id === "title-continue" ? latest : null);
+  if (expected === "resume") assert.equal(loadRequests.at(-1), latest);
   // Even while the wipe still has data-screen=title, the outgoing title is retired.
   galleryCloses.shift()(); await flush();
   assert.equal(renders, before); assert.equal(picks, beforePicks, "accepted exit never rebuilds title");
@@ -224,22 +223,46 @@ let before = renders; galleryCloses.shift()(); await flush(); assert.equal(rende
 await click("title-config"); body.dataset.screen = "map";
 before = renders; configCloses.shift()(); await flush(); assert.equal(renders, before);
 hudClasses.add("show"); show(); assert.equal(hudClasses.has("show"), false);
-console.log("PASS: direct continue uses the displayed latest save, LOAD opens the picker, and accepted exits and stale-close guards hold");
+console.log("PASS: direct continue uses the displayed save, and accepted exits and stale-close guards hold");
 
-// First narration must be entered even when the cold-open decoration is still decoding.
+// Pending decoration and BGM preparation must not gate narration or start music during the silent intro.
 let mounted = false, firstDialogue = null;
+const openingAudio = [];
+let finishColdOpen, finishTitle, showRoom;
+const coldOpenDone = new Promise(resolve => { finishColdOpen = resolve; });
+const titleDone = new Promise(resolve => { finishTitle = resolve; });
+const roomReady = new Promise(resolve => { showRoom = resolve; });
+const tonari = await load(await read("../js/scenes/tonari-opening.js"), {
+  DB: { dialogues: { ch1_opening: {} } },
+  sceneBg: () => ({ url: "/tonari.webp" }),
+  setBg: () => { openingAudio.push("tonari-scene"); return roomReady; },
+  imageReady: () => new Promise(() => {}),
+});
 const chapter = await load(await read("../js/chapters/ch1.js"), {
   state: { flags: {} }, hooks: {}, CRAFT_STEPS: [],
   DB: { dialogues: { ch1_cold_open: { dialogue_id: "ch1_cold_open", metadata: { effect: "smoke" }, lines: [] } } },
   setBg: async () => {},
   mountColdOpen: () => { mounted = true; return { ready: new Promise(() => {}), stop() {} }; },
-  play: dialogue => { firstDialogue = dialogue; return new Promise(() => {}); },
+  stopBgm: () => openingAudio.push("stop"),
+  preloadBgm: key => { openingAudio.push(`prepare:${key}`); return new Promise(() => {}); },
+  playBgm: key => openingAudio.push(`play:${key}`),
+  play: dialogue => { firstDialogue = dialogue; return coldOpenDone; },
+  playChapterPoem: async () => { openingAudio.push("poem"); return true; },
+  playCh1Title: () => { openingAudio.push("chapter-title"); return titleDone; },
+  playTonariOpening: tonari.playTonariOpening,
 });
 void chapter.startNewGame(); await flush();
 assert.equal(mounted, true);
 assert.equal(firstDialogue?.dialogue_id, "ch1_cold_open", "decoration decode must not gate first narration");
 assert.equal(firstDialogue.metadata.effect, "", "the existing cold-open scene still owns the presentation");
-console.log("PASS: pending decorative assets do not block the initial dialogue call");
+assert.deepEqual(openingAudio, ["stop", "prepare:tonari"], "only preload during the cold open");
+finishColdOpen(); await flush();
+assert.deepEqual(openingAudio, ["stop", "prepare:tonari", "poem", "chapter-title"], "no playback is requested during the poem or title");
+finishTitle({ cancelled: false }); await flush();
+assert.deepEqual(openingAudio, ["stop", "prepare:tonari", "poem", "chapter-title", "tonari-scene"], "enter tonari while its BGM is still loading");
+showRoom(); await flush();
+assert.deepEqual(openingAudio.slice(-2), ["tonari-scene", "play:tonari"], "request playback as the room opens, even before the first line");
+console.log("PASS: the opening stays silent through the poem and title, and pending assets never gate scene entry");
 // Display behavior still requires an actual browser; this assertion only protects the guard's presence.
 const css = await read("../css/daily.css");
 assert.match(css, /body\[data-screen="boot"\] #hud, body\[data-screen="title"\] #hud \{ display: none; \}/);

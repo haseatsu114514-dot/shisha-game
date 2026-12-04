@@ -200,10 +200,10 @@ await closeScenario(scenario);
 Object.assign(g, { nodes: ["B3", "B6", "B9"], paid: { B3: { any: 1 }, B6: { any: 1 }, B9: { any: 1 } },
   hidane: { any: 17, body: 0, sense: 0, wisdom: 0 }, earned: 204, target: "K07" });
 scenario = (await openScenario()).done;
-assert.match(targetLine(), /色の台座1（白火も可）/);
+assert.match(targetLine(), /色の台座1（火種も可）/);
 button("BG1").click();
-assert.match(root.querySelector(".gb-p-sub").textContent, /上限に届いた後は白火でもはまる/);
-assert.equal(root.querySelector('[data-test="board-light"]').textContent, "はめる（白火1）");
+assert.match(root.querySelector(".gb-p-sub").textContent, /上限に届いた後は、火種でもはまる/);
+assert.equal(root.querySelector('[data-test="board-light"]').textContent, "はめる（火種1）");
 button("K07").click(); root.querySelector('[data-test="board-towards"]').click();
 assert.equal(button("K07").dataset.status, "pending", "The capped white fire crosses the gate");
 await closeScenario(scenario);
@@ -302,7 +302,7 @@ for (const preference of ["classic", "new"]) {
     [{ kind: "lesson", id: "M-W1", who: "tsumugi" }, true], [{ kind: "skill", id: "K01" }, true]]) {
     panelGrowth.known = known;
     const image = panelContext.panelPortrait(node, "open"), { args, p } = cropCalls.at(-1);
-    assert.equal(args[2], undefined, `${node.kind}/${known}: the board follows the VN setting`);
+    assert.equal(args[2], node.kind === "skill" ? preference : undefined, `${node.kind}/${known}: the board follows the VN setting`);
     const who = node.kind === "skill" ? "hajime" : node.who;
     const expectedStyle = who === "hajime" ? "classic" : preference;
     assert.equal(p.style, expectedStyle);
@@ -323,7 +323,7 @@ assert.equal(data.portraitInfo("rio", "normal").style, "new", "Rio has new artwo
 assert.equal(panelContext.boardFaceUrl("rio"), "img/ui/growth_board/faces/new/rio.webp", "new artwork: new card face");
 panelGrowth.known = true;
 const rioPanel = panelContext.panelPortrait({ kind: "lesson", id: "M-W1", who: "rio" }, "open");
-assert.match(rioPanel.attrs.src, /sprites\/character_variants\/new\/rio\//);
+assert.match(rioPanel.attrs.src, /sprites\/character_variants\/new\/handdrawn\/rio\//);
 assert.equal(rioPanel.style.top, `${Math.round(64 - frames.new.rio.eye[1] * 82 / (frames.new.rio.unit * panelContext.perUnit))}px`);
 assert.equal(panelContext.boardFaceUrl("pakki"), null, "people without a card face use the face icon");
 core.config.portraitStyle = previousStyle;

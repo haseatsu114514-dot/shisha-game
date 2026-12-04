@@ -246,7 +246,7 @@ body[data-screen="bench"]:has(.bench[data-mode="tournament"][data-chapter="1"]) 
 body[data-screen="bench"]:has(.bench[data-mode="tournament"][data-chapter="1"]) #hud.show :is(.hud-card, .hud-lime) { display: none; }
 
 /* 左上の DAY カード（墨×金・角飾り） */
-.hud-card, .hud-level, .hud-menu, .hud-stamina {
+.hud-card, .hud-menu, .hud-stamina {
   position: relative;
   color: var(--text);
   background: linear-gradient(160deg, rgba(16, 10, 24, 0.95), rgba(28, 18, 38, 0.95));
@@ -255,15 +255,15 @@ body[data-screen="bench"]:has(.bench[data-mode="tournament"][data-chapter="1"]) 
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
 }
 .hud-card { display: flex; align-items: stretch; padding: 9px 14px 9px 14px; font-family: var(--font); }
-.hud-card::before, .hud-card::after, .hud-level::before, .hud-level::after {
+.hud-card::before, .hud-card::after {
   content: "";
   position: absolute;
   width: 11px;
   height: 11px;
   border: 1px solid var(--gold);
 }
-.hud-card::before, .hud-level::before { top: -2px; left: -2px; border-right: none; border-bottom: none; }
-.hud-card::after, .hud-level::after { bottom: -2px; right: -2px; border-left: none; border-top: none; }
+.hud-card::before { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+.hud-card::after { bottom: -2px; right: -2px; border-left: none; border-top: none; }
 .dc-main { display: flex; flex-direction: column; justify-content: center; min-width: 70px; }
 .dc-area { font-family: var(--font); font-size: 14px; letter-spacing: 0.02em; color: var(--gold); line-height: 1; margin-bottom: 3px; }
 .dc-area-short { display: none; }
@@ -293,7 +293,7 @@ body[data-screen="bench"]:has(.bench[data-mode="tournament"][data-chapter="1"]) 
 .money-pop.minus { color: #ff9b9b; }
 @keyframes money-pop { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(18px); } }
 
-/* 右上: ステータスの五角形・LIME・MENU（体力は左上の1枚へ統合） */
+/* 右上: LIME・MENU（体力は左上の1枚へ統合） */
 .hud-right { display: flex; align-items: center; gap: 8px; pointer-events: auto; }
 .hud-stamina { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; font-size: 13px; letter-spacing: .02em; color: var(--text-dim); }
 .hud-stamina .gauge-track { position: relative; }
@@ -304,11 +304,6 @@ body[data-screen="bench"]:has(.bench[data-mode="tournament"][data-chapter="1"]) 
 @media (prefers-reduced-motion: reduce) { .hud-stamina.recovering { animation: none; } }
 .hud-stamina.low .hud-bar b { background: linear-gradient(90deg, #ff6b6b, #ffae6b); animation: blink 1s infinite; }
 @keyframes blink { 50% { opacity: 0.5; } }
-.hud-level { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; cursor: pointer; }
-.hud-level:hover { border-color: var(--gold); box-shadow: 0 0 12px rgba(244, 210, 122, 0.4); }
-.hud-radar { width: 44px; height: 44px; display: block; }
-.hr-grid { fill: none; stroke: rgba(244, 210, 122, 0.3); stroke-width: 0.8; }
-.hr-fill { fill: rgba(255, 158, 109, 0.45); stroke: #ffd35e; stroke-width: 1.2; stroke-linejoin: round; transition: all 0.4s; }
 /* LIME は正方形のアプリアイコン（緑の角丸＋白い吹き出し）。 */
 .hud-lime {
   position: relative;
@@ -1268,14 +1263,27 @@ button.lime-push:focus-visible { outline: 3px solid var(--lime); outline-offset:
 /* 雨は共通の背景レイヤーで描き、従来のマップ雨と二重にしない。 */
 body[data-weather="outdoor"] .map-weather { display: none; }
 
-/* 暗転が終わった朝に、睡眠による回復を見せる。 */
-.sleep-recovery { position:absolute; left:50%; top:37%; translate:-50% 0; width:540px; padding:30px 38px;
-  border:1px solid #c8e8ca; border-radius:12px; background:#101b17f7; color:#fff; text-align:center;
-  opacity:0; transform:translateY(12px); transition:opacity .22s,transform .22s; box-shadow:0 12px 50px #0008; }
+/* 暗転が終わった朝に、睡眠による回復を見せる。月の印と一言、左に「体力」（HUDと同じ名前）、ゲージは体調の色。 */
+.sleep-recovery { position:absolute; left:50%; top:40%; translate:-50% 0; box-sizing:border-box; width:min(76%, 540px);
+  display:grid; gap:14px; padding:18px 24px 22px; border:1px solid #9bd2a44d; border-radius:14px;
+  background:linear-gradient(180deg, #0b1d16eb, #06110ddf); box-shadow:0 12px 40px #000a; color:#f1fbf2;
+  opacity:0; transform:translateY(10px); transition:opacity .18s, transform .18s; pointer-events:none; }
 .sleep-recovery.show {opacity:1; transform:none;}
-.sleep-recovery p {font-size:25px; margin:0 0 24px; font-weight:700;}
-.sleep-gauge {height:26px; border-radius:14px; padding:3px; background:#030e08; border:1px solid #9bd2a488; overflow:hidden;}
-.sleep-gauge b {display:block; height:100%; border-radius:10px; background:var(--stamina-fill); box-shadow:0 0 18px var(--stamina-fill); transition:width 1.05s cubic-bezier(.25,.65,.3,1);}
+.sleep-note {display:flex; align-items:center; justify-content:center; gap:.55em; margin:0; font-size:23px; font-weight:700; letter-spacing:.04em; line-height:1.4; text-align:center;}
+.sleep-moon {flex:none; width:.9em; height:.9em; border-radius:50%; box-shadow:inset -.28em -.06em 0 0 #ffe6a0; rotate:-25deg; filter:drop-shadow(0 0 6px #ffe6a077);}
+.sleep-meter {display:flex; align-items:center; gap:12px;}
+/* HUDの体力と同じハートの印＋「体力」 */
+.sleep-label {flex:none; display:flex; align-items:center; gap:.3em; font-size:18px; font-weight:700; letter-spacing:.06em; color:#bfe0c6;}
+.sleep-label::before {content:""; width:1.1em; height:1.1em; background:var(--stamina-fill); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.4 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1A6 6 0 0 1 16.5 3C19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5L12 21.4Z'/%3E%3C/svg%3E") center / contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.4 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1A6 6 0 0 1 16.5 3C19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5L12 21.4Z'/%3E%3C/svg%3E") center / contain no-repeat;}
+.sleep-gauge {flex:1 1 auto; min-width:0; height:26px; border-radius:14px; padding:3px; background:#030e08; border:1px solid #9bd2a488; overflow:hidden;}
+.sleep-gauge b {display:block; height:100%; border-radius:10px; background:var(--stamina-fill); box-shadow:0 0 18px var(--stamina-fill); transition:width .62s cubic-bezier(.25,.65,.3,1);}
+.sleep-recovery.mo-portrait {width:88%; gap:20px; padding:26px 30px 30px; border-radius:20px;}
+.sleep-recovery.mo-portrait .sleep-note {font-size:32px; text-wrap:balance;}
+.sleep-recovery.mo-portrait .sleep-label {font-size:28px;}
+.sleep-recovery.mo-portrait .sleep-gauge {height:40px; border-radius:22px; padding:4px;}
+.sleep-recovery.mo-portrait .sleep-gauge b {border-radius:16px;}
+html:root[data-density="phone"] .sleep-recovery:not(.mo-portrait) .sleep-note {font-size:max(23px, calc(14px / var(--k, 1)));}
+html:root[data-density="phone"] .sleep-recovery:not(.mo-portrait) .sleep-label {font-size:max(18px, calc(11px / var(--k, 1)));}
 @media(prefers-reduced-motion:reduce) {.sleep-recovery,.sleep-gauge b {transition:none; transform:none;}}
 .keepsake-list { display: flex; gap: 16px; margin-bottom: 20px; }
 .keepsake-card { display: flex; align-items: center; gap: 15px; background: #100b1b; border: 1px solid #e8c27a55; border-radius: 10px; padding: 10px; text-align: left; cursor: pointer; }
@@ -1289,6 +1297,9 @@ body[data-weather="outdoor"] .map-weather { display: none; }
 .mi-preview.loading { display: grid; place-items: center; font-size: 20px; color: #cdb8e6; background: #171225; }
 
 /* 寝る前の一服（家シーシャ・#638）: 自分の葉を1gずつ、合計12g */
+.home-shisha-setup { display: flex; align-items: center; gap: 1em; padding: 1em; color: #fff3de; border-radius: 10px; background: linear-gradient(90deg, #1e1421ab, #201622ed), url("../img/backgrounds/bg_home_night.webp") center / cover; }
+.home-shisha-setup img { width: 24%; height: clamp(70px, 17vh, 140px); object-fit: contain; }
+.home-shisha-setup p { margin: .5em 0; }
 .home-shisha-dialog .home-mix { display: grid; gap: 8px; max-height: 56vh; overflow-y: auto; padding-right: 4px; }
 .home-shisha-dialog .home-mix-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px 3.2em 44px 3.2em; align-items: center; gap: 8px; }
 .home-shisha-dialog .home-mix-ratio { color: var(--accent); text-align: right; font-variant-numeric: tabular-nums; }
@@ -1308,9 +1319,7 @@ body[data-weather="outdoor"] .map-weather { display: none; }
 .hud-card .hud-stamina > span { font-size: 14px; }
 .hud-card .hud-stamina .hud-bar { flex: 1 1 auto; min-width: 24px; max-width: 100%; margin-right: -9px; }
 
-.vn-choice.fortune-hint, .vn-choice.fortune-hint:hover, .vn-choice.fortune-hint:focus-visible { color: #ff777f; text-shadow: 0 1px 2px #000; }
 
-.vn-choice.fortune-hint:hover, .vn-choice.fortune-hint:focus-visible { background: linear-gradient(100deg, #382132, #261626); }
 
 /* Movement waits for the brief reveal; interrupt always clears its local lock. */
 .map[data-revealing="true"] .map-pins, .map[data-revealing="true"] .map-info { pointer-events: none; }
@@ -1352,7 +1361,6 @@ body[data-weather="outdoor"] .map-weather { display: none; }
 .hud-exp .hx-target[hidden] { display: none; }
 .hud-exp[data-milestone="true"] .hx-bar::after { content: ""; position: absolute; right: 1px; top: 1px; width: 8px; height: 2px; border-radius: 1px; background: radial-gradient(circle, #ffb347 40%, transparent 45%) 0 0 / 4px 2px repeat-x; }
 /* 未使用の火種: 琥珀の炎の丸と個数（LIMEの赤丸と別の色） */
-.hud-level { position: relative; }
 .hidane-badge { position: absolute; right: -7px; top: -7px; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; display: grid; place-items: center;
   border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%; font: 700 12px/1 var(--font); font-style: normal; color: #3a1a00;
   background: radial-gradient(circle at 50% 70%, #fff1b8, #ffb43c 55%, #e86a12); box-shadow: 0 0 8px rgba(255, 150, 40, 0.8); pointer-events: none; }

@@ -28,7 +28,8 @@ const observeTournament = page => page.evaluate(() => {
     const text = [...document.querySelectorAll(".vn-text, .audience-note")].map(node => node.dataset.raw || node.textContent).join("\n");
     for (const phrase of ["出発前の方針：桜", "出発前の方針：茶", "出発前に選んだ桜の方針", "出発前に選んだ茶の方針", "桜の香りが、まっすぐ立つ", "葉が焦げた",
       // #2031: 制作中の掛け合い（開幕・提供後・調整1の後）
-      "誰のための一台か", "客の呼吸は、まだ続いている", "直した跡が、煙に出ている"])
+      "誰のための一台か", "客の呼吸は、まだ続いている", "直した跡が、煙に出ている",
+      "炭を動かしたあとの煙も、四台とも見せてください"])
       if (text.includes(phrase)) window.__ch4Observed.text.add(phrase);
     document.querySelectorAll(".nico").forEach(node => window.__ch4Observed.comments.add(node.textContent));
     // 結果発表の10カウント（TSH10）。その場で結果が決まった時だけ出る。
@@ -58,10 +59,6 @@ async function seed(page) {
     value.tournament.lastRank = 1; value.tournament.lastTotal = 88;
     for (const who of ["ageha", "kumicho", "kuraudo", "pakki", "uezono", "dr_charcoal", "sensu", "hajime", "sumi", "naru"])
       value.flags[`_intro_${who}`] = true;
-    // 辻占のオババ（章で1〜2回・現れる時間帯は保存の種しだい）が地図の演出を挟まないよう、第4章（出発前の準備）の出現は済んだことにする。
-    const fortune = await import("./js/daily/fortune-schedule.js");
-    const fortunePlan = fortune.fortunePlan({ seed: value.seed, chapter: 4 });
-    value.flags._fortune_wander = { chapter: 4, shown: fortunePlan.map(() => null), used: fortunePlan.map(() => true) };
     Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
     core.saveConfig(); core.save();
   });
@@ -78,17 +75,16 @@ async function goMap(page, pin) {
   await page.locator(dt("map-go")).click();
 }
 
-async function loadSlot(page, slot) {
+async function loadSlot(page) {
   await page.reload();
-  await page.locator(dt("title-load")).click();
   await arm(page);
-  await page.locator(dt(`slot-${slot}`)).click();
+  await page.locator(dt("title-continue")).click();
+
 }
 
-const beachHub = dt("ch4-beach");
 const samechanArrival = `${dt("ch4-arrival")}[data-scene="ch4_samechan_dubai_friend"]`;
 const samechanArt = (face, style = "new") =>
-  `img/sprites/${style === "new" ? "character_variants/new" : "characters"}/samechan/chr_samechan_${face}.webp`;
+  `img/sprites/${style === "new" ? "character_variants/new/handdrawn" : "characters"}/samechan/chr_samechan_${face}.webp`;
 
 async function seedBeach(page, withSwim) {
   await seed(page);
@@ -102,6 +98,7 @@ async function seedBeach(page, withSwim) {
     value.finales.samechan = { day: 21, chapter: 2, route: "friend" };
     value.met.samechan = true;
     value.flags._intro_samechan = true;
+    value.flags._samechan_swimming_known = true; // 泳げない秘密を知っている枝（浮き輪の場面）を読む。水着の笑顔はこの枝にある
     if (!progress.advanceToChapterFour(value) || !chooseOverseasCompanion(value, null)) throw new Error("Chapter 4 setup failed");
     value.flags._ch4.titleSeen = true;
     for (const id of progress.CH4_PREP_SCENES) {
@@ -141,6 +138,16 @@ async function readToPortrait(page, face, src) {
   assert.equal(await image.getAttribute("src"), src);
 }
 
+// 本文に text が出るまで送る（水着回の一本の場面の中で止める）。
+async function readToText(page, text) {
+  await page.waitForFunction(text => {
+    const shown = [...document.querySelectorAll(".vn-text")].map(node => node.dataset.raw || node.textContent).join("\n");
+    if (shown.includes(text)) return true;
+    window.__beachVN.tapAdvance();
+    return false;
+  }, text, { polling: 80 });
+}
+
 async function finishReading(page) {
   await arm(page);
   await page.waitForFunction(() => {
@@ -171,13 +178,13 @@ await suite("ch4-full-flow", async check => {
       await page.locator(samechanArrival).waitFor();
       await page.locator(dt("ch4-continue")).click();
       await readToPortrait(page, "serious", samechanArt("serious"));
-      await finishReading(page);
-      await page.locator(beachHub).waitFor();
-      assert.equal(swimRequests.size, 0, "Arrival, beach opening and selection use regular artwork");
-
       const before = await get(page);
-      await holdReading(page);
-      await page.locator(dt("ch4-beach-samechan")).click();
+      // 到着を読み終えると、そのまま砂浜の一本の場面へ（「〜と遊ぶ」の札は無い）。導入の間は通常の立ち絵のまま。
+      await readToText(page, "十二月なのに");
+      assert.equal(await page.locator('[data-test^="ch4-beach-"]').count(), 0, "No 'play with X' buttons");
+      assert.equal(swimRequests.size, 0, "Arrival and the beach opening use regular artwork");
+      // サメちゃんの追加セリフ（来ている人みんなが水着の場面）
+      await readToText(page, "砂浜の一番見晴らしのいい場所に");
       await readToPortrait(page, "serious", samechanArt(withSwim ? "swim_serious" : "serious"));
       if (cancel) {
         assert.equal(before.flags._ch4_beach, undefined);
@@ -207,21 +214,20 @@ await suite("ch4-full-flow", async check => {
         }
       }
       await finishReading(page);
-      for (const [id, remaining] of [["tsumugi", 2], ["mashiro", 1]]) {
-        await page.locator(beachHub).filter({ hasText: `あと${remaining}か所` }).waitFor();
-        await page.locator(dt(`ch4-beach-${id}`)).click();
-      }
-      // 前夜カードの場面は自由行動の既読次第。砂浜を終えてサメちゃんと夕方を過ごせるまで待つ。
+      // 恋人は来ていないので「誰か誘う？」は出ず、締めのあと前夜へ。前夜カードの場面は自由行動の既読次第。サメちゃんと夕方を過ごせるまで待つ。
       const samechanEvening = page.locator(dt("ch4-eve")).locator(dt("ch4-arrival-evening-samechan"));
       await samechanEvening.waitFor();
+      assert.equal(await page.locator(dt("ch4-beach-invite")).count(), 0, "No lover here: no invitation");
       const after = await get(page);
-      assert.deepEqual(after.flags._ch4_beach, { picks: ["samechan", "tsumugi", "mashiro"] });
+      assert.equal(after.flags._ch4_beach.invited, null);
+      for (const id of ["samechan", "tsumugi", "mashiro"]) assert(after.flags._ch4_beach.cast.includes(id), `${id} was on the beach`);
       for (const key of ["affinity", "money", "stats", "day", "slot"]) assert.deepEqual(after[key], before[key], key);
       await holdReading(page);
       await samechanEvening.click();
       await readToPortrait(page, "serious", samechanArt("serious"));
       assert.deepEqual([...swimRequests].sort(), withSwim
-        ? ["swim_normal", "swim_serious", "swim_smile"].map(face => new URL(samechanArt(face), page.url()).pathname)
+        // 一本の場面では、泳げない秘密の枝（驚き→笑顔）と大波のオチ（驚き）で水着の驚き顔も出る
+        ? ["swim_normal", "swim_serious", "swim_smile", "swim_surprise"].map(face => new URL(samechanArt(face), page.url()).pathname)
         : []);
     }, { reducedMotion: "reduce" });
   }
@@ -244,7 +250,7 @@ await suite("ch4-full-flow", async check => {
         if (known) core.state.flags._minto_name_known = true;
         core.save();
       }, known);
-      await loadSlot(page, 0);
+      await loadSlot(page);
       await page.locator(dt("ch3-aftermath-complete")).waitFor({ timeout: 60000 });
       await page.locator(dt("ch3-aftermath-chapter-four")).tap();
       await page.locator(dt("ch4-companion")).waitFor({ timeout: 60000 });
@@ -278,7 +284,7 @@ await suite("ch4-full-flow", async check => {
   await check("chapter-four-prologue-dubai-eve-tournament-and-resolution-on-one-save", async page => {
     await seed(page);
     // 1. タイトルからロード → 第3章の完了カード → 第4章へ
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await page.locator(dt("ch3-aftermath-complete")).waitFor({ timeout: 60000 });
     let state = await get(page);
     assert.equal(state.chapter, 3);
@@ -352,10 +358,7 @@ await suite("ch4-full-flow", async check => {
     assert.equal(state.met.sheikh, undefined, "変装中はシェイクの正体を明かさない");
 
     // リロード跨ぎ: 自由行動の途中に実セーブ→ロード。読了済みの場面は再演されず、日付も保たれる。
-    await page.locator(dt("ch4-menu")).click();
-    await page.locator(dt("ch4-save")).click();
-    await page.locator(dt("slot-1")).click();
-    await loadSlot(page, 1);
+    await loadSlot(page);
     await page.locator(dt("ch4-free")).waitFor({ timeout: 60000 });
     const resumed = await get(page);
     assert.equal(resumed.flags._ch4.part, "free");
@@ -405,15 +408,10 @@ await suite("ch4-full-flow", async check => {
     assert.equal(state.flags._ch4.part, "eve");
     assert.equal(state.flags._ch4.read.ch4_mashiro_dubai_friend, undefined, "The arrival commits only after it is read");
     await page.locator(dt("ch4-continue")).click();
-    // 到着の後は、必ず砂浜へ（水着回は強制イベント・SPC25）。つむぎ・ましろちゃん・なる（同じ宿の第二代表）の3人と遊ぶ。
-    await page.locator(dt("ch4-beach")).waitFor({ timeout: 60000 });
-    assert.match(await page.locator(dt("ch4-beach")).innerText(), /あと3か所、遊べる/);
-    for (const [i, id] of ["tsumugi", "mashiro", "naru"].entries()) {
-      await page.locator(dt("ch4-beach")).filter({ hasText: `あと${3 - i}か所` }).waitFor({ timeout: 60000 });
-      await page.locator(dt(`ch4-beach-${id}`)).click();
-    }
-    await page.locator(`${dt("ch4-eve")}[data-scene="ch4_wang_reception"]`).waitFor();
-    assert.deepEqual((await get(page)).flags._ch4_beach, { picks: ["tsumugi", "mashiro", "naru"] });
+    // 到着の後は、必ず砂浜へ（水着回は強制イベント・SPC25）。つむぎ・ましろちゃん・なる（同じ宿の第二代表）みんなで一本の場面。
+    // 恋人はいないので「誰か誘う？」は出ない。
+    await page.locator(`${dt("ch4-eve")}[data-scene="ch4_wang_reception"]`).waitFor({ timeout: 60000 });
+    assert.deepEqual((await get(page)).flags._ch4_beach, { cast: ["tsumugi", "mashiro", "naru"], invited: null });
     state = await get(page);
     assert.equal(state.flags._ch4.read.ch4_tsumugi_dubai_friend, true);
     assert.equal(state.flags._ch4.read.ch4_mashiro_dubai_friend, true);
@@ -454,7 +452,11 @@ await suite("ch4-full-flow", async check => {
     assert.equal(state.flags._ch4.match.craft.mix.sakura, 12, "The saved plan supplies the Sakura leaf");
     assert.deepEqual(state.flags._ch4.match.craft.customerChecks, [true, true]);
     assert.equal(state.flags._ch4.read.ch4_final, undefined, "No victory scene before the verdict is acknowledged");
-    for (const row of Object.values(state.flags._ch4.match.result.votes))
+    const result = state.flags._ch4.match.result;
+    assert.equal(result.rulesVersion, 5);
+    assert.deepEqual(Object.keys(result.votes), ["sensu", "da_silva", "emil", "dr_charcoal"]);
+    assert.equal(result.rows.reduce((sum, row) => sum + row.points, 0), 44);
+    for (const row of Object.values(result.votes))
       assert.equal(Object.values(row).reduce((a, b) => a + b, 0), 10);
     // #2031: 最終結果は文字だけでなく持ち点の盤（4人の順位）で出る。
     assert.equal(await page.locator(`${dt("ch4-result")} li[data-contestant]`).count(), 4);
@@ -472,6 +474,7 @@ await suite("ch4-full-flow", async check => {
     assert(observed.text.includes("出発前の方針：桜"), "ch4_craft_advice_1 must reflect the strategy");
     assert(observed.text.includes("出発前に選んだ桜の方針"), "The live broadcast must reflect the strategy");
     assert(observed.text.includes("桜の香りが、まっすぐ立つ"), "ch4_final must state the actual blend's taste");
+    assert(observed.text.includes("炭を動かしたあとの煙も、四台とも見せてください"), "The doctor appears in the world tournament's panel");
     // #2031: 第1〜3章と同じく、制作の合間に審査員とライバルの掛け合いが入る。
     for (const phrase of ["誰のための一台か", "客の呼吸は、まだ続いている", "直した跡が、煙に出ている"])
       assert(observed.text.includes(phrase), `The world tournament craft must play its banter: ${phrase}`);
@@ -532,19 +535,33 @@ await suite("ch4-full-flow", async check => {
       Object.assign(core.config, { bgmVolume: 0, seVolume: 0 });
       const model = await import("./js/chapters/ch4-tournament-state.js");
       const view = await import("./js/chapters/ch4-standings.js");
-      const empty = () => Object.fromEntries(model.CH4_JUDGES.map(judge => [judge, Object.fromEntries(model.CH4_CONTESTANTS.map(id => [id, 0]))]));
-      const before = empty(), votes = empty(), [a, b, c] = model.CH4_JUDGES;
-      Object.assign(before[a], { hajime: 1, sheikh: 1 }); Object.assign(before[b], { sheikh: 1, naru: 1 }); Object.assign(before[c], { master_hookah: 1, hajime: 1 });
-      for (const judge of model.CH4_JUDGES) Object.assign(votes[judge], before[judge]);
-      votes[a].hajime += 2; votes[a].naru += 1; votes[b].hajime += 2; votes[b].sheikh += 1; votes[c].sheikh += 2; votes[c].hajime += 1;
-      const p = { votes, baseVotes: Object.fromEntries(model.CH4_CONTESTANTS.map(id => [id, 1])), voted: 2, quality: { hajime: 90, naru: 80, master_hookah: 78, sheikh: 88 } };
-      const sum = table => Object.fromEntries(model.CH4_CONTESTANTS.map(id => [id, 1 + model.CH4_JUDGES.reduce((n, judge) => n + table[judge][id], 0)]));
+      const p = {
+        rulesVersion: model.CH4_RULES_VERSION, voted: 2,
+        baseVotes: Object.fromEntries(model.CH4_CONTESTANTS.map(id => [id, 1])),
+        quality: { hajime: 90, naru: 80, master_hookah: 78, sheikh: 88 },
+      };
+      const judges = model.chapterFourJudges(p);
+      const empty = () => Object.fromEntries(judges.map(judge => [judge, Object.fromEntries(model.CH4_CONTESTANTS.map(id => [id, 0]))]));
+      const before = empty(), votes = empty(), [a, b, c, d] = judges;
+      Object.assign(before[a], { hajime: 1, sheikh: 1 });
+      Object.assign(before[b], { sheikh: 1, naru: 1 });
+      Object.assign(before[c], { master_hookah: 1, hajime: 1 });
+      Object.assign(before[d], { sheikh: 1, master_hookah: 1 });
+      for (const judge of judges) Object.assign(votes[judge], before[judge]);
+      votes[a].hajime += 2; votes[a].naru += 1;
+      votes[b].hajime += 2; votes[b].sheikh += 1;
+      votes[c].sheikh += 2; votes[c].hajime += 1;
+      votes[d].master_hookah += 2; votes[d].naru += 1;
+      p.votes = votes;
+      const sum = table => Object.fromEntries(model.CH4_CONTESTANTS.map(id => [id, 1 + judges.reduce((n, judge) => n + table[judge][id], 0)]));
       window.boardClosed = false;
       view.showChapterFourStandings(p, { before }).then(() => { window.boardClosed = true; });
       return { before: sum(before), after: sum(votes) };
     });
     const board = page.locator(dt("ch4-standings")), next = page.locator(dt("ch4-standings-continue"));
     await board.waitFor();
+    assert.equal(await board.locator(".judge-chip").count(), 4);
+    assert.equal(await board.locator('.judge-chip[data-judge="dr_charcoal"]').count(), 1);
     const points = () => board.locator("li[data-contestant]").evaluateAll(rows => Object.fromEntries(rows.map(row => [row.dataset.contestant, parseInt(row.querySelector("strong").textContent, 10)])));
     assert.equal(await board.getAttribute("data-ceremony"), "running");
     assert.deepEqual(await points(), expected.before);
@@ -639,7 +656,7 @@ await suite("ch4-full-flow", async check => {
     await page.locator(dt("ch4-verdict-continue")).click();
     await page.locator(scene("ch4_result")).waitFor();
     assert.equal((await get(page)).money, before.money + 500000);
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await page.locator(scene("ch4_result")).waitFor({ timeout: 60000 });
     assert.equal((await get(page)).money, before.money + 500000, "LOAD must not pay the prize twice");
   }, { reducedMotion: "reduce" });

@@ -97,6 +97,9 @@ export function mixForecastCard(cs, { precision = 0, mastery, aroma } = {}) {
 
 // 文言は現行の計算に効く性能に限る。HMDの未接続の温まり方・蓄熱は説明しない。
 const EQUIPMENT_USE = {
+  rokuro_tsutsu: ["最大18g。深い筒に熱がこもり、適温の幅は狭め", "蒸らしで早く温まり、冷めにくい"],
+  rokuro_wan: ["最大15g。適温の幅はやや狭め", "示温釉の色がいちばん読みやすい"],
+  rokuro_hira: ["最大13g。浅く口が開き、適温の幅はふつう", "ひと口で熱が大きく動き、すぐ冷める"],
   silicone_bowl: ["12gの葉を使う基本の器", "容量を増やしたい時は別の器へ"],
   hagal_80beat: ["最大15g。葉を増やして厚みを出す", "多く詰めるほど蒸らしは長め"],
   nightside_premier_hagal: ["最大15g。温度を合わせやすい器", "多く詰めるほど蒸らしは長め"],
@@ -124,9 +127,9 @@ export function equipmentUse(item) {
   return { use, caution };
 }
 
-export function equipmentGuide(item, currentId) {
-  const guide = equipmentUse(item), comparison = compareEquipment(item.id, currentId);
-  const target = equipSpecOf(item.id), current = equipSpecOf(currentId) || target;
+export function equipmentGuide(item, currentId, pieces) {
+  const guide = equipmentUse(item), comparison = compareEquipment(item.id, currentId, pieces);
+  const target = equipSpecOf(item.id, pieces), current = equipSpecOf(currentId, pieces) || target;
   const rows = comparison ? [comparison.rows[0]] : [];
   if (target?.type === "bowl") rows.push({ label: "容量", value: `${current.capacity}g → ${target.capacity}g。葉を増やす時は蒸らしも長めに` });
   if (target?.type === "hms") rows.push(

@@ -11,7 +11,7 @@ async function seed(page, save = SAVED) {
     const core = await import("./js/core/state.js");
     const s = core.newGame();
     Object.assign(s, { phase: v.phase, day: v.day, slot: v.slot, money: v.money, seed: 77 });
-    core.saveToSlot(core.SAVE_SLOTS[1].key);
+    core.save();
     localStorage.setItem("suien_remake_gallery", JSON.stringify(["cg_previous_cycle"]));
     localStorage.setItem("suien_remake_gallery_progress", JSON.stringify({ completeAnnounced: false, clearedChapters: [1, 5],
       keepsakes: ["minto_first_cheki"], purikura: [], routeRecords: {
@@ -163,12 +163,12 @@ await suite("save-transfer", async check => {
       const bytes = new TextEncoder().encode(JSON.stringify(packet));
       const legacy = "SUIEN-SAVE2:" + btoa(String.fromCharCode(...bytes));
       const parsed = xfer.parseSaveText(legacy);
-      if (!parsed || parsed.length !== 2 || !xfer.applySlots(parsed)) return null;
+      if (!parsed || parsed.length !== 1 || !xfer.applySlots(parsed)) return null;
       return { included: Object.keys(decode(exported).slots),
         retired: keys.map(key => localStorage.getItem(key)), old };
     });
     assert(result);
-    assert.deepEqual(result.included.sort(), ["suien_remake_save", "suien_remake_slot1"]);
+    assert.deepEqual(result.included.sort(), ["suien_remake_save"]);
     assert.deepEqual(result.retired, result.old);
   });
 
@@ -194,14 +194,17 @@ await suite("save-transfer", async check => {
       await page.waitForFunction(() => !window.__beforeReload, null, { timeout: 15000 });
       await page.locator('[data-test="title-new"]').waitFor({ timeout: 30000 });
       assert.deepEqual(await rawOf(page), before);
-      const s = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_slot1")));
+      const s = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save")));
       assert.equal(s.day, SAVED.day); assert.equal(s.money, SAVED.money);
     }, { viewport, hasTouch: true });
 
     await check(`save-guide-is-discoverable-${label}`, async page => {
       await page.locator('[data-test="title-config"]').click();
       const row = page.locator("[data-test=save-transfer]");
-      assert.equal(await row.evaluate(node => node.parentElement.firstElementChild === node), true);
+      assert.equal(await row.evaluate(node => {
+        const first = node.parentElement.firstElementChild;
+        return first.tagName === "H4" && first.textContent === "セーブ" && first.nextElementSibling === node;
+      }), true);
       await assertSizes(page, '[data-test="save-transfer"] button');
       await page.locator('[data-test="save-transfer-help"]').click();
       const guide = await page.locator('[data-test="save-storage-guide"]').textContent();
@@ -231,14 +234,14 @@ await suite("save-transfer", async check => {
     assert.deepEqual(await rawOf(page), before);
   });
 
-  await check("unreadable-slot-does-not-block-backing-up-other-slot", async page => {
+  await check("unreadable-legacy-slot-does-not-block-autosave-export", async page => {
     await seed(page);
     const autoKey = "suien_remake_save", manualKey = "suien_remake_slot1";
     await page.evaluate(key => { localStorage.setItem(key, '{"day":12,"schema":99999}'); }, manualKey);
     const before = await rawOf(page);
     await openConfig(page);
     await page.locator('[data-test="save-export"]').click();
-    assert.match(await page.locator(".xfer-box .modal-body").textContent(), /読み取れなかった枠は含みません：スロット 1/);
+    assert.doesNotMatch(await page.locator(".xfer-box .modal-body").textContent(), /スロット 1/);
     const text = await page.locator('[data-test="export-text"]').inputValue();
     const slots = await page.evaluate(async value => (await import("./js/scenes/save-transfer.js")).parseSaveText(value), text);
     assert.deepEqual(slots.map(s => s.key), [autoKey]);
@@ -274,7 +277,7 @@ await suite("save-transfer", async check => {
     await page.locator('[data-test="save-export"]').click();
     const text = await page.locator('[data-test="export-text"]').inputValue();
     await page.locator('[data-test="export-close"]').click();
-    await page.evaluate(() => { const s = JSON.parse(localStorage.getItem("suien_remake_slot1")); s.money = 1; localStorage.setItem("suien_remake_slot1", JSON.stringify(s)); });
+    await page.evaluate(() => { const s = JSON.parse(localStorage.getItem("suien_remake_save")); s.money = 1; localStorage.setItem("suien_remake_slot1", JSON.stringify(s)); });
     const before = await rawOf(page);
     await page.locator('[data-test="save-import"]').click();
     await page.locator('[data-test="import-text"]').fill(text);

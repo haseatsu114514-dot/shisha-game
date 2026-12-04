@@ -23,7 +23,6 @@ const spotsList = [
   { id: "kannon", kind: "spot" },
   { id: "choizap", kind: "spot" },
   { id: "c_station", kind: "spot" },
-  { id: "fortune", kind: "fortune" },
   { id: "rest", kind: "rest" },
   { id: "samechan", kind: "samechan" },
 ];
@@ -118,7 +117,7 @@ console.log("1. hiyoriShopEligible: ショールーム除外と他店の適格�
   assert.equal(hiyoriShopEligible({ id: "custom_shop", kind: "shop" }), false, "kind: shop はすべて対象外");
 
   // 不適格な施設
-  for (const id of ["tonari", "cafe", "kannon", "choizap", "fortune", "rest"]) {
+  for (const id of ["tonari", "cafe", "kannon", "choizap", "rest"]) {
     const s = spotsList.find(sp => sp.id === id);
     assert.equal(hiyoriShopEligible(s), false, `${id} は対象外であること`);
   }

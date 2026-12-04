@@ -32,13 +32,13 @@ function loadArt() {
 }
 const colorName = (kind) => HIDANE_NAME[kind] || HIDANE_NAME.any;
 
-/** 火種の内訳を種類ごとの合計にする（白火・紅火・蒼火・翠火の順）。 */
+/** 火種の内訳を種類ごとの合計にする（火種・紅火・蒼火・翠火の順）。 */
 export function fireTotals(parts = []) {
   const sum = Object.fromEntries(KINDS.map((k) => [k, 0]));
   for (const part of parts) if (part?.n > 0) sum[HIDANE_COLOR[part.kind] ? part.kind : "any"] += part.n;
   return KINDS.filter((k) => sum[k] > 0).map((kind) => ({ kind, n: sum[kind] }));
 }
-/** 「白火 ＋4　紅火 ＋1」（読み上げ・縦持ちの知らせ・説明に使う文） */
+/** 「火種 ＋4　紅火 ＋1」（読み上げ・縦持ちの知らせ・説明に使う文） */
 export const fireText = (parts) => fireTotals(parts).map(({ kind, n }) => `${colorName(kind)} ＋${n}`).join("　");
 
 /** ご褒美の短い名札（長い名前は説明と読み上げに） */
@@ -129,7 +129,8 @@ async function present(item) {
     ]),
   ]);
   layers.fx.append(node);
-  (level ? (item.milestone ? SE.fanfare : SE.jingle) : SE.select)?.();
+  if (level) SE.levelUp(item.milestone);
+  else SE.select();
   await sleep(30);
   if (item.owner !== state) { node.remove(); return; }
   node.classList.add("show");

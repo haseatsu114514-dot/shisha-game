@@ -34,7 +34,7 @@ try {
       QA.phoneRun = QA.phone.openLime({ sender: "naru" });
     });
     await page.locator('[data-test="reply-0"]').click();
-    const feedback = page.locator('.lime-note').filter({ hasText: '♡ ほんの少し仲良くなった' });
+    const feedback = page.locator('.lime-note').filter({ hasText: '♡ 仲が少し深まった' });
     await feedback.waitFor();
     assert.equal(await feedback.count(), 1, "実返信の微小上昇はLIME内に一度だけ表示する");
     assert.equal(await page.locator('.gain-card.affinity').count(), 0, "LIME返信は大きな獲得カードと重複しない");

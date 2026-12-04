@@ -18,8 +18,8 @@ async function loadTitle(page, touch) {
   await page.locator('#boot').waitFor({ state: 'detached' });
   // Use the player's instant-text preference; keep real cut-ins and UI input.
   await page.evaluate(async () => { (await import('./js/core/state.js')).config.textSpeed = 4; });
-  await tap(page, '[data-test="title-load"]:not([disabled])', touch);
-  await tap(page, '[data-test="slot-0"]', touch);
+  await tap(page, '[data-test="title-continue"]:not([disabled])', touch);
+
 }
 async function advanceDialogue(page, touch) {
   // The receipt includes first-meeting cut-ins and portrait entrances. Wait for
@@ -89,7 +89,7 @@ async function readIntro(page, touch, keyboard = false) {
     await page.keyboard.down('Enter');
     await page.keyboard.up('Enter');
   } else await next.dblclick();
-  assert.match(await intro.locator('.ri-text').innerText(), /かってに1回転.*ボクの顔をタップ/);
+  assert.match(await intro.locator('.ri-text').innerText(), /体力を使う自由行動で.*かってに1回転.*メニューでスロットノート/);
   assert.equal(await page.evaluate(async () =>
     (await import('./js/core/state.js')).state.reel.count), countBefore,
   'Drew before the explanation finished');
@@ -232,12 +232,13 @@ await suite('reel-registration-load', async check => {
     await guide.waitFor();
     assert.deepEqual(await guide.locator('b').allTextContents(), ['大会', '公式アプリ', '昼と夜', '配達']);
     const descriptions = await guide.locator('p').allTextContents();
-    for (const [i, pattern] of [/DAY14.*レモン.*2g以上/, /MOKUMOKUパッキー.*自動で1回転/, /昼と夜で1回ずつ/, /PEPPERMINT.*EDEN.*tonari/].entries()) {
+    assert.equal(descriptions[0].split("（大会支給）").length - 1, 1);
+    for (const [i, pattern] of [/DAY14.*レモン.*2g以上/, /MOKUMOKUパッキー.*自動で1回転/, /昼と夜で1回ずつ.*シフトに入ると昼も夜も店番/, /PEPPERMINT.*EDEN.*tonari/].entries()) {
       assert.match(descriptions[i], pattern);
     }
     const beforeRules = await snapshot(page);
     await tap(page, '[data-test="day2-guide-rules"]', touch);
-    assert.match(await page.locator('[data-test="rule-sheet"]').innerText(), /2・3・2・3点.*もう一口吸いたい一台/);
+    assert.match(await page.locator('[data-test="rule-sheet"]').innerText(), /どこで何点入れるかは審査員次第.*もう一口吸いたい一台/);
     await tap(page, '[data-test="rule-sheet-close"]', touch);
     await guide.waitFor();
     assert.deepEqual(await snapshot(page), beforeRules);

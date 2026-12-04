@@ -49,19 +49,19 @@ export function createTitleScene(frame) {
     setTimeout(() => { skipClick = false; }, 500);
   });
   root.addEventListener("click", (event) => {
+    if (event.target.closest(".vt-tt-ver")) return;
     if (!skipClick) return;
     skipClick = false;
     event.preventDefault(); event.stopPropagation();
   }, true);
+  // 版表示は入場スキップの対象にせず、本編の5回タップ判定へそのまま渡す。
+  ver.addEventListener("pointerdown", (event) => event.stopPropagation());
+  ver.addEventListener("click", (event) => {
+    event.stopPropagation();
+    if (!entryReady()) return;
+    document.querySelector("#screen > .title .title-ver")?.click();
+  });
   items.addEventListener("click", (event) => {
-    // 「つづきから」の行の「セーブを選ぶ」（本編の行の右下の押し所と同じ・EXT02）。押しても行（つづきから）にはしない
-    const sub = event.target.closest(".vt-tt-sub");
-    if (sub) {
-      event.stopPropagation();
-      const live = liveItems()[Number(sub.dataset.index)]?.querySelector('.ti-sub:not([aria-disabled="true"])');
-      if (live && !live.hidden) live.click();
-      return;
-    }
     const node = event.target.closest(".vt-tt-item");
     if (!node || node.disabled) return;
     event.stopPropagation();
@@ -87,20 +87,16 @@ export function createTitleScene(frame) {
   }
   art.addEventListener("load", placeArt);
 
-  function createRow(node, hasSub, index) {
+  function createRow(node, index) {
     const en = el("span.vt-tt-en");
     const note = el("small.vt-tt-note", { hidden: true });
-    // 章・日付は最新データを開く側に添える。「セーブを選ぶ」は独立したボタン。
-    const ja = hasSub ? null : el("span.vt-tt-ja");
-    const side = ja ? el("span.vt-tt-side", [ja, note]) : note;
+    const ja = el("span.vt-tt-ja");
+    const side = el("span.vt-tt-side", [ja, note]);
     const item = el("button.vt-tt-item", {
       type: "button", style: { "--i": String(index) },
       dataset: { index: String(index), test: `vt-${node.dataset.test}` },
     }, [el("i"), en, side]);
-    const sub = hasSub ? el("button.vt-tt-sub", {
-      type: "button", dataset: { index: String(index), test: "vt-title-load" },
-    }) : null;
-    return { item, en, ja, note, sub, root: sub ? el("div.vt-tt-resume", [item, sub]) : item };
+    return { item, en, ja, note };
   }
 
   function setText(node, text) {
@@ -108,23 +104,21 @@ export function createTitleScene(frame) {
   }
 
   function syncMenu(list) {
-    const subs = list.map(node => node.querySelector(".ti-sub:not([hidden])"));
     const structureChanged = rows.length !== list.length || list.some((node, index) =>
-      rows[index].item.dataset.test !== `vt-${node.dataset.test}` || !!rows[index].sub !== !!subs[index]);
+      rows[index].item.dataset.test !== `vt-${node.dataset.test}`);
     if (structureChanged) {
-      rows = list.map((node, index) => createRow(node, !!subs[index], index));
-      items.replaceChildren(...rows.map(row => row.root));
+      rows = list.map(createRow);
+      items.replaceChildren(...rows.map(row => row.item));
     }
     list.forEach((node, index) => {
-      const { item, en, ja, note, sub } = rows[index];
+      const { item, en, ja, note } = rows[index];
       if (item.disabled !== node.disabled) item.disabled = node.disabled;
       item.classList.toggle("is-locked", node.classList.contains("is-locked"));
       setText(en, textOf(node.querySelector(".ti-en")) || textOf(node));
-      if (ja) setText(ja, textOf(node.querySelector(".ti-ja")));
+      setText(ja, textOf(node.querySelector(".ti-ja")));
       const noteText = textOf(node.querySelector(".ti-note"));
       setText(note, noteText);
       note.toggleAttribute("hidden", !noteText);
-      if (sub) setText(sub, textOf(subs[index]));
     });
     // 決定を押すだけで本編へ入れるよう、いちばん使う行を選んでおく（セーブがあれば CONTINUE）
     if (!usable(list[pick])) {

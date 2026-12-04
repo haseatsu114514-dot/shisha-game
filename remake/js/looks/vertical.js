@@ -9,9 +9,12 @@
 // 専用の外枠がない場面では本編の操作部品を縦長の舞台に表示する。
 import { state } from "../core/state.js";
 import { el } from "../core/util.js";
+import { on } from "../core/bus.js";
+import { isCovering } from "../core/transitions.js";
 import { detectState, isLoading, scenePreparation, topDialogOpen } from "./vertical/detect.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { createFrame } from "./vertical/frame.js";
+import { createAffinityNotices } from "./vertical/affinity-notice.js";
 import { refreshPortraits } from "../vn/engine.js";
 import { createTalkScene } from "./vertical/talk.js";
 import { createMapScene } from "./vertical/map.js";
@@ -21,6 +24,7 @@ import { createCoverScene } from "./vertical/cover.js";
 import { createSheetScene } from "./vertical/sheet.js";
 import { createBoardScene, boardOpen } from "./vertical/board.js";
 import { createCraftScene, craftOpen } from "./vertical/craft.js";
+import { createHomeScene, homeShishaOpen } from "./vertical/home.js";
 import { livePortraitScene, setLivePortraitScene } from "./vertical/live-stage.js";
 import { createMotionLayer } from "./vertical/motion-layer.js";
 
@@ -48,7 +52,7 @@ export async function setActive(on) {
   // 横持ちで起動しても、最初の回転前に縦表示の準備とエラー処理を済ませる。
   const orientation = window.matchMedia(PHONE_LANDSCAPE);
   query = orientation;
-  await withMinigameStyles("look-vertical", null, () => {
+  await withMinigameStyles(["look-vertical", "look-vertical-live"], null, () => {
     if (query !== orientation) return;
     query.addEventListener("change", syncOrientation);
     syncOrientation();
@@ -83,6 +87,8 @@ function portraitScene(own, frontMotion) {
   } else if (found.variant === "end" && document.querySelector("#screen > .end-screen.clear:not(.done) [data-test=end-chapter2]")) {
     found = { kind: "scene", name: "chapterClear" };
   }
+  // 寝る前の家シーシャの小窓（daily/home-shisha.js）は、汎用のシート・選択肢ではなく専用の縦の画面で写す（vertical/home.js・HSN01）
+  if (found.kind === "scene" && (found.name === "sheet" || found.name === "menu") && !topDialogOpen() && homeShishaOpen()) found = { kind: "scene", name: "home" };
   // シーシャ作り: 作業台の今の工程に縦の画面があれば、作る場面として写す（会話・写せる小窓が上に出ている間と、画面の一番上の小窓の間は除く）
   if (found.kind !== "scene" && !topDialogOpen() && craftOpen()) found = { kind: "scene", name: "craft" };
   // 地図のピンが現れる演出・地図の上のスロットの間も、地図のまま写す
@@ -108,13 +114,14 @@ function start() {
   document.body.append(resumeSmoke);
   // 演出（モーショングラフィックス）の縦の舞台（VPO02）。場面の確認・中継・DOM の見張りでは、外枠と同じく自分の物として除く
   const motionLayer = createMotionLayer();
-  const own = [frame.root, resumeSmoke, motionLayer.root];
+  const own = [frame.root, frame.affinityLayer, resumeSmoke, motionLayer.root];
   const scenes = {
     // CONTINUE は本編の文字・ボタン・アニメーションを直接表示する。
     continue: { native: true }, tournament: { native: true }, tournamentResult: createTournamentResultScene(),
     interlude: { native: true }, chapterClear: { native: true },
     title: createTitleScene(frame), vn: createTalkScene(frame), map: createMapScene(frame), menu: createMenuScene(frame),
     sheet: createSheetScene(frame), cover: createCoverScene(frame, own), board: createBoardScene(frame), craft: createCraftScene(frame),
+    home: createHomeScene(frame),
   };
   frame.over.addEventListener("click", (event) => {
     if (sceneName === "cover" && !event.target.closest("button")) scenes.cover.overTap();
@@ -129,6 +136,13 @@ function start() {
   let holdSince = 0, pressable = false, gap = false, noneSince = 0, hold = false, coverBlocked = false;
 
   let preparation = null;
+  const affinity = createAffinityNotices(frame.affinityLayer, wake);
+  const offAffinity = on("vertical-affinity", (notice) => affinity.enqueue(notice));
+  const offState = on("state-replaced", () => {
+    affinity.clear();
+    scenes.sheet.clearAffinity();
+    wake();
+  });
 
   function setScene(next) {
     if ((next || "") === sceneName) return;
@@ -252,12 +266,36 @@ function start() {
   function syncNotices() {
     const lines = [];
     for (const toast of document.querySelectorAll("#toasts > .toast")) lines.push(toast.textContent.trim());
-    for (const card of document.querySelectorAll("#banners > .gain-card:not(.out)")) {
+    for (const card of document.querySelectorAll("#banners > .gain-card:not(.out, .affinity)")) {
       const part = (selector) => card.querySelector(selector)?.textContent.trim() || "";
+      if (card.matches(".affinity")) { lines.push(card); continue; }
       lines.push([part(".gc-main"), part(".gc-points"), part(".gc-sub")].filter(Boolean).join(" "));
     }
     for (const cut of document.querySelectorAll("#fx > .lvup:not(.out)")) if (cut.dataset.line) lines.push(cut.dataset.line);
     frame.setNotices(lines);
+  }
+
+  function affinityReady() {
+    return !document.hidden && !root.dataset.vtLoading && !preparation && !isCovering() && !motionLayer.root.childElementCount &&
+      !document.querySelector("#wipe.resume, #wipe.black, #wipe.cover") && !topDialogOpen();
+  }
+
+  function affinityPlacement() {
+    if (sceneName === "vn") {
+      if (frame.root.dataset.posters === "true" || frame.picture.querySelector(".vt-cutin:not([hidden])")) return null;
+      const picture = frame.picture.getBoundingClientRect();
+      const telop = frame.telop.getBoundingClientRect();
+      const unit = picture.width / 39;
+      const bottom = telop.top - 0.7 * unit;
+      // 通常の立ち絵の顔は絵の上半分に収まる。長い選択肢などで空き帯がなければ待つ。
+      if (!unit || bottom - 7.8 * unit < picture.top + picture.height * 0.52) return null;
+      return { y: bottom, dialogue: true };
+    }
+    if (sceneName === "sheet" && !["menu", "shop"].includes(scene.kind)) return null;
+    if (!["map", "menu", "board", "craft", "sheet"].includes(sceneName) &&
+        !(sceneName === "" && document.getElementById("stage")?.dataset.portraitScene)) return null;
+    const unit = frame.affinityLayer.getBoundingClientRect().width / 39;
+    return { y: frame.hud.getBoundingClientRect().bottom + 0.8 * unit, dialogue: false };
   }
 
   function runStep(now, fromTimer = false) {
@@ -267,13 +305,18 @@ function start() {
       if (periodic) lastDetect = now;
       evaluate(now, periodic);
     }
-    if (!scene?.sync || root.dataset.vtLoading) return;
-    if (dirty || now - lastSync >= SYNC_MS) {
+    if (scene?.sync && !root.dataset.vtLoading && (dirty || now - lastSync >= SYNC_MS)) {
       dirty = false;
       lastSync = now;
       scene.sync?.({ pressable, gap, hold, preparation });
       syncNotices();
     }
+    const inLime = sceneName === "sheet" && scene.kind === "lime";
+    const ready = (affinity.pending || inLime) && affinityReady();
+    const placement = ready && affinity.pending && !inLime ? affinityPlacement() : null;
+    const visible = affinity.sync(placement);
+    frame.root.toggleAttribute("data-affinity-notice", visible && !placement.dialogue);
+    if (inLime) scenes.sheet.syncAffinity(ready);
   }
 
   function schedule() {
@@ -324,7 +367,12 @@ function start() {
   const onResize = () => { motionLayer.relayout(); scene?.relayout?.(); detectSoon = true; dirty = true; wake(); };
   const onVisibility = () => {
     if (stopped) return;
-    if (document.hidden) { cancelAnimationFrame(frameId); frameId = 0; clearTimeout(timer); timer = 0; return; }
+    if (document.hidden) {
+      cancelAnimationFrame(frameId); frameId = 0; clearTimeout(timer); timer = 0;
+      affinity.sync(null);
+      scenes.sheet.syncAffinity(false);
+      return;
+    }
     detectSoon = true; dirty = true; wake();
   };
   window.addEventListener("resize", onResize);
@@ -341,6 +389,9 @@ function start() {
       cancelAnimationFrame(frameId);
       clearTimeout(timer);
       observer.disconnect();
+      offAffinity();
+      offState();
+      affinity.clear();
       window.removeEventListener("resize", onResize);
       window.visualViewport?.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibility);

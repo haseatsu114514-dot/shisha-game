@@ -35,21 +35,18 @@ async function seed(page) {
     value.flags._ch3_intro.titleSeen = true;
     // 懐いた後（段階会話を挟まずに画面へ）。
     value.flags._ch3_outings = { tetsuko: 5 };
-    const fortune = await import("./js/daily/fortune-schedule.js");
-    const plan = fortune.fortunePlan({ seed: value.seed, chapter: 3 });
-    value.flags._fortune_wander = { chapter: 3, shown: plan.map(() => null), used: plan.map(() => true) };
     Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
     core.saveConfig();
     Object.assign(core.state, value);
     core.save();
   });
   await page.reload();
-  await page.locator(dt("title-load")).click();
+  await page.locator(dt("title-continue")).click();
   await page.evaluate(async () => {
     const vn = await import("./js/vn/engine.js");
     vn.vnTest.turbo = true; vn.vnTest.choose = () => 0;
   });
-  await page.locator(dt("slot-0")).click();
+
   await page.locator(dt("rule-sheet")).waitFor({ timeout: 60000 });
   await page.locator(dt("rule-sheet-close")).click();
   await page.waitForFunction(() => document.querySelector('.map:not(.done) [data-test="pin-ch3_tokyo_mukai"]') && !document.querySelector("#modal.show"),
@@ -83,7 +80,7 @@ async function openTetsuko(page) {
   });
   await page.locator(dt("pin-ch3_tokyo_mukai")).click();
   await page.locator(dt("map-go")).click();
-  const help = page.locator("#modal.show button", { hasText: "シフトに入る" });
+  const help = page.locator("#modal.show button", { hasText: "店番ゲームで働く" });
   await help.waitFor();
   await help.click();
   // suite の既定では店番が早じまいになり、そのまま裏口の選択へ進む。

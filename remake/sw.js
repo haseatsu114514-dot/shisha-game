@@ -14,6 +14,10 @@ self.addEventListener("fetch", (event) => {
   // 画像・音声は通常のブラウザ経路を保つ。毎回 SW から取り直す必要はなく、
   // 画像の失敗・遅延を扱う呼び出し側の通信にも介入しない。
   if (request.mode !== "navigate" && !/\.(?:html?|m?js|css|json|woff2)$/i.test(url.pathname)) return;
+  // 公開版のフォントは ?v= に中身のハッシュ（16桁の16進）を持つ（stamp_deploy.py）。中身が同じなら
+  // 公開をまたいでも URL が同じなので、Pages の max-age・ETag によるキャッシュを使う（#4610）。
+  // 手元の ?v=20261122 などは今までどおり取り直し、作り直したフォントがすぐ反映されるようにする。
+  if (/\.woff2$/i.test(url.pathname) && /^[0-9a-f]{16}$/.test(url.searchParams.get("v") || "")) return;
   // stamp_deploy.py gives published scripts/styles a new URL for each build.
   if (request.mode !== "navigate" && url.href.startsWith(self.registration.scope)) {
     const rel = url.href.slice(self.registration.scope.length).split("?")[0];

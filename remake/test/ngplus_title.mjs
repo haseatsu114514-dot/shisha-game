@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import vm from "node:vm";
 import * as legacyCastSave from "../js/core/legacy-cast-save.js";
+import { VOTE_SETTING_OPTIONS } from "../js/core/vote-style.js";
 import * as craftVersion from "../js/core/craft-version.js";
 
 const read = (path) => fs.readFile(new URL(path, import.meta.url), "utf8");
@@ -113,8 +114,10 @@ function makeFixture(opts = {}) {
       modal: (args) => new Promise((resolve) => modalCalls.push({ args, resolve })),
     },
     "../core/state.js": {
-      peekSave: () => opts.save ?? null,
-      peekLatestSaveEntry: () => null,
+      peekResumeSaveEntry: () => {
+        const data = opts.save ?? opts.autoSave;
+        return data ? { key: "suien_remake_save", raw: JSON.stringify(data), data } : null;
+      },
       newGame: () => { calls.newGame++; },
       wipeSave: () => { calls.wipeSave++; },
       config: {}, saveConfig() {},
@@ -129,6 +132,7 @@ function makeFixture(opts = {}) {
     "../core/ngplus-difficulty.js": { difficultyForRun },
     "../core/ui-theme.js": { createUiThemeSelect: () => el("select") },
     "../core/look.js": { LOOKS: [{ id: "classic", label: "現行" }, { id: "neo", label: "新版" }], DISABLED_LOOKS: ["neo"], normalizeLook: (value) => value || "classic", setLook() {} },
+    "../core/vote-style.js": { VOTE_SETTING_OPTIONS },
     "../core/craft-version.js": { CRAFT_VERSIONS: craftVersion.CRAFT_VERSIONS, normalizeCraftVersion: craftVersion.normalizeCraftVersion },
     "../core/side-area.js": { refreshSideArea() {} },
     "../core/loading.js": { comicLoadingRequired: () => true, setLoadingComicsMode() {} },
@@ -289,7 +293,7 @@ const META = (over = {}) => ({
   fx.modalCalls[0].resolve(true);
   await flush();
   assert.equal(fx.modalCalls.length, 2, "オートセーブ確認が出る");
-  assert.ok(String(fx.modalCalls[1].args.body).includes("現在のオートセーブ（1周目・第3章）は上書きされます。手動セーブ枠は残ります"));
+  assert.ok(String(fx.modalCalls[1].args.body).includes("現在の進行（1周目・第3章）が新しいオートセーブに置き換わります。"));
   fx.modalCalls[1].resolve(true);
   const result = await p;
   assert.deepEqual(plain(result), { started: true });
@@ -322,7 +326,7 @@ const META = (over = {}) => ({
   await flush();
   fx.modalCalls[0].resolve(true);
   await flush();
-  assert.ok(String(fx.modalCalls[1].args.body).includes("現在のオートセーブ（2周目・第5章）は上書きされます"));
+  assert.ok(String(fx.modalCalls[1].args.body).includes("現在の進行（2周目・第5章）が新しいオートセーブに置き換わります。"));
   fx.modalCalls[1].resolve(false);
   assert.deepEqual(plain(await p), { started: false, reason: "cancelled" });
   assert.equal(fx.calls.startNextCycle.length, 0);
@@ -417,7 +421,7 @@ const META = (over = {}) => ({
   await flush();
   assert.equal(fx.modalCalls.length, 1, "上書き確認が出る");
   assert.equal(fx.modalCalls[0].args.title, "はじめから");
-  assert.ok(String(fx.modalCalls[0].args.body).includes("現在のオートセーブ（1周目・第2章）は上書きされます。手動セーブ枠は残ります"),
+  assert.ok(String(fx.modalCalls[0].args.body).includes("現在の進行（1周目・第2章）が新しいオートセーブに置き換わります。"),
     "上書き範囲（オートセーブのみ・手動枠は残る）を明示する");
   // やめる: セーブに触れない
   fx.modalCalls[0].resolve(false);
@@ -434,7 +438,7 @@ const META = (over = {}) => ({
   await flush();
   findByTest(fx.screens.at(-1).root, "title-new").onclick();
   await flush();
-  assert.ok(String(fx.modalCalls[0].args.body).includes("現在のオートセーブ（2周目・第4章）は上書きされます。手動セーブ枠は残ります"));
+  assert.ok(String(fx.modalCalls[0].args.body).includes("現在の進行（2周目・第4章）が新しいオートセーブに置き換わります。"));
 }
 {
   // セーブ無しでは確認を出さずそのまま開始する（上書きするものが無い）
@@ -445,7 +449,7 @@ const META = (over = {}) => ({
   findByTest(fx.screens.at(-1).root, "title-new").onclick();
   await flush();
   assert.equal(fx.modalCalls.length, 0, "セーブが無ければ確認なし");
-  assert.equal(fx.calls.wipeSave, 1);
+  assert.equal(fx.calls.wipeSave, 0);
   assert.equal(fx.calls.newGame, 1);
   assert.equal(fx.calls.startNewGame, 1);
   assert.equal(fx.calls.titleStartFade, 1, "NEW GAME は短いフェードで本編を開く");

@@ -44,6 +44,14 @@ export function nameNode(tag, source, attrs = {}) {
 /** 一言の改行位置の指定「／」を除いた本文 */
 export const plainLine = (text = "") => String(text).replace(/([！？♪])／/g, "$1 ").replaceAll("／", "");
 
+/** 横・縦のカットインで同じ文節を使い、かぎ括弧は両端に添える。 */
+export function introQuoteParts(raw = "") {
+  const cut = raw.indexOf("／");
+  return cut > 0
+    ? [`「${plainLine(raw.slice(0, cut))}`, `${plainLine(raw.slice(cut + 1))}」`]
+    : [`「${plainLine(raw)}」`];
+}
+
 /** グラフィック絵柄で名前の欄を右へ寄せる量（px）。intro.css の [data-art="graphic"] と合わせる */
 export const GRAPHIC_META_SHIFT = 56;
 
@@ -68,7 +76,7 @@ function portraitMask(frame) {
 
 export function illustratedIntro(id, variant, intro, main, portrait, art, background) {
   const frame = art.frames[portrait.face] || art.frames[intro.face] || art.frames.normal;
-  const flavor = introFlavor(id, variant);
+  const flavor = introFlavor(id, variant, main === intro.display_name_after?.display_name);
   return el("div.cutin.art-intro", {
     dataset: { char: id, variant, motion: motionOf(intro) },
     style: `--accent:${art.color};--secondary:${art.secondary};--portrait-bg:${art.shadow};--ci:${art.color}`,
@@ -102,21 +110,22 @@ export function illustratedIntro(id, variant, intro, main, portrait, art, backgr
   ]);
 }
 
-function fitWidth(node, max, high, low, limit) {
+function fitWidth(node, scaleX, high, low, limit) {
+  const fits = () => Math.max(node.offsetWidth, node.scrollWidth) * scaleX <= limit;
   node.style.fontSize = `${high}px`;
-  if (node.scrollWidth <= limit && node.offsetWidth * max <= limit) return high;
+  if (fits()) return high;
   let lo = low, hi = high - 1;
   while (lo < hi) {
     const size = Math.ceil((lo + hi) / 2);
     node.style.fontSize = `${size}px`;
-    if (node.offsetWidth * max > limit || node.scrollWidth > limit) hi = size - 1;
+    if (!fits()) hi = size - 1;
     else lo = size;
   }
   node.style.fontSize = `${lo}px`;
   return lo;
 }
 
-/** 一言は1行に収まれば42px（無理なら38px）、収まらなければ「／」で2行・36px。2行なら true */
+/** 一言は1行を優先し、収まらなければ文節の切れ目で2行にする。 */
 export function layoutIntro(host, id, variant, intro) {
   // グラフィック絵柄は人物が大きいので、名前の欄を右へ寄せたぶん幅を詰める（intro.css と同じ値）
   const shift = host.dataset.art === "graphic" ? GRAPHIC_META_SHIFT : 0;
@@ -124,26 +133,28 @@ export function layoutIntro(host, id, variant, intro) {
   const sub = host.querySelector(".ci-name-sub");
   // ふりがなの分だけ上に空けるので、帯（高さ148px）に収まるよう最大の字を小さくする
   // 2行目の小さい名前（sub_name）がある時は主の名前を少し抑え、2行分を帯の中へ収める
-  fitWidth(name, .86, sub ? 124 : (name.classList.contains("has-ruby") ? 116 : 150), 40, 596 - shift);
-  if (sub) fitWidth(sub, 1, 26, 16, 596 - shift);
+  fitWidth(name, .86, sub ? 92 : (name.classList.contains("has-ruby") ? 116 : 150), 40, 596 - shift);
+  if (sub) {
+    fitWidth(sub, 1, 26, 16, 596 - shift);
+    sub.parentElement.style.width = `${Math.max(sub.offsetWidth, name.offsetWidth * .86)}px`;
+  }
   const title = host.querySelector(".ci-title");
   title.style.fontSize = "28px";
   if (title.scrollWidth > 580 - shift) fitWidth(title, 1, 27, 20, 580 - shift);
-  const quote = host.querySelector(".ci-line"), raw = intro.line || "", text = plainLine(raw);
+  const quote = host.querySelector(".ci-line"), raw = intro.line || "";
+  quote.textContent = `「${plainLine(raw)}」`;
   const oneLine = () => quote.offsetHeight <= parseFloat(getComputedStyle(quote).lineHeight) + 1;
   for (const size of [42, 38]) {
     quote.style.fontSize = `${size}px`;
     if (oneLine()) return false;
   }
   quote.style.fontSize = "36px";
-  const cut = raw.indexOf("／");
-  if (cut > 0) {
-    quote.replaceChildren(
-      el("span", { text: `「${plainLine(raw.slice(0, cut))}` }),
-      el("span", { text: `${plainLine(raw.slice(cut + 1))}」` }),
-    );
-  } else quote.textContent = `「${text}」`;
-  return true;
+  const parts = introQuoteParts(raw);
+  if (parts.length > 1 && !oneLine()) {
+    quote.replaceChildren(...parts.map(part => el("span", { text: part })));
+    fitWidth(quote, 1, 36, 20, quote.parentElement.clientWidth);
+  }
+  return !oneLine();
 }
 
 /** 型ごとの登場。戻り値は止めるための Animation の配列 */

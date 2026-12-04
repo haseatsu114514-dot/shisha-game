@@ -136,10 +136,10 @@ async function visit(page, id, inside = false, touch = false) {
     await page.locator(test('map')).waitFor();
   }
 }
-async function reloadSaved(page, slot = 0) {
+async function reloadSaved(page) {
   await page.reload();
-  await page.locator('[data-test="title-load"]').click();
-  await page.locator(`[data-test="slot-${slot}"]`).click();
+  await page.locator('[data-test="title-continue"]').click();
+
 }
 async function screenshot(page, name) {
   await page.waitForFunction(() => !document.querySelector('#vn.active') && Number(getComputedStyle(document.getElementById('vn')).opacity) < .02);
@@ -256,14 +256,9 @@ await suite('ch2-main', async check => {
     await preserved(page, before, { firstMeetings: ['kuraudo'] });
   });
 
-  await check('manual-save-caption-and-loading-earlier-city-point', async page => {
+  await check('restored-city-snapshot-resumes-earlier-city-point', async page => {
     const before = await setup(page); await begin(page); await visit(page, 'kumicho');
-    // Clear only the fixture's first manual slot so the real overwrite flow is not bypassed.
-    await page.evaluate(() => localStorage.removeItem('suien_remake_slot1'));
-    // The first-day map MENU is the daily full-screen MENU: save/load live on the システム tab.
-    await page.locator(test('menu')).click(); await page.locator('[data-test="menu-tab-system"]').click(); await page.locator('[data-test="menu-save"]').click();
-    await page.locator('[data-test="slot-1"]').click();
-    await page.locator(test('map')).waitFor();
+    const citySave = await page.evaluate(() => localStorage.getItem("suien_remake_save"));
     await visit(page, 'c_station');
     await page.locator(test('station')).click();
     assert.match(await page.locator('.map-info .mi-desc').innerText(), /残りの包みを届けてから、スミさんへ報告しよう。/);
@@ -272,11 +267,11 @@ await suite('ch2-main', async check => {
     await visit(page, 'ageha'); await visit(page, 'kuraudo'); await page.locator(test('station')).click(); await page.locator(test('go')).click(); await page.locator('[data-test="ch2-morning-home"]').waitFor();
     await page.locator('[data-test="ch2-morning-home"]').click();
     await page.locator('[data-destination-selection]:not(.done)').waitFor();
-    await page.locator('[data-test="hud-menu"]').click(); await page.locator('[data-test="menu-tab-system"]').click(); await page.locator('[data-test="menu-load"]').click();
-    assert.match(await page.locator('[data-test="slot-1"] .ss-info').textContent(), /第2章\s*DAY 1(?!\d)/);
-    await page.locator('[data-test="slot-1"]').click(); await page.locator('[data-test="confirm-load"]').click();
+    // Restore the isolated snapshot to check that the city route still resumes.
+    await page.evaluate(raw => localStorage.setItem("suien_remake_save", raw), citySave);
+    await reloadSaved(page);
     await page.locator(test('map')).waitFor();
-    assert.equal(await musicOf(page), 'bgm_yuzugaya', 'MENU LOAD restores the city track');
+    assert.equal(await musicOf(page), 'bgm_yuzugaya', 'CONTINUE restores the city track');
     assert.equal(await page.locator(test('pin-kumicho')).getAttribute('data-read'), 'true');
     assert.equal(await page.locator(test('pin-c_station')).getAttribute('data-read'), 'false');
     assert.equal(await page.evaluate(() => window.__remake.state.flags._ch2_day1.stage), 'map');
@@ -380,7 +375,7 @@ await suite('ch2-main', async check => {
     assert.equal(branch.money, after.money); assert.equal(branch.slot, after.slot);
     await visit(page, 'kuraudo');
     assert.equal(await page.locator(test('pin-trpg_bar')).count(), 0, 'A delivery greeting is not the TRPG introduction (VOL13)');
-    await page.reload(); await page.locator('[data-test="title-load"]').click(); await page.locator('[data-test="slot-0"]').click();
+    await page.reload(); await page.locator('[data-test="title-continue"]').click();
     await page.locator(test('map')).waitFor();
     assert.equal(await page.locator(test('pin-trpg_bar')).count(), 0, 'Reload does not invent the discovery');
     assert.equal(await page.evaluate(() => __remake.state.flavorStock.strawberry), 50);

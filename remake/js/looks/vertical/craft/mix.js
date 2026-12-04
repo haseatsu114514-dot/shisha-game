@@ -1,9 +1,12 @@
 // 本編の在庫と計量ボタンを、縦試作のジャンル別の棚に並べる。
 import { el } from "../../../core/util.js";
-import { setText } from "../../../core/dom-write.js";
+import { setAttr, setFlag, setText } from "../../../core/dom-write.js";
 import { DB } from "../../../core/data.js";
 import { FLAVORS } from "../../../daily/tonari-floor-data.js";
 import { GENRES } from "./art.js";
+import { heatPreference, makerOfFlavor, MAKER_SPECS, usesCraftEquipment } from "../../../craft/temperature-model.js";
+import { sessionAtBench } from "../../../craft/session.js";
+import { mixHeatPlan } from "./equipment.js";
 
 const shelfState = new WeakMap();
 const redLeaves = new Set(["double_apple", "blueberry", "strawberry", "grape", "watermelon"]);
@@ -40,12 +43,14 @@ export const mixView = {
     const grams = el("b.vtc-scale-digits", { text: "0.0g" });
     const pic = el("div.vtc-scale", [image("vtc-scale-base", "ui-scale"), ...layers, grams]);
     const shelf = el("div.vtc-leaves"), genres = el("div.vtc-genres");
+    const shelfHead = el("div", [genres]);
     const selected = el("div.vtc-mix-selected");
     const ok = el("button.vtc-mix-ok", { type: "button", text: "決定", disabled: true, dataset: { test: "vt-mix-ok" } });
     const tools = el("div.vtc-mix-tools", { hidden: true });
-    const ctrl = el("div.vtc-mix-controls", [genres, shelf, el("div.vtc-mix-footer", [tools, selected, ok])]);
+    const ctrl = el("div.vtc-mix-controls", [shelfHead, shelf, el("div.vtc-mix-footer", [tools, selected, ok])]);
     let panel, selection, rows = [], chosen, sort;
     const extras = [], holds = [];
+    const layerOpacity = [];
     const available = source => source?.isConnected && !source.disabled && !source.closest("[inert]");
     function proxy(source, repeat = false) {
       const button = el("button.vtc-bench-button", { type: "button", text: source.textContent,
@@ -79,6 +84,12 @@ export const mixView = {
       }
       shelf.scrollTop = 0;
     }
+    function filterMaker(value) {
+      selection.maker = value;
+      for (const item of rows) item.tile.hidden = !!value && item.maker !== value;
+      if (chosen?.tile.hidden) select(rows.find(item => !item.tile.hidden));
+      shelf.scrollTop = 0;
+    }
     for (const id of Object.keys(GENRES)) {
       const chip = genre(id, true);
       chip.dataset.genre = id;
@@ -89,13 +100,20 @@ export const mixView = {
     ok.onclick = () => { const source = panel?.querySelector('[data-test="mix-ok"]'); if (available(source)) relay(source); };
     return { pic, ctrl, spots: { shelf, selected, ok },
       leave() { holds.forEach(h => h.end()); },
-      coach: bench => bench.querySelector(".bench-hint")?.textContent || "",
+      coach(bench) {
+        const progress = panel?.querySelector(".reg-line")?.dataset.progress;
+        if (progress) return progress;
+        const plan = mixHeatPlan(sessionAtBench(bench));
+        const regulation = panel?.querySelector(".reg-line:not(.ok)")?.textContent;
+        return plan ? [regulation, plan].filter(Boolean).join("。") : bench.querySelector(".bench-hint")?.textContent || "";
+      },
       thermo: () => ({ node: panel?.querySelector(".mix-temperature-preview .thermo"), mode: "bands" }),
-      sync(next) {
+      sync(next, bench) {
         panel = next;
         const live = panel.querySelector(".mix");
         if (!live) return;
         if (!rows.length) {
+          const craft = usesCraftEquipment(sessionAtBench(bench));
           const option = source => {
             const button = proxy(source);
             extras.push({ source, button });
@@ -123,10 +141,11 @@ export const mixView = {
               dataset: { test: "vt-mix-select-" + id } }, [pack, el("span", { text: name }), el("span.vtc-leaf-tags", families.map(key => genre(key, false))), badge]);
             const info = proxy(row.querySelector(".fr-feature"));
             const note = row.querySelector(".fr-reg, .fr-stock, .fr-name > small");
-            if (note) info.append(el("small", { text: note.textContent }));
+            const leaf = DB.flavorById[id], maker = makerOfFlavor(id);
+            if (note) info.append(el("small", { text: [note.textContent, craft && heatPreference(leaf?.heat_tolerance) + "向き"].filter(Boolean).join(" · ") }));
             const [minusSource, plusSource] = row.querySelectorAll(".fr-btn");
             const minus = proxy(minusSource, true), plus = proxy(plusSource, true);
-            const item = { id, families, tile, info, minus, plus, badge, amount: el("b"), liveAmount: row.querySelector(".fr-g") };
+            const item = { id, maker, families, tile, info, minus, plus, badge, amount: el("b"), liveAmount: row.querySelector(".fr-g") };
             tile.onclick = () => {
               select(item);
               // 下の＋の長押し状態には触れず、本編の計量を1回だけ呼ぶ。
@@ -144,29 +163,52 @@ export const mixView = {
           shelfState.set(live, selection);
           if (rows.length) select(rows.find(item => item.id === selection.flavor) || rows[0]);
           sortBy(selection.genre || null);
+          const makers = [...new Set(rows.map(item => item.maker))];
+          if (craft && makers.length > 1) {
+            const picker = el("select", { "aria-label": "フレーバーメーカー", dataset: { test: "vt-mix-maker" } }, [
+              el("option", { value: "", text: "すべてのメーカー" }),
+              ...makers.map(id => {
+                const heat = rows.filter(item => item.maker === id).map(item => DB.flavorById[item.id].heat_tolerance);
+                const low = heatPreference(Math.min(...heat)), high = heatPreference(Math.max(...heat));
+                return el("option", { value: id, text: `${MAKER_SPECS[id].label} · ${low === high ? low + "向き" : low + "〜" + high}` });
+              }),
+            ]);
+            picker.value = makers.includes(selection.maker) ? selection.maker : "";
+            picker.onchange = () => filterMaker(picker.value);
+            shelfHead.prepend(el("label.vtc-maker-picker", [el("b", { text: "メーカー" }), picker]));
+            filterMaker(picker.value);
+          }
         }
         let red = 0;
         for (const item of rows) {
           const amount = item.liveAmount.textContent;
-          setText(item.amount, amount);
-          const weight = parseFloat(amount);
-          setText(item.badge, weight ? String(weight) : "");
-          if (redLeaves.has(item.id)) red += weight;
+          if (item.shownAmount !== amount) {
+            item.shownAmount = amount;
+            item.weight = parseFloat(amount);
+            setText(item.amount, amount);
+            setText(item.badge, item.weight ? String(item.weight) : "");
+          }
+          if (redLeaves.has(item.id)) red += item.weight;
         }
         for (const { source, button } of extras) {
-          button.disabled = source.disabled;
-          if (source.hasAttribute("aria-pressed")) button.setAttribute("aria-pressed", source.getAttribute("aria-pressed"));
+          setFlag(button, "disabled", source.disabled);
+          if (source.hasAttribute("aria-pressed")) setAttr(button, "aria-pressed", source.getAttribute("aria-pressed"));
         }
         const lcd = live.querySelector(".lcd").textContent;
         const [total, cap] = lcd.split("/").map(parseFloat);
         const fill = total / cap, redRatio = total ? red / total : 0;
         const alpha = v => Math.max(0, Math.min(1, v));
         const partial = alpha(fill / .26), full = alpha((fill - .5) / .5);
-        [1, partial, partial * redRatio, full, full * redRatio].forEach((a, i) => { layers[i].style.opacity = a.toFixed(2); });
+        [1, partial, partial * redRatio, full, full * redRatio].forEach((a, i) => {
+          const opacity = a.toFixed(2);
+          if (layerOpacity[i] === opacity) return;
+          layerOpacity[i] = opacity;
+          layers[i].style.opacity = opacity;
+        });
         setText(grams, `${total.toFixed(1)}g`);
         const source = live.querySelector('[data-test="mix-ok"]');
-        ok.disabled = source.disabled;
-        ok.title = source.textContent;
+        setFlag(ok, "disabled", source.disabled);
+        setAttr(ok, "title", source.textContent);
       },
     };
   },

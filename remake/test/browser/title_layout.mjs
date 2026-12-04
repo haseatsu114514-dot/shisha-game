@@ -16,6 +16,8 @@ const button = (p, id) => p.locator(`[data-test="${id}"]`);
 async function ready(p) {
   await button(p, "title-new").waitFor({ timeout: 35000 });
   await p.locator("#boot").waitFor({ state: "detached" });
+  // 登場演出中の最初の入力は演出を送る。メニューの操作と寸法は各行が定位置に着いてから確かめる。
+  await p.locator("#screen > .title:is(:not(.enter), .is-ready)").waitFor();
 }
 async function snapshot(p) {
   return p.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter(k => k !== "suien_title_layout").sort().map(k => [k, localStorage.getItem(k)])));
@@ -106,7 +108,7 @@ try {
       assert.equal(await p.locator(".title-art").getAttribute("data-art"), artBefore, "CONFIG must keep the approved original art");
       assert.equal(await p.locator(".title-item").count(), 5);
       assert.equal(await button(p, "title-continue").isEnabled(), true);
-      assert.equal(await button(p, "title-load").isEnabled(), true);
+      assert.equal(await button(p, "title-load").count(), 0);
       await p.screenshot({ path: path.join(dir, `${device}-title.png`) });
       await p.reload(); await ready(p);
       assert.deepEqual(await snapshot(p), before, "reload changed game data");
@@ -123,6 +125,15 @@ try {
       await p.locator("#modal.show .cfg").waitFor();
       await p.locator("#modal.show .modal-actions button").click();
       await button(p, "title-gallery").click();
+      // 旧セーブの実績をギャラリーで取り込む。アワード台帳だけ増え、セーブの元データは変わらない。
+      const { awardsKey, ledger } = await p.evaluate(async () => {
+        const { AWARDS_KEY } = await import("./js/core/awards.js");
+        return { awardsKey: AWARDS_KEY, ledger: localStorage.getItem(AWARDS_KEY) };
+      });
+      assert.equal(Object.hasOwn(before, awardsKey), false, "legacy fixture has no award ledger");
+      assert.deepEqual(JSON.parse(ledger), {
+        version: 1, earned: { first_lover: { at: null }, bond_hiyori: { at: null } }, claimed: {},
+      });
       if (device === "phone") {
         const reachable = await p.evaluate(() => {
           const hit = node => {
@@ -136,10 +147,8 @@ try {
         await p.screenshot({ path: path.join(dir, "normal-gallery-landscape-open.png") });
       }
       await button(p, "gallery-close").click();
-      await button(p, "title-load").click(); await button(p, "slot-cancel").click();
-      await button(p, "title-load").click(); await button(p, "slot-cancel").click();
       await button(p, "title-new").click(); await button(p, "cancel-new").click();
-      assert.deepEqual(await snapshot(p), before, "opening/cancelling menus changed save");
+      assert.deepEqual(await snapshot(p), { ...before, [awardsKey]: ledger }, "opening/cancelling menus changed save");
       assert.equal(await button(p, "title-trpg").count(), 0);
       await landscapeOnly(p);
     });
@@ -164,7 +173,7 @@ try {
       await landscapeOnly(p); await noDisplaySwitch(p);
       assert.equal(await p.evaluate(() => localStorage.getItem("suien_title_layout")), null, "legacy display preference is removed");
       assert.deepEqual(await snapshot(p), before, "migration must not touch saves or other settings");
-      await button(p, "title-load").click(); await button(p, "slot-1").click();
+      await button(p, "title-continue").click();
       await p.locator("body.vn-open").waitFor(); await landscapeOnly(p);
     });
   }

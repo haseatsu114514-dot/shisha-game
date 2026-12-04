@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-11-29 11:57 UTC",
+ "generated": "2026-12-02 08:15 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -300,19 +300,6 @@
    "ax": 0.4994,
    "aspect": 0.7467
   },
-  "uranaishi": {
-   "faces": [
-    "normal",
-    "sad",
-    "serious",
-    "smile",
-    "surprise"
-   ],
-   "h": 0.975,
-   "b": 0.0167,
-   "ax": 0.5502,
-   "aspect": 0.7467
-  },
   "ayatori": {
    "faces": [
     "nervous",
@@ -491,6 +478,19 @@
    "b": 0.05,
    "ax": 0.5315,
    "aspect": 0.7467
+  },
+  "meguru": {
+   "faces": [
+    "normal",
+    "sad",
+    "serious",
+    "smile",
+    "surprise"
+   ],
+   "h": 0.9758,
+   "b": 0.01,
+   "ax": 0.5135,
+   "aspect": 0.7467
   }
  },
  "backgrounds": [
@@ -627,13 +627,18 @@
   "trpg_stage-ghost_room.png",
   "bg_axe_lane.png",
   "bg_axe_lane_aim.png",
-  "bg_axe_lane_aim_ready.png"
+  "bg_axe_lane_aim_ready.png",
+  "bg_kumogama_studio_day.png",
+  "bg_kumogama_studio_night.png",
+  "bg_home_shisha_night.png"
  ],
  "cgs": [
   "cg_ageha_confession.png",
   "cg_ageha_first_purikura.png",
+  "cg_ageha_sofa_epilogue.png",
   "cg_ch1_dr_kemuri_hook.png",
   "cg_ch1_minto_casual_reveal.png",
+  "cg_ch1_shiori_roaster.png",
   "cg_ch1_sui_smile.png",
   "cg_ch1_sumi_training.png",
   "cg_ch1_tournament_battle.png",
@@ -648,11 +653,13 @@
   "cg_ch2_naru_score_sheet.png",
   "cg_ch2_rei_earphone.png",
   "cg_ch2_rest_notebook.png",
+  "cg_ch2_rio_water.png",
   "cg_ch2_sofa_wet_cloth.png",
   "cg_ch3_childhood_offered_hand.png",
   "cg_ch3_half_cake.png",
   "cg_ch3_liars_night.png",
   "cg_ch3_mashiro_no_craft_day.png",
+  "cg_ch3_mashiro_star_cups.png",
   "cg_ch3_mukai_latte_cat.png",
   "cg_ch3_national_ask_customer.png",
   "cg_ch4_creek_dhow.png",
@@ -667,15 +674,20 @@
   "cg_ch5_adam_two_bowls.png",
   "cg_ch5_cocreation_notes.png",
   "cg_ch5_doctor_yunomi.png",
+  "cg_ch5_noor_dawn.png",
   "cg_ch5_party_toast.png",
   "cg_ch5_regular_hose_lap.png",
+  "cg_ch5_samechan_credits.png",
   "cg_ch5_shisha_9000.png",
   "cg_ch5_sumi_pulls_chair.png",
   "cg_ch5_tsumugi_serves_hajime.png",
+  "cg_ch5_tsumugi_water.png",
   "cg_ending_tonari_night.png",
+  "cg_hiyori_after_work.png",
   "cg_hiyori_confession.png",
   "cg_mashiro_confession.png",
   "cg_mashiro_double_apple.png",
+  "cg_mashiro_tea_epilogue.png",
   "cg_minto_casual.png",
   "cg_minto_cheki.png",
   "cg_minto_cheki_cheek_heart.png",
@@ -759,6 +771,7 @@
   "face_maki.png",
   "face_mashiro.png",
   "face_master_hookah.png",
+  "face_meguru.png",
   "face_minto.png",
   "face_minto_private.png",
   "face_mukai_master.png",
@@ -780,7 +793,6 @@
   "face_sumi.png",
   "face_tetsuko.png",
   "face_tsumugi.png",
-  "face_uranaishi.png",
   "face_volk.png",
   "face_yoru.png"
  ],
@@ -800,6 +812,12 @@
   "bowl_empty_phunnel.png",
   "bowl_empty_rei.png",
   "bowl_empty_rio.png",
+  "bowl_empty_rokuro_hira.png",
+  "bowl_empty_rokuro_hira_hot.png",
+  "bowl_empty_rokuro_tsutsu.png",
+  "bowl_empty_rokuro_tsutsu_hot.png",
+  "bowl_empty_rokuro_wan.png",
+  "bowl_empty_rokuro_wan_hot.png",
   "bowl_empty_saku.png",
   "bowl_empty_samechan.png",
   "bowl_empty_sheikh.png",
@@ -1927,19 +1945,6 @@
     }
    }
   },
-  "uranaishi": {
-   "color": "#aa83c7",
-   "secondary": "#ddc296",
-   "shadow": "#20132e",
-   "background": "ui/character_intros/uranaishi.png",
-   "frames": {
-    "normal": {
-     "width": 873.026,
-     "left": -124.294,
-     "top": 28.256
-    }
-   }
-  },
   "yoru": {
    "color": "#8f6cf0",
    "secondary": "#3fd0e8",
@@ -2169,6 +2174,39 @@
      "width": 912.0,
      "left": -156.604,
      "top": -12.893
+    }
+   }
+  },
+  "meguru": {
+   "color": "#cf6a3a",
+   "secondary": "#3d5a9e",
+   "shadow": "#1c1310",
+   "background": "ui/character_intros/meguru.png",
+   "frames": {
+    "normal": {
+     "width": 873.026,
+     "left": -135.452,
+     "top": 20.462
+    },
+    "sad": {
+     "width": 877.526,
+     "left": -124.849,
+     "top": 16.454
+    },
+    "surprise": {
+     "width": 872.28,
+     "left": -150.649,
+     "top": 21.45
+    },
+    "smile": {
+     "width": 873.026,
+     "left": -124.927,
+     "top": 21.436
+    },
+    "serious": {
+     "width": 873.026,
+     "left": -125.241,
+     "top": 20.462
     }
    }
   }
@@ -2864,6 +2902,48 @@
    0.6922,
    0.9825,
    0.5
+  ],
+  "bowl_empty_rokuro_hira.png": [
+   0.1715,
+   0.0455,
+   0.827,
+   0.9545,
+   1.0
+  ],
+  "bowl_empty_rokuro_hira_hot.png": [
+   0.1834,
+   0.0455,
+   0.8166,
+   0.9545,
+   1.0
+  ],
+  "bowl_empty_rokuro_tsutsu.png": [
+   0.2671,
+   0.0455,
+   0.7321,
+   0.9545,
+   1.0
+  ],
+  "bowl_empty_rokuro_tsutsu_hot.png": [
+   0.2576,
+   0.0455,
+   0.7424,
+   0.9545,
+   1.0
+  ],
+  "bowl_empty_rokuro_wan.png": [
+   0.1722,
+   0.0455,
+   0.8278,
+   0.9537,
+   1.0
+  ],
+  "bowl_empty_rokuro_wan_hot.png": [
+   0.1826,
+   0.0455,
+   0.8166,
+   0.9545,
+   1.0
   ]
  },
  "bgm": [
@@ -3037,8 +3117,10 @@
   "backgrounds/trpg_stage-ghost_room.png",
   "cgs/cg_ageha_confession.png",
   "cgs/cg_ageha_first_purikura.png",
+  "cgs/cg_ageha_sofa_epilogue.png",
   "cgs/cg_ch1_dr_kemuri_hook.png",
   "cgs/cg_ch1_minto_casual_reveal.png",
+  "cgs/cg_ch1_shiori_roaster.png",
   "cgs/cg_ch1_sui_smile.png",
   "cgs/cg_ch1_sumi_training.png",
   "cgs/cg_ch1_tournament_battle.png",
@@ -3047,14 +3129,20 @@
   "cgs/cg_ch2_ageha_purikura_strip.png",
   "cgs/cg_ch2_ageha_purikura_strip_gal.png",
   "cgs/cg_ch2_ageha_purikura_strip_soft.png",
+  "cgs/cg_ch2_rio_water.png",
   "cgs/cg_ch3_childhood_offered_hand.png",
+  "cgs/cg_ch3_mashiro_star_cups.png",
   "cgs/cg_ch4_dubai_arrival.png",
   "cgs/cg_ch4_world_handshake.png",
+  "cgs/cg_ch5_samechan_credits.png",
   "cgs/cg_ch5_shisha_9000.png",
+  "cgs/cg_ch5_tsumugi_water.png",
   "cgs/cg_ending_tonari_night.png",
+  "cgs/cg_hiyori_after_work.png",
   "cgs/cg_hiyori_confession.png",
   "cgs/cg_mashiro_confession.png",
   "cgs/cg_mashiro_double_apple.png",
+  "cgs/cg_mashiro_tea_epilogue.png",
   "cgs/cg_minto_casual.png",
   "cgs/cg_minto_cheki.png",
   "cgs/cg_minto_confession.png",
@@ -3214,11 +3302,6 @@
   "sprites/character_variants/nanami/tetsuko/chr_tetsuko_sleep.png",
   "sprites/character_variants/nanami/tetsuko/chr_tetsuko_smile.png",
   "sprites/character_variants/nanami/tetsuko/chr_tetsuko_surprise.png",
-  "sprites/character_variants/nanami/uranaishi/chr_uranaishi_normal.png",
-  "sprites/character_variants/nanami/uranaishi/chr_uranaishi_sad.png",
-  "sprites/character_variants/nanami/uranaishi/chr_uranaishi_serious.png",
-  "sprites/character_variants/nanami/uranaishi/chr_uranaishi_smile.png",
-  "sprites/character_variants/nanami/uranaishi/chr_uranaishi_surprise.png",
   "sprites/character_variants/nanami/volk/chr_volk_normal.png",
   "sprites/character_variants/nanami/volk/chr_volk_sad.png",
   "sprites/character_variants/nanami/volk/chr_volk_serious.png",
@@ -3332,7 +3415,10 @@
   "sprites/character_variants/new/naru/chr_naru_serious.png",
   "sprites/character_variants/new/naru/chr_naru_smile.png",
   "sprites/character_variants/new/naru/chr_naru_surprise.png",
+  "sprites/character_variants/new/noor/chr_noor_blush.png",
   "sprites/character_variants/new/noor/chr_noor_normal.png",
+  "sprites/character_variants/new/noor/chr_noor_sad.png",
+  "sprites/character_variants/new/noor/chr_noor_serious.png",
   "sprites/character_variants/new/noor/chr_noor_smile.png",
   "sprites/character_variants/new/noor/chr_noor_surprise.png",
   "sprites/character_variants/new/pakki/chr_pakki_angry.png",
@@ -3417,11 +3503,6 @@
   "sprites/character_variants/new/tsumugi/chr_tsumugi_serious.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_smile.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_surprise.png",
-  "sprites/character_variants/new/uranaishi/chr_uranaishi_normal.png",
-  "sprites/character_variants/new/uranaishi/chr_uranaishi_sad.png",
-  "sprites/character_variants/new/uranaishi/chr_uranaishi_serious.png",
-  "sprites/character_variants/new/uranaishi/chr_uranaishi_smile.png",
-  "sprites/character_variants/new/uranaishi/chr_uranaishi_surprise.png",
   "sprites/character_variants/new/volk/chr_volk_normal.png",
   "sprites/character_variants/new/volk/chr_volk_sad.png",
   "sprites/character_variants/new/volk/chr_volk_serious.png",
@@ -3608,11 +3689,6 @@
   "sprites/characters/tsumugi/chr_tsumugi_serious.png",
   "sprites/characters/tsumugi/chr_tsumugi_smile.png",
   "sprites/characters/tsumugi/chr_tsumugi_surprise.png",
-  "sprites/characters/uranaishi/chr_uranaishi_normal.png",
-  "sprites/characters/uranaishi/chr_uranaishi_sad.png",
-  "sprites/characters/uranaishi/chr_uranaishi_serious.png",
-  "sprites/characters/uranaishi/chr_uranaishi_smile.png",
-  "sprites/characters/uranaishi/chr_uranaishi_surprise.png",
   "sprites/characters/volk/chr_volk_normal.png",
   "sprites/characters/volk/chr_volk_sad.png",
   "sprites/characters/volk/chr_volk_serious.png",
@@ -3654,9 +3730,9 @@
   "ui/character_intros/sui.png",
   "ui/character_intros/sumi.png",
   "ui/character_intros/tsumugi.png",
-  "ui/character_intros/uranaishi.png",
   "ui/character_intros/volk.png",
   "ui/character_intros/yoru.png",
+  "ui/character_intros/meguru.png",
   "ui/continue/approval_stamp.png",
   "ui/continue/backdrop.png",
   "ui/continue/backdrop_stage.png",
@@ -3701,7 +3777,6 @@
   "ui/face_icons/face_sumi.png",
   "ui/face_icons/face_tetsuko.png",
   "ui/face_icons/face_tsumugi.png",
-  "ui/face_icons/face_uranaishi.png",
   "ui/face_icons/face_volk.png",
   "ui/face_icons/face_yoru.png",
   "ui/face_icons/new/face_adam.png",
@@ -3738,9 +3813,10 @@
   "ui/face_icons/new/face_sumi.png",
   "ui/face_icons/new/face_tetsuko.png",
   "ui/face_icons/new/face_tsumugi.png",
-  "ui/face_icons/new/face_uranaishi.png",
   "ui/face_icons/new/face_volk.png",
   "ui/face_icons/new/face_yoru.png",
+  "ui/face_icons/new/face_meguru.png",
+  "ui/face_icons/face_meguru.png",
   "ui/making/bench_base.png",
   "ui/making/bowl_empty_adam.png",
   "ui/making/bowl_empty_ageha.png",
@@ -3816,6 +3892,12 @@
   "ui/making/ui_mockup_inhale_button.png",
   "ui/making/ui_refresh_button.png",
   "ui/making/ui_temperature_frame.png",
+  "ui/making/bowl_empty_rokuro_hira.png",
+  "ui/making/bowl_empty_rokuro_hira_hot.png",
+  "ui/making/bowl_empty_rokuro_tsutsu.png",
+  "ui/making/bowl_empty_rokuro_tsutsu_hot.png",
+  "ui/making/bowl_empty_rokuro_wan.png",
+  "ui/making/bowl_empty_rokuro_wan_hot.png",
   "ui/scene_props/shisha_c_station.png",
   "ui/scene_props/shisha_hideaway.png",
   "ui/scene_props/shisha_home_pro.png",
@@ -3870,12 +3952,15 @@
   "backgrounds/bg_axe_lane.png",
   "backgrounds/bg_axe_lane_aim.png",
   "backgrounds/bg_axe_lane_aim_ready.png",
+  "backgrounds/bg_kumogama_studio_day.png",
+  "backgrounds/bg_kumogama_studio_night.png",
   "ui/scene_props/shisha_home_stand_stainless.png",
   "cgs/cg_ch2_ageha_lesson.png",
   "cgs/cg_ch2_sofa_wet_cloth.png",
   "cgs/cg_ch3_mashiro_no_craft_day.png",
   "cgs/cg_ch4_traveler_chair.png",
   "cgs/cg_ch5_doctor_yunomi.png",
+  "cgs/cg_ch5_noor_dawn.png",
   "cgs/cg_ch2_ageha_white_bear.png",
   "cgs/cg_ch2_kanzaki_id_check.png",
   "cgs/cg_ch2_naru_score_sheet.png",
@@ -3975,7 +4060,39 @@
   "sprites/character_variants/new/samechan/chr_samechan_swim_smile.png",
   "sprites/character_variants/new/samechan/chr_samechan_swim_surprise.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_swim_normal.png",
-  "sprites/character_variants/new/tsumugi/chr_tsumugi_swim_smile.png"
+  "sprites/character_variants/new/tsumugi/chr_tsumugi_swim_smile.png",
+  "sprites/character_variants/new/adam/chr_adam_swim_normal.png",
+  "sprites/character_variants/new/adam/chr_adam_swim_serious.png",
+  "sprites/character_variants/new/adam/chr_adam_swim_smile.png",
+  "sprites/character_variants/new/adam/chr_adam_swim_surprise.png",
+  "sprites/character_variants/new/kumicho/chr_kumicho_swim_normal.png",
+  "sprites/character_variants/new/kumicho/chr_kumicho_swim_serious.png",
+  "sprites/character_variants/new/kumicho/chr_kumicho_swim_smile.png",
+  "sprites/character_variants/new/naru/chr_naru_swim_normal.png",
+  "sprites/character_variants/new/naru/chr_naru_swim_smile.png",
+  "sprites/character_variants/new/naru/chr_naru_swim_surprise.png",
+  "sprites/character_variants/new/rei/chr_rei_swim_normal.png",
+  "sprites/character_variants/new/rei/chr_rei_swim_smile.png",
+  "sprites/character_variants/new/saku/chr_saku_swim_normal.png",
+  "sprites/character_variants/new/saku/chr_saku_swim_smile.png",
+  "sprites/character_variants/new/saku/chr_saku_swim_smug.png",
+  "sprites/character_variants/new/steve/chr_steve_swim_normal.png",
+  "sprites/character_variants/new/steve/chr_steve_swim_serious.png",
+  "sprites/character_variants/new/steve/chr_steve_swim_smile.png",
+  "sprites/character_variants/new/volk/chr_volk_swim_normal.png",
+  "sprites/character_variants/new/volk/chr_volk_swim_serious.png",
+  "sprites/character_variants/new/volk/chr_volk_swim_smile.png",
+  "sprites/character_variants/new/meguru/chr_meguru_normal.png",
+  "sprites/character_variants/new/meguru/chr_meguru_sad.png",
+  "sprites/character_variants/new/meguru/chr_meguru_serious.png",
+  "sprites/character_variants/new/meguru/chr_meguru_smile.png",
+  "sprites/character_variants/new/meguru/chr_meguru_surprise.png",
+  "sprites/characters/meguru/chr_meguru_normal.png",
+  "sprites/characters/meguru/chr_meguru_sad.png",
+  "sprites/characters/meguru/chr_meguru_serious.png",
+  "sprites/characters/meguru/chr_meguru_smile.png",
+  "sprites/characters/meguru/chr_meguru_surprise.png",
+  "backgrounds/bg_home_shisha_night.png"
  ],
  "limeMedia": {
   "st_adam_bless": {
@@ -4424,7 +4541,11 @@
      "normal",
      "serious",
      "smile",
-     "surprise"
+     "surprise",
+     "swim_normal",
+     "swim_serious",
+     "swim_smile",
+     "swim_surprise"
     ],
     "h": 0.9,
     "b": 0.05,
@@ -4558,7 +4679,10 @@
      "sad",
      "serious",
      "smile",
-     "surprise"
+     "surprise",
+     "swim_normal",
+     "swim_smile",
+     "swim_surprise"
     ],
     "h": 0.9008,
     "b": 0.0492,
@@ -4602,7 +4726,10 @@
      "smile",
      "smug",
      "surprise",
-     "wild"
+     "wild",
+     "swim_normal",
+     "swim_smile",
+     "swim_smug"
     ],
     "h": 0.9,
     "b": 0.0508,
@@ -4633,7 +4760,10 @@
      "sad",
      "serious",
      "smile",
-     "surprise"
+     "surprise",
+     "swim_normal",
+     "swim_serious",
+     "swim_smile"
     ],
     "h": 0.9,
     "b": 0.05,
@@ -4666,26 +4796,16 @@
     "ax": 0.4997,
     "aspect": 0.7467
    },
-   "uranaishi": {
-    "faces": [
-     "normal",
-     "sad",
-     "serious",
-     "smile",
-     "surprise"
-    ],
-    "h": 0.9008,
-    "b": 0.0492,
-    "ax": 0.4993,
-    "aspect": 0.7467
-   },
    "volk": {
     "faces": [
      "normal",
      "sad",
      "serious",
      "smile",
-     "surprise"
+     "surprise",
+     "swim_normal",
+     "swim_serious",
+     "swim_smile"
     ],
     "h": 0.9008,
     "b": 0.0492,
@@ -4699,7 +4819,10 @@
      "serious",
      "smile",
      "smug",
-     "surprise"
+     "surprise",
+     "swim_normal",
+     "swim_serious",
+     "swim_smile"
     ],
     "h": 0.8992,
     "b": 0.0508,
@@ -4712,7 +4835,9 @@
      "sad",
      "serious",
      "smile",
-     "surprise"
+     "surprise",
+     "swim_normal",
+     "swim_smile"
     ],
     "h": 0.9,
     "b": 0.05,
@@ -4848,7 +4973,10 @@
    },
    "noor": {
     "faces": [
+     "blush",
      "normal",
+     "sad",
+     "serious",
      "smile",
      "surprise",
      "swim_normal",
@@ -4894,6 +5022,19 @@
     "h": 0.9,
     "b": 0.05,
     "ax": 0.5315,
+    "aspect": 0.7467
+   },
+   "meguru": {
+    "faces": [
+     "normal",
+     "sad",
+     "serious",
+     "smile",
+     "surprise"
+    ],
+    "h": 0.9,
+    "b": 0.05,
+    "ax": 0.5124,
     "aspect": 0.7467
    }
   },
@@ -5101,19 +5242,6 @@
     "h": 0.9008,
     "b": 0.0492,
     "ax": 0.4994,
-    "aspect": 0.7467
-   },
-   "uranaishi": {
-    "faces": [
-     "normal",
-     "sad",
-     "serious",
-     "smile",
-     "surprise"
-    ],
-    "h": 0.9,
-    "b": 0.05,
-    "ax": 0.4997,
     "aspect": 0.7467
    },
    "volk": {
@@ -5338,6 +5466,7 @@
    "face_maki.png",
    "face_mashiro.png",
    "face_master_hookah.png",
+   "face_meguru.png",
    "face_minto.png",
    "face_minto_private.png",
    "face_mukai_master.png",
@@ -5358,7 +5487,6 @@
    "face_sumi.png",
    "face_tetsuko.png",
    "face_tsumugi.png",
-   "face_uranaishi.png",
    "face_volk.png",
    "face_yoru.png"
   ]
@@ -5624,18 +5752,6 @@
     ],
     "unit": 127.7
    },
-   "uranaishi": {
-    "box": [
-     295,
-     2,
-     241
-    ],
-    "eye": [
-     416,
-     144
-    ],
-    "unit": 107.7
-   },
    "volk": {
     "box": [
      372,
@@ -5803,6 +5919,18 @@
      125
     ],
     "unit": 116.8
+   },
+   "meguru": {
+    "box": [
+     328,
+     9,
+     197
+    ],
+    "eye": [
+     426,
+     113
+    ],
+    "unit": 114.5
    }
   },
   "new": {
@@ -6197,18 +6325,6 @@
     ],
     "unit": 122.8
    },
-   "uranaishi": {
-    "box": [
-     274,
-     52,
-     237
-    ],
-    "eye": [
-     394,
-     193
-    ],
-    "unit": 99.8
-   },
    "volk": {
     "box": [
      381,
@@ -6232,6 +6348,18 @@
      164
     ],
     "unit": 111.3
+   },
+   "meguru": {
+    "box": [
+     337,
+     52,
+     182
+    ],
+    "eye": [
+     428,
+     148
+    ],
+    "unit": 105.3
    }
   }
  },
@@ -6589,5 +6717,336 @@
     }
    }
   }
+ },
+ "handdrawnPortraits": {
+  "adam": [
+   "intense",
+   "normal",
+   "serious",
+   "smile",
+   "surprise",
+   "swim_normal",
+   "swim_serious",
+   "swim_smile",
+   "swim_surprise"
+  ],
+  "ageha": [
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "surprise",
+   "swim_normal",
+   "swim_smile",
+   "swim_surprise"
+  ],
+  "da_silva": [
+   "excited",
+   "normal",
+   "serious",
+   "smile",
+   "surprise"
+  ],
+  "dr_charcoal": [
+   "evil",
+   "normal",
+   "serious",
+   "smile",
+   "surprise"
+  ],
+  "emil": [
+   "normal",
+   "serious",
+   "smile",
+   "surprise",
+   "thinking"
+  ],
+  "faris": [
+   "excited",
+   "normal",
+   "smile",
+   "surprise",
+   "wink"
+  ],
+  "hajime": [
+   "excited",
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "smug",
+   "surprise"
+  ],
+  "hiyori": [
+   "axe_laugh",
+   "axe_normal",
+   "axe_rage",
+   "axe_rage_tears",
+   "axe_shout",
+   "axe_throw",
+   "love_blush",
+   "normal",
+   "office_mukii",
+   "sad",
+   "serious",
+   "smile",
+   "student_smile",
+   "surprise",
+   "swim_normal",
+   "swim_sad",
+   "swim_serious",
+   "swim_smile",
+   "swim_surprise",
+   "tears"
+  ],
+  "khalil": [
+   "normal",
+   "smile"
+  ],
+  "kumicho": [
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "smug",
+   "surprise",
+   "swim_normal",
+   "swim_serious",
+   "swim_smile"
+  ],
+  "uezono": [
+   "excited",
+   "normal",
+   "serious",
+   "smile",
+   "surprise"
+  ],
+  "maki": [
+   "excited",
+   "normal",
+   "serious",
+   "smile",
+   "surprise"
+  ],
+  "mashiro": [
+   "normal",
+   "sad",
+   "serious",
+   "sleep",
+   "smile",
+   "surprise",
+   "swim_normal",
+   "swim_sleep",
+   "swim_smile",
+   "swim_yawn",
+   "yawn"
+  ],
+  "master_hookah": [
+   "angry",
+   "laugh",
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "surprise"
+  ],
+  "meguru": [
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "surprise"
+  ],
+  "minto": [
+   "normal",
+   "sad",
+   "smile",
+   "surprise",
+   "swim_normal",
+   "swim_smile",
+   "swim_surprise",
+   "swim_wink",
+   "ura_normal",
+   "ura_sad",
+   "ura_smile",
+   "ura_smug",
+   "ura_surprise",
+   "wink"
+  ],
+  "mukai_master": [
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "surprise"
+  ],
+  "naru": [
+   "excited",
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "surprise",
+   "swim_normal",
+   "swim_smile",
+   "swim_surprise"
+  ],
+  "noor": [
+   "blush",
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "surprise",
+   "swim_normal",
+   "swim_smile"
+  ],
+  "pakki": [
+   "angry",
+   "evil",
+   "excited",
+   "normal",
+   "smile",
+   "smoke",
+   "surprise"
+  ],
+  "regulara": [
+   "normal"
+  ],
+  "regularb": [
+   "normal"
+  ],
+  "kuraudo": [
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "surprise",
+   "swim_normal",
+   "swim_smile"
+  ],
+  "rio": [
+   "normal",
+   "sad",
+   "serious",
+   "shock",
+   "smile",
+   "smug",
+   "surprise",
+   "swim_normal",
+   "swim_smug"
+  ],
+  "sai": [
+   "normal",
+   "serious",
+   "smile",
+   "surprise",
+   "thinking"
+  ],
+  "ayatori": [
+   "nervous",
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "smug",
+   "surprise",
+   "swim_normal",
+   "swim_smile",
+   "swim_smug",
+   "wild"
+  ],
+  "salaryman": [
+   "normal",
+   "smile"
+  ],
+  "samechan": [
+   "excited",
+   "normal",
+   "serious",
+   "smile",
+   "surprise",
+   "swim_normal",
+   "swim_serious",
+   "swim_smile",
+   "swim_surprise",
+   "ventriloquism"
+  ],
+  "sheikh": [
+   "normal",
+   "serious",
+   "smile",
+   "smug",
+   "surprise"
+  ],
+  "shisha_9000": [
+   "normal"
+  ],
+  "steve": [
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "surprise",
+   "swim_normal",
+   "swim_serious",
+   "swim_smile"
+  ],
+  "sensu": [
+   "normal",
+   "serious",
+   "smile",
+   "surprise",
+   "thinking"
+  ],
+  "sumi": [
+   "normal",
+   "serious",
+   "smile",
+   "surprise",
+   "thinking"
+  ],
+  "tetsuko": [
+   "normal",
+   "serious",
+   "sleep",
+   "smile",
+   "surprise"
+  ],
+  "tsumugi": [
+   "baito_bow",
+   "baito_evil",
+   "baito_normal",
+   "baito_sad",
+   "baito_serious",
+   "baito_smile",
+   "baito_surprise",
+   "bow",
+   "evil",
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "surprise",
+   "swim_normal",
+   "swim_smile"
+  ],
+  "volk": [
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "surprise",
+   "swim_normal",
+   "swim_serious",
+   "swim_smile"
+  ],
+  "yoru": [
+   "normal",
+   "sad",
+   "serious",
+   "smile",
+   "surprise"
+  ]
  }
 }

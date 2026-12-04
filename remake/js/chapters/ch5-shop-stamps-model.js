@@ -5,9 +5,9 @@
 //   その店の判子が一つ押される（一店に一つ。二度目からは何も増えない）。第4章までの来店は数えない（第5章の帳面）。
 //   来店の中身・代金・体力・好感度・能力は、それぞれの店のいつもの来店のまま（この仕組みは何も足さない・減らさない）。
 //   代金を取らない物語の来店（EDENの「二つのダブルアップル」、東京の♥5の締めくくり）も、店で一台を吸うので判子を押す。
-// 報酬: お金ではなく、限定台くじのくじ券（渡すのは ch5-shop-stamps.js）。地域の判子がそろうごとに REGION_TICKETS 枚、
-//   全部そろうと、さらに COMPLETE_BONUS_TICKETS 枚。必須10店で5枚、任意の3店で各1枚（最大8枚）。
-//   出張シーシャの依頼は1回の行動で最大2枚なので、それより少なめ。来店そのものの好感度・能力・経験値は別にもらえる）。
+// 報酬: お金ではなく、くじ券（渡すのは ch5-shop-stamps.js。GCH25 で1枚500円分になり、前の「限定台くじ1回分の券」1枚を20枚に直した）。地域の判子がそろうごとに REGION_TICKETS 枚、
+//   全部そろうと、さらに COMPLETE_BONUS_TICKETS 枚。必須10店で100枚、任意の3店で各20枚（最大160枚）。
+//   出張シーシャの依頼は1回の行動で最大40枚なので、それより少なめ。来店そのものの好感度・能力・経験値は別にもらえる）。
 //   火種・心得の盤・大会・エンディング・進行の条件にはつながない（#2455）。周回では帳面を持ち越さない（core/carry.js）。
 //
 // 必須の店（SHOP_STAMP_REGIONS）: 第5章の地図に、運や好感度に関係なく必ず出る、一台を吸うシーシャ屋。
@@ -29,10 +29,10 @@ import { CH5_NOOR_DESK_ID, DESERT_SPOT_IDS } from "./ch4-desert-progress.js";
 
 export const SHOP_STAMPS_FLAG = "_ch5_shop_stamps";
 /** 地域の判子がそろった時のくじ券の枚数。 */
-export const REGION_TICKETS = 1;
+export const REGION_TICKETS = 20;
 /** 帳面が全部そろった時に、地域の分とは別にもらえるくじ券の枚数。 */
-export const COMPLETE_BONUS_TICKETS = 1;
-export const OPTIONAL_SHOP_TICKETS = 1;
+export const COMPLETE_BONUS_TICKETS = 20;
+export const OPTIONAL_SHOP_TICKETS = 20;
 /** 全部そろえた時の受け取りの記録の鍵（地域のIDと重ならない）。 */
 export const COMPLETE_KEY = "all";
 

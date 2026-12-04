@@ -90,6 +90,7 @@ async function harness({ step = 0, paid = true, revealed = true, snapshot = null
     CRAFT_STEPS: [], hooks: {}, emit() {}, recordGalleryProgress() {},
     // core/ui.js: resuming a save opens the comic loading screen for players before the chapter continues.
     withChapterLoading: async load => load(),
+    withMinigameStyles: async name => assert.equal(name, "tournament"),
     // 心得の盤の章クリアの経験値（#2166）。この検査は背景と報酬の順番だけを見るので、経験値は記録だけ。
     awardChapterClearExp: () => observe("chapter-clear-exp"),
     play, setBg: setBackground,
@@ -358,17 +359,14 @@ assert.equal(raceFailures.length, 0, `${raceFailures.length}/${raceCases.length}
   const actions = h.screen().children.find(node => node.selector === "div.end-actions").children;
   assert.deepEqual(Array.from(actions, node => [node.dataset.test, node.text, node.selector]), [
     ["end-chapter2", "第2章へ進む", "button.btn.primary"],
-    ["end-save", "ここまでをセーブ", "button.btn"],
     ["end-title", "タイトルへ", "button.btn"],
   ]);
-  await actions[1].onclick();
-  assert.equal(JSON.parse(h.memory.get(OTHER_SLOT)).phase, "cleared", "The manual save records the completed first chapter");
   const writesBefore = h.writes.length;
-  actions[2].onclick();
+  actions[1].onclick();
   assert.equal(h.events.at(-1).kind, "title-reload");
   assert.equal(h.writes.length, writesBefore, "The title action retains its original reload-only behavior");
 }
 console.log(`PASS: ${cases} victory SAVE/LOAD cases, all 11 context/reward checkpoints, cleared replay and exact sentence pagination`);
-console.log("PASS: Chapter 1 completion actions have the expected order and save the cleared phase on demand");
+console.log("PASS: Chapter 1 completion actions have the expected order and use the automatic cleared checkpoint");
 console.log(`PASS: ${raceCases.length} held background/phone/dialogue/reveal/terminal LOAD races; no stale callbacks, state writes or rewards`);
 console.log("Scope: native real ch1/state/data/rules/flavor-mastery; controlled VN/phone/DOM/ability ports, memory storage only. Browser/AX rendering and normal full playthrough are not exercised.");

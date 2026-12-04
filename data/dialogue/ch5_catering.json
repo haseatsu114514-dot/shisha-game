@@ -1,5 +1,5 @@
 {
-  "comment": "第5章の出張シーシャの依頼（DLV・2026-11-07 司令塔／ミューズの仮判断。オーナーが後から変えられる）。chapters/ch5-catering.js が読む。依頼はスミさんのLIMEで届き、引き受けると地元の地図に「出張シーシャ」が出る。_intro＝現地の様子（読み終えたら葉の組み合わせを三つから選ぶ）、_best／_ok／_off＝選んだ組み合わせの合い方ごとの結果。結果のあとに ch5_catering_close_*（tonariへ道具を返しに寄って、スミさんの一言。合い方ごとに2本を巡回）を続けて読む。依頼主・客は名前の無い客（speaker customer）で、新しい人物は作らない。手取り・くじ券・体力・経験値は現地の台詞に書かず、コードが付ける（チップは描かない）。本人の出張とつむぎへの委託があり、委託後の報告は依頼別のLIMEで届く。固有20件を実際に完了した後は、同じ会場の予約をrepeatの短い汎用会話で続ける。背景は既存の絵の仮置き（chapters/ch5-catering-model.js の bg）。結論を言い換える独白は入れず、客の言葉と手元で書く。",
+  "comment": "第5章の出張シーシャの依頼（DLV・2026-11-07 司令塔／ミューズの仮判断。オーナーが後から変えられる）。chapters/ch5-catering.js が読む。依頼はスミさんのLIMEで届き、引き受けると地元の地図に「出張シーシャ」が出る。_intro＝現地の様子（読み終えたら葉の組み合わせを三つから選ぶ）、_best／_ok／_off＝選んだ組み合わせの合い方ごとの結果。結果のあとに ch5_catering_close_*（tonariへ道具を返しに寄って、スミさんの一言。合い方ごとに2本を巡回）を続けて読む。依頼主・客は名前の無い客（speaker customer）で、新しい人物は作らない（例外: 上映会の感想会 film_discussion には、面識のある保存だけ既存のサメちゃんが客の一人で居る。#4688 案D。分岐 samechan_guest に入れ、結果の後は tonari の締めの前に立ち絵を下げる）。手取り・くじ券・体力・経験値は現地の台詞に書かず、コードが付ける（チップは描かない）。本人の出張とつむぎへの委託があり、委託後の報告は依頼別のLIMEで届く。固有20件を実際に完了した後は、同じ会場の予約をrepeatの短い汎用会話で続ける。背景は既存の絵の仮置き（chapters/ch5-catering-model.js の bg）。結論を言い換える独白は入れず、客の言葉と手元で書く。",
   "dialogues": [
     {
       "dialogue_id": "ch5_catering_wedding_party_intro",
@@ -641,7 +641,7 @@
       "lines": [
         {
           "speaker": "",
-          "text": "ダブルアップルだけを、12グラム詰めた。葉に熱が回るのを見届けた。"
+          "text": "ダブルアップルだけを、十二グラム詰めた。葉に熱が回るのを見届けた。"
         },
         {
           "speaker": "",
@@ -2141,8 +2141,32 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "香ばしいものを、少し重ねてみます"
+        },
+        {
+          "type": "condition",
+          "condition_type": "met",
+          "char_id": "samechan",
+          "next_true": "samechan_guest"
         }
-      ]
+      ],
+      "branches": {
+        "samechan_guest": [
+          {
+            "speaker": "",
+            "text": "談話室の隅の席で、サメちゃんが右手のコロちゃんを小さく振っていた。今日は客として来たらしい。"
+          },
+          {
+            "speaker": "samechan",
+            "face": "normal",
+            "text": "お主、今日の一台は香りを弱めにしてくれぬか。映画の余韻を、濁したくないのじゃ"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "分かりました。香りは、控えめに重ねます"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch5_catering_film_discussion_best",
@@ -2159,8 +2183,32 @@
         {
           "speaker": "",
           "text": "一人が真似した台詞で、談話室に笑いが起きた。"
+        },
+        {
+          "type": "condition",
+          "condition_type": "met",
+          "char_id": "samechan",
+          "next_true": "samechan_guest"
+        },
+        {
+          "type": "hide_portrait",
+          "char_id": "samechan"
         }
-      ]
+      ],
+      "branches": {
+        "samechan_guest": [
+          {
+            "speaker": "samechan",
+            "face": "excited",
+            "text": "台詞を真似る客が出たら、その上映は当たりじゃ"
+          },
+          {
+            "speaker": "samechan",
+            "face": "smile",
+            "text": "お主の一台は、エンドロールまで席が温かいのじゃ"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch5_catering_film_discussion_ok",
@@ -2175,14 +2223,38 @@
           "text": "これは甘い方のポップコーンだね。次は香ばしいのも試したい"
         },
         {
+          "type": "condition",
+          "condition_type": "met",
+          "char_id": "samechan",
+          "next_true": "samechan_guest"
+        },
+        {
           "type": "sfx",
           "id": "page"
         },
         {
           "speaker": "",
           "text": "客はパンフレットを開き、背景にいた人物を指さした。"
+        },
+        {
+          "type": "hide_portrait",
+          "char_id": "samechan"
         }
-      ]
+      ],
+      "branches": {
+        "samechan_guest": [
+          {
+            "speaker": "samechan",
+            "face": "normal",
+            "text": "甘い方は、予告編としては上出来じゃ。本編は、次の香ばしい方じゃな"
+          },
+          {
+            "speaker": "samechan",
+            "face": "ventriloquism",
+            "text": "勇者はじめ、次の上映会にも来い。席は余が取っておく"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch5_catering_film_discussion_off",
@@ -2200,8 +2272,32 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "すみません。試したい味を外してしまいました"
+        },
+        {
+          "type": "condition",
+          "condition_type": "met",
+          "char_id": "samechan",
+          "next_true": "samechan_guest"
+        },
+        {
+          "type": "hide_portrait",
+          "char_id": "samechan"
         }
-      ]
+      ],
+      "branches": {
+        "samechan_guest": [
+          {
+            "speaker": "samechan",
+            "face": "serious",
+            "text": "甘い香りが前に出ると、結末の余韻が流されてしまうのう"
+          },
+          {
+            "speaker": "samechan",
+            "face": "smile",
+            "text": "……じゃが、わしは次の上映会にも来るぞ。続編に期待じゃ"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch5_catering_florist_anniversary_intro",

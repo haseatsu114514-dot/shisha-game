@@ -6,15 +6,15 @@ import { state } from "../core/state.js";
 import { modal } from "../core/ui.js";
 import { voteStack, judgePanel, judgeLegend } from "../craft/tournament-graphics.js";
 import { tournamentResultReason } from "../craft/tournament-result-reason.js";
-import { contestCeremony } from "../craft/tournament-show.js";
-import { CH4_JUDGES, CH4_CONTESTANTS, chapterFourStandings } from "./ch4-tournament-state.js";
+import { contestCeremony, tournamentStylesReady } from "../craft/tournament-show.js";
+import { CH4_CONTESTANTS, chapterFourJudges, chapterFourStandings } from "./ch4-tournament-state.js";
 
 // 王煙楼（master_hookah）は世界大会では「王 煙楼」と表記する。
 const NAME = { master_hookah: "王 煙楼" };
 export const chapterFourNameOf = id => id === "hajime" ? "はじめ" : NAME[id] || displayName(id, state);
 const nameOf = id => NAME[id] || displayName(id, state);
 const NOTES = [
-  "制作が終わり、次は吸い出しと提供。",
+  "全台の提供が終わりました。まずは準備工程の得票です。",
   "提供を終えた一台。次は客席での調整。",
   "一度目の調整を終え、同じ一台をもう一度確かめる。",
 ];
@@ -27,19 +27,20 @@ function avatar(id) {
 }
 
 export function chapterFourStandingsView(p, { rows = chapterFourStandings(p), notes = null, test = "ch4-standings", final = false } = {}) {
+  const judges = chapterFourJudges(p);
   const lead = notes || [NOTES[Math.max(0, Math.min(NOTES.length - 1, p.voted - 1))]];
   const reason = final && p.result && !p.result.failure ? tournamentResultReason(rows, { rounds: p.roundVotes, quality: p.quality }) : null;
   return el("div.ch4-standings", { dataset: { test } }, [
     reason ? el("div.tournament-result-reason", { text: reason, dataset: { test: "tournament-result-reason" } }) : null,
     ...lead.map(text => el("p.ch2-contest-note", { text })),
     p.baseVotes ? el("p.ch2-contest-note", { text: "全出場者に基礎票1点" }) : null,
-    el("section.ch2-contest-board", [judgeLegend(CH4_JUDGES), el("ol.ch2-contest-ranking", rows.map(row =>
+    el("section.ch2-contest-board", [judgeLegend(judges), el("ol.ch2-contest-ranking", rows.map(row =>
       el(`li.ch2-contest-rival${row.id === "hajime" ? ".me" : ""}`, { dataset: { contestant: row.id, rank: String(row.rank) } }, [
         el("b.rank-medal", { text: String(row.rank) }), avatar(row.id), el("span", { text: row.id === "hajime" ? "はじめ" : nameOf(row.id) }),
-        voteStack(p.votes, row.id, "ch2-contest-stack", CH4_JUDGES),
+        voteStack(p.votes, row.id, "ch2-contest-stack", judges),
         el("strong", [String(row.points), el("small", { text: "pt" })]),
       ])))]),
-    judgePanel(p.votes, CH4_JUDGES, { cls: ".ch2-contest-judges", craft: final ? p.craft : null }),
+    judgePanel(p.votes, judges, { cls: ".ch2-contest-judges", craft: final ? p.craft : null }),
   ]);
 }
 
@@ -53,7 +54,8 @@ export const CH4_CONTEST_MODAL = "ts-contest-modal";
 export function playChapterFourVotes(view, p, { before, rows = chapterFourStandings(p), votes = p.votes, final = false, late = [] } = {}) {
   if (!before) return { moved: false, done: Promise.resolve() };
   return contestCeremony({
-    root: view, judges: CH4_JUDGES, contestants: CH4_CONTESTANTS, votes, before, base: p.baseVotes || {}, rows, quality: p.quality || {},
+    ballot: { chapter: 4, round: final ? 4 : p.voted, event: "HAZE: GRAND SMOKE", craft: p.craft },
+    root: view, judges: chapterFourJudges(p), contestants: CH4_CONTESTANTS, votes, before, base: p.baseVotes || {}, rows, quality: p.quality || {},
     buttons: [...(view.closest(".modal-box")?.querySelectorAll(".modal-actions button") || [])],
     late: [...late, view.querySelector(".tournament-result-reason")],
     sting: { eyebrow: "HAZE: GRAND SMOKE", title: final ? "FINAL VOTE" : "JUDGES' VOTE", sub: final ? "最後の票が入ります" : "審査員の票が入ります" },
@@ -62,9 +64,13 @@ export function playChapterFourVotes(view, p, { before, rows = chapterFourStandi
 
 /** 投票が動いた直後の途中順位。OK で制作へ戻る。before＝この回の票を入れる前の票（票が入る進行の出発点）。 */
 export async function showChapterFourStandings(p, { before = null } = {}) {
+  const owner = state;
+  const styles = tournamentStylesReady();
+  if (styles) await styles;
+  if (state !== owner) return;
   const view = chapterFourStandingsView(p);
   const closed = modal({ title: "いま、動いた持ち点。", body: view, className: CH4_CONTEST_MODAL,
-    options: [{ label: "続きを作る", value: true, primary: true, test: "ch4-standings-continue" }] });
+    options: [{ label: p.voted === 1 ? "提供の評価へ" : "続きを作る", value: true, primary: true, test: "ch4-standings-continue" }] });
   playChapterFourVotes(view, p, { before });
   await closed;
 }

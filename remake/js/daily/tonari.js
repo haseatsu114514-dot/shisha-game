@@ -3,6 +3,7 @@ import { CHARM_BONUS } from "../core/stat-step-tables.js";
 import { chapterFeatureEnabled } from "../core/chapter-features.js";
 import { callingSalesBonus, growthFloorPerks } from "../core/growth-effects.js";
 import { on } from "../core/bus.js";
+import { grantAward } from "../core/awards.js";
 import { staffFlavors, staffStock } from "../core/flavor-mastery.js";
 // tonari（バイト先）: 客として一服／シフトに入る（昼から夜まで店番＝フロア営業→シフト後にスミさん）。
 // シーシャ作りの練習は店の練習イベントで行う（#783）。chooseDrill は第1章の準備イベントで使う。
@@ -14,7 +15,6 @@ import { addMoney, addStamina, applyStats, step, currentCondition, affinityLevel
 import { SE, playBgm } from "../core/audio.js";
 import { play, dialogueSequence } from "../vn/engine.js";
 import { visitChar, hasNewStory } from "./spots.js";
-import { hearFortuneRumor } from "./fortune-rumor.js";
 import { DRILLS } from "../craft/session.js";
 import { isRainy } from "./weather.js";
 import { shiftClose } from "../core/scene-motions.js";
@@ -107,6 +107,8 @@ export function tonariMenu({ talks = [] } = {}) {
         el("b", { text: title }), el("small", { text: done ? `${desc} ── ${done}` : desc }),
       ]);
     };
+    const customerTitle = state.chapter === 1 && tsumugiKnown && tsumugiPresent && !DONE.customer
+      ? "つむぎのいる客席で一服" : "お客さんとして一服";
     const shiftNew = shiftStory ? "【新しい話（シフト後）】" : "";
     const shiftCard = opt(manager ? "店長として店に立つ" : "シフトに入る（バイト）", `${shiftNew}${shiftNote()}`, "baito", "tonari-baito");
     fillFloorForecast(shiftCard, shiftNew);
@@ -114,7 +116,7 @@ export function tonariMenu({ talks = [] } = {}) {
       el("h2.sub-title", { text: "tonari" }),
       el("p.sub-lead", { text: manager ? "店長として任されたtonari。出かける時は、人手に合わせてスミさんが店に立ってくれる。今日はどうする？" : state.slot === 0 ? "昼のtonari。窓際でスミさんが道具を整えている。今日はどうする？" : "夜のtonari。客席から常連の笑い声が聞こえる。今日はどうする？" }),
       el("div.sub-choices", [
-        opt("お客さんとして一服", `${customerStory ? "【新しい話】" : ""}${!tsumugiPresent ? "客席でゆっくり一服する"
+        opt(customerTitle, `${customerStory ? "【新しい話】" : ""}${!tsumugiPresent ? "客席でゆっくり一服する"
           : manager ? "客席でゆっくり。つむぎが接客をしている" : tsumugiKnown ? "客席でゆっくり。常連席にはつむぎがいる" : "客席でゆっくり。常連席にはいつもの子がいる"}`, "customer", "tonari-customer"),
         // #2213 B04: 「まかないで練習」はシフト上がりのメニューへ移した（独立の行動にしない）
         // #1650: 第2章の試煙会のあと、一度だけ。試供品の苺で熱を確かめ、スミさんに吸ってもらう
@@ -149,7 +151,6 @@ export async function tonariCustomer({ signal = null } = {}) {
       if (!await visitChar("tsumugi") || !live()) return false;
       await consultLessons("tsumugi", { bg: TONARI_BG }); // 心得の盤で灯した授業があれば相談する（SBD50）
       if (!live()) return false;
-      if (!await hearFortuneRumor({ signal }) || !live()) return false;
     }
     return live();
   } finally { customerVisits.delete(owner); }
@@ -273,11 +274,14 @@ async function baitoShift({ called, story, owner, signal }) {
 async function afterShiftErrand(owner, signal) {
   const current = () => state === owner && !signal.aborted;
   if (!current()) return false;
-  if (!chapterFeatureEnabled(state.chapter, "baitoCameos") || state.day < 4 || state.flags._ev_ageha_cameo
-    || !DB.dialogues.ch1_ageha_encounter) return true;
-  const result = await play("ch1_ageha_encounter", { signal });
+  if (!chapterFeatureEnabled(owner.chapter, "baitoCameos") || owner.day < 4) return true;
+  const returning = !!owner.flags._ev_ageha_cameo;
+  if (returning && (owner.day < 6 || owner.flags._ev_ageha_return_bag)) return true;
+  const scene = returning ? "ch1_ageha_return_bag" : "ch1_ageha_encounter";
+  if (!DB.dialogues[scene]) return true;
+  const result = await play(scene, { signal });
   if (!current() || result?.cancelled) return false;
-  owner.flags._ev_ageha_cameo = true;
+  owner.flags[returning ? "_ev_ageha_return_bag" : "_ev_ageha_cameo"] = true;
   await setBg(bgUrl(TONARI_BG, timeOfDay()), { fast: true });
   return current();
 }
@@ -533,6 +537,9 @@ async function serveFloor(owner, signal, getAllowances) {
     if (!await floorTutorial(owner, signal)) return null;
   }
   const best = FLOOR_RANK_ORDER.indexOf(result.rank) > FLOOR_RANK_ORDER.indexOf(progress.best) ? result.rank : progress.best;
+  // アワード「手札のままで」（#4619）: シャッフル0回・来客1組以上・怒って帰った組0組で精算した。読み込み失敗の代わりの精算は数えない。
+  // 「おつかれさま、店長代理」などの回数の条件は、この後の保存で core/awards.js が _tonari_floor から読む。
+  if (!result.fallback && result.shuffles === 0 && result.came >= 1 && result.left === 0) grantAward("no_shuffle");
   // 進み具合と店のファンの合計は、シフトの給料・行動消費と一緒に calendar で保存する。
   owner.flags._tonari_floor = { nights: progress.nights + 1, best, fans: Math.max(0, progress.fans + result.fans),
     top: Math.max(progress.top, Number.isInteger(result.sales) ? result.sales : 0) };

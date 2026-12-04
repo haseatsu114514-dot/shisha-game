@@ -27,7 +27,7 @@ assert.equal(night(3).steps[1].met, "ageha", "偵察の夜に会ったら面識�
 }
 assert(!night(2), "2日目は自由な夜");
 // 開場前の客席で博士と会ってから、試煙会が始まる（全体講評S13）
-assert.deepEqual(night(9).steps.map((s) => s.id), ["ch2_kemuri_thermometer", "remake_ch2_ageha_tasting", "ch2_ageha_lesson", "ch2_strawberry_sample"]);
+assert.deepEqual(night(9).steps.map((s) => s.id), ["ch2_kemuri_thermometer", "ch2_samechan_tasting_seats", "remake_ch2_ageha_tasting", "ch2_ageha_lesson", "ch2_strawberry_sample"]);
 // 9日目はMELTY PUFFではなくC.STATION柚ヶ谷店の客席（#929）。旧IDのまま読了フラグを引き継ぐ
 assert.equal(night(9).pin, "ch2_c_station");
 for (const step of night(9).steps.slice(0, 2)) {

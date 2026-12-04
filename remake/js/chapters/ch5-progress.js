@@ -44,8 +44,8 @@ export const CH5_SCENE_BG = Object.freeze({
   ch5_tsumugi_third: "bg_tonari_inside_day",         // はじめの休みの日（ここで視点がはじめに戻る）
   ch5_shop_hands: "bg_tonari_inside_night",          // 視点が戻った後の橋渡し（旧 ch5_bridge_after_return の組み替え）
   ch5_bridge_after_return: "bg_tonari_inside_night", // 仮置き bg（旧来の並びだけ）
-  ch5_opening: "bg_osu_map_finale",                  // #1177 選定マップ（ch5_osu_07・夜／帰郷場面）
-  ch5_free: "bg_osu_map_finale",                     // #1177 選定マップ（ch5_osu_07・夜／自由行動カード画面）
+  ch5_opening: "bg_osu_map_night",                   // 帰郷場面も地元の自由行動と同じ街並み
+  ch5_free: "bg_osu_map_night",                      // 旧行程の自由行動カード画面
   ch5_unrecorded_day: "bg_tonari_inside_day",        // 仮置き bg
   ch5_free_mashiro_visit: "bg_tonari_inside_day",    // 仮置き bg（台本コメント: tonari・昼）
   ch5_free_first_visitor: "bg_tonari_inside",        // 仮置き bg（台本コメント: tonari・夕）

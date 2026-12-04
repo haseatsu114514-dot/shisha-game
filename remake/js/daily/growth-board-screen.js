@@ -139,7 +139,7 @@ export function openBoard({ place = null, onExit = null } = {}) {
   // 閉じたら焦点を返す所（MENU のボタンなど。#1801 U4）
   const opener = document.activeElement;
   const owner = state, original = ensureGrowth();
-  // はじめて灯せる時は、最初の火種（白火）を渡して案内する（growth-board-tutorial.js・台帳 SBD）
+  // はじめて灯せる時は、最初の火種を渡して案内する（growth-board-tutorial.js・台帳 SBD）
   const hadStarter = !!owner?.flags?.[STARTER_FLAG];
   const starterGiven = place ? grantStarterHidane(owner, original) : 0;
   // 説明中の再読み込みでも、受け取った火種は一度だけ。仮置きは従来どおり決定まで保存しない。
@@ -502,7 +502,7 @@ export function openBoard({ place = null, onExit = null } = {}) {
       return p ? placed(el("img.gb-portrait", { src: p.src, alt: "", dataset: { who: node.who, face: p.face, test: "board-portrait" } }), node.who, p.style) : null;
     }
     if (node.kind === "skill" && shown !== "hidden") {
-      const p = portraitInfo("hajime", PANEL_FACE[node.id] || "normal");
+      const p = portraitInfo("hajime", PANEL_FACE[node.id] || "normal", portraitStyle());
       return p ? placed(el("img.gb-portrait", { src: p.src, alt: "", dataset: { who: "hajime", face: p.face, test: "board-portrait" } }), "hajime", p.style) : null;
     }
     return null;
@@ -606,12 +606,12 @@ export function openBoard({ place = null, onExit = null } = {}) {
     const gates = route.path.filter((step) => NODE_BY_ID[step].kind === "gate").length;
     const colors = BOARD_KEYS.reduce((sum, key) => sum + (v.hidane[key] || 0), 0);
     const missingColors = Math.max(0, gates - colors);
-    const gateText = gates ? `・色の台座${gates}${v.ctx.capped ? "（白火も可）" : missingColors ? `（色火あと${missingColors}）` : ""}` : "";
+    const gateText = gates ? `・色の台座${gates}${v.ctx.capped ? "（火種も可）" : missingColors ? `（色火あと${missingColors}）` : ""}` : "";
     const first = route.path[0] && NODE_BY_ID[route.path[0]];
     const next = first && status(first, v);
     const reason = next === "locked" ? "・次は結界の先"
       : next === "sealed" ? "・次は授業の錠"
-      : next === "short" && first.kind === "gate" ? `・次は${v.ctx.capped ? "色火か白火" : "色火"}が足りない`
+      : next === "short" && first.kind === "gate" ? `・次は${v.ctx.capped ? "色火か火種" : "色火"}が足りない`
       : next === "short" ? colorReservedFor(first, v) ? "・色火は台座用に確保中" : "・次は火種が足りない"
       : next === "far" ? "・次は道がまだ" : "";
     return `目標：${nodeTitle(target)}まで 火種${route.cost}${gateText}${reason}`;
@@ -672,7 +672,7 @@ export function openBoard({ place = null, onExit = null } = {}) {
       const perk = perkOf(node);
       lines.push(el("p", { text: `${HIDANE_NAME[node.board]}をはめる台座（台座の光の色）。はめると先へ進めて、この台座の能力が手に入る。先には強いスキルや授業がある` }));
       if (perk) lines.push(el("p.gb-p-quality", { dataset: { test: "board-gate-perk" }, text: `はめると：${perk.text}（色の台座）` }));
-      lines.push(el("p.gb-p-sub", { text: `${HIDANE_NAME[node.board]}を先に使う。無ければほかの色の火でもはまる。火種の獲得が上限に届いた後は白火でもはまる` }));
+      lines.push(el("p.gb-p-sub", { text: `${HIDANE_NAME[node.board]}を先に使う。無ければほかの色の火でもはまる。受け取りが上限に届いた後は、火種でもはまる` }));
     } else if (node.kind === "skill") {
       if (shown === "hidden") lines.push(el("p", { text: "物語が進むと盤に現れる" }));
       else lines.push(el("p", { text: node.text }), el("p.gb-p-sub", { text: `効く場面：${node.scene}・火種${node.cost}${shown === "next" ? "・まだ開いていない" : ""}` }), overlapLine(node, v));
@@ -689,7 +689,7 @@ export function openBoard({ place = null, onExit = null } = {}) {
     }
     if (g.target === node.id && st !== "unlocked") lines.push(el("p.gb-p-target", { dataset: { test: "board-target-line" }, text: targetText(node.id, v) }));
     // 支払い・今の状態の一行は、ボタンと同じ下端の枠に入れる（#3987。スマホ横では枠ごとパネル下端に残し、説明だけを送る。
-    // 844×390 で「白火1で払う」が固定のボタンの後ろに隠れていた）。PC は枠が display: contents で、今までと同じ並び
+    // 844×390 で「火種1で払う」が固定のボタンの後ろに隠れていた）。PC は枠が display: contents で、今までと同じ並び
     const stateLine = el(`p.gb-p-state.s-${st}`, { text: stateText(node, st, v) });
     const actions = [];
     if (canLight && st === "available") actions.push(el("button.btn.primary.gb-light", { text: node.kind === "gate" ? `はめる（${payText(paymentFor(node, v.hidane, v.ctx))}）` : node.cost ? `灯す（火種${node.cost}）` : "教わる", dataset: { test: "board-light" }, onclick: () => light(node.id) }));
@@ -800,7 +800,7 @@ export function openBoard({ place = null, onExit = null } = {}) {
     if (src) { const img = el("img", { src, alt: "", draggable: "false", loading: "lazy" }); img.addEventListener("error", () => img.remove()); box.append(img); }
     return box;
   }
-  /** 近い目的地までの火種を、粒の絵と数で（白火＝道のり、色の火＝台座の数）。錠は♥ */
+  /** 近い目的地までの火種を、粒の絵と数で（火種＝道のり、色の火＝台座の数）。錠は♥ */
   function goalFires(n, st, cost, gates) {
     const dot = (kind, count) => el(`span.gb-goal-fire.k-${kind}`, [el("i"), el("b", { text: String(count) })]);
     const parts = [];
@@ -852,7 +852,7 @@ export function openBoard({ place = null, onExit = null } = {}) {
       const route = routeTo(node.id, v);
       return `まだ道がつながっていない（ここまで 火種${route.cost}）`;
     }
-    if (st === "short" && node.kind === "gate") return v.ctx.capped ? "色の火か白火が要る。台座に使える火種がない" : "色の火（紅火・蒼火・翠火）が要る。節目のレベル・大会・♥5の人・遊びのご褒美でもらえる";
+    if (st === "short" && node.kind === "gate") return v.ctx.capped ? "色の火か火種が要る。台座に使える火がない" : "色の火（紅火・蒼火・翠火）が要る。節目のレベル・大会・♥5の人・遊びのご褒美でもらえる";
     if (st === "short") {
       const have = HIDANE_KEYS.reduce((sum, key) => sum + (v.hidane[key] || 0), 0);
       const usable = spendableHidane(node, v.hidane, v.ctx);
@@ -864,7 +864,7 @@ export function openBoard({ place = null, onExit = null } = {}) {
 
   function renderFooter(v) {
     const wallet = el("div.gb-wallet", { dataset: { test: "board-wallet" } }, HIDANE_KEYS.map((k) => el(`span.gb-hidane.k-${k}${v.hidane[k] ? "" : ".zero"}`, {
-      title: k === "any" ? `白火（どの盤の通常マスにも${v.ctx.capped ? "。色の台座にも" : ""}）`
+      title: k === "any" ? `火種（どの盤の通常マスにも${v.ctx.capped ? "。色の台座にも" : ""}）`
         : `${HIDANE_NAME[k]}（${v.ctx.capped ? "どの盤" : `${BOARD_JA[k]}盤`}のマスと、色の台座）`,
     }, [el("i", { "aria-hidden": "true" }), el("span.gb-sr", { text: HIDANE_NAME[k] }), el("b", { text: String(v.hidane[k] || 0) })])));
     // 灯せるマスが残っている間は、財布が息づく（まだ振れることが目で分かる。SBD132）

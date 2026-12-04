@@ -109,20 +109,20 @@ await suite("side-area", async check => {
     await toTalk(page);
     await live(page, "next").waitFor();
     const g = await geometry(page);
-    assert.deepEqual(g.buttons.map((b) => b.id).sort(), ["auto", "config", "glossary", "log", "next", "skip"]);
+    assert.deepEqual(g.buttons.map((b) => b.id).sort(), ["auto", "config", "log", "next", "skip"]);
     assertPlacement(g, "会話");
     // 帯: 章・街・日付と時間帯。字は実寸 11.5px 以上、日付は 12.5px 以上
     assert.equal(g.chapter.text, "第一章");
     assert.equal(g.city.text, "橙須");
     assert.equal(g.when.text, "五日目・夜");
     assert(g.chapter.font >= 11.4 && g.when.font >= 12.4 && g.city.font >= 18, JSON.stringify([g.chapter.font, g.when.font, g.city.font]));
-    // ステージの中: 用語・設定も含めて余白へ出した5つは隠れる
+    // ステージの中: 設定も含めて余白へ出した4つは隠れる
     const inStage = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll("#vn .vn-ctl")].map((n) => [n.dataset.test, getComputedStyle(n).visibility !== "hidden" && getComputedStyle(n).display !== "none" && n.getClientRects().length > 0])));
-    assert.deepEqual(inStage, { "vn-auto": false, "vn-skip": false, "vn-log": false, "vn-glossary": false, "vn-config": false });
+    assert.deepEqual(inStage, { "vn-log": false, "vn-auto": false, "vn-skip": false, "vn-config": false });
 
-    // 用語も右上から開閉でき、開いている間は送りを止める。
-    await page.locator(t("side-glossary")).tap();
-    await page.locator(".glossary-modal").waitFor();
+    // 設定を右上から開閉でき、開いている間は送りを止める。
+    await page.locator(t("side-config")).tap();
+    await page.locator("#modal.show").waitFor();
     await idle(page, "next").waitFor({ state: "attached" });
     await page.keyboard.press("Escape");
     await live(page, "next").waitFor();
@@ -257,12 +257,19 @@ await suite("side-area", async check => {
   }, { viewport: { width: 1024, height: 768 }, isMobile: true, hasTouch: true });
 
   await check("setting-switches-back-to-blur-only", async page => {
+    // #4696: 設定画面の「左右の余白」は外した。保存キー sideArea と読む側は残すので、保存して当て直すと切り替わる
+    const setSideArea = (value) => page.evaluate(async (value) => {
+      const { config, saveConfig } = await import("./js/core/state.js");
+      config.sideArea = value; saveConfig();
+      (await import("./js/core/side-area.js")).refreshSideArea();
+    }, value);
     await page.locator(t("title-config")).click();
     await page.locator(".cfg-modal").waitFor();
-    await page.locator(`${t("cfg-side-area")} button[value="plain"]`).click();
+    assert.equal(await page.locator(t("cfg-side-area")).count(), 0, "設定画面には出さない");
+    await setSideArea("plain");
     assert.deepEqual(await mode(page), { side: "off", pad: "off" });
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_config") || "{}").sideArea), "plain");
-    await page.locator(`${t("cfg-side-area")} button[value="full"]`).click();
+    await setSideArea("full");
     assert.deepEqual(await mode(page), { side: "wide", pad: "on" });
   }, PHONE);
 
@@ -306,7 +313,7 @@ await suite("side-area", async check => {
     const inStage = await page.evaluate(() => [".bench-guide > summary", ".bench-top > .bench-appearance-button"].map((sel) => getComputedStyle(document.querySelector(`.bench ${sel}`)).visibility)
       .concat(getComputedStyle(document.querySelector(".bench-top > .craft-rank")).opacity));
     assert.deepEqual(inStage, ["hidden", "hidden", "0"]);
-    // 一台はDスタート。右の余白の下（切り欠きの帯より下）に表示し、ステージに掛からない
+    // 水を注ぐまでは未評価（#4559・#4567）。右の余白の下（切り欠きの帯より下）に「—」で表示し、ステージに掛からない
     const rank = async () => page.evaluate(() => {
       const n = document.querySelector('[data-test="side-rank"]'), r = n.getBoundingClientRect(), stage = document.getElementById("stage").getBoundingClientRect();
       const img = n.querySelector("img"), meter = n.querySelector(".side-rank-meter");
@@ -316,11 +323,11 @@ await suite("side-area", async check => {
     });
     const before = await rank();
     assert.equal(before.hidden, false);
-    assert.equal(before.inStage, "D");
+    assert.equal(before.inStage, "unavailable");
     assert.equal(before.grade, before.inStage);
-    assert.equal(before.mark, "D");
-    assert.match(before.src, /rank-D\.webp$/);
-    assert.equal(before.meter, "0%");
+    assert.equal(before.mark, "—");
+    assert.equal(before.src, "");
+    assert.equal(before.meter, null);
     assert(before.left >= -0.5 && before.top >= 0.7 && before.bottom <= 0.5, JSON.stringify(before));
     // 点が付いたら同じ絵を大きく（帯の中のランクより大きい）
     await page.evaluate(() => QA.bench.rankHud.update({ grade: "A", progress: .5, artwork: { wide: "img/ui/craft-rank/rank-A.webp", compact: "img/ui/craft-rank/rank-A.webp" } }));

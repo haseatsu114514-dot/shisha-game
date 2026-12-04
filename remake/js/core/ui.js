@@ -2,7 +2,7 @@
 import { $, el, sleep, nextFrame } from "./util.js";
 import { setData } from "./dom-write.js";
 import { syncBackdrop } from "./stage-fit.js";
-import { on } from "./bus.js";
+import { emit, on } from "./bus.js";
 import { SE, setRainAmbience } from "./audio.js";
 import { state, STAT_KEYS, config } from "./state.js";
 import { reducedMotion } from "./transition-kit.js";
@@ -16,7 +16,7 @@ import { syncShopHaze } from "./shop-haze.js";
 import { createSceneCurtain, nightToMorning, isCovering, takeSceneArrival, takeParkedCover, smokeArt, smokeIn, smokeOut, dateTypeReady, plainDateType } from "./transitions.js";
 import { mountMotion } from "./motion-frame.js";
 import { allStoreLogoUrls } from "./store-logos.js";
-import { chapterTitleArt } from "./chapter-title-art.js";
+import { chapterTitleArt, CHAPTER_TITLE_ART } from "./chapter-title-art.js";
 import { uiThemeFrame } from "./ui-theme.js";
 import { withLoadingNotice, LOADING_NOTICE_DELAY_MS } from "./module-loading.js";
 import { withLoading, comicLoadingRequired, useSceneLoadingComics } from "./loading.js";
@@ -41,14 +41,20 @@ export function initLayers() {
     gainCard({ kind: "stat", stat: key, points: stepped ? 0 : total, badge: STAT_BADGE[key], top: stepped ? "STEP UP" : "STATUS UP",
       main: stepped ? `${name} ${currentStep}段に上がった` : name, evolution: stepped, fx, progress });
   });
-  on("affinity-gain", ({ id, level, levelUp, prevPts, pts, bond }) => {
-    if (!id || id === "???" || !state?.met?.[id]) return;
+  on("affinity-gain", (payload, view) => {
+    const { id, level, levelUp, prevPts, pts, bond } = payload;
+    if (!id || id === "???") return;
+    if (document.documentElement.dataset.vt === "on") {
+      if (state?.met?.[id] || view?.reply) emit("vertical-affinity", affinityNoticeModel(payload, view));
+      return;
+    }
+    if (!state?.met?.[id]) return;
     gainCard({
       kind: "affinity",
       bond: !!bond,
       face: faceIconUrl(id, state, { context: bond ? "private" : null }),
       badge: [...displayName(id, state, { context: bond ? "private" : null })][0],
-      chime: levelUp ? "up" : "",
+      chime: view?.reply ? "silent" : levelUp ? "up" : "",
       top: bond ? (levelUp ? "BOND UP" : "BOND") : levelUp ? "AFFINITY UP" : "AFFINITY",
       main: displayName(id, state, { context: bond ? "private" : null }), // 恋人の絆は私的な場面でだけ深まる
       sub: bond
@@ -61,6 +67,10 @@ export function initLayers() {
   });
   on("notice", ({ text }) => toast(text, { ms: 3000 }));
   on("lovers", ({ id }) => {
+    if (document.documentElement.dataset.vt === "on") {
+      emit("vertical-affinity", affinityNoticeModel({ id, bond: true, levelUp: true, relationship: true }, { bell: true }));
+      return;
+    }
     gainCard({ kind: "affinity", bond: true, face: faceIconUrl(id, state, { context: "private" }), badge: "♥", top: "NEW RELATIONSHIP", chime: "up", main: displayName(id, state, { context: "private" }), sub: "恋人になった" });
   });
 }
@@ -397,7 +407,7 @@ export function refreshWeather() {
 
 /** 画面を差し替える。name は CSS の data-screen（見た目の切替）とテスト用 */
 let screenRevision = 0;
-export function showScreen(name, node) {
+export function showScreen(name, node, { ready = null } = {}) {
   const host = layers.screen;
   const revision = ++screenRevision;
   const commit = () => {
@@ -407,12 +417,14 @@ export function showScreen(name, node) {
     document.body.dataset.screen = name;
     refreshWeather();
   };
+  // CSS の失敗は呼び手の準備ゲートが扱う。待ちがある画面だけ、揃ってから差し替える。
+  const show = ready ? () => ready.then(commit, () => {}) : commit;
   if (activeCurtain && name !== "none") {
     // 覆ったところで古い地図を片付け、開いている戸口には背景だけを見せる。
     // 後から別の画面が指定されたときは、古い予約で消したり差し替えたりしない。
     activeCurtain.covered.then(() => { if (revision === screenRevision) host.replaceChildren(); });
-    bgTask.then(commit);
-  } else commit();
+    bgTask.then(show);
+  } else show();
   return node;
 }
 
@@ -540,7 +552,7 @@ export function withChapterLoading(load, label) {
 export function withSceneLoading(task, label, { signal, test, notice = true } = {}) {
   if (useSceneLoadingComics()) {
     return withLoading(() => task, {
-      label, delayMs: LOADING_NOTICE_DELAY_MS, autoAdvance: true, signal, ...gameLoadingOptions(state, { record: false }),
+      label, delayMs: LOADING_NOTICE_DELAY_MS, autoAdvance: true, signal, ...gameLoadingOptions(state),
     });
   }
   if (!notice) return task;
@@ -570,11 +582,28 @@ export function withScenePreparation(task) {
 const STAT_BADGE = { technique: "技", sense: "感", guts: "根", charm: "魅", insight: "察" };
 const AFF_PTS = AFFINITY_RANK_PTS; // stats.js の AFFINITY_RANK_PTS と同じ段階
 /** 好感度ポイント → 5つのハートそれぞれの塗り率（%） */
-function heartState(pts = 0) {
-  let lv = 0;
-  for (let i = 1; i < AFF_PTS.length; i++) if (pts >= AFF_PTS[i]) lv = i;
-  const frac = lv >= 5 ? 1 : (pts - AFF_PTS[lv]) / (AFF_PTS[lv + 1] - AFF_PTS[lv]);
-  return [0, 1, 2, 3, 4].map((i) => (i < lv ? 100 : i === lv ? Math.round(frac * 100) : 0));
+function heartState(pts = 0, round = true) {
+  return AFF_PTS.slice(1).map((end, i) => {
+    const start = AFF_PTS[i];
+    const fill = Math.max(0, Math.min(100, (pts - start) * 100 / (end - start)));
+    return round ? Math.round(fill) : fill;
+  });
+}
+
+/** 縦画面に渡す表示データ。絆は固定のハートと今回の加算量だけを使う。 */
+export function affinityNoticeModel({ id, level, levelUp, prevPts, pts, bond, relationship }, view = {}) {
+  const context = bond ? "private" : null;
+  const full = Array(5).fill(100);
+  const name = displayName(id, state, { context });
+  return {
+    id, kind: relationship ? "relationship" : bond ? "bond" : "affinity",
+    name,
+    face: name === "？？？" ? null : faceIconUrl(id, state, { context }),
+    level: bond ? 5 : level,
+    levelUp, bell: !!view.bell, delta: bond ? view.delta : undefined,
+    hearts: bond ? { from: full, to: full }
+      : { from: heartState(view.from ?? prevPts, false), to: heartState(view.to ?? pts, false) },
+  };
 }
 
 const bannerQueue = [];
@@ -668,7 +697,7 @@ function pumpBanners() {
     }
     // 好感度・恋人の絆: ハートが動くのに合わせてベル。段階が上がった時と恋人になった時は2回（SE.affinityUp）。
     // 何枚か同時に出る時は1回だけ（0.3秒あける）。
-    else if (o.kind === "affinity" && performance.now() - lastAffinityChime > 300) {
+    else if (o.kind === "affinity" && o.chime !== "silent" && performance.now() - lastAffinityChime > 300) {
       lastAffinityChime = performance.now();
       (o.chime === "up" ? SE.affinityUp : SE.affinity)();
     }
@@ -974,9 +1003,12 @@ export async function chapterTitle({ no, name, read, sub }) {
     ]);
     const card = el("div.chapter-card.static-title", { dataset: { chapter: no, art: "text" } }, [copy]);
     let hold = 3200;
+    // 縦画面のタイトルコール（looks/vertical/cover.js）は縦画面用の正方形の絵を使うので、それも読み終えてから始める。
+    // 絵が開く瞬間と効果音（SE.chapterCall の「ドン」）を合わせるため（2026-12-01）。読めなくても章は進める。
+    const square = document.documentElement.dataset.vt === "on" ? CHAPTER_TITLE_ART.find(entry => entry.no === no)?.square : null;
     // 画像が準備できるまでは本編の上に空白のカードを出さない。
     // 失敗・タイムアウト時は既存の文字表示で章進行を続ける。
-    if (art && await imageReady(art, 15000)) {
+    if (art && (await Promise.all([imageReady(art, 15000), square ? imageReady(square, 15000) : true]))[0]) {
       copy.hidden = true; // 章名は採用画像に含まれているため重ねて描かない。
       // 出現は共通の .ct-reveal（css/motions/chapter-title.css）。画像は動かさず、もやが晴れて現れる。
       card.classList.add("illustrated", "ct-reveal");
@@ -993,7 +1025,7 @@ export async function chapterTitle({ no, name, read, sub }) {
     // 単一rAFだけでは追加とshowが同じ初回描画にまとまり、画像が突然現れる。
     // 透明な初期スタイルを確定してから既存のopacityトランジションを開始する。
     void card.offsetWidth;
-    SE.jingle();
+    SE.chapterCall();
     await nextFrame();
     card.classList.add("show");
     await sleep(hold);

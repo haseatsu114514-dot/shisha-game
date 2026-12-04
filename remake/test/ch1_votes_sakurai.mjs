@@ -5,7 +5,7 @@ import { beginCh1Votes, castCh1Votes, ch1BeforeLastStandings, isSakuraiVotes, sa
 import { tournamentResultReason } from "../js/craft/tournament-result-reason.js";
 import { ATTACK_BAND, attackGuide, attackRange, inAttackRange, attackScore } from "../js/craft/attack-band.js";
 import { voteStyleFrom, voteStyleForCraftVersion } from "../js/core/vote-style.js";
-import { craftVersionFrom, craftVersionForSession, normalizeCraftVersion, renewalCraft, PLAYER_DEFAULT_CRAFT_VERSION } from "../js/core/craft-version.js";
+import { craftVersionFrom, GAME_CRAFT_VERSION, normalizeCraftVersion, renewalCraft, PLAYER_DEFAULT_CRAFT_VERSION } from "../js/core/craft-version.js";
 import { temperatureBands } from "../js/craft/temperature-model.js";
 
 const BASE_STATS = { aroma: 98, taste: 46, heatStability: 73, burnRisk: 25, draw: 80, smoke: 62, craftQuality: 79 };
@@ -15,9 +15,9 @@ function craft({ holes = null, heat = 86, pull = 100, stats = BASE_STATS, care =
     pull: { score: pull, ...(attack.includes(1) ? { attack: true } : {}) }, stats: { ...stats },
     careHistory: care.map((score, i) => ({ score, ...(attack.includes(i + 2) ? { attack: true } : {}) })), total: 90 };
 }
-function match(cs, style = "sakurai") {
+function match(cs, style = "sakurai", personalBallots = true) {
   const attempt = {};
-  beginCh1Votes(attempt, { style });
+  beginCh1Votes(attempt, { style, personalBallots });
   for (let round = 0; round < 4; round++) {
     assert.equal(castCh1Votes(attempt, round, cs), true);
     assert.equal(castCh1Votes(attempt, round, cs), false, "二重投入しない");
@@ -35,7 +35,7 @@ for (const [settings, total, beforeLeader, beforePoints, afterPoints, text] of [
   [{ heat: 95, pull: 65, care: [99, 96] }, 90, "minto", [10, 9], [10, 10],
     "千須の最後の1点で同点。判定ではじめが首位に立った。"],
 ]) {
-  const p = JSON.parse(JSON.stringify(match({ ...craft(settings), total })));
+  const p = JSON.parse(JSON.stringify(match({ ...craft(settings), total }, "sakurai", false)));
   const saved = structuredClone(p);
   const beforeLast = ch1BeforeLastStandings(p, total);
   assert.equal(beforeLast[0].id, beforeLeader);
@@ -170,13 +170,8 @@ for (const base of [70, 80, 90]) {
   assert.equal(attackGuide({ mode: "tournament", voteStyle: "sakurai" }), true);
   assert.equal(attackGuide({ mode: "tournament" }), false, "いままでの審査では出さない");
   assert.equal(attackGuide({ mode: "drill", voteStyle: "sakurai" }), false, "版のない旧部品には判定を足さない");
+  assert.equal(GAME_CRAFT_VERSION, "sakurai");
   for (const chapter of [1, 2, 3, 4, 5]) for (const mode of ["tutorial", "rehearsal", "drill", "tournament"]) {
-    const protectedMatch = chapter === 1 && mode === "tournament";
-    for (const craftVersion of [null, "renewal", "sakurai"]) for (const search of ["", "?craft=renewal", "?craft=sakurai&vote=classic"]) {
-      const config = { craftVersion };
-      assert.equal(craftVersionForSession(mode, chapter, config, search),
-        protectedMatch ? craftVersionFrom(config, search) : "sakurai", `${chapter}/${mode}/${craftVersion}/${search}`);
-    }
     assert.equal(attackGuide({ chapter, mode, craftVersion: "sakurai" }), false);
   }
   assert.equal(attackGuide({ chapter: 1, mode: "tournament", craftVersion: "sakurai", voteStyle: "sakurai" }), true);

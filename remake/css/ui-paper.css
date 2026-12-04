@@ -43,22 +43,22 @@ html:root[data-ui-theme="paper"] .saveload-modal .save-slot.auto .ss-label,
 html:root[data-ui-theme="paper"] .saveload-modal .save-slot.auto .ss-label small { color: var(--amber-ink); }
 
 /* 紙の上の小さな面（入れ子の豪華な枠を作らない。GUI31） */
-html:root[data-ui-theme="paper"] :is(.st-row, .shop-item, .dc-row, .hud-level, .hud-menu, .hud-stamina) {
+html:root[data-ui-theme="paper"] :is(.st-row, .shop-item, .dc-row, .hud-menu, .hud-stamina) {
   --text: var(--paper-ink); --text-dim: var(--paper-muted); --gold: var(--lavender); --gold-hi: var(--lavender);
   color: var(--paper-ink); background: var(--paper-card); border: 1px solid var(--paper-line);
   border-image: none; border-radius: 4px; box-shadow: none; filter: none;
 }
-html:root[data-ui-theme="paper"] :is(.hud-level, .hud-menu) { background: var(--paper); border-color: var(--ui-edge); box-shadow: 0 4px 10px #110a2240; }
+html:root[data-ui-theme="paper"] .hud-menu { background: var(--paper); border-color: var(--ui-edge); box-shadow: 0 4px 10px #110a2240; }
 html:root[data-ui-theme="paper"] .keepsake-card {
   color: var(--paper-ink); background: var(--paper-card); border-color: var(--paper-line);
 }
 
 /* ボタン: 通常＝紫の枠、主・選択中＝ラベンダー塗り */
-html:root[data-ui-theme="paper"] :is(.btn, .vn-choice, .mi-go, .mi-banner, .st-tab, .shop-tab, .gl-tab, .big-choice, .spot-pin .sub-label) {
+html:root[data-ui-theme="paper"] :is(.btn, .vn-choice, .mi-go, .mi-banner, .st-tab, .shop-tab, .big-choice, .spot-pin .sub-label) {
   color: #58386c; background: var(--paper-card); border: 2px solid var(--lavender-line);
   border-image: none; border-radius: 4px; clip-path: none; box-shadow: none; filter: none; text-shadow: none;
 }
-html:root[data-ui-theme="paper"] :is(.btn, .vn-choice, .mi-go, .st-tab, .shop-tab, .gl-tab, .big-choice):is(:hover, :focus-visible, .on, .primary) {
+html:root[data-ui-theme="paper"] :is(.btn, .vn-choice, .mi-go, .st-tab, .shop-tab, .big-choice):is(:hover, :focus-visible, .on, .primary) {
   color: #fff; background: var(--lavender-art) center / 256px repeat, var(--lavender); border-color: var(--lavender);
   box-shadow: inset 0 0 0 1px #c3a9d566;
 }
@@ -98,9 +98,8 @@ html:root[data-ui-theme="paper"] body:not(:root) .vn-controls {
   right: calc((1280px - var(--vn-dialogue-width)) / 2 + 24px);
   width: 372px; height: 44px; padding: 0;
   background: none; border: 0; border-radius: 0; box-shadow: none;
-  /* 等幅の列＋中央寄せだと、文字幅の広い AUTO だけ区切り線に寄って見える（オーナー指摘 2026-11-10）。
-     列を文字幅に合わせ右端へ詰めると、各ボタンの padding（左右10px）がそのまま線との距離になり全て均等になる。 */
-  grid-template-columns: repeat(5, auto); justify-content: end;
+  /* 4つの操作を帯の幅いっぱいに均等配置し、押せる幅を広げる。 */
+  grid-template-columns: repeat(4, minmax(0, 1fr)); justify-content: end;
 }
 html:root[data-ui-theme="paper"] body:not(:root) .vn-controls::before { display: none; }
 html:root[data-ui-theme="paper"] body:not(:root) .vn-controls .vn-ctl { height: 44px; min-height: 44px; padding: 0 10px; color: var(--lavender); font-size: 22px; font-weight: 700; border-radius: 4px; outline: none; transform: translateY(-2px); }
@@ -266,11 +265,8 @@ html:root[data-ui-theme="paper"] .gboard.has-art .gb-goal:is(:hover, :focus-visi
 html:root[data-ui-theme="paper"] .gboard.has-art .gb-hidane i { filter: none; }
 
 /* 占いの「当たり」の選択肢は赤で示す。紙の札の上では淡い赤が読みにくいので、濃い赤にする（影なし）。 */
-html:root[data-ui-theme="paper"] .vn-choice.fortune-hint { color: #c2334a; text-shadow: none; }
-html:root[data-ui-theme="paper"] .vn-choice.fortune-hint:is(:hover, :focus-visible) { color: #fff; background: #c2334a; border-color: #c2334a; }
 
 /* 第1〜2章から使う、ギャラリーの操作面（くじの結果は専用の舞台: css/motions/garagara.css）。 */
-html:root[data-ui-theme="paper"] .kuji-cat { color: #9f325d !important; border-color: #d59ab3 !important; background: #f8e6ee; }
 html:root[data-ui-theme="paper"] .gal {
   --text: var(--paper-ink); --text-dim: var(--paper-muted); --gold: var(--lavender); --gold-hi: var(--lavender);
   color: var(--paper-ink); background: var(--paper); border-color: var(--paper-line);

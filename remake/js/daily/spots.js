@@ -23,7 +23,6 @@ import { tsumugiAtTonari } from "./tsumugi-schedule.js";
 import { trpgSpot, maybeRecruitTrpgMember } from "./trpg.js";
 import { AXE_BAR } from "./axe-bar-data.js";
 import { axeBarDiscovered } from "../core/axe-bar-discovery.js";
-import { fortuneHere, fortunePosition } from "./fortune-schedule.js";
 import { openingStatus, rioUnavailable } from "./spot-hours.js";
 import { offerMintoCheki } from "./minto-cheki.js";
 
@@ -56,7 +55,7 @@ export const VISIT_BG = {
 
 /**
  * マップのスポット。x/y はマップ（bg_osu_map）上の位置（%）。店舗は看板のしっぽ、施設は絵の中心が指す地点。
- * 施設絵は絵の中心を地点へ合わせる。観音堂は背景のお堂、家は右側の住宅。占い師は現れるたびに場所が変わる。
+ * 施設絵は絵の中心を地点へ合わせる。観音堂は背景のお堂、家は右側の住宅。
  * kind: tonari（サブメニュー）/ rival（店主に会う）/ shop / spot（施設）/ rest
  * theme: 看板の色 / glyph: 顔ドット絵が無いときの一文字 / face: 看板に出す顔（面識があれば）
  * label: 看板の下の店名・施設名（店は「へ行く」を足す）
@@ -99,7 +98,7 @@ export const SPOTS = [
 export const SPOT_PREVIEW = {
   tonari: "bg_tonari_inside", naru: "kemurikusa", adam: "bg_eden_shop", minto: "peppermint",
   shop: "bg_fookah_showroom", cafe: "bg_cafe", kannon: "bg_kannon", choizap: "bg_choizap",
-  c_station: "bg_c_station", rest: "bg_home", fortune: "bg_street",
+  c_station: "bg_c_station", rest: "bg_home",
 };
 /** 第2章以降、SHISHARKを追加。保存を切り替えても古いピンを残さない。 */
 /** 好感度の上がらない施設（#621・#784）。自分で選んだ1回の行動で、主な能力1つに2P。
@@ -107,21 +106,9 @@ export const SPOT_PREVIEW = {
 export const FACILITY_GROWTH_SPOTS = Object.freeze(["kannon", "choizap", "cafe", "axe_bar", "rojiura_cinema"]);
 export const facilityGrowth = (spot) => FACILITY_GROWTH_SPOTS.includes(spot?.id)
   ? { budget: 1, points: 2, primary: spot.stat || null } : {};
-/**
- * 辻占のオババ（旧版 F11）: 章ごとに1〜2回、予定の無い昼か夜に、街のどこかへ現れる（daily/fortune-schedule.js・台帳 URA）。
- * 時間を使わない・相性占い3,000円。現れている時間帯だけ、その回の場所に出す。未対面の人物情報は引き続き伏せる。
- * @param where 地図の地域（"home" | "tokyo"）
- */
-export function fortuneSpot(where = "home") {
-  if (!state || !fortuneHere(state, where)) return null;
-  const { x, y, area } = fortunePosition(state);
-  return { id: "fortune", kind: "fortune", charId: "uranaishi", label: "路上占い", area, x, y, theme: "park", glyph: "占",
-    desc: "タロットで縁を占う。1回3,000円。時間は使わない。",
-    unknownDesc: "路地の隅に、見慣れない出店がある。" };
-}
-export const allSpots = () => [...SPOTS, ...[samechanSpot(), trpgSpot(), cinemaSpot(), fortuneSpot("home")].filter(Boolean)];
-// 占い師は東京（第3・5章）に現れていることもある。その時も行き先として引けるようにする（地図の一覧は地域ごと）。
-export const spotById = (id) => allSpots().find((s) => s.id === id) || (id === "fortune" ? fortuneSpot(null) || undefined : undefined);
+export const allSpots = (region = null) => [...SPOTS, ...[samechanSpot(), trpgSpot(), cinemaSpot()].filter(Boolean)]
+  .filter(spot => !region || (spot.region || "home") === region);
+export const spotById = (id) => allSpots().find((s) => s.id === id);
 
 /**
  * 施設の静かな回の巡回（SPV02）。束（昼・夜・雨）ごとに、読み終えた本数で次の一本を決める。
@@ -359,6 +346,7 @@ export const CHAPTER_TALKS = Object.freeze({
     { chapter: 2, scene: "ch2_tsumugi_charcoal_bread" },
     { chapter: 2, scene: "ch2_tsumugi_train_cat" },
     { chapter: 2, scene: "ch2_tsumugi_customer_seat" },
+    { chapter: 2, scene: "ch2_tsumugi_window_paper" },
     { chapter: 3, scene: "ch3_prep_tsumugi", prep: true },
     { chapter: 4, scene: "ch4_prep_tsumugi", prep: true },
   ]),
@@ -552,7 +540,6 @@ export function isUnlocked(spot) {
     if (state.flags._kannon_growth_intro_done || state.flags._delivery_adam_done || state.growth?.earned > 0 || hidaneTotal() > 0) return true;
   }
   if (spot.id === "rojiura_cinema") return cinemaDiscovered(state);
-  if (spot.kind === "fortune") return fortuneHere(state);
   if (spot.id === "axe_bar" && !axeBarDiscovered(state)) return false;
   if (spot.id === "cafe") return !!state.flags._cafe_introduced || (state.spotVisits?.cafe || 0) > 0;
   // 旧保存でも実際に訪れた施設は保持する。面識だけの解放は引き継がない。
@@ -871,7 +858,11 @@ async function maybeCafeIdea(spot, visit) {
 export const REST_SCENES = Object.freeze(["remake_rest", "remake_rest_b", "remake_rest_c", "remake_rest_d", "remake_rest_e"]);
 export const REST_RAIN_SCENES = Object.freeze(["remake_rest_rain"]);
 
-export async function restAtHome(spot, { fullDay = false } = {}) {
+/**
+ * @param options.call 休む場面の代わりに読む電話（章の定義の restCall が返す { id, done }。第5章のヌールのテレビ電話・#4640）。
+ *   読み終えた時だけ done(owner) で記録し、休む場面の巡回は進めない。全部休む日（fullDay）には使わない
+ */
+export async function restAtHome(spot, { fullDay = false, call = null } = {}) {
   const owner = state;
   // 家で休む間は、直前の店の曲（tonari・ライバル店など）を流し続けない。帰宅と同じ街の曲へ戻す。
   playBgm(state.chapter === 2 ? "bgm_yuzugaya" : state.chapter === 4 ? "bgm_dubai" : "kansetsu_shomei_to_black_coffee");
@@ -879,12 +870,14 @@ export async function restAtHome(spot, { fullDay = false } = {}) {
   delete state.flags._cold_pending;
   delete state.flags._overwork;
   state.flags._home_tonight = state.slot >= 1;
-  const rainy = !fullDay && isRainy();
-  const turn = fullDay ? null : rainy && quietTurn("rest", REST_RAIN_SCENES, "rain") || quietTurn("rest", REST_SCENES);
+  const callId = !fullDay && call?.id ? call.id : null;
+  const rainy = !fullDay && !callId && isRainy();
+  const turn = fullDay || callId ? null : rainy && quietTurn("rest", REST_RAIN_SCENES, "rain") || quietTurn("rest", REST_SCENES);
   // 第2章の雨の日は、雨の回を章の台本に一度だけ差し替える（#3097 PR-B。休む回は経験値の付かない場面で、巡回はそのまま進む）
   const rain = rainy ? chapterRainScene("rest", state, DB.dialogues, true) : null;
-  const result = await play(fullDay ? "remake_rest_day" : rain || turn?.id || REST_SCENES[0]);
+  const result = await play(callId || (fullDay ? "remake_rest_day" : rain || turn?.id || REST_SCENES[0]));
   if (state !== owner || !result || result.cancelled) return;
+  if (callId) call.done?.(owner);
   if (turn) owner.flags[turn.key] = turn.count + 1;
   if (owner.chapter === 2) {
     if (!owner.flags._ch2_rest_taken) {

@@ -66,7 +66,7 @@ const schedule = await load('daily/tsumugi-schedule.js'); await schedule.evaluat
 const reserve = (id = 'housewarming', delegate = false) => {
   M.recordCateringOffer(current, id, 'request');
   const item = { id: 'request', msg: { ch5Catering: id } };
-  const note = callbacks.get(delegate ? 'ch5_catering_delegate' : 'ch5_catering_accept')(item);
+  const note = callbacks.get(delegate ? 'ch5_catering_delegate' : 'ch5_catering_accept')(item, {}, M.CATERING_ADVICE[0]);
   return { entry: M.cateringRequestById(id), note };
 };
 
@@ -91,6 +91,7 @@ definition.afterSpot({ id: 'rest' });
 assert.equal(current.money, 1000 + entry.payout); assert.equal(current.kujiTickets, 0);
 assert.equal(current.stamina, 100); assert.equal(current.slot, 0);
 assert.equal(messages.filter(m => /catering-done/.test(m.id)).length, 1);
+assert(messages.find(m => /catering-done/.test(m.id)).messages.includes(M.CATERING_ADVICE[0].report));
 definition.afterSpot({ id: 'rest' }); definition.mapOptions();
 assert.equal(current.money, 1000 + entry.payout);
 current.slot = 1; assert.equal(schedule.namespace.tsumugiAtTonari(current), true);
@@ -106,7 +107,7 @@ assert.equal(current.money, 1000);
 choices = ['go', entry.options.findIndex(o => o.fit === 'best')];
 const done = await C.performCateringSpot({ id: M.CATERING_SPOT_ID });
 assert.equal(done.used, true); assert.equal(current.money, 1000 + entry.payout);
-assert.equal(current.kujiTickets, 2); assert.equal(current.stamina, 86);
+assert.equal(current.kujiTickets, 40); assert.equal(current.stamina, 86);
 assert.equal((await C.performCateringSpot({ id: M.CATERING_SPOT_ID })).used, false);
 assert.equal(current.money, 1000 + entry.payout);
 
@@ -118,10 +119,18 @@ assert.equal((await C.performCateringSpot({ id: M.CATERING_SPOT_ID })).used, fal
 assert.equal(current.money, 1000); assert.equal(abandoned.money, 1000);
 
 // A personal acceptance can be changed into delegation without spending this slot.
-reset(); reserve(); current.day++; choices = ['delegate'];
+reset(); reserve(); current.day++; choices = ['delegate', null];
+assert.equal((await C.performCateringSpot({ id: M.CATERING_SPOT_ID })).used, false);
+assert.equal(M.cateringDelegation(current), null);
+choices = ['delegate', M.CATERING_ADVICE[1].id];
 assert.equal((await C.performCateringSpot({ id: M.CATERING_SPOT_ID })).used, false);
 assert.equal(M.cateringDelegation(current).jobDay, 44);
+assert.equal(M.cateringDelegation(current).advice, M.CATERING_ADVICE[1].id);
 assert.equal(current.money, 1000); assert.equal(current.slot, 0);
+
+current.day = 45;
+C.settleCateringWork();
+assert(messages.find(m => /catering-done/.test(m.id)).messages.includes(M.CATERING_ADVICE[1].report));
 
 // Arrival, rest and late LOAD all reconcile once, including while the player is far away.
 reset(); ({ entry } = reserve('wedding_party', true)); current.day++; current.slot = 2;

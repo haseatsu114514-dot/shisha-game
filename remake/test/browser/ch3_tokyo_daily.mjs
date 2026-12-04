@@ -21,11 +21,10 @@ async function go(page, pin) {
   await page.locator(dt(`pin-${pin}`)).click();
   await page.locator(dt("map-go")).click();
 }
-async function loadSlot(page, slot = 0) {
+async function loadSlot(page) {
   await page.reload();
-  await page.locator(dt("title-load")).click();
+  await page.locator(dt("title-continue")).click();
   await arm(page);
-  await page.locator(dt(`slot-${slot}`)).click();
 }
 
 async function seed(page, extraFlags = {}) {
@@ -46,10 +45,6 @@ async function seed(page, extraFlags = {}) {
     if (!progress.departChapterThree(value)) throw new Error("Departure failed");
     value.flags._ch3_intro.titleSeen = true;
     Object.assign(value.flags, extraFlags);
-    // 辻占のオババ（章で1〜2回・現れる時間帯は保存の種しだい）が地図の演出を挟まないよう、この章の出現は済んだことにする。
-    const fortune = await import("./js/daily/fortune-schedule.js");
-    const fortunePlan = fortune.fortunePlan({ seed: value.seed, chapter: 3 });
-    value.flags._fortune_wander = { chapter: 3, shown: fortunePlan.map(() => null), used: fortunePlan.map(() => true) };
     Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
     core.saveConfig();
     Object.assign(core.state, value);
@@ -60,7 +55,7 @@ async function seed(page, extraFlags = {}) {
 await suite("ch3-tokyo-daily", async check => {
   await check("tokyo-days-run-on-the-daily-loop-with-story-slots-and-mukai", async page => {
     await seed(page);
-    await loadSlot(page, 0);
+    await loadSlot(page);
     // DAY1 昼: 東京駅から受付へ（規則を受け取る）→ 夜: mukaiの扉。どちらも行動を使う本筋。
     await page.locator(dt("rule-sheet")).waitFor({ timeout: 60000 });
     await page.locator(dt("rule-sheet-close")).click();
@@ -96,7 +91,7 @@ await suite("ch3-tokyo-daily", async check => {
       assert.deepEqual(afterContacts[key], beforeContacts[key], `Reading the guide changed ${key}`);
 
     // 保存→リロード→同じ時間帯（DAY2の夜）の東京の地図から再開。
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await tokyoMap(page, { day: 33, slot: 1 });
     assert.equal(await freeGuide.count(), 0);
     await page.locator(dt("hud-phone")).click();
@@ -117,9 +112,10 @@ await suite("ch3-tokyo-daily", async check => {
     });
     assert.deepEqual(parity, [12000, 12000, 17000], "mukai uses tournament achievement wages and the called bonus");
     await go(page, "ch3_tokyo_mukai");
-    const help = page.locator(`#modal.show button`, { hasText: "シフトに入る" });
+    const help = page.locator(`#modal.show button`, { hasText: "店番ゲームで働く" });
     await help.waitFor();
-    assert.match(await help.innerText(), /12,000/, "mukai shows the same chapter 3 base pay as tonari");
+    assert.equal(await help.getAttribute("data-test"), "tokyo-mukai-0", "the paid game comes before optional scenes");
+    assert.match(await help.innerText(), /12,000/, "mukai shows the chapter 3 base pay for a one-slot shift");
     await help.click();
     // mukai のシフトは店番（TFL62。今日の注文の二択は TFL63 で廃止）。ブラウザ検査では店番を通り過ぎる（support.mjs の suien_floor=instant）→ 日当。
     await page.locator(dt("tokyo-tetsuko-yes")).waitFor({ timeout: 60000 });
@@ -142,13 +138,13 @@ await suite("ch3-tokyo-daily", async check => {
   // 好感度・能力・お金・時間は動かさない（お金はシフトの日当だけ）。
   await check("tetsuko-time-first-visit-reads-the-stage-scene-and-settles-once", async page => {
     await seed(page);
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await page.locator(dt("rule-sheet")).waitFor({ timeout: 60000 });
     await page.locator(dt("rule-sheet-close")).click();
     await tokyoMap(page, { day: 33, slot: 1 });
     const before = await get(page);
     await go(page, "ch3_tokyo_mukai");
-    const help = page.locator(`#modal.show button`, { hasText: "シフトに入る" });
+    const help = page.locator(`#modal.show button`, { hasText: "店番ゲームで働く" });
     await help.waitFor();
     await help.click();
     await page.locator(dt("tokyo-tetsuko-game")).waitFor({ timeout: 60000 });
@@ -196,12 +192,12 @@ await suite("ch3-tokyo-daily", async check => {
   // 懐いた後（来訪4回以上）は会話を挟まずに画面へ。何もせず帰ると、その日分を使い、入室時の新発見を残す。
   await check("tetsuko-time-leaving-without-touching-uses-only-todays-play", async page => {
     await seed(page, { _ch3_outings: { tetsuko: 4 } });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await page.locator(dt("rule-sheet")).waitFor({ timeout: 60000 });
     await page.locator(dt("rule-sheet-close")).click();
     await tokyoMap(page, { day: 33, slot: 1 });
     await go(page, "ch3_tokyo_mukai");
-    const help = page.locator(`#modal.show button`, { hasText: "シフトに入る" });
+    const help = page.locator(`#modal.show button`, { hasText: "店番ゲームで働く" });
     await help.waitFor();
     await help.click();
     await page.locator(dt("tokyo-tetsuko-game")).click({ timeout: 60000 });
@@ -227,12 +223,12 @@ await suite("ch3-tokyo-daily", async check => {
   // 帰ると配置と発見が _tetsuko_time に残り、回復・来訪は一度だけ。
   await check("tetsuko-time-toolbox-toy-drag-and-notebook", async page => {
     await seed(page, { _ch3_outings: { tetsuko: 5 } });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await page.locator(dt("rule-sheet")).waitFor({ timeout: 60000 });
     await page.locator(dt("rule-sheet-close")).click();
     await tokyoMap(page, { day: 33, slot: 1 });
     await go(page, "ch3_tokyo_mukai");
-    const help = page.locator(`#modal.show button`, { hasText: "シフトに入る" });
+    const help = page.locator(`#modal.show button`, { hasText: "店番ゲームで働く" });
     await help.waitFor();
     await help.click();
     await page.locator(dt("tokyo-tetsuko-game")).click({ timeout: 60000 });
@@ -274,12 +270,12 @@ await suite("ch3-tokyo-daily", async check => {
   // 1日1回制限（2026-11-26）: 同じ日に二度目の裏口へ来た時は「今日はもう遊んだ」が分かり、2回目は始められない。翌日はまた遊べる。
   await check("tetsuko-time-is-limited-to-once-a-day-with-done-notice", async page => {
     await seed(page, { _ch3_outings: { tetsuko: 5 }, _tetsuko_time: { sessions: 2, affection: 20, playedDay: 33 } });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await page.locator(dt("rule-sheet")).waitFor({ timeout: 60000 });
     await page.locator(dt("rule-sheet-close")).click();
     await tokyoMap(page, { day: 33, slot: 1 });
     await go(page, "ch3_tokyo_mukai");
-    const help = page.locator(`#modal.show button`, { hasText: "シフトに入る" });
+    const help = page.locator(`#modal.show button`, { hasText: "店番ゲームで働く" });
     await help.waitFor();
     await help.click();
     const doneBtn = page.locator(dt("tokyo-tetsuko-done"));
@@ -343,7 +339,7 @@ await suite("ch3-tokyo-daily", async check => {
       value.money = 3499;
       core.save();
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await tokyoMap(page, { day: 44, slot: 1 });
     await page.locator(dt("pin-ch3_tokyo_enmaku")).click();
     await page.locator('.map-info[aria-label*="お金が足りない"]').waitFor();
@@ -381,7 +377,7 @@ await suite("ch3-tokyo-daily", async check => {
       value.affinity.ayatori = 66; value.money = 10000;
       core.save();
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await tokyoMap(page, { day: 44, slot: 1 });
     await go(page, "ch3_tokyo_enmaku");
     const finale = page.locator(dt("tokyo-enmaku-0"));
@@ -418,7 +414,7 @@ await suite("ch3-tokyo-daily", async check => {
       value.affinity.steve = 66; value.money = 10000;
       core.save();
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await tokyoMap(page, { day: 44, slot: 1 });
     await go(page, "ch3_tokyo_steve");
     const finale = page.locator(dt("tokyo-steve-0"));
@@ -463,7 +459,7 @@ await suite("ch3-tokyo-daily", async check => {
       core.save();
       return value.flavorStock?.nightside_blast_mint || 0;
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await tokyoMap(page, { day: 44, slot: 1 });
     await page.locator(dt("pin-ch3_tokyo_mukai")).click();
     await page.locator(dt("pin-ch3_tokyo_volk")).click();
@@ -495,7 +491,7 @@ await suite("ch3-tokyo-daily", async check => {
       value.flags._ch3_opening_read = value.flags._ch3_registration_read = value.flags._ch3_rules_read = true;
       core.save();
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     // DAY13 昼: 残したいもの（作戦）→ 夜の行動の地図。鉄の煙の二度目の来店が地図にある。
     await tokyoMap(page, { day: 44, slot: 1 });
     let state = await get(page);
@@ -527,7 +523,7 @@ await suite("ch3-tokyo-daily", async check => {
         core.save();
         return value.day;
       }, slot);
-      await loadSlot(page, 0);
+      await loadSlot(page);
       await tokyoMap(page, { day: start, slot });
       await go(page, "ch3_tokyo_room");
       await tokyoMap(page, slot ? { day: start + 1, slot: 0 } : { day: start, slot: 1 });
@@ -543,49 +539,6 @@ await suite("ch3-tokyo-daily", async check => {
     assert.equal(state.flags._ch3_room_rests, 1);
   });
 
-  // VOL15: 辻占のオババは東京にも現れる（理由は語らない）。地図の行き先になり、時間を使わずに3,000円で占う。
-  await check("the-street-fortune-teller-appears-in-tokyo-too", async page => {
-    await seed(page);
-    const day = await page.evaluate(async () => {
-      const core = await import("./js/core/state.js");
-      const progress = await import("./js/chapters/ch3-progress.js");
-      const fortune = await import("./js/daily/fortune-schedule.js");
-      const value = core.state, intro = value.flags._ch3_intro;
-      // 東京DAY6の昼（本筋の予定が無い時間帯）。占い師とは地元で会ったことがある。
-      intro.stage = progress.CH3_INTRO_SCENES.findIndex(scene => scene.id === "ch3_naru_contact_before_tournament");
-      value.day = intro.startDay + 5; value.slot = 0; value.phase = "daily";
-      Object.assign(value.met, { mashiro: true, mukai_master: true, naru: true, uranaishi: true });
-      value.affinity.naru = 20; value.flags._fortune_met = true;
-      value.flags._ch3_opening_read = value.flags._ch3_registration_read = value.flags._ch3_rules_read = true;
-      // この検査は1回の出現と退場。2回分の未消化予定が同時に来る種は別の条件なので除く。
-      while (fortune.fortunePlan(value).length !== 1) value.seed++;
-      delete value.flags._fortune_wander;
-      if (!fortune.placeFortuneNow(value, "tokyo")) throw new Error("Fortune teller placement failed");
-      core.save();
-      return value.day;
-    });
-    await loadSlot(page, 0);
-    await tokyoMap(page, { day, slot: 0 });
-    // #2765 からスミさん・つむぎも最初から占いの相手に並ぶ。この検査は東京で会ったなるを占う
-    await page.evaluate(async () => {
-      const vn = await import("./js/vn/engine.js");
-      const { displayName } = await import("./js/core/data.js");
-      const naru = displayName("naru", window.__remake.state);
-      vn.vnTest.choose = (_id, texts) => Math.max(0, texts.indexOf(naru));
-    });
-    assert.equal(await page.locator(dt("pin-fortune")).count(), 1, "The fortune teller is on the Tokyo map");
-    const before = await get(page);
-    await go(page, "fortune");
-    await page.waitForFunction(() => !!window.__remake?.state?.fortune, null, { timeout: 60000 });
-    await tokyoMap(page, { day, slot: 0 });
-    const state = await get(page);
-    assert.equal(state.money, before.money - 3000, "The reading costs 3,000 yen");
-    assert.equal(state.fortune.char, "naru");
-    assert.equal(state.slot, 0, "No time is used");
-    assert.equal(await page.locator(dt("pin-fortune")).count(), 0, "She is gone after the reading");
-    const lines = await page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map(entry => entry.text));
-    assert(lines.includes("……ヒヒ。ずいぶん遠くまで来たね"), "The Tokyo greeting is read");
-  });
 
   // MPI09: 地元の恋人のほうから「東京へ行ってもいい？」が朝の LIME で届き、返事で約束が決まる（オーナー「連絡はあっちからくるように」）。
   await check("a-hometown-lover-asks-to-visit-tokyo-by-lime", async page => {
@@ -604,7 +557,7 @@ await suite("ch3-tokyo-daily", async check => {
       core.save();
       return value.day;
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await tokyoMap(page, { day, slot: 0 });
     let state = await get(page);
     const offer = state.tokyoVisits.offers.tsumugi;
@@ -646,7 +599,7 @@ await suite("ch3-tokyo-daily", async check => {
       core.save();
       return value.day;
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await tokyoMap(page, { day, slot: 0 });
     const before = await get(page);
     await go(page, "ch3_tokyo_mukai");
@@ -690,7 +643,7 @@ await suite("ch3-tokyo-daily", async check => {
       value.flags._gym_member = true;
       core.save();
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await tokyoMap(page, { day: 44, slot: 1 });
     const before = await get(page);
     assert.equal(before.flags._fit_since, undefined);

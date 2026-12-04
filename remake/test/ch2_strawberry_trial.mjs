@@ -13,10 +13,10 @@ const text = id => main[id].lines.map(l => l.text || "").join("\n");
 // DAY9の試煙会の直後に、試供品を受け取る場面を読む
 const day9 = CH2_NIGHTS.find(n => n.day === 9).steps;
 // 試煙会の後の吸い方講座（SPC28 2-5 A）の後、帰り際に試供品
-assert.deepEqual(day9.map(s => s.id), ["ch2_kemuri_thermometer", "remake_ch2_ageha_tasting", "ch2_ageha_lesson", "ch2_strawberry_sample"]);
-assert.equal(day9[3].file, "ch2_main");
-assert.equal(day9[3].sample, true);
-assert(!day9[0].sample && !day9[1].sample && !day9[2].sample, "試供品は試煙会の帰り際の場面だけで渡す");
+assert.deepEqual(day9.map(s => s.id), ["ch2_kemuri_thermometer", "ch2_samechan_tasting_seats", "remake_ch2_ageha_tasting", "ch2_ageha_lesson", "ch2_strawberry_sample"]);
+assert.equal(day9.at(-1).file, "ch2_main");
+assert.equal(day9.at(-1).sample, true);
+assert(day9.slice(0, -1).every(step => !step.sample), "試供品は試煙会の帰り際の場面だけで渡す");
 assert.match(text("ch2_strawberry_sample"), /熱だけ/);
 assert.match(text("ch2_strawberry_sample"), /まかない練習/, "次に何をすればいいかを渡す");
 
@@ -202,7 +202,7 @@ resetDay();
 const regularVisit = await visit("makanai", { grape: 6, mint: 6 });
 assert.equal(regularVisit.used, true);
 assert.equal(makanaiOffered(), true, "通常のまかないはシフト上がりで選べる");
-assert.deepEqual({ ...regularVisit.exp }, { key: "tonari_shift", place: "tonari_shift" }, "行動の学びはシフトの分だけ");
+assert.deepEqual({ ...regularVisit.exp }, { key: "tonari_shift", place: "tonari_shift", shiftSlots: 2 }, "行動の学びはシフトの分だけ");
 assert.equal(state.visitedDay.tonari_practice, state.day, "苺との同日判定に使う記録");
 assert.equal(state.flavorMastery.grape, 1);
 assert.equal(state.flavorMastery.mint, 1);

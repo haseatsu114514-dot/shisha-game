@@ -89,7 +89,6 @@ NAME_TO_ID = {
     "シェイク": "sheikh",
     "鉄仮面さん": "salaryman",
     "表 克己": "salaryman",
-    "辻占のオババ": "uranaishi",
     "SHISHA-9000": "shisha_9000",
     "ダ・シルヴァ太陽": "da_silva",
     "綾取 陣": "ayatori",

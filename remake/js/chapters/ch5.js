@@ -13,10 +13,9 @@ import { loverMilestonesDue, prepareLoverMilestones, readLoverMilestone } from "
 import { state, save } from "../core/state.js";
 import { layers, showScreen, setBg, enterScene, chapterTitle, modal, withSceneLoading, toast } from "../core/ui.js";
 import { sceneMoment } from "../core/scene-motions.js";
-import { saveFlow } from "../scenes/saves.js";
 import { play, hooks, vnTest } from "../vn/engine.js";
 import { playChapterPoem } from "../scenes/chapter-poem.js";
-import { stopBgm, playBgm } from "../core/audio.js";
+import { stopBgm, playBgm, preloadBgm } from "../core/audio.js";
 import { CHAPTER_TITLE_ART } from "../core/chapter-title-art.js";
 import { selectStoryEnding } from "../core/story-routes.js";
 import { playStaffRoll } from "../scenes/staff-roll.js";
@@ -151,6 +150,7 @@ async function openChapter(advance) {
   window.addEventListener("pagehide", () => { owner.active = false; owner.controller?.abort(); }, { once: true });
   await perform(owner, async () => {
     // 台本不足のまま第4章のクリアセーブを進めない。文字だけの画面の待ちは、長いと漫画のロード画面にする（core/ui.js）。
+    void preloadBgm(CH5_DEFAULT_BGM);
     await withSceneLoading(loadDialogues(), "橙須の場面を準備しています…");
     if (!current(owner)) return;
     if (advance) {
@@ -202,6 +202,8 @@ async function readScene(owner, id, { keepHud = false } = {}) {
     return DB.dialogues[echoId].lines;
   });
   const dialogue = { ...source, lines: [...lines, ...echo.flat()], metadata: { ...source.metadata, bg: "" } };
+  const bgm = CH5_SCENE_BGM[id] || CH5_DEFAULT_BGM;
+  void preloadBgm(bgm);
   showScreen("none", null);
   if (!keepHud) hud(); // 日常ループ（#2033）の途中では、日常のHUDを消さない
   await setBg(bgUrl(CH5_SCENE_BG[id]));
@@ -215,7 +217,7 @@ async function readScene(owner, id, { keepHud = false } = {}) {
   if (scan && !chapterFiveRead(state, id)) { await sceneMoment("scanGlitch", scan); if (!current(owner)) return false; }
   if (!current(owner)) return false;
   // 節目だけ既存曲へ切り替える（#1668 2-7）。表に無い場面は tonari。
-  playBgm(CH5_SCENE_BGM[id] || CH5_DEFAULT_BGM);
+  playBgm(bgm);
   // 読了のcheckpointまで保存を出さない。会話中のMENUは置かない。
   const controller = new AbortController();
   owner.controller = controller;
@@ -467,6 +469,7 @@ async function renderMatch(owner) {
   if (key) {
     const id = CH5_MATCH_SCENES[key];
     const text = MATCH_CARDS[key];
+    void preloadBgm(CH5_SCENE_BGM[id] || CH5_DEFAULT_BGM);
     await enterScene(bgUrl(CH5_SCENE_BG[id]));
     if (!current(owner)) return;
     card(owner, "match", text.title, text.description, [
@@ -743,7 +746,7 @@ function renderComplete(owner) {
   const nextCycle = noteTrueEnd();
   const pending = chapterFiveCreditsPending(state);
   const next = button(owner, pending ? "スタッフロールへ" : "スタッフロールを見る", "complete-credits", () => renderStaffRoll(owner), true);
-  const actions = completionActions(owner, button, next, { onSave: saveFlow, onTitle: pending ? undefined : backToTitle });
+  const actions = completionActions(owner, button, next, { onTitle: pending ? undefined : backToTitle });
   actions.push(...reflectionActions(owner)); // 時間を使わない盤の入口はスタッフロールの前後どちらでも出す
   card(owner, "complete", "第五章・完", "SHISHA-9000 の勝負は終わった。店の明かりが、いつもの夜に戻っていく。", actions,
     `ここまでが、この物語の終わりです。${nextCycle ? `タイトルの NEXT CYCLE から、${nextCycle}周目をはじめられます。` : ""}`, "",

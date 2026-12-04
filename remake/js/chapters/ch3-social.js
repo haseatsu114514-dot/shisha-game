@@ -1,12 +1,13 @@
 // 東京の既存章カードから呼ぶ、遠距離LIME・旅程・行動枠のアダプタ。
 // 恋人の訪問相談に加え、連絡先のあるあげは（恋人でなくても）と東京滞在中に数通やり取りできる（#1988）。
 // 恋人LIME（朝のひとこと・記念日など）は lover-entry.js 経由で第1・2章と同じ処理を使う（#2024）。
-import { DB } from "../core/data.js";
+import { DB, displayName } from "../core/data.js";
 import { state, save } from "../core/state.js";
 import { gainAffinity } from "../core/stats.js";
 import { visitContacts, tokyoVisitState, playerRegion, characterRegion, syncTokyoVisits,
-  proposeTokyoVisit, bookTokyoVisit } from "../core/tokyo-visits.js";
+  proposeTokyoVisit, bookTokyoVisit, tokyoVisitDates, markTokyoVisitDate } from "../core/tokyo-visits.js";
 import { openLime, deliverLimeMessage, registerLimeReplyAction } from "../daily/phone.js";
+import { TOKYO_EVE_WINDOW, tokyoFreeTimes, tokyoTime } from "../core/tokyo-clock.js";
 import { readDialogues } from "../core/chapter-data.js";
 import { pendingLoverLime, readLoverLime } from "./lover-entry.js";
 import { chapterThreeStoryContacts } from "./ch3-story-lime.js";
@@ -79,6 +80,25 @@ export function pendingTokyoStory(value, id, character) {
 const dayLabel = day => `DAY ${day - state.flags._ch3_intro.startDay + 1}`;
 const timeLabel = time => `${dayLabel(time.day)} ${time.slot ? "夜" : "昼"}`;
 const latestPlan = id => [...tokyoVisitState(state).plans].reverse().find(plan => plan.characterId === id);
+const wishDateLabel = date => date.id === TOKYO_EVE_WINDOW ? `大会前夜（${timeLabel(date)}）` : timeLabel(date);
+
+function markedVisit(id) {
+  const wish = state.tokyoVisits?.wish;
+  if (!wish || wish.characterId !== id || !definitions || playerRegion(state) !== "tokyo" || !state.flags?._ch3_intro) return null;
+  const window = tokyoFreeTimes(state).find(entry => entry.id === wish.dateId);
+  if (!window) return null;
+  const available = tokyoVisitDates(state, definitions, id).find(entry => entry.date.id === wish.dateId);
+  return { date: tokyoTime(state, window), consultDay: available?.consultDay };
+}
+
+export function tokyoVisitReminder() {
+  const id = state.tokyoVisits?.wish?.characterId;
+  const mark = id && markedVisit(id);
+  return mark?.consultDay === state.day
+    ? `${displayName(id, state, { context: "private" })}と${wishDateLabel(mark.date)}に会うなら、今日LIMEの「地元との連絡」へ。`
+    : "";
+}
+
 const tripLabel = trip => `${timeLabel(trip.meetup)}に東京駅で合流、${timeLabel(trip.date)}に散歩。${dayLabel(trip.returnDay)}に帰郷。`;
 
 // ---- 恋人のほうから届く「東京へ行ってもいい？」（MPI09・オーナー「連絡はあっちからくるように」） ----------
@@ -146,7 +166,8 @@ export async function openTokyoLime({ signal = null } = {}) {
   let loverRead = null;
   const contacts = () => [...tokyoLimeContacts(state, definitions), ...residentLoverContacts(state, definitions)];
   const notes = {};
-  const summary = id => {
+  let choosingDate = null;
+  const contactSummary = id => {
     if (notes[id]) return notes[id];
     const character = definitions.characters[id];
     if (!character) return chapterThreeStoryContacts(state).includes(id)
@@ -159,10 +180,32 @@ export async function openTokyoLime({ signal = null } = {}) {
     if (playerRegion(state) === "home") return "地元へ戻った。次に会える日を、また相談しよう。";
     return `${plan ? "訪問を終えて帰郷済み。" : "地元からの連絡。"}離れていても、二人の関係は続いている。`;
   };
+  const summary = id => {
+    const mark = markedVisit(id);
+    if (!mark) return contactSummary(id);
+    const when = mark.consultDay === undefined ? "今の予定では相談できない。"
+      : mark.consultDay === state.day ? "今日、日程を相談できる。" : `${dayLabel(mark.consultDay)}にLIMEで相談しよう。`;
+    return `${contactSummary(id)}　会いたい日：${wishDateLabel(mark.date)}。${when}`;
+  };
   const actions = id => {
-    if (state.tokyoVisits.offers[id] && !state.tokyoVisits.offers[id].held) return [
+    const dates = tokyoVisitDates(state, definitions, id);
+    const mark = markedVisit(id);
+    if (choosingDate === id) return [
+      { id: "dates", label: "会いたい日を選ぶ", options: dates.map(({ date, consultDay }) => ({
+        id: `mark-${date.id}`, label: `${wishDateLabel(date)} ／ ${dayLabel(consultDay)}に相談`,
+      })) },
+      { id: "dates-back", label: "戻る" },
+    ];
+    const planner = [];
+    if (dates.length) planner.push({ id: "wish", label: mark ? "会いたい日を変更" : "会いたい日から選ぶ" });
+    if (mark) planner.push({ id: "unmark", label: "日付の印を外す" });
+    const offer = state.tokyoVisits.offers[id];
+    const wishDue = mark?.consultDay === state.day;
+    const consult = { id: "offer", label: wishDue ? "印を付けた日程で相談する" : offer?.held ? "保留中の訪問を相談" : "デートに誘う" };
+    if (offer && !offer.held) return [
+      ...(wishDue && offer.date.id !== mark.date.id ? [consult] : []),
       { id: "book", label: "この日程で約束する" },
-      { id: "hold", label: "今は保留する" },
+      { id: "hold", label: "今は保留する" }, ...planner,
     ];
     // 現在地の印（flags._ch2_region）は帰郷の後も東京のまま、日常ループの無い旧版の東京では地元のままなので、
     // 地元にいるかは playerRegion で渡す（離れている間は地元前提の文面を送ってこない・#2024）
@@ -171,8 +214,8 @@ export async function openTokyoLime({ signal = null } = {}) {
     const options = [...lover, { id: "chat", label: "話しかける" }];
     const plan = latestPlan(id);
     if (playerRegion(state) === "tokyo" && (!plan || plan.status === "returned")
-      && state.chapter >= definitions.characters[id].dateMinChapter) options.push({ id: "offer", label: state.tokyoVisits.offers[id]?.held ? "保留中の訪問を相談" : "デートに誘う" });
-    return options;
+      && state.chapter >= definitions.characters[id].dateMinChapter) options.push(consult);
+    return [...options, ...planner];
   };
   const guide = playerRegion(state) === "tokyo" && !state.flags._ch3_lime_contact_guide
     ? "届いた話はトークで読める。自分から相談したいときは、電話印（☎）の「地元との連絡」を開こう。" : "";
@@ -188,6 +231,9 @@ export async function openTokyoLime({ signal = null } = {}) {
     syncTokyoSocial();
     delete notes[id];
     const character = definitions.characters[id];
+    choosingDate = action === "wish" ? id : null;
+    if (action.startsWith("mark-")) markTokyoVisitDate(state, definitions, id, action.slice(5));
+    if (action === "unmark" && state.tokyoVisits.wish?.characterId === id) delete state.tokyoVisits.wish;
     if (action === "chat") {
       const key = `${state.chapter}:${state.day}`;
       if (state.tokyoVisits.chats[id] !== key) {

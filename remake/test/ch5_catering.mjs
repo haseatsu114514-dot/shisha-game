@@ -1,6 +1,6 @@
 // 第5章の出張シーシャの依頼（DLV・chapters/ch5-catering-model.js）の決まりを、ブラウザ無しで確かめる。
 // 届く日（第5章の自由行動・地元だけ・一度に一つ）・返事と作りに行ける期限・合い方とくじ券の枚数・手取り・委託予約と不在・
-// 周回で持ち越さないこと・#2455（火種・心得の盤・大会・エンディング・進行の条件につながない）。
+// 依頼の記録を周回で持ち越さないこと（くじ券は持ち越す・GCH25）・#2455（火種・心得の盤・大会・エンディング・進行の条件につながない）。
 // 実際の LIME・地図・場面は remake/test/browser/ch5_catering.mjs。
 // node remake/test/ch5_catering.mjs
 import assert from "node:assert/strict";
@@ -69,10 +69,21 @@ assert.equal(M.CATERING_SCENE_IDS.length, M.CATERING_REQUESTS.length * 4 + 4 + 6
 for (const id of M.CATERING_SCENE_IDS) assert(scenes.get(id)?.lines?.length, `台本 ${id}`);
 assert.deepEqual([...scenes.keys()].sort(), [...M.CATERING_SCENE_IDS].sort(), "台本の過不足なし");
 // 台詞に報酬・お金を書かない（コードが付ける）。チップ・現金の受け渡しを描かない
-for (const [id, scene] of scenes) for (const line of scene.lines) {
+// 既存の人物が客で居るのは決めた依頼だけ（#4688 案D: 上映会の感想会のサメちゃん）。分岐の行も同じ検査にかける
+const GUESTS = Object.freeze({ film_discussion: "samechan" });
+const guestOf = id => Object.entries(GUESTS).find(([request]) => id.startsWith(`ch5_catering_${request}_`))?.[1];
+for (const [id, scene] of scenes) for (const line of [...scene.lines, ...Object.values(scene.branches || {}).flat()]) {
   const text = line.text || "";
   assert.doesNotMatch(text, /上がった|好感度|円|お金|チップを置|お釣り|現金/, `${id}: ${text}`);
-  if (line.speaker) assert(["customer", "hajime", "sumi"].includes(line.speaker), `${id}: 新しい人物を作らない（${line.speaker}）`);
+  if (line.speaker) assert(["customer", "hajime", "sumi", guestOf(id)].includes(line.speaker), `${id}: 新しい人物を作らない（${line.speaker}）`);
+}
+// 客で居る既存の人物は、面識のある保存の分岐でだけ出す。結果の後は tonari の締めが同じ再生で続くので、立ち絵を下げてから戻る
+for (const [request, guest] of Object.entries(GUESTS)) for (const part of ["intro", "best", "ok", "off"]) {
+  const id = M.cateringSceneId(request, part), scene = scenes.get(id);
+  assert(!scene.lines.some(line => line.speaker === guest), `${id}: 面識のない保存では出さない`);
+  const gate = scene.lines.find(line => line.type === "condition" && line.condition_type === "met" && line.char_id === guest);
+  assert(gate && !gate.next_false && scene.branches?.[gate.next_true]?.some(line => line.speaker === guest), `${id}: 面識で分ける`);
+  if (part !== "intro") assert.deepEqual(scene.lines.at(-1), { type: "hide_portrait", char_id: guest }, `${id}: 締めの前に立ち絵を下げる`);
 }
 
 // ---------------------------------------------------------------- 2. 届く日・一度に一つ・地元だけ
@@ -188,7 +199,7 @@ const jobSave = (fit, fields = {}) => {
   v.slot = entry.slot;
   return { v, entry, index: entry.options.findIndex(o => o.fit === fit) };
 };
-for (const [fit, want] of Object.entries({ best: 2, ok: 1, off: 0 })) {
+for (const [fit, want] of Object.entries({ best: 40, ok: 20, off: 0 })) {
   const { v, entry, index } = jobSave(fit);
   let calls = 0;
   const result = M.settleCatering(v, index, n => { calls += 1; return grantKujiTickets(n, "delivery", v); }, payTo(v));
@@ -219,18 +230,18 @@ for (const [fit, want] of Object.entries({ best: 2, ok: 1, off: 0 })) {
 }
 assert.equal(M.cateringServedTotal(save({ flags: { [M.CATERING_FLAG]: { served: { a: 2, b: 1, c: "x" } } } })), 3);
 
-// ---------------------------------------------------------------- 5. 周回（NG+）: 依頼の記録もくじ券も持ち越さない
+// ---------------------------------------------------------------- 5. 周回（NG+）: 依頼の記録は持ち越さない。くじ券はどのくじにも使えるので持ち越す（GCH25）
 {
   assert.equal(carry.classifyFlag(M.CATERING_FLAG), "progression");
   assert.equal(carry.flagVerdict(M.CATERING_FLAG), "reset");
-  assert.equal(carry.STATE_KEY_RULES.kujiTickets.verdict, "reset");
+  assert.equal(carry.STATE_KEY_RULES.kujiTickets.verdict, "carry");
   const s = newGame();
   s.chapter = 5;
   s.kujiTickets = 4;
   s.flags[M.CATERING_FLAG] = { next: 9, offers: 3, offer: null, served: { wedding_party: 2 }, last: null };
   const pkg = carry.buildCarryPackage(s);
   assert(!(M.CATERING_FLAG in pkg.flags), "依頼の記録は持ち越さない");
-  assert(!("kujiTickets" in pkg), "くじ券は持ち越さない");
+  assert.equal(pkg.kujiTickets, 4, "くじ券は持ち越す");
 }
 
 // ---------------------------------------------------------------- 6. #2455: 火種・心得の盤・大会・エンディング・進行の条件につながない
@@ -259,13 +270,13 @@ assert.equal(M.cateringServedTotal(save({ flags: { [M.CATERING_FLAG]: { served: 
   };
   const files = [...walk("remake/js/"), ...walk("remake/data/"), ...walk("data/")];
   const allowed = ["remake/js/chapters/ch5-catering.js", "remake/js/chapters/ch5-catering-model.js", "remake/js/chapters/ch5-daily.js",
-    "remake/js/core/carry.js", "remake/js/daily/tsumugi-schedule.js", "data/dialogue/ch5_catering.json",
+    "remake/js/core/carry.js", "remake/js/daily/tsumugi-schedule.js", "remake/js/daily/planner.js", "data/dialogue/ch5_catering.json",
     "remake/js/chapters/ch5-catering-origin.js", "data/dialogue/ch5_catering_origin.json"];
   const hits = files.filter(f => /ch5[-_]catering|CATERING_|Catering/.test(readText(f)));
   assert.deepEqual(hits.filter(f => !allowed.includes(f)), [], "ほかの仕組み（心得の盤・大会・エンディング・進行）から参照しない");
 }
 
-console.log("[ch5 catering] PASS: data, schedule (ch5 free days, home, one at a time), reply/job expiry, fit → tickets (2/1/0) + payout, NG+ reset, #2455");
+console.log("[ch5 catering] PASS: data, schedule (ch5 free days, home, one at a time), reply/job expiry, fit → tickets (40/20/0) + payout, NG+ resets requests, #2455");
 
 
 await import("./ch5_catering_delegation.mjs");

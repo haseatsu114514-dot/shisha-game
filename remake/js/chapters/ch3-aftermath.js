@@ -1,3 +1,4 @@
+import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { guardCompletionCardInput, trackCompletionTaps } from "./completion-card-input.js";
 // 全国大会の勝利後。結果発表は大会ランナーが読了・保存し、ここでは再生しない。
 import { DB, bgUrl, displayName, loadConfessionDialogue } from "../core/data.js";
@@ -7,7 +8,6 @@ import { completionActions, createChapterActions } from "../core/chapter-actions
 import { createChapterMenu } from "../core/chapter-menu.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { layers, showScreen, setBg, enterScene, toast, withChapterLoading, withSceneLoading } from "../core/ui.js";
-import { saveFlow } from "../scenes/saves.js";
 import { playBgm } from "../core/audio.js";
 import { play } from "../vn/engine.js";
 import { readDialogues } from "../core/chapter-data.js";
@@ -35,7 +35,7 @@ const { button, perform } = createChapterActions({ current: live, test, logName:
   returnCurrent: true });
 
 const openMenu = createChapterMenu({
-  current: live, test, title: "第三章 MENU", glossaryAvailable: () => true,
+  current: live, test, title: "第三章 MENU",
 });
 
 function menuButton(owner) {
@@ -268,7 +268,9 @@ async function renderStage(owner) {
   if (scene?.id === "ch3_naru_reconcile" && state.flags._ch3_naru_party_ready) {
     const actions = [];
     if (chapterThreePartyGuests(state).length >= 2) actions.push(button(owner, "ピザとシーシャの夜を開く", "party", async () => {
-      const { openChapterThreeParty } = await import("./ch3-party.js");
+      const [{ openChapterThreeParty }] = await withSceneLoading(Promise.all([
+        import("./ch3-party.js"), withMinigameStyles("ch3"),
+      ]), "場面を準備しています…");
       if (!live(owner)) return;
       const controller = owner.controller = new AbortController();
       try { await openChapterThreeParty({ signal: controller.signal, isCurrent: () => live(owner) }); }
@@ -298,7 +300,7 @@ async function renderStage(owner) {
       const mod = await withChapterLoading(() => import("./ch4.js"), "第4章のドバイへ向かっています…");
       await mod.beginChapterFour();
     }, true);
-    const actions = completionActions(owner, button, next, { onSave: saveFlow, onTitle: () => { save(); location.reload(); } });
+    const actions = completionActions(owner, button, next, { onTitle: () => { save(); location.reload(); } });
     card(owner, "complete", "第三章・完", "全国大会を終え、帰る場所にも新しい約束ができた。", actions, "第四章・ドバイ編へ進めます。", "", [
       // 第1・2章のクリア画面と同じ成長レーダー（#1658 ⑫）。淡い面が章のはじめ、明るい面がいま。
       el("div.ch2-contest-growth", { dataset: { test: test("growth") } }, [
@@ -326,7 +328,7 @@ async function renderStage(owner) {
       await renderStage(owner);
     }, true),
     ...detourActions(owner),
-  ], scene.dayAfterWin === 0 ? "全国大会の夜" : scene.dayAfterWin === 1 ? "全国大会の翌日" : "帰郷してから", scene.id);
+  ], scene.id === "ch3_enmaku_cleanup" ? "帰郷の日の朝" : scene.dayAfterWin === 0 ? "全国大会の夜" : scene.dayAfterWin === 1 ? "全国大会の翌日" : "帰郷してから", scene.id);
 }
 
 function renderError(owner) {

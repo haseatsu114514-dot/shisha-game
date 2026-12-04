@@ -557,7 +557,7 @@ for (const [total, category, expected, reason] of [
   const at = text => recordTexts.indexOf(text);
   const order = ["記録を符号に変えることを、エンコードと言います",
     "何を吸っても砂のように感じる時期があった。今も、戻ったとは言えない",
-    "私は三つの大会で、君に点を入れました。味は、分からないまま",
+    "私はこれまでの大会で、君に点を入れました。味は、分からないまま",
     "熱と、煙と、吸った人の顔。それで、採点はできてしまった",
     "だから、舌が利かなくても作れる一台が欲しかった。私のような作り手のためにも",
     "……味は、まだ遠いです。でも、手は覚えていました"].map(at);
@@ -586,8 +586,8 @@ for (const [total, category, expected, reason] of [
     ["second_cup_adjust", ...Array(4).fill("second_cup_newcomer"), ...Array(2).fill("second_cup_newcomer_tsumugi")]);
   assert.deepEqual(scene.lines.slice(-7), held, "The held lines close the scene, in play order");
   assert.deepEqual(held.slice(1, 5).map(line => [line.speaker, line.text]), [
-    ["", "隣の席は、初めて見る顔だった。ホースを持つ手が、まだ硬い。"],
-    ["hajime", "初めてですよね。今日は、どのくらいゆっくりできますか"],
+    ["", "隣の席では、別の客が時計を見てからホースを手に取った。"],
+    ["hajime", "このあと、どのくらいゆっくりできますか"],
     ["customer", "……三十分くらい。このあと、人と会うので"],
     ["hajime", "なら、先にどうぞ。いちばん香るのは、今なので"],
   ]);
@@ -603,7 +603,7 @@ for (const [total, category, expected, reason] of [
   const body = scene.lines.filter(line => !line.cue);
   const voice = body.findIndex(line => line.text === "9000がなぞるのは、大会の日の俺だ。店の声は、記録にない。");
   assert(voice > 0 && body[voice].speaker === "", "The line is narration, not Hajime's inner voice");
-  assert.equal(body[voice - 2].text, "うん。今日は時間、あるから");
+  assert.equal(body[voice - 2].text, "うん。今日は時間、あるから。さっきより少し軽いと嬉しいな");
   assert.equal(body[voice - 1].type, "hide_cg");
   // ch5.js は cue の行を場面本体から外し、制作のあとに読む。
   const runner = readFileSync(new URL("../js/chapters/ch5.js", import.meta.url), "utf8");
@@ -612,7 +612,7 @@ for (const [total, category, expected, reason] of [
     "The variant is chosen by whether one of Tsumugi's serving scenes was read");
 }
 
-// 開幕と決戦当日（STK01・STK05）: 博士が「借りものの集まり」と問い、千須が博士の側に立つ。当日は客席にいる。
+// 開幕と決戦当日（STK01・STK05）: 博士が「借りものの集まり」と問い、千須が博士の側に立つ。当日は見学席にいる。
 {
   const lines = id => files.ch5_main.find(row => row.dialogue_id === id).lines;
   // 条件の行（保存に応じて一行だけ返す。2026-11-24 添削 N1・N6）は数えずに並びを見る
@@ -641,7 +641,12 @@ for (const [total, category, expected, reason] of [
   // 第5章の独白は「（混ざったままで、俺だった）」の一度だけ。開幕に結論の独白を足さない。
   const everyLine = files.ch5_main.flatMap(row => [...row.lines, ...Object.values(row.branches || {}).flat()]);
   assert.equal(everyLine.filter(line => line.text === "（混ざったままで、俺だった）").length, 1);
-  assert(lines(CH5_MATCH_SCENES.arrival).some(line => line.speaker === "" && /千須/.test(line.text)), "Sensu sits in the audience");
+  assert(at("毎回、同じお客さんが両方を吸います。もう一度吸いたい方へ一票") > s1.at(-1));
+  const arrival = lines(CH5_MATCH_SCENES.arrival).map(line => line.text);
+  assert(arrival.some(text => /見学席の端で腕を組んでいた/.test(text)));
+  assert(arrival.some(text => /反対の端には、千須が座っていた/.test(text)));
+  assert(arrival.includes("試喫と投票は、公募で集まった一般のお客さんにお願いします"));
+  assert(arrival.includes("君の煙も、9000の煙も、皆さんが吸うのは今日が初めてです"));
 }
 
 // 勝ち固定の頃の保存（二本目の記録なしで勝ちの場面まで読んだ）は、そのまま余韻へ続けられる。
@@ -1039,15 +1044,16 @@ for (const scenes of [
     roundTrip(resumed);
   }
 
-  // 恋人2人・3人: 修羅場はその場の恋人全員の反応を順に、話し直しは同じ順に一人ずつ。
-  for (const lovers of [["minto", "tsumugi"], ["rio", "hiyori", "samechan"]]) {
+  // 恋人2人・3人: 修羅場はその場の恋人全員の反応を、弱い怒りから強い怒りへの固定順で（2026-12-03 オーナー決定・Issue #4690）。
+  // 話し直しは恋人になった順に一人ずつ（反応の並びには合わせない）。
+  for (const [lovers, reactions] of [[["minto", "tsumugi"], ["minto", "tsumugi"]], [["rio", "hiyori", "samechan"], ["rio", "samechan", "hiyori"]]]) {
     const save = credits(toCleared(lovers));
     assert.deepEqual(save.flags._ch5.finaleScenes, ["ending_start", "ending_normal", "ending_daily_smoke"],
       "Two or more lovers keep the common ending before the roll");
     assert.equal(chapterFiveTrueEndReached(save), true, "The true end is the roll; the talk comes after it");
     assert.deepEqual(chapterFivePostEndingContext(routes, save), { present: lovers, unresolved: [] });
     const plan = chapterFivePostEndingPlan(routes, save);
-    const conflict = [CH5_POST_ENDING.open, ...lovers.map(id => CH5_CONFLICT_SCENES[id]), CH5_POST_ENDING.close,
+    const conflict = [CH5_POST_ENDING.open, ...reactions.map(id => CH5_CONFLICT_SCENES[id]), CH5_POST_ENDING.close,
       CH5_POST_ENDING.pending];
     const talks = lovers.map(id => CH5_TALK_SCENES[id]);
     assert.deepEqual(plan, { kind: "conflict", scenes: [...conflict, ...talks, CH5_POST_ENDING.aftercare], unresolved: lovers });
@@ -1057,13 +1063,13 @@ for (const scenes of [
     assert.deepEqual(chapterFivePostEndingUnresolved(save), lovers);
     assert.deepEqual(chapterFivePostEndingNext(save), { id: CH5_POST_ENDING.open, talk: null, index: 0, total: lovers.length });
     // 今読むべき場面だけ。先の反応・話し直しや、別の恋人の場面は確定しない。
-    for (const wrong of [CH5_CONFLICT_SCENES[lovers[0]], CH5_POST_ENDING.close, talks[0], CH5_CONFLICT_SCENES.ageha, "ending_normal"])
+    for (const wrong of [CH5_CONFLICT_SCENES[reactions[0]], CH5_POST_ENDING.close, talks[0], CH5_CONFLICT_SCENES.ageha, "ending_normal"])
       rejects(save, v => completeChapterFivePostEnding(v, wrong));
     // 修羅場の途中で保存→読み込み: 読み終えた場面の次から。
     read(save, CH5_POST_ENDING.open);
-    read(save, CH5_CONFLICT_SCENES[lovers[0]]);
+    read(save, CH5_CONFLICT_SCENES[reactions[0]]);
     const midConflict = JSON.parse(JSON.stringify(save));
-    assert.equal(chapterFivePostEndingNext(midConflict).id, CH5_CONFLICT_SCENES[lovers[1]], "Resumes mid-conflict");
+    assert.equal(chapterFivePostEndingNext(midConflict).id, CH5_CONFLICT_SCENES[reactions[1]], "Resumes mid-conflict");
     rejects(midConflict, v => completeChapterFivePostEnding(v, CH5_POST_ENDING.open));
     for (const id of conflict.slice(2)) read(save, id);
     assert.equal(save.flags._story_shuraba_unresolved, true, "The apology leaves it unresolved");

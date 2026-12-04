@@ -73,27 +73,32 @@
         {
           "speaker": "",
           "face": "",
-          "text": "客足の引いた店内。スミさんが新しいボトルを洗いながら、口を開いた。"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "はじめ。お前、なんでシーシャから煙が出るか分かって作ってるか？"
-        },
-        {
-          "speaker": "hajime",
-          "face": "surprise",
-          "text": "えっ？ 上の炭で葉を温めて、出た煙を水に通して吸う……ですよね？"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "合ってる。だが、それは吸う側の説明だ。作る側は、もう一段見ろ"
+          "text": "客足の引いた店内。"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "スミさんが洗ったばかりのガラスボトル（水入れ）を置き、ステム（金属の管）を挿し込んだ。",
+          "text": "洗い物の手を止めたスミさんの前で、鉄仮面さんがいつもの席からボトルを指さした。"
+        },
+        {
+          "speaker": "salaryman",
+          "face": "normal",
+          "text": "……毎日吸ってるのに、この水の役目を知らなくて"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "毎日、吸うたびにここで鳴ってるだろ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（俺も最初、水の量ばかり気にしていた）"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "いい質問だ。ちょっとこれを見ろ",
           "diagram": "show"
         },
         {
@@ -113,9 +118,14 @@
           "diagram": "heat"
         },
         {
+          "speaker": "salaryman",
+          "face": "normal",
+          "text": "……炭は、そのためですか"
+        },
+        {
           "speaker": "hajime",
           "face": "normal",
-          "text": "だから焦がしちゃダメなんですね"
+          "text": "焦がすと味が落ちるんですよね"
         },
         {
           "speaker": "sumi",
@@ -135,9 +145,14 @@
           "diagram": "bubble"
         },
         {
+          "speaker": "salaryman",
+          "face": "normal",
+          "text": "……そこで冷えるんですね"
+        },
+        {
           "speaker": "sumi",
           "face": "normal",
-          "text": "冷えた煙はボトルの上に溜まる。それがホースを通って、お前の口に届く",
+          "text": "冷えた煙はボトルの上に溜まる。それがホースを通って、口に届く",
           "diagram": "hose"
         },
         {
@@ -149,7 +164,12 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "（なんとなく作ってたけど、ちゃんと理屈があるんだ）"
+          "text": "（客の質問にも、ちゃんと理屈まで返してる）"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "まず、今ここにある一台を見ろ"
         },
         {
           "speaker": "sumi",
@@ -162,19 +182,24 @@
           "text": "葉っぱだけじゃ煙にならねえ。炭も、水も、吸うやつも要る"
         },
         {
-          "speaker": "hajime",
+          "speaker": "salaryman",
           "face": "normal",
-          "text": "同じ配合でも、それだけじゃ決まらないんですね"
+          "text": "吸うと鳴るのは、煙が水を通る音……"
         },
         {
           "speaker": "sumi",
+          "face": "smile",
+          "text": "そういうことだ。次の一口で聞いてみな"
+        },
+        {
+          "speaker": "salaryman",
           "face": "normal",
-          "text": "ああ。まず、今ここにある一台を見ろ"
+          "text": "……長いこと、知らずに吸ってました"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "スミさんはステムを抜いて、ボトルを洗い直した。授業は、それで終わりだった。"
+          "text": "鉄仮面さんがホースを手に取った。小さく水が鳴る。スミさんは洗い物に戻った。"
         },
         {
           "type": "remember",

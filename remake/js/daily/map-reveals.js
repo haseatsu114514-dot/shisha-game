@@ -25,11 +25,9 @@ export function startSpotReveal({ pop, settle = () => {}, done, delay = 650, dur
   return finish;
 }
 
-export function spotRevealNotice(spot, game) {
+export function spotRevealNotice(spot) {
   if (spot.boardOnly) return "観音堂で心得の盤を開ける";
-  // 占い師は章で1〜2回、出たり消えたりする（台帳 URA01）。つむぎの噂で知るのは第1章だけ。
-  if (spot.id === "fortune" && (game?.chapter || 1) !== 1) return "路上占いの机が出ている";
-  const guide = { cafe: "なる", kannon: "アダム", choizap: "みんと", c_station: "なる", axe_bar: "スミ", fortune: "つむぎ", rojiura_cinema: "サメちゃん" }[spot.id];
+  const guide = { cafe: "なる", kannon: "アダム", choizap: "みんと", c_station: "なる", axe_bar: "スミ", rojiura_cinema: "サメちゃん" }[spot.id];
   return guide ? `${guide}から聞いた${spot.label}に行けるようになった` : `${spot.label}に行けるようになった`;
 }
 export function newlyRevealedSpots(game, region, spots) {

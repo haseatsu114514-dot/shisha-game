@@ -1,3 +1,4 @@
+import { VOTE_SETTING_OPTIONS } from "../core/vote-style.js";
 // デバッグ用の道具（2026-11-02 オーナー「デバッグ用に役立つ機能入れたい。何倍速とかシーシャ作りパートスキップとか。
 // リリースするときは消すけど」）。URL に ?debug=1 を付けると左下に「DBG」が出る（?debug=0 で消える。端末に覚える）。
 // - 速さ: ×1／×2／×4／×8（time-warp.js。音は変えない）
@@ -14,7 +15,7 @@ import { advanceToChapterTwo, dayOneProgress } from "../chapters/ch2-progress.js
 import { advanceToChapterThree, chapterThreeProgress } from "../chapters/ch3-progress.js";
 import { advanceToChapterFour, chapterFourProgress } from "../chapters/ch4-progress.js";
 import { advanceToChapterFive, chapterFiveProgress } from "../chapters/ch5-progress.js";
-import { CRAFT_VERSIONS, craftVersionFrom } from "../core/craft-version.js";
+import { craftVersionFrom } from "../core/craft-version.js";
 import { craftTest } from "../craft/session.js";
 import { growthEnabled, gainExp, ensureGrowth } from "../core/growth.js";
 import { emit } from "../core/bus.js";
@@ -173,7 +174,7 @@ export function mountDebugPanel() {
   const neonRow = el("div", { className: "dbg-row" }, [["0", "標準", "standard"], ["1", "ネオン版", "neon"]].map(([value, label, key]) => el("button", { type: "button", textContent: label,
     dataset: { value, test: `debug-craft-neon-${key}` },
     onclick: () => { setCraftNeon(value === "1"); pressed(neonRow, craftNeonOn() ? "1" : "0"); } })));
-  const versionRow = el("div", { className: "dbg-row" }, CRAFT_VERSIONS.map(({ id, label }) => el("button", {
+  const versionRow = el("div", { className: "dbg-row" }, VOTE_SETTING_OPTIONS.map(([id, label]) => el("button", {
     type: "button", textContent: label, dataset: { value: id, test: `debug-craft-version-${id}` },
     onclick: () => {
       const url = new URL(location.href);
@@ -188,8 +189,8 @@ export function mountDebugPanel() {
   })));
   const portraitSelect = el("select", { dataset: { test: "debug-portrait-style" }, title: "会話の立ち絵の画風",
     onchange: () => { config.portraitStyle = portraitSelect.value; saveConfig(); refreshPortraits(); } },
-    [["new", "新バージョン"], ["classic", "現行"]].map(([value, label]) => el("option", { value, textContent: label })));
-  const syncPortraitStyle = () => { portraitSelect.value = config.portraitStyle === "classic" ? "classic" : "new"; };
+    [["new", "最新版"], ["previous", "従来版"], ["classic", "初期版"]].map(([value, label]) => el("option", { value, textContent: label })));
+  const syncPortraitStyle = () => { portraitSelect.value = config.portraitStyle; };
   syncPortraitStyle();
   const portraitRow = el("div", { className: "dbg-row" }, [portraitSelect]);
   // 立ち絵と背景の画風を別々に切り替える。
@@ -283,7 +284,7 @@ export function mountDebugPanel() {
   pressed(neonRow, craftNeonOn() ? "1" : "0");
   panel.append(
     el("h4", { textContent: "速さ（音は変わらない）" }), speedRow,
-    el("h4", { textContent: "第1章大会の版（次の試合から）" }), versionRow,
+    el("h4", { textContent: "第1章大会の審査方式（次の試合から）" }), versionRow,
     el("h4", { textContent: "シーシャ作りの操作" }), craftRow,
     el("h4", { textContent: "シーシャ作り見た目" }), neonRow,
     el("h4", { textContent: "会話の立ち絵" }), portraitRow,

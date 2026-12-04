@@ -162,9 +162,9 @@ export async function runSteamDodge(cs) {
   let rankTick = 0, rankProgress = 0, rankElapsed = 0, rankScore = 100, unhitTime = 0;
   let grazes = 0, bulletsCleared = 0;
   const steamScore = () => clamp(100 - hits * STEAM_TUNING.hitPenalty, 0, 100);
-  const publishRank = (pulse = false) => {
+  const publishRank = (pulse = false, miss = false) => {
     cs.steamLive = { hits, progress: rankProgress, elapsed: rankElapsed, grazes, bulletsCleared };
-    setBenchRankProgress(cs, { step: "steam", score: rankScore, progress: rankProgress }, { pulse });
+    setBenchRankProgress(cs, { step: "steam", score: rankScore, progress: rankProgress }, { pulse, miss });
   };
   const recordClear = (count) => {
     if (count === 0) return;
@@ -182,6 +182,50 @@ export async function runSteamDodge(cs) {
   let warning = null, grazeCue = null, spawnCount = 0, raf = 0;
   const bullets = [], keysDown = new Set();
   const transients = [];
+  const bulletPool = new Map(), fxPool = new Map(), bulletSizes = new Map();
+  let pooledBullets = 0, pooledFx = 0;
+  const bulletFonts = new Map();
+  // 同じ舞台の CSS・フォントで全種類を一度に測る。出現ごとの append→寸法読みを避ける。
+  const measureBullets = () => {
+    const samples = [];
+    for (const word of DODGE_WORDS) samples.push([`word:${word}`, el("div.dodge-word", { text: word })]);
+    for (const type of new Set([...OBJECTS, ...Object.keys(BULLET_ART)]))
+      samples.push([type, el(`div.dodge-object.${type}`, { "aria-hidden": "true", html: BULLET_ART[type] })]);
+    box.append(...samples.map(([, node]) => node));
+    for (const [key, node] of samples) {
+      const type = key.split(":", 1)[0];
+      const fontSize = globalThis.getComputedStyle?.(node)?.fontSize || "";
+      bulletFonts.set(type, fontSize);
+      bulletSizes.set(`${type}:${fontSize}:${key.slice(type.length + (key.includes(":") ? 1 : 0))}`, { w: node.offsetWidth, h: node.offsetHeight });
+    }
+    for (const [, node] of samples) node.remove();
+  };
+  const recycleBullet = (node, type) => {
+    node.remove();
+    if (!type) return;
+    const free = bulletPool.get(type) || [];
+    if (pooledBullets < 90) { free.push(node); pooledBullets++; }
+    bulletPool.set(type, free);
+  };
+  const takeFx = (key, factory, until, update = () => {}) => {
+    const free = fxPool.get(key);
+    const node = free?.pop() || factory();
+    if (free) {
+      pooledFx--;
+      if (free.length === 0) fxPool.delete(key);
+    }
+    update(node);
+    box.append(node);
+    transients.push({ node, key, until });
+    return node;
+  };
+  const recycleFx = ({ node, key }) => {
+    node.remove();
+    if (key && pooledFx < 90) {
+      const free = fxPool.get(key) || [];
+      free.push(node); fxPool.set(key, free); pooledFx++;
+    }
+  };
   const input = new AbortController();
   const listen = (target, type, fn) => target.addEventListener(type, fn, { signal: input.signal });
   let padPointer = null, axisX = 0, axisY = 0;
@@ -247,7 +291,7 @@ export async function runSteamDodge(cs) {
     const cleared = [];
     for (let i = bullets.length - 1; i >= 0; i--) {
       const b = bullets[i];
-      if (touches(b)) { cleared.push(b); b.node.remove(); bullets.splice(i, 1); }
+      if (touches(b)) { cleared.push(b); recycleBullet(b.node, b.type); bullets.splice(i, 1); }
     }
     return cleared;
   };
@@ -300,15 +344,19 @@ export async function runSteamDodge(cs) {
     if (effect.mentalRecovery) setPlayerMental(cs, mental.recoverStep(time, hits));
     reactAudience(cs, "good");
     const reach = Number.isFinite(radius) ? radius : Math.hypot(W, H);
-    const fx = el(`div.dodge-refresh-fx${effectVisible("guts") ? ".guts-visible" : ""}`, { "aria-hidden": "true", style: { "--x": `${hx}px`, "--y": `${hy}px`, "--reach": `${reach}px` } }, [
+    takeFx("refresh", () => el(`div.dodge-refresh-fx${effectVisible("guts") ? ".guts-visible" : ""}`, { "aria-hidden": "true" }, [
       el("i.dr-flash"), el("i.dr-ring"), el("i.dr-ring.second"),
       ...Array.from({ length: 8 }, (_, i) => el("i.dr-ray", { style: { "--angle": `${i * 45}deg` } })),
-    ]);
-    box.append(fx); transients.push({ node: fx, until: time + .95 });
+    ]), time + .95, fx => {
+      fx.style.setProperty("--x", `${hx}px`); fx.style.setProperty("--y", `${hy}px`);
+      fx.style.setProperty("--reach", `${reach}px`);
+    });
     if (effect.mentalRecovery && effectVisible("guts")) {
-      const recoveryLine = el("span.effect-line.effect-guts.dodge-guts-recovery", [effectBadge("guts", "根"), el("span", { text: "根性で持ち直した" })]);
-      box.append(recoveryLine);
-      setTimeout(() => recoveryLine.remove(), 1100);
+      const recoveryLine = takeFx("recovery", () => el("span.effect-line.effect-guts.dodge-guts-recovery", [effectBadge("guts", "根"), el("span", { text: "根性で持ち直した" })]), Infinity);
+      setTimeout(() => {
+        const index = transients.findIndex(item => item.node === recoveryLine);
+        if (index >= 0) recycleFx(transients.splice(index, 1)[0]);
+      }, 1100);
     }
     SE.whoosh(); SE.just(); refreshLabel();
   };
@@ -342,22 +390,28 @@ export async function runSteamDodge(cs) {
     slashFeedback.textContent = cleared.length ? `${cleared.length}個${shark?"噛んだ":"斬った"}${pulse?"・大きく噛みついた！":after.tier > before.tier ? "・強化！" : ""}` : "空振り";
     world.dissolve(time, cleared, { echoWords: false });
     recordClear(cleared.length);
-    const fx = shark
-      ? buildSharkFx(hx, hy, angle, before.reach * (pulse ? LESSON_TUNING.sharkRadius : 1), pulse, hit)
-      : buildSlashFx(hx, hy, angle, before.reach, hit, after.tier);
-    box.append(fx); transients.push({ node: fx, until: time + (hit ? .48 : .32) });
+    const reach = before.reach * (pulse ? LESSON_TUNING.sharkRadius : 1);
+    takeFx(`slash:${shark}:${pulse}:${hit}:${reach}:${after.tier}`,
+      () => shark ? buildSharkFx(hx, hy, angle, reach, pulse, hit) : buildSlashFx(hx, hy, angle, reach, hit, after.tier),
+      time + (hit ? .48 : .32), fx => {
+        fx.style.left = `${hx}px`; fx.style.top = `${hy}px`; fx.style.setProperty("--angle", `${angle}rad`);
+      });
     for (const b of cleared) {
       if (b.word) {
-        const halves = buildWordCutFx(b, hx, hy, angle, before.reach);
-        box.append(halves); transients.push({ node: halves, until: time + .5 });
+        takeFx("word-cut", () => buildWordCutFx(b, hx, hy, angle, before.reach), time + .5,
+          halves => buildWordCutFx(b, hx, hy, angle, before.reach, halves));
       }
-      const impact = el("span.dodge-slash-impact", { "aria-hidden": "true",
-        dataset: { tier: String(after.tier), shark: String(shark) },
-        style: { left: `${clamp(b.x + b.w / 2, 0, W)}px`, top: `${clamp(b.y + b.h / 2, 0, H)}px` },
-      }, [el("i.slash-impact-glint")]);
-      box.append(impact); transients.push({ node: impact, until: time + .42 });
+      takeFx(`impact:${after.tier}:${shark}`, () => el("span.dodge-slash-impact", { "aria-hidden": "true",
+        dataset: { tier: String(after.tier), shark: String(shark) } }, [el("i.slash-impact-glint")]),
+      time + .42, impact => {
+        impact.style.left = `${clamp(b.x + b.w / 2, 0, W)}px`;
+        impact.style.top = `${clamp(b.y + b.h / 2, 0, H)}px`;
+      });
     }
-    slashBtn.classList.remove("striking"); void slashBtn.offsetWidth; slashBtn.classList.add("striking");
+    const slashPress = slashBtn.querySelector(".refresh-emblem > span:first-child");
+    slashPress.getAnimations?.().forEach(animation => animation.cancel());
+    if (!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches)
+      slashPress.animate?.([{ transform: "scale(1)" }, { transform: "scale(.93)" }, { transform: "scale(1)" }], { duration: 200, easing: "ease-out" });
     SE.steamSlash(hit, after.tier);
     slashLabel();
   };
@@ -378,13 +432,20 @@ export async function runSteamDodge(cs) {
   const addBullet = (type, x, y, angle, speed, drift = 0) => {
     if (bullets.length >= 90) return;
     const word = type === "word";
-    const node = el(word ? "div.dodge-word" : `div.dodge-object.${type}`, word ? { text: pick(DODGE_WORDS) } : { "aria-hidden": "true", html: BULLET_ART[type] });
+    const label = word ? pick(DODGE_WORDS) : "";
+    const free = bulletPool.get(type);
+    let node;
+    if (free?.length) {
+      node = free.pop(); pooledBullets--;
+      if (!free.length) bulletPool.delete(type);
+    } else node = el(word ? "div.dodge-word" : `div.dodge-object.${type}`, word ? { text: label } : { "aria-hidden": "true", html: BULLET_ART[type] });
+    if (word) node.textContent = label;
     box.append(node);
-    // 実際の書体とサイズで判定する。長い言葉の見えない先端に当たらないように。
-    const w = node.offsetWidth, h = node.offsetHeight;
+    // 実際の書体とサイズを一括計測した値を判定に使う。
+    const { w, h } = bulletSizes.get(`${type}:${bulletFonts.get(type)}:${label}`);
     x -= w / 2; y -= h / 2;
-    node.style.transform = `translate(${x}px, ${y}px)`;
-    bullets.push({ node, x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, speed, drift, age: 0, w, h, word });
+    node.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    bullets.push({ node, type, x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, speed, drift, age: 0, w, h, word });
   };
   const spawn = () => {
     const side = Math.floor(rand(0, 4));
@@ -471,6 +532,7 @@ export async function runSteamDodge(cs) {
     }
     await countdown();
     if (!isCurrent()) return;
+    measureBullets();
     running = true; precisionBtn.disabled = false; refreshLabel(); slashLabel();
     publishRank();
     const auto = autoSkill();
@@ -533,22 +595,24 @@ export async function runSteamDodge(cs) {
             b.trailY = dy;
           }
           b.x += dx; b.y += dy;
-          b.node.style.transform = `translate(${b.x}px, ${b.y}px)`;
+          b.node.style.transform = `translate3d(${b.x}px, ${b.y}px, 0)`;
           if (!inv && heartTouchesBullet(b, hx, hy, hitR)) {
             hits++; inv = STEAM_TUNING.invulnerable;
             // 経過時間の加算と被弾を分け、直前に見えていた位置から同じフレームで減点する。
             rankTick = time;
             // 直前工程からの勢いも本採点の処理で見積もる。記録するのは実際に蒸らしを終えた時だけ。
             rankScore = settleGrowthPhase(state, { ...cs, growthPhases: { ...cs.growthPhases } }, "steam", { score: steamScore() });
-            publishRank();
+            publishRank(false, true);
             wordsCut = 0;
             slashFeedback.textContent = "被弾。コンボが途切れた";
             slashLabel();
             setPlayerMental(cs, cs.dragonCalm ? mental.update(time, hits) : mental.hit(time, hits)); // 龍の煙(M-S7)は蒸らし中の動揺を抑える
             reactAudience(cs, "miss");
-            heart.classList.remove("hit"); void heart.offsetWidth; heart.classList.add("hit");
+            heart.getAnimations?.().forEach(animation => animation.cancel());
+            if (!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches)
+              heart.animate?.([{ opacity: 1 }, { opacity: .1 }, { opacity: 1 }], { duration: 900, easing: "steps(6)" });
             SE.steamHit(); shake(box, 180);
-            b.node.remove(); bullets.splice(i, 1); continue;
+            recycleBullet(b.node, b.type); bullets.splice(i, 1); continue;
           }
           if (completeBulletGraze(b, hx, hy, hitR, inv > 0)) {
             grazedBullet = b;
@@ -556,7 +620,7 @@ export async function runSteamDodge(cs) {
           }
           if ((b.x + b.w < -60 && b.vx <= 0) || (b.x > W + 60 && b.vx >= 0)
             || (b.y + b.h < -60 && b.vy <= 0) || (b.y > H + 60 && b.vy >= 0)) {
-            b.node.remove(); bullets.splice(i, 1);
+            recycleBullet(b.node, b.type); bullets.splice(i, 1);
           }
         }
         const earnedGraze = !inv && grazesThisFrame > 0;
@@ -574,7 +638,10 @@ export async function runSteamDodge(cs) {
           grazeCue = { time, angle: Math.atan2(dy, dx) };
           SE.steamGraze();
         }
-        if (portrait) box.style.setProperty("--steam-left", Math.max(0, 1 - time / dur).toFixed(3));
+        if (portrait) {
+          const remaining = Math.max(0, 1 - time / dur).toFixed(3);
+          if (box.style.getPropertyValue("--steam-left") !== remaining) box.style.setProperty("--steam-left", remaining);
+        }
         clock.update(Math.max(0, Math.ceil((dur - time) * seconds / dur)));
         const level = mental.update(time, hits);
         setPlayerMental(cs, level); setData(box, "mental", level);
@@ -582,7 +649,7 @@ export async function runSteamDodge(cs) {
         if (level === "clear") clearSeconds += dt;
         world.draw(time, hx, hy, bullets, warning && time < warning.due ? warning : null, level, inv ? null : grazeCue);
         for (let i = transients.length - 1; i >= 0; i--) {
-          if (time >= transients[i].until) { transients[i].node.remove(); transients.splice(i, 1); }
+          if (time >= transients[i].until) { recycleFx(transients[i]); transients.splice(i, 1); }
         }
         if (time >= dur) { gameClock.dispose(); return resolve(); }
         raf = requestAnimationFrame(loop);
@@ -600,7 +667,8 @@ export async function runSteamDodge(cs) {
     running = false; precisionBtn.disabled = true; cancelAnimationFrame(raf); raf = 0;
     delete cs.steamLive;
     unkey(); input.abort(); resetPad(); clearBullets(); refreshLabel(); slashLabel();
-    transients.forEach(({ node }) => node.remove());
+    transients.forEach(recycleFx);
+    transients.length = 0;
     world.draw(time + 1, hx, hy);
     heart.classList.remove("shield"); box.classList.remove("warning");
     setPlayerMental(cs, "steady");

@@ -27,7 +27,7 @@ await suite('ch1-feedback', async check => {
         F.showKuji(); return JSON.parse(JSON.stringify(F.core.state));
       });
       const rows = await page.locator('.kuji-row').allTextContents();
-      for (const row of rows) { assert.match(row, /40/); assert.match(row, /ラストワン賞・シークレット/); assert(!row.includes('ナイトサイド')); }
+      for (const row of rows) { assert.match(row, /40/); assert.match(row, /ラストワン賞[\s\S]*シークレット/); assert(!row.includes('ナイトサイド')); }
       // Verify the actual deck includes exactly one S before consuming it.
       const deck = await page.evaluate(id => {
         const b = F.core.state.kuji[id]; return { size: b.order.length, s: b.order.filter(i => b.prizes[i].rank === 'S').length };
@@ -40,7 +40,7 @@ await suite('ch1-feedback', async check => {
         assert.equal(await page.evaluate(id => F.core.state.kuji[id].drawn, grade), i + 1);
         await tap(page, '[data-test="kuji-reveal"]', touch);
         await page.locator('[data-test="kuji-reveal"]').waitFor({ state: 'detached' });
-        if (i === 38) assert.match(await page.locator('.kuji-row').filter({ has: page.locator(`[data-test="kuji-${grade}"]`) }).textContent(), /次が最後の1枚/);
+        if (i === 38) assert.match(await page.locator('.kuji-row').filter({ has: page.locator(`[data-test="kuji-${grade}"]`) }).textContent(), /次が最後の1玉/);
       }
       const result = await page.evaluate(({id, initial}) => {
         const s = F.core.state, g = F.data.DB.kuji.grades[id], expected = {};
@@ -80,7 +80,7 @@ await suite('ch1-feedback', async check => {
         }, id);
         assert.deepEqual(before.saved.kuji[id].order, before.order);
         assert.deepEqual(before.saved.kuji[id].prizes, before.oldPrizes);
-        assert.match(await page.locator('.kuji-row').filter({ has: page.locator(`[data-test="kuji-${id}"]`) }).textContent(), new RegExp(`残り 1/${before.size}枚`)); // 表記は pack22（4788bd94）の「残り 1/12枚」
+        assert.match(await page.locator('.kuji-row').filter({ has: page.locator(`[data-test="kuji-${id}"]`) }).textContent(), new RegExp(`玉の残り1/${before.size}`)); // 表記は GCH22 の「玉の残り 1/12」（ガラガラの玉）
         await tap(page, `[data-test="kuji-${id}"]`, touch); await page.locator('.kuji-card.reveal').waitFor();
         await tap(page, '[data-test="kuji-reveal"]', touch);
         await page.locator('[data-test="kuji-reveal"]').waitFor({ state: 'detached' });

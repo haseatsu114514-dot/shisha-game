@@ -1,3 +1,4 @@
+import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { masteryLine } from "../core/play-mastery.js";
 import { CITY_BACKGROUNDS } from "../core/city-locations.js";
 import { state } from "../core/state.js";
@@ -23,15 +24,21 @@ export async function maybeRecruitTrpgMember(personId) {
   recruiting = true;
   let unsubscribe = () => {}, observer;
   try {
-    const [{ on }, { layers, toast }, { recruitmentStatus }, { loadTrpgClubResources }, { mountTrpgRecruitment }] = await Promise.all([
+    const [{ on }, { layers, toast, withSceneLoading }, { recruitmentStatus }, { loadTrpgClubResources }, { mountTrpgRecruitment }] = await Promise.all([
       import("../core/bus.js"), import("../core/ui.js"), import("../trpg/campaign.js"),
       import("../trpg/index.js"), import("../trpg/club-view.js"),
     ]);
     unsubscribe = on("hud", () => { if (state !== owner) cancel(); });
     observer = new MutationObserver(cancel); observer.observe(layers.screen, { childList: true });
     let resources;
-    try { resources = await loadTrpgClubResources({ signal: abort.signal }); }
-    catch { if (!abort.signal.aborted && state === owner) toast("部活の話を準備できませんでした。次に会った時に、もう一度。"); return false; }
+    try {
+      [resources] = await withSceneLoading(Promise.all([
+        loadTrpgClubResources({ signal: abort.signal }), withMinigameStyles("trpg", abort.signal),
+      ]), "場面を準備しています…", { signal: abort.signal });
+    } catch {
+      if (!abort.signal.aborted && state === owner) toast("部活の話を準備できませんでした。次に会った時に、もう一度。");
+      return false;
+    }
     if (state !== owner || abort.signal.aborted
       || !recruitmentStatus(owner, resources.catalog.participants.find(p => p.id === personId), resources.catalog, { allowUnheard: true }).ok) return false;
     if (!offered.has(owner)) offered.set(owner, new Set());
@@ -56,7 +63,7 @@ export async function openTrpgBar({ nightBusy = () => false } = {}) {
     && `${owner.chapter}:${owner.day}:${owner.slot}` === visitStamp;
   if (!knowsTrpgBar(owner) || owner.phase !== "daily") return { completed: false };
   const { save } = await import("../core/state.js");
-  const [{ el }, { layers, showScreen, enterScene, toast }, { playBgm }, { mountTrpgCampaign }, { showHud }, { on }] = await Promise.all([
+  const [{ el }, { layers, showScreen, enterScene, toast, withSceneLoading }, { playBgm }, { mountTrpgCampaign }, { showHud }, { on }] = await Promise.all([
     import("../core/util.js"), import("../core/ui.js"), import("../core/audio.js"),
     import("../trpg/campaign-view.js"), import("./hud.js"), import("../core/bus.js"),
   ]);
@@ -71,7 +78,10 @@ export async function openTrpgBar({ nightBusy = () => false } = {}) {
   window.addEventListener("pagehide", cancel, { once: true });
   try {
     showHud(false);
-    await enterScene(CITY_BACKGROUNDS.trpg);
+    await Promise.all([
+      enterScene(CITY_BACKGROUNDS.trpg),
+      withSceneLoading(withMinigameStyles("trpg", abort.signal), "場面を準備しています…", { signal: abort.signal }),
+    ]);
     if (!currentVisit() || abort.signal.aborted) return { completed: false };
     showScreen("trpg", host); playBgm("bgm_trpg"); // #788 採用曲。倍率は既定1.0（asset_sources/music/adopted-minigame-bgm-20261020.md）
     observer.observe(layers.screen, { childList: true });
@@ -140,6 +150,9 @@ export async function openTrpgBar({ nightBusy = () => false } = {}) {
     controller = mountTrpgCampaign(host, { getState: () => state, save, nightBusy, signal: abort.signal, resources: library, campaignEndings: true,
       greeted: arrivals.arrivalGreeted(venue, owner) });
     return await controller.finished;
+  } catch (error) {
+    if (abort.signal.aborted) return { completed: false };
+    throw error;
   } finally {
     observer.disconnect(); unsubscribe(); window.removeEventListener("pagehide", cancel); cancel();
     if (state === owner && host.isConnected && document.body.dataset.screen === "trpg") {

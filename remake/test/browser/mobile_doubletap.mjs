@@ -12,7 +12,7 @@ const missing = new Set();
 const server = http.createServer(async (req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
   const file = resolve(root, `.${pathname}`);
-  const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
+  const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json" };
   if (!file.startsWith(root + sep) || !types[extname(file)]) { res.writeHead(404).end(); return; }
   try {
     const body = await readFile(file);
@@ -38,7 +38,7 @@ try {
     // Never use external services or download fonts, images, audio or video.
     await context.route("**/*", route => {
       const url = new URL(route.request().url());
-      return url.origin === origin && /\.(html|js|css|json)$/.test(url.pathname) ? route.continue() : route.abort();
+      return url.origin === origin && /\.(html|m?js|css|json)$/.test(url.pathname) ? route.continue() : route.abort();
     });
     const page = await context.newPage();
     page.setDefaultTimeout(15000);
@@ -109,24 +109,11 @@ try {
       await repeat(page.locator(".vn-box"), 1); await page.waitForTimeout(100);
     }
     await page.locator(".vn-choice").waitFor({ state: "visible" });
-    await page.locator('[data-test="vn-glossary"]').click();
-    const largestGroup = await page.evaluate(() => window.__remake.DB.glossary.reduce((best, g, i, groups) => g.terms.length > groups[best].terms.length ? i : best, 0));
-    await page.locator(".gl-tab").nth(largestGroup).click();
-    const scroll = page.locator(".gl-body");
-    assert(await scroll.evaluate(el => el.scrollHeight > el.clientHeight), "real glossary overflows");
-    await recordStable("glossary scroll", async () => {
-      const b = await scroll.boundingBox(), x = b.x + b.width / 2, y = b.y + b.height * .8;
-      if (mobile) {
-        await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
-        for (let i = 1; i <= 10; i++) {
-          await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y - b.height * .6 * i / 10 }] });
-          await page.waitForTimeout(20);
-        }
-        await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-      } else { await page.mouse.move(x, y); await page.mouse.wheel(0, 400); }
-    });
-    assert(await scroll.evaluate(el => el.scrollTop > 0), "glossary scroll gesture works");
-    await page.locator("#modal .modal-actions button").click();
+    assert.equal(await page.locator('[data-test="vn-glossary"]').count(), 0);
+    await page.locator('[data-test="vn-config"]').click();
+    await page.locator("#modal.show").waitFor();
+    await page.keyboard.press("Escape");
+    await page.locator("#modal.show").waitFor({ state: "hidden" });
     await recordStable("choice double tap", () => repeat(page.locator(".vn-choice"), 2));
     assert(await page.evaluate(() => window.__remake.state.flags.doubletap_choice), "choice applied");
     for (let i = 0; i < 8 && await page.locator("#vn.active").count(); i++) {

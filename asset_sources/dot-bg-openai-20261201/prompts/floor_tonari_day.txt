@@ -1,0 +1,11 @@
+Picture 1 is the layout reference: the shop-duty view of "tonari" seen from behind the service counter, looking into the room from a slightly raised viewpoint (square picture). Picture 2 is the approved new pixel-art version of the same shop: match its pixel-art style, palette, lighting, wall color, Turkish mosaic lamps, windows, green sofas, low wooden tables, rug, wainscot and wooden floor exactly. Redraw fresh as new pixel art; do not trace.
+
+LAYOUT (square picture, five seating spots for a staff mini-game):
+- Three identical green two-seat sofa sets (sofa + small low wooden table) along the back wall, evenly spaced, their centers at 20%, 50% and 80% of the picture width, the sofa seats about 38-42% from the top.
+- Front-left: one identical green two-seat sofa with its back against the LEFT wall, facing right into the room, with its low table on its right; the table center at about 24% across, 70-74% down.
+- Front-right: the short wooden service counter with two green bar stools in front of it, the stools at about 76% across, 70-74% down.
+- The patterned rug in the middle of the floor; the bottom 15% is plain wooden floor (the game draws UI there).
+- Many mismatched Turkish mosaic glass lamps hanging from the ceiling across the top 20%; windows with a city view on the back wall between the sofas. Warm afternoon light.
+
+NEVER DRAW: hookahs or any part of them, flavor tins, tupperware, bottles or glasses on shelves, potted or hanging plants, candles, people, text, letters, logos, numbers, watermark, UI.
+STYLE: high-quality modern 16-bit-era pixel art (hard style): crisp square pixels, clean dark outlines, about 128 colors, 3-4 tone steps of shading per material, no dithering, no blur.

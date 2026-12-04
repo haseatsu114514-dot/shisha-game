@@ -1,0 +1,1200 @@
+[
+  {
+    "id": "hajime-entered-already",
+    "title": "出るとはまだ",
+    "selectedCandidate": "新O",
+    "cast": [
+      "sumi"
+    ],
+    "minChapter": 1,
+    "caption": "スミさんが大会に出ろと言う。",
+    "source": {
+      "file": "originals/hajime-entered-already.png",
+      "sha256": "65ac28a37e69cf6e920fb787bf21a99cfff6aec1f1f9a79d3a14f07c72d624aa"
+    },
+    "scene": {
+      "kind": "再現",
+      "chapter": 1,
+      "scene": "ch1_opening",
+      "file": "ch1_main.json",
+      "line": 4,
+      "revision": "c994f423a034a9ca2f3bfac2e3d4ed37410f0551",
+      "description": "本編の場面を2コマ用に再構成"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/hajime-entered-already-1.webp",
+        "width": 622,
+        "height": 415,
+        "sha256": "7ae662a87bd2329a2220afe61d0647d464aa718fa1b1330c49246a7705a214e1",
+        "layout": "617x415 (1.487) → 左右に各0.4%の紙帯",
+        "alt": "スミさんが布巾を畳みながら、はじめに「大会、出ろ」と告げる。"
+      },
+      {
+        "file": "remake/img/loading/hajime-entered-already-2.webp",
+        "width": 622,
+        "height": 415,
+        "sha256": "c41a984217ec414e17b398a714c6d1d24d5121899f59bc84c485d7c653ca4e94",
+        "layout": "615x415 (1.482) → 左右に各0.6%の紙帯",
+        "alt": "トングとボウルが並ぶ前で、はじめが「俺、まだ出るとは……」。スミさんは腕を組んで「明日から特訓だ」。"
+      }
+    ]
+  },
+  {
+    "id": "sumi-pudding-permission",
+    "title": "食べながら確認",
+    "selectedCandidate": "新M",
+    "cast": [
+      "sumi"
+    ],
+    "minChapter": 3,
+    "caption": "冷蔵庫に残ったプリンを発見。",
+    "source": {
+      "file": "originals/sumi-pudding-permission.png",
+      "sha256": "6a8ec33f5c733ca22299e4e4d4a7c6f309e0b06dfbf68566e46ed5ad6299545c"
+    },
+    "scene": {
+      "kind": "再現",
+      "chapter": 3,
+      "scene": "ch3_home_call_sumi_pudding",
+      "file": "ch3_home_calls.json",
+      "line": 784,
+      "revision": "c994f423a034a9ca2f3bfac2e3d4ed37410f0551",
+      "description": "本編の場面を2コマ用に再構成"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/sumi-pudding-permission-1.webp",
+        "width": 720,
+        "height": 480,
+        "sha256": "fc9c85ad269d49e73b769d27a890f8b3f5b3a49ce234fec8e97589299cd7d04e",
+        "layout": "修正版の原画を3:2に揃えて配信用に変換",
+        "alt": "夜の店でスミさんがプリンとスプーンを前に、スマホで「冷蔵庫のプリン、お前のか」。",
+        "revisionFile": "../revisions-4630/sumi-pudding-permission-1.png"
+      },
+      {
+        "file": "remake/img/loading/sumi-pudding-permission-2.webp",
+        "width": 720,
+        "height": 480,
+        "sha256": "d508fa308f005fdad2083aeb8e8830ff3451c33a25a152f40f539fe8160bf2a7",
+        "layout": "修正版の原画を3:2に揃えて配信用に変換",
+        "alt": "スマホから、はじめの声で「今、食べてます？」。スミさんはプリンを口に運びながら「食っていいかの確認だ」。",
+        "revisionFile": "../revisions-4630/sumi-pudding-permission-2.png"
+      }
+    ]
+  },
+  {
+    "id": "naru-onion-tears",
+    "title": "泣くのは誰",
+    "selectedCandidate": "新B",
+    "cast": [
+      "naru"
+    ],
+    "minChapter": 1,
+    "caption": "タマネギを切る、その前に。",
+    "source": {
+      "file": "originals/naru-onion-tears.png",
+      "sha256": "26b4a6788721b1ae9b22156f7fecaf0686bcbf3edda89d28ea108b8cd9d2d4a1"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/naru-onion-tears-1.webp",
+        "width": 720,
+        "height": 480,
+        "sha256": "2a996528a97a6634aaa1bbd7f76761858ba3e1db2f40415e1a9c0e466d60b331",
+        "layout": "修正版の原画を3:2に揃えて配信用に変換",
+        "alt": "なるがまな板のタマネギに手を置き「泣くかもな」と言う。",
+        "revisionFile": "../revisions-4630/naru-onion-tears.png"
+      },
+      {
+        "file": "remake/img/loading/naru-onion-tears-2.webp",
+        "width": 720,
+        "height": 480,
+        "sha256": "00a6e649bd053f51134fa4f8a91e15aeb234269ed8517965fd2ccd96fb697764",
+        "layout": "修正版の原画を3:2に揃えて配信用に変換",
+        "alt": "切り口が泣き顔に見え、なるが大量のティッシュを差し出す。「切るこっちもつらい」。",
+        "revisionFile": "../revisions-4630/naru-onion-tears.png"
+      }
+    ]
+  },
+  {
+    "id": "adam-stolen-catchphrase",
+    "title": "決め台詞の順番",
+    "selectedCandidate": "新N",
+    "cast": [
+      "adam"
+    ],
+    "minChapter": 1,
+    "caption": "アダムが得意の台詞を語り出す。",
+    "source": {
+      "file": "originals/adam-stolen-catchphrase.png",
+      "sha256": "ac032c7d26696fb23d4a7de954e2a98f0da587f373b54e8e9687d095534fdad4"
+    },
+    "scene": {
+      "kind": "再現",
+      "chapter": 1,
+      "scene": "remake_repeat_adam_2",
+      "file": "remake_ch1.json",
+      "line": 574,
+      "revision": "c994f423a034a9ca2f3bfac2e3d4ed37410f0551",
+      "description": "本編の場面を2コマ用に再構成"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/adam-stolen-catchphrase-1.webp",
+        "width": 720,
+        "height": 480,
+        "sha256": "530d73d557738ad0f31942c851f4ce6db618c43b19941c5014d92755b6c8e7fb",
+        "layout": "修正版の左右コマを切り出し、吹き出しと手元を残して左右に紙色を足し3:2に調整",
+        "alt": "アダムが指を立て「煙は二種類しかない」と言う。左のはじめが嬉しそうに聞く。",
+        "revisionFile": "../revisions-4630/adam-stolen-catchphrase.png"
+      },
+      {
+        "file": "remake/img/loading/adam-stolen-catchphrase-2.webp",
+        "width": 720,
+        "height": 480,
+        "sha256": "f2bf31ae99c7856f8c4b7a158c1d582407bc2105b29510566d9b448c60f55f0e",
+        "layout": "修正版の左右コマを切り出し、吹き出しと手元を残して左右に紙色を足し3:2に調整",
+        "alt": "はじめが「ダブルアップルと、それ以外」と先回り。アダムは指を下げ「先に言われると寂しいな」。",
+        "revisionFile": "../revisions-4630/adam-stolen-catchphrase.png"
+      }
+    ]
+  },
+  {
+    "id": "minto-signboard-recruit",
+    "title": "呼び込み専任",
+    "selectedCandidate": "新D",
+    "cast": [
+      "minto"
+    ],
+    "minChapter": 1,
+    "caption": "今日はみんとが呼び込み係。",
+    "source": {
+      "file": "originals/minto-signboard-recruit.png",
+      "sha256": "9c159022090888f866a608da7190e75a4f003da9b3b22db751a52315d45daf0b"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/minto-signboard-recruit-1.webp",
+        "width": 616,
+        "height": 411,
+        "sha256": "5fafb8d13b4039fecb69d7b5884383eda06190cf8bc55811488690b67186b4c1",
+        "layout": "614x411 (1.494) → 左右に各0.2%の紙帯",
+        "alt": "みんとが手書きの案内黒板を示して「今日は呼び込み係♡」と言う。"
+      },
+      {
+        "file": "remake/img/loading/minto-signboard-recruit-2.webp",
+        "width": 616,
+        "height": 411,
+        "sha256": "ff064b3cba7c242ecf0cb7b180b0ce1c12d6cccc83e99f7018b24f0828d03fc5",
+        "layout": "613x411 (1.491) → 左右に各0.2%の紙帯",
+        "alt": "はじめの帽子の上にチェーン付きの案内黒板が乗っている。みんとが肩に手を添え「看板はきみ♡」。"
+      }
+    ]
+  },
+  {
+    "id": "tsumugi-black-margin",
+    "title": "黒い余白",
+    "selectedCandidate": "新C",
+    "cast": [
+      "tsumugi"
+    ],
+    "minChapter": 1,
+    "caption": "つむぎが絵に合わせたい色。",
+    "source": {
+      "file": "originals/tsumugi-black-margin.png",
+      "sha256": "e6bf2cce640ca96f3e8c1213b863255d1b3c3465ac2ed6c9d95078289f4a1942"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/tsumugi-black-margin-1.webp",
+        "width": 617,
+        "height": 411,
+        "sha256": "345780a232e26f70c2d8fdcfad2a69db068bf0bb21aa19504731315c3f8ddddb",
+        "layout": "617x404 (1.527) → 上下に各0.9%の紙帯",
+        "alt": "つむぎが植物画を示し、はじめの黒パーカーを指して「黒、借りていいですか」。"
+      },
+      {
+        "file": "remake/img/loading/tsumugi-black-margin-2.webp",
+        "width": 615,
+        "height": 410,
+        "sha256": "9b882d0c0ae51b787c5322d8d452b2ea6e4fd351e783a5a18ea3f102cc923d3e",
+        "layout": "615x404 (1.522) → 上下に各0.7%の紙帯",
+        "alt": "パーカーを額に着せて「いい余白です」。白いTシャツになったはじめは腕を抱える。"
+      }
+    ]
+  },
+  {
+    "id": "rio-scent-expression",
+    "title": "表情の試香",
+    "selectedCandidate": "新A",
+    "cast": [
+      "rio"
+    ],
+    "minChapter": 1,
+    "caption": "試香紙を渡す凛想の観察。",
+    "source": {
+      "file": "originals/rio-scent-expression.png",
+      "sha256": "79fc493f45a1c3e9632c6f39bd035893330806548000e00c114ee2a73b9bd5a5"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/rio-scent-expression-1.webp",
+        "width": 614,
+        "height": 409,
+        "sha256": "1f9a5a0afb9d6167f469940597921c0b07aa7a0fb7c8b387926efb6cf828d1dd",
+        "layout": "614x405 (1.516) → 上下に各0.5%の紙帯",
+        "alt": "凛想が試香紙を差し出して「声に出さなくていいよ」。"
+      },
+      {
+        "file": "remake/img/loading/rio-scent-expression-2.webp",
+        "width": 720,
+        "height": 480,
+        "sha256": "ed68f2ac646e93b07b84122d0d38a48239a15c561932cf72c7d629c79139d6c5",
+        "layout": "修正版の原画を3:2に揃えて配信用に変換",
+        "alt": "凛想が、香りを嗅いで顔をしかめたはじめをスケッチし「酸っぱい、っと」。",
+        "revisionFile": "../revisions-4630/rio-scent-expression-2.png"
+      }
+    ]
+  },
+  {
+    "id": "hiyori-fingers-at-work",
+    "title": "全休の姿勢",
+    "selectedCandidate": "新E",
+    "cast": [
+      "hiyori"
+    ],
+    "minChapter": 1,
+    "caption": "ひよりは仕事を忘れて休みたい。",
+    "source": {
+      "file": "originals/hiyori-fingers-at-work.png",
+      "sha256": "7f977c5f933632607f30397fcc958644eea31dee042366b36332f819341eac4f"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/hiyori-fingers-at-work-1.webp",
+        "width": 613,
+        "height": 409,
+        "sha256": "b7dbdc6e00d4fe91ca9805bbc3444547211bfa63a86c8f43a257964431cf9b13",
+        "layout": "613x409 (1.499) そのまま",
+        "alt": "ひよりが腕時計を見て「たまには仕事を忘れたい」。"
+      },
+      {
+        "file": "remake/img/loading/hiyori-fingers-at-work-2.webp",
+        "width": 614,
+        "height": 409,
+        "sha256": "ffd1593d8a1d082db93746af1a8ab745df8aa1656ed5328dd1ec72c8d673f217",
+        "layout": "614x409 (1.501) そのまま",
+        "alt": "目を閉じても両手は卓の上でタイピングの動き。はじめが「指は出勤してる」と気づく。"
+      }
+    ]
+  },
+  {
+    "id": "samechan-kingdom-waterline",
+    "title": "王国の水位",
+    "selectedCandidate": "新B",
+    "cast": [
+      "samechan"
+    ],
+    "minChapter": 2,
+    "caption": "コロちゃんに海を見せたい。",
+    "source": {
+      "file": "originals/samechan-kingdom-waterline.png",
+      "sha256": "7652d557d1391cbaf7c16263f140901c426885b7377128f0b30a187e5ba0a2f9"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/samechan-kingdom-waterline-1.webp",
+        "width": 618,
+        "height": 412,
+        "sha256": "96961f089d31d1e504649d7f0d828e3cf1d7f270b907687b63cf05b8e1d509a4",
+        "layout": "618x400 (1.545) → 上下に各1.5%の紙帯",
+        "alt": "サメちゃんが王冠をつけたサメの人形を掲げ「海を見せてやろう」。"
+      },
+      {
+        "file": "remake/img/loading/samechan-kingdom-waterline-2.webp",
+        "width": 615,
+        "height": 410,
+        "sha256": "d9bf41665f7cafa9c72c57f8b330e13a8b81cbb6779198b3d70651391e64484a",
+        "layout": "615x400 (1.538) → 上下に各1.2%の紙帯",
+        "alt": "サメちゃんが水を張った青いバケツの向こうにしゃがむ。水面から背びれがのぞき、はじめが「目線が水面ですね」。"
+      }
+    ]
+  },
+  {
+    "id": "ageha-flash-overload",
+    "title": "フラッシュ待ち",
+    "selectedCandidate": "新A",
+    "cast": [
+      "ageha"
+    ],
+    "minChapter": 2,
+    "caption": "あげはが頼んだ一枚。",
+    "source": {
+      "file": "originals/ageha-flash-overload.png",
+      "sha256": "148e24f9a7e2eeeb525c88b1779ef8789a75c41cf5bb8fe8fe1bf9068c30c207"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/ageha-flash-overload-1.webp",
+        "width": 614,
+        "height": 409,
+        "sha256": "a110ee401d115cd5bc1fc0d8e563c5e4b7237b103be87632c80a08d1fab8c38f",
+        "layout": "614x406 (1.512) → 上下に各0.4%の紙帯",
+        "alt": "あげはがピースし、はじめへ「バチっと撮って！」。"
+      },
+      {
+        "file": "remake/img/loading/ageha-flash-overload-2.webp",
+        "width": 613,
+        "height": 409,
+        "sha256": "bdbb8b66d69641a2192ec40790ee9d0dc49279b9cb82b26d512effcb276ba07f",
+        "layout": "613x406 (1.510) → 上下に各0.4%の紙帯",
+        "alt": "スマホのフラッシュで衣装と髪飾りがまぶしく反射する。あげは「盛れすぎた！」。"
+      }
+    ]
+  },
+  {
+    "id": "kumicho-standing-face",
+    "title": "立て直す顔",
+    "selectedCandidate": "新C",
+    "cast": [
+      "kumicho"
+    ],
+    "minChapter": 2,
+    "caption": "神崎さんからの真顔の頼み。",
+    "source": {
+      "file": "originals/kumicho-standing-face.png",
+      "sha256": "b2dd6e4267dc594b4cc68ccf7142959fc66aaee66a1268fed28b33c446dbda76"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/kumicho-standing-face-1.webp",
+        "width": 640,
+        "height": 427,
+        "sha256": "82b5f2ef0e81cf01063a7c1c909766a113b41be95949c9bac719bb5a4438274c",
+        "layout": "616x427 (1.443) → 左右に各1.9%の紙帯",
+        "alt": "神崎がサングラスを外して「顔を立ててくれ」。はじめは身構える。"
+      },
+      {
+        "file": "remake/img/loading/kumicho-standing-face-2.webp",
+        "width": 640,
+        "height": 427,
+        "sha256": "5f1bc03c0502da39ff27fe992e5251e4583738d10bc40d0c8c1285fb1bb46823",
+        "layout": "614x427 (1.438) → 左右に各2.0%の紙帯",
+        "alt": "二人が笑顔の似顔絵看板を起こす。はじめ「こっちの顔か」。"
+      }
+    ]
+  },
+  {
+    "id": "kuraudo-shadow-rose",
+    "title": "黒が似合う",
+    "selectedCandidate": "新D",
+    "cast": [
+      "kuraudo"
+    ],
+    "minChapter": 2,
+    "caption": "黒が似合う、とクラウドが言う。",
+    "source": {
+      "file": "originals/kuraudo-shadow-rose.png",
+      "sha256": "84501adcbab1d4f688058b596b35f59c493af0d758afbe00e61e4e1a6476fa1b"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/kuraudo-shadow-rose-1.webp",
+        "width": 720,
+        "height": 480,
+        "sha256": "49bc073157d79e49e559d36c6e35bb12da4460f9d91ae69ca8b6f4274a308d8c",
+        "layout": "修正版の原画を3:2に揃えて配信用に変換",
+        "alt": "クラウドが「……黒が似合う」と言い、はじめが胸を張る。",
+        "revisionFile": "../revisions-4630/kuraudo-shadow-rose-1.png"
+      },
+      {
+        "file": "remake/img/loading/kuraudo-shadow-rose-2.webp",
+        "width": 615,
+        "height": 410,
+        "sha256": "0727428abb1119d3d6e6f76900a3705ca2c1f7778918fb7ff5691c082a6029c0",
+        "layout": "612x410 (1.493) → 左右に各0.2%の紙帯",
+        "alt": "クラウドが黒いバラをはじめの影に差し出して「……影の話」。"
+      }
+    ]
+  },
+  {
+    "id": "salaryman-extra-mint",
+    "title": "頭を冷やす日",
+    "selectedCandidate": "新O",
+    "cast": [
+      "salaryman"
+    ],
+    "minChapter": 1,
+    "caption": "いつもの注文が少し変わった夜。",
+    "source": {
+      "file": "originals/salaryman-extra-mint.png",
+      "sha256": "c8f3158c5a7c3e2a9b7269074f6e278a3b590bb4960a9c63301b6a2d296f58d7"
+    },
+    "scene": {
+      "kind": "再現",
+      "chapter": 1,
+      "scene": "ch1_salaryman_change",
+      "file": "ch1_main.json",
+      "line": 1971,
+      "revision": "c994f423a034a9ca2f3bfac2e3d4ed37410f0551",
+      "description": "本編の場面を2コマ用に再構成"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/salaryman-extra-mint-1.webp",
+        "width": 616,
+        "height": 411,
+        "sha256": "7f84cd4931d6e920e7a9c1b71f88bfd5398adeb7eb066e7816e388e8a95a8231",
+        "layout": "616x407 (1.514) → 上下に各0.5%の紙帯",
+        "alt": "はじめがいつもの客に「ミント少しですね」と聞く。"
+      },
+      {
+        "file": "remake/img/loading/salaryman-extra-mint-2.webp",
+        "width": 720,
+        "height": 480,
+        "sha256": "0ce74fb4b4b4469511e41888321cf0e79ed9ca6d0925490119d22c01541471f3",
+        "layout": "修正版の原画を3:2に揃えて配信用に変換",
+        "alt": "鉄仮面さんがミントの絵を指して「多めで」と頼み、「頭、冷やしたいんで」と続ける。はじめは驚いている。",
+        "revisionFile": "../revisions-4630/salaryman-extra-mint-2.png"
+      }
+    ]
+  },
+  {
+    "id": "pakki-droplet-finals",
+    "title": "水滴の決勝",
+    "selectedCandidate": "新J",
+    "cast": [
+      "pakki"
+    ],
+    "minChapter": 1,
+    "caption": "休憩中、グラスに水滴が二つ。",
+    "source": {
+      "file": "originals/pakki-droplet-finals.png",
+      "sha256": "80ec9a997c7418d598d9e0cd16241c80a87c11bbbdd6b08f89b2f2a34638595c"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/pakki-droplet-finals-1.webp",
+        "width": 751,
+        "height": 501,
+        "sha256": "c5c050f97427889e22de917c07696bb3e98076b8e0a01e2a07f17f51ecf139ce",
+        "layout": "751x340 (2.209) → 上下に各16.1%の紙帯",
+        "alt": "グラスを手にしたはじめが「ちょっと休憩です」。パッキーはグラスの水滴を見つめる。"
+      },
+      {
+        "file": "remake/img/loading/pakki-droplet-finals-2.webp",
+        "width": 751,
+        "height": 501,
+        "sha256": "85ea809279217282b44e156c473be0ac0423cf317151523ccd8e75e7f6a38150",
+        "layout": "751x340 (2.209) → 上下に各16.1%の紙帯",
+        "alt": "パッキーがマイク片手に、水滴の競走を「左が抜いたァッ！」と実況する。"
+      }
+    ]
+  },
+  {
+    "id": "sensu-paper-sumo",
+    "title": "会長の土俵",
+    "selectedCandidate": "新K",
+    "cast": [
+      "sensu",
+      "sumi"
+    ],
+    "minChapter": 1,
+    "caption": "箱をはさんで、真剣勝負。",
+    "source": {
+      "file": "originals/sensu-paper-sumo.png",
+      "sha256": "4978fec0f426a44cfa836e5a1e668eb88ef0ff8ed33db983c9d2fb3b0b547036"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/sensu-paper-sumo-1.webp",
+        "width": 755,
+        "height": 503,
+        "sha256": "894ea51fa75ca981e10db9a267d8f5da8aebd6e634f23340e4d81dc9335c470a",
+        "layout": "755x331 (2.281) → 上下に各17.1%の紙帯",
+        "alt": "スミさんと千須が卓の箱をはさんで「今度は勝つ」「受けて立つ」。"
+      },
+      {
+        "file": "remake/img/loading/sensu-paper-sumo-2.webp",
+        "width": 755,
+        "height": 503,
+        "sha256": "2ce16af38800dc883f72aa308a5d50db66b04c99839422d8a5605f6dd9cb97f9",
+        "layout": "755x331 (2.281) → 上下に各17.1%の紙帯",
+        "alt": "紙相撲の小さな土俵を二人で叩き、千須が「まだ土俵の中だ！」と叫ぶ。"
+      }
+    ]
+  },
+  {
+    "id": "charcoal-repeatable-stain",
+    "title": "しみの再現性",
+    "selectedCandidate": "新J",
+    "cast": [
+      "dr_charcoal"
+    ],
+    "minChapter": 5,
+    "caption": "博士の白衣にまた同じしみ。",
+    "source": {
+      "file": "originals/charcoal-repeatable-stain.png",
+      "sha256": "a4084419dcd2fe6aee213254d18c2e3e913a66428dd45b58ddc9ac9b51bf805e"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/charcoal-repeatable-stain-1.webp",
+        "width": 755,
+        "height": 503,
+        "sha256": "1064c5446df5518517cf79108aaaab110359905f32b33ab1a3be9e81726d15ab",
+        "layout": "755x330 (2.288) → 上下に各17.2%の紙帯",
+        "alt": "はじめがチャコール博士の白衣の袖を指して「また同じ所にしみが」。"
+      },
+      {
+        "file": "remake/img/loading/charcoal-repeatable-stain-2.webp",
+        "width": 755,
+        "height": 503,
+        "sha256": "242ec81a110f3ccb70b00fff5aa9db0694bc1c4323c665fb49b88b8eeac70f69",
+        "layout": "755x330 (2.288) → 上下に各17.2%の紙帯",
+        "alt": "博士は予備の白衣の同じ場所にあるしみを定規で測り「誤差、一ミリ」。"
+      }
+    ]
+  },
+  {
+    "id": "emil-one-year-part",
+    "title": "いちばんの若手",
+    "selectedCandidate": "新U",
+    "cast": [
+      "emil"
+    ],
+    "minChapter": 3,
+    "caption": "古いナルギレに新入りがいる。",
+    "source": {
+      "file": "originals/emil-one-year-part.png",
+      "sha256": "d7acdb436fa4554dbdfcfa3ca9c38945180836335af86dad910f9c1517d23d87"
+    },
+    "scene": {
+      "chapter": 3,
+      "description": "古い台にも、新しい継ぎ目を使う体験会から着想",
+      "file": "ch3_rivals.json",
+      "line": 933,
+      "revision": "c994f423a034a9ca2f3bfac2e3d4ed37410f0551",
+      "scene": "ch3_emil_workshop",
+      "kind": "番外"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/emil-one-year-part-1.webp",
+        "width": 761,
+        "height": 507,
+        "sha256": "680fc4be7889be677bedf8e0ade101c6d5e454879e06c8f664b04303d9ef351a",
+        "layout": "761x333 (2.285) → 上下に各17.2%の紙帯",
+        "alt": "はじめが卓上の古いナルギレを見て、何代目かエミルに尋ねる。"
+      },
+      {
+        "file": "remake/img/loading/emil-one-year-part-2.webp",
+        "width": 759,
+        "height": 506,
+        "sha256": "900fd30679c625f2b6b9119f3e5b08b28baaabd1591d570dbe86001d45cb11a0",
+        "layout": "既存のコマ寸法のまま吹き出しの一部を修正",
+        "alt": "エミルが新品の黒いゴムの輪を掲げ「こいつだけ一年目」。奥には使い込まれた台がある。",
+        "revisionFile": "../revisions-4630/emil-one-year-part-2-retained.png"
+      }
+    ]
+  },
+  {
+    "id": "uezono-wood-aroma",
+    "title": "香りの取材",
+    "selectedCandidate": "新B",
+    "cast": [
+      "uezono"
+    ],
+    "minChapter": 1,
+    "caption": "上園は香ばしさが気になる。",
+    "source": {
+      "file": "originals/uezono-wood-aroma.png",
+      "sha256": "af29d7aac5a3a3b93098c00e63b293802b4fe7e8dda9e9343540656fcd8e7958"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/uezono-wood-aroma-1.webp",
+        "width": 617,
+        "height": 411,
+        "sha256": "057dc35a4b3180ae5baa2c105d33c9b400ef1e3e046be1c3e930a29a0cc6e5ed",
+        "layout": "617x389 (1.586) → 上下に各2.7%の紙帯",
+        "alt": "紙をかぶせた木のトレーを前に、上園が目を閉じて「すごく香ばしい」。"
+      },
+      {
+        "file": "remake/img/loading/uezono-wood-aroma-2.webp",
+        "width": 617,
+        "height": 411,
+        "sha256": "b0ab63c563fc56f8deaa514eed089353e0d0747565fc45bc81849850ca1eaf88",
+        "layout": "617x389 (1.586) → 上下に各2.7%の紙帯",
+        "alt": "上園が紙をめくって空の木のトレーを示し「これ、焼いた木だ」。"
+      }
+    ]
+  },
+  {
+    "id": "sai-three-squares",
+    "title": "席までどうぞ",
+    "selectedCandidate": "新A",
+    "cast": [
+      "sai"
+    ],
+    "minChapter": 3,
+    "caption": "床のマスに沿って席までご案内。",
+    "source": {
+      "file": "originals/sai-three-squares.png",
+      "sha256": "f8f7ea779424d51a33a0de33dca3b5a019f254b23a5aa31c93ce8ecb488e3567"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/sai-three-squares-1.webp",
+        "width": 616,
+        "height": 411,
+        "sha256": "92d4acf333e301509659551917b4ee4ec3aacdeaab3adf08ea1d4163a1722762",
+        "layout": "616x408 (1.510) → 上下に各0.4%の紙帯",
+        "alt": "サイが「席までどうぞ」と、床に紙を並べた通路へはじめを案内する。"
+      },
+      {
+        "file": "remake/img/loading/sai-three-squares-2.webp",
+        "width": 616,
+        "height": 411,
+        "sha256": "a6d2afc6d33b1e6615e633e0d167cb50edebd945ef4dc8c58da6c49ffa1b2827",
+        "layout": "616x408 (1.510) → 上下に各0.4%の紙帯",
+        "alt": "戻る矢印のマスでサイがはじめを入口へ押し戻す。「一度、振り出しです」。"
+      }
+    ]
+  },
+  {
+    "id": "maki-bigger-name",
+    "title": "通うほど大きく",
+    "selectedCandidate": "新M",
+    "cast": [
+      "maki"
+    ],
+    "minChapter": 1,
+    "caption": "マキが常連の名前を書く黒板。",
+    "source": {
+      "file": "originals/maki-bigger-name.png",
+      "sha256": "6310eed2d478340c399113990ac3f9525f2e21d670b6eb254886311f69657ba7"
+    },
+    "scene": {
+      "kind": "再現",
+      "chapter": 1,
+      "scene": "axe_arrival_chalk",
+      "file": "venue_arrivals.json",
+      "line": 77,
+      "revision": "c994f423a034a9ca2f3bfac2e3d4ed37410f0551",
+      "description": "本編の場面を2コマ用に再構成"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/maki-bigger-name-1.webp",
+        "width": 754,
+        "height": 503,
+        "sha256": "975124f6cee6c39bf4d0dbb63bd237f8d4f96c530936a2ec3a82a555aab4951b",
+        "layout": "754x499 (1.511) → 上下に各0.4%の紙帯",
+        "alt": "はじめが成績黒板を見て「点が伸びた順ですか？」と聞く。"
+      },
+      {
+        "file": "remake/img/loading/maki-bigger-name-2.webp",
+        "width": 720,
+        "height": 480,
+        "sha256": "2a961ebb8c93bb8fee74a0e1d1db3a6bd869fb6f42aaa77a72a80b3294e689e7",
+        "layout": "修正版の原画を3:2に揃えて配信用に変換",
+        "alt": "マキが黒板に大きく「はじめ」と書いて「通うと字が大きくなる」。",
+        "revisionFile": "../revisions-4630/maki-bigger-name-2.png"
+      }
+    ]
+  },
+  {
+    "id": "ayatori-raffle-box",
+    "title": "景品はどれ",
+    "selectedCandidate": "新C",
+    "cast": [
+      "ayatori"
+    ],
+    "minChapter": 3,
+    "caption": "綾取の前でくじを引くはじめ。",
+    "source": {
+      "file": "originals/ayatori-raffle-box.png",
+      "sha256": "3bbf6a106bb68534039903959701b68954e29388d33aa99ade6e676e0a193ad4"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/ayatori-raffle-box-1.webp",
+        "width": 626,
+        "height": 417,
+        "sha256": "96fd7ef7aa5218da9e37e0d2879433be7cdede9b527b3d4d4e653218b553bfc7",
+        "layout": "614x417 (1.472) → 左右に各1.0%の紙帯",
+        "alt": "綾取が「中身、もう知ってる」と言い、はじめがくじを引く。"
+      },
+      {
+        "file": "remake/img/loading/ayatori-raffle-box-2.webp",
+        "width": 626,
+        "height": 417,
+        "sha256": "0e6943085fb83172f01bdd704816231be6d22bb87ea2691abdfb64316289bc29",
+        "layout": "614x417 (1.472) → 左右に各1.0%の紙帯",
+        "alt": "くじに「箱」と書いてあり、綾取がくじ箱そのものを差し出す。「景品、これ」。"
+      }
+    ]
+  },
+  {
+    "id": "steve-sour-meter",
+    "title": "味を確かめる係",
+    "selectedCandidate": "新I",
+    "cast": [
+      "steve"
+    ],
+    "minChapter": 3,
+    "caption": "レモンをひと口。スティーブは記録中。",
+    "source": {
+      "file": "originals/steve-sour-meter.png",
+      "sha256": "c01a72307d2d0ce24e48b1898429c3896c560e16d88b2636782fe089c07947eb"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/steve-sour-meter-1.webp",
+        "width": 614,
+        "height": 409,
+        "sha256": "3e5115e6b954df98ebb0206db8ccb1f5c2d166d570b5dab72baedd2b5451e9d1",
+        "layout": "611x409 (1.494) → 左右に各0.2%の紙帯",
+        "alt": "はじめがスプーンで味見して「けっこう酸っぱい！」。スティーブがノートに書き留める。"
+      },
+      {
+        "file": "remake/img/loading/steve-sour-meter-2.webp",
+        "width": 613,
+        "height": 409,
+        "sha256": "0465c0010f8816c65a6b992ebb468e029e037ca07b5de35d68744a152b191a1e",
+        "layout": "613x409 (1.499) そのまま",
+        "alt": "スティーブが「今ので最高値」とノートを掲げる。そこにはだんだん顔をしかめていくはじめの絵が並ぶ。"
+      }
+    ]
+  },
+  {
+    "id": "volk-smile-proof",
+    "title": "笑顔の証明",
+    "selectedCandidate": "新B",
+    "cast": [
+      "volk"
+    ],
+    "minChapter": 3,
+    "caption": "証明写真機の案内は「笑顔」。",
+    "source": {
+      "file": "originals/volk-smile-proof.png",
+      "sha256": "04db03bd95a716dcb19a67aee91a618379f819efaad8890028f132bef3bf54ca"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/volk-smile-proof-1.webp",
+        "width": 617,
+        "height": 411,
+        "sha256": "cd802712e57cc3eb8a50c7003b7417d6337bf12bc3222068124fbbaf2d389d73",
+        "layout": "617x396 (1.558) → 上下に各1.8%の紙帯",
+        "alt": "「笑顔」と案内のある写真機で、ヴォルクが両手の人差し指を口角に当てる。"
+      },
+      {
+        "file": "remake/img/loading/volk-smile-proof-2.webp",
+        "width": 618,
+        "height": 412,
+        "sha256": "b977eb1a6e631a589dd1cbbf39b72db09b8256e1a97c0f0a31cc864a74ddb328",
+        "layout": "618x396 (1.561) → 上下に各1.9%の紙帯",
+        "alt": "無表情の写真が四枚並ぶ。ヴォルクが頬を指し「いまのが笑顔だ」。"
+      }
+    ]
+  },
+  {
+    "id": "mashiro-sleeping-shift",
+    "title": "寝ながら上番",
+    "selectedCandidate": "新A",
+    "cast": [
+      "mashiro"
+    ],
+    "minChapter": 3,
+    "caption": "前掛けを結び、ましろが一言。",
+    "source": {
+      "file": "originals/mashiro-sleeping-shift.png",
+      "sha256": "3ac2833d83973cbc1a2a5e2a6ee40921e25ba49e15fb55b1967eb7cbbdee0779"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/mashiro-sleeping-shift-1.webp",
+        "width": 613,
+        "height": 409,
+        "sha256": "0070bf69ff79bb2b4db3a03a7f3be49b0f2ff743c425ee8bdc5635f98b9a5fac",
+        "layout": "613x406 (1.510) → 上下に各0.4%の紙帯",
+        "alt": "ましろが前掛けを結び「今日は起きてるよ」とはじめに告げる。"
+      },
+      {
+        "file": "remake/img/loading/mashiro-sleeping-shift-2.webp",
+        "width": 613,
+        "height": 409,
+        "sha256": "bd8e983f802627d91c2d301acd824b518f77ccb20aabb61296d5107977a8a4c4",
+        "layout": "613x406 (1.510) → 上下に各0.4%の紙帯",
+        "alt": "閉じたまぶたに開いた目を描いて眠っている。はじめ「寝る準備では？」。"
+      }
+    ]
+  },
+  {
+    "id": "mukai-dancing-floor",
+    "title": "床まで優雅",
+    "selectedCandidate": "新B",
+    "cast": [
+      "mukai_master"
+    ],
+    "minChapter": 3,
+    "caption": "濡れた床にお気をつけて。",
+    "source": {
+      "file": "originals/mukai-dancing-floor.png",
+      "sha256": "a421055aec93898e64b10b30b75b6893bf84908018eff7bbbd77b2e229f7ee76"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/mukai-dancing-floor-1.webp",
+        "width": 614,
+        "height": 409,
+        "sha256": "b749bc93beb31f1272f5b1518a01bef37b6fc22c51c75ab8757eac94abad9488",
+        "layout": "614x408 (1.505) → 上下に各0.1%の紙帯",
+        "alt": "ムカイさんが帽子を直して「床は滑るぞ」。"
+      },
+      {
+        "file": "remake/img/loading/mukai-dancing-floor-2.webp",
+        "width": 614,
+        "height": 409,
+        "sha256": "666b4b30a4f2afe3fe62cc50fe51c3f9de0b1ef277f03ef91f45746a96f5067f",
+        "layout": "614x408 (1.505) → 上下に各0.1%の紙帯",
+        "alt": "両足が滑って大きく開くが、ムカイさんの手のカップは水平のまま。「床が踊った」。"
+      }
+    ]
+  },
+  {
+    "id": "yoru-stylus-break",
+    "title": "休むのは針",
+    "selectedCandidate": "新D",
+    "cast": [
+      "yoru"
+    ],
+    "minChapter": 3,
+    "caption": "レコードを一回、休憩。",
+    "source": {
+      "file": "originals/yoru-stylus-break.png",
+      "sha256": "4cfe11c7110aa6ed3d4204d29b1533d83b66585c747dadf6d23aaa4fb439b117"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/yoru-stylus-break-1.webp",
+        "width": 612,
+        "height": 408,
+        "sha256": "e95c067a471fa14f86c4cbaadfbabfc9e727cade2f5db850f2232917c47368d1",
+        "layout": "612x405 (1.511) → 上下に各0.4%の紙帯",
+        "alt": "ヨルがレコードの針を上げ「一回、休憩しよ」。"
+      },
+      {
+        "file": "remake/img/loading/yoru-stylus-break-2.webp",
+        "width": 612,
+        "height": 408,
+        "sha256": "29031c7d240148770286c35086d81e67c168f338ceae7b3355d529c9841938f8",
+        "layout": "612x405 (1.511) → 上下に各0.4%の紙帯",
+        "alt": "針先には小さな綿が置かれている。ヨルは立ったまま、はじめが「先に休むのは針？」。"
+      }
+    ]
+  },
+  {
+    "id": "tetsuko-flattened-box",
+    "title": "箱の胴回り",
+    "selectedCandidate": "新B",
+    "cast": [
+      "tetsuko"
+    ],
+    "minChapter": 3,
+    "caption": "てつこと小さな空き箱。",
+    "source": {
+      "file": "originals/tetsuko-flattened-box.png",
+      "sha256": "41f7e34be60629b1abddae8a77420ad2cc94d035cd72c1a105a1bce769d65b98"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/tetsuko-flattened-box-1.webp",
+        "width": 613,
+        "height": 409,
+        "sha256": "735a26eef51805dd79065b6147dadd61648ccf300da4297a507706ba97f56da2",
+        "layout": "613x389 (1.576) → 上下に各2.4%の紙帯",
+        "alt": "はじめが空き箱に手を添え「さすがに小さいね」。てつこは箱のそばに座っている。"
+      },
+      {
+        "file": "remake/img/loading/tetsuko-flattened-box-2.webp",
+        "width": 613,
+        "height": 409,
+        "sha256": "ac68eb07f3c6c8645dd86d29913b3beb20cdbd05c1c4b93474aa49b530294828",
+        "layout": "613x389 (1.576) → 上下に各2.4%の紙帯",
+        "alt": "てつこが座ると箱の四隅がほどけ、平らな敷物になる。はじめ「箱が諦めた」。"
+      }
+    ]
+  },
+  {
+    "id": "uranaishi-payment-first",
+    "title": "代金は先に",
+    "selectedCandidate": "新A",
+    "cast": [
+      "uranaishi"
+    ],
+    "minChapter": 1,
+    "caption": "お金が消えるという占い。",
+    "source": {
+      "file": "originals/uranaishi-payment-first.png",
+      "sha256": "eaf85a07ccdef5b0eff6c24efcf3f60acab50ffe6348a2dca0062687ce5aa012"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/uranaishi-payment-first-1.webp",
+        "width": 612,
+        "height": 408,
+        "sha256": "11fcc9518d7d8fb4afa439724f518933642e6c5596a5a97f8242c9fac8a8d027",
+        "layout": "612x405 (1.511) → 上下に各0.4%の紙帯",
+        "alt": "辻占のオババがカードをめくり「お金が消えるねぇ」。はじめの硬貨が机に載る。"
+      },
+      {
+        "file": "remake/img/loading/uranaishi-payment-first-2.webp",
+        "width": 611,
+        "height": 407,
+        "sha256": "aae85abe40e66d7618d6c65f784788a39aa766124451de1e32f28d0fced1b976",
+        "layout": "611x405 (1.509) → 上下に各0.2%の紙帯",
+        "alt": "オババが占い代の硬貨を布の下へさらって「ほら当たった」。"
+      }
+    ]
+  },
+  {
+    "id": "wang-dragon-hide-and-seek",
+    "title": "龍のかくれんぼ",
+    "selectedCandidate": "新A",
+    "cast": [
+      "master_hookah"
+    ],
+    "minChapter": 4,
+    "caption": "王煙楼に言われて龍を探す。",
+    "source": {
+      "file": "originals/wang-dragon-hide-and-seek.png",
+      "sha256": "2af88e39e919162f89ff076dfc5485834d91cad5d59b9622d55bfbc71d1ddb77"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/wang-dragon-hide-and-seek-1.webp",
+        "width": 617,
+        "height": 411,
+        "sha256": "cc3c3ac5f632066cb70dbbfb3c19863b34de7f4d84a7f76cb888471d8cbb8fe1",
+        "layout": "617x411 (1.501) そのまま",
+        "alt": "王煙楼が「龍を探してみろ」と言い、はじめが赤い布を持って見回す。"
+      },
+      {
+        "file": "remake/img/loading/wang-dragon-hide-and-seek-2.webp",
+        "width": 616,
+        "height": 411,
+        "sha256": "68d9040091261a649654b9b8decbf01e8953cf1149b00fcc7c2fa9b2d4c6066b",
+        "layout": "616x411 (1.499) そのまま",
+        "alt": "巨大な龍の飾りの口からはじめの足だけが出ている。王煙楼がお茶を飲んで「見つかったな」。"
+      }
+    ]
+  },
+  {
+    "id": "sheikh-fourth-cup",
+    "title": "四杯目の合図",
+    "selectedCandidate": "新T",
+    "cast": [
+      "sheikh"
+    ],
+    "minChapter": 5,
+    "caption": "客間で出された四杯目。",
+    "source": {
+      "file": "originals/sheikh-fourth-cup.png",
+      "sha256": "5dab689011cc63346bc06516f97df1f43448a7d6721cd1f3a5bdb19347afaef7"
+    },
+    "scene": {
+      "chapter": 5,
+      "description": "本編の場面を2コマ用に再構成",
+      "file": "sheikh_bond.json",
+      "line": 136,
+      "revision": "c994f423a034a9ca2f3bfac2e3d4ed37410f0551",
+      "scene": "ch5_sheikh_bond_2",
+      "kind": "再現"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/sheikh-fourth-cup-1.webp",
+        "width": 720,
+        "height": 480,
+        "sha256": "4bf2a9d95ad8e302cd926c177a1bea4df9a74e6e5b5d9ffb58c9f830427d61c3",
+        "layout": "修正版の原画を3:2に揃えて配信用に変換",
+        "alt": "シェイクが小さく杯を振って「杯を振ると終わりだ」と教える。はじめも杯を手に「もう四杯目です」。",
+        "revisionFile": "../revisions-4630/sheikh-fourth-cup-1.png"
+      },
+      {
+        "file": "remake/img/loading/sheikh-fourth-cup-2.webp",
+        "width": 720,
+        "height": 480,
+        "sha256": "1b600633b60a5c9248b17eb7d6e6ec8b6677cc9e46e178443a7a7037007963e2",
+        "layout": "修正版の原画を3:2に揃えて配信用に変換",
+        "alt": "はじめが杯を急いで横に振り「先に教えてください！」。シェイクが楽しそうに笑う。",
+        "revisionFile": "../revisions-4630/sheikh-fourth-cup-2.png"
+      }
+    ]
+  },
+  {
+    "id": "taiyo-dancing-directions",
+    "title": "踊る道案内",
+    "selectedCandidate": "新D",
+    "cast": [
+      "da_silva"
+    ],
+    "minChapter": 4,
+    "caption": "太陽に会場の出口を聞いたら。",
+    "source": {
+      "file": "originals/taiyo-dancing-directions.png",
+      "sha256": "14af965b127a868ac1541302b0c91803d1a2c2a835c7cd5fba21df54eab1d9cc"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/taiyo-dancing-directions-1.webp",
+        "width": 613,
+        "height": 409,
+        "sha256": "4ac1eacd27f2afe8c936b4169bbe2f2b1742464c862fdc4e3dac1283d6967afe",
+        "layout": "613x405 (1.514) → 上下に各0.5%の紙帯",
+        "alt": "フェスタ会場で太陽が両腕を広げ「出口はあっちだ！」。"
+      },
+      {
+        "file": "remake/img/loading/taiyo-dancing-directions-2.webp",
+        "width": 613,
+        "height": 409,
+        "sha256": "2f6517424cab07997ee8ec37ec780bd0d46641a844c8ad2076be632818c75ffc",
+        "layout": "613x405 (1.514) → 上下に各0.5%の紙帯",
+        "alt": "太陽が大きく斜めに腕を伸ばして踊る。はじめは「右と左どっち？」と迷う。"
+      }
+    ]
+  },
+  {
+    "id": "faris-shadow-finish",
+    "title": "勝敗は影だけ",
+    "selectedCandidate": "新E",
+    "cast": [
+      "faris"
+    ],
+    "minChapter": 4,
+    "caption": "レース場で先に線を越える勝負。",
+    "source": {
+      "file": "originals/faris-shadow-finish.png",
+      "sha256": "1b933ec465269b7216870529986189d05c984ad9e76ceb5e60d3c353c44b18e2"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/faris-shadow-finish-1.webp",
+        "width": 720,
+        "height": 480,
+        "sha256": "0f62e1e5ff726ac993e330b0f0508184dcd9cebfd2de841a322c60fce305f869",
+        "layout": "修正版の原画を3:2に揃えて配信用に変換",
+        "alt": "ファーリスが「先に線を越えた方が勝ち！」と声をかける。",
+        "revisionFile": "../revisions-4630/faris-shadow-finish-1.png"
+      },
+      {
+        "file": "remake/img/loading/faris-shadow-finish-2.webp",
+        "width": 614,
+        "height": 409,
+        "sha256": "4e33f59b11c4bb22f28f39a56b5fced681c614ddff5b454ede60584f44cab26f",
+        "layout": "614x404 (1.520) → 上下に各0.6%の紙帯",
+        "alt": "ファーリスが体を傾け、足は手前のまま影だけが線を越える。「影が勝ったぞ！」。"
+      }
+    ]
+  },
+  {
+    "id": "khalil-back-seat-coach",
+    "title": "監督は後席",
+    "selectedCandidate": "新A",
+    "cast": [
+      "khalil"
+    ],
+    "minChapter": 4,
+    "caption": "後ろの席が空いている？",
+    "source": {
+      "file": "originals/khalil-back-seat-coach.png",
+      "sha256": "9f5d687c2c8c39dd781f794f08a1e43a3c996d7c8ab90f8f7ebf84ab57640ef7"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/khalil-back-seat-coach-1.webp",
+        "width": 619,
+        "height": 413,
+        "sha256": "d732244505dd3b877c9e0e14760b9e082e6eae837a9754c2c2a232d7d244f60a",
+        "layout": "619x410 (1.510) → 上下に各0.4%の紙帯",
+        "alt": "助手席でベルトを締めたはじめが、ハリールに「後ろ、空いてます」と言う。"
+      },
+      {
+        "file": "remake/img/loading/khalil-back-seat-coach-2.webp",
+        "width": 615,
+        "height": 410,
+        "sha256": "a2064aef694be1fa60187af93e0accca4eb7daad8bab9675403ea2fba7be811c",
+        "layout": "613x410 (1.495) → 左右に各0.2%の紙帯",
+        "alt": "ラクダのハビーバが後ろから顔を突っ込む。ハリールがミラー越しに「監督席だ」。"
+      }
+    ]
+  },
+  {
+    "id": "noor-shoe-downhill",
+    "title": "降りるのは靴",
+    "selectedCandidate": "新H",
+    "cast": [
+      "noor"
+    ],
+    "minChapter": 4,
+    "caption": "ヌールと砂丘で滑る練習。",
+    "source": {
+      "file": "originals/noor-shoe-downhill.png",
+      "sha256": "be528eae8226f85109714e50324a81921217c8d5485e2368bc5195c6ca33a4b5"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/noor-shoe-downhill-1.webp",
+        "width": 614,
+        "height": 409,
+        "sha256": "e0b5be8d0c42443e8d5ee9152698014551475a8c390855fc7e041bb19a73eadb",
+        "layout": "614x404 (1.520) → 上下に各0.6%の紙帯",
+        "alt": "斜面でヌールが、はじめに「自分のペースで滑って」と呼びかける。"
+      },
+      {
+        "file": "remake/img/loading/noor-shoe-downhill-2.webp",
+        "width": 614,
+        "height": 409,
+        "sha256": "b3476de33f5039f8c34f2d880acda200e2eaac9cf844eebc6ea25e228d3cc549",
+        "layout": "614x404 (1.520) → 上下に各0.6%の紙帯",
+        "alt": "靴が一足だけ、はじめを追い越して砂の上を滑る。ヌール「靴がいいペース！」。"
+      }
+    ]
+  },
+  {
+    "id": "shisha-9000-place-a-pause",
+    "title": "間を置く",
+    "selectedCandidate": "新C",
+    "cast": [
+      "shisha_9000"
+    ],
+    "minChapter": 5,
+    "caption": "博士の研究所で会話にひと息。",
+    "source": {
+      "file": "originals/shisha-9000-place-a-pause.png",
+      "sha256": "c3b786786a16f9f445380bf73db8ae87776ed8728f60d9ae99fb9b4b3ee8b082"
+    },
+    "panels": [
+      {
+        "file": "remake/img/loading/shisha-9000-place-a-pause-1.webp",
+        "width": 624,
+        "height": 416,
+        "sha256": "72e7e4f149ac15414f497001a0609f37d5d5438c629ece2a958c003e872a9427",
+        "layout": "614x416 (1.476) → 左右に各0.8%の紙帯",
+        "alt": "はじめがSHISHA-9000へ「ちょっと間を置いて」と片手を上げる。"
+      },
+      {
+        "file": "remake/img/loading/shisha-9000-place-a-pause-2.webp",
+        "width": 624,
+        "height": 416,
+        "sha256": "f90a9ead8b8e5cf5c44ba4bd147416615ec7dee68c031706f5e93115c490d860",
+        "layout": "611x416 (1.469) → 左右に各1.0%の紙帯",
+        "alt": "SHISHA-9000が卓に大きな立体の「マ」を据えて「間を設置しました」。"
+      }
+    ]
+  }
+]

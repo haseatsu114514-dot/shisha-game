@@ -37,7 +37,7 @@ const ports = {
   staffFlavors: () => [], staffStock: () => 0,
 };
 const ctx = vm.createContext({ console, queueMicrotask, AbortController });
-const actual = new Set(['core/shift-pay.js', 'core/chapter-features.js', 'core/stat-step-tables.js', 'daily/home-rig.js', 'daily/tonari.js', 'daily/tsumugi-schedule.js', 'core/bond-after.js', 'core/chapter-data.js']);
+const actual = new Set(['core/shift-pay.js', 'core/chapter-features.js', 'core/stat-step-tables.js', 'daily/home-rig.js', 'core/home-rig-pick.js', 'daily/tonari.js', 'daily/tsumugi-schedule.js', 'core/bond-after.js', 'core/chapter-data.js']);
 const modules = new Map();
 function get(id) {
   if (!modules.has(id)) modules.set(id, new vm.SourceTextModule(fs.readFileSync(new URL(id, root), 'utf8'), { context: ctx, identifier: id }));
@@ -72,8 +72,6 @@ const chapters = [1, 2, 3, 4, 5, '1', undefined];
 let cases = 0;
 for (const chapter of chapters) {
   for (const feature of ['earlyHomeRig', 'baitoCameos']) assert.equal(features.chapterFeatureEnabled(chapter, feature), chapter === 1);
-  // 占い師は第1〜5章（2026-11-02 台帳 URA・VOL15。現れる時間帯は daily/fortune-schedule.js）
-  assert.equal(features.chapterFeatureEnabled(chapter, 'fortune'), [1, 2, 3, 4, 5].includes(chapter));
 }
 assert.equal(features.chapterFeatureEnabled(1, 'unknown'), false);
 // DAY1/2/13/14, partial/full rest, old ownership including pro-only: exact old gift window.
@@ -102,7 +100,7 @@ assert.deepEqual(plays(), []); assert(state.owned.includes(rig.SUMI_RIG)); asser
 // Dynamic import is unavailable in this VM, so the shift ends without commission. The old customer events are gone (TFL63).
 const cameoFlags = ['_ev_kuraudo_cameo', '_ev_reviewer_cameo', '_ev_uezono_cameo'];
 const cameoScenes = ['ch1_kuraudo_cameo', 'ch1_reviewer_cameo', 'ch1_uezono_cameo'];
-const baseByChapter = { 1: 8000, 2: 10000, 3: 12000, 4: 14000, 5: 16000 };
+const baseByChapter = { 1: 8000, 2: 10000, 3: 18000, 4: 21000, 5: 24000 };
 for (const chapter of chapters) for (const day of [1, 2, 3, 4, 5, 6, 13, 14])
   for (const count of [1, 2, 3, 4, 5]) for (const mask of [0, 1, 3, 7]) for (const agehaScript of [false, true]) {
     const flags = Object.fromEntries(cameoFlags.filter((_, i) => mask & (1 << i)).map(k => [k, true]));
@@ -152,6 +150,6 @@ for (const [ch, base] of Object.entries(baseByChapter)) for (const flags of [{},
 reset({ chapter: 5, flags: { _ch4_cleared: true } });
 const parallel = await Promise.all([tonari.doBaito(), tonari.doBaito()]);
 assert.equal(parallel.filter(Boolean).length, 1);
-assert.equal(state.money, 36000, 'simultaneous duplicate does not double pay the shift');
+assert.equal(state.money, 20000 + baseByChapter[5], 'simultaneous duplicate does not double pay the shift');
 console.log(`PASS ch1 daily features: ${cases} boundary cases and chapter payment/receipt/duplicate cases; actual registry/home-rig/tonari, controlled ports`);
 

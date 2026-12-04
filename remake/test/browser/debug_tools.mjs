@@ -13,11 +13,13 @@ await suite("debug-tools", async check => {
   await check("minigames-start-directly-without-writing-normal-save", async page => {
     const games = [
       ["axe", "axe-game"], ["camel", "camel-game"], ["desert", "desert-ride"], ["desert-naru", "desert-ride"],
-      ["dj-1", "dj-frame"], ["dj-2", "dj-frame"], ["dj-3", "dj-frame"],
+      ["dj-1", "dj-frame"], ["dj-2", "dj-frame"], ["dj-3", "dj-frame"], ["rokuro", "rokuro-frame"],
       ["tetsuko", "tetsuko-cat"], ["trpg", "trpg-book-spread"], ["ichidai", "ichi-game"], ["floor", "tonari-floor-intro"],
     ];
     await page.evaluate(() => localStorage.setItem("suien_remake_save", '{"debugSentinel":true}'));
     for (const [id, screen] of games) {
+      // 鉄子の終了時はタイトルを開き直す。登場演出がEnterを受ける間は、次のゲームを開かない。
+      await page.locator("#screen > .title.enter:not(.is-ready)").waitFor({ state: "hidden" });
       await openPanel(page);
       await page.locator(t(`debug-minigame-${id}`)).click();
       await page.locator(t(screen)).waitFor({ timeout: 30000 });
@@ -184,23 +186,25 @@ await suite("debug-tools", async check => {
       const before = await snapshot();
       await openPanel(page);
       const select = page.locator(t("debug-portrait-style"));
-      assert.deepEqual(await select.locator("option").evaluateAll(options => options.map(option => option.value)), ["new", "classic"]);
-      for (const style of ["classic", "new", "classic", "new"]) {
+      assert.deepEqual(await select.locator("option").evaluateAll(options => options.map(option => option.value)), ["new", "previous", "classic"]);
+      for (const style of ["classic", "new", "previous", "classic", "new"]) {
         await select.selectOption(style);
         await page.waitForFunction(() => [...document.querySelectorAll(".vn-portraits img")].every(i => i.complete && i.naturalWidth > 0));
         const actual = await page.locator('.vn-portraits img[data-speaker="minto"]').getAttribute("src");
         if (style === "classic") assert.match(actual, /sprites\/characters\/minto\//);
-        else assert.match(actual, new RegExp(`character_variants/${style}/minto/`));
+        else if (style === "previous") assert.match(actual, /character_variants\/new\/minto\//);
+        else assert.match(actual, /character_variants\/new\/handdrawn\/minto\//);
         assert.deepEqual(await snapshot(), before, "DBG changes only the shared device setting");
         assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_config")).portraitStyle), style);
       }
       await page.locator(t("debug-toggle")).click();
+      // #4696: 通常の設定画面からは外した。端末の設定がほかの所（会話プレビューなど）で変わっても、開き直した DBG は追随する
       await page.locator(t("vn-config")).click();
-      assert.equal(await page.locator(`${t("cfg-portrait-style")} [aria-checked="true"]`).getAttribute("value"), "new");
-      await page.locator(`${t("cfg-portrait-style")} button[value="classic"]`).click();
+      assert.equal(await page.locator(t("cfg-portrait-style")).count(), 0, "normal CONFIG no longer shows the portrait style");
       await page.locator(t("cfg-close")).click();
+      await page.evaluate(async () => { (await import("./js/core/state.js")).config.portraitStyle = "classic"; });
       await openPanel(page);
-      assert.equal(await select.inputValue(), "classic", "DBG syncs changes from normal CONFIG");
+      assert.equal(await select.inputValue(), "classic", "DBG syncs the shared device setting when reopened");
       await select.selectOption("classic");
       await page.locator(t("debug-toggle")).click();
       await page.waitForTimeout(350);
@@ -246,12 +250,14 @@ await suite("debug-tools", async check => {
 
   // ホーム画面に追加したiPhoneなど URL を変えられない時（DBG01）: タイトルの版の表示を5回続けて押すと出し入れできる
   await check("version-label-five-taps-toggle-debug-without-url", async page => {
-    await page.goto(`${baseURL}?debug=0`, { waitUntil: "load" });
+    await page.goto(`${baseURL}?look=vertical&debug=0`, { waitUntil: "load" });
     await page.locator(t("title-new")).waitFor({ timeout: 30000 });
-    await page.goto(baseURL, { waitUntil: "load" });
+    await page.goto(`${baseURL}?look=vertical`, { waitUntil: "load" });
     await page.locator(t("title-new")).waitFor({ timeout: 30000 });
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.look), "vertical");
+    await page.locator(".vt-tt-ready").waitFor();
     assert.equal(await page.locator(t("debug-toggle")).count(), 0);
-    const ver = page.locator(".title .title-ver");
+    const ver = page.locator(".vt-tt-ver");
     // 4回では出ない・間が空くと数え直す
     for (let i = 0; i < 4; i++) await ver.click();
     await page.waitForTimeout(1700);
@@ -262,16 +268,17 @@ await suite("debug-tools", async check => {
     await page.locator(t("debug-toggle")).waitFor();
     assert.equal(await page.evaluate(() => localStorage.getItem("suien_debug")), "1");
     // 開き直しても出る（端末に覚える）
-    await page.goto(baseURL, { waitUntil: "load" });
+    await page.goto(`${baseURL}?look=vertical`, { waitUntil: "load" });
     await page.locator(t("title-new")).waitFor({ timeout: 30000 });
+    await page.locator(".vt-tt-ready").waitFor();
     await page.locator(t("debug-toggle")).waitFor();
     // もう一度5回で消える（読み直す）
-    await Promise.all([page.waitForNavigation(), (async () => { for (let i = 0; i < 5; i++) await page.locator(".title .title-ver").click(); })()]);
+    await Promise.all([page.waitForNavigation(), (async () => { for (let i = 0; i < 5; i++) await page.locator(".vt-tt-ver").click(); })()]);
     await page.locator(t("title-new")).waitFor({ timeout: 30000 });
     await page.waitForTimeout(800);
     assert.equal(await page.locator(t("debug-toggle")).count(), 0);
     assert.equal(await page.evaluate(() => localStorage.getItem("suien_debug")), "0");
-  });
+  }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
   await check("speed-runs-timers-and-animations-faster-and-is-remembered", async page => {
     await openPanel(page);

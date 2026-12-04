@@ -3,7 +3,7 @@
 // ここでは、ぼかしの上・ステージの外に層を2枚（左・右）足すだけで、ステージの中の配置は動かさない。
 //   A 煙と縁    … 余白が少しでもあれば出す。
 //   B 縦書きの帯 … 章・街・日付と時間帯を、ステージの端に沿った1列で。余白がステージ上 60px 以上。
-//   C 親指ボタン … 会話の AUTO／SKIP／LOG／用語／設定／「次へ」、地図の LIME／MENU。余白 118px 以上のタッチ端末だけ。
+//   C 親指ボタン … 会話の AUTO／SKIP／LOG／設定／「次へ」、地図の LIME／MENU。余白 118px 以上のタッチ端末だけ。
 //                 ミニゲームが自分のボタンを右の親指の位置へ置く場所（sideSlot。フロア営業のシャッフル・フィーバー・TFL54）も、同じ条件で出す。
 // 寸法は主流のスマホ（19:9〜20:9。余白はステージ上で片側 120〜160px）に合わせてある。余白が足りない端末・PC・
 // 16:9 の画面では C を出さず、ステージの中のボタンを今までどおり使う。
@@ -137,7 +137,6 @@ function build(viewport) {
   ]));
   r.inner.append(
     el("div.side-pad.top", [
-      button("glossary", "用語", [el("span", { text: "用語" })]),
       button("config", "設定", [el("span", { text: "設定" })]),
       button("lime", "LIME", [el("span.side-lime", { text: "LIME" }), el("em.side-badge", { hidden: true })]),
       button("menu", "MENU", [el("i.side-bars"), el("span", { text: "MENU" }), el("em.side-badge.fire", { hidden: true }), el("i.side-dot", { hidden: true })]),
@@ -235,7 +234,7 @@ function updateStrip() {
 /** 作業台のランクを右の余白の下へ大きく写す（PHN19）。親指ボタンを出している時だけ（<html data-side-rank="on"> の間、作業台の元のランクは css/side-area.css で見えなくする）。 */
 function syncRank() {
   const node = dom.rank;
-  const source = html().dataset.sidePad === "on" ? document.querySelector("#screen .bench:not(.done) .bench-top > .craft-rank") : null;
+  const source = html().dataset.sidePad === "on" ? document.querySelector("#screen .bench:not(.done) .bench-top > .craft-rank:not([hidden])") : null;
   if (node.hidden !== !source) node.hidden = !source;
   setAttr(html(), "data-side-rank", source ? "on" : "off");
   const [, picture, mark, meter] = node.children;
@@ -250,8 +249,9 @@ function syncRank() {
   picture.hidden = !art;
   if (art) picture.setAttribute("src", art);
   mark.textContent = grade === "unavailable" ? "—" : grade;
-  // 上がった・下がった時は小さく弾ませる（作業台の大きな演出 craft-rank-burst はここへ収まる）
-  if (before && art && source.dataset.change) { node.classList.remove("pop"); void node.offsetWidth; node.classList.add("pop"); }
+  // 上がった時は弾ませ、下がった時は赤く崩れかけさせる（作業台の大きな演出 craft-rank-burst はここへ収まる・CRN22）
+  const change = source.dataset.change;
+  if (before && art && change) { node.classList.remove("pop"); void node.offsetWidth; node.dataset.change = change; node.classList.add("pop"); }
 }
 
 // ---------------------------------------------------------------- 親指ボタン
@@ -295,10 +295,10 @@ function setBadge(node, text) {
 function syncPads() {
   const { pads } = dom;
   const active = html().dataset.sidePad === "on";
-  const live = { lime: false, menu: false, auto: false, skip: false, log: false, glossary: false, config: false, next: false, help: false, look: false, reception: false };
+  const live = { lime: false, menu: false, auto: false, skip: false, log: false, config: false, next: false, help: false, look: false, reception: false };
   if (active) {
     if (vnLive()) {
-      live.auto = live.skip = live.log = live.glossary = live.config = true;
+      live.auto = live.skip = live.log = live.config = true;
       live.next = !document.querySelector("#vn .vn-choices")?.childElementCount;
       for (const id of ["auto", "skip"]) setAttr(pads[id], "aria-pressed", vnButton(id)?.getAttribute("aria-pressed") === "true" ? "true" : "false");
     }
@@ -318,7 +318,7 @@ function syncPads() {
     }
     // シーシャ作り: 作業台のボタンが今押せる時だけ出す（説明を開いている間の「?」は、閉じるために出したまま）。
     // 会話・地図の操作と同じ席を使うので、そちらが出ている間は出さない。
-    const targets = live.glossary || live.lime || live.menu ? {} : craftTargets();
+    const targets = live.config || live.lime || live.menu ? {} : craftTargets();
     if (targets.help || targets.look || targets.reception) {
       const order = ["help", "look", "reception"].filter((id) => targets[id]);
       const hit = hitsHidden(order.map((id) => targets[id]));

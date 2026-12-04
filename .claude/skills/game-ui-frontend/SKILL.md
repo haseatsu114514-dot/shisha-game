@@ -89,7 +89,7 @@ Use [frontend prompts](references/frontend-prompts.md) when preparing a screen b
 
 Use the existing preview or reproducible game state and the [game-playtest workflow](../game-playtest/SKILL.md).
 Capture and inspect the actual rendered image, not only DOM assertions. Compare the approved reference, before, and after at the same state and viewport; label a mockup as a mockup.
-Check the affected screen at 1280×720 and a landscape phone size such as 844×390; use 740×320 when the target layout is dense or an existing test requires it.
+Check the affected screen in the vertical look (`?look=vertical`) at a portrait phone size such as 390×844, plus a shorter portrait viewport when the layout is dense. Landscape (1280×720, 844×390) is no longer used: do not capture it or show it to the owner; if a scene has no vertical version yet, say so instead (AGENTS.md「画面は縦画面で見る・見せる」).
 For motion changes, inspect the interaction or a short recording as well as a still image. Emulator results are not evidence of testing on a physical iPhone.
 Report the main visible improvements, remaining differences, and the checks actually run. Reuse existing previews and checks instead of adding a new gallery or CI workflow by default.
 

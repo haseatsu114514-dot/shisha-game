@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark"><meta name="description" content="陶芸工房「雲窯 東京工房」で、ろくろを回してハガルを挽くミニゲーム。芯出し・くぼみ・挽き上げ・形・糸切りの5工程。"><title>ろくろ</title>
+<link rel="stylesheet" href="./style.css">
+<div id="viewport"><main id="board" data-step="center" data-phase="intro">
+  <header class="top">
+    <div class="top-line">
+      <p class="workshop-name">雲窯 <span>東京工房</span></p>
+      <div class="top-btns">
+        <button id="help" type="button" class="round guide-button" aria-controls="howto" aria-expanded="false">手元の解説</button>
+        <button id="exit" type="button" class="round" aria-label="ろくろをやめて戻る" hidden>←</button>
+      </div>
+    </div>
+    <ol class="lamps" id="lamps" aria-label="工程">
+      <li data-step="center"><i aria-hidden="true"></i><span>芯出し</span></li>
+      <li data-step="open"><i aria-hidden="true"></i><span>くぼみ</span></li>
+      <li data-step="pull"><i aria-hidden="true"></i><span>挽き上げ</span></li>
+      <li data-step="shape"><i aria-hidden="true"></i><span>形</span></li>
+      <li data-step="cut"><i aria-hidden="true"></i><span>糸切り</span></li>
+    </ol>
+  </header>
+  <div class="coach">
+    <p id="coach" aria-live="polite"></p>
+    <p id="coach-why"></p>
+  </div>
+  <!-- 真ん中: 工房とろくろ -->
+  <section class="scene" id="scene" aria-label="ろくろと土">
+    <img class="studio" id="studio" alt="" aria-hidden="true">
+    <canvas id="clay3d" aria-hidden="true"></canvas>
+    <canvas id="wheel" aria-hidden="true"></canvas>
+    <p id="pop" class="pop" aria-live="polite"></p>
+  </section>
+  <!-- メグルの一言 -->
+  <section class="talk" aria-label="瀬戸メグルの一言">
+    <div class="face-wrap"><img class="face" id="face" alt="瀬戸メグル"><span class="name" aria-hidden="true">メグル</span></div>
+    <p id="say" class="say" aria-live="polite"></p>
+  </section>
+  <!-- 下: 左にペダル（回転）、右に操作パッド -->
+  <section class="controls" aria-label="ろくろの操作">
+    <div class="pedal" id="pedal" role="slider" tabindex="0" aria-label="ろくろの回転（ペダル）" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-state="ok">
+      <div class="pedal-track"><i class="band" id="pedal-band"></i><i class="needle" id="pedal-needle"></i><b class="knob" id="pedal-knob"></b></div>
+      <span class="pedal-cap"><i class="hint" aria-hidden="true"></i>回転</span>
+    </div>
+    <div class="pad" id="pad" role="button" tabindex="0" aria-label="操作パッド" aria-describedby="coach coach-why pad-word">
+      <i class="pad-art" id="pad-art" aria-hidden="true"></i>
+      <b class="pad-word" id="pad-word"></b>
+      <div class="gauge" id="gauge" aria-hidden="true"><i class="g-band"></i><i class="g-over"></i><i class="g-fill" id="gauge-fill"></i></div>
+      <div class="pull-guide" id="pull-guide" aria-hidden="true"><i class="pull-arrow"></i></div>
+      <ol class="shape-marks" id="shape-marks" aria-hidden="true">
+        <li data-shape="tsutsu">筒</li><li data-shape="wan">椀</li><li data-shape="hira">平</li>
+      </ol>
+      <i class="shape-cursor" id="shape-cursor" aria-hidden="true"></i>
+    </div>
+    <div id="easy-shapes" class="easy-shapes" role="group" aria-label="形を選ぶ" hidden>
+      <button type="button" data-easy-shape="tsutsu"><i class="shape-sample" aria-hidden="true"></i><b>筒</b><small>背が高い</small></button>
+      <button type="button" data-easy-shape="wan"><i class="shape-sample" aria-hidden="true"></i><b>椀</b><small>丸い</small></button>
+      <button type="button" data-easy-shape="hira"><i class="shape-sample" aria-hidden="true"></i><b>平</b><small>浅い</small></button>
+    </div>
+  </section>
+
+  <!-- 始める前の札 -->
+  <section id="intro" class="card intro" aria-labelledby="intro-title">
+    <div class="intro-hero">
+      <div class="intro-copy">
+        <h1 id="intro-title">ろくろで、<br>ハガルをつくる</h1>
+        <p>熱で色が変わる、雲窯の器</p>
+      </div>
+      <img class="intro-art" id="intro-art" alt="">
+    </div>
+    <p class="tier-heading" id="tier-heading">難しさ</p>
+    <div class="tiers" id="tiers" role="group" aria-labelledby="tier-heading"></div>
+    <p class="tier-note" id="tier-note"></p>
+    <button id="start" type="button" class="gold big">はじめる</button>
+  </section>
+  <section id="howto" class="card howto" role="dialog" aria-modal="true" aria-labelledby="guide-heading" hidden>
+    <div class="guide-header">
+      <h2 id="guide-heading">手元の解説</h2>
+      <button id="howto-close" type="button" class="round close" aria-label="閉じる">✕</button>
+    </div>
+    <ol aria-label="工程">
+      <li><button type="button" data-guide-step="center"><i aria-hidden="true"></i>芯出し</button></li>
+      <li><button type="button" data-guide-step="open"><i aria-hidden="true"></i>くぼみ</button></li>
+      <li><button type="button" data-guide-step="pull"><i aria-hidden="true"></i>挽き上げ</button></li>
+      <li><button type="button" data-guide-step="shape"><i aria-hidden="true"></i>形</button></li>
+      <li><button type="button" data-guide-step="cut"><i aria-hidden="true"></i>糸切り</button></li>
+    </ol>
+    <h3 id="guide-title"></h3>
+    <canvas id="guide-diagram" width="576" height="240" role="img"></canvas>
+    <p class="guide-control"><b>パッド操作</b><span id="guide-input"></span></p>
+    <div class="guide-references">
+      <a id="guide-reference" target="_blank" rel="noopener noreferrer">実演を見る ↗</a>
+      <a id="guide-hole-reference" target="_blank" rel="noopener noreferrer" hidden>通気穴の写真 ↗</a>
+    </div>
+  </section>
+  <section id="finishing" class="card finishing" role="dialog" aria-modal="true" aria-label="工房の仕上げ" hidden>
+    <div class="finish-heading">
+      <h2 id="finish-caption" aria-live="polite"></h2>
+      <span id="finish-count" role="progressbar" aria-label="開いた通気穴" aria-valuenow="0" aria-valuemax="5">0 / 5</span>
+    </div>
+    <canvas id="finish-scene" width="576" height="400" role="img" aria-label="半乾きのハガルに、筒状の道具を通して通気穴を開ける工程"></canvas>
+    <button id="finish-skip" type="button" class="gold">焼き上がり見本へ</button>
+  </section>
+  <!-- 結果の札 -->
+  <section id="result" class="card result" aria-label="焼き上がり見本" hidden>
+    <p class="res-title" aria-hidden="true">焼き上がり見本</p>
+    <div class="res-hero">
+      <div class="res-art" id="res-art" role="img" aria-label="温度で釉薬の色が変わるハガル">
+        <i class="burst" aria-hidden="true"></i><i class="heat-glow" aria-hidden="true"></i>
+        <img class="cool" id="res-cool" alt=""><img class="hot" id="res-hot" alt="">
+      </div>
+      <div class="res-details">
+        <p class="res-tier" id="res-tier"><b id="res-tier-name"></b><span id="res-tier-text"></span></p>
+        <div class="res-head"><b class="res-grade" id="res-grade"></b><h2 id="res-name"></h2></div>
+        <div class="heat-demo">
+          <p id="heat-label" role="status">常温・藍</p>
+          <button id="heat-toggle" type="button" aria-controls="res-art heat-label">見本を温める</button>
+        </div>
+      </div>
+    </div>
+    <ul class="res-stats">
+      <li><small>詰める量</small><b id="res-capacity"></b></li>
+      <li><small>適温の広さ</small><b id="res-width"></b></li>
+      <li><small>くせ</small><b id="res-quirk"></b></li>
+    </ul>
+    <p class="res-pull"><span>挽き上げ <b id="res-pull-score"></b></span><span id="res-pull-tip"></span></p>
+    <p class="res-note" id="res-note"></p>
+    <div class="res-btns"><button id="again" type="button">もう一度</button><button id="keep" type="button" class="gold">これにする</button></div>
+  </section>
+  <p id="toast" class="toast" aria-live="polite"></p>
+</main></div>
+<script type="module" src="./app.mjs"></script>

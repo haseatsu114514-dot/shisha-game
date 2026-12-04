@@ -1,0 +1,100 @@
+import { el } from "../../../core/util.js";
+import { DB } from "../../../core/data.js";
+import { sessionAtBench } from "../../../craft/session.js";
+import { heatDelta, temperatureAfterSteam, careCoolingRate } from "../../../craft/conditions.js";
+import { temperatureBands, usesCraftEquipment, heatPreference } from "../../../craft/temperature-model.js";
+
+const tips = {
+  silicone_bowl: "12g。一口が穏やか。低温の香りを狙うときに。高めの葉は長めに蒸らそう。",
+  hagal_80beat: "15g。上げ下げが素直な普段使いの器。強く吸うと一口で大きく動く。",
+  nightside_premier_hagal: "15g。合わせた温度がぶれにくい。大きく戻すときは早めに。",
+  suyaki_hagal: "20g。長めに蒸らすと芯まで温まり、調整まで熱が残る。過熱も戻しにくい。",
+  kumogama_phunnel: "16g。提供と最初の調整を近い適温で終えると香りが残る。",
+  rokuro_tsutsu: "18g。熱がこもって早く温まる。上がりすぎたら早めに戻そう。",
+  rokuro_wan: "15g。示温釉の色で、蒸らし温度がいちばん読みやすい。",
+  rokuro_hira: "13g。ひと口で熱が大きく動き、すぐ冷める。小さく吸って合わせよう。",
+  lotos_hagal: "炭を直接載せて通気を選べる。アルミを張ると穴あけが加わる。",
+  tanukish_lid: "炭の外寄り・内寄りがよく効く。内寄りは強め。20gの素焼きには使えない。",
+  winkwink_hagal: "交換した炭が遅れて効き、温かさが続く。少し早めに交換しよう。",
+  amaburst_hms: "一口で熱が動く。高温へ早く届くので、狙いに届いたらキープしよう。",
+  lotos_plus: "一口が穏やかで、調整中もぶれにくい。熱を一気に戻すのは苦手。",
+  dr_kemuri_proto_hmd: "葉が傷んだとき、緑の帯が縮む量を半分に抑える。",
+  flat_charcoal: "熱をゆっくり入れる炭。低めで止めやすく、大きい器は蒸らしを長めに。",
+  dense_flat_charcoal: "フラットと同じ火力で、調整まで熱が残る。高い温度へはゆっくり。",
+  cube_charcoal: "早く温まり煙が太くなる。もう一口で熱が上がりすぎないか見よう。",
+};
+
+function tip(item) {
+  if (tips[item.id]) return tips[item.id];
+  const gift = item.gift;
+  if (gift?.flavor) {
+    const leaf = DB.flavorById[gift.flavor];
+    return `素焼きはゆっくり温めよう。${leaf?.short_name || leaf?.name || "対応する葉"}を${gift.min_grams}g以上で香りが立つ。`;
+  }
+  return item.id.startsWith("suyaki_") ? tips.suyaki_hagal : item.description;
+}
+
+function sample(equip, session) {
+  const cs = { equip, mode: session.mode, rokuroPieces: session.rokuroPieces, mixInfo: { total: 12 }, steamSeconds: 480, place: "triangle" };
+  return [
+    Math.round(temperatureAfterSteam(cs, 480) * 100),
+    Math.round(heatDelta(cs, .15) * 100),
+    Number(temperatureBands(cs).equipWidth.toFixed(2)),
+    Math.round(careCoolingRate(cs) * 100),
+  ];
+}
+
+// 縦の機材画面にだけ札を添える。決定・購入済み判定・装着可否は本編のボタンで行う。
+export function mountPortraitEquipment(stage) {
+  const screen = stage.querySelector("#screen");
+  let currentGrid;
+  function update() {
+    const panel = screen.querySelector('.bench:not(.done) .bench-panel[data-step="setup"]');
+    const grid = panel?.querySelector(".opt-grid");
+    if (!grid || currentGrid === grid) return;
+    currentGrid = grid;
+    const cs = sessionAtBench(panel.closest(".bench"));
+    if (!usesCraftEquipment(cs)) return;
+    const choices = Array.from(grid.querySelectorAll("button.opt"), button =>
+      ({ button, item: DB.equipById[button.dataset.test?.slice(4)] })).filter(choice => choice.item);
+    if (!choices.length) return;
+    const before = sample(cs.equip, cs);
+    const rows = choices.map(({ item, button }) => {
+      const values = sample({ ...cs.equip, [item.type]: item.id }, cs);
+      button.append(el("small.vt-gear-tip", { text: tip(item) }));
+      const diff = (i, unit) => before[i] === values[i] ? `${values[i]}${unit}` : `${before[i]} → ${values[i]}${unit}`;
+      return el("li", [el("b", { text: item.name }), el("div.vt-gear-stats", [
+        el("span", { text: `蒸らし後 ${diff(0, "%")}` }),
+        el("span", { text: `一口で ＋${diff(1, "%")}` }),
+        el("span", { text: `適温の幅 ${diff(2, "倍")}` }),
+        el("span", { text: `冷める速さ ${diff(3, "%")}` }),
+      ])]);
+    });
+    const original = panel.querySelector('[data-test="setup-compare"]');
+    const compare = el("details.vt-gear-compare", { dataset: { test: "vt-gear-compare" } }, [
+      el("summary", { text: "同じ一口で見比べる" }),
+      el("p", { text: "晴れ・葉12g・炭3個で8分。矢印は今の装備 → 候補。蒸らし後と一口の変化は温度計全体に対する割合。冷める速さは標準が100%。" }),
+      el("ul", rows),
+      original ? el("button.btn.small", { type: "button", text: "容量・熱安定・アルミの詳細", onclick: () => original.click() }) : null,
+    ]);
+    grid.before(compare);
+  }
+  update();
+  const observer = new MutationObserver(update);
+  observer.observe(screen, { childList: true, subtree: true });
+  return () => {
+    observer.disconnect();
+    screen.querySelectorAll(".vt-gear-tip, .vt-gear-compare").forEach(node => node.remove());
+  };
+}
+
+export function mixHeatPlan(cs) {
+  if (!usesCraftEquipment(cs) || (cs.mode === "tournament" && cs.chapter === 2)) return "";
+  const bands = temperatureBands(cs);
+  if (!bands.selected) return "";
+  if (bands.delicateShare > 0) return "低温向きの葉で緑の帯が広がった。中央より低めで提供すると香りが伸びる。";
+  const pref = heatPreference(bands.t);
+  if (pref === "高温") return "緑の帯は高め。先に熱を入れて、緑に届いたらキープしよう。";
+  if (pref === "低温") return "緑の帯は低め。上げ吸いを重ねる前に温度を見よう。";
+  return "緑の帯は中ほど。温度計を見て一口ずつ合わせよう。";
+}

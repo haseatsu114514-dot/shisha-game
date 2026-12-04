@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { spotEncounterDue, quietSpotPool, spotFollowupDue, RIO_AWAY_DAY_COPY } from "../js/daily/spot-encounters.js";
 import { RIO_AWAY_DAY } from "../js/core/rules.js";
+import { PORTRAIT_STILLS, PENDING_PORTRAIT_STILLS, portraitStillUrl } from "../js/looks/vertical/stills.js";
 
 const read = (url) => JSON.parse(fs.readFileSync(new URL(url, import.meta.url), "utf8"));
 const byId = (file) => Object.fromEntries(read(`../../data/dialogue/${file}.json`).dialogues.map((d) => [d.dialogue_id, d]));
@@ -148,7 +149,7 @@ check("Hiyori and Minto, the back seat (#3468 B): Minto lets her keep the mood a
   for (const dlg of [seat, follow]) {
     // みんとの店なので、名前欄は営業の「みんと」のまま。本名・私服の呼び名は出さない
     assert.equal(dlg.metadata.private_scene, false);
-    const rows = dlg.lines.filter((l) => !l.type);
+    const rows = [...dlg.lines, ...Object.values(dlg.branches || {}).flat()].filter((l) => !l.type);
     const whole = rows.map((l) => `${l.text}${l.inner || ""}`).join("");
     assert(!/29|二十九|アラサー|年上|二十歳|栞|お姉さん|演技|芝居|恋人|彼氏|スミ|tonari/.test(whole), dlg.dialogue_id);
     // ひよりの本心は inner だけ。みんとの台詞は inner を持たない
@@ -163,6 +164,25 @@ check("Hiyori and Minto, the back seat (#3468 B): Minto lets her keep the mood a
   // はじめが聞いても、ひよりが帰った後に、はぐらかすだけ
   const leftAt = rows.findIndex((l) => l.text.includes("ひよりが帰ったあと"));
   assert(leftAt > cup && rows.slice(leftAt).every((l) => l.speaker !== "hiyori"));
+  // #4691 ペア2: 山場に縦専用の二人スチル（portrait_only）と恋人分岐（既存の lover 判定のみ・新規フラグなし）を配線する
+  const rawCup = seat.lines.findIndex((l) => l.text?.includes("コースターの上"));
+  const rawLeft = seat.lines.findIndex((l) => l.text?.includes("ひよりが帰ったあと"));
+  const showAt = seat.lines.findIndex((l) => l.type === "show_cg" && l.cg_id === "cg_hiyori_minto_seat");
+  const hideAt = seat.lines.findIndex((l, i) => i > showAt && l.type === "hide_cg");
+  assert(showAt > rawCup && hideAt > showAt && hideAt < rawLeft, "pair-2 still spans the climax before Hiyori leaves");
+  assert.equal(seat.lines[showAt].portrait_only, true, "portrait-only still");
+  assert.equal(seat.lines[hideAt].portrait_only, true, "portrait-only hide_cg");
+  assert(!seat.lines.some((l) => l.type === "set_flag" || l.type === "apply"), "no new flags or rewards");
+  const lovers = seat.lines.slice(showAt, hideAt).filter((l) => l.type === "condition" && l.condition_type === "lover");
+  assert.deepEqual(lovers.map((l) => l.char_id), ["minto", "hiyori"]);
+  assert(lovers.every((l) => seat.branches?.[l.next_true]?.length && seat.branches?.[l.next_false]?.length));
+  assert(PORTRAIT_STILLS.has("cg_hiyori_minto_seat"), "registered in PORTRAIT_STILLS");
+  if (PENDING_PORTRAIT_STILLS.has("cg_hiyori_minto_seat")) {
+    assert.equal(portraitStillUrl("cg_hiyori_minto_seat"), null, "pending still skips image fetch until art lands");
+  } else {
+    assert.match(portraitStillUrl("cg_hiyori_minto_seat") || "", /cgs\/portrait\/cg_hiyori_minto_seat\.webp$/);
+  }
+  assert.match(portraitStillUrl("cg_bond_tsumugi") || "", /cgs\/portrait\/cg_bond_tsumugi\.webp$/, "existing stills stay unaffected");
   // 後日は、ひよりが自分から同じ席にいる
   assert(follow.lines.some((l) => l.text?.includes("まっすぐあそこ")));
 });

@@ -1,7 +1,7 @@
 // KJ05: 第5章の限定台くじ（g20000）と、くじ限定の台3種・くじ券。
-// データの約束（性能は店で一番伸びる台と同じ・店で売らない）、重複→くじ券、くじ券で1回引く、SAVE/LOAD、
+// データの約束（性能は店で一番伸びる台と同じ・店で売らない）、重複→このくじ1回分のくじ券、くじ券で引く（どのくじにも1枚500円分）、SAVE/LOAD、
 // #2455（火種を付けない・心得の盤／大会／エンディング／進行の条件から参照しない）を確かめる。
-// NG+ で持ち越さないことは ngplus_carry.mjs・ngplus_cycle_start.mjs が確かめる。
+// くじ券は NG+ へ持ち越す（GCH25）。限定の台・箱の扱いは ngplus_carry.mjs・ngplus_cycle_start.mjs が確かめる。
 // node remake/test/kuji_limited.mjs
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -19,7 +19,7 @@ const kuji = readJson("data/kuji.json");
 const equipmentList = readJson("data/equipment.json").equipment;
 const equipment = Object.fromEntries(equipmentList.map(e => [e.id, e]));
 const flavors = Object.fromEntries(readJson("data/flavors.json").flavors.map(f => [f.id, f]));
-const { KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_MAX } = await import("../js/core/rules.js");
+const { KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_MAX, kujiTicketsPerDraw } = await import("../js/core/rules.js");
 
 const { DB } = await import("../js/core/data.js");
 DB.flavors = Object.values(flavors);
@@ -114,97 +114,130 @@ for (const [n, reason] of [[0, "x"], [-1, "x"], [1.5, "x"], ["1", "x"], [1, ""],
   assert.equal(T.grantKujiTickets(n, reason, w), 0, `渡さない: ${n} ${reason}`);
   assert.equal(w.kujiTickets, 1);
 }
-assert.equal(T.grantKujiTickets(500, "delivery", w), KUJI_TICKET_MAX - 1, "上限を超える分は渡さない");
+assert.equal(T.grantKujiTickets(KUJI_TICKET_MAX + 500, "delivery", w), KUJI_TICKET_MAX - 1, "上限を超える分は渡さない");
 assert.equal(w.kujiTickets, KUJI_TICKET_MAX);
 assert.equal(T.grantKujiTickets(1, "delivery", w), 0);
-w = { kujiTickets: 1 };
-assert.equal(T.spendKujiTicket(w), true);
-assert.equal(w.kujiTickets, 0);
-assert.equal(T.spendKujiTicket(w), false, "0枚では使えない");
+w = { kujiTickets: 6 };
+assert.equal(T.spendKujiTickets(2, w), true);
+assert.equal(w.kujiTickets, 4);
+assert.equal(T.spendKujiTickets(6, w), false, "足りなければ使わない");
+assert.equal(w.kujiTickets, 4, "足りない時は減らさない");
+for (const bad of [0, -1, 1.5, "1"]) assert.equal(T.spendKujiTickets(bad, w), false, `使う枚数 ${bad} は受け付けない`);
+assert.equal(T.spendKujiTickets(4, w), true);
+assert.equal(T.spendKujiTickets(1, w), false, "0枚では使えない");
 assert.equal(w.kujiTickets, 0, "0枚より下にしない");
 w = { kujiTickets: -4 };
-assert.equal(T.spendKujiTicket(w), false);
+assert.equal(T.spendKujiTickets(1, w), false);
 assert.equal(T.kujiTickets(w), 0);
+// 1回の値段の500円ごとに1枚（GCH25）
+assert.deepEqual([500, 1000, 3000, 5000, 10000, 20000, 750, 0].map(kujiTicketsPerDraw), [1, 2, 6, 10, 20, 40, 2, 1]);
 // 既定はゲームの state。第5章の寄り道（出張シーシャ・店めぐり帳）はこの形で呼ぶ。
 s = core.newGame();
 assert.equal(s.kujiTickets, 0, "新しいゲームは0枚");
 assert.equal(T.grantKujiTickets(2, "delivery"), 2);
 assert.equal(core.state.kujiTickets, 2);
 
-// ---------------------------------------------------------------- 3. 実際の kuji.js: 重複はくじ券1枚、くじ券で1回引く
+// ---------------------------------------------------------------- 3. 実際の kuji.js: 重複はこのくじ1回分のくじ券、くじ券で引く
 const source = readText("remake/js/daily/kuji.js");
 const pick = (re, label) => { const m = source.match(re)?.[0]; assert(m, `kuji.js の ${label} が見つかる`); return m; };
-const grantSource = pick(/^function grant\(prize\) \{[\s\S]*?^\}\n/m, "grant()");
+const grantSource = pick(/^function grant\(prize, price = 0\) \{[\s\S]*?^\}\n/m, "grant()");
 const takeSource = pick(/^function takeTicket\(g, box, pay = "money"\) \{[\s\S]*?^\}\n/m, "takeTicket()");
 const dupeSource = pick(/^const withDupe = [^\n]*\n/m, "withDupe");
+const drawSource = pick(/^async function draw\(g, box, pay = "money"\) \{[\s\S]*?^\}\n/m, "draw()");
 const ticketSource = readText("remake/js/daily/kuji-tickets.js").replace(/^import .*;\s*$/gm, "").replace(/\bexport /g, "");
 function setup({ owned = [], money = 0, tickets = 0 } = {}) {
   const ctx = {
-    DB: { equipById: equipment }, KUJI_TICKET_MAX, FLAVOR_BOX_GRAMS: 50, saves: 0,
+    DB: { equipById: equipment }, KUJI_TICKET_MAX, kujiTicketsPerDraw, FLAVOR_BOX_GRAMS: 50, saves: 0,
     state: { owned: [...owned], goods: [], flavorStock: {}, money, kujiTickets: tickets, day: 7 },
     addMoney(n) { ctx.state.money += n; },
     addFlavorStock(id, grams) { ctx.state.flavorStock[id] = (ctx.state.flavorStock[id] || 0) + grams; },
     spendableMoney: st => st.money,
     settleGrowth() { return { claimed: [] }; }, // 限定の台くじを引き切っても火種は出ない
     save() { ctx.saves += 1; },
+    // 1回引く画面の流れ（draw）。演出（reveal）が始まった時点の保存回数を控える
+    reveals: [], noted: prize => prize, machineOf: () => ({}), async reveal() { ctx.reveals.push(ctx.saves); },
   };
-  vm.runInNewContext(`${ticketSource}${grantSource}${dupeSource}${takeSource}this.grant = grant; this.withDupe = withDupe; this.takeTicket = takeTicket;`, ctx);
+  vm.runInNewContext(`${ticketSource}${grantSource}${dupeSource}${takeSource}${drawSource}this.grant = grant; this.withDupe = withDupe; this.takeTicket = takeTicket; this.draw = draw;`, ctx);
   return ctx;
 }
 const melty = sPrizes.find(p => p.equipId === "stand_custom_melty");
 let t = setup({ money: 1000 });
 assert.equal(t.grant(melty), null, "初めての限定の台は持ち物へ");
 assert.deepEqual([...t.state.owned], ["stand_custom_melty"]);
-const dupe = t.grant(melty);
-assert.deepEqual({ ...dupe }, { dupTicket: 1 }, "持っている限定の台はくじ券1枚");
+const dupe = t.grant(melty, g.price);
+assert.deepEqual({ ...dupe }, { dupTicket: 20 }, "持っている限定の台は、このくじ1回分のくじ券（10,000円＝20枚）");
 assert.equal(t.state.money, 1000, "お金にしない");
-assert.equal(t.state.kujiTickets, 1);
+assert.equal(t.state.kujiTickets, 20);
 assert.deepEqual([...t.state.owned], ["stand_custom_melty"], "同じ台を二つ持たない");
 const card = t.withDupe(melty, dupe);
-assert.equal(card.dupTicket, 1);
+assert.equal(card.dupTicket, 20);
 assert.equal(card.dupCash, undefined);
 assert.equal(t.withDupe(melty, null), melty);
 assert.equal(t.withDupe(melty, 7000).dupCash, 7000, "ほかの品は従来どおり買い取り額");
 t = setup({ owned: ["stand_custom_tosu"], tickets: KUJI_TICKET_MAX });
-assert.deepEqual({ ...t.grant(sPrizes.find(p => p.equipId === "stand_custom_tosu")) }, { dupTicket: 0 }, "上限ならくじ券は増えない");
+assert.deepEqual({ ...t.grant(sPrizes.find(p => p.equipId === "stand_custom_tosu"), g.price) }, { dupTicket: 0 }, "上限ならくじ券は増えない");
 assert.equal(t.state.kujiTickets, KUJI_TICKET_MAX);
 assert.equal(t.state.money, 0, "上限でもお金にしない");
 t = setup({ owned: ["stand_walnut"] });
-assert.equal(t.grant(g.prizes.find(p => p.equipId === "stand_walnut")), 50000, "限定台くじの店の台は従来どおり中古買い取り額");
+assert.equal(t.grant(g.prizes.find(p => p.equipId === "stand_walnut"), g.price), 50000, "限定台くじの店の台は従来どおり中古買い取り額");
 assert.equal(t.state.kujiTickets, 0);
 
-// くじ券で引く: 1枚減り、お金は動かない。0枚・ほかのくじには使えない。お金で引くのは従来どおり。
+// くじ券で引く: 1回の値段の500円ごとに1枚減り（10,000円の限定台くじは20枚）、お金は動かない。足りなければ引かない。
+// くじ券はどのくじにも使える（GCH25）。お金で引くのは従来どおり。
 const boxOf = (grade, first) => {
   const order = grade.prizes.flatMap((p, i) => Array(p.count).fill(i));
   const at = grade.prizes.findIndex(p => p.equipId === first);
   if (at >= 0) { order.splice(order.indexOf(at), 1); order.unshift(at); }
   return { order, drawn: 0, emptyDay: null, prizes: structuredClone(grade.prizes), lastOne: structuredClone(grade.lastOne) };
 };
-t = setup({ money: 50000, tickets: 1 });
+assert.equal(g.price, 10000, "限定台くじは1回10,000円");
+t = setup({ money: 50000, tickets: 21 });
 let box = boxOf(g, "stand_custom_engraved");
 let got = t.takeTicket(g, box, "ticket");
 assert.equal(got.prize.equipId, "stand_custom_engraved");
 assert.equal(box.drawn, 1);
-assert.equal(t.state.kujiTickets, 0, "くじ券を1枚使った");
+assert.equal(t.state.kujiTickets, 1, "くじ券を20枚使った");
 assert.equal(t.state.money, 50000, "お金は使わない");
-assert.equal(t.saves, 1, "引いた直後に保存");
-assert.equal(t.takeTicket(g, box, "ticket"), undefined, "0枚では引けない");
+// 保存は1回分を引く処理の中ではなく、引いたあと演出の前にまとめて行う（#4767: draw / drawMany）
+assert.equal(t.saves, 0, "1回分を引く処理の中では保存しない");
+assert.equal(t.takeTicket(g, box, "ticket"), undefined, "20枚に足りなければ引けない");
 assert.equal(box.drawn, 1);
-assert.equal(t.state.kujiTickets, 0);
+assert.equal(t.state.kujiTickets, 1, "足りない時は減らさない");
 assert.equal(t.state.money, 50000);
+const other = kuji.grades.g3000, otherBox = boxOf(other);
+assert.equal(other.price, 1000);
+got = t.takeTicket(other, otherBox, "ticket");
+assert.equal(got, undefined, "1,000円のくじは2枚。1枚では引けない");
+t.state.kujiTickets = 3;
+got = t.takeTicket(other, otherBox, "ticket");
+assert(got, "くじ券はほかのくじにも使える");
+assert.equal(otherBox.drawn, 1);
+assert.equal(t.state.kujiTickets, 1, "1,000円のくじは2枚使う");
+assert.equal(t.state.money, 50000, "ほかのくじでもお金は使わない");
+// 画面で1回引く（draw）: 引いたら、結果の演出より先に1回保存する（結果を見てからのロードでは変わらない）
+const d = setup({ money: 50000, tickets: 20 }), drawnBox = boxOf(g, "stand_custom_melty");
+await d.draw(g, drawnBox, "ticket");
+assert.equal(drawnBox.drawn, 1);
+assert.equal(d.state.kujiTickets, 0, "くじ券を20枚使った");
+assert.equal(d.saves, 1, "引いたら1回保存");
+assert.deepEqual([...d.reveals], [1], "保存してから演出");
+await d.draw(g, drawnBox, "ticket");
+assert.equal(d.saves, 1, "くじ券が足りず引けなければ保存しない");
+assert.deepEqual([...d.reveals], [1], "引けなければ演出も無い");
+// 引き途中の旧箱は、その箱の値段で数える
+const oldBox = { ...boxOf(other), price: 500 };
+assert(t.takeTicket(other, oldBox, "ticket"), "1回500円の旧箱は1枚");
+assert.equal(t.state.kujiTickets, 0);
 t.state.kujiTickets = 1;
-const other = kuji.grades.g10000, otherBox = boxOf(other);
-assert.equal(t.takeTicket(other, otherBox, "ticket"), undefined, "くじ券は限定台くじだけ");
-assert.equal(otherBox.drawn, 0);
-assert.equal(t.state.kujiTickets, 1, "使えないくじでは減らない");
 got = t.takeTicket(g, box);
 assert(got, "お金で引ける");
 assert.equal(t.state.money, 40000, "1回10,000円");
 assert.equal(t.state.kujiTickets, 1, "お金で引いてもくじ券は減らない");
 // 引き切った箱にはくじ券を使わない。
 box.drawn = box.order.length;
+t.state.kujiTickets = 40;
 assert.equal(t.takeTicket(g, box, "ticket"), undefined);
-assert.equal(t.state.kujiTickets, 1);
+assert.equal(t.state.kujiTickets, 40);
 
 // ---------------------------------------------------------------- 4. SAVE/LOAD: 周回の中ではくじ券・限定の台・箱を保つ。壊れた値は0
 s = core.newGame();
@@ -216,7 +249,7 @@ s = core.load();
 assert.equal(s.kujiTickets, 3, "くじ券はSAVE/LOADで残る");
 assert(s.owned.includes("stand_custom_melty"));
 assert.equal(s.kuji.g20000.drawn, 1);
-for (const [raw, want] of [[-2, 0], ["5", 0], [2.5, 0], [500, KUJI_TICKET_MAX], [undefined, 0]]) {
+for (const [raw, want] of [[-2, 0], ["5", 0], [2.5, 0], [500, 500], [KUJI_TICKET_MAX + 1, KUJI_TICKET_MAX], [undefined, 0]]) {
   const saved = JSON.parse(localStorage.getItem(core.SAVE_KEY));
   if (raw === undefined) delete saved.kujiTickets; else saved.kujiTickets = raw;
   localStorage.setItem(core.SAVE_KEY, JSON.stringify(saved));
@@ -251,10 +284,11 @@ const RULES = [
   // scene-art.js は自室に置く絵の対応（#3418。置く台の見た目だけで、性能・入手の判定は無い）
   [new RegExp(`\\b(${[...onlyIds, "g20000"].join("|")})\\b`), ["data/equipment.json", "data/kuji.json", "remake/js/core/rules.js", "remake/js/daily/shop-equipment-art.js", "remake/js/core/scene-art.js"]],
   [/\b(KUJI_LIMITED_GRADES|KUJI_ONLY_EQUIPMENT)\b/, ["remake/js/core/rules.js", "remake/js/core/carry.js", "remake/js/core/cycle-start.js", "remake/js/core/growth.js", "remake/js/core/growth-board-data.js"]],
-  // くじ券を渡してよい寄り道: 第5章の出張シーシャの依頼（DLV・chapters/ch5-catering.js）と各地の店めぐり帳（MGR・chapters/ch5-shop-stamps.js）。
-  // どちらもお金・火種は動かさない
-  [/\b(kujiTickets|grantKujiTickets|spendKujiTicket|KUJI_TICKET_MAX)\b|kuji-tickets\.js/, ["remake/js/core/rules.js", "remake/js/core/state.js", "remake/js/core/carry.js", "remake/js/core/cycle-start.js", "remake/js/daily/kuji-tickets.js", "remake/js/daily/kuji.js",
-    "remake/js/chapters/ch5-catering.js", "remake/js/chapters/ch5-shop-stamps.js"]],
+  // くじ券を渡してよい所: アワードの報酬（core/award-rewards.js）・Dr.fookah の買い物のサービス（daily/shop.js・GCH27）・
+  // 第5章の出張シーシャの依頼（DLV・chapters/ch5-catering.js）と各地の店めぐり帳（MGR・chapters/ch5-shop-stamps.js）。
+  // どれも火種は動かさない
+  [/\b(kujiTickets|grantKujiTickets|spendKujiTickets?|KUJI_TICKET_MAX)\b|kuji-tickets\.js/, ["remake/js/core/rules.js", "remake/js/core/state.js", "remake/js/core/carry.js", "remake/js/core/cycle-start.js", "remake/js/daily/kuji-tickets.js", "remake/js/daily/kuji.js",
+    "remake/js/core/award-rewards.js", "remake/js/daily/shop.js", "remake/js/chapters/ch5-catering.js", "remake/js/chapters/ch5-shop-stamps.js"]],
   [/\bkuji_only\b/, ["data/equipment.json", "remake/js/daily/kuji.js", "remake/js/daily/shop.js"]],
 ];
 for (const [re, allowed] of RULES) {

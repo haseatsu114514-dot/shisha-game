@@ -1,3 +1,4 @@
+import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { CH2_CITY_NAME, CH2_CITY_EN } from "../core/city-locations.js";
 // 第2章「才能の壁」初日。第1章の状態を引き継ぎ、読んだ場面の区切りだけを保存する。
 import { DB, bgUrl } from "../core/data.js";
@@ -16,7 +17,7 @@ import { playChapterPoem } from "../scenes/chapter-poem.js";
 import { MAP, STATION, STOPS, ROOMS, loadChapterTwoDialogues, loadPreparationDialogues } from "./ch2-city-data.js";
 import { trainRide } from "../core/scene-motions.js";
 import { cueTransition } from "../core/transitions.js";
-import { playBgm } from "../core/audio.js";
+import { playBgm, preloadBgm } from "../core/audio.js";
 import { TRAIN_ICON_SVG } from "../core/train-icon.js";
 import { advanceToChapterTwo, dayOneProgress, cityVisits, recordCityVisit } from "./ch2-progress.js";
 
@@ -79,6 +80,7 @@ async function openChapter(advance) {
     if (!advance && state.chapter === 2 && (chapterDay(state) >= 14 || state.flags._ch2_tournament)) {
       await tournament(); return;
     }
+    if (advance) void preloadBgm("tonari"); // 台本ロード中に出発前の店の曲を読む。
     await withSceneLoading(loadChapterTwoDialogues(), "街の台本を準備しています…");
     if (!current(owner)) return;
     // 必要台本を読み込めた後で初めて保存を次章へ進める。通信失敗でクリア記録を失わない。
@@ -108,12 +110,14 @@ async function scene(id, background, dialogue = id, place = null) {
   showHud(false);
   if (!DB.dialogues[id]) throw new Error(`台本がありません: ${id}`);
   owner.scene = id;
+  const bgm = background?.includes("bg_tonari_inside") ? "tonari" : CITY_BGM;
   if (background) {
+    void preloadBgm(bgm);
     if (place) cueTransition("place", { spotId: place.id, label: place.name, area: CH2_CITY_NAME });
     await withScenePreparation(enterScene(background));
   }
   if (!current(owner)) return false;
-  playBgm(background?.includes("bg_tonari_inside") ? "tonari" : CITY_BGM);
+  playBgm(bgm);
   showScreen("none", null);
   layers.hud.replaceChildren();
   const controller = new AbortController();
@@ -151,27 +155,30 @@ async function continueDayOne() {
         progress().titleSeen = true;
         save();
       }
+      void imageReady(STATION, 15000);
       if (!await scene("remake_ch2_departure", bgUrl("bg_tonari_inside", "day"))) return;
       if (!state.flags._ch2_deliveries) {
         if (!await scene("remake_ch2_delivery_offer", bgUrl("bg_tonari_inside", "day"))) return;
         acceptChapterTwoDeliveries(state); save();
       }
       // 電車で隣町へ。車内が通り過ぎる間に駅前へ替える（駅前の絵が遅いときは地図の昼）
+      void preloadBgm(CITY_BGM);
       await trainRide(async () => { await setBg(await imageReady(STATION, 15000) ? STATION : MAP.day, { instant: true }); }, { from: "home", to: "widehanga" });
       if (!current(owner)) return;
       await checkpoint("arrival");
     } else if (stage === "arrival") {
       const ready = await withScenePreparation(imageReady(STATION, 15000));
       if (!current(owner)) return;
+      void imageReady(MAP.day, 15000);
       if (!await scene("ch2_city_arrival", ready ? STATION : MAP.day)) return;
       await checkpoint("map");
     } else if (stage === "map") {
       if (!await mapBackground()) return;
       renderMap();
-      focus(cityVisits(state).has("c_station") ? "station" : "pin-c_station");
       return;
     } else if (stage === "return") {
       if (!await scene("ch2_city_return", MAP.night)) return;
+      void preloadBgm("tonari");
       await trainRide(() => setBg(bgUrl("bg_tonari_inside", "night"), { instant: true }), { from: "widehanga", to: "home" });
       if (!current(owner)) return;
       state.slot = 1;
@@ -237,13 +244,13 @@ async function visit(stop) {
       // あげはのプリクラは入口の機械なので、店内に入ってから撮る。
       if (stop.id === "ageha" && !await offerAgehaPurikura(ROOMS.ageha)) return;
       if (!await mapBackground()) return;
-      renderMap(); focus(`pin-${stop.id}`);
+      renderMap();
       return;
     }
   }
   if (stop.id === "ageha" && !await offerAgehaPurikura(ROOMS.ageha)) return;
   if (ROOMS[stop.id]) renderStop(stop);
-  else { await mapBackground(); renderMap(); focus("return"); }
+  else { await mapBackground(); renderMap(); }
 }
 
 function renderStop(stop, failed = false) {
@@ -264,9 +271,9 @@ function renderStop(stop, failed = false) {
         state.flags[`_ch2_city_inside_${stop.id}`] = true;
         save();
         if (!await mapBackground()) return;
-        renderMap(); focus(`pin-${stop.id}`);
+        renderMap();
       }, true),
-      button("地図へ戻る", "back-map", async () => { if (await mapBackground()) { renderMap(); focus(`pin-${stop.id}`); } }),
+      button("地図へ戻る", "back-map", async () => { if (await mapBackground()) { renderMap(); } }),
     ]),
   ])]));
   focus("inside");
@@ -284,6 +291,11 @@ function renderMap() {
   const deliveries = state.flags._ch2_deliveries;
   const delivered = DELIVERY_STOPS.filter(id => deliveries?.done?.[id]).length;
   const canReturn = visited.has("c_station") && chapterTwoDeliveriesDone(state);
+  const nextStop = DELIVERY_STOPS.find(id => deliveryPending(state, id)) || (canReturn ? "station" : "c_station");
+  const remaining = [
+    !chapterTwoDeliveriesDone(state) ? `配達あと${DELIVERY_STOPS.length - delivered}件` : "",
+    !visited.has("c_station") ? "会場未確認" : "",
+  ].filter(Boolean).join("・");
   const info = el("aside.map-info", { "aria-live": "polite" });
   let selected = null;
   const pins = [];
@@ -318,6 +330,8 @@ function renderMap() {
   });
   const select = (stop, pin) => {
     selected = stop;
+    if (ROOMS[stop.id]) void imageReady(ROOMS[stop.id], 15000);
+    if (stop.id === "station" && canReturn) void imageReady(MAP.night, 15000);
     for (const other of pins) { other.classList.toggle("sel", other === pin); other.setAttribute("aria-pressed", String(other === pin)); }
     const pending = deliveryPending(state, stop.id);
     const isStation = stop.id === "station";
@@ -333,17 +347,24 @@ function renderMap() {
   };
   for (const stop of stops) {
     const done = deliveries?.done?.[stop.id];
+    const blocked = stop.id === "station" && !canReturn;
     const logo = stop.id === "station" ? null : storeLogo(ROOMS[stop.id] ? (stop.shopId || `ch2_${stop.id}`) : stop.id, { width: 68, height: 42 });
     const pin = el(`button.spot-pin.${stop.id === "station" ? "pin-station" : "pin-store"}${logo ? ".branded" : ""}`, { type: "button", style: { left: `${stop.x}%`, top: `${stop.y}%` },
       dataset: { test: test(stop.id === "station" ? "station" : `pin-${stop.id}`), read: String(visited.has(stop.id)), spot: stop.id },
       "aria-pressed": "false", "aria-label": `${stop.name}${deliveryPending(state, stop.id) ? "・配達先" : ""}`,
-      onclick: () => selected === stop ? go(stop) : select(stop, pin) }, [
+      onclick: () => selected === stop && !blocked ? go(stop) : select(stop, pin) }, [
       el("div.shield", [el("span.ico", [stop.id === "station"
         ? el("span.train-icon", { html: TRAIN_ICON_SVG })
         : logo || el("span", { text: stop.glyph || (stop.id === "c_station" ? "会" : ""), "aria-hidden": "true" })])]),
       el("span.sub-label", { text: stop.name }),
       el("small.pin-status", { text: deliveryPending(state, stop.id) ? "配達先" : done ? "お届け済み" : visited.has(stop.id) ? "確認済み" : stop.outing ? "教えてもらった場所" : "" }),
     ]);
+    if (stop.id === nextStop) pin.classList.add("guide");
+    if (blocked) {
+      pin.classList.add("off");
+      pin.setAttribute("aria-label", `駅へ戻る・${remaining}`);
+      pin.querySelector(".pin-status").textContent = remaining;
+    }
     pins.push(pin);
   }
   info.append(el("h2.mi-banner", { text: "配達しながら、街を知ろう" }),
@@ -359,6 +380,7 @@ function renderMap() {
   ]);
   if (!session.mapAvailable) root.append(el("div.map-notice.ch2-map-warning", { role: "status" }, [el("span", { text: "地図の絵を読み込めませんでした。行き先は選べます。" }), button("再読み込み", "retry-map", async () => { if (await mapBackground()) renderMap(); })]));
   showScreen("map", root);
+  focus(nextStop === "station" ? "station" : `pin-${nextStop}`);
   layers.hud.replaceChildren(el("div.hud", [
     el("div.hud-card", [el("div.dc-main", [el("div.dc-area", { text: CH2_CITY_EN }), el("div.dc-day", [el("b", { text: chapterDay(state) }), el("small", { text: "/14" })]), el("div.dc-slot", { text: "配達" })]),
       el("div.dc-meta", [el("div.dc-row.money", [el("span", { text: "所持金" }), el("b", { text: yen(state.money) })])])]),
@@ -369,7 +391,7 @@ function renderMap() {
   showHud(true);
 }
 
-// 第1章以降の日常と同じ全画面MENU（設定・セーブ・ロードはシステムタブ）。手動セーブは地図で行き先を選んでいる時だけ。
+// 第1章の日常と同じ全画面MENU。タイトルへ戻る前の保存は地図で行き先を選んでいるときだけ。
 function openMapMenu() {
   const owner = session;
   return openMenu({ canSave: () => current(owner) && owner.scene === "map", current: () => current(owner), leave: () => {} });
@@ -409,10 +431,13 @@ async function continuePreparation() {
 }
 
 async function tournament() {
-  session.scene = "tournament";
+  const owner = session;
+  owner.scene = "tournament";
   showHud(false);
-  const mod = await withSceneLoading(import("./ch2-tournament.js"), "第2章の大会を準備しています…");
-  await mod.runChapterTwoTournament();
+  const [mod] = await withSceneLoading(Promise.all([
+    import("./ch2-tournament.js"), withMinigameStyles("tournament"),
+  ]), "第2章の大会を準備しています…");
+  if (current(owner)) await mod.runChapterTwoTournament();
 }
 
 function renderError(retry) {
@@ -420,7 +445,7 @@ function renderError(retry) {
   layers.hud.replaceChildren();
   showScreen("ch2-error", el("main.ch2-shell.ch2-error", { dataset: { test: test("error") } }, [el("div.ch2-error-card.panel", [
     el("h1", { text: "第2章を読み込めませんでした" }), el("p", { text: "通信を確認して、もう一度お試しください。最後に保存した進み具合から再開できます。" }),
-    el("div.ch2-actions", [button("もう一度試す", "retry", retry, true), button("セーブ・ロード", "menu", openMenu)]),
+    el("div.ch2-actions", [button("もう一度試す", "retry", retry, true), button("メニュー", "menu", openMenu)]),
   ])]));
   focus("retry");
 }

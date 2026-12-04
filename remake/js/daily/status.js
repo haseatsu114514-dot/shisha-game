@@ -12,6 +12,7 @@ import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from 
 import { KEEPSAKES } from "../core/keepsakes.js";
 import { HOBBY_GEAR } from "../core/hobby-gear.js";
 import { triedLater, comboName } from "./cafe-ideas.js";
+import { recipeMemoKnown } from "./home-research.js";
 import { growthEnabled, growthView } from "../core/growth.js";
 import { growthCraftMemo } from "../core/growth-memory.js";
 import { BOARD_KEYS, BOARD_JA, BOARD_HEAD, BOARD_WHERE, statTotal, statCount, statRatio, perkTotals } from "../core/growth-board.js";
@@ -268,18 +269,22 @@ function craftMemoRows(id) {
 
 function recipeDetails(recipe) {
   const name = (id) => String(DB.flavorById[id]?.short_name || DB.flavorById[id]?.name || id).split(" ").pop();
-  const day = state.recipes[recipe.id]?.day;
+  const entry = state.recipes[recipe.id], day = entry?.day;
+  const ratioText = (table) => recipe.flavors.map((id) => `${name(id)} ${table[id]}`).join("：");
   return el("div.recipe-detail", { dataset: { test: "recipe-detail" } }, [
     el("h4", { text: recipe.name }),
     el("div.recipe-detail-text", [
       el("p", { text: `材料：${recipe.flavors.map(name).join(" ／ ")}` }),
-      el("p", { text: recipe.golden
-        ? `黄金比：${Object.entries(recipe.golden).map(([id, weight]) => `${name(id)} ${weight}`).join("：")}（割合）`
-        : "黄金比：未設定" }),
+      // 割合の目安（HSN05）。黄金比（#627）はオーナーが確定したレシピだけにあり、無いレシピでは行を出さない（HSN07）
+      recipe.ratio ? el("p", { text: `割合の目安：${ratioText(recipe.ratio)}`, dataset: { test: "recipe-ratio" } }) : null,
+      recipe.golden ? el("p", { text: `黄金比：${ratioText(recipe.golden)}（割合）` }) : null,
       el("p.st-note", { text: growthCraftMemo(state,recipe.id) ? "同じ系統の銘柄でも作れる。作った配合と点をメモしている。" : "同じ系統の銘柄でも作れる。発見時のグラム数は記録していない。" }),
       ...craftMemoRows(recipe.id),
       el("p", { text: `発見日：${Number.isInteger(day) && day > 0 ? `DAY ${day}` : "記録なし"}` }),
-      recipe.memo ? el("p", { text: recipe.memo }) : null,
+      // 自分で見つけた一台（家シーシャ HSN05・大会 HSN10）は、まだ話を聞いていない人のメモ（「○○直伝」など）は出さない
+      recipe.memo && recipeMemoKnown(state, recipe) ? el("p", { text: recipe.memo })
+        : entry?.home ? el("p", { text: "寝る前の家シーシャで、組み合わせを試していて見つけた一台。" })
+          : entry?.tournament ? el("p", { text: "大会で作った配合が、そのまま一台になった。" }) : null,
     ]),
   ]);
 }
@@ -290,6 +295,7 @@ function itemsTab(showRecipe) {
   const grams = (id) => `${flavorStock(id)}g · ${masteryLabel(state, id, DB.flavorById)}`;
   const inUse = new Set(Object.values(state.equip));
   const gifts = eq.filter((e) => e.gift);
+  const recipes = DB.recipes.filter(recipe => state.recipes?.[recipe.id]);
   return el("div.st-items", [
     el("h4", { text: "記念品" }),
     el("div.keepsake-list", state.keepsakes?.length ? state.keepsakes.map((id) => {
@@ -312,17 +318,15 @@ function itemsTab(showRecipe) {
     el("h4", { text: "フレーバー" }),
     el("div.chips", fl.length ? fl.map((f) => el("span.chip", [f.short_name || f.name, el("small.chip-g", { text: grams(f.id) })])) : [el("span.chip.dim", { text: "所持0" })]),
     el("p.st-note", { text: "1箱50g。自宅の試作・店への持ち込み・大会の課題以外の葉で消費。大会の課題フレーバーは支給され、本番中は好きなだけ使える（在庫は減らない）。熟練度はLv.5まで。" }),
-    el("h4", { text: "レシピ帳" }),
     growthCraftMemo(state,"_free") ? el("div.recipe-detail", { dataset: { test: "craft-memo-free" } }, [
       el("h4", { text: "レシピ名のない一台のメモ" }), ...craftMemoRows("_free"),
     ]) : null,
-    el("p.st-note", { text: "名前をタップすると、材料・黄金比・発見日を確認できる。" }),
-    el("div.chips", (() => {
-      const found = DB.recipes.filter((r) => state.recipes?.[r.id]);
-      return found.length ? found.map((r) => el("button.chip.gold.recipe-chip", {
+    ...(recipes.length ? [el("h4", { text: "レシピ帳" }),
+      el("p.st-note", { text: "名前をタップすると、材料・黄金比・発見日を確認できる。" }),
+      el("div.chips", recipes.map(r => el("button.chip.gold.recipe-chip", {
         text: r.name, dataset: { recipe: r.id, test: `recipe-${r.id}` }, onclick: () => showRecipe(r.id),
-      })) : [el("span.chip.dim", { text: "まだ白紙" })];
-    })()),
+      }))),
+    ] : []),
     // 喫茶こはくで思いついた・ライバルから聞いた、まだ作っていない配合
     ...(() => {
       const later = triedLater(state, DB.recipes);

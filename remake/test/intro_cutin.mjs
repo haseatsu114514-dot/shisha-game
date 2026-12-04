@@ -90,14 +90,14 @@ try {
   // 1a) 名前の書き方: 「漢字《よみ》」でふりがな、「｜」で範囲を明示、半角空白は苗字と名前のあいだの小さな空き
   const split = await page.evaluate(async () => {
     const { nameParts, plainName } = await import("./js/vn/intro-art.js");
-    const cases = ["綾取《あやとり》 陣《じん》", "神崎《かんざき》 竜二《りゅうじ》（組長《くみちょう》）", "｜†黒羅雨℃†《くらうど》", "占《うらな》いオババ", "あげは"];
+    const cases = ["綾取《あやとり》 陣《じん》", "神崎《かんざき》 竜二《りゅうじ》（組長《くみちょう》）", "｜†黒羅雨℃†《くらうど》", "茶《ちゃ》の店", "あげは"];
     return cases.map((text) => ({ parts: nameParts(text), plain: plainName(text) }));
   });
   assert.deepEqual(split, [
     { parts: [{ text: "綾取", ruby: "あやとり" }, { gap: true }, { text: "陣", ruby: "じん" }], plain: "綾取陣" },
     { parts: [{ text: "神崎", ruby: "かんざき" }, { gap: true }, { text: "竜二", ruby: "りゅうじ" }, { text: "（" }, { text: "組長", ruby: "くみちょう" }, { text: "）" }], plain: "神崎竜二（組長）" },
     { parts: [{ text: "†黒羅雨℃†", ruby: "くらうど" }], plain: "†黒羅雨℃†" },
-    { parts: [{ text: "占", ruby: "うらな" }, { text: "いオババ" }], plain: "占いオババ" },
+    { parts: [{ text: "茶", ruby: "ちゃ" }, { text: "の店" }], plain: "茶の店" },
     { parts: [{ text: "あげは" }], plain: "あげは" },
   ], "名前の書き方の読み取り");
   // ふりがなは全員共通（2026-11-06）: 名前に漢字がある人は、全ての漢字にふりがなを付ける
@@ -132,12 +132,11 @@ try {
   const classicMaki = await artFor("maki", "classic");
   assert.match(classicMaki.portrait, /sprites\/characters\/maki\//, "classic で旧の立ち絵に戻る");
   assert.doesNotMatch(classicMaki.background, /graphic\//, "classic で旧の背景に戻る");
-  // SHISHA-9000 はどちらの設定でも正式normalを使い、旧専用人物絵を再表示しない。
-  for (const style of ["graphic", "classic"]) {
-    const robot = await artFor("shisha_9000", style);
-    assert.match(robot.portrait, /sprites\/characters\/shisha_9000\/chr_shisha_9000_normal\.webp(?:\?.*)?$/, `${style}: 正式normalの二眼を維持する`);
-    assert.doesNotMatch(robot.portrait, /character_intros\/graphic\//, `${style}: 旧専用人物絵を使わない`);
-  }
+  const robotGraphic = await artFor("shisha_9000", "graphic");
+  assert.match(robotGraphic.portrait, /graphic\/shisha_9000\.webp$/);
+  assert.match(robotGraphic.background, /graphic\/bg_shisha_9000\.webp$/);
+  const robotClassic = await artFor("shisha_9000", "classic");
+  assert.match(robotClassic.portrait, /sprites\/characters\/shisha_9000\/chr_shisha_9000_normal\.webp(?:\?.*)?$/);
   await page.evaluate(() => { T.core.config.introArtStyle = "graphic"; });
 
   // 2) 名前の出し方（NAMES-1106「カットインの名前表示ルール」2026-11-06）
@@ -150,8 +149,8 @@ try {
     ayatori: "綾取陣", steve: "スティーブ・A・アッシュ", volk: "ヴォルク・イヴァノフ", kuraudo: "†黒羅雨℃†", master_hookah: "王煙楼",
     tsumugi: "猫洞つむぎ", rio: "円頓寺凛想", ageha: "あげは", kumicho: "神崎竜二", dr_charcoal: "チャコール博士", pakki: "パッキー",
     sensu: "千須豪", emil: "エミル・ユルマズ", sheikh: "シェイク・ナジュム", da_silva: "ダ・シルヴァ・太陽", mashiro: "黒葉ましろ",
-    uranaishi: "占いオババ", mukai_master: "向井然", uezono: "上園文太郎", oneesan: "お姉さん", hiyori: "泡沫ひより",
-    maki: "斧崎マキ", sai: "六角サイ", salaryman: "鉄仮面さん", yoru: "針間ヨル", noor: "ヌール・サーリム", samechan: "サメちゃん",
+    mukai_master: "向井然", uezono: "上園文太郎", oneesan: "お姉さん", hiyori: "泡沫ひより",
+    maki: "斧崎マキ", sai: "六角サイ", salaryman: "鉄仮面さん", yoru: "針間ヨル", meguru: "瀬戸メグル", noor: "ヌール・サーリム", samechan: "サメちゃん",
   });
   // 2行目の小さい名前（sub_name）: 今のところ†黒羅雨℃†の本名だけ。芸名の落差を見せるための例外（2026-11-15 オーナー決定）
   const subs = await page.evaluate(() => Object.fromEntries(Object.keys(T.DB.characters).filter((id) => T.DB.characters[id].intro_cutin)

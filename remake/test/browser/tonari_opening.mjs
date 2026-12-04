@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { suite, assertFits, storageSnapshot as rawStorageSnapshot } from "./support.mjs";
+import { suite, baseURL, assertFits, storageSnapshot as rawStorageSnapshot } from "./support.mjs";
 // #1950: 既読SKIP用の既読記録は端末設定として意図して保存される。セーブ・スロット・セッションの不変だけを確かめる。
 const SEEN_LINES_KEY = "suien_remake_seen_dialogue_lines";
 async function storageSnapshot(page) { const snap = await rawStorageSnapshot(page); delete snap.local[SEEN_LINES_KEY]; return snap; }
@@ -46,6 +46,37 @@ async function assertClean(page) {
 
 await suite("tonari-opening", async check => {
 
+  const portraitEntry = new URL(baseURL);
+  portraitEntry.searchParams.set("look", "vertical");
+  for (const dotBackgrounds of [true, false]) {
+    await check(`portrait-room-framing-${dotBackgrounds ? "dot" : "original"}`, async page => {
+      await setup(page);
+      await page.evaluate(dot => {
+        O531.core.config.dotBackgrounds = dot;
+        O531.launch();
+      }, dotBackgrounds);
+      const opening = page.locator(".vt-opening.tonari-opening");
+      const waitLine = text => page.waitForFunction(text =>
+        document.querySelector('[data-test="vt-text"]')?.textContent.includes(text), text);
+      await waitLine("夕方のtonari。");
+      assert.equal(await opening.getAttribute("data-shot"), "room");
+      const room = await opening.boundingBox();
+      assert.ok(room?.width > 0 && room.height > 0);
+      await page.locator("#vn .vn-next.show").waitFor({ state: "attached" });
+      // 会話を開く操作がそのまま台詞送りにならないよう、冒頭は320msだけ入力を保護する。
+      await page.waitForTimeout(350);
+      await page.locator('[data-test="vt-a"]').tap();
+      await waitLine("窓から差す光が");
+      assert.equal(await opening.getAttribute("data-shot"), "room");
+      assert.deepEqual(await opening.boundingBox(), room, "The next line stays on the same room framing");
+
+      await page.evaluate(() => O531.controller.abort());
+      await page.waitForFunction(() => O531.done);
+      await opening.waitFor({ state: "detached" });
+      await assertClean(page);
+    }, { pageEntry: portraitEntry.href, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  }
+
   for (const [label, options] of [["desktop", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     await check(`${label}-hajime-standing-before-intro-only`, async page => {
       await setup(page);
@@ -68,9 +99,12 @@ await suite("tonari-opening", async check => {
       assert(await standing.evaluate(image => image.complete && image.naturalWidth > 0));
       await assertFits(page, ".vn-box, .vn-controls");
       const text = await page.locator(".vn-text").textContent();
-      await page.locator('[data-test="vn-config"]').click();
+      // #4696: 会話の立ち絵の切替は設定画面から外した（DBG に残る）。保存キーを替え、設定で選んだ時と同じ当て直しを呼ぶ
       for (const style of ["new", "classic"]) {
-        await page.locator(`[data-test="cfg-portrait-style"] button[value="${style}"]`).click();
+        await page.evaluate(async style => {
+          (await import("./js/core/state.js")).config.portraitStyle = style;
+          (await import("./js/vn/engine.js")).refreshPortraits();
+        }, style);
         await page.waitForFunction(() => {
           const image = document.querySelector('.vn-portraits img[data-speaker="hajime"]');
           return image.complete && image.naturalWidth > 0;
@@ -79,8 +113,6 @@ await suite("tonari-opening", async check => {
           await page.evaluate(() => O531.data.portraitInfo("hajime", "smile").src));
         assert.equal(await page.locator(".vn-text").textContent(), text, "Art switching does not advance the scene");
       }
-      await page.locator('[data-test="cfg-close"]').click();
-      await page.locator("#modal.show").waitFor({ state: "hidden" });
       await page.screenshot({ path: path.join(captures, `${label}-hajime-before-intro.png`) });
       // The long thought has two pages on some layouts. Advance only until the actual cut-in begins.
       for (let n = 0; n < 5 && !await page.locator('.cutin[data-char="hajime"]').count(); n++) {

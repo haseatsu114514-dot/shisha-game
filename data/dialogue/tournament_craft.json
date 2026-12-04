@@ -406,7 +406,7 @@
         {
           "speaker": "volk",
           "face": "normal",
-          "text": "まだ足りん。炭を一つ足す"
+          "text": "まだ足りない。炭を一つ足す"
         },
         {
           "speaker": "hajime",
@@ -2147,6 +2147,225 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "（どっちにも、同じだけ。……ましろちゃんらしいな）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "tournament_craft_opening_2_guest",
+      "lines": [
+        {
+          "speaker": "pakki",
+          "face": "normal",
+          "text": "お題はストロベリー！ はじめ、あげは、神崎、クラウドの四選手ですッ！"
+        },
+        {
+          "speaker": "sensu",
+          "face": "normal",
+          "text": "課題の香りをどう届けるか。提供して終わりではないぞ"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "詰め方と熱、それに提供後の二度の調整。つながりを見せてください"
+        },
+        {
+          "speaker": "samechan",
+          "face": "serious",
+          "text": "同じ苺でも、最初の香りも吸い終わりも四台で違うはずじゃ。わしが比べたいのはそこじゃな"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "tournament_craft_mix_single_guest",
+      "lines": [
+        {
+          "speaker": "samechan",
+          "face": "normal",
+          "text": "{flavors}一本か。最初の一口で、客が何を頼んだか思い出せるとよいのう。"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "tournament_craft_mix_blend_guest",
+      "lines": [
+        {
+          "speaker": "samechan",
+          "face": "normal",
+          "text": "{flavors}か。一口目に、どの香りが先に顔を出すかのう"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "tournament_craft_waiting_2_guest",
+      "lines": [
+        {
+          "speaker": "pakki",
+          "face": "normal",
+          "text": "神崎選手、ドラゴンフルーツに苺！ 炭を載せて即、吸い出した！ 蒸らし0分で煙が立ちます！"
+        },
+        {
+          "speaker": "kumicho",
+          "face": "normal",
+          "text": "ドラゴンフルーツは味が崩れにくい。苺を焦がさねえよう熱を見ながら、一気に立ち上げるんでさ"
+        },
+        {
+          "speaker": "samechan",
+          "face": "normal",
+          "text": "椅子に座っておると、煙が来る前のこの間も、けっこう長いのじゃ。"
+        },
+        {
+          "speaker": "pakki",
+          "face": "normal",
+          "text": "クラウド選手は目を閉じて、指で拍を取っています。あげは選手も、じっと台を見て……？"
+        },
+        {
+          "speaker": "kuraudo",
+          "face": "normal",
+          "text": "……煙が上がるまでの間を、聴いてる"
+        },
+        {
+          "speaker": "ageha",
+          "face": "normal",
+          "text": "今しゃべったら、つい触っちゃいそう。ここは待つって決めたの"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "一瞬、あげはの目が、こっちの手元で止まった。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（待ち方まで違う。……俺は、時間と手順を確かめよう）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "tournament_craft_crowd_2_guest",
+      "lines": [
+        {
+          "speaker": "samechan",
+          "face": "normal",
+          "text": "隣の席まで焦りが伝わるぞ。客はまだ水を飲んで待っておる。"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "tournament_craft_aroma_good_guest",
+      "lines": [
+        {
+          "speaker": "samechan",
+          "face": "smile",
+          "text": "{flavors}じゃな。一口目で香りがすっと鼻に抜けたぞ。置いたホースに、また手が伸びそうじゃ。"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "tournament_craft_aroma_work_guest",
+      "lines": [
+        {
+          "speaker": "samechan",
+          "face": "serious",
+          "text": "{flavors}の香りは届いたぞ。最初の一口でもう少し輪郭が立つと、後の香りとの違いも分かりやすいのう"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "tournament_craft_aroma_unknown_guest",
+      "lines": [
+        {
+          "speaker": "samechan",
+          "face": "normal",
+          "text": "{flavors}じゃな。少し水を飲んでから、もう一口待ってみるぞ。"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "tournament_craft_roundend_2_served_guest",
+      "lines": [
+        {
+          "speaker": "pakki",
+          "face": "normal",
+          "text": "提供、全台完了ッ！ 審査員の持ち点が、また動きましたッ！"
+        },
+        {
+          "speaker": "pakki",
+          "face": "normal",
+          "text": "ここからは客席の調整！ 熱がズレたら、残りの持ち点はお隣へ行っちゃいますよ〜♪ ぷぷぷっ！"
+        },
+        {
+          "speaker": "samechan",
+          "face": "normal",
+          "text": "一口目は、四台とも顔が違ったのう。ホースを置いて、次に手が伸びるかを見よう。"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "吸われた分だけ、炭と葉の状態は変わります。提供のときと同じ手では、合いませんよ"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "tournament_craft_roundend_2_care2_guest",
+      "lines": [
+        {
+          "speaker": "pakki",
+          "face": "normal",
+          "text": "二度目の調整、そこまでッ！ 四人とも、台から手を離してくださいッ！"
+        },
+        {
+          "speaker": "pakki",
+          "face": "normal",
+          "text": "炭も葉も、もう触れません！ ここから先は、審査員の舌だけが頼りですッ！"
+        },
+        {
+          "speaker": "samechan",
+          "face": "serious",
+          "text": "三度目じゃな。今度はホースを置いてから、口に何が残るかまで見ておるぞ。"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "tournament_craft_serve_2_guest",
+      "lines": [
+        {
+          "speaker": "pakki",
+          "face": "excited",
+          "text": "審査席、準備完了ッ！ 吸い出した台から、順に提供をお願いしますッ！"
+        },
+        {
+          "speaker": "ageha",
+          "face": "smile",
+          "text": "サメちゃーん、うちの苺、ちゃんと笑ってるから。一口目からよろしくね〜"
+        },
+        {
+          "speaker": "kumicho",
+          "face": "smile",
+          "text": "姉貴、審査席に手ぇ振っても、煙は待っちゃくれやせんぜ"
+        },
+        {
+          "speaker": "ageha",
+          "face": "serious",
+          "text": "振ってないし！ ……ちょっとしか"
+        },
+        {
+          "speaker": "kuraudo",
+          "face": "normal",
+          "text": "……一口目は、イントロ。そこで耳をつかめないと、サビまで聴いてもらえない"
+        },
+        {
+          "speaker": "kumicho",
+          "face": "normal",
+          "text": "あんちゃん、差し出す手が固えや。客は手元の顔から味わうもんでさ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "serious",
+          "text": "……はい。ホースは、両手で渡します"
+        },
+        {
+          "speaker": "",
+          "text": "審査席のサメちゃんは水をひと口飲んでから、差し出されたホースを受け取った。"
         }
       ]
     }

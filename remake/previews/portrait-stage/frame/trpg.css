@@ -575,7 +575,15 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
 #stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"]::before { background: #071416; filter: none; } /* ぼかした地は、もう見えない */
 #stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room { inset: 0; top: 0; height: auto; padding: 0; display: block; box-shadow: none; overflow: hidden; }
 #stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room::before { content: none; }
-#stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room::after { background: none; }
+/* 暗がりは部屋の絵にだけ重ね、手がかり・見出し・ボタンの明るさを保つ。 */
+#stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room::after {
+  inset: 0 0 auto; height: var(--ex-h, 1185px); box-sizing: border-box; border-bottom: 3px solid #d2ae66b0;
+  background: var(--pan-edge-shade, linear-gradient(transparent, transparent)),
+    linear-gradient(180deg, #071317d9 0, #07131700 170px), linear-gradient(0deg, #071317b3 0, #07131700 120px);
+}
+#stage[data-pan="left"] { --pan-edge-shade: linear-gradient(90deg, #04101100 calc(100% - 64px), #041011b8); }
+#stage[data-pan="center"] { --pan-edge-shade: linear-gradient(90deg, #041011b8, #04101100 64px, #04101100 calc(100% - 64px), #041011b8); }
+#stage[data-pan="right"] { --pan-edge-shade: linear-gradient(270deg, #04101100 calc(100% - 64px), #041011b8); }
 #stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room > img { position: absolute; inset: auto; left: calc(-1 * var(--pan-x, 0px)); top: 0; width: var(--ex-w); height: var(--ex-h, 1185px); max-width: none; object-fit: cover; object-position: 50% 50%;
   transition: left .36s cubic-bezier(.3, .7, .3, 1); pointer-events: none; -webkit-user-drag: none; user-select: none; }
 /* 横に払う指は絵の部屋が受ける（絵そのものを掴むと、ブラウザの絵のドラッグが始まって払いが取り消される） */
@@ -605,15 +613,10 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
 #stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room.interactive .trpg-spot.checked > i { color: #d8e7cf; background: #2c4a44; border-color: #cee0c6; }
 #stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room.interactive .trpg-spot.checked > span { color: #cfe0d2; background: #0b1c1ee0; }
 #stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room.interactive .trpg-spot:disabled { opacity: .5; }
-/* 絵の上の端は、上の帯（道具・段の進み）が読めるよう薄く暗く。左右の端は、となりの範囲に続きがあることを示す暗がり */
 #stage .p-pan { display: none; position: absolute; z-index: 30; inset: 0; pointer-events: none; }
+/* DBG の起動枠より手前に出し、左／中／右を押して切り替えられるようにする。 */
+#stage:has(> [data-test="debug-minigame-host"]) > .p-pan { z-index: 101; }
 #stage[data-exploring="true"] .p-pan { display: block; }
-#stage .p-pan::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--ex-h, 1185px); box-sizing: border-box; border-bottom: 3px solid #d2ae66b0;
-  background: linear-gradient(180deg, #071317d9 0, #07131700 170px), linear-gradient(0deg, #071317b3 0, #07131700 120px); }
-#stage .p-pan::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--ex-h, 1185px) - 3px); }
-#stage[data-pan="left"] .p-pan::after { background: linear-gradient(90deg, #04101100 calc(100% - 64px), #041011b8); }
-#stage[data-pan="center"] .p-pan::after { background: linear-gradient(90deg, #041011b8, #04101100 64px, #04101100 calc(100% - 64px), #041011b8); }
-#stage[data-pan="right"] .p-pan::after { background: linear-gradient(270deg, #04101100 calc(100% - 64px), #041011b8); }
 /* 絵の下の段: ◀ ・ 左／中／右 ・ ▶（見えていない範囲の札に、そこでしか見えない「まだ調べていない数」） */
 #stage .p-pan :is(.p-pan-step, .p-pan-panes) { position: absolute; top: calc(var(--ex-h, 1185px) + 12px); height: 84px; pointer-events: auto; }
 #stage .p-pan-step { width: 100px; display: grid; place-items: center; box-sizing: border-box; border: 2px solid #d2ae6680; border-radius: 16px; background: #0b2125e6; color: #ffd98f;

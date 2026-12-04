@@ -2,7 +2,7 @@ import { finishTournamentStep } from "./tournament-finish-step.js";
 import { tournamentResources, restoreTournamentResources, recoverTournamentResources } from "./tournament-resource-snapshot.js";
 import { ChapterSaveError } from "../core/chapter-save.js";
 import { tournamentStandings } from "./tournament-standings.js";
-import { drawRivalForm, rivalScores, tournamentBallot } from "./tournament-ballot.js";
+import { drawRivalForm, rivalScores, tournamentBallot, judgeSpendPlan, roundPick, STANDARD_SPEND } from "./tournament-ballot.js";
 import { initialBaseVotes } from "./tournament-base-votes.js";
 import { payTournamentPrize } from "./tournament-prize.js";
 import { liftRivalScore, observeRivalScore } from "../core/ngplus-difficulty.js";
@@ -14,21 +14,23 @@ export const CH3_PRIZE = 200000;
 export const CONTESTANTS = Object.freeze(["hajime", "ayatori", "steve", "volk"]);
 // Preserve the established tie order independently of how the actor IDs are spelled.
 const tieOrder = (a, b) => CONTESTANTS.indexOf(a) - CONTESTANTS.indexOf(b);
-export const JUDGES = Object.freeze(["emil", "dr_charcoal", "sensu"]);
-export const SPEND = Object.freeze([2, 3, 2, 3]);
+const LEGACY_JUDGES = Object.freeze(["emil", "dr_charcoal", "sensu"]);
+export const JUDGES = Object.freeze([...LEGACY_JUDGES, "uezono"]);
+export const SPEND = STANDARD_SPEND;
 // 試合途中の旧保存は旧基準で最後まで進め、新しい挑戦だけ最新の版を使う。
 // 版2（2026-11-03「3・4章を難しく調整」）は ふつうの腕前で約36%と厳しすぎたため、
 // 版3（2026-11-20 #3916・WIN11「大会自体、7.6.5.3割」）で3人とも−1.5にして約5割にした
-// （`node remake/tools/balance/measure.mjs --chapter 3 --n 300 --seed 1`）。
-export const TOURNAMENT_RULES_VERSION = 3;
+// （`node remake/tools/balance/measure.mjs --chapter 3 --n 300 --seed 1`）。版4で審査席に上園を追加する。
+export const TOURNAMENT_RULES_VERSION = 4;
 export const LEGACY_RIVAL_QUALITY = Object.freeze({ ayatori: 82, steve: 80, volk: 84 });
 export const V2_RIVAL_QUALITY = Object.freeze({ ayatori: 86, steve: 85, volk: 88 });
 export const RIVAL_QUALITY = Object.freeze({ ayatori: 84.5, steve: 83.5, volk: 86.5 });
 
 const rulesVersion = p => p.rulesVersion === undefined ? 1 : p.rulesVersion;
+export const judgesFor = p => !p || rulesVersion(p) >= 4 ? JUDGES : LEGACY_JUDGES;
 function rivalQuality(p) {
   const version = rulesVersion(p);
-  if (version !== 1 && version !== 2 && version !== TOURNAMENT_RULES_VERSION)
+  if (![1, 2, 3, TOURNAMENT_RULES_VERSION].includes(version))
     throw new ChapterSaveError(3, "全国大会の採点規則を確認できません", "_ch3_tournament.rulesVersion");
   return version === 1 ? LEGACY_RIVAL_QUALITY : version === 2 ? V2_RIVAL_QUALITY : RIVAL_QUALITY;
 }
@@ -38,6 +40,7 @@ export const JUDGE_PROFILES = Object.freeze({
   emil: Object.freeze({ prefWeight: 0.20, citrus: -1, contrast: -2, waterChance: 0.25 }),
   dr_charcoal: Object.freeze({ prefWeight: 0.15, citrus: 2, contrast: 2, waterChance: 0.50 }),
   sensu: Object.freeze({ prefWeight: 0.10, citrus: 0, contrast: -1, waterChance: 1 }),
+  uezono: Object.freeze({ prefWeight: 0.20, citrus: 0, contrast: -1, waterChance: 0.75 }),
 });
 
 const copy = value => JSON.parse(JSON.stringify(value));
@@ -57,19 +60,22 @@ function rngFrom(seed) {
 }
 
 /** 挑戦ごとに一度だけ決めて保存する試喫順。綾取は先を狙うが確定はしない。 */
-export function buildTastingPlan(seed) {
+export function buildTastingPlan(seed, judges = JUDGES) {
   const random = rngFrom(seed);
-  return SPEND.map(() => Object.fromEntries(JUDGES.map(judge => {
+  // 上園の試喫順は独立に引き、同じseedなら先の三席の順番も給水も保つ。
+  const uezonoRandom = rngFrom(~seed);
+  return SPEND.map(() => Object.fromEntries(judges.map(judge => {
+    const draw = judge === "uezono" ? uezonoRandom : random;
     const order = [...CONTESTANTS];
     for (let i = order.length - 1; i > 0; i--) {
-      const j = Math.floor(random() * (i + 1));
+      const j = Math.floor(draw() * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];
     }
-    if (order[0] !== "ayatori" && random() < 0.4) {
+    if (order[0] !== "ayatori" && draw() < 0.4) {
       const index = order.indexOf("ayatori");
       [order[0], order[index]] = [order[index], order[0]];
     }
-    const waterAfterSaku = random() < JUDGE_PROFILES[judge].waterChance;
+    const waterAfterSaku = draw() < JUDGE_PROFILES[judge].waterChance;
     return [judge, { order, waterAfterSaku }];
   })));
 }
@@ -113,7 +119,7 @@ export function startAttempt(value, craft) {
   Object.assign(p, {
     rulesVersion: TOURNAMENT_RULES_VERSION, stage: "craft", step: 0, craft: copy(craft), rollback: null,
     rivalForm: drawRivalForm(Object.keys(RIVAL_QUALITY), value.weatherSeed, 3, p.attempts),
-    comparisonBallot: true, votes: initialVotes(), baseVotes: initialBaseVotes(CONTESTANTS), voted: 0, lastVotes: null, roundVotes: [], result: null, failure: null, defeatRead: false,
+    personalBallots: true, comparisonBallot: true, votes: initialVotes(), baseVotes: initialBaseVotes(CONTESTANTS), voted: 0, lastVotes: null, roundVotes: [], result: null, failure: null, defeatRead: false,
     tastingSeed: seed, tastingPlan: buildTastingPlan(seed),
   });
   value.phase = "tournament";
@@ -158,7 +164,8 @@ export function tastingEffect(plan, judge) {
 /** 各審査員の一回分をまとめて確定し、持ち点の二重投入を防ぐ。 */
 export function castVotes(p, round, performance, prefByJudge = null, carryP = 0) {
   if (!p || p.result || round !== p.voted || round < 0 || round >= SPEND.length) return false;
-  const rivals = rivalScores(rivalQuality(p), rulesVersion(p) === TOURNAMENT_RULES_VERSION && p.rivalForm);
+  const judges = judgesFor(p), useRivalForm = rulesVersion(p) >= 3;
+  const rivals = rivalScores(rivalQuality(p), useRivalForm && p.rivalForm);
   if (!Number.isFinite(performance) || performance < 0 || performance > 100)
     throw new ChapterSaveError(3, "全国大会の工程成績を確認できません", "_ch3_tournament.craft / performance");
   const plan = p.tastingPlan?.[round];
@@ -169,11 +176,13 @@ export function castVotes(p, round, performance, prefByJudge = null, carryP = 0)
     return [id, lifted];
   }));
   quality.hajime = bounded(performance);
+  const servedAroma = round > 0 ? p.craft?.tournamentStory?.servedAroma : null;
   const additions = {};
-  for (const [judgeIndex, judge] of JUDGES.entries()) {
+  for (const [judgeIndex, judge] of judges.entries()) {
     const profile = JUDGE_PROFILES[judge], row = p.votes?.[judge];
+    const spend = judgeSpendPlan(p, judge);
     if (!row || CONTESTANTS.some(id => !Number.isInteger(row[id]) || row[id] < 0)
-      || CONTESTANTS.reduce((sum, id) => sum + row[id], 0) !== SPEND.slice(0, round).reduce((sum, n) => sum + n, 0)) {
+      || CONTESTANTS.reduce((sum, id) => sum + row[id], 0) !== spend.slice(0, round).reduce((sum, n) => sum + n, 0)) {
       throw new ChapterSaveError(3, "審査員の持ち点が不足しています", "_ch3_tournament.votes." + judge);
     }
     // 最初の票は吸い出し・提供前の手元評価。残り香は一口目以降だけ効く。
@@ -182,15 +191,18 @@ export function castVotes(p, round, performance, prefByJudge = null, carryP = 0)
       const pref = id === "hajime" ? boundedPref(prefByJudge?.[judge]) : 0;
       const citrus = id === "ayatori" ? profile.citrus : 0;
       const contrast = id === tactic?.affected ? tactic.delta : 0;
-      return bounded(quality[id] + 20 * profile.prefWeight * pref + citrus + contrast);
+      // 上園は提供時の香りを15%見る。香りの個別記録がない台では通常の品質点を使う。
+      const aroma = judge === "uezono" && id === "hajime" && Number.isFinite(servedAroma)
+        ? (servedAroma - quality[id]) * 0.15 : 0;
+      return bounded(quality[id] + 20 * profile.prefWeight * pref + citrus + contrast + aroma);
     };
     const [first, second] = tournamentBallot(
       CONTESTANTS, judgeIndex, round, scoreOf, tieOrder,
-      p.comparisonBallot && rulesVersion(p) === TOURNAMENT_RULES_VERSION, p.rivalForm,
+      p.comparisonBallot && useRivalForm, p.rivalForm,
     );
-    additions[judge] = { first, second, points: { [first]: SPEND[round] - 1, [second]: 1 }, tactic };
+    additions[judge] = { ...roundPick(first, second, spend[round]), tactic };
   }
-  for (const judge of JUDGES) {
+  for (const judge of judges) {
     const { points } = additions[judge];
     for (const [id, amount] of Object.entries(points)) p.votes[judge][id] += amount;
   }
@@ -202,7 +214,7 @@ export function castVotes(p, round, performance, prefByJudge = null, carryP = 0)
 }
 
 export function standings(p) {
-  return tournamentStandings(p, CONTESTANTS, JUDGES, tieOrder);
+  return tournamentStandings(p, CONTESTANTS, judgesFor(p), tieOrder);
 }
 
 /** 実際の制作・二度の調整と全投票が揃うまで結果を確定しない。 */

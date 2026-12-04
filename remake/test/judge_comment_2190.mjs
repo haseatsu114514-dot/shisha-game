@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { ballotFlavorComment, ballotTemperatureComment, ballotRankComment } from "../js/craft/judge-ballot-comment.js";
 import { judgeComment, evaluationOf, feedbackLine } from "../js/craft/feedback.js";
 import { temperatureBands, isIdealTemperature } from "../js/craft/temperature-model.js";
 import { allRecordedTemperaturesIdeal } from "../js/craft/temperature-records.js";
@@ -126,3 +127,70 @@ for (const [part, expected] of [["holes", /針が目印に重なったところ/
 assert.equal(feedbackLine("uezono", "pull", evaluationOf(80)), "いいねえ。次は温度をもっと揃えたいね");
 assert.deepEqual([64, 65, 89, 90].map(value => evaluationOf(value).mark), ["△", "○", "○", "◎"]);
 console.log("PASS: saved stage temperatures drive final comments; composite quality, legacy data and leaf narrowing stay separate");
+
+DB.broadcast = JSON.parse(fs.readFileSync(new URL("../data/broadcast.json", import.meta.url)));
+{
+  const craft = {
+    ...cup(),
+    pull: { temp: .54, score: 49, inZone: true },
+    careHistory: [
+      { temp: .7, score: 84, inZone: false, over: true, under: false },
+      { temp: .35, score: 84, inZone: false, over: false, under: true },
+    ],
+  };
+  const judge = "uezono", voice = DB.broadcast.judgeBallot[judge];
+  assert.equal(ballotTemperatureComment(judge, 1, craft), null);
+  assert.equal(ballotTemperatureComment(judge, 2, craft), voice.ideal);
+  assert.equal(ballotTemperatureComment(judge, 3, craft), voice.hot);
+  assert.equal(ballotTemperatureComment(judge, 4, craft), voice.cold);
+  for (const grade of ["B", "A", "S", "SS", "SSS"]) assert.equal(ballotRankComment(judge, grade), voice.rankGood);
+  for (const grade of ["C", "D"]) assert.equal(ballotRankComment(judge, grade), voice.rankLow);
+  assert.equal(ballotRankComment(judge, null), null);
+  assert.equal(ballotTemperatureComment(judge, 2, {}), null);
+  assert.equal(ballotTemperatureComment(judge, 2, { pull: { ...craft.pull, failed: "burnt" } }), null);
+  assert.equal(ballotTemperatureComment(judge, 2, { pull: { temp: .9, score: 95 } }), voice.hot);
+  assert.equal(ballotTemperatureComment(judge, 2, { pull: { temp: .54, score: 95, inZone: false } }), voice.outside);
+}
+for (const judge of ["uezono", "samechan", "dr_charcoal", "sensu", "emil", "da_silva"]) {
+  for (const [kind, mix, expectedDetail] of [
+    ["single", { lemon: 12, mint: 0 }, "課題の葉"],
+    ["mix", { cola: 1, mint: 4, lemon: 7 }, "課題の葉が58％、残りは清涼系と甘い系統"],
+  ]) {
+    const pool = DB.broadcast.judgeBallot[judge][kind];
+    const expected = pool.map(template => template.replace(/\{base\}|\{blend\}/, expectedDetail));
+    const recent = [];
+    for (let i = 0; i < 12; i++) {
+      const line = ballotFlavorComment(judge, mix, "lemon");
+      assert(expected.includes(line), "Each judge names the actual composition in their own words");
+      assert(!recent.slice(-2).includes(line), "The last two lines do not repeat");
+      recent.push(line);
+    }
+  }
+}
+
+for (const [challenge, mix, expected] of [
+  ["strawberry", { afsahr_strawberry: 4, strawberry: 4, mint: 2, rose: 2 }, "課題の葉が67％、残りは清涼系と花の香り"],
+  ["strawberry", { afsahr_strawberry: 8, strawberry: 4 }, "課題と同系統の葉どうしで67対33"],
+  ["chocolate", { chocolate: 4, mint: 8 }, "課題の葉が33％、残りは清涼系"],
+  ["mint", { mint: 12 }, /課題の葉(?:一本|だけ)/],
+  [null, { peach: 12 }, /果実系(?:一本|だけ)/],
+  [null, { mango: 8, peach: 4 }, "果実系どうしで67対33"],
+  [null, { mango: 4, peach: 4, mint: 5 }, "果実系が62％、残りは清涼系"],
+]) {
+  const line = ballotFlavorComment("emil", mix, challenge);
+  if (expected instanceof RegExp) assert.match(line, expected);
+  else assert(line.includes(expected), `Composition should contain ${expected}: ${line}`);
+  assert.doesNotMatch(line, /マンゴー|ピーチ|ミント|ストロベリー|チョコレート|\{/);
+}
+
+// 同じ文を全銘柄に当てて、銘柄ごとの台本なしで台帳の属性を引けることを確かめる。
+DB.broadcast.judgeBallot.testJudge = { single: ["{base}"] };
+for (const leaf of Object.values(DB.flavorById)) {
+  const expected = DB.broadcast.ballotCategories[leaf.category];
+  assert(expected);
+  assert.equal(ballotFlavorComment("testJudge", { [leaf.id]: 8 }), expected);
+}
+delete DB.broadcast.judgeBallot.testJudge;
+assert.equal(ballotFlavorComment("uezono", { lemon: 0, mint: -1 }), null);
+assert.equal(ballotFlavorComment("uezono", { unknown: 12 }), null);
+console.log("PASS: ballot feedback reflects the required flavor family, proportions, categories and single leaves");

@@ -48,7 +48,7 @@
         },
         {
           "speaker": "tsumugi",
-          "face": "normal",
+          "face": "evil",
           "text": "……同じところで、三回、止まりました"
         },
         {
@@ -71,6 +71,8 @@
           "face": "normal",
           "text": "前に見た煙を、一枚に描きました。右の端は、空けてあります"
         },
+        {"speaker": "", "face": "", "text": "つむぎが画面を少し傾けた。紙の白いところだけが、部屋の灯りで金色になる。"},
+        {"speaker": "tsumugi", "face": "normal", "text": "家の机で描いてる時と、窓際で見る時で、もう二枚あるみたいです"},
         {
           "speaker": "hajime",
           "face": "normal",

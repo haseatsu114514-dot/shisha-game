@@ -12,6 +12,9 @@ export const VOTE_STYLES = Object.freeze([
 /** いままでの審査（累積の平均で各回の票を決める・#2536）。 */
 export const CLASSIC_VOTE_STYLE = "classic";
 
+// 保存済みの設定値を引き継ぐ。作業台はどちらの審査でも共通。
+export const VOTE_SETTING_OPTIONS = [["renewal", "いままで"], ["sakurai", "桜井式"]];
+
 const known = (value) => VOTE_STYLES.some((style) => style.id === value);
 
 /** シーシャ作りの版から決まる審査の方式。 */

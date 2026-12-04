@@ -62,6 +62,9 @@ const enterGame = async (page) => {
     const g = document.querySelector('[data-test="ichi-game"]');
     return g && (g.dataset.phase === "prep" || g.dataset.phase === "serve" || g.dataset.turn === "me");
   }, null, { timeout: 30000 });
+  // 卓の登場演出（ichi-board-in・0.9秒）の途中は、置き場の札がまだ画面の下から上がってくる。終わってから測る（#4613）
+  await page.waitForFunction(() => document.querySelector(".ichi-board")?.getAnimations()
+    .every((a) => a.playState !== "running" || a.effect?.getComputedTiming().endTime === Infinity), null, { timeout: 5000 });
 };
 
 await suite("ichidai-phone-text", async (check) => {
@@ -131,6 +134,13 @@ await suite("ichidai-phone-text", async (check) => {
     await page.locator(`${t("ichi-market")} .ichi-pile-main`).first().tap();
     await confirm("ichi-pack");
     await page.locator(t("ichi-pack")).tap();
+    // 詰めたあと、このターンにすることが残っていなければ相手の番になり、盆は相手の詰め方を見せる。
+    // 次の自分の番で盆がまた開くので、しまってから「ターンを終える」を測る（#4613）
+    await page.waitForFunction(() => !document.querySelector('[data-test="ichi-market"]') || document.querySelector('[data-test="ichi-game"]').dataset.turn !== "me");
+    if (await page.evaluate(() => document.querySelector('[data-test="ichi-game"]').dataset.turn !== "me")) {
+      await page.waitForFunction(() => document.querySelector('[data-test="ichi-game"]').dataset.turn === "me", null, { timeout: 30000 });
+      if (await page.locator(t("ichi-market-close")).count()) await page.locator(t("ichi-market-close")).tap();
+    }
     await page.locator(t("ichi-market")).waitFor({ state: "detached" });
     await confirm("ichi-end");
   }, { ...phone844, ...practice });

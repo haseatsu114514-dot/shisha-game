@@ -1,5 +1,5 @@
 // 心得の盤のはじめての案内（growth-board-tutorial.js・2026-11-02 オーナー）: キャラの台詞ではなく画面の部品を光らせて説明し、
-// 最初の火種（手元が3つになるまでの白火。SBD153）で実際に灯す。観音堂は火種が0でも初回だけ開ける。済んだら二度と出さない。飛ばすこともできる。
+// 最初の火種（手元が3つになるまでの火種。SBD153）で実際に灯す。観音堂は火種が0でも初回だけ開ける。済んだら二度と出さない。飛ばすこともできる。
 import assert from "node:assert/strict";
 import { suite } from "./support.mjs";
 
@@ -29,16 +29,16 @@ const flags = (page) => page.evaluate(() => ({ starter: !!window.T.core.state.fl
 await suite("board-tutorial", async (check) => {
   await check("first-board-explains-step-by-step-with-starter-fire", async (page) => {
     await openKannon(page);
-    // 火種が0でも、はじめての観音堂では盤が開き、最初の白火を3つもらえる（SBD153「最初あるのは3個」。前は6つ）
+    // 火種が0でも、はじめての観音堂では盤が開き、最初の火種を3つもらえる（SBD153「最初あるのは3個」。前は6つ）
     await page.locator(t("board-tutorial")).waitFor();
     assert.equal(await hidane(page), 3);
     assert.equal(await earned(page), 3);
     assert.deepEqual(await flags(page), { starter: true, done: false });
     assert.match(await page.locator(t("board-tutorial")).textContent(), /1 \/ 10/, "案内は10手順（マスの形・右のパネルを足した。SBD116）");
     await page.locator(t("board-tutorial-next")).click(); // 盤
-    // 火種（#1801 U5）: 色の台座は色の火だけなので、白火は「台座を除き」どの盤のマスにも使える
+    // 火種（#1801 U5）: 色の台座は色の火だけなので、火種は「台座を除き」どの盤のマスにも使える
     const wallet = await page.locator(t("board-tutorial")).textContent();
-    assert.match(wallet, /白火は、台座を除き、どの盤のマスにも使える。/);
+    assert.match(wallet, /火種は、台座を除き、どの盤のマスにも使える。/);
     assert.match(wallet, /色つきの火は、ひし形の台座の鍵。/);
     for (let n = 0; n < 3; n++) await page.locator(t("board-tutorial-next")).click(); // 火種・3枚の盤・マスの形
     // 光っているマスを押す → 「灯す」を押す（どちらも押すと次へ進む）
@@ -118,9 +118,9 @@ await suite("board-tutorial", async (check) => {
     assert.equal(await earned(page), CAP);
     assert.match(await page.locator(t("board-tutorial-next")).first().textContent(), /次へ/);
     await page.locator(t("board-tutorial-next")).click();
-    assert.match(await page.locator(t("board-tutorial")).textContent(), /白火を1つ渡しておく/);
-    // 最後の1つで受け取りが上限に届いた: 白火も台座にはまる（盤の「（白火も可）」と同じ決まり）
-    assert.match(await page.locator(t("board-tutorial")).textContent(), /白火は、台座にも、どの盤のマスにも使える。/);
+    assert.match(await page.locator(t("board-tutorial")).textContent(), /火種を1つ渡しておく/);
+    // 最後の1つで受け取りが上限に届いた: 火種も台座にはまる（盤の「（火種も可）」と同じ決まり）
+    assert.match(await page.locator(t("board-tutorial")).textContent(), /火種は、台座にも、どの盤のマスにも使える。/);
   });
 
   await check("late-first-opening-at-cap-grants-nothing", async (page) => {
@@ -130,7 +130,7 @@ await suite("board-tutorial", async (check) => {
     assert.equal(await earned(page), CAP);
     await page.locator(t("board-tutorial-next")).click();
     assert.match(await page.locator(t("board-tutorial")).textContent(), /火種の獲得は上限に届いている/);
-    assert.match(await page.locator(t("board-tutorial")).textContent(), /白火は、台座にも、どの盤のマスにも使える。/);
+    assert.match(await page.locator(t("board-tutorial")).textContent(), /火種は、台座にも、どの盤のマスにも使える。/);
     assert.doesNotMatch(await page.locator(t("board-tutorial")).textContent(), /台座を除き/);
     await page.locator(t("board-tutorial-next")).click(); // 3枚の盤
     await page.locator(t("board-tutorial-next")).click(); // マスの形

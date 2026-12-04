@@ -2,13 +2,17 @@
 import { parseCastSave } from "../core/legacy-cast-save.js";
 import { el } from "../core/util.js";
 import { DB, cgUrl, cgThumbUrl, realName } from "../core/data.js";
-import { layers, loadingNotice } from "../core/ui.js";
+import { layers, loadingNotice, toast } from "../core/ui.js";
 import { withLoadingNotice } from "../core/module-loading.js";
 import { state, SAVE_SLOTS, readSlot } from "../core/state.js";
 import { SE } from "../core/audio.js";
 import { readGalleryProgress, recordGalleryProgress, shouldAnnounceCompletion, markCompletionAnnounced } from "../core/gallery-progress.js";
 import { CHAR_LABELS, GALLERY_TABS, galleryEntries, galleryStats, galleryHint } from "../core/gallery-catalog.js";
 import { printedPurikura, doodledPhoto } from "../core/purikura-photo.js";
+import { awardEntries, awardStats, scanAwards, awardKnownCharacters } from "../core/awards.js";
+import { AWARD_TIERS, AWARD_TIER_ORDER } from "../core/awards-data.js";
+import { awardArt } from "../core/award-art.js";
+import { rewardText, hasReward, claimStatus, claimAward } from "../core/award-rewards.js";
 
 const KEY = "suien_remake_gallery";
 const photoName = id => id === "samechan" ? "サメちゃん" : id === "minto" ? "みんと" : realName(id);
@@ -25,10 +29,122 @@ export function recordCg(id) {
   try { localStorage.setItem(KEY, JSON.stringify([...s])); } catch { /* 記録できなくても遊べる */ }
 }
 
+/**
+ * アワード（#4619）の一覧。獲得済みを新しい順、未獲得は一覧の順。未獲得は名前を伏せてヒントを出す。
+ * 獲得日は出さない（記録は周回・セーブをまたいで残るので。2026-12-03 オーナー「アワードも次の週に引き継ぐので獲得日はいらない」）。
+ * 人ごとのアワードは下の「人ごと」に人の順で並べ、まだ出会っていない人（known に無い人）は顔とヒントも伏せる。
+ * どの札にも報酬を書く（まだ会っていない人の推しフレーバーは伏せる）。onClaim を渡すと（ゲーム中の MENU から開いた時）、
+ * 獲得済みで未受け取りの札に「受け取る」と、上に「まとめて受け取る」を出す。渡さない時（タイトルのギャラリー）は見るだけ。
+ */
+export function galleryAwardsPanel(entries = awardEntries(), { known = new Set(), onClaim = null } = {}) {
+  const stats = awardStats(entries);
+  const time = e => (e.at ? Date.parse(e.at) : 0);
+  const main = entries.filter(e => e.kind !== "character");
+  const people = entries.filter(e => e.kind === "character");
+  const earned = main.filter(e => e.earned).sort((a, b) => time(b) - time(a));
+  const locked = main.filter(e => !e.earned);
+  const tiers = el("div.gal-award-tiers", AWARD_TIER_ORDER.filter(tier => stats.byTier[tier]).map(tier =>
+    el(`span.tier-${tier}`, { title: AWARD_TIERS[tier].label }, [
+      el("img", { src: AWARD_TIERS[tier].cup, alt: AWARD_TIERS[tier].label, decoding: "async" }),
+      el("b", { text: `${stats.byTier[tier].earned}/${stats.byTier[tier].total}` }),
+    ])));
+  const row = e => {
+    const stranger = e.charId && !e.earned && !known.has(e.charId);
+    const hide = !e.earned && (e.hidden || stranger);
+    const tier = AWARD_TIERS[e.tier];
+    return el(`li.gal-award.tier-${e.tier}${e.earned ? "" : ".locked"}`, { dataset: { test: "gal-award-" + e.id, earned: String(e.earned) } }, [
+      el("div.gal-award-art", [
+        // 隠しアワードは絵も伏せる（灰色の絵でも題材が読めてしまう）
+        // 等級は絵の外枠の色（core/award-art.js）。隠しアワード・まだ会っていない人は中の絵を「？」に
+        awardArt(e, "gal-award-icon", { lazy: true, secret: hide }),
+      ]),
+      el("div.gal-award-body", [
+        el("strong.gal-award-name", { text: e.earned ? e.name : "？？？" }),
+        el("span.gal-award-tier", { text: e.earned ? tier.label : `${tier.label}・未獲得` }),
+        el("p.gal-award-cond", { text: stranger ? "まだ出会っていない人のアワード。" : e.earned ? e.condition : e.locked || e.condition }),
+        hasReward(e.reward) ? el("p.gal-award-reward", { text: `報酬：${stranger ? "？？？" : rewardText(e.reward)}` }) : null,
+        e.earned && hasReward(e.reward) ? claimLine(e) : null,
+      ]),
+    ]);
+  };
+  // 受け取りの札。MENU から開いた時だけ押せる。タイトルでは受け取れる場所を書く
+  const claimLine = e => {
+    if (e.claimed) return el("span.gal-award-claimed", { text: "受け取り済み", dataset: { test: "gal-award-claimed-" + e.id } });
+    if (!onClaim) return el("span.gal-award-claim-note", { text: "ゲーム中の MENU →「アワード」で受け取れる" });
+    const status = claimStatus(e.id);
+    return el("button.gal-award-claim", { type: "button", text: status.ok ? "受け取る" : status.reason, disabled: !status.ok,
+      dataset: { test: "gal-award-claim-" + e.id }, onclick: () => onClaim([e.id]) });
+  };
+  const ready = onClaim ? entries.filter(e => e.earned && !e.claimed && claimStatus(e.id).ok) : [];
+  return el("section.gal-awards", { "aria-label": "アワード", dataset: { test: "gallery-awards" } }, [
+    el("div.gal-award-summary", [
+      el("strong", { text: `アワード ${stats.earned} / ${stats.total}（${stats.rate}%）` }), tiers,
+      ready.length ? el("button.gal-award-claim.gal-award-claim-all", { type: "button", text: `まとめて受け取る（${ready.length}）`,
+        dataset: { test: "gal-award-claim-all" }, onclick: () => onClaim(ready.map(e => e.id)) }) : null,
+    ]),
+    el("ul.gal-award-list", [...earned, ...locked].map(row)),
+    people.length ? el("h3.gal-award-section", { text: `人ごと ${stats.byKind.character.earned} / ${stats.byKind.character.total}` }) : null,
+    people.length ? el("ul.gal-award-list.gal-award-people", people.map(row)) : null,
+  ]);
+}
+
+/**
+ * アワードのメニュー（ゲーム中の MENU → システム →「アワード」）。ギャラリーと同じ一覧に「受け取る」を付けて開く。
+ * 縦画面でもギャラリーと同じ縦長の舞台に出る（looks/vertical/live-stage.js の .gal-overlay）。閉じたら解決する。
+ */
+export function openAwards() {
+  if (!state) return Promise.resolve();
+  const saves = [state, ...SAVE_SLOTS.map(slot => readSlot(slot.key))];
+  saves.forEach(value => scanAwards(value));
+  const known = awardKnownCharacters(saves);
+  return new Promise(resolve => {
+    let closed = false, busy = false;
+    const closeButton = el("button.gal-close", { text: "閉じる", dataset: { test: "awards-close" }, onclick: () => close() });
+    const box = el("div.gal.gal-awards-menu", [el("div.gal-head", [el("h2", { text: "AWARDS" }), closeButton])]);
+    const overlay = el("div.gal-overlay", { dataset: { test: "awards-menu" } }, [box]);
+    let panel = null;
+    const draw = () => {
+      const keep = panel?.scrollTop || 0;
+      const next = galleryAwardsPanel(awardEntries(), { known, onClaim: claim });
+      if (panel) panel.replaceWith(next); else box.append(next);
+      panel = next;
+      panel.scrollTop = keep;
+    };
+    async function claim(ids) {
+      if (busy || closed) return;
+      busy = true;
+      try {
+        const got = [];
+        for (const id of ids) { const text = await claimAward(id); if (text) got.push(text); }
+        if (got.length) { SE.get?.(); toast(`受け取った：${got.join("・")}`, { kind: "good", ms: 3600 }); }
+      } finally { busy = false; }
+      if (!closed) draw();
+    }
+    function close() {
+      if (closed) return;
+      closed = true;
+      document.removeEventListener("keydown", onKey);
+      if (overlay.parentNode === layers.modal) { layers.modal.classList.remove("show"); layers.modal.replaceChildren(); }
+      SE.cancel(); resolve();
+    }
+    function onKey(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } }
+    draw();
+    layers.modal.replaceChildren(overlay); layers.modal.classList.add("show");
+    document.addEventListener("keydown", onKey);
+    closeButton.focus({ preventScroll: true }); SE.card();
+  });
+}
+
 export function openGallery() {
   // 旧保存もロード/上書きせず、明示的な実績だけを取り込む。
   recordGalleryProgress(state);
   SAVE_SLOTS.forEach(slot => recordGalleryProgress(readSlot(slot.key)));
+  // アワードも同じく、各枠で満たした条件を「過去の記録」として静かに足す（獲得の知らせは出さない）
+  const saves = [state, ...SAVE_SLOTS.map(slot => readSlot(slot.key))];
+  saves.forEach(value => scanAwards(value));
+  const awards = awardEntries();
+  const knownPeople = awardKnownCharacters(saves);
+  const awardCount = awardStats(awards);
   const progress = readGalleryProgress();
   const entries = galleryEntries(DB.manifest, DB.gallery, progress, seen());
   const stats = galleryStats(entries);
@@ -76,8 +192,25 @@ export function openGallery() {
       // 札は「名前 解放数/総数」だけ（割合は札の title と上の収集率で読む）。5枚の札が横1列に収まり、押せる大きさを保つ
       el("button.gal-tab", { text: `${name} ${tabCount(kind === "all" ? stats : stats.byKind[kind])}`, title: fraction(kind === "all" ? stats : stats.byKind[kind]), role: "tab", "aria-controls": "gallery-items", "aria-selected": kind === tab ? "true" : "false",
         dataset: { kind, test: "gallery-tab-" + kind }, onclick: () => { tab = kind; render(); SE.select(); } })));
+    // 作品とアワード（#4619）の切り替え。アワードは一覧を開いた時の記録で描く
+    let view = "works", awardsPanel = null;
+    const works = [tabs, characters, routes, grid, note, collection, count].filter(Boolean);
+    const switchButton = (id, text) => el("button", { type: "button", text, "aria-pressed": String(id === view),
+      dataset: { view: id, test: "gallery-view-" + id }, onclick: () => setView(id) });
+    const viewSwitch = el("div.gal-switch", { role: "group", "aria-label": "表示する記録" }, [
+      switchButton("works", "作品"), switchButton("awards", `アワード ${awardCount.earned}/${awardCount.total}`),
+    ]);
+    function setView(id) {
+      if (view === id) return;
+      view = id;
+      viewSwitch.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+      if (view === "awards" && !awardsPanel) { awardsPanel = galleryAwardsPanel(awards, { known: knownPeople }); box.append(awardsPanel); }
+      for (const node of works) node.hidden = view !== "works";
+      if (awardsPanel) awardsPanel.hidden = view !== "awards";
+      SE.select();
+    }
     const box = el("div.gal", [
-      el("div.gal-head", [el("h2", { text: "GALLERY" }), collection, count, closeButton]), tabs, characters, routes, grid, note,
+      el("div.gal-head", [el("h2", { text: "GALLERY" }), collection, count, closeButton]), viewSwitch, tabs, characters, routes, grid, note,
     ]);
     const overlay = el("div.gal-overlay", [box, viewer]);
     function closeViewer() {

@@ -28,11 +28,10 @@ async function go(page, pin) {
   await page.locator(dt(`pin-${pin}`)).click();
   await page.locator(dt("map-go")).click();
 }
-async function loadSlot(page, slot = 0) {
+async function loadSlot(page) {
   await page.reload();
-  await page.locator(dt("title-load")).click();
+  await page.locator(dt("title-continue")).click();
   await arm(page);
-  await page.locator(dt(`slot-${slot}`)).click();
 }
 
 async function seed(page, { regulars = false } = {}) {
@@ -58,10 +57,6 @@ async function seed(page, { regulars = false } = {}) {
       value.flags._spot_guide_adam = true;
     }
     if (!progress.advanceToChapterThree(value)) throw new Error("Chapter boundary failed");
-    // 辻占のオババ（章で1〜2回・現れる時間帯は保存の種しだい）が地図の演出を挟まないよう、この章の出現は済んだことにする。
-    const fortune = await import("./js/daily/fortune-schedule.js");
-    const fortunePlan = fortune.fortunePlan({ seed: value.seed, chapter: 3 });
-    value.flags._fortune_wander = { chapter: 3, shown: fortunePlan.map(() => null), used: fortunePlan.map(() => true) };
     // 章頭の回想・調べもの・章題は ch2_tournament が見る。ここは準備1日目の朝のtonariから。
     value.flags._ch3_prep.step = 3;
     value.flags._ch3_intro.titleSeen = true;
@@ -77,7 +72,7 @@ async function seed(page, { regulars = false } = {}) {
 await suite("ch3-departure-prep", async check => {
   await check("three-prep-days-at-home-then-shinkansen-to-tokyo-day-one", async page => {
     await seed(page);
-    await loadSlot(page, 0);
+    await loadSlot(page);
     // 準備1日目の朝: スミさんの段取りの後、地元の地図（日常ループ）。
     await mapReady(page, { day: 29, slot: 0 });
     let state = await get(page);
@@ -97,7 +92,7 @@ await suite("ch3-departure-prep", async check => {
     assert.equal(state.flags._ch3_prep.departed, false);
     assert.match(await page.locator(".hud").innerText(), /あと2日/);
     // 2日目の昼で保存→リロード→同じ日・時間帯から再開（準備の地図のまま）。
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await mapReady(page, { day: 30, slot: 0 });
     assert.equal((await get(page)).flags._ch3_prep.step, 4);
     await recordEntered(page);
@@ -128,7 +123,7 @@ await suite("ch3-departure-prep", async check => {
   // N3a: 準備期間の来店で、地元の常連が一度だけ送り出しの会話をする（2回目はいつもの来店）。
   await check("hometown-regular-send-off-talk-once", async page => {
     await seed(page, { regulars: true });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await mapReady(page, { day: 29, slot: 0 });
     await recordEntered(page);
     assert.equal(await page.locator(`${dt("pin-adam")} .evt-badge.story`).count(), 1, "EDEN shows that there is something new");

@@ -1,4 +1,4 @@
-import { normalizeCommuteState, chooseMorningCity, readMorningStationCommute, returnCityHome } from "./ch2-commute.js";
+import { normalizeCommuteState, chooseMorningCity, readMorningStationCommute, returnCityHome, travelToLocalInvitation } from "./ch2-commute.js";
 import { spendableMoney } from "../core/travel-budget.js";
 import { CH2_CITY_NAME, HOME_CITY_NAME } from "../core/city-locations.js";
 // 第2章の自由日。日常の消費・練習・保存・LIME・就寝は既存calendarを使う。
@@ -20,7 +20,7 @@ import { MAP, STOPS, ROOMS } from "./ch2-city-data.js";
 import { dayOneProgress, recordCityVisit } from "./ch2-progress.js";
 import { chapterTwoNights, storyVisitDue, readStoryVisit, readChapterTwoDayScene } from "./ch2-story.js";
 import { craftPrepDue, offerCraftPrep } from "./ch2-craft-prep.js";
-import { agehaStoryScene, agehaLaterScene, AGEHA_BADDAY, AGEHA_LATER_SCENES, chapterTwoDaySceneDue, syncAgehaVibes } from "./ch2-story-data.js";
+import { agehaStoryScene, agehaLaterScene, AGEHA_BADDAY, AGEHA_LATER_SCENES, chapterTwoDaySceneDue, strawberryTrialReady, syncAgehaVibes } from "./ch2-story-data.js";
 import { CH2_VISIT_STORIES, ch2VisitDone, ch2VisitReady } from "../core/affinity-stages.js";
 import { BOND_QUESTIONS, BOND_FINALES, playQuestionVisit, questionVisitDue, finaleAtVisit, playFinale } from "../daily/bonds.js";
 import { consultLessons } from "../core/growth.js";
@@ -177,8 +177,10 @@ export async function visitPreparationSpot(spot, { staminaGuard, roamer = null, 
   if (storyVisit) return visitStoryAtHome(spot, storyVisit, { staminaGuard });
   // 第2章の大会準備で一台作る（VOL13・ch2-craft-prep.js）。「いつものtonari」なら通常の tonari メニューへ（null）。
   const craftPrep = spot.kind === "tonari" ? craftPrepDue(state) : null;
-  if (craftPrep) return offerCraftPrep(craftPrep, { staminaGuard, bg: bgRef("bg_tonari_inside") });
-  if (spot.region !== "widehanga") return null;
+  if (craftPrep) return offerCraftPrep(craftPrep, {
+    staminaGuard, bg: bgRef("bg_tonari_inside"), trial: strawberryTrialReady(state, DB.dialogues),
+  });
+  if (spot.region !== "widehanga" || spot.id === "rojiura_cinema") return null;
   if (!(await staminaGuard(spot.stamina))) return { used: false, exerted: false };
   const owner = state, id = spot.charId;
   if (spot.id === CITY_SHOP.id) {
@@ -392,6 +394,7 @@ export async function runChapterTwoPreparation() {
   normalizeCommuteState(state);
   const startDay = dayOneProgress(state).startDay;
   const nightEvents = chapterTwoNights(startDay);
+  let trialNoticeShown = false;
   // 現行の卓は通常シフト後に集まれる。準備開始だけで旧DAY8の空き予定を追加しない。
   // 保存済みの個別予定・部員・連絡先はそのまま引き継ぐ。
   state.flags._ch2_preparation_started = true;
@@ -410,14 +413,27 @@ export async function runChapterTwoPreparation() {
       ? returnCityHome() : true,
     startNextDay: true, untilDay: startDay + 13, tournamentName: "HAZE: OPEN CLOUD",
     // LIMEの会場が地元と分かる場合も、面会の前に既存の帰路を通す。
-    beforeInvitation: destination => destination && (destination.region || "home") === "home"
-      ? returnCityHome() : true,
+    beforeInvitation: travelToLocalInvitation,
     mapOptions: () => ({
       regionId: state.flags._ch2_region,
+      onShown: () => {
+        // DAY10は夜の本編があるため、昼もtonariに入れない。
+        if (!trialNoticeShown && state.day === startDay + 9 && strawberryTrialReady(state, DB.dialogues)) {
+          trialNoticeShown = true;
+          toast("苺の試作はDAY11・12に、地元のtonariで", { ms: 4500 });
+        }
+      },
       regions: [
-        { id: "home", label: `地元・${HOME_CITY_NAME}`, background: () => bgUrl(`bg_osu_map_${timeOfDay()}`), spots: () => allSpots().filter(spot => spot.kind !== "trpg")
-          .map(spot => spot.kind === "tonari" ? { ...spot, hasNew: () => !!craftPrepDue(state) || hasNewEvent(spot) } : spot) },
-        { id: "widehanga", label: `隣町・${CH2_CITY_NAME}`, background: () => MAP[timeOfDay()], spots: () => [...PREPARATION_SPOTS, CITY_SHOP, ...knownCityOutings(state).filter(spot => spot.kind !== "trpg"), trpgSpot()].filter(Boolean) },
+        { id: "home", label: `地元・${HOME_CITY_NAME}`, background: () => bgUrl(`bg_osu_map_${timeOfDay()}`), spots: () => allSpots("home").filter(spot => spot.kind !== "trpg")
+          .map(spot => {
+            if (spot.kind !== "tonari") return spot;
+            const trial = strawberryTrialReady(state, DB.dialogues);
+            return {
+              ...spot, visitHint: trial ? "苺の試作" : spot.visitHint,
+              hasNew: () => trial || !!craftPrepDue(state) || hasNewEvent(spot),
+            };
+          }) },
+        { id: "widehanga", label: `隣町・${CH2_CITY_NAME}`, background: () => MAP[timeOfDay()], spots: () => [...PREPARATION_SPOTS, CITY_SHOP, ...knownCityOutings(state).filter(spot => spot.kind !== "trpg"), trpgSpot(), ...allSpots("widehanga")].filter(Boolean) },
       ],
       onRegionChange: id => {
         state.flags._ch2_region = id;

@@ -1,4 +1,6 @@
 // 第3章・東京到着から全国大会前夜までを、場面単位で保存する。
+import { withMinigameStyles } from "../minigames/minigame-styles.js";
+import { ROKURO_PLACE, kilnPiece, workshopOpen } from "../core/rokuro.js";
 import { DB, bgUrl, displayName, loadConfessionDialogue } from "../core/data.js";
 import { TOURNAMENT_VENUE_BG } from "../core/tournament-venues.js";
 import { el } from "../core/util.js";
@@ -11,10 +13,9 @@ import { awardSceneExp, consultLessons, readyLessons } from "../core/growth.js";
 import { state, save, timeOfDay } from "../core/state.js";
 import { layers, showScreen, setBg, enterScene, chapterTitle, toast, withScenePreparation, withSceneLoading } from "../core/ui.js";
 import { chapterTitleEntry } from "../core/chapter-title-art.js";
-import { saveFlow } from "../scenes/saves.js";
 import { play, hooks } from "../vn/engine.js";
 import { playChapterPoem } from "../scenes/chapter-poem.js";
-import { stopBgm, playBgm } from "../core/audio.js";
+import { stopBgm, playBgm, preloadBgm } from "../core/audio.js";
 import { shinkansenRide, sceneMoment } from "../core/scene-motions.js";
 import { onDialogueEnter } from "../daily/romance.js";
 import { pendingFriendLime, readFriendLime } from "./friend-entry.js";
@@ -73,7 +74,7 @@ function menuButton(owner) {
 }
 
 const openMenu = createChapterMenu({
-  current, test, title: "東京編 MENU", glossaryAvailable: () => true,
+  current, test, title: "東京編 MENU",
   rulesAvailable: () => true, rulesLabel: "大会の規則",
 });
 
@@ -154,6 +155,13 @@ export function beginChapterThree() {
   return openChapter(true);
 }
 
+async function loadTournament() {
+  const [mod] = await withSceneLoading(Promise.all([
+    import("./ch3-tournament.js"), withMinigameStyles("tournament"),
+  ]), "全国大会を準備しています…");
+  return mod;
+}
+
 export async function resumeChapterThree() {
   if (state?.chapter !== 3) return false;
   if (state.flags?._ch3_tournament_won || state.flags?._ch3_aftermath || state.flags?._ch3_cleared) {
@@ -168,7 +176,10 @@ export async function resumeChapterThree() {
     return openChapter(false, error);
   }
   if (tournament) {
-    await (await import("./ch3-tournament.js")).runChapterThreeTournament();
+    const owner = state;
+    const mod = await loadTournament();
+    if (state !== owner) return false;
+    await mod.runChapterThreeTournament();
     return true;
   }
   return openChapter(false);
@@ -185,11 +196,13 @@ async function openChapter(advance, resumeError) {
   await perform(owner, async () => {
     if (resumeError) throw resumeError;
     // 台本不足のまま第2章のクリアセーブを進めない。
-    await withSceneLoading(loadIntroDialogues(), "東京の場面を準備しています…");
+    void preloadBgm("tonari");
+    await withSceneLoading(Promise.all([loadIntroDialogues(), withMinigameStyles("ch3")]), "東京の場面を準備しています…");
     if (!current(owner)) return;
     if (advance) {
       if (!advanceToChapterThree(state)) return;
       stopBgm();
+      void preloadBgm("tonari"); // 前章で同じ曲が鳴っていた場合も、停止後に次の再生へ備える。
       save();
     }
     if (!current(owner)) return;
@@ -321,6 +334,7 @@ async function renderPrep(owner) {
   }
   if (prep.step === 5) {
     stopBgm();
+    void preloadBgm("tonari");
     if (!await readPrologue(owner, "ch3_train_departure", "bg_ch3_train_arrival")) return;
     prep.step = 6;
     save();
@@ -429,10 +443,9 @@ async function renderStage(owner) {
     if (!await chapterGrowthNight(owner, () => current(owner), { evePlace: "tokyo_shrine" })) return;
     card(owner, "ready", "全国大会の朝", "綾取、スティーブ、ヴォルクと同じ舞台へ。手順と、昨日決めた一台を確かめる。", [
       button(owner, "HAZE: NATIONAL TOKYOへ", "tournament", async () => {
-        const mod = await withSceneLoading(import("./ch3-tournament.js"), "全国大会を準備しています…");
-        await mod.runChapterThreeTournament();
+        const mod = await loadTournament();
+        if (current(owner)) await mod.runChapterThreeTournament();
       }, true),
-      button(owner, "ここまでをセーブ", "complete-save", () => saveFlow()),
     ], "四人一斉に制作し、客席への提供と二度の調整まで競います。");
     return;
   }
@@ -725,7 +738,7 @@ async function renderFreeTime(owner, window) {
       : "大会前夜。誰と過ごすか、決めきれないまま夜になった。"
       : eligible ? `${name}と${plan.met ? "東京の街を散歩する" : "東京駅で合流する"}時間になった。`
       : plan ? "この時間は静かに過ごそう。会えなくても、二人の関係は変わらない。"
-        : "次の予定まで、少し時間がある。地図で行き先を選ぶか、休んで過ごそう。", [
+        : social.tokyoVisitReminder() || "次の予定まで、少し時間がある。地図で行き先を選ぶか、休んで過ごそう。", [
     ...(eligible ? [button(owner, eveningNow ? "前夜を過ごす" : plan.met ? "二人で散歩する" : "東京駅へ迎えに行く", "visit", async () => {
       const kind = plan.met ? "date" : "meetup";
       if (dueTokyoVisit(state, window)?.id !== plan.id) return;
@@ -779,6 +792,8 @@ function freeTimeChoices(value) {
     ...(canReflect(value) ? [{ id: "reflect", place: "shrine", label: "池の弁天堂で振り返る", reasonText: "学んだことを火にして、心得の盤に灯す", ok: true, consumes: false, reflect: true }] : []),
     // 夜だけ、路地の地下のクラブSEAMでDJ（時間を使わない。初回は店主の針間ヨルとの出会い。DJS11）
     ...djNightChoices(value, window),
+    ...(workshopOpen(value) ? [{ id: "kumogama", place: "kumogama", label: ROKURO_PLACE.label,
+      reasonText: kilnPiece(value) ? "窯の器を見に行く" : "ろくろ体験・昼の行動1回・3,000円", ok: true, consumes: !kilnPiece(value) }] : []),
     ...availableChapterThreeTrials(value).map(trial => ({ id: `trial-${trial.id}`, trialId: trial.id, place: "mukai",
       label: `作業台で${trial.label}`, reasonText: "聞いたことを、自分の一台で確かめる", ok: true, consumes: false })),
   ];
@@ -798,6 +813,19 @@ async function openTokyoMap(owner) {
     const action = actions.find(item => item.id === selection.action);
     if (action?.trialId) { await runTrial(owner, action.trialId); return; }
     if (action?.reflect) { await reflectAt("tokyo_shrine"); if (current(owner)) await renderStage(owner); return; }
+    if (action?.id === "kumogama") {
+      const { visitWorkshop } = await withSceneLoading(import("../daily/rokuro-workshop.js"), "工房を開いています…");
+      if (!current(owner)) return;
+      const controller = owner.controller = new AbortController();
+      try {
+        const sameWindow = () => current(owner) && state.day === window.day && state.slot === window.slot
+          && chapterThreeFreeTime(state)?.id === window.id;
+        if (await visitWorkshop({ signal: controller.signal, isCurrent: sameWindow }) && sameWindow()
+          && completeChapterThreeFreeTime(state, window.id)) save();
+      } finally { if (owner.controller === controller) owner.controller = null; }
+      if (current(owner)) await renderStage(owner);
+      return;
+    }
     if (action?.dj) { await visitClub(owner); if (current(owner)) await renderStage(owner); return; }
     if (action) await goOuting(owner, window.id, action.id);
   }

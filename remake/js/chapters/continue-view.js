@@ -2,6 +2,7 @@
 // 2026-11-13 オーナー決定（#2524・CV61）: 本編の既定は C 漫画の大ゴマ（layout:"manga"・continue-looks.js）。
 // 前の版の neon（筆文字・円形HUD・鋭角ボタン）と保留中の A 熾火（ember）も残す。立ち絵は continuePortraitStyle で新バージョン。
 import { el } from "../core/util.js";
+import { TOURNAMENT_DAY } from "../core/rules.js";
 import { createNeonClock, createNeonAtmosphere } from "./continue-neon.js";
 import { CONTINUE_LOOKS, decorateContinueLook } from "./continue-looks.js";
 import { DB, img, portraitInfo } from "../core/data.js";
@@ -32,7 +33,7 @@ const HEAD_PADDING = 24;
 const NEON_FACE_PX = 524.8;
 const NEON_FACE_CENTER_Y = 273;
 
-export function createContinueView({ script, speaker, character, lover = speaker !== "sumi", layout = "neon", background = "stage", onType = null }) {
+export function createContinueView({ script, speaker, character, chapter, lover = speaker !== "sumi", layout = "neon", background = "stage", onType = null }) {
   // C 漫画（manga・本編の既定）と A 熾火（ember・保留）（CV58〜CV61）。部品の組み方は neon と同じで、飾りと CSS だけが違う。
   const look = CONTINUE_LOOKS.includes(layout) ? layout : null;
   const neon = layout === "neon" || !!look;
@@ -79,10 +80,10 @@ export function createContinueView({ script, speaker, character, lover = speaker
   const next = el("button.go-next", { type: "button", text: "›", "aria-label": "台詞を送る", dataset: { test: "continue-next" } });
   const proceed = el("button.go-proceed", { type: "button", text: "進む →", hidden: true, dataset: { test: "continue-proceed" } });
   // セリフと区別できる2択ボタン。見た目はCSS、文言は実テキストで表示する。
-  // セリフと区別できる2択ボタン。見た目はCSS、文言は実テキストで表示する。
-  const retry = el("button.go-choice.go-retry", { type: "button", "aria-label": "最初から再挑戦", dataset: { test: "retry" } },
+  const retryLabel = chapter === 1 ? `DAY${TOURNAMENT_DAY}の大会から再挑戦` : "最初から再挑戦";
+  const retry = el("button.go-choice.go-retry", { type: "button", "aria-label": retryLabel, dataset: { test: "retry" } },
     [...(neon ? choiceFrames() : []),
-      el("span.go-choice-label", { text: topActions ? "する" : "最初から再挑戦" })]);
+      el("span.go-choice-label", { text: topActions && chapter !== 1 ? "する" : retryLabel })]);
   const quit = el("button.go-choice.go-quit", { type: "button", "aria-label": "諦める・タイトルへ戻る", dataset: { test: "game-over-title" } },
     [...(neon ? choiceFrames() : []),
       el("span.go-choice-label", { text: "諦める" })]);

@@ -41,15 +41,34 @@ export const PORTRAIT_STILLS = new Set([
   "cg_bond_ayatori",
   "cg_bond_steve",
   "cg_bond_sheikh",
-  // #4468 つむぎ・恋人サービス試し（プレビュー用。横の元絵なし）
-  "cg_tsumugi_lover_peek",
-  "cg_tsumugi_lover_lookback",
-  "cg_tsumugi_lover_change",
-  "cg_tsumugi_lover_sketchcover",
-  "cg_tsumugi_lover_bathpeek",
+  // 第4章の水着回・解散後の二人の時間（縦だけの絵・portrait_only。2026-12-02 オーナー t508u 採用、Issue #4481）。
+  // 凛想の濡れたタオルの絵（#4468）もここに無いと縦で出なかったので、一緒に足す。原画は asset_sources/beach-lover-stills-20261202/。
+  "cg_rio_lover_wet",
+  // #4601 作り直し採用（2026-12-03・オーナー t544u: rio H / hiyori H / samechan A。縦だけの絵・portrait_only）
+  "cg_rio_lover_desk", "cg_samechan_lover_pool", "cg_hiyori_lover_sento",
+  // #4592 つむぎの恋人の追加場面（縦だけの絵・portrait_only。2026-12-04 オーナー「推奨で」: 空いていた lv1_b・lv5_b の2本だけ採用）
+  "cg_tsumugi_lover_peek", "cg_tsumugi_lover_bathpeek",
+  "cg_ch4_beach_lover_tsumugi", "cg_ch4_beach_lover_minto", "cg_ch4_beach_lover_rio", "cg_ch4_beach_lover_ageha",
+  "cg_ch4_beach_lover_mashiro", "cg_ch4_beach_lover_samechan", "cg_ch4_beach_lover_hiyori", "cg_ch4_beach_lover_noor",
+  // 第5章の修羅場の反応（縦だけの絵・portrait_only。1枚1人、はじめの視点。2026-12-03 オーナー決定、Issue #4690）。
+  "cg_ch5_shuraba_rio", "cg_ch5_shuraba_mashiro", "cg_ch5_shuraba_samechan", "cg_ch5_shuraba_minto",
+  "cg_ch5_shuraba_ageha", "cg_ch5_shuraba_hiyori", "cg_ch5_shuraba_tsumugi", "cg_ch5_shuraba_noor",
+  // ヒロイン同士の百合スチル（縦だけの絵・portrait_only。2026-12-03 オーナー承認、Issue #4691 ペア2 ひより×みんと）。
+  // 画像は未生成のため、着地までは PENDING_PORTRAIT_STILLS で先読みと表示を抑止し、既存の立ち絵・表情で成立させる。
+  "cg_hiyori_minto_seat",
 ]);
 
-/** 縦の絵の URL（無ければ null） */
+/** 登録・配線済みだが画像ファイル（remake/img/cgs/portrait/<id>.webp）が未着地のスチル。画像を追加したらここから外す。 */
+export const PENDING_PORTRAIT_STILLS = new Set([
+  "cg_hiyori_minto_seat",
+  // 第5章の修羅場の反応（Issue #4690。絵は未生成）
+  "cg_ch5_shuraba_rio", "cg_ch5_shuraba_mashiro", "cg_ch5_shuraba_samechan", "cg_ch5_shuraba_minto",
+  "cg_ch5_shuraba_ageha", "cg_ch5_shuraba_hiyori", "cg_ch5_shuraba_tsumugi", "cg_ch5_shuraba_noor",
+]);
+
+/** 縦の絵の URL（無ければ null。画像未着地のスチルも 404 や空白表示を防ぐため null を返す） */
 export function portraitStillUrl(id) {
-  return id && PORTRAIT_STILLS.has(id) ? imgFileUrl(`cgs/portrait/${id}.webp`) : null;
+  return id && PORTRAIT_STILLS.has(id) && !PENDING_PORTRAIT_STILLS.has(id)
+    ? imgFileUrl(`cgs/portrait/${id}.webp`)
+    : null;
 }

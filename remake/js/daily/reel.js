@@ -553,7 +553,7 @@ export function applyReward(r) {
     if (step(key) > Math.max(1, Math.ceil(before[key] / 10))) r.starTo = step(key);
   }
   r.applied = true;
-  save();
+  save({ quiet: true });
 }
 
 const bonusKind = (r) => r.role === "freeze" ? "FREEZE" : r.role === "rare" ? "PREMIUM"
@@ -709,7 +709,7 @@ async function learnOnce(key, text, reel, host) {
   if (state.reel !== reel || widget !== host || !alive() || reel.learned?.[key]) return;
   bubble(text, 2400);
   (reel.learned ||= {})[key] = true;
-  save();
+  save({ quiet: true });
   await sleep(2400);
 }
 const recent = [];
@@ -773,12 +773,14 @@ export function mountReel(host, { delay = 500 } = {}) {
   // 初回説明を読み終えた旧セーブには、設定の説明が増えたことを一度だけ知らせる（画面は止めない）
   if (state.reel.introDone && !state.reel.settingGuideDone) {
     state.reel.settingGuideDone = true;
-    save();
-    toast("パッキースロットに『設定』の説明が増えたよ。パッキーをタップして、ノートの遊び方で読めるよ");
+    save({ quiet: true });
+    toast("パッキースロットに『設定』の説明が増えたよ。メニューのスロットノートで読めるよ");
   }
   const queue = state.reel.pending;
   const notice = !!state.reel.settingNotice;
   if (!queue.length && !notice) return Promise.resolve();
+  // 抽選済みの列を保存してから演出を再生する。保存できなければ結果は次の再生まで保留する。
+  if (!save({ quiet: true })) return Promise.resolve();
   busy = true; // 初回説明の待機中も、再マウントで別の演出を始めない。
   current = (async () => {
     try {
@@ -800,7 +802,7 @@ export function mountReel(host, { delay = 500 } = {}) {
           applyReward(r);
           if (r.applied === false) return;
           queue.shift();
-          save();
+          save({ quiet: true });
         }
         if (items.length) setStops(owner.reel.shown);
         return;
@@ -814,7 +816,7 @@ export function mountReel(host, { delay = 500 } = {}) {
         await presentSpin(r, fast);
         if (state !== owner || queue[0] !== r || r.applied === false) return;
         queue.shift();
-        save();
+        save({ quiet: true });
       }
     } catch (e) {
       console.warn("[reel]", e); // 次の再生で保留中の結果を再開する。
@@ -854,7 +856,7 @@ async function presentSettingChange({ skipAnimation = false } = {}) {
   reel.settingNotice = false;
   const hint = settingHint(ensureSetting(reel));
   rememberHint(hint);
-  save();
+  save({ quiet: true });
   if (skipAnimation) { toast(hint); return; }
   if (!alive()) return;
   widget.classList.add("setting-change");
@@ -896,7 +898,7 @@ async function presentSpin(r, fast) {
   const tensionMs = tension ? 560 : 0;
   let pres = null;
   if (!fast && !r.cued && !r.overlap && !r.premium && r.variant === "after" && (r.role === "reg" || r.role === "big")) {
-    const patterns = [{ id: "beat", weight: 50 }, { id: "sync", weight: 25 }, { id: "reach", weight: 25 }];
+    const patterns = [{ id: "beat", weight: 66 }, { id: "sync", weight: 33 }, { id: "reach", weight: 1 }];
     let seen = Array.isArray(state.reel.seenPres) ? state.reel.seenPres : [];
     if (patterns.every(({ id }) => seen.includes(id))) seen = [];
     pres = pickWeighted(Math.random, patterns.map(({ id, weight }) => ({
@@ -1653,7 +1655,7 @@ export function openNote() {
 // 初回のみ: パッキーのアプリ説明（タップ・キー送り）
 const INTRO_LINES = [
   "ボクはパッキー！ C.STATION公式アプリ『MOKUMOKUパッキー』、インストール完了〜！",
-  "体力を使う自由行動で、スロットがかってに1回転！ ボクの顔をタップするとノートが見られるよ",
+  "体力を使う自由行動で、スロットがかってに1回転。当たると経験値！ メニューでスロットノートが見られるよ",
 ];
 let installation = null;
 /** 会場で導入し、説明直後に最初の一回を体験する。再訪・再開では増やさない。 */
@@ -1668,15 +1670,16 @@ export function installReel() {
     if (!reel.installed && !reel.introDone && !reel.count && !reel.pending.length) {
       owner.flags._pakki_first_spin_pending = true;
     }
-    reel.installed = true;
-    owner.flags.pakki_app_installed = true;
-    save();
+    if (!reel.installed || !owner.flags.pakki_app_installed) {
+      reel.installed = true;
+      owner.flags.pakki_app_installed = true;
+      save();
+    }
     if (!reel.introDone && !await showIntro()) return;
     if (state !== owner || !owner.flags._pakki_first_spin_pending) return;
     delete owner.flags._pakki_first_spin_pending;
     // 既に行動の回転がある場合はそれを見せ、体験分を追加抽選しない。
     if (!reel.count && !reel.pending.length) commitSpinSeries();
-    save(); // 抽選結果と体験済みの印を、演出に入る前に同じ保存へ。
     await presentNow({ label: "はじめてのスロット" });
   })().finally(() => {
     if (installation === run) installation = null;
@@ -1711,7 +1714,7 @@ function showIntro() {
       if (read) {
         owner.reel.introDone = true;
         owner.reel.settingGuideDone = true;
-        save();
+        save({ quiet: true });
       }
       // LOADで捨てた画面や、閉じる直前に別の画面に移った場合はフォーカスを戻さない。
       if (state === owner && !layers.modal.childElementCount && previousFocus?.isConnected) {

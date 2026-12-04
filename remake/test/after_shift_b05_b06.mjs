@@ -117,6 +117,7 @@ synthetic("ui.js", {
 });
 synthetic("audio.js", { SE: new Proxy({}, { get: () => () => {} }), playBgm() {}, currentBgm: () => null });
 synthetic("bus.js", { on: (_, fn) => { hudListener = fn; return () => { hudListener = null; }; } });
+synthetic("awards.js", { grantAward() {} }); // アワード（#4619）の記録はこの検査の外（test/awards.mjs）
 synthetic("axe.js", { runAxeThrow: async () => {} });
 synthetic("engine.js", {
   play: async (scene, { signal } = {}) => {
@@ -132,7 +133,6 @@ synthetic("spots.js", {
   visitChar: async (id) => { visitCalls.push(id); return true; },
   hasNewStory: () => storyReady,
 });
-synthetic("fortune-rumor.js", { hearFortuneRumor: async () => false });
 synthetic("session.js", { DRILLS: {} });
 synthetic("weather.js", { isRainy: () => false });
 // 店番（フロア営業・TFL62）の画面は差し替える。チュートリアルはすぐ済み、営業は floorOutcome を返す（null＝途中で LOAD・中断）

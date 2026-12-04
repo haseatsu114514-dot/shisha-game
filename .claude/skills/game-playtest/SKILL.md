@@ -50,8 +50,8 @@ Use this skill to test browser games the way players experience them: through bo
 - reduced-motion behavior for UI transitions
 - keyboard, pointer, and pause-state handling
 - actual scaled text and touch-target size, rather than only logical stage coordinates
-- the approved game layout at 390×844 in the ordinary preview, with a shorter portrait viewport when relevant
-- landscape at 844×390 for scenes that still require it and for checking the rotation prompt
+- the approved game layout in the vertical look (`?look=vertical`) at 390×844, with a shorter portrait viewport when relevant
+- landscape is no longer used: do not capture landscape screenshots or show them to the owner. If a scene has no vertical version yet, report that instead (AGENTS.md「画面は縦画面で見る・見せる」). Existing automated tests that run in landscape stay as they are
 - actual iPhone/Safari checks only when that device/browser was used; label Chromium emulation accurately
 
 ## Reporting Standard

@@ -3,6 +3,7 @@
 // 見た目は css/look-vertical.css（下画面の高さは --ctrl-h。試作の会話画面と同じ・VPN16）。寸法は試作（remake/previews/portrait-stage/）と同じ比で、スマホの幅 39 を 1 単位（--u）として組む。
 // 中身（どの絵・どの文・どのボタン）は場面ごとの部品（looks/vertical/*.js）が入れる。ここは置き場所と押した時の振り分けだけ。
 import { el } from "../../core/util.js";
+import { dotVerticalFocus } from "../../core/dot-art.js";
 
 // 文字の代わりに使う絵記号（24×24・線画。試作の ICONS と同じ形）
 export const ICONS = {
@@ -24,6 +25,24 @@ export const ICONS = {
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   think: '<path d="M7 15a4 4 0 0 1-.5-7.9 5 5 0 0 1 9.6-.9A4.2 4.2 0 0 1 17 15z"/><circle cx="8.5" cy="18.5" r="1.2"/><circle cx="5.5" cy="21" r=".8"/>',
   board: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/>',
+  pin: '<path d="M12 21s7-6.3 7-12a7 7 0 1 0-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="9" r="2.3"/>',
+  shisha: '<path d="M8 3h8l-1.5 4h-5L8 3zM12 7v6M9.5 13h5l2 5v1a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-1l2-5zM15 14h2.5a3.5 3.5 0 0 0 0-7h-1"/>',
+  shop: '<path d="M5 8h14l1 13H4L5 8zM9 9V6a3 3 0 0 1 6 0v3"/>',
+  home: '<path d="M3 11l9-8 9 8M5.5 9v12H18.5V9M10 21v-7h4v7"/>',
+  bed: '<path d="M3 6v14m18-3v3M3 17h18v-3a2 2 0 0 0-2-2h-8v5M3 14h8"/><rect x="4.5" y="10" width="5" height="4" rx="1.5"/>',
+  game: '<path d="M8 7h8a4 4 0 0 1 4 3.2l1 5a2.4 2.4 0 0 1-4 2.2L14.7 15H9.3L7 17.4a2.4 2.4 0 0 1-4-2.2l1-5A4 4 0 0 1 8 7zM8 9.5V14M5.8 11.8h4.4"/><circle cx="16" cy="10.3" r="1" class="f"/><circle cx="18" cy="12.8" r="1" class="f"/>',
+  record: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 11a5.6 5.6 0 0 1 4.5-4.5M17.5 13a5.6 5.6 0 0 1-4.5 4.5"/>',
+  train: '<rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M9 18l-3 3M15 18l3 3"/><circle cx="9" cy="14.5" r="1" class="f"/><circle cx="15" cy="14.5" r="1" class="f"/>',
+  truck: '<path d="M4 16H2V5h12v11H8m6-8h4l4 4v4h-2m-4 0h-2m0-4h8"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/>',
+  plane: '<path d="M10 5a2 2 0 0 1 4 0v4l7 5v3l-7-2v3l2 2v1l-4-1-4 1v-1l2-2v-3l-7 2v-3l7-5z"/>',
+  cup: '<path d="M4 8h12v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8zM16 9h2a2.5 2.5 0 0 1 0 5h-2M3 21h16M8 3v2M12 3v2"/>',
+  sandboard: '<path d="M2 17c3-4 6-4 9-1s6 4 11 3M4 5l13 7c2 1 3 1 5 0M8 7l1-2m4 5 1-2"/>',
+  fish: '<path d="M2.5 12c3.6-6.4 9.4-6.4 13 0-3.6 6.4-9.4 6.4-13 0ZM15.5 12l5.5-4v8z"/><circle cx="7.5" cy="11" r="1" class="f"/>',
+  hotBath: '<path d="M3 13h18v1a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM6 19l-1 2m13-2 1 2M7 10c-3-2 3-4 0-6m5 6c-3-2 3-4 0-6m5 6c-3-2 3-4 0-6"/>',
+  trophy: '<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 14v4m-4 3h8l-1-3H9z"/>',
+  pottery: '<path d="M6 3h12M8 3v3c0 2-4 4-4 8a7 7 0 0 0 3 6h10a7 7 0 0 0 3-6c0-4-4-6-4-8V3M5 12h14"/>',
+  dumbbell: '<path d="M7 12h10M3 9H1v6h2m18-6h2v6h-2"/><rect x="3" y="6" width="4" height="12" rx="1"/><rect x="17" y="6" width="4" height="12" rx="1"/>',
+  film: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4m-4 6h4m10-6h4m-4 6h4"/>',
   slot: '<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M9 6v12M15 6v12"/>',
   flame: '<path d="M12 3.5c1 3.5 5 5.2 5 9.7a5 5 0 0 1-10 0c0-2 1-3.3 2-4.6.3 1.6 1 2.5 2 2.9-.3-2.9.2-5.4 1-8z"/>',
   dots: '<circle cx="5.5" cy="12" r="1.7" class="f"/><circle cx="12" cy="12" r="1.7" class="f"/><circle cx="18.5" cy="12" r="1.7" class="f"/>',
@@ -53,6 +72,8 @@ export function createFrame(handlers) {
   const body = el("div.vt-body", [telop, ctrl]);
   const over = el("div.vt-over", { hidden: true, dataset: { test: "vt-over" } });
   const notices = el("div.vt-notices", { role: "status", dataset: { test: "vt-notices" } });
+  // 外枠が転換中に隠れても、専用通知の要素は外したり作り直したりしない。
+  const affinityLayer = el("div.vt-affinity-layer", { "data-paused": true });
   const root = el("div.vt-shell", { hidden: true, lang: "ja", dataset: { test: "vt-shell", scene: "", kind: "" } },
     [amb, picture, veil, hud, body, over, notices]);
 
@@ -76,7 +97,9 @@ export function createFrame(handlers) {
     handlers.tapTelop?.();
   });
 
-  let ambSrc = "", chipSig = "", padSig = "", hudSig = "", noticeSig = "";
+  let ambSrc = "", chipSig = "", padSig = "", hudSig = "";
+  const affinityNotices = new WeakMap();
+  let previousNotices = [];
 
   /** 外枠全体の背景（ぼかした場の絵）。 */
   function setAmbient(url) {
@@ -161,10 +184,25 @@ export function createFrame(handlers) {
   /** 上に重ねる知らせ（トースト・報酬の札）。 */
   function setNotices(lines) {
     const list = lines.filter(Boolean).slice(-3);
-    const sig = list.join("\n");
-    if (sig === noticeSig) return;
-    noticeSig = sig;
-    notices.replaceChildren(...list.map((text) => el("div.vt-notice", { text })));
+    const rows = list.map(item => {
+      if (typeof item === "string") return item;
+      let row = affinityNotices.get(item);
+      if (!row) {
+        row = el("div.vt-notice.vt-affinity", [
+          item.querySelector(".gc-badge")?.cloneNode(true),
+          el("b", { text: item.querySelector(".gc-main")?.textContent }),
+          el("span", { text: item.querySelector(".gc-sub")?.textContent }),
+          item.querySelector(".gc-hearts")?.cloneNode(true),
+        ]);
+        affinityNotices.set(item, row);
+      }
+      const hearts = row.querySelectorAll(".ui-heart");
+      item.querySelectorAll(".ui-heart").forEach((heart, i) => hearts[i].style.setProperty("--fill", heart.style.getPropertyValue("--fill")));
+      return row;
+    });
+    if (rows.length === previousNotices.length && rows.every((row, i) => row === previousNotices[i])) return;
+    previousNotices = rows;
+    notices.replaceChildren(...rows.map(row => typeof row === "string" ? el("div.vt-notice", { text: row }) : row));
   }
 
   /** 場面の色（名前の線・押せる所の光）。 */
@@ -186,10 +224,10 @@ export function createFrame(handlers) {
   }
 
   return {
-    root, picture, telop, over, hud, ctrl, chips, dpad, buttonA,
+    root, picture, telop, over, hud, ctrl, chips, dpad, buttonA, affinityLayer,
     setAmbient, setChips, setPad, setHud, setNotices, setAccent, reset,
-    mount() { document.body.append(root); },
-    unmount() { root.remove(); },
+    mount() { document.body.append(root, affinityLayer); },
+    unmount() { affinityLayer.remove(); root.remove(); },
   };
 }
 
@@ -243,9 +281,9 @@ export function liveBackground() {
   return layers.at(-1) || null;
 }
 
-/** 背景の層を、縦の絵の場所へ写す（絵を覆う大きさに置き直す。店の台を重ねた SVG もそのまま写す）。 */
-export function mirrorBackground(host, { focusX = 50, focusY = 40, dialogueId = "", wideTournamentStage = false } = {}) {
-  const node = liveBackground();
+/** 背景の層を、縦の絵の場所へ写す（絵を覆う大きさに置き直す。店の台を重ねた SVG もそのまま写す）。
+ * focusX を渡さない時は、背景ごとの切り抜き位置（core/dot-art.js の DOT_VERTICAL_FOCUS）、無ければ中央。 */
+export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dialogueId = "", wideTournamentStage = false } = {}, node = liveBackground()) {
   // 冒頭の2場面は背景画像ではなく、手元・煙・店内を重ねた舞台。
   if (node?.matches(".cold-open, .tonari-opening")) {
     const kind = node.matches(".cold-open") ? "cold-open" : "tonari-opening";
@@ -270,8 +308,14 @@ export function mirrorBackground(host, { focusX = 50, focusY = 40, dialogueId = 
   const kemuriya = node?.dataset.sceneBg === "kemurikusa.png" && (dialogueId === "ch1_naru_first" || dialogueId === "ch1_naru_promise");
   const edenFirstVisit = node?.dataset.sceneBg === "bg_eden_shop.png" && dialogueId === "ch1_adam_first";
   const url = cssUrl(cs?.backgroundImage) || (wideStage ? art?.querySelector("image")?.getAttribute("href") || "" : "");
+  // SVG で重ねた絵（台・映画館のスクリーン）は、いちばん下の背景の絵の URL で切り抜き位置を決める
+  const baseUrl = url || art?.querySelector("image")?.getAttribute("href") || "";
+  const focusX = askedX ?? dotVerticalFocus(baseUrl) ?? 50;
   const black = !node || node.classList.contains("black");
-  const sig = `${url}|${art ? art.outerHTML.length : 0}|${cs?.filter || ""}|${black}|${focusX},${focusY}|${wideStage},${kemuriya},${edenFirstVisit}`;
+  // 切り抜き位置を SVG の viewBox で決める時は、絵の場所の大きさが変わったら置き直す
+  const boxSig = art && focusX !== 50 ? `${host.clientWidth}x${host.clientHeight}` : "";
+  const screenSig = art?.querySelector("g.cinema-screen")?.dataset.scene || ""; // 映画館の紙芝居の場面が替わったら写し直す
+  const sig = `${url}|${art ? art.outerHTML.length : 0}|${cs?.filter || ""}|${black}|${focusX},${focusY}|${wideStage},${kemuriya},${edenFirstVisit}|${boxSig}|${screenSig}`;
   if (host.dataset.sig === sig) return url;
   host.dataset.sig = sig;
   const layer = el("div.vt-bgimg");
@@ -287,6 +331,12 @@ export function mirrorBackground(host, { focusX = 50, focusY = 40, dialogueId = 
   if (art) {
     const copy = art.cloneNode(true);
     copy.setAttribute("preserveAspectRatio", wideStage ? "xMidYMid meet" : "xMidYMid slice");
+    // 背景の絵と同じ所を切り抜く（CSS の background-position と同じ計算を viewBox で行う。中央なら今までどおり）
+    if (!wideStage && focusX !== 50) {
+      const box = host.getBoundingClientRect();
+      const width = box.width && box.height ? Math.min(1280, 720 * box.width / box.height) : 1280;
+      copy.setAttribute("viewBox", `${((1280 - width) * focusX / 100).toFixed(1)} 0 ${width.toFixed(1)} 720`);
+    }
     copy.removeAttribute("width"); copy.removeAttribute("height");
     layer.append(copy);
   } else if (wideStage && url) {

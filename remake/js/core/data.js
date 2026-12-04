@@ -5,7 +5,6 @@
 
 import { portraitStyle } from "./portrait-style.js";
 import { characterArtStem, characterPortraitStyle, resolvePortrait } from "./portrait-resolver.js";
-import { registerFortuneReadings } from "./fortune-effects.js";
 import { applyDotPortrait, dotBackgroundRel } from "./dot-art.js";
 
 const ROOT = "../";
@@ -19,8 +18,7 @@ export function setBackgroundWeatherSource(source) { backgroundWeather = source;
 export const DB = {
   characters: {},     // id -> キャラ定義（characters.json）
   samechan: {},         // シーシャークの会話・店
-  fortuneTrivia: {},
-  fortuneHints: {},
+  choiceHints: {},
   hiyori: {},         // 登場方法が決まるまで無効のルート定義と、表示確認用台本
   flavors: [],
   flavorById: {},
@@ -30,7 +28,6 @@ export const DB = {
   confessionDialogueLoaded: false,
   loverEventsLoaded: false, // 節目なしと、台本の取得前を区別する
   relationshipMemories: {}, // 実際に読んだ交流の記憶（id -> 記録）
-  glossary: [],
   lime: [],
   limeTemplates: {}, // 配信条件と動的IDを持たない、実行時の文面雛形
 
@@ -144,7 +141,6 @@ export async function loadAll(onProgress = () => {}, onManifest = () => {}) {
     ["relationshipMemories", `${ROOT}data/relationship_memories.json`],
     ["flavors", `${ROOT}data/flavors.json`],
     ["equipment", `${ROOT}data/equipment.json`],
-    ["glossary", `${ROOT}data/glossary.json`],
     ["lime", `${ROOT}data/lime_messages.json`],
     ["recipes", `${ROOT}data/recipes.json`],
     ["ngMixes", `${ROOT}data/ng_mixes.json`],
@@ -156,8 +152,7 @@ export async function loadAll(onProgress = () => {}, onManifest = () => {}) {
     ["broadcast", "data/broadcast.json"],
     ["manifest", "data/manifest.json"],
     ["gallery", "data/gallery.json"],
-    ["fortuneTrivia", "data/fortune-trivia.json"],
-    ["fortuneHints", "data/fortune-choice-hints.json"],
+    ["choiceHints", "data/choice-hints.json"],
     ...DIALOGUE_FILES.map((f) => [`dlg:${f}`, `${ROOT}data/dialogue/${f}.json`]),
   ];
   let done = 0, next = 0, failed = false;
@@ -195,7 +190,6 @@ export async function loadAll(onProgress = () => {}, onManifest = () => {}) {
   DB.flavorById = Object.fromEntries(raw.flavors.flavors.map((f) => [f.id, f]));
   DB.equipment = raw.equipment.equipment;
   DB.equipById = Object.fromEntries(DB.equipment.map((e) => [e.id, e]));
-  DB.glossary = raw.glossary.groups;
   DB.lime = raw.lime.messages;
   DB.limeTemplates = raw.lime.templates;
   DB.recipes = raw.recipes.recipes;
@@ -206,8 +200,7 @@ export async function loadAll(onProgress = () => {}, onManifest = () => {}) {
   DB.casualLime = raw.casualLime;
   DB.statusTexts = raw.statusTexts;
   DB.broadcast = raw.broadcast;
-  DB.fortuneTrivia = raw.fortuneTrivia;
-  DB.fortuneHints = raw.fortuneHints;
+  DB.choiceHints = raw.choiceHints;
   DB.manifest = raw.manifest;
   DB.gallery = raw.gallery;
   WEBP = new Set(DB.manifest.webp || []);
@@ -215,7 +208,6 @@ export async function loadAll(onProgress = () => {}, onManifest = () => {}) {
     if (!key.startsWith("dlg:")) continue;
     for (const d of v.dialogues || []) DB.dialogues[d.dialogue_id] = d;
   }
-  registerFortuneReadings(DB);
   return DB;
 }
 
@@ -376,13 +368,13 @@ export function setDotArtSource(read) { dotArt = typeof read === "function" ? re
 
 export const bgUrl = (ref, timeOfDay) => sceneBg(ref, timeOfDay).url;
 
-export function portraitInfo(speaker, face, style = portraitStyle(), costume) {
+export function portraitInfo(speaker, face, style = portraitStyle(true), costume) {
   const base = resolvePortrait(DB.manifest, speaker, face, style, costume);
   const resolved = dotArt()?.portraits === true ? applyDotPortrait(DB.manifest, base) : base; // #4447 デバッグのドット絵
   if (!resolved) return null;
   const { folder } = resolved;
   return {
-    ...resolved, src: resolved.dot ? `img/${resolved.rel}` : img(resolved.rel),
+    ...resolved, src: resolved.rel.endsWith(".webp") ? `img/${resolved.rel}` : img(resolved.rel),
     scale: (resolved.style === "new" ? DB.characters[folder]?.spriteScaleVariants?.new : null)
       || DB.characters[folder]?.spriteScale || DB.characters[speaker]?.spriteScale || 1,
   };

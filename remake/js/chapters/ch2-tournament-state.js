@@ -2,7 +2,7 @@ import { finishTournamentStep } from "./tournament-finish-step.js";
 import { tournamentResources, restoreTournamentResources, recoverTournamentResources } from "./tournament-resource-snapshot.js";
 import { ChapterSaveError } from "../core/chapter-save.js";
 import { tournamentStandings } from "./tournament-standings.js";
-import { drawRivalForm, rivalScores, tournamentBallot } from "./tournament-ballot.js";
+import { drawRivalForm, rivalScores, tournamentBallot, judgeSpendPlan, roundPick, STANDARD_SPEND } from "./tournament-ballot.js";
 import { initialBaseVotes } from "./tournament-base-votes.js";
 import { liftRivalScore, observeRivalScore } from "../core/ngplus-difficulty.js";
 // 第2章の保存境界と持ち点。第1章のstate.tournament/固定逆転票には触れない。
@@ -11,8 +11,16 @@ import { payTournamentPrize } from "./tournament-prize.js";
 // 新規優勝のみ: 第1章50,000円／第2章100,000円／第3章200,000円／第4章500,000円／第5章は賞金なし。
 export const CH2_PRIZE = 100000;
 export const CONTESTANTS = ["hajime", "ageha", "kumicho", "kuraudo"];
-export const JUDGES = ["uezono", "dr_charcoal", "sensu"];
-export const SPEND = [2, 3, 2, 3];
+export const JUDGES = ["samechan", "dr_charcoal", "sensu"];
+const LEGACY_JUDGES = ["uezono", "dr_charcoal", "sensu"];
+export const chapterTwoJudges = progress => progress?.votes?.uezono ? LEGACY_JUDGES : JUDGES;
+export const CH2_JUDGE_BIAS = Object.freeze({
+  uezono: Object.freeze({ ageha: 4, kuraudo: 1 }),
+  samechan: Object.freeze({ ageha: 2, kuraudo: 2 }),
+  dr_charcoal: Object.freeze({ kumicho: 3 }),
+  sensu: Object.freeze({ kuraudo: 3 }),
+});
+export const SPEND = STANDARD_SPEND;
 // 章2の比較用の出来であり、キャラクターの能力値ではない。
 // あげは83は上園の好み補正(+4)で87となり、神崎86・クラウド85（+1）を上回る（#1649）。上園の票には毎回あげはが強く出る。
 // はじめが全審査員で1位を取る境目はチャコール博士の89（神崎86+3）。
@@ -27,6 +35,7 @@ export const JUDGE_PROFILES = Object.freeze({
   sensu: Object.freeze({ id: "sensu", label: "千須", qualityWeight: 0.90, prefWeight: 0.10 }),
   dr_charcoal: Object.freeze({ id: "dr_charcoal", label: "チャコール博士", qualityWeight: 0.85, prefWeight: 0.15 }),
   uezono: Object.freeze({ id: "uezono", label: "上園", qualityWeight: 0.78, prefWeight: 0.22 }),
+  samechan: Object.freeze({ id: "samechan", label: "サメちゃん", qualityWeight: 0.82, prefWeight: 0.18 }),
 });
 
 const copy = value => JSON.parse(JSON.stringify(value));
@@ -78,10 +87,11 @@ export function startAttempt(value, craft) {
   const p = tournamentProgress(value);
   if (!p.entry) p.entry = resources(value);
   restoreResources(value, p.entry);
+  const judges = chapterTwoJudges(p);
   p.attempts++;
   Object.assign(p, { stage: "craft", step: 0, craft: copy(craft), rollback: null,
     rivalForm: drawRivalForm(Object.keys(RIVAL_QUALITY), value.weatherSeed, 2, p.attempts),
-    comparisonBallot: true, votes: Object.fromEntries(JUDGES.map(id => [id, Object.fromEntries(CONTESTANTS.map(c => [c, 0]))])),
+    personalBallots: true, comparisonBallot: true, votes: Object.fromEntries(judges.map(id => [id, Object.fromEntries(CONTESTANTS.map(c => [c, 0]))])),
     baseVotes: initialBaseVotes(CONTESTANTS), voted: 0, lastVotes: null, roundVotes: [], result: null, failure: null });
   value.phase = "tournament";
   return p;
@@ -109,10 +119,9 @@ export function castVotes(p, round, performance, prefByJudge = null, carryP = 0)
     return [id, lifted];
   }));
   quality.hajime = bounded(performance);
-  const lastVotes = {};
-  for (const [judgeIndex, judge] of JUDGES.entries()) {
-    const bias = judge === "uezono" ? { ageha: 4, kuraudo: 1 }
-      : judge === "dr_charcoal" ? { kumicho: 3 } : { kuraudo: 3 };
+  const lastVotes = {}, judges = chapterTwoJudges(p);
+  for (const [judgeIndex, judge] of judges.entries()) {
+    const bias = CH2_JUDGE_BIAS[judge];
     const hajimeScore = prefByJudge && judge in prefByJudge
       ? evaluateJudgeScore(judge, quality.hajime, prefByJudge[judge])
       : quality.hajime;
@@ -121,17 +130,15 @@ export function castVotes(p, round, performance, prefByJudge = null, carryP = 0)
       CONTESTANTS, judgeIndex, round, scoreOf, byChapterTwoTie,
       p.comparisonBallot, p.rivalForm,
     );
-    const amount = SPEND[round], row = p.votes[judge];
+    const amount = judgeSpendPlan(p, judge)[round], row = p.votes[judge];
     const available = 10 - Object.values(row).reduce((sum, n) => sum + n, 0);
     if (available < amount) throw new ChapterSaveError(2, "審査員の持ち点が不足しています", "_ch2_tournament.votes." + judge);
     // 表示専用（#909）。この回に誰へ何点入れたか。得点・順位の計算には使わない。
-    lastVotes[judge] = { first, second, points: { [first]: amount - 1, [second]: 1 } };
+    lastVotes[judge] = roundPick(first, second, amount);
   }
   // 全審査員の持ち点を確認できてから、この一回分をまとめて確定する。
-  for (const judge of JUDGES) {
-    const { first, second } = lastVotes[judge], row = p.votes[judge];
-    row[first] += SPEND[round] - 1;
-    row[second]++;
+  for (const judge of judges) {
+    for (const [id, amount] of Object.entries(lastVotes[judge].points)) p.votes[judge][id] += amount;
   }
   p.lastVotes = lastVotes;
   (p.roundVotes ||= [])[round] = lastVotes;
@@ -140,7 +147,7 @@ export function castVotes(p, round, performance, prefByJudge = null, carryP = 0)
   return true;
 }
 export function standings(p) {
-  return tournamentStandings(p, CONTESTANTS, JUDGES, byChapterTwoTie);
+  return tournamentStandings(p, CONTESTANTS, chapterTwoJudges(p), byChapterTwoTie);
 }
 export function recordResult(value, total) {
   const p = tournamentProgress(value);

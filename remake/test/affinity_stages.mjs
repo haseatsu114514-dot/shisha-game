@@ -295,20 +295,18 @@ await check('legacy current/carry/history stay intact; deferred ordinary credit 
   s=f.roundTrip();assert.equal(f.stats.releaseAffinity('tsumugi'),0);assert.equal(s.affinity.tsumugi,85);
   close(s.affinityCarry.tsumugi,.7);assert.equal(s.story.tsumugi||0,0);
 });
-await check('LIME .75/carry crosses unread hearts; old credit releases once without consuming fortune', async f => {
+await check('LIME .75/carry crosses unread hearts; old credit releases once', async f => {
   const s=f.core.state;s.story.naru=0;s.affinity.naru=8;
   for(let i=0;i<2;i++) f.stats.gainAffinity('naru',1,{source:'lime'});
   close(s.affinityCarry.naru,.275);assert.equal(s.affinity.naru,9);assert.equal(s.flags._naru_affinity_waiting_pts||0,0);
   f.tick();assert.equal(f.events.filter(e=>e.type==='affinity-gain').length,1);
-  s.flags._naru_affinity_waiting_pts=1;s.fortune={char:'naru'};
-  assert.equal(f.stats.releaseAffinity('naru'),1);assert(s.fortune);assert.equal(f.stats.releaseAffinity('naru'),0);
-  // 占いは会ったときだけ（台帳 URA07）。LIMEの返信・読むだけの連絡では倍にならず、効果も残る: round(2)×.75×.85 + .275
-  f.stats.gainAffinity('naru',2,{source:'lime'});assert.deepEqual(s.fortune,{char:'naru'});assert.equal(s.affinity.naru,11);
+  s.flags._naru_affinity_waiting_pts=1;
+  assert.equal(f.stats.releaseAffinity('naru'),1);assert.equal(f.stats.releaseAffinity('naru'),0);
+  f.stats.gainAffinity('naru',2,{source:'lime'});assert.equal(s.affinity.naru,11);
   close(s.affinityCarry.naru,.55);
-  f.stats.gainAffinity('naru',2,{remote:true});assert.deepEqual(s.fortune,{char:'naru'},'read-only LIME consumed the fortune');
+  f.stats.gainAffinity('naru',2,{remote:true});
   s.affinityCarry.naru=0;const metBefore=s.affinity.naru;
-  // 占いの相手は ×1.5。会って +5 → round(7.5)×.85 = 6.8
-  f.stats.gainAffinity('naru',5);assert.equal(s.fortune,undefined);assert.equal(s.affinity.naru,metBefore+6);close(s.affinityCarry.naru,.8);
+  f.stats.gainAffinity('naru',5);assert.equal(s.affinity.naru,metBefore+4);close(s.affinityCarry.naru,.25);
   assert.equal(s.story.naru,0);
 });
 await check('LIME reply feedback follows actual fractional progress without ordinary story caps, SAVE/LOAD and integer rollover', async f => {
@@ -560,7 +558,9 @@ await check('all romanceable casts: unread lover stage holds next level; normal 
     assert.equal(s.lovePts[id],f.stats.AFFINITY_RANK_PTS[level+1]-1);
     f.setPlay(async()=>done);
     assert.equal(await f.romance.playLoverMilestone(id),true,`${id}:${level} cannot read`);
-    if (f.db.dialogues[`lover_${id}_lv${level}_b`]) assert.equal(await f.romance.playLoverMilestone(id),true);
+    const extra = `lover_${id}_lv${level}_b`;
+    // サメちゃんは本編の直後に _b を同じ対面で読む。既に読了していれば二度目は呼ばない。
+    if (f.db.dialogues[extra] && !s.loverEventsSeen.includes(extra)) assert.equal(await f.romance.playLoverMilestone(id),true);
     assert.equal(s.loveLevel[id],level+1,`${id}:${level} did not unlock`);
     assert.equal(f.stats.releaseLoveAffinity(id),0);
   }
@@ -1409,6 +1409,24 @@ await check('Issue #2750: schema 26 save migrates without losing earned hearts',
   assert.equal(s.flags._affinity_first_meeting_pending_sensu, undefined);
   assert.equal(s.flags._fortune_choice_sight, undefined);
   assert.equal(s.fortune, undefined);
+});
+
+await check('schema 29 removes retired contacts, effects and mail while keeping the visit and the other thread', async f => {
+  const old = f.core.newGame();
+  Object.assign(old, { schema: 29, day: 9, slot: 1, money: 9200, fortuneDay: 9,
+    contacts: ['sumi', 'tsumugi', 'uranaishi'], visits: { fortune: 2, tonari: 4 },
+    limeRead: ['lime_tsumugi_fortune_rumor', 'lime_tsumugi_hello'],
+    inbox: ['lime_tsumugi_fortune_rumor', 'lime_tsumugi_hello'].map(id => ({ id, day: 8, msg: { id, sender: 'tsumugi' } })) });
+  Object.assign(old.flags, { _fortune_wander: { day: 9 }, _intro_uranaishi: true, _ev_tsumugi_sketch: true });
+  f.memory.set(f.core.SAVE_KEY, JSON.stringify(old));
+  assert(f.core.load());
+  const s = f.core.state;
+  assert.deepEqual([s.day, s.slot, s.money, s.visits.tonari], [9, 1, 9200, 4]);
+  assert.deepEqual([...s.contacts], ['sumi', 'tsumugi']);
+  assert.deepEqual([...s.limeRead], ['lime_tsumugi_hello']);
+  assert.deepEqual(Array.from(s.inbox, item => item.id), ['lime_tsumugi_hello']);
+  assert.equal(s.flags._ev_tsumugi_sketch, true);
+  assert([s.fortuneDay, s.flags._fortune_wander, s.flags._intro_uranaishi, s.visits.fortune].every(value => value === undefined));
 });
 
 console.log(`affinity stages: ${count} PASS; browser/real LOAD not executed`);

@@ -20,9 +20,20 @@ export function cafeNoted(save, r) {
   return !!(save.flags?.[ideaFlag(r)] || save.flags?.[recallFlag(r)]);
 }
 
+/** 聞いた配合を試した記録。以前のレシピ帳も既に試したものとして扱う。 */
+export function triedNotedMix(save, recipe) {
+  return !!(save.recipes?.[recipe.id] || save.flags?._tried_mix_notes?.[recipe.id]);
+}
+
+export function markNotedMixTried(save, recipe) {
+  if (recipe && (cafeNoted(save, recipe) || (recipe.hint_note && save.flags?.[`_note_${recipe.hint_note}`]))) {
+    (save.flags._tried_mix_notes ||= {})[recipe.id] = true;
+  }
+}
+
 /** 次に思いつく配合（なければ null）。作ったことのある配合・思いついた配合は出さない */
 export function pickCafeIdea(save, recipes, { rainy = false } = {}) {
-  const made = (r) => !!save.recipes?.[r.id];
+  const made = (r) => triedNotedMix(save, r);
   const recall = recipes.find((r) => r.recall && r.hint_note && save.flags?.[`_note_${r.hint_note}`] && !made(r) && !save.flags[recallFlag(r)]);
   if (recall) return { kind: "recall", recipe: recall };
   const open = recipes.filter((r) => r.idea && !made(r) && !save.flags?.[ideaFlag(r)]
@@ -67,6 +78,6 @@ export function comboName(recipe, flavors = []) {
 
 /** ステータス画面の「試したい配合」: こはくでメモした・ライバルから聞いた配合のうち、まだ作っていないもの */
 export function triedLater(save, recipes) {
-  return recipes.filter((r) => !save.recipes?.[r.id]
+  return recipes.filter((r) => !triedNotedMix(save, r)
     && (cafeNoted(save, r) || (r.hint_note && save.flags?.[`_note_${r.hint_note}`])));
 }

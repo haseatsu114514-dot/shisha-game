@@ -1,0 +1,242 @@
+/* 縦画面「煙の舞台」の寝る前の家シーシャ（js/looks/vertical/home.js・要望台帳 HSN01・HSN09）。look-vertical.css から読む（縦画面を使う時だけ）。
+   外枠の十字キーと丸ボタンは出さず（data-layout="full"）、画面いっぱいに組む:
+   上＝窓辺のローテーブルと今夜の台（会話の背景と同じ絵）／下＝夜の机の上の研究ノートと札（今夜の一服・葉を詰める・レシピ帳・レシピの確認）。
+   2026-12-04（HSN09）: 「CSSくさい」と言われた暗い紫の札をやめ、画像生成 API で描いた部品で組み直した（remake/img/ui/home-lab/・
+   原画と指示は asset_sources/home-lab-20261204/）。机＝desk、ノートの頁＝notebook（9分割で伸ばす）、札＝plate-kraft／plate-brass、
+   棚板＝shelf、つまみ＝knob、12gの目盛りを置く盆＝tray。紙の上の字はインクの色（焦げ茶・研究の気づきは青インク）。
+   葉を詰める段とレシピの確認は、絵を暗くして真鍮の盆とボウルと12gの目盛りを重ねる。寸法は外枠の --u（幅 39 で 1 単位）で組む。クラスは vth- で始める。 */
+
+.vth {
+  --acc: #ffc978;
+  --gold: #f3d49a;
+  --ink: #3a2a1c;
+  --ink-soft: #6b5640;
+  --ink-blue: #27466c;
+  --pic: 52%;
+  position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; overflow: clip;
+  color: #fff8ec;
+  /* 夜の机（天板の絵）。上の絵が溶けて机へ続くよう、上ほど暗く沈める */
+  background: linear-gradient(180deg, #0b0812 0 34%, #0b0812d9 50%, #120a0880 72%, #0b081266 100%),
+    #1a0f0a url("../img/ui/home-lab/desk.webp") 50% 100% / cover no-repeat;
+}
+.vth[data-mode="mix"] { --pic: 44%; }
+.vth[data-mode="mix"][data-shelf="large"] { --pic: 50%; }
+.vth[data-mode="mix"][data-shelf="compact"] { --pic: 35%; }
+.vth[data-mode="recipes"] { --pic: 36%; }
+.vth[data-mode="confirm"] { --pic: 44%; }
+.vth [hidden] { display: none !important; }
+/* 札ごとの字の色・大きさが効くよう、既定は詳細度0で当てる */
+:where(.vth) button { font: inherit; color: inherit; }
+
+/* ───────── 上の絵 ───────── */
+.vth-pic { position: relative; flex: 0 0 var(--pic); container: vthpic / size; isolation: isolate; overflow: hidden; overflow: clip; transition: flex-basis .35s var(--ease-out, ease);
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 80%, transparent 100%); }
+.vth-room { position: absolute; inset: 0; z-index: -2; background: 50% 40% / cover no-repeat; transition: filter .35s ease, transform .35s ease; }
+.vth[data-mode="mix"] .vth-room, .vth[data-mode="confirm"] .vth-room { filter: brightness(.38) saturate(.8) blur(calc(.18 * var(--u))); transform: scale(1.05); }
+.vth[data-mode="recipes"] .vth-room { filter: brightness(.7); }
+/* ランプの暖かい光が天板に溜まる（ゆっくり揺らぐ。動きを減らす設定では止める） */
+.vth-glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(ellipse 62% 34% at 34% 78%, #ffb86a3d, transparent 70%), radial-gradient(ellipse 40% 22% at 50% 86%, #ff9f5a2e, transparent 72%);
+  animation: vth-lamp 5.5s ease-in-out infinite alternate; }
+.vth:is([data-mode="mix"], [data-mode="confirm"]) .vth-glow { opacity: .55; animation: none;
+  background: radial-gradient(ellipse 46% 40% at 50% 52%, #ffb86a30, transparent 72%); }
+@keyframes vth-lamp { from { opacity: .78; } to { opacity: 1; } }
+.vth-pic::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(9 * var(--u)); background: linear-gradient(180deg, #0b0812b0, transparent); pointer-events: none; }
+.vth-chip { position: absolute; z-index: 2; top: max(calc(1.4 * var(--u)), env(safe-area-inset-top)); left: calc(1.4 * var(--u));
+  display: flex; align-items: center; gap: calc(.5 * var(--u)); padding: calc(.45 * var(--u)) calc(1.2 * var(--u)) calc(.45 * var(--u)) calc(.9 * var(--u));
+  border: 1px solid #ffe2a74d; border-radius: 99px; background: #0b0812b8; color: var(--gold);
+  font: 600 calc(1.45 * var(--u)) / 1.2 var(--mincho); letter-spacing: .12em; }
+.vth-chip svg { width: calc(1.5 * var(--u)); height: calc(1.5 * var(--u)); }
+
+/* 12gの目盛り: 真鍮の盆の縁に12の札が輪になって並び、真ん中にボウル */
+.vth-dial { position: absolute; inset: calc(4.4 * var(--u)) 0 calc(1.4 * var(--u)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(.7 * var(--u)); }
+.vth-dial-face { position: relative; height: min(calc(21 * var(--u)), 64%); aspect-ratio: 1; }
+.vth-tray { position: absolute; inset: -4%; background: url("../img/ui/home-lab/tray.webp") center / contain no-repeat;
+  filter: brightness(.74) saturate(.92) drop-shadow(0 calc(.5 * var(--u)) calc(1 * var(--u)) #000c); }
+.vth-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+/* まだ空の札は、盆に刻んだ枠だけ。詰めた札は葉の色のエナメル */
+.vth-cell { fill: #24140a2e; stroke: #3a210d8c; stroke-width: .9; transition: fill .18s ease, filter .18s ease; }
+.vth-cell.on { stroke: #1d0f06b3; stroke-width: 1.1; filter: drop-shadow(0 0 2px #fff2c866); }
+.vth-dial[data-full="true"] .vth-ring { filter: drop-shadow(0 0 calc(.6 * var(--u)) #ffd28a99); }
+.vth-bowls { position: absolute; inset: 20%; }
+.vth-bowl { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .2s ease; pointer-events: none; }
+.vth-bowl:first-child { opacity: 1; }
+.vth-dial-info { display: flex; flex-direction: column; align-items: center; gap: calc(.6 * var(--u)); }
+/* 絵の場所が横長（背の低い画面・葉が多い時）は、目盛りを左に大きく、合計と割合を右に並べる */
+@container vthpic (min-aspect-ratio: 8 / 5) {
+  .vth-dial { flex-direction: row; gap: calc(1.6 * var(--u)); padding: 0 calc(1.6 * var(--u)); }
+  .vth-dial-face { height: 92%; }
+  .vth-dial-info { align-items: flex-start; }
+  .vth-legend { flex-direction: column; align-items: flex-start; max-width: none; }
+}
+/* 合計は真鍮の銘板 */
+.vth-total { display: flex; align-items: baseline; gap: calc(.2 * var(--u)); border: solid transparent; border-width: calc(.55 * var(--u)) calc(1.2 * var(--u));
+  border-image: url("../img/ui/home-lab/plate-brass.webp") 36 50 fill / calc(.55 * var(--u)) calc(1.2 * var(--u)) stretch;
+  color: #3a1f08; filter: drop-shadow(0 2px 3px #000a); }
+.vth-total b { font: 700 calc(2.3 * var(--u)) / 1.1 var(--mincho); color: #2a1404; font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 #fff3c466; }
+.vth-total small { font-size: calc(1.25 * var(--u)); font-weight: 600; }
+.vth-dial[data-full="true"] .vth-total { filter: drop-shadow(0 0 calc(.8 * var(--u)) #ffd28acc); }
+.vth-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(.4 * var(--u)); max-width: calc(36 * var(--u)); min-height: calc(2.6 * var(--u)); }
+
+/* 葉の色の点つきの名前（配合の割合・レシピの材料）: クラフト紙の小さな札 */
+.vth-chip-leaf { display: inline-flex; align-items: center; gap: calc(.35 * var(--u)); border: solid transparent; border-width: calc(.3 * var(--u)) calc(.75 * var(--u));
+  border-image: url("../img/ui/home-lab/plate-kraft.webp") 40 60 fill / calc(.3 * var(--u)) calc(.75 * var(--u)) stretch;
+  color: var(--ink); font-size: calc(1.2 * var(--u)); font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.vth-chip-leaf i { width: calc(.9 * var(--u)); height: calc(.9 * var(--u)); border-radius: 50%; background: var(--leaf); box-shadow: 0 0 0 1px #3a2a1c80; }
+.vth-chip-leaf b { color: #7a3410; font-variant-numeric: tabular-nums; }
+
+/* ───────── 下の操作（夜の机の上） ───────── */
+.vth-body { position: relative; flex: 1 1 auto; min-height: 0; margin-top: calc(-3.2 * var(--u)); display: flex; flex-direction: column;
+  padding: 0 calc(1.4 * var(--u)) max(calc(1.4 * var(--u)), env(safe-area-inset-bottom)); }
+.vth:is([data-mode="mix"], [data-mode="confirm"]) .vth-body { margin-top: 0; }
+.vth-panel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: calc(.9 * var(--u)); }
+
+/* 研究ノートの頁（方眼の紙・左に綴じ目）。紙の上の字はインク */
+.vth-page { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+  border: solid transparent; border-width: calc(1.3 * var(--u)) calc(1.2 * var(--u)) calc(1.3 * var(--u)) calc(2.1 * var(--u));
+  border-image: url("../img/ui/home-lab/notebook.webp") 48 40 48 64 fill / calc(1.3 * var(--u)) calc(1.2 * var(--u)) calc(1.3 * var(--u)) calc(2.1 * var(--u)) round;
+  padding: calc(.1 * var(--u)) calc(.4 * var(--u)) calc(.2 * var(--u)) calc(.2 * var(--u)); color: var(--ink);
+  filter: drop-shadow(0 calc(.5 * var(--u)) calc(.8 * var(--u)) #000b); }
+.vth-page::-webkit-scrollbar { display: none; }
+.vth-rig { display: block; font: 700 calc(1.85 * var(--u)) / 1.3 var(--mincho); color: #5a2f10; letter-spacing: .06em; }
+.vth-lead { margin: calc(.35 * var(--u)) 0 0; font-size: calc(1.5 * var(--u)); line-height: 1.55; color: var(--ink); }
+.vth-note { margin: calc(.4 * var(--u)) 0 0; color: var(--ink-soft); font-size: calc(1.2 * var(--u)); line-height: 1.5; }
+.vth-head b { display: block; font: 700 calc(1.75 * var(--u)) / 1.3 var(--mincho); color: #5a2f10; letter-spacing: .06em; }
+.vth-head p { margin: calc(.25 * var(--u)) 0 0; color: var(--ink-soft); font-size: calc(1.25 * var(--u)); line-height: 1.5; }
+
+/* 研究ノート（近かった組み合わせの気づき・見つけたレシピの数）。青インクの書きこみ */
+.vth-research { margin-top: calc(.8 * var(--u)); padding-top: calc(.6 * var(--u)); border-top: 1px dashed #8a6b4a80; }
+.vth-research-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--u); }
+.vth-research-head b { font: 700 calc(1.4 * var(--u)) / 1.3 var(--mincho); color: #5a2f10; letter-spacing: .1em; }
+.vth-research-head small { color: var(--ink-soft); font-size: calc(1.1 * var(--u)); font-weight: 600; white-space: nowrap; }
+.vth-notes { margin: calc(.35 * var(--u)) 0 0; padding: 0; list-style: none; display: grid; gap: calc(.35 * var(--u)); }
+.vth-notes li { display: flex; align-items: center; gap: calc(.6 * var(--u)); }
+.vth-note-mix { flex: none; display: flex; }
+.vth-note-mix i { width: calc(1.1 * var(--u)); height: calc(1.1 * var(--u)); margin-right: calc(-.25 * var(--u)); border-radius: 50%; background: var(--leaf); box-shadow: 0 0 0 1px #f6e7cc, 0 0 0 2px #3a2a1c55; }
+.vth-note-text { min-width: 0; display: grid; line-height: 1.3; }
+.vth-note-text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(1.2 * var(--u)); color: var(--ink); }
+.vth-note-text small { color: var(--ink-blue); font-size: calc(1.15 * var(--u)); font-weight: 600; }
+.vth-notes-empty { margin: calc(.3 * var(--u)) 0 0; color: var(--ink-blue); font-size: calc(1.15 * var(--u)); line-height: 1.5; }
+
+/* 札: ふつうはクラフト紙、主な札は真鍮の銘板、「今日は寝る」などは机の上の控えめな字 */
+.vth-actions { display: flex; flex-direction: column; gap: calc(.6 * var(--u)); margin-top: auto; }
+.vth-action { min-height: calc(5 * var(--u)); padding: 0 calc(.4 * var(--u)); border: solid transparent; border-width: calc(.8 * var(--u)) calc(1.3 * var(--u));
+  border-image: url("../img/ui/home-lab/plate-kraft.webp") 40 60 fill / calc(.8 * var(--u)) calc(1.3 * var(--u)) stretch;
+  background: none; color: #3b2614; font-size: calc(1.55 * var(--u)); font-weight: 700; letter-spacing: .05em;
+  filter: drop-shadow(0 calc(.3 * var(--u)) calc(.5 * var(--u)) #000a); transition: transform .12s ease, filter .12s ease; }
+.vth-action:active:not(:disabled) { transform: scale(.98); filter: brightness(1.1) drop-shadow(0 calc(.2 * var(--u)) calc(.3 * var(--u)) #000a); }
+.vth-action.primary { border-image-source: url("../img/ui/home-lab/plate-brass.webp"); border-image-slice: 36 50 fill;
+  color: #2a1404; font-family: var(--mincho); font-size: calc(1.75 * var(--u)); text-shadow: 0 1px 0 #fff3c47a;
+  filter: drop-shadow(0 0 calc(1 * var(--u)) #ffc97855) drop-shadow(0 calc(.3 * var(--u)) calc(.5 * var(--u)) #000a); }
+.vth-action.vth-quiet { min-height: calc(3.8 * var(--u)); border: 0; border-image: none; color: #eadcc5; font-weight: 500; font-size: calc(1.35 * var(--u));
+  text-decoration: underline dotted #eadcc580; text-underline-offset: .3em; filter: none; text-shadow: 0 1px 3px #000; }
+.vth-action:disabled { filter: grayscale(.7) brightness(.62); }
+
+/* 葉を詰める: 頁の切れ端（ヒント・ノートやレシピ帳にある組み合わせ） */
+.vth-hint { flex: none; margin: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; text-align: center;
+  border: solid transparent; border-width: calc(.55 * var(--u)) calc(.9 * var(--u)) calc(.55 * var(--u)) calc(1.4 * var(--u));
+  border-image: url("../img/ui/home-lab/notebook.webp") 48 40 48 64 fill / calc(.55 * var(--u)) calc(.9 * var(--u)) calc(.55 * var(--u)) calc(1.4 * var(--u)) round;
+  color: var(--ink-soft); font-size: calc(1.2 * var(--u)); font-weight: 600; line-height: 1.4; filter: drop-shadow(0 2px 3px #0009); }
+.vth-hint[data-kind="note"] { color: var(--ink-blue); }
+.vth-hint[data-kind="book"] { color: #5a2f10; }
+
+/* 葉の缶の棚: 棚板の上に缶、縁に値札のような紙の札 */
+.vth-shelf { --row: calc(12.6 * var(--u)); flex: 1 1 auto; min-height: calc(12 * var(--u)); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: var(--row);
+  gap: calc(.5 * var(--u)) 0; align-content: start; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: calc(.2 * var(--u)) 0; scrollbar-width: none; }
+.vth-shelf::-webkit-scrollbar { display: none; }
+.vth-shelf[data-size="compact"] { --row: calc(11.8 * var(--u)); }
+.vth-shelf[data-size="large"] { --row: calc(13.6 * var(--u)); align-content: center; }
+.vth-leaf { position: relative; min-width: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; justify-items: center; padding: 0;
+  border: 0; background: none; line-height: 1.15; transition: transform .1s ease; -webkit-tap-highlight-color: transparent; }
+.vth-leaf:active { transform: scale(.96); }
+/* 選んだ缶の後ろに、ランプの光 */
+.vth-leaf::before { content: ""; position: absolute; left: 4%; right: 4%; top: 0; bottom: 38%; border-radius: 50% 50% 40% 40%; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse 60% 62% at 50% 62%, #ffd28a7a, #ffb86a26 60%, transparent 74%); transition: opacity .15s ease; }
+.vth-leaf[aria-pressed="true"]::before { opacity: 1; }
+.vth-pack { align-self: end; display: grid; place-items: end center; height: calc(6 * var(--u)); width: 100%; position: relative; filter: drop-shadow(0 calc(.2 * var(--u)) calc(.25 * var(--u)) #000c); }
+.vth-pack > * { max-height: 100%; }
+.vth-shelf[data-size="large"] .vth-pack { height: calc(7.2 * var(--u)); }
+/* 棚板（4列で1枚の板に見えるよう、列ごとに板の絵の位置をずらす） */
+.vth-board { display: block; justify-self: stretch; height: calc(1.5 * var(--u)); margin-top: calc(-.25 * var(--u));
+  background: url("../img/ui/home-lab/shelf.webp") 0 50% / 400% 100% no-repeat; filter: brightness(.9) drop-shadow(0 calc(.3 * var(--u)) calc(.3 * var(--u)) #000b); }
+.vth-leaf:nth-child(4n + 2) .vth-board { background-position-x: 33.333%; }
+.vth-leaf:nth-child(4n + 3) .vth-board { background-position-x: 66.667%; }
+.vth-leaf:nth-child(4n) .vth-board { background-position-x: 100%; }
+.vth-tag { display: grid; justify-items: center; max-width: 100%; margin-top: calc(-.2 * var(--u)); border: solid transparent; border-width: calc(.3 * var(--u)) calc(.45 * var(--u));
+  border-image: url("../img/ui/home-lab/plate-kraft.webp") 40 60 fill / calc(.3 * var(--u)) calc(.45 * var(--u)) stretch;
+  color: var(--ink); filter: drop-shadow(0 1px 2px #000a); transition: filter .15s ease; }
+.vth-leaf[aria-pressed="true"] .vth-tag { filter: drop-shadow(0 0 calc(.5 * var(--u)) #ffd28acc) brightness(1.08); }
+/* 絵の無い葉の缶（丸い缶の側面に葉の色の帯と頭文字） */
+.vth-tin { position: relative; display: grid; place-items: center; width: calc(4.2 * var(--u)); height: calc(5 * var(--u)); border-radius: calc(.5 * var(--u)) / calc(.4 * var(--u));
+  background: linear-gradient(90deg, #2b2233, #4a3f55 35%, #241c2c 80%); box-shadow: inset 0 calc(.45 * var(--u)) 0 #8d8198, inset 0 calc(-.3 * var(--u)) 0 #17111d; }
+.vth-tin::before { content: ""; position: absolute; left: 0; right: 0; top: 34%; height: 36%; background: linear-gradient(90deg, color-mix(in srgb, var(--leaf) 70%, #000), var(--leaf) 40%, color-mix(in srgb, var(--leaf) 60%, #000)); }
+.vth-tin b { position: relative; font: 700 calc(1.5 * var(--u)) var(--mincho); color: #fff; text-shadow: 0 1px 2px #000c; }
+.vth-leaf-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(1.08 * var(--u)); font-weight: 700; letter-spacing: -.02em; }
+.vth-leaf-stock { color: var(--ink-soft); font-size: calc(.95 * var(--u)); font-weight: 600; }
+.vth-leaf-stars { color: #9a5a12; font-size: calc(.8 * var(--u)); letter-spacing: .02em; }
+/* 入れた量は、缶の肩の真鍮のつまみ */
+.vth-leaf-g { position: absolute; right: 2%; top: calc(.2 * var(--u)); display: grid; place-items: center; min-width: calc(2.7 * var(--u)); height: calc(2.7 * var(--u)); padding: 0 .2em;
+  border-radius: 50%; background: url("../img/ui/home-lab/knob.webp") center / 100% 100%; color: #2a1404; font-size: calc(1.1 * var(--u)); font-weight: 800; line-height: 1;
+  text-shadow: 0 1px 0 #fff3c48c; font-variant-numeric: tabular-nums; filter: drop-shadow(0 1px 2px #000c); }
+.vth-leaf-g:empty { display: none; }
+
+/* 選んだ葉の段（頁の切れ端）と −／＋（真鍮のつまみ） */
+.vth-mix-footer { display: grid; gap: calc(.6 * var(--u)); }
+.vth-selected { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: calc(.4 * var(--u)); min-height: calc(5.2 * var(--u));
+  border: solid transparent; border-width: calc(.6 * var(--u)) calc(.8 * var(--u)) calc(.6 * var(--u)) calc(1.5 * var(--u));
+  border-image: url("../img/ui/home-lab/notebook.webp") 48 40 48 64 fill / calc(.6 * var(--u)) calc(.8 * var(--u)) calc(.6 * var(--u)) calc(1.5 * var(--u)) round;
+  color: var(--ink); filter: drop-shadow(0 calc(.3 * var(--u)) calc(.5 * var(--u)) #000b); }
+.vth-sel-name { min-width: 0; line-height: 1.2; }
+.vth-sel-name b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 calc(1.5 * var(--u)) / 1.2 var(--mincho); color: #5a2f10; }
+.vth-sel-name small { display: block; margin-top: .2em; color: var(--ink-soft); font-size: calc(1.05 * var(--u)); white-space: nowrap; }
+.vth-step { width: calc(4.2 * var(--u)); height: calc(4.2 * var(--u)); border: 0; border-radius: 50%; background: url("../img/ui/home-lab/knob.webp") center / 100% 100%;
+  color: #2a1404; font-size: calc(2.2 * var(--u)) !important; font-weight: 800; line-height: 1; text-shadow: 0 1px 0 #fff3c48c; filter: drop-shadow(0 1px 2px #000a); }
+.vth-step:active:not(:disabled) { transform: scale(.94); }
+.vth-step:disabled { filter: grayscale(.8) brightness(.7); }
+.vth-sel-g { min-width: 2.4em; text-align: center; font: 700 calc(1.8 * var(--u)) var(--mincho); color: var(--ink); font-variant-numeric: tabular-nums; }
+.vth-mix-go { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: calc(.6 * var(--u)); align-items: center; }
+.vth-mix-go .vth-action { min-height: calc(5 * var(--u)); }
+.vth-mix-go .vth-quiet { padding-inline: calc(1.2 * var(--u)); }
+
+/* レシピ帳: 頁の上の索引（行ごとに点線）。材料の札に割合の数 */
+.vth-page-list { display: flex; flex-direction: column; flex: 0 1 auto; overflow: hidden; }
+.vth-recipes { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin-top: calc(.5 * var(--u)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.vth-recipes::-webkit-scrollbar { display: none; }
+.vth-action.vth-recipe { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: calc(.35 * var(--u)) calc(.6 * var(--u)); align-items: center; text-align: left; flex: none;
+  min-height: 0; padding: calc(.7 * var(--u)) calc(.3 * var(--u)); border: 0; border-bottom: 1px dashed #8a6b4a80; border-image: none; filter: none; color: var(--ink); font-size: calc(1.4 * var(--u)); }
+.vth-action.vth-recipe:active:not(:disabled) { background: #f0c98a40; }
+.vth-recipe > b { font: 700 calc(1.5 * var(--u)) / 1.3 var(--mincho); color: #5a2f10; }
+.vth-recipe-leaves { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: calc(.35 * var(--u)); }
+.vth-golden { grid-row: 1; grid-column: 2; padding: .05em .5em; border: 1.5px solid #a3402acc; border-radius: 99px; color: #a3402a; font-size: calc(1 * var(--u)); font-weight: 700; transform: rotate(-4deg); }
+
+/* レシピの確認 */
+.vth-uses { margin: calc(.7 * var(--u)) 0 0; padding: 0; list-style: none; display: grid; gap: calc(.4 * var(--u)); }
+.vth-uses li { display: flex; align-items: center; gap: calc(.6 * var(--u)); font-size: calc(1.3 * var(--u)); color: var(--ink); }
+.vth-uses i { flex: none; width: calc(1.1 * var(--u)); height: calc(1.1 * var(--u)); border-radius: 50%; background: var(--leaf); box-shadow: 0 0 0 1px #3a2a1c80; }
+
+/* 背の低い画面（look-vertical-craft.css と同じ段階） */
+@container vtshell (min-aspect-ratio: 39 / 80) {
+  .vth { --pic: 46%; }
+  .vth[data-mode="mix"] { --pic: 40%; }
+  .vth[data-mode="mix"][data-shelf="large"] { --pic: 46%; }
+  .vth[data-mode="mix"][data-shelf="compact"] { --pic: 34%; }
+  .vth[data-mode="confirm"] { --pic: 40%; }
+  .vth-shelf { --row: calc(11.8 * var(--u)); }
+  .vth-pack { height: calc(5.2 * var(--u)); }
+}
+@container vtshell (min-aspect-ratio: 39 / 71) {
+  .vth { --pic: 40%; }
+  .vth[data-mode="mix"] { --pic: 35%; }
+  .vth[data-mode="mix"][data-shelf="large"] { --pic: 42%; }
+  .vth[data-mode="mix"][data-shelf="compact"] { --pic: 31%; }
+  .vth[data-mode="recipes"] { --pic: 30%; }
+  .vth[data-mode="confirm"] { --pic: 36%; }
+  .vth-lead { font-size: calc(1.4 * var(--u)); line-height: 1.45; }
+  .vth-hint:not([data-kind]) { display: none; }
+  .vth-action { min-height: calc(4.6 * var(--u)); }
+  .vth-dial-face { height: min(calc(17 * var(--u)), 60%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vth-glow { animation: none; }
+  .vth-pic, .vth-room, .vth-cell, .vth-bowl, .vth-leaf::before { transition: none; }
+}

@@ -2,7 +2,7 @@
 // 分類と抽出だけを持ち、周回の開始・解放の記録・難易度は持たない。
 // 引き継ぎパッケージは許可リスト方式: ここに「引き継ぐ」と書いた項目だけが入り、
 // 好感度・恋愛のキーは構造的に混入しない。
-import { MAX_MONEY, KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT } from "./rules.js";
+import { MAX_MONEY, KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_MAX } from "./rules.js";
 import { STAT_KEYS } from "./state.js";
 import { ALL_MINTO_CHEKIS } from "./minto-cheki-data.js";
 
@@ -61,7 +61,7 @@ export const STATE_KEY_RULES = {
   tournament: { verdict: "reset", note: "§2.2。通算記録はメタ層の lifetime が担う" },
   reel: { verdict: "carry", note: "日常スロット一式（§2.1）" },
   kuji: { verdict: "conditional", note: "くじの抽選状態（§2.1）。第5章の限定台くじの箱だけはリセット（KJ05）" },
-  kujiTickets: { verdict: "reset", note: "くじ券（KJ05）。第5章の限定台くじ専用で、周回へ持ち越さない" },
+  kujiTickets: { verdict: "carry", note: "くじ券（どのくじにも1枚500円分・GCH25）。アワードの報酬は全セーブで1回しか受け取れないので、使い残しは次の周回へ持ち越す" },
   goods: { verdict: "carry", note: "売却小物（§2.1）" },
   lovers: { verdict: "reset", note: "§2.4" },
   loveLevel: { verdict: "reset", note: "§2.4" },
@@ -135,6 +135,7 @@ export const FLAG_EXACT_RULES = [
   ["_bond_after", "person"], // ♥5の締めくくりの後の会話の既読と、短い汎用の巡回（core/bond-after.js・#3693）
   ["_c_station_registered", "unlock"],
   ["_cafe_idea_wait", "pending"],
+  ["_tried_mix_notes", "progression"],
   ["_cafe_introduced", "progression"],
   ["_ch1_cleared", "progression"],
   ["_ch1_day2_shift_done", "progression"],
@@ -199,6 +200,7 @@ export const FLAG_EXACT_RULES = [
   ["_ch2_read_ch2_kumicho_third", "person"],
   ["_ch2_read_ch2_lingering_smell", "progression"], // スミさんの飯の接客回（baito_ch2_staff_meal）の条件
   ["_ch2_read_ch2_morning_notes", "progression"], // 朝のメモ（DAY7朝）。採点表（ch2_phone_score_sheet）の「吸って確かめない」の条件（VOL17）
+  ["_ch2_read_ch2_naru_confrontation", "person"], // 決裂の場面を読んだか。第3章の報告で、はじめが鞄を見ていた一言を出すか（STK87）
   ["_ch2_read_ch2_naru_lunch", "person"], // 試煙会（remake_ch2_ageha_tasting）で、前日の昼に聞いた苺の依頼を受けるか（#3922）
   ["_ch2_read_ch2_naru_warm", "person"],
   ["_ch2_read_ch2_naru_window", "person"], // 前夜の振り返りで、休みの店の前に送ったLIMEの返事を待つか（#2720）
@@ -219,6 +221,7 @@ export const FLAG_EXACT_RULES = [
   ["_ch2_rest_taken", "progression"],
   ["_ch2_revisit_done", "progression"],
   ["_ch2_rules_read", "progression"],
+  ["_ch2_samechan_judge", "progression"],
   ["_ch2_scout_seen", "progression"],
   ["_ch2_scout_tasting", "progression"],
   ["_ch2_strawberry_sample_given", "progression"],
@@ -269,6 +272,7 @@ export const FLAG_EXACT_RULES = [
   ["_tetsuko_time", "progression"], // てつこといっしょ（#2454）: 小物の配置・しぐさ図鑑・アルバム。来訪記録 _ch3_outings と同じく周回で持ち越さない
   ["_tonari_floor", "progression"], // tonari フロア営業: 回した回数・最高の評価・店のファンの合計。シフトの記録 _shift_mix_* と同じく周回で持ち越さない
   ["_mukai_floor", "progression"], // mukai フロア営業（第3・5章東京）: 回した回数・最高の評価・店のファンの合計。周回で持ち越さない
+  ["_floor_rep", "progression"], // 縦画面の店番の店の評判（店ごと・#4639）。店の進み具合と同じく周回で持ち越さない
   ["_dubai_floor", "progression"], // ドバイ中心地のカフェ フロア営業（第4章ドバイ）: 回した回数・最高の評価・店のファンの合計。周回で持ち越さない
   ["_tonari_floor_tutorial", "progression"], // 店番のチュートリアル（TFL64）を済ませた（飛ばした）。周回では持ち越さない
   ["_shift_through_night", "progression"], // 店番（昼から夜まで・2コマ。TFL62）を済ませた日。夜の約束は仕事の後に向かう
@@ -337,6 +341,7 @@ export const FLAG_EXACT_RULES = [
   ["_overseas_companion", "progression"],
   ["_ch4_strategy", "progression"],
   ["_ch5", "progression"],
+  ["_ch5_noor_calls", "progression"], // 第5章の地元の家で休んだ時に読んだ、恋人のヌールのテレビ電話（場面ID→読んだ日。chapters/ch5-noor-calls.js・#4640）。周回では持ち越さない
   ["_ch5_cleared", "progression"],
   ["_ch5_match_scheduled", "progression"],
   ["_ch5_match_started", "progression"],
@@ -360,7 +365,7 @@ export const FLAG_EXACT_RULES = [
   ["_ch5_party_seat", "progression"],
   ["_ch5_party_conflict", "progression"], // 打ち上げの修羅場で反応まで読んだ恋人（chapters/ch5-party.js・#2815）
   ["_ch5_shop_talks", "progression"],
-  ["_ch5_catering", "progression"], // 第5章の出張シーシャの依頼（次に届く日・今の依頼・作った回数。chapters/ch5-catering-model.js）。くじ券そのものは kujiTickets（持ち越さない）
+  ["_ch5_catering", "progression"], // 第5章の出張シーシャの依頼（次に届く日・今の依頼・作った回数。chapters/ch5-catering-model.js）。くじ券そのものは kujiTickets（GCH25 から持ち越す）
   ["_ch5_shop_stamps", "progression"], // 第5章の店めぐり帳（判子を押した店・受け取ったくじ券・帳面を開いた印。chapters/ch5-shop-stamps-model.js）。周回では白紙から
   ["_mukai_shift_day", "progression"],
   ["_mashiro_time", "person"],
@@ -368,6 +373,18 @@ export const FLAG_EXACT_RULES = [
   ["_ch5_tokyo_talks", "progression"],
   ["_cheat_go", "progression"],
   ["_cinema_visit", "progression"],
+  ["_cinema_seen_ch2_shark", "progression"],
+  ["_cinema_seen_ch2_kungfu", "progression"],
+  ["_cinema_seen_ch2_mascot", "progression"],
+  ["_cinema_seen_ch2_space", "progression"],
+  ["_cinema_seen_ch2_monster", "progression"],
+  ["_cinema_seen_ch2_detective", "progression"],
+  ["_cinema_seen_ch4_shark", "progression"],
+  ["_cinema_seen_ch4_zombie", "progression"],
+  ["_cinema_seen_ch4_shisha", "progression"],
+  ["_cinema_seen_ch5_shark", "progression"],
+  ["_cinema_seen_ch5_monster", "progression"],
+  ["_cinema_seen_ch5_champ", "progression"],
   ["_city_guest_day", "progression"],
   ["_coal_cube_learned", "unlock"], // キューブ炭の授業（M-W1）
   ["_coal_four_unlocked", "unlock"], // 炭の4点置き（M-W2）
@@ -402,6 +419,7 @@ export const FLAG_EXACT_RULES = [
   ["_errand_shop_told", "progression"],
   ["_lemon_gift_read", "progression"], // 第1章初日のレモン贈答の場面を読み終えた（daily/calendar.js）
   ["_ev_ageha_cameo", "person"],
+  ["_ev_ageha_return_bag", "person"],
   ["_ev_baito_regular_02", "progression"],
   ["_ev_day5", "progression"],
   ["_ev_first_practice", "progression"],
@@ -445,10 +463,6 @@ export const FLAG_EXACT_RULES = [
   ["_flavor_sakura", "unlock"],
   ["_flavor_violet_rose", "unlock"],
   ["_flavor_white_rose", "unlock"],
-  ["_fortune_choice_sight", "pending"],
-  ["_fortune_wander", "progression"],
-  ["_fortune_go", "progression"],
-  ["_fortune_met", "progression"],
   ["_friend_hiyori", "person"],
   ["_friend_minto", "person"],
   ["_friend_noor", "person"],
@@ -478,12 +492,18 @@ export const FLAG_EXACT_RULES = [
   ["_hole_outer24_unlocked", "unlock"],
   ["_home_shisha_day", "progression"],
   ["_home_lavender_sleep", "progression"],
+  ["_home_research", "progression"], // 家シーシャの研究ノート（まだ見つけていないレシピへの気づき・daily/home-research.js・HSN06）。見つけたレシピ（recipes）は持ち越す
   ["_dense_pack_legacy", "unlock"],
   ["_dubai_bonds", "progression"], // 太陽・シェイクの段階・手紙の既読（chapters/dubai-bonds.js）
   ["_home_tonight", "progression"],
   ["_home_trial_plan", "progression"],
   ["_intro_", "progression"],
   ["_intro_maki", "person"],
+  ["_intro_meguru", "person"],
+  ["_rokuro_guided", "person"],
+  ["_rokuro_pending", "pending"],
+  ["_rokuro_pieces", "unlock"],
+  ["_rokuro_plays", "unlock"],
   ["_intro_noor", "person"],
   ["_intro_sai", "person"],
   ["_kuji_seen", "ui"],
@@ -633,6 +653,7 @@ export const FLAG_EXACT_RULES = [
   ["_spot_follow_naru_rio", "person"],
   ["_spot_follow_rio_naru", "person"],
   ["_spot_seen_cafe_ch2_clock", "progression"], // #3097 第2弾（daily/spot-encounters.js の第2章の回）
+  ["_spot_seen_cafe_ch2_shiori_walk", "person"],
   ["_spot_seen_cafe_ch2_commute", "progression"],
   ["_spot_seen_cafe_ch2_foam", "progression"], // #3097 第1弾（daily/spot-encounters.js の第2章の回）
   ["_spot_seen_cafe_ch2_uezono", "person"], // #3097 PR-I 喫茶こはくの上園さん（第2章）
@@ -684,6 +705,8 @@ export const FLAG_EXACT_RULES = [
   ["_sumi_rig_received_day", "progression"],
   // 凛想が味の不調に気づいた回（第2章）を読んだか。第3・4章の出発前の凛想の会話が分岐に使う（data/dialogue/ch3_ch4_home.json）
   ["_talk_seen_ch2_rio_taste", "person"],
+  // なるの看板の電球の回（第2章）を読んだか。休業の夜の消えた看板と、第4章の到着で再開後の看板を一言返す分岐に使う（STK81・STK85）
+  ["_talk_seen_ch2_naru_sign_light", "person"],
   // #3097 PR-I: サメちゃんの第2章の会話（daily/samechan.js）と、鉄仮面さんのシフト上がり（daily/tonari.js）。後日の LIME の条件に使う
   ["_talk_seen_ch2_samechan_resting_shark", "person"],
   ["_talk_seen_ch2_shift_talk_salaryman", "person"],
@@ -812,13 +835,14 @@ export const FLAG_FAMILY_RULES = [
   ["_cafe_recall_*", "progression"],
   ["_city_guest_count_*", "progression"], // 繰り返しの来店の巡回の位置（daily/city-guests.js・RVE07）
   ["_city_guest_seen_*", "progression"],
+  ["_cinema_seen_*", "progression"], // 路地裏シネマで観た作品（core/cinema-discovery.js）。周回では最初から観直す
+  ["_cinema_count_*", "progression"], // 作品ごとに次に流す上映の位置（core/cinema-discovery.js の countFlag）
   ["_petit_seen_*", "progression"], // プチ修羅場の読んだ場面（core/petit-shuraba.js の petitSeenFlag）
   ["_roam_seen_*", "person"],
   ["_trpg_topic_*", "person"], // 部活の話は周回ごとに対面し直す
   ["_venue_arrival_*", "progression"], // 遊び場の来店のやり取り（daily/venue-arrivals.js）。巡回・一度きりの回は周回ごとに読み直す
   ["_date_inv_*", "person"],
   ["_delivery_*", "progression"],
-  ["_fortune_*", "progression"],
   ["_friend_*", "person"],
   ["_hiyori_shop_*", "progression"],
   ["_intro_*", "progression"],
@@ -897,10 +921,11 @@ export function buildCarryPackage(s) {
   data.flavorLessons = clone(s?.flavorLessons ?? []);
   data.recipes = clone(s?.recipes ?? {});
   data.goods = clone(s?.goods ?? []);
-  // くじ: 第5章の限定台くじ（KJ05）の箱は持ち越さない。くじ券（kujiTickets）はパッケージに入れない
+  // くじ: 第5章の限定台くじ（KJ05）の箱は持ち越さない。くじ券（kujiTickets・GCH25）は持ち越す
   data.kuji = clone(s?.kuji && typeof s.kuji === "object" && !Array.isArray(s.kuji) ? s.kuji : {});
   for (const grade of KUJI_LIMITED_GRADES) delete data.kuji[grade];
   data.reel = clone(s?.reel ?? {});
+  data.kujiTickets = Number.isInteger(s?.kujiTickets) && s.kujiTickets > 0 ? Math.min(KUJI_TICKET_MAX, s.kujiTickets) : 0;
   data.best = clone(s?.best ?? {});
   // 装備: くじ限定の台（KJ05）を除いた所持を引き継ぐ。好感度の締めくくりでもらった専用ハガルも引き継ぐ（NGC01）。
   // 装備中の枠も、残った所持にあるものだけを残す（空いた枠を既定装備に戻すのは周回開始側の仕事で、ここでは枠ごと落とす）。

@@ -1,0 +1,5 @@
+STYLE: match picture 1's painted Japanese visual-novel background style exactly (same artist's hand): clean painted shapes, soft but readable lighting, calm night palette of deep navy blue with warm amber lamp light, no photographic texture, no heavy film grain.
+
+NEVER DRAW (anywhere in the picture): hookahs / shisha pipes or any part of them (bowls, hoses, stems, glass bases, charcoal, tongs, foil), flavor tobacco tins, jars, pouches or packets, plastic food-storage containers, smoke or steam, ashtrays, cigarettes.
+
+ALWAYS: no people, no hands, no pets, no text, no letters, no logos, no numbers, no watermark, no UI, no borders. Furniture must make physical sense.

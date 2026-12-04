@@ -1,0 +1,129 @@
+// 寝る前の家シーシャの「研究」（HSN04〜06・HSN08。2026-12-04 オーナー「家シーシャはレシピ帳というよりはリラックスな感じと研究で
+// 好きに組み合わせて熟練度を得る感じ、そして組み合わせによっては隠しレシピを発見したりする」「全く同じ比率にならなくても近ければ
+// これをもう少しこうしたら〜とかで開拓することがある」→「今あるレシピを家で発見可に」）。DOM を持たない。
+//
+// 今夜の配合を、レシピ（data/recipes.json）の flavors（系統の組）と ratio（割合の目安）に照らす:
+//   - found: 系統の組が同じで、どの系統も割合の差が ±RATIO_FOUND ポイント以内 → レシピ帳に載る（{ day, home: true }）
+//   - near:  組が同じで ±RATIO_NEAR ポイント以内 → 「もう少し○○を足したら」（いちばん足りない系統）
+//   - pair:  組が同じで、それより遠い → 「この組み合わせには、まだ先がありそう」
+// 店の練習・まかない等の制作では発見しない（UXC04）。家シーシャと、大会（found だけ・HSN10）で見つかる。
+// レシピを足すときは flavors と ratio を書けば見つかる。
+// 気づき（near・pair）は研究ノート（flags._home_research）に残し、見つけたら消す。周回では持ち越さない（core/carry.js）。
+import { DB } from "../core/data.js";
+import { flavorFamilyGrams } from "../craft/score.js";
+
+/** 割合の差（ポイント）。12g では 1g が約8.3ポイントなので、見つかるのは目安から1g以内 */
+export const RATIO_FOUND = 9;
+/** これ以内なら「もう少し○○を」と分かる（目安から2g強まで） */
+export const RATIO_NEAR = 20;
+export const RESEARCH_FLAG = "_home_research";
+
+const familyOf = (id, flavorById = DB.flavorById) => flavorById?.[id]?.family || id;
+
+/** 配合（銘柄ID→g）の系統の組（並べ替えた系統IDの配列）。 */
+export function mixFamilies(mix, flavorById = DB.flavorById) {
+  return [...new Set(Object.entries(mix || {}).filter(([, g]) => Number.isFinite(g) && g > 0).map(([id]) => familyOf(id, flavorById)))].sort();
+}
+
+/** 系統の組が同じレシピ（なければ null）。 */
+export function recipeForMix(mix, recipes = DB.recipes, flavorById = DB.flavorById) {
+  const key = mixFamilies(mix, flavorById).join("+");
+  if (!key) return null;
+  return (recipes || []).find((r) => Array.isArray(r?.flavors) && r.flavors.slice().sort().join("+") === key) || null;
+}
+
+/**
+ * 割合の目安への近さ。{ level: "found" | "near" | "pair", short, long, worst } か null（目安が無い・組が違う）。
+ * short はいちばん足りない系統、long はいちばん多すぎる系統（どちらも差が1ポイント未満なら null）。
+ */
+export function ratioFit(recipe, mix, flavorById = DB.flavorById) {
+  const ratio = recipe?.ratio;
+  if (!ratio || typeof ratio !== "object") return null;
+  const keys = Object.keys(ratio);
+  const weight = keys.reduce((sum, k) => sum + (Number(ratio[k]) || 0), 0);
+  const grams = keys.map((k) => flavorFamilyGrams(mix, k, flavorById));
+  const total = Object.values(mix || {}).reduce((sum, g) => sum + (Number.isFinite(g) && g > 0 ? g : 0), 0);
+  if (!(weight > 0) || !(total > 0) || grams.some((g) => !(g > 0))) return null;
+  let worst = 0, short = null, long = null, shortGap = -1, longGap = 1;
+  keys.forEach((k, i) => {
+    const diff = (100 * grams[i]) / total - (100 * ratio[k]) / weight; // 負＝その系統が足りない
+    worst = Math.max(worst, Math.abs(diff));
+    if (diff < shortGap) { shortGap = diff; short = k; }
+    if (diff > longGap) { longGap = diff; long = k; }
+  });
+  const level = worst <= RATIO_FOUND ? "found" : worst <= RATIO_NEAR ? "near" : "pair";
+  return { level, short: level === "found" ? null : short, long: level === "found" ? null : long, worst };
+}
+
+/** 配合のうち、その系統でいちばん多く入れた銘柄（気づきの文で、プレイヤーが詰めた葉の名前を使うため）。 */
+export function leafOfFamily(mix, family, flavorById = DB.flavorById) {
+  return Object.entries(mix || {}).filter(([id, g]) => g > 0 && familyOf(id, flavorById) === family)
+    .sort((a, b) => b[1] - a[1])[0]?.[0] || family;
+}
+
+/** 研究ノート（まだ見つけていないレシピへの気づき）。保存の値は直さず、読める形だけを返す。 */
+export function researchNotes(save) {
+  const raw = save?.flags?.[RESEARCH_FLAG];
+  if (!raw || typeof raw !== "object") return [];
+  return Object.entries(raw)
+    .map(([id, note]) => ({ id, recipe: (DB.recipes || []).find((r) => r.id === id), ...note }))
+    .filter((note) => note.recipe && !save.recipes?.[note.id] && (note.level === "near" || note.level === "pair"));
+}
+
+/**
+ * 割合の目安どおり（found）なら、その一台をレシピ帳に載せる（保存を変える）。載せたレシピか null（組が違う・遠い・すでに載っている）。
+ * via は見つけた場（"home" ＝寝る前の家シーシャ・"tournament" ＝大会の制作。2026-12-04 オーナー「大会でも近い比率で作ったら開放入れたい」HSN10）。
+ * 研究ノートにその一台の気づきがあれば消す。
+ */
+export function discoverRecipe(save, mix, { day = save?.day, via = "home", recipes = DB.recipes, flavorById = DB.flavorById } = {}) {
+  if (!save) return null;
+  const recipe = recipeForMix(mix, recipes, flavorById);
+  if (!recipe || save.recipes?.[recipe.id] || ratioFit(recipe, mix, flavorById)?.level !== "found") return null;
+  (save.recipes ||= {})[recipe.id] = { day, [via]: true };
+  const notes = save.flags?.[RESEARCH_FLAG];
+  if (notes && typeof notes === "object" && notes[recipe.id]) {
+    delete notes[recipe.id];
+    if (!Object.keys(notes).length) delete save.flags[RESEARCH_FLAG];
+  }
+  return recipe;
+}
+
+/**
+ * 今夜の配合で研究を進める（保存を変える）。{ level, recipe, short, long } か null。
+ * found はレシピ帳に載せる（すでに載っていれば何もしない＝null）。near・pair は研究ノートに残す。
+ */
+export function settleResearch(save, mix, { day = save?.day, recipes = DB.recipes, flavorById = DB.flavorById } = {}) {
+  if (!save) return null;
+  const recipe = recipeForMix(mix, recipes, flavorById);
+  if (!recipe || save.recipes?.[recipe.id]) return null;
+  const fit = ratioFit(recipe, mix, flavorById);
+  if (!fit) return null;
+  save.flags ||= {};
+  const notes = save.flags[RESEARCH_FLAG] && typeof save.flags[RESEARCH_FLAG] === "object" ? save.flags[RESEARCH_FLAG] : {};
+  if (fit.level === "found") {
+    (save.recipes ||= {})[recipe.id] = { day, home: true };
+    delete notes[recipe.id];
+  } else {
+    notes[recipe.id] = { level: fit.level, short: fit.short && leafOfFamily(mix, fit.short, flavorById),
+      long: fit.long && leafOfFamily(mix, fit.long, flavorById), mix: { ...mix }, day };
+  }
+  if (Object.keys(notes).length) save.flags[RESEARCH_FLAG] = notes;
+  else delete save.flags[RESEARCH_FLAG];
+  return { level: fit.level, recipe, short: notes[recipe.id]?.short || null, long: notes[recipe.id]?.long || null };
+}
+
+/** 自分で見つけた一台か（家シーシャ・大会）。店で載せた旧セーブの記録は false。 */
+export const selfFound = (entry) => !!(entry?.home || entry?.tournament);
+
+/**
+ * 自分で見つけて（家・大会）、まだその人から話を聞いていないレシピは、人に結びつくメモ（「アダム直伝」など）を出さない（交流の時系列）。
+ * 聞いた話（hint_note のメモ）・思いついた話（idea のメモ）があれば、レシピの memo をそのまま出す。
+ */
+export function recipeMemoKnown(save, recipe) {
+  if (!recipe) return false;
+  if (!selfFound(save?.recipes?.[recipe.id])) return true;
+  const flags = save.flags || {};
+  if (recipe.hint_note) return !!flags[`_note_${recipe.hint_note}`];
+  if (recipe.idea_hint && !recipe.idea) return !!flags[`_note_idea_${recipe.id}`];
+  return true;
+}

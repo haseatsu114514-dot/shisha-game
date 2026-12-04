@@ -48,12 +48,12 @@
   transform-origin: center bottom;
 }
 #stage[data-portrait-scene="reel"] .reel-night .rw-bubble::after { left: 50%; margin-left: -5px; }
-#stage[data-portrait-scene="reel"] :is(.reel-widget, .rc-machine) .rw-machine::before {
+:is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) :is(.reel-widget, .rc-machine) .rw-machine::before {
   z-index: 0;
   background-image: url("../img/ui/pakki-slot/bezel-portrait.webp");
 }
-#stage[data-portrait-scene="reel"] :is(.rw-reel, .rc-reel) { z-index: 1; }
-#stage[data-portrait-scene="reel"] .rw-lever-arm {
+:is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) :is(.rw-reel, .rc-reel) { z-index: 1; }
+:is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) .rw-lever-arm {
   right: calc(-13px * var(--slot-scale));
   bottom: calc(9px * var(--slot-scale));
   width: calc(21px * var(--slot-scale));
@@ -62,10 +62,10 @@
   transform-origin: 43% 88%;
   background: url("../img/ui/pakki-slot/lever-portrait.webp") center / contain no-repeat;
 }
-#stage[data-portrait-scene="reel"] .rw-lever-arm::before,
-#stage[data-portrait-scene="reel"] .rw-lever-arm::after,
-#stage[data-portrait-scene="reel"] .rw-lever-pivot { display: none; }
-#stage[data-portrait-scene="reel"] .lever-pull .rw-lever-arm { animation-name: rw-lever-portrait; }
+:is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) .rw-lever-arm::before,
+:is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) .rw-lever-arm::after,
+:is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) .rw-lever-pivot { display: none; }
+:is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) .lever-pull .rw-lever-arm { animation-name: rw-lever-portrait; }
 @keyframes rw-lever-portrait { 35% { transform: rotate(28deg); } }
 
 /* 回転初フレームから点灯を反映するため、ランプは場面の判定を待たず縦の見た目でスタイルを当てる。 */
@@ -356,6 +356,19 @@
 #stage[data-portrait-scene] .bench .bench-panel > * { flex-shrink: 0; max-width: 100%; }
 #stage[data-portrait-scene] .bench .opt-grid { position: static; width: 100%; grid-template-columns: repeat(2,minmax(0,1fr)); }
 #stage[data-portrait-scene] .bench .opt-grid .opt { min-width: 0; min-height: 76px; white-space: normal; }
+#stage[data-portrait-scene="equipment"] .opt:has(.vt-gear-tip) > small:not(.vt-gear-tip),
+#stage[data-portrait-scene="equipment"] .bench-panel:has(.vt-gear-compare) > .equipment-compare { display: none !important; }
+#stage[data-portrait-scene="equipment"] .opt > .vt-gear-tip { display: block !important; grid-column: 1 / -1; white-space: normal; color: var(--text); line-height: 1.4; }
+.vt-gear-compare { padding: 10px 16px; border: 1px solid #94764f; border-radius: 12px; background: #211728; color: #fff4e6; font-size: 22px; line-height: 1.4; }
+.vt-gear-compare summary { padding: 5px 0; color: #ffdc99; cursor: pointer; font-weight: 700; }
+.vt-gear-compare p, .vt-gear-compare ul { margin: .5em 0; }
+.vt-gear-compare p { font-size: 20px; color: #e1d3e4; }
+.vt-gear-compare ul { list-style: none; padding: 0; }
+.vt-gear-compare li { padding: .4em 0; border-top: 1px solid #705b70; }
+.vt-gear-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .15em .55em; margin-top: .2em; font-size: 20px; font-variant-numeric: tabular-nums; }
+.vtc-maker-picker { display: flex; align-items: center; gap: .55em; margin-bottom: .25em; color: var(--gold); font-size: calc(1.45 * var(--u)); }
+.vtc-maker-picker select { flex: 1; min-width: 0; min-height: 2.4em; padding: .2em .55em; border: 1px solid var(--panel-edge); border-radius: .5em; background: var(--ink-2); color: var(--text); font: inherit; }
+.vtc .vtc-leaf[hidden] { display: none !important; }
 /* 横長の作業台は左側を観客に空ける。縦長では説明が操作欄の中央に収まる。 */
 html body #viewport #stage[data-portrait-scene] #screen .bench .bench-guide[open] .bench-guide-tip {
   position: fixed !important; inset: 24px 24px !important; margin: auto !important;
@@ -393,27 +406,6 @@ html body #viewport #stage[data-portrait-scene="steam"] #screen .bench .bench-wo
   #stage[data-portrait-scene] .bench .opt-grid { display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
   #stage[data-portrait-scene] .bench .bench-progress { flex: 1 1 auto !important; }
   #stage[data-portrait-scene] .bench .bench-mode small { display: none !important; }
-}
-/* なるとの一台勝負のアルミ選択。はじめとスミさんの一言を左に寄せ、右に台を収める。 */
-@layer portrait-bench {
-  #stage[data-portrait-scene="equipment"] .bench:has(.naru-match-foil) {
-    grid-template-rows: auto clamp(264px, 26%, 346px) minmax(0,1fr) !important;
-  }
-}
-#stage[data-portrait-scene="equipment"] .bench:has(.naru-match-foil) .bench-worker-stage {
-  position: absolute; inset: 0; width: auto; height: auto;
-  transform: none; mask-image: none;
-}
-#stage[data-portrait-scene="equipment"] .bench:has(.naru-match-foil) .worker-actor {
-  inset: -12px auto auto -110px; height: 590px;
-  mask-image: linear-gradient(#000 40%, transparent 64%);
-}
-#stage[data-portrait-scene="equipment"] .bench:has(.naru-match-foil) .worker-equipment {
-  inset: auto auto 14px 75%; translate: -50% 0;
-  scale: .9; transform-origin: center bottom;
-}
-#stage[data-portrait-scene="equipment"] .bench:has(.naru-match-foil) .worker-appearance {
-  inset: 14px auto auto 45%; width: 16%;
 }
 #stage[data-portrait-scene="club"] :is(.sub-menu,.sub-panel) { max-width: 100%; width: 100%; max-height: 100%; overflow-y: auto; }
 #stage[data-portrait-scene="dj"] .dj-frame { width: 100%; height: 100%; inset: 0; }
@@ -541,17 +533,95 @@ html body #viewport #stage[data-portrait-scene="steam"] #screen .bench .bench-wo
 #stage[data-portrait-scene="floor"] :is(.tf-list,.tf-options[data-count="1"]) { grid-template-columns: 1fr; }
 #stage[data-portrait-scene="floor"] .tf-sheet { inset: 10px; width: auto; max-height: calc(100% - 20px); }
 #stage[data-portrait-scene="floor"] .tf-intro-card h2 { min-width: 0; }
+#stage[data-portrait-scene="axe"] .axe-first-person {
+  --axe-portrait-lane: min(648px, 52cqh);
+  --axe-portrait-gutter: 20px;
+  --axe-portrait-bottom: max(72px, var(--axe-inset-b));
+  --axe-portrait-button: 96px;
+  --axe-portrait-flick: min(296px, 28cqh);
+  --axe-portrait-power-controls: calc(var(--axe-portrait-bottom) + var(--axe-portrait-flick) + 10px);
+}
 #stage[data-portrait-scene="axe"] .axe-first-person .axe-body { position: absolute; inset: 0; display: flex; flex-direction: column; }
 #stage[data-portrait-scene="axe"] .axe-first-person .axe-board-pane {
-  flex: none; min-height: 0; height: min(648px, 56cqh); overflow: hidden;
+  flex: none; min-height: 0; height: var(--axe-portrait-lane); overflow: hidden;
 }
 /* 的の絵、当たり判定のSVG、手元は同じカメラに置く。 */
 #stage[data-portrait-scene="axe"] .axe-first-person :is(.axe-target-art,.axe-target,.axe-hand-front) {
-  position: absolute; inset: 0 auto 0 50%; width: max(100%, min(1152px, 99.56cqh)); height: 100%;
+  position: absolute; inset: 0 auto 0 50%; width: max(100%, calc(var(--axe-portrait-lane) * 16 / 9)); height: 100%;
   translate: -50% 0;
 }
 #stage[data-portrait-scene="axe"] .axe-first-person .axe-panel {
   flex: 0 1 auto; min-height: 86px; overflow: visible; background: transparent;
 }
 #stage[data-portrait-scene="axe"] .axe-first-person .axe-side { position: absolute; inset: auto 15px 12px; width: auto; }
+
+/* 的の前を空け、各フェーズの操作は親指が届く下段に置く。 */
+#stage[data-portrait-scene="axe"] .axe-first-person:not([data-phase="summary"]) .axe-score-pill {
+  inset: var(--axe-inset-t) auto auto var(--axe-portrait-gutter);
+  max-width: calc(100% - 166px);
+}
+#stage[data-portrait-scene="axe"] .axe-first-person:not([data-phase="summary"]) .axe-score-figures {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px;
+  padding: 6px 10px; border: 0; border-bottom: 2px solid #ba905e; background: #100d0ae8;
+}
+#stage[data-portrait-scene="axe"] .axe-first-person .axe-score-round { padding: 0; }
+#stage[data-portrait-scene="axe"] .axe-first-person .axe-score-reading { gap: 5px; }
+#stage[data-portrait-scene="axe"] .axe-first-person:not([data-phase="summary"]) .axe-score-reading > strong {
+  font-size: 30px; line-height: 1.06;
+}
+#stage[data-portrait-scene="axe"] .axe-first-person:is([data-phase="choice"], [data-phase="horizontal"], [data-phase="vertical"], [data-phase="power"]) .axe-panel {
+  position: absolute; inset: auto var(--axe-portrait-gutter) var(--axe-portrait-bottom);
+  width: auto; min-height: 0; max-height: none; padding: 0; gap: 10px;
+}
+#stage[data-portrait-scene="axe"] .axe-first-person .axe-panel .axe-throw-button,
+#stage[data-portrait-scene="axe"] .axe-first-person .axe-panel .axe-controls .axe-button {
+  min-height: var(--axe-portrait-button);
+}
+#stage[data-portrait-scene="axe"] .axe-first-person .axe-panel .axe-controls:not([hidden]) {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%;
+}
+#stage[data-portrait-scene="axe"] .axe-first-person[data-phase="choice"] .axe-side {
+  inset: calc(var(--axe-portrait-lane) + 8px) var(--axe-portrait-gutter) auto;
+  max-height: max(0px, calc(100cqh - var(--axe-portrait-lane) - var(--axe-portrait-bottom) - 2 * var(--axe-portrait-button) - 28px));
+}
+#stage[data-portrait-scene="axe"] .axe-first-person .axe-aim-panel {
+  inset: auto var(--axe-portrait-gutter) calc(var(--axe-portrait-bottom) + var(--axe-portrait-button) + 10px); width: auto;
+}
+#stage[data-portrait-scene="axe"] .axe-first-person .axe-call-controls button {
+  height: var(--axe-portrait-button); padding-inline: 12px;
+}
+#stage[data-portrait-scene="axe"] .axe-first-person .axe-call-dial { width: 31px; height: 31px; }
+#stage[data-portrait-scene="axe"] .axe-first-person .axe-call-cancel { width: 90px; }
+#stage[data-portrait-scene="axe"] .axe-first-person[data-phase="power"] .axe-aim-panel {
+  right: 46%; bottom: var(--axe-portrait-power-controls);
+}
+#stage[data-portrait-scene="axe"] .axe-first-person[data-phase="power"] .axe-panel {
+  left: 55%; bottom: var(--axe-portrait-power-controls);
+}
+#stage[data-portrait-scene="axe"] .axe-first-person[data-phase="power"] .axe-panel .axe-controls .axe-button {
+  font-size: 25px;
+}
+#stage[data-portrait-scene="axe"] .axe-first-person[data-phase="power"] .axe-panel .axe-live-score { width: max-content; max-width: 100%; }
+#stage[data-portrait-scene="axe"] .axe-first-person .axe-body > .axe-timing {
+  position: absolute; inset: auto var(--axe-portrait-gutter) var(--axe-portrait-bottom); width: auto;
+}
+#stage[data-portrait-scene="axe"] .axe-first-person .axe-pull-track { max-height: var(--axe-portrait-flick); }
+#stage[data-portrait-scene="axe"] .axe-first-person .axe-pull-handle { justify-content: center; padding: 0; }
+#stage[data-portrait-scene="axe"] .axe-first-person .axe-pull-handle::before {
+  content: ""; position: absolute; inset: 0; border: 2px solid #c6a57988; border-radius: 18px;
+  background: linear-gradient(180deg, #c6a5791c, #c6a57908); pointer-events: none;
+}
+#stage[data-portrait-scene="axe"] .axe-first-person .axe-pull-handle:active::before { border-color: #f2d4a0; }
+#stage[data-portrait-scene="axe"] .axe-first-person .axe-flick-emblem {
+  position: absolute; inset: 36px 0 4px; display: block; width: auto; height: auto;
+}
+#stage[data-portrait-scene="axe"] .axe-first-person .axe-flick-arrows { position: absolute; inset: 0; display: block; }
+#stage[data-portrait-scene="axe"] .axe-first-person .axe-flick-caption {
+  display: block; position: absolute; inset: 8px 8px auto; text-align: center;
+  color: var(--axe-ink); font: 700 25px/1.2 system-ui, sans-serif; pointer-events: none;
+}
+#stage[data-portrait-scene="axe"] .axe-first-person[data-phase="flight"] .axe-swipe-release {
+  right: 50%; translate: 50% 0;
+  bottom: calc(var(--axe-portrait-bottom) + var(--axe-portrait-flick) * .6);
+}
 #stage[data-portrait-scene="axe"] .axe-rules { width: 100%; max-width: 100%; }

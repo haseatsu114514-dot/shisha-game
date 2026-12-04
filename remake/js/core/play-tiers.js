@@ -1,4 +1,4 @@
-// ミニゲームの三段階（初級・中級・上級）と、上級クリアの白火（#3779。2026-11-20 オーナー「各ミニゲームに三段階の難易度を追加」
+// ミニゲームの三段階（初級・中級・上級）と、上級クリアの火種（#3779。2026-11-20 オーナー「各ミニゲームに三段階の難易度を追加」
 // 「火種の報酬をつけたい」）。DOM・保存・音に触れない。正本は docs/master_spec.md の「ミニゲームの三段階」。
 //
 // - 段は 初級(easy)・中級(normal)・上級(hard)。初級は最初から、中級は初級クリア、上級は中級クリアで開く。
@@ -6,16 +6,16 @@
 //   標準の中級認定、DJ が前のセットの完走で開いていた）。一度遊んだ段は、旧保存でも閉じない（各ゲームの開き方の関数が見る）。
 // - 「クリア」の線はゲームごとに1つ（TIER_GAMES の clear）。上の段をクリアしたら下の段もクリア済みに数える。
 // - 自己ベストは段ごとに分けて持ち、段の札にその段の自己ベストを出す。練習は段の外（PLAY_RULES.practice）。
-// - 上級を初めてクリアしたら白火1つ（growth-board-data.js の PLAY_REWARDS `<game>-hard`。一度だけ・周回でも二度は渡さない）。
+// - 上級を初めてクリアしたら火種1つ（growth-board-data.js の PLAY_REWARDS `<game>-hard`。一度だけ・周回でも二度は渡さない）。
 // - 記録は growth.playTiers[game] = { cleared: [段], last: 最後に選んだ段 }。growth ごと保存・周回（NG+）へ持ち越す。
 //   新しい state.flags は作らない。結果を確定させるアダプター（各ゲームの記録関数）だけが recordTierClear を呼ぶ。
 // - TRPG は三段階にしない（最後のシナリオで別に扱う）。てつこも段を持たず、来訪をまたいで溜まる好感度（ハート5）で
-//   白火を渡す（2026-11-20 オーナー「てつこは難易度とかないや」）。一台勝負（カード）は保留中のため対象外。
+//   火種を渡す（2026-11-20 オーナー「てつこは難易度とかないや」）。一台勝負（カード）は保留中のため対象外。
 import { emit } from "./bus.js";
 
 export const TIERS = Object.freeze(["easy", "normal", "hard"]);
 export const TIER_LABEL = Object.freeze({ easy: "初級", normal: "中級", hard: "上級" });
-/** 上級クリアの白火の数（各ゲーム一度だけ）。量は小さく保つ（SPEC 1.5「あげすぎ」）。 */
+/** 上級クリアの火種の数（各ゲーム一度だけ）。量は小さく保つ（SPEC 1.5「あげすぎ」）。 */
 export const TIER_HARD_GIFT = 1;
 
 /** 対象のゲームと、その段の「クリア」の線（画面の説明と正本に同じ文を使う）。 */
@@ -24,12 +24,14 @@ export const TIER_GAMES = Object.freeze({
   camel: Object.freeze({ title: "ラクダレース", clear: "その大会で3位以内" }),
   desert: Object.freeze({ title: "サンドボード", clear: "その段でヌールより先にゴール" }),
   dj: Object.freeze({ title: "DJ", clear: "そのセットをBランク以上で回しきる" }),
+  // 雲窯のろくろ（第3章東京。2026-12-02 オーナー「上級まであってクリアで火種」）。段のクリアは、器を窯に入れた時に記録する
+  rokuro: Object.freeze({ title: "ろくろ", clear: "その段で評価B以上の器を挽く" }),
 });
 
 /**
  * 全ミニゲームで同じ意味にする言葉（#4195 M-35）。各ゲームの段の札・遊び方に同じ文で出す。
  * - tier: 段の開き方。best: 自己ベストの持ち方。
- * - practice: 練習の意味。段の外で、最初から選べる。段のクリア・上級の白火・ランクのご褒美（Aランクの色火）・達人認定・
+ * - practice: 練習の意味。段の外で、最初から選べる。段のクリア・上級の火種・ランクのご褒美（Aランクの色火）・達人認定・
  *   段の自己ベストには数えない。初めて遊んだことのご褒美（ラクダの完走など）は練習でも数える。練習の点は練習の記録に別に残す。
  */
 export const PLAY_RULES = Object.freeze({
@@ -94,7 +96,7 @@ export function rememberTier(s, game, tier) {
 
 /**
  * 段のクリアを確定する（下の段も一緒にクリア済みにする）。初めてクリアした段があれば "play-tier" を知らせる
- * （growth.js が購読して、上級なら白火を精算する）。戻り値は新しくクリアした段の一覧。
+ * （growth.js が購読して、上級なら火種を精算する）。戻り値は新しくクリアした段の一覧。
  */
 export function recordTierClear(s, game, tier) {
   if (!s || !TIER_GAMES[game] || !isTier(tier)) return [];
@@ -107,17 +109,17 @@ export function recordTierClear(s, game, tier) {
   return added;
 }
 
-/** 記録の見出し（例:「初級✓ 中級✓ 上級— · 上級クリアで白火1」）。 */
+/** 記録の見出し（例:「初級✓ 中級✓ 上級— · 上級クリアで火種1」）。 */
 export function tierLine(s, game) {
   const { cleared } = tierRecord(s, game);
   const marks = TIERS.map((t) => `${TIER_LABEL[t]}${cleared.includes(t) ? "✓" : "—"}`).join(" ");
-  return cleared.includes("hard") ? `${marks} · 上級クリア済み` : `${marks} · 上級クリアで白火${TIER_HARD_GIFT}`;
+  return cleared.includes("hard") ? `${marks} · 上級クリア済み` : `${marks} · 上級クリアで火種${TIER_HARD_GIFT}`;
 }
 
 /** 新しく開いた段の一言（クリアした結果の画面で使う）。無ければ null。 */
 export function tierUnlockNote(game, added) {
   const list = Array.isArray(added) ? added : [];
-  if (list.includes("hard")) return `${TIER_GAMES[game]?.title || ""}の上級をクリア！ 白火が${TIER_HARD_GIFT}つ届く。`;
+  if (list.includes("hard")) return `${TIER_GAMES[game]?.title || ""}の上級をクリア！ 火種が${TIER_HARD_GIFT}つ届く。`;
   if (list.includes("normal")) return "中級をクリア。上級が開いた。";
   if (list.includes("easy")) return "初級をクリア。中級が開いた。";
   return null;

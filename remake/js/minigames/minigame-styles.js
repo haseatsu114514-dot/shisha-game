@@ -2,7 +2,12 @@
 // 単体の試遊ページは HTML で同じスタイルを読み込み済み。
 const pending = new WeakMap();
 
-export function withMinigameStyles(name, signal, start) {
+export function withMinigameStyles(name, signal = null, start = () => {}) {
+  // 一つの場面の上書きが共通CSSを挟む場合も、それぞれ元の位置に展開する。
+  if (Array.isArray(name)) {
+    const loading = name.map(part => withMinigameStyles(part, signal)).filter(Boolean);
+    return loading.length ? Promise.all(loading).then(() => start()) : start();
+  }
   const template = globalThis.document?.getElementById?.("styles-" + name);
   if (!template || signal?.aborted) return start();
   let ready = pending.get(template);

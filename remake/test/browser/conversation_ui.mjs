@@ -82,15 +82,9 @@ await suite("conversation-ui", async check => {
         state.money = money;
         document.documentElement.dataset.uiTheme = theme;
         if (hinted) {
-          const { relationshipElapsedDay } = await import("./js/core/chapter-clock.js");
-          const from = relationshipElapsedDay(state);
-          if (hinted === "fortune") state.flags._fortune_choice_sight = { char: "minto", chapter: state.chapter, from, until: from + 2 };
-          else {
-            delete state.flags._fortune_choice_sight;
-            state.growth ??= { nodes: [], learned: [] };
-            state.growth.nodes.push("K07");
-          }
-          DB.fortuneHints.choices["__money_choice_reason:money_reason"] = {
+          state.growth ??= { nodes: [], learned: [] };
+          state.growth.nodes.push("K07");
+          DB.choiceHints.choices["__money_choice_reason:money_reason"] = {
             kind: "conversation", target: "minto", options: ["pay", "free"], preferred: "free",
           };
         }
@@ -142,17 +136,54 @@ await suite("conversation-ui", async check => {
       await page.locator(".vn-choices.show").waitFor({ state: "hidden" });
       assert.equal(await page.evaluate(async () => (await import("./js/core/state.js")).state.money), money, "料金・購入処理を変更しない");
     }
-    await show(999, "paper", short, "fortune");
-    assert.equal(await page.locator('[data-test="choice-1"]').getAttribute("aria-label"), "やめておく（占いの予感）");
-    assert.equal(await page.locator('[data-test="choice-1"]').evaluate(el => el.classList.contains("fortune-hint")), true, "占いヒントを残す");
-    assert.equal(await page.locator('[data-test="choice-0"] .vn-choice-reason').textContent(), "所持金不足（あと1円）");
-    await page.locator('[data-test="choice-1"]').click();
     await show(999, "classic", short, "growth");
     assert.equal(await page.locator('[data-test="choice-1"]').getAttribute("aria-label"), "やめておく（会話の気配）");
     assert.equal(await page.locator('[data-test="choice-1"]').evaluate(el => el.classList.contains("growth-hint")), true, "成長ヒントを残す");
     assert.equal(await page.locator('[data-test="choice-0"] .vn-choice-reason').textContent(), "所持金不足（あと1円）");
     await page.locator('[data-test="choice-1"]').click();
     await page.evaluate(async money => { (await import("./js/core/state.js")).state.money = money; }, originalMoney);
+  });
+  await check("choice-prompt-above-two-choices", async page => {
+    // 何に対しての選択かの見出し（#4562 / #4589）: 横画面は選択肢の上に「〇〇について聞かれている」の1行。2択の位置の規則（:nth-child）は崩さない
+    const play = (prompt) => page.evaluate(async (prompt) => {
+      const vn = await import("./js/vn/engine.js");
+      document.documentElement.dataset.uiTheme = "classic";
+      window.promptPlay = vn.play({ dialogue_id: "__choice_prompt", lines: [
+        { speaker: "sumi", face: "normal", text: "で、大会。出てみるか" },
+        { type: "choice", id: "prompt_check", ...(prompt ? { prompt } : {}), choices: [{ text: "出ます", next: "a" }, { text: "考えさせてください", next: "b" }] },
+      ], branches: { a: [], b: [] } });
+    }, prompt);
+    const measure = () => page.evaluate(() => {
+      const list = document.querySelector(".vn-choices.show"), before = getComputedStyle(list, "::before");
+      return { prompt: list.dataset.prompt ?? null, content: before.content, label: list.getAttribute("aria-label"), role: list.getAttribute("role"),
+        bottom: getComputedStyle(list).bottom, text: document.querySelector(".vn-text").textContent };
+    });
+    const bottoms = [];
+    for (const prompt of ["大会出場について聞かれている", ""]) {
+      await play(prompt);
+      await page.locator(".vn-next.show").waitFor();
+      await page.evaluate(() => document.activeElement?.blur());
+      await page.keyboard.press("Enter");
+      await page.locator(".vn-choices.show .vn-choice").first().waitFor();
+      const view = await measure();
+      if (prompt) {
+        assert.equal(view.prompt, "大会出場について聞かれている", "見出しは折らずに1行のまま出す");
+        assert.match(view.content, /大会出場について聞かれている/, "選択肢の上に見出しを出す");
+        assert.equal(view.prompt.includes("\n"), false, "直前台詞の引用や改行を入れない");
+        assert.match(view.prompt, /について聞かれている$/, "形は「〇〇について聞かれている」");
+        assert.equal(view.label, prompt, "選択肢の組に見出しを読ませる");
+        assert.equal(view.role, "group");
+        assert.equal(view.text, "で、大会。出てみるか", "直前の台詞は会話の帯に残す（見出しには引用しない）");
+      } else {
+        assert.equal(view.prompt, null);
+        assert.equal(view.content, "none", "見出しの無い選択は従来どおり");
+        assert.equal(view.label, null);
+      }
+      bottoms.push(view.bottom);
+      await page.locator('[data-test="choice-1"]').click();
+      await page.locator(".vn-choices.show").waitFor({ state: "hidden" });
+    }
+    assert.equal(bottoms[0], bottoms[1], "見出しがあっても2択の位置の規則（下端）は同じ");
   });
   await check("choice-modal-log-keyboard", async page => {
     // 未読の場面もSKIPで進める検査。SKIP既定が既読のみ（#4214 U-08）になったため、検査では「全部」に設定する。
@@ -274,7 +305,7 @@ await suite("conversation-ui", async check => {
       assert.equal(await page.locator(".vn-text").textContent(), text, `${key} opens LOG without advancing dialogue`);
       await page.locator(".vn-log button").press(key);
       await page.locator(".vn-log.show").waitFor({ state: "hidden" });
-      for (const control of ["vn-glossary", "vn-config"]) {
+      for (const control of ["vn-config"]) {
         await page.locator(`[data-test="${control}"]`).focus();
         await page.keyboard.press(key);
         await page.locator("#modal.show").waitFor();
@@ -345,9 +376,6 @@ await suite("conversation-ui", async check => {
       await page.locator('[data-test="vn-log"]').click();
       await page.locator(".vn-log.show").waitFor();
       await page.locator(".vn-log button").click();
-      await page.locator('[data-test="vn-glossary"]').click();
-      await page.getByText("用語集", { exact: true }).waitFor();
-      await page.getByRole("button", { name: "閉じる", exact: true }).last().click();
       await page.selectOption("#preview-scene", "choices");
       await page.waitForFunction(() => document.querySelector(".vn-text")?.textContent === "……今日はどうしようか");
       await page.locator('[data-test="vn-skip"]').click();

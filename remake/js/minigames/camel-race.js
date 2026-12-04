@@ -58,7 +58,7 @@ const FARIS_ICON = new URL("../../../assets/ui/face_icons/face_faris.png", impor
 // 助手席のファーリスの声（実況の代わり）。一人称は俺、はじめは「ハジメ」。台詞の末尾に「。」を付けない（text-style）。
 const CALLS = Object.freeze({
   intro: "ハジメ、手前の金のゼッケンがハビーバだ！",
-  go: "出た！ 輪が出たら声だぞ！",
+  go: "出た！ 左に「今！」と出たら声だぞ！",
   lead: "先頭だ！ ハビーバ、いい顔してる！",
   pass: name => `${name}を抜いた！ その調子！`,
   passed: name => `${name}が来た！ 声、声！`,
@@ -76,7 +76,7 @@ const CALLS = Object.freeze({
   closing: name => `${name}がすぐ後ろだ、気を抜くなよ`,
   photo: "写真判定だ……！",
   // 最初の1本だけ、走りながら教える（2026-11-13・CRF20）。10回続いた声はほめる（CRF22）。
-  coachVoice: "焦るな、輪が内側に重なる瞬間だ",
+  coachVoice: "焦るな、ボタンに「今！」と出るまで待て",
   coachWhip: "次はムチだ。押している間、ぐっと伸びるぞ",
   coachRelease: "そこで離せ！ 離せば息が戻る",
   combo10: "10連続！ 息ぴったりだ！",
@@ -92,8 +92,8 @@ const TUTORIAL = [
   // 4ページ目は駆け引き（風よけと競り合い・2026-11-11）。キーの名前（Space・X）は出さない（2026-11-27 オーナー「PC版のスペースとかの表示を全てのゲームから無くす」）。結果・大会選びの「？」から読み直せる。
   { icon: "camel", art: "howto-camel", title: "ラクダは、自分で走る", body: "★がハビーバ。声とムチを送るだけ。",
     more: "手前を走る金のゼッケン（★）がハビーバ。操縦はしない。背中のロボット騎手へ「声」と「ムチ」を送るだけ。" },
-  { icon: "voice", art: "howto-voice", title: "声 ── 左のボタン", body: "輪が重なった瞬間に押す。",
-    more: "騎手のまわりの金の輪が縮む。内側の輪と重なった瞬間に押すと PERFECT で、ぐっと伸びる。輪の縮む速さは毎回ちがうので、よく見て押す。外したり連打したりすると、スタミナ（息）が減る。" },
+  { icon: "voice", art: "howto-voice", title: "声 ── 左のボタン", body: "「今！」が出たら押す。輪が重なると PERFECT。",
+    more: "騎手のまわりの金の輪が縮む。左のボタンに「今！」が出たら声が届く。内側の輪と重なった瞬間なら PERFECT で、ぐっと伸びる。外したり連打したりすると、スタミナ（息）が減る。" },
   { icon: "signal", art: "howto-whip", title: "ムチ ── 右を長押し", body: "押すと加速、息が減る。空になる前に離す。",
     more: "押している間は加速して息が減り、離すと調子に応じて回復。40以下で注意、30未満は減速。空になる前に離し、輪に合わせた声で整える。ゲージの白い印は終盤3秒ぶんの目安。最後の4分の1の LAST SPURT はムチがよく効く。" },
   // 駆け引き（2026-11-11）。絵は CR-WD07（#3217）。
@@ -621,10 +621,11 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
     el("span.camel-stamina-bar", [staminaFill, el("span.camel-stamina-mark", { style: { "--x": PLAYER.tired / 100 } }), el("span.camel-stamina-reserve", { title: "終盤3秒ぶんの目安", style: { left: `${SPURT_RESERVE}%` } })]), el("b", staminaValue)]);
   const hudNode = el("div.camel-hud", { hidden: true }, [progressNode, clockNode, standingsNode]);
   const signalCost = el("small.camel-signal-note", { text: "押している間" });
+  const voiceLabel = el("strong", { text: "声をかける" });
   // スマホ横持ちでは名前の文字を隠してアイコン（🔊・⚡）とゲージだけにするので、読み上げ名は aria-label に持たせる（#2836）。
   const voiceButton = el("button.camel-control.camel-voice", { type: "button", "aria-label": "声をかける", dataset: { test: "camel-voice", cue: "off" } }, [
     el("span.camel-control-icon", { html: ICONS.voice }),
-    el("span.camel-control-text", [el("strong", { text: "声をかける" }),
+    el("span.camel-control-text", [voiceLabel,
       el("span.camel-rhythm", { "aria-hidden": "true" }, [el("small", { text: "調子" }), el("span.camel-rhythm-bars", rhythmBars)])])]);
   const signalButton = el("button.camel-control.camel-signal", { type: "button", "aria-label": "ムチ（押している間）", dataset: { test: "camel-signal", state: "ready" } }, [
     el("i.camel-control-cool", { "aria-hidden": "true" }),
@@ -933,6 +934,8 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
   };
   /** ムチを押す・離す。押している間だけ騎手の腕が回り続け、ラクダが伸びる（スタミナを使う）。 */
   let whipDown = false;
+  let whipPointer = null;
+  let whipKeyHeld = false;
   const onWhip = on => {
     if (!race || (on && (paused || rotateGuarded()))) return;
     whipDown = !!on;
@@ -958,6 +961,11 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
     }
     if (result.type === "spurt") showFeedback("スパート！", "spurt", "残した息を使おう");
   };
+  const clearWhipInput = () => {
+    whipPointer = null;
+    whipKeyHeld = false;
+    onWhip(false);
+  };
   const flashButton = (button, kind) => {
     button.dataset.hit = kind;
     if (button.classList.contains("hit")) {
@@ -976,12 +984,18 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
   press(voiceButton, onVoice);
   // ムチは押している間だけ。指が少しずれても離れないよう、押した要素に捕まえておく。
   signalButton.addEventListener("pointerdown", event => {
+    if (event.button !== 0 || whipPointer !== null || paused || rotateGuarded()) return;
     event.preventDefault();
-    if (rotateGuarded()) return;
+    whipPointer = event.pointerId;
     try { signalButton.setPointerCapture(event.pointerId); } catch { /* 捕まえられない端末 */ }
     onWhip(true);
   });
-  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) signalButton.addEventListener(type, () => onWhip(false));
+  const releaseWhipPointer = event => {
+    if (event.pointerId !== whipPointer) return;
+    whipPointer = null;
+    if (!whipKeyHeld) onWhip(false);
+  };
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) signalButton.addEventListener(type, releaseWhipPointer);
   signalButton.addEventListener("keydown", event => { if (event.key === " " || event.key === "Enter") event.preventDefault(); });
   signalButton.addEventListener("contextmenu", event => event.preventDefault());
   const isWhipKey = event => event.key === "x" || event.key === "X" || event.code === "KeyX";
@@ -990,12 +1004,15 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
   const resultKey = event => event.code === "Space" || event.key === " " ? "Space" : event.key === "Enter" ? "Enter" : null;
   const onKey = event => {
     if (sheet.hidden === false) return;
-    if (isWhipKey(event)) { event.preventDefault(); event.stopPropagation(); if (!event.repeat) onWhip(true); return; }
+    if (isWhipKey(event)) {
+      event.preventDefault(); event.stopPropagation();
+      if (!event.repeat) { whipKeyHeld = true; onWhip(true); }
+      return;
+    }
     if (event.repeat) return;
     if (event.code === "Space" || event.key === " ") { event.preventDefault(); event.stopPropagation(); onVoice(); }
   };
-  const onBlur = () => onWhip(false);
-  window.addEventListener("blur", onBlur);
+  window.addEventListener("blur", clearWhipInput);
   // キーはウィンドウの捕捉段階で受ける。本編の会話エンジンがウィンドウのキーを拾わないよう、ここで止める
   // （以前は止めるだけで、レースの中のキー処理まで届いていなかった）。カードのボタンの Space は既定の動作のまま。
   const ours = event => (event.code === "Space" || event.key === " " || isWhipKey(event))
@@ -1035,7 +1052,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
   const onRotateGuardChange = () => {
     last = null;
     root.inert = rotateGuarded();
-    if (root.inert) onWhip(false);
+    if (root.inert) clearWhipInput();
   };
   document.addEventListener("rotateguardchange", onRotateGuardChange);
   onRotateGuardChange();
@@ -1048,7 +1065,8 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
       return;
     }
     if (!isWhipKey(event)) return;
-    onWhip(false);
+    whipKeyHeld = false;
+    if (whipPointer === null) onWhip(false);
     if (ours(event)) { event.preventDefault(); event.stopImmediatePropagation(); }
   };
   window.addEventListener("keydown", windowKey, true);
@@ -1065,7 +1083,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
     clearTextCaches();
     window.removeEventListener("keydown", windowKey, true);
     window.removeEventListener("keyup", windowKeyUp, true);
-    window.removeEventListener("blur", onBlur);
+    window.removeEventListener("blur", clearWhipInput);
     document.removeEventListener("visibilitychange", onHide);
     document.removeEventListener("rotateguardchange", onRotateGuardChange);
     window.removeEventListener("resize", measureView);
@@ -1104,7 +1122,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
   function openPause() {
     if (paused || !race || (phase !== "race" && phase !== "countdown")) return;
     paused = true; root.dataset.paused = "true"; resumeLead = 0;
-    onWhip(false); resetBgmTempo();
+    clearWhipInput(); resetBgmTempo();
     const resume = el("button.btn.primary", { type: "button", text: "つづける", dataset: { test: "camel-resume" }, onclick: () => { sfx("select"); resumeRace(); } });
     const restart = el("button.btn", { type: "button", text: "最初からやり直す", dataset: { test: "camel-restart" }, onclick: () => { sfx("select"); startRace(); } });
     const quit = el("button.btn", { type: "button", text: "やめる", dataset: { test: "camel-pause-quit" }, onclick: () => { sfx("cancel"); cleanup(runs.length > 0); } });
@@ -1189,7 +1207,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
     sheet.replaceChildren(el("div.camel-card.camel-cup-card", { title: CUP_TIME_NOTE, dataset: { test: "camel-cups" } }, [
       el("p.camel-eyebrow", { text: "HABIBA RACING CLUB" }),
       el("h2", { text: "ハビーバと、次の大会へ" }),
-      el("p", { text: "入門（初級）・標準（中級）・上級の三段階。上級大会で3位以内なら白火がひとつ（一度だけ）。" }),
+      el("p", { text: "入門（初級）・標準（中級）・上級の三段階。上級大会で3位以内なら火種がひとつ（一度だけ）。" }),
       el("p.camel-cup-rule", { text: `${TIER_RULE_LINE}。${PLAY_RULES.practice}`, dataset: { test: "camel-tier-rule" } }),
       el("div.camel-cups", CAMEL_CUPS.map((cup, index) => {
         const enabled = unlocked.has(cup.id);
@@ -1215,6 +1233,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
     sheet.querySelector(".camel-cup:not(:disabled)")?.focus();
   }
   function startRace() {
+    clearWhipInput();
     armCamelAudio();
     playBgm(CAMEL_RACE_BGM);
     resetBgmTempo();
@@ -1271,7 +1290,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
         if (shown > 0) { countdownNode.textContent = String(shown); countdownNode.dataset.word = String(shown); countdownNode.classList.add("show"); sfx("count"); }
         else {
           countdownNode.textContent = "GO!"; countdownNode.dataset.word = "go"; countdownNode.classList.add("show"); sfx("count"); sfx("reelLever"); setPhase("race"); goTime = 0;
-          announce("スタート。輪が重なったら声をかける。"); setTimeout(() => { if (countdownNode.dataset.word === "go") countdownNode.classList.remove("show"); }, 450);
+          announce("スタート。左のボタンに「今！」と出たら声をかける。"); setTimeout(() => { if (countdownNode.dataset.word === "go") countdownNode.classList.remove("show"); }, 450);
           say(CALLS.go, true);
           // 柵が上がって4頭が一斉に飛び出す: 体が前へ伸び、蹄で画面が縦に揺れ、足元から砂が爆ぜる。
           setShake("go"); kick(14);
@@ -2309,7 +2328,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
   /** 自分のラクダの頭の上: 輪が出ていない間は金の▼（自分の目印）、輪が出たら声かけの輪。 */
   function drawCue() {
     if (phase !== "race" && phase !== "countdown") return;
-    const cue = phase === "race" ? activeCue(race) : null;
+    const cue = phase === "race" && resumeLead <= 0 ? activeCue(race) : null;
     const { x: cx, y: cy, detached } = cuePoint();
     const t = race?.t || 0;
     if (!cue) {
@@ -2341,7 +2360,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
     if (Math.abs(cue.dt) <= CUE.perfect) { ctx.fillStyle = "rgba(255,230,160,0.35)"; ctx.beginPath(); ctx.arc(cx, cy, CUE_AT.inner, 0, Math.PI * 2); ctx.fill(); }
     // 最初の1本の最初の輪には、輪のすぐ上に一言（「あなたのラクダ」の札と同じ金の札）。押す場所は左下のボタンが光って示す。
     if (coach?.step === "voice" || detached) {
-      const text = coach?.step === "voice" ? (Math.abs(cue.dt) <= CUE.perfect ? "いま、声！" : "内側の輪に重なったら 声！") : "ハビーバ";
+      const text = coach?.step === "voice" ? (Math.abs(cue.dt) <= CUE.good ? "いま、声！" : "「今！」が出たら声！") : "ハビーバ";
       const sprite = getCueLabelSprite(text, textScale);
       ctx.drawImage(sprite.canvas, cx - sprite.ox, cy - CUE_AT.inner - CUE_AT.outer - 14 - 17 * textScale - sprite.oy, sprite.cw, sprite.ch);
     }
@@ -2645,7 +2664,12 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
     const kmh = Math.round(race.player.speed * 3.6);
     setOnce("speed", kmh, v => { speedValue.data = String(v); speedFill.style.setProperty("--v", String(clamp((v - 50) / 40, 0, 1))); });
     setOnce("speedState", race.player.whipping ? "whip" : race.player.surge > 0.6 ? "surge" : "cruise", v => { speedNode.dataset.state = v; });
-    setOnce("cue", phase === "race" && activeCue(race) ? "on" : "off", v => { voiceButton.dataset.cue = v; });
+    const cue = phase === "race" && resumeLead <= 0 ? activeCue(race) : null;
+    const cueState = !cue ? "off" : Math.abs(cue.dt) <= CUE.good ? "on" : "soon";
+    setOnce("cue", cueState, v => {
+      voiceButton.dataset.cue = v;
+      voiceLabel.textContent = v === "on" ? "今！" : v === "soon" ? "まもなく" : "声をかける";
+    });
     // 判定の文字（PERFECT 等）は、表示中だけ輪のすぐ上に合わせる（非表示中の毎フレーム Layout を避ける）。
     if (feedbackTimer > 0) syncFeedbackPosition();
     setOnce("draft", phase === "race" && race.player.drafting ? "on" : "off", v => { staminaNode.dataset.draft = v; signalButton.dataset.draft = v; });

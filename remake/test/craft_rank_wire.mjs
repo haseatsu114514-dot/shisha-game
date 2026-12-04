@@ -24,7 +24,7 @@ async function load(source, deps = {}) {
 const read = file => readFileSync(new URL(`../js/craft/${file}.js`, import.meta.url), 'utf8');
 const common = await load(read('common'));
 const rank = await load(read('rank-hud'));
-const { cumulativeRankScore, cumulativeRankMeasured, CUMULATIVE_FLOORS, cumulativeRankFloors } = await import('../js/craft/cumulative-rank.js');
+const { cumulativeRankScore, cumulativeRankMeasured, CUMULATIVE_FLOORS, cumulativeRankFloors, cumulativeRankWindow } = await import('../js/craft/cumulative-rank.js');
 const foil = await import('../js/craft/holes_logic.js');
 const cumulative = new vm.SyntheticModule(['cumulativeRankScore','cumulativeRankFloors'], function () {
   this.setExport('cumulativeRankScore', cumulativeRankScore);
@@ -171,6 +171,43 @@ test('the live foil estimate lands on the confirmed foil score at the last punch
   assert(live() < second, 'a shallow punch lowers it on the spot');
 });
 
+test('each step gauge spans that step on the rank scale, and good actions and misses move it visibly (#4567)', () => {
+  const steps = ['setup', 'mix', 'holes', 'heat', 'steam', 'pull', 'care1', 'care2'];
+  const cs = { chapter: 2, rankSteps: steps, foilOptIn: true, careHistory: [], waterResult: { zone: 'ideal', score: 85 }, holes: { score: 75 } };
+  const place = (step, live = null) => {
+    const band = cumulativeRankWindow(cs, {}, step, live);
+    assert.equal(band.value, cumulativeRankScore(cs, {}, live), 'a non-negative position is the rank score');
+    return 100 * (band.value - band.from) / (band.to - band.from);
+  };
+  assert.equal(cumulativeRankWindow(cs, {}, 'mix'), null, 'unscored steps have no band');
+  // 炭: 何も取っていない時は空、取り頃の炭1個で帯の約1/3、生の炭は減る。
+  cs.heatLive = { count: 3, timings: [], score: 0 };
+  assert(Math.abs(place('heat')) < .5);
+  cs.heatLive = { count: 3, timings: [{ phase: 'just', score: 100 }], score: 100 / 3 };
+  const oneCoal = place('heat');
+  assert(oneCoal > 30, `a coal at the cue fills about a third: ${oneCoal}`);
+  cs.heatLive = { count: 3, timings: [{ phase: 'just', score: 100 }, { phase: 'raw', score: 15 }], score: 115 / 3 };
+  assert(place('heat') < oneCoal - 10, 'a raw coal visibly lowers the heat gauge');
+  cs.heat = { score: 75 }; delete cs.heatLive;
+  // 蒸らし: 被弾は帯の1割以上下がる。
+  cs.steamLive = { hits: 0, progress: .5, elapsed: .5 };
+  const calm = place('steam', { step: 'steam', score: 100, progress: .5 });
+  cs.steamLive = { hits: 1, progress: .5, elapsed: .5 };
+  assert(place('steam', { step: 'steam', score: 86, progress: .5 }) < calm - 10, 'a hit visibly lowers the steam gauge');
+  // 吸い出し: 余分な一口は帯の1割以上下がる。
+  cs.steam = { score: 86, unhitFraction: 1 }; delete cs.steamLive;
+  const draw = { step: 'shisha', pull: { score: 95, pulls: 3 }, progress: 1 };
+  const served = place('pull', draw);
+  cs.pullRankLive = { step: 'pull', pulls: 4, extra: 1 };
+  assert(place('pull', draw) < served - 10, 'one draw too many visibly lowers the pull gauge');
+  // 前の工程の減点で合計が0を割っていても、帯の中の位置は一操作ごとに動く。
+  const poor = { chapter: 2, rankSteps: steps, foilOptIn: true, careHistory: [], waterResult: { zone: 'high', score: 0 } };
+  assert.equal(cumulativeRankScore(poor, {}), 0);
+  const one = cumulativeRankWindow(poor, {}, 'holes', { step: 'holes', score: 95, progress: 1 / 24 });
+  const two = cumulativeRankWindow(poor, {}, 'holes', { step: 'holes', score: 95, progress: 2 / 24 });
+  assert(two.value > one.value && one.value < 0, 'the position keeps moving while the total is still below zero');
+});
+
 test('misses can demote a cup mid-step and recovery is earned once', () => {
   const cs = { chapter: 1, rankSteps: ['setup','mix','holes','heat','steam','pull','care1','care2'],
     mixInfo: { regOk: true }, waterResult: { zone: 'ideal', score: 100 }, holes: { score: 42 } };
@@ -209,9 +246,9 @@ test('misses can demote a cup mid-step and recovery is earned once', () => {
   for (const step of ['pull','care1','care2']) {
     const beforeDraw = points();
     cs.pullRankLive = { step, extra: 1 };
-    assert(Math.abs((beforeDraw - points()) - 2 / .94) < .1);
+    assert(Math.abs((beforeDraw - points()) - 2.5 / .94) < .1);
     cs.pullRankLive.extra = 2;
-    assert(Math.abs((beforeDraw - points()) - 4 / .94) < .1);
+    assert(Math.abs((beforeDraw - points()) - 5 / .94) < .1);
     delete cs.pullRankLive;
     const done = { score: 80, extraPulls: 2 };
     if (step === 'pull') { cs.pull = done; cs.pullDone = true; }

@@ -188,6 +188,7 @@
   background: none !important; touch-action: none; pointer-events: auto;
 }
 .axe-first-person .axe-flick-emblem { height: 100%; width: 192px; display: grid; justify-items: center; pointer-events: none; }
+.axe-first-person .axe-flick-caption { display: none; }
 .axe-first-person .axe-flick-arrow { transform-box: fill-box; transform-origin: 50% 100%; }
 @media (prefers-reduced-motion: no-preference) {
   .axe-first-person .axe-flick-arrow { animation: axe-arrow-stretch 1.7s ease-in-out infinite; }

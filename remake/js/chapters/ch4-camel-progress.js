@@ -73,7 +73,7 @@ export const CAMEL_SHOP_BG = "bg_fookah_dubai"; // Dr.fookah ドバイ店
 // 通いの朝のやり取り（camel_arrival_*・data/dialogue/venue_arrivals.json）もレース場の朝。
 export const camelSceneBg = id => id === CAMEL_SCENES.meet || id === CAMEL_SCENES.invite ? CAMEL_SHOP_BG
   : Object.values(CAMEL_SCENES).includes(id) || CH4_CAMEL_SCENE_FILES.ch4_camel_race.includes(id) || String(id).startsWith("camel_arrival_") ? CAMEL_TRACK_BG : null;
-export const CAMEL_PLACE = Object.freeze({ id: "camel", x: 66, y: 84 });
+export const CAMEL_PLACE = Object.freeze({ id: "camel", x: 94, y: 84 });
 export const CAMEL_STAGES = Object.freeze({ unknown: 0, met: 1, invited: 2, unlocked: 3 });
 
 const record = value => value && typeof value === "object" && !Array.isArray(value) ? value : null;
@@ -104,7 +104,7 @@ export function camelRaceRecord(value) {
 /**
  * 出走できる大会。全ミニゲーム共通の段の決まり（core/play-tiers.js・#4195 M-35）: 練習と入門（初級）は最初から、
  * 標準（中級）は入門の3位以内、上級は標準の3位以内（中級のクリア）で開く。前は上級が標準の中級認定で開いていた。
- * 中級認定（称号・白火）は別の目標のまま。一度走った大会は閉じない。
+ * 中級認定（称号・火種）は別の目標のまま。一度走った大会は閉じない。
  */
 export function availableCamelCups(value) {
   const { cups } = camelRaceRecord(value);
@@ -202,7 +202,9 @@ export function camelDailySpot(value, fields = {}) {
     area: race ? "郊外の砂漠" : "街の中心",
     // レース場はアイコン（MPI07）が入るので、右下の案内の札に重ならない位置へ（84,76 → 86,62）。
     x: race ? 86 : 46, y: race ? 62 : 42,
-    ...(race ? {} : { facilityIcon: false }), // 店先の段階は会話の場所。レース場の絵を出さない
+    facilityIcon: race ? "camel_race_track" : "fookah_storefront",
+    storeLogo: race ? "dubai_camel_race" : null,
+    destinationType: race ? "game" : "meeting",
     theme: race ? "park" : "shop", glyph: race ? "駱" : "話",
     preview: race ? CAMEL_TRACK_BG : CAMEL_SHOP_BG,
     desc: destination.purpose,
@@ -233,7 +235,7 @@ export function recordCamelRaceResult(value, run, runs = 1) {
   if (newBest) camel.best = entry;
   camel.lastPlayDay = value.day;
   if (camel.stage < CAMEL_STAGES.unlocked) camel.stage = CAMEL_STAGES.unlocked;
-  // 三段階（#3779）: 入門・標準・上級大会の3位以内が、その段のクリア。上級を初めてクリアすると白火1つ（growth が精算）。
+  // 三段階（#3779）: 入門・標準・上級大会の3位以内が、その段のクリア。上級を初めてクリアすると火種1つ（growth が精算）。
   // 達人の記録（精算を呼ぶ）より先に確定する
   const tier = camelCupTier(cup);
   if (tier && camelCupQualified(run)) recordTierClear(value, "camel", tier);

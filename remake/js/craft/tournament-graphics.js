@@ -8,12 +8,15 @@ import { autoSkill } from "./common.js";
 
 /** 審査員ごとの色と短い呼び名 */
 export const JUDGE_LOOK = {
+  samechan: { short: "サメちゃん", color: "#aabfff" },
   uezono: { short: "上園", color: "#ff8db4" },
   emil: { short: "エミル", color: "#8fb2ff" },
   dr_charcoal: { short: "博士", color: "#5fe2cf" },
   sensu: { short: "千須", color: "#f6c95e" },
 };
+export const JUDGE_BUDGET = 10;
 export const VOTE_SCALE = 20; // 帯の全幅＝20点（2人分の満票）
+export const voteScale = judges => judges.length >= 4 ? 30 : VOTE_SCALE;
 const look = (judge) => JUDGE_LOOK[judge] || { short: displayName(judge, state), color: "#c9bcd8" };
 /** table[judge][contestant] の合計 */
 export const givenBy = (table, judge) => Object.values(table[judge] || {}).reduce((a, b) => a + b, 0);
@@ -24,15 +27,16 @@ export const givenBy = (table, judge) => Object.values(table[judge] || {}).reduc
  * @param upto   先頭から何人分を伸ばすか（残りは0幅で置き、あとで伸ばせる）
  */
 export function voteStack(table, contestant, cls, judges, upto = judges.length) {
-  return el(`i.${cls}.vote-stack`, { "aria-hidden": "true" }, judges.map((judge, k) => el("b", {
+  const scale = voteScale(judges);
+  return el(`i.${cls}.vote-stack`, { "aria-hidden": "true", style: { "--vote-tick": `${100 / scale}%` } }, judges.map((judge, k) => el("b", {
     dataset: { judge },
-    style: { width: `${k < upto ? (table[judge]?.[contestant] || 0) / VOTE_SCALE * 100 : 0}%`, "--c": look(judge).color },
+    style: { width: `${k < upto ? (table[judge]?.[contestant] || 0) / scale * 100 : 0}%`, "--c": look(judge).color },
   })));
 }
 
 /** 審査員の札の「投入 N ／ 残り M」。票が入る演出（tournament-show.js）でも同じ文を使う。 */
 export const judgeLeftText = (used, waiting = false) =>
-  waiting ? "10点を保留中" : used >= 10 ? "全10点 投入済み" : `投入 ${used} ／ 残り ${10 - used}`;
+  waiting ? `${JUDGE_BUDGET}点を保留中` : used >= JUDGE_BUDGET ? `全${JUDGE_BUDGET}点 投入済み` : `投入 ${used} ／ 残り ${JUDGE_BUDGET - used}`;
 
 /** 審査員の持ち点（10点を10粒で）。投入済みは点灯、held の審査員は保留中として鍵を付ける。 */
 export function judgePanel(table, judges, { held = [], name = (j) => displayName(j, state), face = null, cls = "", craft = null, extra = null } = {}) {
@@ -41,7 +45,7 @@ export function judgePanel(table, judges, { held = [], name = (j) => displayName
     return el(`div.judge-chip${waiting ? ".held" : ""}`, { dataset: { judge, spent: String(used) }, style: { "--c": look(judge).color } }, [
       face ? face(judge) : null,
       el("span.judge-name", { text: name(judge) }),
-      el("i.judge-pips", { "aria-hidden": "true" }, Array.from({ length: 10 }, (_, k) => el(k < used ? "b.on" : "b"))),
+      el("i.judge-pips", { "aria-hidden": "true" }, Array.from({ length: JUDGE_BUDGET }, (_, k) => el(k < used ? "b.on" : "b"))),
       el("small.judge-left", { text: judgeLeftText(used, waiting) }),
       craft ? el("small.judge-deduction", { text: judgeDeductionReason(craft, judge).text, dataset: { judge } }) : null,
       ...(extra ? extra(judge) : []),

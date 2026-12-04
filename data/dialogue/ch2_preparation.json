@@ -7,7 +7,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "飲み物を受け取り、白いクマの隣に腰を下ろす。あげはがデコケータイを閉じた。"
+          "text": "飲み物を受け取り、白いクマの隣に腰を下ろす。あげはがデコスマホを伏せた。"
         },
         {
           "speaker": "ageha",
@@ -36,6 +36,7 @@
         },
         {
           "type": "choice",
+          "prompt": "一口目の顔について聞かれている",
           "id": "ch2_ageha_first_chat",
           "choices": [
             {
@@ -224,6 +225,7 @@
         "before_tournament": [
           {
             "type": "choice",
+            "prompt": "置き場所について聞かれている",
             "id": "ch2_kumicho_first_chat",
             "choices": [
               {
@@ -240,6 +242,7 @@
         "after_tournament": [
           {
             "type": "choice",
+            "prompt": "置き場所について聞かれている",
             "id": "ch2_kumicho_first_chat",
             "choices": [
               {
@@ -290,6 +293,7 @@
         },
         {
           "type": "choice",
+          "prompt": "初めての客について聞かれている",
           "id": "ch2_kuraudo_first_chat",
           "choices": [
             {
@@ -571,7 +575,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "言われてみれば、昨日はふたを半分しか閉めてなかったかもしれません"
+          "text": "言われてみれば、昨日は蓋を半分しか閉めてなかったかもしれません"
         },
         {
           "speaker": "kumicho",
@@ -1122,7 +1126,7 @@
         },
         {
           "speaker": "",
-          "text": "クラウドはプレイヤーのふたを開け、その一枚を入れた。音量は小さい。",
+          "text": "クラウドはプレイヤーの蓋を開け、その一枚を入れた。音量は小さい。",
           "face": ""
         },
         {
@@ -1638,7 +1642,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "箱のふたを閉める手つきは、炭の箱を閉める時と同じくらい丁寧だった。"
+          "text": "箱の蓋を閉める手つきは、炭の箱を閉める時と同じくらい丁寧だった。"
         },
         {
           "speaker": "hajime",

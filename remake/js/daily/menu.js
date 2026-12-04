@@ -1,12 +1,12 @@
 // 全画面MENU（DUI03・#2097。設計 docs/design/daily-ui-menu-design.md §4）。
 // ステータス／人間関係／持ち物／システムの4タブ。中身は保存データを読むだけで、
-// 書き換えるのはシステムタブの操作（セーブ・ロード・タイトルへ戻る）だけ。
+// 書き換えるのはシステムタブからタイトルへ戻るときだけ。
 // 日常パート（calendar.js の runDaily）の HUD の MENU から開く。章別のMENUもここへ寄せていく。
 import { el, yen } from "../core/util.js";
-import { layers, modal, toast, heartRow, statBadge, ghostOut } from "../core/ui.js";
+import { layers, modal, heartRow, statBadge, ghostOut } from "../core/ui.js";
 import { SE } from "../core/audio.js";
 import { DB, displayName, faceIconUrl, cgUrl } from "../core/data.js";
-import { state, requestResumeOnBoot, STAT_KEYS, STAT_JA } from "../core/state.js";
+import { state, STAT_KEYS, STAT_JA } from "../core/state.js";
 import { step, RANK_LABELS, affinityLevel, currentCondition } from "../core/stats.js";
 import { nextStepProgress } from "../core/stat-progress.js";
 import { chapterDay, chapterFinalDay, chapterDaysLeft, chapterGoalLabel } from "../core/chapter-clock.js";
@@ -16,14 +16,14 @@ import { KEEPSAKES } from "../core/keepsakes.js";
 import { HOBBY_GEAR } from "../core/hobby-gear.js";
 import { growthEnabled, gaugeAt, hidaneTotal } from "../core/growth.js";
 import { BOARD_KEYS, BOARD_JA, BOARD_HEAD, BOARD_WHERE, statTotal, statCount, perkTotals } from "../core/growth-board.js";
-import { saveFlow, loadWithRecovery, returnToTitle } from "../scenes/saves.js";
-import { glossaryPanel } from "../vn/glossary.js";
+import { returnToTitle } from "../scenes/saves.js";
 import { isRainy } from "./weather.js";
 import { flavorStock, ownedFlavorIds } from "./shop.js";
 import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from "./relationship-status.js";
 import { triedLater, comboName } from "./cafe-ideas.js";
 import { tierFx, STATUS_PEOPLE, giftNote, recipeDetails } from "./status.js";
 import { fullscreenButton } from "../scenes/save-transfer.js";
+import { unclaimedAwardCount } from "../core/awards.js";
 
 export const MENU_TABS = Object.freeze([
   { id: "status", icon: "👤", label: "ステータス" },
@@ -32,7 +32,6 @@ export const MENU_TABS = Object.freeze([
   { id: "system", icon: "⚙", label: "システム" },
 ]);
 
-const SAVE_RULE = "手動セーブは、地図で行き先を選んでいる時にできる。";
 let busy = false;
 
 /** タブの見出し。常に出していた説明・注意書きは見出し横の「?」に寄せ、押した時だけ見出しの下に開く（#2717〜#2719 の方針・2026-11-08 オーナー指示「説明の分量を減らす」）。
@@ -57,12 +56,12 @@ const pips = (n, total, label) => el("span.dm-pips", { role: "img", "aria-label"
 /**
  * 全画面MENUを開き、閉じるか選んだ操作が終わるまで待つ。戻り値は選んだ操作（閉じただけなら null）。
  * @param o.tab 最初に開くタブ（status / people / items / system）
- * @param o.canSave () => boolean。手動セーブ・タイトルへ戻る前の保存ができる時か（日常では地図で行き先を選んでいる時）
+ * @param o.canSave () => boolean。タイトルへ戻る前の保存ができる時か（日常では地図で行き先を選んでいる時）
  * @param o.current () => boolean。開いた場面がまだ続いているか（違えば操作を走らせない）
- * @param o.leave () => void。ロード・タイトルへ戻るで再読み込みする直前の後片付け
+ * @param o.leave () => void。タイトルへ戻るときに再読み込みする直前の後片付け
  * @param o.saveRule セーブできる場面と再開地点の説明
  */
-export async function openMenu({ tab = "status", canSave = () => true, current = () => true, leave = () => {}, saveRule = SAVE_RULE } = {}) {
+export async function openMenu({ tab = "status", canSave = () => true, current = () => true, leave = () => {}, saveRule = "" } = {}) {
   if (busy || !state || !layers.modal) return null;
   busy = true;
   const owner = state;
@@ -72,25 +71,18 @@ export async function openMenu({ tab = "status", canSave = () => true, current =
     // 紙の絵（img/ui/paper/menu-bg.webp）は起動時に他のUIの絵と一緒に読んである（core/ui.js）。読めなくても同じ色の紙と帯で開く。
     const action = await showMenu(MENU_TABS.some((t) => t.id === tab) ? tab : "status", { saveOk: !!canSave(), saveRule });
     if (!action || !stillCurrent()) return null;
-    await runAction(action, { canSave, current: stillCurrent, leave, saveRule });
+    await runAction(action, { canSave, current: stillCurrent, leave });
     return action;
   } finally { busy = false; }
 }
 
-async function runAction(action, { canSave, current, leave, saveRule }) {
-  if (action === "save") {
-    // 開いた後に場面が変わった時も保存可否を確認する。大会作業台の保存は試合の開始地点から再開する。
-    if (!canSave()) { toast(saveRule); return; }
-    await saveFlow();
-  }
-  if (action === "load") {
-    if (await loadWithRecovery({ inGame: true })) { leave(); requestResumeOnBoot(); location.reload(); }
-  }
+async function runAction(action, { canSave, current, leave }) {
   if (action === "config") await (await import("../scenes/title.js")).openConfig();
-  if (action === "glossary") await modal({ title: "用語集", body: glossaryPanel(), className: "glossary-modal", options: [{ label: "閉じる", value: true, primary: true }] });
+  if (action === "awards") await (await import("../scenes/gallery.js")).openAwards();
   if (action === "day2-guide") await (await import("../scenes/day2-guide.js")).openDay2Guide();
+  if (action === "reel") await (await import("./reel.js")).openNote();
   if (action === "rules") await (await import("../scenes/rule-sheet.js")).openRuleSheet();
-  // タイトルへ戻る時も、手動セーブと同じ時だけ保存する。途中の状態は残さず、行動前のオートセーブへ戻す（#638）。
+  // タイトルへ戻る前の保存は安全な場面だけに限る（#638）。
   if (action === "title") await returnToTitle({ canSave, current, leave });
 }
 
@@ -450,13 +442,14 @@ function itemsTab(openRecipe) {
         gear.length ? card("遊びの道具", [
           el("div.dm-chips", { dataset: { test: "menu-hobby-gear" } }, gear.map((g) => el("span.dm-chip", [g.short, el("small", { text: g.effect })]))),
         ]) : null,
-        card("レシピ帳", [
-          el("div.dm-chips", recipes.length ? recipes.map((r) => el("button.dm-chip.recipe", {
+        recipes.length ? card("レシピ帳", [
+          el("div.dm-chips", recipes.map((r) => el("button.dm-chip.recipe", {
             type: "button", text: r.name, dataset: { recipe: r.id, test: `recipe-${r.id}` }, onclick: () => { SE.click(); openRecipe(r.id); },
-          })) : [el("span.dm-empty", { text: "まだ白紙" })]),
-          later.length ? el("div.dm-later", [el("span.dm-strong", { text: "試したい配合" }),
-            el("div.dm-chips", later.map((r) => el("span.dm-chip", { text: comboName(r, DB.flavors) })))]) : null,
-        ], "menu-recipes"),
+          }))),
+        ], "menu-recipes") : null,
+        later.length ? card("試したい配合", [
+          el("div.dm-chips", later.map(r => el("span.dm-chip", { text: comboName(r, DB.flavors) }))),
+        ]) : null,
         card("記念品", [
           el("div.dm-keepsakes", keepsakes.length ? keepsakes.map((id) => {
             const item = KEEPSAKES[id];
@@ -479,14 +472,20 @@ function itemsTab(openRecipe) {
 // ---------------------------------------------------------------- システム
 
 const SYSTEM = [
-  { id: "save", label: "セーブ", primary: true },
-  { id: "load", label: "ロード" },
   { id: "config", label: "設定" },
-  { id: "glossary", label: "用語集" },
+  // アワード（#4619）: 一覧と報酬の受け取り（scenes/gallery.js の openAwards）。受け取っていない報酬があれば数を出す
+  { id: "awards", label: "アワード" },
+  { id: "reel", label: "スロットノート", visible: () => state.reel?.installed },
   { id: "rules", label: "大会の規則" },
   { id: "title", label: "タイトルへ戻る" },
   { id: "day2-guide", label: "DAY2の案内", visible: () => state.chapter === 1 && state.phase === "daily" && state.day >= 2 },
 ];
+
+/** アワードの札の言葉。受け取っていない報酬があれば「アワード（受け取り 3）」。 */
+function awardsLabel() {
+  const n = unclaimedAwardCount();
+  return n ? `アワード（受け取り ${n}）` : "アワード";
+}
 
 /** 全画面ボタンはタイトルの部品（.btn.xfer-btn）なので、MENUのほかの操作と同じ札の見た目にそろえる（#3555）。 */
 function systemFullscreenButton() {
@@ -498,14 +497,13 @@ function systemFullscreenButton() {
 
 function systemTab(choose, saveOk, saveRule) {
   return [
-    ...tabHeading("システム", ["行動のたびに自動でセーブされている。", saveRule, "タイトルへ戻ると、行動前のオートセーブから再開する。"], "system"),
+    ...tabHeading("システム", ["行動や一日の終わりに自動で保存します。", saveRule], "system"),
     el("div.dm-system", SYSTEM.filter((s) => !s.visible || s.visible()).map((s) => el(`button.dm-btn.dm-sys${s.primary ? ".primary" : ""}`, {
-      type: "button", text: s.label, dataset: { test: `menu-${s.id}` },
-      disabled: s.id === "save" && !saveOk,
+      type: "button", text: s.id === "awards" ? awardsLabel() : s.label, dataset: { test: `menu-${s.id}` },
       onclick: () => choose(s.id),
     })).concat(systemFullscreenButton())),
     // セーブできない時だけ理由を出す（いつも自動で保存されている説明は「?」へ）
-    saveOk ? null : el("p.dm-note", { dataset: { test: "menu-save-note" }, text: `今はセーブできない。${saveRule}` }),
+    saveOk ? null : el("p.dm-note", { dataset: { test: "menu-save-note" }, text: saveRule || "タイトルへ戻ると、最後のオートセーブから再開します。" }),
   ];
 }
 

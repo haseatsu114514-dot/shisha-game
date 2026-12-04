@@ -41,6 +41,35 @@ async function phoneSettled(page) {
 async function open(page) { await page.evaluate(() => { void import("./js/chapters/ch3-social.js").then(module => module.openTokyoLime()); }); }
 async function close(page) { await page.locator(t("lime-back")).click(); await page.locator(t("phone-close")).click(); await page.locator(".phone-overlay").waitFor({ state: "detached" }); }
 await suite("tokyo-visits", async check => {
+  await check("mark-eve-then-consult", async page => {
+    await seed(page, { lovers: ["tsumugi"] });
+    await page.evaluate(() => { window.__remake.state.flags._ch3_intro.routeVersion = 3; });
+    const contact = () => page.locator(t("lime-contact-tsumugi")).click();
+    await contact();
+    await page.locator(t("lime-travel-wish")).click();
+    await page.locator(t("lime-travel-dates")).selectOption("mark-d13-night");
+    assert.match(await page.locator(".lime-chat").innerText(), /大会前夜（DAY 13 夜）。DAY 10/);
+    await close(page);
+    const reminder = await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const social = await import("./js/chapters/ch3-social.js");
+      core.load();
+      const s = core.state;
+      if (s.tokyoVisits.plans.length || social.tokyoVisitReminder()) throw Error("Marked date booked or reminded early");
+      s.day = s.flags._ch3_intro.startDay + 9;
+      const text = social.tokyoVisitReminder();
+      void (await import("./js/daily/map.js")).chooseSpot({ visitReminder: text });
+      return text;
+    });
+    assert.match(reminder, /つむぎ.*大会前夜.*LIME/);
+    assert.equal(await page.locator(t("tokyo-visit-reminder")).locator("span").innerText(), reminder);
+    await open(page); await contact();
+    await page.locator(t("lime-travel-offer")).click();
+    await page.locator(t("lime-travel-book")).click();
+    const visits = (await get(page)).tokyoVisits;
+    assert.deepEqual([visits.plans[0].meetup.id, visits.plans[0].date.id, visits.wish], ["d12-noon", "d13-night", undefined]);
+  });
+
   await check("contacts-preserve-unread-until-lover-reply", async page => {
     await seed(page, { lovers: ["minto"] });
     await page.locator(t("phone-close")).click();
@@ -99,9 +128,9 @@ await suite("tokyo-visits", async check => {
     await page.locator(t("ch3-intro-continue")).click();
     await page.waitForFunction(() => document.querySelector("#vn.active .vn-text")?.textContent.includes("今、少し話せますか"));
     assert.equal((await get(page)).inbox.length, 0, "An interrupted call has no completed history");
-    await page.reload(); await page.locator(t("title-load")).click();
+    await page.reload(); await page.locator(t("title-continue")).click();
     await page.evaluate(async () => { (await import("./js/vn/engine.js")).vnTest.turbo = true; });
-    await page.locator(t("slot-0")).click(); await page.locator(scene).waitFor();
+    await page.locator(scene).waitFor();
     assert.equal((await get(page)).inbox.length, 0);
     await page.locator(t("ch3-intro-continue")).click();
     await page.waitForFunction(() => window.__remake.state.flags._ch3_intro.stage === 10);
@@ -115,7 +144,7 @@ await suite("tokyo-visits", async check => {
     assert((await page.locator(".lime-chat").textContent()).includes("通話：戻ったら会う約束をした"));
     for (const action of ["chat", "offer", "book", "lover"]) assert.equal(await page.locator(t(`lime-travel-${action}`)).count(), 0);
     await close(page);
-    await page.reload(); await page.locator(t("title-load")).click(); await page.locator(t("slot-0")).click();
+    await page.reload(); await page.locator(t("title-continue")).click();
     await page.locator('[data-test="ch3-intro-scene"][data-scene="ch3_naru_work"]').waitFor();
     assert.equal((await get(page)).inbox.length, 1, "SAVE/LOAD must preserve one call record");
   });
@@ -210,12 +239,8 @@ await suite("tokyo-visits", async check => {
         // Before a rendezvous, save and LOAD from the actual chapter MENU and slot picker.
         if (meetings === 1 && dates === 0) {
           await page.locator(t("ch3-intro-menu")).click();
-          await page.locator(t("ch3-intro-save")).click();
-          await page.locator(t("slot-1")).click();
-          await page.locator(t("ch3-intro-menu")).click();
-          await page.locator(t("ch3-intro-load")).click();
-          await page.locator(t("slot-1")).click();
-          await page.locator(t("confirm-load")).click();
+          await Promise.all([page.waitForEvent("load"), page.locator(t("ch3-intro-title")).click()]);
+          await page.locator(t("title-continue")).click();
           await page.locator(t("ch3-intro-free")).waitFor();
           assert.deepEqual((await get(page)).tokyoVisits, current.tokyoVisits);
           await page.evaluate(async () => {
@@ -263,8 +288,8 @@ await suite("tokyo-visits", async check => {
       await page.locator("#vn.active .vn-text").waitFor();
       assert.deepEqual((await get(page)).tokyoVisits, before.tokyoVisits, "An unfinished conversation committed a visit action");
       await page.reload();
-      await page.locator(t("title-load")).click();
-      await page.locator(t("slot-0")).click();
+      await page.locator(t("title-continue")).click();
+
       await page.locator(t("ch3-intro-free")).waitFor();
       assert.deepEqual((await get(page)).tokyoVisits, before.tokyoVisits);
       await page.evaluate(async () => { const {vnTest} = await import("./js/vn/engine.js"); vnTest.turbo = true; });

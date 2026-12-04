@@ -80,6 +80,24 @@ const STILLS = [
   ["cg_ch5_tsumugi_sendoff", "new", "つむぎ・いってらっしゃい", "ch5_main", "ch5_match_day_arrival", { fresh: true, at: "表へ出ると、店先の黒板の前に" }],
   ["cg_noor_confession", "new", "ヌール・告白", "confession", "confession_noor_accept", { fresh: true, at: "小指が、今度は迷わずに絡んだ" }],
   ["cg_hiyori_lover_shoulder", "new", "ひより・肩を五分", "lover_events", "lover_hiyori_lv5", { fresh: true, at: "肩に、ひよりさんの頭の重みが乗った" }],
+  // ── 恋人Lv5のドキドキ強化（romance-doki。本編の台本にはまだ show_cg を入れていない。絵は asset_sources/romance-doki-20261129/） ──
+  ["cg_tsumugi_lover_rain", "new", "つむぎ・雨の相合傘とパーカー", "lover_events", "lover_tsumugi_lv3_b", { fresh: true }],
+  ["cg_tsumugi_lover_peek", "new", "つむぎ・タブレット越し", "lover_events", "lover_tsumugi_lv1_b", { fresh: true }],
+  ["cg_tsumugi_lover_bathpeek", "new", "つむぎ・ユニットバスのドア", "lover_events", "lover_tsumugi_lv5_b", { fresh: true }],
+  ["cg_minto_lover_wall", "new", "みんと・玄関で壁際（栞）", "lover_events", "lover_minto_lv3_b", { fresh: true }],
+  ["cg_rio_lover_wet", "new", "凛想・波で濡れてタオルを引く", "ch4_beach", "ch4_beach_rio_lover", { fresh: true }],
+  ["cg_ageha_lover_backhug", "new", "あげは・朝のバックハグ", "lover_events", "lover_ageha_lv5_b", { fresh: true }],
+  ["cg_mashiro_lover_lap", "new", "ましろ・膝枕で狸寝入り", "lover_events", "lover_mashiro_lv2_b", { fresh: true }],
+  ["cg_samechan_lover_cinema", "new", "サメちゃん・映画館で胸に顔を埋める", "lover_events", "lover_samechan_lv2_b", { fresh: true }],
+  ["cg_minto_lover_balcony", "new", "みんと・ベランダ、薄着で晩酌（栞）", "lover_events", "lover_minto_lv5_b", { fresh: true }],
+  ["cg_mashiro_lover_summer", "new", "ましろ・ほうじ茶を焙じた屋根裏（夏はストーリーに合わないため対象外・旧版・本編ではスチルなし）", "lover_events", "lover_mashiro_lv3_b", { fresh: true }],
+  ["cg_samechan_lover_pool", "new", "サメちゃん・屋上のビニールプールと無地の紺スク水", "lover_events", "lover_samechan_lv4_b", { fresh: true }],
+  ["cg_hiyori_lover_sento", "new", "ひより・湯上がりのコーヒー牛乳（縞の館内着）", "lover_events", "lover_hiyori_lv4_b", { fresh: true }],
+  ["cg_noor_lover_hose", "new", "ヌール・ホースで水かけ", "lover_events", "lover_noor_lv4_b", { fresh: true }],
+  ["cg_rio_lover_desk", "new", "凛想・ショールームで寝落ち", "lover_events", "lover_rio_lv2_b", { fresh: true }],
+  ["cg_ageha_lover_aan", "new", "あげは・クマのパンケーキであーん", "lover_events", "lover_ageha_lv4_b", { fresh: true }],
+  ["cg_noor_lover_tumble", "new", "ヌール・サンドボードで転ぶ", "lover_events", "lover_noor_lv3_b", { fresh: true }],
+  ["cg_hiyori_lover_stool", "new", "ひより・踏み台", "lover_events", "lover_hiyori_lv3_b", { fresh: true }],
   ["cg_minto_epilogue", "new", "栞・後日談", "ending", "epilogue_minto", { fresh: true, at: "味見用の皿を受け取ると" }],
   ["cg_tsumugi_epilogue", "new", "つむぎ・後日談", "ending", "epilogue_tsumugi", { fresh: true, at: "閉じたスケッチブックの上に" }],
   ["cg_rio_epilogue", "new", "凛想・後日談", "ending", "epilogue_rio", { fresh: true, at: "ショールームを閉めたあと" }],
@@ -103,13 +121,8 @@ const STILLS = [
   ["cg_bond_noor", "bond", "ヌール・二度の指切り", "ch4_desert", "ch4_noor_bond_finale", { fresh: true, at: "毎回、思い出しますよ", n: 3 }],
   ["cg_bond_taiyo", "bond", "太陽・頼まれる前の水", "taiyo_bond", "ch5_taiyo_bond_finale", { fresh: true, at: "はい。椅子は、ちゃんと回しておきます", n: 3 }],
   ["cg_bond_sheikh", "bond", "シェイク・君は、私の友人だ", "sheikh_bond", "ch5_sheikh_bond_finale", { fresh: true, at: "待つあいだ、シェイクは冷めた炭を", n: 6 }],
-  ["cg_tsumugi_lover_peek", "svc", "つむぎ・タブレット越し", "lover_events", "lover_tsumugi_lv1_b", { fresh: true }],
-  ["cg_tsumugi_lover_lookback", "svc", "つむぎ・肩ごしにふり向き", "lover_events", "lover_tsumugi_lv2_b", { fresh: true }],
-  ["cg_tsumugi_lover_change", "svc", "つむぎ・着替えの途中", "lover_events", "lover_tsumugi_lv3_b", { fresh: true }],
-  ["cg_tsumugi_lover_sketchcover", "svc", "つむぎ・スケッチブック隠れ", "lover_events", "lover_tsumugi_lv4_b", { fresh: true }],
-  ["cg_tsumugi_lover_bathpeek", "svc", "つむぎ・ユニットバスのドア", "lover_events", "lover_tsumugi_lv5_b", { fresh: true }],
 ].map(([id, set, title, file, scene, extra = {}]) => ({ id, set, title, file, scene, ...extra }));
-const SETS = { ch1: "第1章", ch2: "第2章", ch3: "第3章", ch4: "第4章", ch5: "第5章", love: "告白・結末", memory: "回想（案）", new: "追加の案", bond: "好感度の締めくくり（案）", svc: "サービス試し（つむぎ）" };
+const SETS = { ch1: "第1章", ch2: "第2章", ch3: "第3章", ch4: "第4章", ch5: "第5章", love: "告白・結末", memory: "回想（案）", new: "追加の案", bond: "好感度の締めくくり（案）" };
 const STILL_IDS = new Set(STILLS.map((s) => s.id));
 
 // 帯の名前: 本編の realName（js/core/data.js）と同じ決め方で data/characters.json から作る（試作なので全員を名乗った後として出す）
@@ -214,11 +227,7 @@ export class StillsScene {
     if (!s.fresh) refs.old.src = `${IMG}cgs/${s.id}.webp`;
     refs.title.textContent = s.title;
     refs.set.textContent = SETS[s.set];
-    {
-      const pool = this.still.set === "svc" ? STILLS.filter((s) => s.set === "svc") : STILLS;
-      const idx = this.still.set === "svc" ? pool.findIndex((s) => s.id === this.still.id) : this.i;
-      refs.count.textContent = `${idx + 1} / ${pool.length}`;
-    }
+    refs.count.textContent = `${this.i + 1} / ${STILLS.length}`;
     this.syncOld();
     refs.pic.classList.remove("in"); void refs.pic.offsetWidth; refs.pic.classList.add("in");
     this.telop.stop();
@@ -234,17 +243,7 @@ export class StillsScene {
     this.step(1); // 最後の台詞の後に押すと、次のスチルへ
   }
 
-  pool() {
-    return this.still.set === "svc" ? STILLS.map((s, i) => ({ s, i })).filter((x) => x.s.set === "svc") : STILLS.map((s, i) => ({ s, i }));
-  }
-
-  step(d) {
-    const pool = this.pool();
-    const at = pool.findIndex((x) => x.i === this.i);
-    const next = pool[(at + d + pool.length) % pool.length];
-    this.i = next.i;
-    this.show();
-  }
+  step(d) { this.i = (this.i + d + STILLS.length) % STILLS.length; this.show(); }
 
   syncOld() {
     const fresh = !!this.still.fresh, old = this.showOld && !fresh; // 新しく足したスチルには横の元絵が無い

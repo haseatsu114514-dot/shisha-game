@@ -28,12 +28,23 @@ REGISTRY = ROOT / "remake/js/vn/intro-graphic.js"
 HEAD = 280      # 画面上の頭の高さ（1280×720 の画面で px）
 HEAD_TOP = 16   # 画面上の頭頂の位置
 FACE_X = 268    # 画面上の顔の中心
+VERTICAL_CENTER = 39 / 2  # 縦画面の中央（--u を単位とする）
 MIN_BOTTOM = 680  # 寄りの絵を縮めすぎない（絵の下端をこの高さより上に上げない）
 FADE = 14       # 絵の下端が画面の下に届かないとき、下から何%を薄くするか
 RIGHT_EDGE = 640  # 人物はこの線より右に出さない（名前・一言の側）
 SKIP = {"pakki"}  # マスコットは全身で見せるので、共通の配置のまま
 SAFE_TOP_IDS = {"master_hookah", "emil", "da_silva", "yoru", "sheikh", "mukai_master", "rei"}
 MAX_FRAME_WIDTH = {"da_silva": 900, "emil": 1024, "mukai_master": 1024}
+MIN_VERTICAL_WIDTH = {"dr_kemuri": 48}  # 縦画面の名前帯まで白衣をつなげる。
+# 縦画面を見て、斜め向きや帽子・髪のボリュームに合わせて調整した原画上の中心。
+VERTICAL_FOCUS_X = {
+    "emil": 537,
+    "hiyori": 432,
+    "shisha_9000": 581,
+    "sumi": 496,
+    "tsumugi": 530,
+    "volk": 586,
+}
 SAFE_HAND_LEFT = {"adam": -110, "emil": -170, "mukai_master": -200, "rei": -310}
 
 
@@ -76,6 +87,16 @@ def frame_for(pid, head_top, chin, face_x):
         frame["fade"] = FADE
     if left + width > RIGHT_EDGE:
         frame["right"] = round((RIGHT_EDGE - left) / width * 100, 1)
+    # 縦画面ははじめの元の配置（画像幅52・上1.5）を高さの基準にして、顔を画面中央へ置く。
+    # 帽子や頭布が高い人は、上端から顎までを29単位に収める。
+    portrait_scale = min((500 - 20) * 52 / 1024 / (chin - head_top), 29 / (chin - bounds[1]))
+    portrait_scale = max(portrait_scale, MIN_VERTICAL_WIDTH.get(pid, 0) / size)
+    portrait_top = max(1.5 + 20 * 52 / 1024 - head_top * portrait_scale, .6 - bounds[1] * portrait_scale)
+    frame["vertical"] = {
+        "width": round(size * portrait_scale, 2),
+        "left": round(VERTICAL_CENTER - VERTICAL_FOCUS_X.get(pid, face_x) * portrait_scale, 2),
+        "top": round(portrait_top, 2),
+    }
     return frame
 
 

@@ -104,6 +104,14 @@ try {
         revision = 3;
         assert.deepEqual(await fetchBuild('abcd123'), firstBuild, '同じ版の URL は HTTP キャッシュを使う');
         assert.deepEqual(await fetchBuild('beef456'), ['export default 3;', '/* 3 */', 'export default 3;']);
+        // 公開版のフォントは ?v= が中身のハッシュ（stamp_deploy.py）。公開をまたいでも同じ URL なので
+        // SW は取り直さず HTTP キャッシュを使う（#4610）。上の ?v=test（手元の形）は毎回取り直す。
+        const fetchPublishedFont = () => page.evaluate(async () => (await fetch('./pwa-fresh.woff2?v=0123456789abcdef')).text());
+        const publishedFont = await fetchPublishedFont();
+        revision = 4;
+        assert.equal(await fetchPublishedFont(), publishedFont, '中身のハッシュ付きフォントは HTTP キャッシュを使う');
+        assert.equal(await page.evaluate(async () => (await fetch('./pwa-fresh.woff2?v=test')).text()),
+          serviceWorkers === 'allow' ? 'font revision 4' : 'font revision 1', '手元の形の ?v= は SW が取り直す（対照群は最初の本文が残る）');
         revision = 2;
         // 実台詞ローダの no-cache も max-age を越えて更新を取る。
         const readDialogue = () => page.evaluate(async () => {

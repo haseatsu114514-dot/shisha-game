@@ -1,4 +1,6 @@
 // The debug menu calls the current game implementations directly. Results live only in memory.
+import { withMinigameStyles } from "../minigames/minigame-styles.js";
+import { withSceneLoading } from "../core/ui.js";
 import { config, newState } from "../core/state.js";
 import { bgmDuckLevel, duckBgm, playBgm, requestedBgm, stopBgm } from "../core/audio.js";
 import { DJ_SETS, djUrl } from "../minigames/dj.js";
@@ -34,6 +36,12 @@ const GAMES = [
     if (signal.aborted) return;
     return runDjSet({ host, signal, set: set.id, muted: !!(config.mute || config.muted), volume: config.bgmVolume });
   } })),
+  // ろくろ（第3章東京の雲窯）も iframe なので、DJ と同じく stage の外に出して開く。段は全部選べる。焼いたハガルも段のクリアも記録しない（本編の状態に触れない）。
+  { id: "rokuro", label: "ろくろ（雲窯）", fixed: true, start: async (host, signal) => {
+    const { runRokuro } = await import("../minigames/rokuro.js");
+    if (signal.aborted) return;
+    return runRokuro({ host, signal, muted: !!(config.mute || config.muted), volume: config.seVolume, tiers: ["easy", "normal", "hard"], tier: "normal" });
+  } },
   { id: "ichidai", label: "一台勝負（カード）", start: async (host, signal) => {
     const { runIchidai } = await import("../minigames/ichidai.js");
     if (signal.aborted) return;
@@ -67,7 +75,9 @@ const GAMES = [
   // ボドゲカフェは、本編と同じ本棚と卓を使い捨ての状態で開く試遊（TRF21。URL の ?trial=trpg と同じもの）。
   // 入口は1つに統一し、夜・物語（ready）から始める。昼（noon）は中の「試遊の設定」から選び直せる。
   { id: "trpg", label: "ボドゲカフェ（TRPG）", start: async (host, signal) => {
-    const { mountTrpgTrial } = await import("../trpg/trial.js");
+    const [{ mountTrpgTrial }] = await withSceneLoading(Promise.all([
+      import("../trpg/trial.js"), withMinigameStyles("trpg", signal),
+    ]), "場面を準備しています…", { signal });
     if (signal.aborted) return;
     playBgm("bgm_trpg");
     return mountTrpgTrial(host, { preset: "ready", signal, exitLabel: "試遊を閉じる" }).finished;

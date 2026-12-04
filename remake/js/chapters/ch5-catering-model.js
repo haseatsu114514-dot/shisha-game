@@ -6,7 +6,8 @@
 //   引き受けると、翌日から JOB_DAYS 日のうちに、地元の地図の「出張シーシャ」から向かえる（昼の会・夜の会は時間帯が決まっている）。
 //   現地では客の様子を見て、依頼の条件に合う葉の組み合わせを三つから一つ選ぶ（第3章の mukai・tonari の「今日の注文」の二択を広げた形）。
 //   固有20件が実完了した後は、同じ地元会場への予約を短い汎用会話で続ける。見送り・期限切れは未完として残す。
-// 報酬: 依頼ごとの手取り。本人が行くと限定台くじのくじ券も従来どおり（ぴったり＝2枚・合う＝1枚・外した＝0枚）。
+// 報酬: 依頼ごとの手取り。本人が行くとくじ券も（ぴったり＝40枚・合う＝20枚・外した＝0枚。くじ券は GCH25 で1枚500円分になり、
+// 前の「限定台くじ1回分の券」1枚を20枚に直した）。
 //   つむぎに任せる場合は翌日以降の1枠を予約し、その枠を過ぎてから同じ手取りを精算する。はじめの行動・体力は使わない。
 //   行動は1回・体力は mukai のシフトと同じ。経験値は普通の行動と同じ（体力を使った行動の経験値と、初めての場所。日常ループが付ける）。
 //   火種・心得の盤・大会・エンディング・進行の条件にはつながない（#2455）。周回では依頼の記録を持ち越さない（core/carry.js）。
@@ -32,8 +33,8 @@ export const JOB_DAYS = 3;
 /** 体力（mukai のシフトと同じ）。 */
 export const CATERING_STAMINA = -14;
 /** くじ券の枚数。ぴったり／合う／外した。 */
-export const CATERING_TICKETS = Object.freeze({ best: 2, ok: 1, off: 0 });
-/** 地元の地図のピンの位置（左下の境内の手前。ほかの行き先・占い師の出る場所・右下の案内の枠と重ならない）。 */
+export const CATERING_TICKETS = Object.freeze({ best: 40, ok: 20, off: 0 });
+/** 地元の地図のピンの位置（左下の境内の手前。ほかの行き先・右下の案内の枠と重ならない）。 */
 export const CATERING_PIN = Object.freeze({ x: 22, y: 86 });
 
 const option = (label, mix, fit) => Object.freeze({ label, mix: Object.freeze(mix), fit });
@@ -428,13 +429,18 @@ const removeCateringShift = (value, offer) => {
     && shift.day === offer.jobDay && shift.slot === slot && shift.cateringMsg === offer.msg));
 };
 
+export const CATERING_ADVICE = [
+  { id: "taste", text: "最初に、好きな香りを聞いてみて", report: "さっぱりした香りが好きだと聞いて、最初の一台は柑橘にしました" },
+  { id: "quiet", text: "輪の外にいる人にも声をかけてみて", report: "少し離れて見ていた方に声をかけたら、初めてだそうで。吸い方からお話ししました" },
+];
+
 /** つむぎに任せる。予約だけでは行動・体力・手取りを動かさない。 */
-export function delegateCatering(value, msg, { day, blocked = false } = {}) {
+export function delegateCatering(value, msg, { day, blocked = false, advice } = {}) {
   const record = cateringState(value);
   if (record.offer?.msg !== msg || cateringDelegationBlock(value, day, blocked)) return false;
   store(value, { ...record, offer: { ...record.offer, accepted: record.offer.accepted ?? value.day,
     until: record.offer.accepted === null ? value.day + JOB_DAYS : record.offer.until,
-    assigned: "tsumugi", jobDay: day } });
+    assigned: "tsumugi", jobDay: day, ...(CATERING_ADVICE.some(option => option.id === advice) ? { advice } : {}) } });
   value.trpg ||= {};
   value.trpg.shifts = [cateringShift(cateringState(value).offer, cateringRequestById(record.offer.id).slot),
     ...(Array.isArray(value.trpg.shifts) ? value.trpg.shifts : [])];
@@ -466,6 +472,7 @@ export function settleDelegatedCatering(value, { throughDay = value?.day, throug
   const record = cateringState(value);
   const paid = payCatering(entry, pay);
   const result = { id: entry.id, day: booking.jobDay, performer: "tsumugi", fit: "delegated", tickets: 0, payout: entry.payout, paid,
+    ...(booking.advice ? { advice: booking.advice } : {}),
     ...(booking.repeat === true ? { repeat: true } : {}) };
   store(value, { ...record, offer: null, next: Math.max(value.day, booking.jobDay) + REQUEST_GAP_DAYS,
     served: { ...record.served, [entry.id]: (record.served[entry.id] || 0) + 1 }, last: result });

@@ -11,6 +11,7 @@
 // ラクダレース（第4章で走っていなければ店先の出会いから）・カフェ・オアシス（ヌールの締めくくりまで）・「ヌールと砂丘へ」（誘われていれば）にも
 // 行ける（chapterFiveDubaiLeisureSpots。2026-11-07 オーナー決定「第4章を飛ばしたプレイヤーも、第5章側で前提を補ってルートに入れる」）。
 import { chapterFiveTalkIds } from "./ch5-talks.js";
+import { DUBAI_CREEK_WALK, DUBAI_MAP_PLACES } from "./ch4-map-model.js";
 import { state, save, timeOfDay, markMet } from "../core/state.js";
 import { DB, sceneBg } from "../core/data.js";
 import { modal, setBg, toast, layers } from "../core/ui.js";
@@ -24,6 +25,7 @@ import { DESERT_CAFE_PRICE, DESERT_GUIDE, DESERT_SPOT_IDS, NOOR_LOVER_SCENES, co
 import { spendableMoney } from "../core/travel-budget.js";
 import { play } from "../vn/engine.js";
 import { readDialogues } from "../core/chapter-data.js";
+import { welcomeToTokyo } from "./ch5-tokyo.js";
 import { addMoney, addStamina, affinityLevel, earnStat, gainAffinity, visitAffinity } from "../core/stats.js";
 import { dubaiTripStatus, receiveDubaiLetter, useDubaiTicket, recordDubaiReturn, DUBAI_LETTER_AGAIN, DUBAI_LETTER_DAYS } from "./ch5-travel.js";
 import { openShop } from "../daily/shop.js";
@@ -56,35 +58,35 @@ export const DUBAI_SPOTS = Object.freeze([
     face: "da_silva", preview: RESIDENCE_BG, stamina: -10, stat: "charm", teacher: "da_silva",
     talks: chapterFiveTalkIds("ch5_dubai_taiyo"),
     desc: "休暇で屋敷に遊びに来ている太陽。今日は審査じゃなく、ただのフェスタ。" }),
-  spot({ id: "ch5_dubai_souq", label: "スーク", area: "旧市街の市場", x: 22, y: 58, theme: "shop", glyph: "市",
+  spot({ ...DUBAI_MAP_PLACES.souq, id: "ch5_dubai_souq", area: "旧市街の市場", theme: "shop", glyph: "市",
     preview: "bg_dubai_souq_day", stamina: -10, stat: "insight", talks: ["ch5_dubai_souq", "ch5_dubai_souq_b", "ch5_dubai_souq_c"],
     desc: "スパイスの匂いが立つ市場を歩く。" }),
-  spot({ id: "ch5_dubai_alley", label: "路地裏のカフェ", area: "路地の奥", x: 30, y: 78, theme: "store", glyph: "茶",
+  spot({ ...DUBAI_MAP_PLACES.alley_cafe, id: "ch5_dubai_alley", area: "路地の奥", theme: "store", glyph: "茶",
     preview: "bg_dubai_alley_cafe_night", cost: 3000, stamina: -10, stat: "technique", talks: ["ch5_dubai_alley", "ch5_dubai_alley_b", "ch5_dubai_alley_c"],
     // 小会話を一通り読んだ後の、店員に一台を渡す通いの続き（chapters/visit-chains.js）が読める時に「！」
     hasNew: () => !!chainStageAt(state, "ch5_dubai_alley"),
     desc: "前に旅装のシェイクと向かい合った、小さなカフェ。一台3,000円（約70ディルハム）。" }),
-  spot({ id: "ch5_dubai_creek", label: "クリーク沿い", area: "水辺の遊歩道", x: 58, y: 86, theme: "park", glyph: "水",
+  spot({ ...DUBAI_CREEK_WALK, id: "ch5_dubai_creek", label: "クリーク沿い", area: "水辺の遊歩道", theme: "park", glyph: "水",
     preview: "bg_dubai_street_night", stamina: 20, desc: "水辺を歩いて、少し体を休める。" }),
-  spot({ id: "ch5_dubai_shop", kind: "shop", label: "Dr.fookah ドバイ店", area: "街の中心", x: 40, y: 50, theme: "shop", glyph: "卸",
+  spot({ ...DUBAI_MAP_PLACES.shop, id: "ch5_dubai_shop", kind: "shop", area: "街の中心", theme: "shop", glyph: "卸",
     preview: "bg_fookah_dubai", desc: "日本で出た葉が全部そろう（時間は使わない）。" }),
   spot({ id: "ch5_dubai_guest", label: "客間", area: "シェイクの屋敷の二階", x: 8, y: 60, theme: "rest", glyph: "休", preview: RESIDENCE_BG,
     stamina: 55, desc: "屋敷の客間で休む。体力が大きく戻る。" }),
   // 心得の盤の内省（SPEC 2.8）: 第4章と同じ風の回廊モスク。灯せる火種がある時だけ地図に出す（ch5-daily.js）。時間は使わない。
-  spot({ id: "ch5_dubai_mosque", reflect: "dubai_mosque", label: "風の回廊モスク", area: "見学の回廊", x: 58, y: 70, theme: "rest", glyph: "回",
+  spot({ ...DUBAI_MAP_PLACES.mosque, id: "ch5_dubai_mosque", reflect: "dubai_mosque", area: "見学の回廊", theme: "rest", glyph: "回",
     preview: "bg_dubai_map", desc: "案内付きで見学し、中庭の回廊で振り返る（昼だけ・時間は使わない）。" }),
-  spot({ id: "ch5_dubai_home", label: "地元へ帰る", area: "ドバイ国際空港", x: 88, y: 42, theme: "rest", glyph: "空", preview: "bg_dubai_airport_day",
-    desc: "迎えの車で空港へ。帰りの便は往復の切符に入っている・1行動。" }),
+  spot({ id: "ch5_dubai_home", label: "東京へ帰る（飛行機）", area: "ドバイ国際空港", x: 88, y: 42, theme: "rest", glyph: "空", preview: "bg_dubai_airport_day",
+    desc: "迎えの車で空港へ。帰りの切符で東京に戻る・1行動。東京から橙須へは配送便で帰れる。" }),
 ]);
 
-/** 地元の地図に出す「ドバイへ（飛行機）」。シェイクの手紙に同封された往復の切符で行く。 */
+/** 東京の地図に出す「ドバイへ（飛行機）」。シェイクの手紙に同封された往復の切符で行く。 */
 export const TO_DUBAI_SPOT = Object.freeze({
-  id: "ch5_to_dubai", kind: "ch5_dubai", label: "ドバイへ（飛行機）", area: "空港行きのバス", x: 56, y: 86, theme: "stadium", glyph: "空",
-  face: "sheikh", preview: "bg_dubai_airport_day",
-  desc: `シェイクの手紙に同封された往復の切符で行く（運賃はかからない）・1行動。帰ってから${DUBAI_LETTER_DAYS}日後に、次の切符入りの手紙が届く。屋敷の客間に泊まれて、好きな時に帰れる。`,
+  id: "ch5_to_dubai", kind: "ch5_dubai", region: "tokyo", label: "ドバイへ（飛行機）", area: "東京・空港行きのバス", x: 62, y: 81, theme: "stadium", glyph: "空",
+  face: "sheikh", preview: "bg_tokyo_station",
+  desc: `東京からシェイクの往復の切符で行く（運賃はかからない）・1行動。東京に戻ってから${DUBAI_LETTER_DAYS}日後に、次の切符入りの手紙が届く。屋敷の客間に泊まれて、好きな時に帰れる。`,
 });
 
-/** 地元の地図に出す今の「ドバイへ」。手紙が届いていれば「！」、次の手紙を待つ間は理由を出して押せない。 */
+/** 東京の地図に出す今の「ドバイへ」。手紙が届いていれば「！」、次の手紙を待つ間は理由を出して押せない。 */
 export function chapterFiveDubaiPin(value = state) {
   const status = dubaiTripStatus(value);
   if (!status.ok) {
@@ -189,13 +191,15 @@ const LOAD_FAILED = "会話を読み込めませんでした。代金と行動�
 export async function performDubaiSpot(spot, { staminaGuard, holdSaveUntilActionEnds } = {}) {
   if (spot.id !== TO_DUBAI_SPOT.id && spot.region !== DUBAI) return null;
   const owner = state;
+  if (spot.id === TO_DUBAI_SPOT.id && owner.flags._ch2_region !== "tokyo") return unused;
+  if (spot.id === "ch5_dubai_home" && !inDubai(owner)) return unused;
   try { await loadDubaiScenes(); } catch {
     toast(LOAD_FAILED);
     return unused;
   }
   if (state !== owner) return unused;
   if (spot.id === TO_DUBAI_SPOT.id) return goToDubai(owner, holdSaveUntilActionEnds);
-  if (spot.id === "ch5_dubai_home") return goHome(owner, holdSaveUntilActionEnds);
+  if (spot.id === "ch5_dubai_home") return returnToTokyo(owner, holdSaveUntilActionEnds);
   if (spot.id === CAMEL_DAILY_SPOT_ID) return visitCamelTrack(owner);
   if (spot.id === DESERT_SPOT_IDS.dunes) return visitDunes(spot, owner);
   if (spot.id === DESERT_SPOT_IDS.desk) return visitNoorCafe(spot, owner);
@@ -334,26 +338,26 @@ async function goToDubai(owner, holdSaveUntilActionEnds) {
     // 段階を読んだ後・締めくくりの後は、いつもの手紙の代わりにシェイクの手紙が一度ずつ届く（chapters/dubai-bonds.js）
     const bondLetter = sheikhBondLetterDue(state);
     const letter = bondLetter && DB.dialogues[bondLetter]?.lines?.length ? bondLetter : status.letter;
-    if (!await read(letter, "bg_home", owner)) return unused;
+    if (!await read(letter, "bg_fookah_tokyo", owner)) return unused;
     if (letter === bondLetter) recordSheikhBondLetter(state, bondLetter);
     receiveDubaiLetter(state);
     save();
   }
   const go = await modal({
-    title: "ドバイへ行く",
-    body: "シェイクがくれた往復の切符で行く（帰りの便も入っている）・1行動。<br>宿はシェイクの屋敷の客間。好きな時に帰れる。",
+    title: "東京からドバイへ行く",
+    body: "シェイクがくれた往復の切符で行く（帰りの便は東京着）・1行動。<br>宿はシェイクの屋敷の客間。好きな時に帰れる。",
     options: [
       { label: "行く（シェイクの切符）", value: "go", test: "ch5-dubai-go", primary: true },
       { label: "やめておく", value: null, test: "ch5-dubai-cancel" },
     ],
   });
   if (go !== "go" || state !== owner) return unused;
-  if (!await read("ch5_dubai_go", "bg_dubai_airport_day", owner)) return unused;
+  if (!await read("ch5_dubai_go", "bg_tokyo_station", owner)) return unused;
   holdSaveUntilActionEnds?.();
   useDubaiTicket(state);
   state.flags._ch2_region = DUBAI;
   // 機窓で日本の夜からドバイの朝焼けへ（#2688 A4）。着いた先は屋敷（初めて）か空港
-  await planeRide(() => showBg(state.flags[GUEST_FLAG] ? "bg_dubai_airport_day" : RESIDENCE_BG, state.flags[GUEST_FLAG] ? "day" : timeOfDay()), { to: "dubai" });
+  await planeRide(() => showBg(state.flags[GUEST_FLAG] ? "bg_dubai_airport_day" : RESIDENCE_BG, state.flags[GUEST_FLAG] ? "day" : timeOfDay()), { from: "tokyo", to: "dubai" });
   if (state !== owner) return unused;
   // 第5章で初めて着いた日は、シェイクに迎えられて客間へ案内される。
   if (!state.flags[GUEST_FLAG]) {
@@ -365,7 +369,7 @@ async function goToDubai(owner, holdSaveUntilActionEnds) {
   return { used: true, exerted: false };
 }
 
-async function goHome(owner, holdSaveUntilActionEnds) {
+async function returnToTokyo(owner, holdSaveUntilActionEnds) {
   // 恋人のヌールが空港で見送る（#4010。出迎えの後に一度だけ）。読み終えた時だけ印を付ける
   const farewell = noorLoverSceneDue(state, "farewell");
   if (farewell && await read(farewell, "bg_dubai_airport_day", owner)) { state.flags[noorLoverReadFlag("farewell")] = true; save(); }
@@ -374,9 +378,9 @@ async function goHome(owner, holdSaveUntilActionEnds) {
   // 帰りの便は往復の切符に入っている（ここでは払わない）。次の切符入りの手紙は、この日から数えて届く。
   holdSaveUntilActionEnds?.();
   recordDubaiReturn(state);
-  state.flags._ch2_region = "home";
-  // 機窓で夕方から日本の夜の街の灯へ（#2688 A4）
-  await planeRide(() => showBg(`bg_osu_map_${timeOfDay()}`, timeOfDay()), { to: "home" });
+  state.flags._ch2_region = "tokyo";
+  await planeRide(() => showBg("bg_tokyo_station", timeOfDay()), { to: "tokyo" });
+  await welcomeToTokyo(owner);
   return { used: true, exerted: false };
 }
 

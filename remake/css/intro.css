@@ -28,7 +28,8 @@
 /* 2行目の小さい名前（sub_name。本名をちょろっと添える時）: 主の名前と違い、斜めにも太くもせず普通に置く。
    色は主の名前とそろえ、主の名前の幅の中で中央に置く（ci-name-stack が主の名前の幅で縮む） */
 .art-intro .ci-name-stack { display:flex; flex-direction:column; align-items:center; }
-.art-intro .ci-name-sub { all:unset; display:inline-block; white-space:nowrap; margin-top:8px; font-weight:700; line-height:1.25; letter-spacing:.03em; color:#090e15; translate:-35px 0; }
+.art-intro .ci-name-stack > .ci-name { align-self:flex-start; }
+.art-intro .ci-name-sub { all:unset; display:inline-block; white-space:nowrap; margin-top:4px; font-weight:700; line-height:1.25; letter-spacing:.03em; color:#090e15; }
 /* 漢字の上の小さいふりがな（NAMES-1106・全員共通）。ふりがなのある名前は上に読みの分だけ空けて、帯の中に収める */
 .cutin .ci-name.has-ruby { padding-top:.26em; }
 .cutin .ci-ruby { position:relative; display:inline-block; }
@@ -51,9 +52,9 @@
 .cutin.art-intro[data-variant="unknown"] .ci-title { font-weight:500; }
 .cutin.art-intro[data-char="hiyori"]:not([data-art="graphic"]) .ci-flavor { color:#553e50; text-shadow:0 1px 8px #fffaf6; }
 .cutin.art-intro[data-char="hiyori"]:not([data-art="graphic"]) .ci-flavor-label { color:#9b6a80; }
-.cutin.art-intro .ci-line { all:unset; display:block; white-space:normal; font-size:42px; font-weight:700; letter-spacing:-.02em; line-height:1.36; line-break:strict; overflow-wrap:anywhere; color:#f8f6ee; }
+.cutin.art-intro .ci-line { all:unset; display:block; max-width:100%; text-wrap:balance; white-space:normal; font-size:42px; font-weight:700; letter-spacing:-.02em; line-height:1.36; line-break:strict; overflow-wrap:anywhere; color:#f8f6ee; }
 .cutin.art-intro .ci-line::before { display:none; }
-.art-intro .ci-line span { display:block; }
+.art-intro .ci-line span { display:block; white-space:nowrap; }
 /* ひよりは淡い線香花火。名前の帯と火玉を覆わず、白いブラウスも背景から分ける。 */
 .cutin.art-intro[data-char="hiyori"]:not([data-art="graphic"]) { background:#fbf5f1; }
 .art-intro[data-char="hiyori"]:not([data-art="graphic"]) .ci-art-veil { background:linear-gradient(90deg,#e9dde3b3 0%,#f5eaeb66 32%,transparent 52%); }

@@ -30,6 +30,7 @@
         },
         {
           "type": "choice",
+          "prompt": "帰り際について聞かれている",
           "id": "bond_q1_tsumugi",
           "romance_char": "tsumugi",
           "choices": [
@@ -143,6 +144,7 @@
         },
         {
           "type": "choice",
+          "prompt": "会いに来る理由について聞かれている",
           "id": "bond_q1_rio",
           "romance_char": "rio",
           "choices": [
@@ -283,6 +285,7 @@
           },
           {
             "type": "choice",
+            "prompt": "次の約束について聞かれている",
             "id": "bond_q1_minto",
             "romance_char": "minto",
             "choices": [
@@ -307,6 +310,7 @@
           },
           {
             "type": "choice",
+            "prompt": "次の約束について聞かれている",
             "id": "bond_q1_minto",
             "romance_char": "minto",
             "choices": [
@@ -489,7 +493,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "角の丸くなった素焼きのボウル。棚に並ぶ新品にはない色をしていた。"
+          "text": "角の丸くなった素焼きのハガル。棚に並ぶ新品にはない色をしていた。"
         },
         {
           "speaker": "sumi",
@@ -613,7 +617,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "なるはカウンターの下をごそごそ漁って、素焼きのボウルをごとんと置いた。"
+          "text": "なるはカウンターの下をごそごそ漁って、素焼きのハガルをごとんと置いた。"
         },
         {
           "speaker": "",
@@ -812,7 +816,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "布がほどける。出てきたのは、縁の欠けた素焼きのボウルだった。"
+          "text": "布がほどける。出てきたのは、縁の欠けた素焼きのハガルだった。"
         },
         {
           "speaker": "hajime",
@@ -913,7 +917,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "思わず、ボウルの欠けた縁に指を当てた。"
+          "text": "思わず、ハガルの欠けた縁に指を当てた。"
         },
         {
           "speaker": "adam",
@@ -1110,13 +1114,13 @@
         {
           "speaker": "",
           "face": "",
-          "text": "膝の上で包みがほどける。飴色に焼けた素焼きのボウル。鼻を近づけると、ラベンダーが香った。"
+          "text": "膝の上で包みがほどける。飴色に焼けた素焼きのハガル。鼻を近づけると、ラベンダーが香った。"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
           "beat": 500,
-          "text": "……絵の煙は、この素焼きから上ってた煙です。スミさんに預けてた、私のボウル"
+          "text": "……絵の煙は、この素焼きから上ってた煙です。スミさんに預けてた、私のハガル"
         },
         {
           "speaker": "hajime",
@@ -1192,6 +1196,7 @@
           },
           {
             "type": "choice",
+            "prompt": "素焼きのお礼について聞かれている",
             "id": "bond_q2_tsumugi",
             "romance_char": "tsumugi",
             "choices": [
@@ -1305,7 +1310,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "布の端をめくると、手のひらに収まるくらいの素焼きのボウルだった。"
+          "text": "布の端をめくると、手のひらに収まるくらいの素焼きのハガルだった。"
         },
         {
           "speaker": "minto",
@@ -1410,6 +1415,7 @@
           },
           {
             "type": "choice",
+            "prompt": "これからも会えるかについて聞かれている",
             "id": "bond_q2_minto",
             "romance_char": "minto",
             "choices": [
@@ -1474,7 +1480,7 @@
           {
             "speaker": "minto",
             "face": "ura_normal",
-            "text": "次はお店で、『みんと』に作ってね。このボウルで"
+            "text": "次はお店で、『みんと』に作ってね。このハガルで"
           },
           {
             "speaker": "",
@@ -1655,6 +1661,7 @@
           },
           {
             "type": "choice",
+            "prompt": "仕事じゃない日について聞かれている",
             "id": "bond_q2_rio",
             "romance_char": "rio",
             "choices": [

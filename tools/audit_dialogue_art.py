@@ -12,6 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 manifest = json.loads((ROOT / "remake/data/manifest.json").read_text(encoding="utf-8"))
 portraits = manifest.get("portraits", {})
+# 新バージョン（会話の既定）だけにある表情も、解決できる参照として数える（横画面で現行の画風を選んだ時は通常の顔になる）
+variant_faces = manifest.get("portraitVariants", {}).get("new", {})
 backgrounds = set(manifest.get("backgrounds", []))
 warnings = Counter()
 samples = {}
@@ -32,7 +34,9 @@ def scan(node, file):
         speaker, face = node.get("speaker"), node.get("face")
         if isinstance(speaker, str) and speaker in portraits and isinstance(face, str):
             checked += 1
-            if face not in portraits[speaker].get("faces", []):
+            if (face not in portraits[speaker].get("faces", [])
+                    and face not in variant_faces.get(speaker, {}).get("faces", [])
+                    and face not in manifest.get("handdrawnPortraits", {}).get(speaker, [])):
                 warn("portrait-face", file, f"{speaker}.{face}")
         metadata = node.get("metadata")
         if isinstance(metadata, dict):

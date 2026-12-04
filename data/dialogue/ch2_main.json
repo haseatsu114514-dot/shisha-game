@@ -20,7 +20,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "鞄の底には、地元大会の採点表が入ったままだ。会長の一行は、あれから読んでいない。"
+          "text": "鞄の底には、地元大会の採点表が入ったままだ。千須の一行は、あれから読んでいない。"
         },
         {
           "speaker": "hajime",
@@ -50,7 +50,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "何か言われると思った。スミさんは黙って炭をひとつ外し、置き直した。もう一口、今度は少しだけ長く。"
+          "text": "何か言われると思った。スミさんは黙って炭を一つ外し、置き直した。もう一口、今度は少しだけ長く。"
         },
         {
           "speaker": "sumi",
@@ -229,7 +229,7 @@
         {
           "speaker": "hajime",
           "face": "sad",
-          "text": "…すみません……！！"
+          "text": "……すみません……！！"
         },
         {
           "speaker": "sumi",
@@ -498,6 +498,7 @@
         },
         {
           "type": "choice",
+          "prompt": "応援の相談について聞かれている",
           "id": "ch2_audience_choice",
           "choices": [
             {
@@ -632,7 +633,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "いつもの席に座り、無言でメニューを指差す。いつもの一台。"
+          "text": "いつもの席に座り、無言でメニューを指さす。いつもの一台。"
         },
         {
           "speaker": "hajime",
@@ -684,7 +685,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "会計のとき、鉄仮面さんがレシートを受け取りながら、ポツリと。"
+          "text": "会計の時、レシートを受け取りながら、鉄仮面さんがぽつりと。"
         },
         {
           "speaker": "salaryman",
@@ -741,7 +742,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "甘さはまだ遠い。焦げ跡を見ると、手も固くなる。それでも、頼んだ声には返事があった。"
+          "text": "甘さはまだ遠い。焦げ跡を見ると、手も硬くなる。それでも、頼んだ声には返事があった。"
         },
         {
           "speaker": "",
@@ -770,6 +771,7 @@
         "role_question": [
           {
             "type": "choice",
+            "prompt": "炭替えの役割について聞かれている",
             "id": "ch2_coal_shared_role",
             "choices": [
               {
@@ -816,7 +818,7 @@
           {
             "speaker": "",
             "face": "",
-            "text": "一つ。二つ。三つ。HMDの中に三角に置いて、ふたを閉めた。"
+            "text": "一つ。二つ。三つ。HMDの中に三角に置いて、蓋を閉めた。"
           }
         ],
         "role_plate": [
@@ -852,7 +854,7 @@
           {
             "speaker": "",
             "face": "",
-            "text": "一つ。二つ。三つ。HMDの中に三角に置かれ、ふたが閉まるのを見届けてから、皿を下ろした。"
+            "text": "一つ。二つ。三つ。HMDの中に三角に置かれ、蓋が閉まるのを見届けてから、皿を下ろした。"
           }
         ],
         "coals_after": [
@@ -1015,7 +1017,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "スミさんは答えない。HMDの上で、炭をひとつ置き直しただけだった。"
+          "text": "スミさんは答えない。HMDの上で、炭を一つ置き直しただけだった。"
         },
         {
           "speaker": "salaryman",
@@ -1455,7 +1457,7 @@
           {
             "speaker": "customer",
             "face": "normal",
-            "text": "大会のやつ、頼める？ 優勝したときの"
+            "text": "大会のやつ、頼める？ 優勝した時の"
           }
         ],
         "known_table": [
@@ -1522,7 +1524,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "顔を上げたときには、ドアベルはもう鳴り終わっていた。"
+          "text": "顔を上げた時には、ドアベルはもう鳴り終わっていた。"
         }
       ]
     },
@@ -1601,6 +1603,7 @@
         "thermo_question": [
           {
             "type": "choice",
+            "prompt": "温度計について聞かれている",
             "id": "ch2_kemuri_thermo",
             "choices": [
               {
@@ -1657,6 +1660,120 @@
           }
         ]
       }
+    },
+    {
+      "dialogue_id": "ch2_samechan_tasting_seats",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "受付を抜けると、客席の端でサメちゃんが椅子と椅子の間に拳を入れていた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "何してるんですか、サメちゃん"
+        },
+        {
+          "type": "set_flag",
+          "flag": "_samechan_nickname_known"
+        },
+        {
+          "speaker": "samechan",
+          "face": "serious",
+          "text": "隣の椅子まで、拳二つじゃ。ここでホースを渡すと、肘が当たるのう"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "サメちゃんが隣の席へホースの持ち手を向けると、コロちゃんの尾びれが椅子の背に触れた。"
+        },
+        {
+          "speaker": "samechan",
+          "face": "ventriloquism",
+          "text": "余の尾びれが証拠だ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "人の肘で試さないんですね"
+        },
+        {
+          "speaker": "sensu",
+          "face": "normal",
+          "text": "失礼。いま証言なさった方のお名前を伺っても？"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "俺に聞いたのかと思った。千須会長は、コロちゃんと目を合わせていた。"
+        },
+        {
+          "speaker": "samechan",
+          "face": "ventriloquism",
+          "text": "余はコロンブレ。七つの海を統べる、サメの王である"
+        },
+        {
+          "speaker": "sensu",
+          "face": "normal",
+          "text": "コロンブレ陛下。では、こちらの方とはどういうご関係で？"
+        },
+        {
+          "speaker": "samechan",
+          "face": "normal",
+          "text": "わしは王の側近じゃ。陸ではSHISHARKの店主をしておる"
+        },
+        {
+          "speaker": "sensu",
+          "face": "normal",
+          "text": "陛下の席にも、隣との間隔はこれだけ要りますか"
+        },
+        {
+          "speaker": "samechan",
+          "face": "normal",
+          "text": "陛下の席はわしの右手じゃ。いま測っておるのは、客同士でホースを渡す時の間じゃよ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "千須会長はサメちゃんの右手に目をやり、うなずいた。椅子を半歩ぶん引いて、自分で腰を下ろす。"
+        },
+        {
+          "speaker": "sensu",
+          "face": "normal",
+          "text": "……なるほど。これなら水にも手が届きますね"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ホースが回ると、サメちゃんは一口吸って持ち手を置いた。水を飲んでから、もう一度吸う。"
+        },
+        {
+          "speaker": "samechan",
+          "face": "serious",
+          "text": "一口目は苺の甘さじゃ。少し間を置くと、葉の香りの方がよう分かるのう"
+        },
+        {
+          "speaker": "sensu",
+          "face": "normal",
+          "text": "SHISHARKのご店主にお願いがあります。今度の県大会で、ぜひ審査員を引き受けていただきたい"
+        },
+        {
+          "speaker": "samechan",
+          "face": "surprise",
+          "text": "わしが審査員？"
+        },
+        {
+          "speaker": "sensu",
+          "face": "normal",
+          "text": "ええ。ご自身で四台を吸い比べて、どんな一台を店で出したいか、お聞かせください"
+        },
+        {
+          "speaker": "samechan",
+          "face": "smile",
+          "text": "よかろう。引き受けるぞ。四台とも、最後の調整まで吸わせてもらうからのう"
+        }
+      ]
     }
   ]
 }

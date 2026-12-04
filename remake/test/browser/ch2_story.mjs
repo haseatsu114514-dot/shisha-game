@@ -90,13 +90,13 @@ async function rest(page, touch = false) {
   await page.locator(`${map}, ${end}`).first().waitFor();
 }
 async function reload(page) {
-  await page.reload(); await page.locator(t('title-load')).click();
+  await page.reload(); await page.locator(t('title-continue')).click();
   await page.evaluate(() => {
     window.__storyTrace = []; window.__storyTexts = [];
     window.__remake.vnTest.turbo = true;
     window.__remake.vnTest.choose = () => 0;
   });
-  await page.locator(t('slot-0')).click();
+
 }
 await suite('ch2-story', async check => {
   for (const touch of [false, true]) await check(`day9-yuzugaya-tasting-night-${touch ? 'touch' : 'pc'}`, async page => {
@@ -254,7 +254,7 @@ await suite('ch2-story', async check => {
     const keep = ['money', 'stats', 'statXp', 'flavorStock', 'affinity', 'lovers', 'met', 'contacts', 'day', 'slot', 'chapter'];
     // reload() と違い、LOAD直後の自動再開より前に台詞トレースを入れ直し、既読場面の再生を検出できるようにする。
     const reloadTraced = async () => {
-      await page.reload(); await page.locator(t('title-load')).click();
+      await page.reload(); await page.locator(t('title-continue')).click();
       await page.evaluate(async () => {
         const vn = await import('./js/vn/engine.js');
         window.__storyTrace = []; window.__storyTexts = [];
@@ -264,7 +264,7 @@ await suite('ch2-story', async check => {
           if (line.text) window.__storyTexts.push(line.text);
         };
       });
-      await page.locator(t('slot-0')).click();
+
     };
     await seed(page, { day: 2 }); await atMap(page, 2, 0);
     const start = await state(page);

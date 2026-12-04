@@ -331,21 +331,21 @@ await suite("growth-levelup", async (runCheck) => {
     await setupDaily(page);
     await page.evaluate(async()=>{
       window.homeCore=await import("./js/core/state.js");window.homeVn=await import("./js/vn/engine.js");window.homeModule=await import("./js/daily/home-shisha.js");
-      window.startHome=()=>{homeCore.newGame();const s=homeCore.state;Object.assign(s,{phase:"daily",day:3,slot:1,stamina:100});s.stats.guts=100;s.owned.push("home_rig_set");s.flavorStock={lemon:100,mint:100};s.flavors=["lemon","mint"];s.recipes.ice_lemonade={day:1};homeVn.vnTest.turbo=false;window.homeUiRun=homeModule.runHomeShisha();};startHome();
+      window.startHome=()=>{homeCore.newGame();const s=homeCore.state;Object.assign(s,{phase:"daily",day:3,slot:1,stamina:100});s.stats.guts=100;s.owned.push("home_rig_set");s.flavorStock={lemon:100,lime:100};s.flavors=["lemon","lime"];s.recipes.lime_second_puff={day:1};homeVn.vnTest.turbo=false;window.homeUiRun=homeModule.runHomeShisha();};startHome();
     });
     // 体力の数値は画面に出さない（FML07）。レシピを選んだ後に、使う葉と体調の変化を確かめてから吸う（main の P18）
     assert.doesNotMatch(await page.locator(".modal-body").innerText(),/\d+→\d+|消費/);
-    await page.locator(t("home-shisha-recipe")).click();const recipe=page.locator(t("home-recipe-ice_lemonade"));
-    await recipe.waitFor();await assertFits(page,t("home-recipe-ice_lemonade"));
-    assert.deepEqual(await page.evaluate(()=>({stock:homeCore.state.flavorStock,stamina:homeCore.state.stamina})),{stock:{lemon:100,mint:100},stamina:100});
+    await page.locator(t("home-shisha-recipe")).click();const recipe=page.locator(t("home-recipe-lime_second_puff"));
+    await recipe.waitFor();await assertFits(page,t("home-recipe-lime_second_puff"));
+    assert.deepEqual(await page.evaluate(()=>({stock:homeCore.state.flavorStock,stamina:homeCore.state.stamina})),{stock:{lemon:100,lime:100},stamina:100});
     await page.evaluate(()=>{homeVn.vnTest.turbo=true;});await recipe.click();
     await page.locator(t("home-recipe-confirm-ok")).waitFor();
     const confirmText=await page.locator(t("home-recipe-confirm")).innerText();
-    assert.match(confirmText,/レモン：8g使用 → 残り92g/);assert.match(confirmText,/ミント：4g使用 → 残り96g/);assert.doesNotMatch(confirmText,/体力\s*\d/);
-    assert.deepEqual(await page.evaluate(()=>({stock:homeCore.state.flavorStock,stamina:homeCore.state.stamina})),{stock:{lemon:100,mint:100},stamina:100},"確認するまで何も使わない");
+    assert.match(confirmText,/レモン：9g使用 → 残り91g/);assert.match(confirmText,/ライム：3g使用 → 残り97g/);assert.doesNotMatch(confirmText,/体力\s*\d/);
+    assert.deepEqual(await page.evaluate(()=>({stock:homeCore.state.flavorStock,stamina:homeCore.state.stamina})),{stock:{lemon:100,lime:100},stamina:100},"確認するまで何も使わない");
     await page.locator(t("home-recipe-confirm-ok")).click();
     const applied=await page.evaluate(async()=>{await homeUiRun;return {stock:homeCore.state.flavorStock,stamina:homeCore.state.stamina,day:homeCore.state.day,slot:homeCore.state.slot};});
-    assert.deepEqual(applied,{stock:{lemon:92,mint:96},stamina:82,day:3,slot:1});
+    assert.deepEqual(applied,{stock:{lemon:91,lime:97},stamina:82,day:3,slot:1});
     // 確認の間に別のセーブへ替わったら、古い確認では何も使わない
     await page.evaluate(()=>startHome());await page.locator(t("home-shisha-recipe")).click();await recipe.waitFor();await recipe.click();
     await page.locator(t("home-recipe-confirm-ok")).waitFor();
@@ -479,6 +479,8 @@ await suite("growth-levelup", async (runCheck) => {
   await check("zero-steam-and-deep-pull-lesson",async(page)=>{
     await setupDaily(page);
     await page.evaluate(async()=>{
+      // 晴れの日の上昇量を測る。雨の熱の入り方を抽選で混ぜない。
+      (await import("./js/core/state.js")).state.weatherSeed=3;
       const growth=await import("./js/core/growth.js");growth.setGrowthPreview(true);
       Object.assign(growth.ensureGrowth(),{nodes:["M-W4","M-S4","M-W5"],learned:["M-W4","M-S4","M-W5"]});
       window.lessonSession=await import("./js/craft/session.js");lessonSession.craftTest.auto=null;
@@ -621,15 +623,15 @@ await suite("growth-levelup", async (runCheck) => {
     await page.evaluate(async()=>{
       window.memoCore=await import("./js/core/state.js");const growth=await import("./js/core/growth.js");
       const memory=await import("./js/core/growth-memory.js");growth.setGrowthPreview(true);growth.ensureGrowth().nodes=["K02","K24"];
-      memory.rememberGrowthMix(memoCore.state,{lemon:9,mint:3});memoCore.state.recipes.ice_lemonade={day:1};
-      memoCore.state.flavors=["lemon","mint"];memoCore.state.flavorStock={lemon:100,mint:100};
+      memory.rememberGrowthMix(memoCore.state,{lemon:9,lime:3});memoCore.state.recipes.lime_second_puff={day:1};
+      memoCore.state.flavors=["lemon","lime"];memoCore.state.flavorStock={lemon:100,lime:100};
       window.memoSession=await import("./js/craft/session.js");memoSession.craftTest.auto=null;
       window.memoCs=memoSession.newSession("rehearsal");memoCs.staffPractice=true;memoSession.openBench(memoCs);
       window.memoMix=(await import("./js/craft/steps.js")).stepMix(memoCs);
     });
     await page.locator(".mix-recall summary").click();await page.locator(t("mix-recall-last")).click();
-    assert.deepEqual(await page.evaluate(()=>memoCs.mix),{lemon:9,mint:3});
-    assert.deepEqual(await page.evaluate(()=>memoCore.state.flavorStock),{lemon:100,mint:100});
+    assert.deepEqual(await page.evaluate(()=>memoCs.mix),{lemon:9,lime:3});
+    assert.deepEqual(await page.evaluate(()=>memoCore.state.flavorStock),{lemon:100,lime:100});
     await assertFits(page,".mix-recall");await page.locator(t("mix-ok")).click();
     const score=await page.evaluate(async()=>{
       await memoMix;const {finalize}=await import("./js/craft/score.js");
@@ -641,7 +643,7 @@ await suite("growth-levelup", async (runCheck) => {
       finalize(memoCs);const score=memoCs.total;memoCore.save();memoCore.load();
       void(await import("./js/daily/status.js")).openStatus();return score;
     });
-    await page.locator('.st-tab[data-tab="items"]').click();await page.locator(t("recipe-ice_lemonade")).click();
+    await page.locator('.st-tab[data-tab="items"]').click();await page.locator(t("recipe-lime_second_puff")).click();
     await page.locator(t("recipe-detail")).waitFor();
     assert.match(await page.locator(t("recipe-detail")).innerText(),new RegExp(`直近の一台：${score.toFixed(1)}点`));
     assert.match(await page.locator(t("recipe-detail")).innerText(),/9g.*3g/s);
@@ -736,7 +738,7 @@ await suite("growth-levelup", async (runCheck) => {
     assert.deepEqual(report,{first:20,repeat:20,after:{xp:20,read:["__growth_scene"],sameRaw:true},loadedXp:0});
   });
 
-  await check("recipe-experience-through-mix", async (page) => {
+  await check("mix-keeps-discovery-and-experience-unchanged", async (page) => {
     await setupDaily(page);
     const report=await page.evaluate(async()=>{
       const core=await import("./js/core/state.js"),stats=await import("./js/core/stats.js"),growth=await import("./js/core/growth.js");
@@ -750,9 +752,13 @@ await suite("growth-levelup", async (runCheck) => {
       });
       const first=await mix(),xp=core.state.growth.xp;
       core.save();core.load();await mix();
-      return {recipe:first.value,xp,repeated:core.state.growth.xp,raw:raw===JSON.stringify(core.state.stats),read:core.state.growth.discoveries.recipes};
+      return {
+        matched: first.value, registered: Object.keys(core.state.recipes),
+        xp, repeated: core.state.growth.xp, discoveries: core.state.growth.discoveries.recipes,
+        raw: raw === JSON.stringify(core.state.stats),
+      };
     });
-    assert.deepEqual(report,{recipe:"sumi_basic",xp:30,repeated:30,raw:true,read:["sumi_basic"]});
+    assert.deepEqual(report, { matched: "sumi_basic", registered: [], xp: 0, repeated: 0, discoveries: [], raw: true });
   });
 
   await check("flag-off-hides-everything", async (page) => {
@@ -936,7 +942,7 @@ await suite("growth-levelup", async (runCheck) => {
       assert.equal(await page.evaluate(() => __remake.state.growth.level), 3);
       const card = levelCard(page);
       await card.waitFor();
-      assert.deepEqual(await card.evaluate((node) => [node.dataset.from, node.dataset.to, node.dataset.line]), ["1", "3", "LEVEL UP Lv.3　白火 ＋4"], "レベル1つで火種2つ");
+      assert.deepEqual(await card.evaluate((node) => [node.dataset.from, node.dataset.to, node.dataset.line]), ["1", "3", "LEVEL UP Lv.3　火種 ＋4"], "レベル1つで火種2つ");
       assert.match(await card.innerText(), /LEVEL UP[\s\S]*Lv\.3[\s\S]*×4/);
       assert.doesNotMatch(await card.innerText(), /EXP\s*[+＋]\s*\d+/i);
       assert.doesNotMatch(await card.innerText(), /？？？/, "名乗っていない相手の名前は出さない");
@@ -998,7 +1004,7 @@ await suite("growth-levelup", async (runCheck) => {
       // 閲覧用の入口では目標のみ設定できる
       assert.equal(await board.getAttribute("data-mode"), "view");
       assert.match(await page.locator(t("board-place")).innerText(), /見るだけ/);
-      assert.match(await page.locator(t("board-wallet")).innerText(), /白火\s*4/, "Lv.1→3 で白火4");
+      assert.match(await page.locator(t("board-wallet")).innerText(), /火種\s*4/, "Lv.1→3 で火種4");
       const ids = await page.evaluate(async () => {
         const b = await import("./js/core/growth-board.js");
         const first = b.boardNodes("body").find((n) => n.kind === "stat" && n.links.includes(b.HUB)).id;
@@ -1238,9 +1244,9 @@ await suite("growth-levelup", async (runCheck) => {
       (await import("./js/core/growth.js")).ensureGrowth().hidane.any = 3;
       core.save();
     });
-    await page.reload(); await page.locator(t("title-load")).click();
+    await page.reload(); await page.locator(t("title-continue")).click();
     await page.evaluate(async () => { const vn = await import("./js/vn/engine.js"); vn.vnTest.turbo = true; vn.vnTest.choose = () => 0; });
-    await page.locator(t("slot-0")).click();
+
     // 到着と宿の場面を送り、ドバイの地図まで（この検査は成長の操作を自分で行う）
     for (let i = 0; i < 300; i++) {
       if (await page.evaluate(() => !!document.querySelector('.map:not(.done) [data-test="pin-ch4_dubai_inn"]') && !document.querySelector("#modal.show"))) break;
@@ -1285,9 +1291,6 @@ await suite("growth-levelup", async (runCheck) => {
           scheduleDecision: null, aftermath: 0, finale: 0, finaleScenes: null, won: null, secondCup: null },
         _ch5_match_scheduled: false, _ch5_match_started: false };
       Object.assign(value.met, { steve: true, volk: true, mukai_master: true, sheikh: true });
-      const fortune = await import("./js/daily/fortune-schedule.js");
-      const plan = fortune.fortunePlan({ seed: value.seed, chapter: 5 });
-      value.flags._fortune_wander = { chapter: 5, shown: plan.map(() => null), used: plan.map(() => true) };
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false }); core.saveConfig();
       Object.assign(core.state, value);
       (await import("./js/core/growth.js")).ensureGrowth().hidane.any = 1;
@@ -1295,9 +1298,9 @@ await suite("growth-levelup", async (runCheck) => {
     }, region);
     const open = async (region, pin, place) => {
       await seed(region);
-      await page.reload(); await page.locator(t("title-load")).click();
+      await page.reload(); await page.locator(t("title-continue")).click();
       await page.evaluate(async () => { const vn = await import("./js/vn/engine.js"); vn.vnTest.turbo = true; vn.vnTest.choose = () => 0; });
-      await page.locator(t("slot-0")).click();
+
       await page.locator(`.map:not(.done)[data-region="${region}"] ${t(`pin-${pin}`)}`).waitFor({ timeout: 60000 });
       if (region === "tokyo") {
         // 池の弁天堂は地図の右下の池のお堂に立つ。地図からはみ出さず、ほかの行き先のピンと重ならない（IR26）
@@ -1346,15 +1349,12 @@ await suite("growth-levelup", async (runCheck) => {
       if (!progress.advanceToChapterThree(value)) throw new Error("chapter three");
       value.day += 3; if (!progress.departChapterThree(value)) throw new Error("departure");
       value.flags._ch3_intro.titleSeen = true;
-      const fortune = await import("./js/daily/fortune-schedule.js");
-      const plan = fortune.fortunePlan({ seed: value.seed, chapter: 3 });
-      value.flags._fortune_wander = { chapter: 3, shown: plan.map(() => null), used: plan.map(() => true) };
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false }); core.saveConfig();
       Object.assign(core.state, value); core.save();
     });
-    await page.reload(); await page.locator(t("title-load")).click();
+    await page.reload(); await page.locator(t("title-continue")).click();
     await page.evaluate(async () => { const vn = await import("./js/vn/engine.js"); vn.vnTest.turbo = true; vn.vnTest.choose = () => 0; });
-    await page.locator(t("slot-0")).click();
+
     await page.locator(t("rule-sheet")).waitFor({ timeout: 60000 }); await page.locator(t("rule-sheet-close")).click();
     await page.waitForFunction(() => __remake.state.day === 33 && __remake.state.slot === 1
       && document.querySelector('.map:not(.done) [data-test="pin-ch3_tokyo_mukai"]') && !document.querySelector("#modal.show"), null, { timeout: 60000 });
@@ -1363,7 +1363,7 @@ await suite("growth-levelup", async (runCheck) => {
       g.nodes = [...new Set([...g.nodes, "M-B5"])]; g.learned = g.learned.filter((id) => id !== "M-B5");
     });
     await page.locator(t("pin-ch3_tokyo_mukai")).click(); await page.locator(t("map-go")).click();
-    await page.locator("#modal.show button", { hasText: "シフトに入る" }).click();
+    await page.locator("#modal.show button", { hasText: "店番ゲームで働く" }).click();
     // シフトは店番（Issue #4254・adf149fd）になり、注文を選ぶ手順は無くなった（検査では店番を即終了する・support.mjs）
     await page.locator(t("tokyo-tetsuko-yes")).click({ timeout: 60000 });
     for (let i = 0; i < 200 && !(await page.evaluate(() => __remake.state.growth.learned.includes("M-B5"))); i++) {
@@ -1397,15 +1397,12 @@ await suite("growth-levelup", async (runCheck) => {
       value.day = intro.startDay + 12; value.phase = "daily";
       Object.assign(value.met, { ayatori: true, steve: true, volk: true, mashiro: true, mukai_master: true });
       value.flags._ch3_opening_read = value.flags._ch3_registration_read = value.flags._ch3_rules_read = true;
-      const fortune = await import("./js/daily/fortune-schedule.js");
-      const plan = fortune.fortunePlan({ seed: value.seed, chapter: 3 });
-      value.flags._fortune_wander = { chapter: 3, shown: plan.map(() => null), used: plan.map(() => true) };
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false }); core.saveConfig();
       Object.assign(core.state, value); core.save();
     });
-    await page.reload(); await page.locator(t("title-load")).click();
+    await page.reload(); await page.locator(t("title-continue")).click();
     await page.evaluate(async () => { const vn = await import("./js/vn/engine.js"); vn.vnTest.turbo = true; vn.vnTest.choose = () => 0; });
-    await page.locator(t("slot-0")).click();
+
     const tokyoMap = slot => page.waitForFunction(slot => __remake.state?.day === 44 && __remake.state.slot === slot
       && document.querySelector('.map:not(.done) [data-test="pin-ch3_tokyo_mukai"]') && !document.querySelector("#modal.show"), slot, { timeout: 60000 });
     const readUntil = async id => {
@@ -1457,14 +1454,11 @@ await suite("growth-levelup", async (runCheck) => {
       value.tokyoVisits.plans.push({ id: `tokyo.tsumugi.${value.day}`, characterId: "tsumugi", arrivalDay: value.day, returnDay: value.day + 2,
         meetup: { id: "d6-noon", day: value.day, slot: 0 }, date: { id: "d7-noon", day: value.day + 1, slot: 0 },
         status: "booked", met: false, dateDone: false });
-      const fortune = await import("./js/daily/fortune-schedule.js");
-      const plan = fortune.fortunePlan({ seed: value.seed, chapter: 3 });
-      value.flags._fortune_wander = { chapter: 3, shown: plan.map(() => null), used: plan.map(() => true) };
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false }); core.saveConfig();
       Object.assign(core.state, value); core.save();
     });
     const startVisit = async (cancel) => {
-      await page.reload(); await page.locator(t("title-load")).click();
+      await page.reload(); await page.locator(t("title-continue")).click();
       await page.evaluate(async (cancel) => {
         const vn = await import("./js/vn/engine.js"), core = await import("./js/core/state.js");
         vn.vnTest.turbo = true; vn.vnTest.choose = () => 0;
@@ -1477,7 +1471,7 @@ await suite("growth-levelup", async (runCheck) => {
           vn.hooks.onLine = null;
         };
       }, cancel);
-      await page.locator(t("slot-0")).click();
+
     };
     await startVisit(true);
     await page.waitForFunction(() => window.visitLoaded && !document.body.classList.contains("in-vn"), null, { timeout: 60000 });
@@ -1514,9 +1508,9 @@ await suite("growth-levelup", async (runCheck) => {
       Object.assign((await import("./js/core/growth.js")).ensureGrowth(), { nodes: ["M-B6"], learned: [] });
       core.save();
     });
-    await page.reload(); await page.locator(t("title-load")).click();
+    await page.reload(); await page.locator(t("title-continue")).click();
     await page.evaluate(async () => { const vn = await import("./js/vn/engine.js"); vn.vnTest.turbo = true; vn.vnTest.choose = () => 0; });
-    await page.locator(t("slot-0")).click();
+
     for (let i = 0; i < 300; i++) {
       if (await page.evaluate(() => !!document.querySelector('.map:not(.done) [data-test="pin-ch4_dubai_inn"]') && !document.querySelector("#modal.show"))) break;
       for (const sel of [t("levelup-ok"), ".vn-box", '[data-test^="ch4-continue"]']) {

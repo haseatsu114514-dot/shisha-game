@@ -92,7 +92,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "受付のスタッフが名簿に印を付け、封筒から競技規則を一枚取り出した。"
+          "text": "受付のスタッフが名簿に印をつけ、封筒から競技規則を一枚取り出した。"
         },
         {
           "speaker": "",
@@ -237,7 +237,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "窓に映った顔は、県大会の写真より、ずっと固かった。"
+          "text": "窓に映った顔は、県大会の写真より、ずっと硬かった。"
         },
         {
           "type": "bg",
@@ -502,6 +502,12 @@
           "text": "東京に来て一週間。店の片づけを終え、なるへ電話をかけた。"
         },
         {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_stk_ch3_names_blacked",
+          "next_true": "names_blacked"
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "しばらくつながらなかった番号。何度目かの呼び出しで、声が返った。"
@@ -599,7 +605,29 @@
           {
             "speaker": "naru",
             "face": "normal",
-            "text": "うん。聞いた。今日は最後まで話そう"
+            "text": "うん。聞いた"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "あの夜の、言わなくていいことって、何だったんですか"
+          },
+          {
+            "speaker": "naru",
+            "face": "normal",
+            "text": "……もういい。自分から電話してくる奴に、言うことじゃない"
+          },
+          {
+            "speaker": "naru",
+            "face": "smile",
+            "text": "今日は、最後まで話そう"
+          }
+        ],
+        "names_blacked": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "ノートで、いちばん先に黒く塗った名前だった。"
           }
         ],
         "other": [
@@ -754,7 +782,7 @@
         {
           "speaker": "ayatori",
           "face": "smile",
-          "text": "夜回り？　東京の煙を裏から動かす会議なら、もう閉会したよ"
+          "text": "夜回り？ 東京の煙を裏から動かす会議なら、もう閉会したよ"
         },
         {
           "speaker": "hajime",
@@ -779,7 +807,7 @@
         {
           "speaker": "ayatori",
           "face": "normal",
-          "text": "……ばれた？　店では平気な顔、得意だったんだけどな"
+          "text": "……ばれた？ 店では平気な顔、得意だったんだけどな"
         },
         {
           "speaker": "mashiro",
@@ -821,7 +849,7 @@
         {
           "speaker": "mashiro",
           "face": "normal",
-          "text": "本当はグレープだったの。お客さんの「甘い」に、はじめくんがすぐ頷いてたから"
+          "text": "本当はグレープだったの。お客さんの「甘い」に、はじめくんがすぐうなずいてたから"
         },
         {
           "speaker": "mashiro",
@@ -856,7 +884,7 @@
         {
           "speaker": "ayatori",
           "face": "normal",
-          "text": "それ、僕にまで話していいの？　明日は勝負の相手だよ"
+          "text": "それ、僕にまで話していいの？ 明日は勝負の相手だよ"
         },
         {
           "speaker": "hajime",
@@ -1017,27 +1045,37 @@
         {
           "speaker": "pakki",
           "face": "normal",
-          "text": "シーシャ勝負・第壱条ッ！　課題はチョコレート！　前夜に決めた一台で勝負だッ！"
+          "text": "シーシャ勝負・第壱条ッ！ 課題はチョコレート！ 前夜に決めた一台で勝負だッ！"
         },
         {
           "speaker": "pakki",
           "face": "normal",
-          "text": "第弐条ッ！　提供してから二度の調整まで、同じ一台を仕上げてください！　ぷぷぷっ！"
+          "text": "第弐条ッ！ 提供してから二度の調整まで、同じ一台を仕上げてください！ ぷぷぷっ！"
         },
         {
           "speaker": "pakki",
           "face": "normal",
-          "text": "第参条ッ！　各台には客席から試喫の方が一人ずつ！　吸い心地の声も審査の材料だッ！"
+          "text": "第参条ッ！ 各台には客席から試喫の方が一人ずつ！ 吸い心地の声も審査の材料だッ！"
         },
         {
           "speaker": "pakki",
           "face": "normal",
-          "text": "福岡から帰郷した綾取陣、スティーブ、東京のヴォルク！　そして、tonariの逢縁はじめ！"
+          "text": "福岡から帰郷した綾取陣、スティーブ、東京のヴォルク！ そして、tonariの逢縁はじめ！"
         },
         {
           "speaker": "pakki",
           "face": "normal",
           "text": "審査席は千須会長、チャコール博士、トプハーネの元職人エミル！"
+        },
+        {
+          "speaker": "pakki",
+          "face": "normal",
+          "text": "そして、取材協力のHOOKAH PRESSから、上園文太郎編集長！ 今回も審査席にッ！"
+        },
+        {
+          "speaker": "uezono",
+          "face": "smile",
+          "text": "チョコは、炭を動かすと香りが変わるからねえ。最後の一口まで楽しみだ"
         },
         {
           "type": "set_flag",
@@ -1056,7 +1094,7 @@
         {
           "speaker": "ayatori",
           "face": "nervous",
-          "text": "…おはよう。今朝、配合を変えた？　……ごめん、答えなくていい。緊張して変なこと聞いた"
+          "text": "……おはよう。今朝、配合を変えた？ ……ごめん、答えなくていい。緊張して変なこと聞いた"
         },
         {
           "speaker": "hajime",
@@ -1066,12 +1104,12 @@
         {
           "speaker": "",
           "face": "",
-          "text": "綾取はノートを胸に抱えた。笑おうとしても口元が固い。審査席を見て、息を飲む。"
+          "text": "綾取はノートを胸に抱えた。笑おうとしても口元が硬い。審査席を見て、息を飲む。"
         },
         {
           "speaker": "ayatori",
           "face": "nervous",
-          "text": "あれ、また読めなかった。……大丈夫。いつも通り作れば、きっと"
+          "text": "あれ、また読めなかった。……大丈夫。いつもどおり作れば、きっと"
         },
         {
           "speaker": "hajime",
@@ -1091,7 +1129,7 @@
         {
           "speaker": "steve",
           "face": "smile",
-          "text": "ヘイ、ハジメ！　今日はいい勝負になりそうだ。俺は焦らない、タイマーが待ってくれる"
+          "text": "ヘイ、ハジメ！ 今日はいい勝負になりそうだ。俺は焦らない、タイマーが待ってくれる"
         },
         {
           "speaker": "steve",
@@ -1223,7 +1261,7 @@
         {
           "speaker": "customer",
           "face": "normal",
-          "text": "吸う時は、強く？　それとも、そっと？"
+          "text": "吸う時は、強く？ それとも、そっと？"
         },
         {
           "speaker": "hajime",
@@ -1267,6 +1305,20 @@
         }
       ],
       "branches": {
+        "uezono_aroma_good": [
+          {
+            "speaker": "uezono",
+            "face": "smile",
+            "text": "吐いたあとにもチョコが香るねえ。炭を動かしたらどう出るか、覚えておこう"
+          }
+        ],
+        "uezono_aroma_work": [
+          {
+            "speaker": "uezono",
+            "face": "normal",
+            "text": "チョコの香りはまだ遠いねえ。炭を動かしたらどこまで立つか、もう一口もらうよ"
+          }
+        ],
         "strategy_aroma": [
           {
             "speaker": "hajime",
@@ -1297,12 +1349,12 @@
         {
           "speaker": "pakki",
           "face": "normal",
-          "text": "ここで中間の投票だッ！　審査員は、ここまでの一口に点を置いてくださいッ！"
+          "text": "ここで中間の投票だッ！ 審査員は、ここまでの一口に点を置いてくださいッ！"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "審査席の三人が、それぞれの札に点を書き込む。入れた点は、もう戻せない。"
+          "text": "審査席で、それぞれの札に点が書き込まれる。入れた点は、もう戻せない。"
         },
         {
           "speaker": "emil",
@@ -1347,7 +1399,7 @@
         {
           "speaker": "ayatori",
           "face": "wild",
-          "text": "あはっ、動いた！　僕の一口を基準にしちゃった？"
+          "text": "あはっ、動いた！ 僕の一口を基準にしちゃった？"
         },
         {
           "speaker": "ayatori",
@@ -1483,7 +1535,7 @@
           "speaker": "pakki",
           "face": "normal",
           "beat": 800,
-          "text": "優勝、逢縁はじめ！　東京から、世界への第一代表だ！"
+          "text": "優勝、逢縁はじめ！ 東京から、世界への第一代表だ！"
         },
         {
           "speaker": "hajime",
@@ -1493,7 +1545,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "講評の時、会長は俺の台を、もう一口吸っていた。"
+          "text": "講評の時、千須は俺の台を、もう一口吸っていた。"
         },
         {
           "speaker": "hajime",
@@ -1588,7 +1640,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "客席から降りてきたましろが、綾取の台を一口だけ吸ってから、温かいお茶を差し出した。"
+          "text": "客席から下りてきたましろが、綾取の台を一口だけ吸ってから、温かいお茶を差し出した。"
         },
         {
           "speaker": "ayatori",
@@ -1648,7 +1700,7 @@
         {
           "speaker": "ayatori",
           "face": "normal",
-          "text": "……大会が終わっても、電話していい？　福岡の話、聞いてほしい"
+          "text": "……大会が終わっても、電話していい？ 福岡の話、聞いてほしい"
         },
         {
           "speaker": "mashiro",
@@ -1743,7 +1795,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "トロフィーを机に置く。受け取った時のうれしさは、消えていない。"
+          "text": "トロフィーを机に置く。受け取った時の嬉しさは、消えていない。"
         },
         {
           "speaker": "",
@@ -1857,6 +1909,7 @@
         },
         {
           "type": "choice",
+          "prompt": "お茶の出し方について聞かれている",
           "id": "mashiro_recovery_tea",
           "choices": [
             {
@@ -2016,6 +2069,27 @@
           "text": "ああ。店は戻ってから再開する。待たせた客にも、ちゃんと作る"
         },
         {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "……あの晩、鞄はもう詰めてた。苺の話のあとで、言うつもりだった"
+        },
+        {
+          "speaker": "naru",
+          "face": "sad",
+          "text": "言ったら、行けなくなりそうでさ。……黙って閉めて、悪かった"
+        },
+        {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch2_read_ch2_naru_confrontation",
+          "next_true": "saw_bag"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "打ちかけた返事を一度消して、短く送り直した。"
+        },
+        {
           "speaker": "hajime",
           "face": "normal",
           "text": "帰ったら、約束の一台を"
@@ -2097,7 +2171,16 @@
           "type": "hide_cg"
         }
       ],
-      "comment": "全国大会と同日の代表決定大会を勝ち抜いた二人が、翌日に結果を伝え合う。なるは東京会場の客席にはいない。"
+      "branches": {
+        "saw_bag": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "鞄、見えてました。……俺も、聞けなかった"
+          }
+        ]
+      },
+      "comment": "全国大会と同日の代表決定大会を勝ち抜いた二人が、翌日に結果を伝え合う。なるは東京会場の客席にはいない。STK80: なるが決裂の夜に鞄を詰めていたこと・黙って閉めたことを謝る。はじめの「鞄、見えてました」は決裂の場面（ch2_naru_confrontation）を読んだ保存だけ（旧セーブに見ていない場面を捏造しない・STK87）。"
     },
     {
       "dialogue_id": "ch3_enmaku_cleanup",
@@ -2171,7 +2254,7 @@
         {
           "speaker": "mashiro",
           "face": "normal",
-          "text": "おはよう。お茶、持ってきたよぉ。……あれ？　片づけてない"
+          "text": "おはよう。お茶、持ってきたよぉ。……あれ？ 片づけてない"
         },
         {
           "speaker": "ayatori",
@@ -2201,7 +2284,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "ましろが茶缶のふたを開ける。黄色いクレヨンの、半分のケーキ。"
+          "text": "ましろが茶缶の蓋を開ける。黄色いクレヨンの、半分のケーキ。"
         },
         {
           "speaker": "ayatori",
@@ -2287,7 +2370,7 @@
         {
           "speaker": "ayatori",
           "face": "surprise",
-          "text": "え、そうなの？　じゃあ大会の時も……"
+          "text": "え、そうなの？ じゃあ大会の時も……"
         },
         {
           "speaker": "mashiro",
@@ -2443,6 +2526,7 @@
           "face": "",
           "text": "帰郷した夜。閉店の少し前、カウンターに酸っぱい顔の客が座った。"
         },
+        {"type": "condition", "condition_type": "flag", "flag": "_hiyori_cracks_done", "next_true": "hiyori_door", "next_false": ""},
         {
           "type": "condition",
           "condition_type": "flag",
@@ -2517,6 +2601,11 @@
         }
       ],
       "branches": {
+        "hiyori_door": [
+        {"speaker": "", "face": "", "text": "入れ違いに、仕事帰りのひよりさんが、扉から顔だけのぞかせた。"},
+        {"speaker": "hiyori", "face": "smile", "text": "おかえり！ 今日は顔見に来ただけ。お土産話は、手が空いてからね"},
+        {"speaker": "", "face": "", "text": "手を振る背中を見送って、カウンターの客に向き直った。"}
+        ],
         "title_customer": [
           {
             "speaker": "hajime",
@@ -2587,7 +2676,7 @@
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "おめでとう、つむぎちゃん。直接聞けてうれしい"
+          "text": "おめでとう、つむぎちゃん。直接聞けて嬉しい"
         },
         {
           "speaker": "tsumugi",
@@ -2875,7 +2964,7 @@
         },
         {
           "speaker": "",
-          "text": "ましろはペンを渡した。どの行にも、代わりに丸は付けない。"
+          "text": "ましろはペンを渡した。どの行にも、代わりに丸はつけない。"
         },
         {
           "speaker": "hajime",
@@ -2884,6 +2973,7 @@
         },
         {
           "type": "choice",
+          "prompt": "攻め方について聞かれている",
           "id": "ch3_strategy_choice_pre",
           "choices": [
             {
@@ -2960,6 +3050,7 @@
         "ch3_strategy_menu": [
           {
             "type": "choice",
+            "prompt": "香りの狙いについて聞かれている",
             "id": "ch3_strategy_choice",
             "choices": [
               {

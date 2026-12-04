@@ -16,7 +16,11 @@ await suite('shopping-tutorial',async check=>{
   const mint = page.locator('[data-test="buy-mint"]');
   await mint.click(); // 仕入れ前の注意と、直後の③は別の段なので待たずに出す。
   assert.match(await page.locator('#toasts').innerText(), /先に頼まれた.*レモン.*購入/);
-  await lemon.click();await page.locator('[data-test="shop-checkout"]').click();
+  await lemon.click();
+  const checkout=page.locator('[data-test="shop-checkout"]');
+  assert.equal(await checkout.innerText(), "店の経費で受け取る");
+  await checkout.click();
+  assert.equal(await checkout.innerText(), "受け取り済み");
   assert.deepEqual(await page.evaluate(()=>({money:ST.core.state.money,stock:ST.core.state.flavorStock.lemon,paid:ST.core.state.flags._errand_lemon_expensed})),{money:30000,stock:50,paid:true});
   await mint.click();
   assert.match(await page.locator('#toasts').innerText(), /店を出る.*スミさんのところへ戻ろう/);

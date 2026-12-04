@@ -174,7 +174,7 @@ await suite("ui-themes-preview", async check => {
         }
         assert(twoLines.typeRatios[0]>=.7 && twoLines.typeRatios[0]<=.9,"name text stays subordinate to the dialogue");
         // #3100 / #3103: 本文28px、紙の操作文字22px、他テーマ19px（比率の緩和でなく承認寸法を固定）。
-        assert.deepEqual(twoLines.typeSizes,[28,...Array(5).fill(id==="paper"?22:19)],"dialogue and every command retain the approved font sizes");
+        assert.deepEqual(twoLines.typeSizes,[28,...Array(4).fill(id==="paper"?22:19)],"dialogue and every command retain the approved font sizes");
         assert(twoLines.margins[0]>=95.9 && twoLines.margins[1]>=95.9,"reserve space for visible folds and smoke, beyond glyph bounds");
         await page.selectOption("#preview-scene","narration");
         await page.locator(".vn-box.narration").waitFor();
@@ -335,8 +335,8 @@ await suite("ui-themes-config",async check=>{
         core.save();
         (await import("./js/scenes/title.js")).showTitle();
       });
-      await press('[data-test="title-load"]');
-      await press('[data-test="slot-0"]');
+      await press('[data-test="title-continue"]');
+
       if (await page.locator('[data-test="confirm-load"]').count()) await press('[data-test="confirm-load"]');
       // DAY6の再開時に固定会話が先に入ることがある。読み飛ばしてから地図のMENUを試す。
       await page.evaluate(async () => { (await import("./js/vn/engine.js")).vnTest.turbo = true; });

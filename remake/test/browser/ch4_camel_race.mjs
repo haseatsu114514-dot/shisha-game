@@ -39,11 +39,11 @@ async function seed(page) {
     core.saveConfig(); core.save();
   });
 }
-async function loadSlot(page, slot) {
+async function loadSlot(page) {
   await page.reload();
-  await page.locator(dt("title-load")).click();
   await arm(page);
-  await page.locator(dt(`slot-${slot}`)).click();
+  await page.locator(dt("title-continue")).click();
+
 }
 const endDay = async (page, nextDay) => {
   await page.locator(dt("ch4-go-inn")).click();
@@ -53,7 +53,7 @@ const endDay = async (page, nextDay) => {
 await suite("ch4-camel-race", async check => {
   await check("meet-invite-watch-race-record-and-replay-on-one-save", async page => {
     await seed(page);
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await page.locator(dt("ch4-free")).waitFor({ timeout: 60000 });
     await trackEnter(page);
     let state = await get(page);
@@ -126,10 +126,7 @@ await suite("ch4-camel-race", async check => {
     await expectLabel(camel, /練習レース/);
     await assert.rejects(() => camel.click({ timeout: 1500 }), /not enabled|disabled|Timeout/i, "once per day");
     // 実セーブ→ロード: 段階・自己ベスト・今日の消費が残る。
-    await page.locator(dt("ch4-menu")).click();
-    await page.locator(dt("ch4-save")).click();
-    await page.locator(dt("slot-1")).click();
-    await loadSlot(page, 1);
+    await loadSlot(page);
     await page.locator(dt("ch4-free")).waitFor({ timeout: 60000 });
     await trackEnter(page);
     const resumed = await get(page);
@@ -165,7 +162,7 @@ await suite("ch4-camel-race", async check => {
     else assert.equal(state.growth, undefined, "no growth ledger is created while the board is hidden");
     // 大会の進行は変わらない: 宿へ戻ると前夜へ。会ったヒロイン（ヌール）がいれば、前夜のカードの前に砂浜（水着回・強制・SPC25）が出る。
     await page.locator(dt("ch4-go-inn")).click();
-    await page.locator(`${dt("ch4-eve")}, ${dt("ch4-beach")}`).first().waitFor({ timeout: 60000 });
+    await page.locator(`${dt("ch4-eve")}, ${dt("ch4-beach-invite")}`).first().waitFor({ timeout: 60000 });
     assert.equal((await get(page)).flags._ch4.part, "eve");
   });
 });
@@ -212,7 +209,7 @@ async function seedDaily(page, camel = null) {
 await suite("ch4-camel-race-daily", async check => {
   await check("daily-map-meet-is-free-and-race-spends-the-day-slot-once", async page => {
     await seedDaily(page);
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await dubaiMap(page, { slot: 0 });
     let state = await get(page);
     const day = state.day;
@@ -231,7 +228,7 @@ await suite("ch4-camel-race-daily", async check => {
 
   await check("daily-map-race-records-best-and-uses-one-daytime-slot", async page => {
     await seedDaily(page, { stage: 2, watched: false, plays: 0, lastPlayDay: null, best: null });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await dubaiMap(page, { slot: 0 });
     let state = await get(page);
     const day = state.day;
@@ -262,7 +259,7 @@ await suite("ch4-camel-race-daily", async check => {
 await suite("ch4-camel-cups", async check => {
   await check("cup-unlocks-cancel-multiple-runs-and-save-load", async page => {
     await seedDaily(page, { stage: 3, watched: true, plays: 1, lastPlayDay: null, best: null });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await dubaiMap(page, { slot: 0 });
     await camelTest(page, { pilot: "good", timeScale: 8 });
     const before = await get(page);
@@ -298,7 +295,7 @@ await suite("ch4-camel-cups", async check => {
     assert.equal(completed.flags._camel_cups.standard.mastered, true);
     assert.equal(completed.flags._camel_cups.expert.mastered, false);
     assert.deepEqual(completed.growth.playTiers.camel.cleared, ["easy", "normal"], "rookie and standard top-3 finishes clear their tiers");
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await dubaiMap(page, { day: before.day, slot: 1 });
     assert.deepEqual((await get(page)).flags._camel_cups, completed.flags._camel_cups);
   });

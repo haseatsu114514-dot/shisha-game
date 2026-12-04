@@ -22,7 +22,6 @@ const context=vm.createContext({AbortController,setTimeout,clearTimeout,Promise,
     if(path.endsWith('/flavors.json'))return {flavors:[]};
     if(path.endsWith('/equipment.json'))return {equipment:[]};
     if(path.endsWith('/baito_events.json'))return {events:[]};
-    if(path.endsWith('/glossary.json'))return {groups:[]};
     if(path.endsWith('/lime_messages.json'))return lime;
     return {dialogues:[]};
   }})});
@@ -48,10 +47,7 @@ await dataModule.link(async spec => {
     });
     return module;
   }
-  assert.equal(spec, './fortune-effects.js', 'unexpected data import');
-  return new vm.SyntheticModule(['registerFortuneReadings'], function () {
-    this.setExport('registerFortuneReadings', () => {});
-  }, { context });
+  throw new Error('Unexpected data import: ' + spec);
 });
 await dataModule.evaluate();
 const data=dataModule.namespace;await data.loadAll();
@@ -68,7 +64,7 @@ for (const [name, lines] of Object.entries(firstShop.branches)) {
 assert.deepEqual(JSON.parse(JSON.stringify(data.DB.lime)),lime.messages);assert(data.DB.dialogues.samechan_first_encounter);
 assert.equal(data.displayName('samechan',state),'？？？');
 for(const face of ['normal','smile','surprise','serious'])assert.equal(data.portraitInfo('samechan',face,'classic').src,`img/sprites/characters/samechan/chr_samechan_${face}.webp`);
-assert.equal(data.portraitInfo('samechan','normal').src,'img/sprites/character_variants/new/samechan/chr_samechan_normal.webp');
+assert.equal(data.portraitInfo('samechan','normal').src,'img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_normal.webp');
 assert.equal(data.sceneBg('bg_shishark_preparing_night','night').tint,null);
 assert.equal(data.sceneBg('bg_shishark_preparing_night','night').url,'img/backgrounds/bg_shishark_preparing_night.webp');
 assert.equal(data.sceneBg('bg_shishark','night').tint,'night');

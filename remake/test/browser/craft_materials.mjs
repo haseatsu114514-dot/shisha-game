@@ -27,12 +27,14 @@ async function demoKeyboardLoop(page) {
     assert.equal(focus.inside, true, `${key} #${i}: focus left the demo sheet to ${focus.at}`);
   }
 }
-// #3815: 穴あけのお手本は廃止。シート自体の検査は、残っている吸い出しのお手本（第1章大会の旧方式＝リニューアルの「?」）で行う。
+// #3815: 穴あけのお手本は廃止。シート自体の検査は、残っている吸い出しのお手本（比較プレビューのリニューアル版の「?」）で行う。
 async function setupPullDemo(page) {
   await page.evaluate(async () => {
     const core = await import("./js/core/state.js"); core.newGame(); core.config.craftVersion = "renewal";
     window.F = { core, session: await import("./js/craft/session.js"), demo: await import("./js/craft/demo.js") };
     F.cs = F.session.newSession("tournament");
+    if (F.cs.craftVersion !== "sakurai") throw new Error("第1章大会は共通の作業台を使う");
+    Object.assign(F.cs, { preview: true, craftVersion: "renewal" });
     await F.session.openBench(F.cs).ready;
     // 本番の吸い出しと同じく、工程の素材がそろってから札を出す（読み込み中の作業台は押せない）。
     await F.session.waitBenchReady(F.cs, "pull");
@@ -54,6 +56,32 @@ async function setup(page) {
 await suite("craft-materials", async check => {
   for (const [device, touch, options] of [["pc", false, {}], ["touch", true,
     { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" }]]) {
+    await check(`${device}-foil-free-lid-shows-vent-guidance`, async page => {
+      await page.evaluate(async () => {
+        const core = await import("./js/core/state.js"), session = await import("./js/craft/session.js");
+        const { runHoles } = await import("./js/craft/holes.js");
+        core.newGame();
+        const cs = session.newSession("tournament");
+        cs.equip.hms = "lotos_hagal";
+        session.openBench(cs, { steps: [["holes", "穴あけ"]] });
+        window.ventResult = runHoles(cs).then(() => ({ vent: cs.vent, skipped: cs.holes.skipped }));
+      });
+      const lid = page.locator('[data-test="vent-preview"]');
+      const worker = page.locator('[data-test="worker-window"]');
+      assert.equal(await lid.getAttribute("data-vent"), "open");
+      assert.match(await page.locator('[data-test="craft-feedback"]').getAttribute("data-raw"), /蓋の通気/);
+      assert.equal(await worker.locator(".bench-worker-caption").textContent(), "蓋の通気を選ぶ");
+      assert.equal(await worker.getAttribute("data-step"), "vent");
+      assert.notEqual(await worker.getAttribute("data-scene"), "holes");
+      assert.equal(await page.locator(".bench-guide .bench-demo-link").count(), 0);
+      const close = page.locator('[data-test="opt-closed"]');
+      await close.focus();
+      assert.equal(await lid.getAttribute("data-vent"), "closed");
+      assert.match(await lid.getAttribute("aria-label"), /熱がこもる/);
+      await click(page, '[data-test="opt-closed"]', touch);
+      assert.deepEqual(await page.evaluate(() => window.ventResult), { vent: "closed", skipped: true });
+    }, { ...options, reducedMotion: "reduce" });
+
     await check(`${device}-chapter-five-exact-12g`, async page => {
       for (const bowl of ["silicone_bowl", "hagal_80beat", "suyaki_hagal"]) {
         await page.evaluate(async bowl => {
@@ -69,7 +97,6 @@ await suite("craft-materials", async check => {
           F.running = (async () => { await steps.stepSetup(F.cs); await steps.stepMix(F.cs); })();
         }, bowl);
         await click(page, `[data-test="opt-${bowl}"]`, touch);
-        await click(page, '[data-test="opt-false"]', touch);
         const plus = '[data-test="mix-plus-double_apple"]', minus = '[data-test="mix-minus-double_apple"]';
         const ok = page.locator('[data-test="mix-ok"]');
         await ok.waitFor();

@@ -24,6 +24,7 @@ finishStep(s, { ...craft, mix:{ double_apple:9 } });
 const committed = copy(s); recoverStep(committed);
 assert.equal(committed.flavorStock.double_apple, 31); assert.equal(committed.stamina, 75);
 assert.equal(tournamentProgress(committed).step, 1);
+assert.deepEqual(Object.keys(p.votes), ['samechan', 'dr_charcoal', 'sensu']);
 let previous = copy(p.votes);
 for (const [round, quality] of [95,30,98,96].entries()) {
   const prior = copy(p.votes);
@@ -32,8 +33,13 @@ for (const [round, quality] of [95,30,98,96].entries()) {
   for (const judge of JUDGES) {
     const gained = Object.fromEntries(Object.entries(p.votes[judge]).map(([c, n]) => [c, n - prior[judge][c]]).filter(([, n]) => n > 0));
     const last = p.lastVotes[judge];
-    assert.deepEqual(last.points, gained); assert.notEqual(last.first, last.second);
-    assert(last.points[last.first] >= last.points[last.second]);
+    assert.deepEqual(last.points, gained);
+    assert.equal(Object.keys(gained).length, Number(!!last.first) + Number(!!last.second));
+    if (last.second) {
+      assert.notEqual(last.first, last.second);
+      assert(last.points[last.first] >= last.points[last.second]);
+    }
+    if (judge === "sensu" && round === 0) assert.deepEqual(gained, {}, "千須は序盤を見送る");
   }
   const once = copy(p.votes), onceLast = copy(p.lastVotes); assert.equal(castVotes(p,round,quality),false);
   assert.deepEqual(p.votes,once); assert.deepEqual(p.lastVotes,onceLast);
@@ -73,12 +79,15 @@ for(const [quality,expected] of [[98,1],[20,4]]) {
 console.log('PASS: chapter2 irrevocable 3×10 votes, good/bad ranks, JSON checkpoint rollback, committed consumption, retry, two cares and chapter1/relationships');
 
 for (const [scores, rank, points, text] of [
-  [[87, 87, 87, 89], 1, [16, 8], "二度目の調整後の投票で、2位より5点多く取った。最終8点差。"],
-  [[95, 95, 95, 95], 1, [19, 5], "提供後の投票で、2位より5点多く取った。最終14点差。"],
-  [[60, 60, 60, 60], 4, [1, 13], "提供後の投票で、首位に4点及ばなかった。最終12点差。"],
+  [[87, 87, 87, 89], 1, [16, 9], "二度目の調整後の投票で、2位より5点多く取った。最終7点差。"],
+  [[95, 95, 95, 95], 1, [20, 5], "提供後の投票で、2位より5点多く取った。最終15点差。"],
+  [[60, 60, 60, 60], 4, [1, 12], "準備の投票で、首位に3点及ばなかった。最終11点差。"],
 ]) {
   const value = newState(); value.chapter = 2; value.weatherSeed = 0; // 通常の調子で講評の文面を固定。
   const attempt = startAttempt(value, { careHistory: [{ score: scores[2] }, { score: scores[3] }] });
+  // 旧セーブで始まった審査も、当時の審査席と配点から同じ講評を返す。
+  attempt.votes.uezono = attempt.votes.samechan;
+  delete attempt.votes.samechan;
   scores.forEach((score, round) => assert(castVotes(attempt, round, score)));
   const result = recordResult(value, scores[3]);
   const saved = tournamentProgress(copy(value));

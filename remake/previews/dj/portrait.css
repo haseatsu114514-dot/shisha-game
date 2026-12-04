@@ -45,6 +45,9 @@ html[data-layout=portrait] .p-coach { position: absolute; z-index: 6; left: 0; r
   font-size: 27px; font-weight: 900; line-height: 1.25; letter-spacing: .02em; color: #fff; background: linear-gradient(180deg, #0b0812, #171022); border-bottom: 2px solid #e3bd6e55; text-wrap: balance; }
 html[data-layout=portrait] .p-coach.warn { color: var(--warn); }
 html[data-layout=portrait] .p-coach:empty { display: none; }
+/* 案内はフロア下で読み、ブース内には補足だけを改行して出す。元の案内は読み上げ用に残す。 */
+html[data-layout=portrait] .coach { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+html[data-layout=portrait] .coach-sub { white-space: normal; }
 
 /* ── 選曲: 札を縦に2枚。前置きの一文と下の注記は出さない ── */
 html[data-layout=portrait] .pick { top: 306px; width: calc(100% - 16px); box-sizing: border-box; }

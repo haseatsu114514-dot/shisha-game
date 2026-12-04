@@ -8,7 +8,7 @@
 import { state, save } from "./state.js";
 import { emit, on } from "./bus.js";
 import { setExpHooks, recordActionExp, affinityLevel, AFFINITY_RANK_PTS } from "./stats.js";
-import { BOARD_KEYS, BOARD_PREFIX, BOARD_SHAPES, STAT_SQUARES, SKILLS, STAT_UPGRADES, LESSONS, CHAR_TYPE, PLAY_REWARDS, KUJI_LAST_ONE_GIFT } from "./growth-board-data.js";
+import { BOARD_KEYS, BOARD_PREFIX, BOARD_SHAPES, STAT_SQUARES, SKILLS, STAT_UPGRADES, LESSONS, CHAR_TYPE, PLAY_REWARDS, KUJI_LAST_ONE_GIFT, BOARD_NODE_IDS } from "./growth-board-data.js";
 import { GROWTH_BOARD, growthEnabled, PREVIEW_KEY } from "./growth-mode.js";
 import { growthPerks, bodyStaminaBonuses, growthSkill, growthLesson, SKILL_TUNING, LESSON_TUNING } from "./growth-effects.js";
 import { masteryHooks } from "./flavor-mastery.js";
@@ -44,15 +44,15 @@ export const hidaneForLevel = () => HIDANE_PER_LEVEL;
 export const COLOR_LIMIT = 5; // 1系統4台座と予備1つ。各系統の累計は周回をまたいで保つ。
 export const COLORED_GIFT = 2;      // 各章の大会の色つきの火種（1.5）
 /**
- * 節目のレベルと♥5の贈り物は「色の火1＋白火1」（2026-11-11 オーナーが推奨を採用。SBD109）。
- * 色の火でしか開かない色の台座は12個なのに、色の火2つずつでは最大65も入って余っていた。色の火を鍵として希少にし、数は白火で保つ。
+ * 節目のレベルと♥5の贈り物は「色の火1＋火種1」（2026-11-11 オーナーが推奨を採用。SBD109）。
+ * 色の火でしか開かない色の台座は12個なのに、色の火2つずつでは最大65も入って余っていた。色の火を鍵として希少にし、数は火種で保つ。
  */
 export const KEY_GIFT = Object.freeze({ color: 1, any: 1 });
-/** 大会で優勝した時の白火（章ごとに一度。2026-11-11 オーナー「大会の優勝でも火種ボーナスで欲しい」SBD110） */
+/** 大会で優勝した時の火種（章ごとに一度。2026-11-11 オーナー「大会の優勝でも火種ボーナスで欲しい」SBD110） */
 export const WIN_HIDANE = 3;
 export const MILESTONE_LEVELS = [10, 20, 30, 40, 50, 60, 70, 80, 90];
 export const CHAPTER_MULT = { 1: 1, 2: 1.25, 3: 1.5, 4: 1.75, 5: 2 };
-export const EXP = { action: 30, firstPerson: 40, firstPlace: 40, affinityStep: 30, recipe: 30, golden: 20, scene: 20, tutorial: 10 };
+export const EXP = { action: 30, firstPerson: 40, firstPlace: 40, affinityStep: 30, recipe: 30, golden: 20, scene: 20, revisitScene: 10, tutorial: 10 };
 /**
  * 絆の深い相手（恋人・締めくくりを読んだ相手）からの誘いに乗った行動の倍率（LM11・2026-11-12 オーナー
  * 「絆深い相手の誘いは経験値多い」）。新鮮さでは減らさず、同じ相手の店へ通う回数にも数えない。
@@ -82,12 +82,8 @@ export function levelForExp(xp) {
 
 export const HIDANE_KEYS = ["any", ...BOARD_KEYS];
 
-// 盤のマスID（データから。規則の growth-board.js とは循環させない）
-const BOARD_IDS = Object.fromEntries(BOARD_KEYS.map((b) => [b, [
-  ...Array.from({ length: STAT_SQUARES[b] }, (_, i) => `${BOARD_PREFIX[b]}${i + 1}`),
-  ...Array.from({ length: BOARD_SHAPES[b].cells.filter(([, kind]) => kind === "gate").length }, (_, i) => `${BOARD_PREFIX[b]}G${i + 1}`),
-  ...[...SKILLS,...STAT_UPGRADES].filter((x) => x.board === b).map((x) => x.id),
-]]));
+// 盤のマスID（データから。規則の growth-board.js とは循環させない。アワード「心得を灯しきる」も同じ表を読む）
+const BOARD_IDS = BOARD_NODE_IDS;
 const VALID_IDS = new Set([...Object.values(BOARD_IDS).flat(), ...LESSONS.map((l) => l.id)]);
 /** 盤の火種で灯すマスが全部灯っているか（受け取りの上限とは別。#1801 引継ぎ B4） */
 const boardAllLit = (g) => Object.values(BOARD_IDS).every((ids) => ids.every((id) => g.nodes.includes(id)));
@@ -102,7 +98,7 @@ export function newGrowth() {
     hidane: Object.fromEntries(HIDANE_KEYS.map((k) => [k, 0])), // 未使用の火種（万能と系統限定）
     colorIssued: Object.fromEntries(BOARD_KEYS.map((k) => [k, 0])),
     earned: 0,             // これまでに受け取った火種の総数
-    starterAccounted: false, // 初回の白火を earned に計上済みか（旧SAVEの一度だけの補正）
+    starterAccounted: false, // 初回の火種を earned に計上済みか（旧SAVEの一度だけの補正）
     milestones: [],        // 2つ目を渡した節目のレベル（重複防止）
     fresh: { chapter: 1, counts: {} }, // 新鮮さの鍵 -> その章の回数
     firsts: { people: [], places: [] }, // 周回内の「はじめて」
@@ -413,9 +409,10 @@ export function awardSlotExp(role, { committed = false, actionXp } = {}) {
  * 体力を使った自由行動1回の経験値（X1〜X3）。
  * @param target.key 新鮮さの鍵（相手のキャラID、スポットID、行動の種類）
  * @param target.person はじめての相手（X2）／ target.place はじめての場所・遊び（X3）
+ * @param target.shiftSlots 店番で使った枠数。2コマ勤務は基本の行動経験値だけを2枠ぶん数える。
  * @param target.bond 絆の深い相手からの誘い（LM11）。新鮮さで減らさず BOND_INVITE_MULT 倍。鍵の回数にも数えない
  */
-export function awardActionExp(target, actionTime = null) {
+export function awardActionExp(target, actionTime = null, scenes = []) {
   if (!growthEnabled() || !state) return 0;
   const g = ensureGrowth();
   closeRespecOpportunity(g); // expの鍵が無い行動でも、実際に確定した最初の自由行動で閉じる。
@@ -427,8 +424,10 @@ export function awardActionExp(target, actionTime = null) {
   log.people = strings(log.people); log.places = strings(log.places);
   const collection = target.person ? log.people : log.places, id = target.person || target.place || target.key;
   if (!collection.includes(id)) collection.push(id);
-  // 絆の深い相手からの誘い（LM11）は新鮮さで減らさない（倍率は第5章の底上げの後に掛ける）
-  let base = target.bond ? EXP.action : EXP.action * freshness(count);
+  // 絆の深い相手からの誘い（LM11）は新鮮さで減らさない。
+  const perSlot = target.bond ? EXP.action * BOND_INVITE_MULT : EXP.action * freshness(count);
+  const slots = target.shiftSlots === 2 ? 2 : 1;
+  let base = perSlot * slots;
   // 第5章の決戦前: 日常の昼・夜の確定行動に、新鮮さを保ったまま練習補正を掛ける。
   // 同じ枠の再通知・無料リトライは補助を増やさない。章1〜4と決戦後は従来どおり。
   let practice = false;
@@ -439,14 +438,19 @@ export function awardActionExp(target, actionTime = null) {
     const day = `${at.cycle || 1}:${at.day}`;
     const ledger = g.practiceDay?.day === day ? g.practiceDay : { day, slots: [] };
     if (!Array.isArray(ledger.slots)) ledger.slots = [];
-    if (!ledger.slots.includes(at.slot)) {
-      ledger.slots.push(at.slot); base *= CH5_PRACTICE_MULT; practice = true;
+    for (let slot = at.slot; slot < Math.min(2, at.slot + slots); slot++) {
+      if (ledger.slots.includes(slot)) continue;
+      ledger.slots.push(slot);
+      base += perSlot * (CH5_PRACTICE_MULT - 1);
+      practice = true;
     }
     g.practiceDay = ledger;
   }
-  // 絆の深い相手からの誘いは、その行動の基本量（第5章の決戦前は底上げ後）の BOND_INVITE_MULT 倍
-  if (target.bond) base *= BOND_INVITE_MULT;
   let got = gainExp(base, { key: target.key, tag: target.bond ? "絆" : count >= 3 ? "なじみ" : practice ? "日々の学び" : null });
+  // 同じ行き先で新しい話を最後まで読んだ時だけ。複数の場面があっても1行動につき1回。
+  if (count >= 2 && [...scenes].some(id => isGrowthScene(id) && !g.read.includes(id))) {
+    got += gainExp(EXP.revisitScene, { key: target.key, tag: "通いの発見" });
+  }
   if (target.person && !g.firsts.people.includes(target.person)) {
     g.firsts.people.push(target.person);
     got += gainExp(EXP.firstPerson, { key: target.key, tag: "はじめて", first: true });
@@ -478,10 +482,12 @@ export function awardRecipeExp(id, { discovered = false, golden = false } = {}) 
   return got;
 }
 
+const isGrowthScene = id => typeof id === "string" && !!id && !/^(?:lover_|ch5_noor_lover_)/.test(id)
+  && id !== "hiyori_feelings_spoken";
+
 /** X5/X5s。専用の恋人報酬は lover-rewards.js が扱い、同じ完読を二重に数えない。 */
 export function awardSceneExp(id) {
-  if (!growthEnabled() || !state || typeof id !== "string" || !id
-    || /^lover_/.test(id) || id === "hiyori_feelings_spoken") return 0;
+  if (!growthEnabled() || !state || !isGrowthScene(id)) return 0;
   const g = ensureGrowth();
   if (g.read.includes(id)) return 0;
   g.read.push(id);
@@ -520,7 +526,7 @@ export function awardTournamentExp(rank, craft) {
       if (parts.length) announceGift({ label: "大会の学び", parts });
     }
   }
-  // 優勝のご褒美（SBD110）: その章で初めて1位になった時に白火。再挑戦で優勝しても一度だけ
+  // 優勝のご褒美（SBD110）: その章で初めて1位になった時に火種。再挑戦で優勝しても一度だけ
   if (rank === 1 && entry.winGift !== true) {
     entry.winGift = true;
     const bonus = giveColored(g, "any", WIN_HIDANE);
@@ -548,7 +554,7 @@ export function awardAffinityStepExp(id, steps) {
   return got;
 }
 
-/** ♥5になった人から、その人のタイプの色の火1つと白火1つ（1.5・2.7・SBD109）。全周回を通じて1人1回。戻り値=渡した内訳 */
+/** ♥5になった人から、その人のタイプの色の火1つと火種1つ（1.5・2.7・SBD109）。全周回を通じて1人1回。戻り値=渡した内訳 */
 export function giftAtMaxHeart(id) {
   const color = CHAR_TYPE[id];
   if (!growthEnabled() || !state || !color || affinityLevel(id) < 5) return null;
@@ -561,13 +567,25 @@ export function giftAtMaxHeart(id) {
   return parts;
 }
 
+/**
+ * アワードの報酬の火種（core/award-rewards.js・#4619）。set は { any, body, sense, wisdom } の数。
+ * 色は配布上限まで、超えた分は火種（ほかのご褒美と同じ giveSet）。戻り値=渡した内訳。盤が無効なら何も渡さない。
+ */
+export function giveRewardFire(set, label) {
+  if (!growthEnabled() || !state) return [];
+  const g = ensureGrowth();
+  const parts = giveSet(g, set);
+  if (parts.length) announceGift({ label, parts });
+  return parts;
+}
+
 /** ご褒美の火種が届いたことを、その場の短い演出で知らせる（火種そのものは渡し済み。操作は止めない） */
 function announceGift(gift) {
   emit("hud");
   emit("hidane-gift", { who: gift.who || null, label: gift.label || "", parts: gift.parts.map((part) => ({ ...part })) });
 }
 
-/** 色は配布上限まで。超過した分も白火として受け取れる。 */
+/** 色は配布上限まで。超過した分も火種として受け取れる。 */
 function giveSet(g, set) {
   const parts = [];
   const add = ({ kind, n }) => {
@@ -818,7 +836,7 @@ on("tetsuko-hearts", ({ state: owner }) => {
   settleGrowth();
 });
 
-// ミニゲームの段を初めてクリアした（#3779）。上級なら白火をその場で精算する。下の段の一言は各ゲームの結果の画面が出す。
+// ミニゲームの段を初めてクリアした（#3779）。上級なら火種をその場で精算する。下の段の一言は各ゲームの結果の画面が出す。
 on("play-tier", ({ state: owner, game, newlyHard }) => {
   if (owner !== state || !newlyHard) return;
   settleGrowth();

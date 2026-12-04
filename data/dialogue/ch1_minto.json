@@ -31,6 +31,7 @@
         },
         {
           "type": "choice",
+          "prompt": "店の空気について聞かれている",
           "id": "minto_first_air",
           "choices": [
             {
@@ -85,6 +86,7 @@
         },
         {
           "type": "choice",
+          "prompt": "好きな味について聞かれている",
           "id": "minto_first_taste",
           "choices": [
             {
@@ -193,6 +195,7 @@
         },
         {
           "type": "choice",
+          "prompt": "チェキについて聞かれている",
           "id": "minto_first_cheki",
           "choices": [
             {
@@ -586,6 +589,7 @@
         },
         {
           "type": "choice",
+          "prompt": "チャームポイントについて聞かれている",
           "id": "minto_second_charm",
           "choices": [
             {
@@ -1896,6 +1900,13 @@
           "face": "ura_normal",
           "text": "……ふふ。そう言ってくれる人に、話したかったの"
         },
+        {"speaker": "", "face": "", "text": "商店街をひと筋それると、小さな焙煎機が窓越しに豆を回していた。"},
+        {"type": "show_cg", "cg_id": "cg_ch1_shiori_roaster"},
+        {"speaker": "minto", "face": "ura_normal", "text": "この音、実家の喫茶店と一緒。最後にぱちぱちって鳴るよ"},
+        {"speaker": "hajime", "face": "normal", "text": "……あ、鳴った。ポップコーンみたいだ"},
+        {"speaker": "minto", "face": "ura_smug", "text": "そう。小さい頃、お皿持って待ってたの。絶対にはじけないのにね"},
+        {"speaker": "", "face": "", "text": "栞さんが鼻先をガラスから離すまで、二人で豆の音を聞いていた。"},
+        {"type": "hide_cg"},
         {
           "speaker": "minto",
           "face": "ura_normal",
@@ -2870,6 +2881,7 @@
         },
         {
           "type": "choice",
+          "prompt": "チェキについて聞かれている",
           "id": "minto_cheki_ask",
           "choices": [
             {

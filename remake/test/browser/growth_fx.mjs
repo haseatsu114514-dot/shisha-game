@@ -42,7 +42,7 @@ await suite("growth-fx", async (check) => {
       assert.deepEqual(await page.evaluate(() => ({ level: __remake.state.growth.level, fire: __remake.state.growth.hidane.any })), { level: 3, fire: 4 }, "レベルと火種はその場で入る");
       await shown(page);
       const card = cutIn(page);
-      assert.deepEqual(await card.evaluate((node) => ({ ...node.dataset })), { test: "levelup", kind: "level", line: "LEVEL UP Lv.3　白火 ＋4", from: "1", to: "3" });
+      assert.deepEqual(await card.evaluate((node) => ({ ...node.dataset })), { test: "levelup", kind: "level", line: "LEVEL UP Lv.3　火種 ＋4", from: "1", to: "3" });
       assert.deepEqual(await fires(page), [["any", "×4"]]);
       assert.equal(await visibleText(page, t("levelup")), "LEVELUPLv.1→Lv.3×4", "見えるのは見出し・レベル・粒の数だけ");
       assert.equal(await card.evaluate((node) => getComputedStyle(node).pointerEvents), "none", "押せない飾り（操作を止めない）");
@@ -58,7 +58,7 @@ await suite("growth-fx", async (check) => {
       const night = await page.evaluate(async () => { const r = await (await import("./js/core/growth.js")).presentNight(); await new Promise((done) => setTimeout(done, 400)); return { from: r.from, to: r.to, card: !!document.querySelector('[data-test="levelup"]') }; });
       assert.deepEqual(night, { from: 3, to: 3, card: false });
 
-      // 続けて入った経験値は一つの札にまとまる。節目（Lv.10）は色の火1＋白火1で、札が大きく光る
+      // 続けて入った経験値は一つの札にまとまる。節目（Lv.10）は色の火1＋火種1で、札が大きく光る
       await page.evaluate(async () => {
         const g = await import("./js/core/growth.js"), gr = g.ensureGrowth();
         g.gainExp(g.totalExpFor(8) - gr.xp, { key: "sumi" });
@@ -68,9 +68,9 @@ await suite("growth-fx", async (check) => {
       await shown(page);
       assert.deepEqual(await card.evaluate((node) => [node.dataset.from, node.dataset.to, node.classList.contains("milestone")]), ["3", "10", true]);
       const got = await fires(page);
-      assert.deepEqual(got[0], ["any", "×15"], "Lv.3→10 の白火14＋節目の白火1");
+      assert.deepEqual(got[0], ["any", "×15"], "Lv.3→10 の火種14＋節目の火種1");
       assert.deepEqual(got.slice(1).map((f) => f[1]), ["×1"], `節目の色の火は1つ: ${JSON.stringify(got)}`);
-      assert.match(await card.getAttribute("data-line"), /^LEVEL UP Lv\.10　白火 ＋15　(紅火|蒼火|翠火) ＋1$/);
+      assert.match(await card.getAttribute("data-line"), /^LEVEL UP Lv\.10　火種 ＋15　(紅火|蒼火|翠火) ＋1$/);
       await assertFits(page, ".lvup-plate");
       await gone(page);
       assert.equal(await page.locator(t("levelup")).count(), 0, "一つにまとめて出し、二つ目は出さない");
@@ -81,13 +81,13 @@ await suite("growth-fx", async (check) => {
         __remake.state.affinity.minto = 999; __remake.state.flags._met_minto = true;
         window.heart = g.giftAtMaxHeart("minto");
       });
-      assert.deepEqual(await page.evaluate(() => window.heart), [{ kind: "body", n: 1 }, { kind: "any", n: 1 }], "♥5は色の火1＋白火1（SBD109）");
+      assert.deepEqual(await page.evaluate(() => window.heart), [{ kind: "body", n: 1 }, { kind: "any", n: 1 }], "♥5は色の火1＋火種1（SBD109）");
       await shown(page);
       assert.equal(await card.getAttribute("data-kind"), "gift");
       assert.equal(await card.locator(".lvup-head").innerText(), "HIDANE");
       assert.deepEqual(await fires(page), [["any", "×1"], ["body", "×1"]]);
       assert.equal(await card.locator(":is(.lvup-face, .lvup-tag)").count(), 1);
-      assert.match(await card.getAttribute("data-line"), /　白火 ＋1　紅火 ＋1$/);
+      assert.match(await card.getAttribute("data-line"), /　火種 ＋1　紅火 ＋1$/);
       await gone(page);
     }, options);
   }
@@ -108,7 +108,7 @@ await suite("growth-fx", async (check) => {
     });
     await page.locator(`${t("growth-board")}[data-mode="light"]`).waitFor({ timeout: 30000 });
     assert.equal(await page.locator(t("levelup")).count(), 0);
-    assert.match(await page.locator(t("board-wallet")).innerText(), /白火\s*6/);
+    assert.match(await page.locator(t("board-wallet")).innerText(), /火種\s*6/);
     await page.locator(t("board-close")).click();
     await page.locator(t("growth-board")).waitFor({ state: "detached" });
     // 火種を使い切れば、内省の入口は出ない（見せるためだけの内省は無い）
@@ -199,7 +199,7 @@ await suite("growth-fx", async (check) => {
       assert.match(await help.innerText(), /1\/8[\s\S]*その場でレベルアップ[\s\S]*観音堂などで振り返る/);
       await tap(t("board-help-next"));
       assert.equal(await help.locator(".gh-page").getAttribute("data-page"), "fire");
-      assert.match(await help.innerText(), /2\/8[\s\S]*白火[\s\S]*色の台座[\s\S]*節目（Lv\.10ごと）[\s\S]*大会で優勝/);
+      assert.match(await help.innerText(), /2\/8[\s\S]*火種[\s\S]*色の台座[\s\S]*節目（Lv\.10ごと）[\s\S]*大会で優勝/);
       assert.equal(await help.locator(".gh-gain").count(), 6, "もらえる時は6つ");
       await page.waitForFunction(() => { const imgs = [...document.querySelectorAll(".gh-page .gh-pic")]; return imgs.length > 0 && imgs.every((img) => img.complete && img.naturalWidth > 0); }, null, { timeout: 10000 }); // 見本は盤と同じ絵が読めている
       await tap(t("board-help-next"));
@@ -254,7 +254,7 @@ await suite("growth-fx", async (check) => {
       await page.locator(".gb-fx .gfx-ring").first().waitFor({ state: "attached" });
       // 「空気を読む」は v14（SBD149）で色の台座のすぐ隣（授業と入れ替え）: 能力3＋台座1＋スキル1
       assert.equal(await page.locator(".gb-node.s-pending").count(), 5, "紋から K07 まで5マス");
-      assert.match(await page.locator(t("board-wallet")).innerText(), /白火\s*12[\s\S]*紅火\s*1/, "白火8・紅火1を払う");
+      assert.match(await page.locator(t("board-wallet")).innerText(), /火種\s*12[\s\S]*紅火\s*1/, "火種8・紅火1を払う");
       await page.waitForFunction(() => !document.querySelector(".gfx-fly"));
 
       // 決定: 保存してから演出。火が走りきると、まとめの札（灯した数と増えた能力。押すと先へ。SBD136）、

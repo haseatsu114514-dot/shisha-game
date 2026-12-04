@@ -4,7 +4,7 @@ import { bgUrl, makingUrl, portraitInfo } from "../core/data.js";
 import { state, timeOfDay } from "../core/state.js";
 import { TOURNAMENT_VENUE_BG } from "../core/tournament-venues.js";
 import { artImg, artHeight } from "./art.js";
-import { buildWorkerActions, workerSceneKey, readyWorkerImage } from "./worker-scenes.js";
+import { buildWorkerActions, workerSceneKey, workerImage } from "./worker-scenes.js";
 import { buildWorkerHoles } from "./worker-holes.js";
 import { imageReady } from "../core/ui.js";
 import { renderSceneArt, sceneArtUrls } from "../core/scene-art.js";
@@ -22,13 +22,9 @@ export function benchBgRef(cs) {
 /** 作業風景の左上の場所の札 */
 export const benchPlaceTag = (cs) => cs?.venueLabel || (cs?.mode === "tournament" ? cs.eventTitle || "SMOKE CROWN CUP" : cs?.venue === "home" ? "HOME" : "TONARI");
 
-export const workerFaceUrls = () => [...new Set(
-  ["serious", "normal", "sad", "surprise"].map(face => portraitInfo("hajime", face, "classic")?.src).filter(Boolean),
-)];
-
 export const WORKER_STEPS = {
   setup: "道具を選ぶ", mix: "香りを合わせる",
-  pack: "葉を詰める", holes: "アルミに穴を開ける", heat: "炭の焼け具合を確かめる",
+  pack: "葉を詰める", holes: "アルミに穴を開ける", vent: "蓋の通気を選ぶ", heat: "炭の焼け具合を確かめる",
   place: "炭を置く", steam: "蒸らしを待つ", pull: "煙の温度を合わせる",
   care: "最後の一口まで整える",
 };
@@ -51,11 +47,12 @@ export function buildHookahRig(cls) {
 export function buildWorkerScene(cs) {
   // 固定CSSの顔位置・汗・息と蒸らし専用絵は旧版で配置済み。同じ版を保つ。
   const lessonOpening = step => cs.mode === "tutorial" && (!step || step === "mix");
-  const portrait = portraitInfo("hajime", lessonOpening("") ? "normal" : "serious", "classic");
-  const actor = portrait ? el("img.worker-actor", { src: portrait.src, alt: "", draggable: false }) : null;
+  const faceUrl = face => portraitInfo("hajime", face, "classic")?.src;
+  const openingUrl = faceUrl(lessonOpening("") ? "normal" : "serious");
+  const calmUrl = makingUrl("hajime_steam_wait.png");
   const caption = el("span.bench-worker-caption", { text: "一台を仕上げる" });
-  const actions = buildWorkerActions();
-  const holes = buildWorkerHoles();
+  const actions = buildWorkerActions(refreshScene);
+  const holes = buildWorkerHoles(() => { if (holes.available) refreshScene("holes"); });
   actions.root.append(holes.root);
   const equipment = buildHookahRig("worker-equipment");
   const baseH = artHeight("hookah_base.png", 90);
@@ -83,7 +80,6 @@ export function buildWorkerScene(cs) {
     role: "img", "aria-label": "はじめとシーシャの作業台を描いた静止イメージ",
     style: { backgroundImage: `url("${bgUrl(benchBgRef(cs), timeOfDay())}")` },
   }, [
-    actor,
     el("div.worker-counter", { style: { backgroundImage: `url("${makingUrl("bench_base.png")}")` } }),
     equipment,
     actions.root,
@@ -107,61 +103,92 @@ export function buildWorkerScene(cs) {
   ]);
   // 表情: 蒸らしの雑念（揺れ）を優先し、落ち着いているときは疲れ具合で変える（TH43）。
   let mental = "steady", fatigue = 0;
-  let facesChecked = false;
-  const usableFaces = new Set();
-  const faceUrls = workerFaceUrls();
-  const warmFaces = Promise.all(faceUrls.map(async url => {
-    if (await imageReady(url, 15000, { keep: true, pin: true })) usableFaces.add(url);
-  }));
-  const usable = url => url && (!facesChecked || usableFaces.has(url));
+  const portraits = new Map();
+  let actor, actorUrl, backupUrl, disposed = false;
+  function refresh() {
+    if (!disposed && root.isConnected) applyFace();
+  }
+  function refreshScene(key) {
+    if (key === workerSceneKey(root.dataset.step, root.dataset.draw, cs.mode)) refresh();
+  }
+  const preparePortrait = url => {
+    if (!url) return;
+    if (!portraits.has(url)) {
+      const img = el("img.worker-actor", { alt: "", draggable: false });
+      portraits.set(url, workerImage(img, url, () => {
+        const step = root.dataset.step;
+        if (url === openingUrl || url === backupUrl || url === faceUrl(faceFor(step, mental)) || (url === calmUrl && wantsCalm(step, mental))) refresh();
+      }));
+    }
+    return portraits.get(url).prepare();
+  };
+  const faceFor = (step, mood) => lessonOpening(step) ? "normal"
+    : mood === "shaken" ? "surprise" : mood === "unsteady" ? "sad" : ["serious", "normal", "sad"][fatigue] || "serious";
+  const isSettled = mood => mood === "steady" || mood === "clear";
+  const wantsCalm = (step, mood) => ["steam", "timer"].includes(step) && isSettled(mood) && fatigue < 2;
+  const drawCaption = kind => kind === "up" ? "上げ吸い…" : kind === "down" ? "下げ吸い…" : "温度を保ちながら吸う…";
   const applyFace = () => {
-    const waiting = root.dataset.step === "steam";
-    const face = lessonOpening(root.dataset.step) ? "normal" : mental === "shaken" ? "surprise" : mental === "unsteady" ? "sad" : ["serious", "normal", "sad"][fatigue] || "serious";
-    const p = portraitInfo("hajime", face, "classic");
-    const calmUrl = makingUrl("hajime_steam_wait.png");
-    const settled = mental === "steady" || mental === "clear"; // 無心（#2519）も目を閉じた集中の絵
-    const calm = waiting && settled && fatigue < 2 && usable(calmUrl) && calmUrl;
-    const src = calm || (usable(p?.src) ? p.src : faceUrls.find(usable));
-    if (actor) actor.hidden = !src;
-    if (actor && src && actor.getAttribute("src") !== src) actor.src = src;
+    const { step, draw } = root.dataset;
+    const waiting = step === "steam";
+    const face = faceFor(step, mental);
+    const calm = waiting && wantsCalm(step, mental) && portraits.get(calmUrl)?.loaded;
+    // 欲しい表情が届くまでは、読めている通常の立ち絵を表示する。
+    const src = calm ? calmUrl : [faceUrl(face), actorUrl === calmUrl ? null : actorUrl, openingUrl, backupUrl]
+      .find(url => portraits.get(url)?.loaded);
+    if (src !== actorUrl) {
+      actor?.remove();
+      actorUrl = src;
+      actor = portraits.get(src)?.img;
+      if (actor) stage.prepend(actor);
+    }
     root.dataset.face = face;
     root.dataset.waiting = String(!!calm);
-    const sceneKey = workerSceneKey(root.dataset.step, root.dataset.draw, cs.mode);
+    const sceneKey = workerSceneKey(step, draw, cs.mode);
     const scene = actions.show(sceneKey === "holes" && !holes.available ? null : sceneKey);
-    holes.show(sceneKey === "holes" && !!scene);
     root.dataset.scene = scene ? sceneKey : waiting ? "focus" : "fallback";
     root.dataset.artFallback = String(!!sceneKey && !scene);
-    stage.setAttribute("aria-label", scene?.description || `はじめの作業風景：${WORKER_STEPS[root.dataset.step] || "一台を仕上げる"}`);
+    holes.show(sceneKey === "holes" && !!scene);
+    const description = draw ? `はじめの作業風景：${drawCaption(draw)}。ベースの水が泡立っている`
+      : scene?.description || `はじめの作業風景：${WORKER_STEPS[step] || "一台を仕上げる"}`;
+    stage.setAttribute("aria-label", description);
     if (waiting) {
       caption.textContent = WORKER_STEPS.steam;
+      const settled = isSettled(mental);
       stage.setAttribute("aria-label", calm ? (mental === "clear" ? "はじめが目を閉じ、無心で蒸らしを待つ" : "はじめが目を閉じて精神を集中し、蒸らしを待つ") : fatigue === 2 && settled ? "蒸らしを待つはじめの目元に疲れが出ている" : !settled ? "蒸らしを待つはじめの目元に動揺が出ている" : "はじめが集中して蒸らしを待つ");
     }
   };
-  const ready = Promise.all([actions.ready, holes.ready, warmFaces, ...sceneArtUrls(homeBg, { homeRigs: false }).map(url => imageReady(url, 15000))]).then(async () => {
-    facesChecked = true;
+  const requestFace = (step, mood) => preparePortrait(faceUrl(faceFor(step, mood)));
+  const updateExpression = () => {
+    void requestFace(root.dataset.step, mental);
+    if (wantsCalm(root.dataset.step, mental)) void preparePortrait(calmUrl);
     applyFace();
-    if (actor && !actor.hidden && !await readyWorkerImage(actor, actor.getAttribute("src"))) {
-      usableFaces.delete(actor.getAttribute("src"));
-      applyFace();
+  };
+  const ready = Promise.all([
+    preparePortrait(openingUrl),
+    ...sceneArtUrls(homeBg, { homeRigs: false }).map(url => imageReady(url, 15000)),
+  ]).then(([openingReady]) => {
+    if (disposed) return;
+    if (!openingReady) {
+      backupUrl = faceUrl(lessonOpening("") ? "serious" : "normal");
+      if (backupUrl !== openingUrl) void preparePortrait(backupUrl);
     }
+    // 場面転換で挿入が遅れる間にも、最初に出す立ち絵を用意しておく。
+    if (!root.isConnected) applyFace();
   });
-  const prepare = async step => {
+  const prepare = step => {
     const key = workerSceneKey(step, null, cs.mode);
-    await Promise.all([
+    void requestFace(step, "steady");
+    return Promise.all([
       actions.prepare(key),
       key === "holes" ? holes.prepare() : null,
-      ["steam", "timer"].includes(step) ? (async () => {
-        const url = makingUrl("hajime_steam_wait.png");
-        if (url && await imageReady(url, 15000, { keep: true, pin: true })) usableFaces.add(url);
-      })() : null,
+      wantsCalm(step, "steady") ? preparePortrait(calmUrl) : null,
       ["pull", "care"].includes(step) ? actions.prepare("inhale") : null,
     ]);
-    applyFace();
-    if (["steam", "timer"].includes(step) && actor && !actor.hidden) {
-      await readyWorkerImage(actor, actor.getAttribute("src"));
-    }
   };
-  return { caption, footer, root, ready, prepare, setStep(step) {
+  return { caption, footer, root, ready, prepare, dispose() {
+    disposed = true;
+    holes.dispose();
+  }, setStep(step) {
     holes.reset();
     root.dataset.step = step;
     delete root.dataset.draw;
@@ -169,7 +196,7 @@ export function buildWorkerScene(cs) {
     caption.textContent = WORKER_STEPS[step] || "一台を仕上げる";
     applyFace();
     // 装飾だけを切り替える呼出しでも、必要な工程画像だけを裏で用意する。
-    prepare(step).then(() => { if (root.isConnected && root.dataset.step === step) applyFace(); });
+    void prepare(step);
   }, punch(event) {
     if (root.dataset.step === "holes") holes.punch(event);
   }, setWater(value) {
@@ -177,10 +204,11 @@ export function buildWorkerScene(cs) {
   }, setMental(level) {
     if (mental === level && root.dataset.mental === level) return;
     mental = level; root.dataset.mental = level;
-    applyFace();
+    updateExpression();
   }, setFatigue(level) {
+    if (fatigue === level && root.dataset.fatigue === String(level)) return;
     fatigue = level; root.dataset.fatigue = String(level);
-    applyFace();
+    updateExpression();
   }, flinch() {
     root.classList.remove("flinch"); void root.offsetWidth; root.classList.add("flinch");
   }, setDraw(kind, duration = 0) {
@@ -188,8 +216,7 @@ export function buildWorkerScene(cs) {
       root.dataset.draw = kind;
       root.style.setProperty("--draw-duration", `${duration}ms`);
       applyFace();
-      caption.textContent = kind === "up" ? "上げ吸い…" : kind === "down" ? "下げ吸い…" : "温度を保ちながら吸う…";
-      stage.setAttribute("aria-label", `はじめの作業風景：${caption.textContent}。ベースの水が泡立っている`);
+      caption.textContent = drawCaption(kind);
     } else {
       delete root.dataset.draw;
       applyFace();

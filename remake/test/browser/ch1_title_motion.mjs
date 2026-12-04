@@ -109,7 +109,7 @@ await suite('ch1-title-motion', async check => {
       assert(result.duration >= 4780 && result.duration < 5400, JSON.stringify(result));
       assert(result.shownAt && result.ended - result.shownAt >= 4780, '最初から完全な画像を既存の4.8秒間表示する');
       assert.deepEqual(result.result, { cancelled: false, art: 'ready' }); assert.equal(result.jingles, 1);
-      assert.deepEqual([result.artAtJingle, result.titleSeFiles], ['ready', ['trpg/jingle_success.wav']]);
+      assert.deepEqual([result.artAtJingle, result.titleSeFiles], ['ready', ['cue/chapter_call.wav']]);
       assert.deepEqual(await storageSnapshot(page), before);
       await send(page, label === 'touch');
       assert.equal(await page.evaluate(() => T.underClicks), 3, '終了後も入力ガードが残った');

@@ -910,6 +910,7 @@
         },
         {
           "type": "choice",
+          "prompt": "好みについて聞かれている",
           "id": "adam_fifth_taste",
           "choices": [
             {

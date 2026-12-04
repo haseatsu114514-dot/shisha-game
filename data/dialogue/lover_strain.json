@@ -70,6 +70,16 @@
           "face": "sad",
           "text": "返事はなくていいんです。……でも、読まれもしないのは、灰色です",
           "beat": 400
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "sad",
+          "text": "……画面、何回も開きました。数えるのは、途中でやめました"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "evil",
+          "text": "……四十回までは、覚えてます"
         }
       ]
     },
@@ -123,6 +133,7 @@
         },
         {
           "type": "choice",
+          "prompt": "友達に戻るかについて聞かれている",
           "id": "strain_talk_tsumugi_answer_pre",
           "choices": [
             {
@@ -150,7 +161,7 @@
           },
           {
             "speaker": "tsumugi",
-            "face": "smile",
+            "face": "evil",
             "text": "……じゃあ、もう一度だけ、待ちます。待つのは、慣れてるので"
           },
           {
@@ -171,7 +182,7 @@
           },
           {
             "speaker": "tsumugi",
-            "face": "sad",
+            "face": "evil",
             "text": "……知ってます。忙しいのは、ずっと見てましたから"
           },
           {
@@ -198,6 +209,11 @@
           },
           {
             "speaker": "tsumugi",
+            "face": "sad",
+            "text": "……席は、窓際のままで、いいですか。ほかの席は、まだ、座れないので"
+          },
+          {
+            "speaker": "tsumugi",
             "face": "smile",
             "text": "煙の色は、これからも描かせてください。それは、やめたくないので"
           },
@@ -214,6 +230,7 @@
         "strain_tsumugi_menu": [
           {
             "type": "choice",
+            "prompt": "引き止め方について聞かれている",
             "id": "strain_talk_tsumugi_answer",
             "choices": [
               {
@@ -341,6 +358,7 @@
         },
         {
           "type": "choice",
+          "prompt": "友達に戻るかについて聞かれている",
           "id": "strain_talk_minto_answer_pre",
           "choices": [
             {
@@ -432,6 +450,7 @@
         "strain_minto_menu": [
           {
             "type": "choice",
+            "prompt": "引き止め方について聞かれている",
             "id": "strain_talk_minto_answer",
             "choices": [
               {
@@ -559,6 +578,7 @@
         },
         {
           "type": "choice",
+          "prompt": "友達に戻るかについて聞かれている",
           "id": "strain_talk_rio_answer_pre",
           "choices": [
             {
@@ -650,6 +670,7 @@
         "strain_rio_menu": [
           {
             "type": "choice",
+            "prompt": "引き止め方について聞かれている",
             "id": "strain_talk_rio_answer",
             "choices": [
               {
@@ -777,6 +798,7 @@
         },
         {
           "type": "choice",
+          "prompt": "友達に戻るかについて聞かれている",
           "id": "strain_talk_ageha_answer_pre",
           "choices": [
             {
@@ -868,6 +890,7 @@
         "strain_ageha_menu": [
           {
             "type": "choice",
+            "prompt": "引き止め方について聞かれている",
             "id": "strain_talk_ageha_answer",
             "choices": [
               {
@@ -996,6 +1019,7 @@
         },
         {
           "type": "choice",
+          "prompt": "友達に戻るかについて聞かれている",
           "id": "strain_talk_samechan_answer_pre",
           "choices": [
             {
@@ -1087,6 +1111,7 @@
         "strain_samechan_menu": [
           {
             "type": "choice",
+            "prompt": "引き止め方について聞かれている",
             "id": "strain_talk_samechan_answer",
             "choices": [
               {
@@ -1214,6 +1239,7 @@
         },
         {
           "type": "choice",
+          "prompt": "友達に戻るかについて聞かれている",
           "id": "strain_talk_hiyori_answer_pre",
           "choices": [
             {
@@ -1305,6 +1331,7 @@
         "strain_hiyori_menu": [
           {
             "type": "choice",
+            "prompt": "引き止め方について聞かれている",
             "id": "strain_talk_hiyori_answer",
             "choices": [
               {
@@ -1743,6 +1770,7 @@
         },
         {
           "type": "choice",
+          "prompt": "友達に戻るかについて聞かれている",
           "id": "strain_talk_mashiro_answer_pre",
           "choices": [
             {
@@ -1833,6 +1861,7 @@
         "strain_mashiro_menu": [
           {
             "type": "choice",
+            "prompt": "引き止め方について聞かれている",
             "choices": [
               {
                 "text": "これからは、ちゃんと向き合う",
@@ -1904,7 +1933,7 @@
       "lines": [
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "serious",
           "text": "……ハジメ。今、話せる？"
         },
         {
@@ -1925,7 +1954,7 @@
       "lines": [
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "sad",
           "text": "……この話、前にもしたよね。同じ砂に、また埋まっちゃった"
         }
       ]
@@ -1941,7 +1970,7 @@
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "sad",
           "text": "遠いのは、最初から分かってた。……でも、構ってもらえないのは、さみしい"
         }
       ]
@@ -1952,7 +1981,7 @@
       "lines": [
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "serious",
           "text": "LIME、何日も開いてないでしょ。こっちは、時差の分も待ってるのに"
         },
         {
@@ -1968,7 +1997,7 @@
       "lines": [
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "serious",
           "text": "画面のハジメ、最近、こっちを見てない時がある"
         },
         {
@@ -1994,11 +2023,12 @@
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "sad",
           "text": "友達なら、時差を数えなくていい。……私、数えるの、疲れちゃった"
         },
         {
           "type": "choice",
+          "prompt": "友達に戻るかについて聞かれている",
           "id": "strain_talk_noor_answer_pre",
           "choices": [
             {
@@ -2052,7 +2082,7 @@
           },
           {
             "speaker": "noor",
-            "face": "normal",
+            "face": "sad",
             "text": "もう少しだけ待つ。でも、さみしいのは、まだ残ってるからね"
           },
           {
@@ -2068,7 +2098,7 @@
           },
           {
             "speaker": "noor",
-            "face": "normal",
+            "face": "sad",
             "text": "……うん。……分かった"
           },
           {
@@ -2089,6 +2119,7 @@
         "strain_noor_menu": [
           {
             "type": "choice",
+            "prompt": "引き止め方について聞かれている",
             "choices": [
               {
                 "text": "これからは、ちゃんと向き合う",
@@ -2129,12 +2160,12 @@
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "blush",
           "text": "……日本の時計、ホームから消せなかったの。友達に戻ってからも"
         },
         {
           "speaker": "noor",
-          "face": "normal",
+          "face": "serious",
           "text": "条件、ひとつ。黙る時は、先に「黙る」って言うこと"
         },
         {

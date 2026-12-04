@@ -46,7 +46,7 @@ function realJSON(url) {
 }
 const fixtureFetch = async (url) => ({ ok: true, status: 200, json: async () => realJSON(url) });
 
-// 起動時は40ファイル（casual_lime.json・巻頭ポエムの chapter_poems.json を含む。旧バイトの接客台本 baito_events.json は TFL63 で廃止）を読み、同時接続が8本を超えない。
+// 起動時は38ファイル（casual_lime.json・巻頭ポエムの chapter_poems.json を含む。旧バイトの接客台本 baito_events.json は TFL63 で廃止）を読み、同時接続が8本を超えない。
 const requests = [];
 let active = 0, maximum = 0;
 const all = await loader(async (url, options) => {
@@ -93,20 +93,34 @@ for (const id of ["hajime", "hazime"]) {
 }
 assert(all.allFaceIconUrls().includes(all.faceIconUrl("hajime")));
 assert(!all.allFaceIconUrls().includes("img/ui/face_icons/new/face_hajime.webp"));
-assert.equal(all.portraitInfo("minto", "normal").src, "img/sprites/character_variants/new/minto/chr_minto_normal.webp");
+assert.equal(all.portraitInfo("minto", "normal").src, "img/sprites/character_variants/new/handdrawn/minto/chr_minto_normal.webp");
+for (const [id, faces] of Object.entries(all.DB.manifest.handdrawnPortraits)) {
+  for (const face of faces) {
+    const current = all.portraitInfo(id, face);
+    assert.equal(current.face, face);
+    assert.ok(current.src.includes("/new/handdrawn/"), current.src);
+    const previous = all.portraitInfo(id, face, "new");
+    assert.ok(!previous.src.includes("/handdrawn/"));
+    if (id === "hiyori" && face.startsWith("axe_rage")) assert.equal(previous.face, "office_mukii");
+  }
+}
+assert.match(all.portraitInfo("oneesan", "smile").src, /handdrawn\/minto\/chr_minto_ura_smile\.webp$/);
+assert.match(all.portraitInfo("minto", "smile", undefined, "swim").src, /handdrawn\/minto\/chr_minto_swim_smile\.webp$/);
+assert.match(all.portraitInfo("mashiro", "sleep").src, /handdrawn\/mashiro\/chr_mashiro_sleep\.webp$/);
+assert.match(all.portraitInfo("mashiro", "sleep", "new").src, /new\/mashiro\/chr_mashiro_sleep\.webp$/);
 assert.equal(all.img("backgrounds/bg_tonari_inside_day.png"), "img/backgrounds/bg_tonari_inside_day.webp");
 assert.equal(all.faceIconUrl("oneesan", null, { style: "classic" }), "img/ui/face_icons/face_minto_private.webp");
 assert.equal(all.faceIconUrl("oneesan"), "img/ui/face_icons/new/face_minto_private.webp");
 assert.equal(all.portraitInfo("oneesan", "normal").face, "ura_normal");
-assert.equal(requests.length, 40);
-assert.equal(new Set(requests).size, 40);
+assert.equal(requests.length, 38);
+assert.equal(new Set(requests).size, 38);
 assert(!requests.some((path) => path.endsWith("baito_events.json")), "旧バイトの接客台本は読まない（TFL63）");
 for (const file of ["hiyori", "cinema", "tournament_craft", "confession", "lover_events"]) {
   assert(!requests.includes(`../data/dialogue/${file}.json`));
 }
 assert.equal(maximum, 8);
 assert.equal(active, 0);
-assert.equal(progress.length, 40);
+assert.equal(progress.length, 38);
 assert.equal(all.DB.loverEventsLoaded, false);
 assert.equal(all.DB.dialogues.samechan_cinema_introduction, undefined);
 assert.equal(all.DB.dialogues.cinema_first_screening, undefined);
@@ -139,7 +153,7 @@ assert.deepEqual(limeIds.slice(numberedLimeStart, numberedLimeStart + 43), Array
 assert.deepEqual(JSON.parse(JSON.stringify(all.DB.limeTemplates)), realJSON("../data/lime_messages.json").templates);
 assert(limeIds.includes("lime_tsumugi_note_day5"));
 assert(limeIds.includes("lime_tsumugi_note_day10"));
-assert.equal(all.DB.lime.length, 239); // 139 + 王煙楼8・アダム2・クラウド2（好感度キャラのLIMEをそろえる）+ 太陽6（RVE03）+ 王煙楼の大会後1（RVE07）+ スティーブ×綾取の後日1（#3468 C案）+ ヌールの帰国後の時差2 + ひよりの夢の話1（SPC11）+ 神崎・クラウドの♥3の外出の誘いと後日4（#3097） + サメちゃん・スミさん（鉄仮面さん）の第2章の後日2（#3097 PR-I） + 行き帰りの電車の小品の後日2（スミさん・つむぎ・#3097 PR-B） + 王煙楼の第5章の tonari への誘い1（#4010） + 綾取・スティーブ・ヴォルクの♥3の外出の誘いと後日6（#3097 PR-H） + 第2〜5章の雑談60（#3097）
+assert.equal(all.DB.lime.length, 241); // 139 + 王煙楼8・アダム2・クラウド2（好感度キャラのLIMEをそろえる）+ 太陽6（RVE03）+ 王煙楼の大会後1（RVE07）+ スティーブ×綾取の後日1（#3468 C案）+ ヌールの帰国後の時差2 + ひよりの夢の話1（SPC11）+ 神崎・クラウドの♥3の外出の誘いと後日4（#3097） + サメちゃん・スミさん（鉄仮面さん）の第2章の後日2（#3097 PR-I） + 行き帰りの電車の小品の後日2（スミさん・つむぎ・#3097 PR-B） + 王煙楼の第5章の tonari への誘い1（#4010） + 綾取・スティーブ・ヴォルクの♥3の外出の誘いと後日6（#3097 PR-H） + 第2〜5章の雑談60（#3097） + サメちゃんの全国大会の中継の朝と優勝の後2（#4688 案C）
 assert(!all.DB.lime.some(m => m.accept_event === "__hiyori_shop__"));
 assert.equal(all.DB.samechan.lime, undefined);
 assert.equal(all.DB.characters.tsumugi.id, "tsumugi");
@@ -161,16 +175,9 @@ assert(all.faceIconUrl("hiyori"));
 assert.equal(all.DB.relationshipMemories.tsumugi_creature.char_id, "tsumugi");
 assert(all.DB.dialogues.ch1_tsumugi_third);
 assert(all.DB.dialogues.remake_midcheck);
-assert.equal(Object.values(all.DB.fortuneTrivia.characters).flat().length, 95);
-assert(all.DB.dialogues.remake_fortune_trivia_naru_1, "fortune results were not registered after loading");
-assert(all.DB.dialogues.remake_fortune_trivia_sumi_24, "selected fortune readings were not registered after loading");
-assert(all.DB.dialogues.remake_fortune_trivia_kumicho_2 && all.DB.dialogues.remake_fortune_trivia_sheikh_5, "Chapter 2-5 cast readings were not registered after loading");
-assert(!all.DB.dialogues.remake_fortune_trivia_adam_1, "excluded fortune readings must not be registered");
-// #2805 の決定ルールで削除した読み（見た目の言い当てなど）も登録しない。
-assert(!all.DB.dialogues.remake_fortune_trivia_kumicho_1 && !all.DB.dialogues.remake_fortune_trivia_sumi_17, "readings removed by the #2805 rules must not be registered");
-// 読み込み後の本物の順でも、三日間の「赤く見える」は注記のある相手（なる）だけに約束し、注記の無い相手（組長）には言わない。
-const fortuneSight = id => all.DB.dialogues[id].lines.some(l => /赤く見える/.test(l.text || ""));
-assert(fortuneSight("remake_fortune_trivia_naru_1") && !fortuneSight("remake_fortune_trivia_kumicho_2"), "fortune sight promise must follow the loaded choice hints");
+assert.equal(all.DB.characters.uranaishi, undefined);
+assert(!Object.keys(all.DB.dialogues).some(id => id.includes("fortune")));
+assert(Object.keys(all.DB.choiceHints.choices).length > 0);
 assert.equal(all.DB.dialogues.craft_inner_heat_watch.lines[0].speaker, "hajime");
 assert(all.DB.dialogues.craft_inner_heat_watch.lines[0].text);
 assert.equal(all.DB.dialogues.tournament_craft_packed_intro, undefined);
@@ -202,7 +209,7 @@ assert.deepEqual(flavorMakerProblems([
 const deferred = all.loadDeferredDialogues();
 assert.equal(all.loadDeferredDialogues(), deferred);
 await deferred;
-assert.equal(requests.length, 41);
+assert.equal(requests.length, 39);
 assert.equal(requests.at(-1), "../data/dialogue/hiyori.json");
 assert.equal(all.DB.hiyori.route.enabled, true);
 assert.equal(all.DB.hiyori.route.finale.gift, "fixture_gift");
@@ -210,7 +217,7 @@ assert.equal(all.DB.hiyori.route.question.flag, "fixture_flag");
 assert(all.DB.dialogues.hiyori_meeting);
 assert(all.DB.dialogues.hiyori_preview_gap.lines[0].inner);
 assert.equal(all.loadDeferredDialogues(), deferred);
-assert.equal(requests.length, 41);
+assert.equal(requests.length, 39);
 assert.equal(all.DB.dialogues.cinema_first_screening, undefined);
 assert.equal(all.DB.dialogues.tournament_craft_packed_intro, undefined);
 
@@ -220,7 +227,7 @@ assert.equal(all.loadCinemaDialogue(), cinema);
 const tournament = all.loadTournamentCraftDialogue();
 assert.equal(all.loadTournamentCraftDialogue(), tournament);
 await Promise.all([cinema, tournament]);
-assert.equal(requests.length, 43);
+assert.equal(requests.length, 41);
 assert(requests.includes("../data/dialogue/cinema.json"));
 assert(requests.includes("../data/dialogue/tournament_craft.json"));
 assert(all.DB.dialogues.samechan_cinema_introduction);
@@ -229,7 +236,7 @@ assert.equal(all.DB.dialogues.tournament_craft_packed_intro.lines[0].speaker, "p
 assert(all.DB.dialogues.tournament_craft_care_recovered.lines[0].text);
 assert.equal(all.loadCinemaDialogue(), cinema);
 assert.equal(all.loadTournamentCraftDialogue(), tournament);
-assert.equal(requests.length, 43);
+assert.equal(requests.length, 41);
 
 for (const [file, method, dialogue] of [
   ["cinema", "loadCinemaDialogue", "cinema_first_screening"],
@@ -371,7 +378,7 @@ for (const phase of ["headers", "body"]) {
   assert.equal(started.length, startedAtFailure);
 }
 
-console.log("[remake data] 40 boot JSON files, deferred dialogues and retry, max 8 requests, gallery catalog, venue hosts, progress, HTTP/network/JSON errors, headers/body timeout: PASS");
+console.log("[remake data] 38 boot JSON files, deferred dialogues and retry, max 8 requests, gallery catalog, venue hosts, progress, HTTP/network/JSON errors, headers/body timeout: PASS");
 
 assert.equal(all.DB.limeTemplates.sumi_baito.accept_reply.stamp, "st_sumi_ack");
 assert.equal(all.DB.limeTemplates.sumi_baito.reasons.length, 3);

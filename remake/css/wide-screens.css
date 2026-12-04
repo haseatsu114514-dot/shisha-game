@@ -36,8 +36,8 @@ body #stage[data-wide] .dmenu .dm-sheet {
 /* ---------------------------------------------------------------- 設定（タイトル・MENU 共通） */
 /* 縦1列で長くスクロールしていた行を、広げた枠の2段組みにする（上から下へ読み、右の段へ続く） */
 body #stage[data-wide] .modal-box.cfg-modal { width: calc(1180px + var(--wide-grow)); max-width: calc(1232px + var(--wide-grow)); }
-body #stage[data-wide] .cfg-modal .cfg { display: block; columns: 2; column-gap: 56px; column-rule: 1px solid var(--lavender-line, var(--panel-edge)); }
-body #stage[data-wide] .cfg-modal .cfg > * { break-inside: avoid; margin-bottom: 10px; }
+body #stage[data-wide] .cfg-modal .cfg { display: block; columns: 2; column-gap: 56px; column-rule: 2px solid var(--lavender-line, var(--panel-edge)); }
+body #stage[data-wide] .cfg-modal .cfg > * { break-inside: avoid; margin-bottom: 14px; }
 
 /* ---------------------------------------------------------------- セーブ／ロード */
 /* 枠を広げ、文字と顔を一段大きく（スマホでは実寸の下限を保つ） */
@@ -93,12 +93,13 @@ body #stage[data-wide] .dmenu .dm-chip { font-size: max(16px, var(--dm-min)); mi
 body #stage[data-wide] .dmenu .dm-btn { min-height: max(52px, var(--dm-tap)); font-size: max(18px, var(--dm-min)); }
 body #stage[data-wide] .dmenu .dm-close { font-size: max(20px, var(--dm-min)); }
 
-/* 設定: 行の文字 22→24px、段ボタン・閉じるも一段 */
-body #stage[data-wide] .cfg-modal h3 { font-size: max(28px, calc(13px / var(--k, 1))); }
-body #stage[data-wide] .cfg-modal .cfg-row { font-size: max(24px, var(--wide-min)); min-height: max(64px, var(--wide-tap)); }
-body #stage[data-wide] .cfg-seg-btn { font-size: max(24px, var(--wide-min)); min-height: max(60px, var(--wide-tap)); min-width: max(92px, var(--wide-tap)); }
-body #stage[data-wide] .cfg-modal .ui-theme-select { font-size: max(24px, calc(17px / var(--k, 1))); min-height: max(60px, var(--wide-tap)); }
-body #stage[data-wide] .cfg-modal .modal-actions .btn { min-height: max(76px, var(--wide-tap)); font-size: max(26px, calc(13px / var(--k, 1))); }
+/* 設定: 行の文字 24→26px、段ボタン・閉じるも一段。#4696 で実寸の下限を文字 13.5px・押す所 44px に上げた（settings.css の一段上） */
+body #stage[data-wide] .cfg-modal h3 { font-size: max(28px, calc(14px / var(--k, 1))); }
+body #stage[data-wide] .cfg-modal .cfg-heading { font-size: max(26px, calc(13.5px / var(--k, 1))); }
+body #stage[data-wide] .cfg-modal .cfg-row { font-size: max(26px, calc(13.5px / var(--k, 1))); min-height: max(72px, calc(44px / var(--k, 1))); }
+body #stage[data-wide] .cfg-seg-btn { font-size: max(26px, calc(13.5px / var(--k, 1))); min-height: max(64px, calc(44px / var(--k, 1))); min-width: max(100px, calc(44px / var(--k, 1))); }
+body #stage[data-wide] .cfg-modal .ui-theme-select { font-size: max(26px, calc(17px / var(--k, 1))); min-height: max(64px, calc(44px / var(--k, 1))); }
+body #stage[data-wide] .cfg-modal .modal-actions .btn { min-height: max(76px, calc(44px / var(--k, 1))); font-size: max(28px, calc(14px / var(--k, 1))); }
 
 /* セーブ／ロード: 4枠を表示し、縮小後も文字を読める寸法にする。 */
 body #stage[data-wide] .saveload-modal h3 { font-size: max(32px, var(--wide-min)); }

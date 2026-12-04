@@ -243,8 +243,8 @@ test("シャッフルと心得の盤（floorMatch・floorTop・floorRare）が m
 });
 
 test("日当計算式（基本給＋売上歩合10%＋手当）が全店舗・全章で統一されている", () => {
-  const expectedBases = [8000, 10000, 12000, 14000, 16000];
   for (const venue of FLOOR_VENUE_IDS) {
+    const expectedBases = venue === "mukai" ? [8000, 10000, 12000, 14000, 16000] : [8000, 10000, 18000, 21000, 24000];
     for (const [idx, base] of expectedBases.entries()) {
       const chapter = idx + 1;
       assert.equal(floorVenueBasePay(venue, chapter), base);
@@ -257,7 +257,7 @@ test("日当計算式（基本給＋売上歩合10%＋手当）が全店舗・�
   const mCh3 = createFloorNight({ venue: "mukai", chapter: 3 }); mCh3.sales = 20000;
   const mCh5 = createFloorNight({ venue: "mukai", chapter: 5 }); mCh5.sales = 20000;
   const dCh4 = createFloorNight({ venue: "dubai", chapter: 4 }); dCh4.sales = 20000;
-  assert.deepEqual([floorResult(mCh3, 5000).pay.total, floorResult(mCh5).pay.total, floorResult(dCh4).pay.total], [19000, 18000, 16000]);
+  assert.deepEqual([floorResult(mCh3, 5000).pay.total, floorResult(mCh5).pay.total, floorResult(dCh4).pay.total], [19000, 18000, 23000]);
 });
 
 test("レア来店者（mukai・ドバイ・同行恋人）: 固有口調17種・ネタバレ無し・面識と好感度と章の条件を守る", () => {

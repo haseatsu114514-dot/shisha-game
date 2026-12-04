@@ -2,9 +2,11 @@ import { notifyMastery } from "../core/mastery-notice.js";
 import { gainFlavorExperience, masteryLabel } from "../core/flavor-mastery.js";
 // 寝る前の一服（家シーシャ・#638 オーナー依頼）。昼と夜に行動したうえでの“ちょい足し”で、行動の枠は使わない。
 // 一日の終わり（帰宅のあと・就寝の前）に聞く。自分の葉を12g決めたら、あとは短い場面が進む。
-// 自分で葉を選んで味の特徴を覚える。レシピ帳からも作れる。
+// くつろいで研究する場（HSN04）: 好きに組み合わせて味の特徴を覚え、組み合わせと割合がレシピの目安に合うとレシピ帳に載る
+// （HSN05・判定は home-research.js。近い時は「もう少し○○を」と気づく・HSN06）。見つけたレシピはレシピ帳からも作れる。
 // 育つのは配合したフレーバーの熟練度だけ。ステータスは増えず、体力24を使う。
-import { DB } from "../core/data.js";
+import { homeRigFile } from "../core/scene-art.js";
+import { DB, img } from "../core/data.js";
 import { state, save } from "../core/state.js";
 import { growthLesson } from "../core/growth-effects.js";
 import { addStamina, staminaAfter, maxStamina } from "../core/stats.js";
@@ -15,14 +17,17 @@ import { modal, toast } from "../core/ui.js";
 import { emit } from "../core/bus.js";
 import { play, vnTest } from "../vn/engine.js";
 import { flavorStock, addFlavorStock, ownedFlavorIds } from "./shop.js";
+import { markNotedMixTried } from "./cafe-ideas.js";
 import { evaluateMix, goldenLabel } from "../craft/steps.js";
 import { mixPercents } from "../craft/mix-ratio.js";
 import { homeRig, homeRigXp } from "./home-rig.js";
-import { chapterThreeScenes } from "../chapters/ch3-scenes.js";
+import { tasteDistant } from "./taste-distant.js";
+import { settleResearch } from "./home-research.js";
 
 export const HOME_GRAMS = 12;
 export const HOME_STAMINA = -24;
-const HOME_BG = "res://assets/backgrounds/bg_home_night.png";
+// 窓辺のローテーブルの寄り。その夜に使う台を天板の真ん中に置く（core/scene-art.js の HOME_SHISHA_BG）
+export const HOME_BG = "res://assets/backgrounds/bg_home_shisha_night.png";
 
 const leafName = (id) => String(DB.flavorById?.[id]?.short_name || DB.flavorById?.[id]?.name || id).split(" ").pop();
 const familyOf = (id) => DB.flavorById?.[id]?.family || id;
@@ -36,10 +41,11 @@ export function tasteOf(info) {
   return "meh";
 }
 
-/** レシピ帳から作るときの配合（12g）。黄金比があればそれで、なければ最初の葉を主役に 2:1:1…。在庫が足りなければ null */
+/** レシピ帳から作るときの配合（12g）。黄金比があればそれで、なければ割合の目安（ratio）、どちらも無ければ最初の葉を主役に 2:1:1…。在庫が足りなければ null */
 export function recipeMix(recipe, { stockOf = flavorStock, owned = ownedFlavorIds() } = {}) {
   if (!recipe?.flavors?.length) return null;
-  const weights = recipe.golden ? recipe.flavors.map((f) => recipe.golden[f] || 0) : recipe.flavors.map((_, i) => (i === 0 ? 2 : 1));
+  const table = recipe.golden || recipe.ratio;
+  const weights = table ? recipe.flavors.map((f) => table[f] || 0) : recipe.flavors.map((_, i) => (i === 0 ? 2 : 1));
   const total = weights.reduce((a, b) => a + b, 0);
   if (!(total > 0)) return null;
   // 最大剰余法で合計を必ず12gに
@@ -68,7 +74,7 @@ export function homeShishaOffer(s = state, { eve = false } = {}) {
   return rig;
 }
 
-/** 一服の結果を反映する（葉を減らす・体力・レシピ帳）。呼び出し側は同じ同期処理で成長も付与してから保存する */
+/** 一服の結果を反映する（葉を減らす・体力・聞いた配合の記録）。呼び出し側は同じ同期処理で成長も付与してから保存する */
 export function applyHomeShisha(mix, rig, s = state) {
   const entries = Object.entries(mix || {});
   if (s.flags._home_shisha_day === dayKey(s) || entries.some(([id, g]) => !DB.flavorById[id] || !Number.isFinite(g) || g <= 0 || flavorStock(id) < g)
@@ -83,10 +89,10 @@ export function applyHomeShisha(mix, rig, s = state) {
   }
   const info = evaluateMix({ mode: "home", mix, equip: { bowl: s.equip?.bowl || "silicone_bowl" } });
   const taste = tasteOf(info);
-  // 自分で組んで当てたレシピはレシピ帳へ。発見によるセンス加算も行わない。
-  const found = info.recipe && !s.recipes?.[info.recipe.id] ? info.recipe : null;
-  if (found) (s.recipes ||= {})[found.id] = { day: s.day, home: true };
-  return { info, taste, found, masteryGains, mix: { ...mix } };
+  markNotedMixTried(s, info.recipe);
+  // 研究（HSN05・HSN06）: 味が遠い間（第2章の味覚不調）は、割合の手応えも分からないので進めない
+  const research = tasteDistant(s) ? null : settleResearch(s, mix);
+  return { info, taste, masteryGains, research, mix: { ...mix } };
 }
 
 // ---------------------------------------------------------------- 画面
@@ -186,19 +192,8 @@ const FLAVOR_IMPRESSIONS = {
   lime: "レモンより青くて、後味が短いんだな",
   biscuit: "焼いた小麦の香ばしさに、バターの甘さがある",
 };
-/**
- * 物語の味覚不調（第2章DAY5で始まる）。第3章の東京で「ダブルアップルの輪郭」（ch3_taste_return）を読むまで戻らない。
- * 東京へ発つ前の地元の3日（ch3_prep_opening「無理に吸って確かめるな」）と東京の前半も不調のまま。第4章以降は戻った後。
- * 保存は変えない（第3章の進み具合は flags._ch3_intro.stage を読むだけ）。
- */
-export function tasteDistant(s = state) {
-  if (!s?.flags?._ch2_taste_distant) return false;
-  if (s.chapter === 2) return true;
-  if (s.chapter !== 3) return false;
-  const stage = s.flags._ch3_intro?.stage;
-  const returned = chapterThreeScenes(s).findIndex((scene) => scene.id === "ch3_taste_return");
-  return !(Number.isInteger(stage) && returned >= 0 && stage > returned);
-}
+// 味覚不調の判定は daily/taste-distant.js（大会での配合の発見・HSN10 と共通）。ここからも読めるよう出し直す
+export { tasteDistant };
 
 /** 場面の台本（地の文＋はじめの心の声）。全角48字以内・手動改行なし */
 export function homeShishaDialogue(result, rig, random = Math.random, { distant = false } = {}) {
@@ -211,15 +206,30 @@ export function homeShishaDialogue(result, rig, random = Math.random, { distant 
     { type: "sfx", id: "coalPlace" },
     { type: "sfx", id: "bubbling" },
     ...(impressions.length ? impressions : ["（今夜の味を、またゆっくり確かめたい）"]).map(text => ({ speaker: "hajime", face: "normal", text }))];
+  if (!distant) lines.push(...researchLines(result.research, result.mix));
   lines.push({ type: "sfx", id: "crackle" });
   lines.push({ speaker: "hajime", face: "normal", text: distant
     ? "（また香りを感じられる日に。片付けたら今日は寝よう）"
     : "（この味の感触、覚えておこう。片付けたら今日は寝よう）" });
   // 会話の間だけ夜の曲に替え、終わったら元の曲へ戻る。味覚不調の章は ch2 の既存曲に合わせる
   const bgm = distant ? "bgm_taste_distant" : "kansetsu_shomei_to_black_coffee";
-  // #2447 item10: この場面だけ、卓上・床の台を本文ボックスの上辺まで持ち上げて全体を見せる
-  // （台の下半分が会話ウィンドウに隠れないように）。他の家の場面は従来どおり机へ接地させる。
-  return { dialogue_id: "home_shisha_night", metadata: { bg: HOME_BG, bgm, lift_scene_props: true }, lines };
+  // 背景は窓辺の卓の寄りで、台は会話の帯より上の天板に置いてある（#2447 item10 の持ち上げ lift_scene_props は要らない）
+  return { dialogue_id: "home_shisha_night", metadata: { bg: HOME_BG, bgm }, lines };
+}
+
+/** 研究の手応え（HSN05・HSN06）。見つけた・近い・組み合わせは合っている、の一言。全角48字以内・手動改行なし */
+export function researchLines(research, mix = {}) {
+  if (!research?.recipe) return [];
+  const names = Object.keys(mix).filter((id) => mix[id] > 0).map(leafName).join("と");
+  const say = (text, face = "normal") => ({ speaker: "hajime", face, text });
+  if (research.level === "found") {
+    return [say(`（……これだ。${names}がひとつの味にまとまった）`, "surprise"), say(`（レシピ帳に「${research.recipe.name}」と書いておこう）`, "smile")];
+  }
+  if (research.level === "near") {
+    return [research.short ? say(`（${leafName(research.short)}をもう少し足したら、化けそうな気がする）`)
+      : say(`（${leafName(research.long)}を少し控えたら、化けそうな気がする）`)];
+  }
+  return [say(`（${names}。この組み合わせには、まだ先がありそうだ）`)];
 }
 
 /** 自分で配合する（合計12gちょうど）。決めたら mix、やめたら null */
@@ -237,7 +247,7 @@ async function chooseMix() {
       if (next) mix[id] = next; else delete mix[id];
       redraw();
     };
-    const row = el("div.home-mix-row", [
+    const row = el("div.home-mix-row", { dataset: { flavor: id } }, [
       el("span.home-mix-name", { text: `${leafName(id)}（残り${flavorStock(id)}g） ${masteryLabel(state, id, DB.flavorById)}` }),
       el("button.fr-btn", { text: "−", "aria-label": `${leafName(id)}を1g減らす`, dataset: { test: `home-minus-${id}` }, onclick: () => change(-1) }),
       g,
@@ -283,7 +293,7 @@ async function chooseRecipe(current) {
     el("p", { text: `自分の葉を合計${HOME_GRAMS}g使う。` }),
     el("ul", stock.map(({ id, g, before }) => el("li", {
       text: `${DB.flavorById[id].short_name || DB.flavorById[id].name}：${g}g使用 → 残り${before - g}g`,
-      dataset: { test: `home-recipe-leaf-${id}` },
+      dataset: { test: `home-recipe-leaf-${id}`, flavor: id, grams: g },
     }))),
     el("p", { text: `体力を使う。体調：${condition(before)} → ${condition(after)}`, dataset: { test: "home-recipe-condition" } }),
   ]);
@@ -316,11 +326,16 @@ export async function runHomeShisha({ eve = false } = {}) {
   while (!mix) {
     if (!current()) return false;
     const canRecipe = (DB.recipes || []).some((r) => state.recipes?.[r.id] && recipeMix(r));
+    const rigArt = homeRigFile(rig.id);
     const how = await modal({ title: "寝る前の家シーシャ", className: "home-shisha-dialog",
-      body: `まだ体力に余裕がある。${rig.name}で家シーシャをする？ 自分の葉${HOME_GRAMS}gと体力を使う。使った味の熟練度が育つ。`,
+      body: el("div.home-shisha-setup", [
+        rigArt ? el("img", { src: img("ui/scene_props/" + rigArt), alt: "" }) : null,
+        el("div", [el("b", { text: rig.name }), el("p", { text: "明かりを落として、葉の缶を並べる。今夜はどの香りにしよう。" }),
+          el("small", { text: `葉${HOME_GRAMS}gと体力を使う。熟練度が育ち、組み合わせしだいでレシピが見つかる。` })]),
+      ]),
       options: [
-        { label: "家シーシャをする（フレーバーを選ぶ）", value: "mix", primary: true, test: "home-shisha-mix" },
-        ...(canRecipe ? [{ label: "家シーシャをする（レシピ帳）", value: "recipe", test: "home-shisha-recipe" }] : []),
+        { label: "葉を選んで作る", value: "mix", primary: true, test: "home-shisha-mix" },
+        ...(canRecipe ? [{ label: "レシピ帳から作る", value: "recipe", test: "home-shisha-recipe" }] : []),
         { label: "今日は寝る", value: null, test: "home-shisha-skip" },
       ] });
     if (!how || !current()) return false;
@@ -331,8 +346,8 @@ export async function runHomeShisha({ eve = false } = {}) {
   // 消費・実施済み印・成長を、会話や再読み込みを挟む前に一括で保存する。
   if (!result) return false;
   save();
-  if (result.found) toast(`📖 レシピ帳に書き加えた「${result.found.name}」`, { kind: "good", se: "page" });
-  if (result.info.golden === "hit") toast(`✨ 黄金比！ ${result.info.recipe.name}は ${goldenLabel(result.info.recipe)}`, { kind: "good", se: "twinkle" });
+  if (result.info.golden === "hit") toast(`✨ 黄金比！ ${goldenLabel(result.info.recipe)}`, { kind: "good", se: "twinkle" });
+  if (result.research?.level === "found") toast(`📖 レシピ帳に書き加えた「${result.research.recipe.name}」`, { kind: "good", se: "page" });
   await play(homeShishaDialogue(result, rig, Math.random, { distant: tasteDistant() }));
   if (state !== owner) return true;
   notifyMastery(result.masteryGains, result.mix);

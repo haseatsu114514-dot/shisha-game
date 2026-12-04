@@ -25,8 +25,8 @@ export const CH4_PRIZE = 500000;
 // 第4章の場所と場面の背景対応。
 export const CH4_PLACE_BG = Object.freeze({
   mosque: "bg_dubai_map_dusk", // 内省の現行代替背景を維持（#1788 の画像選別は別作業）
-  map: "bg_dubai_map",            // #1177 選定マップ（ch4_dubai_10・真昼）
-  mapDusk: "bg_dubai_map_dusk",   // #1177 候補4（ch4_dubai_04・夕景）。前夜日（DAY4）の自由行動マップに使う
+  map: "bg_dubai_map",            // クリークと橋のある夕景を、同じ構図のまま昼の光にした版
+  mapDusk: "bg_dubai_map_dusk",   // クリークと橋を見下ろす夕景。夜の行動枠と旧行程の前夜日に使う
   souq: "bg_dubai_souq_day",
   festa: "bg_dubai_festa",
   center_cafe: "bg_dubai_cafe_day",
@@ -131,6 +131,8 @@ export const CH4_EVE_DAY = 4;
 export const CH4_TOURNAMENT_DAY = 5;
 // ドバイも日常ループで遊ぶ行程（版2・VOL04・2026-11-02 オーナー「3も4も14日」）。DAY1〜12は日常（昼夜1行動ずつ。
 // chapters/ch4-dubai-daily.js）、DAY13は前夜祭と前夜（今までの「前夜」の流れ）、DAY14が世界大会。
+export const DUBAI_DEADLINES = Object.freeze({ festa: 6, first: 8, second: 11 });
+export const NARU_TALK_DEADLINES = Object.freeze([2, 4, 10]);
 export const CH4_DAILY_EVE_DAY = 13;
 export const CH4_DAILY_TOURNAMENT_DAY = 14;
 export const chapterFourDaily = value => value?.chapter === 4 && value.flags?._ch4?.routeVersion === 2;

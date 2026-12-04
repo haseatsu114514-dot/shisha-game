@@ -102,7 +102,7 @@ await suite("affinity-gates", async check => {
         await target[options.hasTouch ? "tap" : "click"]();
       };
       await act('[data-test="reply-0"]');
-      const feedback = page.locator(".lime-note").filter({ hasText: "♡ ほんの少し仲良くなった" });
+      const feedback = page.locator(".lime-note").filter({ hasText: "♡ 仲が少し深まった" });
       await feedback.waitFor(); assert.equal(await feedback.count(),1);
       await assertFits(page,".lime-note");
       await page.locator('[data-test="phone-next"]').waitFor();
@@ -136,10 +136,10 @@ await suite("affinity-gates", async check => {
         const out = [];
         for (const id of ["tsumugi", "minto", "rio"]) for (const value of [0, 1]) {
           let s = G.fresh(); s.story[id] = id === "minto" ? 4 : 3;
-          s.affinity[id] = 30; s.fortune = { char: id };
+          s.affinity[id] = 30;
           for (let i = 0; i < 20; i++) G.stats.gainAffinity(id, 10);
           const locked = { points: s.affinity[id], level: G.stats.affinityLevel(id),
-            waiting: G.stats.affinityGateWaiting(id), fortune: s.fortune ?? null,
+            waiting: G.stats.affinityGateWaiting(id),
             held: s.flags[`_${id}_affinity_waiting_pts`] || 0, early: G.stats.releaseAffinity(id) };
           G.core.save(); G.core.newGame(); G.core.load(); s = G.core.state;
           G.vn.vnTest.choose = scene => scene.includes("bond_question") ? 1 - value : 0;
@@ -175,8 +175,9 @@ await suite("affinity-gates", async check => {
         return out;
       });
       for (const r of rows) {
-        assert.equal(r.locked.points, 204); // 占いは最初の1回だけ×1.5（pack18・71dda357 で×2から）: 30＋12.75＋19×8.5 assert.equal(r.locked.level, 5); assert(r.locked.waiting);
-        assert.equal(r.locked.held, 0); assert.equal(r.locked.early, 0); assert.equal(r.locked.fortune, null);
+        assert.equal(r.locked.points, 30 + 20 * 10 * .85);
+        assert.equal(r.locked.level, 5); assert(r.locked.waiting);
+        assert.equal(r.locked.held, 0); assert.equal(r.locked.early, 0);
         // Numeric hearts are independent; completion/finale prerequisites are still separate.
         assert.equal(r.opened.level, 5); assert(!r.opened.waiting);
         assert.equal(r.opened.rescued, 0);

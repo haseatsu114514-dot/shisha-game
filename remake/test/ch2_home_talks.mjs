@@ -45,6 +45,16 @@ for (const [spot, ids] of Object.entries(CH2)) {
     assert(!/が(少し|かなり|大きく)?上がった/.test(JSON.stringify(all[id])), `${id}: the visit gives growth, not the script`);
   }
 }
+// 栞との私服の散歩は、私的な待ち合わせを読んだ保存で一度だけ。
+{
+  const id = "cafe_ch2_shiori_walk";
+  const flags = { _minto_private_done: true };
+  assert.notEqual(encounters.spotEncounterDue("cafe", 2, save(2), all), id);
+  assert.equal(encounters.spotEncounterDue("cafe", 2, save(2, flags), all), id);
+  const end = all[id].lines.at(-1);
+  assert.deepEqual(end, { type: "set_flag", flag: "_spot_seen_cafe_ch2_shiori_walk" });
+  assert.notEqual(encounters.spotEncounterDue("cafe", 4, save(2, { ...flags, [end.flag]: true }), all), id);
+}
 // 味の不調を知る前は、喫茶こはくの味の回を出さない。観音堂は昼だけ
 assert.equal(encounters.spotEncounterDue("cafe", 5, save(2, { _spot_seen_cafe_ch2_commute: true }), all) === "cafe_ch2_taste", false);
 assert.equal(encounters.spotEncounterDue("kannon", 5, save(2, {}, { slot: 1 }), all) === "kannon_ch2_wish", false);
@@ -298,7 +308,7 @@ for (const [id, scenes] of [["adam", ["ch2_adam_ticket_machine", "ch2_adam_yuzug
 // #3097 第5弾: tonariへ客として来た日の、窓際の席のつむぎ3本（第2章だけ・並びの順に一来店一本・一度きり）。
 // 第3章・第4章の送り出し（prep）は準備期間だけなので、第2章の会話とは重ならない
 {
-  const scenes = ["ch2_tsumugi_charcoal_bread", "ch2_tsumugi_train_cat", "ch2_tsumugi_customer_seat"];
+  const scenes = ["ch2_tsumugi_charcoal_bread", "ch2_tsumugi_train_cat", "ch2_tsumugi_customer_seat", "ch2_tsumugi_window_paper"];
   const seen = {};
   for (const scene of scenes) {
     state = rioSave({ story: { tsumugi: 2 }, flags: { ...seen } });
@@ -355,7 +365,7 @@ const prepModule = await loadWithStubs("remake/js/chapters/ch2-preparation.js", 
   "./ch2-city-data.js": { MAP: { day: "map", night: "night" }, STOPS: Object.keys(ROOMS).map(id => ({ id, name: id })), ROOMS },
   "./ch2-progress.js": { dayOneProgress: () => ({ startDay: 15 }) },
   "./ch2-story.js": { chapterTwoNights: () => ({}), storyVisitDue: () => null },
-  "./ch2-story-data.js": { agehaStoryScene: () => null, agehaLaterScene: () => null, AGEHA_LATER_SCENES: [], chapterTwoDaySceneDue: () => null, syncAgehaVibes: () => 0 },
+  "./ch2-story-data.js": { strawberryTrialReady: () => false, agehaStoryScene: () => null, agehaLaterScene: () => null, AGEHA_LATER_SCENES: [], chapterTwoDaySceneDue: () => null, syncAgehaVibes: () => 0 },
   "../core/affinity-stages.js": { CH2_VISIT_STORIES: {} },
   "../core/growth.js": { consultLessons: async () => [] },
   "./ch2-purikura.js": { offerAgehaPurikura: async () => true },

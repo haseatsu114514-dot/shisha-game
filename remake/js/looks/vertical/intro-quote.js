@@ -1,14 +1,18 @@
-// 「／」は、幅が足りない時にだけ使う台詞の切れ目。かぎ括弧も隣の文節と一緒に運ぶ。
 import { el } from "../../core/util.js";
+import { introQuoteParts, plainLine } from "../../vn/intro-art.js";
 
-export function introQuote(line) {
-  const parts = `「${line ?? ""}」`.split(line?.includes("／") ? "／" : /(?<=、)/u);
+export function introQuote(raw = "") {
+  const text = `「${plainLine(raw)}」`;
+  const length = [...text].length;
+  const parts = length <= 14 ? [text] : introQuoteParts(raw);
   const quote = el("p.vt-cv-quote");
-  // 2つの文節は長い方が1行に収まるサイズまで。区切りのない台詞は大きい字で均等に折る。
-  if (parts.length > 1) quote.style.setProperty("--quote-columns", Math.max(...parts.map(part => [...part].length)));
-  for (const [i, part] of parts.entries()) {
-    if (i) quote.append(/[！？♪]$/.test(parts[i - 1]) ? " " : el("wbr"));
-    quote.append(el("span.vt-cv-phrase", { text: part }));
+
+  // 短い台詞は一行。長い台詞は文節の長い方に字の大きさを揃える。
+  if (length <= 14 || parts.length > 1) {
+    quote.style.setProperty("--quote-columns", Math.max(...parts.map(part => [...part].length)));
+    quote.replaceChildren(...parts.map(part => el("span.vt-cv-phrase", { text: part })));
+  } else {
+    quote.textContent = text;
   }
   return quote;
 }

@@ -47,7 +47,8 @@ export function cumulativeRankMeasured(cs, live = null) {
   return false;
 }
 
-export function cumulativeRankScore(cs, flavors, live = null) {
+/** 工程ごとの得点（重み付き）と、その工程を満点で終えた時の得点。合計の割り方は cumulativeRankScore と同じ。 */
+function cumulativeRankParts(cs, flavors, live = null) {
   const steps = new Set(cs.rankSteps);
   if (steps.has("setup")) steps.add("water");
   const mastery = cs.mixInfo ? mixMasteryProfile({ flavorMastery: cs.masteryAtStart }, cs.mix, flavors).progress : 0;
@@ -76,14 +77,14 @@ export function cumulativeRankScore(cs, flavors, live = null) {
   // 各工程の実績から毎回計算する。描き直しや結果カードで同じ失敗を二度引かない。
   const holes = cs.holeRankTally ?? cs.holes?.tally;
   const loss = {
-    holes: Math.min(4, (holes?.shallow || 0) * .65 + ((holes?.rough || 0) + (holes?.tooClose || 0)) * .35),
+    holes: Math.min(6, (holes?.shallow || 0) * .8 + ((holes?.rough || 0) + (holes?.tooClose || 0)) * .35),
     water: missesWaterLine ? Math.min(4, 1 + (100 - water.score) / 24) : 0,
     heat: coalRankLoss(heat),
-    steam: Math.min(8, (cs.steamLive?.hits ?? cs.steam?.hits ?? 0) * 1.25),
+    steam: Math.min(11, (cs.steamLive?.hits ?? cs.steam?.hits ?? 0) * 1.5),
   };
   for (const key of Object.keys(pulls)) {
     const extra = cs.pullRankLive?.step === key ? cs.pullRankLive.extra : pulls[key]?.extraPulls;
-    loss[key] = Math.min(6, (extra || 0) * 2);
+    loss[key] = Math.min(8, (extra || 0) * 2.5);
   }
   const draw = live?.step === "shisha" ? live.pull : cs.pullDone ? cs.pull : null;
   const drawCount = cs.pullRankLive?.step === "pull" ? cs.pullRankLive.pulls ?? draw?.pulls : draw?.pulls;
@@ -105,7 +106,8 @@ export function cumulativeRankScore(cs, flavors, live = null) {
     const steamScore = cs.steamLive && live?.step === "steam" ? live.score : scores.steam || 0;
     scores.steam = withBonus(safeTime) * 20 + steamScore * withBonus(elapsed) * .8;
   }
-  let earned = 0, possible = 0;
+  const earned = {}, best = {};
+  let possible = 0;
   for (const [key, weight] of Object.entries(WEIGHTS)) {
     if (!steps.has(key)) continue;
     if (key === "holes" && (cs.holes?.skipped || !usesFoil(cs))) continue;
@@ -113,8 +115,30 @@ export function cumulativeRankScore(cs, flavors, live = null) {
     const quality = Number.isFinite(scores[key]) ? Math.min(100, Math.max(0, scores[key])) : 0;
     const growth = key === "water" ? 5 * board : practiced;
     // 育成分はその工程を高精度に仕上げた時に得る。
-    earned += weight * (.92 * quality + growth * Math.max(0, (quality - 75) / 25)) / 100 + (bonusByStep[key] || 0) - (loss[key] || 0);
+    earned[key] = weight * (.92 * quality + growth * Math.max(0, (quality - 75) / 25)) / 100 + (bonusByStep[key] || 0) - (loss[key] || 0);
+    best[key] = weight * (92 + growth) / 100 + (BEST_BONUS[key] || 0);
   }
   // 単工程の教材だけで一台分のランクを得ることはない。
-  return Math.round(1000 * Math.max(0, earned) / Math.max(60, possible)) / 10;
+  return { earned, best, possible: Math.max(60, possible) };
+}
+const BEST_BONUS = { heat: 1.2, pull: 1.1 };
+
+export function cumulativeRankScore(cs, flavors, live = null) {
+  const { earned, possible } = cumulativeRankParts(cs, flavors, live);
+  const total = Object.values(earned).reduce((sum, value) => sum + value, 0);
+  return Math.round(1000 * Math.max(0, total) / possible) / 10;
+}
+
+/**
+ * 工程中のゲージの帯（#4567）。その工程の点が0の時（ほかの工程の分だけ）から、満点で終えた時までを
+ * ランクの点と同じ物差しで返す。value は今の位置（その工程の進み具合と出来、ミスの減点も含む）。
+ * value は0で止めないので、前の工程の減点が大きくても一操作ごとに動く。0以上では cumulativeRankScore と同じ値。
+ * step は water / holes / heat / steam / pull / care1 / care2。この一台で採点しない工程は null。
+ */
+export function cumulativeRankWindow(cs, flavors, step, live = null) {
+  const { earned, best, possible } = cumulativeRankParts(cs, flavors, live);
+  if (!(step in best)) return null;
+  const total = Object.values(earned).reduce((sum, value) => sum + value, 0);
+  const others = Object.entries(earned).reduce((sum, [key, value]) => key === step ? sum : sum + value, 0);
+  return { from: 100 * others / possible, to: 100 * (others + best[step]) / possible, value: Math.round(1000 * total / possible) / 10 };
 }

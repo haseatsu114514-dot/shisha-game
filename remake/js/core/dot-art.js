@@ -18,7 +18,7 @@ const DOT_BACKGROUNDS_CH1 = [
   "peppermint", "bg_fookah_showroom", "bg_cafe_day", "bg_cafe_night", "bg_kannon_day",
   "bg_tonari_inside_day", "bg_tonari_inside_night", "bg_choizap_day", "bg_choizap_night",
   "kemurikusa", "bg_shop", "bg_street_day", "bg_street_night", "bg_eden_shop",
-  "bg_c_station_day", "bg_c_station_night", "bg_c_station_lobby", "bg_home_day", "bg_home_night",
+  "bg_c_station_day", "bg_c_station_night", "bg_c_station_lobby", "bg_home_day", "bg_home_night", "bg_home_shisha_night",
   "bg_tournament_stage",
 ];
 // 第2章の東京まわり。bg_axe_lane* は斧投げのミニゲームの当たり位置が絵の構図に紐づくため含めない
@@ -73,4 +73,19 @@ export function dotBackgroundRel(name) {
   if (!name) return null;
   const plain = String(name).replace(/_overcast(_(?:day|night))\.png$/, "$1.png");
   return DOT_BACKGROUNDS.has(plain) ? `backgrounds/dot/${plain.replace(/\.png$/, ".webp")}` : null;
+}
+
+/**
+ * 縦画面で、16:9 の背景のどこを縦に切り抜いて見せるか（横の位置 0〜100%。CSS の background-position と同じ意味。#4484・BGU15）。
+ * 縦画面の上の絵は横幅の約35%しか見えない。元の16:9の絵を参考に全面で描き直したドット背景のうち、
+ * 中央（50）では場所の特徴が偏る絵だけを書く。書いていない絵・ドット絵を切った時の絵は中央のまま。
+ * MELTY PUFF は、左に豹柄のソファとクマ、右にプリクラが並ぶ所（立ち絵が真ん中に立っても両側が見える）。
+ */
+export const DOT_VERTICAL_FOCUS = Object.freeze({
+  "bg_ageha_shop.png": 36,
+});
+/** 背景の URL（img/backgrounds/dot/…）→ 縦画面の切り抜きの横位置。決めていない絵は null（呼び出し側の既定＝中央） */
+export function dotVerticalFocus(url) {
+  const match = /\/backgrounds\/dot\/([^/?#]+)\.webp(?:[?#]|$)/.exec(String(url || ""));
+  return match ? DOT_VERTICAL_FOCUS[`${match[1]}.png`] ?? null : null;
 }

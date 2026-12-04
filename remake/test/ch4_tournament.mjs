@@ -4,8 +4,9 @@ import { newState, setState, saveToSlot, loadFromSlot } from "../js/core/state.j
 import { DB } from "../js/core/data.js";
 import { advanceToChapterFour, CH4_PROLOGUE, completeChapterFourScene, chapterFourTournamentOutcome,
   chapterFourAfterDefeat, CH4_PRIZE } from "../js/chapters/ch4-progress.js";
+import { chapterFourResultScript } from "../js/chapters/ch4-morning.js";
 import { chapterFourMatch, startChapterFourCraft, beginChapterFourStep, finishChapterFourStep,
-  recoverChapterFourStep, resetChapterFourCraft, CH4_JUDGES, CH4_CONTESTANTS, CH4_RIVAL_CURVE, chapterFourStandings,
+  recoverChapterFourStep, resetChapterFourCraft, CH4_JUDGES, CH4_CONTESTANTS, CH4_RIVAL_CURVE, chapterFourJudges, chapterFourStandings,
   CH4_RULES_VERSION, CH4_SPEND, CH4_LEGACY_SPEND, CH4_LEGACY_RIVAL_CURVE, CH4_V3_RIVAL_CURVE, CH4_VOTE_AFTER_STEPS, chapterFourRetryContext } from "../js/chapters/ch4-tournament-state.js";
 import { liftRivalScore, setRivalScoreObserver } from "../js/core/ngplus-difficulty.js";
 // Shared score/served-eval imports browser audio; only its visibility observer runs at module load.
@@ -18,7 +19,8 @@ delete globalThis.document;
 const read = file => JSON.parse(fs.readFileSync(new URL(`../../data/${file}.json`, import.meta.url)));
 DB.flavorById = Object.fromEntries(read("flavors").flavors.map(row => [row.id, row]));
 DB.equipById = Object.fromEntries(read("equipment").equipment.map(row => [row.id, row]));
-const finalScene = read("dialogue/ch4_main").dialogues.find(row => row.dialogue_id === "ch4_final");
+const chapterFourDialogues = read("dialogue/ch4_main").dialogues;
+const finalScene = chapterFourDialogues.find(row => row.dialogue_id === "ch4_final");
 function entry() {
   const value = newState();
   Object.assign(value, { chapter: 3, phase: "cleared", day: 45, weatherSeed: 0 });
@@ -69,6 +71,11 @@ function drive(value, cs, { failAt = -1, failureKind = "burnt" } = {}) {
   }
   return chapterFourMatch(value);
 }
+// 旧保存は当時の審査員の票だけを持つ。
+function useLegacyRules(p, version) {
+  p.rulesVersion = version;
+  p.votes = Object.fromEntries(chapterFourJudges(p).map(judge => [judge, p.votes[judge]]));
+}
 // No fixed victory or prize from the opening; a complete real-scored run wins and pays only once.
 {
   const value = entry(), money = value.money;
@@ -79,12 +86,13 @@ function drive(value, cs, { failAt = -1, failureKind = "burnt" } = {}) {
   assert.equal(p.result.total, 96);
   assert.equal(p.voted, 4);
   assert.equal(p.result.careHistory.length, 2);
+  assert.deepEqual(Object.keys(p.votes), ["sensu", "da_silva", "emil", "dr_charcoal"]);
   for (const judge of CH4_JUDGES) assert.equal(CH4_CONTESTANTS.reduce((sum, id) => sum + p.votes[judge][id], 0), 10);
   for (const judge of CH4_JUDGES) for (const id of CH4_CONTESTANTS) {
     assert.equal(p.roundVotes.reduce((sum, round) => sum + (round[judge].points[id] || 0), 0), p.votes[judge][id]);
   }
   assert(p.result.rows.every(row => row.points >= 1));
-  assert.equal(p.result.rows.reduce((sum, row) => sum + row.points, 0), 34);
+  assert.equal(p.result.rows.reduce((sum, row) => sum + row.points, 0), 44);
   assert.deepEqual(p.result.rows.map(row => [row.id, row.rank]),
     chapterFourStandings({ ...p, baseVotes: undefined }).map(row => [row.id, row.rank]));
   assert.equal(chapterFourTournamentOutcome(value), "win");
@@ -95,6 +103,17 @@ function drive(value, cs, { failAt = -1, failureKind = "burnt" } = {}) {
   assert.equal(value.money, money + CH4_PRIZE);
   assert.equal(chapterFourAfterDefeat(value), false);
   assert.deepEqual(chapterFourMatch(JSON.parse(JSON.stringify(value))).result, p.result);
+}
+// 旧試合の結果を再開した保存では、当時の審査員の講評を読む。
+{
+  const source = chapterFourDialogues.find(row => row.dialogue_id === "ch4_result");
+  const value = entry();
+  const p = chapterFourMatch(value);
+  const current = chapterFourResultScript(source, value, {});
+  assert(current.lines.some(line => line.speaker === "dr_charcoal"));
+  useLegacyRules(p, 4);
+  const legacy = chapterFourResultScript(source, value, {});
+  assert.deepEqual(legacy.lines, current.lines.filter(line => line.speaker !== "dr_charcoal"));
 }
 // 版3では同じ記録から審査員ごとの票が分かれ、一律に高い記録では一致する。
 {
@@ -108,8 +127,15 @@ function drive(value, cs, { failAt = -1, failureKind = "burnt" } = {}) {
   assert.equal(p.result.rulesVersion, CH4_RULES_VERSION);
   assert(new Set(CH4_JUDGES.map(j => JSON.stringify(p.votes[j]))).size > 1, "審査員別の重みが実票に出る");
   const agreed = drive(entry(), craft(100));
-  assert(CH4_JUDGES.every(j => agreed.votes[j].hajime === 6), "満点の本命票は全審査員で一致する");
-  assert.deepEqual(agreed.result.rows.map(row => row.points), [19, 5, 5, 5], "他3人は比較票を分け合う");
+  for (const judge of CH4_JUDGES) {
+    const expected = agreed.roundVotes.reduce((sum, r) => {
+      const spend = Object.values(r[judge].points).reduce((a, b) => a + b, 0);
+      return sum + (spend >= 2 ? spend - 1 : spend);
+    }, 0);
+    assert.equal(agreed.votes[judge].hajime, expected, "満点の一台が各審査員の本命票を得る");
+  }
+  assert.equal(agreed.result.rows[0].id, "hajime");
+  assert(agreed.result.rows.slice(1).every(row => row.points > 1), "他3人にも比較票が入る");
 }
 // Poor complete craft loses; burnt/cold/leaf failure cannot be promoted to a completed victory.
 for (const [failAt, failureKind] of [[-1, null], [8, "burnt"], [9, "cold"], [10, "leaf"]]) {
@@ -304,7 +330,9 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
 {
   const startLegacy = (value, cs) => {
     startChapterFourCraft(value, cs);
-    chapterFourMatch(value).rulesVersion = 1;
+    const p = chapterFourMatch(value);
+    useLegacyRules(p, 1);
+    delete p.personalBallots;
   };
   // 回ごとに、各人が得た票と直後の途中順位を残しながら最後まで通す。
   const byRound = (value, cs) => {
@@ -317,7 +345,7 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
       if (step === 10) finalize(c);
       const p = finishChapterFourStep(value, c);
       if (p.voted === rounds.length) continue;
-      const got = id => CH4_JUDGES.reduce((sum, judge) => sum + p.votes[judge][id] - before[judge][id], 0);
+      const got = id => chapterFourJudges(p).reduce((sum, judge) => sum + p.votes[judge][id] - before[judge][id], 0);
       const rows = chapterFourStandings(p);
       rounds.push({ got: Object.fromEntries(CH4_CONTESTANTS.map(id => [id, got(id)])), leader: rows[0].id,
         rank: rows.find(row => row.id === "hajime").rank, top: rows.slice(0, 2).map(row => `${row.id}:${row.points}`) });
@@ -376,12 +404,13 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   value = entry();
   startLegacy(value, craft(89));
   for (let step = 0; step < 9; step++) { beginChapterFourStep(value); finishChapterFourStep(value, craft(89)); }
-  Object.assign(chapterFourMatch(value), { quality: { naru: 86, master_hookah: 87, sheikh: 88, hajime: 89 },
-    votes: Object.fromEntries(CH4_JUDGES.map(judge => [judge, { hajime: 3, naru: 0, master_hookah: 0, sheikh: 2 }])) });
+  const oldMatch = chapterFourMatch(value);
+  Object.assign(oldMatch, { quality: { naru: 86, master_hookah: 87, sheikh: 88, hajime: 89 },
+    votes: Object.fromEntries(chapterFourJudges(oldMatch).map(judge => [judge, { hajime: 3, naru: 0, master_hookah: 0, sheikh: 2 }])) });
   value = JSON.parse(JSON.stringify(value));
   const legacy = byRound(value, craft(89)).p.result;
   assert.equal(legacy.win, true);
-  for (const judge of CH4_JUDGES) assert.equal(CH4_CONTESTANTS.reduce((sum, id) => sum + legacy.votes[judge][id], 0), 10);
+  for (const judge of chapterFourJudges(legacy)) assert.equal(CH4_CONTESTANTS.reduce((sum, id) => sum + legacy.votes[judge][id], 0), 10);
   // 周回の持ち込み（NG+）の底上げは、回ごとの値にそれぞれ掛かる。
   value = entry();
   value.cycle = 2;
@@ -400,10 +429,9 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   });
   for (const id of Object.keys(CH4_LEGACY_RIVAL_CURVE)) assert.equal(lifted.quality[id], liftRivalScore(CH4_LEGACY_RIVAL_CURVE[id][3], 1, 4));
 }
-// 2026-11-03: 新しい一台は版2、途中/結果の旧保存は版1で完走し、再挑戦でだけ更新する。
+// 新しい一台は版5で審査員4名。途中の旧保存は始めた版のまま完走し、再挑戦で更新する。
 {
-  // 版4（#3916 WIN12）: 新しい一台は版3から各回−2.5の曲線。版2・版3で始めた途中保存は版2・版3の曲線のまま。
-  assert.equal(CH4_RULES_VERSION, 4);
+  assert.equal(CH4_RULES_VERSION, 5);
   assert.deepEqual(CH4_SPEND, [2, 3, 2, 3]);
   assert.deepEqual(CH4_LEGACY_SPEND, [2, 3, 2, 3]);
   assert.deepEqual(CH4_V3_RIVAL_CURVE, { naru: [87, 94, 94.5, 92.5],
@@ -413,7 +441,9 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   const run = (value, cs) => {
     setState(value);
     startChapterFourCraft(value, cs);
-    chapterFourMatch(value).rulesVersion = 2; // 既存の版2シナリオを保持
+    const match = chapterFourMatch(value);
+    delete match.personalBallots;
+    useLegacyRules(match, 2);
     const rounds = [];
     let previous = 0;
     for (let step = chapterFourMatch(value).step; step < 11; step++) {
@@ -433,7 +463,7 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   assert.deepEqual(held.rounds.map(row => row.spent), [2, 3, 2, 3]);
   assert.equal(held.p.result.rulesVersion, 2);
   assert.equal(held.p.result.win, true);
-  for (const judge of CH4_JUDGES) assert.equal(Object.values(held.p.votes[judge]).reduce((sum, n) => sum + n, 0), 10);
+  for (const judge of chapterFourJudges(held.p)) assert.equal(Object.values(held.p.votes[judge]).reduce((sum, n) => sum + n, 0), 10);
   // 3回すべて1位なら確保した支持で勝てる。30%の最終票だけで毎回ひっくり返さない。
   const collapsed = craft(96); collapsed.careHistory[1].score = 56;
   const swept = run(entry(), collapsed);
@@ -463,7 +493,7 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
 
   let old = entry(), cs = craft(89);
   startChapterFourCraft(old, cs);
-  delete chapterFourMatch(old).rulesVersion;
+  useLegacyRules(chapterFourMatch(old), undefined);
   delete chapterFourMatch(old).baseVotes;
   for (let step = 0; step < 9; step++) { beginChapterFourStep(old); finishChapterFourStep(old, cs); }
   const committed = structuredClone(chapterFourMatch(old).votes);
@@ -476,17 +506,18 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
     beginChapterFourStep(old); const c = structuredClone(cs); if (step === 10) finalize(c); finishChapterFourStep(old, c);
   }
   assert.equal(p.result.rulesVersion, 1); assert.equal(p.result.win, true);
-  for (const judge of CH4_JUDGES) assert.equal(Object.values(p.votes[judge]).reduce((sum, n) => sum + n, 0), 10);
+  for (const judge of chapterFourJudges(p)) assert.equal(Object.values(p.votes[judge]).reduce((sum, n) => sum + n, 0), 10);
   const result = structuredClone(p.result), history = structuredClone(p.history);
   chapterFourMatch(old); assert.deepEqual(p.result, result); assert.deepEqual(p.history, history);
 
   // すべての投票境界と結果保存をJSON往復。旧規則を新規則で再採点せず、二重投票もしない。
-  for (const version of [1, 2]) {
+  for (const version of [1, 2, 3, 4]) {
+    const savedVersion = version === 1 ? undefined : version;
     const make = () => {
       const value = entry(); startChapterFourCraft(value, craft(89));
-      chapterFourMatch(value).rulesVersion = 2;
-      if (version === 1) delete chapterFourMatch(value).rulesVersion;
-      delete chapterFourMatch(value).baseVotes;
+      const match = chapterFourMatch(value);
+      useLegacyRules(match, savedVersion);
+      if (version < 4) delete match.baseVotes;
       return value;
     };
     const advance = (value, until) => {
@@ -503,11 +534,15 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
       const votes = structuredClone(chapterFourMatch(value).votes);
       if (boundary < 11) beginChapterFourStep(value);
       value = JSON.parse(JSON.stringify(value)); setState(value); recoverChapterFourStep(value);
-      assert.deepEqual(chapterFourMatch(value).votes, votes, `v${version} boundary ${boundary} keeps committed votes`);
+      const loaded = chapterFourMatch(value);
+      assert.deepEqual(loaded.votes, votes, `v${version} boundary ${boundary} keeps committed votes`);
+      assert.deepEqual(chapterFourJudges(loaded), ["sensu", "da_silva", "emil"]);
       startChapterFourCraft(value, craft(100)); // 保存済みの一台は上書きしない。
-      assert.equal(chapterFourMatch(value).rulesVersion, version === 1 ? undefined : 2);
+      assert.equal(loaded.rulesVersion, savedVersion);
       advance(value, 11);
-      assert.deepEqual(chapterFourMatch(value).result, expected, `v${version} boundary ${boundary} matches uninterrupted result`);
+      assert.deepEqual(loaded.result, expected, `v${version} boundary ${boundary} matches uninterrupted result`);
+      assert.deepEqual(Object.keys(loaded.result.votes), chapterFourJudges(loaded));
+      assert.equal(loaded.result.rows.reduce((sum, row) => sum + row.points, 0), version === 4 ? 34 : 30);
     }
   }
   // 新基準にも既存NG+の底上げを各回適用。最高の一台は持ち込み最大でも通せる。
@@ -524,13 +559,15 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   });
 
   const failed = entry(); startChapterFourCraft(failed, craft());
-  const prior = chapterFourMatch(failed); delete prior.rulesVersion;
+  const prior = chapterFourMatch(failed);
+  useLegacyRules(prior, undefined);
   beginChapterFourStep(failed); finishChapterFourStep(failed, { ...craft(), failed: "burnt" });
   assert.equal(prior.result.rulesVersion, 1);
   assert(resetChapterFourCraft(failed));
   assert.equal(prior.rulesVersion, CH4_RULES_VERSION); assert.equal(prior.result, null);
   assert.equal(prior.history[0].rulesVersion, 1, "Retry keeps the legacy result history");
   startChapterFourCraft(failed, craft()); assert.equal(prior.rulesVersion, CH4_RULES_VERSION);
+  assert.deepEqual(Object.keys(prior.votes), CH4_JUDGES);
 
   const mistakes = entry();
   const retry = chapterFourMatch(mistakes);
@@ -543,7 +580,7 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
 }
 // 不正な採点・保存は工程や一部の票を進める前に拒否する。
 {
-  for (const invalid of [null, 0, 5, "2", NaN]) {
+  for (const invalid of [null, 0, CH4_RULES_VERSION + 1, "2", NaN]) {
     const value = entry(); chapterFourMatch(value).rulesVersion = invalid;
     assert.throws(() => chapterFourMatch(value), /採点規則/);
   }

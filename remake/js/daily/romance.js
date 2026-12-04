@@ -115,7 +115,7 @@ const gateScene = (id) => ({
   lines: [
     { speaker: "", text: `（……${privateCall(id)}のことを考えると、胸の奥がずっと落ち着かない）` },
     { speaker: "", text: "（この気持ちに、名前をつけるなら——）" },
-    { type: "choice", choices: [
+    { type: "choice", prompt: "告白について聞かれている", choices: [
       { text: "今日、想いを伝えよう", next: "go" },
       { text: "……まだ、今は胸にしまっておく", next: "wait" },
     ] },
@@ -309,7 +309,7 @@ export async function playDate(id) {
     const result = await play(dateScene(id, venue), { growthScene: true });
     if (state !== owner || !result || result.cancelled) return false;
     state.lastDate[id] = state.day;
-    advanceDateTopic(id); // 読了時に次の話題へ進める（#4030）
+    advanceDateTopic(id); // 読了時に次の回へ進める（話題・いつものデート。#4030・LDS01）
     gainAffinity(id, 10);
   } finally { restorePrivate(); }
   // プチ修羅場（恋人が2人以上・一度きり）: 着信・気づきかけ・帰り道の誤爆。デートの場所のまま読み、報酬は無い

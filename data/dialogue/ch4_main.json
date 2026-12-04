@@ -98,6 +98,12 @@
           "text": "戻ってからの店、どうだった？"
         },
         {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_talk_seen_ch2_naru_sign_light",
+          "next_true": "sign_light"
+        },
+        {
           "speaker": "naru",
           "face": "smile",
           "text": "待ってたってさ。しばらく、あのノートを客に見せろって言われた"
@@ -181,7 +187,16 @@
           "text": "（どんな人が、どんな顔で座るんだろう。……ここの客を、ちゃんと見よう）"
         }
       ],
-      "comment": "予選突破は第3章で並行して描写済み。第4章冒頭では旅と休業から戻った話を短く拾い、第二代表として対等に再登場する。 SPC25（2026-11-15 オーナー指示「4章は武器風なかっこいいトングを持って行ったらボディチェックされるのいいかも」）: 冒頭に入国の荷物検査を足した。トングは実在するクナイ型（閉じると刃物に見え、開くと二枚に分かれる。オーナー提示の実物写真に合わせた）。なるは別の便で、案内板の前で合流するので、検査の場にはいない。 VOL21 第2弾（2026-11-27）: タクシーの運転手の「この街は、夜に座る」（ch4_story_night_seats が受ける）。"
+      "branches": {
+        "sign_light": [
+          {
+            "speaker": "naru",
+            "face": "smile",
+            "text": "看板は、昼から点けてる。……初日にRが切れて、また『煙、嫌』になってたけどな"
+          }
+        ]
+      },
+      "comment": "STK85: 第2章の看板の電球の回（ch2_naru_sign_light）を読んだ保存だけ、再開後の看板の灯りを一言で返す（休業の夜の消えた看板 STK81 の対）。 予選突破は第3章で並行して描写済み。第4章冒頭では旅と休業から戻った話を短く拾い、第二代表として対等に再登場する。 SPC25（2026-11-15 オーナー指示「4章は武器風なかっこいいトングを持って行ったらボディチェックされるのいいかも」）: 冒頭に入国の荷物検査を足した。トングは実在するクナイ型（閉じると刃物に見え、開くと二枚に分かれる。オーナー提示の実物写真に合わせた）。なるは別の便で、案内板の前で合流するので、検査の場にはいない。 VOL21 第2弾（2026-11-27）: タクシーの運転手の「この街は、夜に座る」（ch4_story_night_seats が受ける）。"
     },
     {
       "dialogue_id": "ch4_sumi_training",
@@ -373,12 +388,17 @@
         {
           "speaker": "",
           "face": "",
-          "text": "FESTAのブースに入ると、手拍子が一つ増えた。ダ・シルヴァ太陽が炭を置く。"
+          "text": "FESTAのブースに入ると、手拍子が一つ増えた。日に焼けた大柄な男が、炭を置く。"
         },
         {
           "speaker": "",
           "face": "",
           "text": "大会の間だけ、会場の一角に出した出張ブース。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "炭台の脇に、手書きの札が下がっていた。「店主 太陽」の横に、ローマ字で「TAIYO」。"
         },
         {
           "speaker": "",
@@ -1341,7 +1361,17 @@
         {
           "speaker": "pakki",
           "face": "smile",
-          "text": "審査席は千須会長、トプハーネのエミル……そして、FESTAの太陽！"
+          "text": "審査席は千須会長、チャコール博士、トプハーネのエミル！"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "炭を動かしたあとの煙も、四台とも見せてください"
+        },
+        {
+          "speaker": "pakki",
+          "face": "smile",
+          "text": "そして、FESTAの太陽！"
         },
         {
           "speaker": "",
@@ -1653,7 +1683,7 @@
     },
     {
       "dialogue_id": "ch4_result",
-      "comment": "VOL21 第2弾（2026-11-27）: 勝者発表の後、シェイクが歩いてくる前に審査員の講評（太陽・エミル・千須）。エミルは感動した時だけ母国語でつぶやく（Eline sağlık）。千須は講評を片づけの後に持ち越す（ch4_sensu_old_rival）。表彰式は ch4_morning の ch4_tournament_after_close の後なのでここに置かない。",
+      "comment": "勝者発表の後、シェイクが歩いてくる前に審査員の講評。エミルは感動した時だけ母国語でつぶやく（Eline sağlık）。博士は熱と煙を評する。千須は講評を片づけの後に持ち越す（ch4_sensu_old_rival）。表彰式は ch4_morning の ch4_tournament_after_close の後。",
       "lines": [
         {
           "speaker": "",
@@ -1808,6 +1838,16 @@
           "speaker": "emil",
           "face": "smile",
           "text": "「手に、健康を」。作った手に言う言葉だ。……帰っても、その手を休ませることだ"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "この会場は冷えます。炭を動かすと、煙にもすぐ出る"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "煙が薄くなってから、どう火を戻すか。四台、続けて吸えてよかったです"
         },
         {
           "speaker": "",
@@ -2902,6 +2942,7 @@
         },
         {
           "type": "choice",
+          "prompt": "迎えの配合について聞かれている",
           "id": "ch4_strategy_choice_pre",
           "choices": [
             {
@@ -3080,6 +3121,7 @@
         "ch4_strategy_menu": [
           {
             "type": "choice",
+            "prompt": "どの果実かについて聞かれている",
             "id": "ch4_strategy_choice",
             "choices": [
               {
@@ -4068,7 +4110,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "夜、LIMEが届いた。「三回目で、起きました」とだけあった。"
+          "text": "夕方、LIMEが届いた。「三回目で、起きました」とだけあった。"
         },
         {
           "speaker": "",
@@ -4078,7 +4120,7 @@
         {
           "speaker": "hiyori",
           "face": "sad",
-          "text": "……おはよう。夜だけど。私だけ、まだ朝の中にいるの",
+          "text": "……おはよう。夕方だけど。私だけ、まだ朝の中にいるの",
           "inner": "寝癖は直した。三回確認した"
         },
         {
@@ -4124,7 +4166,7 @@
           "text": "並んで歩き出す。ひよりさんの歩幅に合わせて、少しだけ足をゆるめた。"
         }
       ],
-      "comment": "接続済み（IR18）。前夜祭の日、ch4_hiyori_dubai_girlfriend（別便の到着）を読んだ後、前夜祭が始まる前に任意で一度読める（remake/js/chapters/ch4-progress.js の chapterFourArrivalEveningsDue、ch4.js の renderEve）。同行者には到着場面が無いので出ない。出典: 第4章新規ドラフト NEW-TEXT.md §6。話者IDは ch4_visitors.json の hiyori に合わせた。到着は前夜祭の日なので、散歩の約束は「会場に行く前」。結果には触れず、はじめからひよりへの呼びかけを使わずに会話を完結させている。"
+      "comment": "接続済み（IR18）。前夜祭の日、ch4_hiyori_dubai_girlfriend（別便の到着）を読んだ後、前夜祭が始まる前に任意で一度読める（remake/js/chapters/ch4-progress.js の chapterFourArrivalEveningsDue、ch4.js の renderEve）。同行者には到着場面が無いので出ない。出典: 第4章新規ドラフト NEW-TEXT.md §6。話者IDは ch4_visitors.json の hiyori に合わせた。到着は前夜祭の日なので、散歩の約束は「会場に行く前」。読むのは砂浜の後・前夜祭の前の夕方（ch4.js renderEve のカード「夕方になった」）なので、時刻は「夕方」（2026-12-03 #4541 で「夜」から直した。仮眠は砂浜の後）。結果には触れず、はじめからひよりへの呼びかけを使わずに会話を完結させている。"
     },
     {
       "dialogue_id": "ch4_inn_tool_care",

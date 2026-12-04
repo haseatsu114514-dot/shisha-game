@@ -34,9 +34,10 @@ import { consultLessons } from "../core/growth.js";
 import { openingStatus, MOSQUE_VISITING_HOURS } from "../daily/spot-hours.js";
 import { spendableMoney } from "../core/travel-budget.js";
 import { readDialogues } from "../core/chapter-data.js";
-import { CH4_PLACE_BG, CH4_SCENE_BG, CH4_DAILY_EVE_DAY, CH4_FREE_SCENE_IDS, chapterFourProgress, syncChapterFourDay,
+import { DUBAI_DEADLINES, NARU_TALK_DEADLINES, CH4_PLACE_BG, CH4_SCENE_BG, CH4_DAILY_EVE_DAY, CH4_FREE_SCENE_IDS, chapterFourProgress, syncChapterFourDay,
   chapterFourSecondAvailable, chapterFourStoryNightDue, CH4_SUMI_CALL, chapterFourLastNightCall, skipChapterFourLastNightCall } from "./ch4-progress.js";
 import { CAMEL_DAILY_SPOT_ID, camelDailySpot, camelSceneBg } from "./ch4-camel-progress.js";
+import { DUBAI_CREEK_WALK, DUBAI_MAP_PLACES } from "./ch4-map-model.js";
 import { overseasCompanion } from "../core/overseas-companion.js";
 import { chainStageAt } from "./visit-chains.js";
 import { chainVisitDue, playChainStage } from "./visit-chain-play.js";
@@ -74,7 +75,7 @@ const SUMI_CALL_TSUMUGI = "ch4_sumi_call_c";
 const TALKS_FLAG = "_ch4_dubai_talks"; // 再訪の会話の巡回の回数（行き先ごと。スミさんの夜の電話は sumi_call）
 
 // 必須の出会いの期限（ドバイDAY。この日の夜までに寄らなければ、その夜に読む）。路地裏は出会いの2日後から。
-const DEADLINE = Object.freeze({ festa: 6, first: 8, second: 11 });
+export { NARU_TALK_DEADLINES };
 
 // 再訪の会話（data/dialogue/ch4_dubai_daily.json）。既存の再訪（ch4_main.json）と並べて巡回する。
 // カフェの *_culture_* は現地のシーシャ文化の話（吸いながら店の人・常連から聞く。注文の後に読む）。
@@ -111,7 +112,7 @@ export const DUBAI_DAILY_IDS = Object.freeze([
 ]);
 
 const read = id => chapterFourProgress(state).read[id] === true;
-const DUBAI_SHIFT_EXP = Object.freeze({ key: "dubai:center_cafe_shift", place: "dubai:center_cafe_shift" });
+const DUBAI_SHIFT_KEY = "dubai:center_cafe_shift";
 /** 中心地のカフェのシフト（店番・Issue #4254）が解禁されているか（初回訪問 ch4_dubai_cafe の読了後）。 */
 export const dubaiShiftUnlocked = (value = state) => chapterFourProgress(value).read.ch4_dubai_cafe === true;
 /** 中心地のカフェのシフトに今入れるか（解禁済み・昼から2コマ）。 */
@@ -128,34 +129,34 @@ function festaMet(value) {
   try { return chapterFourProgress(value).read?.ch4_festa === true; } catch { return false; }
 }
 export const CH4_DUBAI_SPOTS = Object.freeze([
-  spot({ id: "ch4_dubai_souq", place: "souq", label: "スーク", area: "旧市街の市場", x: 22, y: 58, theme: "shop", glyph: "市",
+  spot({ ...DUBAI_MAP_PLACES.souq, id: "ch4_dubai_souq", place: "souq", area: "旧市街の市場", theme: "shop", glyph: "市",
     preview: CH4_PLACE_BG.souq, stamina: -10, stat: "insight", desc: "スパイスの匂いが立つ市場。歩くたびに、違うものが目に入る。屋台で軽いものも買える。" }),
   // ドバイのライバルの店の定休日（day % 7。2026-11-28 オーナー「東京やドバイの店にも定休日を作って」）。
   // FESTA は初めて太陽に会う場面（期限の夜にもここで読む ch4_festa）の後から、龍龍水煙所は王煙楼に会った後から休む。
   // 中心地のカフェ（昼のシフト）・路地裏のカフェ（約束の場面）は休まない
-  spot({ id: "ch4_dubai_festa", place: "festa", label: "FESTA", area: "大会会場の出張ブース", x: 56, y: 28, theme: "rival", glyph: "煙",
+  spot({ ...DUBAI_MAP_PLACES.festa, id: "ch4_dubai_festa", place: "festa", area: "大会会場の出張ブース", theme: "rival", glyph: "煙",
     closedOn: 3, closedFrom: festaMet,
     face: "da_silva", teacher: "da_silva", preview: CH4_PLACE_BG.festa, cost: 6000, stamina: -12, stat: "charm", desc: "手拍子と炭の匂いのする、太陽の店。一台6,000円（約140ディルハム）。夜がにぎわう。" }),
-  spot({ id: "ch4_dubai_cafe", place: "center_cafe", label: "中心地のカフェ", area: "街の中心", x: 70, y: 52, theme: "store", glyph: "茶",
+  spot({ ...DUBAI_MAP_PLACES.center_cafe, id: "ch4_dubai_cafe", place: "center_cafe", area: "街の中心", theme: "store", glyph: "茶",
     preview: CH4_PLACE_BG.center_cafe, cost: 3000, stamina: -10, stat: "sense", desc: "立派なカフェ。現地のメニューから一台頼んで、給仕と客の作法も見る。一台3,000円（約70ディルハム）。夜がにぎわう。" }),
-  spot({ id: "ch4_dubai_alley", place: "alley_cafe", label: "路地裏のカフェ", area: "路地の奥", x: 30, y: 78, theme: "store", glyph: "茶",
+  spot({ ...DUBAI_MAP_PLACES.alley_cafe, id: "ch4_dubai_alley", place: "alley_cafe", area: "路地の奥", theme: "store", glyph: "茶",
     preview: CH4_PLACE_BG.alley_cafe, cost: 3000, stamina: -10, stat: "technique", desc: "古い台が並ぶ小さなカフェ。現地のメニューから一台頼んで吸う。一台3,000円（約70ディルハム）。夜は常連が集まる。" }),
   // 龍龍水煙所（王煙楼の店）は最初から出す。王煙楼に会うまでは店主の顔は「？」（daily/spot-people.js）。背景は仮置き。
-  spot({ id: "ch4_dubai_longlong", place: "longlong", label: "龍龍水煙所", area: "世界大会のあいだの店", x: 58, y: 50, theme: "rival", glyph: "龍",
+  spot({ id: "ch4_dubai_longlong", place: "longlong", label: "龍龍水煙所", area: "世界大会のあいだの店", x: 47, y: 44, theme: "rival", glyph: "龍",
     face: LONGLONG_CHAR, freshnessKey: LONGLONG_CHAR, preview: LONGLONG_BG, cost: 6000, stamina: -12, stat: "insight",
     closedOn: 5, closedFrom: value => !!value?.met?.[LONGLONG_CHAR],
     desc: "中国の水煙の老舗が、世界大会に合わせて出した店。一台6,000円（約140ディルハム）。夜がにぎわう。" }),
   spot({ id: "ch4_dubai_naru", place: "naru", label: "なると会う", area: "宿のロビー", x: 20, y: 36, theme: "rival", glyph: "友",
     face: "naru", preview: CH4_PLACE_BG.inn, stamina: -8, stat: "guts", desc: "同じ街にいる日本の第二代表。少し話す。" }),
-  spot({ id: "ch4_dubai_practice", place: "practice", label: "公式練習会場", area: "大会会場", x: 84, y: 30, theme: "stadium", glyph: "練",
+  spot({ ...DUBAI_MAP_PLACES.venue, id: "ch4_dubai_practice", place: "practice", label: "公式練習会場", area: "大会会場", theme: "stadium", glyph: "練",
     preview: CH4_PLACE_BG.venue, stamina: -14, stat: "technique", desc: "大会の会場で、本番と同じ台を試せる。空調と炭の減りを確かめる。" }),
-  spot({ id: "ch4_dubai_creek", place: "creek", label: "クリーク沿い", area: "水辺の遊歩道", x: 58, y: 86, theme: "park", glyph: "水",
+  spot({ ...DUBAI_CREEK_WALK, id: "ch4_dubai_creek", place: "creek", label: "クリーク沿い", area: "水辺の遊歩道", theme: "park", glyph: "水",
     preview: "bg_dubai_street_night", stamina: 20, desc: "水辺を歩いて、少し体を休める。" }),
-  spot({ id: "ch4_dubai_shop", place: "shop", label: "Dr.fookah ドバイ店", area: "街の中心", x: 35, y: 57, theme: "shop", glyph: "卸",
+  spot({ ...DUBAI_MAP_PLACES.shop, id: "ch4_dubai_shop", place: "shop", area: "街の中心", theme: "shop", glyph: "卸",
     preview: CH4_PLACE_BG.shop, noTime: true, desc: "日本で出た葉が全部そろう（時間は使わない）。" }),
-  spot({ id: "ch4_dubai_mosque", place: "mosque", label: "風の回廊モスク", area: "見学の回廊", x: 58, y: 70, theme: "rest", glyph: "回",
+  spot({ ...DUBAI_MAP_PLACES.mosque, id: "ch4_dubai_mosque", place: "mosque", area: "見学の回廊", theme: "rest", glyph: "回",
     preview: "bg_dubai_map", noTime: true, desc: "案内付きで見学し、中庭の回廊で振り返る（時間は使わない）。" }),
-  spot({ id: "ch4_dubai_inn", place: "inn", label: "宿", area: "旧市街の宿", x: 8, y: 46, theme: "rest", glyph: "休",
+  spot({ ...DUBAI_MAP_PLACES.inn, id: "ch4_dubai_inn", place: "inn", area: "旧市街の宿", theme: "rest", glyph: "休",
     preview: CH4_PLACE_BG.inn, stamina: 55, desc: "部屋で休む。体力が大きく戻る。" }),
 ].map(entry => Object.freeze({ ...entry, hasNew: () => spotHasNew(entry) })));
 
@@ -209,7 +210,7 @@ export function chapterFourDubaiSpots() {
   }).map(spotNow);
   const camel = camelSpot();
   if (camel) spots.splice(spots.findIndex(entry => entry.place === "inn"), 0, camel);
-  spots.push(...desertDailySpots(state, dubaiDay())); // 砂漠ツアーのデスク／ヌールと砂丘へ（任意・ch4-desert.js）
+  spots.push(...desertDailySpots(state, dubaiDay())); // カフェ・オアシスとサンドボード集合場所
   return spots;
 }
 
@@ -317,10 +318,10 @@ export async function runChapterFourDubai(io) {
 /** 期限を過ぎた必須の出会い（story_routes の順）。前のものを読むまで次は来ない。 */
 function dueMandatory() {
   const day = dubaiDay();
-  if (!read("ch4_festa")) return day >= DEADLINE.festa ? [{ id: "ch4_festa", pin: "ch4_dubai_festa", beat: "夜。会場の出張ブースから、手拍子が聞こえてくる──" }] : null;
-  if (!read("ch4_stranger_first")) return day >= DEADLINE.first
+  if (!read("ch4_festa")) return day >= DUBAI_DEADLINES.festa ? [{ id: "ch4_festa", pin: "ch4_dubai_festa", beat: "夜。会場の出張ブースから、手拍子が聞こえてくる──" }] : null;
+  if (!read("ch4_stranger_first")) return day >= DUBAI_DEADLINES.first
     ? [...(read("ch4_dubai_souq") ? [] : [{ id: "ch4_stranger_first_forced_in" }]), { id: "ch4_stranger_first", pin: "ch4_dubai_souq", beat: "夜。香辛料の匂いがする方へ、足が向いた──" }] : null;
-  if (!read("ch4_stranger_second")) return day >= DEADLINE.second && chapterFourSecondAvailable(state)
+  if (!read("ch4_stranger_second")) return day >= DUBAI_DEADLINES.second && chapterFourSecondAvailable(state)
     ? [{ id: "ch4_stranger_second", pin: "ch4_dubai_alley", beat: "夜。約束した路地の奥の店へ──" }] : null;
   return null;
 }
@@ -372,7 +373,6 @@ function withOverdueStory(event, io) {
 // なるとの会話（4-3・SPC28）: 地図の「なると会う」で読まなかった分は、この章内日の夜に読む（期限の夜）。
 // 本筋の夜（説明会3・下見・買い出し・電話・記者会見・色紙の 1/3/5/7/9/11 日目）と重ならない日。地図で先に読めば、その分は来ない。
 // 期限の夜に読んだ分は好感度を付けない（強制イベント）。巡回の回数は地図で読んだ時と同じく数える。
-export const NARU_TALK_DEADLINES = Object.freeze([2, 4, 10]);
 export function dueNaruTalk(value = state) {
   const count = value?.flags?.[TALKS_FLAG]?.naru || 0;
   const scene = TALKS.naru[count], deadline = NARU_TALK_DEADLINES[count];
@@ -605,7 +605,7 @@ async function performDubaiSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
 
 /**
  * 中心地のカフェのシフト（店番・Issue #4254）。
- * 昼から夜までの2コマ（体力40）。基本給（第4章 14,000円）＋売上の歩合10%＋手当。中断・LOADで巻き戻す。
+ * 昼から夜までの2コマ（体力40）。基本給（第4章 21,000円）＋売上の歩合10%＋手当。中断・LOADで巻き戻す。
  */
 async function runDubaiCafeShift(owner, { staminaGuard, holdSaveUntilActionEnds } = {}) {
   if (!dubaiShiftOpen(owner) || owner.visitedDay?.dubai_cafe_shift === owner.day) {
@@ -627,7 +627,7 @@ async function runDubaiCafeShift(owner, { staminaGuard, holdSaveUntilActionEnds 
   owner.visitedDay.dubai_cafe_shift = owner.day;
   owner.flags._shift_through_night = owner.day;
   applyStats({ technique: 2, charm: 2 });
-  return { used: true, exerted: true, slotsUsed: shiftEntry.slots, exp: DUBAI_SHIFT_EXP };
+  return { used: true, exerted: true, slotsUsed: shiftEntry.slots, exp: { key: DUBAI_SHIFT_KEY, place: DUBAI_SHIFT_KEY, shiftSlots: shiftEntry.slots } };
 }
 
 /**

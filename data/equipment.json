@@ -37,7 +37,7 @@
       "not_for_sale": true,
       "capacity": 15,
       "description": "海外メーカーNIGHTSIDEのプレミアムモデル。シーシャくじのラストワン賞でしか手に入らない。",
-      "_comment": "性能はオーナー検討中（2026-10-16 CI132）。決まるまでは80beatハガルと同じ見た目・容量で、採点の加点なし。中古買い取りはくじの景品価格と同じ3000円"
+      "_comment": "適温幅×1.12。吸いの温度変化は控えめで、調整中にぶれにくい（#4658）。中古買い取りはくじの景品価格と同じ3000円"
     },
     {
       "id": "suyaki_hagal",
@@ -471,7 +471,7 @@
       "gift": {
         "from": "kuraudo",
         "reason": "友達のしるし",
-        "flavor": "rose",
+        "flavor": "cassis",
         "leaf_grams": 50,
         "min_grams": 3,
         "aroma": 4,
@@ -644,6 +644,51 @@
         "aroma": 4,
         "bonus": 1
       }
+    },
+    {
+      "id": "rokuro_tsutsu",
+      "type": "bowl",
+      "name": "雲窯の筒ハガル",
+      "chapter_min": 3,
+      "buy_price": 0,
+      "sell_price": 0,
+      "price": 0,
+      "value": "rokuro_tsutsu",
+      "art": "rokuro_tsutsu",
+      "capacity": 18,
+      "not_for_sale": true,
+      "unsellable": true,
+      "description": "自分で挽いた、店には並ばない器。深い筒に熱がこもり、蒸らしで早く温まって冷めにくいが、適温の幅は狭い。熱で藍から朱に変わる示温釉。"
+    },
+    {
+      "id": "rokuro_wan",
+      "type": "bowl",
+      "name": "雲窯の椀ハガル",
+      "chapter_min": 3,
+      "buy_price": 0,
+      "sell_price": 0,
+      "price": 0,
+      "value": "rokuro_wan",
+      "art": "rokuro_wan",
+      "capacity": 15,
+      "not_for_sale": true,
+      "unsellable": true,
+      "description": "自分で挽いた、店には並ばない器。丸い胴に示温釉が厚くのり、熱の色がいちばん読みやすい。適温の幅はやや狭め。"
+    },
+    {
+      "id": "rokuro_hira",
+      "type": "bowl",
+      "name": "雲窯の平ハガル",
+      "chapter_min": 3,
+      "buy_price": 0,
+      "sell_price": 0,
+      "price": 0,
+      "value": "rokuro_hira",
+      "art": "rokuro_hira",
+      "capacity": 13,
+      "not_for_sale": true,
+      "unsellable": true,
+      "description": "自分で挽いた、店には並ばない器。浅く口が開いて、ひと口ごとに熱が大きく動き、すぐ冷める。熱で藍から朱に変わる示温釉。"
     },
     {
       "id": "kumogama_phunnel",

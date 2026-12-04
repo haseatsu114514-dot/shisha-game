@@ -1,0 +1,10 @@
+/* 案A「行灯の和紙」: 黒い地をやめ、店の灯りに透ける生成りの和紙に。枠は細い茶線1本、選ぶ札は朱の帯 */
+.vt-glass.prompting { border: calc(0.1 * var(--u)) solid #b8936255; border-radius: calc(0.7 * var(--u)); background: linear-gradient(180deg, #f7eedcf2 0%, #ecdfc6f2 100%); box-shadow: 0 calc(0.6 * var(--u)) calc(1.6 * var(--u)) #2a170a55; padding: calc(1.6 * var(--u)) calc(1.4 * var(--u)) calc(1.2 * var(--u)); }
+.vt-glass.prompting::before { content: "選択"; color: #fff8ee; background: #b8452e; border-radius: calc(0.3 * var(--u)); box-shadow: 0 0 0 calc(0.2 * var(--u)) #f7eedc; letter-spacing: 0.2em; }
+.vt-prompt { text-shadow: none; }
+.vt-prompt > span { color: #3a2817; font-family: var(--mincho); font-weight: 700; letter-spacing: 0.06em; }
+.vt-choices { gap: calc(0.7 * var(--u)); }
+.vt-choice { border: calc(0.1 * var(--u)) solid #b8936266; border-radius: calc(0.7 * var(--u)); color: #3a2817; background: #f3e8d3e6; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 calc(0.4 * var(--u)) calc(1 * var(--u)) #2a170a40; }
+.vt-choice > i { width: calc(1.1 * var(--u)); height: calc(1.1 * var(--u)); border-radius: calc(0.15 * var(--u)); transform: rotate(45deg); box-shadow: inset 0 0 0 calc(0.16 * var(--u)) #8a6a44; }
+.vt-choice[aria-current="true"] { color: #2a1a0c; border-color: #b8452e; background: linear-gradient(90deg, #fff7e8 0%, #fbeed6 100%); box-shadow: inset calc(0.6 * var(--u)) 0 0 #b8452e, 0 0 calc(1.8 * var(--u)) #ffcf8a88; }
+.vt-choice[aria-current="true"] > i { background: #b8452e; box-shadow: none; }

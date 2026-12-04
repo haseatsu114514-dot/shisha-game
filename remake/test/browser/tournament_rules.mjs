@@ -17,13 +17,20 @@ await suite("tournament-rules", async check => {
       s.phase = 'daily';
       s.chapter = 2;
       const second = ruleSheetPanel(2).textContent;
+      // 上園の票が残る旧セーブだけ、第2章の審査席は上園のまま（#4753）
+      const ch2 = s.flags._ch2_tournament;
+      s.flags._ch2_tournament = { votes: { uezono: [] } };
+      const legacySecond = ruleSheetPanel(2).textContent;
+      s.flags._ch2_tournament = ch2;
       s.chapter = 3;
       const third = ruleSheetPanel(3).textContent;
+      s.flags._ch3_tournament = { craft: {}, rulesVersion: 3, personalBallots: true };
+      const legacyThird = ruleSheetPanel(3).textContent;
       s.chapter = 4;
       const fourth = ruleSheetPanel(4).textContent;
       s.flags._ch4 = { match: { craft: {}, rulesVersion: 2 } };
       const legacyFourth = ruleSheetPanel(4).textContent;
-      return { first, legacy, legacyJudging, second, third, fourth, legacyFourth };
+      return { first, legacy, legacyJudging, second, legacySecond, third, legacyThird, fourth, legacyFourth };
     });
     for (const rulesText of [rules.first, rules.second, rules.third, rules.fourth]) assert.match(rulesText, /ライバルの調子/);
     for (const rulesText of [rules.legacyJudging, rules.legacyFourth]) assert.doesNotMatch(rulesText, /ライバルの調子/);
@@ -38,14 +45,22 @@ await suite("tournament-rules", async check => {
     assert.match(rules.second, /課題の葉は大会が用意/);
     assert.match(rules.third, /ドバジ チョコレート.*4g以上.*大会支給/s);
     assert(!/私物持ち込み/.test(rules.third), "No brought-in wording once the challenge leaf is supplied");
-    assert.match(rules.first, /審査員3人が各10点.*2・3・2・3点.*比較票.*その回までに仕上げた工程/);
+    assert.match(rules.first, /審査員3人が各10点.*どこで何点入れるかは審査員次第.*比較票.*その回までに仕上げた工程/);
     for (const sheet of [rules.second, rules.third, rules.fourth]) {
-      assert.match(sheet, /第四条　審査.*各10点.*2・3・2・3点.*比較票.*基礎票1点/);
+      assert.match(sheet, /第四条　審査.*各10点.*どこで何点入れるかは審査員次第.*比較票.*基礎票1点/);
       assert.match(sheet, /評価が同じなら.*最終順位は総得票で決め、同点なら.*最終回の出来栄え/);
     }
-    assert.match(rules.second, /上園は好みであげはに4点、クラウドに1点.*チャコール博士は神崎竜二に3点.*千須はクラウドに3点/);
+    // #4753 で第2章の審査席はサメちゃん・チャコール博士・千須。上園は旧セーブの試合だけ
+    assert.match(rules.second, /サメちゃんはあげはに2点、クラウドに2点.*チャコール博士は神崎竜二に3点.*千須はクラウドに3点/);
+    assert.doesNotMatch(rules.second, /上園/);
+    assert.match(rules.legacySecond, /上園はあげはに4点、クラウドに1点.*チャコール博士は神崎竜二に3点.*千須はクラウドに3点/);
+    assert.doesNotMatch(rules.legacySecond, /サメちゃん/);
     assert.match(rules.third, /エミル・チャコール博士・千須.*試喫順.*水を挟まず綾取の直後.*千須は毎回飲む/);
+    assert.match(rules.third, /上園は提供時の香りも見る.*審査員4人が各10点/);
+    assert.match(rules.legacyThird, /審査員3人が各10点/);
+    assert.doesNotMatch(rules.legacyThird, /上園/);
     assert.match(rules.fourth, /はじめの台は.*穴あけを省いた台は、その項目を外す.*千須が最終総合を25.*ダ・シルヴァが炭の温度を25.*エミルが調整2回目を25.*ほかの項目は各15/);
+    assert.match(rules.fourth, /博士は炭の温度を25.*審査員4人が各10点/);
     assert.match(rules.fourth, /相手の台には、各回ごとの出来栄え.*はじめ・なる・シェイク・王 煙楼の順/);
     assert.match(rules.legacyFourth, /その回までに仕上げた工程の平均.*最後の回は一台の総合点/);
     assert.match(rules.legacyFourth, /2位に1点/);

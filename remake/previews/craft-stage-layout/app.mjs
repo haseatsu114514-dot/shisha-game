@@ -123,7 +123,7 @@ const SCENES = {
       <div class="mix-bowl">
         <img src="${M}bowl_packed_normal.webp" alt="">
         <div class="gram">12.0<small> / 12 g</small></div><div class="gram-bar"><i></i></div>
-        <div class="recipe">氷レモネード</div>
+        <div class="recipe">スミさんの基本形</div>
         <div class="taste glass">
           <div>甘い印象<i style="--a:10%;--b:52%"></i></div><div>清涼感<i style="--a:25%;--b:75%"></i></div><div>煙の量<i style="--a:11%;--b:53%"></i></div>
         </div>

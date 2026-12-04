@@ -19,6 +19,10 @@ const COMIC_ART_TIMEOUT_MS = 4000, REQUIRED_ART_TIMEOUT_MS = 15000;
 const LOADING_COMICS_MODE_KEY = "suien_loading_comics";
 // The next comic's art is fetched this long after a gate closes, behind the scene that just opened.
 const WARM_DELAY_MS = 1500;
+// 準備完了のあと、これだけ押されないと「進む」の札を指す矢印を動かす（2026-12-01 オーナー
+// 「完了した後に数十秒あまりにも次へみたいなのタップしないと矢印とかとボタン押してねってアナウンス出るようにしたい」
+// → 同日「タップで進むって書いてあるし矢印が動くだけでいいかも　触られてなかったら」で、文の案内はやめて矢印だけにした）。
+const IDLE_HINT_MS = 20000;
 
 function loadingComicsMode() {
   try {
@@ -109,12 +113,16 @@ function validPanel(panel) {
     r.x + r.width <= r.sourceWidth && r.y + r.height <= r.sourceHeight;
 }
 
-function comicPool(comics, { context = "default", chapter = 1, isMet = null, isRead = null } = {}) {
+function comicPool(comics, { context = "default", chapter = 1, isMet = null, isRead = null, shownHistory = null } = {}) {
   // isMet(id): the player has met that character. Comics list their cast; one is shown only after
   // meeting everyone in it (loading-comics.js). Without isMet (previews) the cast is not checked.
-  // isRead(id): the player has already read that comic. Unread ones come first, so every episode is
-  // seen once before any repeats; with everything read (or no isRead) the draw is over all of them.
   const eligible = eligibleLoadingComics(comics, { context, chapter, isMet }).filter(comic => comic.panels.every(validPanel));
+  if (shownHistory && eligible.length) {
+    // Unseen episodes tie at -1. Once all have appeared, rotate the oldest eligible one to the back.
+    const history = shownHistory();
+    const oldest = Math.min(...eligible.map(comic => history.indexOf(comic.id)));
+    return eligible.filter(comic => history.indexOf(comic.id) === oldest);
+  }
   const unread = isRead ? eligible.filter(comic => !isRead(comic.id)) : [];
   const candidates = unread.length ? unread : eligible;
   const fresh = candidates.filter(comic => comic.id !== previousComic);
@@ -174,7 +182,8 @@ export function warmNextLoadingComic(comics = LOADING_COMICS, options = {}) {
 export async function withLoading(prepare, {
   host = document.querySelector("#stage"), label = "場面を準備しています…",
   delayMs = 220, context = "default", chapter = 1, comics = LOADING_COMICS, isMet = null,
-  isRead = null, onRead = null, onProceed = null, fixed = false, soft = false, autoAdvance = false, activity = false, signal,
+  isRead = null, shownHistory = null, onShown = null, onRead = null, onProceed = null, onGesture = null, fixed = false, soft = false, autoAdvance = false, activity = false,
+  idleHintMs = IDLE_HINT_MS, signal,
 } = {}) {
   if (!host) throw new Error("Loading host is missing");
   // An automatic scene wait starts loading immediately and only claims the gate when it needs to show.
@@ -236,6 +245,30 @@ export async function withLoading(prepare, {
   const card = el("div.loading-card", [content]);
   overlay.append(logo, card, gauge, status, proceed);
   let settled = false, comicShown = false, comicShownAt = 0, maxProgress = 0, guardTimer = null, creepFrame = 0, awaitingProceed = false, resolveProceed;
+  // 長く押されない時の案内: 「進む」の札の真上で、札を指す下向きの矢印が弾む（札に「タップで進む」と書いてあるので文は足さない）。
+  // 押すのは今までどおり画面のどこでもよい（矢印は触れても素通しで、並び・大きさは動かさない）。札の位置は画面ごとに違うので、出す時に測って置く。
+  let idleTimer = null, nudge = null;
+  const placeNudge = () => {
+    if (!nudge) return;
+    nudge.style.left = `${proceed.offsetLeft + proceed.offsetWidth / 2}px`;
+    nudge.style.bottom = `${overlay.clientHeight - proceed.offsetTop}px`;
+  };
+  const showNudge = () => {
+    if (!awaitingProceed || !overlay.isConnected || nudge) return;
+    const arrow = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    arrow.setAttribute("class", "loading-nudge-arrow");
+    arrow.setAttribute("viewBox", "0 0 24 24");
+    arrow.setAttribute("aria-hidden", "true");
+    for (const d of ["M5 5.5l7 6 7-6", "M5 12.5l7 6 7-6"]) {
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", d); arrow.append(path);
+    }
+    nudge = el("div.loading-nudge", { "aria-hidden": "true" }, [arrow]);
+    overlay.append(nudge);
+    placeNudge();
+    overlay.classList.add("is-idle");
+    window.addEventListener("resize", placeNudge);
+  };
   const proceeded = new Promise(resolve => { resolveProceed = resolve; });
   // Runs inside the tap or key event itself, so it may start sound that needs a user gesture (boot).
   const proceedNow = () => {
@@ -267,11 +300,19 @@ export async function withLoading(prepare, {
   for (const type of ["pointerdown", "pointerup", "click"]) {
     overlay.addEventListener(type, event => {
       event.stopPropagation();
+      // 読み込み中に画面に触れたら、呼び出し元に知らせる（起動画面では音の解禁。準備完了の音を鳴らせるように）
+      if (type === "pointerdown") { try { onGesture?.(); } catch { /* Display only. */ } }
       // 指が離れた後の click をここで受け取ってから閉じる。同じタップを次の画面に渡さない。
       if (awaitingProceed && type === "click") proceedNow();
     });
   }
   let comic;
+  let recordedShown = false;
+  const recordIfVisible = () => {
+    if (recordedShown || continuing || !comicShown || !overlay.isConnected) return;
+    recordedShown = true;
+    try { onShown?.(comic); } catch { /* A failed record must not break the game. */ }
+  };
   // The sheet (title, two 3:2 frames, note) is laid out as soon as a comic is chosen and kept hidden
   // (.is-waiting) until the art is decoded: the logo and gauge then never jump when the panels arrive.
   // Every sheet has the same height: a comic without a note still holds the note's line, and a gate with no
@@ -341,6 +382,7 @@ export async function withLoading(prepare, {
     });
     card.classList.remove("is-waiting");
     comicShown = true; comicShownAt = performance.now();
+    recordIfVisible();
     // A gate that goes on with this comic (continuing) moves these decoded images in: the art never blinks.
     carriedArt = { comic: shown, images };
   };
@@ -352,7 +394,7 @@ export async function withLoading(prepare, {
     return Promise.all(shown.panels.map(panel => prepareImage(panel.src, { timeoutMs: artTimeout, signal: controller.signal })));
   };
   const prepareComic = () => {
-    comic = continuing ? lastComic : selectLoadingComic(comics, { context, chapter, isMet, isRead });
+    comic = continuing ? lastComic : selectLoadingComic(comics, { context, chapter, isMet, isRead, shownHistory });
     const bootAlreadyPainted = !!bootNode && !bootNode.classList.contains("is-preparing");
     if (bootAlreadyPainted) chromeSettled = true;
     const chromeReady = Promise.all([ensureChromeAssets(), bootNode ? window.SUIEN_BOOT_READY : null]);
@@ -412,7 +454,7 @@ export async function withLoading(prepare, {
     const parent = viewport ? document.body : host;
     if (overlay.parentNode !== parent) parent.append(overlay);
   };
-  const onOrient = () => { if (overlay.isConnected) { placeOverlay(); overlay.focus(); } };
+  const onOrient = () => { if (overlay.isConnected) { placeOverlay(); placeNudge(); overlay.focus(); } };
   for (const mq of viewportMqs) mq.addEventListener?.("change", onOrient);
   const show = async () => {
     if (settled || controller.signal.aborted) return;
@@ -438,6 +480,7 @@ export async function withLoading(prepare, {
     smallNotice?.remove();
     if (autoAdvance) lockInput();
     placeOverlay(); overlay.focus();
+    recordIfVisible();
     if (autoAdvance) comicShownAt = performance.now();
   };
   const timer = delayMs > 0 ? setTimeout(show, delayMs) : null;
@@ -502,6 +545,10 @@ export async function withLoading(prepare, {
       status.setAttribute("aria-label", "準備完了");
       proceed.setAttribute("aria-hidden", "false");
       awaitingProceed = true;
+      // 準備完了の音（2026-12-01 オーナー「ロード完了したらちょっとした効果音流したい」）。ブラウザの決まりで、
+      // 一度でも画面に触れた後だけ鳴る（起動直後の最初のロードは、読み込み中に触れていれば鳴る・onGesture）。音の部品は必要な時に読む
+      import("./audio.js").then(({ SE }) => { if (awaitingProceed && !settled) SE.loadingReady?.(); }).catch(() => {});
+      if (idleHintMs > 0) idleTimer = setTimeout(showNudge, idleHintMs);
       await Promise.race([proceeded, aborted]);
       lastReadAt = performance.now(); lastComic = comic;
       // The reader moved on by their own tap or key: that comic counts as read (record keeping only).
@@ -509,7 +556,8 @@ export async function withLoading(prepare, {
     }
     return result;
   } finally {
-    settled = true; clearTimeout(timer); clearTimeout(guardTimer); cancelAnimationFrame(creepFrame); controller.abort();
+    settled = true; clearTimeout(timer); clearTimeout(guardTimer); clearTimeout(idleTimer); cancelAnimationFrame(creepFrame); controller.abort();
+    window.removeEventListener("resize", placeNudge);
     clearTimeout(smallTimer); smallNotice?.remove();
     void comicReady;
     for (const mq of viewportMqs) mq.removeEventListener?.("change", onOrient);
@@ -527,7 +575,7 @@ export async function withLoading(prepare, {
     if (focus?.isConnected) focus.focus();
     // The next fixed point shows its comic at once: fetch that comic's art while the scene settles.
     if (required && comicReady && comic && !continuing && (!(activity || autoAdvance) || comicShown)) {
-      setTimeout(() => warmNextLoadingComic(comics, { context, chapter, isMet, isRead }), WARM_DELAY_MS);
+      setTimeout(() => warmNextLoadingComic(comics, { context, chapter, isMet, isRead, shownHistory }), WARM_DELAY_MS);
     }
   }
 }

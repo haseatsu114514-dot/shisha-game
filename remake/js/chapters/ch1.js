@@ -1,3 +1,4 @@
+import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { craftContinueContext, recordContinueContext, clearContinueHistory } from "./continue-context.js";
 // 第1章「煙がつなぐ街（スモーク・アンド・タイズ）」── SMOKE CROWN CUP 編 の台本。
 // 章の流れはこのファイルを上から読めば追えるようにしてある（正史: brand/story_and_structure.md 第1章）。
@@ -32,7 +33,6 @@ import { onDialogueEnter } from "../daily/romance.js";
 import { recordRomanceChoice, bondCondition } from "../daily/bonds.js";
 import { storySeen } from "../daily/spots.js";
 import { recordCg } from "../scenes/gallery.js";
-import { saveFlow } from "../scenes/saves.js";
 import { newSession, openBench, tickerSay, waitBenchReady, warmBenchEntry, runDrill } from "../craft/session.js";
 import * as bc from "../craft/broadcast.js";
 import { playTournamentEvent, playLive } from "../craft/tournament-story.js";
@@ -78,8 +78,7 @@ export function setupHooks() {
   hooks.onCg = recordCg;           // 見たCGはギャラリーで見返せる
   hooks.interpolate = (t) => t.replace(/\{daysLeft\}/g, String(daysLeft() ?? "")).replace(/\{day\}/g, String(chapterDay(state)))
     .replace(/\{tsumugiFollowers\}/g, typeof DB.characters.tsumugi?.art_sns?.followers === "number" ? `${DB.characters.tsumugi.art_sns.followers / 10000}万` : "たくさん")
-    .replace(/\{tsumugiContestTheme\}/g, DB.characters.tsumugi?.art_contest?.theme || "記憶と気配の交差")
-    .replace(/\{fortuneName\}/g, state.fortune ? displayName(state.fortune.char, state) : "その人"); // 占い師の結果
+    .replace(/\{tsumugiContestTheme\}/g, DB.characters.tsumugi?.art_contest?.theme || "記憶と気配の交差");
   // 交友の締めくくり: lover / romance_open。story_seen は固有会話を読んだか（約束・既知の話の分岐）
   hooks.evalCondition = (line) => line.condition_type === "story_seen" ? storySeen(line.dialogue) : bondCondition(line);
   hooks.onChoice = (dialogueId, choiceId, branch, nextId, choice, line) => {
@@ -154,6 +153,7 @@ async function openingPart() {
   clearScreen();
   if (!progress.introDone) {
     stopBgm();
+    void preloadBgm("tonari"); // 無音の導入で店の曲を準備し、再生は詩と章題の後に始める。
     void preparePoemPanel(1); // コールドオープンを読んでいる間に、続く巻頭ポエムの横長の漫画を読んでおく（OSP20）
     await setBg(null, { instant: true }); // 先に暗転を置いてから場面を重ねる（後から来た暗転に場面が隠れないように）
     // コールドオープン: 1年後の世界大会の決勝の一瞬（顔も会場の全景も見せない）。
@@ -168,8 +168,10 @@ async function openingPart() {
     if (!await playChapterPoem(1) || state !== owner) return false; // 章タイトルの前の巻頭ポエム（序詩を兼ねる。brand/chant_poems.md）
     const titleResult = await playCh1Title();
     if (titleResult.cancelled || state !== owner) return false;
-    playBgm("tonari");
-    await playTonariOpening();
+    await playTonariOpening({ onRoomReady: () => {
+      if (state === owner) playBgm("tonari");
+    } });
+    if (state !== owner) return false;
     progress.introDone = true;
     save();
   }
@@ -218,7 +220,8 @@ export async function resumeGame() {
   if (state.chapter === 4) return resumeChapterModule(() => import("./ch4.js"), m => m.resumeChapterFour(), "第4章へ戻っています…");
   if (state.chapter === 5) return resumeChapterModule(() => import("./ch5.js"), m => m.resumeChapterFive(), "第5章へ戻っています…");
   // 第1章の保存からの再開も決まった場面: プレイヤーの既定では漫画のロード画面を出してから続ける（core/ui.js）。
-  await withChapterLoading(() => null, "続きを準備しています…");
+  await withChapterLoading(() => state.phase === "tournament" && state.tournament?.victory && !state.tournament.victory.revealed
+    ? withMinigameStyles("tournament") : null, "続きを準備しています…");
   if (state.phase === "cleared") return showClear();
   if (state.phase === "aftermath") return finishAfterTournament();
   // 第1章の制作途中は保存しない。大会本体のLOADは当日冒頭から入場と一台をやり直す。
@@ -680,6 +683,7 @@ function prepareTournamentAttempt(newTournament) {
   // 審査の方式（いままで／桜井式・SKR04）は、この試合を始める時の設定で決め、試合の途中では変えない。
   if (t.rulesVersion >= 2) beginCh1Votes(t, {
     style: savedVote ? savedVote.style : voteStyleFrom(config),
+    personalBallots: savedVote ? !!savedVote.personalBallots : true,
     comparisonBallot: savedVote ? !!savedVote.comparisonBallot : true,
     rivalForm: savedVote ? savedVote.rivalForm : drawRivalForm(Object.keys(CH1_RIVALS), state.weatherSeed, 1, t.attempts),
   });
@@ -693,8 +697,6 @@ function startTournamentCraft() {
   cs.retryAssistLevel = chosenAssistLevel(state.tournament); // 3敗ごとに一段ずつ判定が広がる（WIN13）
   // 桜井式の試合だけ、吸い出し・調整の温度計に「攻めの帯」を出す（craft/attack-band.js）。
   if (isSakuraiVotes(state.tournament.voteAttempt)) cs.voteStyle = "sakurai";
-  // シーシャ作りの版（CRN16）は、試合を始めた時の審査の方式にそろえる（桜井式＝桜井版・いままで＝リニューアル）。試合の途中で設定を変えても混ざらない
-  if (state.tournament.voteAttempt) cs.craftVersion = cs.voteStyle === "sakurai" ? "sakurai" : "renewal";
   return cs;
 }
 
@@ -748,10 +750,11 @@ async function tournamentDay() {
   for (const id of ["naru", "adam", "minto", "sensu", "uezono", "dr_charcoal"]) markMet(id);
   const openingBgmReady = preloadBgm("bgm_tournament_edm");
   const craftBgmReady = preloadBgm("bgm_tournament_craft");
+  void preloadBgm("bgm_tournament_wait"); // 会場に切り替わる煙の幕の間に待機曲を読む。
   void warmGameOver();
   await smokeWipe(() => playBgm("bgm_tournament_wait"), { color: "dark" });
   await playTournamentArrival();
-  await withSceneLoading(openingBgmReady, "音楽を準備しています…");
+  await withSceneLoading(Promise.all([openingBgmReady, withMinigameStyles("tournament")]), "音楽を準備しています…");
   playBgm("bgm_tournament_edm");
   await playLive("ch1_tournament_opening", venue("開会"));
   const regulation = regulationFor({ mode: "tournament" });
@@ -799,9 +802,6 @@ async function tournamentDay() {
   bc.clearComments();
   await playLive("ch1_tournament_match", venue());
   await playLive("ch1_tournament_r1_end", venue());
-  await showStandings(1, avgScore(cs.holes.score, cs.heat.score), cs, state.tournament, carryP);
-  save();
-  await playTournamentEvent(cs, "interlude1", venue("ROUND 1 終了", { card: interval("ROUND 1 → ROUND 2") }));
 
   // ROUND 2 ── 吸い出し・提供
   await roundCut("ROUND 2", "吸い出し・提供");
@@ -821,7 +821,10 @@ async function tournamentDay() {
   bc.clearComments();
   // 審査員への提供開始の掛け合い（#3060）。4台が審査席に並び、一口目を待つ間。
   await playTournamentEvent(cs, "serve", venue());
-  await playLive("ch1_tournament_r2_end", venue());
+  await showStandings(1, avgScore(cs.holes.score, cs.heat.score), cs, state.tournament, carryP);
+  save();
+  await playTournamentEvent(cs, "interlude1", venue("準備工程の中間発表", { card: interval("準備工程の得票") }));
+  await playLive("ch1_tournament_r2_end", venue("ROUND 2 ／ 吸い出し・提供"));
   cs.stats = computeShisha(cs);
   await showStandings(2, avgScore(cs.holes.score, cs.heat.score, cs.stats.craftQuality), cs, state.tournament, carryP);
   save();
@@ -863,7 +866,7 @@ async function tournamentDay() {
   save();
 
   if (out.rank === 1) {
-    state.tournament.victory = { step: 0, revealed: false };
+    state.tournament.victory = { step: 0, revealed: false, voteMix: { ...cs.mix } };
     save();
     // 千須の二口 →「もうだめだ」→ 10カウント → プチュン → 千須の持ち点10が先頭のはじめへ入り、優勝を締める（逆転ではない・#1282）
     // 審査待ちのなるの一言は、実際の調整実績（安定／立て直し／終盤帯外／記録不足）に合わせて差し替える。
@@ -876,7 +879,7 @@ async function tournamentDay() {
     await resultCountdown(cs, out.kind, state.tournament);
     retireScreen(); // カウント画面は次の場面で片付く
     playBgm("bgm_aftermath");
-    await sensuCutin(1, state.tournament);
+    await sensuCutin(1, state.tournament, cs);
     await playLive("ch1_tournament_reveal", venue("結果発表"));
     await resultTable(cs, 1, state.tournament);
     state.tournament.victory.revealed = true;
@@ -887,7 +890,7 @@ async function tournamentDay() {
     await playTournamentEvent(cs, "preresult", venue("まもなく結果発表"));
     await resultCountdown(cs, out.kind, state.tournament);
     retireScreen();
-    await sensuCutin(out.rank, state.tournament);
+    await sensuCutin(out.rank, state.tournament, cs);
     await resultTable(cs, out.rank, state.tournament);
     await playLive("ch1_tournament_defeat", venue("結果発表"));
     await play("remake_defeat_follow", { bg: TONARI_N });
@@ -995,7 +998,7 @@ async function resumeVictory() {
   playBgm("bgm_aftermath");
   const v = owner.tournament.victory;
   if (!v.revealed) {
-    await sensuCutin(1, state.tournament);
+    await sensuCutin(1, state.tournament, { mix: v.voteMix });
     if (state !== owner) return;
     await play("ch1_tournament_reveal", { bg: STAGE });
     if (state !== owner) return;
@@ -1044,12 +1047,6 @@ export async function showClear() {
   const button = (_, text, name, onclick) => el("button.btn", { type: "button", text, dataset: { test: name }, onclick });
   const actions = completionActions(owner, button, next, {
     prefix: "end",
-    onSave: async () => {
-      if (!canAct()) return;
-      busy = true;
-      try { await saveFlow(); }
-      finally { busy = false; }
-    },
     onTitle: () => location.reload(),
   });
   const root = el("div.end-screen.clear.chapter-clear", [

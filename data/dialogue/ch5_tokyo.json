@@ -273,7 +273,7 @@
         { "speaker": "volk", "face": "normal", "text": "……ドバイの店は、どうだった" },
         { "speaker": "hajime", "face": "normal", "text": "どこも冷房が強くて、空気が乾いてました。炭が、tonariより早く白くなって" },
         { "speaker": "volk", "face": "normal", "text": "乾いた部屋か……書いておく" },
-        { "speaker": "", "text": "ヴォルクは手帳に一行足してから、木箱のふたを開けた。" },
+        { "speaker": "", "text": "ヴォルクは手帳に一行足してから、木箱の蓋を開けた。" },
         { "speaker": "", "text": "中には、素焼きのハガルが一つ。胴に、短い線が何十本も刻んである。" },
         { "speaker": "hajime", "face": "surprise", "text": "こんなに、線が……何本あるんですか" },
         { "speaker": "volk", "face": "normal", "text": "数えるな。ブラストミントを作り直すたびに、一本ずつ刻んだ" },
@@ -338,18 +338,6 @@
         { "speaker": "", "face": "", "text": "窓の外を、高架の電車が通っていく。音が遠くなるのを、目を閉じて聞いた。" },
         { "speaker": "", "face": "", "text": "少し眠ると、体が軽くなった。" },
         { "speaker": "", "face": "", "text": "毛布をたたみ直して、元の場所に戻した。" }
-      ]
-    },
-    {
-      "dialogue_id": "ch5_tokyo_fortune",
-      "lines": [
-        { "speaker": "", "face": "", "text": "路地の角に、紫の布をかけた小さな机が出ていた。" },
-        { "speaker": "uranaishi", "face": "normal", "text": "……ヒヒ。こんな所で会うとはね" },
-        { "speaker": "hajime", "face": "surprise", "text": "東京にも、出るんですか？" },
-        { "speaker": "uranaishi", "face": "smile", "text": "縁のある所なら、どこへでも。……理由は聞かない方がいい" },
-        { "speaker": "", "face": "", "text": "布の端が風に揺れて、机の上のタロットの束が路地の灯りを小さく受けている。" },
-        { "speaker": "uranaishi", "face": "normal", "text": "……前に会った時より、いい顔をしてるじゃないか" },
-        { "speaker": "uranaishi", "face": "normal", "text": "さて。今日は誰との縁が気になるんだい？" }
       ]
     },
     {

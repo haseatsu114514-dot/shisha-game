@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import fs from "node:fs";
-import { suite, assertFits } from "./support.mjs";
+import { suite, assertFits, baseURL } from "./support.mjs";
 
 const near = (actual, expected, label = "") => assert(Math.abs(actual - expected) < .002, `${label}: ${actual} != ${expected}`);
 const shots = process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser";
@@ -76,6 +76,43 @@ const keep = async page => {
 };
 
 await suite("mix-temperature", async check => {
+  await check("equipment-maker-portrait", async page => {
+    await prepare(page, "rehearsal");
+    await page.evaluate(async () => {
+      const { addFlavorStock } = await import("./js/daily/shop.js");
+      addFlavorStock("white_gummy_bear", 12);
+      addFlavorStock("death_by_ice", 12);
+      QA.cs.staffPractice = true;
+      QA.core.state.owned.push("hagal_80beat", "rokuro_wan");
+      QA.cs.rokuroPieces = { wan: { grade: "S", warped: false } };
+      QA.run = QA.steps.stepSetup(QA.cs).then(() => QA.steps.stepMix(QA.cs));
+    });
+    const selector = id => page.locator(`[data-test="vt-${id}"]`);
+    const add = id => selector(`mix-select-${id}`);
+    const comparison = selector("gear-compare");
+    await comparison.locator("summary").waitFor();
+    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, "portrait-equipment-choices.png"), animations: "disabled" });
+    await comparison.locator("summary").click();
+    assert.match(await comparison.locator("li").filter({ hasText: "80beat" }).textContent(), /一口で ＋12 → 15%/);
+    // 雲窯の器は評価で広さが変わらない（2026-12-02 RKR14。椀は ×0.96 で、店のハガルより狭い）
+    assert.match(await comparison.locator("li").filter({ hasText: "雲窯の椀" }).textContent(), /適温の幅 1.04 → 1倍/);
+    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, "portrait-equipment-comparison.png"), animations: "disabled" });
+    await comparison.locator("summary").click();
+    await page.locator('[data-test="opt-silicone_bowl"]').click();
+    const picker = selector("mix-maker");
+    await picker.selectOption("fuwari");
+    await add("white_gummy_bear").click();
+    assert.equal(await add("death_by_ice").isVisible(), false);
+    await selector("craft-coach").filter({ hasText: "低温向きの葉で緑の帯が広がった" }).waitFor();
+    await picker.selectOption("forcefect");
+    await add("death_by_ice").click();
+    assert.equal(await add("white_gummy_bear").isVisible(), false);
+    assert.equal(await page.evaluate(() => QA.conditions.temperatureBands(QA.cs).delicateShare), .5);
+    await picker.selectOption("fuwari");
+    for (let i = 0; i < 10; i++) await add("white_gummy_bear").click();
+    await selector("mix-ok").click();
+    assert.deepEqual(await page.evaluate(async () => { await QA.run; return QA.cs.mix; }), { white_gummy_bear: 11, death_by_ice: 1 });
+  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: baseURL + "?look=vertical" });
   for (const [name, options] of [["desktop", {}],
     ["mobile", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],
     ["reduced-motion", { reducedMotion: "reduce" }]]) {
@@ -510,7 +547,10 @@ await suite("mix-temperature", async check => {
     for (const row of result.cases) {
       near(row.start, row.bands.center); near(row.invalid, row.bands.center);
       assert(row.actual.optimal && row.care.optimal, JSON.stringify(row));
-      near(row.actual.temp, row.bands.center); assert.equal(row.strain, 0);
+      // 虹が2目盛りをまたぐと、停止位置はその間に寄る。実際の一口で虹の内側へ届くかを確かめる。
+      const [low, high] = row.bands.rainbow;
+      assert(row.actual.temp >= low && row.actual.temp <= high, `${row.id}: ${row.actual.temp} outside rainbow ${low}–${high}`);
+      assert.equal(row.strain, 0);
     }
     // The old session cannot change the newly mounted shisha's thermal display.
     const stale = await page.evaluate(() => {

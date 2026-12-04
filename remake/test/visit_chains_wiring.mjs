@@ -2,6 +2,7 @@
 // 選択（hooks.onChoice）・条件（hooks.evalCondition）の呼び方を再現した読み手で通す。
 // 巡回を一通り読んだ後に段が出る・小会話の巡回を進めない・代金と体力はいつもの来店と同じ・後日・夜・中断・地図の「！」。
 // node --experimental-vm-modules remake/test/visit_chains_wiring.mjs
+import { DUBAI_DEADLINES, NARU_TALK_DEADLINES } from "../js/chapters/ch4-progress.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
@@ -481,7 +482,7 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
     addMoney: n => { state.money += n; }, addStamina: n => { state.stamina += n; }, earnStat() {}, gainAffinity() {},
     affinityLevel: () => 0, visitAffinity: () => 5, spendableMoney: value => value.money, finaleAtVisit: () => false,
     consultLessons: async () => {}, canReflect: () => false,
-    CH4_PLACE_BG: { inn: "bg_inn" }, CH4_SCENE_BG: {}, CH4_DAILY_EVE_DAY: 13, CH4_FREE_SCENE_IDS: [],
+    CH4_PLACE_BG: { inn: "bg_inn" }, CH4_SCENE_BG: {}, DUBAI_DEADLINES, NARU_TALK_DEADLINES, CH4_DAILY_EVE_DAY: 13, CH4_FREE_SCENE_IDS: [],
     chapterFourProgress: value => value.flags._ch4, syncChapterFourDay() {}, chapterFourSecondAvailable: () => false,
     camelDailySpot: () => null, desertDailySpots: () => [], desertDailySpotById: () => null,
     CAFE_MENU: [{ id: "mint", label: "ミント" }], CAFE_PLACES: ["center_cafe", "alley_cafe"], CAFE_TASTE_IDS: [], OMAKASE: "omakase",

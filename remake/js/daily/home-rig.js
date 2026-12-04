@@ -8,6 +8,7 @@ import { emit } from "../core/bus.js";
 import { el } from "../core/util.js";
 import { imageReady, modal, withScenePreparation } from "../core/ui.js";
 import { play, vnTest } from "../vn/engine.js";
+import { homeRigXp as rigXp, pickHomeRigId } from "../core/home-rig-pick.js";
 
 export const SUMI_RIG = "home_rig_set";   // ミャア 卓上台（試作の熟練度経験値6）
 export const PRO_RIG = "home_rig_pro";    // 大会公式モデルの台（試作の熟練度経験値7.5・くじの景品）
@@ -16,20 +17,15 @@ export const RIG_HOME_SCENE = "ch1_sumi_home_rig_homecoming";
 // #640で採用済み。scene-art.jsが自室の机上に置くものと同じ台。
 export const SUMI_RIG_IMAGE = "ui/scene_props/shisha_home_tabletop.png";
 const FALLBACK_GROWTH = { [SUMI_RIG]: 0.5, [PRO_RIG]: 0.75 };
-const FALLBACK_XP = { [SUMI_RIG]: 6, [PRO_RIG]: 7.5 };
 
-/** 台で家シーシャを1回したときの熟練度経験値。台でない・不明なIDは0 */
+/** 台で家シーシャを1回したときの熟練度経験値。台でない・不明なIDは0（選び方は core/home-rig-pick.js。寝る前の一服の背景と共通） */
 export function homeRigXp(id) {
-  const gear = DB.equipById?.[id];
-  const xp = Number(gear?.home_xp);
-  if (gear?.type === "homeware" && Number.isFinite(xp) && xp > 0) return xp;
-  return FALLBACK_XP[id] || 0;
+  return rigXp(id);
 }
 
 /** 家で使う台（持っている中で一番伸びのいい台。同じなら大会公式モデル→卓上台→所持順）。なければ null */
 export function homeRig(s = state) {
-  const owned = [...new Set([PRO_RIG, SUMI_RIG, ...(s?.owned || [])])].filter((id) => s?.owned?.includes(id));
-  const id = owned.reduce((best, rig) => homeRigXp(rig) > (best ? homeRigXp(best) : 0) ? rig : best, null);
+  const id = pickHomeRigId(s?.owned || []);
   if (!id) return null;
   const gear = DB.equipById?.[id];
   return { id, name: gear?.name || id, growth: Number(gear?.home_growth) || FALLBACK_GROWTH[id] || 0, xp: homeRigXp(id) };

@@ -182,6 +182,14 @@ assert.equal(galleryHint(actualEntries.find(e => e.id === "cg_hiyori_confession"
 assert.equal(galleryHint({ requiredChapter: 3, char: "minto" }), "第3章クリアで解放");
 const actualStats = galleryStats(actualEntries);
 const adoptedStills = [
+  ["cg_ch1_shiori_roaster", 1, "minto", "豆がはぜるまで"],
+  ["cg_ch5_tsumugi_water", 5, "tsumugi", "最初の一杯のお水"],
+  ["cg_ageha_sofa_epilogue", 5, "ageha", "白いクマの休日"],
+  ["cg_hiyori_after_work", 5, "other", "仕事帰りのドア"],
+  ["cg_mashiro_tea_epilogue", 5, "mashiro", "道具を置いた二人"],
+  ["cg_ch3_mashiro_star_cups", 3, "mashiro", "カップのいて座"],
+  ["cg_ch2_rio_water", 2, "rio", "答えを待つグラス"],
+  ["cg_ch5_samechan_credits", 5, "other", "最後の背びれ"],
   ["cg_ch2_kanzaki_id_check", 2, "other", "神崎煙草店の年齢確認"],
   ["cg_ch2_sofa_wet_cloth", 2, "other", "焦げ跡と濡れ布"],
   ["cg_ch2_ageha_lesson", 2, "ageha", "あげはの吸い方講座"],
@@ -203,6 +211,7 @@ const adoptedStills = [
   ["cg_ch4_creek_dhow", 4, "other", "クリークの荷積み"],
   ["cg_ch5_party_toast", 5, "other", "世界一の乾杯"],
   ["cg_ch5_doctor_yunomi", 5, "other", "湯のみを包む博士"],
+  ["cg_ch5_noor_dawn", 5, "other", "五時間向こうの食卓"],
   ["cg_ch5_tsumugi_serves_hajime", 5, "tsumugi", "最初は、ゆっくりどうぞ"],
   ["cg_ch5_adam_two_bowls", 5, "other", "どの顔だった"],
   ["cg_ch5_regular_hose_lap", 5, "other", "今日は時間、あるから"],

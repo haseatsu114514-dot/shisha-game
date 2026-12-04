@@ -850,7 +850,7 @@ await suite("trpg-main", async check => {
     // 出口: ふだんのタイトルへ。本編のセーブ・設定は、試遊の前と1文字も変わらない。
     await hit(page, "trpg-campaign-close"); await hit(page, "trpg-tryout-exit");
     await page.waitForFunction(() => document.body.dataset.screen === "title");
-    await button(page, "title-load").waitFor();
+    await button(page, "title-continue").waitFor();
     assert.deepEqual(await storageSnapshot(page), before);
   }, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
   // 古い試遊ページ（物語だけ・本棚だけ）は、人が開くと本編の試遊へ送られる。自動検査と ?harness=1 は、そのページのまま。

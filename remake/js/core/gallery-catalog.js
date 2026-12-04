@@ -11,12 +11,12 @@ export const CHAR_LABELS = {
   rio: "凛想", mashiro: "ましろ", other: "その他",
 };
 const cgChars = Object.fromEntries(Object.entries({
-  ageha: ["cg_ageha_first_purikura", "cg_ch2_ageha_purikura_strip", "cg_ageha_confession", "cg_ch2_ageha_lesson", "cg_ch2_ageha_white_bear"],
-  minto: ["cg_ch1_minto_casual_reveal", "cg_minto_casual", "cg_minto_cheki", "cg_minto_confession", "cg_minto_first_cheki", ...ALL_MINTO_CHEKIS.map(c => c.cg)],
-  tsumugi: ["cg_ch1_tsumugi_heart_art", "cg_tsumugi_confession", "cg_tsumugi_smoke_color", "cg_ch5_tsumugi_serves_hajime", "cg_tsumugi_lover_peek", "cg_tsumugi_lover_lookback", "cg_tsumugi_lover_change", "cg_tsumugi_lover_sketchcover", "cg_tsumugi_lover_bathpeek"],
+  ageha: ["cg_ageha_sofa_epilogue", "cg_ageha_first_purikura", "cg_ch2_ageha_purikura_strip", "cg_ageha_confession", "cg_ch2_ageha_lesson", "cg_ch2_ageha_white_bear"],
+  minto: ["cg_ch1_shiori_roaster", "cg_ch1_minto_casual_reveal", "cg_minto_casual", "cg_minto_cheki", "cg_minto_confession", "cg_minto_first_cheki", ...ALL_MINTO_CHEKIS.map(c => c.cg)],
+  tsumugi: ["cg_ch5_tsumugi_water", "cg_ch1_tsumugi_heart_art", "cg_tsumugi_confession", "cg_tsumugi_smoke_color", "cg_ch5_tsumugi_serves_hajime"],
   naru: ["cg_naru_after_hours", "cg_naru_last_chance", "cg_naru_next_entry", "cg_ch2_naru_score_sheet"],
-  rio: ["cg_rio_confession"],
-  mashiro: ["cg_ch3_childhood_offered_hand", "cg_saku_mashiro_childhood", "cg_mashiro_double_apple", "cg_mashiro_confession", "cg_ch3_mashiro_no_craft_day", "cg_ch3_half_cake"],
+  rio: ["cg_ch2_rio_water", "cg_rio_confession"],
+  mashiro: ["cg_mashiro_tea_epilogue", "cg_ch3_mashiro_star_cups", "cg_ch3_childhood_offered_hand", "cg_saku_mashiro_childhood", "cg_mashiro_double_apple", "cg_mashiro_confession", "cg_ch3_mashiro_no_craft_day", "cg_ch3_half_cake"],
 }).flatMap(([char, ids]) => ids.map(id => [id, char])).concat(
   // MELTY PUFF のプリクラ（PFC18）。札のある人だけ。神崎・ひより・ひとりは「その他」
   PURIKURA_PHOTOS.filter(p => PURIKURA_CHAR[p.with]).map(p => [p.cg, PURIKURA_CHAR[p.with]])));
@@ -25,6 +25,7 @@ const charTag = char => Object.hasOwn(CHAR_LABELS, char) ? char : "other";
 const cgKindOverrides = { cg_minto_cheki: "still" };
 // IDに章がないCGは、実際の表示先の台本で章を確認できたものだけ記載する。
 const cgChapters = {
+  cg_ageha_sofa_epilogue: 5, cg_mashiro_tea_epilogue: 5, cg_hiyori_after_work: 5,
   cg_ageha_first_purikura: 2, cg_ryuji_purikura: 2,
   cg_saku_mashiro_childhood: 3, cg_mashiro_double_apple: 3,
   cg_minto_casual: 1, cg_minto_cheki: 1, cg_minto_first_cheki: 1,
@@ -63,11 +64,14 @@ export function galleryStats(entries) {
   return stats;
 }
 const labels = {
-  cg_tsumugi_lover_peek: "タブレット越し",
-  cg_tsumugi_lover_lookback: "肩ごしにふり向き",
-  cg_tsumugi_lover_change: "着替えの途中",
-  cg_tsumugi_lover_sketchcover: "スケッチブック隠れ",
-  cg_tsumugi_lover_bathpeek: "ユニットバスのドア",
+  cg_ch1_shiori_roaster: "豆がはぜるまで",
+  cg_ch5_tsumugi_water: "最初の一杯のお水",
+  cg_ageha_sofa_epilogue: "白いクマの休日",
+  cg_hiyori_after_work: "仕事帰りのドア",
+  cg_mashiro_tea_epilogue: "道具を置いた二人",
+  cg_ch3_mashiro_star_cups: "カップのいて座",
+  cg_ch2_rio_water: "答えを待つグラス",
+  cg_ch5_samechan_credits: "最後の背びれ",
   cg_ch5_party_toast: "世界一の乾杯",
   cg_ch5_tsumugi_serves_hajime: "最初は、ゆっくりどうぞ",
   cg_ch5_adam_two_bowls: "どの顔だった",
@@ -94,6 +98,7 @@ const labels = {
   cg_ch3_mashiro_no_craft_day: "作らないと決めた昼",
   cg_ch4_traveler_chair: "日陰の椅子",
   cg_ch5_doctor_yunomi: "湯のみを包む博士",
+  cg_ch5_noor_dawn: "五時間向こうの食卓",
   cg_naru_after_hours: "なる・旅先のやり直し",
   cg_naru_last_chance: "なる・勝って帰る日",
   cg_naru_next_entry: "なる・もう一つの予選",
