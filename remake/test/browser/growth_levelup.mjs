@@ -90,7 +90,7 @@ await suite("growth-levelup", async (runCheck) => {
         fire:finalCore.state.growth.hidane.any,node:finalCore.state.growth.nodes.includes("B1"),xp:finalCore.state.growth.xp,
         maximum:(await import("./js/core/stats.js")).maxStamina()-finalBefore.maximum,intro:finalCore.state.flags._kannon_growth_intro_done};
     });
-    assert(result.same&&result.node&&result.intro);assert.equal(result.fire,3);assert.equal(result.xp,460);assert.equal(result.maximum,10,"B1 の最大体力 +10（近くの帯×2・1マス＋5。SBD111・SBD160）");
+    assert(result.same&&result.node&&result.intro);assert.equal(result.fire,3);assert.equal(result.xp,460);assert.equal(result.maximum,12,"B1 の最大体力 +12（近くの帯×2・1マス＋6。SBD111・SBD162）");
     await page.evaluate(async()=>{void (await import("./js/chapters/ch5.js")).resumeChapterFive();});
     await page.locator(t("ch5-complete")).waitFor();assert.equal(await page.locator(BLOCKING).count(),0);
   });
@@ -195,7 +195,7 @@ await suite("growth-levelup", async (runCheck) => {
       window.mintoStats=await import("./js/core/stats.js");
       window.startMinto=(enabled,learned)=>{
         const s=mintoCore.newGame();Object.assign(s,{chapter:1,day:3,slot:0,money:20000,stamina:160,weatherSeed:456});s.stats.guts=100;
-        mintoGrowth.setGrowthPreview(enabled);Object.assign(mintoGrowth.ensureGrowth(),{nodes:["M-B1"],learned:learned?["M-B1"]:[]});
+        mintoGrowth.setGrowthPreview(enabled);Object.assign(mintoGrowth.ensureGrowth(),{nodes:learned?["M-B1"]:[],learned:learned?["M-B1"]:[]}); // 人のマスは灯したら身につく（SBD163）ので、未習得＝灯していない
         s.flags._ev_ageha_cameo=true;mintoVn.vnTest.turbo=true;
         window.mintoLines=[];mintoVn.hooks.onLine=id=>mintoLines.push(id);
         window.mintoRun=mintoTonari.doBaito({called:true});window.mintoDuplicate=mintoTonari.doBaito({called:true});
@@ -647,7 +647,7 @@ await suite("growth-levelup", async (runCheck) => {
     await setupDaily(page);
     await page.evaluate(async(festa)=>{
       const growth=await import("./js/core/growth.js"),core=await import("./js/core/state.js");
-      growth.setGrowthPreview(true);const g=growth.ensureGrowth();g.nodes=["K06","M-B6"];g.learned=festa?["M-B6"]:[];core.state.stats.guts=10;
+      growth.setGrowthPreview(true);const g=growth.ensureGrowth();g.nodes=festa?["K06","M-B6"]:["K06"];g.learned=festa?["M-B6"]:[]; // 人のマスは灯したら身につく（SBD163）core.state.stats.guts=10;
       const session=await import("./js/craft/session.js"),steam=await import("./js/craft/steam.js");
       session.craftTest.auto=null;const cs=session.newSession("drill");cs.steamSeconds=180;
       session.openBench(cs);window.skillSteam=steam.runSteamDodge(cs);
@@ -1685,8 +1685,9 @@ await suite("growth-levelup", async (runCheck) => {
           effective: (await import("./js/core/growth-effects.js")).growthLesson(s, "M-W1"), beforeClose,
           afterClose: (await import("./js/core/growth-respec.js")).canRespec(g, s) };
       });
-      assert.deepEqual(result, { same: true, nodes: ["M-W1", "M-S1", "B1"], fire: 19,
-        paid: { "M-W1": {}, "M-S1": {}, B1: { any: 1 } }, learned: ["M-W1"], effective: true, beforeClose: true, afterClose: false });
+      // 人のマスは火種1で、組み直しでも外さない（覚えたスキルは忘れない）。灯した人のマスは身についている（SBD163）
+      assert.deepEqual(result, { same: true, nodes: ["M-W1", "M-S1", "B1"], fire: 17,
+        paid: { "M-W1": { any: 1 }, "M-S1": { any: 1 }, B1: { any: 1 } }, learned: ["M-W1", "M-S1"], effective: true, beforeClose: true, afterClose: false });
     }, { viewport, ...(label === "touch" ? { isMobile: true, hasTouch: true } : {}) });
   }
   const total=cases.length;
