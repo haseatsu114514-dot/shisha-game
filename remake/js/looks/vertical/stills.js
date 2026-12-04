@@ -46,6 +46,13 @@ export const PORTRAIT_STILLS = new Set([
   "cg_rio_lover_wet",
   // #4601 作り直し採用（2026-12-03・オーナー t544u: rio H / hiyori H / samechan A。縦だけの絵・portrait_only）
   "cg_rio_lover_desk", "cg_samechan_lover_pool", "cg_hiyori_lover_sento",
+  // #4592 つむぎの恋人の追加場面（縦だけの絵・portrait_only。2026-12-04 オーナー「推奨で」: 空いていた lv1_b・lv5_b の2本だけ採用）
+  "cg_tsumugi_lover_peek", "cg_tsumugi_lover_bathpeek",
+  // #4782: #4470 の恋人スチル15枚のうち採用済みの11枚（#4601: 作り直し4枚を除く「残りの11枚はこのままで良い」）。
+  // 台本（lover_events）では show_cg 済みでファイルも着地していたが、ここに登録が無く縦画面で出なかった。
+  "cg_tsumugi_lover_rain", "cg_minto_lover_wall", "cg_minto_lover_balcony", "cg_ageha_lover_aan", "cg_ageha_lover_backhug",
+  "cg_mashiro_lover_lap", "cg_hiyori_lover_shoulder", "cg_samechan_lover_cinema", "cg_noor_lover_hose", "cg_hiyori_lover_stool",
+  "cg_noor_lover_tumble",
   "cg_ch4_beach_lover_tsumugi", "cg_ch4_beach_lover_minto", "cg_ch4_beach_lover_rio", "cg_ch4_beach_lover_ageha",
   "cg_ch4_beach_lover_mashiro", "cg_ch4_beach_lover_samechan", "cg_ch4_beach_lover_hiyori", "cg_ch4_beach_lover_noor",
   // 第5章の修羅場の反応（縦だけの絵・portrait_only。1枚1人、はじめの視点。2026-12-03 オーナー決定、Issue #4690）。

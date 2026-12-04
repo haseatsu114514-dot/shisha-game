@@ -1,6 +1,6 @@
 // 世界大会の途中順位（#2031）。第2・3章の「いま、動いた持ち点。」と同じ部品で、投票が動いた工程の後に一度だけ見せる。
 // 保存には触れない（票と順位は ch4-tournament-state.js が確定済み）。
-import { faceIconUrl, portraitInfo, displayName } from "../core/data.js";
+import { faceIconUrl, portraitInfo } from "../core/data.js";
 import { el } from "../core/util.js";
 import { state } from "../core/state.js";
 import { modal } from "../core/ui.js";
@@ -9,10 +9,12 @@ import { tournamentResultReason } from "../craft/tournament-result-reason.js";
 import { contestCeremony, tournamentStylesReady } from "../craft/tournament-show.js";
 import { CH4_CONTESTANTS, chapterFourJudges, chapterFourStandings } from "./ch4-tournament-state.js";
 
-// 王煙楼（master_hookah）は世界大会では「王 煙楼」と表記する。
-const NAME = { master_hookah: "王 煙楼" };
-export const chapterFourNameOf = id => id === "hajime" ? "はじめ" : NAME[id] || displayName(id, state);
-const nameOf = id => NAME[id] || displayName(id, state);
+// 開会の場面で紹介した大会名簿。店での面識・旧セーブの既読状態と切り離す。
+const NAME = Object.freeze({
+  hajime: "はじめ", naru: "なる", master_hookah: "王 煙楼", sheikh: "シェイク",
+  sensu: "千須", da_silva: "ダ・シルヴァ太陽", emil: "エミル", dr_charcoal: "チャコール博士",
+});
+export const chapterFourNameOf = id => NAME[id] || "？？？";
 const NOTES = [
   "全台の提供が終わりました。まずは準備工程の得票です。",
   "提供を終えた一台。次は客席での調整。",
@@ -23,7 +25,7 @@ function avatar(id) {
   const who = id;
   const src = faceIconUrl(who) || portraitInfo(who, "normal")?.src;
   return src ? el("span.ch2-contest-avatar", [el("img", { src, alt: "" })])
-    : el("span.ch2-contest-avatar", { "aria-hidden": "true", text: nameOf(id).slice(0, 2) });
+    : el("span.ch2-contest-avatar", { "aria-hidden": "true", text: chapterFourNameOf(id).slice(0, 2) });
 }
 
 export function chapterFourStandingsView(p, { rows = chapterFourStandings(p), notes = null, test = "ch4-standings", final = false } = {}) {
@@ -34,13 +36,13 @@ export function chapterFourStandingsView(p, { rows = chapterFourStandings(p), no
     reason ? el("div.tournament-result-reason", { text: reason, dataset: { test: "tournament-result-reason" } }) : null,
     ...lead.map(text => el("p.ch2-contest-note", { text })),
     p.baseVotes ? el("p.ch2-contest-note", { text: "全出場者に基礎票1点" }) : null,
-    el("section.ch2-contest-board", [judgeLegend(judges), el("ol.ch2-contest-ranking", rows.map(row =>
+    el("section.ch2-contest-board", [judgeLegend(judges, chapterFourNameOf), el("ol.ch2-contest-ranking", rows.map(row =>
       el(`li.ch2-contest-rival${row.id === "hajime" ? ".me" : ""}`, { dataset: { contestant: row.id, rank: String(row.rank) } }, [
-        el("b.rank-medal", { text: String(row.rank) }), avatar(row.id), el("span", { text: row.id === "hajime" ? "はじめ" : nameOf(row.id) }),
+        el("b.rank-medal", { text: String(row.rank) }), avatar(row.id), el("span", { text: chapterFourNameOf(row.id) }),
         voteStack(p.votes, row.id, "ch2-contest-stack", judges),
         el("strong", [String(row.points), el("small", { text: "pt" })]),
       ])))]),
-    judgePanel(p.votes, judges, { cls: ".ch2-contest-judges", craft: final ? p.craft : null }),
+    judgePanel(p.votes, judges, { name: chapterFourNameOf, cls: ".ch2-contest-judges", craft: final ? p.craft : null }),
   ]);
 }
 

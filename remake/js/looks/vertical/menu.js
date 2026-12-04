@@ -3,7 +3,7 @@
 // 押したら本編のボタンへの click として中継する（判定・消費・進行は本編のまま）。
 import { el } from "../../core/util.js";
 import { mirrorBackground, textOf, shown, placeOf, cssUrl } from "./frame.js";
-import { readHud } from "./hud.js";
+import { readHud, menuChip } from "./hud.js";
 
 /** いま写す画面と、その中の部品の読み方。 */
 function liveMenu() {
@@ -111,7 +111,7 @@ export function createMenuScene(frame) {
     frame.setChips([
       back ? { id: "back", icon: "back", label: "もどる", name: textOf(back) } : null,
       menu.kind === "sub" && shown(document.querySelector("#hud .hud-lime")) ? { id: "lime", icon: "chat", label: "LIME", badge: hud?.unread || "" } : null,
-      menu.kind === "sub" && shown(document.querySelector("#hud .hud-menu")) ? { id: "menu", icon: "menu", label: "MENU", badge: hud?.hidane || "" } : null,
+      menu.kind === "sub" && shown(document.querySelector("#hud .hud-menu")) ? menuChip(hud) : null,
     ].filter(Boolean));
     frame.setPad({ dirs: list.length > 1 ? ["up", "down"] : [], a: { face: "ok", disabled: !usable(list[pick]) } });
     frame.setHud("place", { place: menu.kind === "sub" ? placeOf(url) : "" });

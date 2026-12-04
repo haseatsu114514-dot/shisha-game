@@ -22,6 +22,7 @@ import { createMenuScene } from "./vertical/menu.js";
 import { createTitleScene } from "./vertical/title.js";
 import { createCoverScene } from "./vertical/cover.js";
 import { createSheetScene } from "./vertical/sheet.js";
+import { awardTutorial } from "./vertical/award-tutorial.js";
 import { createBoardScene, boardOpen } from "./vertical/board.js";
 import { createCraftScene, craftOpen } from "./vertical/craft.js";
 import { createHomeScene, homeShishaOpen } from "./vertical/home.js";
@@ -172,6 +173,8 @@ function start() {
 
   /** 定期の確認（1 秒に 9 回ほど）。DOM の変化を受けた臨時の確認では、外枠を引っ込める・つなぐ判断だけを行う。 */
   function evaluate(now, periodic) {
+    // はじめてアワードを取った後の案内の③: アワードの一覧（本編の舞台の上・award-tutorial.js）。一覧が無ければ片付ける
+    awardTutorial(frame).syncList();
     const wipe = document.querySelector("#wipe.resume");
     if (wipe) resumeSmoke.append(...wipe.querySelectorAll(".wipe-smoke, .wipe-haze"));
     // 漫画を読んでいる間は背後の場面を保ち、閉じたら最初の確認で次の場面を出す。

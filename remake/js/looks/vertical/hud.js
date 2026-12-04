@@ -25,5 +25,17 @@ export function readHud() {
     health: stamina?.dataset.health || "",
     unread: lime?.classList.contains("has") ? text(lime.querySelector(".badge-number")) : "",
     hidane: text(hud.querySelector(".hud-menu .hidane-badge:not([hidden])")),
+    // まだ受け取っていないアワードのご褒美の数（MENU の赤丸・daily/hud.js）
+    awards: text(hud.querySelector(".hud-menu .award-badge:not([hidden])")),
   };
+}
+
+/**
+ * 補助ボタンの段の MENU。赤丸はまだ受け取っていないアワードのご褒美の数（LIME の未読と同じ形・2026-12-04 オーナー
+ * 「メニューに達成した数がlimeとかみたいに1とか2とか」）、左上の火の印は未使用の火種の数（現行の HUD と同じく LIME の赤丸と別の形）。
+ */
+export function menuChip(hud) {
+  const awards = hud?.awards || "", fire = hud?.hidane || "";
+  const extras = [awards ? `受け取れるアワード ${awards}` : "", fire ? `未使用の火種 ${fire}` : ""].filter(Boolean);
+  return { id: "menu", icon: "menu", label: "MENU", badge: awards, fire, name: extras.length ? `MENU（${extras.join("・")}）` : "MENU" };
 }

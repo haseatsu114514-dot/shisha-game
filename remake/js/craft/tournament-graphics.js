@@ -54,8 +54,8 @@ export function judgePanel(table, judges, { held = [], name = (j) => displayName
 }
 
 /** 凡例（色＝審査員） */
-export const judgeLegend = (judges) => el("div.judge-legend", { "aria-hidden": "true" }, judges.map((judge) =>
-  el("span", { style: { "--c": look(judge).color } }, [el("i"), look(judge).short])));
+export const judgeLegend = (judges, name = judge => look(judge).short) => el("div.judge-legend", { "aria-hidden": "true" }, judges.map((judge) =>
+  el("span", { style: { "--c": look(judge).color } }, [el("i"), name(judge)])));
 
 /** 数字を from→to へ数え上げる（自動進行中・動きを減らす設定では即座に）。 */
 export function countUp(node, from, to, ms, format = String) {

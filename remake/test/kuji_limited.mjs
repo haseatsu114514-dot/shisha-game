@@ -144,6 +144,7 @@ const pick = (re, label) => { const m = source.match(re)?.[0]; assert(m, `kuji.j
 const grantSource = pick(/^function grant\(prize, price = 0\) \{[\s\S]*?^\}\n/m, "grant()");
 const takeSource = pick(/^function takeTicket\(g, box, pay = "money"\) \{[\s\S]*?^\}\n/m, "takeTicket()");
 const dupeSource = pick(/^const withDupe = [^\n]*\n/m, "withDupe");
+const drawSource = pick(/^async function draw\(g, box, pay = "money"\) \{[\s\S]*?^\}\n/m, "draw()");
 const ticketSource = readText("remake/js/daily/kuji-tickets.js").replace(/^import .*;\s*$/gm, "").replace(/\bexport /g, "");
 function setup({ owned = [], money = 0, tickets = 0 } = {}) {
   const ctx = {
@@ -156,8 +157,10 @@ function setup({ owned = [], money = 0, tickets = 0 } = {}) {
     spendableMoney: st => st.money,
     settleGrowth() { return { claimed: [] }; }, // 限定の台くじを引き切っても火種は出ない
     save() { ctx.saves += 1; },
+    // 1回引く画面の流れ（draw）。演出（reveal）が始まった時点の保存回数を控える
+    reveals: [], noted: prize => prize, machineOf: () => ({}), async reveal() { ctx.reveals.push(ctx.saves); },
   };
-  vm.runInNewContext(`${ticketSource}${grantSource}${dupeSource}${takeSource}this.grant = grant; this.withDupe = withDupe; this.takeTicket = takeTicket;`, ctx);
+  vm.runInNewContext(`${ticketSource}${grantSource}${dupeSource}${takeSource}${drawSource}this.grant = grant; this.withDupe = withDupe; this.takeTicket = takeTicket; this.draw = draw;`, ctx);
   return ctx;
 }
 const melty = sPrizes.find(p => p.equipId === "stand_custom_melty");
@@ -198,7 +201,8 @@ assert.equal(got.prize.equipId, "stand_custom_engraved");
 assert.equal(box.drawn, 1);
 assert.equal(t.state.kujiTickets, 1, "くじ券を20枚使った");
 assert.equal(t.state.money, 50000, "お金は使わない");
-assert.equal(t.saves, 1, "引いた直後に保存");
+// 保存は1回分を引く処理の中ではなく、引いたあと演出の前にまとめて行う（#4767: draw / drawMany）
+assert.equal(t.saves, 0, "1回分を引く処理の中では保存しない");
 assert.equal(t.takeTicket(g, box, "ticket"), undefined, "20枚に足りなければ引けない");
 assert.equal(box.drawn, 1);
 assert.equal(t.state.kujiTickets, 1, "足りない時は減らさない");
@@ -213,6 +217,16 @@ assert(got, "くじ券はほかのくじにも使える");
 assert.equal(otherBox.drawn, 1);
 assert.equal(t.state.kujiTickets, 1, "1,000円のくじは2枚使う");
 assert.equal(t.state.money, 50000, "ほかのくじでもお金は使わない");
+// 画面で1回引く（draw）: 引いたら、結果の演出より先に1回保存する（結果を見てからのロードでは変わらない）
+const d = setup({ money: 50000, tickets: 20 }), drawnBox = boxOf(g, "stand_custom_melty");
+await d.draw(g, drawnBox, "ticket");
+assert.equal(drawnBox.drawn, 1);
+assert.equal(d.state.kujiTickets, 0, "くじ券を20枚使った");
+assert.equal(d.saves, 1, "引いたら1回保存");
+assert.deepEqual([...d.reveals], [1], "保存してから演出");
+await d.draw(g, drawnBox, "ticket");
+assert.equal(d.saves, 1, "くじ券が足りず引けなければ保存しない");
+assert.deepEqual([...d.reveals], [1], "引けなければ演出も無い");
 // 引き途中の旧箱は、その箱の値段で数える
 const oldBox = { ...boxOf(other), price: 500 };
 assert(t.takeTicket(other, oldBox, "ticket"), "1回500円の旧箱は1枚");

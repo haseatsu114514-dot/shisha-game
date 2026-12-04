@@ -96,6 +96,75 @@
       ]
     },
     {
+      "dialogue_id": "lover_tsumugi_lv1_b",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_home.png",
+        "private_scene": true,
+        "hometown": true
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "つむぎの部屋で、頼まれて、今描いている下描きを見せることになった"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……見てください、まだ線だけの、下書きです"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "俺に見せてくれるのか、うれしい"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "タブレットを向けたまま、つむぎは画面のうらへ顔を隠した"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "額と目だけが、こちらを見ている"
+        },
+        {
+          "type": "show_cg",
+          "cg_id": "cg_tsumugi_lover_peek",
+          "portrait_only": true
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "つむぎちゃん、顔、隠れすぎ"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "surprise",
+          "text": "……はじめさんの顔色が、気になって、……変、でしたか"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "変じゃない、俺は、ちゃんと好きだよ"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "smile",
+          "text": "……なら、もう少しだけ、隠したままで、……お願いします"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "smile",
+          "text": "……記録、残しました、絵のほうも、距離のほうもです"
+        }
+      ]
+    },
+    {
       "dialogue_id": "lover_tsumugi_lv2",
       "metadata": {
         "bg": "res://assets/backgrounds/bg_home.png",
@@ -5891,6 +5960,80 @@
           "text": "完成した絵の、頬の線だけが、ほかの線より少し太かった。"
         }
       ]
+    },
+    {
+      "dialogue_id": "lover_tsumugi_lv5_b",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_home.png",
+        "private_scene": true,
+        "hometown": true
+      },
+      "lines": [
+      {
+        "speaker": "",
+        "face": "",
+        "text": "つむぎの部屋で色を試していたら、紫の絵の具が、服の中まで跳ねた"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "つむぎは、部屋のユニットバスで流しにいった"
+      },
+      {
+        "speaker": "",
+        "face": "",
+        "text": "ドアの外で、しばらく待っていた"
+      },
+      {
+        "speaker": "hajime",
+        "face": "normal",
+        "text": "まだ？　大丈夫？"
+      },
+      {
+        "speaker": "",
+        "face": "",
+        "text": "開きかけのドアから、湯気がこぼれてきた"
+      },
+      {
+        "speaker": "",
+        "face": "",
+        "text": "上がったばかりのつむぎが、タオル一枚で、隙間に立っている"
+      },
+      {
+        "type": "show_cg",
+        "cg_id": "cg_tsumugi_lover_bathpeek",
+        "portrait_only": true
+      },
+      {
+        "speaker": "tsumugi",
+        "face": "surprise",
+        "text": "……はじめさん、まだ、だめ、です、今、出ると、見えます"
+      },
+      {
+        "speaker": "hajime",
+        "face": "normal",
+        "text": "声だけ、かけるつもりだった、ごめん"
+      },
+      {
+        "speaker": "tsumugi",
+        "face": "serious",
+        "text": "……タオルが、緩くて、今、抱き直してます、見ないでください"
+      },
+      {
+        "speaker": "hajime",
+        "face": "normal",
+        "text": "分かった、俺は、こっちを向いてる"
+      },
+      {
+        "type": "hide_cg",
+        "portrait_only": true
+      },
+      {
+        "speaker": "tsumugi",
+        "face": "normal",
+        "text": "……着たら、出ます、少しだけ、待っていてください"
+      }
+    ]
     },
     {
       "dialogue_id": "lover_hiyori_lv3_b",

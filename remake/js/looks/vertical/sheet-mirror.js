@@ -499,8 +499,11 @@ export function createSheetMirror(shell) {
         body: sheet.viewer ? src(sheet.viewer, true) : [...src(node(".dm-summary"), true), ...src(panel)],
         identity: sheet.viewer || `${root.dataset.tab}|${panel?.firstElementChild?.className || ""}`,
         keys: [
+          // アワードの札（.dm-awards）はタブではなく一覧を開くボタン: 押した状態を持たず、受け取れるご褒美の数を赤丸で出す
           ...tabs.map((tab) => ({
-            id: `tab-${tab.dataset.tab}`, label: text(tab.querySelector(".dm-label")) || text(tab), pressed: tab.getAttribute("aria-selected") === "true",
+            id: `tab-${tab.dataset.tab}`, label: text(tab.querySelector(".dm-label")) || text(tab),
+            pressed: tab.hasAttribute("aria-selected") ? tab.getAttribute("aria-selected") === "true" : null,
+            badge: text(tab.querySelector(".dm-badge")), name: tab.getAttribute("aria-label") || "",
             run: () => { liveSheet()?.viewer?.click(); liveSheet()?.root.querySelector(`.dm-tab[data-tab="${tab.dataset.tab}"]`)?.click(); },
           })),
           { id: "close", label: "閉じる", run: () => { const s = liveSheet(); if (s?.viewer) s.viewer.click(); else s?.root.querySelector(".dm-close")?.click(); } },

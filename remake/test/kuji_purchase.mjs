@@ -404,7 +404,7 @@ try {
     assert.equal(used.state.kujiTickets, 5, "60枚使い、端の5枚は残る");
     assert.equal(used.state.money, before.state.money, "お金は使わない");
     assert.equal(used.state.kuji.g20000.drawn, 3);
-    assert.equal(used.saves, 3, "1玉ごとに保存");
+    assert.equal(used.saves, 1, "くじ券とすべての景品を、演出の前にまとめて1回保存（#4767）");
     assert.equal((await run("K.batchResults()")).length, 3);
     await run("K.finishBatch()");
     assert.equal(await run("K.ticketText()"), "5枚・くじ券で1回20枚使う", "1回分に足りなければ回数は1回に戻る");

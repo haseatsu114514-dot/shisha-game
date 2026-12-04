@@ -30,8 +30,12 @@ export const HEART5_POINTS = 66;
 export const FLOOR_FLAGS = Object.freeze(["_tonari_floor", "_mukai_floor", "_dubai_floor"]);
 /** パッキースロットの天井（daily/reel.js の CEILING.mainRun。test/awards.mjs が照合する）。 */
 export const SLOT_CEILING = 15;
-/** 設定6が確定するパッキーの一言（daily/reel.js の SETTING_HINTS の six。test/awards.mjs が照合する）。 */
-export const SLOT_SIX_HINT = "……今日は、ボクにまかせて。";
+/**
+ * 「パッキーの話し相手」（id は slot_six のまま）: パッキーの設定の一言（daily/reel.js の SETTING_HINTS の台詞・全17種）を、違う台詞で何種類聞いたか。
+ * 2026-12-04 オーナー「２週目クリアぐらいには全部狙おうと思えば狙えるぐらいの難易度にしたい」。前の条件の「設定6確定の一言」は運だけで、
+ * 2周しても1割ほどしか聞けないので、一言の種類にした（9種は、1周目で半分ほど・2周目の終わりでほぼ確実。数は test/awards.mjs が照合する）。
+ */
+export const SLOT_LINES_NEEDED = 9;
 /** TRPG の最後の本（data/trpg_catalog.json の finale: true。test/awards.mjs が照合する）。 */
 export const TRPG_FINALE = "mist-kingdom";
 /** 「休日が足りない」の4つの遊び（core/play-tiers.js の TIER_GAMES）。 */
@@ -39,6 +43,12 @@ export const HOLIDAY_GAMES = Object.freeze(["axe", "dj", "camel", "desert"]);
 const SOLO_CHEKIS = new Set(MINTO_CHEKIS.filter(c => c.kind === "solo").map(c => c.id));
 
 const object = v => !!v && typeof v === "object" && !Array.isArray(v);
+/** 聞いたパッキーの設定の一言の種類の数（reel.js が残す note.heard。前からのセーブは示唆の記録 hints・lastHint からも数える） */
+const slotLinesHeard = s => {
+  const note = object(s?.reel?.note) ? s.reel.note : {};
+  const texts = [...(Array.isArray(note.heard) ? note.heard : []), ...(Array.isArray(note.hints) ? note.hints.map(h => h?.text) : []), note.lastHint];
+  return new Set(texts.filter(text => typeof text === "string" && text)).size;
+};
 const flagsOf = s => (object(s?.flags) ? s.flags : {});
 const on = v => v === true || v === 1;
 const chapterCleared = (s, n) => on(flagsOf(s)[`_ch${n}_cleared`]) || [1, 2].includes(n) && s?.chapter === n && s?.phase === "cleared";
@@ -99,7 +109,7 @@ export const AWARD_CHECKS = Object.freeze({
   slot_first: s => (Number(s?.reel?.bonusCount) || 0) > 0,
   slot_ceiling: s => (Number(s?.reel?.note?.maxGap) || 0) >= SLOT_CEILING,
   slot_big10: s => (Number(s?.reel?.note?.big) || 0) + (Number(s?.reel?.note?.overlapBig) || 0) >= 10,
-  slot_six: s => Array.isArray(s?.reel?.note?.hints) && s.reel.note.hints.some(h => h?.text === SLOT_SIX_HINT),
+  slot_six: s => slotLinesHeard(s) >= SLOT_LINES_NEEDED,
   // パッキースロットのフリーズ（reel.freezeCount）
   slot_freeze: s => (Number(s?.reel?.freezeCount) || 0) > 0,
   // シーシャくじの箱を引ききった（限定台くじは除く）。寝る前の精算でラストワン賞を受け取った記録（growth.rewards の kuji:）で読む。
@@ -211,7 +221,11 @@ export function readAwards() {
 
 function writeLedger(ledger) {
   memory = ledger; // 書けなくても開いている間は覚えておき、次の獲得でもう一度書く
-  try { localStorage.setItem(AWARDS_KEY, JSON.stringify(ledger)); return true; } catch { return false; }
+  let written = false;
+  try { localStorage.setItem(AWARDS_KEY, JSON.stringify(ledger)); written = true; } catch { written = false; }
+  // 獲得・受け取りのたびに、MENU の数（daily/hud.js）と縦画面の案内（looks/vertical/award-tutorial.js）が読み直す
+  emit("awards-changed");
+  return written;
 }
 
 /** 本編のページだけが獲得できる（試遊・確認用のページは記録しない）。Node の検査では常に有効。 */

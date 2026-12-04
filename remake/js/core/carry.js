@@ -123,6 +123,7 @@ export const FLAG_EXACT_RULES = [
   ["_ageha_gummy_share_done", "person"],
   ["_ageha_purikura_history", "person"],
   ["_ageha_purikura_offer", "person"],
+  ["_award_tutorial", "ui"], // はじめてアワードを取った後の縦画面の案内の進み具合（1〜4・looks/vertical/award-tutorial.js）
   ["_axe_bar_legacy_access", "unlock"],
   ["_axe_bar_records", "progression"],
   ["_axe_bar_rumor_done", "progression"],

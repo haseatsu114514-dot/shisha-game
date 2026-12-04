@@ -146,7 +146,7 @@ assert.deepEqual(reception.metadata, { forced_event: true, flavor_lesson: { lych
 
 // ---- ドバイの地図・代金・読み込み --------------------------------------------------------------
 const daily = read("../js/chapters/ch4-dubai-daily.js");
-assert.match(daily, /id: "ch4_dubai_longlong", place: "longlong", label: "龍龍水煙所"[^}]*x: 47, y: 44[^}]*face: LONGLONG_CHAR[^}]*cost: 6000, stamina: -12, stat: "insight"/,
+assert.match(daily, /id: "ch4_dubai_longlong", place: "longlong", label: "龍龍水煙所"[^}]*x: 59, y: 45[^}]*face: LONGLONG_CHAR[^}]*cost: 6000, stamina: -12, stat: "insight"/,
   "龍龍水煙所は最初から地図に出て、一台6,000円（専門店）");
 assert.match(daily, /readDialogues\("ch4_longlong", LONGLONG_LOAD_IDS\)/);
 assert.match(daily, /finaleAtVisit\(LONGLONG_CHAR\)/);
