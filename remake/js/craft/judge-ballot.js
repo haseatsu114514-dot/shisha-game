@@ -6,6 +6,7 @@ import { SE } from "../core/audio.js";
 import { TOURNAMENT_VENUE_BG } from "../core/tournament-venues.js";
 import { ballotFlavorComment } from "./judge-ballot-comment.js";
 import { feedbackLine, evaluationOf } from "./feedback.js";
+import { regulationFor } from "./steps.js";
 
 const ROUNDS = ["準備の審査", "提供の審査", "調整の審査", "最終審査"];
 
@@ -28,6 +29,8 @@ function commentFor(judge, round, craft) {
 
 export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAfter, initialScore, chapter, round, event, craft, bustOf, colorOf, budget, remainingOf, still,
   tieBreak = (a, b) => contestants.indexOf(a) - contestants.indexOf(b) }) {
+  const regulation = regulationFor({ mode: "tournament" });
+  const requiredFlavor = regulation?.min > 0 ? regulation.flavor : null;
   const nameOf = id => id === "hajime" ? "はじめ" : displayName(id, state);
   const dialog = el("dialog.judge-ballot", { "aria-label": "審査員の投票" });
   const scene = el("article.ballot-scene");
@@ -164,7 +167,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     // 毎回ひと席は工程を見る。配合と手元の両方を聞けるよう、担当は回ごとに巡る。
     const talksAboutLeaves = gifts.length === 1 || index !== round % gifts.length;
     if (!to.length && judge === "sensu" && round === 1) line.textContent = "……準備は見た。票は、一口吸ってからだ。";
-    else line.textContent = (talksAboutLeaves && ballotFlavorComment(judge, craft?.mix, round > 1 ? chapter : undefined)) || commentFor(judge, round, craft);
+    else line.textContent = (talksAboutLeaves && ballotFlavorComment(judge, craft?.mix, requiredFlavor)) || commentFor(judge, round, craft);
     verdict.scrollTop = 0;
     step.textContent = "投票を見る　›";
     // 回線が遅い時にも、開票が立ち絵の読み込みを追い越さないようにする。

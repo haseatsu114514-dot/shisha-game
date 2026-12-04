@@ -130,49 +130,46 @@ console.log("PASS: saved stage temperatures drive final comments; composite qual
 
 DB.broadcast = JSON.parse(fs.readFileSync(new URL("../data/broadcast.json", import.meta.url)));
 for (const judge of ["uezono", "samechan", "dr_charcoal", "sensu", "emil", "da_silva"]) {
-  for (const [kind, mix] of [["single", { lemon: 12, mint: 0 }], ["mix", { cola: 1, mint: 4, lemon: 7 }]]) {
+  for (const [kind, mix, expectedDetail] of [
+    ["single", { lemon: 12, mint: 0 }, "課題の葉"],
+    ["mix", { cola: 1, mint: 4, lemon: 7 }, "課題の葉が58％、残りは清涼系と甘い系統"],
+  ]) {
     const pool = DB.broadcast.judgeBallot[judge][kind];
-    const expected = pool.map(line => line.replaceAll("{main}", "レモン").replaceAll("{side}", "ミント")
-      .replaceAll("{mainNote}", "果実の香り").replaceAll("{sideNote}", "すっと抜ける清涼感"));
+    const expected = pool.map(template => template.replace(/\{base\}|\{blend\}/, expectedDetail));
     const recent = [];
     for (let i = 0; i < 12; i++) {
-      const line = ballotFlavorComment(judge, mix);
-      assert(expected.includes(line), "Uses the recorded leaves and the judge's matching recipe pool");
+      const line = ballotFlavorComment(judge, mix, "lemon");
+      assert(expected.includes(line), "Each judge names the actual composition in their own words");
       assert(!recent.slice(-2).includes(line), "The last two lines do not repeat");
       recent.push(line);
     }
   }
 }
-// 各会場の実際の審査席で、共通の講評にその章の単体・ミックス用の講評が加わる。
-const venues = { 2: ["samechan", "dr_charcoal", "sensu"], 3: ["emil", "dr_charcoal", "sensu", "uezono"],
-  4: ["sensu", "da_silva", "emil", "dr_charcoal"] };
-const random = Math.random;
-try {
-  Math.random = () => 1 - Number.EPSILON;
-  for (const [chapter, judges] of Object.entries(venues)) {
-    for (const judge of judges) {
-      for (const [kind, mix] of [["single", { lemon: 12 }], ["mix", { lemon: 8, mint: 4 }]]) {
-        const lines = DB.broadcast.tournamentBallotLines[chapter][judge][kind];
-        const expected = lines.map(line => line.replaceAll("{main}", "レモン").replaceAll("{side}", "ミント")
-          .replaceAll("{mainNote}", "果実の香り").replaceAll("{sideNote}", "すっと抜ける清涼感"));
-        assert.equal(new Set(expected).size, 2);
-        const draw = () => ballotFlavorComment(judge, mix, chapter);
-        assert.deepEqual([draw(), draw()], [...expected].reverse());
-        assert(!expected.includes(draw()), "The next remark rotates back to the shared pool");
-      }
-    }
-  }
-} finally {
-  Math.random = random;
+
+for (const [challenge, mix, expected] of [
+  ["strawberry", { afsahr_strawberry: 4, strawberry: 4, mint: 2, rose: 2 }, "課題の葉が67％、残りは清涼系と花の香り"],
+  ["strawberry", { afsahr_strawberry: 8, strawberry: 4 }, "課題と同系統の葉どうしで67対33"],
+  ["chocolate", { chocolate: 4, mint: 8 }, "課題の葉が33％、残りは清涼系"],
+  ["mint", { mint: 12 }, "課題の葉一本"],
+  [null, { peach: 12 }, "果実系一本"],
+  [null, { mango: 8, peach: 4 }, "果実系どうしで67対33"],
+  [null, { mango: 4, peach: 4, mint: 5 }, "果実系が62％、残りは清涼系"],
+]) {
+  const line = ballotFlavorComment("emil", mix, challenge);
+  // Single templates include the shorter 「だけ」 variation as well as 「一本」.
+  if (Object.keys(mix).length === 1) assert(line.includes(expected.slice(0, -2)));
+  else assert(line.includes(expected), `Composition should contain ${expected}: ${line}`);
+  assert.doesNotMatch(line, /マンゴー|ピーチ|ミント|ストロベリー|チョコレート|\{/);
 }
+
 // 同じ文を全銘柄に当てて、銘柄ごとの台本なしで台帳の属性を引けることを確かめる。
-DB.broadcast.judgeBallot.testJudge = { single: ["{mainNote}"] };
+DB.broadcast.judgeBallot.testJudge = { single: ["{base}"] };
 for (const leaf of Object.values(DB.flavorById)) {
-  const expected = DB.broadcast.ballotAromas[leaf.category];
+  const expected = DB.broadcast.ballotCategories[leaf.category];
   assert(expected);
   assert.equal(ballotFlavorComment("testJudge", { [leaf.id]: 8 }), expected);
 }
 delete DB.broadcast.judgeBallot.testJudge;
 assert.equal(ballotFlavorComment("uezono", { lemon: 0, mint: -1 }), null);
 assert.equal(ballotFlavorComment("uezono", { unknown: 12 }), null);
-console.log("PASS: single and mixed ballot feedback uses actual flavors and varies by judge");
+console.log("PASS: ballot feedback reflects the required flavor family, proportions, categories and single leaves");
