@@ -46,8 +46,8 @@ export const HELP_PAGES = Object.freeze([
       row(fire("any"), HIDANE_NAME.any, "どの盤のマス・スキルにも使える。色の台座には、はまらない"),
       row([fire("body"), fire("sense"), fire("wisdom")], `色の火（${HIDANE_NAME.body}・${HIDANE_NAME.sense}・${HIDANE_NAME.wisdom}）`, "ひし形の「色の台座」にはめる鍵。どの色でもはまる"),
     ]),
-    el("p.gh-note", { text: "払う時は白火が先。色の火は、まだはめていない台座の数ぶんを取っておき、余った分をその色の盤のマスに使う。" }),
-    el("p.gh-note", { text: `色の火は各色${COLOR_LIMIT}個まで。以降の報酬は白火になる。くじの火種は通常箱のラストワン賞で一度だけ。` }),
+    el("p.gh-note", { text: "払う時は火種が先。色の火は、まだはめていない台座の数ぶんを取っておき、余った分をその色の盤のマスに使う。" }),
+    el("p.gh-note", { text: `色の火は各色${COLOR_LIMIT}個まで。それより後の報酬は火種になる。くじの色の火は、通常の箱のラストワン賞で一度だけ。` }),
     el("h4.gh-sub", { text: "もらえる時" }),
     el("ul.gh-gains", [
       gain("レベルが1つ上がる", [n("any", HIDANE_PER_LEVEL)]),
@@ -106,7 +106,7 @@ export const HELP_PAGES = Object.freeze([
     ...Object.keys(BOARD_JA).map((k) => row(el(`span.gh-key.b-${k}`, { text: BOARD_JA[k].slice(0, 1) }), `${BOARD_JA[k]}盤`, BOARD_WHERE[k])),
     row(el("span.gh-key", { text: "才" }), "行動の疲れ", "才能盤の能力マスを灯すほど行動で疲れにくくなり、体調の基準となる基礎体力も増える。"),
     row(el("span.gh-key", { text: "直" }), "組み直し", "章・周回のはじめ、最初の行動まで（メニューからも）。授業は忘れない"),
-    row(el("span.gh-key", { text: "数" }), `火種は全部で${BOARD_TOTAL}`, "盤の全部のぶん。受け取り終えた後は白火が台座にもはまる"),
+    row(el("span.gh-key", { text: "数" }), `火種と色の火で全部で${BOARD_TOTAL}`, "盤の全部のぶん。受け取り終えた後は火種も台座にはまる"),
   ]) },
 ]);
 

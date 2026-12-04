@@ -217,7 +217,7 @@ await suite("play-spots", async runCheck => {
       { tier: "easy", name: "初級 レク", lock: null, disabled: false, pressed: false },
       { tier: "normal", name: "中級 アマ", lock: null, disabled: false, pressed: true },
       { tier: "hard", name: "上級 プロ", lock: "中級クリアで開く", disabled: true, pressed: false }]);
-    assert.match(await page.locator(t("axe-bar-tier-line")).textContent(), /^初級✓ 中級— 上級— · 上級クリアで白火1 · クリア：その部門の10投で、初級はB・中級と上級はAランク以上$/);
+    assert.match(await page.locator(t("axe-bar-tier-line")).textContent(), /^初級✓ 中級— 上級— · 上級クリアで火種1 · クリア：その部門の10投で、初級はB・中級と上級はAランク以上$/);
     await hit(page, "axe-bar-tier-easy");
     assert.deepEqual((await tierRow(page)).map(row => row.pressed), [true, false, false]);
     assert.match(await page.locator(t("axe-bar-division-note")).textContent(), /何も閉じない/);
@@ -242,7 +242,7 @@ await suite("play-spots", async runCheck => {
         { tier: "normal", name: "中級 アマ", lock: "初級クリアで開く", disabled: true, pressed: false },
         { tier: "hard", name: "上級 プロ", lock: "中級クリアで開く", disabled: true, pressed: false }]);
       assert.equal(await page.locator(".axe-bar-division-label").textContent(), "10投の難しさ");
-      assert.equal(await page.locator(t("axe-bar-tier-line")).textContent(), "初級— 中級— 上級— · 上級クリアで白火1 · クリア：その部門の10投で、初級はB・中級と上級はAランク以上");
+      assert.equal(await page.locator(t("axe-bar-tier-line")).textContent(), "初級— 中級— 上級— · 上級クリアで火種1 · クリア：その部門の10投で、初級はB・中級と上級はAランク以上");
       await capture(page, label + "-axe-tiers");
       for (const id of ["normal", "hard"]) {
         const closed = page.locator(t("axe-bar-tier-" + id));

@@ -73,7 +73,7 @@ export const MOOD_DISLIKE = Object.freeze({ sleepy: "play", playful: "brush" });
 /** なかよしの段（0〜5。肉球の数）。 */
 export const bondLevel = affection => Math.max(0, Math.min(JOY_MAX / BOND_STEP, Math.floor((Number(affection) || 0) / BOND_STEP)));
 // 節目のおみやげ: なかよしが at に届いた来訪の帰りに、てつこが置いていく（一度だけ。手帳に貼る。能力・お金は増やさない）。
-// memo は手帳の一言（地の文）。火種は別（growth-board-data.js の PLAY_REWARDS: 3段で色つき1つ、5段で白火1つ）。
+// memo は手帳の一言（地の文）。火種は別（growth-board-data.js の PLAY_REWARDS: 3段で色つき1つ、5段で火種1つ）。
 export const BOND_GIFTS = Object.freeze([
   { id: "acorn", at: 20, name: "どんぐり", memo: "つやのいいのを、選んできたらしい。" },
   { id: "cap", at: 40, name: "びんの王冠", memo: "光る物は、とりあえず持ってくる。" },

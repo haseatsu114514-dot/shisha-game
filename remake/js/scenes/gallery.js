@@ -29,15 +29,9 @@ export function recordCg(id) {
   try { localStorage.setItem(KEY, JSON.stringify([...s])); } catch { /* 記録できなくても遊べる */ }
 }
 
-/** 獲得日（端末の日付）。補完した記録は日時が分からないので「過去の記録」。 */
-export function awardDate(at) {
-  if (!at) return "過去の記録";
-  const d = new Date(at);
-  return Number.isFinite(d.getTime()) ? `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} 獲得` : "過去の記録";
-}
-
 /**
  * アワード（#4619）の一覧。獲得済みを新しい順、未獲得は一覧の順。未獲得は名前を伏せてヒントを出す。
+ * 獲得日は出さない（記録は周回・セーブをまたいで残るので。2026-12-03 オーナー「アワードも次の週に引き継ぐので獲得日はいらない」）。
  * 人ごとのアワードは下の「人ごと」に人の順で並べ、まだ出会っていない人（known に無い人）は顔とヒントも伏せる。
  * どの札にも報酬を書く（まだ会っていない人の推しフレーバーは伏せる）。onClaim を渡すと（ゲーム中の MENU から開いた時）、
  * 獲得済みで未受け取りの札に「受け取る」と、上に「まとめて受け取る」を出す。渡さない時（タイトルのギャラリー）は見るだけ。
@@ -68,7 +62,6 @@ export function galleryAwardsPanel(entries = awardEntries(), { known = new Set()
         el("strong.gal-award-name", { text: e.earned ? e.name : "？？？" }),
         el("span.gal-award-tier", { text: e.earned ? tier.label : `${tier.label}・未獲得` }),
         el("p.gal-award-cond", { text: stranger ? "まだ出会っていない人のアワード。" : e.earned ? e.condition : e.locked || e.condition }),
-        e.earned ? el("span.gal-award-date", { text: awardDate(e.at) }) : null,
         hasReward(e.reward) ? el("p.gal-award-reward", { text: `報酬：${stranger ? "？？？" : rewardText(e.reward)}` }) : null,
         e.earned && hasReward(e.reward) ? claimLine(e) : null,
       ]),

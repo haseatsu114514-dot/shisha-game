@@ -17,6 +17,7 @@ function commentFor(judge, round, craft) {
   }
   // 古い記録と最終審査にも、次の工程や勝敗を先取りしない一言を使う。
   return {
+    samechan: "ホースを置いたあと、もう一口欲しくなるか。わしはそこを見たのじゃ",
     uezono: "もう一口吸いたくなるか。そこを見たよ",
     dr_charcoal: "私が見たのは、炭の熱がどう伝わったかです",
     sensu: "……吸う人に、どう届く煙か。そこを見た",
@@ -152,7 +153,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     progress.children[index].classList.add("lit");
     const portrait = bustOf(judge, { cls: ".ballot-bust", closeup: true, zoom: 2.1, headTop: 0.035, name: nameOf(judge) });
     const title = el("div.ballot-title", [
-      el("span.ballot-speaker-role", { text: judge === "sensu" ? "審査員長" : "審査員" }),
+      el("span.ballot-speaker-role", { text: judge === "sensu" ? "審査員長" : judge === "samechan" ? "ゲスト審査員" : "審査員" }),
       el("h1", { text: nameOf(judge) }),
     ]);
     hero.replaceChildren(portrait, title,

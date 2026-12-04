@@ -106,7 +106,7 @@ await suite("ch1-victory-resume-2190", async check => {
       await clear.waitFor();
       const level = page.locator('.lvup.show[data-kind="level"]');
       await level.waitFor();
-      assert.match(await level.getAttribute("aria-label"), /Lv\.6.*白火.*2/);
+      assert.match(await level.getAttribute("aria-label"), /Lv\.6.*火種.*2/);
       assert.equal(await level.locator(".lvup-fire b").textContent(), "×2");
       // Check the actual plate and hit targets, not just pointer-events or its anchor.
       async function unobscured(notice) {

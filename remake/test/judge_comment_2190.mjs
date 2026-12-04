@@ -129,7 +129,7 @@ assert.deepEqual([64, 65, 89, 90].map(value => evaluationOf(value).mark), ["△"
 console.log("PASS: saved stage temperatures drive final comments; composite quality, legacy data and leaf narrowing stay separate");
 
 DB.broadcast = JSON.parse(fs.readFileSync(new URL("../data/broadcast.json", import.meta.url)));
-for (const judge of ["uezono", "dr_charcoal", "sensu", "emil", "da_silva"]) {
+for (const judge of ["uezono", "samechan", "dr_charcoal", "sensu", "emil", "da_silva"]) {
   for (const [kind, mix] of [["single", { lemon: 12, mint: 0 }], ["mix", { cola: 1, mint: 4, lemon: 7 }]]) {
     const pool = DB.broadcast.judgeBallot[judge][kind];
     const expected = pool.map(line => line.replaceAll("{main}", "レモン").replaceAll("{side}", "ミント")
@@ -144,7 +144,7 @@ for (const judge of ["uezono", "dr_charcoal", "sensu", "emil", "da_silva"]) {
   }
 }
 // 各会場の実際の審査席で、共通の講評にその章の単体・ミックス用の講評が加わる。
-const venues = { 2: ["uezono", "dr_charcoal", "sensu"], 3: ["emil", "dr_charcoal", "sensu"], 4: ["sensu", "da_silva", "emil"] };
+const venues = { 2: ["samechan", "dr_charcoal", "sensu"], 3: ["emil", "dr_charcoal", "sensu"], 4: ["sensu", "da_silva", "emil"] };
 const random = Math.random;
 try {
   Math.random = () => 1 - Number.EPSILON;

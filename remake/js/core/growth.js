@@ -44,11 +44,11 @@ export const hidaneForLevel = () => HIDANE_PER_LEVEL;
 export const COLOR_LIMIT = 5; // 1系統4台座と予備1つ。各系統の累計は周回をまたいで保つ。
 export const COLORED_GIFT = 2;      // 各章の大会の色つきの火種（1.5）
 /**
- * 節目のレベルと♥5の贈り物は「色の火1＋白火1」（2026-11-11 オーナーが推奨を採用。SBD109）。
- * 色の火でしか開かない色の台座は12個なのに、色の火2つずつでは最大65も入って余っていた。色の火を鍵として希少にし、数は白火で保つ。
+ * 節目のレベルと♥5の贈り物は「色の火1＋火種1」（2026-11-11 オーナーが推奨を採用。SBD109）。
+ * 色の火でしか開かない色の台座は12個なのに、色の火2つずつでは最大65も入って余っていた。色の火を鍵として希少にし、数は火種で保つ。
  */
 export const KEY_GIFT = Object.freeze({ color: 1, any: 1 });
-/** 大会で優勝した時の白火（章ごとに一度。2026-11-11 オーナー「大会の優勝でも火種ボーナスで欲しい」SBD110） */
+/** 大会で優勝した時の火種（章ごとに一度。2026-11-11 オーナー「大会の優勝でも火種ボーナスで欲しい」SBD110） */
 export const WIN_HIDANE = 3;
 export const MILESTONE_LEVELS = [10, 20, 30, 40, 50, 60, 70, 80, 90];
 export const CHAPTER_MULT = { 1: 1, 2: 1.25, 3: 1.5, 4: 1.75, 5: 2 };
@@ -98,7 +98,7 @@ export function newGrowth() {
     hidane: Object.fromEntries(HIDANE_KEYS.map((k) => [k, 0])), // 未使用の火種（万能と系統限定）
     colorIssued: Object.fromEntries(BOARD_KEYS.map((k) => [k, 0])),
     earned: 0,             // これまでに受け取った火種の総数
-    starterAccounted: false, // 初回の白火を earned に計上済みか（旧SAVEの一度だけの補正）
+    starterAccounted: false, // 初回の火種を earned に計上済みか（旧SAVEの一度だけの補正）
     milestones: [],        // 2つ目を渡した節目のレベル（重複防止）
     fresh: { chapter: 1, counts: {} }, // 新鮮さの鍵 -> その章の回数
     firsts: { people: [], places: [] }, // 周回内の「はじめて」
@@ -526,7 +526,7 @@ export function awardTournamentExp(rank, craft) {
       if (parts.length) announceGift({ label: "大会の学び", parts });
     }
   }
-  // 優勝のご褒美（SBD110）: その章で初めて1位になった時に白火。再挑戦で優勝しても一度だけ
+  // 優勝のご褒美（SBD110）: その章で初めて1位になった時に火種。再挑戦で優勝しても一度だけ
   if (rank === 1 && entry.winGift !== true) {
     entry.winGift = true;
     const bonus = giveColored(g, "any", WIN_HIDANE);
@@ -554,7 +554,7 @@ export function awardAffinityStepExp(id, steps) {
   return got;
 }
 
-/** ♥5になった人から、その人のタイプの色の火1つと白火1つ（1.5・2.7・SBD109）。全周回を通じて1人1回。戻り値=渡した内訳 */
+/** ♥5になった人から、その人のタイプの色の火1つと火種1つ（1.5・2.7・SBD109）。全周回を通じて1人1回。戻り値=渡した内訳 */
 export function giftAtMaxHeart(id) {
   const color = CHAR_TYPE[id];
   if (!growthEnabled() || !state || !color || affinityLevel(id) < 5) return null;
@@ -569,7 +569,7 @@ export function giftAtMaxHeart(id) {
 
 /**
  * アワードの報酬の火種（core/award-rewards.js・#4619）。set は { any, body, sense, wisdom } の数。
- * 色は配布上限まで、超えた分は白火（ほかのご褒美と同じ giveSet）。戻り値=渡した内訳。盤が無効なら何も渡さない。
+ * 色は配布上限まで、超えた分は火種（ほかのご褒美と同じ giveSet）。戻り値=渡した内訳。盤が無効なら何も渡さない。
  */
 export function giveRewardFire(set, label) {
   if (!growthEnabled() || !state) return [];
@@ -585,7 +585,7 @@ function announceGift(gift) {
   emit("hidane-gift", { who: gift.who || null, label: gift.label || "", parts: gift.parts.map((part) => ({ ...part })) });
 }
 
-/** 色は配布上限まで。超過した分も白火として受け取れる。 */
+/** 色は配布上限まで。超過した分も火種として受け取れる。 */
 function giveSet(g, set) {
   const parts = [];
   const add = ({ kind, n }) => {
@@ -836,7 +836,7 @@ on("tetsuko-hearts", ({ state: owner }) => {
   settleGrowth();
 });
 
-// ミニゲームの段を初めてクリアした（#3779）。上級なら白火をその場で精算する。下の段の一言は各ゲームの結果の画面が出す。
+// ミニゲームの段を初めてクリアした（#3779）。上級なら火種をその場で精算する。下の段の一言は各ゲームの結果の画面が出す。
 on("play-tier", ({ state: owner, game, newlyHard }) => {
   if (owner !== state || !newlyHard) return;
   settleGrowth();

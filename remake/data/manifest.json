@@ -642,7 +642,8 @@
   "bg_axe_lane_aim.png",
   "bg_axe_lane_aim_ready.png",
   "bg_kumogama_studio_day.png",
-  "bg_kumogama_studio_night.png"
+  "bg_kumogama_studio_night.png",
+  "bg_home_shisha_night.png"
  ],
  "cgs": [
   "cg_ageha_confession.png",
@@ -4135,7 +4136,8 @@
   "sprites/characters/meguru/chr_meguru_sad.png",
   "sprites/characters/meguru/chr_meguru_serious.png",
   "sprites/characters/meguru/chr_meguru_smile.png",
-  "sprites/characters/meguru/chr_meguru_surprise.png"
+  "sprites/characters/meguru/chr_meguru_surprise.png",
+  "backgrounds/bg_home_shisha_night.png"
  ],
  "limeMedia": {
   "st_adam_bless": {

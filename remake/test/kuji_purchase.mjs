@@ -235,7 +235,7 @@ try {
   assert.equal(last.state.owned.filter(id=>id==='nightside_premier_hagal').length,1);
   assert.equal(last.flavorGrants,1); assert.equal(last.saves,1); assert.equal(last.settlements,1);
   await run("K.finish()");
-  assert.match((await run("K.snapshot()")).notices.join(" "), /火種 紅火 \+1/);
+  assert.match((await run("K.snapshot()")).notices.join(" "), /(?<!火種 )紅火 \+1/);
   const loaded = await run("K.load()");
   assert.deepEqual(loaded.state,last.state,"real SAVE/LOAD preserves charged ticket and both prizes");
   await run("K.forceOld()");
@@ -316,7 +316,7 @@ try {
   assert.equal(lastBatch.saves, 3);
   const batchCards = await run("K.batchResults()");
   assert.equal(batchCards.length, 4, "last-one appears beside three tickets");
-  assert.match(batchCards.at(-1), /火種 紅火 \+1/);
+  assert.match(batchCards.at(-1), /(?<!火種 )紅火 \+1/);
   console.log("PASS 5/10 batch charge, immediate saves, last-one result and load");
   // KJ05: 限定台くじは第5章だけ。くじ券1枚で1回（お金は使わない）、連打・古いボタンでも1枚だけ。0枚では押せない。
   {

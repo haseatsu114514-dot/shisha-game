@@ -219,7 +219,10 @@ await suite("ch3-full-flow", async check => {
         assert.equal(resumed.flags._ch3_tournament.voted, 1, "The first poll must not run twice after LOAD");
         assert.deepEqual(resumed.flags._ch3_tournament.votes, first);
       }
+      const previousBoard = await page.locator(t("votes")).elementHandle();
       await page.locator(t("continue")).click();
+      await page.waitForFunction(board => !board.isConnected, previousBoard);
+      await previousBoard.dispose();
     }
     await page.locator(t("result")).waitFor();
     state = await get(page);

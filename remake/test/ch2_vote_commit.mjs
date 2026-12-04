@@ -14,12 +14,14 @@ assert.throws(() => castVotes(p, 0, 88), /審査員の持ち点が不足して�
 assert.deepEqual(p, before, "不足時に先行審査員の票だけを書き込まない");
 console.log("PASS chapter 2 vote commit is atomic on insufficient later votes");
 
+const LEGACY_JUDGES = ["uezono", "dr_charcoal", "sensu"];
+
 // main 7fa356769 の変更前関数を基に、同点だけ出場順に合わせた比較用実装。
 function referenceCastVotes(p, round, performance, prefByJudge = null) {
   if (round !== p.voted || round < 0 || round >= SPEND.length) return false;
   const quality = { ...RIVAL_QUALITY, hajime: bounded(performance) };
   const lastVotes = {};
-  for (const judge of JUDGES) {
+  for (const judge of LEGACY_JUDGES) {
     const bias = judge === "uezono" ? { ageha: 4, kuraudo: 1 }
       : judge === "dr_charcoal" ? { kumicho: 3 } : { kuraudo: 3 };
     const hajimeScore = prefByJudge && judge in prefByJudge
@@ -43,7 +45,7 @@ function referenceCastVotes(p, round, performance, prefByJudge = null) {
 
 const bounded = value => Math.max(0, Math.min(100, Number(value) || 0));
 const fresh = round => ({ voted: round,
-  votes: Object.fromEntries(JUDGES.map(judge => [judge, Object.fromEntries(CONTESTANTS.map((id, i) =>
+  votes: Object.fromEntries(LEGACY_JUDGES.map(judge => [judge, Object.fromEntries(CONTESTANTS.map((id, i) =>
     [id, i === 0 ? SPEND.slice(0, round).reduce((a, b) => a + b, 0) : 0]))])),
   quality: { previous: 44 }, lastVotes: { previous: true }, untouched: { record: [1, 2] },
 });
@@ -59,7 +61,7 @@ function compareRecord(actual, expected, round, label) {
   compare(record, expected, label);
   compare(roundVotes[round], expected.lastVotes, "display history retains the actual allocation");
 }
-for (let round = 0; round < SPEND.length; round++) for (const judge of JUDGES) {
+for (let round = 0; round < SPEND.length; round++) for (const judge of LEGACY_JUDGES) {
   const bad = fresh(round);
   bad.votes[judge].hajime = 10;
   // JSON経由の旧/不整合SAVEも、繰り返しの呼出しも、一切補填せず同じ例外を返す。
@@ -79,10 +81,10 @@ for (const score of scores) for (const pref of prefs) {
   let actual = fresh(0), expected = structuredClone(actual);
   const inputPref = structuredClone(pref);
   for (let round = 0; round < SPEND.length; round++) {
-    const rows = JUDGES.map(judge => actual.votes[judge]);
+    const rows = LEGACY_JUDGES.map(judge => actual.votes[judge]);
     compare(castVotes(actual, round, score, pref), referenceCastVotes(expected, round, score, pref), "normal return");
     compareRecord(actual, expected, round, `normal record: score${score}/round${round}`);
-    JUDGES.forEach((judge, i) => assert.equal(actual.votes[judge], rows[i], "keep successful row identity"));
+    LEGACY_JUDGES.forEach((judge, i) => assert.equal(actual.votes[judge], rows[i], "keep successful row identity"));
     const once = structuredClone(actual);
     compare(castVotes(actual, round, score, pref), false, "a committed vote cannot be cast twice");
     compare(actual, once, "repeat call preserves votes/quality/lastVotes/voted");
@@ -93,7 +95,7 @@ for (const score of scores) for (const pref of prefs) {
 }
 // 既存の演算で扱う値を新しく正規化しない。成功する不整合値も旧実装と同じまま。
 for (const value of [undefined, null, false, "0", NaN, -1]) {
-  const actual = fresh(0); actual.votes[JUDGES[2]].kuraudo = value;
+  const actual = fresh(0); actual.votes[LEGACY_JUDGES[2]].kuraudo = value;
   const expected = structuredClone(actual);
   compare(castVotes(actual, 0, 81), referenceCastVotes(expected, 0, 81), "legacy numeric handling return");
   compareRecord(actual, expected, 0, "legacy numeric handling record");
