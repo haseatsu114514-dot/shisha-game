@@ -33,7 +33,7 @@ const COMMENTS = {
     heat: ["火が落ち着いたのう。客はもう最初の一口を待っておるぞ", "慌てず、火が落ち着いてから頼むぞ", "席の方まで焦げが来ぬよう、火を見ておくのじゃ"],
     pull: ["一口目から香りがすっと抜けるのう。もう一口くれぬか", "香りは届いたぞ。次に吸う頃も残っているかのう", "熱が先に来ると客はホースを置いてしまうぞ。急がずいくのじゃ"],
     care: ["置いたホースに、また手が伸びる。いい煙じゃのう", "少し待ってから、香りが戻るかもう一口じゃ", "吸い終わりに重さが残るのう。次は軽く抜けるところを見たいぞ"],
-    default: ["もう少し長居したくなる席じゃ", "次に手を伸ばしたくなるか、見ておるぞ", "慌てんでよい。客はまだ座っておるぞ"],
+    default: ["もう一口、吸いたくなる煙じゃ", "次に手を伸ばしたくなるか、見ておるぞ", "慌てんでよい。まだ一口目はこれからじゃ"],
   },
   uezono: {
     steam: ["お、落ち着いてるねえ！ 続きも楽しみだ", "踏ん張ったねえ。そのままいこう", "ちょっと力が入ってるねえ。肩の力を抜こうか"],
@@ -83,7 +83,7 @@ export const JUDGE_DEDUCTION_LINES = {
     care2: "調整2：吸い終わりは軽く抜けてほしいぞ",
     aroma: "香り：一口目の輪郭をもう少し出せそうじゃ",
     draw: "吸い心地：もう少し軽く吸えると長居できるのう",
-    clear: "客席：もう一杯、水を頼みたくなる席じゃ",
+    clear: "吸い心地：ホースを置いても、もう一口ほしくなるのう",
   },
   uezono: {
     holes: "穴：次は間隔を揃えてみようか",
@@ -146,7 +146,7 @@ export const JUDGE_DEDUCTION_LINES = {
  * 完成品の重みは2つの中身へ半分ずつ分ける。safety は 100−焦げやすさ。
  */
 export const JUDGE_VIEWS = Object.freeze({
-  samechan: Object.freeze({ axis: "客席の吸い心地", steps: Object.freeze({ holes: 10, heat: 10, shisha: 25, care1: 20, care2: 30 }), cup: Object.freeze(["aroma", "draw"]) }),
+  samechan: Object.freeze({ axis: "香りと吸い心地", steps: Object.freeze({ holes: 10, heat: 10, shisha: 25, care1: 20, care2: 30 }), cup: Object.freeze(["aroma", "draw"]) }),
   uezono: Object.freeze({ axis: "味", steps: Object.freeze({ holes: 15, heat: 15, shisha: 30, care1: 20, care2: 20 }), cup: Object.freeze(["aroma", "taste"]) }),
   dr_charcoal: Object.freeze({ axis: "火", steps: Object.freeze({ holes: 20, heat: 30, shisha: 10, care1: 20, care2: 20 }), cup: Object.freeze(["heatStability", "safety"]) }),
   sensu: Object.freeze({ axis: "煙", steps: Object.freeze({ holes: 20, heat: 20, shisha: 20, care1: 20, care2: 20 }), cup: Object.freeze(["smoke", "draw"]) }),
@@ -229,7 +229,7 @@ const WATCH = {
     heat: "炭の熾き具合を見ていきます", place: "炭の置き方を見てみましょう", care: "ここからの熱の管理を見ていきます",
     default: "ここからの手順を見ていきますね",
   },
-  samechan: { mix: "客席までどんな香りが来るかのう", steam: "……", pull: "席に座った客のつもりで、いただくぞ", default: "わしは席から見ておるぞ" },
+  samechan: { mix: "一口目にどんな香りが立つかのう", steam: "……", pull: "まず一口目の香りを確かめるぞ", default: "わしは審査席から見ておるぞ" },
   uezono: { steam: "さて、蒸らしだねえ。楽しみだ", pull: "どんな味になるか見てみよう", default: "ここからだねえ、楽しみにしてるよ" },
   emil: { mix: "……配分を見ている", steam: "……葉の時間を見ている", pull: "……味の変化を見ている", default: "……ここからを見ている" },
   sensu: { care: "……ここからの手際を見ていよう", default: "……ここからを見ていよう" },
@@ -258,8 +258,8 @@ const LIVE = {
   },
   samechan: {
     steam: ["……", "……"],
-    pull: ["香りがすっと来たのう", "席まで来る香りを待っておるぞ"],
-    default: ["うむ、客席から見ておる", "わしはまだ座っておる。慌てぬでよいぞ"],
+    pull: ["香りがすっと来たのう", "次の一口で香りがどう変わるかのう"],
+    default: ["うむ、手元を見ておるぞ", "慌てぬでよい。一口目は待っておるぞ"],
   },
   uezono: {
     steam: ["……", "……"],
