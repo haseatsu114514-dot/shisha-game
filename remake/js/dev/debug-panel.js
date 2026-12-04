@@ -27,14 +27,25 @@ import { installCraftNeon, setCraftNeon, craftNeonOn } from "./craft-neon.js";
 
 const SPEED_KEY = "suien_debug_speed";
 const CRAFT_KEY = "suien_debug_craft";
+const BREATH_KEY = "suien_debug_breath";
+const BREATH_CALM_CLASS = "vt-breath-calm";
 const CRAFT_MODES = Object.freeze([
   { value: "", label: "自分で" },
   { value: "good", label: "自動で成功" },
   { value: "bad", label: "自動で失敗" },
 ]);
+const BREATH_MODES = Object.freeze([
+  { value: "lively", label: "よく動く" },
+  { value: "calm", label: "落ち着いた" },
+]);
 const store = {
   get: key => { try { return localStorage.getItem(key); } catch { return null; } },
   set: (key, value) => { try { localStorage.setItem(key, value); } catch {} },
+};
+const applyBreathMode = value => {
+  const mode = value === "calm" ? "calm" : "lively";
+  document.documentElement.classList.toggle(BREATH_CALM_CLASS, mode === "calm");
+  return mode;
 };
 
 const STYLE = `
@@ -157,6 +168,7 @@ export function mountDebugPanel() {
   installCraftNeon();
   setSpeed(Number(store.get(SPEED_KEY)) || 1);
   craftTest.auto = CRAFT_MODES.some(mode => mode.value && mode.value === store.get(CRAFT_KEY)) ? store.get(CRAFT_KEY) : null;
+  const breathMode = applyBreathMode(store.get(BREATH_KEY));
 
   document.head.append(el("style", { id: "dbg-style", textContent: STYLE }));
   const toggle = el("button", { className: "dbg-toggle", type: "button", textContent: "DBG", title: "デバッグ用の道具（` キーでも開閉）",
@@ -193,6 +205,10 @@ export function mountDebugPanel() {
   const syncPortraitStyle = () => { portraitSelect.value = config.portraitStyle; };
   syncPortraitStyle();
   const portraitRow = el("div", { className: "dbg-row" }, [portraitSelect]);
+  // 縦画面の立ち絵の呼吸アニメーション（#4809）。<html> に .vt-breath-calm を付け外しして CSS 側を切り替える。
+  const breathRow = el("div", { className: "dbg-row" }, BREATH_MODES.map(mode => el("button", { type: "button", textContent: mode.label,
+    dataset: { value: mode.value, test: `debug-breath-${mode.value}` },
+    onclick: () => { const next = applyBreathMode(mode.value); store.set(BREATH_KEY, next); pressed(breathRow, next); } })));
   // 立ち絵と背景の画風を別々に切り替える。
   const dotToggle = (key, label, test, refresh) => {
     const button = el("button", { type: "button", textContent: label, dataset: { test }, onclick: () => {
@@ -282,6 +298,7 @@ export function mountDebugPanel() {
   pressed(speedRow, getSpeed());
   pressed(craftRow, craftTest.auto || "");
   pressed(neonRow, craftNeonOn() ? "1" : "0");
+  pressed(breathRow, breathMode);
   panel.append(
     el("h4", { textContent: "速さ（音は変わらない）" }), speedRow,
     el("h4", { textContent: "第1章大会の審査方式（次の試合から）" }), versionRow,
@@ -289,6 +306,7 @@ export function mountDebugPanel() {
     el("h4", { textContent: "シーシャ作り見た目" }), neonRow,
     el("h4", { textContent: "会話の立ち絵" }), portraitRow,
     el("div", { className: "dbg-note", textContent: "通常の設定と共通。未導入の人物・衣装は現行、未導入の表情は同じ画風の通常絵。進行・セーブは変えない。" }),
+    el("h4", { textContent: "立ち絵の呼吸（縦画面）" }), breathRow,
     el("h4", { textContent: "ドット絵（第1章の試作・#4447）" }), dotRow,
     el("div", { className: "dbg-note", textContent: "立ち絵は第1章の人物の通常絵だけ（表情は通常に寄せる）。背景は第1章の場所だけ。無い絵は現行のまま。進行・セーブは変えない。" }),
     el("h4", { textContent: "背景プレビュー" }), backgroundPreview.row,
@@ -303,7 +321,7 @@ export function mountDebugPanel() {
     el("div", { className: "dbg-note", textContent: "会話の早送りは、会話の SKIP。経験値は寝ると精算される。" }),
     el("div", { className: "dbg-note", textContent: "この道具を消す: URL に ?debug=0。リリース前には remake/js/dev/ を消す。" }),
   );
-  const open = show => { panel.hidden = !show; if (show) { backgroundPreview.refresh(); pressed(versionRow, craftVersionFrom(config)); syncPortraitStyle(); status.textContent = stateText(); if (state) syncRelationship(); } };
+  const open = show => { panel.hidden = !show; if (show) { backgroundPreview.refresh(); pressed(versionRow, craftVersionFrom(config)); pressed(breathRow, document.documentElement.classList.contains(BREATH_CALM_CLASS) ? "calm" : "lively"); syncPortraitStyle(); status.textContent = stateText(); if (state) syncRelationship(); } };
   toggle.addEventListener("click", () => open(panel.hidden));
   document.addEventListener("keydown", event => {
     if (event.key === "`" && !event.repeat && !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName || "")) open(panel.hidden);
