@@ -1079,6 +1079,9 @@ await suite("look_vertical", async (check) => {
     const doorstep = meeting.locator('[data-facility="fookah_storefront"] img');
     await doorstep.evaluate(image => image.decode());
     assert.equal(await doorstep.evaluate(image => image.naturalWidth), 384);
+    const dragon = page.locator('.vt-pin[data-spot="ch4_dubai_longlong"] .vt-pin-sign.logo img');
+    await dragon.evaluate(image => image.decode());
+    assert.match(await dragon.getAttribute("src"), /\/ch4-longlong-map-seal\.webp$/);
     const pin = page.locator('.vt-pin[data-spot="ch4_dubai_festa"]');
     const [face, badge, logo] = await pin.evaluate(node => [".vt-pin-faces", ".vt-pin-badge.event", ".vt-pin-art"]
       .map(selector => node.querySelector(selector).getBoundingClientRect().toJSON()));
@@ -3044,6 +3047,9 @@ await suite("look_vertical", async (check) => {
     assert.match(await page.locator(".vt-hud").textContent(), /第5章/);
     const spots = await page.evaluate(() => [...document.querySelectorAll(".vt-pin")].map((n) => n.dataset.spot));
     assert(spots.includes("ch5_to_tokyo"), `the trip to Tokyo is a pin: ${spots}`);
+    const truck = page.locator('.vt-pin[data-spot="ch5_to_tokyo"] .vt-pin-sign.facility [data-facility="delivery_truck"] img');
+    await truck.evaluate(image => image.decode());
+    assert.match(await truck.getAttribute("src"), /\/map-facilities-delivery-truck-teal\.webp$/);
     await assertPadHome(page, "chapter 5 map");
   }, { ...TALL, pageEntry: entry });
 

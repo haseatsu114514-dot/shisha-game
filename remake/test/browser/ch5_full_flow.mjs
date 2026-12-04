@@ -471,7 +471,7 @@ await suite("ch5-full-flow", async check => {
       assert.equal(await pin.locator('.store-logo').count(), 0, `${id} does not use a store logo`);
       const image = sticker.locator('.facility-icon-crop > img');
       await image.evaluate(img => img.decode());
-      assert.match(await image.getAttribute('src'), /\/assets\/ui\/map-facilities-delivery-truck\.webp$/);
+      assert.match(await image.getAttribute('src'), /\/assets\/ui\/map-facilities-delivery-truck-teal\.webp$/);
       assert.match(await sticker.locator('.facility-icon-crop').evaluate(crop => getComputedStyle(crop).filter), /facility-sticker-outline/);
     };
     const toTokyo = dt("pin-ch5_to_tokyo");

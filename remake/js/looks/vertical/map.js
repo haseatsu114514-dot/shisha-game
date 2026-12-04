@@ -13,7 +13,7 @@ import { SE } from "../../core/audio.js";
 import { gaugeInfo, growthEnabled, growthView } from "../../core/growth.js";
 import { icon, escapeHtml, textOf, shown, liveBackground, cssUrl } from "./frame.js";
 import { readHud } from "./hud.js";
-import { regionSpots } from "./map-places.js";
+import { regionPinPosition, regionSpots } from "./map-places.js";
 import { drawPlanner } from "./planner.js";
 import { createMapTutorial } from "./map-tutorial.js";
 
@@ -96,6 +96,7 @@ function readArt(pin) {
 }
 
 function readPins(source) {
+  const region = source[0]?.closest(".map")?.dataset.region || "home";
   return source.map((pin) => {
     const name = textOf(pin.querySelector(".sub-label"));
     const def = spotDef(pin.dataset.spot);
@@ -113,6 +114,7 @@ function readPins(source) {
       };
     });
     const speech = pin.getAttribute("aria-label") || name;
+    const position = regionPinPosition(region, pin.dataset.spot);
     return {
       art: readArt(pin),
       lesson: textOf(pin.querySelector(".lesson-badge")),
@@ -130,7 +132,7 @@ function readPins(source) {
       cost: Number(pin.dataset.cost) || 0,
       category: pin.dataset.destinationType || (pin.classList.contains("pin-station") ? "travel" : "place"),
       storeSign: pin.dataset.storeSign === "true",
-      ...pinPosition(pin),
+      ...(position ? { x: position[0], y: position[1] } : pinPosition(pin)),
       speech: peopleRow ? speech.replace(peopleRow.getAttribute("aria-label"), `在店：${people.map(person => person.name).join("、")}`) : speech,
     };
   });

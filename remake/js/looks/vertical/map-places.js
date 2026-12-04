@@ -23,3 +23,34 @@ export async function regionSpots(chapter, region) {
   }
   return null;
 }
+
+// 縦画面の全体地図。看板の下端が街路や建物に来るよう、背景に対する百分率で配置する。
+const HOME_PINS = {
+  shop: [15, 20], rojiura_cinema: [35, 22], naru: [56, 22], shishark: [80, 24],
+  station: [9, 39], choizap: [26, 44], adam: [47, 46], tonari: [69, 46], rest: [92, 49],
+  kannon: [17, 65], minto: [35, 69], c_station: [55, 71], cafe: [78, 71],
+  ch5_to_tokyo: [9, 90], axe_bar: [32, 94], ch5_to_dubai: [87, 92],
+};
+
+// 東京の再訪でも、同じ店や公園は同じ位置に置く。
+const TOKYO_PINS = {
+  home: [25, 17], shop: [12, 30], steve: [33, 40], volk: [64, 28], club: [85, 39],
+  mukai: [16, 62], enmaku: [51, 53], saku: [51, 53], kumogama: [72, 67], park: [91, 63],
+  gym: [23, 90], room: [41, 79], attic: [41, 79], shrine: [89, 92],
+};
+
+const DUBAI_PINS = {
+  ch4_dubai_inn: [20, 25], ch4_dubai_naru: [23, 46], ch4_dubai_longlong: [41, 55],
+  ch4_dubai_souq: [12, 59], ch5_dubai_souq: [20, 51],
+  ch4_dubai_mosque: [7, 40], ch5_dubai_mosque: [7, 43],
+  ch4_dubai_shop: [73, 60], ch5_dubai_shop: [73, 60],
+  ch4_dubai_alley: [25, 88], ch5_dubai_alley: [25, 88],
+  ch4_dubai_creek: [44, 92], ch5_dubai_creek: [44, 92], ch4_dubai_dunes: [9, 89],
+  ch5_dubai_sheikh: [20, 29], ch5_dubai_taiyo: [36, 39], ch5_dubai_guest: [7, 66],
+};
+
+export function regionPinPosition(region, id) {
+  if (region === "home") return HOME_PINS[id];
+  if (region === "tokyo") return TOKYO_PINS[id.replace(/^ch[35]_tokyo_/, "")];
+  if (region === "dubai") return DUBAI_PINS[id];
+}
