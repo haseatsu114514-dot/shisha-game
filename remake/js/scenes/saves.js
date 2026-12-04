@@ -16,7 +16,7 @@ export function saveHeadline(data) {
 export async function returnToTitle({ current, leave, canSave = () => true }) {
   if (canSave()) {
     for (;;) {
-      const { saved, conflict } = autoSaveResult();
+      const { saved, conflict } = autoSaveResult({ force: true }); // 寝る時のオートセーブでも、離れる時はその場で書く
       if (saved) break;
       if (conflict) return; // 保存層から別タブの進行を読む選択肢を表示済み。
       const choice = await modal({

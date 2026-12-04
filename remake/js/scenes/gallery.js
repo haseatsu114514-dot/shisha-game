@@ -89,7 +89,7 @@ export function galleryAwardsPanel(entries = awardEntries(), { known = new Set()
 }
 
 /**
- * アワードのメニュー（ゲーム中の MENU → システム →「アワード」）。ギャラリーと同じ一覧に「受け取る」を付けて開く。
+ * アワードのメニュー（ゲーム中の MENU →「アワード」。daily/menu.js の MENU_AWARDS）。ギャラリーと同じ一覧に「受け取る」を付けて開く。
  * 縦画面でもギャラリーと同じ縦長の舞台に出る（looks/vertical/live-stage.js の .gal-overlay）。閉じたら解決する。
  */
 export function openAwards() {

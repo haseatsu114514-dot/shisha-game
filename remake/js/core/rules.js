@@ -12,7 +12,10 @@ export const KUJI_ONLY_EQUIPMENT = ["stand_custom_melty", "stand_custom_tosu", "
 // （「無料券はどのくじでも引けると使わなくなるので一枚500円相当にする 1000円なら2枚とか」）。保存は state.kujiTickets（枚数）。
 // もらえる所: アワードの報酬・Dr.fookah での買い物（5,000円ごとに1枚のサービス）・持っている限定の台が当たった時・第5章の寄り道。周回へ持ち越す（core/carry.js）
 export const KUJI_TICKET_YEN = 500;
-export const KUJI_TICKET_MAX = 999; // くじ券を持てる上限
+export const KUJI_TICKET_MAX = 999; // くじ券の上限（新規に渡す時にだけ効く）
+// 保存上の上限（#4775）。旧券から換算した残高は新規獲得ではないので切り捨てず、この範囲までそのまま保つ。
+// 旧限定券は最大99枚×20＝1,980枚分。壊れた値・改変値の歯止めとしてだけ使う
+export const KUJI_TICKET_HARD_MAX = 9_999;
 /** Dr.fookah で買い物をすると、1回の会計の SHOP_TICKET_YEN 円ごとにくじ券を1枚（2026-12-04 オーナー「5000円買い物ごとにくじ券あげてもいいかもサービスで」） */
 export const SHOP_TICKET_YEN = 5000;
 /** 1回の値段が price 円のくじを1回引くのに使うくじ券の枚数（500円で1枚。端数は切り上げ） */

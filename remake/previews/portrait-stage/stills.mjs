@@ -82,6 +82,8 @@ const STILLS = [
   ["cg_hiyori_lover_shoulder", "new", "ひより・肩を五分", "lover_events", "lover_hiyori_lv5", { fresh: true, at: "肩に、ひよりさんの頭の重みが乗った" }],
   // ── 恋人Lv5のドキドキ強化（romance-doki。本編の台本にはまだ show_cg を入れていない。絵は asset_sources/romance-doki-20261129/） ──
   ["cg_tsumugi_lover_rain", "new", "つむぎ・雨の相合傘とパーカー", "lover_events", "lover_tsumugi_lv3_b", { fresh: true }],
+  ["cg_tsumugi_lover_peek", "new", "つむぎ・タブレット越し", "lover_events", "lover_tsumugi_lv1_b", { fresh: true }],
+  ["cg_tsumugi_lover_bathpeek", "new", "つむぎ・ユニットバスのドア", "lover_events", "lover_tsumugi_lv5_b", { fresh: true }],
   ["cg_minto_lover_wall", "new", "みんと・玄関で壁際（栞）", "lover_events", "lover_minto_lv3_b", { fresh: true }],
   ["cg_rio_lover_wet", "new", "凛想・波で濡れてタオルを引く", "ch4_beach", "ch4_beach_rio_lover", { fresh: true }],
   ["cg_ageha_lover_backhug", "new", "あげは・朝のバックハグ", "lover_events", "lover_ageha_lv5_b", { fresh: true }],

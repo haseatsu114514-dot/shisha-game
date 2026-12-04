@@ -12,10 +12,12 @@ import { storeLogo } from "../../core/store-logos.js";
 import { SE } from "../../core/audio.js";
 import { gaugeInfo, growthEnabled, growthView } from "../../core/growth.js";
 import { icon, escapeHtml, textOf, shown, liveBackground, cssUrl } from "./frame.js";
-import { readHud } from "./hud.js";
+import { readHud, menuChip } from "./hud.js";
 import { regionPinPosition, regionSpots } from "./map-places.js";
 import { drawPlanner } from "./planner.js";
+import { openMapSave } from "./map-save.js";
 import { createMapTutorial } from "./map-tutorial.js";
+import { awardTutorial } from "./award-tutorial.js";
 
 const ACC = "#c3b0ff";
 let spotsModule = null;
@@ -139,6 +141,8 @@ function readPins(source) {
       cost: Number(pin.dataset.cost) || 0,
       category: pin.dataset.destinationType || (pin.classList.contains("pin-station") ? "travel" : "place"),
       storeSign: pin.dataset.storeSign === "true",
+      objective: pin.dataset.objective || "",
+      objectiveOrder: Number(pin.dataset.objectiveOrder ?? Infinity),
       ...(position ? { x: position[0], y: position[1] } : pinPosition(pin)),
       speech: peopleRow ? speech.replace(peopleRow.getAttribute("aria-label"), `在店：${people.map(person => person.name).join("、")}`) : speech,
     };
@@ -390,6 +394,7 @@ export function createMapScene(frame) {
     name.replaceChildren(
       el("b", { text: pin.name }),
       el("span.vt-dest-type", { html: icon(categoryIcon) }, [categoryLabel]),
+      ...(pin.objective ? [el("small.vt-map-objective", { text: pin.objective })] : []),
     );
     // tonari の客席では料金を取らない。入店後に有料の別行動を選ぶ場合はそちらで表示する。
     const price = pin.cost > 0 || (pin.id === "tonari" && !pin.locked)
@@ -430,24 +435,29 @@ export function createMapScene(frame) {
     photo = image;
   }
 
+  const priority = pin => pin.off || pin.closed ? Infinity : pin.objectiveOrder;
+  const byObjective = (a, b) => Math.sign(priority(a) - priority(b)) || 0;
+
   function renderSheet() {
     sheet.hidden = !listOpen;
     if (!listOpen) return;
-    const sig = JSON.stringify([ordered.map((pin) => [pin.id, pin.name, pin.badge, pin.cost, pin.status, pin.off, pin.people]), sel]);
+    const rows = [...ordered].sort(byObjective);
+    const sig = JSON.stringify([rows.map((pin) => [pin.id, pin.name, pin.badge, pin.cost, pin.status, pin.off, pin.people, pin.objective]), sel]);
     if (sig === sheetSig) return;
     sheetSig = sig;
     sheet.replaceChildren(
       el("header", { html: `${icon("list")}<span>行き先</span>` }, [el("button", { type: "button", text: "閉じる", onclick: (event) => { event.stopPropagation(); listOpen = false; renderSelection(); } })]),
-      el("div.vt-rows", ordered.map((pin) => el(`button.vt-row${pin.off || pin.closed ? ".closed" : ""}`, {
+      el("div.vt-rows", rows.map((pin) => el(`button.vt-row${pin.off || pin.closed ? ".closed" : ""}`, {
         type: "button", "aria-current": String(pin.id === sel), dataset: { test: `vt-row-${pin.id}` },
         onclick: (event) => { event.stopPropagation(); listOpen = false; select(pin.id); },
       }, [
         avatars(pin),
-        el("span.vt-row-main", [el("b", { text: pin.name }), el("small", { text: pin.people.map((p) => p.name).join("・") || pin.area })]),
+        el("span.vt-row-main", [el("b", { text: pin.name }), el("small", { text: pin.objective || pin.people.map((p) => p.name).join("・") || pin.area })]),
         el("span.vt-row-side", { html: `${pin.badge ? `<em>${escapeHtml(pin.badge)}</em>` : ""}${pin.off || pin.closed ? `<small class="stop">${escapeHtml(pin.status || "×")}</small>` : pin.cost ? `<small>${yen(pin.cost)}</small>` : ""}` }),
       ]))),
     );
-    sheet.querySelector('.vt-row[aria-current="true"]')?.scrollIntoView?.({ block: "nearest" });
+    if (!rows[0]?.objective || rows[0].off || rows[0].closed)
+      sheet.querySelector('.vt-row[aria-current="true"]')?.scrollIntoView?.({ block: "nearest" });
   }
 
   /** 地図の案内の箱に出たボタン（駅の行き先・配達メモなど）。選んだ店へ「行く」1つだけのボタンは決定に任せる。 */
@@ -507,11 +517,12 @@ export function createMapScene(frame) {
     const lime = shown(document.querySelector("#hud .hud-lime")), menu = shown(document.querySelector("#hud .hud-menu"));
     frame.setChips([
       lime ? { id: "lime", icon: "chat", label: "LIME", badge: hud?.unread || "", name: hud?.unread ? `LIME（未読${hud.unread}件）` : "LIME" } : null,
-      menu ? { id: "menu", icon: "menu", label: "MENU", badge: hud?.hidane || "" } : null,
+      menu ? menuChip(hud) : null,
       { id: "planner", icon: "book", label: "手帳", name: "スケジュール帳を開く" },
-      list.length ? { id: "list", icon: "list", label: "一覧", on: listOpen, name: "行き先の一覧" } : null,
+      // 「一覧」の札はやめ、その場所にセーブ（#4716 OPF01・2026-12-04 オーナー「一覧はボツにしていいのでその代わりに」）。行き先の一覧は十字キーの下で開く
+      { id: "save", icon: "save", label: "セーブ", name: "セーブ・ロード" },
       { id: "wide", icon: overview ? "near" : "wide", label: overview ? "寄る" : "全体", on: overview, name: overview ? "寄る" : "全体を見る" },
-    ].filter(Boolean));
+    ].filter(Boolean).map(item => ({ ...item, disabled: !!revealSpot })));
   }
 
   function renderSelection() {
@@ -626,6 +637,8 @@ export function createMapScene(frame) {
       money: hud?.money ? hud.money : "",
     });
     tutorial.sync(!revealSpot && !!current());
+    // はじめてアワードを取った後の案内（地図の案内の後・award-tutorial.js）
+    awardTutorial(frame).syncMap(!revealSpot && !!current());
   }
 
   // 指で地図をずらす（選び直すと選んだ店へ戻る）
@@ -675,13 +688,14 @@ export function createMapScene(frame) {
     leave() {
       for (const notice of frame.root.querySelectorAll(":scope > .lime-push")) document.getElementById("toasts").append(notice);
       tutorial.hide();
+      awardTutorial(frame).hide("map");
       planner.hidden = true;
       sheet.hidden = true; listOpen = false;
       frame.telop.classList.remove("map-revealing");
       frame.root.classList.remove("vt-leaving");
     },
     sync,
-    relayout() { camera(false); tutorial.relayout(); },
+    relayout() { camera(false); tutorial.relayout(); awardTutorial(frame).relayout(); },
     dir(dir) {
       if (!planner.hidden) {
         const days = planner.querySelector(".vt-planner-days");
@@ -727,7 +741,7 @@ export function createMapScene(frame) {
       if (revealSpot) return;
       if (id === "lime") document.querySelector("#hud .hud-lime")?.click();
       else if (id === "menu") document.querySelector("#hud .hud-menu")?.click();
-      else if (id === "list") { listOpen = !listOpen; renderSelection(); }
+      else if (id === "save") { listOpen = false; renderSelection(); void openMapSave(); }
       else if (id === "wide") { overview = !overview; listOpen = false; cam = null; renderSelection(); camera(true); }
       else if (id === "planner") {
         if (!planner.hidden) { closePlanner(); return; }

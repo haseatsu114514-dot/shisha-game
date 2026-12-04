@@ -3172,7 +3172,6 @@
     },
     {
       "id": "lime_outing_samechan_1",
-      "region": "home",
       "important": true,
       "sender": "samechan",
       "trigger_condition": "affinity_level",

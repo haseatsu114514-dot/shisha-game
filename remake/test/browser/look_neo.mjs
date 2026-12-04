@@ -746,7 +746,8 @@ const measureMenu = (page) => page.evaluate(async (helpers) => {
     side: px(menu.querySelector(".dm-side")), head: px(menu.querySelector(".dm-head")), panel: px(panel), close: px(menu.querySelector(".dm-close")),
     title: text(menu.querySelector(".dm-title")), summary: text(menu.querySelector(".dm-summary")),
     summaryRows: [...menu.querySelectorAll(".dm-summary > .dm-sum")].map((node) => px(node)),
-    tabs: [...menu.querySelectorAll(".dm-tab")].map((node) => ({ id: node.dataset.tab, on: node.classList.contains("on"), ...px(node), label: px(node.querySelector(".dm-label")) })),
+    // アワードの札（.dm-tab.dm-awards・タブの下）は別に確かめる（dailyMenu の「アワードの札」）
+    tabs: [...menu.querySelectorAll(".dm-tabs > .dm-tab")].map((node) => ({ id: node.dataset.tab, on: node.classList.contains("on"), ...px(node), label: px(node.querySelector(".dm-label")) })),
     overflowX: panel.scrollWidth > panel.clientWidth + 1, scrollY: panel.scrollHeight - panel.clientHeight,
     // 面の中の札・ボタン・行が、面の左右からはみ出さない。
     blocks: [...panel.querySelectorAll(".dm-heading, .dm-card, .dm-btn, .dm-chip:not(.blank), .dm-person, .dm-row, .dm-keepsake, .dm-flavor, .dm-note:not([hidden])")].filter(shown)
@@ -866,8 +867,13 @@ async function dailyMenu(page, { phone }) {
     const r = node.getBoundingClientRect(), style = getComputedStyle(node);
     return { test: node.dataset.test, real: r.height, frame: style.borderImageSource, face: style.backgroundImage + style.backgroundColor, color: style.color };
   }));
-  // アワード（#4619）は設定の次。スロットノートは導入した時だけなので、この状態には無い
-  assert.deepEqual(system.map((button) => button.test).slice(0, 4), ["menu-config", "menu-awards", "menu-rules", "menu-title"]);
+  // スロットノートは導入した時だけなので、この状態には無い。アワード（#4619）はシステムではなくタブの下の札（2026-12-04 オーナー「アワードはメニューから見れるように」）
+  assert.deepEqual(system.map((button) => button.test).slice(0, 3), ["menu-config", "menu-rules", "menu-title"]);
+  const awards = await page.locator('.dmenu .dm-side > [data-test="menu-awards"]').evaluate((node) => {
+    const r = node.getBoundingClientRect(), last = node.parentElement.querySelector(".dm-tabs > .dm-tab:last-child").getBoundingClientRect();
+    return { below: r.top >= last.bottom, height: r.height, icon: getComputedStyle(node.querySelector(".dm-icon")).maskImage || getComputedStyle(node.querySelector(".dm-icon")).webkitMaskImage };
+  });
+  assert(awards.below && awards.height >= 38 && /svg/.test(awards.icon), `アワードの札はタブの下に、タブと同じ形と線画の絵記号で並ぶ ${JSON.stringify(awards)}`);
   for (const button of system) assert(button.real >= 38 && noPaperFrame(button.frame) && !/ui\/paper/.test(button.face), `システムのボタン ${JSON.stringify(button)}`);
 
   // 閉じられる。閉じた後に人物の絵（閉じる動きの写しも含む）を残さない。
@@ -1964,7 +1970,7 @@ await suite("look-neo", async (check) => {
     await page.locator('[data-test="hud-menu"]').first().click();
     await page.locator(".dmenu .dm-tab").nth(3).waitFor();
     await page.locator(".dmenu .dm-sheet").evaluate((node) => Promise.all(node.getAnimations().map((a) => a.finished.catch(() => {}))));
-    const icons = () => page.locator(".dmenu .dm-tab").evaluateAll((tabs) => tabs.map((tab) => {
+    const icons = () => page.locator(".dmenu .dm-tabs > .dm-tab").evaluateAll((tabs) => tabs.map((tab) => {
       const icon = tab.querySelector(".dm-icon"), label = tab.querySelector(".dm-label");
       const style = getComputedStyle(icon);
       const a = icon.getBoundingClientRect(), b = label.getBoundingClientRect(), t = tab.getBoundingClientRect();

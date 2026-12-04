@@ -83,7 +83,7 @@ const overrides = {
   markMet: id => state.met[id] = true, onAction: () => actionEnds++,
   runHomeShisha: async () => false, maybeConfession: async () => false, unreadCount: () => 0,
   completeInvitation: () => { state.pendingInvite = null; },
-  invitationCost: () => 0, invitationGrowth: () => ({}), isFriendEvent: () => false,
+  invitationCost: () => 0, invitationTravelFare: () => 0, invitationGrowth: () => ({}), isFriendEvent: () => false,
   isFinaleEvent: () => false, CHAR_STAT: {}, storeInvitationSpot: () => false,
   openingStatus: () => ({ ok: true }), VISIT_BG: {}, currentCondition: () => ({ health: 'green' }),
   // #3819: there is no DAY2 fixed shift. The next shift the player takes runs its story hook (the regular's scene)

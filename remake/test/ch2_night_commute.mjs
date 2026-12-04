@@ -176,11 +176,13 @@ console.log('PASS: initial report and legacy complete checkpoint automatically e
 // #1925: actual calendar invitation paths + actual commute/station/fare logic.
 // UI, meeting VN and reward presentation are controlled; LOAD is owner replacement.
 const invitations = new vm.SourceTextModule(read('remake/js/daily/invitations.js'), { context });
-await invitations.link(() => { throw Error('Unexpected invitation import'); });
+// 誘いの交通費（柚ヶ谷の映画）は実際の運賃を読む。ほかの依存は無い
+await invitations.link(spec => spec === '../core/travel-budget.js' ? moduleAt('remake/js/core/travel-budget.js') : (() => { throw Error('Unexpected invitation import: ' + spec); })());
 await invitations.evaluate();
 const invitationHook = prep.match(/beforeInvitation: ([\s\S]*?),\n    mapOptions:/);
 assert(invitationHook, 'Chapter 2 connects invitation travel');
-const beforeInvitation = vm.runInNewContext('(' + invitationHook[1] + ')', { returnCityHome: commute.namespace.returnCityHome });
+// 第2章の面会の前の移動は ch2-commute.js の travelToLocalInvitation（地元の店なら帰路、柚ヶ谷の映画なら往路）
+const beforeInvitation = vm.runInNewContext('(' + invitationHook[1] + ')', { returnCityHome: commute.namespace.returnCityHome, travelToLocalInvitation: commute.namespace.travelToLocalInvitation });
 const takeSource = calendar.slice(calendar.indexOf('async function takeAction()'), calendar.indexOf('\nasync function performSpotAction('));
 const invitationSource = calendar.slice(calendar.indexOf('function postponeUnaffordableInvitation('), calendar.indexOf('\nfunction cancelSamechanAppointment('));
 const endSource = calendar.slice(calendar.indexOf('async function endDay('), calendar.indexOf('\nasync function advanceDay('));
