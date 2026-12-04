@@ -20,6 +20,10 @@ python3 regen.py expand <原画> --size 2560x1440 [--n 2]  街を0.85倍に縮�
 python3 regen.py shops <広げた昼> --size 2560x1440 [--n 2]  店の外観を、内装の背景と台詞で決まっている姿に合わせる
                                     → originals/shops_NN.png（2026-12-05 オーナー「内装や外装が決まってる店はそれを守りたい
                                     窓がある店なら景色とか」「背景を見ると2Fかなって店もある」）
+python3 regen.py tall <昼> --size 2048x2048 [--n 2]  縦画面の全体表示用に、16:9の地図を正方形の真ん中に置いて上下を描き足す
+                                    → originals/tall_NN.png（2026-12-05 オーナー「全体にしたときに縦幅の余白を埋めたい」）
+python3 regen.py night <正方形の昼> --size 2048x2048 --night-ref night_11.png  正方形の夜（照明の手本は16:9の夜）
+python3 regen.py export_tall <昼> <夜>  正方形の2枚を assets/backgrounds/bg_osu_map_tall_{day,night}.png に書き出す
 python3 regen.py export <昼> <夜>   採用した2枚を原画 assets/backgrounds/bg_osu_map_*.png（2560x1440）に書き出す
                                     （続けて python3 remake/tools/build_images.py と python3 tools/background_catalog.py sync）
 
@@ -269,6 +273,28 @@ SHOPS = ("Image 1 is the daytime city map of a Japanese visual novel game: a han
          "{places}\n\n"
          "No icons, map pins, labels, readable text, letters, numbers or logos anywhere in the picture (sign panels and the "
          "chalkboards stay plain). No shisha, hookah or water-pipe equipment.")
+# 縦画面の全体表示用の正方形の地図。16:9の地図（幅いっぱい）を縦の真ん中に置き、上下を描き足す。
+# 16:9 の地図の座標 y（%）は、正方形では TALL_TOP + y * TALL_SPAN / 100 になる（remake/js/looks/vertical/map.js と同じ値）
+TALL = (2048, 2048)
+TALL_TOP, TALL_SPAN = 21.875, 56.25
+TALL_AREAS = ("along the top, beyond the elevated railway and the river: more ordinary city blocks of offices and apartment "
+              "buildings, a few small parks and the river with a bridge continuing to the edge; along the bottom: the quiet "
+              "residential district continues, with low houses, small apartment buildings, gardens, a small playground, a "
+              "tree-lined avenue and a little canal with a footbridge")
+TALL_PROMPT = ("Image 1 is the finished daytime city map of a Japanese visual novel game: a hand-painted isometric bird's-eye "
+               "view of a Japanese downtown. It fills the full width of a square canvas, and the plain grey bands above and "
+               "below it (each about 22% of the height) are empty. Repaint the whole square canvas as one finished, seamless "
+               "illustration. Keep everything of the existing map exactly where it is in the canvas and at the same size, "
+               "with the same camera angle, lighting and painted style: every street, building, shop front, tree, vehicle "
+               "and these landmarks: {landmarks}.\n\n"
+               "Extend the same town naturally into the empty bands so that the picture fills the whole canvas edge to edge, "
+               "still seen from the same high bird's-eye angle (no sky, no horizon, no distant skyline), with no border and "
+               "no visible seam: continue every street, the elevated railway, the train and the river where they reach the "
+               "old edge, on the same isometric grid and at the same scale. New areas: {areas}. The new areas are ordinary "
+               "parts of the same town: nothing in them may look like a shop to visit, a landmark, a tower, a temple, a "
+               "shrine, a stadium or a big sign.\n\n"
+               "No icons, map pins, labels, readable text, letters, numbers or logos anywhere in the picture (sign panels "
+               "stay plain). No shisha, hookah or water-pipe equipment.")
 NIGHT = ("Image 1 is the finished daytime city map of a Japanese visual novel game. Image 2 is an older night version of the same "
          "town: use it only as the reference for the night lighting and colours. Repaint Image 1 as the same map at night: keep "
          "every street, building, shop front, landmark, tree and detail of Image 1 exactly where and as they are, with the "
@@ -414,7 +440,8 @@ def pixel(args):
 
 def night(args):
     d = Image.open(ROOT / "originals" / args.names[0]).convert("RGB")
-    old = git_image("assets/backgrounds/bg_osu_map_night.png")
+    old = (Image.open(ROOT / "originals" / args.night_ref).convert("RGB") if args.night_ref
+           else git_image("assets/backgrounds/bg_osu_map_night.png"))
     files = [("image[]", ("day.png", png(d), "image/png")), ("image[]", ("old_night.png", png(old), "image/png"))]
     with ThreadPoolExecutor(args.n) as pool:
         print("\n".join(pool.map(lambda _: call(files, NIGHT, args, "night"), range(args.n))))
@@ -456,6 +483,28 @@ def shops(args):
         print("\n".join(pool.map(lambda _: call(files, prompt, args, "shops"), range(args.n))))
 
 
+def tall(args):
+    W, H = TALL
+    src = Image.open(ROOT / "originals" / args.names[0]).convert("RGB")
+    bh = round(H * TALL_SPAN / 100)
+    canvas = Image.new("RGB", TALL, (160, 160, 160))
+    canvas.paste(src.resize((W, bh), Image.LANCZOS), (0, round(H * TALL_TOP / 100)))
+    prompt = TALL_PROMPT.format(landmarks=LANDMARKS, areas=TALL_AREAS)
+    files = [("image[]", ("tall_canvas.png", png(canvas), "image/png"))]
+    with ThreadPoolExecutor(args.n) as pool:
+        print("\n".join(pool.map(lambda _: call(files, prompt, args, "tall"), range(args.n))))
+
+
+def export_tall(args):
+    for tod, file in zip(("day", "night"), args.names):
+        im = Image.open(ROOT / "originals" / file).convert("RGB")
+        if im.size != TALL:
+            im = im.resize(TALL, Image.LANCZOS)
+        dest = REPO / "assets/backgrounds" / f"bg_osu_map_tall_{tod}.png"
+        im.save(dest, "PNG", optimize=True)
+        print(dest.relative_to(REPO), im.size)
+
+
 def export(args):
     for tod, file in zip(("day", "night"), args.names):
         im = Image.open(ROOT / "originals" / file).convert("RGB").resize(FINAL, Image.LANCZOS)
@@ -466,18 +515,20 @@ def export(args):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["guide", "day", "fix", "fit", "blend", "hires", "flat", "pixel", "night", "expand", "shops", "export"])
+    ap.add_argument("mode", choices=["guide", "day", "fix", "fit", "blend", "hires", "flat", "pixel", "night", "expand", "shops", "tall", "export", "export_tall"])
     ap.add_argument("names", nargs="*")
     ap.add_argument("--model", default="gpt-image-2.6-sunburst")
     ap.add_argument("--quality", default="high")
     ap.add_argument("--n", type=int, default=1)
     ap.add_argument("--size", default=OUT_SIZE)
+    ap.add_argument("--night-ref", help="night の照明の手本（originals/ の夜の原画。省くと作り直す前の main の夜）")
     ap.add_argument("--no-mask", action="store_true", help="expand でマスクを送らない（描き足す所は灰色の余白だけで示す）")
     args = ap.parse_args()
     if args.mode == "guide":
         print(guide())
     else:
-        {"day": day, "fix": fix, "fit": fit, "blend": blend, "hires": hires, "flat": flat, "pixel": pixel, "night": night, "expand": expand, "shops": shops, "export": export}[args.mode](args)
+        {"day": day, "fix": fix, "fit": fit, "blend": blend, "hires": hires, "flat": flat, "pixel": pixel, "night": night, "expand": expand, "shops": shops, "tall": tall, "export": export,
+         "export_tall": export_tall}[args.mode](args)
     return 0
 
 

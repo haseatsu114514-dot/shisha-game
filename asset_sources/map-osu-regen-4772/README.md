@@ -1,4 +1,4 @@
-# 橙須の地図の作り直し（#4772・#4800・要望台帳 MSV01〜06）
+# 橙須の地図の作り直し（#4772・#4800・要望台帳 MSV01〜07）
 
 縦画面の地図（`bg_osu_map_day` / `bg_osu_map_night`）を、ピンの場所がその店らしく見える1枚の絵として生成し直した記録。
 地図の一部を描き替えて合成する方法は使わない（2026-12-04 オーナー「重ねて合成ではなくてマップ自体を」）。
@@ -52,6 +52,20 @@
 - 下絵からのずれは、2〜4のどれも0px（縦横とも）だった。ピンは `新x = 7.5 + 0.85x`・`新y = 3.55 + 0.85y` で写した（`map-places.js`）。
 - 決定3「パターンA（フラットベクター）」で作った `flat_01`〜`flat_03`・`night_09`・`night_10` は見比べに使い、不採用。
 - セーフエリア（#4800 で正本）: 名所・店の建物は横4〜96%・縦10〜86%、ピンの足元は縦16〜94%・横5〜95%。
+
+## 縦画面用の正方形の地図（MSV07）
+
+オーナー「全体にしたときに縦幅の余白を埋めたい」（2026-12-05）。縦画面の地図だけ、16:9 の地図の上下に街を描き足した正方形を使う
+（`bg_osu_map_tall_day` / `bg_osu_map_tall_night`。横画面・会話の背景は 16:9 のまま）。
+
+1. `python3 regen.py tall shops_02.png --size 2048x2048 --n 2` → `tall_01`（**昼に採用**）・`tall_02`。
+   採用した 16:9 の昼（`shops_02`）を、正方形の縦の真ん中（21.875〜78.125%＝`TALL_TOP`・`TALL_SPAN`）に置いて上下を描き足す（マスクなし）
+2. `python3 regen.py night tall_01.png --size 2048x2048 --night-ref night_11.png --n 2` → `night_13`（**夜に採用**。`night_14` は少し明るい）
+3. `python3 regen.py export_tall tall_01.png night_13.png` → `python3 remake/tools/build_manifest.py --backgrounds-only bg_osu_map_tall_day.png bg_osu_map_tall_night.png`
+   （`manifest.json` の並びが変わるので、足した2行だけを残す）→ `python3 tools/background_catalog.py sync`
+- 真ん中の帯と `shops_02`・`night_13` と `tall_01` のずれは、どれも0px（縦横とも）。
+- ピンは `HOME_PINS`（16:9 の割合）のまま置き、`remake/js/looks/vertical/map.js` の `TALL_BAND` で帯へ写す。帯の位置を変える時は両方を合わせる。
+- WebP は品質58（`build_images.py`）。2048x2048 は 2560x1440 より画素が多く、品質76では1.2MBを超える。
 
 ## ドット風の試作（MSV03・不採用）
 
