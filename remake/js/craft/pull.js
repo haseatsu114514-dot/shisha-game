@@ -685,8 +685,10 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const temp = clamp(from + heat, 0, 1);
     if (mode.drift || temp >= DANGER_TEMP) return temp;
     const cell = cellAt(at);
-    if (!deep && target && cell.from >= target.from && cell.to <= target.to) return target.temperature ?? temp;
     const [low, high] = targetBands.rainbow;
+    // 虹の目盛りで止めたら、針だけでなく温度も虹のど真ん中で止めた扱いにする（#4798）。
+    // 端に合わせる補正目盛り（target.temperature 持ち）は、その温度を優先する。
+    if (!deep && target && cell.from >= target.from && cell.to <= target.to) return target.temperature ?? (low + high) / 2;
     const side = !deep && platinumSideAt(cell, target);
     if (side) {
       // 虹の左右の目盛りは白金へ。吸い方で決まる温度変化の向きは保つ。
