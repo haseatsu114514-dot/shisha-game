@@ -96,19 +96,6 @@ async function openGalleryScreen(page) {
   await settle(page);
 }
 
-// セーブ画面（地図の SAVE）: 空き枠の「── 空き ──」が実寸 8.7px だった（#3726 A-2）
-async function openSaveScreen(page) {
-  await page.evaluate(async () => {
-    const core = await import("./js/core/state.js");
-    Object.assign(core.newGame(), { phase: "daily", day: 5, slot: 0 });
-    core.save();
-    (await import("./js/core/ui.js")).clearScreen();
-    window.PD = (await import("./js/scenes/saves.js")).saveFlow();
-  });
-  await page.locator(".saveload-modal .ss-list").waitFor();
-  await settle(page);
-}
-
 // 会話の送り記号「▼」: #3726 A-2 の巡回で実寸 9.8px だった。1枚目を打ち終えて、送り記号が出ている間に測る
 async function openConversationNext(page) {
   await page.evaluate(async () => {
@@ -168,7 +155,6 @@ const SCREENS = [
   { id: "menu", open: openMenu, targets: ['[data-test="menu-close"]'], texts: [".dmenu .dm-help"], required: [".dmenu .dm-help"] },
   { id: "gallery", open: openGalleryScreen, targets: [".gal-tabs > .gal-tab", ".gal-close"],
     texts: [".gal-head", ".gal-characters", ".gal-note", "#gallery-items"] },
-  { id: "save-screen", open: openSaveScreen, targets: [], texts: [".saveload-modal .ss-list"] },
   { id: "conversation-next", open: openConversationNext, targets: [], texts: [".vn-next"], required: [".vn-next"] },
   // 黒板の字は大きくしても書ける面（.kj-sign-text）からはみ出さない（fits）
   { id: "kuji-sign", open: page => openKujiShown(page, "C@g1000"), targets: [], texts: [".mo-garagara .kj-sign-text"],

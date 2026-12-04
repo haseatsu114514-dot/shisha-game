@@ -54,8 +54,8 @@ await suite("ch1-tournament", async check => {
     assert.deepEqual([...ids].sort(), ["encourage_rio", "encourage_tsumugi"]);
     await next.click();
     await page.reload(); // the first cheer is saved, the other is still unread
-    await page.locator('[data-test="title-load"]').click();
-    await page.locator('[data-test="slot-0"]').click();
+    await page.locator('[data-test="title-continue"]').click();
+
     await next.waitFor();
     assert.deepEqual(await page.evaluate(() => window.__remake.state.limeRead), ids);
     assert.equal(await page.evaluate(() => window.__remake.state.tournament.attempts), 0);

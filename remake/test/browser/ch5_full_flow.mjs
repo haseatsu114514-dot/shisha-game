@@ -68,11 +68,11 @@ async function seed(page) {
   });
 }
 
-async function loadSlot(page, slot) {
+async function loadSlot(page) {
   await page.reload();
-  await page.locator(dt("title-load")).click();
   await arm(page);
-  await page.locator(dt(`slot-${slot}`)).click();
+  await page.locator(dt("title-continue")).click();
+
 }
 
 const watchArrival = page => page.evaluateHandle(async () => {
@@ -133,7 +133,7 @@ await suite("ch5-full-flow", async check => {
   await check("chapter-five-prologue-free-contact-match-and-finale-on-one-save", async page => {
     await seed(page);
     // 1. タイトルからロード → 第4章の完了カード → 第5章へ
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await page.locator(dt("ch4-complete")).waitFor({ timeout: 60000 });
     let state = await get(page);
     assert.equal(state.chapter, 4);
@@ -170,11 +170,7 @@ await suite("ch5-full-flow", async check => {
     await go(page, "tonari");
     await committed(page, "ch5_free_mashiro_visit");
     await mapReady(page, { day: 51, slot: 1 });
-    await page.locator(dt("hud-menu")).click();
-    await page.locator(dt("menu-tab-system")).click();
-    await page.locator(dt("menu-save")).click();
-    await page.locator(dt("slot-1")).click();
-    await loadSlot(page, 1);
+    await loadSlot(page);
     await mapReady(page, { day: 51, slot: 1 });
     const resumed = await get(page);
     assert.equal(resumed.flags._ch5.part, "free");
@@ -349,7 +345,7 @@ await suite("ch5-full-flow", async check => {
     assert.deepEqual(state.flags._ch5.finaleScenes, ["ending_start", "ending_normal", "ending_daily_smoke", "ending_salaryman_name"]);
     assert.equal(state.flags._ch5.aftermath, 3);
     // 完了後に再開しても、完了カードに戻り場面は再演されない。
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await page.locator(dt("ch5-complete")).waitFor({ timeout: 60000 });
     assert.equal(await page.locator(dt("ch5-complete-title")).count(), 0, "初回のスタッフロールは飛ばせない");
     await page.locator(dt("ch5-complete-credits")).click();
@@ -380,7 +376,7 @@ await suite("ch5-full-flow", async check => {
       value.stamina = 9;
       core.save();
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await page.locator(dt("ch5-prep-back")).waitFor({ timeout: 60000 });
     assert.match(await page.locator(dt("ch5-prep")).innerText(), /体力が足りないため、試作できない/);
     assert.equal(await page.locator(dt("ch5-prep-heat")).count(), 0);
@@ -429,7 +425,7 @@ await suite("ch5-full-flow", async check => {
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
       core.saveConfig(); core.save();
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     // 第2章の保存に残っていた柚ヶ谷ではなく、地元から始まる。
     await mapReady(page, { day: 51, slot: 0 });
     let state = await get(page);
@@ -479,7 +475,7 @@ await suite("ch5-full-flow", async check => {
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
       core.saveConfig(); core.save();
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await mapReady(page, { day: 51, slot: 0 });
     // #3022 の配送便アイコンは、行きも帰りも店のロゴではなくシール風のトラックを使う。
     const assertVanSticker = async id => {
@@ -503,7 +499,7 @@ await suite("ch5-full-flow", async check => {
     // 移動演出中に閉じた場合、行動を使っていない保存は元の地図に戻る。
     const transitSave = await page.evaluate(async () => (await import("./js/core/state.js")).peekSave());
     assert.notEqual(transitSave.flags._ch2_region, "tokyo");
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await mapReady(page, { day: 51, slot: 0 });
     await go(page, "ch5_to_tokyo");
     const tokyoMap = (day, slot) => page.waitForFunction(([day, slot]) => {
@@ -573,7 +569,7 @@ await suite("ch5-full-flow", async check => {
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
       core.saveConfig(); core.save();
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     const tokyoMap = (day, slot) => page.waitForFunction(([day, slot]) => {
       const s = window.__remake?.state;
       return s && s.day === day && s.slot === slot && document.querySelector('.map:not(.done):not([data-revealing="true"])[data-region="tokyo"] [data-test=pin-ch5_tokyo_mukai]')
@@ -645,7 +641,7 @@ await suite("ch5-full-flow", async check => {
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
       core.saveConfig(); core.save();
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await mapReady(page, { day: 51, slot: 0 });
     let state = await get(page);
     const invite = state.inbox.find(item => item.msg?.accept_event === "date_tsumugi");
@@ -763,7 +759,7 @@ await suite("ch5-full-flow", async check => {
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
       core.saveConfig(); core.save();
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     // 打ち上げの始まり → 席の選択（会ったことのあるヒロイン2人とスミさん）。
     await page.locator(dt("party-seat-minto")).waitFor({ timeout: 60000 });
     assert.equal(await page.locator('[data-test^="party-seat-"]').count(), 3, "Two met heroines and Sumi");
@@ -790,7 +786,7 @@ await suite("ch5-full-flow", async check => {
     assert.deepEqual(state.inbox.filter(item => ["tsumugi", "minto"].includes(item.msg?.sender)).map(item => item.id), [],
       "No LIME from the lovers after the shuraba");
     // もう一度入っても打ち上げは繰り返さない。
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await mapReady(page, { day: 51, slot: 0 });
     assert.equal(await page.locator('[data-test^="party-seat-"]').count(), 0, "The party happens once");
   });
@@ -843,7 +839,7 @@ await suite("ch5-full-flow", async check => {
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
       core.saveConfig(); core.save();
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     const texts = () => page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map(row => row.text));
     await page.locator(dt("party-seat-tsumugi")).waitFor({ timeout: 60000 });
     assert.equal(await page.locator('[data-test^="party-seat-"]').count(), 2, "Noor has no seat: Tsumugi and Sumi");
@@ -883,7 +879,7 @@ await suite("ch5-full-flow", async check => {
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
       core.saveConfig(); core.save();
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await mapReady(page, { day: 51, slot: 0 });
     assert.equal(await page.locator(dt("pin-c_station")).count(), 1, "C.STATION after meeting Naru");
     // 昼: KEMURIYA（第2章で決裂していても、第5章は再開した店）。
@@ -927,7 +923,7 @@ await suite("ch5-full-flow", async check => {
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
       core.saveConfig(); core.save();
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await mapReady(page, { day: 51, slot: 0 });
     assert.equal(await page.locator(dt("pin-ch5_to_dubai")).count(), 0);
     await go(page, "ch5_to_tokyo");
@@ -1060,7 +1056,7 @@ await suite("ch5-full-flow", async check => {
     // カフェ・オアシスは再会だけを今日の来店にし、Dr.fookah の店先でファーリスと会い直す（本番を見た人の言い方・時間は使わない）
     await seedDubai({ stage: 2, meetDay: 47, inviteDay: 48, watched: true, plays: 0, lastPlayDay: null, best: null },
       { v: 2, talks: 4, chats: 0, lastTalkDay: 9, outings: 0, lastOutingDay: null });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await dubaiMap(60, 0);
     assert.deepEqual(await pins(), { ch4_dubai_camel: 1, ch4_dubai_dunes: 1, ch4_dubai_tour_desk: 1 }, "Chapter 4 acquaintances get a way back in");
     assert.match(await page.locator(dt("pin-ch4_dubai_dunes")).getAttribute("aria-label"), /サンドボード集合場所/);
@@ -1099,7 +1095,7 @@ await suite("ch5-full-flow", async check => {
     await seedDubai({ stage: 3, meetDay: 47, inviteDay: 48, watched: true, plays: 1, lastPlayDay: 49,
       best: { total: 61, rank: 3, grade: "B", time: 53.2, chapter: 4, day: 49 } },
     { v: 2, talks: 4, chats: 0, lastTalkDay: 9, outings: 1, lastOutingDay: 5 });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await dubaiMap(60, 0);
     assert.deepEqual(await pins(), { ch4_dubai_camel: 1, ch4_dubai_dunes: 1, ch4_dubai_tour_desk: 1 });
     for (const pin of ["ch4_dubai_camel", "ch4_dubai_dunes"]) assert.equal(await page.locator(`${dt(`pin-${pin}`)} .evt-badge`).count(), 1, `${pin} is new`);
@@ -1191,7 +1187,7 @@ await suite("ch5-full-flow", async check => {
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
       core.saveConfig(); core.save();
     });
-    await loadSlot(page, 0); // 選択肢は先頭（告白には「好きです」と答える）
+    await loadSlot(page); // 選択肢は先頭（告白には「好きです」と答える）
     await page.waitForFunction(() => document.querySelector('.map:not(.done):not([data-revealing="true"])[data-region="dubai"] [data-test=pin-ch5_dubai_sheikh]')
       && !document.querySelector("#modal.show"), null, { timeout: 60000 });
     const promise = await page.evaluate(async () => {
@@ -1302,7 +1298,7 @@ await suite("ch5-full-flow", async check => {
   await check("chapter-five-dubai-first-meetings-with-faris-and-noor-without-chapter-four-history", async page => {
     page.setDefaultTimeout(30000);
     await seedChapterFiveDubai(page);
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await chapterFiveDubaiMap(page, 60, 0);
     for (const [pin, count] of [["ch4_dubai_camel", 1], ["ch4_dubai_tour_desk", 1], ["ch4_dubai_dunes", 0]]) {
       assert.equal(await page.locator(dt(`pin-${pin}`)).count(), count, pin);
@@ -1382,7 +1378,7 @@ await suite("ch5-full-flow", async check => {
       desert: { runs: 1, bestRank: "B", firstClear: { chapter: 5, day: 58 }, rewarded: true, wins: 0, naruMet: false, naruWins: 0 },
       affinity: { noor: 66 }, romanceChoices: { bond_q1_noor: { char: "noor", value: 1 } }, met: { noor: true }, questionDone: ["noor"],
     });
-    await loadSlot(page, 0); // 選択肢は先頭（最後の問いは「二人で見たい」、告白には「好きです」と答える）
+    await loadSlot(page); // 選択肢は先頭（最後の問いは「二人で見たい」、告白には「好きです」と答える）
     await chapterFiveDubaiMap(page, 60, 0);
     assert.equal(await page.locator(`${dt("pin-ch4_dubai_tour_desk")} .evt-badge`).count(), 1, "The finale is waiting at the café");
     await listenScenes(page, ["また日本に帰る", "ハジメが日本に帰ってから", "いつか日本に帰る", "予定表につけた丸", "久しぶり"]);
@@ -1447,7 +1443,7 @@ await suite("ch5-full-flow", async check => {
         });
         core.save();
       }, readBoard);
-      await loadSlot(page, 0);
+      await loadSlot(page);
       await page.locator(matchScene("ch5_match_day_arrival")).waitFor();
       const sendoffLines = await watchArrival(page);
       await page.locator(dt("ch5-continue")).click();
@@ -1474,7 +1470,7 @@ await suite("ch5-full-flow", async check => {
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
       core.saveConfig(); core.save();
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await page.locator(dt("ch5-second-cup")).waitFor({ timeout: 60000 });
     // 「下手に作る」自動操作（craftTest.auto = "bad"）は吸う位置を乱数で選び、温度を見ない。蒸らしの揺らぎ（session.js の
     // steamVariation）も乱数なので、冷たい側に振れると適温に入って二台目が勝つことがあった（CI で 22対18・合計41対39）。
@@ -1570,7 +1566,7 @@ await suite("ch5-full-flow", async check => {
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
       core.saveConfig(); core.save();
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await page.locator(scene("ch5_doctor_after_match")).waitFor({ timeout: 60000 });
     await page.evaluate(async () => {
       window.__ch5Lines = [];

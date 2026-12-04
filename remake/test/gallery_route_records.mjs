@@ -293,7 +293,8 @@ console.log("PASS: explicit route records, strict stage identity, normalization,
     const path = url.pathname;
     const m = path.endsWith("/util.js") ? dummy({ el: () => {} }, path)
       : path.endsWith("/ui.js") ? dummy({ layers: {}, toast: () => {} }, path)
-      : path.endsWith("/state.js") ? dummy({ SAVE_SLOTS: slots,
+      : path.endsWith("/state.js") ? dummy({ SAVE_KEY: slots[0].key, SAVE_SLOTS: slots,
+        peekResumeSaveEntry: () => data.has(slots[0].key) ? { raw: data.get(slots[0].key) } : null,
         readSlot: key => { const raw = data.get(key); return raw ? JSON.parse(raw) : null; },
         isLoadableSave: value => value.schema === 22,
       }, path)

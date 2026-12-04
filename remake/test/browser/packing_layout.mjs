@@ -150,7 +150,7 @@ try {
       write(`${device.name}-fixture.json`, result.fixture);
       await p.reload(); await ready(p);
       assert.equal(await p.locator('[data-test^="title-layout-"]').count(), 0, "no display switch (DS mode removed)");
-      await hit(p,"title-load",device.touch); await hit(p,"slot-1",device.touch); await map(p,device.touch);
+      await hit(p,"title-continue",device.touch);  await map(p,device.touch);
       // 作業台の表示検査は店の制作本体を直接呼ぶ（自宅練習は廃止）。
       await p.evaluate(() => { import("./js/craft/practice.js").then(m => m.runFullPractice()); });
       await confirmAppearanceSetup(p, { touch: device.touch });

@@ -369,7 +369,6 @@ function takeTicket(g, box, pay = "money") {
     const gift = settleGrowth()?.claimed.find(({ grade }) => grade === g.id);
     if (gift && extras.length) extras[0] = { ...extras[0], hidane: gift.parts };
   }
-  save(); // 引いた直後に保存（結果を見てからのロードでは変わらない）
   return { prize: shown, extras };
 }
 
@@ -378,7 +377,9 @@ export const machineOf = (g) => ({ look: g?.machine || "walnut", title: String(g
 
 async function draw(g, box, pay = "money") {
   const result = takeTicket(g, box, pay);
-  if (result) await reveal(noted(result.prize), result.extras.map(noted), machineOf(g));
+  if (!result) return;
+  save();
+  await reveal(noted(result.prize), result.extras.map(noted), machineOf(g));
 }
 
 async function drawMany(g, box, count) {
@@ -388,7 +389,9 @@ async function drawMany(g, box, count) {
     if (!result) break;
     results.push(noted(result.prize), ...result.extras.map(noted));
   }
-  if (results.length) await revealMany(results, count, machineOf(g));
+  if (!results.length) return;
+  save(); // 支払いとすべての景品を、演出の前に一括で保存する。
+  await revealMany(results, count, machineOf(g));
 }
 
 /** 開発用: 景品を渡さずに、指定の賞で引く演出だけ見る（__remake.dev.motion("garagara-S") など）。

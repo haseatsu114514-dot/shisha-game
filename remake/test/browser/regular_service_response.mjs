@@ -196,12 +196,9 @@ await suite("regular-service-response", async check => {
         }
         await page.evaluate(() => { T.core.state.flags._ev_salaryman = true; T.core.state.day = 10; });
         if (version === "current") {
-          await page.evaluate(() => { window.saved = T.saves.saveFlow(); });
-          await input(page.locator('[data-test="slot-1"]'), touch); assert(await page.evaluate(() => window.saved));
+          assert(await page.evaluate(() => T.core.save()));
           await page.reload(); await page.locator('[data-test="vn-fixture-ready"]').waitFor(); await prepare(page);
-          await page.evaluate(() => { window.loaded = T.saves.loadFlow(); });
-          await input(page.locator('[data-test="slot-1"]'), touch);
-          await page.evaluate(async () => { T.core.loadFromSlot(await window.loaded); });
+          assert(await page.evaluate(() => !!T.core.load()));
         }
         await start(page, version === "baseline" ? baseline.scenes[LATER] : LATER);
         const later = await finish(page, { touch, answer, shot: version === "current" ? `${label}-${answer ?? "legacy"}` : null });

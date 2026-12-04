@@ -109,9 +109,9 @@ await suite("lover-date-route", async check => {
           assert(result.lines.some(t => t.includes("僕"))); assert(result.lines.some(t => t.includes("はじめくん")));
           assert(!result.lines.some(t => /はじめさん|逢縁くん/.test(t)));
           await page.reload();
-          await page.locator('[data-test="title-load"]:not([disabled])').waitFor();
+          await page.locator('[data-test="title-continue"]:not([disabled])').waitFor();
           await page.evaluate(() => { window.__remake.vnTest.turbo = true; window.__remake.craftTest.auto = "good"; });
-          await press(page, '[data-test="title-load"]'); await press(page, '[data-test="slot-0"]');
+          await press(page, '[data-test="title-continue"]');
           await page.locator(".map:not(.done)").waitFor();
           const loaded = await page.evaluate(() => ({ day: window.__remake.state.day, date: window.__remake.state.lastDate.mashiro,
             pts: window.__remake.state.lovePts.mashiro, pending: window.__remake.state.pendingInvite }));

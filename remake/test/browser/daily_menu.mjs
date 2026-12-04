@@ -1,5 +1,5 @@
 // 全画面MENU（DUI03・#2097）: 実際の日常ループ（runDaily）の HUD から開く4タブ。
-// 読むだけで保存データを変えないこと・キー操作・レシピ／チェキの戻り方・盤への入口・手動セーブ・
+// 読むだけで保存データを変えないこと・キー操作・レシピ／チェキの戻り方・盤への入口・オートセーブ・
 // 1280×720／横持ちタッチ（844×390・568×320）で紙が舞台に収まりタブに届くことと、
 // スマホの縦持ち（390×844・320×568）は回転ガードが HUD・MENU への入力を止め、横へ戻すと同じ状態から続くこと（#2789）を確かめる。
 // DS風（2画面）は廃止した（横画面一本化）。
@@ -169,7 +169,7 @@ await suite("daily-menu", async (check) => {
     await page.locator("#modal > .keepsake-viewer").waitFor({ state: "detached" });
     assert.equal(await page.locator(".dmenu").count(), 1);
     await visitTabs(page, "pc", (sel) => page.locator(sel).click());
-    assert(await page.locator(t("menu-save")).isEnabled(), "manual save is available while choosing a destination");
+    assert.equal(await page.locator('[data-test="menu-save"], [data-test="menu-load"]').count(), 0);
     // 見るだけ: タブを全部見ても保存データは変わらない
     assert.equal(await progress(page), before);
     await page.keyboard.press("M");
@@ -207,19 +207,15 @@ await suite("daily-menu", async (check) => {
     await setup(page);
     await page.locator(t("hud-menu")).click();
     await page.locator(t("menu-tab-system")).click();
-    await page.locator(t("menu-save")).click();
-    await page.locator(t("slot-1")).click();
-    await page.locator("#modal.show").waitFor({ state: "hidden" });
-    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_slot1")));
-    assert.equal(saved.day, 5); assert.equal(saved.money, 42000);
-    // 会話や作業の途中から開いた時（行き先を選んでいない時）はセーブを押せず、理由を出す
+    assert.equal(await page.locator('[data-test="menu-save"], [data-test="menu-load"]').count(), 0);
+    await page.locator(t("menu-close")).click();
+    await page.locator(".dmenu").waitFor({ state: "detached" });
     await page.evaluate(async () => {
       window.guarded = (await import("./js/daily/menu.js")).openMenu({ tab: "system", canSave: () => false });
     });
     await page.locator(".dmenu").waitFor();
     assert.equal(await page.locator(".dmenu").getAttribute("data-tab"), "system");
-    assert(await page.locator(t("menu-save")).isDisabled());
-    assert.match(await page.locator(t("menu-save-note")).innerText(), /今はセーブできない/);
+    assert.match(await page.locator(t("menu-save-note")).innerText(), /最後のオートセーブから再開/);
     await page.locator(t("menu-close")).click();
     assert.equal(await page.evaluate(() => window.guarded), null);
   });

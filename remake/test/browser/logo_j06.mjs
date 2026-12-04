@@ -58,7 +58,7 @@ for (const [device, options] of [['pc',{viewport:{width:1280,height:720}}],['tou
    else {
     assert(info.filter(x=>x.logo).every(x=>x.naturalWidth>0),JSON.stringify(info));
     assert(info.filter(x=>x.logo).every(x=>x.branded && x.background==='rgb(255, 250, 240)' && x.image==='none'),JSON.stringify(info));
-    await page.reload(); await page.locator('[data-test="title-load"]').click(); await page.locator('[data-test="slot-0"]').click();
+    await page.reload(); await page.locator('[data-test="title-continue"]').click();
     await page.locator('[data-test="ch2-main-map"]').waitFor({timeout:30000});
     assert(await page.locator('[data-test="ch2-main-pin-ageha"] img').evaluate(i=>i.complete && i.naturalWidth===768));
     await page.screenshot({path:path.join(shots,`${device}-cached.png`)});

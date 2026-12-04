@@ -48,9 +48,9 @@ async function seed(page, { slot = 1, trial = undefined, dubai = false, region =
     core.saveConfig(); core.save();
   }, { slot, trial, dubai, region });
   await page.reload();
-  await page.locator(dt("title-load")).click();
+  await page.locator(dt("title-continue")).click();
   await arm(page);
-  await page.locator(dt("slot-0")).click();
+
 }
 
 await suite("ch5-sumi-trial", async check => {

@@ -8,7 +8,6 @@ import { completionActions, createChapterActions } from "../core/chapter-actions
 import { createChapterMenu } from "../core/chapter-menu.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { layers, showScreen, setBg, enterScene, toast, withChapterLoading, withSceneLoading } from "../core/ui.js";
-import { saveFlow } from "../scenes/saves.js";
 import { playBgm } from "../core/audio.js";
 import { play } from "../vn/engine.js";
 import { readDialogues } from "../core/chapter-data.js";
@@ -301,7 +300,7 @@ async function renderStage(owner) {
       const mod = await withChapterLoading(() => import("./ch4.js"), "第4章のドバイへ向かっています…");
       await mod.beginChapterFour();
     }, true);
-    const actions = completionActions(owner, button, next, { onSave: saveFlow, onTitle: () => { save(); location.reload(); } });
+    const actions = completionActions(owner, button, next, { onTitle: () => { save(); location.reload(); } });
     card(owner, "complete", "第三章・完", "全国大会を終え、帰る場所にも新しい約束ができた。", actions, "第四章・ドバイ編へ進めます。", "", [
       // 第1・2章のクリア画面と同じ成長レーダー（#1658 ⑫）。淡い面が章のはじめ、明るい面がいま。
       el("div.ch2-contest-growth", { dataset: { test: test("growth") } }, [

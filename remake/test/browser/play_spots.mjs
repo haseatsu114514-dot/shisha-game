@@ -144,9 +144,9 @@ async function returnFromTable(page) {
   await hit(page, "trpg-finish");
   await hit(page, "trpg-reflect-good");
 }
-async function manualSave(page) {
-  await hit(page, "hud-menu"); await hit(page, "menu-tab-system"); await hit(page, "menu-save"); await hit(page, "slot-1");
-  await page.waitForFunction(() => localStorage.getItem("suien_remake_slot1") !== null);
+async function checkpoint(page) {
+  assert(await page.evaluate(async () => (await import("./js/core/state.js")).save()));
+
 }
 
 await suite("play-spots", async runCheck => {
@@ -203,8 +203,8 @@ await suite("play-spots", async runCheck => {
     await go(page, "axe_bar"); assert(!await page.locator(t("axe-bar-" + mode)).isDisabled());
     assert((await page.locator(".axe-bar-records").textContent()).includes("各投"));
     await hit(page, "axe-bar-back"); await page.locator(map).waitFor(); assert.deepEqual(await value(page), nextNight);
-    await manualSave(page);
-    await page.reload(); await hit(page, "title-load"); await hit(page, "slot-1"); await page.locator(map).waitFor();
+    await checkpoint(page);
+    await page.reload(); await hit(page, "title-continue");  await page.locator(map).waitFor();
     await page.evaluate(async () => { window.spotCore = await import("./js/core/state.js"); });
     assert.deepEqual(await value(page), nextNight);
     await go(page, "axe_bar"); await assertFits(page, ".axe-bar-menu button");
@@ -380,7 +380,7 @@ await suite("play-spots", async runCheck => {
     assert.equal((await value(page)).money, before.money - 500); assert.equal((await value(page)).slot, 1);
     assert(await page.locator(t("trpg-play-ordinary-cup")).isEnabled(), "DAY2 is a free night after #639, not an Ageha fixed night");
     // 購入済みオートセーブを実際に読み直し、二重購入・夜の消費なしで再入店できる。
-    await page.reload(); await hit(page, "title-load"); await hit(page, "slot-0"); await page.locator(map).waitFor();
+    await page.reload(); await hit(page, "title-continue"); await page.locator(map).waitFor();
     await page.evaluate(async () => { window.spotCore = await import("./js/core/state.js"); __remake.vnTest.turbo = true; });
     const restored = await value(page);
     assert.equal(restored.money, before.money - 500); assert.equal(restored.day, 16); assert.equal(restored.slot, 1);
@@ -406,8 +406,8 @@ await suite("play-spots", async runCheck => {
     assert.equal(await page.locator(map).getAttribute("data-region"), "home");
     const after = await value(page); assert.equal(after.money, before.money - 500 - 200, "One return ticket after the night table"); assert.equal(after.day, 17); assert.equal(after.slot, 0, "Table must consume exactly one night");
     assert(after.trpg.cleared["ordinary-cup"]);
-    await manualSave(page);
-    await page.reload(); await hit(page, "title-load"); await hit(page, "slot-1"); await page.locator(map).waitFor();
+    await checkpoint(page);
+    await page.reload(); await hit(page, "title-continue");  await page.locator(map).waitFor();
     await page.evaluate(async () => { window.spotCore = await import("./js/core/state.js"); __remake.vnTest.turbo = true; });
     assert.deepEqual(await value(page), after, "Completed table and one-night cost survive SAVE/LOAD");
     await capture(page, label + "-ordinary-return");
@@ -468,8 +468,8 @@ await suite("play-spots", async runCheck => {
       assert.equal(after.money, before.money - 800 - 200); assert.equal(after.stamina, before.stamina + 14);
       assert.deepEqual(after.trpg.cleared["shark-last-order"], saved.trpg.cleared["shark-last-order"]);
       await capture(page, label + "-cafe-return");
-      await manualSave(page);
-      await page.reload(); await hit(page, "title-load"); await hit(page, "slot-1"); await page.locator(map).waitFor();
+      await checkpoint(page);
+      await page.reload(); await hit(page, "title-continue");  await page.locator(map).waitFor();
       await page.evaluate(async () => { window.spotCore = await import("./js/core/state.js"); });
       assert.deepEqual(await value(page), after);
       await travel(page, "widehanga");

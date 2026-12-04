@@ -15,7 +15,7 @@ for (const chapter of [4, 5]) {
     showScreen: (name, root) => calls.push({ name, root }),
     createChapterMenu: () => owner => calls.push({ menuOwner: owner }),
     chapterFourProgress: () => ({ read: {} }), chapterFiveCreditsPending: () => creditsPending,
-    canReflect: () => true, saveFlow: () => calls.push("manual-save"), save: () => calls.push("auto-save") };
+    canReflect: () => true, save: () => calls.push("auto-save") };
   const context = vm.createContext({ console, location: { reload: () => calls.push("title-reload") } });
   const source = readFileSync(new URL(`../js/chapters/ch${chapter}.js`, import.meta.url), "utf8");
   const runner = new vm.SourceTextModule(source + `
@@ -95,14 +95,11 @@ for (const chapter of [4, 5]) {
     assert.deepEqual(Array.from(actions, ({ selector, props }) => [selector, props.dataset.test, props.text]), [
       chapter === 4 ? ["button.btn.primary", "ch4-chapter-five", "第5章へ進む"]
         : ["button.btn.primary", "ch5-complete-credits", pending ? "スタッフロールへ" : "スタッフロールを見る"],
-      ["button.btn", `ch${chapter}-complete-save`, "ここまでをセーブ"],
       ...(!pending ? [["button.btn", `ch${chapter}-complete-title`, "タイトルへ"]] : []),
       ...(chapter === 5 ? [["button.btn", "ch5-reflect", "観音堂で盤を開く（時間は進まない）"]] : []),
     ]);
-    await actions[1].props.onclick();
-    assert.equal(calls.at(-1), "manual-save");
     if (!pending) {
-      await actions[2].props.onclick();
+      await actions[1].props.onclick();
       assert.deepEqual(calls.slice(-2), ["auto-save", "title-reload"]);
     }
   }
