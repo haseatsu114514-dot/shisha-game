@@ -8,13 +8,16 @@
 import { on } from "./bus.js";
 import { el } from "./util.js";
 import { SE } from "./audio.js";
-import { AWARD_TIERS } from "./awards-data.js";
+import { AWARD_TIERS, FIRST_AWARD } from "./awards-data.js";
+import { readAwards } from "./awards.js";
 import { awardArt } from "./award-art.js";
 
 export const AWARD_NOTICE_MS = 4200;
 /** 後ろに待ちがある時の1件の長さ（名前を読める長さは残す）。 */
 export const AWARD_NOTICE_QUEUED_MS = 2600;
 const queue = [];
+/** はじめてのアワード（エントリー完了）より前に取ったアワードの知らせ。地図でそれを出した後に続けて出す（AWD31） */
+const held = [];
 let showing = false;
 let installed = false;
 
@@ -67,7 +70,12 @@ export function installAwardNotice() {
   installed = true;
   on("award-earned", payload => {
     if (!payload?.award) return;
+    // はじめてのアワードは地図で出す（2026-12-04 オーナー「初アワードは他のシーンを邪魔しないやつを入れたい」AWD31）。
+    // それ（エントリー完了・FIRST_AWARD）がまだ無い間に取ったものは、シーシャ作りなどの途中には出さず、
+    // 地図で「エントリー完了」を出した後に続けて出す。記録はもう済んでいるので、読み込み直すと出ないだけ（一覧には残る）
+    if (payload.id !== FIRST_AWARD && !readAwards().earned[FIRST_AWARD]) { held.push(payload); return; }
     queue.push(payload);
+    if (payload.id === FIRST_AWARD) queue.push(...held.splice(0));
     // 獲得の瞬間（保存の直後）は場面の切り替えと重なりやすいので、少しだけ待ってから出す
     setTimeout(next, 500);
   });

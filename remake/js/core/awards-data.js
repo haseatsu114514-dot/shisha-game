@@ -49,6 +49,7 @@ const tickets = draws500 => ({ kuji: draws500 });
  */
 export const ROMANCE_AWARDS = Object.freeze(["first_lover", "two_timer", "lovers_2", "lovers_3", "lovers_8", "bonds_all", "solo_clear", "womanizer_clear", "harem_clear"]);
 const REWARDS = Object.freeze({
+  first_entry: { exp: 100 },
   craft_s: { exp: 100 }, craft_ss: { any: 1 }, smoke_three_stars: { any: 2 },
   // 大会の1位のアワードは経験値（賞金は大会の結果でそのまま渡す。2026-12-04 オーナー「やはり賞金は賞金にして　アワードは何か経験値とかでいいや　一度きりの」）
   first_crown: { exp: 150 }, ch1_clear: { exp: 150 }, ch2_clear: { exp: 200 }, ch3_clear: { exp: 250 },
@@ -97,6 +98,12 @@ function characterAwards() {
 
 export const AWARDS = Object.freeze([
   // ゲーム系 — 進行・腕前・収集
+  // はじめてのアワード（2026-12-04 オーナー「初アワードは他のシーンを邪魔しないやつを入れたい」「スロットが解禁されてからがいい　パッキーのアプリを入れたから出てくる感じで」
+  // 「最初のアワードはスロット関連は嫌だ」AWD31）。第1章 DAY2 に C.STATION で大会に登録すると、同じ所でパッキーのアプリも入る。
+  // 登録とパッキーの最初の一回が済んだ後、はじめて地図に戻った時に出し（daily/calendar.js の chooseSpot）、
+  // それまでに取ったアワードの知らせはこの後に回す（core/award-notice.js）。パッキーのアワードの案内（looks/vertical/award-tutorial.js）はここから始まる
+  award("first_entry", "bronze", "game", "エントリー完了", "第1章、C.STATION で SMOKE CROWN CUP に参加登録する。",
+    { locked: "C.STATION の大会の受付へ行く。" }),
   // 制作ランク（2026-12-03 オーナー「SSとかも届かせたらアワード欲しい」）: S・SS・SSS の三段
   award("craft_s", "bronze", "game", "煙の一つ星", "本編で完成させた一台の最終制作ランクが S 以上になる。"),
   award("craft_ss", "silver", "game", "煙の二つ星", "本編で完成させた一台の最終制作ランクが SS 以上になる。"),
@@ -142,7 +149,7 @@ export const AWARDS = Object.freeze([
   award("minto_cheki", "bronze", "game", "余白にサイン", "PEPPERMINT でみんとに頼める通常のソロチェキを1種類受け取る。",
     { locked: "みんとに頼める通常のソロチェキを1種類受け取る。" }),
   // プラチナ（2026-12-03 オーナー「プラチナも何種か欲しい　8股とか大変なやつで」）。八方美人のほかは、対象がそろうと自動で獲得する（AUTO_AWARDS）
-  award("platinum", "platinum", "game", "煙の殿堂", "ゲーム系・ユニーク系のアワード（プラチナを除く）39個をすべて獲得する。別のセーブ・別の周回で集めてもよい。"),
+  award("platinum", "platinum", "game", "煙の殿堂", "ゲーム系・ユニーク系のアワード（プラチナを除く）40個をすべて獲得する。別のセーブ・別の周回で集めてもよい。"),
   award("board_all", "platinum", "game", "心得を灯しきる", "心得の盤の、火種で灯すマスをすべて灯す。"),
   award("bonds_all", "platinum", "game", "十九人の絆", "人ごとのアワード19個をすべて獲得する（好感度のある全員を♥5にする）。別のセーブ・別の周回で集めてもよい。"),
   award("all_awards", "platinum", "game", "煙のすべて", "ほかのアワードを、プラチナも含めてひとつ残らず獲得する。"),
@@ -173,11 +180,13 @@ export const AWARDS = Object.freeze([
 ]);
 
 export const PLATINUM_AWARD = "platinum";
+/** はじめてのアワード（大会のエントリー・AWD31）。地図に戻った時に出し、パッキーのアワードの案内を始める */
+export const FIRST_AWARD = "first_entry";
 
 export const AWARD_BY_ID = Object.freeze(Object.fromEntries(AWARDS.map(a => [a.id, a])));
 /** アワードの絵（人ごとのアワードは枠の絵。顔は core/award-art.js が重ねる）。 */
 export const awardIcon = id => AWARD_BY_ID[id]?.icon || `img/ui/awards/${id}.webp`;
-/** 煙の殿堂の対象（ゲーム系・ユニーク系でプラチナを除く26個）。 */
+/** 煙の殿堂の対象（ゲーム系・ユニーク系でプラチナを除く40個）。 */
 export const PLATINUM_TARGETS = Object.freeze(AWARDS.filter(a => a.tier !== "platinum" && a.kind !== "character").map(a => a.id));
 /**
  * 対象がそろうと自動で獲得するプラチナ（並びの順に確かめる。煙のすべては最後）。

@@ -4,7 +4,7 @@
 
 import { parseCastSave } from "./legacy-cast-save.js";
 import { setPortraitStyleSource } from "./portrait-style.js";
-import { MAX_MONEY, TOURNAMENT_DAY, KUJI_TICKET_MAX } from "./rules.js";
+import { MAX_MONEY, TOURNAMENT_DAY, KUJI_TICKET_HARD_MAX } from "./rules.js";
 import { MASTERY_THRESHOLDS, RENAMED_MASTERY_KEYS, learnFlavorStory } from "./flavor-mastery.js";
 import { emit } from "./bus.js";
 import { recordGalleryProgress } from "./gallery-progress.js";
@@ -557,8 +557,8 @@ function migrate(s) {
     s.cycleStartStats = Object.fromEntries(STAT_KEYS.map((k) => [k, 10]));
   }
   if (s.carryOptions !== null && (typeof s.carryOptions !== "object" || Array.isArray(s.carryOptions))) s.carryOptions = null;
-  // くじ券（GCH25）。無い・壊れた・負の値は0、上限より多い分は捨てる（欠けていれば0から）。
-  s.kujiTickets = Number.isInteger(s.kujiTickets) && s.kujiTickets > 0 ? Math.min(KUJI_TICKET_MAX, s.kujiTickets) : 0;
+  // くじ券（GCH25）。無い・壊れた・負の値は0。旧券の換算分（#4775）は新規獲得の上限では切り捨てず、保存上の上限より多い分だけ捨てる。
+  s.kujiTickets = Number.isInteger(s.kujiTickets) && s.kujiTickets > 0 ? Math.min(KUJI_TICKET_HARD_MAX, s.kujiTickets) : 0;
   // プレイ時間（#2902）。数え始める前の保存は 0 から数え、最初からの時間ではないことを残す。
   if (!Number.isFinite(s.playMs) || s.playMs < 0) s.playMs = 0;
   // schema27以前は初回の火種6を所持にだけ加算した。実際に渡した印がある保存だけ、

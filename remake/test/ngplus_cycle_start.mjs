@@ -344,7 +344,7 @@ growth.setGrowthPreview(false);
 
 // ---------------------------------------------------------------- KJ05: くじ限定の台・限定台くじの箱は次の周回へ持ち越さない。くじ券は持ち越す（GCH25）
 {
-  const { KUJI_ONLY_EQUIPMENT, KUJI_TICKET_MAX } = await import("../js/core/rules.js");
+  const { KUJI_ONLY_EQUIPMENT, KUJI_TICKET_HARD_MAX } = await import("../js/core/rules.js");
   const cur = newState();
   Object.assign(cur, { chapter: 5, phase: "cleared", kujiTickets: 6 });
   cur.owned = [...cur.owned, "stand_custom", "stand_custom_melty", "stand_custom_engraved"];
@@ -368,7 +368,7 @@ growth.setGrowthPreview(false);
   // 持ち物を持ち越さない選択なら、くじ券も0枚から
   assert.equal(startNextCycle(kujiPkg, { fromCycle: 1, groups: { items: false } }).kujiTickets, 0);
   // 壊れた枚数は0、上限より多い分は数えない
-  for (const [raw, want] of [[-3, 0], [2.5, 0], ["4", 0], [5000, KUJI_TICKET_MAX]]) {
+  for (const [raw, want] of [[-3, 0], [2.5, 0], ["4", 0], [1200, 1200], [5000, 5000], [KUJI_TICKET_HARD_MAX + 5000, KUJI_TICKET_HARD_MAX]]) {
     assert.equal(startNextCycle({ ...kujiPkg, kujiTickets: raw }, { fromCycle: 1 }).kujiTickets, want, `パッケージの枚数 ${raw}`);
   }
   // GCH25 より前のパッケージ: くじ券は入っておらず、無料券をくじごとの枚数で持つ。1枚500円分のくじ券に直して受け取る

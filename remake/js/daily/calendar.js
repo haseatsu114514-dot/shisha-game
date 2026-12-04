@@ -24,6 +24,8 @@ import { openShop, visitRio, ownsFlavor } from "./shop.js";
 import { openingStatus } from "./spot-hours.js";
 import { deliverMorning, pushNotice, unreadCount, actionInviteNeedingReply, openLime, limeCoach, expireInvitations, rescheduleInvitation, completeInvitation, invitationReadBeforeMeeting } from "./phone.js";
 import { onAction as spinReel, presentNow as showReelNow, installReel } from "./reel.js";
+import { grantAward } from "../core/awards.js";
+import { FIRST_AWARD } from "../core/awards-data.js";
 import { maybeConfession, playDate } from "./romance.js";
 import { samechanDateReady, playSamechanDate } from "./samechan-date.js";
 import { afterStory, isFinaleEvent, playFinale, isFriendEvent, playFriendHangout } from "./bonds.js";
@@ -203,8 +205,19 @@ function announceChapterBoard() {
   save();
 }
 
+/**
+ * はじめてのアワード「エントリー完了」（AWD31）: C.STATION で大会に登録し、そこで入ったパッキーの最初の一回を見せ終えた後、
+ * はじめて地図に戻った時に出す。シーシャ作り・会話・スロットの演出の途中には出さない。縦画面ではこの後、パッキーのアワードの案内が地図で始まる。
+ */
+function grantFirstAward() {
+  const reel = state.reel;
+  if (!state.flags._c_station_registered || !reel?.installed || state.flags._pakki_first_spin_pending || !(reel.introDone || reel.count > 0)) return;
+  grantAward(FIRST_AWARD);
+}
+
 function chooseSpot(options) {
   if (state.chapter === 1) playBgm("kansetsu_shomei_to_black_coffee");
+  grantFirstAward();
   return openDestinationMap({ ...options, plannerContext: () => {
     const nights = chapterDef.nightEvents;
     return { nights, tonight: nightPlan(nights), mornings: chapterDef.morningEvents, fixedNight };

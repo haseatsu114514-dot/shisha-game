@@ -36,6 +36,8 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-shell {
   --u: calc(var(--vt-width) / 39);
   --acc: #c3b0ff;
+  /* メインのUI色（ラベンダー）。--acc は場面・話し手で替わるが、返事の札と補助ボタンの ON はこの色に固定する（#4716） */
+  --ui: #c3b0ff;
   --deep: #0b0812;
   /* 会話・地図・選択肢など、同じパッドを使う場面では指の位置を揃える。 */
   --ring-scale: .73;
@@ -300,16 +302,20 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 @keyframes vt-rise { from { opacity: 0; transform: translateY(var(--u)); } }
 .vt-choice > i { flex: none; width: calc(1.8 * var(--u)); height: calc(1.8 * var(--u)); border-radius: 50%; box-shadow: inset 0 0 0 calc(0.18 * var(--u)) #ffffff80; }
 .vt-choice > span { display: grid; min-width: 0; line-height: 1.35; }
+/* 会話の返事は talk.js が文節の切れ目に <wbr> を入れる（vn/text.js の phraseChunks。台詞と同じ規則）。そこ以外では折らない。
+   Safari は word-break: auto-phrase に対応せず、「相手ってど／んな」と語の途中で折れていた（#4716）。長すぎる断片だけ anywhere で溢れを防ぐ */
+.vt-choice b.vt-ph { word-break: keep-all; overflow-wrap: anywhere; }
 .vt-choice small { font-size: calc(1.25 * var(--u)); font-weight: 500; color: #ffffffb3; }
-.vt-choice[aria-current="true"] { color: #fff; border-color: var(--acc); background: color-mix(in srgb, var(--acc) 26%, #120c1dcc); box-shadow: 0 0 0 calc(0.1 * var(--u)) var(--acc), 0 0 calc(2 * var(--u)) color-mix(in srgb, var(--acc) 45%, transparent); }
-.vt-choice[aria-current="true"] > i { background: var(--acc); box-shadow: 0 0 0 calc(0.3 * var(--u)) color-mix(in srgb, var(--acc) 30%, transparent), 0 0 var(--u) var(--acc); }
+.vt-choice[aria-current="true"] { color: #fff; border-color: var(--ui); background: color-mix(in srgb, var(--ui) 26%, #120c1dcc); box-shadow: 0 0 0 calc(0.1 * var(--u)) var(--ui), 0 0 calc(2 * var(--u)) color-mix(in srgb, var(--ui) 45%, transparent); }
+.vt-choice[aria-current="true"] > i { background: var(--ui); box-shadow: 0 0 0 calc(0.3 * var(--u)) color-mix(in srgb, var(--ui) 30%, transparent), 0 0 var(--u) var(--ui); }
 .vt-choice[aria-disabled="true"], .vt-choice[disabled] { color: #ffffff73; }
 .vt-choice[aria-disabled="true"] small { color: #ff9a8f; }
 .vt-choice[data-hint="growth"] b::after { content: "　✦"; color: #ffe2a6; }
 /* 会話の返事の札（#4604 案B・会話UIの色）: 黒い地と黒い影（「黒ぶち」）をやめ、テロップと同じ白の細線と薄いすりガラスにする。
-   選んでいる札は人物の色の細線と、左から人物の色が淡く差す地。地図・メニューの札（同じ .vt-choice）は変えない */
+   選んでいる札はメインのUI色（--ui）の細線と、左からその色が淡く差す地、左の ● 印。話し手の色（--acc）は使わない
+   （茶系の人物で選んでいる札だけ茶色になり、上下で色が割れて見えた・#4716）。地図・メニューの札（同じ .vt-choice）の地は変えない */
 .vt-shell[data-scene="vn"] .vt-choices > .vt-choice { border-color: #ffffff30; border-radius: calc(1.2 * var(--u)); background: #1a12226b; -webkit-backdrop-filter: blur(calc(1.2 * var(--u))) saturate(1.2); backdrop-filter: blur(calc(1.2 * var(--u))) saturate(1.2); box-shadow: inset 0 calc(0.1 * var(--u)) 0 #ffffff1f; text-shadow: 0 calc(0.1 * var(--u)) calc(0.4 * var(--u)) #000c; }
-.vt-shell[data-scene="vn"] .vt-choices > .vt-choice[aria-current="true"] { color: #fff; border-color: var(--acc); background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 34%, transparent) 0%, color-mix(in srgb, var(--acc) 8%, transparent) 100%), #1a12228c; box-shadow: 0 0 calc(1.4 * var(--u)) color-mix(in srgb, var(--acc) 40%, transparent); }
+.vt-shell[data-scene="vn"] .vt-choices > .vt-choice[aria-current="true"] { color: #fff; border-color: var(--ui); background: linear-gradient(90deg, color-mix(in srgb, var(--ui) 34%, transparent) 0%, color-mix(in srgb, var(--ui) 8%, transparent) 100%), #1a12228c; box-shadow: 0 0 calc(1.4 * var(--u)) color-mix(in srgb, var(--ui) 40%, transparent); }
 
 .vt-shell .vt-a-t:has(.vt-glyph) { display: flex; margin: 0; transform: translateY(calc(.15 * var(--u))); }
 
@@ -321,7 +327,8 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-chip > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .vt-shell[data-chips="4"] .vt-chip, .vt-shell[data-chips="5"] .vt-chip { letter-spacing: 0; }
 .vt-shell[data-chips="4"] .vt-chip { max-width: calc(11 * var(--u)); }
-.vt-chip.on { color: var(--deep); border-color: var(--acc); background: var(--acc); box-shadow: 0 0 calc(1.4 * var(--u)) color-mix(in srgb, var(--acc) 60%, transparent); }
+/* ON の補助ボタン（AUTO・SKIP など）もメインのUI色。話し手の色にすると SKIP だけ茶色になった（#4716） */
+.vt-chip.on { color: var(--deep); border-color: var(--ui); background: var(--ui); box-shadow: 0 0 calc(1.4 * var(--u)) color-mix(in srgb, var(--ui) 60%, transparent); }
 .vt-chip em { position: absolute; right: calc(-0.4 * var(--u)); top: calc(-0.5 * var(--u)); min-width: calc(1.8 * var(--u)); height: calc(1.8 * var(--u)); padding: 0 calc(0.4 * var(--u)); display: grid; place-items: center; border-radius: var(--u); font-style: normal; font-size: calc(0.95 * var(--u)); letter-spacing: 0; color: #fff; background: #ff5a6e; }
 /* MENU の左上の火の印: 未使用の火種の数（現行の HUD の .hidane-badge と同じ値段の印の絵。右上の赤丸はアワードのご褒美の数） */
 .vt-chip em.fire { right: auto; left: calc(-0.4 * var(--u)); border-radius: 50%; color: #fff8e4; text-shadow: 0 0 2px #2a1000, 0 0 3px #2a1000, 0 1px 1px #2a1000;
@@ -863,8 +870,14 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-cv-band { position: absolute; z-index: 2; left: -8%; right: -8%; top: var(--band-top); height: var(--band-h); display: flex; align-items: center; justify-content: center; background: #f6f3e9; box-shadow: 0 calc(1.2 * var(--u)) calc(2.4 * var(--u)) #0009; transform: rotate(-5deg); transform-origin: center; animation: vt-cv-wipe 0.4s var(--ease-out) 0.22s both; }
 .vt-cv-accent { position: absolute; left: 0; right: 0; bottom: calc(-1.3 * var(--u)); height: calc(0.8 * var(--u)); background: var(--ci); }
 .vt-cv-name { font-family: var(--gothic); font-size: var(--nsz); font-weight: 900; line-height: 1.05; letter-spacing: -0.05em; white-space: nowrap; color: #090e15; transform: skewX(-10deg) scaleX(0.92); transform-origin: center; animation: vt-cv-stamp 0.45s var(--ease-out) 0.46s both; }
-.vt-cv-name ruby { ruby-position: over; ruby-align: center; } .vt-cv-name rt { font-size: 0.27em; font-weight: 700; letter-spacing: 0.04em; color: #2a2e36; }
-.vt-cv-name rt > span { position: relative; top: -.18em; }
+/* ふりがな（#4716）: ruby 要素はブラウザで置き方が違うので使わず、漢字の箱（.vt-cv-rb）の中央の真上に置く。
+   名前の上にふりがなの高さぶんの空き（has-ruby の padding-top）を取り、ふりがなと名前をひとまとまりで帯の中央に置く（帯の縁にかけない）。
+   名前は skewX(-10deg) で傾くので、上にあるふりがなはそのままだと右へずれる。そのぶん（高さの差 × tan10° ÷ 横の縮み 0.92）を左へ戻し、漢字の中ほどの真上にそろえる。
+   漢字の字間（-0.05em）とふりがなの字間（0.04em）は末尾にも付くので、箱の中央が字の中央とずれないよう左右の空きでならす。 */
+.vt-cv-name.has-ruby { padding-top: 0.36em; }
+.vt-cv-rb { position: relative; display: inline-block; margin-right: -0.05em; padding-right: 0.05em; }
+.vt-cv-rt { --rt-lift: 0.62; position: absolute; left: 50%; bottom: calc(100% - 0.12em); font-size: 0.27em; font-weight: 700; line-height: 1; letter-spacing: 0.04em; padding-left: 0.04em; white-space: nowrap; color: #2a2e36;
+  transform: translateX(calc(-50% - var(--rt-lift) / 0.27 * 0.1763 / 0.92 * 1em)); pointer-events: none; }
 .vt-cv-name-stack { display: grid; justify-items: center; row-gap: calc(.35 * var(--u)); }
 .vt-cv-name-stack small { font: 700 calc(var(--nsz) * .28)/1.2 var(--gothic); color: #090e15; }
 .vt-cv-gap { display: inline-block; width: 0.3em; }

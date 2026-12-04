@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { autoWrap, paginate, stripTags, textWidth, wrapDiagnostics } from "../js/vn/text.js";
+import { autoWrap, paginate, phraseChunks, stripTags, textWidth, wrapDiagnostics } from "../js/vn/text.js";
 import { paginateInner } from "../js/vn/inner.js";
 const target = "それと、すみません。研修中の身なので、念のため年齢確認をさせてください";
 const expected = "それと、すみません。研修中の身なので、\n念のため年齢確認をさせてください";
@@ -62,4 +62,16 @@ const longRows = autoWrap(long, 24, {maxWidth:24, measure(value) { measurements+
 assert.equal(longRows.join(""), long);
 assert(longRows.every(row => textWidth(row) <= 24));
 assert(measurements < textWidth(long) * 100, `Unbounded measurement calls: ${measurements}`);
+// ブラウザに折らせる返事の札の区切り（#4716）。Safari は auto-phrase が効かないので、文節の切れ目だけに <wbr> を置く。
+// 語の途中（「ど｜んな」）では区切らず、つなげると元の文に戻る。
+for (const [text, expected] of [
+  ["……ちなみに、相手ってどんな人たちです？", ["……", "ちなみに、", "相手って", "どんな", "人たちです？"]],
+  ["出ます。俺の一台が初めての人にどう届くか知りたい", ["出ます。", "俺の一台が", "初めての人に", "どう", "届くか", "知りたい"]],
+  ["ありがとうございます", ["ありがとう", "ございます"]],
+  ["はい", ["はい"]],
+]) {
+  const chunks = phraseChunks(text);
+  assert.deepEqual(chunks, expected, `${text}: ${chunks.join("｜")}`);
+  assert.equal(chunks.join(""), text);
+}
 console.log(`natural_wrap OK: long paragraph ${measurements} measurements`);
