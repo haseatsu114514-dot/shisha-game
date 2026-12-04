@@ -5715,7 +5715,7 @@
     },
     {
       "id": "vertical-pc",
-      "title": "PC（横長の窓）で縦画面の様式: 起動画面とロード画面は真ん中の縦の列に見えて出る（真っ暗にならない）・押すと縦のタイトル・横持ちのスマホは今までどおり（VPC01）",
+      "title": "PCの中央にスマホの縦画面を表示。起動・ロード、本編の詩・会話・カットイン・マップ・ミニゲームの構図と、横持ちスマホの回転案内（VPC01）",
       "kind": "browser",
       "weight": 0.4,
       "timeout": 4,
@@ -5723,7 +5723,13 @@
         "remake/index.html",
         "remake/css/loading.css",
         "remake/css/bundle-2.css",
+        "remake/css/look-vertical*.css",
+        "remake/css/motions/chapter-poem.css",
         "remake/js/core/loading.js",
+        "remake/js/core/stage-fit.js",
+        "remake/js/looks/vertical.js",
+        "remake/js/looks/vertical/motion-layer.js",
+        "remake/js/scenes/chapter-poem.js",
         "remake/test/browser/vertical_pc.mjs",
         "tools/ci/test_ci.mjs"
       ],

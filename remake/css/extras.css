@@ -84,7 +84,7 @@
 .gal-photo-thumb .purikura-person img { width: 190%; top: -6%; }
 .gal-photo-thumb .purikura-doodle { font-size: 12px; }
 .gal-photo-thumb .purikura-caption { display: none; }
-@media (max-width: 600px) {
+@container game-window (max-width: 600px) {
   .gal-viewer-tools strong { flex-basis: 100%; }
 }
 /* 自分でらくがきしたプリクラ（VPO22）の一覧の小さな絵と、拡大表示 */
