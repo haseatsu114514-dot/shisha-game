@@ -45,14 +45,13 @@ for (const line of added) {
   if (line.speaker) assert(!line.text.endsWith("。"), `台詞の末尾に「。」なし: ${line.text}`);
 }
 
-// 3. 教わる前は選べない → 盤で灯しただけでも選べない → 相談を終えると次の一台から選べる
+// 3. 灯す前は選べない → 盤で灯したその場で身につき、次の一台から選べる（SBD163。相談は無い）
 core.newGame();
 growth.setGrowthPreview(true);
 assert.deepEqual(ids(core.state.flags), [DEFAULT_HOLE_TEMPLATE], "新しいゲームでは「外周12穴＋中周12穴」だけ");
 growth.ensureGrowth().nodes.push("M-W2");
-assert.equal(core.state.flags[FLAG], undefined, "灯しただけでは開かない（スミさんに相談して習得する）");
-assert.deepEqual(growth.readyLessons("sumi").map(entry => entry.id), ["M-W2"], "シフト上がりにスミさんへ相談できる");
-assert.equal(growth.learnLesson("M-W2"), true);
+growth.ensureGrowth(); // 盤で灯した時（commitPending）と同じそろえ
+assert.deepEqual(growth.readyLessons("sumi"), [], "相談の会話は出ない");
 assert.equal(core.state.flags[FLAG], true);
 assert.equal(core.state.flags._coal_four_unlocked, true);
 assert.deepEqual(ids(core.state.flags), ["outer24", "outer12-middle12"], "習得後は外周24穴を選べる");
@@ -79,18 +78,19 @@ assert.equal(core.state.flags[FLAG], true, "LOAD後も外周24穴を選べる");
   growth.ensureGrowth();
   assert.equal(core.state.flags[FLAG], true, "習得済みの旧セーブ");
 }
-// 習得していないセーブには立てない
+// 灯しただけで相談がまだだった旧セーブも、読み込みで身についた扱いになる（SBD163）。灯していなければ立てない
 {
   core.newGame();
   const g = growth.ensureGrowth();
+  growth.ensureGrowth();
+  assert.deepEqual(ids(core.state.flags), [DEFAULT_HOLE_TEMPLATE], "灯していないセーブ");
   g.nodes.push("M-W2");
   growth.ensureGrowth();
-  assert.equal(core.state.flags[FLAG], undefined, "灯しただけの旧セーブ");
-  assert.deepEqual(ids(core.state.flags), [DEFAULT_HOLE_TEMPLATE]);
+  assert.equal(core.state.flags[FLAG], true, "灯しただけの旧セーブ");
 }
 
 // 6. 周回: 恒久解放として持ち越す（盤の習得も持ち越すので食い違わない）
 assert.equal(classifyFlag(FLAG), "unlock");
 assert.equal(flagVerdict(FLAG), "carry");
 
-console.log("outer24 lesson: M-W2 teaches the outer 24-hole layout, unlock after consult, save/load, legacy saves PASS");
+console.log("outer24 lesson: M-W2 teaches the outer 24-hole layout, unlock on lighting, save/load, legacy saves PASS");

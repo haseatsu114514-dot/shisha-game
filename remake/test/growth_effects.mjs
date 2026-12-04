@@ -16,10 +16,10 @@ const g = growth.ensureGrowth(); g.hidane.any=3;
 const before = { day:core.state.day,slot:core.state.slot,stamina:core.state.stamina,stats:{...core.state.stats} };
 assert.equal(stats.maxStamina(),100);
 assert.equal(board.commitPending(["B1"]).length,1);
-assert.equal(stats.maxStamina(),110,"B1の表示どおり最大体力+10（近くの帯は×2。SBD111。基準は SBD160 で4→5）");
+assert.equal(stats.maxStamina(),112,"B1の表示どおり最大体力+12（近くの帯は×2。SBD111。基準は SBD160 で4→5、SBD162 で5→6）");
 assert.equal(board.commitPending(["B1"]).length,0);
 core.save(); core.load();
-assert.equal(stats.maxStamina(),110); assert.equal(core.state.growth.hidane.any,2);
+assert.equal(stats.maxStamina(),112); assert.equal(core.state.growth.hidane.any,2);
 assert.deepEqual({ day:core.state.day,slot:core.state.slot,stamina:core.state.stamina,stats:core.state.stats },before);
 growth.setGrowthPreview(false); assert.equal(stats.maxStamina(),100);
 growth.setGrowthPreview(true);
@@ -27,23 +27,23 @@ for (const raw of [10,21,48,80,100]) {
   for (const key of core.STAT_KEYS) core.state.stats[key]=raw;
   growth.setGrowthPreview(false); const legacy={ maximum:stats.maxStamina(),slow:skill.slow({}),window:skill.window({}) };
   growth.setGrowthPreview(true);
-  assert.equal(stats.maxStamina(),legacy.maximum+10,"旧能力が高くてもB1の+10を加算する");
+  assert.equal(stats.maxStamina(),legacy.maximum+12,"旧能力が高くてもB1の+12を加算する");
   assert.equal(skill.slow({}),legacy.slow); assert.equal(skill.window({}),legacy.window);
 }
 const legacyStats = JSON.stringify(core.state.stats);
 core.state.stamina=81;
-assert.equal(stats.maxStamina(),170);
+assert.equal(stats.maxStamina(),172);
 assert.equal(stats.currentCondition().health,"green","容量を増やしただけで旧体調を悪化させない");
 assert.equal(stats.maxStamina({forCondition:true}),160);
 for (let i=0;i<3;i++) {
   core.save(); core.load();
-  assert.equal(stats.maxStamina(),170,"LOADのたびに効果を積み増さない");
+  assert.equal(stats.maxStamina(),172,"LOADのたびに効果を積み増さない");
   assert.equal(JSON.stringify(core.state.stats),legacyStats); assert.equal(core.state.stamina,81);
 }
 core.state.growth.nodes=board.NODES.filter(n=>["stat","gate"].includes(n.kind)).map(n=>n.id);
-assert.equal(stats.maxStamina(),255,"旧最大体力160に盤の95を加算できる（近くの帯×2で55→67。SBD111。SBD160 で基準4→5・極みの基礎5で95）");
-core.state.stamina=255; core.save(); core.load();
-assert.equal(core.state.stamina,255); assert.equal(stats.maxStamina(),255);
+assert.equal(stats.maxStamina(),256,"旧最大体力160に盤の96を加算できる（SBD162 で極みを無くし、基準6・要×2で96）");
+core.state.stamina=256; core.save(); core.load();
+assert.equal(core.state.stamina,256); assert.equal(stats.maxStamina(),256);
 for (const schema of [8,21,23,core.SCHEMA]) {
   const old=core.newState(); old.schema=schema;
   for (const key of core.STAT_KEYS) old.stats[key]=100;
@@ -53,7 +53,7 @@ for (const schema of [8,21,23,core.SCHEMA]) {
   growth.ensureGrowth().hidane.any=1; board.commitPending(["B1"]);
   for (let i=0;i<2;i++) {
     core.save(); core.load();
-    assert.equal(stats.maxStamina(),170); assert.equal(core.state.stamina,81);
+    assert.equal(stats.maxStamina(),172); assert.equal(core.state.stamina,81);
     assert.equal(core.state.growth.hidane.any,0);
     assert.equal(core.state.growth.nodes.filter(id=>id==="B1").length,1);
     for (const key of core.STAT_KEYS) assert.equal(core.state.stats[key],100);
@@ -83,7 +83,7 @@ growth.setGrowthPreview(false);
 assert.equal(stats.maxStamina({ forCondition: true }), 100);
 assert.equal(stats.staminaAfter(-24), 26);
 growth.setGrowthPreview(true);
-const nodeFor = perk => board.NODES.find(n=>n.kind==="stat"&&!n.peak&&n.perk===perk);
+const nodeFor = perk => board.NODES.find(n=>n.kind==="stat"&&n.perk===perk);
 // 旧強化が最大でも、新しいマスの恩恵が止まらない。
 Object.assign(core.state.stats,{technique:100,sense:100,guts:100,charm:100});
 core.state.growth.nodes=[nodeFor("gauge").id]; assert(skill.slow({})>1.18);
@@ -166,13 +166,12 @@ for(const feature of ["pairing","golden","mental"]) {
 }
 growth.setGrowthPreview(false);assert.equal(steam.refreshStock(),1);
 assert.equal(session.newSession("tournament").condition.health,stats.currentCondition().health);
-// 授業は灯しただけで発動せず、相談完了後の実効値を保存から再構成する。
+// 人のマスは灯したその場で効く（SBD163。相談は要らない）。実効値は保存から再構成する。
 growth.setGrowthPreview(true);core.newGame();growth.ensureGrowth().nodes=["M-B4"];
 core.state.stats.guts=100;core.state.stamina=81;
-assert.equal(stats.maxStamina(),160);assert.equal(effects.growthLesson(core.state,"M-B4"),false);
-assert(growth.learnLesson("M-B4"));assert.equal(stats.maxStamina(),180);
+assert.equal(effects.growthLesson(core.state,"M-B4"),true);assert.equal(stats.maxStamina(),180);
 assert.equal(core.state.stamina,81);assert.equal(stats.currentCondition().health,"green");
-core.save();core.load();assert.equal(stats.maxStamina(),180);assert.equal(core.state.growth.learned.length,1);
+core.save();core.load();assert.equal(stats.maxStamina(),180);growth.ensureGrowth();assert.deepEqual(core.state.growth.learned,["M-B4"]);
 growth.setGrowthPreview(false);assert.equal(stats.maxStamina(),160);
 growth.setGrowthPreview(true);core.newGame();growth.ensureGrowth();
 const {readFileSync}=await import("node:fs"),{DB}=await import("../js/core/data.js");
@@ -187,9 +186,8 @@ for(const [id,mix,miss] of [
 ]) {
  core.state.growth.nodes=[];core.state.growth.learned=[];
  const base=mixScore(mix),wrong=mixScore(miss);
- core.state.growth.nodes=[id];assert.equal(mixScore(mix).score,base.score,"相談前には授業の恩恵を付けない");
- assert(growth.learnLesson(id));assert(mixScore(mix).score>base.score);
- assert.equal(mixScore(miss).score,wrong.score,"指定比率から外れた配合へ授業を付けない");
+ core.state.growth.nodes=[id];assert(mixScore(mix).score>base.score,"灯したその場で人のマスの恩恵が付く");
+ assert.equal(mixScore(miss).score,wrong.score,"指定比率から外れた配合へ人のマスの恩恵を付けない");
  const once=mixScore(mix);assert.deepEqual(mixScore(mix),once,"再評価で効果を積み増さない");
  core.save();core.load();assert.equal(mixScore(mix).score,once.score);
  growth.setGrowthPreview(false);assert.equal(mixScore(mix).score,base.score);growth.setGrowthPreview(true);
@@ -282,12 +280,11 @@ const availableDeals = WIDEHANGA_FLAVORS.filter(id => shopFlavorPrice(DB.flavorB
 assert.equal(availableDeals.length, 2);
 assert(availableDeals.every(id => (DB.flavorById[id].chapter_min || 1) <= 2), "未発売のライム・ビスケットで柚ヶ谷の特価枠を消費しない");
 growth.setGrowthPreview(false);assert.deepEqual(prices(),SHOP_FLAVORS.map(id=>DB.flavorById[id].price));
-// 単体の美学は、授業を習い選んだ一種の一台だけ。旧来の単体を弱くしない。
+// 単体の美学は、人のマスを灯し選んだ一種の一台だけ。旧来の単体を弱くしない。
 growth.setGrowthPreview(true);core.newGame();growth.ensureGrowth().nodes=["M-S2"];
 const singleCs={mode:"rehearsal",chapter:1,mix:{double_apple:12},masteryAtStart:{double_apple:60}};
 const singleBase=evaluateMix(singleCs).score;singleCs.singleStyle=true;
-assert.equal(evaluateMix(singleCs).score,singleBase,"灯すだけでは習得しない");
-core.state.growth.learned=["M-S2"];assert.equal(evaluateMix(singleCs).score,singleBase+4);
+assert.equal(evaluateMix(singleCs).score,singleBase+4,"灯したその場で身につく（SBD163）");
 assert.equal(evaluateMix({...singleCs,masteryAtStart:{}}).score,singleBase,"熟練度が無ければ加点しない");
 assert.equal(evaluateMix({...singleCs,singleStyle:false}).score,singleBase);
 const duo={...singleCs,mix:{double_apple:10,mint:2}};assert.equal(evaluateMix(duo).score,evaluateMix({...duo,singleStyle:false}).score);
@@ -342,7 +339,7 @@ core.state.affinity.naru=0;core.state.affinityCarry.naru=0;core.state.growth.nod
 stats.gainAffinity("naru",5,{onGain(){}});
 const withK20=(core.state.affinity.naru||0)+(core.state.affinityCarry.naru||0);
 assert(Math.abs(withK20-withoutK20-.425)<1e-10,"5ポイントの通常交流へ10%を端数込みで加え、既存の0.85ペースを一度掛ける");
-// 花の授業は異なる二系統と、実際に終えた調整で層を重ねる。
+// 花の人のマスは異なる二系統と、実際に終えた調整で層を重ねる。
 growth.setGrowthPreview(true);core.newGame();Object.assign(growth.ensureGrowth(),{nodes:["M-B2","M-B3"],learned:["M-B2","M-B3"]});
 const flowerCs={mode:"tournament",chapter:2,mix:{rose:6,lavender:6},careHistory:[]};
 assert.equal(effects.floralLayers(core.state,flowerCs,DB.flavorById).length,2);
@@ -378,8 +375,7 @@ growth.setGrowthPreview(false);
 console.log("[growth effects] PASS: group action XP occurs once; first-person and breadth ledgers count unique real guests");
 growth.setGrowthPreview(true);core.newGame();
 const calling = growth.ensureGrowth();calling.nodes.push("M-B1");
-assert.equal(effects.callingSalesBonus(core.state,{bonusRate:1}),0,"lit alone does not grant sales");
-calling.learned.push("M-B1");
+assert.equal(effects.callingSalesBonus(core.state,{bonusRate:1}),1000,"lit grants sales right away (SBD163)");
 const callingBefore=JSON.stringify(core.state);
 for(const [rate,pay] of [[1.15,1150],[1,1000],[.5,500]]){
   assert.equal(effects.callingSalesBonus(core.state,{bonusRate:rate}),pay);
@@ -406,7 +402,8 @@ assert.equal(effects.grapeReceptionBonus(core.state,grapeCup(85,{grape:3,other_g
 for(const change of [{mode:"tutorial"},{mode:"rehearsal"},{failed:"burnt"},{pullDone:false}]){
  assert.equal(effects.grapeReceptionBonus(core.state,{...grapeCup(),...change},DB.flavorById),0);
 }
-grapeGrowth.learned=[];assert.equal(finalize(grapeCup()).total,85,"点灯だけでは効かない");
+grapeGrowth.nodes=[];assert.equal(finalize(grapeCup()).total,85,"灯していなければ効かない");
+grapeGrowth.nodes=["M-W8"];
 grapeGrowth.learned=["M-W8"];
 const cup=finalize(grapeCup());assert.equal(cup.total,87);assert.deepEqual(cup.bonusNotes,["グレープの王道・受け止め +2.0"]);
 for(let i=0;i<3;i++){finalize(cup);assert.equal(cup.total,87);assert.equal(cup.bonusNotes.length,1);}
@@ -430,7 +427,7 @@ for(const base of [50,80,82,83,84,85,86,87,88,90,98]){
  }
  voteImpact.push(tally);
 }
-assert.equal(voteImpact[0].boostedWins,0,"授業を覚えても低い制作点は勝利にならない");
+assert.equal(voteImpact[0].boostedWins,0,"人のマスを灯しても低い制作点は勝利にならない");
 // 比較票を導入する前の保存は、途中からも開始時の方式で投票する。
 const legacyTournament = await import("../js/chapters/ch3-tournament-state.js");
 function savedBoundaryVote(rounds, version) {
@@ -485,9 +482,9 @@ growth.setGrowthPreview(false);
 {
  growth.setGrowthPreview(true); core.newGame(); growth.ensureGrowth();
  const { FEATURES, NOTABLES } = await import("../js/core/growth-board-data.js");
- // 近くの帯の要のマス（B3・S5・W9）は 単位×2×1.5（近くの帯は×2。SBD111）。単位は SBD160 で上げた後の値
- const expected = { B3:{charm:6}, B19:{charm:7.5,stage:.3}, B21:{sleep:13.5},
-  S5:{dodge:6}, S21:{breath:30}, S25:{breath:36}, W9:{leaf:6}, W14:{tongue:7.5}, W24:{coal:9} };
+ // 近くの帯の金のマス（B3・S5・W9）は 単位×2×2（近くの帯は×2。SBD111。金のマスは SBD162 で×1.5→×2）
+ const expected = { B3:{charm:8}, B19:{charm:10,stage:.3}, B21:{sleep:18},
+  S5:{dodge:8}, S21:{breath:40}, S25:{breath:48}, W9:{leaf:8}, W14:{tongue:10}, W24:{coal:12} };
  assert.equal(board.NODES.filter(n=>n.notable).length,9);
  for(const [id, perks] of Object.entries(expected)) {
   assert.deepEqual(Object.fromEntries(Object.entries(effects.boardPerks([id])).filter(([,v])=>v!==0)),perks,id);
@@ -517,7 +514,7 @@ growth.setGrowthPreview(false);
  assert(Math.abs(effects.boardPerks(board.NODES.map(n=>n.id)).stage-7.3)<1e-9);
  const capped=cup(); capped.holes.score=capped.heat.score=capped.stats.craftQuality=100; capped.careHistory.forEach(c=>c.score=100);
  assert.equal(score(capped).total,100,"B19 does not exceed the score cap");
- assert.equal(effects.boardPerks(["B19"]).charm,7.5,"keep existing charm instead of replacing it");
+ assert.equal(effects.boardPerks(["B19"]).charm,10,"keep existing charm instead of replacing it");
  const once=score(cup()); for(let i=0;i<3;i++)assert.equal(score(once).total,after);
  core.save(); core.load(); assert.equal(score(cup()).total,after,"SAVE/LOAD does not multiply stage bonus");
  core.state.growth.nodes=["B19"];
@@ -598,31 +595,23 @@ growth.setGrowthPreview(false);
   growth.setGrowthPreview(true); core.newGame(); const g = growth.ensureGrowth();
   core.state.chapter = 1;
   const id = (b, perk) => board.boardNodes(b).filter(n => n.kind === "stat" && n.perk === perk).map(n => n.id);
-  assert.equal(id("wisdom", "exp").length, 3, "学びは理論盤に3マス（近く・中ほど・台座の先）");
+  assert.equal(id("wisdom", "exp").length, 3, "学びは理論盤に3マス（近く・中ほど・色のマスの先）");
   assert.equal(id("sense", "luck").length, 3, "勘は感覚盤に3マス");
   assert.deepEqual(id("wisdom", "exp").map(n => board.NODE_BY_ID[n].band).sort(), [1, 2, 3]);
   assert.deepEqual(id("sense", "luck").map(n => board.NODE_BY_ID[n].band).sort(), [1, 2, 3]);
   const nearExp = id("wisdom", "exp").find(n => board.NODE_BY_ID[n].band === 1);
   const nearLuck = id("sense", "luck").find(n => board.NODE_BY_ID[n].band === 1);
-  assert.equal(board.perkOf(board.NODE_BY_ID[nearExp]).text, "もらえる経験値 ＋6%");
-  assert.equal(board.perkOf(board.NODE_BY_ID[nearLuck]).text, "パッキースロットで揃った時の経験値 ＋20%");
+  assert.equal(board.perkOf(board.NODE_BY_ID[nearExp]).text, "もらえる経験値 ＋8%");
+  assert.equal(board.perkOf(board.NODE_BY_ID[nearLuck]).text, "パッキースロットで揃った時の経験値 ＋28%");
   const gain = (fn) => { const before = g.xp; fn(); return g.xp - before; };
   assert.equal(gain(() => growth.gainExp(100)), 100, "盤なしは100");
   g.nodes = [nearExp];
-  assert.equal(gain(() => growth.gainExp(100)), 106, "学び（近く）で＋6%");
+  assert.equal(gain(() => growth.gainExp(100)), 108, "学び（近く）で＋8%（SBD162 で基準3→4）");
   assert.equal(gain(() => growth.awardSlotExp("big", { actionXp: 50 })), 100, "スロットの上乗せには学びを重ねない（行動の経験値に入っている）");
   g.nodes = [nearLuck];
   assert.equal(gain(() => growth.gainExp(100)), 100, "勘は行動の経験値には効かない");
-  assert.equal(gain(() => growth.awardSlotExp("big", { actionXp: 50 })), 120, "勘（近く）でスロットの上乗せ（50×2）に＋20%");
+  assert.equal(gain(() => growth.awardSlotExp("big", { actionXp: 50 })), 128, "勘（近く）でスロットの上乗せ（50×2）に＋28%（SBD162 で基準10→14）");
   g.nodes = [];
-  // 極みは、その盤の恩恵をまとめて伸ばす大きなご褒美（文と効き目が同じ）
-  for (const b of board.BOARD_KEYS) {
-    const peak = board.boardNodes(b).find(n => n.peak);
-    const text = board.perkOf(peak).text, sums = effects.boardPerks([peak.id]);
-    const shown = [...text.matchAll(/[＋−]([\d.]+)/g)].map(m => Number(m[1])).sort((a, c) => a - c);
-    const real = [...new Set(Object.values(sums).filter(v => v))].sort((a, c) => a - c);
-    assert.deepEqual([...new Set(shown)], real, `${b}: 極みの文の数と効き目が同じ（${text}）`);
-  }
   growth.setGrowthPreview(false);
-  console.log("[new perks] PASS: 学び (+EXP%, not stacked on slot) and 勘 (+slot EXP%) wired through gainExp; peak text matches its effect");
+  console.log("[new perks] PASS: 学び (+EXP%, not stacked on slot) and 勘 (+slot EXP%) wired through gainExp");
 }

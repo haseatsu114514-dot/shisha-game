@@ -286,7 +286,7 @@ const META = (over = {}) => ({
   const statsInput = findByTest(fx.modalCalls[0].args.body, "cycle-group-stats");
   const statsRow = fx.modalCalls[0].args.body.children.find(row => row.children.includes(statsInput));
   const [statsLabel, statsNote] = statsRow.children[0].children;
-  assert.equal(statsLabel, "能力・経験値・授業");
+  assert.equal(statsLabel, "能力・経験値・心得の盤");
   assert.match(statsNote.children[1], /引き継ぐと大会の相手も強くなります（第3・4章）/);
   itemsInput.checked = false;
   itemsInput.onchange({ target: itemsInput });

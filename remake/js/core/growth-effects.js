@@ -14,10 +14,9 @@ export const SKILL_TUNING = Object.freeze({ sleep: .1, first: .2, mastery: .2, l
 const skillIds = new Set(SKILLS.map(s => s.id));
 const lessonIds = new Set(LESSONS.map(s => s.id));
 export const LESSON_TUNING = Object.freeze({ stamina: 20, mix: 4, cardamomPenalty: .5, lavenderSleep: .2, single: 4, flowerLayer: 2, blindSwing: 3, dragonStreak: 3, deepHeat: .27, sharkRadius: 1.5, climateVariation: .5, callingSales: 1000, grapeReception: 2 });
-/** 授業は盤に灯すだけでは発動しない。対面で相談を終えた記録も必要。 */
+/** 人のマス（旧 授業）は灯したその場で身につく（SBD163。前は対面で相談を終えた記録も要った） */
 export const growthLesson = (s, id) => growthEnabled() && lessonIds.has(id)
-  && Array.isArray(s?.growth?.nodes) && s.growth.nodes.includes(id)
-  && Array.isArray(s?.growth?.learned) && s.growth.learned.includes(id);
+  && Array.isArray(s?.growth?.nodes) && s.growth.nodes.includes(id);
 
 /** 葡萄の系統が単独で最多の一台。名称から系統を推測せず、同率最多には付けない。 */
 export function grapeReceptionBonus(s, cs, flavors) {
@@ -78,15 +77,11 @@ export function boardPerks(nodes = []) {
     if (!node || !["stat", "gate"].includes(node.kind)) continue;
     // 舞台映えの✦は人柄とは別の加点。既存の華マスの加点・人柄を置き換えない。
     if (node.feature === "stage") sums.stage += FEATURES.stage.bonus;
-    const def = SQUARE_PERKS[node.board], perk = !node.peak && def.perks[node.perk];
+    // 極み（盤の基礎の複合効果）は SBD162 で無くした。能力のマス・色のマスは決まった一つの恩恵だけ
+    const perk = SQUARE_PERKS[node.board].perks[node.perk];
     if (perk) {
       const unit = Number(/\{([\d.]+)\}/.exec(perk.text)?.[1] || 0);
       if (Object.hasOwn(sums, node.perk)) sums[node.perk] += unit * perkMultiplier(node);
-    } else if (node.kind === "stat") {
-      // 極みの「基礎」。通常マスとは別の複合効果（盤データの base の文と同じ数。SBD160 でその盤を全部灯したご褒美として大きくした）。
-      const base = { body: { stamina: 5, sleep: 3, charm: 2 }, sense: { dodge: 2, heat: 2, pull: 2, luck: 10 },
-        wisdom: { gauge: 2, leaf: 2, exp: 3 } }[node.board];
-      for (const [key, value] of Object.entries(base)) sums[key] += value * perkMultiplier(node);
     }
   }
   return sums;

@@ -9,7 +9,7 @@
 import { el } from "../../core/util.js";
 import { state } from "../../core/state.js";
 import {
-  BOARD_KEYS, BOARD_JA, BOARD_HEAD, HIDANE_NAME, HUB_AT, GRID, FEATURES, NOTABLES, REWARD_JA, perkIcon,
+  BOARD_KEYS, BOARD_JA, BOARD_HEAD, HIDANE_NAME, HUB_AT, GRID, FEATURES, NOTABLES, perkIcon,
   HUB, LAYOUTS, NODE_BY_ID, boardNodes, perkOf, statCount, statTotal, perkTotals, lessonKnown, lessonLock, boardRoutes, pendingTowards,
 } from "../../core/growth-board.js";
 import { HIDANE_KEYS, gaugeInfo } from "../../core/growth.js";
@@ -52,7 +52,7 @@ const shortPerkValue = (text) => /[＋−][\d.]+(?:%|ポイント)?/.exec(text |
 const fmtPerk = (text, sum) => text.replace(/[\d.]+/, fmtNum(sum));
 const whoName = (who) => (who === "sumi" ? "スミさん" : displayName(who, state));
 const CHEVRON = '<svg class="vt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>';
-const STATUS_WORD = { unlocked: "灯してある", pending: "仮置き中", sealed: "授業の錠", far: "道がまだ", short: "火種が足りない", available: "今灯せる" };
+const STATUS_WORD = { unlocked: "灯してある", pending: "仮置き中", sealed: "まだ灯せない", far: "道がまだ", short: "火種が足りない", available: "今灯せる" };
 
 let screenModule = null;
 const loadScreen = () => screenModule ? Promise.resolve(screenModule)
@@ -181,7 +181,6 @@ export function createBoardScene(frame) {
       if (node.kind === "stat" || node.kind === "gate") tag = st === "unlocked" ? "" : `<span class="vb-tag">${shortPerkValue(perk?.text)}</span>`;
       else if (node.kind === "skill") tag = st === "unlocked" || hiddenSkill(node) ? "" : `<span class="vb-tag cost">${image(art("hidane_any"), "火")}${node.cost}</span>`;
       else if (!known) tag = "";
-      else if (st === "unlocked") tag = `<span class="vb-tag talk">相談</span>`;
       else if (lock) tag = `<span class="vb-tag heart">♥${lock.heartNow}/${node.need}</span>`;
       else if (st === "available") tag = `<span class="vb-tag now">今</span>`;
       const veiled = hiddenSkill(node) || (node.kind === "lesson" && !known);
@@ -205,7 +204,7 @@ export function createBoardScene(frame) {
     if (!node || !peek) return { text: "", label: "マスを選ぶ", run: null };
     const st = statusOf(node), id = node.id;
     if (st === "available" && peek.canLight) {
-      const text = node.kind === "gate" ? "はめる" : node.cost ? "灯す" : "教わる";
+      const text = "灯す";
       return { text, label: `${text}（仮置き）`, run: () => { if (peek.selected !== id) ctl.tap(id); ctl.light(id); } };
     }
     if (peek.pending.length || peek.rebuilding) return { text: "決定", label: `決定（${peek.pending.length}つ灯す）`, run: () => decide() };
@@ -224,21 +223,21 @@ export function createBoardScene(frame) {
     const st = statusOf(node), perk = perkOf(node), known = lessonKnown(node, peek.g);
     let kind = "", name, text, sub = "";
     if (node.kind === "stat") {
-      kind = node.peak ? "極み" : perk?.notable ? "要のマス" : "";
-      name = node.peak ? `${BOARD_JA[node.board]}の極み` : perk?.notable ? perk.notable.name : perk?.name;
+      kind = perk?.notable ? "金のマス" : "";
+      name = perk?.notable ? perk.notable.name : perk?.name;
       sub = perk?.text || "";
       const total = perkTotals(node.board, v.unlocked).find((p) => p.key === node.perk);
-      text = perk?.notable ? perk.notable.text : node.feature ? `✦ 灯すと「${FEATURES[node.feature].text}」` : total && !node.peak ? `この盤の合計：${shortPerkValue(total.text) || total.text}` : "";
+      text = perk?.notable ? perk.notable.text : node.feature ? `✦ 灯すと「${FEATURES[node.feature].text}」` : total ? `この盤の合計：${shortPerkValue(total.text) || total.text}` : "";
     } else if (node.kind === "gate") {
-      kind = "色の台座"; name = perk?.name || "色の台座";
-      text = `${HIDANE_NAME[node.board]}をはめると先へ進めて、この台座の能力が手に入る`; sub = perk?.text || "";
+      kind = "色のマス"; name = perk?.name || "色のマス";
+      text = `${HIDANE_NAME[node.board]}で灯すと先へ進めて、このマスの能力が手に入る`; sub = perk?.text || "";
     } else if (node.kind === "skill") {
       const hidden = hiddenSkill(node);
       kind = "スキル"; name = hidden ? "？？？" : node.name; text = hidden ? "物語が進むと盤に現れる" : node.text; sub = hidden ? "" : `効く場面：${node.scene}・火種${node.cost}`;
     } else if (!known) {
-      kind = "授業"; name = "？？？の授業"; text = "まだ出会っていない誰かが、ここで何かを教えてくれるらしい";
+      kind = "人のマス"; name = "？？？"; text = "まだ出会っていない誰かと仲良くなると、ここが灯せるらしい";
     } else {
-      kind = `${whoName(node.who)}の授業`; name = node.name; text = `${REWARD_JA[node.reward] || ""}：${node.text}`;
+      kind = `${whoName(node.who)}のスキル`; name = node.name; text = node.text; sub = node.need ? `♥${node.need}で灯せる・火種${node.cost}・灯したらすぐ身につく` : `火種${node.cost}・灯したらすぐ身につく`;
     }
     const side = st === "pending" ? `<button type="button" class="vb-side" data-act="undo" data-test="vt-board-undo">やめる</button>`
       : canTarget(node, st) ? `<button type="button" class="vb-side aim" data-act="target" aria-pressed="${peek.target === node.id}" aria-label="${peek.target === node.id ? "目標をやめる" : "目標にする"}" data-test="vt-board-target"><i>◎</i>目標</button>` : "";
@@ -499,7 +498,7 @@ export function createBoardScene(frame) {
     const p = primary();
     frame.setPad({
       dirs: Object.keys(HEADING).filter((dir) => node && stepFrom(node, dir)),
-      a: p.text ? { face: "ok", text: p.text, label: p.label, disabled: !p.run, hot: !!p.run && /灯す|はめる|教わる/.test(p.text) } : { face: "ok", label: p.label, disabled: true },
+      a: p.text ? { face: "ok", text: p.text, label: p.label, disabled: !p.run, hot: !!p.run && /灯す/.test(p.text) } : { face: "ok", label: p.label, disabled: true },
     });
   }
 

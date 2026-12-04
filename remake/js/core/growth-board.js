@@ -5,7 +5,7 @@ import { affinityLevel } from "./stats.js";
 import { ensureGrowth, HIDANE_KEYS, noteLit, BOARD_TOTAL } from "./growth.js";
 import {
   BOARD_KEYS, BOARD_JA, BOARD_PREFIX, STAT_SQUARES, BOARD_SHAPES,
-  SKILLS, LESSONS, PEAK_CELL, SQUARE_PERKS, PERK_TIERS, GATE_TIER, FEATURES, NOTABLES, OVERLAPS,
+  SKILLS, LESSONS, SQUARE_PERKS, PERK_TIERS, GATE_TIER, FEATURES, NOTABLES, OVERLAPS,
 } from "./growth-board-data.js";
 
 export * from "./growth-board-data.js";
@@ -15,11 +15,11 @@ import { perkMultiplier, boardPerks } from "./growth-effects.js";
 export { HUB, LAYOUTS, NODES, NODE_BY_ID, BOARD_TOTAL_COST, boardNodes };
 
 const fmtNum = (v) => String(Math.round(v * 10) / 10);
-/** 普通のマスの恩恵（SBD59・SBD62）。能力のマスでなければ null。極みは基礎。強さは帯の倍率（近く×2・中ほど×2.5・台座の先×3） */
+/** 普通のマスの恩恵（SBD59・SBD62）。能力のマスでなければ null。強さは帯の倍率（近く×2・中ほど×2.5・台座の先×3） */
 export function perkOf(node) {
   if (node?.kind !== "stat" && !(node?.kind === "gate" && node.perk)) return null;
   const def = SQUARE_PERKS[node.board];
-  const perk = (!node.peak && def.perks[node.perk]) || def.base;
+  const perk = def.perks[node.perk] || def.base;
   // 色の台座は台座の能力（SBD89）
   const tier = node.kind === "gate" ? GATE_TIER : PERK_TIERS[node.band] || PERK_TIERS[1];
   const notable = node.notable ? NOTABLES[node.notable] : null;
@@ -27,15 +27,16 @@ export function perkOf(node) {
   return { ...perk, tier: node.kind === "gate" ? "gate" : node.band, tierName: tier.name, notable, text: perk.text.replace(/\{([\d.]+)\}/g, (_, v) => fmtNum(Number(v) * mult)) };
 }
 
+// 盤の言葉は少なく（2026-12-04 オーナー「台座とか極みとかはいらない」「授業って言葉も使わず」SBD163）:
+// 関門は「色のマス」、人のマス（旧 授業）はスキルとして呼ぶ。
 export const nodeLabel = (node) => node.kind === "stat"
-  ? `${BOARD_JA[node.board]}のマス${node.peak ? "（極み）" : ""}` : node.kind === "gate" ? `${BOARD_JA[node.board]}の色の台座`
-  : node.kind === "lesson" ? `授業「${node.name}」` : `スキル「${node.name}」`;
+  ? `${BOARD_JA[node.board]}のマス` : node.kind === "gate" ? `${BOARD_JA[node.board]}の色のマス` : `スキル「${node.name}」`;
 
 // ---------------------------------------------------------------- 規則（2.3）
 
 /**
  * 物語の進み（第N章で第N輪。周回の引き継ぎは growth.ringsOpen）。
- * 2026-12-04 オーナー「好きに育成できるように章でのロックは外したり」（SBD159）: 盤のマス（能力のマス・色の台座・スキル・極み）は
+ * 2026-12-04 オーナー「好きに育成できるように章でのロックは外したり」（SBD159）: 盤のマス（能力のマス・色のマス・スキル）は
  * 章で閉じない。道と火種さえあれば第1章からどこでも灯せる。これを読むのは授業だけ（その人に会う章まで中身を伏せる。lessonKnown）。
  */
 export function ringsOpen(s = state) {
@@ -79,8 +80,8 @@ export function overlapNote(node, g, unlocked) {
   return null;
 }
 
-/** その盤の能力のマス（極みを除く）が全部灯っているか。極みはその時だけ灯せる（SBD63） */
-export const statsFilled = (board, unlocked) => boardNodes(board).every((n) => !isCoreStat(n) || n.peak || unlocked.has(n.id));
+/** その盤の能力のマスが全部灯っているか */
+export const statsFilled = (board, unlocked) => boardNodes(board).every((n) => !isCoreStat(n) || unlocked.has(n.id));
 
 /** 線でつながった隣が灯っている（か、紋の隣） */
 function lessonReconnected(id, unlocked) {
@@ -94,7 +95,7 @@ function lessonReconnected(id, unlocked) {
   }
   return false;
 }
-export const connected = (node, unlocked) => node.peak ? statsFilled(node.board, unlocked) : node.links.some(id =>
+export const connected = (node, unlocked) => node.links.some(id =>
   id === HUB || unlocked.has(id) && (NODE_BY_ID[id]?.kind !== "lesson" || lessonReconnected(id, unlocked)));
 
 /** 授業の相手に会っているか（スミさんは最初から） */
@@ -234,6 +235,8 @@ export function commitPending(pendingIds, s = state) {
     noteLit(g, node.board, node.cost);
   }
   if (view.pending.includes(g.target)) g.target = null;
+  // 人のマスは灯したその場で身につく（相談は無い。SBD163）。習得とフラグ・機材は ensureGrowth の授業のそろえで入る
+  if (view.pending.some((id) => NODE_BY_ID[id]?.kind === "lesson")) ensureGrowth(s);
   return view.pending.map((id) => NODE_BY_ID[id]);
 }
 
@@ -243,27 +246,12 @@ export function commitPending(pendingIds, s = state) {
 export function pathTo(id, unlocked) {
   const goal = NODE_BY_ID[id];
   if (!goal) return { cost: 0, path: [] };
-  // 極みは道でなく「その盤の能力のマスを全部」: 残りの能力のマスへの道を近い順につないで、最後に極み
-  if (goal.peak) {
-    const have = new Set(unlocked), path = [];
-    for (;;) {
-      const rest = boardNodes(goal.board).filter((n) => n.kind === "stat" && !n.peak && !have.has(n.id));
-      if (!rest.length) break;
-      // 同じ盤・同じ灯した集合の探索は1回で全マス分を得る。
-      // 同額なら元のマス順を保ち、これまでと同じ道を選ぶ。
-      const routes = pathsFrom(goal.board, have);
-      const next = rest.map((n) => routes(n.id)).sort((a, b) => a.cost - b.cost)[0];
-      for (const step of next.path) { have.add(step); path.push(step); }
-    }
-    if (!unlocked.has(id)) path.push(id);
-    return { cost: path.reduce((n, step) => n + NODE_BY_ID[step].cost, 0), path };
-  }
   return pathsFrom(goal.board, unlocked)(id);
 }
 
 /**
  * 盤の全マスへの費用をまとめて引く（盤の「次の目的地」の一覧用。1回の探索で全マス分。SBD104）。
- * 戻り値は id → { cost, path }。極みは道につながらないので pathTo を使う。
+ * 戻り値は id → { cost, path }。
  */
 export const boardRoutes = (board, unlocked) => pathsFrom(board, unlocked);
 

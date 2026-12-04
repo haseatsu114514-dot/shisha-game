@@ -8,7 +8,7 @@
 import { state, save } from "./state.js";
 import { emit, on } from "./bus.js";
 import { setExpHooks, recordActionExp, affinityLevel, AFFINITY_RANK_PTS } from "./stats.js";
-import { BOARD_KEYS, BOARD_PREFIX, BOARD_SHAPES, STAT_SQUARES, SKILLS, STAT_UPGRADES, LESSONS, CHAR_TYPE, PLAY_REWARDS, KUJI_LAST_ONE_GIFT, BOARD_NODE_IDS } from "./growth-board-data.js";
+import { BOARD_KEYS, BOARD_PREFIX, BOARD_SHAPES, STAT_SQUARES, SKILLS, STAT_UPGRADES, LESSONS, LESSON_COST, CHAR_TYPE, PLAY_REWARDS, KUJI_LAST_ONE_GIFT, BOARD_NODE_IDS } from "./growth-board-data.js";
 import { GROWTH_BOARD, growthEnabled, PREVIEW_KEY } from "./growth-mode.js";
 import { growthPerks, bodyStaminaBonuses, growthSkill, growthLesson, SKILL_TUNING, LESSON_TUNING } from "./growth-effects.js";
 import { masteryHooks } from "./flavor-mastery.js";
@@ -32,7 +32,8 @@ export function setGrowthPreview(on) {
 export const MAX_LEVEL = 99; // 2周目の終わりにやり込んで届く上限（SBD51）
 /** 盤の全部（能力のマス＋関門＋スキル。v3 で約270）。これ以上の火種は渡さない（1.5「盤は埋まった」） */
 export const BOARD_TOTAL = BOARD_KEYS.reduce((n, b) => n + STAT_SQUARES[b]
-  + BOARD_SHAPES[b].cells.filter(([, kind]) => kind === "gate").length, 0) + [...SKILLS,...STAT_UPGRADES].reduce((n, s) => n + s.cost, 0);
+  + BOARD_SHAPES[b].cells.filter(([, kind]) => kind === "gate").length, 0) + [...SKILLS,...STAT_UPGRADES].reduce((n, s) => n + s.cost, 0)
+  + LESSONS.length * LESSON_COST; // 人のマスも火種で灯す（SBD163）
 /** 盤の型の版。違う版の灯し方は、使った火種を返して最初から（習得した授業は残す） */
 export const BOARD_VERSION = 16; // 16: 店番のスキル3つ（売り上手・波に乗る・フロアを読む）と仕事が早いの付け替え・強いスキル7→6（2026-11-27 SBD157）、15: ユニークなスキル3つ（聞き上手・くじ運・仕事が早い。2026-11-20 SBD154）、14: ♥5の授業を奥へ（第1章の人はスキルの先・あとの章の人は台座の先のいちばん奥。2026-11-20 SBD149）、 4: 授業の小道、5: 授業20、6: 1レベル1つ、7: 3盤とも7割、8: 3盤を同じ大きさに・1レベル2つ、9: 紋を下に・関門の先に授業、10: 関門を紋のそばに・極みは盤を埋めたご褒美、11: 3枚の形をそれぞれ変える、12: 紋の場所も盤ごと・授業は章の順に遠く（2026-10-30）、13: 輪つきの木・要のマス・アイコン（2026-10-31）
 /**
@@ -191,6 +192,12 @@ export function ensureGrowth(s = state) {
   g.seen = { fullLevelUp: g.seen?.fullLevelUp === true };
   if (!g.paid || typeof g.paid !== "object" || Array.isArray(g.paid)) g.paid = {};
   if (g.boardVersion !== BOARD_VERSION) refundOldBoard(g);
+  // 無くなったマス（極み。SBD162）を灯していた旧セーブは、払った火種をそのまま返す
+  for (const id of strings(g.nodes)) {
+    if (VALID_IDS.has(id)) continue;
+    for (const [k, n] of Object.entries(g.paid[id] && typeof g.paid[id] === "object" ? g.paid[id] : {})) if (HIDANE_KEYS.includes(k)) g.hidane[k] += Math.floor(num(n));
+    delete g.paid[id];
+  }
   g.nodes = strings(g.nodes).filter((id) => VALID_IDS.has(id));
   // 章が変わって最初に読んだ時の盤と Lv を残す（章の途中で灯す前に必ずここを通る）
   const chapterNow = Math.max(1, Math.floor(num(s.chapter, 1)));
@@ -225,6 +232,8 @@ function syncLessonFlags(g, s) {
       if (!g.nodes.includes(lesson.id)) { g.nodes.push(lesson.id); g.paid[lesson.id] = {}; }
       if (!g.learned.includes(lesson.id)) g.learned.push(lesson.id);
     }
+    // 人のマスは灯したその場で身につく（相談は無い。SBD163）。前の版で灯して相談を待っていたものも身につける
+    if (g.nodes.includes(lesson.id) && !g.learned.includes(lesson.id)) g.learned.push(lesson.id);
     // 習得した授業はフラグを立てる（周回で消えても戻す）
     if (g.learned.includes(lesson.id)) for (const f of unlocks) s.flags[f] = true;
     // 習得で渡される機材（M-W9「博士の試作HMD」）は、習得済みの旧セーブ・周回の引き継ぎでも所持へ戻す
@@ -257,7 +266,8 @@ export function readyLessons(who, s = state) {
   return LESSONS.filter((l) => l.who === who && l.scene && g.nodes.includes(l.id) && !g.learned.includes(l.id)
     && lessonHeartReady(l, s));
 }
-export const lessonLearned = (id, s = state) => !!s?.growth?.learned?.includes(id);
+// 人のマスは灯したら身についている（SBD163）。灯した記録（nodes）も見る
+export const lessonLearned = (id, s = state) => !!(s?.growth?.learned?.includes(id) || LESSONS.some((l) => l.id === id) && s?.growth?.nodes?.includes(id));
 
 /** 相談を終えて習得する（今のゲームのフラグも立てる） */
 export function learnLesson(id, s = state) {

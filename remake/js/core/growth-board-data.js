@@ -56,11 +56,10 @@ export const BOARD_SHAPES = {
 
 /** 紋の場所（方眼の座標。SBD65「スタート位置とかも盤によって少し変えたい」）: 才能＝下の真ん中、感覚＝左下、理論＝下から1段上（根が下へ） */
 export const HUB_AT = { body: "0,0", sense: "-3,0", wisdom: "0,-1" };
-/** 極み（その盤の能力のマスを全部灯すと灯せる。道にはつながない）の場所 */
-export const PEAK_CELL = { body: "0,-8", sense: "2,-7", wisdom: "0,-7" };
-/** 盤ごとの能力のマスの数（極みを含む）。段は 1＋（9×灯した数÷この数）の切り捨て、10段まで */
+/** 盤ごとの能力のマスの数。極み（盤を全部灯すと灯せたマス）は 2026-12-04 に無くした（SBD162）。
+ * その分は要のマスの倍率（×1.5→×2）に回した */
 export const STAT_SQUARES = Object.fromEntries(Object.entries(BOARD_SHAPES)
-  .map(([b, shape]) => [b, shape.cells.filter(([, kind]) => kind === "stat").length + 1]));
+  .map(([b, shape]) => [b, shape.cells.filter(([, kind]) => kind === "stat").length]));
 /** 盤の方眼の広さ（描画用） */
 export const GRID = { w: 6, h: 8 }; // x は −w〜w、y は −h〜0（紋は下の端）
 
@@ -99,27 +98,27 @@ export const OVERLAPS = [
  * 数字は仮（効き目は C5 で決める）。bonus は帯の倍率にさらに掛ける倍率。
  */
 export const NOTABLES = {
-  friendly: { board: "body", name: "人懐こい", text: "交流した時の好感度が少し上がりやすい（初対面の固定分は除く）", bonus: 1.5 },
-  spotlight: { board: "body", name: "舞台映え", text: "人柄の恩恵（好感度の伸び）が同じ帯の通常マスの1.5倍になる。", bonus: 1.5 },
-  ironsleep: { board: "body", name: "不眠の体", text: "眠った時の体力の回復が増える", bonus: 1.5 },
-  fire_eye: { board: "sense", name: "火の目", text: "蒸らしで雑念に当たりにくくなる", bonus: 1.5 },
-  smoke_breath: { board: "sense", name: "煙の呼吸", text: "リフレッシュの範囲が一回り広い", bonus: 1.5 },
-  hairbreadth: { board: "sense", name: "紙一重", text: "リフレッシュで広い範囲の雑念を消せる", bonus: 1.5 },
-  leaf_eye: { board: "wisdom", name: "葉の目利き", text: "吸いすぎた時の葉の傷みが小さくなる", bonus: 1.5 },
-  golden_tongue: { board: "wisdom", name: "黄金の舌", text: "舌の恩恵（フレーバー熟練度の伸び）が同じ帯の通常マスの1.5倍になる。", bonus: 1.5 },
-  long_coal: { board: "wisdom", name: "長持ちの炭", text: "炭の熱が長く持つ", bonus: 1.5 },
+  friendly: { board: "body", name: "人懐こい", text: "交流した時の好感度が少し上がりやすい（初対面の固定分は除く）", bonus: 2 },
+  spotlight: { board: "body", name: "舞台映え", text: "人柄の恩恵（好感度の伸び）が同じ帯の通常マスの2倍になる。", bonus: 2 },
+  ironsleep: { board: "body", name: "不眠の体", text: "眠った時の体力の回復が増える", bonus: 2 },
+  fire_eye: { board: "sense", name: "火の目", text: "蒸らしで雑念に当たりにくくなる", bonus: 2 },
+  smoke_breath: { board: "sense", name: "煙の呼吸", text: "リフレッシュの範囲が一回り広い", bonus: 2 },
+  hairbreadth: { board: "sense", name: "紙一重", text: "リフレッシュで広い範囲の雑念を消せる", bonus: 2 },
+  leaf_eye: { board: "wisdom", name: "葉の目利き", text: "吸いすぎた時の葉の傷みが小さくなる", bonus: 2 },
+  golden_tongue: { board: "wisdom", name: "黄金の舌", text: "舌の恩恵（フレーバー熟練度の伸び）が同じ帯の通常マスの2倍になる。", bonus: 2 },
+  long_coal: { board: "wisdom", name: "長持ちの炭", text: "炭の熱が長く持つ", bonus: 2 },
 };
 /**
  * 帯の倍率。近くの帯は 2026-11-11 に ×1 → ×2（オーナーが推奨を採用。SBD111）: 第1章で灯せる9マスの1つ1つ（人柄＋1%・眠り＋2% など）が
  * 遊んでいて分からず、第1章の火種を使い切っても大会の優勝率が ±0〜＋1.6ポイントだった。×2 で最大＋3.2ポイント（上限の＋8以内）。
  */
-export const PERK_TIERS = [null, { mult: 2, name: "近く" }, { mult: 2.5, name: "中ほど" }, { mult: 3, name: "台座の先" }];
+export const PERK_TIERS = [null, { mult: 2, name: "近く" }, { mult: 2.5, name: "中ほど" }, { mult: 3, name: "色のマスの先" }];
 /**
  * 色の台座（もとの関門。2026-10-31 オーナー「章のロックに加えて、色の火種しか使えない所も作って欲しい。色火種をはめると進めて、その能力もゲットできる」SBD89）。
  * 色の火（紅火・蒼火・翠火）を1つはめると先へ進めて、その台座の能力が手に入る。台座1つ＝台座の先のマスの約1.3倍。
  * どの台座の能力かは BOARD_SHAPES の台座のマスの4つ目（各盤の4つの能力を1つずつ）
  */
-export const GATE_TIER = { mult: 4, name: "色の台座" };
+export const GATE_TIER = { mult: 4, name: "色のマス" };
 /**
  * 2026-12-04 オーナー「恩恵が小さすぎて分かりずらい…少し大きくしたり　バラエティ豊かにしてもいい」（SBD160）:
  * - 1マスで体感しにくかった恩恵の基準を上げた（体力4→5・眠り2→3・人柄1→2・華0.3→0.4・火加減2→3・吸い3→4・かわし1→2・呼吸6→8・
@@ -133,7 +132,7 @@ export const SQUARE_PERKS = {
   body: {
     base: { glyph: "基", name: "基礎", text: "最大体力 ＋{5}・寝た時の回復 ＋{3}%・好感度 ＋{2}%" },
     perks: {
-      stamina: { glyph: "体", name: "体力", text: "最大体力 ＋{5}" },
+      stamina: { glyph: "体", name: "体力", text: "最大体力 ＋{6}" },
       sleep: { glyph: "眠", name: "眠り", text: "寝た時の体力の回復 ＋{3}%（端数は次の睡眠へ）" },
       charm: { glyph: "人", name: "人柄", text: "好感度が上がりやすく（＋{2}%）" },
       stage: { glyph: "華", name: "華", text: "大会の点（審査員の第一印象）＋{0.4}" },
@@ -147,7 +146,7 @@ export const SQUARE_PERKS = {
       pull: { glyph: "吸", name: "吸い", text: "吸い出しのジャスト帯 ＋{4}%" },
       dodge: { glyph: "避", name: "かわし", text: "蒸らしで雑念に当たりにくく（−{2}%）" },
       breath: { glyph: "息", name: "呼吸", text: "リフレッシュで消せる範囲が広く（＋{8}）" },
-      luck: { glyph: "勘", name: "勘", text: "パッキースロットで揃った時の経験値 ＋{10}%" },
+      luck: { glyph: "勘", name: "勘", text: "パッキースロットで揃った時の経験値 ＋{14}%" },
       floorTop: { glyph: "替", name: "替えどき", text: "店番でトップ替えが発生する確率 ＋{2}ポイント" },
     },
   },
@@ -158,7 +157,7 @@ export const SQUARE_PERKS = {
       leaf: { glyph: "葉", name: "葉", text: "吸いすぎても葉が傷みにくく（−{2}%）" },
       tongue: { glyph: "舌", name: "舌", text: "フレーバーの熟練度の伸び ＋{2}%" },
       coal: { glyph: "炭", name: "炭の持ち", text: "炭の熱が下がりにくく（＋{2}%）" },
-      exp: { glyph: "学", name: "学び", text: "もらえる経験値 ＋{3}%" },
+      exp: { glyph: "学", name: "学び", text: "もらえる経験値 ＋{4}%" },
       floorMatch: { glyph: "注", name: "注文の読み", text: "店番のシャッフルで注文に合う候補を引き寄せる確率 ＋{4}ポイント" },
     },
   },
@@ -239,12 +238,15 @@ export const BOARD_NODE_IDS = Object.freeze(Object.fromEntries(BOARD_KEYS.map((b
   ...[...SKILLS, ...STAT_UPGRADES].filter((x) => x.board === b).map((x) => x.id),
 ])])));
 
+/** 人のマス（旧「授業」）は火種1で灯し、灯したその場で身につく。相談の会話は無い（2026-12-04 オーナー
+ * 「授業って言葉も使わずその人とあって好感度マックスになればそこを灯して獲得できる感じで（白で）」SBD163） */
+export const LESSON_COST = 1;
 export const LESSONS = [
   { id: "M-B1", cell: "-1,-1", board: "body", who: "minto", need: 5, sig: true, reward: "skill", name: "呼び込み上手",
     hint: "みんとと仲良くなると、お客さんの呼び方を教えてもらえそう",
     text: "バイトの客足が増え、店からの売上ボーナスが増える", scene: "lesson_minto_calling" },
   { id: "M-S1", cell: "-1,-1", board: "sense", who: "sumi", need: 0, reward: "skill", name: "蒸らしアタック",
-    hint: "盤の道が届いたら、スミさんが蒸らしの授業をしてくれる",
+    hint: "盤の道が届いたら、スミさんが蒸らしの技を教えてくれる",
     text: "蒸らしで雑念の言葉を斬れる", scene: "ch1_sumi_attack", unlocks: ["_sumi_attack_learned"] },
   { id: "M-S2", cell: "2,-2", board: "sense", who: "adam", need: 5, sig: true, reward: "skill", name: "単体の美学",
     hint: "アダムと仲良くなると、一つの葉で勝負するやり方を教えてもらえそう",
@@ -253,7 +255,7 @@ export const LESSONS = [
     hint: "つむぎと仲良くなると、落ち着ける色を教えてもらえそう",
     text: "夜、家シーシャにラベンダーを入れると、気持ちが落ち着いて一日をやわらかく締めくくれる", scene: "lesson_tsumugi_lavender" },
   { id: "M-W1", cell: "-1,-2", board: "wisdom", who: "sumi", need: 0, reward: "skill", name: "キューブ炭",
-    hint: "盤の道が届いたら、スミさんが炭の授業をしてくれる",
+    hint: "盤の道が届いたら、スミさんが炭の技を教えてくれる",
     text: "キューブ炭を選べる", scene: "ch1_sumi_cube_coals", unlocks: ["_coal_cube_learned"] },
   // 穴あけの「外周24穴」（craft/holes_templates.js）もこの授業で開く（#2020 H。炭を縁に回す置き方と、外周に穴を回す配置を一緒に教わる）。
   // 習得済みの旧セーブは syncLessonFlags が読み込み時にフラグを立てる。

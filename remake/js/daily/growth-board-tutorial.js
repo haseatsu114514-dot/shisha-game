@@ -42,11 +42,11 @@ export const TUTORIAL_STEPS = Object.freeze([
   // 財布は粒の絵と数だけ（SBD116）。どの粒が何かをここで伝える。
   // 色の台座は色の火だけ（火種は受け取りが上限に届いた後だけ。core/growth-board.js の paymentFor）。上限の時は CAPPED_WHITE_LINE に替える（#1801 U5）
   { id: "wallet", title: "火種", target: '[data-test="board-wallet"]',
-    text: ["白い粒は、ふつうの「火種」。", `はじめての今回は、火種を${STARTER_HIDANE}つ渡しておく。`, "火種は、台座を除き、どの盤のマスにも使える。", "色つきの火は、ひし形の台座の鍵。"] },
+    text: ["白い粒は、ふつうの「火種」。", `はじめての今回は、火種を${STARTER_HIDANE}つ渡しておく。`, "火種は、ひし形のマスを除き、どの盤のマスにも使える。", "色つきの火は、ひし形の色のマスを灯す火。"] },
   { id: "tabs", title: "3枚の盤", target: ".gb-tabs",
     text: ["盤は「才能」「感覚」「理論」の3枚。", "ここで切り替える。どの盤から灯してもいい。"] },
   { id: "kinds", title: "マスの形", target: '[data-test="board-viewport"]', place: "above",
-    text: ["丸いマスは力が伸びる。六角はスキル。", "金の札は授業（火種いらず。その人に会って習う）。", "ひし形は色の台座。色の火をはめると先が開く。"] },
+    text: ["丸いマスは力が伸びる。六角はスキル。", "顔の札は、その人と♥5になると灯せるスキル。", "ひし形は色のマス。色の火で灯すと先が開く。"] },
   { id: "pick", title: "灯せるマス", target: ".gb-node.s-available", wait: "selected", place: "above",
     text: ["光っているマスから灯せる。", "まずは紋の隣を選ぼう。"] },
   { id: "light", title: "灯す", target: ".gb-light", wait: "pending",
@@ -60,8 +60,8 @@ export const TUTORIAL_STEPS = Object.freeze([
   { id: "help", title: "絵つきの見方", target: '[data-test="board-help"]',
     text: ["マスの形や印、火種のもらい方は、", "「？」の絵つきの見方でいつでも確かめられる。", "火種を灯せるのは、静かな場所で振り返った時だけ。"] },
 ]);
-/** 火種の受け取りが上限に届いた後の「火種」の行（その時は火種も台座にはまる） */
-export const CAPPED_WHITE_LINE = "火種は、台座にも、どの盤のマスにも使える。";
+/** 火種の受け取りが上限に届いた後の「火種」の行（その時は火種で色のマスも灯せる） */
+export const CAPPED_WHITE_LINE = "火種は、色のマスにも、どの盤のマスにも使える。";
 
 const STYLE_ID = "gb-tutorial-style";
 const STYLE = `
