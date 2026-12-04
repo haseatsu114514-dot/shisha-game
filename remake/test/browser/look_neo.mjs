@@ -746,7 +746,8 @@ const measureMenu = (page) => page.evaluate(async (helpers) => {
     side: px(menu.querySelector(".dm-side")), head: px(menu.querySelector(".dm-head")), panel: px(panel), close: px(menu.querySelector(".dm-close")),
     title: text(menu.querySelector(".dm-title")), summary: text(menu.querySelector(".dm-summary")),
     summaryRows: [...menu.querySelectorAll(".dm-summary > .dm-sum")].map((node) => px(node)),
-    tabs: [...menu.querySelectorAll(".dm-tab")].map((node) => ({ id: node.dataset.tab, on: node.classList.contains("on"), ...px(node), label: px(node.querySelector(".dm-label")) })),
+    // アワードの札（.dm-tab.dm-awards・タブの下）は別に確かめる（dailyMenu の「アワードの札」）
+    tabs: [...menu.querySelectorAll(".dm-tabs > .dm-tab")].map((node) => ({ id: node.dataset.tab, on: node.classList.contains("on"), ...px(node), label: px(node.querySelector(".dm-label")) })),
     overflowX: panel.scrollWidth > panel.clientWidth + 1, scrollY: panel.scrollHeight - panel.clientHeight,
     // 面の中の札・ボタン・行が、面の左右からはみ出さない。
     blocks: [...panel.querySelectorAll(".dm-heading, .dm-card, .dm-btn, .dm-chip:not(.blank), .dm-person, .dm-row, .dm-keepsake, .dm-flavor, .dm-note:not([hidden])")].filter(shown)
@@ -2006,7 +2007,7 @@ await suite("look-neo", async (check) => {
     await page.locator('[data-test="hud-menu"]').first().click();
     await page.locator(".dmenu .dm-tab").nth(3).waitFor();
     await page.locator(".dmenu .dm-sheet").evaluate((node) => Promise.all(node.getAnimations().map((a) => a.finished.catch(() => {}))));
-    const icons = () => page.locator(".dmenu .dm-tab").evaluateAll((tabs) => tabs.map((tab) => {
+    const icons = () => page.locator(".dmenu .dm-tabs > .dm-tab").evaluateAll((tabs) => tabs.map((tab) => {
       const icon = tab.querySelector(".dm-icon"), label = tab.querySelector(".dm-label");
       const style = getComputedStyle(icon);
       const a = icon.getBoundingClientRect(), b = label.getBoundingClientRect(), t = tab.getBoundingClientRect();
