@@ -1354,7 +1354,7 @@ body.reduce-shake .vt-ct-flash { display: none; }
 .vt-planner[hidden] { display: none; }
 .vt-planner-head, .vt-planner-goal { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .vt-planner-head { padding: 12px 15px 4px; }
-.vt-planner-head small { color: #7d526b; font-size: 11px; font-weight: 700; }
+.vt-planner-head small { color: #7d526b; font-size: 12px; font-weight: 700; }
 .vt-planner-head h2 { margin: 0; font: 700 clamp(19px, 5.6vw, 27px)/1.4 var(--mincho); color: #382a39; }
 .vt-planner-head button { padding: 9px 11px; font: 600 12px var(--gothic); color: #594853; border: 1px solid #c9b9b7; border-radius: 20px; background: #fffdf8; }
 .vt-planner-goal { margin: 3px 15px 10px; font-size: clamp(11px, 3vw, 15px); color: #735064; }
