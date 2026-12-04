@@ -77,6 +77,12 @@ const TALKS_FLAG = "_ch4_dubai_talks"; // 再訪の会話の巡回の回数（�
 // 必須の出会いの期限（ドバイDAY。この日の夜までに寄らなければ、その夜に読む）。路地裏は出会いの2日後から。
 export { NARU_TALK_DEADLINES };
 
+const MANDATORY_VISITS = Object.freeze({
+  festa: { scene: "ch4_festa", day: DUBAI_DEADLINES.festa },
+  souq: { scene: "ch4_stranger_first", day: DUBAI_DEADLINES.first },
+  alley_cafe: { scene: "ch4_stranger_second", day: DUBAI_DEADLINES.second },
+});
+
 // 再訪の会話（data/dialogue/ch4_dubai_daily.json）。既存の再訪（ch4_main.json）と並べて巡回する。
 // カフェの *_culture_* は現地のシーシャ文化の話（吸いながら店の人・常連から聞く。注文の後に読む）。
 // 各行き先の末尾は第4章ボリューム第2便（2026-11-27）。同じ場所の前置きや感想を繰り返さず、初めて起きる出来事・関係が一歩進む回だけを足した。
@@ -142,7 +148,7 @@ export const CH4_DUBAI_SPOTS = Object.freeze([
   spot({ ...DUBAI_MAP_PLACES.alley_cafe, id: "ch4_dubai_alley", place: "alley_cafe", area: "路地の奥", theme: "store", glyph: "茶",
     preview: CH4_PLACE_BG.alley_cafe, cost: 3000, stamina: -10, stat: "technique", desc: "古い台が並ぶ小さなカフェ。現地のメニューから一台頼んで吸う。一台3,000円（約70ディルハム）。夜は常連が集まる。" }),
   // 龍龍水煙所（王煙楼の店）は最初から出す。王煙楼に会うまでは店主の顔は「？」（daily/spot-people.js）。背景は仮置き。
-  spot({ id: "ch4_dubai_longlong", place: "longlong", label: "龍龍水煙所", area: "世界大会のあいだの店", x: 47, y: 44, theme: "rival", glyph: "龍",
+  spot({ id: "ch4_dubai_longlong", place: "longlong", label: "龍龍水煙所", area: "世界大会のあいだの店", x: 59, y: 45, theme: "rival", glyph: "龍",
     face: LONGLONG_CHAR, freshnessKey: LONGLONG_CHAR, preview: LONGLONG_BG, cost: 6000, stamina: -12, stat: "insight",
     closedOn: 5, closedFrom: value => !!value?.met?.[LONGLONG_CHAR],
     desc: "中国の水煙の老舗が、世界大会に合わせて出した店。一台6,000円（約140ディルハム）。夜がにぎわう。" }),
@@ -183,6 +189,12 @@ const camelSpot = () => camelDailySpot(state, { region: DUBAI, kind: "ch4_dubai"
 /** 今の時間（昼の暑さ）に合わせた行き先（ch4-dubai-local.js）。 */
 const spotNow = entry => {
   const current = dubaiSpotAt(entry, state.slot);
+  const visit = MANDATORY_VISITS[current?.place];
+  if (visit && !read(visit.scene)) {
+    const day = dubaiDay();
+    const label = day > visit.day ? "期限を過ぎた" : day === visit.day ? "今日が期限" : `DAY ${visit.day}まで`;
+    return { ...current, mapObjective: { label, order: visit.day } };
+  }
   if (current?.place === "inn") {
     const visitHint = innDayCallHint()?.short;
     return visitHint ? { ...current, visitHint } : current;
@@ -245,11 +257,11 @@ async function keepDailyHud(task) {
  * 本筋ではない短い会話。読み終えたら true。id の代わりに台本そのもの（前に一行足したもの）も渡せる。
  * growthScene はスポット固有の場面として初めて読み終えた時に経験値（X5s）の候補にする（vn/engine.js）。
  */
-async function readPlain(id, bg, owner, { growthScene = false } = {}) {
+async function readPlain(id, bg, owner, { growthScene = false, brief = false } = {}) {
   const dialogue = typeof id === "string" ? DB.dialogues[id] : id;
   if (!dialogue?.lines?.length) return false;
   const url = bgUrl(bg);
-  await setBg(url);
+  await setBg(url, { brief });
   if (state !== owner) return false;
   const result = await play(dialogue, { bg: url, ...(growthScene ? { growthScene: true } : {}) });
   return state === owner && !!result && !result.cancelled;
@@ -533,7 +545,8 @@ async function performDubaiSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
   else if (entry.place === "creek") {
     // 昼・夜それぞれの場面を順番に読む（SPV03）
     const turn = quietTurn(CREEK_TURN, CREEK_SCENES[state.slot ? "night" : "day"], state.slot ? "night" : "");
-    done = await readPlain(turn?.id || (state.slot ? "ch4_creek_walk_night" : "ch4_creek_walk_day"), "bg_dubai_street_night", owner);
+    done = await readPlain(turn?.id || (state.slot ? "ch4_creek_walk_night" : "ch4_creek_walk_day"),
+      "bg_dubai_street_night", owner, { brief: turn?.count > 0 });
     if (done && turn) state.flags[turn.key] = turn.count + 1;
   }
   else if (entry.place === "longlong") {
@@ -687,7 +700,7 @@ async function readInnRest(bg, owner) {
     return true;
   }
   const turn = quietTurn("ch4_dubai_inn", INN_REST_SCENES);
-  if (!turn || !await readPlain(turn.id, bg, owner)) return false;
+  if (!turn || !await readPlain(turn.id, bg, owner, { brief: turn.count > 0 })) return false;
   owner.flags[turn.key] = turn.count + 1;
   return true;
 }

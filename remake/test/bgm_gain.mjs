@@ -81,3 +81,21 @@ for (const key of [
 }
 console.log("[BGM gain] PASS: story placeholder tracks use default gain");
 
+
+// 音量ゼロで曲を切り替えても取得せず、設定を戻すと最後に要求された曲だけ始まる。
+audio.stopBgm(0);
+config.bgmVolume = 0;
+audio.applyVolumes();
+const beforeSilentTracks = elements.length;
+assert.equal(await audio.preloadBgm("tonari"), false);
+audio.playBgm("tonari");
+audio.playBgm("bgm_dubai");
+audio.unlockAudio({ warm: false });
+assert.equal(audio.requestedBgm(), "bgm_dubai");
+assert.equal(elements.length, beforeSilentTracks);
+config.bgmVolume = .4;
+audio.applyVolumes();
+step(1500);
+assert.equal(elements.length, beforeSilentTracks + 1);
+assert.equal(elements.at(-1).src, "/bgm_dubai.mp3");
+assert.equal(elements.at(-1).volume, .4);

@@ -45,7 +45,7 @@ async function setup(page, { knownDoctor = true, knownRei = false, legacy = fals
     value.best = { heat: 2 }; value.reel.count = 9; value.reel.lastChapter = 1;
     value.trpg.owned = knownTrpg ? ['qa_book'] : [];
     value.inbox = [{ id: 'qa_history', originId: 'qa_history', day: 13, read: true, done: true, replyState: 'none', log: [], msg: { sender: 'sumi', type: 'info', messages: ['previous chapter'] } }];
-    Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false }); core.saveConfig();
+    Object.assign(core.config, { textSpeed: 4, bgmVolume: 0.1, seVolume: 0, voiceBlip: false }); core.saveConfig();
     core.save();
     if (legacy) {
       const old = JSON.parse(localStorage.getItem(core.SAVE_KEY));

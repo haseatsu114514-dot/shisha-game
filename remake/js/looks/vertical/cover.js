@@ -100,8 +100,8 @@ function readChapterTitle(roots) {
   return {
     chapter: entry.chapter, no: entry.no, name: entry.name,
     english: String(entry.read || "").split("──").pop().trim(),
-    art: card.classList.contains("illustrated") ? entry.square || img?.currentSrc || img?.src || entry.url : "",
-    square: !!entry.square && card.classList.contains("illustrated"),
+    art: img?.currentSrc || img?.src || "",
+    square: !!entry.square && img?.src === entry.square,
     out: card.classList.contains("out"),
   };
 }
