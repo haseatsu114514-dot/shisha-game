@@ -1031,14 +1031,14 @@ await suite("ch5-full-flow", async check => {
       { v: 2, talks: 4, chats: 0, lastTalkDay: 9, outings: 0, lastOutingDay: null });
     await loadSlot(page, 0);
     await dubaiMap(60, 0);
-    assert.deepEqual(await pins(), { ch4_dubai_camel: 1, ch4_dubai_dunes: 0, ch4_dubai_tour_desk: 1 }, "Chapter 4 acquaintances get a way back in");
+    assert.deepEqual(await pins(), { ch4_dubai_camel: 1, ch4_dubai_dunes: 1, ch4_dubai_tour_desk: 1 }, "Chapter 4 acquaintances get a way back in");
+    assert.match(await page.locator(dt("pin-ch4_dubai_dunes")).getAttribute("aria-label"), /サンドボード集合場所/);
     const camelLabel = await page.evaluate(async () => (await import("./js/chapters/ch5-dubai.js")).chapterFiveDubaiLeisureSpots()
       .find(spot => spot.id === "ch4_dubai_camel")?.label);
     assert.equal(camelLabel, "Dr.fookah の店先", "They meet Faris at the shop front again before the track");
     await listen(["理解の早い子", "見せたいもの", "日本に帰ったんじゃ"]);
     let before = await get(page);
     await visit("ch4_dubai_tour_desk");
-    await page.locator(dt("oasis-shisha")).click();
     await dubaiMap(60, 1);
     let state = await get(page);
     let ids = await entered();
@@ -1070,8 +1070,8 @@ await suite("ch5-full-flow", async check => {
     { v: 2, talks: 4, chats: 0, lastTalkDay: 9, outings: 1, lastOutingDay: 5 });
     await loadSlot(page, 0);
     await dubaiMap(60, 0);
-    assert.deepEqual(await pins(), { ch4_dubai_camel: 1, ch4_dubai_dunes: 0, ch4_dubai_tour_desk: 1 });
-    for (const pin of ["ch4_dubai_camel", "ch4_dubai_tour_desk"]) assert.equal(await page.locator(`${dt(`pin-${pin}`)} .evt-badge`).count(), 1, `${pin} is new`);
+    assert.deepEqual(await pins(), { ch4_dubai_camel: 1, ch4_dubai_dunes: 1, ch4_dubai_tour_desk: 1 });
+    for (const pin of ["ch4_dubai_camel", "ch4_dubai_dunes"]) assert.equal(await page.locator(`${dt(`pin-${pin}`)} .evt-badge`).count(), 1, `${pin} is new`);
     await listen([]);
     before = await get(page);
     // 昼: ラクダレース場 → 再会の場面 → 練習レース → 結果 → 同じ日の夜（昼の枠を一度だけ使う）
@@ -1101,8 +1101,7 @@ await suite("ch5-full-flow", async check => {
     assert.equal(await page.locator(`${dt("pin-ch4_dubai_camel")} .evt-badge`).count(), 0, "The track is not new after the reunion");
     // 昼: ヌールと砂丘へ → 再会の場面（デスク）→ 2回目からのツアー代 → 滑って夕日 → 同じ日の夜
     before = await get(page);
-    await visit("ch4_dubai_tour_desk");
-    await page.locator(dt("oasis-sandboard")).click();
+    await visit("ch4_dubai_dunes");
     // 2回目からは練習なしでメニューから。なるとの勝負（裏）は出さない
     await page.waitForFunction(() => document.querySelector('[data-test="desert-ride"]')?.dataset.phase === "menu", null, { timeout: 90000 });
     assert.equal(await page.locator(dt("desert-start-naru")).count(), 0, "No race against Naru in Chapter 5");
@@ -1119,19 +1118,15 @@ await suite("ch5-full-flow", async check => {
     assert.equal(state.money, before.money - 6000, "The usual tour fee from the second trip");
     assert.equal(state.stamina, before.stamina, "The trip uses no stamina");
     assert.equal(state.desert.naruMet, false, "Naru is back home and never comes to the Chapter 5 dunes");
+    assert.equal(state.visitedDay.ch4_dubai_dunes, 61);
+    assert.notEqual(state.visitedDay.ch4_dubai_tour_desk, 61, "the meetup is separate from the café visit");
+    assert.equal(state.flags._ch5_shop_stamps?.shops?.ch4_dubai_tour_desk, undefined, "the meetup does not stamp the café");
     ids = await entered();
     for (const id of ["ch5_dubai_dunes_again", "ch4_desert_again", "ch4_desert_sunset_again"]) assert(ids.includes(id), `${id}: ${ids.join(",")}`);
     for (const id of ["ch4_desert_arrive", "ch4_desert_sunset_first", "ch4_desert_naru_arrive", "ch4_noor_meet", "ch4_noor_invite"])
       assert(!ids.includes(id), `${id} is not read in Chapter 5`);
     assert(await page.locator(".hud").isVisible(), "The daily HUD comes back after the dunes");
-    assert.equal(state.visitedDay.ch4_dubai_dunes, 61);
-    assert.notEqual(state.visitedDay.ch4_dubai_tour_desk, 61, "sandboarding does not count as a café visit");
-    assert.equal(state.flags._ch5_shop_stamps?.shops.ch4_dubai_tour_desk, undefined, "sandboarding does not stamp the café");
-    await visit("ch4_dubai_tour_desk");
-    assert.equal(await page.locator(dt("oasis-sandboard")).isDisabled(), true, "No second trip tonight");
-    assert.equal(await page.locator(dt("oasis-shisha")).isEnabled(), true, "the evening café visit stays available");
-    await page.locator(dt("oasis-back")).click();
-    await dubaiMap(61, 1);
+    assert.match(await page.locator(dt("pin-ch4_dubai_dunes")).getAttribute("class"), /\boff\b/, "No second trip tonight");
     assert.equal(state.flags._ch5.part, "free", "The Dubai outings do not move the Chapter 5 story");
   });
 
@@ -1170,8 +1165,7 @@ await suite("ch5-full-flow", async check => {
       && !document.querySelector("#modal.show"), null, { timeout: 60000 });
     const promise = await page.evaluate(async () => {
       const ch5 = await import("./js/chapters/ch5-dubai.js");
-      return ch5.chapterFiveDubaiLeisureSpots().find(spot => spot.id === "ch5_dubai_noor_desk")
-        ?.oasisActions.find(action => action.id === "ch4_dubai_dunes")?.desc || "";
+      return ch5.chapterFiveDubaiLeisureSpots().find(spot => spot.id === "ch4_dubai_dunes")?.desc || "";
     });
     assert.match(promise, /ヌールとの約束.*ツアー代はいらない/, promise);
     // 読んだ会話と、吹き出しに出た言い回しを集める（どの分岐を読んだか）
@@ -1189,11 +1183,10 @@ await suite("ch5-full-flow", async check => {
     });
     const before = await get(page);
     for (let i = 0; i < 40 && !(await page.locator(dt("map-go")).isVisible().catch(() => false)); i++) {
-      await page.locator(dt("pin-ch5_dubai_noor_desk")).click();
+      await page.locator(dt("pin-ch4_dubai_dunes")).click();
       await page.waitForTimeout(250);
     }
     await page.locator(dt("map-go")).click();
-    await page.locator(dt("oasis-sandboard")).click();
     await page.waitForFunction(() => document.querySelector('[data-test="desert-ride"]')?.dataset.phase === "menu", null, { timeout: 90000 });
     await page.locator(dt("desert-start")).click();
     await page.evaluate(() => { window.__desertRide.autoplay("perfect"); window.__desertRide.setSpeedUp(8); });
@@ -1311,7 +1304,6 @@ await suite("ch5-full-flow", async check => {
     assert.equal(await page.locator(dt("map-go")).count(), 0, "The race is tomorrow morning");
     // 昼: カフェ・オアシスでヌールと出会う（第5章の書き出し・♥1ちょうど・一台の代金）
     await visitPin(page, "ch4_dubai_tour_desk");
-    await page.locator(dt("oasis-shisha")).click();
     await chapterFiveDubaiMap(page, 60, 1);
     state = await get(page);
     ({ ids } = await heard(page));
@@ -1340,7 +1332,6 @@ await suite("ch5-full-flow", async check => {
     assert(await page.locator(".hud").isVisible(), "The daily HUD comes back after the race");
     // 夜: カフェ・オアシスで♥1の会話（第5章は大会の後: 父の噂の分岐。大会前の言い方は読まない）
     await visitPin(page, "ch4_dubai_tour_desk");
-    await page.locator(dt("oasis-shisha")).click();
     await chapterFiveDubaiMap(page, 62, 0);
     state = await get(page);
     ({ ids, said } = await heard(page));
@@ -1366,7 +1357,6 @@ await suite("ch5-full-flow", async check => {
     await listenScenes(page, ["また日本に帰る", "ハジメが日本に帰ってから", "いつか日本に帰る", "予定表につけた丸", "久しぶり"]);
     let before = await get(page);
     await visitPin(page, "ch4_dubai_tour_desk");
-    await page.locator(dt("oasis-shisha")).click();
     await chapterFiveDubaiMap(page, 60, 1);
     let state = await get(page);
     let { ids } = await heard(page);
@@ -1379,19 +1369,16 @@ await suite("ch5-full-flow", async check => {
       const { prepareRelationshipStatus, relationshipStatus } = await import("./js/daily/relationship-status.js");
       await prepareRelationshipStatus();
       const spots = (await import("./js/chapters/ch5-dubai.js")).chapterFiveDubaiLeisureSpots();
-      return { status: relationshipStatus("noor").label, ids: spots.map(spot => spot.id), dunes: spots.find(spot => spot.id === "ch5_dubai_noor_desk")
-        ?.oasisActions.find(action => action.id === "ch4_dubai_dunes")?.desc || "" };
+      return { status: relationshipStatus("noor").label, ids: spots.map(spot => spot.id), dunes: spots.find(spot => spot.id === "ch4_dubai_dunes")?.desc || "" };
     });
     assert.equal(after.status, "告白を選べる");
-    assert(after.ids.includes("ch5_dubai_noor_desk"), "After the finale the same café offers the dunes and daytime desk");
-    assert(!after.ids.includes("ch4_dubai_dunes"), "the dunes are in the café menu");
+    assert(!after.ids.includes("ch4_dubai_tour_desk"), "After the finale the café leaves the map (the dunes stay)");
     assert.match(after.dunes, /ヌールとの約束.*ツアー代はいらない/, after.dunes);
     // 夜は客間で休み、翌日の昼に砂丘へ（滑ったあとの夕日で告白）
     await visitPin(page, "ch5_dubai_guest");
     await chapterFiveDubaiMap(page, 61, 0);
     before = await get(page);
-    await visitPin(page, "ch5_dubai_noor_desk");
-    await page.locator(dt("oasis-sandboard")).click();
+    await visitPin(page, "ch4_dubai_dunes");
     await page.waitForFunction(() => document.querySelector('[data-test="desert-ride"]')?.dataset.phase === "menu", null, { timeout: 90000 });
     await page.locator(dt("desert-start")).click();
     await page.evaluate(() => { window.__desertRide.autoplay("perfect"); window.__desertRide.setSpeedUp(8); });

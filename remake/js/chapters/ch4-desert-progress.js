@@ -373,26 +373,26 @@ export function desertDestinations(value, day) {
 }
 
 // ---- 日常ループ（版2・14日のドバイ: chapters/ch4-dubai-daily.js）の地図の行き先 ----------------------------
-// 地図ではカフェ・オアシスに入り、一台を頼むか、誘われた後は砂丘へ出かけるかを選ぶ。
+// カフェ・オアシスで一台を頼むとヌールと話せる。誘われた後は、砂丘へ向かう集合場所が地図に出る。
 // 砂丘は昼だけ・同じ日は一度。出かけると beginDesertOuting が slot を使うので、日常ループには追加の消費をさせない。
 export const DESERT_SPOT_IDS = Object.freeze({ desk: "ch4_dubai_tour_desk", dunes: "ch4_dubai_dunes" });
 const dailySpot = fields => Object.freeze({ region: "dubai", kind: "ch4_desert", ...fields });
 
-// 第4章の地図は宿の隣。旧カードの地図は DESERT_PLACES を使う。
-const CH4_CAFE = Object.freeze({ x: 34, y: 26, area: "宿の隣" });
+// 日常の地図（ドバイ14日）での位置。アイコン（MPI07）は文字の盾より大きいので、
+// カフェは下の Dr.fookah ドバイ店に、砂丘は画面の下端に重ならない位置へ（旧カードの地図は DESERT_PLACES のまま）。
+const DAILY_AT = Object.freeze({ tour_desk: Object.freeze([34, 26]), dunes: Object.freeze([12, 80]) });
 
 /**
- * カフェ・オアシスで選べる行動。day はドバイの章内日。
- * 行けない日は選択肢に理由を添える（unavailable）。
+ * 日常ループの行き先。カフェ・オアシスと、誘いを受けた後のサンドボード集合場所。day はドバイの章内日。
+ * 行けない時も地図に残し、理由を出す（unavailable。ラクダレースの行き先と同じ見せ方）。
  */
 export function desertDailySpots(value, day) {
   const progress = desertProgress(value);
   const visit = desertCafeVisit(value, day), first = progress.talks === 0;
   const poor = DESERT_CAFE_PRICE > spendableMoney(value);
   const cafeWhy = !visit ? "今日はもう寄った。また明日" : poor ? `お金が足りない（${DESERT_CAFE_PRICE.toLocaleString("ja-JP")}円）` : "";
-  const spots = [dailySpot({ ...CH4_CAFE, id: DESERT_SPOT_IDS.desk, place: "tour_desk", label: first ? "宿の隣のカフェ" : "カフェ・オアシス",
-    theme: "store", glyph: "茶", preview: "bg_dubai_cafe_salim_day", cost: DESERT_CAFE_PRICE,
-    menuLabel: `シーシャを吸う（${DESERT_CAFE_PRICE.toLocaleString("ja-JP")}円）`,
+  const spots = [dailySpot({ id: DESERT_SPOT_IDS.desk, place: "tour_desk", label: "カフェ・オアシス", area: "宿の隣",
+    x: DAILY_AT.tour_desk[0], y: DAILY_AT.tour_desk[1], theme: "store", glyph: "茶", preview: "bg_dubai_cafe_salim_day", cost: DESERT_CAFE_PRICE,
     desc: first ? "宿の隣のシーシャカフェ。表に砂漠ツアーのデスクがある。一台3,000円（約70ディルハム）。"
       : "ヌールの父の店。一台頼んで、ヌールと話す。一台3,000円（約70ディルハム）。",
     unavailable: cafeWhy, unavailableTag: !visit ? "また明日" : poor ? "お金が足りない" : "",
@@ -400,46 +400,20 @@ export function desertDailySpots(value, day) {
   if (progress.talks < DESERT_INVITE_STAGE) return spots;
   const status = desertOutingStatus(value, day);
   const best = desertRecords(value).best;
-  const mastery = masteryLine(value, "desert");
   const tag = status.ok ? "" : status.why === "今日はもう砂丘へ行った" ? "今日はもう行った" : status.why.startsWith("お金") ? "お金が足りない" : "砂丘は昼だけ";
-  spots.push(dailySpot({ id: DESERT_SPOT_IDS.dunes, place: "dunes", label: "ヌールと砂丘へ", area: "街の外の砂丘",
-    theme: "park", glyph: "砂", preview: "bg_dubai_dunes_day",
-    menuLabel: `サンドボード（${status.price ? `${status.price.toLocaleString("ja-JP")}円` : status.first && !status.invited ? "初回無料" : "無料"}）`,
-    menuDetail: [
-      status.invited ? "ヌールとの約束。滑ったあとは、夕日の砂丘へ。" : "サンドボードは昼の1コマを使います。",
-      best ? `自己ベスト ${best.score.toLocaleString("ja-JP")}点／${best.rank}` : "",
-      mastery,
-    ].filter(Boolean).join("<br>"),
+  spots.push(dailySpot({ id: DESERT_SPOT_IDS.dunes, place: "dunes", label: "サンドボード集合場所", area: "街はずれのツアー集合場所",
+    x: DAILY_AT.dunes[0], y: DAILY_AT.dunes[1], theme: "park", glyph: "砂", destinationType: "sandboard",
+    preview: "bg_dubai_dunes_day", cost: status.price,
     desc: (status.invited ? "ヌールとの約束。滑ったあと、夕日の砂丘に少しだけ残る（ツアー代はいらない）。昼の行動を使う。"
-      : status.first ? "サンドボードを教わる（初回は無料）。昼の行動を使う（滑り直しは何度でも）。"
-      : `もう一度砂丘を滑る（ツアー代 6,000円・約140ディルハム）。昼の行動を使う。${best ? `自己ベスト ${best.score.toLocaleString("ja-JP")}点／${best.rank}。` : ""}`) + ` ${mastery}。`,
+      : status.first ? "ヌールと合流し、砂丘でサンドボードを教わる（初回は無料）。昼の行動を使う。"
+      : `ヌールと合流して砂丘へ向かう（ツアー代 ${status.price.toLocaleString("ja-JP")}円・約140ディルハム）。昼の行動を使う。${best ? `自己ベスト ${best.score.toLocaleString("ja-JP")}点／${best.rank}。` : ""}`) + ` ${masteryLine(value, "desert")}。`,
     unavailable: status.ok ? "" : status.why === "今日はもう砂丘へ行った" ? "今日はもう砂丘へ行った。また明日" : status.why.startsWith("お金") ? status.why : "砂丘へは昼に出かける",
     unavailableTag: tag, hasNew: () => status.ok && (status.first || status.invited) }));
   return spots;
 }
 
-/** カフェの看板から、解禁済みの行動を選べるようにまとめる。 */
-export function oasisMapSpot(actions) {
-  const cafe = actions.find(action => action.id !== DESERT_SPOT_IDS.dunes);
-  const dunes = actions.find(action => action.id === DESERT_SPOT_IDS.dunes);
-  if (!cafe && !dunes) return null;
-  const entry = cafe || { ...dunes, ...CH5_CAFE, id: CH5_NOOR_DESK_ID, theme: "store", glyph: "茶", preview: "bg_dubai_cafe_salim_day" };
-  const available = actions.some(action => !action.unavailable);
-  return dailySpot({ ...entry, label: "カフェ・オアシス", place: "tour_desk", oasisActions: actions,
-    destinationType: "cafe", cost: dunes ? 0 : entry.cost,
-    desc: dunes ? "カフェ・オアシスで、今日の過ごし方を選ぶ。" : entry.desc,
-    unavailable: available ? "" : entry.unavailable,
-    unavailableTag: available ? "" : entry.unavailableTag,
-    hasNew: () => actions.some(action => !action.unavailable && action.hasNew?.()),
-  });
-}
-
-/** 地図で選んだ店と、記録に使う砂丘の行動を解決する。 */
-export function desertDailySpotById(value, day, id) {
-  const actions = desertDailySpots(value, day);
-  const spot = id === DESERT_SPOT_IDS.desk ? oasisMapSpot(actions) : actions.find(entry => entry.id === id);
-  return spot && !spot.unavailable ? spot : null;
-}
+/** 地図で選んだ行き先を、今行ける時だけ返す（行けない行き先は処理しない）。 */
+export const desertDailySpotById = (value, day, id) => desertDailySpots(value, day).find(entry => entry.id === id && !entry.unavailable) || null;
 
 // ---- 第5章のドバイ（chapters/ch5-dubai.js） -------------------------------------------------------------------------
 // 2026-11-07 オーナー決定「第4章のラクダレース／砂丘を飛ばしたプレイヤーも、第5章側で前提を補ってルートに入れる」「ノールの告白は第5章でも可能にする」:
@@ -449,16 +423,16 @@ export function desertDailySpotById(value, day, id) {
 // day は通算の日（第4章は章内の日 ≤14 で記録したので、第5章の通算の日は必ずそれより大きく、1日1回の判定は崩れない）。
 const CH5_CAFE = Object.freeze({ x: 21, y: 67, area: "旧市街の通り" });
 export const CH5_NOOR_DESK_ID = "ch5_dubai_noor_desk";
-const CH5_CAFE_FIRST = Object.freeze({ label: "砂漠ツアーのカフェ",
+const CH5_CAFE_FIRST = Object.freeze({
   desc: `表に砂漠ツアーのデスクがあるシーシャカフェ。一台${DESERT_CAFE_PRICE.toLocaleString("ja-JP")}円（約70ディルハム）。` });
-/** 第5章のカフェ・オアシスで選べる行動。締めくくりの後は昼に受付で話す。 */
+/** 第5章でドバイへ来た日のヌールの行き先（締めくくりまではカフェ・オアシス、誘われていれば砂丘も）。 */
 export function desertChapterFiveSpots(value, day) {
   const spots = desertDailySpots(value, day);
   const dunes = spots.filter(entry => entry.id === DESERT_SPOT_IDS.dunes);
   if (value?.finales?.[DESERT_GUIDE]) {
     if (!desertDaytime(value) || !desertProgress(value).talks) return dunes;
     const available = !!desertCafeVisit(value, day);
-    const desk = dailySpot({ ...CH5_CAFE, id: CH5_NOOR_DESK_ID, label: "ヌールと話す", theme: "store", glyph: "話", menuLabel: "受付でヌールと話す",
+    const desk = dailySpot({ ...CH5_CAFE, id: CH5_NOOR_DESK_ID, label: "カフェ・オアシス", theme: "store", glyph: "話",
       preview: "bg_dubai_cafe_salim_day", desc: "カフェ・オアシスの表のツアーデスクでヌールと話す。1行動。",
       unavailable: available ? "" : "今日はもう寄った。また明日", unavailableTag: available ? "" : "また明日" });
     return [desk, ...dunes];

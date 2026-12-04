@@ -88,4 +88,14 @@ for (const id of ['ch3_tokyo_park', 'ch3_tokyo_room', 'ch4_dubai_souq', 'ch5_tok
 // 白い文字のSEAMだけ暗い札に載せる。
 assert.ok(storeLogo('ch3_tokyo_club').classList.contains('on-dark'));
 assert.equal(storeLogo('ch3_mukai').classList.contains('on-dark'), false);
+// 鉄の煙は第3・5章の縦マップで読みやすい専用の絵を使う。
+for (const id of ['ch3_tokyo_volk', 'ch5_tokyo_volk']) {
+  const mapArt = storeLogo(id, { width: 74, height: 46, mapPin: true });
+  assert.match(mapArt.children[0].attrs.src, /ch3-iron-smoke-map\.webp$/);
+  assert(logos.namespace.allStoreLogoUrls().includes(mapArt.children[0].attrs.src));
+  assert.equal(mapArt.children[0].style.width, '100%');
+  mapArt.children[0].dispatchEvent(new Event('error'));
+  assert.equal(mapArt.textContent, '鉄の煙');
+  assert.match(storeLogo(id).children[0].attrs.src, /ch3-iron-smoke\.webp$/);
+}
 console.log('PASS store-logo aliases: Tokyo and Dubai destinations reuse the adopted logos');

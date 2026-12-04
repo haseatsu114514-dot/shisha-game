@@ -42,7 +42,7 @@ import { overseasCompanion } from "../core/overseas-companion.js";
 import { chainStageAt } from "./visit-chains.js";
 import { chainVisitDue, playChainStage } from "./visit-chain-play.js";
 import { visitCamelRace } from "./ch4-camel-race.js";
-import { desertDailySpots, desertDailySpotById, oasisMapSpot } from "./ch4-desert-progress.js";
+import { desertDailySpots, desertDailySpotById } from "./ch4-desert-progress.js";
 import { CAFE_MENU, CAFE_PLACES, CAFE_TASTE_IDS, OMAKASE, OMAKASE_LINE, SMOKED_IN_SCENE, TALKS_AFTER_ORDER,
   resolveCafeOrder, tasteScene, recordCafeOrder } from "./ch4-dubai-cafe.js";
 import { LONGLONG_BG, LONGLONG_CHAR, LONGLONG_IDS, LONGLONG_LOAD_IDS, nextLonglongVisit, longlongHasNew, recordLonglongVisit } from "./ch4-longlong.js";
@@ -210,8 +210,7 @@ export function chapterFourDubaiSpots() {
   }).map(spotNow);
   const camel = camelSpot();
   if (camel) spots.splice(spots.findIndex(entry => entry.place === "inn"), 0, camel);
-  const oasis = oasisMapSpot(desertDailySpots(state, dubaiDay()));
-  if (oasis) spots.push(oasis);
+  spots.push(...desertDailySpots(state, dubaiDay())); // カフェ・オアシスとサンドボード集合場所
   return spots;
 }
 
@@ -469,12 +468,8 @@ async function performDubaiSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
   const owner = state;
   syncChapterFourDay(state);
   if (entry.kind === "ch4_desert") {
-    const { chooseOasisAction, performDesertSpot } = await import("./ch4-desert.js");
-    if (state !== owner) return unused;
-    const action = entry.oasisActions ? await chooseOasisAction(entry) : entry;
-    if (!action) return unused;
-    const result = await performDesertSpot(action, { day: chapterFourProgress(state).day, showHud });
-    return { ...result, completedSpot: action };
+    const { performDesertSpot } = await import("./ch4-desert.js");
+    return performDesertSpot(entry, { day: chapterFourProgress(state).day, showHud });
   }
   if (entry.place === "shop") { await openShop({ branch: "dubai" }); return unused; }
   if (entry.place === "mosque") {

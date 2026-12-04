@@ -25,7 +25,7 @@ const MAP_ASPECT = 16 / 9;
 const CROSS_AXIS_WEIGHT = 2.5;
 const DESTINATION_LABELS = {
   shisha: ["shisha", "シーシャ屋"], shop: ["shop", "ショップ"], board: ["board", "心得の盤"],
-  game: ["game", "ミニゲーム"], dj: ["record", "DJ"],
+  game: ["game", "ミニゲーム"], dj: ["record", "DJ"], sandboard: ["sandboard", "サンドボード"],
   home: ["home", "自宅"], travel: ["train", "移動"], flight: ["plane", "飛行機"], truck: ["truck", "配送便"],
   rest: ["bed", "休憩場所"], cafe: ["cup", "喫茶店"], market: ["shop", "市場"],
   temple: ["pin", "寺院"], workshop: ["pottery", "工房"], park: ["pin", "散策"],
@@ -46,6 +46,7 @@ function facilitySummary(category) {
         : "初回は会員登録。\n運動で魅力が伸びる。";
     case "aquarium": return "水槽を見て回る。\n体力は減らない。";
     case "bath": return "サウナで体力回復。\n刺青OK。";
+    case "sandboard": return "ヌールと合流して、砂丘へ向かう。";
     case "cinema": return "サメ映画などを紙芝居仕立てで観る。";
     case "workshop": {
       const piece = kilnPiece(state);
@@ -68,7 +69,7 @@ const PIN_POSITIONS = {
   ch4_dubai_shop: [73, 55], ch5_dubai_shop: [73, 55],
   ch4_dubai_alley: [17, 83], ch5_dubai_alley: [17, 83],
   ch4_dubai_creek: [42, 86], ch5_dubai_creek: [42, 86],
-  ch4_dubai_practice: [74, 18], ch4_dubai_cafe: [90, 64],
+  ch4_dubai_practice: [74, 18], ch4_dubai_cafe: [90, 64], ch4_dubai_dunes: [9, 74],
   ch5_dubai_sheikh: [14, 32], ch5_dubai_taiyo: [33, 37], ch5_dubai_guest: [8, 56],
 };
 function pinPosition(pin) {
@@ -376,6 +377,7 @@ export function createMapScene(frame) {
     const who = primary?.name || pin.area || pin.name;
     const summary = facilitySummary(pin.category);
     const [categoryIcon, categoryLabel] = DESTINATION_LABELS[pin.category];
+    name.dataset.category = pin.category;
     name.replaceChildren(
       el("b", { text: pin.name }),
       el("span.vt-dest-type", { html: icon(categoryIcon) }, [categoryLabel]),

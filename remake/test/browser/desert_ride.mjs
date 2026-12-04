@@ -1144,12 +1144,10 @@ await suite("desert-ride", async check => {
     let value = await get(page);
     assert.equal(value.flags._ch4.routeVersion, 2);
     assert.equal(await page.locator(t("pin-ch4_dubai_tour_desk")).count(), 1, "the café is on the Dubai map");
-    assert.equal(await page.locator(t("pin-ch4_dubai_dunes")).count(), 0, "the café is the only Oasis pin");
-    // ♥3 でカフェに寄ると誘い。一台頼む来店なので 3,000円と行動を1つ使い、好感度も上がる。店のメニューにサンドボードが加わる
+    assert.equal(await page.locator(t("pin-ch4_dubai_dunes")).count(), 0, "the dunes appear after the invitation");
+    // ♥3 でカフェに寄ると誘い。一台頼む来店なので 3,000円と行動を1つ使い、好感度も上がる。カフェは地図に残り、砂丘が加わる
     const cafeBefore = await get(page);
     await go("ch4_dubai_tour_desk");
-    assert.equal(await page.locator(t("oasis-sandboard")).count(), 0, "the outing requires Noor's invitation");
-    await page.locator(t("oasis-shisha")).click();
     await page.waitForFunction(() => window.__remake.state.flags._ch4_desert.talks === 4);
     await dubaiMap(1);
     value = await get(page);
@@ -1158,23 +1156,18 @@ await suite("desert-ride", async check => {
     assert(value.flags._noor_story_seat_edge && value.flags._noor_story_second_cup && value.flags._noor_story_map_corner,
       "three unread Noor café stories are read and saved after the staged talk");
     assert.equal(value.flags._noor_story_water_glass, undefined, "the remaining stories wait for another visit");
-    assert.equal(await page.locator(t("pin-ch4_dubai_dunes")).count(), 0, "the invitation adds a café choice");
+    await page.locator(t("pin-ch4_dubai_dunes")).waitFor();
+    assert.match(await page.locator(t("pin-ch4_dubai_dunes")).getAttribute("aria-label"), /サンドボード集合場所/);
     assert.equal(await page.locator(t("pin-ch4_dubai_tour_desk")).count(), 1, "the café stays on the map");
     // 砂丘は昼だけ。宿で夜を越して翌日の昼に出かける
     await go("ch4_dubai_inn");
     await dubaiMap(0);
     const before = await get(page);
-    await go("ch4_dubai_tour_desk");
-    assert.match(await page.locator(t("oasis-sandboard")).innerText(), /初回無料/);
-    await page.locator(t("oasis-back")).click();
-    await dubaiMap(0);
-    const cancelled = await get(page);
-    assert.deepEqual([cancelled.money, cancelled.slot, cancelled.flags._ch4_desert], [before.money, before.slot, before.flags._ch4_desert]);
-    await go("ch4_dubai_tour_desk");
-    await page.locator(t("oasis-sandboard")).click();
+    await go("ch4_dubai_dunes");
     await phase(page, "practice");
     value = await get(page);
     assert.equal(value.slot, 1, "the trip spends the daytime action once");
+    assert.equal(value.money, before.money, "the first outing is free");
     assert.equal(value.flags._ch4_desert.outings, 1);
     await page.evaluate(() => { window.__desertRide.autoplay("perfect"); window.__desertRide.setSpeedUp(8); });
     await phase(page, "practiced");
@@ -1197,11 +1190,7 @@ await suite("desert-ride", async check => {
     assert.equal(value.desert.wins, 1, "spins, clean landings and the boost beat Noor");
     assert.equal(value.stamina, before.stamina, "the trip uses no stamina");
     assert.deepEqual(value.stats, before.stats, "no direct stat gain");
-    await go("ch4_dubai_tour_desk");
-    assert.equal(await page.locator(t("oasis-sandboard")).isDisabled(), true, "no second trip tonight");
-    assert.equal(await page.locator(t("oasis-shisha")).isEnabled(), true, "a trip leaves the evening café visit available");
-    await page.locator(t("oasis-back")).click();
-    await dubaiMap(1);
+    assert.match(await page.locator(t("pin-ch4_dubai_dunes")).getAttribute("class"), /\boff\b/, "no second trip tonight (the pin stays, disabled)");
     assert(await page.locator(".hud").isVisible(), "the daily HUD comes back");
     assert((await page.evaluate(() => window.__bgs)).some(url => /bg_dubai_dunes_dusk/.test(url)), "the sunset talk uses the adopted dusk background");
   });
@@ -1302,7 +1291,6 @@ await suite("desert-ride", async check => {
     // ♥5の来店: 締めくくり。最後の問いで「二人で」（choose=0）→ 専用ハガル、恋愛ルート。一台の代金と行動を1つ使う
     const cafeBefore = await get(page);
     await go("ch4_dubai_tour_desk");
-    await page.locator(t("oasis-shisha")).click();
     await page.waitForFunction(() => window.__remake.state.finales?.noor);
     await page.locator(".toast", { hasText: "次の砂丘で、ヌールが待っている" }).waitFor();
     await dubaiMap(1);
@@ -1321,8 +1309,7 @@ await suite("desert-ride", async check => {
       new MutationObserver(() => { for (const node of document.querySelectorAll("#bg .bg-img")) if (!window.__bgs.includes(node.style.backgroundImage)) window.__bgs.push(node.style.backgroundImage); })
         .observe(document.getElementById("bg"), { childList: true, subtree: true, attributes: true });
     });
-    await go("ch4_dubai_tour_desk");
-    await page.locator(t("oasis-sandboard")).click();
+    await go("ch4_dubai_dunes");
     await phase(page, "menu");
     assert.equal(await page.locator(t("desert-start-naru")).count(), 0, "a day for the two of them");
     assert.equal(await page.locator(t("desert-tier-naru")).isDisabled(), true, "Naru does not come on the confession day");

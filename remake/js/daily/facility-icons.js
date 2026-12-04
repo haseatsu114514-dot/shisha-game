@@ -29,6 +29,7 @@ export const FACILITY_ICONS = Object.freeze({
   dubai_inn_lobby: single('map-facilities-dubai-inn-lobby.webp', '宿のロビー', [384, 311], [372, 80]),
   dubai_practice_hall: single('map-facilities-dubai-practice-hall.webp', '公式練習会場', [384, 269], [368, 67]),
   // MPI07（2026-11-02 オーナー「おまかせで」）: 後から入ったドバイの行き先
+  desert_dunes: single('map-facilities-sandboarding.webp', 'サンドボード集合場所', [384, 244], [380, 133]),
   fookah_storefront: single('map-facilities-fookah-storefront.webp', 'Dr.fookah の店先', [384, 286], [372, 109]),
   camel_race_track: single('map-facilities-camel-race-track.webp', 'ラクダレース場', [384, 276], [372, 109]),
   // #3022（2026-11-10 オーナー採用）: Dr.fookah の配送便。銀箱＋水色キャブのトラック（Grok 生成・清書済み）
@@ -56,7 +57,7 @@ const SPOT_ICONS = Object.freeze({ kannon: 'kannondo', rest: 'home', cafe: 'koha
   ch5_to_tokyo: 'delivery_truck', ch5_tokyo_home: 'delivery_truck',
   ch5_to_dubai: 'air_travel', ch5_dubai_home: 'air_travel',
   // ラクダレース場（店先は章の行き先データで絵を指定）。
-  ch4_dubai_camel: 'camel_race_track',
+  ch4_dubai_dunes: 'desert_dunes', ch4_dubai_camel: 'camel_race_track',
   ch4_dubai_souq: 'dubai_souq', ch4_dubai_creek: 'dubai_creek', ch4_dubai_mosque: 'dubai_mosque', ch4_dubai_inn: 'dubai_inn',
   ch4_dubai_naru: 'dubai_inn_lobby', ch4_dubai_practice: 'dubai_practice_hall',
   // 第5章のドバイも同じ場所の絵（SLG05）

@@ -6,7 +6,7 @@ import test from "node:test";
 import { DESERT_FLAG, DESERT_TALKS, DESERT_TALK_HEARTS, DESERT_INVITE_STAGE, NOOR_QUESTION_CHOICE, DESERT_CAFE_CHATS, DESERT_CAFE_PRICE, DESERT_RIDE_PRICE, DESERT_SCENES, DESERT_DIALOGUE_IDS,
   desertRivals, markNaruMet, desertProgress, desertInvited, desertTalkScene, completeDesertTalk, desertCafeVisit, completeDesertCafeVisit, noorHeart,
   desertOutingStatus, beginDesertOuting, desertRecords, recordDesertResult, desertRankAtLeast, desertDestinations,
-  DESERT_SPOT_IDS, CH5_NOOR_DESK_ID, CH5_NOOR_CAFE_CHATS, CH5_NOOR_DESK_CHATS, desertDailySpots, desertDailySpotById, oasisMapSpot, NOOR_FINALE, NOOR_CONFESSION, NOOR_OTHER_LOVER_FLAG, noorStoriesDone, noorFinaleWaiting,
+  DESERT_SPOT_IDS, CH5_NOOR_DESK_ID, CH5_NOOR_CAFE_CHATS, CH5_NOOR_DESK_CHATS, desertDailySpots, desertDailySpotById, NOOR_FINALE, NOOR_CONFESSION, NOOR_OTHER_LOVER_FLAG, noorStoriesDone, noorFinaleWaiting,
   noorConfessionWaiting, desertChapterFiveSpots, completeDesertReunion, NOOR_VISIT_CONFESSION_FLAG,
   NOOR_STORY_EXTRAS, NOOR_STORY_DIALOGUE_IDS, NOOR_CONFESSION_DIALOGUE_IDS, noorStoryFlag, noorStoryDue, completeNoorStory,
   NOOR_FARIS_SCENES, NOOR_FARIS_FLAGS, noorFarisDue, completeNoorFaris, NOOR_LOVER_SCENES, noorLoverReadFlag, noorLoverSceneDue } from "../js/chapters/ch4-desert-progress.js";
@@ -322,13 +322,14 @@ test("every dialogue the connection needs exists in data/dialogue/ch4_desert.jso
   assert.equal(noor.display_name, "ヌール"); assert.equal(noor.role, "venue_host"); assert(noor.intro_cutin?.title);
 });
 
-test("the Dubai map uses the Café Oasis pin for shisha and adds sandboarding to its menu after the invitation", () => {
+test("the 14-day daily map (route 2) keeps the café on the map (3,000円, one action), adds the dunes after the invitation, and disables them with a reason", () => {
   const value = fresh();
   value.slot = 0;
   let spots = desertDailySpots(value, 1);
   assert.equal(spots.length, 1);
   let [cafe] = spots;
   assert.deepEqual([cafe.id, cafe.region, cafe.kind, cafe.place, cafe.unavailable, cafe.cost], [DESERT_SPOT_IDS.desk, "dubai", "ch4_desert", "tour_desk", "", 3000]);
+  assert.deepEqual([cafe.label, cafe.preview], ["カフェ・オアシス", "bg_dubai_cafe_salim_day"]);
   assert.equal(cafe.hasNew(), true);
   assert.match(cafe.desc, /3,000円（約70ディルハム）/, "the same price wording as the other Dubai cafés");
   completeDesertCafeVisit(value, desertCafeVisit(value, 1), 1);
@@ -344,21 +345,16 @@ test("the Dubai map uses the Café Oasis pin for shisha and adds sandboarding to
   value.money = 50000;
   invite(value);
   spots = desertDailySpots(value, 5);
-  const oasis = oasisMapSpot(spots);
-  assert.equal(oasis.id, DESERT_SPOT_IDS.desk);
-  assert.equal(oasis.label, "カフェ・オアシス");
-  assert.deepEqual(oasis.oasisActions.map(spot => spot.id), [DESERT_SPOT_IDS.desk, DESERT_SPOT_IDS.dunes]);
+  assert.deepEqual(spots.map(spot => spot.id), [DESERT_SPOT_IDS.desk, DESERT_SPOT_IDS.dunes], "the café stays after the invitation");
   let dunes = spots[1];
   assert.deepEqual([dunes.place, dunes.unavailable], ["dunes", ""]);
+  assert.deepEqual([dunes.label, dunes.destinationType, dunes.cost], ["サンドボード集合場所", "sandboard", 0]);
   assert.match(dunes.desc, /初回は無料/);
-  value.money = 100;
-  const freeTrip = oasisMapSpot(desertDailySpots(value, 5));
-  assert.equal(freeTrip.cost, 0, "the pin never charges a mandatory café fee when choices have different costs");
-  assert.equal(freeTrip.unavailable, "", "the first free outing is available even when the café is unaffordable");
-  assert.match(freeTrip.oasisActions[0].unavailable, /お金が足りない/);
-  assert.equal(freeTrip.oasisActions[1].unavailable, "");
-  value.money = 50000;
   assert.equal(desertDailySpotById(value, 5, DESERT_SPOT_IDS.dunes).id, DESERT_SPOT_IDS.dunes);
+  value.money = 100;
+  assert.equal(desertDailySpotById(value, 5, DESERT_SPOT_IDS.desk), null, "shisha at the café still costs 3,000円");
+  assert.equal(desertDailySpotById(value, 5, DESERT_SPOT_IDS.dunes).cost, 0, "the free meetup does not require a café purchase");
+  value.money = 50000;
   value.slot = 1;
   dunes = desertDailySpots(value, 5)[1];
   assert.deepEqual([dunes.unavailable, dunes.unavailableTag], ["砂丘へは昼に出かける", "砂丘は昼だけ"], "the dunes are a daytime trip");
@@ -371,13 +367,14 @@ test("the Dubai map uses the Café Oasis pin for shisha and adds sandboarding to
   recordDesertResult(value, result(9100, "S"));
   dunes = desertDailySpots(value, 6)[1];
   assert.match(dunes.desc, /自己ベスト 9,100点／S/); assert.match(dunes.desc, /6,000円/);
+  assert.equal(dunes.cost, 6000, "the paid repeat fee is available on the map");
   assert.equal(dunes.hasNew(), false);
   value.money = 5000;
   dunes = desertDailySpots(value, 6)[1];
   assert.deepEqual([dunes.unavailable, dunes.unavailableTag], ["お金が足りない（6,000円）", "お金が足りない"]);
   // ドバイの日常ループに組み込まれている（地図・行き先の解決・処理）
   const daily = readFileSync(new URL("../js/chapters/ch4-dubai-daily.js", import.meta.url), "utf8");
-  assert.match(daily, /oasisMapSpot\(desertDailySpots\(state, dubaiDay\(\)\)\)/);
+  assert.match(daily, /spots\.push\(\.\.\.desertDailySpots\(state, dubaiDay\(\)\)\)/);
   assert.match(daily, /desertDailySpotById\(state, dubaiDay\(\), id\)/);
   assert.match(daily, /entry\.kind === "ch4_desert"[\s\S]*performDesertSpot/);
   // カフェの会話はヌールの好感度を上げる（段階 +16・雑談 +8 の来店の値）
@@ -635,14 +632,14 @@ test("chapter 5 Dubai: Café Oasis until Noor's finale, the dunes once invited; 
   let [cafe] = spots;
   assert.deepEqual(spots.map(entry => entry.id), [DESERT_SPOT_IDS.desk], "never met: the café only");
   assert.deepEqual([cafe.x, cafe.y, cafe.label, cafe.area, cafe.place, cafe.region, cafe.kind, cafe.unavailable],
-    [21, 67, "砂漠ツアーのカフェ", "旧市街の通り", "tour_desk", "dubai", "ch4_desert", ""]);
+    [21, 67, "カフェ・オアシス", "旧市街の通り", "tour_desk", "dubai", "ch4_desert", ""]);
   assert.doesNotMatch([cafe.label, cafe.area, cafe.desc].join(""), /宿/, "Hajime stays at the Sheikh's residence in Chapter 5");
   assert.match(cafe.desc, /3,000円/);
   assert.equal(cafe.hasNew(), true);
   assert.deepEqual(desertCafeVisit(value, 60), { id: DESERT_TALKS[0], kind: "story" }, "the first visit is the meeting stage");
-  // 第4章の地図はそのまま（宿の隣のカフェ）
+  // 第4章は宿の隣に、同じ店名で出す。
   const chapterFour = desertDailySpots(fresh(), 3).find(entry => entry.id === DESERT_SPOT_IDS.desk);
-  assert.deepEqual([chapterFour.label, chapterFour.area, chapterFour.x, chapterFour.y], ["宿の隣のカフェ", "宿の隣", 34, 26]);
+  assert.deepEqual([chapterFour.label, chapterFour.area, chapterFour.x, chapterFour.y], ["カフェ・オアシス", "宿の隣", 34, 26]);
   assert(completeDesertTalk(value, DESERT_TALKS[0], 60, noorHeart(value)));
   [cafe] = desertChapterFiveSpots(value, 61);
   assert.deepEqual([cafe.label, cafe.area, cafe.x, cafe.y], ["カフェ・オアシス", "旧市街の通り", 21, 67], "after meeting her");
@@ -658,6 +655,7 @@ test("chapter 5 Dubai: Café Oasis until Noor's finale, the dunes once invited; 
   value.flags[DESERT_FLAG] = { ...value.flags[DESERT_FLAG], outings: 1, lastOutingDay: 5 };
   dunes = desertChapterFiveSpots(value, 60)[1];
   assert.match(dunes.desc, /6,000円/, "later trips cost the usual tour fee");
+  assert.equal(dunes.cost, 6000);
   assert.equal(dunes.hasNew(), false);
   // 1日1回・昼だけ。第5章では通算の日で記録する（第4章の章内の日より必ず大きいので、最初の日から行ける）
   const dunesOn = day => desertChapterFiveSpots(value, day).find(entry => entry.id === DESERT_SPOT_IDS.dunes);
@@ -676,12 +674,9 @@ test("chapter 5 Dubai: Café Oasis until Noor's finale, the dunes once invited; 
     value.finales = { noor: { route, chapter: 4, day: 12 } };
     const ids = () => desertChapterFiveSpots(value, 61).map(entry => entry.id);
     assert.deepEqual(ids(), [CH5_NOOR_DESK_ID, DESERT_SPOT_IDS.dunes], route);
+    assert.equal(desertChapterFiveSpots(value, 61)[0].label, "カフェ・オアシス");
     value.slot = 1;
     assert.deepEqual(ids(), [DESERT_SPOT_IDS.dunes], route);
-    const atNight = oasisMapSpot(desertChapterFiveSpots(value, 61));
-    assert.equal(atNight.id, CH5_NOOR_DESK_ID);
-    assert.equal(atNight.label, "カフェ・オアシス");
-    assert.equal(atNight.unavailableTag, "砂丘は昼だけ");
     value.slot = 0;
   }
   // 第4章で締めくくりを迎えたまま砂丘へ一度も出かけていない人にも、第5章で砂丘が出る（#2708 では出なかった・意図した変更）
@@ -778,7 +773,7 @@ test("chapter 5 Dubai: Café Oasis until Noor's finale, the dunes once invited; 
   const ch5Dubai = readFileSync(new URL("../js/chapters/ch5-dubai.js", import.meta.url), "utf8");
   assert.match(ch5Dubai, /performDesertSpot\(spot, \{ day: state\.day, showHud, naru: false, scene: chapterFiveNoorScene \}\)/);
   assert.match(ch5Dubai, /desertChapterFiveSpots\(value, value\.day\)/);
-  assert.match(ch5Dubai, /if \(action\.id === DESERT_SPOT_IDS\.desk\) return visitNoorCafe\(action, owner\)/);
+  assert.match(ch5Dubai, /if \(spot\.id === DESERT_SPOT_IDS\.desk\) return visitNoorCafe\(spot, owner\)/);
   assert.match(ch5Dubai, /ch4_noor_meet: "ch5_noor_meet", ch4_noor_cafe_4: "ch5_noor_cafe_4", ch4_desert_sunset_first: "ch5_noor_sunset_first"/);
   assert.match(ch5Dubai, /NOOR_CAFE_AGAIN, \.\.\.Object\.values\(CH5_NOOR_SCENES\)/);
   assert.match(ch5Dubai, /owner\.flags\[NOOR_PROMISE_FLAG\] = noorConfessionWaiting\(owner\) && romance\.romanceRouteOpen\(DESERT_GUIDE\)/);

@@ -36,6 +36,7 @@ export const ICONS = {
   truck: '<path d="M4 16H2V5h12v11H8m6-8h4l4 4v4h-2m-4 0h-2m0-4h8"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/>',
   plane: '<path d="M10 5a2 2 0 0 1 4 0v4l7 5v3l-7-2v3l2 2v1l-4-1-4 1v-1l2-2v-3l-7 2v-3l7-5z"/>',
   cup: '<path d="M4 8h12v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8zM16 9h2a2.5 2.5 0 0 1 0 5h-2M3 21h16M8 3v2M12 3v2"/>',
+  sandboard: '<path d="M2 17c3-4 6-4 9-1s6 4 11 3M4 5l13 7c2 1 3 1 5 0M8 7l1-2m4 5 1-2"/>',
   fish: '<path d="M2.5 12c3.6-6.4 9.4-6.4 13 0-3.6 6.4-9.4 6.4-13 0ZM15.5 12l5.5-4v8z"/><circle cx="7.5" cy="11" r="1" class="f"/>',
   hotBath: '<path d="M3 13h18v1a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM6 19l-1 2m13-2 1 2M7 10c-3-2 3-4 0-6m5 6c-3-2 3-4 0-6m5 6c-3-2 3-4 0-6"/>',
   trophy: '<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 14v4m-4 3h8l-1-3H9z"/>',

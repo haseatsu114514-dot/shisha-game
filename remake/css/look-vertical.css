@@ -647,6 +647,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 @media (prefers-reduced-motion: reduce) { .vt-dest-photo { transition: none; } }
 .vt-map-place { align-items: center; gap: calc(0.75 * var(--u)); }
 .vt-map-place b { min-width: 0; white-space: normal; overflow-wrap: anywhere; text-wrap: balance; }
+.vt-map-place[data-category="sandboard"] b { font-size: max(15px, calc(2.05 * var(--u))); letter-spacing: normal; }
 .vt-dest-type { flex: none; display: inline-flex; align-items: center; gap: calc(0.35 * var(--u)); padding: calc(0.2 * var(--u)) calc(0.65 * var(--u)); border: 1px solid #d6c3ec60; border-radius: var(--u); color: #f1e8ff; background: #251b35e6; font: 700 max(11px, calc(1.2 * var(--u))) / 1.35 var(--gothic); text-shadow: none; }
 .vt-dest-type .vt-ic { width: max(13px, calc(1.45 * var(--u))); height: max(13px, calc(1.45 * var(--u))); }
 .vt-who { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--u); min-width: 0; font-size: max(15px, calc(2 * var(--u))); font-weight: 700; line-height: 1.3; color: #f6f1fb; }

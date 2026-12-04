@@ -20,7 +20,7 @@ export const STORE_LOGOS = Object.freeze({ ...BASE_LOGOS,
   ch2_c_station: { ...BASE_LOGOS.c_station, name: "C.STATION 柚ヶ谷店" },
   ch2_aquarium: { name: "都市型水族館", file: "ch2-aquarium", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512] },
   ch2_sento: { name: "銭湯・サウナ", file: "ch2-sento-noren", ext: "webp", sheet: [512, 376], frame: [0, 0, 512, 376] },
-  axe_bar: { name: "斧投げBar", file: "axe-bar", ext: "webp", sheet: [512, 483], frame: [0, 0, 512, 483] },
+  axe_bar: { name: "斧投げBar", file: "axe-bar-mark", ext: "webp", sheet: [512, 343], frame: [0, 0, 512, 343] },
   rojiura_cinema: { name: "路地裏シネマ", file: "rojiura-cinema", ext: "webp", sheet: [512, 390], frame: [0, 0, 512, 390] },
   kumogama: { name: "雲窯 東京工房", file: "kumogama", ext: "webp", sheet: [512, 429], frame: [0, 0, 512, 429] },
   dubai_camel_race: { name: "ラクダレース場", file: "dubai-camel-race", ext: "webp", sheet: [512, 461], frame: [0, 0, 512, 461] },
@@ -35,13 +35,16 @@ export const STORE_LOGOS = Object.freeze({ ...BASE_LOGOS,
   // 第3章・東京（#2034）。キーは ch3-map-model.js の地点 id に ch3_ を付けたもの。
   ch3_enmaku: { name: "煙幕", file: "ch3-enmaku", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512] },
   ch3_steve: { name: "Smoke & Glory", file: "ch3-smoke-and-glory", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512], pinFrame: [1, 32, 766, 447] },
-  ch3_volk: { name: "Железный Дым（鉄の煙）", file: "ch3-iron-smoke", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512] },
+  ch3_volk: {
+    name: "Железный Дым（鉄の煙）", file: "ch3-iron-smoke", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512],
+    pinArt: { name: "鉄の煙", file: "ch3-iron-smoke-map", ext: "webp", sheet: [512, 214] },
+  },
   ch3_mukai: { name: "mukai", file: "ch3-mukai", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512] },
   ch3_club: { name: "SEAM", file: "ch3-seam", ext: "webp", sheet: [768, 512], frame: [20, 191, 728, 130], dark: true }, // クラブSEAM（DJS15・#2199）。横長の文字ロゴなので外枠を文字の周りに詰める。白い文字なので暗い札に載せる
 });
 
 // 日常の地図で章ごとに id を分けた行き先（第3章・第5章の東京、第4章のドバイ）を、同じ店の採用ロゴへつなぐ。
-// 地図のピンと到着時のロゴ表示が、元の店と同じ絵になる。
+// 章が変わっても店の表示を揃える。
 const LOGO_ALIASES = Object.freeze({
   ch3_tokyo_mukai: "ch3_mukai", ch3_tokyo_enmaku: "ch3_enmaku", ch3_tokyo_steve: "ch3_steve",
   ch3_tokyo_volk: "ch3_volk", ch3_tokyo_club: "ch3_club", ch3_tokyo_shop: "shop",
@@ -58,27 +61,31 @@ const LOGO_ALIASES = Object.freeze({
 const logoKey = (id) => Object.hasOwn(LOGO_ALIASES, id) ? LOGO_ALIASES[id] : id;
 
 export const hasStoreLogo = (id) => Object.hasOwn(STORE_LOGOS, logoKey(id));
+const logoImageUrl = ({ file, ext = "png" }) => new URL(`../../../assets/ui/store_logos/${file}.${ext}`, import.meta.url).href;
 export const storeLogoUrl = (id) => hasStoreLogo(id)
-  ? new URL(`../../../assets/ui/store_logos/${STORE_LOGOS[logoKey(id)].file}.${STORE_LOGOS[logoKey(id)].ext || "png"}`, import.meta.url).href : null;
-export const allStoreLogoUrls = () => Object.keys(STORE_LOGOS).map(storeLogoUrl);
+  ? logoImageUrl(STORE_LOGOS[logoKey(id)]) : null;
+export const allStoreLogoUrls = () => Object.values(STORE_LOGOS).flatMap(logo =>
+  logo.pinArt ? [logoImageUrl(logo), logoImageUrl(logo.pinArt)] : [logoImageUrl(logo)]);
 
 /** 店舗ごとに異なる縦横比を保ち、指定された枠へ収める。縦地図の小さな看板では、透明な外周を詰めた範囲を使う。 */
 export function storeLogo(id, { width = 104, height = 60, mapPin = false } = {}) {
   if (!hasStoreLogo(id)) return null;
   const logo = STORE_LOGOS[logoKey(id)];
-  const [x, y, w, h] = mapPin && logo.pinFrame ? logo.pinFrame : logo.frame;
+  const pinArt = mapPin ? logo.pinArt : null;
+  const art = pinArt || logo;
+  const [x, y, w, h] = pinArt ? [0, 0, ...art.sheet] : mapPin && logo.pinFrame ? logo.pinFrame : logo.frame;
   const scale = Math.min(width / w, height / h);
   const node = el(logo.dark ? "span.store-logo.on-dark" : "span.store-logo", {
-    role: "img", "aria-label": `${logo.name}のロゴ`, dataset: { storeLogo: id },
+    role: "img", "aria-label": `${art.name}のロゴ`, dataset: { storeLogo: id },
     style: { width: `${w * scale}px`, height: `${h * scale}px` },
   });
   const img = el("img", {
-    src: storeLogoUrl(id), alt: "", decoding: "async", draggable: false,
-    style: { width: `${logo.sheet[0] / w * 100}%`, height: `${logo.sheet[1] / h * 100}%`, left: `${-x / w * 100}%`, top: `${-y / h * 100}%` },
+    src: logoImageUrl(art), alt: "", decoding: "async", draggable: false,
+    style: { width: `${art.sheet[0] / w * 100}%`, height: `${art.sheet[1] / h * 100}%`, left: `${-x / w * 100}%`, top: `${-y / h * 100}%` },
     onerror: () => {
       // 店名は画像の切り抜き比率ではなく、呼び出し元が用意した枠へ収める。
       node.style.width = `${width}px`; node.style.height = `${height}px`;
-      node.classList.add("missing"); node.replaceChildren(el("span", { text: logo.name }));
+      node.classList.add("missing"); node.replaceChildren(el("span", { text: art.name }));
     },
   });
   node.append(img);

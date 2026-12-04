@@ -658,14 +658,13 @@ async function takeAction() {
       exp: (result) => result.exp || spotExpTarget(spot),
     });
   } finally { saveGate.release?.(); }
-  // 同じ入口から行動を選んだ場合は、実際に行った場所を訪問・判子の記録に使う。
-  const { value: { used, exerted, slotsUsed = 1, completedSpot = spot }, spent, xp } = outcome;
+  const { value: { used, exerted, slotsUsed = 1 }, spent, xp } = outcome;
   if (!used || state !== spotOwner) return;
-  state.visitedDay[completedSpot.id] = state.day;
+  state.visitedDay[spot.id] = state.day;
   // 章が足す、行き先の行動を終えた後の記録（第5章の店めぐり帳の判子など）。保存は下の afterAction が行う
-  chapterDef.afterSpot?.(completedSpot);
+  chapterDef.afterSpot?.(spot);
   // チョコザップ（地元の店と、spot.gym の付いた東京の店＝第3章・第5章）: その日から数日、風邪をひきにくい
-  if ((completedSpot.id === "choizap" || completedSpot.gym) && state.flags._gym_member) {
+  if ((spot.id === "choizap" || spot.gym) && state.flags._gym_member) {
     state.flags._fit_since = { chapter: state.chapter, day: state.day };
     toast(`体が整った。${FIT_DAYS}日間は風邪をひきにくい`, { kind: "good" });
   }
@@ -681,7 +680,7 @@ async function performSpotAction(spot, saveGate) {
   // よその店に居合わせる人は、入る前に地図で見た人（来店で「今日行った店」が変わっても変えない）
   const scheduledRoamer = roamerAt(spot);
   // 背景は店の絵（東京の店は preview、柚ヶ谷の店は previewUrl）
-  const roamerBg = (target = spot) => target.previewUrl || target.bgUrl || bgRef(target.bg || target.preview || VISIT_BG[target.charId] || "bg_tonari_inside");
+  const roamerBg = () => spot.previewUrl || spot.bgUrl || bgRef(spot.bg || spot.preview || VISIT_BG[spot.charId] || "bg_tonari_inside");
   if (!openingStatus(spot, state).ok) return { used: false, exerted: false };
   if (spot.kind === "axe") {
     // 直接呼び出された入口にも、地図と同じ発見条件を適用する。
@@ -699,13 +698,11 @@ async function performSpotAction(spot, saveGate) {
       holdSaveUntilActionEnds: () => { saveGate.release ??= holdActionSave(actionOwner); },
     });
     if (result) {
-      const target = result.completedSpot || spot;
-      const bg = result.used ? roamerBg(target) : null;
       // 第3章以降の店の人が、配合を教える／名前を付けた一台を受け取る（#2020 G・daily/recipe-finds.js）
-      if (result.used && state === actionOwner) await recipeFindAfterVisit(target, { bg });
+      if (result.used && state === actionOwner) await recipeFindAfterVisit(spot, { bg: roamerBg() });
       // プチ修羅場（恋人が2人以上・一度きり）: 居合わせ・予約表・映画館・なるの釘。訪問は済んでいて、行動も料金も使わない
-      if (result.used && state === actionOwner) { strainAfterVisit(target); await petitAfterVisit(target, { bg }); }
-      if (result.used && state === actionOwner && target.id === spot.id) await meetRoamer(target, scheduledRoamer, { bg });
+      if (result.used && state === actionOwner) { strainAfterVisit(spot); await petitAfterVisit(spot, { bg: roamerBg() }); }
+      if (result.used && state === actionOwner) await meetRoamer(spot, scheduledRoamer, { bg: roamerBg() });
       return result;
     }
   }
