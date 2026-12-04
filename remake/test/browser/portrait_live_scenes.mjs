@@ -448,6 +448,12 @@ await suite("portrait_live_scenes", async check => {
     });
     await native(page, "tetsuko");
     await page.setViewportSize({ width: 390, height: 664 });
+    // 初回は ましろ の説明が先に出る（他のミニゲームの検査と同じく、読み飛ばしてから操作する）。
+    const guide = button(page, "activity-tutorial").filter({ hasText: "ましろ" });
+    await guide.waitFor();
+    assert.equal(await guide.getAttribute("data-speaker"), "mashiro");
+    await button(page, "activity-tutorial-skip").tap();
+    await guide.waitFor({ state: "hidden" });
     await button(page, "tetsuko-help").tap();
     const closeHelp = button(page, "tetsuko-panel-close").filter({ visible: true });
     const help = await page.locator(".tt-help-groups").boundingBox();

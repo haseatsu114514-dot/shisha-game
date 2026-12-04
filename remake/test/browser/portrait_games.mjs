@@ -147,6 +147,11 @@ await suite("portrait-games", async check => {
     // てつこといっしょ: 上にてつこ、下に道具。なでると反応が返る
     await check(`tetsuko-time-portrait-layout-${suffix}`, async page => {
       const t = name => `[data-test="tetsuko-${name}"]`;
+      // 初回は ましろ の説明が先に出る。読み飛ばしてから操作する（説明の既読はゲームの保存とは別）。
+      const guide = page.locator('[data-test="activity-tutorial"][data-activity="tetsuko_time"]');
+      await guide.waitFor();
+      await guide.locator('[data-test="activity-tutorial-skip"]').tap();
+      await guide.waitFor({ state: "hidden" });
       await boxesInside(page, [t("cat")]);
       await boxesInside(page, [t("pet"), t("play"), t("brush"), t("treat"), t("help")], { tap: 44 });
       const cat = await page.locator(t("cat")).boundingBox(), pet = await page.locator(t("pet")).boundingBox();
@@ -155,7 +160,7 @@ await suite("portrait-games", async check => {
       await page.locator(t("pet")).tap();
       await page.locator(t("cat")).tap();
       await page.waitForFunction(text => document.querySelector('[data-test="tetsuko-caption"]')?.innerText !== text, before, { timeout: 15000 });
-      assert.equal(await page.evaluate(() => Object.keys(localStorage).filter(key => /^suien/.test(key) && !/board_tutorial|roamers|floor|step_intro/.test(key)).length), 0, "the portrait frame writes no game save");
+      assert.equal(await page.evaluate(() => Object.keys(localStorage).filter(key => /^suien/.test(key) && !/board_tutorial|roamers|floor|step_intro|activity_tutorial/.test(key)).length), 0, "the portrait frame writes no game save");
     }, { ...options, pageEntry: frame("tetsuko.html"), pageReadySelector: '[data-test="tetsuko-time-screen"]' });
 
     // DJ は本体のページ（previews/dj）が ?layout=portrait の時だけ縦になる。ブースは横と同じ機材の配置のまま、次に触る側へ寄って拡大する（VPG13）
@@ -390,13 +395,19 @@ await suite("portrait-games", async check => {
   // なかよし 58 から帰ると、肉球3つの節目（60）を越えて色つきの火種のしるしが並ぶ（TKT35・TKT39）。ご機嫌ななめの日でも一日は終わる（TKT36）
   await check("tetsuko-portrait-day-ends-on-the-result-card", async page => {
     const t = name => `[data-test="tetsuko-${name}"]`;
+    // 説明が出ている間は一日の進行が止まるため、先に読み飛ばす。
+    // 終わりの場面ではスポットライトが動き続けてボタンが安定せず、上に被さる要素もあるため、直接クリックを送る。
+    const guide = page.locator('[data-test="activity-tutorial"][data-activity="tetsuko_time"]');
+    await guide.waitFor();
+    await guide.locator('[data-test="activity-tutorial-skip"]').evaluate(button => button.click());
+    await guide.waitFor({ state: "hidden" });
     await page.locator(`${t("result")}[data-filled="1"]`).waitFor({ timeout: 120000 });
     await boxesInside(page, [t("result"), t("result-paws"), t("result-ember-60")]);
     assert(Number(await page.locator(t("result")).getAttribute("data-gain")) >= 2, "going home always adds to the bond");
   }, { ...PHONE, pageEntry: frame("tetsuko.html?shot=end&bond=58&mood=grumpy"), pageReadySelector: '[data-test="tetsuko-time-screen"]' });
 
   await check("prototype-hosts-the-game-frames", async page => {
-    for (const [scene, ready] of [["desert", '[data-test="desert-start"]'], ["camel", '[data-test="camel-tutorial"]'], ["dj", "#play-a"], ["tetsuko", '[data-test="tetsuko-time-screen"]'], ["trpg", '[data-test="trpg-book-spread"]']]) {
+    for (const [scene, ready] of [["desert", '[data-test="desert-start"]'], ["camel", '[data-test="activity-tutorial"][data-activity="camel"]'], ["dj", "#play-a"], ["tetsuko", '[data-test="tetsuko-time-screen"]'], ["trpg", '[data-test="trpg-book-spread"]']]) {
       await page.goto(`${baseURL}previews/portrait-stage/index.html?view=play&scene=${scene}&bare`, { waitUntil: "load" });
       const host = page.locator(".phone .gm-frame");
       await host.waitFor();
