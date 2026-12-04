@@ -148,7 +148,9 @@ for (const id of [...ids, "affinityUp"]) {
 // 呼び出し側: セーブはコインの音を使わない。所持金の増減でコインが鳴り、店・くじは二重に鳴らさない。
 const read = path => fs.readFile(new URL(path, ROOT), "utf8");
 assert(!(await read("remake/js/scenes/saves.js")).includes("SE.money"), "saving does not jingle coins");
-assert.match(await read("remake/js/scenes/saves.js"), /SE\.save\(\)/);
+// 手動セーブの画面（枠を選んで保存し SE.save を鳴らす）は、オートセーブ1枠への統一で無くなった（#4767・2026-12-04）。
+// 保存の知らせは画面の文字（core/autosave-notice.js）で、コインの音は使わない。
+assert(!(await read("remake/js/core/autosave-notice.js")).includes("SE.money"), "the autosave notice does not jingle coins");
 assert.match(await read("remake/js/daily/hud.js"), /on\("money"[\s\S]{0,400}SE\.money\(\)/, "the money change plays the coin");
 assert.match(await read("remake/js/core/ui.js"), /o\.chime === "up" \? SE\.affinityUp : SE\.affinity/);
 

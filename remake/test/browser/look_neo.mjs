@@ -1089,17 +1089,7 @@ const SEED_COMMON = `async (core, value, chapter) => {
 async function mapSettled(page, pin) {
   await page.waitForFunction((pin) => document.querySelector(`#screen .map:not(.done) [data-test="pin-${pin}"]`) && !document.querySelector("#modal.show")
     && !document.querySelector('.map[data-revealing], .spot-pin.newly-revealed, .pin-reveal-label'), pin, { timeout: 90000 });
-  // マウスは看板から離して置く。看板の上だと Neo は看板を拡大し、現行と比べる位置がずれる。
-  // いつもの下の中ほどが看板に掛かる地図（第5章のドバイ便など）では、看板から 24px 以上離れた所を近い順に探す。
-  const [x, y] = await page.evaluate(() => {
-    const pins = [...document.querySelectorAll("#screen .map .spot-pin")].map((node) => node.getBoundingClientRect());
-    const clear = ([x, y]) => pins.every((r) => x < r.left - 24 || x > r.right + 24 || y < r.top - 24 || y > r.bottom + 24);
-    const spots = [];
-    for (let dy = 0; dy <= 400; dy += 20) for (let dx = 0; dx <= 600; dx += 20) for (const [sx, sy] of [[1, -1], [-1, -1]]) spots.push([640 + sx * dx, 700 + sy * dy]);
-    spots.sort((a, b) => Math.hypot(a[0] - 640, a[1] - 700) - Math.hypot(b[0] - 640, b[1] - 700));
-    return spots.find(clear) ?? [640, 700];
-  });
-  await page.mouse.move(x, y);
+  await page.mouse.move(640, 700);
   await page.waitForTimeout(500);
 }
 
