@@ -34,16 +34,30 @@ assert.equal(carry.flagVerdict("seenDemo"), "carry");
 const root = new URL("../../", import.meta.url);
 const copy = (v) => JSON.parse(JSON.stringify(v));
 
-// ---------------------------------------------------------------- A. SCHEMA 29 と後方互換
+// ---------------------------------------------------------------- A. SCHEMA 30 と後方互換
 {
-  assert.equal(SCHEMA, 29);
+  assert.equal(SCHEMA, 30);
   const newlyMigratedSource = newState();
   newlyMigratedSource.schema = 28;
   newlyMigratedSource.trpg.cleared = { "ordinary-cup": { ending: "test", plays: 1, chapter: 2, day: 4, gm: "sai", participants: ["hajime"] } };
   localStorage.setItem(SAVE_KEY, JSON.stringify(newlyMigratedSource));
   const migrated = load();
-  assert.equal(migrated.schema, 29);
+  assert.equal(migrated.schema, 30);
   assert.deepEqual(migrated.trpg.cleared, newlyMigratedSource.trpg.cleared, "28からリプレイを作り足さない");
+  // 30: くじの無料券（#4619）は、くじごとの枚数から、どのくじにも使える枚数（1枚500円分・GCH25）へ。
+  // 昔の1枚の値打ち＝その時の1回の値段÷500円（シーシャくじ1・機材くじ2・特注台くじ10）。限定台くじと知らないIDは数えない
+  const freeTickets = newState();
+  freeTickets.schema = 29;
+  freeTickets.kujiFree = { g1000: 3, g3000: 3, g10000: 1, g20000: 4, nope: 2 };
+  localStorage.setItem(SAVE_KEY, JSON.stringify(freeTickets));
+  assert.equal(load().kujiFree, 19, "3×1＋3×2＋1×10");
+  freeTickets.kujiFree = { g10000: 30 };
+  localStorage.setItem(SAVE_KEY, JSON.stringify(freeTickets));
+  assert.equal(load().kujiFree, 99, "上限は99枚");
+  freeTickets.schema = 30;
+  freeTickets.kujiFree = 7;
+  localStorage.setItem(SAVE_KEY, JSON.stringify(freeTickets));
+  assert.equal(load().kujiFree, 7);
   const fresh = newState();
   assert.equal(fresh.cycle, 1);
   assert.equal(typeof fresh.cycleId, "string");

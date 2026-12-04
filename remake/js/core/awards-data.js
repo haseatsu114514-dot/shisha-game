@@ -37,11 +37,12 @@ export const AWARD_TIER_ORDER = Object.freeze(["platinum", "gold", "silver", "br
 /**
  * くじの無料券（2026-12-03 オーナー「報酬でシーシャくじチケットとかもつけたい　対象のシーシャくじが無料で一回ひけるみたいな
  * 安い特典なので3枚とかセットで」「無料券はアワードの報酬であったりするぐらいってこと」）。報酬の一つとして、一部のアワードにだけ
- * 3枚セットで付ける。IDは data/kuji.json の grades（g1000＝地元のシーシャくじ・g3000＝柚ヶ谷の機材くじ・g10000＝ドバイの特注台くじ。
- * 限定台くじは使わない）。
+ * 付ける。無料券はくじごとに分けず、限定台くじ以外のどのくじにも1枚500円分として使える（2026-12-04 オーナー「無料券はどのくじでも
+ * 引けると使わなくなるので一枚500円相当にする 1000円なら2枚とか」GCH25・core/rules.js の FREE_TICKET_YEN）。
+ * 枚数は、前に付けていた「そのくじを3回引ける券」と同じ値打ち（500円のくじ3回＝3枚・1,000円のくじ3回＝6枚・5,000円のくじ3回＝30枚）。
  */
 export const KUJI_TICKET_SET = 3;
-const tickets = grade => ({ kuji: Object.freeze({ [grade]: KUJI_TICKET_SET }) });
+const tickets = draws500 => ({ kuji: draws500 });
 /**
  * 恋愛・人との絆のアワード（恋人・浮気・絆の総まとめ・恋人の人数で決まるクリア）は、お金やくじではなく経験値と火種のセットにする
  * （2026-12-03 オーナー「恋愛系のアワードの報酬がくじとかお金なのなんか嫌だ　分類しづらいのは経験値の火のセットとかで」）。
@@ -52,14 +53,14 @@ const REWARDS = Object.freeze({
   first_crown: { money: 10000 }, ch1_clear: { exp: 150 }, ch2_clear: { exp: 200 }, ch3_clear: { exp: 250 },
   ch4_win: { money: 20000 }, ch4_clear: { exp: 300 }, ch5_win: { any: 2 }, ch5_clear: { any: 1, money: 50000 },
   first_lover: { exp: 100, any: 1 }, first_shift: { money: 5000 }, axe_ace: { body: 1, any: 1 }, camel_win: { sense: 1, any: 1 },
-  minto_cheki: { flavors: { mint: 1 } }, platinum: { any: 3, money: 100000, ...tickets("g10000") },
+  minto_cheki: { flavors: { mint: 1 } }, platinum: { any: 3, money: 100000, ...tickets(30) },
   two_timer: { exp: 150, any: 1 }, wide_circle: { exp: 200 }, three_shops: { money: 30000 }, no_shuffle: { wisdom: 1 },
-  purikura_book: { flavors: { white_gummy_bear: 1 } }, recipe_return: { exp: 100 }, holiday_short: tickets("g1000"), one_flavor: { exp: 200 },
+  purikura_book: { flavors: { white_gummy_bear: 1 } }, recipe_return: { exp: 100 }, holiday_short: tickets(3), one_flavor: { exp: 200 },
   lovers_2: { exp: 150, any: 1 }, lovers_3: { exp: 200, any: 2 }, lovers_8: { exp: 300, any: 3 }, bonds_all: { exp: 300, any: 3 }, all_awards: { any: 5 },
   solo_clear: { exp: 150, any: 1 }, womanizer_clear: { exp: 200, any: 2 }, harem_clear: { exp: 300, any: 5 },
   cinema_all: { exp: 200 }, board_all: { money: 300000 }, dj_ace: { sense: 1, any: 1 }, desert_rival: { body: 1, any: 1 },
-  trpg_finale: { wisdom: 1 }, tetsuko_heart: { exp: 200 }, slot_freeze: { money: 50000 }, kuji_lastone: tickets("g3000"),
-  slot_first: tickets("g1000"), slot_ceiling: tickets("g1000"), slot_big10: { money: 30000 }, slot_six: tickets("g3000"),
+  trpg_finale: { wisdom: 1 }, tetsuko_heart: { exp: 200 }, slot_freeze: { money: 50000 }, kuji_lastone: tickets(6),
+  slot_first: tickets(3), slot_ceiling: tickets(3), slot_big10: { money: 30000 }, slot_six: tickets(6),
 });
 /** 人ごとの絆の報酬にする推しフレーバー（data/characters.json の favorite_flavor をゲームのフレーバーIDにしたもの。test/awards.mjs が照合する）。 */
 export const FAVORITE_FLAVORS = Object.freeze({

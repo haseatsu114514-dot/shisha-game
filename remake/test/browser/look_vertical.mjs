@@ -1084,14 +1084,14 @@ await suite("look_vertical", async (check) => {
     assert.equal(await page.evaluate(() => window.__remake.state.kuji.g20000.drawn), 3);
   }, { ...TALL, pageEntry: entry, reducedMotion: "reduce" });
 
-  // くじの無料券（アワードの報酬・#4619）を持っている時は、回数の段に青緑の券の札（枚数だけ）と「無料券で◯連」。最初の回数は券の枚数。
+  // くじの無料券（アワードの報酬・#4619）を持っている時は、回数の段に青緑の券の札（枚数だけ）と「無料券で◯連」。最初の回数は券で引ける回数（本店の500円のくじは1枚で1回・GCH25）。
   // 券のボタンが増えても、第1章の本店のくじは一画面に収まる。
   await check("kuji-free-ticket-fits-one-screen", async page => {
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js");
       const { openShop } = await import("./js/daily/shop.js");
       const s = newGame();
-      Object.assign(s, { phase: "daily", chapter: 1, day: 5, slot: 0, money: 50000, kujiFree: { g1000: 6 } });
+      Object.assign(s, { phase: "daily", chapter: 1, day: 5, slot: 0, money: 50000, kujiFree: 6 });
       s.flags._kuji_seen = true;
       void openShop({ direct: true });
     });
@@ -1114,7 +1114,7 @@ await suite("look_vertical", async (check) => {
     });
     assert.deepEqual(fit, { scroll: 0, out: [] }, "S賞・玉の残り・当たる物・回数・引くボタンがスクロールなしで見える");
     await free.tap();
-    await page.waitForFunction(() => window.__remake.state.kujiFree?.g1000 == null);
+    await page.waitForFunction(() => window.__remake.state.kujiFree === 0);
     assert.equal(await page.evaluate(() => window.__remake.state.money), 50000, "無料券で引くとお金は使わない");
     assert.equal(await page.evaluate(() => window.__remake.state.kuji.g1000.drawn), 6, "6枚で6連");
   }, { ...TALL, pageEntry: entry, reducedMotion: "reduce" });

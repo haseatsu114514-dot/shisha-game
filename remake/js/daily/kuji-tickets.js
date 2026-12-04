@@ -2,8 +2,8 @@
 // 持っている限定の台がもう一度当たった時に1枚もらえる（daily/kuji.js）。第5章の寄り道（出張シーシャの依頼・各地の店めぐり帳など）からも
 // grantKujiTickets(1, "理由") で渡せる。周回（NG+）には持ち越さない（core/carry.js）。
 // 心得の盤・大会・エンディングの条件には使わない（#2455）。保存は呼び出し側が行う。
-import { state } from "../core/state.js";
-import { KUJI_TICKET_MAX } from "../core/rules.js";
+import { state, freeTicketCount } from "../core/state.js";
+import { KUJI_TICKET_MAX, FREE_TICKET_MAX } from "../core/rules.js";
 
 /** 持っているくじ券の枚数（無い・壊れた値は0。上限より多くは数えない） */
 export function kujiTickets(s = state) {
@@ -32,29 +32,27 @@ export function spendKujiTicket(s = state) {
 
 // ---------------------------------------------------------------- くじの無料券（アワードの報酬・#4619）
 // 2026-12-03 オーナー「報酬でシーシャくじチケットとかもつけたい　対象のシーシャくじが無料で一回ひけるみたいな　安い特典なので3枚とかセットで」。
-// くじ券（上の kujiTickets。限定台くじ専用）とは別に、くじの種類ごとに持つ（state.kujiFree = { <くじのID>: 枚数 }）。
-// 1枚で、そのくじを1回お金を使わずに引ける（そのくじを置いている店で。daily/kuji.js）。限定台くじには使わない。周回へ持ち越す（core/carry.js）。
+// 2026-12-04「無料券はどのくじでも引けると使わなくなるので一枚500円相当にする 1000円なら2枚とか」（GCH25）。
+// くじ券（上の kujiTickets。限定台くじ専用）とは別。くじごとには分けず枚数だけ持ち（state.kujiFree）、限定台くじ以外のどのくじにも使える。
+// 1回に使う枚数はくじの値段で決まる（core/rules.js の freeTicketsPerDraw。500円で1枚）。周回へ持ち越す（core/carry.js）。
 
-/** そのくじの無料券の枚数（無い・壊れた値は0） */
-export function freeKujiTickets(gradeId, s = state) {
-  const n = s?.kujiFree?.[gradeId];
-  return Number.isInteger(n) && n > 0 ? Math.min(KUJI_TICKET_MAX, n) : 0;
+/** 持っている無料券の枚数（無い・壊れた値は0。昔のくじごとの形も読む） */
+export function freeKujiTickets(s = state) {
+  return freeTicketCount(s?.kujiFree);
 }
 
-/** そのくじの無料券を n 枚渡す。戻り値＝実際に増えた枚数（上限 KUJI_TICKET_MAX まで） */
-export function grantFreeKujiTickets(gradeId, n, s = state) {
-  if (!s || typeof gradeId !== "string" || !gradeId || !Number.isInteger(n) || n <= 0) return 0;
-  const before = freeKujiTickets(gradeId, s);
-  const free = s.kujiFree && typeof s.kujiFree === "object" && !Array.isArray(s.kujiFree) ? s.kujiFree : (s.kujiFree = {});
-  free[gradeId] = Math.min(KUJI_TICKET_MAX, before + n);
-  return free[gradeId] - before;
+/** 無料券を n 枚渡す。戻り値＝実際に増えた枚数（上限 FREE_TICKET_MAX まで） */
+export function grantFreeKujiTickets(n, s = state) {
+  if (!s || !Number.isInteger(n) || n <= 0) return 0;
+  const before = freeKujiTickets(s);
+  s.kujiFree = Math.min(FREE_TICKET_MAX, before + n);
+  return s.kujiFree - before;
 }
 
-/** そのくじの無料券を1枚使う。持っていなければ何もせず false */
-export function spendFreeKujiTicket(gradeId, s = state) {
-  const before = freeKujiTickets(gradeId, s);
-  if (!s || before <= 0) return false;
-  s.kujiFree[gradeId] = before - 1;
-  if (!s.kujiFree[gradeId]) delete s.kujiFree[gradeId];
+/** 無料券を n 枚使う。足りなければ何もせず false */
+export function spendFreeKujiTickets(n, s = state) {
+  const before = freeKujiTickets(s);
+  if (!s || !Number.isInteger(n) || n <= 0 || before < n) return false;
+  s.kujiFree = before - n;
   return true;
 }

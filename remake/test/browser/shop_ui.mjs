@@ -565,43 +565,67 @@ await suite("shop-ui", async check => {
     assert.equal(saved.kuji.g1000.drawn, 1);
   });
   // GCH19・GCH23・#4619: くじの無料券（アワードの報酬）は、回数の段に券の形の札で枚数、お金のボタンの横に「無料券で◯連」。
-  // 持っていないくじには出さない。最初の回数は券の枚数で、その枚数ぶんお金を使わずにまとめて引ける。使い切ると札とボタンが消える。
+  // GCH25: 無料券はくじごとに分けず、限定台くじ以外のどのくじにも1枚500円分（1回500円の本店のくじは1枚、1,000円の柚ヶ谷店のくじは2枚で1回）。
+  // 最初の回数は券で引ける回数で、その分お金を使わずにまとめて引ける。足りない回数では押せない。使い切ると札とボタンが消える。
   // GCH22: 回数は − ＋ と「最大」で選ぶ（1・5・10回のボタンは無い）。
   await run('kuji-free-ticket-row', async page => {
-    await setup(page, { chapter: 2, money: 500, kujiFree: { g1000: 2, g3000: 3 } }); await open(page);
+    await setup(page, { chapter: 2, money: 500, kujiFree: 4 }); await open(page);
     await page.locator('[data-tab="kuji"]').click();
     const pass = page.locator('[data-test="kuji-pass-g1000"]'), count = page.locator('[data-test="kuji-g1000-count"]');
     const free = page.locator('[data-test="kuji-g1000-free"]'), money = page.locator('[data-test="kuji-g1000"]');
-    assert.match(await pass.innerText(), /無料券\s*2枚/);
-    assert.equal(await page.locator('[data-test="kuji-pass-g3000"], [data-test="kuji-g1000-ticket"]').count(), 0, "くじ券のボタン・ほかのくじの無料券は出さない");
+    assert.match(await pass.innerText(), /無料券\s*4枚/);
+    assert.equal(await page.locator('[data-test="kuji-g1000-ticket"]').count(), 0, "くじ券のボタンは出さない");
     assert.equal(await page.locator('[data-test="kuji-g1000-5"], [data-test="kuji-g1000-10"]').count(), 0, "5回・10回のボタンは無い");
-    assert.equal(await count.innerText(), "2連", "最初の回数は券の枚数");
-    assert.match(await free.innerText(), /無料券で2連\s*2枚使う/);
+    assert.equal(await count.innerText(), "4連", "最初の回数は券で引ける回数（1回500円のくじは1枚で1回）");
+    assert.match(await free.innerText(), /無料券で4連\s*4枚使う/);
     assert(await free.isEnabled());
-    assert(await money.isDisabled(), "お金（500円）では2連は引けない");
+    assert(await money.isDisabled(), "お金（500円）では4連は引けない");
     // 回数を1回に減らすと、お金でも引ける。1回より少なくはできない。「最大」で引ける一番多い回数（券の枚数）
-    await tap(page, 'kuji-g1000-less');
+    for (let i = 0; i < 3; i++) await tap(page, 'kuji-g1000-less');
     assert.equal(await count.innerText(), "1回");
     assert.match(await free.innerText(), /無料券で1回\s*1枚使う/);
     assert(await money.isEnabled()); assert(await page.locator('[data-test="kuji-g1000-less"]').isDisabled());
     await tap(page, 'kuji-g1000-max');
-    assert.equal(await count.innerText(), "2連");
+    assert.equal(await count.innerText(), "4連");
     assert.equal(await page.locator('.kuji-row, .kuji-actions').evaluateAll(rows => rows.filter(r => r.scrollWidth > r.clientWidth + 1).length), 0, "横にはみ出さない");
     await capture(page, 'kuji-free-row');
-    // 外れの玉から出るように並べ替える（S賞の見せ場を挟まない）。並びの配列はそのまま使う（買うボタンは箱と並びが同じかを見ている）
-    await page.evaluate(() => { const b = S.core.state.kuji.g1000; b.order.sort((x, y) => (b.prizes[x].rank === 'C' ? 0 : 1) - (b.prizes[y].rank === 'C' ? 0 : 1)); });
+    // 2連だけ無料券で引く。外れの玉から出るように並べ替える（S賞の見せ場を挟まない）。並びの配列はそのまま使う（買うボタンは箱と並びが同じかを見ている）
+    for (let i = 0; i < 2; i++) await tap(page, 'kuji-g1000-less');
+    assert.match(await free.innerText(), /無料券で2連\s*2枚使う/);
+    const cFirst = grade => page.evaluate(grade => { const b = S.core.state.kuji[grade]; b.order.sort((x, y) => (b.prizes[x].rank === 'C' ? 0 : 1) - (b.prizes[y].rank === 'C' ? 0 : 1)); }, grade);
+    await cFirst('g1000');
     await free.click();
     await page.locator('.kuji-multi-panel.kj-complete').waitFor();
     assert.equal(await page.locator('.kuji-short').count(), 2);
     await page.locator('.kuji-multi-panel .kj-done').click();
     await page.locator('[data-test="kuji-multi-reveal"]').waitFor({ state: 'detached' });
-    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem(S.core.SAVE_KEY)));
+    let saved = await page.evaluate(() => JSON.parse(localStorage.getItem(S.core.SAVE_KEY)));
     assert.equal(saved.money, 500, "無料券で引くとお金は使わない");
-    assert.deepEqual(saved.kujiFree, { g3000: 3 }, "使った分だけ減り、0枚のくじは消える");
+    assert.equal(saved.kujiFree, 2, "使った分だけ減る");
     assert.equal(saved.kuji.g1000.drawn, 2);
-    assert.equal(await pass.count(), 0, "使い切ると札は消える");
-    assert.equal(await free.count(), 0, "使い切ると無料券のボタンも消える");
-    assert.equal(await count.innerText(), "1回", "券を使ったら、回数は選び直し（券が無いので1回）");
+    assert.match(await pass.innerText(), /無料券\s*2枚/);
+    assert.equal(await count.innerText(), "2連", "券を使ったら、回数は残りの券で選び直し");
+    // 同じ無料券を、柚ヶ谷店の機材くじ（1回1,000円）にも使える。1回に2枚
+    await page.locator('[data-test="shop-leave"]').click();
+    await page.evaluate(() => S.open({ branch: "widehanga" }));
+    await page.locator('.shop-tabs').waitFor(); await page.locator('[data-tab="kuji"]').click();
+    const free3 = page.locator('[data-test="kuji-g3000-free"]'), count3 = page.locator('[data-test="kuji-g3000-count"]');
+    assert.match(await page.locator('[data-test="kuji-pass-g3000"]').innerText(), /無料券\s*2枚/);
+    assert.equal(await count3.innerText(), "1回", "2枚で1回");
+    assert.match(await free3.innerText(), /無料券で1回\s*2枚使う/);
+    await tap(page, 'kuji-g3000-more');
+    assert.match(await free3.innerText(), /無料券で2連\s*4枚使う/);
+    assert(await free3.isDisabled(), "2連には4枚要るので押せない");
+    await tap(page, 'kuji-g3000-less');
+    await cFirst('g3000');
+    await free3.click();
+    await page.locator('.kuji-card.reveal').waitFor();
+    await page.locator('[data-test="kuji-reveal"]').click();
+    await page.locator('[data-test="kuji-reveal"]').waitFor({ state: 'detached' });
+    saved = await page.evaluate(() => JSON.parse(localStorage.getItem(S.core.SAVE_KEY)));
+    assert.deepEqual([saved.money, saved.kujiFree, saved.kuji.g3000.drawn], [500, 0, 1], "2枚使って1回。お金は使わない");
+    assert.equal(await page.locator('[data-test="kuji-pass-g3000"]').count(), 0, "使い切ると札は消える");
+    assert.equal(await free3.count(), 0, "使い切ると無料券のボタンも消える");
   });
   // KJ11: くじは店ごとに1種類。章が進むと、新しい街の店に上位のくじがある（本店500円・柚ヶ谷店1,000円・東京店3,000円・ドバイ店5,000円。値段は KJ15 で1ランク下げた）。
   // GCH18・GCH24: バナーにS賞（大当たり）の絵と帯。GCH20・GCH22: その下に当たる物（A・B・C賞とラストワン賞を賞の玉の色ごとに1行。名前と残りの玉の数。ラストワン賞は中身を伏せる）。
@@ -621,7 +645,7 @@ await suite("shop-ui", async check => {
       const prizes = page.locator('[data-test="kuji-prizes-g1000"] .kuji-prize');
       assert.deepEqual(await prizes.evaluateAll(items => items.map(n => [n.dataset.rank, n.querySelector('.kuji-prize-rank').textContent, n.querySelector('.kuji-prize-names').textContent, n.querySelector('.kuji-prize-left').textContent])), [
         ["A", "A賞", "クリアパイプ（中級機）・人気フレーバー詰め合わせ", "2/2"], ["B", "B賞", "AF ミント（25g）", "5/5"],
-        ["C", "C賞", "AF ミント・AF ブルーベリー 各お試し10g", "32/32"], ["LAST", "ラストワン賞", "最後の1玉を引いた人にもう1つ", "1/1"]]);
+        ["C", "C賞", "各種お試しフレーバー", "32/32"], ["LAST", "ラストワン賞", "最後の1玉を引いた人にもう1つ", "1/1"]]);
       assert.equal(await prizes.locator('img.kuji-ball').count(), 4, "賞の玉の絵");
       assert.doesNotMatch(await page.locator('[data-test="kuji-row-g1000"]').innerText(), /ナイトサイド/, "ラストワン賞の中身は伏せる");
       assert.equal(await prizes.evaluateAll(items => items.filter(n => n.scrollWidth > n.clientWidth + 1).length), 0, "当たる物の行が横にはみ出さない");

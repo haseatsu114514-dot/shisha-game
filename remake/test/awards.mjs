@@ -14,6 +14,8 @@ const { AFFINITY_RANK_PTS } = await import("../js/core/stats.js");
 const T = await import("../js/core/play-tiers.js");
 const { TRANSFER_PROGRESS_KEYS, parseTransferProgress, mergedTransferProgress } = await import("../js/core/transfer-progress.js");
 const { MINTO_CHEKIS } = await import("../js/core/minto-cheki-data.js");
+const { freeTicketsPerDraw } = await import("../js/core/rules.js");
+const { freeTicketCount } = core;
 
 const root = new URL("../", import.meta.url);
 // CI の quick は画像を取り出さない sparse checkout なので、Git に登録済みの絵も「ある」と数える
@@ -58,10 +60,10 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
     const r = a.reward;
     assert(Object.keys(r).length > 0, `${a.id}: has a reward`);
     for (const key of Object.keys(r)) assert(["money", "exp", "any", "body", "sense", "wisdom", "flavors", "kuji"].includes(key), `${a.id}: reward ${key}`);
-    // くじの無料券: 報酬の一つとして一部だけ、3枚セット。限定台くじは使わない
-    for (const [grade, n] of Object.entries(r.kuji || {})) {
-      assert.equal(n, D.KUJI_TICKET_SET, `${a.id}: kuji tickets are a set of 3`);
-      assert(kujiGrades[grade] && !kujiGrades[grade].limited, `${a.id}: ${grade} is a regular kuji`);
+    // くじの無料券: 報酬の一つとして一部だけ。枚数は、どこかの（限定台くじ以外の）くじを3回引ける分（1枚500円分・GCH25）
+    if ("kuji" in r) {
+      assert(Number.isInteger(r.kuji) && r.kuji > 0, `${a.id}: kuji tickets are a count`);
+      assert(Object.values(kujiGrades).some(g => !g.limited && freeTicketsPerDraw(g.price) * D.KUJI_TICKET_SET === r.kuji), `${a.id}: ${r.kuji}枚は、あるくじの3回分`);
     }
     for (const id of Object.keys(r.flavors || {})) assert(flavorIds.has(id), `${a.id}: flavor ${id} exists`);
   }
@@ -375,20 +377,29 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   assert(met(s).has("slot_first") && !met(s).has("slot_ceiling") && !met(s).has("slot_big10") && !met(s).has("slot_six"));
   s.reel.note = { maxGap: A.SLOT_CEILING, big: 7, overlapBig: 3, hints: [{ text: A.SLOT_SIX_HINT }] };
   assert(met(s).has("slot_ceiling") && met(s).has("slot_big10") && met(s).has("slot_six"));
-  // 無料券: くじごとに持ち、1枚ずつ使う。限定台くじの券（kujiTickets）とは別
+  // 無料券: くじごとには分けず枚数だけ持ち、1回の値段の500円ごとに1枚使う（GCH25）。限定台くじの券（kujiTickets）とは別
   const K = await import("../js/daily/kuji-tickets.js");
   const k = core.newState();
-  assert.deepEqual(k.kujiFree, {});
-  assert.equal(K.grantFreeKujiTickets("g1000", 3, k), 3);
-  assert.equal(K.freeKujiTickets("g1000", k), 3);
+  assert.equal(k.kujiFree, 0);
+  assert.equal(K.grantFreeKujiTickets(3, k), 3);
+  assert.equal(K.freeKujiTickets(k), 3);
   assert.equal(K.kujiTickets(k), 0, "限定台くじの券は増えない");
-  assert(K.spendFreeKujiTicket("g1000", k) && K.spendFreeKujiTicket("g1000", k) && K.spendFreeKujiTicket("g1000", k));
-  assert(!K.spendFreeKujiTicket("g1000", k), "0枚より下にしない");
-  assert.deepEqual(k.kujiFree, {});
-  // 周回へ持ち越す（受け取りは全セーブで1回だけなので）
+  assert.deepEqual([500, 1000, 3000, 5000].map(freeTicketsPerDraw), [1, 2, 6, 10], "1枚500円分: 1,000円のくじは2枚で1回");
+  assert(!K.spendFreeKujiTickets(freeTicketsPerDraw(3000), k), "足りなければ使わない");
+  assert.equal(k.kujiFree, 3);
+  assert(K.spendFreeKujiTickets(2, k) && K.spendFreeKujiTickets(1, k));
+  assert(!K.spendFreeKujiTickets(1, k), "0枚より下にしない");
+  assert.equal(k.kujiFree, 0);
+  assert.equal(K.grantFreeKujiTickets(200, k), 99, "上限は99枚");
+  // 昔のくじごとの無料券は、その時の値打ち（1回の値段÷500円）で枚数に直す（シーシャくじ3枚＋機材くじ3枚＝3＋6枚）
+  assert.equal(freeTicketCount({ g1000: 3, g3000: 3 }), 9);
+  assert.equal(freeTicketCount({ g10000: 3, g20000: 5, bad: 2, g1000: -1 }), 30, "限定台くじ・知らないID・負の値は数えない");
+  // 周回へ持ち越す（受け取りは全セーブで1回だけなので）。昔の形のままでも枚数で渡す
   const { buildCarryPackage } = await import("../js/core/carry.js");
+  k.kujiFree = 4;
+  assert.equal(buildCarryPackage(k).kujiFree, 4);
   k.kujiFree = { g3000: 2 };
-  assert.deepEqual(buildCarryPackage(k).kujiFree, { g3000: 2 });
+  assert.equal(buildCarryPackage(k).kujiFree, 4);
 }
 
 // ---- 恋人の人数で迎えるエンディング（第5章のフィナーレを読み終えた保存）
@@ -449,14 +460,13 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   assert.deepEqual(R.claimStatus("first_shift"), { ok: false, reason: "未獲得" });
   A.grantAwards(["first_shift", "smoke_three_stars", "bond_steve", "ch1_clear", "holiday_short", "slot_first", "slot_six"], { notify: false });
   assert.equal(A.unclaimedAwardCount(), 7);
-  assert.equal(R.rewardText(D.AWARD_BY_ID.platinum.reward), "火種3・100,000円・特注台くじ無料券3枚");
+  assert.equal(R.rewardText(D.AWARD_BY_ID.platinum.reward), "火種3・100,000円・くじ無料券30枚");
   // お金
   assert.equal(await R.claimAward("first_shift"), "5,000円");
-  // くじの無料券（くじごとに持つ）
-  assert.equal(await R.claimAward("holiday_short"), "シーシャくじ無料券3枚");
-  assert.equal(core.state.kujiFree.g1000, 3, "無料券はくじごとに持つ");
-  assert.match(fs.readFileSync(new URL("../js/daily/kuji-tickets.js", import.meta.url), "utf8"), /export function freeKujiTickets[\s\S]*KUJI_TICKET_MAX/, "上限は限定台くじの券と同じ99");
-  assert.equal(R.REWARD_TICKET_MAX, 99);
+  // くじの無料券（どのくじにも使える枚数・GCH25）
+  assert.equal(await R.claimAward("holiday_short"), "くじ無料券3枚");
+  assert.equal(core.state.kujiFree, 3, "無料券はくじごとに分けず枚数だけ持つ");
+  assert.match(fs.readFileSync(new URL("../js/core/award-rewards.js", import.meta.url), "utf8"), /FREE_TICKET_MAX, freeTicketCount/, "上限はくじ売り場の無料券と同じ");
   assert.equal(core.state.money, 6000);
   assert.equal(await R.claimAward("first_shift"), null, "二度は受け取れない");
   assert.deepEqual(R.claimStatus("first_shift"), { ok: false, reason: "受け取り済み" });
@@ -466,10 +476,10 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   assert.equal(core.state.growth.hidane.any - fireBefore, 2);
   const xpBefore = core.state.growth.xp;
   assert.equal(await R.claimAward("ch1_clear"), "経験値150");
-  assert.equal(await R.claimAward("slot_first"), "シーシャくじ無料券3枚");
-  assert.equal(core.state.kujiFree.g1000, 6);
-  assert.equal(await R.claimAward("slot_six"), "機材くじ無料券3枚");
-  assert.deepEqual(core.state.kujiFree, { g1000: 6, g3000: 3 });
+  assert.equal(await R.claimAward("slot_first"), "くじ無料券3枚");
+  assert.equal(core.state.kujiFree, 6);
+  assert.equal(await R.claimAward("slot_six"), "くじ無料券6枚");
+  assert.equal(core.state.kujiFree, 12);
   assert.equal(core.state.growth.xp - xpBefore, 150, "章の倍率は掛けない");
   // スティーブの推しフレーバー（マウンテンミスト）は第3章から売る。第1章では待つ。章が来れば1箱（50g）
   assert.equal(DB.flavorById.mountain_mist.chapter_min, 3);

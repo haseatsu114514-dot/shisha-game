@@ -1,5 +1,5 @@
 // 周回開始（Issue #1228、NGPLUS-DESIGN.md §2・§3.3〜§3.5・§8）。
-import { state, newState, newCycleId, setState, save, STAT_KEYS } from "./state.js";
+import { state, newState, newCycleId, setState, save, STAT_KEYS, freeTicketCount } from "./state.js";
 import { readCycleMeta } from "./cycle-meta.js";
 import { MAX_MONEY, KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT } from "./rules.js";
 import { maxStamina } from "./stats.js";
@@ -53,6 +53,8 @@ export function startNextCycle(pkg, options = {}) {
     }
   }
   if (groups.money) next.money = Math.min(MAX_MONEY, next.money);
+  // くじの無料券は枚数（昔のパッケージのくじごとの形も、どのくじにも使える枚数に直す・GCH25）
+  next.kujiFree = freeTicketCount(next.kujiFree);
   // flags はパッケージ側で carry 判定済みなので、グループ選択によらず適用する。
   if (Object.hasOwn(pkg, "flags")) next.flags = structuredClone(pkg.flags);
   // KJ05: くじ限定の台と第5章の限定台くじの箱は、どう作ったパッケージから始めても持ち越さない（くじ券は newState の0のまま）。
