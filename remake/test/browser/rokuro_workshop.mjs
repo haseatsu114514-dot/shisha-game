@@ -58,7 +58,9 @@ await suite("rokuro-workshop", async check => {
     }, { times: 1 });
     await visit(page);
     await page.locator(dt("rokuro-play")).click();
-    await frame.locator("#keep").click({ timeout: 30000 });
+    // 自動操縦（pilot=auto・rate=4）の所要時間は端末の描画速度で大きく変わる（1コマの進み幅に上限があり、
+    // 低速な端末では実時間比で遅れる）。30秒では CI の低速ランナーで結果に届かないことがある（#4752 の切り分け）。
+    await frame.locator("#keep").click({ timeout: 90000 });
     await mapAt(page, 34, 1);
     const fired = await stateOf(page);
     assert.equal(fired.money, 12000);
@@ -141,7 +143,7 @@ await suite("rokuro-workshop", async check => {
     assert.equal(query.get("tiers"), "easy,normal,hard", "中級までクリア済みなら上級まで選べる");
     assert.equal(query.get("tier"), "hard", "開いている中でいちばん上の段から");
     assert.equal(query.get("cleared"), "easy,normal");
-    await page.frameLocator(dt("rokuro-frame")).locator("#keep").click({ timeout: 30000 });
+    await page.frameLocator(dt("rokuro-frame")).locator("#keep").click({ timeout: 90000 });
     assert.equal(await page.evaluate(() => window.kilnVisit), true);
     const s = await stateOf(page);
     assert.equal(s.flags._rokuro_pending.tier, "hard");
