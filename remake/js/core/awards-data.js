@@ -49,8 +49,9 @@ const tickets = grade => ({ kuji: Object.freeze({ [grade]: KUJI_TICKET_SET }) })
 export const ROMANCE_AWARDS = Object.freeze(["first_lover", "two_timer", "lovers_2", "lovers_3", "lovers_8", "bonds_all", "solo_clear", "womanizer_clear", "harem_clear"]);
 const REWARDS = Object.freeze({
   craft_s: { exp: 100 }, craft_ss: { any: 1 }, smoke_three_stars: { any: 2 },
-  first_crown: { money: 10000 }, ch1_clear: { exp: 150 }, ch2_clear: { exp: 200 }, ch3_clear: { exp: 250 },
-  ch4_win: { money: 20000 }, ch4_clear: { exp: 300 }, ch5_win: { any: 2 }, ch5_clear: { any: 1, money: 50000 },
+  // 大会の1位のアワードは経験値（賞金は大会の結果でそのまま渡す。2026-12-04 オーナー「やはり賞金は賞金にして　アワードは何か経験値とかでいいや　一度きりの」）
+  first_crown: { exp: 150 }, ch1_clear: { exp: 150 }, ch2_clear: { exp: 200 }, ch3_clear: { exp: 250 },
+  ch4_win: { exp: 300 }, ch4_clear: { exp: 300 }, ch5_win: { any: 2 }, ch5_clear: { any: 1, money: 50000 },
   first_lover: { exp: 100, any: 1 }, first_shift: { money: 5000 }, axe_ace: { body: 1, any: 1 }, camel_win: { sense: 1, any: 1 },
   minto_cheki: { flavors: { mint: 1 } }, platinum: { any: 3, money: 100000, ...tickets("g10000") },
   two_timer: { exp: 150, any: 1 }, wide_circle: { exp: 200 }, three_shops: { money: 30000 }, no_shuffle: { wisdom: 1 },

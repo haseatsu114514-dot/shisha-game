@@ -29,6 +29,7 @@ async function setup(page, { introduced = false, run = false } = {}) {
       _lime_opened: true, _lime_tut: true });
     if (introduced) s.flags._samechan_cinema_introduced = true;
     s.flags._vertical_map_tutorial_done = true; // 縦の地図の初回の説明（スポットライト）は map_reveals.mjs の担当。ここでは出さない
+    s.flags._award_tutorial = 4; // はじめてのアワードの案内は look_vertical.mjs の担当
     s.story.samechan = 4; s.met.samechan = true; s.affinity.samechan = 20;
     s.stats = { technique: 31, sense: 31, guts: 31, charm: 31, insight: 31 };
     C.core.config.bgmVolume = 0;

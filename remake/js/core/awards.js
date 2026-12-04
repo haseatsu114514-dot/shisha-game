@@ -211,7 +211,11 @@ export function readAwards() {
 
 function writeLedger(ledger) {
   memory = ledger; // 書けなくても開いている間は覚えておき、次の獲得でもう一度書く
-  try { localStorage.setItem(AWARDS_KEY, JSON.stringify(ledger)); return true; } catch { return false; }
+  let written = false;
+  try { localStorage.setItem(AWARDS_KEY, JSON.stringify(ledger)); written = true; } catch { written = false; }
+  // 獲得・受け取りのたびに、MENU の数（daily/hud.js）と縦画面の案内（looks/vertical/award-tutorial.js）が読み直す
+  emit("awards-changed");
+  return written;
 }
 
 /** 本編のページだけが獲得できる（試遊・確認用のページは記録しない）。Node の検査では常に有効。 */

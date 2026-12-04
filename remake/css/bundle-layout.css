@@ -47,6 +47,13 @@
 .dmenu .dm-tab .dm-icon { font-size: max(22px, var(--dm-min)); line-height: 1; }
 .dmenu .dm-tab .dm-label { font-size: max(18px, var(--dm-min)); font-weight: 700; line-height: 1.2; white-space: nowrap; }
 .dmenu .dm-tab:hover { background: var(--dm-lav-soft); }
+/* アワードの札（#4619）: タブの下に、タブと同じ形で置く（押すとアワードの一覧が開く）。受け取れるご褒美の数は LIME の未読と同じ赤丸 */
+.dmenu .dm-awards { position: relative; margin-top: 6px; }
+.dmenu .dm-awards .dm-badge {
+  position: absolute; right: 10px; top: 10px; box-sizing: border-box; min-width: 24px; height: 24px; padding: 0 7px;
+  display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #f00; color: #fff;
+  font: 700 max(14px, var(--dm-min))/1 var(--font); font-style: normal; letter-spacing: 0; pointer-events: none;
+}
 .dmenu .dm-tab.on {
   color: #fff; border-color: var(--dm-lav);
   background: url("../img/ui/paper/lavender.webp") center / 256px repeat, var(--dm-lav); box-shadow: inset 0 0 0 1px #c3a9d566;
@@ -273,6 +280,15 @@
 
 /* ---------------------------------------------------------------- HUD：火種の印は MENU の右上、能力アップの光も MENU に当たる */
 .hud-menu .hidane-badge { right: -9px; top: -9px; }
+/* まだ受け取っていないアワードのご褒美の数（#4619・2026-12-04 オーナー「limeとかみたいに1とか2とか」）: LIME の未読と同じ赤丸に数字。
+   火種の印（右上）と重ならないよう左上に置く */
+.hud-menu { position: relative; }
+.hud-menu .award-badge {
+  position: absolute; left: -9px; top: -9px; box-sizing: border-box; min-width: 20px; height: 20px; padding: 0 5px;
+  display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #f00; color: #fff;
+  font: 700 12px/1 var(--font); font-style: normal; letter-spacing: 0; white-space: nowrap; pointer-events: none;
+}
+.hud-menu .award-badge[hidden] { display: none; }
 .hud-menu .hud-gain {
   position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;
   background: radial-gradient(circle, #fff 0 18%, var(--gain-color) 38%, transparent 72%); pointer-events: none;
