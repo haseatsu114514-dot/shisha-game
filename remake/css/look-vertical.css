@@ -171,16 +171,24 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-bar.st[data-health="exhausted"] > i, .vt-bar.st[data-health="danger"] > i { background: linear-gradient(90deg, #ff6b5e, #ffa59b); box-shadow: none; }
 
 /* ───────── 立ち絵と一枚絵 ───────── */
+/* 立ち絵の呼吸アニメ（#4809）。独立プロパティ translate / scale を使い、既存の transform（enter / leave / active / back）と合成する。
+   既定は「よく動く」（4.2s・-0.6%・1.011）。デバッグメニューで <html> に .vt-breath-calm を付けると「落ち着いた」（6.4s・-0.28%・1.005）へ切り替える。 */
+:root { --vt-breath-name: vt-breathe; --vt-breath-name-flip: vt-breathe-flip; --vt-breath-dur: 4.2s; }
+:root.vt-breath-calm { --vt-breath-name: vt-breathe-calm; --vt-breath-name-flip: vt-breathe-calm-flip; --vt-breath-dur: 6.4s; }
 .vt-actors { position: absolute; inset: 0; }
-.vt-actor { position: absolute; max-width: none; transform-origin: 50% 32%; filter: drop-shadow(0 calc(var(--u)) calc(2 * var(--u)) #0009); transition: left 0.5s var(--ease-out), top 0.5s var(--ease-out), height 0.5s var(--ease-out), filter 0.3s, transform 0.35s var(--ease-out), opacity 0.4s; }
+.vt-actor { --vt-actor-breath: var(--vt-breath-name); position: absolute; max-width: none; transform-origin: 50% 32%; filter: drop-shadow(0 calc(var(--u)) calc(2 * var(--u)) #0009); transition: left 0.5s var(--ease-out), top 0.5s var(--ease-out), height 0.5s var(--ease-out), filter 0.3s, transform 0.35s var(--ease-out), opacity 0.4s; animation: var(--vt-actor-breath) var(--vt-breath-dur) ease-in-out infinite; }
 .vt-actor.active { z-index: 2; transform: scale(1.03); }
 .vt-actor.back { filter: brightness(0.56) saturate(0.82) drop-shadow(0 calc(var(--u)) calc(2 * var(--u)) #0009); transform: translateY(calc(0.9 * var(--u))) scale(0.97); }
 .vt-actor.hush { filter: brightness(0.8) saturate(0.92) drop-shadow(0 calc(var(--u)) calc(2 * var(--u)) #0009); }
 .vt-actor.enter { opacity: 0; transform: translateY(calc(2.6 * var(--u))) scale(1.03); }
-.vt-actor.flip { scale: -1 1; }
-.vt-actor.hop { animation: vt-hop 0.34s var(--ease-out); }
+.vt-actor.flip { --vt-actor-breath: var(--vt-breath-name-flip); scale: -1 1; }
+.vt-actor.hop { animation: var(--vt-actor-breath) var(--vt-breath-dur) ease-in-out infinite, vt-hop 0.34s var(--ease-out); }
 .vt-actor.leave { opacity: 0; transform: translateY(calc(1.6 * var(--u))); pointer-events: none; }
 @keyframes vt-hop { 0% { translate: 0 0; } 38% { translate: 0 calc(-1 * var(--u)); } 100% { translate: 0 0; } }
+@keyframes vt-breathe { 0%, 100% { translate: 0 0; scale: 1; } 50% { translate: 0 -0.6%; scale: 1.011; } }
+@keyframes vt-breathe-flip { 0%, 100% { translate: 0 0; scale: -1 1; } 50% { translate: 0 -0.6%; scale: -1.011 1.011; } }
+@keyframes vt-breathe-calm { 0%, 100% { translate: 0 0; scale: 1; } 50% { translate: 0 -0.28%; scale: 1.005; } }
+@keyframes vt-breathe-calm-flip { 0%, 100% { translate: 0 0; scale: -1 1; } 50% { translate: 0 -0.28%; scale: -1.005 1.005; } }
 .vt-cg { position: absolute; inset: 0; transition: opacity 0.3s; }
 .vt-cg > i { position: absolute; inset: 0; background-repeat: no-repeat; }
 .vt-cg-fill { background-size: cover; background-position: center; filter: blur(calc(2.4 * var(--u))) brightness(0.55); transform: scale(1.1); }
