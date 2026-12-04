@@ -144,7 +144,8 @@ for (const judge of ["uezono", "samechan", "dr_charcoal", "sensu", "emil", "da_s
   }
 }
 // 各会場の実際の審査席で、共通の講評にその章の単体・ミックス用の講評が加わる。
-const venues = { 2: ["samechan", "dr_charcoal", "sensu"], 3: ["emil", "dr_charcoal", "sensu"], 4: ["sensu", "da_silva", "emil"] };
+const venues = { 2: ["samechan", "dr_charcoal", "sensu"], 3: ["emil", "dr_charcoal", "sensu", "uezono"],
+  4: ["sensu", "da_silva", "emil", "dr_charcoal"] };
 const random = Math.random;
 try {
   Math.random = () => 1 - Number.EPSILON;

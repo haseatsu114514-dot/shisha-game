@@ -189,10 +189,12 @@ await suite("ch3-tournament", async check => {
     assert.equal(before.flags._ch3_tournament.stage, "entry");
     assert.equal(before.flags._ch3_tournament.history.length, 0);
     assert.equal(before.tournament.lastRank, 1);
+    assert.match(await page.locator(t("entry")).innerText(), /千須・チャコール博士・エミル・上園/);
     await page.locator(t("start")).click();
     await page.locator(t("ready")).waitFor();
     let state = await get(page);
     assert(state.met.emil, "Emil must be known after the announced judge scene");
+    assert(state.met.uezono, "Uezono must be known after the announced judge scene");
     await page.locator(t("craft-start")).click();
     for (let round = 1; round <= 3; round++) {
       await page.locator(t("votes")).waitFor();
@@ -202,14 +204,14 @@ await suite("ch3-tournament", async check => {
       assert.deepEqual(await page.locator("[data-contestant]").evaluateAll(nodes =>
         nodes.map(node => node.dataset.contestant).sort()), ["ayatori", "hajime", "steve", "volk"]);
       assert.deepEqual(await page.locator(".judge-chip").evaluateAll(nodes =>
-        nodes.map(node => node.dataset.judge).sort()), ["dr_charcoal", "emil", "sensu"]);
+        nodes.map(node => node.dataset.judge).sort()), ["dr_charcoal", "emil", "sensu", "uezono"]);
       assert.match(await page.locator(".ch2-contest-judges").textContent(), /エミル|Emil/);
       const explanation = await page.locator(t("vote-reason")).innerText();
       if (round === 1) assert.doesNotMatch(explanation, /鋭い苦みの余韻/, "No tasting effect before service");
       if (round === 2) assert.match(explanation, /千須は水を飲んだ.*綾取の直後にはじめを試喫.*比較-2/s,
         "Show the actual palate trap that affected Hajime");
-      if (round === 3) assert.match(explanation, /鋭い苦みは直後の比較に残らなかった/,
-        "Show when the same tactic failed because of order and water");
+      if (round === 3) assert.match(explanation, /上園.*綾取の直後にヴォルクを試喫.*比較-1/s,
+        "The fourth judge's tasting order can affect a different contestant");
       await assertFits(page, ".ch2-contest .btn, .ch2-contest-rival, .judge-chip");
       if (round === 1) {
         const first = structuredClone(state.flags._ch3_tournament.votes);
@@ -244,7 +246,7 @@ await suite("ch3-tournament", async check => {
     await page.locator(t("result")).waitFor();
     const continuous = await get(page);
     const reasons = await page.locator(".judge-deduction").allTextContents();
-    assert.equal(reasons.length, 3);
+    assert.equal(reasons.length, 4);
     const finalCare = await page.evaluate(() => JSON.parse(window.finalCareSave));
     assert.equal(finalCare.flags._ch3_tournament.stage, "tasting");
     assert.deepEqual(finalCare.flags._ch3_tournament.craft.parts, continuous.flags._ch3_tournament.craft.parts,
@@ -261,7 +263,7 @@ await suite("ch3-tournament", async check => {
     await page.locator('[data-test="slot-1"]').click();
     await page.locator(t("result")).waitFor();
     assert.deepEqual(await page.locator(".judge-deduction").allTextContents(), reasons,
-      "Loading the final-care save must preserve all three deduction reasons");
+      "Loading the final-care save must preserve all four deduction reasons");
     state = await get(page);
     assert.deepEqual(state.flags._ch3_tournament.craft.parts, continuous.flags._ch3_tournament.craft.parts);
     assert.deepEqual(state.flags._ch3_tournament.votes, continuous.flags._ch3_tournament.votes);
@@ -275,7 +277,7 @@ await suite("ch3-tournament", async check => {
     assert.equal(state.flags._ch3_tournament_won, undefined,
       "Winning result cannot clear the match before reading its result scene");
     const voteSum = Object.values(result.votes).map(row => Object.values(row).reduce((sum, points) => sum + points, 0));
-    assert.deepEqual(voteSum, [10, 10, 10], "Each judge must spend exactly ten points");
+    assert.deepEqual(voteSum, [10, 10, 10, 10], "Each judge must spend exactly ten points");
     const ch2 = structuredClone(state.flags._ch2_tournament);
     await page.locator(t("continue")).click();
     await page.locator(t("complete")).waitFor();
@@ -349,6 +351,7 @@ await suite("ch3-tournament", async check => {
       p.result = { attempt: 1, total: 93, rank: rows.find(row => row.id === "hajime").rank, win: true, rows, votes: structuredClone(p.votes), careHistory: craft.careHistory };
       p.history = [structuredClone(p.result)];
       core.state.met.emil = true;
+      core.state.met.uezono = true;
       core.save();
       void (await import("./js/chapters/ch3-tournament.js")).runChapterThreeTournament();
     });
@@ -374,8 +377,8 @@ await suite("ch3-tournament", async check => {
       const core = await import("./js/core/state.js");
       const model = await import("./js/chapters/ch3-tournament-state.js");
       const p = model.tournamentProgress(core.state);
-      p.stage = "result"; p.step = 11; p.voted = 4; p.attempts = 1;
-      p.votes = Object.fromEntries(model.JUDGES.map(judge => [judge,
+      p.stage = "result"; p.step = 11; p.voted = 4; p.attempts = 1; p.rulesVersion = 3;
+      p.votes = Object.fromEntries(model.judgesFor(p).map(judge => [judge,
         { hajime: 0, ayatori: 3, steve: 2, volk: 5 }]));
       p.quality = { hajime: 40, ayatori: 82, steve: 80, volk: 84 };
       const rows = model.standings(p);
@@ -387,6 +390,7 @@ await suite("ch3-tournament", async check => {
       void (await import("./js/chapters/ch3-tournament.js")).runChapterThreeTournament();
     });
     await page.locator(t("result")).waitFor();
+    assert.equal(await page.locator(".judge-chip").count(), 3, "A saved result keeps its original judge panel");
     assert.equal((await get(page)).flags._ch3_tournament.result.rank, 4);
     await page.locator(t("continue")).click();
     await page.locator(t("defeat")).waitFor();
@@ -401,6 +405,7 @@ await suite("ch3-tournament", async check => {
     await page.waitForFunction(() => window.__remake.state.flags._ch3_tournament.attempts === 2);
     state = await get(page);
     assert.equal(state.flags._ch3_tournament.history.length, 1);
+    assert.equal(Object.keys(state.flags._ch3_tournament.votes).length, 4, "The next attempt uses all four judges");
     assert.equal(state.flags._ch3_tournament.voted, 0);
     assert.equal(state.flags._ch3_tournament_won, undefined);
   }, { reducedMotion: "reduce" });

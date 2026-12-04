@@ -227,7 +227,7 @@ try {
     "トングを持つ。誰かと過ごした時間が、ふとよみがえった。",
     "（ましろちゃんの隣では、答えを急がずに座っていられた）",
     "（誰かにもらったものまで、消さなくていい）",
-    "帰郷した夜、水を先に出した客がいた。今日はホースを膝に置いて、待っている。",
+    "一台目を吸った客が、ホースを膝に置いて待っている。",
   ], "ch5 reflection recalls the People tab cast, not the ch4 eve trio");
   assert(ch4Eve.slice(1, 4).every((t) => !eves.ch5.includes(t)), "ch5 reflection repeated the ch4 eve");
   assert.equal(eves.plain[0], "トングを持つ。誰かと過ごした時間が、ふとよみがえった。");

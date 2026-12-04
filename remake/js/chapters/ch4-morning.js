@@ -3,6 +3,7 @@
 // その場にいる人は砂浜の顔ぶれと同じ決まり（ch4-beach.js の chapterFourBeachCast。同行者・到着を読んだ人・会ったヌール・♥5の男の友人）。
 // なるは一緒に歩くので一言の枠には入れない。好感度・能力・お金・日付は動かさない。読み終えた時だけ旗を立てる。
 import { chapterFourBeachCast, CH4_BEACH_RIVALS } from "./ch4-beach.js";
+import { chapterFourJudges } from "./ch4-tournament-state.js";
 
 export const CH4_MORNING_FLAG = "_ch4_morning_done";
 export const CH4_MORNING_CHEERS_MAX = 4;
@@ -59,13 +60,17 @@ export function chapterFourMorningScript(value, dialogues) {
  */
 export function chapterFourResultScript(source, value, dialogues) {
   const { cheers, more } = chapterFourMorningCheers(value);
-  if (!cheers.length) return source;
+  // 第4章の旧試合では実際に審査した人物だけが講評する。
+  const judges = chapterFourJudges(value?.flags?._ch4?.match);
+  const mainLines = judges.includes("dr_charcoal") ? source.lines
+    : source.lines.filter(line => line.speaker !== "dr_charcoal");
+  if (!cheers.length) return mainLines === source.lines ? source : { ...source, lines: mainLines };
   const lines = id => dialogues[id]?.lines || [];
   const lovers = new Set(value?.lovers || []);
   return {
     ...source,
     lines: [
-      ...source.lines,
+      ...mainLines,
       ...lines(CH4_AFTER_SCENES.open),
       ...cheers.flatMap(id => lines(lovers.has(id) && CH4_AFTER_SCENES.lovers[id] || CH4_AFTER_SCENES.cheers[id])),
       ...(more ? lines(CH4_AFTER_SCENES.more) : []),
