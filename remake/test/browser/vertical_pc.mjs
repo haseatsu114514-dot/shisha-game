@@ -95,6 +95,7 @@ await suite("vertical-pc", async (check) => {
     await page.locator(".loading-gate:not(.is-preparing)").waitFor({ state: "visible" });
     const box = await page.locator(".loading-gate").evaluate(new Function(`return (${MEASURE})`)());
     assert.deepEqual(columnProblems(box, PC.viewport), [], "ゲーム中のロード画面も縦の列に見える");
+    await page.waitForFunction(() => typeof window.finishLoad === "function");
     await page.evaluate(() => { window.finishLoad(); return window.loadingRun; });
     await waitScene(page, "title");
   }, { ...PC, pageEntry: entry });
@@ -109,6 +110,7 @@ await suite("vertical-pc", async (check) => {
       column: node.classList.contains("is-column"), viewport: node.classList.contains("is-viewport"), width: node.getBoundingClientRect().width,
     }));
     assert.deepEqual(gate, { column: false, viewport: true, width: WIDE_PHONE.viewport.width });
+    await page.waitForFunction(() => typeof window.finishLoad === "function");
     await page.evaluate(() => { window.finishLoad(); return window.loadingRun; });
     assert.equal(await page.locator("#rotate-hint").isVisible(), true, "横持ちスマホは回転案内側に戻る");
   }, { ...WIDE_PHONE, pageEntry: entry });
