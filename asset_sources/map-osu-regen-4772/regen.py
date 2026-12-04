@@ -14,7 +14,13 @@ python3 regen.py pixel <昼の原画>   描いた地図を、同じ構図のま�
 python3 regen.py night <昼の原画>   採用した昼の地図を、同じ街の夜にする → originals/night_NN.png
 python3 regen.py hires <原画> --size 2560x1440  採用した絵を、構図も中身も変えずに大きい画素数で描き直す
                                     → originals/hires_NN.png（#4800 で地図は 2560x1440 に決定）
-python3 regen.py export <昼> <夜>   採用した2枚を原画 assets/backgrounds/bg_osu_map_*.png（1920x1080）に書き出す
+python3 regen.py expand <原画> --size 2560x1440 [--n 2]  街を0.85倍に縮めて四方へ描き足す（下の段の店先を縦86%以内へ）
+                                    → originals/expand_NN.png（2026-12-05 オーナー「今までの画風で　サイズだけ今回の
+                                    マップ自体も縦にも広くしたり新しいエリア書いたりとかもしていいよ」）
+python3 regen.py shops <広げた昼> --size 2560x1440 [--n 2]  店の外観を、内装の背景と台詞で決まっている姿に合わせる
+                                    → originals/shops_NN.png（2026-12-05 オーナー「内装や外装が決まってる店はそれを守りたい
+                                    窓がある店なら景色とか」「背景を見ると2Fかなって店もある」）
+python3 regen.py export <昼> <夜>   採用した2枚を原画 assets/backgrounds/bg_osu_map_*.png（2560x1440）に書き出す
                                     （続けて python3 remake/tools/build_images.py と python3 tools/background_catalog.py sync）
 
 アイコンは「ここにこの店」の目印で、出来上がりの絵には描かせない。名所（線路と川・テレビ塔・楕円のガラス屋根の広場・
@@ -184,13 +190,93 @@ PIXEL = ("Image 1 is the finished daytime city map of a Japanese visual novel ga
          "anti-aliasing, no soft gradients. Keep exactly the same composition and camera: every street, crossing, building, "
          "shop front, vehicle, tree and landmark in the same place, the same size and the same colours, so that each shop is "
          "still easy to recognise. No text, no labels, no map pins.")
+# 街を縮める倍率と、縮めた街を置く位置（左・上からの百分率）。下の段の店先（今の縦97%）が 86% に、
+# 駅の建物の上端（今の7%）が10%近くに来る。ピンは 新x = 7.5 + 0.85x、新y = 3.55 + 0.85y で写り、生成後に実測で合わせる
+EXPAND_SCALE, EXPAND_AT = 0.85, (7.5, 3.55)
+EXPAND_AREAS = ("along the bottom, a quiet residential district: low two- and three-storey houses and small apartment "
+                "buildings with little gardens and balconies, a small neighbourhood park with trees and a sandpit, a coin "
+                "parking lot and a street lined with trees; along the left, the river and the elevated railway with the "
+                "train continue out of the picture, with ordinary city blocks below them; along the right, more office and "
+                "apartment blocks and the park trees continue; along the top, the rooftops of the city blocks beyond the "
+                "railway and around the tower plaza continue")
+EXPAND = ("Image 1 is the finished daytime city map of a Japanese visual novel game: a hand-painted isometric bird's-eye view "
+          "of a Japanese downtown. It has been shrunk and placed inside a larger canvas, and the plain grey margins around it "
+          "(about {l}% of the width on the left and on the right, {t}% of the height at the top and {b}% at the bottom) are "
+          "empty. Repaint the whole canvas as one finished, seamless illustration. Keep everything of the existing map exactly "
+          "where it is in the canvas and at the same size, with the same camera angle, lighting and painted style: every "
+          "street, building, shop front, tree, vehicle and these landmarks: {landmarks}.\n\n"
+          "Extend the town naturally into the margins so that the picture fills the whole canvas edge to edge with no border, "
+          "no frame and no visible seam: continue every street, the elevated railway, the train and the river where they "
+          "reach the old edge, on the same isometric grid (the same two diagonal street directions) and at the same scale as "
+          "the buildings next to them. New areas: {areas}. The new areas are ordinary parts of the same town: nothing in them "
+          "may look like a shop to visit, a landmark, a tower, a temple, a shrine, a stadium or a big sign.\n\n"
+          "No icons, map pins, labels, readable text, letters, numbers or logos anywhere in the picture (sign panels stay "
+          "plain). No shisha, hookah or water-pipe equipment.")
+# 広げた地図の上で、店の建物の位置（広げる前の BLEND_AT を、実測した写し方 新=t+s*旧 で写す）
+EXPAND_FIT = (0.85, 7.5, 3.55)
+# 店の外観の正本: 店内の背景（assets/backgrounds）・外観の背景・台詞（data/dialogue）から読んだもの。
+SHOP_LOOKS = {
+    # bg_tonari_inside_*: 2面の窓の外に同じ高さのビルとベランダの手すり。ch5_main「窓の外に、店先の黒板が見えた」
+    # 「外から中が見えない」。brand: 小さいが橙須の老舗（元は葉巻のバー）
+    "tonari": "tonari, a small long-established shisha lounge on the SECOND floor of an old narrow three-storey building on a "
+              "street corner: on the second floor, wooden-framed windows on both street sides with a narrow balcony railing, "
+              "warm light and a few small colourful mosaic hanging lamps and hanging green plants only faintly seen through the "
+              "glass; the ground floor below is a closed little shop with a shutter, and beside it a narrow doorway with stairs "
+              "up and a small A-frame chalkboard on the pavement",
+    # bg_kemurikusa_outside_night: 灰色のコンクリートのビルの1階、深緑の日よけ、焦げ茶の木枠の大きな窓、隣にシャッター
+    "naru": "KEMURIYA: a ground-floor shop in a grey concrete building: a deep green awning over a wide dark-wood-framed "
+            "window and a wooden door, a small chalkboard stand, a closed rolling shutter right next to it",
+    # bg_eden_shop: 窓のない、蔦とランタンの囲われた部屋。brand: 林檎の意匠（緑と赤）
+    "adam": "EDEN: a low old building whose walls are covered with ivy and vines, with no big shop windows, only a small "
+            "crimson door under a warm lantern, and two small potted apple trees at the entrance",
+    # peppermint: ミントとピンクの内装、レースのカーテンの窓。growth_lessons「窓から見える席」（通りから中が見える1階）
+    "minto": "PEPPERMINT: a ground-floor shop with a pastel mint-green front, a pink and white striped awning, a large window "
+             "with a white lace curtain facing the street, and a mint door with a small heart-shaped window",
+    # bg_fookah_showroom と ch1_rio: 1階が店（試飲席）、2階は黒いフィルムの窓のショールーム、外に非常階段、問屋街
+    "shop": "Dr.fookah: a dark grey and black three-storey building in a wholesale street: on the ground floor a bright shop "
+            "front with display windows and a half-raised rolling shutter with stacked cardboard boxes; on the second floor "
+            "windows covered with black film; a steel emergency staircase on its side wall",
+    # bg_cafe_*: 1階、大きなガラス戸の外にテラス席（籐の椅子・大理石の丸テーブル・黒い鉄の柵）、赤い日よけ、前に街路樹
+    "cafe": "Kissa Kohaku, a retro coffee shop on the ground floor: big glass doors and windows under a red scalloped awning, "
+            "opening onto a small outdoor terrace with rattan chairs and little round marble tables behind a black iron "
+            "railing, shaded by leafy street trees in front",
+    # bg_choizap_*: 白い壁に黄緑の差し色、1階のガラス越しにマシン。無人の24時間ジム
+    "choizap": "Sakutto Gym, an unmanned 24-hour gym: a white building with lime-green accent stripes and a glass ground floor "
+               "through which treadmills and weight racks are seen",
+    # bg_c_station_*: 床から天井までの窓が2面、外にビル群と木の上の方。brand: 店舗と同じビルにイベントホール
+    "c_station": "C.STATION: a modern mid-rise building that also holds an event hall: the shisha cafe is on the second and "
+                 "third floors behind floor-to-ceiling glass windows wrapping the corner, with teal sofas and warm string "
+                 "lights seen inside; a glass entrance lobby on the ground floor; leafy trees along the pavement reach up "
+                 "to the second floor",
+    # bg_shishark: 提灯の古い飲み屋の通り（電柱）に建つ木造2階建ての1階、青い店構え。lover_events「SHISHARKの屋上」
+    "shishark": "SHISHARK: the ground floor of an old two-storey wooden building in a narrow old street of small izakaya bars "
+                "with paper lanterns and utility poles: a cobalt-blue shop front with white wave patterns, round porthole "
+                "windows and a small shark figure above the door; a flat rooftop with a few string lanterns",
+    # bg_axe_lounge_night: 赤煉瓦の壁、黒い鉄枠の大きな窓のロフト
+    "axe_bar": "the axe-throwing bar: an old red-brick industrial building with large black steel-framed windows and a dark "
+               "timber entrance",
+    "ch5_to_tokyo": "Dr.fookah's warehouse: a grey warehouse with a loading bay and a delivery truck with a teal cab",
+}
+SHOPS = ("Image 1 is the daytime city map of a Japanese visual novel game: a hand-painted isometric bird's-eye view of a "
+         "Japanese downtown. Repaint the whole map as one finished, seamless illustration with exactly the same camera "
+         "angle, framing, painted style and town layout: every street, crossing, tree, vehicle and ordinary building in the "
+         "same place, the station on the elevated railway at the top left, and these landmarks unchanged: {landmarks}.\n\n"
+         "The buildings at the positions below (percent of the picture from the left and from the top) are places the "
+         "player visits. Their interiors and street fronts are already fixed in the game, so redraw each one to match its "
+         "description exactly: which floor the shop is on, its colours, its windows and what stands around it. Every one of "
+         "them must still stand on the same isometric grid at the same angle as its neighbours, about the same size as the "
+         "buildings next to it, with the same rooftop clutter and level of detail, so that it blends into the town:\n"
+         "{places}\n\n"
+         "No icons, map pins, labels, readable text, letters, numbers or logos anywhere in the picture (sign panels and the "
+         "chalkboards stay plain). No shisha, hookah or water-pipe equipment.")
 NIGHT = ("Image 1 is the finished daytime city map of a Japanese visual novel game. Image 2 is an older night version of the same "
          "town: use it only as the reference for the night lighting and colours. Repaint Image 1 as the same map at night: keep "
          "every street, building, shop front, landmark, tree and detail of Image 1 exactly where and as they are, with the "
          "same camera and framing, and change only the lighting: deep blue-violet night shading, warm glowing windows, lit "
          "shop fronts, street lamps and the warm glow of the shopping arcade, like Image 2. Keep the drawing style of Image 1 "
-         "exactly (for a flat vector map: flat colour fills, at most two flat shade steps, crisp edges, no painterly texture); "
-         "take only the colours of the night light from Image 2. No text, no labels, no map pins.")
+         "exactly (the same hand-painted look, line work and level of detail; for a flat vector map: flat colour fills, at "
+         "most two flat shade steps, crisp edges, no painterly texture); take only the colours of the night light from "
+         "Image 2, even where its town layout differs from Image 1. No text, no labels, no map pins.")
 
 
 def git_image(rel: str) -> Image.Image:
@@ -226,12 +312,13 @@ def png(im: Image.Image) -> bytes:
     buf = io.BytesIO(); im.save(buf, "PNG"); return buf.getvalue()
 
 
-def call(files, prompt, args, tag):
+def call(files, prompt, args, tag, mask=None):
     data = {"model": args.model, "prompt": prompt, "size": args.size, "quality": args.quality, "n": "1", "output_format": "png"}
     headers = {"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"}
     t0 = time.time()
     for attempt in range(3):
-        r = requests.post(API, headers=headers, data=data, files=files, timeout=1200)
+        sent = files + ([("mask", ("mask.png", mask, "image/png"))] if mask else [])
+        r = requests.post(API, headers=headers, data=data, files=sent, timeout=1200)
         if r.status_code == 200:
             break
         if r.status_code in (429, 500, 502, 503) and attempt < 2:
@@ -249,7 +336,8 @@ def call(files, prompt, args, tag):
         except FileExistsError:
             n += 1
     rec = {"file": dest.name, "sha256": hashlib.sha256(raw).hexdigest(), "model": args.model, "quality": args.quality,
-           "size": args.size, "endpoint": "images/edits", "inputs": [f[1][0] for f in files], "prompt": prompt,
+           "size": args.size, "endpoint": "images/edits", "inputs": [f[1][0] for f in files] + (["mask.png"] if mask else []),
+           "prompt": prompt,
            "seconds": round(time.time() - t0, 1)}
     with open(out / "log.jsonl", "a", encoding="utf-8") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
@@ -332,6 +420,42 @@ def night(args):
         print("\n".join(pool.map(lambda _: call(files, NIGHT, args, "night"), range(args.n))))
 
 
+def expand_canvas(name: str):
+    """縮めた街を置いた下絵と、描き足す所（余白と、つなぎ目の細い帯）を透明にしたマスク。"""
+    W, H = FINAL
+    src = Image.open(ROOT / "originals" / name).convert("RGB")
+    w, h = round(W * EXPAND_SCALE), round(H * EXPAND_SCALE)
+    x0, y0 = round(W * EXPAND_AT[0] / 100), round(H * EXPAND_AT[1] / 100)
+    canvas = Image.new("RGB", FINAL, (160, 160, 160))
+    canvas.paste(src.resize((w, h), Image.LANCZOS), (x0, y0))
+    mask = Image.new("RGBA", FINAL, (0, 0, 0, 0))
+    seam = round(W * 0.012)  # つなぎ目は描き直させる
+    mask.paste((0, 0, 0, 255), (x0 + seam, y0 + seam, x0 + w - seam, y0 + h - seam))
+    return canvas, mask  # 下絵はいつでも作り直せるので保存しない
+
+
+def expand(args):
+    canvas, mask = expand_canvas(args.names[0])
+    l, t = EXPAND_AT
+    b = round(100 - t - 100 * EXPAND_SCALE, 1)
+    prompt = EXPAND.format(l=l, t=t, b=b, landmarks=LANDMARKS, areas=EXPAND_AREAS)
+    files = [("image[]", ("expand_canvas.png", png(canvas), "image/png"))]
+    use_mask = None if args.no_mask else png(mask)
+    with ThreadPoolExecutor(args.n) as pool:
+        print("\n".join(pool.map(lambda _: call(files, prompt, args, "expand", use_mask), range(args.n))))
+
+
+def shops(args):
+    d = Image.open(ROOT / "originals" / args.names[0]).convert("RGB")
+    sc, tx, ty = EXPAND_FIT
+    places = "\n".join(f"- at about {tx + sc * x:.0f}% / {ty + sc * y:.0f}%: {SHOP_LOOKS[n]}"
+                        for n, ((x, y), _) in BLEND_AT.items())
+    prompt = SHOPS.format(landmarks=LANDMARKS, places=places)
+    files = [("image[]", (args.names[0], png(d), "image/png"))]
+    with ThreadPoolExecutor(args.n) as pool:
+        print("\n".join(pool.map(lambda _: call(files, prompt, args, "shops"), range(args.n))))
+
+
 def export(args):
     for tod, file in zip(("day", "night"), args.names):
         im = Image.open(ROOT / "originals" / file).convert("RGB").resize(FINAL, Image.LANCZOS)
@@ -342,17 +466,18 @@ def export(args):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["guide", "day", "fix", "fit", "blend", "hires", "flat", "pixel", "night", "export"])
+    ap.add_argument("mode", choices=["guide", "day", "fix", "fit", "blend", "hires", "flat", "pixel", "night", "expand", "shops", "export"])
     ap.add_argument("names", nargs="*")
     ap.add_argument("--model", default="gpt-image-2.6-sunburst")
     ap.add_argument("--quality", default="high")
     ap.add_argument("--n", type=int, default=1)
     ap.add_argument("--size", default=OUT_SIZE)
+    ap.add_argument("--no-mask", action="store_true", help="expand でマスクを送らない（描き足す所は灰色の余白だけで示す）")
     args = ap.parse_args()
     if args.mode == "guide":
         print(guide())
     else:
-        {"day": day, "fix": fix, "fit": fit, "blend": blend, "hires": hires, "flat": flat, "pixel": pixel, "night": night, "export": export}[args.mode](args)
+        {"day": day, "fix": fix, "fit": fit, "blend": blend, "hires": hires, "flat": flat, "pixel": pixel, "night": night, "expand": expand, "shops": shops, "export": export}[args.mode](args)
     return 0
 
 
