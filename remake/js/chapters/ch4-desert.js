@@ -1,5 +1,5 @@
 // 第4章ドバイ・砂丘のサンドボード（DESERT RIDE）の本編接続。
-// 宿の隣の砂漠ツアーのデスクで現地ガイドのヌール（characters.json の noor）と3回話すと、昼の外出「ヌールと砂丘へ」が地図に出る。
+// カフェ・オアシスでヌールに誘われると、店のメニューから昼のサンドボードに行ける。
 // 外出は昼の行動枠を1つ使う（value.slot を 1 にする。ラクダレースと同じで、同じ日の昼にもう一方へは行けない）。
 // 同じ外出の中の再挑戦は追加の行動を使わない。記録は state.desert、進み具合は flags._ch4_desert。
 // 報酬は初回完走の経験値（core/growth.js の awardActionExp。心得の盤が有効な時だけ入る）と、
@@ -9,7 +9,7 @@
 // ゲーム本体は minigames/desert-ride.js（保存を読まない）。台詞は data/dialogue/ch4_desert.json。
 import { state, save, config } from "../core/state.js";
 import { DB, loadConfessionDialogue } from "../core/data.js";
-import { showScreen, setBg, layers, toast } from "../core/ui.js";
+import { showScreen, setBg, layers, toast, modal } from "../core/ui.js";
 import { readDialogues } from "../core/chapter-data.js";
 import { play } from "../vn/engine.js";
 import { awardActionExp } from "../core/growth.js";
@@ -20,7 +20,7 @@ import { addMoney, gainAffinity, visitAffinity, prepareLoveAffinity, privateBond
 import { spendableMoney } from "../core/travel-budget.js";
 import { questionDoneKey } from "../core/affinity-stages.js";
 import { DESERT_TALKS, DESERT_INVITE_STAGE, NOOR_QUESTION_CHOICE, NOOR_FARIS_SCENES, noorFarisDue, completeNoorFaris, NOOR_CONFESSION, NOOR_OTHER_LOVER_FLAG, NOOR_VISIT_CONFESSION_FLAG, noorConfessionWaiting, noorStoryDue, completeNoorStory, DESERT_SCENES, DESERT_CAFE_PRICE, desertCafeVisit, completeDesertCafeVisit, DESERT_RACE_WIN_LINE, DESERT_NARU_LINES, DESERT_DIALOGUE_IDS, NOOR_STORY_FILE, NOOR_STORY_DIALOGUE_IDS, NOOR_CONFESSION_DIALOGUE_IDS, desertRivals, markNaruMet, DESERT_DIALOGUE_FILE, DESERT_GUIDE, desertTalkScene, completeDesertTalk,
-  desertOutingStatus, beginDesertOuting, desertRecords, recordDesertResult, desertProgress } from "./ch4-desert-progress.js";
+  desertOutingStatus, beginDesertOuting, desertRecords, recordDesertResult, desertProgress, DESERT_SPOT_IDS, CH5_NOOR_DESK_ID } from "./ch4-desert-progress.js";
 import { bondAfterNext, markBondAfterRead, loadBondAfterScenes } from "../core/bond-after.js";
 
 let dialogueTask = null;
@@ -45,6 +45,27 @@ export async function loadNoorConfession() {
 
 const firstLine = id => DB.dialogues[id]?.lines?.[0]?.text || "";
 let active = false;
+
+/** 店を選んだ時点では精算せず、利用する行動を確定する。 */
+export async function chooseOasisAction(spot) {
+  const owner = state, { day, slot } = owner;
+  const actions = spot.oasisActions;
+  const primary = actions.find(action => !action.unavailable);
+  const pick = await modal({
+    title: spot.label,
+    className: "oasis-choice",
+    body: actions.find(action => action.menuDetail)?.menuDetail || "1コマ使います。",
+    options: [...actions.map(action => ({
+      label: action.unavailable ? `${action.menuLabel}　${action.unavailableTag}` : action.menuLabel,
+      value: action.id,
+      test: action.id === DESERT_SPOT_IDS.dunes ? "oasis-sandboard" : action.id === CH5_NOOR_DESK_ID ? "oasis-talk" : "oasis-shisha",
+      primary: action === primary,
+      disabled: !!action.unavailable,
+    })), { label: "戻る", value: null, test: "oasis-back" }],
+  });
+  if (owner !== state || day !== state.day || slot !== state.slot) return null;
+  return actions.find(action => action.id === pick && !action.unavailable) || null;
+}
 
 /**
  * 地図からの入口。kind "desert_talk" はカフェ・オアシスで会話を1つ読んで確定（paid なら一台の代金 3,000円）、
@@ -125,7 +146,7 @@ export async function visitDesert(destination, { day, isCurrent = () => true, si
         const { playIntro } = await import("../vn/intro.js");
         if (current()) await playIntro(DESERT_GUIDE);
       }
-      if (id === DESERT_TALKS[DESERT_INVITE_STAGE - 1] && current()) toast("昼の行き先に「ヌールと砂丘へ」が加わった", { kind: "good" });
+      if (id === DESERT_TALKS[DESERT_INVITE_STAGE - 1] && current()) toast(paid ? "カフェ・オアシスでサンドボードを選べるようになった" : "昼の行き先に「ヌールと砂丘へ」が加わった", { kind: "good" });
       if (!await readStories() || !pair || !current()) return changed;
       // 段階の物語の後に、その日の数分の休憩として一度。好感度は動かさない
       if (await read(pair, bgUrl("bg_dubai_cafe_salim_day")) && completeNoorFaris(owner, pair, day)) save();
@@ -238,7 +259,7 @@ export async function visitDesert(destination, { day, isCurrent = () => true, si
 
 /**
  * 日常ループ（版2）の行き先の処理。戻り値は calendar の performSpot の形 { used, exerted, slotsUsed }。
- * デスクの会話は時間を使わない（used: false）。砂丘は visitDesert の中で昼の行動（slot）を使い済みなので slotsUsed: 0。
+ * カフェに入ると日常側で1コマ進む。砂丘は visitDesert の中で昼の行動（slot）を使うので slotsUsed: 0。
  * 体力は使わない（砂丘は気分転換。日常ループが外出のたびに経験値を足さないようにし、育成は初回完走の分だけにする）。
  * naru: false は第5章（なるを砂丘に呼ばない）。scene は第5章の書き出しの差し替え（visitDesert）。
  */

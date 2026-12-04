@@ -19,7 +19,7 @@ import { planeRide } from "../core/scene-motions.js";
 import { showHud } from "../daily/hud.js";
 import { CAMEL_DAILY_SPOT_ID, CAMEL_SCENES, CAMEL_STAGES, CH4_CAMEL_SCENE_FILES, CH5_CAMEL_MEET, camelDailySpot, camelRaceRecord, camelSceneBg,
   chapterFiveCamelMeetDue, advanceChapterFiveCamelMeet } from "./ch4-camel-progress.js";
-import { DESERT_CAFE_PRICE, DESERT_GUIDE, DESERT_SPOT_IDS, NOOR_LOVER_SCENES, completeDesertReunion, desertChapterFiveSpots, desertProgress,
+import { DESERT_CAFE_PRICE, DESERT_GUIDE, DESERT_SPOT_IDS, NOOR_LOVER_SCENES, completeDesertReunion, desertChapterFiveSpots, oasisMapSpot, desertProgress,
   noorConfessionWaiting, noorLoverReadFlag, noorLoverSceneDue, noorFarisDue, completeNoorFaris, desertDaytime, desertCafeVisit, completeDesertCafeVisit,
   CH5_NOOR_DESK_ID, CH5_NOOR_CAFE_CHATS, CH5_NOOR_DESK_CHATS } from "./ch4-desert-progress.js";
 import { spendableMoney } from "../core/travel-budget.js";
@@ -114,23 +114,23 @@ const NOOR_CAFE_AGAIN = "ch5_noor_cafe_again";
 // 第5章で読む書き出しの差し替え（第4章の宿・大会の前を前提にする言い方を使わない）。段階の数え方・報酬は元の id のまま（ch4-desert.js）。
 const CH5_NOOR_SCENES = Object.freeze({ ch4_noor_meet: "ch5_noor_meet", ch4_noor_cafe_4: "ch5_noor_cafe_4", ch4_desert_sunset_first: "ch5_noor_sunset_first" });
 const chapterFiveNoorScene = id => CH5_NOOR_SCENES[id] || id;
-const reunionOf = entry => entry.id === CAMEL_DAILY_SPOT_ID ? CAMEL_AGAIN : DUNES_AGAIN;
 
 // 店先の段階の位置。第5章の地図では Dr.fookah ドバイ店（40,50）の札に重なるので、右上へずらす（画面で確認。第4章の位置は変えない）
 const CH5_CAMEL_SHOP_AT = Object.freeze({ x: 48, y: 36 });
 
-/** 今のドバイの地図に足す行き先（ラクダレース場か店先・カフェ・オアシス・ヌールと砂丘へ）。 */
+/** 今のドバイの地図に足す行き先（ラクダレース場か店先・カフェ・オアシス）。 */
 export function chapterFiveDubaiLeisureSpots(value = state) {
   if (value?.chapter !== 5 || !inDubai(value)) return [];
   const camel = camelDailySpot(value, { region: DUBAI, kind: "ch5_dubai", stamina: 0 });
-  return [camel && chapterFiveCamelMeetDue(value) ? Object.freeze({ ...camel, ...CH5_CAMEL_SHOP_AT }) : camel, ...desertChapterFiveSpots(value, value.day)]
-    .filter(Boolean)
-    .map(entry => {
-      const noorTalk = entry.id === CH5_NOOR_DESK_ID || entry.id === DESERT_SPOT_IDS.desk;
-      const chain = noorTalk && desertCafeVisit(value, value.day)?.kind === "talk" && chainStageAt(value, CH5_NOOR_DESK_ID);
-      const reunion = entry.id !== CH5_NOOR_DESK_ID && !value.flags?.[reunionOf(entry).flag];
-      return !entry.unavailable && (chain || reunion) ? Object.freeze({ ...entry, hasNew: () => true }) : entry;
-    });
+  const camelPlace = camel && chapterFiveCamelMeetDue(value) ? { ...camel, ...CH5_CAMEL_SHOP_AT } : camel;
+  const camelNew = camelPlace && !camelPlace.unavailable && !value.flags?.[CAMEL_AGAIN.flag];
+  const actions = desertChapterFiveSpots(value, value.day).map(entry => {
+    const chain = entry.id !== DESERT_SPOT_IDS.dunes && desertCafeVisit(value, value.day)?.kind === "talk" && chainStageAt(value, CH5_NOOR_DESK_ID);
+    const reunion = entry.id !== CH5_NOOR_DESK_ID && !value.flags?.[DUNES_AGAIN.flag];
+    return !entry.unavailable && (chain || reunion) ? Object.freeze({ ...entry, hasNew: () => true }) : entry;
+  });
+  const camelPin = camelNew ? { ...camelPlace, hasNew: () => true } : camelPlace;
+  return [camelPin ? Object.freeze(camelPin) : null, oasisMapSpot(actions)].filter(Boolean);
 }
 /** 地図で選んだ行き先を、今行ける時だけ返す（行けない行き先は処理しない）。 */
 export const chapterFiveDubaiLeisureById = id => chapterFiveDubaiLeisureSpots().find(entry => entry.id === id && !entry.unavailable) || null;
@@ -198,9 +198,15 @@ export async function performDubaiSpot(spot, { staminaGuard, holdSaveUntilAction
   if (spot.id === TO_DUBAI_SPOT.id) return goToDubai(owner, holdSaveUntilActionEnds);
   if (spot.id === "ch5_dubai_home") return goHome(owner, holdSaveUntilActionEnds);
   if (spot.id === CAMEL_DAILY_SPOT_ID) return visitCamelTrack(owner);
-  if (spot.id === DESERT_SPOT_IDS.dunes) return visitDunes(spot, owner);
-  if (spot.id === DESERT_SPOT_IDS.desk) return visitNoorCafe(spot, owner);
-  if (spot.id === CH5_NOOR_DESK_ID) return visitNoorDesk(spot, owner);
+  if (spot.oasisActions) {
+    const { chooseOasisAction } = await import("./ch4-desert.js");
+    if (state !== owner) return unused;
+    const action = await chooseOasisAction(spot);
+    if (!action) return unused;
+    const result = await performOasisAction(action, owner);
+    return { ...result, completedSpot: action };
+  }
+  if ([DESERT_SPOT_IDS.dunes, DESERT_SPOT_IDS.desk, CH5_NOOR_DESK_ID].includes(spot.id)) return performOasisAction(spot, owner);
   if (spot.reflect) {
     const hours = openingStatus(MOSQUE_VISITING_HOURS, state);
     if (!hours.ok) { toast(hours.why || "今は見学の時間ではない"); return unused; }
@@ -265,6 +271,12 @@ export async function performDubaiSpot(spot, { staminaGuard, holdSaveUntilAction
   // 心得の盤で灯した授業があれば、会ったこの場で相談して習う（盤が無効な時は何もしない・SBD52）
   if (spot.teacher && state === owner) await consultLessons(spot.teacher, { bg: sceneBg(spot.preview, timeOfDay()).url });
   return { used: true, exerted: true };
+}
+
+function performOasisAction(action, owner) {
+  if (action.id === DESERT_SPOT_IDS.dunes) return visitDunes(action, owner);
+  if (action.id === DESERT_SPOT_IDS.desk) return visitNoorCafe(action, owner);
+  return visitNoorDesk(action, owner);
 }
 
 /**

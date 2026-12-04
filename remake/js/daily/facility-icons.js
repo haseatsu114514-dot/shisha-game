@@ -29,14 +29,13 @@ export const FACILITY_ICONS = Object.freeze({
   dubai_inn_lobby: single('map-facilities-dubai-inn-lobby.webp', '宿のロビー', [384, 311], [372, 80]),
   dubai_practice_hall: single('map-facilities-dubai-practice-hall.webp', '公式練習会場', [384, 269], [368, 67]),
   // MPI07（2026-11-02 オーナー「おまかせで」）: 後から入ったドバイの行き先
-  desert_tour_desk: single('map-facilities-desert-tour-desk.webp', '砂漠ツアーのデスク', [384, 333], [376, 136]),
-  desert_dunes: single('map-facilities-sandboarding.webp', 'サンドボードの砂丘', [384, 244], [380, 133]),
   fookah_storefront: single('map-facilities-fookah-storefront.webp', 'Dr.fookah の店先', [384, 286], [372, 109]),
   camel_race_track: single('map-facilities-camel-race-track.webp', 'ラクダレース場', [384, 276], [372, 109]),
   // #3022（2026-11-10 オーナー採用）: Dr.fookah の配送便。銀箱＋水色キャブのトラック（Grok 生成・清書済み）
   delivery_truck: single('map-facilities-delivery-truck.webp', '配送便', [384, 334], [346, 130]),
   dubai_residence: single('map-facilities-dubai-residence.webp', 'シェイクの屋敷', [384, 271], [379, 122]),
   dubai_courtyard: single('map-facilities-dubai-courtyard.webp', 'シェイクの屋敷の中庭', [384, 245], [380, 134]),
+  dubai_guest_room: single('map-facilities-dubai-guest-room.webp', 'シェイクの屋敷の客間', [384, 288], [337, 128]),
   air_travel: single('map-facilities-air-travel.webp', '飛行機', [384, 219], [380, 108]),
   tokyo_benten: single('map-facilities-tokyo-benten.webp', '池の弁天堂', [384, 246], [360, 66]),
   pottery_wheel: single('map-facilities-pottery-wheel.webp', '雲窯のろくろ工房', [384, 240], [360, 111]),
@@ -56,13 +55,13 @@ const SPOT_ICONS = Object.freeze({ kannon: 'kannondo', rest: 'home', cafe: 'koha
   // 2026-11-10 にオーナーが採用したので、行きも帰りもトラックのアイコンにする。新幹線の駅の絵は使わない（FACILITY_ICONS には残す）。
   ch5_to_tokyo: 'delivery_truck', ch5_tokyo_home: 'delivery_truck',
   ch5_to_dubai: 'air_travel', ch5_dubai_home: 'air_travel',
-  // MPI07: 砂漠ツアーのデスク・砂丘・ラクダレース場（店先は章の行き先データで絵を指定）
-  ch4_dubai_tour_desk: 'desert_tour_desk', ch4_dubai_dunes: 'desert_dunes', ch4_dubai_camel: 'camel_race_track',
+  // ラクダレース場（店先は章の行き先データで絵を指定）。
+  ch4_dubai_camel: 'camel_race_track',
   ch4_dubai_souq: 'dubai_souq', ch4_dubai_creek: 'dubai_creek', ch4_dubai_mosque: 'dubai_mosque', ch4_dubai_inn: 'dubai_inn',
   ch4_dubai_naru: 'dubai_inn_lobby', ch4_dubai_practice: 'dubai_practice_hall',
   // 第5章のドバイも同じ場所の絵（SLG05）
   ch5_dubai_souq: 'dubai_souq', ch5_dubai_creek: 'dubai_creek', ch5_dubai_mosque: 'dubai_mosque',
-  ch5_dubai_sheikh: 'dubai_residence', ch5_dubai_taiyo: 'dubai_courtyard', ch5_dubai_noor_desk: 'desert_tour_desk' });
+  ch5_dubai_sheikh: 'dubai_residence', ch5_dubai_taiyo: 'dubai_courtyard', ch5_dubai_guest: 'dubai_guest_room' });
 export const hasFacilityIcon = (spotId, art = SPOT_ICONS[spotId]) => typeof art === 'string' && Object.hasOwn(FACILITY_ICONS, art);
 
 // Morphology follows the alpha silhouette, rather than adding a rectangular backing.

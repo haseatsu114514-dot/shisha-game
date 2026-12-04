@@ -66,7 +66,10 @@ for (const [spot, store] of [['ch3_tokyo_mukai', 'ch3_mukai'], ['ch3_tokyo_enmak
   ['ch3_tokyo_volk', 'ch3_volk'], ['ch3_tokyo_club', 'ch3_club'], ['ch3_tokyo_shop', 'shop'], ['ch5_tokyo_mukai', 'ch3_mukai'],
   ['ch5_tokyo_steve', 'ch3_steve'], ['ch5_tokyo_volk', 'ch3_volk'], ['ch5_tokyo_shop', 'shop'], ['ch5_tokyo_club', 'ch3_club'], ['ch4_dubai_festa', 'ch4_festa'],
   ['ch4_dubai_shop', 'shop'], ['ch5_dubai_shop', 'shop'],
-  ['ch4_center_cafe', 'ch4_dubai_cafe'], ['ch4_alley_cafe', 'ch4_dubai_alley'], ['ch5_dubai_alley', 'ch4_dubai_alley']]) {
+  ['ch4_center_cafe', 'ch4_dubai_cafe'], ['ch4_alley_cafe', 'ch4_dubai_alley'], ['ch5_dubai_alley', 'ch4_dubai_alley'],
+  ['ch4_dubai_tour_desk', 'ch4_dubai_oasis'], ['ch5_dubai_noor_desk', 'ch4_dubai_oasis'],
+  ['ch3_tokyo_gym', 'choizap'], ['ch5_tokyo_gym', 'choizap'],
+  ['ch3_tokyo_kumogama', 'kumogama'], ['ch5_tokyo_kumogama', 'kumogama']]) {
   assert.ok(hasStoreLogo(spot), spot);
   assert.equal(Object.hasOwn(STORE_LOGOS, spot), false, `${spot}: an alias, not a second logo entry`);
   assert.equal(storeLogoUrl(spot), storeLogoUrl(store));
