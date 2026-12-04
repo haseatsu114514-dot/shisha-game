@@ -43,12 +43,12 @@ html:root[data-ui-theme="paper"] .saveload-modal .save-slot.auto .ss-label,
 html:root[data-ui-theme="paper"] .saveload-modal .save-slot.auto .ss-label small { color: var(--amber-ink); }
 
 /* 紙の上の小さな面（入れ子の豪華な枠を作らない。GUI31） */
-html:root[data-ui-theme="paper"] :is(.st-row, .shop-item, .dc-row, .hud-level, .hud-menu, .hud-stamina) {
+html:root[data-ui-theme="paper"] :is(.st-row, .shop-item, .dc-row, .hud-menu, .hud-stamina) {
   --text: var(--paper-ink); --text-dim: var(--paper-muted); --gold: var(--lavender); --gold-hi: var(--lavender);
   color: var(--paper-ink); background: var(--paper-card); border: 1px solid var(--paper-line);
   border-image: none; border-radius: 4px; box-shadow: none; filter: none;
 }
-html:root[data-ui-theme="paper"] :is(.hud-level, .hud-menu) { background: var(--paper); border-color: var(--ui-edge); box-shadow: 0 4px 10px #110a2240; }
+html:root[data-ui-theme="paper"] .hud-menu { background: var(--paper); border-color: var(--ui-edge); box-shadow: 0 4px 10px #110a2240; }
 html:root[data-ui-theme="paper"] .keepsake-card {
   color: var(--paper-ink); background: var(--paper-card); border-color: var(--paper-line);
 }

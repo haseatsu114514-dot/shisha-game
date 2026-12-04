@@ -107,7 +107,7 @@ export async function visitDjClub({ isCurrent = () => true, signal = null } = {}
             save(); toast(`「${item.name}」を買った。${item.effect}`, { kind: "good" });
           } }),
           el("p", { text: masteryLine(owner, "dj"), dataset: { test: "dj-mastery" } }),
-          // 三段階（#3779）: SET 1・2・3＝初級・中級・上級。B 以上で回しきるとその段をクリア、上級クリアで白火1つ
+          // 三段階（#3779）: SET 1・2・3＝初級・中級・上級。B 以上で回しきるとその段をクリア、上級クリアで火種1つ
           el("p", { text: tierLine(owner, "dj"), dataset: { test: "dj-tiers" } }),
           el("p.sub-note", { text: `${TIER_RULE_LINE}（クリアは B 以上で回しきる）`, dataset: { test: "dj-tier-rule" } }),
           el("div.sub-choices", DJ_SETS.map(set => el("button.big-choice", {
@@ -129,7 +129,7 @@ export async function visitDjClub({ isCurrent = () => true, signal = null } = {}
           if (!saved) return;
           save();
           if (saved.newBest) toast(`${DJ_SETS[result.set - 1].name} 自己ベスト ${result.rank}・${result.total}点`, { kind: "good" });
-          // 上級の白火の知らせは growth が出す。初級・中級は次の段のことを一言
+          // 上級の火種の知らせは growth が出す。初級・中級は次の段のことを一言
           if (saved.tiers.length && !saved.tiers.includes("hard")) toast(`${TIER_LABEL[saved.tiers.at(-1)]}クリア。次のセットで、もう一段上へ。`, { kind: "good" });
         } });
       if (!current()) break;

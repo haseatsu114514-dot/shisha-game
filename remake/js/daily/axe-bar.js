@@ -244,7 +244,7 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
     records[mode] = { plays: (previous?.plays || 0) + 1, last: entry,
       best: newBest ? entry : previous.best,
       ...(tierBests && Object.keys(tierBests).length ? { bests: Object.fromEntries(Object.entries(tierBests).map(([t, e]) => [AXE_TIER_DIVISION[t], e])) } : {}) };
-    // #3779 段のクリア: その部門の10投で、初級は B・中級と上級は A 以上だけ。初めての段なら一言（上級なら growth.js が白火を精算して知らせる）。
+    // #3779 段のクリア: その部門の10投で、初級は B・中級と上級は A 以上だけ。初めての段なら一言（上級なら growth.js が火種を精算して知らせる）。
     // 達人の記録（精算を呼ぶ）より先に確定する
     const clearedTier = axeTierClear(result);
     // アワード「十投の腕前」（#4619）: 上級の10投（段のクリアと同じ正式な10投）で S。クリアの線の A より上

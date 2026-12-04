@@ -53,6 +53,8 @@ export const CH2_NIGHTS = [
     // 選択の記録（_stk_kemuri_thermo_borrowed / _declined）は台本が付ける。試煙会を読み終えた保存には足さない。
     { id: "ch2_kemuri_thermometer", file: "ch2_main", bg: C_STATION_TASTING_BG, when: ({ flags }) =>
       !flags._ch2_read_remake_ch2_ageha_tasting },
+    { id: "ch2_samechan_tasting_seats", file: "ch2_main", bg: C_STATION_TASTING_BG, when: ({ flags }) =>
+      !flags._ch2_read_remake_ch2_ageha_tasting },
     { id: "remake_ch2_ageha_tasting", file: "ch2_ageha_story", bg: C_STATION_TASTING_BG },
     // 2-5 A（SPC28）: 試煙会の終わりに、あげはが初めての二人組へ吸い方を教える。苺を受け取った保存には足さない
     { id: "ch2_ageha_lesson", file: "ch2_story_extra", bg: C_STATION_TASTING_BG, when: ({ flags }) =>

@@ -6,6 +6,7 @@ export const STANDARD_SPEND = Object.freeze([2, 3, 2, 3]);
 // 準備・提供・一度目の調整・最終。審査員が票を厚く入れたい工程は共通しない。
 const JUDGE_PACE = {
   uezono: [[2, 4, 2, 2], [1, 5, 2, 2]],
+  samechan: [[1, 3, 2, 4], [1, 2, 3, 4]],
   dr_charcoal: [[3, 2, 3, 2], [4, 2, 2, 2]],
   sensu: [[0, 3, 2, 5], [0, 2, 4, 4]],
   emil: [[1, 2, 4, 3], [2, 2, 4, 2]],

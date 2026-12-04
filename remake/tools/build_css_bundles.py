@@ -62,7 +62,14 @@ def check_index(manifest: dict) -> list:
     expected = expected_index_links(manifest)
     if links != expected:
         return [f"index.html の stylesheet リンクがバンドル構成と一致しません: {links} != {expected}"]
-    return []
+    problems = []
+    templates = re.findall(r'<template id="styles-([^"]+)">([\s\S]*?)</template>', html)
+    deferred = {file: name for name, content in templates
+                for file in re.findall(r'<link rel="stylesheet" href="css/([^"]+)"', content)}
+    for seg in manifest["segments"]:
+        if deferred.get(seg["out"]) != seg.get("defer"):
+            problems.append(f"css/{seg['out']} の後読みtemplateが bundles.json の defer と一致しません")
+    return problems
 
 
 def main() -> int:
@@ -79,7 +86,7 @@ def main() -> int:
                 problems.append(f"バンドルが古いです。再生成してください: css/{seg['out']}")
         else:
             out_path.write_text(content, encoding="utf-8")
-            print(f"wrote css/{seg['out']} ({len(content)} bytes, {len(seg['files'])} files)")
+            print(f"wrote css/{seg['out']} ({out_path.stat().st_size} bytes, {len(seg['files'])} files)")
     if problems:
         for p in problems:
             print(f"ERROR: {p}", file=sys.stderr)

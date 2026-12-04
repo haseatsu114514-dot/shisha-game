@@ -2,6 +2,13 @@
 import { withLoading } from "../core/loading.js";
 import { state } from "../core/state.js";
 import { gameLoadingOptions } from "../core/loading-context.js";
+import { withMinigameStyles } from "../minigames/minigame-styles.js";
+
+export function craftStylesReady(mode) {
+  const sheets = ["craft", "craft-effects", "craft-paper", "craft-stage", "craft-vertical"];
+  if (mode === "tournament") sheets.push("tournament");
+  return withMinigameStyles(sheets);
+}
 // 本編の作業台は実際に長く待つときだけ漫画を出す。試遊の表示／読書記録は従来どおり。
 export function prepareBenchEntry(preparation, chapter, steps = [], { preview = false } = {}) {
   const ready = withLoading(({ report }) => {

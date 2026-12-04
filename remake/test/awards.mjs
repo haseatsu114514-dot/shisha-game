@@ -44,13 +44,25 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
   const flavorList = flavorData.flavors || flavorData;
   const flavorIds = new Set(flavorList.map(f => f.id));
   const people = Object.fromEntries(JSON.parse(fs.readFileSync(new URL("../../data/characters.json", import.meta.url), "utf8")).map(c => [c.id, c]));
+  const kujiGrades = JSON.parse(fs.readFileSync(new URL("../../data/kuji.json", import.meta.url), "utf8")).grades;
+  assert.equal(D.KUJI_TICKET_SET, 3);
+  // 恋愛・人との絆のアワードは、お金やくじではなく経験値と火種のセット（2026-12-03 AWD21）
+  for (const id of D.ROMANCE_AWARDS) {
+    const r = D.AWARD_BY_ID[id].reward;
+    assert(r.exp > 0 && r.any > 0 && !r.money && !r.kuji && !r.flavors, `${id}: 経験値と火種のセット`);
+  }
+  for (const id of ["first_lover", "two_timer", "lovers_2", "lovers_3", "lovers_8", "bonds_all", "solo_clear", "womanizer_clear", "harem_clear"]) assert(D.ROMANCE_AWARDS.includes(id), id);
+  assert.deepEqual(D.AWARDS.filter(a => a.reward.kuji).map(a => a.id).sort(),
+    ["holiday_short", "kuji_lastone", "platinum", "slot_ceiling", "slot_first", "slot_six"], "無料券は一部のアワードだけ（2026-12-03 AWD20）");
   for (const a of D.AWARDS) {
     const r = a.reward;
     assert(Object.keys(r).length > 0, `${a.id}: has a reward`);
     for (const key of Object.keys(r)) assert(["money", "exp", "any", "body", "sense", "wisdom", "flavors", "kuji"].includes(key), `${a.id}: reward ${key}`);
-    // くじの無料券: ゲーム系・ユニーク系は等級に合うくじを3枚。人ごとの絆は付けない。限定台くじは使わない
-    if (a.kind === "character") assert(!r.kuji, `${a.id}: no kuji tickets`);
-    else assert.deepEqual(r.kuji, { [D.TIER_KUJI_TICKETS[a.tier]]: 3 }, `${a.id}: kuji tickets`);
+    // くじの無料券: 報酬の一つとして一部だけ、3枚セット。限定台くじは使わない
+    for (const [grade, n] of Object.entries(r.kuji || {})) {
+      assert.equal(n, D.KUJI_TICKET_SET, `${a.id}: kuji tickets are a set of 3`);
+      assert(kujiGrades[grade] && !kujiGrades[grade].limited, `${a.id}: ${grade} is a regular kuji`);
+    }
     for (const id of Object.keys(r.flavors || {})) assert(flavorIds.has(id), `${a.id}: flavor ${id} exists`);
   }
   for (const c of D.AWARD_CHARACTERS) {
@@ -426,34 +438,38 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   const flavorData = JSON.parse(fs.readFileSync(new URL("../../data/flavors.json", import.meta.url), "utf8"));
   DB.flavorById = Object.fromEntries((flavorData.flavors || flavorData).map(f => [f.id, f]));
   DB.kuji = JSON.parse(fs.readFileSync(new URL("../../data/kuji.json", import.meta.url), "utf8"));
-  // 無料券のくじは実在し、限定台くじではない
-  for (const grade of Object.values(D.TIER_KUJI_TICKETS)) assert(DB.kuji.grades[grade] && !DB.kuji.grades[grade].limited, `${grade}: 通常のくじ`);
   const R = await import("../js/core/award-rewards.js");
   assert.match(fs.readFileSync(new URL("../js/daily/shop.js", import.meta.url), "utf8"), new RegExp(`FLAVOR_BOX_GRAMS = ${R.REWARD_BOX_GRAMS};`), "1箱のグラムは店と同じ");
-  assert.equal(R.rewardText(D.AWARD_BY_ID.axe_ace.reward), "白火1・才能の火1・上級機材くじ無料券3枚");
-  assert.equal(R.rewardText(D.AWARD_BY_ID.ch5_clear.reward), "白火1・50,000円・機材くじ無料券3枚");
+  assert.equal(R.rewardText(D.AWARD_BY_ID.axe_ace.reward), "火種1・紅火1");
+  assert.equal(R.rewardText(D.AWARD_BY_ID.ch5_clear.reward), "火種1・50,000円");
   assert.match(R.rewardText(D.AWARD_BY_ID.bond_sumi.reward), /カルダモン1箱$/);
   const s = core.newState();
   Object.assign(s, { day: 3, chapter: 1, money: 1000 });
   core.setState(s, null);
   assert.deepEqual(R.claimStatus("first_shift"), { ok: false, reason: "未獲得" });
-  A.grantAwards(["first_shift", "smoke_three_stars", "bond_steve", "ch1_clear"], { notify: false });
-  assert.equal(A.unclaimedAwardCount(), 4);
+  A.grantAwards(["first_shift", "smoke_three_stars", "bond_steve", "ch1_clear", "holiday_short", "slot_first", "slot_six"], { notify: false });
+  assert.equal(A.unclaimedAwardCount(), 7);
+  assert.equal(R.rewardText(D.AWARD_BY_ID.platinum.reward), "火種3・100,000円・特注台くじ無料券3枚");
   // お金
-  assert.equal(await R.claimAward("first_shift"), "5,000円・シーシャくじ無料券3枚");
+  assert.equal(await R.claimAward("first_shift"), "5,000円");
+  // くじの無料券（くじごとに持つ）
+  assert.equal(await R.claimAward("holiday_short"), "シーシャくじ無料券3枚");
   assert.equal(core.state.kujiFree.g1000, 3, "無料券はくじごとに持つ");
   assert.match(fs.readFileSync(new URL("../js/daily/kuji-tickets.js", import.meta.url), "utf8"), /export function freeKujiTickets[\s\S]*KUJI_TICKET_MAX/, "上限は限定台くじの券と同じ99");
   assert.equal(R.REWARD_TICKET_MAX, 99);
   assert.equal(core.state.money, 6000);
   assert.equal(await R.claimAward("first_shift"), null, "二度は受け取れない");
   assert.deepEqual(R.claimStatus("first_shift"), { ok: false, reason: "受け取り済み" });
-  // 火種（白火2）と経験値
+  // 火種2と経験値
   const fireBefore = core.state.growth?.hidane?.any || 0;
-  assert.equal(await R.claimAward("smoke_three_stars"), "白火2・上級機材くじ無料券3枚");
+  assert.equal(await R.claimAward("smoke_three_stars"), "火種2");
   assert.equal(core.state.growth.hidane.any - fireBefore, 2);
   const xpBefore = core.state.growth.xp;
-  assert.equal(await R.claimAward("ch1_clear"), "経験値150・シーシャくじ無料券3枚");
+  assert.equal(await R.claimAward("ch1_clear"), "経験値150");
+  assert.equal(await R.claimAward("slot_first"), "シーシャくじ無料券3枚");
   assert.equal(core.state.kujiFree.g1000, 6);
+  assert.equal(await R.claimAward("slot_six"), "機材くじ無料券3枚");
+  assert.deepEqual(core.state.kujiFree, { g1000: 6, g3000: 3 });
   assert.equal(core.state.growth.xp - xpBefore, 150, "章の倍率は掛けない");
   // スティーブの推しフレーバー（マウンテンミスト）は第3章から売る。第1章では待つ。章が来れば1箱（50g）
   assert.equal(DB.flavorById.mountain_mist.chapter_min, 3);

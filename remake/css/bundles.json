@@ -7,31 +7,87 @@
    ]
   },
   {
+   "out": "bundle-venue.css",
+   "files": [
+    "venue-host.css"
+   ]
+  },
+  {
+   "out": "bundle-trpg.css",
+   "files": [
+    "trpg.css"
+   ],
+   "defer": "trpg"
+  },
+  {
    "out": "bundle-1.css",
    "files": [
-    "trpg.css",
     "vn.css",
     "intro.css",
     "tonari-opening.css",
     "daily.css",
     "rule-sheet.css",
     "ch2-preview.css",
-    "ch2-tournament.css",
-    "ch3-wayfinding.css",
+    "ch2-tournament.css"
+   ]
+  },
+  {
+   "out": "bundle-ch3.css",
+   "files": [
+    "ch3-wayfinding.css"
+   ],
+   "defer": "ch3"
+  },
+  {
+   "out": "bundle-craft-base.css",
+   "files": [
     "store-logos.css",
-    "craft.css",
-    "craft-rank.css",
+    "craft.css"
+   ]
+  },
+  {
+   "out": "bundle-craft.css",
+   "files": [
+    "craft-rank.css"
+   ],
+   "defer": "craft"
+  },
+  {
+   "out": "bundle-daily.css",
+   "files": [
     "reel.css",
     "extras.css",
     "awards.css",
     "ui-art.css",
     "ui-inner.css",
-    "shop.css",
+    "shop.css"
+   ]
+  },
+  {
+   "out": "bundle-craft-effects.css",
+   "files": [
     "steam.css",
     "worker-scenes.css",
-    "craft-header.css",
-    "tournament.css",
-    "tournament-show.css",
+    "craft-header.css"
+   ],
+   "defer": "craft-effects"
+  },
+  {
+   "out": "bundle-tournament-base.css",
+   "files": [
+    "tournament.css"
+   ]
+  },
+  {
+   "out": "bundle-tournament.css",
+   "files": [
+    "tournament-show.css"
+   ],
+   "defer": "tournament"
+  },
+  {
+   "out": "bundle-motions.css",
+   "files": [
     "motions.css"
    ]
   },
@@ -65,7 +121,7 @@
    ]
   },
   {
-   "out": "bundle-2.css",
+   "out": "bundle-ui.css",
    "files": [
     "continue.css",
     "staff-roll.css",
@@ -77,19 +133,52 @@
     "ui-paper.css",
     "settings.css",
     "craft-landscape.css",
-    "flavor-guide.css",
-    "craft-paper.css",
+    "flavor-guide.css"
+   ]
+  },
+  {
+   "out": "bundle-craft-paper.css",
+   "files": [
+    "craft-paper.css"
+   ],
+   "defer": "craft-paper"
+  },
+  {
+   "out": "bundle-layout.css",
+   "files": [
     "daily-menu.css",
     "phone-density.css",
     "wide-screens.css",
     "wide-craft.css",
-    "phone-layout.css",
+    "phone-layout.css"
+   ]
+  },
+  {
+   "out": "bundle-craft-stage.css",
+   "files": [
     "craft-stage.css",
-    "craft-phone.css",
-    "side-area.css",
+    "craft-phone.css"
+   ],
+   "defer": "craft-stage"
+  },
+  {
+   "out": "bundle-side.css",
+   "files": [
+    "side-area.css"
+   ]
+  },
+  {
+   "out": "bundle-neo.css",
+   "files": [
     "look-neo.css",
     "look-neo-board.css",
-    "look-neo-art.css",
+    "look-neo-art.css"
+   ],
+   "defer": "look-neo"
+  },
+  {
+   "out": "bundle-2.css",
+   "files": [
     "loading.css",
     "purikura-studio.css"
    ]

@@ -1,4 +1,4 @@
-// ♥5の贈り物（色の火1＋白火1・SBD109）を、無料LIME・物語（強制イベント）で♥5になったときも寝る前の精算で回収する。
+// ♥5の贈り物（色の火1＋火種1・SBD109）を、無料LIME・物語（強制イベント）で♥5になったときも寝る前の精算で回収する。
 // 実 stats / growth / state を使う。VN・DOM は使わない（通常プレイや画面の目視とは別）。
 import assert from 'node:assert/strict';
 globalThis.document = { addEventListener() {} };
@@ -27,7 +27,7 @@ const fires = s => ({ ...s.growth.hidane });
   assert.equal(g.xp, 0, '精算でも経験値は付けない');
   assert.equal(g.gifted.naru, true);
   assert.equal(g.hidane[color] - (before[color] || 0), growth.KEY_GIFT.color, '色の火1つ');
-  assert.equal(g.hidane.any - (before.any || 0), growth.KEY_GIFT.any, '白火1つ');
+  assert.equal(g.hidane.any - (before.any || 0), growth.KEY_GIFT.any, '火種1つ');
   const once = fires(core.state);
   growth.settleGrowth(); core.save(); assert(core.load()); growth.settleGrowth();
   assert.deepEqual(fires(core.state), once, '再精算・LOADで二重に渡さない');

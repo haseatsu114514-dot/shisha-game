@@ -24,6 +24,7 @@ import { createCoverScene } from "./vertical/cover.js";
 import { createSheetScene } from "./vertical/sheet.js";
 import { createBoardScene, boardOpen } from "./vertical/board.js";
 import { createCraftScene, craftOpen } from "./vertical/craft.js";
+import { createHomeScene, homeShishaOpen } from "./vertical/home.js";
 import { livePortraitScene, setLivePortraitScene } from "./vertical/live-stage.js";
 import { createMotionLayer } from "./vertical/motion-layer.js";
 
@@ -51,7 +52,7 @@ export async function setActive(on) {
   // 横持ちで起動しても、最初の回転前に縦表示の準備とエラー処理を済ませる。
   const orientation = window.matchMedia(PHONE_LANDSCAPE);
   query = orientation;
-  await withMinigameStyles("look-vertical", null, () => {
+  await withMinigameStyles(["look-vertical", "look-vertical-live"], null, () => {
     if (query !== orientation) return;
     query.addEventListener("change", syncOrientation);
     syncOrientation();
@@ -86,6 +87,8 @@ function portraitScene(own, frontMotion) {
   } else if (found.variant === "end" && document.querySelector("#screen > .end-screen.clear:not(.done) [data-test=end-chapter2]")) {
     found = { kind: "scene", name: "chapterClear" };
   }
+  // 寝る前の家シーシャの小窓（daily/home-shisha.js）は、汎用のシート・選択肢ではなく専用の縦の画面で写す（vertical/home.js・HSN01）
+  if (found.kind === "scene" && (found.name === "sheet" || found.name === "menu") && !topDialogOpen() && homeShishaOpen()) found = { kind: "scene", name: "home" };
   // シーシャ作り: 作業台の今の工程に縦の画面があれば、作る場面として写す（会話・写せる小窓が上に出ている間と、画面の一番上の小窓の間は除く）
   if (found.kind !== "scene" && !topDialogOpen() && craftOpen()) found = { kind: "scene", name: "craft" };
   // 地図のピンが現れる演出・地図の上のスロットの間も、地図のまま写す
@@ -118,6 +121,7 @@ function start() {
     interlude: { native: true }, chapterClear: { native: true },
     title: createTitleScene(frame), vn: createTalkScene(frame), map: createMapScene(frame), menu: createMenuScene(frame),
     sheet: createSheetScene(frame), cover: createCoverScene(frame, own), board: createBoardScene(frame), craft: createCraftScene(frame),
+    home: createHomeScene(frame),
   };
   frame.over.addEventListener("click", (event) => {
     if (sceneName === "cover" && !event.target.closest("button")) scenes.cover.overTap();

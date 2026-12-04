@@ -12,7 +12,7 @@
 
 .vn-box, .vn-log, .panel, .modal-box,
 .ink-panel, .map-info, .map-notice, .map-time,
-.hud-card, .hud-level, .hud-menu, .hud-stamina,
+.hud-card, .hud-menu, .hud-stamina,
 .gain-card {
   /* 拡縮時の9スライスの隙間から明るい背景が透けないよう、内側に墨色を敷く。 */
   background: linear-gradient(#0e0913, #0e0913) center / calc(100% - 8px) calc(100% - 8px) no-repeat;
@@ -30,7 +30,7 @@
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.36);
 }
 .vn-box::before, .map-info::before, .map-info::after,
-.hud-card::before, .hud-card::after, .hud-level::before, .hud-level::after {
+.hud-card::before, .hud-card::after {
   content: none;
 }
 
@@ -89,7 +89,7 @@
 .dc-row.money b { font-size: 20px; line-height: 1.2; }
 .hud-stamina { width: max-content; flex: none; }
 .hud-stamina > span, .hud-stamina .hud-bar { flex: none; }
-.hud-stamina, .hud-menu, .hud-level { border-image-width: 14px; }
+.hud-stamina, .hud-menu { border-image-width: 14px; }
 .dc-row { padding: 4px 10px; border-image-width: 5px 12px; }
 .st-tab { padding: 7px 18px; border-image-width: 7px 14px; }
 .status-modal { display: flex; flex-direction: column; overflow: hidden; }

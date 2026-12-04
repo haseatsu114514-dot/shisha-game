@@ -14,10 +14,14 @@ OUT.mkdir(parents=True, exist_ok=True)
 # 条件を締めて ID を替えたもの（AWD07）と、使わなくなった枠（AWD06。恋人のアワードを♥5に一本化）
 RENAMED = {"camel_podium": "camel_win", "axe_pro": "axe_ace"}
 UNUSED = {"frame_lover"}
+# 01 以外の案を採用したもの（AWD20。凍りつくリールは 01 の図柄が金の鳥で本編に無いので、赤い7の 02 に描き直した）
+PICK = {"slot_freeze": 2}
 for src in sorted((ROOT / "originals").glob("*_01.png")):
     name = src.stem[:-3]
     if name in UNUSED:
         continue
+    if name in PICK:
+        src = src.with_name(f"{name}_{PICK[name]:02d}.png")
     name = RENAMED.get(name, name)
     im = Image.open(src)
     if name.startswith("tierframe_"):

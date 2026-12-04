@@ -1,4 +1,5 @@
 // 第3章・東京到着から全国大会前夜までを、場面単位で保存する。
+import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { ROKURO_PLACE, kilnPiece, workshopOpen } from "../core/rokuro.js";
 import { DB, bgUrl, displayName, loadConfessionDialogue } from "../core/data.js";
 import { TOURNAMENT_VENUE_BG } from "../core/tournament-venues.js";
@@ -155,6 +156,13 @@ export function beginChapterThree() {
   return openChapter(true);
 }
 
+async function loadTournament() {
+  const [mod] = await withSceneLoading(Promise.all([
+    import("./ch3-tournament.js"), withMinigameStyles("tournament"),
+  ]), "全国大会を準備しています…");
+  return mod;
+}
+
 export async function resumeChapterThree() {
   if (state?.chapter !== 3) return false;
   if (state.flags?._ch3_tournament_won || state.flags?._ch3_aftermath || state.flags?._ch3_cleared) {
@@ -169,7 +177,10 @@ export async function resumeChapterThree() {
     return openChapter(false, error);
   }
   if (tournament) {
-    await (await import("./ch3-tournament.js")).runChapterThreeTournament();
+    const owner = state;
+    const mod = await loadTournament();
+    if (state !== owner) return false;
+    await mod.runChapterThreeTournament();
     return true;
   }
   return openChapter(false);
@@ -187,7 +198,7 @@ async function openChapter(advance, resumeError) {
     if (resumeError) throw resumeError;
     // 台本不足のまま第2章のクリアセーブを進めない。
     void preloadBgm("tonari");
-    await withSceneLoading(loadIntroDialogues(), "東京の場面を準備しています…");
+    await withSceneLoading(Promise.all([loadIntroDialogues(), withMinigameStyles("ch3")]), "東京の場面を準備しています…");
     if (!current(owner)) return;
     if (advance) {
       if (!advanceToChapterThree(state)) return;
@@ -433,8 +444,8 @@ async function renderStage(owner) {
     if (!await chapterGrowthNight(owner, () => current(owner), { evePlace: "tokyo_shrine" })) return;
     card(owner, "ready", "全国大会の朝", "綾取、スティーブ、ヴォルクと同じ舞台へ。手順と、昨日決めた一台を確かめる。", [
       button(owner, "HAZE: NATIONAL TOKYOへ", "tournament", async () => {
-        const mod = await withSceneLoading(import("./ch3-tournament.js"), "全国大会を準備しています…");
-        await mod.runChapterThreeTournament();
+        const mod = await loadTournament();
+        if (current(owner)) await mod.runChapterThreeTournament();
       }, true),
       button(owner, "ここまでをセーブ", "complete-save", () => saveFlow()),
     ], "四人一斉に制作し、客席への提供と二度の調整まで競います。");

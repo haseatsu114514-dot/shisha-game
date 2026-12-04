@@ -104,7 +104,7 @@ export function camelRaceRecord(value) {
 /**
  * 出走できる大会。全ミニゲーム共通の段の決まり（core/play-tiers.js・#4195 M-35）: 練習と入門（初級）は最初から、
  * 標準（中級）は入門の3位以内、上級は標準の3位以内（中級のクリア）で開く。前は上級が標準の中級認定で開いていた。
- * 中級認定（称号・白火）は別の目標のまま。一度走った大会は閉じない。
+ * 中級認定（称号・火種）は別の目標のまま。一度走った大会は閉じない。
  */
 export function availableCamelCups(value) {
   const { cups } = camelRaceRecord(value);
@@ -234,7 +234,7 @@ export function recordCamelRaceResult(value, run, runs = 1) {
   if (newBest) camel.best = entry;
   camel.lastPlayDay = value.day;
   if (camel.stage < CAMEL_STAGES.unlocked) camel.stage = CAMEL_STAGES.unlocked;
-  // 三段階（#3779）: 入門・標準・上級大会の3位以内が、その段のクリア。上級を初めてクリアすると白火1つ（growth が精算）。
+  // 三段階（#3779）: 入門・標準・上級大会の3位以内が、その段のクリア。上級を初めてクリアすると火種1つ（growth が精算）。
   // 達人の記録（精算を呼ぶ）より先に確定する
   const tier = camelCupTier(cup);
   if (tier && camelCupQualified(run)) recordTierClear(value, "camel", tier);

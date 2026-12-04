@@ -942,7 +942,7 @@ await suite("growth-levelup", async (runCheck) => {
       assert.equal(await page.evaluate(() => __remake.state.growth.level), 3);
       const card = levelCard(page);
       await card.waitFor();
-      assert.deepEqual(await card.evaluate((node) => [node.dataset.from, node.dataset.to, node.dataset.line]), ["1", "3", "LEVEL UP Lv.3　白火 ＋4"], "レベル1つで火種2つ");
+      assert.deepEqual(await card.evaluate((node) => [node.dataset.from, node.dataset.to, node.dataset.line]), ["1", "3", "LEVEL UP Lv.3　火種 ＋4"], "レベル1つで火種2つ");
       assert.match(await card.innerText(), /LEVEL UP[\s\S]*Lv\.3[\s\S]*×4/);
       assert.doesNotMatch(await card.innerText(), /EXP\s*[+＋]\s*\d+/i);
       assert.doesNotMatch(await card.innerText(), /？？？/, "名乗っていない相手の名前は出さない");
@@ -1004,7 +1004,7 @@ await suite("growth-levelup", async (runCheck) => {
       // 閲覧用の入口では目標のみ設定できる
       assert.equal(await board.getAttribute("data-mode"), "view");
       assert.match(await page.locator(t("board-place")).innerText(), /見るだけ/);
-      assert.match(await page.locator(t("board-wallet")).innerText(), /白火\s*4/, "Lv.1→3 で白火4");
+      assert.match(await page.locator(t("board-wallet")).innerText(), /火種\s*4/, "Lv.1→3 で火種4");
       const ids = await page.evaluate(async () => {
         const b = await import("./js/core/growth-board.js");
         const first = b.boardNodes("body").find((n) => n.kind === "stat" && n.links.includes(b.HUB)).id;

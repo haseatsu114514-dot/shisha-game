@@ -210,7 +210,7 @@ async function boardLook(page, { phone }) {
   await page.locator(t("growth-board")).waitFor({ state: "detached" });
   const after = await page.evaluate(() => ({ any: window.lookBoard.core.state.growth.hidane.any, nodes: window.lookBoard.core.state.growth.nodes.length }));
   assert.equal(after.nodes, before.nodes + 1, "決定でマスが1つ灯る");
-  assert.equal(after.any, before.any - 1, "白火が1つ減る");
+  assert.equal(after.any, before.any - 1, "火種が1つ減る");
 
   // 見方の窓（モーダル）も夜紫の面。閉じられる。
   await openBoard(page, { hidane: { any: 0, body: 0, sense: 0, wisdom: 0 } });

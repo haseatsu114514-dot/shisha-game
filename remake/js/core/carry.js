@@ -222,6 +222,7 @@ export const FLAG_EXACT_RULES = [
   ["_ch2_rest_taken", "progression"],
   ["_ch2_revisit_done", "progression"],
   ["_ch2_rules_read", "progression"],
+  ["_ch2_samechan_judge", "progression"],
   ["_ch2_scout_seen", "progression"],
   ["_ch2_scout_tasting", "progression"],
   ["_ch2_strawberry_sample_given", "progression"],

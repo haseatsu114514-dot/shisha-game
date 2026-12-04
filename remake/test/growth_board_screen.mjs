@@ -200,10 +200,10 @@ await closeScenario(scenario);
 Object.assign(g, { nodes: ["B3", "B6", "B9"], paid: { B3: { any: 1 }, B6: { any: 1 }, B9: { any: 1 } },
   hidane: { any: 17, body: 0, sense: 0, wisdom: 0 }, earned: 204, target: "K07" });
 scenario = (await openScenario()).done;
-assert.match(targetLine(), /色の台座1（白火も可）/);
+assert.match(targetLine(), /色の台座1（火種も可）/);
 button("BG1").click();
-assert.match(root.querySelector(".gb-p-sub").textContent, /上限に届いた後は白火でもはまる/);
-assert.equal(root.querySelector('[data-test="board-light"]').textContent, "はめる（白火1）");
+assert.match(root.querySelector(".gb-p-sub").textContent, /上限に届いた後は、火種でもはまる/);
+assert.equal(root.querySelector('[data-test="board-light"]').textContent, "はめる（火種1）");
 button("K07").click(); root.querySelector('[data-test="board-towards"]').click();
 assert.equal(button("K07").dataset.status, "pending", "The capped white fire crosses the gate");
 await closeScenario(scenario);

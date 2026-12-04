@@ -40,7 +40,7 @@ const freshTitles = new Map(LOADING_COMICS.filter(comic => comic.minChapter === 
   .map(comic => [comic.title, comic.id]));
 assert(freshTitles.size > 0, "a first boot has comics to show");
 
-for (const [label, options] of [["pc", {}], ["phone-touch", { viewport: { width: 844, height: 390 }, touch: true }]]) {
+for (const [label, options] of [["pc", {}], ["phone-touch", { viewport: { width: 390, height: 844 }, touch: true }]]) {
   await check(`boot-shows-a-comic-${label}`, async page => {
     await page.locator(".loading-gate.is-ready").waitFor();
     const title = await page.locator(".loading-comic-title").innerText();
@@ -57,7 +57,7 @@ for (const [label, options] of [["pc", {}], ["phone-touch", { viewport: { width:
 }
 // While the game itself downloads (index.html #boot, before any module runs), the boot screen already
 // shows a new-game comic; the loading screen that follows goes on with the same episode and its art.
-for (const [label, options] of [["pc", {}], ["phone-touch", { viewport: { width: 844, height: 390 }, touch: true }]]) {
+for (const [label, options] of [["pc", {}], ["phone-touch", { viewport: { width: 390, height: 844 }, touch: true }]]) {
   await check(`static-boot-screen-shows-the-comic-${label}`, async page => {
     await page.locator("#boot.has-comic .boot-comic.is-ready").waitFor();
     const staticTitle = await page.locator(".boot-comic-title").innerText();
@@ -287,7 +287,7 @@ await check("workbench-warm-and-slow-with-retry", async page => {
     assert.equal(await page.locator(".loading-gate, .vn-loading").count(), 0);
   } finally { releaseArt(); }
 
-}, { mode: "always", touch: true, viewport: { width: 844, height: 390 } });
+}, { mode: "always", touch: true, viewport: { width: 390, height: 844 } });
 await check("automated-boot-stays-plain", async page => {
   await page.locator('[data-test="title-new"]').waitFor();
   assert.equal(await page.locator("#boot.has-comic").count(), 0, "No comic on the static boot screen for automated browsers");
@@ -310,10 +310,10 @@ await check("automated-boot-stays-plain", async page => {
   assert.deepEqual(old, { small: true, gone: true, value: 5, gate: false });
 });
 await check("config-controls-the-next-boot", async page => {
-  const group = page.getByRole("radiogroup", { name: "ロード画面の漫画" });
-  const always = group.getByRole("radio", { name: "いつも" });
-  const wait = group.getByRole("radio", { name: "待つ時だけ" });
-  const config = page.locator('[data-test="title-config"]');
+  const settings = page.locator('[data-test="vt-sheet-host"]');
+  const always = settings.getByRole("button", { name: "いつも", exact: true });
+  const wait = settings.getByRole("button", { name: "待つ時だけ", exact: true });
+  const config = page.locator('[data-test="vt-title-config"]');
   await config.click();
   assert.equal(await wait.getAttribute("aria-checked"), "true");
   await always.click();

@@ -866,7 +866,8 @@ async function dailyMenu(page, { phone }) {
     const r = node.getBoundingClientRect(), style = getComputedStyle(node);
     return { test: node.dataset.test, real: r.height, frame: style.borderImageSource, face: style.backgroundImage + style.backgroundColor, color: style.color };
   }));
-  assert.deepEqual(system.map((button) => button.test).slice(0, 5), ["menu-save", "menu-load", "menu-config", "menu-rules", "menu-title"]);
+  // アワード（#4619）は設定の次。スロットノートは導入した時だけなので、この状態には無い
+  assert.deepEqual(system.map((button) => button.test).slice(0, 6), ["menu-save", "menu-load", "menu-config", "menu-awards", "menu-rules", "menu-title"]);
   for (const button of system) assert(button.real >= 38 && noPaperFrame(button.frame) && !/ui\/paper/.test(button.face), `システムのボタン ${JSON.stringify(button)}`);
 
   // 閉じられる。閉じた後に人物の絵（閉じる動きの写しも含む）を残さない。
@@ -1797,7 +1798,7 @@ async function levelUp(page, { phone }) {
   assert(light(card.lv.ink) && inside(card.lv, card.plate, 1) && inside(card.count, card.plate, 1), `レベルと火種の数は札の中 ${JSON.stringify(card)}`);
   assert(card.lv.real >= (phone ? 20 : 30) && card.count.real >= (phone ? 16 : 24), `数字は大きく ${JSON.stringify([card.lv, card.count])}`);
   assert.match(card.text, /LEVEL UP[\s\S]*Lv\.3[\s\S]*×4/);
-  assert.equal(card.line, "LEVEL UP Lv.3　白火 ＋4");
+  assert.equal(card.line, "LEVEL UP Lv.3　火種 ＋4");
   assert.equal(card.events, "none", "押せない飾り（操作を止めない）");
   assert.equal(await page.locator('.levelup-backdrop, .levelup-band, [data-test="levelup-ok"]').count(), 0, "止めて見せる画面は無い");
   await page.locator('[data-test="levelup"]').waitFor({ state: "detached", timeout: 15000 });
