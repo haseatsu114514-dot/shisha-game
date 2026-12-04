@@ -71,7 +71,7 @@ export const SPOTS = [
     desc: "アニスが香る店。いつもダブルアップル。", stamina: -16 },
   { id: "minto", kind: "rival", charId: "minto", label: "PEPPERMINT", area: "繁華街", x: 32, y: 59, theme: "rival", glyph: "煙", face: "minto", cost: VISIT_COST, closedOn: 6,
     desc: "SNSで人気の、コンカフェ風の店。", stamina: -16 },
-  { id: "shop", kind: "shop", label: "Dr.fookah", area: "問屋街", x: 36, y: 30, theme: "shop", glyph: "卸",
+  { id: "shop", kind: "shop", label: "Dr.fookah", area: "ショップ", x: 36, y: 30, theme: "shop", glyph: "卸",
     desc: "1階で買い物。夜は2階で相談できる。" },
   { id: "cafe", kind: "spot", label: "喫茶こはく", area: "繁華街", x: 72, y: 45, theme: "cafe", glyph: "珈", cost: 800, requiresMet: "naru", stat: "sense", stamina: -4,
     first: "ch1_cafe_visit", bg: "bg_cafe",
