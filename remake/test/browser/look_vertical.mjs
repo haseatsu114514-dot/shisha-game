@@ -144,17 +144,25 @@ async function assertPadHome(page, label, home = null) {
 }
 
 /** 第1章 DAY5 の昼の地図を、本物の日常ループ（runDaily）で出す。 */
-async function setupDaily(page, { slot = 0, talk = false, mapTutorial = false, awardTutorial = false } = {}) {
+async function setupDaily(page, { slot = 0, talk = false, mapTutorial = false, awardTutorial = false, registered = false } = {}) {
   await arm(page);
-  await page.evaluate(async ({ slot, talk, mapTutorial, awardTutorial }) => {
+  await page.evaluate(async ({ slot, talk, mapTutorial, awardTutorial, registered }) => {
     const core = await import("./js/core/state.js");
     const s = core.newGame();
     Object.assign(s, { phase: "daily", chapter: 1, day: 5, slot, money: 42000, stamina: 80, weatherSeed: 1234 });
     Object.assign(s.flags, { _morning_5: true, _errand_scout_done: true, _delivery_adam_done: true, _delivery_minto_done: true,
       _lime_tut: 1, _lime_opened: true, _intro_minto: true, known_name_minto: true });
     if (!mapTutorial) s.flags._vertical_map_tutorial_done = true;
-    // はじめてのアワードの案内（つむぎの♥5で、保存の時に知らせつきで取る）は award-tutorial-first-award だけで出す
+    // はじめてのアワードの案内は award-tutorial-first-award だけで出す
     if (!awardTutorial) s.flags._award_tutorial = 4;
+    // C.STATION で大会に登録し、パッキーのアプリも入れ終えたセーブ（AWD31: 地図を開くと「エントリー完了」を取る）
+    if (registered) { Object.assign(s.reel, { installed: true, introDone: true, settingGuideDone: true }); Object.assign(s.flags, { _c_station_registered: true, pakki_app_installed: true }); }
+    // 出たアワードの知らせを順に記録する（つむぎの♥5は、下の保存で知らせつきで取る）
+    if (awardTutorial) {
+      window.noticeLog = [];
+      new MutationObserver((records) => { for (const r of records) for (const n of r.addedNodes) if (n.dataset?.test === "award-notice") window.noticeLog.push(n.dataset.award); })
+        .observe(document.body, { childList: true });
+    }
     for (const id of ["minto", "naru", "adam", "tsumugi", "rio"]) s.met[id] = true;
     s.contacts.push("minto", "naru", "tsumugi");
     Object.assign(s.affinity, { minto: 40, sumi: 22, naru: 12, tsumugi: 66 });
@@ -171,7 +179,7 @@ async function setupDaily(page, { slot = 0, talk = false, mapTutorial = false, a
     (await import("./js/core/ui.js")).clearScreen();
     window.dailyRun = (await import("./js/daily/calendar.js")).runDaily({ untilDay: 14, nightEvents: {} })
       .catch((error) => { window.dailyError = String(error.stack || error); });
-  }, { slot, talk, mapTutorial, awardTutorial });
+  }, { slot, talk, mapTutorial, awardTutorial, registered });
   await page.locator("#screen .map:not(.done)").waitFor({ state: "attached", timeout: 20000 });
   await page.waitForFunction(() => !document.querySelector('.map[data-revealing="true"]'));
   await waitScene(page, "map");
@@ -745,10 +753,29 @@ await suite("look_vertical", async (check) => {
     }, { ...(skip ? SHORT : TALL), pageEntry: entry });
   }
 
-  // はじめてのアワードの案内（AWD25）: 知らせを出して取った時だけ、知らせが消えてから地図で MENU の赤い数字（AWD24）→
-  // MENU の「アワード」（AWD23）→ 一覧の「受け取る」・まだのアワードのヒント・集めた数を順に指す。知らせずに補った記録では出さない
-  await check("award-tutorial-first-award", async (page) => {
+  // はじめてのアワード（AWD31）: 大会に登録してパッキーが来る前に取ったアワードの知らせは、シーシャ作りなどの途中に出さず、
+  // 地図で「エントリー完了」を出した後に続けて出す。それより前に取ったものでは案内は始まらない
+  await check("award-notice-waits-for-first", async (page) => {
     await setupDaily(page, { awardTutorial: true });
+    const flag = () => page.evaluate(async () => (await import("./js/core/state.js")).state.flags._award_tutorial ?? 0);
+    await page.evaluate(async () => (await import("./js/core/awards.js")).grantAward("smoke_three_stars"));
+    await page.waitForTimeout(1500);
+    const before = await page.evaluate(async () => ({ log: window.noticeLog.slice(), earned: Object.keys((await import("./js/core/awards.js")).readAwards().earned) }));
+    assert.deepEqual(before.log, [], "before the first award no award notice shows");
+    assert(before.earned.includes("bond_tsumugi") && before.earned.includes("smoke_three_stars"), "the awards are still recorded");
+    assert.equal(await flag(), 0, "an award before the first one does not start the tutorial");
+    await page.evaluate(async () => (await import("./js/core/awards.js")).grantAward("first_entry"));
+    await page.waitForFunction(() => window.noticeLog.length >= 3, null, { timeout: 20000 });
+    const log = await page.evaluate(() => window.noticeLog.slice());
+    assert.equal(log[0], "first_entry", "the first award comes first");
+    assert(log.includes("bond_tsumugi") && log.includes("smoke_three_stars"), `the held notices follow ${log}`);
+    assert.equal(await flag(), 1, "the first award queues the tutorial");
+  }, { ...TALL, pageEntry: entry });
+
+  // はじめてのアワードの案内（AWD25・AWD31）: 大会に登録してパッキーのアプリが入った後、地図を開くと「エントリー完了」を取り、
+  // 知らせが消えてから地図で MENU の赤い数字（AWD24）→ MENU の「アワード」（AWD23）→ 一覧の「受け取る」・まだのアワードのヒント・集めた数を順に指す
+  await check("award-tutorial-first-award", async (page) => {
+    await setupDaily(page, { awardTutorial: true, registered: true });
     const menuBadge = page.locator(`${t("vt-chip-menu")} em:not(.fire)`);
     const flag = () => page.evaluate(async () => (await import("./js/core/state.js")).state.flags._award_tutorial ?? 0);
     /** 案内の抜いた所が、指す要素を囲み、吹き出しと重ならない */
@@ -760,27 +787,22 @@ await suite("look_vertical", async (check) => {
       return !!box?.width && hole.left <= box.left + 1 && hole.right >= box.right - 1 && hole.top <= box.top + 1 && hole.bottom >= box.bottom - 1
         && (coach.bottom <= hole.top + 1 || coach.top >= hole.bottom - 1);
     }, { test, selector, index }, { timeout: 8000 }).catch(() => assert.fail(`${test} step ${index} lights ${selector}`));
-    // 用意したセーブの保存で、つむぎの♥5（つむぎとの絆）を知らせつきで取っている → 案内を待ちにする
-    assert.equal(await flag(), 1, "an award earned with its notice queues the tutorial");
-    // ここからは知らせずに足した記録で確かめる: 赤い数字は増えるが、案内は待ちにならない
-    await page.evaluate(async () => { (await import("./js/core/state.js")).state.flags._award_tutorial = 0; });
-    await page.locator(t("vt-award-tutorial")).waitFor({ state: "detached" });
+    // 地図を開いた所（daily/calendar.js の chooseSpot）で「エントリー完了」→ その前の保存で取ったつむぎの♥5の知らせ
+    await page.waitForFunction(() => window.noticeLog.length >= 2, null, { timeout: 20000 });
+    assert.deepEqual(await page.evaluate(() => window.noticeLog.slice(0, 2)), ["first_entry", "bond_tsumugi"], "the first award, then the held one");
+    assert.equal(await flag(), 1, "the first award queues the tutorial");
     const base = await page.evaluate(async () => (await import("./js/core/awards.js")).unclaimedAwardCount());
     const red = (n) => n > 0 ? String(n) : "";
-    await page.evaluate(async () => (await import("./js/core/awards.js")).grantAwards(["holiday_short"], { notify: false }));
-    await page.waitForFunction((text) => document.querySelector('[data-test="vt-chip-menu"] em:not(.fire)')?.textContent === text, red(base + 1));
-    assert.equal(await flag(), 0, "a silent backfill does not start the tutorial");
-
-    // 知らせを出して取る → 知らせが消えたら地図の段
-    await page.evaluate(async () => (await import("./js/core/awards.js")).grantAward("smoke_three_stars"));
+    // 知らせが消えたら地図の段
     const coach = page.locator(`${t("vt-award-tutorial")}:not([hidden])`);
     await coach.waitFor({ timeout: 20000 });
-    assert.equal(await menuBadge.textContent(), red(base + 2), "the red number counts the rewards not yet claimed");
-    assert((await page.locator(t("vt-chip-menu")).getAttribute("aria-label")).includes(`受け取れるアワード ${base + 2}`));
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.awardNotice || ""), "", "the tutorial waits for the notices");
+    assert.equal(await menuBadge.textContent(), red(base), "the red number counts the rewards not yet claimed");
+    assert((await page.locator(t("vt-chip-menu")).getAttribute("aria-label")).includes(`受け取れるアワード ${base}`));
     await lit("vt-award-tutorial", '.vt-chip[data-id="menu"]', 1);
     await page.keyboard.press("m");
     assert.equal(await page.locator("#modal.show").count(), 0, "the M key does not open MENU under the tutorial");
-    for (const index of [2, 3]) {
+    for (const index of [2, 3, 4]) {
       await coach.getByRole("button", { name: "つぎへ", exact: true }).tap();
       await lit("vt-award-tutorial", '.vt-chip[data-id="menu"]', index);
     }
@@ -790,7 +812,7 @@ await suite("look_vertical", async (check) => {
     await waitScene(page, "sheet");
     await coach.waitFor();
     await lit("vt-award-tutorial", '.vt-chip[data-id="tab-awards"]', 1);
-    assert.equal(await page.locator(`${t("vt-chip-tab-awards")} em`).textContent(), red(base + 2));
+    assert.equal(await page.locator(`${t("vt-chip-tab-awards")} em`).textContent(), red(base));
     await page.waitForTimeout(1200);
     assert.equal(await scene(page), "sheet", "MENU stays mirrored while the tutorial covers it");
     await coach.getByRole("button", { name: "やってみる" }).tap();
