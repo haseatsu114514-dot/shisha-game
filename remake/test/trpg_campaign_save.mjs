@@ -178,7 +178,7 @@ assert(core.save());
 assert(core.saveToSlot("suien_remake_slot1"));
 for (const key of [core.SAVE_KEY, "suien_remake_slot1"]) {
   const loaded = key === core.SAVE_KEY ? core.load() : core.loadFromSlot(key);
-  assert.equal(loaded.schema, 30);
+  assert.equal(loaded.schema, 31);
   assert.deepEqual(copy(loaded.trpg.cleared["ordinary-cup"].records), [newRecord(2, 4), newRecord(3, 6)]);
   assert.equal(loaded.trpg.cleared["ordinary-cup"].ending, "discovery");
   assert.deepEqual(copy(loaded.trpg.cleared["ordinary-cup"].firstEndingPlays), { bad: 2, true: 3 });

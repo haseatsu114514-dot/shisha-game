@@ -11,7 +11,7 @@ import {
   REGION_TICKETS, COMPLETE_BONUS_TICKETS, OPTIONAL_SHOP_TICKETS, recordShopStamp, shopStampsProgress, markShopStampsOpened,
 } from "./ch5-shop-stamps-model.js";
 
-const KUJI_NOTE = "1枚で、限定台くじを1回引ける";
+const KUJI_NOTE = "どのくじにも、1枚500円分として使える";
 
 /**
  * 行き先の行動を終えた後に呼ぶ（第5章の日常ループの afterSpot）。帳面の店なら判子を押して一言を出し、

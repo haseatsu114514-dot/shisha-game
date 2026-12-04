@@ -1182,15 +1182,16 @@ await suite("look_vertical", async (check) => {
     }), { money: 30000, stock: 50, expensed: true });
   }, { ...TALL, pageEntry: entry });
 
-  // GCH18〜20: くじタブはソシャゲのガチャ画面の並び。バナー（S賞の絵・名前・値段・箱の残り）→くじ券→引くボタン→景品の一覧。
-  // 開いてすぐ、スクロールなしでバナー・くじ券・引くボタンが全部見える。低い画面（664px）でも券と引くボタンは下端に貼りついて見え、
-  // 景品の一覧は最後（ラストワン賞）まで送れる。
-  await check("kuji-tab-reads-like-a-gacha-screen", async page => {
+  // GCH18〜GCH24: くじタブはソシャゲのガチャ画面。バナー（PICK UP・名前・値段 → S賞＝大当たりの絵と帯 → 玉の残り）→ 当たる物（賞ごとに1行）→ 回数と引くボタン。
+  // 390×844 では、スクロールしないで全部見える（2026-12-03 オーナー「スクロールしなくて一画面でわかるように」）。
+  // 中身がいちばん多い第5章の限定台くじ（S賞3種・くじ券あり・券とお金のボタンが2つ）で確かめる。回数は − ＋ で選び、くじ券で3連を引く
+  // （くじ券は1枚500円分なので、1回10,000円の限定台くじは1回20枚・GCH25）。
+  await check("kuji-tab-gacha-banner-fits-one-screen", async page => {
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js");
       const { openShop } = await import("./js/daily/shop.js");
       const s = newGame();
-      Object.assign(s, { phase: "daily", chapter: 5, day: 5, slot: 0, money: 300000, kujiTickets: 3 });
+      Object.assign(s, { phase: "daily", chapter: 5, day: 5, slot: 0, money: 300000, kujiTickets: 60 });
       s.flags._kuji_seen = true;
       void openShop({ direct: true });
     });
@@ -1200,53 +1201,69 @@ await suite("look_vertical", async (check) => {
     await tab.tap();
     const draw = page.locator(t("sheet-kuji-g20000"));
     const ticket = page.locator(t("sheet-kuji-g20000-ticket"));
+    const count = page.locator(t("sheet-kuji-g20000-count"));
     await draw.waitFor();
-    const banner = page.locator(".vt-sheet-pane .s-kuji-banner");
-    assert.match(await banner.innerText(), /限定台くじ[\s\S]*1回 ¥10,000[\s\S]*S賞[\s\S]*くじ限定の台 3種[\s\S]*残り 30\/30枚/);
-    assert.equal(await banner.locator(".s-kuji-pickup-item img").count(), 3, "S賞の台3種の絵がバナーに並ぶ");
-    assert.match(await page.locator(".vt-sheet-pane .s-kuji-ticket-stub").innerText(), /くじ券\s*3枚/);
-    assert.equal(await ticket.isDisabled(), false);
+    const row = page.locator(".vt-sheet-pane .s-kuji-row");
+    assert.match(await row.innerText(), /限定台くじ[\s\S]*1回 ¥10,000[\s\S]*大当たり[\s\S]*S賞[\s\S]*くじ限定の台 3種[\s\S]*残り 3\/3[\s\S]*玉の残り\s*30\/30/);
+    // S賞（大当たり）: 限定の台3種の絵と、その横に名前
+    assert.equal(await row.locator(".s-kuji-pickup-item img").count(), 3, "S賞の台3種の絵がバナーに並ぶ");
+    assert.deepEqual(await row.locator(".s-kuji-pickup-name").allInnerTexts(), ["MELTY PUFF柄の特注台", "橙須限定色の特注台", "名入れの特注台（逢縁）"]);
+    // 当たる物: A・B・C賞とラストワン賞。ラストワン賞は括弧の説明なしの短い一行
+    assert.deepEqual(await row.locator(".s-kuji-prize .s-kuji-prize-rank").allInnerTexts(), ["A賞", "B賞", "C賞", "ラストワン賞"]);
+    assert.equal(await row.locator(".s-kuji-prize.s-rank-LAST .s-kuji-prize-names").innerText(), "最後の1玉を引いた人にもう1つ");
+    // 回数: 最初は持っているくじ券で引ける回数（60枚で3連）。券の札（枚数だけ）とボタン2つ
+    assert.equal(await count.innerText(), "3連");
+    assert.equal((await page.locator(t("sheet-kuji-pass-g20000")).innerText()).replace(/\s+/g, ""), "くじ券60枚");
     assert.deepEqual(await page.locator(".vt-sheet-pane .s-kuji-draws .rs-btn").allInnerTexts().then(all => all.map(s => s.replace(/\s+/g, ""))),
-      ["1回引く¥10,000", "5回引く¥50,000", "10回引く¥100,000"]);
-    assert.deepEqual(await page.locator(".vt-sheet-pane .s-kuji-odd > :first-child").allInnerTexts(), ["S", "A", "B", "C", "ラストワン"], "賞ごとの残りの札");
+      ["くじ券で3連60枚使う", "3連引く¥30,000"]);
     const layout = () => page.evaluate(() => {
       const body = document.querySelector(".vt-sheet-pane .rs-body");
       const view = body.getBoundingClientRect();
       const box = sel => { const r = document.querySelector(`.vt-sheet-pane ${sel}`).getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; };
-      const smallest = Math.min(...[...document.querySelectorAll(".vt-sheet-pane :is(.s-kuji-row, .s-kuji-lineup) *")]
+      const smallest = Math.min(...[...document.querySelectorAll(".vt-sheet-pane .s-kuji-row *")]
         .filter(n => n.childElementCount === 0 && n.textContent.trim() && n.getBoundingClientRect().width > 0)
         .map(n => parseFloat(getComputedStyle(n).fontSize)));
-      return { view: { top: view.top, bottom: view.bottom, left: view.left, right: view.right }, scroll: body.scrollTop,
+      return { view: { top: view.top, bottom: view.bottom, left: view.left, right: view.right }, scroll: body.scrollHeight - body.clientHeight,
         overflow: body.scrollWidth - body.clientWidth, smallest,
-        banner: box(".s-kuji-banner"), ticket: box(".s-kuji-ticket-row"), draws: box(".s-kuji-draws"), last: box(".s-kuji-lineup-item:last-child") };
+        head: box(".s-kuji-banner-head"), hero: box(".s-kuji-hero"), ribbon: box(".s-kuji-top-prize"), last: box(".s-kuji-prize:last-child"), count: box(".s-kuji-count"), draws: box(".s-kuji-draws") };
     });
     const inside = (part, view) => part.top >= view.top - 1 && part.bottom <= view.bottom + 1 && part.left >= view.left - 1 && part.right <= view.right + 1;
-    let at = await layout();
-    assert.equal(at.overflow <= 1, true, `くじタブが横にはみ出さない ${JSON.stringify(at)}`);
-    assert(at.smallest >= 11, `くじタブの一番小さい字は11px以上 ${at.smallest}`);
-    for (const part of ["banner", "ticket", "draws"]) assert(inside(at[part], at.view), `${part} は開いてすぐ見える ${JSON.stringify(at)}`);
+    const at = await layout();
+    assert(at.overflow <= 1, `くじタブが横にはみ出さない ${JSON.stringify(at)}`);
+    assert(at.scroll <= 1, `スクロールしないで一画面に収まる ${JSON.stringify(at)}`);
+    assert(at.smallest >= 10.5, `くじタブの一番小さい字は10.5px以上 ${at.smallest}`);
+    for (const part of ["head", "hero", "ribbon", "last", "count", "draws"]) assert(inside(at[part], at.view), `${part} は開いてすぐ見える ${JSON.stringify(at)}`);
+    // S賞の絵は帯の上に見える（帯は絵の下の余白に重ねるだけ）。当たる物の行の後ろに、回数と引くボタンが重ならない
+    assert(at.hero.bottom - at.ribbon.top <= 15, `S賞の帯が絵に深く重ならない ${JSON.stringify(at)}`);
+    assert(at.last.bottom <= at.count.top + 1, `ラストワン賞の行が回数の段に隠れない ${JSON.stringify(at)}`);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/gch-kuji-844.png` });
-    await page.locator(".vt-sheet-pane .rs-body").evaluate(body => { body.scrollTop = body.scrollHeight; });
-    at = await layout();
-    assert(at.scroll > 0 && inside(at.last, at.view), `一覧は最後の景品まで送れる ${JSON.stringify(at)}`);
+    // 回数を − で減らして ＋ で戻す（写しのボタンが元のボタンを押す）
+    await page.locator(t("sheet-kuji-g20000-less")).tap();
+    await page.locator(t("sheet-kuji-g20000-count")).filter({ hasText: "2連" }).waitFor();
+    await page.locator(t("sheet-kuji-g20000-more")).tap();
+    await page.locator(t("sheet-kuji-g20000-count")).filter({ hasText: "3連" }).waitFor();
+    // 低い画面（664px）でも、回数と引くボタンは下端に貼りついて見える
     await page.setViewportSize(SHORT.viewport);
     await page.locator(".vt-sheet-pane .rs-body").evaluate(body => { body.scrollTop = 0; });
-    at = await layout();
-    for (const part of ["ticket", "draws"]) assert(inside(at[part], at.view), `${part} は低い画面でも開いてすぐ見える ${JSON.stringify(at)}`);
+    const low = await layout();
+    for (const part of ["count", "draws"]) assert(inside(low[part], low.view), `${part} は低い画面でも開いてすぐ見える ${JSON.stringify(low)}`);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/gch-kuji-664.png` });
-    // 縦画面の写しの「くじ券で引く」を押すと、元のボタンが動き、くじ券が1枚減る（お金は使わない）。
+    await page.setViewportSize(TALL.viewport);
+    // 縦画面の写しの「くじ券で3連」を押すと、元のボタンが動き、くじ券が60枚減る（お金は使わない）。
     await ticket.tap();
-    await page.waitForFunction(() => window.__remake.state.kujiTickets === 2);
+    await page.waitForFunction(() => window.__remake.state.kujiTickets === 0);
     assert.equal(await page.evaluate(() => window.__remake.state.money), 300000);
+    assert.equal(await page.evaluate(() => window.__remake.state.kuji.g20000.drawn), 3);
   }, { ...TALL, pageEntry: entry, reducedMotion: "reduce" });
 
-  // くじの無料券（アワードの報酬・#4619）を持っている時は、引くボタンの上に青緑の券の札。札が増えても開いてすぐ箱の残りまで見える。
-  await check("kuji-free-ticket-fits-on-the-gacha-screen", async page => {
+  // くじ券（アワードの報酬・Dr.fookah の買い物のサービスなど）を持っている時は、ほかのくじでも回数の段に券の札（枚数だけ）と「くじ券で◯連」。
+  // 最初の回数は券で引ける回数（本店の500円のくじは1枚で1回・GCH25）。券のボタンが増えても、第1章の本店のくじは一画面に収まる。
+  await check("kuji-ticket-fits-one-screen", async page => {
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js");
       const { openShop } = await import("./js/daily/shop.js");
       const s = newGame();
-      Object.assign(s, { phase: "daily", chapter: 1, day: 5, slot: 0, money: 50000, kujiFree: { g1000: 3 } });
+      Object.assign(s, { phase: "daily", chapter: 1, day: 5, slot: 0, money: 50000, kujiTickets: 6 });
       s.flags._kuji_seen = true;
       void openShop({ direct: true });
     });
@@ -1254,20 +1271,24 @@ await suite("look_vertical", async (check) => {
     await tab.waitFor({ timeout: 60000 });
     await page.waitForFunction(() => document.querySelector('[data-test="vt-sheet-host"]')?.getAnimations().length === 0);
     await tab.tap();
-    const free = page.locator(t("sheet-kuji-g1000-free"));
-    await free.waitFor();
-    assert.match(await page.locator(".vt-sheet-pane .s-kuji-free-row .s-kuji-ticket-stub").innerText(), /無料券\s*3枚/);
-    const parts = await page.evaluate(() => {
-      const view = document.querySelector(".vt-sheet-pane .rs-body").getBoundingClientRect();
-      return [".s-kuji-box", ".s-kuji-free-row", ".s-kuji-draws"].map(sel => {
+    const ticket = page.locator(t("sheet-kuji-g1000-ticket"));
+    await ticket.waitFor();
+    assert.equal((await page.locator(t("sheet-kuji-pass-g1000")).innerText()).replace(/\s+/g, ""), "くじ券6枚", "券は枚数だけ（説明は書かない）");
+    assert.equal(await page.locator(t("sheet-kuji-g1000-count")).innerText(), "6連", "最初の回数は券の枚数");
+    assert.match(await ticket.innerText(), /くじ券で6連\s*6枚使う/);
+    const fit = await page.evaluate(() => {
+      const body = document.querySelector(".vt-sheet-pane .rs-body"), view = body.getBoundingClientRect();
+      const out = [".s-kuji-hero", ".s-kuji-top-prize", ".s-kuji-box", ".s-kuji-prize:last-child", ".s-kuji-count", ".s-kuji-draws"].filter(sel => {
         const r = document.querySelector(`.vt-sheet-pane ${sel}`).getBoundingClientRect();
-        return { sel, inside: r.top >= view.top - 1 && r.bottom <= view.bottom + 1 };
+        return !(r.top >= view.top - 1 && r.bottom <= view.bottom + 1);
       });
+      return { scroll: body.scrollHeight - body.clientHeight, out };
     });
-    assert.deepEqual(parts.filter(p => !p.inside), [], "箱の残り・無料券の札・引くボタンが開いてすぐ見える");
-    await free.tap();
-    await page.waitForFunction(() => window.__remake.state.kujiFree?.g1000 === 2);
-    assert.equal(await page.evaluate(() => window.__remake.state.money), 50000, "無料券で引くとお金は使わない");
+    assert.deepEqual(fit, { scroll: 0, out: [] }, "S賞・玉の残り・当たる物・回数・引くボタンがスクロールなしで見える");
+    await ticket.tap();
+    await page.waitForFunction(() => window.__remake.state.kujiTickets === 0);
+    assert.equal(await page.evaluate(() => window.__remake.state.money), 50000, "くじ券で引くとお金は使わない");
+    assert.equal(await page.evaluate(() => window.__remake.state.kuji.g1000.drawn), 6, "6枚で6連");
   }, { ...TALL, pageEntry: entry, reducedMotion: "reduce" });
 
   await check("chapter-one-fullscreen-interludes-return-to-map", async (page) => {

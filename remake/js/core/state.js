@@ -14,7 +14,7 @@ import { captureChapterStart, captureUnrecordedChapterStart, isChapterStart } fr
 
 export const SAVE_KEY = "suien_remake_save";
 export const CONFIG_KEY = "suien_remake_config";
-export const SCHEMA = 30; // 30: 廃止した路上イベントの保存記録を整理 / 29: TRPGの完了記録を本棚で閲覧 / 28: 初回の火種6を累計獲得へ計上 / 27: 好感度名簿と既知キャラの初期♥1 / 26: キャラID改名（IDREN01）の旧セーブ付け替え / 25: 盤のデンスパック制限から旧セーブの選択肢を保護 / 24: 凛想の味の話を第4回へ移し、旧セーブの不足分を補う / 23: 味の話を第4回へ移し、読了済みセーブの不足分を補う / 22: 周回（NG+）の周回数・周回ID・開始時能力・引き継ぎ選択 / 21: フレーバー熟練度・まかない在庫 / 20: 東京訪問の旅程と自由時間 / 19: ダブルアップルの受取を卓上台と同時に移す / 18: 第1章の大会開始資源 / 17: 第1章の敗北回数・今回限りの操作補助 / 16: 斧Barの旧保存利用許可 / 15: TRPG部活の設立・入部 / 14: TRPGの入荷・購入・卓の記録 / 13: サメちゃんのID統一 / 12: 当日休養・延期した夜の予定 / 11: チェキ等の記念品 / 10: C.STATIONでスロット導入 / 2: スロット・くじ・恋人 / 3: LIME の受信箱 / 4: グラム在庫・天気 / 5: 交流の記憶 / 6: 好感度の端数・LIME返信と予約 / 7: 恋人の端数・接客履歴 / 8: 隠し恋愛値・交友の締めくくり / 9: 通常1P・成長の端数を進捗率へ
+export const SCHEMA = 31; // 31: くじの無料券とくじ券を、どのくじにも使える1つのくじ券（1枚500円分）へ / 30: 廃止した路上イベントの保存記録を整理 / 29: TRPGの完了記録を本棚で閲覧 / 28: 初回の火種6を累計獲得へ計上 / 27: 好感度名簿と既知キャラの初期♥1 / 26: キャラID改名（IDREN01）の旧セーブ付け替え / 25: 盤のデンスパック制限から旧セーブの選択肢を保護 / 24: 凛想の味の話を第4回へ移し、旧セーブの不足分を補う / 23: 味の話を第4回へ移し、読了済みセーブの不足分を補う / 22: 周回（NG+）の周回数・周回ID・開始時能力・引き継ぎ選択 / 21: フレーバー熟練度・まかない在庫 / 20: 東京訪問の旅程と自由時間 / 19: ダブルアップルの受取を卓上台と同時に移す / 18: 第1章の大会開始資源 / 17: 第1章の敗北回数・今回限りの操作補助 / 16: 斧Barの旧保存利用許可 / 15: TRPG部活の設立・入部 / 14: TRPGの入荷・購入・卓の記録 / 13: サメちゃんのID統一 / 12: 当日休養・延期した夜の予定 / 11: チェキ等の記念品 / 10: C.STATIONでスロット導入 / 2: スロット・くじ・恋人 / 3: LIME の受信箱 / 4: グラム在庫・天気 / 5: 交流の記憶 / 6: 好感度の端数・LIME返信と予約 / 7: 恋人の端数・接客履歴 / 8: 隠し恋愛値・交友の締めくくり / 9: 通常1P・成長の端数を進捗率へ
 
 // 実際の任意交流で好感度を育てられる人物。占い・STATUS・初対面報酬で共用する。
 // ひよりは交流機会が少なくても対象に残す（Issue #2750）。
@@ -113,8 +113,7 @@ export function newState() {
       settingGuideDone: false, // 設定のシステム説明を見た（新規は初回説明の中、旧セーブは一度だけの通知）
     },
     kuji: {},                  // くじの箱（grade -> {order, drawn, emptyDay}）
-    kujiTickets: 0,            // くじ券（KJ05）。第5章の限定台くじを1枚で1回引ける。周回には持ち越さない
-    kujiFree: {},              // くじの無料券（アワードの報酬・#4619）。くじのID -> 枚数。そのくじを1回お金を使わずに引ける
+    kujiTickets: 0,            // くじ券の枚数（GCH25）。どのくじにも1枚500円分として使える（1,000円のくじは2枚で1回）。周回へ持ち越す
     goods: [],                 // くじ等で得た売れる小物 [{name, sell}]
     // 恋人（master_spec #24）: 好感度MAX→告白→付き合う/友達のまま。恋人の絆はデート等でだけ深まる
     lovers: [],
@@ -242,6 +241,16 @@ function renameCharIdsInSave(s) {
   }
 }
 
+// スキーマ30までのくじ券の値打ち（スキーマ31で1枚500円分のくじ券にまとめる時に使う）。
+// 限定台くじのくじ券は1枚で1回10,000円＝20枚。アワードの無料券はくじごとに1枚で1回＝その時の1回の値段÷500円
+const LEGACY_KUJI_TICKET_WORTH = 20;
+const LEGACY_FREE_TICKET_WORTH = Object.freeze({ g1000: 1, g3000: 2, g5000: 6, g10000: 10 });
+/** GCH25 より前の無料券（くじごとの枚数 kujiFree）を、1枚500円分のくじ券の枚数に直す（保存の移行と、昔の周回パッケージで使う） */
+export function legacyFreeTickets(free) {
+  if (!free || typeof free !== "object" || Array.isArray(free)) return 0;
+  return Object.entries(free).reduce((sum, [id, n]) => sum + (Number.isInteger(n) && n > 0 ? n * (LEGACY_FREE_TICKET_WORTH[id] || 0) : 0), 0);
+}
+
 /** 旧スキーマのセーブを現行の形にそろえる（互換処理はここに集約） */
 function migrate(s) {
   // 配列など、状態として解釈できない形は移行せず読み込み不可にする。
@@ -251,6 +260,13 @@ function migrate(s) {
   if (oldSchema > SCHEMA) return null;
   // 既定値で補う前に判定する。計測開始前の保存には、プレイ時間と全期間を計った印が無い。
   s.playMsFull = s.playMsFull === true && Number.isFinite(s.playMs) && s.playMs >= 0;
+  // スキーマ31: 限定台くじのくじ券（KJ05・1枚で1回10,000円）と、アワードの無料券（#4619・くじごとの枚数 { くじのID: 枚数 }）を、
+  // どのくじにも使える1つのくじ券（1枚500円分・GCH25）にまとめる。その時の値打ち（1回の値段÷500円）で足し合わせる
+  if (oldSchema < 31) {
+    const tickets = Number.isInteger(s.kujiTickets) && s.kujiTickets > 0 ? s.kujiTickets : 0;
+    s.kujiTickets = tickets * LEGACY_KUJI_TICKET_WORTH + legacyFreeTickets(s.kujiFree);
+  }
+  delete s.kujiFree;
   // 欠落キーの補完は「キーが無い場合」だけを見るため、null や型の違う値が残ると
   // 後段の移行処理が例外で落ちる。新規の形と突き合わせ、型の合わない値は既定値へ戻す。
   // （解釈できる部分はそのまま進め、解釈できない部分だけを無効化する）
@@ -541,11 +557,8 @@ function migrate(s) {
     s.cycleStartStats = Object.fromEntries(STAT_KEYS.map((k) => [k, 10]));
   }
   if (s.carryOptions !== null && (typeof s.carryOptions !== "object" || Array.isArray(s.carryOptions))) s.carryOptions = null;
-  // くじ券（KJ05）。無い・壊れた・負の値は0、上限より多い分は捨てる（スキーマは変えない。欠けていれば0から）。
+  // くじ券（GCH25）。無い・壊れた・負の値は0、上限より多い分は捨てる（欠けていれば0から）。
   s.kujiTickets = Number.isInteger(s.kujiTickets) && s.kujiTickets > 0 ? Math.min(KUJI_TICKET_MAX, s.kujiTickets) : 0;
-  // くじの無料券（#4619）。くじのID -> 1以上の整数だけ残す（無い保存は空から）
-  s.kujiFree = Object.fromEntries(Object.entries(s.kujiFree && typeof s.kujiFree === "object" && !Array.isArray(s.kujiFree) ? s.kujiFree : {})
-    .filter(([id, n]) => /^g\d+$/.test(id) && Number.isInteger(n) && n > 0).map(([id, n]) => [id, Math.min(KUJI_TICKET_MAX, n)]));
   // プレイ時間（#2902）。数え始める前の保存は 0 から数え、最初からの時間ではないことを残す。
   if (!Number.isFinite(s.playMs) || s.playMs < 0) s.playMs = 0;
   // schema27以前は初回の火種6を所持にだけ加算した。実際に渡した印がある保存だけ、
