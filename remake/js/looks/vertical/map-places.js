@@ -26,10 +26,10 @@ export async function regionSpots(chapter, region) {
 
 // 縦画面の全体地図。看板の下端が街路や建物に来るよう、背景に対する百分率で配置する。
 const HOME_PINS = {
-  shop: [15, 20], rojiura_cinema: [35, 22], naru: [56, 22], shishark: [80, 24],
-  station: [9, 39], choizap: [26, 44], adam: [47, 46], tonari: [69, 46], rest: [92, 49],
+  shop: [15, 20], naru: [56, 22], shishark: [80, 24],
+  station: [9, 39], choizap: [26, 44], adam: [47, 46], tonari: [69, 46],
   kannon: [17, 65], minto: [35, 69], c_station: [55, 71], cafe: [78, 71],
-  ch5_to_tokyo: [9, 90], axe_bar: [32, 94], ch5_to_dubai: [87, 92],
+  ch5_to_tokyo: [9, 90], axe_bar: [32, 94], rest: [68, 91],
 };
 
 // 東京の再訪でも、同じ店や公園は同じ位置に置く。
@@ -37,6 +37,7 @@ const TOKYO_PINS = {
   home: [25, 17], shop: [12, 30], steve: [33, 40], volk: [64, 28], club: [85, 39],
   mukai: [16, 62], enmaku: [51, 53], saku: [51, 53], kumogama: [72, 67], park: [91, 63],
   gym: [23, 90], room: [41, 79], attic: [41, 79], shrine: [89, 92],
+  ch5_to_dubai: [63, 96],
 };
 
 const DUBAI_PINS = {
@@ -51,6 +52,7 @@ const DUBAI_PINS = {
 
 export function regionPinPosition(region, id) {
   if (region === "home") return HOME_PINS[id];
+  if (region === "widehanga" && id === "rojiura_cinema") return [30, 95];
   if (region === "tokyo") return TOKYO_PINS[id.replace(/^ch[35]_tokyo_/, "")];
   if (region === "dubai") return DUBAI_PINS[id];
 }

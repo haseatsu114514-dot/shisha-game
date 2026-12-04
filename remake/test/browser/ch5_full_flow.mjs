@@ -25,6 +25,24 @@ const mapReady = (page, { day, slot } = {}) => page.waitForFunction(([day, slot]
     // 新しく出た行き先の演出中は選べないので、終わるまで待つ
     && document.querySelector('.map:not(.done):not([data-revealing="true"]) [data-test=pin-tonari]') && !document.querySelector("#modal.show");
 }, [day, slot], { timeout: 60000 });
+async function tokyoReady(page, day, slot) {
+  try {
+    await page.waitForFunction(([day, slot]) => {
+      const s = window.__remake?.state;
+      return s?.day === day && s.slot === slot
+        && !!document.querySelector('.map:not(.done):not([data-revealing="true"])[data-region="tokyo"] [data-test=pin-ch5_to_dubai]')
+        && !document.querySelector("#modal.show");
+    }, [day, slot], { timeout: 60000 });
+  } catch (error) {
+    const current = await page.evaluate(() => {
+      const s = window.__remake?.state;
+      return { day: s?.day, slot: s?.slot, region: s?.flags?._ch2_region, invite: s?.pendingInvite?.event,
+        modal: document.querySelector("#modal.show")?.innerText, line: document.querySelector("#vn.active .vn-text")?.innerText };
+    });
+    throw new Error(`Expected a Tokyo map on day ${day}, slot ${slot}. ${JSON.stringify(current)}`, { cause: error });
+  }
+}
+
 async function go(page, pin) {
   await page.locator(dt(`pin-${pin}`)).click();
   await page.locator(dt("map-go")).click();
@@ -651,14 +669,7 @@ await suite("ch5-full-flow", async check => {
     assert.match(await page.locator(".map-info").getAttribute("aria-label"), /今夜はLIMEの約束/);
     assert.equal(await page.locator(dt("map-go")).count(), 0, "Tonight's appointment blocks the Tokyo van");
     assert.deepEqual(unchangedAppointment(await get(page)), unchangedAppointment(beforeTravel));
-    // ドバイは出発前に約束を確認する。「やめる」なら手紙・切符も消費せず地元に残る。
-    await go(page, "ch5_to_dubai");
-    await page.locator(dt("ch5-date-stay")).click();
-    await mapReady(page, { day: 51, slot: 0 });
-    state = await get(page);
-    assert.deepEqual(unchangedAppointment(state), unchangedAppointment(beforeTravel));
-    for (const flag of ["_ch5_dubai_letter", "_ch5_dubai_ticket", "_ch5_dubai_flights"])
-      assert.equal(state.flags[flag], beforeTravel.flags[flag], `Cancel preserves ${flag}`);
+    assert.equal(await page.locator(dt("pin-ch5_to_dubai")).count(), 0, "The flight leaves from Tokyo");
     // 昼は家で休む → 仕事のあと約束の場所へ → デート → 節目 → 翌朝。
     await go(page, "rest");
     const settle = async (day, slot) => {
@@ -684,33 +695,47 @@ await suite("ch5-full-flow", async check => {
     assert.equal(state.pendingInvite, null);
     assert(state.inbox.find(item => item.id === invite.id)?.completed, "The appointment is completed once");
     // 約束を改めてドバイへ行くと、その日の約束は流れ、また誘ってもらえる。切符で無料・1行動。
-    await page.evaluate(() => {
+    await go(page, "ch5_to_tokyo");
+    await page.locator(dt("venue-invite-go")).click();
+    await tokyoReady(page, 53, 0);
+    // 東京に残っていた旧予約を使い、搭乗をやめた場合の保存も確かめる。
+    const setLegacyDate = suffix => page.evaluate(suffix => {
       const s = window.__remake.state;
-      s.inbox.push({ id: "_date_inv_tsumugi_test_d52", originId: "_date_inv_tsumugi_test_d52", day: 52, chapter: 5, read: true, done: true, result: "accepted", log: [],
-        msg: { id: "_date_inv_tsumugi_test_d52", sender: "tsumugi", type: "invitation", lover: true, accept_event: "date_tsumugi",
+      const id = `_date_inv_tsumugi_test_d53_${suffix}`;
+      s.inbox.push({ id, originId: id, day: 53, chapter: 5, read: true, done: true, result: "accepted", log: [],
+        msg: { id, sender: "tsumugi", type: "invitation", lover: true, accept_event: "date_tsumugi",
           time_slot: "night", after_close: true, messages: ["今日は仕事を終えてから、少し会える？"] } });
-      s.pendingInvite = { event: "date_tsumugi", sender: "tsumugi", slot: 1, day: 52, originId: "_date_inv_tsumugi_test_d52", afterClose: true };
-    });
+      s.pendingInvite = { event: "date_tsumugi", sender: "tsumugi", slot: 1, day: 53, originId: id, afterClose: true };
+      return id;
+    }, suffix);
+    const cancelledDate = await setLegacyDate("canceled");
     const beforeFlight = await get(page);
-    // 最初の確認で日程変更を承諾しても、搭乗を取り消せば、今日の約束のまま。
+    // 搭乗を取り消した場合は行動・切符は消費せず、地元の旧予約は通常の地域チェックで改める。
     await go(page, "ch5_to_dubai");
     await page.locator(dt("ch5-date-leave")).click();
     await page.locator(dt("ch5-dubai-cancel")).click({ timeout: 60000 });
-    await mapReady(page, { day: 52, slot: 0 });
-    assert.deepEqual(unchangedAppointment(await get(page)), unchangedAppointment(beforeFlight));
+    await tokyoReady(page, 53, 0);
+    state = await get(page);
+    assert.equal(state.money, beforeFlight.money);
+    assert.equal(state.flags._ch5_dubai_ticket, true);
+    assert.equal(state.flags._ch5_dubai_flights, undefined);
+    assert.equal(state.pendingInvite, null);
+    assert.match(state.inbox.find(item => item.id === cancelledDate).log.at(-1).note, /仕事や別の予定と重なった/);
+    const boardingDate = await setLegacyDate("boarded");
     await go(page, "ch5_to_dubai");
     await page.locator(dt("ch5-date-leave")).click();
     await page.locator(dt("ch5-dubai-go")).click({ timeout: 60000 });
     await page.waitForFunction(() => {
       const s = window.__remake.state;
-      return s.flags._ch2_region === "dubai" && s.day === 52 && s.slot === 1
+      return s.flags._ch2_region === "dubai" && s.day === 53 && s.slot === 1
         && !!document.querySelector('.map:not(.done):not([data-revealing="true"])[data-region="dubai"]');
     }, null, { timeout: 60000 });
     state = await get(page);
     assert.equal(state.pendingInvite, null, "The date is moved to another day");
-    const moved = state.inbox.find(item => item.id === "_date_inv_tsumugi_test_d52");
+    const moved = state.inbox.find(item => item.id === boardingDate);
     assert.equal(moved.result, "expired");
     assert.equal(moved.needsResend, true);
+    assert.match(moved.log.at(-1).note, /ドバイへ出かける/);
     assert.equal(state.lastDate.tsumugi, 51, "No date in Dubai");
     assert.equal(state.money, beforeFlight.money, "The letter covers the fare");
     assert.equal(state.flags._ch5_dubai_letters, 1);
@@ -884,7 +909,7 @@ await suite("ch5-full-flow", async check => {
 
   // #2033 E・FIN14: シェイクの招待でドバイへ。手紙に毎回、往復の切符が同封されている（運賃はかからない）。
   // 最初の手紙は「ドバイへ」を選んだ時に読み、2通目からは帰ってから2日後の朝に届く。屋敷の客間に泊まれる。
-  await check("chapter-five-dubai-letters-tickets-guest-room-and-flight-home", async page => {
+  await check("chapter-five-dubai-letters-tickets-guest-room-and-flight-back-to-tokyo", async page => {
     page.setDefaultTimeout(30000);
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
@@ -904,7 +929,10 @@ await suite("ch5-full-flow", async check => {
     });
     await loadSlot(page, 0);
     await mapReady(page, { day: 51, slot: 0 });
-    assert.equal(await page.locator(`${dt("pin-ch5_to_dubai")} .evt-badge`).count(), 1, "The Sheikh's letter is waiting");
+    assert.equal(await page.locator(dt("pin-ch5_to_dubai")).count(), 0);
+    await go(page, "ch5_to_tokyo");
+    await tokyoReady(page, 52, 0);
+    assert.equal(await page.locator(`${dt("pin-ch5_to_dubai")} .evt-badge`).count(), 1, "The Sheikh's letter is waiting in Tokyo");
     // 昼: ドバイへ → 最初はシェイクの手紙 → 往復の確認 → 着いたら屋敷の客間へ。
     await go(page, "ch5_to_dubai");
     await page.locator(dt("ch5-dubai-go")).click({ timeout: 60000 });
@@ -913,7 +941,7 @@ await suite("ch5-full-flow", async check => {
       return s && s.day === day && s.slot === slot && document.querySelector('.map:not(.done):not([data-revealing="true"])[data-region="dubai"] [data-test=pin-ch5_dubai_sheikh]')
         && !document.querySelector("#modal.show");
     }, [day, slot], { timeout: 60000 });
-    await dubaiMap(51, 1);
+    await dubaiMap(52, 1);
     let state = await get(page);
     assert.equal(state.flags._ch2_region, "dubai");
     assert.equal(state.flags._ch5_dubai_letter, true, "The Sheikh's letter is read before the first flight");
@@ -930,34 +958,37 @@ await suite("ch5-full-flow", async check => {
     const before = state.affinity?.sheikh || 0;
     // 夜: シェイクと話す → 客間で寝て、翌朝もドバイ。
     await go(page, "ch5_dubai_sheikh");
-    await dubaiMap(52, 0);
+    await dubaiMap(53, 0);
     state = await get(page);
     assert.equal(state.flags._ch2_region, "dubai", "The night is spent in the guest room");
     assert.equal(state.flags._ch5_dubai_talks?.ch5_dubai_sheikh, 1);
     assert((state.affinity?.sheikh || 0) > before, "Talking with the Sheikh raises affinity a little");
     assert.equal(state.money, 150000, "The guest room is free");
-    // 昼: 空港から帰る（帰りの便は往復に入っている）→ 夜は地元。
+    // 旧版で東京を経由しなかった渡航でも、帰国できて東京に泊まれる。
+    await page.evaluate(() => { delete window.__remake.state.flags._ch5_tokyo_attic; });
+    assert.match(await page.locator(dt("pin-ch5_dubai_home")).getAttribute("aria-label"), /東京へ帰る/);
     await go(page, "ch5_dubai_home");
-    await mapReady(page, { day: 52, slot: 1 });
+    await tokyoReady(page, 53, 1);
     state = await get(page);
-    assert.equal(state.flags._ch2_region, "home");
+    assert.equal(state.flags._ch2_region, "tokyo");
+    assert.equal(state.flags._ch5_tokyo_attic, true);
     assert.equal(state.money, 150000, "The flight home is already in the round trip");
-    assert.equal(state.flags._ch5_dubai_back_day, 52);
+    assert.equal(state.flags._ch5_dubai_back_day, 53);
     assert.equal(state.flags._ch5.part, "free", "The Dubai stay does not move the Chapter 5 story");
     // 夜: 次の手紙はまだ（帰ってから2日後の朝に届く）。「ドバイへ」は理由を出して押せない。
     await page.locator(dt("pin-ch5_to_dubai")).click();
     assert.match(await page.locator(".map-info").getAttribute("aria-label"), /シェイクの次の手紙は、まだ届いていない（あと2日）/);
     assert.equal(await page.locator(dt("map-go")).count(), 0, "No flight without a ticket");
-    // 家で休んで2日を過ごす（夜→翌日の昼→夜）。
-    for (const [day, slot] of [[53, 0], [53, 1], [54, 0]]) {
-      await go(page, "rest");
-      await mapReady(page, { day, slot });
+    // 屋根裏と公園で休み、次の手紙を待つ。
+    for (const [pin, day, slot] of [["ch5_tokyo_attic", 54, 0], ["ch5_tokyo_park", 54, 1], ["ch5_tokyo_attic", 55, 0]]) {
+      await go(page, pin);
+      await tokyoReady(page, day, slot);
     }
     // 2日後の朝: 2通目の手紙（切符入り）が届いている → 読んで、また無料で飛ぶ → 客間の夜。
     assert.equal(await page.locator(`${dt("pin-ch5_to_dubai")} .evt-badge`).count(), 1, "The second letter has arrived");
     await go(page, "ch5_to_dubai");
     await page.locator(dt("ch5-dubai-go")).click({ timeout: 60000 });
-    await dubaiMap(54, 1);
+    await dubaiMap(55, 1);
     state = await get(page);
     assert.equal(state.money, 150000, "The second flight is free too: the Sheikh sent another ticket");
     assert.equal(state.flags._ch5_dubai_letters, 2, "The second letter was read");

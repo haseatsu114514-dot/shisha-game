@@ -1,13 +1,13 @@
 // 駅の確定処理。演出や待機より先に、運賃と既存の現在地を一緒に保存する。
-import { CITY_TRAIN_FARE as STATION_FARE } from "../core/travel-budget.js";
+import { CITY_TRAIN_FARE as STATION_FARE, canUseLocalTrain } from "../core/travel-budget.js";
 export { STATION_FARE };
 /** 運賃不足時の帰宅手段（旧セーブ等）。 */
 export const WALK_HOME_STAMINA = 40;
 const CONNECTED_CITIES = new Set(["home", "widehanga"]);
 
 export function stationDestinations(value, regions = [], from = value?.flags?._ch2_region) {
-  if (!(value?.chapter >= 2) || !value.flags?._ch2_preparation_started
-    || !CONNECTED_CITIES.has(from) || !regions.some(r => r.id === from && r.unlocked !== false)) return [];
+  if (!canUseLocalTrain(value) || !CONNECTED_CITIES.has(from)
+    || !regions.some(r => r.id === from && r.unlocked !== false)) return [];
   return regions.filter(r => CONNECTED_CITIES.has(r.id) && r.id !== from && r.unlocked !== false);
 }
 

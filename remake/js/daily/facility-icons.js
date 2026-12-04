@@ -33,7 +33,7 @@ export const FACILITY_ICONS = Object.freeze({
   fookah_storefront: single('map-facilities-fookah-storefront.webp', 'Dr.fookah の店先', [384, 286], [372, 109]),
   camel_race_track: single('map-facilities-camel-race-track.webp', 'ラクダレース場', [384, 276], [372, 109]),
   // Dr.fookah の配送便。銀箱と青緑のキャブで、地図を引いても車体が読める。
-  delivery_truck: single('map-facilities-delivery-truck-teal.webp', '配送便', [384, 352], [373, 101]),
+  delivery_truck: single('map-facilities-delivery-truck-teal.webp', '配送便', [384, 352], [377, 101]),
   dubai_residence: single('map-facilities-dubai-residence.webp', 'シェイクの屋敷', [384, 271], [379, 122]),
   dubai_courtyard: single('map-facilities-dubai-courtyard.webp', 'シェイクの屋敷の中庭', [384, 245], [380, 134]),
   dubai_guest_room: single('map-facilities-dubai-guest-room.webp', 'シェイクの屋敷の客間', [384, 288], [337, 128]),

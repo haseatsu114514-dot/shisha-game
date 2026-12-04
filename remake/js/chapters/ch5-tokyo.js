@@ -401,11 +401,21 @@ async function goToTokyo(owner, holdSaveUntilActionEnds) {
   // 配送便の車窓。道路の灯が流れて、夜の東京に着く（#2688 A4）
   await vanRide(() => showBg(state.flags[ATTIC_FLAG] ? "bg_tokyo_map_night" : "bg_mukai_shop", "night"), { to: "tokyo" });
   if (state !== owner) return { used: false, exerted: false };
-  // 第5章で初めて着いた夜は、ムカイさんに屋根裏を貸してもらう。
-  if (!state.flags[ATTIC_FLAG]) {
-    if (await read("ch5_tokyo_arrival", "bg_mukai_shop", owner, "night")) { state.flags[ATTIC_FLAG] = true; markMet("mukai_master"); save(); }
-  }
+  await welcomeToTokyo(owner);
   return { used: true, exerted: false, slotsUsed: TOKYO_VAN_SLOTS };
+}
+
+/** 東京に初めて着いたとき。東京を経由せず渡航した旧セーブの帰国でも、屋根裏を紹介する。 */
+export async function welcomeToTokyo(owner) {
+  if (state !== owner || owner.flags[ATTIC_FLAG]) return;
+  const id = "ch5_tokyo_arrival";
+  if (!DB.dialogues[id]?.lines?.length) await preloadTokyoScenes(owner);
+  if (state !== owner || !DB.dialogues[id]?.lines?.length) return;
+  if (await read(id, "bg_mukai_shop", owner, "night")) {
+    owner.flags[ATTIC_FLAG] = true;
+    markMet("mukai_master");
+    save();
+  }
 }
 
 /** 帰りの配送便（昼に出て夜に地元へ着く。今日の昼と夜の2行動）。 */
