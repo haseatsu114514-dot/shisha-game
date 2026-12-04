@@ -577,7 +577,8 @@ await suite("look_vertical", async (check) => {
     await assertSameRows();
 
     await page.evaluate(() => window.updateTitleSave(null));
-    await saveSub.waitFor({ state: "detached" });
+    // 「セーブを選ぶ」は #4767 で無くなったので、つづきからの行から日付が消える（メニューの同期が済む）のを待つ。
+    await resume.getByText(/DAY \d/).waitFor({ state: "detached" });
     assert.equal(await resume.isDisabled(), true);
     assert.equal(await menu.locator(t("vt-title-new")).getAttribute("aria-current"), "true");
     await assertNoRise();

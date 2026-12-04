@@ -39,8 +39,10 @@ async function check(label, body, { mode = null, viewport = { width: 1280, heigh
 const freshTitles = new Map(LOADING_COMICS.filter(comic => comic.minChapter === 1 && comic.cast.every(id => KNOWN_AT_START.includes(id)))
   .map(comic => [comic.title, comic.id]));
 assert(freshTitles.size > 0, "a first boot has comics to show");
+// 縦持ちの端末と設定シートは縦画面の様式で開く（テスト用の HTML は既定が旧版なので、縦は ?look=vertical で選ぶ）。
+const vertical = new URL("?look=vertical", base).href;
 
-for (const [label, options] of [["pc", {}], ["phone-touch", { viewport: { width: 390, height: 844 }, touch: true }]]) {
+for (const [label, options] of [["pc", {}], ["phone-touch", { viewport: { width: 390, height: 844 }, touch: true, entry: vertical }]]) {
   await check(`boot-shows-a-comic-${label}`, async page => {
     await page.locator(".loading-gate.is-ready").waitFor();
     const title = await page.locator(".loading-comic-title").innerText();
@@ -329,6 +331,6 @@ await check("config-controls-the-next-boot", async page => {
   await page.reload();
   await config.click();
   assert.equal(await wait.getAttribute("aria-checked"), "true");
-});
+}, { entry: vertical });
 await browser.close();
 assert.equal(failed, 0, `loading-game: ${failed} failed case(s)`);
