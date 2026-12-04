@@ -257,8 +257,14 @@ await suite("look_vertical", async (check) => {
     }
     await checkPortrait();
     const firstOrder = await order();
+    const lamp = ballot.locator(".tournament-live");
+    const pulse = await lamp.evaluateHandle(node => node.getAnimations({ subtree: true })
+      .find(animation => animation.animationName === "tournament-live-pulse"));
     await ballot.locator(".ballot-next").tap();
     await checkPortrait();
+    assert(await lamp.evaluate((node, pulse) => node.getAnimations({ subtree: true }).includes(pulse), pulse),
+      "審査員が交代しても同じLIVEランプの明滅が続く");
+    await pulse.dispose();
     const secondOrder = await order();
     assert.notEqual(firstOrder[0], "hajime");
     assert.equal(secondOrder[0], "hajime", "博士の票ではじめが前の選手を追い抜く");
@@ -268,6 +274,9 @@ await suite("look_vertical", async (check) => {
     assert.match(await ballot.locator(".ballot-balance").innerText(), /見送り.*10 点/);
     assert.equal(await ballot.locator(".ballot-chips .available").count(), 10);
     assert.deepEqual(await order(), secondOrder, "見送りで順位が動かない");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    assert(await lamp.evaluate(node => getComputedStyle(node, "::before").animationName === "none"
+      && getComputedStyle(node, "::before").opacity === "1"), "動きを減らす設定ではLIVEランプが点灯する");
   }, { ...SHORT, pageEntry: entry });
 
   await check("tournament-interim-vote-on-short-screen", async (page) => {
