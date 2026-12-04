@@ -1758,6 +1758,54 @@ await suite("look_vertical", async (check) => {
     await waitScene(page, "vn", 15000);
   }, { ...TALL, pageEntry: entry });
 
+  await check("intro-cutin-poster-pulls-back-on-short-screens", async (page) => {
+    // #4830（2026-12-05 オーナー「ブラウザだとドアップすぎる」）: アドレスバーのあるブラウザのような縦の短い画面（390×664）でも、
+    // 人物は上の空きに合わせて引き（頭は上の空きの高さの4割程度）、名前帯（11.6単位）と下の一言の欄は少し低い。
+    // 胴の切れ目は名前帯の裏に隠れ、名前・ふりがな・2行目の小さい名前は帯の中、一言とフレーバーは下の欄に収まる。縦長の画面に戻すと、今までの0.86倍まで。
+    await waitScene(page, "title");
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const s = core.newGame(); Object.assign(s, { phase: "daily", chapter: 1, day: 5, slot: 1 });
+      Object.assign(core.config, { bgmVolume: 0, seVolume: 0, voiceBlip: false });
+      document.body.dataset.screen = "none"; (await import("./js/core/ui.js")).clearScreen();
+    });
+    const measure = () => page.evaluate(() => {
+      const root = document.querySelector(".vt-cv:not([hidden])");
+      const u = root.getBoundingClientRect().width / 39, px = (node, key) => parseFloat(getComputedStyle(node)[key]);
+      const art = root.querySelector(".vt-cv-art"), band = root.querySelector(".vt-cv-band"), say = root.querySelector(".vt-cv-say");
+      const k = px(art, "width") / Number(root.style.getPropertyValue("--fw") || 52) / u;
+      return { u, k, band: px(band, "height") / u, figure: px(root.querySelector(".vt-cv-figure"), "height") / u,
+        hidden: (px(art, "top") + px(art, "width") - px(band, "top")) / u, sayFits: say.scrollHeight <= say.clientHeight + 1 };
+    });
+    for (const id of ["tsumugi", "dr_charcoal", "kuraudo"]) {
+      await page.evaluate((id) => import("./js/vn/intro.js").then(({ playIntro }) => { window.introRun = playIntro(id); }), id);
+      await page.locator(`.vt-cv:not([hidden])[data-char="${id}"] .vt-cv-name`).waitFor({ timeout: 20000 });
+      const short = await measure();
+      assert(Math.abs(short.band - 11.6) < 0.05, `${id}: the name band is a little lower ${JSON.stringify(short)}`);
+      assert(short.k * 24.4 <= short.figure * 0.42, `${id}: the head takes about 40% of the space above the band ${JSON.stringify(short)}`);
+      assert(short.hidden >= 1.7, `${id}: the cut at the bottom of the figure stays behind the band ${JSON.stringify(short)}`);
+      assert(short.sayFits, `${id}: the line and the favourite flavour fit under the band ${JSON.stringify(short)}`);
+      await page.waitForTimeout(1000); // 帯と名前の入りの動き（〜0.9秒）が終わってから測る
+      const outside = await page.evaluate(() => {
+        // 帯ごと傾いているので、帯の中の（傾ける前の）配置で上下が帯の高さに収まるかを見る
+        const band = document.querySelector(".vt-cv .vt-cv-band");
+        return [...band.querySelectorAll(".vt-cv-name, .vt-cv-rt, .vt-cv-name-stack small")].filter((node) => {
+          let top = 0, at = node;
+          for (; at && at !== band; at = at.offsetParent) top += at.offsetTop;
+          return at !== band || top < -0.5 || top + node.offsetHeight > band.clientHeight + 0.5;
+        }).map((node) => node.textContent);
+      });
+      assert.deepEqual(outside, [], `${id}: the name, its reading and the small second name stay inside the band`);
+      await page.setViewportSize(TALL.viewport);
+      const tall = await measure();
+      assert(tall.k <= (id === "dr_charcoal" ? 0.95 : 0.87) && tall.k < 1, `${id}: the figure is pulled back on a tall phone too ${JSON.stringify(tall)}`);
+      assert(short.k < tall.k - 0.1, `${id}: the shorter the screen, the further the figure is pulled back ${JSON.stringify({ short, tall })}`);
+      assert(tall.hidden >= 1.7 && tall.sayFits, `${id}: tall phone ${JSON.stringify(tall)}`);
+      await page.setViewportSize(SHORT.viewport);
+      await page.evaluate(() => window.introRun);
+    }
+  }, { ...SHORT, pageEntry: entry });
+
   await check("chapter-title-call-square-art", async (page) => {
     // VPN27・VPN28: 章タイトル（タイトルコール）は画面いっぱいの3段。上にゲームタイトルのロゴ、縦の真ん中に縦画面用の文字の無い正方形の絵を幅いっぱいに、
     // 下に章の情報（CHAPTER n・章名を本編の明朝で・英題。「〇〇編」は出さない・VPN23）。十字キーと丸ボタンは隠し、本編の覆いの文字は二重に出さない
