@@ -349,7 +349,12 @@
 @media (prefers-reduced-motion: no-preference) { .vtc-foil-marks .vtc-target rect { animation: vtc-target-pulse 1.1s ease-in-out infinite; } }
 @keyframes vtc-target-pulse { 50% { stroke-width: 1.4; fill: #8a5cff14; } }
 .vtc-foil-marks .vtc-hole { fill: #0b0812; stroke: #fbf4e0; stroke-width: 0.7; } .vtc-foil-marks .vtc-hole.good { stroke: #ffe2a6; stroke-width: 1; filter: drop-shadow(0 0 2px #ffcf6b); }
-.vtc-foil-marks .vtc-tip { fill: none; stroke: #5ee6ff; stroke-width: 1.6; filter: drop-shadow(0 0 3px #5ee6ff); transition: opacity 0.12s; } .vtc-foil-marks .vtc-tip.resting { opacity: 0.45; }
+/* 「刺す」と同じ道具を輪の外に置き、銀色の箔の上でも刺す中心が見えるようにする。 */
+.vtc-needle { --needle-ink: #102637; --needle-cyan: #5ee6ff; }
+.vtc-needle.resting { opacity: 0.85; }
+.vtc-needle .vtc-tip-rim { fill: none; stroke: var(--needle-ink); stroke-width: 4; }
+.vtc-needle .vtc-tip { fill: none; stroke: var(--needle-cyan); stroke-width: 1.9; }
+.vtc-needle-tool { fill: var(--needle-cyan); stroke: var(--needle-ink); stroke-width: 6; stroke-linejoin: round; paint-order: stroke fill; }
 .vtc-foil-marks .vtc-grow { fill: #0b0812; stroke: #fff; stroke-width: 0.8; } .vtc-foil-marks .vtc-grow.good { stroke: #ffe2a6; stroke-width: 1.3; filter: drop-shadow(0 0 3px #ffcf6b); }
 .vtc-foil-marks .vtc-grow.over { stroke: #ff6b5e; stroke-width: 1.3; }
 /* 前回の穴の開け直し: 押した穴は開け直す印（金の輪） */

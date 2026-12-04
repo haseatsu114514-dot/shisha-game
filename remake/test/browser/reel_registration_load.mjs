@@ -120,7 +120,7 @@ async function readIntro(page, touch, keyboard = false) {
   else await close.press('Space');
   await intro.waitFor({ state: 'detached' });
 }
-// 朝の配達（#3819・#4822。登録の前）で入った手当・経験値。初回の当たりの支払いと分けて数えるため、配達の前後の差を足し込む。
+// 朝の配達（#3819・#4822。登録の前）の前後の所持金・経験値。初回の当たりの支払いと分けて数えるため、配達の前後の差を足し込む。
 let errandGain = null;
 const emptyGain = () => ({ money: 0, growthXp: 0, stats: {}, xp: {} });
 const addDiff = (into, after, before) => {
@@ -357,7 +357,7 @@ await suite('reel-registration-load', async check => {
         const resumed = await snapshot(page);
         assert.equal(resumed.visitedDay, null);
         assert.equal(resumed.count, committed.reel.count, 'Second interruption redrew first spin');
-        assert.equal(errandGain.money, 4000, 'The errand pays both delivery allowances once');
+        assert.equal(errandGain.money, 0, 'Deliveries leave the balance unchanged');
         assert.deepEqual(resumed.xp, committed.statXp);
         assert.equal(payoutOf(resumed, expected.board) - payoutOf(committed, expected.board),
           expected.exp, 'Second interruption changed payout');
@@ -366,7 +366,7 @@ await suite('reel-registration-load', async check => {
       await noonMapNext(page, touch);
       const after = await snapshot(page);
       for (const key of ['day', 'slot', 'stamina']) assert.equal(after[key], receipt[key], key);
-      assert.equal(errandGain.money, 4000, 'The errand pays both delivery allowances once');
+      assert.equal(errandGain.money, 0, 'Deliveries leave the balance unchanged');
       assert.equal(after.money, receipt.money, 'money');
       assert.equal(after.visits, 1, 'Replayed the receipt visit');
       assert.equal(after.registered, true);

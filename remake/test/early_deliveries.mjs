@@ -46,7 +46,7 @@ const overrides={spendableMoney,state, DB:{flavorById:{lemon:{}},dialogues:{},li
    await overrides.play('remake_delivery_minto_handoff',{bg:'res://assets/backgrounds/peppermint.png'});
    overrides.markMet(id);
   } else await overrides.visitChar(id);
-  state.flags[done]=true;overrides.addMoney(2000);overrides.save();return true;
+  state.flags[done]=true;overrides.save();return true;
  },
  visitSpot:async spot=>{assert.equal(spot.cost,0);assert.equal(spot.stamina,0);state.flags._c_station_registered=true;calls.push({type:'register',day:state.day,slot:state.slot})},
  visitChar:async id=>{state.story[id]=(state.story[id]||0)+1;calls.push({type:'visit',id,day:state.day,slot:state.slot,deliveryFlag:!!state.flags[`_delivery_${id}`]})},
@@ -89,11 +89,11 @@ function reset({day=2,slot=0,flags={},story={}}={}){
 // #2213 B01: deliveries are the free walk home after the day's slots — no slot, stamina or action end.
 reset();assert.equal(c.dueDelivery(),null);state.slot=1;assert.equal(c.dueDelivery(),null);
 reset({slot:2});assert.equal(c.dueDelivery().charId,'minto');await c.deliver(c.dueDelivery());assert.equal(c.dueDelivery().charId,'adam');await c.deliver(c.dueDelivery());
-assert.equal(c.dueDelivery(),null);assert.equal(state.money,14000);assert.equal(state.stamina,80);assert.equal(state.slot,2);assert.equal(actionEnds,0);assert.equal(state.story.minto,undefined);assert.equal(state.story.adam,1);assert.equal(state.met.minto,true);
+assert.equal(c.dueDelivery(),null);assert.equal(state.money,10000);assert.equal(state.stamina,80);assert.equal(state.slot,2);assert.equal(actionEnds,0);assert.equal(state.story.minto,undefined);assert.equal(state.story.adam,1);assert.equal(state.met.minto,true);
 assert(calls.find(x=>x.id==='remake_delivery_minto_handoff').opts.bg.endsWith('/peppermint.png'));
 assert.equal(calls.find(x=>x.type==='map'&&x.pin==='minto').free,'配達（帰り道・代金なし）');
 // A reload from the committed checkpoint cannot pay twice.
-Object.assign(state,structuredClone(saves.at(-1)));assert.equal(c.dueDelivery(),null);assert.equal(state.money,14000);
+Object.assign(state,structuredClone(saves.at(-1)));assert.equal(c.dueDelivery(),null);assert.equal(state.money,10000);
 for(const id of ['minto','adam']){reset({slot:2,story:{[id]:1}});const d=c.dueDelivery();assert.equal(state.flags[`_delivery_${id}_done`],id==='minto'?true:undefined);if(id==='minto')assert.equal(d.charId,'adam');else assert.equal(d.charId,'minto');assert.equal(state.money,10000);}
 reset({slot:2,story:{minto:1}});assert.equal(c.dueDelivery().charId,'adam');assert.equal(state.flags._delivery_minto_done,true);
 reset({slot:2});closed.add('minto');assert.equal(c.dueDelivery(),null);closed.clear();assert.equal(c.dueDelivery().charId,'minto');
@@ -111,22 +111,22 @@ assert(calls.findIndex(x=>x.type==='register')<calls.findIndex(x=>x.id==='remake
 assert.equal(state.flags._ch1_rules_read,true);
 assert.equal(calls.find(x=>x.id==='remake_delivery_minto_handoff').day,2);
 assert(!calls.some(x=>x.type==='map'&&x.day===1&&!['shop','naru'].includes(x.pin)));
-// #4234: スミさんのおつかい・配達の間はお金が減らない。偵察の一服は店持ちで、配達の手当（2,000円×2）だけが入る
+// #4234、#4826: 偵察の一服は店持ちで、登録と配達でも所持金は変わらない
 assert.equal(calls.find(x=>x.type==='scout').expense,true,'the scouting visit is the shop\'s expense');assert.equal(calls.find(x=>x.type==='map'&&x.pin==='naru'&&x.day===1).free,'偵察（一服の代金は店持ち）');
-assert.equal(actionEnds,3);assert.equal(state.money,14000);assert.equal(state.flags._c_station_registered,true);
+assert.equal(actionEnds,3);assert.equal(state.money,10000);assert.equal(state.flags._c_station_registered,true);
 assert.equal(state.visitedDay.c_station,undefined,'Free registration must leave the same-day customer visit available');
 // Old DAY1-night checkpoints do not replay scouting or the existing registration.
-reset({day:1,slot:1});await c.runDaily({untilDay:3,nightEvents:{}});assert(!calls.some(x=>['scout','register','shop'].includes(x.type)));assert.equal(state.money,14000);assert.equal(actionEnds,2);
+reset({day:1,slot:1});await c.runDaily({untilDay:3,nightEvents:{}});assert(!calls.some(x=>['scout','register','shop'].includes(x.type)));assert.equal(state.money,10000);assert.equal(actionEnds,2);
 // A full DAY2 rest defers both registration and ordered deliveries, without losing them.
 reset({day:2,slot:2,flags:{_c_station_registered:false,_delivery_schedule_v2:true}});
 state.restDay={chapter:1,day:2,fullDay:true};await c.runDaily({untilDay:4,nightEvents:{}});
 assert.equal(calls.find(x=>x.type==='register').day,3);
 assert.equal(calls.find(x=>x.id==='remake_delivery_minto_handoff').day,3);
 assert.equal(calls.find(x=>x.type==='visit'&&x.id==='adam').day,3);
-assert.equal(state.money,14000);assert.equal(actionEnds,2);
+assert.equal(state.money,10000);assert.equal(actionEnds,2);
 // Saved scouting consumes no second fare/stamina on resume before its old registration.
 reset({day:1,flags:{_errand_scout_done:false,_errand_naru_visited:true,_errand_shop_done:true}});
-await c.runDaily({untilDay:3,nightEvents:{}});assert(!calls.some(x=>x.type==='scout'));assert.equal(state.money,14000);
+await c.runDaily({untilDay:3,nightEvents:{}});assert(!calls.some(x=>x.type==='scout'));assert.equal(state.money,10000);
 // Keep an already-accepted old DAY1-night appointment when ending the shift.
 reset({day:1,slot:1});state.pendingInvite={day:1,slot:1,sender:'naru',event:'legacy_appointment'};
 await c.runDaily({untilDay:3,nightEvents:{}});assert.equal(calls.filter(x=>x.id==='legacy_appointment').length,1);assert.equal(state.pendingInvite,null);
@@ -139,12 +139,12 @@ assert.equal(state.money,10000);
 for(const unavailable of [locked,closed]) {
  reset({day:2,flags:{_c_station_registered:false}});unavailable.add('c_station');
  await c.runDaily({untilDay:3,nightEvents:{}});
- assert(!calls.some(x=>x.type==='register'));assert.equal(state.money,14000);
+ assert(!calls.some(x=>x.type==='register'));assert.equal(state.money,10000);
  assert.equal(state.flags._c_station_registered,false);
  unavailable.clear();await c.runDaily({untilDay:4,nightEvents:{}});
  assert.equal(calls.find(x=>x.type==='register').day,3);
  assert.equal(calls.find(x=>x.pin==='c_station').free,'参加登録（代金なし）');
- assert.equal(state.money,14000);
+ assert.equal(state.money,10000);
 }
 // DAY2 batch handoff (#3819・#4822): both requests are read in tonari, then the morning deliveries
 // (PEPPERMINT → EDEN), before any free action. No fixed shift.
@@ -167,7 +167,7 @@ assert.equal(calls.find(x=>x.id==='remake_delivery_report').slot,0,'The report i
 const firstFree=calls.findIndex(x=>x.type==='map'&&!x.pin);
 assert(firstFree>calls.findIndex(x=>x.id==='remake_delivery_report'),'Free actions come after the errand and report');
 assert.deepEqual(calls.filter(x=>x.type==='map'&&!x.pin).map(x=>x.slot),[0,1],'Both DAY2 slots stay free');
-assert.equal(state.money,14000);assert.equal(state.stamina,94);assert.equal(actionEnds,2);
+assert.equal(state.money,10000);assert.equal(state.stamina,94);assert.equal(actionEnds,2);
 const firstGuide=calls.findIndex(x=>x.type==='map'&&x.pin==='minto');
 const secondGuide=calls.findIndex(x=>x.type==='map'&&x.pin==='adam');
 assert(firstGuide>=0 && secondGuide>firstGuide);
@@ -196,21 +196,21 @@ assert.equal(calls.find(x=>x.type==='register').slot,0);
 assert(!calls.some(x=>x.id==='remake_delivery_report'&&x.slot===0),'No report until both shops have their delivery');
 closed.clear();
 
-// LOAD after just the first delivery: already-read briefs, flags, reward and slot survive.
+// LOAD after just the first delivery: already-read briefs, flags, saved balance and slot survive.
 reset({day:2,slot:1,flags:{_delivery_batch_started:true,
  _delivery_minto_told:true,_delivery_adam_told:true,_delivery_minto_done:true,_morning_2:true}});
 state.money=12000;state.stamina=70;
 await c.runDaily({untilDay:3,nightEvents:{}});
 assert.deepEqual(deliveryTrace(),['adam','remake_delivery_report']);
-assert.equal(state.money,14000);assert.equal(state.stamina,84);assert.equal(actionEnds,1);
+assert.equal(state.money,12000);assert.equal(state.stamina,84);assert.equal(actionEnds,1);
 
 // LOAD during the batch briefing: preserve the first explanation but read the second.
 reset({day:2,flags:{_delivery_batch_started:true,_delivery_minto_told:true,_morning_2:true}});
 await c.runDaily({untilDay:3,nightEvents:{}});
 assert.deepEqual(deliveryTrace(),['remake_delivery_eden','minto','adam','remake_delivery_report']);
-assert.equal(state.money,14000);assert.equal(actionEnds,2);
+assert.equal(state.money,10000);assert.equal(actionEnds,2);
 
-// LOAD after both deliveries but before the final report: no second delivery or payout.
+// LOAD after both deliveries but before the final report: no repeated delivery or change in the saved balance.
 reset({day:2,slot:2,flags:{_delivery_batch_started:true,
  _delivery_minto_told:true,_delivery_adam_told:true,_delivery_minto_done:true,
  _delivery_adam_done:true,_morning_2:true}});
@@ -233,7 +233,7 @@ state.money=12000;state.stamina=70;
 await c.runDaily({untilDay:3,nightEvents:{}});
 assert.deepEqual(deliveryTrace(),['remake_delivery_eden','adam']);
 assert.equal(state.flags._delivery_batch_started,undefined);
-assert.equal(state.money,14000);assert.equal(actionEnds,1);
+assert.equal(state.money,12000);assert.equal(actionEnds,1);
 const dialogueList=JSON.parse(await fs.readFile(new URL('../../data/dialogue/remake_ch1.json',import.meta.url),'utf8')).dialogues;
 const dialogue=id=>dialogueList.find(item=>item.dialogue_id===id);
 assert(dialogue('remake_delivery_report')?.lines.length>=3);
@@ -259,7 +259,7 @@ assert.deepEqual(
  'After the morning errand, choosing Adam at noon is an ordinary visit'
 );
 assert.equal(state.story.adam,2);
-assert.equal(state.money,11000,'+4000 delivery pay (minto+adam) -3000 normal Adam visit');
+assert.equal(state.money,7000,'Only the normal Adam visit costs 3000 yen');
 
 // Minto closed in the morning: the errand keeps the order (no Adam first), Adam is delivered on a noon visit
 // without spending the slot, a second Adam visit is ordinary smoking, and Minto waits for its next open day.
@@ -278,7 +278,7 @@ assert.deepEqual(
 assert.equal(state.flags._delivery_adam_done,true);
 assert.equal(state.flags._delivery_minto_done,undefined,'A closed shop waits; the order is not swapped');
 assert.equal(state.flags._delivery_report_done,undefined);
-assert.equal(state.money,9000,'+2000 Adam delivery pay -3000 normal Adam visit');
+assert.equal(state.money,7000,'Only the normal Adam visit costs 3000 yen');
 assert.equal(actionEnds,2,'Only the normal customer visit and the free night action spin the reel');
 closed.clear();
 
@@ -340,7 +340,7 @@ await entryCheck('legacy without explicit flag displays existing results only',a
  assert.equal(installs,0);assert(displays>0);
  assert.equal(calls.find(x=>x.type==='map'&&x.pin).pin,'minto');
  assert.equal(state.visitedDay.c_station,undefined);
- assert.equal(state.money,14000);assert.equal(actionEnds,2);
+ assert.equal(state.money,10000);assert.equal(actionEnds,2);
 });
 await entryCheck('resume precedes result display and delivery actions',async()=>{
  reset({flags:{_pakki_first_spin_pending:true}});const trace=[];
@@ -349,7 +349,7 @@ await entryCheck('resume precedes result display and delivery actions',async()=>
  await c.runDaily({untilDay:3,nightEvents:{}});
  assert.deepEqual(trace.slice(0,2),['install','display']);
  assert.equal(calls.find(x=>x.type==='map'&&x.pin).pin,'minto');
- assert.equal(state.money,14000);assert.equal(actionEnds,2);
+ assert.equal(state.money,10000);assert.equal(actionEnds,2);
 });
 await entryCheck('free registration survives reload during resumed first-spin presentation',async()=>{
  reset({flags:{_pakki_first_spin_pending:true}});
@@ -480,9 +480,11 @@ assert.deepEqual(entryFailures,[],'calendar entry regressions');
  assert.equal(state.flags._delivery_adam,true);
  assert.equal(state.flags._delivery_adam_done,true);
  assert.equal(state.flags._spot_guide_adam,undefined,'Delivery does not count as voluntary customer guide unlock');
- assert.equal(state.money,3000,'+2000 delivery pay without charging 3000 visit cost');
+ assert.equal(state.money,1000,'Delivery leaves the balance unchanged');
  assert.equal(state.stamina,80,'Delivery spends no stamina');
  assert.equal(acc.freeGuide(adamSpot,null),false,'Completed delivery restores normal cost check');
+ assert.equal(acc.spotAvailability(adamSpot).ok,false);
+ state.money=3000;
  played.length=0;
  assert.equal(await sp.visitRival(adamSpot),true);
  assert.equal(played[0].id,'ch1_adam_second','Subsequent visit after delivery runs normal smoking progression');
@@ -502,9 +504,11 @@ assert.deepEqual(entryFailures,[],'calendar entry regressions');
  assert.equal(state.flags._delivery_minto,true);
  assert.equal(state.flags._delivery_minto_done,true);
  assert.equal(state.story.minto,undefined,'Minto handoff leaves ch1_minto_first for customer visit');
- assert.equal(state.money,3000);
+ assert.equal(state.money,1000);
  assert.equal(state.stamina,80);
  assert.equal(acc.freeGuide(mintoSpot,null),false);
+ assert.equal(acc.spotAvailability(mintoSpot).ok,false);
+ state.money=3000;
  played.length=0;
  assert.equal(await sp.visitRival(mintoSpot),true);
  assert.equal(played[0].id,'ch1_minto_first');
