@@ -46,6 +46,8 @@ export const PORTRAIT_STILLS = new Set([
   "cg_rio_lover_wet",
   // #4601 作り直し採用（2026-12-03・オーナー t544u: rio H / hiyori H / samechan A。縦だけの絵・portrait_only）
   "cg_rio_lover_desk", "cg_samechan_lover_pool", "cg_hiyori_lover_sento",
+  // #4592 つむぎの恋人の追加場面（縦だけの絵・portrait_only。2026-12-04 オーナー「推奨で」: 空いていた lv1_b・lv5_b の2本だけ採用）
+  "cg_tsumugi_lover_peek", "cg_tsumugi_lover_bathpeek",
   "cg_ch4_beach_lover_tsumugi", "cg_ch4_beach_lover_minto", "cg_ch4_beach_lover_rio", "cg_ch4_beach_lover_ageha",
   "cg_ch4_beach_lover_mashiro", "cg_ch4_beach_lover_samechan", "cg_ch4_beach_lover_hiyori", "cg_ch4_beach_lover_noor",
   // 第5章の修羅場の反応（縦だけの絵・portrait_only。1枚1人、はじめの視点。2026-12-03 オーナー決定、Issue #4690）。

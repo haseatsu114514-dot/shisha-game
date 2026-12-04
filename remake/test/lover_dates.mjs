@@ -34,7 +34,8 @@ console.log("OK: all seven romance dates have complete data and Mashiro's voice 
 // 恋人の節目は台詞中のキューも能力の加算元になる。入れ子の分岐を含めて残さない。
 const milestones = JSON.parse(readFileSync(new URL("../../data/dialogue/lover_events.json", import.meta.url), "utf8")).dialogues;
 // これまでの64本に、つむぎの閉店後のLv2追加場面（#4689）を加えて65本。
-assert.equal(milestones.length, 65);
+// さらに、つむぎの空いていた Lv1・Lv5 の追加場面（#4592「タブレット越し」「ユニットバスのドア」）で67本。
+assert.equal(milestones.length, 67);
 for (const id of ["tsumugi", "minto", "rio", "ageha", "mashiro", "samechan", "hiyori", "noor"]) {
   for (let level = 1; level <= 5; level++) {
     const scene = milestones.find(scene => scene.dialogue_id === `lover_${id}_lv${level}`);
@@ -349,13 +350,14 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
   const wired = { lover_tsumugi_lv3_b: "cg_tsumugi_lover_rain", lover_minto_lv3_b: "cg_minto_lover_wall", lover_ageha_lv5_b: "cg_ageha_lover_backhug",
     lover_mashiro_lv2_b: "cg_mashiro_lover_lap", lover_samechan_lv2_b: "cg_samechan_lover_cinema",
     lover_minto_lv5_b: "cg_minto_lover_balcony", lover_noor_lv4_b: "cg_noor_lover_hose", lover_ageha_lv4_b: "cg_ageha_lover_aan",
-    lover_rio_lv2_b: "cg_rio_lover_desk", lover_samechan_lv4_b: "cg_samechan_lover_pool", lover_hiyori_lv4_b: "cg_hiyori_lover_sento" };
+    lover_rio_lv2_b: "cg_rio_lover_desk", lover_samechan_lv4_b: "cg_samechan_lover_pool", lover_hiyori_lv4_b: "cg_hiyori_lover_sento",
+    lover_tsumugi_lv1_b: "cg_tsumugi_lover_peek", lover_tsumugi_lv5_b: "cg_tsumugi_lover_bathpeek" };
   for (const [scene, cg] of Object.entries(wired)) assert.deepEqual(cgOf(scene), [cg], scene);
   // #4601: ましろの夏（cg_mashiro_lover_summer）はストーリーに合わないため対象外。本編ではスチルを出さず文だけ。
   const redo = { lover_mashiro_lv3_b: "cg_mashiro_lover_summer" };
   for (const scene of Object.keys(redo)) assert.deepEqual(cgOf(scene), [], `${scene}: 対象外の間はスチルを出さない`);
   const { PORTRAIT_STILLS } = await import("../js/looks/vertical/stills.js");
-  for (const cg of ["cg_rio_lover_desk", "cg_samechan_lover_pool", "cg_hiyori_lover_sento"])
+  for (const cg of ["cg_rio_lover_desk", "cg_samechan_lover_pool", "cg_hiyori_lover_sento", "cg_tsumugi_lover_peek", "cg_tsumugi_lover_bathpeek"])
     assert.ok(PORTRAIT_STILLS.has(cg), `${cg}: shown in the vertical look`);
   const allCgs = Object.keys(wired).map(k => wired[k]).concat(Object.values(redo), ["cg_hiyori_lover_stool", "cg_noor_lover_tumble", "cg_rio_lover_wet", "cg_hiyori_lover_shoulder", "cg_ageha_shaky_hand"]);
   assert.equal(new Set(allCgs).size, allCgs.length, "each still is its own picture");
