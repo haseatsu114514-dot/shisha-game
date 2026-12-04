@@ -487,12 +487,12 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
     assert.equal(JSON.stringify(state), before); assert.equal(saves, 0);
   }
 }
-// つむぎの授業は相談済み・その夜に使ったラベンダーだけ。無料の一服をEXPへ換算しない。
+// つむぎの人のマスは灯した時に身につく（SBD163）・その夜に使ったラベンダーだけ。無料の一服をEXPへ換算しない。
 {
   const growth=await import("../js/core/growth.js"),stats=await import("../js/core/stats.js");
   growth.setGrowthPreview(true);state=newGame();Object.assign(state,{day:4,slot:2,stamina:80});
   state.owned.push(rig.SUMI_RIG);state.flavors.push("lavender");state.flavorStock={lavender:24};
-  growth.ensureGrowth().nodes=["M-S3"];assert(growth.learnLesson("M-S3"));
+  growth.ensureGrowth().nodes=["M-S3"];growth.ensureGrowth();assert(state.growth.learned.includes("M-S3"));
   const raw={...state.stats};assert(home.applyHomeShisha({lavender:12},rig.homeRig()));
   assert.equal(state.flags._home_lavender_sleep,"1:4");assert.equal(state.slot,2);assert.equal(state.day,4);
   assert.deepEqual(state.stats,raw);assert.equal(state.growth.xp,0);

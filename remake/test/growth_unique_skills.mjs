@@ -23,7 +23,7 @@ for (const [id, [b, name]] of Object.entries(unique)) {
   assert.deepEqual([n.kind, n.board, n.name, n.cost, n.ring], ["skill", b, name, 2, 2], `${id} のデータ`);
   assert.equal(board.pathTo(id, new Set()).cost, 4, `${id}: 紋から 能力のマス2つ＋火種2`);
 }
-assert.equal(growth.BOARD_TOTAL, 204, "盤の全部（＝受け取りの上限）は 198 → 204");
+assert.equal(growth.BOARD_TOTAL, 223, "盤の全部（＝受け取りの上限）は 198 → 204 → 223（SBD162 で極み3を外し、SBD163 で人のマス22に火種1）");
 assert.equal(growth.BOARD_VERSION, 16, "v16（SBD157）で店番のスキルを足した");
 
 // ---- 聞き上手: 通いの小会話の好感度に＋2（段階の会話は変えない）

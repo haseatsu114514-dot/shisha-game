@@ -14,10 +14,9 @@ export const SKILL_TUNING = Object.freeze({ sleep: .1, first: .2, mastery: .2, l
 const skillIds = new Set(SKILLS.map(s => s.id));
 const lessonIds = new Set(LESSONS.map(s => s.id));
 export const LESSON_TUNING = Object.freeze({ stamina: 20, mix: 4, cardamomPenalty: .5, lavenderSleep: .2, single: 4, flowerLayer: 2, blindSwing: 3, dragonStreak: 3, deepHeat: .27, sharkRadius: 1.5, climateVariation: .5, callingSales: 1000, grapeReception: 2 });
-/** 授業は盤に灯すだけでは発動しない。対面で相談を終えた記録も必要。 */
+/** 人のマス（旧 授業）は灯したその場で身につく（SBD163。前は対面で相談を終えた記録も要った） */
 export const growthLesson = (s, id) => growthEnabled() && lessonIds.has(id)
-  && Array.isArray(s?.growth?.nodes) && s.growth.nodes.includes(id)
-  && Array.isArray(s?.growth?.learned) && s.growth.learned.includes(id);
+  && Array.isArray(s?.growth?.nodes) && s.growth.nodes.includes(id);
 
 /** 葡萄の系統が単独で最多の一台。名称から系統を推測せず、同率最多には付けない。 */
 export function grapeReceptionBonus(s, cs, flavors) {
@@ -71,22 +70,18 @@ export const perkMultiplier = node => (node.kind === "gate" ? GATE_TIER.mult : P
 export function boardPerks(nodes = []) {
   const sums = { stamina: 0, sleep: 0, charm: 0, stage: 0, heat: 0, pull: 0,
     dodge: 0, breath: 0, gauge: 0, leaf: 0, tongue: 0, coal: 0,
-    floorRare: 0, floorTop: 0, floorMatch: 0 };
+    exp: 0, luck: 0, floorRare: 0, floorTop: 0, floorMatch: 0 };
   for (const id of new Set(Array.isArray(nodes) ? nodes : [])) {
     if (typeof id !== "string" || !Object.hasOwn(NODE_BY_ID, id)) continue;
     const node = NODE_BY_ID[id];
     if (!node || !["stat", "gate"].includes(node.kind)) continue;
     // 舞台映えの✦は人柄とは別の加点。既存の華マスの加点・人柄を置き換えない。
     if (node.feature === "stage") sums.stage += FEATURES.stage.bonus;
-    const def = SQUARE_PERKS[node.board], perk = !node.peak && def.perks[node.perk];
+    // 極み（盤の基礎の複合効果）は SBD162 で無くした。能力のマス・色のマスは決まった一つの恩恵だけ
+    const perk = SQUARE_PERKS[node.board].perks[node.perk];
     if (perk) {
       const unit = Number(/\{([\d.]+)\}/.exec(perk.text)?.[1] || 0);
       if (Object.hasOwn(sums, node.perk)) sums[node.perk] += unit * perkMultiplier(node);
-    } else if (node.kind === "stat") {
-      // 極みの「基礎」。通常マスとは別の複合効果（盤データの base）。
-      const base = { body: { stamina: 1, sleep: 1 }, sense: { dodge: 1, heat: .5, pull: .5 },
-        wisdom: { gauge: .5, leaf: 1 } }[node.board];
-      for (const [key, value] of Object.entries(base)) sums[key] += value * perkMultiplier(node);
     }
   }
   return sums;

@@ -166,20 +166,20 @@ await suite("growth-fx", async (check) => {
       });
       const board = page.locator(t("growth-board"));
       await page.locator(`${t("growth-board")}[data-art]`).waitFor();
-      // 近い目的地: 3つまで。結界の先・まだ分からない授業・現れていないスキルは出さない
+      // 近い目的地: 3つまで。まだ分からない人のマスは出さない
       await page.locator(t("board-node-K07")).evaluate((node) => node.blur());
       await tap(t("board-tab-sense"));
       const goals = page.locator(`${t("board-goals")} .gb-goal`);
       assert.equal(await goals.count(), 3);
-      // 行は絵・短い名前・火種の粒と数だけ。長い名前（誰の授業か・あと火種いくつ）は説明（title）と読み上げに残す
+      // 行は絵・短い名前・火種の粒と数だけ。長い名前（誰のスキルか・あと火種いくつ）は説明（title）と読み上げに残す
       const names = await goals.locator(".gb-goal-name").allInnerTexts(), titles = await goals.evaluateAll((rows) => rows.map((row) => row.title));
-      assert(names.includes("蒸らしアタック") && titles.some((title) => /スミさんの授業「蒸らしアタック」/.test(title)), `会っている人の近い授業が出る: ${names} / ${titles}`);
+      assert(names.includes("蒸らしアタック") && titles.some((title) => /スミさんのスキル「蒸らしアタック」/.test(title)), `会っている人の近い授業が出る: ${names} / ${titles}`);
       assert(![...names, ...titles].some((name) => /？？？|龍の煙|炭の声/.test(name)), `伏せている中身は出さない: ${names} / ${titles}`);
       assert.equal(await goals.locator(".gb-goal-icon").count(), 3, "どの行にも絵");
       assert.equal(await goals.locator(".gb-goal-cost").count(), 3, "どの行にも火種の粒か「今」");
       await assertFits(page, t("board-goals"));
       // 右の横棒はアイコン・棒・数字だけ。押すと名前と合計が一行で出て、もう一度押すと閉じる（SBD117）
-      assert.deepEqual(await page.locator(`${t("board-bars")} .gb-bar-sum`).allInnerTexts(), ["＋0%", "＋0%", "−0%", "＋0", "＋0pt"], "どの能力にも符号つきの短い数字");
+      assert.deepEqual(await page.locator(`${t("board-bars")} .gb-bar-sum`).allInnerTexts(), ["＋0%", "＋0%", "−0%", "＋0", "＋0%", "＋0pt"], "どの能力にも符号つきの短い数字");
       assert.equal(await page.locator(t("board-bar-note")).count(), 0);
       await tap(t("board-bar-heat"));
       assert.match(await page.locator(t("board-bar-note")).innerText(), /火加減[\s\S]*炭焼き・熱管理のジャスト帯 ＋0%/);
@@ -199,21 +199,21 @@ await suite("growth-fx", async (check) => {
       assert.match(await help.innerText(), /1\/8[\s\S]*その場でレベルアップ[\s\S]*観音堂などで振り返る/);
       await tap(t("board-help-next"));
       assert.equal(await help.locator(".gh-page").getAttribute("data-page"), "fire");
-      assert.match(await help.innerText(), /2\/8[\s\S]*火種[\s\S]*色の台座[\s\S]*節目（Lv\.10ごと）[\s\S]*大会で優勝/);
+      assert.match(await help.innerText(), /2\/8[\s\S]*火種[\s\S]*色のマス[\s\S]*節目（Lv\.10ごと）[\s\S]*大会で優勝/);
       assert.equal(await help.locator(".gh-gain").count(), 6, "もらえる時は6つ");
       await page.waitForFunction(() => { const imgs = [...document.querySelectorAll(".gh-page .gh-pic")]; return imgs.length > 0 && imgs.every((img) => img.complete && img.naturalWidth > 0); }, null, { timeout: 10000 }); // 見本は盤と同じ絵が読めている
       await tap(t("board-help-next"));
       assert.equal(await help.locator(".gh-page").getAttribute("data-page"), "kinds");
-      assert.equal(await help.locator(".gh-row").count(), 7, "マスの種類は7つ");
+      assert.equal(await help.locator(".gh-row").count(), 6, "マスの種類は6つ（極みは SBD162 で無くした）");
       await tap(t("board-help-tab-perks"));
       const perks = await help.locator("[data-perk]").evaluateAll((rows) => rows.map((row) => [row.dataset.perk, row.querySelector("b").textContent, row.querySelector(".gh-text span").textContent]));
-      assert.equal(perks.length, 15, "各盤の能力は店番の能力を含め5種類");
+      assert.equal(perks.length, 17, "能力は店番・勘・学びを含め 才能5・感覚6・理論6（SBD160）");
       assert.deepEqual(perks.filter(([key]) => key.startsWith("floor")).map(([key]) => key), ["floorRare", "floorTop", "floorMatch"]);
       assert(perks.every(([key, name, text]) => key && name && text), `どの能力にも名前と一言がある: ${JSON.stringify(perks)}`);
-      // 授業のページ（SBD140・SBD155）: ながれの4手順と、札の下の印5つ（道が届いた「あと♥1」・♥が足りた「♥達成」を足した）
+      // 人のマスのページ（SBD140・SBD155・SBD163）: ながれの3手順と、札の下の印4つ（相談は無くした）
       await tap(t("board-help-tab-lesson"));
-      assert.deepEqual(await help.locator(".gh-row .gh-text b").allInnerTexts(), ["出会う", "♥5まで仲良くなる", "盤で灯す", "会って習う", "仲良くなる途中", "あとは♥だけ", "あとは道だけ", "今教われる", "灯した。会いに行く"]);
-      assert.deepEqual(await help.locator(".gh-tag").allInnerTexts(), ["♥4/5", "あと♥1", "♥達成", "今", "相談"]);
+      assert.deepEqual(await help.locator(".gh-row .gh-text b").allInnerTexts(), ["出会う", "♥5まで仲良くなる", "盤で灯す", "仲良くなる途中", "あとは♥だけ", "あとは道だけ", "今灯せる"]);
+      assert.deepEqual(await help.locator(".gh-tag").allInnerTexts(), ["♥4/5", "あと♥1", "♥達成", "今"]);
       for (const id of ["flow", "fire", "kinds", "lesson", "perks", "states", "how", "rules"]) {
         await tap(t(`board-help-tab-${id}`));
         await assertFits(page, t("board-help-pages"));
@@ -252,13 +252,13 @@ await suite("growth-fx", async (check) => {
       await tap(t("board-node-K07"));
       await tap(t("board-towards"));
       await page.locator(".gb-fx .gfx-ring").first().waitFor({ state: "attached" });
-      // 「空気を読む」は v14（SBD149）で色の台座のすぐ隣（授業と入れ替え）: 能力3＋台座1＋スキル1
+      // 「空気を読む」は v14（SBD149）で色のマスのすぐ隣: 能力3＋色のマス1＋スキル1
       assert.equal(await page.locator(".gb-node.s-pending").count(), 5, "紋から K07 まで5マス");
       assert.match(await page.locator(t("board-wallet")).innerText(), /火種\s*12[\s\S]*紅火\s*1/, "火種8・紅火1を払う");
       await page.waitForFunction(() => !document.querySelector(".gfx-fly"));
 
       // 決定: 保存してから演出。火が走りきると、まとめの札（灯した数と増えた能力。押すと先へ。SBD136）、
-      // 続けてスキル・色の台座・要のマスをカットインで出し、押すと次へ進む
+      // 続けてスキル・色のマス・金のマスをカットインで出し、押すと次へ進む
       await tap(t("board-decide"));
       const banner = page.locator(t("board-commit-banner"));
       await banner.waitFor();
@@ -273,10 +273,10 @@ await suite("growth-fx", async (check) => {
       assert.match(await cutin.innerText(), /SKILL[\s\S]*空気を読む[\s\S]*1\/3/);
       await assertFits(page, ".gfx-cutin");
       await cutin.dispatchEvent("pointerdown");
-      await page.waitForFunction(() => /色の台座/.test(document.querySelector('[data-test="board-cutin"]')?.textContent || ""));
-      assert.match(await cutin.innerText(), /紅火がはまった[\s\S]*2\/3/);
+      await page.waitForFunction(() => /色のマス/.test(document.querySelector('[data-test="board-cutin"]')?.textContent || ""));
+      assert.match(await cutin.innerText(), /紅火で灯した[\s\S]*2\/3/);
       await cutin.dispatchEvent("pointerdown");
-      await page.waitForFunction(() => /要のマス/.test(document.querySelector('[data-test="board-cutin"]')?.textContent || ""));
+      await page.waitForFunction(() => /金のマス/.test(document.querySelector('[data-test="board-cutin"]')?.textContent || ""));
       assert.match(await cutin.innerText(), /人懐こい/);
       await cutin.dispatchEvent("pointerdown");
       await board.waitFor({ state: "detached" });
@@ -317,8 +317,8 @@ await suite("growth-fx", async (check) => {
     }, options);
   }
 
-  // 授業の仕組みが見て分かる（SBD139・SBD140）: 右のパネルに「出会う → ♥5 → 盤で灯す → 会って習う」の進み具合、盤の札の下に今の状態の印。
-  // 灯しただけの授業は ✓ ではなく「相談」（会いに行く）、習得してから ✓
+  // 人のマスの仕組みが見て分かる（SBD139・SBD140・SBD163）: 右のパネルに「出会う → ♥5 → 灯す」の進み具合、盤の札の下に今の状態の印。
+  // 灯したらその場で身につくので ✓（相談の印は無い）
   for (const [label, options] of [
     ["pc", { viewport: { width: 1331, height: 760 } }],
     ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],
@@ -332,7 +332,7 @@ await suite("growth-fx", async (check) => {
         s.affinity = { ...(s.affinity || {}), adam: 60 };
         window.adamHeart = stats.affinityLevel("adam");
         gr.hidane.any = 6;
-        gr.nodes.push("M-S1", "M-W1"); gr.learned.push("M-W1"); // 蒸らしアタック＝灯しただけ、キューブ炭＝習得済み
+        gr.nodes.push("M-S1", "M-W1"); // 蒸らしアタック・キューブ炭＝灯した（＝身についた）
         window.boardDone = g.openGrowthBoard({ place: "kannon" });
       });
       await page.locator(`${t("growth-board")}[data-art]`).waitFor();
@@ -342,52 +342,50 @@ await suite("growth-fx", async (check) => {
       const steps = () => flow.locator("li").evaluateAll((rows) => rows.map((row) => [row.querySelector(".gb-lf-label").textContent, row.className.match(/done|now|todo/)[0], row.querySelector(".gb-lf-detail")?.textContent || ""]));
       const pick = (id) => page.locator(t(`board-node-${id}`)).evaluate((node) => node.click());
       await page.locator(t("board-tab-sense")).click();
-      // 灯しただけの授業: 札の印は「相談」で ✓ は無い。ながれは「会って習う」が今
+      // 灯した人のマス: ✓ が付き、印は無い。ながれは全部済み（スミさんは♥の手順が無い）
       const lit = page.locator(t("board-node-M-S1"));
-      assert.equal(await lit.locator(".gb-lesson-tag.t-talk").innerText(), "相談");
-      assert.equal(await lit.locator(".gb-node-state").count(), 0, "灯しただけの授業に ✓ は付けない");
+      assert.equal(await lit.locator(".gb-node-state").innerText(), "✓");
+      assert.equal(await lit.locator(".gb-lesson-tag").count(), 0, "相談の印は無い");
       await pick("M-S1");
-      assert.deepEqual(await steps(), [["出会う", "done", ""], ["盤で灯す", "done", ""], ["会って習う", "now", ""]], "スミさんの授業は♥の手順が無い");
-      assert.equal(await flow.getAttribute("data-now"), "learn");
-      assert.match(await page.locator(".gb-p-state").innerText(), /相談できる。次にスミさんに会った時/);
+      assert.deepEqual(await steps(), [["出会う", "done", ""], ["灯す", "done", ""]], "スミさんの人のマスは♥の手順が無い");
+      assert.equal(await flow.getAttribute("data-now"), "done");
+      assert.match(await page.locator(".gb-p-state").innerText(), /灯して身についた/);
       await assertFits(page, t("board-lesson-flow"));
-      // ♥が足りない授業: 札の印は「♥n/5」、ながれは♥の手順が今で、♥の数が見える
+      // ♥が足りない人のマス: 札の印は「♥n/5」、ながれは♥の手順が今で、♥の数が見える
       const sealed = page.locator(t("board-node-M-S2"));
       assert.equal(await sealed.locator(".gb-lesson-tag.t-heart").innerText(), `♥${heart}/5`);
       await pick("M-S2");
-      assert.deepEqual((await steps()).map((row) => row.slice(0, 2)), [["出会う", "done"], ["♥5まで", "now"], ["盤で灯す", "todo"], ["会って習う", "todo"]]);
+      assert.deepEqual((await steps()).map((row) => row.slice(0, 2)), [["出会う", "done"], ["♥5まで", "now"], ["灯す", "todo"]]);
       assert.equal((await steps())[1][2], "♥".repeat(heart) + "♡".repeat(5 - heart));
       assert.match(await page.locator(".gb-p-state").innerText(), new RegExp(`^つぎ：アダムと♥5まで仲良くなる（いま♥${heart}）$`));
       await assertFits(page, t("board-lesson-flow"));
-      // 「？」は授業のページから開く
+      // 「？」は人のマスのページから開く
       await page.locator(t("board-help")).click();
       await page.locator(`${t("board-help-pages")} .gh-page[data-page="lesson"]`).waitFor();
       await assertFits(page, t("board-help-pages"));
       await page.locator(t("board-help-close")).click();
-      // まだ出会っていない人の授業: 「?」の印のまま、ながれは「出会う」が今
+      // まだ出会っていない人のマス: 「?」の印のまま、ながれは「出会う」が今
       await pick("M-S4");
       assert.equal(await flow.getAttribute("data-now"), "meet");
       assert.equal(await page.locator(t("board-node-M-S4")).locator(".gb-lesson-tag").count(), 0);
       assert.match(await page.locator(".gb-p-state").innerText(), /物語が進んで出会うと/);
-      // 習得済みの授業: ✓ が付き、印は無い。ながれは全部済み
       await page.locator(t("board-tab-wisdom")).click();
       const learned = page.locator(t("board-node-M-W1"));
       assert.equal(await learned.locator(".gb-node-state").innerText(), "✓");
-      assert.equal(await learned.locator(".gb-lesson-tag").count(), 0);
       await pick("M-W1");
       assert.equal(await flow.getAttribute("data-now"), "done");
-      assert((await steps()).every((row) => row[1] === "done"));
-      // 道が届いていない授業（♥は要らない）: 「盤で灯す」が今で、あと火種いくつかが出る
+      // 道が届いていない人のマス（♥は要らない）: 「灯す」が今で、あと火種いくつか（このマスの1つを含む）が出る
       await pick("M-W2");
       const far = await steps();
       assert.equal(await flow.getAttribute("data-now"), "light");
-      assert.match(far.find((row) => row[0] === "盤で灯す")[2], /^あと火種\d+$/);
-      assert.match(await page.locator(".gb-p-state").innerText(), /^つぎ：盤の道をここまでつなぐ（あと火種\d+）。授業に火種はいらない$/);
+      const left = far.find((row) => row[0] === "灯す")[2];
+      assert.match(left, /^あと火種\d+$/);
+      assert.equal(await page.locator(".gb-p-state").innerText(), `つぎ：盤の道をここまでつなぐ（${left}）`, "ながれと一文で同じ数");
     }, options);
 
     // 授業の札は段階で見た目が変わる（SBD155「授業マスもそこまで開けたら見た目を変えたい。あとは好感度だけって状態とかでも見た目が変わるといい」）:
     // 道は届いた・あとは♥だけ＝桃色に脈打つ光と「あと♥n」／♥は足りた・あとは道だけ＝金の点線の輪と「♥達成」／
-    // ♥を問わない授業で道がまだ＝細い輪だけ／今教われる＝「今」／灯した＝緑の光と「相談」
+    // ♥を問わない人のマスで道がまだ＝細い輪だけ／今灯せる＝「今」／灯した＝身についた（✓。SBD163 で相談は無くした）
     await check(`${label}-lesson-phase-looks`, async (page) => {
       await setupDaily(page, { chapter: 2 });
       const heart = await page.evaluate(async () => {
@@ -400,7 +398,7 @@ await suite("growth-fx", async (check) => {
         const reach = (id) => { for (const n of b.pathTo(id, lit).path) lit.add(n); };
         reach("K06");                                                  // アダムの授業（M-S2）の手前のスキルまで道をつなぐ
         for (const n of b.pathTo("M-W1", lit).path.slice(0, -1)) lit.add(n); // キューブ炭（♥不要）の隣まで
-        gr.nodes.push(...lit, "M-W2");                                 // M-W2 は灯しただけ（相談）
+        gr.nodes.push(...lit, "M-W2");                                 // M-W2 は灯した（＝身についた）
         window.boardDone = g.openGrowthBoard({ place: "kannon" });
         return stats.affinityLevel("adam");
       });
@@ -433,12 +431,11 @@ await suite("growth-fx", async (check) => {
       // ♥を問わない授業で、道がまだ: 細い輪だけ（印は無い）
       const open = await look("M-S1");
       assert.deepEqual([open.phase, open.tag, open.halo, open.anim], ["lp-open", "", true, "none"], JSON.stringify(open));
-      // 今教われる・灯した（会いに行く）
+      // 今灯せる・灯した（身についた）
       await page.locator(t("board-tab-wisdom")).click();
-      const ready = await look("M-W1"), talk = await look("M-W2");
+      const ready = await look("M-W1"), done = await look("M-W2");
       assert.deepEqual([ready.status, ready.phase, ready.tag], ["available", "lp-ready", "今"], JSON.stringify(ready));
-      assert.deepEqual([talk.status, talk.phase, talk.tag], ["unlocked", "lp-talk", "相談"], JSON.stringify(talk));
-      assert(talk.halo && talk.anim === "gb-lp-glow", `灯した授業は緑の光: ${JSON.stringify(talk)}`);
+      assert.deepEqual([done.status, done.phase, done.tag], ["unlocked", "lp-done", ""], JSON.stringify(done));
       // まだ遠い（♥も道もまだ）は、今までどおり「♥n/5」で、顔を沈める
       const far = await look("M-W3");
       assert.deepEqual([far.status, far.phase, far.tag, far.halo], ["sealed", "lp-far", "♥0/5", false], JSON.stringify(far));
@@ -446,68 +443,25 @@ await suite("growth-fx", async (check) => {
     }, options);
   }
 
-  // 極み（SBD138③）: 盤の能力のマスを全部灯した後に極みを灯すと、盤の全体まで引いて波が走り、金の「盤を極めた」のカットイン
-  await check("peak-commit-show", async (page) => {
-    await setupDaily(page, { chapter: 5 });
-    const peak = await page.evaluate(async () => {
-      const g = await import("./js/core/growth.js"), b = await import("./js/core/growth-board.js"), gr = g.ensureGrowth();
-      __remake.state.flags._board_starter_given = true; __remake.state.flags._board_tutorial_done = true;
-      const nodes = b.boardNodes("body");
-      gr.nodes.push(...nodes.filter((n) => n.kind === "stat" && !n.peak || n.kind === "gate").map((n) => n.id));
-      gr.hidane = { any: 5, body: 0, sense: 0, wisdom: 0 };
-      window.boardDone = g.openGrowthBoard({ place: "kannon" });
-      return nodes.find((n) => n.peak).id;
+  // 地図の「相談」の印は無くした（SBD163。人のマスは灯したその場で身につくので、会いに行く先が無い）
+  await check("map-has-no-lesson-badge", async (page) => {
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const s = core.newGame();
+      Object.assign(s, { phase: "daily", chapter: 1, day: 6, slot: 1, stamina: 90, money: 30000 });
+      core.config.bgmVolume = 0; core.config.seVolume = 0; core.config.voiceBlip = false;
+      const g = await import("./js/core/growth.js"), gr = g.ensureGrowth();
+      s.flags._board_starter_given = true; s.flags._board_tutorial_done = true; s.flags._kannon_growth_intro_done = true;
+      s.met = { ...(s.met || {}), adam: true, naru: true };
+      s.affinity = { ...(s.affinity || {}), adam: 999 };
+      gr.nodes.push("M-S2", "M-S1");
+      window.pick = (await import("./js/daily/map.js")).chooseSpot({});
     });
-    await page.locator(`${t("growth-board")}[data-art]`).waitFor();
-    await page.locator(t(`board-node-${peak}`)).evaluate((node) => node.click());
-    await page.locator(t("board-light")).click();
-    await page.locator(t("board-decide")).click();
-    await page.locator(`${t("growth-board")}.peak-burst`).waitFor({ timeout: 8000 });
-    assert.equal(await page.locator(t("board-viewport")).getAttribute("data-zoom"), await page.locator(t("board-viewport")).evaluate((node) => node.dataset.zoom), "引いた倍率のまま");
-    assert(Number(await page.locator(t("board-viewport")).getAttribute("data-zoom")) < 1, "盤の全体まで引く");
-    await page.locator(t("board-commit-banner")).waitFor();
-    await page.locator(t("board-commit-banner")).dispatchEvent("pointerdown");
-    const cutin = page.locator(`${t("board-cutin")} .gfx-cutin.t-peak`);
-    await cutin.waitFor();
-    assert.match(await cutin.innerText(), /盤を極めた[\s\S]*才能を極めた/);
-    await assertFits(page, ".gfx-cutin");
-    await page.locator(t("board-cutin")).dispatchEvent("pointerdown");
-    await page.locator(t("growth-board")).waitFor({ state: "detached" });
-    assert((await page.evaluate(() => __remake.state.growth.nodes)).includes(peak));
+    await page.locator(t("pin-adam")).waitFor();
+    assert.equal(await page.locator(".lesson-badge").count(), 0, "どの店にも相談の印を出さない");
+    assert.equal(await page.evaluate(async () => (await import("./js/core/growth.js")).lessonLearned("M-S2")), true, "灯した人のマスは身についている");
+    assert.deepEqual(await page.evaluate(async () => (await import("./js/daily/map.js")).spotLessons({ kind: "rival", charId: "adam" })), []);
   }, { viewport: { width: 1331, height: 760 } });
-
-  // 地図の「相談」の印（SBD141）: 灯した授業を相談できる店の看板の左に印、選ぶと右下に授業の名前の札。まだ灯していない人の店には出さない
-  for (const [label, options] of [
-    ["pc", { viewport: { width: 1331, height: 760 } }],
-    ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],
-  ]) {
-    await check(`${label}-map-lesson-badge`, async (page) => {
-      await page.evaluate(async () => {
-        const core = await import("./js/core/state.js");
-        const s = core.newGame();
-        Object.assign(s, { phase: "daily", chapter: 1, day: 6, slot: 1, stamina: 90, money: 30000 });
-        core.config.bgmVolume = 0; core.config.seVolume = 0; core.config.voiceBlip = false;
-        const g = await import("./js/core/growth.js"), gr = g.ensureGrowth();
-        s.flags._board_starter_given = true; s.flags._board_tutorial_done = true; s.flags._kannon_growth_intro_done = true;
-        s.met = { ...(s.met || {}), adam: true, naru: true };
-        s.affinity = { ...(s.affinity || {}), adam: 999 };
-        gr.nodes.push("M-S2", "M-S1");
-        window.pick = (await import("./js/daily/map.js")).chooseSpot({});
-      });
-      await page.locator(t("pin-adam")).waitFor();
-      assert.equal(await page.locator(`${t("pin-adam")} .lesson-badge`).innerText(), "相談");
-      assert.equal(await page.locator(`${t("pin-tonari")} .lesson-badge`).count(), 1, "スミさんの授業は tonari で相談");
-      assert.equal(await page.locator(`${t("pin-naru")} .lesson-badge`).count(), 0, "灯していない人の店には出さない");
-      assert.match(await page.locator(t("pin-adam")).getAttribute("aria-label"), /授業「単体の美学」を相談できる/);
-      await assertFits(page, `${t("pin-adam")} .lesson-badge`);
-      await page.locator(t("pin-adam")).click();
-      assert.equal(await page.locator(t("map-lesson")).innerText(), "授業の相談「単体の美学」");
-      await assertFits(page, t("map-lesson"));
-      // 習得したら印は消える
-      await page.evaluate(() => { __remake.state.growth.learned.push("M-S2"); });
-      assert.deepEqual((await page.evaluate(async () => (await import("./js/daily/map.js")).spotLessons({ kind: "rival", charId: "adam" }))), [], "習得済みは相談しない");
-    }, options);
-  }
 
   // 動きを減らす設定: 光もカットインも出さず、待たずに閉じる。灯した結果は同じ
   await check("reduced-motion-skips-effects", async (page) => {

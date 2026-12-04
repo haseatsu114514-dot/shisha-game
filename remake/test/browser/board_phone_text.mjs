@@ -95,7 +95,7 @@ await suite("board-phone-text", async (check) => {
     const panel = page.locator(t("board-preview"));
     const [explanation, preview] = await Promise.all([bubble.boundingBox(), panel.boundingBox()]);
     assert(explanation.x + explanation.width <= preview.x, "The tutorial bubble must stay to the left of the details");
-    assert.match(await panel.innerText(), /最大体力\s*＋8/);
+    assert.match(await panel.innerText(), /最大体力\s*＋12/);
     assert.deepEqual((await page.evaluate(paymentLine)).covered, []);
     await page.locator(t("board-light")).tap();
     assert.equal(await node.getAttribute("data-status"), "pending");
@@ -234,10 +234,10 @@ await suite("board-phone-text", async (check) => {
       return { text: side.innerText, scrollable: side.scrollHeight > side.clientHeight,
         actionVisible: actionBox.top >= sideBox.top && actionBox.bottom <= sideBox.bottom };
     });
-    // 授業は、ながれの図（出会う → ♥5 → 盤で灯す → 会って習う）と、今の手順の一文で伝える（SBD139）
+    // 人のマスは、ながれの図（出会う → ♥5 → 灯す。SBD163）と、今の手順の一文で伝える（SBD139）
     assert(first.text.includes("単体で勝負") && first.text.includes("♥5まで仲良くなる"), "lesson meaning is present");
     assert.deepEqual(await page.locator(`${t("board-lesson-flow")} li`).evaluateAll((steps) => steps.map((step) => step.querySelector(".gb-lf-label").textContent)),
-      ["出会う", "♥5まで", "盤で灯す", "会って習う"], "授業のながれが出る");
+      ["出会う", "♥5まで", "灯す"], "人のマスのながれが出る");
     assert.equal(await page.locator(t("board-lesson-flow")).getAttribute("data-now"), "heart", "今の手順は ♥5");
     assert(first.scrollable, "long lesson should scroll in the short viewport");
     assert(first.actionVisible, "lesson action should stay inside the panel");

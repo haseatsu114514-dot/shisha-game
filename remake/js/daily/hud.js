@@ -213,7 +213,7 @@ function renderTarget(g) {
   const target = dom.exp.querySelector(".hx-target");
   const node = g.target ? NODE_BY_ID[g.target] : null;
   if (!node) { target.hidden = true; target.textContent = ""; return; }
-  const name = node.kind === "stat" ? (node.peak ? "極み" : node.notable ? "要のマス" : "マス") : node.kind === "gate" ? "台座" : node.name;
+  const name = node.kind === "stat" ? (node.notable ? "金のマス" : "マス") : node.kind === "gate" ? "色のマス" : node.name;
   const { cost } = pathTo(node.id, new Set(g.nodes));
   target.hidden = false;
   // 情報カードは幅が狭いので、ゲージを潰さない短い印だけ出す。目標の名前は説明（title・読み上げ）で

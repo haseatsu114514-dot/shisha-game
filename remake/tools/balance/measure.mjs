@@ -105,7 +105,8 @@ if (boardMode) {
     }
     if(id!=='D0') for(let guard=0;guard<16;guard++) {
       const view=board.replay(g,[],s);
-      const choices=board.NODES.filter(n=>n.kind==='stat'&&!n.peak&&board.nodeStatus(n,g,view,s)==='available');
+      // 盤は章で閉じない（SBD159）。比べられるよう、今までどおり第1章向けの近くの帯（ring 1）だけで組む
+      const choices=board.NODES.filter(n=>n.kind==='stat'&&!n.peak&&n.ring<=1&&board.nodeStatus(n,g,view,s)==='available');
       choices.sort((a,b)=> {
         if(focus) return Number(b.board===focus)-Number(a.board===focus)||a.id.localeCompare(b.id);
         const count=key=>g.nodes.filter(nodeId=>board.NODE_BY_ID[nodeId]?.board===key).length;
