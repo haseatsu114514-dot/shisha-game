@@ -455,14 +455,14 @@ assert.deepEqual(savedBoundaryVote([80, 84, 80, 84], 1), { rank: 1, points: 11 }
 assert.deepEqual(savedBoundaryVote([83, 88, 83, 85], 3), { rank: 2, points: 10 });
 assert.deepEqual(savedBoundaryVote([83, 88, 83, 87], 3), { rank: 1, points: 12 });
 
-// seed 6 の新規挑戦は、同じ出来の差で審査員別の配分と比較票を含めて8票から13票に増え、逆転する。
+// seed 6 の4人審査は、同じ出来の差で審査員別の配分と比較票を含めて13票から18票に増え、逆転する。
 const currentBoundary = createCh3TournamentEvaluate({ performanceOf: scenario => ({ rounds: [83, 88, 83, scenario.final] }) });
 const currentWithout = currentBoundary({ id: "without", final: 85 }, 6, { p: 0 });
 const currentWith = currentBoundary({ id: "with", final: 87 }, 6, { p: 0 });
 assert.equal(currentWithout.rank, 2);
 assert.equal(currentWith.rank, 1);
-assert.equal(currentWithout.votes.hajime, 8);
-assert.equal(currentWith.votes.hajime, 13);
+assert.equal(currentWithout.votes.hajime, 13);
+assert.equal(currentWith.votes.hajime, 18);
 console.log("[grape lesson] PASS: family/unique-most, learned/off/failure, +2 once/cap/SAVE/LOAD, legacy/current C3 vote totals and rank boundaries",JSON.stringify(voteImpact));
 {
  // #2213・オーナー判断 2026-11-04 案1: K11「火の番」は、熱管理の交換でトングで持ってくる焼き炭の焼け具合を1段よくする。

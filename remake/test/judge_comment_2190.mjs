@@ -150,14 +150,13 @@ for (const [challenge, mix, expected] of [
   ["strawberry", { afsahr_strawberry: 4, strawberry: 4, mint: 2, rose: 2 }, "課題の葉が67％、残りは清涼系と花の香り"],
   ["strawberry", { afsahr_strawberry: 8, strawberry: 4 }, "課題と同系統の葉どうしで67対33"],
   ["chocolate", { chocolate: 4, mint: 8 }, "課題の葉が33％、残りは清涼系"],
-  ["mint", { mint: 12 }, "課題の葉一本"],
-  [null, { peach: 12 }, "果実系一本"],
+  ["mint", { mint: 12 }, /課題の葉(?:一本|だけ)/],
+  [null, { peach: 12 }, /果実系(?:一本|だけ)/],
   [null, { mango: 8, peach: 4 }, "果実系どうしで67対33"],
   [null, { mango: 4, peach: 4, mint: 5 }, "果実系が62％、残りは清涼系"],
 ]) {
   const line = ballotFlavorComment("emil", mix, challenge);
-  // Single templates include the shorter 「だけ」 variation as well as 「一本」.
-  if (Object.keys(mix).length === 1) assert(line.includes(expected.slice(0, -2)));
+  if (expected instanceof RegExp) assert.match(line, expected);
   else assert(line.includes(expected), `Composition should contain ${expected}: ${line}`);
   assert.doesNotMatch(line, /マンゴー|ピーチ|ミント|ストロベリー|チョコレート|\{/);
 }

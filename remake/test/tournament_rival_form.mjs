@@ -31,12 +31,12 @@ const craft = {
 };
 const reload = value => JSON.parse(JSON.stringify(value));
 const rivalOrder = rows => rows.filter(row => row.id !== "hajime").map(row => row.id).join("/");
-function checkSeries(name, play) {
+function checkSeries(name, play, voteTotal = 34) {
   const orders = new Set(), forms = new Set(), leaders = new Set();
   for (let attempt = 1; attempt <= 7; attempt++) {
     const { rows, form } = play(attempt);
     const order = rivalOrder(rows);
-    assert.equal(rows.reduce((n, row) => n + row.points, 0), 34);
+    assert.equal(rows.reduce((n, row) => n + row.points, 0), voteTotal);
     assert.equal(rows[0].id === "hajime", false);
     assert(!forms.has(JSON.stringify(form)), "each new challenge draws a fresh form in the cycle");
     forms.add(JSON.stringify(form)); orders.add(order); leaders.add(rows[0].id);
@@ -76,7 +76,7 @@ for (const [chapter, api] of [[2, ch2], [3, ch3]]) {
     assert.deepEqual(api.tournamentProgress(saved).result, p.result);
     p.stage = "defeat";
     return { rows: p.result.rows, form: p.rivalForm };
-  });
+  }, chapter === 3 ? 44 : 34);
 }
 {
   const game = { chapter: 4, weatherSeed: 42, flags: { _ch4: { part: "tournament", read: { ch4_tournament_start: true } } } };
@@ -92,7 +92,7 @@ for (const [chapter, api] of [[2, ch2], [3, ch3]]) {
     for (const state of [game, saved]) while (!ch4.chapterFourMatch(state).result) finish(state);
     assert.deepEqual(ch4.chapterFourMatch(saved).result, p.result);
     return { rows: p.result.rows, form: p.rivalForm };
-  });
+  }, 44);
 }
 
 for (const seed of [0, 1, 42, 77, 99999]) {
