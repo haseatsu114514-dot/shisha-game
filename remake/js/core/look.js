@@ -16,6 +16,19 @@ export const LOOK_VERSION = 4;
  * まだ縦にしていない場面（シーシャ作り・大会・店番・ミニゲーム）は、どの章でも回転案内のまま。 */
 export const LOOK_CHAPTERS = Object.freeze({ neo: null, vertical: null });
 export const LOOK_EVENT = "lookchange";
+/** 横持ちのスマホ・タブレット。縦画面の様式はここで縦の外枠を止め、縦への回転案内を出す（looks/vertical.js・css/base.css）。 */
+export const PHONE_LANDSCAPE = "(orientation: landscape) and (pointer: coarse)";
+
+/**
+ * PC など横長の窓で縦画面の様式を使っているか。このとき縦の外枠（.vt-shell）は窓の真ん中の縦長の列に出て、
+ * 本編の舞台（#stage）は見えなくなる。共通ロード画面もその列に出す（core/loading.js の .is-column。
+ * 起動画面は index.html の起動スクリプトが同じ条件で置く）。2026-12-04 オーナー「PCで開くと横画面の漫画が一瞬出て、その後真っ暗で遊べない」。
+ */
+export function verticalColumnLayout() {
+  if (typeof document === "undefined" || typeof window?.matchMedia !== "function") return false;
+  return document.documentElement.dataset.look === "vertical"
+    && window.matchMedia("(orientation: landscape)").matches && !window.matchMedia(PHONE_LANDSCAPE).matches;
+}
 
 // serve_preview.py --test-source-stage がテスト用の HTML にだけ付ける印。
 // 自動ブラウザで公開版や通常のプレビューを開く場合も、プレイヤーと同じ様式を使う。

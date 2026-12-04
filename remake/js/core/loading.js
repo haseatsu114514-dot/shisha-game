@@ -3,6 +3,7 @@ import { buildVersioned } from "./asset-version.js";
 import { prepareImage } from "./loading-prefetch.js";
 import { LOADING_COMICS, eligibleLoadingComics } from "./loading-comics.js";
 import { LOADING_NOTICE_DELAY_MS } from "./module-loading.js";
+import { LOOK_EVENT, PHONE_LANDSCAPE, verticalColumnLayout } from "./look.js";
 
 let active = null, previousComic = null, upcomingComic = null, preferredComic = null, lastReadAt = -Infinity, lastComic = null;
 // Reading hold: a tap or key is accepted only after the art has been on screen this long and this long
@@ -445,17 +446,23 @@ export async function withLoading(prepare, {
   // overlay at true viewport scale (outside the scaled stage) and stack the panels large instead.
   // A phone held sideways (a short landscape screen) leaves the stage too: the 16:9 stage is letterboxed
   // on a wider screen, and the sheet can use that width and real-pixel text sizes (css/loading.css).
+  // On a PC (a wide window) the vertical look hides the stage and plays in a tall column in the middle
+  // (looks/vertical.js). The gate leaves the stage there too and takes that column (.is-column), with the
+  // portrait layout: inside the hidden stage it was invisible and the game looked stuck on a black screen.
   const viewportMqs = ["(orientation: portrait)", "(orientation: landscape) and (max-height: 500px)"]
     .map(query => window.matchMedia?.(query)).filter(Boolean);
-  const atViewportScale = () => viewportMqs.some(mq => mq.matches);
+  const columnMq = window.matchMedia?.(PHONE_LANDSCAPE);
   const placeOverlay = () => {
-    const viewport = atViewportScale();
+    const column = verticalColumnLayout();
+    const viewport = column || viewportMqs.some(mq => mq.matches);
     overlay.classList.toggle("is-viewport", viewport);
+    overlay.classList.toggle("is-column", column);
     const parent = viewport ? document.body : host;
     if (overlay.parentNode !== parent) parent.append(overlay);
   };
   const onOrient = () => { if (overlay.isConnected) { placeOverlay(); placeNudge(); overlay.focus(); } };
-  for (const mq of viewportMqs) mq.addEventListener?.("change", onOrient);
+  for (const mq of [...viewportMqs, columnMq]) mq?.addEventListener?.("change", onOrient);
+  document.addEventListener(LOOK_EVENT, onOrient);
   const show = async () => {
     if (settled || controller.signal.aborted) return;
     if (autoAdvance) {
@@ -560,7 +567,8 @@ export async function withLoading(prepare, {
     window.removeEventListener("resize", placeNudge);
     clearTimeout(smallTimer); smallNotice?.remove();
     void comicReady;
-    for (const mq of viewportMqs) mq.removeEventListener?.("change", onOrient);
+    for (const mq of [...viewportMqs, columnMq]) mq?.removeEventListener?.("change", onOrient);
+    document.removeEventListener(LOOK_EVENT, onOrient);
     leaveLoading(overlay, { cancelled: !!signal?.aborted });
     signal?.removeEventListener("abort", abort);
     if (locked) {
@@ -589,7 +597,7 @@ function leaveLoading(overlay, { cancelled = false } = {}) {
   const visible = !!parent && !cancelled && typeof matchMedia === "function" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!visible) { overlay.remove(); return; }
   const haze = el("div.loading-exit-haze", { "aria-hidden": "true" });
-  if (overlay.classList.contains("is-viewport")) haze.classList.add("is-viewport");
+  for (const name of ["is-viewport", "is-column"]) if (overlay.classList.contains(name)) haze.classList.add(name);
   overlay.replaceWith(haze);
   haze.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-3%)" }],
     { duration: 300, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" }).finished.catch(() => {}).finally(() => haze.remove());

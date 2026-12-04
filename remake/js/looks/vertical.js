@@ -8,6 +8,7 @@
 // 大会の会場会話・投票・幕間・表彰は本編の演出で進める。
 // 専用の外枠がない場面では本編の操作部品を縦長の舞台に表示する。
 import { state } from "../core/state.js";
+import { PHONE_LANDSCAPE } from "../core/look.js";
 import { el } from "../core/util.js";
 import { on } from "../core/bus.js";
 import { isCovering } from "../core/transitions.js";
@@ -31,7 +32,6 @@ import { createMotionLayer } from "./vertical/motion-layer.js";
 
 import { createTournamentResultScene } from "./vertical/tournament-result.js";
 
-const PHONE_LANDSCAPE = "(orientation: landscape) and (pointer: coarse)";
 const DETECT_MS = 110;      // 場面の確認は 1 秒に 9 回ほど
 const SYNC_MS = 250;        // 変化の通知が無くても、この間隔で写し直す
 const HOLD_MS = 600;        // 短い場面転換の間は縦の覆いを保つ

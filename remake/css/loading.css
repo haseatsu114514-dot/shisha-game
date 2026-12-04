@@ -259,6 +259,22 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
     --vt-comic-gap: 1.2cqh;
     --vt-pad: max(14px, 3.6cqw); --vt-go-h: clamp(44px, 6.4cqh, 56px);
     padding: max(10px, env(safe-area-inset-top, 0px)) var(--vt-pad) max(12px, env(safe-area-inset-bottom, 0px)); }
+}
+/* PC など横長の窓で縦画面の様式を使う間（core/loading.js と index.html の起動スクリプトが .is-column を付ける。core/look.js の verticalColumnLayout）。
+   縦画面の様式は本編の舞台を見えなくして、窓の真ん中の縦長の列（css/look-vertical.css の .vt-shell と同じ幅）で遊ぶ。
+   ロード画面もその列に、縦持ちと同じ並びで出す。列の外は外枠と同じ黒（2026-12-04 オーナー「PCで開くと横画面の漫画が一瞬出て、その後真っ暗で遊べない」）。 */
+:is(.loading-gate, .boot-gate, .loading-exit-haze).is-viewport.is-column {
+  --vt-col: var(--vt-width, min(100vw, calc(100dvh * 39 / 66)));
+  right: auto; left: calc(50% - var(--vt-col) / 2); width: var(--vt-col);
+  box-shadow: 0 0 0 100vmax #000;
+  outline: none; /* 画面全体のゲートにフォーカスを移す（core/loading.js）。列の縁に枠線を出さない */
+}
+:is(.loading-gate, .boot-gate).is-column { --loading-unit: calc(100cqw / 720); --loading-backdrop-art-pos: 70% 50%; --loading-gutter: var(--vt-comic-gap);
+  --vt-comic-gap: 1.2cqh;
+  --vt-pad: max(14px, calc(.036 * var(--vt-col))); --vt-go-h: clamp(44px, 6.4cqh, 56px);
+  padding: max(10px, env(safe-area-inset-top, 0px)) var(--vt-pad) max(12px, env(safe-area-inset-bottom, 0px)); }
+/* 中の並びは、ゲートが縦長のとき（縦持ちと、上の PC の列）。ゲート自身が大きさの基準（container-type: size）。 */
+@container (orientation: portrait) {
   .loading-logo { width: min(288px, 69cqw); height: 8.28cqh; margin: 0 0 1.3cqh; }
   .loading-card {
     --vt-card-pad: clamp(10px, 4.6cqw, 24px);
@@ -300,7 +316,7 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
    Fixed height around the panels: 107u + 1.2*title + 1.4*note + 1.6*status + 1.3*prompt (+ bottom safe area).
    (107u tracks the shared chrome after the 2026-11-14 margin trims: card padding -6u, title gap -3u, caption gap -3u.) */
 @media (orientation: landscape) and (max-height: 500px) {
-  :is(.loading-gate, .boot-gate).is-viewport {
+  :is(.loading-gate, .boot-gate).is-viewport:not(.is-column) {
     --loading-title-size: max(calc(28 * var(--loading-unit)), 16px);
     --loading-note-size: max(calc(15 * var(--loading-unit)), 12px);
     --loading-status-size: max(calc(20 * var(--loading-unit)), 13px);
@@ -316,16 +332,16 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
   /* ロゴは背の低い横画面でも省略しない（2026-11-15 オーナー指示「ロゴと漫画が出るのがいい」）。
      小さな寸法で残し、高さ44px（36＋上下マージン）は --loading-fixed に足してある。
      パネル幅の下限（テストで340px）を守るため、残りの留保は詰めてある。 */
-  :is(.loading-gate, .boot-gate).is-viewport .loading-logo { width: 108px; height: 36px; margin: calc(4 * var(--loading-unit)) 0 0; }
-  :is(.loading-gate, .boot-gate).is-viewport .loading-card { margin-top: 0;
+  :is(.loading-gate, .boot-gate).is-viewport:not(.is-column) .loading-logo { width: 108px; height: 36px; margin: calc(4 * var(--loading-unit)) 0 0; }
+  :is(.loading-gate, .boot-gate).is-viewport:not(.is-column) .loading-card { margin-top: 0;
     width: min(calc(100cqw - 2 * var(--loading-side)), calc(2 * (var(--loading-panel-ratio)) * (100cqh - var(--loading-fixed)) + 60 * var(--loading-unit)));
     margin-top: calc(10 * var(--loading-unit));
   }
-  :is(.loading-gate, .boot-gate).is-viewport :is(.loading-comic-title, .loading-blank-title) { font-size: var(--loading-title-size); margin-bottom: calc(2 * var(--loading-unit)); }
-  :is(.loading-gate, .boot-gate).is-viewport :is(.loading-comic-caption, .loading-blank-caption) { font-size: var(--loading-note-size); margin-top: calc(2 * var(--loading-unit)); }
-  :is(.loading-gate, .boot-gate).is-viewport .loading-gauge { margin-top: calc(10 * var(--loading-unit)); }
-  :is(.loading-gate, .boot-gate).is-viewport .loading-status { margin-top: calc(4 * var(--loading-unit)); font-size: var(--loading-status-size); }
-  :is(.loading-gate, .boot-gate).is-viewport .loading-proceed { margin: calc(4 * var(--loading-unit)) 0 calc(4 * var(--loading-unit)); min-height: 0; padding: calc(3 * var(--loading-unit)) calc(16 * var(--loading-unit)); font-size: var(--loading-proceed-size); line-height: 1.3; }
+  :is(.loading-gate, .boot-gate).is-viewport:not(.is-column) :is(.loading-comic-title, .loading-blank-title) { font-size: var(--loading-title-size); margin-bottom: calc(2 * var(--loading-unit)); }
+  :is(.loading-gate, .boot-gate).is-viewport:not(.is-column) :is(.loading-comic-caption, .loading-blank-caption) { font-size: var(--loading-note-size); margin-top: calc(2 * var(--loading-unit)); }
+  :is(.loading-gate, .boot-gate).is-viewport:not(.is-column) .loading-gauge { margin-top: calc(10 * var(--loading-unit)); }
+  :is(.loading-gate, .boot-gate).is-viewport:not(.is-column) .loading-status { margin-top: calc(4 * var(--loading-unit)); font-size: var(--loading-status-size); }
+  :is(.loading-gate, .boot-gate).is-viewport:not(.is-column) .loading-proceed { margin: calc(4 * var(--loading-unit)) 0 calc(4 * var(--loading-unit)); min-height: 0; padding: calc(3 * var(--loading-unit)) calc(16 * var(--loading-unit)); font-size: var(--loading-proceed-size); line-height: 1.3; }
 }
 
 @media (prefers-reduced-motion: reduce) {

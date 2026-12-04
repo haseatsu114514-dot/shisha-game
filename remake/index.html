@@ -199,7 +199,7 @@
     <div id="wipe"><i></i><i></i><i></i><i></i><i></i></div>
     <div id="modal"></div>
     <!-- 起動画面。中身は共通ロード画面（js/core/loading.js が組む .loading-gate）と同じ並び・同じクラス（外枠だけ .boot-gate。css/loading.css が両方に効く）。
-         漫画が無い間も、同じ大きさの見えない紙面（is-blank）を置く。横持ち・縦持ちのスマホでは下のスクリプトが body へ移す。 -->
+         漫画が無い間も、同じ大きさの見えない紙面（is-blank）を置く。横持ち・縦持ちのスマホと、縦画面で遊ぶPC（真ん中の縦の列）では、下のスクリプトが body へ移す。 -->
     <section id="boot" class="boot-gate has-logo is-preparing" aria-label="読み込み">
       <div class="loading-logo" aria-hidden="true"></div>
       <div class="loading-card boot-comic is-blank">
@@ -236,15 +236,24 @@
   // 縦持ち・横持ちのスマホでは、共通ロード画面はステージの外（画面いっぱい）に出る（js/core/loading.js の placeOverlay）。
   // 起動画面も同じ条件で同じ場所へ移す。条件は loading.js の viewportMqs と同じにしておく。
   const queries = ["(orientation: portrait)", "(orientation: landscape) and (max-height: 500px)"].map((query) => window.matchMedia(query));
+  // PC など横長の窓では、縦画面の様式が舞台を見えなくして、窓の真ん中の縦長の列で遊ぶ。起動画面も最初からその列に出す
+  // （core/look.js の verticalColumnLayout と同じ条件・2026-12-04 オーナー「PCで開くと横画面の漫画が一瞬出て、その後真っ暗で遊べない」）。
+  // 様式はまだ決まっていないが、プレイヤーは必ず縦画面（core/look.js の defaultLook）。旧版を選べる検査用の印のときだけ舞台に残す。
+  const landscape = window.matchMedia("(orientation: landscape)"), phoneLandscape = window.matchMedia("(orientation: landscape) and (pointer: coarse)");
+  const classicFixture = navigator.webdriver === true && document.documentElement.hasAttribute("data-source-stage-fixture")
+    && new URLSearchParams(location.search).get("look") !== "vertical";
+  const column = () => !classicFixture && landscape.matches && !phoneLandscape.matches;
   const place = () => {
     if (!boot.isConnected) return;
-    const viewport = queries.some((query) => query.matches);
+    const inColumn = column();
+    const viewport = inColumn || queries.some((query) => query.matches);
     boot.classList.toggle("is-viewport", viewport);
+    boot.classList.toggle("is-column", inColumn);
     const parent = viewport ? document.body : stage;
     if (boot.parentNode !== parent) parent.append(boot);
   };
   place();
-  for (const query of queries) query.addEventListener("change", place);
+  for (const query of [...queries, landscape, phoneLandscape]) query.addEventListener("change", place);
   const fontsReady = document.fonts
     ? Promise.race([
         Promise.all(["500", "700"].map((w) => document.fonts.load(`${w} 20px "Suien Title"`, "水煙前線似顔絵LOADING…準備完了クリックタップで進む"))),
