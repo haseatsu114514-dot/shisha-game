@@ -57,9 +57,10 @@ export function normalizeCommuteState(value) {
   value.flags._ch2_commute_v1 = true;
 }
 
-function rideToYuzugaya() {
+function rideToYuzugaya({ commute = true } = {}) {
   const ticket = { speaker: "", face: "", text: `片道切符を200円で買い、${CH2_CITY_NAME}行きの電車に乗った。` };
-  return ride("morning", ticket, { dialogue_id: "__ch2_morning_train", lines: [ticket] });
+  const plain = { dialogue_id: "__ch2_morning_train", lines: [ticket] };
+  return commute ? ride("morning", ticket, plain) : play({ ...plain, dialogue_id: "__cinema_train" });
 }
 
 /** 朝の街選択を省いた日も、昼に駅から出れば従来の電車の小品を読める。 */
@@ -69,6 +70,18 @@ export async function readMorningStationCommute({ to }) {
   const owner = state;
   const result = await rideToYuzugaya();
   if (state === owner && result && !result.cancelled) save();
+}
+
+/** 映画の約束は柚ヶ谷で待ち合わせる。往路を先に保存し、中断後は現地から再開する。 */
+export async function travelToLocalInvitation(destination) {
+  if (!destination) return true;
+  if ((destination.region || "home") === "home") return returnCityHome();
+  if (destination.id !== "rojiura_cinema" || state.flags._ch2_region === "widehanga") return true;
+  const owner = state;
+  const trip = prepareStationTrip(owner, regions, "widehanga");
+  if (!trip?.commit(owner, { persist: save })) return false;
+  const result = await rideToYuzugaya({ commute: false });
+  return state === owner && !!result && !result.cancelled;
 }
 
 export async function chooseMorningCity(morningNotices = () => []) {

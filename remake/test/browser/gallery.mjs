@@ -69,7 +69,7 @@ async function initialLegacyLoad(name, options, malformed) {
     };
     assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_save")), fixture.rawAuto,
       "title setup must not overwrite or pre-collect the old auto");
-    await press("title-load"); await press("slot-1");
+    await press("title-continue");
     await page.locator("#screen .map:not(.done)").waitFor();
     const loaded = await page.evaluate(async () => {
       const core = await import("./js/core/state.js");

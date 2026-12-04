@@ -116,7 +116,7 @@ export async function shinkansenRide(mid, opts = {}) {
   await ride(shinkansen, mid, opts, "shinkansen");
 }
 
-/** 飛行機に乗る（#2688 A4・作り直し TMG57）。機内の窓の外の雲海が時差の色へ移り、行き先の題字のあと窓へ寄って次の場面になる。opts.to: "dubai" | "home" */
+/** 飛行機に乗る（#2688 A4・作り直し TMG57）。機内の窓の外の雲海が時差の色へ移り、行き先の題字のあと窓へ寄って次の場面になる。opts.to: "dubai" | "home" | "tokyo" */
 export async function planeRide(mid, opts = {}) {
   await ride(plane, mid, { ...opts, kind: "plane" }, "plane");
 }

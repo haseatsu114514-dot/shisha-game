@@ -1,26 +1,73 @@
-// 投票の講評。銘柄の組み合わせごとの台本は作らず、実際に詰めた葉を文に入れる。
+// 投票の講評。配合、各工程で記録した温度、完成した一台の制作ランクを読む。
 import { DB } from "../core/data.js";
 import { pickFresh } from "../core/util.js";
-import { withoutMakerPrefix } from "./served-eval.js";
+import { flavorFamily } from "../core/flavor-mastery.js";
+import { mixPercents } from "./mix-ratio.js";
+import { recordedTemperatureState, temperatureStateAtFinish } from "./temperature-records.js";
+import { temperatureBands } from "./temperature-model.js";
+import { CRAFT_GRADES } from "./rank-hud.js";
 
 const recentByPool = new WeakMap();
 
-export function ballotFlavorComment(judge, mix, chapter) {
+function describeBlend(leaves, requiredFlavor) {
+  const total = leaves.reduce((sum, leaf) => sum + leaf.grams, 0);
+  const required = leaves.filter(leaf => leaf.family === requiredFlavor);
+  const requiredGrams = required.reduce((sum, leaf) => sum + leaf.grams, 0);
+  if (requiredGrams > 0 && required.length < leaves.length) {
+    const side = leaves.filter(leaf => leaf.family !== requiredFlavor);
+    const categories = [...new Set(side.map(leaf => leaf.category))].join("と");
+    const { base } = mixPercents({ base: requiredGrams, side: total - requiredGrams });
+    return `課題の葉が${base}％、残りは${categories}`;
+  }
+
+  const groups = new Map();
+  for (const { category, grams } of leaves) groups.set(category, (groups.get(category) || 0) + grams);
+  if (required.length === leaves.length || groups.size === 1) {
+    const ratio = Object.values(mixPercents(Object.fromEntries(leaves.map(({ id, grams }) => [id, grams])))).join("対");
+    const label = required.length ? "課題と同系統の葉" : leaves[0].category;
+    return `${label}どうしで${ratio}`;
+  }
+
+  const [[category, grams], ...side] = [...groups].sort((a, b) => b[1] - a[1]);
+  const { base } = mixPercents({ base: grams, side: total - grams });
+  return `${category}が${base}％、残りは${side.map(([name]) => name).join("と")}`;
+}
+
+export function ballotFlavorComment(judge, mix, requiredFlavor) {
   const entries = Object.entries(mix || {}).filter(([, grams]) => Number.isFinite(grams) && grams > 0)
     .sort((a, b) => b[1] - a[1]);
-  const leaves = entries.slice(0, 2).map(([id]) => DB.flavorById[id]);
-  const names = leaves.map(leaf => leaf?.short_name || leaf?.name);
-  if (!names.length || names.some(name => !name)) return null;
+  if (!entries.length || entries.some(([id]) => !DB.flavorById[id])) return null;
+  const leaves = entries.map(([id, grams]) => ({ id, grams, family: flavorFamily(id, DB.flavorById),
+    category: DB.broadcast.ballotCategories?.[DB.flavorById[id].category] || "ほかの系統" }));
   const kind = entries.length === 1 ? "single" : "mix";
   const pool = DB.broadcast.judgeBallot?.[judge]?.[kind];
   if (!pool?.length) return null;
   if (!recentByPool.has(pool)) recentByPool.set(pool, []);
-  const regional = DB.broadcast.tournamentBallotLines?.[chapter]?.[judge]?.[kind];
-  const template = pickFresh(regional ? [...pool, ...regional] : pool, recentByPool.get(pool), 2);
-  let [main, side] = names.map(withoutMakerPrefix);
-  // 同じ香りの別銘柄は、メーカー名を残すと二つの葉を区別できる。
-  if (main === side) [main, side] = names;
-  const note = leaf => DB.broadcast.ballotAromas?.[leaf?.category] || "香り";
-  return template.replaceAll("{main}", main).replaceAll("{side}", side || "")
-    .replaceAll("{mainNote}", note(leaves[0])).replaceAll("{sideNote}", note(leaves[1]));
+  const template = pickFresh(pool, recentByPool.get(pool), 2);
+  const [first] = leaves;
+  return kind === "single"
+    ? template.replaceAll("{base}", first.family === requiredFlavor ? "課題の葉" : first.category)
+    : template.replaceAll("{blend}", describeBlend(leaves, requiredFlavor));
+}
+
+export function ballotTemperatureComment(judge, round, craft) {
+  const result = [craft?.pull, craft?.careHistory?.[0], craft?.careHistory?.[1]][round - 2];
+  const voice = DB.broadcast.judgeBallot?.[judge];
+  if (!voice || result?.failed || result?.skipped || !Number.isFinite(result?.temp)) return null;
+  const saved = recordedTemperatureState(result);
+  // 工程終了時の判定を優先する。判定の記録がない旧版だけ適温帯を引く。
+  const bands = saved === null ? temperatureBands(craft) : null;
+  const ideal = saved ?? temperatureStateAtFinish(result, bands);
+  if (ideal === null) return null;
+  if (ideal) return voice.ideal;
+  if (result.over ?? (bands && result.temp > bands.ideal[1])) return voice.hot;
+  if (result.under ?? (bands && result.temp < bands.ideal[0])) return voice.cold;
+  return voice.outside;
+}
+
+export function ballotRankComment(judge, grade) {
+  const voice = DB.broadcast.judgeBallot?.[judge];
+  const rankIndex = CRAFT_GRADES.indexOf(grade);
+  if (!voice || rankIndex < 0) return null;
+  return rankIndex >= CRAFT_GRADES.indexOf("B") ? voice.rankGood : voice.rankLow;
 }

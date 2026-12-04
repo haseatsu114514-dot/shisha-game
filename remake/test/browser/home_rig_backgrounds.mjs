@@ -450,10 +450,10 @@ await suite("home-rig-backgrounds", async check => {
         }).observe(document, { childList: true, subtree: true });
       });
       await page.reload();
-      await page.locator('[data-test="title-load"]').waitFor({ timeout: 30000 });
+      await page.locator('[data-test="title-continue"]').waitFor({ timeout: 30000 });
       await page.locator("#boot").waitFor({ state: "detached" });
       await page.evaluate(() => { __remake.vnTest.turbo = true; });
-      await hit(page, label, '[data-test="title-load"]'); await hit(page, label, '[data-test="slot-0"]');
+      await hit(page, label, '[data-test="title-continue"]');
       await page.waitForFunction(() => __remake.state?.day === 9 && document.querySelector('[data-destination-selection]:not(.done)'), null, { timeout: 30000 });
       const frames = await page.evaluate(() => homeWakeFrames);
       // 朝の自室でも、所持している最新の台が置かれる。

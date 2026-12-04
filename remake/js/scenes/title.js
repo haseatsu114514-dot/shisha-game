@@ -6,7 +6,7 @@ import { DB, bgUrl } from "../core/data.js";
 import { readGalleryProgress } from "../core/gallery-progress.js";
 import { galleryEntries, galleryStats } from "../core/gallery-catalog.js";
 import { layers, showScreen, setBg, smokeWipe, titleStartFade, modal, toast, withScenePreparation } from "../core/ui.js";
-import { peekSave, peekLatestSaveEntry, newGame, wipeSave, config, saveConfig, readSlot, SAVE_SLOTS } from "../core/state.js";
+import { peekResumeSaveEntry, newGame, config, saveConfig, SAVE_SLOTS } from "../core/state.js";
 import { difficultyForRun } from "../core/ngplus-difficulty.js";
 import { playBgm, stopBgm, SE, applyVolumes } from "../core/audio.js";
 import { clearLog } from "../vn/engine.js";
@@ -165,12 +165,11 @@ export async function openNextCycleOptions(meta) {
     if (choice !== true) return { started: false, reason: "cancelled" };
 
     // §8.3: 周回開始でオートセーブを上書きする前に確認する（U9 と共有する文面）。
-    const autoSlot = SAVE_SLOTS.find((s) => s.auto) ?? SAVE_SLOTS[0];
-    const auto = readSlot(autoSlot.key);
-    if (auto) {
+    const existing = peekResumeSaveEntry();
+    if (existing) {
       const ok = await modal({
         title: "周回開始",
-        body: `現在のオートセーブ（${auto.cycle ?? 1}周目・第${auto.chapter ?? 1}章）は上書きされます。手動セーブ枠は残ります`,
+        body: overwriteProgressText(existing),
         options: [
           { label: "上書きしてはじめる", value: true, primary: true, test: "cycle-overwrite" },
           { label: "やめる", value: false, test: "cycle-overwrite-cancel" },
@@ -194,9 +193,11 @@ export async function openNextCycleOptions(meta) {
     // 開始直前にメタ層を読み直し、表示に使ったパッケージと同一か確かめる。
     const freshMeta = metaModule.readCycleMeta();
     const freshPkg = startPackageFromMeta(freshMeta);
+    const currentSave = peekResumeSaveEntry();
     if (!freshPkg
       || freshMeta.carryPackage.fromCycleId !== meta.carryPackage.fromCycleId
-      || freshMeta.carryPackage.at !== meta.carryPackage.at) {
+      || freshMeta.carryPackage.at !== meta.carryPackage.at
+      || currentSave?.key !== existing?.key || currentSave?.raw !== existing?.raw) {
       await modal({
         title: "周回開始",
         body: "保存情報が変わったため、周回を開始できません。タイトルからやり直してください。",
@@ -264,11 +265,6 @@ function bindTitleKeys() {
     if (!usable[0].contains(document.elementFromPoint(probe.left + probe.width / 2, probe.top + probe.height / 2))) return;
     if (e.key === "Tab") { nodes[0].closest(".title")?.setAttribute("data-nav", "key"); return; }
     const at = usable.findIndex((n) => n.classList.contains("is-current"));
-    // つづきからの行で → は「セーブを選ぶ」（行の右下の小さな押し所と同じ。EXT02）
-    if (e.key === "ArrowRight" && !e.repeat && usable[at]?.dataset.test === "title-continue") {
-      const sub = usable[at].querySelector('.ti-sub:not([aria-disabled="true"])');
-      if (sub) { e.preventDefault(); setTimeout(() => { if (titleLive() && sub.isConnected && !document.querySelector("#modal.show")) sub.click(); }, 0); return; }
-    }
     const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
     const edge = { Home: 0, End: usable.length - 1 }[e.key];
     if (step || edge != null) {
@@ -297,6 +293,11 @@ function galleryLabel() {
   } catch { return "GALLERY"; }
 }
 
+function overwriteProgressText(entry) {
+  const progress = entry.data ? `（${entry.data.cycle ?? 1}周目・第${entry.data.chapter ?? 1}章）` : "";
+  return `現在の進行${progress}が新しいオートセーブに置き換わります。`;
+}
+
 export function showTitle(preparedArt = null) {
   const revision = ++titleRevision;
   let leaving = false;
@@ -306,7 +307,7 @@ export function showTitle(preparedArt = null) {
   layers.hud.classList.remove("show");
   setBg(bgUrl("bg_title"), { instant: true });
   playBgm("title");
-  let latest = peekLatestSaveEntry();
+  let latest = peekResumeSaveEntry();
   const cyclePkg = startPackageFromMeta(cycleMetaSeen);
   const menu = el("nav.title-menu");
   const rows = []; // メニューの行（作った順）
@@ -332,7 +333,7 @@ export function showTitle(preparedArt = null) {
     rows.push(node);
     return node;
   };
-  const loadGame = async (initialSlot = null) => {
+  const loadGame = async (initialSlot) => {
     if (!current()) return;
     let chapter;
     const loaded = await loadWithRecovery({ initialSlot, beforeLoad: async () => {
@@ -347,25 +348,23 @@ export function showTitle(preparedArt = null) {
 
   // 行は表示の順に作る（rows の順＝カーソルの戻り先。先頭は NEW GAME）
   const newItem = item("NEW GAME", "はじめから", async () => {
-      // wipeSave() はオートセーブ（AUTOキー）だけを消し、newGame() も手動枠に触れない。
-      // 何が消えるかを L121 の周回開始と同じ文面で明示する（#2444 item6）。
-      const saved = peekSave();
+      const saved = peekResumeSaveEntry();
       if (saved && !(await modal({
         title: "はじめから",
-        body: `現在のオートセーブ（${saved.cycle ?? 1}周目・第${saved.chapter ?? 1}章）は上書きされます。手動セーブ枠は残ります。よろしいですか？`,
+        body: overwriteProgressText(saved),
         options: [{ label: "はじめから遊ぶ", value: true, primary: true, test: "confirm-new" }, { label: "やめる", value: false, test: "cancel-new" }],
       }))) { refresh(); return; }
       if (!current()) return;
       const chapter = await loadFirstChapter();
       if (!chapter || !current()) return;
-      if (saved && JSON.stringify(peekSave()) !== JSON.stringify(saved)) {
+      const now = peekResumeSaveEntry();
+      if (now?.key !== saved?.key || now?.raw !== saved?.raw) {
         toast("別のタブでオートセーブが更新されました。内容を確認してから、もう一度選んでください。", { kind: "warn" });
         refresh();
         return;
       }
       leaving = true;
-      wipeSave();
-      newGame();
+      newGame(saved?.autoRaw ?? null);
       clearLog(); // 前の周・別セーブの会話LOGを持ち込まない（#1912）
       void titleStartFade(() => { stopBgm(0); chapter.startNewGame(); }); // 暗転の頂点で開始（ゲーム本体の完了は待たない）
     }, "title-new");
@@ -376,22 +375,10 @@ export function showTitle(preparedArt = null) {
       if (!current()) return;
       if (!result.started) { refresh(); return; }
       leaving = true;
-      // 周回開始では wipeSave()/newGame() を呼ばず、startNextCycle が作った state のまま opening へ。
+      // startNextCycle が作った state のまま opening へ。
       smokeWipe(() => { stopBgm(0); chapter.startNewGame(); }, { color: "dark", titleEntry: true });
     }, "title-next-cycle")] : []);
-  // つづきからとロードは中身が重なるので、ロードは「つづきから」の行の右下の小さな押し所「セーブを選ぶ」にした（EXT02。
-  // 空いた1行は EXTRA）。行の中の押し所なので、押した時は行（つづきから）へ伝えない。検査の目印 title-load は引き継ぐ。
   const continueItem = item("CONTINUE", "つづきから", () => { if (latest) void loadGame(latest); }, "title-continue", !latest, saveHeadline(latest?.data));
-  const loadSub = el("span.ti-sub", { text: "セーブを選ぶ ▸", title: "セーブを選んでつづける（→キー）", "aria-hidden": "true", dataset: { test: "title-load" },
-    onclick: (e) => {
-      e?.stopPropagation?.(); e?.preventDefault?.();
-      if (!current() || !latest || continueItem.disabled) return;
-      SE.uiDecide?.(); setCursor(rows, continueItem); loadSub.classList.add("is-picked");
-      void loadGame();
-    } });
-  const syncLoadSub = () => { loadSub.hidden = !latest; loadSub.toggleAttribute("disabled", !latest); loadSub.setAttribute("aria-disabled", String(!latest)); };
-  syncLoadSub();
-  continueItem.append(loadSub);
   const extraOpen = extraUnlocked(extraPlayedNow());
   // EXTRA（あそびば・EXT01）: 斧投げを初めて遊ぶまでは「？？？」（副題は「ひみつ」）で開かない。開くと、遊んだミニゲームの一覧
   const extraItem = item(extraOpen ? "EXTRA" : "？？？", extraOpen ? "あそびば" : "ひみつ", () => openExtra({ reopenTitle: () => showTitle() }).then(refresh),
@@ -405,9 +392,8 @@ export function showTitle(preparedArt = null) {
   const byTest = (test) => rows.find((n) => n.dataset.test === test && !n.disabled);
   const continueRow = continueItem;
   refreshTitleSaves = () => {
-    latest = peekLatestSaveEntry();
+    latest = peekResumeSaveEntry();
     continueRow.disabled = !latest;
-    syncLoadSub();
     const text = saveHeadline(latest?.data);
     const note = continueRow.querySelector(".ti-note");
     if (!text) note?.remove();

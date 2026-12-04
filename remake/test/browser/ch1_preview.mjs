@@ -25,9 +25,7 @@ await suite("ch1-preview",async check=>{
         const box = await button.boundingBox();
         assert(box.height >= 44 && box.y + box.height <= height && box.x >= 0 && box.x + box.width <= width);
       }
-      await page.locator('[data-test="end-save"]').tap();
-      await page.locator('[data-test="sheet-slot-1"]').tap();
-      await page.waitForFunction(() => JSON.parse(localStorage.getItem("suien_remake_slot1"))?.phase === "cleared");
+      await page.waitForFunction(() => JSON.parse(localStorage.getItem("suien_remake_save"))?.phase === "cleared");
       await page.waitForSelector("html[data-vt-clear]");
       await page.setViewportSize({ width: 844, height: 390 });
       await page.waitForSelector("html[data-vt-clear]", { state: "detached" });
@@ -79,7 +77,7 @@ await suite("ch1-preview",async check=>{
     assert.equal(await page.locator('.chapter-preview').count(),0);
     assert.equal(await page.evaluate(()=>__remake.state.chapter),2);
     await page.reload();
-    await page.locator('[data-test="title-load"]').click();await page.locator('[data-test="slot-0"]').click();
+    await page.locator('[data-test="title-continue"]').click();
     await page.waitForTimeout(1000);
     assert.equal(await page.locator('.chapter-card,.chapter-preview').count(),0,'再開時に読了済みの章題や予告を繰り返さない');
     assert.equal(await page.evaluate(()=>__remake.state.chapter),2);

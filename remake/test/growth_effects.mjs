@@ -195,32 +195,33 @@ for(const [id,mix,miss] of [
  growth.setGrowthPreview(false);assert.equal(mixScore(mix).score,base.score);growth.setGrowthPreview(true);
 }
 // 香りの記憶・メモ魔: 実際の配合と完成品スコアを保存し、再計算・LOAD・旧ownerで重ねない。
+// 配合はレシピ帳の「二口目のライム」（レモン＋ライム。2026-12-04 に没にした氷レモネード（レモン＋ミント）の代わり・HSN07）。
 const memory=await import("../js/core/growth-memory.js"),{finalize}=await import("../js/craft/score.js");
 core.newGame();growth.ensureGrowth().nodes=["K02","K24"];
 const resources=()=>JSON.stringify({day:core.state.day,slot:core.state.slot,stamina:core.state.stamina,stats:core.state.stats,reel:core.state.reel});
 const untouched=resources();
-memory.rememberGrowthMix(core.state,{lemon:9,mint:3});
-core.state.recipes.ice_lemonade={day:1};
+memory.rememberGrowthMix(core.state,{lemon:9,lime:3});
+core.state.recipes.lime_second_puff={day:1};
 const made=care=>{
- const cs=session.newSession("tournament");Object.assign(cs,{mix:{lemon:9,mint:3},pack:"normal",steamSeconds:360,
+ const cs=session.newSession("tournament");Object.assign(cs,{mix:{lemon:9,lime:3},pack:"normal",steamSeconds:360,
   holes:{score:90,total:24,minimumComplete:true,outerEven:1,innerExcess:0},heat:{score:90,heatPower:70,heatStability:90,burnRisk:5,aromaRetention:90},
   steam:{score:90,hits:0,seconds:360,temp:.55},pull:{score:90,temp:.55,pulls:3},pullDone:true,careHistory:[{score:care},{score:care}]});
  cs.mixInfo=evaluateMix(cs);return cs;
 };
 const firstCraft=made(80);finalize(firstCraft);
-const firstMemo=memory.growthCraftMemo(core.state,"ice_lemonade");
+const firstMemo=memory.growthCraftMemo(core.state,"lime_second_puff");
 assert(firstMemo,JSON.stringify({score:firstCraft.total,recipe:firstCraft.mixInfo.recipe?.id,memory:core.state.growth.memory}));
 assert.equal(firstMemo.total,firstCraft.total);assert.equal(firstMemo.previousTotal,null);
-finalize(firstCraft);assert.deepEqual(memory.growthCraftMemo(core.state,"ice_lemonade"),firstMemo);
-core.save();core.load();assert.deepEqual(memory.growthCraftMemo(core.state,"ice_lemonade"),firstMemo);
+finalize(firstCraft);assert.deepEqual(memory.growthCraftMemo(core.state,"lime_second_puff"),firstMemo);
+core.save();core.load();assert.deepEqual(memory.growthCraftMemo(core.state,"lime_second_puff"),firstMemo);
 const nextCraft=made(95);finalize(nextCraft);
-const nextMemo=memory.growthCraftMemo(core.state,"ice_lemonade");
+const nextMemo=memory.growthCraftMemo(core.state,"lime_second_puff");
 assert(nextMemo.total>firstMemo.total);assert.equal(nextMemo.previousTotal,firstMemo.total);
-finalize(firstCraft);assert.deepEqual(memory.growthCraftMemo(core.state,"ice_lemonade"),nextMemo,"古いownerの再計算は新しいセーブへ書かない");
+finalize(firstCraft);assert.deepEqual(memory.growthCraftMemo(core.state,"lime_second_puff"),nextMemo,"古いownerの再計算は新しいセーブへ書かない");
 assert.equal(resources(),untouched);assert.equal(core.state.growth.xp,0);
-let options=memory.growthRecallOptions(core.state,DB.recipes,DB.flavorById,["lemon","mint"]);
-assert.deepEqual(options.find(x=>x.id==="last").mix,{lemon:9,mint:3});
-assert.deepEqual(options.find(x=>x.id==="ice_lemonade").mix,nextMemo.mix);
+let options=memory.growthRecallOptions(core.state,DB.recipes,DB.flavorById,["lemon","lime"]);
+assert.deepEqual(options.find(x=>x.id==="last").mix,{lemon:9,lime:3});
+assert.deepEqual(options.find(x=>x.id==="lime_second_puff").mix,nextMemo.mix);
 core.state.recipes.test_recall={day:1};
 const secretRecipe={id:"test_recall",name:"記録のない配合",flavors:["lemon","mint"],get golden(){throw Error("黄金比を呼び出しへ使わない");}};
 options=memory.growthRecallOptions(core.state,[secretRecipe],DB.flavorById,["lemon","mint"]);
@@ -228,8 +229,8 @@ assert.deepEqual(options.find(x=>x.id==="test_recall").mix,{lemon:8,mint:4});
 assert(!memory.growthRecallOptions(core.state,[secretRecipe],DB.flavorById,["lemon"]).some(x=>x.id==="test_recall"));
 const {buildCarryPackage}=await import("../js/core/carry.js");
 assert.deepEqual(buildCarryPackage(core.state).growth.memory,core.state.growth.memory);
-growth.setGrowthPreview(false);assert.deepEqual(memory.growthRecallOptions(core.state,DB.recipes,DB.flavorById,["lemon","mint"]),[]);
-assert.equal(memory.growthCraftMemo(core.state,"ice_lemonade"),null);
+growth.setGrowthPreview(false);assert.deepEqual(memory.growthRecallOptions(core.state,DB.recipes,DB.flavorById,["lemon","lime"]),[]);
+assert.equal(memory.growthCraftMemo(core.state,"lime_second_puff"),null);
 // 空模様は翌日の同じ抽選結果を読むだけ。取得・表示・無効化で種や日付を動かさない。
 const weather=await import("../js/daily/weather.js");growth.setGrowthPreview(true);core.newGame();core.state.phase="daily";
 growth.ensureGrowth().nodes=["K05"];
@@ -455,14 +456,14 @@ assert.deepEqual(savedBoundaryVote([80, 84, 80, 84], 1), { rank: 1, points: 11 }
 assert.deepEqual(savedBoundaryVote([83, 88, 83, 85], 3), { rank: 2, points: 10 });
 assert.deepEqual(savedBoundaryVote([83, 88, 83, 87], 3), { rank: 1, points: 12 });
 
-// seed 6 の新規挑戦は、同じ出来の差で審査員別の配分と比較票を含めて8票から13票に増え、逆転する。
+// seed 6 の新規挑戦は、同じ出来の差で審査員別の配分と比較票を含めて13票から18票に増え、逆転する。
 const currentBoundary = createCh3TournamentEvaluate({ performanceOf: scenario => ({ rounds: [83, 88, 83, scenario.final] }) });
 const currentWithout = currentBoundary({ id: "without", final: 85 }, 6, { p: 0 });
 const currentWith = currentBoundary({ id: "with", final: 87 }, 6, { p: 0 });
 assert.equal(currentWithout.rank, 2);
 assert.equal(currentWith.rank, 1);
-assert.equal(currentWithout.votes.hajime, 8);
-assert.equal(currentWith.votes.hajime, 13);
+assert.equal(currentWithout.votes.hajime, 13);
+assert.equal(currentWith.votes.hajime, 18);
 console.log("[grape lesson] PASS: family/unique-most, learned/off/failure, +2 once/cap/SAVE/LOAD, legacy/current C3 vote totals and rank boundaries",JSON.stringify(voteImpact));
 {
  // #2213・オーナー判断 2026-11-04 案1: K11「火の番」は、熱管理の交換でトングで持ってくる焼き炭の焼け具合を1段よくする。

@@ -22,6 +22,7 @@ import { gameLoadingOptions } from "./core/loading-context.js";
 import { vnTest, enableSeenLinePersistence, enableLogReload, tapAdvance } from "./vn/engine.js";
 import { initSideArea } from "./core/side-area.js";
 import { installSaveFailedNotice } from "./core/save-failed-notice.js";
+import { installAutosaveNotice } from "./core/autosave-notice.js";
 import { installStaleModuleRecovery } from "./core/stale-module-recovery.js";
 import { createDevInspector } from "./core/dev-inspector.js";
 import { createEventPreview } from "./core/dev-event-preview.js";
@@ -53,6 +54,7 @@ export async function boot() {
   installRotateGuard(); // 縦持ちの回転ガード中は、制作の時計と音を止める（#2941）
   initLayers();
   installAwardNotice(); // アワード獲得の知らせ（#4619）
+  installAutosaveNotice();
   installSaveFailedNotice(); // 端末で保存できるようになるまで未保存の印を出す。
   // DS風表示（上下2画面）は廃止して横画面一本にした（オーナー決定 2026-11-04／11-10）。
   // 以前に「DS風」を選んだ端末に残る表示設定は読まずに消すだけ（セーブ・設定には触れない）。

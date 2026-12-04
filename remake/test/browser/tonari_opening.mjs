@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { suite, assertFits, storageSnapshot as rawStorageSnapshot } from "./support.mjs";
+import { suite, baseURL, assertFits, storageSnapshot as rawStorageSnapshot } from "./support.mjs";
 // #1950: 既読SKIP用の既読記録は端末設定として意図して保存される。セーブ・スロット・セッションの不変だけを確かめる。
 const SEEN_LINES_KEY = "suien_remake_seen_dialogue_lines";
 async function storageSnapshot(page) { const snap = await rawStorageSnapshot(page); delete snap.local[SEEN_LINES_KEY]; return snap; }
@@ -45,6 +45,37 @@ async function assertClean(page) {
 }
 
 await suite("tonari-opening", async check => {
+
+  const portraitEntry = new URL(baseURL);
+  portraitEntry.searchParams.set("look", "vertical");
+  for (const dotBackgrounds of [true, false]) {
+    await check(`portrait-room-framing-${dotBackgrounds ? "dot" : "original"}`, async page => {
+      await setup(page);
+      await page.evaluate(dot => {
+        O531.core.config.dotBackgrounds = dot;
+        O531.launch();
+      }, dotBackgrounds);
+      const opening = page.locator(".vt-opening.tonari-opening");
+      const waitLine = text => page.waitForFunction(text =>
+        document.querySelector('[data-test="vt-text"]')?.textContent.includes(text), text);
+      await waitLine("夕方のtonari。");
+      assert.equal(await opening.getAttribute("data-shot"), "room");
+      const room = await opening.boundingBox();
+      assert.ok(room?.width > 0 && room.height > 0);
+      await page.locator("#vn .vn-next.show").waitFor({ state: "attached" });
+      // 会話を開く操作がそのまま台詞送りにならないよう、冒頭は320msだけ入力を保護する。
+      await page.waitForTimeout(350);
+      await page.locator('[data-test="vt-a"]').tap();
+      await waitLine("窓から差す光が");
+      assert.equal(await opening.getAttribute("data-shot"), "room");
+      assert.deepEqual(await opening.boundingBox(), room, "The next line stays on the same room framing");
+
+      await page.evaluate(() => O531.controller.abort());
+      await page.waitForFunction(() => O531.done);
+      await opening.waitFor({ state: "detached" });
+      await assertClean(page);
+    }, { pageEntry: portraitEntry.href, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  }
 
   for (const [label, options] of [["desktop", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     await check(`${label}-hajime-standing-before-intro-only`, async page => {

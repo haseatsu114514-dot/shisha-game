@@ -88,9 +88,9 @@ await suite("ch3-full-flow", async check => {
 
     // リロード跨ぎ(1): 導入の途中。むかい到着までは再演されない。
     await page.reload();
-    await page.locator(dt("title-load")).click();
+    await page.locator(dt("title-continue")).click();
     await arm(page);
-    await page.locator(dt("slot-0")).click();
+
     await page.locator(intro("ch3_mukai_arrival")).waitFor();
     assert.equal((await get(page)).flags._ch3_intro.stage, 1, "Reload must resume at the Mukai arrival");
 
@@ -135,9 +135,9 @@ await suite("ch3-full-flow", async check => {
         await page.locator(intro(id)).waitFor();
         // リロード跨ぎ: 読了は保存され、再演されず再び提示されない。
         await page.reload();
-        await page.locator(dt("title-load")).click();
+        await page.locator(dt("title-continue")).click();
         await arm(page);
-        await page.locator(dt("slot-0")).click();
+
         await page.locator(intro(id)).waitFor();
         read = await get(page);
         assert.equal(read.flags._ch3_read_ch3_minto_small_lies, true);
@@ -207,13 +207,9 @@ await suite("ch3-full-flow", async check => {
       if (round === 1) {
         // リロード跨ぎ(2): 大会の投票中に実セーブ→ロード。投票が二重に進まない。
         const first = structuredClone(state.flags._ch3_tournament.votes);
-        await page.locator(t("menu")).click();
-        await page.locator(t("save")).click();
-        await page.locator(dt("slot-1")).click();
         await page.reload();
-        await page.locator(dt("title-load")).click();
+        await page.locator(dt("title-continue")).click();
         await arm(page);
-        await page.locator(dt("slot-1")).click();
         await page.locator(t("votes")).waitFor();
         const resumed = await get(page);
         assert.equal(resumed.flags._ch3_tournament.voted, 1, "The first poll must not run twice after LOAD");
@@ -232,8 +228,9 @@ await suite("ch3-full-flow", async check => {
     assert.equal(result.rank, 1, "A Chapter 2 level character should be able to win with a well-made craft");
     assert.equal(result.win, true);
     assert.equal(state.flags._ch3_tournament_won, undefined, "Win cannot be committed before the result scene");
+    assert.deepEqual(Object.keys(result.votes), ["emil", "dr_charcoal", "sensu", "uezono"]);
     assert.deepEqual(Object.values(result.votes).map(row => Object.values(row).reduce((sum, points) => sum + points, 0)),
-      [10, 10, 10], "Each judge must spend exactly ten points");
+      [10, 10, 10, 10], "Each judge must spend exactly ten points");
     await page.locator(t("continue")).click();
     await page.locator(t("complete")).waitFor();
     state = await get(page);
@@ -255,9 +252,9 @@ await suite("ch3-full-flow", async check => {
         // リロード跨ぎ(3): aftermath 1場面目の後。優勝が再演されず次の場面から続く。
         await page.locator(aftermath(after[1])).waitFor();
         await page.reload();
-        await page.locator(dt("title-load")).click();
+        await page.locator(dt("title-continue")).click();
         await arm(page);
-        await page.locator(dt("slot-0")).click();
+
         await page.locator(aftermath(after[1])).waitFor();
         assert.equal((await get(page)).flags._ch3_aftermath.stage, 1,
           "Reload must resume after the hotel scene without replaying the win");
@@ -300,8 +297,7 @@ await suite("ch3-full-flow", async check => {
     assert.equal(state.flags._ch3_tournament.history.length, 1);
     assert(state.day > 42, "Aftermath must advance the calendar past the tournament day");
     await page.reload();
-    await page.locator(dt("title-load")).click();
-    assert.match(await page.locator(dt("slot-0")).innerText(), /第3章クリア/);
+    assert.match(await page.locator(dt("title-continue")).innerText(), /第3章/);
   }, { reducedMotion: "reduce" });
 
   await check("chapter-three-eve-near-conflict-is-deferred-not-settled", async page => {
@@ -357,9 +353,9 @@ await suite("ch3-full-flow", async check => {
     assert.equal(state.day, 42); assert.equal(state.phase, "tournament");
     // リロードしても前夜は再演されない。
     await page.reload();
-    await page.locator(dt("title-load")).click();
+    await page.locator(dt("title-continue")).click();
     await arm(page);
-    await page.locator(dt("slot-0")).click();
+
     await page.locator(dt("ch3-intro-ready")).waitFor();
     state = await get(page);
     assert.equal(state.flags._ch3_evening.kind, "near_conflict");

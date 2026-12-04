@@ -1,0 +1,2 @@
+Hand-painted game UI asset for a cozy Japanese visual novel about making shisha at home at night. Soft painterly rendering with fine, believable material texture (wood grain, paper fibers, brushed brass), warm lamplight color temperature, gentle highlights, no harsh outlines. Absolutely no text, no letters, no numbers, no symbols, no logos, no watermark, no signature, no hands, no people.
+The object is isolated and centered on a perfectly flat, pure black (#000000) background: no shadow cast on the background, no vignette, no gradient, no floor, no surface under it.

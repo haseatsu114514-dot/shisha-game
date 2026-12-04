@@ -868,7 +868,7 @@ async function dailyMenu(page, { phone }) {
     return { test: node.dataset.test, real: r.height, frame: style.borderImageSource, face: style.backgroundImage + style.backgroundColor, color: style.color };
   }));
   // スロットノートは導入した時だけなので、この状態には無い。アワード（#4619）はシステムではなくタブの下の札（2026-12-04 オーナー「アワードはメニューから見れるように」）
-  assert.deepEqual(system.map((button) => button.test).slice(0, 5), ["menu-save", "menu-load", "menu-config", "menu-rules", "menu-title"]);
+  assert.deepEqual(system.map((button) => button.test).slice(0, 3), ["menu-config", "menu-rules", "menu-title"]);
   const awards = await page.locator('.dmenu .dm-side > [data-test="menu-awards"]').evaluate((node) => {
     const r = node.getBoundingClientRect(), last = node.parentElement.querySelector(".dm-tabs > .dm-tab:last-child").getBoundingClientRect();
     return { below: r.top >= last.bottom, height: r.height, icon: getComputedStyle(node.querySelector(".dm-icon")).maskImage || getComputedStyle(node.querySelector(".dm-icon")).webkitMaskImage };
@@ -971,54 +971,7 @@ async function modals(page, { phone }) {
   await press(page, page.locator("#modal .modal-actions button").last());
   await closed();
 
-  // セーブ: 枠が収まり、手動の枠へ書き込める。
-  await system("save");
-  assertModal(await measureModal(page), "セーブ", { phone });
-  const slots = () => page.locator("#modal .save-slot").evaluateAll((nodes, helpers) => {
-    const { px, rgb } = (0, eval)(helpers);
-    return nodes.map((node) => ({ test: node.dataset.test, ...px(node), off: node.disabled, blank: node.classList.contains("blank"),
-      frame: getComputedStyle(node).borderImageSource, face: rgb(getComputedStyle(node).backgroundColor), ink: rgb(getComputedStyle(node).color), label: node.querySelector(".ss-label").textContent }));
-  }, STAGE_PX);
-  let list = await slots();
-  let box = (await measureModal(page)).rect;
-  // 手動セーブは3枠（#4194）。オート枠には書けず、手動の空き枠は書ける。
-  assert.deepEqual(list.map((slot) => [slot.test, slot.off, slot.blank]), [["slot-0", true, false], ["slot-1", false, true], ["slot-2", false, true], ["slot-3", false, true]]);
-  for (const slot of list) {
-    assert(inside(slot, box, 1) && slot.real >= 38, `セーブの枠が収まる ${JSON.stringify(slot)}`);
-    assert(noPaperFrame(slot.frame) && light(slot.ink) && slot.face.slice(0, 3).reduce((sum, v) => sum + v, 0) < 300, `セーブの枠は夜紫の札 ${JSON.stringify(slot)}`);
-  }
-  assert(!intersects(list[0], list[1]));
-  await press(page, page.locator('[data-test="slot-1"]'));
-  await closed();
-  const toast = page.locator("#toasts .toast.good");
-  await toast.waitFor();
-  await page.waitForTimeout(400);
-  const notice = await toast.evaluate((node, helpers) => {
-    const { px, rgb } = (0, eval)(helpers); const style = getComputedStyle(node);
-    return { rect: px(node), text: node.textContent, frame: style.borderImageSource, face: style.backgroundImage, ink: rgb(style.color) };
-  }, STAGE_PX);
-  assert.match(notice.text, /保存した/);
-  assert(inside(notice.rect, STAGE) && noPaperFrame(notice.frame) && notice.face.includes("linear-gradient") && notice.ink.reduce((sum, v) => sum + v, 0) > 480,
-    `通知は夜紫の札 ${JSON.stringify(notice)}`);
-
-  // ロード: 書き込んだ枠が並ぶ。選ぶと確認の問い（やめる／ロードする）。やめれば地図のまま。
-  await system("load");
-  assertModal(await measureModal(page), "ロード", { phone });
-  list = await slots();
-  box = (await measureModal(page)).rect;
-  // ロードでは空き枠を押せない（#4194 の手動3枠）。
-  assert.deepEqual(list.map((slot) => [slot.test, slot.off, slot.blank]), [["slot-0", false, false], ["slot-1", false, false], ["slot-2", true, true], ["slot-3", true, true]]);
-  for (const slot of list) assert(inside(slot, box, 1), `ロードの枠が収まる ${JSON.stringify(slot)}`);
-  await press(page, page.locator('[data-test="slot-1"]'));
-  await page.locator('#modal.show [data-test="confirm-load"]').waitFor();
-  await page.waitForTimeout(350);
-  const confirm = await measureModal(page);
-  assertModal(confirm, "確認の問い", { phone });
-  assert.deepEqual(confirm.buttons.map((button) => button.primary), [false, true]);
-  assert(!intersects(confirm.buttons[0], confirm.buttons[1]));
-  await press(page, page.locator("#modal .modal-actions button").first()); // やめる
-  await closed();
-  assert(await page.locator("#screen .map:not(.done)").isVisible(), "やめれば地図のまま");
+  assert.equal(await page.locator('[data-test="menu-save"], [data-test="menu-load"]').count(), 0);
 
   // 規則の紙は配られた紙なので、紙の上の字は墨のまま読める。
   await system("rules");
@@ -1130,9 +1083,8 @@ const MAP_PARTS = [["#hud .hud", [""]], ["#hud .hud-card", ALL], ["#hud .dc-main
 async function loadSeeded(page, seed, arg = null) {
   await page.evaluate(seed, arg);
   await page.reload();
-  await press(page, page.locator('[data-test="title-load"]'));
   await page.evaluate(async () => { const vn = await import("./js/vn/engine.js"); vn.vnTest.turbo = true; vn.vnTest.choose = () => 0; });
-  await press(page, page.locator('[data-test="slot-0"]'));
+  await press(page, page.locator('[data-test="title-continue"]'));
 }
 /** 保存の共通の下ごしらえ（文字は即時・音なし）。page.evaluate の中で使う。 */
 const SEED_COMMON = `async (core, value, chapter) => {
@@ -1143,7 +1095,17 @@ const SEED_COMMON = `async (core, value, chapter) => {
 async function mapSettled(page, pin) {
   await page.waitForFunction((pin) => document.querySelector(`#screen .map:not(.done) [data-test="pin-${pin}"]`) && !document.querySelector("#modal.show")
     && !document.querySelector('.map[data-revealing], .spot-pin.newly-revealed, .pin-reveal-label'), pin, { timeout: 90000 });
-  await page.mouse.move(640, 700);
+  // マウスは看板から離して置く。看板の上だと Neo は看板を拡大し、現行と比べる位置がずれる。
+  // いつもの下の中ほどが看板に掛かる地図（第5章のドバイ便など）では、看板から 24px 以上離れた所を近い順に探す。
+  const [x, y] = await page.evaluate(() => {
+    const pins = [...document.querySelectorAll("#screen .map .spot-pin")].map((node) => node.getBoundingClientRect());
+    const clear = ([x, y]) => pins.every((r) => x < r.left - 24 || x > r.right + 24 || y < r.top - 24 || y > r.bottom + 24);
+    const spots = [];
+    for (let dy = 0; dy <= 400; dy += 20) for (let dx = 0; dx <= 600; dx += 20) for (const [sx, sy] of [[1, -1], [-1, -1]]) spots.push([640 + sx * dx, 700 + sy * dy]);
+    spots.sort((a, b) => Math.hypot(a[0] - 640, a[1] - 700) - Math.hypot(b[0] - 640, b[1] - 700));
+    return spots.find(clear) ?? [640, 700];
+  });
+  await page.mouse.move(x, y);
   await page.waitForTimeout(500);
 }
 
@@ -1238,7 +1200,7 @@ const CHAPTER_MAPS = {
     await mapSettled(page, "ch4_dubai_inn");
   } },
   // 第5章の地元（HUD に「勝負の日まで」）。
-  ch5: { expect: { day: "3", goal: "勝負の日まで未定", pins: ["tonari", "c_station", "ch5_to_dubai"], menu: ["DAY3", "勝負の日まで未定", "所持金50,000円"] }, async open(page) {
+  ch5: { expect: { day: "3", goal: "勝負の日まで未定", pins: ["tonari", "c_station", "ch5_to_tokyo"], menu: ["DAY3", "勝負の日まで未定", "所持金50,000円"] }, async open(page) {
     await loadSeeded(page, async (common) => {
       const core = await import("./js/core/state.js");
       const value = core.newGame();
@@ -1520,7 +1482,7 @@ const CARD_PARTS = [["#screen .ch2-contest", ALL], ["#screen .ch2-contest-header
   ["#screen .ch2-contest-description", [""]], ["#screen .ch2-contest-actions .btn", ALL], ["#screen .ch2-contest-header .btn", ALL]];
 const GOAL_MAP_PARTS = [["#hud .hud-card", ALL], ["#hud .dc-main", [""]], ["#hud .dc-meta", [""]], ["#hud .dc-row.money", ALL], ["#hud .dc-row.goal", ALL], ["#hud .dc-row.goal b", [""]],
   ["#hud .hud-stamina", ALL], ["#hud .hud-stamina .hud-bar", [""]], ["#hud .hud-exp", [""]], ["#hud .hx-lv", [""]], ["#hud .hx-bar", ALL],
-  ['[data-test="pin-c_station"] .sub-label', [""]], ['[data-test="pin-ch5_to_dubai"]', [""]], ['[data-test="pin-ch5_to_dubai"] .shield', ALL]];
+  ['[data-test="pin-c_station"] .sub-label', [""]], ['[data-test="pin-ch5_to_tokyo"]', [""]], ['[data-test="pin-ch5_to_tokyo"] .shield', ALL]];
 
 // ---------------------------------------------------------------- ショップ・LIME・レベルアップ・ギャラリー（LK05 の残り）
 
@@ -1647,7 +1609,8 @@ async function shopScreen(page, { phone }) {
     assert(on, `${tab} の売り場へ移れる`);
   }
   await press(page, page.locator('.shop-tab[data-tab="kuji"]'));
-  const lineup = await page.locator(".kuji-lineup-item").first().evaluate((node) => ({ fill: getComputedStyle(node).backgroundColor, ink: getComputedStyle(node.querySelector(".kuji-lineup-name")).color }));
+  // 当たる物の一覧（GCH22: A・B・C賞とラストワン賞を1行ずつ）は夜紫の札に白い字
+  const lineup = await page.locator(".kuji-prize").first().evaluate((node) => ({ fill: getComputedStyle(node).backgroundColor, ink: getComputedStyle(node.querySelector(".kuji-prize-names")).color }));
   assert(light(lineup.ink.match(/[\d.]+/g).slice(0, 3).map(Number)), `くじの景品の名前は白 ${JSON.stringify(lineup)}`);
   // 店を出る。
   await press(page, page.locator('[data-test="shop-leave"]'));

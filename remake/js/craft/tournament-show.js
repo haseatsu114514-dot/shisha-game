@@ -11,7 +11,7 @@ import { layers, flash, withSceneLoading } from "../core/ui.js";
 import { showJudgeBallots } from "./judge-ballot.js";
 import { verticalPortraits } from "../core/portrait-resolver.js";
 import { fxMode } from "./fx.js";
-import { VOTE_SCALE, JUDGE_BUDGET, givenBy, judgeLeftText, JUDGE_LOOK } from "./tournament-graphics.js";
+import { voteScale, JUDGE_BUDGET, givenBy, judgeLeftText, JUDGE_LOOK } from "./tournament-graphics.js";
 
 // 単独で開く入場・中継・結果も本編と同じ CSS を待つ。章の準備で読了済みなら同期で進む。
 export function tournamentStylesReady(sheets = "tournament") {
@@ -275,6 +275,7 @@ const setNumber = (node, value) => {
 export function voteCeremony(o) {
   const { host, judges, contestants, before, after, base = {}, rankBefore, rankAfter, rowOf, pointsOf, medalOf, chipOf,
     held = [], medalText = String, me = "hajime", onJudge = null, lead = 520 } = o;
+  const scale = voteScale(judges);
   const ballots = judges.map((judge) => ({ judge, to: contestants
     .map((id) => ({ id, points: (after[judge]?.[id] || 0) - (before[judge]?.[id] || 0) })).filter((g) => g.points > 0) }));
   const gifts = ballots.filter(step => step.to.length);
@@ -312,7 +313,7 @@ export function voteCeremony(o) {
     if (!row) return;
     for (const judge of judges) {
       const seg = segOf(id, judge);
-      if (seg) seg.style.width = `${((table[judge]?.[id] || 0) / VOTE_SCALE) * 100}%`;
+      if (seg) seg.style.width = `${((table[judge]?.[id] || 0) / scale) * 100}%`;
     }
     setNumber(pointsOf(row), total(table, id));
   };
@@ -383,7 +384,7 @@ export function voteCeremony(o) {
           const reach = judges.slice(0, judges.indexOf(step.judge) + 1)
             .reduce((sum, judge) => sum + (judge === step.judge ? (live[judge]?.[gift.id] || 0) + gift.points : live[judge]?.[gift.id] || 0), 0);
           const a = localPoint(host, stack, 0, 0.5), b = localPoint(host, stack, 1, 0.5);
-          const x = a.x + (b.x - a.x) * Math.min(1, reach / VOTE_SCALE);
+          const x = a.x + (b.x - a.x) * Math.min(1, reach / scale);
           const plus = el("b.ts-plus", { text: `+${gift.points}`, style: { left: `${x}px`, top: `${a.y}px`, "--c": color, animationDelay: `${index * STEP + 220}ms` } });
           host.append(plus);
           setTimeout(() => plus.remove(), index * STEP + 1500);

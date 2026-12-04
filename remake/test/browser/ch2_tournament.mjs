@@ -26,7 +26,7 @@ async function seed(page, { known = false, stage = '', auto = 'good', progress =
     s.inbox=[{id:'qa_old',originId:'qa_old',day:20,read:true,done:true,replyState:'none',log:[{text:'大切な約束'}],msg:{sender:'minto',type:'message',messages:['また会おうね']}}];
     s.tournament.lastRank=1; s.tournament.lastTotal=88;
     if(opts.known) for(const who of ['ageha','kumicho','kuraudo'])s.met[who]=true;
-    for(const who of ['ageha','kumicho','kuraudo','pakki','uezono','dr_charcoal','sensu','hajime','sumi'])s.flags[`_intro_${who}`]=true;
+    for(const who of ['ageha','kumicho','kuraudo','pakki','samechan','dr_charcoal','sensu','hajime','sumi'])s.flags[`_intro_${who}`]=true;
     if(opts.stage) (await import('./js/chapters/ch2-tournament-state.js')).tournamentProgress(s).stage=opts.stage;
     if(opts.progress) Object.assign((await import('./js/chapters/ch2-tournament-state.js')).tournamentProgress(s),opts.progress);
     Object.assign(core.config,{textSpeed:4,bgmVolume:0,seVolume:0,voiceBlip:false});core.saveConfig();core.save();
@@ -96,7 +96,11 @@ async function playAttempt(page,touch=false,reloadCare=false) {
   assert.equal(p.craft.chapter,2);
   assert.deepEqual(p.craft.tournamentStory.seen,['opening','packed','waiting','interlude_pull','serve','interlude1','interlude2','interlude3','tasting','preresult']);
   assert(Number.isFinite(p.craft.tournamentStory.servedAroma));
-  assert(await page.locator('.ch2-contest-rival img').evaluateAll(async imgs=>{await Promise.all(imgs.map(i=>i.decode()));return imgs.every(i=>i.naturalWidth>0);}));assert.deepEqual(p.craft.audienceIds.slice().sort(),['dr_charcoal','sensu','uezono']);
+  assert(await page.locator('.ch2-contest-rival img').evaluateAll(async imgs=>{await Promise.all(imgs.map(i=>i.decode()));return imgs.every(i=>i.naturalWidth>0);}));
+  // 旧DAY14のセーブでも、投票を始めていなければ今の審査員で始まる（#4753）。
+  const judges = ['dr_charcoal', 'samechan', 'sensu'];
+  assert.deepEqual(Object.keys(p.votes).sort(), judges);
+  assert.deepEqual(p.craft.audienceIds.slice().sort(), judges);
   // 同じ配分で計算された総合値がそのまま章2の記録に残る。
   assert.equal(p.result.total,p.craft.total);
   // #1107 B2: 穴あけを飛ばした場合は穴あけを除外する。水入れを行った場合はその点と重みも含めて正規化する。
@@ -120,11 +124,11 @@ async function playAttempt(page,touch=false,reloadCare=false) {
   assert.equal(p.craft.total, expected);
   return s;
 }
-async function reload(page,slot=0,touch=false) {
+async function reload(page,touch=false) {
   const press=sel=>touch?page.locator(sel).tap():page.locator(sel).click();
-  await page.reload();await press(dt('title-load'));
+  await page.reload();
   await page.evaluate(()=>{window.__remake.vnTest.turbo=true;window.__remake.vnTest.choose=()=>0;});
-  await press(dt(`slot-${slot}`));
+  await press(dt('title-continue'));
 }
 // 第2章から入った新しい保存は、章頭の回想・章題の後に出発前の準備3日（VOL02）の地図が出る。
 // 準備の3日は ch3_departure_prep スイートで遊ぶので、ここでは地図を確かめてから出発の朝の保存へ進め、東京DAY1まで読む。
@@ -229,14 +233,14 @@ await suite('ch2-tournament',async check=>{
     assert.deepEqual([before.money, before.stamina, before.day, before.slot], [23456, 100, 28, 0]);
     assert.equal(before.flags._ch2_tournament.voted, 0);
     await page.reload();
-    await page.locator(dt('title-load')).click();
+    await page.locator(dt('title-continue')).click();
     await page.evaluate(async () => {
       const vn = await import('./js/vn/engine.js');
       vn.vnTest.turbo = true;
       window.__afterReloadScenes = [];
       vn.hooks.onLine = id => window.__afterReloadScenes.push(id);
     });
-    await page.locator(dt('slot-0')).click();
+
     await page.locator(t('craft-start')).waitFor();
     assert(!await page.evaluate(() => window.__afterReloadScenes.includes('ch2_tournament_stations')));
     const after = await get(page);
@@ -273,15 +277,12 @@ await suite('ch2-tournament',async check=>{
         return loadQA.setItem.call(this, key, value);
       };
     });
-    const uiLoad = async () => {
-      await page.locator(t('menu')).click();
-      await page.locator(t('load')).click();
-      await page.locator(dt('slot-1')).click();
-      await page.locator(dt('confirm-load')).click();
-      await page.locator('#modal.show').waitFor({ state: 'hidden' });
-    };
+    const loadLegacy = () => page.evaluate(() => {
+      const { core } = loadQA;
+      return !!core.loadFromSlot(core.SAVE_SLOTS[1].key);
+    });
     for (let attempt = 0; attempt < 2; attempt++) {
-      await uiLoad();
+      assert.equal(await loadLegacy(), false);
       assert.deepEqual(await page.evaluate(() => ({
         owner: loadQA.core.state === loadQA.owner,
         state: JSON.stringify(loadQA.core.state) === loadQA.json,
@@ -309,7 +310,8 @@ await suite('ch2-tournament',async check=>{
       const manual = await page.evaluate(() => loadQA.manual);
       await page.evaluate(() => { Storage.prototype.setItem = loadQA.setItem; });
       await page.clock.resume();
-      await Promise.all([page.waitForEvent('load'), uiLoad()]);
+      assert.equal(await loadLegacy(), true);
+      await reload(page);
       await page.locator(t('ready')).waitFor();
       assert.equal((await get(page)).money, 98765);
       assert.equal(await page.evaluate(() => localStorage.getItem('suien_remake_slot1')), manual);
@@ -361,7 +363,7 @@ await suite('ch2-tournament',async check=>{
     assert((await page.evaluate(()=>window.__texts)).some(line=>line.includes('友達だもん')));
     assert(await page.locator('#bg > .bg-img').last().evaluate(node=>node.style.backgroundImage.includes('bg_ch3_saku_video')));
     assert.equal((await get(page)).flags._ch3_intro.prologueStep,1);
-    await page.reload();await page.locator(dt('title-load')).click();
+    await page.reload();await page.locator(dt('title-continue')).click();
     await page.evaluate(async()=>{
       const vn=await import('./js/vn/engine.js');vn.vnTest.turbo=true;vn.vnTest.choose=()=>0;
       window.__researchReplayLines=[];
@@ -370,7 +372,7 @@ await suite('ch2-tournament',async check=>{
         if(id==='ch3_ayatori_research'&&line.text?.includes('机のパソコン'))vn.vnTest.turbo=false;
       };
     });
-    await page.locator(dt('slot-0')).click();
+
     await page.waitForFunction(()=>document.querySelector('#vn.active .vn-text')?.textContent.includes('机のパソコン'));
     assert.equal((await get(page)).flags._ch3_intro.prologueStep,1);
     assert.equal((await get(page)).met.ayatori,undefined);
@@ -431,7 +433,7 @@ await suite('ch2-tournament',async check=>{
     await page.locator(scene('ch3_registration')).waitFor();
     assert.match(await page.locator(scene('ch3_registration')).innerText(),/参加登録/);
     assert.equal((await get(page)).flags._ch3_opening_read,true);
-    await reload(page,0,touch);
+    await reload(page,touch);
     await page.locator(scene('ch3_registration')).waitFor();
     assert.equal((await get(page)).flags._ch3_intro.stage,0,'登録前のロードで東京駅を再演しない');
     await press(next);
@@ -449,7 +451,7 @@ await suite('ch2-tournament',async check=>{
     assert.match(await page.locator(guide).innerText(),/直前に読んだ場面[\s\S]*東京駅/);
     assert.match(await page.locator(guide).innerText(),/これから読む場面[\s\S]*mukai/);
     assert.equal((await get(page)).flags._ch3_intro.stage,1);
-    await reload(page,0,touch);await page.locator(scene('ch3_mukai_arrival')).waitFor();await checkGuide();
+    await reload(page,touch);await page.locator(scene('ch3_mukai_arrival')).waitFor();await checkGuide();
     assert.equal((await get(page)).flags._ch3_intro.stage,1,'Real slot reload must resume the unread arrival');
     await press(next);await page.locator(scene('ch3_mukai_intro')).waitFor();await checkGuide();
     const after=await get(page);assert.equal(after.flags._ch3_intro.stage,2);
@@ -514,6 +516,7 @@ await suite('ch2-tournament',async check=>{
     const core=await import('./js/core/state.js');
     const model=await import('./js/chapters/ch2-tournament-state.js');
     (await import('./js/vn/engine.js')).vnTest.turbo=false; // 早送りの検査設定を外し、演出を出す
+    core.state.weatherSeed=0; // 当日の卓の調子を固定し、結果の票差を毎回同じにする。
     const p=model.startAttempt(core.state,{holes:{score:88},heat:{score:90},pack:'normal',mix:{strawberry:8,mint:4},careHistory:[{score:90},{score:92}],
       total:90,parts:{holes:88,heat:90,shisha:86,care1:90,care2:92}});
     const sum=()=>Object.fromEntries(model.CONTESTANTS.map(id=>[id,(p.baseVotes?.[id]||0)+model.JUDGES.reduce((n,judge)=>n+p.votes[judge][id],0)]));
@@ -545,7 +548,7 @@ await suite('ch2-tournament',async check=>{
     if(final){
       const reason=board.locator(dt('tournament-result-reason'));
       const details=board.locator(t('vote-reason'));
-      assert.equal(await reason.textContent(),'提供後の投票で、2位より5点多く取った。最終14点差。');
+      assert.equal(await reason.textContent(),'二度目の調整後の投票で、2位より7点多く取った。最終16点差。');
       assert(await reason.evaluate(node=>parseFloat(getComputedStyle(node).fontSize)>=24),'The result reason is displayed as a larger line');
       assert.equal(await details.evaluate(node=>node.open),false);
       assert.equal(await details.locator('p').first().isVisible(),false);
@@ -706,9 +709,8 @@ await suite('ch2-tournament',async check=>{
     for(let n=0;n<4;n++)await press(dt('mix-plus-afsahr_strawberry'));
     for(let n=0;n<8;n++)await press(dt('mix-plus-double_apple'));
     const before=await get(page);
-    await press(t('menu'));await press(t('save'));await press(dt('slot-1'));
     await page.clock.resume();
-    await reload(page,1,touch);await page.locator(dt('mix-plus-afsahr_strawberry')).waitFor();
+    await reload(page,touch);await page.locator(dt('mix-plus-afsahr_strawberry')).waitFor();
     let s=await get(page);assert.deepEqual(s.flavorStock,before.flavorStock);assert.equal(s.flags._ch2_tournament.step,1);
     for(let n=0;n<4;n++)await press(dt('mix-plus-afsahr_strawberry'));
     for(let n=0;n<8;n++)await press(dt('mix-plus-double_apple'));
@@ -716,7 +718,7 @@ await suite('ch2-tournament',async check=>{
     await press(dt('mix-ok'));await page.locator(t('votes')).waitFor();
     s=await get(page);assert.equal(s.flavorStock.double_apple,before.flavorStock.double_apple-8);
     const snapshot=structuredClone(s.flags._ch2_tournament.votes);
-    await reload(page,0,touch);await page.locator(t('votes')).waitFor();s=await get(page);assert.deepEqual(s.flags._ch2_tournament.votes,snapshot);
+    await reload(page,touch);await page.locator(t('votes')).waitFor();s=await get(page);assert.deepEqual(s.flags._ch2_tournament.votes,snapshot);
     assert.equal(s.flavorStock.double_apple,before.flavorStock.double_apple-8);
   },touch?{viewport:{width:844,height:390},isMobile:true,hasTouch:true,reducedMotion:'reduce'}:{});
   for (const touch of [false,true]) await check(`continue-menu-${touch?'touch':'pc'}`,async page=>{
@@ -731,9 +733,8 @@ await suite('ch2-tournament',async check=>{
     await page.clock.runFor(30000);
     assert.equal(await page.locator('.go-count').textContent(),count);
     assert.equal(await page.locator(t('defeat')).getAttribute('data-paused'),'true');
-    await press(t('save'));await press(dt('slot-1'));
     await page.clock.resume();
-    await reload(page,1,touch);
+    await reload(page,touch);
     await page.locator(t('defeat')).waitFor();
     const restored=await get(page);
     assert.equal(restored.flags._ch2_tournament.attempts,before.flags._ch2_tournament.attempts);
@@ -868,8 +869,8 @@ await suite('ch2-tournament',async check=>{
     await page.locator(scene('ch3_mukai_arrival')).waitFor();
     assert.equal((await get(page)).flags._ch3_intro.stage,1);
     // 1場面を確定後にロード。冒頭が再生されず、次の場面から続く。
-    await page.reload();await page.locator(dt('title-load')).click();
-    assert.match(await page.locator(dt('slot-0')).innerText(),/第3章\s*DAY 1(?!\d)/);
+    await page.reload();
+    assert.match(await page.locator(dt('title-continue')).innerText(), /第3章\s*DAY 1(?!\d)/);
     await page.evaluate(async()=>{
       const vn=await import('./js/vn/engine.js');vn.vnTest.turbo=true;vn.vnTest.choose=()=>0;
       // 綾取への一台（DAY9・必須の店仕事、#3158）の調整は、既存の制作の自動操作で一度だけ行う。
@@ -885,7 +886,7 @@ await suite('ch2-tournament',async check=>{
         if(key&&!window.__pausedChapterThree[key]){window.__pausedChapterThree[key]=true;vn.vnTest.turbo=false;}
       };
     });
-    await page.locator(dt('slot-0')).click();
+
     await page.locator(scene('ch3_mukai_arrival')).waitFor();
     assert.deepEqual(await page.evaluate(()=>window.__chapterThreeTrace),[]);
     const ordered=await page.evaluate(async()=>
@@ -990,7 +991,7 @@ await suite('ch2-tournament',async check=>{
     const entered=await get(page);
     assert.equal(entered.chapter,3);assert.equal(entered.day,32);assert.equal(entered.flags._ch3_intro.stage,0);
   });
-  await check('chapter-three-ayatori-throw-error-menu-save-rolls-back-meeting',async page=>{
+  await check('chapter-three-ayatori-throw-error-save-rolls-back-meeting',async page=>{
     await installChapterThreeMeetingFault(page);
     await seedChapterThreeMeeting(page,'ch3_ayatori_first');
     await page.evaluate(()=>{window.__ch3MeetingFault={scene:'ch3_ayatori_first',people:['ayatori'],mode:'throw'};});
@@ -1000,14 +1001,12 @@ await suite('ch2-tournament',async check=>{
     assert.equal(s.flags._ch3_intro.stage,11);
     for(const value of [s.met.ayatori,s.flags._met_ayatori,s.flags._intro_ayatori])assert.equal(value,undefined);
     assert.equal(s.flags._ch3_unrelated_meeting_test,true,'Unrelated state must survive the local rollback');
-    await page.locator(dt('ch3-intro-menu')).click();
-    await page.locator(dt('ch3-intro-save')).click();
-    await page.locator(dt('slot-1')).click();
     const saved=await page.evaluate(async()=>{
       const core=await import('./js/core/state.js');
-      return core.readSlot(core.SAVE_SLOTS[1].key);
+      if (!core.save()) throw new Error("Could not persist the isolated rollback checkpoint");
+      return core.peekSave();
     });
-    assert.equal(saved.flags._ch3_intro.stage,11,'The error MENU must save the unread scene');
+    assert.equal(saved.flags._ch3_intro.stage,11,'The checkpoint must leave the scene unread');
     for(const value of [saved.met.ayatori,saved.flags._met_ayatori,saved.flags._intro_ayatori])assert.equal(value,undefined);
     assert.equal(saved.flags._ch3_unrelated_meeting_test,true);
     await page.locator(dt('ch3-intro-reload')).click();

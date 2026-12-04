@@ -27,7 +27,8 @@ async function offer(page) {
 
 await suite("home-shisha", async check => {
   await check("all-discovered-recipe-details", async page => {
-    assert.equal(recipes.length, 19, "Current regular recipe catalog has 19 entries, including the six later discoveries");
+    // 氷レモネードは 2026-12-04 に没（HSN07）。後半の発見6件を含む18件
+    assert.equal(recipes.length, 18, "Current regular recipe catalog has 18 entries, including the six later discoveries");
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
       const { DB } = await import("./js/core/data.js");
@@ -42,10 +43,11 @@ await suite("home-shisha", async check => {
       const detail = await page.locator(t("recipe-detail")).innerText();
       assert(detail.includes(recipe.name), `${recipe.id}: name`);
       assert(detail.includes(`材料：${recipe.flavors.map(leafName).join(" ／ ")}`), `${recipe.id}: ingredients`);
-      const ratio = recipe.golden
-        ? `${Object.entries(recipe.golden).map(([id, weight]) => `${leafName(id)} ${weight}`).join("：")}（割合）`
-        : "未設定";
-      assert(detail.includes(`黄金比：${ratio}`), `${recipe.id}: golden ratio`);
+      // どのレシピにも割合の目安がある（HSN05・HSN08）。黄金比はオーナー確定分だけで、無いレシピには行を出さない（HSN07）
+      const table = weights => recipe.flavors.map(id => `${leafName(id)} ${weights[id]}`).join("：");
+      assert(detail.includes(`割合の目安：${table(recipe.ratio)}`), `${recipe.id}: ratio`);
+      if (recipe.golden) assert(detail.includes(`黄金比：${table(recipe.golden)}（割合）`), `${recipe.id}: golden ratio`);
+      else assert(!detail.includes("黄金比"), `${recipe.id}: no golden line`);
       assert(detail.includes("発見日：DAY 8"), `${recipe.id}: discovery day`);
       await page.locator(t("recipe-back")).click();
     }
@@ -59,7 +61,7 @@ await suite("home-shisha", async check => {
     await check(`${label}-discovered-recipe-details`, async page => {
       const before = await page.evaluate(async () => {
         const core = await import("./js/core/state.js"), s = core.newGame();
-        s.recipes = { ice_lemonade: { day: 3, home: true }, sumi_basic: true, secret_probe: { day: 1 } };
+        s.recipes = { lime_second_puff: { day: 3, home: true }, sumi_basic: true, secret_probe: { day: 1 } };
         s.flavorStock = {}; // 閲覧には材料の在庫を要求しない。
         core.save(); core.load();
         window.recipeClosed = false;
@@ -75,17 +77,22 @@ await suite("home-shisha", async check => {
       assert.equal(await page.locator('[data-recipe]').count(), 2);
       assert.equal(await page.locator(t("recipe-peach_sorbet")).count(), 0, "未発見は名前も操作も出さない");
       assert.equal(await page.locator(t("recipe-secret_probe")).count(), 0, "未知・裏レシピの保存IDを露出しない");
-      await page.locator(t("recipe-ice_lemonade")).scrollIntoViewIfNeeded();
-      if (options.hasTouch) await page.locator(t("recipe-ice_lemonade")).tap();
+      await page.locator(t("recipe-lime_second_puff")).scrollIntoViewIfNeeded();
+      if (options.hasTouch) await page.locator(t("recipe-lime_second_puff")).tap();
       else {
-        await page.locator(t("recipe-ice_lemonade")).focus();
+        await page.locator(t("recipe-lime_second_puff")).focus();
         await page.keyboard.press("Enter");
       }
       const detail = page.locator(t("recipe-detail"));
-      assert.match(await detail.innerText(), /材料：.*ミント.*レモン/);
-      assert.match(await detail.innerText(), /黄金比：.*レモン 7：.*ミント 3（割合）/);
+      assert.match(await detail.innerText(), /材料：.*レモン.*ライム/);
+      // 家で見つけた一台（HSN05）: 割合の目安を書く。黄金比の無いレシピに「黄金比」の行は出さない（HSN07）
+      assert.match(await page.locator(t("recipe-ratio")).innerText(), /^割合の目安：レモン 3：ライム 1$/);
+      assert.doesNotMatch(await detail.innerText(), /黄金比/);
       assert.match(await detail.innerText(), /発見日：DAY 3/);
       assert.match(await detail.innerText(), /発見時のグラム数は記録していない/);
+      // まだスティーブから話を聞いていないので「スティーブ直伝」のメモは出さず、家で見つけたことだけ書く（交流の時系列）
+      assert.match(await detail.innerText(), /寝る前の家シーシャで、組み合わせを試していて見つけた一台。/);
+      assert.doesNotMatch(await detail.innerText(), /スティーブ/);
       assert.doesNotMatch(await detail.innerText(), /白桃ソルベ|secret_probe/);
       await assertFits(page, '[data-test="recipe-detail"]');
       const text = detail.locator('.recipe-detail-text');
@@ -98,7 +105,7 @@ await suite("home-shisha", async check => {
         assert(await paragraph.evaluate(node => {
           const bounds = node.getBoundingClientRect(), frame = node.parentElement.getBoundingClientRect();
           return bounds.top >= frame.top - 1 && bounds.bottom <= frame.bottom + 1;
-        }), "材料・黄金比・発見日・メモをスクロールして最後まで読める");
+        }), "材料・割合の目安・発見日・メモをスクロールして最後まで読める");
       }
       await text.evaluate(node => { node.scrollTop = 0; });
       await page.locator(t("recipe-back")).scrollIntoViewIfNeeded();
@@ -107,9 +114,11 @@ await suite("home-shisha", async check => {
       assert.equal(await page.evaluate(() => recipeClosed), false, "詳細閲覧中もSTATUSの呼出元を再開しない");
       await page.locator(t("recipe-back")).click();
       assert.equal(await page.locator('[data-tab="items"].on').count(), 1);
-      assert(await page.locator(t("recipe-ice_lemonade")).evaluate(node => node === document.activeElement));
+      assert(await page.locator(t("recipe-lime_second_puff")).evaluate(node => node === document.activeElement));
       await page.locator(t("recipe-sumi_basic")).click();
-      assert.match(await detail.innerText(), /黄金比：未設定/);
+      assert.match(await page.locator(t("recipe-ratio")).innerText(), /^割合の目安：ダブルアップル 2：ミント 1$/);
+      assert.doesNotMatch(await detail.innerText(), /黄金比/);
+      assert.match(await detail.innerText(), /最初の稽古でスミさんが見せた型/, "店で載せた旧セーブの記録はメモをそのまま出す");
       assert.match(await detail.innerText(), /発見日：記録なし/);
       assert.equal(await page.evaluate(() => JSON.stringify(__remake.state)), before);
       assert.deepEqual(await storageSnapshot(page), storage, "閲覧と戻る操作は保存も消費も行わない");
@@ -199,22 +208,25 @@ await suite("home-shisha", async check => {
       assert.deepEqual(await snapshot(page), after, "Reload must preserve the half point and consumption");
       assert.equal(await page.evaluate(() => repeatOffer), null, "Same night cannot be smoked twice after LOAD");
 
-      assert.deepEqual(await page.evaluate(() => __remake.state.recipes), {}, "ミックスを作ってもレシピ帳は白紙");
+      // レモン＋ミントはどのレシピの組み合わせでもない（氷レモネードは没・HSN07）。レシピ帳にも研究ノートにも載らない
+      assert.deepEqual(await page.evaluate(() => __remake.state.recipes), {}, "レシピに無い組み合わせはレシピ帳に載らない");
+      assert.equal(await page.evaluate(() => __remake.state.flags._home_research), undefined);
       await page.evaluate(() => {
         __remake.state.day++;
-        __remake.state.recipes.ice_lemonade = { day: 1 }; // 旧セーブの記録からは再現できる
+        __remake.state.flavorStock.lime = 10;
+        __remake.state.recipes.lime_second_puff = { day: 1 }; // 旧セーブの記録からは再現できる
       });
       await offer(page); await hit("home-shisha-recipe");
-      await page.locator(t("home-recipe-ice_lemonade")).waitFor();
+      await page.locator(t("home-recipe-lime_second_puff")).waitFor();
       assert.doesNotMatch(await page.locator(".home-shisha-dialog").innerText(), /配合/);
       await assertFits(page, ".home-shisha-dialog .modal-actions button");
       await page.evaluate(() => { __remake.vnTest.turbo = true; });
-      await hit("home-recipe-ice_lemonade");
+      await hit("home-recipe-lime_second_puff");
       await page.locator(t("home-recipe-confirm")).waitFor();
-      assert.match(await page.locator(t("home-recipe-leaf-lemon")).innerText(), /8g使用 → 残り3g/);
-      assert.match(await page.locator(t("home-recipe-leaf-mint")).innerText(), /4g使用 → 残り13g/);
+      assert.match(await page.locator(t("home-recipe-leaf-lemon")).innerText(), /9g使用 → 残り2g/);
+      assert.match(await page.locator(t("home-recipe-leaf-lime")).innerText(), /3g使用 → 残り7g/);
       await hit("home-recipe-confirm-ok"); await page.waitForFunction(() => homeDone === true);
-      assert.deepEqual(await snapshot(page), { ...after, flavorStock: { ...after.flavorStock, lemon: 3, mint: 13 }, stamina: 34,
+      assert.deepEqual(await snapshot(page), { ...after, flavorStock: { ...after.flavorStock, lemon: 2, lime: 7 }, stamina: 34,
         stats: before.stats, statXp: {} });
     }, options);
   }
@@ -225,20 +237,20 @@ await suite("home-shisha", async check => {
       const core = await import("./js/core/state.js"), s = core.newGame();
       Object.assign(s, { phase: "daily", day: 9, slot: 2, stamina: 63 });
       s.stats.guts = 0; s.owned.push("home_rig_set");
-      s.flavorStock = { lemon: 20, mint: 10, absal_mint: 30 };
-      s.recipes.ice_lemonade = { day: 1 };
+      s.flavorStock = { double_apple: 20, mint: 10, absal_mint: 30 };
+      s.recipes.sumi_basic = { day: 1 };
       Object.assign(core.config, { bgmVolume: 0, seVolume: 0, voiceBlip: false });
       (await import("./js/core/ui.js")).showScreen("home", document.createElement("div"));
       core.save();
     });
     const choose = async () => {
-      await offer(page); await hit("home-shisha-recipe"); await hit("home-recipe-ice_lemonade");
+      await offer(page); await hit("home-shisha-recipe"); await hit("home-recipe-sumi_basic");
       await page.locator(t("home-recipe-confirm")).waitFor();
     };
     const before = await snapshot(page), storage = await storageSnapshot(page);
     await choose();
     assert.match(await page.locator(t("home-recipe-leaf-absal_mint")).innerText(), /アフサール ミント：4g使用 → 残り26g/);
-    assert.match(await page.locator(t("home-recipe-leaf-lemon")).innerText(), /8g使用 → 残り12g/);
+    assert.match(await page.locator(t("home-recipe-leaf-double_apple")).innerText(), /8g使用 → 残り12g/);
     assert.match(await page.locator(t("home-recipe-condition")).innerText(), /体調：好調 → 通常/);
     assert.doesNotMatch(await page.locator(t("home-recipe-condition")).innerText(), /\d/);
     await assertFits(page, '[data-test="home-recipe-confirm"] p, [data-test="home-recipe-confirm"] li, .home-shisha-dialog .modal-actions button');
@@ -249,7 +261,7 @@ await suite("home-shisha", async check => {
     assert.deepEqual(await snapshot(page), before); assert.deepEqual(await storageSnapshot(page), storage);
 
     await choose();
-    await page.evaluate(() => { __remake.state.flavorStock.lemon = 3; });
+    await page.evaluate(() => { __remake.state.flavorStock.double_apple = 3; });
     const changed = await snapshot(page);
     await hit("home-recipe-confirm-ok");
     await page.locator(t("home-shisha-skip")).waitFor();
@@ -271,7 +283,7 @@ await suite("home-shisha", async check => {
     await choose();
     await page.evaluate(() => { __remake.vnTest.turbo = true; });
     await hit("home-recipe-confirm-ok"); await page.waitForFunction(() => homeDone === true);
-    assert.deepEqual(await snapshot(page), { ...before, flavorStock: { lemon: 12, mint: 10, absal_mint: 26 }, stamina: 39 });
+    assert.deepEqual(await snapshot(page), { ...before, flavorStock: { double_apple: 12, mint: 10, absal_mint: 26 }, stamina: 39 });
   }, { viewport: { width: 1180, height: 740 } });
 
   // #1081 D04-D06: HUDの現在色・回復後・誘い中LOAD・単品の文言。
@@ -330,9 +342,9 @@ await suite("home-shisha", async check => {
         const core = await import("./js/core/state.js"), s = core.newGame();
         Object.assign(s, { phase: "daily", day: 8, slot: 2, stamina: 80 });
         s.stats = { technique: 20, sense: 12, guts: 30, charm: 14, insight: 25 };
-        s.statXp = { sense: .75 }; s.flavorStock = { lemon: 20, mint: 20 };
+        s.statXp = { sense: .75 }; s.flavorStock = { lemon: 20, lime: 20 };
         s.owned.push("home_rig_set", ...(rig === "home_rig_pro" ? [rig] : []));
-        s.recipes.ice_lemonade = { day: 3 };
+        s.recipes.lime_second_puff = { day: 3 };
         Object.assign(s.flags, { _ev_salaryman: true, _ev_first_practice: true, _ev_day5: true,
           _ev_midcheck: true, _sumi_double_apple_received: true, _tsumugi_contest_research: true, _tsumugi_contest_progress: true,
           _hiyori_meeting_done: true, _hiyori_message_delivered: true, _lime_tut: true,
@@ -342,8 +354,8 @@ await suite("home-shisha", async check => {
       }, rig);
       const before = await snapshot(page);
       await offer(page); await hit("home-shisha-recipe");
-      await page.locator(t("home-recipe-ice_lemonade")).waitFor();
-      await hit("home-recipe-ice_lemonade");
+      await page.locator(t("home-recipe-lime_second_puff")).waitFor();
+      await hit("home-recipe-lime_second_puff");
       await page.locator(t("home-recipe-confirm")).waitFor();
       if (timing !== "before") {
         if (timing === "after") await page.evaluate(() => { __remake.vnTest.turbo = true; });
@@ -355,14 +367,14 @@ await suite("home-shisha", async check => {
       }
       const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save")));
       const expected = timing === "before" ? before : { ...before, stamina: 57,
-        flavorStock: { lemon: 12, mint: 16 }, stats: before.stats, statXp: before.statXp };
+        flavorStock: { lemon: 11, lime: 17 }, stats: before.stats, statXp: before.statXp };
       const savedResources = Object.fromEntries(Object.keys(before).map(key => [key, saved[key]]));
       const continueSave = async () => {
         await page.reload();
-        await page.locator(t("title-load")).waitFor({ timeout: 30000 });
+        await page.locator(t("title-continue")).waitFor({ timeout: 30000 });
         await page.locator("#boot").waitFor({ state: "detached" });
         await page.evaluate(() => { __remake.vnTest.turbo = true; });
-        await hit("title-load"); await hit("slot-0");
+        await hit("title-continue");
         await page.waitForFunction(() => __remake.state?.day === 9 && __remake.state.slot === 0
           && document.querySelector('[data-destination-selection]:not(.done)'), null, { timeout: 30000 });
       };

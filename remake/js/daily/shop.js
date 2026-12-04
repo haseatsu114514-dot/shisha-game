@@ -15,9 +15,10 @@ import { artImg } from "../craft/art.js";
 import { addMoney, addStamina } from "../core/stats.js";
 import { SE, playBgm } from "../core/audio.js";
 import { visitChar } from "./spots.js";
-import { RIO_AWAY_DAY } from "../core/rules.js";
+import { RIO_AWAY_DAY, SHOP_TICKET_YEN } from "../core/rules.js";
 import { rioUnavailable as rioVisitReason } from "./spot-hours.js";
 import { kujiRows, hasKuji, kujiLooks, goodsSellRows } from "./kuji.js";
+import { grantKujiTickets } from "./kuji-tickets.js";
 import { SHOP_ART } from "./shop-art.js";
 import { AF_VANILLA_ART } from "./shop-art-af-vanilla.js";
 import { REMAINING_SHOP_ART } from "./shop-art-remaining.js";
@@ -443,7 +444,11 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
         if (flavor) { addFlavorStock(item.id, quantity * FLAVOR_BOX_GRAMS); if (free) state.flags[expenseFlag] = true; }
         else state.owned.push(item.id);
       }
-      cart.clear(); save(); SE.money(); toast("仕入れが完了しました", { kind: "good" }); render();
+      // Dr.fookah のサービス: 1回の会計の5,000円ごとに、くじ券を1枚（GCH27・2026-12-04 オーナー「5000円買い物ごとにくじ券あげてもいいかもサービスで」）。
+      // 払った額（店の経費の分は除く）で数える。くじを引いたお金は数えない（くじのタブには会計が無い）
+      const service = grantKujiTickets(Math.floor(total / SHOP_TICKET_YEN), "shop_service");
+      cart.clear(); save(); SE.money();
+      toast(service ? `仕入れが完了しました。サービスで、くじ券を${service}枚もらった` : "仕入れが完了しました", { kind: "good" }); render();
     }
     async function showOrder() {
       if (!live() || confirming) return;

@@ -384,9 +384,9 @@ assert.deepEqual(core.state.growth.nodes, initialPending.nodes);
 assert.deepEqual(core.state.growth.paid, initialPending.paid);
 growth.setGrowthPreview(false);
 
-// ---------------------------------------------------------------- KJ05: くじ限定の台・限定台くじの箱・くじ券は次の周回へ持ち越さない
+// ---------------------------------------------------------------- KJ05: くじ限定の台・限定台くじの箱は次の周回へ持ち越さない。くじ券は持ち越す（GCH25）
 {
-  const { KUJI_ONLY_EQUIPMENT } = await import("../js/core/rules.js");
+  const { KUJI_ONLY_EQUIPMENT, KUJI_TICKET_MAX } = await import("../js/core/rules.js");
   const cur = newState();
   Object.assign(cur, { chapter: 5, phase: "cleared", kujiTickets: 6 });
   cur.owned = [...cur.owned, "stand_custom", "stand_custom_melty", "stand_custom_engraved"];
@@ -394,7 +394,7 @@ growth.setGrowthPreview(false);
   setState(cur); save();
   const kujiPkg = buildCarryPackage(cur);
   const kujiNext = startNextCycle(kujiPkg, { fromCycle: 1 });
-  assert.equal(kujiNext.kujiTickets, 0, "くじ券は0枚から");
+  assert.equal(kujiNext.kujiTickets, 6, "くじ券は持ち越す");
   assert.ok(kujiNext.owned.includes("stand_custom"), "店で買える特注台は従来どおり持ち越す");
   for (const id of KUJI_ONLY_EQUIPMENT) assert.ok(!kujiNext.owned.includes(id), `${id} は持ち越さない`);
   assert.deepEqual(Object.keys(kujiNext.kuji), ["g10000"], "ほかのくじの箱は持ち越し、限定台くじの箱は作り直す");
@@ -403,11 +403,21 @@ growth.setGrowthPreview(false);
     kuji: { ...kujiPkg.kuji, g20000: { order: [0], drawn: 0, emptyDay: null } }, kujiTickets: 9 }, { fromCycle: 1 });
   assert.ok(!handMade.owned.includes("stand_custom_tosu"));
   assert.ok(!("g20000" in handMade.kuji));
-  assert.equal(handMade.kujiTickets, 0);
+  assert.equal(handMade.kujiTickets, 9);
   const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
-  assert.equal(saved.kujiTickets, 0);
+  assert.equal(saved.kujiTickets, 9);
   assert.ok(!saved.owned.some(id => KUJI_ONLY_EQUIPMENT.includes(id)) && !("g20000" in saved.kuji), "保存にも残らない");
-  // 全グループを持ち越さない選択でも、くじ券は0枚
+  // 持ち物を持ち越さない選択なら、くじ券も0枚から
   assert.equal(startNextCycle(kujiPkg, { fromCycle: 1, groups: { items: false } }).kujiTickets, 0);
+  // 壊れた枚数は0、上限より多い分は数えない
+  for (const [raw, want] of [[-3, 0], [2.5, 0], ["4", 0], [5000, KUJI_TICKET_MAX]]) {
+    assert.equal(startNextCycle({ ...kujiPkg, kujiTickets: raw }, { fromCycle: 1 }).kujiTickets, want, `パッケージの枚数 ${raw}`);
+  }
+  // GCH25 より前のパッケージ: くじ券は入っておらず、無料券をくじごとの枚数で持つ。1枚500円分のくじ券に直して受け取る
+  const { kujiTickets: _drop, ...oldPkg } = kujiPkg;
+  const oldNext = startNextCycle({ ...oldPkg, kujiFree: { g1000: 2, g3000: 1, g10000: 1, nope: 4 } }, { fromCycle: 1 });
+  assert.equal(oldNext.kujiTickets, 2 + 2 + 10, "昔の無料券はくじ券に直す");
+  assert(!("kujiFree" in oldNext), "昔の無料券の形は残さない");
+  assert.equal(startNextCycle({ ...oldPkg, kujiFree: { g1000: 2 } }, { fromCycle: 1, groups: { items: false } }).kujiTickets, 0);
 }
 console.log("pending lessons NG+: PASS (two pending carry boundaries, current hearts at start/commit, cancel/owner/SAVE/LOAD, learned effects retained without repayments)");

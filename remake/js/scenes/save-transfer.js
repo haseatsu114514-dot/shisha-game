@@ -1,10 +1,10 @@
 // セーブの書き出し／読み込みと、全画面・ホーム画面追加の案内（#2856）。
 // iOS のホーム画面アプリは Safari と保存領域が別なので、セーブを文字列／ファイルで持ち運べるようにする。
-// 各セーブ枠の生データは変えず、持ち出し用の外装で累積記録と一緒に包む。
+// 現在の進行を、持ち出し用の外装で累積記録と一緒に包む。
 import { parseCastSave } from "../core/legacy-cast-save.js";
 import { el } from "../core/util.js";
 import { layers, toast } from "../core/ui.js";
-import { SAVE_SLOTS, readSlot, isLoadableSave } from "../core/state.js";
+import { SAVE_KEY, SAVE_SLOTS, peekResumeSaveEntry, readSlot, isLoadableSave } from "../core/state.js";
 import { exportTransferProgress, parseTransferProgress, mergedTransferProgress } from "../core/transfer-progress.js";
 
 const PREFIX = "SUIEN-SAVE2:";
@@ -74,19 +74,14 @@ function readTransferSlot(raw) {
   } catch { return null; }
 }
 
-/** 読める枠の生データを包む。未来版・破損した枠があっても、他の枠は退避できる。 */
+/** 現在の進行を1件だけ書き出す（移行前の旧手動セーブにも対応する）。 */
 function exportSnapshot(exportedAt = Date.now()) {
-  const slots = {};
-  const skipped = [];
-  for (const { key, label } of SAVE_SLOTS) {
-    const raw = localStorage.getItem(key);
-    if (raw === null) continue;
-    if (readTransferSlot(raw)) slots[key] = raw;
-    else skipped.push(label);
-  }
-  if (!Object.keys(slots).length) return { text: null, skipped };
+  const entry = peekResumeSaveEntry();
+  if (!entry) return { text: null, skipped: [] };
+  if (!readTransferSlot(entry.raw)) return { text: null, skipped: ["オートセーブ"] };
+  const slots = { [SAVE_KEY]: entry.raw };
   const text = PREFIX + toBase64(JSON.stringify({ format: FORMAT, version: 2, exportedAt, slots, progress: exportTransferProgress() }));
-  return { text, skipped };
+  return { text, skipped: [] };
 }
 
 /** 読めるセーブ枠の書き出し文字列。無ければ null */
@@ -103,16 +98,21 @@ export function parseSaveText(text) {
     if (!pack || pack.format !== FORMAT || pack.version !== (prefix === PREFIX ? 2 : 1)
       || !pack.slots || typeof pack.slots !== "object" || Array.isArray(pack.slots)) return null;
     const known = new Set(SAVE_SLOTS.map((s) => s.key));
-    const slots = [];
+    let auto = null, legacy = null;
     for (const [key, raw] of Object.entries(pack.slots)) {
       if ((!known.has(key) && !RETIRED_SLOTS.has(key)) || typeof raw !== "string") return null;
       if (RETIRED_SLOTS.has(key)) continue;
       const s = readTransferSlot(raw);
       if (!s) return null;
-      slots.push({ key, raw, s });
+      const entry = { key: SAVE_KEY, raw, s };
+      if (key === SAVE_KEY) auto = entry;
+      else if (!legacy || (s.savedAt ?? -Infinity) > (legacy.s.savedAt ?? -Infinity)) legacy = entry;
     }
+    const entry = auto || legacy;
+    if (!entry) return null;
+    const slots = [entry];
     if (pack.version === 2) slots.progress = parseTransferProgress(pack.progress);
-    return slots.length ? slots : null;
+    return slots;
   } catch { return null; }
 }
 
@@ -313,7 +313,7 @@ async function openImportWith(text) {
   }).join("\n");
   const ok = await modal({ title: "読み込みの確認", className: "xfer-modal", focusTest: "import-abort",
     body: el("div.xfer-help", [
-      el("p", { text: "表示されたセーブ枠だけを置き換え、タイトルに戻ります。今のセーブを残したい場合は、先に書き出してください。" }),
+      el("p", { text: "現在のオートセーブを置き換え、タイトルに戻ります。今のセーブを残したい場合は、先に書き出してください。" }),
       el("pre.xfer-slots", { text: names }),
       el("p", { text: slots.progress ? "CG・写真・ルート・周回の記録は今の記録と統合。設定と本文の既読は変えません。" : "旧形式のため、今のCG・ルート・周回記録は変えません。" }),
     ]),
@@ -324,7 +324,7 @@ async function openImportWith(text) {
 }
 
 const SAVE_HELP = [
-  "同じ配布リンクを同じブラウザで開くと、自動保存した続きから遊べます。アカウントは不要です。",
+  "同じ配布リンクを同じブラウザで開くと、自動保存した1プレイ分の続きから遊べます。アカウントは不要です。",
   "別の端末やブラウザには自動では移りません。シークレットモードを閉じたり、サイトデータを削除したりすると消えます。",
   "引っ越す前に「書き出し」→「ファイルを保存」。移行先で「読み込み」→「ファイルを選ぶ」。iPhoneのホーム画面版への移行にも使えます。",
 ];
