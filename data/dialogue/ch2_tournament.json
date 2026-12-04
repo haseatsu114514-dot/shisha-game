@@ -654,11 +654,6 @@
         {
           "speaker": "dr_charcoal",
           "face": "smile",
-          "text": "ブンさん、今日も楽しそうですね"
-        },
-        {
-          "speaker": "dr_charcoal",
-          "face": "smile",
           "text": "私たちは、一人十点ずつ持っています。気になった煙へ、途中でも投入しますよ"
         },
         {
@@ -731,6 +726,11 @@
             "speaker": "uezono",
             "face": "serious",
             "text": "調整のたびに、全員の一台を吸わせてもらいます。楽しみだねえ"
+          },
+          {
+            "speaker": "dr_charcoal",
+            "face": "smile",
+            "text": "ブンさん、今日も楽しそうですね"
           }
         ],
         "rules_guest": [
@@ -876,11 +876,6 @@
           "next_false": "farewell_legacy"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "（緊張……。そんなものまで、煙に出るのか）"
-        },
-        {
           "speaker": "",
           "face": "",
           "text": "客席の一番後ろを見た。背の高い男は、もういなかった。"
@@ -972,6 +967,11 @@
             "speaker": "uezono",
             "face": "normal",
             "text": "……ただ、今日の苺は、少し緊張してたかな。君と一緒でね"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "（緊張……。そんなものまで、煙に出るのか）"
           }
         ],
         "farewell_guest": [
