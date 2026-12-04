@@ -369,12 +369,20 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
 {
   const reel = fs.readFileSync(new URL("../js/daily/reel.js", import.meta.url), "utf8");
   assert.match(reel, new RegExp(`const CEILING = \\{[^}]*mainRun: ${A.SLOT_CEILING}\\b`), "天井の回転数は reel.js と同じ");
-  assert(reel.includes(`id: "six"`) && reel.includes(`"${A.SLOT_SIX_HINT}"`), "設定6確定の一言は reel.js と同じ");
+  // パッキーの話し相手（slot_six・AWD29）: 設定の一言の台詞は reel.js の SETTING_HINTS。数える数は台詞の数より少なく、reel.js が聞いた種類を残す
+  const hintBlock = reel.slice(reel.indexOf("export const SETTING_HINTS"), reel.indexOf("export function settingHint"));
+  const slotLines = [...new Set([...hintBlock.matchAll(/lines: \[([^\]]*)\]/g)].flatMap(m => [...m[1].matchAll(/"([^"]+)"/g)].map(t => t[1])))];
+  assert(slotLines.length === 17 && A.SLOT_LINES_NEEDED === 9 && A.SLOT_LINES_NEEDED < slotLines.length, `設定の一言 ${slotLines.length}種のうち ${A.SLOT_LINES_NEEDED}種`);
+  assert(/note\.heard\.push\(hint\)/.test(reel), "reel.js の rememberHint が聞いた一言の種類を残す");
   const s = core.newState();
   assert(!["slot_first", "slot_ceiling", "slot_big10", "slot_six"].some(id => met(s).has(id)));
-  s.reel = { ...s.reel, bonusCount: 1, note: { maxGap: A.SLOT_CEILING - 1, big: 6, overlapBig: 3, hints: [{ text: "今日もぷかぷかいこう♪" }] } };
+  // 設定6確定の一言を含めても、8種では届かない。同じ台詞を何度聞いても1種
+  s.reel = { ...s.reel, bonusCount: 1, note: { maxGap: A.SLOT_CEILING - 1, big: 6, overlapBig: 3, heard: slotLines.slice(0, 7),
+    hints: [{ text: slotLines[0] }, { text: slotLines[0] }, { text: "……今日は、ボクにまかせて。" }] } };
+  assert(slotLines.includes("……今日は、ボクにまかせて。"));
   assert(met(s).has("slot_first") && !met(s).has("slot_ceiling") && !met(s).has("slot_big10") && !met(s).has("slot_six"));
-  s.reel.note = { maxGap: A.SLOT_CEILING, big: 7, overlapBig: 3, hints: [{ text: A.SLOT_SIX_HINT }] };
+  // 前からのセーブ（heard が無い）は、示唆の記録と最後の一言から数える
+  s.reel.note = { maxGap: A.SLOT_CEILING, big: 7, overlapBig: 3, hints: slotLines.slice(0, 8).map(text => ({ text })), lastHint: slotLines[8] };
   assert(met(s).has("slot_ceiling") && met(s).has("slot_big10") && met(s).has("slot_six"));
   // くじ券（GCH25）: 無料券とくじ券は同じ物。枚数だけ持ち、1回の値段の500円ごとに1枚使う（限定台くじは20枚）
   const K = await import("../js/daily/kuji-tickets.js");

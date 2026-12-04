@@ -615,6 +615,9 @@ export function rememberHint(hint) {
   note.lastHint = hint;
   (note.hints ||= []).unshift({ text: hint, ...today(), period: reel.settingDraws });
   note.hints.length = Math.min(note.hints.length, HINT_KEEP);
+  // 聞いた一言の種類（アワード「パッキーの話し相手」・core/awards.js の SLOT_LINES_NEEDED）。示唆の記録は新しい8件だけなので、種類は別に残す
+  if (!Array.isArray(note.heard)) note.heard = [];
+  if (!note.heard.includes(hint)) note.heard.push(hint);
 }
 
 /** 示唆を今の設定と前の設定に分ける。period の無い旧セーブの記録は、今の設定の証拠として扱わない */

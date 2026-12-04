@@ -134,7 +134,8 @@ export const AWARDS = Object.freeze([
   award("slot_first", "bronze", "game", "はじめてのプカ", "パッキースロットで、初めてボーナスを当てる。"),
   award("slot_ceiling", "bronze", "unique", "天井の向こう側", "パッキースロットで、ボーナスなしの回転が天井（15回転）に届く。"),
   award("slot_big10", "silver", "game", "プカの常連", "パッキースロットで、BIG ボーナスを通算10回当てる。"),
-  award("slot_six", "silver", "unique", "ボクにまかせて", "パッキースロットで、設定6が確定するパッキーの一言を聞く。"),
+  // 前は「ボクにまかせて」（設定6確定の一言）。運だけで2周でも1割ほどしか届かないので、一言の種類にした（2026-12-04 AWD29・core/awards.js の SLOT_LINES_NEEDED）
+  award("slot_six", "silver", "unique", "パッキーの話し相手", "パッキースロットで、パッキーの設定の一言（水色の吹き出し）を9種類聞く。"),
   award("slot_freeze", "silver", "game", "凍りつくリール", "パッキースロットで、いちばん珍しいフリーズを引く。"),
   award("kuji_lastone", "silver", "game", "ラストワン", "シーシャくじの箱を最後の1枚まで引ききる（限定台くじは除く）。"),
   award("cinema_all", "silver", "game", "B級映画の常連", "路地裏シネマの映画12本を、一つのセーブですべて見る。"),
