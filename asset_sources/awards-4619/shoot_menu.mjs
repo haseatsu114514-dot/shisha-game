@@ -1,4 +1,4 @@
-// #4619 AWD23〜25: MENU のアワードの札・MENU の赤丸・はじめてのアワードの案内を、本編の縦画面で撮る（確認用）。
+// #4619 AWD23〜25・AWD31: MENU のアワードの札・MENU の赤丸・はじめてのアワード「エントリー完了」と案内を、本編の縦画面で撮る（確認用）。
 // 使い方: python3 remake/tools/serve_preview.py --port 8123 を起動してから node asset_sources/awards-4619/shoot_menu.mjs
 // 出力: asset_sources/awards-4619/compare/menu_*.png（390×844・2倍）
 import { createRequire } from "node:module";
@@ -29,13 +29,15 @@ try {
   }
   console.log("scene:", await scene(page));
 
-  // 地図で、はじめて知らせを出してアワードを取る（ほかの2つは知らせずに足し、MENU の赤丸を 3 にする）
+  // 地図で、はじめてのアワード「エントリー完了」を取る（本編では C.STATION で登録した後、はじめて地図に戻った時）。
+  // その前に取った煙の三つ星の知らせは止めておき、後に続けて出す。ほかの2つは知らせずに足し、MENU の赤丸を 4 にする
   await page.evaluate(async () => {
     // 試験用の用意（look_chapter_seeds.mjs）は案内を済みにしているので、まだ見ていない状態に戻す
     (await import("./js/core/state.js")).state.flags._award_tutorial = 0;
     const { grantAward, grantAwards } = await import("./js/core/awards.js");
     grantAwards(["holiday_short", "no_shuffle"], { notify: false });
     grantAward("smoke_three_stars");
+    grantAward("first_entry");
   });
   await page.waitForSelector('[data-test="award-notice"].show', { timeout: 15000 });
   await shot(page, "menu_badge_notice.png");
@@ -46,6 +48,8 @@ try {
   await shot(page, "menu_tutorial_map_2.png");
   await advance(page, "vt-award-tutorial");
   await shot(page, "menu_tutorial_map_3.png");
+  await advance(page, "vt-award-tutorial");
+  await shot(page, "menu_tutorial_map_4.png");
   // ② MENU: 「やってみる」で MENU が開き、アワードの札を指す
   await go(page, "vt-award-tutorial");
   await page.waitForSelector(tutorial("vt-award-tutorial"), { timeout: 15000 });
@@ -60,7 +64,7 @@ try {
   await shot(page, "menu_tutorial_list_3.png");
   await go(page, "vt-award-list-tutorial");
   await page.waitForSelector('[data-test="vt-award-list-tutorial"]', { state: "detached", timeout: 10000 });
-  await page.locator('[data-test="gal-award-claim-smoke_three_stars"]').click();
+  await page.locator('[data-test="gal-award-claim-first_entry"]').click();
   await shot(page, "menu_awards_claimed_one.png");
   // 一覧を閉じると MENU に戻る（アワードの札の赤丸は受け取ったぶん減る）
   await page.locator('[data-test="awards-close"]').click();
