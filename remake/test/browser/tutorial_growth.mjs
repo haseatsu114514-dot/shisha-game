@@ -209,10 +209,10 @@ await suite("tutorial-growth", async check => {
     assert.deepEqual(result.duplicate, []);
     assert(result.lit.track > 60 && result.lit.track < 120);
     assert.deepEqual([result.lit.stamina, result.lit.max, result.lit.fill, result.lit.condition],
-      [100, 108, 93, result.legacy.condition]);
+      [100, 112, 89, result.legacy.condition]); // 近くの体力のマス1つ＝＋12（単位6×近くの帯2。SBD162）
     assert.deepEqual(result.lit, result.loaded);
-    assert.deepEqual([result.filled.stamina, result.filled.fill, result.filled.track], [108, 100, result.lit.track]);
-    assert.deepEqual([result.spent.stamina, result.spent.fill, result.spent.track], [84, 78, result.lit.track]);
+    assert.deepEqual([result.filled.stamina, result.filled.fill, result.filled.track], [112, 100, result.lit.track]);
+    assert.deepEqual([result.spent.stamina, result.spent.fill, result.spent.track], [88, 79, result.lit.track]);
     assert.deepEqual([result.off.track, result.off.max, result.off.hiddenExp], [120, 100, true]);
     // 枠の割合は HUD の全長 120px に対する長さ（盤の割り振り前 0.5・盤を無効にした旧方式 1）。新版の縦持ちの帯が同じ割合で伸びる
     for (const key of ["legacy", "lit", "off"]) assert.equal(result[key].ratio, Math.round(result[key].track / 120 * 1000) / 1000, key);

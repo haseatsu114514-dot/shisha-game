@@ -498,8 +498,8 @@ export function openBoard({ place = null, onExit = null } = {}) {
   }
 
   /**
-   * 授業の進み具合（SBD139「授業がわかりづらい。仕組みが見てわかるように」）。授業は灯しただけでは身につかず、
-   * 出会う → 仲良くなる（スミさんなどは不要）→ 盤で灯す（火種いらず）→ その人に会って習う、の順に進む。
+   * 人のマスの進み具合（SBD139「授業がわかりづらい。仕組みが見てわかるように」・SBD163）。
+   * 出会う → 仲良くなる（スミさんなどは不要）→ 灯す（火種1。灯したらすぐ身につく）の順に進む。道の「あと火種」はこのマスのぶんも含む。
    * steps: [{ key, label, detail, done }]、now＝まだ済んでいない最初の手順（全部済みなら -1）。盤の札の印（lessonTag）も同じ判定を使う
    */
   function lessonSteps(node, st, v) {
@@ -510,7 +510,7 @@ export function openBoard({ place = null, onExit = null } = {}) {
     // ♥の手順は、習得済みなら済み（周回で仲の良さが戻っても、覚えた授業は消えない）
     if (node.need) steps.push({ key: "heart", label: `♥${node.need}まで`, detail: known ? `${"♥".repeat(heart)}${"♡".repeat(node.need - heart)}` : "", done: learned || (known && heart >= node.need) });
     // 灯したその場で身につく（SBD163。前の「会って習う」の手順は無くした）
-    steps.push({ key: "light", label: "灯す", detail: lit ? "" : road ? `あと火種${road + node.cost}` : `火種${node.cost}`, done: lit });
+    steps.push({ key: "light", label: "灯す", detail: lit ? "" : road ? `あと火種${road}` : `火種${node.cost}`, done: lit });
     return { steps, now: steps.findIndex((step) => !step.done), known, heart, lit, learned };
   }
   /** 右のパネルの授業のながれ（丸と線の進み具合。済み＝✓、今＝光る丸、まだ＝数字） */

@@ -36,7 +36,7 @@ export function chapterBoardCards(notice) {
   if (!notice) return [];
   const cards = [];
   if (notice.respec) cards.push({ kind: "info", badge: "盤", top: "REBUILD", main: "今なら盤を組み直せる",
-    sub: "最初の自由行動か、日付が変わるまで", fx: "灯した火種が戻る（授業はそのまま）。内省の場所で盤を開く" });
+    sub: "最初の自由行動か、日付が変わるまで", fx: "灯した火種が戻る（人のマスで覚えたスキルはそのまま）。内省の場所で盤を開く" });
   return cards;
 }
 

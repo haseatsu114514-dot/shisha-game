@@ -21,10 +21,10 @@ async function denominators(page, lit) {
     const s = core.newGame();
     Object.assign(s, { phase: "daily", day: 3, slot: 1, stamina: 90 });
     const g = growth.ensureGrowth();
-    // 各盤の能力のマス（極みを除く）の先頭 lit 個を灯した状態にする（進み具合を作る）
+    // 各盤の能力のマスの先頭 lit 個を灯した状態にする（進み具合を作る）
     const nodes = [];
     for (const k of boardMod.BOARD_KEYS) {
-      const stats = boardMod.boardNodes(k).filter((n) => n.kind === "stat" && !n.peak).map((n) => n.id);
+      const stats = boardMod.boardNodes(k).filter((n) => n.kind === "stat").map((n) => n.id);
       nodes.push(...stats.slice(0, lit));
     }
     g.nodes = nodes;
