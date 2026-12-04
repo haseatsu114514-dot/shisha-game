@@ -46,12 +46,12 @@ async function seed(page, { region = "home", met = {}, read = {}, affinity = {},
     core.saveConfig(); core.save();
   }, { region, met, read, affinity, flags, romanceChoices, finales });
   await page.reload();
-  await page.locator(dt("title-load")).click();
+  await page.locator(dt("title-continue")).click();
   await page.evaluate(async () => {
     const vn = await import("./js/vn/engine.js");
     vn.vnTest.turbo = true; vn.vnTest.choose = () => 0;
   });
-  await page.locator(dt("slot-0")).click();
+
 }
 
 await suite("ch5-home-talks", async check => {

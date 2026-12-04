@@ -50,7 +50,7 @@ async function go(page, id, touch) {
   if (touch) await page.locator(t("map-go")).tap(); else await page.locator(t("map-go")).click();
 }
 async function reload(page) {
-  await page.reload(); await page.locator(t("title-load")).click(); await page.locator(t("slot-0")).click();
+  await page.reload(); await page.locator(t("title-continue")).click();
   await page.locator(map).waitFor();
   await page.evaluate(() => { window.__remake.vnTest.turbo = true; });
 }

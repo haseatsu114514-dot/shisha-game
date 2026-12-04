@@ -15,7 +15,7 @@ function showSaveConflict() {
     onkeydown: event => event.stopPropagation(),
   }, [
     el("h3#save-conflict-title", { text: "別のタブでオートセーブが更新されました" }),
-    el("p", { text: "新しい進行を読むと、このタブの未保存の進行は失われます。このタブに残ると、今の進行を手動枠に保存できます。" }),
+    el("p", { text: "新しい進行を読むと、このタブの未保存の進行は失われます。続きから遊ぶには、新しい進行を読み込んでください。" }),
     el("div.modal-actions", [
       el("button.btn", { text: "このタブに残る", autofocus: true, onclick: () => dialog.close() }),
       el("button.btn.primary", { text: "新しい進行を読む", onclick: () => {

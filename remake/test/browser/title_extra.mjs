@@ -159,9 +159,8 @@ await suite("title_extra", async (check) => {
     assert.equal(await page.locator(`${t("title-extra")} .ti-en`).textContent(), "EXTRA");
     // 拾った分は端末の記録にも残す（後でセーブを消しても開いたまま）
     assert.deepEqual(JSON.parse(await page.evaluate((key) => localStorage.getItem(key), KEY)), ["axe"]);
-    // セーブがあれば「つづきから」の行に「セーブを選ぶ」が出て、枠選びが開く
-    await page.locator(t("title-load")).click();
-    await page.locator(t("slot-cancel")).waitFor();
+    assert(await page.locator(t("title-continue")).isEnabled());
+    assert.equal(await page.locator(t("title-load")).count(), 0);
   });
 
   await check("portrait-vertical-look", async (page) => {

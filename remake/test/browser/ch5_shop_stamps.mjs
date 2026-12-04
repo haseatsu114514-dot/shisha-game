@@ -53,12 +53,12 @@ async function seed(page, { day = 51, slot = 0, flags = {} } = {}) {
 }
 async function reopen(page) {
   await page.reload();
-  await page.locator(dt("title-load")).click();
+  await page.locator(dt("title-continue")).click();
   await page.evaluate(async () => {
     const vn = await import("./js/vn/engine.js");
     vn.vnTest.turbo = true; vn.vnTest.choose = () => 0;
   });
-  await page.locator(dt("slot-0")).click();
+
 }
 /** 今の保存を書き換えて保存し、LOAD し直す（日を進める等）。 */
 async function rewrite(page, change) {

@@ -74,11 +74,11 @@ async function goMap(page, pin) {
   await page.locator(dt("map-go")).click();
 }
 
-async function loadSlot(page, slot) {
+async function loadSlot(page) {
   await page.reload();
-  await page.locator(dt("title-load")).click();
   await arm(page);
-  await page.locator(dt(`slot-${slot}`)).click();
+  await page.locator(dt("title-continue")).click();
+
 }
 
 const samechanArrival = `${dt("ch4-arrival")}[data-scene="ch4_samechan_dubai_friend"]`;
@@ -249,7 +249,7 @@ await suite("ch4-full-flow", async check => {
         if (known) core.state.flags._minto_name_known = true;
         core.save();
       }, known);
-      await loadSlot(page, 0);
+      await loadSlot(page);
       await page.locator(dt("ch3-aftermath-complete")).waitFor({ timeout: 60000 });
       await page.locator(dt("ch3-aftermath-chapter-four")).tap();
       await page.locator(dt("ch4-companion")).waitFor({ timeout: 60000 });
@@ -283,7 +283,7 @@ await suite("ch4-full-flow", async check => {
   await check("chapter-four-prologue-dubai-eve-tournament-and-resolution-on-one-save", async page => {
     await seed(page);
     // 1. タイトルからロード → 第3章の完了カード → 第4章へ
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await page.locator(dt("ch3-aftermath-complete")).waitFor({ timeout: 60000 });
     let state = await get(page);
     assert.equal(state.chapter, 3);
@@ -357,10 +357,7 @@ await suite("ch4-full-flow", async check => {
     assert.equal(state.met.sheikh, undefined, "変装中はシェイクの正体を明かさない");
 
     // リロード跨ぎ: 自由行動の途中に実セーブ→ロード。読了済みの場面は再演されず、日付も保たれる。
-    await page.locator(dt("ch4-menu")).click();
-    await page.locator(dt("ch4-save")).click();
-    await page.locator(dt("slot-1")).click();
-    await loadSlot(page, 1);
+    await loadSlot(page);
     await page.locator(dt("ch4-free")).waitFor({ timeout: 60000 });
     const resumed = await get(page);
     assert.equal(resumed.flags._ch4.part, "free");
@@ -639,7 +636,7 @@ await suite("ch4-full-flow", async check => {
     await page.locator(dt("ch4-verdict-continue")).click();
     await page.locator(scene("ch4_result")).waitFor();
     assert.equal((await get(page)).money, before.money + 500000);
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await page.locator(scene("ch4_result")).waitFor({ timeout: 60000 });
     assert.equal((await get(page)).money, before.money + 500000, "LOAD must not pay the prize twice");
   }, { reducedMotion: "reduce" });

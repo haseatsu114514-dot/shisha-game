@@ -198,13 +198,9 @@ await suite("tsumugi-draft-response", async check => {
           T.core.state.story.tsumugi = 5; T.core.state.affinity.tsumugi = 66;
         });
         if (version === "current") {
-          await page.evaluate(() => { window.saved = T.saves.saveFlow(); });
-          await input(page.locator('[data-test="slot-1"]'), touch);
-          assert(await page.evaluate(() => window.saved));
+          assert(await page.evaluate(() => T.core.save()));
           await page.reload(); await page.locator('[data-test="title-new"]').waitFor(); await prepare(page);
-          await page.evaluate(() => { window.loaded = T.saves.loadFlow(); });
-          await input(page.locator('[data-test="slot-1"]'), touch);
-          await page.evaluate(async () => { T.core.loadFromSlot(await window.loaded); });
+          assert(await page.evaluate(() => !!T.core.load()));
           assert.deepEqual(await page.evaluate(keys => keys.map(k => T.core.state.flags[k] ?? null), KEYS),
             answer === null ? [null, null] : [answer === 0, answer === 1]);
         }

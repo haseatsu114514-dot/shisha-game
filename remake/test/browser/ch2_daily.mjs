@@ -99,8 +99,8 @@ async function act(page,id,{touch=false}={}) {
   }
   await page.locator(`${map}, ${t('ch2-tournament-entry')}`).first().waitFor();
 }
-async function reloadSave(page, slot = 0) {
-  await page.reload(); await page.locator(t('title-load')).click(); await page.locator(t(`slot-${slot}`)).click();
+async function reloadSave(page) {
+  await page.reload(); await page.locator(t('title-continue')).click();
   await page.locator(`${map}, ${t('ch2-tournament-entry')}`).first().waitFor();
   await page.evaluate(() => { window.__remake.vnTest.turbo = true; });
 }
@@ -207,12 +207,7 @@ await suite('ch2-daily',async check=>{
     assert.match(await page.locator('#bg > .bg-img').last().getAttribute('style'), /bg_home/);
     assert.equal(await page.evaluate(async () => (await import('./js/core/audio.js')).currentBgm()), 'bgm_yuzugaya'); // 第2章の朝は柚ヶ谷の曲
     await begin(page);
-    await page.locator(t('hud-menu')).click(); await page.locator(t('menu-tab-system')).click(); await page.locator(t('menu-save')).click();
-    await page.locator(t('slot-1')).click(); await page.locator(t('confirm-overwrite')).click();
-    await page.locator('#modal.show').waitFor({ state: 'hidden' });
-    await page.locator(t('hud-menu')).click(); await page.locator(t('menu-tab-system')).click(); await page.locator(t('menu-load')).click();
-    await page.locator(t('slot-1')).click(); await page.locator(t('confirm-load')).click();
-    await page.locator(map).waitFor();
+    await reloadSave(page);
     const after = await value(page);
     for (const key of ['day', 'slot', 'stamina', 'money', 'inbox', 'weatherSeed', ...preserved]) assert.deepEqual(after[key], before[key], key);
     assert.equal(after.flags._ch2_region, 'home');
@@ -243,15 +238,10 @@ await suite('ch2-daily',async check=>{
     assert.match(preview.src,/bg_ch2_rei_entry.webp/);assert.equal(preview.width,1280);assert.equal(preview.height,720);
     await capture(page,'day2-widehanga.png');
     v=await value(page);assert.equal(v.money,36000-stationFares(page));assert.equal(v.slot,0);assert(Object.values(v.stats).every(n=>n===31));
-    await page.locator(t('hud-menu')).click();await page.locator(t('menu-tab-system')).click();await page.locator(t('menu-save')).click();
-    await page.locator(t('slot-0')).waitFor();
-    assert.match(await page.locator(t('slot-0')).textContent(),/第2章\s*DAY 2(?!\d)/);
-    assert(!/初日終了/.test(await page.locator(t('slot-0')).textContent()),'DAY2 saves must not keep the DAY1-complete caption');
-    await page.locator(t('slot-1')).click();await page.locator(t('confirm-overwrite')).click();
-    await page.locator('#modal.show').waitFor({state:'hidden'});
-    await reloadSave(page,1);v=await value(page);assert.equal(v.day,16);assert.equal(v.slot,0);assert.equal(v.flags._ch2_region,'widehanga');
+    await reloadSave(page);
+    v=await value(page);assert.equal(v.day,16);assert.equal(v.slot,0);assert.equal(v.flags._ch2_region,'widehanga');
     assert.deepEqual(v.flavorStock,{mint:21.5,double_apple:6});assert.deepEqual(v.relationshipMemories,['qa_old_memory']);assert.deepEqual(v.loverSince,{minto:10});
-    const slots=await page.evaluate(()=>[1,2,3].map(i=>JSON.parse(localStorage.getItem(`suien_remake_slot${i}`)).money));assert.deepEqual(slots,[36000-stationFares(page),1002,1003]);
+    const slots=await page.evaluate(()=>[1,2,3].map(i=>JSON.parse(localStorage.getItem(`suien_remake_slot${i}`)).money));assert.deepEqual(slots,[1001,1002,1003]);
   });
   await check('paid-city-talk-repeat-and-contact',async page=>{
     await setup(page);await begin(page);await wide(page);await act(page,'ch2_ageha');

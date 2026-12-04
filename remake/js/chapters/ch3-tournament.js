@@ -15,7 +15,6 @@ import { el, yen } from "../core/util.js";
 import { state, save, markMet } from "../core/state.js";
 import { layers, showScreen, setBg, enterScene, withSceneLoading } from "../core/ui.js";
 import { chapterDay } from "../core/chapter-clock.js";
-import { saveFlow } from "../scenes/saves.js";
 import { maxStamina } from "../core/stats.js";
 import { recordTournamentLoss, retryAssistOffer, applyRetryAssistChoice } from "./retry-assist.js";
 import { chosenAssistLevel } from "../craft/retry-assist-level.js";
@@ -418,7 +417,7 @@ function renderComplete(owner) {
     const mod = await withSceneLoading(import("./ch3-aftermath.js"), "第三章の続きを準備しています…");
     await mod.runChapterThreeAftermath();
   }, true);
-  const actions = completionActions(owner, button, next, { onSave: saveFlow, onTitle: () => { save(); location.reload(); } });
+  const actions = completionActions(owner, button, next, { onTitle: () => { save(); location.reload(); } });
   card(owner, "complete", "全国大会・優勝／日本第一代表", "四人の一試合で、はじめが日本の第一代表になった。東京で伝えることが、まだ残っている。", actions, "", "", [
     // 賞金は recordResult で優勝確定時に一度だけ加算済み。ここでは受け取ったことだけを見せる（#1658 ⑦）。
     p?.prizePaid ? el("p.ch2-contest-note", { dataset: { test: id("prize") }, text: Number.isFinite(p.prizeReceived)

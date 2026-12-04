@@ -316,7 +316,7 @@ async function confirmLimeReminder(destination, { spendsAction = true, slotsUsed
   return true;
 }
 
-// 全画面MENU（daily/menu.js・DUI03）。手動セーブとタイトルへ戻る前の保存は、行き先を選んでいるときだけ。
+// 全画面MENU（daily/menu.js・DUI03）。タイトルへ戻る前の保存は、行き先を選んでいるときだけ。
 // 会話や作業の途中（行動の体力だけ引かれた状態など）は残さず、行動前のオートセーブへ戻す（#638）。
 function openMenu() {
   return openFullMenu({ canSave: isChoosingDestination });
@@ -1029,7 +1029,8 @@ async function afterAction({ exerted = false, spent = 0, xp = 0 } = {}) {
   // 警告の承諾回数ではなく、実際に消耗した行動の終了時に一度だけ抽選する。
   if (exerted && !state.flags._cold_pending && catchesCold(staminaRatio({ forCondition: true }), Math.random, { fit: fitActive(state) })) state.flags._cold_pending = true;
   spinReel({ spent, xp });
-  save();
+  // 結果を見せる直前にスロット側で確定保存する。行動後の通知は日常ループで一度だけ出す。
+  if (!state.reel?.pending?.length) save({ quiet: true });
   // 昼夜とも、別イベントやマップ・翌朝へ進む前に、この行動の演出を完了する。
   await showReelNow({ label: "今回のスロット", hideLabelInPortrait: true });
   await bannersIdle();

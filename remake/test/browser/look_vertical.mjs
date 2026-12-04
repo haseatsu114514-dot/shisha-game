@@ -530,21 +530,19 @@ await suite("look_vertical", async (check) => {
       await assertNoRise();
     };
 
-    // 通知でサブボタン付きの構造に変わる。その後の日付更新は同じ行とサブボタンに反映される。
+    // 最初の保存とその後の日付更新は同じ行に反映される。
     await page.evaluate(() => window.updateTitleSave(2));
     await resume.getByText(/DAY 2/).waitFor();
-    assert.equal(await saveSub.textContent(), "セーブを選ぶ ▸");
+    assert.equal(await saveSub.count(), 0);
     assert.equal(await resume.isEnabled(), true);
     await assertNoRise();
     await menu.evaluate(node => {
       window.titleRows = [...node.querySelectorAll(".vt-tt-item")];
-      window.titleSaveSub = node.querySelector(".vt-tt-sub");
     });
     for (const day of [3, 4]) {
       await page.evaluate(day => window.updateTitleSave(day), day);
       await resume.getByText(new RegExp(`DAY ${day}`)).waitFor();
       await assertSameRows();
-      assert(await saveSub.evaluate(node => node === window.titleSaveSub));
     }
 
     // ロックだけの更新も拾い、無効になった選択行からはカーソルを移す。
@@ -3033,12 +3031,10 @@ await suite("look_vertical", async (check) => {
     await waitScene(page, "title", 30000);
     await page.locator("#boot").waitFor({ state: "detached" });
     await arm(page);
-    const load = page.locator(t("vt-title-load"));
+    const load = page.locator(t("vt-title-continue"));
     const hit = await load.boundingBox();
     assert(hit.width >= 120 && hit.height >= 44);
     await load.tap({ position: { x: hit.width / 2, y: hit.height - 4 } });
-    await page.locator(t("slot-0")).waitFor({ state: "attached" });
-    await page.evaluate(() => document.querySelector('[data-test="slot-0"]').click());
     await waitScene(page, "map", 40000);
     await page.waitForTimeout(800);
     assert.match(await page.locator(".vt-hud").textContent(), /第5章/);

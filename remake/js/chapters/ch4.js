@@ -11,7 +11,6 @@ import { createChapterMenu } from "../core/chapter-menu.js";
 import { chapterGrowthNight } from "../core/chapter-growth.js";
 import { state, save } from "../core/state.js";
 import { layers, showScreen, setBg, enterScene, chapterTitle, modal, toast, withChapterLoading, withSceneLoading, retireScreen } from "../core/ui.js";
-import { saveFlow } from "../scenes/saves.js";
 import { planeRide } from "../core/scene-motions.js";
 import { defeatFade } from "../core/transitions.js";
 import { play, hooks } from "../vn/engine.js";
@@ -780,7 +779,7 @@ function renderComplete(owner) {
     const mod = await withChapterLoading(() => import("./ch5.js"), "第5章へ向かっています…");
     await mod.beginChapterFive();
   }, true);
-  const actions = completionActions(owner, button, next, { onSave: saveFlow, onTitle: () => { save(); location.reload(); } });
+  const actions = completionActions(owner, button, next, { onTitle: () => { save(); location.reload(); } });
   card(owner, "complete", "第四章・完", chapterFourRecap(state), actions, "第五章・機械仕掛けの神へ進めます。", "",
   // 第1章と同じ比較。固定の祝福では能力を足さず、実際に伸びた分だけを重ねる。
   el("div.end-radar", { dataset: { test: test("growth") } }, [

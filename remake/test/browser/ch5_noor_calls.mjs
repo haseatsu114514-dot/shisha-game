@@ -47,12 +47,12 @@ async function seed(page, { lover = true, day = 51, slot = 0, flags = {} } = {})
     core.saveConfig(); core.save();
   }, { lover, day, slot, flags });
   await page.reload();
-  await page.locator(dt("title-load")).click();
+  await page.locator(dt("title-continue")).click();
   await page.evaluate(async () => {
     const vn = await import("./js/vn/engine.js");
     vn.vnTest.turbo = true; vn.vnTest.choose = () => 0;
   });
-  await page.locator(dt("slot-0")).click();
+
 }
 
 await suite("ch5-noor-calls", async check => {

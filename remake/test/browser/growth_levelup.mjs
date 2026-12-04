@@ -1244,9 +1244,9 @@ await suite("growth-levelup", async (runCheck) => {
       (await import("./js/core/growth.js")).ensureGrowth().hidane.any = 3;
       core.save();
     });
-    await page.reload(); await page.locator(t("title-load")).click();
+    await page.reload(); await page.locator(t("title-continue")).click();
     await page.evaluate(async () => { const vn = await import("./js/vn/engine.js"); vn.vnTest.turbo = true; vn.vnTest.choose = () => 0; });
-    await page.locator(t("slot-0")).click();
+
     // 到着と宿の場面を送り、ドバイの地図まで（この検査は成長の操作を自分で行う）
     for (let i = 0; i < 300; i++) {
       if (await page.evaluate(() => !!document.querySelector('.map:not(.done) [data-test="pin-ch4_dubai_inn"]') && !document.querySelector("#modal.show"))) break;
@@ -1298,9 +1298,9 @@ await suite("growth-levelup", async (runCheck) => {
     }, region);
     const open = async (region, pin, place) => {
       await seed(region);
-      await page.reload(); await page.locator(t("title-load")).click();
+      await page.reload(); await page.locator(t("title-continue")).click();
       await page.evaluate(async () => { const vn = await import("./js/vn/engine.js"); vn.vnTest.turbo = true; vn.vnTest.choose = () => 0; });
-      await page.locator(t("slot-0")).click();
+
       await page.locator(`.map:not(.done)[data-region="${region}"] ${t(`pin-${pin}`)}`).waitFor({ timeout: 60000 });
       if (region === "tokyo") {
         // 池の弁天堂は地図の右下の池のお堂に立つ。地図からはみ出さず、ほかの行き先のピンと重ならない（IR26）
@@ -1352,9 +1352,9 @@ await suite("growth-levelup", async (runCheck) => {
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false }); core.saveConfig();
       Object.assign(core.state, value); core.save();
     });
-    await page.reload(); await page.locator(t("title-load")).click();
+    await page.reload(); await page.locator(t("title-continue")).click();
     await page.evaluate(async () => { const vn = await import("./js/vn/engine.js"); vn.vnTest.turbo = true; vn.vnTest.choose = () => 0; });
-    await page.locator(t("slot-0")).click();
+
     await page.locator(t("rule-sheet")).waitFor({ timeout: 60000 }); await page.locator(t("rule-sheet-close")).click();
     await page.waitForFunction(() => __remake.state.day === 33 && __remake.state.slot === 1
       && document.querySelector('.map:not(.done) [data-test="pin-ch3_tokyo_mukai"]') && !document.querySelector("#modal.show"), null, { timeout: 60000 });
@@ -1400,9 +1400,9 @@ await suite("growth-levelup", async (runCheck) => {
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false }); core.saveConfig();
       Object.assign(core.state, value); core.save();
     });
-    await page.reload(); await page.locator(t("title-load")).click();
+    await page.reload(); await page.locator(t("title-continue")).click();
     await page.evaluate(async () => { const vn = await import("./js/vn/engine.js"); vn.vnTest.turbo = true; vn.vnTest.choose = () => 0; });
-    await page.locator(t("slot-0")).click();
+
     const tokyoMap = slot => page.waitForFunction(slot => __remake.state?.day === 44 && __remake.state.slot === slot
       && document.querySelector('.map:not(.done) [data-test="pin-ch3_tokyo_mukai"]') && !document.querySelector("#modal.show"), slot, { timeout: 60000 });
     const readUntil = async id => {
@@ -1458,7 +1458,7 @@ await suite("growth-levelup", async (runCheck) => {
       Object.assign(core.state, value); core.save();
     });
     const startVisit = async (cancel) => {
-      await page.reload(); await page.locator(t("title-load")).click();
+      await page.reload(); await page.locator(t("title-continue")).click();
       await page.evaluate(async (cancel) => {
         const vn = await import("./js/vn/engine.js"), core = await import("./js/core/state.js");
         vn.vnTest.turbo = true; vn.vnTest.choose = () => 0;
@@ -1471,7 +1471,7 @@ await suite("growth-levelup", async (runCheck) => {
           vn.hooks.onLine = null;
         };
       }, cancel);
-      await page.locator(t("slot-0")).click();
+
     };
     await startVisit(true);
     await page.waitForFunction(() => window.visitLoaded && !document.body.classList.contains("in-vn"), null, { timeout: 60000 });
@@ -1508,9 +1508,9 @@ await suite("growth-levelup", async (runCheck) => {
       Object.assign((await import("./js/core/growth.js")).ensureGrowth(), { nodes: ["M-B6"], learned: [] });
       core.save();
     });
-    await page.reload(); await page.locator(t("title-load")).click();
+    await page.reload(); await page.locator(t("title-continue")).click();
     await page.evaluate(async () => { const vn = await import("./js/vn/engine.js"); vn.vnTest.turbo = true; vn.vnTest.choose = () => 0; });
-    await page.locator(t("slot-0")).click();
+
     for (let i = 0; i < 300; i++) {
       if (await page.evaluate(() => !!document.querySelector('.map:not(.done) [data-test="pin-ch4_dubai_inn"]') && !document.querySelector("#modal.show"))) break;
       for (const sel of [t("levelup-ok"), ".vn-box", '[data-test^="ch4-continue"]']) {

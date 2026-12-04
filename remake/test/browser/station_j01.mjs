@@ -56,11 +56,9 @@ for (const [name, options] of [['pc',{}],['touch',{viewport:{width:844,height:39
  await suite(`station-j01-${name}`,async check=>{
   const hit = (page, id) => name === 'touch' ? page.locator(t(id)).tap() : page.locator(t(id)).click();
   const loadRoundTrip = async page => {
-   await hit(page,'hud-menu'); await hit(page,'menu-tab-system'); await hit(page,'menu-save'); await hit(page,'slot-1');
-   if (await page.locator(t('confirm-overwrite')).isVisible()) await hit(page,'confirm-overwrite');
-   await page.locator('#modal.show').waitFor({state:'hidden'});
-   await hit(page,'hud-menu'); await hit(page,'menu-tab-system'); await hit(page,'menu-load'); await hit(page,'slot-1');
-   await Promise.all([page.waitForEvent('load'),hit(page,'confirm-load')]);
+   await hit(page,'hud-menu'); await hit(page,'menu-tab-system');
+   await Promise.all([page.waitForEvent('load'),hit(page,'menu-title')]);
+   await hit(page,'title-continue');
    await page.locator('#screen .map:not(.done)').waitFor();
   };
   await check('chapter1-save-load',async page=>{
@@ -71,7 +69,7 @@ for (const [name, options] of [['pc',{}],['touch',{viewport:{width:844,height:39
     (await import('./js/vn/engine.js')).vnTest.turbo=true; core.save();
     (await import('./js/scenes/title.js')).showTitle();
    });
-   await hit(page,'title-load'); await hit(page,'slot-0'); await page.locator('#screen .map:not(.done)').waitFor();
+   await hit(page,'title-continue'); await page.locator('#screen .map:not(.done)').waitFor();
    assert.equal(await page.locator(t('station-open')).count(),0);
    await page.screenshot({path:evidence+name+'-ch1.png'});
    await loadRoundTrip(page); assert.equal(await page.locator(t('station-open')).count(),0);

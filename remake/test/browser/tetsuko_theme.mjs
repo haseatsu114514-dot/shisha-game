@@ -41,12 +41,12 @@ async function seed(page) {
     core.save();
   });
   await page.reload();
-  await page.locator(dt("title-load")).click();
+  await page.locator(dt("title-continue")).click();
   await page.evaluate(async () => {
     const vn = await import("./js/vn/engine.js");
     vn.vnTest.turbo = true; vn.vnTest.choose = () => 0;
   });
-  await page.locator(dt("slot-0")).click();
+
   await page.locator(dt("rule-sheet")).waitFor({ timeout: 60000 });
   await page.locator(dt("rule-sheet-close")).click();
   await page.waitForFunction(() => document.querySelector('.map:not(.done) [data-test="pin-ch3_tokyo_mukai"]') && !document.querySelector("#modal.show"),

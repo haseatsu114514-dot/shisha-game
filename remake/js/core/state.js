@@ -601,8 +601,8 @@ export function setState(s, baseRaw = readRaw(SAVE_KEY), { sourceRaw = null, aut
   return state;
 }
 
-export function newGame() {
-  return setState(newState());
+export function newGame(baseRaw) {
+  return setState(newState(), baseRaw);
 }
 
 let lastComplementedAutosaveRaw = null;
@@ -676,9 +676,9 @@ export function autoSaveResult() {
   return result;
 }
 
-export function save() {
+export function save({ quiet = false } = {}) {
   const { saved } = autoSaveResult();
-  if (saved) {
+  if (saved && !quiet) {
     try { emit("autosave-saved"); } catch { /* 保存は完了している。通知の失敗でもプレイは続ける */ }
   }
   return saved;
@@ -710,7 +710,7 @@ export function load() {
   return setState(migrated, raw, { sourceRaw: raw, autoResume: true });
 }
 
-// ---------------------------------------------------------------- 手動セーブ枠（オートセーブとは別に3枠）
+// ---------------------------------------------------------------- オートセーブと旧手動枠の互換読み込み
 
 export const SAVE_SLOTS = [
   { key: SAVE_KEY, label: "オートセーブ", auto: true },
@@ -752,6 +752,22 @@ export function peekLatestSaveEntry() {
 export const peekLatestSave = () => peekLatestSaveEntry()?.data ?? null;
 export const anySlotSaved = () => SAVE_SLOTS.some((s) => readSlot(s.key));
 
+/** 続きは現在のAUTO。旧手動枠は移行のため、AUTOが一度も作られていない場合だけ読む。 */
+export function peekResumeSaveEntry() {
+  const raw = readRaw(SAVE_KEY);
+  if (raw !== null) return { key: SAVE_KEY, raw, data: parseSave(raw), autoRaw: raw };
+  let best = null;
+  for (const { key } of SAVE_SLOTS.slice(1)) {
+    const source = readRaw(key);
+    const data = parseSave(source);
+    if (!data?.day || !isLoadableSave(data)) continue;
+    if (!best || (data.savedAt ?? -Infinity) > (best.data.savedAt ?? -Infinity)) {
+      best = { key, raw: source, data, autoRaw: null };
+    }
+  }
+  return best;
+}
+
 /** 今の状態を手動の枠に書く。別タブの保存と競合していなければAUTOも更新する。 */
 export function saveToSlot(key) {
   return saveToSlotResult(key).manualSaved;
@@ -771,9 +787,10 @@ export function saveToSlotResult(key) {
 }
 
 /** 枠から読み込んで今の状態にする。以後のオートセーブもこのデータから続く */
-export function loadFromSlot(key, { validate, expectedRaw } = {}) {
+export function loadFromSlot(key, { validate, expectedRaw, expectedAutoRaw } = {}) {
   const sourceRaw = readRaw(key);
   if (expectedRaw !== undefined && sourceRaw !== expectedRaw) return null;
+  if (expectedAutoRaw !== undefined && readRaw(SAVE_KEY) !== expectedAutoRaw) return null;
   const s = parseSave(sourceRaw);
   if (!s?.day) return null;
   // 移行で想定外の例外が出ても、進行中の状態と保存元を保ったまま読み込み失敗にする。
@@ -784,9 +801,12 @@ export function loadFromSlot(key, { validate, expectedRaw } = {}) {
   try { if (validate && validate(migrated) === false) return null; } catch { return null; }
   captureUnrecordedChapterStart(migrated);
   // 保存の成否が決まるまで候補を公開しない。hud購読者は旧画面を破棄しうる。
-  const { raw, saved } = writeSave(migrated, { manualLoad: key !== SAVE_KEY, expectedRaw: sourceRaw });
+  const { raw, saved, conflict } = writeSave(migrated, {
+    manualLoad: key !== SAVE_KEY && expectedAutoRaw === undefined,
+    expectedRaw: key === SAVE_KEY ? sourceRaw : expectedAutoRaw,
+  });
   // 手動枠を書き継げないと、再起動後に古いオートセーブへ戻ってしまう。
-  if (!saved && key !== SAVE_KEY) return null;
+  if (conflict || (!saved && key !== SAVE_KEY)) return null;
   return setState(migrated, saved ? raw : sourceRaw, { sourceRaw });
 }
 
