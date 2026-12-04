@@ -89,20 +89,15 @@ Object.assign(core.state.stats,{technique:100,sense:100,guts:100,charm:100});
 core.state.growth.nodes=[nodeFor("gauge").id]; assert(skill.slow({})>1.18);
 core.state.growth.nodes=[nodeFor("heat").id]; assert(skill.window({})>1.45);
 core.state.growth.nodes=[nodeFor("dodge").id]; assert(steamHeartRadius()<3.2);
-core.state.growth.nodes=["B4"]; core.state.fortune={char:"adam"};
+core.state.growth.nodes=["B4"];
 const totalAffinity = () => (core.state.affinity.adam||0)+(core.state.affinityCarry.adam||0);
-// LIMEは会っていないので占いを使わない（台帳 URA07）。倍にならず、効果も残る
 stats.gainAffinity("adam",1,{source:"lime",onGain(){}});
 const limeOnly=(1+.02)*.85*.75; // B4（近くの人柄）は＋2%（近くの帯×2。SBD111）
-assert(Math.abs(totalAffinity()-limeOnly)<1e-10,"LIMEで占いが発動した");
-assert.deepEqual(core.state.fortune,{char:"adam"});
-// 占いの倍率は本体の値を読む（×1.5）。会ったとき、旧報酬は丸めた2、盤の人柄2%に占いを一度だけ掛ける
-const F=stats.FORTUNE_AFFINITY_MULT, legacyFortune=Math.round(1*1.2*F);
+assert(Math.abs(totalAffinity()-limeOnly)<1e-10,"LIMEと盤の倍率");
 stats.gainAffinity("adam",1);
-assert(Math.abs(totalAffinity()-limeOnly-(legacyFortune+.02*F)*.85)<1e-10,"旧報酬と盤の端数へ占いを一度だけ適用");
-assert.equal(core.state.fortune,undefined);
+assert(Math.abs(totalAffinity()-limeOnly-(1+.02)*.85)<1e-10,"対面の報酬に盤の端数を加算");
 stats.gainAffinity("adam",1);
-assert(Math.abs(totalAffinity()-limeOnly-((legacyFortune+.02*F)+(1+.02))*.85)<1e-10);
+assert(Math.abs(totalAffinity()-limeOnly-((1+.02)+(1+.02))*.85)<1e-10);
 core.newGame(); growth.ensureGrowth();
 const cs={ mix:{ lemon:12 },steamSeconds:360 };
 const baseDamage=leafDamagePerPull(cs,{ lemon:{mix_life:1} });
@@ -257,7 +252,7 @@ for(const key of core.STAT_KEYS) assert.equal(core.state.stats[key],100);
 assert.equal(buildCarryPackage(core.state).flags._dense_pack_legacy,true);
 // 会話の気配は指定済みの普通の会話だけ。強制場面・恋愛の決断・変更済みの選択は示さない。
 core.newGame();growth.ensureGrowth().nodes=["K07"];
-const hints=JSON.parse(readFileSync(new URL("../data/fortune-choice-hints.json",import.meta.url),"utf8"));
+const hints=JSON.parse(readFileSync(new URL("../data/choice-hints.json",import.meta.url),"utf8"));
 const hint=hints.choices["ch1_naru_first:naru_first_scout"];
 const choiceLine={id:"naru_first_scout",choices:hint.options.map(next=>({text:next,next}))};
 const choiceBefore=JSON.stringify(core.state);
@@ -367,7 +362,7 @@ for (const blindVariance of [-3, 0, 3]) {
   assert(swing(20, 20) < 0);
 }
 growth.setGrowthPreview(false);assert.equal(bonusOf(blindCs).bonus,0);assert.deepEqual(effects.floralLayers(core.state,flowerCs,DB.flavorById),[]);
-console.log("[growth effects] PASS: additive legacy growth, 160+67=227, no resource use or repeated LOAD gain, condition boundaries, fractional affinity/fortune, UI totals, leaf/mastery/gauge/heat/pull/stage and mode off");
+console.log("[growth effects] PASS: additive legacy growth, 160+67=227, no resource use or repeated LOAD gain, condition boundaries, fractional affinity, UI totals, leaf/mastery/gauge/heat/pull/stage and mode off");
 // 集団交流は一行動。各人の初回・交流の幅だけを重複なく数える（SPEC X1/X2/X3/X11）。
 growth.setGrowthPreview(true);core.newGame();
 const group = growth.ensureGrowth();

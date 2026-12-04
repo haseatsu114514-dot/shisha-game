@@ -1701,47 +1701,77 @@
         {
           "speaker": "sensu",
           "face": "normal",
-          "text": "そこの間を、もう測ったのか。"
+          "text": "失礼。いま証言なさった方のお名前を伺っても？"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "通路を来た千須会長が、自分で椅子を半歩ぶん引いた。"
+          "text": "俺に聞いたのかと思った。千須会長は、コロちゃんと目を合わせていた。"
+        },
+        {
+          "speaker": "samechan",
+          "face": "ventriloquism",
+          "text": "余はコロンブレ。七つの海を統べる、サメの王である"
+        },
+        {
+          "speaker": "sensu",
+          "face": "normal",
+          "text": "コロンブレ陛下。では、こちらの方とはどういうご関係で？"
+        },
+        {
+          "speaker": "samechan",
+          "face": "normal",
+          "text": "わしは王の側近じゃ。陸ではSHISHARKの店主をしておる"
+        },
+        {
+          "speaker": "sensu",
+          "face": "normal",
+          "text": "陛下の席にも、隣との間隔はこれだけ要りますか"
+        },
+        {
+          "speaker": "samechan",
+          "face": "normal",
+          "text": "陛下の席はわしの右手じゃ。いま測っておるのは、客同士でホースを渡す時の間じゃよ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "千須会長はサメちゃんの右手に目をやり、うなずいた。椅子を半歩ぶん引いて、自分で腰を下ろす。"
+        },
+        {
+          "speaker": "sensu",
+          "face": "normal",
+          "text": "……なるほど。これなら水にも手が届きますね"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ホースが回ると、サメちゃんは一口吸って持ち手を置いた。水を飲んでから、もう一度吸う。"
+        },
+        {
+          "speaker": "samechan",
+          "face": "serious",
+          "text": "一口目は苺の甘さじゃ。少し間を置くと、葉の香りの方がよう分かるのう"
+        },
+        {
+          "speaker": "sensu",
+          "face": "normal",
+          "text": "SHISHARKのご店主にお願いがあります。今度の県大会で、ぜひ審査員を引き受けていただきたい"
+        },
+        {
+          "speaker": "samechan",
+          "face": "surprise",
+          "text": "わしが審査員？"
+        },
+        {
+          "speaker": "sensu",
+          "face": "normal",
+          "text": "ええ。ご自身で四台を吸い比べて、どんな一台を店で出したいか、お聞かせください"
         },
         {
           "speaker": "samechan",
           "face": "smile",
-          "text": "おお、これなら座ったまま受け取れるぞ。"
-        },
-        {
-          "speaker": "sensu",
-          "face": "normal",
-          "text": "吸う前に、客の手が止まるところか。"
-        },
-        {
-          "speaker": "samechan",
-          "face": "normal",
-          "text": "肘に気を遣っておると、最初の香りを覚えておらんのじゃ。うちの店でも、何度かやった。"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "店でも、お客さんが座る方から確かめるんだ。"
-        },
-        {
-          "speaker": "samechan",
-          "face": "normal",
-          "text": "そうじゃ。ホースの向こうに人が座っとるからのう。"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "千須会長はもう一脚を引き、今度は自分でそこに座って持ち手を受け取った。"
-        },
-        {
-          "speaker": "sensu",
-          "face": "normal",
-          "text": "……なるほど。これなら水にも手が届く。"
+          "text": "よかろう。引き受けるぞ。四台とも、最後の調整まで吸わせてもらうからのう"
         }
       ]
     }

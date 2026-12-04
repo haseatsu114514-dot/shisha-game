@@ -28,7 +28,7 @@ import { casualMessages } from "./casual-lime.js";
 import { LIME_PACING, isWorkInvite, storyPaceClass, pacingHistory, overdue, urgency, dayCap, bondInvitation } from "./lime-pacing.js";
 
 import { invitationCost, invitationSlots, storeInvitationSpot, visitReminderSpot, missedInvitationNote } from "./invitations.js";
-// #2090: 第2章の対峙（決裂・休業）以降か。spots.js / core/fortune-effects.js の naruRiftActive と同じ条件（試験の依存を増やさないため写し）
+// #2090: 第2章の対峙（決裂・休業）以降か。spots.js の naruRiftActive と同じ条件（試験の依存を増やさないため写し）
 const naruRiftActive = (save) => (save?.chapter || 1) >= 2 && !!(save?.flags?._ch2_read_ch2_naru_confrontation
   || save?.flags?._ch2_night_11_done || save?.flags?._ch2_naru_listened || save?.flags?._ch2_naru_hurt);
 
@@ -853,6 +853,11 @@ function inviteState(item, opts = {}) {
   if (!invitationAvailable(m, opts) || state.phase !== "daily" || item.day !== state.day || state.slot > slot) return "expired";
   if (state.pendingInvite) return "busy";
   return "open";
+}
+
+export function plannerInvitations(opts) {
+  return (state.inbox || []).filter(item => !item.done && !item.result && item.msg?.type === "invitation" && inviteState(item, opts) === "open")
+    .map(item => ({ day: item.day, slot: replySlot(item.msg), sender: item.msg.sender }));
 }
 
 /** 通常の店訪問と場所が一致する、有効で返事待ちの誘いのみ対象。 */

@@ -82,15 +82,9 @@ await suite("conversation-ui", async check => {
         state.money = money;
         document.documentElement.dataset.uiTheme = theme;
         if (hinted) {
-          const { relationshipElapsedDay } = await import("./js/core/chapter-clock.js");
-          const from = relationshipElapsedDay(state);
-          if (hinted === "fortune") state.flags._fortune_choice_sight = { char: "minto", chapter: state.chapter, from, until: from + 2 };
-          else {
-            delete state.flags._fortune_choice_sight;
-            state.growth ??= { nodes: [], learned: [] };
-            state.growth.nodes.push("K07");
-          }
-          DB.fortuneHints.choices["__money_choice_reason:money_reason"] = {
+          state.growth ??= { nodes: [], learned: [] };
+          state.growth.nodes.push("K07");
+          DB.choiceHints.choices["__money_choice_reason:money_reason"] = {
             kind: "conversation", target: "minto", options: ["pay", "free"], preferred: "free",
           };
         }
@@ -142,11 +136,6 @@ await suite("conversation-ui", async check => {
       await page.locator(".vn-choices.show").waitFor({ state: "hidden" });
       assert.equal(await page.evaluate(async () => (await import("./js/core/state.js")).state.money), money, "料金・購入処理を変更しない");
     }
-    await show(999, "paper", short, "fortune");
-    assert.equal(await page.locator('[data-test="choice-1"]').getAttribute("aria-label"), "やめておく（占いの予感）");
-    assert.equal(await page.locator('[data-test="choice-1"]').evaluate(el => el.classList.contains("fortune-hint")), true, "占いヒントを残す");
-    assert.equal(await page.locator('[data-test="choice-0"] .vn-choice-reason').textContent(), "所持金不足（あと1円）");
-    await page.locator('[data-test="choice-1"]').click();
     await show(999, "classic", short, "growth");
     assert.equal(await page.locator('[data-test="choice-1"]').getAttribute("aria-label"), "やめておく（会話の気配）");
     assert.equal(await page.locator('[data-test="choice-1"]').evaluate(el => el.classList.contains("growth-hint")), true, "成長ヒントを残す");

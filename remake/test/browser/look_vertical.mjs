@@ -924,7 +924,8 @@ await suite("look_vertical", async (check) => {
         Object.assign(s, { phase: "daily", day: 8, slot: 0, money: 42000, weatherSeed: 3 });
         s.met.tsumugi = true;
         Object.assign(s.flags, { _vertical_map_tutorial_done: true,
-          _tsumugi_contest_research: true, _tsumugi_contest_progress: true });
+          _tsumugi_contest_research: true, _tsumugi_contest_progress: true,
+          _kannon_growth_intro_done: true, _spot_guide_adam: true, _axe_bar_rumor_done: true });
         if (withHiyori) {
           s.met.hiyori = true;
           Object.assign(s.flags, { _hiyori_meeting_done: true, _hiyori_sumi_message_done: true,
@@ -939,32 +940,189 @@ await suite("look_vertical", async (check) => {
       return window.openGuestMap(false);
     });
     const card = page.locator(t("vt-dest"));
-    const name = card.locator(".vt-who > b");
+    const name = card.locator(".vt-person-name b");
+    const heading = page.locator(t("vt-map-name"));
+    const category = heading.locator(".vt-dest-type");
     const count = card.locator(".vt-guest-count");
+    const pin = page.locator('.vt-pin[data-spot="tonari"]');
+    const pinCount = pin.locator(".vt-guest-count");
     assert.equal(expected.length, 2);
     await waitScene(page, "map");
-    await openMapList(page);
-    await page.locator(t("vt-row-tonari")).tap();
+    await page.locator(t("vt-chip-list")).click();
+    await page.locator(t("vt-row-tonari")).click();
     assert.equal(await name.textContent(), expected[0]);
+    assert.equal(await category.textContent(), "シーシャ屋");
+    const title = await heading.locator("b").boundingBox();
+    const type = await category.boundingBox();
+    assert(type.x >= title.x + title.width && type.y < title.y + title.height, "the type is beside the shop name");
+    assert.equal(await card.locator(".vt-perk").textContent(), "0円");
+    assert.doesNotMatch(await card.textContent(), /客席でつむぎに会える/);
     assert.equal(await count.textContent(), "+1");
     assert.deepEqual(await card.locator(".vt-avatars img").evaluateAll(faces => faces.map(face => face.currentSrc.split("/").at(-1))),
       ["face_sumi.webp", "face_tsumugi.webp"]);
     assert.equal(await card.locator(".sr-only").textContent(), `ほか在店：${expected[1]}`);
     const bounds = await card.locator(".vt-ava").evaluateAll(faces => faces.map(face => face.getBoundingClientRect().toJSON()));
     assert(bounds[0].width > bounds[1].width && bounds[0].right > bounds[1].left, "the host is larger and overlaps the guest");
+    assert.equal(await pinCount.textContent(), "+1");
+    assert.deepEqual(await pin.locator(".vt-ava img").evaluateAll(faces => faces.map(face => face.src.split("/").at(-1))), ["face_sumi.webp"]);
+    await pin.locator(".vt-pin-hit").hover();
+    assert.doesNotMatch(await pin.innerText(), /来客|つむぎ/);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-one-guest.png` });
 
     const more = await page.evaluate(() => window.openGuestMap(true));
     assert.equal(more.length, 3);
     await page.waitForFunction(() => document.querySelector('[data-test="pin-tonari"] .pin-people')?.children.length === 3);
-    await openMapList(page);
-    await page.locator(t("vt-row-tonari")).tap();
+    await page.locator(t("vt-chip-list")).click();
+    await page.locator(t("vt-row-tonari")).click();
     assert.equal(await name.textContent(), more[0]);
     assert.equal(await count.textContent(), "+2");
     assert.equal(await card.locator(".vt-ava").count(), 2);
     assert.equal(await card.locator(".sr-only").textContent(), `ほか在店：${more.slice(1).join("、")}`);
+    assert.equal(await pinCount.textContent(), "+2");
+    const assertSignLayout = async () => {
+      await pin.locator(".vt-pin-hit").hover();
+      const plate = await pin.locator(".vt-pin-sign.logo").boundingBox();
+      const logo = await pin.locator(".vt-pin-art").boundingBox();
+      const indicator = await pin.locator(".vt-pin-faces").boundingBox();
+      assert(indicator.y + indicator.height < logo.y, "the people indicator sits clear of the logo");
+      assert(logo.x > plate.x && logo.x + logo.width < plate.x + plate.width && logo.y > plate.y
+        && logo.y + logo.height < plate.y + plate.height, "the plate has padding around the logo");
+    };
+    await assertSignLayout();
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-two-guests.png` });
-  }, { ...SHORT, pageEntry: entry });
+    await page.locator(t("vt-chip-wide")).click();
+    await assertSignLayout();
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-sign-overview.png` });
+    for (const [id, label] of [["shop", "ショップ"], ["kannon", "心得の盤"], ["axe_bar", "ミニゲーム"], ["rest", "自宅"]]) {
+      await page.locator(t("vt-chip-list")).click();
+      await page.locator(t(`vt-row-${id}`)).click();
+      assert.equal(await category.textContent(), label);
+      assert.equal(await category.locator("svg").count(), 1);
+      await assertFits(page, "map");
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-type-${id}.png` });
+    }
+  }, { ...SHORT, hasTouch: false, isMobile: false, pageEntry: entry });
+
+  await check("map-chapter-planner", async page => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { runDaily } = await import("./js/daily/calendar.js");
+      const { NIGHT_EVENTS } = await import("./js/chapters/ch1.js");
+      const s = newGame();
+      Object.assign(s, { chapter: 1, day: 8, slot: 0, phase: "daily", money: 28000 });
+      Object.assign(s.flags, { _morning_8: true, _vertical_map_tutorial_done: true,
+        _lime_tut: 1, _errand_scout_done: true, _delivery_adam_done: true, _delivery_minto_done: true, _ev_first_practice: true,
+        _tsumugi_contest_progress: true });
+      s.met.tsumugi = true;
+      s.inbox.push({ id: "planner-invite", day: 8, msg: { id: "planner-invite", sender: "tsumugi",
+        type: "invitation", time_slot: "night", accept_event: "outing_tsumugi_1" } });
+      void runDaily({ nightEvents: NIGHT_EVENTS });
+    });
+    const book = page.locator(t("vt-planner"));
+    const chip = page.locator(t("vt-chip-planner"));
+    await chip.tap();
+    assert.equal(await book.locator(".vt-planner-row").count(), 7);
+    const today = book.locator('[data-day="8"] [data-slot="1"]');
+    assert.match(await today.innerText(), /LIME・返事待ち/);
+    assert.match(await book.locator('[data-day="9"] [data-slot="1"]').innerText(), /行動後[\s\S]*出場者説明会/);
+    assert.equal(await book.locator('[data-day="14"] .vt-planner-final b').innerText(), "SMOKE CROWN CUP");
+    await book.getByRole("button", { name: "閉じる" }).tap();
+    await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      const item = state.inbox.find(item => item.id === "planner-invite");
+      item.done = true; item.result = "accepted";
+      state.pendingInvite = { day: 8, slot: 1, sender: "tsumugi", event: item.msg.accept_event, afterClose: true };
+    });
+    await chip.tap();
+    assert.match(await today.innerText(), /LIME・約束[\s\S]*つむぎと閉店後に会う/);
+    assert.equal(await book.getByText("LIME・返事待ち").count(), 0);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/chapter-planner.png` });
+    await page.locator(t("vt-a")).tap();
+    assert(await book.isHidden());
+    assert.deepEqual(await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      return [state.day, state.slot, state.pendingInvite.sender];
+    }), [8, 0, "tsumugi"]);
+  }, { ...TALL, pageEntry: entry });
+
+  await check("festa-owner-and-event-on-map", async page => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { chooseSpot } = await import("./js/daily/map.js");
+      const { chapterFourDubaiDefinition } = await import("./js/chapters/ch4-dubai-daily.js");
+      const { CH4_PROLOGUE } = await import("./js/chapters/ch4-progress.js");
+      const s = newGame();
+      Object.assign(s, { chapter: 4, day: 50, slot: 1, phase: "daily", money: 42000 });
+      Object.assign(s.flags, { _vertical_map_tutorial_done: true, _ch2_region: "dubai",
+        _ch4: { part: "free", stage: CH4_PROLOGUE.length, titleSeen: true, firstDay: 1,
+          day: 5, startDay: 46, read: {}, resolution: 0, attempts: 0, routeVersion: 2 } });
+      s.met.da_silva = true;
+      void chooseSpot(chapterFourDubaiDefinition({}).mapOptions());
+    });
+    await openMapList(page);
+    await page.locator(t("vt-row-ch4_dubai_festa")).tap();
+    const card = page.locator(t("vt-dest"));
+    const owner = card.locator(".vt-person-name b");
+    assert.equal(await owner.textContent(), "ダ・シルヴァ太陽");
+    assert.equal(await card.locator(".vt-perk").textContent(), "6,000円");
+    const fragments = await owner.evaluate(async el => {
+      await document.fonts.ready;
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return [...range.getClientRects()].map(rect => rect.toJSON());
+    });
+    const price = await card.locator(".vt-perk").boundingBox();
+    assert(fragments.length && Math.max(...fragments.map(r => r.top)) < Math.min(...fragments.map(r => r.bottom))
+      && fragments.every(r => r.right < price.x), "all glyphs share one line and stay clear of the price");
+    const meeting = page.locator('.vt-pin[data-spot="ch4_dubai_camel"] .vt-pin-sign.facility');
+    assert.equal(await page.locator('[data-test="pin-ch4_dubai_camel"]').getAttribute("data-destination-type"), "meeting");
+    const doorstep = meeting.locator('[data-facility="fookah_storefront"] img');
+    await doorstep.evaluate(image => image.decode());
+    assert.equal(await doorstep.evaluate(image => image.naturalWidth), 384);
+    const pin = page.locator('.vt-pin[data-spot="ch4_dubai_festa"]');
+    const [face, badge, logo] = await pin.evaluate(node => [".vt-pin-faces", ".vt-pin-badge.event", ".vt-pin-art"]
+      .map(selector => node.querySelector(selector).getBoundingClientRect().toJSON()));
+    assert(badge.x >= face.x + face.width && badge.y < face.y + face.height && badge.y + badge.height <= logo.y,
+      "the event badge is beside the owner above the logo");
+    const margins = await pin.locator(".vt-pin-sign.logo").evaluate(async sign => {
+      const image = sign.querySelector("img");
+      await image.decode();
+      const plate = sign.getBoundingClientRect(), art = image.getBoundingClientRect();
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(plate.width); canvas.height = Math.round(plate.height);
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(image, art.left - plate.left, art.top - plate.top, art.width, art.height);
+      const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      let left = canvas.width, top = canvas.height, right = 0, bottom = 0;
+      for (let i = 3; i < data.length; i += 4) {
+        if (data[i] < 32) continue;
+        const p = (i - 3) / 4, x = p % canvas.width, y = Math.floor(p / canvas.width);
+        left = Math.min(left, x); right = Math.max(right, x + 1);
+        top = Math.min(top, y); bottom = Math.max(bottom, y + 1);
+      }
+      return [left / canvas.width, 1 - right / canvas.width, top / canvas.height, 1 - bottom / canvas.height];
+    });
+    assert(margins.every(m => m > .02 && m < .15), `FESTA's visible artwork has a small margin on all sides: ${margins}`);
+    const assertSameSignSize = async () => {
+      const sizes = await page.locator(".vt-pin-sign.logo").evaluateAll(signs => signs.map(sign => {
+        const { width, height } = sign.getBoundingClientRect();
+        return { width, height };
+      }));
+      assert(sizes.length >= 3, "compare FESTA with the other Dubai shops");
+      const [first] = sizes;
+      assert(first.height > 0 && Math.abs(first.width / first.height - 116 / 76) < .01);
+      assert(sizes.every(s => Math.abs(s.width - first.width) < .1 && Math.abs(s.height - first.height) < .1),
+        "selected and unselected shop signs use identical windows");
+    };
+    await assertSameSignSize();
+    await page.locator(t("vt-chip-wide")).tap();
+    await page.locator(".vt-map.overview").waitFor();
+    await assertSameSignSize();
+    await openMapList(page);
+    await page.locator(t("vt-row-ch4_dubai_camel")).tap();
+    assert.match(await card.locator(".vt-facility-thumb > span").evaluate(el => getComputedStyle(el).backgroundImage), /map-facilities-fookah-storefront/);
+    assert.match(await page.locator(t("vt-map-name")).innerText(), /待ち合わせ/);
+  }, { ...TALL, pageEntry: entry });
 
   await check("first-shop-errand-shows-lemon-plus-without-scrolling", async page => {
     await page.evaluate(async () => {

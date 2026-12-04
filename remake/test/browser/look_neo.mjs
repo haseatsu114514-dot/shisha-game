@@ -1128,10 +1128,8 @@ async function loadSeeded(page, seed, arg = null) {
   await page.evaluate(async () => { const vn = await import("./js/vn/engine.js"); vn.vnTest.turbo = true; vn.vnTest.choose = () => 0; });
   await press(page, page.locator('[data-test="slot-0"]'));
 }
-/** 保存の共通の下ごしらえ（辻占のオババの出現は済み・文字は即時・音なし）。page.evaluate の中で使う。 */
+/** 保存の共通の下ごしらえ（文字は即時・音なし）。page.evaluate の中で使う。 */
 const SEED_COMMON = `async (core, value, chapter) => {
-  const plan = (await import("./js/daily/fortune-schedule.js")).fortunePlan({ seed: value.seed, chapter });
-  value.flags._fortune_wander = { chapter, shown: plan.map(() => null), used: plan.map(() => true) };
   Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
   core.saveConfig();
 }`;

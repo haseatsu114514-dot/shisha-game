@@ -1157,6 +1157,7 @@ await suite("desert-ride", async check => {
       "three unread Noor café stories are read and saved after the staged talk");
     assert.equal(value.flags._noor_story_water_glass, undefined, "the remaining stories wait for another visit");
     await page.locator(t("pin-ch4_dubai_dunes")).waitFor();
+    assert.match(await page.locator(t("pin-ch4_dubai_dunes")).getAttribute("aria-label"), /サンドボード集合場所/);
     assert.equal(await page.locator(t("pin-ch4_dubai_tour_desk")).count(), 1, "the café stays on the map");
     // 砂丘は昼だけ。宿で夜を越して翌日の昼に出かける
     await go("ch4_dubai_inn");
@@ -1166,6 +1167,7 @@ await suite("desert-ride", async check => {
     await phase(page, "practice");
     value = await get(page);
     assert.equal(value.slot, 1, "the trip spends the daytime action once");
+    assert.equal(value.money, before.money, "the first outing is free");
     assert.equal(value.flags._ch4_desert.outings, 1);
     await page.evaluate(() => { window.__desertRide.autoplay("perfect"); window.__desertRide.setSpeedUp(8); });
     await phase(page, "practiced");

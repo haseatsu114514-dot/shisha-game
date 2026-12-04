@@ -1,0 +1,46 @@
+import assert from "node:assert/strict";
+import { chapterPlanner } from "../js/daily/planner.js";
+import { CH2_NIGHTS } from "../js/chapters/ch2-story-data.js";
+
+const game = (chapter, day, flags = {}) => ({ chapter, day, slot: 0, phase: "daily", flags });
+const cell = (plan, date, slot) => plan.days.find(row => row.date === date)?.slots[slot] || [];
+
+const ch1 = game(1, 8);
+ch1.pendingInvite = { day: 8, slot: 0, event: "__sumi_baito__", sender: "sumi" };
+const one = chapterPlanner(ch1, { nights: { 9: { label: "出場者説明会" } } });
+assert.deepEqual(one.days.map(row => row.number), [8, 9, 10, 11, 12, 13, 14]);
+for (const slot of [0, 1]) assert(cell(one, 8, slot).some(row => row.label === "tonariのシフト"));
+assert(cell(one, 9, 1).some(row => row.label === "出場者説明会"));
+const ch2 = game(2, 18, { _ch2_day1: { startDay: 15 } });
+const nights = Object.fromEntries(CH2_NIGHTS.map(event => [14 + event.day, { ...event, deadline: event.deadline && 14 + event.deadline }]));
+const two = chapterPlanner(ch2, { nights });
+assert.equal(two.days.at(-1).date, 28);
+assert(cell(two, 20, 0).some(e => e.label === "耳鼻科へ"));
+assert(cell(two, 22, 0).some(e => e.label === "KEMURIYAで昼食"));
+
+const ch3 = game(3, 31, { _ch3_prep: { startDay: 30, days: 3 }, _ch3_intro: { startDay: 33, routeVersion: 3, stage: 0 } });
+const prep = chapterPlanner(ch3);
+assert.equal(prep.days[0].prep, true);
+assert.equal(prep.days[2].number, 1);
+assert(cell(prep, 33, 0).some(e => e.label === "東京へ出発"));
+assert.equal(prep.days.at(-1).date, 46);
+ch3.flags._ch3_prep.departed = true;
+ch3.day = 38;
+ch3.tokyoVisits = { plans: [{ status: "booked", characterId: "tsumugi", meetup: { day: 38, slot: 0 }, date: { day: 42, slot: 1 } }] };
+const before = JSON.stringify(ch3);
+const tokyo = chapterPlanner(ch3, { nameOf: () => "つむぎ" });
+assert(cell(tokyo, 38, 0).some(e => e.kind === "booked" && e.label.includes("東京駅")));
+assert(cell(tokyo, 42, 1).some(e => e.kind === "booked" && e.label.includes("つむぎ")));
+assert.equal(JSON.stringify(ch3), before);
+const dubai = chapterPlanner(game(4, 52, { _ch4: { startDay: 47, routeVersion: 2, read: { ch4_festa: true } } }));
+assert(!dubai.days.flatMap(row => row.slots.flat()).some(e => e.label === "FESTA"));
+assert(cell(dubai, 55, 1).some(e => e.label === "記者会見"));
+assert.equal(dubai.days.at(-1).date, 60);
+const ch5 = game(5, 73, { _ch5: { startDay: 62 } });
+const open = chapterPlanner(ch5);
+assert.equal(open.left, null);
+assert(!open.days.some(row => row.goal));
+ch5.flags._ch5.matchDay = 75;
+assert.equal(chapterPlanner(ch5).left, 2);
+assert(chapterPlanner(ch5).days.at(-1).goal);
+console.log("Chapter planner: five chapters, preparation, daily slots, tournament dates, Tokyo visits, two-slot shifts and undated matches passed");

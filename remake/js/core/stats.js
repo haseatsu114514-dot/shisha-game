@@ -248,7 +248,7 @@ export function ensureAffinityLevel(id, level) {
   return next - prevPts;
 }
 
-/** 元の獲得履歴と旧救済量を保持し、未消費分だけ解放。倍率・占い・端数は再適用しない。 */
+/** 元の獲得履歴と旧救済量を保持し、未消費分だけ解放。倍率・端数は再適用しない。 */
 export function releaseAffinity(id) {
   if (!hasAffinity(id)) return 0;
   const legacyKey = `_${id}_story_waiting_pts`;
@@ -405,16 +405,6 @@ function flushAffinityBatch() {
   }
 }
 
-/** 占い師に見てもらった相手と次に会ったときだけ ×1.5（一度きり）。 */
-export const FORTUNE_AFFINITY_MULT = 1.5;
-/** 会って話した加算か。LIME・読むだけの連絡（remote）は会っていないので、占いの効果を使わず残す（台帳 URA07） */
-export const fortuneInPerson = (opts = {}) => opts.source !== "lime" && !opts.remote;
-function fortuneMult(id, opts = {}) {
-  if (state.fortune?.char !== id || !fortuneInPerson(opts)) return 1;
-  delete state.fortune;
-  setTimeout(() => emit("notice", { text: "（占いの効果もあってか、いつもより仲良くなれた気がする）" }), 1400);
-  return FORTUNE_AFFINITY_MULT;
-}
 
 /**
  * 好感度を足す。魅力★で少しだけ伸びやすい（×1.0〜1.2）。
@@ -472,19 +462,17 @@ export function gainAffinity(id, pts, opts = {}) {
     });
     return next - prevPts;
   }
-  let mult = 1 + 0.2 * tier01("charm");
+  const mult = 1 + 0.2 * tier01("charm");
   // 旧報酬の丸めは保ち、盤の上乗せだけを端数台帳へ渡す。小さい恩恵も失わない。
   const boardRate = (growthPerks(state)?.charm || 0) / 100;
   if ((state.lovers || []).includes(id)) {
     if (!bond.private) return;
     releaseLoveAffinity(id);
-    const fortune = fortuneMult(id, opts);
-    mult *= fortune;
     const prevPts = state.lovePts[id] || 0;
     // 元の加算量の半分。1ポイントの会話も2回で1となり、切り捨てて失わない。
     state.loveCarry ||= {};
     const carryBefore = state.loveCarry[id] || 0;
-    const value = (Math.round(pts * mult) + pts * boardRate * fortune) * BOND_PACE + carryBefore;
+    const value = (Math.round(pts * mult) + pts * boardRate) * BOND_PACE + carryBefore;
     const got = Math.floor(value + 1e-9);
     state.loveCarry[id] = Math.max(0, value - got);
     const cap = lovePointCap(id);
@@ -501,8 +489,6 @@ export function gainAffinity(id, pts, opts = {}) {
     return applied;
   }
   releaseAffinity(id);
-  const fortune = fortuneMult(id, opts);
-  mult *= fortune;
   const before = affinityLevel(id);
   const prevPts = state.affinity[id] || 0;
   // 従来の加算量（倍率込みで四捨五入）の85%。旧式（pts×倍率×0.85）は1〜2ptの報酬で従来より増えていた
@@ -510,7 +496,7 @@ export function gainAffinity(id, pts, opts = {}) {
   // LIME返信のみ、整数丸めの後・端数繰り越しの前に倍率を掛ける（丸めで0にならず微量が累積する）
   const scale = opts.source === "lime" ? LIME_AFFINITY_SCALE : 1;
   const carryBefore = state.affinityCarry[id] || 0;
-  const value = (Math.round(pts * mult) + pts * boardRate * fortune) * AFFINITY_PACE * scale + (state.affinityCarry[id] || 0);
+  const value = (Math.round(pts * mult) + pts * boardRate) * AFFINITY_PACE * scale + (state.affinityCarry[id] || 0);
   const got = Math.floor(value + 1e-9);
   state.affinityCarry[id] = Math.max(0, value - got);
   const cap = affinityPointCap(id);

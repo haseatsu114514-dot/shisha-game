@@ -65,7 +65,7 @@ await suite("craft-version", async (check) => {
     assert.equal(evidence.care, "sakurai");
     assert.equal(evidence.flagsUnchanged, true);
     assert.equal(evidence.config, "renewal", "旧設定は保存したまま、大会を含む制作に桜井版を使う");
-    assert.equal(evidence.schema, 30);
+    assert.equal(evidence.schema, 31);
   }, { pageEntry: `${baseURL}?craft=renewal&vote=classic` });
 
   await check("resume-serialized-bench-keeps-recorded-scores", async (page) => {

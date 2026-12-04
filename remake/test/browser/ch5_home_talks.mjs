@@ -43,9 +43,6 @@ async function seed(page, { region = "home", met = {}, read = {}, affinity = {},
     Object.assign(value.finales, finales);
     value.stats = { technique: 60, sense: 60, guts: 60, charm: 60, insight: 60 };
     Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
-    // 辻占のオババが地図の演出を挟まないよう、第5章の出現は済んだことにする（ch5_full_flow と同じ）
-    const fortunePlan = (await import("./js/daily/fortune-schedule.js")).fortunePlan({ seed: value.seed, chapter: 5 });
-    value.flags._fortune_wander = { chapter: 5, shown: fortunePlan.map(() => null), used: fortunePlan.map(() => true) };
     core.saveConfig(); core.save();
   }, { region, met, read, affinity, flags, romanceChoices, finales });
   await page.reload();
