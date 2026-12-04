@@ -259,7 +259,7 @@ assert.equal(M.cateringServedTotal(save({ flags: { [M.CATERING_FLAG]: { served: 
   };
   const files = [...walk("remake/js/"), ...walk("remake/data/"), ...walk("data/")];
   const allowed = ["remake/js/chapters/ch5-catering.js", "remake/js/chapters/ch5-catering-model.js", "remake/js/chapters/ch5-daily.js",
-    "remake/js/core/carry.js", "remake/js/daily/tsumugi-schedule.js", "data/dialogue/ch5_catering.json",
+    "remake/js/core/carry.js", "remake/js/daily/tsumugi-schedule.js", "remake/js/daily/planner.js", "data/dialogue/ch5_catering.json",
     "remake/js/chapters/ch5-catering-origin.js", "data/dialogue/ch5_catering_origin.json"];
   const hits = files.filter(f => /ch5[-_]catering|CATERING_|Catering/.test(readText(f)));
   assert.deepEqual(hits.filter(f => !allowed.includes(f)), [], "ほかの仕組み（心得の盤・大会・エンディング・進行）から参照しない");

@@ -71,7 +71,7 @@ export function departurePrepDefinition({ destination, nightEvents = {}, morning
     departure: true,
     dayLabel: "出発前",
     tournamentName: `${destination}へ発つ日`,
-    nightEvents,
+    nightEvents, morningEvents,
     // 昼の行動を使う朝の場面。読み終えたら昼の行動を使ったことにする（中断・LOADは未読のまま）。
     morningDeparture: async () => {
       const event = morningEvents[state.day];

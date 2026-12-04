@@ -35,9 +35,6 @@ async function seed(page) {
     value.flags._ch3_intro.titleSeen = true;
     // 懐いた後（段階会話を挟まずに画面へ）。
     value.flags._ch3_outings = { tetsuko: 5 };
-    const fortune = await import("./js/daily/fortune-schedule.js");
-    const plan = fortune.fortunePlan({ seed: value.seed, chapter: 3 });
-    value.flags._fortune_wander = { chapter: 3, shown: plan.map(() => null), used: plan.map(() => true) };
     Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
     core.saveConfig();
     Object.assign(core.state, value);

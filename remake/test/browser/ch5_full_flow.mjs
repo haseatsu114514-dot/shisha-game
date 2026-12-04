@@ -22,7 +22,7 @@ const committed = (page, id) => page.waitForFunction(sceneId => window.__remake.
 const mapReady = (page, { day, slot } = {}) => page.waitForFunction(([day, slot]) => {
   const s = window.__remake?.state;
   return s && (day === undefined || s.day === day) && (slot === undefined || s.slot === slot)
-    // 新しく出た行き先（占い師など）の演出中は選べないので、終わるまで待つ
+    // 新しく出た行き先の演出中は選べないので、終わるまで待つ
     && document.querySelector('.map:not(.done):not([data-revealing="true"]) [data-test=pin-tonari]') && !document.querySelector("#modal.show");
 }, [day, slot], { timeout: 60000 });
 async function go(page, pin) {
@@ -46,9 +46,6 @@ async function seed(page) {
         firstDay: 1, resolution: 5, attempts: 1 } };
     value.stats = { technique: 60, sense: 60, guts: 60, charm: 60, insight: 60 };
     Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
-    // 辻占のオババ（章で1〜2回・現れる時間帯は保存の種しだい）が地図の演出を挟まないよう、第5章の出現は済んだことにする（第3・4章の検査と同じ）。
-    const fortunePlan = (await import("./js/daily/fortune-schedule.js")).fortunePlan({ seed: value.seed, chapter: 5 });
-    value.flags._fortune_wander = { chapter: 5, shown: fortunePlan.map(() => null), used: fortunePlan.map(() => true) };
     core.saveConfig(); core.save();
   });
 }
@@ -412,9 +409,6 @@ await suite("ch5-full-flow", async check => {
       Object.assign(value.met, { kumicho: true, kuraudo: true, ageha: true });
       value.stats = { technique: 60, sense: 60, guts: 60, charm: 60, insight: 60 };
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
-      // 辻占のオババ（章で1〜2回・現れる時間帯は保存の種しだい）が地図の演出を挟まないよう、第5章の出現は済んだことにする（第3・4章の検査と同じ）。
-      const fortunePlan = (await import("./js/daily/fortune-schedule.js")).fortunePlan({ seed: value.seed, chapter: 5 });
-      value.flags._fortune_wander = { chapter: 5, shown: fortunePlan.map(() => null), used: fortunePlan.map(() => true) };
       core.saveConfig(); core.save();
     });
     await loadSlot(page, 0);
@@ -465,9 +459,6 @@ await suite("ch5-full-flow", async check => {
       Object.assign(value.met, { steve: true, volk: true, mukai_master: true });
       value.stats = { technique: 60, sense: 60, guts: 60, charm: 60, insight: 60 };
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
-      // 辻占のオババ（章で1〜2回・現れる時間帯は保存の種しだい）が地図の演出を挟まないよう、第5章の出現は済んだことにする（第3・4章の検査と同じ）。
-      const fortunePlan = (await import("./js/daily/fortune-schedule.js")).fortunePlan({ seed: value.seed, chapter: 5 });
-      value.flags._fortune_wander = { chapter: 5, shown: fortunePlan.map(() => null), used: fortunePlan.map(() => true) };
       core.saveConfig(); core.save();
     });
     await loadSlot(page, 0);
@@ -562,8 +553,6 @@ await suite("ch5-full-flow", async check => {
       Object.assign(value.met, { mukai_master: true });
       value.stats = { technique: 60, sense: 60, guts: 60, charm: 60, insight: 60 };
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
-      const fortunePlan = (await import("./js/daily/fortune-schedule.js")).fortunePlan({ seed: value.seed, chapter: 5 });
-      value.flags._fortune_wander = { chapter: 5, shown: fortunePlan.map(() => null), used: fortunePlan.map(() => true) };
       core.saveConfig(); core.save();
     });
     await loadSlot(page, 0);
@@ -636,8 +625,6 @@ await suite("ch5-full-flow", async check => {
       Object.assign(value.met, { tsumugi: true });
       value.stats = { technique: 60, sense: 60, guts: 60, charm: 60, insight: 60 };
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
-      const fortunePlan = (await import("./js/daily/fortune-schedule.js")).fortunePlan({ seed: value.seed, chapter: 5 });
-      value.flags._fortune_wander = { chapter: 5, shown: fortunePlan.map(() => null), used: fortunePlan.map(() => true) };
       core.saveConfig(); core.save();
     });
     await loadSlot(page, 0);
@@ -913,9 +900,6 @@ await suite("ch5-full-flow", async check => {
       Object.assign(value.met, { sheikh: true });
       value.stats = { technique: 60, sense: 60, guts: 60, charm: 60, insight: 60 };
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
-      // 辻占のオババ（章で1〜2回・現れる時間帯は保存の種しだい）が地図の演出を挟まないよう、第5章の出現は済んだことにする（第3・4章の検査と同じ）。
-      const fortunePlan = (await import("./js/daily/fortune-schedule.js")).fortunePlan({ seed: value.seed, chapter: 5 });
-      value.flags._fortune_wander = { chapter: 5, shown: fortunePlan.map(() => null), used: fortunePlan.map(() => true) };
       core.saveConfig(); core.save();
     });
     await loadSlot(page, 0);
@@ -1008,8 +992,6 @@ await suite("ch5-full-flow", async check => {
       for (const who of ["noor", "naru", "faris", "khalil", "sheikh"]) value.flags[`_intro_${who}`] = true;
       value.stats = { technique: 60, sense: 60, guts: 60, charm: 60, insight: 60 };
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
-      const fortunePlan = (await import("./js/daily/fortune-schedule.js")).fortunePlan({ seed: value.seed, chapter: 5 });
-      value.flags._fortune_wander = { chapter: 5, shown: fortunePlan.map(() => null), used: fortunePlan.map(() => true) };
       core.saveConfig(); core.save();
     }, [camel, desert]);
     const dubaiMap = (day, slot) => page.waitForFunction(([day, slot]) => {
@@ -1050,6 +1032,7 @@ await suite("ch5-full-flow", async check => {
     await loadSlot(page, 0);
     await dubaiMap(60, 0);
     assert.deepEqual(await pins(), { ch4_dubai_camel: 1, ch4_dubai_dunes: 1, ch4_dubai_tour_desk: 1 }, "Chapter 4 acquaintances get a way back in");
+    assert.match(await page.locator(dt("pin-ch4_dubai_dunes")).getAttribute("aria-label"), /サンドボード集合場所/);
     const camelLabel = await page.evaluate(async () => (await import("./js/chapters/ch5-dubai.js")).chapterFiveDubaiLeisureSpots()
       .find(spot => spot.id === "ch4_dubai_camel")?.label);
     assert.equal(camelLabel, "Dr.fookah の店先", "They meet Faris at the shop front again before the track");
@@ -1135,6 +1118,9 @@ await suite("ch5-full-flow", async check => {
     assert.equal(state.money, before.money - 6000, "The usual tour fee from the second trip");
     assert.equal(state.stamina, before.stamina, "The trip uses no stamina");
     assert.equal(state.desert.naruMet, false, "Naru is back home and never comes to the Chapter 5 dunes");
+    assert.equal(state.visitedDay.ch4_dubai_dunes, 61);
+    assert.notEqual(state.visitedDay.ch4_dubai_tour_desk, 61, "the meetup is separate from the café visit");
+    assert.equal(state.flags._ch5_shop_stamps?.shops?.ch4_dubai_tour_desk, undefined, "the meetup does not stamp the café");
     ids = await entered();
     for (const id of ["ch5_dubai_dunes_again", "ch4_desert_again", "ch4_desert_sunset_again"]) assert(ids.includes(id), `${id}: ${ids.join(",")}`);
     for (const id of ["ch4_desert_arrive", "ch4_desert_sunset_first", "ch4_desert_naru_arrive", "ch4_noor_meet", "ch4_noor_invite"])
@@ -1172,8 +1158,6 @@ await suite("ch5-full-flow", async check => {
       for (const who of ["noor", "naru", "sheikh"]) value.flags[`_intro_${who}`] = true;
       value.stats = { technique: 60, sense: 60, guts: 60, charm: 60, insight: 60 };
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
-      const fortunePlan = (await import("./js/daily/fortune-schedule.js")).fortunePlan({ seed: value.seed, chapter: 5 });
-      value.flags._fortune_wander = { chapter: 5, shown: fortunePlan.map(() => null), used: fortunePlan.map(() => true) };
       core.saveConfig(); core.save();
     });
     await loadSlot(page, 0); // 選択肢は先頭（告白には「好きです」と答える）
@@ -1252,8 +1236,6 @@ await suite("ch5-full-flow", async check => {
     for (const id of extra.questionDone || []) value.flags[questionDoneKey(id)] = true;
     value.stats = { technique: 60, sense: 60, guts: 60, charm: 60, insight: 60 };
     Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
-    const fortunePlan = (await import("./js/daily/fortune-schedule.js")).fortunePlan({ seed: value.seed, chapter: 5 });
-    value.flags._fortune_wander = { chapter: 5, shown: fortunePlan.map(() => null), used: fortunePlan.map(() => true) };
     core.saveConfig(); core.save();
   }, extra);
   const chapterFiveDubaiMap = (page, day, slot) => page.waitForFunction(([day, slot]) => {
@@ -1298,7 +1280,7 @@ await suite("ch5-full-flow", async check => {
     const spots = await page.evaluate(async () => (await import("./js/chapters/ch5-dubai.js")).chapterFiveDubaiLeisureSpots()
       .map(spot => ({ id: spot.id, label: spot.label, area: spot.area, desc: spot.desc })));
     const desk = spots.find(spot => spot.id === "ch4_dubai_tour_desk");
-    assert.equal(desk.label, "砂漠ツアーのカフェ");
+    assert.equal(desk.label, "カフェ・オアシス");
     assert.doesNotMatch(`${desk.label}${desk.area}${desk.desc}`, /宿/, "Hajime stays at the Sheikh's residence, not the inn");
     assert.equal(spots.find(spot => spot.id === "ch4_dubai_camel").label, "Dr.fookah の店先");
     await listenScenes(page, ["いらっしゃいませ", "日本に帰ったんじゃ", "日本の子", "大会の準備"]);

@@ -34,7 +34,7 @@ export function chapterFourPrepEvents(prep) {
   const firstDay = prep.startDay;
   return {
     morningEvents: {
-      [firstDay]: { done: () => chapterFourRead(state, "ch4_sumi_training"), run: () => readPrologueScene("ch4_sumi_training") },
+      [firstDay]: { label: "スミさんと特訓", done: () => chapterFourRead(state, "ch4_sumi_training"), run: () => readPrologueScene("ch4_sumi_training") },
     },
     nightEvents: {
       [firstDay]: { id: "_ch4_prep_strategy", schedule: "fixed", pin: "tonari", teaser: "tonari", label: "持っていく配合",

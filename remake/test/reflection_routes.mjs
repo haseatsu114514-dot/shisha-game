@@ -154,7 +154,6 @@ for (const chapter of [3, 4]) {
   const { CH3_TOKYO_SPOTS } = await import("../js/chapters/ch3-tokyo-daily.js");
   const { TOKYO_SPOTS } = await import("../js/chapters/ch5-tokyo.js");
   const { PLACE_JA } = await import("../js/daily/growth-board-screen.js");
-  const fortune = await import("../js/daily/fortune-schedule.js");
   const benten = [CH3_TOKYO_SPOTS.find(s => s.id === "ch3_tokyo_shrine"), TOKYO_SPOTS.find(s => s.id === "ch5_tokyo_shrine")];
   for (const spot of benten) {
     assert.deepEqual([spot.label, spot.area, spot.x, spot.y, spot.preview], ["池の弁天堂", "公園の池", 91, 73, "bg_tokyo_benten"], spot.id);
@@ -170,15 +169,7 @@ for (const chapter of [3, 4]) {
     .dialogues.find(d => d.dialogue_id === reflection.REFLECT_PLACES.tokyo_shrine.scene).lines.map(line => line.text).join("");
   assert.match(scene, /池/); assert.match(scene, /お堂/); assert.match(scene, /願い事はしない/); assert.doesNotMatch(scene, /神社|鳥居|路地/);
   // 路上占いの東京の出る場所（種を変えて全部集める）
-  const fortuneSpots = new Map();
-  for (let seed = 1; seed <= 60; seed++) for (const chapter of [3, 5]) {
-    const save = { seed, chapter, day: 40, slot: 0, flags: {} };
-    if (!fortune.placeFortuneNow(save, "tokyo")) continue;
-    const at = fortune.fortunePosition(save);
-    fortuneSpots.set(`${at.x},${at.y}`, { id: `fortune:${at.area}`, ...at });
-  }
-  assert(fortuneSpots.size >= 2, "路上占いの東京の場所を集められる");
-  const others = [...CH3_TOKYO_SPOTS, ...TOKYO_SPOTS, ...Object.values(tokyo.TOKYO_MAP_PLACES), ...tokyo.TOKYO_MAP_LANDMARKS, ...fortuneSpots.values()]
+  const others = [...CH3_TOKYO_SPOTS, ...TOKYO_SPOTS, ...Object.values(tokyo.TOKYO_MAP_PLACES), ...tokyo.TOKYO_MAP_LANDMARKS]
     .filter(place => !["ch3_tokyo_shrine", "ch5_tokyo_shrine", "shrine", "pond"].includes(place.id));
   for (const place of others) {
     assert(Math.abs(place.x - 91) >= 6 || Math.abs(place.y - 73) >= 10, `池の弁天堂と ${place.id}（${place.x},${place.y}）が近すぎる`);

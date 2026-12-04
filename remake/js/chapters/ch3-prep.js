@@ -21,7 +21,7 @@ export function chapterThreePrepEvents(prep) {
   const lastDay = prep.startDay + prep.days - 1;
   return {
     morningEvents: {
-      [lastDay]: { done: () => !!state.flags._ch3_prep_clinic,
+      [lastDay]: { label: "耳鼻科の再診", done: () => !!state.flags._ch3_prep_clinic,
         run: () => readOnce("_ch3_prep_clinic", "ch3_prep_clinic", BG("bg_street_day")) },
     },
     nightEvents: {

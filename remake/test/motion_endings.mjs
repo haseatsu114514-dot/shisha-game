@@ -157,8 +157,7 @@ async function checkScene(name, viewport, label, variant = null, stallPenFrames 
             { speaker: "minto", text: "チェキ、できたよ。" },
           ] });
           await shown; engine.hooks.onCg = previous;
-        } else if (name === "tarot") await motions.tarotFlip("tsumugi");
-        else if (name === "gift") await motions.giftOpen("suyaki_tsumugi");
+        } else if (name === "gift") await motions.giftOpen("suyaki_tsumugi");
         else if (name === "shift") await motions.shiftClose();
         else if (name === "shark") await motions.sharkSwim(mid);
         else if (name === "sketch") await motions.sketchIn(mid, data.bgUrl("bg_home", "day"));
@@ -500,8 +499,8 @@ try {
   const alternatesOnly = process.argv.includes("--alternates-only");
   if (!alternatesOnly) { await checkDateType(); await checkShiftSign(); }
   if (!alternatesOnly) {
-    for (const name of ["door", "cheki", "tarot", "gift", "shift", "shark", "sketch", "dawn-sun", "dawn-cloud", "dawn-rain", "dawn-sick"]) await checkScene(name, desktop, "desktop");
-    for (const name of ["door", "cheki", "tarot", "gift", "shift", "shark", "sketch", "dawn-rain"]) await checkScene(name, mobile, "mobile");
+    for (const name of ["door", "cheki", "gift", "shift", "shark", "sketch", "dawn-sun", "dawn-cloud", "dawn-rain", "dawn-sick"]) await checkScene(name, desktop, "desktop");
+    for (const name of ["door", "cheki", "gift", "shift", "shark", "sketch", "dawn-rain"]) await checkScene(name, mobile, "mobile");
   }
   // 共通のペン・finish()を使う別案も確認（採用の変更はしない）。
   await checkScene("cheki", desktop, "alternate-a", "a");
@@ -518,7 +517,7 @@ try {
         const watch = () => { played = Math.max(played, document.querySelectorAll("#fx .mo").length); };
         const timer = setInterval(watch, 16); // 演出中に実際の層が出たか（省略なら一度も出ない）
         await T.motions.chekiShot(T.data.cgUrl("cg_minto_first_cheki"), () => placed++);
-        await T.motions.tarotFlip("tsumugi"); await T.motions.giftOpen("suyaki_tsumugi"); await T.motions.shiftClose();
+        await T.motions.giftOpen("suyaki_tsumugi"); await T.motions.shiftClose();
         await T.motions.sharkSwim(() => mid++);
         await T.motions.sketchIn(() => mid++, T.data.bgUrl("bg_home", "day"));
         clearInterval(timer);

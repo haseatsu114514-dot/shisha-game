@@ -133,7 +133,6 @@ synthetic("spots.js", {
   visitChar: async (id) => { visitCalls.push(id); return true; },
   hasNewStory: () => storyReady,
 });
-synthetic("fortune-rumor.js", { hearFortuneRumor: async () => false });
 synthetic("session.js", { DRILLS: {} });
 synthetic("weather.js", { isRainy: () => false });
 // 店番（フロア営業・TFL62）の画面は差し替える。チュートリアルはすぐ済み、営業は floorOutcome を返す（null＝途中で LOAD・中断）

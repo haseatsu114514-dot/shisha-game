@@ -413,7 +413,6 @@ assert.deepEqual(entryFailures,[],'calendar entry regressions');
   spotEncounterDue:()=>null,quietSpotPool:()=>[],recordSpotEncounter:noop,spotFollowupDue:()=>null,
   hiyoriShopEncounterDue:()=>false,meetHiyoriAtTonari:async()=>false,tsumugiAtTonari:()=>false,
   maybeRecruitTrpgMember:async()=>false,trpgSpot:()=>null,samechanSpot:()=>null,cinemaSpot:()=>null,
-  fortuneHere:()=>false,fortunePosition:()=>({x:0,y:0,area:''}),
   growthEnabled:()=>false,hidaneTotal:()=>0,cinemaDiscovered:()=>false,cinemaIntroductionDue:()=>false,
   axeBarDiscovered:()=>false,AXE_BAR:{id:'axe_bar',kind:'axe'},
   cafeIdeaDue:()=>false,pickCafeIdea:()=>null,ideaDialogue:()=>null,markCafeIdea:()=>'',

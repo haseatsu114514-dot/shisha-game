@@ -18,7 +18,7 @@ import { runDaily } from "../daily/calendar.js";
 import { showHud } from "../daily/hud.js";
 import { addMoney, addStamina, earnStat, gainAffinity, paidAction, earnSceneCompletion } from "../core/stats.js";
 import { openShop } from "../daily/shop.js";
-import { fortuneSpot, TOKYO_VISIT_COST, quietTurn } from "../daily/spots.js";
+import { TOKYO_VISIT_COST, quietTurn } from "../daily/spots.js";
 import { TOKYO_GYM_SCENES, TOKYO_GYM_IDS, TOKYO_GYM_TURN } from "./ch3-activity-progress.js";
 import { spendableMoney } from "../core/travel-budget.js";
 import { ROKURO_PLACE, kilnPiece, workshopOpen } from "../core/rokuro.js";
@@ -156,7 +156,7 @@ export function chapterThreeTokyoSpots() {
     if (entry.place === "shrine") return canReflect(state);
     if (entry.place === "club") return night;
     return true;
-  }).map(entry => entry.place === "kumogama" && kilnPiece(state) ? { ...entry, kind: "shop", noTime: true } : entry).concat([fortuneSpot(TOKYO)].filter(Boolean)); // 辻占のオババは東京にも現れる（章で1〜2回・理由は語らない。VOL15）
+  }).map(entry => entry.place === "kumogama" && kilnPiece(state) ? { ...entry, kind: "shop", noTime: true } : entry);
 }
 
 // ---- 読む -------------------------------------------------------------------------------
@@ -277,7 +277,7 @@ export async function runChapterThreeTokyo(io) {
 }
 
 const OUTING_IDS = OUTING_DIALOGUE_IDS; // 通いの小会話（AFB02）も含む外出の台本
-export const TOKYO_DAILY_IDS = Object.freeze([...ROOM_REST_IDS, "ch3_tokyo_fortune"]);
+export const TOKYO_DAILY_IDS = Object.freeze([...ROOM_REST_IDS]);
 // 綾取・スティーブ・ヴォルクの♥3の友人の外出（#3097 PR-H）。LIME の誘い lime_outing_<id>_1 の accept_event で、
 // daily/calendar.js の約束の処理が再生して _outing_done_<id> を立てる。大会後の寄り道（ch3-aftermath-progress.js）と同じ台本。
 export const RIVAL_OUTING_FILES = Object.freeze({ ch3_rivals: ["outing_ayatori_1", "outing_steve_1"], ch3_volk: ["outing_volk_1"] });

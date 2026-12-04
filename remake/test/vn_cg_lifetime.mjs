@@ -85,7 +85,7 @@ async function publicCallerCase(kind) {
     DB:{dialogues:{}}, currentBgm:()=>null, cgUrl:id=>'/'+id+'.png', loadVnFonts:async()=>[],
     imageReady:url=>url==='/old.png' && kind==='image-abort' ? image.promise : Promise.resolve(true),
     nextFrame:()=>Promise.resolve(), chekiShot:(_url,cb)=>{shutter=cb;return shot.promise;},
-    fortuneChoiceIndex:()=>-1,formatHtml:s=>s,stripTags:s=>s,SE:{select(){}}};
+    formatHtml:s=>s,stripTags:s=>s,SE:{select(){}}};
   const mod=new vm.SourceTextModule(source,{context,importModuleDynamically:specifier=>mockTitleImport(specifier,context)});
   await mod.link(async specifier=>{
     const names=[...source.matchAll(/import\s*\{([^}]+)\}\s*from\s*"([^"]+)"/g)]

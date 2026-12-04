@@ -28,14 +28,14 @@ const STANDING_FACE_X = {
     maki: 479, mashiro: 443, master_hookah: 413.5, minto: 485, mukai_master: 410.5,
     sensu: 407, naru: 450.5, noor: 400.5, pakki: 488, kuraudo: 465, rio: 404, sai: 466.5,
     samechan: 460.5, sheikh: 426, steve: 493.5, sumi: 432, tsumugi: 428,
-    uranaishi: 406.5, volk: 478, yoru: 411.5, meguru: 412.5,
+    volk: 478, yoru: 411.5, meguru: 412.5,
   },
   new: {
     adam: 429, ageha: 480, da_silva: 503, dr_charcoal: 385, emil: 476.5, hajime: 483.5,
     hiyori: 502, kumicho: 471.5, ayatori: 419.5, uezono: 408, maki: 479, mashiro: 444,
     master_hookah: 410, minto: 419, mukai_master: 384, sensu: 402.5, naru: 430, kuraudo: 471,
     sai: 480.5, samechan: 458.5, sheikh: 397, steve: 474.5, sumi: 417, tsumugi: 435,
-    uranaishi: 384.5, volk: 485, yoru: 417, meguru: 415,
+    volk: 485, yoru: 417, meguru: 415,
   },
 };
 // asset_sources/character-intros/graphic-20261031/heads.json の顔中心 (1024px)。
@@ -47,7 +47,7 @@ const GRAPHIC_FACE_X = {
   maki: 528, mashiro: 496, master_hookah: 500, minto: 512, mukai_master: 535,
   sensu: 448, naru: 464, noor: 470, oneesan: 480, pakki: 520, kuraudo: 496,
   rio: 512, sai: 512, samechan: 528, sheikh: 505, steve: 560, sumi: 480,
-  tsumugi: 512, uranaishi: 480, volk: 544, yoru: 520, meguru: 482,
+  tsumugi: 512, volk: 544, yoru: 520, meguru: 482,
 };
 const targetFaceX = (id, frame) => frame.left + frame.width * (GRAPHIC_FACE_X[id] ?? 512) / 1024;
 const EASE = {

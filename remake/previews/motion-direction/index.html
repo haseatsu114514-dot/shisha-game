@@ -168,24 +168,6 @@ section { display: grid; gap: 28px; min-width: 0; }
 .band .pre { font-size: 1.9cqw; font-weight: 700; letter-spacing: 0.14em; color: #5b3f78; line-height: 1.3; }
 .stage .band .t { display: block; color: #1a0f24; font-size: 4.5cqw; line-height: 1.2; letter-spacing: 0.02em; white-space: nowrap; }
 
-/* 見本4: 占い */
-[data-demo="tarot"] .table { transform-origin: 30% 60%; }
-[data-demo="tarot"] .shade { background: linear-gradient(105deg, #0a0410d9 0%, #0a04108c 38%, transparent 64%); }
-[data-demo="tarot"] .lantern { background: radial-gradient(20cqw 18cqw at 97% 12%, #ffc97a80, transparent 70%); mix-blend-mode: screen; opacity: 0; }
-.card { position: absolute; left: 0; top: 0; width: 15.6cqw; aspect-ratio: 420 / 690; opacity: 0; }
-.card .face { position: absolute; inset: 0; border-radius: 0.9cqw; background-size: cover; background-position: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 0 0 1px #1a0d2466; overflow: hidden; }
-.card .front { transform: perspective(90cqw) rotateY(-180deg); }
-.card .front::after { content: ""; position: absolute; inset: -20% -60%; background: linear-gradient(100deg, transparent 42%, #fff6d9cc 50%, transparent 58%); translate: -70% 0; mix-blend-mode: screen; }
-.card-shadow { position: absolute; left: 0; top: 0; width: 15.6cqw; aspect-ratio: 420 / 690; border-radius: 1cqw; background: #05020a; filter: blur(1.2cqw); opacity: 0; }
-/* 札の表: 絵が届くまで（#3278）は、表の枠の窓に札の名前を題字で組んだ仮の表 */
-.card .front .arc { position: absolute; left: 12.7%; right: 12.8%; top: 11.1%; bottom: 9.9%; display: grid; place-content: center; justify-items: center; gap: 0.5cqw; color: #3b1c43; text-align: center; }
-.card .front .arc b { font-family: var(--display); font-size: 1.7cqw; letter-spacing: 0.3em; color: #8a6424; }
-.card .front .arc em { font-family: var(--display); font-style: normal; font-size: 4.6cqw; line-height: 1; }
-.card .front .arc small { font-size: 0.75cqw; letter-spacing: 0.32em; font-weight: 700; color: #8a6424; }
-.card .front .arc span { margin-top: 1.4cqw; font-size: 0.62cqw; line-height: 1.5; color: #7b6688; }
-[data-demo="tarot"] .band { bottom: 10.5cqw; width: 45cqw; }
-[data-demo="tarot"] .band .t { font-size: 6.6cqw; letter-spacing: 0.14em; }
-
 /* 見本5: 贈り物 */
 [data-demo="gift"] .dark { background: linear-gradient(to top, #0b0612e6 0%, #0b061280 40%, #0b061233 100%); }
 [data-demo="gift"] .pool { background: radial-gradient(30cqw 9cqw at 35% 76%, #05020ab3, transparent 70%), radial-gradient(36cqw 30cqw at 35% 44%, #fff0d24d, transparent 70%); }
@@ -242,7 +224,7 @@ footer { color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); 
   <p class="eyebrow"><span>水煙前線 -EN:CODE-</span><span>モーション改善案</span><span>2026-11-11</span></p>
   <h1><span>演出を、</span><span><span class="gold">ゲームの絵</span>で</span><span>作り直す</span></h1>
   <p class="lead measure">いま入っている演出28種類を、実機で通常の速さで再生して見直しました。しょぼく、ちぐはぐに見える原因は共通です。背景もカットインも描き込まれた絵なのに、演出だけが紫の平らな図形でコードから描かれています。</p>
-  <p class="lead measure">直し方も共通です。図形をやめて、その場の背景と、採用済みの登場カットインの絵柄で作ります。下に動く見本を6つ置きました。占いの札のほかは、ゲームにすでにある絵だけで作っています。</p>
+  <p class="lead measure">直し方も共通です。図形をやめて、その場の背景と、採用済みの登場カットインの絵柄で作ります。下に動く見本を5つ置きました。</p>
 </header>
 
 <section id="diagnosis">
@@ -264,7 +246,6 @@ footer { color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); 
   <div class="board bad">
     <h3>浮いている10個 <small>紫の面に、コードで描いた図形</small></h3>
     <ul class="shots">
-      <li><img src="stills/now-tarot.webp" alt="占い。めくった札が白紙"><span>占い：めくった札が白紙</span></li>
       <li><img src="stills/now-door.webp" alt="帰宅の扉。線で描いた四角い扉"><span>帰宅：線で描いた扉</span></li>
       <li><img src="stills/now-shift.webp" alt="バイト終業。紫の丸い札に CLOSED"><span>バイト終業：店内が紫で隠れる</span></li>
       <li><img src="stills/now-cheki.webp" alt="チェキ。紫の地に小さな写真と虫めがね"><span>チェキ：主役の写真が小さい</span></li>
@@ -301,7 +282,7 @@ footer { color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); 
 <section id="samples">
   <div class="sec-head">
     <h2>動く見本</h2>
-    <p class="measure">左がいまの本編の録画、右が改善案です。画面を押すと再生します。右は、ゲームにすでにある絵と、Codex に作ってもらった占いの札（Issue #3254）で作っています。</p>
+    <p class="measure">左がいまの本編の録画、右が改善案です。画面を押すと再生します。</p>
   </div>
 
   <article class="sample" id="sample-cut">
@@ -375,34 +356,6 @@ footer { color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); 
     </ul>
   </article>
 
-  <article class="sample" id="sample-tarot">
-    <div class="sample-head"><span class="no">見本 4</span><h3>占い</h3><span class="freq">占うたび</span></div>
-    <div class="pair">
-      <figure class="side now"><figcaption><span class="tag">いま（本編の録画）</span><button class="btn" data-play="now">再生</button></figcaption>
-        <div class="stage" tabindex="0" role="button" aria-label="いまの占いを再生"><video muted playsinline preload="metadata" poster="clips/tarot.webp" src="clips/tarot.mp4"></video></div></figure>
-      <figure class="side new"><figcaption><span class="tag">改善案</span><button class="btn" data-play="new">再生</button></figcaption>
-        <div class="stage" data-demo="tarot" tabindex="0" role="button" aria-label="改善案の占いを再生">
-          <img class="L scene" alt="" data-img="backgrounds/bg_street_night.webp">
-          <div class="L set">
-            <img class="L table" alt="" data-img="ui/character_intros/graphic/bg_uranaishi.webp">
-            <div class="L shade"></div>
-            <div class="L lantern"></div>
-          </div>
-          <i class="card-shadow s0"></i><i class="card-shadow s2"></i>
-          <div class="card c0"><i class="face back"></i></div>
-          <div class="card c2"><i class="face back"></i></div>
-          <i class="card-shadow s1"></i>
-          <div class="card c1"><i class="face back"></i><i class="face front"><span class="arc"><b>XVII</b><em>星</em><small>THE STAR</small><span>絵は Codex に依頼中<br>（Issue #3278）</span></span></i></div>
-          <div class="band"><small>つむぎを占った札</small><span class="t">XVII 星</span></div>
-        </div></figure>
-    </div>
-    <div class="tools"><button class="btn main" data-play="both">見比べる</button></div>
-    <ul class="notes">
-      <li>舞台は占い師の登場カットインの背景。札の裏は、その絵に描かれている札を手本に Codex が描いたものです（Issue #3254）。</li>
-      <li>札の表は、占う相手ごとに「その人っぽい」大アルカナを1枚（つむぎなら XVII 星）。相手の絵柄・顔・名前は札に出しません。白紙の札はなくなります。</li>
-      <li>札の裏と表の枠は Codex が描いたもの（Issue #3254）。19人分の札の絵は Codex に依頼中（Issue #3278）で、見本の表は届くまでの仮として札の名前だけを組んでいます。約 5 秒（いまは 4.5 秒）。</li>
-    </ul>
-  </article>
 
   <article class="sample" id="sample-gift">
     <div class="sample-head"><span class="no">見本 5</span><h3>贈り物</h3><span class="freq">絆の締めくくりに1回ずつ</span></div>
@@ -477,7 +430,6 @@ footer { color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); 
       <tr><th>配送便</th><td><span class="v drop">やめる</span></td><td>飛行機と同じ窓の図形</td><td>ふつうの切り替えと題字だけにする</td><td>不要</td></tr>
       <tr class="group"><th colspan="5">人との出来事</th></tr>
       <tr><th>チェキ</th><td><span class="v redo">作り直す</span></td><td>紫の地、カメラの図形、写真が小さい。10 秒</td><td>みんとの絵柄を舞台に、写真を主役の大きさで。落書きの書き順はいまのものを活かす。5 秒</td><td>マーカー2本（届いた）</td></tr>
-      <tr><th>占い</th><td><span class="v redo">作り直す</span></td><td>紫の札をめくると白紙</td><td>見本4</td><td>札の裏と表の枠（届いた）</td></tr>
       <tr><th>贈り物</th><td><span class="v redo">作り直す</span></td><td>白い箱の図形と紙吹雪</td><td>見本5</td><td>不要</td></tr>
       <tr><th>サメちゃんとの出会い</th><td><span class="v redo">作り直す</span></td><td>紫の口と三角の牙</td><td>サメちゃんの絵柄と店の青で。牙の図形はやめる</td><td>不要</td></tr>
       <tr><th>ガラガラくじ</th><td><span class="v out">対象外</span></td><td>既定の配色が紫1色で、店の絵と合わない</td><td>くじのチャットが、Codex の絵で作り直している（PR #3212・Issue #3228・PR #3251）。この計画では触らない</td><td>—</td></tr>
@@ -509,20 +461,19 @@ footer { color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); 
   </div>
   <ol class="steps">
     <li><b>毎日見る5つ</b><p>場面の切り替え、マップから店へ、帰宅、就寝から翌朝へ、DAY カード。新しい絵は不要。ゲーム全体の印象がいちばん変わります。</p></li>
-    <li><b>人との出来事4つ</b><p>占い、贈り物、チェキ、サメちゃん。登場カットインの絵柄を舞台にします。新しい絵は不要。</p></li>
-    <li><b>絵が要る4つ</b><p>バイト終業（閉店の札）、スケッチ（タブレットとペン）、飛行機（機内の窓の席と雲海）、龍の煙（一枚絵）。龍の煙のほかの絵は、占いの札とチェキのマーカーとあわせて11枚とも Codex から届いています（Issue #3254・<code>remake/img/ui/transitions/</code>）。</p></li>
+    <li><b>人との出来事3つ</b><p>贈り物、チェキ、サメちゃん。登場カットインの絵柄を舞台にします。新しい絵は不要。</p></li>
+    <li><b>絵が要る4つ</b><p>バイト終業（閉店の札）、スケッチ（タブレットとペン）、飛行機（機内の窓の席と雲海）、龍の煙（一枚絵）。</p></li>
     <li><b>残りと資料</b><p>新幹線、電車、回想、フィナーレ、敗北と再挑戦、大会の2つ。配送便の窓はやめます。あわせて資料の「画像を使わない」「紫1色」の約束を、上の5つの決まりへ書き換えます。</p></li>
   </ol>
   <div class="sec-head"><h3>決めたこと（2026-11-11）</h3><p class="measure">オーナーの返事「方向の決定は任せる」を受けて、残りはこちらで決めました。</p></div>
   <ol class="asks">
     <li>この方向（ゲームの絵で作り直す）で進める。</li>
     <li>場面の切り替えは A（煙のにじみ）を標準にする。B（網点）は使わない。</li>
-    <li>占いの札の表に、占う相手の絵柄は使わない（オーナー指示）。相手ごとに「その人っぽい」大アルカナを1枚決め、人物・顔・名前のない札の絵を Codex に依頼した（Issue #3278・19枚）。</li>
     <li>Codex から届いた11枚（Issue #3254）は採用する。</li>
     <li>「残す」とした5つ（LIME 交換・プリクラ・章題・登場カットイン・「???」の走査）はそのまま残す。</li>
     <li>ガラガラくじは、くじのチャットに任せてこの計画から外す。</li>
   </ol>
-  <footer>見本は本編に未接続です。新しく作った絵は占いの札の裏と表の枠だけで、Codex が Issue #3254 で描きました。札の表の絵（19人分）は Issue #3278 で依頼中です。いまの録画は 2026-11-11 の main を 1280×720・通常の速さで再生したものです。</footer>
+  <footer>見本は本編に未接続です。いまの録画は 2026-11-11 の main を 1280×720・通常の速さで再生したものです。</footer>
 </section>
 
 </div>
@@ -803,70 +754,6 @@ const PICK = "translate(25.2cqw, 14.6cqw) rotate(-2deg) scale(1.5)";            
 const place = (p, extra = "") => `translate(${p.x}cqw, ${p.y}cqw) rotate(${p.r}deg) ${extra}`.trim();
 const under = (p) => place({ ...p, x: p.x + 0.5, y: p.y + 0.9 });
 const FACE = { back: (deg) => `perspective(90cqw) rotateY(${deg}deg)`, front: (deg) => `perspective(90cqw) rotateY(${deg - 180}deg)` };
-DEMOS.tarot = {
-  async rest(stage) {
-    stop(stage);
-    anim($(".set", stage), SET_ON, { duration: 0 });
-    anim($(".table", stage), [{ transform: "scale(1.06)" }], { duration: 0 });
-    anim($(".lantern", stage), [{ opacity: 0.8 }], { duration: 0 });
-    [0, 2].forEach((i) => {
-      anim($(`.c${i}`, stage), [{ opacity: 1, filter: "brightness(.5)", transform: place(ASIDE[i]) }], { duration: 0 });
-      anim($(`.s${i}`, stage), [{ opacity: 0.5, transform: under(ASIDE[i]) }], { duration: 0 });
-    });
-    anim($(".c1", stage), [{ opacity: 1, transform: PICK }], { duration: 0 });
-    anim($(".c1 .back", stage), [{ transform: FACE.back(180) }], { duration: 0 });
-    anim($(".c1 .front", stage), [{ transform: FACE.front(180) }], { duration: 0 });
-    anim($(".s1", stage), [{ opacity: 0.6, transform: "translate(27cqw, 17.6cqw) rotate(-2deg) scale(1.52)" }], { duration: 0 });
-    anim($(".band", stage), [{ translate: "0 0" }], { duration: 0 });
-  },
-  async run(stage, live) {
-    stop(stage);
-    const set = $(".set", stage), scene = $(".scene", stage), band = $(".band", stage);
-    await sleep(450); if (!live()) return;
-    // 1. 占い師の卓へ（斜めに切り替わる）
-    anim(scene, [{ filter: "brightness(1)" }, { filter: "brightness(.6)" }], { duration: 400 });
-    anim(set, SET_IN, { duration: 520, easing: EASE.inOut });
-    anim($(".table", stage), [{ transform: "scale(1.12)" }, { transform: "scale(1.06)" }], { duration: 4400, easing: "linear" });
-    anim($(".lantern", stage), [{ opacity: 0 }, { opacity: 0.85 }, { opacity: 0.6 }, { opacity: 0.9 }, { opacity: 0.7 }], { duration: 3800, delay: 300, easing: "ease-in-out" });
-    await sleep(430); if (!live()) return;
-    // 2. 札が3枚、卓の奥から配られる
-    DEAL.forEach((p, i) => {
-      const from = `translate(74cqw, 6cqw) rotate(${38 + i * 9}deg) scale(.82)`;
-      anim($(`.c${i}`, stage), [{ opacity: 0, transform: from }, { opacity: 1, offset: 0.2 }, { opacity: 1, transform: place(p) }], { duration: 520, delay: i * 120 });
-      anim($(`.s${i}`, stage), [{ opacity: 0, transform: `translate(76cqw, 9cqw) rotate(${38 + i * 9}deg)` }, { opacity: 0.5, transform: under(p) }], { duration: 520, delay: i * 120 });
-    });
-    await sleep(1020); if (!live()) return;
-    // 3. 両脇が退いて暗くなり、真ん中の1枚が持ち上がってめくられる
-    [0, 2].forEach((i) => {
-      anim($(`.c${i}`, stage), [{ opacity: 1, filter: "brightness(1)", transform: place(DEAL[i]) }, { opacity: 1, filter: "brightness(.5)", transform: place(ASIDE[i]) }], { duration: 520 });
-      anim($(`.s${i}`, stage), [{ opacity: 0.5, transform: under(DEAL[i]) }, { opacity: 0.5, transform: under(ASIDE[i]) }], { duration: 520 });
-    });
-    const c1 = $(".c1", stage);
-    anim($(".s1", stage), [
-      { opacity: 0.5, transform: under(DEAL[1]) },
-      { opacity: 0.3, transform: "translate(28cqw, 19.5cqw) rotate(-2deg) scale(1.66)", offset: 0.6 },
-      { opacity: 0.6, transform: "translate(27cqw, 17.6cqw) rotate(-2deg) scale(1.52)" },
-    ], { duration: 1080, easing: EASE.inOut });
-    anim($(".c1 .back", stage), [{ transform: FACE.back(0) }, { transform: FACE.back(180) }], { duration: 560, delay: 300, easing: EASE.inOut });
-    anim($(".c1 .front", stage), [{ transform: FACE.front(0) }, { transform: FACE.front(180) }], { duration: 560, delay: 300, easing: EASE.inOut });
-    await fin(anim(c1, [
-      { opacity: 1, transform: place(DEAL[1], "scale(1)"), easing: EASE.inOut },
-      { opacity: 1, transform: "translate(25.2cqw, 12.4cqw) rotate(0deg) scale(1.32)", offset: 0.32, easing: EASE.inOut },
-      { opacity: 1, transform: "translate(25.2cqw, 12.8cqw) rotate(-3deg) scale(1.6)", offset: 0.78, easing: EASE.out },
-      { opacity: 1, transform: PICK },
-    ], { duration: 1080, easing: "linear" }));
-    if (!live()) return;
-    // 4. 金の光が表を走り、誰の札かを帯で
-    $(".c1 .front", stage).animate([{ translate: "-70% 0" }, { translate: "70% 0" }], { duration: 750, easing: EASE.inOut, pseudoElement: "::after" });
-    anim(band, [{ translate: "110% 0" }, { translate: "0 0" }], { duration: 520, delay: 140 });
-    await sleep(1800); if (!live()) return;
-    // 5. 帯と札が退いて、元の場面へ戻る
-    anim(band, [{ translate: "0 0" }, { translate: "110% 0" }], { duration: 360, easing: EASE.in });
-    $$(".card, .card-shadow", stage).forEach((n) => anim(n, [{ opacity: getComputedStyle(n).opacity }, { opacity: 0 }], { duration: 300, delay: 80 }));
-    anim(scene, [{ filter: "brightness(.6)" }, { filter: "brightness(1)" }], { duration: 520, delay: 200 });
-    await fin(anim(set, SET_OUT, { duration: 520, delay: 200, easing: EASE.inOut }));
-  },
-};
 
 // 見本5
 DEMOS.gift = {

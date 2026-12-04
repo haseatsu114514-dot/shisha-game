@@ -42,8 +42,6 @@ export async function seedChapterThree(page, { cards = false } = {}) {
     if (!progress.departChapterThree(value)) throw new Error("Departure failed");
     value.flags._ch3_intro.titleSeen = true;
     if (cards) Object.assign(value.flags._ch3_intro, { routeVersion: 2, prologueStep: 4 });
-    const plan = (await import("./js/daily/fortune-schedule.js")).fortunePlan({ seed: value.seed, chapter: 3 });
-    value.flags._fortune_wander = { chapter: 3, shown: plan.map(() => null), used: plan.map(() => true) };
     Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false }); core.saveConfig();
     Object.assign(core.state, value); core.save();
     if (cards) core.requestResumeOnBoot();
@@ -62,8 +60,6 @@ export async function seedChapterFive(page) {
         aftermath: 0, finale: 0, finaleScenes: null, won: null, secondCup: null },
       _ch5_match_scheduled: false, _ch5_match_started: false, _ch5_after_party: true, _ch5_region_started: true };
     value.stats = { technique: 60, sense: 60, guts: 60, charm: 60, insight: 60 };
-    const plan = (await import("./js/daily/fortune-schedule.js")).fortunePlan({ seed: value.seed, chapter: 5 });
-    value.flags._fortune_wander = { chapter: 5, shown: plan.map(() => null), used: plan.map(() => true) };
     Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false }); core.saveConfig(); core.save();
   });
 }
