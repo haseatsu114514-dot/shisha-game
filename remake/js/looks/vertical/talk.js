@@ -11,6 +11,7 @@ import { portraitStillUrl } from "./stills.js";
 import { bodyAxis } from "./body-axis.js";
 import { FRAMES } from "../../vn/conversation-cutin.js";
 import { activeDialogueId, activeSpeaker, isActiveDialogueLine } from "../../vn/engine.js";
+import { phraseChunks } from "../../vn/text.js";
 
 const DEFAULT_ACC = "#c3b0ff";
 const CH1_PAKKI_DIALOGUES = new Set(["ch1_tournament_opening", "ch1_tournament_r1_end"]);
@@ -295,7 +296,7 @@ export function createTalkScene(frame) {
           type: "button", style: { "--i": String(index) },
           dataset: { index: String(index), test: `vt-choice-${index}`, hint: source.matches(".growth-hint") ? "growth" : "" },
           "aria-disabled": usable(source) ? null : "true",
-        }, [el("i"), el("span", [el("b", { text: main }), reason ? el("small", { text: textOf(reason) }) : null])]);
+        }, [el("i"), el("span", [el("b.vt-ph", phraseChunks(main).flatMap((chunk, i) => (i ? [el("wbr"), chunk] : [chunk]))), reason ? el("small", { text: textOf(reason) }) : null])]);
         return button;
       }));
       // 見出しは1行（「〇〇について聞かれている」）。改行があっても行ごとに出す

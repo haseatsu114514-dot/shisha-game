@@ -106,13 +106,21 @@ function readChapterTitle(roots) {
   };
 }
 
-/** 名前（ふりがな付き）。本編の span.ci-ruby[data-ruby] を ruby に置き直す。 */
+/**
+ * 名前（ふりがな付き）。本編の span.ci-ruby[data-ruby] を、漢字の箱の真上に置くふりがなへ組み直す（#4716）。
+ * ブラウザの ruby 要素は Safari と Chrome で置き方（寄せ・高さ）が違い、iPhone で「じょういちろう」が右へ寄って浮き、
+ * 「すみよし」が帯の縁にかかったので使わない。ふりがなは漢字の箱の中央に絶対配置し、帯の中に収まる高さを名前の上に取る（css/look-vertical.css .vt-cv-rb）。
+ */
 function nameHtml(node) {
   const out = el("div.vt-cv-name");
   for (const part of node?.childNodes || []) {
     if (part.nodeType !== Node.ELEMENT_NODE) { out.append(part.textContent); continue; }
     if (part.classList.contains("ci-name-gap")) { out.append(el("i.vt-cv-gap")); continue; }
-    if (part.dataset.ruby) { out.append(el("ruby", [part.textContent, el("rt", [el("span", { text: part.dataset.ruby })])])); continue; }
+    if (part.dataset.ruby) {
+      out.classList.add("has-ruby");
+      out.append(el("span.vt-cv-rb", [part.textContent, el("span.vt-cv-rt", { "aria-hidden": "true", text: part.dataset.ruby })]));
+      continue;
+    }
     out.append(part.textContent);
   }
   return out;

@@ -967,6 +967,43 @@ await suite("look_vertical", async (check) => {
     }
     const choices = await page.locator(".vt-choice").allTextContents();
     assert(choices.length >= 2, `the reply cards mirror the engine's choices ${JSON.stringify(choices)}`);
+    // 返事の文は文節の切れ目（<wbr>）だけで折る（#4716。Safari は auto-phrase が効かず「相手ってど／んな」と語の途中で折れた）。
+    // 札の文の幅を狭めて何行にも折っても、どの行の頭も文節の頭（<wbr> の位置）になること。
+    const replyWraps = await page.evaluate(() => [...document.querySelectorAll(".vt-choice b")].map((b) => {
+      const starts = new Set([0]);
+      const chars = [];
+      for (const node of b.childNodes) {
+        if (node.nodeName === "WBR") { starts.add(chars.length); continue; }
+        for (let i = 0; i < node.textContent.length; i++) chars.push([node, i]);
+      }
+      const lineStarts = () => {
+        const out = [];
+        let top = -Infinity;
+        chars.forEach(([node, i], index) => {
+          const range = document.createRange(); range.setStart(node, i); range.setEnd(node, i + 1);
+          const rect = range.getBoundingClientRect();
+          if (rect.height && rect.top > top + rect.height / 2) { out.push(index); top = rect.top; }
+        });
+        return out;
+      };
+      // 文節ひとつが1行に入らない幅は、溢れを防ぐ折り返し（overflow-wrap: anywhere）の出番なので調べない
+      const widthOf = (index) => { const [node, i] = chars[index]; const r = document.createRange(); r.setStart(node, i); r.setEnd(node, i + 1); return r.getBoundingClientRect().width; };
+      const bounds = [...starts].sort((a, b) => a - b).concat(chars.length);
+      const longest = Math.max(...bounds.slice(1).map((end, k) => { let w = 0; for (let i = bounds[k]; i < end; i++) w += widthOf(i); return w; }));
+      const full = b.getBoundingClientRect().width, bad = [];
+      for (const ratio of [0.8, 0.6, 0.45]) {
+        if (full * ratio < longest + 1) continue;
+        b.style.width = `${full * ratio}px`;
+        for (const at of lineStarts()) if (!starts.has(at)) bad.push(`${ratio}: ${b.textContent.slice(0, at)}／${b.textContent.slice(at)}`);
+      }
+      b.style.width = "";
+      return { text: b.textContent, phrase: b.classList.contains("vt-ph"), wbr: starts.size - 1, breaks: getComputedStyle(b).wordBreak, bad };
+    }));
+    for (const reply of replyWraps) {
+      assert(reply.phrase && reply.breaks === "keep-all", `the reply is broken only at phrase boundaries ${JSON.stringify(reply)}`);
+      assert.deepEqual(reply.bad, [], `a reply wraps inside a word ${JSON.stringify(reply)}`);
+    }
+    assert(replyWraps.some((reply) => reply.wbr > 0), `the replies carry phrase breaks ${JSON.stringify(replyWraps)}`);
     // 何に対しての選択かの見出し（#4562 / #4589）: 選んでいる間は、テロップの直前の台詞と名前に替えて、「〇〇について聞かれている」の1行を出す（引用は出さない。画面を上へ押し上げない）
     const ask = await page.evaluate(() => {
       const node = document.querySelector('[data-test="vt-prompt"]');
@@ -1616,6 +1653,24 @@ await suite("look_vertical", async (check) => {
     assert.match(poster.name, /鳴切/);
     assert.equal(poster.quote, poster.live, "the line is read from the engine's cut-in");
     assert(poster.tag.length > 0);
+    // ふりがなは漢字の真上（#4716）: ブラウザの ruby 要素を使わず、漢字の箱の中央に置く。傾き（skewX）のずれも戻すので、
+    // ふりがなの中央と漢字の中央の横のずれは字の1割未満。ふりがなは帯の内側（帯の縁にかけない）
+    await page.waitForTimeout(1200); // 帯と名前の入りの動き（〜0.9秒）が終わってから測る
+    const rubies = await page.evaluate(() => {
+      const inBand = (x, y) => document.elementsFromPoint(x, y).some((node) => node.classList?.contains("vt-cv-band"));
+      return [...document.querySelectorAll(".vt-cv .vt-cv-name .vt-cv-rb")].map((rb) => {
+        const baseRange = document.createRange(); baseRange.selectNodeContents(rb.firstChild);
+        const rtRange = document.createRange(); rtRange.selectNodeContents(rb.querySelector(".vt-cv-rt"));
+        const base = baseRange.getBoundingClientRect(), rt = rtRange.getBoundingClientRect();
+        const em = base.width / [...rb.firstChild.textContent].length;
+        return { base: rb.firstChild.textContent, ruby: rt.width ? rb.querySelector(".vt-cv-rt").textContent : "",
+          dx: Math.round(((rt.left + rt.width / 2) - (base.left + base.width / 2)) / em * 100) / 100,
+          above: rt.bottom < base.top + base.height / 2, inBand: inBand(rt.left + 1, rt.top - 1) && inBand(rt.right - 1, rt.top - 1) };
+      });
+    });
+    assert.equal(await page.locator(".vt-cv ruby").count(), 0, "no native ruby (its placement differs between Safari and Chrome)");
+    assert.deepEqual(rubies.map((r) => [r.base, r.ruby]), [["鳴切", "なるぎれ"], ["亮太", "りょうた"]]);
+    for (const ruby of rubies) assert(Math.abs(ruby.dx) < 0.1 && ruby.above && ruby.inBand, `the reading sits right above its kanji inside the band ${JSON.stringify(ruby)}`);
     await waitScene(page, "vn", 15000);
   }, { ...TALL, pageEntry: entry });
 
