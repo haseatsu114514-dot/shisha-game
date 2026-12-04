@@ -1,7 +1,7 @@
 // Actions that consume the chapter's limited free time.
 export const PLAN = [
   "baito:holes",
-  // #3819: DAY2 の朝に参加登録のついでに PEPPERMINT→EDEN へ配達し、報告の後は昼・夜とも自由行動（固定シフトなし）。
+  // #3819・#4822: DAY2 の朝に PEPPERMINT→EDEN へ配達し、帰りに参加登録。報告の後は昼・夜とも自由行動（固定シフトなし）。
   // 最初の "baito:holes" が DAY2 の昼のシフトになり、常連さんの話はこのシフトで読む。
   "customer", "naru",
   "cafe", "minto",

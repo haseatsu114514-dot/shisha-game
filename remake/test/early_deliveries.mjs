@@ -100,10 +100,14 @@ reset({slot:2});closed.add('minto');assert.equal(c.dueDelivery(),null);closed.cl
 reset({slot:2});state.restDay={fullDay:true};assert.equal(c.dueDelivery(),null);
 reset({day:3,slot:2});assert.equal(c.dueDelivery(),null);state.flags._delivery_schedule_v2=true;assert.equal(c.dueDelivery().charId,'minto');
 reset({day:1,slot:1});assert.equal(c.dueDelivery(),null);
-// Actual runDaily ordering: shopping/scout, home/sleep, registration, minto, adam.
+// Actual runDaily ordering: shopping/scout, home/sleep, minto, adam, then registration on the way back (#4822).
 reset({day:1,flags:{_errand_scout_done:false,_c_station_registered:false,_ch1_rules_read:false}});await c.runDaily({untilDay:3,nightEvents:{}});
-assert.deepEqual(calls.filter(x=>['shop','scout','register','day2-guide','visit'].includes(x.type)).map(x=>[x.type,x.id||'',x.day||1]),[['shop','',1],['scout','',1],['register','',2],['day2-guide','',2],['visit','adam',2]]);
+assert.deepEqual(calls.filter(x=>['shop','scout','register','day2-guide','visit'].includes(x.type)||x.id==='remake_delivery_minto_handoff').map(x=>[x.type,x.id||'',x.day||1]),
+ [['shop','',1],['scout','',1],['scene','remake_delivery_minto_handoff',2],['visit','adam',2],['register','',2],['day2-guide','',2]]);
 assert.equal(calls.find(x=>x.type==='day2-guide').slot,0);
+// #4822: DAY2 starts with the mint delivery. C.STATION is the last stop before the tonari report.
+assert.deepEqual(calls.filter(x=>x.type==='map'&&x.day===2&&x.pin).map(x=>x.pin).slice(0,3),['minto','adam','c_station'],'DAY2 must not start at C.STATION');
+assert(calls.findIndex(x=>x.type==='register')<calls.findIndex(x=>x.id==='remake_delivery_report'),'Registration comes before the tonari report');
 assert.equal(state.flags._ch1_rules_read,true);
 assert.equal(calls.find(x=>x.id==='remake_delivery_minto_handoff').day,2);
 assert(!calls.some(x=>x.type==='map'&&x.day===1&&!['shop','naru'].includes(x.pin)));
@@ -142,8 +146,8 @@ for(const unavailable of [locked,closed]) {
  assert.equal(calls.find(x=>x.pin==='c_station').free,'参加登録（代金なし）');
  assert.equal(state.money,10000);
 }
-// DAY2 batch handoff (#3819): both requests are read in tonari, then the deliveries follow the registration
-// in the morning ("登録のついで"), before any free action. No fixed shift.
+// DAY2 batch handoff (#3819・#4822): both requests are read in tonari, then the morning deliveries
+// (PEPPERMINT → EDEN), before any free action. No fixed shift.
 const deliveryTrace=()=>calls.filter(x=>x.type==='scene'
   && ['remake_delivery_minto','remake_delivery_eden','remake_delivery_report'].includes(x.id)
   || x.type==='map' && ['minto','adam'].includes(x.pin))
@@ -158,7 +162,7 @@ assert.equal(state.flags._delivery_report_done,true);
 assert.deepEqual(calls.filter(x=>x.type==='shift'),[],'#3819: DAY2 has no fixed shift');
 assert.equal(state.flags._ch1_day2_shift_done,undefined);
 assert.deepEqual(calls.filter(x=>x.type==='map'&&['minto','adam'].includes(x.pin)).map(x=>[x.pin,x.slot,x.free]),
- [['minto',0,'配達（登録のついで・代金なし）'],['adam',0,'配達（登録のついで・代金なし）']]);
+ [['minto',0,'配達（朝の届け物・代金なし）'],['adam',0,'配達（朝の届け物・代金なし）']]);
 assert.equal(calls.find(x=>x.id==='remake_delivery_report').slot,0,'The report is read before the free day');
 const firstFree=calls.findIndex(x=>x.type==='map'&&!x.pin);
 assert(firstFree>calls.findIndex(x=>x.id==='remake_delivery_report'),'Free actions come after the errand and report');
@@ -171,6 +175,26 @@ assert(!calls.slice(firstGuide+1,secondGuide).some(x=>x.type==='scene'
   && x.opts?.bg==='res://assets/backgrounds/bg_tonari_inside.png'),
   'An interim tonari return was inserted between the deliveries');
 assert.equal(calls.filter(x=>x.id==='remake_delivery_report').length,1);
+// #4822: unregistered fresh DAY2 — tonari brief, PEPPERMINT, EDEN, C.STATION, then one tonari report.
+reset({day:2,flags:{_c_station_registered:false,_ch1_rules_read:false}});
+await c.runDaily({untilDay:3,nightEvents:{}});
+assert.deepEqual(calls.filter(x=>x.type==='scene'&&['remake_delivery_minto','remake_delivery_eden','remake_delivery_report'].includes(x.id)
+  || x.type==='map'&&['minto','adam','c_station'].includes(x.pin) || x.type==='register')
+  .map(x=>x.type==='scene'?x.id:x.type==='register'?'register':x.pin),
+ ['remake_delivery_minto','remake_delivery_eden','minto','adam','c_station','register','remake_delivery_report']);
+assert.equal(calls.find(x=>x.type==='register').slot,0);
+assert.equal(state.flags._delivery_report_done,true);
+// LOAD after both deliveries but before registration: registration is next, then the report.
+reset({day:2,flags:{_c_station_registered:false,_delivery_batch_started:true,_delivery_minto_told:true,_delivery_adam_told:true,
+ _delivery_minto_done:true,_delivery_adam_done:true,_delivery_schedule_v2:true,_morning_2:true}});
+await c.runDaily({untilDay:3,nightEvents:{}});
+assert.deepEqual(calls.filter(x=>x.type==='register'||x.id==='remake_delivery_report').map(x=>x.type==='register'?'register':x.id),['register','remake_delivery_report']);
+// A shop closed in the morning does not hold the registration back.
+reset({day:2,flags:{_c_station_registered:false}});closed.add('minto');
+await c.runDaily({untilDay:3,nightEvents:{}});
+assert.equal(calls.find(x=>x.type==='register').slot,0);
+assert(!calls.some(x=>x.id==='remake_delivery_report'&&x.slot===0),'No report until both shops have their delivery');
+closed.clear();
 
 // LOAD after just the first delivery: already-read briefs, flags, saved balance and slot survive.
 reset({day:2,slot:1,flags:{_delivery_batch_started:true,

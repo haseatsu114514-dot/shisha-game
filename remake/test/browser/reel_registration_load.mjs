@@ -40,25 +40,47 @@ async function advanceDialogue(page, touch) {
     else await page.keyboard.press('Enter');
   }
 }
+const guidedPin = id => `.map:not(.done) .spot-pin.guide[data-spot="${id}"]`;
+const errandFlags = page => page.evaluate(async () => {
+  const s = (await import('./js/core/state.js')).state;
+  return { started: !!s.flags._delivery_batch_started,
+    mintoTold: !!s.flags._delivery_minto_told, adamTold: !!s.flags._delivery_adam_told,
+    mintoDone: !!s.flags._delivery_minto_done, adamDone: !!s.flags._delivery_adam_done,
+    registered: !!s.flags._c_station_registered, day: s.day, slot: s.slot, stamina: s.stamina };
+});
 async function receiptToIntro(page, touch) {
-  // #834: the fresh DAY2 now reads both real delivery requests before registration.
+  // #834: the fresh DAY2 reads both real delivery requests in tonari first.
+  // #4822: DAY2 starts with the mint delivery: PEPPERMINT, then EDEN, then the free registration at C.STATION.
   // Advance the VN through the UI; do not fabricate told/done flags to reach the map.
-  const receiptPin = page.locator('[data-test="pin-c_station"]');
-  for (let n = 0; n < 400 && !(await receiptPin.isVisible()); n++) {
+  for (let n = 0; n < 400 && !(await page.locator(guidedPin('minto')).isVisible()); n++) {
+    assert.equal(await page.locator(guidedPin('c_station')).isVisible(), false, 'DAY2 started at C.STATION');
     await advanceDialogue(page, touch);
     await page.waitForTimeout(80);
   }
-  await receiptPin.waitFor();
-  const briefing = await page.evaluate(async () => {
-    const s = (await import('./js/core/state.js')).state;
-    return { started: !!s.flags._delivery_batch_started,
-      mintoTold: !!s.flags._delivery_minto_told, adamTold: !!s.flags._delivery_adam_told,
-      mintoDone: !!s.flags._delivery_minto_done, adamDone: !!s.flags._delivery_adam_done,
-      day: s.day, slot: s.slot, money: s.money, stamina: s.stamina };
-  });
-  assert.deepEqual(briefing, { started: true, mintoTold: true, adamTold: true,
-    mintoDone: false, adamDone: false, day: 2, slot: 0, money: 10000, stamina: 80 },
-  'Both requests must be read before the free registration, without delivering or paying');
+  await page.locator(guidedPin('minto')).waitFor();
+  assert.deepEqual(await errandFlags(page), { started: true, mintoTold: true, adamTold: true,
+    mintoDone: false, adamDone: false, registered: false, day: 2, slot: 0, stamina: 80 },
+  'Both requests must be read in tonari before the first delivery');
+  const before = await snapshot(page);
+  for (const id of ['minto', 'adam']) {
+    await tap(page, `[data-test="pin-${id}"]`, touch);
+    await tap(page, '[data-test="map-go"]', touch);
+    const next = id === 'minto' ? guidedPin('adam') : guidedPin('c_station');
+    for (let n = 0; n < 400 && !(await page.locator(next).isVisible()); n++) {
+      await advanceDialogue(page, touch);
+      await page.waitForTimeout(80);
+    }
+    await page.locator(next).waitFor();
+  }
+  // 朝の配達で入った手当・経験値（#3819）。初回の当たりの支払いと分けて数えるため、登録の前に差を取っておく。
+  const delivered = await snapshot(page);
+  errandGain.money += delivered.money - before.money;
+  errandGain.growthXp += delivered.growthXp - before.growthXp;
+  addDiff(errandGain.stats, delivered.stats, before.stats);
+  addDiff(errandGain.xp, delivered.xp, before.xp);
+  assert.deepEqual(await errandFlags(page), { started: true, mintoTold: true, adamTold: true,
+    mintoDone: true, adamDone: true, registered: false, day: 2, slot: 0, stamina: 80 },
+  'Both deliveries come before the free registration, without spending the slot or stamina');
   await tap(page, '[data-test="pin-c_station"]', touch);
   await tap(page, '[data-test="map-go"]', touch);
   for (let n = 0; n < 200; n++) {
@@ -98,27 +120,21 @@ async function readIntro(page, touch, keyboard = false) {
   else await close.press('Space');
   await intro.waitFor({ state: 'detached' });
 }
-// 登録のついでの配達（#3819）の前後の所持金・経験値。初回の当たりの支払いと分けて数えるため、案内の前後の差を足し込む。
+// 朝の配達（#3819・#4822。登録の前）の前後の所持金・経験値。初回の当たりの支払いと分けて数えるため、配達の前後の差を足し込む。
 let errandGain = null;
 const emptyGain = () => ({ money: 0, growthXp: 0, stats: {}, xp: {} });
 const addDiff = (into, after, before) => {
   for (const key of Object.keys(after)) into[key] = (into[key] || 0) + (after[key] || 0) - (before[key] || 0);
 };
-const minus = (value, gain) => Object.fromEntries(Object.entries(value).map(([key, n]) => [key, n - (gain[key] || 0)]));
 async function noonMapNext(page, touch) {
-  // #3819: after registration, DAY2 continues with the errand deliveries ("登録のついで"): the map guides
-  // PEPPERMINT, then EDEN, then one report at tonari. Then the noon is the player's own action, and there is no
-  // fixed night shift. Only follow the guided pins and advance dialogue here; never choose a free destination.
-  let before = null;
+  // #3819・#4822: the deliveries were made before the registration. After it, DAY2 continues with one report
+  // at tonari. Then the noon is the player's own action, and there is no fixed night shift.
+  // Only advance dialogue here; never choose a free destination.
   for (let n = 0; n < 400; n++) {
     assert.equal(await page.locator('[data-test="map-guide"]').filter({ hasText: '参加登録' }).count(), 0,
       'LOAD replayed registration');
     for (const id of ['minto', 'adam']) {
-      if (await page.locator(`.map:not(.done) .spot-pin.guide[data-spot="${id}"]`).isVisible()) {
-        before ||= await snapshot(page);
-        await tap(page, `[data-test="pin-${id}"]`, touch);
-        await tap(page, '[data-test="map-go"]', touch);
-      }
+      assert.equal(await page.locator(guidedPin(id)).isVisible(), false, `A delivery to ${id} was left after the registration`);
     }
     if (await page.locator('.map:not(.done) [data-test="pin-rest"]').isVisible()
       && await page.locator('[data-test="map-guide"]').count() === 0) {
@@ -127,13 +143,6 @@ async function noonMapNext(page, touch) {
         return [s.slot, !!s.flags._delivery_minto_done, !!s.flags._delivery_adam_done, !!s.flags._delivery_report_done];
       });
       assert.deepEqual(done, [0, true, true, true], 'The errand deliveries and report come before the free noon');
-      if (before) {
-        const after = await snapshot(page);
-        errandGain.money += after.money - before.money;
-        errandGain.growthXp += after.growthXp - before.growthXp;
-        addDiff(errandGain.stats, after.stats, before.stats);
-        addDiff(errandGain.xp, after.xp, before.xp);
-      }
       return;
     }
     await advanceDialogue(page, touch);
@@ -148,7 +157,7 @@ async function snapshot(page) {
   return page.evaluate(async () => {
     const { state: s } = await import('./js/core/state.js');
     return { day: s.day, slot: s.slot, money: s.money, stamina: s.stamina,
-      visits: s.spotVisits.c_station, visitedDay: s.visitedDay.c_station ?? null,
+      visits: s.spotVisits?.c_station, visitedDay: s.visitedDay?.c_station ?? null,
       registered: s.flags._c_station_registered, pendingFirst: !!s.flags._pakki_first_spin_pending,
       intro: s.reel.introDone, seed: s.reel.seed, count: s.reel.count,
       pending: s.reel.pending.length, stats: { ...s.stats }, xp: { ...s.statXp },
@@ -264,7 +273,7 @@ await suite('reel-registration-load', async check => {
       assert.equal(receipt.visits, 1);
       assert.equal(receipt.visitedDay, null);
       assert.equal(receipt.count, 0);
-      for (const [key, value] of Object.entries({ day: 2, slot: 0, money: 10000, stamina: 80 })) {
+      for (const [key, value] of Object.entries({ day: 2, slot: 0, money: 10000 + errandGain.money, stamina: 80 })) {
         assert.equal(receipt[key], value, `Free receipt changed ${key}`);
       }
       const expected = await page.evaluate(async () => {
@@ -349,8 +358,8 @@ await suite('reel-registration-load', async check => {
         assert.equal(resumed.visitedDay, null);
         assert.equal(resumed.count, committed.reel.count, 'Second interruption redrew first spin');
         assert.equal(errandGain.money, 0, 'Deliveries leave the balance unchanged');
-        assert.deepEqual(minus(resumed.xp, errandGain.xp), committed.statXp);
-        assert.equal(payoutOf(resumed, expected.board) - payoutOf(errandGain, expected.board) - payoutOf(committed, expected.board),
+        assert.deepEqual(resumed.xp, committed.statXp);
+        assert.equal(payoutOf(resumed, expected.board) - payoutOf(committed, expected.board),
           expected.exp, 'Second interruption changed payout');
         assert.deepEqual(resumed.note, committed.reel.note);
       }
@@ -358,13 +367,13 @@ await suite('reel-registration-load', async check => {
       const after = await snapshot(page);
       for (const key of ['day', 'slot', 'stamina']) assert.equal(after[key], receipt[key], key);
       assert.equal(errandGain.money, 0, 'Deliveries leave the balance unchanged');
-      assert.equal(after.money - errandGain.money, receipt.money, 'money');
+      assert.equal(after.money, receipt.money, 'money');
       assert.equal(after.visits, 1, 'Replayed the receipt visit');
       assert.equal(after.registered, true);
       assert.equal(after.intro, true);
       assert.equal(after.pendingFirst, false);
       assert.equal(after.pending, 0);
-      assert.equal(after.mintoDone, true); assert.equal(after.adamDone, true); // #3819: 登録のついでに届ける
+      assert.equal(after.mintoDone, true); assert.equal(after.adamDone, true); // #4822: 登録の前に届ける
       assert.equal(after.seed, 1);
       assert.equal(after.visitedDay, beforeLoad.visitedDay.c_station ?? null);
       const customerAccess = await page.evaluate(async () => {
@@ -375,18 +384,17 @@ await suite('reel-registration-load', async check => {
       assert.equal(customerAccess.ok, true, `Registration blocked a same-day customer visit: ${customerAccess.why}`);
       if (boundary === 'legacy-no-explicit-flag') {
         assert.equal(after.count, 0, 'Inferred a first spin for a legacy installed save');
-        assert.deepEqual(minus(after.stats, errandGain.stats), receipt.stats);
-        assert.deepEqual(minus(after.xp, errandGain.xp), receipt.xp);
-        assert.equal(after.growthXp - errandGain.growthXp, receipt.growthXp, 'Paid EXP for an inferred legacy first spin');
+        assert.deepEqual(after.stats, receipt.stats);
+        assert.deepEqual(after.xp, receipt.xp);
+        assert.equal(after.growthXp, receipt.growthXp, 'Paid EXP for an inferred legacy first spin');
       } else {
         assert.equal(after.count, expected.count, 'Lost or duplicated the first series');
         assert.deepEqual(after.lock, expected.lock, 'Changed deterministic next-spin state');
-        const errandPayout = expected.board ? errandGain.growthXp : statSum(errandGain.stats);
-        const gain = payoutOf(after, expected.board) - payoutOf(receipt, expected.board) - errandPayout;
+        const gain = payoutOf(after, expected.board) - payoutOf(receipt, expected.board);
         if (expected.board) assert.deepEqual(after.stats, receipt.stats, 'The board pays EXP, not stats');
         assert.equal(gain, expected.exp, 'Lost or duplicated first-spin payout');
         if (beforeLoad.reel.count > 0) {
-          assert.deepEqual(minus(after.xp, errandGain.xp), beforeLoad.statXp);
+          assert.deepEqual(after.xp, beforeLoad.statXp);
           assert.deepEqual(after.note, beforeLoad.reel.note);
         }
       }

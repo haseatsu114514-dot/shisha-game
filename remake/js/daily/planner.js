@@ -34,8 +34,9 @@ export function chapterPlanner(game, { nights = {}, tonight, mornings = {}, invi
   if (chapter === 1) {
     if (!flags._errand_scout_done) local(1, 0, "仕入れとKEMURIYAの偵察");
     local(1, 1, "初日のシフト");
+    // #4822: DAY2の朝は二軒へ届けてから、その帰りに参加登録
+    if (!flags._delivery_report_done && !(flags._delivery_adam_done && flags._delivery_minto_done)) local(2, 0, "二軒への配達");
     if (!flags._c_station_registered) local(2, 0, "大会の参加登録");
-    if (!flags._delivery_report_done && !(flags._delivery_adam_done && flags._delivery_minto_done)) local(2, 0, "登録帰りの配達");
     if (!flags._ch1_day3_kannon_done) local(3, 0, "観音堂へ", "morning");
   } else if (chapter === 2) {
     for (const scene of CH2_DAY_SCENES) {
