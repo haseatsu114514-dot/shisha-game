@@ -140,9 +140,14 @@ assert.deepEqual(ids(9), ["ch2_kemuri_thermometer", "ch2_samechan_tasting_seats"
 assert(when(9, "ch2_kemuri_thermometer", {}) && !when(9, "ch2_kemuri_thermometer", { _ch2_read_remake_ch2_ageha_tasting: true }), "試煙会の後へ差し込まない");
 assert(when(9, "ch2_samechan_tasting_seats", {}) && !when(9, "ch2_samechan_tasting_seats", { _ch2_read_remake_ch2_ageha_tasting: true }), "試煙会の読了済み保存には追加しない");
 const scout = main.ch2_samechan_tasting_seats.lines;
-const invitation = scout.findIndex(l => l.speaker === "sensu" && /県大会で、審査員を引き受け/.test(l.text));
-assert(invitation >= 0 && scout.slice(invitation + 1).some(l => l.speaker === "samechan" && /引き受けるぞ/.test(l.text)),
-  "試煙会で千須が誘い、その場でサメちゃんが引き受ける");
+const royalIntroduction = scout.findIndex(l => l.speaker === "samechan" && l.face === "ventriloquism" && /コロンブレ.*七つの海/.test(l.text));
+const royalQuestion = scout.findIndex(l => l.speaker === "sensu" && /コロンブレ陛下.*ご関係/.test(l.text));
+const invitation = scout.findIndex(l => l.speaker === "sensu" && /SHISHARKのご店主.*県大会で、ぜひ審査員/.test(l.text));
+assert(royalIntroduction >= 0 && royalIntroduction < royalQuestion && royalQuestion < invitation,
+  "千須がコロンブレ陛下の話を聞いてから、店主に審査員を頼む");
+assert(scout.slice(invitation + 1).some(l => l.speaker === "samechan" && /引き受けるぞ/.test(l.text)),
+  "試煙会でサメちゃんがその場で引き受ける");
+assert(!scout.some(l => l.speaker === "sensu" && /サメちゃん/.test(l.text)), "千須は店主を愛称で呼ばない");
 const guest = tournament.ch2_tournament_entrance.branches.entrance_guest;
 assert(guest.some(l => l.speaker === "pakki" && /ゲスト審査員.*サメちゃん/.test(l.text)));
 assert(guest.some(l => l.speaker === "samechan" && /試煙会で千須殿に、県大会の審査員を頼まれた/.test(l.text)));
