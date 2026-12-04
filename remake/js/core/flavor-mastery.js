@@ -2,6 +2,13 @@
 // growth.jsが有効な時の倍率を登録する。状態のロードから盤やUIへ依存を逆流させない。
 export const masteryHooks = { multiplier: () => 1 };
 export const MASTERY_THRESHOLDS = [0, 6, 18, 36, 60];
+// その★で新しく分かる葉の情報（★1は買ったばかり。札の中身は craft/flavor-knowledge.js・2026-12-04 FMI01〜03）
+export const MASTERY_UNLOCKS = Object.freeze({
+  2: "熱の合わせ方",
+  3: "特徴の正確な強さと適温幅",
+  4: "得意な温度帯の詳しいところ",
+  5: "葉の持ち",
+});
 const MASTERY_MAX_XP = MASTERY_THRESHOLDS.at(-1);
 export const flavorFamily = (id, flavors = {}) => flavors[id]?.family || id;
 // あとから family を付けた味の旧キー → 今の系統のキー。旧セーブの経験値を読み込み時に移す（state.js）。
@@ -62,8 +69,10 @@ export function learnFlavorStory(s, dialogue, flavors = {}, options = {}) {
   (s.flavorLessons ||= []).push(key);
   return gainFlavorExperience(s, lesson, 12, flavors, options);
 }
-// ゲーム内の調整値。基本情報はLv.1から開示し、使い慣れた葉ほど予測と仕上げが安定する。
+// ゲーム内の調整値。使い慣れた葉ほど予測と仕上げが安定する（葉の情報も熟練度で分かっていく・craft/flavor-knowledge.js）。
 // 配合の重さで平均するため、熟練した葉を少量足しても一杯全体の効果にはならない。
+// 効き目の上限（全部の葉がMAXの時）。葉の特徴の札にも同じ値を書く（flavor-knowledge.js）。
+export const MASTERY_EFFECT_MAX = Object.freeze({ tournament: 8, aroma: 6 });
 export function mixMasteryProfile(s, mix, flavors = {}) {
   const entries = Object.entries(mix || {}).filter(([, g]) => Number.isFinite(g) && g > 0);
   const largest = entries.reduce((max, [, g]) => Math.max(max, g), 0);
@@ -73,8 +82,8 @@ export function mixMasteryProfile(s, mix, flavors = {}) {
   return {
     level: 1 + 4 * progress,
     progress,
-    bonus: 8 * progress,
-    aromaBonus: 6 * progress,
+    bonus: MASTERY_EFFECT_MAX.tournament * progress,
+    aromaBonus: MASTERY_EFFECT_MAX.aroma * progress,
     forecastGain: .45 * progress,
   };
 }

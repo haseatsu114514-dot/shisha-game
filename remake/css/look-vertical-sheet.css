@@ -112,6 +112,8 @@
 .vt-sheet-pane .s-flavor-guide-caption { color: var(--r-dim); }
 .vt-sheet-pane .rs-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--r-lilac); }
 .vt-sheet-pane .rs-fill.s-today { background: var(--r-violet); }
+/* 区間の目盛り（予想・まだ使い慣れていない葉の「だいたい」の強さ）: 縞の帯で、端を線で示す（sheet-mirror.js の data-range） */
+.vt-sheet-pane .rs-meter[data-range] > .rs-fill { min-width: calc(var(--d) * 1); background: repeating-linear-gradient(120deg, var(--r-lilac) 0 calc(var(--d) * 2), transparent calc(var(--d) * 2) calc(var(--d) * 3)); border-inline: calc(var(--d) * 1) solid var(--r-lilac); box-sizing: border-box; }
 .vt-sheet-pane .rs-pips { display: inline-flex; align-items: center; gap: calc(var(--d) * 1); }
 .vt-sheet-pane .rs-pip { display: block; width: calc(var(--d) * 4); height: calc(var(--d) * 4); background: var(--r-line); }
 .vt-sheet-pane .rs-pip.on { background: var(--r-gold); }
