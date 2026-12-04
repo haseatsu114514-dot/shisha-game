@@ -75,17 +75,23 @@ function stub(relative, exports) {
     for (const [key, value] of Object.entries(exports)) this.setExport(key, value);
   }, { context }));
 }
-async function moduleAt(filename) {
+// 同じファイルは1つのモジュールだけにする。読み込みを待つ前に約束ごと控えるので、同時に2か所から import されても二重に作らない
+// （読み込み後に控えると、両方が「まだ無い」と見て別々のモジュールを作り、リンクが食い違って落ちることがあった）。
+// リンクは読み込む入口で1回だけ行い、依存は Node が順にリンクする。
+function moduleAt(filename) {
   if (filename.endsWith("/craft/session.js")) return session;
   if (stubs.has(filename)) return stubs.get(filename);
-  if (modules.has(filename)) return modules.get(filename);
-  const mod = new vm.SourceTextModule(await fs.readFile(filename, "utf8"), { context, identifier: filename,
-    initializeImportMeta(meta) { meta.url = new URL(`file://${filename}`).href; } });
-  modules.set(filename, mod);
-  await mod.link((specifier, ref) => moduleAt(path.resolve(path.dirname(ref.identifier), specifier)));
-  return mod;
+  if (!modules.has(filename)) modules.set(filename, fs.readFile(filename, "utf8").then(source => new vm.SourceTextModule(source, { context, identifier: filename,
+    initializeImportMeta(meta) { meta.url = new URL(`file://${filename}`).href; } })));
+  return modules.get(filename);
 }
-const load = async relative => { const mod = await moduleAt(path.join(root, relative)); await mod.evaluate(); return mod.namespace; };
+const linker = (specifier, ref) => moduleAt(path.resolve(path.dirname(ref.identifier), specifier));
+const load = async relative => {
+  const mod = await moduleAt(path.join(root, relative));
+  if (mod.status === "unlinked") await mod.link(linker);
+  await mod.evaluate();
+  return mod.namespace;
+};
 const notices = [];
 let emptyChoice = false;
 const confirmations = [];

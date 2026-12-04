@@ -2,7 +2,7 @@
 // 分類と抽出だけを持ち、周回の開始・解放の記録・難易度は持たない。
 // 引き継ぎパッケージは許可リスト方式: ここに「引き継ぐ」と書いた項目だけが入り、
 // 好感度・恋愛のキーは構造的に混入しない。
-import { MAX_MONEY, KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT } from "./rules.js";
+import { MAX_MONEY, KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_MAX } from "./rules.js";
 import { STAT_KEYS } from "./state.js";
 import { ALL_MINTO_CHEKIS } from "./minto-cheki-data.js";
 
@@ -61,8 +61,7 @@ export const STATE_KEY_RULES = {
   tournament: { verdict: "reset", note: "§2.2。通算記録はメタ層の lifetime が担う" },
   reel: { verdict: "carry", note: "日常スロット一式（§2.1）" },
   kuji: { verdict: "conditional", note: "くじの抽選状態（§2.1）。第5章の限定台くじの箱だけはリセット（KJ05）" },
-  kujiTickets: { verdict: "reset", note: "くじ券（KJ05）。第5章の限定台くじ専用で、周回へ持ち越さない" },
-  kujiFree: { verdict: "carry", note: "くじの無料券（アワードの報酬・#4619）。受け取りは全セーブで1回だけなので、使い残しは次の周回へ持ち越す" },
+  kujiTickets: { verdict: "carry", note: "くじ券（どのくじにも1枚500円分・GCH25）。アワードの報酬は全セーブで1回しか受け取れないので、使い残しは次の周回へ持ち越す" },
   goods: { verdict: "carry", note: "売却小物（§2.1）" },
   lovers: { verdict: "reset", note: "§2.4" },
   loveLevel: { verdict: "reset", note: "§2.4" },
@@ -366,7 +365,7 @@ export const FLAG_EXACT_RULES = [
   ["_ch5_party_seat", "progression"],
   ["_ch5_party_conflict", "progression"], // 打ち上げの修羅場で反応まで読んだ恋人（chapters/ch5-party.js・#2815）
   ["_ch5_shop_talks", "progression"],
-  ["_ch5_catering", "progression"], // 第5章の出張シーシャの依頼（次に届く日・今の依頼・作った回数。chapters/ch5-catering-model.js）。くじ券そのものは kujiTickets（持ち越さない）
+  ["_ch5_catering", "progression"], // 第5章の出張シーシャの依頼（次に届く日・今の依頼・作った回数。chapters/ch5-catering-model.js）。くじ券そのものは kujiTickets（GCH25 から持ち越す）
   ["_ch5_shop_stamps", "progression"], // 第5章の店めぐり帳（判子を押した店・受け取ったくじ券・帳面を開いた印。chapters/ch5-shop-stamps-model.js）。周回では白紙から
   ["_mukai_shift_day", "progression"],
   ["_mashiro_time", "person"],
@@ -493,6 +492,7 @@ export const FLAG_EXACT_RULES = [
   ["_hole_outer24_unlocked", "unlock"],
   ["_home_shisha_day", "progression"],
   ["_home_lavender_sleep", "progression"],
+  ["_home_research", "progression"], // 家シーシャの研究ノート（まだ見つけていないレシピへの気づき・daily/home-research.js・HSN06）。見つけたレシピ（recipes）は持ち越す
   ["_dense_pack_legacy", "unlock"],
   ["_dubai_bonds", "progression"], // 太陽・シェイクの段階・手紙の既読（chapters/dubai-bonds.js）
   ["_home_tonight", "progression"],
@@ -921,11 +921,11 @@ export function buildCarryPackage(s) {
   data.flavorLessons = clone(s?.flavorLessons ?? []);
   data.recipes = clone(s?.recipes ?? {});
   data.goods = clone(s?.goods ?? []);
-  // くじ: 第5章の限定台くじ（KJ05）の箱は持ち越さない。くじ券（kujiTickets）はパッケージに入れない
+  // くじ: 第5章の限定台くじ（KJ05）の箱は持ち越さない。くじ券（kujiTickets・GCH25）は持ち越す
   data.kuji = clone(s?.kuji && typeof s.kuji === "object" && !Array.isArray(s.kuji) ? s.kuji : {});
   for (const grade of KUJI_LIMITED_GRADES) delete data.kuji[grade];
   data.reel = clone(s?.reel ?? {});
-  data.kujiFree = clone(s?.kujiFree && typeof s.kujiFree === "object" && !Array.isArray(s.kujiFree) ? s.kujiFree : {});
+  data.kujiTickets = Number.isInteger(s?.kujiTickets) && s.kujiTickets > 0 ? Math.min(KUJI_TICKET_MAX, s.kujiTickets) : 0;
   data.best = clone(s?.best ?? {});
   // 装備: くじ限定の台（KJ05）を除いた所持を引き継ぐ。好感度の締めくくりでもらった専用ハガルも引き継ぐ（NGC01）。
   // 装備中の枠も、残った所持にあるものだけを残す（空いた枠を既定装備に戻すのは周回開始側の仕事で、ここでは枠ごと落とす）。

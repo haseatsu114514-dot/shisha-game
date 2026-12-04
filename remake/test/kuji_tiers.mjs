@@ -127,7 +127,7 @@ for (const shop of ["home", "widehanga", "tokyo", "dubai"]) for (const chapter o
 assert.deepEqual(["home", "widehanga", "tokyo", "dubai"].map(shop => kuji.grades[visible(4, shop)[0]].price), [500, 1000, 3000, 5000], "新しい街ほど上位のくじ");
 
 // 5. 実際の grant(): 持っていない台・機材は持ち物へ。持っている物は中古買い取りの額をお金で（売れない台は景品評価の半額）。
-const grantSource = source.match(/^function grant\(prize\) \{[\s\S]*?^\}\n/m)?.[0];
+const grantSource = source.match(/^function grant\(prize, price = 0\) \{[\s\S]*?^\}\n/m)?.[0];
 const dupeSource = source.match(/^const withDupe = [^\n]*\n/m)?.[0];
 assert(grantSource && dupeSource, "kuji.js の grant() と withDupe が見つかる");
 function setup(owned = []) {
@@ -158,7 +158,7 @@ assert.equal(t.state.money, 4500);
 t = setup();
 const set = kuji.grades.g10000.prizes.find(p => p.flavors);
 assert.equal(t.grant(set), null);
-assert.deepEqual(t.state.flavorStock, { anise: 50, ginger: 50, cardamom: 50 }, "詰め合わせは全部の葉が加わる");
+assert.deepEqual(t.state.flavorStock, { anise: 100, ginger: 100, cardamom: 100, rose: 100 }, "詰め合わせは全部の葉が加わる（GCH28: ドバイ店のB賞は4種各100g）");
 assert.deepEqual(t.state.goods, [], "葉を小物にしない");
 // 古い箱の非売品の台（equipId なし）は今までどおり売れる小物。
 t = setup();

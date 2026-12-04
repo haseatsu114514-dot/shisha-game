@@ -13,6 +13,7 @@ import { layers, toast } from "../core/ui.js";
 import { state } from "../core/state.js";
 import { TOURNAMENT_DAY } from "../core/rules.js";
 import { chapterDay } from "../core/chapter-clock.js";
+import { cinemaDiscovered } from "../core/cinema-discovery.js";
 import { chapterFeatureEnabled } from "../core/chapter-features.js";
 import { gainAffinity, affinityLevel, AFFINITY_RANK_PTS, bond, prepareLoveAffinity } from "../core/stats.js";
 import { gainExp, growthEnabled } from "../core/growth.js";
@@ -27,7 +28,7 @@ import { hiyoriEventStatus } from "../core/hiyori-route.js";
 import { casualMessages } from "./casual-lime.js";
 import { LIME_PACING, isWorkInvite, storyPaceClass, pacingHistory, overdue, urgency, dayCap, bondInvitation } from "./lime-pacing.js";
 
-import { invitationCost, invitationSlots, storeInvitationSpot, visitReminderSpot, missedInvitationNote } from "./invitations.js";
+import { invitationCost, invitationTravelFare, invitationSlots, storeInvitationSpot, visitReminderSpot, missedInvitationNote } from "./invitations.js";
 // #2090: 第2章の対峙（決裂・休業）以降か。spots.js の naruRiftActive と同じ条件（試験の依存を増やさないため写し）
 const naruRiftActive = (save) => (save?.chapter || 1) >= 2 && !!(save?.flags?._ch2_read_ch2_naru_confrontation
   || save?.flags?._ch2_night_11_done || save?.flags?._ch2_naru_listened || save?.flags?._ch2_naru_hurt);
@@ -256,8 +257,9 @@ function eligible(m, { tournamentDay = false } = {}) {
   }
   // みんとの最初の私的な買い出しは、♥3到達だけで正体判明より先行させない。
   if (m.id === "lime_outing_minto_1" && !state.flags._minto_identity_revealed) return false;
-  // サメちゃんの♥3の外出（#2025）は、本人から路地裏シネマを紹介された後（cinemaDiscovered と同じ条件）にだけ届く。
-  if (m.id === "lime_outing_samechan_1" && !(state.chapter >= 2 && state.flags._samechan_cinema_introduced === true)) return false;
+  // サメちゃんの♥3の外出（#2025）は、本人から路地裏シネマを紹介された後にだけ届く。
+  // 路地裏シネマは柚ヶ谷（地元側）の映画館。東京・ドバイにいる間は誘わない（region は章と組で使う決まりなので、ここで分ける）
+  if (m.id === "lime_outing_samechan_1" && (!cinemaDiscovered(state) || awayFromHome(state))) return false;
   // 凛想の♥3の外出（#2025）は問屋街の豆屋。はじめが地元にいる第1・2章だけ届く。
   if (m.id === "lime_outing_rio_1" && !chapterFeatureEnabled(state.chapter || 1, "rioHomeOuting")) return false;
   // ひよりの♥3の外出（#2025）は第1章の昼だけ。tonariでの再会（スミさんのLIME）の後に届き、夜や締めくくりの前提は増やさない。
@@ -1220,7 +1222,8 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null } = {
       return;
     }
     const polite = POLITE.has(m.sender);
-    const cost = invitationCost(m.accept_event);
+    const fare = invitationTravelFare(m.accept_event, state);
+    const cost = invitationCost(m.accept_event) + fare;
     const slots = invitationSlots(m.accept_event);
     const affordable = spendableMoney(state) >= cost;
     const go = m.accept_text || (polite ? "行きます！" : "行く！");
@@ -1239,7 +1242,7 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null } = {
       [
         st === "busy"
           ? { label: "（今日はもう別の約束がある）", disabled: true }
-          : { label: `${go}（行動${slots}回${cost ? `・${yen(cost)}必要${affordable ? "" : "・所持金不足"}` : /^friend_/.test(m.accept_event) ? "・無料" : ""}）`, text: go, go: true, disabled: !affordable, wrap: !!cost },
+          : { label: `${go}（行動${slots}回${cost ? `・${yen(cost)}${fare ? "（往復の電車代）" : "必要"}${affordable ? "" : "・所持金不足"}` : /^friend_/.test(m.accept_event) ? "・無料" : ""}）`, text: go, go: true, disabled: !affordable, wrap: !!cost },
         { text: no, go: false },
         ...(!forced ? [{ text: "あとで返事する（トーク一覧へ）", later: true }] : []),
       ],

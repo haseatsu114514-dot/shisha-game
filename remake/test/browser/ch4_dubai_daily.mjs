@@ -46,11 +46,10 @@ async function playBeach(page, { invitees = [], invite = null } = {}) {
   assert.equal(record.invited, invite);
   return record;
 }
-async function loadSlot(page, slot = 0) {
+async function loadSlot(page) {
   await page.reload();
-  await page.locator(dt("title-load")).click();
+  await page.locator(dt("title-continue")).click();
   await arm(page);
-  await page.locator(dt(`slot-${slot}`)).click();
   // 読み込みが済むまで待つ（直後に state を読む検査がある。reload 直後は state が null）
   await page.waitForFunction(() => !!window.__remake?.state);
 }
@@ -110,7 +109,7 @@ await suite("ch4-dubai-daily", async check => {
       }, chains);
     });
     await prepare(false);
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await dubaiMap(page);
     for (const id of spots)
       assert.equal(await page.locator(`${dt(`pin-${id}`)} .evt-badge.story`).count(), 1, `${id}: new revisit after first scene`);
@@ -118,14 +117,14 @@ await suite("ch4-dubai-daily", async check => {
     // （chapters/visit-chains.js）の段が新しく出る
     const chained = ["ch4_dubai_cafe", "ch4_dubai_souq"];
     await prepare(true);
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await dubaiMap(page);
     for (const id of spots)
       assert.equal(await page.locator(`${dt(`pin-${id}`)} .evt-badge.story`).count(), chained.includes(id) ? 1 : 0,
         `${id}: after all revisits, only the visit chains (cafe, souq) are new`);
     // 通いの続きも読み終えたら、一巡した行き先に「！」は残らない
     await prepare(true, { ch4_second_bowl: { done: 3, day: 1, picks: {} }, ch4_spice_blend: { done: 3, day: 1, picks: {} } });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await dubaiMap(page);
     for (const id of spots)
       assert.equal(await page.locator(`${dt(`pin-${id}`)} .evt-badge.story`).count(), 0, `${id}: no marker after all revisits`);
@@ -140,7 +139,7 @@ await suite("ch4-dubai-daily", async check => {
       value.day = p.startDay + 2; value.slot = 0; p.day = 3; value.stamina = 80;
       value.stats.guts = 10; // 根性の軽減なしで、試作の基本消費16を確かめる。
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await dubaiMap(page, { day: 51, slot: 0 });
     const before = await get(page);
     await go(page, "ch4_dubai_inn");
@@ -155,7 +154,7 @@ await suite("ch4-dubai-daily", async check => {
     assert.equal(after.flags._craft_practice_runs.at(-1).kind, "ch4_inn_trial");
     assert.equal(after.stamina, before.stamina - 16);
     assert.equal(after.money, before.money);
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await dubaiMap(page, { day: 51, slot: 1 });
     const due = await page.evaluate(async () => {
       const { innTrialDue } = await import("./js/chapters/ch4-inn-trial.js");
@@ -166,7 +165,7 @@ await suite("ch4-dubai-daily", async check => {
 
   await check("dubai-days-run-on-the-daily-loop", async page => {
     await seed(page);
-    await loadSlot(page, 0);
+    await loadSlot(page);
     // 到着と宿（プロローグの残り2場面）は今までどおりのカード。
     for (const id of ["ch4_opening", "ch4_arrival_inn"]) {
       await page.locator(`[data-test="ch4-scene"][data-scene="${id}"]`).waitFor({ timeout: 60000 });
@@ -206,7 +205,7 @@ await suite("ch4-dubai-daily", async check => {
     state = await get(page);
     assert.equal(state.flags._ch4.read.ch4_inn_tool_care, true);
     // 保存→リロード→同じ時間帯のドバイの地図から再開。路地裏はまだ（出会いの2日後から）。
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await dubaiMap(page, { day: 50, slot: 1 });
     assert.equal(await page.locator(dt("pin-ch4_dubai_alley")).count(), 0);
     // 2日目の夜: FESTA（ドバイの専門店の一台6,000円）。
@@ -234,7 +233,7 @@ await suite("ch4-dubai-daily", async check => {
       value.flags._spot_turn_ch4_dubai_inn = 1; // 初回の休み（部屋の場面）は済んでいる
       value.flags._ch4_inn_trial = { result: "good", feedbackRead: true, day: 3 }; // 宿の試作の選択肢を出さない
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     const day = (await get(page)).day;
     await dubaiMap(page, { day, slot: 0 });
     await go(page, "ch4_dubai_inn");
@@ -255,7 +254,7 @@ await suite("ch4-dubai-daily", async check => {
       value.affinity = { ...(value.affinity || {}), tsumugi: 80 };
       value.flags._overseas_companion = { decided: true, companion: "tsumugi", supports: ["mashiro"], guests: [] };
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     for (const id of ["ch4_opening", "ch4_arrival_inn"]) {
       await page.locator(`[data-test="ch4-scene"][data-scene="${id}"]`).waitFor({ timeout: 60000 });
       await page.locator(dt("ch4-continue")).click();
@@ -357,7 +356,7 @@ await suite("ch4-dubai-daily", async check => {
       p.read.ch4_inn_tool_care = true;
       value.day = p.startDay + 5; value.slot = 1; p.day = 6;
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await dubaiMap(page, { day: 54, slot: 1 });
     let state = await get(page);
     assert.notEqual(state.flags._ch4.read.ch4_festa, true);
@@ -381,7 +380,7 @@ await suite("ch4-dubai-daily", async check => {
       value.money = 50000;
       value.flags._ch4_dubai_talks = { alley_cafe: 1 }; // 次の路地裏の再訪は、素焼きのボウルの話（吸いながら聞く）
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await dubaiMap(page, { day: 51, slot: 0 });
     let state = await get(page);
     const money = state.money;
@@ -426,7 +425,7 @@ await suite("ch4-dubai-daily", async check => {
       value.money = 50000; value.stamina = 60;
       value.stats.guts = 10; // 根性の軽減なし（体力の増減をそのまま確かめる）
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await dubaiMap(page, { day: 51, slot: 0 });
     for (const pin of ["ch4_dubai_souq", "ch4_dubai_creek", "ch4_dubai_festa", "ch4_dubai_cafe"]) {
       await page.locator(dt(`pin-${pin}`)).click();
@@ -490,7 +489,7 @@ await suite("ch4-dubai-daily", async check => {
       value.day = p.startDay + 11; value.slot = 1; p.day = 12;
       p.read.ch4_stranger_second = true;
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await dubaiMap(page, { day: 60, slot: 1 });
     assert.equal(await page.locator(dt("pin-ch4_dubai_alley")).count(), 1, "The alley is open after the promise");
     await go(page, "ch4_dubai_inn");
@@ -571,7 +570,7 @@ await suite("ch4-dubai-daily", async check => {
       p.read.ch4_stranger_second = true;
       value.stats.guts = 10; // 根性の軽減なしで、リハーサルの基本消費16を確かめる。
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await dubaiMap(page, { day: 60, slot: 0 });
     const before = await get(page);
     await go(page, "ch4_dubai_inn");
@@ -603,7 +602,7 @@ await suite("ch4-dubai-daily", async check => {
       value.day = p.startDay + 1; value.slot = 0; p.day = 2;
       value.money = 50000;
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await dubaiMap(page, { day: 50, slot: 0 });
     let state = await get(page);
     const money = state.money;
@@ -620,7 +619,7 @@ await suite("ch4-dubai-daily", async check => {
     assert(firstHeart >= 9, `The first visit reaches one heart (${firstHeart})`);
     assert((await backlog(page)).some(text => text.includes("王煙楼だ。この店の主をしている")));
     // SAVE/LOAD: 同じ時間帯から再開しても、記録・好感度は増えない。次の来店は水烟袋の段階。
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await dubaiMap(page, { day: 50, slot: 1 });
     state = await get(page);
     assert.deepEqual(state.flags._ch4_longlong, { read: { ch4_longlong_first: true }, talks: 0 });
@@ -652,7 +651,7 @@ await suite("ch4-dubai-daily", async check => {
     await page.evaluate(async money => {
       const core = await import("./js/core/state.js"); core.state.money = money; core.save();
     }, money);
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await dubaiMap(page, { day: 50, slot: 0 });
     await page.locator(dt("pin-ch4_dubai_longlong")).click();
     assert.equal(await page.locator(dt("map-go")).isEnabled(), true, "map lets a free finale through the affordability gate");
@@ -663,7 +662,7 @@ await suite("ch4-dubai-daily", async check => {
     assert(state.finales.master_hookah, "actual bonds runner recorded the completed finale");
     assert(state.owned.includes("suyaki_master_hookah"));
     assert.equal(state.flags._ch4_longlong.talks, 0, "a free finale is not an ordinary paid revisit");
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await dubaiMap(page, { day: 50, slot: 1 });
     state = await get(page);
     assert.equal(state.money, money); assert(state.finales.master_hookah);
@@ -690,7 +689,7 @@ await suite("ch4-dubai-daily", async check => {
       value.met.master_hookah = true;
       value.affinity.master_hookah = 13;
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await dubaiMap(page, { day: 60, slot: 1 });
     await go(page, "ch4_dubai_inn");
     // 前日リハーサルは受けずに「いつもの宿」で前夜へ進む（DAY12 の宿の申し出）。
@@ -720,7 +719,7 @@ await suite("ch4-dubai-daily", async check => {
       value.lovers = ["rio"]; value.met.rio = true; value.contacts.push("rio");
       value.flags._overseas_companion = { decided: true, companion: null, supports: ["rio", "mashiro"] };
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await dubaiMap(page, { day: 60, slot: 1 });
     await go(page, "ch4_dubai_inn");
     // 前日リハーサルは受けずに「いつもの宿」で前夜へ進む（DAY12 の宿の申し出）。
@@ -735,7 +734,7 @@ await suite("ch4-dubai-daily", async check => {
     await page.evaluate(async () => { (await import("./js/vn/engine.js")).vnTest.turbo = false; });
     await page.locator(dt("ch4-continue")).click();
     await page.locator("#vn.active").waitFor();
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await page.locator(arrival("ch4_rio_dubai_girlfriend")).waitFor({ timeout: 60000 });
     assert.equal((await get(page)).flags._ch4.read.ch4_rio_dubai_girlfriend, undefined, "A read cut off by LOAD commits nothing");
     await page.locator(dt("ch4-continue")).click();
@@ -786,7 +785,7 @@ await suite("ch4-dubai-daily", async check => {
       value.flags._minto_name_known = true;
       value.flags._overseas_companion = { decided: true, companion: "hiyori", supports: ["tsumugi", "minto", "mashiro"], guests: [] };
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await dubaiMap(page, { day: 60, slot: 1 });
     const before = await get(page);
     await go(page, "ch4_dubai_inn");
@@ -816,7 +815,7 @@ await suite("ch4-dubai-daily", async check => {
       assert(log.includes(text), `the lovers scene: ${text}`);
     // 前夜祭の前の地図へ。読み直しはしない（LOADしても出ない）
     await page.locator(`${dt("ch4-eve")}[data-scene="ch4_wang_reception"]`).waitFor({ timeout: 60000 });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await page.locator(`${dt("ch4-eve")}[data-scene="ch4_wang_reception"]`).waitFor({ timeout: 60000 });
     assert.equal((await get(page)).flags._petit_count, 1, "not read again after LOAD");
   });
@@ -833,7 +832,7 @@ await suite("ch4-dubai-daily", async check => {
       value.lovers = ["samechan"]; value.met.samechan = true; value.contacts.push("samechan");
       value.flags._overseas_companion = { decided: true, companion: null, supports: ["samechan"] };
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await dubaiMap(page, { day: 60, slot: 1 });
     await go(page, "ch4_dubai_inn");
     // 前日リハーサルは受けずに「いつもの宿」で前夜へ進む（DAY12 の宿の申し出）。
@@ -885,7 +884,7 @@ await suite("ch4-dubai-daily", async check => {
       // ♥5の男の友人（SPC21）のスティーブも別便で来る。到着を読めば、なると一緒に砂浜の男の枠に入る（SPC24）。
       value.flags._overseas_companion = { decided: true, companion: null, supports: ["tsumugi", "rio", "mashiro"], guests: ["steve"] };
     });
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await dubaiMap(page, { day: 60, slot: 1 });
     await go(page, "ch4_dubai_inn");
     await page.locator(dt("ch4-rehearsal-rest")).waitFor();

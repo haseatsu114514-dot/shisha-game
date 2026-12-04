@@ -396,6 +396,42 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-notice { max-width: 100%; padding: calc(0.9 * var(--u)) calc(1.6 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff40; border-radius: calc(1.4 * var(--u)); font-size: calc(1.4 * var(--u)); font-weight: 700; line-height: 1.45; text-align: center; color: #fff; background: #120c1df0; box-shadow: 0 var(--u) calc(2.4 * var(--u)) #000b; animation: vt-pop 0.3s var(--ease-out); }
 @keyframes vt-pop { from { opacity: 0; transform: translateY(calc(-0.8 * var(--u))); } }
 
+.vt-autosave {
+  position: fixed;
+  z-index: 995;
+  top: calc(max(env(safe-area-inset-top, 0px), var(--vt-width) / 30) + max(38px, var(--vt-width) / 10));
+  right: calc((100vw - var(--vt-width)) / 2 + max(12px, env(safe-area-inset-right, 0px), var(--vt-width) / 30));
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  pointer-events: none;
+}
+.vt-autosave:not(:empty) {
+  padding: 4px 9px;
+  border: 1px solid #dbc8f44f;
+  border-radius: 999px;
+  background: #171121ed;
+  color: #f6eeff;
+  font: 700 12px / 1.35 var(--font);
+}
+.vt-autosave:not(:empty)::before {
+  content: "";
+  width: 5px;
+  height: 9px;
+  border: solid #d1ebcd;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+/* LIME・アワードの知らせと自動保存が同時に出ても読み分けられるようにする。 */
+body:has(:where(.vt-shell > .lime-push.show)) .vt-autosave {
+  top: calc(max(8px, env(safe-area-inset-top, 0px)) + 60px);
+}
+:root[data-award-notice] .vt-autosave {
+  top: calc(env(safe-area-inset-top, 0px) + var(--vt-width) / 2.8);
+}
+:root:not([data-vt="on"]) .vt-autosave,
+body[data-screen="title"] .vt-autosave { display: none; }
+
 .vt-affinity-layer {
   --u: calc(var(--vt-width) / 39);
   position: fixed;

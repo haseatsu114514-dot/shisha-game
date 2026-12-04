@@ -106,7 +106,7 @@ try {
         // 表示の切り替え（通常版／DS風）はもう無い。CONFIG にも本編にも出さない。
         assert.equal(await p.locator('[data-test^="title-layout-"], [data-test^="game-layout-"]').count(),0);
         await p.evaluate(async()=>{__remake.vnTest.turbo=false;(await import("./js/core/state.js")).config.textSpeed=4;});
-        await activate(p,"title-load",touch);await activate(p,"slot-1",touch);
+        await activate(p,"title-continue",touch);
         // Legacy LOAD may replay several authored unread scenes. Let real taps
         // finish those scenes, using the same bounded budget as practice below.
         await advanceUntil(p,()=>document.body.dataset.screen==="map"&&!document.body.classList.contains("vn-open"),touch,90000);
@@ -139,14 +139,12 @@ try {
         assert.equal(after.runs.at(-1).adjustments,2);assert.equal(after.runs.at(-1).success,true);
         assert.deepEqual(after.runs.at(-1).mix,{double_apple:10,lemon:2});
         await p.screenshot({path:path.join(dir,`${device}-result.png`)});
-        await activate(p,"hud-menu",touch);await activate(p,"menu-tab-system",touch);await activate(p,"menu-save",touch);await activate(p,"slot-1",touch);
-        await activate(p,"confirm-overwrite",touch);
-        await p.waitForFunction(()=>!document.querySelector("#modal.show"));
-        const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem("suien_remake_slot1")));
-        assert.equal(saved.slot,0);assert.equal(saved.money,after.money);assert.deepEqual(saved.flags._craft_practice_runs,after.runs);
-        await activate(p,"hud-menu",touch);await activate(p,"menu-tab-system",touch);await activate(p,"menu-load",touch);await activate(p,"slot-1",touch);
+        await activate(p,"hud-menu",touch);await activate(p,"menu-tab-system",touch);
         const navigation=p.waitForNavigation({waitUntil:"load"});
-        await activate(p,"confirm-load",touch);await navigation;
+        await activate(p,"menu-title",touch);await navigation;
+        const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem("suien_remake_save")));
+        assert.equal(saved.slot,0);assert.equal(saved.money,after.money);assert.deepEqual(saved.flags._craft_practice_runs,after.runs);
+        await activate(p,"title-continue",touch);
         await p.locator("#boot").waitFor({state:"detached",timeout:35000});
         await advanceUntil(p,()=>document.body.dataset.screen==="map"&&!document.body.classList.contains("vn-open")&&__remake.state.slot===0,touch);
         assert.deepEqual(await state(p),after);await normalGeometry(p);

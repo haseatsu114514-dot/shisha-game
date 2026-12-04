@@ -108,7 +108,7 @@ try {
       assert.equal(await p.locator(".title-art").getAttribute("data-art"), artBefore, "CONFIG must keep the approved original art");
       assert.equal(await p.locator(".title-item").count(), 5);
       assert.equal(await button(p, "title-continue").isEnabled(), true);
-      assert.equal(await button(p, "title-load").isEnabled(), true);
+      assert.equal(await button(p, "title-load").count(), 0);
       await p.screenshot({ path: path.join(dir, `${device}-title.png`) });
       await p.reload(); await ready(p);
       assert.deepEqual(await snapshot(p), before, "reload changed game data");
@@ -147,8 +147,6 @@ try {
         await p.screenshot({ path: path.join(dir, "normal-gallery-landscape-open.png") });
       }
       await button(p, "gallery-close").click();
-      await button(p, "title-load").click(); await button(p, "slot-cancel").click();
-      await button(p, "title-load").click(); await button(p, "slot-cancel").click();
       await button(p, "title-new").click(); await button(p, "cancel-new").click();
       assert.deepEqual(await snapshot(p), { ...before, [awardsKey]: ledger }, "opening/cancelling menus changed save");
       assert.equal(await button(p, "title-trpg").count(), 0);
@@ -175,7 +173,7 @@ try {
       await landscapeOnly(p); await noDisplaySwitch(p);
       assert.equal(await p.evaluate(() => localStorage.getItem("suien_title_layout")), null, "legacy display preference is removed");
       assert.deepEqual(await snapshot(p), before, "migration must not touch saves or other settings");
-      await button(p, "title-load").click(); await button(p, "slot-1").click();
+      await button(p, "title-continue").click();
       await p.locator("body.vn-open").waitFor(); await landscapeOnly(p);
     });
   }

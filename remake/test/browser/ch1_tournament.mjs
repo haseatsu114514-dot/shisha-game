@@ -54,8 +54,8 @@ await suite("ch1-tournament", async check => {
     assert.deepEqual([...ids].sort(), ["encourage_rio", "encourage_tsumugi"]);
     await next.click();
     await page.reload(); // the first cheer is saved, the other is still unread
-    await page.locator('[data-test="title-load"]').click();
-    await page.locator('[data-test="slot-0"]').click();
+    await page.locator('[data-test="title-continue"]').click();
+
     await next.waitFor();
     assert.deepEqual(await page.evaluate(() => window.__remake.state.limeRead), ids);
     assert.equal(await page.evaluate(() => window.__remake.state.tournament.attempts), 0);
@@ -598,17 +598,21 @@ await suite("ch1-tournament", async check => {
     votes.castCh1Votes(attempt, 0, cs);
     const sum = table => Object.fromEntries(votes.CH1_CONTESTANTS.map(id =>
       [id, attempt.voteAttempt.baseVotes[id] + votes.CH1_JUDGES.reduce((n, judge) => n + table[judge][id], 0)]));
-    const before = sum(attempt.voteAttempt.votes);
+    const spent = table => Object.fromEntries(votes.CH1_JUDGES.map(judge => {
+      const n = Object.values(table[judge]).reduce((sum, points) => sum + points, 0);
+      return [judge, [n, n, `投入 ${n} ／ 残り ${10 - n}`]];
+    }));
+    const before = sum(attempt.voteAttempt.votes), beforeSpent = spent(attempt.voteAttempt.votes);
     window.standingsDone = false;
     // 票は showStandings の先頭で同期して確定する。
     window.standings = T.result.showStandings(2, 90, cs, attempt).then(() => { window.standingsDone = true; });
-    return { before, after: sum(attempt.voteAttempt.votes) };
+    return { before, beforeSpent, after: sum(attempt.voteAttempt.votes), afterSpent: spent(attempt.voteAttempt.votes),
+      opensWithSting: !!document.querySelector(".ts-sting") };
   });
   const boardPoints = page => page.locator('[data-test="standings"] .sd-row').evaluateAll(rows =>
     Object.fromEntries(rows.map(row => [row.dataset.id, parseInt(row.querySelector('.sd-points').textContent, 10)])));
   const boardSpent = page => page.locator('[data-test="standings"] .judge-chip').evaluateAll(chips =>
     Object.fromEntries(chips.map(chip => [chip.dataset.judge, [Number(chip.dataset.spent), chip.querySelectorAll('.judge-pips .on').length, chip.querySelector('.judge-left').textContent]])));
-  const settled = { uezono: [6, 6, '投入 6 ／ 残り 4'], dr_charcoal: [5, 5, '投入 5 ／ 残り 5'], sensu: [3, 3, '投入 3 ／ 残り 7'] };
   for (const mode of ["plays-through", "tap-skips", "key-skips", "reduced-motion"]) await check(`vote-ceremony-${mode}`, async page => {
     await init(page);
     const expected = await startVoteBoard(page);
@@ -616,6 +620,7 @@ await suite("ch1-tournament", async check => {
     const board = page.locator('[data-test="standings"]');
     const next = page.locator('[data-test="standings-next"]');
     await board.and(page.locator('.show')).waitFor();
+    assert.equal(expected.opensWithSting, mode !== "reduced-motion", "The heading band is created when the vote opens");
     if (mode === "reduced-motion") {
       // 動きを減らす設定では、票の動き・見出しの帯を出さず、最後の値をすぐ出す。
       await board.and(page.locator('[data-ceremony="done"]')).waitFor({ timeout: 1000 });
@@ -623,9 +628,8 @@ await suite("ch1-tournament", async check => {
     } else {
       assert.equal(await board.getAttribute("data-ceremony"), "running");
       assert.deepEqual(await boardPoints(page), expected.before, "The board starts from the points before this round");
-      assert.deepEqual(await boardSpent(page), { uezono: [2, 2, '投入 2 ／ 残り 8'], dr_charcoal: [3, 3, '投入 3 ／ 残り 7'], sensu: [0, 0, '投入 0 ／ 残り 10'] });
+      assert.deepEqual(await boardSpent(page), expected.beforeSpent);
       assert.equal(await next.isDisabled(), true);
-      assert.equal(await page.locator('.ts-sting').count(), 1, "The vote opens with the heading band");
       if (mode === "plays-through") {
         // 審査員の番が来ると札が前に出て、票の粒が飛ぶ。
         await page.locator('.judge-chip.ts-casting').first().waitFor();
@@ -640,7 +644,7 @@ await suite("ch1-tournament", async check => {
       assert.equal(await page.evaluate(() => window.standingsDone), false, "Skipping the ceremony does not dismiss the board");
     }
     assert.deepEqual(await boardPoints(page), expected.after);
-    assert.deepEqual(await boardSpent(page), settled);
+    assert.deepEqual(await boardSpent(page), expected.afterSpent);
     assert.equal(await page.locator('.ts-token, .judge-chip.ts-casting, .ts-wait').count(), 0, "No ceremony leftovers");
     // 並びは点の多い順。「次へ」は出そろってから押せる。
     const order = await board.locator('.sd-row').evaluateAll(rows => rows

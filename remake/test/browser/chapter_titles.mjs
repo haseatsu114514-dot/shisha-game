@@ -312,14 +312,14 @@ await suite('chapter-titles', async check => {
       const originalSlot = JSON.stringify(legacy);
       await page.evaluate(value => localStorage.setItem('suien_remake_slot1', value), originalSlot);
       await page.reload();
-      await page.locator('[data-test="title-load"]').waitFor({ timeout: 30000 });
+      await page.locator('[data-test="title-continue"]').waitFor({ timeout: 30000 });
       await page.locator('#boot').waitFor({ state: 'detached' });
       await page.evaluate(() => { __remake.vnTest.turbo = true; });
       await observeFade(page);
       if (label === 'touch') {
-        await page.locator('[data-test="title-load"]').tap(); await page.locator('[data-test="slot-1"]').tap();
+        await page.locator('[data-test="title-continue"]').tap();
       } else {
-        await page.locator('[data-test="title-load"]').click(); await page.locator('[data-test="slot-1"]').click();
+        await page.locator('[data-test="title-continue"]').click();
       }
       await page.locator('.chapter-card.show[data-chapter="第二章"]').waitFor();
       await page.locator('[data-test="ch2-main-map"]').waitFor({ timeout: 30000 });
@@ -334,9 +334,9 @@ await suite('chapter-titles', async check => {
       assert.equal(await page.evaluate(() => localStorage.getItem('suien_remake_slot1')), originalSlot);
       // 読了済みオートセーブを再LOADしても、タイトルを二度出さない。
       await page.reload();
-      await page.locator('[data-test="title-load"]').waitFor({ timeout: 30000 });
+      await page.locator('[data-test="title-continue"]').waitFor({ timeout: 30000 });
       await page.locator('#boot').waitFor({ state: 'detached' });
-      await page.locator('[data-test="title-load"]').click(); await page.locator('[data-test="slot-0"]').click();
+      await page.locator('[data-test="title-continue"]').click();
       await page.locator('[data-test="ch2-main-map"]').waitFor({ timeout: 30000 });
       assert.equal(await page.locator('.chapter-card, .chapter-title-shield').count(), 0);
       assert.deepEqual(resources(await page.evaluate(() => __remake.state)), resources(interrupted));

@@ -15,7 +15,7 @@ export function createMapTutorial(frame, { name, card }) {
     pad: () => frame.dpad,
     card: () => [name, card],
     move: () => frame.buttonA,
-    chips: () => [...frame.chips.querySelectorAll('[data-id="next"], [data-id="wide"]')],
+    chips: () => [...frame.chips.querySelectorAll('[data-id="planner"], [data-id="wide"]')],
   };
   const spotlight = createSpotlight({
     face: imgFileUrl("ui/face_icons/new/face_sumi.webp"),

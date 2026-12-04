@@ -24,8 +24,8 @@ await suite('minto-delivery',async check=>{
    if(legacy) {
     // 文書を破棄し、本番タイトル→オートセーブLOAD→resumeGameで再開。
     await page.reload({waitUntil:'load'});
-    await page.locator('[data-test="title-load"]:not([disabled])').click();
-    await page.locator('[data-test="slot-0"]').click();
+    await page.locator('[data-test="title-continue"]:not([disabled])').click();
+
    }
    await page.locator('[data-test="pin-minto"]').waitFor();
    await page.evaluate(async scene=>{

@@ -394,6 +394,11 @@ try {
     assert.equal(committed.reel.pending[0].applied, false);
     assert(!committed.flags._pakki_first_spin_pending);
     await boot(true);
+    await page.evaluate(async () => {
+      const { on } = await import("./js/core/bus.js");
+      window.spinSaveNotices = 0;
+      on("autosave-saved", () => { window.spinSaveNotices++; });
+    });
     await page.evaluate(() => installProbe.reel.installReel());
     const after = await page.evaluate(() => installSnapshot());
     assert.equal(after.count, committed.reel.count);
@@ -405,7 +410,10 @@ try {
     assert.equal(resumed.pending, 0);
     assert.equal(resumed.stats[committed.reel.pending[0].target],
       committed.stats[committed.reel.pending[0].target] + committed.reel.pending[0].exp);
+    assert.equal(await page.evaluate(() => window.spinSaveNotices), 0, "reel checkpoints do not repeat the save notice");
     assert.equal(await page.locator('.reel-night, .reel-intro').count(), 0);
+    await boot(true);
+    assert.deepEqual(await page.evaluate(() => installSnapshot()), resumed, "another reload keeps the settled spin and reward");
   });
 
   for (const introDone of [false, true]) await checkInstallation(`legacy-installed-${introDone ? "read" : "unread"}`, async ({ page, readIntro, finish }) => {

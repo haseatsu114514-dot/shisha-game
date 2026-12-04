@@ -13,7 +13,7 @@ import { SE } from "../../core/audio.js";
 import { gaugeInfo, growthEnabled, growthView } from "../../core/growth.js";
 import { icon, escapeHtml, textOf, shown, liveBackground, cssUrl } from "./frame.js";
 import { readHud } from "./hud.js";
-import { regionSpots } from "./map-places.js";
+import { regionPinPosition, regionSpots } from "./map-places.js";
 import { drawPlanner } from "./planner.js";
 import { createMapTutorial } from "./map-tutorial.js";
 
@@ -59,23 +59,30 @@ function facilitySummary(category) {
 
 // 縦地図では各地区に看板を分けて置く。カメラとピン移動も同じ表示座標を使う。
 const PIN_POSITIONS = {
-  tonari: [80.5, 39], rest: [94, 46],
+  tonari: [82, 41], rest: [94, 46], cafe: [67, 64], kannon: [18, 61],
+  shop: [34, 30], rojiura_cinema: [49, 19], shishark: [61, 40], axe_bar: [38, 76],
+  ch5_to_tokyo: [8, 81], ch5_to_dubai: [79, 87],
   ch3_tokyo_shop: [13, 29], ch5_tokyo_shop: [13, 29],
   ch3_tokyo_steve: [32, 33], ch5_tokyo_steve: [32, 33],
   ch3_tokyo_volk: [63, 31], ch5_tokyo_volk: [63, 31],
   ch3_tokyo_enmaku: [46, 49], ch5_tokyo_saku: [46, 49],
   ch3_tokyo_room: [46, 71], ch5_tokyo_attic: [46, 71],
   ch3_tokyo_gym: [32, 85], ch5_tokyo_gym: [32, 85], ch5_tokyo_home: [46, 20],
+  ch3_tokyo_club: [81, 38], ch5_tokyo_club: [81, 38],
+  ch3_tokyo_kumogama: [73, 65], ch5_tokyo_kumogama: [73, 65],
+  ch3_tokyo_park: [87, 59], ch5_tokyo_park: [87, 59],
+  ch3_tokyo_shrine: [91, 87], ch5_tokyo_shrine: [91, 87],
   ch4_dubai_shop: [73, 55], ch5_dubai_shop: [73, 55],
   ch4_dubai_alley: [23, 86], ch5_dubai_alley: [23, 86],
   ch4_dubai_creek: [42, 86], ch5_dubai_creek: [42, 86],
-  ch4_dubai_practice: [74, 18], ch4_dubai_cafe: [90, 64], ch4_dubai_dunes: [9, 76], ch4_dubai_inn: [16, 28],
-  ch5_dubai_sheikh: [14, 32], ch5_dubai_taiyo: [33, 37], ch5_dubai_guest: [8, 56],
+  ch4_dubai_practice: [74, 18], ch4_dubai_cafe: [90, 64], ch4_dubai_dunes: [9, 81], ch4_dubai_inn: [18, 28],
+  ch5_dubai_sheikh: [18, 32], ch5_dubai_taiyo: [33, 37], ch5_dubai_guest: [7, 61],
 };
 function pinPosition(pin) {
   const id = pin.dataset.spot;
   let position = PIN_POSITIONS[id];
-  if (id === "ch4_dubai_camel") position = pin.dataset.destinationType === "game" ? [89, 82] : [73, 40];
+  if (id === "station" && pin.closest(".map")?.dataset.region === "home") position = [12, 35];
+  if (id === "ch4_dubai_camel") position = pin.dataset.destinationType === "game" ? [89, 82] : [73, 38];
   if (id === "ch5_dubai_noor_desk" || (id === "ch4_dubai_tour_desk" && state?.chapter === 5)) position = [31, 69];
   const [x, y] = position || [parseFloat(pin.style.left) || 0, parseFloat(pin.style.top) || 0];
   return { x, y };
@@ -96,6 +103,7 @@ function readArt(pin) {
 }
 
 function readPins(source) {
+  const region = source[0]?.closest(".map")?.dataset.region || "home";
   return source.map((pin) => {
     const name = textOf(pin.querySelector(".sub-label"));
     const def = spotDef(pin.dataset.spot);
@@ -113,6 +121,7 @@ function readPins(source) {
       };
     });
     const speech = pin.getAttribute("aria-label") || name;
+    const position = regionPinPosition(region, pin.dataset.spot);
     return {
       art: readArt(pin),
       lesson: textOf(pin.querySelector(".lesson-badge")),
@@ -132,7 +141,7 @@ function readPins(source) {
       storeSign: pin.dataset.storeSign === "true",
       objective: pin.dataset.objective || "",
       objectiveOrder: Number(pin.dataset.objectiveOrder ?? Infinity),
-      ...pinPosition(pin),
+      ...(position ? { x: position[0], y: position[1] } : pinPosition(pin)),
       speech: peopleRow ? speech.replace(peopleRow.getAttribute("aria-label"), `在店：${people.map(person => person.name).join("、")}`) : speech,
     };
   });

@@ -391,7 +391,7 @@ function renderMap() {
   showHud(true);
 }
 
-// 第1章以降の日常と同じ全画面MENU（設定・セーブ・ロードはシステムタブ）。手動セーブは地図で行き先を選んでいる時だけ。
+// 第1章の日常と同じ全画面MENU。タイトルへ戻る前の保存は地図で行き先を選んでいるときだけ。
 function openMapMenu() {
   const owner = session;
   return openMenu({ canSave: () => current(owner) && owner.scene === "map", current: () => current(owner), leave: () => {} });
@@ -445,7 +445,7 @@ function renderError(retry) {
   layers.hud.replaceChildren();
   showScreen("ch2-error", el("main.ch2-shell.ch2-error", { dataset: { test: test("error") } }, [el("div.ch2-error-card.panel", [
     el("h1", { text: "第2章を読み込めませんでした" }), el("p", { text: "通信を確認して、もう一度お試しください。最後に保存した進み具合から再開できます。" }),
-    el("div.ch2-actions", [button("もう一度試す", "retry", retry, true), button("セーブ・ロード", "menu", openMenu)]),
+    el("div.ch2-actions", [button("もう一度試す", "retry", retry, true), button("メニュー", "menu", openMenu)]),
   ])]));
   focus("retry");
 }

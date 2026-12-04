@@ -29,7 +29,7 @@ import { samechanDateReady, playSamechanDate } from "./samechan-date.js";
 import { afterStory, isFinaleEvent, playFinale, isFriendEvent, playFriendHangout } from "./bonds.js";
 import { syncSamechanKnowledge, maybeSamechanEncounter, visitSamechan } from "./samechan.js";
 
-import { invitationCost, invitationGrowth, invitationSlots, storeInvitationSpot, storeInvitationDialogue, invitationVisitSpot, immediateInvitation } from "./invitations.js";
+import { invitationCost, invitationTravelFare, invitationGrowth, invitationSlots, storeInvitationSpot, storeInvitationDialogue, invitationVisitSpot, immediateInvitation } from "./invitations.js";
 import { bondInvitation } from "./lime-pacing.js";
 import { visitHiyoriAtShop, playHiyoriEvent, playHiyoriHangout, hiyoriShopLocation } from "./hiyori.js";
 import { cityGuestAtShop, visitCityGuestAtShop } from "./city-guests.js";
@@ -316,7 +316,7 @@ async function confirmLimeReminder(destination, { spendsAction = true, slotsUsed
   return true;
 }
 
-// 全画面MENU（daily/menu.js・DUI03）。手動セーブとタイトルへ戻る前の保存は、行き先を選んでいるときだけ。
+// 全画面MENU（daily/menu.js・DUI03）。タイトルへ戻る前の保存は、行き先を選んでいるときだけ。
 // 会話や作業の途中（行動の体力だけ引かれた状態など）は残さず、行動前のオートセーブへ戻す（#638）。
 function openMenu() {
   return openFullMenu({ canSave: isChoosingDestination });
@@ -873,7 +873,7 @@ function invitationExp(inv) {
 }
 
 function postponeUnaffordableInvitation(inv) {
-  const cost = invitationCost(inv.event);
+  const cost = invitationCost(inv.event) + invitationTravelFare(inv.event, state);
   if (spendableMoney(state) >= cost) return false;
   rescheduleInvitation(inv, "所持金が足りなかったため、約束を別の日に改めることにした");
   toast(`約束の店には${yen(cost)}必要です。今日は見送り、別の日に改めます`, { kind: "warn" });
@@ -1029,7 +1029,8 @@ async function afterAction({ exerted = false, spent = 0, xp = 0 } = {}) {
   // 警告の承諾回数ではなく、実際に消耗した行動の終了時に一度だけ抽選する。
   if (exerted && !state.flags._cold_pending && catchesCold(staminaRatio({ forCondition: true }), Math.random, { fit: fitActive(state) })) state.flags._cold_pending = true;
   spinReel({ spent, xp });
-  save();
+  // 結果を見せる直前にスロット側で確定保存する。行動後の通知は日常ループで一度だけ出す。
+  if (!state.reel?.pending?.length) save({ quiet: true });
   // 昼夜とも、別イベントやマップ・翌朝へ進む前に、この行動の演出を完了する。
   await showReelNow({ label: "今回のスロット", hideLabelInPortrait: true });
   await bannersIdle();

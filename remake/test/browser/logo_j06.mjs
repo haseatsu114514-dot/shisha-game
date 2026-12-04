@@ -58,7 +58,7 @@ for (const [device, options] of [['pc',{viewport:{width:1280,height:720}}],['tou
    else {
     assert(info.filter(x=>x.logo).every(x=>x.naturalWidth>0),JSON.stringify(info));
     assert(info.filter(x=>x.logo).every(x=>x.branded && x.background==='rgb(255, 250, 240)' && x.image==='none'),JSON.stringify(info));
-    await page.reload(); await page.locator('[data-test="title-load"]').click(); await page.locator('[data-test="slot-0"]').click();
+    await page.reload(); await page.locator('[data-test="title-continue"]').click();
     await page.locator('[data-test="ch2-main-map"]').waitFor({timeout:30000});
     assert(await page.locator('[data-test="ch2-main-pin-ageha"] img').evaluate(i=>i.complete && i.naturalWidth===768));
     await page.screenshot({path:path.join(shots,`${device}-cached.png`)});
@@ -66,10 +66,13 @@ for (const [device, options] of [['pc',{viewport:{width:1280,height:720}}],['tou
      Object.assign(__remake.state.flags,{_ageha_aquarium_introduced:true,_kumicho_sento_introduced:true,_kuraudo_trpg_introduced:true});
      __remake.vnTest.turbo=true; void (await import('./js/chapters/ch2.js')).resumeChapterTwo();
     });
-    for (const id of ['ch2_aquarium','ch2_sento','trpg_bar']) {
+    for (const [id, width, height] of [['ch2_aquarium',768,512],['ch2_sento',512,376],['trpg_bar',768,512]]) {
      const unlocked=page.locator(`[data-test="ch2-main-pin-${id}"]`);
      await unlocked.waitFor(); await unlocked.locator('img').evaluate(i=>i.decode());
-     assert(await unlocked.evaluate(n=>n.classList.contains('branded') && n.querySelector('img').naturalWidth===768));
+     assert(await unlocked.evaluate((n,[width,height])=>{
+      const image=n.querySelector('img');
+      return n.classList.contains('branded') && image.naturalWidth===width && image.naturalHeight===height;
+     },[width,height]), `${id} uses its full-size logo`);
     }
     await page.screenshot({path:path.join(shots,`${device}-unlocked.png`)});
    }

@@ -12,9 +12,9 @@ const turbo = page => page.evaluate(async () => {
 
 async function loadSlot(page) {
   await page.reload();
-  await page.locator(dt("title-load")).click();
+  await page.locator(dt("title-continue")).click();
   await turbo(page);
-  await page.locator(dt("slot-0")).click();
+
 }
 async function visit(page, id = workshop) {
   await page.locator(dt("pin-" + id)).click();

@@ -174,13 +174,13 @@ function el(selector, attrs = {}, children = []) {
 }
 const title = await load(await read("../js/scenes/title.js"), {
   el, bgUrl: () => "title-bg", layers: { hud: { classList: { remove: k => hudClasses.delete(k) } } },
-  showScreen: name => { body.dataset.screen = name; renders++; }, peekSave: () => ({}),
-  peekLatestSaveEntry: () => latest, saveHeadline: data => data ? `DAY ${data.day}` : "",
+  showScreen: name => { body.dataset.screen = name; renders++; },
+  peekResumeSaveEntry: () => latest, saveHeadline: data => data ? `DAY ${data.day}` : "",
   playBgm: k => events.push(k), stopBgm: fade => events.push(`stop:${fade}`),
   SE: { select() {} }, withScenePreparation: task => task, smokeWipe: fn => fn(), titleStartFade: fn => fn(), toast: () => {},
   modal: options => options.title === "設定" ? new Promise(resolve => configCloses.push(resolve)) : Promise.resolve(confirm),
   loadWithRecovery: async ({ initialSlot, beforeLoad }) => { loadRequests.push(initialSlot); return !!selectedSlot && await beforeLoad(); },
-  wipeSave: () => wipes++,
+  newGame: () => wipes++,
   resumeGame: () => events.push("resume"), startNewGame: () => events.push("new"),
   openGallery: () => new Promise(resolve => galleryCloses.push(resolve)),
   pickTitleArt: () => ({ ready: true, file: `art-${++picks}`, character: `character-${picks}`, url: "test" }),
@@ -193,28 +193,26 @@ const art = { ready: true, file: "test", character: "test", url: "test" };
 const show = () => { buttons = new Map(); title.showTitle(art); };
 const click = async id => { buttons.get(id).onclick(); await new Promise(resolve => setImmediate(resolve)); };
 show(); assert.equal(body.dataset.screen, "title"); assert.equal(hudClasses.has("show"), false);
-// ロードは「つづきから」の行の中の押し所「セーブを選ぶ」（EXT02）、空いた1行は EXTRA（EXT01）
-assert.deepEqual([...buttons.keys()], ["title-new", "title-continue", "title-load", "title-extra", "title-gallery", "title-config"]);
+assert.deepEqual([...buttons.keys()], ["title-new", "title-continue", "title-extra", "title-gallery", "title-config"]);
 assert.equal(buttons.get("title-continue").querySelector(".ti-note").text, "DAY 12");
-assert.equal(buttons.get("title-load").querySelector(".ti-note"), undefined);
 for (const [id, closes] of [["title-gallery", galleryCloses], ["title-config", configCloses]]) {
   const before = renders, beforePicks = picks;
   await click(id); assert.equal(renders, before, "keep title until subview closes");
   closes.shift()(); await flush();
   assert.equal(renders, before + 1); assert.equal(picks, beforePicks, "closing a subview reuses the current art");
 }
-for (const id of ["title-new", "title-load"]) {
+for (const id of ["title-new", "title-continue"]) {
   const before = renders, beforePicks = picks;
   await click(id);
   assert.equal(renders, before + 1); assert.equal(picks, beforePicks, "cancelling reuses the current art");
   assert.equal(wipes, 0, "cancelling must not erase saves");
 }
-for (const [id, expected] of [["title-continue", "resume"], ["title-load", "resume"], ["title-new", "new"]]) {
+for (const [id, expected] of [["title-continue", "resume"], ["title-new", "new"]]) {
   show(); await click("title-gallery");
   selectedSlot = "slot1"; confirm = true;
   const before = renders, beforePicks = picks;
   await click(id); assert.deepEqual(events.slice(-2), ["stop:0", expected]);
-  if (expected === "resume") assert.equal(loadRequests.at(-1), id === "title-continue" ? latest : null);
+  if (expected === "resume") assert.equal(loadRequests.at(-1), latest);
   // Even while the wipe still has data-screen=title, the outgoing title is retired.
   galleryCloses.shift()(); await flush();
   assert.equal(renders, before); assert.equal(picks, beforePicks, "accepted exit never rebuilds title");
@@ -225,7 +223,7 @@ let before = renders; galleryCloses.shift()(); await flush(); assert.equal(rende
 await click("title-config"); body.dataset.screen = "map";
 before = renders; configCloses.shift()(); await flush(); assert.equal(renders, before);
 hudClasses.add("show"); show(); assert.equal(hudClasses.has("show"), false);
-console.log("PASS: direct continue uses the displayed latest save, LOAD opens the picker, and accepted exits and stale-close guards hold");
+console.log("PASS: direct continue uses the displayed save, and accepted exits and stale-close guards hold");
 
 // Pending decoration and BGM preparation must not gate narration or start music during the silent intro.
 let mounted = false, firstDialogue = null;

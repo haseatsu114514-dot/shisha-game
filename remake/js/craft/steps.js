@@ -21,6 +21,8 @@ import { mixTaste } from "./mix-taste.js";
 import { flavorStock, addFlavorStock, ownedFlavorIds, flavorPackageArt, equipmentProductArt, SHOP_FLAVORS } from "../daily/shop.js";
 import { runSteamTimer } from "./timer.js";
 import { cafeNoted, triedNotedMix, markNotedMixTried } from "../daily/cafe-ideas.js";
+import { discoverRecipe } from "../daily/home-research.js";
+import { tasteDistant } from "../daily/taste-distant.js";
 import { availableCoalLayouts, coalCount, coalTypes, COAL_UNLOCK, applyCoalTraining } from "./coals.js";
 import { flavorFamilyGrams, configEffectLabel } from "./score.js";
 import { renewalCraft } from "../core/craft-version.js";
@@ -598,6 +600,10 @@ export async function stepMix(cs) {
   reactAudience(cs, cs.mixInfo.score >= 65 ? "good" : "bad", { force: true });
   const r = cs.mixInfo.recipe;
   markNotedMixTried(state, r);
+  // 大会で割合の目安に近い配合を作ったら、その一台をレシピ帳に載せる（HSN10・2026-12-04 オーナー「大会でも近い比率で作ったら開放入れたい」）。
+  // 練習・まかない等の店の制作は UXC04 のまま載せない。能力は付けない（大会の制作は能力報酬の対象外）。味覚不調の間は見つけない。
+  const tournamentFind = cs.mode === "tournament" && !tasteDistant(state) ? discoverRecipe(state, cs.mix, { via: "tournament" }) : null;
+  if (tournamentFind) toast(`📖 レシピ帳に書き加えた「${tournamentFind.name}」`, { kind: "good", se: "page" });
   if (cs.mixInfo.golden === "hit" && !["tutorial", "tournament", "home"].includes(cs.mode)) {
     earnRecipeDiscovery(r.id, { golden: true });
   }

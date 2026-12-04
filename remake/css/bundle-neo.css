@@ -2178,23 +2178,16 @@
 }
 :root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .btn:is(:hover, :focus-visible):not(:disabled) { color: #fff; background: rgba(74, 49, 110, .82); border-color: var(--neo-ui-lav); box-shadow: 0 0 0 3px rgba(201, 167, 230, .2); }
 :root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .btn:disabled { opacity: .5; }
-/* くじの売り場: 券の行・「？」・景品の一覧。賞の色（S＝金・A＝赤・B＝青・ラストワン）は左の帯と賞の字に残し、暗い面で読める明るさにする。 */
-:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-ticket-row { background: rgba(240, 122, 180, .1); border-color: rgba(240, 122, 180, .45); }
-:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-ticket-row.kuji-free-row { background: rgba(76, 194, 170, .1); border-color: rgba(76, 194, 170, .45); }
+/* くじの売り場: 「？」・当たる物の一覧・回数。賞の色（A＝赤・B＝青・C・ラストワン）は左の帯と賞の字に残し、暗い面で読める明るさにする。 */
 :root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-help { color: var(--neo-ui-ink); background: var(--neo-ui-card); border-color: var(--neo-ui-lav); }
-:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-lineup-head { color: #fff; }
-:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-lineup-head small { color: var(--neo-ui-dim); }
-:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-lineup-item { --lineup-color: #b9b0a2; --lineup-ink: #ddd5ca; background: rgba(46, 29, 69, .55); }
-:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-lineup-item[data-rank="S"] { --lineup-color: #e9b233; --lineup-ink: #f6d58a; background: rgba(233, 178, 51, .13); }
-:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-lineup-item[data-rank="A"] { --lineup-color: #e2443c; --lineup-ink: #ff9d95; }
-:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-lineup-item[data-rank="B"] { --lineup-color: #3f82ea; --lineup-ink: #9cc0ff; }
-:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-lineup-item[data-rank="LAST"] { --lineup-color: #b9b4d8; --lineup-ink: #dcd9f2; background: rgba(42, 38, 72, .7); }
-:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-lineup-name { color: #fff; }
-:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-lineup-left { color: var(--neo-ui-dim); }
-:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-lineup-art {
-  background: var(--neo-plate);
-  border-radius: 4px;
-}
+:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-prize { background: rgba(46, 29, 69, .55); border-color: var(--neo-ui-edge); }
+:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-prize.rank-A { --rank: #ff7a72; }
+:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-prize.rank-B { --rank: #7fa9ff; }
+:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-prize.rank-C .kuji-prize-rank { color: #ddd5ca; }
+:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-prize.rank-LAST { --rank: #b9b4d8; background: rgba(42, 38, 72, .7); }
+:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-prize-names { color: #fff; }
+:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper :is(.kuji-prize-left, .kuji-prize-each, .kuji-count-label) { color: var(--neo-ui-dim); }
+:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-count-value { color: #fff; }
 /* 店の入口（1F・2F）: 写真はそのまま。名前の帯を夜紫に、階の札を金の縁の札に。2F（夜のショールーム）は少し濃い紫。 */
 :root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .shop-floor { color: var(--neo-ui-ink); background: rgba(46, 29, 69, .6); border-color: var(--neo-ui-edge); }
 :root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .shop-floor.showroom { background: linear-gradient(180deg, #3d2858, #26173a); border-color: rgba(201, 167, 230, .6); }
@@ -2403,18 +2396,11 @@
 :root[data-look="neo"] body:not(:root) #stage #screen .result-screen .result-next:is(:hover, :focus-visible) { background: linear-gradient(180deg, #fbe2a6, #e6b95e); border-color: #fff; box-shadow: 0 0 0 3px rgba(227, 189, 110, .3); }
 :root[data-look="neo"] body:not(:root) #stage #screen .result-screen .result-next:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
-/* ---------------------------------------------------------------- 23. くじの引くボタン（GCH18）: 夜紫の札にせず、ガチャの札の色（紫・いちばん多く引けるボタンは金・くじ券は桃色）のまま */
-:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-row .btn.kuji-draw { color: #fff; background: linear-gradient(180deg, #8d68a3, #5d3b72 60%, #4b2d5e); border-color: #c9a7e6; text-shadow: 0 1px 1px #0008; }
-:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-row .btn.kuji-draw-best { color: #3d2300; background: linear-gradient(180deg, #fff3bf, #f6cb4f 45%, #dc9a1c); border-color: #fff3bf; text-shadow: none; }
-:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-row .btn.kuji-draw-ticket { color: #fff; background: linear-gradient(180deg, #f07ab4, #c93b86 60%, #a52d6f); border-color: #f7b6d6; }
-:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-row .btn.kuji-draw-free { color: #fff; background: linear-gradient(180deg, #4cc2aa, #23917e 60%, #1b7466); border-color: #9fe3d4; }
+/* ---------------------------------------------------------------- 23. くじの引くボタン（GCH18・GCH22・GCH25）: 夜紫の札にせず、ガチャの札の色（お金で引くボタンは金・くじ券は桃色）のまま */
+:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-row .btn.kuji-draw { color: #3d2300; background: linear-gradient(180deg, #fff3bf, #f6cb4f 45%, #dc9a1c); border-color: #fff3bf; text-shadow: none; }
+:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-row .btn.kuji-draw-ticket:enabled { color: #fff; background: linear-gradient(180deg, #f07ab4, #c93b86 60%, #a52d6f); border-color: #f7b6d6; text-shadow: 0 1px 1px #0008; }
 :root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-row .btn.kuji-draw:disabled { color: var(--neo-ui-dim); background: var(--neo-ui-card); border-color: var(--neo-ui-edge); text-shadow: none; }
-:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper :is(.kuji-ticket-text, .kuji-ticket-note) { color: #f7c6de; }
-:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-ticket-note { background: rgba(240, 122, 180, .14); }
-:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-free-row .kuji-ticket-text { color: #bdeee3; }
 :root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-note { color: var(--neo-ui-ink); background: rgba(46, 29, 69, .55); border-color: var(--neo-ui-edge); }
-:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-odd { background: rgba(46, 29, 69, .55); }
-:root[data-look="neo"] body:not(:root) #stage #screen .shop-paper .kuji-odd span { color: #fff; }
 
 /* ---------------------------------------------------------------- 24. 大会の会話の間、右上に出る MENU（第2・3章。chapters/ch2-tournament.js・ch3-tournament.js）
    白い紙の札をやめて、HUD の MENU と同じ夜紫の札（文字つきの丸い札）。置き場所と大きさ・押せる範囲はそのまま。制作の画面の中の MENU には当てない。 */

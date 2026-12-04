@@ -24,7 +24,7 @@ import { canReflect } from "../daily/reflection.js";
 import { trpgSpot } from "../daily/trpg.js";
 import { MAP } from "./ch2-city-data.js";
 import { CITY_SHOP } from "./ch2-outings.js";
-import { returnCityHome } from "./ch2-commute.js";
+import { returnCityHome, travelToLocalInvitation } from "./ch2-commute.js";
 import { cityRegularSpots, visitCityRegular } from "./ch2-preparation.js";
 import { TOKYO, TOKYO_SPOTS, TO_TOKYO_SPOT, performTokyoSpot, inTokyo, tokyoNight, tokyoWakeBackground, chapterFiveMukaiShift,
   chapterFiveTokyoPin, tokyoSpotsNow, preloadTokyoScenes } from "./ch5-tokyo.js";
@@ -77,17 +77,17 @@ export const CH5_CALL_SPOT = Object.freeze({
 const HIDDEN_SPOTS = Object.freeze(["naru", "minto", "shishark", "c_station", "trpg_bar"]);
 
 /**
- * 第5章の地元の行き先（東京の配送便は昼だけ・ドバイは切符入りの手紙が届いている時だけ押せる）。
+ * 第5章の地元の行き先（東京の配送便は昼だけ）。
  * 出張シーシャは、引き受けた依頼がある日だけ（昼の会・夜の会で押せる時間帯が決まっている）。
  */
 export function chapterFiveHomeSpots({ tonariDue = false } = {}) {
   // 指定の時間帯に読める章の会話だけ、既存の「！」で案内する。普通のtonariの新着表示はそのまま。
   const tonariNew = tonariDue || chapterFiveTonariTalks().some(talk => chainStageAt(state, talk.id));
   const showroom = chapterFiveShowroom(state);
-  const local = [...allSpots().filter(spot => !HIDDEN_SPOTS.includes(spot.id)), ...chapterFiveShops()]
+  const local = [...allSpots("home").filter(spot => !HIDDEN_SPOTS.includes(spot.id)), ...chapterFiveShops()]
     .map(spot => withChainNotice(spot, spot.id === "tonari" && tonariNew
       || spot.kind === "shop" && showroom && chainStageAt(state, showroom.id)));
-  return [...local, chapterFiveCallOpen(state) ? CH5_CALL_SPOT : null, chapterFiveTokyoPin(), chapterFiveDubaiPin(),
+  return [...local, chapterFiveCallOpen(state) ? CH5_CALL_SPOT : null, chapterFiveTokyoPin(),
     chapterFiveCateringSpot()].filter(Boolean);
 }
 
@@ -151,8 +151,7 @@ export function chapterFiveDailyDefinition(io) {
     },
     // 東京・ドバイにいる間は恋人のデートの約束が成り立たない（daily/phone.js が予定を改める）。仕事の約束などで
     // 東京にいる時も、地元へ瞬間移動させない（false はループを止めるので返さない）。
-    beforeInvitation: destination => inTokyo() || inDubai() ? true
-      : destination && (destination.region || "home") === "home" ? returnCityHome() : true,
+    beforeInvitation: destination => inTokyo() || inDubai() || travelToLocalInvitation(destination),
     // 東京の屋根裏でも寝る前の家シーシャを選べる（台を持って行く・VOL12。FIN10 の「出さない」を更新）。
     wakeBackground: () => inTokyo() ? tokyoWakeBackground() : inDubai() ? dubaiWakeBackground() : null,
     spotById: id => [CH5_CALL_SPOT, CH5_CITY_SHOP, TO_TOKYO_SPOT, ...TOKYO_SPOTS, TO_DUBAI_SPOT, ...DUBAI_SPOTS, ...cityRegularSpots()].find(spot => spot.id === id) || chapterFiveShopById(id)
@@ -187,11 +186,14 @@ export async function runChapterFiveDaily(io) {
 const currentRegion = () => ["widehanga", TOKYO, DUBAI].includes(state.flags._ch2_region) ? state.flags._ch2_region : "home";
 
 /**
- * 東京の行き先（スティーブ・ヴォルクの店は会ったことがあれば。帰りの配送便は昼だけ）。
+ * 東京の行き先（スティーブ・ヴォルクの店は会ったことがあれば。帰りの配送便は昼だけ）。ドバイ便も東京から出る。
  * サクッとジム は会員の時だけ、クラブSEAM は夜だけ（第3章の東京と同じ）。クラブは店主に会う前も「地下の店」として出す（unknownLabel）。
  */
-export const chapterFiveTokyoSpots = () => tokyoSpotsNow().filter(spot => (!spot.charId || spot.unknownLabel || state.met?.[spot.charId])
-  && (!spot.gym || !!state.flags._gym_member) && (!spot.night || state.slot >= 1) && reflectable(spot));
+export const chapterFiveTokyoSpots = () => [
+  ...tokyoSpotsNow().filter(spot => (!spot.charId || spot.unknownLabel || state.met?.[spot.charId])
+    && (!spot.gym || !!state.flags._gym_member) && (!spot.night || state.slot >= 1) && reflectable(spot)),
+  chapterFiveDubaiPin(),
+];
 /** ドバイの行き先（モスクは灯せる火種がある時だけ）。 */
 // シェイクの屋敷・中庭の太陽は、新しい段階の会話か締めくくりがある時に「！」（chapters/ch5-dubai.js の dubaiBondHasNew）。
 export const chapterFiveDubaiSpots = () => [...DUBAI_SPOTS.filter(reflectable)
@@ -205,9 +207,9 @@ const reflectable = spot => !spot.reflect || canReflect(state);
 /** 柚ヶ谷の支店（第2章の「県大会向け」の説明は使わない）。 */
 const CH5_CITY_SHOP = Object.freeze({ ...CITY_SHOP, desc: "隣町の支店。仕入れはここでも。" });
 
-/** 第5章の柚ヶ谷の行き先: 神崎・クラウド・あげはの店（会ったことがあれば）・支店・ボドゲカフェ（知っていれば）。 */
+/** 第5章の柚ヶ谷の行き先。紹介済みのボドゲカフェ・路地裏シネマもここに出す。 */
 export function chapterFiveCitySpots() {
-  return [...cityRegularSpots(), ...chapterFiveCityShops(), CH5_CITY_SHOP, trpgSpot()].filter(Boolean).map(spot => withChainNotice(spot));
+  return [...cityRegularSpots(), ...chapterFiveCityShops(), CH5_CITY_SHOP, trpgSpot(), ...allSpots("widehanga")].filter(Boolean).map(spot => withChainNotice(spot));
 }
 
 /** 今日の恋人のデートの約束（地元の店で会う）。無ければ null。 */

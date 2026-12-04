@@ -1053,11 +1053,9 @@ await suite("desert-ride", async check => {
     value = await get(page);
     assert.equal(value.flags._ch4.day, 3); assert.equal(value.day, 48, "the trip itself does not advance the calendar");
     // SAVE → LOAD: 記録と行動の消費が残る
-    await page.locator(t("ch4-menu")).click(); await page.locator(t("ch4-save")).click(); await page.locator(t("slot-1")).click();
     await page.reload();
-    await page.locator(t("title-load")).click();
+    await page.locator(t("title-continue")).click();
     await arm();
-    await page.locator(t("slot-1")).click();
     await page.locator(t("ch4-free")).waitFor({ timeout: 60000 });
     value = await get(page);
     assert.equal(value.desert.bestRank, "S"); assert.equal(value.desert.runs, 4);
@@ -1376,9 +1374,9 @@ await suite("desert-ride", async check => {
     }, variant);
     const before = await get(page);
     await page.reload();
-    await page.locator(t("title-load")).click();
+    await page.locator(t("title-continue")).click();
     await page.evaluate(async () => { const vn = await import("./js/vn/engine.js"); vn.vnTest.turbo = true; vn.vnTest.choose = () => 0; });
-    await page.locator(t("slot-0")).click();
+
     await page.waitForFunction(() => document.querySelector('.map:not(.done) [data-test="pin-ch4_dubai_inn"]') && !document.querySelector("#modal.show")
       && !document.querySelector(".map[data-revealing]"), null, { timeout: 60000 });
     await page.evaluate(async () => { void (await import("./js/daily/status.js")).openStatus(); });
