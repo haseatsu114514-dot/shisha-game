@@ -514,7 +514,8 @@ function systemFullscreenButton() {
 
 function systemTab(choose, saveOk, saveRule) {
   return [
-    ...tabHeading("システム", ["行動や一日の終わりに自動で保存します。", saveRule], "system"),
+    // オートセーブは寝て日付が変わる時（#4716 OPF01）。縦画面は地図の「セーブ」でも保存できる
+    ...tabHeading("システム", ["寝て一日を終えると、自動で保存します。", saveRule], "system"),
     el("div.dm-system", SYSTEM.filter((s) => !s.visible || s.visible()).map((s) => el(`button.dm-btn.dm-sys${s.primary ? ".primary" : ""}`, {
       type: "button", text: s.label, dataset: { test: `menu-${s.id}` },
       onclick: () => choose(s.id),
