@@ -63,6 +63,8 @@ await suite("tonari-opening", async check => {
       const room = await opening.boundingBox();
       assert.ok(room?.width > 0 && room.height > 0);
       await page.locator("#vn .vn-next.show").waitFor({ state: "attached" });
+      // 会話を開く操作がそのまま台詞送りにならないよう、冒頭は320msだけ入力を保護する。
+      await page.waitForTimeout(350);
       await page.locator('[data-test="vt-a"]').tap();
       await waitLine("窓から差す光が");
       assert.equal(await opening.getAttribute("data-shot"), "room");
