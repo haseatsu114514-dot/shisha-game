@@ -49,6 +49,8 @@ import { awardTournamentExp } from "../core/growth.js";
 import { chapterThreeScenes, chapterThreeProgress } from "./ch3-progress.js";
 import { chapterThreeWorkDialogue } from "./ch3-work-progress.js";
 import { readTournamentCheers } from "./lover-entry.js";
+import { chapterThreeCheers, chapterThreeCongratulations } from "./ch3-tournament-lime.js";
+import { deliverLimeMessage, openLime } from "../daily/phone.js";
 import { TOKYO_RESIDENT_IDS } from "./ch3-story-wiring.js";
 import { syncTokyoVisits, visitingTokyo } from "../core/tokyo-visits.js";
 import { JUDGES, CONTESTANTS, tournamentProgress, restoreResources,
@@ -204,8 +206,20 @@ async function morningCheers(owner) {
   syncTokyoVisits(state);
   const away = (state.lovers || []).filter(who => !TOKYO_RESIDENT_IDS.includes(who) && !visitingTokyo(state, who));
   showScreen("none", null);
-  await readTournamentCheers({ away });
+  // 恋人の応援の後に、地元の店で中継を流す知らせ（#4688 案C）を同じ画面で読む。
+  await readTournamentCheers({ away, others: chapterThreeCheers() });
   return live(owner);
+}
+
+// 優勝の場面の最後（まずスマホを探した）に続けて、地元から届いた反応を読む（#4688 案C）。届いていなければ何もしない。
+async function victoryLime(owner) {
+  const due = chapterThreeCongratulations();
+  if (!due.length) return live(owner);
+  const items = due.map(deliverLimeMessage);
+  await openLime({ story: { items, title: "優勝のあと", time: "夕方", sequential: true } });
+  if (!live(owner)) return false;
+  save();
+  return true;
 }
 
 function renderEntry(owner) {
@@ -550,6 +564,7 @@ async function drive(owner) {
       if (p.result?.rank !== 1) throw new Error("全国大会の結果と勝利場面が一致しません");
       playBgm("bgm_aftermath");
       if (!await read(owner, "national_result")) return;
+      if (!await victoryLime(owner)) return;
       state.flags._ch3_tournament_won = true;
       state.flags._ch3_japan_first_representative = true;
       state.phase = "aftermath";

@@ -406,6 +406,12 @@ await check('chapter 3 tournament morning: one cheer per lover, from far away or
   // 恋人がいなければ端末は開かない。
   s.lovers = [];
   assert.equal(await f.entry.readTournamentCheers(), false);
+  // #4688 案C: 恋人以外の応援（others）は恋人の応援の後に同じ画面で読む。届いた後は重ねない。
+  const stream = { id: 'encourage_ch3_samechan_stream', sender: 'samechan', type: 'chat', messages: [] };
+  assert.equal(await f.entry.readTournamentCheers({ others: [stream] }), true);
+  same(f.phones.at(-1), ['encourage_ch3_samechan_stream']);
+  assert.equal(await f.entry.readTournamentCheers({ others: [stream] }), false);
+  assert.equal(f.phones.length, 2);
   // 遠くの文面が無い恋人（あげはは第3章の大会の時点では恋人にならない）は、いつもの文面に戻る。
   assert.equal(lover.gameday_away.ageha, undefined);
   s.lovers = ['ageha']; s.limeRead.push('_lover_private_account_ageha');
@@ -746,7 +752,8 @@ await check('chapter runners call the shared entry (no duplicated lover logic)',
   assert.doesNotMatch(calendar, /playLoverMilestone|loverMilestoneDue/);
   assert.doesNotMatch(ch4Daily, /lover-entry|playLoverMilestone|readLoverMilestone/);
   // 第3章の大会の朝は、共通の入口から応援を届ける（IR19）。
-  assert.match(src('chapters/ch3-tournament.js'), /readTournamentCheers\(\{ away \}\)/);
+  // 恋人以外の応援（地元の店の中継・#4688 案C）も同じ画面に並べる。
+  assert.match(src('chapters/ch3-tournament.js'), /readTournamentCheers\(\{ away, others: chapterThreeCheers\(\) \}\)/);
   // 場面カードは地元にいるかを入口へ渡す（#2024）。第4章は既存の home（帰国後の tonari）、第3章は playerRegion（帰郷の後）。
   const ch4 = src('chapters/ch4.js');
   assert.match(ch4, /lover\.pendingLoverLime\(\{ exclude, home \}\)/);
