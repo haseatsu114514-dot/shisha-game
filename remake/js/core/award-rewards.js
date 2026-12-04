@@ -9,18 +9,14 @@ import { addMoney } from "./stats.js";
 import { gainExp, giveRewardFire } from "./growth.js";
 import { growthEnabled } from "./growth-mode.js";
 import { AWARD_BY_ID } from "./awards-data.js";
+import { HIDANE_NAME } from "./growth-board-data.js";
 import { readAwards, markAwardClaimed } from "./awards.js";
+import { grantKujiTickets } from "../daily/kuji-tickets.js";
 
-const FIRE = Object.freeze({ any: "白火", body: "才能の火", sense: "感覚の火", wisdom: "理論の火" });
+// 盤の火の名前（core/growth-board-data.js の HIDANE_NAME と同じ。ふつうの火種と、色の火の紅火・蒼火・翠火）
+const FIRE = HIDANE_NAME;
 /** フレーバー1箱のグラム（daily/shop.js の FLAVOR_BOX_GRAMS と同じ。店の部品を読み込まずに済むよう写す。test/awards.mjs が照合する） */
 export const REWARD_BOX_GRAMS = 50;
-/** くじの無料券の上限（くじ売り場の無料券の上限と同じ99枚。限定台くじの券の部品は読まない＝test/kuji_limited.mjs の決まり） */
-export const REWARD_TICKET_MAX = 99;
-/** くじの無料券を足す（くじ売り場の無料券と同じ決まり: state.kujiFree のくじごとの枚数。test/awards.mjs が照合する） */
-function addFreeTickets(s, grade, n) {
-  const free = s.kujiFree && typeof s.kujiFree === "object" && !Array.isArray(s.kujiFree) ? s.kujiFree : (s.kujiFree = {});
-  free[grade] = Math.min(REWARD_TICKET_MAX, (Number.isInteger(free[grade]) && free[grade] > 0 ? free[grade] : 0) + n);
-}
 /** 在庫に足す（daily/shop.js の addFlavorStock と同じ決まり: 在庫のグラムを増やし、持ったことのある味に加える） */
 function addStock(s, id, grams) {
   s.flavorStock = s.flavorStock || {};
@@ -29,17 +25,15 @@ function addStock(s, id, grams) {
 }
 const flavorName = id => DB.flavorById?.[id]?.short_name || DB.flavorById?.[id]?.name || id;
 const flavorChapter = id => Number(DB.flavorById?.[id]?.chapter_min) || 1;
-/** くじの名前（data/kuji.json の label から「（1回◯円）」を除く。例: シーシャくじ） */
-const kujiName = id => (DB.kuji?.grades?.[id]?.label || id).replace(/（[^）]*）/g, "");
 
-/** 報酬の中身を、画面に出す短い言葉の並びにする（例: ["白火2", "経験値150", "10,000円", "カルダモン2箱"]）。 */
+/** 報酬の中身を、画面に出す短い言葉の並びにする（例: ["火種2", "経験値150", "10,000円", "カルダモン2箱"]）。 */
 export function rewardParts(reward = {}) {
   const parts = [];
   for (const key of ["any", "body", "sense", "wisdom"]) if (reward[key] > 0) parts.push(`${FIRE[key]}${reward[key]}`);
   if (reward.exp > 0) parts.push(`経験値${reward.exp}`);
   if (reward.money > 0) parts.push(`${reward.money.toLocaleString("ja-JP")}円`);
   for (const [id, boxes] of Object.entries(reward.flavors || {})) if (boxes > 0) parts.push(`${flavorName(id)}${boxes}箱`);
-  for (const [id, n] of Object.entries(reward.kuji || {})) if (n > 0) parts.push(`${kujiName(id)}無料券${n}枚`);
+  if (reward.kuji > 0) parts.push(`くじ券${reward.kuji}枚`);
   return parts;
 }
 export const rewardText = reward => rewardParts(reward).join("・");
@@ -70,8 +64,8 @@ export async function claimAward(id) {
   if (reward.exp > 0) gainExp(reward.exp, { key: "award", tag: "アワード", chapterScaled: true });
   if (reward.money > 0) addMoney(reward.money);
   for (const [flavor, boxes] of Object.entries(reward.flavors || {})) if (boxes > 0) addStock(state, flavor, boxes * REWARD_BOX_GRAMS);
-  // くじの無料券（そのくじを置いている店で「無料券で引く」。daily/kuji.js）
-  for (const [grade, n] of Object.entries(reward.kuji || {})) if (n > 0) addFreeTickets(state, grade, n);
+  // くじ券（どのくじにも1枚500円分。くじのタブの「くじ券で◯連」で使う。daily/kuji.js）
+  if (reward.kuji > 0) grantKujiTickets(reward.kuji, "award");
   markAwardClaimed(id);
   save();
   return rewardText(reward);

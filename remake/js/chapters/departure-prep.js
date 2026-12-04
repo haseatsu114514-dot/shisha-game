@@ -17,7 +17,7 @@ import { HIYORI_PREP_TALKS } from "../daily/hiyori.js";
 import { trpgSpot } from "../daily/trpg.js";
 import { MAP, loadChapterTwoDialogues, loadPreparationDialogues } from "./ch2-city-data.js";
 import { CITY_SHOP, knownCityOutings } from "./ch2-outings.js";
-import { returnCityHome } from "./ch2-commute.js";
+import { returnCityHome, travelToLocalInvitation } from "./ch2-commute.js";
 import { PREPARATION_SPOTS, visitPreparationSpot, kuraudoLiveDue } from "./ch2-preparation.js";
 
 const PREP_KEYS = Object.freeze({ 3: "_ch3_prep", 4: "_ch4_prep" });
@@ -56,7 +56,7 @@ export function markDeparted(value = state) {
 // クラウドのライブの夜（chapters/ch2-preparation.js の kuraudoLiveDue・RVE07）と送り出しの会話（#3097 PR-I）が待っている間は、
 // 貴方ノ為ノ此ノ煙。 に「！」（神崎・あげはの店は daily/spots.js の hasNewStory が送り出しの会話も見る）
 const withReiLive = spot => spot.charId === "kuraudo" ? { ...spot, hasNew: () => kuraudoLiveDue(state) || !!chapterTalkDue("kuraudo") || !!spot.hasNew?.() } : spot;
-const cityRegion = () => [...PREPARATION_SPOTS.map(withReiLive), CITY_SHOP, ...knownCityOutings(state).filter(spot => spot.kind !== "trpg"), trpgSpot()].filter(Boolean);
+const cityRegion = () => [...PREPARATION_SPOTS.map(withReiLive), CITY_SHOP, ...knownCityOutings(state).filter(spot => spot.kind !== "trpg"), trpgSpot(), ...allSpots("widehanga")].filter(Boolean);
 const atHome = spot => (spot?.region || "home") === "home";
 
 /**
@@ -71,7 +71,7 @@ export function departurePrepDefinition({ destination, nightEvents = {}, morning
     departure: true,
     dayLabel: "出発前",
     tournamentName: `${destination}へ発つ日`,
-    nightEvents,
+    nightEvents, morningEvents,
     // 昼の行動を使う朝の場面。読み終えたら昼の行動を使ったことにする（中断・LOADは未読のまま）。
     morningDeparture: async () => {
       const event = morningEvents[state.day];
@@ -85,11 +85,11 @@ export function departurePrepDefinition({ destination, nightEvents = {}, morning
     beforeHomecoming: returnCityHome,
     // 地元の予定の前だけ帰る（第2章と同じ）。
     beforeNightEvent: event => allSpots().some(spot => spot.id === event.pin && atHome(spot)) ? returnCityHome() : true,
-    beforeInvitation: destination => destination && atHome(destination) ? returnCityHome() : true,
+    beforeInvitation: travelToLocalInvitation,
     mapOptions: () => ({
       regionId: state.flags._ch2_region === "widehanga" ? "widehanga" : "home",
       regions: [
-        { id: "home", label: `地元・${HOME_CITY_NAME}`, background: () => bgUrl(`bg_osu_map_${timeOfDay()}`), spots: () => allSpots().filter(spot => spot.kind !== "trpg") },
+        { id: "home", label: `地元・${HOME_CITY_NAME}`, background: () => bgUrl(`bg_osu_map_${timeOfDay()}`), spots: () => allSpots("home").filter(spot => spot.kind !== "trpg") },
         { id: "widehanga", label: `隣町・${CH2_CITY_NAME}`, background: () => MAP[timeOfDay()], spots: cityRegion },
       ],
       onRegionChange: id => { state.flags._ch2_region = id; save(); },

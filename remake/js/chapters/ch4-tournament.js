@@ -24,7 +24,7 @@ import { TOURNAMENT_STORY_STEPS } from "../craft/tournament-story-data.js";
 import { chapterFourMorningCheers } from "./ch4-morning.js";
 import { showChapterFourStandings, chapterFourNameOf } from "./ch4-standings.js";
 import { liveOf, intervalCard } from "../craft/tournament-show.js";
-import { chapterFourMatch, startChapterFourCraft, recoverChapterFourStep, chapterFourRetryContext,
+import { CH4_JUDGES, chapterFourMatch, startChapterFourCraft, recoverChapterFourStep, chapterFourRetryContext,
   beginChapterFourStep, finishChapterFourStep, chapterFourStandings, takeChapterFourRetryChoice } from "./ch4-tournament-state.js";
 import { chapterFourCraftAdvice, chapterFourCustomerLines } from "./ch4-verdict.js";
 import { readChapterFourStaffCheckpoint } from "./ch4-staff-work.js";
@@ -55,6 +55,7 @@ export async function runChapterFourCraft({ isCurrent, menuButton }) {
     if (assisted === null) return false;
     applyAssistRecovery(state, assisted, maxStamina());
     const cs = newSession("tournament");
+    cs.audienceIds = [...CH4_JUDGES];
     cs.retryAssist = assisted === true;
     cs.retryAssistLevel = chosenAssistLevel(retry); // 3敗ごとに一段ずつ判定が広がる（WIN13）
     cs.eventTitle = "HAZE: GRAND SMOKE";

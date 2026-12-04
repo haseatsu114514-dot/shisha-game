@@ -1,8 +1,8 @@
 import { el } from "./util.js";
 
-/** 章固有のボタンで、完了時の操作を進む・保存・タイトルの順に並べる。 */
-export function completionActions(owner, button, next, { onSave, onTitle, prefix = "complete" }) {
-  const actions = [next, button(owner, "ここまでをセーブ", `${prefix}-save`, onSave)];
+/** 章固有のボタンで、完了時の操作を進む・タイトルの順に並べる。 */
+export function completionActions(owner, button, next, { onTitle, prefix = "complete" }) {
+  const actions = [next];
   if (onTitle) actions.push(button(owner, "タイトルへ", `${prefix}-title`, onTitle));
   return actions;
 }

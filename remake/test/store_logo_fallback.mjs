@@ -66,7 +66,10 @@ for (const [spot, store] of [['ch3_tokyo_mukai', 'ch3_mukai'], ['ch3_tokyo_enmak
   ['ch3_tokyo_volk', 'ch3_volk'], ['ch3_tokyo_club', 'ch3_club'], ['ch3_tokyo_shop', 'shop'], ['ch5_tokyo_mukai', 'ch3_mukai'],
   ['ch5_tokyo_steve', 'ch3_steve'], ['ch5_tokyo_volk', 'ch3_volk'], ['ch5_tokyo_shop', 'shop'], ['ch5_tokyo_club', 'ch3_club'], ['ch4_dubai_festa', 'ch4_festa'],
   ['ch4_dubai_shop', 'shop'], ['ch5_dubai_shop', 'shop'],
-  ['ch4_center_cafe', 'ch4_dubai_cafe'], ['ch4_alley_cafe', 'ch4_dubai_alley'], ['ch5_dubai_alley', 'ch4_dubai_alley']]) {
+  ['ch4_center_cafe', 'ch4_dubai_cafe'], ['ch4_alley_cafe', 'ch4_dubai_alley'], ['ch5_dubai_alley', 'ch4_dubai_alley'],
+  ['ch4_dubai_tour_desk', 'ch4_dubai_oasis'], ['ch5_dubai_noor_desk', 'ch4_dubai_oasis'],
+  ['ch3_tokyo_gym', 'choizap'], ['ch5_tokyo_gym', 'choizap'],
+  ['ch3_tokyo_kumogama', 'kumogama'], ['ch5_tokyo_kumogama', 'kumogama']]) {
   assert.ok(hasStoreLogo(spot), spot);
   assert.equal(Object.hasOwn(STORE_LOGOS, spot), false, `${spot}: an alias, not a second logo entry`);
   assert.equal(storeLogoUrl(spot), storeLogoUrl(store));
@@ -85,4 +88,14 @@ for (const id of ['ch3_tokyo_park', 'ch3_tokyo_room', 'ch4_dubai_souq', 'ch5_tok
 // 白い文字のSEAMだけ暗い札に載せる。
 assert.ok(storeLogo('ch3_tokyo_club').classList.contains('on-dark'));
 assert.equal(storeLogo('ch3_mukai').classList.contains('on-dark'), false);
+// 鉄の煙は第3・5章の縦マップで読みやすい専用の絵を使う。
+for (const id of ['ch3_tokyo_volk', 'ch5_tokyo_volk']) {
+  const mapArt = storeLogo(id, { width: 74, height: 46, mapPin: true });
+  assert.match(mapArt.children[0].attrs.src, /ch3-iron-smoke-map\.webp$/);
+  assert(logos.namespace.allStoreLogoUrls().includes(mapArt.children[0].attrs.src));
+  assert.equal(mapArt.children[0].style.width, '100%');
+  mapArt.children[0].dispatchEvent(new Event('error'));
+  assert.equal(mapArt.textContent, '鉄の煙');
+  assert.match(storeLogo(id).children[0].attrs.src, /ch3-iron-smoke\.webp$/);
+}
 console.log('PASS store-logo aliases: Tokyo and Dubai destinations reuse the adopted logos');

@@ -1236,7 +1236,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
     sheet.replaceChildren(el("div.camel-card.camel-cup-card", { title: CUP_TIME_NOTE, dataset: { test: "camel-cups" } }, [
       el("p.camel-eyebrow", { text: "HABIBA RACING CLUB" }),
       el("h2", { text: "ハビーバと、次の大会へ" }),
-      el("p", { text: "入門（初級）・標準（中級）・上級の三段階。上級大会で3位以内なら白火がひとつ（一度だけ）。" }),
+      el("p", { text: "入門（初級）・標準（中級）・上級の三段階。上級大会で3位以内なら火種がひとつ（一度だけ）。" }),
       el("p.camel-cup-rule", { text: `${TIER_RULE_LINE}。${PLAY_RULES.practice}`, dataset: { test: "camel-tier-rule" } }),
       el("div.camel-cups", CAMEL_CUPS.map((cup, index) => {
         const enabled = unlocked.has(cup.id);

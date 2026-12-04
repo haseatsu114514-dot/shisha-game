@@ -79,8 +79,8 @@ await suite("chapter-completion-input", async check => {
       if (method.endsWith("touch")) await title.tap();
       else if (method === "mouse") await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
       else { await title.focus(); await page.keyboard.press("Enter"); }
-      await page.locator(dt("title-load")).waitFor();
-      assert(await page.locator(dt("title-load")).isEnabled(), "Title return still preserves the cleared autosave");
+      await page.locator(dt("title-continue")).waitFor();
+      assert(await page.locator(dt("title-continue")).isEnabled(), "Title return still preserves the cleared autosave");
     }, profile);
   }
   for (const chapter of [3, 2]) {

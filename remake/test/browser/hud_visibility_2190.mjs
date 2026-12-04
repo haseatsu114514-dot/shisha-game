@@ -91,7 +91,7 @@ await suite("hud-visibility-2190", async check => {
     await custom.focus();
     assert.equal(await custom.evaluate(node => node === document.activeElement), true);
     await page.keyboard.press("Enter");
-    await page.locator('[data-test="ch2-tournament-save"]').waitFor();
+    await page.locator('[data-test="ch2-tournament-title"]').waitFor();
     const close = page.locator("#modal .modal-actions").getByRole("button", { name: "閉じる", exact: true });
     await close.focus(); await page.keyboard.press("Enter");
     await page.locator("#modal.show").waitFor({ state: "hidden" });
@@ -112,8 +112,8 @@ await suite("hud-visibility-2190", async check => {
     });
     // Production title LOAD keeps the document and its old HUD, matching the report.
     await assertHiddenHud(page);
-    await page.locator('[data-test="title-load"]').click();
-    await page.locator('[data-test="slot-0"]').click();
+    await page.locator('[data-test="title-continue"]').click();
+
     await page.locator("#vn.active").waitFor();
     await page.waitForFunction(() => document.querySelector(".vn-text")?.textContent.trim());
     await assertHiddenHud(page);

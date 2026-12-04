@@ -229,7 +229,7 @@ const camelOf = value => chapterFourMapModel(value).destinations.find(item => it
   const g = newGrowth();
   const rewards = claimPlayRewards(g, value);
   assert.deepEqual(rewards.find(row => row.label === "ラクダレース中級認定").parts, [{ kind: "any", n: 1 }]);
-  // 完走（感の火）・中級認定（白火）・上級クリア（白火・#3779）は別々に一度ずつ
+  // 完走（感の火）・中級認定（火種）・上級クリア（火種・#3779）は別々に一度ずつ
   assert.deepEqual(rewards.find(row => row.label === "ラクダレース 上級クリア").parts, [{ kind: "any", n: 1 }]);
   assert.equal(rewards.filter(row => /ラクダ/.test(row.label)).length, 3, "old finish, mastery and the top tier are separate");
   assert.equal(g.rewards["camel-master"], true);
@@ -295,6 +295,7 @@ const camelOf = value => chapterFourMapModel(value).destinations.find(item => it
       (camel?.stage || 0) === 0 ? "Dr.fookah ドバイ店の店先で、店員と話す" : "Dr.fookah ドバイ店で、ファーリスに顔を出す"], label);
     spot = camelDailySpot(value, fields);
     assert.deepEqual([spot.label, spot.x, spot.y, spot.preview, spot.unavailable, spot.hasNew()], ["Dr.fookah の店先", 46, 42, CAMEL_SHOP_BG, "", true], label);
+    assert.deepEqual([spot.facilityIcon, spot.destinationType, spot.storeLogo], ["fookah_storefront", "meeting", null], label);
     assert.doesNotMatch(spot.desc, /宿|大会/, label);
     assert.equal(advanceChapterFiveCamelMeet(value), true, label);
     assert.equal(advanceChapterFiveCamelMeet(value), false, `${label}: only once`);
@@ -304,6 +305,7 @@ const camelOf = value => chapterFourMapModel(value).destinations.find(item => it
     assert.equal(chapterFiveCamelMeetDue(value), false, label);
     spot = camelDailySpot(value, fields);
     assert.deepEqual([spot.label, spot.unavailable, spot.unavailableTag], ["ラクダレース場", "レースは明日の朝。六時に店の前で待ち合わせ", "レースは明日の朝"], label);
+    assert.deepEqual([spot.facilityIcon, spot.destinationType, spot.storeLogo], ["camel_race_track", "game", "dubai_camel_race"], label);
     value.day = 61;
     const race = camelRaceDestination(value);
     assert.deepEqual([race.ok, race.consumes], [true, true], `${label}: the next daytime goes to the track`);

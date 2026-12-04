@@ -94,7 +94,7 @@ const pick = (rng, list) => list[Math.floor(rng() * list.length)];
 export const MIXES = [
   { lemon: 10, mint: 2 },   // measure.mjs の固定配合
   { lemon: 9, mint: 3 },
-  { lemon: 8, mint: 4 },    // なるの黄金比 7:3 寄り（レシピ「氷レモネード」）
+  { lemon: 8, mint: 4 },    // レモン主役 2:1（旧レシピ「氷レモネード」7:3 寄り。2026-12-04 没・HSN07）
   { lemon: 12 },            // レモン単体
   { lemon: 8, orange: 4 },  // レシピ外の柑橘
   { lemon: 8, frozen_citrus: 4 },

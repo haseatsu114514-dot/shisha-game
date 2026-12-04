@@ -370,7 +370,7 @@ const HOWTO = [
  * 三段階（#3779・core/play-tiers.js）: ヌールとの勝負（「滑る」）の段。なるとの勝負と練習は段の外。ゲームは保存を読まず、段の解放は呼び出し側が渡す。
  * @param opts.tiers 選べる段（既定は3段とも。本編は openTiers）。閉じた段は札に「〜クリアで開く」と出して押せない
  * @param opts.tier 最初に選んでおく段（本編は defaultTier。開いていなければ、開いている中でいちばん上）
- * @param opts.cleared クリア済みの段（札に「クリア済み」）。opts.tierNotes は開いた段の札の一言の差し替え（例: 上級の白火）
+ * @param opts.cleared クリア済みの段（札に「クリア済み」）。opts.tierNotes は開いた段の札の一言の差し替え（例: 上級の火種）
  * @param opts.easyBest 初級の自己ベスト { score, rank }（初級は自己ベストを別に持つ）
  * @param opts.bests 段別・なる戦の自己ベスト
  * @param opts.onTier 段を選んだ時に呼ぶ（本編は rememberTier と保存）
@@ -776,7 +776,7 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
     const bestLabel = key => key === "naru" ? "なる戦" : TIER_LABEL[key];
     const formatBest = top => `${top.score.toLocaleString("ja-JP")}点 ／ ${top.rank}`;
     /**
-     * 段の札の下の一言: 閉じていれば開く条件、クリア済み、呼び出し側の案内（本編は上級に白火）、この場で開いた、ほかは段の手触り。
+     * 段の札の下の一言: 閉じていれば開く条件、クリア済み、呼び出し側の案内（本編は上級に火種）、この場で開いた、ほかは段の手触り。
      * 初級も同じ（2026-11-27 オーナー「報酬対象外とかシステム的な説明は載せないようにしたり、読むので疲れさせないで」で、
      * 初級の札の「報酬対象外」の小さな札と、読み上げ用の「評価報酬の対象外」を外した。初級が評価のご褒美に数えない決まりは同じ）。
      */

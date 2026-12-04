@@ -58,7 +58,7 @@ const overrides={spendableMoney,state, DB:{flavorById:{lemon:{}},dialogues:{},li
  fixedNightVisitBlock:events=>{assert.deepEqual(Object.keys(events),[]);return null},
  runHomeShisha:async()=>false,maybeConfession:async()=>false,unreadCount:()=>0,
  completeInvitation:noop,
- invitationCost:()=>0,invitationGrowth:()=>({}),isFriendEvent:()=>false,isFinaleEvent:()=>false,CHAR_STAT:{},storeInvitationSpot:()=>false,
+ invitationCost:()=>0,invitationTravelFare:()=>0,invitationGrowth:()=>({}),isFriendEvent:()=>false,isFinaleEvent:()=>false,CHAR_STAT:{},storeInvitationSpot:()=>false,
  openingStatus:()=>({ok:true}),VISIT_BG:{},restAtHome:async()=>{},currentCondition:()=>({health:'green'}),
  // #3819: DAY2 has no fixed shift any more. A voluntary shift is recorded instead of running the tonari scenes.
  doBaito:async({story}={})=>{calls.push({type:'shift',day:state.day,slot:state.slot,story:await story?.()})},
@@ -413,7 +413,6 @@ assert.deepEqual(entryFailures,[],'calendar entry regressions');
   spotEncounterDue:()=>null,quietSpotPool:()=>[],recordSpotEncounter:noop,spotFollowupDue:()=>null,
   hiyoriShopEncounterDue:()=>false,meetHiyoriAtTonari:async()=>false,tsumugiAtTonari:()=>false,
   maybeRecruitTrpgMember:async()=>false,trpgSpot:()=>null,samechanSpot:()=>null,cinemaSpot:()=>null,
-  fortuneHere:()=>false,fortunePosition:()=>({x:0,y:0,area:''}),
   growthEnabled:()=>false,hidaneTotal:()=>0,cinemaDiscovered:()=>false,cinemaIntroductionDue:()=>false,
   axeBarDiscovered:()=>false,AXE_BAR:{id:'axe_bar',kind:'axe'},
   cafeIdeaDue:()=>false,pickCafeIdea:()=>null,ideaDialogue:()=>null,markCafeIdea:()=>'',

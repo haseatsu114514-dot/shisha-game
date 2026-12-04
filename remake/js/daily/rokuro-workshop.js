@@ -78,7 +78,8 @@ export async function visitWorkshop({ signal, isCurrent = () => true, holdSaveUn
     stopBgm(0.3);
     let result;
     try {
-      result = await runRokuro({ host: document.getElementById("stage"), signal: controller.signal, muted: !!config.mute, volume: config.seVolume, time,
+      result = await runRokuro({ host: document.getElementById("stage"), signal: controller.signal, muted: !!(config.mute || config.muted),
+        volume: config.seVolume, musicVolume: config.bgmVolume, time,
         tiers: openTiers(owner, "rokuro"), tier: defaultTier(owner, "rokuro"), cleared: tierRecord(owner, "rokuro").cleared });
     } finally {
       if (before && current()) playBgm(before);
@@ -89,7 +90,7 @@ export async function visitWorkshop({ signal, isCurrent = () => true, holdSaveUn
     if (!fireRokuro(owner, result)) return false;
     addMoney(-ROKURO_FEE);
     rememberTier(owner, "rokuro", result.tier);
-    // この回（「もう一度」を含む）にクリアした段のうち、いちばん上を記録する（下の段も一緒に。上級を初めてなら growth.js が白火を精算する）
+    // この回（「もう一度」を含む）にクリアした段のうち、いちばん上を記録する（下の段も一緒に。上級を初めてなら growth.js が火種を精算する）
     const top = [...TIERS].reverse().find(t => result.clears.includes(t));
     if (top) recordTierClear(owner, "rokuro", top);
     return true;

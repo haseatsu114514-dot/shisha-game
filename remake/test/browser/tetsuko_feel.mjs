@@ -387,7 +387,7 @@ await suite("tetsuko-feel", async check => {
     assert.deepEqual([await card.getAttribute("data-hearts"), await card.getAttribute("data-gain"), await card.getAttribute("data-level"), await card.getAttribute("data-full")], ["3", "7", "5", "true"]);
     assert.equal(await card.getAttribute("data-embers"), "100", "Reaching five paws shows the white ember on the card");
     await get("result-ember-100").waitFor({ timeout: 10000 });
-    assert.match(await get("result-ember-100").innerText(), /白火/);
+    assert.match(await get("result-ember-100").innerText(), /火種/);
     await page.waitForFunction(() => window.__tetsukoResult, null, { timeout: 30000 });
     const first = await page.evaluate(async () => {
       const time = await import("./js/minigames/tetsuko-time.js");

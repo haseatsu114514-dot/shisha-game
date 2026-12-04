@@ -15,7 +15,6 @@ import { addMoney, addStamina, applyStats, step, currentCondition, affinityLevel
 import { SE, playBgm } from "../core/audio.js";
 import { play, dialogueSequence } from "../vn/engine.js";
 import { visitChar, hasNewStory } from "./spots.js";
-import { hearFortuneRumor } from "./fortune-rumor.js";
 import { DRILLS } from "../craft/session.js";
 import { isRainy } from "./weather.js";
 import { shiftClose } from "../core/scene-motions.js";
@@ -142,7 +141,6 @@ export async function tonariCustomer({ signal = null } = {}) {
       if (!await visitChar("tsumugi") || !live()) return false;
       await consultLessons("tsumugi", { bg: TONARI_BG }); // 心得の盤で灯した授業があれば相談する（SBD50）
       if (!live()) return false;
-      if (!await hearFortuneRumor({ signal }) || !live()) return false;
     }
     return live();
   } finally { customerVisits.delete(owner); }

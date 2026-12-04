@@ -335,8 +335,8 @@ await suite("ui-themes-config",async check=>{
         core.save();
         (await import("./js/scenes/title.js")).showTitle();
       });
-      await press('[data-test="title-load"]');
-      await press('[data-test="slot-0"]');
+      await press('[data-test="title-continue"]');
+
       if (await page.locator('[data-test="confirm-load"]').count()) await press('[data-test="confirm-load"]');
       // DAY6の再開時に固定会話が先に入ることがある。読み飛ばしてから地図のMENUを試す。
       await page.evaluate(async () => { (await import("./js/vn/engine.js")).vnTest.turbo = true; });

@@ -1,6 +1,6 @@
 // 第5章の出張シーシャの依頼（DLV・chapters/ch5-catering.js）を、実際の朝のLIME・地図・場面で確かめる。
 // 1. 依頼のLIMEが届く → 「引き受けます」→ その日は地図に出ない → 翌日、決まった時間帯に「出張シーシャ」→ 葉の組み合わせを選ぶ
-//    → ぴったりならくじ券+2、合うなら+1（手取り入金・行動1回・体力を使う）。
+//    → ぴったりならくじ券+40、合うなら+20（くじ券は1枚500円分・GCH25。手取り入金・行動1回・体力を使う）。
 // 2. 「今回は見送ります」→ 何も減らず、地図にも出ない。次の依頼は数日後。
 // 3. 期限: 引き受けたまま日が過ぎたら、スミさんの「気にすんな」が届いて地図から消える。返事をしないまま締め切られた依頼は、返事のボタンが出ない。
 import assert from "node:assert/strict";
@@ -40,21 +40,18 @@ async function seed(page, { day = 51, slot = 0, seedValue = 0, flags = {}, inbox
     Object.assign(value.met, met);
     value.stats = { technique: 60, sense: 60, guts: 60, charm: 60, insight: 60 };
     Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
-    // 辻占のオババが地図の演出を挟まないよう、第5章の出現は済んだことにする（ch5_home_talks と同じ）
-    const fortunePlan = (await import("./js/daily/fortune-schedule.js")).fortunePlan({ seed: value.seed, chapter: 5 });
-    value.flags._fortune_wander = { chapter: 5, shown: fortunePlan.map(() => null), used: fortunePlan.map(() => true) };
     core.saveConfig(); core.save();
   }, { day, slot, seedValue, flags, inbox, met, START });
   await reopen(page, { turbo });
 }
 async function reopen(page, { turbo = true } = {}) {
   await page.reload();
-  await page.locator(dt("title-load")).click();
+  await page.locator(dt("title-continue")).click();
   await page.evaluate(async turbo => {
     const vn = await import("./js/vn/engine.js");
     vn.vnTest.turbo = turbo; vn.vnTest.choose = () => 0;
   }, turbo);
-  await page.locator(dt("slot-0")).click();
+
 }
 /** 今の保存を書き換えて保存し、LOAD し直す（日を進める等）。 */
 async function rewrite(page, change) {
@@ -148,11 +145,11 @@ await suite("ch5-catering", async check => {
     state = await get(page);
     const text = await logText(page);
     assert.match(text, /道具を返しに、tonariへ寄った/, "back at tonari with Sumi after the job");
-    assert.equal(state.kujiTickets, fit === "best" ? 2 : 1, `${fit} → tickets`);
+    assert.equal(state.kujiTickets, fit === "best" ? 40 : 20, `${fit} → tickets`);
     assert.equal(state.money, before.money + entry.payout, "the contract take-home pay is credited once");
     assert.equal(offerOf(state), null, "the request is done");
     assert.equal(state.flags._ch5_catering.served[entry.id], 1);
-    assert.deepEqual(state.flags._ch5_catering.last, { id: entry.id, day: 52, performer: "hajime", fit, tickets: fit === "best" ? 2 : 1, payout: entry.payout, paid: entry.payout });
+    assert.deepEqual(state.flags._ch5_catering.last, { id: entry.id, day: 52, performer: "hajime", fit, tickets: fit === "best" ? 40 : 20, payout: entry.payout, paid: entry.payout });
     assert.equal(state.visitedDay.ch5_catering, 52, "one action on the map");
     // 体力は mukai のシフトと同じだけ使う（盤の恩恵で少し軽くなることがある）。夜の会は、そのあと眠って戻る
     if (entry.slot === 0) assert(state.stamina < before.stamina && state.stamina >= before.stamina + stamina,

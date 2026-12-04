@@ -50,8 +50,6 @@ html[data-ui-theme]:not([data-ui-theme="classic"]) :is(.btn,.vn-choice,.mi-go,.m
   border-radius: var(--ui-button-radius); color: var(--text); filter: none; clip-path: none; box-shadow: none;
 }
 /* 占いのヒントは配色テーマより意味色を優先する。 */
-html:root[data-ui-theme] .vn-choice.fortune-hint,
-html:root[data-ui-theme] .vn-choice.fortune-hint:is(:hover,:focus-visible) { color:#ff777f; text-shadow:0 1px 2px #000; }
 html[data-ui-theme]:not([data-ui-theme="classic"]) :is(.btn,.vn-choice,.mi-go,.st-tab,.shop-tab,.vn-ctl):is(:hover,:focus-visible,.on,.primary) {
   color: var(--gold-hi); background: var(--inner-active); border-color: var(--gold); filter: none;
   box-shadow: inset 0 -2px 0 color-mix(in srgb,var(--gold) 45%,transparent);

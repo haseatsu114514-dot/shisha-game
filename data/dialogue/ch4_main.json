@@ -1361,7 +1361,17 @@
         {
           "speaker": "pakki",
           "face": "smile",
-          "text": "審査席は千須会長、トプハーネのエミル……そして、FESTAの太陽！"
+          "text": "審査席は千須会長、チャコール博士、トプハーネのエミル！"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "炭を動かしたあとの煙も、四台とも見せてください"
+        },
+        {
+          "speaker": "pakki",
+          "face": "smile",
+          "text": "そして、FESTAの太陽！"
         },
         {
           "speaker": "",
@@ -1673,7 +1683,7 @@
     },
     {
       "dialogue_id": "ch4_result",
-      "comment": "VOL21 第2弾（2026-11-27）: 勝者発表の後、シェイクが歩いてくる前に審査員の講評（太陽・エミル・千須）。エミルは感動した時だけ母国語でつぶやく（Eline sağlık）。千須は講評を片づけの後に持ち越す（ch4_sensu_old_rival）。表彰式は ch4_morning の ch4_tournament_after_close の後なのでここに置かない。",
+      "comment": "勝者発表の後、シェイクが歩いてくる前に審査員の講評。エミルは感動した時だけ母国語でつぶやく（Eline sağlık）。博士は熱と煙を評する。千須は講評を片づけの後に持ち越す（ch4_sensu_old_rival）。表彰式は ch4_morning の ch4_tournament_after_close の後。",
       "lines": [
         {
           "speaker": "",
@@ -1828,6 +1838,16 @@
           "speaker": "emil",
           "face": "smile",
           "text": "「手に、健康を」。作った手に言う言葉だ。……帰っても、その手を休ませることだ"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "この会場は冷えます。炭を動かすと、煙にもすぐ出る"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "煙が薄くなってから、どう火を戻すか。四台、続けて吸えてよかったです"
         },
         {
           "speaker": "",

@@ -6,20 +6,22 @@ import { drawRivalForm, rivalScores, tournamentBallot, judgeSpendPlan, roundPick
 import { initialBaseVotes, baseVoteOf } from "./tournament-base-votes.js";
 
 export const CH4_CONTESTANTS = Object.freeze(["hajime", "naru", "master_hookah", "sheikh"]);
-export const CH4_JUDGES = Object.freeze(["sensu", "da_silva", "emil"]);
+const LEGACY_JUDGES = Object.freeze(["sensu", "da_silva", "emil"]);
+export const CH4_JUDGES = Object.freeze([...LEGACY_JUDGES, "dr_charcoal"]);
 // 2026-11-03「3・4章を難しく調整」: なるの中盤、シェイクの終盤を強める暫定値（版2・版3）。
 // 配点は2/3/2/3を保持。最後40%の案は、相手の固定順位を生むため採用しない。
 // 途中の旧保存は旧基準を保持し、新しい一台から最新の版で競う。
 // 版4（2026-11-20 #3916・WIN12「大会自体、7.6.5.3割」）: 版2・版3はふつうの腕前で約6%と厳しすぎたため、
 // 3人の曲線を各回−2.5にして約3割にした（`node remake/tools/balance/measure.mjs --chapter 4 --n 300 --seed 1`）。
-export const CH4_RULES_VERSION = 4;
+export const CH4_RULES_VERSION = 5;
 // 世界大会では元の工程別の実力を4割残す（なるの中盤、シェイクの終盤）。
 export const CH4_RIVAL_FORM_SHARE = 0.6;
-// 穴・熱・提供・調整1・調整2・最終総合。各成分は等重みから±10pt以内。
+// 穴・熱・提供・調整1・調整2・最終総合。博士は火と、調整後の煙の安定を重く見る。
 export const CH4_JUDGE_WEIGHTS = Object.freeze({
   sensu: Object.freeze([15, 15, 15, 15, 15, 25]),
   da_silva: Object.freeze([15, 25, 15, 15, 15, 15]),
   emil: Object.freeze([15, 15, 15, 15, 25, 15]),
+  dr_charcoal: Object.freeze([10, 25, 10, 20, 25, 10]),
 });
 export const CH4_LEGACY_RIVAL_CURVE = Object.freeze({
   naru: Object.freeze([86, 91, 92, 87.5]),
@@ -47,12 +49,13 @@ export const CH4_CRAFT_STEP_COUNT = 11;
 // 第4章の投票確定地点。工程確定と同時に投入し、最後の票で結果も確定する。
 export const CH4_VOTE_AFTER_STEPS = Object.freeze([8, 9, 10, 11]);
 const rulesVersion = p => p.rulesVersion === undefined ? 1 : p.rulesVersion;
+export const chapterFourJudges = p => !p || rulesVersion(p) >= 5 ? CH4_JUDGES : LEGACY_JUDGES;
 function rulesFor(p) {
   const version = rulesVersion(p);
-  if (version !== 1 && version !== 2 && version !== 3 && version !== CH4_RULES_VERSION)
+  if (!Number.isInteger(version) || version < 1 || version > CH4_RULES_VERSION)
     throw new ChapterSaveError(4, "世界大会の採点規則を確認できません", "_ch4.match.rulesVersion");
   return version === 1 ? { curve: CH4_LEGACY_RIVAL_CURVE }
-    : { curve: version === CH4_RULES_VERSION ? CH4_RIVAL_CURVE : CH4_V3_RIVAL_CURVE };
+    : { curve: version >= 4 ? CH4_RIVAL_CURVE : CH4_V3_RIVAL_CURVE };
 }
 const clone = value => structuredClone(value);
 // 同点時の並びは改名前（wang）の文字列順を保つ。
@@ -85,6 +88,7 @@ export function startChapterFourCraft(value, craft) {
   if (p.craft) return p;
   p.entry ||= resources(value);
   p.rulesVersion = CH4_RULES_VERSION;
+  p.votes = emptyVotes();
   p.personalBallots = true;
   p.comparisonBallot = true;
   p.rivalForm = drawRivalForm(Object.keys(CH4_RIVAL_CURVE), value.weatherSeed, 4, p.history.length + 1);
@@ -165,8 +169,9 @@ export function chapterFourJudgeQuality(craft, round, judge) {
 }
 
 export function chapterFourStandings(p) {
+  const judges = chapterFourJudges(p);
   const points = Object.fromEntries(CH4_CONTESTANTS.map(id => [id,
-    baseVoteOf(p, id) + CH4_JUDGES.reduce((sum, judge) => sum + p.votes[judge][id], 0)]));
+    baseVoteOf(p, id) + judges.reduce((sum, judge) => sum + p.votes[judge][id], 0)]));
   return [...CH4_CONTESTANTS].sort((a, b) => points[b] - points[a]
     || (p.quality?.[b] || 0) - (p.quality?.[a] || 0) || byTie(a, b))
     .map((id, index) => ({ id, rank: index + 1, points: points[id] }));
@@ -175,12 +180,12 @@ export function chapterFourStandings(p) {
 function commitChapterFourVote(p, craft, quality, round) {
   p.quality = quality;
   const picks = {};
-  for (const [judgeIndex, judge] of CH4_JUDGES.entries()) {
+  for (const [judgeIndex, judge] of chapterFourJudges(p).entries()) {
     const hajimeScore = rulesVersion(p) >= 3 ? chapterFourJudgeQuality(craft, round, judge) : p.quality.hajime;
     const score = id => id === "hajime" ? hajimeScore : p.quality[id];
     const [first, second] = tournamentBallot(
       CH4_CONTESTANTS, judgeIndex, round, score, byTie,
-      p.comparisonBallot && rulesVersion(p) === CH4_RULES_VERSION, p.rivalForm,
+      p.comparisonBallot && rulesVersion(p) >= 4, p.rivalForm,
     );
     const { points } = roundPick(first, second, judgeSpendPlan(p, judge)[round]);
     picks[judge] = { points };
@@ -210,7 +215,7 @@ export function finishChapterFourStep(value, craft) {
   if (!craft.failed && round >= 0) {
     if (p.voted !== round) throw new ChapterSaveError(4, "世界大会の投票順が一致しません", "_ch4.match.voted / step");
     const hajime = qualityAt(craft, round);
-    for (const judge of CH4_JUDGES) {
+    for (const judge of chapterFourJudges(p)) {
       const row = p.votes?.[judge];
       if (!row || CH4_CONTESTANTS.some(id => !Number.isInteger(row[id]) || row[id] < 0)
         || CH4_CONTESTANTS.reduce((sum, id) => sum + row[id], 0)
@@ -220,7 +225,7 @@ export function finishChapterFourStep(value, craft) {
     }
     const carry = difficultyForRun(value, difficultyEvidence(value));
     const roundScores = Object.fromEntries(Object.entries(rules.curve).map(([id, curve]) => [id, curve[round]]));
-    const rivals = rivalScores(roundScores, rulesVersion(p) === CH4_RULES_VERSION && p.rivalForm, CH4_RIVAL_FORM_SHARE);
+    const rivals = rivalScores(roundScores, rulesVersion(p) >= 4 && p.rivalForm, CH4_RIVAL_FORM_SHARE);
     quality = Object.fromEntries(Object.entries(rivals).map(([id, base]) => {
       const lifted = liftRivalScore(base, carry, 4);
       observeRivalScore(base, carry, 4, lifted);

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
 const { chromium } = createRequire(import.meta.url)("playwright");
-const ids = ["ayatori", "steve", "volk", "mashiro", "maki", "sai", "uranaishi"];
+const ids = ["ayatori", "steve", "volk", "mashiro", "maki", "sai"];
 const shots = process.env.ARTIFACT_DIR || "work/recent-intros";
 await mkdir(shots, { recursive: true });
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_EXECUTABLE_PATH || "/usr/bin/chromium" });
@@ -47,9 +47,9 @@ try {
         }),
       };
     }, id);
-    // NAMES-1106「カットインの名前表示ルール」: 本名タイプはフルネーム、占い師は「占いオババ」
+    // NAMES-1106「カットインの名前表示ルール」: 本名タイプはフルネーム
     assert.equal(result.name, { ayatori: "綾取陣", steve: "スティーブ・A・アッシュ", volk: "ヴォルク・イヴァノフ", mashiro: "黒葉ましろ",
-      maki: "斧崎マキ", sai: "六角サイ", uranaishi: "占いオババ" }[id]);
+      maki: "斧崎マキ", sai: "六角サイ" }[id]);
     assert.equal(result.title, result.expectedTitle);
     assert.equal(result.quote, result.expectedQuote);
     assert(result.images && result.fits, `${id}: 画像未読込または文字のはみ出し ${result.images} ${result.boxes.join(" / ")}`);
@@ -66,7 +66,7 @@ try {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const viewport of [{ width: 844, height: 390 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
-    await page.evaluate(() => { T.core.newGame().met.uranaishi = true; T.done = T.intro.playIntro("uranaishi"); });
+    await page.evaluate(() => { T.core.newGame().met.sai = true; T.done = T.intro.playIntro("sai"); });
     await page.locator(".cutin.in").waitFor();
     assert(await page.evaluate(() => {
       const host = document.querySelector(".cutin");

@@ -18,8 +18,8 @@ async function loadTitle(page, touch) {
   await page.locator('#boot').waitFor({ state: 'detached' });
   // Use the player's instant-text preference; keep real cut-ins and UI input.
   await page.evaluate(async () => { (await import('./js/core/state.js')).config.textSpeed = 4; });
-  await tap(page, '[data-test="title-load"]:not([disabled])', touch);
-  await tap(page, '[data-test="slot-0"]', touch);
+  await tap(page, '[data-test="title-continue"]:not([disabled])', touch);
+
 }
 async function advanceDialogue(page, touch) {
   // The receipt includes first-meeting cut-ins and portrait entrances. Wait for
@@ -89,7 +89,7 @@ async function readIntro(page, touch, keyboard = false) {
     await page.keyboard.down('Enter');
     await page.keyboard.up('Enter');
   } else await next.dblclick();
-  assert.match(await intro.locator('.ri-text').innerText(), /かってに1回転.*ボクの顔をタップ/);
+  assert.match(await intro.locator('.ri-text').innerText(), /体力を使う自由行動で.*かってに1回転.*メニューでスロットノート/);
   assert.equal(await page.evaluate(async () =>
     (await import('./js/core/state.js')).state.reel.count), countBefore,
   'Drew before the explanation finished');

@@ -34,16 +34,35 @@ assert.equal(carry.flagVerdict("seenDemo"), "carry");
 const root = new URL("../../", import.meta.url);
 const copy = (v) => JSON.parse(JSON.stringify(v));
 
-// ---------------------------------------------------------------- A. SCHEMA 29 と後方互換
+// ---------------------------------------------------------------- A. SCHEMA 31 と後方互換
 {
-  assert.equal(SCHEMA, 29);
+  assert.equal(SCHEMA, 31);
   const newlyMigratedSource = newState();
   newlyMigratedSource.schema = 28;
   newlyMigratedSource.trpg.cleared = { "ordinary-cup": { ending: "test", plays: 1, chapter: 2, day: 4, gm: "sai", participants: ["hajime"] } };
   localStorage.setItem(SAVE_KEY, JSON.stringify(newlyMigratedSource));
   const migrated = load();
-  assert.equal(migrated.schema, 29);
+  assert.equal(migrated.schema, 31);
   assert.deepEqual(migrated.trpg.cleared, newlyMigratedSource.trpg.cleared, "28からリプレイを作り足さない");
+  // 31: 限定台くじのくじ券（KJ05・1枚で1回10,000円）とアワードの無料券（#4619・くじごとの枚数）を、どのくじにも使える1つのくじ券
+  // （1枚500円分・GCH25）にまとめる。昔の1枚の値打ち＝その時の1回の値段÷500円（くじ券20・シーシャくじ1・機材くじ2・特注台くじ10）。
+  // 無料券の限定台くじと知らないIDは数えない
+  const tickets = newState();
+  tickets.schema = 30;
+  tickets.kujiTickets = 2;
+  tickets.kujiFree = { g1000: 3, g3000: 3, g10000: 1, g20000: 4, nope: 2 };
+  localStorage.setItem(SAVE_KEY, JSON.stringify(tickets));
+  let ticketSave = load();
+  assert.equal(ticketSave.kujiTickets, 59, "2×20＋3×1＋3×2＋1×10");
+  assert(!("kujiFree" in ticketSave), "無料券は別に残さない");
+  tickets.kujiTickets = 60;
+  tickets.kujiFree = {};
+  localStorage.setItem(SAVE_KEY, JSON.stringify(tickets));
+  assert.equal(load().kujiTickets, 999, "上限は999枚");
+  tickets.schema = 31;
+  tickets.kujiTickets = 7;
+  localStorage.setItem(SAVE_KEY, JSON.stringify(tickets));
+  assert.equal(load().kujiTickets, 7, "31からは枚数のまま");
   const fresh = newState();
   assert.equal(fresh.cycle, 1);
   assert.equal(typeof fresh.cycleId, "string");
@@ -253,7 +272,7 @@ const copy = (v) => JSON.parse(JSON.stringify(v));
 
   const pkg = buildCarryPackage(s);
   const allowed = ["stats", "statXp", "money", "flavors", "flavorStock", "flavorMastery", "flavorLessons",
-    "recipes", "goods", "kuji", "kujiFree", "reel", "best", "owned", "equip", "keepsakes", "trpg", "flags"]; // kujiFree: アワードの報酬のくじの無料券（#4619）
+    "recipes", "goods", "kuji", "kujiTickets", "reel", "best", "owned", "equip", "keepsakes", "trpg", "flags"]; // kujiTickets: くじ券（GCH25・アワードの報酬など）
   assert.deepEqual(Object.keys(pkg).sort(), [...allowed].sort());
   assert.ok(!("_brand_new_unclassified" in pkg), "未知のトップレベルキーは引き継がない");
 
@@ -289,7 +308,7 @@ const copy = (v) => JSON.parse(JSON.stringify(v));
   assert.deepEqual(s, before);
 }
 
-// ---------------------------------------------------------------- D2. くじ限定の台・限定台くじ・くじ券（KJ05）は持ち越さない
+// ---------------------------------------------------------------- D2. くじ限定の台・限定台くじ（KJ05）は持ち越さない。くじ券は持ち越す（GCH25）
 {
   const { KUJI_ONLY_EQUIPMENT, KUJI_LIMITED_GRADES } = await import("../js/core/rules.js");
   const s = newState();
@@ -302,8 +321,8 @@ const copy = (v) => JSON.parse(JSON.stringify(v));
   assert.ok(pkg.owned.includes("stand_custom"), "店で買える台は従来どおり持ち越す");
   assert.deepEqual(Object.keys(pkg.kuji), ["g10000"]);
   for (const grade of KUJI_LIMITED_GRADES) assert.ok(!(grade in pkg.kuji), `${grade} の箱は持ち越さない`);
-  assert.ok(!("kujiTickets" in pkg), "くじ券はパッケージに入れない");
-  assert.equal(STATE_KEY_RULES.kujiTickets.verdict, "reset");
+  assert.equal(pkg.kujiTickets, 4, "くじ券は持ち越す（アワードの報酬は全セーブで1回しか受け取れない）");
+  assert.equal(STATE_KEY_RULES.kujiTickets.verdict, "carry");
   assert.equal(STATE_KEY_RULES.kuji.verdict, "conditional");
   assert.deepEqual(s, before, "抽出で元の state を変えない");
 }

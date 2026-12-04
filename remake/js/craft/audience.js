@@ -90,7 +90,7 @@ export function audienceFor(mode, chapter) {
 
 const STEP_JUDGE = { setup: "dr_charcoal", mix: "uezono", pack: "dr_charcoal", holes: "dr_charcoal", vent: "dr_charcoal", heat: "dr_charcoal", place: "dr_charcoal", steam: "uezono", pull: "uezono", care: "dr_charcoal" };
 const STEP_JUDGE_CH3 = { ...STEP_JUDGE, mix: "emil", steam: "emil", pull: "emil", care: "sensu" };
-// 第4章 GRAND SMOKE: 博士の席（手元の技術）をゲスト審査員ダ・シルヴァが見る。
+// 第4章 GRAND SMOKE: 世界大会では太陽が準備の手元を見守る。
 const STEP_JUDGE_CH4 = { ...STEP_JUDGE_CH3, setup: "da_silva", pack: "da_silva", holes: "da_silva", vent: "da_silva", heat: "da_silva", place: "da_silva" };
 const MOODS = { watch: "手元を見守る", nod: "小さくうなずく", concern: "手元を気にかける", think: "静かに考える" };
 // 採用済みの顔アイコンと同じ頭部の切り取り（tools/make_face_icons.py の face_box → manifest の faceFrames）。
@@ -181,7 +181,9 @@ export function buildAudience(cs) {
     root,
     setStep(hint, id) {
       step = id;
-      const judge = cs.chapter === 4 ? STEP_JUDGE_CH4[id] : cs.chapter === 3 ? STEP_JUDGE_CH3[id] : STEP_JUDGE[id];
+      let judge = cs.chapter === 4 ? STEP_JUDGE_CH4[id] : cs.chapter === 3 ? STEP_JUDGE_CH3[id] : STEP_JUDGE[id];
+      if (cs.chapter === 4 && ids.includes("dr_charcoal") && (id === "heat" || id === "care")) judge = "dr_charcoal";
+      if (cs.chapter === 3 && ids.includes("uezono") && id === "mix") judge = "uezono";
       const speakerId = judge === "uezono" && ids.includes("samechan") ? "samechan" : judge;
       primary = ids.includes(speakerId) ? speakerId : ids[0];
       showPerson(primary, "watch");

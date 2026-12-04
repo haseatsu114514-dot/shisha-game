@@ -721,11 +721,75 @@
         },
         {
           "sender": "samechan",
-          "text": "わしは店を開けるゆえ会場へは行けぬが、配信をコロちゃんと見ておるぞ"
+          "text": "わしは今日、審査員として会場へ行くのじゃ。コロちゃんと、お主の一台を見届けるぞ"
         },
         {
           "sender": "samechan",
           "text": "客の目で確かめてきたお主の一台じゃ。落ち着いて作ってくるのじゃ"
+        }
+      ]
+    },
+    {
+      "id": "encourage_ch3_samechan_stream",
+      "sender": "samechan",
+      "chapter": 3,
+      "trigger_condition": "tournament_day",
+      "type": "chat",
+      "messages": [
+        {
+          "sender": "samechan",
+          "text": "おはようなのじゃ。今日は全国大会じゃな"
+        },
+        {
+          "sender": "samechan",
+          "text": "今日は昼から店を開けて、モニターで中継を流すことにしたのじゃ"
+        },
+        {
+          "sender": "samechan",
+          "text": "開ける前から、常連が八人も席を取り合っておる。わしの席まで危ういぞ"
+        },
+        {
+          "sender": "samechan",
+          "text": "「勇者はじめの番は、余が最前列で見届ける」……と、コロちゃんが申しておる"
+        }
+      ]
+    },
+    {
+      "id": "ch3_congrats_samechan_stream",
+      "sender": "samechan",
+      "chapter": 3,
+      "trigger_condition": "ch3_victory",
+      "type": "chat",
+      "messages": [
+        {
+          "sender": "samechan",
+          "text": "見ておったぞ。店のモニターの前で、常連が八人、息を止めておった"
+        },
+        {
+          "sender": "samechan",
+          "text": "お主の番になったら、コロちゃんが背筋を伸ばして動かなんだ"
+        },
+        {
+          "sender": "samechan",
+          "text": "「側近、静かにせよ。勇者が炭を置く」……そう言う王が、一番緊張しておったのじゃ"
+        },
+        {
+          "sender": "samechan",
+          "text": "名前が呼ばれたら、八人そろって立ち上がっての。グラスが一つ倒れたのじゃ"
+        },
+        {
+          "sender": "samechan",
+          "text": "画面の向こうの客の顔も、少し映っておった。あれは、また座りたい顔じゃ"
+        },
+        {
+          "sender": "samechan",
+          "text": "お主の席は空けてある。帰ったら、スプリングウォーターじゃ"
+        }
+      ],
+      "replies": [
+        {
+          "text": "帰ったら、座りに行きます",
+          "affinity": 1
         }
       ]
     },
@@ -3122,7 +3186,7 @@
         },
         {
           "sender": "samechan",
-          "text": "店を閉めたら、路地裏シネマのレイトショーじゃ！ サメ仲間としての初任務じゃぞ！"
+          "text": "店を閉めたら、柚ヶ谷の路地裏シネマでレイトショーじゃ！ サメ仲間としての初任務じゃぞ！"
         },
         {
           "sender": "samechan",

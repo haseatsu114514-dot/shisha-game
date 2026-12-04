@@ -1,6 +1,6 @@
 // 第5章の各地の店めぐり帳（MGR・chapters/ch5-shop-stamps-model.js）の決まりを、ブラウザ無しで確かめる。
 // 必須の店が第5章の地図に必ず出ること、任意の店が会っている保存で出ること・判子は第5章で一店に一つ・
-// 地域と全部がそろった時のくじ券の枚数（お金は動かさない）・周回で持ち越さないこと・#2455（火種・心得の盤・大会・
+// 地域と全部がそろった時のくじ券の枚数（お金は動かさない）・帳面を周回で持ち越さないこと・#2455（火種・心得の盤・大会・
 // エンディング・進行の条件につながない）。実際の来店・LIMEの帳面は remake/test/browser/ch5_shop_stamps.mjs。
 // quick CI は画像を取得しないので、画像のファイルは読まない。
 // node remake/test/ch5_shop_stamps.mjs
@@ -147,7 +147,7 @@ const grantTo = value => n => grantKujiTickets(n, "shop_stamps", value);
     assert.equal(M.recordShopStamp(value, other, grantTo(value)), null);
     assert.deepEqual(M.shopStampsState(value).shops, { [cafeId]: value.day });
     assert.equal(M.shopStampsProgress(value).optionalCount, 1);
-    assert.equal(value.kujiTickets, 1);
+    assert.equal(value.kujiTickets, 20);
   }
 }
 {
@@ -181,11 +181,11 @@ const grantTo = value => n => grantKujiTickets(n, "shop_stamps", value);
   }
 }
 
-// ---------------------------------------------------------------- 3. そろった時のくじ券（地域ごとに1枚・全部で+1枚・任意店は各1枚）
+// ---------------------------------------------------------------- 3. そろった時のくじ券（1枚500円分。地域ごとに20枚・全部で+20枚・任意店は各20枚。GCH25）
 {
-  assert.equal(M.REGION_TICKETS, 1);
-  assert.equal(M.COMPLETE_BONUS_TICKETS, 1);
-  assert.equal(M.OPTIONAL_SHOP_TICKETS, 1);
+  assert.equal(M.REGION_TICKETS, 20);
+  assert.equal(M.COMPLETE_BONUS_TICKETS, 20);
+  assert.equal(M.OPTIONAL_SHOP_TICKETS, 20);
   const value = freeSave();
   let calls = 0;
   const grant = n => { calls += 1; return grantKujiTickets(n, "shop_stamps", value); };
@@ -199,28 +199,28 @@ const grantTo = value => n => grantKujiTickets(n, "shop_stamps", value);
   });
   assert.deepEqual(got, [
     ["naru", false, false, 0], ["ch5_tokyo_steve", false, false, 0], ["adam", false, false, 0], ["minto", false, false, 0],
-    ["ch5_dubai_alley", true, false, 1], // ドバイは一店でそろう
+    ["ch5_dubai_alley", true, false, 20], // ドバイは一店でそろう
     ["ch2_ageha", false, false, 0], ["ch2_kumicho", false, false, 0],
-    ["ch5_tokyo_volk", true, false, 1], ["ch2_rei", true, false, 1],
-    ["c_station", true, true, 2], // 地元の1枚＋全部そろった1枚
+    ["ch5_tokyo_volk", true, false, 20], ["ch2_rei", true, false, 20],
+    ["c_station", true, true, 40], // 地元の20枚＋全部そろった20枚
   ]);
-  assert.equal(value.kujiTickets, 4 * M.REGION_TICKETS + M.COMPLETE_BONUS_TICKETS, "必須10店で5枚");
+  assert.equal(value.kujiTickets, 4 * M.REGION_TICKETS + M.COMPLETE_BONUS_TICKETS, "必須10店で100枚");
   assert.equal(calls, 5, "地域の4回と全部の1回だけ渡す");
   assert.equal(value.money, 50000, "お金は動かない");
-  assert.deepEqual(M.shopStampsState(value).rewards, { dubai: 1, tokyo: 1, widehanga: 1, home: 1, all: 1 });
+  assert.deepEqual(M.shopStampsState(value).rewards, { dubai: 20, tokyo: 20, widehanga: 20, home: 20, all: 20 }, "受け取った枚数を記録する");
   const progress = M.shopStampsProgress(value);
   assert.equal(progress.complete, true);
   assert.equal(progress.optionalCount, 0);
   assert.equal(progress.optionalTotal, 3);
   assert(progress.regions.every(r => r.complete && r.rewarded));
   for (const id of order) assert.equal(M.recordShopStamp(value, id, grant), null, "そろった後は何も増えない");
-  assert.equal(value.kujiTickets, 5);
+  assert.equal(value.kujiTickets, 100);
   for (const id of ["shishark", "ch4_dubai_tour_desk", "ch5_tokyo_saku"]) {
     const extra = M.recordShopStamp(value, id, grant);
-    assert.equal(extra.tickets, 1, `${id}: 任意の店は1枚`);
+    assert.equal(extra.tickets, 20, `${id}: 任意の店は20枚`);
     assert.equal(extra.count, 10, "必須の判子数は増えない");
   }
-  assert.equal(value.kujiTickets, 8, "13店で最大8枚");
+  assert.equal(value.kujiTickets, 160, "13店で最大160枚");
   const stamped = M.shopStampsProgress(value);
   assert.equal(stamped.optionalCount, 3);
   assert.equal(stamped.optionalTotal, 3);
@@ -228,7 +228,7 @@ const grantTo = value => n => grantKujiTickets(n, "shop_stamps", value);
 {
   const value = freeSave();
   const extra = M.recordShopStamp(value, "shishark", grantTo(value));
-  assert.deepEqual([extra.count, extra.firstStamp, extra.tickets], [0, true, 1], "任意店が初来店でも案内と券を渡す");
+  assert.deepEqual([extra.count, extra.firstStamp, extra.tickets], [0, true, 20], "任意店が初来店でも案内と券を渡す");
   assert.equal(M.shopStampsProgress(value).complete, false);
   assert.equal(M.shopStampsProgress(value).optionalCount, 1);
 }
@@ -257,18 +257,18 @@ const grantTo = value => n => grantKujiTickets(n, "shop_stamps", value);
   assert.equal(M.shopStampsState(value).opened, true, "判子を押しても開いた印は残る");
 }
 
-// ---------------------------------------------------------------- 4. 周回（NG+）: 帳面もくじ券も持ち越さない
+// ---------------------------------------------------------------- 4. 周回（NG+）: 帳面は持ち越さない。くじ券はどのくじにも使えるので持ち越す（GCH25）
 {
   assert.equal(carry.classifyFlag(M.SHOP_STAMPS_FLAG), "progression");
   assert.equal(carry.flagVerdict(M.SHOP_STAMPS_FLAG), "reset");
-  assert.equal(carry.STATE_KEY_RULES.kujiTickets.verdict, "reset");
+  assert.equal(carry.STATE_KEY_RULES.kujiTickets.verdict, "carry");
   const s = core.newGame();
   s.chapter = 5;
   s.kujiTickets = 6;
   s.flags[M.SHOP_STAMPS_FLAG] = { shops: { naru: 9 }, rewards: { home: 1 }, opened: true };
   const pkg = carry.buildCarryPackage(s);
   assert(!(M.SHOP_STAMPS_FLAG in pkg.flags), "帳面は持ち越さない");
-  assert(!("kujiTickets" in pkg), "くじ券は持ち越さない");
+  assert.equal(pkg.kujiTickets, 6, "くじ券は持ち越す");
 }
 
 // ---------------------------------------------------------------- 5. #2455: 火種・心得の盤・大会・エンディング・進行の条件につながない
@@ -302,4 +302,4 @@ const grantTo = value => n => grantKujiTickets(n, "shop_stamps", value);
   assert.equal(calendar.filter(line => !/^\s*\/\//.test(line)).length, 1, "calendar.js は afterSpot を一度だけ呼ぶ");
 }
 
-console.log("[ch5 shop stamps] PASS: required shops on the ch5 maps, optional shops, one stamp per shop, tickets (1×4+1+3 optional, no money), NG+ reset, #2455");
+console.log("[ch5 shop stamps] PASS: required shops on the ch5 maps, optional shops, one stamp per shop, tickets (20×4+20+20×3 optional, no money), NG+ resets stamps, #2455");

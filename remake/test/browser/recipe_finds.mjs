@@ -22,11 +22,10 @@ async function go(page, pin) {
   await page.locator(dt(`pin-${pin}`)).click();
   await page.locator(dt("map-go")).click();
 }
-async function loadSlot(page, slot = 0) {
+async function loadSlot(page) {
   await page.reload();
-  await page.locator(dt("title-load")).click();
+  await page.locator(dt("title-continue")).click();
   await arm(page);
-  await page.locator(dt(`slot-${slot}`)).click();
 }
 const backlog = page => page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map(row => row.text).join("\n"));
 
@@ -46,9 +45,6 @@ async function seedTokyo(page) {
     value.day += 3;
     if (!progress.departChapterThree(value)) throw new Error("Departure failed");
     value.flags._ch3_intro.titleSeen = true;
-    const fortune = await import("./js/daily/fortune-schedule.js");
-    const fortunePlan = fortune.fortunePlan({ seed: value.seed, chapter: 3 });
-    value.flags._fortune_wander = { chapter: 3, shown: fortunePlan.map(() => null), used: fortunePlan.map(() => true) };
     const intro = value.flags._ch3_intro;
     intro.stage = progress.CH3_INTRO_SCENES.findIndex(scene => scene.id === "ch3_strategy");
     value.day = intro.startDay + 12; value.slot = 0; value.phase = "daily";
@@ -80,7 +76,7 @@ async function prepareDirect(page) {
 await suite("recipe-finds", async check => {
   await check("steve-hint-then-return-on-the-tokyo-daily-loop", async page => {
     await seedTokyo(page);
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await tokyoMap(page, { day: 44, slot: 1 });
     const before = await get(page);
     // ヒントの会話の最初の行で、来店の精算（代金・好感度）が済んでいることと、その値を記録する
@@ -118,7 +114,7 @@ await suite("recipe-finds", async check => {
       core.state.flags._ch3_intro.stage = before.flags._ch3_intro.stage;
       core.save();
     }, before);
-    await loadSlot(page, 0);
+    await loadSlot(page);
     await tokyoMap(page, { day: 44, slot: 0 }); // 作戦の場面は読み終えているので、昼の地図から
     await go(page, "ch3_tokyo_steve");
     await page.waitForFunction(() => window.__remake?.state?.flags?._recipe_return_lime_second_puff === true, null, { timeout: 60000 });

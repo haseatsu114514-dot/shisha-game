@@ -350,7 +350,7 @@ await suite("venue-invite-reminder", async (check) => {
       const first = phone.actionInviteNeedingReply("rest").item.id;
       const second = phone.actionInviteNeedingReply("rest", {}, [first]).item.id;
       const none = phone.actionInviteNeedingReply("rest", {}, [first, second]);
-      const free = phone.actionInviteNeedingReply("fortune", { spendsAction: false });
+      const free = phone.actionInviteNeedingReply("shop", { spendsAction: false });
       s.flags._venue_lime_reminders = [`1:4:${first}`];
       core.save();
       const saved = JSON.parse(localStorage.getItem(core.SAVE_KEY)); saved.schema = 11;

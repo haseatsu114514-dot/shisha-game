@@ -86,21 +86,6 @@ await suite("look-vertical-motion", async (check) => {
     view = await stageView(page);
     assert.deepEqual([view.kids, view.visibility], [[], "hidden"], "演出が終われば縦の舞台は空で、触れられる外枠へ戻る");
 
-    // タロット: 3枚を配ってめくる。めくった札と帯が画面の中に出る
-    await page.evaluate(() => { window.__tarot = (async () => {
-      const core = await import("./js/core/state.js");
-      core.newGame();
-      return (await import("./js/core/scene-motions.js")).tarotFlip("tsumugi");
-    })(); });
-    await page.locator("#vt-motion > .mo-tarot.mo-portrait").waitFor({ state: "attached" });
-    await page.waitForTimeout(3300); // めくり終えて帯が出るまで
-    const picked = await page.locator("#vt-motion .mo-tc-card:has(.mo-tc-face.front)").boundingBox(); // めくる札（表の面を持つ1枚）
-    const band = await page.locator("#vt-motion .mo-tc-band").boundingBox();
-    view = await stageView(page);
-    assert(picked.x >= -1 && picked.x + picked.width <= view.w + 1 && picked.y >= -1 && picked.y + picked.height <= view.h + 1 && picked.width >= view.w * 0.45,
-      `めくった札が縦の画面の中に大きく出る ${JSON.stringify(picked)}`);
-    assert(band.y >= picked.y + picked.height - 1 && band.y + band.height <= view.h + 1, `札の名前の帯は札の下で画面の中 ${JSON.stringify({ band, picked })}`);
-    await page.evaluate(() => window.__tarot);
 
     // 縦の構図がまだ無い演出は、横長のまま縦の舞台の真ん中に幅いっぱいで出る。縦の構図で置いた演出の舞台は 720×H
     const frames = await page.evaluate(async () => {

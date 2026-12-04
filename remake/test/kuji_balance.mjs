@@ -35,12 +35,13 @@ const cashBackOf = p => {
 // オーナー「くじ自体が多すぎる気がしないでもない」→ 推奨で決定）。S賞・A賞の台と機材・ラストワン賞は値下げ前と同じ。
 // price＝1回の値段、was＝値下げ前（引き途中の旧箱はこの値段のまま）。
 const EXPECTED = {
-  g1000: { box: 40, total: 22095, price: 500, was: 1000 },
-  g3000: { box: 40, total: 64625, price: 1000, was: 3000 },
-  g5000: { box: 40, total: 179820, price: 3000, was: 5000 },
-  g10000: { box: 45, total: 362710, price: 5000, was: 10000 },
+  // GCH28（2026-12-04 オーナー「くじが高くなるほどB賞以下も豪華にしたい」）: B賞・C賞の葉を値段に合わせて増やした
+  g1000: { box: 40, total: 25970, price: 500, was: 1000 },
+  g3000: { box: 40, total: 89825, price: 1000, was: 3000 },
+  g5000: { box: 40, total: 238450, price: 3000, was: 5000 },
+  g10000: { box: 45, total: 510300, price: 5000, was: 10000 },
   // 第5章の限定台くじ（KJ05）: S賞はくじ限定の台3種（非売品なので景品評価＝元の特注台の中古評価150,000円で数える）
-  g20000: { box: 30, total: 595820, s: 3, price: 10000, was: 20000 },
+  g20000: { box: 30, total: 770800, s: 3, price: 10000, was: 20000 },
 };
 assert.deepEqual(Object.keys(data.grades), Object.keys(EXPECTED), '本店の箱から、新しい街ほど上位のくじを値段の順に並べる（旧500円の箱は廃止・KJ11）');
 for (const [id, g] of Object.entries(data.grades)) {
@@ -70,6 +71,15 @@ for (const [id, g] of Object.entries(data.grades)) {
   // 箱の大きさ: S賞が出るまでの枚数をそろえる（30〜45枚。値下げ前に枚数を増やした 60・55・70枚の箱はやめた）。
   assert(g.boxSize >= 30 && g.boxSize <= 45, `${id}: 箱は30〜45枚（${g.boxSize}）`);
   console.log(`[kuji balance] ${id}: ¥${g.price} x ${g.boxSize}, S=${want.s ?? 1}/${g.boxSize}, value=${total} (${(total / cost * 100).toFixed(2)}%), cash back=${cash} (${(cash / cost * 100).toFixed(1)}%)`);
+}
+// GCH28: 高いくじほどB賞以下が豪華。B賞1玉の葉の量と、ハズレ（C賞）1玉の葉の量は、値段の順に増える（同じ量では並ばない）。
+const leafGrams = p => p.flavorId ? (p.grams ?? 50) : p.flavors ? p.flavors.reduce((n, leaf) => n + leaf.grams, 0) : 0;
+const byPrice = Object.values(data.grades).sort((a, b) => a.price - b.price);
+for (const rank of ['B', 'C']) {
+  const grams = byPrice.map(g => Math.min(...g.prizes.filter(p => p.rank === rank).map(leafGrams)));
+  assert(grams.every(n => n > 0), `${rank}賞は葉`);
+  assert(grams.every((n, i) => i === 0 || n > grams[i - 1]), `${rank}賞の葉は高いくじほど多い: ${grams.join(' < ')}`);
+  console.log(`[kuji balance] GCH28 ${rank}賞の葉（g）: ${grams.join(' < ')}`);
 }
 assert.deepEqual(Object.keys(data.legacyGrades), ['g1000'], '旧箱が残るのは本店の1,000円だけ');
 assert.equal(data.legacyGrades.g1000.boxSize, 12);

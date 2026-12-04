@@ -1015,11 +1015,11 @@ await suite("desert-ride", async check => {
     assert.equal(value.desert.runs, 3); assert.equal(value.desert.bestRank, "S"); assert.equal(value.flags._ch4_desert.outings, 1);
     assert.equal(value.desert.wins, 1);
     assert.match(await resultText(page), /自己ベスト更新/);
-    // 上級を初めてクリアすると白火1つ（各ゲーム一度だけ・growth.js が精算）
+    // 上級を初めてクリアすると火種1つ（各ゲーム一度だけ・growth.js が精算）
     const earned = value.growth.earned;
     await page.locator(t("desert-choose-tier")).click();
     await phase(page, "menu");
-    assert.match(await tier("hard").innerText(), /クリアで白火1/);
+    assert.match(await tier("hard").innerText(), /クリアで火種1/);
     // なる（DSR107）: 中級でヌールに勝っても来ない。札は「？？？」のまま
     assert.equal(await page.locator(t("desert-tier-naru")).isDisabled(), true, "a middle-tier win does not bring Naru");
     assert.equal((await page.locator(t("desert-tier-naru")).innerText()).trim(), "？？？");
@@ -1027,7 +1027,7 @@ await suite("desert-ride", async check => {
     await page.locator(t("desert-start")).click();
     await autoplayToResult(page, "expert");
     assert.equal(await page.locator(t("desert-result-tier")).innerText(), "上級");
-    assert.equal(await page.locator(t("desert-tier-note")).innerText(), "サンドボードの上級をクリア！ 白火が1つ届く。");
+    assert.equal(await page.locator(t("desert-tier-note")).innerText(), "サンドボードの上級をクリア！ 火種が1つ届く。");
     // 上級クリアで、なるが開く（結果に「なると勝負」。入口のなるの札は NEW）
     assert.equal(await page.locator(t("desert-start-naru")).count(), 1, "clearing the top tier opens Naru");
     value = await get(page);
@@ -1053,11 +1053,9 @@ await suite("desert-ride", async check => {
     value = await get(page);
     assert.equal(value.flags._ch4.day, 3); assert.equal(value.day, 48, "the trip itself does not advance the calendar");
     // SAVE → LOAD: 記録と行動の消費が残る
-    await page.locator(t("ch4-menu")).click(); await page.locator(t("ch4-save")).click(); await page.locator(t("slot-1")).click();
     await page.reload();
-    await page.locator(t("title-load")).click();
+    await page.locator(t("title-continue")).click();
     await arm();
-    await page.locator(t("slot-1")).click();
     await page.locator(t("ch4-free")).waitFor({ timeout: 60000 });
     value = await get(page);
     assert.equal(value.desert.bestRank, "S"); assert.equal(value.desert.runs, 4);
@@ -1157,6 +1155,7 @@ await suite("desert-ride", async check => {
       "three unread Noor café stories are read and saved after the staged talk");
     assert.equal(value.flags._noor_story_water_glass, undefined, "the remaining stories wait for another visit");
     await page.locator(t("pin-ch4_dubai_dunes")).waitFor();
+    assert.match(await page.locator(t("pin-ch4_dubai_dunes")).getAttribute("aria-label"), /サンドボード集合場所/);
     assert.equal(await page.locator(t("pin-ch4_dubai_tour_desk")).count(), 1, "the café stays on the map");
     // 砂丘は昼だけ。宿で夜を越して翌日の昼に出かける
     await go("ch4_dubai_inn");
@@ -1166,6 +1165,7 @@ await suite("desert-ride", async check => {
     await phase(page, "practice");
     value = await get(page);
     assert.equal(value.slot, 1, "the trip spends the daytime action once");
+    assert.equal(value.money, before.money, "the first outing is free");
     assert.equal(value.flags._ch4_desert.outings, 1);
     await page.evaluate(() => { window.__desertRide.autoplay("perfect"); window.__desertRide.setSpeedUp(8); });
     await phase(page, "practiced");
@@ -1374,9 +1374,9 @@ await suite("desert-ride", async check => {
     }, variant);
     const before = await get(page);
     await page.reload();
-    await page.locator(t("title-load")).click();
+    await page.locator(t("title-continue")).click();
     await page.evaluate(async () => { const vn = await import("./js/vn/engine.js"); vn.vnTest.turbo = true; vn.vnTest.choose = () => 0; });
-    await page.locator(t("slot-0")).click();
+
     await page.waitForFunction(() => document.querySelector('.map:not(.done) [data-test="pin-ch4_dubai_inn"]') && !document.querySelector("#modal.show")
       && !document.querySelector(".map[data-revealing]"), null, { timeout: 60000 });
     await page.evaluate(async () => { void (await import("./js/daily/status.js")).openStatus(); });

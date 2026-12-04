@@ -158,7 +158,6 @@ const overrides = {
   "train-icon.js": { TRAIN_ICON_SVG: "<svg/>" },
   "hud.js": { updateHud: noop },
   "reel.js": { mountReel: noop },
-  "fortune.js": { fortuneToday: () => false },
   "spot-people.js": { spotPeople: () => [] },
   "facility-icons.js": { createMapFacilityIcon: () => null, hasFacilityIcon: () => false, FACILITY_SHEET: "facility-sheet.webp" },
   "station-travel.js": { STATION_FARE: 200, WALK_HOME_STAMINA: 10, stationDestinations: () => [], prepareStationTrip: () => null, stationArrival: noop },

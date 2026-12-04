@@ -16,6 +16,7 @@ export const JUDGE_LOOK = {
 };
 export const JUDGE_BUDGET = 10;
 export const VOTE_SCALE = 20; // 帯の全幅＝20点（2人分の満票）
+export const voteScale = judges => judges.length >= 4 ? 30 : VOTE_SCALE;
 const look = (judge) => JUDGE_LOOK[judge] || { short: displayName(judge, state), color: "#c9bcd8" };
 /** table[judge][contestant] の合計 */
 export const givenBy = (table, judge) => Object.values(table[judge] || {}).reduce((a, b) => a + b, 0);
@@ -26,9 +27,10 @@ export const givenBy = (table, judge) => Object.values(table[judge] || {}).reduc
  * @param upto   先頭から何人分を伸ばすか（残りは0幅で置き、あとで伸ばせる）
  */
 export function voteStack(table, contestant, cls, judges, upto = judges.length) {
-  return el(`i.${cls}.vote-stack`, { "aria-hidden": "true" }, judges.map((judge, k) => el("b", {
+  const scale = voteScale(judges);
+  return el(`i.${cls}.vote-stack`, { "aria-hidden": "true", style: { "--vote-tick": `${100 / scale}%` } }, judges.map((judge, k) => el("b", {
     dataset: { judge },
-    style: { width: `${k < upto ? (table[judge]?.[contestant] || 0) / VOTE_SCALE * 100 : 0}%`, "--c": look(judge).color },
+    style: { width: `${k < upto ? (table[judge]?.[contestant] || 0) / scale * 100 : 0}%`, "--c": look(judge).color },
   })));
 }
 

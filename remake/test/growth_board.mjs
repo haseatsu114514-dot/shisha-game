@@ -94,7 +94,7 @@ for (const l of board.LESSONS) {
     }
     assert(cost <= 10, `${l.id}: 紋から遠すぎない（火種${cost}）`);
   }
-  // ♥が要る授業は、どれも紋から火種5以上（最初にもらう白火だけで、通りすがりに届かない）
+  // ♥が要る授業は、どれも紋から火種5以上（最初にもらう火種だけで、通りすがりに届かない）
   if (l.need) assert(cost >= 5, `${l.id}: 紋から火種5以上（${cost}）`);
   assert.equal(N[l.id].ring, l.ring ?? 1, `${l.id}: 授業の章はデータどおり`);
   const others = new Set(board.LESSONS.filter((x) => x.id !== l.id && x.board === l.board).flatMap((x) => board.pathTo(x.id, new Set()).path));
@@ -224,7 +224,7 @@ for (const [key, boardKey, ids, amounts] of [
 for (const [id, value] of Object.entries({ B2: 8, B17: 1.8, S3: 12, S14: 18, W1: 4, W13: 6 })) {
   assert.equal(Number(/[\d.]+/.exec(board.perkOf(N[id]).text)[0]), value);
 }
-assert.deepEqual(board.HIDANE_NAME, { any: "白火", body: "紅火", sense: "蒼火", wisdom: "翠火" }, "火種の名前（SBD62）");
+assert.deepEqual(board.HIDANE_NAME, { any: "火種", body: "紅火", sense: "蒼火", wisdom: "翠火" }, "火種の名前（SBD62）");
 
 assert.equal(N["M-W6"].board, "sense", "カルダモンは感覚盤（3つの盤の授業の数をならす。SBD60）");
 assert.deepEqual([N["M-W2"].ring, N["M-W6"].ring], [2, 2], "スミさんの四つ置き・カルダモンは第2章から");
@@ -248,12 +248,12 @@ for (const k of board.BOARD_KEYS) {
   assert.equal(board.boardNodes(k).filter((x) => x.ring === 1).reduce((n, x) => n + x.cost, 0), 17, `${k}: 第1章で開く範囲は各17（能力のマス9・スキル2つ。SBD62）`);
 }
 assert.equal(board.BOARD_TOTAL_COST, 204, "盤の全部で204（v15。v14 までは198。v16 の店番のスキルは火種7→6で相殺して204のまま。1レベル2つ。SPEC 1.6a）");
-// 中央の1周目: 設計の約140（レベル112＋節目10＋大会10＋♥5数人。SPEC 1.6a）に、大会の優勝2回ぶんの白火6（SBD110。勝率の目安は 7・6・5・3割＝WIN09）を足した約146。
-// v15（SBD154）で盤が198→204になったので、設計の140だけでは 68.6%。優勝の白火（SBD110 以降の上乗せ）を数えて約7割（71.6%）
+// 中央の1周目: 設計の約140（レベル112＋節目10＋大会10＋♥5数人。SPEC 1.6a）に、大会の優勝2回ぶんの火種6（SBD110。勝率の目安は 7・6・5・3割＝WIN09）を足した約146。
+// v15（SBD154）で盤が198→204になったので、設計の140だけでは 68.6%。優勝の火種（SBD110 以降の上乗せ）を数えて約7割（71.6%）
 assert(146 >= 0.7 * board.BOARD_TOTAL_COST, "中央の1周目の火種（約146）で、3つの盤をどれも7割まで開ける");
 assert.equal(board.BOARD_TOTAL_COST, growth.BOARD_TOTAL, "盤の全部と火種の上限が同じ");
 const cumulative = [1, 2, 3, 4, 5].map((r) => board.NODES.filter((n) => n.ring <= r).reduce((a, n) => a + n.cost, 0));
-const received = [29, 58, 87, 116, 155]; // 中央の遊び方で章末までに受け取る火種（1.6。1レベル2つ）に、各章の大会の優勝の白火3つ（SBD110）を足した上振れ
+const received = [29, 58, 87, 116, 155]; // 中央の遊び方で章末までに受け取る火種（1.6。1レベル2つ）に、各章の大会の優勝の火種3つ（SBD110）を足した上振れ
 cumulative.forEach((c, i) => assert(c > received[i], `第${i + 1}章: 開く範囲（${c}）が受け取る火種（${received[i]}）より多い`));
 for (let i = 1; i < 5; i++) assert(cumulative[i] > cumulative[i - 1], `第${i + 1}章で新しい範囲が開く`);
 assert(board.LESSONS.every((l) => N[l.id].cost === 0), "授業は火種いらず");

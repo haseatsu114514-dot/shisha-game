@@ -16,7 +16,7 @@ export const DUBAI_MAP_PLACES = Object.freeze({
   inn: place("inn", "宿", 12, 33),
   mosque: place("mosque", "風の回廊モスク", 6, 41),
   shop: place("shop", "Dr.fookah ドバイ店", 37, 53),
-  venue: place("venue", "大会会場", 85, 18),
+  venue: place("venue", "大会会場", 74, 18),
 });
 export const DUBAI_CREEK_WALK = Object.freeze({ x: 38, y: 82 });
 

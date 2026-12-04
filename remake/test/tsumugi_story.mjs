@@ -46,7 +46,7 @@ try {
       const s = T.fresh();
       T.vn.vnTest.choose = () => draftChoice;
       // 魅力と占いを持っていても、固定進行は最初の♥1だけで、占いを消費しない。
-      s.stats.charm = 90; s.fortune = { char: "tsumugi" };
+      s.stats.charm = 90;
       const before = T.resources();
       const levels = [];
       for (const day of [1, 3, 11, 13]) {
@@ -60,13 +60,12 @@ try {
       await T.story.playTsumugiStory(13);
       const saved = T.core.state;
       return { levels, pts: saved.affinity.tsumugi || 0, sameResources: before === T.resources(),
-        fortune: saved.fortune, contacts: saved.contacts, visits: saved.visits.tsumugi || 0,
+        contacts: saved.contacts, visits: saved.visits.tsumugi || 0,
         stories: saved.story.tsumugi || 0, lovers: saved.lovers, answers: saved.romanceChoices,
         memories: saved.relationshipMemories, lines, reread: T.lines() };
     }, draftChoice);
     assert.deepEqual(result.levels, [1, 1, 1, 1]);
     assert.equal(result.pts, 9); assert(result.sameResources);
-    assert.deepEqual(result.fortune, { char: "tsumugi" });
     assert.deepEqual(result.contacts, ["sumi", "tsumugi"]);
     assert.equal(result.visits, 0); assert.equal(result.stories, 0);
     assert.deepEqual(result.lovers, []); assert.deepEqual(result.answers, {});

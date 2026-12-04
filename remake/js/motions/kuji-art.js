@@ -31,6 +31,9 @@ export const KUJI_ART = {
   ...Object.fromEntries(["s", "a", "b", "c", "last"].map((k) => [`ball-${k}`, { url: img(`ball-${k}`) }])),
 };
 
+/** 賞の玉の絵（S＝金・A＝赤・B＝青・C＝白・LAST＝黒地に銀の輪）。ショップのくじの「当たる物」の一覧にも使う */
+export const kujiBallUrl = (rank) => KUJI_ART[`ball-${String(rank).toLowerCase()}`]?.url;
+
 /**
  * くじのランク（店）ごとの抽選器の見た目（data/kuji.json の machine。2026-11-11 オーナー「くじのランクによってガラガラの見た目を変えたり豪華に」GCH16）。
  * walnut＝本店（くるみ材と黒い鉄。元の絵）／steel＝柚ヶ谷店（オーク材とステンレス）／brass＝東京店（マホガニーと真鍮）／

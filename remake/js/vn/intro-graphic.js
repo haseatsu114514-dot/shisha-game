@@ -6,7 +6,7 @@ import { characterArtStem } from "../core/portrait-resolver.js";
 const ROOT = "img/ui/character_intros/graphic/";
 const PORTRAITS = new Set([
   "adam", "ageha", "dr_kemuri", "hajime", "hiyori", "kumicho", "saku", "maezono", "maki", "mashiro", "minto", "sui",
-  "naru", "oneesan", "pakki", "rei", "rio", "sai", "samechan", "salaryman", "shisha_9000", "steve", "sumi", "tsumugi", "uranaishi", "volk", "yoru",
+  "naru", "oneesan", "pakki", "rei", "rio", "sai", "samechan", "salaryman", "shisha_9000", "steve", "sumi", "tsumugi", "volk", "yoru",
   "master_hookah", "sheikh", "da_silva", "emil", "mukai_master", "noor", "meguru",
 ]);
 // 背景も新しい絵柄に合わせて描き直した（2026-10-31 全24人）。無い人物は旧背景を使う
@@ -48,7 +48,6 @@ const FRAME_OVERRIDES = {
   sui: {width: 836, left: -137, top: 0, right: 92.9, vertical: {width: 72.77, left: -15.75, top: 1.31}},
   sumi: {width: 808, left: -111, top: -16, right: 92.9, vertical: {width: 70.31, left: -14.56, top: -0.23}},
   tsumugi: {width: 765, left: -114, top: 0, right: 98.7, vertical: {width: 66.56, left: -14.95, top: 1.22}},
-  uranaishi: {width: 1195, left: -292, top: -77, right: 78.0, vertical: {width: 98.66, left: -28.58, top: -1.23}},
   volk: {width: 937, left: -286, top: 0, right: 98.8, vertical: {width: 81.57, left: -27.18, top: 1.08}},
   yoru: {width: 799, left: -148, top: 3, right: 98.7, vertical: {width: 69.53, left: -16.76, top: 0.12}},
 };

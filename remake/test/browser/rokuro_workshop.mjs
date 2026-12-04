@@ -12,9 +12,9 @@ const turbo = page => page.evaluate(async () => {
 
 async function loadSlot(page) {
   await page.reload();
-  await page.locator(dt("title-load")).click();
+  await page.locator(dt("title-continue")).click();
   await turbo(page);
-  await page.locator(dt("slot-0")).click();
+
 }
 async function visit(page, id = workshop) {
   await page.locator(dt("pin-" + id)).click();
@@ -93,14 +93,16 @@ await suite("rokuro-workshop", async check => {
     }, { times: 1 });
     await visit(page);
     await page.locator(dt("rokuro-play")).click();
-    await frame.locator("#keep").click({ timeout: 30000 });
+    // 自動操縦（pilot=auto・rate=4）の所要時間は端末の描画速度で大きく変わる（1コマの進み幅に上限があり、
+    // 低速な端末では実時間比で遅れる）。30秒では CI の低速ランナーで結果に届かないことがある（#4752 の切り分け）。
+    await frame.locator("#keep").click({ timeout: 90000 });
     await mapAt(page, 34, 1);
     const fired = await stateOf(page);
     assert.equal(fired.money, 12000);
     assert.equal(fired.flags._rokuro_plays, 1);
     assert.equal(fired.flags._rokuro_pending.shape, "hira");
     assert.equal(fired.flags._rokuro_pending.readyDay, 35);
-    // はじめは初級だけが選べる。自動操縦の器は評価B以上なので、初級のクリアを窯入れと一緒に記録する（白火は上級だけ）
+    // はじめは初級だけが選べる。自動操縦の器は評価B以上なので、初級のクリアを窯入れと一緒に記録する（火種は上級だけ）
     assert.equal(fired.flags._rokuro_pending.tier, "easy");
     assert.deepEqual(fired.growth.playTiers.rokuro, { cleared: ["easy"], last: "easy" });
     assert.notEqual(fired.growth.rewards?.["rokuro-hard"], true);
@@ -153,7 +155,7 @@ await suite("rokuro-workshop", async check => {
     assert(gear.art);
   });
 
-  await check("上級を初めてクリアして窯に入れると白火1つ", async page => {
+  await check("上級を初めてクリアして窯に入れると火種1つ", async page => {
     await turbo(page);
     await page.route("**/previews/rokuro/index.html?*", route => {
       const url = new URL(route.request().url());
@@ -176,12 +178,12 @@ await suite("rokuro-workshop", async check => {
     assert.equal(query.get("tiers"), "easy,normal,hard", "中級までクリア済みなら上級まで選べる");
     assert.equal(query.get("tier"), "hard", "開いている中でいちばん上の段から");
     assert.equal(query.get("cleared"), "easy,normal");
-    await page.frameLocator(dt("rokuro-frame")).locator("#keep").click({ timeout: 30000 });
+    await page.frameLocator(dt("rokuro-frame")).locator("#keep").click({ timeout: 90000 });
     assert.equal(await page.evaluate(() => window.kilnVisit), true);
     const s = await stateOf(page);
     assert.equal(s.flags._rokuro_pending.tier, "hard");
     assert.deepEqual(s.growth.playTiers.rokuro, { cleared: ["easy", "normal", "hard"], last: "hard" });
-    assert.equal(s.growth.rewards["rokuro-hard"], true, "上級クリアの白火");
+    assert.equal(s.growth.rewards["rokuro-hard"], true, "上級クリアの火種");
     assert.equal(s.money, 0);
   });
 

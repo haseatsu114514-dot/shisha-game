@@ -21,7 +21,9 @@ const fixtures = fs.readdirSync(dir).filter(name => /^schema\d+-.+\.json$/.test(
 assert.ok(fixtures.length >= 2, 'fixtures exist');
 
 // 移行で変えてはいけない、遊んだ結果そのものの値
-const KEPT = ['chapter', 'phase', 'day', 'slot', 'money', 'stats', 'equip', 'lovers', 'loveLevel', 'baitoCount', 'kujiTickets', 'cycleId'];
+const KEPT = ['chapter', 'phase', 'day', 'slot', 'money', 'stats', 'equip', 'lovers', 'loveLevel', 'baitoCount', 'cycleId'];
+// くじ券は schema 31 で、限定台くじだけの券1枚（1回10,000円分）を、どのくじにも使える1枚500円分の20枚へ替えた（GCH25。値打ちは同じ）
+const kujiTicketsAfter = (original, schema) => schema < 31 ? (original.kujiTickets || 0) * 20 : original.kujiTickets;
 // 持ち物・連絡先は、章に応じた支給品が読み込み時に足されることがあるので「減らない」を見る
 const NOT_LOST = ['owned', 'flavors', 'contacts'];
 const stable = (s) => { const c = structuredClone(s); delete c.savedAt; delete c.playMs; return JSON.stringify(c); };
@@ -44,6 +46,7 @@ for (const name of fixtures) {
   for (const key of KEPT) {
     if (key in original) assert.deepEqual(loaded[key], original[key], `${name}: ${key} kept`);
   }
+  if ('kujiTickets' in original) assert.equal(loaded.kujiTickets, kujiTicketsAfter(original, fixtureSchema), `${name}: kujiTickets keeps its worth`);
   for (const key of NOT_LOST) {
     for (const item of original[key] || []) assert.ok(loaded[key].includes(item), `${name}: ${key} keeps ${item}`);
   }

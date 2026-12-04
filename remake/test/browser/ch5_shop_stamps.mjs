@@ -1,7 +1,7 @@
 // 第5章の各地の店めぐり帳（MGR・chapters/ch5-shop-stamps.js）を、実際の地図の来店と LIME の帳面で確かめる。
 // 1. 第5章の地元の店（KEMURIYA）へ行く → 来店の会話を読み終えると判子が一つ（一言の案内）→ もう一度行っても増えない。
 //    くじ券は増えず、代金はいつもの来店のまま。
-// 2. 帳面の最後の一店（C.STATION）で判子 → 地元がそろった1枚＋全部そろった1枚＝くじ券2枚。
+// 2. 帳面の最後の一店（C.STATION）で判子 → 地元がそろった20枚＋全部そろった20枚＝くじ券40枚（くじ券は1枚500円分・GCH25）。
 // 3. LIME の一番上の「店めぐり帳」の行 → 帳面が開き、地域ごとの判子と「判子 10/10」が見える（時間は使わない）。
 import assert from "node:assert/strict";
 import { suite } from "./support.mjs";
@@ -47,21 +47,18 @@ async function seed(page, { day = 51, slot = 0, flags = {} } = {}) {
     Object.assign(value.met, MET);
     value.stats = { technique: 60, sense: 60, guts: 60, charm: 60, insight: 60 };
     Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
-    // 辻占のオババが地図の演出を挟まないよう、第5章の出現は済んだことにする（ch5_catering と同じ）
-    const fortunePlan = (await import("./js/daily/fortune-schedule.js")).fortunePlan({ seed: value.seed, chapter: 5 });
-    value.flags._fortune_wander = { chapter: 5, shown: fortunePlan.map(() => null), used: fortunePlan.map(() => true) };
     core.saveConfig(); core.save();
   }, { day, slot, flags, START, MET });
   await reopen(page);
 }
 async function reopen(page) {
   await page.reload();
-  await page.locator(dt("title-load")).click();
+  await page.locator(dt("title-continue")).click();
   await page.evaluate(async () => {
     const vn = await import("./js/vn/engine.js");
     vn.vnTest.turbo = true; vn.vnTest.choose = () => 0;
   });
-  await page.locator(dt("slot-0")).click();
+
 }
 /** 今の保存を書き換えて保存し、LOAD し直す（日を進める等）。 */
 async function rewrite(page, change) {
@@ -111,7 +108,7 @@ await suite("ch5-shop-stamps", async check => {
   await check("last-stamp-grants-tickets-and-book-view", async page => {
     // 地元の C.STATION だけが残った帳面（ほかの地域は受け取り済み）
     const shops = { naru: 50, adam: 50, minto: 50, ch2_ageha: 50, ch2_kumicho: 50, ch2_rei: 50, ch5_tokyo_steve: 50, ch5_tokyo_volk: 50, ch5_dubai_alley: 50 };
-    await seed(page, { flags: { _ch5_shop_stamps: { shops, rewards: { widehanga: 1, tokyo: 1, dubai: 1 }, opened: false } } });
+    await seed(page, { flags: { _ch5_shop_stamps: { shops, rewards: { widehanga: 20, tokyo: 20, dubai: 20 }, opened: false } } });
     await mapReady(page, { day: 51, slot: 0 });
     const before = await get(page);
     await recordToasts(page);
@@ -119,12 +116,12 @@ await suite("ch5-shop-stamps", async check => {
     await mapReady(page, { day: 51, slot: 1 });
     const state = await get(page);
     assert.equal(Object.keys(book(state).shops).length, 10, "the book is full");
-    assert.deepEqual(book(state).rewards, { widehanga: 1, tokyo: 1, dubai: 1, home: 1, all: 1 });
-    assert.equal(state.kujiTickets, 2, "home region (1) + full book (2)");
+    assert.deepEqual(book(state).rewards, { widehanga: 20, tokyo: 20, dubai: 20, home: 20, all: 20 });
+    assert.equal(state.kujiTickets, 40, "home region (20) + full book (20)");
     assert.equal(state.money, before.money - 2500, "C.STATION's usual price; the book gives no money");
     const notes = await toasts(page);
     assert(notes.some(text => /判子をもらった：C\.STATION（10\/10）/.test(text)), notes.join(" | "));
-    assert(notes.some(text => /店めぐり帳が全部そろった。Dr\.fookahから、くじ券を2枚もらった/.test(text)), notes.join(" | "));
+    assert(notes.some(text => /店めぐり帳が全部そろった。Dr\.fookahから、くじ券を40枚もらった/.test(text)), notes.join(" | "));
 
     // LIME の一番上の行から帳面を開く（時間は使わない）
     await page.locator(dt("hud-phone")).click();
@@ -147,7 +144,7 @@ await suite("ch5-shop-stamps", async check => {
     const after = await get(page);
     assert.equal(after.flags._ch5_shop_stamps.opened, true, "opening the book clears the dot");
     assert.equal(after.slot, 1, "viewing the book uses no time");
-    assert.equal(after.kujiTickets, 2);
+    assert.equal(after.kujiTickets, 40);
   });
 
   await check("book-view-partial-progress", async page => {

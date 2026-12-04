@@ -27,8 +27,8 @@ await suite("ch1-victory-resume-2190", async check => {
         return JSON.stringify([s.day, s.slot, s.money, s.flavorStock, s.affinity]);
       }, step);
       await page.reload();
-      await page.locator('[data-test="title-load"]').click();
-      await page.locator('[data-test="slot-0"]').click();
+      await page.locator('[data-test="title-continue"]').click();
+
       if (step === 5) {
         await page.locator(".mo-scan").waitFor();
         assert.equal(await page.locator(".phone-overlay").count(), 0, "the glitch precedes the unknown contact");
@@ -76,8 +76,8 @@ await suite("ch1-victory-resume-2190", async check => {
         };
         await after();
         await page.reload();
-        await page.locator('[data-test="title-load"]').click();
-        await page.locator('[data-test="slot-1"]').click();
+        await page.locator('[data-test="title-continue"]').click();
+
         await after(); // read items at the old checkpoint resume at the next scene
       }
     }, { viewport: { width: 1180, height: 757 } });
@@ -106,7 +106,7 @@ await suite("ch1-victory-resume-2190", async check => {
       await clear.waitFor();
       const level = page.locator('.lvup.show[data-kind="level"]');
       await level.waitFor();
-      assert.match(await level.getAttribute("aria-label"), /Lv\.6.*白火.*2/);
+      assert.match(await level.getAttribute("aria-label"), /Lv\.6.*火種.*2/);
       assert.equal(await level.locator(".lvup-fire b").textContent(), "×2");
       // Check the actual plate and hit targets, not just pointer-events or its anchor.
       async function unobscured(notice) {

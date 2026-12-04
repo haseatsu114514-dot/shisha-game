@@ -18,7 +18,6 @@ import { state, save, markMet } from "../core/state.js";
 import { difficultyForRun } from "../core/ngplus-difficulty.js";
 import { difficultyEvidence } from "../core/cycle-start.js";
 import { layers, showScreen, setBg, enterScene, imageReady, withChapterLoading } from "../core/ui.js";
-import { saveFlow } from "../scenes/saves.js";
 import { maxStamina } from "../core/stats.js";
 import { awardTournamentExp, awardChapterClearExp } from "../core/growth.js";
 import { recordTournamentLoss, retryAssistOffer, applyRetryAssistChoice } from "./retry-assist.js";
@@ -330,7 +329,7 @@ function renderComplete(owner) {
     const mod = await withChapterLoading(() => import("./ch3.js"), "第3章の東京へ向かっています…");
     await mod.beginChapterThree();
   }, true);
-  const actions = completionActions(owner, button, next, { onSave: saveFlow, onTitle: () => { save(); location.reload(); } });
+  const actions = completionActions(owner, button, next, { onTitle: () => { save(); location.reload(); } });
   card(owner, "complete", "第二章・完", "優勝トロフィーと、東京行きの切符。味のしない舌は、そのままだった。", actions, "", "", [
     // 賞金は recordResult で優勝確定時に一度だけ加算済み。ここでは受け取ったことだけを見せる。
     state.flags._ch2_tournament?.prizePaid ? el("p.ch2-contest-note", { dataset: { test: id("prize") }, text: Number.isFinite(state.flags._ch2_tournament.prizeReceived)

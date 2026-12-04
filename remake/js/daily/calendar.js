@@ -19,8 +19,6 @@ import { chapterDay } from "../core/chapter-clock.js";
 import { chooseSpot as openDestinationMap, interruptMap, isChoosingDestination } from "./map.js";
 import { isRainy, weatherOf, tomorrowForecast } from "./weather.js";
 import { spotById, deliverToRival, visitRival, visitSpot, restAtHome, isClosed, isUnlocked, storyCount, CHAR_STAT, bgRef, VISIT_BG, facilityGrowth } from "./spots.js";
-import { doFortune } from "./fortune.js";
-import { syncFortune } from "./fortune-schedule.js";
 import { tonariMenu, tonariCustomer, doBaito, SHIFT_SLOTS, SHIFT_STAMINA, shiftOpen } from "./tonari.js";
 import { openShop, visitRio, ownsFlavor } from "./shop.js";
 import { openingStatus } from "./spot-hours.js";
@@ -31,7 +29,7 @@ import { samechanDateReady, playSamechanDate } from "./samechan-date.js";
 import { afterStory, isFinaleEvent, playFinale, isFriendEvent, playFriendHangout } from "./bonds.js";
 import { syncSamechanKnowledge, maybeSamechanEncounter, visitSamechan } from "./samechan.js";
 
-import { invitationCost, invitationGrowth, invitationSlots, storeInvitationSpot, storeInvitationDialogue, invitationVisitSpot, immediateInvitation } from "./invitations.js";
+import { invitationCost, invitationTravelFare, invitationGrowth, invitationSlots, storeInvitationSpot, storeInvitationDialogue, invitationVisitSpot, immediateInvitation } from "./invitations.js";
 import { bondInvitation } from "./lime-pacing.js";
 import { visitHiyoriAtShop, playHiyoriEvent, playHiyoriHangout, hiyoriShopLocation } from "./hiyori.js";
 import { cityGuestAtShop, visitCityGuestAtShop } from "./city-guests.js";
@@ -207,7 +205,10 @@ function announceChapterBoard() {
 
 function chooseSpot(options) {
   if (state.chapter === 1) playBgm("kansetsu_shomei_to_black_coffee");
-  return openDestinationMap(options);
+  return openDestinationMap({ ...options, plannerContext: () => {
+    const nights = chapterDef.nightEvents;
+    return { nights, tonight: nightPlan(nights), mornings: chapterDef.morningEvents, fixedNight };
+  } });
 }
 
 async function morning() {
@@ -315,7 +316,7 @@ async function confirmLimeReminder(destination, { spendsAction = true, slotsUsed
   return true;
 }
 
-// 全画面MENU（daily/menu.js・DUI03）。手動セーブとタイトルへ戻る前の保存は、行き先を選んでいるときだけ。
+// 全画面MENU（daily/menu.js・DUI03）。タイトルへ戻る前の保存は、行き先を選んでいるときだけ。
 // 会話や作業の途中（行動の体力だけ引かれた状態など）は残さず、行動前のオートセーブへ戻す（#638）。
 function openMenu() {
   return openFullMenu({ canSave: isChoosingDestination });
@@ -589,14 +590,6 @@ async function takeAction() {
     await afterAction({ exerted: true, spent, xp });
     return;
   }
-  // 占い師（台帳 URA）: 予定の時間帯が来ていて、今が予定と重ならなければ、この時間帯だけ街のどこかに現れる。
-  const invite = state.pendingInvite;
-  const fortuneBusy = (state.slot >= 1 && fixedNight(state.day)) || restingToday()
-    || !!invite && (invite.day ?? state.day) === state.day && invite.slot === state.slot;
-  // 柚ヶ谷・ドバイ（第4章）にいる間は現れない（地元か東京へ戻った時間帯へずれる）。
-  const fortuneWhere = ["tokyo", "widehanga", "dubai"].includes(state.flags._ch2_region) ? state.flags._ch2_region : "home";
-  // ここでは保存しない（記録は次の行動の精算で保存される。読み直しても同じ時間帯に同じく現れる）。
-  syncFortune(state, { busy: fortuneBusy, where: fortuneWhere });
   const visitBlock = spot => fixedNightVisitBlock(chapterDef.nightEvents, spot);
   const ev = nightPlan(chapterDef.nightEvents)[0];
   syncSamechanKnowledge();
@@ -607,7 +600,7 @@ async function takeAction() {
     mapOptions.reminder = [tonight, reminder].filter(Boolean).join(" ／ ");
   }
   const confirmDestination = async destination => {
-    const spendsAction = !["shop", "fortune"].includes(destination.kind)
+    const spendsAction = destination.kind !== "shop"
       && !(typeof pendingDelivery === "function" && pendingDelivery(destination.charId));
     // 組み直しが開いている間の最初の行動は、確定する前に閉じることを一度だけ知らせる（SPEC 5.2）
     const closing = spendsAction ? takeRespecCloseWarning(state) : "";
@@ -629,7 +622,7 @@ async function takeAction() {
     }, // 通知を先にタップした場合は、マップが開いたところで目的のトークへ
     onBeforeGo: async (destination) => {
       if (destination.boardOnly) return true; // 行動枠も約束も進めない
-      const spendsAction = !["shop", "fortune", "rest"].includes(destination.kind)
+      const spendsAction = !["shop", "rest"].includes(destination.kind)
         && !(typeof pendingDelivery === "function" && pendingDelivery(destination.charId));
       // カフェの入店・買い物は枠を使わない。LIME の確認はこれまでどおり行う。
       if (destination.kind !== "trpg" && spendsAction && !await confirmRespecClose()) return false;
@@ -829,10 +822,6 @@ async function performSpotAction(spot, saveGate) {
       if (state !== actionOwner) return { used: false, exerted: false };
       await restAtHome(spot, { call });
     }
-  } else if (spot.kind === "fortune") {
-    await doFortune(); // 時間は使わない（占ってもらったら、この出現はおしまい）
-    save();
-    return { used: false, exerted };
   }
   if (used) {
     const guestBg = bgRef(spot.bg || VISIT_BG[spot.charId] || (spot.kind === "shop" ? "bg_fookah_showroom" : "bg_tonari_inside"));
@@ -867,7 +856,7 @@ function spotExpTarget(spot) {
   if (spot.kind === "shop") return { key: "rio", person: "rio" };
   if (spot.charId && ["rival", "samechan"].includes(spot.kind)) return { key: spot.charId, person: spot.charId };
   if (spot.kind === "samechan") return { key: "samechan", person: "samechan" };
-  if (spot.kind === "rest" || spot.kind === "fortune") return null; // 休養・占いは学びにしない
+  if (spot.kind === "rest") return null; // 休養は学びにしない
   return { key: spot.id, place: spot.id };
 }
 // 絆の深い相手（恋人・締めくくりを読んだ相手）からの誘いは、新鮮さで減らさず多めに入る（LM11）
@@ -879,7 +868,7 @@ function invitationExp(inv) {
 }
 
 function postponeUnaffordableInvitation(inv) {
-  const cost = invitationCost(inv.event);
+  const cost = invitationCost(inv.event) + invitationTravelFare(inv.event, state);
   if (spendableMoney(state) >= cost) return false;
   rescheduleInvitation(inv, "所持金が足りなかったため、約束を別の日に改めることにした");
   toast(`約束の店には${yen(cost)}必要です。今日は見送り、別の日に改めます`, { kind: "warn" });
@@ -1035,7 +1024,8 @@ async function afterAction({ exerted = false, spent = 0, xp = 0 } = {}) {
   // 警告の承諾回数ではなく、実際に消耗した行動の終了時に一度だけ抽選する。
   if (exerted && !state.flags._cold_pending && catchesCold(staminaRatio({ forCondition: true }), Math.random, { fit: fitActive(state) })) state.flags._cold_pending = true;
   spinReel({ spent, xp });
-  save();
+  // 結果を見せる直前にスロット側で確定保存する。行動後の通知は日常ループで一度だけ出す。
+  if (!state.reel?.pending?.length) save({ quiet: true });
   // 昼夜とも、別イベントやマップ・翌朝へ進む前に、この行動の演出を完了する。
   await showReelNow({ label: "今回のスロット", hideLabelInPortrait: true });
   await bannersIdle();

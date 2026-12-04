@@ -108,9 +108,9 @@ const VIEWS = [
 ];
 // What the clear EXP gives from there: a plain level (chapter 5's 300 EXP crosses two, shown as one
 // "Lv.15 →" plate), or the Lv.20 milestone with its colored fire.
-const REWARD = (chapter, short) => short === 20 ? { to: 20, label: /Lv\.20　白火 ＋3　紅火 ＋1$/, fires: ["×3", "×1"], white: 3, red: 1 }
-  : chapter === 5 ? { to: 17, label: /Lv\.17　白火 ＋4$/, fires: ["×4"], white: 4, red: 0 }
-  : { to: 16, label: /Lv\.16　白火 ＋2$/, fires: ["×2"], white: 2, red: 0 };
+const REWARD = (chapter, short) => short === 20 ? { to: 20, label: /Lv\.20　火種 ＋3　紅火 ＋1$/, fires: ["×3", "×1"], white: 3, red: 1 }
+  : chapter === 5 ? { to: 17, label: /Lv\.17　火種 ＋4$/, fires: ["×4"], white: 4, red: 0 }
+  : { to: 16, label: /Lv\.16　火種 ＋2$/, fires: ["×2"], white: 2, red: 0 };
 
 await suite("chapter-clear-levelup-3938", async check => {
   for (const chapter of [2, 3, 4, 5]) for (const [label, options, short, later] of VIEWS) {

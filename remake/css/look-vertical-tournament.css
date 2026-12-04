@@ -165,7 +165,7 @@ dialog.judge-ballot {
   background: linear-gradient(100deg,#0d192a 8%,#111e34e8 54%,#1422399e), url('../img/ui/tournament-show/result-foil.webp') right 43% / cover;
 }
 .ballot-broadcast { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font: italic 800 clamp(16px,4.7cqw,24px)/1.15 Arial,sans-serif; letter-spacing: .03em; }
-.ballot-broadcast b { padding: 4px 8px 4px 7px; color: white; background: #bc384b; font: 800 11px/1 Arial,sans-serif; letter-spacing: .09em; }
+.ballot-broadcast .tournament-live { margin: 0; padding: 4px 8px; background: #bc384b; font: 800 12px/1 Arial,sans-serif; letter-spacing: .09em; }
 .ballot-progress { grid-column: 2; grid-row: 2; display: flex; gap: 3px; transform: skewX(-24deg); }
 .ballot-progress i { width: 16px; height: 4px; background: #425369; }
 .ballot-progress i.lit { background: var(--ink-accent); }

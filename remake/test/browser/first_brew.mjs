@@ -69,6 +69,9 @@ await suite("first-brew", async check => {
   await check("craft-focused-buttons", async page => {
     await page.evaluate(async () => {
       const { keys } = await import("./js/craft/common.js");
+      const { showScreen } = await import("./js/core/ui.js");
+      // 本編で制作に入った時と同じく、タイトルの登場中の入力抑止を外す。
+      showScreen("none");
       window.craftKeys = { pull: 0, serve: 0, next: 0, finish: 0 };
       const area = document.createElement("div");
       area.innerHTML = '<div class="pull-btns"><button id="key-pull">吸う</button><button id="key-serve">提供</button></div><div class="hr-row"><button id="key-next">次のリング</button><button id="key-finish">完了</button></div>';

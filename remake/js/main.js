@@ -21,6 +21,7 @@ import { gameLoadingOptions } from "./core/loading-context.js";
 import { vnTest, enableSeenLinePersistence, enableLogReload, tapAdvance } from "./vn/engine.js";
 import { initSideArea } from "./core/side-area.js";
 import { installSaveFailedNotice } from "./core/save-failed-notice.js";
+import { installAutosaveNotice } from "./core/autosave-notice.js";
 import { installStaleModuleRecovery } from "./core/stale-module-recovery.js";
 import { createDevInspector } from "./core/dev-inspector.js";
 import { createEventPreview } from "./core/dev-event-preview.js";
@@ -52,6 +53,7 @@ export async function boot() {
   installRotateGuard(); // 縦持ちの回転ガード中は、制作の時計と音を止める（#2941）
   initLayers();
   installAwardNotice(); // アワード獲得の知らせ（#4619）
+  installAutosaveNotice();
   installSaveFailedNotice(); // 端末で保存できるようになるまで未保存の印を出す。
   // DS風表示（上下2画面）は廃止して横画面一本にした（オーナー決定 2026-11-04／11-10）。
   // 以前に「DS風」を選んだ端末に残る表示設定は読まずに消すだけ（セーブ・設定には触れない）。
@@ -238,7 +240,7 @@ window.__remake = {
       if (name) kit.setMotionVariant(name);
       return Object.fromEntries(Object.keys(kit.ADOPTED_VARIANT).map((k) => [k, kit.motionVariant(k)]));
     },
-    // 場面ごとのモーショングラフィックスを本来の背景・会話つきで見る（cheki / tarot / gift / shift / shark / sketch / taste / hush / unveil）。
+    // 場面ごとのモーショングラフィックスを本来の背景・会話つきで見る（cheki / gift / shift / shark / sketch / taste / hush / unveil）。
     // 夜明けの天気は dawn-sun / dawn-cloud / dawn-rain / dawn-sick（DAY3→4）。くじのガラガラは garagara-S / -A / -B / -C、ラストワン賞は garagara-LAST（C賞のあとに続けて見るなら garagara-C+LAST）。連続は garagara-10 / -10A / -10S / -10LAST（5回なら garagara-5S）。章題は chapter-1 / -2 / -4 / -5。※今のセーブを上書きする
     async motion(name = "cheki") {
       const core = await import("./core/state.js");
@@ -265,10 +267,6 @@ window.__remake = {
         state.flags[`_lime_contact_${id}`] = true;
         await setBg(bgUrl("bg_tonari_inside", "night"));
         return motions.limeExchange(id, context);
-      }
-      if (name === "tarot") {
-        state.fortune = { char: "tsumugi" };
-        return play("remake_fortune_result", { bg: bgRef("bg_street") });
       }
       if (name === "gift") {
         await setBg(bgUrl("bg_tonari_inside", "night"));

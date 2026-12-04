@@ -380,6 +380,8 @@
         "remake/js/craft/flavor-guide.js",
         "remake/js/craft/pull.js",
         "remake/js/daily/status.js",
+        "remake/js/daily/home-research.js",
+        "remake/js/daily/taste-distant.js",
         "remake/test/browser/craft_layout_2190.mjs"
       ],
       "run": ["node remake/test/browser/craft_layout_2190.mjs"],
@@ -1303,6 +1305,7 @@
         "node --experimental-vm-modules remake/test/early_deliveries.mjs",
         "node --experimental-vm-modules remake/test/delivery_night_plan.mjs",
         "node --experimental-vm-modules remake/test/tonari_fixed_event_782.mjs",
+        "node remake/test/chapter_planner.mjs",
         "node --experimental-vm-modules remake/test/ch3_wayfinding.mjs",
         "node remake/test/ch3_map.mjs",
         "node --experimental-vm-modules remake/test/ch4_progress.mjs",
@@ -1331,13 +1334,13 @@
         "node remake/test/tetsuko_time.mjs",
         "node remake/test/golden_ratio.mjs",
         "node remake/test/home_shisha.mjs",
+        "node remake/test/home_research.mjs",
         "node remake/test/practice_shop_only_783.mjs",
         "node --experimental-vm-modules remake/test/reel_hints.mjs",
         "node remake/test/cafe_ideas.mjs",
         "node remake/test/ch2_ageha_story.mjs",
         "node --experimental-vm-modules remake/test/ch2_strawberry_trial.mjs",
         "node remake/test/ch1_adam_taste_carryover.mjs",
-        "node --experimental-vm-modules remake/test/fortune_rumor.mjs",
         "node remake/test/lover_dates.mjs",
         "node --experimental-vm-modules remake/test/ch1_practice_resume_836.mjs",
         "node remake/test/tokyo_visits.mjs",
@@ -1498,6 +1501,7 @@
         "node remake/test/bond_after.mjs",
         "node remake/test/ch2_tournament.mjs",
         "node --experimental-vm-modules remake/test/ch2_lime.mjs",
+        "node --experimental-vm-modules remake/test/ch3_tournament_lime.mjs",
         "node remake/test/tournament_story.mjs",
         "node remake/test/served_eval.mjs",
         "node remake/test/naru_tasting.mjs",
@@ -4310,48 +4314,33 @@
       "chrome": "playwright"
     },
     {
-      "id": "hud-fortune",
-      "title": "Unified HUD and fortune readings",
+      "id": "hud-layout",
+      "title": "Unified HUD and stamina",
       "kind": "browser",
       "weight": 1.5,
       "timeout": 15,
       "paths": [
-        "remake/js/daily/fortune*.js",
-        "remake/js/core/fortune-effects.js",
-        "remake/data/fortune-trivia.json",
-        "remake/data/fortune-trivia-selection.json",
-        "remake/data/fortune-choice-hints.json",
-        "docs/qa/hud-fortune-682/trivia-draft.md",
         "remake/js/core/chapter-features.js",
         "remake/css/hud*.css",
-        "assets/ui/fortune/**",
-        "remake/test/fortune_readings.mjs",
-        "remake/test/browser/hud_fortune.mjs",
+        "remake/test/browser/hud_layout.mjs",
         "remake/test/browser/stamina_recovery.mjs",
         "remake/js/daily/hud.js",
         "remake/css/daily.css",
         "remake/css/ui-art.css",
-        "remake/test/browser/fortune_readings.mjs",
         "remake/test/playtest_ui.mjs",
         "remake/test/ui_skin.mjs",
         "remake/css/wide-screens.css"
       ],
       "run": [
-        "node remake/test/fortune_readings.mjs",
-        "node remake/test/browser/hud_fortune.mjs",
+        "node remake/test/browser/hud_layout.mjs",
         "node remake/test/browser/stamina_recovery.mjs",
-        "node remake/test/browser/fortune_readings.mjs",
         "node remake/test/playtest_ui.mjs",
         "node remake/test/ui_skin.mjs"
       ],
       "env": {
-        "ARTIFACT_DIR": ".codex/artifacts/remake-browser/hud-fortune"
+        "ARTIFACT_DIR": ".codex/artifacts/remake-browser/hud-layout"
       },
       "chrome": "playwright",
-      "sparse": [
-        "/asset_sources/fortune-teller-682/",
-        "/docs/qa/hud-fortune-682/"
-      ],
       "pillow": true
     },
     {
@@ -5746,6 +5735,7 @@
         "remake/js/core/rotate-guard.js",
         "remake/js/vn/engine.js",
         "remake/js/daily/map.js",
+        "remake/js/daily/planner.js",
         "remake/js/daily/tonari.js",
         "remake/js/daily/growth-board-screen.js",
         "remake/js/vn/intro.js",

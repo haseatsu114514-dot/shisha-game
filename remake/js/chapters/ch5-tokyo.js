@@ -127,7 +127,7 @@ export const tokyoSpotsNow = (value = state) => TOKYO_SPOTS.filter(entry => entr
 
 export const inTokyo = (value = state) => value?.flags?._ch2_region === TOKYO;
 const REST_SCENES = ["ch5_tokyo_attic_rest", "ch5_tokyo_attic_rest_b", "ch5_tokyo_attic_rest_c"];
-const SCENES = TOKYO_SPOTS.flatMap(entry => entry.talks || []).concat(["ch5_tokyo_van_first", "ch5_tokyo_go", "ch5_tokyo_back", "ch5_tokyo_arrival", "ch5_tokyo_park_day", ...REST_SCENES, "ch5_tokyo_fortune",
+const SCENES = TOKYO_SPOTS.flatMap(entry => entry.talks || []).concat(["ch5_tokyo_van_first", "ch5_tokyo_go", "ch5_tokyo_back", "ch5_tokyo_arrival", "ch5_tokyo_park_day", ...REST_SCENES,
   "ch5_tokyo_gym_day", "ch5_tokyo_gym_night", "ch5_steve_bond_finale", "ch5_volk_bond_finale", ...MASHIRO_TALKS]);
 // てつこのお世話は第3章の続き（通うほど懐いていく。回数も第3章と同じ記録。ch3-outing-progress.js の stages・loop）
 const TETSUKO = TOKYO_OUTINGS.find(outing => outing.id === "tetsuko");
@@ -401,11 +401,21 @@ async function goToTokyo(owner, holdSaveUntilActionEnds) {
   // 配送便の車窓。道路の灯が流れて、夜の東京に着く（#2688 A4）
   await vanRide(() => showBg(state.flags[ATTIC_FLAG] ? "bg_tokyo_map_night" : "bg_mukai_shop", "night"), { to: "tokyo" });
   if (state !== owner) return { used: false, exerted: false };
-  // 第5章で初めて着いた夜は、ムカイさんに屋根裏を貸してもらう。
-  if (!state.flags[ATTIC_FLAG]) {
-    if (await read("ch5_tokyo_arrival", "bg_mukai_shop", owner, "night")) { state.flags[ATTIC_FLAG] = true; markMet("mukai_master"); save(); }
-  }
+  await welcomeToTokyo(owner);
   return { used: true, exerted: false, slotsUsed: TOKYO_VAN_SLOTS };
+}
+
+/** 東京に初めて着いたとき。東京を経由せず渡航した旧セーブの帰国でも、屋根裏を紹介する。 */
+export async function welcomeToTokyo(owner) {
+  if (state !== owner || owner.flags[ATTIC_FLAG]) return;
+  const id = "ch5_tokyo_arrival";
+  if (!DB.dialogues[id]?.lines?.length) await preloadTokyoScenes(owner);
+  if (state !== owner || !DB.dialogues[id]?.lines?.length) return;
+  if (await read(id, "bg_mukai_shop", owner, "night")) {
+    owner.flags[ATTIC_FLAG] = true;
+    markMet("mukai_master");
+    save();
+  }
 }
 
 /** 帰りの配送便（昼に出て夜に地元へ着く。今日の昼と夜の2行動）。 */

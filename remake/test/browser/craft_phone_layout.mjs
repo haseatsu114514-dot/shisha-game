@@ -61,13 +61,13 @@ await suite('craft-phone-layout', async check => {
         for (const key of Object.keys(state.stats)) state.stats[key] = 92;
         const nodes = Object.keys(NODE_BY_ID);
         Object.assign(state.growth ||= {}, { nodes, learned: nodes.filter(id => id.startsWith('M-')), memory: { ...(state.growth.memory || {}), lastMix: { lemon: 7, mint: 5 } } });
-        state.recipes = { ...(state.recipes || {}), ice_lemonade: { day: 1 }, sumi_basic: { day: 1 } };
+        state.recipes = { ...(state.recipes || {}), lime_second_puff: { day: 1 }, sumi_basic: { day: 1 } };
       }
       Object.assign(state.flags, { _coal_cube_learned: true, _coal_four_unlocked: true,
         seenStepIntro: { setup: true, water: true, mix: true, pack: true, place: true, timer: true, steam: true } });
       for (const id of ['hagal_80beat', 'tanukish_lid', 'cube_charcoal']) if (!state.owned.includes(id)) state.owned.push(id);
-      state.flavorStock = { double_apple: 50, mint: 50, blueberry: 50, lemon: 50 };
-      state.flavors = ['double_apple', 'mint', 'blueberry', 'lemon'];
+      state.flavorStock = { double_apple: 50, mint: 50, blueberry: 50, lemon: 50, lime: 50 };
+      state.flavors = ['double_apple', 'mint', 'blueberry', 'lemon', 'lime'];
       const [S, steps, water, holes, heat, steam, pull, common, practice] = await Promise.all(['session', 'steps', 'water-view', 'holes', 'heat', 'steam', 'pull', 'common', 'practice']
         .map(name => import(`./js/craft/${name}.js`)));
       window.QA = { S, steps, water, holes, heat, steam, pull, common };
@@ -118,10 +118,10 @@ await suite('craft-phone-layout', async check => {
       assert(Math.abs((await firstRow()).y - before.y) < 1, '香りの記憶を開いても、葉の行は動かない');
       await page.locator('.mix-recall > summary').tap();
     }
-    for (const [id, grams] of [['lemon', 3], ['mint', 2]]) for (let i = 0; i < grams; i++) await page.locator(t(`mix-plus-${id}`)).tap();
+    for (const [id, grams] of [['lemon', 3], ['lime', 2]]) for (let i = 0; i < grams; i++) await page.locator(t(`mix-plus-${id}`)).tap();
     // 未登録の配合は無記名。旧セーブで名前が出ても下の「フレーバーの持ち」の炎を押し出さない。
     const recipeText = await page.locator('.recipe-line').textContent();
-    if (grown) assert.match(recipeText, /氷レモネード/);
+    if (grown) assert.match(recipeText, /二口目のライム/);
     else assert.equal(recipeText, '');
     await clean('配合: レシピ名');
     for (let i = 0; i < 7; i++) await page.locator(t('mix-plus-double_apple')).tap();
