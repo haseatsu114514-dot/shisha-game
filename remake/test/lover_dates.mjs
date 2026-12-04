@@ -359,6 +359,9 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
   const { PORTRAIT_STILLS } = await import("../js/looks/vertical/stills.js");
   for (const cg of ["cg_rio_lover_desk", "cg_samechan_lover_pool", "cg_hiyori_lover_sento", "cg_tsumugi_lover_peek", "cg_tsumugi_lover_bathpeek"])
     assert.ok(PORTRAIT_STILLS.has(cg), `${cg}: shown in the vertical look`);
+  // #4782: lover_events で show_cg される縦スチルは全て PORTRAIT_STILLS に登録されていること（登録漏れで縦画面に出なかった再発防止）
+  for (const cg of [...Object.values(wired), "cg_hiyori_lover_stool", "cg_noor_lover_tumble", "cg_hiyori_lover_shoulder"])
+    assert.ok(PORTRAIT_STILLS.has(cg), `${cg}: shown in the vertical look`);
   const allCgs = Object.keys(wired).map(k => wired[k]).concat(Object.values(redo), ["cg_hiyori_lover_stool", "cg_noor_lover_tumble", "cg_rio_lover_wet", "cg_hiyori_lover_shoulder", "cg_ageha_shaky_hand"]);
   assert.equal(new Set(allCgs).size, allCgs.length, "each still is its own picture");
   const dates = JSON.parse(readFileSync(new URL("../../data/dialogue/tournament_dates.json", import.meta.url), "utf8")).dialogues;
