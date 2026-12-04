@@ -530,7 +530,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
 
 export async function visitRio() {
   if (state.phase !== "daily" || rioUnavailable()) return false;
-  cueTransition("place", { spotId: "shop", label: "Dr.fookah", area: "問屋街" });
+  cueTransition("place", { spotId: "shop", label: "Dr.fookah", area: "ショップ" });
   addStamina(-14);
   state.visitedDay.rio = state.day;
   const owner = state;
