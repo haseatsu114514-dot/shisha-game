@@ -8,10 +8,10 @@ export const BOARD_HEAD = { body: "才", sense: "感", wisdom: "理" };
 export const BOARD_PREFIX = { body: "B", sense: "S", wisdom: "W" };
 /**
  * 火種の名前（2026-10-30 オーナー「火種の名前が今センスない」→ 推奨の「色の火」を採用。SBD62）。
- * 白火＝レベルアップでもらう、どのマスにも使える火（白は全部の色を混ぜた光）。紅火・蒼火・翠火＝その盤の色の火（関門を越えられる）。
- * 色と形でも見分ける: 白火＝白金の丸い熾き、紅火＝赤橙の炎、蒼火＝水色のしずく、翠火＝青緑の角（キューブ炭）。
+ * 火種＝レベルアップでもらう、どのマスにも使える火（白は全部の色を混ぜた光）。紅火・蒼火・翠火＝その盤の色の火（関門を越えられる）。
+ * 色と形でも見分ける: 火種＝白金の丸い熾き、紅火＝赤橙の炎、蒼火＝水色のしずく、翠火＝青緑の角（キューブ炭）。
  */
-export const HIDANE_NAME = { any: "白火", body: "紅火", sense: "蒼火", wisdom: "翠火" };
+export const HIDANE_NAME = { any: "火種", body: "紅火", sense: "蒼火", wisdom: "翠火" };
 
 /**
  * 盤の型 v10（2026-10-30 オーナーが提案の推奨を全部採用。SBD62・SBD63）。
@@ -90,7 +90,7 @@ export const OVERLAPS = [
   { node: "mental", by: "K13", only: "大会の蒸らし" },
 ];
 /**
- * 普通のマス（白火で灯す能力のマス）の恩恵（2026-10-30 オーナー「少しでも恩恵はつけたい。毎回違うのでなくてもいい」SBD59）。
+ * 普通のマス（火種で灯す能力のマス）の恩恵（2026-10-30 オーナー「少しでも恩恵はつけたい。毎回違うのでなくてもいい」SBD59）。
  * どの恩恵かはマスごと（BOARD_SHAPES の4つ目）。強さは帯で決まる（SBD62「遠くをとりに行くやつはリターンを合わせたい」）:
  * 近く×2・中ほど×2・関門の先×3（SBD111）。text の {n} に帯の倍率が掛かる。表示と実効値は同じ集計を使う（growth-effects.js）。
  */
@@ -336,18 +336,18 @@ export const PLAY_REWARDS = [
   { id: "desert-master", game: "desert", master: true, label: "砂丘の乗り手", gift: { any: 1 } },
   { id: "trpg-master", game: "trpg", master: true, label: "物語の読み手", gift: { wisdom: 1 } },
   { id: "tetsuko-master", game: "tetsuko", master: true, label: "てつこの友だち", gift: { any: 1 } },
-  // ミニゲームの三段階（#3779・core/play-tiers.js）: 上級を初めてクリアしたら白火1つ。各ゲーム一度だけ
+  // ミニゲームの三段階（#3779・core/play-tiers.js）: 上級を初めてクリアしたら火種1つ。各ゲーム一度だけ
   { id: "axe-hard", game: "axe", tier: "hard", label: "斧投げ 上級クリア", gift: { any: 1 } },
   { id: "camel-hard", game: "camel", tier: "hard", label: "ラクダレース 上級クリア", gift: { any: 1 } },
   { id: "desert-hard", game: "desert", tier: "hard", label: "サンドボード 上級クリア", gift: { any: 1 } },
   { id: "dj-hard", game: "dj", tier: "hard", label: "DJ 上級クリア", gift: { any: 1 } },
-  // 雲窯のろくろ（第3章東京・daily/rokuro-workshop.js）: 上級で評価B以上の器を初めて窯に入れたら白火1つ（2026-12-02 オーナー「上級まであってクリアで火種」）
+  // 雲窯のろくろ（第3章東京・daily/rokuro-workshop.js）: 上級で評価B以上の器を初めて窯に入れたら火種1つ（2026-12-02 オーナー「上級まであってクリアで火種」）
   { id: "rokuro-hard", game: "rokuro", tier: "hard", label: "ろくろ 上級クリア", gift: { any: 1 } },
   // てつこは段を持たない。来訪をまたいで溜まる、なかよし（flags._tetsuko_time.affection。肉球5つ＝100）が
-  // 肉球3つ（60）で色つきの火種1つ（2026-11-27 追加。機嫌を読む遊びなので感覚）、肉球5つ（満タン）で白火1つ（#3779）
+  // 肉球3つ（60）で色つきの火種1つ（2026-11-27 追加。機嫌を読む遊びなので感覚）、肉球5つ（満タン）で火種1つ（#3779）
   { id: "tetsuko-bond", game: "tetsuko", affection: 60, label: "てつこと なかよし 肉球3つ", gift: { sense: 1 } },
   { id: "tetsuko-heart", game: "tetsuko", affection: true, label: "てつこと なかよし 肉球5つ", gift: { any: 1 } },
-  // TRPG は三段階にしない。サイが立ちはだかる最後の本（data/trpg_catalog.json の finale）を初めてクリアしたら白火1つ（#3779）
+  // TRPG は三段階にしない。サイが立ちはだかる最後の本（data/trpg_catalog.json の finale）を初めてクリアしたら火種1つ（#3779）
   { id: "trpg-finale", game: "trpg", scenario: "mist-kingdom", label: "TRPG 最後の本をクリア", gift: { any: 1 } },
 ];
 /** くじのラストワン賞（中身はシークレット）。全周回で最初に通常の箱を引き切ったときだけ色つきの火種1つ。

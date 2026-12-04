@@ -44,9 +44,11 @@ try {
 
   // ② 続けて獲得したら1つずつ順に: 「煙の三つ星」（ゴールド）→「手札のままで」（シルバー）
   await page.evaluate(async () => {
-    const { grantAward } = await import("./js/core/awards.js");
+    const { grantAward, grantAwards } = await import("./js/core/awards.js");
     grantAward("smoke_three_stars");
     grantAward("no_shuffle");
+    // 報酬がくじの無料券のアワード（休日が足りない）も、知らせなしで足しておく（③' の撮影用）
+    grantAwards(["holiday_short"], { notify: false });
   });
   await shotWhenShown(page, "smoke_three_stars", "ingame_notice_map_gold.png");
   await shotWhenShown(page, "no_shuffle", "ingame_notice_map_silver.png");
@@ -80,9 +82,14 @@ try {
   });
   await shotWhenShown(page, "axe_ace", "ingame_notice_dialogue.png");
 
-  // ③' 受け取ったブロンズの報酬のシーシャくじ無料券: 地元の店のシーシャくじに「無料券で引く」が出る
+  // ③' 受け取った「休日が足りない」の報酬のシーシャくじ無料券: 地元の店のシーシャくじに「無料券で引く」が出る
   await page.evaluate(async () => { void (await import("./js/daily/shop.js")).openShop({ direct: true }); });
   await page.waitForTimeout(1500);
+  // 店員のあいさつ（会話）が出たら送ってから、くじのタブへ
+  for (let i = 0; i < 6 && await scene(page) === "vn"; i++) {
+    await page.locator('[data-test="vt-a"]').tap().catch(() => {});
+    await page.waitForTimeout(1200);
+  }
   await page.evaluate(() => document.querySelector('.shop-tab[data-tab="kuji"]')?.click());
   await page.waitForTimeout(1500);
   await page.screenshot({ path: out + "ingame_kuji_free.png" });

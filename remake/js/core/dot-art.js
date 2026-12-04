@@ -18,7 +18,7 @@ const DOT_BACKGROUNDS_CH1 = [
   "peppermint", "bg_fookah_showroom", "bg_cafe_day", "bg_cafe_night", "bg_kannon_day",
   "bg_tonari_inside_day", "bg_tonari_inside_night", "bg_choizap_day", "bg_choizap_night",
   "kemurikusa", "bg_shop", "bg_street_day", "bg_street_night", "bg_eden_shop",
-  "bg_c_station_day", "bg_c_station_night", "bg_c_station_lobby", "bg_home_day", "bg_home_night",
+  "bg_c_station_day", "bg_c_station_night", "bg_c_station_lobby", "bg_home_day", "bg_home_night", "bg_home_shisha_night",
   "bg_tournament_stage",
 ];
 // 第2章の東京まわり。bg_axe_lane* は斧投げのミニゲームの当たり位置が絵の構図に紐づくため含めない

@@ -5,7 +5,7 @@ import { el } from "../core/util.js";
 import { modal } from "../core/ui.js";
 import { voteStack, judgePanel, judgeLegend } from "../craft/tournament-graphics.js";
 import { tournamentResultReason } from "../craft/tournament-result-reason.js";
-import { contestCeremony } from "../craft/tournament-show.js";
+import { contestCeremony, tournamentStylesReady } from "../craft/tournament-show.js";
 import { CH4_JUDGES, CH4_CONTESTANTS, chapterFourStandings } from "./ch4-tournament-state.js";
 
 // 開会の場面で紹介した大会名簿。店での面識・旧セーブの既読状態と切り離す。
@@ -64,6 +64,10 @@ export function playChapterFourVotes(view, p, { before, rows = chapterFourStandi
 
 /** 投票が動いた直後の途中順位。OK で制作へ戻る。before＝この回の票を入れる前の票（票が入る進行の出発点）。 */
 export async function showChapterFourStandings(p, { before = null } = {}) {
+  const owner = state;
+  const styles = tournamentStylesReady();
+  if (styles) await styles;
+  if (state !== owner) return;
   const view = chapterFourStandingsView(p);
   const closed = modal({ title: "いま、動いた持ち点。", body: view, className: CH4_CONTEST_MODAL,
     options: [{ label: p.voted === 1 ? "提供の評価へ" : "続きを作る", value: true, primary: true, test: "ch4-standings-continue" }] });

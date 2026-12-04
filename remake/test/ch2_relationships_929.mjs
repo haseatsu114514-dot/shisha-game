@@ -136,8 +136,9 @@ assert.match(main.ch2_sofa_burn.branches[practice.next_true].map((l) => l.text).
 assert(main.ch2_sofa_burn.lines.indexOf(practice) < main.ch2_sofa_burn.lines.findIndex((l) => /炭を、落とした/.test(l.text || "")));
 
 // S13: DAY9の開場前、博士が吸う間隔から不調に気づき、温度計を貸そうとする。選択は記録だけ（効果なし）
-assert.deepEqual(ids(9), ["ch2_kemuri_thermometer", "remake_ch2_ageha_tasting", "ch2_ageha_lesson", "ch2_strawberry_sample"]); // 吸い方講座（SPC28 2-5 A）
+assert.deepEqual(ids(9), ["ch2_kemuri_thermometer", "ch2_samechan_tasting_seats", "remake_ch2_ageha_tasting", "ch2_ageha_lesson", "ch2_strawberry_sample"]); // 吸い方講座（SPC28 2-5 A）
 assert(when(9, "ch2_kemuri_thermometer", {}) && !when(9, "ch2_kemuri_thermometer", { _ch2_read_remake_ch2_ageha_tasting: true }), "試煙会の後へ差し込まない");
+assert(when(9, "ch2_samechan_tasting_seats", {}) && !when(9, "ch2_samechan_tasting_seats", { _ch2_read_remake_ch2_ageha_tasting: true }), "試煙会の読了済み保存には追加しない");
 const doctor = all(thermo).filter((l) => l.speaker === "dr_charcoal");
 assert(doctor.length >= 3 && doctor.every((l) => ["normal", "smile"].includes(l.face)), "博士に悪い顔をさせない");
 assert.match(doctor.map((l) => l.text).join("\n"), /吸う間隔[\s\S]*逢縁くん[\s\S]*温度計/);

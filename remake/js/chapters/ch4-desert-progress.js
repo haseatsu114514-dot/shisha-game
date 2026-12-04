@@ -336,7 +336,7 @@ export function recordDesertResult(value, data, { awardExp = null } = {}) {
   const rank = counted ? desert.best.rank : null;
   desert.bestRank = before.bestRank && (!rank || rankAtLeast(before.bestRank, rank)) ? before.bestRank : rank;
   value.desert = desert;
-  // 段のクリアは記録を書き終えてから、達人認定より先に（上級なら growth.js がその場で白火を精算する）。
+  // 段のクリアは記録を書き終えてから、達人認定より先に（上級なら growth.js がその場で火種を精算する）。
   // 認定が先だと、growth.js の精算が旧保存の取り込み（勝ち数があれば中級クリア）を先に済ませ、初めての中級クリアが知らされない
   const tierAdded = won && who === "noor" ? recordTierClear(value, "desert", tier) : [];
   if (counted) recordPlayMastery(value, "desert", result, `${value.cycle || 1}:${desert.runs}`);

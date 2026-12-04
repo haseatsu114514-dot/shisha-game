@@ -12,6 +12,7 @@
 - 追加の7枚（2026-12-03・AWD10〜AWD12）: 煙の一つ星・二つ星（`craft_s`・`craft_ss`。三つ星と同じ並び）、両手に花・三つ巴・八方美人（`lovers_2`・`lovers_3`・`lovers_8`）、十九人の絆（`bonds_all`）、煙のすべて（`all_awards`）。指示は `prompts/<id>.txt`。報酬の受け取りの画面は `compare/ingame_menu_awards.png`・`ingame_awards_claim.png`・`ingame_awards_claimed.png`
 - さらに3枚（2026-12-03・AWD14）: 孤高の煙・女の敵・八股の大団円（`solo_clear`・`womanizer_clear`・`harem_clear`）。見本: [`compare/clear_awards.png`](compare/clear_awards.png)
 - さらに8枚（2026-12-03・AWD15）: B級映画の常連・心得を灯しきる・フロアの頂点・砂丘の好敵手・霧の晴れた朝・てつこの親友・凍りつくリール・ラストワン（`cinema_all`・`board_all`・`dj_ace`・`desert_rival`・`trpg_finale`・`tetsuko_heart`・`slot_freeze`・`kuji_lastone`）。見本: [`compare/play_awards.png`](compare/play_awards.png)
-- スロットの4枚（2026-12-03・AWD19）: はじめてのペカ・天井の向こう側・ペカの常連・ボクにまかせて（`slot_first`・`slot_ceiling`・`slot_big10`・`slot_six`）。見本: [`compare/slot_awards.png`](compare/slot_awards.png)。くじの無料券の行: `compare/ingame_kuji_free.png`
+- スロットの4枚（2026-12-03・AWD19）: はじめてのプカ・天井の向こう側・プカの常連・ボクにまかせて（`slot_first`・`slot_ceiling`・`slot_big10`・`slot_six`）。見本: [`compare/slot_awards.png`](compare/slot_awards.png)。くじの無料券の行: `compare/ingame_kuji_free.png`
+- 凍りつくリールの描き直し（2026-12-03・AWD20）: 1枚目は図柄が金の鳥で本編に無いので、本編の図柄の赤い7（`remake/img/ui/pakki-slot/symbols-premium.webp`）が3つ並んで凍る絵に。`prompts/slot_freeze.txt` を書き直し、`slot_freeze_02.png`・`03.png` を描いて 02 を採用（`process.py` の `PICK`）。見本: [`compare/slot_awards.png`](compare/slot_awards.png)
 
 ゲームでの使い方は `remake/js/core/awards-data.js`（一覧の正本）・`core/awards.js`（判定と記録）・`core/award-notice.js`（獲得の知らせ）・`scenes/gallery.js`（ギャラリーのアワード）。

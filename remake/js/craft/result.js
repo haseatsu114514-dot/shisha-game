@@ -20,7 +20,7 @@ import { evaluationOf, judgeComment, judgeDeductionReason } from "./feedback.js"
 import { craftRecognition } from "./recognition.js";
 import { givenBy, VOTE_SCALE, voteStack as stackOf, judgePanel as panelOf, judgeLegend as legendOf, countUp, JUDGE_LOOK } from "./tournament-graphics.js";
 import { tournamentResultReason } from "./tournament-result-reason.js";
-import { stageLights, voteCeremony, showSting, showConfetti, sparkBurst, bustOf, flyToken,
+import { tournamentStylesReady, stageLights, voteCeremony, showSting, showConfetti, sparkBurst, bustOf, flyToken,
   localPoint, showMoves, showMode, resultSplash } from "./tournament-show.js";
 
 export const CONTESTANTS = ["naru", "adam", "minto", "hajime"];
@@ -113,6 +113,9 @@ export async function showStandings(round, mine, cs = null, attempt = null, carr
   const beforeTable = attempt?.rulesVersion >= 2 ? structuredClone(attempt.voteAttempt?.votes || {}) : round > 1 ? interimPointTable(round - 1) : {};
   // 審査員の投入票と、新規試合だけにある基礎票を集計する。
   if (attempt?.rulesVersion >= 2) castCh1Votes(attempt, round - 1, cs, { carryP });
+  const styles = tournamentStylesReady();
+  if (styles) await styles;
+  if (state !== owner) return;
   const table = attempt?.rulesVersion >= 2 ? attempt.voteAttempt.votes : interimPointTable(round);
   const values = totals(table, JUDGES.length, attempt?.voteAttempt?.baseVotes);
   const valuesBefore = totals(beforeTable, JUDGES.length, attempt?.voteAttempt?.baseVotes);
@@ -283,6 +286,8 @@ function sakuraiBoard(p, index) {
  *             sub＝見出しの下の一行、nameOf＝表示名、colorOf＝ライバルの台の色
  */
 export async function resultCountdown(cs, kind, attempt = null, opts = {}) {
+  const styles = tournamentStylesReady();
+  if (styles) await styles;
   // はじめは右端（光が最後に巡る位置）。ほかの人は渡された順のまま。
   const contestants = [...(opts.contestants || CONTESTANTS)].sort((a, b) => (a === "hajime") - (b === "hajime"));
   const nameOfId = opts.nameOf || nameOf;
@@ -400,6 +405,8 @@ async function parin(screen, disaster) {
 // ---------------------------------------------------------------- 千須カットイン（持ち点の一括投入）
 
 export async function sensuCutin(rank, attempt = null, craft = null) {
+  const styles = tournamentStylesReady();
+  if (styles) await styles;
   const modern = attempt?.rulesVersion >= 2;
   const table = modern ? attempt.voteAttempt.votes : pointTable(rank);
   const base = modern ? attempt.voteAttempt.baseVotes : null;
@@ -511,7 +518,9 @@ export async function sensuCutin(rank, attempt = null, craft = null) {
 
 // ---------------------------------------------------------------- 最終順位表
 
-export function resultTable(cs, rank, attempt = null) {
+export async function resultTable(cs, rank, attempt = null) {
+  const styles = tournamentStylesReady(["tournament", "craft-effects"]);
+  if (styles) await styles;
   return new Promise((resolve) => {
     const table = attempt?.rulesVersion >= 2 ? attempt.voteAttempt.votes : pointTable(rank);
     const baseVotes = attempt?.voteAttempt?.baseVotes;

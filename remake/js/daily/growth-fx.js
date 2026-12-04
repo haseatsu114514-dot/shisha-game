@@ -27,7 +27,7 @@ export const HIDANE_COLOR = { any: "#fff1d0", body: "#ef8a5e", sense: "#58a6ff",
 
 /**
  * 火種の粒（盤の絵と同じ hidane_<色>.webp）。絵が読めない時は CSS の形（.hidane-icon.k-*）のまま。
- * 白火＝白金の丸い熾き、紅火＝炎、蒼火＝しずく、翠火＝角（SBD62）。
+ * 火種＝白金の丸い熾き、紅火＝炎、蒼火＝しずく、翠火＝角（SBD62）。
  */
 export function hidaneIcon(kind = "any", extra = "") {
   const key = HIDANE_COLOR[kind] ? kind : "any";

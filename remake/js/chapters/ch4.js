@@ -1,3 +1,4 @@
+import { withMinigameStyles } from "../minigames/minigame-styles.js";
 // 第4章・ドバイ。プロローグ→自由行動→前夜→大会→勝ち側の本線までを、場面単位で保存する。
 // 状態遷移は ch4-progress.js、行き先の計算は ch4-map-model.js。ここは表示と再生だけを持つ。
 import { DB, bgUrl, displayName } from "../core/data.js";
@@ -684,9 +685,10 @@ async function runTournament(owner) {
     revealChapterFourSheikh(state);
     if (!await readAndCommit(owner, start)) return;
   }
-  const [{ runChapterFourCraft }, { playEntrance }] = await Promise.all([
+  const [{ runChapterFourCraft }, { playEntrance }] = await withSceneLoading(Promise.all([
     import("./ch4-tournament.js"), import("./tournament-entrance.js"),
-  ]);
+    withMinigameStyles("tournament"),
+  ]), "大会の準備をしています…");
   if (!current(owner)) return;
   // 入場カットインは一度だけ（制作の途中から再開したときは出さない）。
   if (!chapterFourProgress(state).match?.craft) {

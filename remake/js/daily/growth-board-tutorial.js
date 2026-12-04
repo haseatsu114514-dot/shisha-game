@@ -1,7 +1,7 @@
 // 心得の盤のはじめての案内（2026-11-02 オーナー「チュートリアルは誰の解説とかでもなく説明したい。ちょっと複雑な機能なので
 // わかりやすく説明したい。あと最初は少し多めにもらえて振っていく体験もさせてあげたい」）。
 // - キャラの台詞ではなく、盤の画面の部品を一つずつ光らせて短い文で説明する。
-// - はじめて盤で灯せる時に、最初の火種（白火 STARTER_HIDANE）を渡し、実際に1マス選んで「灯す」まで手を動かしてもらう。
+// - はじめて盤で灯せる時に、最初の火種（STARTER_HIDANE）を渡し、実際に1マス選んで「灯す」まで手を動かしてもらう。
 // - 「説明を閉じる」でいつでも飛ばせる。済んだら二度と出さない（くわしい決まりは「？」の見方）。
 // 盤の画面（growth-board-screen.js）は data-test と部品のクラスで見るだけで、中の処理には触れない。
 
@@ -19,7 +19,7 @@ const switchedOff = () => { try { return globalThis.localStorage?.getItem(SWITCH
 export const starterPending = (s) => !switchedOff() && !!s?.flags && !s.flags[STARTER_FLAG];
 
 /**
- * 最初の火種を一度だけ渡す。手元の火種が STARTER_HIDANE になるまでの差だけ白火を渡す（もう持っていれば0。SBD153）。
+ * 最初の火種を一度だけ渡す。手元の火種が STARTER_HIDANE になるまでの差だけ火種を渡す（もう持っていれば0。SBD153）。
  * 戻り値＝渡した数（渡し済み・足りている・上限なら0）。
  */
 export function grantStarterHidane(s, growth) {
@@ -40,9 +40,9 @@ export const TUTORIAL_STEPS = Object.freeze([
   { id: "intro", title: "心得の盤", target: '[data-test="board-viewport"]',
     text: ["レベルが上がると、火種がたまる。", "火種をマスに灯して、力を伸ばそう。"] },
   // 財布は粒の絵と数だけ（SBD116）。どの粒が何かをここで伝える。
-  // 色の台座は色の火だけ（白火は受け取りが上限に届いた後だけ。core/growth-board.js の paymentFor）。上限の時は CAPPED_WHITE_LINE に替える（#1801 U5）
+  // 色の台座は色の火だけ（火種は受け取りが上限に届いた後だけ。core/growth-board.js の paymentFor）。上限の時は CAPPED_WHITE_LINE に替える（#1801 U5）
   { id: "wallet", title: "火種", target: '[data-test="board-wallet"]',
-    text: ["白い粒は「白火」。", `はじめての今回は、白火を${STARTER_HIDANE}つ渡しておく。`, "白火は、台座を除き、どの盤のマスにも使える。", "色つきの火は、ひし形の台座の鍵。"] },
+    text: ["白い粒は、ふつうの「火種」。", `はじめての今回は、火種を${STARTER_HIDANE}つ渡しておく。`, "火種は、台座を除き、どの盤のマスにも使える。", "色つきの火は、ひし形の台座の鍵。"] },
   { id: "tabs", title: "3枚の盤", target: ".gb-tabs",
     text: ["盤は「才能」「感覚」「理論」の3枚。", "ここで切り替える。どの盤から灯してもいい。"] },
   { id: "kinds", title: "マスの形", target: '[data-test="board-viewport"]', place: "above",
@@ -60,8 +60,8 @@ export const TUTORIAL_STEPS = Object.freeze([
   { id: "help", title: "絵つきの見方", target: '[data-test="board-help"]',
     text: ["マスの形や印、火種のもらい方は、", "「？」の絵つきの見方でいつでも確かめられる。", "火種を灯せるのは、静かな場所で振り返った時だけ。"] },
 ]);
-/** 火種の受け取りが上限に届いた後の「白火」の行（その時は白火も台座にはまる） */
-export const CAPPED_WHITE_LINE = "白火は、台座にも、どの盤のマスにも使える。";
+/** 火種の受け取りが上限に届いた後の「火種」の行（その時は火種も台座にはまる） */
+export const CAPPED_WHITE_LINE = "火種は、台座にも、どの盤のマスにも使える。";
 
 const STYLE_ID = "gb-tutorial-style";
 const STYLE = `
@@ -92,7 +92,7 @@ function ensureStyle(doc) {
 
 /**
  * 盤の画面（root）に案内を重ねる。onDone は完了・飛ばした時に一度だけ呼ばれる（済んだ印を立てる）。
- * capped＝火種の受け取りが上限に届いている（白火も台座にはまる）。戻り値＝止める関数（盤を閉じた時に呼ぶ）。
+ * capped＝火種の受け取りが上限に届いている（火種も台座にはまる）。戻り値＝止める関数（盤を閉じた時に呼ぶ）。
  */
 export function startBoardTutorial(root, { onDone = () => {}, starterAmount = STARTER_HIDANE, canPractice = starterAmount !== 0, capped = false } = {}) {
   const doc = root.ownerDocument;
@@ -155,9 +155,9 @@ export function startBoardTutorial(root, { onDone = () => {}, starterAmount = ST
     const title = doc.createElement("h3");
     title.textContent = s.title;
     // null＝渡すものが無い（前に受け取った・もう手元に足りている）、0＝上限で渡せなかった
-    const starterText = starterAmount === null ? "白火の残りはここで確認できる。"
+    const starterText = starterAmount === null ? "火種の残りはここで確認できる。"
       : starterAmount === 0 ? "火種の獲得は上限に届いている。"
-        : `はじめての今回は、白火を${starterAmount}つ渡しておく。`;
+        : `はじめての今回は、火種を${starterAmount}つ渡しておく。`;
     const lines = s.id === "wallet" ? [s.text[0], starterText, capped ? CAPPED_WHITE_LINE : s.text[2], s.text[3]] : s.text;
     bubble.append(title, ...lines.map((line) => { const p = doc.createElement("p"); p.textContent = line; return p; }));
     const row = doc.createElement("div");
