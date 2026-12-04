@@ -35,20 +35,25 @@
     <p id="say" class="say" aria-live="polite"></p>
   </section>
   <!-- 下: 左にペダル（回転）、右に操作パッド -->
-  <section class="controls">
+  <section class="controls" aria-label="ろくろの操作">
     <div class="pedal" id="pedal" role="slider" tabindex="0" aria-label="ろくろの回転（ペダル）" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-state="ok">
       <div class="pedal-track"><i class="band" id="pedal-band"></i><i class="needle" id="pedal-needle"></i><b class="knob" id="pedal-knob"></b></div>
       <span class="pedal-cap"><i class="hint" aria-hidden="true"></i>回転</span>
     </div>
-    <div class="pad" id="pad" role="button" tabindex="0" aria-label="操作パッド" aria-describedby="coach coach-why">
+    <div class="pad" id="pad" role="button" tabindex="0" aria-label="操作パッド" aria-describedby="coach coach-why pad-word">
       <i class="pad-art" id="pad-art" aria-hidden="true"></i>
       <b class="pad-word" id="pad-word"></b>
       <div class="gauge" id="gauge" aria-hidden="true"><i class="g-band"></i><i class="g-over"></i><i class="g-fill" id="gauge-fill"></i></div>
-      <div class="pull-guide" id="pull-guide" aria-hidden="true"></div>
+      <div class="pull-guide" id="pull-guide" aria-hidden="true"><i class="pull-arrow"></i></div>
       <ol class="shape-marks" id="shape-marks" aria-hidden="true">
         <li data-shape="tsutsu">筒</li><li data-shape="wan">椀</li><li data-shape="hira">平</li>
       </ol>
       <i class="shape-cursor" id="shape-cursor" aria-hidden="true"></i>
+    </div>
+    <div id="easy-shapes" class="easy-shapes" role="group" aria-label="形を選ぶ" hidden>
+      <button type="button" data-easy-shape="tsutsu"><i class="shape-sample" aria-hidden="true"></i><b>筒</b><small>背が高い</small></button>
+      <button type="button" data-easy-shape="wan"><i class="shape-sample" aria-hidden="true"></i><b>椀</b><small>丸い</small></button>
+      <button type="button" data-easy-shape="hira"><i class="shape-sample" aria-hidden="true"></i><b>平</b><small>浅い</small></button>
     </div>
   </section>
 

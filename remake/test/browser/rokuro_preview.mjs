@@ -36,7 +36,7 @@ try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     const page = await context.newPage(), errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    await page.goto(page_url('mute=1'));
+    await page.goto(page_url('mute=1&tier=normal'));
     await page.locator('#say[data-line=ready]').waitFor();
     const fit = await fits(page);
     assert(fit.inside && fit.scroll, `縦の板が画面に収まる ${JSON.stringify(fit)}`);

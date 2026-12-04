@@ -8,7 +8,7 @@
 //   挽き上げ: 外の手を壁に沿わせ、断面図で内側から支える指も示す
 //   形: 右手の木のコテを外の壁に当てる／糸切り: 両手で切り糸の持ち手を持ち、土の下を手前へ引き抜く
 //   穴あけと挽き上げの始めに、海綿（スポンジ）を絞って水を足す（土の艶が戻る）
-import { OPEN, wallProgress } from './model.mjs';
+import { OPEN, PULL, wallProgress } from './model.mjs';
 import { pullWallY, radiusAt } from './render.mjs';
 import { drawPullSection } from './guide-diagram.mjs';
 
@@ -41,7 +41,7 @@ export function surface(s, fx, dt) {
   fx.wet = Math.max(0.5, fx.wet - dt * 0.025);
   let ringAmp = 0;
   if (s.step === 'open') ringAmp = 0.04;
-  else if (s.step === 'pull') ringAmp = 0.06 + 0.1 * clamp01(wallProgress(s) / 3);
+  else if (s.step === 'pull') ringAmp = 0.06 + 0.1 * clamp01(wallProgress(s) / (s.cfg?.pull.count ?? PULL.count));
   else if (s.step === 'shape' || s.step === 'cut' || s.done) {
     fx.ribbed = clamp01((fx.ribbed || 0) + (s.shapeGrab ? dt * 0.6 : 0));
     ringAmp = lerp(0.16, 0.05, fx.ribbed);
@@ -171,18 +171,20 @@ export function drawOverlay(view, s, p, fx, gl, { dt = 0.016, reduced = false, n
     hand('thumb', lt, L, { alpha: visibleHand });
     hand('thumb', rt, R, { mirror: true, alpha: visibleHand });
     if (pressing) contacts.push(lt, rt);
-    // 深さの目盛り（土の右）: 金の帯で離す、赤い線は底が抜ける所
-    const gx = Math.min(w - 30, top.r.x + scale * 0.95), gy0 = top.y - scale * 0.05, gh = Math.min(h * 0.42, scale * 1.5);
-    ctx.save();
-    ctx.fillStyle = 'rgba(12,8,6,.62)'; ctx.beginPath(); ctx.roundRect(gx - 20, gy0 - 12, 40, gh + 24, 20); ctx.fill();
-    const open = s.cfg?.open ?? OPEN, [a, b] = open.target;
-    ctx.fillStyle = 'rgba(242,193,78,.35)'; ctx.fillRect(gx - 17, gy0 + gh * a, 34, gh * (b - a));
-    ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 3; ctx.strokeRect(gx - 17, gy0 + gh * a, 34, gh * (b - a));
-    ctx.fillStyle = '#e0573a'; ctx.fillRect(gx - 17, gy0 + gh * open.pierce - 2, 34, 5);
-    ctx.fillStyle = '#d8a07a'; ctx.beginPath(); ctx.roundRect(gx - 8, gy0, 16, Math.max(2, gh * s.depth), 8); ctx.fill();
-    const my = gy0 + gh * s.depth;
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(gx - 26, my); ctx.lineTo(gx - 42, my - 11); ctx.lineTo(gx - 42, my + 11); ctx.fill();
-    ctx.restore();
+    if (s.tier !== 'easy') {
+      // 深さの目盛り（土の右）: 金の帯で離す、赤い線は底が抜ける所
+      const gx = Math.min(w - 30, top.r.x + scale * 0.95), gy0 = top.y - scale * 0.05, gh = Math.min(h * 0.42, scale * 1.5);
+      ctx.save();
+      ctx.fillStyle = 'rgba(12,8,6,.62)'; ctx.beginPath(); ctx.roundRect(gx - 20, gy0 - 12, 40, gh + 24, 20); ctx.fill();
+      const open = s.cfg?.open ?? OPEN, [a, b] = open.target;
+      ctx.fillStyle = 'rgba(242,193,78,.35)'; ctx.fillRect(gx - 17, gy0 + gh * a, 34, gh * (b - a));
+      ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 3; ctx.strokeRect(gx - 17, gy0 + gh * a, 34, gh * (b - a));
+      ctx.fillStyle = '#e0573a'; ctx.fillRect(gx - 17, gy0 + gh * open.pierce - 2, 34, 5);
+      ctx.fillStyle = '#d8a07a'; ctx.beginPath(); ctx.roundRect(gx - 8, gy0, 16, Math.max(2, gh * s.depth), 8); ctx.fill();
+      const my = gy0 + gh * s.depth;
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(gx - 26, my); ctx.lineTo(gx - 42, my - 11); ctx.lineTo(gx - 42, my + 11); ctx.fill();
+      ctx.restore();
+    }
   } else if (s.step === 'pull' && !s.done) {
     // 内側から支えられる、器の底から口の縁の手前までを挽く
     const fy = s.pull ? clamp01(s.handY) : 0;
@@ -192,11 +194,14 @@ export function drawOverlay(view, s, p, fx, gl, { dt = 0.016, reduced = false, n
     hand('outside', out, R, { alpha: visibleHand * (s.pull ? 1 : 0.85) });
     // 金の輪（目標）と白い輪（指）は手より上に描く
     if (s.pull) {
-      const gy = pullWallY(p, s.guide), hy = pullWallY(p, fy);
-      ring(ctx, gl, gy, radiusAt(p, gy) + 0.07, '#f2c14e', 5, 14);
+      if (s.tier !== 'easy') {
+        const gy = pullWallY(p, s.guide);
+        ring(ctx, gl, gy, radiusAt(p, gy) + 0.07, '#f2c14e', 5, 14);
+      }
+      const hy = pullWallY(p, fy);
       ring(ctx, gl, hy, radiusAt(p, hy) + 0.05, 'rgba(255,255,255,.85)', 2.5);
       contacts.push(out);
-    } else {
+    } else if (s.tier !== 'easy') {
       const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 220);
       const start = pullWallY(p, 0);
       ring(ctx, gl, start, radiusAt(p, start) + 0.07, `rgba(242,193,78,${0.5 + pulse * 0.5})`, 4 + pulse * 3, 10 + pulse * 10);

@@ -5,7 +5,7 @@
       "lines": [
         { "speaker": "", "text": "路地の敷石に、割れた器のかけらが埋め込まれている。" },
         { "speaker": "", "text": "戸を開けると、棚に素焼きの器がずらりと並んでいた。" },
-        { "speaker": "meguru", "face": "normal", "text": "お兄さん、挨拶はいいから、手、見せて" },
+        { "speaker": "meguru", "face": "normal", "text": "お兄さん、まず手、見せて。挨拶は置いといても腐らないよ" },
         { "speaker": "hajime", "face": "surprise", "text": "手……ですか？" },
         { "speaker": "", "text": "差し出した手を、男は黙ってひっくり返した。" },
         { "speaker": "meguru", "face": "smile", "text": "……炭のやけどだ。火を触ってる手だね。うん、座っていいよ" },
@@ -24,7 +24,7 @@
     },
     {
       "dialogue_id": "ch3_kumogama_return",
-      "lines": [{ "speaker": "meguru", "face": "smile", "text": "おかえり、はじめくん。今日の土は機嫌がいいよ" }]
+      "lines": [{ "speaker": "meguru", "face": "smile", "text": "おかえり、はじめくん。戸はそっとね、あれ意外と根に持つから" }]
     },
     {
       "dialogue_id": "ch3_kumogama_firing",
@@ -32,7 +32,7 @@
     },
     {
       "dialogue_id": "ch3_kumogama_drying",
-      "lines": [{ "speaker": "meguru", "face": "normal", "text": "まだ乾いてない。土に『早く』って言っても、聞かないよ。明日おいで" }]
+      "lines": [{ "speaker": "meguru", "face": "normal", "text": "まだ乾いてないよ、明日おいで。急かして早くなるのは僕の返事だけ" }]
     },
     {
       "dialogue_id": "ch3_kumogama_pickup",

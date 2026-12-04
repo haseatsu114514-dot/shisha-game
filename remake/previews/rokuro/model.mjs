@@ -2,7 +2,7 @@
 // 画面・音には触れない純粋な計算だけを置く（node のテスト remake/test/rokuro_model.mjs から直接呼ぶ）。
 // ろくろの結果を本編へ渡す。焼き上がる器の表は本編と共有する。
 //
-// 工程は5つ。どの工程も「ペダル（ろくろの回転）」と「操作パッド」の2つだけで遊ぶ。
+// 工程は5つ。初級は回転を自動で調整し、中級・上級はペダル（ろくろの回転）も操作する。
 //   center 芯出し : 押す・離すで力（pressure）を金の帯に保つと、ぶれ（wobble）が減る。強すぎると土が逃げる（collapse）
 //   open   穴あけ : 長押しで親指を沈める。金の線（target）で離すと底ができる。沈めすぎると底が抜ける（pierce。メグルがつなぐ）
 //   pull   挽き上げ: 金の輪が下から上へ上がる。指（handY）で追う。3回
@@ -10,7 +10,7 @@
 //   cut    糸切り : ペダルを戻して、止まってから糸を引く（回ったまま切ると底がねじれる）
 //
 // 段（初級・中級・上級。2026-12-02 オーナー「上級まであってクリアで火種」）は、ほかのミニゲームと同じ共通の型（core/play-tiers.js）。
-// 段で変わるのは金の帯・金の線の幅、挽き上げの輪の速さ、形のずれの厳しさだけで、工程と評価の線は同じ。クリアはどの段も評価B以上。
+// 初級は加減と回転を補助し、手の動きを覚える。クリアはどの段も評価B以上。
 
 import { SHAPES, SHAPE_IDS, GRADES, hagalSpec, rokuroCleared, ROKURO_CLEAR_GRADE } from "../../js/core/rokuro.js";
 import { TIERS, TIER_LABEL } from "../../js/core/play-tiers.js";
@@ -20,19 +20,23 @@ export const STEPS = Object.freeze(['center', 'open', 'pull', 'shape', 'cut']);
 export const STEP_LABELS = Object.freeze({ center: '芯出し', open: 'くぼみ', pull: '挽き上げ', shape: '形', cut: '糸切り' });
 /** 工程ごとの、ちょうどよい回転（ペダル 0〜1）。芯出しは速く、挽き上げ・形はゆっくり、糸切りは止める */
 export const SPEED_BANDS = Object.freeze({ center: [0.65, 1], open: [0.45, 0.8], pull: [0.3, 0.6], shape: [0.25, 0.55], cut: [0, 0.2] });
+export function autoPedal(step) {
+  const [low, high] = SPEED_BANDS[step];
+  return step === 'cut' ? 0 : (low + high) / 2;
+}
 export const CENTER = Object.freeze({ band: [0.45, 0.78], sweet: 0.615, burst: 0.92, burstHold: 0.5, done: 0.06, rise: 0.5, fall: 0.6, rate: 0.36, budget: 7 });
 export const OPEN = Object.freeze({ target: [0.78, 0.86], ideal: 0.82, pierce: 0.97, rate: 0.32, slow: 0.6, offRate: 0.12 });
 export const PULL = Object.freeze({ count: 3, duration: 1.6, tolerance: 0.12, slack: 0.03, span: 0.2, tapDuration: 0.24, tapTravel: 0.08 });
 /**
  * 段ごとの難しさ。中級は試作の時の値（上の CENTER・OPEN・PULL）。
- * - 初級: 金の帯・金の線が広く、押しすぎ・沈めすぎに余裕がある。輪はゆっくり上がり、少しずれても満点
+ * - 初級: 力と深さに上限を設ける。挽き上げは時間を計らず、下から上へ2回なぞる
  * - 上級: 金の帯・金の線が細く、押しすぎるとすぐ崩れ、底もすぐ抜ける。輪は速く、ずれに厳しい。形も狙った位置に止める
  */
 export const TIER_PARAMS = Object.freeze({
   easy: Object.freeze({
     center: Object.freeze({ ...CENTER, band: [0.4, 0.82], sweet: 0.61, burst: 0.95, burstHold: 0.7, rate: 0.5, budget: 9 }),
     open: Object.freeze({ ...OPEN, target: [0.74, 0.88], ideal: 0.81, pierce: 0.985, rate: 0.28 }),
-    pull: Object.freeze({ ...PULL, duration: 2.0, slack: 0.05, span: 0.26 }),
+    pull: Object.freeze({ ...PULL, count: 2, startMax: 0.34, endMin: 0.86, duration: 2.0, slack: 0.05, span: 0.26 }),
     shapeMiss: 110,
   }),
   normal: Object.freeze({ center: CENTER, open: OPEN, pull: PULL, shapeMiss: 150 }),
@@ -63,7 +67,7 @@ export function createThrow(tier = 'normal') {
     depth: 0, pierced: false,
     pull: null, pulls: [], guide: 0, handY: 0,
     shapeX: 0, shapeGrab: null, shapeMoved: 0, holdTime: 0, shape: null,
-    twisted: false, cutAt: null,
+    twisted: false, cutAt: null, cutQueued: false,
   };
 }
 
@@ -94,9 +98,10 @@ function pullIssue(pull, complete, offSpeed, accuracy) {
   return pull.bias < 0 ? 'lag' : 'lead';
 }
 
-/** 壁の高さの進み（0〜3）。描画用 */
+/** 壁の高さの進み（完了した回数と、進行中の1回の割合）。描画用 */
 export function wallProgress(s) {
-  return s.pulls.length + (s.pull ? clamp01(s.pull.t / (s.cfg?.pull ?? PULL).duration) : 0);
+  if (!s.pull) return s.pulls.length;
+  return s.pulls.length + (s.tier === 'easy' ? s.pull.progress : clamp01(s.pull.t / (s.cfg?.pull ?? PULL).duration));
 }
 
 function finishStep(s, name, score, events) {
@@ -104,7 +109,8 @@ function finishStep(s, name, score, events) {
   events.push({ type: 'stepDone', step: name, score: s.scores[name] });
   const next = STEPS[STEPS.indexOf(name) + 1];
   s.stepTime = 0;
-  s.needRelease = true; // 次の工程は、いったん指を離してから（押しっぱなしのまま次の操作が始まらない）
+  // 初級で指を離して終えたら、すぐ次の入力を受け付ける。
+  s.needRelease = s.tier !== 'easy' || s.wasPress;
   if (next) {
     s.step = next;
     events.push({ type: 'stepStart', step: next });
@@ -115,9 +121,36 @@ function offBandPenalty(s, name, perSecond) {
   return Math.max(0, (s.offBand[name] || 0) - 0.6) * perSecond;
 }
 
+function stepEasyPull(s, handY, down, up, events) {
+  const { startMax, endMin, count } = s.cfg.pull;
+  if (down && !s.pull) {
+    if (handY > startMax) {
+      events.push({ type: 'pullRetry' });
+      return;
+    }
+    s.pull = { startY: handY, progress: 0 };
+    s.guide = 1;
+    events.push({ type: 'pullStart', index: s.pulls.length });
+  }
+  const pull = s.pull;
+  if (!pull) return;
+  pull.progress = Math.max(pull.progress, clamp01((handY - pull.startY) / (endMin - pull.startY)));
+  if (handY < endMin && !up) return;
+  s.pull = null;
+  s.guide = 0;
+  if (handY < endMin) {
+    events.push({ type: 'pullRetry' });
+    return;
+  }
+  s.pulls.push(1);
+  events.push({ type: 'pullDone', index: s.pulls.length - 1, accuracy: 1, short: false, offSpeed: false, issue: null });
+  if (s.pulls.length >= count) finishStep(s, 'pull', 100, events);
+}
+
 /**
  * 1コマ進める。input: { pedal 0〜1, press 押しているか, handX -1〜1（パッドの横）, handY 0〜1（パッドの縦。下が0） }
- * 戻り値: その間に起きた出来事の配列（stepDone / stepStart / collapse / pierce / shallow / pullStart / pullTap / pullDone / shapeHint / cut / done）
+ * 初級では形を直接選ぶ shapeChoice（形のID）と、糸切りの入力 cutTap（true）も使える。
+ * 戻り値: その間に起きた出来事の配列（stepDone / stepStart / collapse / pierce / shallow / pullStart / pullTap / pullRetry / pullDone / shapeHint / cut / done）
  */
 export function step(s, dt, input = {}) {
   const events = [];
@@ -125,7 +158,8 @@ export function step(s, dt, input = {}) {
   dt = clamp(Number.isFinite(dt) ? dt : 0, 0, 0.1);
   s.time += dt;
   s.stepTime += dt;
-  const pedal = clamp01(input.pedal);
+  const easy = s.tier === 'easy';
+  const pedal = easy ? autoPedal(s.step) : clamp01(input.pedal);
   s.speed += (pedal - s.speed) * Math.min(1, dt * 3);
   if (Math.abs(pedal - s.speed) < 1e-4) s.speed = pedal;
   s.angle = (s.angle + s.speed * dt * Math.PI * 2 * 2.2) % (Math.PI * 2);
@@ -141,7 +175,7 @@ export function step(s, dt, input = {}) {
 
   switch (s.step) {
     case 'center': {
-      s.pressure = press ? Math.min(1, s.pressure + CENTER.rise * dt) : Math.max(0, s.pressure - CENTER.fall * dt);
+      s.pressure = press ? Math.min(easy ? CENTER.sweet : 1, s.pressure + CENTER.rise * dt) : Math.max(0, s.pressure - CENTER.fall * dt);
       if (s.pressure > CENTER.burst) {
         s.overHold += dt;
         if (s.overHold >= CENTER.burstHold) {
@@ -163,14 +197,14 @@ export function step(s, dt, input = {}) {
         const score = 100 - s.collapses * 18 - Math.max(0, s.stepTime - CENTER.budget) * 3 - offBandPenalty(s, 'center', 4);
         s.wobble = 0;
         s.pressure = 0;
-        finishStep(s, 'center', score, events);
+        finishStep(s, 'center', easy ? 100 : score, events);
       }
       break;
     }
     case 'open': {
       if (press) {
         const rate = speedOk ? OPEN.rate : OPEN.offRate;
-        s.depth = Math.min(1, s.depth + rate * dt * (s.depth > 0.6 ? OPEN.slow : 1));
+        s.depth = Math.min(easy ? OPEN.ideal : 1, s.depth + rate * dt * (s.depth > 0.6 ? OPEN.slow : 1));
         if (s.depth >= OPEN.pierce) {
           s.pierced = true;
           s.depth = OPEN.ideal;
@@ -180,8 +214,8 @@ export function step(s, dt, input = {}) {
         }
       }
       if (up) {
-        if (s.depth >= OPEN.target[0]) {
-          finishStep(s, 'open', 100 - Math.abs(s.depth - OPEN.ideal) * 500 - offBandPenalty(s, 'open', 4), events);
+        if (s.depth >= (easy ? OPEN.ideal : OPEN.target[0])) {
+          finishStep(s, 'open', easy ? 100 : 100 - Math.abs(s.depth - OPEN.ideal) * 500 - offBandPenalty(s, 'open', 4), events);
         } else if (s.depth > 0.3) events.push({ type: 'shallow', depth: round(s.depth) });
       }
       break;
@@ -189,6 +223,10 @@ export function step(s, dt, input = {}) {
     case 'pull': {
       const handY = clamp01(input.handY);
       s.handY = handY;
+      if (easy) {
+        stepEasyPull(s, handY, down, up, events);
+        break;
+      }
       if (!s.pull && down) {
         s.pull = { t: 0, err: 0, bias: 0, off: 0, fast: 0, startY: handY, rise: 0 };
         events.push({ type: 'pullStart', index: s.pulls.length });
@@ -231,6 +269,13 @@ export function step(s, dt, input = {}) {
       break;
     }
     case 'shape': {
+      if (easy && SHAPE_IDS.includes(input.shapeChoice)) {
+        s.shape = input.shapeChoice;
+        s.shapeX = SHAPES[s.shape].x;
+        s.shapeGrab = null;
+        finishStep(s, 'shape', 100, events);
+        break;
+      }
       const handX = clamp(Number.isFinite(input.handX) ? input.handX : 0, -1, 1);
       if (down) { s.shapeGrab = { x0: handX, s0: s.shapeX }; s.holdTime = 0; s.shapeMoved = 0; }
       if (press && s.shapeGrab) {
@@ -250,8 +295,13 @@ export function step(s, dt, input = {}) {
       break;
     }
     case 'cut': {
-      if (down) {
-        s.twisted = s.speed > SPEED_BANDS.cut[1] + 0.02;
+      if (easy) {
+        s.cutQueued ||= down || input.cutTap === true;
+        if (!s.cutQueued || s.speed > 0.05) break;
+        s.cutQueued = false;
+      }
+      if (easy || down) {
+        s.twisted = !easy && s.speed > SPEED_BANDS.cut[1] + 0.02;
         s.cutAt = s.time;
         events.push({ type: 'cut', twisted: s.twisted });
         finishStep(s, 'cut', s.twisted ? 50 : 100, events);
@@ -315,10 +365,21 @@ export function readRokuroResult(data) {
  */
 export function pilotInput(s, shape = 'wan', memory = {}) {
   const cfg = s.cfg ?? TIER_PARAMS.normal, OPEN = cfg.open, PULL = cfg.pull;
-  const band = SPEED_BANDS[s.step];
-  const pedal = s.step === 'cut' ? 0 : (band[0] + band[1]) / 2;
-  const input = { pedal, press: false, handX: 0, handY: 0 };
+  const input = { pedal: autoPedal(s.step), press: false, handX: 0, handY: 0 };
   if (s.needRelease) return input;
+  if (s.tier === 'easy') {
+    switch (s.step) {
+      case 'center': input.press = true; break;
+      case 'open': input.press = s.depth < OPEN.ideal; break;
+      case 'pull':
+        input.press = !!s.pull || !s.wasPress;
+        input.handY = s.pull ? clamp01(s.handY + (memory.dt ?? 1 / 60) / PULL.duration) : 0;
+        break;
+      case 'shape': input.shapeChoice = SHAPE_IDS.includes(shape) ? shape : 'wan'; break;
+      case 'cut': input.cutTap = true; break;
+    }
+    return input;
+  }
   switch (s.step) {
     case 'center':
       if (s.speedState !== 'ok') break;

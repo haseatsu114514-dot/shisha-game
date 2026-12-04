@@ -106,7 +106,7 @@ for (const shape of SHAPE_IDS) {
 {
   assert.equal(pullAccuracy(0.02), 1);
   assert(pullAccuracy(PULL.tolerance) > 0.5 && pullAccuracy(PULL.tolerance) < 0.6);
-  assert(pullAccuracy(0.1, TIER_PARAMS.easy.pull) > pullAccuracy(0.1) && pullAccuracy(0.1) > pullAccuracy(0.1, TIER_PARAMS.hard.pull), '初級ほど、ずれに甘い');
+  assert(pullAccuracy(0.1) > pullAccuracy(0.1, TIER_PARAMS.hard.pull), '上級は輪のずれに厳しい');
   const s = advanceTo('pull');
   run(s, DT * 2, { pedal: mid('pull') });
   // 短く触れただけなら、始めた挽き上げを取り消して回数を残す。
@@ -277,15 +277,14 @@ assert(WARP_LINE > 0 && WARP_LINE < 1);
   assert(!workshopOpen(s) && !fireRokuro(s, piece('S')));
 }
 
-// 10. 段: 初級は帯・線が広く輪がゆっくり、上級は細く速い。上手な人ならどの段でも最後まで挽けてクリア（評価B以上）
+// 10. 段: 初級は片手で進み、上級は中級より帯・線が細く輪が速い。どの段も評価B以上でクリア
 {
-  const { easy, normal, hard } = TIER_PARAMS;
+  const { normal, hard } = TIER_PARAMS;
   const width = band => band[1] - band[0];
-  assert(width(easy.center.band) > width(normal.center.band) && width(normal.center.band) > width(hard.center.band), '芯出しの金の帯');
-  assert(width(easy.open.target) > width(normal.open.target) && width(normal.open.target) > width(hard.open.target), '穴あけの金の線');
-  assert(easy.open.pierce > normal.open.pierce && normal.open.pierce > hard.open.pierce, '底の抜けやすさ');
-  assert(easy.pull.duration > normal.pull.duration && normal.pull.duration > hard.pull.duration, '金の輪の速さ');
-  assert(easy.center.burst > normal.center.burst && normal.center.burst > hard.center.burst, '押しすぎの余裕');
+  assert(width(normal.center.band) > width(hard.center.band), '芯出しの金の帯');
+  assert(width(normal.open.target) > width(hard.open.target), 'くぼみの金の帯');
+  assert(normal.open.pierce > hard.open.pierce, '底の抜けやすさ');
+  assert(normal.pull.duration > hard.pull.duration, '金の輪の速さ');
   assert.equal(normal.center, CENTER, '中級は試作の時の値');
   for (const tier of TIERS) for (const shape of SHAPE_IDS) {
     const s = createThrow(tier), memory = {};
@@ -303,9 +302,40 @@ assert(WARP_LINE > 0 && WARP_LINE < 1);
     while (!s.collapses && time < 5) { step(s, DT, { pedal: mid('center'), press: true }); time += DT; }
     return time;
   };
-  assert(collapseAt('hard') < collapseAt('normal') && collapseAt('normal') < collapseAt('easy'), '上級ほど早く崩れる');
+  assert(collapseAt('hard') < collapseAt('normal'), '上級の方が早く崩れる');
   // クリアの線はどの段も評価B以上
   assert.deepEqual(['S', 'A', 'B', 'C'].map(rokuroCleared), [true, true, true, false]);
+}
+
+// 初級はペダル入力なしで完成し、途中で離した挽き上げは回数に数えない。
+{
+  const s = createThrow('easy');
+  run(s, 8, { press: true });
+  assert.equal(s.step, 'open');
+  assert.equal(s.collapses, 0);
+  step(s, DT);
+  run(s, 6, { press: true });
+  assert.equal(s.depth, s.cfg.open.ideal);
+  step(s, DT);
+  assert.equal(s.step, 'pull');
+  step(s, DT, { press: true, handY: 0.1 });
+  step(s, DT, { press: true, handY: 0.45 });
+  assert(types(step(s, DT, { handY: 0.45 })).includes('pullRetry'));
+  assert.equal(s.pulls.length, 0);
+  for (const hold of [2.5, 0.15]) {
+    run(s, hold, { press: true, handY: 0.1 });
+    step(s, DT, { press: true, handY: 0.95 });
+    step(s, DT);
+  }
+  assert.equal(s.step, 'shape');
+  step(s, DT, { shapeChoice: 'hira' });
+  assert.equal(s.step, 'cut');
+  assert(s.speed > 0.05, 'タップ時はまだろくろが回っている');
+  step(s, DT, { cutTap: true });
+  run(s, 3, {});
+  const result = throwResult(s);
+  assert.equal(result.shape, 'hira');
+  assert(!result.twisted && !result.piercedBottom && result.cleared);
 }
 
 // 11. 手元に残す器: 上の段ほど・同じ段なら評価が高いほど残る（性能は同じなので、記録としての順）

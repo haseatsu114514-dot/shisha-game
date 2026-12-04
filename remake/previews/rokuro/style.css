@@ -357,10 +357,52 @@ button:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--gold);outl
 
 /* ── 縦画面で、ろくろの場面を大きく（2026-12-03 オーナー「縦画面だとメインのろくろが小さく見えるかも　もっと見せていい」RKR18） ──
    「いまやること」の1行は場面の上に重ね、メグルの一言と下の操作部を少し詰めて、その高さを場面に回す。左右の余白も詰める */
-#board{grid-template-rows:96px 1fr 112px 324px}
+#board{--controls-height:384px;grid-template-rows:96px 1fr 112px var(--controls-height)}
 .coach{grid-row:2;grid-column:1;align-self:start;position:relative;z-index:4;min-height:94px;margin:16px 32px 0;pointer-events:none}
 .scene{grid-row:2;grid-column:1;margin:4px 6px}
 .talk{grid-row:3;padding:6px 18px}
-.controls{grid-row:4;padding:12px 16px 18px}
+.controls{grid-row:4;padding:12px 12px 14px}
+#board[data-phase=play] .pad,#board[data-phase=play] .pedal{cursor:pointer}
+#board[data-phase=result] .controls{filter:brightness(.38) saturate(.55)}
+#board[data-tier=easy] .controls{grid-template-columns:1fr}
+#board[data-tier=easy] .pedal,#board[data-tier=easy] .g-band,#board[data-tier=easy] .g-over{display:none}
+#board[data-tier=easy][data-phase=play] .pad{border-color:var(--leaf2);
+  box-shadow:inset 0 0 0 5px #17264b,inset 0 0 28px #0b1028,0 5px 0 #070a16}
+#board[data-tier=easy][data-phase=play] .pad.down{box-shadow:inset 0 0 0 5px #17264b,inset 0 0 28px #0b1028,0 0 18px #f3dc9a9c}
+#board[data-tier=easy][data-phase=play] .pad-word{position:absolute;top:32px;max-width:90%;padding:8px 26px;
+  color:var(--lac3);background:var(--leaf2);box-shadow:0 4px 0 #5a3a10;text-shadow:none;font-size:46px;line-height:1.15;white-space:nowrap}
+#board[data-tier=easy][data-phase=play] .pad{padding-top:68px}
+#board[data-tier=easy][data-open-ready] .pad-word{color:var(--lac3);background:#fff4c9;box-shadow:0 0 0 5px #ffefb564,0 4px 0 #5a3a10}
+
+/* 初級の挽き上げ。丸が指の出発点で、矢印の先までなぞる。 */
+.pull-arrow{display:none}
+#board[data-tier=easy][data-step=pull] .pad-word{left:10%;top:50%;transform:translateY(-50%)}
+#board[data-tier=easy][data-step=pull] .pad-art{display:none}
+#board[data-tier=easy] .pull-guide{--edge:32px;inset:0 18% 0 auto;width:76px;
+  background:linear-gradient(#fff1c64f,#fff1c64f) center/6px 68% no-repeat}
+#board[data-tier=easy] .pull-guide::before{--marker-y:84%;width:64px;height:64px;
+  border-color:var(--leaf2);background:#eee0ae22;box-shadow:inset 0 0 0 6px #151e38,0 0 12px #f3dc9a55}
+#board[data-tier=easy] .pull-guide.pulling::before{opacity:.38}
+#board[data-tier=easy] .pull-guide::after{width:58px;border-top-width:6px}
+#board[data-tier=easy] .pull-arrow{display:block;position:absolute;left:50%;top:calc(11% - 10px);width:36px;height:36px;
+  border:solid var(--leaf2);border-width:7px 0 0 7px;transform:translateX(-50%) rotate(45deg);border-radius:4px}
+
+.easy-shapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:6px}
+.easy-shapes button{display:grid;align-content:center;justify-items:center;gap:4px;min-width:0;padding:10px 4px;
+  border:3px solid var(--leaf);border-radius:20px;background:linear-gradient(#27385d,#151e38);color:var(--washi);
+  box-shadow:0 5px 0 #070a16,inset 0 2px 0 #ffffff20}
+.easy-shapes button:active{transform:translateY(3px);box-shadow:inset 0 2px 0 #ffffff20}
+.easy-shapes b{font-size:38px;line-height:1.1}
+.easy-shapes small{font-size:22px;color:var(--leaf2)}
+.shape-sample{position:relative;display:grid;justify-items:center;align-content:end;width:130px;height:112px}
+.shape-sample::before{content:"";width:var(--cup-width,108px);height:var(--cup-height,58px);
+  border:3px solid #e9ad8b;border-radius:14% 14% var(--cup-round,48%) var(--cup-round,48%) / 16% 16% 62% 62%;
+  background:linear-gradient(90deg,#824b38,#ca8862 54%,#9f5a3e)}
+.shape-sample::after{content:"";width:44px;height:34px;margin-top:-2px;
+  clip-path:polygon(0 0,100% 0,68% 32%,71% 64%,100% 100%,0 100%,29% 64%,32% 32%);
+  background:linear-gradient(90deg,#814635,#c78660 54%,#98563f)}
+[data-easy-shape=tsutsu]{--cup-width:72px;--cup-height:72px;--cup-round:26%}
+[data-easy-shape=hira]{--cup-width:128px;--cup-height:34px}
+
 #board .pad-art,#board[data-step] .pad-art{width:140px;height:140px}
-.toast{bottom:360px}
+.toast{bottom:calc(var(--controls-height) + 36px)}
