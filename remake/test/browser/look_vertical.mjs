@@ -2910,6 +2910,22 @@ await suite("look_vertical", async (check) => {
       const bench = document.querySelector("#screen .bench");
       return bench?.dataset.helpPaused !== "true" && !bench?.querySelector(".bench-panel")?.inert;
     });
+    // 数フレーム分の動きを追い、縦画面の針先が本編の判定座標に揃うことを確かめる。
+    const aligned = await page.locator('#screen [data-test="hole-needle"]').evaluate(async source => {
+      const needle = document.querySelector(".vtc-needle");
+      if (!needle?.querySelector(".vtc-needle-tool") || getComputedStyle(needle).display === "none") return false;
+      const positions = new Set();
+      for (let frame = 0; frame < 60 && positions.size < 6; frame++) {
+        await new Promise(requestAnimationFrame);
+        const x = ((parseFloat(source.style.left) - 50) * 2).toFixed(1);
+        const y = ((parseFloat(source.style.top) - 50) * 2).toFixed(1);
+        const position = `translate(${x} ${y})`;
+        if (needle.getAttribute("transform") !== position) return false;
+        positions.add(position);
+      }
+      return positions.size === 6;
+    });
+    assert(aligned, "the visible needle follows the scoring cursor on every moving frame");
     let pressed = null;
     for (let i = 0; i < 60; i++) {
       const view = await page.evaluate(() => {
