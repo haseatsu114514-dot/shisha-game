@@ -10,7 +10,11 @@
 
 /* ───────── 本編側の調整（縦画面を使っている間だけ） ───────── */
 @media (orientation: landscape) {
-  :root[data-vt="on"] #viewport { max-width: var(--vt-width); margin-inline: auto; clip-path: inset(0); }
+  /* PC の本編全体を縦列へ。body 直下の固定枠や iframe も同じ原点・幅を使う。 */
+  :root[data-vt="on"] { --game-width: var(--vt-width); }
+  :root[data-vt="on"] body { width: var(--game-width); margin-inline: auto; contain: layout size; }
+  :root[data-vt="on"] #viewport { clip-path: inset(0); }
+  :root[data-vt="on"] #save-conflict { max-width: calc(var(--game-width) - 2em - 6px); }
 }
 :root[data-look="vertical"][data-vt-shell="on"] #viewport { opacity: 0; }
 /* 従来の舞台と外枠の両方より前に読み込み画面を置く。ゲートが薄れても横の舞台は見せない。 */
@@ -383,14 +387,14 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 
 /* 章頭詩は本編の札のまま、上に横長のコマ、下に連の列を置く。 */
 .chapter-poem:popover-open {
-  position: fixed; inset: 0; box-sizing: border-box; margin: 0;
-  width: 100%; height: 100%; max-width: none; max-height: none; border: 0;
+  position: fixed; inset: 0; box-sizing: border-box; margin: 0 auto;
+  width: var(--game-width); height: 100%; max-width: none; max-height: none; border: 0;
   padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
   pointer-events: auto;
 }
 .chapter-poem:popover-open .cp-panel { width: 90%; margin-top: 12dvh; }
 .chapter-poem:popover-open .cp-body {
-  max-height: none; font-size: min(5.7vw, 2.8dvh, 32px); line-height: 2; letter-spacing: .12em;
+  max-height: none; font-size: min(var(--game-width) * .057, 2.8dvh, 32px); line-height: 2; letter-spacing: .12em;
 }
 .chapter-poem:popover-open .cp-page { inset: 0 0 5dvh; }
 
@@ -418,7 +422,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
   position: fixed;
   z-index: 995;
   top: calc(max(env(safe-area-inset-top, 0px), var(--vt-width) / 30) + max(38px, var(--vt-width) / 10));
-  right: calc((100vw - var(--vt-width)) / 2 + max(12px, env(safe-area-inset-right, 0px), var(--vt-width) / 30));
+  right: calc((var(--game-width) - var(--vt-width)) / 2 + max(12px, env(safe-area-inset-right, 0px), var(--vt-width) / 30));
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -851,7 +855,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-cover-art img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 var(--u) calc(2 * var(--u)) #000c); }
 .vt-cover-art:not([hidden]) + .vt-cover-lines { top: auto; bottom: 14%; transform: none; }
 .vt-shell[data-cover="poem"] .vt-over { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(2 * var(--u)); }
-.vt-shell[data-cover="poem"] .vt-cover-art { position: static; width: 100%; height: min(40%, 46vw); }
+.vt-shell[data-cover="poem"] .vt-cover-art { position: static; width: 100%; height: min(40%, var(--game-width) * .46); }
 .vt-shell[data-cover="poem"] .vt-cover-art img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
 .vt-shell[data-cover="poem"] .vt-cover-lines { position: static; transform: none; padding-inline: var(--u); }
 .vt-wait { position: absolute; left: 50%; bottom: 18%; display: flex; gap: calc(0.8 * var(--u)); transform: translateX(-50%); pointer-events: none; }
@@ -1583,9 +1587,9 @@ body.reduce-shake .vt-ct-flash { display: none; }
 .vt-planner-head, .vt-planner-goal { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .vt-planner-head { padding: 12px 15px 4px; }
 .vt-planner-head small { color: #7d526b; font-size: 12px; font-weight: 700; }
-.vt-planner-head h2 { margin: 0; font: 700 clamp(19px, 5.6vw, 27px)/1.4 var(--mincho); color: #382a39; }
+.vt-planner-head h2 { margin: 0; font: 700 clamp(19px, var(--game-width) * .056, 27px)/1.4 var(--mincho); color: #382a39; }
 .vt-planner-head button { padding: 9px 11px; font: 600 12px var(--gothic); color: #594853; border: 1px solid #c9b9b7; border-radius: 20px; background: #fffdf8; }
-.vt-planner-goal { margin: 3px 15px 10px; font-size: clamp(11px, 3vw, 15px); color: #735064; }
+.vt-planner-goal { margin: 3px 15px 10px; font-size: clamp(11px, var(--game-width) * .03, 15px); color: #735064; }
 .vt-planner-goal span { white-space: nowrap; }
 .vt-planner-columns, .vt-planner-row { display: grid; grid-template-columns: var(--planner-date) 1fr 1fr; }
 .vt-planner-columns { background: #ebe1db; padding: 5px 0; font-weight: 700; text-align: center; font-size: 12px; color: #624f5a; }
@@ -1594,11 +1598,11 @@ body.reduce-shake .vt-ct-flash { display: none; }
 .vt-planner-row[data-today="true"] { background: #f5e8e0; box-shadow: inset 3px 0 #994e76; }
 .vt-planner-date { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 0; line-height: 1.05; color: #62515f; }
 .vt-planner-date small { font: 700 10px var(--gothic); letter-spacing: .08em; }
-.vt-planner-date b { font: 700 clamp(18px, 5.6vw, 26px)/1.1 Georgia, serif; font-variant-numeric: tabular-nums; }
+.vt-planner-date b { font: 700 clamp(18px, var(--game-width) * .056, 26px)/1.1 Georgia, serif; font-variant-numeric: tabular-nums; }
 .vt-planner-date em { font: 700 10px var(--gothic); color: #893958; }
 .vt-planner-cell, .vt-planner-final { display: flex; flex-direction: column; justify-content: center; gap: 6px; border-left: 1px solid #dfd1c5; padding: 7px 8px; overflow-wrap: anywhere; }
 .vt-planner-cell[data-past="true"] { background: #57485809; }
-.vt-planner-entry { font: 600 clamp(12px, 3.3vw, 16px)/1.4 var(--gothic); }
+.vt-planner-entry { font: 600 clamp(12px, var(--game-width) * .033, 16px)/1.4 var(--gothic); }
 .vt-planner-entry small, .vt-planner-final small { display: block; color: #81556d; font: 700 10px var(--gothic); }
 .vt-planner-entry[data-kind="offer"] small, .vt-planner-entry[data-kind="booked"] small { color: #246747; }
 .vt-planner-empty { color: #80766f; font-size: 12px; }

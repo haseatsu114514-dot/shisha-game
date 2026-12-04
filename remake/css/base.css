@@ -21,6 +21,7 @@
 @font-face { font-family: "Suien Dot"; src: url("../../assets/fonts/DotGothic16-Regular.woff2?v=20261122") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
 
 :root {
+  --game-width: 100vw;
   /* 日常パート: 閉店後のtonariの色（夜の藍・琥珀の灯り） */
   --ink: #0b0812;
   --ink-2: #151024;
@@ -51,6 +52,8 @@
   --ease-snap: cubic-bezier(0.7, 0, 0.2, 1);
 }
 
+/* 場面の段組みは、ゲームに割り当てた表示領域の縦横で決める。 */
+body { container: game-window / size; }
 * { box-sizing: border-box; }
 html, body {
   margin: 0;
@@ -848,7 +851,7 @@ small.dc-sub { font-size: 20px; color: #f1e7d6; }
   left: 50%;
   z-index: 998;
   display: flex;
-  max-width: calc(100vw - 32px);
+  max-width: calc(var(--game-width) - 32px);
   transform: translateX(-50%);
   border: 1px solid var(--gold);
   border-radius: 8px;
@@ -954,7 +957,7 @@ body.reduce-shake .axe-declare-flash { display: none !important; }
 /* 離脱確認を開いている間は、ゲーム面を操作できない。 */
 .minigame-pause {
   box-sizing: border-box;
-  max-width: calc(100vw - 32px);
+  max-width: calc(var(--game-width) - 32px);
   margin: auto;
   padding: 20px 26px;
   border: 1px solid #b2966c;

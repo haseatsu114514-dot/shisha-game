@@ -1,7 +1,7 @@
 /* 大会の縦表彰と第1章の順位表。横持ちへ戻ると本編の配置に復帰する。 */
 :root[data-vt-result] {
-#stage { width: min(100vw, 430px); height: min(100dvh, 920px); --stage-gutter: 0px; transform: translate(-50%, -50%); }
-#stage:has(#screen > .result-table.ts-revealed:not(.done)) { width: min(100vw, 560px); }
+#stage { width: min(var(--game-width), 430px); height: min(100dvh, 920px); --stage-gutter: 0px; transform: translate(-50%, -50%); }
+#stage:has(#screen > .result-table.ts-revealed:not(.done)) { width: min(var(--game-width), 560px); }
 #preview-status { padding: 20px; color: #fff0cb; }
 #stage .ts-splash.win {
   background: linear-gradient(0deg, #081121 16%, #0e192b 42%, transparent 66%),
@@ -48,7 +48,7 @@
 #stage .ts-splash .ts-crest img { position: absolute; inset: 0; width: 100%; height: 100%; }
 #stage .ts-splash-copy h2 {
   position: relative; margin: 4px 0 0; padding: 0; letter-spacing: .015em; line-height: 1.17;
-  font-family: Georgia,'Suien Name',serif; font-size: clamp(44px,13.5vw,54px); font-weight: bold;
+  font-family: Georgia,'Suien Name',serif; font-size: clamp(44px, var(--game-width) * .135, 54px); font-weight: bold;
   font-style: normal; filter: drop-shadow(0 2px 0 #553618);
   background: linear-gradient(180deg,#fff4d3 20%,#e5bd77 55%,#d6a25a 75%,#ffe5a5);
   background-clip: text; color: transparent;
@@ -158,7 +158,7 @@
 #stage .result-actions .rt-save { width: 40%; display: flex; margin: 0; }
 #stage .result-actions .rt-save button { flex: 1; color: #ebdbba; background: #1a2738; border: 1px solid #766c57; }
 dialog.review {
-  width: min(500px,94vw); max-height: 78dvh; padding: 18px; overflow: hidden; border: 1px solid #d3b878;
+  width: min(500px, var(--game-width) * .94); max-height: 78dvh; padding: 18px; overflow: hidden; border: 1px solid #d3b878;
   border-radius: 7px; background: #152032; color: #f8efdf; font: 500 16px/1.55 var(--font);
 }
 dialog.review[open] { display: flex; flex-direction: column; }
@@ -197,7 +197,7 @@ dialog.review .rt-deductions { display: block; }
 #stage .result-actions .rt-save { position: relative; }
 #stage .result-actions .rt-save [role="status"]:not(:empty) { position: absolute; bottom: 100%; background: #152032; color: #fff2d4; }
 dialog.review .tournament-result-reason { margin-top: 16px; color: #f5ead7; font-size: 16px; }
-@media (max-width: 359px) {
+@container game-window (max-width: 359px) {
   #stage .result-table { padding-inline: 12px; }
   #stage .rt-hero { margin-inline: -12px; }
   #stage .rt-row { gap: 4px; padding-right: 6px; }
@@ -207,7 +207,7 @@ dialog.review .tournament-result-reason { margin-top: 16px; color: #f5ead7; font
 
 /* 第1章クリア。本文だけがスクロールし、既存の章移動・保存ボタンは常に画面内に残る。 */
 :root[data-vt-clear] #stage {
-  width: min(100vw, 480px);
+  width: min(var(--game-width), 480px);
   height: 100dvh;
   transform: translate(-50%, -50%);
   --stage-gutter: 0px;
@@ -221,7 +221,7 @@ dialog.review .tournament-result-reason { margin-top: 16px; color: #f5ead7; font
     padding: max(16px, env(safe-area-inset-top)) 18px max(12px, env(safe-area-inset-bottom));
     background: linear-gradient(170deg, #201527e8, #110d1be6 45%, #0c0913f5);
   }
-  .end-title { font-size: clamp(28px, 8vw, 42px); line-height: 1.2; }
+  .end-title { font-size: clamp(28px, var(--game-width) * .08, 42px); line-height: 1.2; }
   .end-sub { font-size: 15px; line-height: 1.5; letter-spacing: .03em; }
   .end-body {
     display: flex; flex-direction: column; align-items: stretch;
