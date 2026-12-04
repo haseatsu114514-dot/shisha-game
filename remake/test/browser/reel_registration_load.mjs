@@ -157,7 +157,7 @@ async function snapshot(page) {
   return page.evaluate(async () => {
     const { state: s } = await import('./js/core/state.js');
     return { day: s.day, slot: s.slot, money: s.money, stamina: s.stamina,
-      visits: s.spotVisits.c_station, visitedDay: s.visitedDay.c_station ?? null,
+      visits: s.spotVisits?.c_station, visitedDay: s.visitedDay?.c_station ?? null,
       registered: s.flags._c_station_registered, pendingFirst: !!s.flags._pakki_first_spin_pending,
       intro: s.reel.introDone, seed: s.reel.seed, count: s.reel.count,
       pending: s.reel.pending.length, stats: { ...s.stats }, xp: { ...s.statXp },
