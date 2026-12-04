@@ -1,7 +1,7 @@
 // 周回開始（Issue #1228、NGPLUS-DESIGN.md §2・§3.3〜§3.5・§8）。
 import { state, newState, newCycleId, setState, save, STAT_KEYS, legacyFreeTickets } from "./state.js";
 import { readCycleMeta } from "./cycle-meta.js";
-import { MAX_MONEY, KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_MAX } from "./rules.js";
+import { MAX_MONEY, KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_HARD_MAX } from "./rules.js";
 import { maxStamina } from "./stats.js";
 import { syncRespecOpportunity } from "./growth-respec.js";
 
@@ -57,7 +57,7 @@ export function startNextCycle(pkg, options = {}) {
   // 持ち物を持ち越す時だけ1枚500円分のくじ券に直して足す
   const tickets = Number.isInteger(next.kujiTickets) && next.kujiTickets > 0 ? next.kujiTickets : 0;
   const legacy = groups.items && Object.hasOwn(pkg, "kujiFree") ? legacyFreeTickets(pkg.kujiFree) : 0;
-  next.kujiTickets = Math.min(KUJI_TICKET_MAX, tickets + legacy);
+  next.kujiTickets = Math.min(KUJI_TICKET_HARD_MAX, tickets + legacy); // 換算分（#4775）は新規獲得の上限で切り捨てない
   // flags はパッケージ側で carry 判定済みなので、グループ選択によらず適用する。
   if (Object.hasOwn(pkg, "flags")) next.flags = structuredClone(pkg.flags);
   // KJ05: くじ限定の台と第5章の限定台くじの箱は、どう作ったパッケージから始めても持ち越さない。
