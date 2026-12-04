@@ -17,7 +17,7 @@ const COST_V02 = { 熱を入れる吸い: 1, 熱を逃がす吸い: 1, ブロー
   ディフューザー: 2, 実況の煽り: 2, すきま風: 2, 会場の熱気: 1, 後の先: 1, 買い占め: 1, 詰め直し: 1, アンコール: 4,
   スミさん: 3, なる: 2, アダム: 3, みんと: 2, ましろ: 2, つむぎ: 2, パッキー: 2 };
 // 第0.2版の炭の熱（表向きでのせているあいだの熱）。このファイルは炭を heat 1＝フラット・2＝キューブで見分ける。cards.js の heat（第0.4版の新品の火）は読まない
-const HEAT_V02 = { フラット炭: 1, キューブ炭: 2, 高密度フラット炭: 1 };
+const HEAT_V02 = { フラット炭: 1, キューブ炭: 2, フラット炭PRO: 1 };
 const S = Object.fromEntries(C.SUPPORT.map((s) => [s.n, s.type === '炭' ? { ...s, cost: '—', heat: HEAT_V02[s.n] } : { ...s, cost: COST_V02[s.n] }]));
 const J = Object.fromEntries(C.JUDGES.map((j) => [j.id, j]));
 const PLAIN = { ...C.PUFF.normal };
@@ -163,7 +163,7 @@ function placeCoals(p) {
 }
 function putOn(p, idx, rnd) {
   const c = p.stove.splice(idx, 1)[0]; p.zone.push({ n: c.n, up: true }); p.st.coalOn++;
-  if (c.n === '高密度フラット炭') draw(p, 1, rnd);
+  if (c.n === 'フラット炭PRO') draw(p, 1, rnd);
 }
 // 冷める: steps 段階ぶん弱める。tgt より熱いあいだは熱が下がる受け方、そうでなければ熱が下がらない受け方を選ぶ
 // 表向きのキューブ炭は【火持ち】を保つため、ほかに弱める炭がないときだけ裏返す

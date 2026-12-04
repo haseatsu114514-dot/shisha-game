@@ -55,6 +55,15 @@ for (const section of ["grades", "legacyGrades"]) {
         assert((e.chapter_min || 1) <= chapter, `${where}: 第${e.chapter_min}章の品を第${chapter}章のくじに入れない`);
         assert.equal(p.type, e.type === "homeware" ? "stand" : "equip", `${where}: 台は stand、ハガル・HMD・炭は equip`);
         assert(e.type === "homeware" || GEAR_TYPES.includes(e.type), `${where}: 台か制作の機材`);
+        if (e.type === "charcoal") {
+          // 炭は消耗品（COAL01・COAL06）: 何度当たっても箱が在庫に加わるので、1箱に何本入れてもよい。お金にはならない
+          assert(e.unsellable, `${where}: 炭は売れない消耗品`);
+          assert(Number.isInteger(p.boxes) && p.boxes > 0, `${where}: 炭は箱の数（boxes）`);
+          assert.equal(p.name, `${e.name}（${p.boxes}箱）`, `${where}: 景品名は品の名前と箱の数`);
+          assert.equal(p.sell, 0, `${where}: 炭はお金にならない`);
+          assert(!p.name.startsWith("ラストワン賞"), `${where}: ラストワン賞にしない`);
+          continue;
+        }
         assert.equal(p.name.replace(/^ラストワン賞・/, ""), e.name, `${where}: 景品名は品の名前と同じ`);
         assert.equal(p.count, 1, `${where}: 機材は1箱に1つ`);
         // 中古評価: 売れる品は店の買い取り額と同じ。売れない台は景品評価（重複時に半額を渡す）を持つ。
@@ -130,11 +139,15 @@ assert.deepEqual(["home", "widehanga", "tokyo", "dubai"].map(shop => kuji.grades
 const grantSource = source.match(/^function grant\(prize, price = 0\) \{[\s\S]*?^\}\n/m)?.[0];
 const dupeSource = source.match(/^const withDupe = [^\n]*\n/m)?.[0];
 assert(grantSource && dupeSource, "kuji.js の grant() と withDupe が見つかる");
+const { COAL_BOX_PIECES } = await import("../js/core/rules.js");
 function setup(owned = []) {
   const ctx = {
     DB: { equipById: equipment },
-    state: { owned: [...owned], goods: [], flavorStock: {}, money: 0 },
+    state: { owned: [...owned], goods: [], flavorStock: {}, coalStock: {}, money: 0 },
     FLAVOR_BOX_GRAMS: 50,
+    // 炭の在庫（core/coal-stock.js）の代わり: 箱の数×1箱の個数を足す
+    isCoal: (id) => Object.hasOwn(COAL_BOX_PIECES, id),
+    addCoalBoxes(id, boxes) { ctx.state.coalStock[id] = (ctx.state.coalStock[id] || 0) + boxes * COAL_BOX_PIECES[id]; },
     addMoney(n) { ctx.state.money += n; },
     addFlavorStock(id, grams) { ctx.state.flavorStock[id] = (ctx.state.flavorStock[id] || 0) + grams; },
   };
@@ -158,8 +171,15 @@ assert.equal(t.state.money, 4500);
 t = setup();
 const set = kuji.grades.g10000.prizes.find(p => p.flavors);
 assert.equal(t.grant(set), null);
-assert.deepEqual(t.state.flavorStock, { anise: 100, ginger: 100, cardamom: 100, rose: 100 }, "詰め合わせは全部の葉が加わる（GCH28: ドバイ店のB賞は4種各100g）");
+assert.deepEqual({ ...t.state.flavorStock }, { lychee: 100, cardamom: 100, honey: 100, rose: 100 }, "詰め合わせは全部の葉が加わる（GCH28: ドバイ店のB賞は4種各100g。KJC01 でドバイ店の棚の葉に）");
 assert.deepEqual(t.state.goods, [], "葉を小物にしない");
+// 炭の箱（COAL06）: 持っていても何度でも在庫に加わり、お金にはならない
+t = setup(["dense_flat_charcoal"]);
+const proCoal = kuji.grades.g10000.prizes.find(p => p.equipId === "dense_flat_charcoal");
+assert.equal(t.grant(proCoal), null);
+assert.equal(t.grant(proCoal), null);
+assert.deepEqual({ ...t.state.coalStock }, { dense_flat_charcoal: 2 * proCoal.boxes * 54 }, "当たるたびに箱の分の個数が加わる");
+assert.equal(t.state.money, 0, "炭はお金に替えない");
 // 古い箱の非売品の台（equipId なし）は今までどおり売れる小物。
 t = setup();
 assert.equal(t.grant({ type: "stand", name: "旧景品の台", sell: 3000 }), null);

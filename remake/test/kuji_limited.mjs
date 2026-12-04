@@ -35,6 +35,7 @@ const tickets = await import("../js/daily/kuji-tickets.js");
 const { forSale } = await import("../js/daily/shop.js");
 const rig = await import("../js/daily/home-rig.js");
 const home = await import("../js/daily/home-shisha.js");
+const coalStock = await import("../js/core/coal-stock.js");
 const growth = await import("../js/core/growth.js");
 
 // ---------------------------------------------------------------- 1. 限定台くじのデータ
@@ -150,6 +151,8 @@ function setup({ owned = [], money = 0, tickets = 0 } = {}) {
     state: { owned: [...owned], goods: [], flavorStock: {}, money, kujiTickets: tickets, day: 7 },
     addMoney(n) { ctx.state.money += n; },
     addFlavorStock(id, grams) { ctx.state.flavorStock[id] = (ctx.state.flavorStock[id] || 0) + grams; },
+    // 炭の箱（COAL06）は本物の在庫の出し入れで、この ctx の state に足す
+    isCoal: coalStock.isCoal, addCoalBoxes: (id, boxes) => coalStock.addCoalBoxes(id, boxes, ctx.state),
     spendableMoney: st => st.money,
     settleGrowth() { return { claimed: [] }; }, // 限定の台くじを引き切っても火種は出ない
     save() { ctx.saves += 1; },

@@ -125,7 +125,7 @@ export function tcg(kind, id, { size = "hand" } = {}) {
 }
 // 札の名前の折り目: カタカナの長い名前は、語の切れ目（クール｜ミント）で折れるよう、見えない折り目（ゼロ幅スペース）を入れる。
 // 折り目が無いと、枠に入りきらないときに最後の1文字だけ次の行へ落ちる（クールミン／ト）
-const NAME_HEADS = /(クール|チョコ|80beat|素焼き|トング|アイス|デスバイ|ダブル|アマ|ホワイト|ビッグ|タヌキッシュ|高密度|雲窯|ファンネル|スプリング|シリコン|ブラック|キッチン|ブルー|ロートス|フラット|キューブ)(?=.)/g;
+const NAME_HEADS = /(クール|チョコ|80beat|素焼き|トング|アイス|デスバイ|ダブル|アマ|ホワイト|ビッグ|タヌキッシュ|雲窯|ファンネル|スプリング|シリコン|ブラック|キッチン|ブルー|ロートス|フラット|キューブ)(?=.)/g;
 // 折り目のうしろに1文字しか残らないところ（フラット｜炭・キューブ｜炭）には入れない（「炭」だけが次の行へ落ちる）
 const breakable = (name) => name.replace(NAME_HEADS, (head, _h, at) => (name.length - (at + head.length) <= 1 ? head : `${head}\u200b`));
 /** 「フラット炭」「キューブ炭」で終わる名前は、手札の札で1行に収まるよう、字を少し詰める */
@@ -138,7 +138,7 @@ const coalLabel = (c) => (c.up ? `${CARD[c.id].name}（火${coalHeat(c)}）` : "
 const STOVE_STATE = ["cold", "warm", "hot"];
 /** 火力ゾーンの炭の状態（表向きの炭カードだけ。種火は札の裏のまま） */
 const coalState = (c) => { const lv = coalHeat(c); return lv >= CARD[c.id].heat ? "hot" : lv >= 2 ? "warm" : "ember"; };
-/** 炭の絵（キューブ炭は立方体、フラット炭・高密度フラット炭は平たい炭） */
+/** 炭の絵（キューブ炭は立方体、フラット炭・フラット炭PROは平たい炭） */
 const coalGlow = (id, state) => el(`img.ichi-coal-sprite.is-${state}`, { src: coalSprite(id === "cube" ? "cube" : "flat", state), alt: "", draggable: "false", "aria-hidden": "true",
   onerror: (e) => { e.currentTarget.style.visibility = "hidden"; } });
 /** 火力ゾーンの札（表向き＝のせた炭カード、裏向き＝チャージした種火）。fresh＝置いたばかり（動きを付ける）。glow＝炭の絵を札の上に重ねる */

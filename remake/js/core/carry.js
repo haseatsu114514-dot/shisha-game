@@ -3,7 +3,7 @@
 // 引き継ぎパッケージは許可リスト方式: ここに「引き継ぐ」と書いた項目だけが入り、
 // 好感度・恋愛のキーは構造的に混入しない。
 import { MAX_MONEY, KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_MAX } from "./rules.js";
-import { STAT_KEYS } from "./state.js";
+import { STAT_KEYS, cleanCoalStock } from "./state.js";
 import { ALL_MINTO_CHEKIS } from "./minto-cheki-data.js";
 
 const clone = (v) => structuredClone(v);
@@ -44,6 +44,7 @@ export const STATE_KEY_RULES = {
   flavorLessons: { verdict: "carry", note: "受講済みレッスン（§2.1）" },
   staffPractice: { verdict: "reset", note: "その日のまかない使用量" },
   flavorStock: { verdict: "carry", note: "在庫（§2.1）" },
+  coalStock: { verdict: "carry", note: "炭の在庫（個数・COAL01）。フレーバーの在庫と同じく持ち越す" },
   weatherSeed: { verdict: "reset", note: "周回ごとに振り直す抽選種" },
   baitoCount: { verdict: "reset", note: "接客の進行カウンタ" },
   lastBaitoDay: { verdict: "reset", note: "日付に紐づく" },
@@ -917,6 +918,7 @@ export function buildCarryPackage(s) {
   data.money = Math.min(MAX_MONEY, Math.max(0, Math.round(Number(s?.money) || 0)));
   data.flavors = clone(s?.flavors ?? []);
   data.flavorStock = clone(s?.flavorStock ?? {});
+  data.coalStock = cleanCoalStock(s?.coalStock);
   data.flavorMastery = clone(s?.flavorMastery ?? {});
   data.flavorLessons = clone(s?.flavorLessons ?? []);
   data.recipes = clone(s?.recipes ?? {});

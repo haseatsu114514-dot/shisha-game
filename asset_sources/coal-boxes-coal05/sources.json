@@ -1,0 +1,111 @@
+{
+  "_comment": "炭の箱（ショップの商品絵・COAL05）。2026-12-04 オーナー「炭のパッケージ箱も生成して　APIで」「実在の炭のパッケージ参考にして　キングココとか」。OpenAI 画像API（images/edits・透過背景・quality high・1024×1024）で生成し、候補（各2枚）から選んだ原画（PNG）を残す。実在のシーシャ炭の箱の作り（黒いマットな箱・かぶせ蓋と指かけの切り欠き・正面のネオンのストリートアート・側面の丸い印）にそろえ、柄は架空の動物（通常＝フラットはオオハシ、キューブはゴリラ）。PRO は同じ柄で、蓋と動物を金の箔押しにした上位版。配信は原画を368pxへ縮め、512×512の透明な枠の (72,72) に置いた WEBP（quality 88。tools/build_shop_equipment_art.py と同じ置き方）。delivery_box は配信画像の中で絵がある範囲 [x, y, 幅, 高さ]（remake/js/daily/coal-box-art.js）。文字・ロゴ・炎・煙は描かない（docs/shisha_reference.md §4）。最初の版（クラフト紙の箱・フラットの厚みを直した版）はこの版で置き換えた。",
+  "model": "gpt-image-2.6-sunburst",
+  "date": "2026-12-04",
+  "items": [
+    {
+      "id": "flat_charcoal",
+      "name": "フラット炭",
+      "source": "asset_sources/coal-boxes-coal05/flat_charcoal.png",
+      "sha256": "98cacc178170f2d920c4e4d451abbd9e5f4fd26a7fbdb471406214349d0595e7",
+      "delivery": "remake/img/shop/coal-boxes/flat_charcoal.webp",
+      "delivery_box": [
+        83,
+        141,
+        346,
+        280
+      ],
+      "steps": [
+        {
+          "api": "images/edits",
+          "prompt": "Product illustration of ONE closed retail box of coconut-shell hookah (shisha) charcoal, 1 kg size, for the shop screen of a Japanese shisha game. Match the rendering style of the reference flavor boxes exactly: painterly semi-realistic product art, clean three-quarter view from slightly above showing the front and one side, soft even studio light, the box centered and filling about 75% of the image height, isolated on a fully transparent background, no table, no floor, no scenery, at most a very faint contact shadow. Packaging style like real imported hookah-charcoal boxes sold in shisha shops: a sturdy matte BLACK printed cardboard box with a separate telescoping lid that covers the top fifth of the box (a visible lid seam and two small half-moon finger notches on the side of the lid). The large front panel carries a bold, vivid street-art / graffiti-style illustration of an original animal mascot head with paint splashes, spray drips and neon brush strokes on the black background. The side panel shows three plain round colored badges with simple white pictograms of charcoal pieces (no writing in them) and a short decorative color stripe. Absolutely no text, no letters, no numbers, no logos, no brand names, no barcodes, no labels with writing, no crown. No flames, no smoke, no glowing red embers, no hookah, no other objects outside the box. EVERYDAY FLAT box: a fairly wide, low rectangular box (wider than tall). Mascot: a toucan head drawn in electric cyan, teal and lime-green neon graffiti. One of the side badges shows a thin flat square charcoal piece (25 x 25 x 17 mm, clearly thinner than a cube). Bright, cheerful, everyday look with no gold or metallic parts. Reference images: the first three are the flavor boxes whose style to match; the last is the charcoal piece shape for the side badge pictogram and for the material look.",
+          "references": [
+            "remake/img/shop/flavor-cartons-3287/coffee.webp",
+            "remake/img/shop/limited/lavender.webp",
+            "remake/img/shop/packages/mango.webp",
+            "remake/img/shop/equipment-v2/coal_flat.webp"
+          ],
+          "why": "2026-12-04 オーナー「実在の炭のパッケージ参考にして　キングココとか」→ 実在のシーシャ炭の箱（黒い箱にかぶせ蓋・正面にネオンのストリートアートの動物・側面に丸い印）の作りを言葉で指示して描き直した。実在の箱の写真は参照に渡さず、文字・ロゴ・実在の柄（王冠のライオンなど）は描かない。"
+        }
+      ]
+    },
+    {
+      "id": "cube_charcoal",
+      "name": "キューブ炭",
+      "source": "asset_sources/coal-boxes-coal05/cube_charcoal.png",
+      "sha256": "d57ab66392759d4f8850a80c3953b6f8bdb958bab6eb9aa4860214643ca95876",
+      "delivery": "remake/img/shop/coal-boxes/cube_charcoal.webp",
+      "delivery_box": [
+        120,
+        92,
+        269,
+        336
+      ],
+      "steps": [
+        {
+          "api": "images/edits",
+          "prompt": "Product illustration of ONE closed retail box of coconut-shell hookah (shisha) charcoal, 1 kg size, for the shop screen of a Japanese shisha game. Match the rendering style of the reference flavor boxes exactly: painterly semi-realistic product art, clean three-quarter view from slightly above showing the front and one side, soft even studio light, the box centered and filling about 75% of the image height, isolated on a fully transparent background, no table, no floor, no scenery, at most a very faint contact shadow. Packaging style like real imported hookah-charcoal boxes sold in shisha shops: a sturdy matte BLACK printed cardboard box with a separate telescoping lid that covers the top fifth of the box (a visible lid seam and two small half-moon finger notches on the side of the lid). The large front panel carries a bold, vivid street-art / graffiti-style illustration of an original animal mascot head with paint splashes, spray drips and neon brush strokes on the black background. The side panel shows three plain round colored badges with simple white pictograms of charcoal pieces (no writing in them) and a short decorative color stripe. Absolutely no text, no letters, no numbers, no logos, no brand names, no barcodes, no labels with writing, no crown. No flames, no smoke, no glowing red embers, no hookah, no other objects outside the box. EVERYDAY CUBE box: a squarer box, almost a cube, a little taller than a flat-charcoal box. Mascot: a roaring gorilla head drawn in hot orange, magenta-pink and violet neon graffiti. One of the side badges shows a stack of chunky 25 mm cube charcoal pieces. Bright, loud, everyday look with no gold or metallic parts, clearly a different color scheme from a cyan-and-lime box. Reference images: the first three are the flavor boxes whose style to match; the last is the charcoal piece shape for the side badge pictogram and for the material look.",
+          "references": [
+            "remake/img/shop/flavor-cartons-3287/coffee.webp",
+            "remake/img/shop/limited/lavender.webp",
+            "remake/img/shop/packages/mango.webp",
+            "remake/img/shop/equipment-v2/coal_cube.webp"
+          ],
+          "why": "2026-12-04 オーナー「実在の炭のパッケージ参考にして　キングココとか」→ 実在のシーシャ炭の箱（黒い箱にかぶせ蓋・正面にネオンのストリートアートの動物・側面に丸い印）の作りを言葉で指示して描き直した。実在の箱の写真は参照に渡さず、文字・ロゴ・実在の柄（王冠のライオンなど）は描かない。"
+        }
+      ]
+    },
+    {
+      "id": "dense_flat_charcoal",
+      "name": "フラット炭PRO",
+      "source": "asset_sources/coal-boxes-coal05/dense_flat_charcoal.png",
+      "sha256": "af9815aca412b03965729b5c9f44e5032d28f4eca2146dc638d9c4b06abe470e",
+      "delivery": "remake/img/shop/coal-boxes/dense_flat_charcoal.webp",
+      "delivery_box": [
+        91,
+        108,
+        330,
+        300
+      ],
+      "steps": [
+        {
+          "api": "images/edits",
+          "prompt": "Product illustration of ONE closed retail box of coconut-shell hookah (shisha) charcoal, 1 kg size, for the shop screen of a Japanese shisha game. Match the rendering style of the reference flavor boxes exactly: painterly semi-realistic product art, clean three-quarter view from slightly above showing the front and one side, soft even studio light, the box centered and filling about 75% of the image height, isolated on a fully transparent background, no table, no floor, no scenery, at most a very faint contact shadow. Packaging style like real imported hookah-charcoal boxes sold in shisha shops: a sturdy matte BLACK printed cardboard box with a separate telescoping lid that covers the top fifth of the box (a visible lid seam and two small half-moon finger notches on the side of the lid). The large front panel carries a bold, vivid street-art / graffiti-style illustration of an original animal mascot head with paint splashes, spray drips and neon brush strokes on the black background. The side panel shows three plain round colored badges with simple white pictograms of charcoal pieces (no writing in them) and a short decorative color stripe. Absolutely no text, no letters, no numbers, no logos, no brand names, no barcodes, no labels with writing, no crown. No flames, no smoke, no glowing red embers, no hookah, no other objects outside the box. PREMIUM 'PRO' FLAT box: the same wide, low box shape and the same toucan mascot as the everyday flat box, but upgraded: the lid is wrapped in shiny metallic GOLD foil, the toucan is drawn in gold-foil line art with electric-cyan neon accents, and thin gold-foil pinstripes frame the front panel. One side badge shows a dense flat square charcoal piece with crisp edges. Clearly the higher-grade version of the same product line, luxurious and premium. Reference images: the first three are the flavor boxes whose style to match; the last is the charcoal piece shape for the side badge pictogram and for the material look.",
+          "references": [
+            "remake/img/shop/flavor-cartons-3287/coffee.webp",
+            "remake/img/shop/limited/lavender.webp",
+            "remake/img/shop/packages/mango.webp",
+            "remake/img/shop/equipment-v2/coal_flat.webp"
+          ],
+          "why": "2026-12-04 オーナー「実在の炭のパッケージ参考にして　キングココとか」→ 実在のシーシャ炭の箱（黒い箱にかぶせ蓋・正面にネオンのストリートアートの動物・側面に丸い印）の作りを言葉で指示して描き直した。実在の箱の写真は参照に渡さず、文字・ロゴ・実在の柄（王冠のライオンなど）は描かない。"
+        }
+      ]
+    },
+    {
+      "id": "dense_cube_charcoal",
+      "name": "キューブ炭PRO",
+      "source": "asset_sources/coal-boxes-coal05/dense_cube_charcoal.png",
+      "sha256": "0af337ba2e7a49841348cd80c7b784a5cd1e030e626d814197e07fbe674b4c4d",
+      "delivery": "remake/img/shop/coal-boxes/dense_cube_charcoal.webp",
+      "delivery_box": [
+        129,
+        97,
+        251,
+        319
+      ],
+      "steps": [
+        {
+          "api": "images/edits",
+          "prompt": "Product illustration of ONE closed retail box of coconut-shell hookah (shisha) charcoal, 1 kg size, for the shop screen of a Japanese shisha game. Match the rendering style of the reference flavor boxes exactly: painterly semi-realistic product art, clean three-quarter view from slightly above showing the front and one side, soft even studio light, the box centered and filling about 75% of the image height, isolated on a fully transparent background, no table, no floor, no scenery, at most a very faint contact shadow. Packaging style like real imported hookah-charcoal boxes sold in shisha shops: a sturdy matte BLACK printed cardboard box with a separate telescoping lid that covers the top fifth of the box (a visible lid seam and two small half-moon finger notches on the side of the lid). The large front panel carries a bold, vivid street-art / graffiti-style illustration of an original animal mascot head with paint splashes, spray drips and neon brush strokes on the black background. The side panel shows three plain round colored badges with simple white pictograms of charcoal pieces (no writing in them) and a short decorative color stripe. Absolutely no text, no letters, no numbers, no logos, no brand names, no barcodes, no labels with writing, no crown. No flames, no smoke, no glowing red embers, no hookah, no other objects outside the box. PREMIUM 'PRO' CUBE box: the same squarer, almost-cube box shape and the same roaring gorilla mascot as the everyday cube box, but upgraded: the lid is wrapped in shiny metallic GOLD foil, the gorilla is drawn in gold-foil line art with magenta-pink neon accents, and thin gold-foil pinstripes frame the front panel. One side badge shows dense crisp 25 mm cube charcoal pieces. Clearly the higher-grade version of the same product line, luxurious and premium. Reference images: the first three are the flavor boxes whose style to match; the last is the charcoal piece shape for the side badge pictogram and for the material look.",
+          "references": [
+            "remake/img/shop/flavor-cartons-3287/coffee.webp",
+            "remake/img/shop/limited/lavender.webp",
+            "remake/img/shop/packages/mango.webp",
+            "remake/img/shop/equipment-v2/coal_cube.webp"
+          ],
+          "why": "2026-12-04 オーナー「実在の炭のパッケージ参考にして　キングココとか」→ 実在のシーシャ炭の箱（黒い箱にかぶせ蓋・正面にネオンのストリートアートの動物・側面に丸い印）の作りを言葉で指示して描き直した。実在の箱の写真は参照に渡さず、文字・ロゴ・実在の柄（王冠のライオンなど）は描かない。"
+        }
+      ]
+    }
+  ]
+}

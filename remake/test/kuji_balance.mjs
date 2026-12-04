@@ -17,9 +17,25 @@ const gearValue = p => {
   assert(e, `${p.equipId} がある`);
   return e.not_for_sale ? p.sell : e.buy_price;
 };
+// 炭は消耗品（COAL01・COAL06）。景品は箱の数（boxes）だけ店頭価格で数える
+const isCoal = id => equipment[id]?.type === 'charcoal';
+// 店の棚（daily/shop.js の SHOP_FLAVORS・daily/shop-catalogs.js の各店の葉）。ドバイ店は日本の各店の葉を全部。
+// 東京店のナイトサイドは第3章の途中から並ぶので、くじの中身には数えない（#1657）
+const listOf = (file, name) => {
+  const m = fs.readFileSync(new URL(file, import.meta.url), 'utf8').match(new RegExp(`export const ${name} = (\\[[\\s\\S]*?\\]);`));
+  assert(m, `${name} を読む`);
+  return JSON.parse(m[1].replace(/\/\/[^\n]*/g, '').replace(/,\s*\]/, ']'));
+};
+const SHELVES = {
+  home: listOf('../js/daily/shop.js', 'SHOP_FLAVORS'),
+  widehanga: listOf('../js/daily/shop-catalogs.js', 'WIDEHANGA_FLAVORS'),
+  tokyo: listOf('../js/daily/shop-catalogs.js', 'TOKYO_FLAVORS').filter(id => !id.startsWith('nightside_')),
+};
+SHELVES.dubai = [...new Set([...SHELVES.home, ...SHELVES.widehanga, ...listOf('../js/daily/shop-catalogs.js', 'TOKYO_FLAVORS')])];
+const shelfOf = (shop, chapter) => new Set((SHELVES[shop] || []).filter(id => (flavors[id]?.chapter_min || 1) <= chapter));
 const valueOf = p => p.flavorId ? leafValue(p.flavorId, p.grams ?? 50)
   : p.flavors ? p.flavors.reduce((n, leaf) => n + leafValue(leaf.id, leaf.grams), 0)
-  : p.equipId ? gearValue(p) : p.sell;
+  : p.equipId ? gearValue(p) * (isCoal(p.equipId) ? p.boxes ?? 1 : 1) : p.sell;
 // 売って作れるお金: 小物の売値と、売れる機材の中古買い取り額。
 const resaleOf = p => p.type === 'goods' ? p.sell
   : p.equipId && !equipment[p.equipId].unsellable ? equipment[p.equipId].sell_price : 0;
@@ -28,7 +44,8 @@ const resaleOf = p => p.type === 'goods' ? p.sell
 const cashBackOf = p => {
   if (!p.equipId) return resaleOf(p);
   const e = equipment[p.equipId];
-  if (e.kuji_only) return 0;
+  // 炭は何度当たっても箱が在庫に加わり、お金にはならない（売れない）
+  if (e.kuji_only || isCoal(p.equipId)) return 0;
   return !e.unsellable && e.sell_price > 0 ? e.sell_price : Math.round((p.sell || 0) * 0.5);
 };
 // 2026-11-11 に1回の値段を1ランクずつ下げ（KJ15）、中身も値段に合わせ（KJ17）、箱の枚数を40枚前後にそろえた（KJ18・
@@ -36,12 +53,14 @@ const cashBackOf = p => {
 // price＝1回の値段、was＝値下げ前（引き途中の旧箱はこの値段のまま）。
 const EXPECTED = {
   // GCH28（2026-12-04 オーナー「くじが高くなるほどB賞以下も豪華にしたい」）: B賞・C賞の葉を値段に合わせて増やした
-  g1000: { box: 40, total: 25970, price: 500, was: 1000 },
-  g3000: { box: 40, total: 89825, price: 1000, was: 3000 },
-  g5000: { box: 40, total: 238450, price: 3000, was: 5000 },
-  g10000: { box: 45, total: 510300, price: 5000, was: 10000 },
+  // COAL06（2026-12-04 オーナー「炭とかも当たるようにしていいかも」）: A賞に炭の箱。PRO は第3章の東京店のくじから（第2章の機材くじの高密度フラット炭は外した）
+  // KJC01・KJC02（2026-12-04 オーナー「くじのフレーバーはその店で売っている葉だけ」「C賞はマイナスでいいから、その分上位の賞で元が取れるように」）
+  g1000: { box: 40, total: 27350, price: 500, was: 1000 },
+  g3000: { box: 40, total: 86250, price: 1000, was: 3000 },
+  g5000: { box: 40, total: 243350, price: 3000, was: 5000 },
+  g10000: { box: 45, total: 519400, price: 5000, was: 10000 },
   // 第5章の限定台くじ（KJ05）: S賞はくじ限定の台3種（非売品なので景品評価＝元の特注台の中古評価150,000円で数える）
-  g20000: { box: 30, total: 770800, s: 3, price: 10000, was: 20000 },
+  g20000: { box: 30, total: 801000, s: 3, price: 10000, was: 20000 },
 };
 assert.deepEqual(Object.keys(data.grades), Object.keys(EXPECTED), '本店の箱から、新しい街ほど上位のくじを値段の順に並べる（旧500円の箱は廃止・KJ11）');
 for (const [id, g] of Object.entries(data.grades)) {
@@ -66,8 +85,15 @@ for (const [id, g] of Object.entries(data.grades)) {
   const overpaid = g.prizes.filter(p => p.rank !== 'S' && cashBackOf(p) > g.price).reduce((n, p) => n + p.count, 0);
   assert(overpaid <= g.boxSize * 0.1, `${id}: 1回の値段より高く売れる景品は ${overpaid} / ${g.boxSize} 枚`);
   // (2) ハズレ（C賞）は1回の値段より安い葉。くじを引くのが、店で葉を買うより安い手段にならない。
+  // KJC02: C賞は1回の値段の7割まで（はっきりマイナス）。その分、上位の賞（S・A・B）はどれも1回の値段より価値が高い（元が取れる）
   const hazure = g.prizes.filter(p => p.rank === 'C');
-  assert(hazure.length && hazure.every(p => p.type === 'flavor' && valueOf(p) <= g.price), `${id}: ハズレは1回の値段以下の葉`);
+  assert(hazure.length && hazure.every(p => p.type === 'flavor' && valueOf(p) <= g.price * 0.7), `${id}: ハズレは1回の値段の7割以下の葉`);
+  for (const p of g.prizes.filter(p => p.rank !== 'C')) assert(valueOf(p) > g.price, `${id}: ${p.rank}賞「${p.name}」（${valueOf(p)}円）は1回の値段 ${g.price}円より上`);
+  // KJC01: 葉は、そのくじを置く店の棚にある葉だけ（くじが出る最初の章から並んでいる葉）。店に無い葉がくじで手に入ると、店で買わなくてよくなる
+  const shelf = shelfOf(g.shop, g.chapterMin ?? 1);
+  for (const leaf of g.prizes.flatMap(p => p.flavorId ? [p.flavorId] : (p.flavors || []).map(f => f.id))) {
+    assert(shelf.has(leaf), `${id}: ${leaf} は ${g.shop} の店の棚に無い（第${g.chapterMin ?? 1}章）`);
+  }
   // 箱の大きさ: S賞が出るまでの枚数をそろえる（30〜45枚。値下げ前に枚数を増やした 60・55・70枚の箱はやめた）。
   assert(g.boxSize >= 30 && g.boxSize <= 45, `${id}: 箱は30〜45枚（${g.boxSize}）`);
   console.log(`[kuji balance] ${id}: ¥${g.price} x ${g.boxSize}, S=${want.s ?? 1}/${g.boxSize}, value=${total} (${(total / cost * 100).toFixed(2)}%), cash back=${cash} (${(cash / cost * 100).toFixed(1)}%)`);
