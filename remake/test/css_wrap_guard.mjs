@@ -17,6 +17,7 @@ const ALLOWED = [
   { file: "remake/css/craft.css", selector: ".audience-note", reason: "審査員の一言は craft/audience.js が autoWrap で改行を入れる（シーシャ作りは保留中）" },
   { file: "remake/css/daily.css", selector: ".xfer-text", reason: "セーブの引っ越しの英数字の文字列。どこで折れてもよい" },
   { file: "remake/css/daily-menu.css", selector: ".dm-flavor-name", reason: "フレーバー名を一語として保つ（overflow-wrap: anywhere で溢れだけ防ぐ）" },
+  { file: "remake/css/look-vertical.css", selector: ".vt-choice b.vt-ph", reason: "縦画面の返事は looks/vertical/talk.js が phraseChunks で文節ごとに <wbr> を入れる（Safari は auto-phrase 非対応・#4716）" },
 ];
 const BAD = /(word-break\s*:\s*(break-all|keep-all|break-word|normal)|line-break\s*:\s*anywhere)\b/g;
 

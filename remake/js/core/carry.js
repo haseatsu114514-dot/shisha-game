@@ -2,7 +2,7 @@
 // 分類と抽出だけを持ち、周回の開始・解放の記録・難易度は持たない。
 // 引き継ぎパッケージは許可リスト方式: ここに「引き継ぐ」と書いた項目だけが入り、
 // 好感度・恋愛のキーは構造的に混入しない。
-import { MAX_MONEY, KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_MAX } from "./rules.js";
+import { MAX_MONEY, KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_HARD_MAX } from "./rules.js";
 import { STAT_KEYS, cleanCoalStock } from "./state.js";
 import { ALL_MINTO_CHEKIS } from "./minto-cheki-data.js";
 
@@ -928,7 +928,7 @@ export function buildCarryPackage(s) {
   data.kuji = clone(s?.kuji && typeof s.kuji === "object" && !Array.isArray(s.kuji) ? s.kuji : {});
   for (const grade of KUJI_LIMITED_GRADES) delete data.kuji[grade];
   data.reel = clone(s?.reel ?? {});
-  data.kujiTickets = Number.isInteger(s?.kujiTickets) && s.kujiTickets > 0 ? Math.min(KUJI_TICKET_MAX, s.kujiTickets) : 0;
+  data.kujiTickets = Number.isInteger(s?.kujiTickets) && s.kujiTickets > 0 ? Math.min(KUJI_TICKET_HARD_MAX, s.kujiTickets) : 0; // 旧券の換算分（#4775）も切り捨てない
   data.best = clone(s?.best ?? {});
   // 装備: くじ限定の台（KJ05）を除いた所持を引き継ぐ。好感度の締めくくりでもらった専用ハガルも引き継ぐ（NGC01）。
   // 装備中の枠も、残った所持にあるものだけを残す（空いた枠を既定装備に戻すのは周回開始側の仕事で、ここでは枠ごと落とす）。

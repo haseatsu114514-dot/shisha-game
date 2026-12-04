@@ -9,7 +9,7 @@
 // 第2〜5章の日常（朝の小窓・地図・駅から隣町・場面カード・東京の地図の小窓・第5章の地図）も縦の外枠のまま。
 // 自動操作のブラウザの既定は旧版なので ?look=vertical を付けて選ぶ。
 import assert from "node:assert/strict";
-import { suite, baseURL } from "./support.mjs";
+import { suite, baseURL, openVerticalMapList } from "./support.mjs";
 import { arm, seedChapterTwoDaily, seedChapterThree, seedChapterFive } from "./look_chapter_seeds.mjs";
 
 const t = (id) => `[data-test="${id}"]`;
@@ -28,9 +28,7 @@ async function pad(page, dir) {
 }
 const pressA = (page) => page.locator(t("vt-a")).tap();
 
-async function openMapList(page) {
-  await page.locator(t("vt-chip-list")).tap();
-}
+const openMapList = openVerticalMapList;
 
 /**
  * 作る場面のスミさんの説明のスポットライト（VPN32）の段: 画面全体を暗い幕で覆い、抜いた所が指す要素（target のセレクタに合う全部）を囲み、
@@ -144,17 +142,25 @@ async function assertPadHome(page, label, home = null) {
 }
 
 /** 第1章 DAY5 の昼の地図を、本物の日常ループ（runDaily）で出す。 */
-async function setupDaily(page, { slot = 0, talk = false, mapTutorial = false, awardTutorial = false } = {}) {
+async function setupDaily(page, { slot = 0, talk = false, mapTutorial = false, awardTutorial = false, registered = false } = {}) {
   await arm(page);
-  await page.evaluate(async ({ slot, talk, mapTutorial, awardTutorial }) => {
+  await page.evaluate(async ({ slot, talk, mapTutorial, awardTutorial, registered }) => {
     const core = await import("./js/core/state.js");
     const s = core.newGame();
     Object.assign(s, { phase: "daily", chapter: 1, day: 5, slot, money: 42000, stamina: 80, weatherSeed: 1234 });
     Object.assign(s.flags, { _morning_5: true, _errand_scout_done: true, _delivery_adam_done: true, _delivery_minto_done: true,
       _lime_tut: 1, _lime_opened: true, _intro_minto: true, known_name_minto: true });
     if (!mapTutorial) s.flags._vertical_map_tutorial_done = true;
-    // はじめてのアワードの案内（つむぎの♥5で、保存の時に知らせつきで取る）は award-tutorial-first-award だけで出す
+    // はじめてのアワードの案内は award-tutorial-first-award だけで出す
     if (!awardTutorial) s.flags._award_tutorial = 4;
+    // C.STATION で大会に登録し、パッキーのアプリも入れ終えたセーブ（AWD31: 地図を開くと「エントリー完了」を取る）
+    if (registered) { Object.assign(s.reel, { installed: true, introDone: true, settingGuideDone: true }); Object.assign(s.flags, { _c_station_registered: true, pakki_app_installed: true }); }
+    // 出たアワードの知らせを順に記録する（つむぎの♥5は、下の保存で知らせつきで取る）
+    if (awardTutorial) {
+      window.noticeLog = [];
+      new MutationObserver((records) => { for (const r of records) for (const n of r.addedNodes) if (n.dataset?.test === "award-notice") window.noticeLog.push(n.dataset.award); })
+        .observe(document.body, { childList: true });
+    }
     for (const id of ["minto", "naru", "adam", "tsumugi", "rio"]) s.met[id] = true;
     s.contacts.push("minto", "naru", "tsumugi");
     Object.assign(s.affinity, { minto: 40, sumi: 22, naru: 12, tsumugi: 66 });
@@ -171,7 +177,7 @@ async function setupDaily(page, { slot = 0, talk = false, mapTutorial = false, a
     (await import("./js/core/ui.js")).clearScreen();
     window.dailyRun = (await import("./js/daily/calendar.js")).runDaily({ untilDay: 14, nightEvents: {} })
       .catch((error) => { window.dailyError = String(error.stack || error); });
-  }, { slot, talk, mapTutorial, awardTutorial });
+  }, { slot, talk, mapTutorial, awardTutorial, registered });
   await page.locator("#screen .map:not(.done)").waitFor({ state: "attached", timeout: 20000 });
   await page.waitForFunction(() => !document.querySelector('.map[data-revealing="true"]'));
   await waitScene(page, "map");
@@ -745,10 +751,29 @@ await suite("look_vertical", async (check) => {
     }, { ...(skip ? SHORT : TALL), pageEntry: entry });
   }
 
-  // はじめてのアワードの案内（AWD25）: 知らせを出して取った時だけ、知らせが消えてから地図で MENU の赤い数字（AWD24）→
-  // MENU の「アワード」（AWD23）→ 一覧の「受け取る」・まだのアワードのヒント・集めた数を順に指す。知らせずに補った記録では出さない
-  await check("award-tutorial-first-award", async (page) => {
+  // はじめてのアワード（AWD31）: 大会に登録してパッキーが来る前に取ったアワードの知らせは、シーシャ作りなどの途中に出さず、
+  // 地図で「エントリー完了」を出した後に続けて出す。それより前に取ったものでは案内は始まらない
+  await check("award-notice-waits-for-first", async (page) => {
     await setupDaily(page, { awardTutorial: true });
+    const flag = () => page.evaluate(async () => (await import("./js/core/state.js")).state.flags._award_tutorial ?? 0);
+    await page.evaluate(async () => (await import("./js/core/awards.js")).grantAward("smoke_three_stars"));
+    await page.waitForTimeout(1500);
+    const before = await page.evaluate(async () => ({ log: window.noticeLog.slice(), earned: Object.keys((await import("./js/core/awards.js")).readAwards().earned) }));
+    assert.deepEqual(before.log, [], "before the first award no award notice shows");
+    assert(before.earned.includes("bond_tsumugi") && before.earned.includes("smoke_three_stars"), "the awards are still recorded");
+    assert.equal(await flag(), 0, "an award before the first one does not start the tutorial");
+    await page.evaluate(async () => (await import("./js/core/awards.js")).grantAward("first_entry"));
+    await page.waitForFunction(() => window.noticeLog.length >= 3, null, { timeout: 20000 });
+    const log = await page.evaluate(() => window.noticeLog.slice());
+    assert.equal(log[0], "first_entry", "the first award comes first");
+    assert(log.includes("bond_tsumugi") && log.includes("smoke_three_stars"), `the held notices follow ${log}`);
+    assert.equal(await flag(), 1, "the first award queues the tutorial");
+  }, { ...TALL, pageEntry: entry });
+
+  // はじめてのアワードの案内（AWD25・AWD31）: 大会に登録してパッキーのアプリが入った後、地図を開くと「エントリー完了」を取り、
+  // 知らせが消えてから地図で MENU の赤い数字（AWD24）→ MENU の「アワード」（AWD23）→ 一覧の「受け取る」・まだのアワードのヒント・集めた数を順に指す
+  await check("award-tutorial-first-award", async (page) => {
+    await setupDaily(page, { awardTutorial: true, registered: true });
     const menuBadge = page.locator(`${t("vt-chip-menu")} em:not(.fire)`);
     const flag = () => page.evaluate(async () => (await import("./js/core/state.js")).state.flags._award_tutorial ?? 0);
     /** 案内の抜いた所が、指す要素を囲み、吹き出しと重ならない */
@@ -760,27 +785,22 @@ await suite("look_vertical", async (check) => {
       return !!box?.width && hole.left <= box.left + 1 && hole.right >= box.right - 1 && hole.top <= box.top + 1 && hole.bottom >= box.bottom - 1
         && (coach.bottom <= hole.top + 1 || coach.top >= hole.bottom - 1);
     }, { test, selector, index }, { timeout: 8000 }).catch(() => assert.fail(`${test} step ${index} lights ${selector}`));
-    // 用意したセーブの保存で、つむぎの♥5（つむぎとの絆）を知らせつきで取っている → 案内を待ちにする
-    assert.equal(await flag(), 1, "an award earned with its notice queues the tutorial");
-    // ここからは知らせずに足した記録で確かめる: 赤い数字は増えるが、案内は待ちにならない
-    await page.evaluate(async () => { (await import("./js/core/state.js")).state.flags._award_tutorial = 0; });
-    await page.locator(t("vt-award-tutorial")).waitFor({ state: "detached" });
+    // 地図を開いた所（daily/calendar.js の chooseSpot）で「エントリー完了」→ その前の保存で取ったつむぎの♥5の知らせ
+    await page.waitForFunction(() => window.noticeLog.length >= 2, null, { timeout: 20000 });
+    assert.deepEqual(await page.evaluate(() => window.noticeLog.slice(0, 2)), ["first_entry", "bond_tsumugi"], "the first award, then the held one");
+    assert.equal(await flag(), 1, "the first award queues the tutorial");
     const base = await page.evaluate(async () => (await import("./js/core/awards.js")).unclaimedAwardCount());
     const red = (n) => n > 0 ? String(n) : "";
-    await page.evaluate(async () => (await import("./js/core/awards.js")).grantAwards(["holiday_short"], { notify: false }));
-    await page.waitForFunction((text) => document.querySelector('[data-test="vt-chip-menu"] em:not(.fire)')?.textContent === text, red(base + 1));
-    assert.equal(await flag(), 0, "a silent backfill does not start the tutorial");
-
-    // 知らせを出して取る → 知らせが消えたら地図の段
-    await page.evaluate(async () => (await import("./js/core/awards.js")).grantAward("smoke_three_stars"));
+    // 知らせが消えたら地図の段
     const coach = page.locator(`${t("vt-award-tutorial")}:not([hidden])`);
     await coach.waitFor({ timeout: 20000 });
-    assert.equal(await menuBadge.textContent(), red(base + 2), "the red number counts the rewards not yet claimed");
-    assert((await page.locator(t("vt-chip-menu")).getAttribute("aria-label")).includes(`受け取れるアワード ${base + 2}`));
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.awardNotice || ""), "", "the tutorial waits for the notices");
+    assert.equal(await menuBadge.textContent(), red(base), "the red number counts the rewards not yet claimed");
+    assert((await page.locator(t("vt-chip-menu")).getAttribute("aria-label")).includes(`受け取れるアワード ${base}`));
     await lit("vt-award-tutorial", '.vt-chip[data-id="menu"]', 1);
     await page.keyboard.press("m");
     assert.equal(await page.locator("#modal.show").count(), 0, "the M key does not open MENU under the tutorial");
-    for (const index of [2, 3]) {
+    for (const index of [2, 3, 4]) {
       await coach.getByRole("button", { name: "つぎへ", exact: true }).tap();
       await lit("vt-award-tutorial", '.vt-chip[data-id="menu"]', index);
     }
@@ -790,7 +810,7 @@ await suite("look_vertical", async (check) => {
     await waitScene(page, "sheet");
     await coach.waitFor();
     await lit("vt-award-tutorial", '.vt-chip[data-id="tab-awards"]', 1);
-    assert.equal(await page.locator(`${t("vt-chip-tab-awards")} em`).textContent(), red(base + 2));
+    assert.equal(await page.locator(`${t("vt-chip-tab-awards")} em`).textContent(), red(base));
     await page.waitForTimeout(1200);
     assert.equal(await scene(page), "sheet", "MENU stays mirrored while the tutorial covers it");
     await coach.getByRole("button", { name: "やってみる" }).tap();
@@ -860,9 +880,8 @@ await suite("look_vertical", async (check) => {
     })).sort((a, b) => b.y - a.y));
     const selectRow = async id => {
       await openMapList(page);
-      assert.equal(await page.locator(t("vt-chip-list")).getAttribute("aria-pressed"), "true");
       await page.locator(t("vt-row-" + id)).tap();
-      assert.equal(await page.locator(t("vt-chip-list")).getAttribute("aria-pressed"), "false");
+      assert.equal(await page.locator(t("vt-map-list")).isVisible(), false, "choosing a row closes the list");
     };
     // 斜め向かいの店より、Dr.fookah の下に並ぶ観音堂を優先する。
     await selectRow("shop");
@@ -967,6 +986,43 @@ await suite("look_vertical", async (check) => {
     }
     const choices = await page.locator(".vt-choice").allTextContents();
     assert(choices.length >= 2, `the reply cards mirror the engine's choices ${JSON.stringify(choices)}`);
+    // 返事の文は文節の切れ目（<wbr>）だけで折る（#4716。Safari は auto-phrase が効かず「相手ってど／んな」と語の途中で折れた）。
+    // 札の文の幅を狭めて何行にも折っても、どの行の頭も文節の頭（<wbr> の位置）になること。
+    const replyWraps = await page.evaluate(() => [...document.querySelectorAll(".vt-choice b")].map((b) => {
+      const starts = new Set([0]);
+      const chars = [];
+      for (const node of b.childNodes) {
+        if (node.nodeName === "WBR") { starts.add(chars.length); continue; }
+        for (let i = 0; i < node.textContent.length; i++) chars.push([node, i]);
+      }
+      const lineStarts = () => {
+        const out = [];
+        let top = -Infinity;
+        chars.forEach(([node, i], index) => {
+          const range = document.createRange(); range.setStart(node, i); range.setEnd(node, i + 1);
+          const rect = range.getBoundingClientRect();
+          if (rect.height && rect.top > top + rect.height / 2) { out.push(index); top = rect.top; }
+        });
+        return out;
+      };
+      // 文節ひとつが1行に入らない幅は、溢れを防ぐ折り返し（overflow-wrap: anywhere）の出番なので調べない
+      const widthOf = (index) => { const [node, i] = chars[index]; const r = document.createRange(); r.setStart(node, i); r.setEnd(node, i + 1); return r.getBoundingClientRect().width; };
+      const bounds = [...starts].sort((a, b) => a - b).concat(chars.length);
+      const longest = Math.max(...bounds.slice(1).map((end, k) => { let w = 0; for (let i = bounds[k]; i < end; i++) w += widthOf(i); return w; }));
+      const full = b.getBoundingClientRect().width, bad = [];
+      for (const ratio of [0.8, 0.6, 0.45]) {
+        if (full * ratio < longest + 1) continue;
+        b.style.width = `${full * ratio}px`;
+        for (const at of lineStarts()) if (!starts.has(at)) bad.push(`${ratio}: ${b.textContent.slice(0, at)}／${b.textContent.slice(at)}`);
+      }
+      b.style.width = "";
+      return { text: b.textContent, phrase: b.classList.contains("vt-ph"), wbr: starts.size - 1, breaks: getComputedStyle(b).wordBreak, bad };
+    }));
+    for (const reply of replyWraps) {
+      assert(reply.phrase && reply.breaks === "keep-all", `the reply is broken only at phrase boundaries ${JSON.stringify(reply)}`);
+      assert.deepEqual(reply.bad, [], `a reply wraps inside a word ${JSON.stringify(reply)}`);
+    }
+    assert(replyWraps.some((reply) => reply.wbr > 0), `the replies carry phrase breaks ${JSON.stringify(replyWraps)}`);
     // 何に対しての選択かの見出し（#4562 / #4589）: 選んでいる間は、テロップの直前の台詞と名前に替えて、「〇〇について聞かれている」の1行を出す（引用は出さない。画面を上へ押し上げない）
     const ask = await page.evaluate(() => {
       const node = document.querySelector('[data-test="vt-prompt"]');
@@ -1039,7 +1095,7 @@ await suite("look_vertical", async (check) => {
     const pinCount = pin.locator(".vt-guest-count");
     assert.equal(expected.length, 2);
     await waitScene(page, "map");
-    await page.locator(t("vt-chip-list")).click();
+    await openMapList(page);
     await page.locator(t("vt-row-tonari")).click();
     assert.equal(await name.textContent(), expected[0]);
     assert.equal(await category.textContent(), "シーシャ屋");
@@ -1063,7 +1119,7 @@ await suite("look_vertical", async (check) => {
     const more = await page.evaluate(() => window.openGuestMap(true));
     assert.equal(more.length, 3);
     await page.waitForFunction(() => document.querySelector('[data-test="pin-tonari"] .pin-people')?.children.length === 3);
-    await page.locator(t("vt-chip-list")).click();
+    await openMapList(page);
     await page.locator(t("vt-row-tonari")).click();
     assert.equal(await name.textContent(), more[0]);
     assert.equal(await count.textContent(), "+2");
@@ -1085,7 +1141,7 @@ await suite("look_vertical", async (check) => {
     await assertSignLayout();
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-sign-overview.png` });
     for (const [id, label] of [["shop", "ショップ"], ["kannon", "心得の盤"], ["axe_bar", "ミニゲーム"], ["rest", "自宅"]]) {
-      await page.locator(t("vt-chip-list")).click();
+      await openMapList(page);
       await page.locator(t(`vt-row-${id}`)).click();
       assert.equal(await category.textContent(), label);
       assert.equal(await category.locator("svg").count(), 1);
@@ -1093,6 +1149,68 @@ await suite("look_vertical", async (check) => {
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-type-${id}.png` });
     }
   }, { ...SHORT, hasTouch: false, isMobile: false, pageEntry: entry });
+
+  // 地図の「一覧」の札はセーブに替えた（#4716 OPF01・2026-12-04 オーナー「一覧はボツにしていいのでその代わりに」）。
+  // オートセーブは寝て日付が変わる時だけ。同じ日の途中は書かず、地図のセーブで今を残し、ロードで前のセーブへ戻る。
+  await check("map-save-button-and-bedtime-autosave", async page => {
+    await setupDaily(page);
+    const chips = await page.locator(".vt-chips .vt-chip").evaluateAll(nodes => nodes.map(node => node.dataset.id));
+    assert(chips.includes("save") && !chips.includes("list"), `map chips: ${chips.join(",")}`);
+    assert.equal((await page.locator(t("vt-chip-save")).innerText()).trim(), "セーブ");
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-save-chip.png` });
+    const saved = () => page.evaluate(async () => (await import("./js/core/state.js")).peekSave()?.money);
+    const setMoney = money => page.evaluate(async money => {
+      const core = await import("./js/core/state.js");
+      core.useBedtimeSaves(true);
+      core.state.money = money;
+      return core.save();
+    }, money);
+    assert.equal(await setMoney(51234), true, "a mid-day save is not a failure");
+    assert.equal(await saved(), 42000, "a mid-day save waits for bedtime");
+
+    await page.locator(t("vt-chip-save")).tap();
+    await waitScene(page, "menu");
+    const lead = page.locator(".vt-shell .vt-glass.ask");
+    assert.equal((await lead.innerText()).replaceAll("\u2060", ""), "寝ると自動でセーブします。前のセーブ：第1章 DAY 5・昼");
+    // 「DAY 5」「前のセーブ：」の途中では折らない（2行で、2行目は「前のセーブ：」から）
+    const leadLines = await lead.locator(".vt-text").evaluate(node => {
+      const range = document.createRange(), rows = new Map();
+      const text = node.firstChild;
+      for (let i = 0; i < text.length; i++) {
+        range.setStart(text, i); range.setEnd(text, i + 1);
+        const rect = range.getClientRects()[0];
+        if (!rect) continue;
+        const top = Math.round(rect.top);
+        rows.set(top, (rows.get(top) || "") + text.data[i]);
+      }
+      return [...rows.values()].map(row => row.replaceAll("\u2060", ""));
+    });
+    assert.deepEqual(leadLines, ["寝ると自動でセーブします。", "前のセーブ：第1章 DAY 5・昼"]);
+    assert.deepEqual(await page.locator(`${t("vt-menu-choices")} .vt-choice b`).allInnerTexts(), ["セーブする", "ロードする", "閉じる"]);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-save-sheet.png` });
+    await page.locator(t("vt-map-save-now")).tap();
+    await waitScene(page, "map");
+    assert.equal(await saved(), 51234, "the map save writes the current progress");
+    await page.locator(`${t("autosave-notice")}:text("セーブしました")`).waitFor();
+
+    assert.equal(await setMoney(99999), true);
+    assert.equal(await saved(), 51234);
+    await page.locator(t("vt-chip-save")).tap();
+    await waitScene(page, "menu");
+    await page.locator(t("vt-map-save-load")).tap();
+    await page.locator(t("vt-map-load-confirm")).waitFor();
+    assert.match((await page.locator(".vt-shell .vt-glass.ask").innerText()).replaceAll("\u2060", ""), /^前のセーブ（第1章 DAY 5・昼）から再開します。/);
+    await page.locator(t("vt-map-load-confirm")).tap();
+    // 読み直してタイトルを飛ばし、前のセーブの日から再開する（その日の流れは本編のまま）
+    await page.waitForEvent("load");
+    await page.locator("#boot").waitFor({ state: "detached", timeout: 30000 });
+    await page.locator('.vt-shell[data-scene="vn"], #screen .map').first().waitFor({ state: "attached", timeout: 30000 });
+    assert.equal(await page.locator('[data-test="title-new"]').count(), 0, "loading skips the title");
+    assert.deepEqual(await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      return [state.money, state.day];
+    }), [51234, 5], "loading resumes the last save");
+  }, { ...TALL, pageEntry: entry });
 
   await check("map-chapter-planner", async page => {
     await page.evaluate(async () => {
@@ -1616,6 +1734,24 @@ await suite("look_vertical", async (check) => {
     assert.match(poster.name, /鳴切/);
     assert.equal(poster.quote, poster.live, "the line is read from the engine's cut-in");
     assert(poster.tag.length > 0);
+    // ふりがなは漢字の真上（#4716）: ブラウザの ruby 要素を使わず、漢字の箱の中央に置く。傾き（skewX）のずれも戻すので、
+    // ふりがなの中央と漢字の中央の横のずれは字の1割未満。ふりがなは帯の内側（帯の縁にかけない）
+    await page.waitForTimeout(1200); // 帯と名前の入りの動き（〜0.9秒）が終わってから測る
+    const rubies = await page.evaluate(() => {
+      const inBand = (x, y) => document.elementsFromPoint(x, y).some((node) => node.classList?.contains("vt-cv-band"));
+      return [...document.querySelectorAll(".vt-cv .vt-cv-name .vt-cv-rb")].map((rb) => {
+        const baseRange = document.createRange(); baseRange.selectNodeContents(rb.firstChild);
+        const rtRange = document.createRange(); rtRange.selectNodeContents(rb.querySelector(".vt-cv-rt"));
+        const base = baseRange.getBoundingClientRect(), rt = rtRange.getBoundingClientRect();
+        const em = base.width / [...rb.firstChild.textContent].length;
+        return { base: rb.firstChild.textContent, ruby: rt.width ? rb.querySelector(".vt-cv-rt").textContent : "",
+          dx: Math.round(((rt.left + rt.width / 2) - (base.left + base.width / 2)) / em * 100) / 100,
+          above: rt.bottom < base.top + base.height / 2, inBand: inBand(rt.left + 1, rt.top - 1) && inBand(rt.right - 1, rt.top - 1) };
+      });
+    });
+    assert.equal(await page.locator(".vt-cv ruby").count(), 0, "no native ruby (its placement differs between Safari and Chrome)");
+    assert.deepEqual(rubies.map((r) => [r.base, r.ruby]), [["鳴切", "なるぎれ"], ["亮太", "りょうた"]]);
+    for (const ruby of rubies) assert(Math.abs(ruby.dx) < 0.1 && ruby.above && ruby.inBand, `the reading sits right above its kanji inside the band ${JSON.stringify(ruby)}`);
     await waitScene(page, "vn", 15000);
   }, { ...TALL, pageEntry: entry });
 

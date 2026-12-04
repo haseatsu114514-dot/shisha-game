@@ -782,8 +782,8 @@ export function mountReel(host, { delay = 500 } = {}) {
   const queue = state.reel.pending;
   const notice = !!state.reel.settingNotice;
   if (!queue.length && !notice) return Promise.resolve();
-  // 抽選済みの列を保存してから演出を再生する。保存できなければ結果は次の再生まで保留する。
-  if (!save({ quiet: true })) return Promise.resolve();
+  // 抽選済みの列を保存してから演出を再生する。保存できなければ結果は次の再生まで保留する（寝る時のオートセーブでもその場で書く）。
+  if (!save({ quiet: true, force: true })) return Promise.resolve();
   busy = true; // 初回説明の待機中も、再マウントで別の演出を始めない。
   current = (async () => {
     try {

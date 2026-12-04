@@ -1278,6 +1278,12 @@
       "run": ["node remake/test/save_failed_notice.mjs"]
     },
     {
+      "id": "save-bedtime",
+      "title": "日常のオートセーブは寝て日付が変わる時と章・大会の区切りだけ。大会などは毎回、地図のセーブ・くじの結果・更新の読み直しはその場で書く（#4716 OPF01）",
+      "kind": "quick",
+      "run": ["node remake/test/save_bedtime.mjs"]
+    },
+    {
       "id": "save-fixtures",
       "title": "凍結した過去の版のセーブ（remake/test/fixtures/saves）が今の版で読め、保存し直しても同じ形になる（#3726 B-7）",
       "kind": "quick",
@@ -5705,6 +5711,24 @@
       ],
       "run": [
         "node remake/test/browser/portrait_live_scenes.mjs"
+      ]
+    },
+    {
+      "id": "vertical-pc",
+      "title": "PC（横長の窓）で縦画面の様式: 起動画面とロード画面は真ん中の縦の列に見えて出る（真っ暗にならない）・押すと縦のタイトル・横持ちのスマホは今までどおり（VPC01）",
+      "kind": "browser",
+      "weight": 0.4,
+      "timeout": 4,
+      "paths": [
+        "remake/index.html",
+        "remake/css/loading.css",
+        "remake/css/bundle-2.css",
+        "remake/js/core/loading.js",
+        "remake/test/browser/vertical_pc.mjs",
+        "tools/ci/test_ci.mjs"
+      ],
+      "run": [
+        "node remake/test/browser/vertical_pc.mjs"
       ]
     },
     {

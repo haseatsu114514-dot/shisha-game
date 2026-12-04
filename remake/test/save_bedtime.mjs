@@ -1,0 +1,126 @@
+// 寝る時のオートセーブ（#4716 OPF01・2026-12-04 オーナー「オートセーブは基本的に寝た時ぐらいに寄せたい」
+// 「マップのメニューUIからセーブ/ロード……セーブボタンを作る＋寝てもセーブ」）。core/state.js の useBedtimeSaves。
+// 確かめること: 日常の同じ日の途中の save() は端末へ書かない（true を返す）／大会など日常でない場面は毎回書く／寝て日付が変わる・章や場面が変わると書いて知らせる／
+// 地図のセーブ（saveNow）・くじやスロットの先行保存（force）・タイトルへ戻る時は、その場で書く／読み込んだ日の途中も書かない／
+// 行動の一時保留は今までどおり書かない／アワードなどの記録のための処理は書かない時も止めない。
+import assert from "node:assert/strict";
+import * as core from "../js/core/state.js";
+import { on } from "../js/core/bus.js";
+
+const files = new Map();
+globalThis.localStorage = {
+  getItem: (key) => files.get(key) ?? null,
+  setItem(key, value) { files.set(key, String(value)); },
+  removeItem(key) { files.delete(key); },
+};
+const notices = [];
+on("autosave-saved", () => notices.push("auto"));
+on("manual-saved", () => notices.push("manual"));
+const disk = () => JSON.parse(files.get(core.SAVE_KEY));
+
+core.useBedtimeSaves(true);
+assert.equal(core.bedtimeSavesOn(), true);
+core.newGame();
+Object.assign(core.state, { phase: "daily", day: 3, slot: 0, money: 1000 });
+assert.equal(core.save(), true);
+assert.deepEqual([disk().day, disk().money], [3, 1000], "a new game is written at its first save");
+assert.deepEqual(notices, [], "the first write of a new game is quiet");
+
+// 同じ日の途中（会話・店・地図の移動）は書かない
+core.state.money = 800; core.state.slot = 1;
+assert.equal(core.save(), true, "a deferred save still reports success to the game");
+assert.deepEqual([disk().money, disk().slot], [1000, 0], "a save within the same day is not written");
+assert.deepEqual(notices, [], "nothing is announced during the day");
+
+// 地図のセーブ: その場で書いて「セーブしました」
+assert.deepEqual(core.saveNow(), { saved: true, conflict: false });
+assert.deepEqual([disk().money, disk().slot], [800, 1], "the map's save button writes right away");
+assert.deepEqual(notices, ["manual"]);
+
+// くじ・スロットの結果を演出の前に（force）。知らせは出さない
+core.state.money = 500;
+assert.equal(core.save({ force: true }), true);
+assert.equal(disk().money, 500, "kuji/slot results are written before their animation");
+assert.deepEqual(notices, ["manual"], "a forced save within the day is not announced as an autosave");
+
+// タイトルへ戻る（scenes/saves.js の returnToTitle）も、その場で書く
+core.state.money = 450;
+assert.equal(core.autoSaveResult({ force: true }).saved, true);
+assert.equal(disk().money, 450);
+
+// 寝て日付が変わる: 書いて「オートセーブしました」
+core.state.money = 300;
+core.state.day = 4; core.state.slot = 0;
+assert.equal(core.save(), true);
+assert.deepEqual([disk().day, disk().money], [4, 300], "sleeping into the next day writes the autosave");
+assert.deepEqual(notices, ["manual", "auto"]);
+core.state.money = 200;
+core.save();
+assert.equal(disk().money, 300, "the rest of the new day is not written");
+
+// 大会に入る（場面が変わる）も区切り
+core.state.phase = "tournament";
+core.save();
+assert.deepEqual([disk().phase, disk().money], ["tournament", 200], "entering the tournament is a checkpoint");
+assert.deepEqual(notices, ["manual", "auto", "auto"]);
+// 日常でない場面（大会の勝敗・冒頭・後日談）は、同じ日の途中も今までどおり書く。知らせは出さない
+core.state.tournament = { victory: { step: 0, revealed: false } };
+core.save();
+assert.deepEqual(disk().tournament, { victory: { step: 0, revealed: false } }, "a tournament result is written right away");
+assert.deepEqual(notices, ["manual", "auto", "auto"], "saves inside the tournament are quiet");
+// 章が変わるのも区切り
+core.state.chapter = 2; core.state.phase = "daily"; core.state.day = 15;
+core.save();
+assert.deepEqual([disk().chapter, disk().day], [2, 15], "a new chapter is a checkpoint");
+
+// 読み込んだ日の途中も書かない（ロードはその日の保存から再開する）
+core.state.money = 99;
+assert.equal(core.load().money, 200, "load returns to the last written save");
+core.state.money = 77;
+core.save();
+assert.equal(disk().money, 200, "after a load, the same day is still not written");
+const quiet = notices.length;
+core.state.day = 16;
+core.save();
+assert.equal(disk().day, 16);
+assert.equal(notices.length, quiet + 1, "the next night after a load is announced");
+
+// 行動の一時保留は、地図のセーブでも書かない
+const release = core.holdActionSave(core.state);
+core.state.money = 5;
+assert.equal(core.saveNow().saved, false);
+assert.notEqual(disk().money, 5);
+release();
+
+// 新しい版への更新・読み込み失敗の読み直し（main.js の resumeAfterUpdate）: 書かずにおいたその日の最後の save() の時点を書く。
+// save() を呼んでいない途中の変化（場面の途中）は入れない
+core.state.money = 40;
+core.save();
+const beforeFlush = disk().money;
+assert.notEqual(beforeFlush, 40, "the day is still deferred");
+core.state.money = 41; // save() の後の、まだ区切りでない変化
+const flushNotices = notices.length;
+assert.equal(core.flushPendingSave(), true);
+assert.equal(disk().money, 40, "a system reload keeps the day's last save point");
+assert.equal(notices.length, flushNotices, "flushing before a reload is quiet");
+assert.equal(core.flushPendingSave(), true, "nothing left to flush");
+assert.equal(disk().money, 40);
+// 書いた後は、同じ日の続きはまた書かない
+core.state.money = 39;
+core.save();
+assert.equal(disk().money, 40);
+// 別のタブが AUTO を変えていたら上書きしない
+files.set(core.SAVE_KEY, JSON.stringify({ ...disk(), money: 1 }));
+assert.equal(core.flushPendingSave(), false, "another tab's save is not overwritten");
+assert.equal(disk().money, 1);
+core.load();
+// 読み込むと書かずにおいた分は捨てる（ロードは前のセーブへ戻る）
+assert.equal(core.flushPendingSave(), true);
+assert.equal(disk().money, 1, "a load drops the deferred progress");
+
+// 毎回書く設定（node の検査・自動操作のブラウザの検査）では今までどおり
+core.useBedtimeSaves(false);
+core.state.money = 1234;
+core.save();
+assert.equal(disk().money, 1234, "with bedtime saves off, every save writes");
+console.log("save_bedtime OK: written at night, chapter and tournament turns, the map's save and forced results; not during the day");

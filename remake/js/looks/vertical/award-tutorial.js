@@ -5,8 +5,10 @@
 //   ① 地図: MENU の赤丸（まだ受け取っていないご褒美の数）。「やってみる」で MENU を開く
 //   ② MENU: アワードの札。「やってみる」でアワードの一覧を開く
 //   ③ アワードの一覧: 「受け取る」・まだのアワードのヒント・集めた数（周回しても消えない）
-// きっかけは獲得の知らせ（core/awards.js の "award-earned"。いま遊んでいるセーブで、知らせを出して獲得した時）。
-// セーブ枠・コレクションから知らせずに補った過去の記録では出さない（「初アワード獲得したとき」）。
+// きっかけは、はじめてのアワード「エントリー完了」（core/awards-data.js の FIRST_AWARD）を知らせを出して取った時。
+// C.STATION で大会に登録し、パッキーのアプリが入った後、はじめて地図に戻った時に出る（daily/calendar.js の chooseSpot）ので、
+// シーシャ作りなどの場面の途中では始まらない（同日「初アワードは他のシーンを邪魔しないやつを入れたい」「スロットが解禁されてからがいい
+// パッキーのアプリを入れたから出てくる感じで」「最初のアワードはスロット関連は嫌だ」AWD31）。
 // 進み具合は state.flags._award_tutorial（1: 獲得した・①待ち 2: ①済み 3: ②済み 4: 全部済み・スキップ）。
 // core/carry.js で次の周回へ引き継ぐ（ui）。①は地図の案内（_vertical_map_tutorial_done）の後で、獲得の知らせが消えてから出す。
 // 途中で閉じた時（MENU を閉じた・一覧を閉じた）は、次にその画面を開いた時に続きを出す。横画面では出さない（地図の案内と同じ）。
@@ -15,6 +17,7 @@ import { save, state } from "../../core/state.js";
 import { el } from "../../core/util.js";
 import { on } from "../../core/bus.js";
 import { createSpotlight } from "./craft/tutorial.js";
+import { FIRST_AWARD } from "../../core/awards-data.js";
 
 export const AWARD_TUTORIAL_FLAG = "_award_tutorial";
 export const AWARD_TUTORIAL_DONE = 4;
@@ -24,9 +27,10 @@ const FACE = "ui/face_icons/new/face_pakki.webp";
 /** 段（target は下の pick の名前）。パッキーの台詞は2行まで・文末に「。」を付けない。ボタンの表記（MENU・アワード・受け取る）と合わせる */
 export const AWARD_TUTORIAL_STEPS = Object.freeze({
   map: Object.freeze([
-    { target: "menu", label: "アワード", say: "ぷぷぷっ！ はじめてのアワード獲得だよッ！" },
+    { target: "menu", label: "アワード", say: "ぷぷぷっ！ 大会にエントリーしたキミに、はじめてのアワードッ！" },
+    { target: "menu", say: "これからはキミのがんばりを、ボクがアワードにして記録するよ♪" },
     { target: "menu", say: "MENUの赤い数字は、まだ受け取ってないご褒美の数ッ" },
-    { target: "menu", say: "さあ君ィ、MENUを開いてご褒美を受け取っちゃおう！" },
+    { target: "menu", say: "さあキミ、MENUを開いてご褒美を受け取っちゃおう！" },
   ]),
   menu: Object.freeze([
     { target: "awards", label: "アワード", say: "ここで、アワードの一覧とご褒美が見られるよッ" },
@@ -44,8 +48,8 @@ function advance(to) {
   state.flags[AWARD_TUTORIAL_FLAG] = Math.max(stage(), to);
 }
 
-// はじめて知らせを出して獲得したら、案内を待ちにする（その場の画面には重ねず、次に地図へ戻った時に①を出す）
-on("award-earned", () => { if (state?.flags && stage() === 0) advance(1); });
+// はじめてのアワード（パッキーのアプリ）を知らせを出して取ったら、案内を待ちにする（地図で知らせが消えてから①を出す）
+on("award-earned", (event) => { if (event?.id === FIRST_AWARD && state?.flags && stage() === 0) advance(1); });
 
 /** 案内の一枚（スポットライト・つぎへ・スキップ）。go: 最後の「やってみる」、skip: 「スキップ」 */
 function createCoach({ test, pick, go, skip }) {

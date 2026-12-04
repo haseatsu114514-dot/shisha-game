@@ -19,7 +19,7 @@ const kuji = readJson("data/kuji.json");
 const equipmentList = readJson("data/equipment.json").equipment;
 const equipment = Object.fromEntries(equipmentList.map(e => [e.id, e]));
 const flavors = Object.fromEntries(readJson("data/flavors.json").flavors.map(f => [f.id, f]));
-const { KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_MAX, kujiTicketsPerDraw } = await import("../js/core/rules.js");
+const { KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_MAX, KUJI_TICKET_HARD_MAX, kujiTicketsPerDraw } = await import("../js/core/rules.js");
 
 const { DB } = await import("../js/core/data.js");
 DB.flavors = Object.values(flavors);
@@ -118,6 +118,14 @@ for (const [n, reason] of [[0, "x"], [-1, "x"], [1.5, "x"], ["1", "x"], [1, ""],
 assert.equal(T.grantKujiTickets(KUJI_TICKET_MAX + 500, "delivery", w), KUJI_TICKET_MAX - 1, "上限を超える分は渡さない");
 assert.equal(w.kujiTickets, KUJI_TICKET_MAX);
 assert.equal(T.grantKujiTickets(1, "delivery", w), 0);
+// 旧券の換算で上限を超えた残高（#4775）: 数える・使うはそのまま。渡す処理では切り下げも追加もしない
+w = { kujiTickets: 1200 };
+assert.equal(T.kujiTickets(w), 1200, "換算分は上限を超えても数える");
+assert.equal(T.grantKujiTickets(20, "kuji_dupe", w), 0, "上限以上では追加しない");
+assert.equal(w.kujiTickets, 1200, "渡す処理で残高を上限まで切り下げない");
+assert.equal(T.spendKujiTickets(200, w), true);
+assert.equal(w.kujiTickets, 1000, "支払いは換算分から使える");
+assert.equal(T.kujiTickets({ kujiTickets: KUJI_TICKET_HARD_MAX + 500 }), KUJI_TICKET_HARD_MAX, "保存上の上限より上は数えない");
 w = { kujiTickets: 6 };
 assert.equal(T.spendKujiTickets(2, w), true);
 assert.equal(w.kujiTickets, 4);
@@ -148,7 +156,7 @@ const drawSource = pick(/^async function draw\(g, box, pay = "money"\) \{[\s\S]*
 const ticketSource = readText("remake/js/daily/kuji-tickets.js").replace(/^import .*;\s*$/gm, "").replace(/\bexport /g, "");
 function setup({ owned = [], money = 0, tickets = 0 } = {}) {
   const ctx = {
-    DB: { equipById: equipment }, KUJI_TICKET_MAX, kujiTicketsPerDraw, FLAVOR_BOX_GRAMS: 50, saves: 0,
+    DB: { equipById: equipment }, KUJI_TICKET_MAX, KUJI_TICKET_HARD_MAX, kujiTicketsPerDraw, FLAVOR_BOX_GRAMS: 50, saves: 0,
     state: { owned: [...owned], goods: [], flavorStock: {}, money, kujiTickets: tickets, day: 7 },
     addMoney(n) { ctx.state.money += n; },
     addFlavorStock(id, grams) { ctx.state.flavorStock[id] = (ctx.state.flavorStock[id] || 0) + grams; },
@@ -252,7 +260,7 @@ s = core.load();
 assert.equal(s.kujiTickets, 3, "くじ券はSAVE/LOADで残る");
 assert(s.owned.includes("stand_custom_melty"));
 assert.equal(s.kuji.g20000.drawn, 1);
-for (const [raw, want] of [[-2, 0], ["5", 0], [2.5, 0], [500, 500], [KUJI_TICKET_MAX + 1, KUJI_TICKET_MAX], [undefined, 0]]) {
+for (const [raw, want] of [[-2, 0], ["5", 0], [2.5, 0], [500, 500], [1200, 1200], [KUJI_TICKET_HARD_MAX + 1, KUJI_TICKET_HARD_MAX], [undefined, 0]]) {
   const saved = JSON.parse(localStorage.getItem(core.SAVE_KEY));
   if (raw === undefined) delete saved.kujiTickets; else saved.kujiTickets = raw;
   localStorage.setItem(core.SAVE_KEY, JSON.stringify(saved));

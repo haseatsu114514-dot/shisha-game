@@ -25,18 +25,30 @@ const events = [];
 on("award-earned", e => events.push(e.id));
 const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0; };
 
-// ---- 一覧: 64個（ゲーム系29・ユニーク系16・人ごと19）、IDは一意、絵と等級の杯がある
+// ---- 一覧: 65個（ゲーム系30・ユニーク系16・人ごと19）、IDは一意、絵と等級の杯がある
 {
-  assert.equal(D.AWARDS.length, 64);
-  assert.equal(D.AWARDS.filter(a => a.kind === "game").length, 29);
+  assert.equal(D.AWARDS.length, 65);
+  assert.equal(D.AWARDS.filter(a => a.kind === "game").length, 30);
   assert.equal(D.AWARDS.filter(a => a.kind === "unique").length, 16);
   assert.equal(D.AWARDS.filter(a => a.kind === "character").length, 19);
   assert.equal(D.AWARDS.filter(a => a.id.startsWith("lover_")).length, 0, "恋人は♥5に一本化（恋人は♥5でないとなれない）");
-  assert.equal(new Set(D.AWARDS.map(a => a.id)).size, 64, "ids are unique");
+  assert.equal(new Set(D.AWARDS.map(a => a.id)).size, 65, "ids are unique");
   // プラチナは4つ（2026-12-03 オーナー「プラチナも何種か欲しい　8股とか大変なやつで」）
   assert.deepEqual(D.AWARDS.filter(a => a.tier === "platinum").map(a => a.id), ["platinum", "board_all", "bonds_all", "all_awards", "lovers_8", "harem_clear"]);
-  assert.equal(D.PLATINUM_TARGETS.length, 39);
+  assert.equal(D.PLATINUM_TARGETS.length, 40);
   assert.equal(D.AWARD_BY_ID.harem_clear.name, "ヤマタノオロチ");
+  // はじめてのアワード（AWD31）: 大会のエントリー（スロットの話にはしない）。一覧の先頭のブロンズで、地図に戻った時だけ出す（保存の判定 AWARD_CHECKS では取らない）
+  assert.equal(D.FIRST_AWARD, "first_entry");
+  assert.equal(D.AWARDS[0].id, D.FIRST_AWARD);
+  assert.equal(D.AWARD_BY_ID.first_entry.tier, "bronze");
+  assert.doesNotMatch(D.AWARD_BY_ID.first_entry.name + D.AWARD_BY_ID.first_entry.condition, /スロット|パッキー/, "最初のアワードはスロットの話にしない");
+  {
+    const calendar = fs.readFileSync(new URL("../js/daily/calendar.js", import.meta.url), "utf8");
+    assert.match(calendar, /function chooseSpot\(options\) \{[^}]*grantFirstAward\(\);/, "地図を開く時（chooseSpot）に出す");
+    assert.match(calendar, /_c_station_registered[^\n]*_pakki_first_spin_pending/, "大会の登録と、パッキーの最初の一回の演出が終わってから");
+    const notice = fs.readFileSync(new URL("../js/core/award-notice.js", import.meta.url), "utf8");
+    assert.match(notice, /held\.push\(payload\)/, "はじめてのアワードより前の知らせは後に回す");
+  }
   assert(D.AWARD_BY_ID.platinum.condition.includes(`${D.PLATINUM_TARGETS.length}個`), "煙の殿堂の条件の数は対象の数と同じ");
   assert.deepEqual(D.AUTO_AWARDS.map(r => r.id), ["platinum", "bonds_all", "all_awards"], "煙のすべては最後");
   assert.equal(D.AUTO_AWARDS.at(-1).requires.length, D.AWARDS.length - 1);
@@ -77,7 +89,7 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
     assert(a.name && a.condition, `${a.id}: name and condition`);
     assert(hasFile(D.awardIcon(a.id)), `${a.id}: icon file`);
     // 獲得前の判定は state から読むか、確定した所から授与する（SSS・手札のままで）。プラチナは自動
-    assert(Object.hasOwn(A.AWARD_CHECKS, a.id) || ["craft_s", "craft_ss", "smoke_three_stars", "no_shuffle", "axe_ace"].includes(a.id) || D.AUTO_AWARDS.some(r => r.id === a.id), `${a.id}: has a trigger`);
+    assert(Object.hasOwn(A.AWARD_CHECKS, a.id) || ["craft_s", "craft_ss", "smoke_three_stars", "no_shuffle", "axe_ace", D.FIRST_AWARD].includes(a.id) || D.AUTO_AWARDS.some(r => r.id === a.id), `${a.id}: has a trigger`);
   }
   for (const frame of Object.values(D.AWARD_FRAMES)) assert(hasFile(frame), `${frame} exists`);
   // プラチナの対象は人ごとのアワードを除く22個
@@ -297,7 +309,7 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   assert.deepEqual(A.grantAward("harem_clear"), ["harem_clear"]);
   assert.deepEqual(A.grantAward("board_all"), ["board_all", "all_awards"]);
   stats = A.awardStats();
-  assert.deepEqual([stats.earned, stats.total, stats.rate], [64, 64, 100]);
+  assert.deepEqual([stats.earned, stats.total, stats.rate], [65, 65, 100]);
 }
 
 // ---- 人ごとのアワードの名前と顔を出してよい人: 会った人だけ。シェイクは正体が明かされるまで伏せる
