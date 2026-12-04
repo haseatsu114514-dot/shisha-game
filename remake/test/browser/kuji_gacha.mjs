@@ -28,6 +28,17 @@ const stack = (page, grade, front, drawn = 0) => page.evaluate(([grade, front, d
   box.drawn = drawn;
 }, [grade, front, drawn]);
 const tap = (page, test) => page.locator(`[data-test="${test}"]`).click();
+// 回数を選ぶ（GCH22: 1・5・10回のボタンは、回数の − ＋ と「最大」にまとめた）。表示は「1回」「5連」
+async function setCount(page, grade, n) {
+  const value = page.locator(`[data-test="kuji-${grade}-count"]`);
+  for (let i = 0; i < 12; i++) {
+    const now = Number((await value.innerText()).replace(/[^0-9]/g, ""));
+    if (now === n) return;
+    await tap(page, `kuji-${grade}-${now < n ? "more" : "less"}`);
+  }
+  throw new Error(`回数を ${n} にできない`);
+}
+const drawN = async (page, grade, n) => { await setCount(page, grade, n); await tap(page, `kuji-${grade}`); };
 const gone = (page, test) => page.locator(`[data-test="${test}"]`).waitFor({ state: "detached" });
 const saved = page => page.evaluate(() => JSON.parse(localStorage.getItem(G.core.SAVE_KEY)));
 // 上級機材くじ（g5000）の景品の番号: 0＝S賞 くるみ材と真鍮の台、1〜3＝A賞、4＝B賞 東京の葉 3種セット、5〜8＝C賞
@@ -180,7 +191,7 @@ await suite("kuji-gacha", async check => {
   await check("ten-pull-showcase-and-grid", async page => {
     await setup(page, { owned: ["lotos_plus"] });
     await stack(page, "g5000", [B, S, A, C, C, B, 6, 6, 7, 8]); // A＝ロートスプラスHMD（持っているので中古買い取り）
-    await tap(page, "kuji-g5000-10");
+    await drawN(page, "g5000", 10);
     await page.locator('.mo-garagara[data-mode="multi"]').waitFor();
     assert.equal(await page.locator(".kuji-multi-panel.kj-wait").count(), 1, "結果はガラガラのあと");
     await tap(page, "kuji-skip");
@@ -213,7 +224,7 @@ await suite("kuji-gacha", async check => {
   await check("ten-pull-flip-all", async page => {
     await setup(page);
     await stack(page, "g5000", [S, B, C, C, B, 6, 6, 7, 8, B]);
-    await tap(page, "kuji-g5000-10");
+    await drawN(page, "g5000", 10);
     await tap(page, "kuji-skip");
     // 結果のボタンは、くじの木と真鍮の見た目（共通の紙とラベンダーのボタンのままにしない。LK22）
     const ink = (selector) => page.locator(selector).evaluate((node) => getComputedStyle(node).color);
@@ -233,7 +244,8 @@ await suite("kuji-gacha", async check => {
     // 連続（ラストワン賞込みで11枚）: SKIP と札の文字とボタンが実寸で小さすぎない
     await page.evaluate(() => { const box = G.core.state.kuji.g5000; box.drawn = box.order.length - 10; });
     await page.locator('[data-tab="sell"]').click(); await page.locator('[data-tab="kuji"]').click();
-    const ten = page.locator('[data-test="kuji-g5000-10"]');
+    await setCount(page, "g5000", 10);
+    const ten = page.locator('[data-test="kuji-g5000"]');
     await ten.scrollIntoViewIfNeeded(); await ten.click();
     assert((await page.locator('[data-test="kuji-skip"]').boundingBox()).height >= 39.5, "SKIP は実寸40px以上");
     await tap(page, "kuji-skip");
@@ -251,6 +263,7 @@ await suite("kuji-gacha", async check => {
     await stack(page, "g5000", [S]);
     await page.evaluate(() => { G.core.state.kuji.g5000.emptyDay = null; });
     await page.locator('[data-tab="sell"]').click(); await page.locator('[data-tab="kuji"]').click();
+    await setCount(page, "g5000", 1); // 選んだ回数は画面を開き直しても残るので、1回へ戻す
     const one = page.locator('[data-test="kuji-g5000"]');
     await one.scrollIntoViewIfNeeded(); await one.click();
     await tap(page, "kuji-skip");
@@ -277,7 +290,7 @@ await suite("kuji-gacha", async check => {
     assert.equal(await page.locator("canvas.kj-fx").count(), 0);
     await tap(page, "kuji-reveal");
     await gone(page, "kuji-reveal");
-    await tap(page, "kuji-g5000-5");
+    await drawN(page, "g5000", 5);
     await page.locator(".kuji-multi-panel.kj-in").waitFor();
     await page.locator(".kuji-multi-panel.kj-complete").waitFor();
     assert.equal(await page.locator(".kuji-short").count(), 5);

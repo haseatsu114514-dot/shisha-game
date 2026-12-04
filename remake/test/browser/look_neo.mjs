@@ -1643,7 +1643,8 @@ async function shopScreen(page, { phone }) {
     assert(on, `${tab} の売り場へ移れる`);
   }
   await press(page, page.locator('.shop-tab[data-tab="kuji"]'));
-  const lineup = await page.locator(".kuji-lineup-item").first().evaluate((node) => ({ fill: getComputedStyle(node).backgroundColor, ink: getComputedStyle(node.querySelector(".kuji-lineup-name")).color }));
+  // 当たる物の一覧（GCH22: A・B・C賞とラストワン賞を1行ずつ）は夜紫の札に白い字
+  const lineup = await page.locator(".kuji-prize").first().evaluate((node) => ({ fill: getComputedStyle(node).backgroundColor, ink: getComputedStyle(node.querySelector(".kuji-prize-names")).color }));
   assert(light(lineup.ink.match(/[\d.]+/g).slice(0, 3).map(Number)), `くじの景品の名前は白 ${JSON.stringify(lineup)}`);
   // 店を出る。
   await press(page, page.locator('[data-test="shop-leave"]'));
