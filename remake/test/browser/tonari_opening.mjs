@@ -72,6 +72,7 @@ await suite("tonari-opening", async check => {
 
       await page.evaluate(() => O531.controller.abort());
       await page.waitForFunction(() => O531.done);
+      await opening.waitFor({ state: "detached" });
       await assertClean(page);
     }, { pageEntry: portraitEntry.href, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   }
