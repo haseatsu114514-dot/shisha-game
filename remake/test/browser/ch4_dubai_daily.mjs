@@ -293,9 +293,9 @@ await suite("ch4-dubai-daily", async check => {
     assert.equal(await festa.locator(".pin-status").innerText(), "今夜の予定");
     assert.match(await festa.getAttribute("aria-label"), /今夜の予定.*今日が期限/);
     assert.equal(await page.locator(dt("pin-ch4_dubai_souq")).getAttribute("data-objective"), "DAY 8まで");
+    // 「用事」の札は地図の再編（#4729）で無くなった。期限は一覧の並び・行・名前の札で届く。
     await page.locator(dt("vt-chip-list")).tap();
-    await page.locator(dt("vt-row-ch4_dubai_cafe")).tap();
-    await page.locator(dt("vt-chip-next")).tap();
+    await page.locator(dt("vt-row-ch4_dubai_festa")).tap();
     assert.match(await page.locator(dt("vt-map-name")).innerText(), /FESTA.*今日が期限/s);
     assert.equal(await cafe.locator(".evt-badge.story").innerText(), "!");
     await page.evaluate(() => {
@@ -313,7 +313,7 @@ await suite("ch4-dubai-daily", async check => {
     assert.equal(await cafe.locator(".evt-badge.story").innerText(), "!");
     const meetingCount = async () => (await backlog(page)).filter(line => line.startsWith("FESTAのブースに入ると")).length;
     assert.equal(await meetingCount(), 1);
-    assert((await page.evaluate(() => window.visitCurtains)).includes("move-zoom"), "初回のFESTAは地図の寄りを使う");
+    { const festaCurtains = await page.evaluate(() => window.visitCurtains); assert(festaCurtains.includes("move-zoom"), `初回のFESTAは地図の寄りを使う: ${festaCurtains}`); }
     await page.evaluate(() => { window.visitCurtains.length = 0; });
     await visit("ch4_dubai_creek");
     await dubaiMap(page, { day: 55, slot: 0 });
@@ -343,9 +343,8 @@ await suite("ch4-dubai-daily", async check => {
       ["vt-row-ch4_dubai_festa", "vt-row-ch4_dubai_souq"]);
     assert.match(await rows.first().innerText(), /今日が期限/);
     assert.match(await rows.nth(1).innerText(), /DAY 8まで/);
-    await page.locator(dt("vt-row-ch4_dubai_cafe")).tap();
-    await page.locator(dt("vt-chip-next")).tap();
-    assert.match(await page.locator(dt("vt-map-name")).innerText(), /FESTA/);
+    await rows.first().tap();
+    assert.match(await page.locator(dt("vt-map-name")).innerText(), /FESTA.*今日が期限/s);
   }, { pageEntry: new URL("?look=vertical", baseURL).href, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
   // FESTA（審査員の太陽と会う場面）に寄らないまま DAY6 の夜を迎えると、その夜に会場の出張ブースで読む。

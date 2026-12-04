@@ -2,6 +2,7 @@
 // 保存には触れない（票と順位は ch4-tournament-state.js が確定済み）。
 import { faceIconUrl, portraitInfo } from "../core/data.js";
 import { el } from "../core/util.js";
+import { state } from "../core/state.js";
 import { modal } from "../core/ui.js";
 import { voteStack, judgePanel, judgeLegend } from "../craft/tournament-graphics.js";
 import { tournamentResultReason } from "../craft/tournament-result-reason.js";
