@@ -21,7 +21,7 @@ async function setup(page) {
       const s = H.core.newGame();
       s.flags._axe_bar_legacy_access = true; // #577: 新規の噂・目撃は専用回帰で検査
       // Fixed seed; meetings follow the same displayed schedule as the map.
-      Object.assign(s, { phase: "daily", day: 4, slot: 0, money: 90000, seed: 131 });
+      Object.assign(s, { phase: "daily", day: 4, slot: 1, money: 90000, seed: 131 });
       Object.assign(s.flags, { _errand_scout_done: true, _delivery_adam_done: true,
         _delivery_minto_done: true, _lime_tut: true, _morning_4: true });
       s.met.naru = s.met.adam = s.met.minto = s.met.rio = s.met.sumi = true;
@@ -35,7 +35,7 @@ async function setup(page) {
     };
     H.ready = async () => {
       const s = H.fresh();
-      await H.visit("naru");
+      await H.visit(H.daily.hiyoriShopLocation());
       s.day++; await H.spots.visitChar("sumi");
       let encounters = 0;
       for (let day = s.day + 1; day <= 14 && encounters < 3; day++) {
@@ -82,13 +82,19 @@ await suite("hiyori-encounters", async (check) => {
 
   await check("paid-map-action", async (page) => {
     await setup(page);
-    await page.evaluate(() => { H.flow = H.calendar.runDaily({ nightEvents: {}, onQuit() {} }); });
-    await page.locator('[data-test="pin-naru"]').click();
+    const id = await page.evaluate(() => {
+      const location = H.daily.hiyoriShopLocation();
+      H.flow = H.calendar.runDaily({ nightEvents: {}, untilDay: 5, onQuit() {} });
+      return location;
+    });
+    assert(id);
+    await page.locator(`[data-test="pin-${id}"]`).click();
     await page.locator('[data-test="map-go"]').click();
     await page.waitForFunction(() => H.core.state.flags._hiyori_meeting_done);
-    await page.waitForFunction(() => H.core.state.slot === 1);
-    const s = await page.evaluate(() => ({ shop: H.core.state.flags._hiyori_meeting_shop, money: H.core.state.money, visited: H.core.state.visitedDay.naru }));
-    assert.equal(s.shop, "naru"); assert.equal(s.money, 87000); assert.equal(s.visited, 4);
+    await page.waitForFunction(location => H.core.state.visitedDay[location] === 4, id);
+    const s = await page.evaluate(location => ({ shop: H.core.state.flags._hiyori_meeting_shop, money: H.core.state.money,
+      visited: H.core.state.visitedDay[location], cost: H.spots.spotById(location).cost }), id);
+    assert.equal(s.shop, id); assert.equal(s.money, 90000 - s.cost); assert.equal(s.visited, 4);
   });
 
   await check("miss-and-hit-survive-save-load", async (page) => {
@@ -122,7 +128,7 @@ await suite("hiyori-encounters", async (check) => {
     await setup(page);
     for (const path of ["customer", "work"]) {
       await page.evaluate(async (which) => {
-        H.fresh(); await H.visit(H.daily.hiyoriShopLocation()); H.core.state.day++;
+        H.fresh(); await H.visit(H.daily.hiyoriShopLocation()); H.core.state.day++; H.core.state.slot = 0;
         H.contact = which === "work" ? H.tonari.doBaito() : H.tonari.tonariCustomer();
       }, path);
       // support.mjs の即時精算後、シフト上がりから帰る。

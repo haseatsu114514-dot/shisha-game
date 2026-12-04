@@ -170,7 +170,7 @@ await suite("town-ties", async check => {
       await data.loadDeferredDialogues();
       Object.assign(s.flags, { _hiyori_meeting_done: true, _hiyori_sumi_message_done: true, _hiyori_message_delivered: true,
         _hiyori_cracks_done: true, _hiyori_clockout_done: true, _intro_hiyori: true, known_name_hiyori: true, _axe_bar_legacy_access: true });
-      s.met.hiyori = true; s.affinity.hiyori = 20;
+      s.slot = 1; s.met.hiyori = true; s.affinity.hiyori = 20;
       const bg = "res://assets/backgrounds/peppermint.png";
       const run = async id => {
         E.clear(); const before = s.affinity.hiyori, count = s.flags._hiyori_repeat_count || 0;

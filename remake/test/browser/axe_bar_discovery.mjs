@@ -106,10 +106,13 @@ await suite("axe-bar-discovery", async check => {
       assert.equal(await page.evaluate(() => A.result), false, "無料帰還は有料プレイの完走ではない");
       await page.evaluate(async () => {
         A.core.saveToSlot("suien_remake_slot1"); A.core.newGame(); A.core.loadFromSlot("suien_remake_slot1"); A.core.save(); A.core.load();
-        A.core.state.day = 6; A.core.state.slot = 0;
-        if (!A.daily.hiyoriShopLocation()) A.core.state.slot = 1;
+        const s = A.core.state;
+        s.day = 6; s.slot = 0;
+        if (A.daily.hiyoriShopLocation()) throw Error("The first meeting appeared during the day");
+        s.slot = 1;
+        if (!A.daily.hiyoriShopLocation()) s.day++;
         const location = A.daily.hiyoriShopLocation();
-        if (!location) throw Error("No first meeting was scheduled on the day after the sighting");
+        if (!location) throw Error("No first meeting was scheduled in the two nights after the sighting");
         const spot = A.spots.spotById(location);
         A.vn.vnTest.turbo = true;
         A.result = null; A.flow = A.daily.visitHiyoriAtShop(spot).then(r => A.result = r);
