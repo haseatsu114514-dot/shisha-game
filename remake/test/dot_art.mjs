@@ -1,4 +1,4 @@
-// 背景はドット絵が既定。立ち絵の配置と、ドット版が無い素材のフォールバックも検証する。
+// 背景・立ち絵とも従来の絵が既定（#4810）。ドット絵への切替、立ち絵の配置と、ドット版が無い素材のフォールバックも検証する。
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import * as dot from '../js/core/dot-art.js';
@@ -29,34 +29,34 @@ Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
   setItem: (key, value) => storage.set(key, value),
 } });
 
-test('first launch uses dot backgrounds and current portraits', () => {
+test('first launch uses current art for backgrounds and portraits', () => {
   const cfg = loadConfig();
-  assert.equal(cfg.dotBackgrounds, true);
+  assert.equal(cfg.dotBackgrounds, false);
   assert.equal(cfg.dotPortraits, false);
   data.setDotArtSource(() => ({ portraits: cfg.dotPortraits === true, backgrounds: cfg.dotBackgrounds === true }));
   assert.doesNotMatch(data.portraitInfo('tsumugi', 'normal', 'new').src, /\/dot\//);
-  assert.equal(data.sceneBg('bg_street_day.png', 'day').url, 'img/backgrounds/dot/bg_street_day.webp');
+  assert.equal(data.sceneBg('bg_street_day.png', 'day').url, 'img/backgrounds/bg_street_day.webp');
 });
 
 test('legacy background settings adopt the new default and keep other preferences', () => {
-  storage.set(CONFIG_KEY, JSON.stringify({ dotBackgrounds: false, dotPortraits: true,
+  storage.set(CONFIG_KEY, JSON.stringify({ dotBackgrounds: true, dotPortraits: true,
     portraitStyle: 'classic', portraitStyleVersion: 1, bgmVolume: .2 }));
   const cfg = loadConfig();
-  assert.equal(cfg.dotBackgrounds, true);
+  assert.equal(cfg.dotBackgrounds, false);
   assert.equal(cfg.dotPortraits, true);
   assert.equal(cfg.portraitStyle, 'classic');
   assert.equal(cfg.bgmVolume, .2);
 });
 
-test('switching backgrounds off keeps current art after saving and reloading', () => {
+test('switching backgrounds on keeps dot art after saving and reloading', () => {
   const cfg = loadConfig();
-  cfg.dotBackgrounds = false;
-  saveConfig();
   cfg.dotBackgrounds = true;
-  assert.equal(loadConfig().dotBackgrounds, false);
-  assert.equal(data.sceneBg('bg_street_day.png', 'day').url, 'img/backgrounds/bg_street_day.webp');
-  storage.delete(CONFIG_KEY);
+  saveConfig();
+  cfg.dotBackgrounds = false;
   assert.equal(loadConfig().dotBackgrounds, true);
+  assert.equal(data.sceneBg('bg_street_day.png', 'day').url, 'img/backgrounds/dot/bg_street_day.webp');
+  storage.delete(CONFIG_KEY);
+  assert.equal(loadConfig().dotBackgrounds, false);
 });
 
 test('portrait and background switches work independently through data.js', () => {
