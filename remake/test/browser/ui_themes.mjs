@@ -388,12 +388,13 @@ await suite("ui-themes-config",async check=>{
       assert.equal(await page.evaluate(() => window.__cfgVnDone), false, "AUTO must pause while config modal is open");
       assert.equal(await page.locator('[data-test="cfg-text-speed"] button[value="4"]').count(), 0, "instant text speed is no longer offered (#4821)");
       await press('[data-test="cfg-text-speed"] button[value="3"]');
-      await page.locator(".vn-next.show").waitFor();
       const vnCfg = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_config")));
       assert.equal(vnCfg.textSpeed, 3);
       assert.equal(await page.locator("html").getAttribute("data-ui-theme"), "paper");
       await press('[data-test="cfg-close"]');
       await page.locator("#modal.show").waitFor({ state: "hidden" });
+      // 「瞬間」が無いので、行の送り完了はモーダルを閉じてから待つ（開いている間は送りが止まる）。
+      await page.locator(".vn-next.show").waitFor();
       assert.equal(await page.locator('[data-test="vn-auto"]').getAttribute("aria-pressed"), "true", "AUTO state is preserved across config modal");
       await press('[data-test="vn-auto"]');
       assert.equal(await page.locator('[data-test="vn-auto"]').getAttribute("aria-pressed"), "false");
