@@ -235,14 +235,15 @@ await suite('ch2-tournament',async check=>{
     assert.deepEqual([before.money, before.stamina, before.day, before.slot], [23456, 100, 28, 0]);
     assert.equal(before.flags._ch2_tournament.voted, 0);
     await page.reload();
-    await page.locator(dt('title-continue')).click();
+    // 読み込む前に記録の仕掛けを置く（つづきからで読み込んだ直後の場面も記録する）。
+    await page.locator(dt('title-continue')).waitFor();
     await page.evaluate(async () => {
       const vn = await import('./js/vn/engine.js');
       vn.vnTest.turbo = true;
       window.__afterReloadScenes = [];
       vn.hooks.onLine = id => window.__afterReloadScenes.push(id);
     });
-
+    await page.locator(dt('title-continue')).click();
     await page.locator(t('craft-start')).waitFor();
     assert(!await page.evaluate(() => window.__afterReloadScenes.includes('ch2_tournament_stations')));
     const after = await get(page);
@@ -365,7 +366,7 @@ await suite('ch2-tournament',async check=>{
     assert((await page.evaluate(()=>window.__texts)).some(line=>line.includes('友達だもん')));
     assert(await page.locator('#bg > .bg-img').last().evaluate(node=>node.style.backgroundImage.includes('bg_ch3_saku_video')));
     assert.equal((await get(page)).flags._ch3_intro.prologueStep,1);
-    await page.reload();await page.locator(dt('title-continue')).click();
+    await page.reload();await page.locator(dt('title-continue')).waitFor();
     await page.evaluate(async()=>{
       const vn=await import('./js/vn/engine.js');vn.vnTest.turbo=true;vn.vnTest.choose=()=>0;
       window.__researchReplayLines=[];
@@ -374,7 +375,7 @@ await suite('ch2-tournament',async check=>{
         if(id==='ch3_ayatori_research'&&line.text?.includes('机のパソコン'))vn.vnTest.turbo=false;
       };
     });
-
+    await page.locator(dt('title-continue')).click();
     await page.waitForFunction(()=>document.querySelector('#vn.active .vn-text')?.textContent.includes('机のパソコン'));
     assert.equal((await get(page)).flags._ch3_intro.prologueStep,1);
     assert.equal((await get(page)).met.ayatori,undefined);
@@ -888,7 +889,7 @@ await suite('ch2-tournament',async check=>{
         if(key&&!window.__pausedChapterThree[key]){window.__pausedChapterThree[key]=true;vn.vnTest.turbo=false;}
       };
     });
-
+    await page.locator(dt('title-continue')).click();
     await page.locator(scene('ch3_mukai_arrival')).waitFor();
     assert.deepEqual(await page.evaluate(()=>window.__chapterThreeTrace),[]);
     const ordered=await page.evaluate(async()=>
