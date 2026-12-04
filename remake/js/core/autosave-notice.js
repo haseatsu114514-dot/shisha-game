@@ -16,13 +16,16 @@ export function installAutosaveNotice() {
     clearTimeout(timer);
     status.textContent = "";
   };
-  on("autosave-saved", () => {
+  // オートセーブは寝て日付が変わる時・章や大会の区切りだけ（core/state.js の save。#4716 OPF01）。地図のセーブは「セーブしました」。
+  const show = (text) => {
     if (document.hidden || document.documentElement.dataset.vt !== "on" || document.body.dataset.screen === "title") return;
-    // 同じ行動の中で続けて保存しても、同じ印を出し直さず表示時間だけ延ばす。
-    if (!status.textContent) status.textContent = "オートセーブしました";
+    // 続けて保存しても、同じ印を出し直さず表示時間だけ延ばす。
+    if (status.textContent !== text) status.textContent = text;
     clearTimeout(timer);
     timer = setTimeout(dismiss, VISIBLE_MS);
-  });
+  };
+  on("autosave-saved", () => show("オートセーブしました"));
+  on("manual-saved", () => show("セーブしました"));
   on("save-failed", dismiss);
   on("save-conflict", dismiss);
   on("state-replaced", dismiss);

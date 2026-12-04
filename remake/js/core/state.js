@@ -607,6 +607,9 @@ export function setState(s, baseRaw = readRaw(SAVE_KEY), { sourceRaw = null, aut
   const previousAutoRaw = currentAutoRaw;
   autoBaseRaw = baseRaw;
   currentAutoRaw = sourceRaw ? baseRaw : null;
+  // 読み込んだ保存は、その区切り（日・章・場面）が端末にある。はじめからは、最初の保存で書く。
+  writtenCheckpoint = sourceRaw && s ? checkpointOf(s) : null;
+  pendingRaw = null;
   state = s;
   playClockAt = s && pageVisible() ? Date.now() : null;
   emit("state-replaced", { sourceRaw, previousAutoRaw, autoResume });
@@ -619,6 +622,24 @@ export function newGame(baseRaw) {
 }
 
 let lastComplementedAutosaveRaw = null;
+
+// 寝る時のオートセーブ（#4716 OPF01・2026-12-04 オーナー「オートセーブは基本的に寝た時ぐらいに寄せたい」
+// 「マップのメニューUIからセーブ/ロードもできて……セーブボタンを作る＋寝てもセーブ」）。
+// 端末へ書くのは、区切り（周回・章・日・場面）が前に書いた時から変わった時（寝て日付が変わる・章や大会に入る・大会を終える）と、
+// 自分で決めた時（地図のセーブ・タイトルへ戻る）・やり直しを防ぐ時（くじ・スロットの結果を演出の前に）だけ（force）。
+// 日常（phase "daily"）の同じ日の途中の save()（会話・店・地図の移動のたび）は書かない。アワード・ギャラリー・遊んだ時間の記録は毎回する。
+// 冒頭・大会・後日談など日常でない場面は、勝敗や読んだ場面を失わないよう今までどおり毎回書く（知らせは区切りの時だけ）。
+// 本編の起動（main.js）が有効にする。node の検査と自動操作のブラウザの検査は、今までどおり毎回書く（どの時点の保存からも再開できることを調べる）。
+let bedtimeSaves = false;
+export function useBedtimeSaves(on = true) { bedtimeSaves = !!on; }
+export const bedtimeSavesOn = () => bedtimeSaves;
+/** 保存の区切り。寝て日付が変わる・章や大会に入ると変わる。 */
+export const checkpointOf = (s) => (s ? `${s.cycleId || ""}|${s.chapter}|${s.day}|${s.phase}` : "");
+/** いま端末の AUTO にある区切り（書いた時・読み込んだ時に覚える）。 */
+let writtenCheckpoint = null;
+// 同じ日の途中で書かずにおいた、最後の save() の時点の進行（区切りの良い所）。新しい版への更新・読み込み失敗で
+// 読み直す時だけ書く（flushPendingSave）。プレイヤーが選ばない読み直しで、その日の進み具合を失わない。
+let pendingRaw = null;
 // 端末に保存できない状態（容量いっぱい・保存を禁止した設定など）が続いている間は true。
 // 失敗し始めた最初の1回だけ "save-failed" を知らせ、保存できたら "save-recovered" で戻す（#3726 B-7）。
 let saveFailing = false;
@@ -644,7 +665,7 @@ export function holdActionSave(owner) {
 /** アワードの記録を初めて作る時に、すでに満たした条件を補う元（オートと手動の枠）。 */
 const awardSeeds = () => SAVE_SLOTS.map(slot => readSlot(slot.key));
 
-function writeSave(target = state, { manualLoad = false, expectedRaw = autoBaseRaw } = {}) {
+function writeSave(target = state, { manualLoad = false, expectedRaw = autoBaseRaw, force = false } = {}) {
   // 一時保留は容量エラーではない。最後の安全なAUTOを保ち、呼出側の行動末で通常保存する。
   if (target && actionSaveHolds.has(target)) return { raw: null, saved: false };
   if (!target) return { raw: null, saved: false };
@@ -661,6 +682,17 @@ function writeSave(target = state, { manualLoad = false, expectedRaw = autoBaseR
   // アワード（#4619）。いま遊んでいる state だけ獲得を知らせる。判定の失敗で保存を止めない。
   try { scanAwards(target, { notify: target === state, seeds: awardSeeds }); } catch { /* 記録できなくても遊べる */ }
   if (target === state) tickPlayTime();
+  const checkpoint = checkpointOf(target);
+  const fresh = writtenCheckpoint === null; // はじめからの最初の書き込み（知らせない）
+  const turned = checkpoint !== writtenCheckpoint;
+  // 日常の同じ日の途中は書かない（寝る時のオートセーブ）。今の進行だけが対象で、読み込み・章頭へ戻す操作は必ず書く。
+  if (bedtimeSaves && !force && !manualLoad && target === state && !turned && target.phase === "daily") {
+    try {
+      target.savedAt = Date.now();
+      pendingRaw = JSON.stringify(target);
+    } catch { pendingRaw = null; }
+    return { raw: null, saved: true, deferred: true };
+  }
   target.savedAt = Date.now();
   let raw = null;
   try {
@@ -672,8 +704,10 @@ function writeSave(target = state, { manualLoad = false, expectedRaw = autoBaseR
     autoBaseRaw = raw;
     if (target === state) currentAutoRaw = raw;
     lastComplementedAutosaveRaw = raw;
+    writtenCheckpoint = checkpoint;
+    if (target === state) pendingRaw = null;
     noteSaveResult(true);
-    return { raw, saved: true };
+    return { raw, saved: true, turned: turned && !fresh };
   } catch {
     /* プライベートウィンドウ等で失敗しても遊べるようにする（画面には一度だけ知らせる） */
     noteSaveResult(false);
@@ -681,20 +715,51 @@ function writeSave(target = state, { manualLoad = false, expectedRaw = autoBaseR
   }
 }
 
-export function autoSaveResult() {
-  const result = writeSave();
+export function autoSaveResult({ force = false } = {}) {
+  const result = writeSave(state, { force });
   if (result.conflict) {
     try { emit("save-conflict"); } catch { /* 通知の失敗でもAUTOの上書きは防ぐ */ }
   }
   return result;
 }
 
-export function save({ quiet = false } = {}) {
-  const { saved } = autoSaveResult();
-  if (saved && !quiet) {
+/**
+ * 進み具合を保存する。寝る時のオートセーブでは、日常の同じ日の途中は書かずに true を返し、区切り（日・章・場面）が変わった時に書く。
+ * force は今すぐ書く（くじ・スロットの結果を演出の前に・タイトルへ戻る）。「オートセーブしました」は区切りで書いた時だけ知らせる。
+ */
+export function save({ quiet = false, force = false } = {}) {
+  const { saved, turned } = autoSaveResult({ force });
+  if (saved && turned && !quiet) {
     try { emit("autosave-saved"); } catch { /* 保存は完了している。通知の失敗でもプレイは続ける */ }
   }
   return saved;
+}
+
+/**
+ * 寝る時のオートセーブで書かずにおいた同じ日の途中の区切りを、AUTO へ書く（新しい版への更新・読み込み失敗で読み直す直前）。
+ * 書くものが無い・書けた時は true。別のタブが AUTO を変えていたら上書きせず false。
+ */
+export function flushPendingSave() {
+  if (!pendingRaw) return true;
+  try {
+    if (localStorage.getItem(SAVE_KEY) !== autoBaseRaw) return false;
+    localStorage.setItem(SAVE_KEY, pendingRaw);
+    autoBaseRaw = currentAutoRaw = lastComplementedAutosaveRaw = pendingRaw;
+    writtenCheckpoint = checkpointOf(state);
+    pendingRaw = null;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** 地図のセーブ（#4716 OPF01）。今の状態をそのまま書く。知らせは「セーブしました」。 */
+export function saveNow() {
+  const { saved, conflict } = autoSaveResult({ force: true });
+  if (saved) {
+    try { emit("manual-saved"); } catch { /* 保存は完了している */ }
+  }
+  return { saved, conflict: !!conflict };
 }
 
 function parseSave(raw) {
@@ -789,7 +854,7 @@ export function saveToSlot(key) {
 /** 手動枠と AUTO それぞれの実際の書き込み結果。既存の保存順序は維持する。 */
 export function saveToSlotResult(key) {
   if (state && actionSaveHolds.has(state)) return { autoSaved: false, manualSaved: false };
-  const { raw, saved: autoSaved, conflict } = writeSave();
+  const { raw, saved: autoSaved, conflict } = writeSave(state, { force: true });
   if (key === SAVE_KEY) return { autoSaved, manualSaved: autoSaved };
   try {
     localStorage.setItem(key, raw === null ? JSON.stringify(state) : raw);
@@ -833,6 +898,7 @@ export function restartChapterFromSave(owner, checkpoint) {
   const { raw, saved } = writeSave(restored);
   if (!saved) return false;
   setState(restored, raw);
+  writtenCheckpoint = checkpointOf(restored);
   return true;
 }
 
