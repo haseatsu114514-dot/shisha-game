@@ -27,11 +27,12 @@ export async function regionSpots(chapter, region) {
 // 縦画面の全体地図。看板の下端が街路や建物に来るよう、背景に対する百分率で配置する。
 // 橙須の地図は、ピンの足元の建物をその店らしく描いてある（#4772。asset_sources/map-osu-regen-4772/）。
 // 1章の7か所（Dr.fookah・KEMURIYA・tonari・家・観音堂・PEPPERMINT・EDEN）が地図の全体に散るよう建物を置いた。
+// 店は周りの建物と同じ大きさなので、看板の足は屋根の上に立て、店先が看板の下に見えるようにする。
 // 位置を動かす時は地図の絵も合わせて描き直す。線路・タワー・ドーム・観音堂の本堂・アーケード・招き猫には看板を重ねない。
 const HOME_PINS = {
-  station: [20, 11], shop: [21, 36], naru: [47, 26], choizap: [35, 46],
-  tonari: [68, 50], shishark: [87, 45], kannon: [10, 65], rest: [90, 68], cafe: [56, 71],
-  minto: [39, 87], adam: [67, 89], axe_bar: [52, 93], c_station: [87, 89], ch5_to_tokyo: [10, 90],
+  station: [25, 16], shop: [20, 35], naru: [48, 26], choizap: [34, 45],
+  tonari: [69.5, 49], shishark: [85, 34.5], kannon: [10, 66], rest: [90, 64], cafe: [56.5, 74],
+  minto: [37, 85], adam: [66, 86], axe_bar: [53, 89], c_station: [86.5, 86], ch5_to_tokyo: [10, 90],
 };
 
 // 東京の再訪でも、同じ店や公園は同じ位置に置く。

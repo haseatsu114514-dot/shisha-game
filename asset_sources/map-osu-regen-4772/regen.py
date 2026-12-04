@@ -5,6 +5,7 @@ python3 regen.py guide              下絵を作る（今の昼の地図に、�
 python3 regen.py day [--n 2]        下絵から昼の地図を描く → originals/day_NN.png
 python3 regen.py fix <昼の原画> [--n 2]  描いた昼の地図の店と駅を、街の斜めの向き（等角の格子）に合わせて描き直す
                                     → originals/day_NN.png
+python3 regen.py fit <昼の原画> [--n 3]  店の建物を街の縮尺（隣の建物1棟ぶん）に縮めて描き直す → originals/day_NN.png
 python3 regen.py pixel <昼の原画>   描いた地図を、同じ構図のままドット絵に描き直す試作 → originals/pixel_NN.png
 python3 regen.py night <昼の原画>   採用した昼の地図を、同じ街の夜にする → originals/night_NN.png
 python3 regen.py export <昼> <夜>   採用した2枚を原画 assets/backgrounds/bg_osu_map_*.png（1920x1080）に書き出す
@@ -110,6 +111,24 @@ FIX = ("Image 1 is the daytime city map of a Japanese visual novel game: a hand-
        "Replace the station near the railway at the top left with {station}.\n\n"
        "No icons, map pins, labels, readable text, letters, numbers or logos anywhere in the picture (sign panels stay plain). "
        "No shisha, hookah or water-pipe equipment.")
+# day_05 で店の建物が描かれた場所（建物の中心。地図に対する百分率）。駅は高架に組み込んだままにする
+FIT_AT = {"tonari": (69, 49), "naru": (47, 25), "adam": (66, 87), "minto": (38, 88), "shop": (21, 37), "cafe": (57, 73),
+          "c_station": (87, 88), "choizap": (35, 48), "axe_bar": (54, 91), "ch5_to_tokyo": (9, 89), "shishark": (87, 36)}
+# 店がアーケードや周りの建物より大きすぎて街に馴染まない（2026-12-04 オーナー「アーケードに対して店がやけに大きいとかへん」）
+FIT = ("Image 1 is the daytime city map of a Japanese visual novel game: a hand-painted isometric bird's-eye view of a Japanese "
+       "downtown. The shop buildings listed below are drawn far too big for this town: two or three times the size of the "
+       "ordinary buildings around them, dwarfing the narrow glass-roofed shopping arcade, so they do not blend in. Repaint "
+       "the whole map as one finished, seamless illustration with exactly the same camera angle, framing, painted style and "
+       "town layout: the same streets, crossings, trees, ordinary buildings, the station on the elevated railway at the top "
+       "left, and these landmarks unchanged: {landmarks}.\n\n"
+       "Redraw each listed shop in the same place (given in percent of the picture from the left and from the top) at the "
+       "true scale of the town: a small shop building about the size of one ordinary neighbouring building, roughly 5 percent "
+       "of the picture width, two or three storeys, with doors and windows the same size as those of the neighbouring "
+       "buildings and of the little shops inside the arcade. {orient} Fill the space that frees up with ordinary small "
+       "buildings, sidewalks and street details like the rest of the town. Keep each shop recognisable only by its colours, "
+       "awning, shop front and one small decoration, with the same detail and brightness as its neighbours:\n{places}\n\n"
+       "No icons, map pins, labels, readable text, letters, numbers or logos anywhere in the picture (sign panels stay plain). "
+       "No shisha, hookah or water-pipe equipment.")
 PIXEL = ("Image 1 is the finished daytime city map of a Japanese visual novel game. Redraw it as pixel art, like the town "
          "map of a polished 16-bit era role-playing game: the whole picture about 480 square pixels wide, crisp pixel edges, "
          "clean dark pixel outlines on the buildings, a limited colour palette with flat shading steps, no blur, no "
@@ -170,7 +189,14 @@ def call(files, prompt, args, tag):
     raw = base64.b64decode(r.json()["data"][0]["b64_json"])
     out = ROOT / "originals"; out.mkdir(exist_ok=True)
     n = len(sorted(out.glob(f"{tag}_[0-9][0-9].png"))) + 1
-    dest = out / f"{tag}_{n:02d}.png"; dest.write_bytes(raw)
+    while True:  # 同時に仕上がった候補が同じ番号を取り合わないよう、新規作成でだけ書く
+        dest = out / f"{tag}_{n:02d}.png"
+        try:
+            with open(dest, "xb") as f:
+                f.write(raw)
+            break
+        except FileExistsError:
+            n += 1
     rec = {"file": dest.name, "sha256": hashlib.sha256(raw).hexdigest(), "model": args.model, "quality": args.quality,
            "size": OUT_SIZE, "endpoint": "images/edits", "inputs": [f[1][0] for f in files], "prompt": prompt,
            "seconds": round(time.time() - t0, 1)}
@@ -206,6 +232,16 @@ def fix(args):
         print("\n".join(pool.map(lambda _: call(files, prompt, args, "day"), range(args.n))))
 
 
+def fit(args):
+    d = Image.open(ROOT / "originals" / args.names[0]).convert("RGB")
+    places = "\n".join(f"- at about {FIT_AT[n][0]}% / {FIT_AT[n][1]}%: {desc}" for n, (_, _, desc) in PLACES.items()
+                       if n in FIT_AT)
+    prompt = FIT.format(landmarks=LANDMARKS, orient=ORIENT, places=places)
+    files = [("image[]", (args.names[0], png(d), "image/png"))]
+    with ThreadPoolExecutor(args.n) as pool:
+        print("\n".join(pool.map(lambda _: call(files, prompt, args, "day"), range(args.n))))
+
+
 def pixel(args):
     d = Image.open(ROOT / "originals" / args.names[0]).convert("RGB")
     files = [("image[]", (args.names[0], png(d), "image/png"))]
@@ -231,7 +267,7 @@ def export(args):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["guide", "day", "fix", "pixel", "night", "export"])
+    ap.add_argument("mode", choices=["guide", "day", "fix", "fit", "pixel", "night", "export"])
     ap.add_argument("names", nargs="*")
     ap.add_argument("--model", default="gpt-image-2.6-sunburst")
     ap.add_argument("--quality", default="high")
@@ -240,7 +276,7 @@ def main() -> int:
     if args.mode == "guide":
         print(guide())
     else:
-        {"day": day, "fix": fix, "pixel": pixel, "night": night, "export": export}[args.mode](args)
+        {"day": day, "fix": fix, "fit": fit, "pixel": pixel, "night": night, "export": export}[args.mode](args)
     return 0
 
 
