@@ -128,9 +128,9 @@ await suite("tokyo-visits", async check => {
     await page.locator(t("ch3-intro-continue")).click();
     await page.waitForFunction(() => document.querySelector("#vn.active .vn-text")?.textContent.includes("今、少し話せますか"));
     assert.equal((await get(page)).inbox.length, 0, "An interrupted call has no completed history");
-    await page.reload(); await page.locator(t("title-load")).click();
+    await page.reload(); await page.locator(t("title-continue")).click();
     await page.evaluate(async () => { (await import("./js/vn/engine.js")).vnTest.turbo = true; });
-    await page.locator(t("slot-0")).click(); await page.locator(scene).waitFor();
+    await page.locator(scene).waitFor();
     assert.equal((await get(page)).inbox.length, 0);
     await page.locator(t("ch3-intro-continue")).click();
     await page.waitForFunction(() => window.__remake.state.flags._ch3_intro.stage === 10);
@@ -144,7 +144,7 @@ await suite("tokyo-visits", async check => {
     assert((await page.locator(".lime-chat").textContent()).includes("通話：戻ったら会う約束をした"));
     for (const action of ["chat", "offer", "book", "lover"]) assert.equal(await page.locator(t(`lime-travel-${action}`)).count(), 0);
     await close(page);
-    await page.reload(); await page.locator(t("title-load")).click(); await page.locator(t("slot-0")).click();
+    await page.reload(); await page.locator(t("title-continue")).click();
     await page.locator('[data-test="ch3-intro-scene"][data-scene="ch3_naru_work"]').waitFor();
     assert.equal((await get(page)).inbox.length, 1, "SAVE/LOAD must preserve one call record");
   });
@@ -239,12 +239,8 @@ await suite("tokyo-visits", async check => {
         // Before a rendezvous, save and LOAD from the actual chapter MENU and slot picker.
         if (meetings === 1 && dates === 0) {
           await page.locator(t("ch3-intro-menu")).click();
-          await page.locator(t("ch3-intro-save")).click();
-          await page.locator(t("slot-1")).click();
-          await page.locator(t("ch3-intro-menu")).click();
-          await page.locator(t("ch3-intro-load")).click();
-          await page.locator(t("slot-1")).click();
-          await page.locator(t("confirm-load")).click();
+          await Promise.all([page.waitForEvent("load"), page.locator(t("ch3-intro-title")).click()]);
+          await page.locator(t("title-continue")).click();
           await page.locator(t("ch3-intro-free")).waitFor();
           assert.deepEqual((await get(page)).tokyoVisits, current.tokyoVisits);
           await page.evaluate(async () => {
@@ -292,8 +288,8 @@ await suite("tokyo-visits", async check => {
       await page.locator("#vn.active .vn-text").waitFor();
       assert.deepEqual((await get(page)).tokyoVisits, before.tokyoVisits, "An unfinished conversation committed a visit action");
       await page.reload();
-      await page.locator(t("title-load")).click();
-      await page.locator(t("slot-0")).click();
+      await page.locator(t("title-continue")).click();
+
       await page.locator(t("ch3-intro-free")).waitFor();
       assert.deepEqual((await get(page)).tokyoVisits, before.tokyoVisits);
       await page.evaluate(async () => { const {vnTest} = await import("./js/vn/engine.js"); vnTest.turbo = true; });

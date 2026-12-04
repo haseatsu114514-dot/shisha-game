@@ -542,21 +542,19 @@ await suite("look_vertical", async (check) => {
       await assertNoRise();
     };
 
-    // 通知でサブボタン付きの構造に変わる。その後の日付更新は同じ行とサブボタンに反映される。
+    // 最初の保存とその後の日付更新は同じ行に反映される。
     await page.evaluate(() => window.updateTitleSave(2));
     await resume.getByText(/DAY 2/).waitFor();
-    assert.equal(await saveSub.textContent(), "セーブを選ぶ ▸");
+    assert.equal(await saveSub.count(), 0);
     assert.equal(await resume.isEnabled(), true);
     await assertNoRise();
     await menu.evaluate(node => {
       window.titleRows = [...node.querySelectorAll(".vt-tt-item")];
-      window.titleSaveSub = node.querySelector(".vt-tt-sub");
     });
     for (const day of [3, 4]) {
       await page.evaluate(day => window.updateTitleSave(day), day);
       await resume.getByText(new RegExp(`DAY ${day}`)).waitFor();
       await assertSameRows();
-      assert(await saveSub.evaluate(node => node === window.titleSaveSub));
     }
 
     // ロックだけの更新も拾い、無効になった選択行からはカーソルを移す。
@@ -785,10 +783,10 @@ await suite("look_vertical", async (check) => {
       await page.locator(t("vt-row-" + id)).tap();
       assert.equal(await page.locator(t("vt-chip-list")).getAttribute("aria-pressed"), "false");
     };
-    // 横に近い斜めの EDEN より、縦に並ぶ PEPPERMINT と Dr.fookah を優先する。
+    // 斜め向かいの店より、Dr.fookah の下に並ぶ観音堂を優先する。
     await selectRow("shop");
     await pad(page, "down");
-    assert.deepEqual(await selected(), { mine: "minto", live: "minto" });
+    assert.deepEqual(await selected(), { mine: "kannon", live: "kannon" });
     await pad(page, "up");
     assert.deepEqual(await selected(), { mine: "shop", live: "shop" });
     await selectRow("adam");
@@ -1091,6 +1089,9 @@ await suite("look_vertical", async (check) => {
     const doorstep = meeting.locator('[data-facility="fookah_storefront"] img');
     await doorstep.evaluate(image => image.decode());
     assert.equal(await doorstep.evaluate(image => image.naturalWidth), 384);
+    const dragon = page.locator('.vt-pin[data-spot="ch4_dubai_longlong"] .vt-pin-sign.logo img');
+    await dragon.evaluate(image => image.decode());
+    assert.match(await dragon.getAttribute("src"), /\/ch4-longlong-map-seal\.webp$/);
     const pin = page.locator('.vt-pin[data-spot="ch4_dubai_festa"]');
     const [face, badge, logo] = await pin.evaluate(node => [".vt-pin-faces", ".vt-pin-badge.event", ".vt-pin-art"]
       .map(selector => node.querySelector(selector).getBoundingClientRect().toJSON()));
@@ -2972,8 +2973,10 @@ await suite("look_vertical", async (check) => {
       const s = core.newGame();
       Object.assign(s, { phase: "daily", chapter: 2, day: 20, slot: 2, money: 30000, stamina: 100 });
       s.owned.push("home_rig_set");
-      s.flavorStock = { double_apple: 30, mint: 20, lemon: 18, orange: 12 };
-      s.recipes = { sumi_basic: { day: 2 }, ice_lemonade: { day: 3, home: true } };
+      s.flavorStock = { double_apple: 30, mint: 20, lemon: 18, lime: 12 };
+      s.recipes = { sumi_basic: { day: 2 }, lime_second_puff: { day: 3, home: true } };
+      // 研究ノート（HSN05・HSN06）: 白桃ソルベは近かった（ピーチが足りない）。名前はまだ出さない
+      s.flags._home_research = { peach_sorbet: { level: "near", short: "peach", long: "mint", mix: { peach: 7, mint: 5 }, day: 19 } };
       core.save();
       (await import("./js/core/ui.js")).clearScreen();
       window.homeDone = null;
@@ -2985,6 +2988,13 @@ await suite("look_vertical", async (check) => {
     assert.match(await page.locator(t("vt-home-rig")).textContent(), /卓上台/);
     assert.equal(await page.locator(t("vt-home-room")).getAttribute("data-scene-bg"), "bg_home_shisha_night.png", "the room is the window-side table");
     assert.equal(await page.locator(`${t("vt-home-room")} [data-home-rig="home_rig_set"]`).count(), 1, "tonight's rig sits on the table");
+    // HSN09: 下は夜の机の上の研究ノートの頁。近かった組み合わせの気づきと、見つけたレシピの数（レシピの名前は出さない）
+    const research = (await page.locator(t("vt-home-research")).textContent()).replace(/\s+/g, "");
+    assert.match(research, /見つけたレシピ2/);
+    assert.match(await page.locator(t("vt-home-note-peach_sorbet")).textContent(), /ピーチ 7g・ミント 5g.*ピーチをもう少し足したら/);
+    assert.doesNotMatch(research, /白桃ソルベ/, "an undiscovered recipe stays unnamed");
+    assert.match(await page.locator(t("vt-home")).evaluate((node) => getComputedStyle(node).backgroundImage), /home-lab\/desk\.webp/);
+    assert.match(await page.locator(t("vt-home-page")).evaluate((node) => getComputedStyle(node).borderImageSource), /home-lab\/notebook\.webp/);
 
     // レシピ帳 → レシピの確認 → 戻る（本編の戻るへ中継）
     await page.locator(t("vt-home-shisha-recipe")).tap();
@@ -3005,6 +3015,9 @@ await suite("look_vertical", async (check) => {
     for (const [id, grams] of [["mint", 6], ["double_apple", 4], ["lemon", 2]]) {
       for (let i = 0; i < grams; i++) await page.locator(t(`vt-home-leaf-${id}`)).tap();
       assert.equal((await page.locator(`#modal.show .home-mix-row[data-flavor="${id}"] .home-mix-g`).textContent()).trim(), `${grams}g`, `${id}: each tap relays one gram`);
+      // ダブルアップル＋ミントはレシピ帳の組み合わせ。レモンを足すと、どのレシピでもない組み合わせに戻る
+      if (id === "double_apple") await page.waitForFunction(() => document.querySelector('[data-test="vt-home-memo"]')?.dataset.kind === "book");
+      if (id === "lemon") await page.waitForFunction(() => !document.querySelector('[data-test="vt-home-memo"]')?.dataset.kind);
     }
     // 外枠は本編の書き換えを見て描き直すので、埋まるのを待ってから読む
     await page.locator(`${t("vt-home-dial")}[data-full="true"]`).waitFor();
@@ -3066,17 +3079,18 @@ await suite("look_vertical", async (check) => {
     await waitScene(page, "title", 30000);
     await page.locator("#boot").waitFor({ state: "detached" });
     await arm(page);
-    const load = page.locator(t("vt-title-load"));
+    const load = page.locator(t("vt-title-continue"));
     const hit = await load.boundingBox();
     assert(hit.width >= 120 && hit.height >= 44);
     await load.tap({ position: { x: hit.width / 2, y: hit.height - 4 } });
-    await page.locator(t("slot-0")).waitFor({ state: "attached" });
-    await page.evaluate(() => document.querySelector('[data-test="slot-0"]').click());
     await waitScene(page, "map", 40000);
     await page.waitForTimeout(800);
     assert.match(await page.locator(".vt-hud").textContent(), /第5章/);
     const spots = await page.evaluate(() => [...document.querySelectorAll(".vt-pin")].map((n) => n.dataset.spot));
     assert(spots.includes("ch5_to_tokyo"), `the trip to Tokyo is a pin: ${spots}`);
+    const truck = page.locator('.vt-pin[data-spot="ch5_to_tokyo"] .vt-pin-sign.facility [data-facility="delivery_truck"] img');
+    await truck.evaluate(image => image.decode());
+    assert.match(await truck.getAttribute("src"), /\/map-facilities-delivery-truck-teal\.webp$/);
     await assertPadHome(page, "chapter 5 map");
   }, { ...TALL, pageEntry: entry });
 

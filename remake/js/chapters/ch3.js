@@ -13,7 +13,6 @@ import { awardSceneExp, consultLessons, readyLessons } from "../core/growth.js";
 import { state, save, timeOfDay } from "../core/state.js";
 import { layers, showScreen, setBg, enterScene, chapterTitle, toast, withScenePreparation, withSceneLoading } from "../core/ui.js";
 import { chapterTitleEntry } from "../core/chapter-title-art.js";
-import { saveFlow } from "../scenes/saves.js";
 import { play, hooks } from "../vn/engine.js";
 import { playChapterPoem } from "../scenes/chapter-poem.js";
 import { stopBgm, playBgm, preloadBgm } from "../core/audio.js";
@@ -447,7 +446,6 @@ async function renderStage(owner) {
         const mod = await loadTournament();
         if (current(owner)) await mod.runChapterThreeTournament();
       }, true),
-      button(owner, "ここまでをセーブ", "complete-save", () => saveFlow()),
     ], "四人一斉に制作し、客席への提供と二度の調整まで競います。");
     return;
   }

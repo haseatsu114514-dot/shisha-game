@@ -64,8 +64,8 @@ await suite("chapter-preview", async check => {
       core.save();
     });
     await page.reload();
-    await page.locator('[data-test="title-load"]').click();
-    await page.locator('[data-test="slot-0"]').click();
+    await page.locator('[data-test="title-continue"]').click();
+
     await page.locator('[data-test="ch3-aftermath-complete"]').waitFor();
     await page.evaluate(async seen => {
       const core=await import('./js/core/state.js');
@@ -115,8 +115,8 @@ await suite("chapter-preview", async check => {
       core.saveConfig(); core.save();
     });
     await page.reload();
-    await page.locator('[data-test="title-load"]').click();
-    await page.locator('[data-test="slot-0"]').click();
+    await page.locator('[data-test="title-continue"]').click();
+
     await page.locator('[data-test="ch4-complete"]').waitFor();
     await page.evaluate(async seen => {
       const core=await import('./js/core/state.js');

@@ -79,18 +79,12 @@ try {
           lines: first.branches.early_lime_exchange }).then(() => { QA.done = true; });
       };
     }, { id });
-    // Real SAVE and LOAD slot clicks, with an empty/new state between them.
     async function saveLoad() {
-      await page.evaluate(() => { QA.saved = structuredClone(QA.core.state); QA.flow = QA.saves.saveFlow(); });
-      await page.locator('[data-test="slot-1"]').click();
-      if (await page.locator('[data-test="confirm-overwrite"]').isVisible())
-        await page.locator('[data-test="confirm-overwrite"]').click();
-      await page.evaluate(async () => { await QA.flow; QA.core.newGame();
-        QA.flow = QA.saves.loadFlow({ inGame: true }).then(key => QA.core.loadFromSlot(key)); });
-      await page.locator('[data-test="slot-1"]').click();
-      await page.locator('[data-test="confirm-load"]').click();
-      const same = await page.evaluate(async () => {
-        await QA.flow;
+      const same = await page.evaluate(() => {
+        QA.saved = structuredClone(QA.core.state);
+        if (!QA.core.save()) throw new Error("Could not save the isolated fixture");
+        QA.core.newGame();
+        if (!QA.core.load()) throw new Error("Could not load the autosave");
         // 保存のたびに変わる記録は比べない: 保存の日時（savedAt）と、保存の直前に経過分を足し込むプレイ時間（playMs・#2902）。
         // プレイ時間は、保存した時より減っていないことだけを別に確かめる。
         const actual = { ...QA.core.state, savedAt: QA.saved.savedAt, playMs: QA.saved.playMs };

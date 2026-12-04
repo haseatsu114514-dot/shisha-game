@@ -215,17 +215,13 @@ await suite("ch3-tournament", async check => {
       await assertFits(page, ".ch2-contest .btn, .ch2-contest-rival, .judge-chip");
       if (round === 1) {
         const first = structuredClone(state.flags._ch3_tournament.votes);
-        await page.locator(t("menu")).click();
-        await page.locator(t("save")).click();
-        await page.locator('[data-test="slot-1"]').click();
         await page.reload();
-        await page.locator('[data-test="title-load"]').click();
+        await page.locator('[data-test="title-continue"]').click();
         await page.evaluate(async () => {
           const vn = await import("./js/vn/engine.js");
           vn.vnTest.turbo = true; vn.vnTest.choose = () => 0;
           (await import("./js/craft/session.js")).craftTest.auto = "good";
         });
-        await page.locator('[data-test="slot-1"]').click();
         await page.locator(t("votes")).waitFor();
         const resumed = await get(page);
         assert.equal(resumed.flags._ch3_tournament.voted, 1, "The first poll must not run twice after LOAD");
@@ -252,15 +248,14 @@ await suite("ch3-tournament", async check => {
     assert.deepEqual(finalCare.flags._ch3_tournament.craft.parts, continuous.flags._ch3_tournament.craft.parts,
       "Final care must save the finalized parts before tasting starts");
     assert.equal(finalCare.flags._ch3_tournament.craft.total, continuous.flags._ch3_tournament.craft.total);
-    await page.evaluate(() => localStorage.setItem("suien_remake_slot1", window.finalCareSave));
+    await page.evaluate(() => localStorage.setItem("suien_remake_save", window.finalCareSave));
     await page.reload();
-    await page.locator('[data-test="title-load"]').click();
+    await page.locator('[data-test="title-continue"]').click();
     await page.evaluate(async () => {
       const vn = await import("./js/vn/engine.js");
       vn.vnTest.turbo = true; vn.vnTest.choose = () => 0;
       (await import("./js/craft/session.js")).craftTest.auto = "good";
     });
-    await page.locator('[data-test="slot-1"]').click();
     await page.locator(t("result")).waitFor();
     assert.deepEqual(await page.locator(".judge-deduction").allTextContents(), reasons,
       "Loading the final-care save must preserve all four deduction reasons");
@@ -306,11 +301,11 @@ await suite("ch3-tournament", async check => {
       if (index === 0) {
         await page.locator(aftermath(scenes[1])).waitFor();
         await page.reload();
-        await page.locator('[data-test="title-load"]').click();
+        await page.locator('[data-test="title-continue"]').click();
         await page.evaluate(async () => {
           const vn = await import("./js/vn/engine.js"); vn.vnTest.turbo = true;
         });
-        await page.locator('[data-test="slot-0"]').click();
+
         await page.locator(aftermath(scenes[1])).waitFor();
         assert.equal((await get(page)).flags._ch3_aftermath.stage, 1,
           "Reload must resume after the hotel scene without replaying the win");
@@ -327,9 +322,8 @@ await suite("ch3-tournament", async check => {
     assert.equal(state.phase, "cleared");
     assert.equal(state.flags._ch3_tournament.history.length, 1);
     await page.reload();
-    await page.locator('[data-test="title-load"]').click();
     // STK23: あげはの再会を帰郷した夜へ移したので、第3章は帰郷した夜（DAY 16）で終わる。
-    assert.match(await page.locator('[data-test="slot-0"]').innerText(), /第3章\s*DAY 16[\s\S]*第3章クリア/);
+    assert.match(await page.locator('[data-test="title-continue"]').innerText(), /第3章\s*DAY 16/);
   }, { reducedMotion: "reduce" });
   // 結果発表（TSH10）: その場で優勝が決まると 10カウント → 板（票）→ CHAMPION → 板に紙吹雪。押す所へフォーカスが戻る。
   await check("result-reveal-champion-splash-and-confetti", async page => {

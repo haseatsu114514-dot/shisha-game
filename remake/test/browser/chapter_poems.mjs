@@ -106,9 +106,9 @@ await suite("chapter-poems", async check => {
       core.save();
     });
     await page.reload();
-    await page.locator('[data-test="title-load"]').click();
+    await page.locator('[data-test="title-continue"]').click();
     await watch(page);
-    await page.locator('[data-test="slot-0"]').click();
+
     await page.waitForFunction(() => window.TL.some(entry => entry.id === "ch3_prep_opening"), null, { timeout: 90000 });
     const entries = await timeline(page);
     const seq = entries.map(entry => entry.token).filter((token, i, all) => token !== all[i - 1]);
@@ -140,9 +140,9 @@ await suite("chapter-poems", async check => {
 
     // 読了済みの章の再開では、詩も章タイトルも繰り返さない。
     await page.reload();
-    await page.locator('[data-test="title-load"]').click();
+    await page.locator('[data-test="title-continue"]').click();
     await watch(page);
-    await page.locator('[data-test="slot-0"]').click();
+
     await page.waitForTimeout(1500);
     assert.equal(await page.locator(".chapter-card").count(), 0, "章タイトルを繰り返さない");
     assert.equal(await page.locator(POEM).count(), 0, "詩を繰り返さない");

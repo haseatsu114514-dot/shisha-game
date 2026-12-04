@@ -46,12 +46,12 @@ async function seed(page, { day = 51, slot = 0, seedValue = 0, flags = {}, inbox
 }
 async function reopen(page, { turbo = true } = {}) {
   await page.reload();
-  await page.locator(dt("title-load")).click();
+  await page.locator(dt("title-continue")).click();
   await page.evaluate(async turbo => {
     const vn = await import("./js/vn/engine.js");
     vn.vnTest.turbo = turbo; vn.vnTest.choose = () => 0;
   }, turbo);
-  await page.locator(dt("slot-0")).click();
+
 }
 /** 今の保存を書き換えて保存し、LOAD し直す（日を進める等）。 */
 async function rewrite(page, change) {

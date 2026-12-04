@@ -43,7 +43,7 @@ ${strip(flavorMastery)}
 ${strip(growthStarter)}
 ${strip(legacyCastSave)}
 ${strip(chapterSave)}
-${strip(core).replace('function save()', 'function persistState()')}
+${strip(core).replace('function save({ quiet = false } = {})', 'function persistState({ quiet = false } = {})')}
 function save() { saves++; persistState(); }
 ${strip(stats.match(/export function addMoney\(n\) \{[\s\S]*?\n\}/)[0])}
 const DB = {kuji:${data}, equipById:${JSON.stringify(kujiOnly)}}, displayName = () => 'リン';
@@ -333,7 +333,7 @@ try {
     const bought = await run("K.snapshot()");
     assert.equal(bought.state.kuji.g1000.drawn, count);
     assert.equal(bought.state.money, before.state.money - 500 * count);
-    assert.equal(bought.saves, count, "every ticket saved immediately");
+    assert.equal(bought.saves, 1, "the purchase is saved before the reveal");
     assert.equal((await run("K.batchResults()")).length, count);
     await run("K.finishBatch()");
     assert.equal((await run("K.snapshot()")).overlays, 0, "batch result closes");
@@ -345,7 +345,7 @@ try {
   assert.equal(lastBatch.state.kuji.g1000.drawn, beforeLastBatch.state.kuji.g1000.drawn + 3);
   assert.equal(lastBatch.state.money, beforeLastBatch.state.money - 1500);
   assert.equal(lastBatch.state.owned.filter(id=>id==='nightside_premier_hagal').length, 1);
-  assert.equal(lastBatch.saves, 3);
+  assert.equal(lastBatch.saves, 1);
   const batchCards = await run("K.batchResults()");
   assert.equal(batchCards.length, 4, "last-one appears beside three tickets");
   assert.match(batchCards.at(-1), /(?<!火種 )紅火 \+1/);

@@ -44,8 +44,8 @@ async function fixture(page, { day = 3, slot = 0, weatherSeed = 4, earned = 0, f
 }
 
 async function load(page, press) {
-  await press(t("title-load"));
-  await press(t("slot-0"));
+  await press(t("title-continue"));
+
 }
 
 async function readLinesToBoard(page, press) {

@@ -223,18 +223,14 @@ console.log("chapter actions: chapter 2–5 DOM/test names, single action, stale
 // #2035: 第4・5章の実MENUを旧実装から固定する。共通化後も同じ入口をlinkする。
 for (const chapter of [4, 5]) {
   const state = { chapter }, events = [], dialogs = [];
-  let choice = null, waiting = null, loadKey = 'slot1', loaded = true;
-  let loadError = false, saveError = false, configError = false, errorAt = '', loadWaiting = null, loadEntered = null;
+  let choice = null, waiting = null;
+  let saveError = false, configError = false, errorAt = '';
   const step = value => { events.push(value); if (value === errorAt) throw new Error('step failure'); };
   const bindings = {
     state, CH4_SCENE_FILES: {},
     createChapterActions: () => ({ button() {}, perform() {} }),
     modal: async spec => { dialogs.push(spec); if (errorAt === 'modal') throw new Error('modal failure'); if (waiting) await waiting.promise; return choice; },
     autoSaveResult: () => { events.push('save'); if (saveError) throw new Error('save failure'); return { saved: true }; },
-    saveFlow: async () => { events.push('saveFlow'); if (saveError) throw new Error('save failure'); },
-    loadFlow: async options => { events.push(['loadFlow', options.inGame]); loadEntered?.resolve(); if (loadError) throw new Error('load failure'); if (loadWaiting) await loadWaiting.promise; return loadKey; },
-    loadFromSlot: key => { events.push(['loadFromSlot', key]); if (errorAt === 'loadFromSlot') throw new Error('slot failure'); return loaded; },
-    requestResumeOnBoot: () => step('resume'),
   };
   const context = vm.createContext({ location: { reload: () => step('reload') } });
   const configModule = new vm.SyntheticModule(['openConfig'], function () {
@@ -245,7 +241,7 @@ for (const chapter of [4, 5]) {
   const url = new URL(`../js/chapters/ch${chapter}.js`, import.meta.url);
   const savesUrl = new URL('../js/scenes/saves.js', import.meta.url);
   const savesModule = new vm.SourceTextModule(read(savesUrl), { ...options, identifier: savesUrl.href });
-  // Keep the slot-picker stubs while exercising the real title-return flow.
+  // Exercise the real title-return flow with controlled storage.
   bindings.returnToTitle = args => savesModule.namespace.returnToTitle(args);
   const source = read(url);
   let stateModule;
@@ -264,7 +260,7 @@ for (const chapter of [4, 5]) {
     let names = [...parentSource.matchAll(/import\s*\{([^}]+)\}\s*from\s*"([^"]+)"/g)]
       .find(match => match[2] === spec)[1].split(',').map(name => name.trim());
     if (target.pathname.endsWith('/core/state.js')) {
-      names = ['state', 'save', 'autoSaveResult', 'loadFromSlot', 'requestResumeOnBoot', 'SCHEMA', 'SAVE_SLOTS', 'readSlot', 'readSlotRaw', 'saveToSlotResult'];
+      names = ['state', 'save', 'autoSaveResult', 'loadFromSlot', 'requestResumeOnBoot', 'SCHEMA', 'peekResumeSaveEntry'];
     }
     const stub = new vm.SyntheticModule(names, function () {
       for (const name of names) this.setExport(name, bindings[name] ?? (() => {}));
@@ -283,37 +279,22 @@ for (const chapter of [4, 5]) {
   await runner.evaluate();
   const api = runner.namespace;
   const reset = () => { events.length = 0; dialogs.length = 0; choice = null; waiting = null;
-    loadKey = 'slot1'; loaded = true; loadError = saveError = configError = false; errorAt = ''; loadWaiting = null; return api.owner(); };
+    saveError = configError = false; errorAt = ''; return api.owner(); };
   let owner = reset();
   await api.openMenu(owner);
   assert.equal(dialogs[0].title, chapter === 4 ? '第四章 MENU' : '第五章 MENU');
   assert.equal(dialogs[0].body, '読み終えた場面から再開できます。');
   assert.deepEqual(JSON.parse(JSON.stringify(dialogs[0].options)), [
-    { label: 'セーブ', value: 'save', test: `ch${chapter}-save` },
-    { label: 'ロード', value: 'load', test: `ch${chapter}-load` },
     { label: '設定', value: 'config', test: `ch${chapter}-config` },
     { label: 'タイトルへ戻る', value: 'title', test: `ch${chapter}-title` },
     { label: '閉じる', value: null, primary: true },
   ]);
   assert.deepEqual(events, []); assert.equal(owner.menuBusy, false);
-  for (const selected of ['save', 'config', 'load', 'title', 'unknown']) {
+  for (const selected of ['config', 'title', 'unknown']) {
     owner = reset(); choice = selected; await api.openMenu(owner);
-    const expected = { save: ['saveFlow'], config: ['config'], load: [['loadFlow', true], ['loadFromSlot', 'slot1'], 'abort', 'resume', 'reload'],
-      title: ['save', 'abort', 'reload'], unknown: [] }[selected];
+    const expected = { config: ['config'], title: ['save', 'abort', 'reload'], unknown: [] }[selected];
     assert.deepEqual(events, expected); assert.equal(owner.menuBusy, false);
-    assert.equal(owner.active, !['load', 'title'].includes(selected));
-  }
-  for (const key of ['slot2', 'slot3']) {
-    owner = reset(); choice = 'load'; loadKey = key;
-    await api.openMenu(owner);
-    assert.deepEqual(events, [['loadFlow', true], ['loadFromSlot', key], 'abort', 'resume', 'reload']);
-    assert.equal(owner.active, false);
-  }
-  for (const key of [null, '', 'slot1']) {
-    owner = reset(); choice = 'load'; loadKey = key; loaded = false;
-    await api.openMenu(owner);
-    assert.deepEqual(events, [['loadFlow', true], ...(key ? [['loadFromSlot', key]] : [])]);
-    assert.equal(owner.active, true); assert.equal(owner.menuBusy, false);
+    assert.equal(owner.active, selected !== 'title');
   }
   owner = reset(); owner.active = false; await api.openMenu(owner); assert.equal(dialogs.length, 0);
   owner = reset(); owner.menuBusy = true; await api.openMenu(owner); assert.equal(dialogs.length, 0);
@@ -327,24 +308,19 @@ for (const chapter of [4, 5]) {
     invalidate(owner); waiting.resolve(); await pending;
     assert.deepEqual(events, []); assert.equal(owner.menuBusy, false); stateModule.setExport('state', state);
   }
-  for (const selected of ['save', 'config', 'load', 'title']) {
+  for (const selected of ['config', 'title']) {
     owner = reset(); choice = selected;
-    if (selected === 'config') configError = true; else if (selected === 'load') loadError = true; else saveError = true;
+    if (selected === 'config') configError = true; else saveError = true;
     await assert.rejects(api.openMenu(owner), /failure/);
     assert.equal(owner.menuBusy, false); assert.equal(owner.active, true);
     assert(!events.includes('reload')); assert(!events.includes('abort'));
   }
-  for (const failure of ['modal', 'loadFromSlot', 'abort', 'resume', 'reload']) {
-    owner = reset(); choice = 'load'; errorAt = failure;
+  for (const failure of ['modal', 'abort', 'reload']) {
+    owner = reset(); choice = 'title'; errorAt = failure;
     await assert.rejects(api.openMenu(owner), /failure/); assert.equal(owner.menuBusy, false);
   }
   owner = reset(); owner.controller = null; choice = 'title'; await api.openMenu(owner);
   assert.deepEqual(events, ['save', 'reload']); assert.equal(owner.active, false);
-  // 既存仕様: loadFlow待機中のsession交代後にもslot処理は継続する。今回の抽出でガードは追加しない。
-  owner = reset(); choice = 'load'; loadWaiting = deferred(); loadEntered = deferred(); const lateLoad = api.openMenu(owner);
-  await loadEntered.promise; api.owner(); loadWaiting.resolve(); await lateLoad;
-  assert.deepEqual(events, [['loadFlow', true], ['loadFromSlot', 'slot1'], 'abort', 'resume', 'reload']);
-  assert.equal(owner.menuBusy, false);
 }
 console.log('chapter menus: chapter 4–5 real runner options, dispatch, guards, retries and errors PASS');
 

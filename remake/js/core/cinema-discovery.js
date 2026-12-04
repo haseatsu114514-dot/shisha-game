@@ -101,9 +101,9 @@ export function buildCinemaSelectDialogue(game) {
 }
 
 export const CINEMA = Object.freeze({
-  id: "rojiura_cinema", kind: "spot", region: "home",
-  label: "路地裏シネマ", area: "商店街の路地裏",
-  x: 47, y: 19, theme: "stadium", glyph: "映",
+  id: "rojiura_cinema", kind: "spot", region: "widehanga",
+  label: "路地裏シネマ", area: "柚ヶ谷の商店街裏",
+  x: 30, y: 84, theme: "stadium", glyph: "映",
   cost: 1000, stamina: -8, stat: "insight",
   bg: "bg_rojiura_cinema", preview: "bg_rojiura_cinema",
   desc: "定番のB級映画に、時期ごとの新作をかける小さな名画座。サメ映画も定番。1,000円・体力を使う・1行動。",

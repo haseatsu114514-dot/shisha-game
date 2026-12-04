@@ -33,7 +33,6 @@ import { onDialogueEnter } from "../daily/romance.js";
 import { recordRomanceChoice, bondCondition } from "../daily/bonds.js";
 import { storySeen } from "../daily/spots.js";
 import { recordCg } from "../scenes/gallery.js";
-import { saveFlow } from "../scenes/saves.js";
 import { newSession, openBench, tickerSay, waitBenchReady, warmBenchEntry, runDrill } from "../craft/session.js";
 import * as bc from "../craft/broadcast.js";
 import { playTournamentEvent, playLive } from "../craft/tournament-story.js";
@@ -1048,12 +1047,6 @@ export async function showClear() {
   const button = (_, text, name, onclick) => el("button.btn", { type: "button", text, dataset: { test: name }, onclick });
   const actions = completionActions(owner, button, next, {
     prefix: "end",
-    onSave: async () => {
-      if (!canAct()) return;
-      busy = true;
-      try { await saveFlow(); }
-      finally { busy = false; }
-    },
     onTitle: () => location.reload(),
   });
   const root = el("div.end-screen.clear.chapter-clear", [

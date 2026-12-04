@@ -64,7 +64,7 @@ assert(cinemaChapterOpen({ chapter: 4, flags: { _ch4_prep: ch4Prep() } }));
 assert(!cinemaChapterOpen({ chapter: 4, flags: { _ch4_prep: { ...ch4Prep(), departed: true } } }));
 assert(!cinemaChapterOpen({ chapter: 4 }));
 assert(cinemaChapterOpen({ chapter: 5 }));
-assert.equal(CINEMA.region, "home");
+assert.equal(CINEMA.region, "widehanga");
 // 第2章は定番4本（BGU18）＋新作2本、第4章（準備期間）は新作3本、第5章は新作3本のあとに過去の9本。
 assert.equal(cinemaLineup({ chapter: 2 }).length, 6);
 assert.equal(cinemaLineup({ chapter: 4, flags: { _ch4_prep: ch4Prep() } }).length, 3);
