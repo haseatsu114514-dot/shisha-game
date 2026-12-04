@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import vm from "node:vm";
-import { hasAffinity } from "../js/core/state.js";
+import { hasAffinity, cleanCoalStock } from "../js/core/state.js";
 import * as craftArt from "../js/craft/art.js";
 const jsRoot = new URL("../js/", import.meta.url);
 let now = 1000, frameId = 0, frames = new Map(), panel, spawned = 0;
@@ -61,7 +61,7 @@ const bench = el("div.bench");
 const mocks = {
   "core/util.js": { el, sleep: async () => {}, clamp: (v, lo, hi) => Math.max(lo, Math.min(hi, v)), rand: (lo, hi) => (lo + hi) / 2, pick: (pool) => pool[0] },
   "core/ui.js": { countdown: async () => {}, flash() {}, shake() {} },
-  "core/state.js": { state: { flags: {} }, hasAffinity, config: { statEffectColors: true } },
+  "core/state.js": { state: { flags: {} }, hasAffinity, cleanCoalStock, config: { statEffectColors: true } }, // cleanCoalStock: 炭の在庫（COAL01・core/coal-stock.js が読む）
   "core/audio.js": { SE: new Proxy({}, { get: () => () => {} }), startBubbling() {} },
   "core/stats.js": { tier01: () => 0, step: () => 1 },
   "craft/session.js": { waitBenchReady: async () => {}, explainTutorialStep: async () => true, benchRoot: () => bench, scoreStep() {}, setBenchTemperature() {}, setBenchDraw() {}, failBench() {}, setBenchLeaf() {}, dockBenchLeaf() {}, strainBench() {}, pauseBenchTemperature() {}, craftTest: { auto: null }, stepPanel: id => (panel = el("div.panel", { dataset: { step: id } })), refreshBench() {}, setBenchRankProgress() {}, tickerSay() {}, reactAudience() {}, setPlayerMental() {}, presentBenchResult: () => ({ evaluation: { mark: "○", tone: "warm" }, hasAudience: false }) },

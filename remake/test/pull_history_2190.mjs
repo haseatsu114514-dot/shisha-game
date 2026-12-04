@@ -9,6 +9,7 @@ import vm from "node:vm";
 globalThis.document = { addEventListener() {} };
 globalThis.window = {};
 const naru = await import("../js/core/naru-finish.js");
+const { COAL_BOX_PIECES, SUPPLIED_COAL } = await import("../js/core/rules.js");
 const attackBand = await import("../js/craft/attack-band.js");
 const { craftContext } = await import("../js/craft/context.js");
 const [{ DB }, conditions, life, coals, model, water, { judgeComment }, { improvementOf }, { gradeOf }, art] = await Promise.all([
@@ -105,6 +106,9 @@ async function harness({ learned = false, noWobble = false, lessons = [] } = {})
     // 制作の表示名と、心得の盤の効き目（盤を灯していない状態。#2166）
     "./context.js": { craftContext },
     "../core/state.js": { state: {} },
+    // 炭の在庫（COAL01）。この一台は練習なので、大会の炭を使う処理は呼ばれない
+    "../core/coal-stock.js": { isCoal: (id) => Object.hasOwn(COAL_BOX_PIECES, id), SUPPLIED_COAL,
+      useTournamentCoals: () => { throw new Error("練習では炭の在庫を使わない"); } },
     "../core/growth-effects.js": { growthPerks: () => null, growthFeature: () => false, useGrowthInsurance: () => false,
       growthSkill: () => false, growthLesson: (_s, id) => lessons.includes(id) || learned && id === "M-W3", growthCritical: () => false,
       settleGrowthPhase: (s, cs, key, result) => result?.score, LESSON_TUNING, SKILL_TUNING: {} },

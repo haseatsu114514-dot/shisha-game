@@ -113,7 +113,8 @@ const EQUIPMENT_USE = {
   kumogama_phunnel: ["最大16g。適温幅がやや広い器", "多く詰めるほど蒸らしは長め"],
   lotos_plus: ["アルミ不要の全サイズ対応。熱が安定しやすい", "適温幅はタヌキッシュリッドより狭い"],
   dr_kemuri_proto_hmd: ["全サイズ対応。適温幅がやや広く、葉が傷んでも帯が狭まりにくい", "店では売っていない博士の試作品"],
-  dense_flat_charcoal: ["フラット炭より適温幅が少し広い", "炭を選べるのはキューブ炭を覚えてから"],
+  dense_flat_charcoal: ["フラット炭より熱が長持ちし、短い蒸らしでも温まる", "炭を選べるのはキューブ炭を覚えてから"],
+  dense_cube_charcoal: ["キューブ炭より熱が長持ちし、短い蒸らしでも温まる", "温度の上がりすぎに注意"],
 };
 
 export function equipmentUse(item) {
@@ -140,6 +141,10 @@ export function equipmentGuide(item, currentId, pieces) {
     const before = heat(current.id), after = heat(target.id);
     rows.push({ label: "3個の加熱", value: `×${before.power.toFixed(2)} → ×${after.power.toFixed(2)}` },
       { label: "上げ吸いの反応", value: `×${before.pullResponse.toFixed(2)} → ×${after.pullResponse.toFixed(2)}。大きいほど1口で熱が入る` });
+    // PRO（COAL02）: 蒸らしの温まりやすさと、提供後の冷え方（小さいほど熱が長持ち）
+    if (before.steamFactor !== after.steamFactor || before.coolFactor !== after.coolFactor) rows.push(
+      { label: "蒸らしの温まり", value: `×${before.steamFactor.toFixed(2)} → ×${after.steamFactor.toFixed(2)}。大きいほど短い蒸らしで温まる` },
+      { label: "提供後の冷え方", value: `×${before.coolFactor.toFixed(2)} → ×${after.coolFactor.toFixed(2)}。小さいほど熱が長持ち` });
   }
   return el("div.equipment-guide", [
     el("p", [el("b", { text: "得意 " }), guide.use]),

@@ -91,11 +91,13 @@
       "type": "charcoal",
       "name": "フラット炭",
       "chapter_min": 1,
-      "buy_price": 600,
-      "sell_price": 300,
-      "price": 600,
+      "buy_price": 1000,
+      "sell_price": 0,
+      "price": 1000,
       "value": "flat_charcoal",
-      "description": "平たい分、キューブより小さい。熱の持ちは短めで、燃焼時間も短い。"
+      "description": "平たい分、キューブより小さい。熱の持ちは短めで、燃焼時間も短い。",
+      "unsellable": true,
+      "_comment": "炭は消耗品（COAL01・2026-12-04 オーナー「家シーシャや大会では炭を消費する」）。1箱の個数は core/rules.js の COAL_BOX_PIECES（実物の1kg箱の半分。COAL03）。家シーシャで3個、大会は炭の配置の個数と調整で交換した個数を使い、足りない分は大会がフラット炭を支給する（core/coal-stock.js）。売れない（unsellable）。"
     },
     {
       "id": "cube_charcoal",
@@ -103,10 +105,11 @@
       "name": "キューブ炭",
       "chapter_min": 1,
       "buy_price": 1000,
-      "sell_price": 500,
+      "sell_price": 0,
       "price": 1000,
       "value": "cube_charcoal",
-      "description": "角型でフラットより大きい。熱の持ちが長く、燃焼時間も長い。"
+      "description": "角型でフラットより大きい。熱の持ちが長く、燃焼時間も長い。",
+      "unsellable": true
     },
     {
       "id": "harry_the_moon",
@@ -731,14 +734,29 @@
     {
       "id": "dense_flat_charcoal",
       "type": "charcoal",
-      "name": "高密度フラット炭",
-      "chapter_min": 2,
-      "buy_price": 2400,
-      "sell_price": 1200,
-      "price": 2400,
+      "name": "フラット炭PRO",
+      "chapter_min": 3,
+      "buy_price": 2000,
+      "sell_price": 0,
+      "price": 2000,
       "value": "dense_flat_charcoal",
       "art": "dense_flat_charcoal",
-      "description": "ココナッツ殻を固く詰めて焼いた上位のフラット炭。灰が少なく、熱の入り方が揺れにくい。"
+      "description": "上質なココナッツ殻を固く詰めて焼いた、フラット炭の上位版。火力は同じで熱の持ちがよく、蒸らしが短くても温度が上がりやすい。",
+      "unsellable": true,
+      "new_release": true
+    },
+    {
+      "id": "dense_cube_charcoal",
+      "type": "charcoal",
+      "name": "キューブ炭PRO",
+      "chapter_min": 3,
+      "buy_price": 2000,
+      "sell_price": 0,
+      "price": 2000,
+      "value": "dense_cube_charcoal",
+      "unsellable": true,
+      "new_release": true,
+      "description": "上質なココナッツ殻を固く詰めて焼いた、キューブ炭の上位版。火力は同じで熱の持ちがよく、蒸らしが短くても温度が上がりやすい。"
     },
     {
       "id": "stand_stainless",

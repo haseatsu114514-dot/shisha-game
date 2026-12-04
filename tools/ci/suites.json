@@ -517,6 +517,12 @@
       "run": ["node remake/test/kuji_tiers.mjs"]
     },
     {
+      "id": "coal-stock-coal01",
+      "title": "Charcoal as consumable boxes: stock, migration, home use, tournament supply, NG+ carry (COAL01-06)",
+      "kind": "quick",
+      "run": ["node remake/test/coal_stock.mjs"]
+    },
+    {
       "id": "kuji-limited-kj05",
       "title": "Chapter-5 limited kuji tier, kuji-only stands, tickets and no hidane (KJ05, #2455)",
       "kind": "quick",

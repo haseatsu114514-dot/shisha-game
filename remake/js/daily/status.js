@@ -8,6 +8,7 @@ import { cycleBadgeText } from "../core/cycle-display.js";
 import { step, RANK_LABELS, affinityLevel, currentCondition } from "../core/stats.js";
 import { nextStepProgress, stepOfValue } from "../core/stat-progress.js";
 import { flavorStock, ownedFlavorIds } from "./shop.js";
+import { coalChipText } from "../core/coal-stock.js";
 import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from "./relationship-status.js";
 import { KEEPSAKES } from "../core/keepsakes.js";
 import { HOBBY_GEAR } from "../core/hobby-gear.js";
@@ -307,7 +308,7 @@ function itemsTab(showRecipe) {
       } }, [el("img", { src: cgUrl(item.cg), alt: "" }), el("span", [el("b", { text: item.name }), el("small", { text: item.description })])]);
     }) : [el("span.chip.dim", { text: "まだ持っていない" })]),
     el("h4", { text: "機材" }),
-    el("div.chips", eq.map((e) => el(`span.chip${inUse.has(e.id) ? ".on" : ""}${e.gift ? ".gift" : ""}`, { text: e.name }))),
+    el("div.chips", eq.map((e) => el(`span.chip${inUse.has(e.id) ? ".on" : ""}${e.gift ? ".gift" : ""}`, { text: coalChipText(e) }))),
     gifts.length ? el("div.gift-notes", gifts.map(giftNote)) : null,
     ...(() => {
       // 遊びの道具（VOL07）。持っていれば各ミニゲームで自動的に使う。

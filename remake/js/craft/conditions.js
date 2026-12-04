@@ -27,7 +27,8 @@ export function temperatureAfterSteam(cs, seconds, variation = 0) {
   const transfer = typeof variation === "number" ? 1 : variation.transfer ?? 1;
   const chosen = steamSecondsOf(cs), elapsed = clamp(seconds ?? chosen, 0, chosen);
   const { warmup } = foilHeatProfile(cs.holes);
-  const power = coalWarmth(cs).power * handlingFactor(cs, "steamRate");
+  const coal = coalWarmth(cs);
+  const power = coal.power * coal.steamFactor * handlingFactor(cs, "steamRate");
   const burn = clamp(.7 + (cs.heat?.heatPower ?? 50) / 100 * .6, .65, 1.3);
   const pack = cs.pack === "firm" ? .85 : cs.pack === "fluffy" ? 1.08 : 1;
   const grams = cs.mixInfo?.total || Object.values(cs.mix || {}).reduce((a, b) => a + b, 0) || 12;

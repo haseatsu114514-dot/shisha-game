@@ -264,6 +264,7 @@ await suite("ch1-tournament", async check => {
     await page.evaluate(() => {
       Object.assign(T.core.state.flags, { _coal_cube_learned: true, _coal_four_unlocked: true, _coal_mix_unlocked: true });
       T.core.state.owned.push("cube_charcoal");
+      T.core.state.coalStock = { ...T.core.state.coalStock, cube_charcoal: 36 }; // 炭は在庫の個数で持つ（COAL01）。キューブ炭を1箱
       window.placement = T.steps.stepPlace(cs);
     });
     await page.locator('[data-test="opt-four"]').click();
