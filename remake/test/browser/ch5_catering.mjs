@@ -149,7 +149,7 @@ await suite("ch5-catering", async check => {
     assert.equal(state.money, before.money + entry.payout, "the contract take-home pay is credited once");
     assert.equal(offerOf(state), null, "the request is done");
     assert.equal(state.flags._ch5_catering.served[entry.id], 1);
-    assert.deepEqual(state.flags._ch5_catering.last, { id: entry.id, day: 52, performer: "hajime", fit, tickets: fit === "best" ? 2 : 1, payout: entry.payout, paid: entry.payout });
+    assert.deepEqual(state.flags._ch5_catering.last, { id: entry.id, day: 52, performer: "hajime", fit, tickets: fit === "best" ? 40 : 20, payout: entry.payout, paid: entry.payout });
     assert.equal(state.visitedDay.ch5_catering, 52, "one action on the map");
     // 体力は mukai のシフトと同じだけ使う（盤の恩恵で少し軽くなることがある）。夜の会は、そのあと眠って戻る
     if (entry.slot === 0) assert(state.stamina < before.stamina && state.stamina >= before.stamina + stamina,
