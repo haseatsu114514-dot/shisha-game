@@ -70,6 +70,7 @@ try {
       Q.core.config.textSpeed = 1;
       Q.core.config.skipSeenOnly = false; // 未読の台詞も SKIP で送る（既定は既読のみ・#4194）
       Q.core.state.owned.push("cube_charcoal"); Q.core.state.equip.charcoal = "cube_charcoal";
+      Q.core.state.coalStock = { ...Q.core.state.coalStock, cube_charcoal: 36 }; // 炭は在庫の個数で持つ（COAL01）。キューブ炭を1箱
       Q.core.state.affinity.sumi = 0; Q.core.state.flags.ch1_sumi_training = true; // シフト後のスミとの会話で好感度が上がっても♥2（20）に届かない値（#2279 で会話の伸びが大きくなったので 9 → 0）
       Q.vn.vnTest.turbo = true;
       Q.shift = Q.tonari.doBaito();
