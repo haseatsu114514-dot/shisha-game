@@ -69,10 +69,21 @@ assert.equal(M.CATERING_SCENE_IDS.length, M.CATERING_REQUESTS.length * 4 + 4 + 6
 for (const id of M.CATERING_SCENE_IDS) assert(scenes.get(id)?.lines?.length, `台本 ${id}`);
 assert.deepEqual([...scenes.keys()].sort(), [...M.CATERING_SCENE_IDS].sort(), "台本の過不足なし");
 // 台詞に報酬・お金を書かない（コードが付ける）。チップ・現金の受け渡しを描かない
-for (const [id, scene] of scenes) for (const line of scene.lines) {
+// 既存の人物が客で居るのは決めた依頼だけ（#4688 案D: 上映会の感想会のサメちゃん）。分岐の行も同じ検査にかける
+const GUESTS = Object.freeze({ film_discussion: "samechan" });
+const guestOf = id => Object.entries(GUESTS).find(([request]) => id.startsWith(`ch5_catering_${request}_`))?.[1];
+for (const [id, scene] of scenes) for (const line of [...scene.lines, ...Object.values(scene.branches || {}).flat()]) {
   const text = line.text || "";
   assert.doesNotMatch(text, /上がった|好感度|円|お金|チップを置|お釣り|現金/, `${id}: ${text}`);
-  if (line.speaker) assert(["customer", "hajime", "sumi"].includes(line.speaker), `${id}: 新しい人物を作らない（${line.speaker}）`);
+  if (line.speaker) assert(["customer", "hajime", "sumi", guestOf(id)].includes(line.speaker), `${id}: 新しい人物を作らない（${line.speaker}）`);
+}
+// 客で居る既存の人物は、面識のある保存の分岐でだけ出す。結果の後は tonari の締めが同じ再生で続くので、立ち絵を下げてから戻る
+for (const [request, guest] of Object.entries(GUESTS)) for (const part of ["intro", "best", "ok", "off"]) {
+  const id = M.cateringSceneId(request, part), scene = scenes.get(id);
+  assert(!scene.lines.some(line => line.speaker === guest), `${id}: 面識のない保存では出さない`);
+  const gate = scene.lines.find(line => line.type === "condition" && line.condition_type === "met" && line.char_id === guest);
+  assert(gate && !gate.next_false && scene.branches?.[gate.next_true]?.some(line => line.speaker === guest), `${id}: 面識で分ける`);
+  if (part !== "intro") assert.deepEqual(scene.lines.at(-1), { type: "hide_portrait", char_id: guest }, `${id}: 締めの前に立ち絵を下げる`);
 }
 
 // ---------------------------------------------------------------- 2. 届く日・一度に一つ・地元だけ
