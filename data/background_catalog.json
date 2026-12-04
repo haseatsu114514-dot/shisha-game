@@ -872,11 +872,11 @@
     2560,
     1440
    ],
-   "luma": 151,
-   "blob": "ba599f4a7fb57f6c6eb758c26c580229cdcc1ff9",
+   "luma": 155,
+   "blob": "0acf890c4494168c4ba22e6a5e9b390343e06cb4",
    "accepted": "2026-12-05 #4800 オーナー決定: 縦画面の地図は寄った表示で画面幅の約2.2倍に拡大されるため 16:9・2560x1440（生成の原寸。拡大なし）",
-   "prompt": "asset_sources/map-osu-regen-4772/regen.py の day・fix・fit・blend・hires・expand・shops（記録は originals/log.jsonl）",
-   "note": "今までの手描きの画風（2026-12-05 オーナー選択）の昼版。街を0.85倍にして四方へ住宅街・公園・川と線路の続きを描き足し、下の段の店先も縦86%より上に置いた。店や施設は周りと同じ大きさ・角度の建物で、外観は内装の背景と台詞で決まっている姿（tonari は2階の角部屋と1階の階段口・黒板、Dr.fookah は2階の黒いフィルムの窓と非常階段、C.STATION は上の階のガラス張り、喫茶こはくは赤い日よけとテラス席、SHISHARK は木造2階建ての1階と屋上）。名所（線路と川・テレビ塔・楕円の広場・観音堂・十字のアーケードと招き猫・神社・右のマンション＝家）は前の地図の並びのまま。"
+   "prompt": "asset_sources/map-osu-regen-4772/regen.py の day・fix・fit・blend・hires・expand・shops・plants・terrace（記録は originals/log.jsonl）",
+   "note": "今までの手描きの画風（2026-12-05 オーナー選択）の昼版。街を0.85倍にして四方へ住宅街・公園・川と線路の続きを描き足し、下の段の店先も縦86%より上に置いた。店や施設は周りと同じ大きさ・角度の建物で、外観は内装の背景と台詞で決まっている姿（tonari は2階の角部屋と1階の階段口・黒板、Dr.fookah は2階の黒いフィルムの窓と非常階段、C.STATION は上の階のガラス張り、喫茶こはくは赤い日よけとテラス席、SHISHARK は木造2階建ての1階と屋上）。名所（線路と川・テレビ塔・楕円の広場・観音堂・十字のアーケードと招き猫・神社・右のマンション＝家）は前の地図の並びのまま。緑は本物の繁華街らしく少なく、木は公園・寺社の境内・川沿い・広い通りの並木だけ（道や広場・屋上・店先に立つ丸い木は描かない。2026-12-05 オーナー「謎植物多い」MSV08）。喫茶こはくのテラスは2本の木の木陰。"
   },
   "bg_osu_map_night.png": {
    "place": "osu_map",
@@ -887,7 +887,7 @@
     1440
    ],
    "luma": 101,
-   "blob": "17d5d986778979178ffea6edd294c4d8fbc32feb",
+   "blob": "a3c4cec212436497539b7ee33acc194e3d92920f",
    "accepted": "2026-12-05 #4800 オーナー決定: 縦画面の地図は寄った表示で画面幅の約2.2倍に拡大されるため 16:9・2560x1440（生成の原寸。拡大なし）",
    "prompt": "asset_sources/map-osu-regen-4772/regen.py の night（記録は originals/log.jsonl）",
    "note": "昼版と同じ構図・同じ画素数で、照明だけ夜にした版（手描きの画風）。"
@@ -900,11 +900,11 @@
     2048,
     2048
    ],
-   "luma": 151,
-   "blob": "24d57b2232658e3ad50ed93e316416c1f958511c",
+   "luma": 154,
+   "blob": "65d57b28c3f265f26f366ac2ddc8f655e6292e60",
    "accepted": "2026-12-05 MSV07 オーナー「全体にしたときに縦幅の余白を埋めたい」: 縦画面の地図だけで使う正方形 2048x2048（16:9 の地図を縦の真ん中 21.875〜78.125% に置き、上下を描き足した。横画面・会話の背景は 16:9 の bg_osu_map_day/night のまま）",
    "prompt": "asset_sources/map-osu-regen-4772/regen.py の tall（記録は originals/log.jsonl）",
-   "note": "bg_osu_map_day の上へ高架の線路と川の続き・オフィスやマンションの街区・小さな公園、下へ住宅街・遊び場・並木道・小さな運河と歩道橋を描き足した昼版。真ん中の帯は bg_osu_map_day と同じ絵で、ずれは0px。"
+   "note": "bg_osu_map_day の上へ高架の線路と川の続き・オフィスやマンションの街区・小さな公園、下へ住宅街・遊び場・小さな運河と歩道橋を描き足した昼版。真ん中の帯は bg_osu_map_day と同じ絵で、ずれは0px。緑は本物の繁華街らしく少なく、木は公園・寺社の境内・川沿い・広い通りの並木だけ（道や広場・屋上・店先に立つ丸い木は描かない。2026-12-05 オーナー「謎植物多い」MSV08）。"
   },
   "bg_osu_map_tall_night.png": {
    "place": "osu_map_tall",
@@ -914,10 +914,10 @@
     2048,
     2048
    ],
-   "luma": 99,
-   "blob": "8207795256d7477817a3852531557add1221e28d",
+   "luma": 102,
+   "blob": "812419a251af4eeaabc3d7495fad9c0809095201",
    "accepted": "2026-12-05 MSV07 オーナー「全体にしたときに縦幅の余白を埋めたい」: 縦画面の地図だけで使う正方形 2048x2048（16:9 の地図を縦の真ん中 21.875〜78.125% に置き、上下を描き足した。横画面・会話の背景は 16:9 の bg_osu_map_day/night のまま）",
-   "prompt": "asset_sources/map-osu-regen-4772/regen.py の night（--night-ref night_11.png。記録は originals/log.jsonl）",
+   "prompt": "asset_sources/map-osu-regen-4772/regen.py の night（--night-ref night_15.png。記録は originals/log.jsonl）",
    "note": "正方形の昼版と同じ構図・同じ画素数で、照明だけ夜にした版（照明の手本は bg_osu_map_night）。"
   },
   "bg_ramen_counter_night.png": {
