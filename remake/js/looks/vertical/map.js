@@ -67,9 +67,9 @@ const PIN_POSITIONS = {
   ch3_tokyo_room: [46, 71], ch5_tokyo_attic: [46, 71],
   ch3_tokyo_gym: [32, 85], ch5_tokyo_gym: [32, 85], ch5_tokyo_home: [46, 20],
   ch4_dubai_shop: [73, 55], ch5_dubai_shop: [73, 55],
-  ch4_dubai_alley: [17, 83], ch5_dubai_alley: [17, 83],
+  ch4_dubai_alley: [23, 86], ch5_dubai_alley: [23, 86],
   ch4_dubai_creek: [42, 86], ch5_dubai_creek: [42, 86],
-  ch4_dubai_practice: [74, 18], ch4_dubai_cafe: [90, 64], ch4_dubai_dunes: [9, 74],
+  ch4_dubai_practice: [74, 18], ch4_dubai_cafe: [90, 64], ch4_dubai_dunes: [9, 76], ch4_dubai_inn: [16, 28],
   ch5_dubai_sheikh: [14, 32], ch5_dubai_taiyo: [33, 37], ch5_dubai_guest: [8, 56],
 };
 function pinPosition(pin) {
@@ -545,6 +545,7 @@ export function createMapScene(frame) {
     const key = `${state?.chapter}:${region}`;
     if (regionKey !== key) {
       regionKey = key;
+      view.dataset.region = region;
       getRegionSpots = regionDefinitions = null;
       regionSpots(state?.chapter, region).then((resolve) => {
         if (regionKey !== key || !view.isConnected) return;
