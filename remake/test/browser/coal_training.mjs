@@ -145,23 +145,30 @@ try {
       Q.core.state.day += 2; Q.kujiRender();
     });
     assert.equal(await page.locator('[data-test="kuji-g1000"]').isDisabled(), true);
-    await page.evaluate(() => {
+    // 補充後の箱は今の data/kuji.json の中身。お試し（10g）ではないミントの賞（GCH28 で 25g → 50g）を先頭に入れて引く
+    const mintGrams = JSON.parse(fs.readFileSync(path.join(root, "data/kuji.json"), "utf8")).grades.g1000.prizes
+      .find(p => p.flavorId === "mint" && p.grams > 10)?.grams;
+    assert(mintGrams > 10, "本店のくじにお試しではないミントの賞がある");
+    const mintFound = await page.evaluate(grams => {
       Q.core.state.day++; Q.kujiRender();
       const b = Q.core.state.kuji.g1000;
-      const mint = b.prizes.findIndex(p => p.flavorId === "mint" && p.grams === 25);
+      const mint = b.prizes.findIndex(p => p.flavorId === "mint" && p.grams === grams);
+      if (mint < 0) return false;
       const index = b.order.indexOf(mint); [b.order[0], b.order[index]] = [b.order[index], b.order[0]];
       Q.stockBefore = Q.core.state.flavorStock.mint || 0;
-    });
+      return true;
+    }, mintGrams);
+    assert.equal(mintFound, true, `補充した箱にミント${mintGrams}gの賞がある`);
     assert.equal(await page.evaluate(() => Q.core.state.kuji.g1000.order.length), 40);
     assert.equal(await page.evaluate(() => Q.core.state.kuji.g1000.prizes.some(p => p.name.includes("ホース"))), false);
     await page.locator('[data-test="kuji-g1000"]').click();
     await page.locator(".kuji-card.reveal").waitFor();
     await page.locator('[data-test="kuji-reveal"]').click();
-    assert.equal(await page.evaluate(() => Q.core.state.flavorStock.mint - Q.stockBefore), 25);
+    assert.equal(await page.evaluate(() => Q.core.state.flavorStock.mint - Q.stockBefore), mintGrams);
     assert.equal(await page.evaluate(() => Q.core.state.goods.length), 2);
     await page.evaluate(() => Q.core.load());
-    assert.equal(await page.evaluate(() => Q.core.state.flavorStock.mint - Q.stockBefore), 25);
-    console.log(`[coal browser] ${label}: old snapshot/hose, refill and actual 25g saved`);
+    assert.equal(await page.evaluate(() => Q.core.state.flavorStock.mint - Q.stockBefore), mintGrams);
+    console.log(`[coal browser] ${label}: old snapshot/hose, refill and actual ${mintGrams}g saved`);
 
     // The lesson unlocks cube, while four/mixed still require their independent flags.
     await page.evaluate(async () => {
