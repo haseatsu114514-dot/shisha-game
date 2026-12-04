@@ -173,6 +173,7 @@ async function openingPart() {
     } });
     if (state !== owner) return false;
     progress.introDone = true;
+    progress.nameLater = true; // 鉄仮面さんの通り名は講座の後に聞く冒頭（#4716 OPF06。core/title-art-unlock.js）
     save();
   }
   playBgm("tonari");
@@ -203,6 +204,16 @@ async function openingPart() {
     if (legacyLesson) await play("ch1_tutorial_oneesan", { bg: TONARI });
     else if (await serveFirstBrew(progress) === false) return false;
     progress.oneesanDone = true;
+    save();
+  }
+  // 鉄仮面さんの通り名とカットインは、スミさんの講座とお姉さんへの一台の後（#4716 OPF06。冒頭では奥の席の常連として名前を出さない）。
+  // 旧版の冒頭（名前とカットインを冒頭で出した版。nameLater の無い introDone）を通った保存には流さない。
+  if (!progress.nicknameDone) {
+    if (progress.nameLater && !flag("_intro_salaryman")) {
+      const result = await play("ch1_salaryman_nickname", { bg: TONARI });
+      if (result?.cancelled || state !== owner) return false;
+    }
+    progress.nicknameDone = true;
     save();
   }
   state.phase = "daily";
