@@ -453,18 +453,24 @@ await suite("look_vertical", async (check) => {
     // 通常の検査は #boot が消えてから始まる。開き直してフェード中も1フレームずつ調べる。
     await page.addInitScript(() => {
       window.wideTitleFrames = 0;
+      window.staggeredMenuFrames = 0;
       const sample = () => {
         const boot = document.getElementById("boot");
         if (document.querySelector("#screen > .title") && (!boot || Number(getComputedStyle(boot).opacity) < 0.98)
           && Number(getComputedStyle(document.getElementById("viewport")).opacity) > 0) window.wideTitleFrames++;
-        if (boot || !document.querySelector('[data-test="vt-title-new"]')) requestAnimationFrame(sample);
+        // 無効・未解放の行は元から薄い。押せる行の間にだけ濃淡があれば、別々に出現している。
+        const rows = document.querySelectorAll(".vt-tt-menu > button:not(:disabled, .is-locked)");
+        if (new Set(Array.from(rows, row => getComputedStyle(row).opacity)).size > 1) window.staggeredMenuFrames++;
+        if (boot || !document.querySelector(".vt-tt-ready")) requestAnimationFrame(sample);
       };
       requestAnimationFrame(sample);
     });
     await page.reload();
     await page.locator("#boot").waitFor({ state: "detached" });
     await waitScene(page, "title");
+    await page.locator(".vt-tt-ready").waitFor();
     assert.equal(await page.evaluate(() => window.wideTitleFrames), 0);
+    assert.equal(await page.evaluate(() => window.staggeredMenuFrames), 0, "縦タイトルの各行は一斉に出る");
 
     // ロード画面の「進む」にタップが届き、閉じるとすぐにタイトルに戻る。
     await page.evaluate(async () => {
