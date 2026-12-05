@@ -204,8 +204,10 @@ STYLE STANDARD の段落は [立ち絵の規格](../../../docs/portrait_standard
 - 原画は `unusual-guests-original.webp`（1536×1024、透過、ロスレス WebP）。
 - ゲーム用は `img/mob/` の `tanned-senpai`・`plague-mask`・`convention-fan` と各 `-happy`（どれも256×256の透過 WebP）。先輩は416px四方、推し活帰りの方は448px四方から切り出した。ペストマスクの方は嘴が丸い窓で切れないよう、端に8pxの透明な余白を取った。
 
-## 日焼けの先輩の描き直しと坊主の先輩
+## 先輩二人の描き直しとイケメン後輩
 
-オーナーが添付した二枚の写真を顔と髪型の参照にして、ImageGenで顔アイコンを描いた。左が日焼けの先輩、右が坊主の先輩で、上段は通常、下段は満足時。生成原画 `senpai-guest-portraits-original.webp` は1254×1254の透過WebP。
+日焼けの先輩と坊主の先輩は、オーナーが添付した写真をもとに作った案を、tonariの客の輪郭線とセル影に合わせて描き直した。左列は日焼けの先輩の左向き、右列は坊主の先輩の右向き。上段は通常、下段は満足時。生成原画 `senpai-guest-portraits-original.webp` は1254×1254の透過WebP。
 
-ゲーム用は各表情を518px四方で切り出し、256×256の透過WebPにした。日焼けの先輩は `tanned-senpai`、坊主の先輩は `buzzcut-senpai`。満足時はそれぞれ `-happy` を使う。
+イケメン後輩は、添付された写真の立てた短い髪と表情を手本に、同じ絵柄の左向きの顔を描いた。生成原画 `handsome-junior-original.webp` は1774×887の透過WebPで、左は通常、右は満足時。
+
+先輩二人は546px、後輩は755px四方で各表情を切り出し、256×256の透過WebPにした。ゲーム用の名前は `tanned-senpai`、`buzzcut-senpai`、`handsome-junior`。満足時はそれぞれ `-happy` を使う。
