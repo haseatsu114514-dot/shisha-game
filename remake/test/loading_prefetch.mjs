@@ -92,7 +92,8 @@ console.log('background preparation: PASS (yield, serial, stale, hidden, save-da
   const source = await readFile(new URL('../js/minigames/camel-race.js', import.meta.url), 'utf8');
   const body = source.slice(source.indexOf('const UI_ART_CLASSES'), source.indexOf('/** 4頭それぞれの4コマに'));
   const files = { camel: ['camel'], jockey: 'jockey', suv: 'suv', wheel: 'wheel', track: 'track',
-    balloon: 'balloon', dust: ['dust'], words: { START: 'start', FINISH: 'finish', VS: 'vs' }, pole: 'pole', sand: 'sand',
+    balloon: 'balloon', dust: ['dust'], blender: 'blender-camel', blenderDust: 'blender-dust',
+    words: { START: 'start', FINISH: 'finish', VS: 'vs' }, pole: 'pole', sand: 'sand',
     posts: { start: 'post' }, rivalSuvs: ['rival'], marker: 'marker', road: 'road' };
   const requests = [];
   let finishDownload;
@@ -104,9 +105,11 @@ console.log('background preparation: PASS (yield, serial, stale, hidden, save-da
   const loader = runInNewContext(`${body.replace('export ', '')}; loadCamelArt`, {
     Image, ART_FILES: files, imgFileUrl: s => s, groundTiles: () => ({}), camelSkins: () => ({}),
     prepareRivalSuvs: () => [], TUTORIAL: [{ art: 'howto-camel' }], CAMEL_CUPS: [{ id: 'practice' }],
+    prepareBlenderCamels: () => null, PLAYER_CAMEL: { id: 'player' }, RIVAL_PROFILES: [],
+    BLENDER_DUST: { size: 192, frames: 6 },
   });
   const first = loader();
-  for (const file of ['dust', 'ui/camel_race/ui/remote-whip-pressed.webp']) {
+  for (const file of ['blender-dust', 'ui/camel_race/ui/remote-whip-pressed.webp']) {
     assert(requests.includes(file), `entrance preloads ${file}`);
   }
   assert.equal(loader(), first, 'same promise while preparing');
