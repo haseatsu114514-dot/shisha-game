@@ -35,16 +35,24 @@ RIGHT_EDGE = 640  # 人物はこの線より右に出さない（名前・一言
 SKIP = {"pakki"}  # マスコットは全身で見せるので、共通の配置のまま
 SAFE_TOP_IDS = {"master_hookah", "emil", "da_silva", "yoru", "sheikh", "mukai_master", "rei"}
 MAX_FRAME_WIDTH = {"da_silva": 900, "emil": 1024, "mukai_master": 1024}
-MIN_VERTICAL_WIDTH = {"dr_kemuri": 48}  # 縦画面の名前帯まで白衣をつなげる。
+MIN_VERTICAL_WIDTH = {"dr_kemuri": 58, "hajime": 62, "naru": 88, "sumi": 80}  # 縦画面で他キャラと頭の大きさを揃える下限（#4853）。
 # 縦画面を見て、斜め向きや帽子・髪のボリュームに合わせて調整した原画上の中心。
 VERTICAL_FOCUS_X = {
+    "dr_kemuri": 512,
     "emil": 537,
-    "hiyori": 432,
+    "hajime": 534,
+    "hiyori": 460,
+    "naru": 490,
+    "noor": 496,
+    "rei": 532,
+    "sheikh": 508,
     "shisha_9000": 581,
-    "sumi": 496,
+    "sumi": 500,
     "tsumugi": 530,
     "volk": 586,
 }
+# 縦画面で拡大した際に顎が下がりすぎないよう、top を詰める量（#4853 の実測補正）。
+VERTICAL_TOP_OFFSET = {"dr_kemuri": -1.18, "hajime": -0.9, "naru": -0.8, "sumi": 0.11}
 SAFE_HAND_LEFT = {"adam": -110, "emil": -170, "mukai_master": -200, "rei": -310}
 
 
@@ -91,7 +99,7 @@ def frame_for(pid, head_top, chin, face_x):
     # 帽子や頭布が高い人は、上端から顎までを29単位に収める。
     portrait_scale = min((500 - 20) * 52 / 1024 / (chin - head_top), 29 / (chin - bounds[1]))
     portrait_scale = max(portrait_scale, MIN_VERTICAL_WIDTH.get(pid, 0) / size)
-    portrait_top = max(1.5 + 20 * 52 / 1024 - head_top * portrait_scale, .6 - bounds[1] * portrait_scale)
+    portrait_top = max(1.5 + 20 * 52 / 1024 - head_top * portrait_scale, .6 - bounds[1] * portrait_scale) + VERTICAL_TOP_OFFSET.get(pid, 0)
     frame["vertical"] = {
         "width": round(size * portrait_scale, 2),
         "left": round(VERTICAL_CENTER - VERTICAL_FOCUS_X.get(pid, face_x) * portrait_scale, 2),
