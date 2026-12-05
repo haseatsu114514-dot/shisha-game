@@ -1570,6 +1570,11 @@
           "next_false": "intro_ending"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_ch5_shuraba_sumi",
+          "portrait_only": true
+        },
+        {
           "speaker": "sumi",
           "face": "normal",
           "text": "座れ。……ひどい顔だな"
@@ -1646,6 +1651,10 @@
           "speaker": "",
           "face": "",
           "text": "頭を下げると、スミさんは鼻で笑って、俺のグラスに水を注ぎ足した。"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         }
       ],
       "branches": {

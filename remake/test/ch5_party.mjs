@@ -196,6 +196,18 @@ const cover = dialogues[routes.conflict.aftercare];
 assert.deepEqual(cover.lines[0], { type: "condition", condition_type: "flag", flag: "_ch5_party_sumi_cover", next_true: "intro_party", next_false: "intro_ending" });
 assert.match(cover.branches.intro_party[0].text, /^打ち上げから何日かが過ぎた夜/);
 assert.match(cover.branches.intro_ending[0].text, /^最後の一人と話した夜/);
+// 締めの場面にもスミさんの縦の絵を一枚（#4690。Codex 生成の候補3案からオーナーが B を採用）。
+// 導入の分岐には置かず、条件行の直後（スミさんの第一声と同時）に出して、場面の最後で閉じる。
+const sumiCg = "cg_ch5_shuraba_sumi";
+const coverShows = cover.lines.filter(line => line.type === "show_cg");
+const coverStillLines = cover.lines.filter(line => line.type === "show_cg" || line.type === "hide_cg");
+assert(!Object.values(cover.branches || {}).flat().some(line => line.type === "show_cg" || line.type === "hide_cg"), "sumi cover: no still in a branch");
+assert.deepEqual(coverShows.map(line => line.cg_id), [sumiCg], "sumi cover: exactly one still, his own");
+assert.equal(cover.lines[1].type, "show_cg", "sumi cover: the still comes with his first line");
+assert.equal(cover.lines.at(-1).type, "hide_cg", "sumi cover: closed at the end of the scene");
+assert.equal(coverStillLines.length, 2, "sumi cover: one show, one hide");
+assert(coverStillLines.every(line => line.portrait_only === true), "sumi cover: portrait-only still");
+assert(PORTRAIT_STILLS.has(sumiCg), `${sumiCg}: registered for the vertical look`);
 // 絵が届くまで（PENDING_PORTRAIT_STILLS）は URL を返さず、立ち絵のまま読む（404 と空の絵の枠を出さない）。ほかの縦の絵には効かない。
 // 絵を remake/img/cgs/portrait/ に置いたら、PENDING_PORTRAIT_STILLS から外す（外し忘れると、置いた絵が出ないままになるので、ここで止める）。
 const assetExists = rel => {
@@ -210,6 +222,10 @@ for (const id of routes.heroine_ids) {
   assert(!PENDING_PORTRAIT_STILLS.has(cg), `${cg}: not pending`);
   assert.match(portraitStillUrl(cg), new RegExp(`/cgs/portrait/${cg}\\.webp$`), `${cg}: shown in the vertical look`);
 }
+// 締めのスミさんの絵も着地済み（Issue #4690）。
+assert(assetExists(`remake/img/cgs/portrait/${sumiCg}.webp`), `${sumiCg}: the art is in the repo`);
+assert(!PENDING_PORTRAIT_STILLS.has(sumiCg), `${sumiCg}: not pending`);
+assert.match(portraitStillUrl(sumiCg), new RegExp(`/cgs/portrait/${sumiCg}\\.webp$`), `${sumiCg}: shown in the vertical look`);
 for (const cg of PENDING_PORTRAIT_STILLS) {
   assert(PORTRAIT_STILLS.has(cg), `${cg}: pending only for a registered still`);
   assert.equal(portraitStillUrl(cg), null, `${cg}: no URL until the art arrives`);
