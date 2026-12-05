@@ -35,7 +35,7 @@ export function rewardItems(reward = {}) {
   for (const kind of ["any", "body", "sense", "wisdom"]) {
     if (reward[kind] > 0) items.push({ kind, text: `${FIRE[kind]}${reward[kind]}` });
   }
-  if (reward.exp > 0) items.push({ kind: "exp", text: `経験値${reward.exp}` });
+  if (reward.exp > 0) items.push({ kind: "exp", amount: reward.exp, text: `経験値${reward.exp}` });
   if (reward.money > 0) items.push({ kind: "money", text: `${reward.money.toLocaleString("ja-JP")}円` });
   for (const [flavorId, boxes] of Object.entries(reward.flavors || {})) {
     if (boxes > 0) items.push({ kind: "flavor", flavorId, text: `${flavorName(flavorId)}${boxes}箱` });
