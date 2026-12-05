@@ -18,11 +18,11 @@ export const COLD_OPEN_ART = {
   face: "cold_open_face.png",    // 録画のカット2: 吸い出しの横顔（目元は前髪で隠れる）
   back: "cold_open_back.png",    // 録画のカット3: 後ろ姿と爆煙
 };
-export const COLD_OPEN_SHOTS = new Set(["room", "zoom", "play", "hand", "learn", "dragon", "reach", "stop", "pause", "rewind", "face", "loud", "plume", "silent", "off"]);
+export const COLD_OPEN_SHOTS = new Set(["room", "zoom", "play", "hand", "learn", "cheer", "reach", "stop", "pause", "rewind", "face", "loud", "plume", "silent", "off"]);
 // 歓声は録画の音。止めた所（pause）と、実況が黙った後（silent）は鳴らさない。
 const SHOT_SOUND = {
   play: () => SE.crowd(3.2),
-  dragon: () => SE.crowd(2.4),
+  cheer: () => SE.crowd(2.4),
   pause: () => SE.click(),
   rewind: () => SE.whoosh(),
   loud: () => SE.crowd(3.6),

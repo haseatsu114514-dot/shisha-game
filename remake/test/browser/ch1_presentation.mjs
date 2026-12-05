@@ -31,7 +31,7 @@ await suite("ch1-presentation", async check => {
       const known = await page.evaluate(() => [...V.cold.COLD_OPEN_SHOTS]);
       assert(lines.every(l => l.shot === "out" || known.includes(l.shot)), "every cold-open line names a known shot");
       const order = [...new Set(lines.map(l => l.shot))];
-      assert.deepEqual(order, ["room", "zoom", "play", "hand", "learn", "dragon", "reach", "stop", "pause", "rewind", "face", "loud", "plume", "silent", "off", "out"]);
+      assert.deepEqual(order, ["room", "zoom", "play", "hand", "learn", "cheer", "reach", "stop", "pause", "rewind", "face", "loud", "plume", "silent", "off", "out"]);
       // 引きのスチル → モニターへ寄る → 録画のカット（トング → 横顔 → 後ろ姿）。どの絵が出るかは shot で決まる（COP06）
       const art = (await scene.getAttribute("data-art")).split(" ").filter(Boolean);
       assert.deepEqual(art.sort(), Object.keys(await page.evaluate(() => V.cold.COLD_OPEN_ART)).sort(), "all cold-open art is in the manifest");

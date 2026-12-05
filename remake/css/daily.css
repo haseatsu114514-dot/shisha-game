@@ -1282,7 +1282,7 @@ button.lime-push:focus-visible { outline: 3px solid var(--lime); outline-offset:
 .cold-open[data-shot="rewind"] .co-state::before { content: "◀◀"; }
 .co-time::after { content: "01:46:58"; }
 .cold-open:is([data-shot="zoom"], [data-shot="play"]) .co-time::after { content: "00:00:04"; }
-.cold-open[data-shot="dragon"] .co-time::after { content: "01:47:30"; }
+.cold-open[data-shot="cheer"] .co-time::after { content: "01:47:30"; }
 .cold-open[data-shot="reach"] .co-time::after { content: "01:47:33"; }
 .cold-open:is([data-shot="stop"], [data-shot="pause"]) .co-time::after { content: "01:47:34"; }
 .cold-open[data-shot="rewind"] .co-time::after { content: "01:47:21"; }
@@ -1301,11 +1301,11 @@ button.lime-push:focus-visible { outline: 3px solid var(--lime); outline-offset:
 .cold-open:not([data-shot="room"], [data-shot="off"]) .co-feed,
 .cold-open:not([data-shot="room"], [data-shot="zoom"], [data-shot="off"]) .co-hud { opacity: 1; }
 /* カット1: トングを持つ手（カメラが追うのは一台の手元だけ） */
-.cold-open:is([data-shot="zoom"], [data-shot="play"], [data-shot="hand"], [data-shot="learn"], [data-shot="dragon"], [data-shot="reach"], [data-shot="stop"], [data-shot="pause"], [data-shot="rewind"]) .co-cut-tongs { opacity: 1; }
-.cold-open:not([data-art~="tongs"]):is([data-shot="zoom"], [data-shot="play"], [data-shot="hand"], [data-shot="learn"], [data-shot="dragon"], [data-shot="reach"], [data-shot="stop"], [data-shot="pause"], [data-shot="rewind"]) .co-hand-close,
+.cold-open:is([data-shot="zoom"], [data-shot="play"], [data-shot="hand"], [data-shot="learn"], [data-shot="cheer"], [data-shot="reach"], [data-shot="stop"], [data-shot="pause"], [data-shot="rewind"]) .co-cut-tongs { opacity: 1; }
+.cold-open:not([data-art~="tongs"]):is([data-shot="zoom"], [data-shot="play"], [data-shot="hand"], [data-shot="learn"], [data-shot="cheer"], [data-shot="reach"], [data-shot="stop"], [data-shot="pause"], [data-shot="rewind"]) .co-hand-close,
 .cold-open:not([data-art~="face"]):is([data-shot="face"], [data-shot="loud"]) .co-hand-close { opacity: 1; }
-.cold-open:not([data-art~="tongs"]):is([data-shot="zoom"], [data-shot="play"], [data-shot="hand"], [data-shot="learn"], [data-shot="dragon"], [data-shot="reach"], [data-shot="stop"], [data-shot="pause"], [data-shot="rewind"]) .co-ember { opacity: 1; }
-.cold-open:is([data-shot="zoom"], [data-shot="play"], [data-shot="hand"], [data-shot="learn"], [data-shot="dragon"], [data-shot="reach"], [data-shot="stop"], [data-shot="pause"], [data-shot="rewind"], [data-shot="face"], [data-shot="loud"]) .co-smoke-close { opacity: .3; }
+.cold-open:not([data-art~="tongs"]):is([data-shot="zoom"], [data-shot="play"], [data-shot="hand"], [data-shot="learn"], [data-shot="cheer"], [data-shot="reach"], [data-shot="stop"], [data-shot="pause"], [data-shot="rewind"]) .co-ember { opacity: 1; }
+.cold-open:is([data-shot="zoom"], [data-shot="play"], [data-shot="hand"], [data-shot="learn"], [data-shot="cheer"], [data-shot="reach"], [data-shot="stop"], [data-shot="pause"], [data-shot="rewind"], [data-shot="face"], [data-shot="loud"]) .co-smoke-close { opacity: .3; }
 /* カット2: 吸い出しの横顔（目元は前髪の陰） */
 .cold-open:is([data-shot="face"], [data-shot="loud"]) .co-cut-face { opacity: 1; }
 /* カット3: 後ろ姿と爆煙。代わりの絵では煙を大きくする */
@@ -1313,10 +1313,10 @@ button.lime-push:focus-visible { outline: 3px solid var(--lime); outline-offset:
 .cold-open:is([data-shot="plume"], [data-shot="silent"]) .co-smoke-close { opacity: .5; }
 .cold-open:not([data-art~="back"]):is([data-shot="plume"], [data-shot="silent"]) .co-smoke-close { opacity: 1; transform: translateY(-18px) scale(1.12); }
 .cold-open[data-shot="plume"] .co-cut-back img { animation: co-plume 3.2s ease-out both; }
-.cold-open:is([data-shot="learn"], [data-shot="dragon"], [data-shot="reach"], [data-shot="stop"], [data-shot="loud"], [data-shot="silent"]) .co-learn { opacity: 1; }
-/* 龍の煙に客席がどよめく: 煙が画面を横切り、照明が明るむ */
-.cold-open[data-shot="dragon"] .co-smoke-close { opacity: .85; transform: translateX(-28px) scale(1.12); }
-.cold-open[data-shot="dragon"] .co-light { filter: brightness(1.8); }
+.cold-open:is([data-shot="learn"], [data-shot="cheer"], [data-shot="reach"], [data-shot="stop"], [data-shot="loud"], [data-shot="silent"]) .co-learn { opacity: 1; }
+/* 客席がどよめく: 煙が画面を横切り、照明が明るむ */
+.cold-open[data-shot="cheer"] .co-smoke-close { opacity: .85; transform: translateX(-28px) scale(1.12); }
+.cold-open[data-shot="cheer"] .co-light { filter: brightness(1.8); }
 /* 手が炭へ伸びて、止まる。止めた後も、手は止まった所に残す（同じアニメーションを一時停止のまま保つ） */
 .cold-open:is([data-shot="reach"], [data-shot="stop"], [data-shot="pause"], [data-shot="rewind"]) :is(.co-cut-tongs, .co-hand-close) img { animation: co-reach 2.6s cubic-bezier(.3, .1, .3, 1) forwards; }
 .cold-open:is([data-shot="stop"], [data-shot="pause"], [data-shot="rewind"]) :is(.co-cut-tongs, .co-hand-close) img { animation-play-state: paused; }
