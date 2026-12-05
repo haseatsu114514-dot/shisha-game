@@ -43,6 +43,9 @@ try {
     await page.goto(`${origin}/remake/index.html?titleLayout=normal`);
     await page.waitForFunction(() => document.body.dataset.screen === "title" && !document.querySelector("#boot:not(.done)"));
     await page.waitForTimeout(800);
+    // タイトルの登場演出が終わるまで待つ（演出中の最初のタップは演出を終わらせるだけで飲み込まれるため、
+    // 固定待ちだけだと設定が開かないことがある。#4846 のタイミング競合の切り分けで判明）
+    await page.locator(".title.is-ready").waitFor();
     // (1) フォーム部品の実寸: 文字入力系の部品（select / text input）を stage 倍率込みで測る（#2852）。
     //     設定画面の select は #4821 で段ボタンに置き換わり、現行の設定画面に文字入力系の部品は無い
     //     （音量スライダやチェックボックスは iOS の自動ズーム対象外）。そのため、設定を開いた状態で
