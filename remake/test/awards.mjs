@@ -187,7 +187,7 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
     assert(walk(available).some(n => n.attrs.src?.includes("ch2_clear")), "条件段階では通常の絵を見せる");
     const hiddenAvailable = walk(galleryAwardsPanel(A.awardEntries(), { saves: [fiveContest] })).find(n => n.dataset.test === "gal-award-ch5_win");
     assert(!walk(hiddenAvailable).some(n => n.attrs.src?.includes("ch5_win")), "隠しアワードは条件段階でも絵を伏せる");
-    for (const [exp, art] of [[199, "exp"], [200, "exp-blue"], [299, "exp-blue"], [300, "exp-gold"]]) {
+    for (const [exp, art] of [[199, "exp"], [200, "exp-blue"], [499, "exp-blue"], [500, "exp-gold"]]) {
       const entry = { ...D.AWARD_BY_ID.first_entry, earned: true, reward: { exp } };
       const nodes = walk(galleryAwardsPanel([entry]));
       assert(nodes.some(node => node.attrs.src?.endsWith(`/reward-${art}.webp`)), `経験値${exp}のアイコン`);
@@ -550,7 +550,8 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   const R = await import("../js/core/award-rewards.js");
   assert.match(fs.readFileSync(new URL("../js/daily/shop.js", import.meta.url), "utf8"), new RegExp(`FLAVOR_BOX_GRAMS = ${R.REWARD_BOX_GRAMS};`), "1箱のグラムは店と同じ");
   assert.equal(R.rewardText(D.AWARD_BY_ID.axe_ace.reward), "火種1・紅火1");
-  assert.equal(R.rewardText(D.AWARD_BY_ID.ch5_clear.reward), "火種1・50,000円");
+  assert.equal(R.rewardText(D.AWARD_BY_ID.ch5_clear.reward), "火種1・75,000円");
+  assert.equal(R.rewardText(D.AWARD_BY_ID.bonds_all.reward), "火種3・経験値1,500");
   assert.match(R.rewardText(D.AWARD_BY_ID.bond_sumi.reward), /^プリクラスタンプ2個・.*カルダモン1箱$/);
   const s = core.newState();
   Object.assign(s, { day: 3, chapter: 1, money: 1000 });
@@ -559,7 +560,7 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   A.grantAwards(["first_shift", "smoke_three_stars", "bond_steve", "ch1_clear", "holiday_short", "slot_first", "slot_six"], { notify: false });
   assert.deepEqual([...R.unlockedPurikuraStampIds()], [], "未受け取りのスタンプは解放されない");
   assert.equal(A.unclaimedAwardCount(), 7);
-  assert.equal(R.rewardText(D.AWARD_BY_ID.platinum.reward), "火種3・100,000円・くじ券30枚");
+  assert.equal(R.rewardText(D.AWARD_BY_ID.platinum.reward), "火種3・200,000円・くじ券30枚");
   // お金
   assert.equal(await R.claimAward("first_shift"), "5,000円");
   // くじ券（どのくじにも使える枚数・GCH25）。くじ売り場と同じ部品（kuji-tickets.js）で渡す
