@@ -19,6 +19,19 @@ const cases = [
 await suite("slot-growth", async check => {
   for (const test of cases) await check(test.name, async page => {
     if (test.reduced) await page.emulateMedia({ reducedMotion: "reduce" });
+    // 撮影時は補間が始まった瞬間にページ内で半分の位置へ止める。外から待つと短い補間を取り逃がす。
+    if (shots && test.name === "gain") await page.evaluate(() => {
+      const animate = Element.prototype.animate;
+      Element.prototype.animate = function (...args) {
+        const animation = animate.apply(this, args);
+        if (this.classList?.contains("rw-growth-gain") && !window.slotGrowthHeld) {
+          window.slotGrowthHeld = animation;
+          animation.pause();
+          animation.currentTime = Number(animation.effect.getTiming().duration) * .5;
+        }
+        return animation;
+      };
+    });
     const expected = await page.evaluate(async test => {
       const core = await import("./js/core/state.js"), reel = await import("./js/daily/reel.js");
       const growth = await import("./js/core/growth.js"), ui = await import("./js/core/ui.js");
@@ -44,8 +57,10 @@ await suite("slot-growth", async check => {
           spinning: !!document.querySelector('.rw-strip.spinning, .rc-strip.spinning'),
           level: node?.querySelector('.rw-growth-level')?.textContent,
           arc: gain ? parseFloat(getComputedStyle(gain).strokeDasharray) : 0,
+          box: node?.getBoundingClientRect().toJSON() ?? null,
         });
-        if (!slotGrowthProbe.done) requestAnimationFrame(sample);
+        // 台が閉じた後もリングが残っていれば、消えるまで位置を見続ける。
+        if (!slotGrowthProbe.done || node) requestAnimationFrame(sample);
       };
       requestAnimationFrame(sample);
       window.slotGrowthTask = reel.presentNow().finally(() => { slotGrowthProbe.done = true; });
@@ -60,13 +75,9 @@ await suite("slot-growth", async check => {
       await face.evaluate(img => img.decode());
       if (shots && test.name === "gain") {
         // 撮影の間だけ補間を止め、途中の弧を確実に記録する。実演出のDOMは変えない。
-        await page.waitForFunction(() => document.querySelector('.rw-growth-gain')?.getAnimations().length > 0);
-        await page.evaluate(() => {
-          const a = document.querySelector('.rw-growth-gain').getAnimations()[0];
-          a.pause(); a.currentTime = Number(a.effect.getTiming().duration) * .5;
-        });
+        await page.waitForFunction(() => window.slotGrowthHeld);
         await page.screenshot({ path: `${shots}/390x844-gain.png` });
-        await page.evaluate(() => document.querySelector('.rw-growth-gain').getAnimations()[0].play());
+        await page.evaluate(() => window.slotGrowthHeld.play());
       }
       await page.waitForFunction(level => document.querySelector('.rw-growth-level')?.textContent === `Lv.${level}`, expected.level);
       if (expected.level > expected.old) {
@@ -91,6 +102,10 @@ await suite("slot-growth", async check => {
     if (test.gain && !test.reduced) assert(new Set(result.samples.filter(s => s.arc > 0).map(s => s.arc.toFixed(3))).size > 2, "リングが補間されていない");
     if (!test.gain) assert(result.samples.every(s => s.level == null), "ハズレに成長表示が出た");
     await page.locator(card).waitFor({ state: "detached" });
+    const frames = await page.evaluate(() => slotGrowthProbe.samples.map(s => s.box).filter(Boolean));
+    const height = test.height || 844;
+    const outside = frames.find(b => b.x < 0 || b.y < 0 || b.x + b.width > 391 || b.y + b.height > height + 1);
+    assert(!outside, `成長リングが表示中に画面外へずれた: ${JSON.stringify(outside)}`);
     console.log(`[slot-growth] ${test.name}: ${result.samples.length} frames, Lv.${expected.level}`);
   }, { viewport: { width: 390, height: test.height || 844 }, hasTouch: true, isMobile: true });
 }, { entry: `${baseURL}?look=vertical`, acknowledgeGrowth: false });

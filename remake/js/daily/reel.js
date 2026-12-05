@@ -588,6 +588,7 @@ function gaugeSegments(xpBefore, xpAfter) {
 
 let expGaugeRun = 0;
 let expGauge = null;
+let expGaugeDone = Promise.resolve();
 function showExpGauge(xpBefore, xpAfter) {
   if (!alive() || config?.fastDaily || !(xpAfter > xpBefore)) return;
   const segs = gaugeSegments(xpBefore, xpAfter);
@@ -617,7 +618,7 @@ function showExpGauge(xpBefore, xpAfter) {
     gain.style.strokeDasharray = "0 100";
   };
   setSeg(segs[0]);
-  void (async () => {
+  expGaugeDone = (async () => {
     try {
       await sleep(30);
       if (!aliveRun()) return;
@@ -956,6 +957,8 @@ export async function presentNow({ label = "今夜のスロット", hideLabelInP
   await mountReel(host, { delay: 0 });
   if (config?.fastDaily) { host.remove(); return; }
   await sleep(900);
+  // 成長リングを見せ終えてから閉じる。先に閉じると縦画面の配置が外れ、リングが画面外へずれる。
+  await expGaugeDone;
   host.classList.remove("show");
   await sleep(300);
   host.remove();
