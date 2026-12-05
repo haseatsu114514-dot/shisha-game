@@ -716,9 +716,6 @@ body[data-screen="title"] .vt-autosave { display: none; }
 :is(.vt-map-tutorial, .vt-award-tutorial) { --acc: #ffc978; }
 :is(.vt-map-tutorial, .vt-award-tutorial) :is(.vt-map-tutorial-skip, .vt-award-tutorial-skip) { margin-left: auto; }
 :is(.vt-map-tutorial, .vt-award-tutorial) :is(.vtc-tut-next, .vt-map-tutorial-skip, .vt-award-tutorial-skip) {
-.vt-map-tutorial { --acc: #ffc978; }
-.vt-map-tutorial .vt-map-tutorial-skip { margin-left: auto; }
-.vt-map-tutorial .vtc-tut-next, .vt-map-tutorial .vt-map-tutorial-skip {
   min-height: calc(4.4 * var(--u)); padding: 0 calc(0.6 * var(--u)); color: var(--acc); font-size: calc(1.35 * var(--u)); white-space: nowrap;
 }
 :is(.vt-map-tutorial, .vt-award-tutorial) .vtc-tut-next { width: auto; padding-right: calc(2.2 * var(--u)); }
