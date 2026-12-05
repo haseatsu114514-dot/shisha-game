@@ -7,27 +7,27 @@ import { TOURNAMENT_VENUE_BG } from "./core/tournament-venues.js";
 const judges = {
   samechan: {
     name: "サメちゃん", role: "SHISHARK 店主", type: "余韻重視型", icon: "leave", art: "samechan", face: "smile", cropTop: 22, accent: "#93e4ef",
-    taste: { deep: "accent" }, criteria: [["ホースを置いた後の余韻", 3], ["一口目の香り", 2]],
+    taste: { deep: "accent" }, criteria: [["余韻", "leave", 3, "ホースを置いた後の余韻"], ["一口目の香り", "clean", 2]],
   },
   dr_charcoal: {
     name: "チャコール博士", role: "SMOKE LAB 研究者", type: "熱管理型", icon: "harsh", art: "dr_kemuri", face: "normal", cropTop: 7, accent: "#a1e2a3",
-    taste: {}, criteria: [["熱の安定", 3], ["炭を動かした後の立て直し", 3]],
+    taste: {}, criteria: [["熱の安定", "harsh", 3], ["熱の回復", "top", 3, "炭を動かした後の立て直し"]],
   },
   sensu: {
     name: "千須 豪", role: "大会審査員長", type: "総合審査型", icon: "focus", art: "sui", face: "serious", cropTop: 5, accent: "#edd2a0",
-    taste: {}, criteria: [["狙いどおりの仕上がり", 3], ["吸い心地", 2], ["提供の速さ", 1]],
+    taste: {}, criteria: [["狙いの再現", "focus", 3, "狙いどおりの仕上がり"], ["吸い心地", "thin", 2], ["提供速度", "clock", 1, "提供の速さ"]],
   },
   emil: {
     name: "エミル・ユルマズ", role: "トプハーネの元職人", type: "持続重視型", icon: "clock", art: "emil", face: "normal", cropTop: 1, accent: "#c6b8f9",
-    taste: { sweet: "accent", deep: "accent" }, criteria: [["香りの持ち", 3], ["二度目の調整後の香り", 3]],
+    taste: { sweet: "accent", deep: "accent" }, criteria: [["香りの持ち", "clock", 3], ["再調整の香り", "top", 3, "二度目の調整後の香り"]],
   },
   uezono: {
     name: "上園 文太郎", role: "HOOKAH PRESS 編集長", type: "香味重視型", icon: "consult", art: "maezono", face: "smile", cropTop: 4, accent: "#ffc195",
-    taste: { fruit: "main", fresh: "accent" }, criteria: [["一口目の香り", 3], ["味の輪郭", 2]],
+    taste: { fruit: "main", fresh: "accent" }, criteria: [["一口目の香り", "clean", 3], ["味の輪郭", "focus", 2]],
   },
   da_silva: {
     name: "ダ・シルヴァ太陽", role: "FESTA 店主", type: "インパクト型", icon: "star", art: "da_silva", face: "smile", cropTop: 2, accent: "#f8b96c",
-    taste: { fruit: "main" }, criteria: [["一口目のインパクト", 3], ["火の安定", 2]],
+    taste: { fruit: "main" }, criteria: [["一口目の印象", "star", 3, "一口目のインパクト"], ["火の安定", "harsh", 2]],
   },
 };
 const tournaments = {
@@ -35,7 +35,7 @@ const tournaments = {
   3: { event: "HAZE: NATIONAL TOKYO", seats: ["emil", "dr_charcoal", "sensu", "uezono"] },
   4: { event: "HAZE: GRAND SMOKE", seats: ["da_silva", "emil", "sensu", "dr_charcoal"] },
 };
-const blendRoles = { main: "主役に", accent: "アクセントに" };
+const blendRoles = { main: "主役", accent: "アクセント" };
 const icons = { fruit: "wishFruit", sweet: "wishSweet", fresh: "wishFresh", deep: "wishDeep" };
 const scene = document.querySelector("#scene");
 const menu = document.querySelector("#tournament");
@@ -48,31 +48,36 @@ function portrait(judge) {
 }
 
 function tastes(judge) {
-  const favored = WISHES.filter(({ id }) => judge.taste[id]);
-  const advice = Object.entries(blendRoles).flatMap(([role, phrase]) => {
-    const names = favored.filter(({ id }) => judge.taste[id] === role).map(({ label }) => label);
-    return names.length ? [names.join("と") + "を" + phrase] : [];
-  });
+  const unrestricted = Object.keys(judge.taste).length === 0;
   const flavors = WISHES.map(({ id, label, color }) => {
-    const liked = Boolean(judge.taste[id]);
-    return el(liked ? "li.flavor.liked" : "li.flavor", { style: { "--ink": color } }, [
+    const target = judge.taste[id];
+    const description = target ? `${label}を${blendRoles[target]}にすると好み` : `${label}は不問`;
+    return el("li.flavor", { dataset: { target: target ?? "any" }, style: { "--ink": color } }, [
+      el("span.meter", { role: "img", "aria-label": description, title: description }, [
+        el("span.track", { "aria-hidden": true }, target ? [el("i.fill"), el("b.marker", "♥")] : [el("b.dash", "—")]),
+      ]),
       el("span.emblem", [glyph(icons[id])]), el("span.flavor-name", label),
-      el("b.affinity", liked ? "好み" : "不問"),
     ]);
   });
-  return el("section.tastes", [
-    el("h3", "属性の好み"), el("ul.flavors", flavors),
-    el("p.blend", [el("b", advice.length ? "好む配合" : "配合の評価"),
-      el("span", advice.length ? advice.join("、") : "4属性は採点対象外")]),
+  const legend = unrestricted ? el("span.legend", "全属性不問") : el("span.legend", [
+    el("b.heart", { "aria-hidden": true, text: "♥" }), " 好み", el("b", { "aria-hidden": true, text: "—" }), " 不問",
+  ]);
+  return el(unrestricted ? "section.tastes.unrestricted" : "section.tastes", [
+    el("header.panel-heading", [el("h3", "好む配合"), legend]),
+    el("div.chart", [
+      unrestricted ? null : el("div.axis", { "aria-hidden": true }, [el("span.high", "主役"), el("span.low", "アクセント")]),
+      el("ul.flavors", flavors),
+    ]),
   ]);
 }
 
 function criteria(judge) {
-  return el("section.criteria", [el("h3", "重視する技術"), el("ul", judge.criteria.map(([label, weight]) =>
-    el("li", [el("span", label), el("span.weight", { role: "img", "aria-label": `重み ${weight}／3` }, [
-      el("span.segments", { "aria-hidden": true }, [1, 2, 3].map(n => el(n <= weight ? "i.on" : "i"))),
-      el("b", { "aria-hidden": true, text: String(weight) }), el("small", { "aria-hidden": true, text: "/3" }),
-    ])])
+  return el("section.criteria", [el("h3", "技術の重み"), el("ul", judge.criteria.map(([label, icon, weight, detail = label]) =>
+    el("li", { title: detail }, [
+      glyph(icon, "skill-icon"), el("span.skill-name", label),
+      el("span.weight", { role: "meter", "aria-label": detail, "aria-valuemin": 0, "aria-valuemax": 3,
+        "aria-valuenow": weight, "aria-valuetext": `重み ${weight}／3` }, [1, 2, 3].map(n => el(n <= weight ? "i.on" : "i"))),
+    ])
   ))]);
 }
 
@@ -91,8 +96,8 @@ function turn(next) {
   render(true);
 }
 
-function button(label, next, className) {
-  return el("button." + className, { type: "button", text: label, onclick: () => turn(next) });
+function button(label, next, className, accessibleLabel = label) {
+  return el("button." + className, { type: "button", text: label, "aria-label": accessibleLabel, onclick: () => turn(next) });
 }
 
 function overview(seats) {
@@ -115,17 +120,17 @@ function render(focus = false) {
   scene.style.setProperty("--venue", `url("../img/backgrounds/${TOURNAMENT_VENUE_BG[menu.value]}.webp")`);
   scene.style.setProperty("--accent", judge?.accent ?? "#d3d4f2");
   if (judge) {
-    const previous = button("戻る", seat - 1, "previous");
+    const previous = button("‹", seat - 1, "previous", "前の審査員");
     previous.disabled = seat === 0;
     scene.replaceChildren(el("article.profile", [
       el("div.stage", [
-        el("div.event", [el("span", event), el("span", `審査席 ${seat + 1} / ${seats.length}`)]),
+        el("div.event", [el("span", event), el("span", `${seat + 1} / ${seats.length}`)]),
         portrait(judge), roster(seats),
-        el("div.nameplate", [el("div.specialty", [glyph(judge.icon), el("div", [el("span", "審査タイプ"), el("b", judge.type)])]),
+        el("div.nameplate", [el("div.specialty", [glyph(judge.icon), el("b", judge.type)]),
           el("h2", { tabindex: "-1", text: judge.name }), el("p", judge.role)]),
       ]),
-      el("div.sheet", [criteria(judge), tastes(judge), el("nav.actions", { "aria-label": "審査員の切り替え" }, [
-        previous, button(seat === seats.length - 1 ? "審査席を一覧で見る　›" : "次の審査員　›", seat + 1, "next"),
+      el("div.sheet", [tastes(judge), criteria(judge), el("nav.actions", { "aria-label": "審査員の切り替え" }, [
+        previous, button(seat === seats.length - 1 ? "審査席一覧" : "次へ　›", seat + 1, "next", seat === seats.length - 1 ? "審査席一覧" : "次の審査員"),
       ])]),
     ]));
   } else {
