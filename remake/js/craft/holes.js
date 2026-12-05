@@ -26,10 +26,11 @@ import { assistEffect } from "./retry-assist-level.js";
 export { RINGS } from "./holes_logic.js";
 /**
  * 穴あけの手触りの調整値（CRN・P8）。試遊ページの ?tune=holes.timeLimit:40 で差し替えて試せる。
- * timeLimit: 時間評価の秒（レッスンは lessonTimeLimit）／perfectDeg・goodDeg: EXCELLENT・GOOD の判定幅（基準角の度）
+ * timeLimit: 時間評価の秒（レッスンは lessonTimeLimit）／perfectDeg・goodDeg: EXCELLENT・GOOD の判定幅（基準角の度）。
+ * perfectDeg は 3.6 → 2.4（#4874・オーナー「エクセレント判定がまだ甘い」）。針が目印を通る時間幅は ±0.096 秒 → ±0.064 秒（針は基準角 15° を 0.4 秒で動く）。GOOD の 11 は変えない
  * lessonSlow・lessonPerfect・lessonGood: レッスンで針をゆっくり・幅を広くする倍率
  */
-export const HOLES_TUNING = { timeLimit: 32, lessonTimeLimit: 48, perfectDeg: 3.6, goodDeg: 11, lessonSlow: 1.3, lessonPerfect: 1.5, lessonGood: 1.3 };
+export const HOLES_TUNING = { timeLimit: 32, lessonTimeLimit: 48, perfectDeg: 2.4, goodDeg: 11, lessonSlow: 1.3, lessonPerfect: 1.5, lessonGood: 1.3 };
 // リングが埋まってから次のリング（最後なら結果）へ自動で進むまで（CRN02）。完成の演出を見せる間。
 const RING_ADVANCE_MS = 600;
 const DEG = Math.PI / 180;
@@ -191,6 +192,7 @@ export async function runHoles(cs) {
   stepPanel("holes", "アルミ穴あけ", renewal ? "光る目印に針が重なったら押し、少し押し込んでから離す。リングが埋まると次のリングへ進む"
     : "光る目印に針が重なったら押し、少し押し込んでから離す。リングが完成したら「次のリングへ」");
   const rings = ringsForTemplate(template);
+  SE.foilPunchWarm?.(); // 刺す音に重ねる既存の録音を先に読んでおく
   const slow = skill.slow(cs) * (tutorial ? HOLES_TUNING.lessonSlow : 1);
   const perfWin = HOLES_TUNING.perfectDeg * skill.window(cs, "holes") * (tutorial ? HOLES_TUNING.lessonPerfect : 1);
   const basePerfWin = perfWin / (1 + 0.45 * effectTier("sense"));
@@ -469,7 +471,6 @@ export async function runHoles(cs) {
   const pierce = (offset, depth, t) => {
     const ring = state[ri], k = ring.aim, h = halfArc(ring);
     const a = targetAngle(ring, k) + offset;
-    SE.foilPunch();
     const dRef = referenceDegrees(offset, h);
     const near = ring.holes.some((hole) => referenceDegrees(angDiff(hole.a, a), h) < goodWin * 0.8);
     const size = HOLE_SIZES[depth];
@@ -479,6 +480,7 @@ export async function runHoles(cs) {
     else if (dRef <= goodWin) kind = "good";
     else if (near) kind = "close";
     else kind = "rough";
+    SE.foilPunch({ depth, kind }); // 深さと判定で音の組み方を変える（#4874・audio.js の FOIL_VOICING。録音は既存のものだけ）
     // ズレた一刺しもミス（無効）にはしない。その目印の穴として成立させ、ズレの大きさで減点する（#3023）。
     ring.taken[k] = true;
     const hole = { a, d: dRef, size, kind, k };
