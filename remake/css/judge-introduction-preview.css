@@ -171,21 +171,21 @@ h3::after { content: ""; flex: 1; height: 1px; background: linear-gradient(to ri
 .tablet-identity { display: grid; min-width: 0; }
 .tablet-identity strong, .tablet-card h3 { display: block; margin: 0; color: var(--ivory); font: 700 17px/1.35 SuienName, Suien, serif; overflow-wrap: anywhere; }
 .tablet-card h3::before, .tablet-card h3::after { content: none; }
-.tablet-role { color: var(--muted); font-size: 12px; line-height: 1.35; }
+.tablet-role { color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1.35; }
 .tablet-chevron { margin-left: auto; padding-inline: 3px; color: var(--accent); font-size: 23px; }
 .tablet-tasting { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin: 0; }
 .tablet-tasting > div { display: grid; padding: 3px 6px; border-radius: 3px; background: #233f43; }
-.tablet-tasting dt, .tablet-card h4 { margin: 0; color: var(--muted); font-size: 12px; font-weight: 400; }
+.tablet-tasting dt, .tablet-card h4 { margin: 0; color: var(--muted); font-size: 12px; font-weight: 700; }
 .tablet-tasting dd { margin: 0; color: var(--accent); font-size: 14px; font-weight: 700; }
 .tablet-lineup .tablet-card { gap: 5px; }
 .tablet-lineup .tablet-tasting > div { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0 4px; }
 .tablet-lineup .tablet-tasting dt { font-size: 12px; }
 .tablet-lineup .tablet-tasting dd { font-size: 12px; }
 .tablet-flavors ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; margin-top: 3px; }
-.tablet-flavors li { display: grid; justify-items: center; min-width: 0; padding-block: 2px; border-top: 2px solid var(--ink); font-size: 12px; background: #233f43; }
+.tablet-flavors li { display: grid; justify-items: center; min-width: 0; padding-block: 2px; border-top: 2px solid var(--ink); font-size: 12px; font-weight: 700; background: #233f43; }
 .tablet-flavors li span { color: var(--muted); }
 .tablet-flavors:has(> p) { display: flex; justify-content: space-between; gap: 6px; }
-.tablet-flavors p { font-size: 12px; }
+.tablet-flavors p { font-size: 12px; font-weight: 700; }
 .tablet-card .criteria ul { margin-top: 3px; }
 .tablet-card .criteria li { grid-template-columns: 16px minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 2px 3px; }
 .tablet-card :is(.skill-icon, .skill-icon svg) { width: 16px; height: 16px; }
