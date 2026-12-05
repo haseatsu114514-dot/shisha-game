@@ -1,3 +1,4 @@
+import { shareCatSouvenir } from "../daily/tetsuko-souvenirs.js";
 // 第5章の通い店（#2033 F）。第1・2章の物語の続きが流れる店は、第5章では「通いの小会話」だけで出す。
 //   KEMURIYA（なる）: 第4章で再開した店（ch4_naru_dubai_3）。第2章の決裂の判定（naruRiftActive）は LIME・誘いでも
 //     使うので変えず、第5章の地図だけこの通い店で出す（charId を持たせない＝臨時休業の判定に掛からない）。
@@ -235,6 +236,9 @@ export async function performChapterFiveTonariTalk(id) {
   await setBg(url, { tint });
   if (state !== owner) return unused;
   if (!await readShopScene(owner, scene, chain)) return unused;
+  const who = { ch5_tonari_sumi: "sumi", ch5_tonari_tsumugi: "tsumugi" }[id];
+  if (who) await shareCatSouvenir(who, { bg: url });
+  if (state !== owner) return unused;
   if (!chain) recordShopTalk(owner, id, scene, count);
   return { used: true, exerted: false };
 }

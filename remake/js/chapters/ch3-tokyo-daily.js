@@ -1,3 +1,4 @@
+import { shareCatSouvenir } from "../daily/tetsuko-souvenirs.js";
 // 第3章の東京14日を、第1・2章と同じ日常ループ（daily/calendar.js の runDaily）で遊ぶ（VOL03・2026-11-02
 // オーナー「3も4も14日」）。日付・昼夜・体力・睡眠・天気・LIMEの受信箱・地図・育成（上限82）・寝る前の家シーシャは
 // 日常ループが持つ。ここは東京だけの部分:
@@ -30,7 +31,7 @@ import { tokyoTime, TOKYO_FREE_TIMES_V3, timeNumber } from "../core/tokyo-clock.
 import { dueTokyoVisit, completeTokyoVisitAction, visitContacts, syncTokyoVisits, visitingTokyo } from "../core/tokyo-visits.js";
 import { CH3_DAILY_PLAN, chapterThreeScenes, chapterThreeProgress, completeChapterThreeScene } from "./ch3-progress.js";
 import { OUTING_DIALOGUE_IDS, outingCounts, outingDialogueId, outingAffinity, outingReason, chapterThreeOutingCandidates, recordChapterThreeOuting,
-  roomRestId, recordRoomRest, ROOM_REST_IDS, homeCallId, recordHomeCall, HOME_CALL_IDS } from "./ch3-outing-progress.js";
+  hearTetsukoName, roomRestId, recordRoomRest, ROOM_REST_IDS, homeCallId, recordHomeCall, HOME_CALL_IDS } from "./ch3-outing-progress.js";
 import { availableChapterThreeTrials } from "./ch3-trial-progress.js";
 import { runMukaiDeliveryWork } from "./ch3-deliveries.js";
 import { availableOptionalScenes, commitOptionalRead, selectChapterThreeEvening,
@@ -321,6 +322,8 @@ async function meetTokyoVisitor({ plan, window, definitions }) {
     const bg = window.slot ? "bg_tokyo_station_night" : "bg_tokyo_station_day";
     if (!await readPlain(sceneId, bg, owner)) return false;
     if (!completeTokyoVisitAction(state, definitions, plan.id, window)) return false;
+    await shareCatSouvenir(id);
+    if (state !== owner) return false;
     earnSceneCompletion(sceneId, owner);
     return true;
   }, { consumed: ok => ok === true, exp: personExp(id) });
@@ -417,6 +420,10 @@ async function settleEvening(io) {
   }
   // 前夜デートは訪問デートと同じ一回の散歩。訪問の記録を済ませる（ch3_visit_*_date は再生しない）。
   if (result.kind === "date") {
+    for (const id of result.participants) {
+      await shareCatSouvenir(id);
+      if (state !== owner) return;
+    }
     for (const plan of syncTokyoVisits(state).plans) {
       if (plan.met && !plan.dateDone && plan.date.id === EVENING_WINDOW && result.participants.includes(plan.characterId)) plan.dateDone = true;
     }
@@ -739,6 +746,7 @@ async function offerTetsuko(owner) {
       { label: "今日はそっとしておく", value: null, test: "tokyo-tetsuko-no" },
     ] });
   if (!pick || state !== owner) return;
+  if (!await hearTetsukoName(owner, id => readPlain(id, "bg_mukai_backdoor", owner)) || state !== owner) return;
   const visitKey = tetsukoVisitKey(state);
   if (pick === "game") { await playTetsukoTime(outing, visitKey, owner); return; }
   if (!await readPlain(outingDialogueId(state, outing), outing.bg || "bg_street", owner)) return;

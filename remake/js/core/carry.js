@@ -276,6 +276,7 @@ export const FLAG_EXACT_RULES = [
   ["_petit_seen_notice_tsumugi", "progression"],
   ["_petit_seen_sumi", "progression"],
   ["_tetsuko_time", "progression"], // てつこといっしょ（#2454）: 小物の配置・しぐさ図鑑・アルバム。来訪記録 _ch3_outings と同じく周回で持ち越さない
+  ["_tetsuko_name_known", "person"], // 鉄虎の名前を知った（#4935）。_minto_name_known 等の名前認知と同じ扱い
   ["_tonari_floor", "progression"], // tonari フロア営業: 回した回数・最高の評価・店のファンの合計。シフトの記録 _shift_mix_* と同じく周回で持ち越さない
   ["_mukai_floor", "progression"], // mukai フロア営業（第3・5章東京）: 回した回数・最高の評価・店のファンの合計。周回で持ち越さない
   ["_floor_rep", "progression"], // 縦画面の店番の店の評判（店ごと・#4639）。店の進み具合と同じく周回で持ち越さない

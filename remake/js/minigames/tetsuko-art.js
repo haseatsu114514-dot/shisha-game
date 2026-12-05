@@ -44,6 +44,7 @@ export const hasUi = name => ART_READY.ui.includes(name);
 export const hasScene = name => !!name && ART_READY.scenes.includes(name);
 export const sceneUrl = name => hasScene(name) ? imgFileUrl(`ui/tetsuko/scene_${name}.webp`) : null;
 export const giftUrl = id => ART_READY.gifts.includes(id) ? imgFileUrl(`ui/tetsuko/gift_${id}.webp`) : null;
+export const blackCatUrl = () => imgFileUrl("ui/tetsuko/cat_guest_black.webp");
 export const poseUrl = name => hasPose(name) ? imgFileUrl(`ui/tetsuko/cat_${name}.webp`) : null;
 export const propUrl = (id, part = "") => hasProp(id) ? imgFileUrl(`ui/tetsuko/prop_${id}${part ? `_${part}` : ""}.webp`) : null;
 export const uiUrl = name => hasUi(name) ? imgFileUrl(`ui/tetsuko/ui_${name}.webp`) : null;

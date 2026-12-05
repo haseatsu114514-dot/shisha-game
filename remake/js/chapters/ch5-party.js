@@ -3,7 +3,7 @@
 //   - その場にいる恋人が2人以上: 隣に座った時に浮気がばれて修羅場。恋人ごとの反応（routes.romance[id].conflict）と
 //     謝罪（routes.conflict.close＝shuraba_accountability。未解決の印 _story_shuraba_unresolved を立てる）を続けて読む
 //     演出（2026-11-11）: 席ごとの引き金の場面（店の曲のまま）→ 声がかかった瞬間に曲が止まり、背景の色が落ちる →
-//     恋人たちの視線のカットイン（台本の motion "gaze"）→ 打ち明け → 最初の反応から沈んだ曲 → お開きの後に店の曲へ戻す
+//     恋人たちの視線のカットイン（台本の motion "gaze"）→ 打ち明け → 最初の反応から修羅場BGM → お開きの後に店の曲へ戻す
 //   - 恋人が1人: その人の隣なら穏やかに。別の人の隣なら、離れた席から視線を感じる（修羅場にはしない）
 //   - 恋人がいない: そのまま打ち上げを楽しむ
 // その場にいるのは、会ったことのあるヒロイン全員（地元の店に集まる。第3章の東京・第4章のドバイの所在の規則とは別）。
@@ -12,8 +12,8 @@
 import { state, save } from "../core/state.js";
 import { DB, sceneBg } from "../core/data.js";
 import { modal, setBg, toast } from "../core/ui.js";
-import { playBgm, stopBgm } from "../core/audio.js";
-import { STORY_BGM } from "../core/story-audio.js";
+import { playBgm, preloadBgm, stopBgm } from "../core/audio.js";
+import { STORY_BGM, shurabaBgm } from "../core/story-audio.js";
 import { setSceneMood } from "../core/scene-mood.js";
 import { play } from "../vn/engine.js";
 import { readDialogues } from "../core/chapter-data.js";
@@ -90,6 +90,8 @@ export async function runAfterParty() {
   if (!seat || state !== owner) return false;
   const plan = partyScenes(routes, state, seat);
   const conflict = plan.kind === "conflict";
+  const conflictBgm = conflict ? shurabaBgm() : null;
+  if (conflictBgm) void preloadBgm(conflictBgm);
   // 視線のカットインに出す人（その場にいる恋人。テレビ電話のヌールは画面越し）
   const options = conflict ? { cast: plan.participants.map(id => ({ id, remote: plan.remote.includes(id) })) } : {};
   let covered = false, finished = false;
@@ -100,9 +102,9 @@ export async function runAfterParty() {
         state.flags[PARTY_SUMI_COVER_FLAG] = true; covered = true;
         setSceneMood(""); playBgm(STORY_BGM.shopHome); // 修羅場の空気はお開きまで。スミさんとの二人は店の曲に戻す
       }
-      // 声がかかった瞬間に店の曲を止め、背景の色を落とす。最初の反応から沈んだ曲を流す
+      // 声がかかった瞬間に店の曲を止め、背景の色を落とす。最初の反応から修羅場BGMを流す
       if (conflict && id === "ch5_party_shuraba_open") { stopBgm(0.2); setSceneMood("dread"); }
-      if (conflict && id === plan.reactions[0]) playBgm(STORY_BGM.tasteDistant);
+      if (conflict && id === plan.reactions[0]) playBgm(conflictBgm);
       if (!await read(id, options)) return false;
     }
     finished = true;

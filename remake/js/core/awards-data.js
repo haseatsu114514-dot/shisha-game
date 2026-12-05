@@ -12,6 +12,7 @@
 //   （2026-12-03 オーナー「好感度マックスになるに統一でもいいかも　好感度マックスじゃないと恋人にならないし」）。
 //   絵はその人の顔アイコンに枠を重ねる（icon は枠の絵、charId の顔は core/award-art.js が重ねる）。プラチナの対象には入れない
 import { CHARACTER_STAMPS } from "./purikura-character-stamps.js";
+import { SLOT_BIG_NEEDED, SLOT_LINES_NEEDED } from "./reel-progress.js";
 
 export const AWARD_TIERS = Object.freeze({
   bronze: Object.freeze({ label: "ブロンズ", cup: "img/ui/awards/cup-bronze.webp" , frame: "img/ui/awards/tierframe-bronze.webp" }),
@@ -33,7 +34,7 @@ export const AWARD_TIER_ORDER = Object.freeze(["bronze", "silver", "gold", "plat
 /**
  * アワードを解放した報酬（2026-12-03 オーナー「アワード解放の報酬もそれぞれ書いとこう　盤の火とか経験値とかお金とかフレーバーとか
  * 絆はブロンズでそのキャラの推しフレーバー貰えるとかでもいいかもね」「アワードメニューから受け取る感じで」）。
- * money: 円／exp: 経験値（章の倍率は掛けない）／any: 火種／body・sense・wisdom: 紅火・蒼火・翠火（才能・感覚・理論の盤の色の火）／flavors: { フレーバーID: 箱数（1箱50g） }。
+ * money: 賞金（円）／exp: 経験値（章の倍率は掛けない）／any: 火種／body・sense・wisdom: 紅火・蒼火・翠火（才能・感覚・理論の盤の色の火）／flavors: { フレーバーID: 箱数（1箱50g） }。
  * 普通の日常行動の基本経験値は第1章で30、第5章で60。Lv57から58までに485が必要。
  * tonari の店番の基本給は第1章で8,000円、第5章で24,000円。レベル1つで火種2つ、♥5の人から火種2つ、上級クリアで火種1つ。
  * 受け取りは全セーブで1回だけ。いま遊んでいるセーブに入る（core/award-rewards.js・ゲーム中の MENU →「アワード」）。
@@ -64,15 +65,15 @@ const REWARDS = Object.freeze({
   first_crown: { exp: 200 }, ch1_clear: { exp: 150 }, ch2_clear: { exp: 200 }, ch3_clear: { exp: 250 },
   ch4_win: { exp: 400 }, ch4_clear: { exp: 300 }, ch5_win: { any: 2 }, ch5_clear: { any: 1, money: 75000 },
   first_lover: { exp: 200, any: 1 }, first_shift: { money: 5000 }, axe_ace: { body: 1, any: 1 }, camel_win: { sense: 1, any: 1 },
-  minto_cheki: { exp: 100 }, platinum: { any: 3, money: 200000, ...tickets(30) },
+  minto_cheki: { exp: 100 }, platinum: { any: 3, money: 300000, ...tickets(30) },
   two_timer: { exp: 250, any: 1 }, wide_circle: { exp: 300 }, three_shops: { money: 30000, ramune: "totemo_sugoi_ramune" }, no_shuffle: { wisdom: 1, ramune: "sugoi_ramune" },
   shisha_spend_100k: { exp: 200 }, shisha_spend_200k: { exp: 350, any: 1 },
   purikura_book: { flavors: { white_gummy_bear: 1 } }, recipe_return: { exp: 150 }, holiday_short: tickets(3), one_flavor: { exp: 400 },
-  lovers_2: { exp: 350, any: 1 }, lovers_3: { exp: 500, any: 2 }, lovers_8: { exp: 1000, any: 3 }, bonds_all: { exp: 1500, any: 3 }, all_awards: { any: 5 },
-  solo_clear: { exp: 400, any: 1 }, womanizer_clear: { exp: 600, any: 2 }, harem_clear: { exp: 1200, any: 5 },
-  cinema_all: { exp: 600 }, board_all: { money: 300000 }, dj_ace: { sense: 1, any: 1 }, desert_rival: { body: 1, any: 1 },
-  trpg_finale: { wisdom: 1 }, tetsuko_heart: { exp: 500 }, slot_freeze: { money: 40000 }, kuji_lastone: tickets(6),
-  slot_first: tickets(3), slot_ceiling: tickets(3), slot_big10: { money: 70000 }, slot_six: tickets(6),
+  lovers_2: { exp: 350, any: 1 }, lovers_3: { exp: 500, any: 2 }, lovers_8: { exp: 2000, any: 3 }, bonds_all: { exp: 3500, any: 3 }, all_awards: { any: 5, money: 500000 },
+  solo_clear: { exp: 400, any: 1 }, womanizer_clear: { exp: 600, any: 2 }, harem_clear: { exp: 3000, any: 5 },
+  cinema_all: { exp: 600 }, board_all: { money: 400000 }, dj_ace: { sense: 1, any: 1 }, desert_rival: { body: 1, any: 1 },
+  trpg_finale: { wisdom: 1 }, tetsuko_heart: { exp: 500 }, slot_freeze: { money: 70000 }, kuji_lastone: tickets(6),
+  slot_first: tickets(3), slot_ceiling: tickets(3), slot_big10: { money: 50000 }, slot_six: tickets(6),
 });
 /** 人ごとの絆の報酬にする推しフレーバー（data/characters.json の favorite_flavor をゲームのフレーバーIDにしたもの。test/awards.mjs が照合する）。 */
 export const FAVORITE_FLAVORS = Object.freeze({
@@ -158,9 +159,9 @@ export const AWARDS = Object.freeze([
   // パッキースロット（2026-12-03 オーナー「スロット系のアワードがいくつかあってもいい」）
   award("slot_first", "bronze", "game", "はじめてのプカ", "パッキースロットで、初めてボーナスを当てる。"),
   award("slot_ceiling", "bronze", "unique", "天井の向こう側", "パッキースロットで、ボーナスなしの回転が天井（15回転）に届く。"),
-  award("slot_big10", "silver", "game", "プカの常連", "パッキースロットで、BIG ボーナスを通算10回当てる。"),
-  // 前は「ボクにまかせて」（設定6確定の一言）。運だけで2周でも1割ほどしか届かないので、一言の種類にした（2026-12-04 AWD29・core/awards.js の SLOT_LINES_NEEDED）
-  award("slot_six", "silver", "unique", "パッキーの話し相手", "パッキースロットで、パッキーの設定の一言（水色の吹き出し）を9種類聞く。"),
+  // IDは過去に獲得した記録とアイコンで使うため残す。BIGの集計はスロットノートと同じ。
+  award("slot_big10", "silver", "game", "プカの常連", `パッキースロットで、ノートに載るBIGを通算${SLOT_BIG_NEEDED}回当てる。`),
+  award("slot_six", "silver", "unique", "パッキーの話し相手", `パッキースロットで、パッキーの設定の一言（水色の吹き出し）を${SLOT_LINES_NEEDED}種類聞く。`),
   award("slot_freeze", "silver", "game", "凍りつくリール", "パッキースロットで、いちばん珍しいフリーズを引く。"),
   award("kuji_lastone", "silver", "game", "ラストワン", "シーシャくじの箱を最後の1枚まで引ききる（限定台くじは除く）。"),
   award("cinema_all", "silver", "game", "B級映画の常連", "路地裏シネマの映画12本を、一つのセーブですべて見る。",
