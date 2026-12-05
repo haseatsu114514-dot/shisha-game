@@ -1,6 +1,6 @@
 # ハガル3タイプの原型
 
-`hagal-bases.blend` に、同じ照明とカメラ角度で見比べるシーンと、各ハガルの単体シーンを収録しています。単体シーンは背景透過でレンダリングできます。
+`hagal-bases.blend` に、同じ照明とカメラ角度で見比べるシーンと、各ハガルの単体シーンを収録しています。単体シーンは背景透過でレンダリングできます。詰め方シーンもこの基本形のメッシュを共有しています。
 
 | シーン | 原型 |
 |---|---|
@@ -10,11 +10,24 @@
 
 色を変えるときは対象のマテリアルの色を調整します。器の外周に柄を入れるときは `Wrap UV` を指定した画像テクスチャを `Optional pattern` の下側の色入力につなぎ、合成量を調整します。原型の外周、器の口、台に差す脚の位置を保てば、制作画面のパーツを同じ位置に重ねられます。
 
-3つの原型は `render-packed.py` で同じ原型に葉を載せて、ふんわり・ノーマル・デンスパックの透過PNGを出力できます。
+## 刻み葉と詰め方を編集する
+
+- `07 刻み葉｜素材` では刻み葉だけを観察・編集できます。シロップをまとった細い葉、葉の重なりからできる小さな塊、隙間に見える濃いシロップを同じ葉の形状で描きます。
+- `04 詰め方｜ファンネル`、`05 詰め方｜ストレート`、`06 詰め方｜シリコン` では、Blender上部のビューレイヤーで「空」「ふんわり」「ノーマル」「デンスパック」を切り替えられます。器と葉は別オブジェクトです。
+- 刻み葉を選んで **Shading** を開き、`刻み葉｜共通の色・湿り気` ノードグループに入ると、`葉の色` と `湿り気（0〜1）` を調整できます。湿り気は葉の粗さと表面の反射を一緒に変え、個々の葉には色の差と繊維の凹凸があります。
+
+`render-packed.py` は、編集した詰め方シーンから9枚の透過PNGを書き出します。
 
 ```sh
 blender --background asset_sources/hagal-bases/hagal-bases.blend \
   --python asset_sources/hagal-bases/render-packed.py -- /tmp/hagal-packs
+```
+
+空の器だけのBlenderプロジェクトに同じ編集シーンを作るには `build-studio.py` を実行します。生成先に別の .blend ファイルを指定します。
+
+```sh
+blender --background asset_sources/hagal-bases/hagal-bases.blend \
+  --python asset_sources/hagal-bases/build-studio.py -- /tmp/craft-studio.blend
 ```
 
 ゲームが配信するWebPと絵の外接範囲は、`assets/ui/making` に採用したPNGを入れて `remake/tools/build_manifest.py --making-only` で生成します。
@@ -25,3 +38,5 @@ blender --background asset_sources/hagal-bases/hagal-bases.blend \
 - [コスモボウル ターキッシュ・クラシック](https://shop.cloud-jp.net/products/cosmo-bowl-turkish-classic)
 - [Shisha Martのシリコンファンネル](https://www.shisha-mart.com/product/1345)
 - [AMY Deluxeのシリコンファンネル](https://www.amydeluxe.de/ufo-silikon-set-ufo001-set)
+- [CLOUDのFUMARIの葉とシロップの実物写真](https://media.cloud-shisha.com/fumari-flavor-packing/)
+- [CLOUDのダブルアップルの葉とボウルを写した取材写真](https://media.cloud-shisha.com/brotalkstudio-yellow/)
