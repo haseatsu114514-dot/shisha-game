@@ -1640,6 +1640,8 @@ body.reduce-shake .vt-ct-flash { display: none; }
   position: fixed; inset: 0; z-index: 991; overflow: clip; contain: strict;
   pointer-events: none; user-select: none; --cue-ink: #784e8e; --cue-halo: #fff7ff;
 }
+/* プリクラの道具など、縦の演出の舞台に置かれた操作欄に重ねる。 */
+.vt-scroll-cues.over-motion { z-index: 1001; }
 .vt-scroll-cue { position: absolute; overflow: clip; pointer-events: none; }
 .vt-scroll-rail {
   display: none; position: absolute; right: 4px; top: 12px; bottom: 12px; width: 3px;

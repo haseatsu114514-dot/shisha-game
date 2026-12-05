@@ -12,7 +12,7 @@ const NATIVE_PORTS = [
   ".tf-preset-list, .tf-intro, .tf-pause, .tf-result, .tf-sheet, .axe-panel, .axe-setup-card, .axe-rules-scroll, .axe-coach-scroll, .axe-rules-card, .axe-dialog, .axe-result-card",
   ".bench-appearance-dialog, .bench-demo-card, .bench-demo-instructions, .audience-note, .pack-caption, .equipment-set-preview, .ht-side, .mix-recall > div",
   ".ch2-stop-card, .ch2-end-card, .ch2-error-card, .ch2-contest-actions, .ch2-contest, .ch2-contest-board, .pb-dialog, .pb-swatches, .xs-track, .xs-slide",
-  ".trpg-campaign, .axe-game, .axe-side, .axe-menu, .axe-score-tiles, .tf-layer, .xfer-box, .dr-card, .dr-howto, .camel-card, .rn-panel, .ri-panel, .ichi-detail-text, .ichi-feed > ul, .ichi-help ul, .pks-tools, .tt-help-groups",
+  ".trpg-campaign, .axe-game, .axe-side, .axe-menu, .axe-score-tiles, .tf-layer, .xfer-box, .dr-card, .dr-howto, .camel-card, .rn-panel, .ri-panel, .ichi-detail-text, .ichi-feed > ul, .ichi-help ul, .pks-tool-panels, .tt-help-groups",
 ].join(", ");
 const scrollable = value => value === "auto" || value === "scroll";
 
@@ -44,7 +44,7 @@ function visibleBox(port, dialog) {
 }
 
 // 印は商品・選択肢のDOMの外に置く。タップやキー操作、欄の scrollHeight に影響させない。
-export function createScrollCues(shell) {
+export function createScrollCues(shell, motionLayer) {
   const layer = el("div.vt-scroll-cues", { "aria-hidden": "true" });
   const cues = new Map();
   let ports = [];
@@ -111,7 +111,9 @@ export function createScrollCues(shell) {
     layer,
     sync(covered) {
       dialog = topDialog();
-      const scope = dialog || (shell.hidden ? document.getElementById("stage") : shell);
+      const game = shell.hidden ? document.getElementById("stage") : shell;
+      const scope = dialog || (motionLayer.childElementCount ? motionLayer : game);
+      layer.classList.toggle("over-motion", scope === motionLayer);
       const host = dialog || document.body;
       if (layer.parentElement !== host) host.append(layer);
       const selectors = scope === shell ? SHELL_PORTS : NATIVE_PORTS;

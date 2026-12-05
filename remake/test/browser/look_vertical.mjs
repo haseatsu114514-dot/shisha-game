@@ -1550,6 +1550,23 @@ await suite("look_vertical", async (check) => {
     });
   }, { ...SHORT, pageEntry: entry });
 
+  await check("scroll-cues-in-the-portrait-studio", async page => {
+    await page.evaluate(async () => {
+      const { purikuraKey } = await import("./js/core/purikura-data.js");
+      const { openPurikuraStudio } = await import("./js/daily/purikura-studio.js");
+      void openPurikuraStudio({ photo: purikuraKey("cg_purikura_ageha_gyarupi") });
+    });
+    const tools = page.locator("#vt-motion .pks-tool-panels");
+    const hints = page.locator(".vt-scroll-cues.over-motion");
+    await page.locator(t("pks-tab-stamp")).tap();
+    await hints.locator("[data-down]").waitFor();
+    await tools.evaluate(panel => { panel.scrollTop = panel.scrollHeight; });
+    await hints.locator("[data-up]:not([data-down])").waitFor();
+    // 台を持っていない時、このタブの選択肢は短い画面にも収まる。
+    await page.locator(t("pks-tab-rig")).tap();
+    await hints.locator(".vt-scroll-cue").waitFor({ state: "detached" });
+  }, { ...SHORT, pageEntry: entry });
+
   // GCH18〜GCH24: くじタブはソシャゲのガチャ画面。バナー（PICK UP・名前・値段 → S賞＝大当たりの絵と帯 → 玉の残り）→ 当たる物（賞ごとに1行）→ 回数と引くボタン。
   // 390×844 では、スクロールしないで全部見える（2026-12-03 オーナー「スクロールしなくて一画面でわかるように」）。
   // 中身がいちばん多い第5章の限定台くじ（S賞3種・くじ券あり・券とお金のボタンが2つ）で確かめる。回数は − ＋ で選び、くじ券で3連を引く

@@ -122,7 +122,7 @@ function start() {
   document.body.append(resumeSmoke);
   // 演出（モーショングラフィックス）の縦の舞台（VPO02）。場面の確認・中継・DOM の見張りでは、外枠と同じく自分の物として除く
   const motionLayer = createMotionLayer();
-  const scrollCues = createScrollCues(frame.root);
+  const scrollCues = createScrollCues(frame.root, motionLayer.root);
   const own = [frame.root, frame.affinityLayer, resumeSmoke, motionLayer.root, scrollCues.layer];
   const scenes = {
     // CONTINUE は本編の文字・ボタン・アニメーションを直接表示する。
