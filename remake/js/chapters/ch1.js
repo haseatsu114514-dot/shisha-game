@@ -157,7 +157,7 @@ async function openingPart() {
     void preloadBgm("tonari"); // 無音の導入で店の曲を準備し、再生は詩と章題の後に始める。
     void preparePoemPanel(1); // コールドオープンを読んでいる間に、続く巻頭ポエムの横長の漫画を読んでおく（OSP20）
     await setBg(null, { instant: true }); // 先に暗転を置いてから場面を重ねる（後から来た暗転に場面が隠れないように）
-    // コールドオープン: 1年後の世界大会の決勝の一瞬（顔も会場の全景も見せない）。
+    // コールドオープン: 第5章の前、博士が世界大会の決勝の中継を機械に覚えさせる（COP01〜。モニターの中の手と煙だけ。顔・客・会場の全景は見せない）。
     // 場面は背景レイヤーに置く＝会話の文字より奥（手前に置くと文字が隠れて真っ暗に見えていた）
     const scene = mountColdOpen();
     // Decorative images keep loading alongside narration; decoding them must not

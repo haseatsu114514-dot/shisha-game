@@ -135,19 +135,15 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
   transform: translateX(-50%);
   mask-image: linear-gradient(180deg, transparent, #000 12%, #000 86%, transparent);
 }
-.vt-opening.cold-open[data-shot="hand"] .co-hand-close {
-  left: 50%;
-  top: calc(10 * var(--u) / var(--opening-scale));
-  width: calc(39 * var(--u) / var(--opening-scale));
-  height: calc(24 * var(--u) / var(--opening-scale));
-  margin-left: calc(-19.5 * var(--u) / var(--opening-scale));
-  mask-image: radial-gradient(ellipse 90% 76% at 50% 54%, #000 45%, transparent 86%);
-}
-.vt-opening.cold-open[data-shot="hand"] .co-hand-close img {
-  left: calc(-20.6 * var(--u) / var(--opening-scale));
-  top: calc(-21 * var(--u) / var(--opening-scale));
-  width: calc(60 * var(--u) / var(--opening-scale));
-}
+/* コールドオープン: 研究室のモニターを、縦の絵の場所（舞台の中央およそ450px幅）に収める。映すのは手元だけ（COP01〜） */
+.vt-opening.cold-open .co-monitor { left: 428px; top: 122px; width: 424px; height: 340px; }
+.vt-opening.cold-open .co-hand-close img { width: 960px; left: -478px; top: -318px; }
+.vt-opening.cold-open .co-ember { left: 290px; top: 205px; width: 170px; height: 115px; }
+.vt-opening.cold-open .co-smoke-close img { width: 660px; left: -200px; top: -180px; }
+.vt-opening.cold-open .co-smoke-close img + img { width: 560px; left: 80px; top: -20px; }
+.vt-opening.cold-open .co-tag { left: 14px; top: 11px; font-size: 15px; }
+.vt-opening.cold-open .co-state { right: 14px; top: 9px; font-size: 17px; }
+.vt-opening.cold-open .co-time { left: 14px; bottom: 10px; font-size: 15px; }
 .vt-shell[data-scene="cover"] .vt-bg { filter: brightness(0.38) saturate(0.85); transition: filter 0.4s; }
 .vt-shell[data-scene="cover"][data-cover="gap"] .vt-bg { filter: none; }
 /* タイトルからの読み込みでは、シーシャの受け皿からホースの先まで収める。 */

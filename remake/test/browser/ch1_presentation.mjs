@@ -22,18 +22,31 @@ await suite("ch1-presentation", async check => {
     await check(`${device}-cold-open`, async page => {
       await setup(page);
       await page.evaluate(async () => { V.before = JSON.stringify(V.core.state); V.previous = V.vn.hooks.onLine; V.scene = V.cold.mountColdOpen(); await V.scene.ready; });
+      // 会場の全景（客席・照明・舞台）は描かない。映すのは研究室のモニターの中の手と煙だけ（COP01〜）
       assert.equal(await page.locator(".co-crowd, .co-beams, .co-stage").count(), 0);
-      for (const [shot, fragment] of [["smoke", null], ["hand", "提供されます"], ["reaction", "誰かが呟いた"], ["fill", "会場を満たして"]]) {
-        await page.evaluate(fragment => {
-          if (fragment) {
-            const line = V.data.DB.dialogues.ch1_cold_open.lines.find(l => l.text?.includes(fragment));
-            V.vn.hooks.onLine("ch1_cold_open", line);
-          }
-        }, fragment);
-        assert.equal(await page.locator('[data-test="cold-open"]').getAttribute("data-shot"), shot);
-        await page.screenshot({ path: `${shots}/${device}-cold-${shot}.png` });
+      const scene = page.locator('[data-test="cold-open"]');
+      assert.equal(await scene.getAttribute("data-shot"), "room");
+      const lines = await page.evaluate(() => V.data.DB.dialogues.ch1_cold_open.lines.map(l => ({ shot: l.shot, text: l.text })));
+      // 台本のどの行にも場面の指定があり、台本の並びで再生・停止・巻き戻し・沈黙・消灯をたどる
+      const known = await page.evaluate(() => [...V.cold.COLD_OPEN_SHOTS]);
+      assert(lines.every(l => l.shot === "out" || known.includes(l.shot)), "every cold-open line names a known shot");
+      const order = [...new Set(lines.map(l => l.shot))];
+      assert.deepEqual(order, ["room", "play", "hand", "learn", "dragon", "reach", "stop", "pause", "rewind", "loud", "silent", "off", "out"]);
+      assert(!lines.some(l => /もう一口/.test(l.text)), "the customer's line stays out of the record (paid off in ch4_final)");
+      for (const shot of order.filter(s => s !== "out")) {
+        await page.evaluate(shot => V.vn.hooks.onLine("ch1_cold_open", V.data.DB.dialogues.ch1_cold_open.lines.find(l => l.shot === shot)), shot);
+        assert.equal(await scene.getAttribute("data-shot"), shot);
+        const shown = await page.evaluate(() => ({
+          feed: +getComputedStyle(document.querySelector(".co-feed")).opacity,
+          hand: +getComputedStyle(document.querySelector(".co-hand-close")).opacity,
+          state: getComputedStyle(document.querySelector(".co-state"), "::before").content,
+        }));
+        if (["room", "off"].includes(shot)) assert.equal(shown.feed, 0, `${shot}: the monitor is dark`);
+        if (["pause", "rewind"].includes(shot)) assert.equal(shown.state, shot === "pause" ? '"❚❚"' : '"◀◀"');
+        if (shot === "stop") assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector(".co-hand-close img")).animationPlayState), "paused");
+        if (["room", "play", "hand", "silent"].includes(shot)) await page.screenshot({ path: `${shots}/${device}-cold-${shot}.png` });
       }
-      await page.evaluate(() => V.vn.hooks.onLine("other-scene", { text: "1年前" }));
+      await page.evaluate(() => V.vn.hooks.onLine("other-scene", { text: "1年前", shot: "out" }));
       assert.equal(await page.locator(".cold-open.out").count(), 0);
       await page.evaluate(() => {
         const line = V.data.DB.dialogues.ch1_cold_open.lines.find(l => l.text?.includes("あの頃、tonariで"));

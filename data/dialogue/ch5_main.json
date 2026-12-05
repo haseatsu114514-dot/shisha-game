@@ -1929,6 +1929,11 @@
           "text": "……お客さんに、見せてもらいました"
         },
         {
+          "speaker": "hajime",
+          "face": "serious",
+          "text": "（映っていたのは、俺の手と煙だけだった）"
+        },
+        {
           "speaker": "dr_charcoal",
           "face": "normal",
           "text": "あれを見て、同じ一台を頼む人が、どの店にも来ています。C.STATIONにも"
@@ -2549,6 +2554,16 @@
           "speaker": "dr_charcoal",
           "face": "smile",
           "text": "君が勝った日と、同じ順番です"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "9000の手が、炭の前で一度止まった。決勝の映像と、同じところで。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "serious",
+          "text": "（あの時止めたのは、客に言われたからだ。……それは、映ってない）"
         },
         {
           "speaker": "hajime",
