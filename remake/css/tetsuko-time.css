@@ -158,6 +158,13 @@
   border: 0; background: none; cursor: pointer; pointer-events: auto; touch-action: none; transform: translate(-50%, -100%) scale(var(--s)); transform-origin: 50% 100%;
   transition: left .9s ease-in-out, top .9s ease-in-out, transform .9s ease-in-out; -webkit-tap-highlight-color: transparent; }
 .tt-cat:focus-visible { outline: 3px solid #ffe2a6; outline-offset: 4px; border-radius: 24px; }
+.tt-guest-cat { position: absolute; z-index: 5; right: 21%; top: 66%; width: 124px; transform: translateY(-100%); padding: 0; border: 0;
+  background: none; cursor: pointer; }
+.tt-guest-cat > img { display: block; width: 100%; height: auto; }
+.tt-guest-cat span { position: absolute; right: -6px; bottom: 2px; display: grid; place-items: center; width: 30px; height: 30px;
+  border-radius: 50%; color: #302039; background: #fff0d9; box-shadow: 0 2px 5px #24181366; }
+.tt-guest-cat :is(svg, .tt-ico) { width: 19px; height: 19px; }
+.tt-guest-cat:focus-visible { outline: 3px solid #ffe2a6; outline-offset: 4px; border-radius: 14px; }
 .tt-cat[data-at="bench"] { --x: 348px; --y: 438px; --s: .88; }
 .tt-cat[data-at="floor"] { --x: 548px; --y: 550px; --s: 1; }
 .tt-cat[data-at="bed"] { --x: 1012px; --y: 550px; --s: 1; }
@@ -302,6 +309,7 @@
 .tt-thumb[data-face="sleep"] img { top: -385%; }
 /* しぐさの絵（1024×768・立ち絵と同じ縮尺）は、猫のいる下の中央（x 312〜712・y 340〜740）を正方形に切り出す */
 .tt-thumb[data-art="1"] img { left: -78%; top: -85%; width: 256%; }
+.tt-thumb[data-guest="1"] img { left: 12%; top: auto; bottom: 6%; width: 76%; }
 .tt-thumb.unknown { display: grid; place-items: center; color: rgba(105, 73, 126, .45); font-size: 34px; font-weight: 800; }
 
 /* ---- 右下: 手元の道具（なでる・じゃらし・ブラシ・おやつ） */
@@ -374,6 +382,11 @@
 .tetsuko-time[data-art-ui~="notebook"] .tt-page { background: none; box-shadow: none; }
 .tt-page h3 { margin: 0; font-size: 22px; color: var(--tt-lav); letter-spacing: .06em; }
 .tt-book-count { margin: 2px 0 10px; font-size: 15px; font-weight: 700; color: var(--tt-ink); }
+.tt-book-summary { display: flex; align-items: baseline; gap: 0 8px; flex-wrap: wrap; }
+.tt-guest-photo-tab { display: inline-flex; align-items: center; gap: 5px; padding: 2px 5px; border: 1px solid #9d704c;
+  border-radius: 6px; background: #fff5e6; color: var(--tt-ink); font: inherit; font-size: 14px; cursor: pointer; }
+.tt-guest-photo-tab[aria-pressed="true"] { border-color: var(--tt-amber); background: #fff; }
+.tt-guest-photo-tab .tt-thumb { width: 24px; height: 24px; border-radius: 3px; }
 .tt-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .tt-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px 6px; border: 2px solid transparent; border-radius: 8px;
   background: rgba(255, 255, 255, .55); font: inherit; color: var(--tt-ink); cursor: pointer; }

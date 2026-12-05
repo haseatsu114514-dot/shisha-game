@@ -12,7 +12,7 @@ import { classifyFlag } from "../js/core/carry.js";
 import { TETSUKO_TIME, TETSUKO_STAMINA, TETSUKO_CAMERA, TETSUKO_TOY_VIEW, TETSUKO_LAP_VIEW, TETSUKO_LEAP, WATCH_IDLE_MS, tetsukoCameraFor, tetsukoToyCamera, tetsukoLapCamera, petZoneAt,
   settleTetsukoTime, tetsukoVisitKey, tetsukoPlayedToday, openTetsukoTime, tetsukoVisitNotice } from "../js/minigames/tetsuko-time.js";
 import {
-  TETSUKO_TIME_FLAG, MOODS, MOMENTS, PROPS, SLOTS, ALBUM_LIMIT, PET_REST_STREAK, PLAY_PAW, PLAY_AUTO_CATCH, AUTO_DELAY,
+  TETSUKO_TIME_FLAG, MOODS, MOMENTS, PROPS, SLOTS, ALBUM_LIMIT, BLACK_CAT_PHOTO, PET_REST_STREAK, PLAY_PAW, PLAY_AUTO_CATCH, AUTO_DELAY,
   JOY, JOY_MAX, JOY_HEARTS, JOY_UNIT, JOY_START, JOY_START_PER_LEVEL, VISIT_JOY, VISIT_TURNS, BOND_GAIN, BOND_STEP, BOND_TURN_LEVELS, BOND_GIFTS, BOND_MARKS, BOND_EMBERS,
   PHOTO_HEARTS, RARE_HEARTS, TOUCH_HEARTS, DROP, PET_LIMIT, MOOD_DISLIKE, CARE, CARE_CAP, PET_ZONES, SWEET_ZONES, WISH_PATIENCE,
   moodOf, moodFor, moodById, grumpyDay, moodLabel, relationStage, sessionStage, tetsukoVisits, readTetsukoRecord, createSession, openingReaction, act, canAct,
@@ -20,6 +20,7 @@ import {
   invite, peakReaction, wrapUpReaction, seekMoment, sweetZoneOf, joyHearts, bondLevel, visitOutcome, canPhoto, photoShy, sulky, dislikes, petLimit, lapReady,
 } from "../js/minigames/tetsuko-model.js";
 import { HELP } from "../js/minigames/tetsuko-help.js";
+import { tetsukoThought } from "../js/minigames/tetsuko-voice.js";
 import { on } from "../js/core/bus.js";
 import { measure } from "../tools/balance/tetsuko_hearts.mjs";
 
@@ -1040,7 +1041,7 @@ const happyAt = options => { const session = createSession(save({ count: 4, reco
   const value = save({ count: 4, record: { album: MOMENTS.map((m, i) => ({ moment: m.id, day: i, props: {}, png: "data:image/png;base64,AAAA" }))
     .concat([{ moment: "first_paw", day: 99 }, { moment: "not_a_moment", day: 1 }]) } });
   const record = readTetsukoRecord(value);
-  assert.equal(record.album.length, ALBUM_LIMIT);
+  assert.equal(record.album.length, MOMENTS.length);
   assert(record.album.every(entry => !("png" in entry)), "画像データは記録に残さない");
   assert.equal(record.album.find(entry => entry.moment === "first_paw").day, 0, "重複は先の1件だけ");
   // 夜に撮った写真は night を残す（手帳で夜の裏口を背にして見せる）。昼の写真と旧い記録には付けない。壊れた値は昼。
@@ -1104,6 +1105,39 @@ const happyAt = options => { const session = createSession(save({ count: 4, reco
   assert.deepEqual(value.flags[OUTINGS_FLAG], before.flags[OUTINGS_FLAG]);
   assert.deepEqual(await openTetsukoTime({ value, visitKey: tetsukoVisitKey(value) }),
     { meaningful: false, visitKey: tetsukoVisitKey(value) }, "同じ日は画面を開く処理にも入らない");
+}
+
+// なかよしの肉球3つで心の声が聞こえる。その日のごきげんを上げても境目は動かない。
+{
+  const before = happyAt({ record: { affection: 3 * BOND_STEP - 1 } });
+  const after = happyAt({ record: { affection: 3 * BOND_STEP } });
+  assert.equal(tetsukoThought(before, openingReaction(before)), "");
+  assert.equal(tetsukoThought(after, openingReaction(after)), "来た。となり、あけておいたよ。");
+  assert.match(tetsukoThought(after, act(after, "pet", { zone: "tail" })), /さわらないで/);
+  assert.equal(tetsukoThought(after, { kind: "watch", pose: "lap" }), "あったかい。きみ、しばらく動かないでね。");
+  assert.equal(tetsukoThought(after, { kind: "watch", line: { speaker: "mashiro", text: "おいで" } }), "");
+}
+
+// 黒猫は来訪を重ねると時々姿を見せる。写真専用の1枠で、既存のしぐさやなかよしに加算しない。
+{
+  const day = Array.from({ length: 100 }, (_, i) => CALM + i).find(day => createSession(save({ day, count: 4 })).blackCat);
+  assert(day, "黒猫が来る日がある");
+  assert(!createSession(save({ day })).blackCat, "初回はてつこに会う");
+  const value = save({ day, count: 4, record: { album: MOMENTS.map(m => ({ moment: m.id, day: day - 1 })) } });
+  const key = tetsukoVisitKey(value);
+  const session = createSession(value, { visitKey: key });
+  assert(session.blackCat && createSession(value).blackCat, "開き直しても同じ猫が来る");
+  assert.equal(takePhoto(session), false, "てつこの撮影とは別の操作");
+  assert(takePhoto(session, { blackCat: true }));
+  assert.equal(takePhoto(session, { blackCat: true }), false, "その場で同じ猫を二重撮影しない");
+  const result = settleTetsukoTime(value, { ...sessionResult(session), played: true });
+  assert(result.memoriesSaved);
+  const record = readTetsukoRecord(value);
+  assert.equal(record.album.length, ALBUM_LIMIT);
+  assert.deepEqual(record.album.at(-1), { moment: BLACK_CAT_PHOTO.id, day, props: { bench: null, floor: null, bed: null }, night: true });
+  assert.equal(record.found.length, 0);
+  assert.equal(record.affection, 0);
+  assert.equal(tetsukoVisits(value), 4);
 }
 
 // 確定点: 確定で変わるのは来訪記録と _tetsuko_time だけ。能力・経験値・お金・好感度・日付・時間帯・体力は不変
