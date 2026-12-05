@@ -3996,10 +3996,13 @@
         "remake/test/reel_visuals.mjs",
         "remake/test/reel_visuals.html",
         "remake/test/browser/reel_visuals.mjs",
+        "remake/test/browser/slot_growth.mjs",
+        "remake/css/look-vertical-live.css",
         "remake/img/ui/pakki-slot/*"
       ],
       "run": [
-        "node remake/test/browser/reel_visuals.mjs"
+        "node remake/test/browser/reel_visuals.mjs",
+        "node remake/test/browser/slot_growth.mjs"
       ],
       "chrome": "system"
     },
