@@ -34,7 +34,8 @@ export const AWARD_TIER_ORDER = Object.freeze(["bronze", "silver", "gold", "plat
  * アワードを解放した報酬（2026-12-03 オーナー「アワード解放の報酬もそれぞれ書いとこう　盤の火とか経験値とかお金とかフレーバーとか
  * 絆はブロンズでそのキャラの推しフレーバー貰えるとかでもいいかもね」「アワードメニューから受け取る感じで」）。
  * money: 円／exp: 経験値（章の倍率は掛けない）／any: 火種／body・sense・wisdom: 紅火・蒼火・翠火（才能・感覚・理論の盤の色の火）／flavors: { フレーバーID: 箱数（1箱50g） }。
- * 量の目安: 店番1日が約16,000円、フレーバー1箱が約1,600円、レベル1つで火種2つ、♥5の人から火種2つ、上級クリアで火種1つ。
+ * 普通の日常行動の基本経験値は第1章で30、第5章で60。Lv57から58までに485が必要。
+ * tonari の店番の基本給は第1章で8,000円、第5章で24,000円。レベル1つで火種2つ、♥5の人から火種2つ、上級クリアで火種1つ。
  * 受け取りは全セーブで1回だけ。いま遊んでいるセーブに入る（core/award-rewards.js・ゲーム中の MENU →「アワード」）。
  */
 /**
@@ -55,17 +56,17 @@ const REWARDS = Object.freeze({
   first_entry: { exp: 100 },
   craft_s: { exp: 100 }, craft_ss: { any: 1 }, smoke_three_stars: { any: 2 },
   // 大会の1位のアワードは経験値（賞金は大会の結果でそのまま渡す。2026-12-04 オーナー「やはり賞金は賞金にして　アワードは何か経験値とかでいいや　一度きりの」）
-  first_crown: { exp: 150 }, ch1_clear: { exp: 150 }, ch2_clear: { exp: 200 }, ch3_clear: { exp: 250 },
-  ch4_win: { exp: 300 }, ch4_clear: { exp: 300 }, ch5_win: { any: 2 }, ch5_clear: { any: 1, money: 50000 },
-  first_lover: { exp: 100, any: 1 }, first_shift: { money: 5000 }, axe_ace: { body: 1, any: 1 }, camel_win: { sense: 1, any: 1 },
-  minto_cheki: { exp: 100 }, platinum: { any: 3, money: 100000, ...tickets(30) },
-  two_timer: { exp: 150, any: 1 }, wide_circle: { exp: 200 }, three_shops: { money: 30000 }, no_shuffle: { wisdom: 1 },
-  purikura_book: { flavors: { white_gummy_bear: 1 } }, recipe_return: { exp: 100 }, holiday_short: tickets(3), one_flavor: { exp: 200 },
-  lovers_2: { exp: 150, any: 1 }, lovers_3: { exp: 200, any: 2 }, lovers_8: { exp: 300, any: 3 }, bonds_all: { exp: 300, any: 3 }, all_awards: { any: 5 },
-  solo_clear: { exp: 150, any: 1 }, womanizer_clear: { exp: 200, any: 2 }, harem_clear: { exp: 300, any: 5 },
-  cinema_all: { exp: 200 }, board_all: { money: 300000 }, dj_ace: { sense: 1, any: 1 }, desert_rival: { body: 1, any: 1 },
-  trpg_finale: { wisdom: 1 }, tetsuko_heart: { exp: 200 }, slot_freeze: { money: 50000 }, kuji_lastone: tickets(6),
-  slot_first: tickets(3), slot_ceiling: tickets(3), slot_big10: { money: 30000 }, slot_six: tickets(6),
+  first_crown: { exp: 200 }, ch1_clear: { exp: 150 }, ch2_clear: { exp: 200 }, ch3_clear: { exp: 250 },
+  ch4_win: { exp: 400 }, ch4_clear: { exp: 300 }, ch5_win: { any: 2 }, ch5_clear: { any: 1, money: 75000 },
+  first_lover: { exp: 200, any: 1 }, first_shift: { money: 5000 }, axe_ace: { body: 1, any: 1 }, camel_win: { sense: 1, any: 1 },
+  minto_cheki: { exp: 100 }, platinum: { any: 3, money: 200000, ...tickets(30) },
+  two_timer: { exp: 250, any: 1 }, wide_circle: { exp: 300 }, three_shops: { money: 30000 }, no_shuffle: { wisdom: 1 },
+  purikura_book: { flavors: { white_gummy_bear: 1 } }, recipe_return: { exp: 150 }, holiday_short: tickets(3), one_flavor: { exp: 400 },
+  lovers_2: { exp: 350, any: 1 }, lovers_3: { exp: 500, any: 2 }, lovers_8: { exp: 1000, any: 3 }, bonds_all: { exp: 1500, any: 3 }, all_awards: { any: 5 },
+  solo_clear: { exp: 400, any: 1 }, womanizer_clear: { exp: 600, any: 2 }, harem_clear: { exp: 1200, any: 5 },
+  cinema_all: { exp: 600 }, board_all: { money: 300000 }, dj_ace: { sense: 1, any: 1 }, desert_rival: { body: 1, any: 1 },
+  trpg_finale: { wisdom: 1 }, tetsuko_heart: { exp: 500 }, slot_freeze: { money: 40000 }, kuji_lastone: tickets(6),
+  slot_first: tickets(3), slot_ceiling: tickets(3), slot_big10: { money: 70000 }, slot_six: tickets(6),
 });
 /** 人ごとの絆の報酬にする推しフレーバー（data/characters.json の favorite_flavor をゲームのフレーバーIDにしたもの。test/awards.mjs が照合する）。 */
 export const FAVORITE_FLAVORS = Object.freeze({

@@ -411,7 +411,7 @@
   border-radius: calc(.35 * var(--u)) calc(.35 * var(--u)) 0 0;
   background: var(--shop-key);
 }
-/* フレーバーの種類は1段の横に流れる丸い札（はみ出す分は指で送る。右端を薄くして続きがあると分かるように） */
+/* フレーバーの種類は1段の横に流れる丸い札（はみ出す分は指で送る。続く側に共通のスクロール印を出す） */
 .vt-sheet-pane[data-kind="shop"] .rs-head > .s-shop-filters {
   flex-wrap: nowrap;
   gap: calc(.5 * var(--u));
@@ -419,8 +419,6 @@
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 3 * var(--u)), transparent);
-  mask-image: linear-gradient(90deg, #000 calc(100% - 3 * var(--u)), transparent);
 }
 .vt-sheet-pane[data-kind="shop"] .rs-head > .s-shop-filters::-webkit-scrollbar { display: none; }
 .vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-btn.s-shop-filter {

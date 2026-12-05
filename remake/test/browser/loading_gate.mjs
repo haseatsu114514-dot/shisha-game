@@ -325,8 +325,8 @@ await suite("loading-gate", async check => {
     assert.equal(await page.locator('.loading-gate').count(), 0);
   });
   // Short waits inside a scene (core/ui.js loadingNotice, the conversation's art) open soft gates: the same
-  // loading screen, never competing with another gate. Right after a comic was read, a gate that still has
-  // to show goes on with that comic (one continuous screen), without a second hold.
+  // loading screen, never competing with another gate. Right after a comic was read, a follow-up gate
+  // shows progress without repeating the comic or adding a second hold.
   await check("soft-gates-and-continuing-screen", async page => {
     const result = await page.evaluate(async () => {
       const { withLoading } = await import('./js/core/loading.js');
@@ -345,9 +345,14 @@ await suite("loading-gate", async check => {
       const gates = again === 'again' ? document.querySelectorAll('.loading-gate').length : -1;
       release();
       await ready(); tap(); await outer;
-      // Right after that read, a gate that shows carries the same comic and closes with its work.
+      // Right after that read, a gate that shows progress closes with its work.
       const titles = [];
-      const observer = new MutationObserver(() => { const t = document.querySelector('.loading-comic-title')?.textContent; if (t && titles.at(-1) !== t) titles.push(t); });
+      let plainShown = false;
+      const observer = new MutationObserver(() => {
+        const title = document.querySelector('.loading-comic-title')?.textContent;
+        if (title && titles.at(-1) !== title) titles.push(title);
+        if (document.querySelector('.loading-gate .loading-blank-title')) plainShown = true;
+      });
       observer.observe(document.body, { subtree: true, childList: true, characterData: true });
       let readyDuringContinue = false;
       const readyWatch = new MutationObserver(() => { if (document.querySelector('.loading-gate.is-ready')) readyDuringContinue = true; });
@@ -372,9 +377,9 @@ await suite("loading-gate", async check => {
       const refused = await withLoading(async () => {}, { host, comics: [] }).then(() => false, () => true);
       await new Promise(resolve => { const poll = () => pending ? resolve() : setTimeout(poll, 10); poll(); });
       pending(); await first;
-      return { inner, gates, titles, readyDuringContinue, reads: reads.length, waited, hardValue, refused };
+      return { inner, gates, titles, plainShown, readyDuringContinue, reads: reads.length, waited, hardValue, refused };
     });
-    assert.deepEqual(result, { inner: 'inner-done', gates: 1, titles: ['outer'], readyDuringContinue: false, reads: 0,
+    assert.deepEqual(result, { inner: 'inner-done', gates: 1, titles: [], plainShown: true, readyDuringContinue: false, reads: 0,
       waited: true, hardValue: 'hard-done', refused: true });
   });
   await check("unread-first-and-read-record", async page => {
@@ -490,9 +495,8 @@ await suite("loading-gate", async check => {
     assert.equal(result.always.ready, true, 'A shown gate waits for its comic and holds for reading');
     assert(result.always.ms >= 1250, `The hold starts after the late art (600 ms) plus the reading guard, got ${result.always.ms} ms`);
   });
-  // The comic is a must for players: a comic whose art cannot be fetched gives way to the comic read last
-  // (already in the cache), and art handed over from the boot screen is used as it is (no second download).
-  await check("comic-always-shows", async page => {
+  // Boot hands over its already decoded art. A failed download shows progress without replaying a comic.
+  await check("comic-art-failure-and-boot-art-reuse", async page => {
     const result = await page.evaluate(async () => {
       const { withLoading, primeLoadingArt } = await import('./js/core/loading.js');
       localStorage.setItem('suien_loading_comics', 'always');
@@ -512,23 +516,27 @@ await suite("loading-gate", async check => {
       };
       const first = await readGate([ok('first')]);
       await new Promise(resolve => setTimeout(resolve, 2100)); // past the continuing gap
-      const fallback = await readGate([broken]);
-      await new Promise(resolve => setTimeout(resolve, 2100));
+      const fallbackReads = [];
+      let finish;
+      const fallback = withLoading(() => new Promise(resolve => { finish = resolve; }), {
+        host, comics: [broken], fixed: true, onRead: comic => fallbackReads.push(comic.id),
+      });
+      await new Promise(resolve => {
+        const poll = () => document.querySelector('.loading-gate .loading-blank-title') ? resolve() : setTimeout(poll, 20);
+        poll();
+      });
+      const fallbackImages = document.querySelectorAll('.loading-panels img').length;
+      finish();
+      await fallback;
       const primed = [new Image(), new Image()];
       primed.forEach(img => { img.src = src; });
       await Promise.all(primed.map(img => img.decode()));
       primeLoadingArt('boot-comic', primed);
       const reused = await readGate([{ ...ok('boot-comic'), panels: [{ src: src + '#a', alt: 'one' }, { src: src + '#b', alt: 'two' }] }]);
-      // The gate that goes on right after a read (continuing) shows the same decoded images at once: no blink.
-      let carried = null;
-      await withLoading(async () => {
-        const images = [...document.querySelectorAll('.loading-panels img')];
-        carried = !document.querySelector('.loading-card.is-waiting') && images.length === 2 && images.every((img, i) => img === reused.images[i]);
-      }, { host, comics: [ok('other')], delayMs: 0 });
-      return { first: first.title, fallback: fallback.title, fallbackRead: fallback.reads,
-        sameElements: reused.images.length === 2 && reused.images.every((img, i) => img === primed[i]), carried };
+      return { first: first.title, fallbackImages, fallbackReads, primedRead: reused.reads,
+        sameElements: reused.images.length === 2 && reused.images.every((img, i) => img === primed[i]) };
     });
-    assert.deepEqual(result, { first: 'first', fallback: 'first', fallbackRead: 'first', sameElements: true, carried: true });
+    assert.deepEqual(result, { first: 'first', fallbackImages: 0, fallbackReads: [], primedRead: 'boot-comic', sameElements: true });
   });
   await check("next-comic-is-fetched-ahead", async page => {
     const result = await page.evaluate(async () => {

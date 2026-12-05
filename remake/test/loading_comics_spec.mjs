@@ -6,7 +6,7 @@ import { hasMetCharacter } from '../js/core/title-art-unlock.js';
 import { minigameLoadingOptions } from '../js/minigames/minigame-loading.js';
 import { selectLoadingComic, warmNextLoadingComic } from '../js/core/loading.js';
 import { gameLoadingOptions } from '../js/core/loading-context.js';
-import { KNOWN_AT_START } from '../js/core/state.js';
+import { newState } from '../js/core/state.js';
 
 // Registration guard: every comic offered to the loading screen must fit the fixed
 // display frame (3:2, css/loading.css --loading-panel-ratio; authoring spec:
@@ -111,8 +111,7 @@ for (const comic of LOADING_COMICS) {
 }
 assert.equal(eligibleLoadingComics(LOADING_COMICS, { context: 'boot', chapter: 9 }).length, 0, 'no comic is registered for the boot context');
 
-// Unlock: only comics whose whole cast the player has met. A fresh game has met only sumi
-// (LIME contact from the start), so the bench shows sumi's comics until others are met.
+// The underlying encounter check is shared with title art. Initial comic eligibility is tested below.
 const craft = (chapter, save) => eligibleLoadingComics(LOADING_COMICS, { context: 'craft', chapter, isMet: id => hasMetCharacter(save, id) }).map(c => c.id);
 const fresh = { met: {}, flags: {}, contacts: ['sumi'], story: {} };
 const freshIds = craft(1, fresh);
@@ -149,17 +148,32 @@ for (const comic of spoilers) {
 }
 assert.equal(eligibleLoadingComics(LOADING_COMICS, { context: 'craft', chapter: 9 }).length, LOADING_COMICS.length, 'without isMet (previews) the cast is not checked');
 
-// Every game loading screen (bench, minigame, chapter, resume, boot) uses the same rules.
+// Every game loading screen uses the initial cast, encounters from that save, and chapter limits.
 const game = (save, chapter) => eligibleLoadingComics(LOADING_COMICS, gameLoadingOptions(save, { chapter })).map(c => c.id);
-assert.deepEqual(game(null), craft(1, { ...fresh, met: { tsumugi: true } }), 'without a save (first boot), only the people a new game has met');
-assert.deepEqual(game(null), craft(1, { met: Object.fromEntries(KNOWN_AT_START.map(id => [id, true])), flags: {}, contacts: ['sumi'], story: {} }));
-assert(game(null).length > 0, 'a first boot has a comic to show');
+const initialCast = ['hajime', 'tsumugi', 'sumi', 'salaryman'];
+const initialIds = LOADING_COMICS.filter(c => c.minChapter === 1 && c.cast.every(id => initialCast.includes(id))).map(c => c.id);
+const newGame = newState();
+assert.deepEqual(game(null), initialIds, 'first boot only shows the initial cast');
+assert.deepEqual(game(newGame), initialIds, 'New Game uses the same initial comics as first boot');
+assert.deepEqual(game(fresh), initialIds, 'old opening saves also get the initial comics');
+assert(initialIds.length > 1 && salarymanComics.every(id => initialIds.includes(id)), 'the opening includes several comics, including salaryman');
+assert(initialIds.includes('tsumugi-sofa-portraits') && initialIds.includes('tsumugi-tonari-sleep'), 'the opening includes both newly adopted Tsumugi comics');
+assert(!LOADING_COMICS.some(comic => comic.id === 'tsumugi-route-map'), 'the retired Tsumugi map comic is no longer offered');
+assert.equal(hasMetCharacter(newGame, 'salaryman'), false, 'early comic eligibility does not change the story encounter');
+const gameMetNaru = game({ ...fresh, met: { naru: true } });
+assert(initialIds.every(id => gameMetNaru.includes(id)), 'meeting a character keeps the initial set');
+assert(gameMetNaru.some(id => !initialIds.includes(id) && metNaru.includes(id)), 'meeting naru adds her comics');
+const mashiroMet = { ...fresh, chapter: 3, met: { mashiro: true } };
+const afterTetsukoVisit = { ...mashiroMet, flags: { _ch3_outings: { tetsuko: 1 } } };
+assert(!game(mashiroMet).includes('mashiro-tetsuko-seat'), 'Mashiro alone does not unlock the bench comic');
+assert(game(afterTetsukoVisit).includes('mashiro-tetsuko-seat'), 'the recorded back-door visit unlocks the bench comic');
+assert(!game({ ...afterTetsukoVisit, met: {} }).includes('mashiro-tetsuko-seat'), 'visiting Tetsuko alone does not unlock the bench comic');
 assert.deepEqual(game({ ...everyone, chapter: 3 }), craft(3, everyone), 'a save uses its own chapter and the people met');
 assert.deepEqual(game({ ...everyone, chapter: 3 }, 5), craft(5, everyone), 'the bench passes its own chapter');
 assert.equal(gameLoadingOptions(fresh, { record: false }).onRead, null, 'preview pages never write the reading record');
 
 // The static boot screen (index.html #boot-comics) shows a comic while the game itself loads. Its list must
-// be exactly the comics a new game can show (cast met at the start, chapter 1), with the same text and art,
+// be exactly the comics a new game can show (initial cast, chapter 1), with the same text and art,
 // so the loading screen that follows can go on with the same episode and never spoil anyone.
 {
   const html = readFileSync(root + 'remake/index.html', 'utf8');
@@ -167,7 +181,7 @@ assert.equal(gameLoadingOptions(fresh, { record: false }).onRead, null, 'preview
   assert(json, 'index.html carries the boot comic list (#boot-comics)');
   const boot = JSON.parse(json);
   const expected = LOADING_COMICS
-    .filter(comic => comic.minChapter === 1 && comic.contexts.includes('craft') && comic.cast.every(id => KNOWN_AT_START.includes(id)))
+    .filter(comic => initialIds.includes(comic.id))
     .map(comic => ({ id: comic.id, title: comic.title, caption: comic.caption || '',
       panels: comic.panels.map(panel => ({ src: panel.src.split('/img/')[1], alt: panel.alt })) }));
   assert(expected.length > 0, 'a new game has comics for the boot screen');
@@ -223,7 +237,9 @@ assert.equal(gameLoadingOptions(fresh, { record: false }).onRead, null, 'preview
   }
   for (let cycle = 0; cycle < 2; cycle++) {
     for (const id of order) {
+      const lastShown = log.loadingComicHistory().at(-1);
       const chosen = selectLoadingComic(available, options);
+      assert.notEqual(chosen.id, lastShown, 'an independent gate never repeats the last shown comic when alternatives exist');
       assert.equal(chosen.id, id);
       options.onShown(chosen);
     }
@@ -242,15 +258,15 @@ assert.equal(gameLoadingOptions(fresh, { record: false }).onRead, null, 'preview
 // the same loading screen picks comics by the same rules: in the game, the save's chapter and the people met;
 // on a standalone trial page (no save) like the bench preview, the cast is not checked and spoilers stay hidden.
 const minigame = save => eligibleLoadingComics(LOADING_COMICS, minigameLoadingOptions(save)).map(c => c.id);
-assert.deepEqual(minigame({ ...fresh, chapter: 1 }), freshIds, 'in the game, a minigame shows the same comics as the bench');
+assert.deepEqual(minigame({ ...fresh, chapter: 1 }), initialIds, 'in the game, a minigame uses the initial pool');
 for (const chapter of [1, 2, 3, 4, 5]) {
   for (const [label, save] of [['fresh', fresh], ['met naru', { ...fresh, met: { naru: true } }], ['everyone met', everyone]]) {
-    assert.deepEqual(minigame({ ...save, chapter }), craft(chapter, save), `chapter ${chapter} ${label}: same as the bench`);
+    assert.deepEqual(minigame({ ...save, chapter }), game(save, chapter), `chapter ${chapter} ${label}: same as the rest of the game`);
   }
 }
 const trial = minigame(null);
 assert.deepEqual(trial, eligibleLoadingComics(LOADING_COMICS, { context: 'craft', chapter: 1 }).map(c => c.id), 'a standalone trial uses the bench preview pool');
-assert(trial.length > freshIds.length, 'a trial page has comics to show');
+assert(trial.length > initialIds.length, 'a trial page has comics to show');
 assert(trial.every(id => LOADING_COMICS.find(c => c.id === id).minChapter === 1), 'a trial page never shows a spoiler comic');
 
-console.log(`loading comics spec: PASS (${LOADING_COMICS.length} comics fit the 3:2 frame band; cast-based unlock: fresh game ${freshIds.length}; minigame trial ${trial.length})`);
+console.log(`loading comics spec: PASS (${LOADING_COMICS.length} comics fit the 3:2 frame band; cast-based unlock: fresh game ${initialIds.length}; minigame trial ${trial.length})`);
