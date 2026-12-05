@@ -2345,11 +2345,13 @@ await suite("look_vertical", async (check) => {
     const guide = shell.locator(t("vt-craft-tut"));
     const close = guide.locator(t("vt-craft-tut-go"));
     await guide.waitFor();
-    await expectSpot(page, { index: 1, count: 3, target: t("dodge-pad"), say: "ハートは画面やスティックのドラッグで動かせる" });
+    await expectSpot(page, { index: 1, count: 4, target: ".dodge-core", say: "ハート中央の白丸に雑念が触れると当たる" });
     await nextSpot(page);
-    await expectSpot(page, { index: 2, count: 3, target: t("dodge-precision"), say: "精密でゆっくり動ける、もう一度押せば元に戻る" });
+    await expectSpot(page, { index: 2, count: 4, target: t("dodge-pad"), say: "ハートは画面やスティックのドラッグで動かせる" });
     await nextSpot(page);
-    await expectSpot(page, { index: 3, count: 3, target: t("dodge-refresh"), say: "囲まれたらリフレッシュで周りの雑念を払え", last: true });
+    await expectSpot(page, { index: 3, count: 4, target: t("dodge-precision"), say: "狭い隙間は『精密』でゆっくり、もう一度押せば戻る" });
+    await nextSpot(page);
+    await expectSpot(page, { index: 4, count: 4, target: t("dodge-refresh"), say: "囲まれたらリフレッシュで周りの雑念を払え", last: true });
     const button = await close.boundingBox(), frame = await shell.boundingBox();
     assert(button && frame && button.x >= frame.x && button.y >= frame.y
       && button.x + button.width <= frame.x + frame.width && button.y + button.height <= frame.y + frame.height,
@@ -2665,6 +2667,8 @@ await suite("look_vertical", async (check) => {
       await stop.tap();
       await page.locator(".vtc-pull-art.exhaling canvas.pull-smoke").waitFor();
     }
+    await page.waitForFunction(() => document.querySelector(".vtc-coach .vtc-say")?.textContent.includes("「提供」"));
+    assert.match(await serve.innerText(), /提供/);
     await serve.tap();
     await page.locator(t("vt-craft-result-next")).tap();
     await page.waitForFunction(() => window.vtStepDone);

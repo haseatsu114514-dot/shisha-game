@@ -118,7 +118,7 @@ export const AWARDS = Object.freeze([
     { chapter: 1, revealPhase: "daily", locked: "第1章の街を歩いてみる。" }),
   ...FLOOR_GUEST_AWARDS.map(({ id, count, money, tier, name }) => award(id, tier, "game", name,
     `常連図鑑に ${count} 種類の客を記録する。`,
-    { icon: "img/ui/awards/three_shops.webp", reward: Object.freeze({ money }), forPlatinum: false })),
+    { reward: Object.freeze({ money }), forPlatinum: false })),
   // 制作ランク（2026-12-03 オーナー「SSとかも届かせたらアワード欲しい」）: S・SS・SSS の三段
   award("craft_s", "bronze", "game", "煙の一つ星", "本編で完成させた一台の最終制作ランクが S 以上になる。"),
   award("craft_ss", "silver", "game", "煙の二つ星", "本編で完成させた一台の最終制作ランクが SS 以上になる。"),

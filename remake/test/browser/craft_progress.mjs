@@ -232,7 +232,8 @@ await suite("craft-progress", async check => {
         assert.equal(await page.locator('.bench-progress-count').textContent(), "6 / 6");
         assert(!/回目/.test(await page.locator('.bench-progress').getAttribute("aria-label")));
         const lead = await page.locator('.care-coals-lead').textContent();
-        assert.match(lead, round === 1 ? /提供して約20分.*温度が下が/ : /再び.*温度が下が/);
+        // 大会は審査員の声かけから炭を見に行く（#4884）。
+        assert.match(lead, round === 1 ? /^審査員「少し煙が軽くなってきました」はじめ「炭を見ます/ : /^審査員「また煙が軽くなってきました」/);
         await fits(page);
         await assertFits(page, '.care-coals-lead, .care-coals-ask, .care-coal');
         await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/${name}-care${round}.png` });

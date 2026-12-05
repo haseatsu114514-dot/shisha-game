@@ -7,6 +7,8 @@ import { setAttr, setFlag, setText } from "../../../core/dom-write.js";
 
 import { meterHtml, meterNeedle, meterViewBox, portraitTools } from "./art.js";
 
+const SERVE_LABEL = "提供";
+
 export const pullView = {
   id: "pull", step: "pull", intro: true,
   match: panel => !!panel.querySelector(".pull, :scope > .result-card"),
@@ -73,6 +75,8 @@ export const pullView = {
         sourcePlay?.removeEventListener("pull-inhale", endPose);
       },
       coach(bench) {
+        const advice = sourcePlay?.dataset.lessonAdvice;
+        if (advice) return advice.replace("「提供する」", `「${SERVE_LABEL}」`);
         const tip = sourceDial?.parentElement?.dataset.rainbowTip;
         return tip || bench.querySelector(".bench-hint")?.textContent || "";
       },
@@ -154,7 +158,8 @@ export const pullView = {
         const count = pips.filter(pip => pip.classList.contains("on")).length;
         for (const { source, button, label, dots, kind } of buttons) {
           const text = source.querySelector(".btn-label")?.firstChild?.textContent || source.textContent;
-          setText(label, kind === "pull-stop" ? "吸う" : kind === "pull-serve" && panel.dataset.step === "pull" ? "提供" : text);
+          setText(label, kind === "pull-stop" ? "吸う" : kind === "pull-serve" && panel.dataset.step === "pull" ? SERVE_LABEL : text);
+          button.classList.toggle("lesson-serve-cue", source.classList.contains("lesson-serve-cue"));
           setAttr(button, "aria-label", text + (dots.children.length ? " " + count + "口" : ""));
           if (shownCount !== count) Array.from(dots.children).forEach((dot, i) => dot.classList.toggle("on", i < count));
           setFlag(button, "disabled", source.disabled);

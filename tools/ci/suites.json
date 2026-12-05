@@ -10,6 +10,21 @@
   ],
   "suites": [
     {
+      "id": "first-brew-care-4884",
+      "title": "First customer adjustment: once, saved craft and outcome dialogue",
+      "kind": "quick",
+      "run": ["node --experimental-vm-modules remake/test/first_brew_care.mjs"]
+    },
+    {
+      "id": "first-brew-care-portrait",
+      "title": "Portrait first customer and tournament optional care",
+      "kind": "browser",
+      "weight": 5,
+      "timeout": 10,
+      "paths": ["remake/js/chapters/first-brew.js", "remake/js/craft/pull.js", "remake/js/looks/vertical/craft/care.js", "remake/css/look-vertical-craft.css", "data/dialogue/remake_ch1.json", "remake/test/browser/first_brew_care.mjs"],
+      "run": ["node remake/test/browser/first_brew_care.mjs"]
+    },
+    {
       "id": "awards-4619",
       "title": "PS風アワード（トロフィー）: 一覧と絵・保存した state からの判定・初回の静かな補完・獲得の知らせは一度だけ・プラチナ・引っ越しの統合・試遊ページで記録しない",
       "kind": "quick",
