@@ -103,6 +103,44 @@ function mount(scenario, extra = {}) {
   };
   return { api, root, q, drain, roll, declare, interview, twist, get completions() { return completions; }, get result() { return result; } };
 }
+
+test('ordinary-cup compares the two stakes before declaring and shows each actual setback', () => {
+  const [scenario] = scenarios;
+  for (const [tactic, summary] of [['back', '椅子がつかえ、戸口で待たせた'], ['mix', '話がはずみ、好みを聞けなかった']]) {
+    const { api, root, q, drain, roll, declare, interview } = mount(scenario);
+    q('trpg-start').click(); drain(); declare('listen'); roll(); q('trpg-settle').click(); drain(); interview();
+    for (const spot of scenario.spots.slice(0, 3)) { q('trpg-spot-' + spot.id).click(); drain(); }
+    q('trpg-interpret').click(); q('trpg-hypothesis-quiet').click(); drain();
+    const stakes = root.querySelectorAll('[data-test="trpg-tactic-stakes"]');
+    assert.equal(stakes.length, 2);
+    assert.match(stakes[0].textContent, /成功で .*のヒント.*失敗で 入口が混み合う/);
+    assert.match(stakes[1].textContent, /成功で .*のヒント.*失敗で 話が長引く/);
+    assert.equal(root.querySelector('[data-test="trpg-plan-tactic-dim"]'), null);
+    q('trpg-plan-tactic-' + tactic).click();
+    q('trpg-twist-open').click();
+    assert.equal(q('trpg-stake').textContent, stakes[tactic === 'back' ? 0 : 1].children[0].textContent.replace('で ', 'で'));
+    declare('twist'); roll();
+    assert.equal(q('trpg-tactic-outcome').textContent, summary);
+    q('trpg-settle').click();
+    const actual = scenario.twist.stakes[tactic].outcomes.mixed.dialogue;
+    const firstLine = scenario.dialogues.find(d => d.dialogue_id === actual).lines[0].text;
+    const lines = [];
+    while (!q('trpg-next').hidden) {
+      lines.push(root.querySelector('.trpg-speech p').textContent);
+      q('trpg-next').click();
+    }
+    assert(lines.some(line => line.includes(firstLine)));
+    assert.equal(api.snapshot().phase, 'prepare');
+    for (const [field, value] of [['aroma', 'tea'], ['seat', 'window']]) q('trpg-plan-' + field + '-' + value).click();
+    q('trpg-prepare-open').click(); declare('prepare'); roll(); q('trpg-settle').click(); drain();
+    q('trpg-plan-approach-quiet').click();
+    q('trpg-serve-open').click(); declare('serve'); roll(); q('trpg-settle').click(); drain();
+    q('trpg-recap').click();
+    assert.match(q('trpg-recap-path').textContent, /聞いた話.*人の多い道.*見立て.*的中.*提案の結果.*提案が届いた/);
+    api.destroy();
+  }
+});
+
 for (const scenario of scenarios) {
   // 物語の層と卓の層（TRF10）: 台本の role から、語り・GMが演じる人物・役の台詞・卓の会話を見分けて、名札と舞台の層を切り替える。
   // GMは本人の顔＋バッジ（#3793）。語りでは顔を出さず、物語の人物は固有の立ち絵を使う。

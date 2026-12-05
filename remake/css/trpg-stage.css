@@ -218,6 +218,7 @@
   transform: translateY(4px); transition: opacity .2s, transform .2s, visibility .2s;
 }
 .trpg-root.trpg-cinematic .trpg-object-choice:is(:hover, :focus-visible, .selected, [aria-pressed="true"]) :is(.trpg-object-detail, span:not(.trpg-object-art):not(.trpg-object-label)) { opacity: 1; visibility: visible; transform: translateY(0); }
+.trpg-root.trpg-cinematic .trpg-tactic-stakes > span { display: block; }
 .trpg-root.trpg-cinematic .trpg-object-choice:is(.selected, [aria-pressed="true"]) { background: none; border: 0; box-shadow: none; }
 .trpg-root.trpg-cinematic .trpg-object-choice:is(.selected, [aria-pressed="true"]) .trpg-object-art { filter: drop-shadow(0 0 17px #ead49e5e) drop-shadow(0 10px 10px #0005); }
 .trpg-root.trpg-cinematic .trpg-object-choice:is(.selected, [aria-pressed="true"])::after {
