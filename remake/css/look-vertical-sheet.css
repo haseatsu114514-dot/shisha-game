@@ -277,6 +277,15 @@
   resize: vertical;
   overflow-wrap: anywhere;
 }
+.vt-sheet-pane .rs-area.s-xfer-code {
+  font-family: monospace;
+  font-size: max(16px, calc(var(--d) * 14));
+  font-weight: 400;
+  line-height: 1.45;
+}
+.vt-sheet-host .vt-sheet-pane .rs-foot > .rs-btn.s-xfer-action {
+  min-height: max(44px, calc(4.4 * var(--u)));
+}
 
 /* 店の生成りの紙と紫の差し色（shop.css）を、縦の見出し・商品カード・会計に使う。売り場から開く商品の説明（data-tone="shop"）も同じ色 */
 .vt-shell .vt-sheet-host:is([data-kind="shop"], [data-tone="shop"]) {

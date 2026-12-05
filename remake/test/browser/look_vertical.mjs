@@ -571,11 +571,8 @@ await suite("look_vertical", async (check) => {
       await assertSameRows();
     }
 
-    // ロックだけの更新も拾い、無効になった選択行からはカーソルを移す。
-    assert(await extra.evaluate(node => node.classList.contains("is-locked")));
-    await page.locator(t("title-extra")).evaluate(node => node.classList.remove("is-locked"));
-    await page.waitForFunction(() => !document.querySelector('[data-test="vt-title-extra"]').classList.contains("is-locked"));
-    await assertSameRows();
+    // 解放前のあそびばは並ばない。無効になった選択行からはカーソルを移す。
+    assert.equal(await extra.count(), 0);
     const config = menu.locator(t("vt-title-config"));
     await config.tap();
     await waitScene(page, "sheet");

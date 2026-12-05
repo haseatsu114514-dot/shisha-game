@@ -213,14 +213,19 @@ try {
   // 下中央の操作ヒント・表示設定は出さず、メニュー行は72px以上。
   for (const [w, h] of [[844, 390], [844, 340]]) await check(`phone-landscape-${w}x${h}-sizes`, { viewport: { width: w, height: h }, isMobile: true, hasTouch: true }, async p => {
     await seed(p);
-    for (const cycle of [false, true]) {
-      if (cycle) {
-        // NEXT CYCLE が出る6行でもステージ内に収まる。
-        await p.evaluate(async () => {
-          const meta = await import("./js/core/cycle-meta.js");
-          meta.saveCycleMeta({ ...meta.emptyCycleMeta(), unlocked: true });
-        });
-        await p.reload(); await ready(p); await button(p, "title-next-cycle").waitFor();
+    for (const rowCount of [5, 6, 7]) {
+      if (rowCount > 5) {
+        // NEXT CYCLE と EXTRA が順に増えてもステージ内に収まる。
+        await p.evaluate(async (count) => {
+          if (count === 6) {
+            const meta = await import("./js/core/cycle-meta.js");
+            meta.saveCycleMeta({ ...meta.emptyCycleMeta(), unlocked: true });
+          } else {
+            const extra = await import("./js/core/extra-games.js");
+            extra.recordExtraPlay("axe");
+          }
+        }, rowCount);
+        await p.reload(); await ready(p);
       }
       const m = await p.evaluate(() => {
         // 縮み率は高さで測る（ワイドステージ #2861 では幅が1280より広がるが、高さは720のまま）
@@ -244,10 +249,10 @@ try {
           }), foot: document.querySelectorAll(".title-foot").length,
           toolbar: document.querySelectorAll(".title-layout-toolbar, .title-layout-options").length };
       });
-      assert.equal(m.heights.length, cycle ? 6 : 5);
+      assert.equal(m.heights.length, rowCount);
       assert(m.texts.length > 0 && m.texts.every(t => t.px >= 11 - 1e-6), JSON.stringify(m.texts));
       assert(m.heights.every(v => v >= 72 - .5) && m.real.every(v => v >= 38 - .5), JSON.stringify(m));
-      assert(m.gaps.every(v => Math.abs(v - (cycle ? 10 : 16)) < .5) && m.bottom && m.reachable, JSON.stringify(m));
+      assert(m.gaps.every(v => Math.abs(v - (rowCount === 5 ? 16 : 10)) < .5) && m.bottom && m.reachable, JSON.stringify(m));
       assert(m.subtitles.length === m.heights.length && m.subtitles.every(t => t.shown && t.px >= 11 - 1e-6 && t.px < t.enPx && t.rightOfEn && t.sameLine && t.inRow),
         JSON.stringify(m.subtitles));
       assert.deepEqual([m.foot, m.toolbar], [0, 0]);
@@ -284,9 +289,10 @@ try {
     assert.deepEqual(await cursor(), ["title-new"]);
     assert.equal(await p.locator(".ti-note").count(), 0);
     if (device === "pc") {
-      // ↑↓は押せない「つづきから」と、まだ開いていない「？？？」（EXTRA）を飛ばして一巡し、Home／End で端へ。
+      // ↑↓は押せない「つづきから」を飛ばして一巡し、Home／End で端へ。
       const focused = () => p.evaluate(() => document.activeElement?.dataset?.test ?? null);
       await p.keyboard.press("ArrowDown"); assert.deepEqual([await cursor(), await focused()], [["title-gallery"], "title-gallery"]);
+      await p.keyboard.press("ArrowDown"); assert.deepEqual([await cursor(), await focused()], [["title-save-transfer"], "title-save-transfer"]);
       await p.keyboard.press("ArrowDown"); assert.deepEqual(await cursor(), ["title-config"]);
       await p.keyboard.press("ArrowDown"); assert.deepEqual(await cursor(), ["title-new"]);
       await p.keyboard.press("ArrowUp"); assert.deepEqual(await cursor(), ["title-config"]);

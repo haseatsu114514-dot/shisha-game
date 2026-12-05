@@ -104,6 +104,8 @@ const simpleCard = (live) => {
 function simpleDialog(modal) {
   const box = modal.querySelector(":scope > .modal-box");
   if (!box || modal.children.length !== 2 || !modal.querySelector(":scope > .modal-backdrop")) return false;
+  // 引き継ぎは、タイトルから開いても設定と同じシートに表示する。
+  if (box.classList.contains("xfer-box")) return false;
   const body = box.querySelector(":scope > .modal-body"), actions = box.querySelectorAll(":scope > .modal-actions > button");
   if (!actions.length || actions.length > 6) return false;
   // 読み物（規則の紙・一覧・表・見出しのある文）は選択肢の画面に縮めず、シート（vertical/sheet.js）で出す。
