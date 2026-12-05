@@ -95,6 +95,8 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
   }
   assert.equal(new Set(DOODLE_STAMPS.map(stamp => stamp.id)).size, DOODLE_STAMPS.length, "汎用・キャラスタンプのIDは重複しない");
   assert.deepEqual(rewardStampIds.sort(), DOODLE_STAMPS.filter(stamp => stamp.cat === "character").map(stamp => stamp.id).sort());
+  assert.deepEqual(D.AWARD_BY_ID.bond_hiyori.reward.purikuraStamps, ["hiyori-axe", "hiyori-workbag"]);
+  assert.equal(DOODLE_STAMPS.find(stamp => stamp.id === "hiyori-parasol").cat, "cute", "パラソルは最初から使える");
   for (const a of D.AWARDS) {
     assert(Object.hasOwn(D.AWARD_TIERS, a.tier), `${a.id}: tier`);
     assert(a.name && a.condition, `${a.id}: name and condition`);
