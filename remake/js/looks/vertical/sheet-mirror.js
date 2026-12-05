@@ -568,7 +568,9 @@ export function createSheetMirror(shell) {
       return {
         tall: true,
         status: [name, text(node(".shop-head .shop-sub"))],
-        head: [...src(node(":scope > .shop-head"), true), ...src(node(":scope > .shop-errand"), true), ...(entry ? [] : src(node(":scope > .shop-filters"), true))],
+        // 売り場では、売り場の札（フレーバー・機材・くじ・売却）も見出しの下に写す（縦画面は十字キーの段を出さず画面いっぱい・#4801）
+        head: [...src(node(":scope > .shop-head"), true), ...(entry ? [] : src(node(":scope > .shop-tabs"), true)),
+          ...src(node(":scope > .shop-errand"), true), ...(entry ? [] : src(node(":scope > .shop-filters"), true))],
         body: entry ? [...root.children].filter((child) => !child.matches(".shop-head, .shop-entry-foot")).map((child) => ({ node: child, whole: true }))
           : src(node(":scope > .shop-body")),
         foot: src(node(entry ? ":scope > .shop-entry-foot" : ":scope > .shop-foot")),

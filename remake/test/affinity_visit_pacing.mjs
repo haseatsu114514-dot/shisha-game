@@ -45,6 +45,7 @@ function harness(id, initial = 9) {
     VISIT_COST:3000,CITY_OUTINGS:[],CH2_CITY_NAME:'city',HOME_CITY_NAME:'home',CITY_BACKGROUNDS:{},CH2_SCENE_BACKGROUNDS:{},
     spendableMoney:x=>x.money,isClosed:()=>false,knownCityOutings:()=>[],dayOneProgress:()=>({startDay:15}),
     imageReady:async()=>true,withScenePreparation:async x=>x,toast:()=>{},recordCityVisit:()=>{},offerAgehaPurikura:async()=>true,consultLessons:async()=>{},
+    refreshPlaceCue:()=>{},
   };
   c.play=async script=>{
     const name=typeof script==='string'?script:script.dialogue_id;

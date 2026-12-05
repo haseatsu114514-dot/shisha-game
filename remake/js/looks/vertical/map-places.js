@@ -39,6 +39,15 @@ const HOME_PINS = {
   minto: [39, 75.8], adam: [66.6, 77], axe_bar: [52.6, 79.6], c_station: [81, 76.7], ch5_to_tokyo: [16, 80.1],
 };
 
+// 縦画面の昼の正方形（#4888 採用の v3-5）。この絵は 16:9 を真ん中の帯に置いて上下を足す構図ではなく、
+// 街が画面全体に広がっている。ピンは正方形の絵に対する百分率（看板の足を屋根の上へ）。
+// 16:9 の本編地図と夜の正方形（tall_night）は上の HOME_PINS + TALL_BAND のまま。
+const HOME_PINS_TALL_DAY = {
+  station: [15, 13], shop: [26, 32], naru: [50, 19], choizap: [32, 38],
+  tonari: [62, 52], shishark: [80, 36], kannon: [16, 50], rest: [89, 46], cafe: [53, 77],
+  minto: [26, 72], adam: [66, 80], axe_bar: [41, 77], c_station: [88, 80], ch5_to_tokyo: [12, 82],
+};
+
 // 東京の再訪でも、同じ店や公園は同じ位置に置く。
 const TOKYO_PINS = {
   home: [25, 17], shop: [12, 30], steve: [33, 40], volk: [64, 28], club: [85, 39],
@@ -57,8 +66,8 @@ const DUBAI_PINS = {
   ch5_dubai_sheikh: [20, 29], ch5_dubai_taiyo: [36, 39], ch5_dubai_guest: [7, 66],
 };
 
-export function regionPinPosition(region, id) {
-  if (region === "home") return HOME_PINS[id];
+export function regionPinPosition(region, id, { tallDay = false } = {}) {
+  if (region === "home") return (tallDay ? HOME_PINS_TALL_DAY : HOME_PINS)[id];
   if (region === "widehanga" && id === "rojiura_cinema") return [30, 95];
   if (region === "tokyo") return TOKYO_PINS[id.replace(/^ch[35]_tokyo_/, "")];
   if (region === "dubai") return DUBAI_PINS[id];

@@ -3,7 +3,7 @@
 // - boot is a fixed point: players read one comic and tap (or press Enter) to open the title;
 // - chapter starts and resumes (core/ui.js withChapterLoading) show it every time;
 // - scene loading can share the comic gate and resumes automatically after a visible minimum.
-// - genuinely slow workbench loads still use the comic.
+// - in-game workbench entry does not show a comic gate (craft/loading.js); optional activity comics still never block ready assets.
 // - the gallery's picture wait stays the small inline notice.
 // Automated browsers keep the old behaviour (plain boot gate, small notices), so every other browser
 // check reaches the title and its scenes as before.
@@ -154,13 +154,14 @@ await check("scene-waits-stay-compact", async page => {
   });
   assert.equal(inline, true);
 }, { mode: "always" });
-await check("scene-assets-use-the-comic-only-for-long-waits", async page => {
-  const audit = await page.evaluate(async () => {
-    // The preview supplies the same CSS and a stage without the game's startup work.
+await check("scene-assets-use-only-a-compact-notice", async page => {
+  const quickNotices = await page.evaluate(async () => {
+    // Use the preview stage so this case can exercise the scene wait without booting the game.
     const stage = document.querySelector("#loading-demo");
     stage.id = "stage";
     stage.firstElementChild.id = "screen";
-    const { withSceneLoading, withScenePreparation } = await import("./js/core/ui.js");
+    const { layers, withSceneLoading, withScenePreparation } = await import("./js/core/ui.js");
+    layers.fx = stage.appendChild(document.createElement("div"));
     const readBefore = localStorage.getItem("suien_remake_loading_comics_read");
     const seen = [];
     const observer = new MutationObserver(records => {
@@ -172,62 +173,26 @@ await check("scene-assets-use-the-comic-only-for-long-waits", async page => {
     const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
     await withSceneLoading(sleep(100), "短い読み込み");
     await withScenePreparation(Object.assign(sleep(650), { assetsReady: Promise.resolve() }));
-    observer.disconnect();
-    return { seen, readBefore };
-  });
-  assert.deepEqual(audit.seen, [], "A cache hit or a long animation with ready art adds no loading UI");
-  const result = await page.evaluate(async () => {
-    const [{ withSceneLoading }, { preferLoadingComic, primeLoadingArt }, { LOADING_COMICS }] = await Promise.all([
-      import("./js/core/ui.js"), import("./js/core/loading.js"), import("./js/core/loading-comics.js"),
-    ]);
-    // Use the already-decoded comic path that the game can hand off from its boot screen.
-    const comic = LOADING_COMICS.find(comic => comic.id === "sumi-cold-tea");
-    const images = await Promise.all(comic.panels.map(async panel => {
-      const img = new Image();
-      img.src = panel.src;
-      await img.decode();
-      return img;
-    }));
-    preferLoadingComic(comic.id);
-    primeLoadingArt(comic.id, images);
-    let release;
-    const assets = new Promise(resolve => { release = resolve; });
-    const visible = new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
-        observer.disconnect();
-        release();
-        reject(new Error("No comic appeared during the pending assets"));
-      }, 20000);
-      const observer = new MutationObserver(() => {
-        const gate = document.querySelector(".loading-gate");
-        if (!gate) return;
-        clearTimeout(timer);
-        observer.disconnect();
-        resolve({
-          shownAt: performance.now(),
-          panels: gate.querySelectorAll(".loading-panels img").length,
-          small: document.querySelectorAll(".vn-loading").length,
-          locked: document.querySelector("#screen").inert,
-        });
-        release("ready");
-      });
-      observer.observe(document.body, { childList: true, subtree: true });
+    const quick = [...seen];
+    const assets = new Promise(resolve => { window.finishSceneAssets = resolve; });
+    window.sceneWait = withSceneLoading(assets, "場面を準備しています…").then(value => {
+      observer.disconnect();
+      return { value, seen, readBefore, readAfter: localStorage.getItem("suien_remake_loading_comics_read") };
     });
-    const quick = withSceneLoading(new Promise(resolve => setTimeout(resolve, 100)), "短い同時読み込み");
-    const task = withSceneLoading(assets, "場面を準備しています…");
-    const { shownAt, ...shown } = await visible;
-    const [value] = await Promise.all([task, quick]);
-    return { ...shown, value, visibleMs: performance.now() - shownAt };
+    return quick;
   });
-  assert.equal(result.panels, 2);
-  assert.equal(result.small, 0);
-  assert.equal(result.locked, true);
-  assert.equal(result.value, "ready", "Continues without a tap");
-  assert(result.visibleMs >= 690, "The comic stays visible for the reading guard");
-  assert.equal(await page.locator(".loading-gate, .vn-loading").count(), 0);
+  assert.deepEqual(quickNotices, [], "A cache hit or a long animation with ready art adds no loading UI");
+  const notice = page.locator('.vn-loading[data-test="module-loading"]');
+  await notice.waitFor({ state: "attached" });
+  assert.equal(await notice.textContent(), "場面を準備しています…");
+  assert.equal(await page.locator(".loading-gate").count(), 0);
   assert.equal(await page.locator("#stage > #screen").evaluate(node => node.inert), false);
-  assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_loading_comics_read")), audit.readBefore);
-}, { mode: "wait", entry: new URL("loading-preview.html", base).href });
+  const result = await page.evaluate(() => { window.finishSceneAssets("ready"); return window.sceneWait; });
+  assert.equal(result.value, "ready", "Continues without a tap");
+  assert.deepEqual(result.seen, ["vn-loading"], "A scene wait shows only the inline notice");
+  assert.equal(await page.locator(".loading-gate, .vn-loading").count(), 0);
+  assert.equal(result.readAfter, result.readBefore);
+}, { mode: "always", entry: new URL("loading-preview.html", base).href });
 await check("workbench-warm-and-slow-with-retry", async page => {
   await openTitle(page);
   // Real production bench loader, with deterministic asset response times at its boundary.
@@ -249,11 +214,9 @@ await check("workbench-warm-and-slow-with-retry", async page => {
     const assets = new Promise((_, reject) => { window.__failBench = () => reject(new Error("offline")); });
     window.__benchDone = window.__waitBench(assets, 1).catch(error => error.message);
   });
-  await page.locator(".vn-loading").waitFor();
-  await page.locator(".loading-gate").waitFor();
-  assert.equal(await page.locator(".vn-loading").count(), 0, "The actual long wait escalates once");
-  assert.equal(await page.locator("#stage > #screen").evaluate(node => node.inert), true);
-  assert.equal(await page.locator(".loading-gate.is-ready").count(), 0, "Not ready while assets are pending");
+  await page.waitForTimeout(1800);
+  assert.deepEqual(await page.evaluate(() => window.__benchCalls), [], "In-game workbench entry does not open a loading comic gate");
+  assert.equal(await page.locator(".loading-gate, .vn-loading").count(), 0);
   await page.evaluate(() => window.__failBench());
   assert.equal(await page.evaluate(() => window.__benchDone), "offline");
   assert.equal(await page.locator(".loading-gate, .vn-loading").count(), 0);
@@ -262,16 +225,12 @@ await check("workbench-warm-and-slow-with-retry", async page => {
     const assets = new Promise(resolve => { window.__finishBench = () => resolve("ready"); });
     window.__benchDone = window.__waitBench(assets, 1);
   });
-  await page.locator(".loading-gate").waitFor();
-  await page.locator(".loading-panels img").first().waitFor();
-  await page.evaluate(() => window.__finishBench());
-  await page.locator(".loading-gate.is-ready").waitFor();
-  assert.equal(await page.locator(".loading-panels img").count(), 2);
-  await page.keyboard.press("Enter");
-  assert.equal(await page.evaluate(() => window.__benchDone), "ready");
+  await page.waitForTimeout(400);
   assert.equal(await page.locator(".loading-gate, .vn-loading").count(), 0);
+  await page.evaluate(() => window.__finishBench());
+  assert.equal(await page.evaluate(() => window.__benchDone), "ready");
+  assert.deepEqual(await page.evaluate(() => window.__benchCalls), []);
   // If the actual assets beat the optional comic download, do not keep the player on this gate.
-  await page.waitForTimeout(2100); // Do not reuse the comic just read.
   let releaseArt, startedArt;
   const holdArt = new Promise(resolve => { releaseArt = resolve; });
   const artRequested = new Promise(resolve => { startedArt = resolve; });

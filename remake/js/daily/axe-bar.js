@@ -7,6 +7,7 @@ import { on } from "../core/bus.js";
 import { el, yen } from "../core/util.js";
 import { DB, bgUrl } from "../core/data.js";
 import { layers, showScreen, setBg, toast } from "../core/ui.js";
+import { refreshPlaceCue } from "../core/transitions.js";
 import { venueHost } from "../core/venue-host.js";
 import { addMoney, addStamina, earnStat } from "../core/stats.js";
 import { showHud } from "./hud.js";
@@ -64,6 +65,7 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
   const canPay = () => spendableMoney(owner) >= AXE_BAR.playCost;
   const available = () => current() && owner.visitedDay.axe_bar !== day && canPay() && owner.stamina > 0;
   try {
+    refreshPlaceCue("axe_bar");
     await setBg(bgUrl(AXE_BAR.preview), { fast: true });
     if (!current()) return false;
     // 実来店の無料目撃。プレイ／レッスンの完走や精算とは独立して完読だけを保存する。

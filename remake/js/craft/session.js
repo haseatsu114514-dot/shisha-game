@@ -121,6 +121,10 @@ const BENCH_LOADING_LABEL = "作業台を準備しています…";
 
 const benchBackdrop = cs => bgUrl(benchBgRef(cs), timeOfDay());
 const usesSmokeArt = step => ["timer", "steam", "pull", "care", "care1", "care2"].includes(step);
+const PORTRAIT_CRAFT_STEPS = new Set(["water", "mix", "pack", "holes", "heat", "timer", "steam", "pull", "care", "care1", "care2"]);
+const isPortraitMode = () => globalThis.document?.documentElement?.dataset?.vt === "on";
+const isPortraitCraftStep = step => isPortraitMode() && PORTRAIT_CRAFT_STEPS.has(step);
+const needsPanelSmoke = () => !craftStageEnabled() && !isPortraitMode();
 
 /** 入場が決まった会話から、同じ URL の取得とデコードを先行させる。制作状態や画面はまだ作らない。 */
 export function warmBenchEntry(mode, step = "setup", { timeout = null } = {}) {
@@ -135,7 +139,7 @@ export function warmBenchEntry(mode, step = "setup", { timeout = null } = {}) {
   return firstStep;
 }
 
-// 同時に待つベース/工程の準備を一つにまとめる。キャッシュ済みなら幕を出さない。
+// 同時に待つベース/工程の準備を一つにまとめる。作りパート内ではローディング漫画を出さず、長く待つ時だけ軽い表示を添える。
 function waitForBenchAssets(b, task, assets = task, notice = true) {
   b.pendingWork = (b.pendingWork || 0) + 1;
   b.pendingAssets = (b.pendingAssets || 0) + 1;
@@ -273,12 +277,13 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
   const background = bg();
   // 背景と様式が揃った時に表示準備を1件と数える。既存のゲージは4件のまま。
   const sceneReady = stylesReady ? Promise.all([background.assetsReady, stylesReady]) : background.assetsReady;
-  const preparationSteps = [sceneReady, warmCraftAssets(cs.mode, { cs, step: entryStep }), worker.ready, entryAssets];
+  const workerGate = isPortraitCraftStep(entryStep) ? null : worker.ready;
+  const preparationSteps = [sceneReady, warmCraftAssets(cs.mode, { cs, step: entryStep }), workerGate, entryAssets];
   const assets = Promise.all(preparationSteps);
-  // 背景の演出が終わるまで操作は止める。本編の読み込み表示は素材の待機だけで決める。
+  // 背景の演出が終わるまで操作は止める。本編の作りパートでは漫画ゲートを出さず、遅い時だけ軽い準備表示を出す。
   const gate = prepareBenchEntry(cs.preview ? Promise.all([background, assets]) : assets,
     cs.chapter, preparationSteps, { preview: !!cs.preview });
-  bench.ready = waitForBenchAssets(bench, Promise.all([background, gate, mountReady]), assets, false);
+  bench.ready = waitForBenchAssets(bench, Promise.all([background, gate, mountReady]), assets, !cs.preview);
   // 水入れから直接始めるレッスンでは、入場が水入れの準備も兼ねる。
   if (entryStep === "water") void b.ready.then(() => prefetchAfter(b, "water"), () => {});
   if (b.rankCue && b.rankGrade === "D" && b.sequence.length && !Object.keys(cs.arcade?.parts || {}).length) {
@@ -286,13 +291,15 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
       if (bench === b && root.isConnected && !root.classList.contains("done") && b.rankGrade === "D") void b.rankCue.play("D");
     }, () => {});
   }
-  if (cs.preview || !steps.length || usesSmokeArt(entryStep)) panelSmoke.prepare();
-  else void bench.ready.then(() => {
-    // 蒸らし以降の煙。最初の工程を描き終えた後の空き時間で生成する。
-    const prepare = () => { if (root.isConnected) panelSmoke.prepare(); };
-    if (typeof requestIdleCallback === "function") requestIdleCallback(prepare, { timeout: 1500 });
-    else setTimeout(prepare, 0);
-  }, () => {});
+  if (needsPanelSmoke()) {
+    if (cs.preview || !steps.length || usesSmokeArt(entryStep)) panelSmoke.prepare();
+    else void bench.ready.then(() => {
+      // 蒸らし以降の煙。最初の工程を描き終えた後の空き時間で生成する。
+      const prepare = () => { if (root.isConnected) panelSmoke.prepare(); };
+      if (typeof requestIdleCallback === "function") requestIdleCallback(prepare, { timeout: 1500 });
+      else setTimeout(prepare, 0);
+    }, () => {});
+  }
   // ライバルの顔は飾り。作業台の準備が済んでから少し間を置いて読む（工程の開始に要る画像と通信を取り合わない）
   if (bench.rivals) {
     const rivals = bench.rivals, later = () => setTimeout(() => rivals.showFaces(), RIVAL_FACE_DELAY_MS);
@@ -322,7 +329,7 @@ function prefetchAfter(b, step) {
     setTimeout(() => {
       if (bench === b && b.root.isConnected && !b.root.classList.contains("done")) {
         warmCraftAssets(b.cs.mode, { cs: b.cs, step: next });
-        b.worker.prepare(["care1", "care2"].includes(next) ? "care" : next);
+        if (!isPortraitCraftStep(next)) b.worker.prepare(["care1", "care2"].includes(next) ? "care" : next);
       }
     }, 0);
   }
@@ -332,11 +339,11 @@ export async function waitBenchReady(cs, step = null, options = {}) {
   const b = bench;
   if (b?.cs !== cs) return;
   if (!step) { await b.ready; return; }
-  if (usesSmokeArt(step)) b.panelSmoke.prepare();
+  if (usesSmokeArt(step) && needsPanelSmoke()) b.panelSmoke.prepare();
   const assets = Promise.all([
     b.ready.assetsReady,
     warmCraftAssets(cs.mode, { cs, step, ...options }),
-    b.worker.prepare(step),
+    isPortraitCraftStep(step) ? null : b.worker.prepare(step),
   ]);
   await waitForBenchAssets(b, Promise.all([b.ready, assets]), assets);
   prefetchAfter(b, step);
