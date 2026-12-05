@@ -4,15 +4,18 @@
 //   確定点 settleTetsukoTime は、意味のあるふれあいで未確定の訪問キーのときだけ、来訪記録 +1 と _tetsuko_time を書き、
 //   回復 12 を返す（体力の加算は呼び出し側）。#2455 の認定進捗も保存する。能力・お金・好感度・日付・時間帯は書かない。
 import assert from "node:assert/strict";
+import { pendingCatSouvenir } from "../js/daily/tetsuko-souvenirs.js";
+import { CAT_DECOR, CAT_MEALS, catMeal, orderCatItem } from "../js/minigames/tetsuko-shop.js";
+import { VISITORS, visitorComment, openVisitorYard, visitorTick, visitorTrick, offerVisitorApple, leaveVisitorFood, takeGatheringPhoto, knowsVisitors, readVisitors } from "../js/minigames/tetsuko-visitors.js";
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import { newState } from "../js/core/state.js";
-import { TOKYO_OUTINGS, OUTINGS_FLAG } from "../js/chapters/ch3-outing-progress.js";
+import { TOKYO_OUTINGS, OUTINGS_FLAG, hearTetsukoName } from "../js/chapters/ch3-outing-progress.js";
 import { classifyFlag } from "../js/core/carry.js";
 import { TETSUKO_TIME, TETSUKO_STAMINA, TETSUKO_CAMERA, TETSUKO_TOY_VIEW, TETSUKO_LAP_VIEW, TETSUKO_LEAP, WATCH_IDLE_MS, tetsukoCameraFor, tetsukoToyCamera, tetsukoLapCamera, petZoneAt,
   settleTetsukoTime, tetsukoVisitKey, tetsukoPlayedToday, openTetsukoTime, tetsukoVisitNotice } from "../js/minigames/tetsuko-time.js";
 import {
-  TETSUKO_TIME_FLAG, MOODS, MOMENTS, PROPS, SLOTS, ALBUM_LIMIT, PET_REST_STREAK, PLAY_PAW, PLAY_AUTO_CATCH, AUTO_DELAY,
+  TETSUKO_TIME_FLAG, MOODS, MOMENTS, PROPS, SLOTS, ALBUM_LIMIT, BLACK_CAT_PHOTO, PET_REST_STREAK, PLAY_PAW, PLAY_AUTO_CATCH, AUTO_DELAY,
   JOY, JOY_MAX, JOY_HEARTS, JOY_UNIT, JOY_START, JOY_START_PER_LEVEL, VISIT_JOY, VISIT_TURNS, BOND_GAIN, BOND_STEP, BOND_TURN_LEVELS, BOND_GIFTS, BOND_MARKS, BOND_EMBERS,
   PHOTO_HEARTS, RARE_HEARTS, TOUCH_HEARTS, DROP, PET_LIMIT, MOOD_DISLIKE, CARE, CARE_CAP, PET_ZONES, SWEET_ZONES, WISH_PATIENCE,
   moodOf, moodFor, moodById, grumpyDay, moodLabel, relationStage, sessionStage, tetsukoVisits, readTetsukoRecord, createSession, openingReaction, act, canAct,
@@ -20,6 +23,7 @@ import {
   invite, peakReaction, wrapUpReaction, seekMoment, sweetZoneOf, joyHearts, bondLevel, visitOutcome, canPhoto, photoShy, sulky, dislikes, petLimit, lapReady,
 } from "../js/minigames/tetsuko-model.js";
 import { HELP } from "../js/minigames/tetsuko-help.js";
+import { tetsukoThought } from "../js/minigames/tetsuko-voice.js";
 import { on } from "../js/core/bus.js";
 import { measure } from "../tools/balance/tetsuko_hearts.mjs";
 
@@ -47,13 +51,15 @@ for (let day = 36; day < 44; day += 1) {
   }
 }
 /** 第3章・東京の一日。来訪回数と面識を決めたセーブ（日を指定しなければ、のんびりの日）。 */
-function save({ count = 0, day = CALM, slot = 1, mashiro = true, record } = {}) {
+function save({ count = 0, day = CALM, slot = 1, mashiro = true, record, affinity = {}, met = {}, lovers = [] } = {}) {
   const value = newState();
   Object.assign(value, { chapter: 3, day, slot, stamina: 40, money: 5000, phase: "daily" });
   value.flags[OUTINGS_FLAG] = count ? { tetsuko: count, mukai_help: 2 } : { mukai_help: 2 };
   if (record) value.flags[TETSUKO_TIME_FLAG] = record;
   if (mashiro) value.met.mashiro = true;
-  value.affinity.mashiro = 7;
+  Object.assign(value.affinity, { mashiro: 7 }, affinity);
+  Object.assign(value.met, met);
+  value.lovers = lovers;
   return value;
 }
 const everyText = [], everyPop = [];
@@ -1040,7 +1046,7 @@ const happyAt = options => { const session = createSession(save({ count: 4, reco
   const value = save({ count: 4, record: { album: MOMENTS.map((m, i) => ({ moment: m.id, day: i, props: {}, png: "data:image/png;base64,AAAA" }))
     .concat([{ moment: "first_paw", day: 99 }, { moment: "not_a_moment", day: 1 }]) } });
   const record = readTetsukoRecord(value);
-  assert.equal(record.album.length, ALBUM_LIMIT);
+  assert.equal(record.album.length, MOMENTS.length);
   assert(record.album.every(entry => !("png" in entry)), "画像データは記録に残さない");
   assert.equal(record.album.find(entry => entry.moment === "first_paw").day, 0, "重複は先の1件だけ");
   // 夜に撮った写真は night を残す（手帳で夜の裏口を背にして見せる）。昼の写真と旧い記録には付けない。壊れた値は昼。
@@ -1104,6 +1110,39 @@ const happyAt = options => { const session = createSession(save({ count: 4, reco
   assert.deepEqual(value.flags[OUTINGS_FLAG], before.flags[OUTINGS_FLAG]);
   assert.deepEqual(await openTetsukoTime({ value, visitKey: tetsukoVisitKey(value) }),
     { meaningful: false, visitKey: tetsukoVisitKey(value) }, "同じ日は画面を開く処理にも入らない");
+}
+
+// なかよしの肉球3つで心の声が聞こえる。その日のごきげんを上げても境目は動かない。
+{
+  const before = happyAt({ record: { affection: 3 * BOND_STEP - 1 } });
+  const after = happyAt({ record: { affection: 3 * BOND_STEP } });
+  assert.equal(tetsukoThought(before, openingReaction(before)), "");
+  assert.equal(tetsukoThought(after, openingReaction(after)), "来た。となり、あけておいたよ。");
+  assert.match(tetsukoThought(after, act(after, "pet", { zone: "tail" })), /さわらないで/);
+  assert.equal(tetsukoThought(after, { kind: "watch", pose: "lap" }), "あったかい。きみ、しばらく動かないでね。");
+  assert.equal(tetsukoThought(after, { kind: "watch", line: { speaker: "mashiro", text: "おいで" } }), "");
+}
+
+// 黒猫は来訪を重ねると時々姿を見せる。写真専用の1枠で、既存のしぐさやなかよしに加算しない。
+{
+  const day = Array.from({ length: 100 }, (_, i) => CALM + i).find(day => createSession(save({ day, count: 4 })).blackCat);
+  assert(day, "黒猫が来る日がある");
+  assert(!createSession(save({ day })).blackCat, "初回はてつこに会う");
+  const value = save({ day, count: 4, record: { album: MOMENTS.map(m => ({ moment: m.id, day: day - 1 })) } });
+  const key = tetsukoVisitKey(value);
+  const session = createSession(value, { visitKey: key });
+  assert(session.blackCat && createSession(value).blackCat, "開き直しても同じ猫が来る");
+  assert.equal(takePhoto(session), false, "てつこの撮影とは別の操作");
+  assert(takePhoto(session, { blackCat: true }));
+  assert.equal(takePhoto(session, { blackCat: true }), false, "その場で同じ猫を二重撮影しない");
+  const result = settleTetsukoTime(value, { ...sessionResult(session), played: true });
+  assert(result.memoriesSaved);
+  const record = readTetsukoRecord(value);
+  assert.equal(record.album.length, ALBUM_LIMIT);
+  assert.deepEqual(record.album.at(-1), { moment: BLACK_CAT_PHOTO.id, day, props: { bench: null, floor: null, bed: null }, night: true });
+  assert.equal(record.found.length, 0);
+  assert.equal(record.affection, 0);
+  assert.equal(tetsukoVisits(value), 4);
 }
 
 // 確定点: 確定で変わるのは来訪記録と _tetsuko_time だけ。能力・経験値・お金・好感度・日付・時間帯・体力は不変
@@ -1293,6 +1332,7 @@ const happyAt = options => { const session = createSession(save({ count: 4, reco
   const tracked = new Set(execFileSync("git", ["ls-files", "--", "remake/img/ui/tetsuko/", "remake/img/backgrounds/"],
     { cwd: new URL("../../", import.meta.url), encoding: "utf8" }).split("\n").filter(Boolean));
   const exists = rel => tracked.has(`remake/img/ui/tetsuko/${rel}`);
+  for (const cat of VISITORS) for (const variant of ["", "_act"]) assert(exists(`guest_${cat.id}${variant}.webp`), `${cat.name}の姿とタップしたしぐさがある`);
   for (const pose of ART_READY.poses) { assert(POSES.includes(pose)); assert(exists(`cat_${pose}.webp`), `届いたしぐさの絵がある: cat_${pose}.webp`); }
   // 小物は、CSS が読むファイルが全部そろっていること（箱とベッドは手前の層も・おやつは前後2枚・じゃらしは先と棒・ブラシはカーソルも）。
   const PROP_FILES = { box: ["prop_box.webp", "prop_box_front.webp"], bed: ["prop_bed.webp", "prop_bed_front.webp"],
@@ -1441,6 +1481,204 @@ const s=createSession(save({ count: 0 }));assert.notEqual(discoveryGuide(s,'lap_
 assert.equal(discoveryGuide(s,'box_peek').kind,'decor');
 console.log('discovery loop / immediate prop curiosity / removal / stage gates: PASS');
 
+}
+// お世話だけの日 → 初めての返事 → 翌日の小皿・小物 → 常連の集会。数えるのは猫ごとに一日一回。
+{
+  const value = save({ count: 2, day: 10 });
+  let session = createSession(value);
+  session.peakReady = true;
+  assert.equal(peakReaction(session).visitorLine, null);
+  placeProp(session, "floor", "ball");
+  assert.equal(visitorTick(session), null);
+  leaveVisitorFood(session);
+  assert.equal(session.yard.record.foodDay, null);
+
+  value.flags[OUTINGS_FLAG].tetsuko = 3;
+  session = createSession(value, { visitKey: tetsukoVisitKey(value) });
+  assert.equal(openVisitorYard(session), null);
+  session.peakReady = true;
+  assert.match(peakReaction(session).visitorLine, /三毛/);
+  assert(knowsVisitors(session));
+  leaveVisitorFood(session);
+  const first = { ...sessionResult(session), played: true };
+  assert(settleTetsukoTime(value, first).committed);
+  assert.equal(settleTetsukoTime(value, first).committed, false);
+  assert.deepEqual(readTetsukoRecord(value).visitors, { visits: { calico: 1 }, foodDay: 11, appleDay: null, photo: null });
+
+  const arrivals = (day, foodDay, affinity = {}) => {
+    const next = createSession(save({ count: 4, day, affinity, record: { visitors: { visits: { calico: 1 }, foodDay } } }));
+    openVisitorYard(next);
+    return next.yard.guests.map(cat => cat.id);
+  };
+  let fedDays = 0, bareDays = 0;
+  for (let day = 1; day <= 100; day++) {
+    const fed = arrivals(day, day), bare = arrivals(day, null);
+    assert.deepEqual(arrivals(day, day), fed);
+    assert.deepEqual(arrivals(day, day - 1), bare, "過ぎた日の置き餌は来訪率を上げない");
+    assert.deepEqual(arrivals(day, day + 1), bare, "置いた当日は来訪率を上げない");
+    if (fed.length) fedDays++;
+    if (bare.length) bareDays++;
+  }
+  assert(fedDays > bareDays + 25 && fedDays < 100 && bareDays > 0);
+  const firstGuests = Array.from({ length: 900 }, (_, i) => arrivals(i + 1, i + 1, { adam: 66 })[0]).filter(Boolean);
+  const rate = firstGuests.filter(id => VISITORS.find(cat => cat.id === id)?.friend).length / firstGuests.length;
+  assert(rate > .025 && rate < .06, "ダブアポは気ままな来訪のレア枠だけに現れる");
+  assert(firstGuests.includes("white") && firstGuests.includes("mackerel"));
+  assert(!VISITORS.some(cat => cat.id === "grape"));
+  value.day++;
+  session = createSession(value, { visitKey: tetsukoVisitKey(value) });
+  session.yard.random = () => .96;
+  assert.match(openVisitorYard(session), /足あと/);
+  session.yard.random = () => .5;
+  assert(placeProp(session, "floor", "ball"));
+  assert.match(visitorTick(session), /ハチワレ/);
+  assert.equal(session.yard.record.visits.tuxedo, 1);
+  for (let i = 0; i < 9; i++) visitorTick(session);
+  assert.equal(session.yard.guests.length, 0);
+  placeProp(session, "floor", null);
+  placeProp(session, "floor", "ball");
+  visitorTick(session);
+  assert.equal(session.yard.record.visits.tuxedo, 1);
+  leaveVisitorFood(session);
+  assert.equal(settleTetsukoTime(value, { ...sessionResult(session), played: true }).committed, false);
+  const quiet = readTetsukoRecord(value);
+  assert.equal(quiet.visitors.foodDay, 12);
+  assert.equal(quiet.props.floor, "ball");
+  assert.equal(quiet.affection, first.care, "猫と小皿だけの日にふれあいの報酬を重ねない");
+
+  const regulars = { visits: { calico: 2, tuxedo: 2 } };
+  session = createSession(save({ count: 6, day: 14, record: { visitors: regulars } }));
+  session.yard.random = () => 0;
+  assert.match(openVisitorYard(session), /サバトラ/);
+  session.peakReady = true;
+  assert.match(peakReaction(session).visitorLine, /輪になって/);
+  assert(takeGatheringPhoto(session));
+  assert.deepEqual(sessionResult(session).visitors.photo, { day: 14, night: true, cats: ["calico", "tuxedo"] });
+  assert.equal(session.yard.record.visits.calico, 3);
+  assert.equal(session.album.length, 0);
+  session = createSession(save({ count: 5, met: { adam: true }, record: { visitors: { visits: { calico: 1 } } } }));
+  assert(placeProp(session, "floor", "ball"));
+  visitorTick(session);
+  assert.equal(session.yard.record.visits.double_apple, undefined);
+  assert.equal(offerVisitorApple(session), null);
+  assert.match(visitorTrick(session, "tuxedo"), /打ち返した/);
+  assert(placeProp(session, "bench", "cushion"));
+  { const rolls = [.98, 0]; session.yard.random = () => rolls.shift() ?? .4; }
+  assert.match(visitorTick(session), /ダブアポ/);
+  assert.equal(session.yard.firstLookalike.friend, "adam");
+  const careBeforeApple = [session.turns, session.joy, session.treatDay];
+  const firstApple = offerVisitorApple(session);
+  assert.match(firstApple.text, /りんごをひとかけ/);
+  assert.match(firstApple.thought, /なんか、アダムみたい/);
+  assert.equal(offerVisitorApple(session), null);
+  assert.deepEqual([session.turns, session.joy, session.treatDay], careBeforeApple);
+  assert.match(visitorTrick(session, "double_apple"), /てつこに真ん中を空け/);
+  assert.equal(visitorTrick(session, "black"), null);
+  const appleTomorrow = createSession(save({ count: 5, met: { adam: true }, day: session.day + 1, record: sessionResult(session) }));
+  assert.equal(appleTomorrow.yard.record.appleDay, session.day);
+  placeProp(appleTomorrow, "bench", null);
+  placeProp(appleTomorrow, "bench", "cushion");
+  { const rolls = [.98, 0]; appleTomorrow.yard.random = () => rolls.shift() ?? .4; }
+  visitorTick(appleTomorrow);
+  assert.equal(offerVisitorApple(appleTomorrow).thought, null, "翌日もりんごは食べる。はじめの第一印象は一度だけ");
+  assert.equal(appleTomorrow.yard.firstLookalike, null, "初対面の会話は同じ子に繰り返さない");
+  assert.deepEqual(readVisitors({ visits: { grape: 4, calico: 1, tuxedo: 2 }, photo: { cats: ["calico", "grape", "tuxedo"], day: 5 } }).photo.cats,
+    ["calico", "tuxedo"], "引退した猫を含む旧写真でも、残りの集会の顔ぶれを保つ");
+  assert.deepEqual(readVisitors({ visits: { unknown: 2, calico: -2, black: Infinity }, foodDay: "10", appleDay: 8, photo: {} }),
+    { visits: {}, foodDay: null, appleDay: null, photo: null });
+}
+// 好感度は抽選に使わず、面識ははじめの呼び方にだけ使う。
+{
+  const locals = VISITORS.filter(cat => cat.friend);
+  assert.equal(locals.length, 8);
+  const record = { props: { floor: "ball", bench: "cushion" }, visitors: { visits: { calico: 1 } } };
+  const pick = (value, roll) => {
+    const s = createSession(value);
+    s.yard.lure = "ball"; s.yard.random = () => roll;
+    visitorTick(s); return s.yard.guests[0]?.id;
+  };
+  for (const cat of locals) {
+    const value = save({ count: 5, record, affinity: { [cat.friend]: 65 } });
+    const before = pick(value, .99); value.affinity[cat.friend]++;
+    assert.equal(pick(value, .99), before);
+    assert.notEqual(pick(value, .5), cat.id);
+    assert(cat.calls.length >= 2 && cat.pitch > 0 && cat.trick || cat.id === "double_apple");
+    const yard = createSession(value).yard; yard.familiar.delete(cat.friend);
+    assert.equal(visitorComment(cat, yard), cat.observation);
+    yard.familiar.add(cat.friend); assert.equal(visitorComment(cat, yard), cat.comment);
+    assert.equal(pendingCatSouvenir(value, cat.friend), null);
+    const visits = { ...record.visitors.visits, [cat.id]: 1 };
+    value.flags[TETSUKO_TIME_FLAG] = { visitors: { visits } };
+    assert.equal(pendingCatSouvenir(value, cat.friend)[0], cat.id);
+    assert.equal(pendingCatSouvenir(value, "mashiro"), null);
+    value.flags[TETSUKO_TIME_FLAG].visitors.told = [cat.id];
+    assert.equal(pendingCatSouvenir(value, cat.friend), null);
+    assert.deepEqual(readTetsukoRecord(value).visitors.told, [cat.id]);
+  }
+  const lover = save({ count: 5, record, lovers: ["minto"] });
+  assert.equal(pick(lover, .99), pick(save({ count: 5, record }), .99));
+
+  const samples = Array.from({ length: 2400 }, (_, i) => {
+    const s = createSession(save({ count: 5, day: i + 1, record }));
+    s.peakReady = true; peakReaction(s); return s.yard.guests[0].id;
+  });
+  const rare = samples.filter(id => locals.some(cat => cat.id === id));
+  assert.equal(new Set(rare).size, locals.length);
+  assert(rare.length / samples.length > .025 && rare.length / samples.length < .06);
+  assert(samples.filter(id => ["tuxedo", "black", "calico", "white", "mackerel"].includes(id)).length > samples.length * .94);
+  const leader = save({ count: 5, record: { visitors: { visits: { calico: 2, tuxedo: 2, double_apple: 3 } } } });
+  assert.notEqual(pick(leader, .99), "tonari");
+  const s = createSession(leader); s.yard.random = () => .99; s.peakReady = true; peakReaction(s);
+  assert(s.yard.gathering && s.yard.record.gathered);
+  assert(s.yard.guests.some(cat => cat.id === "double_apple"), "来たことのある常連は好感度によらず集会に戻れる");
+  leader.flags[TETSUKO_TIME_FLAG] = sessionResult(s);
+  assert.equal(pick(leader, .99), "tonari");
+  assert.equal(readTetsukoRecord(leader).visitors.visits.double_apple, 4);
+  // 置き餌・買い切り・買い直しの防止・再確定・残高不足。途中で中断すればセーブの財布はそのまま。
+  for (const meaningful of [true, false]) {
+    const value = save({ count: 5, day: 60, record }); value.money = 900;
+    const session = createSession(value, { visitKey: tetsukoVisitKey(value) });
+    assert(orderCatItem(session.wallet, "temari")); assert(!orderCatItem(session.wallet, "temari"));
+    assert(!orderCatItem(session.wallet, "sashiko")); session.wallet.equipped = ["temari"];
+    assert(leaveVisitorFood(session, "fish")); assert(!leaveVisitorFood(session, "fish"));
+    assert.equal(value.money, 900);
+    const result = { ...sessionResult(session), meaningful, played: true };
+    settleTetsukoTime(value, result); settleTetsukoTime(value, result);
+    assert.equal(value.money, 900 - CAT_DECOR[0].price - catMeal("fish").price);
+    assert.deepEqual(readTetsukoRecord(value).shop, { owned: ["temari"], equipped: ["temari"] });
+    value.day++;
+    const next = createSession(value); assert.equal(next.yard.record.foodDay, 61);
+    assert.equal(next.yard.record.meal, "fish"); next.yard.random = () => .95; assert(openVisitorYard(next));
+    assert.equal(next.yard.record.meal, undefined); assert(!orderCatItem(next.wallet, "temari"));
+    next.wallet.equipped = []; assert(!leaveVisitorFood(next, "fish")); assert(leaveVisitorFood(next));
+    const quiet = { ...sessionResult(next), played: true, visitKey: tetsukoVisitKey(value) };
+    settleTetsukoTime(value, quiet); assert.equal(value.money, 60); assert.deepEqual(readTetsukoRecord(value).shop.equipped, []);
+  }
+}
+{
+  const value = save({ count: 0 });
+  let reads = 0;
+  const read = async id => { assert.equal(id, "ch3_outing_tetsuko_name"); reads++; return true; };
+  assert(await hearTetsukoName(value, read)); assert.equal(reads, 0);
+  value.flags[OUTINGS_FLAG].tetsuko = 8;
+  assert(!await hearTetsukoName(value, async () => false)); assert(!value.flags._tetsuko_name_known);
+  assert(await hearTetsukoName(value, read)); assert(await hearTetsukoName(value, read)); assert.equal(reads, 1);
+  for (const meal of CAT_MEALS) {
+    const counts = { arrives: 0, rare: 0 };
+    for (let d = 1; d <= 4000; d++) {
+      const visitors = { visits: { calico: 1 }, foodDay: d, meal: meal.id };
+      const s = createSession(save({ count: 5, day: d, record: { visitors } }));
+      openVisitorYard(s);
+      if (s.yard.guests.length) {
+        counts.arrives++;
+        if (VISITORS.find(cat => cat.id === s.yard.guests[0].id).friend) counts.rare++;
+      }
+      assert.equal(s.yard.record.meal, undefined);
+    }
+    assert(Math.abs(counts.rare / counts.arrives - meal.rare) < .019, meal.name);
+    assert(Math.abs(counts.arrives / 4000 - meal.arrival) < .026, meal.name);
+  }
+  assert.equal(VISITORS.length, 15); assert.equal(new Set(VISITORS.map(c => c.comment)).size, 15);
 }
 console.log("tetsuko time model and settle: ok");
 

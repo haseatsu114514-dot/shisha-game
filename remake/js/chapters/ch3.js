@@ -1,3 +1,4 @@
+import { shareCatSouvenir } from "../daily/tetsuko-souvenirs.js";
 // 第3章・東京到着から全国大会前夜までを、場面単位で保存する。
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { ROKURO_PLACE, kilnPiece, workshopOpen } from "../core/rokuro.js";
@@ -681,6 +682,10 @@ async function playEvening(owner, result, { plan = null, window = null, definiti
     if (!await readScene(owner, { id, bg: "bg_street_night", cast: result.participants })) return false;
   }
   // 前夜デートは訪問デートと同じ一回の行動。ch3_visit_*_date は再生せず、完了だけを訪問の記録へ渡す。
+  if (result.kind === "date") {
+    await shareCatSouvenir(plan.characterId);
+    if (!current(owner)) return false;
+  }
   if (result.kind === "date" && !completeTokyoVisitAction(state, definitions, plan.id, window)) return false;
   if (window && !completeChapterThreeFreeTime(state, window.id)) return false;
   state.flags._ch3_evening = eveningRecord(result);
@@ -750,7 +755,8 @@ async function renderFreeTime(owner, window) {
       }
       const bg = window.slot ? "bg_tokyo_station_night" : "bg_tokyo_station_day";
       if (!await readScene(owner, { id: `ch3_visit_${id}_${kind}`, bg })) return;
-      if (!completeTokyoVisitAction(state, definitions, plan.id, window)) return;
+      await shareCatSouvenir(id);
+      if (!current(owner) || !completeTokyoVisitAction(state, definitions, plan.id, window)) return;
       completeChapterThreeFreeTime(state, window.id);
       save();
       if (kind === "date") await readLoverMilestoneAt(owner, id);

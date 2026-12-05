@@ -72,7 +72,7 @@ const CAFE_WINDOWS = [[355,167,72,140],[456,167,93,141],[581,153,143,178],[765,1
 const YUZUGAYA_C_STATION_WINDOWS = [[878,100,24,168],[914,78,34,190],[962,54,34,284],[1114,8,64,300],[1182,8,64,300]];
 const YUZUGAYA_SHOP_WINDOWS = [[60,66,96,102],[172,112,70,228],[256,146,48,172]];
 const YUZUGAYA_AQUARIUM_WINDOWS = [[6,38,66,310],[152,144,84,204],[272,224,60,124],[358,276,42,72]];
-const YUZUGAYA_SENTO_WINDOWS = [[52,114,74,110],[130,158,62,100],[218,228,82,68],[518,126,128,48]];
+const YUZUGAYA_SENTO_WINDOWS = [[41,104,46,42],[115,146,55,27],[190,181,45,17],[443,147,13,28]];
 const VOLK_SHOP_WINDOWS = [[2,8,64,232],[126,48,70,300],[204,80,44,264],[256,98,26,242]];
 
 const OUTDOOR_BG_RE = /^bg_(?:osu_map|map_local|widehanga_map|widehanga_station|street|kannon|tonari_outside|shishark|shishark_preparing|ch2_venue_bench|kemurikusa_outside|station_walk|toosu_park|tokyo_benten|tokyo_station)(?:_day|_night)?\.png$/;

@@ -1,3 +1,4 @@
+import { shareCatSouvenir } from "./tetsuko-souvenirs.js";
 // 交友の締めくくり（好感度MAXイベント）・途中の恋愛／友情の質問・専用ハガルの贈呈（HF04〜HF06）。
 // 文面の正本: data/dialogue/ch1_bonds.json（質問・締めくくり）、贈り物の性能: data/equipment.json（gift）、
 // 私的な約束の誘い: data/lime_messages.json（delivery: "bond_finale"・ここで日付つきに複製して届ける）。
@@ -536,6 +537,8 @@ export async function playFriendHangout(id) {
     ],
   }, { growthScene: true });
   if (state !== owner || !result || result.cancelled) return false;
+  await shareCatSouvenir(id);
+  if (state !== owner) return false;
   state.friendHangouts[id] = n + 1;
   save();
   return true;

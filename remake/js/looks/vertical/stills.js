@@ -58,6 +58,8 @@ export const PORTRAIT_STILLS = new Set([
   // 第5章の修羅場の反応（縦だけの絵・portrait_only。1枚1人、はじめの視点。2026-12-03 オーナー決定、Issue #4690）。
   "cg_ch5_shuraba_rio", "cg_ch5_shuraba_mashiro", "cg_ch5_shuraba_samechan", "cg_ch5_shuraba_minto",
   "cg_ch5_shuraba_ageha", "cg_ch5_shuraba_hiyori", "cg_ch5_shuraba_tsumugi", "cg_ch5_shuraba_noor",
+  // 修羅場の締め（shuraba_sumi_cover）で出すスミさんの呆れスチル（縦だけの絵・portrait_only。Codex 生成の候補3案から、2026-12-05 オーナーが B を採用、Issue #4690）。
+  "cg_ch5_shuraba_sumi",
   // ヒロイン同士の百合スチル（縦だけの絵・portrait_only。2026-12-03 オーナー承認、Issue #4691 ペア2 ひより×みんと）。
   // 画像は未生成のため、着地までは PENDING_PORTRAIT_STILLS で先読みと表示を抑止し、既存の立ち絵・表情で成立させる。
   "cg_hiyori_minto_seat",
