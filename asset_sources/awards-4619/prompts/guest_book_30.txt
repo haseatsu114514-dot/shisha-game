@@ -1,0 +1,22 @@
+Use case: stylized-concept
+Asset type: finished achievement icon for guest_book_30, “いつもの顔ぶれ”, a silver achievement for discovering 30 kinds of regular guests.
+
+Game achievement icon for a Japanese visual-novel game about shisha (hookah) lounges. One square icon, full bleed, no border frame (the game adds its own rounded frame).
+Background: deep plum-purple (#1d1230 to #3a2358) with soft, flowing lavender smoke wisps and a gentle vignette.
+Rendering: polished anime-game UI illustration, clean shapes readable at 64 pixels, glossy gold and warm metallic accents with a few small sparkles, cel shading with 2-3 shade steps, no airbrushed plastic sheen.
+The motif sits in the center and fills about 70% of the icon, simple silhouette, strong contrast against the background.
+Absolutely no text, letters, numbers, signatures that look like writing, or logos. No people, no faces, no hands, no characters.
+Do not draw hookahs, water pipes, bowls, hoses, mouthpieces or charcoal.
+
+Reference images, in the supplied order:
+1. cup-gold.webp — reference ONLY for the warm gold metal colors, crisp highlights and stepped shadows. Do not include a cup or trophy.
+2. purikura_book.webp — reference for the deep plum background, subtle lavender smoke and polished illustrated book style. Do not copy its dense heart decorations, patterned patches or hanging hearts.
+3. trpg_finale.webp — reference for the solid three-dimensional book construction, cream page edges and warm gold corner ornaments. Do not draw a castle, fantasy buildings or dice.
+
+Primary subject: one thick regular-guest catalogue, opened wide and viewed from a slightly elevated front three-quarter angle. It has a deep plum leather cover, restrained gold corner ornaments and cream paper pages. Its wide open-book silhouette must be clear and distinct from a closed book.
+On the two facing pages, show exactly six large, spacious plain card panels in total, three per page. Each card contains only one simple star symbol, with generous blank cream space around it; no portraits, faces, writing, lines of pseudo-text, labels or numbers.
+Three cloth bookmark ribbons peek out below the book: one lavender, one teal and one amber.
+Keep the illustration calm and uncluttered: a few restrained flowing lavender smoke wisps and a few tiny star-shaped highlights around the book.
+Square 1024 x 1024 composition, opaque full-bleed background, strong small-icon readability, centered motif occupying about 70% of the canvas.
+No border or circular ring around the image. The game overlays its separate silver tier frame.
+Avoid: people, faces, hands, portraits, silhouettes of people, text, Japanese lettering, letters, digits, pseudo-writing, signatures, watermarks, logos, hookah equipment, charcoal, trophy cups, castles, dice, dense hearts, elaborate scrapbook decorations or photorealistic plastic rendering.
