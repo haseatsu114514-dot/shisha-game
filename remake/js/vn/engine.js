@@ -570,10 +570,10 @@ function dialogueAffinity(r, id, pts, remote = (r.currentId && r.currentId !== r
   if (!id || !(pts > 0)) return;
   // 強制イベント（前夜祭など）では好感度を上げない（2026-11-06 オーナー決定）。
   if (r.dlg?.metadata?.forced_event) return;
-  if (remote) { gainAffinity(id, pts, { remote: true }); return; }
   // 初対面の行・選択肢の報酬は読了まで保留。中断では♥1の保証も確定しない。
-  if (!r.metBefore[id] && !(state.lovers || []).includes(id)) { r.firstAffinity.add(id); return; }
-  gainAffinity(id, pts);
+  if (!remote && !r.metBefore[id] && !(state.lovers || []).includes(id)) { r.firstAffinity.add(id); return; }
+  // この signal は読了・中断・別会話への交代時に閉じる。
+  gainAffinity(id, pts, { remote, dialogueEnd: r.assetWait.signal });
 }
 
 function completeDialogueAffinity(r) {
