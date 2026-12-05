@@ -1,5 +1,5 @@
 // 縦画面「煙の舞台」: タイトル。見た目は試作のタイトル（remake/previews/portrait-stage/title.mjs・VPM01）と同じ:
-// 人物のキービジュアル（縦長の絵）を画面いっぱいに置き、裾を煙でぼかしてロゴを重ね、下に5行のメニュー（押すとそのまま選べる）。
+// 人物のキービジュアル（縦長の絵）を画面いっぱいに置き、裾を煙でぼかしてロゴを重ね、下にメニューを置く。
 // 十字キーと丸ボタンは置かない（試作の決まり VPM07。下画面の統一はあとで行う・VPN13）。
 // 絵・ロゴ・メニューの中身（つづきからの章と日付・押せるか）は本編のタイトル（scenes/title.js）が出した物をそのまま読み、押したら本編へ中継する。
 import { imgFileUrl } from "../../core/img-file.js";
@@ -8,6 +8,7 @@ import { textOf, cssUrl } from "./frame.js";
 
 // キービジュアルの顔の高さ（絵の高さに対する位置。試作 title.mjs の KEY_VISUALS の写し）。縦に切り抜く時、顔が上から3割に来るよう合わせる
 const FACE = {
+  title_art_minto_01_cafe_welcome: 0.24,
   title_art_tsumugi_04_painting_studio: 0.27, title_art_minto_05_mint_cloud: 0.24, title_art_sumi_01_own_clay_bowl: 0.2,
   title_art_naru_01_bakery_morning: 0.17, title_art_adam_01_sunset_proclamation: 0.17, title_art_hiyori_06_riverside_hoodie: 0.19,
   title_art_samechan_04_throne_pose: 0.2, title_art_rio_04_rainy_neon_umbrella: 0.2, title_art_ageha_04_gummy_light: 0.22,
@@ -29,7 +30,7 @@ export function createTitleScene(frame) {
   let pick = -1, artUrl = "";
   let rows = [], entryTimer = null, skipClick = false;
   const liveItems = () => [...document.querySelectorAll("#screen > .title .title-menu > .title-item")];
-  const usable = (node) => !!node && !node.disabled && !node.classList.contains("is-locked");
+  const usable = (node) => !!node && !node.disabled;
 
   function renderPick() {
     rows.forEach(({ item }, index) => {
@@ -65,9 +66,6 @@ export function createTitleScene(frame) {
     const node = event.target.closest(".vt-tt-item");
     if (!node || node.disabled) return;
     event.stopPropagation();
-    // まだ開いていない行（EXTRA の「？？？」）は、本編の行へ伝えて開き方の案内だけ出す（選んだ行にはしない）
-    const locked = liveItems()[Number(node.dataset.index)];
-    if (locked?.classList.contains("is-locked")) { locked.click(); return; }
     pick = Number(node.dataset.index);
     renderPick();
     node.classList.remove("is-picked"); void node.offsetWidth; node.classList.add("is-picked");
@@ -109,11 +107,12 @@ export function createTitleScene(frame) {
     if (structureChanged) {
       rows = list.map(createRow);
       items.replaceChildren(...rows.map(row => row.item));
+      root.style.setProperty("--tt-rows", rows.length);
+      placeArt();
     }
     list.forEach((node, index) => {
       const { item, en, ja, note } = rows[index];
       if (item.disabled !== node.disabled) item.disabled = node.disabled;
-      item.classList.toggle("is-locked", node.classList.contains("is-locked"));
       setText(en, textOf(node.querySelector(".ti-en")) || textOf(node));
       setText(ja, textOf(node.querySelector(".ti-ja")));
       const noteText = textOf(node.querySelector(".ti-note"));

@@ -16,7 +16,7 @@ async function setup(page) {
     (await import("./js/vn/engine.js")).vnTest.turbo = true;
     A.audio.unlockAudio();
     await new Promise(r => setTimeout(r, 100));
-    A.core.config.bgmVolume = 0;
+    A.core.config.bgmVolume = 0.05;
     window.__axeMedia = [];
     const play = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function (...args) {

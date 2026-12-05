@@ -240,21 +240,19 @@
 .vtc-ctrl { position: relative; height: var(--cp); }
 .vtc-ctrl > * { position: absolute; inset: 0; }
 
-/* 丸いボタン（試作の .btn-a: 煙のガラスの面と真鍮の縁。場面の色は中心の光で重ねる） */
+/* 丸い操作部の面取りは look-vertical.css で通常の操作盤と共用する。 */
 .vtc-ok { position: absolute; width: var(--ok); height: var(--ok); border-radius: 50%; display: grid; place-items: center; touch-action: manipulation;
-  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--acc) 34%, transparent) 0%, color-mix(in srgb, var(--acc) 10%, transparent) 46%, transparent 66%), url("../img/ui/vertical/pad-button.webp") center / 100% 100% no-repeat;
-  box-shadow: 0 0 calc(3.4 * var(--u)) color-mix(in srgb, var(--acc) 42%, transparent), 0 calc(1.4 * var(--u)) calc(2.6 * var(--u)) #000b; transition: transform 0.1s; }
-.vtc-ok::before { content: ""; position: absolute; inset: calc(-0.16 * var(--u)); border-radius: 50%; border: calc(0.12 * var(--u)) solid var(--acc); opacity: 0; animation: vtc-halo 2.4s ease-out infinite; pointer-events: none; }
-@keyframes vtc-halo { 0% { opacity: 0.7; transform: scale(1); } 100% { opacity: 0; transform: scale(1.3); } }
+  background: url("../img/ui/vertical/pad-button.webp") center / 100% 100% no-repeat;
+  transition: transform 0.1s; }
 .vtc-ok-t { font-family: var(--mincho); font-size: calc(var(--ok) * 0.28); letter-spacing: 0.1em; margin-right: -0.1em; color: #fff; text-shadow: 0 calc(0.2 * var(--u)) calc(0.8 * var(--u)) #0b0812, 0 0 calc(0.3 * var(--u)) #0b0812; pointer-events: none; }
 .vtc-ok:active { transform: scale(0.94); }
-.vtc-ok[disabled] { filter: grayscale(1) brightness(0.7); cursor: default; } .vtc-ok[disabled]::before { animation: none; }
+.vtc-ok[disabled] { filter: grayscale(1) brightness(0.7); cursor: default; }
 .vtc-lab { position: absolute; z-index: 4; left: 0; right: 0; bottom: 15%; text-align: center; font-size: calc(var(--ok) * 0.12); line-height: 1.1; font-weight: 800; letter-spacing: 0.06em; color: #fff; text-shadow: 0 calc(0.1 * var(--u)) calc(0.4 * var(--u)) #0b0812, 0 0 calc(0.2 * var(--u)) #0b0812; pointer-events: none; }
 
 /* 押している間だけ効く丸いボタン（注ぐ・こぼす・刺す）。押している間は少し沈んで明るくなる。長押しでメニューや文字選びを出さない */
 .vtc-hold { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .vtc-ok.vtc-hold.pressing:not(.vtc-poke) { transform: scale(0.95); filter: brightness(1.15); }
-.vtc-ok.hot { box-shadow: 0 0 0 calc(0.35 * var(--u)) #ffffffcc, 0 0 calc(4.6 * var(--u)) #fff, 0 0 calc(2 * var(--u)) var(--acc), 0 calc(1.4 * var(--u)) calc(2.6 * var(--u)) #000b; }
+.vtc-ok.hot { box-shadow: 0 0 0 calc(.28 * var(--u)) #e2c281, var(--vt-pad-shadow); }
 /* ボタンの白い図形（試作の .tool-svg）と、図形の下の短い言葉（.vtc-lab） */
 .vtc-tool-t { position: absolute; z-index: 1; inset: 0; margin: 0; display: block; }
 .vtc-tool { position: absolute; inset: 9% 21% 31% 21%; width: 58%; height: 60%; overflow: visible; fill: currentColor; color: #fff;
@@ -664,7 +662,7 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 .vtc-mix-selected small { display:block; margin-top:.2em; color:#dbc9b3; font-size:.78em; }
 .vtc-mix-selected button:not(:first-child) { width:calc(3.9 * var(--u)); height:calc(3.9 * var(--u)); padding:0; border:1px solid #c3aad366; border-radius:50%; background:radial-gradient(at 50% 30%,#44334f,#17111f); font-size:calc(2.3 * var(--u)); }
 .vtc-mix-selected > b { min-width:2em; text-align:center; font-size:calc(1.8 * var(--u)); }
-.vtc-mix-ok { width:calc(7.3 * var(--u)); aspect-ratio:1; border-radius:50%; background:url("../img/ui/vertical/pad-button.webp") center/cover; color:white; font:600 calc(2.1 * var(--u)) var(--mincho); }
+.vtc-mix-ok { position:relative; width:calc(7.3 * var(--u)); aspect-ratio:1; border-radius:50%; background:url("../img/ui/vertical/pad-button.webp") center/cover; color:white; font:600 calc(2.1 * var(--u)) var(--mincho); }
 .vtc-mix-ok:disabled { filter:grayscale(.8); opacity:.54; }
 .vtc-mix-tools { position:relative; grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:center; gap:calc(.4 * var(--u)); font-size:calc(1.15 * var(--u)); }
 .vtc-mix-tools :is(button, summary) { padding:.35em .65em; border:1px solid #b59d7355; border-radius:1em; background:#261b2c; color:#eee2ce; cursor:pointer; }
@@ -683,7 +681,7 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 .vtc-pull-life { left:var(--edge); color:#e7dcaa; }
 .vtc-pull-life:empty { display:none; }
 .vtc-pull-actions [data-test="vt-pull-serve"] { right:var(--edge); }
-.vtc-pull-actions [data-test="vt-pull-stop"] { position:absolute; left:50%; bottom:calc(var(--low) + var(--pill) - 1.8 * var(--u)); transform:translateX(-50%); width:var(--pull-button-size); height:var(--pull-button-size); border:1px solid #bd956f; border-radius:50%; background:radial-gradient(circle, #9465a244, transparent 68%), url("../img/ui/vertical/pad-button.webp") center/cover #2b1d32; display:grid; place-content:center; justify-items:center; font-weight:700; }
+.vtc-pull-actions [data-test="vt-pull-stop"] { position:absolute; left:50%; bottom:calc(var(--low) + var(--pill) - 1.8 * var(--u)); transform:translateX(-50%); width:var(--pull-button-size); height:var(--pull-button-size); border:1px solid #bd956f; border-radius:50%; background:url("../img/ui/vertical/pad-button.webp") center/cover #2b1d32; display:grid; place-content:center; justify-items:center; font-weight:700; }
 .vtc-pull-actions svg { display:block; width:100%; height:auto; }
 .vtc-pull-actions :is([data-test="vt-pull-blind"], [data-test="vt-pull-deep"]) { position:absolute; bottom:calc(var(--low) + var(--pill) + var(--u)); max-width:28%; }
 .vtc-pull-actions [data-test="vt-pull-deep"] { left:var(--edge); }
@@ -746,7 +744,7 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 .vtc-dodge-time { position:absolute; z-index:4; left:4%; right:4%; top:1.8%; height:4px; border-radius:5px; overflow:hidden; background:#ffffff25; pointer-events:none; }
 .vtc-dodge-time i { display:block; height:100%; background:linear-gradient(90deg,#ffcf6b,#fff3d6); transform-origin:left; transform:scaleX(var(--steam-left,1)); }
 .vtc-dodge-input .dodge-controls { position:absolute; inset:0; width:100%; height:100%; padding:0; }
-.vtc-dodge-input .dodge-pad { --stick-lift:0px; position:absolute; left:var(--edge); bottom:var(--low); top:auto; width:min(calc(23 * var(--u)),calc(var(--cp) - var(--low) - 2 * var(--u))); aspect-ratio:1; height:auto; border:0; border-radius:50%; padding:0; box-shadow:none; background: url("../img/ui/vertical/pad-ring.webp") center/cover; touch-action:none; pointer-events:auto; }
+.vtc-dodge-input .dodge-pad { --stick-lift:0px; position:absolute; left:var(--edge); bottom:var(--low); top:auto; width:min(calc(23 * var(--u)),calc(var(--cp) - var(--low) - 2 * var(--u))); aspect-ratio:1; height:auto; border:0; border-radius:50%; padding:0; background: url("../img/ui/vertical/pad-ring.webp") center/cover; touch-action:none; pointer-events:auto; }
 .vtc-dodge-input .dodge-pad > span { display:none; }
 .vtc-dodge-input .dodge-knob { position:absolute; left:43%; top:43%; width:14%; height:14%; border:1px solid #c9a76c; border-radius:50%; background:#302332eb; }
 .vtc-dodge-input .dodge-action { min-width:0; min-height:0; box-sizing:border-box; position:absolute; right:var(--edge); bottom:var(--low); width:min(calc(10.5 * var(--u)),calc(var(--cp) * .39)); height:auto; aspect-ratio:1; display:grid; justify-items:center; align-content:center; gap:0; padding:0; color:#fff; border:0; border-radius:50%; background:url("../img/ui/vertical/pad-button.webp") center/cover; font-size:calc(1.3 * var(--u)); }
@@ -755,14 +753,14 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 .vtc-dodge-input .dodge-slash { right:calc(var(--edge) + min(10.5 * var(--u), var(--cp) * .39) + .6 * var(--u)); }
 .vtc-dodge-input .slash-control:has([data-locked=true]) { display:none; }
 .vtc-dodge-input .dodge-action .refresh-emblem, .vtc-dodge-input .precision-state { display:none; }
-.vtc-dodge-input .dodge-action[aria-pressed=true] { box-shadow:0 0 1em #ffe2a6; }
+.vtc-dodge-input .dodge-action[aria-pressed=true] { box-shadow:0 0 0 calc(.28 * var(--u)) #e2c281, var(--vt-pad-shadow); }
 .vtc-dodge-input .dodge-action:disabled { opacity:.62; }
 .vtc-dodge-input .dodge-action .refresh-copy { font:inherit; }
 .vtc-dodge-icon { display:block; width:49%; height:auto; line-height:0; }
 .vtc-dodge-icon svg { width:100%; }
 .vtc-dodge-icon :is(circle:not(.gl-heart),.gl-ring,.gl-ticks,.gl-arc,.gl-arc2) { fill:none; stroke:currentColor; stroke-width:4; }
 
-.vtc-dodge-input .dodge-action::before, .vtc-dodge-input .dodge-action::after { display:none; }
+.vtc-dodge-input .dodge-action::after { display:none; }
 .vtc-dodge-arrows { position:absolute; inset:0; pointer-events:none; color:#f4edffad; font-size:calc(1.8 * var(--u)); }
 .vtc-dodge-arrows i { position:absolute; transform:translate(-50%,-50%); font-style:normal; }
 .vtc-dodge-arrows i:nth-child(1) { left:50%; top:15%; } .vtc-dodge-arrows i:nth-child(2) { left:85%; top:50%; }

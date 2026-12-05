@@ -35,7 +35,7 @@ export function resolvePortrait(manifest, speaker, face = "normal", style = "new
     if (!p.faces.includes(f)) f = "ura_normal";
     if (!p.faces.includes(f)) return null;
   } else if (!p.faces.includes(f) && !candidate?.faces?.includes(f)) {
-    const near = { excited: "smile", smug: "smile", wink: "smile", evil: "serious", thinking: "serious", intense: "serious" }[f];
+    const near = { excited: "smile", smug: "smile", wink: "smile", evil: "serious", yandere: "evil", thinking: "serious", intense: "serious" }[f];
     const costumeNormal = f.includes("_") ? `${f.slice(0, f.lastIndexOf("_") + 1)}normal` : "normal";
     if (near && p.faces.includes(near)) f = near;
     else if (!candidate?.faces?.includes(costumeNormal)) f = "normal";

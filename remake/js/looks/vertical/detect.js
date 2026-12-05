@@ -34,12 +34,18 @@ const VN_PARTS = ".vn-effect, .vn-cg, .vn-portraits, .vn-cutin-layer, .vn-box, .
 const NONE = Object.freeze({ kind: "none" }), GAP = Object.freeze({ kind: "gap" });
 
 /** 画面の一番上の層（top layer）に開いた <dialog>（第3章の東京の地図など）。自分の作りで縦持ちにも並ぶので、そのまま見せる。 */
-export function topDialogOpen() {
-  for (const dialog of document.querySelectorAll("dialog[open]")) {
-    try { if (dialog.matches(":modal")) return true; } catch { return true; }
+export function topDialog() {
+  const modals = Array.from(document.querySelectorAll("dialog[open]")).filter(dialog => {
+    try { return dialog.matches(":modal"); } catch { return true; }
+  });
+  // 重なった場合、中央を覆うダイアログ（またはその backdrop）が一番手前。
+  if (modals.length > 1) {
+    const front = document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest("dialog[open]");
+    if (modals.includes(front)) return front;
   }
-  return false;
+  return modals.at(-1) ?? null;
 }
+export const topDialogOpen = () => !!topDialog();
 
 /** 読み込み・起動の画面（自前の縦長の配置を持つ）。この間は「横向きにすると…」の一言も出さない。 */
 export const isLoading = () => !!document.querySelector("#boot:not(.done), .loading-gate");
@@ -104,6 +110,8 @@ const simpleCard = (live) => {
 function simpleDialog(modal) {
   const box = modal.querySelector(":scope > .modal-box");
   if (!box || modal.children.length !== 2 || !modal.querySelector(":scope > .modal-backdrop")) return false;
+  // 引き継ぎは、タイトルから開いても設定と同じシートに表示する。
+  if (box.classList.contains("xfer-box")) return false;
   const body = box.querySelector(":scope > .modal-body"), actions = box.querySelectorAll(":scope > .modal-actions > button");
   if (!actions.length || actions.length > 6) return false;
   // 読み物（規則の紙・一覧・表・見出しのある文）は選択肢の画面に縮めず、シート（vertical/sheet.js）で出す。

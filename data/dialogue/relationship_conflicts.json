@@ -1563,9 +1563,11 @@
       "dialogue_id": "shuraba_sumi_cover",
       "lines": [
         {
-          "speaker": "",
-          "face": "",
-          "text": "最後の一人と話した夜。tonariに戻ると、スミさんがカウンターの中で待っていた。"
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch5_party_sumi_cover",
+          "next_true": "intro_party",
+          "next_false": "intro_ending"
         },
         {
           "speaker": "sumi",
@@ -1647,6 +1649,20 @@
         }
       ],
       "branches": {
+        "intro_party": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "打ち上げから何日かが過ぎた夜。閉店後のtonariで、スミさんがカウンターの中で待っていた。"
+          }
+        ],
+        "intro_ending": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "最後の一人と話した夜。tonariに戻ると、スミさんがカウンターの中で待っていた。"
+          }
+        ],
         "said_tsumugi": [
           {
             "speaker": "sumi",
@@ -1815,7 +1831,7 @@
           }
         ]
       },
-      "comment": "2026-11-11 オーナー指示（STK12）。スタッフロールの後、一人ずつの話し直し（shuraba_talk_*）を全員読み終えた後に一度だけ読む締め。彼女たちに怒られた後、スミさんが裏で一人ずつ話を聞き『本命はあんた一人だ』と説得していたと明かし、『……気をつけろよ』と言う。名前を挙げる行は実際の恋人だけ（condition lover）。ch5-progress.js の chapterFivePostEndingPlan が末尾に足す。"
+      "comment": "2026-11-11 オーナー指示（STK12）。スタッフロールの後、一人ずつの話し直し（shuraba_talk_*）を全員読み終えた後に一度だけ読む締め。彼女たちに怒られた後、スミさんが裏で一人ずつ話を聞き『本命はあんた一人だ』と説得していたと明かし、『……気をつけろよ』と言う。名前を挙げる行は実際の恋人だけ（condition lover）。ch5-progress.js の chapterFivePostEndingPlan が末尾に足す。打ち上げの修羅場（ch5-party.js）でも、お開きの後に一度だけ読む（_ch5_party_sumi_cover を立てて読み、導入だけ「打ち上げから何日かが過ぎた夜」にする。立っていればスタッフロールの後には足さない＝二度読まない。2026-12-05 オーナー指示・Issue #4690）。"
     }
   ]
 }

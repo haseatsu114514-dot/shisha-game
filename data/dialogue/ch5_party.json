@@ -1,5 +1,5 @@
 {
-  "comment": "帰国後のtonariの打ち上げ（オーナー指定 2026-11-02「帰ってきてTonariで打ち上げ」）。第5章の自由行動の始めに一度だけ。誰の隣に座るかを選び、その場にいる恋人が2人以上なら浮気がばれて修羅場（恋人ごとの反応は relationship_conflicts.json の shuraba_*、謝罪は shuraba_accountability を使う）。恋人が1人ならその人の隣で穏やかに、別の人の隣なら視線だけ。席の選択と振り分けは chapters/ch5-party.js。修羅場の演出（2026-11-11）: 席ごとの引き金 ch5_party_trigger_* → 曲が止まる → 視線のカットイン → 打ち明け（ch5_party_shuraba_open）→ 反応 → 謝罪 → お開き（ch5_party_shuraba_close）。",
+  "comment": "帰国後のtonariの打ち上げ（オーナー指定 2026-11-02「帰ってきてTonariで打ち上げ」）。第5章の自由行動の始めに一度だけ。その場にいる恋人（席の恋人とテレビ電話の恋人）が2人以上の時だけ、誰の隣に座るかを選ばせ、選んだ直後に浮気がばれて修羅場（恋人ごとの反応は relationship_conflicts.json の shuraba_*、謝罪は shuraba_accountability を使う）。修羅場のお開きの後、閉店後のtonariでスミさんが一人ずつ説得していたと明かす（shuraba_sumi_cover。スタッフロールの後には繰り返さない）。恋人が0人なら選ばせず、スミさんのいるカウンターの席で打ち上げを楽しむ。恋人が1人なら選ばせず、その人の隣に座って穏やかに過ごす（2026-12-05 オーナー指示）。席の選択と振り分けは chapters/ch5-party.js・ch5-party-plan.js。修羅場の演出（2026-11-11）: 席ごとの引き金 ch5_party_trigger_* → 曲が止まる → 視線のカットイン → 打ち明け（ch5_party_shuraba_open）→ 反応 → 謝罪 → お開き（ch5_party_shuraba_close）。",
   "dialogues": [
     {
       "dialogue_id": "ch5_party_open",
@@ -10,7 +10,13 @@
         {"type": "show_cg", "cg_id": "cg_ch5_party_toast"},
         { "speaker": "naru", "face": "smile", "text": "今日だけは、お前の一台の話を聞いてやる" },
         { "speaker": "hajime", "face": "smile", "text": "今日だけなんだ" },
-        {"type": "hide_cg"},
+        {"type": "hide_cg"}
+      ]
+    },
+    {
+      "dialogue_id": "ch5_party_seat_ask",
+      "comment": "席を選ぶ直前の二行。恋人が2人以上（席の恋人とテレビ電話の恋人）で、誰の隣に座るかを選ばせる時だけ読む（chapters/ch5-party.js・ch5-party-plan.js の partySeat）。恋人が0〜1人の打ち上げでは選ばせず、この場面も読まない（2026-12-05 オーナー指示・Issue #4690）。",
+      "lines": [
         { "speaker": "", "face": "", "text": "空いている席は、いくつかあった。" },
         { "speaker": "hajime", "face": "normal", "text": "（……誰の隣に座ろう）" }
       ]
@@ -18,6 +24,7 @@
     {
       "dialogue_id": "ch5_party_seat_sumi",
       "lines": [
+        { "speaker": "", "face": "", "text": "スミさんのいるカウンターの席に腰を下ろした。" },
         { "speaker": "sumi", "face": "normal", "text": "主役が、こっちに座ってどうする" },
         { "speaker": "hajime", "face": "smile", "text": "ここがいちばん、落ち着くので" },
         { "speaker": "sumi", "face": "smile", "text": "……好きにしろ" },

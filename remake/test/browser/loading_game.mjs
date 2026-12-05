@@ -10,7 +10,6 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { LOADING_COMICS } from "../../js/core/loading-comics.js";
-import { KNOWN_AT_START } from "../../js/core/state.js";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const base = process.env.BASE_URL || "http://127.0.0.1:8123/remake/";
@@ -37,7 +36,8 @@ async function check(label, body, { mode = null, viewport = { width: 1280, heigh
   } finally { await context.close(); }
 }
 
-const freshTitles = new Map(LOADING_COMICS.filter(comic => comic.minChapter === 1 && comic.cast.every(id => KNOWN_AT_START.includes(id)))
+const initialComicCast = new Set(["hajime", "tsumugi", "sumi", "salaryman"]);
+const freshTitles = new Map(LOADING_COMICS.filter(comic => comic.minChapter === 1 && comic.cast.every(id => initialComicCast.has(id)))
   .map(comic => [comic.title, comic.id]));
 assert(freshTitles.size > 0, "a first boot has comics to show");
 // 縦持ちの端末と設定シートは縦画面の様式で開く（テスト用の HTML は既定が旧版なので、縦は ?look=vertical で選ぶ）。
@@ -47,7 +47,7 @@ for (const [label, options] of [["pc", {}], ["phone-touch", { viewport: { width:
   await check(`boot-shows-a-comic-${label}`, async page => {
     await page.locator(".loading-gate.is-ready").waitFor();
     const title = await page.locator(".loading-comic-title").innerText();
-    assert(freshTitles.has(title), `Without a save, the boot comic is one of the people a new game has met, got ${title}`);
+    assert(freshTitles.has(title), `Without a save, the comic is from the starting cast, got ${title}`);
     assert.equal(await page.locator('[data-test="title-new"]').count(), 0, "The title waits until the reader moves on");
     assert.equal(await page.locator(".loading-gate .loading-proceed").innerText(), "タップで進む");
     const music = await page.evaluateHandle(() => window.bootTitleAudio);
@@ -95,7 +95,7 @@ const openTitle = async page => {
   await page.keyboard.press("Enter");
   await page.locator('[data-test="title-new"]').waitFor();
   await page.locator("#boot").waitFor({ state: "detached" });
-  // Past the gap in which a gate goes on with the comic just read (core/loading.js FIXED_GAP_MS).
+  // Past the gap in which a follow-up gate shows progress only (core/loading.js FIXED_GAP_MS).
   await page.waitForTimeout(2100);
 };
 await check("chapter-start-and-resume-show-a-comic-every-time", async page => {

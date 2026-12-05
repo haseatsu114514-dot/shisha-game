@@ -21,7 +21,7 @@ async function setup(page) {
       const s = H.core.newGame();
       s.flags._axe_bar_legacy_access = true; // #577: 新規の噂・目撃は専用回帰で検査
       // Fixed seed; meetings follow the same displayed schedule as the map.
-      Object.assign(s, { phase: "daily", day: 4, slot: 0, money: 90000, seed: 131 });
+      Object.assign(s, { phase: "daily", day: 4, slot: 1, money: 90000, seed: 131 });
       Object.assign(s.flags, { _errand_scout_done: true, _delivery_adam_done: true,
         _delivery_minto_done: true, _lime_tut: true, _morning_4: true });
       s.met.naru = s.met.adam = s.met.minto = s.met.rio = s.met.sumi = true;
@@ -35,7 +35,7 @@ async function setup(page) {
     };
     H.ready = async () => {
       const s = H.fresh();
-      await H.visit("naru");
+      await H.visit(H.daily.hiyoriShopLocation());
       s.day++; await H.spots.visitChar("sumi");
       let encounters = 0;
       for (let day = s.day + 1; day <= 14 && encounters < 3; day++) {
@@ -44,6 +44,9 @@ async function setup(page) {
         if (id && await H.visit(id)) encounters++;
       }
       if (encounters !== 3) throw Error("Scheduled meetings did not reach three encounters");
+      // 夜の相席を読み終えた翌朝、昼の誘いを受け取る。
+      s.day++;
+      s.slot = 0;
       s.contacts = ["sumi", "hiyori"]; s.lastBaitoDay = s.day;
       return s;
     };
@@ -82,13 +85,27 @@ await suite("hiyori-encounters", async (check) => {
 
   await check("paid-map-action", async (page) => {
     await setup(page);
-    await page.evaluate(() => { H.flow = H.calendar.runDaily({ nightEvents: {}, onQuit() {} }); });
-    await page.locator('[data-test="pin-naru"]').click();
+    const id = await page.evaluate(() => {
+      const location = H.daily.hiyoriShopLocation();
+      // 訪問料の検査では、みんとの店の初来店・再訪で出る任意のチェキ注文を断る。
+      H.vn.vnTest.choose = (scene, choices) => {
+        const decline = { ch1_minto_first: "今日は見送る", minto_cheki_ask: "今日はやめておく" }[scene];
+        return Math.max(0, choices.indexOf(decline));
+      };
+      H.flow = H.calendar.runDaily({ nightEvents: {}, untilDay: 5, onQuit() {} });
+      return location;
+    });
+    assert(id);
+    await page.locator(`[data-test="pin-${id}"]`).click();
     await page.locator('[data-test="map-go"]').click();
-    await page.waitForFunction(() => H.core.state.flags._hiyori_meeting_done);
-    await page.waitForFunction(() => H.core.state.slot === 1);
-    const s = await page.evaluate(() => ({ shop: H.core.state.flags._hiyori_meeting_shop, money: H.core.state.money, visited: H.core.state.visitedDay.naru }));
-    assert.equal(s.shop, "naru"); assert.equal(s.money, 87000); assert.equal(s.visited, 4);
+    // 店の台本と相席を読み終え、カレンダーに来店が記録されたところで確認する。
+    await page.waitForFunction(location => H.core.state.visitedDay[location] === 4, id, { timeout: 30000 });
+    const s = await page.evaluate(location => ({ met: H.core.state.flags._hiyori_meeting_done,
+      shop: H.core.state.flags._hiyori_meeting_shop, money: H.core.state.money,
+      visited: H.core.state.visitedDay[location], cost: H.spots.spotById(location).cost }), id);
+    assert(s.met, "the scheduled first meeting completes during the paid visit");
+    assert.equal(s.shop, id);
+    assert.equal(s.money, 90000 - s.cost); assert.equal(s.visited, 4);
   });
 
   await check("miss-and-hit-survive-save-load", async (page) => {
@@ -122,7 +139,7 @@ await suite("hiyori-encounters", async (check) => {
     await setup(page);
     for (const path of ["customer", "work"]) {
       await page.evaluate(async (which) => {
-        H.fresh(); await H.visit(H.daily.hiyoriShopLocation()); H.core.state.day++;
+        H.fresh(); await H.visit(H.daily.hiyoriShopLocation()); H.core.state.day++; H.core.state.slot = 0;
         H.contact = which === "work" ? H.tonari.doBaito() : H.tonari.tonariCustomer();
       }, path);
       // support.mjs の即時精算後、シフト上がりから帰る。
@@ -147,7 +164,7 @@ await suite("hiyori-encounters", async (check) => {
     assert.equal(initial.level, 3); assert(initial.relay && initial.cracks && !initial.returnDone);
     assert.equal(initial.early, "ready"); assert(initial.messages.includes("hiyori_sumi_tonari_report"));
     await page.evaluate(() => { H.phone.deliverMorning(); H.thread = H.phone.openLime({ sender: "sumi" }); });
-    await page.locator('[data-test="reply-1"]').click();
+    await page.locator('[data-test="reply-1"]').click({ timeout: 10000 });
     await page.waitForFunction(() => H.core.state.inbox.some((i) => i.result === "declined" && i.needsResend));
     await page.locator('[data-test="phone-next"]').click();
     await page.locator('[data-test="phone-close"]').click(); await page.evaluate(() => H.thread);

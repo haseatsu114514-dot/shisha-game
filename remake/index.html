@@ -17,17 +17,21 @@
 <link rel="preload" as="image" href="img/backgrounds/bg_title.webp">
 <title>水煙前線 -EN:CODE-</title>
 <!-- 起動画面の漫画（2026-11-13 オーナー「ロード画面でも漫画が出ない時がたまにある。必ず出るようにしたい」）。
-     ゲームの本体を読み込む間（遅い回線では数十秒）も、ロード画面に漫画を出す。ここに書くのは、新しいゲームの開始時に
-     会っている人（スミさん・つむぎ）だけが出る第1章の話（ネタバレなし・誰にでも出せる）。js/core/loading-comics.js の
+     ゲームの本体を読み込む間（遅い回線では数十秒）も、ロード画面に漫画を出す。ここに書くのは、初期から出せる
+     はじめ・つむぎ・スミさん・鉄仮面さんだけが登場する第1章の話。js/core/loading-comics.js の
      登録と同じ中身で、test/loading_comics_spec.mjs が一致を確かめる。本体のロード画面（js/core/loading.js）は同じ話を続ける。 -->
 <script type="application/json" id="boot-comics">
 [
 {"id": "sumi-cold-tea", "title": "冷めた紅茶", "caption": "話に夢中で、紅茶が冷めた。", "panels": [{"src": "loading/sumi-cold-tea-1.webp", "alt": "はじめがカップを見て「お茶、冷めました。」。スミさんは頬杖をついて「話しすぎたな。」。"}, {"src": "loading/sumi-cold-tea-2.webp", "alt": "スミさんが指を立てて楽しそうに話を続ける。はじめがノートを持ち「話はまだ熱い。」。"}]},
 {"id": "sumi-cloth-fold", "title": "畳みの極意", "caption": "スミさんに、ふきんの畳み方を習う。", "panels": [{"src": "loading/sumi-cloth-fold-1.webp", "alt": "左: はじめが清潔な白いふきんを持ち「畳み方は？」。スミさんが「角をそろえろ。」。"}, {"src": "loading/sumi-cloth-fold-2.webp", "alt": "はじめが鶴の形に畳んだ白いふきんを手に「鶴になった。」。スミさんは驚いて眼鏡をずらす。"}]},
 {"id": "restored-17", "title": "似顔絵", "caption": "はじめがつむぎに似顔絵を頼む。", "panels": [{"src": "loading/restored-17-1.webp", "alt": "タブレットで絵を描くつむぎに、はじめが身を乗り出して「俺も描いて。」。"}, {"src": "loading/restored-17-2.webp", "alt": "つむぎが見せた絵は、はじめの帽子とパーカーの猫。はじめ「猫になった。」。つむぎ「似てます。」。"}]},
-{"id": "tsumugi-route-map", "title": "道順の地図", "caption": "つむぎに道順を描いてもらう。", "panels": [{"src": "loading/tsumugi-route-map-1.webp", "alt": "店のソファ席で、はじめがメモ帳を差し出して「道順、描いてくれる？」。タブレットを抱えたつむぎが「……はい。」。"}, {"src": "loading/tsumugi-route-map-2.webp", "alt": "はじめが広げた道順は、山・川・森と葉っぱの耳の猫まで描き込まれた冒険の地図のような大作。はじめ「地図が壮大だ。」。"}]},
-{"id": "hajime-entered-already", "title": "出るとはまだ", "caption": "スミさんが大会に出ろと言う。", "panels": [{"src": "loading/hajime-entered-already-1.webp", "alt": "スミさんが布巾を畳みながら、はじめに「大会、出ろ」と告げる。"}, {"src": "loading/hajime-entered-already-2.webp", "alt": "トングとボウルが並ぶ前で、はじめが「俺、まだ出るとは……」。スミさんは腕を組んで「明日から特訓だ」。"}]},
-{"id": "tsumugi-black-margin", "title": "黒い余白", "caption": "つむぎが絵に合わせたい色。", "panels": [{"src": "loading/tsumugi-black-margin-1.webp", "alt": "つむぎが植物画を示し、はじめの黒パーカーを指して「黒、借りていいですか」。"}, {"src": "loading/tsumugi-black-margin-2.webp", "alt": "パーカーを額に着せて「いい余白です」。白いTシャツになったはじめは腕を抱える。"}]}
+{"id": "salaryman-fast-fingers", "title": "スマホの指", "caption": "無口な鉄仮面さんも、ゲームには夢中。", "panels": [{"src": "loading/salaryman-fast-fingers-1.webp", "alt": "店のソファ席で、紅茶を置くはじめが「スマホで何を？」。スマホを横に持つ鉄仮面さんが「……ゲームを。」。"}, {"src": "loading/salaryman-fast-fingers-2.webp", "alt": "鉄仮面さんは無表情のまま、指が何本にも見える速さでスマホを操作し、星と音符が飛び散る。はじめ「手が増えてる。」。"}]},
+{"id": "salaryman-make-laugh", "title": "笑わせたい", "caption": "はじめは鉄仮面さんを笑わせたい。", "panels": [{"src": "loading/salaryman-make-laugh-1.webp", "alt": "店のソファ席で、はじめが拳を握って「笑わせてみせます！」。紅茶を持った鉄仮面さんが「……どうぞ。」。"}, {"src": "loading/salaryman-make-laugh-2.webp", "alt": "はじめが付け鼻にとんがり帽子で、頭の上の皿回しとお手玉まで披露するが、鉄仮面さんは無表情で紅茶を飲む。はじめ「手強い……！」。"}]},
+{"id": "tsumugi-sofa-portraits", "title": "ソファの似顔絵", "caption": "つむぎはtonariが大好き。", "panels": [{"src": "loading/tsumugi-sofa-portraits-1.webp", "alt": "タブレットで絵を描くつむぎに、はじめが「誰の似顔絵？」と尋ねる。"}, {"src": "loading/tsumugi-sofa-portraits-2.webp", "alt": "つむぎが同じソファの朝・昼・夜の絵を見せて「tonariを愛しているので。」。はじめは「愛が深すぎる。」と返す。"}]},
+{"id": "tsumugi-tonari-sleep", "title": "tonariの寝息", "caption": "大好きなtonariの音を集める。", "panels": [{"src": "loading/tsumugi-tonari-sleep-1.webp", "alt": "閉店後、つむぎが小さな録音機を持って耳を澄ませる。はじめが「何の音？」と尋ねる。"}, {"src": "loading/tsumugi-tonari-sleep-2.webp", "alt": "つむぎが店の音を録音して「tonariの寝息です。」と答える。"}]},
+{"id": "hajime-entered-already", "title": "出るとはまだ", "caption": "スミさんが大会に出ろと言う。", "panels": [{"src": "loading/hajime-entered-already-1.webp", "alt": "スミさんが布巾を畳みながら、はじめに「大会、出ろ」と告げる。"}, {"src": "loading/hajime-entered-already-2.webp", "alt": "準備中のシーシャ台を挟み、はじめが「俺、まだ出るとは……」。スミさんは腕を組んで「明日から特訓だ」。"}]},
+{"id": "tsumugi-black-margin", "title": "黒い余白", "caption": "つむぎが絵に合わせたい色。", "panels": [{"src": "loading/tsumugi-black-margin-1.webp", "alt": "つむぎが植物画を示し、はじめの黒パーカーを指して「黒、借りていいですか」。"}, {"src": "loading/tsumugi-black-margin-2.webp", "alt": "パーカーを額に着せて「いい余白です」。白いTシャツになったはじめは腕を抱える。"}]},
+{"id": "salaryman-extra-mint", "title": "頭を冷やす日", "caption": "いつもの注文が少し変わった夜。", "panels": [{"src": "loading/salaryman-extra-mint-1.webp", "alt": "はじめがいつもの客に「ミント少しですね」と聞く。"}, {"src": "loading/salaryman-extra-mint-2.webp", "alt": "鉄仮面さんがミントの絵を指して「多めで」と頼み、「頭、冷やしたいんで」と続ける。はじめは驚いている。"}]}
 ]
 </script>
 <script>
@@ -71,8 +75,10 @@
     return [];
   };
   const shown = history();
-  const oldest = Math.min(...list.map(comic => shown.indexOf(comic.id)));
-  const pool = list.filter(comic => shown.indexOf(comic.id) === oldest);
+  const alternatives = list.filter(comic => comic.id !== shown.at(-1));
+  const candidates = alternatives.length ? alternatives : list;
+  const oldest = Math.min(...candidates.map(comic => shown.indexOf(comic.id)));
+  const pool = candidates.filter(comic => shown.indexOf(comic.id) === oldest);
   if (!pool.length) return;
   const comic = pool[crypto.getRandomValues(new Uint32Array(1))[0] % pool.length];
   window.SUIEN_BOOT_COMIC = comic;
@@ -111,11 +117,6 @@
   <!-- 各ゲームの初回に、この位置で CSS を有効にする。後続の共通スタイルとの優先順も保つ。 -->
   <template id="styles-axe"><link href="css/axe-throw.css" rel="stylesheet"></template>
   <template id="styles-camel-race"><link href="css/camel-race.css" rel="stylesheet"></template>
-  <template id="styles-ichidai">
-    <link href="css/ichidai.css" rel="stylesheet">
-    <link href="css/ichidai-skin-signs.css" rel="stylesheet">
-    <link href="css/ichidai-lines.css" rel="stylesheet">
-  </template>
   <template id="styles-desert-ride"><link href="css/desert-ride.css" rel="stylesheet"></template>
   <template id="styles-extra"><link href="css/extra.css" rel="stylesheet"></template>
   <template id="styles-tetsuko">
@@ -144,7 +145,7 @@
   <template id="styles-look-neo"><link rel="stylesheet" href="css/bundle-neo.css"></template>
   <link rel="stylesheet" href="css/bundle-2.css">
   <!-- 様式「縦画面」（煙の舞台）を縦持ちとPCで使う時、この位置で有効にする（js/looks/vertical.js） -->
-  <template id="styles-look-vertical"><link href="css/look-vertical.css" rel="stylesheet"></template>
+  <template id="styles-look-vertical"><link href="css/vertical-spotlight.css" rel="stylesheet"><link href="css/look-vertical.css" rel="stylesheet"></template>
   <template id="styles-craft-vertical"><link href="css/look-vertical-craft.css" rel="stylesheet"></template>
   <template id="styles-look-vertical-live"><link href="css/look-vertical-live.css" rel="stylesheet"><link href="css/look-vertical-continue.css" rel="stylesheet"><link href="css/look-vertical-tournament.css" rel="stylesheet"><link href="css/look-vertical-result.css" rel="stylesheet"></template>
 <style>

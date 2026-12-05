@@ -750,6 +750,7 @@ export function recordChapterFiveCredits(value) {
 // 並びはスタッフロールを流し終えた後に一度だけ保存へ固定する（postEnding）。読んでいる途中のLOADは同じ場面から。
 const PARTY_DONE_FLAG = "_ch5_after_party"; // ch5-party.js の PARTY_FLAG（打ち上げを読み終えた）
 const PARTY_CONFLICT_FLAG = "_ch5_party_conflict"; // ch5-party.js の PARTY_CONFLICT_FLAG（打ち上げで反応まで読んだ恋人）
+const PARTY_SUMI_COVER_FLAG = "_ch5_party_sumi_cover"; // ch5-party.js の PARTY_SUMI_COVER_FLAG（打ち上げの修羅場の後にスミさんの締めを読んだ）
 
 /**
  * スタッフロールの後の context。第5章は全員が帰郷後なので、恋人は全員「後日のtonari」に来られる（chapterFiveEndingContext と同じ）。
@@ -775,7 +776,10 @@ export function chapterFivePostEndingPlan(routes, value) {
   if (!result.talks?.length) return { kind: "none", scenes: [], unresolved: [] };
   // 遠くの恋人は、修羅場の開始（はじめの打ち明け）より前にテレビ電話をつなぐ（反応が「聞こえてた」と受ける）
   const calls = result.kind === "conflict" ? result.participants.map(id => CH5_CALL_SCENES[id]).filter(Boolean) : [];
-  return { kind: result.kind, scenes: [...calls, ...result.scenes, ...result.talks, CH5_POST_ENDING.aftercare],
+  // スミさんの締め（aftercare）は、打ち上げの修羅場の後で読み終えていれば足さない（二度読まない。2026-12-05 オーナー指示・Issue #4690）。
+  // 旧保存（打ち上げの修羅場を済ませているが、この印が無い）は、従来どおりスタッフロールの後に足す。
+  const aftercare = value.flags?.[PARTY_SUMI_COVER_FLAG] === true ? [] : [CH5_POST_ENDING.aftercare];
+  return { kind: result.kind, scenes: [...calls, ...result.scenes, ...result.talks, ...aftercare],
     unresolved: [...result.unresolved] };
 }
 
