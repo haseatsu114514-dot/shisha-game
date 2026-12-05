@@ -27,12 +27,21 @@ const moduleFor = path => new vm.SourceTextModule(fs.readFileSync(new URL(path, 
 const util = moduleFor('../js/core/util.js');
 await util.link(() => { throw new Error('Unexpected util dependency'); });
 await util.evaluate();
+const travel = moduleFor('../js/core/travel-budget.js');
+await travel.link(() => { throw new Error('Unexpected travel-budget dependency'); });
+const city = moduleFor('../js/core/city-locations.js');
+await city.link(specifier => { assert.equal(specifier, './travel-budget.js'); return travel; });
 const logos = moduleFor('../js/core/store-logos.js');
-await logos.link(specifier => { assert.equal(specifier, './util.js'); return util; });
+await logos.link(specifier => {
+  if (specifier === './city-locations.js') return city;
+  assert.equal(specifier, './util.js');
+  return util;
+});
 await logos.evaluate();
 const { storeLogo, STORE_LOGOS } = logos.namespace;
 
-for (const [id, width, height] of [['c_station', 82, 46], ['ch2_c_station', 68, 42], ['ch3_volk', 82, 46]]) {
+assert.equal(STORE_LOGOS.ch2_sento.name, city.namespace.CH2_SENTO_NAME);
+for (const [id, width, height] of [['c_station', 82, 46], ['ch2_c_station', 68, 42], ['ch2_sento', 68, 42], ['ch3_volk', 82, 46]]) {
   const node = storeLogo(id, { width, height }), image = node.children[0], logo = STORE_LOGOS[id];
   const scale = Math.min(width / logo.frame[2], height / logo.frame[3]);
   assert.equal(node.style.width, `${logo.frame[2] * scale}px`, `${id}: normal image keeps its aspect ratio`);

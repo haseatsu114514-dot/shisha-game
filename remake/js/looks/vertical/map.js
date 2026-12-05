@@ -60,7 +60,7 @@ function facilitySummary(category) {
         ? `運動で魅力が伸びる。\n${FIT_DAYS}日間、風邪をひきにくくなる。`
         : "初回は会員登録。\n運動で魅力が伸びる。";
     case "aquarium": return "水槽を見て回る。\n体力は減らない。";
-    case "bath": return "サウナで体力回復。\n刺青OK。";
+    case "bath": return "体力を少し回復。\n経験値も少し獲得。刺青OK。";
     case "sandboard": return "ヌールと合流して、砂丘へ向かう。";
     case "cinema": return "サメ映画などを紙芝居仕立てで観る。";
     case "workshop": {

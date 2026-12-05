@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { LOVER_CONTINUE_SCRIPTS, chooseContinueSpeaker } from "../js/chapters/continue-lovers.js";
+import { resolvePortrait } from "../js/core/portrait-resolver.js";
 
 // 恋人がいなければ必ずスミさん。乱数の値や直前の出演者に関係なく、未成立の人物は出ない。
 for (const rng of [() => 0, () => .5, () => .999999, () => NaN]) for (const previous of [null, "sumi", "tsumugi"])
@@ -14,6 +15,8 @@ assert.equal(chooseContinueSpeaker(undefined, 1, () => .99), "sumi");
 assert.equal(chooseContinueSpeaker(["minto"], 1, () => .99), "sumi");
 assert.equal(chooseContinueSpeaker(["minto", "minto"], 1, () => .99), "sumi", "duplicate Minto cannot bypass the ban");
 assert.equal(chooseContinueSpeaker(["minto"], 2, () => .99), "minto");
+assert.equal(chooseContinueSpeaker(["noor"], 4, () => .99), "noor", "Noor can appear for her lover save");
+assert.equal(chooseContinueSpeaker(["noor"], 4, () => .99, "noor"), "sumi", "Noor follows the repeat rule");
 // スミさんと恋人は同じ確率（候補の並びは [sumi, ...lovers]。乱数×人数の切り捨て）。
 assert.equal(chooseContinueSpeaker(["tsumugi"], 1, () => 0), "sumi");
 assert.equal(chooseContinueSpeaker(["tsumugi"], 1, () => .499), "sumi");
@@ -39,7 +42,7 @@ assert.equal(chooseContinueSpeaker(["minto"], 1, () => 0, "sumi"), "sumi", "chap
 // 恋人がプレイヤーへ直接語りかける。はじめの自問（（））は置かない。
 const width = text => [...text].reduce((n, c) => n + (/[\x20-\x7e]/.test(c) ? .5 : 1), 0);
 const manifest = JSON.parse(readFileSync(new URL("../data/manifest.json", import.meta.url), "utf8"));
-assert.deepEqual(Object.keys(LOVER_CONTINUE_SCRIPTS), ["tsumugi", "minto", "rio", "ageha", "samechan", "mashiro", "hiyori"]);
+assert.deepEqual(Object.keys(LOVER_CONTINUE_SCRIPTS), ["tsumugi", "minto", "rio", "ageha", "samechan", "mashiro", "hiyori", "noor"]);
 for (const [id, s] of Object.entries(LOVER_CONTINUE_SCRIPTS)) {
   assert.equal(s.speaker, id); assert.equal(s.duration, 20); assert.equal(s.audio, null); assert.equal(s.id, `lover_${id}`);
   assert.deepEqual(s.cues.map(c => c.at), [0, 1.8, 4.2, 7, 10.3, 13.6, 16.5]);
@@ -52,25 +55,22 @@ for (const [id, s] of Object.entries(LOVER_CONTINUE_SCRIPTS)) {
   assert.match(s.cues.at(-1).text, /(？|\?|ですか)$/, `${id}: the last line hands the decision back`);
   // 連敗の短縮 [0,2,5,6] でも単独で読める行だけが残る（index 2・5 は前の行を受けない）。
   for (const index of [2, 5]) assert.doesNotMatch(s.cues[index].text, /^(それ|そう|でも|だから)/, `${id}: cue ${index} must stand alone`);
-  // 使う表情は現行の立ち絵に実在し、新版を使う人物は新版にも全表情と顔の測定値がそろう。
+  // 表情の近似も本編と共通。quick CI では画像本体を展開しないので Git の登録を確認する。
   const faces = new Set([...s.cues.map(c => c.face), ...Object.values(s.reactions).flatMap(r => r.faces)]);
-  // 現行の立ち絵に無い表情は portraitInfo と同じ近い表情へ寄せる（excited→smile 等）。
-  const near = { excited: "smile", smug: "smile", wink: "smile", evil: "serious", thinking: "serious", intense: "serious" };
+  const paths = new Set();
   for (const face of faces) {
-    const classic = manifest.portraits[id].faces.includes(face) ? face : near[face];
-    assert(classic && manifest.portraits[id].faces.includes(classic), `${id}: classic face ${face}`);
-    assert(manifest.continuePortraits[id][classic], `${id}: classic framing ${face}`);
+    const latest = resolvePortrait(manifest, id, face, "latest");
+    assert(latest, `${id}: portrait for ${face}`);
+    assert.equal(latest.face, id === "ageha" && face === "excited" ? "smile" : face);
+    assert.match(latest.rel, /^sprites\/character_variants\/new\/handdrawn\//);
+    assert(manifest.continuePortraitVariants.new[id]?.[latest.face], `${id}: framing for ${latest.face}`);
+    paths.add(`remake/img/${latest.rel}`);
   }
-  const variant = manifest.portraitVariants.new[id], framing = manifest.continuePortraitVariants.new[id];
-  const complete = [...faces].every(face => variant?.faces?.includes(face) && framing?.[face]);
-  assert.equal(complete, ["tsumugi", "minto", "rio", "samechan", "mashiro", "hiyori"].includes(id), `${id}: new-version coverage changed; update the expected list (framing comes from portrait_metrics styles.new)`);
+  const tracked = execFileSync("git", ["ls-files", "--error-unmatch", "--", ...paths],
+    { cwd: new URL("../../", import.meta.url), encoding: "utf8" }).trim().split("\n");
+  assert.deepEqual(tracked, [...paths].sort());
 }
 assert.equal(LOVER_CONTINUE_SCRIPTS.tsumugi.cues.at(-1).face, "smile", "Tsumugi's dark last beat should smile");
 assert.equal(LOVER_CONTINUE_SCRIPTS.minto.cues[0].face, "ura_surprise", "romance Minto uses private pose");
-// quick CI intentionally omits image bytes; require tracked assets for Hiyori's faces even in sparse checkout.
-for (const face of new Set([...LOVER_CONTINUE_SCRIPTS.hiyori.cues.map(c => c.face), ...Object.values(LOVER_CONTINUE_SCRIPTS.hiyori.reactions).flatMap(r => r.faces)])) {
-  const asset = `remake/img/sprites/characters/hiyori/chr_hiyori_${face}.webp`;
-  assert.equal(execFileSync("git", ["ls-files", "--error-unmatch", "--", asset], { cwd: new URL("../../", import.meta.url), encoding: "utf8" }).trim(), asset);
-}
-console.log("PASS: Sumi-or-lover selection (even share, no repeats, no chapter-one Minto, no strangers), seven lines (previous-version scripts), faces and framing present");
+console.log("PASS: Sumi-or-lover selection, eight seven-line lover scripts, latest art and framing present");
 

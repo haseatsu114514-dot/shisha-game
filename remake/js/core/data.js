@@ -431,6 +431,10 @@ export function makingUrl(name) {
 
 export function bgmUrl(key) {
   const files = DB.manifest.bgm || [];
+  // コンティニュー側の音量と先読みの扱いを保ち、修羅場と同じ音源を使う。
+  if (key === "bgm_continue_urgent" && files.includes("bgm_pinch.bgm")) {
+    return `${ROOT}assets/audio/bgm/bgm_pinch.bgm`;
+  }
   const file = [`${key}.bgm`, `${key}.mp3`].find((name) => files.includes(name));
   if (file) return `${ROOT}assets/audio/bgm/${file}`;
   // 単独の試遊ページは全データを読まない。そこで使う既知の4曲だけ解決する。

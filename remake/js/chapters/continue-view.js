@@ -1,24 +1,15 @@
 // CONTINUEの描画。台本・抽選・遷移から独立させ、1行のテロップを文字ごとに出す。
 // 2026-11-13 オーナー決定（#2524・CV61）: 本編の既定は C 漫画の大ゴマ（layout:"manga"・continue-looks.js）。
-// 前の版の neon（筆文字・円形HUD・鋭角ボタン）と保留中の A 熾火（ember）も残す。立ち絵は continuePortraitStyle で新バージョン。
+// 前の版の neon（筆文字・円形HUD・鋭角ボタン）と保留中の A 熾火（ember）も残す。
 import { el } from "../core/util.js";
 import { TOURNAMENT_DAY } from "../core/rules.js";
 import { createNeonClock, createNeonAtmosphere } from "./continue-neon.js";
 import { CONTINUE_LOOKS, decorateContinueLook } from "./continue-looks.js";
 import { DB, img, portraitInfo } from "../core/data.js";
 
-/**
- * CONTINUEで使う立ち絵の画風。新版（portraitVariants.new）に台本の全表情と顔の測定値がそろう人物だけ新版を使い、
- * 1表情でも欠ける人物は現行で統一する（表情ごとに画風が混ざらないようにする）。#2524 オーナー「キャラも新バージョンを出したい」。
- * 顔の測定値は manifest.continuePortraitVariants.new（remake/tools/build_manifest.py）。
- */
-export function continuePortraitStyle(speaker, faces, style = "new") {
-  const folder = speaker === "oneesan" ? "minto" : speaker;
-  const variant = DB.manifest.portraitVariants?.[style]?.[folder];
-  const framing = DB.manifest.continuePortraitVariants?.[style]?.[folder];
-  const list = Array.isArray(faces) && faces.length ? faces : ["normal"];
-  return variant && framing && list.every(face => variant.faces?.includes(face) && framing[face]) ? style : "classic";
-}
+// 本編の「最新版」と同じ素材を使う。表示と先読みで同じ画風を指定する。
+export const CONTINUE_PORTRAIT_STYLE = "latest";
+
 export function continueFraming(info) {
   if (!info) return null;
   const table = info.style && info.style !== "classic" ? DB.manifest.continuePortraitVariants?.[info.style] : DB.manifest.continuePortraits;
@@ -46,9 +37,7 @@ export function createContinueView({ script, speaker, character, chapter, lover 
   const backCount = layout === "back-count" || classicBack;
   const topActions = layout === "top" || layout === "back-count";
   const art = name => img(`ui/continue/${name}.png`);
-  const faces = [...new Set([...script.cues.map(cue => cue.face), ...Object.values(script.reactions || {}).flatMap(r => r.faces || [])])];
-  const style = continuePortraitStyle(speaker, faces);
-  const portrait = portraitInfo(speaker, script.cues[0].face, style);
+  const portrait = portraitInfo(speaker, script.cues[0].face, CONTINUE_PORTRAIT_STYLE);
   const image = portrait
     ? el("img.go-sumi-img", { src: portrait.src, alt: character, draggable: "false" })
     : el("div.go-sumi-fallback", { text: character });
@@ -105,7 +94,7 @@ export function createContinueView({ script, speaker, character, chapter, lover 
   const subLabel = inner ? el("span.go-inner-sub", { text: "CONTINUE?", "aria-hidden": "true" }) : null;
   const title = el("h1.go-title", { "aria-label": heading }, [...(subLabel ? [subLabel] : []), titleLabel, ...(titleImage ? [titleImage] : []), finalImage]);
   const root = el("div.end-screen.gameover", { role: "region", "aria-label": "大会のコンティニュー",
-    dataset: { test: "game-over", variant: script.id, speaker, lover: String(lover), portraitStyle: portrait?.style || "classic",
+    dataset: { test: "game-over", variant: script.id, speaker, lover: String(lover), portraitStyle: CONTINUE_PORTRAIT_STYLE,
       layout: look || (neon ? "neon" : inner ? "inner" : classicBack ? "bottom-back-count" : backCount ? "back-count" : topActions ? "top" : "bottom"),
       background: background === "stage" ? "stage" : "purple", phase: "speaking" } }, [
     el("div.go-veil", { "aria-hidden": "true" }),
@@ -175,7 +164,7 @@ export function createContinueView({ script, speaker, character, chapter, lover 
     shown = n;
   }
   function face(name, beat = true) {
-    const info = portraitInfo(speaker, name, style);
+    const info = portraitInfo(speaker, name, CONTINUE_PORTRAIT_STYLE);
     if (info && portrait && image.getAttribute("src") !== info.src) { image.src = info.src; framePortrait(info); }
     root.dataset.emotion = name;
     if (beat) {

@@ -610,7 +610,7 @@
   "bg_yuzugaya_c_station.webp",
   "bg_yuzugaya_c_station_night.webp",
   "bg_yuzugaya_kumicho.webp",
-  "bg_yuzugaya_sento.webp",
+  "bg_yuzugaya_sento.png",
   "bg_yuzugaya_shop.webp",
   "bg_yuzugaya_trpg.webp",
   "eden.png",
@@ -1213,6 +1213,23 @@
     "cx": 0.45982,
     "top": 0.13917,
     "size": 0.18
+   }
+  },
+  "noor": {
+   "normal": {
+    "cx": 0.45815,
+    "top": 0.01,
+    "size": 0.15583
+   },
+   "smile": {
+    "cx": 0.45815,
+    "top": 0.01083,
+    "size": 0.15583
+   },
+   "surprise": {
+    "cx": 0.45815,
+    "top": 0.00833,
+    "size": 0.15917
    }
   }
  },
@@ -3175,6 +3192,7 @@
   "backgrounds/bg_volk_shop_day.png",
   "backgrounds/bg_yohaku_shop.png",
   "backgrounds/bg_yohaku_shop_day.png",
+  "backgrounds/bg_yuzugaya_sento.png",
   "backgrounds/eden.png",
   "backgrounds/kemurikusa.png",
   "backgrounds/peppermint.png",
@@ -6803,6 +6821,48 @@
      "cx": 0.57254,
      "top": 0.14167,
      "size": 0.15667
+    }
+   },
+   "noor": {
+    "blush": {
+     "cx": 0.46205,
+     "top": 0.04583,
+     "size": 0.16167
+    },
+    "normal": {
+     "cx": 0.46205,
+     "top": 0.04583,
+     "size": 0.16167
+    },
+    "sad": {
+     "cx": 0.46205,
+     "top": 0.04583,
+     "size": 0.16167
+    },
+    "serious": {
+     "cx": 0.46205,
+     "top": 0.04583,
+     "size": 0.16167
+    },
+    "smile": {
+     "cx": 0.46205,
+     "top": 0.04583,
+     "size": 0.16167
+    },
+    "surprise": {
+     "cx": 0.46205,
+     "top": 0.04583,
+     "size": 0.16167
+    },
+    "swim_normal": {
+     "cx": 0.46205,
+     "top": 0.04583,
+     "size": 0.16167
+    },
+    "swim_smile": {
+     "cx": 0.46205,
+     "top": 0.04667,
+     "size": 0.16167
     }
    }
   }
