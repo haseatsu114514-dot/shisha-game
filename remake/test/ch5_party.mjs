@@ -206,7 +206,7 @@ assert(!partyScenes(routes, save(["tsumugi", "rio"], ["rio"]), "rio").scenes.inc
 // 台本の導入は、打ち上げの後（印あり）とスタッフロールの後（印なし）で出し分ける。以降の行は同じ。
 const cover = dialogues[routes.conflict.aftercare];
 assert.deepEqual(cover.lines[0], { type: "condition", condition_type: "flag", flag: "_ch5_party_sumi_cover", next_true: "intro_party", next_false: "intro_ending" });
-assert.match(cover.branches.intro_party[0].text, /^打ち上げから何日かが過ぎた夜/);
+assert.match(cover.branches.intro_party[0].text, /^みんなが帰ったあとのtonariで/);
 assert.match(cover.branches.intro_ending[0].text, /^最後の一人と話した夜/);
 // 絵が届くまで（PENDING_PORTRAIT_STILLS）は URL を返さず、立ち絵のまま読む（404 と空の絵の枠を出さない）。ほかの縦の絵には効かない。
 // 絵を remake/img/cgs/portrait/ に置いたら、PENDING_PORTRAIT_STILLS から外す（外し忘れると、置いた絵が出ないままになるので、ここで止める）。
