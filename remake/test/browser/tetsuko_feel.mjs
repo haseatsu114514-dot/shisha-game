@@ -11,7 +11,7 @@
 // 本編の入口・確定（回復12・来訪1回）は ch3_tokyo_daily.mjs、専用テーマと基本画面の文字は tetsuko_theme.mjs が見る。
 // ここは画面を直接開く（本編の道のりを通らない短い検査）。確定は、同じ確定点 settleTetsukoTime をページの中で呼んで確かめる。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { baseURL, suite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 // 開いた直後の自律行動（おねだり・見つけたしぐさ）が落ち着くのを少し待つ（ごきげんの数え方は変えない）。
@@ -68,6 +68,68 @@ async function leaveAndSettle(page) {
 }
 
 await suite("tetsuko-feel", async check => {
+  await check("tetsuko-mashiro-visitors-and-tomorrows-food", async page => {
+    const get = id => page.locator(dt("tetsuko-" + id));
+    await open(page, { day: 32, record: { props: { floor: "ball", bench: "cushion" },
+      visitors: { visits: { calico: 2, tuxedo: 2 }, foodDay: 32 } } });
+    const guide = page.locator(dt("activity-tutorial"));
+    await guide.waitFor();
+    assert.equal(await guide.getAttribute("data-speaker"), "mashiro");
+    const next = guide.locator(dt("activity-tutorial-next"));
+    await next.waitFor();
+    while (await next.isVisible()) await next.tap();
+    assert.match(await guide.textContent(), /ボスの器/);
+    await guide.locator(dt("activity-tutorial-go")).tap();
+    assert.match(await get("caption").textContent(), /ましろ「あ、ダブアポ/);
+    assert.match(await page.locator(".tt-line").innerText(), /うちはシーシャ屋だ/);
+    await get("guest-double_apple").tap();
+    assert.match(await get("caption").textContent(), /てつこに真ん中を空け/);
+    await get("book").tap();
+    await get("book-switch").tap();
+    await get("card-double_apple").tap();
+    assert.match(await get("book-panel").innerText(), /座布団を右、左とふみふみ/);
+    await get("panel-close").tap();
+    await get("time-back").tap();
+    await get("leave-food").check();
+    await get("quit-confirm").tap();
+    await page.waitForFunction(() => window.__tetsukoResult);
+    const foodDay = await page.evaluate(async () => {
+      const time = await import("./js/minigames/tetsuko-time.js");
+      time.settleTetsukoTime(window.__tetsukoValue, window.__tetsukoResult);
+      return window.__tetsukoValue.flags._tetsuko_time.visitors.foodDay;
+    });
+    assert.equal(foodDay, 33);
+    await open(page, { again: true });
+    await get("visitors").locator("button").first().waitFor();
+    assert.equal(await guide.count(), 0, "ましろの案内は初回だけ");
+    for (const action of ["pet", "treat", "brush", "play", "play", "play", "play", "brush", "pet"]) {
+      if (await get("time-screen").getAttribute("data-gathering") === "true") break;
+      if (await get(action).isEnabled()) await get(action).tap();
+      await page.waitForTimeout(350);
+    }
+    await page.locator('[data-test="tetsuko-time-screen"][data-gathering="true"]').waitFor();
+    await get("photo").tap();
+    await get("book").tap();
+    await get("book-switch").tap();
+    await get("card-gathering").tap();
+    assert.match(await get("book-panel").innerText(), /裏口の猫集会/);
+    assert(await page.locator(".tt-group-photo img").count() >= 2, "集合写真に常連たちが写る");
+  }, { pageEntry: baseURL + "?look=vertical", pageReadySelector: '[data-test="vt-title-menu"]',
+    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+
+  await check("tetsuko-grape-at-the-back-door", async page => {
+    await open(page, { day: 32, record: { props: { floor: "tunnel", bed: "bed" },
+      visitors: { visits: { calico: 1 }, foodDay: 32 } } });
+    await page.locator(dt("activity-tutorial-skip")).tap();
+    const grape = page.getByRole("button", { name: "グレープの様子を見る" });
+    assert(await grape.locator("img").evaluate(async img => { await img.decode(); return img.naturalWidth > 0; }));
+    assert.match(await page.locator(dt("tetsuko-caption")).textContent(), /ましろ「ムカイさん、グレープ/);
+    assert.match(await page.locator(".tt-line").innerText(), /グレープのいつもの席/);
+    await grape.tap();
+    assert.match(await page.locator(dt("tetsuko-caption")).textContent(), /しっぽを鼻に/);
+  }, { pageEntry: baseURL + "?look=vertical", pageReadySelector: '[data-test="vt-title-menu"]',
+    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+
   for (const phone of [false, true]) await check(`tetsuko-shutter-and-captions-${phone ? "phone" : "desktop"}`, async page => {
     const shot = page.locator(dt("tetsuko-photo"));
     const note = page.locator(".tt-toast");

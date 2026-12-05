@@ -502,3 +502,9 @@ Codex が #3243 の候補14枚を Draft PR #3248 に入れ、「背景が #FF00F
 | `assets/ui/tetsuko/cat_stretch.png` | 1024×768 | `e05d35f1d039c2f972c90a4c38c808ae77f76355a2224186c6749f32171c3cb3` |
 
 これで、#2690・#3214 で頼んだしぐさの絵（16枚）がすべてそろった。
+
+## 裏口に通う猫
+
+2026-12-05のオーナー依頼。生成した透過原画 `originals/backdoor_visitors.png` の上段はトントンとパス、下段はぬきあしとこまね。`originals/double_apple_cat.png` はダブアポの単体原画。アダムを思わせる赤と青りんごの緑を、白い短毛に自然に生えるぶちとして描いた。`originals/grape_cat.png` はグレープの単体原画。濃いぶどう色の縞と薄紫の足先を持ち、しっぽで鼻を隠して丸くなる。
+
+ゲームでは個体ごとに透明余白を詰め、長辺340pxのWebPにした `remake/img/ui/tetsuko/guest_*.webp` を裏口と手帳で共用する。

@@ -265,3 +265,13 @@
   #stage .tetsuko-time .tt-bond-detail .tt-paws { justify-self: end; }
   #stage .tetsuko-time .tt-bond-detail .tt-gift-list { grid-column: 1 / -1; }
 }
+
+#stage .tt-book-head .tt-visitor-tab { min-height: calc(42 * var(--u)); padding: 0 calc(8 * var(--u)); font-size: var(--fs-sub); }
+#stage .tt-visitor-detail .tt-polaroid > .tt-guest-portrait { width: 100%; height: calc(72 * var(--u)); }
+#stage .tetsuko-time .tt-page.left .tt-visitor-cards { grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); }
+#stage .tetsuko-time .tt-page.left .tt-visitor-cards[data-with-photo="true"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#stage .tt-visitor-cards .tt-card { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; }
+#stage .tetsuko-time .tt-visitor-cards .tt-card .tt-thumb { height: 100%; max-height: calc(72 * var(--u)); }
+#stage .tt-visitor-cards .tt-card b { position: static; width: auto; height: auto; clip-path: none;
+  white-space: normal; font-size: var(--fs-sub); line-height: 1.2; }
+#stage .tt-page.right .tt-visitor-detail .tt-group-photo { width: 88%; height: clamp(calc(86 * var(--u)), 12cqh, calc(138 * var(--u))); margin: 0 auto; }
