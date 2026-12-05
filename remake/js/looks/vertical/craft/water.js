@@ -42,6 +42,8 @@ const POUR_SVG = `<svg class="vtc-tool vtc-tool-pour" viewBox="0 0 100 100" aria
 const DRAIN_SVG = `<svg class="vtc-tool vtc-tool-drain" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(100 0) scale(-1 1)"><defs><clipPath id="vtc-drain-in"><path transform="translate(58 56) rotate(-40) translate(-50 -75)" d="${BOTTLE_PATH}Z"/></clipPath></defs>
   <rect x="0" y="60" width="100" height="40" clip-path="url(#vtc-drain-in)"/><g transform="translate(58 56) rotate(-40) translate(-50 -75)">${BOTTLE_ICON}</g>
   <g class="vtc-gl-drop"><path d="M25 46C25 46 19.5 53.5 19.5 56.5A5.5 5.5 0 0 0 30.5 56.5C30.5 53.5 25 46 25 46Z"/><path d="M22 66C22 66 17.5 71.5 17.5 74A4.5 4.5 0 0 0 26.5 74C26.5 71.5 22 66 22 66Z"/></g></g></svg>`;
+// 押していない間の減衰（既定は slope 1.5・波 1.7 で、水面の傾きが 6〜7 秒ゆれ続けた）。slope はバネ 46（臨界減衰 ≒13.6）に対し 10 で、約 0.6 秒で平らに戻る。
+const SETTLE_SLOPE_DAMP = 10, SETTLE_WAVE_DAMP = 7;
 const LIVE = { pour: '[data-test="water-pour"]', drain: '[data-test="water-drain"]', ok: '[data-test="water-confirm"]' };
 let uid = 0;
 // 本編の説明（チュートリアルの初回と「？」。TUTORIAL_STEP_HELP.water）。この文の時は段を分けて、指す所を決める
@@ -170,6 +172,15 @@ export const waterView = {
       const N = 28, DX = BOTTLE.w / (N - 1), still = !!motion?.matches;
       const pouring = flow === "pour", draining = flow === "drain";
       const target = targetAngle(flow, tilt), av0 = S.angV;
+      // 注ぐ・こぼすを押していない間（ボトルがまっすぐな時）は、水面を早く平らに落ち着かせる（#4873）。
+      // 押している間（注ぐ 8°・こぼす 8〜34°）の揺れは従来どおり。まっすぐな時の判定の基準は「水面が水平で、軸の位置が水量どおりの高さ」。
+      const settling = flow === "stopped";
+      if (settling && Math.abs(S.ang) <= .05 && Math.abs(S.angV) <= .02 && Math.abs(S.slope) <= .002 && Math.abs(S.slopeV) <= .002
+        && S.h.every(v => Math.abs(v) <= .04) && S.v.every(v => Math.abs(v) <= .04)) {
+        // 揺れが見えなくなったら、残りの傾き・波をぴったり 0 にする（水面は目安の線と平行・水量どおりの高さで止まる）
+        S.ang = S.angV = S.slope = S.slopeV = 0; S.h.fill(0); S.v.fill(0);
+      }
+      const slopeDamp = settling ? SETTLE_SLOPE_DAMP : 1.5, waveDamp = settling ? SETTLE_WAVE_DAMP : 1.7;
       S.angV += ((target - S.ang) * 70 - S.angV * 15) * dt; S.ang += S.angV * dt;
       const ang = S.ang;
       const yLocal = waterY(wl), [axisX, level] = tiltPoint(BOTTLE.cx, yLocal, ang);
@@ -194,12 +205,12 @@ export const waterView = {
       }
       const steps = Math.max(1, Math.ceil(dt / (1 / 240))), d = dt / steps;
       for (let k = 0; k < steps; k++) {
-        S.slopeV += (-S.slope * 46 - S.slopeV * 1.5) * d + (S.angV - av0) / steps * 0.016;
+        S.slopeV += (-S.slope * 46 - S.slopeV * slopeDamp) * d + (S.angV - av0) / steps * 0.016;
         if (hitting && !still) S.slopeV += (Math.random() - 0.5) * 1.6 * d;
         S.slope += S.slopeV * d;
         for (let i = iL; i <= iR; i++) {
           const hl = S.h[i > iL ? i - 1 : i], hr = S.h[i < iR ? i + 1 : i];
-          S.v[i] += ((hl + hr - 2 * S.h[i]) * 620 - S.h[i] * 16 - S.v[i] * 1.7) * d;
+          S.v[i] += ((hl + hr - 2 * S.h[i]) * 620 - S.h[i] * 16 - S.v[i] * waveDamp) * d;
         }
         if (hitting && !still) S.v[iS] += 1800 * d;
         for (let i = iL; i <= iR; i++) S.h[i] = Math.max(-16, Math.min(16, S.h[i] + S.v[i] * d));

@@ -2895,6 +2895,38 @@ await suite("look_vertical", async (check) => {
     await page.waitForFunction(() => window.vtStepDone);
   }, { ...TALL, pageEntry: entry });
 
+  // #4873: 注ぐ・こぼすを離してボトルがまっすぐに戻ったら、水面も水平（左右の高さが同じ）になり、軸の位置の高さが水量どおり
+  // （青い水面＝点線の水位の線）で止まる。以前は水面の傾き・波が 6〜7 秒ゆれ続け、まっすぐなのに目安の線とずれて見えた。
+  await check("water-surface-flat-when-bottle-straight", async page => {
+    await waitScene(page, "title");
+    await runCraftStep(page, { module: "./js/craft/water-view.js", fn: "stepWater", setup: { onboarding: true, water: 0.3 } });
+    await page.locator(`${t("vt-water-pour")}:not([disabled])`).waitFor();
+    await holdShell(page, "vt-water-pour", 350);
+    await page.waitForFunction(() => document.querySelector('#screen [data-test="water-step"]').dataset.flow === "stopped");
+    const surface = () => page.evaluate(() => {
+      const ys = [...document.querySelector(".vtc-w-surf").getAttribute("d").matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(m => Number(m[2]));
+      const level = Number(document.querySelector(".vtc-w-level").getAttribute("d").match(/M0 (-?[\d.]+)/)[1]);
+      return { spread: Math.max(...ys) - Math.min(...ys), offset: Math.abs(ys.reduce((a, b) => a + b, 0) / ys.length - level),
+        angle: parseFloat(document.querySelector(".vtc-glass").style.transform.slice(7)) };
+    });
+    // 離した直後は注いだ水の揺れが残る。数秒のうちに、まっすぐ（0°）・水平・水量どおりの高さに落ち着く
+    await page.waitForFunction(() => {
+      const ys = [...document.querySelector(".vtc-w-surf").getAttribute("d").matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(m => Number(m[2]));
+      return Math.max(...ys) - Math.min(...ys) < 0.05 && parseFloat(document.querySelector(".vtc-glass").style.transform.slice(7)) === 0;
+    }, null, { timeout: 4500 });
+    const rest = await surface();
+    assert(rest.spread < 0.05 && rest.offset < 0.1 && rest.angle === 0, `straight bottle, level surface: ${JSON.stringify(rest)}`);
+    await page.waitForTimeout(600);
+    const later = await surface();
+    assert(later.spread === rest.spread && later.angle === rest.angle && Math.abs(later.offset - rest.offset) < 1e-6, `and it stays put: ${JSON.stringify(later)}`);
+    // 目安の黄色い線は、水量が目安の真ん中（0.50）の時の水面の高さ。水面もまっすぐな時はその高さ基準で並ぶ
+    const aim = await page.evaluate(() => Number(document.querySelector(".vtc-w-target").getAttribute("d").match(/M0 (-?[\d.]+)/)[1]));
+    const level = await page.evaluate(() => Number(document.querySelector('[data-test="water-meter"]').getAttribute("aria-valuenow")) / 100);
+    const surfaceY = await page.evaluate(() => Number(document.querySelector(".vtc-w-level").getAttribute("d").match(/M0 (-?[\d.]+)/)[1]));
+    // 水量 1% あたり 6.552（絵の中の高さ。waterY = 底 − 水量×(底−上)×1.2）
+    assert(Math.abs((aim - surfaceY) / 6.552 - (level - 0.5) * 100) < 0.01, `target line is at q=0.50 and the surface at q=${level}`);
+  }, { ...TALL, pageEntry: entry });
+
   await check("craft-water-in-the-shell", async (page) => {
     // 水入れ（VPN31）: 縦の作る場面の流し台とボトル。外枠の「注ぐ」「こぼす」の長押しを本編のボタンへ pointerdown／pointerup で中継し、
     // 本編の水量（毎フレーム読む）がボトルの水面になる。「決定」で本編の水入れが終わり、水量が cs.water に入る
@@ -3095,7 +3127,7 @@ await suite("look_vertical", async (check) => {
       return positions.size === 6;
     });
     assert(aligned, "the visible needle follows the scoring cursor on every moving frame");
-    let pressed = null;
+    let pressed = null, ring = null;
     for (let i = 0; i < 60; i++) {
       const view = await page.evaluate(() => {
         const pill = document.querySelector('[data-test="vt-holes-next"]');
@@ -3116,6 +3148,12 @@ await suite("look_vertical", async (check) => {
           const cursor = document.querySelector('#screen [data-test="hole-needle"]');
           return { live: cursor.classList.contains("pressing"), shell: document.querySelector('[data-test="vt-holes-poke"]').classList.contains("pressing") };
         });
+        // #4874: 押している長さに比例して、針先のまわりの環が満ちていく（連続）。押した直後は空で、押し進むほど満ちる
+        await page.waitForFunction(() => parseFloat(document.querySelector('#screen [data-test="hole-needle"]').style.getPropertyValue("--press")) > 0.1);
+        ring ??= await page.evaluate(() => {
+          const arc = document.querySelector(".vtc-press-arc");
+          return { opacity: arc.getAttribute("opacity"), filled: 1 - parseFloat(arc.getAttribute("stroke-dashoffset")) / (2 * Math.PI * 12) };
+        });
       });
       // 穴が増えたら、外枠が本編に追いつくまで待つ（外枠の写しは本編が変わった次のフレーム。「刺す」の離しはフレームの中で本編へ送るので、
       // 本編の穴の数だけを見て次へ進むと、まだ出ていない「次のリングへ」「結果へ」を見落として、刺せない「刺す」を押してしまう）
@@ -3125,6 +3163,7 @@ await suite("look_vertical", async (check) => {
       }, view.live);
     }
     assert.deepEqual(pressed, { live: true, shell: true }, "holding the shell's button holds the game's punch");
+    assert(ring && ring.opacity === "1" && ring.filled > 0.05 && ring.filled < 1, `the press ring fills with the press length: ${JSON.stringify(ring)}`);
     // 結果の札: 本編の結果の札を写し、「確認して次の工程へ」で本編の工程が終わる。開けた穴は絵に残る
     await page.locator(`${t("vt-craft-result")}:not([hidden])`).waitFor();
     const result = await page.evaluate(() => ({

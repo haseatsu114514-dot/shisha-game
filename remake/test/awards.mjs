@@ -19,7 +19,10 @@ const { kujiTicketsPerDraw } = await import("../js/core/rules.js");
 const root = new URL("../", import.meta.url);
 // CI の quick は画像を取り出さない sparse checkout なので、Git に登録済みの絵も「ある」と数える
 let tracked = new Set();
-try { tracked = new Set(execFileSync("git", ["ls-files", "--", "img/ui/awards"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean)); } catch { /* git なし */ }
+try { tracked = new Set(execFileSync("git", ["ls-files", "--", "img/ui/awards"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean)); }
+catch (error) { // sandbox が spawnSync を EPERM としても、終了済み git の stdout は返る
+  tracked = new Set((typeof error.stdout === "string" ? error.stdout : "").split("\n").filter(Boolean));
+}
 const hasFile = rel => fs.existsSync(new URL(rel, root)) || tracked.has(rel);
 const events = [];
 on("award-earned", e => events.push(e.id));
@@ -107,12 +110,66 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
   // 人ごと: 締めくくりが第3章以降（東京・ドバイの短い期間）の人はシルバー、第1〜2章からの人はブロンズ
   const late = ["mashiro", "ayatori", "steve", "volk", "master_hookah", "da_silva", "sheikh", "noor"];
   for (const c of D.AWARD_CHARACTERS) assert.equal(tierOf(`bond_${c.id}`), late.includes(c.id) ? "silver" : "bronze", c.id);
-  assert.deepEqual(D.AWARD_TIER_ORDER, ["platinum", "gold", "silver", "bronze"]);
-  // 隠しアワードは博士戦と恋愛の2つ
+  assert.deepEqual(D.AWARD_TIER_ORDER, ["bronze", "silver", "gold", "platinum"]);
+  // 隠しアワードは終盤の勝負と恋愛の2つ
   assert.deepEqual(D.AWARDS.filter(a => a.hidden).map(a => a.id).sort(), ["ch5_win", "two_timer"]);
 }
 
-// ---- ギャラリーの未獲得ヒント: 23個すべてに手がかりを出し、名前や先の固有名を漏らさない
+// ---- 一覧の章段階と等級順。先の章の文面・絵・報酬は章到達まで見せない。
+{
+  class FakeNode {
+    constructor(tag) { this.tag = tag; this.children = []; this.attrs = {}; this.dataset = {}; this.classList = { add() {} }; this.style = { setProperty() {} }; }
+    append(...children) { this.children.push(...children); }
+    setAttribute(key, value) { this.attrs[key] = value; }
+    addEventListener() {}
+  }
+  const previousNode = globalThis.Node, previousDocument = globalThis.document;
+  globalThis.Node = FakeNode;
+  globalThis.document = { createElement: tag => new FakeNode(tag), createTextNode: text => Object.assign(new FakeNode("#text"), { textContent: text }) };
+  try {
+    const { galleryAwardsPanel, awardRevealStage, awardReachedChapter } = await import("../js/scenes/gallery.js");
+    const one = Object.assign(core.newState(), { chapter: 1, phase: "daily" });
+    const fiveIntro = Object.assign(core.newState(), { chapter: 5, phase: "opening" });
+    const fiveContest = Object.assign(core.newState(), { chapter: 5, phase: "tournament" });
+    assert.equal(awardReachedChapter([one], [4]), 4, "クリア記録から次章の到達を推測しない");
+    assert.equal(awardRevealStage(D.AWARD_BY_ID.ch5_win, { saves: [one] }), "concealed");
+    assert.equal(awardRevealStage(D.AWARD_BY_ID.ch5_win, { saves: [fiveIntro] }), "hint");
+    assert.equal(awardRevealStage(D.AWARD_BY_ID.ch5_win, { saves: [fiveContest] }), "available");
+    assert.equal(awardRevealStage(D.AWARD_BY_ID.bond_sumi, { saves: [fiveContest] }), "concealed", "まだ出会っていない人");
+    assert.equal(awardRevealStage({ ...D.AWARD_BY_ID.ch5_win, earned: true }, { saves: [one] }), "earned", "獲得済みは章に関係なく表示する");
+    for (const award of D.AWARDS.filter(a => a.chapter)) {
+      assert(award.chapter >= 1 && award.chapter <= 5 && award.revealPhase && award.locked, `${award.id}: 章・条件の表示段階とヒント`);
+    }
+    assert.doesNotMatch([D.AWARD_BY_ID.ch5_win.name, D.AWARD_BY_ID.ch5_win.condition, D.AWARD_BY_ID.ch5_win.locked,
+      D.AWARD_BY_ID.ch5_clear.condition].join(" "), /博士|SHISHA-9000|博士戦/, "第5章の終盤を明かさない");
+    const walk = node => [node, ...node.children.flatMap(walk)];
+    const panel = galleryAwardsPanel(A.awardEntries(), { saves: [one] });
+    const rows = walk(panel).filter(n => n.tag === "li");
+    assert.equal(rows.length, D.AWARDS.length);
+    const main = rows.filter(n => !n.dataset.test.startsWith("gal-award-bond_"));
+    assert.deepEqual([...new Set(main.map(n => D.AWARD_BY_ID[n.dataset.test.slice(10)].tier))], [...D.AWARD_TIER_ORDER]);
+    const people = rows.filter(n => n.dataset.test.startsWith("gal-award-bond_")).map(n => n.dataset.test.slice(10));
+    assert.deepEqual(people, D.AWARD_TIER_ORDER.flatMap(tier => D.AWARDS.filter(a => a.kind === "character" && a.tier === tier).map(a => a.id)), "人ごとは等級内で元の人の順");
+    const future = rows.find(n => n.dataset.test === "gal-award-ch5_win");
+    assert.equal(future.dataset.stage, "concealed");
+    assert(walk(future).some(n => n.tag === "span" && n.textContent === "？"), "未来の章の絵は汎用アイコン");
+    assert(!walk(future).some(n => n.attrs.src?.includes("ch5_win")), "未来の章の絵を読み込まない");
+    assert(!walk(future).some(n => n.textContent?.includes("勝負")), "未来の章の条件は伏せる");
+    assert(walk(future).some(n => n.textContent === "報酬：？？？"), "未来の章の報酬も伏せる");
+    const hint = walk(galleryAwardsPanel(A.awardEntries(), { saves: [fiveIntro] })).find(n => n.dataset.test === "gal-award-ch5_win");
+    assert.equal(hint.dataset.stage, "hint");
+    assert(walk(hint).some(n => n.textContent === D.AWARD_BY_ID.ch5_win.locked));
+    assert(!walk(hint).some(n => n.attrs.src?.includes("ch5_win")), "ヒントでも絵は伏せる");
+    const twoAftermath = Object.assign(core.newState(), { chapter: 2, phase: "aftermath" });
+    const available = walk(galleryAwardsPanel(A.awardEntries(), { saves: [twoAftermath] })).find(n => n.dataset.test === "gal-award-ch2_clear");
+    assert.equal(available.dataset.stage, "available");
+    assert(walk(available).some(n => n.attrs.src?.includes("ch2_clear")), "条件段階では通常の絵を見せる");
+    const hiddenAvailable = walk(galleryAwardsPanel(A.awardEntries(), { saves: [fiveContest] })).find(n => n.dataset.test === "gal-award-ch5_win");
+    assert(!walk(hiddenAvailable).some(n => n.attrs.src?.includes("ch5_win")), "隠しアワードは条件段階でも絵を伏せる");
+  } finally { globalThis.Node = previousNode; globalThis.document = previousDocument; }
+}
+
+// ---- ギャラリーの未獲得ヒント: 名前や先の固有名を漏らさない
 {
   const spoilers = [
     "SMOKE CROWN CUP", "HAZE: OPEN CLOUD", "NATIONAL TOKYO", "HAZE: GRAND SMOKE",
