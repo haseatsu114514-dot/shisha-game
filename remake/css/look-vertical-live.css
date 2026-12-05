@@ -218,7 +218,7 @@
 }
 /* 経験値ゲージ（#4865）: 縦の筐体では小さく、ボーナス看板では獲得EXPの下に広く出す */
 :is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) .rw-exp-gauge:not(.in-board) { margin-top: 5px; padding: 3px 7px; gap: 5px; }
-:is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) .rw-exp-gauge:not(.in-board) .rw-exp-lv { font-size: 9px; }
+:is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) .rw-exp-gauge:not(.in-board) .rw-exp-lv { font-size: 12px; }
 :is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) .rw-exp-gauge:not(.in-board) .rw-exp-bar { height: 6px; }
 #stage[data-portrait-scene="reel"] .rw-exp-gauge.in-board {
   position: absolute;
