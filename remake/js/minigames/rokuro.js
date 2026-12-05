@@ -40,9 +40,11 @@ export function runRokuro({ host, signal, muted = false, volume = 0.6, musicVolu
     frame.addEventListener("error", cancel, { once: true });
     function ready() {
       frame.inert = false;
-      frame.focus();
+      frame.focus({ preventScroll: true });
     }
     frame.addEventListener("load", () => {
+      // 入店前のフォーカスで舞台が動くと、ろくろの上端や「戻る」が画面外に出る。
+      frame.closest("#stage")?.scrollTo({ left: 0, top: 0, behavior: "instant" });
       const doc = frame.contentDocument;
       if (!doc?.getElementById("board")) { ready(); return; }
       // ガイドを工房のフレーム内で動かし、その画面の向き・座標で操作を照らす。

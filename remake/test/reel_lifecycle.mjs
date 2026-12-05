@@ -321,11 +321,11 @@ try {
       await page.waitForFunction(({ preview, capped }) => {
         const text = document.querySelector('.rw-bubble')?.textContent || "";
         if (capped) return text.includes('経験値はもう上限だよ');
-        return preview ? text.includes('EXP +15') : /【.+】が/.test(text);
+        return preview ? text.includes('経験値すこし') : /【.+】が/.test(text);
       }, { preview, capped });
       const bubble = await page.locator('.rw-bubble').innerText();
       if (capped) assert.equal(bubble, "経験値はもう上限だよ！");
-      else if (preview) assert.equal(bubble, "ベル！　EXP +15");
+      else if (preview) assert.equal(bubble, "ベル！　経験値すこし！");
       else assert.match(bubble, /【.+】が.+上がった/);
       await waitForSpin(page.evaluate(() => window.savedSpin), "saved result");
       const after = await page.evaluate(() => installSnapshot());
