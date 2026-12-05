@@ -125,34 +125,37 @@ body[data-scene-mood="dread"] #bg::after { content: ""; position: absolute; inse
 .portrait.enter { opacity: 0; translate: 0 24px; }
 .vn-skip .portrait { transition: none; }
 
-/* つむぎの二つのヤンデレ顔に、立ち絵の背後から淡い赤紫の煙を重ねる。 */
+/* つむぎの二つのヤンデレ顔に、立ち絵の輪郭に沿って赤紫の力が立ち上る。 */
 .vn-portraits:has(> .portrait[data-speaker="tsumugi"][data-pos="left"]:is([data-face="yandere"], [data-face="baito_yandere"])) { --aura-x: 30%; }
 .vn-portraits:has(> .portrait[data-speaker="tsumugi"][data-pos="right"]:is([data-face="yandere"], [data-face="baito_yandere"])) { --aura-x: 70%; }
 .vn-portraits:has(> .portrait[data-speaker="tsumugi"]:is([data-face="yandere"], [data-face="baito_yandere"]):not(.enter))::before,
 .vt-actors:has(> .vt-actor[data-id="tsumugi"]:is([data-face="yandere"], [data-face="baito_yandere"]):not(.enter, .leave))::before {
   content: "";
   position: absolute;
-  top: 17%;
+  top: 23%;
   left: var(--aura-x, 50%);
-  width: min(39%, 460px);
-  height: 68%;
-  background:
-    url("../img/vn/tsumugi-yandere-aura.webp") center 18% / contain no-repeat,
-    radial-gradient(ellipse 27% 25% at 25% 53%, #76334f57, transparent),
-    radial-gradient(ellipse 27% 23% at 75% 57%, #76334f4d, transparent);
+  width: min(36%, 425px);
+  height: 64%;
+  background: url("../img/vn/tsumugi-yandere-aura.webp") center / 100% 100% no-repeat;
+  mask-image: linear-gradient(transparent 2%, #000 27%);
   pointer-events: none;
-  opacity: 0.60;
+  opacity: 0.72;
   transform: translateX(-50%);
-  animation: vn-aura-in 0.45s ease-out, vn-aura-drift 6.8s ease-in-out infinite;
+  animation: vn-aura-in 0.28s ease-out, vn-aura-rise 1.65s ease-in-out infinite alternate;
+  transform-origin: center bottom;
   transition: left 0.35s var(--ease-out);
 }
 .vt-actors:has(> .vt-actor[data-id="tsumugi"]:is([data-face="yandere"], [data-face="baito_yandere"]):not(.enter, .leave))::before {
-  top: 20%;
-  width: 82%;
-  height: 68%;
+  top: 16%;
+  width: 94%;
+  height: 69%;
 }
 @keyframes vn-aura-in { from { opacity: 0; } }
-@keyframes vn-aura-drift { 50% { translate: 1.2% -0.8%; scale: 1.015; } }
+@keyframes vn-aura-rise {
+  0% { translate: 0 1%; scale: 0.98 0.98; }
+  45% { translate: 0 -0.8%; scale: 1.025 1.01; }
+  100% { translate: 0 -3%; scale: 1 1.055; }
+}
 body.reduce-shake :is(.vn-portraits, .vt-actors)::before { animation: none; transition: none; }
 @media (prefers-reduced-motion: reduce) {
   :is(.vn-portraits, .vt-actors)::before { animation: none !important; transition: none; }
