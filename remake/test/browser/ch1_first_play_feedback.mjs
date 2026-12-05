@@ -1,34 +1,55 @@
 import assert from "node:assert/strict";
-import { suite, assertFits } from "./support.mjs";
+import { suite, assertFits, baseURL } from "./support.mjs";
 
 const id = (page, name) => page.locator(`[data-test="${name}"]`);
-const hint = page => page.getByRole("button", { name: /スミさんのLIMEは今日中なら返信できます/ });
 const touchOptions = { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true };
+// LIMEの導入は縦画面で確かめる（VSO01）。縦の画面は本編のLIMEを写して見せる（looks/vertical/sheet-mirror.js。写しの data-test は "sheet-" 付き）
+const verticalOptions = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: new URL("?look=vertical", baseURL).href };
+// 縦の地図が最初に開くまでは時間がかかる（読み込みしだいで10秒を超える）
+const MAP_LOAD_MS = 40000;
+const sheet = (page, name) => page.locator(`.vt-sheet-host [data-test="sheet-${name}"]`);
+// 縦の写しは横の舞台（#stage）の外にあるので、assertFits ではなく画面の内に収まって文字が溢れないかで見る
+async function fitsScreen(page, name) {
+  const box = await sheet(page, name).evaluate(node => {
+    const r = node.getBoundingClientRect();
+    return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, w: innerWidth, h: innerHeight,
+      overflow: node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1 };
+  });
+  assert(box.left >= -1 && box.top >= -1 && box.right <= box.w + 1 && box.bottom <= box.h + 1 && !box.overflow, `${name}: ${JSON.stringify(box)}`);
+}
 
-async function startDaily(page, { scout = false, day = 1, resume = false } = {}) {
-  await page.evaluate(async ({ scout, day, resume }) => {
+// #4823: スミさんの説明役の一通（旧L21）は削除。第1章の最初のLIMEは、DAY2の最初の自由行動から戻った夜の地図で、つむぎから届く。
+async function startDaily(page, { day = 1, slot = 0, firstLimeFromDay = 0 } = {}) {
+  await page.evaluate(async ({ day, slot, firstLimeFromDay }) => {
     const core = await import("./js/core/state.js");
     const { DB } = await import("./js/core/data.js");
-    const s = resume ? core.load() : core.newGame();
-    if (!resume) {
-      Object.assign(s, { phase: "daily", day, slot: 0 });
-      s.flags[`_morning_${day}`] = true;
-      if (scout) Object.assign(s.flags, { _errand_shop_done: true, _lemon_gift_read: true, _errand_scout_told: true });
-      if (day > 1) Object.assign(s.flags, { _errand_scout_done: true, _c_station_registered: true, _delivery_adam_done: true,
-        _delivery_minto_done: true, _delivery_report_done: true });
-      const msg = DB.lime.find(m => m.id === "L21");
-      s.inbox.push({ id: msg.id, msg, day: 1, chapter: 1, read: false, done: false, replyState: "waiting", log: [] });
+    const s = core.newGame();
+    Object.assign(s, { phase: "daily", day, slot });
+    s.flags[`_morning_${day}`] = true;
+    s.flags._vertical_map_tutorial_done = true; // 縦の地図の操作説明はDAY1の最初の地図で済んでいる
+    if (day > 1) {
+      Object.assign(s.flags, { _errand_shop_done: true, _lemon_gift_read: true, _errand_scout_told: true, _errand_scout_done: true,
+        _c_station_registered: true, _delivery_adam_done: true, _delivery_minto_done: true, _delivery_report_done: true });
+      if (!s.contacts.includes("tsumugi")) s.contacts.push("tsumugi"); // DAY1の取材で交換済み
+    }
+    if (firstLimeFromDay) {
+      const msg = DB.lime.find(m => m.id === "lime_tsumugi_first");
+      s.inbox.push({ id: msg.id, msg, day: firstLimeFromDay, chapter: 1, read: false, done: false, replyState: "waiting", log: [] });
+      s.flags._first_lime_sent = true;
     }
     (await import("./js/vn/engine.js")).vnTest.turbo = true;
     const calendar = await import("./js/daily/calendar.js");
     void calendar.runDaily({ untilDay: 4, nightEvents: {} });
-  }, { scout, day, resume });
+  }, { day, slot, firstLimeFromDay });
 }
 const ledgers = page => page.evaluate(() => {
   const { money, stamina, slot, day } = __remake.state;
   return { money, stamina, slot, day };
 });
-const replyState = page => page.evaluate(() => __remake.state.inbox.find(x => x.id === "L21").replyState);
+const firstLime = page => page.evaluate(() => {
+  const item = __remake.state.inbox.find(x => x.id === "lime_tsumugi_first");
+  return item ? item.replyState : null;
+});
 
 await suite("ch1-first-play-feedback", async check => {
   // 本編経路と同じ桜井版。軽く押すだけの穴と、中央でしっかり押す穴を区別する。
@@ -85,51 +106,43 @@ await suite("ch1-first-play-feedback", async check => {
     if (!hold) assert.match(await page.locator(".rc-lines li").first().innerText(), /短いタップで穴が浅くなった。少し長く押してから離そう/);
   }, hold ? {} : touchOptions);
 
-  await check("touch-read-and-reply", async page => {
+  await check("day1-map-has-no-lime", async page => {
     await startDaily(page);
-    await hint(page).waitFor();
+    await page.locator('[data-test="vt-shell"][data-scene="map"]').waitFor({ state: "attached", timeout: MAP_LOAD_MS });
+    await page.waitForTimeout(400);
+    assert.equal(await id(page, "lime-notice").count(), 0, "DAY1のお使いの地図にLIMEの通知は出ない");
+    assert.equal(await page.locator("#fx > .lime-coach").count(), 0);
+    assert.deepEqual(await page.evaluate(() => __remake.state.inbox), []);
+  }, verticalOptions);
+
+  await check("day2-night-first-lime-tutorial", async page => {
+    await startDaily(page, { day: 2, slot: 1 });
+    await page.locator("#fx > .lime-coach").waitFor({ state: "attached", timeout: MAP_LOAD_MS });
+    await page.getByRole("button", { name: /猫洞つむぎからメッセージが届いています/ }).waitFor({ state: "attached" });
     const before = await ledgers(page);
-    await assertFits(page, '[data-test="lime-notice"]');
-    await hint(page).tap();
-    await id(page, "reply-0").tap();
-    await id(page, "phone-next").tap();
-    await id(page, "phone-close").tap();
-    await id(page, "pin-shop").waitFor();
-    assert.equal(await replyState(page), "replied");
+    assert.equal(await firstLime(page), "waiting");
+    await sheet(page, "coach-lime-bubble").tap();
+    await sheet(page, "lime-tutorial-list").waitFor();
+    await fitsScreen(page, "lime-tutorial-list");
+    await sheet(page, "lime-chat-tsumugi").tap();
+    await sheet(page, "lime-tutorial-thread").waitFor();
+    await fitsScreen(page, "lime-tutorial-thread");
+    await sheet(page, "reply-0").tap();
+    await sheet(page, "phone-next").tap();
+    await sheet(page, "phone-close").tap();
+    await page.locator('[data-test="vt-shell"][data-scene="map"]').waitFor();
+    assert.equal(await firstLime(page), "replied");
     assert.deepEqual(await ledgers(page), before, "LIMEは代金・体力・行動枠を使わない");
-  }, touchOptions);
+    assert.equal(await page.evaluate(() => __remake.state.inbox.length), 1, "最初のLIMEは一通だけ");
+  }, verticalOptions);
 
-  await check("scout-can-ignore-and-hint-is-saved", async page => {
-    await startDaily(page, { scout: true });
-    await hint(page).waitFor();
-    const before = await ledgers(page);
-    await id(page, "pin-naru").click();
-    await id(page, "map-go").waitFor();
-    assert.equal(await replyState(page), "waiting");
-    assert.deepEqual(await ledgers(page), before, "返信を要求せず偵察へ進める");
-    await page.reload();
-    await id(page, "title-new").waitFor();
-    await startDaily(page, { resume: true });
-    await id(page, "pin-naru").waitFor();
-    assert.equal(await hint(page).count(), 0, "旧セーブで一度表示した案内を再表示しない");
-    await id(page, "hud-phone").click();
-    await id(page, "lime-chat-sumi").click();
-    await id(page, "reply-1").click();
-    await id(page, "phone-next").click();
-    await id(page, "phone-close").click();
-    assert.equal(await replyState(page), "replied", "案内を無視してもその日の返信は可能");
-    assert.deepEqual(await ledgers(page), before);
-  });
-
-  await check("day2-first-read-has-expired", async page => {
-    await startDaily(page, { day: 2 });
-    await id(page, "hud-phone").waitFor();
-    const coach = id(page, "coach-lime");
-    await coach.click();
-    await id(page, "lime-chat-sumi").click();
-    await page.getByText("返しそびれた", { exact: true }).waitFor();
-    assert.equal(await id(page, "reply-0").count(), 0);
-    assert.equal(await hint(page).count(), 0);
-    assert.equal(await replyState(page), "expired");
-  });
+  await check("first-lime-reply-expires-next-day", async page => {
+    await startDaily(page, { day: 3, firstLimeFromDay: 2 });
+    await page.locator("#fx > .lime-coach").waitFor({ state: "attached", timeout: MAP_LOAD_MS });
+    await sheet(page, "coach-lime-bubble").tap();
+    await sheet(page, "lime-chat-tsumugi").tap();
+    await page.locator(".vt-sheet-host").getByText("返しそびれた", { exact: true }).waitFor();
+    assert.equal(await sheet(page, "reply-0").count(), 0);
+    assert.equal(await firstLime(page), "expired");
+  }, verticalOptions);
 });
