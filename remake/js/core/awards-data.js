@@ -2,8 +2,10 @@
 // 判定は core/awards.js、画面は core/award-notice.js（獲得の知らせ）と scenes/gallery.js（ギャラリーのアワード）。
 // - tier: bronze / silver / gold / platinum（PlayStation のトロフィーの等級に相当）
 // - kind: game（進行・腕前・収集）／unique（遊び方に名前を付ける）
-// - hidden: 未獲得の間は絵も伏せる（博士戦・恋愛の隠し条件）。名前は全アワードで伏せる
-// - locked: 未獲得の間に出すヒント（物語の先の地名・大会名を伏せる）。無ければ condition をそのまま出す
+// - hidden: 未獲得の間は絵も伏せる。名前は全アワードで伏せる
+// - locked: 未獲得のヒント。chapter / revealPhase のある札は章の導入でヒント、機会が来たら条件を出す
+// - chapter: その札の舞台となる章。未到達なら文面・報酬・絵を伏せる（省略時は全章共通）
+// - revealPhase: その章で条件を見せ始める phase。opening → daily → tournament → aftermath → cleared
 // - 絵は img/ui/awards/<id>.webp（原画と作り方は asset_sources/awards-4619/）
 // - 人ごとのアワード（kind: character・2026-12-02 オーナー「好感度マックスとか恋人になるとか人ごとのトロフィーも欲しいかも」）:
 //   好感度のある19人それぞれの♥5（〇〇との絆）。恋人は♥5にならないとなれないので、恋人のアワードは分けず♥5に一本化した
@@ -16,7 +18,7 @@ export const AWARD_TIERS = Object.freeze({
   gold: Object.freeze({ label: "ゴールド", cup: "img/ui/awards/cup-gold.webp" , frame: "img/ui/awards/tierframe-gold.webp" }),
   platinum: Object.freeze({ label: "プラチナ", cup: "img/ui/awards/cup-platinum.webp" , frame: "img/ui/awards/tierframe-platinum.webp" }),
 });
-export const AWARD_TIER_ORDER = Object.freeze(["platinum", "gold", "silver", "bronze"]);
+export const AWARD_TIER_ORDER = Object.freeze(["bronze", "silver", "gold", "platinum"]);
 /**
  * 等級の決め方（2026-12-03 オーナー「ランク分け再度やって難易度に相応しいのを」）。
  * - ゴールド: 腕前が要る挑戦だけ（SSS・博士戦の勝利・斧の上級S・ラクダの上級大会1位）
@@ -102,40 +104,43 @@ export const AWARDS = Object.freeze([
   // 「最初のアワードはスロット関連は嫌だ」AWD31）。第1章 DAY2 に C.STATION で大会に登録すると、同じ所でパッキーのアプリも入る。
   // 登録とパッキーの最初の一回が済んだ後、はじめて地図に戻った時に出し（daily/calendar.js の chooseSpot）、
   // それまでに取ったアワードの知らせはこの後に回す（core/award-notice.js）。パッキーのアワードの案内（looks/vertical/award-tutorial.js）はここから始まる
-  award("first_entry", "bronze", "game", "エントリー完了", "第1章、C.STATION で SMOKE CROWN CUP に参加登録する。",
-    { locked: "C.STATION の大会の受付へ行く。" }),
+  award("first_entry", "bronze", "game", "エントリー完了", "第1章、C.STATION の大会に参加登録する。",
+    { chapter: 1, revealPhase: "daily", locked: "第1章の街を歩いてみる。" }),
   // 制作ランク（2026-12-03 オーナー「SSとかも届かせたらアワード欲しい」）: S・SS・SSS の三段
   award("craft_s", "bronze", "game", "煙の一つ星", "本編で完成させた一台の最終制作ランクが S 以上になる。"),
   award("craft_ss", "silver", "game", "煙の二つ星", "本編で完成させた一台の最終制作ランクが SS 以上になる。"),
   award("smoke_three_stars", "gold", "game", "煙の三つ星", "本編で完成させた一台の最終制作ランクが SSS になる。"),
-  award("first_crown", "bronze", "game", "最初の王冠", "第1章 SMOKE CROWN CUP の最終順位で1位になる。",
-    { locked: "第1章の大会で1位になる。" }),
-  award("ch1_clear", "bronze", "game", "優勝の、その翌朝", "第1章をクリアする。"),
-  award("ch2_clear", "bronze", "game", "東京への招待状", "第2章をクリアする。HAZE: OPEN CLOUD のあと、東京への招待まで進める。",
-    { locked: "第2章をクリアする。" }),
-  award("ch3_clear", "bronze", "game", "東京からの帰り道", "第3章をクリアする。NATIONAL TOKYO のあとの後日談を最後まで進める。",
-    { locked: "第3章をクリアする。" }),
-  award("ch4_win", "bronze", "game", "砂漠の頂点", "第4章の世界大会 HAZE: GRAND SMOKE の最終順位で1位になる。",
-    { locked: "第4章の大会で1位になる。" }),
-  award("ch4_clear", "bronze", "game", "海を越えた煙", "第4章をクリアする。世界大会のあとの物語を最後まで進める。",
-    { locked: "第4章をクリアする。" }),
-  award("ch5_win", "gold", "game", "博士、この一台です", "第5章の博士戦で SHISHA-9000 に勝つ。",
-    { hidden: true, locked: "第5章の最後の勝負に勝つ。" }),
-  award("ch5_clear", "silver", "game", "最後のひと吸い", "第5章のフィナーレを最後まで読み、章をクリアする。博士戦の勝敗は問わない。",
-    { locked: "第5章をクリアする。" }),
+  award("first_crown", "bronze", "game", "最初の王冠", "第1章の大会の最終順位で1位になる。",
+    { chapter: 1, revealPhase: "tournament", locked: "第1章の大会に挑む。" }),
+  award("ch1_clear", "bronze", "game", "優勝の、その翌朝", "第1章をクリアする。",
+    { chapter: 1, revealPhase: "aftermath", locked: "第1章の物語を進める。" }),
+  award("ch2_clear", "bronze", "game", "東京への招待状", "第2章の物語を最後まで読み、章をクリアする。",
+    { chapter: 2, revealPhase: "aftermath", locked: "第2章の物語を進める。" }),
+  award("ch3_clear", "bronze", "game", "東京からの帰り道", "第3章の物語を最後まで読み、章をクリアする。",
+    { chapter: 3, revealPhase: "aftermath", locked: "第3章の物語を進める。" }),
+  award("ch4_win", "bronze", "game", "砂漠の頂点", "第4章の大会の最終順位で1位になる。",
+    { chapter: 4, revealPhase: "tournament", locked: "第4章の物語を進める。" }),
+  award("ch4_clear", "bronze", "game", "海を越えた煙", "第4章の物語を最後まで読み、章をクリアする。",
+    { chapter: 4, revealPhase: "aftermath", locked: "第4章の物語を進める。" }),
+  award("ch5_win", "gold", "game", "忘れられない一台", "第5章の終盤の勝負に勝つ。",
+    { chapter: 5, revealPhase: "tournament", hidden: true, locked: "第5章の物語を進める。" }),
+  award("ch5_clear", "silver", "game", "最後のひと吸い", "第5章のフィナーレを最後まで読み、章をクリアする。",
+    { chapter: 5, revealPhase: "aftermath", locked: "第5章の物語を進める。" }),
   award("first_lover", "bronze", "game", "ふたりになった日", "告白が実り、初めて誰かと恋人になる。"),
   award("first_shift", "bronze", "game", "おつかれさま、店長代理", "tonari・mukai・ドバイのカフェのどこかで、本編の店番を1回最後まで終えて精算する。",
     { locked: "本編の店番を1回最後まで終えて精算する。" }),
   // 斧とラクダは「段のクリア」（上級A・3位以内）では甘いので、いちばん上の成績にする（2026-12-03 オーナー「ラクダレース3位とか甘すぎるのもあってその辺は1位とかに」）
   award("axe_ace", "gold", "game", "十投の腕前", "本編の斧投げで、上級の10投を S ランクで終える。"),
-  award("camel_win", "gold", "game", "砂上の一番乗り", "本編のラクダレースの上級大会で1位になる。"),
+  award("camel_win", "gold", "game", "砂上の一番乗り", "本編のラクダレースの上級大会で1位になる。",
+    { chapter: 4, revealPhase: "daily", locked: "第4章の遊びに挑む。" }),
   // 遊びとの連動（2026-12-03 オーナー「B級映画を全部見るとか盤を全て解放とか　他にもミニゲーム連動とかあったっけ」）。
   // 一台勝負（保留中）とろくろ（本編に未接続）は入れない
-  award("dj_ace", "gold", "game", "フロアの頂点", "本編の DJ の上級（SET 3）を S ランクで回しきる。"),
-  award("desert_rival", "gold", "game", "砂丘の好敵手", "本編のサンドボードで、上級をクリアすると現れる好敵手のなるに勝つ。",
-    { locked: "本編のサンドボードで、上級をクリアすると現れる相手に勝つ。" }),
-  award("trpg_finale", "silver", "game", "霧の晴れた朝", "TRPG の最後の本「朝霧の王国と、最後の一台」を遊びきる。",
-    { locked: "TRPG の最後の本を遊びきる。" }),
+  award("dj_ace", "gold", "game", "フロアの頂点", "本編の DJ の上級（SET 3）を S ランクで回しきる。",
+    { chapter: 3, revealPhase: "daily", locked: "第3章の遊びに挑む。" }),
+  award("desert_rival", "gold", "game", "砂丘の好敵手", "本編のサンドボードで、上級をクリアすると現れる相手に勝つ。",
+    { chapter: 4, revealPhase: "daily", locked: "第4章の遊びに挑む。" }),
+  award("trpg_finale", "silver", "game", "霧の晴れた朝", "TRPG の最後の本を遊びきる。",
+    { chapter: 2, revealPhase: "daily", locked: "第2章から始まる遊びを続ける。" }),
   award("tetsuko_heart", "silver", "game", "てつこの親友", "てつこといっしょの時間で、なかよしを肉球5つ（満タン）にする。"),
   // パッキースロット（2026-12-03 オーナー「スロット系のアワードがいくつかあってもいい」）
   award("slot_first", "bronze", "game", "はじめてのプカ", "パッキースロットで、初めてボーナスを当てる。"),
@@ -145,9 +150,10 @@ export const AWARDS = Object.freeze([
   award("slot_six", "silver", "unique", "パッキーの話し相手", "パッキースロットで、パッキーの設定の一言（水色の吹き出し）を9種類聞く。"),
   award("slot_freeze", "silver", "game", "凍りつくリール", "パッキースロットで、いちばん珍しいフリーズを引く。"),
   award("kuji_lastone", "silver", "game", "ラストワン", "シーシャくじの箱を最後の1枚まで引ききる（限定台くじは除く）。"),
-  award("cinema_all", "silver", "game", "B級映画の常連", "路地裏シネマの映画12本を、一つのセーブですべて見る。"),
-  award("minto_cheki", "bronze", "game", "余白にサイン", "PEPPERMINT でみんとに頼める通常のソロチェキを1種類受け取る。",
-    { locked: "みんとに頼める通常のソロチェキを1種類受け取る。" }),
+  award("cinema_all", "silver", "game", "B級映画の常連", "路地裏シネマの映画12本を、一つのセーブですべて見る。",
+    { locked: "一つのセーブで、映画12本をすべて見る。" }),
+  award("minto_cheki", "bronze", "game", "余白にサイン", "みんとに頼める通常のソロチェキを1種類受け取る。",
+    { chapter: 2, revealPhase: "daily", locked: "第2章の街で写真を撮る。" }),
   // プラチナ（2026-12-03 オーナー「プラチナも何種か欲しい　8股とか大変なやつで」）。八方美人のほかは、対象がそろうと自動で獲得する（AUTO_AWARDS）
   award("platinum", "platinum", "game", "煙の殿堂", "ゲーム系・ユニーク系のアワード（プラチナを除く）40個をすべて獲得する。別のセーブ・別の周回で集めてもよい。"),
   award("board_all", "platinum", "game", "心得を灯しきる", "心得の盤の、火種で灯すマスをすべて灯す。"),
@@ -158,13 +164,13 @@ export const AWARDS = Object.freeze([
     { hidden: true, locked: "同時に2人以上と恋人になり、デートを進める。" }),
   award("wide_circle", "silver", "unique", "顔が広いにもほどがある", "一つのセーブで、攻略対象のうち3人の好感度が同時に♥3以上になる。"),
   award("three_shops", "silver", "unique", "どの店でも「いつもの」", "一つのセーブで、tonari・mukai・ドバイのカフェの3店すべての店番を1回以上最後まで終える。",
-    { locked: "一つのセーブで、行ける店すべての店番を1回以上最後まで終える。" }),
+    { chapter: 4, revealPhase: "daily", locked: "一つのセーブで、行ける店の店番を続ける。" }),
   award("no_shuffle", "silver", "unique", "手札のままで", "本編の tonari の店番を、シャッフル0回・来客1組以上・怒って帰った組0組で精算する。"),
-  award("purikura_book", "bronze", "unique", "プリ帳に空きなし", "MELTY PUFF で「ひとり」「あげはと」「ゲストと」のプリクラを1枚ずつ受け取る。",
-    { locked: "プリクラを3通りの撮り方で1枚ずつ受け取る。" }),
+  award("purikura_book", "bronze", "unique", "プリ帳に空きなし", "「ひとり」「あげはと」「ゲストと」のプリクラを1枚ずつ受け取る。",
+    { chapter: 2, revealPhase: "daily", locked: "写真を3通りの撮り方で1枚ずつ受け取る。" }),
   award("recipe_return", "bronze", "unique", "教わった味を、あなたに", "店でヒントをもらったレシピを見つけ、教えてくれた人にその味を返す会話を読み終える。"),
   award("holiday_short", "bronze", "unique", "休日が足りない", "一つのセーブで、斧投げ・DJ・ラクダレース・サンドボードの初級をすべてクリアする。",
-    { locked: "一つのセーブで、4つの遊びの初級をすべてクリアする。" }),
+    { chapter: 4, revealPhase: "daily", locked: "一つのセーブで、遊びの初級をクリアしていく。" }),
   award("one_flavor", "silver", "unique", "この味ひと筋", "好きなフレーバー1系統の熟練度を★5にする。"),
   // 同時に何人と恋人か（2026-12-03 オーナー「あと2股以上とか」「8股とか大変なやつで」）。別れ話は引き止めれば何度でも恋人のまま
   award("lovers_2", "silver", "unique", "両手に花", "一つのセーブで、同時に2人と恋人になる。"),
@@ -172,9 +178,12 @@ export const AWARDS = Object.freeze([
   award("lovers_8", "platinum", "unique", "八方美人", "一つのセーブで、恋人になれる8人全員と同時に恋人になる。"),
   // 恋人の人数で迎えるエンディング（2026-12-03 オーナー「8股でクリアとか逆に誰とも恋人にならずクリアとか　3人以上とかも女の敵とか欲しい」）。
   // 第5章のフィナーレを読み終えて章をクリアした時の恋人で決める（core/awards.js の endingLovers）
-  award("solo_clear", "silver", "unique", "孤高の煙", "一度も誰とも恋人にならないまま、第5章をクリアする。"),
-  award("womanizer_clear", "gold", "unique", "女の敵", "恋人が3人以上いるまま、第5章をクリアする。"),
-  award("harem_clear", "platinum", "unique", "ヤマタノオロチ", "恋人になれる8人全員と恋人のまま、第5章をクリアする。"),
+  award("solo_clear", "silver", "unique", "孤高の煙", "一度も誰とも恋人にならないまま、第5章をクリアする。",
+    { chapter: 5, revealPhase: "aftermath", locked: "第5章の物語を、自分らしい関係のまま進める。" }),
+  award("womanizer_clear", "gold", "unique", "女の敵", "恋人が3人以上いるまま、第5章をクリアする。",
+    { chapter: 5, revealPhase: "aftermath", locked: "第5章の物語を、自分らしい関係のまま進める。" }),
+  award("harem_clear", "platinum", "unique", "ヤマタノオロチ", "恋人になれる8人全員と恋人のまま、第5章をクリアする。",
+    { chapter: 5, revealPhase: "aftermath", locked: "第5章の物語を、自分らしい関係のまま進める。" }),
   // 人ごと — ♥5（19人）。並びは core/state.js の AFFINITY_CHARACTERS
   ...characterAwards(),
 ]);
