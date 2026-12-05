@@ -505,6 +505,6 @@ Codex が #3243 の候補14枚を Draft PR #3248 に入れ、「背景が #FF00F
 
 ## 裏口に通う猫
 
-2026-12-05のオーナー依頼。生成した透過原画 `originals/backdoor_visitors.png` の上段はトントンとパス、下段はぬきあしとこまね。`originals/double_apple_cat.png` はダブアポの単体原画。アダムを思わせる赤と青りんごの緑を、白い短毛に自然に生えるぶちとして描いた。`originals/grape_cat.png` はグレープの単体原画。濃いぶどう色の縞と薄紫の足先を持ち、しっぽで鼻を隠して丸くなる。
+2026-12-05のオーナー依頼。生成した透過原画 `originals/backdoor_visitors.png` の上段はトントンとパス、下段はぬきあしとこまね。`originals/double_apple_cat.png` はダブアポの単体原画。アダムの髪に合わせた深い赤を耳・頬・肩の短毛に入れた。白い毛と青りんごの緑がその周りを縁取る。`originals/grape_cat.png` はグレープの単体原画。濃いぶどう色の縞と薄紫の足先を持ち、しっぽで鼻を隠して丸くなる。
 
 ゲームでは個体ごとに透明余白を詰め、長辺340pxのWebPにした `remake/img/ui/tetsuko/guest_*.webp` を裏口と手帳で共用する。

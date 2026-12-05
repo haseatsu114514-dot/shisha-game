@@ -5,7 +5,7 @@ export const VISITORS = Object.freeze([
   { id: "black", name: "ぬきあし", coat: "黒猫", likes: ["scratcher", "bed"], memo: "目が合うと固まる。よそを向くと、いつの間にか隣にいる。", hint: "爪とぎを置いて、静かにしていると……。" },
   { id: "kitten", name: "こまね", coat: "サバトラ", likes: ["tunnel", "ball"], memo: "てつこのまねが日課。伸びる前足は、いつも左右が逆。", hint: "いつもの子が、誰かを連れてくるかも。" },
   { id: "double_apple", name: "ダブアポ", flavor: "ダブルアップル", coat: "赤りんごと青りんごのぶち", likes: ["ball", "cushion"],
-    mashiro: "あ、ダブアポ。今日は赤いほう向けてるねぇ", mukai: "うちはシーシャ屋だ。ダブアポも来るさ",
+    mashiro: "ダブアポ、今日は赤いほっぺがよく見えるねぇ", mukai: "うちはシーシャ屋だ。変わった猫が来てもおかしくないさ",
     memo: "座布団を右、左とふみふみ。てつこが来ると、真ん中をすっと空ける。",
     hint: "丸いものを追いかけたあと、座布団でひと息つくのが好きらしい。" },
   { id: "grape", name: "グレープ", flavor: "グレープ", coat: "濃いぶどう色に薄紫の足先", likes: ["bed", "tunnel"],
