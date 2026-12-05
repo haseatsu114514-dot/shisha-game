@@ -155,6 +155,8 @@ await suite("portrait-games", async check => {
       await boxesInside(page, [t("cat")]);
       await boxesInside(page, [t("pet"), t("play"), t("brush"), t("treat"), t("help"), t("photo"), t("decor"), t("book"), t("time-back")], { tap: 44 });
       const yard = await page.locator(".tt-yard").boundingBox();
+      const zoom = await page.locator(".tt-yard").evaluate(node => Number(node.style.getPropertyValue("--cam-k")));
+      assert(zoom >= 1 && zoom <= 1.05, "通常時は鉄虎と周囲が一緒に見える引きの構図");
       assert(yard.height >= page.viewportSize().height * .75, "裏口の絵が縦画面の4分の3を占める");
       for (const button of await page.locator(".tt-dock .tt-act").all()) {
         const rect = await button.boundingBox(), label = await button.locator(".tt-act-label").boundingBox(), icon = await button.locator(".tt-act-token").boundingBox();
@@ -162,6 +164,7 @@ await suite("portrait-games", async check => {
         assert(label.x >= rect.x + 2 && label.x + label.width <= rect.x + rect.width - 2 && label.y + label.height <= rect.y + rect.height - 2, "文字はボタンのふちにかからない");
       }
       const cat = await page.locator(t("cat")).boundingBox(), pet = await page.locator(t("pet")).boundingBox();
+      assert(cat.width < page.viewportSize().width * .56, "鉄虎の両脇に来客や路地が見える余白を残す");
       assert(pet.y > cat.y + cat.height / 2, "the hand tools sit below the cat");
       const before = await page.locator(t("caption")).innerText();
       await page.locator(t("pet")).tap();

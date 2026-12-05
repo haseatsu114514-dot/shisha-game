@@ -32,6 +32,8 @@
 #stage .tetsuko-time .tt-guest-cat { right: calc(var(--vl) + 22 * var(--u)); top: 510px; width: calc(76 * var(--u)); }
 /* 裏口は左右いっぱいに見せる。来客は縦の見える幅に合わせて、てつこの両側に座る。 */
 #stage .tt-frame { display: none; }
+/* 長く伏せたしぐさも画面の中に収め、足元の左右に来客の席を残す。膝の一枚絵は専用の構図。 */
+#stage .tt-cat:not([data-scene="lap"]) { transform: translate(-50%, -100%) scale(calc(var(--s) * .58)); }
 #stage .tt-intro { inset: 0 0 auto; height: 720px; }
 #stage .tt-visitor { --seat: clamp(-118px, calc(-.23 * var(--vw)), -82px);
   width: clamp(80px, calc(.22 * var(--vw)), 112px); height: clamp(92px, calc(.255 * var(--vw)), 132px); }

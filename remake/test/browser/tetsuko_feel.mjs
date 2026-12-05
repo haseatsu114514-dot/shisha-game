@@ -90,6 +90,7 @@ await suite("tetsuko-feel", async check => {
     assert.match(await get("caption").textContent(), /てつこに真ん中を空け/);
     await get("book").tap();
     await get("book-switch").tap();
+    await get("visitor-page").tap();
     await get("card-double_apple").tap();
     assert.match(await get("book-panel").innerText(), /好物はりんご。座布団を右、左とふみふみ/);
     await get("panel-close").tap();
@@ -137,8 +138,32 @@ await suite("tetsuko-feel", async check => {
     await open(page, { day: 103, money: 900, met: { minto: true }, record: { props: { floor: "ball" },
       visitors: { visits: { calico: 1, tuxedo: 1, black: 1, kitten: 1, white: 1, mackerel: 1, lavender: 1 }, foodDay: 103 } } });
     await page.locator(dt("activity-tutorial-skip")).tap();
-    await get("guest-mint").tap();
+    // 実際にタップした猫の声だけを記録し、同じ声の連打・動きと無関係な再生を検出する。
+    await page.evaluate(async () => {
+      const { config } = await import("./js/core/state.js");
+      const audio = await import("./js/core/audio.js");
+      Object.assign(config, { mute: false, muted: false, seVolume: .65 });
+      audio.unlockAudio({ warm: false }); audio.applyVolumes();
+      window.__guestCalls = [];
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        if (this.buffer && this.playbackRate.value > 1.14 && this.playbackRate.value < 1.26)
+          window.__guestCalls.push(this.buffer);
+        return start.apply(this, args);
+      };
+    });
+    const guest = get("guest-mint");
+    await guest.tap();
+    await page.waitForFunction(() => window.__guestCalls.length === 1);
     assert.match(await get("caption").innerText(), /緑のしっぽ/);
+    assert(await guest.locator("img").evaluate(async img => {
+      await img.decode();
+      return img.naturalWidth > 0 && img.currentSrc.includes("guest_mint_act.webp");
+    }));
+    await guest.tap();
+    await page.waitForFunction(() => window.__guestCalls.length === 2);
+    assert(await page.evaluate(() => window.__guestCalls[0] !== window.__guestCalls[1]), "二度続けて呼ぶと、別の素材が同じ猫の音域で鳴る");
+    await page.locator('[data-guest="mint"] img[src*="guest_mint.webp"]').waitFor();
     await get("book").tap(); await get("book-switch").tap();
     await get("visitor-page").tap(); await get("card-lavender").tap();
     assert.match(await get("book-panel").innerText(), /紫と白の毛並み/);
