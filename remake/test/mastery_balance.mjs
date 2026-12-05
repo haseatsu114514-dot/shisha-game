@@ -152,14 +152,17 @@ assert.equal(bonusOf(low).bonus, 0, "the direct contest bonus does not inflate p
 s = newGame();
 const savedCup = Object.assign(newSession("tournament"), craftHistory(scenarios.needsPractice));
 const originalForecast = steamTemperatureRange(savedCup, 360);
+const originalBands = temperatureBands(savedCup);
 const originalTotal = finalize(savedCup).total;
 s.flavorMastery = { ...mastered.flavorMastery };
 savedCup.stats = null;
 assert.equal(finalize(savedCup).total, originalTotal);
 assert.deepEqual(steamTemperatureRange(savedCup, 360), originalForecast);
+assert.deepEqual(temperatureBands(savedCup), originalBands);
 const restoredCup = JSON.parse(JSON.stringify(savedCup));
 restoredCup.stats = null;
 assert.equal(finalize(restoredCup).total, originalTotal, "the per-cup mastery snapshot survives serialization");
+assert.deepEqual(temperatureBands(restoredCup), originalBands, "restoring keeps the temperature bands at the recorded mastery");
 
 console.log(JSON.stringify({
   chapter1Target: SENSU_BAR,

@@ -912,6 +912,9 @@ html:root[data-ui-theme="paper"] .gal-switch button:focus-visible { outline: 3px
 .gal-award-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .gal-award {
   display: grid;
+  /* 長い一覧の画面外の札は、開いた瞬間にレイアウト・描画しない。スクロール時に順次描く。 */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 144px;
   grid-template-columns: 84px 1fr;
   gap: 12px;
   align-items: start;
@@ -938,12 +941,10 @@ html:root[data-ui-theme="paper"] .gal-switch button:focus-visible { outline: 3px
 .gal-award-claim-all { margin: 0 0 0 auto; --award-c: var(--award-gold); }
 .gal-award-claimed { color: #ffffff90; }
 .gal-award-claimed::before { content: "✓ "; color: var(--award-c); }
-.gal-award-claim-note { font-weight: 400; color: #ffffff99; }
+.gal-award-claim-note { font-weight: 500; color: #ffffff99; }
 .gal-awards-menu .gal-head h2 { letter-spacing: .3em; }
 .gal-award.locked { border-color: #ffffff1c; background: #0f0b17d9; }
-.gal-award.locked .gal-award-icon { filter: grayscale(1) brightness(.4); }
-/* 隠しアワード・まだ会っていない人: 中は「？」、等級の外枠の色は見せる */
-.gal-award.locked .gal-award-icon.is-secret { filter: saturate(.55) brightness(.8); }
+/* 伏せ段階の中身は汎用の「？」。各行の画像全体に filter を掛ける負担を避ける。 */
 #stage[data-portrait-scene] .award-art-secret { font-size: 40px; }
 .gal-award.locked .gal-award-name { color: #ffffffa0; }
 .gal-award.locked .gal-award-tier { color: #ffffff80; }
@@ -955,6 +956,7 @@ html:root[data-ui-theme="paper"] .gal-switch button:focus-visible { outline: 3px
 #stage[data-portrait-scene] .gal-switch button { min-height: 64px; font-size: 22px; }
 #stage[data-portrait-scene] .gal-award-list { grid-template-columns: 1fr; }
 #stage[data-portrait-scene] .gal-award { grid-template-columns: 112px 1fr; padding: 14px; }
+#stage[data-portrait-scene] .gal-award { contain-intrinsic-size: auto 190px; }
 #stage[data-portrait-scene] :is(.gal-award-art, .gal-award-icon) { width: 112px; height: 112px; }
 #stage[data-portrait-scene] .gal-award-name { font-size: 24px; }
 #stage[data-portrait-scene] .gal-award-tier { font-size: 18px; }

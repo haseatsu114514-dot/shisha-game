@@ -118,6 +118,7 @@ export const hintFieldsOf = (scenario, kind) => {
   const flow = scenario.flow || { prepare: ["aroma", "seat"], serve: ["approach"] };
   return kind === "twist" ? flow.prepare || [] : kind === "prepare" ? flow.serve || [] : [];
 };
+export const tacticStakeOf = (scenario, plan) => scenario.twist?.stakes?.[plan[scenario.flow?.twist?.[0]]] || null;
 /** The prize a check offers at this table: a scenario without an interview cannot offer one more question. */
 export const rewardKindOf = (scenario, kind) => REWARDS[kind] === "question" && !scenario.interview ? "cheer" : REWARDS[kind] || "cheer";
 const RATING_TITLES = ["にぎやかな卓", "よい卓", "名卓", "伝説の卓"];
@@ -359,7 +360,8 @@ export class TrpgSession {
     }
     if (prize === "hint") {
       const hints = {};
-      for (const field of hintFieldsOf(this.scenario, kind)) {
+      const tactic = kind === "twist" ? tacticStakeOf(this.scenario, this.state.plan) : null;
+      for (const field of tactic ? [tactic.hintField] : hintFieldsOf(this.scenario, kind)) {
         const id = this.hintFor(field);
         if (id) hints[field] = id;
       }

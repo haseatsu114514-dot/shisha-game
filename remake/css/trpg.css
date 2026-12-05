@@ -175,7 +175,7 @@ html:root[data-density="phone"] .trpg-picturebook .trpg-picturebook-close {
 .trpg-choice-list { display: flex; flex-direction: column; gap: 10px; }
 .trpg-choice-list > button { text-align: left; width: 100%; min-height: 65px; }
 .trpg-choice-list > button strong { display: block; font-size: 21px; font-weight: 700; }
-.trpg-choice-list > button span { display: block; font-size: 17px; font-weight: 400; margin-top: 5px; color: #577064; }
+.trpg-choice-list > button span { display: block; font-size: 17px; font-weight: 500; margin-top: 5px; color: #577064; }
 .trpg-dice-row { display: flex; justify-content: center; align-items: center; gap: 20px; margin: 18px 0; }
 .trpg-die { height: 91px; width: 91px; padding: 15px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); border: 2px solid #8d9175; background: #f5eed9; border-radius: 12px; box-shadow: 3px 5px #b4af95; }
 .trpg-pip { height: 13px; width: 13px; border-radius: 50%; background: #31433b; align-self: center; justify-self: center; }

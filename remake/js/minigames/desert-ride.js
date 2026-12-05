@@ -17,6 +17,7 @@ import { DESERT_ART, DESERT_VALLEY_ART, DESERT_CONTROL_ART, loadDesertArt, rider
 import { imgFileUrl } from "../core/img-file.js";
 import { faceIconUrl } from "../core/data.js";
 import { verticalPortraits } from "../core/portrait-resolver.js";
+import { addActivityTutorial } from "../core/activity-tutorial.js";
 import { installRotateGuard, rotateGuarded } from "../core/rotate-guard.js";
 import { warmInBackground } from "../core/loading-prefetch.js";
 import { withMinigameLoading } from "./minigame-loading.js";
@@ -457,6 +458,17 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
     root.append(canvas, hud, fxCanvas, startPop, versus, guideBox, returnCue, actionCue, controls, panel);
     host.append(root);
     root.focus({ preventScroll: true });
+    const practiceGuide = addActivityTutorial(root, {
+      id: "desert", speaker: "noor", name: guide || "ヌール", face: guideFace.src, auto: false,
+      isPortrait: portraitNow, remember: false,
+      steps: [
+        { target: ".dr-steer-pair", text: "左右で岩をよけてね。曲がるときはカーブの内側へ" },
+        { target: ".dr-jump", text: "砂の山の手前で押すと大きく跳べるよ" },
+        { target: () => [jumpButton, landTag], text: "空中では着地のボタン。輪が重なったら押してね", onShow: () => updateHud(true) },
+        { target: ".dr-gauge", text: "きれいに着地すると、このゲージがたまるよ", onShow: () => updateHud() },
+        { target: ".dr-boost", text: "ゲージが目印を越えたら、これを押して一気に加速！" },
+      ],
+    });
 
     const input = { left: false, right: false };
     const releaseButtons = [];
@@ -521,6 +533,7 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
     const finish = () => {
       if (done) return;
       done = true;
+      practiceGuide.destroy();
       resize.disconnect();
       cancelMenuWarm();
       cancelAnimationFrame(frame);
@@ -567,7 +580,7 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       boostButtonFeedback = boostButton.animate(frames, timing);
     };
     const onKey = event => {
-      if (!root.isConnected || isInterrupted() || pauseDialog?.open) return;
+      if (!root.isConnected || isInterrupted() || pauseDialog?.open || practiceGuide.showing) return;
       if (event.key === "Escape" && mode) {
         event.preventDefault(); event.stopImmediatePropagation();
         if (!event.repeat) quit.click();
@@ -969,16 +982,28 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       controls.hidden = false; quit.hidden = false;
       setPhase(kind);
       delete caption.dataset.kind;
-      tell(kind === "practice" ? tutorialText("move") : "");
+      tell();
       buildHud();
       updateHud(); // 開始直後から相手名・速度・BOOSTを表示する。最初の描画フレームを待たない。
       cancelAnimationFrame(frame);
-      rideSe.ready().then(() => {
-        if (done || mode !== kind || runId !== thisRun) return;
-        if (countdown > 0 && !isPaused() && !isInterrupted()) rideSe.play("countdown", SE_GAIN.countdown, COUNTDOWN / countdownTotal); // 短い合図は、同じ音を速く
-        last = performance.now();
-        frame = requestAnimationFrame(tick);
-      });
+      const begin = () => {
+        if (kind === "practice") {
+          updateHud();
+          tell(tutorialText("move"));
+        }
+        rideSe.ready().then(() => {
+          if (done || mode !== kind || runId !== thisRun) return;
+          if (countdown > 0 && !isPaused() && !isInterrupted()) rideSe.play("countdown", SE_GAIN.countdown, COUNTDOWN / countdownTotal); // 短い合図は、同じ音を速く
+          last = performance.now();
+          frame = requestAnimationFrame(tick);
+        });
+      };
+      if (kind === "practice" && portraitNow()) {
+        // 練習の操作を見せている間は、時計と滑走を始めない。
+        draw(0);
+        if (practiceGuide.open({ onClose: begin })) return;
+      }
+      begin();
     }
     function preloadRideUi() {
       const thisRun = runId;
@@ -1118,13 +1143,14 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
      */
     const noLandingCue = { state: "", ring: 1, tag: "" };
     const hopLandingCue = { state: "hop", ring: 1, tag: "自動着地" };
+    const perfectLandingCue = { state: "now", ring: 0, tag: "今！" };
     function landingCue(g) {
       if (!(g.air > 0) || g.fallT > 0) return noLandingCue;
       if (g.airKind === "hop") return hopLandingCue;
       if (g.airKind !== "big") return noLandingCue;
       const ring = Math.max(0, Math.min(1, (g.air - JUMP.landingWindow) / Math.max(0.01, g.airTotal - JUMP.landingWindow)));
       if (g.landingPress !== null && g.landingPress <= JUMP.goodWindow) return { state: "set", ring: 0, tag: "構えた！" };
-      if (g.air <= JUMP.landingWindow) return { state: "now", ring: 0, tag: "今！" };
+      if (g.air <= JUMP.landingWindow) return perfectLandingCue;
       return { state: g.air <= JUMP.goodWindow ? "soon" : "wait", ring, tag: "重なったら押す" };
     }
     let hudNodes = null, shownKmh = toKmh(SPEED.start);
@@ -1225,13 +1251,13 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
     // CSSOM は整数の割合を「12%」と返す。末尾の .0 も揃え、同じ幅や位置の再代入を避ける。
     const progressPercent = z => `${Number((100 * Math.min(1, z / game.course.length)).toFixed(1))}%`;
     let lastLandRing = "";
-    function updateHud() {
+    function updateHud(showLanding = false) {
       const running = game && !game.finished && countdown <= 0 && (mode === "run" || mode === "practice");
       const direction = returnGuide(running ? game : null);
       returnCue.hidden = !direction;
       if (direction) setText(returnCue, direction === "right" ? "→ 右へ戻ろう" : "← 左へ戻ろう");
       const airKind = game?.air > 0 ? game.airKind : null;
-      const bigJump = airKind === "big";
+      const bigJump = showLanding || airKind === "big";
       const hop = airKind === "hop";
       actionCue.hidden = !running || mode !== "practice" || game.fallT > 0 || airKind === "bounce";
       if (!actionCue.hidden) {
@@ -1280,7 +1306,7 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       setData(jumpButton, "air", bigJump ? "true" : "");
       setText(jumpLabel, bigJump ? "着地" : hop ? "小ジャンプ" : "ジャンプ");
       setAttr(jumpButton, "aria-label", bigJump ? "着地" : hop ? "着地の構え（任意）" : "ジャンプ");
-      const landing = landingCue(game);
+      const landing = showLanding ? perfectLandingCue : landingCue(game);
       setData(jumpButton, "land", landing.state);
       const ring = landing.ring.toFixed(2); // 着地リングは 0.01 刻みで十分滑らか
       if (ring !== lastLandRing) { lastLandRing = ring; jumpButton.style.setProperty("--land", ring); }

@@ -46,16 +46,18 @@ await suite('loading-craft', async check => {
       assert.equal(await page.locator('.loading-gate').count(), 1, 'Cannot skip the preparation');
       const regions = await page.locator('.loading-panel-art').evaluateAll(nodes => nodes.map(node => {
         const box = node.getBoundingClientRect(), image = node.querySelector('img');
-        // The gate's own frame: #stage on wide screens, the real screen on a phone held sideways (see below).
+        // The gate's own frame is the desktop portrait column or the real screen on a touch device.
         const frame = node.closest('.loading-gate').getBoundingClientRect();
         return { inside: box.left >= frame.left && box.right <= frame.right && box.bottom <= frame.bottom,
           ratio: box.width / box.height, decoded: image.complete && image.naturalWidth > 0,
           naturalWidth: image.naturalWidth, naturalHeight: image.naturalHeight,
           overflow: getComputedStyle(node).overflow, src: image.getAttribute('src') };
       }));
-      // A short landscape screen (the mobile case) shows the gate at viewport scale, outside the letterboxed #stage.
-      assert.equal(await page.locator('.loading-gate').evaluate(gate => gate.classList.contains('is-viewport') && gate.parentElement === document.body),
-        label === 'mobile', 'Only the phone-sized landscape screen leaves #stage');
+      const placement = await page.locator('.loading-gate').evaluate(gate => ({
+        viewport: gate.classList.contains('is-viewport') && gate.parentElement === document.body,
+        column: gate.classList.contains('is-column'),
+      }));
+      assert.deepEqual(placement, { viewport: true, column: label === 'pc' });
       assert(regions.every(region => region.inside && region.decoded && region.overflow === 'hidden'));
       assert(regions.every(region => Math.abs(region.ratio - 3 / 2) < 0.03), 'Every panel uses the fixed 3:2 display frame');
       // The decoded image must be the shown comic's registered sheet, at its registered size.
@@ -101,7 +103,7 @@ await suite('loading-craft', async check => {
       assert.equal(await page.locator('#screen').evaluate(node => node.inert), false);
       assert.equal(await page.locator('.bench').evaluate(node => node.inert), false);
       assert.equal(await page.evaluate(() => JSON.stringify({ ...localStorage })), storage);
-    }, { viewport, reducedMotion: label === 'mobile' ? 'reduce' : 'no-preference' });
+    }, { viewport, hasTouch: label === 'mobile', isMobile: label === 'mobile', reducedMotion: label === 'mobile' ? 'reduce' : 'no-preference' });
   }
   await check('portrait', async page => {
     // In the real game canvas too, portrait shows the comic at viewport scale with large panels.
@@ -127,8 +129,9 @@ await suite('loading-craft', async check => {
     await page.waitForFunction(() => document.querySelector('.bench-panel')?.childElementCount > 0);
   }, { viewport: { width: 390, height: 844 } });
   await check('read-record', async page => {
-    // The reading record (core/loading-comic-log.js) is written by the real bench entry when the player
-    // moves on from a comic, never by the preview. Unread comics are shown before any repeat.
+    // The reading record (core/loading-comic-log.js) is written by player-mode gates with record: true
+    // when the player moves on from a comic, never by the preview. Real in-game bench entry no longer
+    // shows a loading comic gate, while gameLoadingOptions still shows unread comics before any repeat.
     const KEY = 'suien_remake_loading_comics_read';
     const record = () => page.evaluate(key => JSON.parse(localStorage.getItem(key) || 'null'), KEY);
     // The record belongs to player-mode comics; automated browsers keep the
@@ -149,19 +152,37 @@ await suite('loading-craft', async check => {
       window.__benchEntry = prepareBenchEntry(new Promise(resolve => { window.__finishBenchEntry = resolve; }), 1, [], options);
       window.__benchEntry.catch(() => {});
     }, options));
+    const enterRecorded = () => page.waitForTimeout(2100).then(() => page.evaluate(async () => {
+      const [{ withLoading }, { state }, { gameLoadingOptions }] = await Promise.all([
+        import('./js/core/loading.js'), import('./js/core/state.js'), import('./js/core/loading-context.js'),
+      ]);
+      const preparation = new Promise(resolve => { window.__finishBenchEntry = resolve; });
+      window.__benchEntry = withLoading(() => preparation, {
+        delayMs: 0,
+        ...gameLoadingOptions(state, { chapter: 1, record: true }),
+      });
+      window.__benchEntry.catch(() => {});
+    }));
     await readShown();
     assert.equal(await record(), null, 'The bench preview never writes the reading record');
     await enter({ preview: true });
     await readShown();
     assert.equal(await record(), null, 'A preview entry never writes the reading record');
+    // Real in-game bench entry (!preview) skips the loading comic gate and resolves with its preparation.
+    await enter();
+    await page.waitForTimeout(400);
+    assert.equal(await page.locator('.loading-gate').count(), 0, 'Real bench entry shows no loading comic gate');
+    await page.evaluate(() => window.__finishBenchEntry?.('bench-ready'));
+    assert.equal(await page.evaluate(() => window.__benchEntry), 'bench-ready');
+    assert.equal(await record(), null, 'Real bench entry writes no reading record without a comic');
     const seen = [];
     for (let round = 0; round < eligibleComics.length; round++) {
-      await enter();
+      await enterRecorded();
       seen.push(await readShown());
       assert.deepEqual(await record(), seen, 'Each comic the player moves on from is recorded, in reading order');
     }
     assert.deepEqual([...seen].sort(), eligibleComics.map(comic => comic.id).sort(), 'Every unlocked comic is shown once before any repeat');
-    await enter();
+    await enterRecorded();
     assert(seen.includes(await readShown()), 'With everything read, the comics come round again');
     assert.deepEqual(await record(), seen, 'Reading a comic again adds nothing');
     assert.equal(await page.evaluate(() => localStorage.getItem('suien_remake_save')), 'untouched-loading-preview', 'The save slot is never touched');

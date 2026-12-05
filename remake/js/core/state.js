@@ -939,11 +939,14 @@ export function restartChapterFromSave(owner, checkpoint) {
 export function requestResumeOnBoot() {
   try { sessionStorage.setItem(BOOT_LOAD_KEY, "1"); } catch { /* noop */ }
 }
+export function peekResumeOnBoot() {
+  try { return sessionStorage.getItem(BOOT_LOAD_KEY) === "1"; } catch { return false; }
+}
 export function consumeResumeOnBoot() {
   try {
-    const v = sessionStorage.getItem(BOOT_LOAD_KEY);
+    const requested = peekResumeOnBoot();
     sessionStorage.removeItem(BOOT_LOAD_KEY);
-    return v === "1";
+    return requested;
   } catch {
     return false;
   }

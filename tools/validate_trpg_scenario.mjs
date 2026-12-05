@@ -121,6 +121,20 @@ function validate(rel) {
     need(s.presentation.fields?.[f], "presentation.fields." + f);
   }
   need(s.fitWeights[s.flow.twist[0]] === 0, "twist の項目は fitWeights 0（結末に効かない）");
+  if (s.twist.stakes) {
+    const tactic = s.flow.twist[0], stakes = Object.entries(s.twist.stakes);
+    need(stakes.length === 2 && new Set(stakes.map(([, stake]) => stake?.hintField)).size === 2, "twist.stakes はヒントが異なる2つの方針");
+    for (const [id, stake] of stakes) {
+      const label = "twist.stakes." + id;
+      need(s.options[tactic]?.some(option => option.id === id), label + " は実在する方針");
+      need(s.flow.prepare.includes(stake?.hintField) && typeof stake?.setback === "string" && stake.setback.trim(), label + " の hintField / setback");
+      for (const grade of ["mixed", "trouble"]) {
+        const outcome = stake?.outcomes?.[grade];
+        need(typeof outcome?.summary === "string" && outcome.summary.trim(), label + "." + grade + " の結果表示");
+        ref(outcome?.dialogue, label + "." + grade);
+      }
+    }
+  }
   for (const kind of checkKindsOf(s)) {
     const c = s.checks[kind];
     if (!need(c, "checks." + kind)) continue;

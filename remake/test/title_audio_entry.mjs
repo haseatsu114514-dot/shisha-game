@@ -156,7 +156,7 @@ console.log("PASS: first gesture, deferred/rejected resume, stop/replacement rac
 let buttons = new Map(), selectedSlot = null, confirm = false, renders = 0, picks = 0, wipes = 0;
 const latest = { key: "slot3", raw: "slot3 snapshot", data: { day: 12 } };
 const loadRequests = [];
-const events = [], hudClasses = new Set(["show"]), galleryCloses = [], configCloses = [];
+const events = [], hudClasses = new Set(["show"]), galleryCloses = [], transferCloses = [], configCloses = [];
 const body = { dataset: { screen: "title" } };
 function el(selector, attrs = {}, children = []) {
   if (Array.isArray(attrs)) { children = attrs; attrs = {}; }
@@ -183,6 +183,7 @@ const title = await load(await read("../js/scenes/title.js"), {
   newGame: () => wipes++,
   resumeGame: () => events.push("resume"), startNewGame: () => events.push("new"),
   openGallery: () => new Promise(resolve => galleryCloses.push(resolve)),
+  openSaveTransfer: () => new Promise(resolve => transferCloses.push(resolve)),
   pickTitleArt: () => ({ ready: true, file: `art-${++picks}`, character: `character-${picks}`, url: "test" }),
   createUiThemeSelect: () => el("select"),
   LOOKS: [{ id: "classic", label: "現行" }, { id: "neo", label: "新版" }], DISABLED_LOOKS: ["neo"], normalizeLook: (value) => value || "classic", setLook() {},
@@ -193,13 +194,22 @@ const art = { ready: true, file: "test", character: "test", url: "test" };
 const show = () => { buttons = new Map(); title.showTitle(art); };
 const click = async id => { buttons.get(id).onclick(); await new Promise(resolve => setImmediate(resolve)); };
 show(); assert.equal(body.dataset.screen, "title"); assert.equal(hudClasses.has("show"), false);
-assert.deepEqual([...buttons.keys()], ["title-new", "title-continue", "title-extra", "title-gallery", "title-config"]);
+assert.deepEqual([...buttons.keys()], ["title-new", "title-continue", "title-gallery", "title-save-transfer", "title-config"]);
+assert.equal(buttons.get("title-save-transfer").querySelector(".ti-en").text, "DATA");
+assert.equal(buttons.get("title-save-transfer").querySelector(".ti-ja").text, "引き継ぎ&バックアップ");
 assert.equal(buttons.get("title-continue").querySelector(".ti-note").text, "DAY 12");
 for (const [id, closes] of [["title-gallery", galleryCloses], ["title-config", configCloses]]) {
   const before = renders, beforePicks = picks;
   await click(id); assert.equal(renders, before, "keep title until subview closes");
   closes.shift()(); await flush();
   assert.equal(renders, before + 1); assert.equal(picks, beforePicks, "closing a subview reuses the current art");
+}
+{
+  const before = renders;
+  await click("title-save-transfer");
+  assert.equal(renders, before, "keep title behind the transfer dialog");
+  transferCloses.shift()(); await flush();
+  assert.equal(renders, before, "closing the transfer dialog keeps the focused title row mounted");
 }
 for (const id of ["title-new", "title-continue"]) {
   const before = renders, beforePicks = picks;
@@ -228,14 +238,17 @@ console.log("PASS: direct continue uses the displayed save, and accepted exits a
 // Pending decoration and BGM preparation must not gate narration or start music during the silent intro.
 let mounted = false, firstDialogue = null;
 const openingAudio = [];
-let finishColdOpen, finishTitle, showRoom;
+let finishColdOpen, finishTitle, loadRoom, coverRoom, finishTransition;
 const coldOpenDone = new Promise(resolve => { finishColdOpen = resolve; });
 const titleDone = new Promise(resolve => { finishTitle = resolve; });
-const roomReady = new Promise(resolve => { showRoom = resolve; });
+const roomTransition = Object.assign(new Promise(resolve => { finishTransition = resolve; }), {
+  assetsReady: new Promise(resolve => { loadRoom = resolve; }),
+  covered: new Promise(resolve => { coverRoom = resolve; }),
+});
 const tonari = await load(await read("../js/scenes/tonari-opening.js"), {
   DB: { dialogues: { ch1_opening: {} } },
   sceneBg: () => ({ url: "/tonari.webp" }),
-  setBg: () => { openingAudio.push("tonari-scene"); return roomReady; },
+  setBg: () => { openingAudio.push("tonari-scene"); return roomTransition; },
   imageReady: () => new Promise(() => {}),
 });
 const chapter = await load(await read("../js/chapters/ch1.js"), {
@@ -260,8 +273,12 @@ finishColdOpen(); await flush();
 assert.deepEqual(openingAudio, ["stop", "prepare:tonari", "poem", "chapter-title"], "no playback is requested during the poem or title");
 finishTitle({ cancelled: false }); await flush();
 assert.deepEqual(openingAudio, ["stop", "prepare:tonari", "poem", "chapter-title", "tonari-scene"], "enter tonari while its BGM is still loading");
-showRoom(); await flush();
-assert.deepEqual(openingAudio.slice(-2), ["tonari-scene", "play:tonari"], "request playback as the room opens, even before the first line");
+coverRoom(); await flush();
+assert.equal(openingAudio.at(-1), "tonari-scene", "wait for the shop artwork before starting its music");
+loadRoom(); await flush();
+assert.deepEqual(openingAudio.slice(-2), ["tonari-scene", "play:tonari"], "start with the room reveal while the curtain is still opening");
+finishTransition(); await flush();
+assert.equal(openingAudio.filter(event => event === "play:tonari").length, 1, "finishing the transition must not restart the track");
 console.log("PASS: the opening stays silent through the poem and title, and pending assets never gate scene entry");
 // Display behavior still requires an actual browser; this assertion only protects the guard's presence.
 const css = await read("../css/daily.css");

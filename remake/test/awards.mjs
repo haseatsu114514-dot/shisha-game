@@ -15,11 +15,15 @@ const T = await import("../js/core/play-tiers.js");
 const { TRANSFER_PROGRESS_KEYS, parseTransferProgress, mergedTransferProgress } = await import("../js/core/transfer-progress.js");
 const { MINTO_CHEKIS } = await import("../js/core/minto-cheki-data.js");
 const { kujiTicketsPerDraw } = await import("../js/core/rules.js");
+const { DOODLE_STAMPS, normalizeDoodle } = await import("../js/core/purikura-doodle.js");
 
 const root = new URL("../", import.meta.url);
 // CI の quick は画像を取り出さない sparse checkout なので、Git に登録済みの絵も「ある」と数える
 let tracked = new Set();
-try { tracked = new Set(execFileSync("git", ["ls-files", "--", "img/ui/awards"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean)); } catch { /* git なし */ }
+try { tracked = new Set(execFileSync("git", ["ls-files", "--", "img/ui/awards"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean)); }
+catch (error) { // sandbox が spawnSync を EPERM としても、終了済み git の stdout は返る
+  tracked = new Set((typeof error.stdout === "string" ? error.stdout : "").split("\n").filter(Boolean));
+}
 const hasFile = rel => fs.existsSync(new URL(rel, root)) || tracked.has(rel);
 const events = [];
 on("award-earned", e => events.push(e.id));
@@ -70,7 +74,8 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
   for (const a of D.AWARDS) {
     const r = a.reward;
     assert(Object.keys(r).length > 0, `${a.id}: has a reward`);
-    for (const key of Object.keys(r)) assert(["money", "exp", "any", "body", "sense", "wisdom", "flavors", "kuji"].includes(key), `${a.id}: reward ${key}`);
+    for (const key of Object.keys(r)) assert(["money", "exp", "any", "body", "sense", "wisdom", "flavors", "kuji", "purikuraStamps"].includes(key), `${a.id}: reward ${key}`);
+    if (a.kind !== "character") assert.equal(r.purikuraStamps, undefined, `${a.id}: プリクラスタンプは絆の報酬`);
     // くじ券: 報酬の一つとして一部だけ。枚数は、どこかの（限定台くじ以外の）くじを3回引ける分（1枚500円分・GCH25）
     if ("kuji" in r) {
       assert(Number.isInteger(r.kuji) && r.kuji > 0, `${a.id}: kuji tickets are a count`);
@@ -78,12 +83,20 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
     }
     for (const id of Object.keys(r.flavors || {})) assert(flavorIds.has(id), `${a.id}: flavor ${id} exists`);
   }
+  const rewardStampIds = [];
   for (const c of D.AWARD_CHARACTERS) {
     const fav = D.FAVORITE_FLAVORS[c.id];
-    assert.deepEqual(D.AWARD_BY_ID[`bond_${c.id}`].reward, { flavors: { [fav]: 1 } }, `${c.id}: favorite flavor 1 box`);
+    const reward = D.AWARD_BY_ID[`bond_${c.id}`].reward;
+    assert.deepEqual(reward.flavors, { [fav]: 1 }, `${c.id}: favorite flavor 1 box`);
+    assert.equal(reward.purikuraStamps.length, 2, `${c.id}: プリクラスタンプ2個`);
+    rewardStampIds.push(...reward.purikuraStamps);
     const base = flavorList.find(f => f.id === fav).name.replace(/^(アルファーヘブン|アフサール|ドバジ|フォースフェクタ|ナイトサイド|フワリ)\s*/, "").replace(/\s/g, "");
     assert(people[c.id].favorite_flavor.replace(/\s/g, "").includes(base) || (c.id === "hiyori" && base === "ピーチ"), `${c.id}: ${base} は推しフレーバー`);
   }
+  assert.equal(new Set(DOODLE_STAMPS.map(stamp => stamp.id)).size, DOODLE_STAMPS.length, "汎用・キャラスタンプのIDは重複しない");
+  assert.deepEqual(rewardStampIds.sort(), DOODLE_STAMPS.filter(stamp => stamp.cat === "character").map(stamp => stamp.id).sort());
+  assert.deepEqual(D.AWARD_BY_ID.bond_hiyori.reward.purikuraStamps, ["hiyori-axe", "hiyori-workbag"]);
+  assert.equal(DOODLE_STAMPS.find(stamp => stamp.id === "hiyori-parasol").cat, "cute", "パラソルは最初から使える");
   for (const a of D.AWARDS) {
     assert(Object.hasOwn(D.AWARD_TIERS, a.tier), `${a.id}: tier`);
     assert(a.name && a.condition, `${a.id}: name and condition`);
@@ -107,12 +120,76 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
   // 人ごと: 締めくくりが第3章以降（東京・ドバイの短い期間）の人はシルバー、第1〜2章からの人はブロンズ
   const late = ["mashiro", "ayatori", "steve", "volk", "master_hookah", "da_silva", "sheikh", "noor"];
   for (const c of D.AWARD_CHARACTERS) assert.equal(tierOf(`bond_${c.id}`), late.includes(c.id) ? "silver" : "bronze", c.id);
-  assert.deepEqual(D.AWARD_TIER_ORDER, ["platinum", "gold", "silver", "bronze"]);
-  // 隠しアワードは博士戦と恋愛の2つ
+  assert.deepEqual(D.AWARD_TIER_ORDER, ["bronze", "silver", "gold", "platinum"]);
+  // 隠しアワードは終盤の勝負と恋愛の2つ
   assert.deepEqual(D.AWARDS.filter(a => a.hidden).map(a => a.id).sort(), ["ch5_win", "two_timer"]);
 }
 
-// ---- ギャラリーの未獲得ヒント: 23個すべてに手がかりを出し、名前や先の固有名を漏らさない
+// ---- 一覧の章段階と等級順。先の章の文面・絵・報酬は章到達まで見せない。
+{
+  class FakeNode {
+    constructor(tag) { this.tag = tag; this.children = []; this.attrs = {}; this.dataset = {}; this.classList = { add() {} }; this.style = { setProperty() {} }; }
+    append(...children) { this.children.push(...children); }
+    setAttribute(key, value) { this.attrs[key] = value; }
+    addEventListener() {}
+  }
+  const previousNode = globalThis.Node, previousDocument = globalThis.document;
+  globalThis.Node = FakeNode;
+  globalThis.document = { createElement: tag => new FakeNode(tag), createTextNode: text => Object.assign(new FakeNode("#text"), { textContent: text }) };
+  try {
+    const { galleryAwardsPanel, awardRevealStage, awardReachedChapter } = await import("../js/scenes/gallery.js");
+    const one = Object.assign(core.newState(), { chapter: 1, phase: "daily" });
+    const fiveIntro = Object.assign(core.newState(), { chapter: 5, phase: "opening" });
+    const fiveContest = Object.assign(core.newState(), { chapter: 5, phase: "tournament" });
+    assert.equal(awardReachedChapter([one], [4]), 4, "クリア記録から次章の到達を推測しない");
+    assert.equal(awardRevealStage(D.AWARD_BY_ID.ch5_win, { saves: [one] }), "concealed");
+    assert.equal(awardRevealStage(D.AWARD_BY_ID.ch5_win, { saves: [fiveIntro] }), "hint");
+    assert.equal(awardRevealStage(D.AWARD_BY_ID.ch5_win, { saves: [fiveContest] }), "available");
+    assert.equal(awardRevealStage(D.AWARD_BY_ID.bond_sumi, { saves: [fiveContest] }), "concealed", "まだ出会っていない人");
+    assert.equal(awardRevealStage({ ...D.AWARD_BY_ID.ch5_win, earned: true }, { saves: [one] }), "earned", "獲得済みは章に関係なく表示する");
+    for (const award of D.AWARDS.filter(a => a.chapter)) {
+      assert(award.chapter >= 1 && award.chapter <= 5 && award.revealPhase && award.locked, `${award.id}: 章・条件の表示段階とヒント`);
+    }
+    assert.doesNotMatch([D.AWARD_BY_ID.ch5_win.name, D.AWARD_BY_ID.ch5_win.condition, D.AWARD_BY_ID.ch5_win.locked,
+      D.AWARD_BY_ID.ch5_clear.condition].join(" "), /博士|SHISHA-9000|博士戦/, "第5章の終盤を明かさない");
+    const walk = node => [node, ...node.children.flatMap(walk)];
+    const panel = galleryAwardsPanel(A.awardEntries(), { saves: [one] });
+    const rows = walk(panel).filter(n => n.tag === "li");
+    assert.equal(rows.length, D.AWARDS.length);
+    const main = rows.filter(n => !n.dataset.test.startsWith("gal-award-bond_"));
+    assert.deepEqual([...new Set(main.map(n => D.AWARD_BY_ID[n.dataset.test.slice(10)].tier))], [...D.AWARD_TIER_ORDER]);
+    const people = rows.filter(n => n.dataset.test.startsWith("gal-award-bond_")).map(n => n.dataset.test.slice(10));
+    assert.deepEqual(people, D.AWARD_TIER_ORDER.flatMap(tier => D.AWARDS.filter(a => a.kind === "character" && a.tier === tier).map(a => a.id)), "人ごとは等級内で元の人の順");
+    const future = rows.find(n => n.dataset.test === "gal-award-ch5_win");
+    assert.equal(future.dataset.stage, "concealed");
+    assert(walk(future).some(n => n.tag === "span" && n.textContent === "？"), "未来の章の絵は汎用アイコン");
+    assert(!walk(future).some(n => n.attrs.src?.includes("ch5_win")), "未来の章の絵を読み込まない");
+    assert(!walk(future).some(n => n.textContent?.includes("勝負")), "未来の章の条件は伏せる");
+    assert(walk(future).some(n => n.textContent === "報酬：？？？"), "未来の章の報酬も伏せる");
+    const purikuraIcon = n => n.attrs.src === "img/ui/awards/reward-purikura.svg";
+    assert(!walk(panel).some(purikuraIcon), "未面識のキャラの報酬アイコンも伏せる");
+    const knownPanel = galleryAwardsPanel(A.awardEntries(), { known: new Set(["sumi"]) });
+    const sumi = walk(knownPanel).find(n => n.dataset.test === "gal-award-bond_sumi");
+    assert(walk(sumi).some(purikuraIcon) && walk(sumi).some(n => n.textContent?.includes("プリクラスタンプ2個")), "報酬の個数にプリクラマークを添える");
+    const hint = walk(galleryAwardsPanel(A.awardEntries(), { saves: [fiveIntro] })).find(n => n.dataset.test === "gal-award-ch5_win");
+    assert.equal(hint.dataset.stage, "hint");
+    assert(walk(hint).some(n => n.textContent === D.AWARD_BY_ID.ch5_win.locked));
+    assert(!walk(hint).some(n => n.attrs.src?.includes("ch5_win")), "ヒントでも絵は伏せる");
+    const twoAftermath = Object.assign(core.newState(), { chapter: 2, phase: "aftermath" });
+    const available = walk(galleryAwardsPanel(A.awardEntries(), { saves: [twoAftermath] })).find(n => n.dataset.test === "gal-award-ch2_clear");
+    assert.equal(available.dataset.stage, "available");
+    assert(walk(available).some(n => n.attrs.src?.includes("ch2_clear")), "条件段階では通常の絵を見せる");
+    const hiddenAvailable = walk(galleryAwardsPanel(A.awardEntries(), { saves: [fiveContest] })).find(n => n.dataset.test === "gal-award-ch5_win");
+    assert(!walk(hiddenAvailable).some(n => n.attrs.src?.includes("ch5_win")), "隠しアワードは条件段階でも絵を伏せる");
+    for (const [exp, art] of [[199, "exp"], [200, "exp-blue"], [499, "exp-blue"], [500, "exp-gold"]]) {
+      const entry = { ...D.AWARD_BY_ID.first_entry, earned: true, reward: { exp } };
+      const nodes = walk(galleryAwardsPanel([entry]));
+      assert(nodes.some(node => node.attrs.src?.endsWith(`/reward-${art}.webp`)), `経験値${exp}のアイコン`);
+    }
+  } finally { globalThis.Node = previousNode; globalThis.document = previousDocument; }
+}
+
+// ---- ギャラリーの未獲得ヒント: 名前や先の固有名を漏らさない
 {
   const spoilers = [
     "SMOKE CROWN CUP", "HAZE: OPEN CLOUD", "NATIONAL TOKYO", "HAZE: GRAND SMOKE",
@@ -466,15 +543,17 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   const R = await import("../js/core/award-rewards.js");
   assert.match(fs.readFileSync(new URL("../js/daily/shop.js", import.meta.url), "utf8"), new RegExp(`FLAVOR_BOX_GRAMS = ${R.REWARD_BOX_GRAMS};`), "1箱のグラムは店と同じ");
   assert.equal(R.rewardText(D.AWARD_BY_ID.axe_ace.reward), "火種1・紅火1");
-  assert.equal(R.rewardText(D.AWARD_BY_ID.ch5_clear.reward), "火種1・50,000円");
-  assert.match(R.rewardText(D.AWARD_BY_ID.bond_sumi.reward), /カルダモン1箱$/);
+  assert.equal(R.rewardText(D.AWARD_BY_ID.ch5_clear.reward), "火種1・75,000円");
+  assert.equal(R.rewardText(D.AWARD_BY_ID.bonds_all.reward), "火種3・経験値1,500");
+  assert.match(R.rewardText(D.AWARD_BY_ID.bond_sumi.reward), /^プリクラスタンプ2個・.*カルダモン1箱$/);
   const s = core.newState();
   Object.assign(s, { day: 3, chapter: 1, money: 1000 });
   core.setState(s, null);
   assert.deepEqual(R.claimStatus("first_shift"), { ok: false, reason: "未獲得" });
   A.grantAwards(["first_shift", "smoke_three_stars", "bond_steve", "ch1_clear", "holiday_short", "slot_first", "slot_six"], { notify: false });
+  assert.deepEqual([...R.unlockedPurikuraStampIds()], [], "未受け取りのスタンプは解放されない");
   assert.equal(A.unclaimedAwardCount(), 7);
-  assert.equal(R.rewardText(D.AWARD_BY_ID.platinum.reward), "火種3・100,000円・くじ券30枚");
+  assert.equal(R.rewardText(D.AWARD_BY_ID.platinum.reward), "火種3・200,000円・くじ券30枚");
   // お金
   assert.equal(await R.claimAward("first_shift"), "5,000円");
   // くじ券（どのくじにも使える枚数・GCH25）。くじ売り場と同じ部品（kuji-tickets.js）で渡す
@@ -495,11 +574,20 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   assert.equal(await R.claimAward("slot_six"), "くじ券6枚");
   assert.equal(core.state.kujiTickets, 12);
   assert.equal(core.state.growth.xp - xpBefore, 150, "章の倍率は掛けない");
+  A.grantAward("minto_cheki", { notify: false });
+  const chekiXpBefore = core.state.growth.xp;
+  const mintBefore = core.state.flavorStock.mint ?? 0;
+  assert.equal(await R.claimAward("minto_cheki"), "経験値100");
+  assert.equal(core.state.growth.xp - chekiXpBefore, 100);
+  assert.equal(core.state.flavorStock.mint ?? 0, mintBefore);
+  assert.equal(await R.claimAward("minto_cheki"), null, "余白にサインは一度だけ受け取れる");
   // スティーブの推しフレーバー（マウンテンミスト）は第3章から売る。第1章では待つ。章が来れば1箱（50g）
   assert.equal(DB.flavorById.mountain_mist.chapter_min, 3);
   assert.deepEqual(R.claimStatus("bond_steve"), { ok: false, reason: "第3章から受け取れる" });
   core.state.chapter = 3;
   assert.match(await R.claimAward("bond_steve"), /1箱$/);
+  assert.deepEqual([...R.unlockedPurikuraStampIds()], D.AWARD_BY_ID.bond_steve.reward.purikuraStamps, "受け取ったキャラの2個を解放");
+  assert.equal(await R.claimAward("bond_steve"), null, "スタンプも二重に受け取らない");
   assert.equal(core.state.flavorStock.mountain_mist, 50);
   assert(core.state.flavors.includes("mountain_mist"));
   assert.equal(A.unclaimedAwardCount(), 0);
@@ -507,6 +595,20 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   const merged = A.mergeAwards({ version: 1, earned: { first_shift: { at: null } }, claimed: {} }, A.readAwards());
   assert(merged.claimed.first_shift && merged.claimed.bond_steve);
   assert.deepEqual(A.normalizeAwards({ version: 1, earned: {}, claimed: { first_shift: "2026-12-03T00:00:00.000Z" } }).claimed, {}, "獲得していない受け取りは落とす");
+}
+
+// 受け取り済みの旧記録も、引っ越しや周回の後にそのままスタンプを解放する。
+{
+  reset();
+  const { unlockedPurikuraStampIds } = await import("../js/core/award-rewards.js");
+  storage.set(A.AWARDS_KEY, JSON.stringify({ version: 1, earned: { bond_sumi: { at: null }, bond_naru: { at: null } },
+    claimed: { bond_sumi: "2026-12-04T00:00:00.000Z" } }));
+  assert.deepEqual([...unlockedPurikuraStampIds()], D.AWARD_BY_ID.bond_sumi.reward.purikuraStamps);
+  // 受け取り記録がない端末へ写真を運んでも、保存済みのスタンプは描画対象になる。
+  reset();
+  const ids = ["heart", ...D.AWARD_BY_ID.bond_sumi.reward.purikuraStamps];
+  const doodle = normalizeDoodle({ v: 1, items: ids.map(id => ({ t: "stamp", id, r: 90 })) });
+  assert.deepEqual(doodle.items.map(item => [item.id, item.r]), ids.map(id => [id, 90]));
 }
 
 // ---- 試遊・確認用のページでは記録しない（本編の index.html だけ）

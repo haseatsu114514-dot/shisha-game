@@ -52,7 +52,7 @@ await suite("craft-layout-2190", async check => {
         const r = node.getBoundingClientRect(), s = node.closest(".mix-side").getBoundingClientRect();
         return { text: node.textContent, rect: r.toJSON(), scroller: s.toJSON() };
       });
-      assert.match(explanation.text, /葉の基本情報は最初から/);
+      assert.match(explanation.text, /使い込んだ葉ほど/);
       assert(inside(explanation.rect, explanation.scroller), `${mode}: last explanation unreachable`);
       await page.locator('[data-test="mix-ok"]').click();
       await page.evaluate(() => window.layoutMixDone);

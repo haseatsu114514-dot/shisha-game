@@ -1,5 +1,6 @@
 import { withMinigameStyles } from "./minigame-styles.js";
 import { openMinigamePause } from "./minigame-pause.js";
+import { activityTutorialPortrait, addActivityTutorial } from "../core/activity-tutorial.js";
 // Caller awaits preceding VN. Practice never reads or writes story/save state.
 import { el } from "../core/util.js";
 import { anySignal } from "../core/abort-signal.js";
@@ -198,6 +199,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
   const faceArt = (id, face) => portraitAsset(portraitManifest, id, face, portraitStyle());
   let declareTimer = 0, declareNode = null, declareMarker = null;
   let held = 0, focusUntil = -1, focusUsed = false, helpPanel = null, coachPanel = null, coachLines = null, quiver = null;
+  let spotlight = null;
   const taught = new Set();
   let pauseDialog = null;
   let pullInput = null, rawPower = 0, windowFocused = true;
@@ -205,7 +207,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
   // 接触の止め（ヒットストップ）: この投で板に当たった音を鳴らしたか、止めの間のフレーム数、着弾の揺れの位相（投ごとに変える）
   let contacted = null, holdFrame = 0, shakePhase = [0, 0], missNote = "";
   const T = AXE_FEEL.tempo, C = AXE_FEEL.cue;
-  const isPaused = () => document.hidden || !windowFocused || Boolean(helpPanel || coachPanel || pauseDialog?.open);
+  const isPaused = () => document.hidden || !windowFocused || Boolean(helpPanel || coachPanel || spotlight?.showing || pauseDialog?.open);
   const suddenDeath = () => versus && inSuddenDeath(match);
   /** The thrower's newest resolved shot: a sudden-death round once the ten throws are in, else the game history. */
   const latest = id => { const round = match?.suddenDeath.at(-1); return round?.[id] && match[id].length === rules.throws ? round[id] : (versus ? match[id] : shots).at(-1); };
@@ -578,11 +580,16 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
     return `M72 ${baseY}Q${ctrl.x.toFixed(1)} ${ctrl.y.toFixed(1)} ${tip.x.toFixed(1)} ${tip.y.toFixed(1)}M${wing(-1)}L${tip.x.toFixed(1)} ${tip.y.toFixed(1)}L${wing(1)}`;
   }
   const flickArrowPath = svg("path", { d: flickArrowD(0), stroke: "#fff2bd", "stroke-width": 4.5, "stroke-linecap": "round", "stroke-linejoin": "round" });
-  const pullHandle = el("button.axe-pull-handle", { type: "button", "aria-label": "上へ素早く弾いて投げる（狙いはそのまま）。Spaceは緑の帯で離す", dataset: { test: "axe-pull-handle" } }, [
+  // 縦画面の「○」（2026-12-05 #4867 オーナー「下半分の丸を上にスワイプして弾く」「○の中に斧マーク」）: 下半分の操作の台に置く大きな円。
+  // 中は投げる斧の絵（throwing_axe.webp）。指（マウス）について上がり、離すと上へ弾かれて消える（.axe-puck-fling）。
+  // 横画面は今までどおり SVG のカプセルとグリップ（.axe-swipe-grip）で見せ、この円は出さない（css/axe-aim.css）。
+  const puckArt = () => el("img", { src: imgFileUrl("ui/axe_throw/throwing_axe.webp"), alt: "", draggable: "false" });
+  const pullHandle = el("button.axe-pull-handle", { type: "button", "aria-label": "○を上へ素早くスワイプして投げる（狙いはそのまま）。Spaceは緑の帯で離す", dataset: { test: "axe-pull-handle" } }, [
+    el("span.axe-flick-seat", { "aria-hidden": "true" }),
     el("span.axe-flick-emblem", { "aria-hidden": "true" }, [
       svg("svg", { viewBox: "0 0 144 300", class: "axe-flick-arrows", fill: "none" }, [
-        svg("path", { d: "M16 250V56Q16 25 48 19L78 14Q128 10 128 50V250Q127 280 72 288Q17 285 16 250Z", fill: "#151b1d", "fill-opacity": .93, stroke: "#e0b674", "stroke-width": 3 }),
-        svg("path", { d: "M55 232V80m34 152V80", stroke: "#886b48", "stroke-width": 2 }),
+        svg("path", { class: "axe-flick-capsule", d: "M16 250V56Q16 25 48 19L78 14Q128 10 128 50V250Q127 280 72 288Q17 285 16 250Z", fill: "#151b1d", "fill-opacity": .93, stroke: "#e0b674", "stroke-width": 3 }),
+        svg("path", { class: "axe-flick-rails", d: "M55 232V80m34 152V80", stroke: "#886b48", "stroke-width": 2 }),
         svg("g", { class: "axe-flick-arrow" }, [flickArrowPath]),
         // グリップは円＋斧を1つのグループにし、引きの transform（--axe-swipe-y とデモアニメ）を一体で受ける
         // （2026-11-22 オーナー要望「斧の絵は〇の中に」。以前は円だけグループ外で、斧だけが上へ飛んで見えた）
@@ -592,11 +599,13 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
         ]),
       ]),
     ]),
-    el("span.axe-flick-caption", { "aria-hidden": "true", text: "枠内で上へフリック" }),
+    el("span.axe-flick-puck", { "aria-hidden": "true", dataset: { test: "axe-flick-puck" } }, [puckArt()]),
+    el("span.axe-flick-caption", { "aria-hidden": "true", text: "○を上へスワイプ" }),
   ]);
-  let swipeShown = false, arrowBend = 0;
+  // swipePx: 引いている間の上への移動（舞台の CSS px）。離した時の○の位置から弾き飛ばす（--axe-puck-from）。rootHeight は舞台の CSS px の高さ
+  let swipeShown = false, arrowBend = 0, swipePx = 0, rootHeight = 0;
   pullHandle.addEventListener("animationend", e => {
-    if (e.animationName === "axe-swipe-demo") pullHandle.dataset.demonstrate = "false";
+    if (e.animationName === "axe-swipe-demo" || e.animationName === "axe-puck-demo") pullHandle.dataset.demonstrate = "false";
   }, { signal: lifetime.signal });
   const green = axeGreenBand(gearId);
   const pullTrack = el("div.axe-pull-track", [el("i.axe-pull-green", { style: { top: green.min * 100 + "%", height: (green.max - green.min) * 100 + "%" } }), pullHandle]);
@@ -661,7 +670,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
   // #2729 (2026-11-08): the per-throw strip shares the sign's row (between the title and the total), so the board gets that row's height.
   if (scorePill) scorePill.append(scoreFigures, scoreboard); else heading.insertBefore(scoreboard, total);
   root.append(heading, body, announcement);
-  if (scorePill) root.append(scorePill, callVerdict, el("i.axe-swipe-release", { "aria-hidden": "true" }));
+  if (scorePill) root.append(scorePill, callVerdict, el("i.axe-swipe-release", { "aria-hidden": "true" }), el("i.axe-puck-fling", { "aria-hidden": "true" }, [puckArt()]));
   // #2718: 始まった瞬間の切り替えの幕。見た目だけ（文字はCSSで描き、読み上げ・入力・時計・判定には触れない）。動きを減らす設定では出さない。
   if (!reducedMotion) {
     const label = tutorial ? "マキの無料1投レッスン" : versus ? rivalName + "と対戦" : mode === "league" ? "10投ゲーム" : "3投の練習";
@@ -686,6 +695,9 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       rawPower = raw; power = axePower(raw, gearId);
       if (pullInput?.pulling) pullHandle.dataset.demonstrate = "false";
       pullHandle.style.setProperty("--axe-swipe-y", (-190 * (pullInput?.swipeProgress || 0)).toFixed(1) + "px");
+      // 縦画面の○は指と同じだけ上がる（swipeProgress 1 ＝ 画面の高さの3割。台の上端で止めるのは CSS）。離した後の 0 では上書きしない
+      if (pullInput?.pulling) swipePx = (pullInput.swipeProgress || 0) * .30 * (rootHeight || root.clientHeight);
+      pullHandle.style.setProperty("--axe-swipe-px", (pullInput?.pulling ? swipePx : 0).toFixed(1) + "px");
       render();
     },
     // tilt: 弾いた向きの傾き（横/縦の速さ比、±1 で 45°）。斜めに弾いた分だけ斧が横へ流れ、着地点が横へずれる
@@ -700,6 +712,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       const drift = flickDriftScale(tilt) * AXE_FEEL.flick.drift * (inBand ? 1 : AXE_FEEL.flick.leanOutside);
       const release = releaseAimAt(aim, held, power, shots.length, held < focusUntil, steady);
       pending = { ...preview({ x: release.x, y: release.y, power, called, drift }), baseAim: { ...aim }, sway: release.sway };
+      root.style.setProperty("--axe-puck-from", swipePx.toFixed(1) + "px");
       playAxeSe("throw"); setPhase("flight");
     },
     // 弾き損ねは理由を札で返す（指摘3・桜井 #104「ノーリアクションを排除せよ」）。触れただけ・戻しただけは黙って取り消す
@@ -723,7 +736,8 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       if (!root.isConnected) return;
       const { height } = root.getBoundingClientRect();
       if (!height) return;
-      const cssScale = height / root.clientHeight || 1;
+      rootHeight = root.clientHeight;
+      const cssScale = height / rootHeight || 1;
       const trackHeight = Math.max(80, Math.min(228, height * .32)) / cssScale + "px";
       if (pullTrack.style.height !== trackHeight) pullTrack.style.height = trackHeight;
     };
@@ -756,7 +770,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
     portrait.src = art.src;
   }
   function openRules() {
-    if (helpPanel || coachPanel || phase === "closed") return;
+    if (helpPanel || coachPanel || spotlight?.showing || phase === "closed") return;
     pullInput?.cancel();
     helpPanel = axeRules(() => {
       helpPanel.remove(); helpPanel = null; heading.inert = body.inert = scoreboard.inert = false;
@@ -766,7 +780,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
     root.append(helpPanel); stamp = null; render(); helpPanel.querySelector("button").focus();
   }
   function teach(id) {
-    if (!tutorial || !coachLines || coachPanel || phase === "closed") return;
+    if (!tutorial || !coachLines || coachPanel || spotlight?.showing || phase === "closed") return;
     pullInput?.cancel();
     // 弾いて投げるレッスンは6枚。先に投げさせ、刺さった所の点を見てから得点の決まりを言う。
     // 旧ゲージ式は今までどおり7枚。
@@ -780,19 +794,71 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
     const scoreLine = last ? `今回は${last.score}点。${shotFeedback(last, { inputMode, source: lastThrowInput }).tip}` : "";
     const text = tapPull && id === "target" && last ? scoreLine + "\n" + line
       : line + (id === "result" && last ? " " + scoreLine : "");
-    const close = () => {
-      coachPanel.remove(); coachPanel = null; heading.inert = body.inert = scoreboard.inert = false;
-      stamp = null; render(); root.focus();
+    const next = () => {
+      coachPanel?.remove(); coachPanel = null;
+      spotlight?.destroy(); spotlight = null;
+      heading.inert = body.inert = scoreboard.inert = false;
+      stamp = null; render(); root.focus({ preventScroll: true });
       // 説明の裏で弾き方の見本が終わってしまわないよう、閉じた所で見せ直す
       if (showsFlickHint()) playFlickHint();
+      if (id === "welcome" && !tapPull) teach("target");
+      else if (id === "finish") cleanup(true);
     };
+    const skip = () => cleanup(false);
+    if (document.documentElement.dataset.vt === "on" && activityTutorialPortrait() && teachPortrait(id, line.split("\n"), last, scoreLine, next, skip)) return;
     coachPanel = coachDialog({ text, title: titles[id], step: ids.indexOf(id) + 1, total: ids.length, kind: id, context: lessonContext,
       portrait: faceArt("maki", "normal"), nextLabel: tapPull && id === "target" ? "わかった" : null,
-      onNext: () => { close(); if (id === "welcome" && !tapPull) teach("target"); else if (id === "finish") cleanup(true); },
-      onSkip: () => cleanup(false) });
+      onNext: next, onSkip: skip });
     coachPanel.dataset.lesson = id;
     heading.inert = body.inert = scoreboard.inert = true;
     root.append(coachPanel); stamp = null; render(); coachPanel.querySelector('[data-test="axe-coach-next"]').focus();
+  }
+  function teachPortrait(id, lines, last, scoreLine, onClose, onSkip) {
+    const aimCue = { target: action, text: "このボタンでも針を止められるよ" };
+    const guided = {
+      welcome: [
+        { target: plank, text: lines[0] },
+        { target: action, text: lines[1] },
+        { target: action, text: lines[2] },
+      ],
+      horizontal: [
+        { target: plank, text: "針が左右に動くよ。金の印に重なったら的をタップしな" },
+        aimCue,
+      ],
+      vertical: [
+        { target: plank, text: "今度は上下に動く針だよ。金の印に重なったら、もう一度タップ" },
+      ],
+      power: tapPull ? [
+        { target: pullTrack, text: "狙いが決まったら、この帯をまっすぐ上へ弾きな" },
+        { target: pullTrack, text: "速すぎても遅すぎても斧が落ちる。ひと息で弾くよ" },
+      ] : [
+        { target: gauge, text: lines[0] },
+        { target: gauge, text: lines[1] },
+        { target: focusButton, text: "「息を整える」で、1投に1回だけ揺れを抑えられるよ" },
+      ],
+      target: [
+        ...(tapPull && last ? [{ target: resultCard, text: scoreLine }] : []),
+        ...lines.map((text, i) => ({ target: i === 1 && last?.stuck ? zoom : plank, text })),
+      ],
+      result: [
+        { target: resultCard, text: scoreLine || lines[0] },
+        { target: last?.stuck ? zoom : resultCard, text: last?.stuck ? lines[1] : lines[2] },
+      ],
+      finish: lines.map((text, i) => ({ target: i === 0 ? resultCard : action, text })),
+    }[id];
+    spotlight = addActivityTutorial(root, {
+      id: `axe-${id}`, speaker: "maki", name: "斧崎マキ", steps: guided,
+      face: imgFileUrl(`ui/face_icons/${portraitStyle() === "new" ? "new/" : ""}face_maki.webp`),
+      auto: false, remember: false, signal: lifetime.signal,
+    });
+    const finishLabel = id === "finish" ? ({ first: "本番へ", event: "投げに行く" }[lessonContext] || "レッスンを終える")
+      : id === "welcome" ? "1投教わる" : id === "target" && tapPull ? "わかった" : "やってみる";
+    if (spotlight.open({ finishLabel, skipLabel: lessonContext ? "説明をとばす" : "レッスンをやめる", onClose, onSkip })) {
+      stamp = null; render();
+      return true;
+    }
+    spotlight.destroy(); spotlight = null;
+    return false;
   }
   function loadArt() {
     setPhase("loading");
@@ -1045,7 +1111,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
     if (phase === "closed" || pauseDialog?.open) return;
     // 集計画面の×は結果を確定しない（確定は集計画面の「終了」だけ）。
     if (phase === "summary") { cleanup(false); return; }
-    if (["loading", "failed"].includes(phase) || phase === "choice" && shots.length === 0 && gameIndex === 0 && !coachPanel) {
+    if (["loading", "failed"].includes(phase) || phase === "choice" && shots.length === 0 && gameIndex === 0 && !coachPanel && !spotlight?.showing) {
       cleanup(false);
       return;
     }
@@ -1218,7 +1284,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       const value = i === 0 ? axisText(aim.x, "左", "右") : i === 1 ? axisText(aim.y, "上", "下") : Math.round(power * 100) + "%";
       step.lastChild.textContent = locked ? "✓ " + value : live ? value : "—";
     }
-    timing.hidden = tapPull ? actor !== "player" || phase !== "power" || isPaused() : !moving && !displayedShot;
+    timing.hidden = tapPull ? actor !== "player" || phase !== "power" || isPaused() && !spotlight?.showing : !moving && !displayedShot;
     timing.dataset.active = String(powerActive); feedback.hidden = ["loading", "failed", "summary"].includes(phase);
     const sdRound = versus ? match.suddenDeath.length : 0;
     const roundNumber = Math.min(currentShots.length + (shown ? 0 : 1), rules.throws);

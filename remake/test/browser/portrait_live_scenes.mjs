@@ -1,7 +1,7 @@
 // 縦試作の入口を経由せず、本編の操作・回転・終了コールバックを確かめる。
 import assert from "node:assert/strict";
 import { suite, baseURL } from "./support.mjs";
-import { flickFromHandle } from "./axe_flick_input.mjs";
+import { flick, flickFromHandle, stanceAt } from "./axe_flick_input.mjs";
 
 const tall = { width: 390, height: 844 }, wide = { width: 844, height: 390 };
 const button = (page, id) => page.locator(`[data-test="${id}"]`);
@@ -23,6 +23,18 @@ async function rotate(page, name) {
   await page.waitForFunction(() => !document.getElementById("stage").dataset.portraitScene);
   await page.setViewportSize(tall);
   await native(page, name);
+}
+
+/** 縦画面の○: 台の真ん中の下にあり、中に投げる斧の絵が収まっている（#4867「○の中に斧マーク」） */
+async function puckHoldsTheAxe(page, guide) {
+  const puck = await page.locator('[data-test="axe-flick-puck"]').evaluate(node => {
+    const box = node.getBoundingClientRect(), art = node.querySelector("img"), drawn = art.getBoundingClientRect();
+    return { x: box.x, width: box.width, height: box.height, loaded: art.complete && art.naturalWidth > 0,
+      inside: drawn.top >= box.top && drawn.bottom <= box.bottom && drawn.left >= box.left && drawn.right <= box.right };
+  });
+  assert(puck.loaded && puck.inside, "the axe art is drawn inside the ○");
+  assert(Math.abs(puck.x + puck.width / 2 - (guide.x + guide.width / 2)) < 2, "the ○ sits in the middle of the swipe area");
+  assert(puck.width >= 56 && Math.abs(puck.width - puck.height) < 1, `the ○ is a round target big enough to grab: ${puck.width}px`);
 }
 
 await suite("portrait_live_scenes", async check => {
@@ -232,6 +244,83 @@ await suite("portrait_live_scenes", async check => {
     assert.equal(await page.locator('[data-test="vt-floor"]').count(), 0);
   }, options);
 
+  await check("floor-venue-tutorial-spotlights-and-replay", async page => {
+    await start(page, { chapter: 4, slot: 0, money: 5000, stamina: 100 });
+    await page.evaluate(async () => {
+      const { runVenueFloorShift } = await import("./js/daily/floor-shift.js");
+      const { verticalFloorTest } = await import("./js/looks/vertical/floor.js");
+      window.floorScene = () => verticalFloorTest.scene;
+      window.floorAbort = new AbortController();
+      window.venueShift = runVenueFloorShift({ venue: "dubai", signal: window.floorAbort.signal });
+    });
+    const floor = page.locator('[data-test="vt-floor"]');
+    const coach = floor.locator(".fl-coach");
+    const next = () => floor.locator('.fl-acts [data-act="fl-coach"]').tap();
+    const table = (id) => floor.locator(`.fl-table[data-id="${id}"]`);
+    const step = (id) => page.waitForFunction(id => window.floorScene()?.coach?.step.id === id, id);
+    const advance = () => page.evaluate(() => window.floorScene().advance(50));
+    const assertSpot = (selector) => page.waitForFunction(selector => {
+      const scene = window.floorScene();
+      const rect = scene?.el.querySelector(".fl-spotlight rect").getBoundingClientRect();
+      const node = scene?.el.querySelector(selector)?.getBoundingClientRect();
+      return rect && node && rect.width > 0 && rect.left <= node.left && rect.top <= node.top && rect.right >= node.right - 1 && rect.bottom >= node.bottom - 1;
+    }, selector);
+    await floorOpen(page);
+    await floorAct(page, "fl-start");
+    assert.equal(await coach.getAttribute("data-speaker"), "cafe_staff");
+    assert.match(await coach.textContent(), /店員.*段取り/s);
+    await next();
+    await advance();
+    await step("wish");
+    await assertSpot('.fl-table[data-id="1"]');
+    await next();
+    await table(2).tap(); // 光っていない卓では進まない
+    await step("open");
+    await table(1).tap();
+    const choiceSelector = '.fl-opt[data-coach="true"]';
+    const choice = () => floor.locator(choiceSelector).first();
+    await assertSpot(choiceSelector);
+    await choice().tap();
+    await advance();
+    await step("shuffle");
+    await next();
+    await assertSpot(".fl-chip-shuffle");
+    await floorAct(page, "fl-shuffle");
+    await advance();
+    await step("quick");
+    await choice().tap();
+    await advance();
+    await step("care");
+    await table(1).tap();
+    await assertSpot(choiceSelector);
+    await choice().tap();
+    await step("tend");
+    await floor.locator('.phone[data-fl-mode="live"]').waitFor();
+    await table(2).tap();
+    await step("bill");
+    await table(1).tap();
+    await step("fever");
+    await next();
+    await floorAct(page, "fl-fever");
+    await floorLive(page);
+    await next();
+    await advance();
+    await step("done");
+    await next();
+
+    // 練習の会計では歩合や評判は入らず、同じシフトの開店前に進む
+    await floor.locator(".fl-forecast-today").waitFor();
+    assert.equal(await page.evaluate(async () => (await import("./js/core/state.js")).state.money), 5000);
+    await floorAct(page, "fl-howto");
+    await floor.locator(".fl-forecast").filter({ hasText: "店員と、一通りやってみる" }).waitFor();
+    await page.evaluate(() => window.floorAbort.abort());
+    const outcome = await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      return { result: await window.venueShift, stamina: state.stamina, progress: state.flags._dubai_floor ?? null };
+    });
+    assert.deepEqual(outcome, { result: null, stamina: 100, progress: null });
+  }, options);
+
   await check("axe-aim-and-release", async page => {
     await start(page);
     await page.evaluate(async () => {
@@ -265,14 +354,50 @@ await suite("portrait_live_scenes", async check => {
     await action.tap();
     await phase("power");
     const guide = await button(page, "axe-pull-handle").boundingBox();
-    const grip = await page.locator(".axe-swipe-grip").boundingBox();
+    const grip = await button(page, "axe-flick-puck").boundingBox();
     const powerCall = await call.boundingBox();
     assert(guide.width > page.viewportSize().width * .85, "the flick area reaches both thumbs");
-    assert(grip.y >= guide.y && grip.y + grip.height <= guide.y + guide.height, "the grip stays inside the guide");
+    assert(grip.y >= guide.y && grip.y + grip.height <= guide.y + guide.height, "the ○ stays inside the guide");
     assert(powerCall.y >= board.y + board.height && powerCall.y + powerCall.height <= guide.y, "the kill-shot button remains below the board and above the flick area");
+    // #4867「下半分が寂しい」: 操作の列のすぐ下から画面の下までを、○をスワイプする台にする
+    assert(guide.y - (powerCall.y + powerCall.height) < 24 && guide.y + guide.height > page.viewportSize().height * .94, "the swipe area fills the lower screen");
+    await puckHoldsTheAxe(page, guide);
     await flickFromHandle(page, { touch: true, x: guide.x + guide.width / 4, y: guide.y + guide.height * .8 });
     await phase("result");
   }, { ...options, viewport: { width: 360, height: 640 } });
+
+  // #4867（オーナー「PC（マウス）だとフリックの勢いが付かない。飛ばないことがある」）: PC の縦画面で、マウスで○を上へスワイプする。
+  // マウスは振ってから止まり、少し遅れてボタンを離す（その間は動きの入力が来ない）。止まっても、振った速さで投げる。
+  await check("axe-pc-mouse-swipe-keeps-its-speed", async page => {
+    await start(page);
+    await page.evaluate(async () => {
+      const { runAxeThrow } = await import("./js/minigames/axe.js");
+      void runAxeThrow({ autoAdvance: false });
+    });
+    await native(page, "axe");
+    const game = page.locator('[data-test="axe-game"]');
+    const phase = value => page.waitForFunction(v => document.querySelector(".axe-game")?.dataset.phase === v, value);
+    await phase("choice");
+    await stanceAt(page);
+    await phase("power");
+    const guide = await button(page, "axe-pull-handle").boundingBox(), stage = await game.boundingBox();
+    await puckHoldsTheAxe(page, guide);
+    const puck = button(page, "axe-flick-puck"), rest = await puck.boundingBox();
+    const x = rest.x + rest.width / 2, y = rest.y + rest.height / 2;
+    // ○はマウスについて同じだけ上がり、取り消すと元へ戻る
+    await page.mouse.move(x, y); await page.mouse.down();
+    await page.mouse.move(x, y - 40, { steps: 4 });
+    const held = await puck.boundingBox();
+    assert(Math.abs(rest.y - held.y - 40) < 3, `the ○ follows the mouse: ${rest.y - held.y}px`);
+    await page.keyboard.press("Escape"); await page.mouse.up();
+    await page.waitForFunction(top => Math.abs(document.querySelector('[data-test="axe-flick-puck"]').getBoundingClientRect().top - top) < 1, rest.y);
+    assert.equal(await game.getAttribute("data-phase"), "power");
+    // 振って 250ms 止まってから離す
+    await flick(page, { x, y, height: stage.height, power: .62, hold: 250 });
+    await phase("result");
+    const power = Number(await game.getAttribute("data-power"));
+    assert(Math.abs(power - .62) < .06, `a mouse swipe that stops before release keeps its speed: ${power}`);
+  }, { viewport: { width: 1280, height: 720 }, reducedMotion: "reduce" });
 
   await check("desert-help-rotate-and-return", async page => {
     await start(page);
@@ -284,6 +409,20 @@ await suite("portrait_live_scenes", async check => {
     await button(page, "desert-help").tap();
     await rotate(page, "desert");
     await button(page, "desert-help-close").tap();
+    await button(page, "desert-practice").tap();
+    const guide = button(page, "activity-tutorial").filter({ hasText: "ヌール" });
+    await guide.waitFor();
+    assert.equal(await guide.getAttribute("data-speaker"), "noor");
+    assert.equal(await page.evaluate(() => window.__desertRide.game.t), 0);
+    const count = Number(await guide.getAttribute("data-count"));
+    for (let i = 1; i < count; i++) {
+      await button(page, "activity-tutorial-next").tap();
+      if (i === 2) assert.equal(await button(page, "desert-jump").getAttribute("data-land"), "now");
+    }
+    await button(page, "activity-tutorial-go").tap();
+    await page.waitForFunction(() => window.__desertRide.game.t > 0);
+    await button(page, "desert-quit").tap();
+    await button(page, "desert-quit-confirm").tap();
     await button(page, "desert-leave").tap();
     assert.ok(await page.evaluate(() => window.ride));
   }, options);
@@ -292,7 +431,14 @@ await suite("portrait_live_scenes", async check => {
     await start(page);
     await page.evaluate(async () => { void (await import("./js/minigames/camel-race.js")).runCamelRace(); });
     await native(page, "camel");
-    await button(page, "camel-tutorial-skip").tap();
+    const guide = button(page, "activity-tutorial").filter({ hasText: "ファーリス" });
+    await guide.waitFor();
+    assert.equal(await guide.getAttribute("data-speaker"), "faris");
+    const spot = await button(page, "activity-tutorial-hole").boundingBox();
+    const voice = await button(page, "camel-voice").boundingBox();
+    assert(spot.height >= voice.height && spot.y <= voice.y && spot.y + spot.height >= voice.y + voice.height);
+    assert.equal(await page.evaluate(() => window.__camelRace.fx.phase), "tutorial");
+    await button(page, "activity-tutorial-skip").tap();
     await page.waitForFunction(() => ["countdown", "racing", "race"].includes(document.querySelector(".camel-game")?.dataset.phase));
   }, options);
 
@@ -304,9 +450,25 @@ await suite("portrait_live_scenes", async check => {
     await native(page, "dj");
     const frame = page.frameLocator(".dj-frame");
     await frame.locator('html[data-layout="portrait"]').waitFor();
+    const guide = frame.locator('[data-test="activity-tutorial"][data-activity="dj"]');
+    const skip = guide.locator('[data-test="activity-tutorial-skip"]');
+    const playing = frame.locator('#deck-a[data-playing="true"]');
+    await guide.waitFor();
+    assert.equal(await guide.getAttribute("data-speaker"), "yoru");
+    await skip.tap();
+    await frame.locator("#play-a").tap();
+    await playing.waitFor({ timeout: 30000 });
     await frame.locator("#help").tap();
+    await guide.waitFor();
+    await playing.waitFor({ state: "hidden" });
+    const next = guide.locator('[data-test="activity-tutorial-next"]');
+    await next.tap();
     await rotate(page, "dj");
     await frame.locator('html[data-layout="portrait"]').waitFor();
+    await guide.waitFor();
+    assert.equal(await guide.getAttribute("data-index"), "2");
+    await skip.tap();
+    await playing.waitFor();
     assert.equal(await page.locator(".dj-frame").count(), 1);
   }, options);
 
@@ -334,6 +496,12 @@ await suite("portrait_live_scenes", async check => {
     });
     await native(page, "tetsuko");
     await page.setViewportSize({ width: 390, height: 664 });
+    // 初回は ましろ の説明が先に出る（他のミニゲームの検査と同じく、読み飛ばしてから操作する）。
+    const guide = button(page, "activity-tutorial").filter({ hasText: "ましろ" });
+    await guide.waitFor();
+    assert.equal(await guide.getAttribute("data-speaker"), "mashiro");
+    await button(page, "activity-tutorial-skip").tap();
+    await guide.waitFor({ state: "hidden" });
     await button(page, "tetsuko-help").tap();
     const closeHelp = button(page, "tetsuko-panel-close").filter({ visible: true });
     const help = await page.locator(".tt-help-groups").boundingBox();

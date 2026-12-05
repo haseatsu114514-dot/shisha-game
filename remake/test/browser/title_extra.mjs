@@ -1,15 +1,15 @@
-// タイトルの EXTRA（あそびば・要望台帳 EXT01〜EXT07）と、「つづきから」の行の「セーブを選ぶ」（EXT02）。
-// 2026-11-27 オーナー「エクストラにしよう　斧投げを初めて体験したら解禁　それまでは？？？」
+// タイトルの EXTRA（あそびば・要望台帳 EXT01〜EXT07）。
+// 斧投げを初めて遊ぶとタイトルに「あそびば」が出る。遊びの一覧は次のオーナー指示による。
 // 「ミニゲームがいくつかあるのがわかるようにまだやってないのはロックしといたり」
 // 「店番とてつこと一台勝負はミニゲーム扱いにしない　あとエクストラのミニゲームを選ぶ画面はビジュアルも凝りたい　生成してもいいかも
 //  あとミニゲームにも進行度が関係するのはセーブデータから」。
-//   1. 斧投げを遊ぶまでは「？？？／ひみつ」で開かない。押すと開き方を短く知らせ、↑↓のカーソルは乗らない。
+//   1. 斧投げを遊ぶまではタイトルに並ばない。
 //   2. 選ぶ画面は全画面で、ミニゲームを1つずつ横にスライドして選ぶ（2026-11-28「実際のミニゲームのスクショ使いたい　枠でイメージ画像
 //      何個か見せて　ミニゲームタイトルと　横スライド式でミニゲーム選択」）。各スライドは枠に実際の画面の写真3枚（小さな絵で選べる）と題。
 //      遊んでいない遊びは「？？？」と鍵で、説明だけ（あそぶは押せない）。斧投げを開いて「やめる」で画面へ戻り、とじるとタイトルのまま。
 //   3. 段（初級・中級・上級）は、セーブ枠のうちいちばん進んだものから開く。DJ のセットも同じ。
 //   4. ボドゲカフェは、セーブの本棚のまま開き、「EXTRAへ戻る」で画面へ戻る。
-//   5. この機能より前のセーブ（斧投げの体験済み）からも拾って開く。セーブがあれば「セーブを選ぶ」で枠選び。
+//   5. この機能より前のセーブ（斧投げの体験済み）からも拾って開く。
 //   6. 縦持ち（縦画面）でも同じ画面が縦の並べ方で出る。
 import assert from "node:assert/strict";
 import { suite, baseURL, storageSnapshot } from "./support.mjs";
@@ -35,18 +35,13 @@ const seedSave = (page, key, fill) => page.evaluate(async ({ key, fill }) => {
 }, { key, fill });
 
 await suite("title_extra", async (check) => {
-  await check("locked-until-the-axe", async (page) => {
+  await check("hidden-until-the-axe", async (page) => {
     await ready(page);
-    const row = page.locator(t("title-extra"));
-    assert.deepEqual(await row.evaluate((n) => [n.querySelector(".ti-en").textContent, n.querySelector(".ti-ja").textContent,
-      n.classList.contains("is-locked"), n.getAttribute("aria-disabled"), n.disabled]), ["？？？", "ひみつ", true, "true", false]);
-    // ↑↓は押せない「つづきから」と、まだ開いていない「？？？」を飛ばす
+    assert.equal(await page.locator(t("title-extra")).count(), 0);
+    // ↑↓は押せない「つづきから」を飛ばす。
     await page.locator(t("title-new")).hover(); await page.mouse.move(1200, 40);
     await page.keyboard.press("ArrowDown");
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll(".title-item.is-current")].map((n) => n.dataset.test)), ["title-gallery"]);
-    // 押すと開き方を知らせるだけで、画面は開かない
-    await row.evaluate((n) => n.click());
-    await page.locator(".toast, [class*=toast]").filter({ hasText: "本編を進めると開きます" }).first().waitFor();
     assert.equal(await page.locator(t("extra-screen")).count(), 0);
     assert.equal(await page.evaluate((key) => localStorage.getItem(key), KEY), null);
   });
@@ -56,8 +51,8 @@ await suite("title_extra", async (check) => {
     await page.evaluate((key) => localStorage.setItem(key, JSON.stringify(["axe", "dj"])), KEY);
     await page.reload(); await ready(page);
     const before = await storageSnapshot(page);
-    assert.deepEqual(await page.locator(t("title-extra")).evaluate((n) => [n.querySelector(".ti-en").textContent, n.querySelector(".ti-ja").textContent, n.classList.contains("is-locked")]),
-      ["EXTRA", "あそびば", false]);
+    assert.deepEqual(await page.locator(t("title-extra")).evaluate((n) => [n.querySelector(".ti-en").textContent, n.querySelector(".ti-ja").textContent]),
+      ["EXTRA", "あそびば"]);
     await openExtra(page);
     assert.equal(await page.locator(`${t("extra-count")} b`).textContent(), "2");
     // スライドは5枚。遊んでいない遊びは「？？？」と鍵。下の並びも同じ数
@@ -164,12 +159,19 @@ await suite("title_extra", async (check) => {
   });
 
   await check("portrait-vertical-look", async (page) => {
-    await page.locator(t("vt-title-extra")).waitFor({ timeout: 30000 });
-    assert.equal(await page.locator(`${t("vt-title-extra")}.is-locked`).count(), 1);
+    const extra = page.locator(t("vt-title-extra"));
+    assert.equal(await extra.count(), 0);
+    const subtitles = async (id) => page.locator(`${t(id)} .vt-tt-ja`).evaluate(n => {
+      const { fontSize, fontWeight } = getComputedStyle(n);
+      return { text: n.textContent, fontSize, fontWeight };
+    });
+    const backup = await subtitles("vt-title-save-transfer");
+    assert.equal(await page.locator(`${t("vt-title-save-transfer")} .vt-tt-en`).textContent(), "DATA");
+    assert.deepEqual(backup, { ...await subtitles("vt-title-config"), text: "引き継ぎ&バックアップ" });
     await page.evaluate((key) => localStorage.setItem(key, JSON.stringify(["axe"])), KEY);
     await page.reload();
-    await page.locator(`${t("vt-title-extra")}:not(.is-locked)`).waitFor({ timeout: 30000 });
-    await page.locator(t("vt-title-extra")).tap();
+    await extra.waitFor({ timeout: 30000 });
+    await extra.tap();
     await page.locator(`${t("extra-screen")}:not([hidden])`).waitFor();
     await page.waitForTimeout(500);
     const m = await page.evaluate(() => {

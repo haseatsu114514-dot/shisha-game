@@ -839,6 +839,13 @@ export const SE = {
   select: () => { tone({ freq: 660, type: "triangle", dur: 0.08, vol: 0.18 }); tone({ freq: 990, type: "triangle", dur: 0.1, vol: 0.14, delay: 0.05 }); },
   cancel: () => tone({ freq: 500, to: 300, type: "triangle", dur: 0.12, vol: 0.15 }),
   error: () => { tone({ freq: 180, type: "square", dur: 0.12, vol: 0.1 }); tone({ freq: 150, type: "square", dur: 0.14, vol: 0.1, delay: 0.1 }); },
+  // 配合で葉を1g足した時の控えめな「ポッ」（#4841）。fill＝ボウルの埋まり具合（0〜1）で、満ちるほど1オクターブまで高くなる。
+  // 長押しの連続（120ms おき）でも重ならない短さ。録音は足さず合成だけ。
+  mixGram: (fill = 0) => {
+    const f = 620 * 2 ** Math.max(0, Math.min(1, Number(fill) || 0));
+    tone({ freq: f, to: f * 1.12, type: "sine", dur: 0.07, vol: 0.1, attack: 0.003 });
+    tone({ freq: f * 2, type: "triangle", dur: 0.035, vol: 0.025, attack: 0.002 });
+  },
   blip: (speaker) => {
     if (!config.voiceBlip || !speaker) return tone({ freq: 1800, type: "sine", dur: 0.02, vol: 0.03 });
     const f = BLIP[speaker] || 600;
@@ -1166,6 +1173,38 @@ for (const [id, level] of Object.entries(SYNTH_SE_GAIN)) {
   const play = SE[id];
   SE[id] = (...args) => playSynthWithGain(level, play, ...args);
 }
+
+// 穴あけの「刺す」音（#4874）。オーナー所見「音がリアルだけど『パチッ』という感じで気持ちよさが足りない」。
+// 新しい音は作らず、リポジトリにある既存の録音だけで組む: 刺す録音（foil_puncture）を押し込みの深さで高さ・強さを変え、
+// 押し込みが深いほど低い「コッ」（hms_knock）の芯を下に重ね、EXCELLENT／GOOD の時だけ少し遅れて確認音（ラクダレースの perfect_confirm／
+// good_confirm）を足す。引数なしの SE.foilPunch() は従来どおり刺す録音1つだけ（ほかの呼び出しと検査を変えない）。
+const FOIL_FILE = "foil_puncture.wav", FOIL_BODY = ["hms_knock_01.wav", "hms_knock_02.wav"];
+const FOIL_CONFIRM = { perfect: { file: "camel_race/perfect_confirm.wav", gain: .28, rate: 1 }, good: { file: "camel_race/good_confirm.wav", gain: .13, rate: 1.1 } };
+const FOIL_VOICING = Object.freeze({
+  shallow: { rate: 1.25, gain: .55, body: 0, bodyRate: 1 },
+  small: { rate: 1, gain: 1, body: .3, bodyRate: 1.15 },
+  wide: { rate: .88, gain: 1.05, body: .55, bodyRate: 1 },
+  large: { rate: .78, gain: 1.1, body: .85, bodyRate: .88 },
+});
+const foilLayerFiles = () => [...FOIL_BODY, ...Object.values(FOIL_CONFIRM).map(({ file }) => file)];
+const plainFoilPunch = SE.foilPunch;
+SE.foilPunchWarm = () => { if (seEnabled()) foilLayerFiles().forEach(loadSeBuffer); };
+SE.foilPunch = (info) => {
+  const voicing = info && FOIL_VOICING[info.depth];
+  if (!voicing) return plainFoilPunch();
+  if (!seEnabled()) return;
+  if (!seBuffers.has(FOIL_FILE)) { foilLayerFiles().forEach(loadSeBuffer); return plainFoilPunch(); }
+  const jitter = () => 1 + (Math.random() - .5) * .06; // 連打しても同じ音の繰り返しに聞こえないよう、高さを少しだけ揺らす
+  recordedVoice(FOIL_FILE, { gain: voicing.gain, rate: voicing.rate * jitter() });
+  const layer = (file, options) => { if (!recordedVoice(file, options)) loadSeBuffer(file); };
+  if (voicing.body) {
+    const ready = FOIL_BODY.filter((file) => seBuffers.has(file));
+    if (ready.length) layer(ready[Math.floor(Math.random() * ready.length)], { gain: voicing.body, rate: voicing.bodyRate * jitter(), delay: .008 });
+    else FOIL_BODY.forEach(loadSeBuffer);
+  }
+  const confirm = info.depth !== "shallow" && FOIL_CONFIRM[info.kind];
+  if (confirm) layer(confirm.file, { gain: confirm.gain, rate: confirm.rate, delay: .03 });
+};
 
 export function playSe(id, ...args) {
   const key = String(id || "").replace(/_([a-z])/g, (_, c) => c.toUpperCase());
@@ -1551,7 +1590,8 @@ export function preloadBgm(key) {
       entry.loaded = loaded;
       if (!loaded) {
         if (preparedBgm.get(url) === entry) preparedBgm.delete(url);
-        discardPrepared(entry);
+        // タップ後はタイトルのプレイヤーが取得を引き継いでいる。先読みの時間切れで止めない。
+        if (!entry.startStreaming || currentEl !== entry.audio) discardPrepared(entry);
       }
       resolve(loaded);
     };
@@ -1566,6 +1606,7 @@ export function preloadBgm(key) {
       entry.audio.src = source;
       entry.audio.load();
       if (entry.audio.readyState >= 3) loadedTrack();
+      entry.startStreaming?.();
     }, failedTrack);
   });
   preparedBgm.set(url, entry);
@@ -1581,7 +1622,7 @@ export function playBgm(key) {
   // 無音の新しい曲は、設定を戻したときにだけ取りに行く。すでに鳴った曲は applyVolumes が位置を保つ。
   if (!bgmEnabled()) { pendingBgm = key; currentKey = null; return; }
   const c = ensureCtx();
-  // AudioContext が操作前から running のブラウザでも、最初の操作まで曲を取得しない。
+  // タイトル曲は起動中に先読みしても、最初の操作までは再生しない。
   if ((key === "title" && !audioUnlocked) || !c || c.state === "suspended" || c.state === "interrupted") { pendingBgm = key; currentKey = null; return; }
   const url = bgmUrl(key);
   if (url) {
@@ -1631,7 +1672,11 @@ export function playBgm(key) {
       });
       fadeEl(a, () => bgmLevel(key), key === "bgm_continue_urgent" ? 160 : 1200);
     };
-    if (cached && !cached.loaded) {
+    if (cached && !cached.loaded && key === "title" && !packed) {
+      // MP3は取得の途中でも同じ要素で再生を予約できる。canplay が操作を待つ端末にも対応する。
+      cached.startStreaming = start;
+      if (a.src) start();
+    } else if (cached && !cached.loaded) {
       // 先読み中に再生要求が追いついても同じ要素を引き継ぐ。完了前に曲を替えたら破棄。
       cached.ready.then(ready => {
         if (currentEl !== a) { discardPrepared(cached); return; }

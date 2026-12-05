@@ -298,7 +298,43 @@ async function imageLoadingNotice() {
     console.log("PASS: gallery image-loading-notice");
   } finally { await context.close(); }
 }
+async function portraitLockedGroups() {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  try {
+    const page = await context.newPage();
+    const url = new URL(base);
+    url.searchParams.set("look", "vertical");
+    await page.goto(url.href);
+    await page.locator(t("vt-title-gallery")).tap();
+    const group = page.locator('.gal-lock-group[data-kind="still"]');
+    const count = async () => Number((await group.locator(".gal-lock-count").innerText()).match(/\d+/)[0]);
+    const before = await count();
+    assert(before > 0);
+    assert.equal(await page.locator(".gal-cell.locked").count(), 0);
+    assert.equal(await group.locator("ul").isVisible(), false);
+    await page.locator(t("gallery-close")).focus();
+    await page.keyboard.press("Shift+Tab");
+    assert(await page.locator(".gal-lock-group summary").last().evaluate(node => node === document.activeElement));
+    await page.keyboard.press("Tab");
+    assert(await page.locator(t("gallery-close")).evaluate(node => node === document.activeElement));
+    await group.locator("summary").tap();
+    const hintCounts = await group.locator("li b").allTextContents();
+    assert.equal(hintCounts.reduce((total, value) => total + Number(value.slice(1)), 0), before);
+    await close(page);
+    await page.evaluate(async () => (await import("./js/scenes/gallery.js")).recordCg("cg_ch1_sumi_training"));
+    await page.locator(t("vt-title-gallery")).tap();
+    await page.locator(t("gallery-tab-still")).tap();
+    assert.equal(await count(), before - 1);
+    await page.locator(t("gal-cg_ch1_sumi_training")).tap();
+    await page.locator(".gal-viewer.show").waitFor();
+    await page.locator(t("gallery-viewer-close")).tap();
+    await close(page);
+    results.push({ name: "portrait-locked-groups", passed: true });
+    console.log("PASS: gallery portrait-locked-groups");
+  } finally { await context.close(); }
+}
 try {
+  await portraitLockedGroups();
   await routeRecordNames();
   await imageLoadingNotice();
   for (const [name, viewport, random, variant] of [

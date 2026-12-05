@@ -37,7 +37,7 @@ export const AWARD_TUTORIAL_STEPS = Object.freeze({
   ]),
   list: Object.freeze([
     { target: "claim", label: "ご褒美", say: "「受け取る」を押せば、ご褒美は君のものッ！" },
-    { target: "hint", label: "ヒント", say: "まだのアワードは、取り方のヒントが読めるよ" },
+    { target: "hint", label: "ヒント", say: "札をタップすると、取り方のヒントが読めるよ" },
     { target: "summary", label: "集めた数", say: "アワードは周回しても消えないよ。ぜんぶ集めてねッ" },
   ]),
 });
@@ -164,7 +164,7 @@ function createAwardTutorial(frame) {
   const listCoach = createCoach({
     test: "vt-award-list-tutorial",
     pick: (target) => {
-      if (target === "claim") return inList('[data-test="gal-award-claim-all"]') || inList("button.gal-award-claim:not([disabled])") || inList(".gal-award-claimed");
+      if (target === "claim") return inList('[data-test="gal-award-claim-all"]') || inList(".gal-award-claimed") || inList(".gal-award:not(.locked) .gal-award-toggle");
       if (target === "hint") return inList(".gal-award.locked");
       if (target === "summary") return inList(".gal-award-summary");
       return null;

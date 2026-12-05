@@ -206,9 +206,19 @@ await suite("issue508-theme", async checkAll => {
       await snapshotPortrait(page, "normal");
       await page.screenshot({ path: `${shotDir}/${label}-salaryman-regular.png` });
       const skip = page.getByRole("button", { name: "SKIP", exact: true });
-      if (touch) await skip.tap(); else await skip.click();
+      const pressSkip = () => touch ? skip.tap() : skip.click();
+      const readIntro = async (character) => {
+        const intro = page.locator(`.cutin[data-char="${character}"]`);
+        await intro.waitFor();
+        assert.equal(await skip.getAttribute("aria-pressed"), "false", "SKIP stops during the introduction");
+        await intro.waitFor({ state: "detached" });
+        assert.equal(await skip.getAttribute("aria-pressed"), "false", "SKIP stays off when the introduction closes");
+      };
+      await pressSkip();
+      await readIntro("salaryman");
       const service = page.locator(".vn-choices button");
       await service.first().waitFor();
+      await pressSkip();
       await page.waitForTimeout(200);
       assert.deepEqual(await service.allTextContents(), ["注文を先に聞く", "水を出して少し待つ"]);
       assert.equal(await page.evaluate(() => window.finished), false, "SKIP passed an unanswered service choice");
@@ -235,13 +245,16 @@ await suite("issue508-theme", async checkAll => {
       await advanceTo(page, "奥の席で、つむぎが画面から顔を上げていた。", touch);
       assert.equal(await page.locator('img[data-speaker="salaryman"]').count(), 0, "Salaryman remained after departure");
       await page.screenshot({ path: `${shotDir}/${label}-salaryman-departed.png` });
-      if (touch) await skip.tap(); else await skip.click();
+      await pressSkip();
+      await readIntro("tsumugi");
+      await pressSkip();
       await page.waitForFunction(() => window.finished, null, { timeout: 20000 });
       for (const [id, text, face] of [
         ["ch2_sofa_burn", "……気にしないで", "smile"],
         ["ch2_sumi_silence", "はじめくん、県大会に出るんでしょう。すごいことですよ", "normal"],
       ]) {
         await page.evaluate(id => { T.fresh(); T.core.state.chapter = 2; window.finished = false;
+          T.core.state.flags._intro_sumi = T.core.state.flags._intro_salaryman = true;
           // SKIPは場面をまたいで保持される（#3558 項目7・2026-11-25）ため、手動で送る場面は開始前に明示的に止める。
           const skipBtn = document.querySelector('[data-test="vn-skip"]');
           if (skipBtn?.getAttribute("aria-pressed") === "true") skipBtn.click();
@@ -249,7 +262,7 @@ await suite("issue508-theme", async checkAll => {
         await advanceTo(page, text, touch); await snapshotPortrait(page, face);
         await assertFits(page, ".vn-box");
         await page.screenshot({ path: `${shotDir}/${label}-${id}.png` });
-        if (touch) await skip.tap(); else await skip.click();
+        await pressSkip();
         await page.waitForFunction(() => window.finished, null, { timeout: 20000 });
       }
     }, options);

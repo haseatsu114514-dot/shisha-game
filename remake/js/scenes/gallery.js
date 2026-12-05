@@ -12,7 +12,9 @@ import { printedPurikura, doodledPhoto } from "../core/purikura-photo.js";
 import { awardEntries, awardStats, scanAwards, awardKnownCharacters } from "../core/awards.js";
 import { AWARD_TIERS, AWARD_TIER_ORDER } from "../core/awards-data.js";
 import { awardArt } from "../core/award-art.js";
-import { rewardText, hasReward, claimStatus, claimAward } from "../core/award-rewards.js";
+import { rewardItems, claimStatus, claimAward } from "../core/award-rewards.js";
+import { hidaneIcon } from "../daily/growth-fx.js";
+import { flavorPackageArt } from "../daily/shop-product-art.js";
 
 const KEY = "suien_remake_gallery";
 const photoName = id => id === "samechan" ? "サメちゃん" : id === "minto" ? "みんと" : realName(id);
@@ -30,50 +32,122 @@ export function recordCg(id) {
 }
 
 /**
- * アワード（#4619）の一覧。獲得済みを新しい順、未獲得は一覧の順。未獲得は名前を伏せてヒントを出す。
+ * アワード（#4619）の一覧。等級はブロンズから。等級内では受け取り待ち、獲得済み、未獲得の順。
  * 獲得日は出さない（記録は周回・セーブをまたいで残るので。2026-12-03 オーナー「アワードも次の週に引き継ぐので獲得日はいらない」）。
- * 人ごとのアワードは下の「人ごと」に人の順で並べ、まだ出会っていない人（known に無い人）は顔とヒントも伏せる。
+ * 人ごとのアワードは下の「人ごと」に等級順、同じ等級内は人の順で並べる。まだ出会っていない人（known に無い人）は顔とヒントも伏せる。
  * どの札にも報酬を書く（まだ会っていない人の推しフレーバーは伏せる）。onClaim を渡すと（ゲーム中の MENU から開いた時）、
  * 獲得済みで未受け取りの札に「受け取る」と、上に「まとめて受け取る」を出す。渡さない時（タイトルのギャラリー）は見るだけ。
  */
-export function galleryAwardsPanel(entries = awardEntries(), { known = new Set(), onClaim = null } = {}) {
+const AWARD_PHASE_ORDER = Object.freeze({ opening: 0, daily: 1, tournament: 2, aftermath: 3, cleared: 4 });
+/** 保存済みのどれかで到達した章。章クリア記録はその章までとし、次章への到達とはみなさない。 */
+export function awardReachedChapter(saves = [], clearedChapters = []) {
+  return Math.max(1, ...saves.map(s => Number(s?.chapter) || 1), ...clearedChapters.map(Number));
+}
+/** 伏せ→ヒント→条件→獲得済み。章の段階は、同じセーブで条件を見せる phase に達した時だけ進める。 */
+export function awardRevealStage(e, { saves = [], reachedChapter = awardReachedChapter(saves), known = new Set() } = {}) {
+  if (e.earned) return "earned";
+  if (e.charId && !known.has(e.charId)) return "concealed";
+  if (e.chapter && reachedChapter < e.chapter) return "concealed";
+  if (e.revealPhase) {
+    const needed = AWARD_PHASE_ORDER[e.revealPhase];
+    const available = saves.some(s => Number(s?.chapter) > e.chapter
+      || Number(s?.chapter) === e.chapter && (AWARD_PHASE_ORDER[s?.phase] ?? -1) >= needed);
+    return available ? "available" : "hint";
+  }
+  return e.locked ? "hint" : "available";
+}
+
+const REWARD_ICON_DIR = new URL("../../img/ui/awards/", import.meta.url).href;
+
+function rewardImage(kind) {
+  return el("img.gal-award-reward-icon", {
+    alt: "", loading: "lazy", decoding: "async", src: `${REWARD_ICON_DIR}reward-${kind}.webp`,
+  });
+}
+
+function rewardIcon({ kind, flavorId, amount }) {
+  if (kind === "purikura") {
+    return el("img.gal-award-reward-icon", {
+      src: "img/ui/awards/reward-purikura.svg", alt: "", loading: "lazy", decoding: "async",
+    });
+  }
+  if (kind === "flavor") {
+    return flavorPackageArt(flavorId, 1.1, { unit: "em", lazy: true, fallback: () => rewardImage("flavor") });
+  }
+  if (kind === "exp") {
+    if (amount >= 500) return rewardImage("exp-gold");
+    if (amount >= 200) return rewardImage("exp-blue");
+    return rewardImage("exp");
+  }
+  if (kind === "money" || kind === "kuji") return rewardImage(kind);
+  return hidaneIcon(kind);
+}
+
+function awardRewardLine(items, concealed) {
+  if (concealed) return el("span.gal-award-reward", { text: "報酬：？？？" });
+  return el("span.gal-award-reward", ["報酬：", ...items.flatMap((item, index) => [
+    index ? "・" : null,
+    el("span.gal-award-reward-item", [rewardIcon(item), item.text]),
+  ])]);
+}
+
+export function galleryAwardsPanel(entries = awardEntries(), {
+  known = new Set(), onClaim = null, saves = [], clearedChapters = [], expanded = new Set(),
+} = {}) {
   const stats = awardStats(entries);
   const time = e => (e.at ? Date.parse(e.at) : 0);
   const main = entries.filter(e => e.kind !== "character");
   const people = entries.filter(e => e.kind === "character");
-  const earned = main.filter(e => e.earned).sort((a, b) => time(b) - time(a));
-  const locked = main.filter(e => !e.earned);
+  const rank = Object.fromEntries(AWARD_TIER_ORDER.map((tier, index) => [tier, index]));
+  const sortAwards = (a, b) => rank[a.tier] - rank[b.tier]
+    || Number(b.earned && !b.claimed) - Number(a.earned && !a.claimed)
+    || Number(b.earned) - Number(a.earned)
+    || (a.earned && b.earned ? time(b) - time(a) : 0);
+  const reachedChapter = awardReachedChapter(saves, clearedChapters);
   const tiers = el("div.gal-award-tiers", AWARD_TIER_ORDER.filter(tier => stats.byTier[tier]).map(tier =>
     el(`span.tier-${tier}`, { title: AWARD_TIERS[tier].label }, [
       el("img", { src: AWARD_TIERS[tier].cup, alt: AWARD_TIERS[tier].label, decoding: "async" }),
       el("b", { text: `${stats.byTier[tier].earned}/${stats.byTier[tier].total}` }),
     ])));
   const row = e => {
+    const stage = awardRevealStage(e, { saves, reachedChapter, known });
     const stranger = e.charId && !e.earned && !known.has(e.charId);
-    const hide = !e.earned && (e.hidden || stranger);
+    const hide = !e.earned && (e.hidden || stage === "concealed" || stage === "hint");
     const tier = AWARD_TIERS[e.tier];
-    return el(`li.gal-award.tier-${e.tier}${e.earned ? "" : ".locked"}`, { dataset: { test: "gal-award-" + e.id, earned: String(e.earned) } }, [
-      el("div.gal-award-art", [
-        // 隠しアワードは絵も伏せる（灰色の絵でも題材が読めてしまう）
-        // 等級は絵の外枠の色（core/award-art.js）。隠しアワード・まだ会っていない人は中の絵を「？」に
-        awardArt(e, "gal-award-icon", { lazy: true, secret: hide }),
-      ]),
-      el("div.gal-award-body", [
-        el("strong.gal-award-name", { text: e.earned ? e.name : "？？？" }),
-        el("span.gal-award-tier", { text: e.earned ? tier.label : `${tier.label}・未獲得` }),
-        el("p.gal-award-cond", { text: stranger ? "まだ出会っていない人のアワード。" : e.earned ? e.condition : e.locked || e.condition }),
-        hasReward(e.reward) ? el("p.gal-award-reward", { text: `報酬：${stranger ? "？？？" : rewardText(e.reward)}` }) : null,
-        e.earned && hasReward(e.reward) ? claimLine(e) : null,
+    const rewards = rewardItems(e.reward);
+    const hasReward = rewards.length > 0;
+    const pending = e.earned && hasReward && !e.claimed;
+    const claimed = e.earned && hasReward && e.claimed;
+    const status = !e.earned ? "・未獲得" : pending ? "・未受け取り" : "";
+    const condition = stranger ? "まだ出会っていない人のアワード。"
+      : stage === "concealed" ? "？？？"
+      : stage === "hint" ? e.locked || `第${e.chapter}章の物語を進める。` : e.condition;
+    return el(`li.gal-award.tier-${e.tier}${e.earned ? "" : ".locked"}`, { dataset: { test: "gal-award-" + e.id, earned: String(e.earned), stage } }, [
+      el("details.gal-award-detail", { open: expanded.has(e.id), dataset: { awardId: e.id } }, [
+        el("summary.gal-award-toggle", [
+          // 伏せ・ヒントでは汎用の「？」。隠しアワードは条件段階でも獲得まで絵を伏せる。
+          awardArt(e, "gal-award-icon", { lazy: true, secret: hide }),
+          el("span.gal-award-body", [
+            el("strong.gal-award-name", { text: e.earned ? e.name : "？？？" }),
+            el("span.gal-award-tier", [tier.label + status,
+              claimed ? el("span.gal-award-claimed", { text: "受け取り済み", dataset: { test: "gal-award-claimed-" + e.id } }) : null,
+            ]),
+            hasReward ? awardRewardLine(rewards, stage === "concealed") : null,
+          ]),
+        ]),
+        el("div.gal-award-detail-body", [
+          el("p.gal-award-cond", { text: condition }),
+          pending ? claimLine(e) : null,
+        ]),
       ]),
     ]);
   };
   // 受け取りの札。MENU から開いた時だけ押せる。タイトルでは受け取れる場所を書く
   const claimLine = e => {
-    if (e.claimed) return el("span.gal-award-claimed", { text: "受け取り済み", dataset: { test: "gal-award-claimed-" + e.id } });
     if (!onClaim) return el("span.gal-award-claim-note", { text: "ゲーム中の MENU →「アワード」で受け取れる" });
     const status = claimStatus(e.id);
     return el("button.gal-award-claim", { type: "button", text: status.ok ? "受け取る" : status.reason, disabled: !status.ok,
-      dataset: { test: "gal-award-claim-" + e.id }, onclick: () => onClaim([e.id]) });
+      dataset: { test: "gal-award-claim-" + e.id }, onclick: () => onClaim([e.id], e.id) });
   };
   const ready = onClaim ? entries.filter(e => e.earned && !e.claimed && claimStatus(e.id).ok) : [];
   return el("section.gal-awards", { "aria-label": "アワード", dataset: { test: "gallery-awards" } }, [
@@ -82,9 +156,9 @@ export function galleryAwardsPanel(entries = awardEntries(), { known = new Set()
       ready.length ? el("button.gal-award-claim.gal-award-claim-all", { type: "button", text: `まとめて受け取る（${ready.length}）`,
         dataset: { test: "gal-award-claim-all" }, onclick: () => onClaim(ready.map(e => e.id)) }) : null,
     ]),
-    el("ul.gal-award-list", [...earned, ...locked].map(row)),
+    el("ul.gal-award-list", main.sort(sortAwards).map(row)),
     people.length ? el("h3.gal-award-section", { text: `人ごと ${stats.byKind.character.earned} / ${stats.byKind.character.total}` }) : null,
-    people.length ? el("ul.gal-award-list.gal-award-people", people.map(row)) : null,
+    people.length ? el("ul.gal-award-list.gal-award-people", people.sort((a, b) => rank[a.tier] - rank[b.tier]).map(row)) : null,
   ]);
 }
 
@@ -103,14 +177,18 @@ export function openAwards() {
     const box = el("div.gal.gal-awards-menu", [el("div.gal-head", [el("h2", { text: "AWARDS" }), closeButton])]);
     const overlay = el("div.gal-overlay", { dataset: { test: "awards-menu" } }, [box]);
     let panel = null;
-    const draw = () => {
+    const draw = (focusAwardId = null) => {
       const keep = panel?.scrollTop || 0;
-      const next = galleryAwardsPanel(awardEntries(), { known, onClaim: claim });
+      const expanded = new Set(Array.from(panel?.querySelectorAll(".gal-award-detail[open]") || [], detail => detail.dataset.awardId));
+      const next = galleryAwardsPanel(awardEntries(), {
+        known, onClaim: claim, saves, expanded, clearedChapters: readGalleryProgress().clearedChapters,
+      });
       if (panel) panel.replaceWith(next); else box.append(next);
       panel = next;
       panel.scrollTop = keep;
+      if (focusAwardId) panel.querySelector(`[data-award-id="${CSS.escape(focusAwardId)}"] > summary`)?.focus();
     };
-    async function claim(ids) {
+    async function claim(ids, focusAwardId) {
       if (busy || closed) return;
       busy = true;
       try {
@@ -118,7 +196,7 @@ export function openAwards() {
         for (const id of ids) { const text = await claimAward(id); if (text) got.push(text); }
         if (got.length) { SE.get?.(); toast(`受け取った：${got.join("・")}`, { kind: "good", ms: 3600 }); }
       } finally { busy = false; }
-      if (!closed) draw();
+      if (!closed) draw(focusAwardId);
     }
     function close() {
       if (closed) return;
@@ -133,6 +211,30 @@ export function openAwards() {
     document.addEventListener("keydown", onKey);
     closeButton.focus({ preventScroll: true }); SE.card();
   });
+}
+
+// 未解放の絵を出さず、元の札にある種別とヒントだけを集計する。
+function lockedGalleryGroups(items) {
+  const groups = [];
+  for (const [kind, name] of GALLERY_TABS.slice(1)) {
+    const locked = items.filter(entry => !entry.unlocked && entry.kind === kind);
+    if (!locked.length) continue;
+    const hints = new Map();
+    for (const entry of locked) {
+      const hint = galleryHint(entry) || "ヒント未公開";
+      hints.set(hint, (hints.get(hint) || 0) + 1);
+    }
+    const summary = el("summary", [
+      el("i.gal-lock-art", { "aria-hidden": "true" }),
+      el("span.gal-lock-label", [el("strong", { text: name }), el("small", { text: "解放のヒント" })]),
+      el("span.gal-lock-count", { text: `未解放 ${locked.length}${kind === "comic" ? "話" : "枚"}` }),
+    ]);
+    const rows = Array.from(hints, ([hint, count]) => el("li", [
+      el("span", { text: hint }), el("b", { text: `×${count}` }),
+    ]));
+    groups.push(el("details.gal-lock-group", { dataset: { kind } }, [summary, el("ul", rows)]));
+  }
+  return groups;
 }
 
 export function openGallery() {
@@ -204,7 +306,7 @@ export function openGallery() {
       if (view === id) return;
       view = id;
       viewSwitch.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
-      if (view === "awards" && !awardsPanel) { awardsPanel = galleryAwardsPanel(awards, { known: knownPeople }); box.append(awardsPanel); }
+      if (view === "awards" && !awardsPanel) { awardsPanel = galleryAwardsPanel(awards, { known: knownPeople, saves, clearedChapters: progress.clearedChapters }); box.append(awardsPanel); }
       for (const node of works) node.hidden = view !== "works";
       if (awardsPanel) awardsPanel.hidden = view !== "awards";
       SE.select();
@@ -230,7 +332,7 @@ export function openGallery() {
     function onKey(e) {
       if (e.key === "Tab") {
         const root = active ? viewer : box;
-        const nodes = [...root.querySelectorAll("button:not(:disabled), [tabindex='0']")].filter(n => n.getClientRects().length);
+        const nodes = [...root.querySelectorAll("button:not(:disabled), summary, [tabindex='0']")].filter(n => n.getClientRects().length);
         const first = nodes[0], last = nodes.at(-1);
         if (first && (!root.contains(document.activeElement) || e.shiftKey && document.activeElement === first || !e.shiftKey && document.activeElement === last)) {
           e.preventDefault(); (e.shiftKey ? last : first).focus();
@@ -320,7 +422,9 @@ export function openGallery() {
       count.textContent = fraction(tab === "all" ? stats : stats.byKind[tab]);
       tabs.querySelectorAll("button").forEach(button => button.setAttribute("aria-selected", String(button.dataset.kind === tab)));
       grid.dataset.kind = tab;
-      grid.replaceChildren(...items.map(entry => {
+      const groupLocked = document.documentElement.dataset.look === "vertical";
+      const cells = groupLocked ? items.filter(entry => entry.unlocked) : items;
+      grid.replaceChildren(...cells.map(entry => {
         if (!entry.unlocked) return el("div.gal-cell.locked", [
           el("span", { text: "？？？" }), galleryHint(entry) ? el("small", { text: galleryHint(entry) }) : null,
         ]);
@@ -337,6 +441,7 @@ export function openGallery() {
         button.append(el("span.gal-caption", { text: entry.title }));
         return button;
       }));
+      if (groupLocked) grid.append(...lockedGalleryGroups(items));
       if (!items.length) grid.append(el("p.gal-empty", { text: tab === "comic" ? "漫画は準備中です。" : "物語で出会った一枚が、ここに並びます。" }));
     }
     render(); layers.modal.replaceChildren(overlay); layers.modal.classList.add("show");
