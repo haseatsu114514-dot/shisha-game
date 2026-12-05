@@ -11,6 +11,8 @@ import { portraitStillUrl } from "./stills.js";
 import { bodyAxis } from "./body-axis.js";
 import { FRAMES } from "../../vn/conversation-cutin.js";
 import { activeDialogueId, activeSpeaker, isActiveDialogueLine } from "../../vn/engine.js";
+import { phraseChunks } from "../../vn/text.js";
+import { SE } from "../../core/audio.js";
 
 const DEFAULT_ACC = "#c3b0ff";
 const CH1_PAKKI_DIALOGUES = new Set(["ch1_tournament_opening", "ch1_tournament_r1_end"]);
@@ -295,7 +297,7 @@ export function createTalkScene(frame) {
           type: "button", style: { "--i": String(index) },
           dataset: { index: String(index), test: `vt-choice-${index}`, hint: source.matches(".growth-hint") ? "growth" : "" },
           "aria-disabled": usable(source) ? null : "true",
-        }, [el("i"), el("span", [el("b", { text: main }), reason ? el("small", { text: textOf(reason) }) : null])]);
+        }, [el("i"), el("span", [el("b.vt-ph", phraseChunks(main).flatMap((chunk, i) => (i ? [el("wbr"), chunk] : [chunk]))), reason ? el("small", { text: textOf(reason) }) : null])]);
         return button;
       }));
       // 見出しは1行（「〇〇について聞かれている」）。改行があっても行ごとに出す
@@ -338,7 +340,10 @@ export function createTalkScene(frame) {
   function move(by) {
     const list = liveChoices();
     if (!list.length) return;
+    const before = pick;
     pick = (pick + by + list.length) % list.length;
+    // 十字キーで選んでいる札を動かした時の小さな音（決定の音とは別。#4716 2026-12-04 オーナー「カーソル移動にもちょっとした効果音」）
+    if (pick !== before) SE.uiCursor?.();
     renderPick();
     sync();
   }

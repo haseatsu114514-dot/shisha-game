@@ -27,6 +27,8 @@ import { NEW_FLAVOR_ART } from "./shop-art-new-flavors.js";
 import { FLAVOR_CARTONS_3287_ART } from "./shop-art-flavor-cartons-3287.js";
 import { CHARACTER_FLAVOR_ART } from "./shop-art-character-flavors.js";
 import { SHOP_EQUIPMENT_ART } from "./shop-equipment-art.js";
+import { COAL_BOX_ART } from "./coal-box-art.js";
+import { isCoal, coalStock, coalBoxPieces, addCoalBoxes } from "../core/coal-stock.js";
 import { flavorThermalGuide } from "../craft/temperature-model.js";
 import { flavorFeatureCard, flavorTags, equipmentUse, equipmentGuide } from "../craft/flavor-guide.js";
 import { masteryLabel } from "../core/flavor-mastery.js";
@@ -83,9 +85,13 @@ export function ownedFlavorIds() {
 }
 
 /** 店に並べる機材か（chapter はその店の品揃えの章。贈り物などの非売品は並べない）。家シーシャの台は第2章の店から（VOL08） */
-export const forSale = (e, chapter = 1) => !!e && (SHOP_EQUIP_TYPES.includes(e.type) || e.type === "homeware") && (e.chapter_min || 1) <= chapter && !e.not_for_sale;
+// 炭は消耗品なので、どの店でも今の章までに出た炭を並べる（PRO は第3章から新発売・COAL04）。ほかの品は店の品揃え（chapter）まで
+export const forSale = (e, chapter = 1, current = chapter) => !!e && (SHOP_EQUIP_TYPES.includes(e.type) || e.type === "homeware")
+  && (e.chapter_min || 1) <= (e.type === "charcoal" ? Math.max(chapter, current) : chapter) && !e.not_for_sale;
+/** 第3章のPROの炭のように、出たばかりの章だけ「新発売」と出す */
+export const newRelease = (e, chapter = state?.chapter) => !!e?.new_release && (e.chapter_min || 1) === chapter;
 /** 売れる機材か（贈り物は売れない・装備中も売れない） */
-export const sellable = (e) => !!e && !e.unsellable && !Object.values(state.equip || {}).includes(e.id);
+export const sellable = (e) => !!e && !e.unsellable && !isCoal(e.id) && !Object.values(state.equip || {}).includes(e.id);
 
 /** 機材を売る。贈り物（unsellable）・装備中・未所持は、ボタンの出し分けに関係なくここで断る */
 export function sellEquipment(id) {
@@ -144,7 +150,7 @@ function productArt(item, flavor, size = 66) {
   ]);
   const botanical = () => FLAVOR_BOXES[SHOP_FLAVORS.indexOf(item.id)] ? windowArt(item, FLAVOR_ART, FLAVOR_BOXES[SHOP_FLAVORS.indexOf(item.id)],
     [1774, 887], size, "botanical", textArt) : textArt();
-  const generated = flavor ? generatedFlavorArt(item.id) : SHOP_EQUIPMENT_ART[item.art || item.id];
+  const generated = flavor ? generatedFlavorArt(item.id) : COAL_BOX_ART[item.id] || SHOP_EQUIPMENT_ART[item.art || item.id];
   if (generated) return windowArt(item, generated.url, generated.box, generated.size, size, "generated", flavor ? botanical : textArt);
   if (flavor) return botanical();
   const art = EQUIP_ART[item.art || item.id];
@@ -153,7 +159,7 @@ function productArt(item, flavor, size = 66) {
 /** 制作の機材選びも、ショップで採用済みの商品の絵を使う（PHN）。絵の無い機材は null（札は文字だけになる）。 */
 export function equipmentProductArt(id, size = 96) {
   const item = DB.equipById?.[id];
-  if (!item || !(SHOP_EQUIPMENT_ART[item.art || item.id] || EQUIP_ART[item.art || item.id])) return null;
+  if (!item || !(COAL_BOX_ART[item.id] || SHOP_EQUIPMENT_ART[item.art || item.id] || EQUIP_ART[item.art || item.id])) return null;
   return productArt(item, false, size);
 }
 function shopHeader(sub, money, name = "Dr.fookah", branded = false) {
@@ -299,13 +305,17 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       return button;
     };
     const listed = (id) => flavorIds.includes(id) && releasedFlavor(id);
+    // 炭は箱で何箱でも買える消耗品（COAL01）。ほかの機材は1つだけで、持っていれば「所持済み」
+    const boxed = (item) => isCoal(item?.id);
+    const onSale = (item) => forSale(item, stockChapter, state.chapter);
+    const maxOf = (item, flavor) => flavor || boxed(item) ? 99 : 1;
     const lookup = (id) => listed(id) ? { item: DB.flavorById[id], flavor: true } : { item: DB.equipById[id], flavor: false };
     const order = () => {
       const rows = [];
       for (const [id, quantity] of cart) {
         const { item, flavor } = lookup(id);
-        if (!item || !Number.isInteger(quantity) || quantity < 1 || quantity > (flavor ? 99 : 1)
-          || !flavor && (!forSale(item, stockChapter) || state.owned.includes(id))) { cart.delete(id); continue; }
+        if (!item || !Number.isInteger(quantity) || quantity < 1 || quantity > maxOf(item, flavor)
+          || !flavor && (!onSale(item) || !boxed(item) && state.owned.includes(id))) { cart.delete(id); continue; }
         const free = flavor && onExpense(id);
         rows.push({ item, flavor, quantity, free, cost: (flavor ? priceOf(item) : item.buy_price) * (quantity - (free ? 1 : 0)) });
       }
@@ -315,8 +325,8 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       if (!live()) return;
       if (firstErrand && delta > 0 && id !== errand) { refuseOtherPurchase(); return; }
       const { item, flavor } = lookup(id);
-      if (!item || !flavor && (!forSale(item, stockChapter) || state.owned.includes(id))) return;
-      const n = Math.max(0, Math.min(flavor ? 99 : 1, (cart.get(id) || 0) + delta));
+      if (!item || !flavor && (!onSale(item) || !boxed(item) && state.owned.includes(id))) return;
+      const n = Math.max(0, Math.min(maxOf(item, flavor), (cart.get(id) || 0) + delta));
       if (n) cart.set(id, n); else cart.delete(id);
       SE.click(); render(`${delta < 0 && n ? "minus" : "buy"}-${id}`);
     };
@@ -325,7 +335,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       return el("div.shop-quantity", [
         el("button.shop-step", { text: "−", disabled: !n, "aria-label": `${name}を1つ減らす`, dataset: { test: `minus-${item.id}` }, onclick: () => change(item.id, -1) }),
         el("output", { text: n, "aria-label": `${name}の購入数`, dataset: { test: `quantity-${item.id}` } }),
-        pointTo(el("button.shop-step.plus", { text: "＋", disabled: n >= (flavor ? 99 : 1), "aria-label": `${name}を1つ追加`, dataset: { test: `buy-${item.id}` }, onclick: () => change(item.id, 1) }),
+        pointTo(el("button.shop-step.plus", { text: "＋", disabled: n >= maxOf(item, flavor), "aria-label": `${name}を1つ追加`, dataset: { test: `buy-${item.id}` }, onclick: () => change(item.id, 1) }),
           item.id === errand && !n && flavorStock(errand) < minStock),
       ]);
     };
@@ -336,7 +346,10 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       const fGuide = flavor ? flavorThermalGuide(item) : null;
       modal({ title: shopProductName(item), className: "shop-dialog", body: el("div.shop-detail", [
         productArt(item, flavor, 112), el("span.shop-detail-category", { text: flavor ? CAT_LABEL[item.category] : TYPE_LABEL[item.type] }),
-        el("p", { text: flavor ? `所持 ${flavorStock(item.id)}g ／ 1箱 ${FLAVOR_BOX_GRAMS}g・${yen(priceOf(item))}${priceOf(item)<item.price ? "（掘り出し物）" : ""}` : `${yen(item.buy_price)}${item.capacity ? ` ／ 容量 ${item.capacity}g` : ""}` }),
+        el("p", { text: flavor ? `所持 ${flavorStock(item.id)}g ／ 1箱 ${FLAVOR_BOX_GRAMS}g・${yen(priceOf(item))}${priceOf(item)<item.price ? "（掘り出し物）" : ""}`
+          : boxed(item) ? `所持 ${coalStock(item.id)}個 ／ 1箱 ${coalBoxPieces(item.id)}個・${yen(item.buy_price)}${newRelease(item) ? "（新発売）" : ""}`
+          : `${yen(item.buy_price)}${item.capacity ? ` ／ 容量 ${item.capacity}g` : ""}` }),
+        boxed(item) ? el("p", { text: "家シーシャで3個、大会は炭の配置と調整で使う。足りない時は大会がフラット炭を支給する", dataset: { test: "shop-coal-use" } }) : null,
         // 葉の特徴は熟練度で分かっていく（FMI01〜03）。札の上に今の熟練度
         flavor ? el("p.flavor-info-mastery", { text: masteryLabel(state, item.id, DB.flavorById), dataset: { test: "shop-flavor-mastery" } }) : null,
         current ? el("p.shop-current", { text: `${item.type === "homeware" ? "家で使用中" : "装備中"}：${current.name}${current.capacity ? `（${current.capacity}g）` : ""}` }) : null,
@@ -345,16 +358,18 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       ]), options: [{ label: "一覧に戻る", value: null, primary: true, test: "shop-detail-close" }] });
     };
     const productRow = (item, flavor) => {
-      const owned = !flavor && state.owned.includes(item.id), selected = cart.has(item.id);
+      const owned = !flavor && !boxed(item) && state.owned.includes(item.id), selected = cart.has(item.id);
       const needed = flavor && errand === item.id && flavorStock(item.id) < minStock;
-      const name = `${shopProductName(item)}${flavor ? ` 1箱（${FLAVOR_BOX_GRAMS}g）` : ""}`;
+      const name = `${shopProductName(item)}${flavor ? ` 1箱（${FLAVOR_BOX_GRAMS}g）` : boxed(item) ? ` 1箱（${coalBoxPieces(item.id)}個）` : ""}`;
       return el(`div.shop-row.product${selected ? ".selected" : ""}${needed ? ".errand" : ""}`, [
         el("button.shop-product", { dataset: { test: `detail-${item.id}` }, "aria-label": `${name}の詳細`, onclick: () => detail(item, flavor) }, [
           productArt(item, flavor), el("span.shop-main", [el("b", { text: name }),
-            el("small.shop-feature-tags", { text: flavor ? `${priceOf(item)<item.price ? "掘り出し物 · " : ""}${flavorTags(item)}` : equipmentUse(item).use }),
+            el("small.shop-feature-tags", { text: flavor ? `${priceOf(item)<item.price ? "掘り出し物 · " : ""}${flavorTags(item)}` : `${newRelease(item) ? "新発売 · " : ""}${equipmentUse(item).use}` }),
           ]),
         ]),
-        el("span.shop-stock", flavor ? [el("small", { text: "所持" }), el("span", { text: `${flavorStock(item.id)}g` })] : [el("small", { text: item.type === "hms" ? "HMD" : TYPE_LABEL[item.type] })]),
+        el("span.shop-stock", flavor ? [el("small", { text: "所持" }), el("span", { text: `${flavorStock(item.id)}g` })]
+          : boxed(item) ? [el("small", { text: "所持" }), el("span", { text: `${coalStock(item.id)}個`, dataset: { test: `coal-stock-${item.id}` } })]
+          : [el("small", { text: item.type === "hms" ? "HMD" : TYPE_LABEL[item.type] })]),
         el(`span.shop-price${flavor && onExpense(item.id) ? ".expense" : ""}`, { text: flavor && onExpense(item.id) ? "経費・1箱無料" : priceText(flavor ? priceOf(item) : item.buy_price) }),
         owned ? el("span.shop-owned", { text: Object.values(state.equip).includes(item.id) ? "装備中" : "所持済み" }) : quantityPicker(item, flavor),
       ]);
@@ -372,7 +387,8 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       }
     };
     const sellRows = () => {
-      const rows = state.owned.map((id) => DB.equipById[id]).filter((e) => e && !Object.values(state.equip).includes(e.id)).map((e) =>
+      // 炭は消耗品なので売らない（COAL01）
+      const rows = state.owned.map((id) => DB.equipById[id]).filter((e) => e && !isCoal(e.id) && !Object.values(state.equip).includes(e.id)).map((e) =>
         el("div.shop-row", [productArt(e, false),
           el("div.shop-main", [el("b", { text: e.name }), el("small", { text: e.kuji_only ? "くじ限定の台なので売れない" : e.unsellable ? "贈り物なので売れない" : "中古買い取り" })]),
           e.unsellable ? el("span.shop-owned", { text: "売却不可", dataset: { test: `sell-locked-${e.id}` } }) : el("button.btn.small", {
@@ -418,7 +434,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       const items = groupShopFlavors(flavorIds.filter(listed).map((id) => DB.flavorById[id]).filter((f) => f && (category === "all" || category === f.category)));
       if (firstErrand) items.sort((a, b) => Number(b.id === errand) - Number(a.id === errand));
       body.replaceChildren(...(tab === "flavor" ? items.map((f) => productRow(f, true))
-        : tab === "equip" ? DB.equipment.filter(item => forSale(item, stockChapter)).map((e) => productRow(e, false)) : tab === "kuji" ? kujiRows(() => { if (live()) render(); }, kujiShop, purchaseBudget) : sellRows()));
+        : tab === "equip" ? DB.equipment.filter(onSale).map((e) => productRow(e, false)) : tab === "kuji" ? kujiRows(() => { if (live()) render(); }, kujiShop, purchaseBudget) : sellRows()));
       body.scrollTop = scroll;
       const budget = purchaseBudget(cart.get(errand) || 0);
       summary.replaceChildren(el("small", { text: "合計" }), el("strong", { text: priceText(total) }), el("span", { text: budget >= total ? `購入後 ${priceText(state.money - total)}` : `あと ${priceText(total - budget)}` }));
@@ -427,7 +443,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       checkout.disabled = !count || total > budget;
       summary.hidden = checkout.hidden = !count && (tab === "kuji" || tab === "sell");
       checkout.textContent = firstErrand && errandReady() ? "受け取り済み"
-        : firstErrand && onExpense(errand) ? "店の経費で受け取る" : count ? `${count}${rows.every((r) => r.flavor) ? "箱" : "点"}を購入する →` : "商品を選んでください";
+        : firstErrand && onExpense(errand) ? "店の経費で受け取る" : count ? `${count}${rows.every((r) => r.flavor || boxed(r.item)) ? "箱" : "点"}を購入する →` : "商品を選んでください";
       pointTo(checkout, errandBox?.dataset.guideStep === "purchase" && !checkout.disabled);
       pointTo(leaveButton, errandBox?.dataset.guideStep === "leave");
       if (focusTest) {
@@ -445,6 +461,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       addMoney(-total);
       for (const { item, flavor, quantity, free } of rows) {
         if (flavor) { addFlavorStock(item.id, quantity * FLAVOR_BOX_GRAMS); if (free) state.flags[expenseFlag] = true; }
+        else if (boxed(item)) addCoalBoxes(item.id, quantity);
         else state.owned.push(item.id);
       }
       // Dr.fookah のサービス: 1回の会計の5,000円ごとに、くじ券を1枚（GCH27・2026-12-04 オーナー「5000円買い物ごとにくじ券あげてもいいかもサービスで」）。
@@ -516,7 +533,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
 
 export async function visitRio() {
   if (state.phase !== "daily" || rioUnavailable()) return false;
-  cueTransition("place", { spotId: "shop", label: "Dr.fookah", area: "問屋街" });
+  cueTransition("place", { spotId: "shop", label: "Dr.fookah", area: "ショップ" });
   addStamina(-14);
   state.visitedDay.rio = state.day;
   const owner = state;

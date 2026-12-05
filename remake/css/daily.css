@@ -1042,8 +1042,9 @@ html:root[data-density="phone"] body:not(:root) .shop-stamps :is(.shop-stamps-le
   display: flex;
   align-items: center;
   gap: 12px;
-  width: 400px;
-  padding: 10px 14px;
+  box-sizing: border-box;
+  width: min(400px, calc(100% - 24px));
+  padding: 8px 12px;
   color: #1d2433;
   font-family: var(--font);
   background: rgba(246, 248, 250, 0.96);
@@ -1054,14 +1055,20 @@ html:root[data-density="phone"] body:not(:root) .shop-stamps :is(.shop-stamps-le
 }
 .lime-push.show { transform: translate(-50%, 0); }
 button.lime-push:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
-.lp-icon { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(180deg, #2cc75c, #169a3e); }
-.lp-icon span { padding: 1px 3px; font-size: 12px; font-weight: 900; letter-spacing: .02em; color: #169a3e; background: #fff; border-radius: 4px; }
+.lp-icon { position: relative; flex: none; }
+.lp-icon .lime-face { width: 38px; height: 38px; border: 0; }
+.lp-app {
+  position: absolute; right: -2px; bottom: -1px;
+  padding: 1px 3px; border-radius: 4px;
+  color: white; background: #16723a;
+  font-size: 12px; font-weight: 800; line-height: 1.1; letter-spacing: 0;
+}
 .lp-body { flex: 1; min-width: 0; }
-.lp-top { display: flex; justify-content: space-between; font-size: 12px; color: #6b7482; }
-.lp-top b { color: #1d2433; letter-spacing: 0.08em; }
-.lp-text { margin-top: 2px; font-size: 14px; font-weight: 700; }
-.lp-faces { flex: none; display: flex; }
-.lp-faces > * { margin-left: -6px; border: 2px solid #fff; }
+.lp-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; line-height: 18px; }
+.lp-sender, .lp-text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lp-sender { min-width: 0; font-size: 15px; font-weight: 700; }
+.lp-meta { flex: none; white-space: nowrap; color: #566171; font-size: 12px; }
+.lp-text { margin-top: 2px; font-size: 14px; font-weight: 500; line-height: 18px; }
 
 /* 初回の案内: LIME のアイコンだけを照らして押させる */
 .lime-coach { position: absolute; inset: 0; pointer-events: auto; }

@@ -71,7 +71,7 @@ export const SPOTS = [
     desc: "アニスが香る店。いつもダブルアップル。", stamina: -16 },
   { id: "minto", kind: "rival", charId: "minto", label: "PEPPERMINT", area: "繁華街", x: 32, y: 59, theme: "rival", glyph: "煙", face: "minto", cost: VISIT_COST, closedOn: 6,
     desc: "SNSで人気の、コンカフェ風の店。", stamina: -16 },
-  { id: "shop", kind: "shop", label: "Dr.fookah", area: "問屋街", x: 36, y: 30, theme: "shop", glyph: "卸",
+  { id: "shop", kind: "shop", label: "Dr.fookah", area: "ショップ", x: 36, y: 30, theme: "shop", glyph: "卸",
     desc: "1階で買い物。夜は2階で相談できる。" },
   { id: "cafe", kind: "spot", label: "喫茶こはく", area: "繁華街", x: 72, y: 45, theme: "cafe", glyph: "珈", cost: 800, requiresMet: "naru", stat: "sense", stamina: -4,
     first: "ch1_cafe_visit", bg: "bg_cafe",
@@ -736,14 +736,13 @@ export async function visitChar(charId, { welcome = null, signal = null } = {}) 
 
 }
 
-const RIVAL_DELIVERY_PAY = 2000;
 const rivalDeliveryPending = (charId, s = state) => (s?.chapter || 1) === 1
   && ["minto", "adam"].includes(charId) && !s?.flags?.[`_delivery_${charId}_done`]
   && !!(s?.flags?.[`_delivery_${charId}_told`] || s?.flags?.[`_delivery_${charId}`] || s?.flags?._delivery_batch_started);
 
 const deliveriesInFlight = new WeakSet();
 
-/** 昼の任意訪問・帰り道の案内のどちらからも、手渡し完了時だけ同じ報酬を確定する。 */
+/** 昼の任意訪問・帰り道の案内のどちらからも、手渡し完了時に納品済みと経験値を確定する。 */
 export async function deliverToRival(spot) {
   const owner = state, charId = spot?.charId;
   if (!owner || !rivalDeliveryPending(charId, owner) || isClosed(spot) || deliveriesInFlight.has(owner)) return false;
@@ -765,10 +764,8 @@ export async function deliverToRival(spot) {
       if (!(await visitChar(charId)) || state !== owner) return false;
     }
     f[`_delivery_${charId}_done`] = true;
-    addMoney(RIVAL_DELIVERY_PAY);
     gainExp(EXP.tutorial, { key: `ch1_delivery_${charId}`, tag: "配達" });
-    save(); // 手当・経験値・納品済みは同じ保存に入り、再入店やLOADで増やさない。
-    toast(`配達の手当 +${RIVAL_DELIVERY_PAY.toLocaleString()}円`, { kind: "good" });
+    save(); // 経験値と納品済みは同じ保存に入り、再入店やLOADで増やさない。
     return true;
   } finally {
     deliveriesInFlight.delete(owner);

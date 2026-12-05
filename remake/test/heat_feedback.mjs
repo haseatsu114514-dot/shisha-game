@@ -123,9 +123,16 @@ try {
         const first = ["pre", "just", "pre"];
         assert.deepEqual(await page.evaluate(() => cs.careCoals.picks), Array.from({ length: count }, (_, i) => first[i % first.length]));
         assert.equal(await page.evaluate(() => JSON.stringify(cs.heat)), await page.evaluate(() => QA.originalHeat));
-        assert.equal(await page.evaluate(() => JSON.stringify(QA.core.state)), await page.evaluate(() => QA.before), "UI/工程単体の検証で保存状態を変えない");
+        // 大会の調整で替えた炭は、手持ちの炭から使う（COAL01。新しく始めた手持ちはフラット炭1箱）。炭の在庫のほかは変えない
+        const kept = await page.evaluate(() => {
+          const before = JSON.parse(QA.before), now = JSON.parse(JSON.stringify(QA.core.state));
+          return { used: (before.coalStock?.flat_charcoal || 0) - (now.coalStock?.flat_charcoal || 0),
+            rest: JSON.stringify({ ...now, coalStock: null }) === JSON.stringify({ ...before, coalStock: null }) };
+        });
+        assert.equal(kept.used, count, `${label}: 大会の調整で替えた${count}個を手持ちのフラット炭から使う`);
+        assert.equal(kept.rest, true, "UI/工程単体の検証で、炭の在庫のほかの保存状態を変えない");
         assert.deepEqual(errors, []);
-        console.log(`PASS heat feedback ${label}: swap uses pre-burned coals by tong, first burn kept`);
+        console.log(`PASS heat feedback ${label}: swap uses pre-burned coals by tong, first burn kept, stock used`);
         await page.close();
         continue;
       }

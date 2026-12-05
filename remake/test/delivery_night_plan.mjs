@@ -75,7 +75,7 @@ const overrides = {
     state.flags[`_delivery_${id}`] = true;
     if (id === 'minto') await play('remake_delivery_minto_handoff', { bg: 'res://assets/backgrounds/peppermint.png' });
     else await overrides.visitChar(id);
-    state.flags[done] = true; overrides.addMoney(2000); overrides.save();
+    state.flags[done] = true; overrides.save();
     return true;
   },
   visitSpot: async () => { state.flags._c_station_registered = true; },
@@ -172,7 +172,7 @@ assert.equal(calls.find(x => x.id === reportId).slot, 0, 'The report comes befor
 assert.equal(state.flags._ev_salaryman, undefined);
 assert.equal(state.flags._night_event_day, undefined);
 assert.deepEqual(state.deferredNightEvents.map(entry => entry.id), [salary.id], 'The regular stays queued');
-assert.equal(state.money, 14000); assert.equal(state.stamina, 94); assert.equal(actionEnds, 2);
+assert.equal(state.money, 10000); assert.equal(state.stamina, 94); assert.equal(actionEnds, 2);
 assert.equal(state.day, 3); assert.equal(state.slot, 0);
 console.log('delivery night: fresh DAY2 delivers after the registration, no fixed shift, regular queued PASS');
 
@@ -218,7 +218,7 @@ reset({ flags: { _delivery_minto_told: true, _delivery_adam_told: true } });
 await run();
 assert.equal(countScene(reportId), 0); assert.equal(countScene(salaryId), 0); assert.equal(countArrival(), 0);
 assert.equal(state.flags._delivery_minto_done && state.flags._delivery_adam_done, true, 'Legacy deliveries finish on the way home');
-assert.equal(state.money, 14000); assert.equal(actionEnds, 2);
+assert.equal(state.money, 10000); assert.equal(actionEnds, 2);
 console.log('delivery night: legacy non-batch deliveries on the way home, regular waits PASS');
 
 reset(); replaceState(structuredClone(reportCheckpoint));

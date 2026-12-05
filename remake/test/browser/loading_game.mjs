@@ -39,8 +39,10 @@ async function check(label, body, { mode = null, viewport = { width: 1280, heigh
 const freshTitles = new Map(LOADING_COMICS.filter(comic => comic.minChapter === 1 && comic.cast.every(id => KNOWN_AT_START.includes(id)))
   .map(comic => [comic.title, comic.id]));
 assert(freshTitles.size > 0, "a first boot has comics to show");
+// 縦持ちの端末と設定シートは縦画面の様式で開く（テスト用の HTML は既定が旧版なので、縦は ?look=vertical で選ぶ）。
+const vertical = new URL("?look=vertical", base).href;
 
-for (const [label, options] of [["pc", {}], ["phone-touch", { viewport: { width: 390, height: 844 }, touch: true }]]) {
+for (const [label, options] of [["pc", {}], ["phone-touch", { viewport: { width: 390, height: 844 }, touch: true, entry: vertical }]]) {
   await check(`boot-shows-a-comic-${label}`, async page => {
     await page.locator(".loading-gate.is-ready").waitFor();
     const title = await page.locator(".loading-comic-title").innerText();
@@ -309,26 +311,20 @@ await check("automated-boot-stays-plain", async page => {
   });
   assert.deepEqual(old, { small: true, gone: true, value: 5, gate: false });
 });
-await check("config-controls-the-next-boot", async page => {
+await check("config-has-no-loading-comic-preference", async page => {
+  // #4821: 設定「ロード画面の漫画」は廃止。プレイヤーには常時出すため、設定に項目自体が無い。
+  // 自動ブラウザでは従来どおり localStorage の suien_loading_comics が検査用スイッチになる。
   const settings = page.locator('[data-test="vt-sheet-host"]');
-  const always = settings.getByRole("button", { name: "いつも", exact: true });
-  const wait = settings.getByRole("button", { name: "待つ時だけ", exact: true });
   const config = page.locator('[data-test="vt-title-config"]');
   await config.click();
-  assert.equal(await wait.getAttribute("aria-checked"), "true");
-  await always.click();
-  assert.equal(await page.evaluate(() => localStorage.getItem("suien_loading_comics")), "always");
+  assert.equal(await settings.locator('[data-test="cfg-loading-comics"]').count(), 0);
+  await page.evaluate(() => localStorage.setItem("suien_loading_comics", "always"));
   await page.reload();
   await page.locator(".loading-gate.is-ready .loading-panels img").first().waitFor();
   assert.equal(await config.count(), 0);
   await page.keyboard.press("Enter");
   await config.click();
-  assert.equal(await always.getAttribute("aria-checked"), "true");
-  await wait.click();
-  assert.equal(await page.evaluate(() => localStorage.getItem("suien_loading_comics")), "wait");
-  await page.reload();
-  await config.click();
-  assert.equal(await wait.getAttribute("aria-checked"), "true");
-});
+  assert.equal(await settings.locator('[data-test="cfg-loading-comics"]').count(), 0);
+}, { entry: vertical });
 await browser.close();
 assert.equal(failed, 0, `loading-game: ${failed} failed case(s)`);

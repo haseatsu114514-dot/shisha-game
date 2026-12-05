@@ -329,6 +329,27 @@ export function autoWrap(raw, limit = WRAP_LIMIT, layout = {}) {
   return String(raw).split("\n").map(segment => naturalWrap(segment, limit, layout).join("\n")).join("\n");
 }
 
+/**
+ * ブラウザに折らせる短い文（返事の札など）の、折ってよい位置で区切った断片。台詞と同じ規則で、文末・読点・文節の頭だけを区切りにする。
+ * 呼び出し側は断片の間に <wbr> を置き、CSS で他の位置では折らない（word-break: keep-all）。
+ * Safari は word-break: auto-phrase に対応しておらず、返事が「相手ってど／んな」のように語の途中で折れた（#4716）。
+ */
+export function phraseChunks(raw) {
+  const text = String(raw);
+  const tokens = tokensOf(text);
+  if (tokens.length < 2) return [text];
+  const info = boundaryInfo(tokens, WRAP_LIMIT, {});
+  const chunks = [];
+  let from = 0;
+  for (let k = 1; k < tokens.length; k++) {
+    if (tokens[k].tag || boundaryPenalty(tokens, k, info) !== 0) continue;
+    chunks.push(tokens.slice(from, k).map((t) => t.value).join(""));
+    from = k;
+  }
+  chunks.push(tokens.slice(from).map((t) => t.value).join(""));
+  return chunks.filter(Boolean);
+}
+
 /** 共有組版の境界情報による診断。検査側に別の語句辞書・折返し器を持たせない。 */
 export function wrapDiagnostics(raw, limit = WRAP_LIMIT, layout = {}) {
   const diagnostics = [];

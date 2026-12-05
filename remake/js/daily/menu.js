@@ -19,11 +19,17 @@ import { BOARD_KEYS, BOARD_JA, BOARD_HEAD, BOARD_WHERE, statTotal, statCount, pe
 import { returnToTitle } from "../scenes/saves.js";
 import { isRainy } from "./weather.js";
 import { flavorStock, ownedFlavorIds } from "./shop.js";
+import { coalChipText } from "../core/coal-stock.js";
 import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from "./relationship-status.js";
 import { triedLater, comboName } from "./cafe-ideas.js";
 import { tierFx, STATUS_PEOPLE, giftNote, recipeDetails } from "./status.js";
 import { fullscreenButton } from "../scenes/save-transfer.js";
 import { unclaimedAwardCount } from "../core/awards.js";
+
+// アワード（#4619）はタブの並びの下の札（.dm-awards）。押すとアワードの一覧（scenes/gallery.js の openAwards）を開き、閉じると MENU に戻る。
+// 札にはまだ受け取っていないご褒美の数を LIME の未読と同じ赤丸で出す（2026-12-04 オーナー「アワードはメニューから見れるようにしたい
+// そしてメニューに達成した数がlimeとかみたいに1とか2とか出したい」）。タブの数字キー（1〜4）・Q/E の巡回には入れない。
+export const MENU_AWARDS = Object.freeze({ id: "awards", icon: "🏆", label: "アワード" });
 
 export const MENU_TABS = Object.freeze([
   { id: "status", icon: "👤", label: "ステータス" },
@@ -69,16 +75,24 @@ export async function openMenu({ tab = "status", canSave = () => true, current =
   try {
     SE.uiDecide?.();
     // 紙の絵（img/ui/paper/menu-bg.webp）は起動時に他のUIの絵と一緒に読んである（core/ui.js）。読めなくても同じ色の紙と帯で開く。
-    const action = await showMenu(MENU_TABS.some((t) => t.id === tab) ? tab : "status", { saveOk: !!canSave(), saveRule });
-    if (!action || !stillCurrent()) return null;
-    await runAction(action, { canSave, current: stillCurrent, leave });
-    return action;
+    const seen = { tab: MENU_TABS.some((t) => t.id === tab) ? tab : "status" };
+    for (;;) {
+      const action = await showMenu(seen.tab, { saveOk: !!canSave(), saveRule, seen });
+      if (!action || !stillCurrent()) return null;
+      // アワードの一覧は MENU の中の一画面: 閉じたら、開く前に見ていたタブの MENU へ戻る
+      if (action === "awards") {
+        await (await import("../scenes/gallery.js")).openAwards();
+        if (!stillCurrent()) return action;
+        continue;
+      }
+      await runAction(action, { canSave, current: stillCurrent, leave });
+      return action;
+    }
   } finally { busy = false; }
 }
 
 async function runAction(action, { canSave, current, leave }) {
   if (action === "config") await (await import("../scenes/title.js")).openConfig();
-  if (action === "awards") await (await import("../scenes/gallery.js")).openAwards();
   if (action === "day2-guide") await (await import("../scenes/day2-guide.js")).openDay2Guide();
   if (action === "reel") await (await import("./reel.js")).openNote();
   if (action === "rules") await (await import("../scenes/rule-sheet.js")).openRuleSheet();
@@ -96,7 +110,7 @@ function menuOrigin() {
   return { x: Math.round((b.left + b.width / 2 - h.left) / k), y: Math.round((b.top + b.height / 2 - h.top) / k) };
 }
 
-function showMenu(initial, { saveOk, saveRule }) {
+function showMenu(initial, { saveOk, saveRule, seen = {} }) {
   return new Promise((resolve) => {
     const owner = state;
     const previousFocus = document.activeElement;
@@ -120,6 +134,7 @@ function showMenu(initial, { saveOk, saveRule }) {
 
     const show = (id, { focus = false } = {}) => {
       active = id;
+      seen.tab = id;
       root.dataset.tab = id;
       for (const [key, button] of tabs) {
         const on = key === id;
@@ -170,6 +185,16 @@ function showMenu(initial, { saveOk, saveRule }) {
         tabs.set(t.id, button);
         return button;
       }));
+    // アワードの札（タブではなく、一覧を開くボタン）。見た目はタブにそろえ、受け取れるご褒美の数を赤丸で添える
+    const awardCount = unclaimedAwardCount();
+    const awardsButton = el("button.dm-tab.dm-awards", {
+      type: "button", title: awardCount ? `${MENU_AWARDS.label}（受け取れるご褒美 ${awardCount}）` : MENU_AWARDS.label,
+      "aria-label": awardCount ? `${MENU_AWARDS.label}（受け取れるご褒美 ${awardCount}）` : MENU_AWARDS.label,
+      dataset: { tab: MENU_AWARDS.id, test: "menu-awards" }, onclick: () => choose(MENU_AWARDS.id),
+    }, [
+      el("span.dm-icon", { text: MENU_AWARDS.icon, "aria-hidden": "true" }), el("span.dm-label", { text: MENU_AWARDS.label }),
+      awardCount ? el("em.dm-badge", { text: awardCount > 99 ? "99" : String(awardCount), "aria-hidden": "true", dataset: { test: "menu-awards-badge" } }) : null,
+    ]);
 
     const onKey = (e) => {
       if (!root.isConnected) return;
@@ -208,6 +233,7 @@ function showMenu(initial, { saveOk, saveRule }) {
         el("nav.dm-side", [
           el("h2.dm-title", [el("span", { text: "MENU" }), cycle ? el("small.dm-cycle", { text: cycle, dataset: { test: "menu-cycle" } }) : null]),
           tablist,
+          awardsButton,
         ]),
         el("header.dm-head", [
           summary(),
@@ -419,6 +445,7 @@ function itemsTab(openRecipe) {
   return [
     ...tabHeading("持ち物", [
       "フレーバーは1箱50g。自宅の試作・店への持ち込み・大会の課題以外の葉で消費。大会の課題フレーバーは支給され、本番中は好きなだけ使える（在庫は減らない）。熟練度はLv.5まで。",
+      "炭は1箱（フラット54個・キューブ36個）で、残りの個数が札に出る。家シーシャで3個、大会は炭の配置と調整で使い、足りない分は大会がフラット炭を支給する。",
       "機材は紫の札が今使っているもの。点線の札は贈り物。",
       recipes.length ? "レシピ帳は名前をタップすると、材料・黄金比・発見日を確認できる。" : null,
     ], "items"),
@@ -436,7 +463,7 @@ function itemsTab(openRecipe) {
       ], "menu-flavors"),
       el("div.dm-col", [
         card("機材", [
-          el("div.dm-chips", equipment.length ? equipment.map((e) => el(`span.dm-chip${inUse.has(e.id) ? ".on" : ""}${e.gift ? ".gift" : ""}`, { text: e.name })) : [el("span.dm-empty", { text: "まだ持っていない" })]),
+          el("div.dm-chips", equipment.length ? equipment.map((e) => el(`span.dm-chip${inUse.has(e.id) ? ".on" : ""}${e.gift ? ".gift" : ""}`, { text: coalChipText(e) })) : [el("span.dm-empty", { text: "まだ持っていない" })]),
           gifts.length ? el("div.dm-gifts", gifts.map(giftNote)) : null,
         ], "menu-equipment"),
         gear.length ? card("遊びの道具", [
@@ -473,19 +500,11 @@ function itemsTab(openRecipe) {
 
 const SYSTEM = [
   { id: "config", label: "設定" },
-  // アワード（#4619）: 一覧と報酬の受け取り（scenes/gallery.js の openAwards）。受け取っていない報酬があれば数を出す
-  { id: "awards", label: "アワード" },
   { id: "reel", label: "スロットノート", visible: () => state.reel?.installed },
   { id: "rules", label: "大会の規則" },
   { id: "title", label: "タイトルへ戻る" },
   { id: "day2-guide", label: "DAY2の案内", visible: () => state.chapter === 1 && state.phase === "daily" && state.day >= 2 },
 ];
-
-/** アワードの札の言葉。受け取っていない報酬があれば「アワード（受け取り 3）」。 */
-function awardsLabel() {
-  const n = unclaimedAwardCount();
-  return n ? `アワード（受け取り ${n}）` : "アワード";
-}
 
 /** 全画面ボタンはタイトルの部品（.btn.xfer-btn）なので、MENUのほかの操作と同じ札の見た目にそろえる（#3555）。 */
 function systemFullscreenButton() {
@@ -497,9 +516,10 @@ function systemFullscreenButton() {
 
 function systemTab(choose, saveOk, saveRule) {
   return [
-    ...tabHeading("システム", ["行動や一日の終わりに自動で保存します。", saveRule], "system"),
+    // オートセーブは寝て日付が変わる時（#4716 OPF01）。縦画面は地図の「セーブ」でも保存できる
+    ...tabHeading("システム", ["寝て一日を終えると、自動で保存します。", saveRule], "system"),
     el("div.dm-system", SYSTEM.filter((s) => !s.visible || s.visible()).map((s) => el(`button.dm-btn.dm-sys${s.primary ? ".primary" : ""}`, {
-      type: "button", text: s.id === "awards" ? awardsLabel() : s.label, dataset: { test: `menu-${s.id}` },
+      type: "button", text: s.label, dataset: { test: `menu-${s.id}` },
       onclick: () => choose(s.id),
     })).concat(systemFullscreenButton())),
     // セーブできない時だけ理由を出す（いつも自動で保存されている説明は「?」へ）

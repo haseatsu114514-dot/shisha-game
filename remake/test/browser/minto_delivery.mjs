@@ -75,8 +75,8 @@ await suite('minto-delivery',async check=>{
    }
    for(const row of result.trace) assert.match(row.bg,/peppermint/,`${row.text}: ${row.bg}`);
    assert(result.trace.some(l=>l.text?.includes('三つの箱を')));
-   // 手当はバイト代への上乗せで残る。帰り道の配達は体力を使わない（帰宅後の睡眠回復は増える側だけ）。
-   assert.equal(result.s.money,12000); assert(result.s.stamina>=80,`delivery spent stamina: ${result.s.stamina}`);
+   // 帰り道の配達では所持金は変わらず、体力も使わない（帰宅後の睡眠回復は増える側だけ）。
+   assert.equal(result.s.money,10000); assert(result.s.stamina>=80,`delivery spent stamina: ${result.s.stamina}`);
    for(const key of ['stats','statXp','story']) assert.deepEqual(result.s[key],result.before[key],key);
    // 配達は自主来店に数えない。面識と納品は記録し、初回の♥1は自分で会いに行くまで保留する。
    assert.deepEqual(result.s.affinity,result.before.affinity,'delivery affinity');
@@ -90,7 +90,7 @@ await suite('minto-delivery',async check=>{
     const money=D.core.state.money; D.core.load(); const s=D.core.state;
     return {money:s.money,same:s.money===money,done:s.flags._delivery_minto_done,affinity:s.affinity,carry:s.affinityCarry,pending:s.flags._affinity_first_meeting_pending_minto};
    });
-   assert.deepEqual(replay,{money:12000,same:true,done:true,affinity:result.before.affinity,carry:result.before.affinityCarry,pending:true});
+   assert.deepEqual(replay,{money:10000,same:true,done:true,affinity:result.before.affinity,carry:result.before.affinityCarry,pending:true});
   },opts);
   await check(`${device}-delivery-save-load-lime-first-own-visit-repeat`,async page=>{
    // 配達の実導線は上のnormal/AUTO/SKIPで検証。ここでは同じ台本の精算から次の自主来店までを保存を挟んで通す。

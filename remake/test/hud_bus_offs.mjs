@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 
-const hudEvents = ["hud", "money", "level-up", "hidane-gift"];
+const hudEvents = ["hud", "money", "level-up", "hidane-gift", "awards-changed"];
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 const context = vm.createContext({
   clearTimeout() {},
@@ -38,6 +38,7 @@ const dependencies = {
     chapterGoalLabel: undefined, departurePrep: undefined,
   },
   "../core/growth.js": { growthEnabled: undefined, growthView: undefined, gaugeInfo: undefined, hidaneTotal: undefined },
+  "../core/awards.js": { unclaimedAwardCount: undefined },
   "../core/growth-board.js": { NODE_BY_ID: {}, pathTo: undefined },
   "../core/growth-effects.js": { boardPerks: () => ({ stamina: 0 }), LESSON_TUNING: { stamina: 0 } },
 };

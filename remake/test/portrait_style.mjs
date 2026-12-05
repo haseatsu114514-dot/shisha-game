@@ -187,7 +187,7 @@ function el(selector,attrs={},children=[]) {
 const configCtx = vm.createContext({config:state.config,document:{body:{dataset:{screen:'vn'}}},el,
  saveConfig(){saves++;},applyVolumes(){},createUiThemeSelect(){return {};},
  LOOKS:[{id:'classic',label:'現行'},{id:'neo',label:'新版'}],DISABLED_LOOKS:['neo'],normalizeLook(v){return v||'classic';},setLook(){},
- comicLoadingRequired:loading.comicLoadingRequired,setLoadingComicsMode:loading.setLoadingComicsMode,
+ comicLoadingRequired:loading.comicLoadingRequired,
  fullscreenButton(){return null;},saveTransferRow(){return {};},
  modal(args){modalArgs=args;return Promise.resolve(true);}});
 vm.runInContext(titleSource.slice(titleSource.indexOf('export async function openConfig')).replace('export async function','async function')+';globalThis.openConfig=openConfig;',configCtx);
@@ -198,33 +198,22 @@ const find = (node,test) => node?.dataset?.test===test ? node : (node?.children|
 const RETIRED_CONTROLS=['cfg-craft-version','cfg-portrait-style','cfg-intro-art','cfg-intro-transition','cfg-side-area','cfg-stat-effect-colors'];
 const control=find(modalArgs.body,'cfg-text-speed');
 test('settings omit the developer-facing controls',()=>{for(const id of RETIRED_CONTROLS) assert.equal(find(modalArgs.body,id),undefined,id);assert.equal(find(modalArgs.body,'title-layout-settings'),undefined);});
-test('changing settings persists and notifies current VN',()=>{const pick=value=>control.children.find(b=>b.value===value).onclick();pick('3');assert.equal(saves,1);assert.deepEqual(changed,['textSpeed',3]);assert.deepEqual(Array.from(control.children,b=>b['aria-checked']),['false','false','true','false']);});
+test('changing settings persists and notifies current VN',()=>{const pick=value=>control.children.find(b=>b.value===value).onclick();pick('3');assert.equal(saves,1);assert.deepEqual(changed,['textSpeed',3]);assert.deepEqual(Array.from(control.children,b=>b['aria-checked']),['false','false','true']);assert.equal(control.children.some(b=>b.value==='4'),false,'text speed no longer offers instant (#4821)');});
 configCtx.document.body.dataset.screen='preview';control.children.find(b=>b.value==='2').onclick();
 test('isolated preview does not write user settings',()=>assert.equal(saves,1));
 await configCtx.openConfig();
 test('isolated preview omits the loading comic preference',()=>assert.equal(find(modalArgs.body,'cfg-loading-comics'),undefined));
 configCtx.document.body.dataset.screen='vn';
 await configCtx.openConfig();
-const comicControl=find(modalArgs.body,'cfg-loading-comics');
-test('loading comic control starts at the player default and persists both choices for the gate',()=>{
- assert.equal(comicControl['aria-label'],'ロード画面の漫画');
- assert.deepEqual(Array.from(comicControl.children,button=>[button.value,button.text,button['aria-checked']]),
-  [['always','いつも','true'],['wait','待つ時だけ','false']]);
- for(const [mode,required] of [['wait',false],['always',true]]) {
-  comicControl.children.find(button=>button.value===mode).onclick();
-  assert.equal(storage.get('suien_loading_comics'),mode);
-  assert.equal(loading.comicLoadingRequired(),required);
-  assert.equal(comicControl.children.find(button=>button['aria-checked']==='true').value,mode);
- }
- assert.equal(saves,1);
+test('settings omit the loading comic preference and players always get comics (#4821)',()=>{
+ assert.equal(find(modalArgs.body,'cfg-loading-comics'),undefined);
+ assert.equal(find(modalArgs.body,'cfg-voice-blip'),undefined);
+ assert.equal(find(modalArgs.body,'ui-theme-select'),undefined);
+ storage.set('suien_loading_comics','wait');
+ assert.equal(loading.comicLoadingRequired(),true,'an old saved preference is ignored for players');
 });
-storage.set('suien_loading_comics','wait');
-await configCtx.openConfig();
-test('reopened settings reflect the saved loading comic preference',()=>{
- assert.equal(find(modalArgs.body,'cfg-loading-comics').children[1]['aria-checked'],'true');
-});
-test('settings keep four sections without the developer-facing controls',()=>{
- assert.deepEqual(Array.from(modalArgs.body.children.filter(n=>n.selector==='h4.cfg-heading'),n=>n.text),['セーブ','音','文字と演出','画面']);
+test('settings keep their sections without the developer-facing controls',()=>{
+ assert.deepEqual(Array.from(modalArgs.body.children.filter(n=>n.selector==='h4.cfg-heading'),n=>n.text),['セーブ','音','文字と演出']);
  for(const id of RETIRED_CONTROLS) assert.equal(find(modalArgs.body,id),undefined,id);
  assert.equal(find(modalArgs.body,'cfg-fast-daily'),undefined);
 });

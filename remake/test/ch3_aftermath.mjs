@@ -745,6 +745,8 @@ console.log("PASS: Chapter 3 victory aftermath saves seven scenes once, crosses 
   visitor.tokyoVisits.plans[0].returnDay = 43;
   assert(!party.chapterThreePartyGuests(visitor).includes("minto"));
   visitor.growth.learned = [];
-  assert.equal(party.chapterThreePartyWindow(visitor), false, "lit but unlearned is unavailable");
+  assert.equal(party.chapterThreePartyWindow(visitor), true, "a lit person square is learned at once (SBD163)");
+  visitor.growth.nodes = [];
+  assert.equal(party.chapterThreePartyWindow(visitor), false, "Steve's square not lit: no party night");
 }
 console.log("PASS: post-tournament party preserves dates, reservations and old checkpoints; guests, award and reload are guarded");

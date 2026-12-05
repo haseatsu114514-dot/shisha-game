@@ -144,7 +144,7 @@ dialog.judge-ballot {
   --panel: linear-gradient(110deg,#263b52,#122136 53%,#192a3c);
   --cut: polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%);
   position: fixed; inset: 0; margin: auto; padding: 0; border: 0;
-  width: min(100vw, 62dvh, 560px); height: 100dvh; max-width: none; max-height: none;
+  width: min(var(--game-width), 62dvh, 560px); height: 100dvh; max-width: none; max-height: none;
   box-sizing: border-box; overflow: hidden; pointer-events: auto; text-align: left;
   background: var(--night); color: var(--ice); font-family: var(--font); line-height: 1.4;
   container-type: size; color-scheme: dark;

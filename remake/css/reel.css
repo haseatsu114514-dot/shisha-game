@@ -580,7 +580,7 @@
 .rn-hint-head.past, .rn-hints.past { color: #8f86a0; }
 .rn-hints { margin: 4px 0 0; padding: 0; list-style: none; font-size: max(18px, 11.5px / var(--k, 1)); line-height: 1.6; color: #bfe6ff; }
 .rn-setting-box { margin-top: 6px; }
-@media (max-width: 640px) {
+@container game-window (max-width: 640px) {
   .reel-note .rn-panel { padding: 16px 16px 12px; }
 }
 

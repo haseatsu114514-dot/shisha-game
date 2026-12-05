@@ -38,7 +38,6 @@ const { equipmentUse } = await import("../js/craft/flavor-guide.js");
 // 1. 品目: 価格・最初に並ぶ店の章・種類。旧パイプは廃止品のまま（旧セーブの返金処理が毎回のロードで使う）。
 const ITEMS = {
   kumogama_phunnel: { type: "bowl", price: 9800, chapter: 2 },
-  dense_flat_charcoal: { type: "charcoal", price: 2400, chapter: 2 },
   stand_stainless: { type: "homeware", price: 30000, chapter: 2, xp: 7 },
   lotos_plus: { type: "hms", price: 14000, chapter: 3 },
   stand_walnut: { type: "homeware", price: 100000, chapter: 3, xp: 8 },
@@ -57,14 +56,34 @@ for (const [id, want] of Object.entries(ITEMS)) {
   for (const stock of [1, 2, 3, 4]) assert.equal(forSale(e, stock), stock >= want.chapter, `${id} @ 品揃え${stock}`);
   if (want.xp) assert.equal(e.home_xp, want.xp);
 }
+// 炭は消耗品（COAL01〜05）: 1箱ずつ買い、売れない。PRO は第3章から全部の店に並び、第3章の間は新発売。
+const COALS = {
+  flat_charcoal: { price: 1000, chapter: 1, pro: false },
+  cube_charcoal: { price: 1000, chapter: 1, pro: false },
+  dense_flat_charcoal: { price: 2000, chapter: 3, pro: true, name: "フラット炭PRO" },
+  dense_cube_charcoal: { price: 2000, chapter: 3, pro: true, name: "キューブ炭PRO" },
+};
+for (const [id, want] of Object.entries(COALS)) {
+  const e = DB.equipById[id];
+  assert(e, `${id} がある`);
+  assert.equal(e.type, "charcoal");
+  assert.equal(e.buy_price, want.price, `${id} は1箱${want.price}円`);
+  assert.equal(e.chapter_min, want.chapter, `${id} の章`);
+  assert(e.unsellable && !e.sell_price, `${id} は売れない`);
+  assert.equal(!!e.new_release, want.pro, `${id} の新発売`);
+  if (want.name) assert.equal(e.name, want.name);
+  // 地元の1階（品揃え1）でも、いまの章が来ていれば並ぶ（炭は全部の店で買える）
+  for (const current of [1, 2, 3, 4, 5]) assert.equal(forSale(e, 1, current), current >= want.chapter, `${id} @ 第${current}章の本店`);
+}
 for (const id of ["pipe_middle", "pipe_high", "pipe_highest"]) {
   assert(DB.equipById[id].deprecated && DB.equipById[id].not_for_sale && !forSale(DB.equipById[id], 99), `${id} は廃止品のまま`);
 }
 for (const id of [rig.SUMI_RIG, rig.PRO_RIG]) assert(!forSale(DB.equipById[id], 99), `${id} は非売品のまま`);
-// 後半の章でも新しく買える物がある（第2章3点・第3章以降さらに3点）。
+// 後半の章でも新しく買える物がある（第2章3点・第3章以降さらに5点。PRO の炭2種を含む）。
 const newAt = stock => DB.equipment.filter(e => forSale(e, stock) && !forSale(e, stock - 1)).map(e => e.id);
-assert(newAt(2).length >= 4, `第2章の店で新しく買える機材: ${newAt(2)}`);
-assert.deepEqual(newAt(3).sort(), ["lotos_plus", "stand_custom", "stand_walnut"]);
+// フラット炭PRO（旧・高密度フラット炭）は第2章から第3章へ移した（COAL05「PROのやつは3章以降から扱う」）
+assert.deepEqual(newAt(2).sort(), ["kumogama_phunnel", "stand_stainless", "winkwink_hagal"], `第2章の店で新しく買える機材: ${newAt(2)}`);
+assert.deepEqual(newAt(3).sort(), ["dense_cube_charcoal", "dense_flat_charcoal", "lotos_plus", "stand_custom", "stand_walnut"]);
 
 // 2. 制作の性能は表示と計算が一致し、幅は既存の機材の範囲に収まる。
 assert.equal(EQUIP_WIDTH_FACTORS.bowl.kumogama_phunnel, EQUIP_THERMAL_SPECS.kumogama_phunnel.widthFactor);
@@ -75,13 +94,24 @@ assert(EQUIP_WIDTH_FACTORS.bowl.kumogama_phunnel < EQUIP_WIDTH_FACTORS.bowl.nigh
 assert(EQUIP_WIDTH_FACTORS.hms.lotos_plus < EQUIP_WIDTH_FACTORS.hms.tanukish_lid, "適温幅はタヌキッシュリッドに及ばない");
 assert.equal(usesFoil({ equip: { hms: "lotos_plus" } }), false, "ロートスプラスはアルミを張らない");
 assert.equal(usesFoil({ equip: { hms: "tanukish_lid" } }), true);
-// 高密度フラットは立ち上げの火力・反応・焦げが同じ。適温が少し広く、以後の冷却が遅い。
+// PRO は立ち上げの火力・反応・焦げが元の炭と同じ。適温が少し広く、以後の冷却が遅く、蒸らしで温まりやすい（COAL02）。
 const flat = coalWarmth({ equip: { charcoal: "flat_charcoal" }, place: "triangle" });
 const dense = coalWarmth({ equip: { charcoal: "dense_flat_charcoal" }, place: "triangle" });
 const cube = coalWarmth({ equip: { charcoal: "cube_charcoal" }, place: "triangle" });
 assert.deepEqual(coalTypes({ equip: { charcoal: "dense_flat_charcoal" }, place: "triangle" }), Array(3).fill("dense_flat_charcoal"));
-assert.deepEqual({ ...dense, widthFactor: flat.widthFactor, coolFactor: flat.coolFactor }, flat);
+assert.deepEqual({ ...dense, widthFactor: flat.widthFactor, coolFactor: flat.coolFactor, steamFactor: flat.steamFactor }, flat);
 assert(Math.abs(dense.coolFactor - .8) < 1e-12);
+assert(Math.abs(dense.steamFactor - 1.08) < 1e-12 && flat.steamFactor === 1 && cube.steamFactor === 1);
+const denseCube = coalWarmth({ equip: { charcoal: "dense_cube_charcoal" }, place: "triangle" });
+assert.deepEqual({ ...denseCube, widthFactor: cube.widthFactor, coolFactor: cube.coolFactor, steamFactor: cube.steamFactor }, cube);
+assert(denseCube.coolFactor < cube.coolFactor && denseCube.widthFactor > cube.widthFactor && denseCube.widthFactor < flat.widthFactor);
+assert.equal(EQUIP_WIDTH_FACTORS.charcoal.dense_cube_charcoal, EQUIP_THERMAL_SPECS.dense_cube_charcoal.widthFactor);
+// 短い蒸らしでも温まる: 同じ秒数なら PRO の方が蒸らし後の温度が高い
+{
+  const base = { equip: { charcoal: "flat_charcoal" }, place: "triangle", holes: { score: 90 }, heat: { heatPower: 50 }, pack: "normal", mix: { lemon: 12 }, steam: { seconds: 360 } };
+  const pro = { ...base, equip: { charcoal: "dense_flat_charcoal" } };
+  assert(temperatureAfterSteam(pro, 180) > temperatureAfterSteam(base, 180), "PRO は短い蒸らしでも温まりやすい");
+}
 assert(Math.abs(dense.widthFactor - 1.06) < 1e-12 && Math.abs(flat.widthFactor - 1.04) < 1e-12);
 // 炭の火力・反応・焦げやすさ・煙量は配置分を合算する。
 assert.deepEqual([flat.power, flat.pullResponse, flat.burnRisk, flat.smokeBonus], [.9, .94, 0, 0]);

@@ -6,8 +6,7 @@ import { craftContext, craftMode, craftModeNote } from "./context.js";
 // 大会では章の台本（chapters/ch1.js）が工程の間に実況や会話を挟むので、
 // ここは「工程を1つずつ呼べる部品」を提供するだけにしている。
 import { el, sleep, rand } from "../core/util.js";
-import { showScreen, setBg, retire, layers, flash, shake, imageReady, withSceneLoading } from "../core/ui.js";
-import { useSceneLoadingComics } from "../core/loading.js";
+import { showScreen, setBg, retire, layers, flash, shake, imageReady } from "../core/ui.js";
 import { SE, createCraftRankCue } from "../core/audio.js";
 import { bgUrl, DB } from "../core/data.js";
 import { state, timeOfDay, save } from "../core/state.js";
@@ -142,8 +141,9 @@ function waitForBenchAssets(b, task, assets = task, notice = true) {
   b.pendingAssets = (b.pendingAssets || 0) + 1;
   b.root.inert = true;
   b.root.setAttribute("aria-busy", "true");
-  const comic = notice && !b.cs.preview && useSceneLoadingComics();
-  if (notice && !comic && !b.loadingTimer && !b.loading) b.loadingTimer = setTimeout(() => {
+  // 作りパート内の素材待ちに漫画つきロード画面は出さない（2026-12-04 正本／2026-12-05 #4821 仕様訂正）。
+  // 待ちが長いときだけ、従来の小さい表示を出す。
+  if (notice && !b.loadingTimer && !b.loading) b.loadingTimer = setTimeout(() => {
     b.loadingTimer = null;
     if (!b.pendingAssets || !b.root.isConnected) return;
     b.loading = el("div.craft-loading", { role: "status", dataset: { test: "craft-loading" }, text: BENCH_LOADING_LABEL });
@@ -154,8 +154,7 @@ function waitForBenchAssets(b, task, assets = task, notice = true) {
     clearTimeout(b.loadingTimer); b.loadingTimer = null;
     b.loading?.remove(); b.loading = null;
   });
-  const display = comic ? withSceneLoading(assetsReady, BENCH_LOADING_LABEL) : assetsReady;
-  const complete = Promise.all([task, display]).finally(() => {
+  const complete = Promise.all([task, assetsReady]).finally(() => {
     if (--b.pendingWork) return;
     b.root.inert = false;
     b.root.removeAttribute("aria-busy");

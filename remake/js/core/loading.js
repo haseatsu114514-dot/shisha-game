@@ -32,28 +32,18 @@ function loadingComicsMode() {
 
 /**
  * 決まった場面（章の始め・セーブからの再開・起動）で、待ちがなくても漫画のロード画面を出すか。
- * 自動操作のブラウザの既定では、待ちが長いときだけ出す。
- * 設定「ロード画面の漫画」は localStorage の suien_loading_comics に保存する。
+ * #4821 で設定「ロード画面の漫画」を廃止し、プレイヤーには常に出す（旧保存値は無視する）。
+ * 自動操作のブラウザでは従来の既定（待ちが長いときだけ）のままにし、検査は
+ * localStorage の suien_loading_comics を "always" / "wait" にして明示的に切り替える。
  */
 export function comicLoadingRequired() {
-  const mode = loadingComicsMode();
-  if (mode === "always") return true;
-  if (mode === "wait") return false;
-  return !(typeof navigator !== "undefined" && navigator.webdriver === true);
-}
-
-/** 自動操作の既定は従来の通知。プレイヤーの「待つときだけ」設定でも、長い待ちは漫画を出す。 */
-export function useSceneLoadingComics() {
-  const mode = loadingComicsMode();
-  return mode === "always" || mode === "wait" || globalThis.navigator?.webdriver !== true;
-}
-
-export function setLoadingComicsMode(mode) {
-  if (mode !== "always" && mode !== "wait") return false;
-  try {
-    localStorage.setItem(LOADING_COMICS_MODE_KEY, mode);
-    return true;
-  } catch { return false; }
+  if (typeof navigator !== "undefined" && navigator.webdriver === true) {
+    const mode = loadingComicsMode();
+    if (mode === "always") return true;
+    if (mode === "wait") return false;
+    return false;
+  }
+  return true;
 }
 
 let stylesheet, chromeAssets, chromeSettled = false;
@@ -441,16 +431,16 @@ export async function withLoading(prepare, {
     smallNotice = el("div.vn-loading", { role: "status", text: label });
     host.append(smallNotice);
   }, LOADING_NOTICE_DELAY_MS) : null;
-  // Portrait phones/tablets scale #stage down so far that comic text is unreadable. There, show the
-  // overlay at true viewport scale (outside the scaled stage) and stack the panels large instead.
-  // A phone held sideways (a short landscape screen) leaves the stage too: the 16:9 stage is letterboxed
-  // on a wider screen, and the sheet can use that width and real-pixel text sizes (css/loading.css).
-  const viewportMqs = ["(orientation: portrait)", "(orientation: landscape) and (max-height: 500px)"]
+  // Place the gate outside the scaled stage on phones and mouse-operated PCs. The latter uses
+  // the same centered portrait column as the vertical game shell (css/loading.css).
+  const viewportMqs = ["(orientation: portrait)", "(orientation: landscape) and (max-height: 500px)", "(orientation: landscape) and (pointer: fine)"]
     .map(query => window.matchMedia?.(query)).filter(Boolean);
+  const columnMq = viewportMqs[2];
   const atViewportScale = () => viewportMqs.some(mq => mq.matches);
   const placeOverlay = () => {
     const viewport = atViewportScale();
     overlay.classList.toggle("is-viewport", viewport);
+    overlay.classList.toggle("is-column", !!columnMq?.matches);
     const parent = viewport ? document.body : host;
     if (overlay.parentNode !== parent) parent.append(overlay);
   };
@@ -590,7 +580,10 @@ function leaveLoading(overlay, { cancelled = false } = {}) {
   if (!visible) { overlay.remove(); return; }
   const haze = el("div.loading-exit-haze", { "aria-hidden": "true" });
   if (overlay.classList.contains("is-viewport")) haze.classList.add("is-viewport");
+  if (overlay.classList.contains("is-column")) haze.classList.add("is-column");
   overlay.replaceWith(haze);
-  haze.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-3%)" }],
+  const centered = haze.classList.contains("is-column");
+  haze.animate([{ opacity: 1, transform: centered ? "translateX(-50%)" : "none" },
+    { opacity: 0, transform: centered ? "translate(-50%, -3%)" : "translateY(-3%)" }],
     { duration: 300, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" }).finished.catch(() => {}).finally(() => haze.remove());
 }

@@ -26,7 +26,7 @@ const fresh = earned => {
   return { s, g };
 };
 
-const T = growth.BOARD_TOTAL; // 盤の全部＝受け取りの上限（v15 で 204）
+const T = growth.BOARD_TOTAL; // 盤の全部＝受け取りの上限（SBD163 で人のマスの火種22を足して 223）
 const STARTER = tutorial.STARTER_HIDANE; // 最初にそろえる手元の数（SBD153: 6つ渡す → 手元が3つになるまで）
 assert.equal(STARTER, 3);
 
@@ -83,9 +83,15 @@ for (const room of [1, 2, 3, 4, 5, 0]) {
   assert.deepEqual(account(g), { earned: 3, held: 3, paid: 0 });
   growth.gainExp(growth.totalExpFor(99), { silent: true });
   growth.settleGrowth();
+  // 人のマスにも火種1が要る（SBD163）ので、経験値だけでは上限に届かない。残りは大会の勝ち・♥5の贈り物のぶん
+  assert(g.earned < T && g.earned >= T - board.LESSONS.length, `経験値だけの受け取り ${g.earned}`);
+  growth.giveColored(g, "any", T - g.earned);
   assert.deepEqual(account(g), { earned: T, held: T, paid: 0 });
 
-  for (const lesson of board.LESSONS) { s.met[lesson.who] = true; s.affinity[lesson.who] = 999; }
+  for (const lesson of board.LESSONS) {
+    s.met[lesson.who] = true; s.affinity[lesson.who] = 999;
+    if (lesson.revealFlag) s.flags[lesson.revealFlag] = true;
+  }
   s.flags._ch4_sheikh_revealed = true;
   const priced = board.NODES.filter(node => node.cost > 0);
   for (let guard = 0; guard < board.NODES.length * 2; guard++) {

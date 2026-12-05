@@ -314,7 +314,7 @@
 .camel-cup b { margin-top: auto; padding-top: 1cqw; color: #ffe4a4; }
 .camel-cup:disabled { opacity: .58; cursor: default; }
 .camel-cup:not(:disabled):hover, .camel-cup:focus-visible { outline: 2px solid #ffd77a; outline-offset: 2px; transform: translateY(-2px); }
-@media (max-width: 700px) { .camel-cups { gap: 1cqw; } .camel-cup { padding: 1cqw; } .camel-cup strong { font-size: 2.2cqw; } .camel-cup span { font-size: 1.7cqw; } .camel-cup b { font-size: 1.7cqw; } }
+@container game-window (max-width: 700px) { .camel-cups { gap: 1cqw; } .camel-cup { padding: 1cqw; } .camel-cup strong { font-size: 2.2cqw; } .camel-cup span { font-size: 1.7cqw; } .camel-cup b { font-size: 1.7cqw; } }
 @media (prefers-reduced-motion: reduce) { .camel-cup:not(:disabled):hover { transform: none; } }
 
 /* ---- 「？」の統一と、常に出す文をもう一段減らす（#2729・2026-11-08 オーナー指摘「文字が多い・？が大きい」） ----

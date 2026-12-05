@@ -16,6 +16,7 @@ import { TIERS, TIER_LABEL } from "../core/play-tiers.js";
 import { DESERT_ART, DESERT_VALLEY_ART, DESERT_CONTROL_ART, loadDesertArt, riderPose, spinFrames, preloadHudArt, warmDesertUi } from "./desert-ride-art.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { faceIconUrl } from "../core/data.js";
+import { verticalPortraits } from "../core/portrait-resolver.js";
 import { installRotateGuard, rotateGuarded } from "../core/rotate-guard.js";
 import { warmInBackground } from "../core/loading-prefetch.js";
 import { withMinigameLoading } from "./minigame-loading.js";
@@ -383,7 +384,7 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
   tiers = TIERS, tier = "normal", cleared = [], tierNotes = null, easyBest = null, bests = null, onTier = null,
   reducedMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches, onResult = null, guide = "ヌール", speedUp = 1, layout = "auto",
   naruSlot = true, downhill = null } = {}) {
-  const portraitNow = () => layout === "portrait" || (layout === "auto" && document.documentElement.dataset.look === "vertical" && matchMedia("(orientation: portrait)").matches);
+  const portraitNow = () => layout === "portrait" || (layout === "auto" && verticalPortraits());
   let portrait = portraitNow();
   // 下り坂の見え方（DOWNHILL）は縦・横とも既定で当てる（値は縦横で別。横は人物の画面上の高さを平らな作りと同じに保つ）。
   // downhill: false で前の平らな見え方（見比べ用）

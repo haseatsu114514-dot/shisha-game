@@ -100,19 +100,27 @@ function readChapterTitle(roots) {
   return {
     chapter: entry.chapter, no: entry.no, name: entry.name,
     english: String(entry.read || "").split("──").pop().trim(),
-    art: card.classList.contains("illustrated") ? entry.square || img?.currentSrc || img?.src || entry.url : "",
-    square: !!entry.square && card.classList.contains("illustrated"),
+    art: img?.currentSrc || img?.src || "",
+    square: !!entry.square && img?.src === entry.square,
     out: card.classList.contains("out"),
   };
 }
 
-/** 名前（ふりがな付き）。本編の span.ci-ruby[data-ruby] を ruby に置き直す。 */
+/**
+ * 名前（ふりがな付き）。本編の span.ci-ruby[data-ruby] を、漢字の箱の真上に置くふりがなへ組み直す（#4716）。
+ * ブラウザの ruby 要素は Safari と Chrome で置き方（寄せ・高さ）が違い、iPhone で「じょういちろう」が右へ寄って浮き、
+ * 「すみよし」が帯の縁にかかったので使わない。ふりがなは漢字の箱の中央に絶対配置し、帯の中に収まる高さを名前の上に取る（css/look-vertical.css .vt-cv-rb）。
+ */
 function nameHtml(node) {
   const out = el("div.vt-cv-name");
   for (const part of node?.childNodes || []) {
     if (part.nodeType !== Node.ELEMENT_NODE) { out.append(part.textContent); continue; }
     if (part.classList.contains("ci-name-gap")) { out.append(el("i.vt-cv-gap")); continue; }
-    if (part.dataset.ruby) { out.append(el("ruby", [part.textContent, el("rt", [el("span", { text: part.dataset.ruby })])])); continue; }
+    if (part.dataset.ruby) {
+      out.classList.add("has-ruby");
+      out.append(el("span.vt-cv-rb", [part.textContent, el("span.vt-cv-rt", { "aria-hidden": "true", text: part.dataset.ruby })]));
+      continue;
+    }
     out.append(part.textContent);
   }
   return out;
@@ -143,14 +151,16 @@ export function createCoverScene(frame, own) {
 
   function renderPoster(card) {
     const len = [...card.plainName.replace(/\s/g, "")].reduce((n, ch) => n + (/[\x20-\x7e]/.test(ch) ? 0.55 : 1), 0);
-    const size = Math.min(card.subName ? 6.3 : 7.6, 39.5 / Math.max(1, len));
+    // 名前帯を低くしたぶん（#4830）、字の上限も少し下げる（ふりがな・2行目の小さい名前ごと帯の中に収める）
+    const size = Math.min(card.subName ? 5.8 : 6.9, 39.5 / Math.max(1, len));
     poster.dataset.m = card.motion;
     poster.style.cssText = `--ci:${card.color};--ci2:${card.secondary};--ci-shadow:${card.shadow};--name-size:${size.toFixed(2)}`;
+    // 人物の配置（単位 --u の数）。実際の大きさは画面の縦の長さに合わせて css/look-vertical.css の .vt-cv-art が引く
     const frame = card.graphic && graphicIntro(card.id, "graphic")?.frame.vertical;
     if (frame) {
-      poster.style.setProperty("--art-w", `calc(${frame.width} * var(--u))`);
-      poster.style.setProperty("--art-left", `calc(${frame.left} * var(--u))`);
-      poster.style.setProperty("--art-top", `calc(${frame.top} * var(--u))`);
+      poster.style.setProperty("--fw", String(frame.width));
+      poster.style.setProperty("--fl", String(frame.left));
+      poster.style.setProperty("--ft", String(frame.top));
     }
     poster.dataset.char = card.id;
     poster.setAttribute("aria-label", `${card.plainName}の紹介`);

@@ -1,6 +1,6 @@
 // 心得の盤のキーボード操作（#1801 U4）と「同じ効果」の一文（#1801 U2）。
 // MENU から開いた盤は aria-modal の窓で、焦点が盤の中へ移り、Tab・Shift+Tab は盤の中だけを回る。
-// 描き直し（盤の切替・横棒・倍率・灯す・取り消す・結界が解けた後の描き直し・確認の「戻る」）でも焦点は盤の外へ落ちず、
+// 描き直し（盤の切替・横棒・倍率・灯す・取り消す・確認の「戻る」）でも焦点は盤の外へ落ちず、
 // 閉じると開く前に焦点があった所に戻る。K13「声援」は ✦「弾消しで回復」と同じ効き目なので、持っていれば「重ねても増えない」と出す。
 // PC（1280×720）とスマホ横（844×390・タッチ）。
 import assert from "node:assert/strict";
@@ -116,16 +116,15 @@ await suite("board-focus", async (check) => {
     }, touch ? { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } : {});
 
     await check(`${label}-light-redraws-keep-focus`, async (page) => {
-      // 第4章で最後に開いた盤を第5章で開く: 3.2秒後に結界の光を消して描き直す
+      // 第4章で最後に開いた盤を第5章で開く: 盤は章で閉じないので（SBD159）「結界が解けた」の知らせは出ず、焦点は札のまま
       await setup(page, { seenRing: 4 });
       await page.locator(t("hud-menu")).focus();
       await page.evaluate(() => { window.F.done = window.F.openBoard({ place: "kannon" }); });
       await page.locator(`${t("growth-board")}[data-mode="light"][data-art]`).waitFor();
-      await page.locator(t("board-opened")).waitFor();
       const start = await expectFocus(page, /^board-tab-/, "Opening to light moves focus to a board tab");
-      await page.locator(t("board-opened")).waitFor({ state: "detached", timeout: 6000 });
-      await page.waitForTimeout(150);
-      await expectFocus(page, start.test, "The redraw after the chapter banner keeps focus");
+      await page.waitForTimeout(400);
+      assert.equal(await page.locator(t("board-opened")).count(), 0, "No chapter banner (the board has no chapter lock)");
+      await expectFocus(page, start.test, "Focus stays on the tab");
 
       // 灯す（全部描き直す。押したボタンは消える）: 焦点は灯したマスか、自動で選んだ隣のマスへ
       const node = page.locator('.gb-node[data-status="available"]').first();

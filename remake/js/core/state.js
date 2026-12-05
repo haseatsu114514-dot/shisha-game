@@ -4,7 +4,7 @@
 
 import { parseCastSave } from "./legacy-cast-save.js";
 import { setPortraitStyleSource } from "./portrait-style.js";
-import { MAX_MONEY, TOURNAMENT_DAY, KUJI_TICKET_MAX } from "./rules.js";
+import { MAX_MONEY, TOURNAMENT_DAY, KUJI_TICKET_HARD_MAX, COAL_BOX_PIECES, COAL_STOCK_MAX } from "./rules.js";
 import { MASTERY_THRESHOLDS, RENAMED_MASTERY_KEYS, learnFlavorStory } from "./flavor-mastery.js";
 import { emit } from "./bus.js";
 import { recordGalleryProgress } from "./gallery-progress.js";
@@ -14,7 +14,7 @@ import { captureChapterStart, captureUnrecordedChapterStart, isChapterStart } fr
 
 export const SAVE_KEY = "suien_remake_save";
 export const CONFIG_KEY = "suien_remake_config";
-export const SCHEMA = 31; // 31: くじの無料券とくじ券を、どのくじにも使える1つのくじ券（1枚500円分）へ / 30: 廃止した路上イベントの保存記録を整理 / 29: TRPGの完了記録を本棚で閲覧 / 28: 初回の火種6を累計獲得へ計上 / 27: 好感度名簿と既知キャラの初期♥1 / 26: キャラID改名（IDREN01）の旧セーブ付け替え / 25: 盤のデンスパック制限から旧セーブの選択肢を保護 / 24: 凛想の味の話を第4回へ移し、旧セーブの不足分を補う / 23: 味の話を第4回へ移し、読了済みセーブの不足分を補う / 22: 周回（NG+）の周回数・周回ID・開始時能力・引き継ぎ選択 / 21: フレーバー熟練度・まかない在庫 / 20: 東京訪問の旅程と自由時間 / 19: ダブルアップルの受取を卓上台と同時に移す / 18: 第1章の大会開始資源 / 17: 第1章の敗北回数・今回限りの操作補助 / 16: 斧Barの旧保存利用許可 / 15: TRPG部活の設立・入部 / 14: TRPGの入荷・購入・卓の記録 / 13: サメちゃんのID統一 / 12: 当日休養・延期した夜の予定 / 11: チェキ等の記念品 / 10: C.STATIONでスロット導入 / 2: スロット・くじ・恋人 / 3: LIME の受信箱 / 4: グラム在庫・天気 / 5: 交流の記憶 / 6: 好感度の端数・LIME返信と予約 / 7: 恋人の端数・接客履歴 / 8: 隠し恋愛値・交友の締めくくり / 9: 通常1P・成長の端数を進捗率へ
+export const SCHEMA = 32; // 32: 炭は消耗品（COAL01）。持っていた炭を1種類につき1箱分の個数へ / 31: くじの無料券とくじ券を、どのくじにも使える1つのくじ券（1枚500円分）へ / 30: 廃止した路上イベントの保存記録を整理 / 29: TRPGの完了記録を本棚で閲覧 / 28: 初回の火種6を累計獲得へ計上 / 27: 好感度名簿と既知キャラの初期♥1 / 26: キャラID改名（IDREN01）の旧セーブ付け替え / 25: 盤のデンスパック制限から旧セーブの選択肢を保護 / 24: 凛想の味の話を第4回へ移し、旧セーブの不足分を補う / 23: 味の話を第4回へ移し、読了済みセーブの不足分を補う / 22: 周回（NG+）の周回数・周回ID・開始時能力・引き継ぎ選択 / 21: フレーバー熟練度・まかない在庫 / 20: 東京訪問の旅程と自由時間 / 19: ダブルアップルの受取を卓上台と同時に移す / 18: 第1章の大会開始資源 / 17: 第1章の敗北回数・今回限りの操作補助 / 16: 斧Barの旧保存利用許可 / 15: TRPG部活の設立・入部 / 14: TRPGの入荷・購入・卓の記録 / 13: サメちゃんのID統一 / 12: 当日休養・延期した夜の予定 / 11: チェキ等の記念品 / 10: C.STATIONでスロット導入 / 2: スロット・くじ・恋人 / 3: LIME の受信箱 / 4: グラム在庫・天気 / 5: 交流の記憶 / 6: 好感度の端数・LIME返信と予約 / 7: 恋人の端数・接客履歴 / 8: 隠し恋愛値・交友の締めくくり / 9: 通常1P・成長の端数を進捗率へ
 
 // 実際の任意交流で好感度を育てられる人物。占い・STATUS・初対面報酬で共用する。
 // ひよりは交流機会が少なくても対象に残す（Issue #2750）。
@@ -34,6 +34,13 @@ export const STAT_JA = { technique: "技術", sense: "センス", guts: "根性"
 export const STAT_EN = Object.fromEntries(Object.entries(STAT_JA).map(([en, ja]) => [ja, en]));
 
 export const STARTER_EQUIPMENT = ["silicone_bowl", "lotos_hagal", "flat_charcoal"];
+
+/** 炭の在庫（炭のID → 個数・COAL01）を正しい形にそろえる。知らないID・0以下・小数は捨て、上限で切る。使い方は core/coal-stock.js */
+export function cleanCoalStock(stock) {
+  const src = stock && typeof stock === "object" && !Array.isArray(stock) ? stock : {};
+  return Object.fromEntries(Object.keys(COAL_BOX_PIECES)
+    .map((id) => [id, Number.isInteger(src[id]) && src[id] > 0 ? Math.min(COAL_STOCK_MAX, src[id]) : 0]).filter(([, n]) => n > 0));
+}
 
 /** 現在の状態。load()/newGame() で差し替わる。各モジュールは常にこの参照を読む */
 export let state = null;
@@ -78,6 +85,7 @@ export function newState() {
     flavorMastery: {}, // 味の系統 -> 経験値（Lv.1〜5）
     flavorLessons: [], // 熟練度を受け取った会話
     staffPractice: null, // その日のまかない使用量
+    coalStock: { flat_charcoal: COAL_BOX_PIECES.flat_charcoal }, // 炭の在庫（個数・COAL01）。はじめはフラット炭1箱。家シーシャで3個、大会の立ち上げと調整で使う
     flavorStock: {}, // フレーバーの在庫（g）。1箱50g。家の試作・店の持ち込み・大会の課題以外の葉で消費（課題は大会が支給＝減らない）
     weatherSeed: Math.floor(Math.random() * 100000), // 雨の日の抽選種（セーブごとに違う）
     baitoCount: 0,
@@ -450,6 +458,13 @@ function migrate(s) {
       .filter(([id, date]) => id && !["sumi", "naru"].includes(id) && clubDate(date)
         && (date.chapter > founded.chapter || date.chapter === founded.chapter && date.day >= founded.day))) : {} },
   };
+  // スキーマ32: 炭は消耗品（COAL01）。それまで持っていた炭は、1種類につき1箱分の個数にする（フラット54個・キューブ36個など）。
+  // 持っていなかった炭（売った炭も）は0個（大会では足りない分が支給される）
+  if (oldSchema < 32) {
+    const had = new Set(Array.isArray(s.owned) ? s.owned : []);
+    s.coalStock = Object.fromEntries(Object.keys(COAL_BOX_PIECES).filter((id) => had.has(id)).map((id) => [id, COAL_BOX_PIECES[id]]));
+  }
+  s.coalStock = cleanCoalStock(s.coalStock);
   for (const k of Object.keys(fresh)) if (!(k in s)) s[k] = fresh[k];
   // 旧/現行セーブで欠落した上司の連絡先だけを補い、交流やひよりの読了は推測しない。
   if (!Array.isArray(s.contacts)) s.contacts = [];
@@ -557,8 +572,8 @@ function migrate(s) {
     s.cycleStartStats = Object.fromEntries(STAT_KEYS.map((k) => [k, 10]));
   }
   if (s.carryOptions !== null && (typeof s.carryOptions !== "object" || Array.isArray(s.carryOptions))) s.carryOptions = null;
-  // くじ券（GCH25）。無い・壊れた・負の値は0、上限より多い分は捨てる（欠けていれば0から）。
-  s.kujiTickets = Number.isInteger(s.kujiTickets) && s.kujiTickets > 0 ? Math.min(KUJI_TICKET_MAX, s.kujiTickets) : 0;
+  // くじ券（GCH25）。無い・壊れた・負の値は0。旧券の換算分（#4775）は新規獲得の上限では切り捨てず、保存上の上限より多い分だけ捨てる。
+  s.kujiTickets = Number.isInteger(s.kujiTickets) && s.kujiTickets > 0 ? Math.min(KUJI_TICKET_HARD_MAX, s.kujiTickets) : 0;
   // プレイ時間（#2902）。数え始める前の保存は 0 から数え、最初からの時間ではないことを残す。
   if (!Number.isFinite(s.playMs) || s.playMs < 0) s.playMs = 0;
   // schema27以前は初回の火種6を所持にだけ加算した。実際に渡した印がある保存だけ、
@@ -607,6 +622,9 @@ export function setState(s, baseRaw = readRaw(SAVE_KEY), { sourceRaw = null, aut
   const previousAutoRaw = currentAutoRaw;
   autoBaseRaw = baseRaw;
   currentAutoRaw = sourceRaw ? baseRaw : null;
+  // 読み込んだ保存は、その区切り（日・章・場面）が端末にある。はじめからは、最初の保存で書く。
+  writtenCheckpoint = sourceRaw && s ? checkpointOf(s) : null;
+  pendingRaw = null;
   state = s;
   playClockAt = s && pageVisible() ? Date.now() : null;
   emit("state-replaced", { sourceRaw, previousAutoRaw, autoResume });
@@ -619,6 +637,24 @@ export function newGame(baseRaw) {
 }
 
 let lastComplementedAutosaveRaw = null;
+
+// 寝る時のオートセーブ（#4716 OPF01・2026-12-04 オーナー「オートセーブは基本的に寝た時ぐらいに寄せたい」
+// 「マップのメニューUIからセーブ/ロードもできて……セーブボタンを作る＋寝てもセーブ」）。
+// 端末へ書くのは、区切り（周回・章・日・場面）が前に書いた時から変わった時（寝て日付が変わる・章や大会に入る・大会を終える）と、
+// 自分で決めた時（地図のセーブ・タイトルへ戻る）・やり直しを防ぐ時（くじ・スロットの結果を演出の前に）だけ（force）。
+// 日常（phase "daily"）の同じ日の途中の save()（会話・店・地図の移動のたび）は書かない。アワード・ギャラリー・遊んだ時間の記録は毎回する。
+// 冒頭・大会・後日談など日常でない場面は、勝敗や読んだ場面を失わないよう今までどおり毎回書く（知らせは区切りの時だけ）。
+// 本編の起動（main.js）が有効にする。node の検査と自動操作のブラウザの検査は、今までどおり毎回書く（どの時点の保存からも再開できることを調べる）。
+let bedtimeSaves = false;
+export function useBedtimeSaves(on = true) { bedtimeSaves = !!on; }
+export const bedtimeSavesOn = () => bedtimeSaves;
+/** 保存の区切り。寝て日付が変わる・章や大会に入ると変わる。 */
+export const checkpointOf = (s) => (s ? `${s.cycleId || ""}|${s.chapter}|${s.day}|${s.phase}` : "");
+/** いま端末の AUTO にある区切り（書いた時・読み込んだ時に覚える）。 */
+let writtenCheckpoint = null;
+// 同じ日の途中で書かずにおいた、最後の save() の時点の進行（区切りの良い所）。新しい版への更新・読み込み失敗で
+// 読み直す時だけ書く（flushPendingSave）。プレイヤーが選ばない読み直しで、その日の進み具合を失わない。
+let pendingRaw = null;
 // 端末に保存できない状態（容量いっぱい・保存を禁止した設定など）が続いている間は true。
 // 失敗し始めた最初の1回だけ "save-failed" を知らせ、保存できたら "save-recovered" で戻す（#3726 B-7）。
 let saveFailing = false;
@@ -644,7 +680,7 @@ export function holdActionSave(owner) {
 /** アワードの記録を初めて作る時に、すでに満たした条件を補う元（オートと手動の枠）。 */
 const awardSeeds = () => SAVE_SLOTS.map(slot => readSlot(slot.key));
 
-function writeSave(target = state, { manualLoad = false, expectedRaw = autoBaseRaw } = {}) {
+function writeSave(target = state, { manualLoad = false, expectedRaw = autoBaseRaw, force = false } = {}) {
   // 一時保留は容量エラーではない。最後の安全なAUTOを保ち、呼出側の行動末で通常保存する。
   if (target && actionSaveHolds.has(target)) return { raw: null, saved: false };
   if (!target) return { raw: null, saved: false };
@@ -661,6 +697,17 @@ function writeSave(target = state, { manualLoad = false, expectedRaw = autoBaseR
   // アワード（#4619）。いま遊んでいる state だけ獲得を知らせる。判定の失敗で保存を止めない。
   try { scanAwards(target, { notify: target === state, seeds: awardSeeds }); } catch { /* 記録できなくても遊べる */ }
   if (target === state) tickPlayTime();
+  const checkpoint = checkpointOf(target);
+  const fresh = writtenCheckpoint === null; // はじめからの最初の書き込み（知らせない）
+  const turned = checkpoint !== writtenCheckpoint;
+  // 日常の同じ日の途中は書かない（寝る時のオートセーブ）。今の進行だけが対象で、読み込み・章頭へ戻す操作は必ず書く。
+  if (bedtimeSaves && !force && !manualLoad && target === state && !turned && target.phase === "daily") {
+    try {
+      target.savedAt = Date.now();
+      pendingRaw = JSON.stringify(target);
+    } catch { pendingRaw = null; }
+    return { raw: null, saved: true, deferred: true };
+  }
   target.savedAt = Date.now();
   let raw = null;
   try {
@@ -672,8 +719,10 @@ function writeSave(target = state, { manualLoad = false, expectedRaw = autoBaseR
     autoBaseRaw = raw;
     if (target === state) currentAutoRaw = raw;
     lastComplementedAutosaveRaw = raw;
+    writtenCheckpoint = checkpoint;
+    if (target === state) pendingRaw = null;
     noteSaveResult(true);
-    return { raw, saved: true };
+    return { raw, saved: true, turned: turned && !fresh };
   } catch {
     /* プライベートウィンドウ等で失敗しても遊べるようにする（画面には一度だけ知らせる） */
     noteSaveResult(false);
@@ -681,20 +730,51 @@ function writeSave(target = state, { manualLoad = false, expectedRaw = autoBaseR
   }
 }
 
-export function autoSaveResult() {
-  const result = writeSave();
+export function autoSaveResult({ force = false } = {}) {
+  const result = writeSave(state, { force });
   if (result.conflict) {
     try { emit("save-conflict"); } catch { /* 通知の失敗でもAUTOの上書きは防ぐ */ }
   }
   return result;
 }
 
-export function save({ quiet = false } = {}) {
-  const { saved } = autoSaveResult();
-  if (saved && !quiet) {
+/**
+ * 進み具合を保存する。寝る時のオートセーブでは、日常の同じ日の途中は書かずに true を返し、区切り（日・章・場面）が変わった時に書く。
+ * force は今すぐ書く（くじ・スロットの結果を演出の前に・タイトルへ戻る）。「オートセーブしました」は区切りで書いた時だけ知らせる。
+ */
+export function save({ quiet = false, force = false } = {}) {
+  const { saved, turned } = autoSaveResult({ force });
+  if (saved && turned && !quiet) {
     try { emit("autosave-saved"); } catch { /* 保存は完了している。通知の失敗でもプレイは続ける */ }
   }
   return saved;
+}
+
+/**
+ * 寝る時のオートセーブで書かずにおいた同じ日の途中の区切りを、AUTO へ書く（新しい版への更新・読み込み失敗で読み直す直前）。
+ * 書くものが無い・書けた時は true。別のタブが AUTO を変えていたら上書きせず false。
+ */
+export function flushPendingSave() {
+  if (!pendingRaw) return true;
+  try {
+    if (localStorage.getItem(SAVE_KEY) !== autoBaseRaw) return false;
+    localStorage.setItem(SAVE_KEY, pendingRaw);
+    autoBaseRaw = currentAutoRaw = lastComplementedAutosaveRaw = pendingRaw;
+    writtenCheckpoint = checkpointOf(state);
+    pendingRaw = null;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** 地図のセーブ（#4716 OPF01）。今の状態をそのまま書く。知らせは「セーブしました」。 */
+export function saveNow() {
+  const { saved, conflict } = autoSaveResult({ force: true });
+  if (saved) {
+    try { emit("manual-saved"); } catch { /* 保存は完了している */ }
+  }
+  return { saved, conflict: !!conflict };
 }
 
 function parseSave(raw) {
@@ -789,7 +869,7 @@ export function saveToSlot(key) {
 /** 手動枠と AUTO それぞれの実際の書き込み結果。既存の保存順序は維持する。 */
 export function saveToSlotResult(key) {
   if (state && actionSaveHolds.has(state)) return { autoSaved: false, manualSaved: false };
-  const { raw, saved: autoSaved, conflict } = writeSave();
+  const { raw, saved: autoSaved, conflict } = writeSave(state, { force: true });
   if (key === SAVE_KEY) return { autoSaved, manualSaved: autoSaved };
   try {
     localStorage.setItem(key, raw === null ? JSON.stringify(state) : raw);
@@ -833,6 +913,7 @@ export function restartChapterFromSave(owner, checkpoint) {
   const { raw, saved } = writeSave(restored);
   if (!saved) return false;
   setState(restored, raw);
+  writtenCheckpoint = checkpointOf(restored);
   return true;
 }
 
@@ -857,21 +938,21 @@ export function wipeSave() {
 }
 
 // ---------------------------------------------------------------- 設定（セーブとは別）
-const DOT_BACKGROUNDS_VERSION = 1;
+const DOT_BACKGROUNDS_VERSION = 2;
 export const config = {
   portraitStyle: "new", // 採用済みの新版が既定。現行も設定で選べる
   portraitStyleVersion: 1, // 旧版の既定値・廃止画風を一度だけ新版へ移行
-  uiTheme: "paper",    // 会話枠と共通UI。ゲームの進行とは別の端末設定（既定は紙とラベンダー・DUI08）。
+  uiTheme: "paper",    // 会話枠と共通UIはこの一種類に固定（#4821で選択を廃止。既定は紙とラベンダー・DUI08）。
   look: "classic",     // 見た目の様式（新版／旧版／縦画面・core/look.js）。ここは保存が無い時の素の値で、既定（縦画面）は起動時に main.js の migrateLook が決める（LK24）。
   mute: false,       // すべての音を一時的に消す（旧キー muted は読み込み時に mute へ統一）
   bgmVolume: 0.5,
   seVolume: 0.7,
-  textSpeed: 2,      // 1=ゆっくり 2=ふつう 3=はやい 4=瞬時
+  textSpeed: 2,      // 1=ゆっくり 2=ふつう 3=はやい（4=瞬時は #4821 で廃止。旧保存値は読み込み時に2へ寄せる）
   autoSpeed: 2,      // 1=ゆっくり 2=ふつう 3=はやい
   skipSeenOnly: false, // SKIPは未読も送る。設定から既読のみにもできる。
   skipRangeVersion: 1,
   reduceShake: false,
-  voiceBlip: true,   // 文字送りの声（キャラ別の音程）
+  voiceBlip: true,   // 文字送りの声（キャラ別の音程）。#4821 でオフ設定を廃止し常時オン（旧保存値は読み込み時に無視）
   // 一度見た演出（連絡先交換・シフト終了）を2回目以降だけ短くする。初回は必ずフルで見せる。
   // 既定オフ＝現状どおり。くじ・チェキ・MG(#1081 H05)は短縮しない。既読判定は state.flags を使う。
   shortSeen: false,
@@ -885,9 +966,9 @@ export const config = {
   // 第1章大会の既存の版選択（CRN16）。#3795: それ以外の制作は設定によらず桜井版。
   // 未選択（null）は従来どおりリニューアル。保存キーは互換のため維持。
   craftVersion: null,
-  // 背景はドット絵、立ち絵は従来の絵が既定。デバッグメニューで個別に切り替える。
+  // 背景・立ち絵とも従来の絵が既定。ドット絵はデバッグメニューで任意に切り替えられる（#4810）。
   dotPortraits: false,
-  dotBackgrounds: true,
+  dotBackgrounds: false,
   dotBackgroundsVersion: DOT_BACKGROUNDS_VERSION,
 };
 
@@ -905,10 +986,14 @@ export function loadConfig() {
     savedPortraitVersion = saved?.portraitStyleVersion;
   } catch { /* noop */ }
   if ("muted" in config) { config.mute = !!(config.mute || config.muted); delete config.muted; }
+  // #4821: 廃止した設定の旧保存値は無視し、固定の挙動へ寄せる（壊さないための正規化）。
+  config.uiTheme = "paper";
+  if (![1, 2, 3].includes(config.textSpeed)) config.textSpeed = 2;
+  config.voiceBlip = true;
   if (savedPortraitVersion !== 1 || !["classic", "previous"].includes(config.portraitStyle)) config.portraitStyle = "new";
   config.portraitStyleVersion = 1;
-  // 旧版は既定のオフも保存していた。新しい版で明示的にオフにした場合だけ復元する。
-  config.dotBackgrounds = !(saved?.dotBackgroundsVersion === DOT_BACKGROUNDS_VERSION && saved.dotBackgrounds === false);
+  // 既定は従来の絵（#4810）。新しい版で明示的にドット絵を選んだ場合だけ復元する。
+  config.dotBackgrounds = saved?.dotBackgroundsVersion === DOT_BACKGROUNDS_VERSION && saved.dotBackgrounds === true;
   config.dotBackgroundsVersion = DOT_BACKGROUNDS_VERSION;
   return config;
 }

@@ -9,7 +9,7 @@
 // 第2〜5章の日常（朝の小窓・地図・駅から隣町・場面カード・東京の地図の小窓・第5章の地図）も縦の外枠のまま。
 // 自動操作のブラウザの既定は旧版なので ?look=vertical を付けて選ぶ。
 import assert from "node:assert/strict";
-import { suite, baseURL } from "./support.mjs";
+import { suite, baseURL, openVerticalMapList } from "./support.mjs";
 import { arm, seedChapterTwoDaily, seedChapterThree, seedChapterFive } from "./look_chapter_seeds.mjs";
 
 const t = (id) => `[data-test="${id}"]`;
@@ -28,9 +28,7 @@ async function pad(page, dir) {
 }
 const pressA = (page) => page.locator(t("vt-a")).tap();
 
-async function openMapList(page) {
-  await page.locator(t("vt-chip-list")).tap();
-}
+const openMapList = openVerticalMapList;
 
 /**
  * 作る場面のスミさんの説明のスポットライト（VPN32）の段: 画面全体を暗い幕で覆い、抜いた所が指す要素（target のセレクタに合う全部）を囲み、
@@ -144,15 +142,25 @@ async function assertPadHome(page, label, home = null) {
 }
 
 /** 第1章 DAY5 の昼の地図を、本物の日常ループ（runDaily）で出す。 */
-async function setupDaily(page, { slot = 0, talk = false, mapTutorial = false } = {}) {
+async function setupDaily(page, { slot = 0, talk = false, mapTutorial = false, awardTutorial = false, registered = false } = {}) {
   await arm(page);
-  await page.evaluate(async ({ slot, talk, mapTutorial }) => {
+  await page.evaluate(async ({ slot, talk, mapTutorial, awardTutorial, registered }) => {
     const core = await import("./js/core/state.js");
     const s = core.newGame();
     Object.assign(s, { phase: "daily", chapter: 1, day: 5, slot, money: 42000, stamina: 80, weatherSeed: 1234 });
     Object.assign(s.flags, { _morning_5: true, _errand_scout_done: true, _delivery_adam_done: true, _delivery_minto_done: true,
       _lime_tut: 1, _lime_opened: true, _intro_minto: true, known_name_minto: true });
     if (!mapTutorial) s.flags._vertical_map_tutorial_done = true;
+    // はじめてのアワードの案内は award-tutorial-first-award だけで出す
+    if (!awardTutorial) s.flags._award_tutorial = 4;
+    // C.STATION で大会に登録し、パッキーのアプリも入れ終えたセーブ（AWD31: 地図を開くと「エントリー完了」を取る）
+    if (registered) { Object.assign(s.reel, { installed: true, introDone: true, settingGuideDone: true }); Object.assign(s.flags, { _c_station_registered: true, pakki_app_installed: true }); }
+    // 出たアワードの知らせを順に記録する（つむぎの♥5は、下の保存で知らせつきで取る）
+    if (awardTutorial) {
+      window.noticeLog = [];
+      new MutationObserver((records) => { for (const r of records) for (const n of r.addedNodes) if (n.dataset?.test === "award-notice") window.noticeLog.push(n.dataset.award); })
+        .observe(document.body, { childList: true });
+    }
     for (const id of ["minto", "naru", "adam", "tsumugi", "rio"]) s.met[id] = true;
     s.contacts.push("minto", "naru", "tsumugi");
     Object.assign(s.affinity, { minto: 40, sumi: 22, naru: 12, tsumugi: 66 });
@@ -169,7 +177,7 @@ async function setupDaily(page, { slot = 0, talk = false, mapTutorial = false } 
     (await import("./js/core/ui.js")).clearScreen();
     window.dailyRun = (await import("./js/daily/calendar.js")).runDaily({ untilDay: 14, nightEvents: {} })
       .catch((error) => { window.dailyError = String(error.stack || error); });
-  }, { slot, talk, mapTutorial });
+  }, { slot, talk, mapTutorial, awardTutorial, registered });
   await page.locator("#screen .map:not(.done)").waitFor({ state: "attached", timeout: 20000 });
   await page.waitForFunction(() => !document.querySelector('.map[data-revealing="true"]'));
   await waitScene(page, "map");
@@ -575,7 +583,8 @@ await suite("look_vertical", async (check) => {
     await assertSameRows();
 
     await page.evaluate(() => window.updateTitleSave(null));
-    await saveSub.waitFor({ state: "detached" });
+    // 「セーブを選ぶ」は #4767 で無くなったので、つづきからの行から日付が消える（メニューの同期が済む）のを待つ。
+    await resume.getByText(/DAY \d/).waitFor({ state: "detached" });
     assert.equal(await resume.isDisabled(), true);
     assert.equal(await menu.locator(t("vt-title-new")).getAttribute("aria-current"), "true");
     await assertNoRise();
@@ -742,6 +751,98 @@ await suite("look_vertical", async (check) => {
     }, { ...(skip ? SHORT : TALL), pageEntry: entry });
   }
 
+  // はじめてのアワード（AWD31）: 大会に登録してパッキーが来る前に取ったアワードの知らせは、シーシャ作りなどの途中に出さず、
+  // 地図で「エントリー完了」を出した後に続けて出す。それより前に取ったものでは案内は始まらない
+  await check("award-notice-waits-for-first", async (page) => {
+    await setupDaily(page, { awardTutorial: true });
+    const flag = () => page.evaluate(async () => (await import("./js/core/state.js")).state.flags._award_tutorial ?? 0);
+    await page.evaluate(async () => (await import("./js/core/awards.js")).grantAward("smoke_three_stars"));
+    await page.waitForTimeout(1500);
+    const before = await page.evaluate(async () => ({ log: window.noticeLog.slice(), earned: Object.keys((await import("./js/core/awards.js")).readAwards().earned) }));
+    assert.deepEqual(before.log, [], "before the first award no award notice shows");
+    assert(before.earned.includes("bond_tsumugi") && before.earned.includes("smoke_three_stars"), "the awards are still recorded");
+    assert.equal(await flag(), 0, "an award before the first one does not start the tutorial");
+    await page.evaluate(async () => (await import("./js/core/awards.js")).grantAward("first_entry"));
+    await page.waitForFunction(() => window.noticeLog.length >= 3, null, { timeout: 20000 });
+    const log = await page.evaluate(() => window.noticeLog.slice());
+    assert.equal(log[0], "first_entry", "the first award comes first");
+    assert(log.includes("bond_tsumugi") && log.includes("smoke_three_stars"), `the held notices follow ${log}`);
+    assert.equal(await flag(), 1, "the first award queues the tutorial");
+  }, { ...TALL, pageEntry: entry });
+
+  // はじめてのアワードの案内（AWD25・AWD31）: 大会に登録してパッキーのアプリが入った後、地図を開くと「エントリー完了」を取り、
+  // 知らせが消えてから地図で MENU の赤い数字（AWD24）→ MENU の「アワード」（AWD23）→ 一覧の「受け取る」・まだのアワードのヒント・集めた数を順に指す
+  await check("award-tutorial-first-award", async (page) => {
+    await setupDaily(page, { awardTutorial: true, registered: true });
+    const menuBadge = page.locator(`${t("vt-chip-menu")} em:not(.fire)`);
+    const flag = () => page.evaluate(async () => (await import("./js/core/state.js")).state.flags._award_tutorial ?? 0);
+    /** 案内の抜いた所が、指す要素を囲み、吹き出しと重ならない */
+    const lit = (test, selector, index) => page.waitForFunction(({ test, selector, index }) => {
+      const root = document.querySelector(`[data-test="${test}"]`);
+      if (!root || root.hidden || root.dataset.index !== String(index)) return false;
+      const hole = root.querySelector(".vtc-tut-hole").getBoundingClientRect(), coach = root.querySelector(".vtc-tut-coach").getBoundingClientRect();
+      const box = document.querySelector(selector)?.getBoundingClientRect();
+      return !!box?.width && hole.left <= box.left + 1 && hole.right >= box.right - 1 && hole.top <= box.top + 1 && hole.bottom >= box.bottom - 1
+        && (coach.bottom <= hole.top + 1 || coach.top >= hole.bottom - 1);
+    }, { test, selector, index }, { timeout: 8000 }).catch(() => assert.fail(`${test} step ${index} lights ${selector}`));
+    // 地図を開いた所（daily/calendar.js の chooseSpot）で「エントリー完了」→ その前の保存で取ったつむぎの♥5の知らせ
+    await page.waitForFunction(() => window.noticeLog.length >= 2, null, { timeout: 20000 });
+    assert.deepEqual(await page.evaluate(() => window.noticeLog.slice(0, 2)), ["first_entry", "bond_tsumugi"], "the first award, then the held one");
+    assert.equal(await flag(), 1, "the first award queues the tutorial");
+    const base = await page.evaluate(async () => (await import("./js/core/awards.js")).unclaimedAwardCount());
+    const red = (n) => n > 0 ? String(n) : "";
+    // 知らせが消えたら地図の段
+    const coach = page.locator(`${t("vt-award-tutorial")}:not([hidden])`);
+    await coach.waitFor({ timeout: 20000 });
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.awardNotice || ""), "", "the tutorial waits for the notices");
+    assert.equal(await menuBadge.textContent(), red(base), "the red number counts the rewards not yet claimed");
+    assert((await page.locator(t("vt-chip-menu")).getAttribute("aria-label")).includes(`受け取れるアワード ${base}`));
+    await lit("vt-award-tutorial", '.vt-chip[data-id="menu"]', 1);
+    await page.keyboard.press("m");
+    assert.equal(await page.locator("#modal.show").count(), 0, "the M key does not open MENU under the tutorial");
+    for (const index of [2, 3, 4]) {
+      await coach.getByRole("button", { name: "つぎへ", exact: true }).tap();
+      await lit("vt-award-tutorial", '.vt-chip[data-id="menu"]', index);
+    }
+    await coach.getByRole("button", { name: "やってみる" }).tap();
+
+    // MENU の段: 「アワード」のチップ（赤い数字つき）
+    await waitScene(page, "sheet");
+    await coach.waitFor();
+    await lit("vt-award-tutorial", '.vt-chip[data-id="tab-awards"]', 1);
+    assert.equal(await page.locator(`${t("vt-chip-tab-awards")} em`).textContent(), red(base));
+    await page.waitForTimeout(1200);
+    assert.equal(await scene(page), "sheet", "MENU stays mirrored while the tutorial covers it");
+    await coach.getByRole("button", { name: "やってみる" }).tap();
+
+    // 一覧の段: 受け取る → まだのアワード（ヒント） → 集めた数
+    const list = page.locator(`${t("vt-award-list-tutorial")}:not([hidden])`);
+    await list.waitFor({ timeout: 10000 });
+    assert.equal(await page.locator('#modal.show [data-test="awards-menu"]').count(), 1);
+    await lit("vt-award-list-tutorial", '[data-test="gal-award-claim-all"]', 1);
+    await list.getByRole("button", { name: "つぎへ", exact: true }).click();
+    await lit("vt-award-list-tutorial", ".gal-award.locked", 2);
+    await list.getByRole("button", { name: "つぎへ", exact: true }).click();
+    await lit("vt-award-list-tutorial", ".gal-award-summary", 3);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/award-tutorial-list.png` });
+    await list.getByRole("button", { name: "やってみる" }).click();
+    await page.locator(t("vt-award-list-tutorial")).waitFor({ state: "detached" });
+    assert.equal(await flag(), 4, "the tutorial is done");
+
+    // 受け取ると赤い数字が消える。もう一度取っても案内は出ない
+    await page.locator('[data-test="gal-award-claim-all"]').click();
+    await page.locator('[data-test="awards-close"]').click();
+    await waitScene(page, "sheet");
+    assert.equal(await page.locator(`${t("vt-chip-tab-awards")} em`).count(), 0, "no red number once claimed");
+    await pressA(page);
+    await waitScene(page, "map");
+    assert.equal(await menuBadge.count(), 0);
+    await page.evaluate(async () => (await import("./js/core/awards.js")).grantAward("no_shuffle"));
+    await page.waitForFunction(() => !document.documentElement.dataset.awardNotice && document.querySelector('[data-test="vt-chip-menu"] em:not(.fire)')?.textContent === "1", null, { timeout: 20000 });
+    await page.waitForTimeout(600);
+    assert.equal(await page.locator(t("vt-award-tutorial")).count(), 0, "the tutorial shows only once");
+  }, { ...TALL, pageEntry: entry });
+
   await check("map-shop-and-choice", async (page) => {
     await setupDaily(page);
     await assertFits(page, "map");
@@ -779,11 +880,10 @@ await suite("look_vertical", async (check) => {
     })).sort((a, b) => b.y - a.y));
     const selectRow = async id => {
       await openMapList(page);
-      assert.equal(await page.locator(t("vt-chip-list")).getAttribute("aria-pressed"), "true");
       await page.locator(t("vt-row-" + id)).tap();
-      assert.equal(await page.locator(t("vt-chip-list")).getAttribute("aria-pressed"), "false");
+      assert.equal(await page.locator(t("vt-map-list")).isVisible(), false, "choosing a row closes the list");
     };
-    // 斜め向かいの店より、Dr.fookah の下に並ぶ観音堂を優先する。
+    // 斜め下の PEPPERMINT より、Dr.fookah の下に並ぶ観音堂を優先する。
     await selectRow("shop");
     await pad(page, "down");
     assert.deepEqual(await selected(), { mine: "kannon", live: "kannon" });
@@ -794,7 +894,8 @@ await suite("look_vertical", async (check) => {
     assert.equal(await disabled.textContent(), "行けない");
     assert(await disabled.isDisabled());
 
-    // 家の真上に近い tonari を優先し、同じ経路で家へ戻る。
+    // 家（右のマンション）から上は、遠くの KEMURIYA より左上の tonari を選ぶ。
+    // tonari から下は、斜め下の家より真下の EDEN を優先し、同じ経路で tonari へ戻る。
     await selectRow("rest");
     assert.equal(await page.locator(t("vt-a")).textContent(), "休む");
     const samePin = await page.locator(t("vt-pin-tonari")).elementHandle();
@@ -802,7 +903,9 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual(await selected(), { mine: "tonari", live: "tonari" });
     assert.equal(await page.locator(t("vt-dp-down")).getAttribute("aria-label"), "下");
     await pad(page, "down");
-    assert.deepEqual(await selected(), { mine: "rest", live: "rest" });
+    assert.deepEqual(await selected(), { mine: "adam", live: "adam" });
+    await pad(page, "up");
+    assert.deepEqual(await selected(), { mine: "tonari", live: "tonari" });
     assert.equal(await page.locator(t("vt-map-list")).isVisible(), false);
     assert(await samePin.evaluate(node => node.isConnected), "moving the camera keeps the signs mounted");
     const top = byY.at(-1).id;
@@ -886,6 +989,43 @@ await suite("look_vertical", async (check) => {
     }
     const choices = await page.locator(".vt-choice").allTextContents();
     assert(choices.length >= 2, `the reply cards mirror the engine's choices ${JSON.stringify(choices)}`);
+    // 返事の文は文節の切れ目（<wbr>）だけで折る（#4716。Safari は auto-phrase が効かず「相手ってど／んな」と語の途中で折れた）。
+    // 札の文の幅を狭めて何行にも折っても、どの行の頭も文節の頭（<wbr> の位置）になること。
+    const replyWraps = await page.evaluate(() => [...document.querySelectorAll(".vt-choice b")].map((b) => {
+      const starts = new Set([0]);
+      const chars = [];
+      for (const node of b.childNodes) {
+        if (node.nodeName === "WBR") { starts.add(chars.length); continue; }
+        for (let i = 0; i < node.textContent.length; i++) chars.push([node, i]);
+      }
+      const lineStarts = () => {
+        const out = [];
+        let top = -Infinity;
+        chars.forEach(([node, i], index) => {
+          const range = document.createRange(); range.setStart(node, i); range.setEnd(node, i + 1);
+          const rect = range.getBoundingClientRect();
+          if (rect.height && rect.top > top + rect.height / 2) { out.push(index); top = rect.top; }
+        });
+        return out;
+      };
+      // 文節ひとつが1行に入らない幅は、溢れを防ぐ折り返し（overflow-wrap: anywhere）の出番なので調べない
+      const widthOf = (index) => { const [node, i] = chars[index]; const r = document.createRange(); r.setStart(node, i); r.setEnd(node, i + 1); return r.getBoundingClientRect().width; };
+      const bounds = [...starts].sort((a, b) => a - b).concat(chars.length);
+      const longest = Math.max(...bounds.slice(1).map((end, k) => { let w = 0; for (let i = bounds[k]; i < end; i++) w += widthOf(i); return w; }));
+      const full = b.getBoundingClientRect().width, bad = [];
+      for (const ratio of [0.8, 0.6, 0.45]) {
+        if (full * ratio < longest + 1) continue;
+        b.style.width = `${full * ratio}px`;
+        for (const at of lineStarts()) if (!starts.has(at)) bad.push(`${ratio}: ${b.textContent.slice(0, at)}／${b.textContent.slice(at)}`);
+      }
+      b.style.width = "";
+      return { text: b.textContent, phrase: b.classList.contains("vt-ph"), wbr: starts.size - 1, breaks: getComputedStyle(b).wordBreak, bad };
+    }));
+    for (const reply of replyWraps) {
+      assert(reply.phrase && reply.breaks === "keep-all", `the reply is broken only at phrase boundaries ${JSON.stringify(reply)}`);
+      assert.deepEqual(reply.bad, [], `a reply wraps inside a word ${JSON.stringify(reply)}`);
+    }
+    assert(replyWraps.some((reply) => reply.wbr > 0), `the replies carry phrase breaks ${JSON.stringify(replyWraps)}`);
     // 何に対しての選択かの見出し（#4562 / #4589）: 選んでいる間は、テロップの直前の台詞と名前に替えて、「〇〇について聞かれている」の1行を出す（引用は出さない。画面を上へ押し上げない）
     const ask = await page.evaluate(() => {
       const node = document.querySelector('[data-test="vt-prompt"]');
@@ -903,8 +1043,15 @@ await suite("look_vertical", async (check) => {
     assert.equal(ask.label, ask.source.replace(/\n/g, ""), "the reply cards are labelled with the prompt");
     await assertFits(page, "choice");
     await assertPadHome(page, "choice", talkHome);
+    // 十字キーで札を動かすと小さなカーソル音、決定は決定の音（#4716 2026-12-04 オーナー「カーソル移動にもちょっとした効果音」）
+    await page.evaluate(async () => {
+      const { SE } = await import("./js/core/audio.js");
+      window.__se = [];
+      for (const id of ["uiCursor", "uiDecide"]) { const play = SE[id]; SE[id] = (...args) => { window.__se.push(id); return play?.(...args); }; }
+    });
     await pad(page, "down");
     assert.equal(await page.locator('.vt-choice[aria-current="true"]').getAttribute("data-index"), "1");
+    assert.deepEqual(await page.evaluate(() => window.__se), ["uiCursor"], "moving the reply cursor plays the cursor sound once");
     // 本編の2番目の選択肢が押されること（決定は本編のボタンへの click として中継する）
     await page.evaluate(() => {
       window.__picked = -1;
@@ -913,6 +1060,7 @@ await suite("look_vertical", async (check) => {
     await pressA(page);
     await page.waitForFunction(() => !document.querySelector("#vn .vn-choices.show"));
     assert.equal(await page.evaluate(() => window.__picked), 1, "the chosen reply is relayed to the engine");
+    assert.deepEqual(await page.evaluate(() => window.__se), ["uiCursor", "uiDecide"], "deciding plays the decide sound, not another cursor sound");
     await page.waitForFunction(() => document.querySelector('[data-test="vt-prompt"]').hidden
       && getComputedStyle(document.querySelector('[data-test="vt-text"]')).display !== "none", null, { timeout: 5000 })
       .catch(() => assert.fail("the telop shows the lines again after choosing"));
@@ -933,7 +1081,7 @@ await suite("look_vertical", async (check) => {
         const s = core.newGame();
         Object.assign(s, { phase: "daily", day: 8, slot: 0, money: 42000, weatherSeed: 3 });
         s.met.tsumugi = true;
-        Object.assign(s.flags, { _vertical_map_tutorial_done: true,
+        Object.assign(s.flags, { _vertical_map_tutorial_done: true, _award_tutorial: 4,
           _tsumugi_contest_research: true, _tsumugi_contest_progress: true,
           _kannon_growth_intro_done: true, _spot_guide_adam: true, _axe_bar_rumor_done: true });
         if (withHiyori) {
@@ -958,7 +1106,7 @@ await suite("look_vertical", async (check) => {
     const pinCount = pin.locator(".vt-guest-count");
     assert.equal(expected.length, 2);
     await waitScene(page, "map");
-    await page.locator(t("vt-chip-list")).click();
+    await openMapList(page);
     await page.locator(t("vt-row-tonari")).click();
     assert.equal(await name.textContent(), expected[0]);
     assert.equal(await category.textContent(), "シーシャ屋");
@@ -982,7 +1130,7 @@ await suite("look_vertical", async (check) => {
     const more = await page.evaluate(() => window.openGuestMap(true));
     assert.equal(more.length, 3);
     await page.waitForFunction(() => document.querySelector('[data-test="pin-tonari"] .pin-people')?.children.length === 3);
-    await page.locator(t("vt-chip-list")).click();
+    await openMapList(page);
     await page.locator(t("vt-row-tonari")).click();
     assert.equal(await name.textContent(), more[0]);
     assert.equal(await count.textContent(), "+2");
@@ -1004,7 +1152,7 @@ await suite("look_vertical", async (check) => {
     await assertSignLayout();
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-sign-overview.png` });
     for (const [id, label] of [["shop", "ショップ"], ["kannon", "心得の盤"], ["axe_bar", "ミニゲーム"], ["rest", "自宅"]]) {
-      await page.locator(t("vt-chip-list")).click();
+      await openMapList(page);
       await page.locator(t(`vt-row-${id}`)).click();
       assert.equal(await category.textContent(), label);
       assert.equal(await category.locator("svg").count(), 1);
@@ -1013,6 +1161,68 @@ await suite("look_vertical", async (check) => {
     }
   }, { ...SHORT, hasTouch: false, isMobile: false, pageEntry: entry });
 
+  // 地図の「一覧」の札はセーブに替えた（#4716 OPF01・2026-12-04 オーナー「一覧はボツにしていいのでその代わりに」）。
+  // オートセーブは寝て日付が変わる時だけ。同じ日の途中は書かず、地図のセーブで今を残し、ロードで前のセーブへ戻る。
+  await check("map-save-button-and-bedtime-autosave", async page => {
+    await setupDaily(page);
+    const chips = await page.locator(".vt-chips .vt-chip").evaluateAll(nodes => nodes.map(node => node.dataset.id));
+    assert(chips.includes("save") && !chips.includes("list"), `map chips: ${chips.join(",")}`);
+    assert.equal((await page.locator(t("vt-chip-save")).innerText()).trim(), "セーブ");
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-save-chip.png` });
+    const saved = () => page.evaluate(async () => (await import("./js/core/state.js")).peekSave()?.money);
+    const setMoney = money => page.evaluate(async money => {
+      const core = await import("./js/core/state.js");
+      core.useBedtimeSaves(true);
+      core.state.money = money;
+      return core.save();
+    }, money);
+    assert.equal(await setMoney(51234), true, "a mid-day save is not a failure");
+    assert.equal(await saved(), 42000, "a mid-day save waits for bedtime");
+
+    await page.locator(t("vt-chip-save")).tap();
+    await waitScene(page, "menu");
+    const lead = page.locator(".vt-shell .vt-glass.ask");
+    assert.equal((await lead.innerText()).replaceAll("\u2060", ""), "寝ると自動でセーブします。前のセーブ：第1章 DAY 5・昼");
+    // 「DAY 5」「前のセーブ：」の途中では折らない（2行で、2行目は「前のセーブ：」から）
+    const leadLines = await lead.locator(".vt-text").evaluate(node => {
+      const range = document.createRange(), rows = new Map();
+      const text = node.firstChild;
+      for (let i = 0; i < text.length; i++) {
+        range.setStart(text, i); range.setEnd(text, i + 1);
+        const rect = range.getClientRects()[0];
+        if (!rect) continue;
+        const top = Math.round(rect.top);
+        rows.set(top, (rows.get(top) || "") + text.data[i]);
+      }
+      return [...rows.values()].map(row => row.replaceAll("\u2060", ""));
+    });
+    assert.deepEqual(leadLines, ["寝ると自動でセーブします。", "前のセーブ：第1章 DAY 5・昼"]);
+    assert.deepEqual(await page.locator(`${t("vt-menu-choices")} .vt-choice b`).allInnerTexts(), ["セーブする", "ロードする", "閉じる"]);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-save-sheet.png` });
+    await page.locator(t("vt-map-save-now")).tap();
+    await waitScene(page, "map");
+    assert.equal(await saved(), 51234, "the map save writes the current progress");
+    await page.locator(`${t("autosave-notice")}:text("セーブしました")`).waitFor();
+
+    assert.equal(await setMoney(99999), true);
+    assert.equal(await saved(), 51234);
+    await page.locator(t("vt-chip-save")).tap();
+    await waitScene(page, "menu");
+    await page.locator(t("vt-map-save-load")).tap();
+    await page.locator(t("vt-map-load-confirm")).waitFor();
+    assert.match((await page.locator(".vt-shell .vt-glass.ask").innerText()).replaceAll("\u2060", ""), /^前のセーブ（第1章 DAY 5・昼）から再開します。/);
+    await page.locator(t("vt-map-load-confirm")).tap();
+    // 読み直してタイトルを飛ばし、前のセーブの日から再開する（その日の流れは本編のまま）
+    await page.waitForEvent("load");
+    await page.locator("#boot").waitFor({ state: "detached", timeout: 30000 });
+    await page.locator('.vt-shell[data-scene="vn"], #screen .map').first().waitFor({ state: "attached", timeout: 30000 });
+    assert.equal(await page.locator('[data-test="title-new"]').count(), 0, "loading skips the title");
+    assert.deepEqual(await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      return [state.money, state.day];
+    }), [51234, 5], "loading resumes the last save");
+  }, { ...TALL, pageEntry: entry });
+
   await check("map-chapter-planner", async page => {
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js");
@@ -1020,7 +1230,7 @@ await suite("look_vertical", async (check) => {
       const { NIGHT_EVENTS } = await import("./js/chapters/ch1.js");
       const s = newGame();
       Object.assign(s, { chapter: 1, day: 8, slot: 0, phase: "daily", money: 28000 });
-      Object.assign(s.flags, { _morning_8: true, _vertical_map_tutorial_done: true,
+      Object.assign(s.flags, { _morning_8: true, _vertical_map_tutorial_done: true, _award_tutorial: 4,
         _lime_tut: 1, _errand_scout_done: true, _delivery_adam_done: true, _delivery_minto_done: true, _ev_first_practice: true,
         _tsumugi_contest_progress: true });
       s.met.tsumugi = true;
@@ -1063,7 +1273,7 @@ await suite("look_vertical", async (check) => {
       const { CH4_PROLOGUE } = await import("./js/chapters/ch4-progress.js");
       const s = newGame();
       Object.assign(s, { chapter: 4, day: 50, slot: 1, phase: "daily", money: 42000 });
-      Object.assign(s.flags, { _vertical_map_tutorial_done: true, _ch2_region: "dubai",
+      Object.assign(s.flags, { _vertical_map_tutorial_done: true, _award_tutorial: 4, _ch2_region: "dubai",
         _ch4: { part: "free", stage: CH4_PROLOGUE.length, titleSeen: true, firstDay: 1,
           day: 5, startDay: 46, read: {}, resolution: 0, attempts: 0, routeVersion: 2 } });
       s.met.da_silva = true;
@@ -1535,13 +1745,84 @@ await suite("look_vertical", async (check) => {
     assert.match(poster.name, /鳴切/);
     assert.equal(poster.quote, poster.live, "the line is read from the engine's cut-in");
     assert(poster.tag.length > 0);
+    // ふりがなは漢字の真上（#4716）: ブラウザの ruby 要素を使わず、漢字の箱の中央に置く。傾き（skewX）のずれも戻すので、
+    // ふりがなの中央と漢字の中央の横のずれは字の1割未満。ふりがなは帯の内側（帯の縁にかけない）
+    await page.waitForTimeout(1200); // 帯と名前の入りの動き（〜0.9秒）が終わってから測る
+    const rubies = await page.evaluate(() => {
+      const inBand = (x, y) => document.elementsFromPoint(x, y).some((node) => node.classList?.contains("vt-cv-band"));
+      return [...document.querySelectorAll(".vt-cv .vt-cv-name .vt-cv-rb")].map((rb) => {
+        const baseRange = document.createRange(); baseRange.selectNodeContents(rb.firstChild);
+        const rtRange = document.createRange(); rtRange.selectNodeContents(rb.querySelector(".vt-cv-rt"));
+        const base = baseRange.getBoundingClientRect(), rt = rtRange.getBoundingClientRect();
+        const em = base.width / [...rb.firstChild.textContent].length;
+        return { base: rb.firstChild.textContent, ruby: rt.width ? rb.querySelector(".vt-cv-rt").textContent : "",
+          dx: Math.round(((rt.left + rt.width / 2) - (base.left + base.width / 2)) / em * 100) / 100,
+          above: rt.bottom < base.top + base.height / 2, inBand: inBand(rt.left + 1, rt.top - 1) && inBand(rt.right - 1, rt.top - 1) };
+      });
+    });
+    assert.equal(await page.locator(".vt-cv ruby").count(), 0, "no native ruby (its placement differs between Safari and Chrome)");
+    assert.deepEqual(rubies.map((r) => [r.base, r.ruby]), [["鳴切", "なるぎれ"], ["亮太", "りょうた"]]);
+    for (const ruby of rubies) assert(Math.abs(ruby.dx) < 0.1 && ruby.above && ruby.inBand, `the reading sits right above its kanji inside the band ${JSON.stringify(ruby)}`);
     await waitScene(page, "vn", 15000);
   }, { ...TALL, pageEntry: entry });
+
+  await check("intro-cutin-poster-pulls-back-on-short-screens", async (page) => {
+    // #4830（2026-12-05 オーナー「ブラウザだとドアップすぎる」）: アドレスバーのあるブラウザのような縦の短い画面（390×664）でも、
+    // 人物は上の空きに合わせて引き（頭は上の空きの高さの4割程度）、名前帯（11.6単位）と下の一言の欄は少し低い。
+    // 胴の切れ目は名前帯の裏に隠れ、名前・ふりがな・2行目の小さい名前は帯の中、一言とフレーバーは下の欄に収まる。縦長の画面に戻すと、今までの0.86倍まで。
+    await waitScene(page, "title");
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const s = core.newGame(); Object.assign(s, { phase: "daily", chapter: 1, day: 5, slot: 1 });
+      Object.assign(core.config, { bgmVolume: 0, seVolume: 0, voiceBlip: false });
+      document.body.dataset.screen = "none"; (await import("./js/core/ui.js")).clearScreen();
+    });
+    const measure = () => page.evaluate(() => {
+      const root = document.querySelector(".vt-cv:not([hidden])");
+      const u = root.getBoundingClientRect().width / 39, px = (node, key) => parseFloat(getComputedStyle(node)[key]);
+      const art = root.querySelector(".vt-cv-art"), band = root.querySelector(".vt-cv-band"), say = root.querySelector(".vt-cv-say");
+      const k = px(art, "width") / Number(root.style.getPropertyValue("--fw") || 52) / u;
+      return { u, k, band: px(band, "height") / u, figure: px(root.querySelector(".vt-cv-figure"), "height") / u,
+        hidden: (px(art, "top") + px(art, "width") - px(band, "top")) / u, sayFits: say.scrollHeight <= say.clientHeight + 1 };
+    });
+    for (const id of ["tsumugi", "dr_charcoal", "kuraudo"]) {
+      await page.evaluate((id) => import("./js/vn/intro.js").then(({ playIntro }) => { window.introRun = playIntro(id); }), id);
+      await page.locator(`.vt-cv:not([hidden])[data-char="${id}"] .vt-cv-name`).waitFor({ timeout: 20000 });
+      const short = await measure();
+      assert(Math.abs(short.band - 11.6) < 0.05, `${id}: the name band is a little lower ${JSON.stringify(short)}`);
+      assert(short.k * 24.4 <= short.figure * 0.42, `${id}: the head takes about 40% of the space above the band ${JSON.stringify(short)}`);
+      assert(short.hidden >= 1.7, `${id}: the cut at the bottom of the figure stays behind the band ${JSON.stringify(short)}`);
+      assert(short.sayFits, `${id}: the line and the favourite flavour fit under the band ${JSON.stringify(short)}`);
+      await page.waitForTimeout(1000); // 帯と名前の入りの動き（〜0.9秒）が終わってから測る
+      const outside = await page.evaluate(() => {
+        // 帯ごと傾いているので、帯の中の（傾ける前の）配置で上下が帯の高さに収まるかを見る
+        const band = document.querySelector(".vt-cv .vt-cv-band");
+        return [...band.querySelectorAll(".vt-cv-name, .vt-cv-rt, .vt-cv-name-stack small")].filter((node) => {
+          let top = 0, at = node;
+          for (; at && at !== band; at = at.offsetParent) top += at.offsetTop;
+          return at !== band || top < -0.5 || top + node.offsetHeight > band.clientHeight + 0.5;
+        }).map((node) => node.textContent);
+      });
+      assert.deepEqual(outside, [], `${id}: the name, its reading and the small second name stay inside the band`);
+      await page.setViewportSize(TALL.viewport);
+      const tall = await measure();
+      assert(tall.k <= (id === "dr_charcoal" ? 0.95 : 0.87) && tall.k < 1, `${id}: the figure is pulled back on a tall phone too ${JSON.stringify(tall)}`);
+      assert(short.k < tall.k - 0.1, `${id}: the shorter the screen, the further the figure is pulled back ${JSON.stringify({ short, tall })}`);
+      assert(tall.hidden >= 1.7 && tall.sayFits, `${id}: tall phone ${JSON.stringify(tall)}`);
+      await page.setViewportSize(SHORT.viewport);
+      await page.evaluate(() => window.introRun);
+    }
+  }, { ...SHORT, pageEntry: entry });
 
   await check("chapter-title-call-square-art", async (page) => {
     // VPN27・VPN28: 章タイトル（タイトルコール）は画面いっぱいの3段。上にゲームタイトルのロゴ、縦の真ん中に縦画面用の文字の無い正方形の絵を幅いっぱいに、
     // 下に章の情報（CHAPTER n・章名を本編の明朝で・英題。「〇〇編」は出さない・VPN23）。十字キーと丸ボタンは隠し、本編の覆いの文字は二重に出さない
     await waitScene(page, "title");
+    const chapterArtRequests = new Set();
+    page.on("request", req => {
+      const name = new URL(req.url()).pathname.split("/").at(-1);
+      if (/^ch2-title(?:-square)?\.webp$/.test(name)) chapterArtRequests.add(name);
+    });
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js"); const s = core.newGame(); Object.assign(s, { phase: "daily", chapter: 2, day: 15 });
       document.body.dataset.screen = "none"; (await import("./js/core/ui.js")).clearScreen();
@@ -1577,6 +1858,7 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual([call.en, call.name, call.read, call.sub], ["CHAPTER 2", "才能の壁", "Hollow Crown", ""], "no 「〇〇編」 line (VPN23)");
     assert.match(call.art, /ch2-title-square\.webp/, "the square art made for the vertical screen (VPN28)");
     assert.equal(call.shape, "square");
+    assert.deepEqual([...chapterArtRequests], ["ch2-title-square.webp"]);
     assert.match(call.logo, /ui_title_logo_rich\.webp/, "the game title is the title screen's logo");
     assert.equal(call.text, "", "no stray text (such as \"null\") in the call");
     assert(call.full, "the title call covers the whole frame");
@@ -2684,6 +2966,22 @@ await suite("look_vertical", async (check) => {
       const bench = document.querySelector("#screen .bench");
       return bench?.dataset.helpPaused !== "true" && !bench?.querySelector(".bench-panel")?.inert;
     });
+    // 数フレーム分の動きを追い、縦画面の針先が本編の判定座標に揃うことを確かめる。
+    const aligned = await page.locator('#screen [data-test="hole-needle"]').evaluate(async source => {
+      const needle = document.querySelector(".vtc-needle");
+      if (!needle?.querySelector(".vtc-needle-tool") || getComputedStyle(needle).display === "none") return false;
+      const positions = new Set();
+      for (let frame = 0; frame < 60 && positions.size < 6; frame++) {
+        await new Promise(requestAnimationFrame);
+        const x = ((parseFloat(source.style.left) - 50) * 2).toFixed(1);
+        const y = ((parseFloat(source.style.top) - 50) * 2).toFixed(1);
+        const position = `translate(${x} ${y})`;
+        if (needle.getAttribute("transform") !== position) return false;
+        positions.add(position);
+      }
+      return positions.size === 6;
+    });
+    assert(aligned, "the visible needle follows the scoring cursor on every moving frame");
     let pressed = null;
     for (let i = 0; i < 60; i++) {
       const view = await page.evaluate(() => {

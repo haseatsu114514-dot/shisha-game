@@ -51,7 +51,7 @@ import { CH5_SCENE_BG, CH5_SCENE_BGM, CH5_DEFAULT_BGM, CH5_MATCH_SCENES, CH5_SCE
 import { setSceneMood } from "../core/scene-mood.js";
 import { readCycleMeta, recordTrueEndForRun } from "../core/cycle-meta.js";
 import { chapterFiveUnrecordedDialogue } from "./ch5-unrecorded.js";
-import { CH5_BEFORE_TITLE, CH5_TSUMUGI_ROUTE, chapterFivePrologue } from "./ch5-prologue.js";
+import { CH5_BEFORE_TITLE, CH5_TSUMUGI_ROUTE, chapterFivePrologue, chapterFivePrologueBatch } from "./ch5-prologue.js";
 
 let session = null;
 const current = owner => session === owner && owner.active && owner.state === state;
@@ -316,7 +316,10 @@ async function renderStage(owner) {
   if (!current(owner)) return;
   if (!await chapterGrowthNight(owner, () => current(owner))) return;
   const progress = chapterFiveProgress(state);
-  if (progress.part === "prologue") return renderScene(owner, chapterFivePrologue(progress)[progress.stage], "");
+  if (progress.part === "prologue") {
+    const [scene, ...following] = chapterFivePrologueBatch(progress);
+    return renderScene(owner, scene, "", following);
+  }
   if (progress.part === "free") {
     if (chapterFiveTimeoutPending(state)) return renderTimeoutCard(owner);
     return chapterFivePrepPending(state) ? renderPrep(owner) : renderFree(owner);
@@ -343,12 +346,14 @@ async function renderStage(owner) {
 /** 読んだ後にその場にいる人へ、心得の盤で灯した授業を相談できる場面（SBD91。灯していなければ何も起きない） */
 const LESSON_AFTER_SCENE = Object.freeze({ ch5_doctor_cocreation: "dr_charcoal" });
 
-async function renderScene(owner, scene, dayLabel) {
+async function renderScene(owner, scene, dayLabel, following = []) {
   await enterScene(bgUrl(CH5_SCENE_BG[scene.id]));
   if (!current(owner)) return;
   card(owner, "scene", `${dayLabel ? `${dayLabel}・` : ""}${scene.label}`, `${scene.location}で、次の話を読む。`, [
     button(owner, "続きを読む", "continue", async () => {
-      if (!await readAndCommit(owner, scene.id)) return;
+      for (const next of [scene, ...following]) {
+        if (!await readAndCommit(owner, next.id)) return;
+      }
       // 勝負のあと、一緒に一台作った博士に相談する
       const teacher = LESSON_AFTER_SCENE[scene.id];
       if (teacher) await consultLessons(teacher, { bg: bgUrl(CH5_SCENE_BG[scene.id]) });

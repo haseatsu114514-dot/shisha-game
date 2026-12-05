@@ -18,8 +18,8 @@ import { mountMotion } from "./motion-frame.js";
 import { allStoreLogoUrls } from "./store-logos.js";
 import { chapterTitleArt, CHAPTER_TITLE_ART } from "./chapter-title-art.js";
 import { uiThemeFrame } from "./ui-theme.js";
-import { withLoadingNotice, LOADING_NOTICE_DELAY_MS } from "./module-loading.js";
-import { withLoading, comicLoadingRequired, useSceneLoadingComics } from "./loading.js";
+import { withLoadingNotice } from "./module-loading.js";
+import { withLoading, comicLoadingRequired } from "./loading.js";
 import { gameLoadingOptions } from "./loading-context.js";
 import { loadingPrefetch, prepareImage } from "./loading-prefetch.js";
 
@@ -548,13 +548,12 @@ export function withChapterLoading(load, label) {
   return withLoading(() => load(), { label, fixed: true, ...gameLoadingOptions(state) });
 }
 
-/** 実際の素材待ちが長い場合だけ、共通ロード画面を出す。続行は自動で、読書記録は付けない。 */
+/**
+ * 実際の素材待ち（会話中の場面準備など）に出す小さい通知だけを使う。漫画つきのロード画面は
+ * ゲーム開始時と決まった場面（起動・章の始め・セーブからの再開）だけに出し、会話中の短い
+ * 待ちには入れない（2026-12-05 オーナー仕様訂正、#4821）。読書記録も付けない。
+ */
 export function withSceneLoading(task, label, { signal, test, notice = true } = {}) {
-  if (useSceneLoadingComics()) {
-    return withLoading(() => task, {
-      label, delayMs: LOADING_NOTICE_DELAY_MS, autoAdvance: true, signal, ...gameLoadingOptions(state),
-    });
-  }
   if (!notice) return task;
   const fallback = loadingNotice(label, { test });
   const hide = () => {
@@ -994,7 +993,6 @@ export async function chapterTitle({ no, name, read, sub }) {
   const blockRelease = event => { if (event.key !== "Control") blockAdvance(event); };
   window.addEventListener("keyup", blockRelease, true);
   try {
-    const art = chapterTitleArt(no);
     const copy = el("div.cc-copy", [
       el("div.cc-no", { text: no }),
       el("div.cc-name", { text: name }),
@@ -1003,12 +1001,10 @@ export async function chapterTitle({ no, name, read, sub }) {
     ]);
     const card = el("div.chapter-card.static-title", { dataset: { chapter: no, art: "text" } }, [copy]);
     let hold = 3200;
-    // 縦画面のタイトルコール（looks/vertical/cover.js）は縦画面用の正方形の絵を使うので、それも読み終えてから始める。
-    // 絵が開く瞬間と効果音（SE.chapterCall の「ドン」）を合わせるため（2026-12-01）。読めなくても章は進める。
+    // 表示する比率の絵だけ先に読み、絵が開く瞬間に効果音を鳴らす。失敗時は文字で章進行を続ける。
     const square = document.documentElement.dataset.vt === "on" ? CHAPTER_TITLE_ART.find(entry => entry.no === no)?.square : null;
-    // 画像が準備できるまでは本編の上に空白のカードを出さない。
-    // 失敗・タイムアウト時は既存の文字表示で章進行を続ける。
-    if (art && (await Promise.all([imageReady(art, 15000), square ? imageReady(square, 15000) : true]))[0]) {
+    const art = square || chapterTitleArt(no);
+    if (art && await imageReady(art, 15000)) {
       copy.hidden = true; // 章名は採用画像に含まれているため重ねて描かない。
       // 出現は共通の .ct-reveal（css/motions/chapter-title.css）。画像は動かさず、もやが晴れて現れる。
       card.classList.add("illustrated", "ct-reveal");
