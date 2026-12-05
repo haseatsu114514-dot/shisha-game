@@ -13,7 +13,7 @@
 // 関係の段階は新しい数値を作らず、既存の来訪記録（_ch3_outings.tetsuko）から導く（§3）。
 // 乱数は通算日と来訪回数を種にして再現できる（Node のテストで固定）。
 import { OUTINGS_FLAG, outingCounts } from "../chapters/ch3-outing-progress.js";
-import { knowsVisitors, readVisitors, visitorYard, callVisitors } from "./tetsuko-visitors.js";
+import { canMeetVisitors, readVisitors, visitorYard, callVisitors } from "./tetsuko-visitors.js";
 
 import { catWallet, readCatShop } from "./tetsuko-shop.js";
 export const TETSUKO_TIME_FLAG = "_tetsuko_time";
@@ -332,7 +332,7 @@ export function placeProp(session, slot, id) {
     return true;
   }
   if (!canPlaceProp(session, slot, id)) return false;
-  if (knowsVisitors(session) && session.props[slot] !== id) session.yard.lure = id;
+  if (canMeetVisitors(session) && session.props[slot] !== id) session.yard.lure = id;
   const wasInside = slotOf(session, id) !== slot && session.cat.inside === id;
   for (const other of SLOTS) if (session.props[other] === id) session.props[other] = null;
   session.props[slot] = id;

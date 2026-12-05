@@ -34,8 +34,8 @@ import { ART_READY, PROP_SURFACE_LIFT, hasPose, poseUrl, artAttrs, hasUi, tkIcon
 import { tetsukoTheme } from "./tetsuko-theme.js";
 import { HELP_TITLE, helpCard } from "./tetsuko-help.js";
 import { tetsukoThought } from "./tetsuko-voice.js";
-import { VISITORS, visitorById, visitorComment, visitorTrick, offerVisitorApple, regularVisitor, knowsVisitors, readVisitors, openVisitorYard, visitorTick,
-  leaveVisitorFood, takeGatheringPhoto } from "./tetsuko-visitors.js";
+import { VISITORS, VISITOR_UNLOCK_STAGE, visitorById, visitorComment, visitorTrick, offerVisitorApple, regularVisitor, canMeetVisitors, knowsVisitors, readVisitors,
+  openVisitorYard, visitorTick, leaveVisitorFood, takeGatheringPhoto } from "./tetsuko-visitors.js";
 import { CAT_DECOR, CAT_MEALS, orderCatItem, settleCatOrder } from "./tetsuko-shop.js";
 import { imgFileUrl } from "../core/img-file.js";
 
@@ -79,7 +79,7 @@ export function settleTetsukoTime(value, result) {
   const playedDay = Number.isFinite(value.day) ? value.day : record.playedDay;
   const visitors = readVisitors(result.visitors ?? record.visitors);
   const before = value.money;
-  const receipt = result.visitKey === tetsukoVisitKey(value) && tetsukoVisits(value) >= 3 ? result.shopping : null;
+  const receipt = result.visitKey === tetsukoVisitKey(value) && tetsukoVisits(value) >= VISITOR_UNLOCK_STAGE ? result.shopping : null;
   const shop = settleCatOrder(value, record, receipt, visitors);
   const purchased = shop.owned.length ? { shop } : {};
   if (value.money < before) { emit("money", { delta: value.money - before }); emit("hud"); }
@@ -451,9 +451,17 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       }
       pawprints.hidden = !session.yard.tracks;
       host.dataset.gathering = String(session.yard.gathering);
+      const firstVisitor = session.yard.firstVisitor;
+      session.yard.firstVisitor = false;
       const firstLookalike = session.yard.firstLookalike;
       session.yard.firstLookalike = null;
-      if (firstLookalike?.mashiro && session.metMashiro && session.metMukai) {
+      if (firstVisitor && session.metMashiro) {
+        if (message && !besideCaption) setCaption(message);
+        line.hidden = false;
+        line.firstElementChild.textContent = name("mashiro");
+        line.lastElementChild.textContent = "「ほら、ボスの風格に引かれて来たよぉ。てつこちゃんに気に入られると、もっと増えるの」";
+        wakeCaption(PHOTO_HOLD_MS);
+      } else if (firstLookalike?.mashiro && session.metMashiro && session.metMukai) {
         setCaption(`ましろ「${firstLookalike.mashiro}」`);
         line.hidden = false;
         line.firstElementChild.textContent = name("mukai_master");
@@ -1375,9 +1383,10 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       if (leaving || wrapping || panel || tutorial?.showing || held || pouncing || stroke || document.hidden || Date.now() < quietUntil) { schedule(); return; }
       // 見つけたばかりのしぐさは、写真を撮れるようにしばらく保つ（その間も体は小さく動き、おねだりは出る）。
       const reaction = autonomous(session, { idle: Date.now() - lastInputAt >= WATCH_IDLE_MS, holding: Date.now() < photoUntil });
+      const routine = session.cat.pose !== "lap" && (reaction.quiet || (reaction.kind === "auto" && !reaction.found && !reaction.line && !reaction.invited && !reaction.watched && !reaction.thaw && !(reaction.id === "ask" && !asked)));
       if (reaction.quiet) life();
       else { show(reaction); queueEnd(); }
-      const arrival = visitorTick(session);
+      const arrival = routine ? visitorTick(session) : null;
       if (arrival) showVisitors(arrival);
       const shyGuest = visitors.querySelector('[data-guest="black"]:not([data-leaving])');
       if (shyGuest && Date.now() - lastInputAt >= WATCH_IDLE_MS) shyGuest.dataset.crept = "true";
@@ -1685,7 +1694,8 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
         helpButton.focus({ preventScroll: true });
         tutorial.open();
       } : null;
-      help.replaceChildren(helpCard({ el, icon, mood: moodText, visitors: knowsVisitors(session), onReplay, onClose: () => { SE.cancel?.(); closePanel(); } }));
+      help.replaceChildren(helpCard({ el, icon, mood: moodText, visitors: knowsVisitors(session) ? true : canMeetVisitors(session) ? "open" : false,
+        onReplay, onClose: () => { SE.cancel?.(); closePanel(); } }));
       renderButtons();
     }
     function closePanelQuietly() {
