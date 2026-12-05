@@ -35,7 +35,7 @@ console.log(`[packing temperature] PASS: warm-up order fluffy(${temps.fluffy.toF
 const { drawFeel, drawMatchBonus, drawResistance } = await import("../js/craft/draw-feel.js");
 const { evaluateWater } = await import("../js/craft/water.js");
 const { leafDamagePerPull } = await import("../js/craft/flavor-life.js");
-const { drawPreferenceSummary, TOURNAMENT_PANELS } = await import("../js/core/judge-preferences.js");
+const { drawPreferenceSummary, TOURNAMENT_PANELS, UNANNOUNCED_SEAT, stationJudgeSeats } = await import("../js/core/judge-preferences.js");
 const draws = ["軽い", "普通", "重い"];
 const normal = { water: .5, waterResult: evaluateWater(.5, 0), pack: "normal" };
 assert.deepEqual([0, .5, 1].map(water => drawFeel({ ...normal, water, waterResult: evaluateWater(water, 0) })), draws);
@@ -67,3 +67,10 @@ assert.equal(drawMatchBonus("uezono", 1, { ...normal, waterResult: { score: 100 
 assert.equal(drawPreferenceSummary(TOURNAMENT_PANELS[3].seats), "普通2人　重い1人");
 assert.equal(drawPreferenceSummary(TOURNAMENT_PANELS[4].seats), "普通1人　重い2人");
 console.log("[draw feel] PASS: craft inputs, durability, chapter panels, match timing and legacy records");
+
+const regionalSeats = TOURNAMENT_PANELS[2].seats;
+assert.deepEqual(stationJudgeSeats(2), [UNANNOUNCED_SEAT, "dr_charcoal", "sensu"]);
+assert.deepEqual(stationJudgeSeats(2, regionalSeats, true), ["samechan", "dr_charcoal", "sensu"]);
+assert.deepEqual(stationJudgeSeats(2, ["uezono", "dr_charcoal", "sensu"]), TOURNAMENT_PANELS[1].seats);
+assert.deepEqual(stationJudgeSeats(1), TOURNAMENT_PANELS[1].seats);
+console.log("[C.STATION] PASS: keeps the guest seat private and preserves the tournament lineup");

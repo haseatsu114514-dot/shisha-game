@@ -24,11 +24,6 @@
 .craft-water-actions button:focus-visible { outline: 3px solid #fff3b0; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .craft-water-fill::before, .craft-water-fill::after { transform: none; } .craft-water-meter { transition: none; } }
 
-.water-judge-guide[open] { display: grid; grid-template-rows: 1fr auto; gap: 5px; width: min(96vw, 480px); height: min(94dvh, 920px); padding: 5px; margin: auto; color: white; background: #211a2c; }
-.water-judge-guide::backdrop { background: #0a0712cf; }
-.water-judge-guide iframe { width: 100%; height: 100%; min-height: 0; border: 0; }
-.water-judge-guide > button { min-height: 44px; }
-
 .craft-water-lesson-arrow {
   position: absolute; z-index: 5; right: 4px; transform: translateY(50%); height: 3px; width: 24px;
   border-radius: 2px; background: #fff3a1; filter: drop-shadow(0 0 3px #20163d); pointer-events: none;

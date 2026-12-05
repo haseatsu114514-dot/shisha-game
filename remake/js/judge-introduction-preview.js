@@ -4,7 +4,7 @@ import { WISHES } from "./daily/tonari-floor-data.js";
 import { glyph } from "./daily/tonari-floor-art.js";
 import { TOURNAMENT_VENUE_BG } from "./core/tournament-venues.js";
 
-import { DRAW_LEVELS, JUDGE_TASTING, TASTING_TIMES, TOURNAMENT_PANELS } from "./core/judge-preferences.js";
+import { DRAW_LEVELS, JUDGE_TASTING, TASTING_TIMES, TOURNAMENT_PANELS, UNANNOUNCED_SEAT, stationJudgeSeats } from "./core/judge-preferences.js";
 
 const judges = {
   samechan: {
@@ -48,9 +48,10 @@ const icons = { fruit: "wishFruit", sweet: "wishSweet", fresh: "wishFresh", deep
 const scene = document.querySelector("#scene");
 const menu = document.querySelector("#tournament");
 const query = new URLSearchParams(location.search);
+const tablet = query.get("view") === "tablet";
 const requested = query.get("chapter");
 menu.value = Object.hasOwn(TOURNAMENT_PANELS, requested) ? requested : "2";
-const savedSeats = query.get("seats")?.split(",").filter(id => Object.hasOwn(judges, id));
+const savedSeats = query.get("seats")?.split(",").filter(id => Object.hasOwn(judges, id) || (tablet && id === UNANNOUNCED_SEAT));
 if (savedSeats?.length) menu.disabled = true;
 let seat = 0;
 
@@ -90,14 +91,50 @@ function choiceStrip(label, options, selected, mark) {
   ]);
 }
 
-function criteria(judge, id) {
-  return el("section.criteria", [el("h3", "技術の重み"), el("ul", judge.criteria.map(([label, icon, weight, detail = label]) =>
+function skillWeights(judge) {
+  return el("ul", judge.criteria.map(([label, icon, weight, detail = label]) =>
     el("li", { title: detail }, [
       glyph(icon, "skill-icon"), el("span.skill-name", label),
       el("span.weight", { role: "meter", "aria-label": detail, "aria-valuemin": 0, "aria-valuemax": 3,
         "aria-valuenow": weight, "aria-valuetext": `重み ${weight}／3` }, [1, 2, 3].map(n => el(n <= weight ? "i.on" : "i"))),
     ])
-  )), choiceStrip("重視する時点", TASTING_TIMES, TASTING_TIMES[JUDGE_TASTING[id].round - 1], "◆")]);
+  ));
+}
+
+function criteria(judge, id) {
+  return el("section.criteria", [el("h3", "技術の重み"), skillWeights(judge),
+    choiceStrip("重視する時点", TASTING_TIMES, TASTING_TIMES[JUDGE_TASTING[id].round - 1], "◆")]);
+}
+
+function tabletCard(id) {
+  if (id === UNANNOUNCED_SEAT) return el("li.tablet-card.tablet-unannounced", [
+    el("h3", "ゲスト審査員"), el("strong", "当日発表"),
+  ]);
+  const judge = judges[id];
+  const tuning = JUDGE_TASTING[id];
+  const flavors = WISHES.map(({ id, label, color }) => el("li", { style: { "--ink": color } }, [
+    el("span", label), el("b", judge.taste?.[id] ?? "ふつう"),
+  ]));
+  return el("li.tablet-card", { style: { "--accent": judge.accent } }, [
+    el("header.tablet-judge", [el("span.avatar", [portrait(judge)]), el("div", [el("h3", judge.name), el("p", judge.role)])]),
+    el("dl.tablet-tasting", [
+      el("div", [el("dt", "吸い感の好み"), el("dd", tuning.draw ?? "不問")]),
+      el("div", [el("dt", "重視する時点"), el("dd", TASTING_TIMES[tuning.round - 1])]),
+    ]),
+    el("section.tablet-flavors", [el("h4", "属性の好き度"), judge.taste ? el("ul", flavors) : el("p", "全属性不問")]),
+    el("section.criteria", [el("h4", "技術の重み"), skillWeights(judge)]),
+  ]);
+}
+
+function renderTablet() {
+  const tournament = TOURNAMENT_PANELS[menu.value];
+  const seats = savedSeats?.length ? savedSeats : stationJudgeSeats(menu.value);
+  menu.closest(".broadcast").classList.add("station-tablet");
+  menu.hidden = true;
+  scene.replaceChildren(el("section.tablet-panel", [
+    el("header.tablet-heading", [el("p", "C.STATION 店頭タブレット"), el("h2", tournament.event)]),
+    el("ul.tablet-lineup", { "aria-label": "今回の審査席" }, seats.map(tabletCard)),
+  ]));
 }
 
 function roster(seats) {
@@ -161,5 +198,8 @@ function render(focus = false) {
   if (focus) scene.querySelector("h2").focus();
 }
 
-menu.addEventListener("change", () => turn(0));
-render();
+if (tablet) renderTablet();
+else {
+  menu.addEventListener("change", () => turn(0));
+  render();
+}
