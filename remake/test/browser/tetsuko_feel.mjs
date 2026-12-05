@@ -80,6 +80,7 @@ await suite("tetsuko-feel", async check => {
     while (await next.isVisible()) await next.tap();
     assert.match(await guide.textContent(), /ボスの器/);
     await guide.locator(dt("activity-tutorial-go")).tap();
+    assert.equal(await page.locator("#stage").evaluate(stage => stage.scrollLeft), 0, "説明を閉じても縦画面の操作板は中央にある");
     assert.match(await get("caption").textContent(), /ましろ「あ、ダブアポ/);
     assert.match(await page.locator(".tt-line").innerText(), /うちはシーシャ屋だ/);
     await get("guest-double_apple").tap();

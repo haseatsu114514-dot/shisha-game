@@ -13,6 +13,8 @@
      あそびかたは、道具と吹き出しの使い方だけ（見出し・ごきげん／なかよしの決まり・引き継ぎの注記・「帰る」「手帳」の行は出さない）。
    どれも display: none で隠すだけ（DOM と data-test は本編のまま。台詞は変えない）。 */
 
+/* 説明のボタンにフォーカスしても、横長の舞台に沿って操作板ごとスクロールさせない。 */
+#stage:has(.tetsuko-time) { overflow: clip; }
 #stage .tetsuko-time {
   --vw: calc(640px / var(--z, 1)); --vl: calc(640px - 320px / var(--z, 1)); --hh: calc(100cqh / var(--z, 1));
   --u: calc(1px / var(--k, 1) / var(--z, 1)); --fs: calc(14 * var(--u)); --fs-sub: calc(12 * var(--u)); --pad: calc(10 * var(--u));
