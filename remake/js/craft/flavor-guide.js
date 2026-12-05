@@ -1,4 +1,6 @@
+import { equipmentFamilyName } from "./equipment-style.js";
 // 葉の情報は熟練度で分かっていく（買ったばかりはざっくり。craft/flavor-knowledge.js・2026-12-04 FMI01〜03）。強さと品質、素材と仕上がりを分ける。
+import { drawFeel } from "./draw-feel.js";
 import { state } from "../core/state.js";
 import { DB } from "../core/data.js";
 import { floralLayers } from "../core/growth-effects.js";
@@ -45,6 +47,7 @@ export function actualExpressionCard(cs, temp) {
   const layers=floralLayers(state,cs,DB.flavorById),round=Math.min(2,Math.max(0,cs.careRound||0));
   return el("section.flavor-actual", { dataset: { test: "actual-flavor", zone: expression.zone } }, [
     el("b", { text: `今回の仕上がり · ${expression.label}` }),
+    cs.waterResult?.drawFeel ? el("span.flavor-guide-caption", { text: `吸い感　${drawFeel(cs)}` }) : null,
     layers.length?el("p.flavor-guide-caption",{dataset:{test:"floral-layer"},text:round===2?"重なった花の余韻が立つ":`${layers[round%layers.length].name}の層が立つ`}):null,
     flavorAxes([["sweetness", "甘い印象"], ["cooling", "清涼感"], ["body", "煙の量"]].map(([key, label]) =>
       ({ key, label, value: expression.values[key] }))),
@@ -128,7 +131,7 @@ const EQUIPMENT_USE = {
   nightside_premier_hagal: ["最大15g。温度を合わせやすい器", "多く詰めるほど蒸らしは長め"],
   suyaki_hagal: ["最大20g。量を使って厚い味へ", "適温幅は狭め。温度合わせが要る"],
   lotos_hagal: ["全サイズ対応の基本HMD", "熱の合わせ方を覚える基準に"],
-  tanukish_lid: ["適温幅が広く、温度を合わせやすい", "20gの素焼きには装着できない"],
+  tanukish_lid: ["適温幅が広く、温度を合わせやすい", "20gのストレートハガルには装着できない"],
   winkwink_hagal: ["大きい器にも対応。適温幅が広め", "容量はハガル側で決まる"],
   amaburst_hms: ["全サイズ対応。繊細な温度合わせに", "適温幅が狭いので温度を見よう"],
   flat_charcoal: ["低めの熱へ細かく合わせやすい", "大容量・デンスは立ち上げ長め"],
@@ -155,6 +158,7 @@ export function equipmentGuide(item, currentId, pieces) {
   const guide = equipmentUse(item), comparison = compareEquipment(item.id, currentId, pieces);
   const target = equipSpecOf(item.id, pieces), current = equipSpecOf(currentId, pieces) || target;
   const rows = comparison ? [comparison.rows[0]] : [];
+  const family = equipmentFamilyName(item);
   if (target?.type === "bowl") rows.push({ label: "容量", value: `${current.capacity}g → ${target.capacity}g。葉を増やす時は蒸らしも長めに` });
   if (target?.type === "hms") rows.push(
     { label: "熱の安定", value: `仕上がり補正 +${current.stabilityBonus} → +${target.stabilityBonus}` },
@@ -170,6 +174,7 @@ export function equipmentGuide(item, currentId, pieces) {
       { label: "提供後の冷え方", value: `×${before.coolFactor.toFixed(2)} → ×${after.coolFactor.toFixed(2)}。小さいほど熱が長持ち` });
   }
   return el("div.equipment-guide", [
+    family ? el("span.equipment-family", { text: family, dataset: { family: item.family } }) : null,
     el("p", [el("b", { text: "得意 " }), guide.use]),
     guide.caution ? el("p", [el("b", { text: "注意 " }), guide.caution]) : null,
     comparison ? el("details.flavor-guide-more", [

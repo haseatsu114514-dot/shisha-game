@@ -143,11 +143,16 @@ export function buildThermalAtmosphere(host, worker, cs) {
   const glow = el("div.thermal-glow", { "aria-hidden": "true" });
   const boom = el("div.thermal-boom", { "aria-hidden": "true" });
   const equipment = worker.root.querySelector(".worker-equipment");
-  const bowlBottom = parseFloat(equipment?.querySelector(".worker-bowl")?.style.bottom);
-  if (Number.isFinite(bowlBottom)) {
-    picture.style.bottom = `${bowlBottom + 36}px`;
-    boom.style.bottom = `calc(7% + ${bowlBottom + 40}px)`;
-  }
+  const positionSmoke = () => {
+    const bowl = equipment?.querySelector(".worker-bowl");
+    const bowlBottom = parseFloat(bowl?.style.bottom), bowlHeight = parseFloat(bowl?.style.height);
+    if (!Number.isFinite(bowlBottom) || !Number.isFinite(bowlHeight)) return;
+    // 器とHMDの一体レンダーは種類ごとに高さが異なる。煙の根元を表示中の器の上部に合わせる。
+    const rim = bowlBottom + bowlHeight * .8;
+    picture.style.bottom = `${rim}px`;
+    boom.style.bottom = `calc(7% + ${rim + 4}px)`;
+  };
+  positionSmoke();
   host.prepend(canvas);
   equipment?.prepend(picture);
   equipment?.before(glow);
@@ -456,6 +461,7 @@ export function buildThermalAtmosphere(host, worker, cs) {
     },
     setStep(step) {
       if (disposed) return;
+      positionSmoke();
       active = ["steam", "pull", "care"].includes(step);
       paused = false; burstAt = -1; ruined = null; host.classList.remove("thermal-burnt", "thermal-ruined");
       host.classList.toggle("thermal-active", active);

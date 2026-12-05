@@ -206,7 +206,8 @@ try {
         assert.equal(sample.phase, phase);
         assert.equal(sample.storedPhase, phase);
         assert.equal(sample.count, `${i + 1} / ${count}`);
-        assert.equal(sample.originals.length, 4);
+        assert.equal(sample.originals.length, 5);
+        assert.equal(new Set(sample.originals).size, 5, "着火・全面赤熱・灰の広がりを別々の画像で描く");
         assert.deepEqual(sample.originals, sample.stored, "回収しても同じ炭素材を保持する");
         assert.equal(sample.rating, grade[0]);
         assert.equal(sample.stamps, 1, "連続評価は差し替えられる");

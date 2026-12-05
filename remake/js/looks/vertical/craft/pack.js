@@ -6,8 +6,9 @@
 // 説明のスポットライト（craft/tutorial.js・VPN32）は、器の絵→3枚の札→決定の順に明るく抜く。
 import { imgFileUrl } from "../../../core/img-file.js";
 import { el } from "../../../core/util.js";
-import { state } from "../../../core/state.js";
-import { densePackAvailable } from "../../../core/growth-effects.js";
+import { DB } from "../../../core/data.js";
+import { packingBowlPreview } from "../../../craft/art.js";
+import { sessionAtBench } from "../../../craft/session.js";
 import { TUTORIAL_STEP_HELP } from "../../../craft/bench-ui.js";
 import { textOf } from "../frame.js";
 import { speech } from "./tutorial.js";
@@ -18,7 +19,6 @@ const BOWL = { fluffy: "ui-bowl-airy.webp", normal: "ui-bowl-normal.webp", firm:
 // 札の印（試作の PACKS の dens・speed）: 詰まり具合の点と、熱の入りの速さの矢印。本編の詰め方の注記（熱が早い／標準／遅い）を絵にしたもの
 const MARKS = { fluffy: [1, 3], normal: [2, 2], firm: [3, 1] };
 const COAL = '<path d="M12 3.5c1 3.5 5 5.2 5 9.7a5 5 0 0 1-10 0c0-2 1-3.3 2-4.6.3 1.6 1 2.5 2 2.9-.3-2.9.2-5.4 1-8z"/>';
-const LOCK = '<rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>';
 const valueOf = (choice) => (choice.dataset.test || "").replace(/^opt-/, "");
 // 本編が札を出す前（初回の説明の間）に見せる札（本編 stepPack の選択肢の値と名前）
 const PREVIEW = [["fluffy", "ふんわり"], ["normal", "ノーマル"], ["firm", "デンスパック"]];
@@ -33,7 +33,8 @@ export const packView = {
   // 説明のスポットライトの段（craft/tutorial.js）。本編の説明の文を段に分け、器の絵・3枚の札・決定を順に指す
   tutorial: ({ text, lines, extras }) => text === PACK_HELP ? [
     { target: "bowl", say: "ハガルは葉を入れる器、ボウルとも呼ぶ" }, // 本編の文のまま
-    { target: "cards", say: "詰め方で空気の通り道を作れ" }, // 本編の文のまま
+    { target: "draw", say: "水で決めた吸い感に、詰め方が加わる" },
+    { target: "cards", say: "ふんわりなら軽く、密にすると重くなる" }, // 本編の文のまま
     { target: "ok", say: "見比べて決めろ。迷ったらノーマルだ" }, // 本編の brief「詰め方を見比べて決めよう。迷ったらノーマル」をスミさんの口調に
   ] : [
     // ほかの文（練習の「？」など）: 本文は器・札の順、補足の一覧（詰め方ごとの説明）はその札、補足の段落は決定を指す
@@ -42,13 +43,14 @@ export const packView = {
   ],
   create({ relay, icon }) {
     const bowl = el("img.vtc-bowl", { alt: "", draggable: "false", dataset: { test: "vt-pack-bowl" } });
-    const pic = el("div.vtc-pack-pic", [bowl]);
+    const profile = el("div.vtc-pack-vessel", { hidden: true });
+    const pic = el("div.vtc-pack-pic", [bowl, profile]);
     const cards = el("div.vtc-cards", { role: "group", "aria-label": "詰め方を見比べる" });
     const infoName = el("b"), infoText = el("span"), infoEffect = el("small", { hidden: true });
     const info = el("div.vtc-packinfo", { role: "status", "aria-live": "polite", dataset: { test: "vt-pack-info" } }, [infoName, infoText, infoEffect]);
     const ok = el("button.vtc-ok.vtc-pack-ok", { type: "button", "aria-label": "この詰め方で決める", dataset: { test: "vt-pack-ok" } }, [el("span.vtc-ok-t", { text: "決定" })]);
     const ctrl = el("div.vtc-pack", [cards, info, ok]);
-    let panel = null, sig = "", cardSig = "", locked = null;
+    let panel = null, sig = "", cardSig = "";
     const cardNamed = (name) => [...cards.children].find((card) => card.querySelector("b")?.textContent === name) || null;
 
     cards.addEventListener("click", (event) => {
@@ -64,52 +66,55 @@ export const packView = {
 
     return {
       pic, ctrl,
-      spots: { bowl, cards, ok, info, card: cardNamed },
-      coach: () => "見比べて選べ。迷えばノーマル",
+      spots: { get bowl() { return profile.hidden ? bowl : profile; }, cards, ok, info, card: cardNamed },
+      coach: () => textOf(panel?.querySelector(".pack-lesson-coach")) || "見比べて選べ。迷えばノーマル",
       // 詰め方の画面では温度計はまだ灰色のまま使わないので出さない（加熱・蒸らしでは従来どおり出す）
       thermo: () => null,
-      sync(livePanel) {
+      sync(livePanel, bench) {
         panel = livePanel;
+        const cs = sessionAtBench(bench);
+        const id = cs?.equip?.bowl;
+        const family = DB.equipById[id]?.family;
+        const sharedProfile = Boolean(family);
         const choices = [...panel.querySelectorAll(".pack-choice")];
         const confirm = panel.querySelector(".pack-confirm");
-        // 本編が札を出す前（初回の説明の間）は、決める前の形の札を見せる。錠は本編と同じ決まり（densePackAvailable）で付ける
         const preview = !choices.length;
-        // 未習得（心得の盤で覚える）の札は、決める前から押せない札。決めた後は本編がすべての札を止めるので、最初に見た時に覚える
-        if (!preview) locked ??= new Set(confirm?.disabled ? [] : choices.filter((choice) => choice.disabled).map(valueOf));
-        const lockedNow = preview ? new Set(densePackAvailable(state) ? [] : ["firm"]) : locked;
         const caption = panel.querySelector(".pack-caption");
         const items = preview ? PREVIEW.map(([value, name]) => ({ value, name, note: "", on: value === "normal", off: false })) : choices.map((choice) => ({
           value: valueOf(choice), name: textOf(choice.querySelector("b")), note: textOf(choice.querySelector("small")),
-          on: choice.getAttribute("aria-pressed") === "true", off: choice.disabled,
+          on: choice.getAttribute("aria-pressed") === "true", off: choice.disabled, recommended: choice.dataset.recommended === "true",
         }));
-        const next = JSON.stringify([items, textOf(caption), !!confirm?.disabled, preview]);
+        const next = JSON.stringify([id, items, textOf(caption), !!confirm?.disabled, preview]);
         if (next === sig) return;
         sig = next;
         const chosen = items.find((item) => item.on) || items.find((item) => item.value === "normal") || items[0];
         const src = `${ART}${BOWL[chosen?.value] || BOWL.normal}`;
-        if (bowl.getAttribute("src") !== src) bowl.src = src;
+        bowl.hidden = sharedProfile;
+        profile.hidden = !sharedProfile;
+        if (sharedProfile) profile.replaceChildren(packingBowlPreview(cs, chosen?.value, { maxHeight: 220, maxWidth: 250 }));
+        else if (bowl.getAttribute("src") !== src) bowl.src = src;
         pic.dataset.pack = chosen?.value || "";
         // 札は並びが変わった時だけ作り直し、選んでいる・押せるは書き換えるだけ（器の絵を読み直さない）
-        const nextCards = JSON.stringify(items.map((item) => [item.value, item.name, item.note, lockedNow.has(item.value)]));
+        const nextCards = JSON.stringify([id, items.map(({ value, name, note }) => [value, name, note])]);
         if (nextCards !== cardSig) {
           cardSig = nextCards;
           cards.replaceChildren(...items.map((item) => {
             const [dens, speed] = MARKS[item.value] || [2, 2];
-            const isLocked = lockedNow.has(item.value);
-            return el(`button.vtc-card${isLocked ? ".locked" : ""}`, {
+            return el("button.vtc-card", {
               type: "button", "aria-label": `${item.name}。${item.note}`, dataset: { value: item.value, test: `vt-pack-card-${item.value}` },
             }, [
-              el("img", { src: `${ART}${BOWL[item.value] || BOWL.normal}`, alt: "", draggable: "false" }),
+              sharedProfile ? el("span.vtc-card-vessel", [packingBowlPreview(cs, item.value, { maxHeight: 64, maxWidth: 70 })])
+                : el("img", { src: `${ART}${BOWL[item.value] || BOWL.normal}`, alt: "", draggable: "false" }),
               el("b", { text: item.name }),
               el("span.vtc-dens", { "aria-hidden": "true" }, [1, 2, 3].map((n) => el(`i${n <= dens ? ".on" : ""}`))),
               el("span.vtc-heat", { "aria-hidden": "true", html: `${icon(COAL)}${[1, 2, 3].map((n) => `<i${n <= speed ? ' class="on"' : ""}></i>`).join("")}` }),
-              isLocked ? el("span.vtc-lock", { "aria-hidden": "true", html: icon(LOCK) }) : null,
             ]);
           }));
         }
         items.forEach((item, i) => {
           const card = cards.children[i];
           card.disabled = item.off;
+          card.classList.toggle("recommended", !!item.recommended);
           card.setAttribute("aria-pressed", String(item.on));
         });
         infoName.textContent = textOf(caption?.querySelector("b")) || chosen?.name || "";

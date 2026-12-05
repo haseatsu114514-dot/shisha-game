@@ -1,0 +1,39 @@
+// ハガルと熱管理器の組み合わせ。個々の容量や熱特性は各機材の定義を使う。
+const STYLES = new Map(Object.entries({
+  phunnel: {
+    bowl: "hagal_80beat", hms: "tanukish_lid", bowlName: "ファンネル", hmsName: "保温系",
+    name: "安定・保温", hint: "熱が冷めにくく、調整で温度がぶれにくい",
+    heat: { coolingRate: .74, wobbleRate: .87 },
+  },
+  straight: {
+    bowl: "suyaki_hagal", hms: "amaburst_hms", bowlName: "ストレート", hmsName: "直熱系",
+    name: "高火力", hint: "蒸らしと一口で熱が入りやすい",
+    heat: { steamRate: 1.22, pullRate: 1.16, coolingRate: 1.06 },
+  },
+  silicone: {
+    bowl: "silicone_bowl", hms: "lotos_hagal", bowlName: "シリコン", hmsName: "安定系",
+    name: "堅実", hint: "急な温度変化を抑える。熱はゆっくり入る",
+    heat: { wobbleRate: .84 },
+  },
+}));
+
+const FINISHES = new Map(Object.entries({
+  midnight: "saturate(.5) hue-rotate(30deg) brightness(.83)",
+  glaze: "sepia(.52) saturate(1.3) hue-rotate(98deg)",
+  gold: "sepia(.8) saturate(1.4) brightness(1.12)",
+  blue: "sepia(.5) saturate(1.8) hue-rotate(165deg)",
+  silver: "saturate(0) brightness(1.18)",
+  indigo: "sepia(.6) saturate(1.7) hue-rotate(175deg) brightness(.82)",
+  green: "sepia(.56) saturate(1.4) hue-rotate(78deg)",
+  brick: "saturate(1.2) brightness(1.2)",
+  gift: "sepia(.35) saturate(.78) brightness(1.08)",
+}));
+
+export const equipmentStyle = item => STYLES.get(item?.family);
+export const equipmentBaseArt = item => equipmentStyle(item)?.[item.type] || item?.id;
+export const equipmentFinish = item => FINISHES.get(item?.finish);
+export const equipmentFamilyName = item => equipmentStyle(item)?.[item.type + "Name"];
+
+export function matchingEquipmentStyle(bowl, hms) {
+  if (bowl?.family === hms?.family) return equipmentStyle(bowl);
+}

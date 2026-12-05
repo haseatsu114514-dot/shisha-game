@@ -379,7 +379,7 @@ for(const choice of ['new','classic']) {
   nodes.push(n);return n;
  };
  const ctx=vm.createContext({el:layoutEl,setTimeout,clearTimeout,portraitInfo:(...args)=>{calls.push(args);return data.portraitInfo(...args);},
-  bgUrl:()=>null,makingUrl:()=>null,timeOfDay:()=> 'day',artHeight:()=>20,artImg:()=>layoutEl('img.art'),
+  bgUrl:()=>null,makingUrl:()=>null,timeOfDay:()=> 'day',standHeight:()=>20,standArt:()=>layoutEl('img.art'),artImg:()=>layoutEl('img.art'),
   buildWorkerHoles:()=>({root:layoutEl('div.holes'),show(){},reset(){},prepare:async()=>{}}),
   imageReady:async url=>{loaded.push(url);return true;},sceneArtUrls:()=>[]});
  vm.runInContext(executable(workerScenesSource),ctx);
@@ -405,7 +405,7 @@ const sceneCtx=vm.createContext({});
 vm.runInContext(executable(workerScenesSource)+';this.key=workerSceneKey;',sceneCtx);
 const workerSceneKey=sceneCtx.key;
 const readinessSource=await read('js/craft/readiness.js');
-const readinessCtx=vm.createContext({makingUrl:()=>null,bgUrl:()=>null,faceIconUrl:()=>null,audienceAssetUrls:()=>[],WORKER_SCENES:{},workerSceneKey,bowlArtFiles:()=>[],craftStepSkinUrls:()=>[],
+const readinessCtx=vm.createContext({makingUrl:()=>null,bgUrl:()=>null,faceIconUrl:()=>null,audienceAssetUrls:()=>[],WORKER_SCENES:{},workerSceneKey,bowlArtFiles:()=>[],mountedBowlArtFile:()=>null,craftStepSkinUrls:()=>[],
  portraitInfo:(...args)=>data.portraitInfo(...args)});
 vm.runInContext(executable(readinessSource)+';this.urls=craftAssetUrls;',readinessCtx);
 test('craft readiness warms the same measured worker artwork',()=>{

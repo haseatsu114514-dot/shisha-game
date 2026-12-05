@@ -85,7 +85,8 @@ export function steamDamageMult(cs) {
 /** 過吸い1回あたりのダメージ量。体力が高い配合ほど小さく、長い蒸らしほど大きい。 */
 export function leafDamagePerPull(cs, flavorById = DB.flavorById) {
   const life = flavorMixLife(cs, flavorById) || LEAF_DAMAGE.mixLifeDefault;
-  return LEAF_DAMAGE.perOverPull / life * steamDamageMult(cs) * (1 - (growthPerks(state)?.leaf || 0) / 100)
+  const packDamage = cs?.pack === "firm" ? .85 : cs?.pack === "fluffy" ? 1.15 : 1;
+  return LEAF_DAMAGE.perOverPull * packDamage / life * steamDamageMult(cs) * (1 - (growthPerks(state)?.leaf || 0) / 100)
     * (growthSkill(state, "K17") ? 1 - SKILL_TUNING.leaf : 1);
 }
 

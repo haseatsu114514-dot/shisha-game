@@ -1,4 +1,5 @@
 // GRAND SMOKE: 一試合・一台。工程確定前の消費と確定済みの実績を分けて保存する。
+import { drawMatchBonus } from "../craft/draw-feel.js";
 import { difficultyForRun, liftRivalScore, observeRivalScore } from "../core/ngplus-difficulty.js";
 import { difficultyEvidence } from "../core/cycle-start.js";
 import { ChapterSaveError } from "../core/chapter-save.js";
@@ -182,7 +183,8 @@ function commitChapterFourVote(p, craft, quality, round) {
   const picks = {};
   for (const [judgeIndex, judge] of chapterFourJudges(p).entries()) {
     const hajimeScore = rulesVersion(p) >= 3 ? chapterFourJudgeQuality(craft, round, judge) : p.quality.hajime;
-    const score = id => id === "hajime" ? hajimeScore : p.quality[id];
+    const drawBonus = drawMatchBonus(judge, round, craft);
+    const score = id => id === "hajime" ? hajimeScore + drawBonus : p.quality[id];
     const [first, second] = tournamentBallot(
       CH4_CONTESTANTS, judgeIndex, round, score, byTie,
       p.comparisonBallot && rulesVersion(p) >= 4, p.rivalForm,

@@ -53,16 +53,32 @@ async function overlap(page) {
   await assertFits(page,'.bench-audience, .audience-note');
 }
 async function fullRig(page) {
-  await assertFits(page,'.worker-base, .worker-stem, .worker-tray, .worker-bowl');
-  const result=await page.evaluate(()=>{
+  await assertFits(page,'.worker-base, .worker-bowl');
+  const result=await page.evaluate(async()=>{
     const stage=document.querySelector('.bench-worker-stage').getBoundingClientRect();
     const note=document.querySelector('.bench-audience').getBoundingClientRect();
-    return [...document.querySelectorAll('.worker-equipment > .art')].map(n=>{
-      const r=n.getBoundingClientRect();return {name:n.className,visible:getComputedStyle(n).visibility==='visible',
-      contained:r.top>=stage.top-1 && r.bottom<=note.top+1};
-    });
+    const parts=await Promise.all([...document.querySelectorAll('.worker-equipment > .art')].map(async n=>{
+      const source=n.style.backgroundImage.match(/^url\("([^"]+)"\)$/)?.[1];
+      if(!source)throw new Error(`Rig part has no image: ${n.className}`);
+      const image=new Image();image.src=new URL(source,document.baseURI).href;await image.decode();
+      const r=n.getBoundingClientRect();return {name:n.className,source:image.src,
+        decoded:image.naturalWidth>0 && image.naturalHeight>0,
+        visible:getComputedStyle(n).visibility==='visible' && r.width>0 && r.height>0,
+        contained:r.top>=stage.top-1 && r.bottom<=note.top+1,
+        center:r.left+r.width/2,top:r.top,bottom:r.bottom,height:r.height};
+    }));
+    return {base:document.baseURI,equip:{bowl:QA.cs.equip.bowl,hms:QA.cs.equip.hms},parts};
   });
-  assert(result.length>=4);for(const r of result)assert(r.visible && r.contained,JSON.stringify(r));
+  assert.deepEqual(result.equip,{bowl:'silicone_bowl',hms:'lotos_hagal'});
+  // 本体・ステム・受け皿は共通stand画像に統合。練習のアルミあり設定ではボウルが独立する。
+  assert.deepEqual(result.parts.map(({name,source})=>({name,source})),[
+    {name:'art worker-base',source:new URL('img/ui/making/tournament_stand.webp',result.base).href},
+    {name:'art worker-bowl',source:new URL('img/ui/making/bowl_empty_silicone.webp',result.base).href},
+  ]);
+  for(const r of result.parts)assert(r.decoded && r.visible && r.contained,JSON.stringify(r));
+  const [base,bowl]=result.parts;
+  assert(Math.abs(bowl.center-base.center)<=1,'The bowl must be centered on the stand');
+  assert(bowl.bottom>=base.top-1 && bowl.bottom<=base.top+base.height*.05,'The bowl must meet the stand without a gap');
 }
 await suite('craft-layout-703', async check => {
   // DS風（pc-ds・touch-ds）は廃止（横画面一本化）。

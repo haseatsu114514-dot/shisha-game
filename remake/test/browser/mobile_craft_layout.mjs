@@ -40,7 +40,7 @@ await suite('mobile-craft-layout', async check => {
         await page.locator(selector).waitFor();
         if (step === 'holes') {
           const hint = page.locator('[data-test="hole-depth-hint"]');
-          assert.match(await hint.textContent(), /押す長さで深さが変わる/);
+          assert.equal(await hint.textContent(), '最初の穴と同じ押し加減で、大きさを揃えよう。');
           const geometry = await hint.evaluate(node => {
             const hint = node.getBoundingClientRect().toJSON(), panel = node.closest('.bench-panel').getBoundingClientRect().toJSON();
             const controls = [...node.parentNode.querySelectorAll('button')].map(b => b.getBoundingClientRect().toJSON());
