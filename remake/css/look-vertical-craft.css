@@ -696,6 +696,7 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 .vtc-care-controls button[aria-pressed="true"] { color: #271908; background: #ffd495; }
 .vtc-care-controls button:disabled { opacity: .5; }
 .vtc-care-controls button[aria-pressed] { grid-column: span 4; }
+.vtc-care-controls[data-optional="true"] button { grid-column: span 6; }
 
 /* 吸い出し。試作と同じ半円・マウスピース・葉・提供の灯り。 */
 .vtc-pull-controls { --pill:calc(4.6 * var(--u)); --puff:min(calc(14 * var(--u)),calc(var(--cp) * .45)); --pull-button-size:calc(var(--puff) - 2.5 * var(--u)); color:white; text-align:center; }
@@ -717,6 +718,7 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 .vtc-pull-actions button { color:white; font-size:calc(1.65 * var(--u)); }
 .vtc-pull-actions [data-test="vt-pull-stop"] { padding:calc(1.4 * var(--u)); align-content:center; gap:0; box-sizing:border-box; }
 .vtc-pull-actions [data-test="vt-pull-serve"]:disabled { opacity:.55; }
+.vtc-pull-actions .lesson-serve-cue:not(:focus-visible) { outline:2px solid #e3ab54; outline-offset:2px; }
 .vtc-pull-icon { display:block; width:calc(var(--pull-button-size) * .35); color:#fff; }
 .vtc-pull-actions [data-test="vt-pull-serve"] .vtc-pull-icon { width:calc(var(--pill) * .56); }
 .vtc-pull-icon svg, .vtc-dodge-icon svg { fill:currentColor; }

@@ -110,9 +110,10 @@ await suite("desert-ride", async check => {
     // 何も操作せず終わっても習得・成功とは断定しない。再練習と本番の両方を選べる。
     await page.evaluate(() => window.__desertRide.setSpeedUp(8));
     await phase(page, "practiced");
-    // スマホでは終了カードの補足文を隠すので、文面はDOMで確認する。
-    const end = await page.locator(t("desert-practiced")).textContent();
-    assert.match(end, /ヌール「もう一度練習してもいいし、本番へ進んでもいいよ」/);
+    const tip = page.locator(t("desert-practice-tip"));
+    assert(await tip.isVisible(), "the next-action hint is visible on desktop and phone");
+    assert.match(await tip.innerText(), /ヌール「次は、砂の山の手前で「ジャンプ」を押してみて」/);
+    const end = await page.locator(t("desert-practiced")).innerText();
     assert.doesNotMatch(end, /体が動きを覚えた|上手！/);
     assert(await page.locator(t("desert-start")).isVisible());
     await page.locator(t("desert-practice")).click();
@@ -961,7 +962,7 @@ await suite("desert-ride", async check => {
     assert.equal(value.desert, undefined);
     await page.evaluate(() => { window.__desertRide.autoplay("perfect"); window.__desertRide.setSpeedUp(8); });
     await phase(page, "practiced");
-    assert.match(await page.locator(t("desert-practiced")).innerText(), /ヌール「もう一度練習してもいいし、本番へ進んでもいいよ」/);
+    assert.match(await page.locator(t("desert-practice-tip")).innerText(), /空中で「左へ」か「右へ」を押し続けて/);
     // コースは毎回ランダム。コースA（ridge）だけは着地が遅い滑りでもヌールに0.1秒先着するので、コースBに固定する
     await page.evaluate(() => window.__desertRide.setCourse("left-bowl"));
     // 三段階（#3779）: はじめは初級だけが開いている。練習のあとの本番は初級

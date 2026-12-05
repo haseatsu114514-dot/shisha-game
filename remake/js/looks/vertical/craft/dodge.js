@@ -2,7 +2,7 @@
 import { el } from "../../../core/util.js";
 import { portraitTools } from "./art.js";
 
-const GUIDE_SPOTS = [["リフレッシュ", "refresh"], ["精密", "precision"], ["スティック", "pad"]];
+const GUIDE_SPOTS = [["白丸", "core"], ["リフレッシュ", "refresh"], ["精密", "precision"], ["スティック", "pad"]];
 
 export const dodgeView = {
   id: "dodge", step: "steam",
@@ -36,6 +36,7 @@ export const dodgeView = {
         move(board, pic);
         move(clock, board);
         move(controls, ctrl);
+        spots.core = board.querySelector(".dodge-core");
         spots.pad = controls.querySelector(".dodge-pad");
         spots.precision = controls.querySelector(".dodge-precision");
         spots.refresh = controls.querySelector(".dodge-refresh");

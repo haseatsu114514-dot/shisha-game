@@ -68,12 +68,41 @@ export function readVisitors(raw) {
       ? { day: shot.day, night: shot.night === true, cats } : null };
 }
 
+export const VISITOR_UNLOCK_STAGE = 1;
+export const BASE_ARRIVAL = .24;
+export const PROP_ARRIVAL_BONUS = .1;
+export const BOND_ARRIVAL_STEP = .04;
+export const MAX_ARRIVAL = .98;
+
 const lookalike = cat => !!(cat.friend || cat.afterGathering);
 export function visitorYard(record, random, value) {
   const familiar = new Set(VISITORS.filter(cat => cat.friend && hasMetCharacter(value, cat.friend)).map(cat => cat.friend));
-  return { record, random, familiar, seen: new Set(), guests: [], tick: 0, lure: null, gathering: false, tracks: false, firstLookalike: null };
+  return { record, random, familiar, seen: new Set(), guests: [], tick: 0, lure: null, gathering: false, tracks: false, firstVisitor: false, firstLookalike: null };
 }
-export const knowsVisitors = session => session.stage >= 3 && !!session.yard.record.visits.calico;
+export const canMeetVisitors = session => session.stage >= VISITOR_UNLOCK_STAGE;
+export const knowsVisitors = session => canMeetVisitors(session) && !!session.yard.record.visits.calico;
+
+/**
+ * 入口抽選の来客率（0〜MAX_ARRIVAL）。
+ * なかよしの段（肉球0〜5）1段ごとに基礎率 +4 ポイント（最大 +20）。
+ * 置き餌ありの日は、餌の来客率と独立軸として残る不来訪分へ掛け、最後に小物の +10 ポイントを足す。
+ * 似顔猫率（meal.rare）には干渉しない。
+ */
+export function visitorArrivalRate(session, meal = null) {
+  const level = Math.max(0, Math.min(5, Math.floor(Number(session.bondLevel) || 0)));
+  const bondBonus = level * BOND_ARRIVAL_STEP;
+  const propBonus = Object.values(session.props || {}).some(Boolean) ? PROP_ARRIVAL_BONUS : 0;
+  const base = meal ? meal.arrival + (1 - meal.arrival) * bondBonus : BASE_ARRIVAL + bondBonus;
+  return Math.min(MAX_ARRIVAL, base + propBonus);
+}
+
+function welcomeFirstVisitor(session, viaCall = false) {
+  session.yard.firstVisitor = true;
+  arrive(session, VISITORS[0]);
+  return viaCall
+    ? "てつこが塀に向かって鳴くと、三毛が顔を出した。鼻先で、ちょん。"
+    : "塀の上から三毛が顔を出した。てつこと鼻先で、ちょん。";
+}
 
 /** その日のひとかけ。初めて好物を知った時だけ、はじめがアダムを思い出す。 */
 export function offerVisitorApple(session) {
@@ -146,28 +175,24 @@ export function openVisitorYard(session) {
   const yard = session.yard;
   const fed = yard.record.foodDay === session.day;
   const meal = fed ? catMeal(yard.record.meal || "usual") : null;
-  const hasProp = Object.values(session.props).some(Boolean);
   const roll = yard.random();
   if (yard.record.foodDay !== null && yard.record.foodDay <= session.day) {
     yard.tracks = true;
     yard.record.foodDay = null;
     delete yard.record.meal;
   }
-  if (roll >= Math.min(.98, (meal?.arrival ?? .24) + (hasProp ? .1 : 0)))
+  if (roll >= visitorArrivalRate(session, meal))
     return yard.tracks ? "小皿のそばに、小さな足あとが残っている。" : null;
   const cat = pickGuest(session, null, meal?.rare);
   if (!cat) return null;
   return visit(session, cat, fed ? cat.name + "が小皿のそばで顔を洗っている。" : cat.name + "が先に来て、てつこを待っていた。");
 }
 
-// 機嫌が満ちた時、最初の三毛だけは必ず返事をする。顔なじみが増えれば集会になる。
+// 機嫌が満ちた時、まだ会っていなければ最初の三毛が返事をする。顔なじみが増えれば集会になる。
 export function callVisitors(session) {
-  if (session.stage < 3) return null;
+  if (!canMeetVisitors(session)) return null;
   const yard = session.yard;
-  if (!knowsVisitors(session)) {
-    arrive(session, VISITORS[0]);
-    return "てつこが塀に向かって鳴くと、三毛が顔を出した。鼻先で、ちょん。";
-  }
+  if (!knowsVisitors(session)) return welcomeFirstVisitor(session, true);
   const regulars = VISITORS.filter(cat => !lookalike(cat) && regularVisitor(yard.record.visits[cat.id]));
   if (regulars.length && yard.random() >= 23 / 24) {
     const rareRegulars = VISITORS.filter(cat => lookalike(cat) && (!cat.afterGathering || yard.record.gathered) && regularVisitor(yard.record.visits[cat.id]));
@@ -187,9 +212,15 @@ export function callVisitors(session) {
 }
 
 export function visitorTick(session) {
-  if (!knowsVisitors(session)) return null;
+  if (!canMeetVisitors(session)) return null;
   const yard = session.yard;
   yard.tick++;
+  if (!knowsVisitors(session)) {
+    const lure = yard.lure;
+    yard.lure = null;
+    if (!lure && (!session.meaningful || yard.tick % 3 !== 0)) return null;
+    return welcomeFirstVisitor(session, false);
+  }
   const leaving = yard.guests.find(guest => guest.until <= yard.tick);
   if (leaving) {
     yard.guests = yard.guests.filter(guest => guest !== leaving);
