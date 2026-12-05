@@ -3,6 +3,7 @@ import math
 import random
 
 import bpy
+from mathutils import Vector, noise
 
 BOWLS = {
     "phunnel": ("01 ファンネル", "04 詰め方｜ファンネル", .98, 2.89, 6.40),
@@ -10,13 +11,13 @@ BOWLS = {
     "silicone": ("03 シリコン", "06 詰め方｜シリコン", .96, 3.14, 8.10),
 }
 PACKS = {
-    "airy": ("ふんわり", .08, .42, 860, .26, .45),
-    "normal": ("ノーマル", 0, .24, 1190, .22, .35),
-    "firm": ("デンスパック", -.13, .12, 1890, .18, .28),
+    "airy": ("ふんわり", .09, .48, 145, .17, .34),
+    "normal": ("ノーマル", .01, .32, 165, .15, .28),
+    "firm": ("デンスパック", -.13, .22, 120, .12, .21),
 }
 LEAF_COLORS = (
-    (.079, .018, .009), (.112, .031, .017), (.159, .045, .024), (.194, .057, .029),
-    (.129, .034, .015), (.249, .078, .039), (.038, .009, .004),
+    (.228, .016, .007), (.197, .012, .005), (.264, .022, .009), (.306, .027, .009),
+    (.251, .032, .011), (.354, .054, .017), (.209, .015, .005),
 )
 LEAF_GROUP = "刻み葉｜共通の色・湿り気"
 
@@ -52,7 +53,7 @@ def leaf_controls():
     wetness = nodes.new("ShaderNodeValue")
     wetness.label = "湿り気（0〜1）"
     wetness.location = (-480, -145)
-    wetness.outputs[0].default_value = .5
+    wetness.outputs[0].default_value = .62
     subtract = nodes.new("ShaderNodeMath")
     subtract.operation = "SUBTRACT"
     subtract.inputs[0].default_value = .5
@@ -67,7 +68,7 @@ def leaf_controls():
     links.new(roughness.outputs[0], output.inputs["Roughness"])
     coat = nodes.new("ShaderNodeMath")
     coat.operation = "MULTIPLY"
-    coat.inputs[1].default_value = .42
+    coat.inputs[1].default_value = .45
     coat.location = (-70, -290)
     links.new(wetness.outputs[0], coat.inputs[0])
     links.new(coat.outputs[0], output.inputs["Coat"])
@@ -93,32 +94,40 @@ def leaf_materials():
             palette.label = "刻み葉｜共通の色・湿り気"
             palette.location = (-320, 185)
             palette.inputs["Color"].default_value = (*color, 1)
-            palette.inputs["Roughness"].default_value = .22 if index == 6 else .32 + (index % 3) * .065
-            links.new(palette.outputs["Color"], shader.inputs["Base Color"])
+            palette.inputs["Roughness"].default_value = .275 if index == 6 else .345 + (index % 3) * .065
             links.new(palette.outputs["Roughness"], shader.inputs["Roughness"])
             links.new(palette.outputs["Coat"], shader.inputs["Coat Weight"])
-            shader.inputs["Specular IOR Level"].default_value = .28
-            shader.inputs["Specular Tint"].default_value = (.84, .53, .33, 1)
-            shader.inputs["Coat Tint"].default_value = (.91, .72, .57, 1)
-            shader.inputs["Coat Roughness"].default_value = .29
-            shader.inputs["Subsurface Weight"].default_value = .035
+            shader.inputs["Specular IOR Level"].default_value = .27
+            shader.inputs["Coat Tint"].default_value = (1, .73, .53, 1)
+            shader.inputs["Coat Roughness"].default_value = .26
+            shader.inputs["Subsurface Weight"].default_value = .067
+            shader.inputs["Subsurface Radius"].default_value = (1, .32, .20)
+            shader.inputs["Subsurface Scale"].default_value = .16
+
+            coords = nodes.new("ShaderNodeTexCoord")
+            coords.location = (-925, -145)
+            color_noise = nodes.new("ShaderNodeTexNoise")
+            color_noise.location = (-725, -105)
+            color_noise.inputs["Scale"].default_value = 12
+            color_noise.inputs["Detail"].default_value = 3
+            links.new(coords.outputs["Object"], color_noise.inputs["Vector"])
+            shade = nodes.new("ShaderNodeMixRGB")
+            shade.location = (-45, 150)
+            shade.blend_type = "MULTIPLY"
+            shade.inputs[2].default_value = (.56, .49, .45, 1)
+            links.new(color_noise.outputs["Fac"], shade.inputs[0])
+            links.new(palette.outputs["Color"], shade.inputs[1])
+            links.new(shade.outputs[0], shader.inputs["Base Color"])
 
             texture = nodes.new("ShaderNodeTexNoise")
-            texture.location = (-530, -135)
-            texture.inputs["Scale"].default_value = 7
-            texture.inputs["Detail"].default_value = 2.2
-            uv = nodes.new("ShaderNodeTexCoord")
-            uv.location = (-935, -135)
-            grain = nodes.new("ShaderNodeVectorMath")
-            grain.operation = "MULTIPLY"
-            grain.location = (-750, -135)
-            grain.inputs[1].default_value = (1.6, 13, 1)
-            links.new(uv.outputs["UV"], grain.inputs[0])
-            links.new(grain.outputs[0], texture.inputs["Vector"])
+            texture.location = (-720, -440)
+            texture.inputs["Scale"].default_value = 41
+            texture.inputs["Detail"].default_value = 2.6
+            links.new(coords.outputs["Object"], texture.inputs["Vector"])
             bump = nodes.new("ShaderNodeBump")
-            bump.location = (-290, -135)
-            bump.inputs["Strength"].default_value = .24
-            bump.inputs["Distance"].default_value = .020
+            bump.location = (-305, -320)
+            bump.inputs["Strength"].default_value = .32
+            bump.inputs["Distance"].default_value = .024
             links.new(texture.outputs["Fac"], bump.inputs["Height"])
             links.new(bump.outputs[0], shader.inputs["Normal"])
         materials.append(material)
@@ -128,71 +137,82 @@ def leaf_materials():
 def leaf_bed(collection, name, inner, outer, height, lift, count, width, length, materials):
     rng = random.Random(139)
     vertices, faces, tones, uv = [], [], [], []
-    sides = 96
+    # A connected, crumpled mat supports the saturated surface. Only a few leaf folds
+    # sit over it, so even the airy pack reads as wet clumps instead of loose chips.
+    sides, rings = 240, 48
     margin = outer - inner
 
-    def mound(x, y):
-        first = math.sin(x * 4 + y * 2.5)
-        second = math.cos(y * 4.6 - x * 1.8)
-        return lift * (.32 * first + .20 * second)
+    def sample(x, y, scale):
+        return noise.noise_vector(Vector((x * scale, y * scale, 4.8)))[0]
 
-    def point():
-        angle = rng.random() * math.tau
-        radius = math.sqrt(rng.uniform(inner * inner, outer * outer))
-        return radius * math.cos(angle), radius * math.sin(angle)
+    def upper_surface(x, y):
+        broad = sample(x, y, 2.43)
+        creases = sample(x + 1.87, y - 2.4, 10.0)
+        specks = sample(x + .54, y + .67, 25.5)
+        raised = .56 * broad + .31 * creases + .13 * specks
+        return height - .09 + lift * raised
 
-    # Keep the syrup just below the visible ribbons. Low areas catch light between the leaves.
-    for index in range(4):
-        radius = inner + margin * index / 3
+    def edge_radius(angle, t):
+        nx, ny = math.cos(angle), math.sin(angle)
+        warp = sample(nx, ny, 4.6)
+        small_warp = sample(nx - .23, ny + .81, 16)
+        rim_in = inner
+        if inner > .01:
+            rim_in += .14 + (.14 + lift * .20) * (.55 * warp + .45 * small_warp)
+        rim_out = outer - .075 + (.13 + lift * .24) * (.60 * warp + .40 * small_warp)
+        return rim_in + (rim_out - rim_in) * t
+
+    for row in range(rings + 1):
+        t = row / rings
         for step in range(sides):
             angle = step * math.tau / sides
+            radius = edge_radius(angle, t)
             x, y = radius * math.cos(angle), radius * math.sin(angle)
-            vertices.append((x, y, height - .10 - lift * .32 + mound(x, y)))
-            uv.append((x * .22, y * .22))
-    for ring in range(3):
+            edge = (1 - min(1, (1 - t) * 17)) ** 1.45
+            if inner > .01:
+                edge += (1 - min(1, t * 16)) ** 1.5
+            z = upper_surface(x, y) - .19 * edge
+            vertices.append((x, y, z))
+            uv.append((step / sides, t))
+    for row in range(rings):
         for step in range(sides):
             nxt = (step + 1) % sides
-            faces.append((ring * sides + step, (ring + 1) * sides + step,
-                          (ring + 1) * sides + nxt, ring * sides + nxt))
+            faces.append((row * sides + step, (row + 1) * sides + step,
+                          (row + 1) * sides + nxt, row * sides + nxt))
             tones.append(6)
 
-    clusters = [point() for _ in range(max(20, count // 15))]
     rows, cols = 7, 4
     for _ in range(count):
-        if rng.random() < .63:
-            x, y = rng.choice(clusters)
-            x += rng.gauss(0, margin * .125)
-            y += rng.gauss(0, margin * .125)
-        else:
-            x, y = point()
-        radius = max(math.hypot(x, y), .0001)
-        scale = max(inner, min(outer, radius)) / radius
-        x, y = x * scale, y * scale
-        z = height + mound(x, y) + lift * rng.triangular(-.52, .44, .06)
-        strip_length = length * rng.uniform(.60, 1.80)
-        strip_width = width * rng.uniform(.27, 1.06)
-        angle = rng.random() * math.tau
-        dx, dy = math.cos(angle), math.sin(angle)
-        ruffle = rng.uniform(.36, 1.12)
+        azimuth = rng.random() * math.tau
+        position = math.sqrt(rng.uniform(inner * inner, outer * outer))
+        r_min, r_max = edge_radius(azimuth, 0), edge_radius(azimuth, 1)
+        position = max(r_min + .03, min(r_max - .04, position))
+        x, y = position * math.cos(azimuth), position * math.sin(azimuth)
+        direction = rng.random() * math.tau
+        dx, dy = math.cos(direction), math.sin(direction)
         phase = rng.random() * math.tau
-        tone = rng.choices(range(6), [12, 18, 29, 21, 18, 9])[0]
-        tex_x, tex_y = rng.random() * 11, rng.random() * 11
+        strip_length = length * rng.uniform(.56, 1.64)
+        strip_width = width * rng.uniform(.53, 1.44)
+        tone = rng.choices(range(6), [21, 26, 29, 14, 17, 5])[0]
         start = len(vertices)
         for row in range(rows):
             t = row / (rows - 1)
-            bend = .32 * math.sin(math.tau * t + phase)
-            cut = .45 + .40 * math.sin(math.pi * t) + rng.uniform(-.13, .19)
+            bend = .30 * math.sin(math.tau * t + phase)
+            taper = .55 + .36 * math.sin(math.pi * t) + rng.uniform(-.09, .12)
             for col in range(cols):
                 across = col / (cols - 1) * 2 - 1
                 along = (t - .5) * strip_length
-                wiggle = strip_width * (bend + across * cut * .55)
-                nx, ny = x + dx * along - dy * wiggle, y + dy * along + dx * wiggle
+                side = strip_width * (bend + across * taper * .70)
+                nx, ny = x + dx * along - dy * side, y + dy * along + dx * side
                 radius = max(math.hypot(nx, ny), .0001)
-                fit = max(inner, min(outer + .033, radius)) / radius
-                curl = .15 * math.sin(t * 4.2 + phase) * across + .13 * across ** 2
-                fold = .28 * math.sin(t * 7.0 + phase) + .11 * math.cos(t * 15 + phase)
-                vertices.append((nx * fit, ny * fit, z + strip_width * ruffle * (fold + curl)))
-                uv.append((t + tex_x, across * .5 + tex_y))
+                angle = math.atan2(ny, nx)
+                low, high = edge_radius(angle, 0), edge_radius(angle, 1)
+                fit = max(low, min(high + .03, radius)) / radius
+                nx, ny = nx * fit, ny * fit
+                crease = .40 * math.sin(t * 7 + phase) + .30 * math.sin(t * 9 + phase) * across
+                z = upper_surface(nx, ny) + strip_width * crease - .017
+                vertices.append((nx, ny, z))
+                uv.append((t, across * .5 + .5))
         for row in range(rows - 1):
             for col in range(cols - 1):
                 first = start + row * cols + col

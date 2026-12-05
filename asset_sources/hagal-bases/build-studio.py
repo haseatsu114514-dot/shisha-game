@@ -73,7 +73,7 @@ def prepare_leaf_studio(materials):
             item.location.z -= 3.95
             item.rotation_euler = (Vector((0, 0, .4)) - item.location).to_track_quat("-Z", "Y").to_euler()
     mound = leaf_bed(scene.collection, "刻み葉｜単体", .002, 2.57, .16, .27,
-                     980, .26, .47, materials)
+                     210, .19, .36, materials)
     for vertex in mound.data.vertices:
         x, y, _ = vertex.co
         radius = math.hypot(x, y)
