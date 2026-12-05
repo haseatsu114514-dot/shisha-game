@@ -835,16 +835,29 @@ export const LOADING_COMICS = [
     ],
   },
   {
-    id: "tsumugi-route-map",
-    title: "道順の地図",
+    id: "tsumugi-sofa-portraits",
+    title: "ソファの似顔絵",
     cast: ["tsumugi"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-tsumugi-route-map）",
-    caption: "つむぎに道順を描いてもらう。",
+    note: "番外編の2コマ漫画。左から右へ。",
+    caption: "つむぎはtonariが大好き。",
     panels: [
-      { src: imgFileUrl("loading/tsumugi-route-map-1.webp"), alt: "店のソファ席で、はじめがメモ帳を差し出して「道順、描いてくれる？」。タブレットを抱えたつむぎが「……はい。」。" },
-      { src: imgFileUrl("loading/tsumugi-route-map-2.webp"), alt: "はじめが広げた道順は、山・川・森と葉っぱの耳の猫まで描き込まれた冒険の地図のような大作。はじめ「地図が壮大だ。」。" },
+      { src: imgFileUrl("loading/tsumugi-sofa-portraits-1.webp"), alt: "タブレットで絵を描くつむぎに、はじめが「誰の似顔絵？」と尋ねる。" },
+      { src: imgFileUrl("loading/tsumugi-sofa-portraits-2.webp"), alt: "つむぎが同じソファの朝・昼・夜の絵を見せて「tonariを愛しているので。」。はじめは「愛が深すぎる。」と返す。" },
+    ],
+  },
+  {
+    id: "tsumugi-tonari-sleep",
+    title: "tonariの寝息",
+    cast: ["tsumugi"],
+    contexts: ["craft"],
+    minChapter: 1,
+    note: "番外編の2コマ漫画。左から右へ。",
+    caption: "大好きなtonariの音を集める。",
+    panels: [
+      { src: imgFileUrl("loading/tsumugi-tonari-sleep-1.webp"), alt: "閉店後、つむぎが小さな録音機を持って耳を澄ませる。はじめが「何の音？」と尋ねる。" },
+      { src: imgFileUrl("loading/tsumugi-tonari-sleep-2.webp"), alt: "つむぎが店の音を録音して「tonariの寝息です。」と答える。" },
     ],
   },
   {
@@ -897,7 +910,7 @@ export const LOADING_COMICS = [
     caption: "スミさんが大会に出ろと言う。",
     panels: [
       { src: imgFileUrl("loading/hajime-entered-already-1.webp"), alt: "スミさんが布巾を畳みながら、はじめに「大会、出ろ」と告げる。" },
-      { src: imgFileUrl("loading/hajime-entered-already-2.webp"), alt: "トングとボウルが並ぶ前で、はじめが「俺、まだ出るとは……」。スミさんは腕を組んで「明日から特訓だ」。" },
+      { src: imgFileUrl("loading/hajime-entered-already-2.webp"), alt: "準備中のシーシャ台を挟み、はじめが「俺、まだ出るとは……」。スミさんは腕を組んで「明日から特訓だ」。" },
     ],
   },
   {
@@ -1197,6 +1210,19 @@ export const LOADING_COMICS = [
     panels: [
       { src: imgFileUrl("loading/mashiro-sleeping-shift-1.webp"), alt: "ましろが前掛けを結び「今日は起きてるよ」とはじめに告げる。" },
       { src: imgFileUrl("loading/mashiro-sleeping-shift-2.webp"), alt: "閉じたまぶたに開いた目を描いて眠っている。はじめ「寝る準備では？」。" },
+    ],
+  },
+  {
+    id: "mashiro-tetsuko-seat",
+    title: "てつこの予約席",
+    cast: ["mashiro", "tetsuko"],
+    contexts: ["craft"],
+    minChapter: 3,
+    note: "番外編の2コマ漫画。左から右へ。",
+    caption: "てつこのお気に入りのベンチ。",
+    panels: [
+      { src: imgFileUrl("loading/mashiro-tetsuko-seat-1.webp"), alt: "mukaiの裏口。てつこの隣に空いている座布団を見て、はじめが「ここ、空いてる？」と聞く。" },
+      { src: imgFileUrl("loading/mashiro-tetsuko-seat-2.webp"), alt: "てつこは二枚の座布団にまたがって寝そべる。ましろが「てつこちゃんに聞いてねぇ」と答える。" },
     ],
   },
   {
