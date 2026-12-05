@@ -207,8 +207,14 @@ await suite("issue508-theme", async checkAll => {
       await page.screenshot({ path: `${shotDir}/${label}-salaryman-regular.png` });
       const skip = page.getByRole("button", { name: "SKIP", exact: true });
       if (touch) await skip.tap(); else await skip.click();
+      const intro = page.locator('.cutin[data-char="salaryman"]');
+      await intro.waitFor();
+      assert.equal(await skip.getAttribute("aria-pressed"), "false", "SKIP stops during the introduction");
+      await intro.waitFor({ state: "detached" });
       const service = page.locator(".vn-choices button");
       await service.first().waitFor();
+      assert.equal(await skip.getAttribute("aria-pressed"), "false", "SKIP stays off when the introduction closes");
+      if (touch) await skip.tap(); else await skip.click();
       await page.waitForTimeout(200);
       assert.deepEqual(await service.allTextContents(), ["注文を先に聞く", "水を出して少し待つ"]);
       assert.equal(await page.evaluate(() => window.finished), false, "SKIP passed an unanswered service choice");
