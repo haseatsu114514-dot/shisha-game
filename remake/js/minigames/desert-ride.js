@@ -13,7 +13,7 @@ import { BOOST, CARVE, EDGE, SPEED, COURSE_PACKS, generateCourse, practiceCourse
   rivalRun, rivalAt, desertBestKey, desertDisplayBests, RULES_VERSION, DISPLAY, toKmh, toMeters, JUMP, SCORE, RANKS, PLAYER, NEAR, PRACTICE_LESSONS, PRACTICE_WALL, PRACTICE_CURVE, PRACTICE_FLOW, FLOW } from "./desert-ride-model.js";
 import { createReturnGuide } from "./desert-ride-guide.js";
 import { TIERS, TIER_LABEL } from "../core/play-tiers.js";
-import { DESERT_ART, DESERT_VALLEY_ART, DESERT_CONTROL_ART, loadDesertArt, riderPose, spinFrames, preloadHudArt, warmDesertUi } from "./desert-ride-art.js";
+import { DESERT_ART, DESERT_VALLEY_ART, DESERT_BLENDER_ART, DESERT_CONTROL_ART, loadDesertArt, riderPose, spinFrames, preloadHudArt, warmDesertUi } from "./desert-ride-art.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { faceIconUrl } from "../core/data.js";
 import { verticalPortraits } from "../core/portrait-resolver.js";
@@ -80,6 +80,8 @@ const DOWNHILL = Object.freeze({
   landscape: Object.freeze({ eye: 108, ground: groundKeepingRider(2.4), height: 2.4, valleyWidth: W * 1.1 }),
   valleyHaze: Object.freeze([0.5, 0.12]), posts: Object.freeze({ reach: 170, height: 0.85 }),
 });
+const CREST_PIXELS = 44;          // 稜線を越えるまでは、手前の斜面が谷の下半分を隠す
+const CREST_DISTANCE = 62;        // 尾根で見下ろせるようになるまでの滑走距離（m）
 const COUNTDOWN = 2.4;           // 本番のスタートの合図（3・2・1・GO）の秒数（その相手との最初の一本）
 /**
  * 手応え（演出）の数値（2026-11-13 オーナー「手応えレビューの内容を実装して、より面白く」）。規則（desert-ride-model.js）と違い凍結しない:
@@ -201,18 +203,64 @@ function curveSignsFor(course) {
 }
 
 // ---- 砂の地面（2026-11-02 オーナー「砂漠をリアルに。今なんか見た目安っぽい」）--------------------------
-// 風紋のある砂の模様を一度だけ作り、1行ずつ遠近をつけて貼る（奥ほど細かく流れ、速さが足元から伝わる）。
+// Blender の風紋を一度だけ読み、1行ずつ遠近をつけて貼る（奥ほど細かく流れ、速さが足元から伝わる）。
 // 模様は周期的に作ってあるので継ぎ目が出ない。遠いほど縮小した模様（ミップ）を使い、ちらつきを抑える。
 const SAND = { tile: 256, meters: 8 }; // 256px の模様が 8m 四方
 const SAND_IS_LE = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
 // 砂の行の面の高さは、いちばん高い路面の消失線（横の下り坂）から画面の外の余白まで
-const SAND_BUF_W = 640, SAND_ROW_H = 4, SAND_BUF_H = Math.ceil((H + GROUND_BLEED - Math.min(HORIZON, DOWNHILL.portrait.ground, DOWNHILL.landscape.ground)) / SAND_ROW_H) + 2;
-let sandLevels = null;
-function sandTexture() {
-  if (sandLevels !== null) return sandLevels;
+const SAND_BUF_W = 640, SAND_ROW_H = 4, SAND_BUF_H = Math.ceil((H + GROUND_BLEED + CREST_PIXELS - Math.min(HORIZON, DOWNHILL.portrait.ground, DOWNHILL.landscape.ground)) / SAND_ROW_H) + 2;
+let sandLevels = null, sandSource = null;
+function sandTexture(image) {
+  if (sandLevels !== null && image === sandSource) return sandLevels;
   sandLevels = [];
+  sandSource = image;
   if (typeof document === "undefined") return sandLevels;
-  const N = SAND.tile, px = new Uint8ClampedArray(N * N * 4);
+  const N = SAND.tile;
+  let cur;
+  if (image) {
+    const tile = document.createElement("canvas");
+    tile.width = tile.height = N;
+    const g = tile.getContext("2d");
+    g.drawImage(image, 0, 0, N, N);
+    cur = g.getImageData(0, 0, N, N).data;
+  } else {
+    cur = proceduralSandPixels(N);
+  }
+  // ミップ: 32 → 2 px/m。各段を Uint32Array（RGBA）で保持し、1行ごとの drawImage 100回超を単一バッファ転送にまとめる。
+  // 起伏の粒模様（sandPattern）で使う 128px の段だけ canvas を1枚持つ。
+  for (let size = N; size >= 16; size >>= 1) {
+    const rgb = new Uint32Array(cur.buffer);
+    let tile = null;
+    if (size === 128) {
+      tile = document.createElement("canvas");
+      tile.width = tile.height = size;
+      const tg = tile.getContext("2d"), tImg = tg.createImageData(size, size);
+      tImg.data.set(cur);
+      tg.putImageData(tImg, 0, 0);
+    }
+    sandLevels.push({ canvas: tile, rgb, size, mask: size - 1, density: size / SAND.meters });
+    if (size > 16) {
+      const nextSize = size >> 1, next = new Uint8ClampedArray(nextSize * nextSize * 4);
+      for (let y = 0; y < nextSize; y++) {
+        const y0 = (y << 1) * size, y1 = y0 + size;
+        for (let x = 0; x < nextSize; x++) {
+          const x0 = x << 1, a = (y0 + x0) << 2, b = (y0 + x0 + 1) << 2, c = (y1 + x0) << 2, d = (y1 + x0 + 1) << 2;
+          const o = (y * nextSize + x) << 2;
+          next[o] = (cur[a] + cur[b] + cur[c] + cur[d] + 2) >> 2;
+          next[o + 1] = (cur[a + 1] + cur[b + 1] + cur[c + 1] + cur[d + 1] + 2) >> 2;
+          next[o + 2] = (cur[a + 2] + cur[b + 2] + cur[c + 2] + cur[d + 2] + 2) >> 2;
+          next[o + 3] = 255;
+        }
+      }
+      cur = next;
+    }
+  }
+  return sandLevels;
+}
+
+/** Blender の画像が読めない環境で使う、周期的な風紋の模様。 */
+function proceduralSandPixels(N) {
+  const px = new Uint8ClampedArray(N * N * 4);
   // 周期的な値ノイズ（格子を端で折り返す。cells は 2 の累乗）
   let seed = 1234567;
   const rand = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296);
@@ -247,37 +295,7 @@ function sandTexture() {
       px[i] = Math.min(255, 232 * k); px[i + 1] = Math.min(255, 192 * k); px[i + 2] = Math.min(255, 138 * k); px[i + 3] = 255;
     }
   }
-  // ミップ: 32 → 2 px/m。各段を Uint32Array（RGBA）で保持し、1行ごとの drawImage 100回超を単一バッファ転送にまとめる。
-  // 起伏の粒模様（sandPattern）で使う 128px の段だけ canvas を1枚持つ。
-  let cur = px;
-  for (let size = N; size >= 16; size >>= 1) {
-    const rgb = new Uint32Array(cur.buffer);
-    let tile = null;
-    if (size === 128) {
-      tile = document.createElement("canvas");
-      tile.width = tile.height = size;
-      const tg = tile.getContext("2d"), tImg = tg.createImageData(size, size);
-      tImg.data.set(cur);
-      tg.putImageData(tImg, 0, 0);
-    }
-    sandLevels.push({ canvas: tile, rgb, size, mask: size - 1, density: size / SAND.meters });
-    if (size > 16) {
-      const nextSize = size >> 1, next = new Uint8ClampedArray(nextSize * nextSize * 4);
-      for (let y = 0; y < nextSize; y++) {
-        const y0 = (y << 1) * size, y1 = y0 + size;
-        for (let x = 0; x < nextSize; x++) {
-          const x0 = x << 1, a = (y0 + x0) << 2, b = (y0 + x0 + 1) << 2, c = (y1 + x0) << 2, d = (y1 + x0 + 1) << 2;
-          const o = (y * nextSize + x) << 2;
-          next[o] = (cur[a] + cur[b] + cur[c] + cur[d] + 2) >> 2;
-          next[o + 1] = (cur[a + 1] + cur[b + 1] + cur[c + 1] + cur[d + 1] + 2) >> 2;
-          next[o + 2] = (cur[a + 2] + cur[b + 2] + cur[c + 2] + cur[d + 2] + 2) >> 2;
-          next[o + 3] = 255;
-        }
-      }
-      cur = next;
-    }
-  }
-  return sandLevels;
+  return px;
 }
 
 const RANK_WORDS = { S: "最高の一本", A: "見事な滑り", B: "いい滑り", C: "完走" };
@@ -401,7 +419,7 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
   const bgmBefore = currentBgm();
   let rideBgm = null;
   const restoreBgm = () => { if (rideBgm && currentBgm() === rideBgm) playBgm(bgmBefore); };
-  const art = loadDesertArt({ rivals: [], valley: sloped });
+  const art = loadDesertArt({ rivals: [], valley: sloped, terrain: true });
   // 対戦相手の絵も、メニューで選んでいる間に読み始めておく（走る前の門で待ち直さない）。
   const menuArt = rivals.length ? loadDesertArt({ rivals }) : art;
   preloadHudArt();
@@ -918,7 +936,7 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
         const tintWho = kind === "practice" ? null : rivals.includes(who) ? who : "noor";
         // 練習か対戦相手が決まったら、最初に鳴らす曲だけを絵・効果音の準備中に先読みする。
         const readyBgm = preloadBgm(RIDE_BGM[tintWho ?? "practice"]);
-        const runArt = loadDesertArt({ rivals: kind === "practice" ? [] : [who], valley: sloped });
+        const runArt = loadDesertArt({ rivals: kind === "practice" ? [] : [who], valley: sloped, terrain: true });
         const warm = () => {
           if (done) return;
           prewarmCanvas();
@@ -1375,6 +1393,8 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       } else if (tut.step === "boostWait") {
         if (game.z > PRACTICE_LESSONS.boost && game.air <= 0) { tut.step = "boost"; chargeBoost(game, 1); say("boost"); }
       } else if (tut.step === "boost" || tut.step === "boostGo") {
+        // 操作はそのまま受け付け、同じ描画フレームで加速した時もゲージの説明は読めるだけ残す。
+        if (tut.step === "boost" && !toldFor(0.7)) return;
         if (tut.step === "boost" && game.boostT > 0) { tut.step = "boostGo"; say("boostGo"); }
         // 岩の壁にわざと当たって、立て直しを一度やってみる（練習は猶予が長い）
         if (game.z > PRACTICE_LESSONS.recover) { tut.step = "recover"; say("recover"); }
@@ -1941,9 +1961,13 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       discardExpired(fxShots);
       for (const r of rings) r.age += dt;
       discardExpired(rings);
-      for (const o of orbs) o.age += dt;
-      discardExpired(orbs);
       gaugePulseT = Math.max(0, gaugePulseT - dt);
+      for (const o of orbs) {
+        o.age += dt;
+        // 最後の描画を飛ばしても、粒がゲージに着いた更新で光らせる。
+        if (o.age >= o.life) gaugePulseT = Math.max(gaugePulseT, 0.18);
+      }
+      discardExpired(orbs);
       simulateRivalFx(dt);
       for (const f of floaters) f.age += dt;
       discardExpired(floaters);
@@ -1964,6 +1988,11 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
     function draw(dt) {
       const progress = Math.min(1, game.z / game.course.length);
       const dusk = mode === "practice" ? 0.1 : progress * progress; // ゴールへ近づくほど夕方
+      // 尾根の向こうへ滑り出すと、手前の稜線が下がって谷が開く。板と当たり判定は同じ位置に保つ。
+      const crestT = Math.min(1, Math.max(0, game.z / CREST_DISTANCE));
+      const crest = sloped && !reducedMotion ? Math.round(CREST_PIXELS * (1 - crestT * crestT * (3 - 2 * crestT))) : 0;
+      GROUND_Y = sloped ? tilt.ground - crest : HORIZON;
+      CAM_H = sloped ? tilt.height + crest / (CAM.depth / CAM.back * H / 2) : CAM.height;
       // 進入前から次の曲がりへ視線を向け、遠景にも路面と同じ向きの流れを作る。
       const curve = curveAt(game.course, game.z);
       const head = headingAt(game.course, game.z);
@@ -2002,7 +2031,7 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       drawFlows(dusk);
       drawBoardTrail(dusk);
       drawFeaturesAndPlayer(dusk);
-      drawParticles();
+      drawParticles(dusk);
       if (painted && dusk > 0.02) {
         // 夕方: 絵の砂・岩・人物に同じ暖色をかける（Canvas の図形は色の中で夕方にしている）。夕方の遠景があれば薄く
         ctx.globalCompositeOperation = "multiply";
@@ -2066,19 +2095,33 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
     let backdropLayer = null, backdropKey = "";
     const backdropStrips = new WeakMap();
     /** 遠景の1枚を最終描画サイズへ一度だけ縮小して保持する（更新のたびに大判WebPを再拡縮・再デコードしない）。 */
-    function backdropStrip(image, sx, sy, sw, sh, dw, dh) {
+    function backdropStrip(image, sx, sy, sw, sh, dw, dh, blendDune = false) {
       const w = Math.max(1, Math.round(dw)), h = Math.max(1, Math.round(dh));
       let byKey = backdropStrips.get(image);
       if (!byKey) backdropStrips.set(image, byKey = new Map());
-      const key = `${sx},${sy},${sw},${sh},${w},${h}`;
+      const key = `${sx},${sy},${sw},${sh},${w},${h},${blendDune}`;
       let c = byKey.get(key);
       if (!c) {
         c = document.createElement("canvas");
         c.width = w; c.height = h;
-        c.getContext("2d").drawImage(image, sx, sy, sw, sh, 0, 0, w, h);
+        const g = c.getContext("2d");
+        g.drawImage(image, sx, sy, sw, sh, 0, 0, w, h);
+        if (blendDune) {
+          // 遠くの空と採用済みの稜線は残し、手前の斜面を Blender の砂丘へなだらかにつなぐ。
+          const mask = g.createLinearGradient(0, 0, 0, h);
+          mask.addColorStop(0.28, "rgba(0,0,0,0)");
+          mask.addColorStop(0.57, "rgba(0,0,0,0.48)");
+          mask.addColorStop(1, "rgba(0,0,0,0.74)");
+          g.globalCompositeOperation = "destination-in";
+          g.fillStyle = mask;
+          g.fillRect(0, 0, w, h);
+        }
         byKey.set(key, c);
       }
       return c;
+    }
+    function valleyName() {
+      return !art.get("valley") && art.get("blenderValley") ? "blenderValley" : "valley";
     }
     /**
      * 遠景の絵の置き方。平らな作り（downhill: false）: 絵の縁（lip）の行を HORIZON に合わせる（空・稜線は同じ倍率、縁より下は画面の下端まで伸ばす）。
@@ -2086,7 +2129,7 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
      * 路面の消失線 GROUND_Y から下は手前の斜面の砂（陸の絵の縁より下）。谷の絵の下の方は斜面の向こう側に隠れる（坂の上から見えない所）。
      * 谷の絵がまだ無い時は、陸の絵の稜線を GROUND_Y に乗せる（平らな作りと同じ倍率）。
      */
-    function backdropFit(valleyArt) {
+    function backdropFit(valleyArt, name) {
       const B = DESERT_ART.backdrop, above = B.horizon - DESERT_ART.land.top, below = B.height - B.horizon;
       if (!sloped) {
         const k = BACKDROP_SCALE, w = Math.round(B.width * k);
@@ -2098,10 +2141,10 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
         const k = BACKDROP_SCALE;
         return { skySrc, skyW, skyY: -40, skyH: skySrc * skyK, landW: Math.round(B.width * k), landY: GROUND_Y - above * k, landH: above * k, above, below };
       }
-      const V = DESERT_VALLEY_ART.valley, [vw, vh] = V.size;
+      const V = DESERT_BLENDER_ART[name] || DESERT_VALLEY_ART.valley, [vw, vh] = V.size;
       // 谷の絵の下端が斜面の消失線より上で切れないよう、必要なら大きくする
       // 横は見える幅が広いので、絵を画面の幅いっぱいに（並べた継ぎ目を見せない。tilt.valleyWidth）
-      const kv = Math.max(tilt.valleyWidth / vw, (GROUND_Y - EYE_Y + 6) / (vh - V.horizon));
+      const kv = Math.max(tilt.valleyWidth / vw, (tilt.ground - EYE_Y + 6) / (vh - V.horizon));
       return { skySrc, skyW, skyY: -40, skyH: skySrc * skyK, landW: Math.round(vw * kv), landY: EYE_Y - V.horizon * kv, landH: vh * kv, above, below, valley: true };
     }
     function drawBackdrop(dusk, progress, present = true) {
@@ -2114,13 +2157,15 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       const smearKey = !reducedMotion && (view.boost || 0) > 0.2 ? Math.round((view.boost || 0) * 5) : 0;
       const edge = Math.round(world?.slope || 0);
       // 太陽の移動幅は約180pxのため、progress*180 で1px精度を保ちつつ再描画回数を抑える
-      const valleyReady = sloped && !!art.get("valley"); // 下り坂の谷の絵が届いたら描き直す
-      const key = `${Math.round(yawPx / 4)}|${Math.round(dusk * 40)}|${Math.round(progress * 180)}|${smearKey}|${edge}|${valleyReady}`;
+      const name = valleyName(), valleyArt = sloped ? art.get(name) : null;
+      const duneArt = sloped && name === "valley" && art.get("blenderValley");
+      const duskDuneArt = duneArt && art.get("blenderDuskValley");
+      const key = `${Math.round(yawPx / 4)}|${Math.round(dusk * 40)}|${Math.round(progress * 180)}|${smearKey}|${edge}|${valleyArt ? name : ""}|${!!duneArt}|${!!duskDuneArt}|${GROUND_Y}|${EYE_Y}|${Math.round(safeHalf)}`;
       if (key !== backdropKey) {
         backdropKey = key;
       const g = backdropLayer.getContext("2d");
       g.setTransform(1, 0, 0, 1, BACKDROP_MARGIN, 0);
-      const B = DESERT_ART.backdrop, valleyArt = sloped ? art.get("valley") : null, fit = backdropFit(valleyArt);
+      const B = DESERT_ART.backdrop, fit = backdropFit(valleyArt, name);
       // 空はゆっくり、陸は速く横へ流れる（カーブに合わせたパララックス）。絵の地平線の行を HORIZON に合わせる（下り坂は backdropFit）。
       // 曲がっている間は遠くの砂丘が横へ流れ続ける（2026-11-11 オーナー「カーブがほんとにしてるのか分かりづらい」）
       const skyX = (W - fit.skyW) / 2 - yawPx * 0.5;
@@ -2139,19 +2184,20 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       }
       // 太陽: 進むほど大きく低く。ゴールの手前では砂丘の稜線の後ろへ沈みかける。
       // 曲がり始めに横へ動き、その先は画面に残る（ゴールの夕日を見失わない）
-      const sunX = W * 0.5 - Math.tanh(yaw * 0.8) * 300 + 180 * (1 - progress), sunY = lerp(70, EYE_Y - 34 + edge, Math.min(1, progress * 1.05)), r = lerp(30, 72, progress);
-      const glow = g.createRadialGradient(sunX, sunY, r * 0.4, sunX, sunY, r * 3.2);
-      glow.addColorStop(0, `rgba(255,230,170,${0.55 + 0.3 * dusk})`); glow.addColorStop(1, "rgba(255,200,120,0)");
-      g.fillStyle = glow; g.fillRect(sunX - r * 3.2, sunY - r * 3.2, r * 6.4, r * 6.4);
-      g.fillStyle = mixColor([255, 248, 220], [255, 170, 90], dusk);
-      g.beginPath(); g.arc(sunX, sunY, r, 0, Math.PI * 2); g.fill();
+      const sunX = sunScreenX(yaw, progress), sunY = lerp(70, EYE_Y - 34 + edge, Math.min(1, progress * 1.05)), r = lerp(30, 72, progress);
+      drawSunDisk(g, sunX, sunY, r, dusk);
       // 陸: 稜線〜縁（lip）は空と同じ倍率、縁より下（手前の斜面の砂）は画面の下端まで伸ばす
       const landX = (W - fit.landW) / 2 - yawPx, { above, below } = fit;
       const groundW = Math.round(B.width * BACKDROP_SCALE), groundX = (W - groundW) / 2 - yawPx;
-      const duskValley = fit.valley && duskVisible ? art.get("duskValley") : null;
+      const duskValley = fit.valley && duskVisible ? art.get(name === "blenderValley" ? "blenderDuskValley" : "duskValley") : null;
+      const groundH = H - (sloped ? tilt.ground - CREST_PIXELS : GROUND_Y); // 稜線が動いても地面の縮小画像は1枚で済む
+      const duneFit = duneArt ? backdropFit(duneArt, "blenderValley") : null;
       // ブースト中は遠景を左右に少しずらして重ね、流れているように見せる
       const smear = !reducedMotion && (view.boost || 0) > 0.2 ? 14 * (view.boost || 0) : 0;
-      for (const [image, alpha, valleyImage] of [[land, 1, fit.valley ? valleyArt : null], [duskVisible ? duskLand : null, dusk, duskValley]]) {
+      for (const [image, alpha, valleyImage, dune] of [
+        [land, 1, fit.valley ? valleyArt : null, duneArt],
+        [duskVisible ? duskLand : null, dusk, duskValley, duskDuneArt],
+      ]) {
         if (!image) continue;
         for (const [shift, a] of smear ? [[0, alpha], [smear, alpha * 0.28], [-smear, alpha * 0.28]] : [[0, alpha]]) {
           g.globalAlpha = a;
@@ -2159,7 +2205,11 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
           // 下り坂: 稜線〜谷は谷の絵（目の高さに稜線の足元）。夕方の谷の絵が無ければ、昼の谷の上に陸の夕方を重ねない（谷は全体の暖色で夕方になる）
           if (fit.valley) { if (valleyImage) wrapImage(g, valleyImage, 0, 0, valleyImage.naturalWidth, valleyImage.naturalHeight, landX + shift, fit.landY, fit.landW, fit.landH); }
           else wrapImage(g, image, 0, 0, B.width, above, landX + shift, fit.landY + edge, fit.landW, fit.landH);
-          wrapImage(g, image, 0, above, B.width, below, (fit.valley ? groundX : landX) + shift, GROUND_Y, fit.valley ? groundW : fit.landW, H - GROUND_Y);
+          if (dune) {
+            const duneX = (W - duneFit.landW) / 2 - yawPx * 1.12;
+            wrapImage(g, dune, 0, 0, dune.naturalWidth, dune.naturalHeight, duneX + shift, duneFit.landY, duneFit.landW, duneFit.landH, true);
+          }
+          wrapImage(g, image, 0, above, B.width, below, (fit.valley ? groundX : landX) + shift, GROUND_Y, fit.valley ? groundW : fit.landW, groundH);
         }
       }
       g.globalAlpha = 1;
@@ -2167,7 +2217,8 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
         // 谷の空気: 稜線の足元（目の高さ）ほど白く、斜面の端へ薄く。谷が下の遠い所にあると分かる（見本の絵の霞んだ谷）
         const air = mixColor([248, 234, 210], [255, 204, 166], dusk).slice(4, -1), [far, near] = DOWNHILL.valleyHaze;
         const haze = g.createLinearGradient(0, EYE_Y - 8, 0, GROUND_Y);
-        haze.addColorStop(0, `rgba(${air},0)`); haze.addColorStop(0.06, `rgba(${air},${far})`); haze.addColorStop(1, `rgba(${air},${near})`);
+        const opacity = duneArt || name === "blenderValley" ? 0.72 : 1; // Blender の遠景には距離に応じた霞も焼き込まれている
+        haze.addColorStop(0, `rgba(${air},0)`); haze.addColorStop(0.06, `rgba(${air},${far * opacity})`); haze.addColorStop(1, `rgba(${air},${near * opacity})`);
         g.fillStyle = haze; g.fillRect(-BACKDROP_MARGIN, EYE_Y - 8, W + BACKDROP_MARGIN * 2, GROUND_Y - EYE_Y + 8);
       }
       if (edge > 1) drawSlopeEdge(g, edge, dusk);
@@ -2193,8 +2244,8 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       g.fillStyle = `rgba(${rim},${0.85 * t})`; g.fillRect(x0, GROUND_Y - 1, wAll, 2);
     }
     /** 横へ流れる遠景を、面を覆うまで並べて描く。隣は左右反転した同じ絵なので絵柄がつながり、整数の位置に置くので隙間も重なりも出ない。 */
-    function wrapImage(g, image, sx, sy, sw, sh, x, y, dw, dh) {
-      const strip = backdropStrip(image, sx, sy, sw, sh, dw, dh);
+    function wrapImage(g, image, sx, sy, sw, sh, x, y, dw, dh, blendDune = false) {
+      const strip = backdropStrip(image, sx, sy, sw, sh, dw, dh, blendDune);
       const start = Math.round(x), y0 = Math.round(y), swPx = strip.width;
       let index = Math.floor((-BACKDROP_MARGIN - start) / swPx);
       for (let left = start + index * swPx; left < W + BACKDROP_MARGIN; left += swPx, index++) {
@@ -2204,18 +2255,33 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
         g.restore();
       }
     }
+    function sunScreenX(yaw, progress) {
+      const offset = 180 * (1 - progress) - Math.tanh(yaw * 0.8) * 300;
+      // 縦では画面の見える幅に合わせ、旋回中も夕日を視界に残す。
+      return W / 2 + (portrait ? Math.tanh(offset / Math.max(1, safeHalf)) * safeHalf * 0.75 : offset);
+    }
+    function drawSunDisk(g, x, y, r, dusk) {
+      const radius = r * 3.2;
+      const glow = g.createRadialGradient(x, y, r * 0.32, x, y, radius);
+      glow.addColorStop(0, `rgba(255,235,186,${0.57 + 0.33 * dusk})`);
+      glow.addColorStop(0.4, `rgba(255,198,112,${0.21 + 0.21 * dusk})`);
+      glow.addColorStop(1, "rgba(255,172,92,0)");
+      g.fillStyle = glow;
+      g.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+      const disk = g.createLinearGradient(x, y - r, x, y + r);
+      disk.addColorStop(0, mixColor([255, 251, 232], [255, 239, 173], dusk));
+      disk.addColorStop(1, mixColor([255, 246, 213], [255, 171, 98], dusk));
+      g.fillStyle = disk;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
     function drawSky(dusk, progress) {
       const top = mixColor([92, 158, 226], [120, 72, 110], dusk), mid = mixColor([176, 212, 240], [245, 150, 84], dusk), bottom = mixColor([236, 226, 206], [255, 208, 140], dusk);
       const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y + 20);
       sky.addColorStop(0, top); sky.addColorStop(0.62, mid); sky.addColorStop(1, bottom);
       ctx.fillStyle = sky; ctx.fillRect(0, 0, W, GROUND_Y + 20);
       // 太陽: 進むほど大きく低く。ゴールの手前では地平線に触れる
-      const sunX = W * 0.5 - Math.tanh(world.yaw * 0.8) * 300 + 180 * (1 - progress), sunY = lerp(70, EYE_Y - 14 + (world.slope || 0), Math.min(1, progress * 1.05)), r = lerp(30, 72, progress);
-      const glow = ctx.createRadialGradient(sunX, sunY, r * 0.4, sunX, sunY, r * 3.2);
-      glow.addColorStop(0, `rgba(255,230,170,${0.55 + 0.3 * dusk})`); glow.addColorStop(1, "rgba(255,200,120,0)");
-      ctx.fillStyle = glow; ctx.fillRect(sunX - r * 3.2, sunY - r * 3.2, r * 6.4, r * 6.4);
-      ctx.fillStyle = mixColor([255, 248, 220], [255, 170, 90], dusk);
-      ctx.beginPath(); ctx.arc(sunX, sunY, r, 0, Math.PI * 2); ctx.fill();
+      const sunX = sunScreenX(world.yaw, progress), sunY = lerp(70, EYE_Y - 14 + (world.slope || 0), Math.min(1, progress * 1.05)), r = lerp(30, 72, progress);
+      drawSunDisk(ctx, sunX, sunY, r, dusk);
     }
     function drawDunes(dusk) {
       // 遠景の砂丘は3層。横へは向きに合わせ、奥ほどゆっくり流れる（パララックス）
@@ -2455,7 +2521,7 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       return sandBuf;
     }
     function drawSandRows(points, camZ, camX) {
-      const levels = sandTexture(), buf = ensureSandBuf();
+      const levels = sandTexture(art.get("windRipples")), buf = ensureSandBuf();
       if (!levels.length || !buf) return;
       const rowH = SAND_ROW_H, k = view.depth * (CAM_H + view.rise) * (H / 2);
       // カメラが傾いていない・揺れていない間は画面外の余白行を描かない（直進・カウントダウン中の無駄な画面外描画を省く）
@@ -2610,7 +2676,10 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
      */
     function drawBoardTrail(dusk) {
       const trail = world.trail, grounded = game.air <= 0 && game.fallT <= 0, last = trail[trail.length - 1];
-      if (!last || game.z - last.z > 0.35 || grounded !== last.on) trail.push({ z: game.z, x: game.x, on: grounded, heat: grounded && game.carving ? carveFx.heat : 0 });
+      if (!last || game.z - last.z > 0.35 || grounded !== last.on) {
+        const bite = game.carving ? 1 : Math.min(1, Math.abs(game.vx));
+        trail.push({ z: game.z, x: game.x, on: grounded, bite, heat: grounded && game.carving ? carveFx.heat : 0 });
+      }
       while (trail.length && trail[0].z < ground.camZ - 2) trail.shift();
       const dark = mixColor([150, 98, 52], [140, 78, 52], dusk).slice(4, -1), light = mixColor([255, 240, 208], [255, 214, 170], dusk).slice(4, -1);
       ctx.lineCap = "round";
@@ -2621,13 +2690,15 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
         if (!pa || !pb) continue;
         // 人物の足元で濃く、手前（画面の下端）へ薄く
         const k = Math.min(1, Math.max(0, (pb.dz - 0.6) / (view.back - 0.6)));
-        const width = Math.min(46, pb.w * 0.11);
-        ctx.strokeStyle = `rgba(${dark},${0.3 * k})`; ctx.lineWidth = width;
+        const widthA = Math.min(50, pa.w * (0.09 + 0.09 * a.bite));
+        const width = Math.min(50, pb.w * (0.09 + 0.09 * b.bite));
+        ctx.strokeStyle = `rgba(${dark},${(0.33 + 0.15 * b.bite) * k})`; ctx.lineWidth = width;
         ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
         // 跡の両縁に、押しのけた砂の明るい盛り上がり
-        ctx.strokeStyle = `rgba(${light},${0.34 * k})`; ctx.lineWidth = Math.max(1, width * 0.16);
-        for (const side of [-1, 1]) {
-          ctx.beginPath(); ctx.moveTo(pa.x + side * Math.min(46, pa.w * 0.11) * 0.56, pa.y); ctx.lineTo(pb.x + side * width * 0.56, pb.y); ctx.stroke();
+        ctx.lineWidth = Math.max(1, width * 0.16);
+        for (const side of ROAD_SIDES) {
+          ctx.strokeStyle = `rgba(${light},${(side > 0 ? 0.54 : 0.27) * k})`;
+          ctx.beginPath(); ctx.moveTo(pa.x + side * widthA * 0.56, pa.y); ctx.lineTo(pb.x + side * width * 0.56, pb.y); ctx.stroke();
         }
         // カービングで刻んだ所は、金色に光る線（2026-11-25）。切り込み続けるほど太く明るい。
         // 刻みごとに、光が板から後ろ（手前）へ線をなぞって走る（carveFx.runs。「輪なのがなんか違う」で輪の代わりに）
@@ -2763,11 +2834,15 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       }
       ctx.restore();
     }
-    let grainPattern;
-    const sandPattern = () => {
-      if (grainPattern === undefined) { const level = sandTexture().find(mip => mip.canvas); grainPattern = level ? ctx.createPattern(level.canvas, "repeat") : null; }
+    let grainPattern = null, grainTile = null;
+    function sandPattern() {
+      const tile = sandTexture(art.get("windRipples")).find(mip => mip.canvas)?.canvas || null;
+      if (tile !== grainTile) {
+        grainTile = tile;
+        grainPattern = tile ? ctx.createPattern(tile, "repeat") : null;
+      }
       return grainPattern;
-    };
+    }
     /** ぼかした楕円の影（中心が濃く、縁は砂に溶ける）。毎回グラデーションを作らず、焼いた影スプライトを使い回す（2026-11-14 軽量化）。 */
     let shadowSprite = null;
     function ensureShadowSprite() {
@@ -2949,7 +3024,7 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
     }
     /** 砂テクスチャ・影・ビネット・遠景面を走る前に作っておき、1コマ目および序盤の重い初期化を前倒しする。 */
     function prewarmCanvas() {
-      sandTexture();
+      sandTexture(art.get("windRipples"));
       ensureSandBuf();
       sandPattern();
       ensureShadowSprite();
@@ -2957,18 +3032,20 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       vignetteLayer(1);
       const sky = art.get("sky"), land = art.get("land");
       if (sky && land) {
-        const B = DESERT_ART.backdrop, valleyArt = sloped ? art.get("valley") : null, fit = backdropFit(valleyArt), { skySrc, skyW, skyH, landW, landH, above, below } = fit;
+        const name = valleyName(), valleyArt = sloped ? art.get(name) : null;
+        const B = DESERT_ART.backdrop, fit = backdropFit(valleyArt, name), { skySrc, skyW, skyH, landW, landH, above, below } = fit;
         const groundW = fit.valley ? Math.round(B.width * BACKDROP_SCALE) : landW;
+        const groundH = H - (sloped ? tilt.ground - CREST_PIXELS : GROUND_Y);
         backdropStrip(sky, 0, 0, B.width, skySrc, skyW, skyH);
         if (fit.valley) backdropStrip(valleyArt, 0, 0, valleyArt.naturalWidth, valleyArt.naturalHeight, landW, landH);
         else backdropStrip(land, 0, 0, B.width, above, landW, landH);
-        backdropStrip(land, 0, above, B.width, below, groundW, H - GROUND_Y);
-        const duskSky = art.get("duskSky"), duskLand = art.get("duskLand"), duskValley = fit.valley ? art.get("duskValley") : null;
+        backdropStrip(land, 0, above, B.width, below, groundW, groundH);
+        const duskSky = art.get("duskSky"), duskLand = art.get("duskLand"), duskValley = fit.valley ? art.get(name === "blenderValley" ? "blenderDuskValley" : "duskValley") : null;
         if (duskSky) backdropStrip(duskSky, 0, 0, B.width, skySrc, skyW, skyH);
         if (duskValley) backdropStrip(duskValley, 0, 0, duskValley.naturalWidth, duskValley.naturalHeight, landW, landH);
         if (duskLand) {
           if (!fit.valley) backdropStrip(duskLand, 0, 0, B.width, above, landW, landH);
-          backdropStrip(duskLand, 0, above, B.width, below, groundW, H - GROUND_Y);
+          backdropStrip(duskLand, 0, above, B.width, below, groundW, groundH);
         }
         if (!backdropLayer) {
           drawBackdrop(0, 0, false);
@@ -3289,7 +3366,7 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       ctx.beginPath(); ctx.arc(0, -unit * 0.7 * crouch - torsoH - unit * 0.26, unit * 0.27, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
-    function drawParticles() {
+    function drawParticles(dusk) {
       const p = placeAt(game.z, game.x);
       if (!p) return;
       for (const s of particles) {
@@ -3317,7 +3394,9 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
         ctx.beginPath(); ctx.moveTo(x - s.vx * 0.045, y - s.vy * 0.045); ctx.lineTo(x, y); ctx.stroke();
       }
       // 跳ね上げた砂つぶ（DSR99）: 濃い砂色の短い線。明るい砂の上でも空の前でも見えるよう、影の色の芯に明るい縁を重ねる
-      for (const [color, widthK, back] of [["184,128,66", 1.25, 0.034], ["248,220,160", 0.6, 0.022]]) {
+      const grainShade = mixColor([184, 128, 66], [153, 71, 48], dusk).slice(4, -1);
+      const grainRim = mixColor([248, 220, 160], [255, 230, 169], dusk).slice(4, -1);
+      for (const [color, widthK, back] of [[grainShade, 1.25, 0.034], [grainRim, 0.7, 0.022]]) {
         for (const s of particles) {
           if (!s.grain) continue;
           const k = 1 - s.age / s.life, x = p.x + s.x, y = p.y + s.y;
@@ -3328,7 +3407,8 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       // カービングのきらめく砂粒（金の点）
       for (const s of particles) {
         if (!s.spark) continue;
-        ctx.fillStyle = `rgba(255,${200 + Math.round(48 * (1 - s.age / s.life))},120,${Math.min(1, 1.6 * (1 - s.age / s.life))})`;
+        const fade = 1 - s.age / s.life;
+        ctx.fillStyle = `rgba(255,${200 + Math.round(48 * fade)},${Math.round(120 + 55 * dusk)},${Math.min(1, 1.6 * fade)})`;
         ctx.beginPath(); ctx.arc(p.x + s.x, p.y + s.y, s.r, 0, Math.PI * 2); ctx.fill();
       }
       const puff = art.get("puff");
@@ -3652,7 +3732,6 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
         fxCtx.fillStyle = glow; fxCtx.beginPath(); fxCtx.arc(x, y, r * 2.4, 0, Math.PI * 2); fxCtx.fill();
         fxCtx.strokeStyle = "rgba(130,60,10,0.6)"; fxCtx.lineWidth = 2;
         fxCtx.fillStyle = "#fffbe6"; fxCtx.beginPath(); fxCtx.arc(x, y, r * 0.55, 0, Math.PI * 2); fxCtx.fill(); fxCtx.stroke();
-        if (k >= 0.96) gaugePulseT = 0.18; // 届いた瞬間、ゲージが光る
       }
       fxCtx.restore();
     }
@@ -3917,7 +3996,7 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
     showMenu();
     if (tutorial) prepareAndStart("practice");
     else if (startRival && rivals.includes(startRival)) prepareAndStart("run", startRival);
-    else scheduleMenuWarm(() => { sandTexture(); scheduleMenuWarm(warmFirstRace); });
+    else scheduleMenuWarm(() => { sandTexture(art.get("windRipples")); scheduleMenuWarm(warmFirstRace); });
   });
   active.set(host, promise);
   promise.finally(() => active.delete(host));

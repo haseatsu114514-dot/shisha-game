@@ -21,6 +21,7 @@ varying vec3 vPos; varying vec3 vNor; varying vec3 vAux;
 uniform vec3 uEye; uniform float uAngle; uniform float uRingAmp; uniform float uRingFreq; uniform float uWet;
 uniform float uTop; uniform float uFloor; uniform float uRb; uniform vec2 uShadow; uniform float uShadowR;
 uniform sampler2D uTex; uniform float uHasTex; uniform float uNight; uniform float uRough; uniform sampler2D uNoise;
+uniform sampler2D uClayMaterial; uniform float uHasClayMaterial;
 vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }
 vec3 aces(vec3 x){ return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
 // 模様の元（なめらかな乱れ。r・g・b は別々の模様）。先に作った絵を引くだけにして軽くする。絵は上下左右につながる
@@ -49,9 +50,20 @@ void main(){
     }
     float tex = uHasTex > 0.5 ? dot(texture2D(uTex, vec2(u * 3.0, Y * 0.55)).rgb, vec3(0.3333)) : 0.45;
     float mott = nz(vec2(u * 3.0, Y * 0.8) + 0.61).b;
+    float slip = nz(vec2(u * 2.0, Y * 0.5) + 0.23).r;
+    if (uHasClayMaterial > 0.5) {
+      // Blender で焼いた回転体用の肌。R=色むら、G=どべの膜、B=挽き目の高さ。
+      vec2 uv = vec2(u, Y * 0.60);
+      vec3 material = texture2D(uClayMaterial, uv).rgb;
+      float above = texture2D(uClayMaterial, uv + vec2(0.0, 1.0 / 256.0)).b;
+      float around = texture2D(uClayMaterial, uv + vec2(1.0 / 256.0, 0.0)).b;
+      float relief = 0.20 + 2.15 * uRingAmp;
+      n = normalize(n - up * (above - material.b) * relief - cross(up, n) * (around - material.b) * 0.4);
+      mott = mix(mott, material.r, 0.75);
+      slip = mix(slip, material.g, 0.7);
+    }
     albedo = lin(vec3(0.5, 0.31, 0.22)) * (0.82 + 0.9 * (tex - 0.45) + 0.45 * (mott - 0.5));
     // 泥水（どべ）の膜: 艶がまだらに強い所
-    float slip = nz(vec2(u * 2.0, Y * 0.5) + 0.23).r;
     wet = uWet * (0.65 + 0.7 * slip);
     albedo *= mix(1.0, 0.86, smoothstep(0.45, 0.8, slip) * uWet);
     if (kind > 0.5) {
@@ -100,8 +112,16 @@ void main(){
     + pow(max(dot(n, h2), 0.0), 50.0) * wet * 0.35;
   col += C1 * spec * 0.55 * mix(1.0, ao, 0.6);
   float F = 0.04 + 0.96 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
-  vec3 env = mix(vec3(0.06, 0.05, 0.04), vec3(0.55, 0.46, 0.36), clamp(reflect(-v, n).y * 0.5 + 0.5, 0.0, 1.0));
+  vec3 reflection = reflect(-v, n);
+  vec3 env = mix(vec3(0.06, 0.05, 0.04), vec3(0.55, 0.46, 0.36), clamp(reflection.y * 0.5 + 0.5, 0.0, 1.0));
   col += env * F * wet * 0.7 * ao;
+  if (kind < 1.5) {
+    // 面積のある窓が濡れた土に縦長に映り込み、表面の挽き目に沿って反射が途切れる。
+    float window = (1.0 - smoothstep(0.06, 0.25, abs(reflection.x + 0.5))) * smoothstep(0.17, 0.38, reflection.y)
+      * (1.0 - smoothstep(0.78, 0.99, reflection.y)) * smoothstep(0.12, 0.38, reflection.z);
+    float rim = smoothstep(0.4, 0.95, dot(n, normalize(vec3(0.7, 0.65, -0.4))));
+    col += C1 * wet * ao * (window * mix(0.17, 0.08, uNight) + rim * F * 0.18);
+  }
   gl_FragColor = vec4(pow(aces(col), vec3(1.0 / 2.2)), 1.0);
 }`;
 
@@ -276,9 +296,10 @@ function probeSoftware() {
 
 /**
  * WebGL の描き手を作る。使えなければ null。texture = 土の肌の絵、full = GPU が無くても画素を減らさない（試験の撮影用）。
+ * onMaterialReady = 波打つ土の反射を描き直せるよう、Blender の肌が読めた時の通知。
  * 戻り値: { render(view, s, params, fx, dt) / project(x, y, z) → {x, y, scale} / quality（画素の細かさの倍率。重い端末で下げる）/ dispose() }
  */
-export function createGL(canvas, { texture, full = false } = {}) {
+export function createGL(canvas, { texture, full = false, onMaterialReady } = {}) {
   let gl = null;
   // GPU の無い描き方では、縁を滑らかにする処理（重い）を使わない
   const antialias = full || !probeSoftware();
@@ -296,7 +317,7 @@ export function createGL(canvas, { texture, full = false } = {}) {
     return null;
   }
   const loc = name => gl.getUniformLocation(prog, name);
-  const U = Object.fromEntries(['uVP', 'uEye', 'uAngle', 'uRingAmp', 'uRingFreq', 'uWet', 'uTop', 'uFloor', 'uRb', 'uShadow', 'uShadowR', 'uTex', 'uHasTex', 'uNight', 'uRough', 'uNoise']
+  const U = Object.fromEntries(['uVP', 'uEye', 'uAngle', 'uRingAmp', 'uRingFreq', 'uWet', 'uTop', 'uFloor', 'uRb', 'uShadow', 'uShadowR', 'uTex', 'uHasTex', 'uNight', 'uRough', 'uNoise', 'uClayMaterial', 'uHasClayMaterial']
     .map(n => [n, loc(n)]));
   const A = { pos: gl.getAttribLocation(prog, 'aPos'), nor: gl.getAttribLocation(prog, 'aNor'), aux: gl.getAttribLocation(prog, 'aAux') };
 
@@ -333,24 +354,36 @@ export function createGL(canvas, { texture, full = false } = {}) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   // GPU の無い描き方（ソフトウェア）では、画素を減らして軽くする
   const software = isSoftware(rendererOf(gl));
-  // 土の肌の絵（無くても描ける）
-  const tex = gl.createTexture();
-  let hasTex = false;
-  const upload = im => {
+  const pendingTextures = new AbortController();
+  // 土の肌・Blender の焼き込みは、読み込めない間も手続きの模様で描ける。
+  function loadTexture(image, { data = false, onReady } = {}) {
+    const tex = gl.createTexture();
+    const result = { tex, ready: false };
     gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
-    const pow2 = (im.naturalWidth & (im.naturalWidth - 1)) === 0 && (im.naturalHeight & (im.naturalHeight - 1)) === 0;
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, pow2 ? gl.REPEAT : gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, pow2 ? gl.REPEAT : gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, pow2 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    if (pow2) gl.generateMipmap(gl.TEXTURE_2D);
-    hasTex = true;
-  };
-  if (texture) {
-    if (texture.complete && texture.naturalWidth) upload(texture);
-    else texture.addEventListener('load', () => upload(texture), { once: true });
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([128, 128, 128, 255]));
+    const upload = () => {
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      if (data) gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      if (data) gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL);
+      const pow2 = (image.naturalWidth & (image.naturalWidth - 1)) === 0 && (image.naturalHeight & (image.naturalHeight - 1)) === 0;
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, pow2 ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, pow2 ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, pow2 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      if (pow2) gl.generateMipmap(gl.TEXTURE_2D);
+      result.ready = true;
+      onReady?.();
+    };
+    if (image?.complete && image.naturalWidth) upload();
+    else image?.addEventListener('load', upload, { once: true, signal: pendingTextures.signal });
+    return result;
   }
+  const baseTexture = loadTexture(texture);
+  const clayMaterial = new Image();
+  clayMaterial.decoding = 'async';
+  const bakedTexture = loadTexture(clayMaterial, { data: true, onReady: onMaterialReady });
+  clayMaterial.src = new URL('../../img/ui/rokuro/clay-material.webp', import.meta.url).href;
 
   const cam = { ...CAMERA.intro };
   let vp = null, eye = [0, 0, 0], W = 1, H = 1;
@@ -440,6 +473,7 @@ export function createGL(canvas, { texture, full = false } = {}) {
     quality: 1,
     /** 使い終わった GPU の資源をすぐ返す（本編の iframe を閉じた時・2D の描き方に切り替えた時） */
     dispose() {
+      pendingTextures.abort();
       gl.getExtension('WEBGL_lose_context')?.loseContext();
       canvas.width = canvas.height = 1;
     },
@@ -487,10 +521,12 @@ export function createGL(canvas, { texture, full = false } = {}) {
       gl.uniform1f(U.uShadowR, Math.max(0.4, (p.Rb + p.Rm) / 2));
       gl.uniform1f(U.uNight, night ? 1 : 0);
       gl.uniform1f(U.uRough, s.step === 'center' && !s.done ? Math.min(1, s.wobble) * 0.6 : 0);
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.uniform1i(U.uTex, 0); gl.uniform1f(U.uHasTex, hasTex ? 1 : 0);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, baseTexture.tex);
+      gl.uniform1i(U.uTex, 0); gl.uniform1f(U.uHasTex, baseTexture.ready ? 1 : 0);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, noise);
       gl.uniform1i(U.uNoise, 1);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, bakedTexture.tex);
+      gl.uniform1i(U.uClayMaterial, 2); gl.uniform1f(U.uHasClayMaterial, bakedTexture.ready ? 1 : 0);
       // 手前の土から描き、隠れる盤と受け皿の色計算を深度テストで省く
       bind(clay);
       if (clayChanged) gl.bufferSubData(gl.ARRAY_BUFFER, 0, clayVerts);
