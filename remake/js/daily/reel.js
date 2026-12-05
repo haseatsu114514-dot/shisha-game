@@ -16,7 +16,7 @@ import { chapterDay } from "../core/chapter-clock.js";
 import { gainStat, step } from "../core/stats.js";
 import { DB, faceIconUrl } from "../core/data.js";
 import { SE } from "../core/audio.js";
-import { growthEnabled, awardSlotExp, levelForExp, totalExpFor, expToNext } from "../core/growth.js";
+import { growthEnabled, awardSlotExp, levelForExp, totalExpFor, expToNext, MAX_LEVEL } from "../core/growth.js";
 
 // ================================================================ 純粋コア（抽選は旧版と同一）
 
@@ -560,7 +560,7 @@ export function applyReward(r) {
 }
 
 // ---------------------------------------------------------------- 経験値ゲージ（#4865）
-// スロットで経験値が入った時、筐体の下にゲージを出し、伸びた分を明るい帯で見せる。
+// 筐体と独立した「はじめの成長」の顔付きリングで、普段の成長への還元を見せる。
 // 数値は出さない（伸びは帯の長さで伝える）。レベルをまたいだら、満タン→次の Lv で
 // 残りを伸ばすところまでその場で見せる（レベルの精算自体は growth.js が済ませている）。
 /** パッキーのセリフ用の経験値の言い方。数字では言わず、量の感じだけ伝える（オーナー指示 2026-12-05）。 */
@@ -587,50 +587,74 @@ function gaugeSegments(xpBefore, xpAfter) {
 }
 
 let expGaugeRun = 0;
+let expGauge = null;
 function showExpGauge(xpBefore, xpAfter) {
   if (!alive() || config?.fastDaily || !(xpAfter > xpBefore)) return;
   const segs = gaugeSegments(xpBefore, xpAfter);
   if (!segs.length) return;
-  const run = ++expGaugeRun;
-  widget.querySelector(".rw-exp-gauge")?.remove();
-  const lv = el("span.rw-exp-lv", { text: `経験値 Lv.${segs[0].level}` });
-  const base = el("i.rw-exp-base");
-  const gain = el("i.rw-exp-gain");
-  const node = el("div.rw-exp-gauge", {
-    dataset: { test: "slot-exp-gauge" }, role: "status",
-    "aria-label": `経験値が増えた。現在 Lv.${segs[segs.length - 1].level}`,
-  }, [lv, el("div.rw-exp-bar", [base, gain])]);
-  widget.append(node);
-  const aliveRun = () => run === expGaugeRun && node.isConnected;
+  const run = ++expGaugeRun, owner = state, host = widget;
+  expGauge?.remove();
+  const lv = el("strong.rw-growth-level");
+  const message = el("span.rw-growth-message", { text: "ひとつ、成長！" });
+  const ring = el("div.rw-growth-ring", { "aria-hidden": "true" });
+  ring.innerHTML = '<svg viewBox="0 0 100 100"><circle class="rw-growth-track" cx="50" cy="50" r="44" pathLength="100"/><circle class="rw-growth-base" cx="50" cy="50" r="44" pathLength="100"/><circle class="rw-growth-gain" cx="50" cy="50" r="44" pathLength="100"/></svg>';
+  const face = faceIconUrl("hajime");
+  if (face) ring.append(el("img", { src: face, alt: "", draggable: "false" }));
+  const base = ring.querySelector(".rw-growth-base"), gain = ring.querySelector(".rw-growth-gain");
+  const node = el("div.rw-growth", {
+    dataset: { test: "slot-exp-gauge" }, role: "status", "aria-live": "polite", "aria-atomic": "true",
+  }, [ring, el("div.rw-growth-copy", [
+    el("span.rw-growth-name", { text: "はじめの成長" }), lv, message,
+  ])]);
+  expGauge = node;
+  // 拡大筐体やボーナス看板の変形・撤去に巻き込まれない、独立した報酬表示。
+  layers.fx.append(node);
+  const aliveRun = () => run === expGaugeRun && state === owner && host.isConnected && node.isConnected;
   const setSeg = (seg) => {
-    lv.textContent = `経験値 Lv.${seg.level}`;
-    base.style.width = `${seg.from * 100}%`;
-    gain.style.left = `${seg.from * 100}%`;
-    gain.style.width = "0%";
+    lv.textContent = `Lv.${seg.level}`;
+    base.style.strokeDasharray = `${seg.from * 100} 100`;
+    gain.style.strokeDashoffset = `${-seg.from * 100}`;
+    gain.style.strokeDasharray = "0 100";
   };
   setSeg(segs[0]);
   void (async () => {
-    await sleep(30);
-    if (!aliveRun()) return;
-    node.classList.add("show");
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    for (const [i, seg] of segs.entries()) {
-      if (i > 0) {
-        setSeg(seg);
-        lv.classList.add("up");
-        setTimeout(() => lv.classList.remove("up"), 450);
-      }
-      const pct = `${Math.max(0, (seg.to - seg.from) * 100)}%`;
-      if (still) gain.style.width = pct;
-      else await gain.animate([{ width: "0%" }, { width: pct }], { duration: 260 + 420 * (seg.to - seg.from), easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" }).finished.catch(() => {});
+    try {
+      await sleep(30);
       if (!aliveRun()) return;
-      if (i < segs.length - 1) await sleep(still ? 60 : 170);
+      node.classList.add("show");
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      for (const [i, seg] of segs.entries()) {
+        if (i > 0) setSeg(seg);
+        const arc = `${Math.max(0, (seg.to - seg.from) * 100)} 100`;
+        if (!still) {
+          const animation = gain.animate([{ strokeDasharray: "0 100" }, { strokeDasharray: arc }], {
+            duration: 260 + 420 * (seg.to - seg.from), easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards",
+          });
+          await animation.finished.catch(() => {});
+          gain.style.strokeDasharray = arc;
+          animation.cancel();
+        } else gain.style.strokeDasharray = arc;
+        if (!aliveRun()) return;
+        if (seg.to === 1) {
+          // ちょうど境界で終わる獲得でも、満周になった瞬間に次のレベルを示す。
+          lv.textContent = `Lv.${seg.level + 1}`;
+          message.textContent = "レベルアップ！";
+          node.classList.remove("level-up");
+          void node.offsetWidth;
+          node.classList.add("level-up");
+          await sleep(still ? 60 : 170);
+          if (!aliveRun()) return;
+          if (i === segs.length - 1) setSeg({ level: levelForExp(xpAfter), from: levelForExp(xpAfter) === MAX_LEVEL ? 1 : 0 });
+        }
+      }
+      await sleep(still ? 1100 : 1250);
+      if (!aliveRun()) return;
+      node.classList.add("out");
+      await sleep(280);
+    } finally {
+      node.remove();
+      if (expGauge === node) expGauge = null;
     }
-    await sleep(still ? 1100 : 1250);
-    if (!aliveRun()) return;
-    node.classList.add("out");
-    await sleep(280);
-    if (run === expGaugeRun) node.remove();
   })();
 }
 
@@ -782,6 +806,13 @@ function bubble(text, ms = 1800, cls = null) {
   b.className = "rw-bubble";
   if (cls) b.classList.add(...String(cls).split(" "));
   b.classList.toggle("show", !!text);
+  b.style.fontSize = "";
+  // 縦の拡大筐体でも、長い設定示唆を折り返さず枠内へ収める。
+  requestAnimationFrame(() => {
+    if (!b.isConnected || b.textContent !== text || b.scrollWidth <= b.clientWidth) return;
+    const css = getComputedStyle(b), padding = parseFloat(css.paddingLeft) + parseFloat(css.paddingRight);
+    b.style.fontSize = `${parseFloat(css.fontSize) * (b.clientWidth - padding) / (b.scrollWidth - padding)}px`;
+  });
   clearTimeout(bubble.t);
   if (ms) bubble.t = setTimeout(() => b.classList.remove("show"), ms);
 }
@@ -1032,9 +1063,9 @@ const CUE_MISS = ["…あれ……？", "…ごめん……！", "今のはナ�
 function benefitLine(r) {
   // 経験値の結果は保存済みの実増加を使う。
   if (typeof r.xp === "number") {
-    if (r.actionXp === 0) return "今回は経験値の加算なし！";
-    if (!(r.xp > 0)) return "経験値はもう上限だよ！";
-    return r.xp >= 200 ? "経験値がどーん！" : r.xp >= 90 ? "経験値がぐーん！" : "経験値がちょっと！";
+    if (r.actionXp === 0) return "今回はおまけなし！";
+    if (!(r.xp > 0)) return "もう成長のてっぺんだよ！";
+    return r.xp >= 200 ? "どーんと育ったね！" : r.xp >= 90 ? "ぐーんと育ったね！" : "すこし育ったね！";
   }
   const amt = r.exp >= 6 ? "ぐーんと" : r.exp >= 4 ? "かなり" : r.exp >= 2 ? "ちょっと" : "少し";
   return r.target ? `【${STAT_JA[r.target]}】が${amt}上がった！` : `${amt}上がった！`;
@@ -1101,7 +1132,7 @@ async function afterStop(r, fast, pres, owner) {
         const hit = cherry ? (LINKED_CHERRY_STOPS.includes(r.stops[1]) ? "連チェリー！" : "単独チェリー！") : "ベル！";
         const cls = cherry ? "cherry-hit" : "bell-hit";
         if (r.xp > 0 && !r.overlap) {
-          bubble(`${hit}　経験値${expAmountWord(r.xp)}`, 1000, cls);
+          bubble(`${hit}　${expAmountWord(r.xp)}`, 1000, cls);
         } else {
           bubble(hit, 800, cls);
           if (!r.overlap) {
@@ -1449,9 +1480,7 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt,
       if (portraitReel && result.expMode) {
         applyReward(result);
         if (result.xp > 0) board.append(bonusExpBadge(result.xp, isBig));
-        // 筐体側に出た経験値ゲージは、縦の揃え演出では看板の下へ移す（筐体は演出中隠れる）
-        const gauge = widget?.querySelector(".rw-exp-gauge");
-        if (gauge) { gauge.classList.add("in-board"); board.append(gauge); }
+
       }
     }
     await sleep(1600);

@@ -1,0 +1,96 @@
+// #4865: 実際の精算→成長リング→その場の Lv 更新。SHOTS 指定時は縦の証跡を残す。
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { suite, baseURL } from "./support.mjs";
+
+const shots = process.env.SHOTS;
+if (shots) fs.mkdirSync(shots, { recursive: true });
+const card = '[data-test="slot-exp-gauge"]';
+const cases = [
+  { name: "gain", before: 80, role: "bell", gain: 15 },
+  { name: "boundary", before: 190, role: "bell", gain: 15 },
+  { name: "multiple-levels", before: 200, role: "big", actionXp: 250, gain: 500 },
+  { name: "max-level", before: "max", role: "bell", gain: 15 },
+  { name: "reduced-motion", before: 190, role: "bell", gain: 15, reduced: true },
+  { name: "short-portrait", before: 190, role: "bell", gain: 15, height: 664 },
+  { name: "miss", before: 80, role: "miss", gain: 0 },
+];
+
+await suite("slot-growth", async check => {
+  for (const test of cases) await check(test.name, async page => {
+    if (test.reduced) await page.emulateMedia({ reducedMotion: "reduce" });
+    const expected = await page.evaluate(async test => {
+      const core = await import("./js/core/state.js"), reel = await import("./js/daily/reel.js");
+      const growth = await import("./js/core/growth.js"), ui = await import("./js/core/ui.js");
+      const data = await import("./js/core/data.js");
+      const state = core.newGame();
+      Object.assign(state, { phase: "daily", chapter: 1, day: 3, slot: 2 });
+      Object.assign(core.config, { fastDaily: false, bgmVolume: 0, seVolume: 0, voiceBlip: false });
+      growth.setGrowthPreview(true);
+      ui.showScreen("map", document.createElement("div"));
+      await ui.setBg(data.bgUrl("bg_home", "night"), { fast: true });
+      const before = test.before === "max" ? growth.totalExpFor(growth.MAX_LEVEL) - 15 : test.before;
+      growth.gainExp(before, { silent: true });
+      Object.assign(state.reel, { installed: true, introDone: true, settingGuideDone: true, seed: 1,
+        lock: { count: 0, role: test.role, overlap: null, cue: "green" } });
+      reel.onAction({ spent: 10, ...(test.actionXp == null ? {} : { xp: test.actionXp }) });
+      window.slotGrowthProbe = { core, reel, growth, before, samples: [] };
+      // 実際のフレームでリング・Lvと回転中のXPを観測する。
+      const sample = () => {
+        const node = document.querySelector('[data-test="slot-exp-gauge"]');
+        const gain = node?.querySelector('.rw-growth-gain');
+        slotGrowthProbe.samples.push({
+          xp: state.growth.xp,
+          spinning: !!document.querySelector('.rw-strip.spinning, .rc-strip.spinning'),
+          level: node?.querySelector('.rw-growth-level')?.textContent,
+          arc: gain ? parseFloat(getComputedStyle(gain).strokeDasharray) : 0,
+        });
+        if (!slotGrowthProbe.done) requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+      window.slotGrowthTask = reel.presentNow().finally(() => { slotGrowthProbe.done = true; });
+      return { before, after: before + test.gain, level: growth.levelForExp(before + test.gain), old: growth.levelForExp(before) };
+    }, test);
+    if (test.gain) {
+      await page.locator(`${card}.show`).waitFor();
+      assert.equal(await page.locator(`.reel-widget ${card}, .rc-board ${card}`).count(), 0);
+      assert.match(await page.locator(card).innerText(), /はじめの成長/);
+      assert.doesNotMatch(await page.locator(card).innerText(), /経験値/);
+      const face = page.locator(`${card} img`);
+      await face.evaluate(img => img.decode());
+      if (shots && test.name === "gain") {
+        // 撮影の間だけ補間を止め、途中の弧を確実に記録する。実演出のDOMは変えない。
+        await page.waitForFunction(() => document.querySelector('.rw-growth-gain')?.getAnimations().length > 0);
+        await page.evaluate(() => {
+          const a = document.querySelector('.rw-growth-gain').getAnimations()[0];
+          a.pause(); a.currentTime = Number(a.effect.getTiming().duration) * .5;
+        });
+        await page.screenshot({ path: `${shots}/390x844-gain.png` });
+        await page.evaluate(() => document.querySelector('.rw-growth-gain').getAnimations()[0].play());
+      }
+      await page.waitForFunction(level => document.querySelector('.rw-growth-level')?.textContent === `Lv.${level}`, expected.level);
+      if (expected.level > expected.old) {
+        assert.equal(await page.locator('.rw-growth-message').innerText(), "レベルアップ！");
+        if (shots && test.name === "boundary") await page.screenshot({ path: `${shots}/390x844-levelup.png` });
+      }
+      const bounds = await page.locator(card).boundingBox();
+      assert(bounds && bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= 391
+        && bounds.y + bounds.height <= (test.height || 844) + 1, JSON.stringify(bounds));
+      const bubble = page.locator('.reel-night .rw-bubble.show');
+      if (await bubble.count()) {
+        const info = await bubble.evaluate(n => ({ whiteSpace: getComputedStyle(n).whiteSpace, width: n.clientWidth, scroll: n.scrollWidth, text: n.textContent }));
+        assert.equal(info.whiteSpace, "nowrap");
+        assert(info.scroll <= info.width + 1, JSON.stringify(info));
+        assert.doesNotMatch(info.text, /経験値|EXP|\+\d/);
+      }
+    }
+    await page.evaluate(() => slotGrowthTask);
+    const result = await page.evaluate(() => ({ xp: slotGrowthProbe.core.state.growth.xp, samples: slotGrowthProbe.samples }));
+    assert.equal(result.xp, expected.after);
+    assert(result.samples.filter(s => s.spinning).every(s => s.xp === expected.before), "回転中に精算した");
+    if (test.gain && !test.reduced) assert(new Set(result.samples.filter(s => s.arc > 0).map(s => s.arc.toFixed(3))).size > 2, "リングが補間されていない");
+    if (!test.gain) assert(result.samples.every(s => s.level == null), "ハズレに成長表示が出た");
+    await page.locator(card).waitFor({ state: "detached" });
+    console.log(`[slot-growth] ${test.name}: ${result.samples.length} frames, Lv.${expected.level}`);
+  }, { viewport: { width: 390, height: test.height || 844 }, hasTouch: true, isMobile: true });
+}, { entry: `${baseURL}?look=vertical`, acknowledgeGrowth: false });
