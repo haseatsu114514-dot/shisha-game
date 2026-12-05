@@ -2,7 +2,7 @@
 
 現行の髪を横切る明るい帯を弱め、毛束に沿う薄いツヤに整えた透過立ち絵82枚です。先行試作17枚に、既存の表情・衣装差分65枚を追加しました。参照は [main の `968dcb8`](https://github.com/haseatsu114514-dot/shisha-game/commit/968dcb8aac40ab28eefbef59d4257b4b6bf295d8) の `remake/img/sprites/character_variants/new/` です。
 
-ましろは普段着7枚の髪の外周を少し柔らかい線にし、水着4枚では薄かった箇所に細い暗色線を補いました。[普段着と水着の輪郭比較](compare-mashiro-lines.jpg)で確認できます。
+ましろは普段着7枚で、頭頂から髪の外周、三つ編みの縁にかけて、黒の強さをもう一段抑えました。水着4枚は、線が薄かった箇所に細い暗色線を補った版です。[普段着の前回版と再調整版の比較](compare-mashiro-refined.jpg)・[普段着と水着の輪郭比較](compare-mashiro-lines.jpg)。
 
 | キャラ | 枚数 | 頭部・全身の比較 |
 |---|---:|---|
