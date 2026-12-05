@@ -6,7 +6,7 @@
 // EXTRA で遊んだ結果は本編のセーブに残さない（scenes/extra.js が使い捨ての状態で開く）。
 
 export const EXTRA_KEY = "suien_remake_extra_played";
-/** この遊びを初めて遊ぶと、タイトルに EXTRA が出る（それまでは「？？？」）。 */
+/** この遊びを初めて遊ぶと、タイトルに EXTRA が出る。 */
 export const EXTRA_UNLOCK_GAME = "axe";
 
 /** 並びは本編で出会う順。店番（tonari のフロア営業）・てつこ・一台勝負はミニゲームとして扱わない（2026-11-27 オーナー）。 */

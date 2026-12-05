@@ -16,7 +16,7 @@ import { openExtra, extraPlayedNow } from "./extra.js";
 import { extraUnlocked } from "../core/extra-games.js";
 import { loadWithRecovery, saveHeadline } from "./saves.js";
 import { pickTitleArt, prepareTitleArt } from "./title-art.js";
-import { fullscreenButton, saveTransferRow } from "./save-transfer.js";
+import { fullscreenButton, openSaveTransfer, saveTransferRow } from "./save-transfer.js";
 
 async function loadFirstChapter() {
   try {
@@ -204,8 +204,8 @@ let refreshTitleSaves = () => {};
 
 const liveItems = () => [...document.querySelectorAll("#screen > .title .title-menu > .title-item")];
 
-// 押せない行と、まだ開いていない行（EXTRA の「？？？」・.is-locked）にはカーソルを乗せない（↑↓・Tab でも飛ばす）
-const selectable = (node) => !!node && !node.disabled && !node.classList.contains("is-locked");
+// 押せない行にはカーソルを乗せない（↑↓・Tab でも飛ばす）。
+const selectable = (node) => !!node && !node.disabled;
 
 function setCursor(nodes, node, { focus = false, sound = false } = {}) {
   if (!selectable(node)) return;
@@ -288,15 +288,12 @@ export function showTitle(preparedArt = null) {
   const menu = el("nav.title-menu");
   const rows = []; // メニューの行（作った順）
   // 押した行は一瞬光らせる（.is-picked。確認や煙の幕が出る前から、押せたことが分かる）。
-  // locked: まだ開いていない行（EXTRA の「？？？」）。カーソルは乗らない（押せない行と同じ）が、タップ・クリックすると開き方を短く知らせる
-  // （押しても何も起きないと、壊れて見える）。
-  const item = (en, ja, fn, test, disabled = false, note = "", { locked = false } = {}) => {
-    const node = el(`button.title-item${locked ? ".is-locked" : ""}`, {
-      disabled: disabled || null, dataset: { test }, ...(locked ? { "aria-disabled": "true", tabindex: "-1" } : {}),
+  const item = (en, ja, fn, test, disabled = false, note = "") => {
+    const node = el("button.title-item", {
+      disabled: disabled || null, dataset: { test },
       onclick: () => {
         if (!current()) return;
         setCursor(rows, node);
-        if (locked) { SE.cancel?.(); toast("本編を進めると開きます"); return; }
         SE.uiDecide?.(); node.classList.add("is-picked"); fn();
       },
       onpointerenter: (e) => { if (e.pointerType !== "touch") setCursor(rows, node, { sound: !e.buttons }); },
@@ -360,12 +357,13 @@ export function showTitle(preparedArt = null) {
       smokeWipe(() => { stopBgm(0); chapter.startNewGame(); }, { color: "dark", titleEntry: true });
     }, "title-next-cycle")] : []);
   const continueItem = item("CONTINUE", "つづきから", () => { if (latest) void loadGame(latest); }, "title-continue", !latest, saveHeadline(latest?.data));
-  const extraOpen = extraUnlocked(extraPlayedNow());
-  // EXTRA（あそびば・EXT01）: 斧投げを初めて遊ぶまでは「？？？」（副題は「ひみつ」）で開かない。開くと、遊んだミニゲームの一覧
-  const extraItem = item(extraOpen ? "EXTRA" : "？？？", extraOpen ? "あそびば" : "ひみつ", () => openExtra({ reopenTitle: () => showTitle() }).then(refresh),
-    "title-extra", false, "", { locked: !extraOpen });
-  menu.append(newItem, ...cycleItems, continueItem, extraItem,
+  // EXTRA（あそびば・EXT01）は初めて斧投げを遊んだあと、タイトルに出る。
+  const extraItems = extraUnlocked(extraPlayedNow())
+    ? [item("EXTRA", "あそびば", () => openExtra({ reopenTitle: () => showTitle() }).then(refresh), "title-extra")]
+    : [];
+  menu.append(newItem, ...cycleItems, continueItem, ...extraItems,
     item(galleryLabel(), "ギャラリー", () => openGallery().then(refresh), "title-gallery"),
+    item("DATA", "引き継ぎ&バックアップ", openSaveTransfer, "title-save-transfer"),
     item("CONFIG", "設定", () => openConfig().then(refresh), "title-config"),
   );
 

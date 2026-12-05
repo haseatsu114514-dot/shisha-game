@@ -1,6 +1,6 @@
 // アワードの報酬（#4619・2026-12-03 オーナー「アワード解放の報酬もそれぞれ書いとこう　盤の火とか経験値とかお金とかフレーバーとか」
 // 「アワードメニューから受け取る感じで」）。中身は core/awards-data.js の reward。
-// - 受け取りは全セーブで1回だけ（アワードの記録 suien_remake_awards_v1 の claimed）。いま遊んでいるセーブに入れて、その場で保存する。
+// - 受け取りは全セーブで1回だけ（アワードの記録 suien_remake_awards_v1 の claimed）。フレーバーなどは今のセーブに渡し、スタンプは受け取り記録から全セーブで解放する。
 // - 受け取る場所: ゲーム中の MENU →「アワード」（daily/menu.js の MENU_AWARDS → scenes/gallery.js の openAwards）。タイトルのギャラリーは見るだけ。
 // - フレーバーはその章で売っている物だけ（data/flavors.json の chapter_min より前の章では、その章まで待つ）。
 import { state, save } from "./state.js";
@@ -29,10 +29,13 @@ const flavorChapter = id => Number(DB.flavorById?.[id]?.chapter_min) || 1;
 /** 一覧の絵と受け取り通知の文面で、報酬の種類・名前・数量を揃える。 */
 export function rewardItems(reward = {}) {
   const items = [];
+  if (reward.purikuraStamps?.length) {
+    items.push({ kind: "purikura", text: `プリクラスタンプ${reward.purikuraStamps.length}個` });
+  }
   for (const kind of ["any", "body", "sense", "wisdom"]) {
     if (reward[kind] > 0) items.push({ kind, text: `${FIRE[kind]}${reward[kind]}` });
   }
-  if (reward.exp > 0) items.push({ kind: "exp", text: `経験値${reward.exp}` });
+  if (reward.exp > 0) items.push({ kind: "exp", amount: reward.exp, text: `経験値${reward.exp}` });
   if (reward.money > 0) items.push({ kind: "money", text: `${reward.money.toLocaleString("ja-JP")}円` });
   for (const [flavorId, boxes] of Object.entries(reward.flavors || {})) {
     if (boxes > 0) items.push({ kind: "flavor", flavorId, text: `${flavorName(flavorId)}${boxes}箱` });
@@ -43,6 +46,11 @@ export function rewardItems(reward = {}) {
 export const rewardParts = reward => rewardItems(reward).map(item => item.text);
 export const rewardText = reward => rewardParts(reward).join("・");
 export const hasReward = reward => rewardItems(reward).length > 0;
+
+/** スタンプは受け取り記録から解放する。実装前に受け取った絆の報酬も、全セーブで使える。 */
+export function unlockedPurikuraStampIds(ledger = readAwards()) {
+  return new Set(Object.keys(ledger.claimed).flatMap(id => AWARD_BY_ID[id]?.reward.purikuraStamps || []));
+}
 
 /** 受け取れるか。{ ok, reason }。reason は受け取れない時に札へ出す言葉。 */
 export function claimStatus(id, ledger = readAwards()) {
@@ -58,7 +66,7 @@ export function claimStatus(id, ledger = readAwards()) {
   return { ok: true, reason: "" };
 }
 
-/** 報酬を受け取る。いま遊んでいるセーブに入れて保存し、受け取った中身の言葉を返す（受け取れなければ null）。 */
+/** 報酬を受け取り、記録とセーブを保存する。受け取った中身の言葉を返す（受け取れなければ null）。 */
 export async function claimAward(id) {
   const award = AWARD_BY_ID[id];
   if (!claimStatus(id).ok) return null;

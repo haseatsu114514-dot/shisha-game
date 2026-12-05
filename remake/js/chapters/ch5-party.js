@@ -17,13 +17,16 @@ import { STORY_BGM } from "../core/story-audio.js";
 import { setSceneMood } from "../core/scene-mood.js";
 import { play } from "../vn/engine.js";
 import { readDialogues } from "../core/chapter-data.js";
-import { partyBeforeSeat, partyGuests, partyScenes, SEAT_LABELS } from "./ch5-party-plan.js";
+import { partyBeforeSeat, partyScenes, partySeat, SEAT_LABELS } from "./ch5-party-plan.js";
 
 export const PARTY_FLAG = "_ch5_after_party"; // 打ち上げを読み終えた
 export const PARTY_SEAT_FLAG = "_ch5_party_seat"; // 隣に座った人（"sumi" かヒロインのID）
 // 打ち上げの修羅場で反応まで読んだ恋人（IDの配列。#2815）。スタッフロールの後（ch5-progress.js）は、この人たちだけを
 // 反応済みとして話し直しへ送り、打ち上げの後に恋人になった相手とは区別する。修羅場にならなかった打ち上げでは立てない。
 export const PARTY_CONFLICT_FLAG = "_ch5_party_conflict";
+// 打ち上げの修羅場のお開きの後に、スミさんと二人の締め（shuraba_sumi_cover）を読んだ。立っていれば、スタッフロールの後には読まない
+// （ch5-progress.js の chapterFivePostEndingPlan。二度読まない）。台本の導入の出し分けにも使うので、読み始める前に立て、中断したら外す。
+export const PARTY_SUMI_COVER_FLAG = "_ch5_party_sumi_cover";
 const BG = "bg_tonari_inside_night";
 let routesTask = null;
 function loadRoutes() {
@@ -37,10 +40,10 @@ function loadRoutes() {
   return routesTask;
 }
 
-const PARTY_SCENES = ["ch5_party_open", "ch5_party_seat_sumi", "ch5_party_seat_friend", "ch5_party_seat_lover",
+const PARTY_SCENES = ["ch5_party_open", "ch5_party_seat_ask", "ch5_party_seat_sumi", "ch5_party_seat_friend", "ch5_party_seat_lover",
   "ch5_party_seat_away", "ch5_party_noor_call", "ch5_party_shuraba_open", "ch5_party_shuraba_close", "ch5_party_close"];
 async function loadScenes(routes) {
-  const conflicts = [routes.conflict.close, ...Object.values(routes.romance).map(entry => entry.conflict)].filter(Boolean);
+  const conflicts = [routes.conflict.close, routes.conflict.aftercare, ...Object.values(routes.romance).map(entry => entry.conflict)].filter(Boolean);
   // 修羅場の引き金（席ごと）。席に座る恋人の分と、スミさんの隣・友人の隣
   const triggers = ["sumi", "friend", ...routes.heroine_ids.filter(id => !routes.romance[id]?.resident)].map(id => `ch5_party_trigger_${id}`);
   const scenes = [...PARTY_SCENES, ...triggers];
@@ -73,25 +76,38 @@ export async function runAfterParty() {
   if (!await read("ch5_party_open")) return false;
   // 修羅場になる打ち上げでは、遠くの恋人のテレビ電話を席の前につなぐ（反応が「聞こえてた」と受ける・#2815）
   for (const id of partyBeforeSeat(routes, state)) if (!await read(id)) return false;
-  const { present } = partyGuests(routes, state);
-  const seat = present.length ? await modal({
-    title: "誰の隣に座る？", body: "打ち上げの席。空いている席は、いくつかある。",
-    options: [...present.map(id => ({ label: `${SEAT_LABELS[id] || id}の隣`, value: id, test: `party-seat-${id}` })),
-      { label: "スミさんの隣", value: "sumi", test: "party-seat-sumi" }],
-  }) : "sumi";
+  // 誰の隣に座るかは、恋人が2人以上（席の恋人とテレビ電話の恋人）の時だけ選ぶ。0〜1人なら選ばせない（席は partySeat が決める）
+  const choice = partySeat(routes, state);
+  let seat = choice.seat;
+  if (choice.ask) {
+    if (!await read("ch5_party_seat_ask")) return false;
+    seat = choice.options.length ? await modal({
+      title: "誰の隣に座る？", body: "打ち上げの席。空いている席は、いくつかある。",
+      options: [...choice.options.map(id => ({ label: `${SEAT_LABELS[id] || id}の隣`, value: id, test: `party-seat-${id}` })),
+        { label: "スミさんの隣", value: "sumi", test: "party-seat-sumi" }],
+    }) : "sumi";
+  }
   if (!seat || state !== owner) return false;
   const plan = partyScenes(routes, state, seat);
   const conflict = plan.kind === "conflict";
   // 視線のカットインに出す人（その場にいる恋人。テレビ電話のヌールは画面越し）
   const options = conflict ? { cast: plan.participants.map(id => ({ id, remote: plan.remote.includes(id) })) } : {};
+  let covered = false, finished = false;
   try {
     for (const id of plan.scenes) {
+      // スミさんと二人の締め: 台本の導入を「打ち上げの後」に出し分けるため、読む前に印を立てる（中断したら finally で外す）
+      if (conflict && id === routes.conflict.aftercare) {
+        state.flags[PARTY_SUMI_COVER_FLAG] = true; covered = true;
+        setSceneMood(""); playBgm(STORY_BGM.shopHome); // 修羅場の空気はお開きまで。スミさんとの二人は店の曲に戻す
+      }
       // 声がかかった瞬間に店の曲を止め、背景の色を落とす。最初の反応から沈んだ曲を流す
       if (conflict && id === "ch5_party_shuraba_open") { stopBgm(0.2); setSceneMood("dread"); }
       if (conflict && id === plan.reactions[0]) playBgm(STORY_BGM.tasteDistant);
       if (!await read(id, options)) return false;
     }
+    finished = true;
   } finally {
+    if (covered && !finished && state === owner) delete state.flags[PARTY_SUMI_COVER_FLAG];
     if (conflict) {
       setSceneMood("");
       if (state === owner) playBgm(STORY_BGM.shopHome); // 中断（LOAD）した時は、読み込んだ側の曲に任せる

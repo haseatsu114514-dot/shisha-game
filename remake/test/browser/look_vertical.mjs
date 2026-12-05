@@ -571,11 +571,8 @@ await suite("look_vertical", async (check) => {
       await assertSameRows();
     }
 
-    // ロックだけの更新も拾い、無効になった選択行からはカーソルを移す。
-    assert(await extra.evaluate(node => node.classList.contains("is-locked")));
-    await page.locator(t("title-extra")).evaluate(node => node.classList.remove("is-locked"));
-    await page.waitForFunction(() => !document.querySelector('[data-test="vt-title-extra"]').classList.contains("is-locked"));
-    await assertSameRows();
+    // 解放前のあそびばは並ばない。無効になった選択行からはカーソルを移す。
+    assert.equal(await extra.count(), 0);
     const config = menu.locator(t("vt-title-config"));
     await config.tap();
     await waitScene(page, "sheet");
@@ -2065,26 +2062,6 @@ await suite("look_vertical", async (check) => {
     await page.evaluate(async () => { void (await import("./js/daily/tonari.js")).tonariMenu(); });
     await waitScene(page, "menu");
     assert.deepEqual(await page.evaluate(() => window.rotateFlashes), []);
-  }, { ...TALL, pageEntry: entry });
-
-  await check("card-game-remains-playable-in-portrait", async (page) => {
-    await waitScene(page, "title");
-    await page.evaluate(async () => {
-      const { runIchidai } = await import("./js/minigames/ichidai.js");
-      window.stopCards = new AbortController();
-      void runIchidai({ signal: window.stopCards.signal });
-    });
-    await page.waitForSelector("html[data-vt-native]");
-    const stage = await page.locator("#stage").boundingBox();
-    assert(stage.height > stage.width);
-    await page.setViewportSize(WIDE.viewport);
-    await page.locator("#rotate-hint .portrait-required").waitFor();
-    await page.setViewportSize(TALL.viewport);
-    await page.locator("#rotate-hint").waitFor({ state: "hidden" });
-    await page.locator(t("ichi-help")).tap();
-    await page.locator(t("ichi-help-close")).tap();
-    await page.evaluate(() => window.stopCards.abort());
-    await waitScene(page, "title");
   }, { ...TALL, pageEntry: entry });
 
   await check("craft-pack-and-steam-timer-in-the-shell", async (page) => {

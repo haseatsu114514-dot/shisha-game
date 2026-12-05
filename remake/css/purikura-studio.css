@@ -1,5 +1,5 @@
 /* プリクラの「自分でらくがき」の画面（js/daily/purikura-studio.js・要望台帳 VPO22）。
-   縦画面の縦の舞台（.tall・幅 720 × 高さ H）と、本編のステージ（.wide・1280×720）で並べ方を変える。写真の大きさは JS（--pks-w・--pks-h）。
+   縦画面の縦の舞台（.tall・幅 720 × 高さ H）と、本編のステージ（.wide・1280×720）で並べ方を変える。写真は残りの領域に収める。
    平成ギャルのプリ機の画面: ピンクの豹柄の地、白と濃いピンクの縁、丸いボタン。押す所は縦の舞台で高さ 76px 以上（390 幅の画面で約 41px） */
 .pks { position: absolute; inset: 0; z-index: 120; display: grid; font-family: var(--font); color: #2a1420; --pk-hot: #ff3d9a; --pk-pink: #ff8fc7; --pk-baby: #ffe3f1; pointer-events: auto; overflow: hidden; }
 .pks-back { position: absolute; inset: 0; z-index: -1;
@@ -18,17 +18,25 @@
 .pks-tool { min-height: 64px; padding: 0 20px; border: 4px solid #fff; border-radius: 999px; background: #ffffffe6; color: var(--pk-hot); font-size: 24px; font-weight: 900; box-shadow: 0 4px 10px #0003; }
 
 /* 写真と落書きの層 */
-.pks-photo { position: relative; width: var(--pks-w); height: var(--pks-h); border-radius: 10px; overflow: hidden; background: #fff; box-shadow: 0 0 0 6px #fff, 0 0 0 10px var(--pk-hot), 0 14px 34px #5a0f3a88; }
-.pks-photo > :is(.pkd-backdrop, .pks-shot) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; -webkit-user-drag: none; user-select: none; pointer-events: none; }
-.pks-layer { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; overflow: visible; }
+.pks-photo-wrap { display: grid; min-width: 0; min-height: 0; place-items: center; container-type: size; }
+.pks-photo { --pks-ratio: calc(640 / 1080); position: relative; width: min(calc(100cqw - 24px), calc((100cqh - 24px) * var(--pks-ratio))); aspect-ratio: var(--pks-ratio);
+  border-radius: 10px; overflow: hidden; background: #fff; box-shadow: 0 0 0 6px #fff, 0 0 0 10px var(--pk-hot), 0 14px 34px #5a0f3a88; }
+.pks-photo > :is(.pkd-backdrop, .pks-shot, .pks-layer) { position: absolute; top: var(--pks-photo-layer-top, 0); left: 0; width: 100%; height: var(--pks-photo-layer-height, 100%); display: block; }
+.pks-photo > :is(.pkd-backdrop, .pks-shot) { -webkit-user-drag: none; user-select: none; pointer-events: none; }
+.pks-layer { touch-action: none; overflow: visible; }
 .pks-layer .pkd-item { cursor: grab; }
 .pks-layer.drawing { cursor: crosshair; }
 .pks-layer.drawing .pkd-item { pointer-events: none; }
 
 /* 道具（もじ・スタンプ・ペン） */
-.pks-tools { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 10px; align-content: start; padding: 14px; border: 6px solid #fff; border-radius: 30px; background: #fff5faf0; box-shadow: 0 10px 26px #5a0f3a55; }
+.pks-tools { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); min-width: 0; min-height: 0; gap: 8px;
+  padding: 12px; border: 6px solid #fff; border-radius: 30px; background: #fff5faf0; box-shadow: 0 10px 26px #5a0f3a55; }
+.pks-viewbar { display: flex; align-items: center; gap: 10px; }
+.pks-views.pks-choices { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pks-views .pks-choice { min-height: 64px; padding: 0 4px; white-space: nowrap; }
+.pks-tool-panels { min-height: 0; padding: 3px 4px 5px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .pks-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-.pks-tab { min-height: 72px; border: 4px solid var(--pk-pink); border-radius: 22px; background: #fff; color: var(--pk-hot); font-size: 28px; font-weight: 900; letter-spacing: 0.04em; white-space: nowrap; }
+.pks-tab { min-height: 72px; padding: 0 3px; border: 4px solid var(--pk-pink); border-radius: 22px; background: #fff; color: var(--pk-hot); font-size: 26px; font-weight: 900; white-space: nowrap; }
 .pks-tab[aria-selected="true"] { background: var(--pk-hot); border-color: #fff; color: #fff; box-shadow: 0 0 0 3px var(--pk-hot); }
 .pks-panel { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 10px; }
 .pks-panel[hidden] { display: none; }
@@ -40,6 +48,7 @@
 .pks-place { min-width: 120px; height: 76px; border: 0; border-radius: 20px; background: var(--pk-hot); color: #fff; font-size: 30px; font-weight: 900; box-shadow: 0 4px 0 #c21f72; }
 .pks-choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .pks-choice { min-height: 64px; padding: 0 16px; border: 3px solid var(--pk-pink); border-radius: 16px; background: #fff; color: #5b2a44; font-size: 22px; font-weight: 800; }
+.pks-cats .pks-choice { padding-inline: 10px; }
 .pks-choice[aria-checked="true"] { border-color: var(--pk-hot); background: var(--pk-baby); color: var(--pk-hot); box-shadow: inset 0 0 0 2px var(--pk-hot); }
 /* 書体4つとふち3つを1段に（書体の札は「あア」と名前、ふちの札は名前だけなので、ふちを少し広く） */
 .pks-faces { display: grid; grid-template-columns: 4fr 3.9fr; gap: 8px; }
@@ -57,7 +66,9 @@
 .pks-stamp { aspect-ratio: 1; padding: 6px; border: 3px solid var(--pk-pink); border-radius: 18px; background: #fff; }
 .pks-stamp svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .pks-hint { margin: 0; font-size: 24px; font-weight: 800; color: var(--pk-hot); }
-.pks-pens .pks-choice { display: grid; place-items: center; min-width: 76px; }
+.pks-pen-options { flex-wrap: wrap; }
+.pks-pen-options .pks-choice { padding-inline: 12px; }
+.pks-pens .pks-choice { display: grid; place-items: center; min-width: 64px; }
 .pks-pen-dot { display: grid; justify-items: center; gap: 2px; }
 .pks-pen-dot::before { content: ""; width: var(--w); height: var(--w); border-radius: 50%; background: var(--pk-hot); }
 .pks-pen-dot small { font-size: 16px; }
@@ -65,35 +76,33 @@
 /* 選んでいる文字・スタンプの大きさ・傾き・消す */
 .pks-selbar { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 20px; background: var(--pk-baby); }
 .pks-selbar[hidden] { display: none; }
-.pks-slide { display: grid; gap: 2px; font-size: 20px; font-weight: 800; color: #8a3a62; }
-.pks-range { width: 100%; height: 40px; accent-color: var(--pk-hot); }
+.pks-slide { display: grid; min-width: 0; gap: 2px; font-size: 20px; font-weight: 800; color: #8a3a62; }
+.pks-slide-caption { display: flex; justify-content: space-between; gap: 4px; font-variant-numeric: tabular-nums; }
+.pks-range { width: 100%; height: 48px; margin: 0; accent-color: var(--pk-hot); }
 .pks-remove { min-height: 64px; padding: 0 20px; border: 0; border-radius: 16px; background: #2a1420; color: #fff; font-size: 24px; font-weight: 900; }
 
 /* 終わりのボタン */
 .pks-foot { display: grid; grid-template-columns: 1fr 1.4fr; gap: 14px; }
-.pks-leave, .pks-done { min-height: 92px; border-radius: 999px; font-size: 32px; font-weight: 900; letter-spacing: 0.06em; white-space: nowrap; }
+.pks-leave, .pks-done { min-height: 82px; border-radius: 999px; font-size: 32px; font-weight: 900; letter-spacing: 0.06em; white-space: nowrap; }
 .pks-leave { border: 4px solid #fff; background: #ffffffd9; color: #8a3a62; font-size: 26px; letter-spacing: 0; }
 .pks-done { border: 0; background: linear-gradient(180deg, #ff8fc7, #ff3d9a); color: #fff; box-shadow: 0 0 0 5px #fff, 0 8px 18px #c21f7266; }
 
-/* 縦の舞台（720×H）: 上から 見出し → 写真 → 道具 → 終わりのボタン。道具の高さは決めておき（タブを替えても写真が動かない）、写真は残りいっぱい（JS） */
-.pks.tall { grid-template-rows: 96px 1fr 540px 92px; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 18px 22px 26px; }
+/* 縦の舞台（720×H）: 道具の中だけをスクロールし、写真と表示切り替えをいつでも触れる位置に置く。 */
+.pks.tall { grid-template-rows: 76px minmax(0, 1fr) clamp(360px, 34%, 452px) 82px; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px 22px 20px; }
 .pks.tall :is(.pks-choice, .pks-remove) { min-height: 72px; }
-.pks.tall .pks-photo-wrap { align-self: center; }
 .pks-head { min-width: 0; }
 .pks.tall .pks-tool { min-height: 60px; padding: 0 16px; font-size: 22px; }
-.pks.tall .pks-tools { overflow: auto; overscroll-behavior: contain; }
 /* 本編のステージ（1280×720）: 左に写真、右に見出し・道具・終わりのボタン */
-.pks.wide { grid-template-columns: calc(var(--pks-w) + 60px) 1fr; grid-template-rows: 80px 1fr auto; gap: 12px 18px; padding: 16px 28px 18px 20px; }
-.pks.wide .pks-photo-wrap { grid-column: 1; grid-row: 1 / span 3; align-self: center; }
+.pks.wide { grid-template-columns: 460px minmax(0, 1fr); grid-template-rows: 80px minmax(0, 1fr) auto; gap: 12px 18px; padding: 16px 28px 18px 20px; }
+.pks.wide .pks-photo-wrap { grid-column: 1; grid-row: 1 / span 3; }
 .pks.wide .pks-head { grid-column: 2; }
-.pks.wide .pks-tools { grid-column: 2; overflow: auto; }
+.pks.wide .pks-tools { grid-column: 2; }
 .pks.wide .pks-foot { grid-column: 2; }
 .pks.wide .pks-title { font-size: 28px; }
 .pks.wide :is(.pks-tab, .pks-place) { min-height: 60px; height: auto; font-size: 26px; }
 .pks.wide .pks-input { height: 60px; }
 .pks.wide .pks-stamps { grid-template-columns: repeat(12, 1fr); }
 .pks.wide :is(.pks-leave, .pks-done) { min-height: 72px; font-size: 28px; }
-.pks-hint.full { color: #2a1420; }
 
 /* 背景（VPO24）: どのコマに敷くか と、柄の札（6列×2段） */
 .pks-targets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -104,12 +113,11 @@
 .pks-rig { min-width: 0; flex: 1; font: inherit; }
 .pks-bg[aria-checked="true"] { border-color: var(--pk-hot); background: var(--pk-baby); color: var(--pk-hot); box-shadow: inset 0 0 0 3px var(--pk-hot); }
 
-/* らくがきタイムの残り時間: 写真の右上の角に付けた丸い札（ストップウォッチのシール） */
-.pks-photo-wrap { position: relative; justify-self: center; align-self: center; min-width: 0; }
-.pks-timer { position: absolute; right: -26px; top: -22px; z-index: 2; width: 104px; height: 104px; display: grid; place-content: center; justify-items: center; gap: 0; border-radius: 50%;
-  background: #fff; color: var(--pk-hot); box-shadow: 0 0 0 5px var(--pk-hot), 0 6px 14px #5a0f3a66; transform: rotate(8deg); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+/* 残り時間は写真に重ねず、表示切り替えの隣に出す。 */
+.pks-timer { display: flex; align-items: baseline; justify-content: center; gap: 4px; white-space: nowrap; padding: 10px 8px;
+  border: 3px solid var(--pk-pink); border-radius: 18px; background: #fff; color: #b5286c; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
 .pks-timer[hidden] { display: none; }
-.pks-timer b { font-size: 40px; }
+.pks-timer b { font-size: 27px; }
 .pks-timer small { font-size: 17px; }
 .pks-timer.hurry { background: var(--pk-hot); color: #fff; animation: pks-hurry 1s steps(2) infinite; }
 @keyframes pks-hurry { 50% { transform: rotate(8deg) scale(1.1); } }
