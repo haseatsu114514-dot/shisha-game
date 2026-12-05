@@ -80,7 +80,12 @@ function rewardIcon({ kind, flavorId, amount }) {
     if (amount >= 200) return rewardImage("exp-blue");
     return rewardImage("exp");
   }
-  if (kind === "money" || kind === "kuji") return rewardImage(kind);
+  if (kind === "money") {
+    if (amount >= 300000) return rewardImage("money-bundle");
+    if (amount >= 50000) return rewardImage("money-stack");
+    return rewardImage("money");
+  }
+  if (kind === "kuji") return rewardImage(kind);
   return hidaneIcon(kind);
 }
 

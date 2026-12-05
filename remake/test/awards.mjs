@@ -193,6 +193,11 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
       const nodes = walk(galleryAwardsPanel([entry]));
       assert(nodes.some(node => node.attrs.src?.endsWith(`/reward-${art}.webp`)), `経験値${exp}のアイコン`);
     }
+    for (const [money, art] of [[49999, "money"], [50000, "money-stack"], [299999, "money-stack"], [300000, "money-bundle"]]) {
+      const entry = { ...D.AWARD_BY_ID.first_shift, earned: true, reward: { money } };
+      const nodes = walk(galleryAwardsPanel([entry]));
+      assert(nodes.some(node => node.attrs.src?.endsWith(`/reward-${art}.webp`)), `賞金${money}円のアイコン`);
+    }
   } finally { globalThis.Node = previousNode; globalThis.document = previousDocument; }
 }
 
