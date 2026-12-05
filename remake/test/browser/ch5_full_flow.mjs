@@ -287,7 +287,7 @@ await suite("ch5-full-flow", async check => {
         const summary = document.querySelector('.bench:not(.done)[data-step="serve"] .rc-summary > p');
         const lead = document.querySelector('.bench:not(.done) .care-coals-lead')?.firstChild?.textContent;
         if (summary) served.add(summary.textContent);
-        if (lead?.includes("温度が下がってきた")) care.add(lead);
+        if (lead?.includes("煙が軽くなってきました")) care.add(lead);
       });
       observer.observe(document.body, { childList: true, subtree: true });
       return () => { observer.disconnect(); return { served: [...served], care: [...care] }; };
@@ -298,8 +298,8 @@ await suite("ch5-full-flow", async check => {
     await copy.dispose();
     assert.deepEqual(labels.served, ["お客さんへシーシャを提供した。しばらく吸ってもらおう"]);
     assert.equal(labels.care.length, 2, "Both post-service care rounds show the recipient");
-    assert.match(labels.care[0], /^提供して約20分。お客さんが吸ううちに/);
-    assert.match(labels.care[1], /^お客さんが吸ううちに、再び/);
+    assert.match(labels.care[0], /^お客さん「少し煙が軽くなってきました」/);
+    assert.match(labels.care[1], /^お客さん「また煙が軽くなってきました」/);
     state = await get(page);
     const cup = state.flags._ch5.secondCup;
     assert(cup && cup.total > 0, "The made cup is recorded");

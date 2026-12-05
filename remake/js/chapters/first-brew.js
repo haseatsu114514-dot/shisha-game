@@ -7,6 +7,7 @@ import { newSession, openBench } from "../craft/session.js";
 import { stepMix } from "../craft/steps.js";
 import { mixExpression } from "../craft/flavor-profile.js";
 import { layers, retire } from "../core/ui.js";
+import { runCare } from "../craft/care.js";
 
 export const FIRST_BREW_FLAVORS = Object.freeze(["lemon", "orange", "mint"]);
 const TONARI = "res://assets/backgrounds/bg_tonari_inside.png";
@@ -36,6 +37,11 @@ export function rememberFirstBrew(progress, cs, guided = true) {
       : pull.inZone ? "balanced" : pull.under ? "cool" : pull.over ? "hot" : null;
   }
   progress.firstBrew = { mix: { ...cs.mix }, guided, finish };
+  // 必修の一台だけを保存。LOAD後も同じ配合・炭の焼け具合・葉・温度から一度だけ調整する。
+  // 旧セーブと繰り返しレッスンには新しい操作を後付けしない。
+  if (guided && cs.onboarding && cs.mode === "tutorial" && cs.pullDone && !cs.failed) {
+    progress.firstBrew.careSession = JSON.parse(JSON.stringify(cs));
+  }
   save();
 }
 
@@ -54,7 +60,7 @@ export async function firstBrewOrder(progress) {
   return true;
 }
 
-export async function serveFirstBrew(progress) {
+async function serveInitialFirstBrew(progress) {
   const owner = state;
   // 操作レッスンを省いた人も、好みに応える配合は自分で決める。
   // 配合を保存してから、スミさんと仕上げる場面へ進む。
@@ -92,4 +98,52 @@ export async function serveFirstBrew(progress) {
   if (finish?.length && praiseAt >= 0) lines.splice(praiseAt, 1, ...finish);
   const result = await play({ ...original, lines: [...lines.slice(0, 2), ...reaction, ...lines.slice(2)] }, { bg: TONARI });
   return !result?.cancelled && state === owner;
+}
+
+export async function serveFirstBrew(progress) {
+  const owner = state;
+  if (!progress.firstBrew?.served) {
+    if (!await serveInitialFirstBrew(progress) || state !== owner) return false;
+    // 最初の感想と接客選択を保存してから調整へ。再開で報酬・選択を繰り返さない。
+    if (!progress.firstBrew.careSession) return true;
+    progress.firstBrew.served = true;
+    save();
+  }
+  const brew = progress.firstBrew;
+  if (brew.careSession && !brew.adjustment) {
+    if (!brew.careIntroRead) {
+      const intro = await play(brew.finish === "dry" ? "remake_first_brew_care_dry" : "remake_first_brew_care_intro", { bg: TONARI });
+      if (intro?.cancelled || state !== owner) return false;
+      brew.careIntroRead = true;
+      save();
+    }
+    // 操作途中は保存用の原本を変えない。中断時はこの調整の開始地点に戻る。
+    const cs = JSON.parse(JSON.stringify(brew.careSession));
+    cs.serviceRecipient = "お姉さん";
+    // 説明の鍵は工程（care）。既定の「最低1回吸って」ではなく、吸いは任意だと伝える。
+    cs.lessonHelp = { ...cs.lessonHelp, care: {
+      brief: "炭を替えて熱を戻す。吸って確かめるかは、そのあと決める",
+      detail: "スミ「吸われた一台は冷えていく。温度計を見て、替える炭の数と置き方を決めろ。替えたら戻していい。迷ったら一口吸え」",
+    } };
+    openBench(cs, { steps: [["care1", "調整"]], entryStep: "care" });
+    // 調整はこの1回だけなので、題は回数を付けない「調整」。
+    try { await runCare(cs, { round: 1, optionalPull: true, title: "調整" }); }
+    catch (error) { if (state !== owner) return false; throw error; }
+    if (state !== owner) return false;
+    const expression = mixExpression(cs, cs.care.temp);
+    brew.adjustment = { ...cs.care, coalsDetail: { ...cs.careCoals },
+      finish: cs.failed ? "failed" : expression.zone === "cold" && expression.aromaScale === 0 ? "dry"
+        : cs.care.inZone ? "balanced" : cs.care.under ? "cool" : "hot" };
+    delete brew.careSession;
+    save(); // 結果会話の途中から再開しても、2回目の調整をさせない。
+  }
+  retire(layers.screen.querySelector(":scope > .bench"));
+  if (brew.adjustment && !brew.careResultRead) {
+    const scene = DB.dialogues.remake_first_brew_care_result;
+    const result = await play({ ...scene, lines: [...scene.branches[brew.adjustment.finish], ...scene.lines] }, { bg: TONARI });
+    if (result?.cancelled || state !== owner) return false;
+    brew.careResultRead = true;
+    save();
+  }
+  return true;
 }
