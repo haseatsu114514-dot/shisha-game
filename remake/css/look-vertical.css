@@ -1634,3 +1634,36 @@ body.reduce-shake .vt-ct-flash { display: none; }
 .vt-planner-entry[data-kind="offer"] small, .vt-planner-entry[data-kind="booked"] small { color: #246747; }
 .vt-planner-empty { color: #80766f; font-size: 12px; }
 .vt-planner-final { grid-column: span 2; color: #6b3e58; background: #f1e3de; }
+
+/* 指で送れる欄の端だけに乗せる。欄の幅・高さや操作の当たり判定は本編が持つ。 */
+.vt-scroll-cues {
+  position: fixed; inset: 0; z-index: 991; overflow: clip; contain: strict;
+  pointer-events: none; user-select: none; --cue-ink: #784e8e; --cue-halo: #fff7ff;
+}
+.vt-scroll-cue { position: absolute; overflow: clip; pointer-events: none; }
+.vt-scroll-rail {
+  display: none; position: absolute; right: 4px; top: 12px; bottom: 12px; width: 3px;
+  border-radius: 3px; background: #ad92b8a8; box-shadow: 0 0 0 1px #fffb;
+}
+.vt-scroll-cue:is([data-up], [data-down]) .vt-scroll-rail { display: block; }
+.vt-scroll-rail::after {
+  content: ""; position: absolute; inset-inline: 0; top: var(--thumb-top); height: var(--thumb-size);
+  background: var(--cue-ink); border-radius: inherit;
+}
+.vt-scroll-cue::before, .vt-scroll-cue::after, .vt-scroll-sides::before, .vt-scroll-sides::after {
+  display: none; content: ""; position: absolute; box-sizing: border-box; width: 8px; height: 8px;
+  border: solid var(--cue-ink); border-width: 2.5px 2.5px 0 0;
+  filter: drop-shadow(0 1px 0 var(--cue-halo)) drop-shadow(0 -1px 0 var(--cue-halo));
+}
+.vt-scroll-cue[data-up]::before { display: block; right: 2px; top: 4px; transform: rotate(-45deg); }
+.vt-scroll-cue[data-down]::after { display: block; right: 2px; bottom: 4px; transform: rotate(135deg); }
+.vt-scroll-cue[data-left] .vt-scroll-sides::before { display: block; left: 3px; top: 50%; transform: translateY(-50%) rotate(-135deg); }
+.vt-scroll-cue[data-right] .vt-scroll-sides::after { display: block; right: 3px; top: 50%; transform: translateY(-50%) rotate(45deg); }
+
+/* 切れかけた種類の名前と矢印が重ならないよう、続きのある側だけ紙色に溶かす。 */
+.vt-scroll-cue.on-shop-filters .vt-scroll-sides {
+  position: absolute; inset: 0; background-image: var(--start-edge, none), var(--end-edge, none);
+  background-position: left, right; background-size: 21px 100%; background-repeat: no-repeat;
+}
+.vt-scroll-cue.on-shop-filters[data-left] { --start-edge: linear-gradient(to right, #f3edf5 48%, transparent); }
+.vt-scroll-cue.on-shop-filters[data-right] { --end-edge: linear-gradient(to left, #f3edf5 48%, transparent); }

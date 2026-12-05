@@ -9,6 +9,12 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-05 ゲーム内でスクロールできる欄の目印（SCUE01）
+
+| ID | 状態 | オーナー要望・対応 |
+|---|---|---|
+| SCUE01 | ✅ 本PR | ショップをはじめ、地図の行き先・スケジュール帳・設定・会話ログ・LIME・葉やレシピの一覧などで、縦に続くときは右端の細い位置バーと進める向きの矢印を出す。横に続く種類の札では左右の矢印を使う。全部収まる欄は目印を消し、購入ボタンや本文の広さを保つ。 |
+
 ## 2026-12-05 縦画面のショップの札・商品説明・会計を読みやすくする（SGR05〜SGR14・#4801）
 
 | ID | 状態 | オーナー要望・対応 |
