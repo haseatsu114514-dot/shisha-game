@@ -237,7 +237,11 @@ await suite("ch3-tournament", async check => {
           return setItem.call(this, key, raw);
         };
       });
+      // 連続する投票画面は同じ目印を使う。次の検査が前回の画面を拾わないよう、今の画面を待つ。
+      const currentBallot = await page.locator(t("votes")).elementHandle();
       await page.locator(t("continue")).click();
+      await currentBallot.waitForElementState("hidden");
+      await currentBallot.dispose();
     }
     await page.locator(t("result")).waitFor();
     const continuous = await get(page);
