@@ -1129,6 +1129,24 @@ for (const scenes of [
       scenes: [CH5_POST_ENDING.pending, CH5_TALK_SCENES.tsumugi, CH5_TALK_SCENES.minto, CH5_POST_ENDING.aftercare],
       unresolved: ["tsumugi", "minto"] });
   }
+  // 2026-12-05（Issue #4690）: 打ち上げの修羅場のお開きの後にスミさんの締めを読んでいれば（_ch5_party_sumi_cover）、
+  // スタッフロールの後には足さない（二度読まない）。話し直しを読み終えたら、そのまま締めのリザルトへ。
+  {
+    const save = credits(toCleared(["tsumugi", "minto"], { _ch5_after_party: true, _story_shuraba_unresolved: true,
+      _ch5_party_conflict: ["tsumugi", "minto"], _ch5_party_sumi_cover: true }));
+    const plan = chapterFivePostEndingPlan(routes, save);
+    assert.deepEqual(plan, { kind: "pending", scenes: [CH5_POST_ENDING.pending, CH5_TALK_SCENES.tsumugi, CH5_TALK_SCENES.minto],
+      unresolved: ["tsumugi", "minto"] }, "Sumi's talk was read at the party");
+    assert.equal(beginChapterFivePostEnding(save, plan), true, "a plan without the tail is valid");
+    for (const id of plan.scenes) { assert.equal(chapterFivePostEndingNext(save).id, id); assert.equal(completeChapterFivePostEnding(save, id), true); }
+    assert.equal(chapterFivePostEndingNext(save), null, "nothing follows the last talk");
+    assert.equal(save.flags._ch5.read[CH5_POST_ENDING.aftercare], undefined, "Sumi's talk is not read twice");
+  }
+  // 打ち上げで修羅場が起きなかったなら、スタッフロールの後の修羅場の後に、従来どおりスミさんの締めを一度。
+  {
+    const save = credits(toCleared(["mashiro", "rio"], { _ch5_after_party: true }));
+    assert.equal(chapterFivePostEndingPlan(routes, save).scenes.at(-1), CH5_POST_ENDING.aftercare);
+  }
   // ヌール＋地元の恋人の修羅場（ヌールはテレビ電話）の後: 二人とも反応済み。話し直しだけで、着信も反応も読み直さない。
   {
     const save = party(["noor", "tsumugi"], ["noor", "tsumugi"]);
