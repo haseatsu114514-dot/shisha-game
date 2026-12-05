@@ -35,12 +35,12 @@ RIGHT_EDGE = 640  # 人物はこの線より右に出さない（名前・一言
 SKIP = {"pakki"}  # マスコットは全身で見せるので、共通の配置のまま
 SAFE_TOP_IDS = {"master_hookah", "emil", "da_silva", "yoru", "sheikh", "mukai_master", "rei"}
 MAX_FRAME_WIDTH = {"da_silva": 900, "emil": 1024, "mukai_master": 1024}
-MIN_VERTICAL_WIDTH = {"dr_kemuri": 58, "hajime": 62, "naru": 88, "sumi": 80}  # 縦画面で他キャラと頭の大きさを揃える下限（#4853）。
+MIN_VERTICAL_WIDTH = {"dr_kemuri": 58, "hajime": 62, "naru": 88, "noor": 62.5, "sumi": 80}  # 縦画面で他キャラと頭の大きさを揃える下限（#4853）。noor はオーナー指示で気持ち大きめ（2026-12-06）。
 # 縦画面を見て、斜め向きや帽子・髪のボリュームに合わせて調整した原画上の中心。
 VERTICAL_FOCUS_X = {
     "dr_kemuri": 512,
     "emil": 537,
-    "hajime": 534,
+    "hajime": 509,
     "hiyori": 460,
     "naru": 490,
     "noor": 496,
