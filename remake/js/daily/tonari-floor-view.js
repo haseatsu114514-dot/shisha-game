@@ -27,7 +27,8 @@ import { floorVenue, floorVenueCommissionPercent } from "./floor-venues.js";
 import { CHAT_SPEAKERS } from "./floor-chats.js";
 import { glyph, guestArt } from "./tonari-floor-art.js";
 import { FLOOR_ART, artUrl, currentStage, floorArtPath, spotCenter } from "./tonari-floor-stage.js";
-import { unusualMobUrl } from "../../previews/portrait-stage/mob-art.mjs";
+import { floorGuestVisit, mobPortrait, mobUrl, unusualMobUrl } from "../../previews/portrait-stage/mob-art.mjs";
+import { readGalleryProgress, recordFloorGuest } from "../core/gallery-progress.js";
 
 /**
  * 検査用。manual を立てると実時間では進まず、api.tick(n) で刻みを送る。
@@ -158,7 +159,8 @@ export function runTonariFloor({
   const tableCount = r.tableCount;
   const speaker = visitor === "minto" ? "oneesan" : visitor;
   const visitorName = gameState && (speaker === "oneesan" || speaker === "samechan") ? displayName(speaker, gameState) : null;
-  const openNight = () => createFloorNight({ venue, seed, level, chapter, rainy, daytime: !night, visitor, visitorName, night: kind, dusk, floorPerks, staff });
+  const seenGuests = mount || tutorial ? undefined : readGalleryProgress().floorGuests;
+  const openNight = () => createFloorNight({ venue, seed, level, chapter, rainy, daytime: !night, visitor, visitorName, night: kind, dusk, floorPerks, staff, seenGuests });
   if (!mount && instantFloor()) {
     if (tutorial) return Promise.resolve({ tutorial: true, skipped: true });
     const opened = openNight();
@@ -187,7 +189,8 @@ export function runTonariFloor({
   // 客の絵は、どこでも「丸の中の顔」（全身は描かない）。本編の人物は顔アイコン
   const artOf = (guest, { happy = false } = {}) => {
     const who = guest.charId === "minto" ? "oneesan" : guest.charId;
-    const face = who ? faceIconUrl(who) : unusualMobUrl(guest.art, happy);
+    const portrait = seenGuests && mobPortrait(v.id, seed, guest, seenGuests);
+    const face = who ? faceIconUrl(who) : unusualMobUrl(guest.art, happy) || (portrait && mobUrl(happy ? portrait.happy : portrait.idle));
     if (!face) return guestArt(guest, { happy, art: guests });
     const img = el("img", { src: face, alt: "", decoding: "async", draggable: false });
     const node = el("span.tf-guest-art", { "aria-hidden": true, dataset: { party: 1 } }, [el("span.tf-person", { dataset: { i: 0, face: "true" } }, [img])]);
@@ -544,6 +547,13 @@ export function runTonariFloor({
         const guest = e.guestId ? state.guests[e.guestId] : null;
         switch (e.type) {
           case "arrive":
+            if (seenGuests && isCurrent() && guest) {
+              const record = floorGuestVisit(v.id, seed, guest, seenGuests);
+              if (record) {
+                guest.name = record.name;
+                recordFloorGuest(record.id, record.name);
+              }
+            }
             SE.doorbell();
             // 来店した客は、気分を吹き出しで言う
             pop(e.tableId, e.line, "say");

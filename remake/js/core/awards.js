@@ -10,7 +10,7 @@
 // - 試遊・確認用のページ（*-preview.html など）では記録しない。本編（index.html）だけが獲得できる。
 import { emit } from "./bus.js";
 import { parseCastSave } from "./legacy-cast-save.js";
-import { AWARDS, AWARD_BY_ID, AWARD_CHARACTERS, AUTO_AWARDS } from "./awards-data.js";
+import { AWARDS, AWARD_BY_ID, AWARD_CHARACTERS, AUTO_AWARDS, FLOOR_GUEST_AWARDS } from "./awards-data.js";
 import { readGalleryProgress } from "./gallery-progress.js";
 import { MINTO_CHEKIS } from "./minto-cheki-data.js";
 import { tierRecord } from "./play-tiers.js";
@@ -87,6 +87,7 @@ export const AWARD_CHECKS = Object.freeze({
   ch5_clear: s => chapterCleared(s, 5),
   first_lover: s => Array.isArray(s?.lovers) && s.lovers.length > 0,
   first_shift: s => FLOOR_FLAGS.some(key => floorNights(s, key) > 0),
+  ...Object.fromEntries(FLOOR_GUEST_AWARDS.map(({ id, count }) => [id, (_, progress) => Object.keys(progress?.floorGuests ?? {}).length >= count])),
   // 十投の腕前（上級の S）は daily/axe-bar.js の結果から授与する（段の記録には S が残らない）。
   // 砂上の一番乗りは chapters/ch4-camel-race.js から授与し、ここでは上級大会の最高記録が1位の保存から補う
   camel_win: s => [flagsOf(s)._camel_cups?.expert, flagsOf(s)._ch4_camel?.cups?.expert].some(cup => Number(cup?.best?.rank) === 1),
@@ -149,6 +150,7 @@ function progressAwards(progress) {
   }
   if ((progress?.keepsakes || []).some(id => SOLO_CHEKIS.has(id))) ids.push("minto_cheki");
   if (AWARD_CHECKS.purikura_book(null, progress)) ids.push("purikura_book");
+  for (const { id } of FLOOR_GUEST_AWARDS) if (AWARD_CHECKS[id](null, progress)) ids.push(id);
   return ids;
 }
 

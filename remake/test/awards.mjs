@@ -29,14 +29,14 @@ const events = [];
 on("award-earned", e => events.push(e.id));
 const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0; };
 
-// ---- 一覧: 65個（ゲーム系30・ユニーク系16・人ごと19）、IDは一意、絵と等級の杯がある
+// ---- 一覧: 68個（ゲーム系33・ユニーク系16・人ごと19）、IDは一意、絵と等級の杯がある
 {
-  assert.equal(D.AWARDS.length, 65);
-  assert.equal(D.AWARDS.filter(a => a.kind === "game").length, 30);
+  assert.equal(D.AWARDS.length, 68);
+  assert.equal(D.AWARDS.filter(a => a.kind === "game").length, 33);
   assert.equal(D.AWARDS.filter(a => a.kind === "unique").length, 16);
   assert.equal(D.AWARDS.filter(a => a.kind === "character").length, 19);
   assert.equal(D.AWARDS.filter(a => a.id.startsWith("lover_")).length, 0, "恋人は♥5に一本化（恋人は♥5でないとなれない）");
-  assert.equal(new Set(D.AWARDS.map(a => a.id)).size, 65, "ids are unique");
+  assert.equal(new Set(D.AWARDS.map(a => a.id)).size, 68, "ids are unique");
   // プラチナは4つ（2026-12-03 オーナー「プラチナも何種か欲しい　8股とか大変なやつで」）
   assert.deepEqual(D.AWARDS.filter(a => a.tier === "platinum").map(a => a.id), ["platinum", "board_all", "bonds_all", "all_awards", "lovers_8", "harem_clear"]);
   assert.equal(D.PLATINUM_TARGETS.length, 40);
@@ -103,6 +103,12 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
     assert(hasFile(D.awardIcon(a.id)), `${a.id}: icon file`);
     // 獲得前の判定は state から読むか、確定した所から授与する（SSS・手札のままで）。プラチナは自動
     assert(Object.hasOwn(A.AWARD_CHECKS, a.id) || ["craft_s", "craft_ss", "smoke_three_stars", "no_shuffle", "axe_ace", D.FIRST_AWARD].includes(a.id) || D.AUTO_AWARDS.some(r => r.id === a.id), `${a.id}: has a trigger`);
+  }
+  for (const { id, count, money } of D.FLOOR_GUEST_AWARDS) {
+    const seen = n => ({ floorGuests: Object.fromEntries(Array.from({ length: n }, (_, i) => [`guest-${i}`, `お客${i}`])) });
+    assert(!A.awardsMetBy(null, seen(count - 1)).includes(id));
+    assert(A.awardsMetBy(null, seen(count)).includes(id));
+    assert.deepEqual(D.AWARD_BY_ID[id].reward, { money });
   }
   for (const frame of Object.values(D.AWARD_FRAMES)) assert(hasFile(frame), `${frame} exists`);
   // プラチナの対象は人ごとのアワードを除く22個
@@ -384,9 +390,10 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   assert(!A.readAwards().earned.all_awards);
   assert.deepEqual(A.grantAward("lovers_8"), ["lovers_8"]);
   assert.deepEqual(A.grantAward("harem_clear"), ["harem_clear"]);
+  A.grantAwards(D.FLOOR_GUEST_AWARDS.map(({ id }) => id), { notify: false });
   assert.deepEqual(A.grantAward("board_all"), ["board_all", "all_awards"]);
   stats = A.awardStats();
-  assert.deepEqual([stats.earned, stats.total, stats.rate], [65, 65, 100]);
+  assert.deepEqual([stats.earned, stats.total, stats.rate], [68, 68, 100]);
 }
 
 // ---- 人ごとのアワードの名前と顔を出してよい人: 会った人だけ。シェイクは正体が明かされるまで伏せる
