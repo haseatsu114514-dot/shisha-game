@@ -1059,7 +1059,7 @@ html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-ver
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .equipment-family { font-size: var(--ph-sub); }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .bench-panel > div:has(> .equipment-set-preview) { grid-column: 1 !important; grid-row: 1 !important; min-width: 0; align-self: center; }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .bench-panel .equipment-set-preview {
-  display: flex !important; flex-direction: column; justify-content: center; gap: 2px; min-height: var(--ph-tap); margin: 0 !important; padding: 6px 22px !important; overflow: hidden;
+  display: flex !important; flex-direction: column; justify-content: center; gap: 2px; min-height: var(--ph-tap); max-height: none; margin: 0 !important; padding: 6px 22px !important; overflow: hidden;
   background: #221534 padding-box !important; border-style: solid !important; border-color: transparent !important; border-radius: 10px !important;
   border-image: url("../img/ui/craft-glass/panel.webp") 41 46 50 45 fill / 16.2px 18.2px 19.8px 18px / 2px stretch !important;
 }

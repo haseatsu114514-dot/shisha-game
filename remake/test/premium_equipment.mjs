@@ -8,7 +8,7 @@ globalThis.window ||= {};
 const store = new Map();
 globalThis.localStorage ||= { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) };
 
-const { DB } = await import("../js/core/data.js");
+const { DB, makingUrl } = await import("../js/core/data.js");
 const core = await import("../js/core/state.js");
 const read = name => JSON.parse(fs.readFileSync(new URL(`../../data/${name}.json`, import.meta.url), "utf8"));
 DB.flavors = read("flavors").flavors;
@@ -19,7 +19,8 @@ DB.recipes = read("recipes").recipes;
 DB.ngMixes = [];
 DB.dialogues = {};
 
-const { forSale } = await import("../js/daily/shop.js");
+const { forSale, equipmentProductArt } = await import("../js/daily/shop.js");
+const { SHOP_EQUIPMENT_ART } = await import("../js/daily/shop-equipment-art.js");
 const rig = await import("../js/daily/home-rig.js");
 const home = await import("../js/daily/home-shisha.js");
 const { EQUIP_WIDTH_FACTORS, EQUIP_THERMAL_SPECS, temperatureBands, temperatureFitness } = await import("../js/craft/temperature-model.js");
@@ -70,6 +71,47 @@ assert(careCoolingRate(warm) < careCoolingRate(strong));
 assert.equal(matchingEquipmentStyle(DB.equipById.suyaki_hiyori, DB.equipById.lotos_hagal), undefined);
 assert.equal(matchingEquipmentStyle(DB.equipById.kumogama_phunnel, DB.equipById.winkwink_hagal), equipmentStyle(DB.equipById.hagal_80beat));
 assert.equal(matchingEquipmentStyle(DB.equipById.silicone_bowl, DB.equipById.dr_kemuri_proto_hmd), equipmentStyle(DB.equipById.lotos_hagal));
+
+// 実際の商品描画を使い、基本形と自分で作った3器の固有ID・仕上げを守る。DOMだけを置き換える。
+{
+  const previousDocument = globalThis.document, previousNode = globalThis.Node, previousManifest = DB.manifest;
+  class ArtNode {
+    constructor(tag) { this.tag = tag; this.children = []; this.dataset = {}; this.style = {}; this.classList = { add() {} }; }
+    append(...children) { this.children.push(...children); }
+    setAttribute(name, value) { this[name] = value; }
+    addEventListener() {}
+  }
+  try {
+    globalThis.Node = ArtNode;
+    globalThis.document = { ...previousDocument, createElement: tag => new ArtNode(tag), createTextNode: text => Object.assign(new ArtNode("#text"), { textContent: text }) };
+    DB.manifest = JSON.parse(fs.readFileSync(new URL("../data/manifest.json", import.meta.url), "utf8"));
+    const expected = {
+      silicone_bowl: makingUrl("bowl_empty_silicone.png"), hagal_80beat: makingUrl("bowl_empty_phunnel.png"), suyaki_hagal: makingUrl("bowl_empty_clay.png"),
+      ...Object.fromEntries(["lotos_hagal", "tanukish_lid", "amaburst_hms", "flat_charcoal", "cube_charcoal"].map(id => [id, SHOP_EQUIPMENT_ART[id].url])),
+      dense_flat_charcoal: SHOP_EQUIPMENT_ART.flat_charcoal.url, dense_cube_charcoal: SHOP_EQUIPMENT_ART.cube_charcoal.url,
+      rokuro_tsutsu: makingUrl("bowl_empty_clay.png"), rokuro_wan: makingUrl("bowl_empty_clay.png"), rokuro_hira: makingUrl("bowl_empty_clay.png"),
+    };
+    const imageOf = node => node?.tag === "img" ? node : node?.children.map(imageOf).find(Boolean);
+    for (const [id, url] of Object.entries(expected)) {
+      assert(url, `${id} has a registered image`);
+      const art = equipmentProductArt(id), image = imageOf(art);
+      assert.equal(art?.dataset.productArt, id);
+      assert.equal(image?.src, url, `${id} must show its own product image`);
+      assert(Number.parseFloat(image.style.width) > 0 && Number.parseFloat(image.style.height) > 0, `${id} has a positive image size`);
+    }
+    assert.deepEqual(["rokuro_tsutsu", "rokuro_wan", "rokuro_hira"].map(id => equipmentProductArt(id).style.filter), [
+      "sepia(.6) saturate(1.7) hue-rotate(175deg) brightness(.82)",
+      "sepia(.56) saturate(1.4) hue-rotate(78deg)",
+      "saturate(1.2) brightness(1.2)",
+    ], "workshop bowls share the straight base and keep their individual finishes");
+    assert.equal(equipmentProductArt("missing-equipment"), null);
+  } finally {
+    globalThis.document = previousDocument;
+    if (previousNode === undefined) delete globalThis.Node; else globalThis.Node = previousNode;
+    DB.manifest = previousManifest;
+  }
+}
+console.log("PASS equipment artwork: 10 basic/pro items, 3 workshop IDs/finishes and unknown-item fallback");
 
 
 // 1. 品目: 価格・最初に並ぶ店の章・種類。旧パイプは廃止品のまま（旧セーブの返金処理が毎回のロードで使う）。

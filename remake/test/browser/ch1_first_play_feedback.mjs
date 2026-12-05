@@ -77,7 +77,7 @@ await suite("ch1-first-play-feedback", async check => {
       await id(page, "step-next").waitFor();
       const comment = id(page, "craft-feedback");
       const initial = await comment.evaluate(note => note.querySelector('.audience-page[data-on="true"]')?.textContent ?? note.textContent);
-      assert.match(initial, /短いタップで穴が浅くなった。少し長く押してから離そう/, "The first visible page gives Sumi's correction");
+      assert.equal(initial, "穴が浅いな。少し長く押せ", "The first visible page gives Sumi's correction");
     }
     await id(page, "step-details").click();
     assert.deepEqual(await page.evaluate(() => ({ perfect: cs.holes.tally.perfect, good: cs.holes.tally.good })),

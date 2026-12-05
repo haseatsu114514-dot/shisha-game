@@ -1109,7 +1109,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
           const candidates = [justCenter(downZone), beforeJust(downZone), keep, beforeJust(upZone), justCenter(upZone)];
           at = candidates.sort((a, b) => Math.abs(T + pullHeat(actionAt(a).delta) - goal) - Math.abs(T + pullHeat(actionAt(b).delta) - goal))[0];
         } else if (auto === "burn") {
-          at = justCenter(upZone); // テスト用: 右のジャスト上げ吸いを重ねて焦がす
+          at = upZone.to; // テスト用: 芯ではなく、最も熱が入る右端の上げ吸いを重ねて焦がす
         } else {
           at = rand(0, 1) < 0.5 ? 0.7 : 0.75;
           // 雑な吸い方の自動操作でも、焦がす一手は打たない（大会の敗北テストを安定させる）。

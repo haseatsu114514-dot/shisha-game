@@ -106,7 +106,11 @@ await suite('craft-phone-layout', async check => {
     // 配合: 葉の行は1行ぶんの高さ。左の列（器・予想・持ち）が下の列に食い込まない
     await start('() => QA.steps.stepMix(QA.cs)');
     await page.locator(t('mix-ok')).waitFor();
-    assert(await page.locator(t('mix-water-level')).isVisible(), '水位の確認を配合の中で読める');
+    const drawGauge = page.locator('.bench-right > .draw-feel-gauge');
+    assert(await drawGauge.isVisible(), '水で決めた吸い感を配合の中で読める');
+    const waterDraw = await page.evaluate(() => QA.cs.waterResult.drawFeel);
+    assert.equal(await drawGauge.locator('.draw-gauge-value').textContent(), waterDraw, '吸い感の表示が確定した水入れの結果と一致する');
+    assert.equal(await drawGauge.getAttribute('aria-label'), `現在の吸い感　${waterDraw}`, '読み上げでも確定した吸い感を確認できる');
     assert.equal(await page.locator('#toasts .water-level').isVisible(), false, '水位の知らせが工程レールを覆わない');
     await clean('配合: 空');
     if (grown) { // 一覧の頭は1行。記憶を開いても葉の行を押し下げない
