@@ -9,8 +9,10 @@ export function craftStylesReady(mode) {
   if (mode === "tournament") sheets.push("tournament");
   return withMinigameStyles(sheets);
 }
-// 本編の作業台は実際に長く待つときだけ漫画を出す。試遊の表示／読書記録は従来どおり。
+// 本編の作りパート内ではローディング漫画を出さない。試遊プレビュー（preview: true）だけ従来どおり。
 export function prepareBenchEntry(preparation, chapter, steps = [], { preview = false } = {}) {
+  const assetsReady = preparation.assetsReady || preparation;
+  if (!preview) return Object.assign(Promise.resolve(preparation), { assetsReady });
   const ready = withLoading(({ report }) => {
     if (steps.length) {
       let done = 0;
@@ -22,10 +24,10 @@ export function prepareBenchEntry(preparation, chapter, steps = [], { preview = 
     }
     return preparation;
   }, {
-    label: "作業台を準備しています…", activity: !preview,
+    label: "作業台を準備しています…", activity: false,
     // Comics unlock per character: only those whose whole cast the player has met (loading-comics.js).
-    ...gameLoadingOptions(state, { chapter: chapter || 1, record: !preview }),
+    ...gameLoadingOptions(state, { chapter: chapter || 1, record: false }),
   });
   // Downstream step preparation still waits for the actual assets separately.
-  return Object.assign(ready, { assetsReady: preparation.assetsReady || preparation });
+  return Object.assign(ready, { assetsReady });
 }

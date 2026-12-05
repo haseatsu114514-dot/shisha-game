@@ -612,6 +612,7 @@ export async function visitChar(charId, { welcome = null, signal = null } = {}) 
     if (bondAfter) {
       try { await loadBondAfterScenes(DB); } catch { bondAfter = null; }
       if (!live()) return false;
+      refreshPlaceCue(charId);
     }
     const afterChapter = afterChapterVisitDue(charId);
     // 正体がつながる回・途中の質問を読む来店では、章の間だけの会話は次の来店へ残す（下の分岐の順と同じ）。

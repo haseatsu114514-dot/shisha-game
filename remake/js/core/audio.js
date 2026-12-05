@@ -1174,6 +1174,38 @@ for (const [id, level] of Object.entries(SYNTH_SE_GAIN)) {
   SE[id] = (...args) => playSynthWithGain(level, play, ...args);
 }
 
+// 穴あけの「刺す」音（#4874）。オーナー所見「音がリアルだけど『パチッ』という感じで気持ちよさが足りない」。
+// 新しい音は作らず、リポジトリにある既存の録音だけで組む: 刺す録音（foil_puncture）を押し込みの深さで高さ・強さを変え、
+// 押し込みが深いほど低い「コッ」（hms_knock）の芯を下に重ね、EXCELLENT／GOOD の時だけ少し遅れて確認音（ラクダレースの perfect_confirm／
+// good_confirm）を足す。引数なしの SE.foilPunch() は従来どおり刺す録音1つだけ（ほかの呼び出しと検査を変えない）。
+const FOIL_FILE = "foil_puncture.wav", FOIL_BODY = ["hms_knock_01.wav", "hms_knock_02.wav"];
+const FOIL_CONFIRM = { perfect: { file: "camel_race/perfect_confirm.wav", gain: .28, rate: 1 }, good: { file: "camel_race/good_confirm.wav", gain: .13, rate: 1.1 } };
+const FOIL_VOICING = Object.freeze({
+  shallow: { rate: 1.25, gain: .55, body: 0, bodyRate: 1 },
+  small: { rate: 1, gain: 1, body: .3, bodyRate: 1.15 },
+  wide: { rate: .88, gain: 1.05, body: .55, bodyRate: 1 },
+  large: { rate: .78, gain: 1.1, body: .85, bodyRate: .88 },
+});
+const foilLayerFiles = () => [...FOIL_BODY, ...Object.values(FOIL_CONFIRM).map(({ file }) => file)];
+const plainFoilPunch = SE.foilPunch;
+SE.foilPunchWarm = () => { if (seEnabled()) foilLayerFiles().forEach(loadSeBuffer); };
+SE.foilPunch = (info) => {
+  const voicing = info && FOIL_VOICING[info.depth];
+  if (!voicing) return plainFoilPunch();
+  if (!seEnabled()) return;
+  if (!seBuffers.has(FOIL_FILE)) { foilLayerFiles().forEach(loadSeBuffer); return plainFoilPunch(); }
+  const jitter = () => 1 + (Math.random() - .5) * .06; // 連打しても同じ音の繰り返しに聞こえないよう、高さを少しだけ揺らす
+  recordedVoice(FOIL_FILE, { gain: voicing.gain, rate: voicing.rate * jitter() });
+  const layer = (file, options) => { if (!recordedVoice(file, options)) loadSeBuffer(file); };
+  if (voicing.body) {
+    const ready = FOIL_BODY.filter((file) => seBuffers.has(file));
+    if (ready.length) layer(ready[Math.floor(Math.random() * ready.length)], { gain: voicing.body, rate: voicing.bodyRate * jitter(), delay: .008 });
+    else FOIL_BODY.forEach(loadSeBuffer);
+  }
+  const confirm = info.depth !== "shallow" && FOIL_CONFIRM[info.kind];
+  if (confirm) layer(confirm.file, { gain: confirm.gain, rate: confirm.rate, delay: .03 });
+};
+
 export function playSe(id, ...args) {
   const key = String(id || "").replace(/_([a-z])/g, (_, c) => c.toUpperCase());
   (SE[key] || SE[id] || (() => {}))(...args);

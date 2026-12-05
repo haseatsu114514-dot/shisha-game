@@ -195,8 +195,8 @@ export function buildWorkerScene(cs) {
     mental = "steady"; root.dataset.mental = mental;
     caption.textContent = WORKER_STEPS[step] || "一台を仕上げる";
     applyFace();
-    // 装飾だけを切り替える呼出しでも、必要な工程画像だけを裏で用意する。
-    void prepare(step);
+    // 装飾だけを切り替える呼出しでも、必要な工程画像だけを裏で用意する（縦画面の非表示作業窓では通信・デコードを省く）。
+    if (globalThis.document?.documentElement?.dataset?.vt !== "on") void prepare(step);
   }, punch(event) {
     if (root.dataset.step === "holes") holes.punch(event);
   }, setWater(value) {

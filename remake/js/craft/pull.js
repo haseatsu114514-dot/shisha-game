@@ -9,9 +9,9 @@ import { growthPerks, growthFeature, useGrowthInsurance, growthSkill, growthLess
 // 温度計の一番上で焦げ、熱管理で冷え切り、赤い葉が0枚になると、その一台はダメになる（TH82）。一度に吸えるのは5回まで（TH94）。
 // 吸いすぎ・過熱での吸い出しは、はじめの体力も削って疲れ（針が速く、成功帯が狭い）が付く（TH29）。
 // 人によって狙いが違うので、EXCELLENT・GOOD の判定は出さない。吸うと温度計の横に上下の印だけが出る（TH36）。
-// 左の作業風景に温度計、右に半円ダイヤル。両端の赤が強い吸い、内側ほど弱い吸い。
+// 左の作業風景に温度計、右に半円ダイヤル。色は温度で統一し、左の青が低温（下げ吸い）、右の赤が高温（上げ吸い）。
 // TH61: 真円の半円と中央から振れる細い針。止めたら一口を吸い終えるまで固定する。
-// 縦画面の凡例は、温度変化の向きと両端ほど作用が強いことを示す。
+// 縦画面の凡例も温度変化の向き（左＝青で下げる、右＝赤で上げる）と強さに揃える。
 // 熱管理では、立ち上げから吸われて消耗した炭を交換する。交換する炭は最初の炭焼きのときに一緒に焼いておいたものをトングで持ってくる。
 // 炭焼きは挟まず、焼け具合は最初の炭焼きと同じで、それで戻る熱と持ちが変わる（TH39・#2213）。
 import { el, sleep, clamp, rand } from "../core/util.js";
@@ -282,8 +282,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   const dial = el("div.pull-dial", { role: "img", "aria-label": "吸い出しのメーター", dataset: { downEnd: zones[0].to, keepEnd: zones[1].to, cellCount },
     html: `<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
     <defs>${mode.drift ? `<linearGradient id="dial-grad-${id}" x1="0" x2="1" y1="0" y2="0">
-      <stop offset="0" stop-color="#ff604a"/><stop offset="${grad(.59)}" stop-color="#206bb9"/><stop offset="${grad(1.12)}" stop-color="#454a69"/>
-      <stop offset=".5" stop-color="#887c70"/><stop offset="${gradR(1.12)}" stop-color="#714341"/><stop offset="${gradR(.59)}" stop-color="#ff7525"/><stop offset="1" stop-color="#ff431b"/>
+      <stop offset="0" stop-color="#1a56cc"/><stop offset="${grad(.59)}" stop-color="#3c8fe8"/><stop offset="${grad(1.12)}" stop-color="#647bb0"/>
+      <stop offset=".5" stop-color="#887c70"/><stop offset="${gradR(1.12)}" stop-color="#9e5a46"/><stop offset="${gradR(.59)}" stop-color="#ff7525"/><stop offset="1" stop-color="#ff431b"/>
     </linearGradient>` : pullHeatGradient(`dial-grad-${id}`, DIAL.cx - DIAL.r1, DIAL.cx + DIAL.r1)}
     <radialGradient id="dial-shade-${id}" cx=".5" cy="1" r=".72">
       <stop offset=".35" stop-color="#000" stop-opacity=".34"/><stop offset=".72" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".26"/>
@@ -349,6 +349,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   const moveNeedle = (at) => {
     setAttr(needle, "transform", `rotate(${((at - 0.5) * 180).toFixed(2)} ${DIAL.cx} ${DIAL.cy})`);
     setData(needle, "pos", (at * 100).toFixed(2));
+    needle._onMove?.(at);
     const landing = stopPosition(at);
     const zone = zones.find(z => landing >= z.from && landing <= z.to) || zones[1];
     if (currentZone.dataset.zone !== zone.id) currentZone.dataset.zone = zone.id;
@@ -414,20 +415,20 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       : temp > high ? ["熱い", "hot"] : mode.drift && temp <= COLD_OUT + 0.08 ? ["冷え切りそう！", "cold"] : ["ぬるい", "cool"];
   };
   const focusNote = renewal && mode.store === "pull" ? steamFocusNote(cs) : null;
-  // 針が動く間は毎フレーム呼ばれる。状態の一語・札は、中身が変わった時だけ作り直す（#3500 F-1）。
-  let readoutKey = "", tagsKey = "", shownCompleted = -1;
+  // 針が動く間は毎フレーム呼ばれる。状態の一語・札・行き先予告は、値が変わった時だけ更新する（#3500 F-1）。
+  let readoutKey = "", tagsKey = "", destKey = "", shownCompleted = -1;
   let deepHovered = false, deepFocused = false;
-  const render = () => {
-    const canPull = running && !drawing && !finished && !failed && pulls < MAX_PULLS;
-    const showDestination = canPull && !gameClock.paused && !choosing;
+  const renderDestination = () => {
     // 狙う帯はカウントダウン中から見せる。針の予告と入力は開始後だけ。
-    const showAim = !mode.drift && !drawing && !finished && !failed && pulls < MAX_PULLS && !choosing && !gameClock.paused;
+    const showAim = !drawing && !finished && !failed && pulls < MAX_PULLS && !choosing && !gameClock.paused;
+    const showDestination = running && showAim;
     updateRainbowAim(showAim);
-    thermometer.update(T);
-    setBenchTemperature(cs, T);
     if (showDestination) {
       const deep = deepHovered || deepFocused;
       const landing = deep ? stopPosition(pos) : landingAt(pos);
+      const key = `1|${landing.toFixed(4)}|${deep}|${T.toFixed(4)}|${pulls}|${cs.leaf.hp}`;
+      if (key === destKey) return;
+      destKey = key;
       const delta = deep ? LESSON_TUNING.deepHeat : actionAt(landing).delta;
       const predicted = predictPullTemperature(landing, pullHeat(delta), deep);
       thermometer.preview(predicted);
@@ -440,11 +441,19 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         : pulls + 1 > safeLimit && cs.leaf.hp <= 1 ? "これ以上吸うと、最後の葉が抜けそうだ"
         : pulls + 1 > safeLimit ? "次の一口から葉を傷めそうだ" : "");
     } else {
+      if (destKey === "0") return;
+      destKey = "0";
       thermometer.preview(null);
       setText(destination, "");
       setData(destination, "tone", "");
       if (omen) setText(omen, "");
     }
+  };
+  const render = () => {
+    const canPull = running && !drawing && !finished && !failed && pulls < MAX_PULLS;
+    thermometer.update(T);
+    setBenchTemperature(cs, T);
+    renderDestination();
     if (choosing) return;
     // 虹の成功演出は温度計と同じ帯を使う。
     // 今の温度を短い一語で。温度計の印と同じ色にする。
@@ -525,8 +534,10 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       T = clamp(coreTemp + wobble(), 0, 1);
       if (checkTemperature()) return;
       followDriftRank(current);
+      render();
+    } else {
+      renderDestination();
     }
-    render();
     raf = requestAnimationFrame(loop);
   };
   gameClock.onPauseChange?.((paused) => {
@@ -656,11 +667,12 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     }
     return Object.values(closest).map(({ stop }) => stop);
   }
-  // 吸い出しの温度は針を待つ間は一定。案内は押せる状態が切り替わった時だけ更新する。
+  // 吸い出しの温度は針を待つ間は一定。案内は帯の表示状態が切り替わった時だけ更新する。
   let aiming = false, rainbowStop = null, guidanceBands = null;
   function updateRainbowAim(ready) {
     if (!rainbowAim || ready === aiming) return;
     aiming = ready;
+    destKey = "";
     const nextBands = ready ? nextPullBands() : null;
     guidanceBands = nextBands;
     const moves = nextBands ? cellMoves() : [];

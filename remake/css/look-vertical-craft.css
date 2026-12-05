@@ -352,26 +352,34 @@
 /* 目印と穴は本編の盤（.foil-target-plane。箔の絵に対して 3% 上）と同じ所に置く */
 .vtc-foil-plane, .vtc-foil-dots { position: absolute; inset: -3% 0 3%; }
 .vtc-foil-plane { pointer-events: none; }
-.vtc-foil-marks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.vtc-foil-marks, .vtc-foil-live { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.vtc-foil-live { pointer-events: none; will-change: transform; }
 /* 目印（CRN20）: アルミの銀と光の金に埋もれないよう紫に白い縁。開けた穴（黒）とも、針先（水色）とも色で分ける */
-.vtc-foil-marks .vtc-todo { fill: #8a5cff; stroke: #fff; stroke-width: 0.8; filter: drop-shadow(0 0 1.2px #0b0812cc); } .vtc-foil-marks .vtc-todo.later { opacity: 0.5; }
-.vtc-foil-marks .vtc-target rect { fill: #8a5cff38; stroke: #fff; stroke-width: 2.2; filter: drop-shadow(0 0 1px #2a1260) drop-shadow(0 0 3px #b48cff); }
+.vtc-foil-marks .vtc-todo { fill: #8a5cff; stroke: #fff; stroke-width: 0.9; } .vtc-foil-marks .vtc-todo.later { opacity: 0.5; }
+.vtc-foil-marks .vtc-target rect { fill: #8a5cff38; stroke: #fff; stroke-width: 2.2; filter: drop-shadow(0 0 1px #2a1260) drop-shadow(0 0 2.4px #b48cff); }
 .vtc-foil-marks .vtc-ideal { fill: #0b081240; stroke: #fff; stroke-width: 1; stroke-dasharray: 1.6 1.2; }
 @media (prefers-reduced-motion: no-preference) { .vtc-foil-marks .vtc-target rect { animation: vtc-target-pulse 1.1s ease-in-out infinite; } }
-@keyframes vtc-target-pulse { 50% { stroke-width: 1.4; fill: #8a5cff14; } }
-.vtc-foil-marks .vtc-hole { fill: #0b0812; stroke: #fbf4e0; stroke-width: 0.7; } .vtc-foil-marks .vtc-hole.good { stroke: #ffe2a6; stroke-width: 1; filter: drop-shadow(0 0 2px #ffcf6b); }
+@keyframes vtc-target-pulse { 50% { opacity: 0.62; } }
+.vtc-foil-marks .vtc-hole { fill: #0b0812; stroke: #fbf4e0; stroke-width: 0.7; } .vtc-foil-marks .vtc-hole.good { stroke: #ffe2a6; stroke-width: 1.1; }
 /* 「刺す」と同じ道具を輪の外に置き、銀色の箔の上でも刺す中心が見えるようにする。 */
 .vtc-needle { --needle-ink: #102637; --needle-cyan: #5ee6ff; }
 .vtc-needle.resting { opacity: 0.85; }
 .vtc-needle .vtc-tip-rim { fill: none; stroke: var(--needle-ink); stroke-width: 4; }
 .vtc-needle .vtc-tip { fill: none; stroke: var(--needle-cyan); stroke-width: 1.9; }
 .vtc-needle-tool { fill: var(--needle-cyan); stroke: var(--needle-ink); stroke-width: 6; stroke-linejoin: round; paint-order: stroke fill; }
-.vtc-foil-marks .vtc-grow { fill: #0b0812; stroke: #fff; stroke-width: 0.8; } .vtc-foil-marks .vtc-grow.good { stroke: #ffe2a6; stroke-width: 1.3; filter: drop-shadow(0 0 3px #ffcf6b); }
-.vtc-foil-marks .vtc-grow.over { stroke: #ff6b5e; stroke-width: 1.3; }
+.vtc-foil-live .vtc-grow { fill: #0b0812; stroke: #fff; stroke-width: 0.8; } .vtc-foil-live .vtc-grow.good { stroke: #ffe2a6; stroke-width: 1.6; }
+.vtc-foil-live .vtc-grow.over { stroke: #ff6b5e; stroke-width: 1.4; }
+/* 押し具合の環（#4874）: 針先のまわり。押している長さ（0〜満了）に比例して一周ぶん満ち、帯の色（白＝浅い・金＝ちょうどいい・赤＝深い）が針先で分かる。
+   針先の輪（水色）の外に出るので、育つ穴が輪の内側に隠れても深さが見える。育つ穴のにじみは filter を使わない半透明の太い輪 */
+.vtc-foil-live .vtc-press-track { fill: none; stroke: #0b0812; stroke-opacity: 0.45; stroke-width: 2.6; }
+.vtc-foil-live .vtc-press-arc { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+.vtc-foil-live .vtc-press-arc.good { stroke: #ffd36e; } .vtc-foil-live .vtc-press-arc.over { stroke: #ff5a4a; }
+.vtc-foil-live .vtc-grow-halo { fill: none; stroke: #ffffff55; stroke-width: 2.4; }
+.vtc-foil-live .vtc-grow-halo.good { stroke: #ffcf6bb3; } .vtc-foil-live .vtc-grow-halo.over { stroke: #ff6b5eb3; }
 /* 前回の穴の開け直し: 押した穴は開け直す印（金の輪） */
 .vtc-redo { position: absolute; width: 10%; height: 10%; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center; touch-action: manipulation; }
-.vtc-redo i { width: 30%; height: 30%; border-radius: 50%; background: #0b0812; box-shadow: 0 0 0 calc(0.15 * var(--u)) #fbf4e0; }
-.vtc-redo[data-depth="shallow"] i { width: 15%; height: 15%; } .vtc-redo[data-depth="wide"] i { width: 40%; height: 40%; } .vtc-redo[data-depth="large"] i { width: 50%; height: 50%; }
+.vtc-redo i { width: 42%; height: 42%; border-radius: 50%; background: #0b0812; box-shadow: 0 0 0 calc(0.15 * var(--u)) #fbf4e0; }
+.vtc-redo[data-depth="shallow"] i { width: 16%; height: 16%; } .vtc-redo[data-depth="wide"] i { width: 64%; height: 64%; } .vtc-redo[data-depth="large"] i { width: 86%; height: 86%; }
 .vtc-redo[aria-pressed="true"] { box-shadow: 0 0 0 calc(0.25 * var(--u)) #ffe2a6, 0 0 calc(1.2 * var(--u)) #ffcf6b; }
 /* 判定の文字（本編の .stamp）: 絵の上に小さな札で出し、少しすると薄くなる */
 .vtc-judges { position: absolute; z-index: 2; left: 0; right: 0; bottom: 100%; margin-bottom: calc(0.6 * var(--u)); display: flex; justify-content: center; pointer-events: none; }
@@ -384,7 +392,7 @@
 /* 「刺す」（真ん中の大きな丸。中心はパネルの下から --hold-y）。位置の --hp は前の点の輪の大きさのまま（ボタンの位置を変えない） */
 .vtc-hp { --hb: var(--hold); --hp: calc(var(--hold) * 1.45); --hy: calc(var(--cp) - var(--hold-y) - var(--hp) / 2); }
 .vtc-poke { --fill: 0; left: 50%; top: calc(var(--hy) + (var(--hp) - var(--hb)) / 2); width: var(--hb); height: var(--hb); margin-left: calc(var(--hb) / -2); overflow: hidden;
-  scale: calc(1 - var(--fill) * 0.1); transition: transform 0.1s, scale 0.08s linear; }
+  scale: calc(1 - var(--fill) * 0.16); transition: transform 0.1s, scale 0.08s linear; }
 .vtc-poke::after { content: ""; position: absolute; z-index: 2; inset: 0; border-radius: 50%; pointer-events: none; box-shadow: inset 0 calc(var(--fill) * 1.2 * var(--u)) calc(var(--fill) * 2.6 * var(--u)) #0b0812cc; }
 .vtc-poke .vtc-lab { font-size: calc(var(--hb) * 0.12); }
 /* 押すと色が下から一気に満ち（本編の「浅い」の長さで）、満ちたら金に光って弾む（ここで離す）。深すぎると赤 */
@@ -400,15 +408,16 @@
 .vtc-poke.live-press[data-zone="good"] { animation: vtc-hole-full 0.22s ease-out; }
 .vtc-poke[data-zone="over"] { box-shadow: 0 0 0 calc(0.35 * var(--u)) #ff6b5e, 0 0 calc(3.4 * var(--u)) #ff6b5e99, 0 calc(1.4 * var(--u)) calc(2.6 * var(--u)) #000b; }
 .vtc-poke[data-zone="over"] .vtc-fill { background: linear-gradient(0deg, #ff3b2e, #ff9a8f); opacity: 0.75; animation: vtc-hole-over 0.3s steps(2) infinite; }
-@keyframes vtc-hole-full { 0% { scale: calc(1 - var(--fill) * 0.1); } 45% { scale: 1.07; } 100% { scale: calc(1 - var(--fill) * 0.1); } }
+@keyframes vtc-hole-full { 0% { scale: calc(1 - var(--fill) * 0.16); } 45% { scale: 1.07; } 100% { scale: calc(1 - var(--fill) * 0.16); } }
 @keyframes vtc-hole-over { 50% { opacity: 0.45; } }
 .vtc-poke.res-good { animation: vtc-res-good 0.5s ease-out; } .vtc-poke.res-off { animation: vtc-res-off 0.4s ease-out; }
 @keyframes vtc-res-good { 0% { box-shadow: 0 0 0 0 #ffe2a6, 0 0 calc(3 * var(--u)) #ffcf6b; } 100% { box-shadow: 0 0 0 calc(2.4 * var(--u)) #ffe2a600, 0 0 calc(3 * var(--u)) #ffcf6b00; } }
 @keyframes vtc-res-off { 20% { translate: calc(-0.6 * var(--u)) 0; } 45% { translate: calc(0.5 * var(--u)) 0; } 70% { translate: calc(-0.3 * var(--u)) 0; } 100% { translate: 0 0; } }
 /* 刺す（試作の needle）: 押し具合で道具の先の方へ突き出て、離すと戻る。深すぎるとさらに沈む */
-.vtc-tool-needle .vtc-gl-needle { transform: translateY(calc(var(--level, 0) * 7px - 3px)); transition: transform 0.2s var(--ease-out); }
+/* 針の絵は押し具合（--fill: 押している長さ 0〜満了）に比例して先へ突き出る。旧版は 0.12 秒で頭打ち（--level）だった（#4874） */
+.vtc-tool-needle .vtc-gl-needle { transform: translateY(calc(var(--fill, 0) * 13px - 3px)); transition: transform 0.2s var(--ease-out); }
 .vtc-poke.live-press .vtc-tool-needle .vtc-gl-needle { transition: none; }
-.vtc-poke[data-zone="over"] .vtc-tool-needle .vtc-gl-needle { transform: translateY(8px); }
+.vtc-poke[data-zone="over"] .vtc-tool-needle .vtc-gl-needle { transform: translateY(calc(var(--fill, 0) * 13px - 3px)); }
 /* 開けた穴の数（左下） */
 .vtc-hole-count { position: absolute; inset: auto auto calc(1.4 * var(--u)) calc(1.6 * var(--u)); display: flex; align-items: baseline; gap: calc(0.3 * var(--u)); padding: calc(0.3 * var(--u)) calc(1.1 * var(--u)) calc(0.4 * var(--u)) calc(0.9 * var(--u));
   border-radius: calc(2 * var(--u)); background: #ffffff0d; color: #fff; font-variant-numeric: tabular-nums; pointer-events: none; }
@@ -636,18 +645,20 @@
 /* 吸い出し。試作と同じ半円・マウスピース・葉・提供の灯り。 */
 .vtc-pull-controls { --pill:calc(4.6 * var(--u)); --puff:min(calc(14 * var(--u)),calc(var(--cp) * .45)); --pull-button-size:calc(var(--puff) - 2.5 * var(--u)); color:white; text-align:center; }
 .vtc-pull-legend { position:absolute; inset:0 var(--edge) auto; display:grid; grid-template-columns:repeat(3, 1fr); color:#fff4ee; font-size:calc(1.38 * var(--u)); font-weight:700; line-height:1.3; }
-.vtc-pull-legend span:first-child { color:#a9d7ff; }
-.vtc-pull-legend span:last-child { color:#ffc49f; }
+.vtc-pull-legend span:first-child { color:#8ecbff; }
+.vtc-pull-legend span:last-child { color:#ffaa8c; }
 .vtc-pull-dial { position:absolute; --base:calc(var(--low) + var(--pill) + .8 * var(--u) + var(--puff) * .25);
   left:50%; bottom:var(--base); width:min(90%, calc((var(--cp) - var(--base) - 1.85 * var(--u)) * 212 / 112));
   aspect-ratio:212/112; transform:translateX(-50%); }
-/* 外枠が吸い出しを表示中も本編で採点・入力を扱う。裏の針、作業風景、温度計の描画だけを休む。 */
+/* 外枠が吸い出し・穴あけを表示中も本編で採点・入力を扱う。裏の盤・針・作業風景・温度計の描画だけを休む。 */
 .bench[data-portrait-pull] :is(.pull-play, .pull > .thermo, .bench-worker) { content-visibility:hidden; }
+.bench[data-portrait-holes] :is(.holes, .bench-worker) { content-visibility:hidden; }
 .vtc-pull-bands, .vtc-pull-pointer { position:absolute; inset:0; pointer-events:none; }
 /* 試作の針の軸 (100,100) は viewBox (-6,-2,212,112) のこの位置。帯の上で針の層だけを回す。 */
 .vtc-pull-pointer { transform-origin:50% 91.07142857%; will-change:transform; }
 .vtc-pull-dial :is(.vtc-pull-lines, .vtc-pull-rim) { stroke:#110c18; stroke-width:1; }
-.vtc-pull-dial .needle path { fill:white; filter:drop-shadow(0 0 2px #ffc978); }
+.vtc-pull-dial .needle path { fill:white; }
+.vtc-pull-dial .needle .needle-glow { fill:#ffc97866; stroke:#ffc97855; stroke-width:2.4; stroke-linejoin:round; }
 .vtc-pull-actions button { color:white; font-size:calc(1.65 * var(--u)); }
 .vtc-pull-actions [data-test="vt-pull-stop"] { padding:calc(1.4 * var(--u)); align-content:center; gap:0; box-sizing:border-box; }
 .vtc-pull-actions [data-test="vt-pull-serve"]:disabled { opacity:.55; }

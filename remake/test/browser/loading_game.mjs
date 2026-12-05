@@ -3,7 +3,7 @@
 // - boot is a fixed point: players read one comic and tap (or press Enter) to open the title;
 // - chapter starts and resumes (core/ui.js withChapterLoading) show it every time;
 // - scene loading can share the comic gate and resumes automatically after a visible minimum.
-// - genuinely slow workbench loads still use the comic.
+// - in-game workbench entry does not show a comic gate (craft/loading.js); optional activity comics still never block ready assets.
 // - the gallery's picture wait stays the small inline notice.
 // Automated browsers keep the old behaviour (plain boot gate, small notices), so every other browser
 // check reaches the title and its scenes as before.
@@ -249,11 +249,9 @@ await check("workbench-warm-and-slow-with-retry", async page => {
     const assets = new Promise((_, reject) => { window.__failBench = () => reject(new Error("offline")); });
     window.__benchDone = window.__waitBench(assets, 1).catch(error => error.message);
   });
-  await page.locator(".vn-loading").waitFor();
-  await page.locator(".loading-gate").waitFor();
-  assert.equal(await page.locator(".vn-loading").count(), 0, "The actual long wait escalates once");
-  assert.equal(await page.locator("#stage > #screen").evaluate(node => node.inert), true);
-  assert.equal(await page.locator(".loading-gate.is-ready").count(), 0, "Not ready while assets are pending");
+  await page.waitForTimeout(1800);
+  assert.deepEqual(await page.evaluate(() => window.__benchCalls), [], "In-game workbench entry does not open a loading comic gate");
+  assert.equal(await page.locator(".loading-gate, .vn-loading").count(), 0);
   await page.evaluate(() => window.__failBench());
   assert.equal(await page.evaluate(() => window.__benchDone), "offline");
   assert.equal(await page.locator(".loading-gate, .vn-loading").count(), 0);
@@ -262,16 +260,12 @@ await check("workbench-warm-and-slow-with-retry", async page => {
     const assets = new Promise(resolve => { window.__finishBench = () => resolve("ready"); });
     window.__benchDone = window.__waitBench(assets, 1);
   });
-  await page.locator(".loading-gate").waitFor();
-  await page.locator(".loading-panels img").first().waitFor();
-  await page.evaluate(() => window.__finishBench());
-  await page.locator(".loading-gate.is-ready").waitFor();
-  assert.equal(await page.locator(".loading-panels img").count(), 2);
-  await page.keyboard.press("Enter");
-  assert.equal(await page.evaluate(() => window.__benchDone), "ready");
+  await page.waitForTimeout(400);
   assert.equal(await page.locator(".loading-gate, .vn-loading").count(), 0);
+  await page.evaluate(() => window.__finishBench());
+  assert.equal(await page.evaluate(() => window.__benchDone), "ready");
+  assert.deepEqual(await page.evaluate(() => window.__benchCalls), []);
   // If the actual assets beat the optional comic download, do not keep the player on this gate.
-  await page.waitForTimeout(2100); // Do not reuse the comic just read.
   let releaseArt, startedArt;
   const holdArt = new Promise(resolve => { releaseArt = resolve; });
   const artRequested = new Promise(resolve => { startedArt = resolve; });
