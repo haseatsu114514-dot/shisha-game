@@ -893,19 +893,16 @@
    "note": "昼版と同じ構図・同じ画素数で、照明だけ夜にした版（手描きの画風）。"
   },
   "bg_osu_map_tall_day.png": {
-   "place": "osu_map_tall",
-   "time": "day",
-   "weather": "",
-   "size": [
-    2048,
-    2048
-   ],
-   "luma": 154,
-   "blob": "65d57b28c3f265f26f366ac2ddc8f655e6292e60",
-   "accepted": "2026-12-05 MSV07 オーナー「全体にしたときに縦幅の余白を埋めたい」: 縦画面の地図だけで使う正方形 2048x2048（16:9 の地図を縦の真ん中 21.875〜78.125% に置き、上下を描き足した。横画面・会話の背景は 16:9 の bg_osu_map_day/night のまま）",
-   "prompt": "asset_sources/map-osu-regen-4772/regen.py の tall（記録は originals/log.jsonl）",
-   "note": "bg_osu_map_day の上へ高架の線路と川の続き・オフィスやマンションの街区・小さな公園、下へ住宅街・遊び場・小さな運河と歩道橋を描き足した昼版。真ん中の帯は bg_osu_map_day と同じ絵で、ずれは0px。緑は本物の繁華街らしく少なく、木は公園・寺社の境内・川沿い・広い通りの並木だけ（道や広場・屋上・店先に立つ丸い木は描かない。2026-12-05 オーナー「謎植物多い」MSV08）。"
-  },
+      "place": "osu_map_tall",
+      "time": "day",
+      "weather": "",
+      "size": [2048, 2048],
+      "luma": 125,
+      "blob": "1b19a57fe369dfeb4d0f0fc800ce2d2b2e24e5eb",
+      "accepted": "2026-12-05 オーナー「電車なし店やや大きめがいい感じ / これ採用」（#4888 v3-5）",
+      "prompt": "Grok GenerateImage（#4888 第3弾 v3-5）。参照は guide_day.png と osu-sakae-map-remaster-v1 day/source.png。1024x1024 を Lanczos で 2048x2048 に拡大し、build_images.py と同じ品質58の WebP にした。",
+      "note": "縦画面の昼の正方形地図。街が画面全体に広がる構図（16:9 を真ん中の帯に置く tall_06 とは異なる）。ピンは remake/js/looks/vertical/map-places.js の HOME_PINS_TALL_DAY（正方形の百分率）。16:9 の bg_osu_map_day と夜の bg_osu_map_tall_night は未変更。高架下の川は現行より弱い。街灯は多め。店はやや大きめ（採用理由）。"
+    },
   "bg_osu_map_tall_night.png": {
    "place": "osu_map_tall",
    "time": "night",

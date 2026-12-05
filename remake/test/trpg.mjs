@@ -275,7 +275,10 @@ test("a success buys something the GM named before the dice: one more question, 
       for (const field of s.flow.twist) won.plan(field, s.options[field][0].id);
       const twisted = rolling(won, "twist", [19, 19]);
       assert.equal(twisted.reward.type, "hint");
-      assert.deepEqual(Object.keys(twisted.reward.hints).sort(), [...s.flow.prepare].sort(), "the twist marks one choice in each coming field");
+      const chosenTactic = won.snapshot().plan[s.flow.twist[0]];
+      const stake = s.twist.stakes?.[chosenTactic];
+      const expectedFields = stake ? [stake.hintField] : [...s.flow.prepare].sort();
+      assert.deepEqual(Object.keys(twisted.reward.hints).sort(), expectedFields, "the twist marks the fields promised before the roll");
       for (const [field, id] of Object.entries(twisted.reward.hints)) {
         assert(s.options[field].some(o => o.id === id), "the hint names a real choice");
         assert(!profile.likes[field].includes(id), "the GM never marks a choice the hidden profile likes");
@@ -298,7 +301,7 @@ test("a success buys something the GM named before the dice: one more question, 
       assert.deepEqual(result.checks.map(c => c.reward?.type), ["question", "hint", "hint", "finale"]);
       // The same seed marks the same choices, whatever the dice did before.
       const again = new TrpgSession(s, { profileId: profile.id, seed: 11 });
-      for (const field of [...s.flow.prepare, ...s.flow.serve]) assert.equal(again.hintFor(field), won.snapshot().hints[field]);
+      for (const [field, hinted] of Object.entries(result.hints)) assert.equal(again.hintFor(field), hinted);
 
       // A table that never succeeds loses nothing but the prizes.
       const lost = new TrpgSession(s, { profileId: profile.id, seed: 11 });
@@ -318,6 +321,24 @@ test("a success buys something the GM named before the dice: one more question, 
       rolling(lost, "serve", [9, 9]);
       assert.deepEqual(lost.snapshot().hints, {}); assert.equal(lost.result().finale, false);
       assert.equal(lost.result().ending, won.result().ending, "the proposal still decides the ending");
+    }
+  }
+});
+
+test("the rainy inn tactics pick distinct hints; failed rolls and the older tactic still lead to preparation", () => {
+  for (const [tactic, fields] of [["back", ["seat"]], ["mix", ["aroma"]], ["dim", ["aroma", "seat"]]]) {
+    for (const dice of [[19, 19], [1, 1]]) {
+      const session = new TrpgSession(scenario, { profileId: "quiet", seed: 11 });
+      session.start(); session.beginCheck("listen"); session.settleCheck(); interviewDone(session);
+      for (const spot of scenario.spots.slice(0, 3)) session.inspect(spot.id);
+      session.interpret("quiet");
+      session.plan("tactic", tactic);
+      session.beginCheck("twist");
+      session.state.pending.dice = dice;
+      const result = session.settleCheck();
+      assert.equal(session.snapshot().phase, "prepare");
+      if (dice[0] === 19) assert.deepEqual(Object.keys(result.reward.hints).sort(), fields);
+      else assert.equal(result.reward, undefined);
     }
   }
 });

@@ -900,13 +900,14 @@ await suite("look_vertical", async (check) => {
     assert.equal(await disabled.textContent(), "行けない");
     assert(await disabled.isDisabled());
 
-    // 家（右のマンション）から上は、遠くの KEMURIYA より左上の tonari を選ぶ。
-    // tonari から下は、斜め下の家より真下の EDEN を優先し、同じ経路で tonari へ戻る。
+    // 昼の地図では家より上にある KEMURIYA を選ぶ。tonari は家より下へ移った。
     await selectRow("rest");
     assert.equal(await page.locator(t("vt-a")).textContent(), "休む");
     const samePin = await page.locator(t("vt-pin-tonari")).elementHandle();
     await pad(page, "up");
-    assert.deepEqual(await selected(), { mine: "tonari", live: "tonari" });
+    assert.deepEqual(await selected(), { mine: "naru", live: "naru" });
+    // tonari から下は EDEN を優先し、同じ経路で戻る。
+    await selectRow("tonari");
     assert.equal(await page.locator(t("vt-dp-down")).getAttribute("aria-label"), "下");
     await pad(page, "down");
     assert.deepEqual(await selected(), { mine: "adam", live: "adam" });
