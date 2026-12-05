@@ -2976,7 +2976,7 @@ await suite("look_vertical", async (check) => {
     await page.mouse.down();
     try {
       if (during) await during();
-      await page.waitForTimeout(ms);
+      if (ms > 0) await page.waitForTimeout(ms);
     } finally { await page.mouse.up(); }
   }
   /** 作る場面のまま（外枠の全画面・回転案内なし）。 */
@@ -3007,11 +3007,36 @@ await suite("look_vertical", async (check) => {
     });
     await page.waitForFunction(() => document.querySelector(".vtc-say-text")?.textContent === "水が多い。短くこぼして矢印まで戻せ");
     assert.equal(await confirm.isDisabled(), true);
-    await holdShell(page, "vt-water-drain", 0, async () => {
-      await page.waitForFunction(() => Number(document.querySelector('[data-test="water-meter"]').getAttribute("aria-valuenow")) <= 46);
-      assert.equal(await coach.innerText(), "そこだ。指を離せ");
-      assert.equal(await confirm.isDisabled(), true, "even the correct level cannot be confirmed while draining");
+    await page.locator(t("vt-water-drain")).evaluate(button => {
+      button.addEventListener("pointerdown", event => {
+        button.__testHeldPointer = { pointerId: event.pointerId, pointerType: event.pointerType, isPrimary: event.isPrimary };
+      }, { once: true });
     });
+    let draining;
+    await holdShell(page, "vt-water-drain", 0, async () => {
+      const stopped = await page.waitForFunction(() => {
+        const level = Number(document.querySelector('[data-test="water-meter"]').getAttribute("aria-valuenow"));
+        if (level > 46) return false;
+        const button = document.querySelector('[data-test="vt-water-drain"]');
+        const heldPointer = button.__testHeldPointer;
+        if (!heldPointer || !Number.isInteger(heldPointer.pointerId)) throw new Error("The drain press must retain its pointer identity");
+        const snapshot = {
+          level, coach: document.querySelector(".vtc-say-text").textContent,
+          disabled: document.querySelector('[data-test="vt-water-ok"]').disabled,
+          flow: document.querySelector('[data-test="water-step"]').dataset.flow,
+        };
+        // 帯に入った同じフレームで実際の停止操作を送る。検査用の通信を待つ間も排水が続くため、assert は離したあとで行う。
+        button.dispatchEvent(new PointerEvent("pointerup", { ...heldPointer, bubbles: true, button: 0, buttons: 0 }));
+        delete button.__testHeldPointer;
+        return snapshot;
+      });
+      try { draining = await stopped.jsonValue(); }
+      finally { await stopped.dispose(); }
+    });
+    assert.equal(draining.flow, "drain", "the snapshot is taken before releasing the drain button");
+    assert(draining.level >= 44 && draining.level < 48, `the stop input is sent inside the light band: ${draining.level}`);
+    assert.equal(draining.coach, "そこだ。指を離せ");
+    assert.equal(draining.disabled, true, "even the correct level cannot be confirmed while draining");
     const ready = await level();
     assert(ready >= 44 && ready < 48, `draining returns to the light band: ${ready}`);
     await page.waitForFunction(() => document.querySelector(".vtc-say-text")?.textContent === "軽めに入った。その水量で決めよう");
