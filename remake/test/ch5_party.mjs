@@ -128,6 +128,18 @@ for (const id of routes.heroine_ids) {
 const cannotSmile = dialogues.shuraba_ageha.lines.find(line => line.text === "今、いつもみたいに笑うのは、無理");
 assert(cannotSmile && cannotSmile.face !== "normal", "Ageha does not smile while saying she cannot");
 
+// #4690: 怒りの山場（duck）の直前に、既存の hit SE を1回（ビンタの代用。専用録音は未収録）。ヌールはテレビ電話なので鳴らさない。
+for (const id of routes.heroine_ids) {
+  const reaction = dialogues[routes.romance[id].conflict];
+  const slaps = reaction.lines.filter(line => line.type === "sfx" && line.id === "hit");
+  const duckAt = reaction.lines.findIndex(line => line.duck && line.speaker === id);
+  if (id === "noor") assert.equal(slaps.length, 0, "Noor is on a video call, no slap");
+  else {
+    assert.equal(slaps.length, 1, `${id}: one slap SE on her anger beat`);
+    assert.equal(reaction.lines[duckAt - 1].type, "sfx", `${id}: the slap lands with the anger beat`);
+  }
+}
+
 // プチ修羅場（SRB10〜）が最後の修羅場に返る。読んだ場面ごとに一行ずつ（打ち上げ版とスタッフロール後版は同じ並び・同じ文）。
 const recall = dialogue => ({
   lines: dialogue.lines.filter(line => line.type === "condition" && String(line.next_true).startsWith("petit_recall_")),
