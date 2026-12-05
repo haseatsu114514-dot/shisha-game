@@ -182,10 +182,10 @@ await suite("issue508-theme", async checkAll => {
         (await import("./js/scenes/tonari-opening.js")).playTonariOpening()
           .then(() => { window.finished = true; });
       });
-      await advanceTo(page, "……今日の、良かったよ", touch);
+      await advanceTo(page, "「……今日の、良かったよ」", touch);
       assert.equal(await page.locator(".tonari-opening").count(), 1);
       assert.equal(await page.locator('img[data-speaker="salaryman"]').count(), 0);
-      assert.equal(await page.locator(".vn-name").textContent(), "鉄仮面さん");
+      assert.equal(await page.locator(".vn-name.show").count(), 0);
       await page.screenshot({ path: `${shotDir}/${label}-opening-faceless.png` });
       const skip = page.getByRole("button", { name: "SKIP", exact: true });
       if (touch) await skip.tap(); else await skip.click();
