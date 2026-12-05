@@ -79,16 +79,38 @@ function exportSnapshot(exportedAt = Date.now()) {
   const entry = peekResumeSaveEntry();
   if (!entry) return { text: null, skipped: [] };
   if (!readTransferSlot(entry.raw)) return { text: null, skipped: ["オートセーブ"] };
-  const slots = { [SAVE_KEY]: entry.raw };
+  return exportSnapshotFor(entry.raw, exportedAt);
+}
+
+/** 指定した枠の生データを1件だけ書き出す。 */
+function exportSnapshotFor(raw, exportedAt = Date.now()) {
+  const slots = { [SAVE_KEY]: raw };
   const text = PREFIX + toBase64(JSON.stringify({ format: FORMAT, version: 2, exportedAt, slots, progress: exportTransferProgress() }));
   return { text, skipped: [] };
+}
+
+/** 端末内にある、今のバージョンで読める枠の一覧（AUTO→旧手動の順、#4776）。
+ *  設定の書き出しで、AUTO とは独立に旧手動枠を確認・選択するために使う。 */
+export function listExportableSaveEntries() {
+  const entries = [];
+  for (const slot of SAVE_SLOTS) {
+    let raw = null;
+    try { raw = localStorage.getItem(slot.key); } catch { raw = null; }
+    if (raw === null) continue;
+    const s = readTransferSlot(raw);
+    if (!s) continue;
+    entries.push({ key: slot.key, raw, s, label: slot.label });
+  }
+  return entries;
 }
 
 /** 読めるセーブ枠の書き出し文字列。無ければ null */
 export const exportSaveText = () => exportSnapshot().text;
 
-/** 書き出し文字列を検証し、書き込む枠を返す。壊れていれば null（何も書かない） */
-export function parseSaveText(text) {
+/** 書き出し文字列を検証し、含まれる読める枠を全て返す（AUTO→旧手動の順、#4776）。
+ *  壊れていれば null（何も書かない）。各要素は書き込み先が常に AUTO で、
+ *  sourceKey／sourceLabel に引っ越し元ファイル内での元の枠を持つ。 */
+export function parseSaveTextCandidates(text) {
   try {
     if (typeof text !== "string" || text.length > MAX_TRANSFER_SIZE) return null;
     const t = text.replace(/\s+/g, "");
@@ -97,23 +119,34 @@ export function parseSaveText(text) {
     const pack = JSON.parse(fromBase64(t.slice(prefix.length)));
     if (!pack || pack.format !== FORMAT || pack.version !== (prefix === PREFIX ? 2 : 1)
       || !pack.slots || typeof pack.slots !== "object" || Array.isArray(pack.slots)) return null;
-    const known = new Set(SAVE_SLOTS.map((s) => s.key));
-    let auto = null, legacy = null;
+    const known = new Map(SAVE_SLOTS.map((s) => [s.key, s.label]));
+    let auto = null;
+    const legacies = [];
     for (const [key, raw] of Object.entries(pack.slots)) {
       if ((!known.has(key) && !RETIRED_SLOTS.has(key)) || typeof raw !== "string") return null;
       if (RETIRED_SLOTS.has(key)) continue;
       const s = readTransferSlot(raw);
       if (!s) return null;
-      const entry = { key: SAVE_KEY, raw, s };
+      const entry = { key: SAVE_KEY, raw, s, sourceKey: key, sourceLabel: known.get(key) };
       if (key === SAVE_KEY) auto = entry;
-      else if (!legacy || (s.savedAt ?? -Infinity) > (legacy.s.savedAt ?? -Infinity)) legacy = entry;
+      else legacies.push(entry);
     }
-    const entry = auto || legacy;
-    if (!entry) return null;
-    const slots = [entry];
-    if (pack.version === 2) slots.progress = parseTransferProgress(pack.progress);
-    return slots;
+    legacies.sort((a, b) => (b.s.savedAt ?? -Infinity) - (a.s.savedAt ?? -Infinity));
+    const entries = [...(auto ? [auto] : []), ...legacies];
+    if (!entries.length) return null;
+    if (pack.version === 2) entries.progress = parseTransferProgress(pack.progress);
+    return entries;
   } catch { return null; }
+}
+
+/** 書き出し文字列を検証し、書き込む枠を返す。壊れていれば null（何も書かない）。
+ *  両枠が読める場合は AUTO を優先する従来の既定で、選択は parseSaveTextCandidates 側で行う。 */
+export function parseSaveText(text) {
+  const entries = parseSaveTextCandidates(text);
+  if (!entries) return null;
+  const slots = [entries[0]];
+  if (entries.progress) slots.progress = entries.progress;
+  return slots;
 }
 
 /** 検証済みの枠を書き込む。途中で失敗したら元に戻す。成功なら true */
@@ -218,12 +251,47 @@ const transferTextArea = (attrs) => el("textarea.xfer-text", {
 });
 
 async function openExport() {
+  // #4776: AUTO があっても旧手動枠を独立に選べるように、読める枠が複数あれば先に選ばせる。
+  let candidates;
+  try { candidates = listExportableSaveEntries(); } catch { toast("記録を読み取れないため、書き出せませんでした"); return; }
+  if (!candidates.length) {
+    let anyRaw = false;
+    try { anyRaw = SAVE_SLOTS.some((slot) => localStorage.getItem(slot.key) !== null); } catch { anyRaw = false; }
+    toast(anyRaw ? "今のバージョンで読み取れるセーブがありません" : "書き出せるセーブがありません");
+    return;
+  }
+  let entry = candidates[0];
+  if (candidates.length > 1) {
+    const picked = await modal({ title: "書き出すセーブの選択", className: "xfer-modal",
+      body: el("div.xfer-help", [
+        el("p", { text: "書き出すセーブを選んでください。選んだ枠だけを書き出します（通常の保存枠は増えません）。" }),
+      ]),
+      options: [
+        ...candidates.map((c, i) => ({ label: `${c.label}：${c.s.day}日目`, value: c, primary: i === 0,
+          test: c.key === SAVE_KEY ? "export-pick-auto" : `export-pick-legacy-${c.key}` })),
+        { label: "やめる", value: null, test: "export-pick-cancel" },
+      ] });
+    if (!picked) return;
+    entry = picked;
+  }
+  // AUTO が読めない状態で旧手動枠を書き出す時は、その旨だけ伝える（他の枠の不調は従来どおり伏せる）。
+  let autoBroken = false;
+  if (entry.key !== SAVE_KEY) {
+    try {
+      const autoRaw = localStorage.getItem(SAVE_KEY);
+      autoBroken = autoRaw !== null && !readTransferSlot(autoRaw);
+    } catch { autoBroken = false; }
+  }
+  return openExportDialog(entry, autoBroken ? ["オートセーブ"] : []);
+}
+
+async function openExportDialog(entry, skipped = []) {
   const now = new Date();
   let snapshot;
-  try { snapshot = exportSnapshot(now.getTime()); } catch { toast("記録を読み取れないため、書き出せませんでした"); return; }
-  const { text, skipped } = snapshot;
+  try { snapshot = exportSnapshotFor(entry.raw, now.getTime()); } catch { toast("記録を読み取れないため、書き出せませんでした"); return; }
+  const { text } = snapshot;
   if (!text) {
-    toast(skipped.length ? "今のバージョンで読み取れるセーブがありません" : "書き出せるセーブがありません");
+    toast("書き出せるセーブがありません");
     return;
   }
   const area = transferTextArea({ readonly: true, rows: 2, "aria-label": "バックアップの文字列", dataset: { test: "export-text" } });
@@ -239,6 +307,7 @@ async function openExport() {
   await modal({ title: "セーブの書き出し",
     body: el("div.xfer-help", [
       el("p", { text: "機種変更やサイトデータの削除に備えて、ファイルを保管してください。" }),
+      entry.key !== SAVE_KEY ? el("p", { text: `書き出す枠：${entry.label}（${entry.s.day}日目）` }) : null,
       skipped.length ? el("p", { text: `読み取れなかった枠は含みません：${skipped.join("、")}` }) : null,
       area,
       el("p", { text: "セーブ枠・既見CG・写真・ルート記録・周回解放を保存します。設定と本文の既読は含みません。" }),
@@ -304,9 +373,27 @@ async function openImport() {
 }
 
 async function openImportWith(text) {
-  const slots = parseSaveText(text);
-  if (!slots) { await modal({ title: "読み込めません", body: "セーブが壊れているか、今のバージョンで読めない形式です。今のセーブはそのままです。", options: [{ label: "閉じる", value: true, primary: true, test: "import-error-ok" }] }); return; }
-  const names = slots.map(({ key, s }) => {
+  const candidates = parseSaveTextCandidates(text);
+  if (!candidates) { await modal({ title: "読み込めません", body: "セーブが壊れているか、今のバージョンで読めない形式です。今のセーブはそのままです。", options: [{ label: "閉じる", value: true, primary: true, test: "import-error-ok" }] }); return; }
+  // #4776: 旧引っ越しファイルに両枠が入っている時は、AUTO 優先で無言に決めず読み込む側に選ばせる。
+  let entry = candidates[0];
+  if (candidates.length > 1) {
+    const picked = await modal({ title: "読み込むセーブの選択", className: "xfer-modal",
+      body: el("div.xfer-help", [
+        el("p", { text: "ファイルに複数のセーブが含まれています。読み込むセーブを選んでください（選ばなかった方は読み込まれません）。" }),
+      ]),
+      options: [
+        ...candidates.map((c, i) => ({ label: `${c.sourceLabel}：${c.s.day}日目`, value: c, primary: i === 0,
+          test: c.sourceKey === SAVE_KEY ? "import-pick-auto" : `import-pick-legacy-${c.sourceKey}` })),
+        { label: "やめる", value: null, test: "import-pick-cancel" },
+      ] });
+    if (!picked) return;
+    entry = picked;
+  }
+  const slots = [entry];
+  if (candidates.progress) slots.progress = candidates.progress;
+  const names = slots.map(({ key, s, sourceKey, sourceLabel }) => {
+    if (sourceKey !== SAVE_KEY) return `${sourceLabel}：${s.day}日目`;
     const old = readSlot(key);
     const before = Number.isSafeInteger(old?.day) ? `${old.day}日目 → ` : "";
     return `${SAVE_SLOTS.find(x => x.key === key).label}：${before}${s.day}日目`;
