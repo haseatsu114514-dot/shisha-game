@@ -69,7 +69,16 @@ async function initialLegacyLoad(name, options, malformed) {
     };
     assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_save")), fixture.rawAuto,
       "title setup must not overwrite or pre-collect the old auto");
-    await press("title-continue");
+    // 「つづきから」は現在のAUTOを読む。旧手動枠がAUTOを置き換える回帰は、
+    // 実際のセーブローダーから読み込み、再開フラグを使ってゲームに戻る。
+    const restored = await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      if (!core.loadFromSlot("suien_remake_slot1")) return false;
+      core.requestResumeOnBoot();
+      return true;
+    });
+    assert.equal(restored, true, "the existing legacy slot must load");
+    await page.reload();
     await page.locator("#screen .map:not(.done)").waitFor();
     const loaded = await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
@@ -85,7 +94,7 @@ async function initialLegacyLoad(name, options, malformed) {
     assert.deepEqual(loaded.auto, { chapter: 1, day: fixture.day, slot: fixture.slot }, "LOAD must update auto, not leave DAY19 behind");
     assert.equal(loaded.rawSlot, fixture.rawSlot, "legacy manual slot must remain byte-identical");
     if (malformed) {
-      assert.deepEqual(loaded.progress, { clearedChapters: [], keepsakes: [], purikura: [], routeRecords: {}, completeAnnounced: false }, "malformed IDs must not invent collection records");
+      assert.deepEqual(loaded.progress, { clearedChapters: [], keepsakes: [], purikura: [], routeRecords: {}, floorGuests: {}, completeAnnounced: false }, "malformed IDs must not invent collection records");
     } else {
       assert(loaded.rawProgress, "old-auto-only evidence must persist before gallery is ever opened");
       assert.deepEqual(loaded.progress.clearedChapters, [1]);
