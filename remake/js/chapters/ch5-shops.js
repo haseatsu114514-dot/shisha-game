@@ -177,7 +177,7 @@ export async function performChapterFiveShop(spot, { staminaGuard } = {}) {
     if (DB.dialogues[welcome]?.lines?.length && !await readShopScene(owner, welcome)) return unused;
   }
   if (!await readShopScene(owner, scene, chain)) return unused;
-  if (entry.cost) addMoney(-entry.cost);
+  if (entry.cost) addMoney(-entry.cost, { shishaShop: true });
   addStamina(entry.stamina || -16);
   if (entry.regular) recordRegularVisit(entry);
   if (extra) state.flags[extraSeenFlag(extra)] = true; // 通いの小会話の巡回は進めない（次はいつもの続きから）

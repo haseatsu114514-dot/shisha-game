@@ -25,6 +25,8 @@ import { triedLater, comboName } from "./cafe-ideas.js";
 import { tierFx, STATUS_PEOPLE, giftNote, recipeDetails } from "./status.js";
 import { fullscreenButton } from "../scenes/save-transfer.js";
 import { unclaimedAwardCount } from "../core/awards.js";
+import { ownedRamune } from "../core/ramune.js";
+import { ramuneRow } from "./stamina-guide.js";
 
 // アワード（#4619）はタブの並びの下の札（.dm-awards）。押すとアワードの一覧（scenes/gallery.js の openAwards）を開き、閉じると MENU に戻る。
 // 札にはまだ受け取っていないご褒美の数を LIME の未読と同じ赤丸で出す（2026-12-04 オーナー「アワードはメニューから見れるようにしたい
@@ -448,6 +450,7 @@ function itemsTab(openRecipe) {
   const recipes = DB.recipes.filter((r) => state.recipes?.[r.id]);
   const later = triedLater(state, DB.recipes);
   const keepsakes = (state.keepsakes || []).filter((id) => KEEPSAKES[id]);
+  const ramune = ownedRamune(state);
   const card = (title, children, test) => el("section.dm-card", { dataset: test ? { test } : {} }, [
     el("div.dm-card-head", [el("span.dm-strong", { text: title })]), ...children]);
   return [
@@ -470,6 +473,9 @@ function itemsTab(openRecipe) {
         }) : [el("p.dm-empty", { text: "まだ持っていない" })]),
       ], "menu-flavors"),
       el("div.dm-col", [
+        ramune.length ? card("回復アイテム", [
+          el("div.ramune-list", ramune.map(item => ramuneRow(item, state.ramuneStock[item.id]))),
+        ], "menu-ramune") : null,
         card("機材", [
           el("div.dm-chips", equipment.length ? equipment.map((e) => el(`span.dm-chip${inUse.has(e.id) ? ".on" : ""}${e.gift ? ".gift" : ""}`, { text: coalChipText(e) })) : [el("span.dm-empty", { text: "まだ持っていない" })]),
           gifts.length ? el("div.dm-gifts", gifts.map(giftNote)) : null,

@@ -75,6 +75,7 @@
 .vt-sheet-pane .rs-h1, .vt-sheet-pane .rs-h2 { font-size: calc(var(--d) * 16); line-height: calc(var(--d) * 19); }
 .vt-sheet-pane .rs-h3, .vt-sheet-pane .rs-h4 { font-size: calc(var(--d) * 12); line-height: calc(var(--d) * 15); }
 .vt-sheet-pane img { display: block; max-width: 100%; height: auto; }
+.vt-sheet-pane .s-ramune-art { width: calc(var(--d) * 88); }
 /* ボタン（元のボタン・タブ・行） */
 .vt-sheet-host .vt-sheet-pane .rs-btn,
 .vt-sheet-host .vt-sheet-pane .rs-check {

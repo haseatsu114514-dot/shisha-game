@@ -371,7 +371,7 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
   const scene = after?.scene || spot.talks[visits % spot.talks.length];
   if (!await (chain ? playChainStage(chain, id => read(id, spot.preview, owner)) : read(scene, spot.preview, owner))) return { used: false, exerted: false };
   markBondAfterRead(state, spot.charId, after);
-  if (fee) addMoney(-fee);
+  if (fee) addMoney(-fee, { shishaShop: true });
   if (spot.pay) addMoney(spot.pay);
   addStamina(spot.stamina);
   if (!chain && !after) {

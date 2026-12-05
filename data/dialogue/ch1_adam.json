@@ -1,6 +1,56 @@
 {
   "dialogues": [
     {
+      "dialogue_id": "remake_delivery_adam_ramune",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "帰り際、アダムに呼び止められた。カウンターに、青い小袋が一つ置かれる。"
+        },
+        {
+          "speaker": "adam",
+          "face": "intense",
+          "text": "待て。お前に授けるものがある。すごいラムネだ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "ラムネ？"
+        },
+        {
+          "speaker": "adam",
+          "face": "serious",
+          "text": "シーシャ屋には言い伝えがある。具合が悪いときにラムネを食えば、万病に効くとな"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "万病……この、駄菓子がですか？"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "無論。だが探すと、なぜかどこの棚にもない。俺の手元にも、これ一袋きりだ"
+        },
+        {
+          "speaker": "adam",
+          "face": "smile",
+          "text": "持っていけ。足が止まりそうな日に食うがいい"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "アダムは小袋を両手で差し出した。こんなに厳かに駄菓子をもらうのは初めてだ。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "……ありがとうございます。大事に取っておきます"
+        }
+      ]
+    },
+    {
       "dialogue_id": "ch1_adam_first",
       "lines": [
         {

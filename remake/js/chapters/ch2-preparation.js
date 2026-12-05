@@ -133,7 +133,7 @@ export async function visitCityRegular(spot, { staminaGuard }) {
   const result = await play(after?.scene || repeatScene(id));
   if (state !== owner || !result || result.cancelled) return { used: false, exerted: false };
   markBondAfterRead(state, id, after);
-  addMoney(-spot.cost); addStamina(spot.stamina);
+  addMoney(-spot.cost, { shishaShop: true }); addStamina(spot.stamina);
   const talks = state.flags._ch2_talks ||= {};
   talks[id] = (talks[id] || 0) + 1;
   state.visits[id] = (state.visits[id] || 0) + 1;
@@ -159,7 +159,7 @@ async function visitStoryAtHome(spot, night, { staminaGuard }) {
     return state === owner && !!result && !result.cancelled;
   };
   if (!await readStoryVisit(night, { read, bg }) || state !== owner) return { used: false, exerted: false };
-  addMoney(-(spot.cost || 0)); addStamina(spot.stamina || -16);
+  addMoney(-(spot.cost || 0), { shishaShop: true }); addStamina(spot.stamina || -16);
   state.visits[id] = (state.visits[id] || 0) + 1;
   state.flags[`_spot_guide_${id}`] = true;
   markMet(id);
@@ -202,7 +202,7 @@ export async function visitPreparationSpot(spot, { staminaGuard, roamer = null, 
       const result = await play(dialogueId, { bg, growthScene: true }); // 自分で選んだ外出の固有場面（X5）
       if (state !== owner || !result || result.cancelled) return { used: false, exerted: false };
     }
-    addMoney(-outing.cost); addStamina(outing.stamina);
+    addMoney(-outing.cost, { shishaShop: outing.id === "ch2_c_station" }); addStamina(outing.stamina);
     if (outing.stat) earnStat(outing.stat, 2);
     if (!chain) recordOutingVisit(state.flags, outing);
     return { used: true, exerted: outing.stamina < 0 };
@@ -282,7 +282,7 @@ export async function visitPreparationSpot(spot, { staminaGuard, roamer = null, 
     if (state !== owner) return { used: false, exerted: false };
     if (!await offerAgehaPurikura(ROOMS.ageha, spot, { guests: met ? [roamer.id] : [] })) return { used: false, exerted: false };
   }
-  addMoney(-spot.cost); addStamina(spot.stamina);
+  addMoney(-spot.cost, { shishaShop: true }); addStamina(spot.stamina);
   if (followup) (state.flags._ch2_followup_done ||= {})[id] = true;
   if (stage?.done) (state.flags[stage.done] ||= {})[id] = true;
   else if (stage) state.flags[`_ch2_read_${stage.scene}`] = true;
