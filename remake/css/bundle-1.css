@@ -128,6 +128,43 @@ body[data-scene-mood="dread"] #bg::after { content: ""; position: absolute; inse
 .portrait.enter { opacity: 0; translate: 0 24px; }
 .vn-skip .portrait { transition: none; }
 
+/* つむぎの二つのヤンデレ顔に、立ち絵の輪郭に沿って赤紫の力が立ち上る。 */
+.vn-portraits:has(> .portrait[data-speaker="tsumugi"][data-pos="left"]:is([data-face="yandere"], [data-face="baito_yandere"])) { --aura-x: 30%; }
+.vn-portraits:has(> .portrait[data-speaker="tsumugi"][data-pos="right"]:is([data-face="yandere"], [data-face="baito_yandere"])) { --aura-x: 70%; }
+.vn-portraits:has(> .portrait[data-speaker="tsumugi"]:is([data-face="yandere"], [data-face="baito_yandere"]):not(.enter))::before,
+.vt-actors:has(> .vt-actor[data-id="tsumugi"]:is([data-face="yandere"], [data-face="baito_yandere"]):not(.enter, .leave))::before {
+  content: "";
+  position: absolute;
+  top: 23%;
+  left: var(--aura-x, 50%);
+  width: min(36%, 425px);
+  height: 64%;
+  background: url("../img/vn/tsumugi-yandere-aura.webp") center / 100% 100% no-repeat;
+  mask-image: linear-gradient(transparent 2%, #000 27%);
+  pointer-events: none;
+  opacity: 0.72;
+  transform: translateX(-50%);
+  animation: vn-aura-in 0.28s ease-out, vn-aura-rise 1.65s ease-in-out infinite alternate;
+  transform-origin: center bottom;
+  transition: left 0.35s var(--ease-out);
+}
+.vt-actors:has(> .vt-actor[data-id="tsumugi"]:is([data-face="yandere"], [data-face="baito_yandere"]):not(.enter, .leave))::before {
+  top: 16%;
+  width: 94%;
+  height: 69%;
+}
+@keyframes vn-aura-in { from { opacity: 0; } }
+@keyframes vn-aura-rise {
+  0% { translate: 0 1%; scale: 0.98 0.98; }
+  45% { translate: 0 -0.8%; scale: 1.025 1.01; }
+  100% { translate: 0 -3%; scale: 1 1.055; }
+}
+body.reduce-shake :is(.vn-portraits, .vt-actors)::before { animation: none; transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.vn-portraits, .vt-actors)::before { animation: none !important; transition: none; }
+}
+
+
 .vn-scent {
   position: absolute;
   inset: 0;

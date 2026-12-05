@@ -75,7 +75,7 @@ function rewardIcon({ kind, flavorId, amount, image }) {
     return flavorPackageArt(flavorId, 1.1, { unit: "em", lazy: true, fallback: () => rewardImage("flavor") });
   }
   if (kind === "exp") {
-    if (amount >= 300) return rewardImage("exp-gold");
+    if (amount >= 500) return rewardImage("exp-gold");
     if (amount >= 200) return rewardImage("exp-blue");
     return rewardImage("exp");
   }
