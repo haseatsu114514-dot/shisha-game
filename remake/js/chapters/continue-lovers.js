@@ -140,7 +140,7 @@ export const LOVER_CONTINUE_SCRIPTS = {
       { at: 1.8, face: "sad", text: "悔しいね。……そりゃ、悔しいよ" },
       { at: 4.2, face: "normal", text: "砂丘の道もね、風で毎日変わるの" },
       { at: 7, face: "smile", text: "だから次は、違う線を選べばいい" },
-      { at: 10.3, face: "serious", text: "次に作る一台も、私は楽しみだよ" },
+      { at: 10.3, face: "serious", text: "次は「いいゾ〜、これ」って言わせてね" },
       { at: 13.6, face: "normal", text: "今日は休むって決めても、いいよ" },
       { at: 16.5, face: "smile", text: "……ハジメは、どうしたい？" },
     ],
