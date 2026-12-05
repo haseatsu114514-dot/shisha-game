@@ -63,6 +63,12 @@ await suite('minto-delivery',async check=>{
     if(mode==='normal') {
      if(touch) await page.locator('.vn-box').tap(); else await page.keyboard.press('Enter');
     }
+    if(mode==='skip') {
+     // #4875: 登場カットインがSKIPを止める。演出が閉じたらプレイヤーと同じくSKIPを押し直す。
+     const resumeSkip=page.locator('#vn.active [data-test="vn-skip"][aria-pressed="false"]');
+     if(await resumeSkip.isVisible().catch(()=>false) && await page.locator('.cutin').count()===0)
+      await resumeSkip.dispatchEvent('click').catch(()=>{});
+    }
     await page.waitForTimeout(mode==='auto'?400:80);
    }
    await page.waitForFunction(()=>D.core.state.flags._delivery_minto_done);
