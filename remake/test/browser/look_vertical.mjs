@@ -1445,6 +1445,20 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("sheet-quantity-mint")).filter({ hasText: /^1$/ }).waitFor();
     assert.equal(await page.locator(t("sheet-minus-mint")).isVisible(), true);
     assert.equal(await page.evaluate(() => window.__remake.state.money), 30000, "adding to the cart does not pay");
+    const summary = page.locator(t("sheet-shop-summary"));
+    assert.deepEqual(await summary.locator(":scope > *").allTextContents(), ["合計", "¥1,550"]);
+    for (const viewport of [TALL.viewport, SHORT.viewport]) {
+      await page.setViewportSize(viewport);
+      const buttons = await page.locator(".vt-sheet-pane .rs-foot > button").evaluateAll(nodes => nodes.map(node => {
+        const { left, right, top, bottom, height } = node.getBoundingClientRect();
+        return { left, right, top, bottom, height };
+      }));
+      assert.equal(buttons.length, 3);
+      assert(buttons.every((b, i) => Math.abs(b.top - buttons[0].top) <= 1 && b.height >= 44 && b.height <= 45
+        && b.bottom <= viewport.height && b.right <= viewport.width && (!i || b.left >= buttons[i - 1].right)),
+      `退出・合計・購入が1段に収まる ${JSON.stringify(buttons)}`);
+    }
+    await page.setViewportSize(TALL.viewport);
     // 機材の札 → 背景の絵で描くハガルの説明は、絵つきのシートで開く
     await page.locator(t("sheet-shop-tab-equip")).tap();
     await page.locator(t("sheet-detail-hagal_80beat")).tap();

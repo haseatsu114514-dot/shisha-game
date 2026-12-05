@@ -5,7 +5,7 @@ import { spendableMoney } from "../core/travel-budget.js";
 import { CITY_BACKGROUNDS } from "../core/city-locations.js";
 import { WIDEHANGA_FLAVORS, WIDEHANGA_SHOP_NAME, TOKYO_FLAVORS, TOKYO_SHOP_NAME, DUBAI_SHOP_NAME, tokyoShopFlavors } from "./shop-catalogs.js";
 import { el, yen, sleep } from "../core/util.js";
-import { shopText, shopProductName, groupShopFlavors } from "./shop-display.js";
+import { shopText, shopProductName, shopListName, groupShopFlavors } from "./shop-display.js";
 import { DB, bgUrl } from "../core/data.js";
 import { showScreen, setBg, toast, modal, retire } from "../core/ui.js";
 import { state, save } from "../core/state.js";
@@ -331,7 +331,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       SE.click(); render(`${delta < 0 && n ? "minus" : "buy"}-${id}`);
     };
     const quantityPicker = (item, flavor) => {
-      const n = cart.get(item.id) || 0, name = shopProductName(item);
+      const n = cart.get(item.id) || 0, name = shopListName(item);
       return el("div.shop-quantity", [
         el("button.shop-step", { text: "−", disabled: !n, "aria-label": `${name}を1つ減らす`, dataset: { test: `minus-${item.id}` }, onclick: () => change(item.id, -1) }),
         el("output", { text: n, "aria-label": `${name}の購入数`, dataset: { test: `quantity-${item.id}` } }),
@@ -367,12 +367,12 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       const nextCost = expenseBox && !selected ? 0 : price;
       const short = !owned && (cart.get(item.id) || 0) < maxOf(item, flavor) && nextCost > nextBudget - total;
       const unit = flavor ? ` 1箱（${FLAVOR_BOX_GRAMS}g）` : boxed(item) ? ` 1箱（${coalBoxPieces(item.id)}個）` : "";
-      const name = `${shopProductName(item)}${unit}`;
+      const name = shopListName(item);
       // 量（1箱の中身）は名前の後ろの span。横画面は今までどおり名前に続けて読み、縦画面の商品の札（#4801）では値段の段の右端に小さく出す
       const held = flavor ? flavorStock(item.id) : boxed(item) ? coalStock(item.id) : null;
       return el(`div.shop-row.product${selected ? ".selected" : ""}${needed ? ".errand" : ""}${short ? ".short" : ""}`, [
-        el("button.shop-product", { dataset: { test: `detail-${item.id}` }, "aria-label": `${name}の詳細`, onclick: () => detail(item, flavor) }, [
-          productArt(item, flavor), el("span.shop-main", [el("b", [shopProductName(item), unit ? el("span.shop-unit", { text: unit }) : null]),
+        el("button.shop-product", { dataset: { test: `detail-${item.id}` }, "aria-label": `${name}${unit}の詳細`, onclick: () => detail(item, flavor) }, [
+          productArt(item, flavor), el("span.shop-main", [el("b", [name, unit ? el("span.shop-unit", { text: unit }) : null]),
             el("small.shop-feature-tags", { text: flavor ? `${priceOf(item)<item.price ? "掘り出し物 · " : ""}${flavorTags(item)}` : `${newRelease(item) ? "新発売 · " : ""}${equipmentUse(item).use}` }),
           ]),
         ]),
@@ -447,9 +447,8 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
         : tab === "equip" ? DB.equipment.filter(onSale).map((e) => productRow(e, false, total)) : tab === "kuji" ? kujiRows(() => { if (live()) render(); }, kujiShop, purchaseBudget) : sellRows()));
       body.scrollTop = scroll;
       const budget = purchaseBudget(cart.get(errand) || 0);
-      summary.replaceChildren(el("small", { text: "合計" }), el("strong", { text: priceText(total) }),
-        budget >= total ? el("span", { text: `購入後 ${priceText(state.money - total)}` })
-          : el("span.short", { text: `あと ${priceText(total - budget)}` }));
+      summary.replaceChildren(el("small", { text: "合計" }), el("strong", { text: priceText(total) }));
+      if (total > budget) summary.append(el("span.short", { text: `あと ${priceText(total - budget)}` }));
       summary.disabled = !count;
       summary.setAttribute("aria-label", `選択した${count}点の内容を確認。合計${yen(total)}`);
       checkout.disabled = !count || total > budget;
@@ -487,7 +486,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       const rows = order(); if (!rows.length) return;
       confirming = true;
       const clear = await modal({ title: "選択した商品", className: "shop-dialog", body: el("div.shop-order", rows.map((r) => el("p", [
-        el("span", { text: `${shopProductName(r.item)} × ${r.quantity}` }), el("b", { text: priceText(r.cost) }),
+        el("span", { text: `${shopListName(r.item)} × ${r.quantity}` }), el("b", { text: priceText(r.cost) }),
       ]))), options: [{ label: "選択をクリア", value: true, test: "shop-clear" }, { label: "一覧に戻る", value: false, primary: true }] });
       confirming = false;
       if (!live()) return;

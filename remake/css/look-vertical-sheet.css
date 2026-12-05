@@ -673,48 +673,44 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: calc(.55 * var(--u));
-  padding: calc(.65 * var(--u)) var(--u);
+  padding: calc(.35 * var(--u)) var(--u);
   background: linear-gradient(180deg, #fffdf9, #f0e9f1);
   box-shadow: 0 calc(-.25 * var(--u)) calc(.75 * var(--u)) #38283f17;
 }
 .vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-foot > .rs-btn { flex: none; font-weight: 700; }
-.vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-foot > .s-shop-checkout {
-  font-size: calc(1.6 * var(--u));
-  word-break: auto-phrase;
-  text-wrap: balance;
+.vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-foot > :is(.s-shop-back, .s-shop-checkout) {
+  padding: 0 calc(.5 * var(--u));
+  line-height: 1.2;
 }
-/* 合計と残金は1段目いっぱいに。次の段に「店を出る」と購入ボタンが並ぶ。 */
+.vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-foot > .s-shop-checkout {
+  font-size: calc(1.5 * var(--u));
+  word-break: auto-phrase;
+}
+/* 退出・注文内容を開く合計・購入を、選択後も1段に収める。 */
+.vt-sheet-pane[data-kind="shop"] > .rs-foot:has(> .s-shop-summary:enabled) {
+  grid-template-columns: auto auto minmax(0, 1fr);
+}
 .vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-btn.s-shop-summary {
-  grid-column: 1 / -1;
-  grid-row: 1;
+  display: grid;
+  grid-template-columns: auto auto;
   min-width: 0;
-  flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: flex-start;
+  justify-content: center;
   align-items: baseline;
   align-content: center;
-  gap: 0 calc(.6 * var(--u));
-  padding-inline: var(--u);
+  gap: 0 calc(.4 * var(--u));
+  padding: 0 calc(.7 * var(--u));
   background: #fff;
-  font-size: calc(1.3 * var(--u));
+  font-size: calc(1.25 * var(--u));
   font-variant-numeric: tabular-nums;
+  line-height: 1.2;
 }
 .vt-sheet-pane .s-shop-summary > * { overflow-wrap: normal; white-space: nowrap; }
-.vt-sheet-pane .s-shop-summary > :nth-child(2) { color: var(--r-text); font-size: calc(1.8 * var(--u)); font-weight: 800; }
-.vt-sheet-pane .s-shop-summary > :last-child {
-  display: inline-flex;
-  flex-direction: row;
-  align-items: baseline;
-  gap: calc(.5 * var(--u));
-  margin-inline-start: auto;
-  color: var(--r-lilac);
+.vt-sheet-pane .s-shop-summary > :nth-child(2) { color: var(--r-text); font-size: calc(1.6 * var(--u)); font-weight: 800; }
+.vt-sheet-pane .s-shop-summary > .s-short {
+  grid-column: 1 / -1;
+  color: var(--shop-short);
 }
-.vt-sheet-pane .s-shop-summary > :last-child::after {
-  content: "›" / "";
-}
-.vt-sheet-pane .s-shop-summary > .s-short:last-child { color: var(--shop-short); }
 .vt-sheet-pane[data-kind="shop"] > .rs-foot:has(> .s-shop-summary:disabled) {
-  padding-block: calc(.35 * var(--u));
   background: var(--r-deep);
   box-shadow: none;
 }
