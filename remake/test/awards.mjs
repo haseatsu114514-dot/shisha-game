@@ -181,6 +181,11 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
     assert(walk(available).some(n => n.attrs.src?.includes("ch2_clear")), "条件段階では通常の絵を見せる");
     const hiddenAvailable = walk(galleryAwardsPanel(A.awardEntries(), { saves: [fiveContest] })).find(n => n.dataset.test === "gal-award-ch5_win");
     assert(!walk(hiddenAvailable).some(n => n.attrs.src?.includes("ch5_win")), "隠しアワードは条件段階でも絵を伏せる");
+    for (const [exp, art] of [[199, "exp"], [200, "exp-blue"], [299, "exp-blue"], [300, "exp-gold"]]) {
+      const entry = { ...D.AWARD_BY_ID.first_entry, earned: true, reward: { exp } };
+      const nodes = walk(galleryAwardsPanel([entry]));
+      assert(nodes.some(node => node.attrs.src?.endsWith(`/reward-${art}.webp`)), `経験値${exp}のアイコン`);
+    }
   } finally { globalThis.Node = previousNode; globalThis.document = previousDocument; }
 }
 
@@ -568,6 +573,13 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   assert.equal(await R.claimAward("slot_six"), "くじ券6枚");
   assert.equal(core.state.kujiTickets, 12);
   assert.equal(core.state.growth.xp - xpBefore, 150, "章の倍率は掛けない");
+  A.grantAward("minto_cheki", { notify: false });
+  const chekiXpBefore = core.state.growth.xp;
+  const mintBefore = core.state.flavorStock.mint ?? 0;
+  assert.equal(await R.claimAward("minto_cheki"), "経験値100");
+  assert.equal(core.state.growth.xp - chekiXpBefore, 100);
+  assert.equal(core.state.flavorStock.mint ?? 0, mintBefore);
+  assert.equal(await R.claimAward("minto_cheki"), null, "余白にサインは一度だけ受け取れる");
   // スティーブの推しフレーバー（マウンテンミスト）は第3章から売る。第1章では待つ。章が来れば1箱（50g）
   assert.equal(DB.flavorById.mountain_mist.chapter_min, 3);
   assert.deepEqual(R.claimStatus("bond_steve"), { ok: false, reason: "第3章から受け取れる" });
