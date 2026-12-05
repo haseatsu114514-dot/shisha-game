@@ -32,6 +32,8 @@ const kujiOnly = Object.fromEntries(JSON.parse(equipment).equipment.filter(e => 
 const SAVE_HEAD = /function save\((\{[^)]*\} = \{\})\)/;
 assert.match(strip(core), SAVE_HEAD, "state.js の save の頭が見つからない");
 const coreWithPersist = strip(core).replace(SAVE_HEAD, "function persistState($1)");
+const addMoneySource = stats.match(/export function addMoney\(n, \{ shishaShop = false \} = \{\}\) \{[\s\S]*?\n\}/)?.[0];
+assert(addMoneySource, "stats.js の実際の addMoney が見つからない");
 const html = `<!doctype html><meta charset="utf-8"><div id="screen"></div><div id="modal"></div><script>
 ${strip(util)}
 ${strip(travelBudget)}
@@ -50,7 +52,7 @@ ${strip(legacyCastSave)}
 ${strip(chapterSave)}
 ${coreWithPersist}
 function save(options) { saves++; return persistState(options); }
-${strip(stats.match(/export function addMoney\(n\) \{[\s\S]*?\n\}/)[0])}
+${strip(addMoneySource)}
 const DB = {kuji:${data}, equipById:${JSON.stringify(kujiOnly)}}, displayName = () => 'リン';
 const layers = {screen:document.querySelector('#screen'), modal:document.querySelector('#modal')};
 const toast = text => notices.push(text), SE = new Proxy({}, {get: () => () => {}}), prizeArt = () => null; // 音と景品の絵はこの検査の対象外
@@ -223,6 +225,7 @@ try {
     await run("K.reenter(); K.click(); K.burst();");
     const bought = await run("K.snapshot()");
     assert.equal(bought.state.money, before.state.money - JSON.parse(data).grades[grade].price, `${grade}: one debit`);
+    assert.equal(bought.state.shishaShopSpend, before.state.shishaShopSpend, `${grade}: くじの代金はシーシャ店の支出に含めない`);
     assert.equal(bought.state.kuji[grade].drawn,1,`${grade}: one ticket`);
     assert.equal(bought.saves,1); assert.equal(bought.moneyEvents,1); assert.equal(bought.overlays,1);
     assert.equal(bought.state.owned.filter(id=>id===top).length,1,`${grade}: S賞の台が持ち物に1つ`);

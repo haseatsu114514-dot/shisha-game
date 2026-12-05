@@ -65,7 +65,7 @@ function rewardImage(kind) {
   });
 }
 
-function rewardIcon({ kind, flavorId, amount }) {
+function rewardIcon({ kind, flavorId, amount, image }) {
   if (kind === "purikura") {
     return el("img.gal-award-reward-icon", {
       src: "img/ui/awards/reward-purikura.svg", alt: "", loading: "lazy", decoding: "async",
@@ -80,6 +80,7 @@ function rewardIcon({ kind, flavorId, amount }) {
     if (amount >= 200) return rewardImage("exp-blue");
     return rewardImage("exp");
   }
+  if (kind === "ramune") return el("img.gal-award-reward-icon", { src: image, alt: "", loading: "lazy", decoding: "async" });
   if (kind === "money") {
     if (amount >= 300000) return rewardImage("money-bundle");
     if (amount >= 50000) return rewardImage("money-stack");

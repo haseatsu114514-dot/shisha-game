@@ -102,6 +102,7 @@ for (const chapter of [1, 2]) for (const weather of ['sun', 'rain']) {
     initHud() {}, showHud() {}, setPhoneBadge() {}, unreadCount: () => 0, phoneButton() {}, openStatus() {}, openMenu() {},
     briefDeliveryBatch: async () => true, reportDeliveryBatch: async () => null,
     restingToday: () => false, bannersIdle: async () => {},
+    needsLowStaminaPrompt: () => false,
     runNightPlan: async () => { trace.push('night'); return 0; },
     maybeConfession: async () => { trace.push('confession'); return false; },
     strainMorning: () => 0, maybeStrainTalk: async () => false, maybeStrainReunion: async () => false, // すれ違い（恋人の裏の数値）は remake/test/lover_strain.mjs。この検査では動かない
@@ -203,7 +204,11 @@ const invitationContext = vm.createContext({
   isFriendEvent: () => false, isFinaleEvent: () => false, afterStory: async () => {},
   gainAffinity: (id, amount) => rewardTrace.push(`affinity:${id}:${amount}`),
   play: async () => { log.push('meeting:' + state.flags._ch2_region); return { cancelled: false }; },
-  addMoney: n => { state.money += n; }, addStamina: n => { state.stamina += n; },
+  addMoney: (n, { shishaShop = false } = {}) => {
+    state.money += n;
+    if (shishaShop) state.shishaShopSpend -= n;
+  },
+  addStamina: n => { state.stamina += n; },
   playHiyoriHangout: async () => { log.push('meeting:' + state.flags._ch2_region); return !meetingCancelled; },
   consultLessons: async () => [], // 心得の盤の授業の相談（SBD70）。盤が無効な時と同じく何もしない
   takeChapterBoardNotice: () => null, chapterBoardCards: () => [], respecMapNotice: () => "", // 章はじめの盤の知らせ（#1801 C10）
@@ -215,6 +220,7 @@ const invitationContext = vm.createContext({
   afterAction: async () => { rewardTrace.push('afterAction'); },
   save: () => saves++, restingToday: () => restedForInvite,
   runNightPlan: async () => 0, bannersIdle: async () => {}, beat: async () => log.push('beat'),
+  needsLowStaminaPrompt: () => false,
   maybeConfession: async () => { throw appointmentStop; },
   maybeStrainTalk: async () => false, maybeStrainReunion: async () => false,
 });
@@ -227,7 +233,7 @@ vm.runInContext(takeSource + '\n' + invitationSource + '\n' + endSource, invitat
 function resetInvite({ region = 'widehanga', spot = 'minto', late = false } = {}) {
   reset(); rewardTrace.length = 0; restedForInvite = late === 'rest';
   meetingCancelled = false;
-  Object.assign(state, { day: 22, slot: late ? 2 : 1, money: 10000, stamina: 80, visitedDay: {}, inbox: [] });
+  Object.assign(state, { day: 22, slot: late ? 2 : 1, money: 10000, stamina: 80, visitedDay: {}, inbox: [], shishaShopSpend: 0 });
   state.flags._ch2_region = region;
   state.pendingInvite = { event: '__hiyori_shop__', sender: 'hiyori', visitSpot: spot, day: 22, slot: 1,
     ...(late === 'close' ? { afterClose: true, queuedAfterClose: true } : {}) };
@@ -239,10 +245,12 @@ for (const late of [false, 'close', 'rest']) {
   await (late ? invitationContext.endDay() : invitationContext.takeAction());
   assert.equal(state.pendingInvite, pending); assert.equal(state.slot, slot);
   assert.equal(state.money, 10000); assert.equal(state.stamina, 80);
+  assert.equal(state.shishaShopSpend, 0);
   assert.deepEqual(rewardTrace, ['paidAction']);
   meetingCancelled = false;
   await runInvite(late);
   assert.equal(state.pendingInvite, null); assert.equal(state.money, 7000); assert.equal(state.stamina, 70);
+  assert.equal(state.shishaShopSpend, 3000);
 }
 async function runInvite(late = false) {
   if (late) await assert.rejects(invitationContext.endDay(), error => error === appointmentStop);

@@ -84,6 +84,8 @@ export const AWARD_CHECKS = Object.freeze({
   ch5_clear: s => chapterCleared(s, 5),
   first_lover: s => Array.isArray(s?.lovers) && s.lovers.length > 0,
   first_shift: s => FLOOR_FLAGS.some(key => floorNights(s, key) > 0),
+  shisha_spend_100k: s => Number.isSafeInteger(s?.shishaShopSpend) && s.shishaShopSpend > 100_000,
+  shisha_spend_200k: s => Number.isSafeInteger(s?.shishaShopSpend) && s.shishaShopSpend > 200_000,
   ...Object.fromEntries(FLOOR_GUEST_AWARDS.map(({ id, count }) => [id, (_, progress) => Object.keys(progress?.floorGuests ?? {}).length >= count])),
   // 十投の腕前（上級の S）は daily/axe-bar.js の結果から授与する（段の記録には S が残らない）。
   // 砂上の一番乗りは chapters/ch4-camel-race.js から授与し、ここでは上級大会の最高記録が1位の保存から補う

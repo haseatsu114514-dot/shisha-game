@@ -544,6 +544,8 @@ export function addStamina(n, { sleep = false } = {}) {
     }
   }
   state.stamina = staminaAfter(amount);
+  if (state.flags._ramune_offer_seen && state.stamina > before
+    && conditionForRatio(staminaRatio({ forCondition: true })).health !== "red") delete state.flags._ramune_offer_seen;
   if (earningAction?.owner === state && state.stamina < before) earningAction.spent += before - state.stamina;
   if (state.stamina !== before) emit("stamina-change", { before, after: state.stamina, maximum });
   emit("hud");
@@ -566,9 +568,12 @@ export const currentCondition = () => {
 
 // ---------------------------------------------------------------- お金
 
-export function addMoney(n) {
+export function addMoney(n, { shishaShop = false } = {}) {
   const before = state.money;
   state.money = Math.min(MAX_MONEY, Math.max(0, Math.round(before + n)));
+  if (shishaShop && state.money < before) {
+    state.shishaShopSpend = Math.min(Number.MAX_SAFE_INTEGER, (state.shishaShopSpend || 0) + before - state.money);
+  }
   emit("money", { delta: state.money - before });
   emit("hud");
 }
