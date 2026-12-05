@@ -187,7 +187,14 @@ export function rainyOuting(value, id) {
   const counts = outingCounts(value);
   return visitCount(counts.mukai_help) > 0 && (!tasteRecovered(value) || visitCount(counts.mukai_help_back) > 0);
 }
-export const OUTING_DIALOGUE_IDS = Object.freeze([...MUKAI_HELP_TALKS.lost, ...MUKAI_HELP_TALKS.back, ...MUKAI_HELP_RAIN,
+export const TETSUKO_NAME_SCENE = "ch3_outing_tetsuko_name";
+export async function hearTetsukoName(value, read) {
+  if (!value.met?.mashiro || !(outingCounts(value).tetsuko >= 1) || value.flags._tetsuko_name_known) return true;
+  if (!await read(TETSUKO_NAME_SCENE)) return false;
+  value.flags._tetsuko_name_known = true;
+  return true;
+}
+export const OUTING_DIALOGUE_IDS = Object.freeze([TETSUKO_NAME_SCENE, ...MUKAI_HELP_TALKS.lost, ...MUKAI_HELP_TALKS.back, ...MUKAI_HELP_RAIN,
   ...Object.values(PARK_RAIN),
   "ch3_outing_enmaku_notes", "ch3_outing_enmaku_answer", "ch3_outing_mukai_steve", "ch3_outing_steve_timer",
   "ch3_outing_park_walk_day", "ch3_outing_park_walk_night", "ch3_outing_tetsuko",

@@ -1,3 +1,4 @@
+import { shareCatSouvenir } from "./tetsuko-souvenirs.js";
 // 恋人システム（master_spec #11 / #24・CLAUDE.md「ヒロイン・好感度・修羅場システム」）。
 // 好感度MAX → 交友の締めくくり（daily/bonds.js）→ 恋愛の答えを重ねた相手だけ告白（あげは以外は主人公が踏み出すかどうかから）
 // → 付き合う／友達のまま。好感度MAXや訪問回数だけでは告白は起きない（HF05）。
@@ -313,6 +314,8 @@ export async function playDate(id) {
     gainAffinity(id, 10);
   } finally { restorePrivate(); }
   // プチ修羅場（恋人が2人以上・一度きり）: 着信・気づきかけ・帰り道の誤爆。デートの場所のまま読み、報酬は無い
+  await shareCatSouvenir(id);
+  if (state !== owner) return false;
   await petitAfterDate(id);
   if (state !== owner) return false;
   addStamina(-10);
