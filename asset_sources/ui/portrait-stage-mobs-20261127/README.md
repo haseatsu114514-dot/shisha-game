@@ -210,4 +210,6 @@ STYLE STANDARD の段落は [立ち絵の規格](../../../docs/portrait_standard
 
 イケメン後輩は、添付された写真の立てた短い髪と表情を手本に、同じ絵柄の左向きの顔を描いた。生成原画 `handsome-junior-original.webp` は1774×887の透過WebPで、左は通常、右は満足時。
 
-先輩二人は546px、後輩は755px四方で各表情を切り出し、256×256の透過WebPにした。ゲーム用の名前は `tanned-senpai`、`buzzcut-senpai`、`handsome-junior`。満足時はそれぞれ `-happy` を使う。
+日焼けの先輩の現行原画 `tanned-senpai-original.webp` は1774×887の透過WebP。添付写真をもとにした初稿から、短い前髪、頬とあごの丸み、控えめな目元を戻した。輪郭線と影はイケメン後輩の絵を参照した。左が通常、右が満足時。
+
+日焼けの先輩は720px、坊主の先輩は546px、後輩は755px四方で各表情を切り出し、256×256の透過WebPにした。ゲーム用の名前は `tanned-senpai`、`buzzcut-senpai`、`handsome-junior`。満足時はそれぞれ `-happy` を使う。
