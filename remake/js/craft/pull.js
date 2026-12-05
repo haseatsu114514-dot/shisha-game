@@ -419,9 +419,10 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   let readoutKey = "", tagsKey = "", destKey = "", shownCompleted = -1;
   let deepHovered = false, deepFocused = false;
   const renderDestination = () => {
-    const canPull = running && !drawing && !finished && !failed && pulls < MAX_PULLS;
-    const showDestination = canPull && !gameClock.paused && !choosing;
-    updateRainbowAim(showDestination);
+    // 狙う帯はカウントダウン中から見せる。針の予告と入力は開始後だけ。
+    const showAim = !drawing && !finished && !failed && pulls < MAX_PULLS && !choosing && !gameClock.paused;
+    const showDestination = running && showAim;
+    updateRainbowAim(showAim);
     if (showDestination) {
       const deep = deepHovered || deepFocused;
       const landing = deep ? stopPosition(pos) : landingAt(pos);
@@ -666,7 +667,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     }
     return Object.values(closest).map(({ stop }) => stop);
   }
-  // 吸い出しの温度は針を待つ間は一定。案内は押せる状態が切り替わった時だけ更新する。
+  // 吸い出しの温度は針を待つ間は一定。案内は帯の表示状態が切り替わった時だけ更新する。
   let aiming = false, rainbowStop = null, guidanceBands = null;
   function updateRainbowAim(ready) {
     if (!rainbowAim || ready === aiming) return;

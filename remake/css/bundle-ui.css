@@ -2145,3 +2145,69 @@ body:not(:root) .bench[data-step="mix"] .mix-vessel-art { top: auto; height: 332
   body:not(:root) .bench[data-step="mix"] .fr-feature { min-height: var(--landscape-target); }
   body:not(:root) .bench[data-step="mix"] .fr-feature::after { font-size: var(--landscape-text); }
 }
+
+/* ===== css/award-gallery.css ===== */
+/* アワード一覧は名前と報酬を残し、札を開いた時に条件と受け取り方を見せる。 */
+.gal-awards .gal-award {
+  display: block;
+  contain-intrinsic-size: auto 76px;
+  padding: 0;
+}
+.gal-award-toggle {
+  --award-art-size: 46px;
+  display: grid;
+  grid-template-columns: var(--award-art-size) minmax(0, 1fr) 1em;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  list-style: none;
+  cursor: pointer;
+}
+.gal-award-toggle::-webkit-details-marker { display: none; }
+.gal-award-toggle:focus-visible { outline: 2px solid var(--award-c); outline-offset: -3px; }
+.gal-award-toggle::after {
+  content: "";
+  justify-self: center;
+  width: .46em;
+  height: .46em;
+  margin-top: -.3em;
+  border: solid color-mix(in srgb, var(--award-c) 65%, #fff);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.gal-award-detail[open] > .gal-award-toggle { background: #ffffff08; }
+.gal-award-detail[open] > .gal-award-toggle::after { margin-top: .3em; transform: rotate(225deg); }
+.gal-award-toggle > .gal-award-icon,
+#stage[data-portrait-scene] .gal-award-toggle > .gal-award-icon {
+  width: var(--award-art-size);
+  height: var(--award-art-size);
+}
+.gal-award-toggle .gal-award-body { gap: 2px; }
+.gal-award-toggle .gal-award-tier > .gal-award-claimed { margin: 0 0 0 .5em; font-size: inherit; }
+.gal-award-detail-body {
+  display: grid;
+  gap: 6px;
+  padding: 9px 12px 12px;
+  border-top: 1px solid #ffffff1c;
+}
+.gal-award-reward-item { display: inline-block; white-space: nowrap; }
+.gal-award-reward-item > :is(.gal-award-reward-icon, .hidane-icon, .shop-product-art) {
+  display: inline-flex;
+  width: 1.1em;
+  height: 1.1em;
+  margin-inline-end: .22em;
+  vertical-align: -.16em;
+}
+.gal-award-reward-icon { object-fit: contain; }
+
+#stage[data-portrait-scene] .gal-awards .gal-award {
+  contain-intrinsic-size: auto 104px;
+  padding: 0;
+}
+#stage[data-portrait-scene] .gal-award-toggle {
+  --award-art-size: 66px;
+  gap: 12px;
+  padding: 10px 14px;
+}
+#stage[data-portrait-scene] .gal-award-detail-body { padding: 12px 14px 16px; }
