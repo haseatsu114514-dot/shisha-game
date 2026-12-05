@@ -783,8 +783,8 @@
 .vt-sheet-pane .s-shop-detail :is(.s-flavor-feature-card, .s-equipment-guide) { gap: calc(.7 * var(--u)); }
 .vt-sheet-pane .s-shop-detail :is(.s-flavor-guide-stage, .s-flavor-guide-tags, .s-flavor-axis-label) { font-weight: 700; }
 /* 機材の「得意」「注意」は、後に続く本文と同じ行で読む。 */
-.vt-sheet-pane .s-equipment-guide > .rs-blk:not(.s-flavor-guide-more) { display: block; }
-.vt-sheet-pane .s-equipment-guide > .rs-blk > .rs-inl:first-child { color: var(--r-lilac); font-weight: 700; }
+.vt-sheet-pane .s-shop-detail .s-equipment-guide > .rs-blk:not(.s-flavor-guide-more) { display: block; }
+.vt-sheet-pane .s-shop-detail .s-equipment-guide > .rs-blk > .rs-inl:first-child { color: var(--r-lilac); font-weight: 700; }
 .vt-sheet-host[data-tone="shop"] .vt-sheet-pane .s-flavor-guide-more > .rs-btn {
   flex-direction: row;
   align-items: center;
@@ -804,7 +804,7 @@
   align-items: baseline;
   gap: calc(.5 * var(--u)) var(--u);
 }
-.vt-sheet-pane .s-equipment-guide-rows > :nth-child(odd) { color: var(--r-lilac); font-weight: 700; }
+.vt-sheet-pane .s-shop-detail .s-equipment-guide-rows > :nth-child(odd) { color: var(--r-lilac); font-weight: 700; }
 .vt-sheet-host[data-tone="shop"] .vt-sheet-pane > .rs-foot { padding: calc(.8 * var(--u)) calc(1.2 * var(--u)); background: linear-gradient(180deg, #fffdf9, #f0e9f1); }
 .vt-shell .vt-sheet-host[data-tone="shop"] .vt-sheet-pane > .rs-foot > .rs-btn {
   min-height: calc(5 * var(--u));
