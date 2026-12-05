@@ -83,19 +83,19 @@ audio.stopBgm(0); await flush();
 
 const adopted = [
   ["bgm_purikura_b", 1, "261ef59e56d13ecb0838435f251970b7fcc605dd961ad72fd2767a4df48624ef"],
-  ["bgm_purikura_d", 1, "f9723ed4ecc2218c93220bc27115115cd1a4b1ffb006040476056b28c1eb7a95"],
+  ["bgm_purikura_d", 1, "d28b97fa2b10e65e01062ce4e566ca6b08d36ab6250bbfc4efa8ecc7370355b9"],
   ["bgm_purikura", 1, "f6324843cb2fb655f15b8fa56e0563ad0bf429f77390bb918610467aa09ca76b"],
-  ["bgm_tournament_edm", .51, "20792d529ccbca2619cd7b08b53ef2ef6a234a35ad7be64a3e99ccc32a8ea179"],
+  ["bgm_tournament_edm", .51, "37cb63eecb69d5421d1c2f9d7f0a06bc1121ceb5ed96bf5616bd86e633196db3"],
   ["bgm_tournament_craft", .67, "35330cb7cc63d846183d46e304a13ff177ab604a379120fab3a1c7b79ef5389b"],
   // #788 ユーザー採用曲（TRPG: Shared Discovery）。倍率は既定1.0。
   ["bgm_trpg", 1, "802704c66066d7fa02d6f3ccdbb140ed07d05267c97692835765bb5c8853786f"],
   // #788 斧投げ（Aiming groove）。tonari と同程度の音量にそろえる倍率0.79。
   ["bgm_axe", .79, "39dbd283e0a5711a62e382d3e347e6b08612e8d60c10cda9cc12963f559f9b53"],
-  // #2796 ミニゲーム採用曲。元MP3のハッシュで .bgm の復元内容を確認する。
+  // #2796 ミニゲーム採用曲。梱包したゲーム用MP3のハッシュで復元内容を確認する。
   ["bgm_ethnic05", 1, "70a1938f8c6d62b86079897928f79e0f68897985f3820886e1f0d7f90a557e5d"],
   ["bgm_ethnic08", 1, "b071680d2eb3c8b01a7ccf40981b725187dc2b59c1b4a5d99882b06554c20832"],
   ["bgm_ethnic12", 1, "d09c61768f3663cb3f5118281d9007cba6a8cb12d814f988e53ef8da55db81ae"],
-  ["bgm_tetsuko_time", 1, "918781b114652c043c1180ed3cb84ab05f46684dca9b28597e08eb911e200bff"],
+  ["bgm_tetsuko_time", 1, "bf826010064a58b9cec12ac6017c4778449db7fac97b8af4c783d1a6eb795d0f"],
   // ラクダレース（Firebrand / Kevin MacLeod / CC BY 4.0）。倍率は既定1.0（約 −14 LUFS）。
   ["bgm_camel_race", 1, "1d15322624ee0ace6e36c06beefa394e65e484f5a7545f9df34a79366b1ed21e"],
 ];
