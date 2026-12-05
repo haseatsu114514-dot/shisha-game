@@ -11,6 +11,8 @@ export const WATER_DRAW_BANDS = Object.freeze([
   { id: "ideal", from: .48, to: .52 },
   { id: "high", from: .52, to: WATER.high },
 ]);
+export const LIGHT_WATER_BAND = WATER_DRAW_BANDS[0];
+export const lightWaterReady = q => q >= LIGHT_WATER_BAND.from && q < LIGHT_WATER_BAND.to;
 export const STEM_TIP = .30;
 export const DEEP_WATER_LIMIT = .85;
 

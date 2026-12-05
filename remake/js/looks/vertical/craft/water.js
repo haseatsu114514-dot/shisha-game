@@ -9,7 +9,7 @@
 // （押しても本編へは届かない）。説明のスポットライト（craft/tutorial.js・VPN32）は、ボトル→目安の線→注ぐ・こぼす→決定の順に明るく抜く。
 import { imgFileUrl } from "../../../core/img-file.js";
 import { el } from "../../../core/util.js";
-import { WATER, WATER_DRAW_BANDS, waterDrawFeel } from "../../../craft/water.js";
+import { WATER, WATER_DRAW_BANDS, LIGHT_WATER_BAND, waterDrawFeel } from "../../../craft/water.js";
 import { TUTORIAL_STEP_HELP, WATER_LESSON_LINES } from "../../../craft/bench-ui.js";
 import { speech } from "./tutorial.js";
 
@@ -70,6 +70,8 @@ export const waterView = {
   create({ hold, relay }) {
     const id = `vtcw${++uid}`, { w, h, inner } = BOTTLE;
     const lowY = waterY(WATER.low), highY = waterY(WATER.high);
+    const goalY = waterY((LIGHT_WATER_BAND.from + LIGHT_WATER_BAND.to) / 2);
+    const goalX = BOTTLE_WALL(goalY)[1] + 5;
     const bands = WATER_DRAW_BANDS.map(({ id: band, from, to }) =>
       `<rect class="vtc-w-band" data-band="${band}" x="0" y="${waterY(to)}" width="${w}" height="${waterY(from) - waterY(to)}"/>`
     ).join("");
@@ -88,6 +90,9 @@ export const waterView = {
           ${bands}
           <path class="vtc-w-line2" d="M-40 ${lowY}H${w + 40}M-40 ${highY}H${w + 40}"/>
           </g>
+        <g class="vtc-water-lesson-arrow" transform="translate(${goalX} ${goalY})">
+          <path d="M83 0H0m0 0 19-13M0 0l19 13"/><text x="92" y="8">軽め</text>
+        </g>
         <g clip-path="url(#${id})"><g class="vtc-w-drops">${"<circle r=\"0\"/>".repeat(7)}</g></g></svg>
       <img class="vtc-sink front" src="${ART}ui-sink-faucet.webp" alt="" draggable="false"><i class="vtc-cabinet"></i>` });
     const spillStatus = el("span.vtc-water-loss", { hidden: true, "aria-hidden": "true" });
@@ -111,6 +116,7 @@ export const waterView = {
 
     // ---- 水の揺れ（試作の stepWater と同じ動き。水量と注ぐ・こぼすは本編の画面から毎フレーム読む）
     const q = (c) => bottle.querySelector(c);
+    const goal = q(".vtc-water-lesson-arrow");
     const S = { h: new Float32Array(28), v: new Float32Array(28), ang: BOTTLE.rest, angV: 0, slope: 0, slopeV: 0, head: null, tail: null, bub: [], drops: [], spawn: 0, kick: 0, was: false,
       glass: q(".vtc-glass"), clip: q(".vtc-w-clip"), body: q(".vtc-w-body"), deep: q(".vtc-w-deep"), surf: q(".vtc-w-surf"), level: q(".vtc-w-level"), stream: q(".fx .vtc-w-stream"), streamIn: q(".vtc-w-stream.in"),
       spill: q(".vtc-w-spill"), fxClip: q(".vtc-w-fxclip"), guide: q(".vtc-w-guide"),
@@ -225,6 +231,7 @@ export const waterView = {
       if (rotation !== lastRotation) {
         attr(S.clip, "transform", rotation);
         attr(S.guide, "transform", rotation);
+        attr(goal, "transform", `${rotation} translate(${goalX} ${goalY})`);
         lastRotation = rotation;
       }
       const y = (i) => level + S.slope * (i * DX - margin - axisX) + S.h[i];
@@ -290,6 +297,7 @@ export const waterView = {
         const judges = panel?.querySelector(".water-judges");
         guide.hidden = !judges;
         if (judges && guide.textContent !== judges.textContent) guide.textContent = judges.textContent;
+        pic.classList.toggle("light-lesson", liveStep?.dataset.lightLesson === "true");
         if (sourceChanged || lastFlow === null) wake();
         // 説明の間は、説明が指すボタンを押せる形で見せる（本編のボタンが無い・止まっているので、押しても何も起きない）
         const explaining = !!bench?.querySelector(".bench-guide")?.open;

@@ -70,6 +70,8 @@ export const holesView = {
   persist: true, // 配置選び→穴あけ→結果で本編が部品を作り直しても、同じ画面のまま描き替える（結果の間も開けた穴を残す）
   // 説明のスポットライトの段（craft/tutorial.js）。本編の説明の文を段に分け、アルミ・刺す・開けた穴の数を順に指す
   tutorial: ({ text, lines, extras, mode }) => text === HOLES_HELP ? [
+    { target: "foil", say: "穴は多けりゃいいってもんじゃねぇ" },
+    { target: "cards", say: "注文と熱の回り方を考えて、意図を持って配置を選べ" },
     { target: "foil", say: "金の輪がつく最初の穴が見本だ。目印からのずれを覚えよう" },
     { target: "poke", say: "同じ位置と押す長さで揃えると高得点だ" },
     { target: "count", say: "穴が多いほど、大きいほど吸い感は軽くなる" },
@@ -329,7 +331,7 @@ export const holesView = {
     return {
       pic, ctrl,
       spots: { foil, poke, count, cards, start, next },
-      coach: () => ({
+      coach: () => textOf(panel?.querySelector(".ht-lesson-coach")) || ({
         choose: "配置を選んで、始めろ",
         next: "埋まったら、次のリングへ",
         done: "開け終えたら、結果へ",
@@ -376,7 +378,7 @@ export const holesView = {
         }
         if (phase === "choose") {
           const options = [...panel.querySelectorAll(".ht-option, .hole-reuse")];
-          const items = options.map((node) => ({ live: node.dataset.test, name: textOf(node.querySelector(".btn-label")) || textOf(node), on: node.getAttribute("aria-pressed") === "true", off: !live(node),
+          const items = options.map((node) => ({ live: node.dataset.test, name: textOf(node.querySelector(".btn-label")) || textOf(node), on: node.getAttribute("aria-pressed") === "true", off: !live(node), recommended: node.dataset.recommended === "true",
             id: (node.dataset.test || "").replace(/^hole-template-/, "") }));
           const nextCards = JSON.stringify(items.map((item) => [item.live, item.name]));
           if (nextCards !== cardSig) {
@@ -385,7 +387,12 @@ export const holesView = {
               el("span.vtc-ht-art", { html: item.live === "hole-reuse" ? patternSvg("") : patternSvg(item.id) }), el("b", { text: item.name }),
             ])));
           }
-          items.forEach((item, i) => { cards.children[i].disabled = item.off; cards.children[i].setAttribute("aria-pressed", String(item.on)); });
+          items.forEach((item, i) => {
+            const card = cards.children[i];
+            card.disabled = item.off;
+            card.classList.toggle("recommended", item.recommended);
+            card.setAttribute("aria-pressed", String(item.on));
+          });
           for (const [node, selector] of [[infoDraw, ".ht-draw"], [infoHeat, ".ht-heat"], [infoFit, ".ht-fit"]]) {
             const stat = one(selector), label = textOf(stat);
             if (node.textContent !== label) node.textContent = label;

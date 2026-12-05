@@ -304,6 +304,7 @@ await suite("first-brew", async check => {
       assert.deepEqual(actual.saved, actual.brew);
       assert.equal(actual.stock, stock, "店の支給葉は手持ちを消費しない");
       assert(actual.trace.some(l => /サッパリ/.test(l.text)), "注文が先に提示される");
+      assert(actual.trace.some(l => l.id === "remake_first_brew_order" && /吸い感は、軽め/.test(l.text)), "お姉さんの軽めの注文が先に提示される");
       assert(actual.trace.some(l => l.id === "ch1_tutorial_oneesan" && l.text.includes(expected)), "実配合への感想がある");
       // #3987: 注文時に言った「ミントは好き」を、ミントを入れなかった一台の感想でも拾う
       assert.equal(actual.trace.some(l => l.id === "ch1_tutorial_oneesan" && /ミントは、また今度/.test(l.text)), flavor !== "mint" && mint === 0,

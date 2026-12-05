@@ -724,3 +724,10 @@
 .vtc > .draw-feel-gauge { position: absolute; z-index: 5; left: var(--draw-gauge-left); top: max(calc(6.6 * var(--u)), calc(env(safe-area-inset-top, 0px) + 48px)); }
 
 .vtc-first-hole { fill: none; stroke: #f8ca76; stroke-width: 1.2; stroke-dasharray: 2 1; }
+
+.vtc-water-lesson-arrow { display: none; pointer-events: none; paint-order: stroke fill; }
+.vtc-water-pic.light-lesson .vtc-water-lesson-arrow { display: block; }
+.vtc-water-lesson-arrow path { fill: none; stroke: #ffe17d; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 3px #241930); }
+.vtc-water-lesson-arrow text { fill: #fff1c1; stroke: #241930; stroke-width: 6; font-size: 37px; font-weight: 800; }
+
+.vtc-card.recommended { outline: 2px solid #b1e4d4; outline-offset: 2px; }

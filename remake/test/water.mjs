@@ -216,6 +216,23 @@ await check("water sound follows hold and stops on release, cancel and bounds", 
     boundary.cancel(); await assert.rejects(boundary.result, { name: "AbortError" });
   }
 });
+await check("first order requires the light band inside the guide, after releasing the button", async () => {
+  for (const [q, ready] of [[0,false],[.439,false],[.44,true],[.47,true],[.48,false],[.8,false]]) {
+    const m = mounted({ quantity: q, coached: true, lightLesson: true });
+    assert.equal(m.button("confirm").disabled, !ready);
+    if (ready) {
+      down(m);
+      assert.equal(m.button("confirm").disabled, true);
+      fire(window, "pointerup", { pointerId: 1 });
+      near(await finish(m), q);
+    } else {
+      m.confirm();
+      assert.equal(m.button("confirm").disabled, true);
+      m.cancel();
+      await assert.rejects(m.result, { name: "AbortError" });
+    }
+  }
+});
 await check("overflow starts at the rim, is frame-independent and stops on release", async () => {
   for (const frames of [[1000], [250, 250, 250, 250]]) {
     const m = mounted({ quantity: .95 });

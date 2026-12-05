@@ -118,7 +118,7 @@ assert(Math.abs(conditions.heatDelta(outerOnly, .1)) < Math.abs(conditions.heatD
 assert(conditions.temperatureAfterSteam(outerOnly) < conditions.temperatureAfterSteam(mixed));
 const few = { ...outerOnly, holes: sparse };
 const airy = { ...mixed, holes: templateResults.at(-1) };
-assert.equal(airy.holes.inner, 8);
+assert.deepEqual([airy.holes.outer, airy.holes.middle, airy.holes.inner], [18, 12, 6]);
 assert(conditions.temperatureAfterSteam(few) > conditions.temperatureAfterSteam(mixed));
 assert(conditions.temperatureAfterSteam(airy) < conditions.temperatureAfterSteam(mixed));
 assert(conditions.heatDelta(few, .1) > conditions.heatDelta(outerOnly, .1));
@@ -167,6 +167,19 @@ let probe = await start(); jab(); jab();
 assert.equal(visualHoles.length, 2); assert.equal(visualHoles.at(-1).dots.length, 2);
 assert.deepEqual(visualHoles.at(-1).target, visualHoles.at(-1).dots.at(-1));
 assert.equal(visualHoles.at(-1).cs, probe.cs); assert.equal(probe.cs.holes, null);
+// 初回の軽めの注文では、比較はできるが中心入り36穴でだけ開始する。
+const firstOrder = await start(null, "outer12", "tutorial", undefined, false, { onboarding: true, orderDraw: "軽い" });
+assert(find("hole-start").disabled);
+fire("hole-template-outer12-middle16-inner8");
+assert.equal(find("hole-start").disabled, false);
+fire("hole-start"); await settle();
+for (const ring of templates.ringsForTemplate(templates.HOLE_TEMPLATES.at(-1))) {
+  await punchCircle(ring.targets);
+  await advance();
+}
+await firstOrder.running;
+assert.equal(firstOrder.cs.holes.total, 36);
+
 // 外周24穴: 選択前は時計が動かず、未完成ではクリック・Enterの全経路を拒否。
 let active = await start(); assert.match(find("hole-depth-hint").text, /最初の穴と同じ押し加減/);
 // CRN02: 「次のリングへ」「穴あけを終えて結果へ」のボタンと Enter の終了は無い
@@ -325,11 +338,13 @@ const timingCases = [[335, "GOOD"], [337, "EXCELLENT"], [400, "EXCELLENT"], [463
 for (const template of templates.HOLE_TEMPLATES) {
   active = await start(null, template.id);
   for (const ring of templates.ringsForTemplate(template)) {
-    for (const [approach, expected] of timingCases) {
+    const probes = timingCases.slice(0, ring.targets);
+    for (const [approach, expected] of probes) {
+      const index = stamps.length;
       await pierce(250, approach);
-      assert.equal(stamps.at(-1).text, expected, `${template.id} ${ring.id} at ${approach}ms`);
+      assert.equal(stamps[index].text, expected, `${template.id} ${ring.id} at ${approach}ms`);
     }
-    await punchCircle(ring.targets - timingCases.length);
+    await punchCircle(ring.targets - probes.length);
     await advance();
   }
   await active.running;

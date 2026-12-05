@@ -271,7 +271,7 @@ for (let cycle = 1; cycle <= 3; cycle++) {
   assert.deepEqual(boardSnapshot(), retainedBoard);
   assert.equal(maxStamina(), 192, "旧最大160＋B1の12（近くの帯×2・1マス＋6。SBD162）＋習得済みひよりの20");
   assert.equal(effects.growthPerks(core.state).charm, 10, "旧K20の開放・支払を人柄へ引き継ぐ（火種2のマスは＋10%。SBD112・SBD160）");
-  assert.equal(effects.densePackAvailable(core.state), true);
+  assert.equal(effects.growthSkill(core.state, "K18"), true);
   assert.equal(effects.growthLesson(core.state, "M-W1"), true, "交流をやり直しても習得済み授業は有効");
   for (let chapter = 1; chapter <= 5; chapter++) {
     core.state.chapter = chapter;

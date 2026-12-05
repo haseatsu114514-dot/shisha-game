@@ -13,7 +13,8 @@ const TONARI = "res://assets/backgrounds/bg_tonari_inside.png";
 
 export function configureFirstBrew(cs) {
   cs.eventTitle = "お姉さんへの一台";
-  cs.eventNote = "サッパリ系";
+  cs.eventNote = "サッパリ系・吸い感は軽め";
+  cs.orderDraw = "軽い";
   cs.orderFlavorIds = [...FIRST_BREW_FLAVORS];
   cs.orderHint = "注文はサッパリ系。レモン・オレンジ・ミントから選ぶ。単体でも、組み合わせてもいい";
   cs.lessonHelp = { mix: { brief: "サッパリ系の葉を選び、合計12gにする", detail: `スミ「${cs.orderHint}」` } };

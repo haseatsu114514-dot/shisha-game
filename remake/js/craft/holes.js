@@ -3,7 +3,7 @@
 // 押している長さで刺し加減が変わり、穴の大きさに差が出る（#2937 案5）。
 // 最初の穴を基準に位置と大きさの再現精度を採点。実際の穴数・リング配置を後工程の熱へ渡す。
 import { updateDrawGauge } from "./draw-gauge.js";
-import { drawFeel, drawResistance } from "./draw-feel.js";
+import { drawFeel, drawResistance, lightDrawLesson } from "./draw-feel.js";
 import { el, sleep, clamp, rand } from "../core/util.js";
 import { createCraftClock } from "./clock.js";
 import { countdown } from "../core/ui.js";
@@ -19,7 +19,7 @@ import { sparks, burstFlash, shockRing, fxMode } from "./fx.js";
 
 import { RINGS, circularAngleDistance, templateComplete, evaluateFoil, liveFoilProgress, usesFoil, skippedFoilResult,
   bowlFoilFit, effectiveOpenings, foilHeatProfile, HOLE_SIZES, NEEDLE, needleHalfArc, needleOffset, referenceDegrees, pressDepth, pressLimit } from "./holes_logic.js";
-import { HOLE_TEMPLATES, DEFAULT_HOLE_TEMPLATE, availableHoleTemplates, ringsForTemplate, templateCountsLabel } from "./holes_templates.js";
+import { HOLE_TEMPLATES, DEFAULT_HOLE_TEMPLATE, LIGHT_HOLE_TEMPLATE, availableHoleTemplates, ringsForTemplate, templateCountsLabel } from "./holes_templates.js";
 import { stepVent } from "./steps.js";
 import { equipSpecOf } from "./temperature-model.js";
 import { craftStageEnabled } from "./stage-layout.js";
@@ -45,8 +45,11 @@ const holePosition = (a, r) => ({
 
 function previousFoil(cs, templates) {
   const foil = cs.preparation?.previous?.foil;
-  const template = templates.find(t => t.id === foil?.templateId);
+  let template = templates.find(t => t.id === foil?.templateId);
   if (!template || !Number.isFinite(foil.elapsed) || foil.elapsed < 0 || !Array.isArray(foil.rings)) return null;
+  if (template.id === LIGHT_HOLE_TEMPLATE && foil.rings.map(ring => ring?.holes?.length).join(",") === "12,16,8") {
+    template = { ...template, counts: { outer: 12, middle: 16, inner: 8 } };
+  }
   const rings = ringsForTemplate(template);
   if (foil.rings.length !== rings.length || !rings.every((ring, i) => {
     const saved = foil.rings[i];
@@ -58,25 +61,28 @@ function previousFoil(cs, templates) {
 }
 
 async function chooseTemplate(panel, cs, freshPhases) {
+  const lightLesson = lightDrawLesson(cs);
   // Saved sessions keep their captured choices and selected legacy layout.
   const available = cs.availableHoleTemplateIds || availableHoleTemplates().map(template => template.id);
   const templates = HOLE_TEMPLATES.filter(template => available.includes(template.id) || template.id === cs.holeTemplateId);
   let selected = templates.find((template) => template.id === cs.holeTemplateId)
     || templates.find((template) => template.id === DEFAULT_HOLE_TEMPLATE) || templates[0];
-  const previous = previousFoil(cs, templates.filter(template => available.includes(template.id)));
+  const previous = lightLesson ? null : previousFoil(cs, templates.filter(template => available.includes(template.id)));
+  if (lightLesson && autoSkill()) selected = templates.find(template => template.id === LIGHT_HOLE_TEMPLATE) || selected;
   let recalled = !!previous && !!cs.preparation.reuseFoil;
   if (recalled) selected = previous.template;
   const redo = new Set();
   const preview = el("div.foil.ht-preview", { role: "img", dataset: { test: "hole-preview" } });
   const counts = el("div.ht-counts", { dataset: { test: "hole-template-counts" } });
   const note = el("small.ht-note");
+  const lesson = lightLesson ? el("p.ht-lesson-coach", { role: "status" }) : null;
   const drawStat = el("span.ht-draw"), heatStat = el("span.ht-heat"), fitStat = el("span.ht-fit");
   const stats = el("div.ht-description", { role: "status" }, [drawStat, heatStat, fitStat]);
   const bowlType = equipSpecOf(cs.equip?.bowl)?.bowlType;
   const bowlLabel = { phunnel: "ファンネル", straight: "ストレート" }[bowlType];
   const illustrated = craftStageEnabled() && !renewalCraft(cs);
   const choices = templates.map((template) => {
-    const button = el("button.btn.ht-option", { dataset: { test: `hole-template-${template.id}` } }, [
+    const button = el("button.btn.ht-option", { dataset: { test: `hole-template-${template.id}`, recommended: String(lightLesson && template.id === LIGHT_HOLE_TEMPLATE) } }, [
       illustrated ? holePatternMark(ringsForTemplate(template)) : null,
       el("span.btn-label", { text: template.label }),
     ]);
@@ -104,10 +110,15 @@ async function chooseTemplate(panel, cs, freshPhases) {
   panel.append(el(illustrated ? "div.holes.hole-chooser" : "div.holes", [
     el("div.hr-stage", [preview]),
     el("div.ht-side", illustrated ? [
-      el("div.hole-chooser-scroll", [title, reuse, editHint, ...choices, stats, help]), start,
-    ] : [title, reuse, editHint, ...choices, counts, stats, help, note, start]),
+      el("div.hole-chooser-scroll", [title, reuse, editHint, ...choices, stats, lesson, help]), start,
+    ] : [title, reuse, editHint, ...choices, counts, stats, lesson, help, note, start]),
   ]));
   function updateStart() {
+    if (lesson) {
+      start.disabled = selected.id !== LIGHT_HOLE_TEMPLATE;
+      lesson.textContent = start.disabled ? "軽めの注文だったな。今日は穴が多い「中心入り36穴」でいくぞ"
+        : "それでいこう。外周から順に、同じ加減で開けるぞ";
+    }
     startLabel.textContent = recalled ? (redo.size ? "選んだ穴を開け直す" : "この配置で進む")
       : illustrated ? "穴あけを始める" : "この配置で穴あけを始める";
   }
