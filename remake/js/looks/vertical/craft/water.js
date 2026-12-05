@@ -77,8 +77,16 @@ export const waterView = {
     ).join("");
     const bottle = el("div.vtc-bottle", { html: `<img class="vtc-sink" src="${ART}ui-sink-faucet.webp" alt="" draggable="false">
       <svg class="vtc-bottle-svg" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><clipPath id="${id}"><path class="vtc-w-clip" d="${inner}"/></clipPath>
-        <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d5dfe0"/><stop offset="0.2" stop-color="#9bb2ba"/><stop offset="1" stop-color="#5b7482"/></linearGradient>
-        <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c3d6db" stop-opacity="0.55"/><stop offset="0.4" stop-color="#fff" stop-opacity="0.92"/><stop offset="1" stop-color="#a8c4cc" stop-opacity="0.65"/></linearGradient></defs>
+        <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f4f1eb" stop-opacity="0.54"/>
+          <stop offset="0.18" stop-color="#c9c7c2" stop-opacity="0.28"/>
+          <stop offset="1" stop-color="#7a7976" stop-opacity="0.38"/>
+        </linearGradient>
+        <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#d4d2ce" stop-opacity="0.55"/>
+          <stop offset="0.4" stop-color="#fff" stop-opacity="0.92"/>
+          <stop offset="1" stop-color="#c2c1bd" stop-opacity="0.65"/>
+        </linearGradient></defs>
         <g clip-path="url(#${id})"><path class="vtc-w-body" fill="url(#${id}g)" d=""/><path class="vtc-w-deep" d=""/>
           <g class="vtc-w-bubbles">${"<circle r=\"0\"/>".repeat(12)}</g>
           <path class="vtc-w-stream in" fill="url(#${id}s)" d=""/><path class="vtc-w-surf" d=""/><path class="vtc-w-level" d=""/></g></svg>

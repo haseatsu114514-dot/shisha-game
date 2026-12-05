@@ -106,25 +106,49 @@ def shop_finish(key, name, source_name, gold, blue):
     return scene
 
 
+def clear_glass():
+    name = "大会台｜無色のガラス"
+    if glass := bpy.data.materials.get(name):
+        return glass
+    glass = bpy.data.materials.new(name)
+    glass.use_nodes = True
+    glass.diffuse_color = (0.94, 0.94, 0.94, 0.18)
+    nodes, links = glass.node_tree.nodes, glass.node_tree.links
+    nodes.remove(nodes.get("Principled BSDF"))
+    dielectric = nodes.new("ShaderNodeBsdfGlass")
+    dielectric.inputs["Color"].default_value = (0.995, 0.995, 0.995, 1)
+    dielectric.inputs["IOR"].default_value = 1.50
+    dielectric.inputs["Roughness"].default_value = 0.044
+    links.new(dielectric.outputs[0], nodes.get("Material Output").inputs["Surface"])
+    return glass
+
+
+def glass_render(scene):
+    # Transmitted rays keep the game's backdrop visible in the transparent sprite.
+    scene.cycles.film_transparent_glass = True
+    scene.cycles.film_transparent_roughness = 0.115
+    scene.cycles.samples = 144
+    world_name = "大会台の撮影室｜無彩色の映り込み"
+    world = bpy.data.worlds.get(world_name)
+    if world is None:
+        world = hmd["equipment_world"]().copy()
+        world.name = world_name
+        nodes, links = world.node_tree.nodes, world.node_tree.links
+        background = nodes.get("Background").inputs["Color"]
+        neutral = nodes.new("ShaderNodeRGBToBW")
+        links.new(background.links[0].from_socket, neutral.inputs["Color"])
+        links.new(neutral.outputs[0], background)
+    scene.world = world
+    strip_light(scene, "ガラスの窓の反射", (-12, -9, 17), (0, 0, 12), 3.3, 21, 1750)
+    strip_light(scene, "ガラスの背の反射", (8, 7, 15), (0, 0, 9), 3.7, 14, 1550)
+
+
 def tournament_stand(gold, steel):
     scene = studio("16 大会公式モデル", (0, 0, 31), 69, 0.13, (480, 900))
+    glass_render(scene)
     base = part_group(scene, "大会台｜金彩のガラス")
     stem = part_group(scene, "大会台｜ステム")
     tray = part_group(scene, "大会台｜受け皿")
-    glass = material("大会台｜淡いスモークガラス", (0.53, 0.70, 0.72), 0.1, 0.10, 0)
-    nodes, links = glass.node_tree.nodes, glass.node_tree.links
-    bsdf = nodes.get("Principled BSDF")
-    fresnel = nodes.new("ShaderNodeLayerWeight")
-    bsdf.inputs["Coat Weight"].default_value = 0.9
-    ramp = nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].color = (0.026, 0.026, 0.026, 1)
-    ramp.color_ramp.elements[1].color = (0.66, 0.66, 0.66, 1)
-    links.new(fresnel.outputs["Facing"], ramp.inputs[0])
-    mix = nodes.new("ShaderNodeMixShader")
-    links.new(ramp.outputs[0], mix.inputs[0])
-    links.new(nodes.new("ShaderNodeBsdfTransparent").outputs[0], mix.inputs[1])
-    links.new(bsdf.outputs[0], mix.inputs[2])
-    links.new(mix.outputs[0], nodes.get("Material Output").inputs["Surface"])
     profile = [
         (8.4, 0.1),
         (9.2, 0.38),
@@ -159,7 +183,7 @@ def tournament_stand(gold, steel):
             (0.002, 1.16),
         ],
         base,
-        glass,
+        clear_glass(),
     )
 
     def outer(z):
@@ -504,6 +528,8 @@ def main(out):
         else:
             part = studio(name, (0, 0, center), scale, 0.13)
             part.collection.children.link(group)
+            if key == "base":
+                glass_render(part)
         jobs.append(("tournament_" + key, part))
     materials = {
         key: charcoal_material(key)
