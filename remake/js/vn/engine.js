@@ -315,7 +315,7 @@ function kickAuto() {
   const autoFactor = ({ 1: 1.5, 2: 1, 3: 0.6 })[config.autoSpeed] || 1;
   // 文字を出し終えてから次の行へ進むまで。2026-11-13 オーナー「オート文字送りはもう少し全体的に早く」で
   // 1200ms＋1字45ms から 900ms＋1字34ms へ（約25%速く。30字の行で 2.55秒→1.92秒。速さの設定3段の比は同じ・AUT01）。
-  const delay = vnTest.turbo ? 5 : skipMode ? 25 : running.typing ? 200 : (AUTO_BASE_MS + visibleLength((running.fullHtml || "") + (running.fullInnerHtml || "")) * AUTO_PER_CHAR_MS) * autoFactor;
+  const delay = vnTest.turbo ? 5 : skipMode ? 28 : running.typing ? 200 : (AUTO_BASE_MS + visibleLength((running.fullHtml || "") + (running.fullInnerHtml || "")) * AUTO_PER_CHAR_MS) * autoFactor;
   autoTimer = setTimeout(() => {
     if (!running || dom.log.classList.contains("show") || vnModalOpen) return;
     if (running.typing && !vnTest.turbo && !skipMode) return kickAuto();
