@@ -2322,6 +2322,50 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("vt-mix-plus-" + last.id)).tap();
   }, { ...TALL, pageEntry: entry });
 
+  // #4841: 作りパートに入る時の導入（一台に一度・操作を塞がない）、温度計に重ならない説明の吹き出し、札の枠に収まる商品画像、
+  // 太い葉の名前、葉を足す時の控えめな音（減らす時は今までどおりのクリック）。
+  await check("craft-mix-intro-bubble-and-shelf", async page => {
+    await waitScene(page, "title");
+    await runCraftStep(page, { module: "./js/craft/steps.js", fn: "stepMix", mode: "practice",
+      setup: { orderFlavorIds: ["lemon", "mint", "double_apple", "orange", "blueberry", "strawberry"] } });
+    const intro = page.locator(t("vt-craft-intro"));
+    await intro.waitFor();
+    assert.equal(await intro.evaluate(node => getComputedStyle(node).pointerEvents), "none", "the intro never blocks a tap");
+    await page.locator(t("vt-craft-tut")).waitFor();
+    const bubble = await page.evaluate(() => {
+      const coach = document.querySelector('[data-test="vt-craft-tut-coach"]').getBoundingClientRect();
+      const thermo = document.querySelector('[data-test="vt-craft-thermo"]').getBoundingClientRect();
+      return { coachRight: coach.right, thermoLeft: thermo.left };
+    });
+    assert(bubble.coachRight < bubble.thermoLeft, `Sumi's bubble stops before the thermometer ${JSON.stringify(bubble)}`);
+    await intro.waitFor({ state: "hidden" });
+    await finishSpots(page);
+    await page.locator(t("vt-mix-select-strawberry")).waitFor();
+    const shelf = await page.locator(".vtc-leaves").evaluate(list => [...list.querySelectorAll(".vtc-leaf")].map(tile => {
+      const a = tile.getBoundingClientRect(), b = tile.querySelector(".vtc-packet").getBoundingClientRect();
+      return { id: tile.dataset.test, inside: [b.top - a.top, a.bottom - b.bottom, b.left - a.left, a.right - b.right].map(v => Math.round(v)),
+        weight: Number(getComputedStyle(tile.querySelector(".vtc-leaf-name")).fontWeight) };
+    }));
+    for (const tile of shelf) {
+      assert(tile.inside.every(v => v >= 1), `${tile.id}: the package stays inside the card ${JSON.stringify(tile)}`);
+      assert(tile.weight >= 700, `${tile.id}: the flavor name is bold ${JSON.stringify(tile)}`);
+    }
+    await page.evaluate(async () => {
+      const { SE } = await import("./js/core/audio.js");
+      const heard = [], { mixGram, click } = SE;
+      SE.mixGram = (fill) => heard.push(["gram", Number(fill.toFixed(3))]);
+      SE.click = () => heard.push(["click"]);
+      window.restoreMixSe = () => Object.assign(SE, { mixGram, click });
+      window.mixHeard = heard;
+    });
+    await page.locator(t("vt-mix-select-lemon")).tap();
+    await page.locator(t("vt-mix-plus-lemon")).tap();
+    await page.locator(t("vt-mix-minus-lemon")).tap();
+    const heard = await page.evaluate(() => { window.restoreMixSe(); return window.mixHeard; });
+    assert.deepEqual(heard.map(([kind]) => kind), ["gram", "gram", "click"], JSON.stringify(heard));
+    assert(heard[1][1] > heard[0][1], `the gram sound rises as the bowl fills ${JSON.stringify(heard)}`);
+    assert.equal(await intro.isHidden(), true, "the intro plays once per bench");
+  }, { ...TALL, pageEntry: entry, pageReadySelector: t("vt-title-new") });
   await check("craft-mix-and-pull-actions", async page => {
     await waitScene(page, "title");
     await runCraftStep(page, { module: "./js/craft/steps.js", fn: "stepMix" });
