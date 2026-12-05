@@ -28,7 +28,7 @@ import { runSteamDodge } from "./steam.js";
 import { runCare, runPull } from "./pull.js";
 import { applyCraftSkin, craftSkinUrls } from "./skin.js";
 import { createDrawGauge, updateDrawGauge } from "./draw-gauge.js";
-import { drawFeel } from "./draw-feel.js";
+import { drawResistance } from "./draw-feel.js";
 import { buildMixTemperatureGauge } from "./thermometer.js";
 import { buildThermalAtmosphere } from "./thermal.js";
 import { buildPanelSmoke } from "./smoke-art.js";
@@ -509,12 +509,12 @@ export function stepPanel(id, titleText, hintText = "", { brief = STEP_BRIEFS[id
     gauge.updateBands();
     b.panel.before(gauge.root);
   } else b.preheat?.root.remove();
-  if (["setup", "mix", "pack"].includes(id)) {
+  if (["setup", "water", "mix", "pack", "holes"].includes(presentationStep)) {
     b.drawGauge ??= createDrawGauge();
     b.panel.before(b.drawGauge);
     b.drawGauge.hidden = false;
     const waitingForWater = id === "setup" && !Number.isFinite(b.cs.water);
-    updateDrawGauge(b.drawGauge, waitingForWater ? null : drawFeel(b.cs));
+    updateDrawGauge(b.drawGauge, waitingForWater ? null : drawResistance(b.cs));
   } else if (b.drawGauge) b.drawGauge.hidden = true;
   b.worker.setStep(presentationStep);
   renderFatigue();

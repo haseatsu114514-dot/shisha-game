@@ -208,10 +208,24 @@ await check("water sound follows hold and stops on release, cancel and bounds", 
   m.cancel(); await assert.rejects(m.result, { name: "AbortError" });
   tick(1000); assert.equal(waterSounds.length, 3);
   for (const [quantity, flow] of [[1, "pour"], [0, "drain"]]) {
+    const before = waterSounds.length;
     const boundary = mounted({ quantity });
     down(boundary, flow); tick(1000);
-    assert.equal(waterSounds.length, 3);
+    assert.equal(waterSounds.length - before, flow === "pour" ? 2 : 0);
+    near(boundary.spilled, flow === "pour" ? model.WATER.pour : 0);
     boundary.cancel(); await assert.rejects(boundary.result, { name: "AbortError" });
+  }
+});
+await check("overflow starts at the rim, is frame-independent and stops on release", async () => {
+  for (const frames of [[1000], [250, 250, 250, 250]]) {
+    const m = mounted({ quantity: .95 });
+    down(m);
+    frames.forEach(tick);
+    near(quantity(m), 1); near(m.spilled, .13);
+    assert.equal(m.root.dataset.overflow, "true");
+    fire(window, "pointerup", { pointerId: 1 }); tick(700);
+    assert.equal(m.root.dataset.overflow, "false");
+    near(m.spilled, .13); near(await finish(m), 1);
   }
 });
 await check("rates use elapsed seconds, including partitioned frames and long hold", () => {

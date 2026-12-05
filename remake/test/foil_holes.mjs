@@ -79,24 +79,37 @@ const depthLayout = (shallow) => [{ ...logic.RINGS[0], targets: 24, taken: new A
   holes: Array.from({ length: 24 }, (_, k) => ({ a: k * Math.PI * 2 / 24, d: 0,
     size: k < shallow ? logic.HOLE_SIZES.shallow : logic.HOLE_SIZES.small })) }];
 assert.equal(holes.evaluate(depthLayout(0), tally, 1, 11).score, 100);
-assert.equal(holes.evaluate(depthLayout(1), { ...tally, shallow: 1 }, 1, 11).score, 85);
-assert.equal(holes.evaluate(depthLayout(2), { ...tally, shallow: 2 }, 1, 11).score, 74);
+assert.equal(holes.evaluate(depthLayout(1), { ...tally, shallow: 1 }, 1, 11).score, 96);
+assert.equal(holes.evaluate(depthLayout(2), { ...tally, shallow: 2 }, 1, 11).score, 92);
+// 同じGOOD/EXCELLENTの内訳でも、基準に対して逆向きにずれたり穴径を変えたりすると点が下がる。
+const shape = (offsets, sizes) => [{ ...logic.RINGS[0], phase: Math.PI * 2 - .02,
+  targets: offsets.length, taken: offsets.map(() => true), holes: offsets.map((offset, k) => ({
+    a: Math.PI * 2 - .02 + k * 2 * Math.PI / offsets.length + offset * Math.PI / 180, k, d: Math.abs(offset), size: sizes[k],
+  })) }];
+const exact = shape([7,7,7,7], [1.7,1.7,1.7,1.7]);
+const staggered = shape([7,-7,7,-7], [1.7,1.7,1.7,1.7]);
+assert.equal(holes.evaluate(exact, tally, 0, 11).score, 100);
+assert(holes.evaluate(staggered, tally, 1, 11).score < 100);
+assert(holes.evaluate(shape([7,7,7,7], [1.7,1,1,1]), tally, 1, 11).score < 100);
+const refScore = holes.evaluate(staggered, tally, 1, 11).score;
+staggered[0].holes.push(staggered[0].holes.shift());
+assert.equal(holes.evaluate(staggered, tally, 1, 11).score, refScore, "開け直しで基準穴が配列の末尾に来ても同じ精度");
 const wrapped = rings(); wrapped[0].holes.forEach((hole, i) => hole.a += Math.PI * 2 * (i % 3 - 1));
 assert(Math.abs(holes.evaluate(wrapped, tally, 1, 11).evenness - 1) < 1e-12);
 assert(Math.abs(logic.circularAngleDistance(-0.01, Math.PI * 6 + 0.01) - 0.02) < 1e-12);
 
 // 新しい種類は定義の追加と永続フラグで解放でき、0穴のリングは生成しない。
 const future = { id: "future-sparse", counts: { outer: 12, middle: 0 }, unlockFlag: "met_teacher" };
-assert.equal(templates.availableHoleTemplates({}, [...templates.HOLE_TEMPLATES, future]).length, 1);
-assert.equal(templates.availableHoleTemplates({ met_teacher: true }, [...templates.HOLE_TEMPLATES, future]).length, 2);
-assert.equal(templates.availableHoleTemplates({ _hole_outer24_unlocked: true }).length, 2);
+assert.equal(templates.availableHoleTemplates({}, [...templates.HOLE_TEMPLATES, future]).length, 2);
+assert.equal(templates.availableHoleTemplates({ met_teacher: true }, [...templates.HOLE_TEMPLATES, future]).length, 3);
+assert.equal(templates.availableHoleTemplates({ _hole_outer24_unlocked: true }).length, 3);
 assert.equal(templates.DEFAULT_HOLE_TEMPLATE, "outer12-middle12");
 assert.equal(templates.ringsForTemplate(future).length, 1);
 const templateResults = templates.HOLE_TEMPLATES.map((template) => {
   const rs = templates.ringsForTemplate(template).map((ring) => ({ ...ring, taken: new Array(ring.targets).fill(true),
     holes: Array.from({ length: ring.targets }, (_, k) => ({ a: k * Math.PI * 2 / ring.targets, d: 0 })) }));
   const result = holes.evaluate(rs, tally, 1, 11);
-  assert.equal(result.score, full.score); assert.equal(result.total, 24);
+  assert.equal(result.score, full.score); assert.equal(result.total, template.counts.outer + template.counts.middle);
   assert(logic.templateComplete(rs)); return result;
 });
 const outerOnly = { holes: templateResults[0], steamSeconds: 480 }, mixed = { holes: templateResults[1], steamSeconds: 480 };
@@ -136,7 +149,7 @@ assert.equal(visualHoles.length, 2); assert.equal(visualHoles.at(-1).dots.length
 assert.deepEqual(visualHoles.at(-1).target, visualHoles.at(-1).dots.at(-1));
 assert.equal(visualHoles.at(-1).cs, probe.cs); assert.equal(probe.cs.holes, null);
 // 外周24穴: 選択前は時計が動かず、未完成ではクリック・Enterの全経路を拒否。
-let active = await start(); assert.match(find("hole-depth-hint").text, /小穴で揃えると満点/);
+let active = await start(); assert.match(find("hole-depth-hint").text, /最初の穴と同じ押し加減/);
 // CRN02: 「次のリングへ」「穴あけを終えて結果へ」のボタンと Enter の終了は無い
 assert.equal(find("hole-done"), undefined); assert.equal(find("hole-next"), undefined); assert.equal(keymap.Enter, undefined);
 await settle(); assert.equal(active.cs.holes, null); assert.equal(results.length, 0); assert.equal(delayed.length, 0);
@@ -185,8 +198,8 @@ assert.equal(roughResult.tally.miss, 0); assert.equal(roughResult.tally.tooClose
 assert.equal(roughResult.outer, 12); assert.equal(roughResult.middle, 12);
 assert.equal(roughResult.total, 24); assert.equal(roughResult.dots.length, 24);
 assert.equal(roughResult.total, 24);
-assert(roughResult.precision > 0 && roughResult.precision < .5, "ズレた穴は0点ではなく低精度として残る");
-assert(roughResult.score < full.score && roughResult.score >= 60, "ズレた穴だけでも大きく減点されたうえで成立する");
+assert(Math.abs(roughResult.precision - 1) < 1e-10, "目印から同じ方向・幅のずれを再現できている");
+assert.equal(roughResult.score, full.score, "EXCELLENTがゼロでも揃った配置は満点");
 const detail = results.at(-1).lines.join("\n");
 assert.match(detail, /目印の達成：24\/24か所/);
 assert.match(detail, /穴あけ入力：24回 ／ ズレて開いた穴：24回/);
@@ -249,7 +262,7 @@ assert(find("hole-punch").disabled);
 assert.equal(active.cs.holes, null); await advance(); await active.running;
 assert.equal(active.cs.holes.timeRatio, 0); assert.equal(results.at(-1).button, "確認して次の工程へ");
 // 時間が0になってもテンプレート未完成では終えない。完成後は時間評価0で終了。
-active = await start(); await frame(35000); assert.equal(active.cs.holes, null); assert(find("hole-plan").textContent.includes("時間評価は終了。穴あけは続けられます"));
+active = await start(); await frame(35000); assert.equal(active.cs.holes, null); assert(find("hole-plan").textContent.includes("目安時間を過ぎました。穴あけは続けられます"));
 assert.equal(delayed.length, 0, "timeout must not schedule the result before the foil is complete");
 await punchCircle(24); await frame(now + 1);
 assert.equal(active.cs.holes, null, "timeout must not bypass the completion");
@@ -257,13 +270,13 @@ assert(!find("hole-plan").textContent.includes("続けられます"), "Completed
 await advance(); await active.running;
 assert.equal(results.at(-1).button, "確認して次の工程へ");
 assert(active.cs.holes.minimumComplete); assert.equal(active.cs.holes.total, 24); assert.equal(active.cs.holes.timeRatio, 0);
-assert.equal(active.cs.holes.score, sparse.score - 5);
+assert.equal(active.cs.holes.score, sparse.score);
 
 active = await start(null, "outer24", "tournament", undefined, true, { retryAssist: true, retryAssistLevel: 2 });
 await frame(35000);
-assert.doesNotMatch(find("hole-plan").textContent, /時間評価は終了/);
+assert.doesNotMatch(find("hole-plan").textContent, /目安時間を過ぎました/);
 await frame(1000 + Math.ceil(1000 * holes.HOLES_TUNING.timeLimit * 3.2) + 1);
-assert.match(find("hole-plan").textContent, /時間評価は終了/);
+assert.match(find("hole-plan").textContent, /目安時間を過ぎました/);
 await punchCircle(24); await advance(); await active.running;
 // 両テンプレートの既存good/badフックを通し、少穴の品質計算も引き続き同じ尺度に保つ。
 for (const template of templates.HOLE_TEMPLATES) {
@@ -277,8 +290,8 @@ for (const template of templates.HOLE_TEMPLATES) {
 }
 growthSkills.add("K01");
 active=await start();await frame(35000);
-assert(!find("hole-plan").textContent.includes("時間評価は終了"),"段取り八分は32秒を過ぎても時間評価を残す");
-await frame(40000);assert(find("hole-plan").textContent.includes("時間評価は終了"));
+assert(!find("hole-plan").textContent.includes("目安時間を過ぎました"),"段取り八分は32秒を過ぎても時間評価を残す");
+await frame(40000);assert(find("hole-plan").textContent.includes("目安時間を過ぎました"));
 await punchCircle(24);await advance();await active.running;
 growthSkills.clear();
 // #2937 案1: 針は狙う目印の近くの短い弧だけ。弧の半幅は目印の間隔の半分（上限15°）。
@@ -307,7 +320,7 @@ for (const template of templates.HOLE_TEMPLATES) {
 assert.deepEqual(["shallow", "small", "small", "wide", "large"].map(String), [.05, .12, .49, .5, .85].map((t) => logic.pressDepth(t)));
 assert.equal(logic.pressDepth(.6, 1.3), "small"); assert.equal(logic.pressDepth(.1, 1.3), "shallow");
 const sized = (sizes) => [{ holes: sizes.map((size) => ({ a: 0, d: 0, size })) }];
-assert.equal(logic.holeSizeStability(sized([1, 1, 1])), 1); assert.equal(logic.holeSizeStability(sized([1.7, 1.7])), .5);
+assert.equal(logic.holeSizeStability(sized([1, 1, 1])), 1); assert.equal(logic.holeSizeStability(sized([1.7, 1.7])), 1);
 assert(logic.holeSizeStability(sized([1, 1.35, 1, 1.35])) < logic.holeSizeStability(sized([1, 1, 1, 1.35])));
 assert.equal(logic.holeSizeStability([{ holes: [{ a: 0, d: 0 }] }]), 1, "legacy holes without a size count as standard");
 assert.equal(logic.holeSizeStability([{ holes: [] }]), 0);
@@ -318,7 +331,7 @@ assert.equal(holes.evaluate(rings([12, 0]), tallyMiss, 1, 11).sizeStab, 1, "MISS
 const keyupBefore = winListeners.keyup?.length || 0;
 active = await start(null, "outer24");
 await frame(now + 400); fire("hole-punch", "pointerdown"); now += 50; fire("hole-punch", "pointerup"); await settle();
-assert.equal(visualHoles.length, 1, "a shallow press should open one hole"); assert.equal(stamps.at(-1).text, "浅い穴。大きく減点");
+assert.equal(visualHoles.length, 1, "a shallow press should open one hole"); assert.equal(stamps.at(-1).text, "浅い穴。少し長く");
 assert.equal(visualHoles[0].sizes[0], logic.HOLE_SIZES.shallow);
 assert.equal(seCalls.filter((id) => id === "foilPunch").length, 1);
 const lastPunch = () => seArgs.filter(([id]) => id === "foilPunch").at(-1)[1];
@@ -343,10 +356,10 @@ await advance(); await active.running;
 const sizedResult = active.cs.holes;
 assert.equal(sizedResult.total, 24); assert.equal(sizedResult.tally.shallow, 1);
 assert.deepEqual({ ...sizedResult.holeSizes }, { small: 21, wide: 1, large: 1, shallow: 1 });
-assert(sizedResult.sizeStab < .5 && sizedResult.sizeStab > 0);
+assert.equal(sizedResult.sizeStab, (21 + .5) / 24);
 assert.match(results.at(-1).lines.join("\n"), /穴の大きさ：浅い 1・小 21・少し大きい 1・大きい 1/);
 assert.match(results.at(-1).lines.join("\n"), /目印の達成：24\/24か所/);
-assert(sizedResult.score < full.score - 8, "a shallow hole should substantially lower the score");
+assert(sizedResult.score < full.score, "varying depth and timing lower precision");
 assert.equal(winListeners.keyup.length, keyupBefore, "finished foil left a keyup listener");
 
 // #4046: 両周とも目印に合わせた短いタップ。結果の冒頭とスミの講評に次の操作を出す。

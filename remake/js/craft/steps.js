@@ -1,5 +1,5 @@
 import { updateDrawGauge } from "./draw-gauge.js";
-import { drawFeel } from "./draw-feel.js";
+import { drawResistance } from "./draw-feel.js";
 import { staffFlavors, staffStock, spendPracticeMix, masteryLabel, mixMasteryProfile } from "../core/flavor-mastery.js";
 // 選ぶ工程: 機材・配合・詰め・炭の配置・蒸らし時間。
 import { el, sleep, clamp } from "../core/util.js";
@@ -696,7 +696,7 @@ export async function stepPack(cs) {
     vessel.setAttribute("aria-label", `${DB.equipById[cs.equip.bowl]?.name || "ハガル"}：${selected.label}。${selected.surface}`);
     vessel.replaceChildren(packingBowlPreview(cs, selected.value));
     const effect = renewalCraft(cs) ? configEffectLabel("pack", selected.value) : ""; // 完成品への効果の札はリニューアルだけ（CRN16）
-    updateDrawGauge(drawGauge, drawFeel({ ...cs, pack: selected.value }));
+    updateDrawGauge(drawGauge, drawResistance(cs), drawResistance({ ...cs, pack: selected.value }));
     caption.replaceChildren(...[el("b", { text: selected.label }), el("p", { text: selected.desc }),
       effect && el("small.pack-effect", { text: `完成品：${effect}`, dataset: { test: "pack-effect" } })].filter(Boolean));
     choices.forEach((button, i) => button.setAttribute("aria-pressed", String(options[i] === selected)));
@@ -723,7 +723,7 @@ export async function stepPack(cs) {
     confirm.addEventListener("click", () => {
       confirm.disabled = true;
       choices.forEach(button => { button.disabled = true; });
-      if (drawGauge) drawGauge.hidden = true;
+      updateDrawGauge(drawGauge, drawResistance({ ...cs, pack: selected.value }));
       resolve(selected.value);
     }, { once: true });
     if (autoSkill()) setTimeout(() => confirm.click(), 40);

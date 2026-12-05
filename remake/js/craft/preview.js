@@ -130,7 +130,7 @@ export async function boot() {
   await openBench(cs, { steps, entryStep, entryAssets: loadingPreview ? new Promise(resolve => setTimeout(resolve, 2200)) : null }).ready;
   document.getElementById("craft-preview-loading").hidden = true;
   globalThis.__craftPreview = { cs, step, done: false }; // 確認用の読み取り口
-  const vertical = query.get("look") === "vertical" && ["water-setup", "full", "pack"].includes(step)
+  const vertical = query.get("look") === "vertical" && ["water-setup", "full", "pack", "holes"].includes(step)
     ? await import("../looks/vertical.js") : null;
   if (vertical) {
     document.documentElement.dataset.look = "vertical";

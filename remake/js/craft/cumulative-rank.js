@@ -75,9 +75,7 @@ function cumulativeRankParts(cs, flavors, live = null) {
   if (live?.step === "holes" || live?.step === "care1" || live?.step === "care2") scores[live.step] = live.score * live.progress;
   if (live?.step === "shisha") scores.pull = live.pull.score * live.progress;
   // 各工程の実績から毎回計算する。描き直しや結果カードで同じ失敗を二度引かない。
-  const holes = cs.holeRankTally ?? cs.holes?.tally;
   const loss = {
-    holes: Math.min(6, (holes?.shallow || 0) * .8 + ((holes?.rough || 0) + (holes?.tooClose || 0)) * .35),
     water: missesWaterLine ? Math.min(4, 1 + (100 - water.score) / 24) : 0,
     heat: coalRankLoss(heat),
     steam: Math.min(11, (cs.steamLive?.hits ?? cs.steam?.hits ?? 0) * 1.5),

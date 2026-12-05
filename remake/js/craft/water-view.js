@@ -1,5 +1,6 @@
 import { el } from "../core/util.js";
 import { buildVersioned } from "../core/asset-version.js";
+import { drawResistance } from "./draw-feel.js";
 import { updateDrawGauge } from "./draw-gauge.js";
 import { judgeGuideButton } from "./judge-guide.js";
 import { state } from "../core/state.js";
@@ -15,11 +16,11 @@ function ensureStyle() {
 }
 
 // 操作の説明。スマホでは画面に出さず「?」で読む（craft-landscape.css・#2729 の基本画面はスッキリ）。PCは画面にも残す。
-const WATER_HELP = "注ぐ・こぼすは長押し。長くこぼすほどボトルが傾きます。こぼした量は減点です。";
+const WATER_HELP = "注ぐ・こぼすは長押し。満タンで注ぎ続けるとあふれます。こぼした水とあふれた水が減点になります。";
 
 // 入力と波はこの画面だけの寿命。確定時に返すのは実qだけ。
 // 開始時は空（0）。途中再開はcs.waterの実量をそのまま渡すので保たれる。
-export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal, onLevel, coached = false, guide = null, drawGauge = null } = {}) {
+export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal, onLevel, coached = false, guide = null, drawGauge = null, resistanceAt = water => drawResistance({ water }) } = {}) {
   let q = waterQuantity(quantity), direction = null, input = null, last = null;
   let held = 0, spilled = 0;
   let elapsed = 0, clockStart = null;
@@ -75,19 +76,23 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
   }
   let drawnQuantity = null, drawnWave = null, drawnZone = null, drawnFlow = null, drawnTilt = null, drawnSpilled = null;
   function render() {
-    if (drawnQuantity !== q) {
+    const quantityChanged = drawnQuantity !== q;
+    const initialized = drawnQuantity !== null;
+    if (quantityChanged) {
       fill.style.height = `${q * 100}%`;
       level.style.bottom = `${q * 100}%`;
       level.hidden = q === 0;
       meter.setAttribute("aria-valuenow", String(q * 100));
-      if (drawnQuantity !== null) onLevel?.(q, spilled);
       drawnQuantity = q;
     }
     const percent = Math.ceil(spilled * 100 - 1e-8);
-    if (drawnSpilled !== percent) {
+    if (initialized && (quantityChanged || drawnSpilled !== percent)) onLevel?.(q, spilled);
+    const overflowing = direction === "pour" && q >= 1;
+    if (drawnSpilled !== percent || root.dataset.overflow !== String(overflowing)) {
+      root.dataset.overflow = String(overflowing);
       root.dataset.spilled = String(percent);
-      spill.hidden = !percent;
-      spill.textContent = percent ? `こぼした量 ${percent}%` : "";
+      spill.hidden = !percent && !overflowing;
+      spill.textContent = overflowing ? `あふれています　${percent}%` : percent ? `こぼした量 ${percent}%` : "";
       drawnSpilled = percent;
     }
     const visibleWave = Math.round(wave * 100) / 100;
@@ -99,7 +104,7 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
     if (drawnZone !== zone) {
       status.dataset.band = zone;
       const feel = waterDrawFeel(q);
-      updateDrawGauge(drawGauge, feel);
+      updateDrawGauge(drawGauge, resistanceAt(q));
       status.textContent = `吸い感　${feel}`;
       root.dataset.zone = zone;
       meter.setAttribute("aria-valuetext", status.textContent);
@@ -107,10 +112,10 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
     }
     const flow = direction || "stopped";
     if (drawnFlow !== flow) { root.dataset.flow = flow; drawnFlow = flow; }
-    const tilt = direction === "drain" && q > 0 ? Math.round(waterDrainStrength(held) * 100) : 0;
+    const tilt = direction === "drain" && q > 0 ? Math.round(waterDrainStrength(held) * 100) : direction === "pour" ? -100 : 0;
     if (drawnTilt !== tilt) {
       root.dataset.tilt = String(tilt);
-      meter.style.setProperty("--water-tilt", `${tilt * .10}deg`);
+      meter.style.setProperty("--water-tilt", `${tilt < 0 ? 20 : -.48 * tilt}deg`);
       drawnTilt = tilt;
     }
   }
@@ -119,6 +124,7 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
       const dt = Math.max(0, now - last) / 1000;
       const next = changeWater(q, direction, dt, held);
       if (direction === "drain") spilled += q - next;
+      else spilled += Math.max(0, WATER.pour * dt - (1 - q));
       q = next;
       held += dt;
     }
@@ -137,7 +143,7 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
   function start(flow, token) {
     if (!available() || input) return;
     direction = flow; input = token; last = performance.now();
-    if (q !== (flow === "pour" ? 1 : 0)) { SE.pour(); nextWaterSound = last + 260; }
+    if (flow === "pour" || q > 0) { SE.pour(); nextWaterSound = last + 260; }
     velocity += flow === "pour" ? 15 : -12;
     render();
     wake();
@@ -219,7 +225,7 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
     if (!root.isConnected || !isCurrent() || panel.closest('.done')) { cancel(); return; }
     if (!available()) stop();
     advance(now);
-    if (direction && q !== (direction === "pour" ? 1 : 0) && now >= nextWaterSound) {
+    if ((direction === "pour" || direction === "drain" && q > 0) && now >= nextWaterSound) {
       SE.pour(); nextWaterSound = now + 260;
     }
     const dt = Math.min(.05, Math.max(0, now - previous) / 1000); previous = now;
@@ -263,7 +269,8 @@ export async function stepWater(cs) {
     cs.waterRankPreview = reading;
     refreshBench();
   };
-  view = mountWater(panel, { quantity, coached, drawGauge: benchRoot(cs)?.querySelector(".draw-feel-gauge"), guide: judgeGuideButton(cs, state), isCurrent: () => state === ownerState && !!benchRoot(cs), onLevel(q) {
+  view = mountWater(panel, { quantity, coached, drawGauge: benchRoot(cs)?.querySelector(".draw-feel-gauge"),
+    resistanceAt: water => drawResistance({ ...cs, water, waterResult: null }), guide: judgeGuideButton(cs, state), isCurrent: () => state === ownerState && !!benchRoot(cs), onLevel(q) {
     level = q;
     preview();
   } });

@@ -17,7 +17,7 @@ const ART = imgFileUrl("ui/vertical-craft/");
 // ボトルの絵（ui-bottle-open.webp 540×800）の中の形。inner＝ガラスの内側（底 y=755 から受け口のすぐ下 y=209 まで）。
 // rest＝注ぐ時の傾き（蛇口の下に口が来る）、drain＝最大の傾き（度）。どちらも押していない間は 0（まっすぐ）に戻る。
 // rim＝受け口の穴の手前の縁（水流はここから下は受け口の陰）
-const BOTTLE = { w: 540, h: 800, cx: 270, base: 755, top: 209, pivot: [270, 790], mouth: [270, 32], rim: 50, rest: 8, drain: 34,
+const BOTTLE = { w: 540, h: 800, cx: 270, base: 755, top: 209, pivot: [270, 340], mouth: [270, 32], rim: 50, rest: 20, drain: -48,
   inner: "M185 209 L187 223 L186 237 L183 251 L179 265 L173 279 L166 293 L157 307 L146 321 L135 335 L123 349 L114 363 L105 377 L99 391 L93 405 L89 419 L86 433 L84 447 L83 461 L83 475 L83 489 L83 503 L83 517 L82 531 L81 545 L79 559 L77 573 L72 587 L66 601 L58 615 L45 629 L30 643 L20 657 L21 671 L19 685 L20 699 L24 713 L31 727 L44 741 L63 755 L477 755 L496 741 L508 727 L515 713 L519 699 L520 685 L518 671 L520 657 L509 643 L495 629 L482 615 L473 601 L467 587 L463 573 L460 559 L458 545 L457 531 L457 517 L457 503 L457 489 L457 475 L456 461 L455 447 L453 433 L450 419 L446 405 L441 391 L434 377 L426 363 L416 349 L405 335 L393 321 L383 307 L373 293 L366 279 L360 265 L356 251 L354 237 L353 223 L354 209Z" };
 // 水量（本編の 0〜1）→ 絵の中の水面の高さ。肩の上（水量 0.8）で受け口の下まで満ちる（試作と同じ見せ方）
 const waterY = (w) => BOTTLE.base - w * (BOTTLE.base - BOTTLE.top) * 1.2;
@@ -61,7 +61,7 @@ export const waterView = {
   // 説明のスポットライトの段（craft/tutorial.js）。本編の説明の文を段に分け、ボトル・目安の線・注ぐとこぼす・決定を順に指す
   tutorial: ({ text, lines, extras }) => {
     if (text === WATER_HELP) {
-      const targets = ["bottle", "band", "hold", "hold", "ok"];
+      const targets = ["bottle", "band", "hold", "hold", "draw"];
       return WATER_LESSON_LINES.map((say, i) => ({ target: targets[i], say }));
     }
     const steps = [...lines.map((say) => ({ say })), ...extras].map((line) => ({ ...line, target: aimOf(line.say) }));
@@ -147,7 +147,8 @@ export const waterView = {
       if (pic.dataset.zone !== live.zone) {
         pic.dataset.zone = live.zone;
       }
-      const lossText = live.spilled ? `こぼした量 ${live.spilled}%` : "";
+      const lossText = live.flow === "pour" && live.level >= 1 ? `あふれています　${live.spilled}%`
+        : live.spilled ? `こぼした量 ${live.spilled}%` : "";
       if (spillStatus.textContent !== lossText) { spillStatus.textContent = lossText; spillStatus.hidden = !lossText; }
       const match = `。吸い感　${waterDrawFeel(live.level)}`;
       const label = `ボトルの水量 ${Math.round(live.level * 100)}%${match}${lossText ? "。" + lossText : ""}`;
@@ -167,13 +168,13 @@ export const waterView = {
     }
     // 傾きの行き先（度）: 注ぐ間は蛇口の下に口が来る傾き、こぼす間は本編の排水の強さと同じ傾き、どちらも押していない間はまっすぐ（0）。
     const targetAngle = (flow, tilt) => flow === "pour" ? BOTTLE.rest
-      : flow === "drain" ? BOTTLE.rest + (BOTTLE.drain - BOTTLE.rest) * tilt : 0;
+      : flow === "drain" ? -8 + (BOTTLE.drain + 8) * tilt : 0;
     function step(dt, now, { level: wl, flow, tilt }) {
-      const N = 28, DX = BOTTLE.w / (N - 1), still = !!motion?.matches;
+      const N = 28, margin = BOTTLE.w * .5, DX = (BOTTLE.w + 2 * margin) / (N - 1), still = !!motion?.matches;
       const pouring = flow === "pour", draining = flow === "drain";
       const target = targetAngle(flow, tilt), av0 = S.angV;
       // 注ぐ・こぼすを押していない間（ボトルがまっすぐな時）は、水面を早く平らに落ち着かせる（#4873）。
-      // 押している間（注ぐ 8°・こぼす 8〜34°）の揺れは従来どおり。まっすぐな時の判定の基準は「水面が水平で、軸の位置が水量どおりの高さ」。
+      // 押している間の揺れは従来どおり。まっすぐな時の判定の基準は「水面が水平で、軸の位置が水量どおりの高さ」。
       const settling = flow === "stopped";
       if (settling && Math.abs(S.ang) <= .05 && Math.abs(S.angV) <= .02 && Math.abs(S.slope) <= .002 && Math.abs(S.slopeV) <= .002
         && S.h.every(v => Math.abs(v) <= .04) && S.v.every(v => Math.abs(v) <= .04)) {
@@ -186,9 +187,9 @@ export const waterView = {
       const yLocal = waterY(wl), [axisX, level] = tiltPoint(BOTTLE.cx, yLocal, ang);
       const [wallL, wallR] = BOTTLE_WALL(Math.max(BOTTLE.top, Math.min(BOTTLE.base, yLocal)));
       const xl = tiltPoint(wallL, yLocal, ang)[0], xr = tiltPoint(wallR, yLocal, ang)[0];
-      const iL = Math.max(0, Math.floor(xl / DX)), iR = Math.min(N - 1, Math.ceil(xr / DX));
+      const iL = Math.max(0, Math.floor((xl + margin) / DX)), iR = Math.min(N - 1, Math.ceil((xr + margin) / DX));
       // 蛇口の水: 注ぎはじめは吐水口から落ちていき、止めると上から切れて落ちる
-      const F = FAUCET, iS = Math.round(F.nx / DX);
+      const F = FAUCET, iS = Math.round((F.nx + margin) / DX);
       const land = wl > 0 ? level + S.slope * (F.nx - axisX) + S.h[iS] : tiltPoint(F.nx, BOTTLE.base, 0)[1];
       if (pouring) { S.head = Math.min(land, (S.head ?? F.ny) + 2600 * dt); S.tail = F.ny; }
       else if (S.head != null) { S.tail = (S.tail ?? F.ny) + 2600 * dt; S.head = Math.min(land, S.head + 2600 * dt); if (S.tail >= S.head) S.head = S.tail = null; }
@@ -226,16 +227,16 @@ export const waterView = {
         attr(S.guide, "transform", rotation);
         lastRotation = rotation;
       }
-      const y = (i) => level + S.slope * (i * DX - axisX) + S.h[i];
-      let top = `M${-DX} ${y(0).toFixed(1)} L0 ${y(0).toFixed(1)}`;
-      for (let i = 1; i < N; i++) { const xm = (i - 0.5) * DX, ym = (y(i - 1) + y(i)) / 2; top += ` Q${((i - 1) * DX).toFixed(1)} ${y(i - 1).toFixed(1)} ${xm.toFixed(1)} ${ym.toFixed(1)}`; }
-      top += ` L${BOTTLE.w} ${y(N - 1).toFixed(1)} L${BOTTLE.w + DX} ${y(N - 1).toFixed(1)}`;
+      const y = (i) => level + S.slope * (i * DX - margin - axisX) + S.h[i];
+      let top = `M${-margin - DX} ${y(0).toFixed(1)} L${-margin} ${y(0).toFixed(1)}`;
+      for (let i = 1; i < N; i++) { const xm = (i - 0.5) * DX - margin, ym = (y(i - 1) + y(i)) / 2; top += ` Q${((i - 1) * DX - margin).toFixed(1)} ${y(i - 1).toFixed(1)} ${xm.toFixed(1)} ${ym.toFixed(1)}`; }
+      top += ` L${BOTTLE.w + margin} ${y(N - 1).toFixed(1)} L${BOTTLE.w + margin + DX} ${y(N - 1).toFixed(1)}`;
       const shown = wl > 0;
-      attr(S.body, "d", shown ? `${top} V${BOTTLE.h + 260} H${-DX} Z` : "");
-      attr(S.deep, "d", shown ? `${top} V${BOTTLE.h + 260} H${-DX} Z` : "");
+      attr(S.body, "d", shown ? `${top} V${BOTTLE.h + 260} H${-margin - DX} Z` : "");
+      attr(S.deep, "d", shown ? `${top} V${BOTTLE.h + 260} H${-margin - DX} Z` : "");
       if (!deepOffsetSet) { attr(S.deep, "transform", "translate(0 18)"); deepOffsetSet = true; }
       attr(S.surf, "d", shown ? top : "");
-      attr(S.level, "d", shown ? `M0 ${level}H${BOTTLE.w}` : "");
+      attr(S.level, "d", shown ? `M${-margin} ${level}H${BOTTLE.w + margin}` : "");
       // 水流（上が少し太く、下へ細る。わずかに揺れる）
       if (S.head != null && S.head - S.tail > 4) {
         const t = now / 1000, wob = (yy) => Math.sin(t * 19 + yy * 0.045) * 1.6 + Math.sin(t * 31 + yy * 0.09) * 0.8, y0 = S.tail, y1 = S.head, seg = 6;
@@ -245,11 +246,15 @@ export const waterView = {
       } else { attr(S.stream, "d", ""); attr(S.streamIn, "d", ""); }
       attr(S.fxClip, "height", (tiltPoint(BOTTLE.mouth[0], BOTTLE.rim, ang)[1] + 900).toFixed(1));
       // こぼす間は、傾けたボトルの口の右の縁から、流し台の底へ水が流れ落ちる
-      if (draining && wl > 0.02 && ang > BOTTLE.rest + 4) {
-        const [lx, ly] = tiltPoint(BOTTLE.mouth[0] + 100, BOTTLE.rim - 12, ang), floor = BOTTLE.pivot[1] + 4, t = now / 1000;
-        const wob = (yy) => still ? 0 : Math.sin(t * 17 + yy * 0.05) * 1.8;
-        const x1 = lx + 22, mid = (ly + floor) / 2, width = 3 + 6 * tilt;
-        attr(S.spill, "d", `M${lx.toFixed(1)} ${ly.toFixed(1)} Q${(lx + 16).toFixed(1)} ${(ly + 6).toFixed(1)} ${(x1 + wob(mid) - width).toFixed(1)} ${mid.toFixed(1)} L${(x1 + wob(floor) - width * .75).toFixed(1)} ${floor} L${(x1 + wob(floor) + width * .75).toFixed(1)} ${floor} L${(x1 + wob(mid) + width).toFixed(1)} ${mid.toFixed(1)} Q${(lx + 22).toFixed(1)} ${(ly + 2).toFixed(1)} ${(lx + width * 1.5).toFixed(1)} ${(ly - 4).toFixed(1)}Z`);
+      const overflowing = pouring && wl >= 1;
+      if (overflowing || draining && wl > 0 && ang < -4) {
+        const side = overflowing ? 1 : -1;
+        const [lipX, lipY] = tiltPoint(BOTTLE.mouth[0] + side * 98, BOTTLE.rim - 10, ang);
+        const height = Math.max(1, BOTTLE.h - lipY);
+        const width = overflowing ? 7 : 3 + 6 * tilt;
+        const sway = still ? 0 : 2 * Math.sin(now / 110);
+        attr(S.spill, "transform", `translate(${lipX.toFixed(1)} ${lipY.toFixed(1)}) scale(${side} 1)`);
+        attr(S.spill, "d", `M0 0 Q25 7 ${26 + sway} ${height / 2} L${26 + sway} ${height} h${-width} Q24 12 0 ${width}Z`);
       } else attr(S.spill, "d", "");
       // 泡としぶき
       if (hitting && !still) {

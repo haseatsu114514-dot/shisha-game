@@ -177,7 +177,8 @@ test('the live foil estimate lands on the confirmed foil score at the last punch
   punch(1, 1); const second = live();
   assert(second > first, 'an excellent punch raises the live rank score');
   punch(2, 1, foil.HOLE_SIZES.shallow);
-  assert(live() < second, 'a shallow punch lowers it on the spot');
+  assert(foil.liveFoilProgress([ring], goodWin, 1).score === 67, 'one shallow hole receives zero precision');
+  assert(Math.abs(live() - second) < .1, 'the shallow hole adds no rank points beyond rounding');
 });
 
 test('each step gauge spans that step on the rank scale, and good actions and misses move it visibly (#4567)', () => {
@@ -250,7 +251,7 @@ test('misses can demote a cup mid-step and recovery is earned once', () => {
   cs.heat = cs.heatLive; delete cs.heatLive;
   assert.equal(points(), withCoals);
   cs.holeRankTally = { shallow: 1, tooClose: 1 };
-  assert(points() < withCoals);
+  assert.equal(points(), withCoals, "timing counts do not deduct points a second time");
   delete cs.holeRankTally;
   for (const step of ['pull','care1','care2']) {
     const beforeDraw = points();

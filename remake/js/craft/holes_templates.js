@@ -15,6 +15,11 @@ export const HOLE_TEMPLATES = [
     counts: { outer: 12, middle: 12 },
     description: "中周にも熱を届ける。外周だけより温度を動かしやすい",
   },
+  {
+    id: "outer12", label: "外周12穴",
+    counts: { outer: 12, middle: 0 },
+    description: "穴を少なくして、重めの吸い感に仕上げる",
+  },
 ];
 export const DEFAULT_HOLE_TEMPLATE = "outer12-middle12";
 export const availableHoleTemplates = (flags = {}, templates = HOLE_TEMPLATES) =>

@@ -68,16 +68,31 @@ export function pressDepth(seconds, slow = 1) {
   if (seconds < PRESS.small * slow) return "small";
   return seconds < PRESS.large * slow ? "wide" : "large";
 }
-/** 穴サイズ安定: 実穴径のそろい方と、標準（小穴）への近さを半々。径の記録が無い穴は標準扱い */
+function firstFoilHole(rings) {
+  const ring = rings.find(ring => ring.holes.length);
+  if (!ring) return null;
+  // 開け直しで配列の末尾に移っても、基準は外周の最初の目印。
+  const hole = ring.holes.find(hole => hole.k === 0) || ring.holes[0];
+  return { ring, hole };
+}
+
+function signedOffset(ring, hole) {
+  if (!Number.isFinite(ring.phase) || !Number.isInteger(hole.k)) return hole.d || 0;
+  const target = ring.phase + TAU * hole.k / ring.targets;
+  const delta = Math.atan2(Math.sin(hole.a - target), Math.cos(hole.a - target));
+  return Math.sign(delta) * referenceDegrees(delta, needleHalfArc(ring.targets));
+}
+
 export function holeSizeStability(rings) {
-  const sizes = rings.flatMap((ring) => ring.holes.map((hole) => Number.isFinite(hole.size) ? hole.size : HOLE_SIZES.small));
-  if (!sizes.length) return 0;
-  const mean = sizes.reduce((sum, size) => sum + size, 0) / sizes.length;
-  const sd = Math.sqrt(sizes.reduce((sum, size) => sum + (size - mean) ** 2, 0) / sizes.length);
-  const uniform = clamp(1 - (sd / mean) / 0.25, 0, 1);
-  const span = HOLE_SIZES.large - HOLE_SIZES.small;
-  const standard = sizes.reduce((sum, size) => sum + (size === HOLE_SIZES.shallow ? 0 : clamp((HOLE_SIZES.large - size) / span, 0, 1)), 0) / sizes.length;
-  return uniform * 0.5 + standard * 0.5;
+  const first = firstFoilHole(rings);
+  if (!first) return 0;
+  // 浅くて通らない最初の穴は、通る最小の小穴を次の基準にする。
+  const size = Math.max(HOLE_SIZES.small, first.hole.size ?? HOLE_SIZES.small);
+  const holes = rings.flatMap(ring => ring.holes);
+  return holes.reduce((sum, hole) => {
+    const actual = hole.size ?? HOLE_SIZES.small;
+    return sum + (actual === HOLE_SIZES.shallow ? 0 : clamp(1 - Math.abs(actual - size) / (HOLE_SIZES.large - HOLE_SIZES.small), 0, 1));
+  }, 0) / holes.length;
 }
 const sizeName = (size) => Object.entries(HOLE_SIZES).find(([, value]) => value === size)?.[0] || "small";
 
@@ -127,11 +142,13 @@ function partialRingEvenness(ring) {
 }
 
 /**
- * 均等度50 / タイミング精度30 / 穴サイズ安定15（実穴径） / 手際5。未着手リングや空き目印は減点しない。
+ * 最初の穴と各目印との位置関係を揃える精度60、最初の穴径との揃い40。熱の計算用に実際の間隔も残す。
  * projected は進行中の見積もり用で、途中のリングの間隔を目印からのずれで見る（確定時は使わない）。
  */
 export function evaluateFoil(rings, tally, timeRatio, goodWin, { projected = false } = {}) {
   const total = rings.reduce((sum, ring) => sum + ring.holes.length, 0);
+  const first = firstFoilHole(rings);
+  const reference = first ? signedOffset(first.ring, first.hole) : 0;
   const per = rings.map((ring) => {
     const angles = ring.holes.map((hole) => normalizeAngle(hole.a)).sort((a, b) => a - b);
     const count = angles.length;
@@ -146,22 +163,25 @@ export function evaluateFoil(rings, tally, timeRatio, goodWin, { projected = fal
       even = clamp(1 - deviation * 1.1, 0, 1);
     }
     // 精度はズレに対してなだらかに落ちる（#3023: 二値ではなくグラデーション。判定幅の2倍のズレで0）。
-    const precision = count ? ring.holes.reduce((sum, hole) => sum + (hole.size === HOLE_SIZES.shallow ? 0 : clamp(1 - hole.d / (goodWin * 2), 0, 1)), 0) / count : 0;
+    const alignment = ring.holes.reduce((sum, hole) => {
+      if (hole.size === HOLE_SIZES.shallow) return sum;
+      const deviation = Math.abs(signedOffset(ring, hole) - reference);
+      return sum + clamp(1 - deviation / (goodWin * 2), 0, 1);
+    }, 0);
+    const precision = count ? alignment / count : 0;
     return { id: ring.id, count, even, precision, taken: ring.taken.filter(Boolean).length, targets: ring.targets, weight: ring.weight };
   });
   // 開けたリングだけで重みを正規化する。
   const activeWeight = per.filter((ring) => ring.count > 0).reduce((sum, ring) => sum + ring.weight, 0);
   const evenness = activeWeight ? per.reduce((sum, ring) => sum + ring.even * ring.weight, 0) / activeWeight : 0;
-  const precision = activeWeight ? per.reduce((sum, ring) => sum + ring.precision * ring.weight, 0) / activeWeight : 0;
+  const precision = total ? per.reduce((sum, ring) => sum + ring.precision * ring.count, 0) / total : 0;
   const targets = per.reduce((sum, ring) => sum + ring.targets, 0);
   const completion = targets ? per.reduce((sum, ring) => sum + ring.taken, 0) / targets : 0;
   // 実際に開いた穴の大きさで評価する（旧式のミス回数からの推定は使わない）。
   const sizeStab = holeSizeStability(rings);
   const holeSizes = { small: 0, wide: 0, large: 0, shallow: 0 };
   rings.forEach((ring) => ring.holes.forEach((hole) => { holeSizes[sizeName(Number.isFinite(hole.size) ? hole.size : HOLE_SIZES.small)]++; }));
-  // 浅い穴は配置として残すが、針が通りにくい分を1穴ごとに大きく減点する。
-  const shallowPenalty = holeSizes.shallow * 8;
-  const score = total ? Math.max(0, Math.round(100 * (evenness * 0.5 + precision * 0.3 + sizeStab * 0.15 + clamp(timeRatio * 2.5, 0, 1) * 0.05) - shallowPenalty)) : 0;
+  const score = Math.round(100 * (precision * .6 + sizeStab * .4));
   const ringOf = (id) => per.find((ring) => ring.id === id);
   const dots = rings.flatMap((ring) => ring.holes.map((hole) => [Math.cos(hole.a) * ring.r, Math.sin(hole.a) * ring.r * 0.34]));
   return {

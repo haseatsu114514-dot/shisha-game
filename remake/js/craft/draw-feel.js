@@ -3,21 +3,21 @@ import { waterDrawFeel } from "./water.js";
 import { HOLE_SIZES } from "./holes_logic.js";
 
 // 通気の基準は通常の小穴24個。アルミを使わない台・まだ開けていない工程は中立。
-function foilResistance(holes) {
-  if (holes?.skipped || !Number.isFinite(holes?.total)) return 0;
-  const opening = holes.holeSizes
-    ? Object.entries(HOLE_SIZES).reduce((sum, [size, width]) => sum + (holes.holeSizes[size] || 0) * width, 0)
-    : holes.total;
-  return opening < 18 ? 1 : opening > 30 ? -1 : 0;
+export function effectiveOpenings(holes) {
+  if (!holes?.holeSizes) return holes?.total ?? 24;
+  return Object.entries(HOLE_SIZES).reduce((sum, [size, width]) => sum + (holes.holeSizes[size] || 0) * width, 0);
 }
 
-export function drawFeel(cs) {
-  // 確定済みの台は、その日に選んだ水の吸い感を保存どおり使う。
+export function drawResistance(cs) {
   const recorded = cs.waterResult?.drawFeel;
   const water = DRAW_LEVELS.indexOf(DRAW_LEVELS.includes(recorded) ? recorded : waterDrawFeel(cs.water)) - 1;
   const packing = cs.pack === "firm" ? 1 : cs.pack === "fluffy" ? -1 : 0;
-  return DRAW_LEVELS[1 + Math.sign(water + packing + foilResistance(cs.holes))];
+  const foil = cs.holes?.skipped ? 0 : (24 - effectiveOpenings(cs.holes)) / 12;
+  return water + packing + foil;
 }
+
+export const drawLabel = resistance => DRAW_LEVELS[resistance < -.5 ? 0 : resistance > .5 ? 2 : 1];
+export const drawFeel = cs => drawLabel(drawResistance(cs));
 
 export function drawMatchBonus(judge, round, craft) {
   const preference = JUDGE_TASTING[judge];

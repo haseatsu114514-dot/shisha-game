@@ -179,7 +179,7 @@ export function createCraftScene(frame) {
   const spotlight = createSpotlight({
     face: SUMI_FACE,
     pick: (target) => typeof target === "function" ? (view ? target(view) : null)
-      : target === "pic" ? view?.pic : target === "ctrl" ? view?.ctrl : target === "thermo" ? thermo.root : view?.spots?.[target],
+      : target === "pic" ? view?.pic : target === "ctrl" ? view?.ctrl : target === "thermo" ? thermo.root : target === "draw" ? drawGauge : view?.spots?.[target],
     onClose: () => {
       const live = liveGuide();
       const button = live?.querySelector('[data-test="bench-guide-close"]');
@@ -440,7 +440,10 @@ export function createCraftScene(frame) {
     const source = bench.querySelector(".draw-feel-gauge");
     const hideDraw = !source || source.hidden;
     if (drawGauge.hidden !== hideDraw) drawGauge.hidden = hideDraw;
-    if (!hideDraw) updateDrawGauge(drawGauge, source.dataset.feel);
+    if (!hideDraw) {
+      const { current, forecast } = source.dataset;
+      updateDrawGauge(drawGauge, current ? Number(current) : null, forecast ? Number(forecast) : null);
+    }
     syncCount();
     syncResult();
     syncGuide();

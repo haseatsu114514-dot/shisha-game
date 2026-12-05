@@ -70,10 +70,10 @@ export const holesView = {
   persist: true, // 配置選び→穴あけ→結果で本編が部品を作り直しても、同じ画面のまま描き替える（結果の間も開けた穴を残す）
   // 説明のスポットライトの段（craft/tutorial.js）。本編の説明の文を段に分け、アルミ・刺す・開けた穴の数を順に指す
   tutorial: ({ text, lines, extras, mode }) => text === HOLES_HELP ? [
-    { target: "foil", say: "アルミは葉を覆うふた、穴は空気と熱の入口だ" }, // 本編の文のまま
-    { target: "poke", say: "目印に針を合わせて、同じ加減で刺せ" }, // 本編の文のまま
-    { target: "poke", say: "押しすぎると穴が大きくなる" }, // 本編の文のまま
-    { target: "count", say: "左下の数が、開けた穴の数だ" }, // 足した文（左下の開けた数）
+    { target: "foil", say: "金の輪がつく最初の穴が見本だ。目印からのずれを覚えよう" },
+    { target: "poke", say: "同じ位置と押す長さで揃えると高得点だ" },
+    { target: "count", say: "穴が多いほど、大きいほど吸い感は軽くなる" },
+    { target: "draw", say: "白い点が今の吸い感、点線の輪が完成予想だ" },
   ] : [
     // 一覧の行は、二文以上なら一文ずつの段にする（2行に収める）
     ...(mode === "drill" && extras.some(line => line.label === "狙う")
@@ -114,8 +114,7 @@ export const holesView = {
     const countNum = el("b"), countAll = el("small");
     const count = el("span.vtc-hole-count", { role: "img", dataset: { test: "vt-holes-count" }, html: icon(HOLES_ICON) }, [countNum, countAll]);
     const next = el("button.vtc-pill.vtc-hole-next", { type: "button", hidden: true, dataset: { test: "vt-holes-next" } });
-    const draw = el("b.vtc-hole-draw");
-    const punch = el("div.vtc-hp", [poke, count, next, draw]);
+    const punch = el("div.vtc-hp", [poke, count, next]);
     const ctrl = el("div.vtc-holes-ctrl", [choose, punch]);
 
     let panel = null, sourceBench = null, phase = "", countSig = "", cardSig = "", ctrlSig = "", stampSig = "", holeCount = -1;
@@ -252,7 +251,9 @@ export const holesView = {
       foilSig = nextFoil;
       const parts = holes.map((hole) => {
         const [x, y] = at(hole);
-        return `<circle class="vtc-hole${goodHole(hole) ? " good" : ""}" cx="${fixed(x)}" cy="${fixed(y)}" r="${HOLE_R[depthOf(hole)]}"/>`;
+        const anchor = hole.classList.contains("reference")
+          ? `<circle class="vtc-first-hole" cx="${fixed(x)}" cy="${fixed(y)}" r="${HOLE_R[depthOf(hole)] + 2.2}"/>` : "";
+        return `${anchor}<circle class="vtc-hole${goodHole(hole) ? " good" : ""}" cx="${fixed(x)}" cy="${fixed(y)}" r="${HOLE_R[depthOf(hole)]}"/>`;
       });
       if (parts.length < holeParts.length || holeParts.some((part, i) => part !== parts[i])) {
         holeLayer.innerHTML = parts.join("");
@@ -398,8 +399,6 @@ export const holesView = {
         if (host) {
           const holes = [...host.querySelectorAll(".foil-holes > .foil-hole")];
           const total = holes.length + host.querySelectorAll(".foil-markers > .foil-marker").length;
-          const reading = textOf(one(".hr-draw"));
-          if (draw.textContent !== reading) draw.textContent = reading;
           drawCount(holes, total);
           react(holes);
           // 桜井版の「次のリングへ」「結果へ」は本編で押せる時だけ出す。
