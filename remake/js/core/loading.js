@@ -4,17 +4,14 @@ import { prepareImage } from "./loading-prefetch.js";
 import { LOADING_COMICS, eligibleLoadingComics } from "./loading-comics.js";
 import { LOADING_NOTICE_DELAY_MS } from "./module-loading.js";
 
-let active = null, previousComic = null, upcomingComic = null, preferredComic = null, lastReadAt = -Infinity, lastComic = null;
+let active = null, previousComic = null, upcomingComic = null, preferredComic = null, lastReadAt = -Infinity;
 // Reading hold: a tap or key is accepted only after the art has been on screen this long and this long
 // after preparation finished, so taps left over from the previous screen cannot skip an unread comic.
 const READ_GUARD_SHOWN_MS = 700, READ_GUARD_READY_MS = 250;
-// Right after a comic was read (a LOAD that reloads the page and resumes, a chapter whose script loads after
-// its module), the loading goes on as one screen: within this gap a fixed point waits only when needed, and
-// a gate that shows carries the comic just read, without a second hold.
+// Right after a comic was read, a follow-up wait shows progress only, without a second reading hold.
 const FIXED_GAP_MS = 2000;
 // Comic art is given this long. Missing or slower art leaves the plain gate, which never holds.
-// For players the comic is a must (comicLoadingRequired): a slow line gets much longer, and a comic whose
-// art cannot be fetched gives way to the comic read last (its art is already in the browser's cache).
+// For players the comic is a must (comicLoadingRequired): give its images more time on a slow line.
 const COMIC_ART_TIMEOUT_MS = 4000, REQUIRED_ART_TIMEOUT_MS = 15000;
 const LOADING_COMICS_MODE_KEY = "suien_loading_comics";
 // The next comic's art is fetched this long after a gate closes, behind the scene that just opened.
@@ -110,8 +107,10 @@ function comicPool(comics, { context = "default", chapter = 1, isMet = null, isR
   if (shownHistory && eligible.length) {
     // Unseen episodes tie at -1. Once all have appeared, rotate the oldest eligible one to the back.
     const history = shownHistory();
-    const oldest = Math.min(...eligible.map(comic => history.indexOf(comic.id)));
-    return eligible.filter(comic => history.indexOf(comic.id) === oldest);
+    const alternatives = eligible.filter(comic => comic.id !== history.at(-1));
+    const candidates = alternatives.length ? alternatives : eligible;
+    const oldest = Math.min(...candidates.map(comic => history.indexOf(comic.id)));
+    return candidates.filter(comic => history.indexOf(comic.id) === oldest);
   }
   const unread = isRead ? eligible.filter(comic => !isRead(comic.id)) : [];
   const candidates = unread.length ? unread : eligible;
@@ -140,8 +139,7 @@ export function preferLoadingComic(id) {
   if (typeof id === "string" && id) preferredComic = upcomingComic = id;
 }
 
-// carriedArt: the comic last painted and its decoded <img>s. A gate showing that same comic again (continuing,
-// or the read-last fallback) moves them in instead of fetching: the art never blinks between gates.
+// carriedArt: reuse decoded images if the same episode is chosen again later.
 let primedArt = null, carriedArt = null;
 /**
  * その話の2コマに、もう読み込んだ画像（起動画面の <img>）をそのまま使う。取り直さないので、遅い回線でも
@@ -191,9 +189,9 @@ export async function withLoading(prepare, {
   if (!autoAdvance) active = gate;
   // required: a shown gate always carries its comic (it waits for the art, then holds for reading).
   // forced: a fixed point shows the gate at once even when nothing needs loading.
-  // continuing: a comic was read a moment ago, so this gate goes on with it (no second hold, no record).
+  // continuing: a comic was read a moment ago, so this follow-up gate only shows progress.
   const required = comicLoadingRequired();
-  const continuing = required && !!lastComic && performance.now() - lastReadAt <= FIXED_GAP_MS;
+  const continuing = required && performance.now() - lastReadAt <= FIXED_GAP_MS;
   const forced = fixed && required && !continuing;
   if (forced) delayMs = 0;
   // In-game workbench/minigame: keep input locked while the preparation runs, but promote to
@@ -299,7 +297,7 @@ export async function withLoading(prepare, {
   let comic;
   let recordedShown = false;
   const recordIfVisible = () => {
-    if (recordedShown || continuing || !comicShown || !overlay.isConnected) return;
+    if (recordedShown || !comicShown || !overlay.isConnected) return;
     recordedShown = true;
     try { onShown?.(comic); } catch { /* A failed record must not break the game. */ }
   };
@@ -373,7 +371,6 @@ export async function withLoading(prepare, {
     card.classList.remove("is-waiting");
     comicShown = true; comicShownAt = performance.now();
     recordIfVisible();
-    // A gate that goes on with this comic (continuing) moves these decoded images in: the art never blinks.
     carriedArt = { comic: shown, images };
   };
   const loadArt = shown => {
@@ -384,7 +381,7 @@ export async function withLoading(prepare, {
     return Promise.all(shown.panels.map(panel => prepareImage(panel.src, { timeoutMs: artTimeout, signal: controller.signal })));
   };
   const prepareComic = () => {
-    comic = continuing ? lastComic : selectLoadingComic(comics, { context, chapter, isMet, isRead, shownHistory });
+    comic = continuing ? null : selectLoadingComic(comics, { context, chapter, isMet, isRead, shownHistory });
     const bootAlreadyPainted = !!bootNode && !bootNode.classList.contains("is-preparing");
     if (bootAlreadyPainted) chromeSettled = true;
     const chromeReady = Promise.all([ensureChromeAssets(), bootNode ? window.SUIEN_BOOT_READY : null]);
@@ -398,17 +395,7 @@ export async function withLoading(prepare, {
     return readyImages
       ? Promise.resolve()
       : comic
-        ? Promise.all([
-            loadArt(comic).catch(error => {
-              // A comic is a must for players: when this one's art cannot be fetched, show the comic read last.
-              const backup = required && lastComic && lastComic !== comic && !settled && !controller.signal.aborted ? lastComic : null;
-              if (!backup) throw error;
-              comic = backup;
-              layout(backup);
-              return loadArt(backup);
-            }),
-            chromeReady,
-          ]).then(([images]) => {
+        ? Promise.all([loadArt(comic), chromeReady]).then(([images]) => {
             if (settled || controller.signal.aborted) return;
             mountArt(comic, images);
             overlay.classList.remove("is-preparing");
@@ -505,13 +492,12 @@ export async function withLoading(prepare, {
     }
     host.setAttribute("aria-busy", "false");
     // A shown gate always carries its comic: when preparation ends before the art arrives, wait for it
-    // (players: at most REQUIRED_ART_TIMEOUT_MS, then the comic read last; with no art at all the plain gate
-    // closes without holding).
+    // (players: at most REQUIRED_ART_TIMEOUT_MS, then the plain gate closes without holding).
     // In ordinary activities, never extend a real wait just to download the comic.
     if (required && !activity && overlay.isConnected && !controller.signal.aborted) await Promise.race([comicReady, aborted]);
     // Only when a comic is actually on screen, hold for the reader: advance on tap/click/key.
     // No comic / failure / instant task returns immediately, exactly like before.
-    if (comicShown && !continuing && overlay.isConnected && !controller.signal.aborted) {
+    if (comicShown && overlay.isConnected && !controller.signal.aborted) {
       bar.classList.add("is-determinate");
       // Input is accepted only after the reading guard. The ready look (準備完了 and the prompt) appears
       // at that same moment, so what the screen says always matches what a tap does.
@@ -540,7 +526,7 @@ export async function withLoading(prepare, {
       import("./audio.js").then(({ SE }) => { if (awaitingProceed && !settled) SE.loadingReady?.(); }).catch(() => {});
       if (idleHintMs > 0) idleTimer = setTimeout(showNudge, idleHintMs);
       await Promise.race([proceeded, aborted]);
-      lastReadAt = performance.now(); lastComic = comic;
+      lastReadAt = performance.now();
       // The reader moved on by their own tap or key: that comic counts as read (record keeping only).
       try { onRead?.(comic); } catch { /* A failed record must not break the game. */ }
     }
@@ -564,7 +550,7 @@ export async function withLoading(prepare, {
     closeGate();
     if (focus?.isConnected) focus.focus();
     // The next fixed point shows its comic at once: fetch that comic's art while the scene settles.
-    if (required && comicReady && comic && !continuing && (!(activity || autoAdvance) || comicShown)) {
+    if (required && comicReady && comic && (!(activity || autoAdvance) || comicShown)) {
       setTimeout(() => warmNextLoadingComic(comics, { context, chapter, isMet, isRead, shownHistory }), WARM_DELAY_MS);
     }
   }
