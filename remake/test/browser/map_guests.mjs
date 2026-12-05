@@ -98,9 +98,9 @@ await suite("map-guests", async check => {
         window.G = { core: await import("./js/core/state.js"), data: await import("./js/core/data.js"),
           map: await import("./js/daily/map.js"), people: await import("./js/daily/spot-people.js"),
           spots: await import("./js/daily/spots.js"), hiyori: await import("./js/daily/hiyori.js") };
-        const s = G.core.newGame(); Object.assign(s, { phase: "daily", day: 4, slot: 0, seed: 131, money: 90000 });
+        const s = G.core.newGame(); Object.assign(s, { phase: "daily", day: 5, slot: 1, seed: 131, money: 90000 });
         s.flags._axe_bar_legacy_access = true; // #577: 旧未対面保存の表示・予定一致を保つ
-        // #782: つむぎは序盤の固定回を既読にした日だけ在店する（DAY4は昼）。
+        // #782: 序盤の固定回を読んでいれば、DAY5の夜はつむぎも在店する。
         Object.assign(s.flags, { _tsumugi_contest_research: true, _tsumugi_contest_progress: true });
         s.met.naru = s.met.adam = s.met.minto = true;
         window.flow = G.map.chooseSpot();
