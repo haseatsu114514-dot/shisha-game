@@ -718,6 +718,7 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 .vtc-pull-actions button { color:white; font-size:calc(1.65 * var(--u)); }
 .vtc-pull-actions [data-test="vt-pull-stop"] { padding:calc(1.4 * var(--u)); align-content:center; gap:0; box-sizing:border-box; }
 .vtc-pull-actions [data-test="vt-pull-serve"]:disabled { opacity:.55; }
+.vtc-pull-actions .lesson-serve-cue:not(:focus-visible) { outline:2px solid #e3ab54; outline-offset:2px; }
 .vtc-pull-icon { display:block; width:calc(var(--pull-button-size) * .35); color:#fff; }
 .vtc-pull-actions [data-test="vt-pull-serve"] .vtc-pull-icon { width:calc(var(--pill) * .56); }
 .vtc-pull-icon svg, .vtc-dodge-icon svg { fill:currentColor; }

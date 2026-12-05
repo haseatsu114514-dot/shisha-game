@@ -494,6 +494,7 @@ export async function runSteamDodge(cs) {
   refreshLabel();
   slashLabel();
   try {
+    if (tutorial) box.classList.add("dodge-intro");
     if (!await explainTutorialStep(cs, "steam") || !isCurrent()) return;
     if (tutorial && cs.onboarding && !autoSkill()) {
       warmingUp = true;
@@ -531,6 +532,7 @@ export async function runSteamDodge(cs) {
       if (!isCurrent()) return;
     }
     await countdown();
+    box.classList.remove("dodge-intro");
     if (!isCurrent()) return;
     measureBullets();
     running = true; precisionBtn.disabled = false; refreshLabel(); slashLabel();
@@ -670,7 +672,7 @@ export async function runSteamDodge(cs) {
     transients.forEach(recycleFx);
     transients.length = 0;
     world.draw(time + 1, hx, hy);
-    heart.classList.remove("shield"); box.classList.remove("warning");
+    heart.classList.remove("shield"); box.classList.remove("dodge-intro", "warning");
     setPlayerMental(cs, "steady");
     if (!isCurrent() && panel.dataset.step === "steam") {
       root.querySelector(".bench-guide").open = false;
