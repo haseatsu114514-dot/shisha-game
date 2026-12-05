@@ -179,6 +179,9 @@ export function createSfx({ muted = false, volume = 0.6, musicVolume = volume } 
   }
 
   const cues = {
+    centerHalf(time) {
+      tone(audio.fx, hz(57), time, { length: 0.19, gain: 0.13, type: 'triangle' });
+    },
     step(time, step) {
       if (step === 'cut' || step === 'pull') return;
       const note = step === 'open' ? 64 : step === 'shape' ? 67 : 60;

@@ -265,7 +265,7 @@ def frames() -> dict:
     return out
 
 
-CONTINUE_CAST = ("sumi", "tsumugi", "minto", "rio", "ageha", "mashiro", "samechan", "hiyori")
+CONTINUE_CAST = ("sumi", "tsumugi", "minto", "rio", "ageha", "mashiro", "samechan", "hiyori", "noor")
 
 
 def continue_portraits(style: str = CLASSIC) -> dict:

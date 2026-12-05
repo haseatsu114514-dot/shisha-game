@@ -149,6 +149,8 @@ await suite("title-save-guard", async check => {
   await check("daily-save-unavailable", async page => {
     await page.evaluate(() => { qa.canSave = false; });
     await openTitle(page);
+    // セーブできない場面では確認モーダルが先に出る（#4871）。「タイトルへ戻る」を選んで離れる。
+    await page.locator('[data-test="title-leave-confirm"]').click();
     await assertLeft(page, 5, 0);
   });
   await check("daily-retry-after-save-became-unavailable", async page => {

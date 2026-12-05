@@ -31,6 +31,7 @@ const ports = {
     earnStat: (...args) => rewards.push(args),
   },
   "../core/travel-budget.js": { spendableMoney: value => value.money },
+  "../core/transitions.js": { refreshPlaceCue: () => {} },
   "../vn/engine.js": { isPlaying: () => playing, play: async (id, options) => {
     seen.push(id); backgrounds.push(options?.bg); await enter();
     if (result == null || result.cancelled) return result;

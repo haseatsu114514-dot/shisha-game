@@ -15,7 +15,7 @@ async function seed(page, save = SAVED) {
     localStorage.setItem("suien_remake_gallery", JSON.stringify(["cg_previous_cycle"]));
     localStorage.setItem("suien_remake_gallery_progress", JSON.stringify({ completeAnnounced: false, clearedChapters: [1, 5],
       keepsakes: ["minto_first_cheki"], purikura: [], routeRecords: {
-        tsumugi: { becameLover: true, eventsSeen: [1, "2b"], trueEndAsLover: true } } }));
+        tsumugi: { becameLover: true, eventsSeen: [1, "2b"], trueEndAsLover: true } }, floorGuests: {} }));
     localStorage.setItem("suien_remake_cycle", JSON.stringify({ version: 1, unlocked: true,
       trueEnds: [{ cycleId: "previous", cycle: 1, at: "2026-11-10", loversAtEnd: ["tsumugi"] }],
       highestCycleStarted: 2, carryPackage: { fromCycleId: "previous", fromCycle: 1, at: "2026-11-10", data: { money: 50000 } },
@@ -107,6 +107,75 @@ await suite("save-transfer", async check => {
       await other.close();
     }
   });
+
+  await check("transfer-code-restores-current-save-and-settings-in-empty-profile", async page => {
+    await seed(page);
+    await page.evaluate(async () => {
+      const { config, saveConfig } = await import("./js/core/state.js");
+      Object.assign(config, { bgmVolume: 0.25, seVolume: 0.4, textSpeed: 3 });
+      saveConfig();
+    });
+    const senderSave = await rawOf(page);
+    await openConfig(page);
+    await page.locator('[data-test="save-transfer-code"]').click();
+    await page.locator('[data-test="transfer-code-issue"]').click();
+    const code = await page.locator('[data-test="export-text"]').inputValue();
+    assert.match(code, /^SUIEN-SAVE2:/);
+    await page.locator('[data-test="export-close"]').click();
+    await page.locator('[data-test="cfg-close"]').click();
+
+    const other = await page.context().browser().newContext({ reducedMotion: "reduce" });
+    try {
+      const recipient = await other.newPage();
+      const boot = async () => {
+        await recipient.locator('[data-test="title-new"]').waitFor({ timeout: 30000 });
+        await recipient.locator("#boot").waitFor({ state: "detached" });
+      };
+      const configRaw = () => recipient.evaluate(() => localStorage.getItem("suien_remake_config"));
+      const preview = async () => {
+        await recipient.locator('[data-test="title-save-transfer"]').click();
+        await recipient.locator('[data-test="transfer-code-import"]').click();
+        await recipient.locator('[data-test="import-text"]').fill(code);
+        await recipient.locator('[data-test="import-go"]').click();
+        await recipient.locator('[data-test="import-confirm"]').waitFor();
+        assert.equal(await recipient.evaluate(() => document.activeElement?.dataset.test), "import-abort");
+      };
+      await recipient.goto(page.url());
+      await boot();
+      await recipient.evaluate(async () => {
+        const { config, saveConfig } = await import("./js/core/state.js");
+        config.textSpeed = 1;
+        saveConfig();
+      });
+      const before = await rawOf(recipient);
+      const settingsBefore = await configRaw();
+      assert.equal(before.suien_remake_save, null);
+      await preview();
+      assert.deepEqual(await rawOf(recipient), before);
+      assert.equal(await configRaw(), settingsBefore);
+      await recipient.locator('[data-test="import-abort"]').click();
+      assert.deepEqual(await rawOf(recipient), before);
+      assert.equal(await configRaw(), settingsBefore);
+
+      await recipient.reload();
+      await boot();
+      await preview();
+      const reloaded = recipient.waitForNavigation({ waitUntil: "load" });
+      await recipient.locator('[data-test="import-confirm"]').click();
+      await reloaded;
+      await boot();
+      assert(await recipient.locator('[data-test="title-continue"]').isEnabled());
+      const restored = await rawOf(recipient);
+      assert.equal(restored.suien_remake_save, senderSave.suien_remake_save);
+      assert.deepEqual(JSON.parse(restored.suien_remake_gallery), ["cg_previous_cycle"]);
+      assert.deepEqual(JSON.parse(restored.suien_remake_gallery_progress).clearedChapters, [1, 5]);
+      const { bgmVolume, seVolume, textSpeed } = JSON.parse(await configRaw());
+      assert.deepEqual({ bgmVolume, seVolume, textSpeed }, { bgmVolume: 0.25, seVolume: 0.4, textSpeed: 3 });
+      assert.deepEqual(await rawOf(page), senderSave);
+    } finally {
+      await other.close();
+    }
+  }, { reducedMotion: "reduce" });
 
   await check("export-escape-closes-only-export", async page => {
     await seed(page);
@@ -201,9 +270,10 @@ await suite("save-transfer", async check => {
     await check(`save-guide-is-discoverable-${label}`, async page => {
       await page.locator('[data-test="title-config"]').click();
       const row = page.locator("[data-test=save-transfer]");
+      // 引っ越しはよく触る音・文字より後の最後のまとまり（#4871）。見出し「セーブの引っ越し」の直後に置く
       assert.equal(await row.evaluate(node => {
-        const first = node.parentElement.firstElementChild;
-        return first.tagName === "H4" && first.textContent === "セーブ" && first.nextElementSibling === node;
+        const head = node.previousElementSibling;
+        return head?.tagName === "H4" && head.textContent === "セーブの引っ越し" && node.parentElement.lastElementChild === node;
       }), true);
       await assertSizes(page, '[data-test="save-transfer"] button');
       await page.locator('[data-test="save-transfer-help"]').click();

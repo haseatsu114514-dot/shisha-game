@@ -27,7 +27,7 @@ try {
     assert.equal(await page.locator(".title-item").count(), 5);
     assert.equal(await page.locator('.title-save').count(), 0);
     assert(await page.locator('[data-test="title-continue"]').isEnabled());
-    assert(await page.locator('[data-test="title-load"]').isEnabled());
+    assert(await page.locator('[data-test="title-save-transfer"]').isEnabled());
     const layout = await page.evaluate(() => {
       const logo = document.querySelector(".title-logo"), menu = document.querySelector(".title-menu");
       const a = logo.getBoundingClientRect(), b = menu.getBoundingClientRect(), s = document.querySelector("#stage").getBoundingClientRect();

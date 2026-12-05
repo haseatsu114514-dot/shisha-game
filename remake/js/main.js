@@ -5,7 +5,6 @@ import { TOURNAMENT_DAY } from "./core/rules.js";
 import { $, sleep } from "./core/util.js";
 import { initStageFit } from "./core/stage-fit.js";
 import { initCraftStage } from "./craft/stage-layout.js";
-import { initIchidaiSwitch } from "./daily/ichidai-table.js";
 import { loadAll, loadDeferredDialogues, DB, bgUrl, setDotArtSource } from "./core/data.js";
 import { initLayers, imageReady, FRAME_ART } from "./core/ui.js";
 import { installAwardNotice } from "./core/award-notice.js";
@@ -64,7 +63,6 @@ export async function boot() {
   // 以前に「DS風」を選んだ端末に残る表示設定は読まずに消すだけ（セーブ・設定には触れない）。
   try { localStorage.removeItem(LEGACY_TITLE_LAYOUT_KEY); } catch { /* 保存できない環境は何もしない */ }
   initCraftStage(); // シーシャ作りの新しい配置（?craftStage=1 で入・CSL）
-  initIchidaiSwitch(); // カードゲーム「一台勝負」の入口（?ichidai=1 で入・ICG）
   const cfg = loadConfig();
   // ドット絵の設定をその都度読み、デバッグメニューでの変更を反映する。
   setDotArtSource(() => ({ portraits: cfg.dotPortraits === true, backgrounds: cfg.dotBackgrounds === true }));
@@ -100,7 +98,7 @@ export async function boot() {
   // 静的な #boot はモジュール読込前と起動失敗時の受け皿として残し、ゲートが閉じた後に役目を終える。
   // 起動も「決まった場面」（2026-11-12 オーナー「漫画はマストで出して欲しい」「決まった場面は毎回出す」）: 毎回漫画を載せ、
   // 読み終えてタップ・キーで進むとタイトルが開く。そのタップで音も鳴らせるようにする（ブラウザは最初の操作まで音を止める）。
-  // 漫画は続きのセーブで会った人の話から選ぶ（セーブがなければ新しいゲームの開始時に会っている人だけ。core/loading-context.js）。
+  // 漫画は初期からの4人と、続きのセーブで会った人の話から選ぶ（core/loading-context.js）。
   // 自動操作のブラウザ（既存の検査）では、従来どおり漫画のない起動画面（boot 文脈には登録がない）で、読む待ちも入らない。
   // ゲームを読み込む間の静的な起動画面（index.html の #boot）に先に出した漫画があれば、同じ話のまま続ける（絵は取得済み）。
   if (comicLoadingRequired()) {

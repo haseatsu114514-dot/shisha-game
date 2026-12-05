@@ -179,7 +179,11 @@
 .axe-coach-score-kill strong { color: #b6e0ee; }
 .axe-coach-diagram p { margin: 4px 0; color: #e4e2d2; font-size: 13px; line-height: 1.6; }
 .axe-coach-diagram small { display: block; color: #aeb6a8; font-size: 12px; font-weight: 700; line-height: 1.5; }
-.axe-game[data-paused="true"] *, .axe-game[data-paused="true"] *::before, .axe-game[data-paused="true"] *::after { animation-play-state: paused !important; }
+.axe-game[data-paused="true"] :where(:not(.activity-tutorial, .activity-tutorial *)),
+.axe-game[data-paused="true"] :where(:not(.activity-tutorial, .activity-tutorial *))::before,
+.axe-game[data-paused="true"] :where(:not(.activity-tutorial, .activity-tutorial *))::after { animation-play-state: paused !important; }
+#stage[data-portrait-scene="axe"] { overflow: clip; }
+.axe-game:has(> .activity-tutorial:not([hidden])) :is(.axe-zoom, .axe-result-value) { animation: none !important; }
 @keyframes axe-score-arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
 @container (min-width: 900px) {

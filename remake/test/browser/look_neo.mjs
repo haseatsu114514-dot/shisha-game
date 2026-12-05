@@ -868,7 +868,10 @@ async function dailyMenu(page, { phone }) {
     return { test: node.dataset.test, real: r.height, frame: style.borderImageSource, face: style.backgroundImage + style.backgroundColor, color: style.color };
   }));
   // スロットノートは導入した時だけなので、この状態には無い。アワード（#4619）はシステムではなくタブの下の札（2026-12-04 オーナー「アワードはメニューから見れるように」）
-  assert.deepEqual(system.map((button) => button.test).slice(0, 3), ["menu-config", "menu-rules", "menu-title"]);
+  // 「タイトルへ戻る」は最後・全画面は設定の中だけ（#4871）
+  assert.deepEqual(system.map((button) => button.test).slice(0, 2), ["menu-config", "menu-rules"]);
+  assert.equal(system.at(-1).test, "menu-title");
+  assert(!system.some((button) => button.test === "fullscreen"), "全画面のボタンはシステムに出さない");
   const awards = await page.locator('.dmenu .dm-side > [data-test="menu-awards"]').evaluate((node) => {
     const r = node.getBoundingClientRect(), last = node.parentElement.querySelector(".dm-tabs > .dm-tab:last-child").getBoundingClientRect();
     return { below: r.top >= last.bottom, height: r.height, icon: getComputedStyle(node.querySelector(".dm-icon")).maskImage || getComputedStyle(node.querySelector(".dm-icon")).webkitMaskImage };
@@ -1003,8 +1006,7 @@ async function title(page, { phone }) {
   const m = await measureTitle(page);
   assert.equal(m.look, "neo");
   // つづきから（#4194）はセーブが無くても行として出し、押せないだけ。
-  // ロードは「つづきから」の行の中の押し所「セーブを選ぶ」、空いた1行は EXTRA（EXT01・EXT02）
-  assert.deepEqual(m.items.map((item) => item.test), ["title-new", "title-continue", "title-extra", "title-gallery", "title-config"]);
+  assert.deepEqual(m.items.map((item) => item.test), ["title-new", "title-continue", "title-gallery", "title-save-transfer", "title-config"]);
   for (const [index, item] of m.items.entries()) {
     assert(inside(item, STAGE) && item.height >= 72 - .5 && item.real >= 38 && item.width >= 300, `${item.test}: 札の押せる大きさ ${JSON.stringify(item)}`);
     assert(item.face.includes("linear-gradient") && noPaperFrame(item.frame), `${item.test}: 控えめな夜紫の札 ${item.face}`);
@@ -1013,8 +1015,7 @@ async function title(page, { phone }) {
     if (index) assert(item.top - m.items[index - 1].bottom >= 15.5, `${item.test}: 行の間隔は現行と同じ（16px）`);
   }
   assert(m.items[1].disabled, "セーブが無ければ CONTINUE は押せない");
-  // EXTRA は斧投げを遊ぶまで「？？？」。押せる（開き方を知らせる）が、開かない印が付く（EXT01）
-  assert.equal(await page.locator('[data-test="title-extra"].is-locked[aria-disabled="true"]').count(), 1, "EXTRA は「？？？」のまま");
+  assert.equal(await page.locator('[data-test="title-extra"]').count(), 0, "斧投げを遊ぶ前は EXTRA を表示しない");
   // 絵とロゴは変えない（現行で測り直して比べる）。行の高さ・間隔も現行以上。
   await setLook(page, "classic");
   await page.waitForTimeout(300);

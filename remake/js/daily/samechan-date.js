@@ -7,6 +7,7 @@ import { play, isPlaying } from "../vn/engine.js";
 import { dateVenue, dateScene, relationshipDayTotal, relationshipDayOf, dateStat, advanceDateTopic } from "./date-scene.js";
 import { playSamechanMilestone } from "./samechan-bonds.js";
 import { invitationGrowth } from "./invitations.js";
+import { shareCatSouvenir } from "./tetsuko-souvenirs.js";
 import { petitAfterDate } from "./petit-shuraba.js";
 
 let playing = false;
@@ -76,7 +77,8 @@ export async function playSamechanDate({ invite = null, cost = 0, advanceSlot = 
     state.flags._samechan_date.complete = true;
     save(); // 日付・支払・選択・成長・行動まで一緒に確定。後続の絆の中断でデートを失わない。
     restorePrivate();
-    await petitAfterDate("samechan"); // プチ修羅場（恋人が2人以上・一度きり）。デートは確定済みで、報酬は無い
+    await shareCatSouvenir("samechan");
+    if (state === owner) await petitAfterDate("samechan"); // プチ修羅場（恋人が2人以上・一度きり）。デートは確定済みで、報酬は無い
     if (state === owner) await playSamechanMilestone();
     return spent > 0 ? { done: true, spent, xp } : { done: true, spent };
   } finally { restorePrivate?.(); playing = false; }

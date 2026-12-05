@@ -81,7 +81,7 @@ storage.clear();
 g.recordGalleryProgress(state);
 assert.deepEqual(read(), {
   clearedChapters: [1], keepsakes: ["minto_first_cheki"],
-  purikura: [{ ...photo, chapterDay: 2 }], routeRecords: {}, completeAnnounced: false,
+  purikura: [{ ...photo, chapterDay: 2 }], routeRecords: {}, floorGuests: {}, completeAnnounced: false,
 });
 unchanged(() => g.recordGalleryProgress(state));
 
@@ -285,6 +285,7 @@ console.log("PASS: explicit route records, strict stage identity, normalization,
     },
   });
   const slots = [{ key: "suien_remake_save" }, { key: "suien_remake_slot1" }];
+  const configKey = "suien_remake_config";
   const dummy = (values, name) => new vm.SyntheticModule(Object.keys(values), function () {
     for (const [key, value] of Object.entries(values)) this.setExport(key, value);
   }, { context: ctx, identifier: name });
@@ -292,10 +293,11 @@ console.log("PASS: explicit route records, strict stage identity, normalization,
     if (files.has(url.href)) return files.get(url.href);
     const path = url.pathname;
     const m = path.endsWith("/util.js") ? dummy({ el: () => {} }, path)
-      : path.endsWith("/ui.js") ? dummy({ layers: {}, toast: () => {} }, path)
-      : path.endsWith("/state.js") ? dummy({ SAVE_KEY: slots[0].key, SAVE_SLOTS: slots,
+      : path.endsWith("/ui.js") ? dummy({ layers: {}, toast: () => {}, trapModalTab: () => {} }, path)
+      : path.endsWith("/state.js") ? dummy({ CONFIG_KEY: configKey, config: {}, SAVE_KEY: slots[0].key, SAVE_SLOTS: slots,
         peekResumeSaveEntry: () => data.has(slots[0].key) ? { raw: data.get(slots[0].key) } : null,
         readSlot: key => { const raw = data.get(key); return raw ? JSON.parse(raw) : null; },
+        readSlotRaw: key => data.get(key) ?? null,
         isLoadableSave: value => value.schema === 22,
       }, path)
       : path.endsWith("/carry.js") ? dummy({ buildCarryPackage: () => ({}) }, path)
@@ -311,6 +313,7 @@ console.log("PASS: explicit route records, strict stage identity, normalization,
   const saveRaw = JSON.stringify({ schema: 22, day: 8, money: 123 });
   const incomingGallery = { clearedChapters: [1, 5], keepsakes: ["minto_first_cheki"],
     purikura: [{ chapter: 1, day: 2, slot: 1, mode: "pair", people: ["hajime", "ageha"], chapterDay: 2 }],
+    floorGuests: { "paper-crown": "王様（自称）" },
     routeRecords: { tsumugi: { becameLover: true, eventsSeen: [1, "2b"], trueEndAsLover: true } }, completeAnnounced: true };
   const incomingCycle = { version: 1, unlocked: true, trueEnds: [{ cycleId: "source", cycle: 1, at: "2026-11-10", loversAtEnd: ["tsumugi"] }],
     highestCycleStarted: 2, carryPackage: { fromCycleId: "source", fromCycle: 1, at: "2026-11-10", data: { money: 777 } },
@@ -331,7 +334,7 @@ console.log("PASS: explicit route records, strict stage identity, normalization,
 
   // 移行先の独立記録は残す。古いファイルで高い周回・通算・パッケージを戻さない。
   data.set(cgKey, JSON.stringify(["cg_destination"]));
-  data.set(gpKey, JSON.stringify({ clearedChapters: [2], routeRecords: {
+  data.set(gpKey, JSON.stringify({ clearedChapters: [2], floorGuests: { "named:adam": "アダム" }, routeRecords: {
     tsumugi: { becameLover: false, eventsSeen: [2], trueEndAsLover: false },
     minto: { becameLover: true, eventsSeen: [1], trueEndAsLover: false } } }));
   const newerPackage = { fromCycleId: "destination", fromCycle: 3, at: "2026-11-11", data: { money: 888 } };
@@ -343,6 +346,7 @@ console.log("PASS: explicit route records, strict stage identity, normalization,
   assert.deepEqual(JSON.parse(data.get(cgKey)), ["cg_destination", "cg_old_run"]);
   const merged = copy(actualGallery.readGalleryProgress()), cycle = copy(actualCycle.readCycleMeta());
   assert.deepEqual(merged.clearedChapters, [1, 2, 5]);
+  assert.deepEqual(merged.floorGuests, { "named:adam": "アダム", "paper-crown": "王様（自称）" });
   assert.deepEqual(merged.routeRecords.tsumugi.eventsSeen, [2, 1, "2b"]);
   assert(merged.routeRecords.minto.becameLover);
   assert.equal(cycle.trueEnds.length, 2); assert.equal(cycle.highestCycleStarted, 4);
@@ -388,4 +392,26 @@ console.log("PASS: explicit route records, strict stage identity, normalization,
   assert.equal(writeCount, beforeFutureWrites); assert.deepEqual([...data], beforeFuture);
   assert.throws(() => x.exportSaveText());
   console.log("PASS: save transfer v2 cumulative roundtrip, union, v1 compatibility, idempotence and atomic failure");
+
+  data.clear();
+  data.set(slots[0].key, JSON.stringify({ schema: 22, day: 99 }));
+  data.set(configKey, JSON.stringify({ muted: true, seVolume: 0.3, dotPortraits: true }));
+  const progress = { [cgKey]: JSON.stringify(["cg_old_run"]) };
+  const beforeCode = [...data];
+  for (const config of [null, [], { bgmVolume: 2 }, { textSpeed: "1" }]) {
+    assert.equal(x.parseSaveText(envelope(2, { progress, config })), null);
+    assert.deepEqual([...data], beforeCode);
+  }
+  const code = envelope(2, { progress, config: { bgmVolume: 0.2, mute: false, skipSeenOnly: true, dotPortraits: false } });
+  const restore = x.parseSaveText(code);
+  assert.ok(restore);
+  failKey = configKey;
+  assert.equal(x.applySlots(restore), false);
+  assert.deepEqual([...data], beforeCode, "setting write failure restores the prior save and cumulative data");
+  assert.equal(x.applySlots(restore), true);
+  assert.equal(data.get(slots[0].key), saveRaw);
+  assert.deepEqual(JSON.parse(data.get(configKey)), {
+    mute: false, bgmVolume: 0.2, seVolume: 0.3, skipSeenOnly: true, skipRangeVersion: 1, dotPortraits: true,
+  });
+  console.log("PASS: optional transfer settings validation, destination merge and rollback");
 }

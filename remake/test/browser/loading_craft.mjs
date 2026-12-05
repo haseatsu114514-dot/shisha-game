@@ -6,16 +6,14 @@ import { LOADING_COMICS } from '../../js/core/loading-comics.js';
 // The bench preview picks one eligible comic at random (see selectLoadingComic
 // in js/core/loading.js), so expectations are derived from whichever registered
 // comic actually appears instead of pinning one episode.
-// プレビューは新しいゲームで始まる。#2750（PR #2765）から、新しいゲームは開始時から知っている
-// スミさん（上司・LIMEの連絡先）とつむぎ（顔見知り）に会っている。漫画は登場人物（cast）全員に会うと出るので、
-// ここに出てよいのは cast がこの2人だけの話。
-const MET_AT_START = ['sumi', 'tsumugi'];
+// プレビューは新しいゲームと同じ、はじめ・つむぎ・スミさん・鉄仮面さんの話から始まる。
+const STARTING_COMIC_CAST = new Set(['hajime', 'tsumugi', 'sumi', 'salaryman']);
 const castIds = [...new Set(LOADING_COMICS.flatMap(comic => comic.cast || []))];
 const eligibleComics = LOADING_COMICS.filter(comic =>
   comic.panels?.length === 2 &&
   Number.isInteger(comic.minChapter) && comic.minChapter <= 1 &&
   (!comic.contexts || comic.contexts.includes('craft')) &&
-  Array.isArray(comic.cast) && comic.cast.every(id => MET_AT_START.includes(id)));
+  Array.isArray(comic.cast) && comic.cast.every(id => STARTING_COMIC_CAST.has(id)));
 assert(eligibleComics.length > 0, 'At least one registered comic must be eligible for craft at chapter 1 in a fresh game');
 
 const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -30,12 +28,12 @@ await suite('loading-craft', async check => {
         const [{ state }, { hasMetCharacter }] = await Promise.all([import('./js/core/state.js'), import('./js/core/title-art-unlock.js')]);
         return ids.filter(id => hasMetCharacter(state, id));
       }, castIds);
-      assert.deepEqual(met.sort(), [...MET_AT_START].sort(), '新しいゲームで会っているのは、開始時から知っている2人だけ');
+      assert.deepEqual(met.sort(), ['sumi', 'tsumugi'], '新しいゲームで会っているのは、開始時から知っている2人だけ');
       await page.locator('.loading-panels img').first().waitFor();
       assert.equal(await page.locator('.loading-panels img').count(), 2);
       const shownTitle = await page.locator('.loading-comic-title').innerText();
       const comic = eligibleComics.find(entry => entry.title === shownTitle);
-      assert(comic, `Shown comic "${shownTitle}" must be a registered comic eligible for craft in a fresh game (met: ${MET_AT_START.join(', ')})`);
+      assert(comic, `Shown comic "${shownTitle}" must come from the starting cast (${[...STARTING_COMIC_CAST].join(', ')})`);
       assert.match(await page.locator('.loading-comic').getAttribute('aria-label'), new RegExp(escapeRegExp(comic.title)));
       // The status reads LOADING… until the reading hold opens, then 準備完了 (read both in one step: preparation may finish in between).
       const [ready, statusText] = await page.locator('.loading-gate').evaluate(gate => [gate.classList.contains('is-ready'), gate.querySelector('.loading-status').innerText]);
@@ -46,16 +44,18 @@ await suite('loading-craft', async check => {
       assert.equal(await page.locator('.loading-gate').count(), 1, 'Cannot skip the preparation');
       const regions = await page.locator('.loading-panel-art').evaluateAll(nodes => nodes.map(node => {
         const box = node.getBoundingClientRect(), image = node.querySelector('img');
-        // The gate's own frame: #stage on wide screens, the real screen on a phone held sideways (see below).
+        // The gate's own frame is the desktop portrait column or the real screen on a touch device.
         const frame = node.closest('.loading-gate').getBoundingClientRect();
         return { inside: box.left >= frame.left && box.right <= frame.right && box.bottom <= frame.bottom,
           ratio: box.width / box.height, decoded: image.complete && image.naturalWidth > 0,
           naturalWidth: image.naturalWidth, naturalHeight: image.naturalHeight,
           overflow: getComputedStyle(node).overflow, src: image.getAttribute('src') };
       }));
-      // A short landscape screen (the mobile case) shows the gate at viewport scale, outside the letterboxed #stage.
-      assert.equal(await page.locator('.loading-gate').evaluate(gate => gate.classList.contains('is-viewport') && gate.parentElement === document.body),
-        label === 'mobile', 'Only the phone-sized landscape screen leaves #stage');
+      const placement = await page.locator('.loading-gate').evaluate(gate => ({
+        viewport: gate.classList.contains('is-viewport') && gate.parentElement === document.body,
+        column: gate.classList.contains('is-column'),
+      }));
+      assert.deepEqual(placement, { viewport: true, column: label === 'pc' });
       assert(regions.every(region => region.inside && region.decoded && region.overflow === 'hidden'));
       assert(regions.every(region => Math.abs(region.ratio - 3 / 2) < 0.03), 'Every panel uses the fixed 3:2 display frame');
       // The decoded image must be the shown comic's registered sheet, at its registered size.
@@ -101,7 +101,7 @@ await suite('loading-craft', async check => {
       assert.equal(await page.locator('#screen').evaluate(node => node.inert), false);
       assert.equal(await page.locator('.bench').evaluate(node => node.inert), false);
       assert.equal(await page.evaluate(() => JSON.stringify({ ...localStorage })), storage);
-    }, { viewport, reducedMotion: label === 'mobile' ? 'reduce' : 'no-preference' });
+    }, { viewport, hasTouch: label === 'mobile', isMobile: label === 'mobile', reducedMotion: label === 'mobile' ? 'reduce' : 'no-preference' });
   }
   await check('portrait', async page => {
     // In the real game canvas too, portrait shows the comic at viewport scale with large panels.
@@ -127,8 +127,9 @@ await suite('loading-craft', async check => {
     await page.waitForFunction(() => document.querySelector('.bench-panel')?.childElementCount > 0);
   }, { viewport: { width: 390, height: 844 } });
   await check('read-record', async page => {
-    // The reading record (core/loading-comic-log.js) is written by the real bench entry when the player
-    // moves on from a comic, never by the preview. Unread comics are shown before any repeat.
+    // The reading record (core/loading-comic-log.js) is written by player-mode gates with record: true
+    // when the player moves on from a comic, never by the preview. Real in-game bench entry no longer
+    // shows a loading comic gate, while gameLoadingOptions still shows unread comics before any repeat.
     const KEY = 'suien_remake_loading_comics_read';
     const record = () => page.evaluate(key => JSON.parse(localStorage.getItem(key) || 'null'), KEY);
     // The record belongs to player-mode comics; automated browsers keep the
@@ -143,25 +144,43 @@ await suite('loading-craft', async check => {
       await page.locator('.loading-gate').waitFor({ state: 'detached' });
       return eligibleComics.find(comic => comic.title === title)?.id ?? `unknown title: ${title}`;
     };
-    // Each entry waits past the gap in which a gate goes on with the comic just read (core/loading.js FIXED_GAP_MS).
+    // Each entry waits past the progress-only follow-up gap (core/loading.js FIXED_GAP_MS).
     const enter = options => page.waitForTimeout(2100).then(() => page.evaluate(async options => {
       const { prepareBenchEntry } = await import('./js/craft/loading.js');
       window.__benchEntry = prepareBenchEntry(new Promise(resolve => { window.__finishBenchEntry = resolve; }), 1, [], options);
       window.__benchEntry.catch(() => {});
     }, options));
+    const enterRecorded = () => page.waitForTimeout(2100).then(() => page.evaluate(async () => {
+      const [{ withLoading }, { state }, { gameLoadingOptions }] = await Promise.all([
+        import('./js/core/loading.js'), import('./js/core/state.js'), import('./js/core/loading-context.js'),
+      ]);
+      const preparation = new Promise(resolve => { window.__finishBenchEntry = resolve; });
+      window.__benchEntry = withLoading(() => preparation, {
+        delayMs: 0,
+        ...gameLoadingOptions(state, { chapter: 1, record: true }),
+      });
+      window.__benchEntry.catch(() => {});
+    }));
     await readShown();
     assert.equal(await record(), null, 'The bench preview never writes the reading record');
     await enter({ preview: true });
     await readShown();
     assert.equal(await record(), null, 'A preview entry never writes the reading record');
+    // Real in-game bench entry (!preview) skips the loading comic gate and resolves with its preparation.
+    await enter();
+    await page.waitForTimeout(400);
+    assert.equal(await page.locator('.loading-gate').count(), 0, 'Real bench entry shows no loading comic gate');
+    await page.evaluate(() => window.__finishBenchEntry?.('bench-ready'));
+    assert.equal(await page.evaluate(() => window.__benchEntry), 'bench-ready');
+    assert.equal(await record(), null, 'Real bench entry writes no reading record without a comic');
     const seen = [];
     for (let round = 0; round < eligibleComics.length; round++) {
-      await enter();
+      await enterRecorded();
       seen.push(await readShown());
       assert.deepEqual(await record(), seen, 'Each comic the player moves on from is recorded, in reading order');
     }
     assert.deepEqual([...seen].sort(), eligibleComics.map(comic => comic.id).sort(), 'Every unlocked comic is shown once before any repeat');
-    await enter();
+    await enterRecorded();
     assert(seen.includes(await readShown()), 'With everything read, the comics come round again');
     assert.deepEqual(await record(), seen, 'Reading a comic again adds nothing');
     assert.equal(await page.evaluate(() => localStorage.getItem('suien_remake_save')), 'untouched-loading-preview', 'The save slot is never touched');

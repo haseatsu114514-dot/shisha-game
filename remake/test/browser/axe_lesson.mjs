@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
-import { suite, storageSnapshot } from "./support.mjs";
+import { baseURL, suite, storageSnapshot } from "./support.mjs";
 import { flickFromHandle, stanceAt } from "./axe_flick_input.mjs";
 
 const game = page => page.locator('[data-test="axe-game"]');
@@ -156,6 +156,59 @@ await suite("axe-lesson", async check => {
     assert.equal(await game(page).count(), 0);
     assert.deepEqual(await storageSnapshot(page), before);
   }, options);
+
+  await check("portrait-lesson-maki-spotlights-live-controls", async page => {
+    const before = await storageSnapshot(page);
+    await page.evaluate(async () => {
+      const { runAxeThrow } = await import("./js/minigames/axe.js");
+      const { showScreen } = await import("./js/core/ui.js");
+      showScreen("none", null);
+      window.lessonPromise = runAxeThrow({ host: document.getElementById("stage"), tutorial: true, lessonContext: "first" });
+    });
+    const guide = page.locator('[data-test="activity-tutorial"][data-speaker="maki"]');
+    await guide.waitFor();
+    await pauseClock(page);
+
+    async function finishSpotlight(id, target, words) {
+      assert.equal(await guide.getAttribute("data-activity"), `axe-${id}`);
+      assert.match(await guide.locator('[data-test="activity-tutorial-say"]').innerText(), words);
+      assert.match(await guide.locator("img").getAttribute("src"), /face_maki\.webp/);
+      assert.equal(await game(page).getAttribute("data-paused"), "true");
+      const area = await guide.locator('[data-test="activity-tutorial-hole"]').boundingBox();
+      const spot = await game(page).locator(target).boundingBox();
+      const shell = await guide.boundingBox();
+      assert(shell && shell.x >= -1 && shell.x + shell.width <= page.viewportSize().width + 1, "the portrait stage stays in the viewport");
+      assert(area && spot && area.x <= spot.x + spot.width / 2 && area.x + area.width >= spot.x + spot.width / 2);
+      assert(area.y <= spot.y + spot.height / 2 && area.y + area.height >= spot.y + spot.height / 2);
+      const timing = await game(page).getAttribute("data-timing");
+      await page.clock.runFor(800);
+      assert.equal(await game(page).getAttribute("data-timing"), timing, `the timing waits during ${id}`);
+      const pages = Number(await guide.getAttribute("data-count"));
+      for (let i = 1; i < pages; i++) await guide.locator('[data-test="activity-tutorial-next"]').tap();
+      await guide.locator('[data-test="activity-tutorial-go"]').tap();
+      await guide.waitFor({ state: "detached" });
+    }
+
+    await finishSpotlight("welcome", ".axe-plank", /斧は初めて/);
+    await action(page, true);
+    await finishSpotlight("horizontal", ".axe-plank", /針が左右に/);
+    await stop(page, .5, 3600, "vertical", true);
+    await finishSpotlight("vertical", ".axe-plank", /上下に動く針/);
+    await stop(page, .5, 3600, "power", true);
+    await finishSpotlight("power", ".axe-pull-track", /まっすぐ上へ弾きな/);
+    await page.clock.runFor(260);
+    await flickFromHandle(page, { touch: true, power: .62 });
+    await page.clock.runFor(1200);
+    await finishSpotlight("target", '[data-test="axe-result"]', /今回は\d+点/);
+    await action(page, true);
+    await finishSpotlight("finish", '[data-test="axe-result"]', /ここからが本番/);
+    const result = await page.evaluate(() => window.lessonPromise);
+    assert(result.completed && result.tutorial && result.throws.length === 1);
+    assert.deepEqual(await storageSnapshot(page), before);
+  }, {
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+    pageEntry: new URL("?look=vertical", baseURL).href, pageReadySelector: '[data-test="vt-title-new"]',
+  });
 
   await check("normal-live-score-and-prominent-killshot-rules", async page => {
     const before = await start(page, { opponent: null });

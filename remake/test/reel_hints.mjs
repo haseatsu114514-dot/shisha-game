@@ -146,12 +146,43 @@ assert.equal(JSON.stringify(reel.core.STRIPS), stripsBefore, "リーチ目生成
     }
     if (r.role === "miss" && lower[0] === "bar") missBar++;
   }
-  eq(roles, { miss: 63647, cherry: 10864, replay: 13431, big: 5177, bell: 2339, reg: 4055, freeze: 1, rare: 486 });
+  eq(roles, { miss: 63646, cherry: 10863, replay: 13432, big: 5177, bell: 2341, reg: 4053, freeze: 1, rare: 487 });
   eq(overlaps, { big: 306, reg: 375 });
   assert.equal(nonBonusLower777, 0);
   assert(Math.abs(single.bonus / single.count - 0.50) < 0.05, "単独チェリーは約半分が重複");
   assert(Math.abs(linked.bonus / linked.count - 0.0172) < 0.005, "連チェリーは重複が少ない");
   assert.equal(missBar, roles.miss, "全ハズレの左下段がBAR");
+}
+
+// フリーズは序盤に出さず、長く来ていないときはシードごとの期限で出す。
+{
+  const { FREEZE_CONTROL: f, CEILING, effectiveTable, spinSeries } = reel.core;
+  const fresh = { seed: 7, count: 0, missRun: 0, bonusGap: 0, zoneLeft: 0,
+    bonusCount: 0, freezeCount: 0, recent: [], setting: 3 };
+  const weight = (count, freezeCount = 0) => effectiveTable({ ...fresh, count, freezeCount }).find(r => r.id === "freeze").weight;
+  assert.equal(weight(f.warmupSpins - 1), 0);
+  assert.equal(weight(f.warmupSpins), f.baseWeight);
+  assert.equal(weight(f.pityAt - 1), f.baseWeight);
+  assert.equal(weight(f.pityAt), f.pityWeight);
+  assert.equal(weight(f.guaranteeTo, 1), 0);
+  const hitSpins = new Set();
+  for (let seed = 1; seed <= 64; seed++) {
+    const machine = { ...fresh, seed };
+    const freezes = [];
+    while (machine.count < f.guaranteeTo + 20) {
+      for (const result of spinSeries(machine, {})) if (result.role === "freeze") freezes.push(result.n + 1);
+    }
+    assert.equal(freezes.length, 1, `seed ${seed}`);
+    assert(freezes[0] > f.warmupSpins && freezes[0] <= f.guaranteeTo + 1, `seed ${seed}: ${freezes[0]}`);
+    hitSpins.add(freezes[0]);
+  }
+  assert(hitSpins.size > 10, "フリーズが同じ回転に集中しない");
+  const ceiling = { ...fresh, count: f.guaranteeTo - 1, bonusGap: CEILING.mainRun };
+  assert.equal(spinSeries(ceiling, {})[0].ceiling, "main", "本天井を優先する");
+  assert.equal(spinSeries(ceiling, {})[0].role, "freeze");
+  const locked = { ...fresh, count: f.guaranteeTo, lock: { count: f.guaranteeTo, role: "bell", overlap: null, cue: "blue" } };
+  assert.equal(spinSeries(locked, {})[0].role, "bell", "旧セーブに確定済みの予告も優先する");
+  assert.equal(spinSeries(locked, {})[0].role, "freeze");
 }
 
 // 最近の不調の補い（#1281 オーナー決定）: 直近30回転の当たりが2回なら×1.25、1回以下なら×1.5。

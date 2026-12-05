@@ -2,11 +2,13 @@
 import { el } from "../../../core/util.js";
 import { portraitTools } from "./art.js";
 
+const GUIDE_SPOTS = [["リフレッシュ", "refresh"], ["精密", "precision"], ["スティック", "pad"]];
+
 export const dodgeView = {
   id: "dodge", step: "steam",
   match: panel => !!panel.querySelector(":scope > .steam"),
   tutorial: ({ lines, extras }) => [
-    ...lines.map(say => ({ say, target: /リフレッシュ/.test(say) ? "refresh" : /スティック/.test(say) ? "pad" : "field" })),
+    ...lines.map(say => ({ say, target: GUIDE_SPOTS.find(([word]) => say.includes(word))?.[1] ?? "field" })),
     ...extras.map(line => ({ target: "controls", ...line })),
   ],
   create() {
@@ -35,6 +37,7 @@ export const dodgeView = {
         move(clock, board);
         move(controls, ctrl);
         spots.pad = controls.querySelector(".dodge-pad");
+        spots.precision = controls.querySelector(".dodge-precision");
         spots.refresh = controls.querySelector(".dodge-refresh");
         const arrows = el("i.vtc-dodge-arrows", { "aria-hidden": "true" },
           ["▲","▶","▼","◀"].map(mark => el("i", { text: mark })));

@@ -6,6 +6,7 @@ import { SE } from "./audio.js";
 import { W, H, COLOR, EASE, svg, stageSvg, move, curtain, openLeaf, stepIntoBg, walker, everyFrame, holdKeys } from "./transition-kit.js";
 import { motionVariant } from "./mg-kit.js";
 import { withSceneLoading } from "./ui.js";
+import { portraitMotion } from "./motion-frame.js";
 
 export const MOVE_STYLES = ["zoom", "lights", "pin", "steps", "walk", "door", "noren", "walkdoor"];
 const STORE_KEY = "suien_move_style";
@@ -121,19 +122,26 @@ function sceneMove(host, style, cover, reveal) {
 /** 店・場所へ: 押した場所へ寄り、光がふくらんで店のロゴ（store-arrival）→ 光が引いて店内へ。通常 約1.9秒 */
 function zoomMove(host, opts = {}) {
   let glow = null;
+  const portrait = portraitMotion();
   return sceneMove(host, "zoom", async (node, map) => {
+    fadeRetiredScreen(portrait ? 120 : 200);
+    // 縦画面では裏の #viewport（opacity: 0）でのズーム待ちを挟まず、すぐ縦の演出舞台（#vt-motion）でロゴ演出を始める。
+    if (portrait) return;
     glow = el("i.tr-zoom-glow");
     node.append(glow);
-    fadeRetiredScreen(200);
     zoomInto(map, opts, "blur(3px) brightness(1.22)", 560);
     await move(glow, [{ opacity: 0 }, { opacity: 1 }], 300, { delay: 260, easing: "ease-out" });
   }, async (node, { old, next }) => {
+    if (portrait) {
+      old?.remove();
+      return;
+    }
     if (next) {
       const filter = withBaseFilter(next);
       move(next, [{ transform: "scale(1.12)", filter: filter("brightness(1.28)") }, { transform: "scale(1)", filter: filter("brightness(1)") }], 700, { easing: EASE.out });
     }
     if (old) move(old, [{ opacity: 1 }, { opacity: 0 }], 200, { easing: "ease-out" });
-    await move(glow, [{ opacity: 1 }, { opacity: 0 }], 460, { delay: 40, easing: "ease-out" });
+    if (glow) await move(glow, [{ opacity: 1 }, { opacity: 0 }], 460, { delay: 40, easing: "ease-out" });
     if (next) await sleep(120); // 店内が落ち着くまで
   });
 }

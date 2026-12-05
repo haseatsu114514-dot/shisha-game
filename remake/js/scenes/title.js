@@ -16,7 +16,7 @@ import { openExtra, extraPlayedNow } from "./extra.js";
 import { extraUnlocked } from "../core/extra-games.js";
 import { loadWithRecovery, saveHeadline } from "./saves.js";
 import { pickTitleArt, prepareTitleArt } from "./title-art.js";
-import { fullscreenButton, saveTransferRow } from "./save-transfer.js";
+import { fullscreenButton, openSaveTransfer, saveTransferRow } from "./save-transfer.js";
 
 async function loadFirstChapter() {
   try {
@@ -204,8 +204,8 @@ let refreshTitleSaves = () => {};
 
 const liveItems = () => [...document.querySelectorAll("#screen > .title .title-menu > .title-item")];
 
-// 押せない行と、まだ開いていない行（EXTRA の「？？？」・.is-locked）にはカーソルを乗せない（↑↓・Tab でも飛ばす）
-const selectable = (node) => !!node && !node.disabled && !node.classList.contains("is-locked");
+// 押せない行にはカーソルを乗せない（↑↓・Tab でも飛ばす）。
+const selectable = (node) => !!node && !node.disabled;
 
 function setCursor(nodes, node, { focus = false, sound = false } = {}) {
   if (!selectable(node)) return;
@@ -288,15 +288,12 @@ export function showTitle(preparedArt = null) {
   const menu = el("nav.title-menu");
   const rows = []; // メニューの行（作った順）
   // 押した行は一瞬光らせる（.is-picked。確認や煙の幕が出る前から、押せたことが分かる）。
-  // locked: まだ開いていない行（EXTRA の「？？？」）。カーソルは乗らない（押せない行と同じ）が、タップ・クリックすると開き方を短く知らせる
-  // （押しても何も起きないと、壊れて見える）。
-  const item = (en, ja, fn, test, disabled = false, note = "", { locked = false } = {}) => {
-    const node = el(`button.title-item${locked ? ".is-locked" : ""}`, {
-      disabled: disabled || null, dataset: { test }, ...(locked ? { "aria-disabled": "true", tabindex: "-1" } : {}),
+  const item = (en, ja, fn, test, disabled = false, note = "") => {
+    const node = el("button.title-item", {
+      disabled: disabled || null, dataset: { test },
       onclick: () => {
         if (!current()) return;
         setCursor(rows, node);
-        if (locked) { SE.cancel?.(); toast("本編を進めると開きます"); return; }
         SE.uiDecide?.(); node.classList.add("is-picked"); fn();
       },
       onpointerenter: (e) => { if (e.pointerType !== "touch") setCursor(rows, node, { sound: !e.buttons }); },
@@ -360,12 +357,13 @@ export function showTitle(preparedArt = null) {
       smokeWipe(() => { stopBgm(0); chapter.startNewGame(); }, { color: "dark", titleEntry: true });
     }, "title-next-cycle")] : []);
   const continueItem = item("CONTINUE", "つづきから", () => { if (latest) void loadGame(latest); }, "title-continue", !latest, saveHeadline(latest?.data));
-  const extraOpen = extraUnlocked(extraPlayedNow());
-  // EXTRA（あそびば・EXT01）: 斧投げを初めて遊ぶまでは「？？？」（副題は「ひみつ」）で開かない。開くと、遊んだミニゲームの一覧
-  const extraItem = item(extraOpen ? "EXTRA" : "？？？", extraOpen ? "あそびば" : "ひみつ", () => openExtra({ reopenTitle: () => showTitle() }).then(refresh),
-    "title-extra", false, "", { locked: !extraOpen });
-  menu.append(newItem, ...cycleItems, continueItem, extraItem,
+  // EXTRA（あそびば・EXT01）は初めて斧投げを遊んだあと、タイトルに出る。
+  const extraItems = extraUnlocked(extraPlayedNow())
+    ? [item("EXTRA", "あそびば", () => openExtra({ reopenTitle: () => showTitle() }).then(refresh), "title-extra")]
+    : [];
+  menu.append(newItem, ...cycleItems, continueItem, ...extraItems,
     item(galleryLabel(), "ギャラリー", () => openGallery().then(refresh), "title-gallery"),
+    item("DATA", "引き継ぎ&バックアップ", openSaveTransfer, "title-save-transfer"),
     item("CONFIG", "設定", () => openConfig().then(refresh), "title-config"),
   );
 
@@ -482,9 +480,9 @@ export async function openConfig(opts = {}) {
   const setConfig = (key, value) => { config[key] = value; persist(); opts.onChange?.(key, value); };
   const speed = segRow("文字の速さ", "cfg-text-speed", [["1", "おそい"], ["2", "ふつう"], ["3", "はやい"]],
     String(config.textSpeed), (v) => setConfig("textSpeed", Number(v)));
-  const autoSpeed = segRow("AUTOの速さ", "cfg-auto-speed", [["1", "おそい"], ["2", "ふつう"], ["3", "はやい"]],
+  const autoSpeed = segRow("AUTO（自動で送る）の速さ", "cfg-auto-speed", [["1", "おそい"], ["2", "ふつう"], ["3", "はやい"]],
     String(config.autoSpeed), (v) => setConfig("autoSpeed", Number(v)));
-  const skipMode = segRow("SKIPの範囲", "cfg-skip-mode", [["seen", "既読"], ["all", "全部"]],
+  const skipMode = segRow("SKIPで飛ばす文", "cfg-skip-mode", [["seen", "読んだ文だけ"], ["all", "すべて"]],
     config.skipSeenOnly ? "seen" : "all", (v) => setConfig("skipSeenOnly", v === "seen"));
   const reduceShake = el("input", {
     type: "checkbox", dataset: { test: "cfg-reduce-shake" },
@@ -517,11 +515,10 @@ export async function openConfig(opts = {}) {
   });
   const fullscreen = fullscreenButton();
   const heading = (text) => el("h4.cfg-heading", { text });
+  // よく触る順（音 → 文字と演出 → 画面）。セーブの書き出し／読み込みは端末の引っ越し用なので最後に置く（#4871）
   return modal({
     title: "設定",
     body: el("div.cfg", [
-      heading("セーブ"),
-      saveTransferRow(),
       heading("音"),
       row("ミュート（すべての音を消す）", mute),
       row("BGM 音量", range("bgmVolume", 0, 1, 0.05, "cfg-bgm-volume")),
@@ -531,8 +528,10 @@ export async function openConfig(opts = {}) {
       autoSpeed,
       skipMode,
       row("揺れ・閃光を減らす", reduceShake),
-      row("演出を短く", shortSeen),
-      ...(fullscreen ? [heading("画面"), el("div.cfg-row", [el("span", { text: "全画面" }), fullscreen])] : []),
+      row("一度見た演出を短く", shortSeen),
+      ...(fullscreen ? [heading("画面"), el("div.cfg-row", [el("span", { text: "画面いっぱいに広げる" }), fullscreen])] : []),
+      heading("セーブの引っ越し"),
+      saveTransferRow(),
     ]),
     options: [{ label: "閉じる", value: true, primary: true, test: "cfg-close" }],
     className: "cfg-modal",

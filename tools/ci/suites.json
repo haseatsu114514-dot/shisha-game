@@ -868,7 +868,7 @@
       "kind": "browser",
       "weight": 1,
       "timeout": 5,
-      "paths": ["remake/js/minigames/ichidai*.js", "remake/js/daily/ichidai-table.js", "remake/js/ichidai-page.js", "remake/ichidai.html", "remake/css/ichidai.css", "remake/css/ichidai-skin-signs.css", "remake/css/ichidai-lines.css", "remake/js/daily/tonari.js", "remake/test/browser/ichidai.mjs", "remake/test/browser/ichidai_support.mjs"],
+      "paths": ["remake/js/minigames/ichidai*.js", "remake/js/ichidai-page.js", "remake/ichidai.html", "remake/css/ichidai.css", "remake/css/ichidai-skin-signs.css", "remake/css/ichidai-lines.css", "remake/js/daily/tonari.js", "remake/test/browser/ichidai.mjs", "remake/test/browser/ichidai_support.mjs"],
       "run": ["node remake/test/browser/ichidai.mjs"]
     },
     {
@@ -2723,6 +2723,7 @@
       "paths": [
         "remake/js/minigames/tetsuko-time.js",
         "remake/js/minigames/tetsuko-model.js",
+        "remake/js/minigames/tetsuko-visitors.js",
         "remake/js/minigames/tetsuko-help.js",
         "remake/js/minigames/tetsuko-art.js",
         "remake/js/minigames/tetsuko-theme.js",
@@ -3995,10 +3996,13 @@
         "remake/test/reel_visuals.mjs",
         "remake/test/reel_visuals.html",
         "remake/test/browser/reel_visuals.mjs",
+        "remake/test/browser/slot_growth.mjs",
+        "remake/css/look-vertical-live.css",
         "remake/img/ui/pakki-slot/*"
       ],
       "run": [
-        "node remake/test/browser/reel_visuals.mjs"
+        "node remake/test/browser/reel_visuals.mjs",
+        "node remake/test/browser/slot_growth.mjs"
       ],
       "chrome": "system"
     },
@@ -5537,7 +5541,7 @@
     },
     {
       "id": "title-extra",
-      "title": "タイトルの EXTRA（あそびば）: 斧投げまでは「？？？」で開かない・実際の画面の写真の横スライドで遊んでいない遊びは鍵・段とセットと本棚はいちばん進んだセーブから・遊んで戻る・前のセーブから拾う・縦持ちと指で流す・題字のロゴと生成した部品の読み込み（EXT01〜EXT07）と「つづきから」の行の「セーブを選ぶ」（EXT02）",
+      "title": "タイトルの EXTRA（あそびば）: 斧投げを遊ぶまでタイトルに出ない・実際の画面の写真の横スライドで遊んでいない遊びは鍵・段とセットと本棚はいちばん進んだセーブから・遊んで戻る・前のセーブから拾う・縦持ちと指で流す・題字のロゴと生成した部品の読み込み（EXT01〜EXT07）",
       "kind": "browser",
       "weight": 0.5,
       "timeout": 5,
@@ -5714,7 +5718,9 @@
       "paths": [
         "remake/js/looks/vertical/live-stage.js",
         "remake/js/core/stage-fit.js",
+        "remake/js/core/activity-tutorial.js",
         "remake/css/look-vertical-live.css",
+        "remake/css/vertical-spotlight.css",
         "remake/js/trpg/portrait-layout.js",
         "remake/js/minigames/tetsuko-portrait.js",
         "remake/js/minigames/axe.js",
@@ -5760,7 +5766,7 @@
     },
     {
       "id": "look-vertical",
-      "title": "縦画面（煙の舞台・C案）: 会話を2行ずつ・返事・地図と店へ・tonari の行動選び・LIME と MENU のシート・心得の盤を十字キーで灯す・登場カットインの縦のポスター・シーシャ作りの水入れ・詰め・穴あけ・炭焼き・蒸らし時間（縦の作る場面で長押し・札・炭・タイマー・結果の札を本編へ中継）・ほかの工程は回転案内・横持ちは旧版・第2〜5章の朝の小窓・駅から隣町・場面カード・東京の地図の小窓・第5章の地図・タイトルコール（上にロゴ・真ん中に正方形の章の絵・下に章の情報）・ショップのくじタブ（ガチャ画面の並び・GCH18〜20）",
+      "title": "縦画面（煙の舞台・C案）: 会話を2行ずつ・返事・地図と店へ・tonari の行動選び・LIME と MENU のシート・心得の盤を十字キーで灯す・登場カットインの縦のポスター・シーシャ作りの水入れ・詰め・穴あけ・炭焼き・蒸らし時間（縦の作る場面で長押し・札・炭・タイマー・結果の札を本編へ中継）・ほかの工程は回転案内・横持ちは旧版・第2〜5章の朝の小窓・駅から隣町・場面カード・東京の地図の小窓・第5章の地図・タイトルコール（上にロゴ・真ん中に正方形の章の絵・下に章の情報）・ショップのくじタブ（ガチャ画面の並び・GCH18〜20）・売り場は画面いっぱいに商品の札を2列（#4801）",
       "kind": "browser",
       "weight": 4.5,
       "timeout": 10,
@@ -5772,6 +5778,7 @@
         "remake/css/look-vertical-result.css",
         "remake/css/look-vertical-kuji.css",
         "remake/js/daily/kuji.js",
+        "remake/js/daily/shop.js",
         "remake/img/ui/vertical-craft/**",
         "remake/js/craft/steps.js",
         "remake/js/craft/timer.js",

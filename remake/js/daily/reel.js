@@ -1,5 +1,5 @@
 // MOKUMOKUパッキー — 謎のマスコット「パッキー」のスロット（日常リール）。
-// 仕様の正典は docs/spec/pakki_slot_spec.md。役・確率・天井・裏確変は旧版と同一。
+// 仕様の正典は docs/spec/pakki_slot_spec.md。
 // 旧成長の報酬は通常1Pの育成に合わせ、REG16/BIG24/フリーズ36P（2026-10-08 PF24）。
 // 新成長が有効なら、能力Pの代わりに当たり役の経験値（core/growth.js）を入れる。
 //
@@ -16,9 +16,10 @@ import { chapterDay } from "../core/chapter-clock.js";
 import { gainStat, step } from "../core/stats.js";
 import { DB, faceIconUrl } from "../core/data.js";
 import { SE } from "../core/audio.js";
-import { growthEnabled, awardSlotExp } from "../core/growth.js";
+import { growthEnabled, awardSlotExp, levelForExp, totalExpFor, expToNext, MAX_LEVEL } from "../core/growth.js";
+import { reelBigCount } from "../core/reel-progress.js";
 
-// ================================================================ 純粋コア（抽選は旧版と同一）
+// ================================================================ 抽選
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -49,9 +50,16 @@ const PEKA = ["reg", "big", "freeze", "rare"];
 const CHERRY_OVERLAP = { chance: 0.0625, bigShare: 0.45 };
 // 出目で期待度を分ける。角チェリー全体では従来の重複率、単独の形では約半分。
 const SINGLE_CHERRY_RATE = { overlap: 0.75, alone: 0.05 };
-// フリーズは第1章（約25〜30回転）でも出会えるかもしれない程度（2026-10-16 オーナー回答・#621）。
-// 総回転12からベース1/250、22回転を過ぎて未取得なら1/40。1セーブ1回まで。
-const FREEZE_CONTROL = { warmupSpins: 12, baseWeight: 4, pityAt: 22, pityWeight: 25, maxPerSave: 1 };
+// 最初の32回転は抑え、長く未当選のときだけ救済する。確定回転はセーブのシードで分ける。
+const FREEZE_CONTROL = {
+  warmupSpins: 32, baseWeight: 4, pityAt: 80, pityWeight: 10,
+  guaranteeFrom: 100, guaranteeTo: 120, maxPerSave: 1,
+};
+function freezeGuaranteeSpin(seed) {
+  const { guaranteeFrom, guaranteeTo } = FREEZE_CONTROL;
+  const rng = mulberry32((seed ^ 0x4cd7f529) >>> 0);
+  return guaranteeFrom + Math.floor(rng() * (guaranteeTo - guaranteeFrom + 1));
+}
 // 設定1〜6（#621）。週替わり・章替わりの抽選回数とシードで決まる＝ロードしても変わらない。
 // weight=引き直しの出やすさ（低設定が多めのホール配分）。reg/big=ボーナスの出やすさの倍率、bell=ベルのweight。
 // 配分の平均で今までの出方とほぼ同じになるようにしてある（裏確変・天井はそのまま効く）。
@@ -230,6 +238,8 @@ function effectiveTable(st) {
 
 function rollRole(rng, st) {
   if (st.bonusGap >= CEILING.mainRun) return pickWeighted(rng, ROLES.filter((r) => r.id === "reg" || r.id === "big"));
+  if (st.freezeCount < FREEZE_CONTROL.maxPerSave && st.count + 1 >= FREEZE_CONTROL.guaranteeFrom
+    && st.count + 1 >= freezeGuaranteeSpin(st.seed)) return "freeze";
   let role = pickWeighted(rng, effectiveTable(st));
   if (role === "miss" && st.missRun >= CEILING.zoneRun) {
     role = pickWeighted(rng, ROLES.filter((r) => !["miss", "freeze", "rare"].includes(r.id)));
@@ -385,7 +395,7 @@ function updatePendingStops(r, seed) {
 function rollAt(reel) {
   const rng = rngFor(reel.seed, reel.count);
   const st = {
-    count: reel.count, missRun: reel.missRun, bonusGap: reel.bonusGap,
+    seed: reel.seed, count: reel.count, missRun: reel.missRun, bonusGap: reel.bonusGap,
     zoneLeft: reel.zoneLeft, bonusCount: reel.bonusCount || 0, freezeCount: reel.freezeCount || 0,
     recent: recentWindow(reel.recent),
     setting: ensureSetting(reel),
@@ -537,8 +547,11 @@ function commitSpinSeries(actionXp) {
 export function applyReward(r) {
   if (r?.applied !== false || r.n < 0 || !state?.reel?.pending?.includes(r)) return;
   if (r.expMode) {
+    const xpBefore = state.growth?.xp ?? 0;
     r.xp = r.quiet ? 0 : awardSlotExp(r.overlap || r.role, { committed: true, actionXp: r.actionXp });
     r.got = 0;
+    // 経験値が入ったその場で、ゲージと伸びた分を見せる（#4865）。レベルが上がった時はゲージ側でもその場で Lv を進める
+    if (r.xp > 0) showExpGauge(xpBefore, state.growth?.xp ?? xpBefore);
   } else {
     const before = { ...state.stats };
     selfGain = true;
@@ -554,6 +567,106 @@ export function applyReward(r) {
   }
   r.applied = true;
   save({ quiet: true });
+}
+
+// ---------------------------------------------------------------- 経験値ゲージ（#4865）
+// 筐体と独立した「はじめの成長」の顔付きリングで、普段の成長への還元を見せる。
+// 数値は出さない（伸びは帯の長さで伝える）。レベルをまたいだら、満タン→次の Lv で
+// 残りを伸ばすところまでその場で見せる（レベルの精算自体は growth.js が済ませている）。
+/** パッキーのセリフ用の経験値の言い方。数字では言わず、量の感じだけ伝える（オーナー指示 2026-12-05）。 */
+function expAmountWord(xp) {
+  if (xp >= 100) return "いっぱい！";
+  if (xp >= 30) return "たっぷり！";
+  return "すこし！";
+}
+
+function gaugeSegments(xpBefore, xpAfter) {
+  const segs = [];
+  let cur = xpBefore;
+  while (cur < xpAfter) {
+    const level = levelForExp(cur);
+    const end = Math.min(xpAfter, totalExpFor(level + 1));
+    segs.push({
+      level,
+      from: (cur - totalExpFor(level)) / expToNext(level),
+      to: (end - totalExpFor(level)) / expToNext(level),
+    });
+    cur = end;
+  }
+  return segs;
+}
+
+let expGaugeRun = 0;
+let expGauge = null;
+let expGaugeDone = Promise.resolve();
+function showExpGauge(xpBefore, xpAfter) {
+  if (!alive() || config?.fastDaily || !(xpAfter > xpBefore)) return;
+  const segs = gaugeSegments(xpBefore, xpAfter);
+  if (!segs.length) return;
+  const run = ++expGaugeRun, owner = state, host = widget;
+  expGauge?.remove();
+  const lv = el("strong.rw-growth-level");
+  const message = el("span.rw-growth-message", { text: "ひとつ、成長！" });
+  const ring = el("div.rw-growth-ring", { "aria-hidden": "true" });
+  ring.innerHTML = '<svg viewBox="0 0 100 100"><circle class="rw-growth-track" cx="50" cy="50" r="44" pathLength="100"/><circle class="rw-growth-base" cx="50" cy="50" r="44" pathLength="100"/><circle class="rw-growth-gain" cx="50" cy="50" r="44" pathLength="100"/></svg>';
+  const face = faceIconUrl("hajime");
+  if (face) ring.append(el("img", { src: face, alt: "", draggable: "false" }));
+  const base = ring.querySelector(".rw-growth-base"), gain = ring.querySelector(".rw-growth-gain");
+  const node = el("div.rw-growth", {
+    dataset: { test: "slot-exp-gauge" }, role: "status", "aria-live": "polite", "aria-atomic": "true",
+  }, [ring, el("div.rw-growth-copy", [
+    el("span.rw-growth-name", { text: "はじめの成長" }), lv, message,
+  ])]);
+  expGauge = node;
+  // 拡大筐体やボーナス看板の変形・撤去に巻き込まれない、独立した報酬表示。
+  layers.fx.append(node);
+  const aliveRun = () => run === expGaugeRun && state === owner && host.isConnected && node.isConnected;
+  const setSeg = (seg) => {
+    lv.textContent = `Lv.${seg.level}`;
+    base.style.strokeDasharray = `${seg.from * 100} 100`;
+    gain.style.strokeDashoffset = `${-seg.from * 100}`;
+    gain.style.strokeDasharray = "0 100";
+  };
+  setSeg(segs[0]);
+  expGaugeDone = (async () => {
+    try {
+      await sleep(30);
+      if (!aliveRun()) return;
+      node.classList.add("show");
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      for (const [i, seg] of segs.entries()) {
+        if (i > 0) setSeg(seg);
+        const arc = `${Math.max(0, (seg.to - seg.from) * 100)} 100`;
+        if (!still) {
+          const animation = gain.animate([{ strokeDasharray: "0 100" }, { strokeDasharray: arc }], {
+            duration: 260 + 420 * (seg.to - seg.from), easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards",
+          });
+          await animation.finished.catch(() => {});
+          gain.style.strokeDasharray = arc;
+          animation.cancel();
+        } else gain.style.strokeDasharray = arc;
+        if (!aliveRun()) return;
+        if (seg.to === 1) {
+          // ちょうど境界で終わる獲得でも、満周になった瞬間に次のレベルを示す。
+          lv.textContent = `Lv.${seg.level + 1}`;
+          message.textContent = "レベルアップ！";
+          node.classList.remove("level-up");
+          void node.offsetWidth;
+          node.classList.add("level-up");
+          await sleep(still ? 60 : 170);
+          if (!aliveRun()) return;
+          if (i === segs.length - 1) setSeg({ level: levelForExp(xpAfter), from: levelForExp(xpAfter) === MAX_LEVEL ? 1 : 0 });
+        }
+      }
+      await sleep(still ? 1100 : 1250);
+      if (!aliveRun()) return;
+      node.classList.add("out");
+      await sleep(280);
+    } finally {
+      node.remove();
+      if (expGauge === node) expGauge = null;
+    }
+  })();
 }
 
 const bonusKind = (r) => r.role === "freeze" ? "FREEZE" : r.role === "rare" ? "PREMIUM"
@@ -615,7 +728,7 @@ export function rememberHint(hint) {
   note.lastHint = hint;
   (note.hints ||= []).unshift({ text: hint, ...today(), period: reel.settingDraws });
   note.hints.length = Math.min(note.hints.length, HINT_KEEP);
-  // 聞いた一言の種類（アワード「パッキーの話し相手」・core/awards.js の SLOT_LINES_NEEDED）。示唆の記録は新しい8件だけなので、種類は別に残す
+  // 聞いた一言の種類（アワード「パッキーの話し相手」）。示唆の記録は新しい8件だけなので、種類は別に残す
   if (!Array.isArray(note.heard)) note.heard = [];
   if (!note.heard.includes(hint)) note.heard.push(hint);
 }
@@ -704,6 +817,13 @@ function bubble(text, ms = 1800, cls = null) {
   b.className = "rw-bubble";
   if (cls) b.classList.add(...String(cls).split(" "));
   b.classList.toggle("show", !!text);
+  b.style.fontSize = "";
+  // 縦の拡大筐体でも、長い設定示唆を折り返さず枠内へ収める。
+  requestAnimationFrame(() => {
+    if (!b.isConnected || b.textContent !== text || b.scrollWidth <= b.clientWidth) return;
+    const css = getComputedStyle(b), padding = parseFloat(css.paddingLeft) + parseFloat(css.paddingRight);
+    b.style.fontSize = `${parseFloat(css.fontSize) * (b.clientWidth - padding) / (b.scrollWidth - padding)}px`;
+  });
   clearTimeout(bubble.t);
   if (ms) bubble.t = setTimeout(() => b.classList.remove("show"), ms);
 }
@@ -847,6 +967,8 @@ export async function presentNow({ label = "今夜のスロット", hideLabelInP
   await mountReel(host, { delay: 0 });
   if (config?.fastDaily) { host.remove(); return; }
   await sleep(900);
+  // 成長リングを見せ終えてから閉じる。先に閉じると縦画面の配置が外れ、リングが画面外へずれる。
+  await expGaugeDone;
   host.classList.remove("show");
   await sleep(300);
   host.remove();
@@ -954,9 +1076,9 @@ const CUE_MISS = ["…あれ……？", "…ごめん……！", "今のはナ�
 function benefitLine(r) {
   // 経験値の結果は保存済みの実増加を使う。
   if (typeof r.xp === "number") {
-    if (r.actionXp === 0) return "今回は経験値の加算なし！";
-    if (!(r.xp > 0)) return "経験値はもう上限だよ！";
-    return r.xp >= 200 ? "経験値がどーん！" : r.xp >= 90 ? "経験値がぐーん！" : "経験値がちょっと！";
+    if (r.actionXp === 0) return "今回はおまけなし！";
+    if (!(r.xp > 0)) return "もう成長のてっぺんだよ！";
+    return r.xp >= 200 ? "どーんと育ったね！" : r.xp >= 90 ? "ぐーんと育ったね！" : "すこし育ったね！";
   }
   const amt = r.exp >= 6 ? "ぐーんと" : r.exp >= 4 ? "かなり" : r.exp >= 2 ? "ちょっと" : "少し";
   return r.target ? `【${STAT_JA[r.target]}】が${amt}上がった！` : `${amt}上がった！`;
@@ -1023,7 +1145,7 @@ async function afterStop(r, fast, pres, owner) {
         const hit = cherry ? (LINKED_CHERRY_STOPS.includes(r.stops[1]) ? "連チェリー！" : "単独チェリー！") : "ベル！";
         const cls = cherry ? "cherry-hit" : "bell-hit";
         if (r.xp > 0 && !r.overlap) {
-          bubble(`${hit}　EXP +${r.xp}`, 1000, cls);
+          bubble(`${hit}　${expAmountWord(r.xp)}`, 1000, cls);
         } else {
           bubble(hit, 800, cls);
           if (!r.overlap) {
@@ -1371,6 +1493,7 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt,
       if (portraitReel && result.expMode) {
         applyReward(result);
         if (result.xp > 0) board.append(bonusExpBadge(result.xp, isBig));
+
       }
     }
     await sleep(1600);
@@ -1491,7 +1614,7 @@ function announce(r) {
 export function noteSummary(reel) {
   const n = reel?.note || {};
   const spins = reel?.count || 0;
-  const big = (n.big || 0) + (n.rare || 0) + (n.overlapBig || 0);
+  const big = reelBigCount(n);
   const reg = (n.reg || 0) + (n.overlapReg || 0);
   const freeze = n.freeze || 0;
   const rate = (k) => (k > 0 && spins > 0 ? `1/${(spins / k).toFixed(1)}` : "—");

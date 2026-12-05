@@ -2,6 +2,7 @@
 import { DB, sceneBg, loadCinemaDialogue } from "../core/data.js";
 import { state, save, markMet, timeOfDay } from "../core/state.js";
 import { setBg } from "../core/ui.js";
+import { refreshPlaceCue } from "../core/transitions.js";
 import { sharkSwim } from "../core/scene-motions.js";
 import { gainAffinity, visitAffinity, affinityLevel, releaseAffinity, ensureAffinityLevel, earnStat, addMoney, addStamina, STAMINA_LOW } from "../core/stats.js";
 import { play, isPlaying } from "../vn/engine.js";
@@ -236,6 +237,7 @@ export async function visitSamechan(spot, { signal = null } = {}) {
       state.flags._samechan_visit = { stamp, dialogue, cinemaIntroduction: introduceCinema, complete: false, ...(bondAfter ? { bondAfter } : {}) };
       save();
     }
+    refreshPlaceCue("shishark");
     if (dialogue === BOND_FINALES.samechan.dialogue) {
       if (!await playFinale("samechan", { deferSave: true, signal })) return false;
     } else {

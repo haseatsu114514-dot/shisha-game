@@ -356,6 +356,7 @@
   bottom: calc(100% + 8px);
   width: max-content;
   max-width: 320px;
+  white-space: nowrap;
   padding: 4px 12px;
   /* 文字は 20px。スマホ横持ちで舞台が縮む（--k）ときも実寸 11.5px を下回らない（#2840） */
   font-size: max(20px, 11.5px / var(--k, 1));
@@ -373,6 +374,39 @@
 .rw-bubble.show { opacity: 1; transform: scale(1); }
 .rw-bubble.hot { color: #fff; background: #ff3d3d; box-shadow: 0 0 12px rgba(255, 90, 90, 0.85); }
 .rw-bubble.hot::after { border-top-color: #ff3d3d; }
+
+/* 主人公へ返る成長。筐体の計器ではなく、顔を囲む普段のレベルの進み。 */
+.rw-growth {
+  --growth-old: #d69a43;
+  --growth-new: #fff0ab;
+  position: absolute; z-index: 45; left: 48px; bottom: 40px;
+  display: flex; align-items: center; gap: 18px;
+  padding: 14px 28px 14px 14px; border-radius: 70px 24px 24px 70px;
+  color: #fff4df; background: linear-gradient(110deg, #302735f5, #1b1428f5);
+  border: 1px solid #cfa86788; box-shadow: 0 8px 28px #0006;
+  pointer-events: none; opacity: 0; translate: 0 10px;
+  transition: opacity .25s, translate .25s;
+}
+.rw-growth.show { opacity: 1; translate: 0 0; }
+.rw-growth.out { opacity: 0; }
+.rw-growth-ring { position: relative; width: 100px; height: 100px; flex: none; }
+.rw-growth-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.rw-growth-ring circle { fill: none; stroke-width: 5; }
+.rw-growth-track { stroke: #fff2; }
+.rw-growth-base { stroke: var(--growth-old); }
+.rw-growth-gain { stroke: var(--growth-new); filter: drop-shadow(0 0 3px #ffdf7d); }
+.rw-growth-ring img { position: absolute; inset: 14%; width: 72%; height: 72%; border-radius: 50%; object-fit: cover; background: #eadcd1; }
+.rw-growth-copy { display: grid; gap: 2px; white-space: nowrap; }
+.rw-growth-name { font-size: 19px; color: #eadaca; }
+.rw-growth-level { font-size: 32px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.rw-growth-message { font-size: 19px; color: var(--growth-new); }
+.rw-growth.level-up { border-color: #ffe4a0; }
+.rw-growth.level-up .rw-growth-level { animation: rw-growth-up .45s ease-out; }
+@keyframes rw-growth-up { 30% { transform: translateY(-3px); color: #ffe4a0; } }
+@media (prefers-reduced-motion: reduce) {
+  .rw-growth { transition: opacity .1s; translate: none; }
+  .rw-growth.level-up .rw-growth-level { animation: none; }
+}
 /* 文字色予告（#621・#639）: 黒地に色文字。青＜緑＜赤の3色 */
 .rw-bubble.cue { background: #120e18; border: 1px solid rgba(255, 255, 255, 0.28); font-size: max(21px, 12px / var(--k, 1)); font-weight: 800; letter-spacing: 0.04em; }
 .rw-bubble.cue::after { border-top-color: #120e18; }
@@ -718,6 +752,15 @@ html:root[data-density="phone"] body:not(:root) .reel-note .rn-close { min-heigh
 .gal-tabs { display: flex; gap: 6px; flex-shrink: 0; overflow-x: auto; padding: 0 0 12px; }
 .gal-tab { flex-shrink: 0; padding: 8px 14px; border: 1px solid #6b536b; border-radius: 5px; background: #191020; color: var(--text-dim); cursor: pointer; }
 .gal-tab[aria-selected="true"] { color: var(--gold-hi); border-color: var(--gold-hi); background: #38243e; }
+.gal-guest-card { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 8px; background: #201628; border: 1px solid #6b536b; border-radius: 6px; text-align: center; }
+.gal-guest-card img, .gal-guest-placeholder { width: 76px; max-width: 100%; aspect-ratio: 1; border-radius: 50%; }
+.gal-guest-card img { object-fit: contain; background: #f3e9d6; }
+.gal-guest-placeholder { display: grid; place-items: center; background: #100b17; color: #cfb6d1; font-size: 26px; }
+.gal-guest-card b { font-size: 14px; overflow-wrap: anywhere; }
+.gal-guest-count { color: var(--gold-hi); font-size: 16px; font-variant-numeric: tabular-nums; }
+.gal-guest-book .gal-tabs { gap: 4px; }
+#stage .gal-guest-book .gal-tab { flex: 1 1 auto; min-width: 0; padding: 6px; font-size: 15px; white-space: nowrap; }
+#stage .gal-guest-book .gal-tab[aria-pressed="true"] { color: #372011; border-color: #eaca79; background: #ffe2a6; }
 .gal-tab:focus-visible, .gal-viewer button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .gal-grid { flex: 1 1 auto; min-height: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; }
 .gal-cell { min-width: 0; width: 100%; align-self: start; }
@@ -878,6 +921,9 @@ html:root[data-ui-theme="paper"] .gal-switch button:focus-visible { outline: 3px
 .gal-award-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .gal-award {
   display: grid;
+  /* 長い一覧の画面外の札は、開いた瞬間にレイアウト・描画しない。スクロール時に順次描く。 */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 144px;
   grid-template-columns: 84px 1fr;
   gap: 12px;
   align-items: start;
@@ -904,12 +950,10 @@ html:root[data-ui-theme="paper"] .gal-switch button:focus-visible { outline: 3px
 .gal-award-claim-all { margin: 0 0 0 auto; --award-c: var(--award-gold); }
 .gal-award-claimed { color: #ffffff90; }
 .gal-award-claimed::before { content: "✓ "; color: var(--award-c); }
-.gal-award-claim-note { font-weight: 400; color: #ffffff99; }
+.gal-award-claim-note { font-weight: 500; color: #ffffff99; }
 .gal-awards-menu .gal-head h2 { letter-spacing: .3em; }
 .gal-award.locked { border-color: #ffffff1c; background: #0f0b17d9; }
-.gal-award.locked .gal-award-icon { filter: grayscale(1) brightness(.4); }
-/* 隠しアワード・まだ会っていない人: 中は「？」、等級の外枠の色は見せる */
-.gal-award.locked .gal-award-icon.is-secret { filter: saturate(.55) brightness(.8); }
+/* 伏せ段階の中身は汎用の「？」。各行の画像全体に filter を掛ける負担を避ける。 */
 #stage[data-portrait-scene] .award-art-secret { font-size: 40px; }
 .gal-award.locked .gal-award-name { color: #ffffffa0; }
 .gal-award.locked .gal-award-tier { color: #ffffff80; }
@@ -921,6 +965,7 @@ html:root[data-ui-theme="paper"] .gal-switch button:focus-visible { outline: 3px
 #stage[data-portrait-scene] .gal-switch button { min-height: 64px; font-size: 22px; }
 #stage[data-portrait-scene] .gal-award-list { grid-template-columns: 1fr; }
 #stage[data-portrait-scene] .gal-award { grid-template-columns: 112px 1fr; padding: 14px; }
+#stage[data-portrait-scene] .gal-award { contain-intrinsic-size: auto 190px; }
 #stage[data-portrait-scene] :is(.gal-award-art, .gal-award-icon) { width: 112px; height: 112px; }
 #stage[data-portrait-scene] .gal-award-name { font-size: 24px; }
 #stage[data-portrait-scene] .gal-award-tier { font-size: 18px; }

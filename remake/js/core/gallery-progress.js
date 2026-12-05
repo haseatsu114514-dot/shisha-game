@@ -12,6 +12,9 @@ export const PHOTO_KEEPSAKES = {
 const chapter = n => Number.isInteger(n) && n >= 1 && n <= 5;
 const list = value => Array.isArray(value) ? value : [];
 const unique = value => [...new Set(value)];
+const floorGuestId = id => typeof id === "string" && /^(?:named:)?[a-z][a-z0-9_-]{0,70}$/.test(id);
+const floorGuestName = name => typeof name === "string" && !!name.trim() && name.length <= 40;
+const floorGuestRecords = value => Object.fromEntries(Object.entries(value || {}).filter(([id, name]) => floorGuestId(id) && floorGuestName(name)));
 
 const charIdValid = id => typeof id === "string" && /^[a-z][a-z0-9_]*$/.test(id);
 const eventStageValid = stage => typeof stage === "number" && Number.isFinite(stage)
@@ -72,6 +75,7 @@ export function normalizeGalleryProgress(value) {
     keepsakes: unique(list(value?.keepsakes).filter(id => Object.hasOwn(PHOTO_KEEPSAKES, id))),
     purikura: [...new Map(list(value?.purikura).map(photo).filter(Boolean).map(p => [purikuraId(p), p])).values()],
     routeRecords: routeRecords(value?.routeRecords),
+    floorGuests: floorGuestRecords(value?.floorGuests),
   };
 }
 
@@ -117,6 +121,7 @@ export function recordGalleryProgress(value) {
     keepsakes: unique([...before.keepsakes, ...list(value.keepsakes).filter(id => Object.hasOwn(PHOTO_KEEPSAKES, id))]),
     purikura: [...merged.values()],
     routeRecords: before.routeRecords,
+    floorGuests: before.floorGuests,
   };
   if (JSON.stringify(before) === JSON.stringify(next)) return;
   try { localStorage.setItem(GALLERY_PROGRESS_KEY, JSON.stringify(next)); invalidateProgressCache(); } catch { /* ゲームの保存は妨げない */ }
@@ -125,6 +130,13 @@ export function recordGalleryProgress(value) {
 function saveRouteProgress(before, next) {
   if (JSON.stringify(before) === JSON.stringify(next)) return;
   try { localStorage.setItem(GALLERY_PROGRESS_KEY, JSON.stringify(next)); invalidateProgressCache(); } catch { /* ゲームの保存は妨げない */ }
+}
+
+export function recordFloorGuest(id, name) {
+  if (!floorGuestId(id) || !floorGuestName(name)) return;
+  const before = readGalleryProgress();
+  if (Object.hasOwn(before.floorGuests, id)) return;
+  saveRouteProgress(before, { ...before, floorGuests: { ...before.floorGuests, [id]: name.trim() } });
 }
 
 export function shouldAnnounceCompletion(stats, progress) {

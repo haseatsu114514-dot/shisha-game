@@ -631,7 +631,7 @@ await suite("ch5-full-flow", async check => {
       const value = core.newGame();
       Object.assign(value, { chapter: 5, day: 51, slot: 0, phase: "daily", money: 60000, stamina: 100,
         weatherSeed: 5, lovers: ["tsumugi"], loveLevel: { tsumugi: 1 }, lovePts: { tsumugi: 19 }, loverSince: { tsumugi: 44 },
-        loverEventsSeen: ["lover_tsumugi_lv1"],
+        loverEventsSeen: ["lover_tsumugi_lv1", "lover_tsumugi_lv1_b"],
         contacts: ["sumi", "tsumugi"], limeRead: ["_lover_private_account_tsumugi"] });
       value.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
         _ch2_preparation_started: true, _lime_opened: true, _lime_tut: 1,
@@ -785,6 +785,14 @@ await suite("ch5-full-flow", async check => {
     assert(at("私たち、付き合ってるよね") < at("ちゃんと聞くのは、初めてです"), "Reactions in the fixed order, not the seat");
     assert(read.includes("正直に言う"), "The answer is the player's choice");
     assert.equal(await page.evaluate(() => document.body.dataset.sceneMood), undefined, "The shuraba air is cleared after the party");
+    // 2026-12-05（Issue #4690）: お開きの後、閉店後のtonariでスミさんと二人（一人ずつ説得していたと明かす）。実際の恋人だけの名を挙げ、一度だけ。
+    for (const needle of ["みんなが帰ったあとのtonariで", "もう、お前の彼女たちと話したぞ", "つむぎは、スケッチブックを閉じたまま", "みんとは、店の声で三十分怒って",
+      "『あいつの本命は、あんた一人だ』ってな", "……気をつけろよ"]) assert(at(needle) >= 0, `Read: ${needle}`);
+    assert(at("店が広くなった") < at("みんなが帰ったあとのtonariで"), "Sumi talks after the party breaks up");
+    assert.equal(at("最後の一人と話した夜"), -1, "The after-party intro replaces the post-credits one");
+    assert.equal(read.filter(text => text.includes("もう、お前の彼女たちと話したぞ")).length, 1, "Once");
+    assert(!read.some(text => text.includes("凛想は、お前の悪いところ")), "Only real lovers are named");
+    assert.equal(state.flags._ch5_party_sumi_cover, true, "Remembered, so the post-credits plan does not repeat it");
     // 話し直しが済むまで、恋人からは何も届かない（朝のひとこと・誘い・物語のLIME）。
     assert.deepEqual(state.inbox.filter(item => ["tsumugi", "minto"].includes(item.msg?.sender)).map(item => item.id), [],
       "No LIME from the lovers after the shuraba");
@@ -793,6 +801,47 @@ await suite("ch5-full-flow", async check => {
     await mapReady(page, { day: 51, slot: 0 });
     assert.equal(await page.locator('[data-test^="party-seat-"]').count(), 0, "The party happens once");
   });
+
+  // 2026-12-05（Issue #4690）: 誰の隣に座るかは、恋人が2人以上の時だけ選ぶ。恋人が0〜1人なら選ばせず、修羅場にもしない。
+  // 席の二行の問いかけ（誰の隣に座ろう）も出ない。1人なら、その人の隣に座って穏やかに（別の席の視線も無い）。
+  for (const { label, lovers, met, seat, needle } of [
+    { label: "no-lover", lovers: [], met: ["tsumugi", "minto"], seat: "sumi", needle: "スミさんのいるカウンターの席に腰を下ろした" },
+    { label: "one-lover", lovers: ["minto"], met: ["tsumugi", "minto"], seat: "minto", needle: "みんとが座っていたのは、カウンターのいちばん端の席だった" },
+  ]) {
+    await check(`chapter-five-after-party-no-seat-prompt-${label}`, async page => {
+      page.setDefaultTimeout(30000);
+      await page.evaluate(async ({ lovers, met }) => {
+        const core = await import("./js/core/state.js");
+        const value = core.newGame();
+        Object.assign(value, { chapter: 5, day: 51, slot: 0, phase: "daily", money: 30000, stamina: 100,
+          weatherSeed: 5, lovers, loveLevel: Object.fromEntries(lovers.map(id => [id, 1])), contacts: ["sumi", ...met] });
+        value.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
+          _ch2_preparation_started: true, _lime_opened: true, _lime_tut: 1,
+          _ch5: { startDay: 51, stage: 2, part: "free", titleSeen: true,
+            read: { ch5_bridge_after_return: true, ch5_opening: true }, scheduleDecision: null, aftermath: 0, finale: 0,
+            finaleScenes: null, won: null, secondCup: null },
+          _ch5_match_scheduled: false, _ch5_match_started: false };
+        Object.assign(value.met, Object.fromEntries([...met, "naru"].map(id => [id, true])));
+        value.stats = { technique: 60, sense: 60, guts: 60, charm: 60, insight: 60 };
+        Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
+        core.saveConfig(); core.save();
+      }, { lovers, met });
+      await loadSlot(page);
+      await mapReady(page, { day: 51, slot: 0 });
+      assert.equal(await page.locator('[data-test^="party-seat-"]').count(), 0, "No seat prompt");
+      const state = await get(page);
+      assert.equal(state.flags._ch5_after_party, true);
+      assert.equal(state.flags._ch5_party_seat, seat);
+      assert.equal(state.flags._story_shuraba_unresolved, undefined, "No shuraba with fewer than two lovers");
+      assert.equal(state.flags._ch5_party_conflict, undefined);
+      assert.equal(state.flags._ch5_party_sumi_cover, undefined, "Sumi's talk belongs to the shuraba");
+      const read = await page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map(row => row.text));
+      assert(read.some(text => text.includes(needle)), `Read: ${needle}`);
+      assert(!read.some(text => text.includes("誰の隣に座ろう") || text.includes("空いている席は")), "The question is only asked with the prompt");
+      assert(!read.some(text => text.includes("一人だけじゃ、ありません") || text.includes("もう、お前の彼女たちと話したぞ")), "Calm party");
+      assert(read.some(text => text.includes("夜更けまで、tonariの明かりは消えなかった")), "The party closes calmly");
+    });
+  }
 
   // 2026-11-11 演出: 視線のカットイン（motions/gaze.js）。その場にいる恋人の目元の帯が人数ぶん並び、終われば片付く。
   // 本編では台本の motion "gaze" から呼ぶ（高速送りの検査では省かれるので、ここで直接出して確かめる）。

@@ -4,6 +4,7 @@
 // 座標は写真の画素（640×1080・2コマのシール）。保存の大きさを抑えるため、数と長さに上限を置く（normalizeDoodle）。
 import { img } from "./data.js";
 import { homeRigFile } from "./scene-art.js";
+import { CHARACTER_STAMPS } from "./purikura-character-stamps.js";
 
 // SVG の部品（演出の道具箱 transition-kit.js と同じ形。写真の部品から読むので、ここに小さく持つ）
 const NS = "http://www.w3.org/2000/svg";
@@ -34,7 +35,7 @@ export const DOODLE_COLORS = Object.freeze([
 /** 文字とペンのふち（プリクラらしい白ふちが既定） */
 export const DOODLE_EDGES = Object.freeze([{ id: "white", hex: "#ffffff", label: "白ふち" }, { id: "black", hex: "#2a1420", label: "黒ふち" }, { id: "none", hex: null, label: "ふちなし" }]);
 /** ペンの太さ（写真の画素） */
-export const DOODLE_PENS = Object.freeze([{ id: "s", width: 6, label: "細" }, { id: "m", width: 12, label: "中" }, { id: "l", width: 22, label: "太" }]);
+export const DOODLE_PENS = Object.freeze([{ id: "s", width: 6, label: "細" }, { id: "m", width: 12, label: "中" }, { id: "l", width: 22, label: "太" }, { id: "xl", width: 38, label: "極太" }]);
 
 const colorHex = (id) => (DOODLE_COLORS.find((c) => c.id === id) || DOODLE_COLORS[0]).hex;
 const edgeHex = (id) => (DOODLE_EDGES.find((e) => e.id === id) || DOODLE_EDGES[0]).hex;
@@ -54,6 +55,7 @@ const circle = (x, y, r) => `M${x - r} ${y} a${r} ${r} 0 1 0 ${r * 2} 0 a${r} ${
 /** スタンプのカテゴリ（選ぶ画面の絞り込みタブ。2026-12-05 オーナー指示で追加） */
 export const DOODLE_STAMP_CATS = Object.freeze([
   { id: "all", label: "すべて" }, { id: "shisha", label: "シーシャ" }, { id: "cute", label: "キュート" }, { id: "kira", label: "キラキラ" },
+  { id: "character", label: "スペシャル" },
 ]);
 export const DOODLE_STAMPS = Object.freeze([
   { id: "coal", label: "キューブ炭", cat: "shisha", art: "cube_charcoal" },
@@ -135,6 +137,14 @@ export const DOODLE_STAMPS = Object.freeze([
   { id: "note", label: "音符", cat: "kira", parts: [{ d: "M34 12 L86 4 L86 66 a14 12 0 1 1 -8 -11 L78 26 L42 32 L42 76 a14 12 0 1 1 -8 -11 Z", fill: "c" }] },
   { id: "smile", label: "にこ", cat: "cute", parts: [{ d: "M6 50 a44 44 0 1 0 88 0 a44 44 0 1 0 -88 0", fill: "#ffd83c" }, { d: "M32 40 a5 7 0 1 0 10 0 a5 7 0 1 0 -10 0 M58 40 a5 7 0 1 0 10 0 a5 7 0 1 0 -10 0", fill: "#3a2416" }, { d: "M28 58 C36 76 64 76 72 58", fill: "none", stroke: "#3a2416", width: 6 }, { d: "M18 58 a6 4 0 1 0 12 0 a6 4 0 1 0 -12 0 M70 58 a6 4 0 1 0 12 0 a6 4 0 1 0 -12 0", fill: "c" }] },
   { id: "cat", label: "ねこ", cat: "cute", parts: [{ d: "M10 92 L14 20 L36 40 Q50 34 64 40 L86 20 L90 92 Z", fill: "c" }, { d: "M32 62 a5 6 0 1 0 10 0 a5 6 0 1 0 -10 0 M58 62 a5 6 0 1 0 10 0 a5 6 0 1 0 -10 0 M46 74 h8 l-4 5 Z", fill: "#2a1420" }] },
+  { id: "hiyori-parasol", label: "パラソル", cat: "cute", parts: [
+    { d: "M48 45 L57 79 Q61 93 70 87 Q75 84 73 78", fill: "none", stroke: "#807092", width: 6, edge: "line" },
+    { d: "M10 52 Q14 22 43 14 Q69 8 89 34 Q79 31 74 42 Q63 36 57 48 Q46 42 38 54 Q26 47 22 57 Q17 51 10 52Z", fill: "#c8b9d9" },
+    { d: "M12 50 Q22 28 43 16 Q35 30 37 50 M44 16 Q60 22 73 39", fill: "none", stroke: "#f5eef8", width: 3, edge: "line" },
+    { d: "M20 54 Q27 46 38 52 Q47 43 57 47 Q65 38 74 41", fill: "none", stroke: "c", width: 3.2, edge: "line" },
+    { d: circle(43, 15, 4.5), fill: "#9f8ba9" },
+  ] },
+  ...Object.values(CHARACTER_STAMPS).flat(),
 ]);
 const stampOf = (id) => DOODLE_STAMPS.find((s) => s.id === id) || null;
 

@@ -22,6 +22,7 @@ import { createMenuScene } from "./vertical/menu.js";
 import { createTitleScene } from "./vertical/title.js";
 import { createCoverScene } from "./vertical/cover.js";
 import { createSheetScene } from "./vertical/sheet.js";
+import { createScrollCues } from "./vertical/scroll-cues.js";
 import { awardTutorial } from "./vertical/award-tutorial.js";
 import { createBoardScene, boardOpen } from "./vertical/board.js";
 import { createCraftScene, craftOpen } from "./vertical/craft.js";
@@ -70,14 +71,20 @@ function syncOrientation() {
 }
 
 function portraitScene(own, frontMotion) {
-  // 一台勝負は地図などを背後に残してステージへ直接重なるため、背後の場面を外枠に写さない。
-  if (document.querySelector("#stage .ichi-game")) return { kind: "none" };
   // 大会入場は全章で同じ縦ポスターを使う。日付や幕の札は第1章だけを全面に出す。
   const frontFx = document.getElementById("fx")?.lastElementChild;
   const entrance = !frontMotion && frontFx?.matches(".entrance");
   const chapterOneCard = state?.chapter === 1 && (frontMotion ? frontMotion.matches(".day-card, .tr-dawn") :
     frontFx?.matches('.beat, .round-cut, .day-card, .tr-dawn, .chapter-poem[data-poem="poem_ch1"]'));
   const interlude = (entrance || chapterOneCard) && !topDialogOpen() && !document.querySelector("#modal.show");
+  if (!interlude && !boardOpen() && !topDialogOpen() && !livePortraitScene()
+    && !document.body.classList.contains("in-vn") && !document.body.classList.contains("vn-open")
+    && !document.querySelector("#modal.show, #stage dialog.judge-ballot[open]")
+    && !document.querySelector("#fx > :is(.ts-splash, .ts-eyecatch, .round-cut, .entrance, .standings.tournament-board, .sui-cut.ts-final, .lime-coach)")
+    && document.querySelector("#screen > .bench:is([data-portrait-holes], [data-portrait-pull]):not(.done)")
+    && craftOpen()) {
+    return { kind: "scene", name: "craft" };
+  }
   let found = interlude ? { kind: "scene", name: "interlude" } : boardOpen() ? { kind: "scene", name: "board" } : detectState(own, true);
   // 作業台に重なった大会中継・投票は、前面の大会用レイアウトで操作する。
   const tournament = found.name === "tournament" || found.name === "tournamentResult";
@@ -115,7 +122,8 @@ function start() {
   document.body.append(resumeSmoke);
   // 演出（モーショングラフィックス）の縦の舞台（VPO02）。場面の確認・中継・DOM の見張りでは、外枠と同じく自分の物として除く
   const motionLayer = createMotionLayer();
-  const own = [frame.root, frame.affinityLayer, resumeSmoke, motionLayer.root];
+  const scrollCues = createScrollCues(frame.root, motionLayer.root);
+  const own = [frame.root, frame.affinityLayer, resumeSmoke, motionLayer.root, scrollCues.layer];
   const scenes = {
     // CONTINUE は本編の文字・ボタン・アニメーションを直接表示する。
     continue: { native: true }, tournament: { native: true }, tournamentResult: createTournamentResultScene(),
@@ -303,7 +311,9 @@ function start() {
     return { y: frame.hud.getBoundingClientRect().bottom + 0.8 * unit, dialogue: false };
   }
 
+  let lastCueSync = -Infinity;
   function runStep(now, fromTimer = false) {
+    const previousScene = scene;
     const periodic = fromTimer || now - lastDetect >= DETECT_MS;
     if (detectSoon || periodic) {
       detectSoon = false;
@@ -315,6 +325,10 @@ function start() {
       lastSync = now;
       scene.sync?.({ pressable, gap, hold, preparation });
       syncNotices();
+    }
+    if (scene !== previousScene || now - lastCueSync >= SYNC_MS) {
+      lastCueSync = now;
+      scrollCues.sync(!!root.dataset.vtLoading || !!preparation || isCovering());
     }
     const inLime = sceneName === "sheet" && scene.kind === "lime";
     const ready = (affinity.pending || inLime) && affinityReady();
@@ -351,6 +365,14 @@ function start() {
       // 温度と文は通常の sync、吸う・提供の可否は次のフレームで反映する。
       if (sceneName === "craft" && target.closest(".bench[data-portrait-pull] .pull")) {
         if (record.attributeName === "disabled") { dirty = true; wake(); }
+        continue;
+      }
+      // 穴あけ内部の針位置・時間バー・押しゲージ・火の粉の更新では場面全体を再検出しない。
+      if (sceneName === "craft" && target.closest(".bench[data-portrait-holes] .holes")) {
+        if (target.closest(".fx-layer")) continue;
+        if (record.type === "attributes" && (target.classList.contains("foil-cursor") || target.closest(".hr-time-bar") || record.attributeName === "style")) continue;
+        dirty = true;
+        wake();
         continue;
       }
       // 縦のメーターは本編の針位置を直接購読する。吸引中の温度や進捗の描画でシーン全体を再検出しない。
@@ -394,6 +416,7 @@ function start() {
       cancelAnimationFrame(frameId);
       clearTimeout(timer);
       observer.disconnect();
+      scrollCues.stop();
       offAffinity();
       offState();
       affinity.clear();

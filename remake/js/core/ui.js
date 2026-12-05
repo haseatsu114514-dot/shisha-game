@@ -822,7 +822,7 @@ const KEEP_WORDS = ["上書き"];
 const keepWords = (html) => KEEP_WORDS.reduce((s, word) => s.replaceAll(word, [...word].join("\u2060")), html);
 
 /** 小窓の先頭と末尾で Tab を折り返す。途中の入力欄はブラウザの標準順序で移動する。 */
-function trapModalTab(event, box) {
+export function trapModalTab(event, box) {
   const nodes = [...box.querySelectorAll("button, a[href], input, select, textarea, [tabindex], [contenteditable=true]")]
     .filter(node => node.tabIndex >= 0 && !node.matches(":disabled") && !node.closest("[inert]")
       && node.getClientRects().length && getComputedStyle(node).visibility === "visible");

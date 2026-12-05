@@ -189,13 +189,14 @@ await suite("ch3-tokyo-daily", async check => {
     assert.equal(await page.locator(dt("tetsuko-time-screen")).count(), 0, "The screen is gone after returning");
   });
 
-  // 懐いた後（来訪4回以上）は会話を挟まずに画面へ。何もせず帰ると、その日分を使い、入室時の新発見を残す。
+  // 以前から通うセーブでも、ましろから本名を聞ける。何もせず帰ると当日の入室時の発見だけ残す。
   await check("tetsuko-time-leaving-without-touching-uses-only-todays-play", async page => {
     await seed(page, { _ch3_outings: { tetsuko: 4 } });
     await loadSlot(page);
     await page.locator(dt("rule-sheet")).waitFor({ timeout: 60000 });
     await page.locator(dt("rule-sheet-close")).click();
     await tokyoMap(page, { day: 33, slot: 1 });
+    await page.evaluate(() => { window.__remake.state.met.mashiro = true; });
     await go(page, "ch3_tokyo_mukai");
     const help = page.locator(`#modal.show button`, { hasText: "店番ゲームで働く" });
     await help.waitFor();
@@ -203,7 +204,14 @@ await suite("ch3-tokyo-daily", async check => {
     await page.locator(dt("tokyo-tetsuko-game")).click({ timeout: 60000 });
     const screen = page.locator(dt("tetsuko-time-screen"));
     await screen.waitFor({ timeout: 60000 });
-    assert.equal(await page.locator("#vn.show, body.vn-open").count(), 0, "No stage scene after she already trusts you");
+    const nameEvent = await page.evaluate(async () => ({
+      known: window.__remake.state.flags._tetsuko_name_known,
+      heard: (await import("./js/vn/engine.js")).backlog().map(line => line.text).join(" "),
+    }));
+    assert.equal(nameEvent.known, true, "ましろが裏口で名前を教えた");
+    assert.match(nameEvent.heard, /鉄虎/);
+    assert.match(nameEvent.heard, /男の子/);
+    assert.equal(await page.locator("#vn.show, body.vn-open").count(), 0, "名前を聞いた後に、その日のふれあいが始まる");
     assert.equal(await screen.getAttribute("data-stage"), "3", "An old save that reached her lap starts close");
     const mid = await get(page);
     await page.locator(dt("tetsuko-time-back")).click();
