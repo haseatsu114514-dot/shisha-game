@@ -30,9 +30,39 @@ async function assertButtonOnScreen(page, id) {
   const node = button(page, id);
   await node.waitFor();
   const box = await node.boundingBox(), view = page.viewportSize();
-  assert(box && box.width > 0 && box.height > 0 && box.x >= -1 && box.y >= -1
-    && box.x + box.width <= view.width + 1 && box.y + box.height <= view.height + 1,
-  `${id} is visible and usable in the portrait viewport: ${JSON.stringify(box)}`);
+  const fits = box && box.width > 0 && box.height > 0 && box.x >= -1 && box.y >= -1
+    && box.x + box.width <= view.width + 1 && box.y + box.height <= view.height + 1;
+  let diagnostics;
+  if (!fits) diagnostics = await node.evaluate(target => {
+    const measure = element => {
+      if (!element) return null;
+      const rect = element.getBoundingClientRect(), css = getComputedStyle(element);
+      return {
+        box: [rect.x, rect.y, rect.width, rect.height],
+        scroll: [element.scrollTop, element.scrollHeight, element.clientHeight],
+        css: Object.fromEntries(["display", "position", "inset", "height", "minHeight", "maxHeight",
+          "flex", "flexDirection", "overflow", "transform"].map(key => [key, css[key]])),
+      };
+    };
+    const shell = target.closest(".vt-shell"), host = target.closest(".vt-sheet-host");
+    const visual = window.visualViewport;
+    return {
+      target: measure(target),
+      shell: shell ? { scene: shell.dataset.scene, layout: shell.dataset.layout, sheet: shell.dataset.sheet,
+        ...measure(shell) } : null,
+      view: { inner: [innerWidth, innerHeight], scroll: [scrollX, scrollY],
+        visual: visual ? [visual.width, visual.height, visual.offsetLeft, visual.offsetTop, visual.scale] : null },
+      regions: Object.fromEntries([".vt-over", ".vt-sheet-host", ".vt-sheet-pane", ".rs-body", ".rs-foot"]
+        .map(selector => [selector, measure(shell?.querySelector(selector))])),
+      rows: [...(host?.querySelectorAll(".s-ramune-item") || [])].map(measure),
+      images: [...(host?.querySelectorAll("img") || [])].map(image => ({
+        src: image.getAttribute("src"), complete: image.complete,
+        natural: [image.naturalWidth, image.naturalHeight], ...measure(image),
+      })),
+    };
+  }).catch(error => ({ error: error.message }));
+  assert(fits, `${id} is visible and usable in the portrait viewport: ${JSON.stringify(box)}`
+    + (diagnostics ? `; layout=${JSON.stringify(diagnostics)}` : ""));
 }
 
 await suite("stamina-guide", async check => {
