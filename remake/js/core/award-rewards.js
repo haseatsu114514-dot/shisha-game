@@ -11,6 +11,7 @@ import { growthEnabled } from "./growth-mode.js";
 import { AWARD_BY_ID } from "./awards-data.js";
 import { HIDANE_NAME } from "./growth-board-data.js";
 import { readAwards, markAwardClaimed } from "./awards.js";
+import { MAX_MONEY } from "./rules.js";
 import { grantKujiTickets } from "../daily/kuji-tickets.js";
 
 // 盤の火の名前（core/growth-board-data.js の HIDANE_NAME と同じ。ふつうの火種と、色の火の紅火・蒼火・翠火）
@@ -25,6 +26,7 @@ function addStock(s, id, grams) {
 }
 const flavorName = id => DB.flavorById?.[id]?.short_name || DB.flavorById?.[id]?.name || id;
 const flavorChapter = id => Number(DB.flavorById?.[id]?.chapter_min) || 1;
+const prizeRoom = () => MAX_MONEY - (Number(state?.money) || 0);
 
 /** 一覧の絵と受け取り通知の文面で、報酬の種類・名前・数量を揃える。 */
 export function rewardItems(reward = {}) {
@@ -36,7 +38,7 @@ export function rewardItems(reward = {}) {
     if (reward[kind] > 0) items.push({ kind, text: `${FIRE[kind]}${reward[kind]}` });
   }
   if (reward.exp > 0) items.push({ kind: "exp", amount: reward.exp, text: `経験値${reward.exp.toLocaleString("ja-JP")}` });
-  if (reward.money > 0) items.push({ kind: "money", text: `${reward.money.toLocaleString("ja-JP")}円` });
+  if (reward.money > 0) items.push({ kind: "money", text: `賞金 ${reward.money.toLocaleString("ja-JP")}円` });
   for (const [flavorId, boxes] of Object.entries(reward.flavors || {})) {
     if (boxes > 0) items.push({ kind: "flavor", flavorId, text: `${flavorName(flavorId)}${boxes}箱` });
   }
@@ -63,7 +65,26 @@ export function claimStatus(id, ledger = readAwards()) {
   if (fire && !growthEnabled()) return { ok: false, reason: "心得の盤が開いてから" };
   const late = Object.keys(award.reward.flavors || {}).map(flavorChapter).find(n => n > (Number(state.chapter) || 1));
   if (late) return { ok: false, reason: `第${late}章から受け取れる` };
+  if (award.reward.money > prizeRoom()) {
+    const limit = (MAX_MONEY - award.reward.money).toLocaleString("ja-JP");
+    return { ok: false, reason: `所持金が${limit}円以下で受け取れる` };
+  }
   return { ok: true, reason: "" };
+}
+
+/** まとめて受け取る賞金は、今の所持金に収まる分だけ選ぶ。 */
+export function claimableAwardIds(entries) {
+  const ledger = readAwards();
+  const ids = [];
+  let room = prizeRoom();
+  for (const { id, earned, claimed } of entries) {
+    if (!earned || claimed || !claimStatus(id, ledger).ok) continue;
+    const prize = AWARD_BY_ID[id].reward.money || 0;
+    if (prize > room) continue;
+    room -= prize;
+    ids.push(id);
+  }
+  return ids;
 }
 
 /** 報酬を受け取り、記録とセーブを保存する。受け取った中身の言葉を返す（受け取れなければ null）。 */

@@ -17,6 +17,7 @@ import { gainStat, step } from "../core/stats.js";
 import { DB, faceIconUrl } from "../core/data.js";
 import { SE } from "../core/audio.js";
 import { growthEnabled, awardSlotExp, levelForExp, totalExpFor, expToNext } from "../core/growth.js";
+import { reelBigCount } from "../core/reel-progress.js";
 
 // ================================================================ 抽選
 
@@ -702,7 +703,7 @@ export function rememberHint(hint) {
   note.lastHint = hint;
   (note.hints ||= []).unshift({ text: hint, ...today(), period: reel.settingDraws });
   note.hints.length = Math.min(note.hints.length, HINT_KEEP);
-  // 聞いた一言の種類（アワード「パッキーの話し相手」・core/awards.js の SLOT_LINES_NEEDED）。示唆の記録は新しい8件だけなので、種類は別に残す
+  // 聞いた一言の種類（アワード「パッキーの話し相手」）。示唆の記録は新しい8件だけなので、種類は別に残す
   if (!Array.isArray(note.heard)) note.heard = [];
   if (!note.heard.includes(hint)) note.heard.push(hint);
 }
@@ -1581,7 +1582,7 @@ function announce(r) {
 export function noteSummary(reel) {
   const n = reel?.note || {};
   const spins = reel?.count || 0;
-  const big = (n.big || 0) + (n.rare || 0) + (n.overlapBig || 0);
+  const big = reelBigCount(n);
   const reg = (n.reg || 0) + (n.overlapReg || 0);
   const freeze = n.freeze || 0;
   const rate = (k) => (k > 0 && spins > 0 ? `1/${(spins / k).toFixed(1)}` : "—");

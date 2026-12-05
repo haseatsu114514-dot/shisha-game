@@ -14,7 +14,8 @@ const { AFFINITY_RANK_PTS } = await import("../js/core/stats.js");
 const T = await import("../js/core/play-tiers.js");
 const { TRANSFER_PROGRESS_KEYS, parseTransferProgress, mergedTransferProgress } = await import("../js/core/transfer-progress.js");
 const { MINTO_CHEKIS } = await import("../js/core/minto-cheki-data.js");
-const { kujiTicketsPerDraw } = await import("../js/core/rules.js");
+const { kujiTicketsPerDraw, MAX_MONEY } = await import("../js/core/rules.js");
+const { SLOT_BIG_NEEDED } = await import("../js/core/reel-progress.js");
 const { DOODLE_STAMPS, normalizeDoodle } = await import("../js/core/purikura-doodle.js");
 
 const root = new URL("../", import.meta.url);
@@ -181,7 +182,7 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
     assert(walk(available).some(n => n.attrs.src?.includes("ch2_clear")), "条件段階では通常の絵を見せる");
     const hiddenAvailable = walk(galleryAwardsPanel(A.awardEntries(), { saves: [fiveContest] })).find(n => n.dataset.test === "gal-award-ch5_win");
     assert(!walk(hiddenAvailable).some(n => n.attrs.src?.includes("ch5_win")), "隠しアワードは条件段階でも絵を伏せる");
-    for (const [exp, art] of [[199, "exp"], [200, "exp-blue"], [499, "exp-blue"], [500, "exp-gold"]]) {
+    for (const [exp, art] of [[199, "exp"], [200, "exp-blue"], [499, "exp-blue"], [500, "exp-gold"], [1999, "exp-gold"], [2000, "exp-platinum"]]) {
       const entry = { ...D.AWARD_BY_ID.first_entry, earned: true, reward: { exp } };
       const nodes = walk(galleryAwardsPanel([entry]));
       assert(nodes.some(node => node.attrs.src?.endsWith(`/reward-${art}.webp`)), `経験値${exp}のアイコン`);
@@ -461,17 +462,20 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   // パッキーの話し相手（slot_six・AWD29）: 設定の一言の台詞は reel.js の SETTING_HINTS。数える数は台詞の数より少なく、reel.js が聞いた種類を残す
   const hintBlock = reel.slice(reel.indexOf("export const SETTING_HINTS"), reel.indexOf("export function settingHint"));
   const slotLines = [...new Set([...hintBlock.matchAll(/lines: \[([^\]]*)\]/g)].flatMap(m => [...m[1].matchAll(/"([^"]+)"/g)].map(t => t[1])))];
-  assert(slotLines.length === 17 && A.SLOT_LINES_NEEDED === 9 && A.SLOT_LINES_NEEDED < slotLines.length, `設定の一言 ${slotLines.length}種のうち ${A.SLOT_LINES_NEEDED}種`);
+  assert(slotLines.length === 17 && A.SLOT_LINES_NEEDED === 7 && A.SLOT_LINES_NEEDED < slotLines.length, `設定の一言 ${slotLines.length}種のうち ${A.SLOT_LINES_NEEDED}種`);
+  assert.equal(SLOT_BIG_NEEDED, 5);
+  assert(D.AWARD_BY_ID.slot_big10.condition.includes(`通算${SLOT_BIG_NEEDED}回`));
+  assert(D.AWARD_BY_ID.slot_six.condition.includes(`${A.SLOT_LINES_NEEDED}種類`));
   assert(/note\.heard\.push\(hint\)/.test(reel), "reel.js の rememberHint が聞いた一言の種類を残す");
   const s = core.newState();
   assert(!["slot_first", "slot_ceiling", "slot_big10", "slot_six"].some(id => met(s).has(id)));
-  // 設定6確定の一言を含めても、8種では届かない。同じ台詞を何度聞いても1種
-  s.reel = { ...s.reel, bonusCount: 1, note: { maxGap: A.SLOT_CEILING - 1, big: 6, overlapBig: 3, heard: slotLines.slice(0, 7),
+  // 設定6確定の一言を含めても、6種では届かない。同じ台詞を何度聞いても1種
+  s.reel = { ...s.reel, bonusCount: 1, note: { maxGap: A.SLOT_CEILING - 1, big: 2, rare: 1, overlapBig: 1, heard: slotLines.slice(0, 5),
     hints: [{ text: slotLines[0] }, { text: slotLines[0] }, { text: "……今日は、ボクにまかせて。" }] } };
   assert(slotLines.includes("……今日は、ボクにまかせて。"));
   assert(met(s).has("slot_first") && !met(s).has("slot_ceiling") && !met(s).has("slot_big10") && !met(s).has("slot_six"));
   // 前からのセーブ（heard が無い）は、示唆の記録と最後の一言から数える
-  s.reel.note = { maxGap: A.SLOT_CEILING, big: 7, overlapBig: 3, hints: slotLines.slice(0, 8).map(text => ({ text })), lastHint: slotLines[8] };
+  s.reel.note = { maxGap: A.SLOT_CEILING, big: 2, rare: 1, overlapBig: 2, hints: slotLines.slice(0, 6).map(text => ({ text })), lastHint: slotLines[6] };
   assert(met(s).has("slot_ceiling") && met(s).has("slot_big10") && met(s).has("slot_six"));
   // くじ券（GCH25）: 無料券とくじ券は同じ物。枚数だけ持ち、1回の値段の500円ごとに1枚使う（限定台くじは20枚）
   const K = await import("../js/daily/kuji-tickets.js");
@@ -543,8 +547,8 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   const R = await import("../js/core/award-rewards.js");
   assert.match(fs.readFileSync(new URL("../js/daily/shop.js", import.meta.url), "utf8"), new RegExp(`FLAVOR_BOX_GRAMS = ${R.REWARD_BOX_GRAMS};`), "1箱のグラムは店と同じ");
   assert.equal(R.rewardText(D.AWARD_BY_ID.axe_ace.reward), "火種1・紅火1");
-  assert.equal(R.rewardText(D.AWARD_BY_ID.ch5_clear.reward), "火種1・75,000円");
-  assert.equal(R.rewardText(D.AWARD_BY_ID.bonds_all.reward), "火種3・経験値1,500");
+  assert.equal(R.rewardText(D.AWARD_BY_ID.ch5_clear.reward), "火種1・賞金 75,000円");
+  assert.equal(R.rewardText(D.AWARD_BY_ID.bonds_all.reward), "火種3・経験値3,500");
   assert.match(R.rewardText(D.AWARD_BY_ID.bond_sumi.reward), /^プリクラスタンプ2個・.*カルダモン1箱$/);
   const s = core.newState();
   Object.assign(s, { day: 3, chapter: 1, money: 1000 });
@@ -553,9 +557,9 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   A.grantAwards(["first_shift", "smoke_three_stars", "bond_steve", "ch1_clear", "holiday_short", "slot_first", "slot_six"], { notify: false });
   assert.deepEqual([...R.unlockedPurikuraStampIds()], [], "未受け取りのスタンプは解放されない");
   assert.equal(A.unclaimedAwardCount(), 7);
-  assert.equal(R.rewardText(D.AWARD_BY_ID.platinum.reward), "火種3・200,000円・くじ券30枚");
+  assert.equal(R.rewardText(D.AWARD_BY_ID.platinum.reward), "火種3・賞金 300,000円・くじ券30枚");
   // お金
-  assert.equal(await R.claimAward("first_shift"), "5,000円");
+  assert.equal(await R.claimAward("first_shift"), "賞金 5,000円");
   // くじ券（どのくじにも使える枚数・GCH25）。くじ売り場と同じ部品（kuji-tickets.js）で渡す
   assert.equal(await R.claimAward("holiday_short"), "くじ券3枚");
   assert.equal(core.state.kujiTickets, 3, "くじ券の枚数に足す");
@@ -595,6 +599,29 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   const merged = A.mergeAwards({ version: 1, earned: { first_shift: { at: null } }, claimed: {} }, A.readAwards());
   assert(merged.claimed.first_shift && merged.claimed.bond_steve);
   assert.deepEqual(A.normalizeAwards({ version: 1, earned: {}, claimed: { first_shift: "2026-12-03T00:00:00.000Z" } }).claimed, {}, "獲得していない受け取りは落とす");
+}
+
+// ---- 高額の賞金は満額を受け取れるまで残す。まとめて受け取る時も所持金の空きを使い切る範囲で選ぶ。
+{
+  reset();
+  const R = await import("../js/core/award-rewards.js");
+  const s = Object.assign(core.newState(), { day: 3, chapter: 5, money: 500000 });
+  core.setState(s, null);
+  A.grantAwards([...new Set([...D.PLATINUM_TARGETS, "board_all", "first_shift"])], { notify: false });
+  const entries = new Map(A.awardEntries().map(a => [a.id, a]));
+  assert.equal(R.claimStatus("board_all").ok, true);
+  assert.deepEqual(R.claimableAwardIds([entries.get("platinum"), entries.get("board_all"), entries.get("first_shift")]), ["platinum", "first_shift"]);
+  core.state.money = MAX_MONEY - 299999;
+  assert.deepEqual(R.claimStatus("platinum"), { ok: false, reason: "所持金が699,999円以下で受け取れる" });
+  assert.equal(await R.claimAward("platinum"), null);
+  assert.equal(core.state.money, MAX_MONEY - 299999);
+  assert.equal(core.state.kujiTickets, 0);
+  assert(!Object.hasOwn(A.readAwards().claimed, "platinum"));
+  core.state.money = MAX_MONEY - 300000;
+  assert.equal(await R.claimAward("platinum"), "火種3・賞金 300,000円・くじ券30枚");
+  assert.equal(core.state.money, MAX_MONEY);
+  assert.equal(core.state.kujiTickets, 30);
+  assert.equal(await R.claimAward("platinum"), null);
 }
 
 // 受け取り済みの旧記録も、引っ越しや周回の後にそのままスタンプを解放する。
