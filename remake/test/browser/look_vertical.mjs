@@ -1510,7 +1510,7 @@ await suite("look_vertical", async (check) => {
     });
     await cue("up").or(cue("down")).waitFor({ state: "detached" });
     await page.locator(t("sheet-buy-mint")).tap();
-    assert.match(await page.locator(t("sheet-shop-summary")).innerText(), /¥1,550/);
+    await page.locator(t("sheet-shop-summary")).filter({ hasText: "¥1,550" }).waitFor();
   }, { ...SHORT, pageEntry: entry });
 
   await check("scroll-cues-follow-the-front-dialog", async page => {
@@ -3003,10 +3003,25 @@ await suite("look_vertical", async (check) => {
         angle: parseFloat(document.querySelector(".vtc-glass").style.transform.slice(7)) };
     });
     // 離した直後は注いだ水の揺れが残る。数秒のうちに、まっすぐ（0°）・水平・水量どおりの高さに落ち着く
-    await page.waitForFunction(() => {
-      const ys = [...document.querySelector(".vtc-w-surf").getAttribute("d").matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(m => Number(m[2]));
-      return Math.max(...ys) - Math.min(...ys) < 0.05 && parseFloat(document.querySelector(".vtc-glass").style.transform.slice(7)) === 0;
-    }, null, { timeout: 4500 });
+    const stable = await page.evaluate(async () => {
+      const wave = document.querySelector(".vtc-w-surf");
+      const glass = document.querySelector(".vtc-glass");
+      // 波が一瞬だけ水平に見えることがある。形が続けて変わらなくなってから測る。
+      let previous, unchangedSince = performance.now();
+      const deadline = unchangedSince + 4500;
+      while (performance.now() < deadline) {
+        await new Promise(requestAnimationFrame);
+        const now = performance.now();
+        const path = wave.getAttribute("d");
+        const ys = [...path.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(m => Number(m[2]));
+        const angle = parseFloat(glass.style.transform.slice(7));
+        if (path !== previous || Math.max(...ys) - Math.min(...ys) >= 0.05 || angle !== 0) unchangedSince = now;
+        if (now - unchangedSince >= 250) return true;
+        previous = path;
+      }
+      return false;
+    });
+    assert(stable, "the straight bottle and its level surface settle within 4.5 seconds");
     const rest = await surface();
     assert(rest.spread < 0.05 && rest.offset < 0.1 && rest.angle === 0, `straight bottle, level surface: ${JSON.stringify(rest)}`);
     await page.waitForTimeout(600);

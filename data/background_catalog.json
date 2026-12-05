@@ -1553,17 +1553,18 @@
    "blob": "54bf28802458c9abb777188f20e355f5897b6251",
    "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
   },
-  "bg_yuzugaya_sento.webp": {
+  "bg_yuzugaya_sento.png": {
    "place": "yuzugaya_sento",
    "time": "",
    "weather": "",
    "size": [
-    1280,
-    720
+    1672,
+    941
    ],
-   "luma": 97,
-   "blob": "3d4259ddbb2230e56bed779120d555ebe73ef5d2",
-   "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
+   "luma": 95,
+   "blob": "b3209e0a009e2ec707bfaddbdc892417405d1981",
+   "prompt": "tools/bg_prompts.txt 湯処 柚の庭",
+   "note": "木造の大浴場。富士山の壁画、泡風呂、青い水風呂、サウナ、露天の岩風呂を描く。ImageGenの原画の寸法で採用。"
   },
   "bg_yuzugaya_shop.webp": {
    "place": "yuzugaya_shop",

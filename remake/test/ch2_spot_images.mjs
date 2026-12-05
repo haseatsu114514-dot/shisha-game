@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { ROOMS, MAP, STATION } from "../js/chapters/ch2-city-data.js";
 import { CITY_OUTINGS, CITY_SHOP, CITY_CHAIN } from "../js/chapters/ch2-outings.js";
 
-// すべての相対パスは remake/ を基準にした `../assets/...`。remake/test/ からは remake/ が親。
+// 相対パスは remake/ が基準。remake/test/ からは remake/ が親。
 const remakeDir = new URL("../", import.meta.url);
 const LFS_POINTER = "version https://git-lfs.github.com/spec/v1";
 
