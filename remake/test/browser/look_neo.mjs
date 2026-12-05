@@ -1590,9 +1590,10 @@ async function shopScreen(page, { phone }) {
   const guide = await page.evaluate(() => {
     const label = document.querySelector("#modal .flavor-axis-label"), bar = document.querySelector("#modal .flavor-axis-track i"), art = document.querySelector("#modal .shop-detail .shop-product-art");
     const rgb = (value) => value.match(/[\d.]+/g).slice(0, 3).map(Number);
-    return { label: rgb(getComputedStyle(label).color), bar: rgb(getComputedStyle(bar).backgroundColor), art: rgb(getComputedStyle(art).backgroundColor) };
+    return { label: rgb(getComputedStyle(label).color), bar: rgb(getComputedStyle(bar).backgroundColor), barImage: getComputedStyle(bar).backgroundImage, art: rgb(getComputedStyle(art).backgroundColor) };
   });
-  assert(light(guide.label) && gold(guide.bar) && light(guide.art), `葉の特徴は白い字に金の棒、絵は生成りの札 ${JSON.stringify(guide)}`);
+  // 買ったばかりの葉は熟練度★1で「だいたい」の区間表示になり、棒は金の斜線（背景画像）で描かれる。その場合は背景画像の金の色で確かめる。
+  assert(light(guide.label) && (gold(guide.bar) || guide.barImage.includes("227, 189, 110")) && light(guide.art), `葉の特徴は白い字に金の棒、絵は生成りの札 ${JSON.stringify(guide)}`);
   await press(page, page.locator('[data-test="shop-detail-close"]'));
   await page.locator("#modal.show").waitFor({ state: "hidden" });
   await press(page, page.locator('[data-test="shop-checkout"]'));
