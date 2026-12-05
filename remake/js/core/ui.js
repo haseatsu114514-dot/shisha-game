@@ -18,8 +18,8 @@ import { mountMotion } from "./motion-frame.js";
 import { allStoreLogoUrls } from "./store-logos.js";
 import { chapterTitleArt, CHAPTER_TITLE_ART } from "./chapter-title-art.js";
 import { uiThemeFrame } from "./ui-theme.js";
-import { withLoadingNotice, LOADING_NOTICE_DELAY_MS } from "./module-loading.js";
-import { withLoading, comicLoadingRequired, useSceneLoadingComics } from "./loading.js";
+import { withLoadingNotice } from "./module-loading.js";
+import { withLoading, comicLoadingRequired } from "./loading.js";
 import { gameLoadingOptions } from "./loading-context.js";
 import { loadingPrefetch, prepareImage } from "./loading-prefetch.js";
 
@@ -494,13 +494,13 @@ export async function smokeWipe(mid, { color = "light", titleEntry = false } = {
 
 /** タイトルの NEW GAME 専用。縦画面の表層も覆えるよう body に置き、短く暗転してから開く。 */
 export async function titleStartFade(mid) {
-  if (reducedMotion()) { mid?.(); return; }
+  if (reducedMotion()) { await mid?.(); return; }
   const veil = el("div.title-start-fade", { "aria-hidden": "true" });
   document.body.append(veil);
   try {
     await veil.animate([{ opacity: 0 }, { opacity: 1 }],
       { duration: 200, easing: "cubic-bezier(.55,0,.85,.35)", fill: "forwards" }).finished.catch(() => {});
-    mid?.(); // 本編の会話完了は待たず、次の画面を描き始めたら幕を開ける。
+    await mid?.(); // 暗転の頂点で呼ばれる処理（章の読み込みなど）を待ち、幕が開く前に済ませる。本編の会話完了は待たない（#4804）
     await nextFrame(); await nextFrame();
     await veil.animate([{ opacity: 1 }, { opacity: 0 }],
       { duration: 220, easing: "cubic-bezier(.16,1,.3,1)", fill: "forwards" }).finished.catch(() => {});
@@ -548,13 +548,12 @@ export function withChapterLoading(load, label) {
   return withLoading(() => load(), { label, fixed: true, ...gameLoadingOptions(state) });
 }
 
-/** 実際の素材待ちが長い場合だけ、共通ロード画面を出す。続行は自動で、読書記録は付けない。 */
+/**
+ * 実際の素材待ち（会話中の場面準備など）に出す小さい通知だけを使う。漫画つきのロード画面は
+ * ゲーム開始時と決まった場面（起動・章の始め・セーブからの再開）だけに出し、会話中の短い
+ * 待ちには入れない（2026-12-05 オーナー仕様訂正、#4821）。読書記録も付けない。
+ */
 export function withSceneLoading(task, label, { signal, test, notice = true } = {}) {
-  if (useSceneLoadingComics()) {
-    return withLoading(() => task, {
-      label, delayMs: LOADING_NOTICE_DELAY_MS, autoAdvance: true, signal, ...gameLoadingOptions(state),
-    });
-  }
   if (!notice) return task;
   const fallback = loadingNotice(label, { test });
   const hide = () => {

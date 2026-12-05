@@ -131,6 +131,8 @@ async function harness({ step = 0, paid = true, revealed = true, snapshot = null
       ...(Array.isArray(attrs) ? { children: attrs } : { ...attrs, children }) }),
     radar: () => ({}),
     chapterGrowthChart: () => ({}), // 章末の伸びのグラフ（心得の盤なら三角。#2166）
+    // 章クリアのフレーバーカードの入口（#4793）。保存・共有は別の検査（flavor_card）が見るので、ここではボタンを出さない。
+    flavorCardButton: () => null,
   };
   function module(id) {
     if (modules.has(id)) return modules.get(id);

@@ -176,7 +176,7 @@
 @media (max-height: 632px) {
   #stage .tetsuko-time[data-panel="book"] .tt-tools > .tt-tool { visibility: hidden; }
 }
-@media (max-width: 350px) {
+@container game-window (max-width: 350px) {
   #stage .tetsuko-time .tt-page.right { height: 33%; }
   #stage .tt-page.right .tt-detail h4 { font-size: calc(15 * var(--u)); }
 }
@@ -201,7 +201,7 @@
 #stage .tt-help-card > .tt-help-close { position: static; align-self: flex-end; flex: none; margin-top: var(--pad); }
 
 /* ───────── 「帰る？」の札（共通の一時停止の札）: てつこの紙と茶トラの色に。画面の最前面に出るので、寸法は画面の px ───────── */
-#stage dialog[data-test="tetsuko-pause"] { min-width: min(280px, calc(100vw - 48px)); padding: 22px 22px 20px; border: 3px solid #3b2416; border-radius: 22px; background: #fff5e4; color: #3b2416; box-shadow: 0 6px 0 #3b2416, 0 16px 30px rgba(0, 0, 0, .45); }
+#stage dialog[data-test="tetsuko-pause"] { min-width: min(280px, calc(var(--game-width) - 48px)); padding: 22px 22px 20px; border: 3px solid #3b2416; border-radius: 22px; background: #fff5e4; color: #3b2416; box-shadow: 0 6px 0 #3b2416, 0 16px 30px rgba(0, 0, 0, .45); }
 #stage dialog[data-test="tetsuko-pause"]::backdrop { background: rgba(28, 14, 6, .62); }
 #stage dialog[data-test="tetsuko-pause"] h2 { margin: 0 0 16px; font-size: 22px; font-weight: 900; letter-spacing: .08em; }
 #stage dialog[data-test="tetsuko-pause"] .minigame-pause-actions { flex-direction: column; flex-wrap: nowrap; gap: 12px; }

@@ -64,10 +64,9 @@
         {
           "speaker": "",
           "face": "",
-          "text": "奥まった席に、常連がいる。表情ひとつ変えないスーツ姿の、通称「鉄仮面さん」。",
+          "text": "奥まった席に、常連がいる。表情ひとつ変えない、スーツ姿の男の人。",
           "shot": "customer",
-          "portrait": "salaryman",
-          "intro_on_portrait": true
+          "portrait": "salaryman"
         },
         {
           "speaker": "",
@@ -87,14 +86,13 @@
         {
           "speaker": "",
           "face": "",
-          "text": "鉄仮面さんが席を立つ。会計を済ませ、帰り際にぽつりと。",
+          "text": "常連さんが席を立つ。会計を済ませ、帰り際にぽつりと。",
           "shot": "depart"
         },
         {
-          "speaker": "salaryman",
-          "face": "normal",
-          "text": "……今日の、[pause]良かったよ",
-          "portrait": false
+          "speaker": "",
+          "face": "",
+          "text": "「……今日の、[pause]良かったよ」"
         },
         {
           "speaker": "hajime",
@@ -1770,6 +1768,69 @@
           }
         ]
       }
+    },
+    {
+      "dialogue_id": "ch1_salaryman_nickname",
+      "comment": "#4716 OPF06（2026-12-04 オーナー「鉄仮面さんのカットインは途中で出したい　彼の登場もすみさんのシーシャ講座あたりで」→ 冒頭に居るが名前とカットインは後）: 冒頭（ch1_opening）では奥の席の常連として名前を出さず、スミさんの講座とお姉さんへの一台の後で、スミさんが通り名を教える所でカットインを出す。流す所は chapters/ch1.js の openingPart。新しい冒頭を読んだ保存（_ch1_opening.nameLater）で、まだカットインを見ていない時だけ流す。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "洗い物を片づけて顔を上げると、奥まった席が目に入った。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "夕方、あの常連さんが座っていた席だ。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "スミさん。夕方の常連さん、いつもあの席ですよね"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "ああ。店じゃ『鉄仮面さん』で通ってる"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "表情ひとつ変えずに吸って、表情ひとつ変えずに帰っていく。",
+          "portrait": "salaryman",
+          "portrait_face": "normal",
+          "intro_on_portrait": true
+        },
+        {
+          "type": "hide_portrait",
+          "char_id": "salaryman"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "……鉄仮面さん。たしかに、ぴったりですね"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "本人の前で言うなよ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "言いませんよ。……でも今日は、声をかけてくれました"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "顔に出さない客の一言だ。忘れるな"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（今日の、良かったよ。……忘れないうちに、ノートに書いておこう）"
+        }
+      ]
     },
     {
       "dialogue_id": "ch1_meet_rivals",

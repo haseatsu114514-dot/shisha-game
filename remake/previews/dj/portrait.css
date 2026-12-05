@@ -105,6 +105,10 @@ html[data-layout=portrait] .heat-text output { font-size: 28px; }
 html[data-layout=portrait] .heat-delta { left: 30px; top: -34px; font-size: 26px; }
 /* カウント・判定・お客さんの声: フロアの中に大きく（ゲージの上） */
 html[data-layout=portrait] .count { top: calc(var(--floor-h, 420px) * .3); font-size: 160px; }
+/* 短い縦画面では右上の操作ボタンを避け、拍で拡大した数字も熱ゲージの上に置く。 */
+@media (min-aspect-ratio: 1/2) {
+  html[data-layout=portrait] .count { left: -10%; top: clamp(-.06em, calc(100% - 116px - 1.3em), 30%); }
+}
 html[data-layout=portrait] .judge-box { top: auto; bottom: 136px; }
 html[data-layout=portrait] .judge { font-size: 56px; }
 html[data-layout=portrait] .voice[data-slot="0"] { left: 2%; top: calc(var(--floor-h, 420px) * .28); } html[data-layout=portrait] .voice[data-slot="2"] { right: 2%; top: calc(var(--floor-h, 420px) * .3); }

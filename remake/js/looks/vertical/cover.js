@@ -151,14 +151,16 @@ export function createCoverScene(frame, own) {
 
   function renderPoster(card) {
     const len = [...card.plainName.replace(/\s/g, "")].reduce((n, ch) => n + (/[\x20-\x7e]/.test(ch) ? 0.55 : 1), 0);
-    const size = Math.min(card.subName ? 6.3 : 7.6, 39.5 / Math.max(1, len));
+    // 名前帯を低くしたぶん（#4830）、字の上限も少し下げる（ふりがな・2行目の小さい名前ごと帯の中に収める）
+    const size = Math.min(card.subName ? 5.8 : 6.9, 39.5 / Math.max(1, len));
     poster.dataset.m = card.motion;
     poster.style.cssText = `--ci:${card.color};--ci2:${card.secondary};--ci-shadow:${card.shadow};--name-size:${size.toFixed(2)}`;
+    // 人物の配置（単位 --u の数）。実際の大きさは画面の縦の長さに合わせて css/look-vertical.css の .vt-cv-art が引く
     const frame = card.graphic && graphicIntro(card.id, "graphic")?.frame.vertical;
     if (frame) {
-      poster.style.setProperty("--art-w", `calc(${frame.width} * var(--u))`);
-      poster.style.setProperty("--art-left", `calc(${frame.left} * var(--u))`);
-      poster.style.setProperty("--art-top", `calc(${frame.top} * var(--u))`);
+      poster.style.setProperty("--fw", String(frame.width));
+      poster.style.setProperty("--fl", String(frame.left));
+      poster.style.setProperty("--ft", String(frame.top));
     }
     poster.dataset.char = card.id;
     poster.setAttribute("aria-label", `${card.plainName}の紹介`);
@@ -272,7 +274,8 @@ export function createCoverScene(frame, own) {
       art.replaceChildren(...pics.map((pic) => el("img", { src: pic.url, alt: pic.alt, draggable: "false" })));
     }
     lines.hidden = !read.length;
-    wait.hidden = !!read.length || !!pics.length || !!cutin || !!title || gap;
+    const arriving = !!document.querySelector('#vt-motion > .store-arrival, #fx > .scene-curtain[data-transition="move-zoom"]');
+    wait.hidden = !!read.length || !!pics.length || !!cutin || !!title || gap || arriving;
     tip.hidden = holding || !state.pressable || !!cutin || !!title || performance.now() - Math.max(changedAt, lastTap) < 1500;
     frame.setChips([]);
     // 下画面はそのまま（指の位置を変えない）。丸ボタンは「次へ」＝本編の覆いへタップを中継

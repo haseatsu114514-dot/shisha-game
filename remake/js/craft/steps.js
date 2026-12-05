@@ -474,8 +474,9 @@ export async function stepMix(cs) {
       if (d > 0 && totalOf() + d > cap) { SE.error(); return; }
       if (d > 0 && cur + d > limit(id)) { SE.error(); toast(`${f?.short_name || f?.name || id}の${consumes ? "持ち込み" : "手持ち"}は残り${limit(id)}gまで`, { kind: "warn" }); return; }
       cs.mix[id] = next;
-      // シロップを含む葉を取る操作はほぼ無音。数字を減らすUIだけ短いクリック。
-      if (d < 0) SE.click();
+      // 足す時はボウルが満ちるほど少し高くなる控えめな音（#4841）、減らす時は短いクリック。
+      if (d > 0) SE.mixGram(totalOf() / cap);
+      else if (d < 0) SE.click();
       redraw();
     };
     const row = el("div.flavor-row", { dataset: { flavor: id } }, [

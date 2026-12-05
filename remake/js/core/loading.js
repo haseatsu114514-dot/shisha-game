@@ -32,28 +32,18 @@ function loadingComicsMode() {
 
 /**
  * 決まった場面（章の始め・セーブからの再開・起動）で、待ちがなくても漫画のロード画面を出すか。
- * 自動操作のブラウザの既定では、待ちが長いときだけ出す。
- * 設定「ロード画面の漫画」は localStorage の suien_loading_comics に保存する。
+ * #4821 で設定「ロード画面の漫画」を廃止し、プレイヤーには常に出す（旧保存値は無視する）。
+ * 自動操作のブラウザでは従来の既定（待ちが長いときだけ）のままにし、検査は
+ * localStorage の suien_loading_comics を "always" / "wait" にして明示的に切り替える。
  */
 export function comicLoadingRequired() {
-  const mode = loadingComicsMode();
-  if (mode === "always") return true;
-  if (mode === "wait") return false;
-  return !(typeof navigator !== "undefined" && navigator.webdriver === true);
-}
-
-/** 自動操作の既定は従来の通知。プレイヤーの「待つときだけ」設定でも、長い待ちは漫画を出す。 */
-export function useSceneLoadingComics() {
-  const mode = loadingComicsMode();
-  return mode === "always" || mode === "wait" || globalThis.navigator?.webdriver !== true;
-}
-
-export function setLoadingComicsMode(mode) {
-  if (mode !== "always" && mode !== "wait") return false;
-  try {
-    localStorage.setItem(LOADING_COMICS_MODE_KEY, mode);
-    return true;
-  } catch { return false; }
+  if (typeof navigator !== "undefined" && navigator.webdriver === true) {
+    const mode = loadingComicsMode();
+    if (mode === "always") return true;
+    if (mode === "wait") return false;
+    return false;
+  }
+  return true;
 }
 
 let stylesheet, chromeAssets, chromeSettled = false;

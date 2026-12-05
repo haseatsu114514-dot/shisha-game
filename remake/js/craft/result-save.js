@@ -4,6 +4,7 @@ import { craftReviewLines } from "./advice.js";
 import { evaluationOf } from "./feedback.js";
 import { smokeUrl } from "./smoke-art.js";
 import { buildResultCardData, renderResultCard, resultCardFilename } from "./result-card.js";
+import { flavorCardButton } from "./flavor-card-share.js";
 
 export function resultSaveButton(cs) {
   const status = el("small", { role: "status" });
@@ -29,5 +30,6 @@ export function resultSaveButton(cs) {
       button.disabled = false;
     }
   } });
-  return el("div.rt-save", [button, status]);
+  // 同じ一台を、店で渡す紙のフレーバーカードにして保存・共有する（#4793）。
+  return el("div.rt-save", [button, flavorCardButton({ mix: cs.mix, event: "SMOKE CROWN CUP" }), status]);
 }

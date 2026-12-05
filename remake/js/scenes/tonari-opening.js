@@ -20,11 +20,13 @@ export async function playTonariOpening({ signal, dialogue = DB.dialogues.ch1_op
     smoke: makingUrl("smoke_thick.png"),
   };
   // 先読みは場面の入口で一度だけ。失敗したカットは店内に戻し、会話を止めない。
-  const [, loaded] = await Promise.all([
-    setBg(url, { tint }).then(() => {
-      if (!signal?.aborted) onRoomReady?.(); // 手元のカットや最初の台詞を待たず、店内の背景に合わせる。
-    }),
+  const roomTransition = setBg(url, { tint });
+  const [loaded] = await Promise.all([
     Promise.all(Object.entries(urls).map(async ([key, src]) => [key, await imageReady(src, 15000, { keep: true })])),
+    roomTransition,
+    Promise.all([roomTransition.covered, roomTransition.assetsReady]).then(() => {
+      if (!signal?.aborted) onRoomReady?.(); // 店内の絵を出せる時点で曲を始め、煙が晴れるのは会話だけが待つ。
+    }),
   ]);
   if (signal?.aborted) return { cancelled: true };
   const available = Object.fromEntries(loaded);

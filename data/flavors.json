@@ -57,7 +57,7 @@
     {
       "id": "cola",
       "name": "アルファーヘブン コーラ",
-      "short_name": "AF コーラ",
+      "short_name": "AH コーラ",
       "category": "sweet",
       "price": 1650,
       "description": "博士が好む、スパイスと柑橘の効いたコーラの香り。",
@@ -84,7 +84,7 @@
     {
       "id": "raspberry",
       "name": "アルファーヘブン ラズベリー",
-      "short_name": "AF ラズベリー",
+      "short_name": "AH ラズベリー",
       "category": "fruit",
       "price": 1650,
       "description": "輪郭のある甘酸っぱいラズベリー。",
@@ -111,7 +111,7 @@
     {
       "id": "cassis",
       "name": "アルファーヘブン カシス",
-      "short_name": "AF カシス",
+      "short_name": "AH カシス",
       "category": "fruit",
       "price": 1550,
       "description": "黒すぐりの深い甘酸っぱさ。ベリーの濃さがミックスの底を支える。",
@@ -138,7 +138,7 @@
     {
       "id": "pistachio",
       "name": "アルファーヘブン ピスタチオ",
-      "short_name": "AF ピスタチオ",
+      "short_name": "AH ピスタチオ",
       "category": "sweet",
       "price": 1650,
       "description": "エミルの好むナッツ系。青い香ばしさと穏やかな甘さ。",
@@ -165,7 +165,7 @@
     {
       "id": "gum_cinnamon",
       "name": "アルファーヘブン ガムシナモン",
-      "short_name": "AF ガムシナモン",
+      "short_name": "AH ガムシナモン",
       "category": "spice",
       "price": 1650,
       "description": "パッキーが気にする、ガムの軽い甘さとシナモンの刺激。",
@@ -192,7 +192,7 @@
     {
       "id": "bombshell",
       "name": "アルファーヘブン ヒノキ",
-      "short_name": "AF ヒノキ",
+      "short_name": "AH ヒノキ",
       "category": "spice",
       "price": 1650,
       "description": "シダーウッドの深い香り。静かな森の奥にいるような味わい。",
@@ -219,7 +219,7 @@
     {
       "id": "white_musk",
       "name": "アルファーヘブン ホワイトムスク",
-      "short_name": "AF ホワイトムスク",
+      "short_name": "AH ホワイトムスク",
       "category": "floral",
       "price": 1650,
       "description": "白い花とやわらかな余韻をもつ香り。",
@@ -247,7 +247,7 @@
       "id": "dark_earlgrey",
       "family": "earlgrey",
       "name": "アルファーヘブン ダーク アールグレイ",
-      "short_name": "AF ダーク アールグレイ",
+      "short_name": "AH ダーク アールグレイ",
       "category": "floral",
       "price": 1650,
       "description": "ダークリーフのアールグレイ。香りが出やすく、他の葉を消さない分量が大事。",
@@ -274,7 +274,7 @@
     {
       "id": "siga",
       "name": "アルファーヘブン シーガ",
-      "short_name": "AF シーガ",
+      "short_name": "AH シーガ",
       "category": "spice",
       "price": 1650,
       "description": "千須が好む葉巻系の重いダークリーフ。主人公は制作しない。",
@@ -332,7 +332,7 @@
     {
       "id": "mint",
       "name": "アルファーヘブン ミント",
-      "short_name": "AF ミント",
+      "short_name": "AH ミント",
       "category": "cooling",
       "price": 1550,
       "description": "アルファーヘブンのミント。冴えのある清涼感で、熱を上げる戦略とも噛み合う。",
@@ -368,7 +368,7 @@
     {
       "id": "double_apple",
       "name": "アルファーヘブン ダブルアップル",
-      "short_name": "AF ダブルアップル",
+      "short_name": "AH ダブルアップル",
       "category": "spice",
       "price": 1550,
       "description": "アルファーヘブンのダブルアップル。アニスとリコリスでリンゴ風味に仕立てたスパイス系。シーシャの王道にして奥が深い定番で、アニスの香りは好みが分かれる。作り手が二つの香りのバランスを操ることで、甘くも、さっぱりにも化ける。",
@@ -404,7 +404,7 @@
     {
       "id": "blueberry",
       "name": "アルファーヘブン ブルーベリー",
-      "short_name": "AF ブルーベリー",
+      "short_name": "AH ブルーベリー",
       "category": "fruit",
       "price": 1550,
       "description": "アルファーヘブンのブルーベリー。果実感の輪郭が出しやすく、ミックスの軸にも使える。",
@@ -431,7 +431,7 @@
       "id": "strawberry",
       "family": "strawberry",
       "name": "アルファーヘブン ストロベリー",
-      "short_name": "AF ストロベリー",
+      "short_name": "AH ストロベリー",
       "category": "fruit",
       "price": 1550,
       "description": "県特産の苺を使った限定ロット。想像する甘さは無く、輪郭の見えにくい高難度フレーバー。熱を入れすぎると青臭さが顔を出す。",
@@ -458,7 +458,7 @@
     {
       "id": "vanilla",
       "name": "アルファーヘブン バニラ",
-      "short_name": "AF バニラ",
+      "short_name": "AH バニラ",
       "category": "sweet",
       "price": 1750,
       "description": "アルファーヘブンのバニラ。甘みの厚みを乗せやすく、全体を丸くまとめる。",
@@ -485,7 +485,7 @@
     {
       "id": "pineapple",
       "name": "アルファーヘブン パイナップル",
-      "short_name": "AF パイナップル",
+      "short_name": "AH パイナップル",
       "category": "fruit",
       "price": 1550,
       "description": "アルファーヘブンのパイナップル。立ち上がりが明るく、攻めた温度帯でも輪郭が残る。",
@@ -622,7 +622,7 @@
     {
       "id": "grape",
       "name": "アルファーヘブン グレープ",
-      "short_name": "AF グレープ",
+      "short_name": "AH グレープ",
       "category": "fruit",
       "price": 1550,
       "description": "Dr.fookah入荷の人気ロット。完熟ぶどうのジューシーな甘み。冷涼系とも甘系とも組みやすい万能株。",
@@ -707,7 +707,7 @@
     {
       "id": "orange",
       "name": "アルファーヘブン オレンジ",
-      "short_name": "AF オレンジ",
+      "short_name": "AH オレンジ",
       "category": "fruit",
       "price": 1550,
       "description": "アルファーヘブンのオレンジ。柑橘の酸味と果実の甘みが両立し、爽快な立ち上がりを見せる。",
@@ -733,7 +733,7 @@
     {
       "id": "lemon",
       "name": "アルファーヘブン レモン",
-      "short_name": "AF レモン",
+      "short_name": "AH レモン",
       "category": "fruit",
       "price": 1550,
       "description": "アルファーヘブンのレモン。鋭い酸味がミックス全体を引き締め、冷涼系との相性も良い。",
@@ -768,7 +768,7 @@
     {
       "id": "watermelon",
       "name": "アルファーヘブン スイカ",
-      "short_name": "AF スイカ",
+      "short_name": "AH スイカ",
       "category": "fruit",
       "price": 1550,
       "description": "アルファーヘブンのスイカ。みずみずしい果汁感が涼しげで、夏のミックスに欠かせない。",
@@ -795,7 +795,7 @@
     {
       "id": "guava",
       "name": "アルファーヘブン グアバ",
-      "short_name": "AF グアバ",
+      "short_name": "AH グアバ",
       "category": "fruit",
       "price": 1550,
       "description": "Dr.fookah入荷のトロピカル枠。独特の甘酸っぱさがミックスに奥行きを加える。",
@@ -824,7 +824,7 @@
     {
       "id": "dragonfruit",
       "name": "アルファーヘブン ドラゴンフルーツ",
-      "short_name": "AF ドラゴンフルーツ",
+      "short_name": "AH ドラゴンフルーツ",
       "category": "fruit",
       "price": 1550,
       "description": "Dr.fookah入荷の希少枠。見た目に反して穏やかな甘みで、個性的なミックスの核になる。",
@@ -853,7 +853,7 @@
     {
       "id": "kiwi",
       "name": "アルファーヘブン キウイ",
-      "short_name": "AF キウイ",
+      "short_name": "AH キウイ",
       "category": "fruit",
       "price": 1550,
       "description": "アルファーヘブンのキウイ。酸味の主張が強く、柑橘系に近い使い方ができる果実枠。",
@@ -962,7 +962,7 @@
     {
       "id": "cool_mint",
       "name": "アルファーヘブン クールミント",
-      "short_name": "AF クールミント",
+      "short_name": "AH クールミント",
       "category": "cooling",
       "price": 1550,
       "description": "通常ミントよりさらに冷涼感を追求した上位ロット。清涼の刃でミックスを一気に引き締める。",
@@ -1018,7 +1018,7 @@
     {
       "id": "ice_grape",
       "name": "アルファーヘブン アイスグレープ",
-      "short_name": "AF アイスグレープ",
+      "short_name": "AH アイスグレープ",
       "category": "cooling",
       "price": 1550,
       "description": "Dr.fookah入荷の果実冷涼枠。グレープの甘酸っぱさに冷涼感を重ね、飲み物のような吸い心地。",
@@ -1047,7 +1047,7 @@
     {
       "id": "ice_lemon",
       "name": "アルファーヘブン アイスレモン",
-      "short_name": "AF アイスレモン",
+      "short_name": "AH アイスレモン",
       "category": "cooling",
       "price": 1550,
       "description": "Dr.fookah入荷の柑橘冷涼枠。レモンの酸味をアイスで包み、鋭い輪郭と爽快感を両立させた一品。",
@@ -1107,7 +1107,7 @@
     {
       "id": "blueberry_mint",
       "name": "アルファーヘブン ブルーベリーミント",
-      "short_name": "AF ブルーベリーミント",
+      "short_name": "AH ブルーベリーミント",
       "category": "cooling",
       "price": 1550,
       "description": "ブルーベリーの果実感にミントの清涼を重ねたプレミックス。初心者にも扱いやすい。",
@@ -1133,7 +1133,7 @@
     {
       "id": "frozen_citrus",
       "name": "アルファーヘブン フローズンシトラス",
-      "short_name": "AF フローズンシトラス",
+      "short_name": "AH フローズンシトラス",
       "category": "cooling",
       "price": 1550,
       "description": "複数の柑橘を氷点下で閉じ込めたような味わい。酸味と冷涼感の掛け算が鮮烈。",
@@ -1188,7 +1188,7 @@
     {
       "id": "cinnamon",
       "name": "アルファーヘブン シナモン",
-      "short_name": "AF シナモン",
+      "short_name": "AH シナモン",
       "category": "spice",
       "price": 1550,
       "description": "アルファーヘブンのシナモン。温かみのあるスパイス感がスイーツ系のミックスに奥行きを出す。",
@@ -1413,7 +1413,7 @@
     {
       "id": "lavender",
       "name": "アルファーヘブン ラベンダー",
-      "short_name": "AF ラベンダー",
+      "short_name": "AH ラベンダー",
       "category": "floral",
       "price": 1550,
       "description": "Dr.fookah入荷のフローラル枠。リラックスを誘うハーブの香りが煙にやさしい余韻を残す。",
@@ -1471,7 +1471,7 @@
     {
       "id": "chamomile",
       "name": "アルファーヘブン カモミール",
-      "short_name": "AF カモミール",
+      "short_name": "AH カモミール",
       "category": "floral",
       "price": 1550,
       "description": "アルファーヘブンのカモミール。穏やかなハーブの甘みでミックスを落ち着かせる、安らぎの花枠。",
@@ -1497,7 +1497,7 @@
     {
       "id": "sakura",
       "name": "アルファーヘブン 桜",
-      "short_name": "AF 桜",
+      "short_name": "AH 桜",
       "category": "floral",
       "price": 1550,
       "description": "Dr.fookah入荷の和フローラル枠。桜餅を思わせる甘く儚い香りが、日本らしい一台を作り出す。",
@@ -1527,7 +1527,7 @@
     {
       "id": "lily",
       "name": "アルファーヘブン リリー",
-      "short_name": "AF リリー",
+      "short_name": "AH リリー",
       "category": "floral",
       "price": 1550,
       "description": "アルファーヘブンのリリー。百合の凛とした花香が煙に気品を与え、フローラルミックスの軸になる。",
@@ -1553,7 +1553,7 @@
     {
       "id": "white_rose",
       "name": "アルファーヘブン ホワイトローズ",
-      "short_name": "AF ホワイトローズ",
+      "short_name": "AH ホワイトローズ",
       "category": "floral",
       "price": 1550,
       "description": "Dr.fookah入荷のプレミアムローズ。白薔薇のやわらかく甘い香りが、余韻にまで残る繊細な一品。",
@@ -1722,7 +1722,7 @@
     {
       "id": "cotton_candy",
       "name": "アルファーヘブン コットンキャンディ",
-      "short_name": "AF コットンキャンディ",
+      "short_name": "AH コットンキャンディ",
       "category": "sweet",
       "price": 1550,
       "description": "アルファーヘブンのコットンキャンディ。綿菓子のふわっとした甘さが軽い煙に乗り、万人受けする。",
@@ -1775,7 +1775,7 @@
     {
       "id": "popcorn",
       "name": "アルファーヘブン ポップコーン",
-      "short_name": "AF ポップコーン",
+      "short_name": "AH ポップコーン",
       "category": "sweet",
       "price": 1550,
       "description": "Dr.fookah入荷の変わり種スイーツ枠。香ばしさと甘さが交錯し、個性的なミックスに化ける。",
@@ -1971,7 +1971,7 @@
     {
       "id": "lemon_tea",
       "name": "アルファーヘブン レモンティー",
-      "short_name": "AF レモンティー",
+      "short_name": "AH レモンティー",
       "category": "fruit",
       "price": 1550,
       "description": "アルファーヘブンのレモンティー。紅茶の落ち着きにレモンの酸味が加わり、爽やかさと深みを両立する。",
@@ -2000,7 +2000,7 @@
       "short_name": "ドバジ ダブルアップル",
       "category": "spice",
       "price": 1750,
-      "description": "ドバジのダブルアップル。AFより甘みが強くクリーミーな仕上がり。アニス感は控えめで、万人受けする柔らかさがある。",
+      "description": "ドバジのダブルアップル。AHより甘みが強くクリーミーな仕上がり。アニス感は控えめで、万人受けする柔らかさがある。",
       "heat_tolerance": 1.0,
       "leaf": "blond",
       "stats": {
@@ -2054,7 +2054,7 @@
       "short_name": "ドバジ ミント",
       "category": "cooling",
       "price": 1750,
-      "description": "ドバジのミント。ペパーミントキャンディのような甘い清涼感。AFの鋭さとは違う、まろやかでリッチなミント。",
+      "description": "ドバジのミント。ペパーミントキャンディのような甘い清涼感。AHの鋭さとは違う、まろやかでリッチなミント。",
       "heat_tolerance": 1.1,
       "thermal_expression": {
         "quality": "range",
@@ -2172,7 +2172,7 @@
     {
       "id": "grapefruit",
       "name": "アルファーヘブン グレープフルーツ",
-      "short_name": "AF グレープフルーツ",
+      "short_name": "AH グレープフルーツ",
       "category": "fruit",
       "price": 1550,
       "description": "アルファーヘブンのグレープフルーツ。皮のほろ苦さと酸味で、甘い葉の後味を軽くする。",
@@ -2307,7 +2307,7 @@
     {
       "id": "lime",
       "name": "アルファーヘブン ライム",
-      "short_name": "AF ライム",
+      "short_name": "AH ライム",
       "category": "fruit",
       "price": 1550,
       "description": "アルファーヘブンのライム。レモンより青く鋭い酸味で、後味を短く切り上げる。",

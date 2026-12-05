@@ -11,7 +11,9 @@ export function createMotionLayer() {
 
   function fit() {
     const view = window.visualViewport;
-    const vw = Math.max(1, view?.width || window.innerWidth), vh = Math.max(1, view?.height || window.innerHeight);
+    const vw = Math.min(document.body.getBoundingClientRect().width, view?.width || window.innerWidth);
+    const vh = view?.height || window.innerHeight;
+    if (vw <= 0 || vh <= 0) return;
     if (!layer.childElementCount || !height) height = Math.max(PORTRAIT_MIN_H, Math.round((PORTRAIT_W * vh) / vw));
     const k = Math.min(vw / PORTRAIT_W, vh / height);
     layer.dataset.h = String(height);

@@ -6,8 +6,9 @@ import { flickSpeedFor } from "../../js/minigames/axe-pull-model.js";
 const STEPS = 5, DURATION = 80;
 
 /** (x, y) から上へ、raw の強さになる速さで弾く。height は斧投げの画面（[data-test="axe-game"]）の高さ（px）。
- *  lean は左右へ流す量（上へ1動く間に横へ lean 動く）。rise を渡すと、速さの代わりにその距離を DURATION で動く。 */
-export async function flick(page, { x, y, height, power = .62, touch = false, lean = 0, rise = null, duration = null }) {
+ *  lean は左右へ流す量（上へ1動く間に横へ lean 動く）。rise を渡すと、速さの代わりにその距離を DURATION で動く。
+ *  hold は動かし終えてから離すまでの止まり（ms）。マウスは止めてからボタンを離し、その間は動きの入力が来ない（#4867）。 */
+export async function flick(page, { x, y, height, power = .62, touch = false, lean = 0, rise = null, duration = null, hold = 0 }) {
   // 上へ動く距離を画面の高さの1〜3割に収める（遅い弾きは時間をかけ、速い弾きは短く。速さは同じ）。画面の外へ出ると中止になる
   const speed = flickSpeedFor(power);
   duration ??= rise === null ? Math.min(Math.max(DURATION, Math.ceil(100 / speed)), Math.floor(300 / speed)) : DURATION;
@@ -22,12 +23,12 @@ export async function flick(page, { x, y, height, power = .62, touch = false, le
     if (touch) {
       await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ ...point(0), id: 1 }], timestamp: at(0) });
       for (let i = 1; i <= STEPS; i++) { await tick(); await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ ...point(i), id: 1 }], timestamp: at(i) }); }
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [], timestamp: at(STEPS) });
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [], timestamp: at(STEPS) + hold / 1000 });
     } else {
       await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...point(0), timestamp: at(0) - .05 });
       await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", ...point(0), button: "left", buttons: 1, clickCount: 1, timestamp: at(0) });
       for (let i = 1; i <= STEPS; i++) { await tick(); await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...point(i), button: "left", buttons: 1, timestamp: at(i) }); }
-      await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", ...point(STEPS), button: "left", buttons: 0, clickCount: 1, timestamp: at(STEPS) });
+      await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", ...point(STEPS), button: "left", buttons: 0, clickCount: 1, timestamp: at(STEPS) + hold / 1000 });
     }
   } finally { await cdp.detach(); }
 }

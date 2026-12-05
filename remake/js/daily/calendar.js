@@ -120,27 +120,29 @@ export async function runDaily(def) {
       state.slot = 2;
       save();
     }
-    // #3819: DAY2の朝、スミさんが「C.STATIONで大会の登録を済ませてこい。ついでに二軒へ届け物を」と頼む。
-    // 依頼の説明（tonari）→ 登録 → その足で PEPPERMINT → EDEN → tonariへ報告。この日は固定のシフトを入れない。
+    // #3819・#4822: DAY2の朝、tonariでスミさんがミントとダブルアップルの届け物を頼み、帰りに大会の参加登録も済ませてこいと言う。
+    // 依頼の説明（tonari）→ PEPPERMINT → EDEN → C.STATIONで登録 → tonariへ報告。この日は固定のシフトを入れない。
     if (state.chapter === 1 && !(await briefDeliveryBatch())) return;
-    // なるの紹介を受けた翌朝、配達の前に無料の参加登録を済ませる。
-    if (state.chapter === 1 && state.day >= 2
+    // なるの紹介を受けた翌朝の無料の参加登録。済んだ旧DAY2に割り込まないよう、対象かどうかは配達の前に決める。
+    const registrationDue = state.chapter === 1 && state.day >= 2
       && (state.day <= DELIVERY_LAST_DAY || state.flags._delivery_schedule_v2)
       && state.flags._errand_scout_done
-      && (state.flags._delivery_schedule_v2 || !(state.flags._delivery_adam_done && state.flags._delivery_minto_done))) {
-      state.flags._delivery_schedule_v2 = true;
-      if (!state.flags._c_station_registered && state.slot < 2 && !restingToday()) await registerTournament();
-      if (state !== owner) return;
-    }
-    // 登録のついでの配達（行動枠・体力を使わない）。休業の店は従来どおり帰り道の配達へ回す。
+      && (state.flags._delivery_schedule_v2 || !(state.flags._delivery_adam_done && state.flags._delivery_minto_done));
+    if (registrationDue) state.flags._delivery_schedule_v2 = true;
+    // 朝の配達（行動枠・体力を使わない）。休業の店は従来どおり帰り道の配達へ回す。
     if (state.chapter === 1 && state.slot < 2) {
       for (let delivery = dueDelivery({ errand: true }); delivery; delivery = dueDelivery({ errand: true })) {
         const delivered = await deliver(delivery, { errand: true });
         if (state !== owner) return;
         if (!delivered) break;
       }
-      if (await reportDeliveryBatch() === false) return;
     }
+    // 届け終えた帰りに、C.STATIONで参加登録（店が休みでも登録は進める）。
+    if (registrationDue && !state.flags._c_station_registered && state.slot < 2 && !restingToday()) {
+      await registerTournament();
+      if (state !== owner) return;
+    }
+    if (state.chapter === 1 && state.slot < 2 && await reportDeliveryBatch() === false) return;
     await chapterDef.morningDeparture?.();
     if (state !== owner) return;
     // DAY3の朝、地図へ出る前に観音堂へ。昼枠を使わず、昼より先へ進んだ旧セーブは巻き戻さない。
@@ -168,7 +170,7 @@ export async function runDaily(def) {
       updateHud();
       save();
     }
-    // 登録のついでに届けられなかった店（休業など）は、その日の行動の後の帰り道に。行動枠・体力は使わない。
+    // 朝の配達で届けられなかった店（休業など）は、その日の行動の後の帰り道に。行動枠・体力は使わない。
     for (let delivery = dueDelivery(); delivery; delivery = dueDelivery()) {
       const delivered = await deliver(delivery);
       if (state !== owner) return; // 配達中のLOAD後に、古い流れで次の届け先へ進まない。
@@ -424,7 +426,7 @@ async function registerTournament() {
 
 /**
  * 第1章は、スミさんの届け物でEDEN・PEPPERMINTの初来店を必ず通す（DL01）。DAY1 のおつかいに続けて
- * DAY2朝に「登録のついでに」二軒分をまとめて受注し、C.STATIONの登録の足でPEPPERMINT→EDEN。納品後にtonariへ一度だけ報告する。
+ * DAY2朝に二軒分をまとめて受注し、PEPPERMINT→EDENと届けた帰りにC.STATIONで参加登録（#4822）。その後tonariへ一度だけ報告する。
  * #3819: DAY2は固定のシフトを入れない（常連さんの話は、次に入ったシフトの接客で読む。regularCustomerStory）。
  * #2213 B01: 配達は無料の手順（行動枠・体力を使わない）。届けられなかった店は、その日の帰り道に回す。
  * EDENは従来の無料体験、PEPPERMINTは店内で荷物だけを渡し一服は任意。
@@ -513,7 +515,7 @@ function pendingDelivery(charId) {
 }
 
 function dueDelivery({ errand = false } = {}) {
-  // 帰り道（その日の行動枠を使い終えた後）か、朝に受注した日の「登録のついで」（errand。行動枠を使う前）。
+  // 帰り道（その日の行動枠を使い終えた後）か、朝に受注した日の朝の配達（errand。行動枠を使う前）。
   if (errand ? state.slot >= 2 || !state.flags._delivery_batch_started : state.slot < 2) return null;
   if (state.chapter !== 1 || state.day < 2 || !state.flags._errand_scout_done
     || (state.day > DELIVERY_LAST_DAY && !state.flags._delivery_schedule_v2) || restingToday()) return null;
@@ -536,7 +538,7 @@ async function deliver({ charId, scene, text }, { guide = true, errand = false }
     save();
   }
   if (guide) {
-    const destination = await chooseSpot({ guide: { pin: charId, text, free: errand ? "配達（登録のついで・代金なし）" : "配達（帰り道・代金なし）" } });
+    const destination = await chooseSpot({ guide: { pin: charId, text, free: errand ? "配達（朝の届け物・代金なし）" : "配達（帰り道・代金なし）" } });
     if (state !== owner || destination !== charId) return false;
   }
   return deliverToRival(spotById(charId));

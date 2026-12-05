@@ -59,6 +59,11 @@ BGM = {
     "bgm_trpg_fox": "hot_spring_town",
     "bgm_trpg_space": "out_there",
 }
+# Death Waltz has a quiet tail after its final decay. Out There ends mid-waveform.
+BGM_TAIL_FILTERS = {
+    "bgm_trpg_stage": ",atrim=end=116.12,afade=t=out:st=116.02:d=0.10",
+    "bgm_trpg_space": ",afade=t=out:st=241.974172:d=0.03",
+}
 TARGET_LUFS, CEILING_TP, BITRATE = -16.0, -1.5, "80k"
 
 
@@ -114,7 +119,8 @@ def build_bgm():
         lufs, tp = loudness(src)
         gain = min(TARGET_LUFS - lufs, CEILING_TP - tp)
         out = BGM_OUT / f"{key}.mp3"
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-af", f"volume={gain:.2f}dB", "-ar", "44100", "-ac", "2",
+        filters = f"volume={gain:.2f}dB" + BGM_TAIL_FILTERS.get(key, "")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-af", filters, "-ar", "44100", "-ac", "2",
                         "-c:a", "libmp3lame", "-b:a", BITRATE, "-map_metadata", "-1", "-id3v2_version", "0", str(out)], check=True)
         report[key] = {"source": sid, "input_lufs": lufs, "input_true_peak_db": tp, "gain_db": round(gain, 2)}
     return report

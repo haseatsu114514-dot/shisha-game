@@ -530,7 +530,8 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
 {
   const source = name => readFileSync(new URL(`../js/${name}`, import.meta.url), "utf8");
   const trial = source("chapters/ch4-beach-trial.js") + source("chapters/ch4-beach-trial-cast.js"), main = source("main.js");
-  assert.match(main, /get\("trial"\) === "beach"[\s\S]{0,200}import\("\.\/chapters\/ch4-beach-trial\.js"\)/, "opened only by ?trial=beach");
+  assert.match(main, /const trialMode = new URLSearchParams\(location\.search\)\.get\("trial"\)/, "trial mode comes from the query");
+  assert.match(main, /(?:get\("trial"\)|trialMode) === "beach"[\s\S]{0,200}import\("\.\/chapters\/ch4-beach-trial\.js"\)/, "opened only by ?trial=beach");
   for (const file of ["chapters/ch4-beach.js", "chapters/ch4.js"]) assert(!source(file).includes("ch4-beach-trial"), `${file} does not use the trial`);
   assert(!/\bsave\(|saveToSlot|autoSaveResult|commitChapterFourBeach|localStorage/.test(trial), "the trial never saves or commits the beach");
   for (const fn of ["chapterFourBeachScript(present, DB.dialogues)", "chapterFourBeachGroupCostume(present)", "chapterFourBeachInvitees(state, present)",

@@ -58,3 +58,32 @@ test('declared kills stay explicit and limited, no inferred declaration from tap
 test('versus decisions and histories match the canonical deterministic match',()=>{for(const difficulty of ['easy','normal','hard']){const s=new AxePullSession({mode:'versus',difficulty});let match=createMatch(difficulty,11,'rec');let guard=0;while(s.phase!=='summary'&&guard++<100){if(s.actor==='player'&&s.phase==='aim'){s.aimAt({x:0,y:0});pull(s);} const pending=s.pending;assert(pending);match=takeTurn(match,s.actor,{...pending.aim,power:pending.power,called:pending.called,baseAim:pending.baseAim,sway:pending.sway});s.impact();s.next();assert.deepEqual(s.match,match);}assert.equal(s.phase,'summary');assert.equal(turnOf(match),null);assert(s.result(true).match.winner);}});
 test('sudden death follows canonical calls without adding normal throws',()=>{const s=new AxePullSession({mode:'versus'});let m=createMatch('normal',11,'rec');for(let i=0;i<10;i++){m=takeTurn(m,'player',{x:0,y:0,power:.62});m=takeTurn(m,'opponent',{x:0,y:0,power:.62});}s.match=m;s.shots=m.player;s.phase='result';s.next();assert(s.suddenDeath);assert.equal(s.called,'upper-left');s.aimAt(KILLS[0]);pull(s);s.impact();assert.equal(s.shots.length,10);assert.equal(s.match.suddenDeath.length,1);assert.equal(s.match.suddenDeath[0].player.called,'upper-left');s.next();assert.equal(s.actor,'opponent');const ai=planOpponent(s.match);assert.deepEqual(s.pending.aim,{x:ai.x,y:ai.y});s.impact();s.next();assert(['aim','summary'].includes(s.phase));});
 test('invalid options do not unlock secret opponent',()=>{for(const option of [{mode:'x'},{division:'x'},{mode:'versus',difficulty:'secret'},{seed:-1},{steady:.1}])assert.throws(()=>new AxePullSession(option),RangeError);});
+// 2026-12-05 #4867（オーナー「PC（マウス）だとフリックの勢いが付かない。飛ばないことがある」）:
+// マウスは上へ振ってから減速して止まり、少し遅れてボタンを離す（止まっている間は pointermove が来ない）。
+// 勢いは頂点までのいちばん速い区間で測るので、離す前に止まっても・減速しても、振った速さで投げる。
+const mouseDrag=(speed,{height=720,pause=0,hz=60,decel=120}={})=>{
+ // 一定の速さで振り、最後の decel ms で止まるまで減速する（60Hz の pointermove）。止まった後は点が来ず、pause 後に離す
+ const pts=[],step=1000/hz;let t=0,y=600;pts.push({t,x:400,y});
+ for(;t<150;){t+=step;y-=speed*height*step/1000;pts.push({t,x:400,y});}
+ for(let u=step;u<=decel;u+=step){t+=step;y-=speed*height*step/1000*(1-u/decel);pts.push({t,x:400,y});}
+ pts.push({t:t+pause,x:400,y});return pts;};
+test('a mouse that slows and stops before the button is released keeps the flick strength',()=>{
+ const atSpeed=flickPower(stroke(FLICK.base,{height:720,ms:200}),720).raw;
+ for(const pause of [0,60,120,250,600]){
+  const r=flickRead(mouseDrag(FLICK.base,{pause}),720);
+  assert(r.throw,`a stop of ${pause} ms before release still throws (${JSON.stringify(r)})`);
+  assert(Math.abs(r.throw.raw-atSpeed)<.02,`the swing speed decides the strength, not the stop: ${r.throw.raw} at ${pause} ms`);
+ }
+ // タッチと同じ速さで振れば、マウスでも同じ強さ（画面の高さで割る）
+ const touch=flickPower(stroke(FLICK.base,{height:844,ms:120,steps:8}),844).raw;
+ assert(Math.abs(flickRead(mouseDrag(FLICK.base,{pause:180}),720).throw.raw-touch)<.02);
+ // 速く振ってから遅く上まで動かしても、速く振った所の勢い
+ const late=[...stroke(FLICK.base,{height:720,ms:150,steps:9})];
+ const top=late.at(-1);for(let i=1;i<=10;i++)late.push({t:top.t+i*40,x:top.x,y:top.y-i*2});
+ assert(Math.abs(flickPower(late,720).raw-.62)<.02,'a slow finish after a fast swing keeps the fast swing');
+});
+test('flicking up and coming back more than halfway before release is a silent cancel',()=>{
+ const up=stroke(FLICK.base*1.5,{height:720,ms:120,steps:6}),top=up.at(-1),rise=up[0].y-top.y;
+ assert.deepEqual(flickRead([...up,{t:top.t+60,x:top.x,y:top.y+rise*.6}],720),{miss:null},'more than half back is a return');
+ assert(flickRead([...up,{t:top.t+60,x:top.x,y:top.y+rise*.3}],720).throw,'a small fall-back after the flick still throws');
+});

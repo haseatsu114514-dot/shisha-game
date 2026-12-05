@@ -153,16 +153,20 @@ reset();
 
 // 新着だけを送り主ごとにまとめる。最初の通知を開いたあとは、地図に戻るまで次を待つ。
 reset();
-state.inbox.push(item(invitation("old", "naru")), item(invitation("a", "minto")),
+const readWhileAway = item(invitation("later", "minto"));
+state.inbox.push(item(invitation("old", "naru")), item(invitation("a", "minto")), readWhileAway,
   item(invitation("b", "rio")), item(invitation("c", "rio")));
 const opened = [], timers = [];
 const savedDocument = context.document, savedTimeout = context.setTimeout;
 context.document = { body: { dataset: { screen: "map" } }, querySelector: () => true };
 context.setTimeout = (fn, ms) => { timers.push({ fn, ms }); return timers.length; };
-phone.pushNotice(3, { onOpen: sender => opened.push(sender) });
+phone.pushNotice(4, { onOpen: sender => opened.push(sender) });
 const notice = find(layers.toasts, "lime-notice");
 assert.equal(notice.tag, "button");
-assert.equal(notice.querySelectorAll(".lp-text")[0].text, "新着メッセージが2件あります");
+assert.equal(notice.querySelectorAll(".lp-sender")[0].text, "rioから");
+assert.equal(notice.querySelectorAll(".lp-meta")[0].text, "いま");
+assert.equal(notice.querySelectorAll(".lp-text")[0].text, "メッセージが2件届いています");
+assert.doesNotMatch(notice["aria-label"], /今日、会える/);
 assert.equal(layers.toasts.children.length, 1);
 notice.onclick(); notice.onclick();
 assert.deepEqual(opened, ["rio"]); assert.equal(notice.parent, null);
@@ -170,14 +174,30 @@ context.document.body.dataset.screen = "vn";
 const resumeNotices = timers.find(timer => timer.ms === 0).fn;
 resumeNotices();
 assert.equal(layers.toasts.children.length, 0);
+readWhileAway.read = true;
 context.document.body.dataset.screen = "map";
 resumeNotices();
 const secondNotice = find(layers.toasts, "lime-notice");
-assert.equal(secondNotice.querySelectorAll(".lp-text")[0].text, "新着メッセージが1件あります");
+assert.equal(secondNotice.querySelectorAll(".lp-sender")[0].text, "mintoから");
+assert.equal(secondNotice.querySelectorAll(".lp-meta")[0].text, "いま");
+assert.equal(secondNotice.querySelectorAll(".lp-text")[0].text, "メッセージが届いています");
 secondNotice.onclick();
 assert.deepEqual(opened, ["rio", "minto"]);
 resumeNotices();
 assert.equal(layers.toasts.children.length, 0, "古い未読は再通知しない");
+
+// 初日の期限を知らせる時も、本文は開いたトークで読む。
+reset({ day: 1 });
+const firstDayMessage = allMessages.find(m => m.id === "L21");
+state.inbox.push(item(firstDayMessage));
+phone.pushNotice(1, { onOpen: sender => opened.push(sender) });
+const dayOneNotice = find(layers.toasts, "lime-notice");
+assert.equal(dayOneNotice.querySelectorAll(".lp-meta")[0].text, "返信は今日中");
+assert.equal(dayOneNotice.querySelectorAll(".lp-text")[0].text, "メッセージが届いています");
+assert.match(dayOneNotice["aria-label"], /スミさんのLIMEは今日中なら返信できます/);
+dayOneNotice.onclick();
+assert.equal(opened.at(-1), "sumi");
+assert.equal(state.inbox[0].dayOneHintShown, true);
 context.document = savedDocument;
 context.setTimeout = savedTimeout;
 

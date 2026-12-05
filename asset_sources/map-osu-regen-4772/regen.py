@@ -20,6 +20,9 @@ python3 regen.py expand <原画> --size 2560x1440 [--n 2]  街を0.85倍に縮�
 python3 regen.py shops <広げた昼> --size 2560x1440 [--n 2]  店の外観を、内装の背景と台詞で決まっている姿に合わせる
                                     → originals/shops_NN.png（2026-12-05 オーナー「内装や外装が決まってる店はそれを守りたい
                                     窓がある店なら景色とか」「背景を見ると2Fかなって店もある」）
+python3 regen.py plants <昼> --size 2560x1440 [--n 2]  緑を本物の日本の繁華街らしく減らす（2026-12-05 オーナー「謎植物多い」）
+                                    → originals/plants_NN.png（建物・道・店・名所は動かさない）
+python3 regen.py terrace <昼> --size 2560x1440 [--n 2]  緑を減らした地図で、喫茶こはくのテラスの木（木陰の席）だけを戻す
 python3 regen.py tall <昼> --size 2048x2048 [--n 2]  縦画面の全体表示用に、16:9の地図を正方形の真ん中に置いて上下を描き足す
                                     → originals/tall_NN.png（2026-12-05 オーナー「全体にしたときに縦幅の余白を埋めたい」）
 python3 regen.py night <正方形の昼> --size 2048x2048 --night-ref night_11.png  正方形の夜（照明の手本は16:9の夜）
@@ -273,14 +276,43 @@ SHOPS = ("Image 1 is the daytime city map of a Japanese visual novel game: a han
          "{places}\n\n"
          "No icons, map pins, labels, readable text, letters, numbers or logos anywhere in the picture (sign panels and the "
          "chalkboards stay plain). No shisha, hookah or water-pipe equipment.")
+# 緑の決まり（オーナー「謎植物多い」2026-12-05）。同じ形の丸い木が道・交差点・広場・屋上・店先に散らばっていた
+GREENERY = ("Greenery must look like a real dense Japanese downtown, where trees are few: trees only inside parks, in the temple "
+            "and shrine grounds, along the riverbank, and as one tidy row of street trees along the one or two widest avenues; "
+            "small hedges and garden shrubs only inside the fences of detached houses. No tree or bush may stand in a road, "
+            "an intersection, a crosswalk, a car park, the middle of a plaza or pavement, on a rooftop or in front of a shop "
+            "entrance; no rows of trees along ordinary narrow streets; no weeping willows, no flowering bushes, no vegetable "
+            "plots, no potted plants scattered along pavements; no identical round lollipop-shaped trees repeated everywhere.")
+PLANTS = ("Image 1 is the finished daytime city map of a Japanese visual novel game: a hand-painted isometric bird's-eye view of "
+          "a Japanese downtown. Repaint the whole map as the same finished illustration with the same framing, camera angle, "
+          "lighting and painted style. Keep every street, building, shop front, vehicle and these landmarks exactly where and "
+          "as they are: {landmarks}. Keep the ivy-covered windowless building with the crimson door and the two small potted "
+          "trees at its entrance, and the trees shading the terrace seats of the coffee shop with the red scalloped awning.\n\n"
+          "Change only the plants: remove the scattered trees, bushes and potted plants that do not belong, and paint the "
+          "pavement, asphalt, plaza paving or ground that would be under them, so the town looks more built-up and less "
+          "green. {greenery}\n\n"
+          "No icons, map pins, labels, readable text, letters, numbers or logos anywhere in the picture (sign panels stay "
+          "plain). No shisha, hookah or water-pipe equipment.")
+
+# plants で喫茶こはくのテラスの木まで消えた時に戻す（ch1_spots「大きな窓の外はテラス席。木の葉ごしに」）。位置は 16:9 の地図の割合
+TERRACE_AT = (60, 72)
+TERRACE = ("Image 1 is the finished daytime city map of a Japanese visual novel game: a hand-painted isometric bird's-eye view "
+           "of a Japanese downtown. Repaint it as the same finished illustration with the same framing, camera angle, lighting "
+           "and painted style, keeping every street, building, shop front, vehicle, plant and landmark exactly where and as "
+           "they are. Change only one thing: the retro coffee shop with the red scalloped awning, at about {x}% from the left "
+           "and {y}% from the top, has a fenced terrace with round tables and chairs; add two leafy deciduous trees growing "
+           "inside that terrace fence, so their canopies shade the terrace tables and the seats are seen through the leaves. "
+           "Do not add any other tree or plant anywhere. No icons, map pins, labels, readable text, letters, numbers or "
+           "logos anywhere in the picture. No shisha, hookah or water-pipe equipment.")
+
 # 縦画面の全体表示用の正方形の地図。16:9の地図（幅いっぱい）を縦の真ん中に置き、上下を描き足す。
 # 16:9 の地図の座標 y（%）は、正方形では TALL_TOP + y * TALL_SPAN / 100 になる（remake/js/looks/vertical/map.js と同じ値）
 TALL = (2048, 2048)
 TALL_TOP, TALL_SPAN = 21.875, 56.25
 TALL_AREAS = ("along the top, beyond the elevated railway and the river: more ordinary city blocks of offices and apartment "
-              "buildings, a few small parks and the river with a bridge continuing to the edge; along the bottom: the quiet "
-              "residential district continues, with low houses, small apartment buildings, gardens, a small playground, a "
-              "tree-lined avenue and a little canal with a footbridge")
+              "buildings, one small park and the river with a bridge continuing to the edge; along the bottom: the quiet "
+              "residential district continues, with low houses and small apartment buildings packed close together along "
+              "narrow streets, one small playground and a little canal with a footbridge")
 TALL_PROMPT = ("Image 1 is the finished daytime city map of a Japanese visual novel game: a hand-painted isometric bird's-eye "
                "view of a Japanese downtown. It fills the full width of a square canvas, and the plain grey bands above and "
                "below it (each about 22% of the height) are empty. Repaint the whole square canvas as one finished, seamless "
@@ -292,7 +324,7 @@ TALL_PROMPT = ("Image 1 is the finished daytime city map of a Japanese visual no
                "no visible seam: continue every street, the elevated railway, the train and the river where they reach the "
                "old edge, on the same isometric grid and at the same scale. New areas: {areas}. The new areas are ordinary "
                "parts of the same town: nothing in them may look like a shop to visit, a landmark, a tower, a temple, a "
-               "shrine, a stadium or a big sign.\n\n"
+               "shrine, a stadium or a big sign. {greenery}\n\n"
                "No icons, map pins, labels, readable text, letters, numbers or logos anywhere in the picture (sign panels "
                "stay plain). No shisha, hookah or water-pipe equipment.")
 NIGHT = ("Image 1 is the finished daytime city map of a Japanese visual novel game. Image 2 is an older night version of the same "
@@ -483,13 +515,29 @@ def shops(args):
         print("\n".join(pool.map(lambda _: call(files, prompt, args, "shops"), range(args.n))))
 
 
+def plants(args):
+    d = Image.open(ROOT / "originals" / args.names[0]).convert("RGB")
+    prompt = PLANTS.format(landmarks=LANDMARKS, greenery=GREENERY)
+    files = [("image[]", (args.names[0], png(d), "image/png"))]
+    with ThreadPoolExecutor(args.n) as pool:
+        print("\n".join(pool.map(lambda _: call(files, prompt, args, "plants"), range(args.n))))
+
+
+def terrace(args):
+    d = Image.open(ROOT / "originals" / args.names[0]).convert("RGB")
+    prompt = TERRACE.format(x=TERRACE_AT[0], y=TERRACE_AT[1])
+    files = [("image[]", (args.names[0], png(d), "image/png"))]
+    with ThreadPoolExecutor(args.n) as pool:
+        print("\n".join(pool.map(lambda _: call(files, prompt, args, "terrace"), range(args.n))))
+
+
 def tall(args):
     W, H = TALL
     src = Image.open(ROOT / "originals" / args.names[0]).convert("RGB")
     bh = round(H * TALL_SPAN / 100)
     canvas = Image.new("RGB", TALL, (160, 160, 160))
     canvas.paste(src.resize((W, bh), Image.LANCZOS), (0, round(H * TALL_TOP / 100)))
-    prompt = TALL_PROMPT.format(landmarks=LANDMARKS, areas=TALL_AREAS)
+    prompt = TALL_PROMPT.format(landmarks=LANDMARKS, areas=TALL_AREAS, greenery=GREENERY)
     files = [("image[]", ("tall_canvas.png", png(canvas), "image/png"))]
     with ThreadPoolExecutor(args.n) as pool:
         print("\n".join(pool.map(lambda _: call(files, prompt, args, "tall"), range(args.n))))
@@ -515,7 +563,7 @@ def export(args):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["guide", "day", "fix", "fit", "blend", "hires", "flat", "pixel", "night", "expand", "shops", "tall", "export", "export_tall"])
+    ap.add_argument("mode", choices=["guide", "day", "fix", "fit", "blend", "hires", "flat", "pixel", "night", "expand", "shops", "plants", "terrace", "tall", "export", "export_tall"])
     ap.add_argument("names", nargs="*")
     ap.add_argument("--model", default="gpt-image-2.6-sunburst")
     ap.add_argument("--quality", default="high")
@@ -527,7 +575,7 @@ def main() -> int:
     if args.mode == "guide":
         print(guide())
     else:
-        {"day": day, "fix": fix, "fit": fit, "blend": blend, "hires": hires, "flat": flat, "pixel": pixel, "night": night, "expand": expand, "shops": shops, "tall": tall, "export": export,
+        {"day": day, "fix": fix, "fit": fit, "blend": blend, "hires": hires, "flat": flat, "pixel": pixel, "night": night, "expand": expand, "shops": shops, "plants": plants, "terrace": terrace, "tall": tall, "export": export,
          "export_tall": export_tall}[args.mode](args)
     return 0
 

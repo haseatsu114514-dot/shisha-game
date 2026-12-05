@@ -142,10 +142,11 @@ test('the live foil estimate lands on the confirmed foil score at the last punch
       const offset = Math.max(-15, Math.min(15, bias + spread * (random() - .5) * 2));
       const shallow = random() < shallowRate;
       const d = Math.abs(offset);
+      const kind = d <= 3.6 ? 'perfect' : d <= goodWin ? 'good' : 'rough';
       ring.taken[k] = true;
       ring.holes.push({ a: ring.phase + k * 2 * Math.PI / ring.targets + offset * DEG, d, k,
-        size: shallow ? foil.HOLE_SIZES.shallow : foil.HOLE_SIZES.small, kind: d <= 4.2 ? 'perfect' : d <= goodWin ? 'good' : 'rough' });
-      if (shallow) tally.shallow++; else tally[d <= 4.2 ? 'perfect' : d <= goodWin ? 'good' : 'rough']++;
+        size: shallow ? foil.HOLE_SIZES.shallow : foil.HOLE_SIZES.small, kind });
+      if (shallow) tally.shallow++; else tally[kind]++;
       last = foil.liveFoilProgress(rings, goodWin, .6);
     }
     const confirmed = foil.evaluateFoil(rings, tally, .6, goodWin);

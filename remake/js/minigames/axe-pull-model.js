@@ -22,8 +22,13 @@ export function boardPoint(p) {
 }
 /** 本編の投げ方（2026-11-12 オーナー「最後に投げる時はフリップで弾いて前に弾く感じ。実際に斧を投げるような感じで」）:
  *  的に触れた所が狙い。そこから上（前）へ素早く弾いて離すと投げる。
- *  - 強さ: 離す直前 window ms の上向きの速さ（画面の高さ／秒）。base で回転がちょうど（POWER.ideal）、速さが2倍・半分になるごとに perDouble だけ強く・弱く。
+ *  - 強さ: スワイプの勢い＝弾きの頂点までの間で、window ms 以上の区間の上向きの速さ（画面の高さ／秒）のいちばん速いところ。
+ *    base で回転がちょうど（POWER.ideal）、速さが2倍・半分になるごとに perDouble だけ強く・弱く。
  *    速さは見た目の量なので対数で取る（適正の帯 0.54〜0.70 ＝ base の 0.71〜1.41 倍の速さ）。
+ *    2026-12-05 #4867（オーナー「PC（マウス）だとフリックの勢いが付かない。飛ばないことがある」）: 以前は「離す直前 window ms」だけで測っていた。
+ *    マウスは上へ振ってから止まり、少し遅れてボタンを離すので、離す直前は減速中か止まっている（止まっている間は pointermove が来ない）。
+ *    止まりが window を超えると区間の動きが 0 になって黙って取り消し、超えなくても減速した遅い速さになっていた。
+ *    タッチは動かしたまま指を離すので差が出ていた。いちばん速い区間で測ると、離す前に止まっても・減速しても、振った勢いがそのまま残る。
  *  - 左右の流れ: 弾いた向きの傾き（tan = tilt、±1 で 45°）が横方向の投げになる（2026-11-22 オーナー要望）。
  *    少し斜めなら少し、大きく斜めなら大きく横へ流れ、着地点が横へずれる（板の外＝外れもありうる）。
  *    tilt から着地点までの換算（drift）は axe.js 側（AXE_FEEL.flick.drift）。lean は従来の小さいぶれ量（tilt × lean）で互換用に残す。
@@ -41,9 +46,9 @@ export function flickRead(samples, height) {
   if (!Array.isArray(samples) || samples.length < 2 || !Number.isFinite(height) || height <= 0) return { miss: null };
   if (!samples.every(s => s && [s.t, s.x, s.y].every(Number.isFinite))) return { miss: null };
   const first = samples[0], release = samples.at(-1);
-  // 指を離す直前の停止や小さな戻りは、直近の弾きの頂点までで測る。
+  // 離す前の停止（長さは問わない。マウスは止めてからボタンを離す）や小さな戻りは、弾きの頂点までで測る。
   let end = samples.length - 1;
-  for (let i = end - 1; i > 0 && release.t - samples[i].t <= FLICK.window; i--) {
+  for (let i = end - 1; i > 0; i--) {
     const sample = samples[i];
     if (sample.y <= samples[end].y && release.y - sample.y <= height * FLICK.tapRise) end = i;
   }
@@ -51,10 +56,21 @@ export function flickRead(samples, height) {
   const rise = (first.y - last.y) / height;
   if (rise <= -FLICK.minRise) return { miss: "down" };
   if (rise < FLICK.shortRise) return { miss: rise >= FLICK.tapRise ? "shallow" : null };
-  // 離す直前 window ms の区間（その区間より前の最後の点から）で速さと向きを測る。点が1つしか無ければ全体で測る。
-  let from = 0;
-  for (let i = end - 1; i >= 0; i--) if (last.t - samples[i].t >= FLICK.window) { from = i; break; }
-  const a = samples[from], dt = last.t - a.t, dy = a.y - last.y, dx = last.x - a.x;
+  // 上へ弾いた後、半分より多く下へ戻してから離したら、戻した＝取り消し（以前は離す直前の下向きの動きで取り消しになっていた）
+  let top = first.y;
+  for (const s of samples) top = Math.min(top, s.y);
+  if (release.y - top > (first.y - top) / 2) return { miss: null };
+  // 頂点までの各点で終わる window ms 以上の区間（その区間より前の最後の点から）の速さを比べ、いちばん速い区間で速さと向きを測る。
+  // 全体が window より短い弾きは全体で測る（以前と同じ）。区間は必ず window 以上あるので、点の間隔の揺れで速さが跳ねない。
+  let best = { a: first, b: last, speed: last.t > first.t ? (first.y - last.y) / (last.t - first.t) : -Infinity };
+  // 時刻順なので、区間の始まり（window 以上前の最後の点）は j とともに前へしか進まない
+  for (let j = 1, i = -1; j <= end; j++) {
+    while (i + 1 < j && samples[j].t - samples[i + 1].t >= FLICK.window) i++;
+    if (i < 0) continue;
+    const a = samples[i], b = samples[j], speed = (a.y - b.y) / (b.t - a.t);
+    if (speed > best.speed) best = { a, b, speed };
+  }
+  const { a, b } = best, dt = b.t - a.t, dy = a.y - b.y, dx = b.x - a.x;
   if (!(dt > 0) || !(dy > 0)) return { miss: null };
   const lean = dx / dy;
   if (Math.abs(lean) > FLICK.wildLean) return { miss: "lean" };

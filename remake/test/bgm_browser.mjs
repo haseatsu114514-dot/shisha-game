@@ -30,7 +30,7 @@ try {
     window.__configTest = (await import("./js/core/state.js")).config;
     window.__configTest.bgmVolume = .5;
   });
-  for (const [key, gain, duration] of [["bgm_tournament_edm", .51, 70.99], ["bgm_tournament_craft", .67, 115.91]]) {
+  for (const [key, gain, duration] of [["bgm_tournament_edm", .51, 66.77], ["bgm_tournament_craft", .67, 115.91]]) {
     await page.evaluate((key) => window.__audioTest.playBgm(key), key);
     await page.waitForFunction(([key, gain]) => {
       const a = window.__bgmElements.at(-1);

@@ -12,7 +12,7 @@ class Audio {
   emit(type) { for (const fn of [...this.listeners.get(type) || []]) fn(); }
   load() { this.loads = (this.loads || 0) + 1; }
   removeAttribute(name) { if (name === "src") this.src = ""; }
-  play() { this.plays++; return Promise.resolve(); }
+  play() { this.plays++; this.paused = false; return Promise.resolve(); }
   pause() { this.paused = true; }
 }
 class AudioContext {
@@ -47,6 +47,15 @@ audio.unlockAudio(); // タイトル曲は最初の操作を受けてから再�
 audio.playBgm("title"); await flush();
 assert.equal(elements.length, 1); assert.equal(title.plays, 1); assert.equal(title.loop, true);
 now = 1500; frames.splice(0).forEach(fn => fn()); assert.equal(title.volume, .5);
+// A slow title MP3 must be allowed to stream after the tap, even past the speculative timeout.
+audio.stopBgm(0);
+const slowTitleReady = audio.preloadBgm("title");
+audio.playBgm("title"); await flush();
+const slowTitle = elements.at(-1);
+assert.equal(slowTitle.plays, 1, "request playback on the preloaded element before canplay");
+timeout(); assert.equal(await slowTitleReady, false);
+assert.equal(slowTitle.src, "/title.mp3", "a preload timeout must not discard the active title stream");
+assert.equal(slowTitle.paused, false, "the active stream was not paused");
 // Already requested, still loading: scene gate waits on the same element, no second fetch/player.
 audio.playBgm("city"); const city = elements.at(-1), count = elements.length;
 let citySettled = false; const cityReady = audio.preloadBgm("city").then(v => { citySettled = true; return v; });
