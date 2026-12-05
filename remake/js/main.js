@@ -190,6 +190,8 @@ async function warmUp() {
   // Foreground scene entry already requests its own fonts/data/images. Speculation
   // must yield before each job, and stop if START/LOAD changes its owner.
   const jobs = [
+    // 第1章のモジュールも先読みする（「はじめから」を押した時に読み込み待ちでタイトルが残らないように。#4804）
+    () => import("./chapters/ch1.js"),
     () => loadDeferredDialogues(),
     // 店ロゴ・顔アイコン・地図の部品は、地図を開くときに uiArtReady と storeLogosReady が読む。
     () => imageReady(uiThemeFrame(document.documentElement.dataset.uiTheme), 15000, { keep: true }),

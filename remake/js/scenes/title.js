@@ -331,18 +331,23 @@ export function showTitle(preparedArt = null) {
         options: [{ label: "はじめから遊ぶ", value: true, primary: true, test: "confirm-new" }, { label: "やめる", value: false, test: "cancel-new" }],
       }))) { refresh(); return; }
       if (!current()) return;
-      const chapter = await loadFirstChapter();
-      if (!chapter || !current()) return;
-      const now = peekResumeSaveEntry();
-      if (now?.key !== saved?.key || now?.raw !== saved?.raw) {
-        toast("別のタブでオートセーブが更新されました。内容を確認してから、もう一度選んでください。", { kind: "warn" });
-        refresh();
-        return;
-      }
       leaving = true;
-      newGame(saved?.autoRaw ?? null);
-      clearLog(); // 前の周・別セーブの会話LOGを持ち込まない（#1912）
-      void titleStartFade(() => { stopBgm(0); chapter.startNewGame(); }); // 暗転の頂点で開始（ゲーム本体の完了は待たない）
+      // 章の読み込みは暗転の中で待つ（読み込みの間、タイトルが残って見えないように。#4804）
+      void titleStartFade(async () => {
+        const chapter = await loadFirstChapter();
+        if (!chapter) { leaving = false; refresh(); return; }
+        const now = peekResumeSaveEntry();
+        if (now?.key !== saved?.key || now?.raw !== saved?.raw) {
+          toast("別のタブでオートセーブが更新されました。内容を確認してから、もう一度選んでください。", { kind: "warn" });
+          leaving = false;
+          refresh();
+          return;
+        }
+        newGame(saved?.autoRaw ?? null);
+        clearLog(); // 前の周・別セーブの会話LOGを持ち込まない（#1912）
+        stopBgm(0);
+        chapter.startNewGame(); // 開始後の本編の完了は待たない
+      });
     }, "title-new");
   const cycleItems = (cycleMeta?.unlocked === true ? [item("NEXT CYCLE", cyclePkg ? `${cyclePkg.fromCycle + 1}周目をはじめる` : "次の周目をはじめる", async () => {
       const chapter = await loadFirstChapter();
@@ -415,7 +420,7 @@ export function showTitle(preparedArt = null) {
       skipClick = false;
       event.preventDefault(); event.stopPropagation();
     }, true);
-    globalThis.setTimeout?.(() => root.classList.add("is-ready"), 1350);
+    globalThis.setTimeout?.(() => root.classList.add("is-ready"), 1650); // 行の登場（0.85s + 段差 + 0.34s）が終わるまで待つ
   }
   debugTapToggle(root.querySelector(".title-ver"));
   showScreen("title", root);
@@ -435,6 +440,7 @@ export function showTitle(preparedArt = null) {
     artNode.style.backgroundImage = `url("${loaded.url}")`;
     if (reused) artNode.classList.add("shown");
     artNode.classList.add("ready");
+    root.classList.add("art-in"); // 絵が置けてからメニューの登場を始める（タイトルより先にUIが出ないように。#4804）
     // 「読込待ち」と「アニメ時間」を分けて計測し、window.__titleArtTiming で参照できるようにする。
     const loadWaitMs = Math.round(performance.now() - requested);
     const timing = { character: loaded.character, file: loaded.file, loadWaitMs, animMs: null };
