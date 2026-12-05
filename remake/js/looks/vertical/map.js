@@ -26,7 +26,8 @@ const spotDef = (id) => { try { return spotsModule?.spotById(id) || null; } catc
 const MAP_ASPECT = 16 / 9;
 const CROSS_AXIS_WEIGHT = 2.5;
 // 縦画面では、橙須の地図に上下へ街を描き足した正方形の絵を使い、全体表示で上下を空けない（MSV07）。
-// 本編（横画面の地図・会話の背景）は 16:9 の絵のまま。ピンの座標は 16:9 の地図の割合で持ち、正方形の真ん中の帯へ写す。
+// 本編（横画面の地図・会話の背景）は 16:9 の絵のまま。正方形の絵では店を上下へ散らして描き直したので（MSV09）、
+// 橙須の配置（map-places.js の HOME_PINS）は正方形の絵の座標で持つ。ほかのピンの座標は 16:9 の割合で、正方形の真ん中の帯へ写す。
 // 帯の位置は asset_sources/map-osu-regen-4772/regen.py の TALL_TOP・TALL_SPAN と同じ。
 const TALL_MAP = /bg_osu_map_(day|night)\.(webp|png)(?=$|[?#])/;
 const TALL_BAND = { top: 21.875, span: 56.25 };
@@ -100,10 +101,15 @@ function pinPosition(pin) {
   return { x, y };
 }
 
-/** ピンを置く位置（16:9 の地図の割合）。地域ごとの配置（map-places.js）があればそれを使う。 */
-function spotPosition(pin, region = pin.closest(".map")?.dataset.region || "home") {
+/**
+ * ピンを置く位置（表示する地図の絵の割合）。地域ごとの配置（map-places.js）があればそれを使う。
+ * 橙須の配置は縦画面用の正方形の絵の座標（MSV09）。ほかは 16:9 の地図の座標で、正方形の絵では真ん中の帯へ写す。
+ */
+function spotPosition(pin, band, region = pin.closest(".map")?.dataset.region || "home") {
   const position = regionPinPosition(region, pin.dataset.spot);
-  return position ? { x: position[0], y: position[1] } : pinPosition(pin);
+  const at = position ? { x: position[0], y: position[1] } : pinPosition(pin);
+  if (!position || region !== "home") return onMap(at, band);
+  return band ? at : { x: at.x, y: Math.min(96, Math.max(4, (at.y - TALL_BAND.top) * 100 / TALL_BAND.span)) };
 }
 
 /**
@@ -158,7 +164,7 @@ function readPins(source, band) {
       storeSign: pin.dataset.storeSign === "true",
       objective: pin.dataset.objective || "",
       objectiveOrder: Number(pin.dataset.objectiveOrder ?? Infinity),
-      ...onMap(spotPosition(pin, region), band),
+      ...spotPosition(pin, band, region),
       speech: peopleRow ? speech.replace(peopleRow.getAttribute("aria-label"), `在店：${people.map(person => person.name).join("、")}`) : speech,
     };
   });
@@ -618,7 +624,7 @@ export function createMapScene(frame) {
       if (revealSpot) { listOpen = false; overview = false; }
     }
     // 出てくるピンへ寄る位置は、そのピンを描く位置と同じ（地域ごとの配置・正方形の帯）
-    revealPosition = liveReveal ? onMap(spotPosition(liveReveal), band) : null;
+    revealPosition = liveReveal ? spotPosition(liveReveal, band) : null;
     view.classList.toggle("revealing", !!revealSpot);
     frame.telop.classList.toggle("map-revealing", !!revealSpot);
     const unlockText = textOf(map.querySelector(".map-unlock-notice"));

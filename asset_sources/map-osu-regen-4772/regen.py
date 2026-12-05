@@ -36,7 +36,7 @@ python3 regen.py export <昼> <夜>   採用した2枚を原画 assets/backgroun
 キーは環境変数 OPENAI_API_KEY。
 """
 from __future__ import annotations
-import argparse, base64, hashlib, io, json, os, subprocess, sys, time
+import argparse, base64, hashlib, io, json, math, os, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import requests
@@ -327,6 +327,122 @@ TALL_PROMPT = ("Image 1 is the finished daytime city map of a Japanese visual no
                "shrine, a stadium or a big sign. {greenery}\n\n"
                "No icons, map pins, labels, readable text, letters, numbers or logos anywhere in the picture (sign panels "
                "stay plain). No shisha, hookah or water-pipe equipment.")
+# 縦長の地図でスポットを上下へ散らす（MSV09・オーナー「今元のサイズで作ってた関係で中央に集まっているので」2026-12-05）。
+# 動かす店の建物の中心（正方形の地図の割合）。駅・観音堂・tonari・喫茶こはく・家はそのまま
+SPREAD_AT = {"choizap": (12, 12), "shop": (45, 12), "naru": (62, 22), "shishark": (88, 17),
+             "ch5_to_tokyo": (12, 82), "minto": (33, 77), "axe_bar": (50, 88), "adam": (67, 80), "c_station": (86, 82)}
+SQUARE_LANDMARKS = ("the river with its bridge at the top left; the small park at the top; the station on the elevated railway "
+                    "left of the top centre; the tall lattice TV tower and the oval glass-roofed plaza with the park trees "
+                    "right of the centre; the large red-and-grey Buddhist temple (Kannon hall) with its grounds, trees and "
+                    "red torii gate on the left; the cross-shaped glass-roofed shopping arcade in the centre with the giant "
+                    "white beckoning-cat statue at its crossing; the small red shrine right of the centre; the tall beige "
+                    "apartment block with balconies on the right; the retro coffee shop with the red scalloped awning and "
+                    "its tree-shaded terrace below the centre; the playground and the little canal with a footbridge near "
+                    "the bottom")
+# オーナー指摘「駅の線路が少し曲がって見える」「線路が線路に見えづらく電車に見えてしまう」（2026-12-05）
+RAIL = ("Redraw the elevated railway as one perfectly straight line with no bend anywhere: it enters at the left edge at "
+        "about {y0}% from the top and leaves at the right edge at about {y1}% from the top, and the long platform canopy "
+        "of the station lies on that same straight line. Seen from this high angle its top must clearly read as railway "
+        "track: two parallel tracks, each a pair of thin shiny steel rails on dark sleepers over grey gravel ballast, with "
+        "thin overhead-wire poles along the edges. The sides of the concrete viaduct are plain light grey with no coloured "
+        "stripe. Only one short train of four cream cars with an orange stripe, with clearly shaped front and rear ends, "
+        "stands at the station platform; all the other track is empty.")
+RAIL_AT = (37, 1)
+SPREAD = ("Image 1 is the daytime city map of a Japanese visual novel game: a hand-painted isometric bird's-eye view of a "
+          "Japanese downtown. The game's map icons pasted on it on small white plates are placement markers only. Repaint "
+          "the whole square map as one finished, seamless illustration with exactly the same camera angle, framing, "
+          "lighting and painted style, keeping the street grid and these landmarks in the same places: {landmarks}.\n\n"
+          "The shops the player visits are being moved out of the crowded centre to the top and bottom of the town. "
+          "Remove every pasted icon and its white plate, and at the position of each icon paint the shop described below "
+          "in place of the ordinary building there. Each shop is a small building about the size of its neighbours, on the "
+          "same isometric grid at the same angle, with the same rooftop clutter and level of detail, its front along the "
+          "street, recognisable by its colours and street front:\n{places}\n\n"
+          "The buildings where these shops stood until now become ordinary buildings of this town (plain apartment, office "
+          "or house fronts with no special colours, awnings, glass fronts, ivy or trucks), so that each shop appears only "
+          "once:\n{old}\n\n{rail}\n\n{greenery}\n\n"
+          "No icons, map pins, labels, readable text, letters, numbers or logos anywhere in the picture (sign panels and "
+          "chalkboards stay plain). No shisha, hookah or water-pipe equipment.")
+# spread では元の場所の店も残り、同じ店が2軒ずつになった。元の場所の建物の見た目（見分けるための手がかり）
+OLD_LOOKS = {"choizap": "a white building with a glass ground floor showing gym machines",
+             "shop": "a dark grey three-storey building with a bright shop front",
+             "naru": "a grey building with a deep green awning",
+             "shishark": "a cobalt-blue shop front with a shark figure",
+             "ch5_to_tokyo": "a grey warehouse with a loading bay and a teal-cab delivery truck",
+             "minto": "a mint-green shop with a pink and white striped awning",
+             "axe_bar": "a red-brick building with big black steel-framed windows",
+             "adam": "an ivy-covered building with a crimson door",
+             "c_station": "a modern glass-fronted building with teal sofas inside"}
+DEDUPE = ("Image 1 is the finished daytime city map of a Japanese visual novel game: a hand-painted isometric bird's-eye "
+          "view of a Japanese downtown. Repaint it as the same finished illustration with exactly the same framing, camera "
+          "angle, lighting and painted style, keeping every street, building, vehicle, tree, the straight elevated railway "
+          "with its station and train, and these landmarks exactly where and as they are: {landmarks}.\n\n"
+          "Change only the buildings below. Each of them is a leftover copy of a shop that now stands elsewhere in the "
+          "town, so the same shop appears twice. Repaint each one, in the same footprint and about the same size, as an "
+          "ordinary building of this town like its neighbours: a plain small apartment, office or house in the same "
+          "white, grey and beige tones, with ordinary windows and rooftop clutter, and no special colour, no coloured "
+          "awning, no glass curtain wall, no ivy, no figure, no warehouse, loading bay or truck, nothing that stands out:\n"
+          "{old}\n\n"
+          "Keep these buildings exactly as they are, because they are the real ones:\n{keep}\n\n"
+          "No icons, map pins, labels, readable text, letters, numbers or logos anywhere in the picture. No shisha, hookah "
+          "or water-pipe equipment.")
+# 動かさない店。dedupe で tonari まで普通の建物にされたので、残す物として名指しする
+STAY_LOOKS = {(68, 49): "the narrow old three-storey corner building just right of the east end of the shopping arcade, "
+                        "with warm wooden-framed windows on its second floor (tonari)",
+              (57, 60): "the red-brown coffee shop with the red scalloped awning and the tree-shaded terrace",
+              (28, 33): "the station building under the elevated railway with its bus stop and taxis",
+              (84, 52): "the tall beige apartment block with balconies"}
+# dedupe で消えた店を1軒だけ描き戻す（建物の中心。正方形の地図の割合）
+RESTORE_AT = {"tonari": (68, 49)}
+RESTORE = ("Image 1 is the finished daytime city map of a Japanese visual novel game: a hand-painted isometric bird's-eye "
+           "view of a Japanese downtown. Repaint it as the same finished illustration with the same framing, camera angle, "
+           "lighting and painted style, keeping every street, building, shop front, vehicle, plant, the straight elevated "
+           "railway and every landmark exactly where and as they are. Change only one thing: the plain building at about "
+           "{x}% from the left and {y}% from the top, just right of the east end of the cross-shaped shopping arcade, "
+           "becomes {look}. It keeps the same footprint, size and isometric angle as now and blends into the town. Do not "
+           "change anything else. No icons, map pins, labels, readable text, letters, numbers or logos anywhere in the "
+           "picture (the chalkboard stays plain). No shisha, hookah or water-pipe equipment.")
+# 描き直しを重ねた絵は、点々のざらつき・道に並ぶポール・曲がった道が増えて崩れた（2026-12-05 オーナー「道のポールが多かったり
+# つぶつぶしてる」「道路がまっすぐではなく曲がってるの多かったり」「元の画像を加工しまくって破綻してる　地図が綺麗になるように
+# しつつ、要望を守れるよう生成してみて」）。そこで、等角の格子にそろえた配置図（plan_square）と、作り直す前の地図の画風の手本
+# から、正方形の地図を新しく描き起こす（fresh）。格子は2方向の斜線 y = a - T x（右上がり）と y = b + T x（右下がり）。
+# 座標は正方形の地図の割合。a・b は y 切片で、どちらも GRID ごとに道が通る。区画 (i, j) の中心は a = A0 + GRID (i + 0.5)、
+# b = B0 + GRID (j + 0.5) の交点
+T = math.tan(math.radians(30))
+GRID, A0, B0 = 9, 73.9, 16.1  # 十字のアーケードの2本の道（a = A0・b = B0）が真ん中 (50, 45) で交わる
+RIVER_A, RAIL_A, CANAL_B = A0 - 6 * GRID, A0 - 3 * GRID, B0 + 7 * GRID
+AVENUES = (("a", A0 + 3 * GRID), ("b", B0 + 2 * GRID))  # 並木のある広い通り
+BRIDGES = (B0 - 5 * GRID, B0 - 2 * GRID, B0 + GRID)  # 川を渡る道（ほかの右下がりの道は川岸で止まる）
+# 区画ごとの名所（区画 (i, j)、塗る色）と、目印の札を貼る店（区画 (i, j)）
+LAND_CELLS = {"park": [(-5, -5)], "temple": [(-2, 2), (-1, 2)], "tower": [(0, -4), (0, -5)], "shrine": [(0, -2)],
+              "home": [(3, -1)], "playground": [(6, 3)]}
+PLAN_AT = {"choizap": (-5, 0), "shop": (-4, -3), "naru": (-2, -4), "shishark": (-1, -6), "station": (-3, -1),
+           "tonari": (1, -1), "cafe": (2, 1), "ch5_to_tokyo": (1, 6), "minto": (2, 4), "axe_bar": (4, 5),
+           "adam": (5, 3), "c_station": (5, 1)}
+FRESH = ("Image 1 is the layout plan of the town map of a Japanese visual novel game, drawn as flat shapes on the ground of an "
+         "isometric view: grey bands are streets (darker, wider bands are avenues), beige diamonds are city blocks, blue bands "
+         "are a river and a canal, the dark band with thin lines is an elevated railway and its pale part is the station "
+         "platform, green and coloured areas are parks and special grounds, and small white plates with icons mark special "
+         "buildings. Image 2 is the game's earlier town map: use it only as the reference for the art style, the high "
+         "bird's-eye isometric camera angle, the building scale and the level of detail.\n\n"
+         "Paint a brand-new, finished, square town map: a hand-painted isometric bird's-eye view of a Japanese downtown in "
+         "exactly the style of Image 2, with crisp clean edges, smooth clean surfaces and soft daylight. Follow Image 1 "
+         "exactly: every street, the river, the canal, the railway, the parks and every marked building in the same place. "
+         "Fill every beige block with buildings standing on the same isometric grid, their walls parallel to the streets.\n\n"
+         "Streets: every road is perfectly straight and runs exactly along one of the two diagonal directions of Image 1, "
+         "with clean dark asphalt, white lane lines and zebra crossings at the intersections; pavements are smooth light "
+         "paving. Keep street furniture sparse: only a few street lamps and utility poles; no rows of bollards, posts or low "
+         "fences along pavements, and no scattered tiny objects or dots on roads, pavements or plazas. No grainy or noisy "
+         "texture and no speckles anywhere.\n\n"
+         "Landmarks:\n{landmarks}\n\n"
+         "Places the player visits, one at each icon plate (remove every plate and icon and paint the building there, about "
+         "the size of its neighbours, on the same grid, with its front along the street):\n{places}\n\n"
+         "Districts: the upper part and the centre are a dense downtown of three- to eight-storey apartment and office "
+         "buildings in white, light grey, beige and pale pastel colours with small shops on their ground floors; the bottom "
+         "third is a quiet residential district of low two-storey houses with tiled roofs and small gardens, mixed with "
+         "small apartment buildings. {greenery}\n\n"
+         "The town fills the whole square edge to edge: no sky, no horizon, no border. No icons, map pins, labels, readable "
+         "text, letters, numbers or logos anywhere in the picture (sign panels and chalkboards stay plain). No shisha, "
+         "hookah or water-pipe equipment.")
 NIGHT = ("Image 1 is the finished daytime city map of a Japanese visual novel game. Image 2 is an older night version of the same "
          "town: use it only as the reference for the night lighting and colours. Repaint Image 1 as the same map at night: keep "
          "every street, building, shop front, landmark, tree and detail of Image 1 exactly where and as they are, with the "
@@ -543,6 +659,175 @@ def tall(args):
         print("\n".join(pool.map(lambda _: call(files, prompt, args, "tall"), range(args.n))))
 
 
+def tall_at(name: str):
+    """今の正方形の地図（tall_06）で、その店の建物の中心（BLEND_AT を広げた地図へ写し、正方形の帯へ写す）。"""
+    (x, y), _ = BLEND_AT[name]
+    sc, tx, ty = EXPAND_FIT
+    return tx + sc * x, TALL_TOP + TALL_SPAN * (ty + sc * y) / 100
+
+
+def spread_guide(name: str) -> Image.Image:
+    base = Image.open(ROOT / "originals" / name).convert("RGBA")
+    W, H = base.size
+    for shop, (x, y) in SPREAD_AT.items():
+        im = icon(PLACES[shop][1]); im.thumbnail((round(W * 0.06), round(H * 0.045)), Image.LANCZOS)
+        plate = Image.new("RGBA", (im.width + 16, im.height + 12), (0, 0, 0, 0))
+        ImageDraw.Draw(plate).rounded_rectangle([0, 0, plate.width - 1, plate.height - 1], 10, fill=(255, 252, 244, 235),
+                                                outline=(60, 40, 30, 255), width=2)
+        plate.alpha_composite(im, (8, 6))
+        base.alpha_composite(plate, (round(x * W / 100 - plate.width / 2), round(y * H / 100 - plate.height / 2)))
+    return base.convert("RGB")  # 下絵はいつでも作り直せるので保存しない
+
+
+def spread(args):
+    g = spread_guide(args.names[0])
+    places = "\n".join(f"- the {icon_name(n)} icon, at about {x}% from the left and {y}% from the top: {SHOP_LOOKS[n]}"
+                       for n, (x, y) in SPREAD_AT.items())
+    old = "\n".join(f"- at about {x:.0f}% / {y:.0f}%: {BLEND_AT[n][1]}" for n in SPREAD_AT for x, y in [tall_at(n)])
+    prompt = SPREAD.format(landmarks=SQUARE_LANDMARKS, places=places, old=old, greenery=GREENERY,
+                           rail=RAIL.format(y0=RAIL_AT[0], y1=RAIL_AT[1]))
+    files = [("image[]", ("spread_guide.png", png(g), "image/png"))]
+    with ThreadPoolExecutor(args.n) as pool:
+        print("\n".join(pool.map(lambda _: call(files, prompt, args, "spread"), range(args.n))))
+
+
+def dedupe(args):
+    d = Image.open(ROOT / "originals" / args.names[0]).convert("RGB")
+    old = "\n".join(f"- at about {x:.0f}% from the left and {y:.0f}% from the top: {OLD_LOOKS[n]}"
+                    for n in SPREAD_AT for x, y in [tall_at(n)])
+    keep = "\n".join([f"- at about {x}% / {y}%: {OLD_LOOKS[n]}" for n, (x, y) in SPREAD_AT.items()]
+                     + [f"- at about {x}% / {y}%: {look}" for (x, y), look in STAY_LOOKS.items()])
+    prompt = DEDUPE.format(landmarks=SQUARE_LANDMARKS, old=old, keep=keep)
+    files = [("image[]", (args.names[0], png(d), "image/png"))]
+    with ThreadPoolExecutor(args.n) as pool:
+        print("\n".join(pool.map(lambda _: call(files, prompt, args, "dedupe"), range(args.n))))
+
+
+def restore(args):
+    d = Image.open(ROOT / "originals" / args.names[0]).convert("RGB")
+    files = [("image[]", (args.names[0], png(d), "image/png"))]
+    for shop, (x, y) in RESTORE_AT.items():
+        prompt = RESTORE.format(x=x, y=y, look=SHOP_LOOKS[shop])
+        with ThreadPoolExecutor(args.n) as pool:
+            print("\n".join(pool.map(lambda _: call(files, prompt, args, "restore"), range(args.n))))
+
+
+def cell_center(i: int, j: int):
+    """区画 (i, j) の中心（正方形の地図の割合）。"""
+    a, b = A0 + GRID * (i + 0.5), B0 + GRID * (j + 0.5)
+    return (a - b) / (2 * T), (a + b) / 2
+
+
+def plan_square() -> Image.Image:
+    """新しく描き起こす正方形の地図の配置図。地面の上の平らな図形だけで、道・川・線路・名所・店の目印の位置を示す。"""
+    S = 2  # 2倍で描いて縮め、線のふちをなめらかにする
+    W = TALL[0] * S
+    P = lambda x, y: (x * W / 100, y * W / 100)
+    im = Image.new("RGB", (W, W), (236, 228, 212))  # 区画（建物が建つ所）
+    d = ImageDraw.Draw(im)
+
+    def band(kind, c, width, color, x0=-20, x1=120):
+        k = -T if kind == "a" else T
+        d.line([P(x0, c + k * x0), P(x1, c + k * x1)], fill=color, width=round(width * W / 100))
+
+    def cell(i, j, color, inset=0.0):
+        a0, a1 = A0 + GRID * i + inset, A0 + GRID * (i + 1) - inset
+        b0, b1 = B0 + GRID * j + inset, B0 + GRID * (j + 1) - inset
+        pts = [((a - b) / (2 * T), (a + b) / 2) for a, b in ((a0, b0), (a0, b1), (a1, b1), (a1, b0))]
+        d.polygon([P(*q) for q in pts], fill=color)
+
+    road, avenue = (150, 150, 156), (128, 128, 134)
+    for k in range(-30, 31):
+        band("a", A0 + GRID * k, 1.5, road)
+        band("b", B0 + GRID * k, 1.5, road)
+    for kind, c in AVENUES:
+        band(kind, c, 3.0, avenue)
+    # 名所の区画（区画のあいだの道もふさいで1つの敷地にする）
+    colors = {"park": (150, 192, 120), "temple": (168, 200, 140), "tower": (150, 192, 120), "shrine": (214, 204, 188),
+              "home": (226, 200, 160), "playground": (226, 204, 156)}
+    for name, cells in LAND_CELLS.items():
+        for i, j in cells:
+            cell(i, j, colors[name], -0.75 if len(cells) > 1 else 0.75)
+    # 川・運河・線路（どれも格子の向きのまっすぐな帯）
+    band("a", RIVER_A, 6.0, (88, 150, 200))
+    for c in BRIDGES:  # 橋
+        k = T
+        xs = [x for x in (i / 10 for i in range(-200, 1200)) if abs((c + k * x) - (RIVER_A - T * x)) < 4.5]
+        if xs:
+            d.line([P(xs[0], c + k * xs[0]), P(xs[-1], c + k * xs[-1])], fill=road, width=round(1.5 * W / 100))
+    band("b", CANAL_B, 3.0, (88, 150, 200))
+    band("a", RAIL_A, 3.6, (110, 110, 116))
+    for off in (-1.1, -0.5, 0.5, 1.1):  # 2本の線路のレール
+        band("a", RAIL_A + off / math.cos(math.radians(30)), 0.18, (55, 55, 60))
+    sx0, sx1 = 20, 40  # 駅のホームの屋根
+    d.line([P(sx0, RAIL_A - T * sx0), P(sx1, RAIL_A - T * sx1)], fill=(200, 216, 228), width=round(4.6 * W / 100))
+    # 十字のアーケード（a = A0 と b = B0 の道の、真ん中から1区画ずつ）と招き猫
+    ax0, ax1 = (A0 - GRID - B0) / (2 * T), (A0 + GRID - B0) / (2 * T)
+    d.line([P(ax0, A0 - T * ax0), P(ax1, A0 - T * ax1)], fill=(176, 204, 228), width=round(2.4 * W / 100))
+    bx0, bx1 = (A0 - GRID - B0) / (2 * T), (A0 + GRID - B0) / (2 * T)
+    d.line([P(bx0, B0 + T * bx0), P(bx1, B0 + T * bx1)], fill=(176, 204, 228), width=round(2.4 * W / 100))
+    cx, cy = (A0 - B0) / (2 * T), (A0 + B0) / 2
+    r = 1.3 * W / 100
+    d.ellipse([P(cx, cy)[0] - r, P(cx, cy)[1] - r, P(cx, cy)[0] + r, P(cx, cy)[1] + r], fill=(252, 252, 252), outline=(200, 40, 40), width=6)
+    # 名所の中の目印: 本堂と鳥居、テレビ塔と楕円の屋根、神社、家（高いマンション）
+    tx, ty = cell_center(*LAND_CELLS["temple"][0]); d.rectangle([*P(tx - 3, ty - 2), *P(tx + 3, ty + 2)], fill=(176, 62, 50))
+    gx, gy = cell_center(*LAND_CELLS["temple"][1]); d.rectangle([*P(gx - 0.8, gy - 0.6), *P(gx + 0.8, gy + 0.6)], fill=(200, 40, 30))
+    wx, wy = cell_center(*LAND_CELLS["tower"][0]); d.ellipse([*P(wx - 1.2, wy - 1.2), *P(wx + 1.2, wy + 1.2)], fill=(90, 96, 110))
+    ox, oy = cell_center(*LAND_CELLS["tower"][1]); d.ellipse([*P(ox - 3.5, oy - 1.6), *P(ox + 3.5, oy + 1.6)], fill=(150, 205, 235))
+    hx, hy = cell_center(*LAND_CELLS["shrine"][0]); d.rectangle([*P(hx - 1.5, hy - 1.2), *P(hx + 1.5, hy + 1.2)], fill=(200, 50, 40))
+    im = im.resize(TALL, Image.LANCZOS).convert("RGBA")
+    # 店と駅の目印の札（区画の中心）
+    for shop, (i, j) in PLAN_AT.items():
+        x, y = cell_center(i, j)
+        ic = icon(PLACES[shop][1]); ic.thumbnail((round(TALL[0] * 0.06), round(TALL[0] * 0.045)), Image.LANCZOS)
+        plate = Image.new("RGBA", (ic.width + 16, ic.height + 12), (0, 0, 0, 0))
+        ImageDraw.Draw(plate).rounded_rectangle([0, 0, plate.width - 1, plate.height - 1], 10, fill=(255, 252, 244, 240),
+                                                outline=(60, 40, 30, 255), width=2)
+        plate.alpha_composite(ic, (8, 6))
+        im.alpha_composite(plate, (round(x * TALL[0] / 100 - plate.width / 2), round(y * TALL[0] / 100 - plate.height / 2)))
+    return im.convert("RGB")
+
+
+def fresh_landmarks() -> str:
+    pc = lambda name, k=0: "{:.0f}% from the left and {:.0f}% from the top".format(*cell_center(*LAND_CELLS[name][k]))
+    rx = RAIL_A / T
+    return "\n".join([
+        f"- a straight river with concrete embankments and riverside paths across the top left (the wide blue band), "
+        f"crossed by one road bridge",
+        f"- a small neighbourhood park with a few trees, paths and benches at {pc('park')}",
+        f"- the elevated railway on a concrete viaduct, perfectly straight from the left edge at {RAIL_A:.0f}% from the top "
+        f"to the top edge at {rx:.0f}% from the left; roads pass under it; seen from above its top clearly reads as two "
+        f"tracks, each a pair of thin shiny steel rails on dark sleepers over grey gravel ballast, with thin overhead-wire "
+        f"poles along the edges; the sides of the viaduct are plain light grey with no coloured stripe",
+        f"- the local station built into the viaduct where the band is pale (about 20 to 40% from the left): a long "
+        f"platform under a curved glass canopy where one short train of four cream cars with an orange stripe and clearly "
+        f"shaped front ends stands (all other track is empty); under the viaduct the station building with its entrance "
+        f"and ticket gates faces a small station plaza with a bus stop, one bus and two taxis (the train station icon)",
+        f"- a tall slender white steel lattice TV tower with blue rings at {pc('tower')} and an oval glass-roofed plaza at "
+        f"{pc('tower', 1)}, in a small park with trees",
+        f"- a small red Shinto shrine with a stone-paved precinct and a short flight of stone steps at {pc('shrine')}",
+        f"- at the centre, the cross-shaped glass-roofed shopping arcade (the pale blue cross): two covered shopping streets "
+        f"lined with small shops, with the giant white beckoning-cat statue on a round plinth at the crossing",
+        f"- the large red-and-grey Buddhist temple (Kannon hall) on the big green ground at the left, with a stone-paved "
+        f"precinct, a few pine trees and a red torii gate at the small red mark",
+        f"- a tall nine-storey beige apartment block with balconies at {pc('home')}",
+        f"- one tidy row of street trees along each side of the two wide avenues",
+        f"- a straight narrow canal with stone walls and one small arched footbridge near the bottom left",
+        f"- a small fenced playground with a slide, swings, a sandpit and three trees at {pc('playground')}",
+    ])
+
+
+def fresh(args):
+    plan = plan_square()
+    style = git_image("assets/backgrounds/bg_osu_map_day.png")
+    places = "\n".join(f"- the {icon_name(n)} icon, at about {x:.0f}% from the left and {y:.0f}% from the top: {SHOP_LOOKS[n]}"
+                       for n, ij in PLAN_AT.items() if n != "station" for x, y in [cell_center(*ij)])
+    prompt = FRESH.format(landmarks=fresh_landmarks(), places=places, greenery=GREENERY)
+    files = [("image[]", ("plan.png", png(plan), "image/png")), ("image[]", ("style.png", png(style), "image/png"))]
+    with ThreadPoolExecutor(args.n) as pool:
+        print("\n".join(pool.map(lambda _: call(files, prompt, args, "fresh"), range(args.n))))
+
+
 def export_tall(args):
     for tod, file in zip(("day", "night"), args.names):
         im = Image.open(ROOT / "originals" / file).convert("RGB")
@@ -563,7 +848,7 @@ def export(args):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["guide", "day", "fix", "fit", "blend", "hires", "flat", "pixel", "night", "expand", "shops", "plants", "terrace", "tall", "export", "export_tall"])
+    ap.add_argument("mode", choices=["guide", "day", "fix", "fit", "blend", "hires", "flat", "pixel", "night", "expand", "shops", "plants", "terrace", "tall", "spread", "dedupe", "restore", "fresh", "export", "export_tall"])
     ap.add_argument("names", nargs="*")
     ap.add_argument("--model", default="gpt-image-2.6-sunburst")
     ap.add_argument("--quality", default="high")
@@ -575,7 +860,7 @@ def main() -> int:
     if args.mode == "guide":
         print(guide())
     else:
-        {"day": day, "fix": fix, "fit": fit, "blend": blend, "hires": hires, "flat": flat, "pixel": pixel, "night": night, "expand": expand, "shops": shops, "plants": plants, "terrace": terrace, "tall": tall, "export": export,
+        {"day": day, "fix": fix, "fit": fit, "blend": blend, "hires": hires, "flat": flat, "pixel": pixel, "night": night, "expand": expand, "shops": shops, "plants": plants, "terrace": terrace, "tall": tall, "spread": spread, "dedupe": dedupe, "restore": restore, "fresh": fresh, "export": export,
          "export_tall": export_tall}[args.mode](args)
     return 0
 
