@@ -114,7 +114,7 @@ assert(flavorFeatures(catalog.vanilla).tags.includes("お菓子感"));
 assert(!flavorFeatures(catalog.mint).tags.includes("お菓子感"));
 const vanillaWithMint = forecastExpression({ mix: { vanilla: 9, mint: 3 } });
 assert.equal(vanillaWithMint.lowLabel, "甘い印象が主役", "a small mint addition must not lend the whole mix its leaf-specific label");
-console.log(`[flavor expression] PASS: ${flavors.length} leaf cards and forecasts remain finite; all base features are public and mastery narrows only uncertainty`);
+console.log(`[flavor expression] PASS: ${flavors.length} leaf cards and forecasts remain finite; higher forecast precision narrows uncertainty while preserving flavor expression`);
 
 for (const cs of [undefined, null, {}, { mix: {} }, { mix: null }, { mix: { mint: 0, vanilla: NaN, lemon: -3 } }]) {
   const prediction = forecastExpression(cs);

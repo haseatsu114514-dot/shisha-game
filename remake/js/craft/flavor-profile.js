@@ -95,7 +95,7 @@ export function flavorFeatures(flavor) {
 }
 
 /**
- * 現在の配合と温度から感じる仕上がりを返す。熟練によって実物の味は変えない。
+ * 現在の配合と温度から感じる仕上がりを返す。葉ごとの表情データに熟練度の補正は加えない。
  * 表情データは配合の良好帯内を低め→中央→高めに補間。未定義の葉は素材推定を維持する。
  * 熱が帯外へ外れたときは表情を外挿せず、香りの出不足・損失として扱う。
  */
@@ -124,7 +124,7 @@ export function mixExpression(cs, temp, { catalog = DB.flavorById } = {}) {
   };
 }
 
-/** 熟練は予測の誤差だけを狭める。低め〜高めで生まれる味の幅は残す。 */
+/** 予測精度は見積もりの誤差を狭める。適温帯の低め〜高めで生まれる味の幅は残す。 */
 export function forecastExpression(cs, { precision = 0, catalog = DB.flavorById } = {}) {
   const selected = entriesOf(cs, catalog).length > 0;
   const bands = temperatureBands(cs, catalog);
