@@ -24,6 +24,15 @@ import { homeRig, homeRigXp } from "./home-rig.js";
 import { tasteDistant } from "./taste-distant.js";
 import { settleResearch } from "./home-research.js";
 import { homeCoalsReady, useHomeCoals, coalTotal, HOME_SHISHA_COALS } from "../core/coal-stock.js";
+import { newSession, openBench, waitBenchReady, scoreStep } from "../craft/session.js";
+import { stepSetup, stepPack, stepPlace } from "../craft/steps.js";
+import { stepWater } from "../craft/water-view.js";
+import { runHoles } from "../craft/holes.js";
+import { runHeat } from "../craft/heat.js";
+import { stepSteamTime } from "../craft/steps.js";
+import { runSteamDodge } from "../craft/steam.js";
+import { runPull, runCare } from "../craft/pull.js";
+import { retireScreen } from "../core/ui.js";
 
 export const HOME_GRAMS = 12;
 export const HOME_STAMINA = -24;
@@ -81,7 +90,7 @@ export function homeShishaOffer(s = state, { eve = false, coals = true } = {}) {
 export const homeShishaCoalShort = (s = state, { eve = false } = {}) => !homeShishaOffer(s, { eve }) && !!homeShishaOffer(s, { eve, coals: false });
 
 /** 一服の結果を反映する（葉を減らす・体力・聞いた配合の記録）。呼び出し側は同じ同期処理で成長も付与してから保存する */
-export function applyHomeShisha(mix, rig, s = state) {
+export function applyHomeShisha(mix, rig, s = state, { grantMastery = true } = {}) {
   const entries = Object.entries(mix || {});
   if (s.flags._home_shisha_day === dayKey(s) || entries.some(([id, g]) => !DB.flavorById[id] || !Number.isFinite(g) || g <= 0 || flavorStock(id) < g)
       || entries.reduce((sum, [, g]) => sum + g, 0) !== HOME_GRAMS || !homeCoalsReady(s)) return null;
@@ -89,7 +98,7 @@ export function applyHomeShisha(mix, rig, s = state) {
   const coals = useHomeCoals(s); // 炭3個（安い通常の炭から）
   addStamina(HOME_STAMINA);
   // 台ごとの経験値（卓上台6・大会公式モデル7.5・店の台7〜9）。能力・センスは増やさない。
-  const masteryGains = gainFlavorExperience(s, mix, rig.xp || homeRigXp(rig.id) || 6, DB.flavorById);
+  const masteryGains = grantMastery ? gainFlavorExperience(s, mix, rig.xp || homeRigXp(rig.id) || 6, DB.flavorById) : [];
   s.flags._home_shisha_day = dayKey(s);
   if (s.slot >= 1 && growthLesson(s, "M-S3") && entries.some(([id]) => familyOf(id) === "lavender")) {
     s.flags._home_lavender_sleep = dayKey(s);
@@ -320,6 +329,33 @@ async function chooseRecipe(current) {
 }
 
 let coalNoticeDay = null;
+const HOME_CRAFT_STEPS = [["setup", "SETUP"], ["mix", "MIX"], ["pack", "PACK"], ["holes", "FOIL"],
+  ["place", "SET"], ["heat", "HEAT"], ["steam", "STEAM"], ["pull", "PULL"],
+  ["care1", "調整1回目"], ["care2", "調整2回目"]];
+
+/** 家の配合をそのまま作業台へ渡す。葉・炭・体力は applyHomeShisha で一度だけ使う。 */
+async function craftHomeShisha(mix, coals, owner) {
+  const cs = newSession("home");
+  cs.venue = "home";
+  cs.eventTitle = "HOME SHISHA";
+  cs.eventNote = "寝る前の一台";
+  cs.mix = { ...mix };
+  cs.mixInfo = evaluateMix(cs);
+  cs.homeCoalTypes = Object.entries(coals).flatMap(([id, count]) => Array(count).fill(id));
+  cs.coalsUsed = HOME_SHISHA_COALS;
+  openBench(cs, { steps: HOME_CRAFT_STEPS });
+  await waitBenchReady(cs);
+  const current = () => state === owner;
+  const steps = [stepSetup, stepWater, async () => scoreStep(cs, "mix", cs.mixInfo.score),
+    stepPack, runHoles, stepPlace, runHeat, stepSteamTime, runSteamDodge,
+    runPull, (session) => runCare(session, { round: 1 }), (session) => runCare(session, { round: 2 })];
+  for (const step of steps) {
+    if (!current() || cs.failed) break;
+    await step(cs);
+  }
+  retireScreen();
+  return current() && cs.pullDone && !cs.failed;
+}
 /** 一日の終わりに呼ぶ。吸ったら true（行動の枠は使わない） */
 export async function runHomeShisha({ eve = false } = {}) {
   // 自動で進めるテスト（会話のターボ）では聞かない。通しプレイが配合の画面で止まらないように（中身は home_shisha.mjs で確かめる）
@@ -337,7 +373,7 @@ export async function runHomeShisha({ eve = false } = {}) {
   const night = dayKey(owner), slot = owner.slot;
   const current = () => state === owner && dayKey(state) === night && state.slot === slot
     && homeShishaOffer(state, { eve })?.id === rig.id;
-  let mix = null;
+  let mix = null, makeCraft = false;
   while (!mix) {
     if (!current()) return false;
     const canRecipe = (DB.recipes || []).some((r) => state.recipes?.[r.id] && recipeMix(r));
@@ -350,18 +386,27 @@ export async function runHomeShisha({ eve = false } = {}) {
             text: `葉${HOME_GRAMS}g・炭${HOME_SHISHA_COALS}個（残り${coalTotal()}個）と体力を使う。熟練度が育ち、組み合わせしだいでレシピが見つかる。` })]),
       ]),
       options: [
-        { label: "葉を選んで作る", value: "mix", primary: true, test: "home-shisha-mix" },
+        { label: "葉を選んで作る（配合だけ）", value: "mix", primary: true, test: "home-shisha-mix" },
+        { label: "葉を選んで作る（作りパートまで）", value: "craft", test: "home-shisha-craft" },
         ...(canRecipe ? [{ label: "レシピ帳から作る", value: "recipe", test: "home-shisha-recipe" }] : []),
         { label: "今日は寝る", value: null, test: "home-shisha-skip" },
       ] });
     if (!how || !current()) return false;
     mix = how === "recipe" ? await chooseRecipe(current) : await chooseMix();
+    makeCraft = how === "craft";
     if (!current()) return false;
   }
-  const result = applyHomeShisha(mix, rig);
+  const result = applyHomeShisha(mix, rig, state, { grantMastery: !makeCraft });
   // 消費・実施済み印・成長を、会話や再読み込みを挟む前に一括で保存する。
   if (!result) return false;
   save();
+  if (makeCraft) {
+    const completed = await craftHomeShisha(mix, result.coals, owner);
+    if (completed && state === owner) {
+      result.masteryGains = gainFlavorExperience(owner, mix, rig.xp || homeRigXp(rig.id) || 6, DB.flavorById);
+      save();
+    }
+  }
   if (result.info.golden === "hit") toast(`✨ 黄金比！ ${goldenLabel(result.info.recipe)}`, { kind: "good", se: "twinkle" });
   if (result.research?.level === "found") toast(`📖 レシピ帳に書き加えた「${result.research.recipe.name}」`, { kind: "good", se: "page" });
   await play(homeShishaDialogue(result, rig, Math.random, { distant: tasteDistant() }));

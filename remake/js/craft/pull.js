@@ -1161,7 +1161,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   }
   delete cs.pullRankLive;
   const attackLine = attack
-    ? `攻めの帯で${mode.store === "pull" ? "出した" : "整え終えた"}！ 審査員が身を乗り出した（この回の審査 +${ATTACK_BAND.bonus}）` : null;
+    ? cs.mode === "home" ? "攻めの帯で止めた！ 今夜の煙が力強くまとまった"
+      : `攻めの帯で${mode.store === "pull" ? "出した" : "整え終えた"}！ 審査員が身を乗り出した（この回の審査 +${ATTACK_BAND.bonus}）` : null;
   if (attack) {
     impact(panel, "big", { color: "#ff3fa4" });
     SE.fanfare();

@@ -287,6 +287,19 @@ assert.equal(home.tasteOf({ recipe: limeRecipe, score: 100 }), "great");
 assert.equal(home.tasteOf({ recipe: null, score: 88 }), "fine");
 assert.equal(home.tasteOf({ recipe: null, score: 68 }), "meh");
 
+// 作りパートでは消費と研究を先に確定し、熟練度だけ完成まで保留する。
+state = newGame(); state.owned.push(rig.SUMI_RIG); state.flavorStock = { double_apple: 20, mint: 20 }; state.stamina = 80;
+const deferred = home.applyHomeShisha({ double_apple: 8, mint: 4 }, rig.homeRig(), state, { grantMastery: false });
+assert(deferred?.research?.level === "found", "作りパートでも研究を行う");
+assert.deepEqual(deferred.masteryGains, []);
+assert.deepEqual(state.flavorMastery, {}, "完成前に熟練度を付けない");
+assert.deepEqual(state.flavorStock, { double_apple: 12, mint: 16 }, "葉は12gだけ使う");
+assert.equal(home.applyHomeShisha({ double_apple: 8, mint: 4 }, rig.homeRig()), null, "同じ夜の再実行を防ぐ");
+const { strainBench } = await import("../js/craft/session.js");
+const staminaAtBench = state.stamina;
+assert.equal(strainBench({ mode: "home" }), true, "家の工程は続行できる");
+assert.equal(state.stamina, staminaAtBench, "工程で体力を追加消費しない");
+
 // 一服: 葉12g・体力24（根性で軽減）・行動枠不変。組み合わせと割合が目安に合えばレシピ帳に載る（HSN05）。熟練度のみ、能力成長なし
 state = newGame();
 state.stats = { technique: 20, sense: 12, guts: 30, charm: 14, insight: 25 };

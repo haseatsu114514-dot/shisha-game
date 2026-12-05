@@ -137,6 +137,7 @@ synthetic("spots.js", {
 synthetic("session.js", { DRILLS: {} });
 synthetic("weather.js", { isRainy: () => false });
 // 店番（フロア営業・TFL62）の画面は差し替える。チュートリアルはすぐ済み、営業は floorOutcome を返す（null＝途中で LOAD・中断）
+synthetic("tetsuko-souvenirs.js", { shareCatSouvenir: async () => false, pendingCatSouvenir: () => null }); // 猫の土産話（#4935）はこの検査の対象外
 synthetic("tonari-floor-view.js", {
   runTonariFloor: async (opts) => (opts.tutorial ? { tutorial: true, skipped: false } : floorOutcome),
   FLOOR_VISITORS: {},
