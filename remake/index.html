@@ -187,12 +187,18 @@
 #module-recovery button { min-height: 44px; }
 </style>
 <script>
-if (new URLSearchParams(location.search).get("uiTrial") === "4783") {
+const trialParams = new URLSearchParams(location.search);
+if (trialParams.get("uiTrial") === "4783") {
   document.documentElement.dataset.uiTrial = "4783";
-  const sheet = document.createElement("link");
-  sheet.rel = "stylesheet";
-  sheet.href = "previews/visual-4783/trial.css";
-  document.head.append(sheet);
+  const pad = trialParams.get("pad");
+  const alternate = pad === "slip" || pad === "bell";
+  if (alternate) document.documentElement.dataset.trialPad = pad;
+  for (const file of ["gallery.css", alternate ? "pad-options.css" : "trial.css"]) {
+    const sheet = document.createElement("link");
+    sheet.rel = "stylesheet";
+    sheet.href = "previews/visual-4783/" + file;
+    document.head.append(sheet);
+  }
 }
 </script>
 </head>

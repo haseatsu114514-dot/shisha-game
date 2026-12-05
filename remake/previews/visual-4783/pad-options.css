@@ -1,0 +1,113 @@
+/* 会話と MENU の既存ボタンに面を重ね、タップ範囲、キー割り当てとラベルを共用する。 */
+.vt-shell:is([data-scene="vn"], [data-sheet="menu"]) .vt-ctrl {
+  --paper: #efe2c7;
+  --wine: #673a40;
+  --brass: #d0ac70;
+  --brass-line: #493725;
+  & :is(.vt-a, .vt-dpad) {
+    isolation: isolate;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  & .vt-a::before, & .vt-a::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    animation: none;
+    opacity: 1;
+    border: 0;
+  }
+  & .vt-a-t { position: relative; text-shadow: none; }
+  & .vt-a .vt-glyph { stroke: currentColor; filter: none; }
+  & .vt-a:active { transform: none; }
+  & .vt-a:focus-visible { outline: 2px solid var(--paper); outline-offset: -3px; }
+  & .vt-dp:not(.live) { visibility: hidden; }
+  & .vt-dp.live .vt-tri { filter: none; }
+}
+
+/* 伝票。色帯、切り取り線、紙を送ったときのずれ。 */
+html[data-trial-pad="slip"] .vt-shell:is([data-scene="vn"], [data-sheet="menu"]) .vt-ctrl {
+  & .vt-a { --slip-shift: 0px; }
+  & .vt-a::before {
+    inset: 22% 3%;
+    border-radius: 2px;
+    border-left: 6px solid var(--wine);
+    background: var(--paper);
+    box-shadow: 2px 3px 0 #8a7768;
+    transform: translateY(var(--slip-shift)) rotate(-4deg);
+  }
+  & .vt-a::after {
+    top: 25%; bottom: 25%; right: 18%;
+    border-left: 1px dashed #a18071;
+    transform: translateY(var(--slip-shift)) rotate(-4deg);
+  }
+  & .vt-a-t {
+    color: var(--wine);
+    transform: translate(-5%, var(--slip-shift));
+  }
+  & .vt-a:active {
+    --slip-shift: 3px;
+    &::before { box-shadow: 0 1px 0 #8a7768; }
+  }
+  & .vt-dpad { overflow: visible; }
+  & .vt-dp.live {
+    color: var(--wine);
+    &::before {
+      content: ""; position: absolute; left: 26%; right: 26%; top: 3%; height: 30%;
+      background: var(--paper); border-left: 4px solid var(--wine); box-shadow: 1px 2px 0 #80695d;
+    }
+    & .vt-tri { top: 12%; bottom: auto; }
+    &:active::before { background: #cbb18d; }
+  }
+  & .vt-dp-down.live::before { top: auto; bottom: 3%; }
+  & .vt-dp-down.live .vt-tri { top: auto; bottom: 12%; }
+  & :is(.vt-dp-left, .vt-dp-right).live::before { inset: 32% auto 32% 3%; width: 29%; }
+  & .vt-dp-right.live::before { left: auto; right: 3%; }
+  & :is(.vt-dp-left, .vt-dp-right).live .vt-tri { top: 50%; }
+  & .vt-dp-left.live .vt-tri { left: 12%; }
+  & .vt-dp-right.live .vt-tri { right: 12%; }
+}
+
+/* 呼び鈴。つまみとドームを一緒に押し下げ、台座に送り・決定の表示を置く。 */
+html[data-trial-pad="bell"] .vt-shell:is([data-scene="vn"], [data-sheet="menu"]) .vt-ctrl {
+  & .vt-a { --bell-travel: 0px; }
+  & .vt-a::before {
+    inset: 21% 15% 45%;
+    border-radius: 65% 65% 8% 8% / 100% 100% 12% 12%;
+    border: 1px solid var(--brass-line);
+    background: linear-gradient(105deg, #987246 0%, #d5b682 35%, #c5a16d 67%, #a27b50 100%);
+    box-shadow: inset 0 -3px #947147, 0 3px 0 #dfc18e, 0 5px 0 var(--brass-line);
+    transform: translateY(var(--bell-travel));
+  }
+  & .vt-a::after {
+    width: 13%; height: 5%; top: 16%; left: 43.5%;
+    background: var(--brass); border: 1px solid var(--brass-line); border-radius: 45%;
+    box-shadow: 0 3px 0 #9e7e53;
+    transform: translateY(var(--bell-travel));
+  }
+  & .vt-a-t {
+    position: absolute; inset: 59% 10% auto; min-height: 23%;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid #a88c66; border-radius: 3px 3px 10px 10px;
+    background: #342c28; color: #f5e4c3; margin: 0; transform: none;
+    font-size: calc(2.65 * var(--u));
+  }
+  & .vt-a .vt-glyph { height: calc(3.4 * var(--u)); }
+  & .vt-a:active { --bell-travel: 4px; }
+  & .vt-dpad {
+    border-radius: 50%;
+    &::before {
+      content: ""; position: absolute; inset: 10%; border: 1px solid #aa906e;
+      border-radius: 50%; background: #282321; box-shadow: inset 0 0 0 4px #352e29;
+    }
+    &.idle { opacity: .28; }
+  }
+  & .vt-dp.live { color: #f0dbb8; }
+  & .vt-dp-up .vt-tri { top: 17%; }
+  & .vt-dp-down .vt-tri { bottom: 17%; }
+  & .vt-dp-left .vt-tri { left: 17%; }
+  & .vt-dp-right .vt-tri { right: 17%; }
+  & .vt-dp.live:active { background: #c3a77930; }
+}
