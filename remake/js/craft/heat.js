@@ -52,6 +52,13 @@ export async function runHeat(cs) {
   info.classList.add("heat-finished");
   await resultCard(panel, {
     title: "炭焼き 結果",
+    report: {
+      score: res.score,
+      note: `取り頃 ${res.just} / ${timings.length}個`,
+      items: timings.map((timing, i) => [
+        coalSpots(count)[i][2], timing.label, timing.automatic ? "自動" : formatTimingError(timing.errorSeconds).replace("0.00秒（ほぼ一致）", "ほぼ一致"),
+      ]),
+    },
     advice: heatAdvice(res),
     grade: res.grade,
     summary: [

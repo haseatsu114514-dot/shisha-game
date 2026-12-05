@@ -321,7 +321,7 @@ export const holesView = {
       const sig = stamp ? `${text}|${holes.length}` : "";
       if (!stamp || sig === stampSig) return;
       stampSig = sig;
-      const kind = /EXCELLENT|BEAUTIFUL/.test(text) ? "excellent" : /GOOD|COMPLETE/.test(text) ? "good" : "miss";
+      const kind = /EXCELLENT|CLEAN/.test(text) ? "excellent" : /GOOD|DONE/.test(text) ? "good" : "miss";
       const tag = el(`b.vtc-jtag.${kind}`, { text });
       judges.replaceChildren(tag);
       setTimeout(() => tag.classList.add("out"), 1200);

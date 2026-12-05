@@ -34,7 +34,7 @@ export const skill = {
 };
 
 /** 工程の結果カード。自動操作中は少し待って勝手に閉じる */
-export function resultCard(panel, { title, lines = [], summary = [], advice = "", button = "次へ", holdUntilExit = false }) {
+export function resultCard(panel, { title, lines = [], summary = [], advice = "", report = null, button = "次へ", holdUntilExit = false }) {
   const { evaluation, hasAudience } = presentBenchResult(panel, title, advice);
   // 結果を読むとき、直前の判定文字を重ねない。
   panel.querySelectorAll(".stamp").forEach((stamp) => stamp.remove());
@@ -59,6 +59,9 @@ export function resultCard(panel, { title, lines = [], summary = [], advice = ""
       summary.length ? el("div.rc-summary", { dataset: { test: "step-summary" } }, summary.map((text) => el("p", { text }))) : null,
       !hasAudience ? el(`b.rc-evaluation.${evaluation.tone}`, { text: evaluation.mark, "aria-label": evaluation.label }) : null,
       el("div.rc-title", { text: title }),
+      report && el("dl.rc-report", { hidden: true, dataset: { score: report.score, note: report.note || "", status: report.status || "" } },
+        report.items.map(([label, value, note]) => el("div", [el("dt", { text: label }), el("dd", { text: value }),
+          note ? el("small", { text: note }) : null]))),
       el("details.rc-details", [el("summary", { text: "詳しく見る", dataset: { test: "step-details" } }), el("ul.rc-lines", lines.filter(Boolean).map((t) => el("li", typeof t === "string" ? { text: t } : [t])))]),
       btn,
     ]);

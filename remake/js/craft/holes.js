@@ -571,7 +571,7 @@ export async function runHoles(cs) {
     if (ring.taken.every(Boolean)) {
       const clean = ring.holes.every((hole) => hole.d <= perfWin && hole.size === HOLE_SIZES.small) && ring.extra === 0;
       // 周の完成演出は一刺しの精度判定ではない。EXCELLENT へ置き換えない。
-      report(clean ? "BEAUTIFUL RING" : "RING COMPLETE", "just", { timing: false });
+      report(clean ? "CLEAN" : "DONE", "just", { timing: false });
       // リング全体が鳴る: 中心から大きな輪と、リングの円周に沿った火の粉（盤は止めない）
       const size = Math.round(ring.r * D * 1.05), gold = clean ? "#ffc21a" : undefined;
       if (renewal) {
@@ -722,6 +722,15 @@ export async function runHoles(cs) {
     : res.sizeStab < .8 ? "穴の大きさを揃えよう。最初と同じ長さで離してみて" : spacingAdvice;
   await resultCard(panel, {
     title: "穴あけ 結果",
+    report: {
+      score: res.score,
+      note: tutorial ? lessonAdvice : depthFirst ? shallowAdvice : template.label,
+      items: [
+        ["位置の精度", `${Math.round(res.precision * 100)}%`],
+        ["穴径の揃い", `${Math.round(res.sizeStab * 100)}%`],
+        ["吸い感", drawFeel(cs)],
+      ],
+    },
     button: "確認して次の工程へ",
     grade: res.grade,
     advice: tutorial ? lessonAdvice : "",

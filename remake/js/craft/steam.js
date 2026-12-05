@@ -688,13 +688,24 @@ export async function runSteamDodge(cs) {
   settleGrowthPhase(state, cs, "steam", cs.steam, hits === 0);
   scoreStep(cs, "steam", cs.steam.score, "蒸らし");
   refreshBench();
-  popStamp(panel, hits === 0 ? "無心" : hits <= 2 ? "持ちこたえた" : "雑念まみれ", hits === 0 ? "just" : hits <= 2 ? "good" : "bad", "50%", "40%");
+  const outcome = hits === 0 ? "無心" : hits <= 2 ? "持ちこたえた" : "雑念まみれ";
+  popStamp(panel, outcome, hits === 0 ? "just" : hits <= 2 ? "good" : "bad", "50%", "40%");
   await sleep(renewal ? 120 : 400); // 結果前の間（CRN08）。桜井版はリニューアル前の 400ms
   if (!isCurrent()) return;
   // CRN10: 雑念よけの出来が、次の吸い出しの針と芯にどう効くかを、ボタンを押す前に読めるようにする
   const focusNote = renewal ? steamFocusNote(cs) : null; // 桜井版は出さない（CRN16）
   await resultCard(panel, {
     title: "蒸らし 結果",
+    report: {
+      score: cs.steam.score,
+      status: outcome,
+      note: focusNote?.line || (hits ? "温度を見ながら吸い出そう" : "呼吸が整った。落ち着いて吸い出そう"),
+      items: [
+        ["蒸らし", steamTimeLabel(seconds)],
+        ["雑念に接触", `${hits}回`],
+        ["リフレッシュ", `${refreshesUsed}回`],
+      ],
+    },
     summary: [hits === 0 ? "雑念に一度もつかまらなかった" : `雑念に${hits}回つかまった`, focusNote?.line].filter(Boolean),
     lines: [
       rainy ? "雨の日は熱の立ち上がりが少し遅い。吸い出しで温度を確かめよう" : "",

@@ -731,3 +731,63 @@
 .vtc-water-lesson-arrow text { fill: #fff1c1; stroke: #241930; stroke-width: 6; font-size: 37px; font-weight: 800; }
 
 .vtc-card.recommended { outline: 2px solid #b1e4d4; outline-offset: 2px; }
+
+/* 工程点と、その点につながる成績をまとめて読む結果。作業中の絵とランクは上に残す。 */
+.vtc-result[data-report] { --result-accent: #ffd18a; --result-tint: #302036; }
+.vtc-result[data-report="heat"] { --result-accent: #ffc596; --result-tint: #38202a; }
+.vtc-result[data-report="steam"] { --result-accent: #a8e3e0; --result-tint: #192e39; }
+.vtc-result[data-report] .vtc-result-card {
+  gap: calc(.7 * var(--u)); padding: calc(1.4 * var(--u));
+  border-color: color-mix(in srgb, var(--result-accent) 57%, #2e2239);
+  background: linear-gradient(150deg, var(--result-tint), #17101f 56%);
+  box-shadow: 0 -1px 0 #fff1 inset, 0 6px 26px #050309bf;
+}
+.vtc-result[data-report] .vtc-result-head { gap: calc(.8 * var(--u)); }
+.vtc-result-icon {
+  display: grid; place-items: center; width: calc(4.8 * var(--u)); aspect-ratio: 1;
+  border: 1px solid currentColor; border-radius: 50%; color: var(--result-accent);
+  background: color-mix(in srgb, var(--result-accent) 13%, transparent);
+}
+.vtc-result-icon .vtc-ic { width: 55%; height: 55%; }
+.vtc-result[data-report] .vtc-result-title {
+  color: #fbf1ff; font-family: inherit; font-size: clamp(15px, calc(2.1 * var(--u)), 24px);
+}
+.vtc-result-score {
+  display: flex; align-items: baseline; gap: .3em; margin-inline-start: auto; white-space: nowrap;
+  color: var(--result-accent); font-variant-numeric: tabular-nums;
+}
+.vtc-result-score-value { font-size: clamp(28px, calc(4.8 * var(--u)), 48px); letter-spacing: -.04em; line-height: 1; }
+.vtc-result-score small { font-size: clamp(10px, calc(1.2 * var(--u)), 14px); opacity: .8; }
+.vtc-result-stats {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: calc(.45 * var(--u)); margin: 0;
+}
+.vtc-result-stats > div {
+  display: grid; align-content: start; gap: 2px; min-width: 0; padding: .42em .18em;
+  text-align: center; border: 1px solid #ffffff20; border-radius: 7px; background: #ffffff0b;
+}
+.vtc-result-stats dt, .vtc-result-stats small { font-size: clamp(10px, calc(1.15 * var(--u)), 13px); color: #e5d9e5; }
+.vtc-result-stats dd { margin: 0; font-size: clamp(13px, calc(1.78 * var(--u)), 20px); font-weight: 800; color: #fcf5ff; overflow-wrap: anywhere; }
+.vtc-result-icon[hidden], .vtc-result-score[hidden], .vtc-result-stats[hidden] { display: none; }
+.vtc-result[data-report] .vtc-result-lines { color: #eee1ee; font-size: clamp(11px, calc(1.4 * var(--u)), 16px); }
+.vtc-result[data-report] .vtc-result-next {
+  min-height: 44px; color: #1c101c; border-color: var(--result-accent); background: var(--result-accent); box-shadow: none;
+}
+
+/* 出来栄えを読む間は、直前の判定と操作中の時計を片付ける。 */
+.vtc[data-result="on"] :is(.vtc-judges, .vtc-coal-judges, .vtc-dodge-time, .dodge-timer) { visibility: hidden; }
+.vtc[data-result="on"] .vtc-dodge-arena .dodge { opacity: .38; }
+.vtc-dodge-outcome {
+  --outcome: #dfbadd; position: absolute; z-index: 3; left: 50%; top: 52%; width: min(56%, 22 * var(--u));
+  aspect-ratio: 1; display: grid; place-items: center; transform: translate(-50%, -50%); border-radius: 50%;
+  color: var(--outcome); text-align: center; font: 800 clamp(17px, calc(3.3 * var(--u)), 38px)/1.15 var(--mincho);
+  letter-spacing: .08em; background: radial-gradient(circle, #1c182bc9 35%, #19162b33 72%, transparent 74%);
+  text-shadow: 0 0 16px currentColor; animation: vtc-fade .35s var(--ease-out); pointer-events: none;
+}
+.vtc-dodge-outcome[data-calm="true"] { --outcome: #bcf6ee; }
+.vtc-dodge-outcome::before, .vtc-dodge-outcome::after {
+  content: ""; position: absolute; inset: 5%; border-radius: inherit;
+  border: 1px solid color-mix(in srgb, var(--outcome) 48%, transparent);
+  box-shadow: 0 0 25px color-mix(in srgb, var(--outcome) 16%, transparent);
+}
+.vtc-dodge-outcome::after { inset: 1%; border-style: dashed; opacity: .4; box-shadow: none; }
+.vtc-dodge-outcome[hidden] { display: none; }
