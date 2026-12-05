@@ -195,6 +195,17 @@ body[data-screen="tetsuko-time"]:has(.tetsuko-time[data-art-bg="false"]) #bg { f
    PC（1280×720 等、data-density なし）の見た目は変えない。
    操作ボタン（撮影・もようがえ・手帳・帰る・なでる・じゃらし・ブラシ・おやつ）は、他ミニゲームの？／×共通標準（#4131: 実寸 54px）に
    そろえて大きく押しやすくする。文字はステージ上 24px 以上かつ実寸 13px 以上、補助文は 19px 以上かつ実寸 11.5px 以上、間隔は 12px 以上。 */
+/* 横向きの短い端末では、配置場所を下の道具箱より上に収める。 */
+@media (orientation: landscape) and (max-height: 480px) and (pointer: coarse) {
+  html[data-density="phone"] .tetsuko-time[data-panel="decor"] .tt-yard {
+    transform: scale(.68); transform-origin: 50% 0;
+  }
+  html[data-density="phone"] .tetsuko-time[data-panel="decor"] .tt-slot-hit {
+    --slot-hit-height: max(150px, calc(46px / var(--k, 1) / .68));
+    height: var(--slot-hit-height); margin-top: calc(-1 * var(--slot-hit-height));
+  }
+}
+
 @media (pointer: coarse) and (hover: none) {
   html:root[data-density="phone"] .tetsuko-time {
     --tk-fs: max(24px, calc(13px / var(--k, 1)));
