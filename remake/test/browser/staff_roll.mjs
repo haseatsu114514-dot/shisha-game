@@ -274,6 +274,25 @@ await suite("staff-roll", async check => {
     assert(!post.scenes.includes(talk("rio")), "Rio did not react at the party, so her talk is not read");
   });
 
+  // 2026-12-05（Issue #4690）: 打ち上げの修羅場のお開きの後にスミさんの締めを読んでいれば、スタッフロールの後には読まない（二度読まない）。
+  // 最後の話し直しの後は、そのまま締めのリザルトへ。
+  await check("post-roll-skips-sumi-cover-already-read-at-the-party", async page => {
+    const lovers = ["minto", "tsumugi"];
+    await seed(page, { done: true, seen: true, lovers,
+      flags: { _ch5_after_party: true, _story_shuraba_unresolved: true, _ch5_party_conflict: lovers, _ch5_party_sumi_cover: true } });
+    await openSlot(page);
+    await page.locator(scene("ending_relationship_pending")).waitFor({ timeout: 60000 });
+    assert.deepEqual((await get(page)).flags._ch5.postEnding.scenes, ["ending_relationship_pending", talk("minto"), talk("tsumugi")],
+      "No Sumi talk in the post-credits plan");
+    await page.locator(dt("ch5-continue")).click();
+    await page.locator(scene(talk("minto"))).waitFor({ timeout: 60000 });
+    await page.locator(dt("ch5-continue")).click();
+    await page.locator(scene(talk("tsumugi"))).waitFor({ timeout: 60000 });
+    await page.locator(dt("ch5-continue")).click();
+    await page.locator(dt("result")).waitFor({ timeout: 30000 });
+    assert.equal((await get(page)).flags._ch5.read.shuraba_sumi_cover, undefined, "Not read twice");
+  });
+
   await check("first-roll-ignores-keys-and-clicks-until-it-ends", async page => {
     await seed(page);
     const started = await page.evaluate(async () => {

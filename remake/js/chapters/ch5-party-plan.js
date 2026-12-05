@@ -26,6 +26,17 @@ export function partyGuests(routes, value) {
 const conflictBound = (routes, { lovers, remote }) => lovers.length + remote.length >= (routes.conflict?.minimum_present_lovers || 2);
 
 /**
+ * 誰の隣に座るか（純粋）。恋人が2人以上（席の恋人とテレビ電話の恋人）の時だけ選ばせる（2026-12-05 オーナー指示・Issue #4690）。
+ * 選ばせない時は席が決まっている: 席にいる恋人がちょうど1人ならその人の隣（穏やかに）、それ以外（恋人がいない・遠くの恋人だけ）はスミさんの隣。
+ *   ask: 選ばせるか／seat: 選ばせない時の席／options: 選ばせる時の席の候補（席にいるヒロイン。スミさんの隣は常に加える）
+ */
+export function partySeat(routes, value) {
+  const guests = partyGuests(routes, value);
+  if (conflictBound(routes, guests)) return { ask: true, seat: null, options: [...guests.present] };
+  return { ask: false, seat: guests.lovers.length === 1 ? guests.lovers[0] : "sumi", options: [] };
+}
+
+/**
  * 席を選ぶ前に読む場面（純粋）。修羅場になる打ち上げでは、遠くの恋人（ヌール）のお祝いのテレビ電話をここで受ける（#2815）。
  * 反応（shuraba_noor）は「テレビ電話は、つながったまま」「聞こえてた」と、はじめの打ち明けの前につながっていた前提なので、
  * 打ち明け（ch5_party_shuraba_open）より前に置く。修羅場にならない打ち上げでは、従来どおり席の後の途中で着信する。
@@ -52,7 +63,8 @@ export function partyScenes(routes, value, seat) {
     // 隣に座った席では並びを変えない。記録する並び（participants）は変えない
     const reactions = conflictReactionOrder(conflict.participants).map(id => routes.romance[id].conflict);
     return { kind: "conflict", participants: conflict.participants, remote: conflict.participants.filter(id => remote.includes(id)), reactions,
-      scenes: [partyTrigger(lovers, seat), "ch5_party_shuraba_open", ...reactions, routes.conflict.close, "ch5_party_shuraba_close"] };
+      // お開きの後、閉店後のtonariでスミさんと二人（一人ずつ説得していたと明かす締め。routes.conflict.aftercare）。スタッフロールの後には繰り返さない
+      scenes: [partyTrigger(lovers, seat), "ch5_party_shuraba_open", ...reactions, routes.conflict.close, "ch5_party_shuraba_close", routes.conflict.aftercare] };
   }
   const seatScene = seat === "sumi" ? "ch5_party_seat_sumi" : lovers.includes(seat) ? "ch5_party_seat_lover" : "ch5_party_seat_friend";
   const away = lovers.length === 1 && seat !== lovers[0] ? ["ch5_party_seat_away"] : [];
