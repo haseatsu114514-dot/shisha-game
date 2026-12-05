@@ -537,6 +537,7 @@ export const FLAG_EXACT_RULES = [
   ["_hint_invite", "ui"], // LIMEの誘いの初回案内（daily/phone.js）
   ["_hint_mukai_baito", "ui"], // LIMEのmukaiのシフトの初回案内（daily/phone.js）
   ["_hint_sumi_baito", "ui"], // LIMEのスミさんのシフトの初回案内（daily/phone.js）
+  ["_first_lime_sent", "progression"], // 第1章の最初のLIME（つむぎ・DAY2の夜かDAY3の朝。daily/phone.js・#4823）が届いた
   ["_lime_opened", "ui"],
   ["_lime_tut", "ui"],
   ["_lotos_vent_hint", "ui"],

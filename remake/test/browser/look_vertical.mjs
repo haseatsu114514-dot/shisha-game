@@ -115,6 +115,11 @@ async function assertFits(page, label) {
  * 十字キーと丸ボタンは同じ配置の場面で同じ位置（指を置いたまま遊べる）。最初に測った位置を覚え、以後の場面で同じ位置か確かめる。
  */
 async function assertPadHome(page, label, home = null) {
+  // 押した手応え（BPF01〜02）: 押した丸ボタン・十字キーは 0.4 秒ほど沈んで弾んで戻る。置き場所は戻りきってから測る
+  await page.waitForFunction(() => [".vt-a", ".vt-dpad"].every((selector) => {
+    const node = document.querySelector(selector);
+    return !node.classList.contains("vt-down") && !node.dataset.press && !node.getAnimations().length;
+  }));
   const box = await page.evaluate(() => {
     const r = (selector) => { const b = document.querySelector(selector).getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map((v) => Math.round(v)); };
     const shell = document.querySelector(".vt-shell").getBoundingClientRect(), ctrl = document.querySelector(".vt-ctrl").getBoundingClientRect();

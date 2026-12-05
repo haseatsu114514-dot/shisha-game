@@ -186,20 +186,44 @@ assert.deepEqual(opened, ["rio", "minto"]);
 resumeNotices();
 assert.equal(layers.toasts.children.length, 0, "古い未読は再通知しない");
 
-// 初日の期限を知らせる時も、本文は開いたトークで読む。
-reset({ day: 1 });
-const firstDayMessage = allMessages.find(m => m.id === "L21");
-state.inbox.push(item(firstDayMessage));
-phone.pushNotice(1, { onOpen: sender => opened.push(sender) });
-const dayOneNotice = find(layers.toasts, "lime-notice");
-assert.equal(dayOneNotice.querySelectorAll(".lp-meta")[0].text, "返信は今日中");
-assert.equal(dayOneNotice.querySelectorAll(".lp-text")[0].text, "メッセージが届いています");
-assert.match(dayOneNotice["aria-label"], /スミさんのLIMEは今日中なら返信できます/);
-dayOneNotice.onclick();
-assert.equal(opened.at(-1), "sumi");
-assert.equal(state.inbox[0].dayOneHintShown, true);
 context.document = savedDocument;
 context.setTimeout = savedTimeout;
+
+// #4823: 第1章の最初のLIMEはつむぎから（DAY2の夜・calendar.js）。それまでの朝は何も届かず、スミさんの♥1の一言が
+// 初日に繰り上がらない。DAY2の夜に届かなかった時はDAY3以降の朝にほかの連絡より先に。旧セーブ（受信箱あり）には届けない。
+{
+  const firstLime = allMessages.find(m => m.id === "lime_tsumugi_first");
+  assert(firstLime && !allMessages.some(m => m.id === "L21"), "スミさんの説明役の一通（L21）は削除済み");
+  assert.equal(phone.testEligible(firstLime), false, "最初のLIMEは朝の配信の候補にならない");
+  for (const day of [1, 2]) {
+    reset({ day, lastBaitoDay: 0, contacts: ["sumi", "tsumugi"] });
+    assert.equal(phone.deliverMorning(), 0, `DAY${day}の朝は最初のLIMEより前なので何も届かない`);
+    assert.deepEqual(state.inbox, []);
+  }
+  reset({ day: 2, contacts: ["sumi", "tsumugi"] });
+  assert.equal(phone.deliverFirstLime(), 1);
+  assert.equal(state.inbox[0].id, "lime_tsumugi_first");
+  assert.equal(state.inbox[0].replyState, "waiting");
+  assert.equal(state.flags._first_lime_sent, true);
+  assert.equal(phone.deliverFirstLime(), 0, "一度だけ");
+  for (const day of [3, 4, 7]) {
+    reset({ day, lastBaitoDay: 0, contacts: ["sumi", "tsumugi"] });
+    const count = phone.deliverMorning();
+    assert.equal(state.inbox[0].id, "lime_tsumugi_first", `DAY${day}の朝はほかの連絡より先`);
+    assert.equal(count, state.inbox.length);
+    if (day === 3) assert(!state.inbox.some(i => i.id === "L22"), "最初のLIMEの朝にスミさんの♥の一言を重ねない");
+    phone.deliverMorning();
+    assert.equal(state.inbox.filter(i => i.id === "lime_tsumugi_first").length, 1, "朝を再処理しても一度だけ");
+  }
+  reset({ day: 3, contacts: ["sumi"] });
+  assert.equal(phone.deliverFirstLime(), 0, "連絡先を交換していない相手からは届かない");
+  for (const [label, overrides] of [["受信箱のある旧セーブ", { day: 2, inbox: [item({ id: "old", sender: "sumi", type: "chat", messages: ["灰、捨てたか"] })] }],
+    ["配信済みの保存", { day: 4, flags: { _first_lime_sent: true } }], ["第2章", { chapter: 2, day: 2 }]]) {
+    reset({ contacts: ["sumi", "tsumugi"], ...overrides });
+    assert.equal(phone.deliverFirstLime(), 0, label);
+  }
+  console.log("[#4823] PASS first LIME: tsumugi on DAY2 night or first thing from DAY3 onward, quiet mornings before, never for existing inboxes");
+}
 
 // #1081 C03: 未読/既読保留の重要な誘いは、再案内で時計を戻さず3日後に一度だけ促す。
 for (const read of [false, true]) {
@@ -1366,6 +1390,7 @@ console.log("PASS #2035 phone chapter features", { chapterGateCases });
   assert.equal(romanceChat.route, "romance");
   for (let n = 1; n <= 43; n++) {
     const id = `L${String(n).padStart(2, "0")}`;
+    if (id === "L21") continue; // スミさんの説明役の一通は #4823 で削除（最初のLIMEはつむぎから）
     assert(allMessages.some(m => m.id === id), id);
   }
 

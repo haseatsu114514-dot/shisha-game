@@ -31,7 +31,7 @@ const byId = (id) => DB.lime.find((m) => m.id === id);
 {
   const cls = (id) => pacing.storyPaceClass(byId(id));
   // 物語の誘い・噂・交換した翌朝の最初の一通は必ず届く
-  for (const id of ["lime_naru_day3", "lime_outing_naru_1", "lime_minto_bond_finale", "rumor_cigarman_urban_legend", "rumor_minto_late_night", "lime_kumicho_first", "L01", "L21"]) assert.equal(cls(id), "must", id);
+  for (const id of ["lime_naru_day3", "lime_outing_naru_1", "lime_minto_bond_finale", "rumor_cigarman_urban_legend", "rumor_minto_late_night", "lime_kumicho_first", "L01", "lime_tsumugi_first"]) assert.equal(cls(id), "must", id);
   // 章の◯日目の連絡・章が始まって◯日目からの連絡
   for (const id of ["lime_minto_day5", "lime_kumicho_day9", "lime_ch4_tsumugi_counter", "lime_ch5_ayatori_title", "L07"]) assert.equal(cls(id), "timed", id);
   // 場面を読んだ・外出した後の続き
@@ -183,7 +183,7 @@ function checkRules(name, rows) {
     contact(s, "sumi", "minto", "naru", "tsumugi", "rio", "adam", "ageha", "kumicho", "kuraudo", "samechan");
     level(s, { sumi: 3, minto: 4, rio: 3, ageha: 4, samechan: 3 });
     friend(s, 12, "naru", "adam"); friend(s, 26, "kumicho", "kuraudo"); lover(s, 11, "tsumugi"); outingsDone(s);
-    s.limeRead.push("L21", "L22", "L39"); // スミさんの♥1の一言は読み終え、♥2〜3の分（L23ほか）が残っている
+    s.limeRead.push("L22", "L39"); // スミさんの♥1の一言は読み終え、♥2〜3の分（L23ほか）が残っている
   };
   const perDay = (s, d) => {
     if (d >= 3) contact(s, "ayatori"); if (d >= 4) contact(s, "steve"); if (d >= 6) contact(s, "volk");
