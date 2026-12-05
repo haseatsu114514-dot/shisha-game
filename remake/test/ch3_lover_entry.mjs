@@ -27,6 +27,7 @@ async function fixture() {
     isPlaying: () => false,
     invitationGrowth: () => ({ budget: 1, points: 2 }),
     petitAfterDate: async () => false, // プチ修羅場（デートの後の寄り道）は remake/test/petit_shuraba.mjs
+    shareCatSouvenir: async () => false, // 猫の土産話（#4935）はこの検査の対象外
     strainOf: () => 0, STRAIN_SIGN2: 7, // すれ違い（恋人の裏の数値）は remake/test/lover_strain.mjs。この検査では動かない
     deliverLimeMessage: m => {
       const item = { id: m.id, originId: m.id, day: core.state.day, msg: { ...m }, read: false, done: false, log: [] };
