@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "data" / "background_catalog.json"
-REMAKE_BACKGROUNDS = {"bg_dubai_map.webp", "bg_dubai_map_dusk.webp"}
+REMAKE_BACKGROUNDS = {"bg_dubai_map.webp", "bg_dubai_map_dusk.webp", "bg_dubai_map_tall_day.webp", "bg_dubai_map_tall_dusk.webp"}
 BG_DIR = ROOT / "assets" / "backgrounds"
 SHEET_DIR = ROOT / "asset_sources" / "reference-sheets" / "backgrounds"
 TIME_WORDS = ("day", "night", "dusk", "morning", "evening")

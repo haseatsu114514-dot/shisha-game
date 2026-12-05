@@ -22,11 +22,12 @@ MANIFEST = ROOT / "remake" / "data" / "manifest.json"
 MAX_EDGE = {"ui/making": 1280}
 # 再描画した自宅は輪郭を保ちながら、晴れ昼夜の合計を旧WebP容量内に収める。
 # 橙須の地図は 2560x1440 で、1枚 1.2MB 以下に収める（#4800 オーナー決定。手描きの画風は書き込みが多く、品質80では超えるので76）。
-# 縦画面の地図用の正方形（2048x2048・MSV07）も同じ上限に収める（画素が多いので58。電話の表示の大きさでの画質は16:9の76とほぼ同じ）。
+# 縦画面の地図用の正方形（2048x2048・MSV07・#4888 の東京も）も同じ上限に収める（画素が多いので58。電話の表示の大きさでの画質は16:9の76とほぼ同じ）。
 # 夜は窓や街灯の細かい光で重くなるので、昼より2つ下げる（MSV08 の描き直しで 76・58 では1.2MBを超えた）。
 WEBP_QUALITY = {"backgrounds/bg_home_": 74, "backgrounds/bg_tonari_inside_": 62, "backgrounds/bg_street_": 62,
                 "backgrounds/bg_osu_map_day": 76, "backgrounds/bg_osu_map_night": 74,
-                "backgrounds/bg_osu_map_tall_day": 58, "backgrounds/bg_osu_map_tall_night": 56}
+                "backgrounds/bg_osu_map_tall_day": 58, "backgrounds/bg_osu_map_tall_night": 56,
+                "backgrounds/bg_tokyo_map_tall_day": 58, "backgrounds/bg_tokyo_map_tall_night": 56}
 
 
 def targets(m):
