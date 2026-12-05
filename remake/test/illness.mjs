@@ -62,7 +62,7 @@ const values = {
   "home-rig.js": { showSumiRigAtHome: async () => false },
   "shop.js": { openShop: async () => null, visitRio: async () => {}, ownsFlavor: () => true },
   "minto-cheki.js": { offerMintoCheki: async () => false }, // PEPPERMINTのチェキ（minto_cheki_collection.mjs で確かめる）
-  "phone.js": { deliverMorning: () => 0, pushNotice: noop, hasUnread: () => false, unreadCount: () => 0,
+  "phone.js": { deliverMorning: () => 0, deliverFirstLime: () => 0, pushNotice: noop, hasUnread: () => false, unreadCount: () => 0,
     actionInviteNeedingReply: () => null, openLime: async () => {}, limeCoach: noop, expireInvitations: noop,
     rescheduleInvitation: noop, completeInvitation: noop, invitationReadBeforeMeeting: () => null },
   "status.js": { openStatus: async () => {} }, "menu.js": { openMenu: async () => null }, "reel.js": { onAction: noop, presentNow: async () => {}, installReel: noop, changeSetting: () => false },

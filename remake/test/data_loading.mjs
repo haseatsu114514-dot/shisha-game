@@ -148,8 +148,8 @@ assert.deepEqual(limeIds.slice(storyLimeStart, numberedLimeStart), [
   "lime_ch5_kuraudo_title", ...Array.from({ length: 9 }, (_, i) => `lime_wang_0${i + 1}`), "lime_wang_tonari_visit", ...Array.from({ length: 6 }, (_, i) => `lime_taiyo_0${i + 1}`),
   "lime_noor_after_sunset", "lime_noor_missed_call", "lime_noor_noon_call", "lime_mashiro_glass_cloth",
 ]);
-// L01〜L43 の増量分は番号順でひとまとまり。
-assert.deepEqual(limeIds.slice(numberedLimeStart, numberedLimeStart + 43), Array.from({ length: 43 }, (_, i) => `L${String(i + 1).padStart(2, "0")}`));
+// 番号付きの増量分は番号順でひとまとまり。L21（スミさんの灰捨て）は #4823 の作り直しで廃止され、つむぎの初LIME（lime_tsumugi_first）に置き換わった。
+assert.deepEqual(limeIds.slice(numberedLimeStart, numberedLimeStart + 42), Array.from({ length: 42 }, (_, i) => `L${String(i + 1 + (i >= 20 ? 1 : 0)).padStart(2, "0")}`));
 assert.deepEqual(JSON.parse(JSON.stringify(all.DB.limeTemplates)), realJSON("../data/lime_messages.json").templates);
 assert(limeIds.includes("lime_tsumugi_note_day5"));
 assert(limeIds.includes("lime_tsumugi_note_day10"));
