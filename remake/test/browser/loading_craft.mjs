@@ -46,16 +46,18 @@ await suite('loading-craft', async check => {
       assert.equal(await page.locator('.loading-gate').count(), 1, 'Cannot skip the preparation');
       const regions = await page.locator('.loading-panel-art').evaluateAll(nodes => nodes.map(node => {
         const box = node.getBoundingClientRect(), image = node.querySelector('img');
-        // The gate's own frame: #stage on wide screens, the real screen on a phone held sideways (see below).
+        // The gate's own frame is the desktop portrait column or the real screen on a touch device.
         const frame = node.closest('.loading-gate').getBoundingClientRect();
         return { inside: box.left >= frame.left && box.right <= frame.right && box.bottom <= frame.bottom,
           ratio: box.width / box.height, decoded: image.complete && image.naturalWidth > 0,
           naturalWidth: image.naturalWidth, naturalHeight: image.naturalHeight,
           overflow: getComputedStyle(node).overflow, src: image.getAttribute('src') };
       }));
-      // A short landscape screen (the mobile case) shows the gate at viewport scale, outside the letterboxed #stage.
-      assert.equal(await page.locator('.loading-gate').evaluate(gate => gate.classList.contains('is-viewport') && gate.parentElement === document.body),
-        label === 'mobile', 'Only the phone-sized landscape screen leaves #stage');
+      const placement = await page.locator('.loading-gate').evaluate(gate => ({
+        viewport: gate.classList.contains('is-viewport') && gate.parentElement === document.body,
+        column: gate.classList.contains('is-column'),
+      }));
+      assert.deepEqual(placement, { viewport: true, column: label === 'pc' });
       assert(regions.every(region => region.inside && region.decoded && region.overflow === 'hidden'));
       assert(regions.every(region => Math.abs(region.ratio - 3 / 2) < 0.03), 'Every panel uses the fixed 3:2 display frame');
       // The decoded image must be the shown comic's registered sheet, at its registered size.
@@ -101,7 +103,7 @@ await suite('loading-craft', async check => {
       assert.equal(await page.locator('#screen').evaluate(node => node.inert), false);
       assert.equal(await page.locator('.bench').evaluate(node => node.inert), false);
       assert.equal(await page.evaluate(() => JSON.stringify({ ...localStorage })), storage);
-    }, { viewport, reducedMotion: label === 'mobile' ? 'reduce' : 'no-preference' });
+    }, { viewport, hasTouch: label === 'mobile', isMobile: label === 'mobile', reducedMotion: label === 'mobile' ? 'reduce' : 'no-preference' });
   }
   await check('portrait', async page => {
     // In the real game canvas too, portrait shows the comic at viewport scale with large panels.
