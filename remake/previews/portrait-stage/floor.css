@@ -6,9 +6,9 @@
 .phone[data-kind="floor"] { --gold: #ffe2a6; overflow: clip; }
 /* 高さで変わる寸法は、枠（.phone）ではなく中の部品に持たせる（枠そのものは @container で書き換えられない）。
    --pic＝上の画面の高さ、--floor-s＝店内の絵（正方形）の一辺、--floor-left・--floor-top＝絵をずらす量（背の高い画面は左右を、低い画面は上下を少し切る）、--stage＝下の画面が始まる高さ、
-   --who-h＝客と一言の段、--acts＝いちばん下の段、--row-gap＝札のすきま。ミックス案は、残りの高さをぜんぶ使う（札の高さは画面に合わせて伸びる） */
+   --who-h＝気分の札と2行の注文が入る客の段の高さ、--acts＝いちばん下の段、--row-gap＝札のすきま。ミックス案は、残りの高さをぜんぶ使う（札の高さは画面に合わせて伸びる） */
 .fl-room, .fl-tables, .fl-layer, .fl-band, .fl-notice, .fl-body, .fl-door, .phone[data-kind="floor"] .veil {
-  --pic: 43rem; --stage: 43rem; --floor-s: 43rem; --floor-left: -2rem; --floor-top: 0rem; --acts: 6rem; --who-h: 8.4rem; --row-gap: 0.6rem;
+  --pic: 43rem; --stage: 43rem; --floor-s: 43rem; --floor-left: -2rem; --floor-top: 0rem; --acts: 6rem; --who-h: 9.4rem; --row-gap: 0.6rem;
   --pad-b: max(1.3rem, env(safe-area-inset-bottom, 0px));
   --fl-acts: calc(var(--acts) + var(--pad-b) + 0.9rem);
 }
@@ -204,7 +204,7 @@
    十字キーと丸ボタンの代わりに、ここを専用UIにする（VPM07）。卓を押すと、ここがその卓のものに替わる（VPM17） */
 .fl-deck { --c: transparent; position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin: 0 1.2rem; }
 /* 客と一言: 左に客の顔（縁は客の気分の色）と卓番号、右に呼び名・気分か用件の札・ご利用の金額、その下に客の一言（無い時は卓の様子） */
-.fl-guest { --face: 6.2rem; position: relative; flex: none; display: flex; align-items: center; gap: 1.2rem; height: var(--who-h); margin-bottom: 0.8rem; padding: 0 1rem; border: 0.12rem solid color-mix(in srgb, var(--c) 60%, #ffffff40); border-radius: 1.9rem; background: linear-gradient(180deg, #2a2040e6, #150f22f2); -webkit-backdrop-filter: blur(1rem); backdrop-filter: blur(1rem); box-shadow: 0 0.4rem 1rem #0007, inset 0 0.1rem 0 #ffffff24; transition: border-color 0.2s; }
+.fl-guest { --face: 6.2rem; position: relative; flex: none; display: flex; align-items: center; gap: 1.2rem; min-height: var(--who-h); margin-bottom: 0.8rem; padding: 0.4rem 1rem; border: 0.12rem solid color-mix(in srgb, var(--c) 60%, #ffffff40); border-radius: 1.9rem; background: linear-gradient(180deg, #2a2040e6, #150f22f2); -webkit-backdrop-filter: blur(1rem); backdrop-filter: blur(1rem); box-shadow: 0 0.4rem 1rem #0007, inset 0 0.1rem 0 #ffffff24; transition: border-color 0.2s; }
 /* 上の卓のボックスの真下に、つなぐ印（どの卓の画面かが分かる） */
 .fl-guest::before { content: ""; position: absolute; left: calc(var(--sx, 50%) - 0.9rem); top: -0.9rem; border: 0.9rem solid transparent; border-top: 0; border-bottom-color: #fff; filter: drop-shadow(0 -0.1rem 0.2rem #0008); pointer-events: none; }
 .fl-guest-face { position: relative; flex: none; width: var(--face); height: var(--face); border-radius: 50%; background: #f3e9d6; box-shadow: 0 0 0 0.24rem var(--c), 0 0 0 0.4rem #0b0812; }
@@ -219,7 +219,7 @@
 .fl-guest-side { flex: 1 1 auto; min-width: 0; display: grid; gap: 0.4rem; align-content: center; }
 .fl-guest-top { display: flex; align-items: center; gap: 0.7rem; min-width: 0; height: 2.7rem; }
 .fl-guest-top .fl-wish:has(.fl-again) { margin-left: 0.6rem; }
-.fl-guest-name { flex: 0 0 auto; max-width: 100%; font-size: 1.76rem; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fl-guest-name { flex: 0 1 auto; min-width: 0; font-size: 1.76rem; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fl-guest-top .fl-wish, .fl-guest-top .fl-need { flex: none; height: 2.7rem; padding: 0 1.1rem 0 0.8rem; font-size: 1.46rem; box-shadow: none; } .fl-guest-top .fl-wish .ic, .fl-guest-top .fl-need .ic { font-size: 1.7rem; }
 .fl-guest-top .fl-wish.long { white-space: nowrap; padding: 0 0.95rem 0 0.7rem; line-height: 1; } .fl-guest-top .fl-again { left: -0.5rem; top: -0.5rem; width: 1.6rem; height: 1.6rem; }
 .fl-guest-top .fl-need[data-tone="wait"], .fl-guest-top .fl-need[data-tone="idle"] { --c: #ffffff26; color: #ffffffd9; } .fl-guest-top .fl-need[data-tone="fever"] { --c: #c9a6ff; }
@@ -443,7 +443,7 @@
 
 /* ───────── 背の低い画面 ───────── */
 @container phone (max-height: 80rem) {
-  .fl-room, .fl-tables, .fl-layer, .fl-band, .fl-notice, .fl-body, .fl-door, .phone[data-kind="floor"] .veil { --pic: 37.6rem; --stage: 37.6rem; --floor-s: 39rem; --floor-left: 0rem; --floor-top: -0.7rem; --acts: 5.4rem; --who-h: 7.8rem; --row-gap: 0.55rem; }
+  .fl-room, .fl-tables, .fl-layer, .fl-band, .fl-notice, .fl-body, .fl-door, .phone[data-kind="floor"] .veil { --pic: 37.6rem; --stage: 37.6rem; --floor-s: 39rem; --floor-left: 0rem; --floor-top: -0.7rem; --acts: 5.4rem; --who-h: 8.8rem; --row-gap: 0.55rem; }
   .fl-table:has(.fl-pop[data-kind="say"]) .fl-head { left: -0.85rem; right: -0.85rem; }
   .fl-tables { --cw: 9.9rem; --ch: 5.4rem; } .fl-who { width: 4.3rem; height: 4.3rem; } .fl-box { gap: 0.5rem; padding: 0 0.45rem; } .fl-cell b { font-size: 2.6rem; }
   .fl-cell, .fl-side:has(.fl-cue:empty) .fl-cell { height: 3.4rem; } .fl-cell img, .fl-cell:only-child img, .fl-side:has(.fl-cue:empty) .fl-cell img { width: 3.4rem; height: 3.4rem; }
@@ -454,7 +454,7 @@
   .fl-result { padding: 2.2rem 1.4rem 2rem; } .fl-total b { font-size: 3.6rem; } .fl-stages img { width: 2.8rem; height: 2.8rem; }
 }
 @container phone (max-height: 71rem) {
-  .fl-room, .fl-tables, .fl-layer, .fl-band, .fl-notice, .fl-body, .fl-door, .phone[data-kind="floor"] .veil { --pic: 33.6rem; --stage: 33.6rem; --floor-s: 39rem; --floor-left: 0rem; --floor-top: -1.5rem; --acts: 4.8rem; --who-h: 6.6rem; --row-gap: 0.45rem; --pad-b: max(0.9rem, env(safe-area-inset-bottom, 0px)); }
+  .fl-room, .fl-tables, .fl-layer, .fl-band, .fl-notice, .fl-body, .fl-door, .phone[data-kind="floor"] .veil { --pic: 33.6rem; --stage: 33.6rem; --floor-s: 39rem; --floor-left: 0rem; --floor-top: -1.5rem; --acts: 4.8rem; --who-h: 7.6rem; --row-gap: 0.45rem; --pad-b: max(0.9rem, env(safe-area-inset-bottom, 0px)); }
   .fl-tables { --cw: 9.2rem; --ch: 5rem; } .fl-who { width: 3.9rem; height: 3.9rem; } .fl-box { gap: 0.4rem; padding: 0 0.4rem; } .fl-cue { height: 1.9rem; bottom: -1.2rem; font-size: 1.14rem; } .fl-cell b { font-size: 2.4rem; } .fl-head { bottom: calc(100% + 0.95rem); }
   .fl-cell, .fl-side:has(.fl-cue:empty) .fl-cell { height: 3.1rem; } .fl-cell img, .fl-cell:only-child img, .fl-side:has(.fl-cue:empty) .fl-cell img { width: 3.1rem; height: 3.1rem; }
   /* チュートリアルの間は、スミさんの言葉の分だけ下が低くなるので、開いていない枠の段は出さない */
