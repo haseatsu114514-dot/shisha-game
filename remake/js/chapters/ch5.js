@@ -98,9 +98,12 @@ function hud() {
 
 const card = createChapterCard({ hud, screen: "ch5", test, heading: "第五章 ／ 機械仕掛けの神", menuButton });
 
+const TSUMUGI_OSHI_SCENE = "ch5_tsumugi_oshi";
+
 /** 必要な台本をすべて確認してから DB に公開する。欠けていれば状態を進めない。 */
 async function loadDialogues() {
-  const groups = await Promise.all(Object.entries(CH5_SCENE_FILES).map(async ([file, ids]) => [ids, await readDialogues(file, ids)]));
+  const files = { ...CH5_SCENE_FILES, ch5_shops: [TSUMUGI_OSHI_SCENE] };
+  const groups = await Promise.all(Object.entries(files).map(async ([file, ids]) => [ids, await readDialogues(file, ids)]));
   for (const [ids, dialogues] of groups) {
     Object.assign(DB.dialogues, Object.fromEntries(ids.map(id => [id, dialogues[id]])));
   }
@@ -201,7 +204,9 @@ async function readScene(owner, id, { keepHud = false } = {}) {
     if (!DB.dialogues[echoId]) throw new Error(`台本がありません: ${echoId}`);
     return DB.dialogues[echoId].lines;
   });
-  const dialogue = { ...source, lines: [...lines, ...echo.flat()], metadata: { ...source.metadata, bg: "" } };
+  // 「記録にない日」は博士が来る前の接客から始め、親場面と一緒に読了を確定する。
+  const beforeDoctor = id === "ch5_unrecorded_day" ? DB.dialogues[TSUMUGI_OSHI_SCENE].lines : [];
+  const dialogue = { ...source, lines: [...beforeDoctor, ...lines, ...echo.flat()], metadata: { ...source.metadata, bg: "" } };
   const bgm = CH5_SCENE_BGM[id] || CH5_DEFAULT_BGM;
   void preloadBgm(bgm);
   showScreen("none", null);
