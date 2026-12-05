@@ -135,19 +135,18 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
   transform: translateX(-50%);
   mask-image: linear-gradient(180deg, transparent, #000 12%, #000 86%, transparent);
 }
-.vt-opening.cold-open[data-shot="hand"] .co-hand-close {
-  left: 50%;
-  top: calc(10 * var(--u) / var(--opening-scale));
-  width: calc(39 * var(--u) / var(--opening-scale));
-  height: calc(24 * var(--u) / var(--opening-scale));
-  margin-left: calc(-19.5 * var(--u) / var(--opening-scale));
-  mask-image: radial-gradient(ellipse 90% 76% at 50% 54%, #000 45%, transparent 86%);
-}
-.vt-opening.cold-open[data-shot="hand"] .co-hand-close img {
-  left: calc(-20.6 * var(--u) / var(--opening-scale));
-  top: calc(-21 * var(--u) / var(--opening-scale));
-  width: calc(60 * var(--u) / var(--opening-scale));
-}
+/* コールドオープン: モニターはフルHDの 16:9（オーナー B案・COP06）。縦の絵の幅（舞台の中央およそ450px）いっぱいにして、絵を切らずに全部見せる。引きのスチルは高さいっぱい（COP01〜COP06） */
+.vt-opening.cold-open .co-monitor { left: 418px; top: 150px; width: 444px; height: 250px; border-radius: 3px; overflow: visible;
+  outline: 7px solid #0b0c10; box-shadow: 0 0 0 8px #262932, 0 0 0 9px #ffffff14, 0 18px 50px #000c, 0 0 90px #6f86b02e; }
+.vt-opening.cold-open .co-monitor::after { content: "FHD 1920×1080"; position: absolute; right: 6px; bottom: -19px; font: 600 9px/1 var(--font); letter-spacing: .14em; color: #8d93a366; }
+.vt-opening.cold-open .co-feed { border-radius: 3px; }
+.vt-opening.cold-open .co-hand-close img { width: 600px; left: -260px; top: -200px; }
+.vt-opening.cold-open .co-ember { left: 300px; top: 140px; width: 120px; height: 80px; }
+.vt-opening.cold-open .co-smoke-close img { width: 520px; left: -150px; top: -150px; }
+.vt-opening.cold-open .co-smoke-close img + img { width: 440px; left: 60px; top: -40px; }
+.vt-opening.cold-open .co-tag { left: 10px; top: 8px; font-size: 11px; }
+.vt-opening.cold-open .co-state { right: 10px; top: 6px; font-size: 12px; }
+.vt-opening.cold-open .co-time { left: 10px; bottom: 7px; font-size: 11px; }
 .vt-shell[data-scene="cover"] .vt-bg { filter: brightness(0.38) saturate(0.85); transition: filter 0.4s; }
 .vt-shell[data-scene="cover"][data-cover="gap"] .vt-bg { filter: none; }
 /* タイトルからの読み込みでは、シーシャの受け皿からホースの先まで収める。 */
