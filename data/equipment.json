@@ -47,13 +47,13 @@
       "id": "suyaki_hagal",
       "type": "bowl",
       "family": "straight",
-      "name": "素焼きハガル",
+      "name": "ストレートハガル",
       "chapter_min": 1,
       "buy_price": 1000,
       "sell_price": 500,
       "price": 1000,
       "value": "suyaki_hagal",
-      "description": "同じ味を使うほど育つ。最初は土の味が少しする。大容量20g。",
+      "description": "器の底に5つの穴があるストレートタイプ。20gまで詰められ、直熱系のアマバーストと相性がよい。",
       "capacity": 20
     },
     {
@@ -79,7 +79,7 @@
       "price": 2000,
       "value": "tanukish_lid",
       "art": "tanukish_lid",
-      "description": "使いやすく癖が少ない。素焼きサイズには使えない。"
+      "description": "ファンネルと相性がよい保温系。20gのストレートハガルには装着できない。"
     },
     {
       "id": "amaburst_hms",
@@ -92,7 +92,7 @@
       "price": 1500,
       "value": "amaburst_hms",
       "art": "amaburst_hms",
-      "description": "素焼きハガルにも装着可能。温度が上がりやすく、直炭に近い高火力を出しやすい。"
+      "description": "ストレートと相性がよい直熱系。熱が入りやすく、高火力で仕上げやすい。"
     },
     {
       "id": "flat_charcoal",
@@ -183,7 +183,7 @@
       "price": 3000,
       "value": "winkwink_hagal",
       "art": "winkwink_hagal",
-      "description": "素焼きなど大きいハガル向け。熱持ちは良いが熱が入りづらい。"
+      "description": "20gのストレートにも装着できる保温系。温かさが続き、交換した炭の熱がゆっくり伝わる。"
     },
     {
       "id": "suyaki_minto",
@@ -397,7 +397,7 @@
       "type": "bowl",
       "family": "straight",
       "finish": "blue",
-      "name": "サメちゃんからの素焼きハガル",
+      "name": "サメちゃんからのストレートハガル",
       "chapter_min": 99,
       "buy_price": 0,
       "sell_price": 0,

@@ -1,5 +1,4 @@
-// VOL08（#2273・#1904）: 第2章以降に買える高級機材と家シーシャの台。
-// 売る店（品揃えの章）・実際の性能・家シーシャの経験値・SAVE/LOAD・「最大装備でも粗い操作を埋め切らない」を確かめる。
+// 店頭に並ぶ分類済みの機材と、家シーシャの台を含む所持機材の性能・SAVE/LOADを確かめる。
 // node remake/test/premium_equipment.mjs
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -46,6 +45,11 @@ for (const item of craftGear) {
   basicArt.add(base.id);
 }
 assert.equal(basicArt.size, 6, "one bowl and one HMD shape for each of the three families");
+assert.deepEqual(["tanukish_lid", "amaburst_hms", "lotos_hagal"].map(id => equipmentFamilyName(DB.equipById[id])),
+  ["保温系", "直熱系", "安定系"]);
+assert.equal(DB.equipById.suyaki_hagal.name, "ストレートハガル");
+assert(forSale(DB.equipById.suyaki_hagal, 1));
+for (const type of ["bowl", "hms", "homeware"]) assert(!forSale({ id: "unclassified", type }, 5));
 const gearSample = (bowl, hms, mode = "tournament") => ({
   mode, equip: { bowl, hms, charcoal: "flat_charcoal" }, place: "triangle", steamSeconds: 480, mixInfo: { total: 12 },
 });
@@ -77,9 +81,10 @@ for (const [id, want] of Object.entries(ITEMS)) {
   assert.equal(e.price, want.price);
   assert.equal(e.sell_price, want.price / 2, `${id} の買い取りは半額`);
   assert.equal(e.chapter_min, want.chapter);
-  assert(!e.not_for_sale && !e.unsellable && !e.deprecated, `${id} は普通に売り買いできる`);
-  // 店の品揃えの章: 地元の1階（1）には並ばず、柚ヶ谷店（2）・東京店（3）・ドバイ店（4）で並ぶ。
-  for (const stock of [1, 2, 3, 4]) assert.equal(forSale(e, stock), stock >= want.chapter, `${id} @ 品揃え${stock}`);
+  assert(!e.unsellable && !e.deprecated, `${id} は所持・売却できる`);
+  for (const stock of [1, 2, 3, 4]) {
+    assert.equal(forSale(e, stock), want.type !== "homeware" && stock >= want.chapter, `${id} @ 品揃え${stock}`);
+  }
   if (want.xp) assert.equal(e.home_xp, want.xp);
 }
 // 炭は消耗品（COAL01〜05）: 1箱ずつ買い、売れない。PRO は第3章から全部の店に並び、第3章の間は新発売。
@@ -105,11 +110,11 @@ for (const id of ["pipe_middle", "pipe_high", "pipe_highest"]) {
   assert(DB.equipById[id].deprecated && DB.equipById[id].not_for_sale && !forSale(DB.equipById[id], 99), `${id} は廃止品のまま`);
 }
 for (const id of [rig.SUMI_RIG, rig.PRO_RIG]) assert(!forSale(DB.equipById[id], 99), `${id} は非売品のまま`);
-// 後半の章でも新しく買える物がある（第2章3点・第3章以降さらに5点。PRO の炭2種を含む）。
+// 後半に上位のハガル・HMD・炭が追加される。
 const newAt = stock => DB.equipment.filter(e => forSale(e, stock) && !forSale(e, stock - 1)).map(e => e.id);
 // フラット炭PRO（旧・高密度フラット炭）は第2章から第3章へ移した（COAL05「PROのやつは3章以降から扱う」）
-assert.deepEqual(newAt(2).sort(), ["kumogama_phunnel", "stand_stainless", "winkwink_hagal"], `第2章の店で新しく買える機材: ${newAt(2)}`);
-assert.deepEqual(newAt(3).sort(), ["dense_cube_charcoal", "dense_flat_charcoal", "lotos_plus", "stand_custom", "stand_walnut"]);
+assert.deepEqual(newAt(2).sort(), ["kumogama_phunnel", "winkwink_hagal"]);
+assert.deepEqual(newAt(3).sort(), ["dense_cube_charcoal", "dense_flat_charcoal", "lotos_plus"]);
 
 // 2. 制作の性能は表示と計算が一致し、幅は既存の機材の範囲に収まる。
 assert.equal(EQUIP_WIDTH_FACTORS.bowl.kumogama_phunnel, EQUIP_THERMAL_SPECS.kumogama_phunnel.widthFactor);

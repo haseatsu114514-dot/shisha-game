@@ -1,5 +1,5 @@
 import { coalShape } from "../craft/coals.js";
-import { equipmentBaseArt, equipmentFamilyName, equipmentFinish } from "../craft/equipment-style.js";
+import { equipmentBaseArt, equipmentFamilyName, equipmentFinish, equipmentStyle } from "../craft/equipment-style.js";
 import { storeLogo } from "../core/store-logos.js";
 import { spendableMoney } from "../core/travel-budget.js";
 // Dr.fookah（問屋街の卸直営店）。フレーバー・機材の売り買いは時間を使わない。
@@ -30,7 +30,6 @@ import { isCoal, coalStock, coalBoxPieces, addCoalBoxes } from "../core/coal-sto
 import { flavorThermalGuide } from "../craft/temperature-model.js";
 import { flavorFeatureCard, flavorTags, equipmentUse, equipmentGuide } from "../craft/flavor-guide.js";
 import { masteryLabel } from "../core/flavor-mastery.js";
-import { homeRig } from "./home-rig.js";
 import { greetHomeShop } from "./shop-greeting.js";
 
 export { flavorPackageArt } from "./shop-product-art.js";
@@ -47,7 +46,6 @@ export const SHOP_FLAVORS = [
 export const DUBAI_FLAVORS = [...new Set([...SHOP_FLAVORS, ...WIDEHANGA_FLAVORS, ...TOKYO_FLAVORS])];
 /** 発売章（chapter_min）を過ぎた葉だけ店頭に並べる。持ち越しの在庫・もらった葉はそのまま使える */
 export const releasedFlavor = (id, chapter = state?.chapter) => !!DB.flavorById[id] && (DB.flavorById[id].chapter_min || 1) <= (chapter || 1);
-const SHOP_EQUIP_TYPES = ["bowl", "hms", "charcoal"];
 const CAT_LABEL = { cooling: "清涼", sweet: "スイート", fruit: "フルーツ", spice: "スパイス", floral: "フローラル" };
 const TYPE_LABEL = { bowl: "ボウル", hms: "HMD", charcoal: "炭", homeware: "シーシャ台" };
 export { RIO_AWAY_DAY };
@@ -84,10 +82,14 @@ export function ownedFlavorIds() {
     .filter((id) => ownsFlavor(id) && DB.flavorById[id] && (DB.flavorById[id].leaf || "blond") === "blond");
 }
 
-/** 店に並べる機材か（chapter はその店の品揃えの章。贈り物などの非売品は並べない）。家シーシャの台は第2章の店から（VOL08） */
-// 炭は消耗品なので、どの店でも今の章までに出た炭を並べる（PRO は第3章から新発売・COAL04）。ほかの品は店の品揃え（chapter）まで
-export const forSale = (e, chapter = 1, current = chapter) => !!e && (SHOP_EQUIP_TYPES.includes(e.type) || e.type === "homeware")
-  && (e.chapter_min || 1) <= (e.type === "charcoal" ? Math.max(chapter, current) : chapter) && !e.not_for_sale;
+/** 店頭は3タイプに属するハガル・HMDと、フラット・キューブの炭を扱う。 */
+export function forSale(item, chapter = 1, current = chapter) {
+  if (!item || item.not_for_sale) return false;
+  const isCharcoal = item.type === "charcoal";
+  const stocked = isCharcoal ? isCoal(item.id) : !!equipmentStyle(item)?.[item.type];
+  // PROの炭は第3章から、どの店でも買える。
+  return stocked && (item.chapter_min || 1) <= (isCharcoal ? Math.max(chapter, current) : chapter);
+}
 /** 第3章のPROの炭のように、出たばかりの章だけ「新発売」と出す */
 export const newRelease = (e, chapter = state?.chapter) => !!e?.new_release && (e.chapter_min || 1) === chapter;
 /** 売れる機材か（贈り物は売れない・装備中も売れない） */
@@ -327,8 +329,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
     };
     const detail = (item, flavor) => {
       if (!live()) return;
-      // 台は装備欄ではなく、家シーシャで実際に使う台と比べる。
-      const current = !flavor && DB.equipById[item.type === "homeware" ? homeRig()?.id : state.equip[item.type]];
+      const current = !flavor && DB.equipById[state.equip[item.type]];
       const fGuide = flavor ? flavorThermalGuide(item) : null;
       modal({ title: shopProductName(item), className: "shop-dialog", body: el("div.shop-detail", [
         productArt(item, flavor, 112, boxed(item) ? COAL_BOX_ART[item.id] : undefined),
@@ -339,7 +340,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
         boxed(item) ? el("p", { text: "家シーシャで3個、大会は炭の配置と調整で使う。足りない時は大会がフラット炭を支給する", dataset: { test: "shop-coal-use" } }) : null,
         // 葉の特徴は熟練度で分かっていく（FMI01〜03）。札の上に今の熟練度
         flavor ? el("p.flavor-info-mastery", { text: masteryLabel(state, item.id, DB.flavorById), dataset: { test: "shop-flavor-mastery" } }) : null,
-        current ? el("p.shop-current", { text: `${item.type === "homeware" ? "家で使用中" : "装備中"}：${current.name}${current.capacity ? `（${current.capacity}g）` : ""}` }) : null,
+        current ? el("p.shop-current", { text: `装備中：${current.name}${current.capacity ? `（${current.capacity}g）` : ""}` }) : null,
         flavor ? flavorFeatureCard(item, { description: shopText(item.description), makerLabel: shopText(fGuide?.makerLabel || "") })
           : equipmentGuide(item, current?.id),
       ]), options: [{ label: "一覧に戻る", value: null, primary: true, test: "shop-detail-close" }] });

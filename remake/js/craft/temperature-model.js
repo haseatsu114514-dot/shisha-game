@@ -347,7 +347,7 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
     steamRate: .90, pullRate: .90, coolingRate: .78,
     warmup: "ゆっくり（大容量20g）", hold: "最大（味+32・持続+24）",
     fitNote: "タヌキッシュリッド装着不可（ロートスHMD／アマバースト等を使用）",
-    summary: "伝統的な素焼き（クレイトップ）。適温帯は-10%狭まり温まりも遅いが、芯まで温まると圧倒的な味の深みが出る。",
+    summary: "底に5穴あるストレートハガル。適温帯が10%狭く、芯まで温めると厚みのある味を出せる。",
   }),
   lotos_hagal: Object.freeze({
     id: "lotos_hagal", type: "hms", widthFactor: 1.00, stabilityBonus: 2,
@@ -363,19 +363,19 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
   tanukish_lid: Object.freeze({
     id: "tanukish_lid", type: "hms", widthFactor: 1.08, stabilityBonus: 5,
     placementRate: 1.30,
-    fitNote: "素焼き20gを除くボウル",
+    fitNote: "20gのストレートハガルを除くボウル",
     summary: "ロートスより適温帯が8%広く、熱安定が3高い。",
   }),
   winkwink_hagal: Object.freeze({
     id: "winkwink_hagal", type: "hms", widthFactor: 1.05, stabilityBonus: 4,
     steamRate: .94, pullRate: .94, coolingRate: .82, exchangeTime: 1.45,
-    fitNote: "素焼き20g含む全ボウル対応",
-    summary: "素焼きにも載る大型タヌキッシュ。適温帯は基準より5%広く、熱安定を+4補正する。",
+    fitNote: "全ボウル対応",
+    summary: "20gのストレートにも載る大型タヌキッシュ。適温帯は基準より5%広く、熱安定を+4補正する。",
   }),
   amaburst_hms: Object.freeze({
     id: "amaburst_hms", type: "hms", widthFactor: 0.88, stabilityBonus: 0,
     steamRate: 1.08, pullRate: 1.15,
-    fitNote: "素焼き20g含む全ボウル対応",
+    fitNote: "全ボウル対応",
     summary: "適温帯は基準より12%狭い。熱安定の補正は0。",
   }),
   dr_kemuri_proto_hmd: Object.freeze({

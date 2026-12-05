@@ -192,7 +192,7 @@ export async function stepSetup(cs) {
         return {
           value: e.id, label: e.name, family: pair ? `${family} · ${pair.name}` : family, familyId: e.family, mark: art && el("i.opt-art", { "aria-hidden": "true" }, [art]),
           desc: type === "charcoal" && cs.mode === "tournament" ? `${coalLeft(e.id)}・${guide.use}` : guide.use, note: guide.caution || "",
-          disabled, badge: disabled ? (type === "bowl" ? "対応するHMDを持っていません" : "素焼き非対応") : e.id === currentId ? "装備中" : null,
+          disabled, badge: disabled ? (type === "bowl" ? "対応するHMDを持っていません" : "選択中のハガルに非対応") : e.id === currentId ? "装備中" : null,
           auto: !disabled && e.id === currentId,
         };
       }), { onPreview: id => preview.replaceChildren(equipmentPreview({ ...cs, equip: { ...cs.equip, [type]: id } }, { candidate: true })) });

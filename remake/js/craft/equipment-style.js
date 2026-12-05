@@ -1,17 +1,17 @@
 // ハガルと熱管理器の組み合わせ。個々の容量や熱特性は各機材の定義を使う。
 const STYLES = new Map(Object.entries({
   phunnel: {
-    bowl: "hagal_80beat", hms: "tanukish_lid", bowlName: "ファンネル", hmsName: "ターキッシュ",
+    bowl: "hagal_80beat", hms: "tanukish_lid", bowlName: "ファンネル", hmsName: "保温系",
     name: "安定・保温", hint: "熱が冷めにくく、調整で温度がぶれにくい",
     heat: { coolingRate: .74, wobbleRate: .87 },
   },
   straight: {
-    bowl: "suyaki_hagal", hms: "amaburst_hms", bowlName: "ストレート", hmsName: "アマバースト",
+    bowl: "suyaki_hagal", hms: "amaburst_hms", bowlName: "ストレート", hmsName: "直熱系",
     name: "高火力", hint: "蒸らしと一口で熱が入りやすい",
     heat: { steamRate: 1.22, pullRate: 1.16, coolingRate: 1.06 },
   },
   silicone: {
-    bowl: "silicone_bowl", hms: "lotos_hagal", bowlName: "シリコン", hmsName: "ロートス系HMD",
+    bowl: "silicone_bowl", hms: "lotos_hagal", bowlName: "シリコン", hmsName: "安定系",
     name: "堅実", hint: "急な温度変化を抑える。熱はゆっくり入る",
     heat: { wobbleRate: .84 },
   },
