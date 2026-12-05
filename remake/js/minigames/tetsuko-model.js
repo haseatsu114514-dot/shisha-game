@@ -17,7 +17,7 @@ import { knowsVisitors, readVisitors, visitorYard, callVisitors } from "./tetsuk
 
 export const TETSUKO_TIME_FLAG = "_tetsuko_time";
 export const RECORD_VERSION = 1;
-export const ALBUM_LIMIT = 12;
+export const BLACK_CAT_PHOTO = Object.freeze({ id: "black_cat", name: "裏口の黒猫", memo: "戸の脇でひと休みしていた黒猫。カメラを向けると、じっとこちらを見た。" });
 export const PET_REST_STREAK = 4;   // なでるを4回続けると「今は、もういいらしい」。ほかの操作か、てつこが自分で動くと戻る
 export const PLAY_PAW = 3;          // 猫じゃらしを3回振ると前足が出る（①）。その次のひと振りで飛びつく（様子見の段階は前足だけ）
 export const PLAY_AUTO_CATCH = 5;   // 猫じゃらしを5回振ったら、てつこが必ず捕まえる（逃がし続ける勝負にしない）
@@ -153,6 +153,8 @@ export const MOMENTS = Object.freeze([
     memo: "帰りは、戸の前まで見送ってくれる。" },
 ].map(Object.freeze));
 const MOMENT_IDS = MOMENTS.map(moment => moment.id);
+const PHOTO_IDS = [...MOMENT_IDS, BLACK_CAT_PHOTO.id];
+export const ALBUM_LIMIT = PHOTO_IDS.length;
 
 /** 再現できる乱数（0〜1）。 */
 export function rng(seed) {
@@ -208,7 +210,7 @@ export function readTetsukoRecord(value) {
   const found = MOMENT_IDS.filter(id => Array.isArray(record.found) && record.found.includes(id));
   const album = [];
   for (const entry of Array.isArray(record.album) ? record.album : []) {
-    if (!MOMENT_IDS.includes(entry?.moment) || album.some(item => item.moment === entry.moment)) continue;
+    if (!PHOTO_IDS.includes(entry?.moment) || album.some(item => item.moment === entry.moment)) continue;
     // night: 夜に撮った写真（手帳で、夜の裏口を背にして見せる）。無い旧い記録は昼。
     album.push({ moment: entry.moment, day: Number(entry.day) || 0, props: cleanProps(entry.props), ...(entry.night === true ? { night: true } : {}) });
   }
@@ -266,6 +268,7 @@ export function createSession(value, { visitKey = null } = {}) {
   const start = Math.max(0, Math.min(joyMax - JOY_MAX / JOY_HEARTS, JOY_START + level * JOY_START_PER_LEVEL + (MOOD_START[moodId] || 0)));
   return {
     day, count, stage, metMashiro, metMukai, visitKey, night,
+    blackCat: count >= 2 && rng(Math.imul(day + 5827, 0x9E3779B1) ^ count)() < 0.2,
     mood: moodId,
     random: rng(day * 31 + count),
     timing: rng(day * 31 + count + 7),
@@ -929,17 +932,18 @@ export function autoDelay(session, { reduced = false } = {}) {
 }
 
 /**
- * 写真: 今見えているしぐさをアルバムに残す（同じしぐさは1件・撮り直すと新しい方）。撮れたら true。
- * ごきげんが足りない時（ハート PHOTO_HEARTS 未満）は撮らせてくれない（画面は photoShy で、顔をそむけるしぐさを見せる）。
+ * 写真はしぐさごとに1件、黒猫も1件。撮り直すと新しい方を残す。
+ * てつこはハートが PHOTO_HEARTS 以上、黒猫は裏口にいる時に撮影できる。
  */
-export function takePhoto(session) {
-  const moment = session.moment;
-  if (!canPhoto(session)) return false;
+export function takePhoto(session, { blackCat = false } = {}) {
+  if (blackCat ? !session.blackCat || session.ended : !canPhoto(session)) return false;
+  const moment = blackCat ? BLACK_CAT_PHOTO.id : session.moment;
   const entry = { moment, day: session.day, props: { ...session.props }, ...(session.night ? { night: true } : {}) };
   const index = session.album.findIndex(item => item.moment === moment);
   if (index >= 0) session.album[index] = entry;
   else if (session.album.length < ALBUM_LIMIT) session.album.push(entry);
   else return false;
+  if (blackCat) session.blackCat = false;
   session.photoTaken = true;
   return true;
 }
@@ -1009,7 +1013,7 @@ export function sessionResult(session) {
 /** 未発見のしぐさの一言ヒント（図鑑）。 */
 export const momentHint = id => MOMENTS.find(moment => moment.id === id)?.hint || "";
 export const propById = id => PROP[id] || null;
-export const momentById = id => MOMENTS.find(moment => moment.id === id) || null;
+export const momentById = id => id === BLACK_CAT_PHOTO.id ? BLACK_CAT_PHOTO : MOMENTS.find(moment => moment.id === id) || null;
 export { OUTINGS_FLAG };
 
 /**

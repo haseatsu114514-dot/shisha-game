@@ -1633,9 +1633,10 @@ export function playBgm(key) {
     if (cached) preparedBgm.delete(url);
     if (prepared && prepared === preparedContinue) preparedContinue = null;
     if (key === "bgm_continue_urgent" && prepared && prepared.audio.readyState < 3) {
+      releasePacked(prepared.audio.src);
       prepared.audio.removeAttribute("src"); prepared.audio.load();
       synthStop = startSynth(SYNTH_FALLBACK[key]);
-      return; // 外部曲を待っている間に、20秒のカウントだけ進ませない。
+      return; // 音源を待っている間に、20秒のカウントだけ進ませない。
     }
     const a = prepared?.audio || (packed ? new Audio() : new Audio(url));
     a.preload = "auto";
@@ -1643,7 +1644,7 @@ export function playBgm(key) {
     a.loop = true;
     a.volume = 0;
     resetBgmTempo();
-    a.playbackRate = key === "bgm_continue_urgent" ? 1.08 : 1; // EMGコール(BPM115)を少しだけ高速化
+    a.playbackRate = key === "bgm_continue_urgent" && !packed ? 1.08 : 1; // EMGコールの速度補正
     a.preservesPitch = keepBgmPitch(key);
     currentEl = a;
     const fallBackContinue = () => {

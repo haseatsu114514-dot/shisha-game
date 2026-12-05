@@ -30,6 +30,7 @@
 #stage .tt-yard { inset: 0 0 auto; height: 720px; overflow: hidden; overflow: clip; transform-origin: 640px 0; translate: var(--shift, 0px) 0;
   transition: transform .5s ease-in-out, translate var(--travel-ms, 900ms) cubic-bezier(.25, .1, .25, 1); }
 #stage .tetsuko-time[data-reduced="true"] .tt-yard { transition: none; }
+#stage .tetsuko-time .tt-guest-cat { right: calc(var(--vl) + 22 * var(--u)); top: 510px; width: calc(76 * var(--u)); }
 /* 段ボールの枠は、絵だけを囲む。入る時の箱のふたも絵の上だけ */
 #stage .tt-frame { inset: 0 var(--vl) auto; height: 720px; }
 #stage .tt-intro { inset: 0 0 auto; height: 720px; }
@@ -146,6 +147,8 @@
 #stage .tt-book-joy { margin-left: calc(12 * var(--u)); gap: calc(4 * var(--u)); }
 #stage .tt-book-heart { width: calc(14 * var(--u)); height: calc(14 * var(--u)); }
 #stage .tt-cards { gap: calc(6 * var(--u)); }
+#stage .tt-guest-photo-tab { font-size: var(--fs-sub); }
+#stage .tt-guest-photo-tab .tt-thumb { width: calc(20 * var(--u)); height: calc(20 * var(--u)); }
 #stage .tt-card { justify-content: center; min-height: calc(58 * var(--u)); padding: calc(3 * var(--u)); }
 #stage .tt-card .tt-thumb { width: calc(50 * var(--u)); height: calc(50 * var(--u)); }
 #stage .tt-thumb.unknown { font-size: calc(26 * var(--u)); }

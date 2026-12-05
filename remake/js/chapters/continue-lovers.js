@@ -128,6 +128,23 @@ export const LOVER_CONTINUE_SCRIPTS = {
     { at: 16.5, face: "smile", text: "……はじめくんは、どうしたい？" },
     ],
   },
+  noor: {
+    id: "lover_noor", title: "風が変わったら", name: "ヌール",
+    bio: "恋人 / カフェ・オアシス", speaker: "noor", duration: 20, audio: null,
+    reactions: {
+      retry: { text: ["カシコマリ！ 次の一台、楽しみにしてる"], faces: ["normal", "smile"], effect: "warm", word: "楽しみにしてる" },
+      quit: { text: ["お疲れさま。落ち着いたら話そうね"], faces: ["normal", "smile"], effect: "warm", word: "落ち着いたら話そうね" },
+    },
+    cues: [
+      { at: 0, face: "normal", text: "おっ、大丈夫か大丈夫か？ ……ハジメ？" },
+      { at: 1.8, face: "sad", text: "悔しいね。……そりゃ、悔しいよ" },
+      { at: 4.2, face: "normal", text: "砂丘の道もね、風で毎日変わるの" },
+      { at: 7, face: "smile", text: "だから次は、違う線を選べばいい" },
+      { at: 10.3, face: "serious", text: "次に作る一台も、私は楽しみだよ" },
+      { at: 13.6, face: "normal", text: "今日は休むって決めても、いいよ" },
+      { at: 16.5, face: "smile", text: "……ハジメは、どうしたい？" },
+    ],
+  },
 };
 
 /**
