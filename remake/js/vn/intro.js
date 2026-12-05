@@ -80,7 +80,8 @@ export function introSources(id, intro = introOf(id) || {}) {
     art = { ...art, frames: { graphic: graphic.frame } };
   }
   const background = art && p ? graphic?.background || img(art.background) : null;
-  return { p, art, graphic, background };
+  const backgroundVideo = art && p ? graphic?.backgroundVideo || null : null;
+  return { p, art, graphic, background, backgroundVideo };
 }
 
 /** 絵つきの紹介を出す前に待つもの（人物の絵・背景・書体）。読み込み済みならすぐ済む。ms は絵を待つ上限（null は上限なしで見守る） */
@@ -121,7 +122,7 @@ export async function playIntro(id, {
   const names = introName(id, variant, override);
   const { source: nameSource, main, subSource } = names;
   const standingInfo = portraitInfo(id, intro.face || "normal");
-  const { p, art, graphic, background } = introSources(id, intro);
+  const { p, art, graphic, background, backgroundVideo } = introSources(id, intro);
   const cycleId = state.cycleId;
   const shown = shownByCycle.get(cycleId) ?? new Set();
   shownByCycle.set(cycleId, shown);
@@ -132,7 +133,7 @@ export async function playIntro(id, {
   if (art && p) {
     await waitAssets(introAssetsReady(intro, { p, background }, names));
     const brief = isSkipping() || shown.has(id);
-    const host = illustratedIntro(id, variant, intro, nameSource, p, art, background);
+    const host = illustratedIntro(id, variant, intro, nameSource, p, art, background, backgroundVideo);
     host.dataset.art = graphic ? "graphic" : "classic"; // ひより専用の明るい配色は旧絵柄（白い背景）だけ
     const motion = motionOf(intro);
     let revealed = false;

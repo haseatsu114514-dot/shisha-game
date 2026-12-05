@@ -74,7 +74,22 @@ function portraitMask(frame) {
   return `-webkit-mask-image:${image};mask-image:${image};-webkit-mask-composite:source-in;mask-composite:intersect;`;
 }
 
-export function illustratedIntro(id, variant, intro, main, portrait, art, background) {
+/** 背景の部品。動画がある人物は動画を流し、読み込めなければ従来の静止画へ差し替える（読み込み中は poster の静止画が見える） */
+function backgroundNode(background, backgroundVideo) {
+  if (!backgroundVideo) return el("img.ci-art-background", { src: background, alt: "", draggable: "false" });
+  const video = el("video.ci-art-background", {
+    src: backgroundVideo, poster: background,
+    autoplay: true, muted: true, loop: true, playsinline: true, preload: "auto",
+  });
+  video.muted = true; // 属性だけではミュート扱いにならない環境でも自動再生できるように
+  video.addEventListener("error", () => {
+    video.replaceWith(el("img.ci-art-background", { src: background, alt: "", draggable: "false" }));
+  });
+  video.play?.().catch(() => {});
+  return video;
+}
+
+export function illustratedIntro(id, variant, intro, main, portrait, art, background, backgroundVideo = null) {
   const frame = art.frames[portrait.face] || art.frames[intro.face] || art.frames.normal;
   const flavor = introFlavor(id, variant, main === intro.display_name_after?.display_name);
   return el("div.cutin.art-intro", {
@@ -82,7 +97,7 @@ export function illustratedIntro(id, variant, intro, main, portrait, art, backgr
     style: `--accent:${art.color};--secondary:${art.secondary};--portrait-bg:${art.shadow};--ci:${art.color}`,
     role: "dialog", "aria-label": `${plainName(main)}の紹介`,
   }, [
-    el("img.ci-art-background", { src: background, alt: "", draggable: "false" }),
+    backgroundNode(background, backgroundVideo),
     el("div.ci-art-veil", { "aria-hidden": "true" }),
     ...(id === "hiyori" ? [el("div.ci-ember-glow", { "aria-hidden": "true" })] : []),
     el("div.ci-accent-line", { "aria-hidden": "true" }),

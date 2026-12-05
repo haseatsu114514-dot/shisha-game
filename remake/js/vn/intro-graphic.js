@@ -11,6 +11,9 @@ const PORTRAITS = new Set([
 ]);
 // 背景も新しい絵柄に合わせて描き直した（2026-10-31 全24人）。無い人物は旧背景を使う
 const BACKGROUNDS = new Set([...PORTRAITS]);
+// 背景動画（Flow 生成・5秒ループ）がある人物は、静止画の代わりに動画を流す（2026-12-05 パイロット: はじめのみ）。
+// 動画ファイルは bg_<id>_anim_a.mp4 の命名でそろえ、ここへ id を足すだけで広げられる
+const BACKGROUND_VIDEOS = new Set(["hajime"]);
 // 正方形の原画を左半分に置く。原画の上端を画面の上端にそろえ、上に隙間を作らない
 export const GRAPHIC_FRAME = { width: 720, left: -88, top: 0 };
 
@@ -63,6 +66,7 @@ export function graphicIntro(id, style) {
   return {
     portrait: `${ROOT}${id}.webp`,
     background: BACKGROUNDS.has(id) ? `${ROOT}bg_${id}.webp` : null,
+    backgroundVideo: BACKGROUNDS.has(id) && BACKGROUND_VIDEOS.has(id) ? `${ROOT}bg_${id}_anim_a.mp4` : null,
     frame: { ...GRAPHIC_FRAME, ...FRAME_OVERRIDES[id] },
   };
 }
