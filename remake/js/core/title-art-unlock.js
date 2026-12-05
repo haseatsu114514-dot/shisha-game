@@ -38,6 +38,7 @@ const EXTRA_MET_SIGNALS = {
   hiyori: (s) => !!s.flags?._hiyori_meeting_done, // core/axe-bar-discovery.js の等価扱い
   samechan: (s) => !!(s.contacts?.includes?.("samechan") || s.flags?._samechan_nickname_known || s.flags?._lime_contact_samechan), // core/data.js displayName の分岐
   tsumugi: (s) => (s.story?.tsumugi || 0) > 0, // chapters/tsumugi-story.js の等価扱い
+  tetsuko: (s) => (s.flags?._ch3_outings?.tetsuko || 0) >= 1, // 裏口で過ごした来訪記録（daily/roamers.js と同じ）
   // スミさんは勤務開始時から LIME 交換済みの上司で、名乗り記録（met）の対象外
   // （core/state.js の初期 contacts と core/data.js の ALWAYS_KNOWN が根拠）。連絡先にある＝すでに知っている相手として扱う。
   sumi: (s) => !!s.contacts?.includes?.("sumi"),

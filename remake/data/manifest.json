@@ -3505,6 +3505,7 @@
   "sprites/character_variants/new/tsumugi/chr_tsumugi_baito_serious.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_baito_smile.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_baito_surprise.png",
+  "sprites/character_variants/new/tsumugi/chr_tsumugi_baito_yandere.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_bow.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_evil.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_normal.png",
@@ -4070,6 +4071,7 @@
   "sprites/character_variants/new/samechan/chr_samechan_swim_surprise.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_swim_normal.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_swim_smile.png",
+  "sprites/character_variants/new/tsumugi/chr_tsumugi_yandere.png",
   "sprites/character_variants/new/adam/chr_adam_swim_normal.png",
   "sprites/character_variants/new/adam/chr_adam_swim_serious.png",
   "sprites/character_variants/new/adam/chr_adam_swim_smile.png",
@@ -4498,6 +4500,7 @@
      "baito_serious",
      "baito_smile",
      "baito_surprise",
+     "baito_yandere",
      "bow",
      "evil",
      "normal",
@@ -4506,7 +4509,8 @@
      "smile",
      "surprise",
      "swim_normal",
-     "swim_smile"
+     "swim_smile",
+     "yandere"
     ],
     "h": 0.7242,
     "b": 0.0217,
