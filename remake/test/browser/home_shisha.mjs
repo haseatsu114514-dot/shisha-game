@@ -179,7 +179,8 @@ await suite("home-shisha", async check => {
       assert.match(await page.locator(".home-shisha-dialog").innerText(), /寝る前の家シーシャ/);
       assert.doesNotMatch(await page.locator(".home-shisha-dialog").innerText(), /体力\s*[+＋−-]?\d/);
       assert.match(await page.locator(".home-shisha-dialog").innerText(), /体力を使う/);
-      assert.doesNotMatch(await page.locator(".home-shisha-dialog").innerText(), /大きく減る|配合/);
+      assert.doesNotMatch(await page.locator(".home-shisha-dialog").innerText(), /大きく減る/);
+      assert.match(await page.locator(".home-shisha-dialog").innerText(), /配合だけ|作りパートまで/);
       await hit("home-shisha-mix");
       await hit("home-plus-lemon"); await hit("home-mix-cancel"); await hit("home-shisha-skip");
       await page.waitForFunction(() => homeDone === false);
