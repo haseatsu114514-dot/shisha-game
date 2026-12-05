@@ -46,3 +46,15 @@ export const MOB_ART = {
 };
 const MOB_DIR = new URL("../previews/portrait-stage/img/mob/", imgFileUrl(""));
 export const mobUrl = (file) => new URL(file, MOB_DIR).href;
+
+const UNUSUAL_MOB_ART = Object.freeze({
+  tanned_senpai: "tanned-senpai",
+  plague_mask: "plague-mask",
+  convention_fan: "convention-fan",
+});
+
+// 店をまたいで使う、たまに来る客の表情差分。
+export function unusualMobUrl(id, happy = false) {
+  const name = UNUSUAL_MOB_ART[id];
+  return name ? mobUrl(`${name}${happy ? "-happy" : ""}.webp`) : null;
+}

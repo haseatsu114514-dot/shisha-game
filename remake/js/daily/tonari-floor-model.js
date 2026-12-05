@@ -8,7 +8,7 @@
 //   炭は、頼まれなくても自分から調整に行く（炭の残りが少なくなったら）。放っておくと、汎用の客から頼まれる。
 //   滞在が終わる時、居心地の良い客は自分からおかわり（トップ替え）を頼むことがある。おかわりも、客が吸いたい気分を言い、並んだミックスから選んで出す。
 import {
-  FLAVORS, AROMATIC_SPICES, MIXES, WISHES, STAY, GUESTS, CALLS, MOODS, mixIdsFor,
+  FLAVORS, AROMATIC_SPICES, MIXES, WISHES, STAY, GUESTS, UNUSUAL_GUESTS, CALLS, MOODS, mixIdsFor,
   CALL_MISS, byTime,
 } from "./tonari-floor-data.js";
 import { floorVenue, floorVenueShiftPay, resolveVenueVisitor, TONARI_RULES } from "./floor-venues.js";
@@ -138,7 +138,25 @@ function makeOrder(random, guest = null) {
     return { wish: pick.wish, quote: pick.quote, pref: { label: pick.label, has: [...pick.has] } };
   }
   const wish = WISHES[Math.floor(random() * WISHES.length)];
-  return { wish: wish.id, quote: wish.say[Math.floor(random() * wish.say.length)] };
+  const quote = wish.say[Math.floor(random() * wish.say.length)];
+  return { wish: wish.id, quote: UNUSUAL_GUESTS[guest?.art]?.wants[wish.id] ?? quote };
+}
+
+function inviteUnusualGuest(guests, seed, level, length) {
+  if (level < 2) return;
+  const random = rng((Number(seed) ^ 0x5dca52cb) >>> 0); // 店の客順やミックスの抽選には使わない。
+  if (random() >= 0.25) return;
+  // ソロの普通客を置き換える。先頭客と、本編の人物が座る三人目は抽選から外す。
+  const candidates = Object.values(guests).filter(
+    (guest) => guest.id !== "g1" && guest.id !== "g3" && !guest.pair && !guest.prefPool && guest.arrive < length * 0.6,
+  );
+  if (!candidates.length) return;
+  const cast = Object.entries(UNUSUAL_GUESTS);
+  const [art, unusual] = cast[Math.floor(random() * cast.length)];
+  const guest = candidates[Math.floor(random() * candidates.length)];
+  guest.art = art;
+  guest.name = unusual.name;
+  guest.order.quote = unusual.wants[guest.order.wish];
 }
 function shuffled(list, random) {
   const out = [...list];
@@ -184,6 +202,7 @@ export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapte
       };
     });
   });
+  inviteUnusualGuest(guests, seed, level, def.length);
   // たまに遊びに来る本編の人物。三人目の客と入れ替わる（二人連れの一人なら、連れは一人で来る）
   const who = resolveVenueVisitor(v, visitor);
   const visitorAllowed = !!who && (v.visitors?.[visitor] ? who.chapters.includes(chapter) : !!v.companionVisitors?.[visitor]);
@@ -319,8 +338,9 @@ function pickChat(s, guest) {
 /** 頼みに付いている雑談（ref＝{ key, index }）。無ければ null。 */
 const chatAt = (s, ref) => (ref ? chatList(s, ref.key)[ref.index] || null : null);
 
-/** 本編の人物の言葉（TFL65）。ふつうの客は undefined（呼び出し側の共通の言葉を使う）。 */
-const ownLine = (s, guest, key) => resolveVenueVisitor(venueOf(s), guest?.charId)?.lines[key];
+/** 本編の人物と、個性のあるモブの言葉。専用の一言がなければ店の共通の言葉を使う。 */
+const ownLine = (s, guest, key) =>
+  resolveVenueVisitor(venueOf(s), guest?.charId)?.lines[key] ?? UNUSUAL_GUESTS[guest?.art]?.lines[key];
 /**
  * 本編の人物や名指し注文に合う一台が並んでいなければ、山のいちばん上に一つ取り置く（次に一覧へ入る一台・シャッフルした時の最初の一台）。
  * 名指しの注文でも、シャッフル一回で応えられる。ふつうの客には何もしない。
@@ -512,8 +532,7 @@ function serve(s, table) {
   if (!refill) earn(s, table, "shisha", v.price.shisha);
   else if (table.extra < guest.drinksMax && roll(s) < 0.5) addDrink(s, table, "extend");
   s.counts[result.grade] += 1;
-  const own = resolveVenueVisitor(v, guest.charId)?.lines; // 本編の人物は、その人の言葉で返す
-  table.line = own ? own[result.grade === "best" ? "best" : result.grade === "off" ? "off" : "good"] : lineFor(s, v.serveLines[result.grade], table.id + s.t);
+  table.line = ownLine(s, guest, result.grade) ?? lineFor(s, v.serveLines[result.grade], table.id + s.t);
   // 流れ: ◎を続けて出すほど、ゲージが早く溜まる。○や×を出すと切れる（合う一台を待ってシャッフルするか、いまある一台で繋ぐか）
   s.streak = result.rating === "best" ? s.streak + 1 : 0;
   s.bestStreak = Math.max(s.bestStreak, s.streak);

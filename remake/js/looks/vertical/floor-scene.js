@@ -37,7 +37,7 @@ import { floorVenueCommissionPercent } from "../../daily/floor-venues.js";
 import { NODES, NODE_BY_ID } from "../../core/growth-board-layout.js";
 import { SQUARE_PERKS, perkIcon } from "../../core/growth-board-data.js";
 import { growthFloorPerks } from "../../core/growth-effects.js";
-import { MOB_ART, mobUrl } from "../../../previews/portrait-stage/mob-art.mjs";
+import { MOB_ART, mobUrl, unusualMobUrl } from "../../../previews/portrait-stage/mob-art.mjs";
 
 
 const WISH = Object.fromEntries(WISHES.map((w) => [w.id, w]));
@@ -684,7 +684,10 @@ export class FloorScene {
    *  （営業の種・客の ID で選ぶので、同じ客はずっと同じ顔）。作り直した絵が無い種類は、本編の絵。 */
   guestImg(guest, happy = false) {
     if (guest.charId) return `<img src="${this.face(guest.charId === "minto" ? "minto_private" : guest.charId)}" alt="">`;
-    const key = guest.art || guest.kind, list = MOB_ART[this.venue.id]?.[key];
+    const key = guest.art || guest.kind;
+    const unusual = unusualMobUrl(key, happy);
+    if (unusual) return `<img src="${unusual}" alt="">`;
+    const list = MOB_ART[this.venue.id]?.[key];
     if (list?.length) {
       let h = 2166136261;
       for (const ch of `${this.s.seed}/${guest.id}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);

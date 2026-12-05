@@ -27,6 +27,7 @@ import { floorVenue, floorVenueCommissionPercent } from "./floor-venues.js";
 import { CHAT_SPEAKERS } from "./floor-chats.js";
 import { glyph, guestArt } from "./tonari-floor-art.js";
 import { FLOOR_ART, artUrl, currentStage, floorArtPath, spotCenter } from "./tonari-floor-stage.js";
+import { unusualMobUrl } from "../../previews/portrait-stage/mob-art.mjs";
 
 /**
  * 検査用。manual を立てると実時間では進まず、api.tick(n) で刻みを送る。
@@ -186,7 +187,7 @@ export function runTonariFloor({
   // 客の絵は、どこでも「丸の中の顔」（全身は描かない）。本編の人物は顔アイコン
   const artOf = (guest, { happy = false } = {}) => {
     const who = guest.charId === "minto" ? "oneesan" : guest.charId;
-    const face = who ? faceIconUrl(who) : null;
+    const face = who ? faceIconUrl(who) : unusualMobUrl(guest.art, happy);
     if (!face) return guestArt(guest, { happy, art: guests });
     const img = el("img", { src: face, alt: "", decoding: "async", draggable: false });
     const node = el("span.tf-guest-art", { "aria-hidden": true, dataset: { party: 1 } }, [el("span.tf-person", { dataset: { i: 0, face: "true" } }, [img])]);
