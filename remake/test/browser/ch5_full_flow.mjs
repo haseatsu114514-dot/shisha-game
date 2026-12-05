@@ -631,7 +631,7 @@ await suite("ch5-full-flow", async check => {
       const value = core.newGame();
       Object.assign(value, { chapter: 5, day: 51, slot: 0, phase: "daily", money: 60000, stamina: 100,
         weatherSeed: 5, lovers: ["tsumugi"], loveLevel: { tsumugi: 1 }, lovePts: { tsumugi: 19 }, loverSince: { tsumugi: 44 },
-        loverEventsSeen: ["lover_tsumugi_lv1"],
+        loverEventsSeen: ["lover_tsumugi_lv1", "lover_tsumugi_lv1_b"],
         contacts: ["sumi", "tsumugi"], limeRead: ["_lover_private_account_tsumugi"] });
       value.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
         _ch2_preparation_started: true, _lime_opened: true, _lime_tut: 1,

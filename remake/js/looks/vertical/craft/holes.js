@@ -19,9 +19,13 @@ import { sayLines, speech } from "./tutorial.js";
 
 const FOIL = imgFileUrl("ui/making/foil_interactive_top.webp");
 // 箔の上の穴の半径（箔の幅を200とした値。試作の HOLE_R）。本編の穴の深さ（.foil-hole の shallow・small・wide・large）ごと
-const HOLE_R = { shallow: 1.3, small: 3, wide: 4, large: 5 };
+// 2026-12-05 #4874: 旧 3／4／5 は小さすぎて（画面で直径 5〜9px・差は1〜2px）針先の輪の内側に隠れ、浅い／深いの差が見えなかった。
+// 実際の穴径比（0.2：1：1.35：1.7）を保ったまま、輪より外へはみ出す大きさへ広げた（判定・採点は本編の HOLE_SIZES のまま変えない）
+const HOLE_R = { shallow: 1.6, small: 4.2, wide: 6.4, large: 8.6 };
 // まだ開けていない目印の半径と、次の目印のひし形の一辺（同じく箔の幅を200とした値）
 const TODO_R = 2.4, TARGET = 15;
+// 針先のまわりの押し具合の環（押している長さ 0〜満了を連続で見せる）の半径と一周の長さ
+const PRESS_R = 12, PRESS_LEN = 2 * Math.PI * PRESS_R;
 const DEPTHS = Object.keys(HOLE_R);
 // 「刺す」の白い図形（試作の TOOL_SVG.needle）: 穴あけの道具を少し斜めに。押し具合（--level）で先の方へ突き出る
 const NEEDLE_SHAPE = `<path d="M39.5 22C39.5 13.5 44 8 50 8S60.5 13.5 60.5 22V35C60.5 39.5 58 42 55.5 43H44.5C42 42 39.5 39.5 39.5 35Z"/><rect x="43" y="45.5" width="14" height="6" rx="1.5"/><path d="M46.8 53.5H53.2L52.3 82 50 92 47.7 82Z"/>`;
@@ -82,7 +86,8 @@ export const holesView = {
       html: '<svg class="vtc-foil-marks" viewBox="-100 -100 200 200" aria-hidden="true"><g></g><g></g></svg>'
         + `<svg class="vtc-foil-live" viewBox="-100 -100 200 200" aria-hidden="true">
       <g class="vtc-needle" style="display: none">
-        <circle class="vtc-grow" r="0"/>
+        <circle class="vtc-press-track" r="${PRESS_R}"/><circle class="vtc-press-arc" r="${PRESS_R}" opacity="0" transform="rotate(-90)" stroke-dasharray="${PRESS_LEN.toFixed(2)}" stroke-dashoffset="${PRESS_LEN.toFixed(2)}"/>
+        <circle class="vtc-grow-halo" r="0"/><circle class="vtc-grow" r="0"/>
         <circle class="vtc-tip-rim" r="5.2"/><circle class="vtc-tip" r="5.2"/>
         <g class="vtc-needle-tool" transform="rotate(32) translate(0 -5) scale(.27) translate(-50 -92)">${NEEDLE_SHAPE}</g>
       </g></svg>`,
@@ -90,7 +95,7 @@ export const holesView = {
     const [svg, liveSvg] = marks.children;
     const [holeLayer, markerLayer] = svg.children;
     const needle = liveSvg.firstElementChild;
-    const grow = needle.querySelector(".vtc-grow");
+    const grow = needle.querySelector(".vtc-grow"), halo = needle.querySelector(".vtc-grow-halo"), pressArc = needle.querySelector(".vtc-press-arc");
     const dots = el("div.vtc-foil-dots"); // 前回の穴の開け直しで押す穴
     const judges = el("div.vtc-judges", { "aria-live": "polite", dataset: { test: "vt-holes-judge" } });
     const foil = el("div.vtc-foil", { dataset: { test: "vt-holes-foil" } }, [el("img", { src: FOIL, alt: "", draggable: "false" }), marks, dots, judges]);
@@ -159,8 +164,15 @@ export const holesView = {
       if (poke.style.getPropertyValue("--fill") !== fillValue) poke.style.setProperty("--fill", fillValue);
       if (poke.dataset.zone !== zone) poke.dataset.zone = zone;
       if (poke.classList.contains("live-press") !== pressing) poke.classList.toggle("live-press", pressing);
-      attr(grow, "r", pressing ? (depth === "shallow" ? HOLE_R.shallow * level : HOLE_R[depth] || HOLE_R.small).toFixed(2) : "0");
+      const growR = pressing ? (depth === "shallow" ? HOLE_R.shallow * level : HOLE_R[depth] || HOLE_R.small) : 0;
+      attr(grow, "r", growR.toFixed(2));
       attr(grow, "class", `vtc-grow ${zone}`);
+      // 深い穴（広い・大きい）のまわりのにじみ（色は深さの帯。filter を使わない太い半透明の輪）と、針先の押し具合の環（連続）
+      attr(halo, "r", pressing && (depth === "wide" || depth === "large") ? (growR + 1.6).toFixed(2) : "0"); // 針先の輪より外に出る深さだけ
+      attr(halo, "class", `vtc-grow-halo ${zone}`);
+      attr(pressArc, "stroke-dashoffset", (PRESS_LEN * (1 - fill)).toFixed(2));
+      attr(pressArc, "class", `vtc-press-arc ${zone}`);
+      attr(pressArc, "opacity", pressing ? "1" : "0");
     }
 
     function bindCursor(nextCursor) {
@@ -347,6 +359,8 @@ export const holesView = {
           cancelAnimationFrame(raf); raf = 0; pressedAt = 0;
           needle.style.display = "none";
           attr(grow, "r", "0");
+          attr(halo, "r", "0");
+          attr(pressArc, "opacity", "0");
         }
         ctrl.dataset.phase = pic.dataset.phase = phase;
         choose.hidden = phase !== "choose";

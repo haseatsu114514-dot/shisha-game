@@ -20,12 +20,8 @@ import { rioUnavailable as rioVisitReason } from "./spot-hours.js";
 import { kujiRows, hasKuji, kujiLooks, goodsSellRows } from "./kuji.js";
 import { grantKujiTickets } from "./kuji-tickets.js";
 import { SHOP_ART } from "./shop-art.js";
-import { AF_VANILLA_ART } from "./shop-art-af-vanilla.js";
-import { REMAINING_SHOP_ART } from "./shop-art-remaining.js";
-import { LIMITED_FLAVOR_ART } from "./shop-art-limited.js";
-import { NEW_FLAVOR_ART } from "./shop-art-new-flavors.js";
-import { FLAVOR_CARTONS_3287_ART } from "./shop-art-flavor-cartons-3287.js";
 import { CHARACTER_FLAVOR_ART } from "./shop-art-character-flavors.js";
+import { generatedFlavorArt, windowArt } from "./shop-product-art.js";
 import { SHOP_EQUIPMENT_ART } from "./shop-equipment-art.js";
 import { COAL_BOX_ART } from "./coal-box-art.js";
 import { isCoal, coalStock, coalBoxPieces, addCoalBoxes } from "../core/coal-stock.js";
@@ -34,6 +30,8 @@ import { flavorFeatureCard, flavorTags, equipmentUse, equipmentGuide } from "../
 import { masteryLabel } from "../core/flavor-mastery.js";
 import { homeRig } from "./home-rig.js";
 import { greetHomeShop } from "./shop-greeting.js";
+
+export { flavorPackageArt } from "./shop-product-art.js";
 
 // 店頭に並ぶフレーバー（ch1）。定番＋レシピ帳のヒントで出てくる組み合わせの材料
 export const SHOP_FLAVORS = [
@@ -117,33 +115,6 @@ const EQUIP_ART = {
   silicone_bowl: "bowl_empty_silicone.png", hagal_80beat: "bowl_empty_phunnel.png",
   suyaki_hagal: "bowl_empty_clay.png", suyaki_hiyori: "bowl_empty_hiyori.png", suyaki_rei: "bowl_empty_rei.png",
 };
-// A real <img> error handler also covers failed/aborted delivery requests.
-// Cropping retains the approved main sheet windows and the measured carton margin.
-function windowArt(item, url, box, dimensions, size, kind, fallback) {
-  const [x, y, w, h] = box;
-  const k = Math.min(size * (kind === "generated" ? .88 : 1) / w,
-                     size * (kind === "generated" ? .88 : 1) / h);
-  const root = el(`span.shop-product-art.${kind}`, { "aria-hidden": "true", dataset: { productArt: item.id } });
-  const image = el("img", { alt: "", decoding: "async", style: {
-    position: "absolute", maxWidth: "none", width: `${dimensions[0] * k}px`, height: `${dimensions[1] * k}px`,
-    left: `${-x * k}px`, top: `${-y * k}px`,
-  }, onerror: () => root.replaceWith(fallback()) });
-  root.append(el("span", { style: { position: "relative", display: "block", overflow: "hidden",
-    width: `${w * k}px`, height: `${h * k}px`, flex: "none" } }, [image]));
-  image.src = url; // Attach the error listener before starting the request.
-  return root;
-}
-const generatedFlavorArt = (id) => AF_VANILLA_ART[id] || SHOP_ART[id] || REMAINING_SHOP_ART[id] || LIMITED_FLAVOR_ART[id]
-  || NEW_FLAVOR_ART[id] || CHARACTER_FLAVOR_ART[id] || FLAVOR_CARTONS_3287_ART[id];
-/** 制作の葉選びも、ショップで採用済みの商品パッケージを使う。未収録・配信失敗は文字へ。 */
-export function flavorPackageArt(id, size = 54) {
-  const item = { id };
-  const fallback = () => el("span.shop-product-art", { "aria-hidden": "true", dataset: { productArt: id } }, [
-    el("span.shop-type-mark", { style: { fontSize: "10px", letterSpacing: "0", whiteSpace: "nowrap" }, text: "フレーバー" }),
-  ]);
-  const art = generatedFlavorArt(id);
-  return art ? windowArt(item, art.url, art.box, art.size, size, "generated", fallback) : fallback();
-}
 function productArt(item, flavor, size = 66) {
   const textArt = () => el("span.shop-product-art", { "aria-hidden": "true", dataset: { productArt: item.id } }, [
     el("span.shop-type-mark", { style: flavor ? { fontSize: "11px", letterSpacing: "0", whiteSpace: "nowrap" } : {}, text: flavor ? "フレーバー" : item.type === "hms" ? "HMD" : item.type === "homeware" ? "台" : TYPE_LABEL[item.type] || "機材" }),

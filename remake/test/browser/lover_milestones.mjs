@@ -206,15 +206,16 @@ await suite("lover-milestones", async check => {
     for (const id of ["tsumugi", "minto", "rio"]) {
       await check(`${mode}-${id}-lime-level-before-date`, async page => {
         await setup(page);
-        await page.evaluate(id => {
+        const firstLevel = chapterTwoRoutes[id].filter(event => /^lover_\w+_lv1(?:_b)?$/.test(event));
+        await page.evaluate(({ id, firstLevel }) => {
           const s = M.fresh(id), account = id === "minto" ? "minto_private" : id;
-          s.lovePts[id] = 19; s.loverEventsSeen = [`lover_${id}_lv1`];
+          s.lovePts[id] = 19; s.loverEventsSeen = firstLevel;
           const msg = { id: `qa_lime_${id}`, sender: id, lover: true, type: "chat", messages: ["明日も会える？"],
             replies: [{ text: "うん、会おう", response: "楽しみだね", affinity: 1 }] };
           s.inbox.push({ id: msg.id, originId: msg.id, day: s.day, account, msg,
             read: false, done: false, replyState: "waiting", log: [] });
           M.session = M.phone.openLime({ sender: account });
-        }, id);
+        }, { id, firstLevel });
         await page.locator('[data-test="reply-0"]').waitFor();
         await press(page, '[data-test="reply-0"]');
         await press(page, '[data-test="phone-next"]'); await press(page, '[data-test="phone-close"]');
@@ -228,9 +229,9 @@ await suite("lover-milestones", async check => {
           return { before, after, loaded, next, played, seen: M.snap().loverEventsSeen, events: M.events, privateAfter: M.stats.bond.private };
         }, id);
         assert.equal(result.before.loveLevel[id], 2, "LIME must cross the actual bond threshold");
-        assert.deepEqual(result.before.loverEventsSeen, [`lover_${id}_lv1`]);
+        assert.deepEqual(result.before.loverEventsSeen, firstLevel);
         assert.equal(result.after.loveLevel[id], 2, "Date must recover the event without another level-up");
-        assert.deepEqual(result.after.loverEventsSeen, [`lover_${id}_lv1`, `lover_${id}_lv2`]);
+        assert.deepEqual(result.after.loverEventsSeen, [...firstLevel, `lover_${id}_lv2`]);
         assert.equal(result.events.filter(event => event === `lover_${id}_lv2`).length, 1);
         const extra = `lover_${id}_lv2_b`, hasExtra = chapterTwoScenes.has(extra);
         assert.equal(result.next, hasExtra ? extra : null);
