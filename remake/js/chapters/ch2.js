@@ -322,7 +322,7 @@ function renderMap() {
       return;
     }
     if (stop.outing) {
-      if (!await scene(stop.look, stop.previewUrl || MAP.day)) return;
+      if (!await scene(stop.look, stop.lookBg || stop.previewUrl || MAP.day)) return;
       state.flags[`_ch2_looked_${stop.id}`] = true; save();
       if (await mapBackground()) renderMap();
       return;

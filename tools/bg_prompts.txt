@@ -412,3 +412,20 @@ Anime visual novel background, detailed digital painting, cool daylight with war
 
 --- B9/10 ---
 Anime visual novel background, detailed digital painting, warm lighting, no people, 16:9, painterly brushwork. The same American-diner-style shisha shop "Smoke & Glory" in Tokyo and the EXACT same composition, camera, walls, window, wood-fired oven and furniture placement as the attached bg_steve_shop.png, which shows it at dusk. Now it is a bright weekday lunchtime: clear daylight through the large window on the right, showing the city in daylight; the pendant lamps are dimmer than at night. Red leather diner booths, a checkered black-and-white floor, white subway tiles with a dark red stripe, a domed brick wood-fired oven in the open kitchen with a soft glow, a pizza peel and steel utensils, wooden tables with small condiment sets and a red kitchen timer. Lively but not crowded. Keep every booth, the window and the oven in the same place as the attached image. Framed pictures show simple city scenery without writing. No hookah or shisha equipment in frame (as in the attached image), no people, no text, no menus with writing, no logos, no numbers, no watermark. STYLE STANDARD (shisha-game backgrounds): anime visual novel background, detailed digital painting with painterly brushwork, in the same hand as the approved shisha-game backgrounds attached as style references. Realistic perspective and material textures, one clear light source, forms built from painted planes rather than outlines, warm lighting by default. No people, no text, no logos, no signboard lettering, no watermark, no UI. Keep night scenes readable: shadows still show detail, never a solid black area (the game adds its own night tint). Base interiors and equipment on present-day Japanese shisha bars. Output 2048x1152 or larger, 16:9.
+
+==========
+柚ヶ谷の和風スーパー銭湯（2026-12-05）
+==========
+Originals are in asset_sources/backgrounds/yuzugaya-super-sento-20261205/.
+The entrance and bath use the former bg_yuzugaya_sento.webp for location continuity and bg_tonari_inside_day.png for the approved daylight painting style. The reception uses the new entrance and bath as references.
+
+--- assets/backgrounds/bg_yuzugaya_sento_entrance_day.png ---
+A sizeable present-day Japanese day-use bathhouse just behind a major city station. Street-level three-quarter view, long dark tiled roof, exposed timber, ivory plaster, a deep stone-paved approach and plain indigo noren. Show a long wing and a small glimpse of the modern city beyond. Leave the entry readable in the dialogue scene.
+
+--- assets/backgrounds/bg_yuzugaya_sento.png ---
+A wider wood-framed main bath hall for the same facility. Keep the Fuji tile mural and the cobalt cold plunge by the sauna. Show a spacious dark-stone main bath, another bubbling pool, washing stations and a passage to an outdoor rock bath with chairs. Afternoon light from the high windows, matte floors and light steam close to the water.
+
+--- assets/backgrounds/bg_yuzugaya_sento_lobby_day.png ---
+The same timber, cream plaster, slate footings and warm square lanterns. An eye-level view across the timber reception desk with folded towels and the shared lounge with dark green benches and a glass-front fridge of plain milk bottles. A glimpse of the entrance noren through the glass. Keep the reception and seating legible toward the middle of the frame.
+
+Use the background style standard in docs/background_standard.md for all three views. Keep them free of people, signage, logos and shisha equipment.

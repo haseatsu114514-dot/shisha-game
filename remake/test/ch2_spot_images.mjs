@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { ROOMS, MAP, STATION } from "../js/chapters/ch2-city-data.js";
 import { CITY_OUTINGS, CITY_SHOP, CITY_CHAIN } from "../js/chapters/ch2-outings.js";
 
-// すべての相対パスは remake/ を基準にした `../assets/...`。remake/test/ からは remake/ が親。
+// 相対パスは remake/ が基準。remake/test/ からは remake/ が親。
 const remakeDir = new URL("../", import.meta.url);
 const LFS_POINTER = "version https://git-lfs.github.com/spec/v1";
 
@@ -28,7 +28,10 @@ assertRealImage("MAP.night", MAP.night);
 assertRealImage("STATION", STATION);
 
 // A03: 銭湯ほかの外出・支店・用品店のプレビュー背景。
-for (const outing of CITY_OUTINGS) if (outing.previewUrl) assertRealImage(`outing ${outing.id}`, outing.previewUrl);
+for (const outing of CITY_OUTINGS) {
+  if (outing.previewUrl) assertRealImage(`outing ${outing.id}`, outing.previewUrl);
+  if (outing.lookBg) assertRealImage(`look ${outing.id}`, outing.lookBg);
+}
 assertRealImage(`shop ${CITY_SHOP.id}`, CITY_SHOP.previewUrl);
 assertRealImage(`chain ${CITY_CHAIN.id}`, CITY_CHAIN.previewUrl);
 

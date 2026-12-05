@@ -90,6 +90,7 @@ for (const bg of [
 }
 
 // 4. 第2章の窓あり室内（C.STATION柚ヶ谷昼夜・Dr.fookah柚ヶ谷・都市型水族館・銭湯・鉄の煙）は窓ガラス領域だけに雨を出す
+assert.deepEqual(rainScene(CITY_BACKGROUNDS.sentoEntrance, "vn"), { mode: "outdoor", windows: [] });
 const windowedCh2 = [
   [CITY_BACKGROUNDS.c_station, 5],
   [CITY_BACKGROUNDS.c_station_night, 5],

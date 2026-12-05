@@ -50,7 +50,7 @@ for (const [device, options] of [['pc',{viewport:{width:1280,height:720}}],['tou
      const {storeLogo}=await import('./js/core/store-logos.js');
      for (const id of ['ch2_aquarium','ch2_sento','trpg_bar']) document.body.append(storeLogo(id));
     });
-    for(const [id,name] of [['ch2_aquarium','都市型水族館'],['ch2_sento','銭湯・サウナ'],['trpg_bar','ボドゲカフェ / TRPG BAR']]) {
+    for(const [id,name] of [['ch2_aquarium','都市型水族館'],['ch2_sento','スーパー銭湯'],['trpg_bar','ボドゲカフェ / TRPG BAR']]) {
      const missing=page.locator(`body > .store-logo.missing[data-store-logo="${id}"]`);
      await missing.waitFor(); assert.equal(await missing.innerText(),name);
     }
