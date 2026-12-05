@@ -289,7 +289,7 @@ await suite("save-transfer", async check => {
   // #4776: AUTO と旧手動枠が両方読める時は、書き出しで旧手動枠を独立に選べる
   await check("export-can-choose-legacy-slot-alongside-auto", async page => {
     await seed(page);
-    await page.evaluate(() => { const s = JSON.parse(localStorage.getItem("suien_remake_save")); s.day = 18; s.money = 777; localStorage.setItem("suien_remake_slot1", JSON.stringify(s)); });
+    await page.evaluate(() => { const s = JSON.parse(localStorage.getItem("suien_remake_save")); s.chapter = 2; s.day = 18; s.money = 777; localStorage.setItem("suien_remake_slot1", JSON.stringify(s)); });
     const before = await rawOf(page);
     await openConfig(page);
     await page.locator('[data-test="save-export"]').click();
@@ -305,7 +305,7 @@ await suite("save-transfer", async check => {
   await check("export-falls-back-to-legacy-when-auto-unreadable", async page => {
     await seed(page);
     await page.evaluate(() => {
-      const s = JSON.parse(localStorage.getItem("suien_remake_save")); s.day = 18; s.money = 777;
+      const s = JSON.parse(localStorage.getItem("suien_remake_save")); s.chapter = 2; s.day = 18; s.money = 777;
       localStorage.setItem("suien_remake_slot1", JSON.stringify(s));
       localStorage.setItem("suien_remake_save", '{"day":5,"schema":99999}');
     });
@@ -323,8 +323,8 @@ await suite("save-transfer", async check => {
     await seed(page);
     const packText = await page.evaluate(() => {
       const auto = JSON.parse(localStorage.getItem("suien_remake_save"));
-      const legacy = { ...auto, day: 18, money: 777 };
-      const pack = { format: "suien-save", version: 2, exportedAt: Date.now(),
+      const legacy = { ...auto, chapter: 2, day: 18, money: 777 };
+      const pack = { format: "suien-save", version: 2, exportedAt: Date.now(), progress: {},
         slots: { suien_remake_save: JSON.stringify(auto), suien_remake_slot1: JSON.stringify(legacy) } };
       const bytes = new TextEncoder().encode(JSON.stringify(pack));
       let bin = ""; bytes.forEach(b => { bin += String.fromCharCode(b); });
