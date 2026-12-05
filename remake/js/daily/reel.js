@@ -16,7 +16,7 @@ import { chapterDay } from "../core/chapter-clock.js";
 import { gainStat, step } from "../core/stats.js";
 import { DB, faceIconUrl } from "../core/data.js";
 import { SE } from "../core/audio.js";
-import { growthEnabled, awardSlotExp } from "../core/growth.js";
+import { growthEnabled, awardSlotExp, levelForExp, totalExpFor, expToNext } from "../core/growth.js";
 
 // ================================================================ 純粋コア（抽選は旧版と同一）
 
@@ -537,8 +537,11 @@ function commitSpinSeries(actionXp) {
 export function applyReward(r) {
   if (r?.applied !== false || r.n < 0 || !state?.reel?.pending?.includes(r)) return;
   if (r.expMode) {
+    const xpBefore = state.growth?.xp ?? 0;
     r.xp = r.quiet ? 0 : awardSlotExp(r.overlap || r.role, { committed: true, actionXp: r.actionXp });
     r.got = 0;
+    // 経験値が入ったその場で、ゲージと伸びた分を見せる（#4865）。レベルが上がった時はゲージ側でもその場で Lv を進める
+    if (r.xp > 0) showExpGauge(xpBefore, state.growth?.xp ?? xpBefore);
   } else {
     const before = { ...state.stats };
     selfGain = true;
@@ -554,6 +557,74 @@ export function applyReward(r) {
   }
   r.applied = true;
   save({ quiet: true });
+}
+
+// ---------------------------------------------------------------- 経験値ゲージ（#4865）
+// スロットで経験値が入った時、筐体の下にゲージを出し、伸びた分を明るい帯で見せる。
+// 数値は出さない（伸びは帯の長さで伝える）。レベルをまたいだら、満タン→次の Lv で
+// 残りを伸ばすところまでその場で見せる（レベルの精算自体は growth.js が済ませている）。
+function gaugeSegments(xpBefore, xpAfter) {
+  const segs = [];
+  let cur = xpBefore;
+  while (cur < xpAfter) {
+    const level = levelForExp(cur);
+    const end = Math.min(xpAfter, totalExpFor(level + 1));
+    segs.push({
+      level,
+      from: (cur - totalExpFor(level)) / expToNext(level),
+      to: (end - totalExpFor(level)) / expToNext(level),
+    });
+    cur = end;
+  }
+  return segs;
+}
+
+let expGaugeRun = 0;
+function showExpGauge(xpBefore, xpAfter) {
+  if (!alive() || config?.fastDaily || !(xpAfter > xpBefore)) return;
+  const segs = gaugeSegments(xpBefore, xpAfter);
+  if (!segs.length) return;
+  const run = ++expGaugeRun;
+  widget.querySelector(".rw-exp-gauge")?.remove();
+  const lv = el("span.rw-exp-lv", { text: `Lv.${segs[0].level}` });
+  const base = el("i.rw-exp-base");
+  const gain = el("i.rw-exp-gain");
+  const node = el("div.rw-exp-gauge", {
+    dataset: { test: "slot-exp-gauge" }, role: "status",
+    "aria-label": `経験値が増えた。現在 Lv.${segs[segs.length - 1].level}`,
+  }, [lv, el("div.rw-exp-bar", [base, gain])]);
+  widget.append(node);
+  const aliveRun = () => run === expGaugeRun && node.isConnected;
+  const setSeg = (seg) => {
+    lv.textContent = `Lv.${seg.level}`;
+    base.style.width = `${seg.from * 100}%`;
+    gain.style.left = `${seg.from * 100}%`;
+    gain.style.width = "0%";
+  };
+  setSeg(segs[0]);
+  void (async () => {
+    await sleep(30);
+    if (!aliveRun()) return;
+    node.classList.add("show");
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    for (const [i, seg] of segs.entries()) {
+      if (i > 0) {
+        setSeg(seg);
+        lv.classList.add("up");
+        setTimeout(() => lv.classList.remove("up"), 450);
+      }
+      const pct = `${Math.max(0, (seg.to - seg.from) * 100)}%`;
+      if (still) gain.style.width = pct;
+      else await gain.animate([{ width: "0%" }, { width: pct }], { duration: 260 + 420 * (seg.to - seg.from), easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" }).finished.catch(() => {});
+      if (!aliveRun()) return;
+      if (i < segs.length - 1) await sleep(still ? 60 : 170);
+    }
+    await sleep(still ? 1100 : 1250);
+    if (!aliveRun()) return;
+    node.classList.add("out");
+    await sleep(280);
+    if (run === expGaugeRun) node.remove();
+  })();
 }
 
 const bonusKind = (r) => r.role === "freeze" ? "FREEZE" : r.role === "rare" ? "PREMIUM"
@@ -1371,6 +1442,9 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt,
       if (portraitReel && result.expMode) {
         applyReward(result);
         if (result.xp > 0) board.append(bonusExpBadge(result.xp, isBig));
+        // 筐体側に出た経験値ゲージは、縦の揃え演出では看板の下へ移す（筐体は演出中隠れる）
+        const gauge = widget?.querySelector(".rw-exp-gauge");
+        if (gauge) { gauge.classList.add("in-board"); board.append(gauge); }
       }
     }
     await sleep(1600);
