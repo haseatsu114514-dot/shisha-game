@@ -99,6 +99,11 @@ export const samechanHeartEventsDone = s => SAMECHAN_HEART_EVENTS.every(event =>
 // 凛想の♥4・♥5（#2025）。後から足した段階なので、締めくくり・友人・恋人へ着地済みの旧セーブには出さず、読んだものとして扱う。
 export const RIO_LATE_STORIES = ["ch1_rio_fifth", "ch1_rio_sixth"];
 export const visitStorySkipped = (s, id, scene) => id === "rio" && RIO_LATE_STORIES.includes(scene) && settled(s, id);
+// 冒頭でスミさんの講座（ch1_sumi_basics）を読んだ保存（#4878・chapters/ch1.js の openingPart）は、段階の2本目を
+// 続きの短い会話に替えて講座を二度読ませない。段階の数・並び・既読の数え方（state.story）は変えない。
+export const SUMI_LECTURE_FOLLOWUP = "ch1_sumi_basics_followup";
+export const visitStoryScene = (s, id, scene) => id === "sumi" && scene === "ch1_sumi_basics" && s?.flags?._ch1_opening?.lectureDone
+  ? SUMI_LECTURE_FOLLOWUP : scene;
 export function questionComplete(s, id) {
   return settled(s, id) || !!s.flags?.[questionDoneKey(id)];
 }
