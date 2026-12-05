@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-12-05 11:21 UTC",
+ "generated": "2026-12-05 13:38 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -829,6 +829,9 @@
   "bowl_empty_tsumugi.png",
   "bowl_empty_volk.png",
   "bowl_packed_airy.png",
+  "bowl_packed_clay_airy.png",
+  "bowl_packed_clay_firm.png",
+  "bowl_packed_clay_normal.png",
   "bowl_packed_firm.png",
   "bowl_packed_normal.png",
   "bowl_packed_phunnel_airy.png",
@@ -2402,10 +2405,10 @@
    1.0
   ],
   "bowl_empty_clay.png": [
-   0.1826,
-   0.0455,
-   0.799,
-   0.9545,
+   0.1615,
+   0.0182,
+   0.8385,
+   0.9115,
    1.0
   ],
   "bowl_empty_da_silva.png": [
@@ -2465,10 +2468,10 @@
    1.0
   ],
   "bowl_empty_phunnel.png": [
-   0.2033,
-   0.0486,
-   0.7935,
-   0.9482,
+   0.1589,
+   0.0911,
+   0.8411,
+   0.9102,
    1.0
   ],
   "bowl_empty_rei.png": [
@@ -2507,10 +2510,10 @@
    1.0
   ],
   "bowl_empty_silicone.png": [
-   0.2018,
-   0.0463,
-   0.8222,
-   0.9378,
+   0.1185,
+   0.1237,
+   0.8815,
+   0.9089,
    1.0
   ],
   "bowl_empty_steve.png": [
@@ -2548,6 +2551,27 @@
    0.9378,
    1.0
   ],
+  "bowl_packed_clay_airy.png": [
+   0.1615,
+   0.0182,
+   0.8385,
+   0.9115,
+   1.0
+  ],
+  "bowl_packed_clay_firm.png": [
+   0.1615,
+   0.0182,
+   0.8385,
+   0.9115,
+   1.0
+  ],
+  "bowl_packed_clay_normal.png": [
+   0.1615,
+   0.0182,
+   0.8385,
+   0.9115,
+   1.0
+  ],
   "bowl_packed_firm.png": [
    0.2026,
    0.047,
@@ -2563,24 +2587,24 @@
    1.0
   ],
   "bowl_packed_phunnel_airy.png": [
-   0.2033,
-   0.047,
-   0.7935,
-   0.949,
+   0.1589,
+   0.0911,
+   0.8411,
+   0.9102,
    1.0
   ],
   "bowl_packed_phunnel_firm.png": [
-   0.2033,
-   0.047,
-   0.7935,
-   0.9474,
+   0.1589,
+   0.0911,
+   0.8411,
+   0.9102,
    1.0
   ],
   "bowl_packed_phunnel_normal.png": [
-   0.2026,
-   0.0486,
-   0.7935,
-   0.9482,
+   0.1589,
+   0.0911,
+   0.8411,
+   0.9102,
    1.0
   ],
   "coal_cold.png": [
@@ -3846,6 +3870,9 @@
   "ui/making/bowl_empty_tsumugi.png",
   "ui/making/bowl_empty_volk.png",
   "ui/making/bowl_packed_airy.png",
+  "ui/making/bowl_packed_clay_airy.png",
+  "ui/making/bowl_packed_clay_firm.png",
+  "ui/making/bowl_packed_clay_normal.png",
   "ui/making/bowl_packed_firm.png",
   "ui/making/bowl_packed_normal.png",
   "ui/making/bowl_packed_phunnel_airy.png",

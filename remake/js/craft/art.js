@@ -120,11 +120,11 @@ export function mixColor(mix) {
  * update(cs) を呼ぶたびに今の状態を反映する。
  */
 // ボウルの種類 → 素材。rim=口（楕円）の上端〜中心までの高さ比（素材を実測）。
-// 空の素焼きには葉面を別に重ねる。リムの位置は、各基本形の口に合わせる。
+// リムの位置は各基本形の口に合わせて、葉・アルミ・炭の描画で共用する。
 const BOWL_ART = {
-  silicone_bowl: { empty: "bowl_empty_silicone.png", packed: p => `bowl_packed_${p}.png`, w: 116, rim: .12 },
-  hagal_80beat: { empty: "bowl_empty_phunnel.png", packed: p => `bowl_packed_phunnel_${p}.png`, w: 137, rim: .16 },
-  suyaki_hagal: { empty: "bowl_empty_clay.png", w: 143, rim: .21 },
+  silicone_bowl: { empty: "bowl_empty_silicone.png", packed: p => `bowl_packed_${p}.png`, w: 116, rim: .23, packedRim: .12 },
+  hagal_80beat: { empty: "bowl_empty_phunnel.png", packed: p => `bowl_packed_phunnel_${p}.png`, w: 137, rim: .196 },
+  suyaki_hagal: { empty: "bowl_empty_clay.png", packed: p => `bowl_packed_clay_${p}.png`, w: 143, rim: .18 },
 };
 
 function bowlArtSpec(id) {
@@ -143,45 +143,24 @@ const PACK_ART = { fluffy: "airy", normal: "normal", firm: "firm" };
 /** 今選んでいる器と詰め方だけを先読みする。 */
 export function bowlArtFiles(cs) {
   const spec = bowlArtSpec(cs?.equip?.bowl);
-  return [spec.empty, ...Object.values(PACK_ART).map(pack => spec.packed ? spec.packed(pack) : "bowl_packed_" + pack + ".png")];
+  return [spec.empty, ...Object.values(PACK_ART).map(pack => spec.packed(pack))];
 }
 
 /** 詰め方を確定する前に、選択中の器・葉面を大きく見比べる。配合量は変更しない。 */
 export function packingBowlPreview(cs, pack, { maxHeight = 300, maxWidth = 380 } = {}) {
   const id = cs.equip.bowl;
   const spec = bowlArtSpec(id);
-  const variant = PACK_ART[pack] || "normal";
-  const name = spec.packed ? spec.packed(variant) : spec.empty;
+  const name = spec.packed(PACK_ART[pack] || "normal");
   const width = Math.min(maxWidth, maxHeight / artHeight(name, 1));
-  const root = el("div.pack-vessel-art", { dataset: { pack } }, [bowlPicture(id, name, width)]);
-  if (!spec.packed) {
-    const density = { airy: [.85, .29], normal: [.87, .27], firm: [.87, .24] }[variant];
-    const leafHeight = width * density[1];
-    root.append(el("i.mix-clay-leaves", { style: {
-      backgroundImage: `url("${makingUrl(`bowl_packed_${variant}.png`)}")`,
-      backgroundSize: "220% auto", backgroundPosition: `center ${-width * .22}px`,
-      left: "50%", transform: "translateX(-50%)", width: `${width * density[0]}px`, height: `${leafHeight}px`,
-      bottom: `${artHeight(name, width) * (1 - (spec.rim + (variant === "airy" ? 0 : variant === "firm" ? .02 : .01))) - leafHeight / 2}px`,
-    } }));
-  }
-  return root;
+  return el("div.pack-vessel-art", { dataset: { pack } }, [bowlPicture(id, name, width)]);
 }
 
 /** 配合画面も、実際に選んだハガルと既存の湿った葉の素材を使う。 */
 export function mixBowlPreview(cs, grams, width = 230) {
   const id = cs.equip.bowl;
   const spec = bowlArtSpec(id);
-  const name = grams > 0 && spec.packed ? spec.packed("normal") : spec.empty;
-  const root = el("div.mix-vessel-art", [bowlPicture(id, name, width)]);
-  if (grams > 0 && !spec.packed) {
-    const leafHeight = width * .2;
-    root.append(el("i.mix-clay-leaves", { style: {
-      backgroundImage: `url("${makingUrl("bowl_packed_normal.png")}")`,
-      left: "50%", transform: "translateX(-50%)", width: `${width * .85}px`, height: `${leafHeight}px`,
-      bottom: `${artHeight(name, width) * (1 - spec.rim) - leafHeight / 2}px`,
-    } }));
-  }
-  return root;
+  const name = grams > 0 ? spec.packed("normal") : spec.empty;
+  return el("div.mix-vessel-art", [bowlPicture(id, name, width)]);
 }
 
 // 一台の寸法（px・リグの箱の下端から）。ガラス台 → ステム（首に差し込む）→ トレイ → ボウル → アルミ → 炭
@@ -225,7 +204,7 @@ export function buildRig() {
       const spec = bowlArtSpec(id);
       const infused = DB.equipById[cs.equip?.bowl]?.gift?.flavor;
       const packed = !!cs.pack;
-      const name = packed && spec.packed ? spec.packed(PACK_ART[cs.pack] || "normal") : spec.empty;
+      const name = packed ? spec.packed(PACK_ART[cs.pack] || "normal") : spec.empty;
       const bw = spec.w;
       const bh = artHeight(name, bw);
       bowl.replaceChildren(bowlPicture(id, name, bw, "rig-bowl-img"));
@@ -233,13 +212,13 @@ export function buildRig() {
       if (infused) bowl.style.setProperty("--infuse", flavorColor(infused));
       // 口（リム）の楕円の中心の高さ。ここにアルミ・葉・炭を合わせる
       const rimTop = bowlBottom + bh;
-      const rimMid = rimTop - bh * spec.rim;
+      const rimMid = rimTop - bh * (packed ? spec.packedRim ?? spec.rim : spec.rim);
       const rimW = bw * 0.94;
       const hasMix = Object.values(cs.mix || {}).some(Boolean);
       // アルミを張った一台だけ foil を重ねる。ロートスの直のせ（skipped）は葉のまま。
       const foiled = !!cs.holes && !cs.holes.skipped;
-      // 葉: 詰めた差分が無い器（素焼き）と、配合したが詰める前の状態は色の楕円で見せる
-      const showLeaf = hasMix && (!packed || !spec.packed) && !foiled;
+      // 葉: 配合してまだ詰めていない状態は色の楕円で見せる
+      const showLeaf = hasMix && !packed && !foiled;
       Object.assign(leaf.style, { width: `${rimW * 0.76}px`, height: `${rimW * 0.19}px`, bottom: `${rimMid - rimW * 0.12}px`, "--leaf": mixColor(cs.mix) });
       leaf.classList.toggle("show", showLeaf);
       // アルミ: 素材の斜め俯瞰がボウルより浅いので、口の楕円に合わせて縦を潰す
