@@ -16,6 +16,7 @@ import { sceneMoment } from "../core/scene-motions.js";
 import { play, hooks, vnTest } from "../vn/engine.js";
 import { playChapterPoem } from "../scenes/chapter-poem.js";
 import { stopBgm, playBgm, preloadBgm } from "../core/audio.js";
+import { shurabaBgm } from "../core/story-audio.js";
 import { CHAPTER_TITLE_ART } from "../core/chapter-title-art.js";
 import { selectStoryEnding } from "../core/story-routes.js";
 import { playStaffRoll } from "../scenes/staff-roll.js";
@@ -207,7 +208,7 @@ async function readScene(owner, id, { keepHud = false } = {}) {
   // 「記録にない日」は博士が来る前の接客から始め、親場面と一緒に読了を確定する。
   const beforeDoctor = id === "ch5_unrecorded_day" ? DB.dialogues[TSUMUGI_OSHI_SCENE].lines : [];
   const dialogue = { ...source, lines: [...beforeDoctor, ...lines, ...echo.flat()], metadata: { ...source.metadata, bg: "" } };
-  const bgm = CH5_SCENE_BGM[id] || CH5_DEFAULT_BGM;
+  const bgm = chapterFivePostEndingTense(id) ? shurabaBgm() : CH5_SCENE_BGM[id] || CH5_DEFAULT_BGM;
   void preloadBgm(bgm);
   showScreen("none", null);
   if (!keepHud) hud(); // 日常ループ（#2033）の途中では、日常のHUDを消さない
