@@ -24,9 +24,7 @@ async function pose(name) {
   if (name === "menu") return;
   if (name === "practice") { // 練習の最初の説明（ヌールの吹き出し）
     (await until(() => document.querySelector('[data-test="desert-practice"]'))).click();
-    await until(() => ride.mode === "practice" && ride.game && !document.querySelector('[data-test="desert-guide"]').hidden);
-    await new Promise(resolve => setTimeout(resolve, 900));
-    ride.pause(true); ride.redraw();
+    await until(() => document.querySelector('[data-activity="desert"] [data-test="activity-tutorial-hole"]')?.getBoundingClientRect().width > 0);
     return;
   }
   ride.start("run", "noor");

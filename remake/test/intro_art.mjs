@@ -38,7 +38,7 @@ try {
     return Object.fromEntries(["hajime", "adam", "naru", "dr_charcoal", "samechan"].map((id) => [id, DB.manifest.portraits[id].faces]));
   });
 
-  // DAY4 の実台本を SKIP 中も、正体を伏せた初登場を短く出す。
+  // DAY4 の実台本で、SKIP を止めて正体を伏せた初登場を通常どおり見せる。
   await page.evaluate(() => {
     const watch = new MutationObserver(() => {
       const host = document.querySelector('.cutin.in[data-char="ageha"][data-variant="unknown"]');
@@ -71,9 +71,14 @@ try {
   assert(unknown.face.split("?")[0].endsWith("chr_ageha_smile.webp"));
   assert(!unknown.text.includes("バイブス"));
   assert(!unknown.met && unknown.initialSeen && !unknown.namedSeen && unknown.backgroundLoaded);
-  assert.equal(unknown.skipping, true);
-  assert.equal(unknown.pointerEvents, "none");
+  assert.equal(unknown.skipping, false, "未知のあげはの初登場で SKIP が止まる");
+  assert.equal(unknown.pointerEvents, "auto", "通常のカットインが背後への入力を遮る");
   if (shots) await page.screenshot({ path: `${shots}/ageha_unknown_in_story.png` });
+  await page.locator('.cutin[data-char="ageha"][data-variant="unknown"]').waitFor({ state: "detached" });
+  assert.equal(await page.locator('[data-test="vn-skip"]').getAttribute("aria-pressed"), "false",
+    "カットインが自動で閉じた後も、Control を押し直すまで SKIP は再開しない");
+  await page.keyboard.up("Control");
+  await page.keyboard.down("Control");
   await page.evaluate(() => T.talk);
   await page.keyboard.up("Control");
   assert.deepEqual(await page.evaluate(() => T.seen), ["ageha:unknown"]);

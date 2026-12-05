@@ -38,7 +38,7 @@ const shops = [{ id: "naru", kind: "rival" }, { id: "adam", kind: "rival" },
 function reset(seed = 0, flags = { _hiyori_meeting_done: true, _hiyori_sumi_message_done: true,
   _hiyori_message_delivered: true, _hiyori_cracks_done: true, _hiyori_clockout_done: true }) {
   Object.keys(state).forEach(k => delete state[k]);
-  Object.assign(state, { seed, chapter: 1, day: 1, slot: 0, flags: { ...flags },
+  Object.assign(state, { seed, chapter: 1, day: 1, slot: 1, flags: { ...flags },
     contacts: [], met: { hiyori: true }, story: {}, affinity: {}, lovers: [], finales: {}, loveLevel: {} });
   played.length = 0; saves = 0;
 }
@@ -61,6 +61,46 @@ for (let seed = 0; seed < 500; seed++) {
 const eligibleShops = shops.filter(s => s.id !== "shop");
 assert.deepEqual([...firstLocations].sort(), eligibleShops.map(s => s.id).sort());
 assert(!firstLocations.has("shop"), "Dr.fookah showroom must never be chosen for first meeting");
+// Night-only first encounter, with one guaranteed opportunity in each pair of nights.
+const firstNights = new Set(), newGameLocations = new Set();
+for (let seed = 0; seed < 200; seed++) {
+  reset(seed, { _axe_bar_rumor_done: true });
+  Object.assign(state, { phase: "daily", day: 5, met: {} });
+  assert.equal(hiyoriShopLocation(), null, "No formal meeting before the sighting");
+  Object.assign(state.flags, { _axe_bar_sighting_done: true, _axe_bar_sighting_day: 5, _axe_bar_sighting_chapter: 1 });
+  assert.equal(hiyoriShopLocation(), null, "No formal meeting on the same day as the sighting");
+  const schedule = [];
+  for (const day of [6, 7, 8, 9]) {
+    Object.assign(state, { day, slot: 0 });
+    assert.equal(hiyoriShopLocation(), null);
+    state.slot = 1;
+    schedule.push(hiyoriShopLocation());
+  }
+  const [first, retry] = [schedule.slice(0, 2), schedule.slice(2)];
+  assert.equal(first.filter(Boolean).length, 1);
+  assert.equal(retry.filter(Boolean).length, 1);
+  const offset = first.findIndex(Boolean);
+  firstNights.add(6 + offset);
+  newGameLocations.add(first[offset]);
+  Object.assign(state, { day: 8 + offset, chapter: 2, slot: 1 });
+  const before = JSON.stringify(state), location = hiyoriShopLocation();
+  assert(location && location !== "shop", "A missed first meeting remains available in Chapter 2");
+  assert.equal(shops.filter(hiyoriShopEncounterDue).length, 1);
+  assert.equal(JSON.stringify(state), before);
+  Object.assign(state, JSON.parse(before));
+  assert.equal(hiyoriShopLocation(), location, "Reload preserves the night and shop");
+  assert.equal(saves, 0);
+  const shop = shops.find(s => s.id === location);
+  state.slot = 0;
+  assert(!await visitHiyoriAtShop(shop, { scheduledSpot: location }));
+  state.slot = 1;
+  assert(await visitHiyoriAtShop(shop));
+  assert.equal(state.flags._hiyori_meeting_shop, location);
+  assert.equal(hiyoriShopLocation(), null);
+}
+assert.deepEqual([...firstNights].sort(), [6, 7]);
+assert.deepEqual([...newGameLocations].sort(), eligibleShops.map(s => s.id).sort());
+
 let encounters = 0, absent = 0;
 for (let seed = 0; seed < 100; seed++) {
   reset(seed);
@@ -68,6 +108,7 @@ for (let seed = 0; seed < 100; seed++) {
     Object.assign(state, { day, slot });
     const before = JSON.stringify(state), location = hiyoriShopLocation();
     assert.equal(hiyoriShopLocation(), location);
+    if (slot === 0) assert.equal(location, null, "Repeat encounters are also night-only");
     assert.equal(JSON.stringify(state), before);
     assert(shops.filter(hiyoriShopEncounterDue).length <= 1);
     if (!location) { absent++; continue; }
@@ -95,7 +136,7 @@ const scheduled = shops.find(s => s.id === hiyoriShopLocation());
 scheduled.locked = true; assert.notEqual(hiyoriShopLocation(), scheduled.id); delete scheduled.locked;
 scheduled.closedOn = state.day % 7; assert.notEqual(hiyoriShopLocation(), scheduled.id); delete scheduled.closedOn;
 state.visitedDay = { [scheduled.id]: state.day }; assert.notEqual(hiyoriShopLocation(), scheduled.id); state.visitedDay = {};
-state.slot = 0; assert.notEqual(hiyoriShopLocation(), "shop");
+state.slot = 0; assert.equal(hiyoriShopLocation(), null);
 state.slot = 1; assert.notEqual(hiyoriShopLocation(), "shop");
 assert(!mod.namespace.hiyoriShopEligible({ id: "shop", kind: "shop" }));
 assert(!await visitHiyoriAtShop({ id: "shop", kind: "shop" }, { scheduledSpot: "shop" }));

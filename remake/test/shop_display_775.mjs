@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { shopText, shopProductName, groupShopFlavors } from '../js/daily/shop-display.js';
+import { shopText, shopProductName, shopListName, groupShopFlavors } from '../js/daily/shop-display.js';
 const source = fs.readFileSync(new URL('../js/daily/shop.js', import.meta.url), 'utf8');
 new vm.SourceTextModule(source); // Production module syntax, including the render expression.
 const catalog = JSON.parse(fs.readFileSync(new URL('../../data/flavors.json', import.meta.url)));
@@ -42,5 +42,9 @@ assert.equal(shopProductName({name:'AF ミント'}), 'アルファーヘブン �
 assert.equal(shopProductName({short_name:'アルファヘブン ミント'}), 'アルファーヘブン ミント');
 assert.equal(shopText('アルファーヘブン'), 'アルファーヘブン');
 assert.equal(shopProductName({name:'ドバジ バニラ'}), 'ドバジ バニラ');
+assert.equal(shopListName({name:'AF ミント'}), 'AH ミント');
+assert.equal(shopListName({name:'アルファーヘブン ミント'}), 'AH ミント');
+assert.equal(shopListName({name:'アフサール ミント'}), 'AS ミント');
+assert.equal(shopListName({name:'ドバジ バニラ'}), 'ドバジ バニラ');
 assert.equal(JSON.stringify(catalog), before, 'all ID/maker/price/performance fields unchanged');
 console.log(JSON.stringify({status:'PASS', checks:['all/fruit/sweet grouping','maker and product stability','original references','display labels','catalog unchanged','production syntax'], results}, null, 2));
