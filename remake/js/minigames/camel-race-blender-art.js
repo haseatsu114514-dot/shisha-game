@@ -78,6 +78,6 @@ export function blenderCamelPose(distance, idleSeconds, launch) {
   return {
     ...atlasCell(frame),
     // 鞍の後ろで騎手を支え、胴の上下に合わせる。足元は従来の地面座標を使う。
-    seatX: 190, seatY: 94 - bounce * 512 / FRAME_W,
+    seatX: 185, seatY: 87 - bounce * 512 / FRAME_W,
   };
 }

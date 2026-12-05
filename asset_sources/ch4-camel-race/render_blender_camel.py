@@ -79,14 +79,18 @@ def sweep_vertices(controls):
     return vertices
 
 
-def sweep(name, controls, material, parent, subdivisions=2):
+def sweep_faces(rings):
     faces = [
         (ring * SIDES + side, ring * SIDES + (side + 1) % SIDES,
          (ring + 1) * SIDES + (side + 1) % SIDES, (ring + 1) * SIDES + side)
-        for ring in range(len(controls) - 1) for side in range(SIDES)
+        for ring in range(rings - 1) for side in range(SIDES)
     ]
-    faces.extend([tuple(range(SIDES - 1, -1, -1)), tuple(range((len(controls) - 1) * SIDES, len(controls) * SIDES))])
-    obj = make_mesh(name, sweep_vertices(controls), faces, material, subdivisions)
+    faces.extend([tuple(range(SIDES - 1, -1, -1)), tuple(range((rings - 1) * SIDES, rings * SIDES))])
+    return faces
+
+
+def sweep(name, controls, material, parent, subdivisions=2):
+    obj = make_mesh(name, sweep_vertices(controls), sweep_faces(len(controls)), material, subdivisions)
     obj.parent = parent
     return obj
 
@@ -109,29 +113,128 @@ def light(name, position, target, power, color, size):
     obj.rotation_euler = (Vector(target) - obj.location).to_track_quat("-Z", "Y").to_euler()
 
 
+def torso_vertices(sections):
+    vertices = []
+    for x, low, high, width, hump in sections:
+        for side in range(SIDES):
+            angle = side * ANGLE / SIDES
+            arch = math.sin(angle)
+            z = (low + high) / 2 + (high - low) / 2 * arch
+            # The hump is part of the trunk and narrows up from the flanks.
+            z += hump * max(arch, 0) ** 4
+            vertices.append((x, math.cos(angle) * width, z))
+    return vertices
+
+
 def cloth_vertices(wave):
     vertices = []
     for row in range(9):
         depth = row / 8
         for col in range(13):
             along = col / 12
-            x = -0.91 + along * 1.27
-            y = -(0.28 + 0.23 * math.sin(depth * math.pi / 2))
-            z = 2.02 + 0.20 * math.sin(along * math.pi * 0.85) - depth * (0.67 + along * 0.14)
+            x = -0.76 + along * .88 + depth * (.11 - .23 * along)
+            y = -(.28 + .23 * math.sin(depth * math.pi / 2))
+            z = 1.94 + .06 * along - depth * (.42 + .09 * along)
             fanning = (1 - along) ** 2 * depth ** 2
-            y -= (0.13 + 0.10 * math.sin(wave - along * 3)) * fanning
-            z += (0.12 + 0.09 * math.cos(wave - along * 4)) * fanning
+            y -= (.08 + .05 * math.sin(wave - along * 3)) * fanning
+            z += (.06 + .06 * math.cos(wave - along * 4)) * fanning
             y -= math.sin(along * math.tau * 1.6) * 0.018 * depth
             vertices.append((x, y, z))
     return vertices
 
 
+def make_head(parent, fur, umber, eye):
+    head = rig_origin("Head pivot", parent)
+    # A continuous cheek and jaw narrow toward a broad, convex bridge.
+    # Each section gives its front position, lower/upper profile and width.
+    sections = [
+        (-.225, -.090, .115, .055), (-.180, -.162, .160, .109),
+        (-.105, -.174, .182, .153), (-.025, -.163, .188, .170),
+        (.067, -.141, .170, .159), (.139, -.117, .133, .138),
+        (.213, -.113, .110, .127), (.271, -.127, .115, .130),
+        (.323, -.143, .109, .126), (.369, -.147, .078, .110),
+        (.394, -.137, .031, .076), (.399, -.112, -.013, .030),
+    ]
+    vertices = []
+    for x, bottom, top, width in sections:
+        for ring in range(SIDES):
+            angle = ring * ANGLE / SIDES
+            y = math.cos(angle)
+            arch = math.sin(angle)
+            z = (bottom + top) / 2 + (top - bottom) / 2 * arch
+            # The upper lip separates at the midline. Its silhouette remains
+            # blunt in profile and the cleft appears when the head turns.
+            cleft = max(0, (x - .325) / .074) * max(-arch, 0) ** 3
+            vertices.append((x - .031 * cleft, y * width, z + .028 * cleft))
+    skull = make_mesh("Continuous brow, jaw and split upper lip", vertices, sweep_faces(len(sections)), fur, 2)
+    skull.parent = head
+    sweep("Centre cleft", [
+        (.394, 0, -.058, .003, .004), (.393, 0, -.073, .005, .006),
+        (.383, 0, -.092, .006, .006), (.375, 0, -.115, .003, .004),
+    ], umber, head, subdivisions=1)
+
+    glint = surface("Small warm eye catchlight", (.78, .57, .34), .40)
+    shine = glint.node_tree.nodes.get("Principled BSDF")
+    shine.inputs["Emission Color"].default_value = (.78, .57, .34, 1)
+    shine.inputs["Emission Strength"].default_value = .10
+    for side in [-1, 1]:
+        sweep("Swept tapered ear", [
+            (-.147, side * .099, .127, .034, .036),
+            (-.164, side * .127, .165, .033, .042),
+            (-.188, side * .148, .203, .021, .030),
+            (-.206, side * .150, .231, .008, .008),
+        ], fur, head, subdivisions=1)
+        sphere("Ear interior", (-.169, side * .154, .178), (.020, .012, .040), umber, head, tilt=-.51)
+        sphere("Soft eye ridge", (-.014, side * .131, .128), (.070, .017, .029), fur, head, tilt=.10)
+        sphere("Warm dark almond eye", (-.021, side * .160, .086), (.060, .015, .038), eye, head, tilt=.08)
+        sphere("Warm eye catchlight", (-.040, side * .173, .098), (.010, .004, .008), glint, head)
+        sweep("Dark upper eyelid", [
+            (-.082, side * .151, .089, .003, .006), (-.062, side * .159, .113, .005, .008),
+            (-.025, side * .166, .122, .006, .009), (.012, side * .162, .112, .005, .008),
+            (.038, side * .151, .088, .003, .006),
+        ], umber, head, subdivisions=1)
+        sweep("Dark oblique nostril", [
+            (.272, side * .119, .048, .003, .005), (.293, side * .124, .048, .004, .010),
+            (.321, side * .123, .035, .005, .012), (.339, side * .121, .018, .005, .010),
+            (.350, side * .115, .003, .003, .005),
+        ], eye, head, subdivisions=1)
+        sweep("Mouth crease", [
+            (.159, side * .100, -.083, .004, .005), (.213, side * .096, -.082, .005, .006),
+            (.271, side * .100, -.094, .006, .006), (.323, side * .090, -.109, .006, .007),
+            (.362, side * .069, -.120, .005, .006), (.379, side * .041, -.118, .003, .004),
+        ], umber, head, subdivisions=1)
+    return head, skull
+
+
+def fuse_head_and_throat(neck, skull):
+    # Both surfaces keep their pose controls, while the rendered skin follows
+    # their union. This removes the seam when the head nods or turns.
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    vertices, faces = [], []
+    for source in (neck, skull):
+        evaluated = source.evaluated_get(depsgraph)
+        mesh = evaluated.to_mesh()
+        offset = len(vertices)
+        vertices.extend(evaluated.matrix_world @ vertex.co for vertex in mesh.vertices)
+        faces.extend(tuple(index + offset for index in polygon.vertices) for polygon in mesh.polygons)
+        evaluated.to_mesh_clear()
+    skin = make_mesh("Continuous dromedary head and throat", vertices, faces, neck.data.materials[0])
+    remesh = skin.modifiers.new("Blend head into throat", "REMESH")
+    remesh.mode = "VOXEL"
+    remesh.voxel_size = .007
+    remesh.use_smooth_shade = True
+    smooth = skin.modifiers.new("Smooth skin junction", "SMOOTH")
+    smooth.factor = .8
+    smooth.iterations = 4
+    neck.hide_render = skull.hide_render = True
+    return skin
+
+
 def make_camel():
     fur = surface("Honey-brown short coat", (0.46, 0.161, 0.050))
     shadow_fur = surface("Coat on the far side", (0.30, 0.083, 0.024))
-    light_fur = surface("Light muzzle and ears", (0.52, 0.219, 0.082))
     dark_fur = surface("Warm umber", (0.19, 0.060, 0.020))
-    eye = surface("Eye and nostril", (0.032, 0.015, 0.010), 0.30)
+    eye = surface("Eye and nostril", (0.039, 0.018, 0.009), 0.46)
     foot = surface("Broad padded feet", (0.22, 0.079, 0.033))
     cloth = surface("Racing cloth · color key", (0.012, 0.21, 0.90), 0.90)
     pale = surface("Sunlit edge of saddlecloth", (0.75, 0.55, 0.30), 0.95)
@@ -156,28 +259,24 @@ def make_camel():
     fur.node_tree.links.new(bump.outputs["Normal"], shader.inputs["Normal"])
 
     root = rig_origin("Upper body")
-    sweep("Torso", [
-        (-1.05, 0, 1.64, .09, .13), (-.91, 0, 1.67, .30, .30),
-        (-.66, 0, 1.68, .38, .37), (-.22, 0, 1.70, .41, .40),
-        (.20, 0, 1.71, .39, .39), (.56, 0, 1.74, .31, .34),
-        (.74, 0, 1.76, .20, .23), (.80, 0, 1.76, .05, .06),
-    ], fur, root)
-    sphere("Single hump", (-.12, 0, 1.97), (.59, .33, .44), fur, root, tilt=-.16)
+    sections = [
+        (-1.15, 1.56, 1.73, .07, 0), (-1.03, 1.38, 1.88, .25, 0),
+        (-.86, 1.27, 2.00, .33, .01), (-.66, 1.23, 2.02, .39, .09),
+        (-.49, 1.22, 2.02, .42, .21), (-.33, 1.20, 2.03, .43, .39),
+        (-.20, 1.18, 2.05, .43, .42), (-.07, 1.17, 2.04, .43, .38),
+        (.12, 1.19, 2.02, .41, .23), (.28, 1.22, 1.99, .39, .07),
+        (.47, 1.24, 1.96, .35, .01), (.68, 1.31, 1.90, .29, 0),
+        (.82, 1.43, 1.81, .20, 0), (.90, 1.55, 1.71, .08, 0),
+    ]
+    trunk = make_mesh("Trunk and single hump", torso_vertices(sections), sweep_faces(len(sections)), fur, 2)
+    trunk.parent = root
     neck = sweep("Curved neck", neck_controls(0, 0), fur, root)
-    head = rig_origin("Head pivot", root)
-    sphere("Crown", (.02, 0, .04), (.25, .142, .147), fur, head, tilt=.18)
-    sphere("Jaw", (.10, 0, -.025), (.24, .121, .107), light_fur, head, tilt=.18)
-    sphere("Long muzzle", (.235, 0, -.025), (.17, .119, .091), light_fur, head, tilt=.16)
-    sphere("Velvet nose", (.350, -.018, -.027), (.068, .111, .064), dark_fur, head)
-    sphere("Mouth line", (.280, -.111, -.075), (.112, .009, .010), dark_fur, head, tilt=.09)
-    for side in [-1, 1]:
-        sphere("Ear", (-.13, side * .103, .16), (.078, .055, .132), fur, head, tilt=-.31)
-        sphere("Inner ear", (-.115, side * .134, .174), (.042, .015, .072), dark_fur, head, tilt=-.29)
-        sphere("Eye rim", (.062, side * .122, .091), (.057, .023, .046), light_fur, head)
-        sphere("Eye", (.076, side * .140, .095), (.030, .012, .025), eye, head)
-        sphere("Nostril", (.337, side * .102, -.019), (.026, .009, .016), eye, head)
-    tail = sweep("Flexible tail", tail_controls(0), fur, root, subdivisions=1)
-    tassel = sphere("Tail tuft", (-1.40, 0, 1.23), (.10, .045, .052), dark_fur, root, tilt=-.50)
+    head, skull = make_head(root, fur, dark_fur, eye)
+    tail = sweep("Long flexible tail", tail_controls(0, 0), fur, root, subdivisions=1)
+    tassel = sphere("Dark tail tuft", (-1.47, 0, 1.12), (.131, .050, .043), dark_fur, root, tilt=-.92)
+
+    leather = surface("Saddle leather", (.13, .052, .025), .88)
+    sphere("Small saddle behind the hump", (-.59, -.012, 2.045), (.21, .29, .075), leather, root, tilt=-.04)
 
     verts = cloth_vertices(0)
     faces = [(r * 13 + c, (r + 1) * 13 + c, (r + 1) * 13 + c + 1, r * 13 + c + 1)
@@ -196,74 +295,78 @@ def make_camel():
         name = ("Fore" if front else "Hind") + (" near" if near else " far")
         controls, toe = leg_pose(front, near, offset, 0, 0, 0)
         shaft = sweep(name, controls, fur if near else shadow_fur, None, subdivisions=2)
-        pad = sphere(name + " padded foot", toe, (.088, .064, .058), foot)
+        pad = sphere(name + " padded foot", toe, (.109, .079, .053), foot)
         legs.append((front, near, offset, shaft, pad))
 
-    return root, neck, head, tail, tassel, blanket, legs
+    return root, neck, head, skull, tail, tassel, blanket, legs
 
 
 def neck_controls(reach, rise):
     return [
-        (.46, 0, 1.80, .246, .31), (.64, 0, 1.81, .235, .27),
-        (.86, 0, 1.94 + rise * .3, .168, .205),
-        (1.02 + reach * .5, 0, 2.19 + rise * .8, .118, .143),
-        (1.17 + reach, 0, 2.40 + rise, .094, .125),
-        (1.32 + reach, 0, 2.45 + rise, .095, .102),
+        (.43, 0, 1.68, .23, .263), (.66, 0, 1.60, .232, .27),
+        (.84, 0, 1.62 + rise * .10, .205, .230),
+        (1.02 + reach * .26, 0, 1.71 + rise * .30, .170, .189),
+        (1.14 + reach * .50, 0, 1.88 + rise * .45, .135, .154),
+        (1.16 + reach * .68, 0, 2.09 + rise * .70, .112, .126),
+        (1.21 + reach * .89, 0, 2.26 + rise, .105, .130),
+        (1.33 + reach, 0, 2.34 + rise, .093, .102),
     ]
 
 
-def tail_controls(wave):
+def tail_controls(wave, drive):
     return [
-        (-.92, 0, 1.80, .09, .075), (-1.04, .015, 1.76, .061, .065),
-        (-1.16, .035, 1.63, .043, .054),
-        (-1.27, .015, 1.47 + wave, .029, .033),
-        (-1.39, .06, 1.32 + wave, .019, .024),
+        (-1.02, 0, 1.73, .081, .067), (-1.15, .015, 1.71, .060, .059),
+        (-1.29 - drive * .09, .035, 1.54 + wave * .5, .042, .049),
+        (-1.39 - drive * .18, .015, 1.35 + wave, .028, .030),
+        (-1.47 - drive * .24, .06, 1.18 + wave, .018, .021),
     ]
 
 
 def leg_pose(front, near, offset, phase, bounce, drive):
     d = (phase + offset) % 1
-    hip_x = .50 if front else -.72
+    hip_x = .54 if front else -.77
     y = -.22 if near else .22
-    center = hip_x + (.08 if front else -.07) + (.085 if near else -.065)
+    center = hip_x + (.08 if front else -.07) + (.106 if near else -.106)
     # During the stance phase the pad scrapes backwards at ground level. In
     # swing it lifts and reaches forward while the upper leg folds underneath.
     stance = .42 if front else .50
     if d < stance:
-        foot_x, lift = center + .51 - d / stance * 1.02, 0
+        foot_x, lift = center + .64 - d / stance * 1.28, 0
     else:
         swing = (d - stance) / (1 - stance)
-        foot_x = center - .51 + swing * 1.02
+        foot_x = center - .64 + swing * 1.28
         lift = math.sin(swing * math.pi) ** 1.45 * (.50 if front else .67)
     foot_x = center + (foot_x - center) * drive
     lift *= drive
-    ankle_x = foot_x - .045 + lift * .12
-    knee_x = (hip_x + foot_x) * .5 + (lift * .55 if front else -lift * .55)
-    hock_x = hip_x + (.25 if front else -.23) + (foot_x - center) * .26
+    stride = foot_x - center
+    upper_x = hip_x + (-.075 if front else .15) + stride * .22
+    knee_x = hip_x + (.07 if front else -.12) + stride * .57 + lift * (.34 if front else -.40)
     return [
-        (hip_x, y * .76, 1.82 + bounce, .15, .22),
-        (hip_x - (.05 if front else .02), y, 1.53 + bounce, .14, .16),
-        (hock_x, y, 1.22 + bounce, .094, .103),
-        (knee_x, y, .80 + lift * .53, .066, .075),
-        (ankle_x, y, .23 + lift, .041, .045),
-        (foot_x - .035, y, .07 + lift, .044, .045),
-    ], (foot_x, y, .059 + lift)
+        (hip_x, y * .76, 1.78 + bounce, .16, .238),
+        (hip_x + stride * .12, y, 1.52 + bounce, .154, .19 if front else .224),
+        (upper_x, y, 1.22 + lift * .20 + bounce, .100, .133),
+        (knee_x, y, .83 + lift * .57, .078, .087),
+        (knee_x + (foot_x - knee_x) * .33, y, .56 + lift * .75, .048, .055),
+        (foot_x - .038 + lift * .12, y, .205 + lift, .041, .048),
+        (foot_x - .035, y, .066 + lift, .046, .052),
+    ], (foot_x, y, .054 + lift)
 
 
 def pose(camel, phase, drive):
-    root, neck, head, tail, tassel, blanket, legs = camel
+    root, neck, head, skull, tail, tassel, blanket, legs = camel
     wave = phase * ANGLE
     bounce = drive * (.06 * math.sin(2 * wave) + .038)
-    reach = drive * (.16 * math.cos(wave + .35) + .13)
-    rise = math.sin(wave - .4) * (.07 + .055 * drive) - drive * .16
+    reach = drive * (.10 * math.cos(wave + .35) + .105)
+    rise = math.sin(wave - .4) * (.038 + .045 * drive) - drive * .075
     root.location.z = bounce
     update_sweep(neck, neck_controls(reach, rise))
-    head.location = (1.315 + reach, 0, 2.45 + rise)
-    head.rotation_euler.y = .08 + math.sin(wave + .6) * (.10 + .10 * drive)
+    head.location = (1.32 + reach, 0, 2.34 + rise)
+    head.rotation_euler.y = -.045 + math.sin(wave + .6) * (.055 + .060 * drive)
     head.rotation_euler.z = math.sin(wave) * (.15 - .11 * drive)
-    tail_wave = .115 * math.sin(wave + .7) + .25 * drive
-    update_sweep(tail, tail_controls(tail_wave))
-    tassel.location = (-1.39, .060, 1.32 + tail_wave)
+    tail_wave = .065 * math.sin(wave + .7) + .23 * drive
+    update_sweep(tail, tail_controls(tail_wave, drive))
+    tassel.location = (-1.47 - drive * .24, .060, 1.17 + tail_wave)
+    tassel.rotation_euler.y = -.92 + drive * .42
     for vertex, coordinate in zip(blanket.data.vertices, cloth_vertices(wave)):
         vertex.co = coordinate
     blanket.data.update()
@@ -272,6 +375,7 @@ def pose(camel, phase, drive):
         update_sweep(shaft, controls)
         pad.location = toe
         pad.rotation_euler.y = -0.17 * toe[2]
+    return fuse_head_and_throat(neck, skull)
 
 
 def main():
@@ -312,9 +416,12 @@ def main():
              + [(index / 4, .54) for index in range(4)]
              + [(index / 8, 1) for index in range(8)])
     for index, (phase, drive) in enumerate(views):
-        pose(camel, phase, drive)
+        skin = pose(camel, phase, drive)
         scene.render.filepath = str(out / f"frame-{index:02}.png")
         bpy.ops.render.render(write_still=True)
+        mesh = skin.data
+        bpy.data.objects.remove(skin, do_unlink=True)
+        bpy.data.meshes.remove(mesh)
 
 
 if __name__ == "__main__":
