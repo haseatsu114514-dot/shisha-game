@@ -322,9 +322,9 @@ try {
     assert.match(note.text, /^第1章　DAY 6・(昼|夜)$/);
     assert(note.count === 1 && note.real >= 11 - 1e-6 && note.real < note.enReal && note.below && note.alignedWithMain && note.inRow && note.oneLine, JSON.stringify(note));
     if (device === "pc") {
-      // 「つづきから」の行で → は「セーブを選ぶ」（ロードの行の代わり・EXT02）で枠選びを開き、Enter はそのまま再開する。
-      await p.keyboard.press("ArrowRight"); await button(p, "slot-cancel").waitFor(); await button(p, "slot-cancel").click();
-      await p.waitForFunction(() => !document.querySelector("#modal.show"));
+      // 「つづきから」の行は右キーで小窓を開かず、Enter でそのまま再開する。
+      await p.keyboard.press("ArrowRight");
+      assert.equal(await p.locator("#modal.show").count(), 0);
       assert.deepEqual(await cursor(), ["title-continue"]);
       await p.keyboard.press("Enter"); await p.locator("body.vn-open").waitFor();
     } else {
