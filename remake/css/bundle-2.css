@@ -393,6 +393,7 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
 .pks-place { min-width: 120px; height: 76px; border: 0; border-radius: 20px; background: var(--pk-hot); color: #fff; font-size: 30px; font-weight: 900; box-shadow: 0 4px 0 #c21f72; }
 .pks-choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .pks-choice { min-height: 64px; padding: 0 16px; border: 3px solid var(--pk-pink); border-radius: 16px; background: #fff; color: #5b2a44; font-size: 22px; font-weight: 800; }
+.pks-cats .pks-choice { padding-inline: 10px; }
 .pks-choice[aria-checked="true"] { border-color: var(--pk-hot); background: var(--pk-baby); color: var(--pk-hot); box-shadow: inset 0 0 0 2px var(--pk-hot); }
 /* 書体4つとふち3つを1段に（書体の札は「あア」と名前、ふちの札は名前だけなので、ふちを少し広く） */
 .pks-faces { display: grid; grid-template-columns: 4fr 3.9fr; gap: 8px; }

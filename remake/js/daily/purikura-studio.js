@@ -13,6 +13,7 @@ import { SE, playBgm, currentBgm, preloadBgm } from "../core/audio.js";
 import { layers } from "../core/ui.js";
 import { svg } from "../core/transition-kit.js";
 import { mountMotion } from "../core/motion-frame.js";
+import { unlockedPurikuraStampIds } from "../core/award-rewards.js";
 import {
   DOODLE_W, DOODLE_H, DOODLE_FONTS, DOODLE_COLORS, DOODLE_EDGES, DOODLE_PENS, DOODLE_STAMPS, DOODLE_STAMP_CATS,
   DOODLE_LIMITS, DOODLE_BGS, normalizeDoodle, itemNode, strokeNode, strokePath, backdropSvg, bgSwatch, photoRig,
@@ -76,15 +77,22 @@ export function openPurikuraStudio({ photo, title = "今日のプリクラ", aut
       font: choices(DOODLE_FONTS, () => style.f, (id) => restyle("f", id), "pks-fonts", "pks-font", (f) => el("span.pks-font-face", [fontLabel(f), el("small", { text: f.label })])),
       textEdge: choices(DOODLE_EDGES, () => style.e, (id) => restyle("e", id), "pks-edges", "pks-edge"),
       textColor: swatches(() => style.c, (id) => restyle("c", id), "pks-text-color"),
-      stampColor: swatches(() => stampColor, (id) => { stampColor = id; const it = doc.items[selected]; if (it?.t === "stamp") { record(); it.c = id; render(); } }, "pks-stamp-color"),
+      stampColor: swatches(() => stampColor, changeStampColor, "pks-stamp-color"),
       penColor: swatches(() => pen.c, (id) => { pen.c = id; }, "pks-pen-color"),
       pen: choices(DOODLE_PENS, () => pen.w, (id) => { pen.w = id; }, "pks-pens", "pks-pen", (p) => el("span.pks-pen-dot", { style: { "--w": `${p.width}px` } }, [el("small", { text: p.label })])),
       penEdge: choices(DOODLE_EDGES, () => pen.e, (id) => { pen.e = id; }, "pks-edges", "pks-pen-edge"),
     };
-    const stampButtons = DOODLE_STAMPS.map((st) => el("button.pks-stamp", { type: "button", title: st.label, "aria-label": st.label, dataset: { id: st.id, cat: st.cat || "all", test: `pks-stamp-${st.id}` }, onclick: () => addStamp(st.id) },
-      [svg("svg", { viewBox: "-60 -60 120 120" }, [itemNode({ t: "stamp", id: st.id, x: 0, y: 0, s: 1, r: 0, c: stampColor })])]));
+    const stampExample = (id) => itemNode({ t: "stamp", id, x: 0, y: 0, s: 1, r: 0, c: stampColor });
+    const unlockedStamps = unlockedPurikuraStampIds();
+    const availableStamps = DOODLE_STAMPS.filter((st) => st.cat !== "character" || unlockedStamps.has(st.id));
+    const stampButtons = availableStamps.map((st) => el("button.pks-stamp", { type: "button", title: st.label, "aria-label": st.label, dataset: { id: st.id, cat: st.cat || "all", test: `pks-stamp-${st.id}` }, onclick: () => addStamp(st.id) },
+      [svg("svg", { viewBox: "-60 -60 120 120", "aria-hidden": "true" }, [stampExample(st.id)])]));
+    const stampHint = el("p.pks-hint", { hidden: true, text: "好感度♥5のアワード報酬を受け取ると使えます。" });
     // スタンプのカテゴリ絞り込み（増えてきたのでタブで選ぶ。2026-12-05 オーナー指示）
-    const applyStampCat = () => { for (const b of stampButtons) b.hidden = stampCat !== "all" && b.dataset.cat !== stampCat; };
+    const applyStampCat = () => {
+      for (const b of stampButtons) b.hidden = stampCat !== "all" && b.dataset.cat !== stampCat;
+      stampHint.hidden = stampCat !== "character" || stampButtons.some((b) => !b.hidden);
+    };
     pick.cat = choices(DOODLE_STAMP_CATS, () => stampCat, (id) => { stampCat = id; applyStampCat(); }, "pks-cats", "pks-stamp-cat");
     // 背景: どのコマに敷くか（2コマとも・上・下）と、柄の札
     const targetRow = choices(TARGETS, () => target, (id) => { target = id; }, "pks-targets", "pks-bg-target");
@@ -103,7 +111,7 @@ export function openPurikuraStudio({ photo, title = "今日のプリクラ", aut
       bg: el("div.pks-panel", { dataset: { tab: "bg" } }, [targetRow, el("div.pks-bgs", { role: "radiogroup", "aria-label": "背景" }, bgButtons)]),
       rig: el("div.pks-panel", { dataset: { tab: "rig" } }, [el("label.pks-row", [el("span", { text: "撮影用の台" }), rigSelect])]),
       text: el("div.pks-panel", { dataset: { tab: "text" } }, [el("div.pks-row.pks-typing", [input, placeText]), el("div.pks-row.pks-faces", [pick.font, pick.textEdge]), pick.textColor]),
-      stamp: el("div.pks-panel", { dataset: { tab: "stamp" } }, [pick.cat, el("div.pks-stamps", stampButtons), pick.stampColor]),
+      stamp: el("div.pks-panel", { dataset: { tab: "stamp" } }, [pick.cat, stampHint, el("div.pks-stamps", stampButtons), pick.stampColor]),
       pen: el("div.pks-panel", { dataset: { tab: "pen" } }, [el("p.pks-hint", { text: "写真の上をなぞって描く" }), pick.penColor, el("div.pks-row", [pick.pen, pick.penEdge])]),
     };
     const tabs = el("div.pks-tabs", { role: "tablist" }, TABS.map((t) => el("button.pks-tab", {
@@ -182,16 +190,25 @@ export function openPurikuraStudio({ photo, title = "今日のプリクラ", aut
       if (it) { size.value = String(it.s); turn.value = String(it.r); }
       drawSelection();
     }
+    function changeStampColor(id) {
+      stampColor = id;
+      for (const b of stampButtons) b.firstChild.replaceChildren(stampExample(b.dataset.id));
+      const it = doc.items[selected];
+      if (it?.t !== "stamp") return;
+      record();
+      it.c = id;
+      render();
+    }
+
     function sync() {
       root.dataset.tab = tab;
       for (const b of tabs.children) b.setAttribute("aria-selected", String(b.dataset.id === tab));
       for (const [id, panel] of Object.entries(panels)) panel.hidden = id !== tab;
-      // 選べる物の印（今の書体・色・太さ）を付け直す。スタンプの見本は、選んでいる色で描き直す
+      // 選べる物の印（今の書体・色・太さ）を付け直す
       const mark = (group, value) => [...group.children].forEach((b) => b.setAttribute("aria-checked", String(b.dataset.id === value)));
       mark(pick.font, style.f); mark(pick.textColor, style.c); mark(pick.textEdge, style.e);
       mark(pick.stampColor, stampColor);
       mark(pick.cat, stampCat);
-      for (const b of stampButtons) b.firstChild.replaceChildren(itemNode({ t: "stamp", id: b.dataset.id, x: 0, y: 0, s: 1, r: 0, c: stampColor }));
       mark(pick.penColor, pen.c); mark(pick.pen, pen.w); mark(pick.penEdge, pen.e);
       mark(targetRow, target);
       // 背景の札は、選んでいるコマ（2コマともの時は上のコマ）の柄に印

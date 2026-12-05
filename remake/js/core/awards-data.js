@@ -11,6 +11,7 @@
 //   好感度のある19人それぞれの♥5（〇〇との絆）。恋人は♥5にならないとなれないので、恋人のアワードは分けず♥5に一本化した
 //   （2026-12-03 オーナー「好感度マックスになるに統一でもいいかも　好感度マックスじゃないと恋人にならないし」）。
 //   絵はその人の顔アイコンに枠を重ねる（icon は枠の絵、charId の顔は core/award-art.js が重ねる）。プラチナの対象には入れない
+import { CHARACTER_STAMPS } from "./purikura-character-stamps.js";
 
 export const AWARD_TIERS = Object.freeze({
   bronze: Object.freeze({ label: "ブロンズ", cup: "img/ui/awards/cup-bronze.webp" , frame: "img/ui/awards/tierframe-bronze.webp" }),
@@ -94,8 +95,10 @@ export const AWARD_FRAMES = Object.freeze({ bond: "img/ui/awards/frame-bond.webp
 function characterAwards() {
   return AWARD_CHARACTERS.map(({ id, label, late }) =>
     award(`bond_${id}`, late ? "silver" : "bronze", "character", `${label}との絆`, `${label}の好感度を♥5（MAX）にする。`,
-      // 報酬はその人の推しフレーバー1箱（2026-12-03 オーナー「好感度マックス後のフレーバーは1箱あればいい」）。くじの無料券は付けない
-      { charId: id, icon: AWARD_FRAMES.bond, reward: Object.freeze({ flavors: Object.freeze({ [FAVORITE_FLAVORS[id]]: 1 }) }) }));
+      { charId: id, icon: AWARD_FRAMES.bond, reward: Object.freeze({
+        flavors: Object.freeze({ [FAVORITE_FLAVORS[id]]: 1 }),
+        purikuraStamps: Object.freeze(CHARACTER_STAMPS[id].map(stamp => stamp.id)),
+      }) }));
 }
 
 export const AWARDS = Object.freeze([

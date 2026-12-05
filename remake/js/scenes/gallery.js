@@ -12,7 +12,7 @@ import { printedPurikura, doodledPhoto } from "../core/purikura-photo.js";
 import { awardEntries, awardStats, scanAwards, awardKnownCharacters } from "../core/awards.js";
 import { AWARD_TIERS, AWARD_TIER_ORDER } from "../core/awards-data.js";
 import { awardArt } from "../core/award-art.js";
-import { rewardText, hasReward, claimStatus, claimAward } from "../core/award-rewards.js";
+import { rewardText, claimStatus, claimAward } from "../core/award-rewards.js";
 
 const KEY = "suien_remake_gallery";
 const photoName = id => id === "samechan" ? "サメちゃん" : id === "minto" ? "みんと" : realName(id);
@@ -76,6 +76,11 @@ export function galleryAwardsPanel(entries = awardEntries(), { known = new Set()
     const stranger = e.charId && !e.earned && !known.has(e.charId);
     const hide = !e.earned && (e.hidden || stage === "concealed" || stage === "hint");
     const tier = AWARD_TIERS[e.tier];
+    const reward = rewardText(e.reward);
+    const stampIcon = stage !== "concealed" && e.reward?.purikuraStamps?.length
+      ? el("img", { src: "img/ui/awards/reward-purikura.svg", alt: "", decoding: "async",
+        style: { width: "1.35em", height: "1.35em", verticalAlign: "-0.28em", marginInlineEnd: "0.2em" } })
+      : null;
     return el(`li.gal-award.tier-${e.tier}${e.earned ? "" : ".locked"}`, { dataset: { test: "gal-award-" + e.id, earned: String(e.earned), stage } }, [
       el("div.gal-award-art", [
         // 伏せ・ヒントでは汎用の「？」。隠しアワードは条件段階でも獲得まで絵を伏せる。
@@ -85,8 +90,9 @@ export function galleryAwardsPanel(entries = awardEntries(), { known = new Set()
         el("strong.gal-award-name", { text: e.earned ? e.name : "？？？" }),
         el("span.gal-award-tier", { text: e.earned ? tier.label : `${tier.label}・未獲得` }),
         el("p.gal-award-cond", { text: stranger ? "まだ出会っていない人のアワード。" : stage === "concealed" ? "？？？" : stage === "hint" ? e.locked || `第${e.chapter}章の物語を進める。` : e.condition }),
-        hasReward(e.reward) ? el("p.gal-award-reward", { text: `報酬：${stage === "concealed" ? "？？？" : rewardText(e.reward)}` }) : null,
-        e.earned && hasReward(e.reward) ? claimLine(e) : null,
+        reward ? el("p.gal-award-reward", stampIcon ? ["報酬：", stampIcon, reward]
+          : { text: `報酬：${stage === "concealed" ? "？？？" : reward}` }) : null,
+        e.earned && reward ? claimLine(e) : null,
       ]),
     ]);
   };
