@@ -244,7 +244,7 @@ export const UNUSUAL_GUESTS = Object.freeze({
     lines: { best: "おっ、いいっすねえ。こういうの待ってた", bye: "また顔出すからさ、よろしくな" },
   },
   plague_mask: {
-    name: "ペストマスクの方",
+    name: "くちばしの紳士",
     wants: {
       fruit: "果物の香りを。仮面が席の目印だ",
       sweet: "この格好だが、甘い香りが好みだ",
@@ -254,7 +254,7 @@ export const UNUSUAL_GUESTS = Object.freeze({
     lines: { best: "……この香り、驚いた。顔には出ないが", bye: "次もこの仮面で来る。目印になるだろう" },
   },
   convention_fan: {
-    name: "推し活帰りの方",
+    name: "推し色チェック係",
     wants: {
       fruit: "推し色の話はさておき、果物の香りで",
       sweet: "推しの余韻に、甘い香りをください",
