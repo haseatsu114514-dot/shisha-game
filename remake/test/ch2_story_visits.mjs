@@ -59,7 +59,8 @@ const mocks = {
   "remake/js/chapters/ch2-progress.js": { dayOneProgress: () => ({ startDay: START }), recordCityVisit: () => {} },
   "remake/js/chapters/ch2-strawberry-trial.js": { grantStrawberrySample: () => {} },
   "remake/js/chapters/ch2-lime.js": { recordSentLime: () => false },
-  "remake/js/core/growth.js": { consultLessons: async id => { lessons.push(id); return []; } },
+  "remake/js/core/growth.js": { consultLessons: async id => { lessons.push(id); return []; },
+    gainExp: (base, { key, tag }) => { state.growth.push([base, key, tag]); } },
   "remake/js/core/chapter-data.js": { readDialogues: async () => ({}) },
   "remake/js/core/ryuji-visit.js": { kuraudoStickerDue: () => false },
   "remake/js/core/affinity-stages.js": { AGEHA_AFFINITY_VISITS: [], CH2_VISIT_STORIES: {}, ch2VisitDone: () => false, ch2VisitReady: () => true },
@@ -199,6 +200,7 @@ assert(!played.some(([id]) => id === "remake_ch2_kuraudo_trpg"), "no city introd
   assert.equal((await go(SENTO)).used, true);
   assert.equal(played.at(-1)[0], "remake_ch2_sento_repeat_c", "no chain: the ordinary revisit");
   const usual = { money: state.money - before.money, stamina: state.stamina - before.stamina, growth: plain(state.growth) };
+  assert.deepEqual(usual, { money: -800, stamina: 25, growth: [[8, "ch2_sento", "入浴"]] });
   assert.equal(state.flags._ch2_outing_visits_ch2_sento, 4);
   chainDue = { id: "ch2_bandai", stage: { id: "ch2_chain_bandai_1", place: "ch2_sento" } };
   await setup({ flags: sentoFlags() });
@@ -213,6 +215,17 @@ assert(!played.some(([id]) => id === "remake_ch2_kuraudo_trpg"), "no city introd
   await setup({ flags: sentoFlags() });
   assert.equal((await go({ id: "ch2_aquarium", kind: "outing", region: "widehanga" })).used, false, "not introduced: no aquarium");
   chainDue = null;
+  await setup({ flags: { _ch2_day1: { startDay: START }, _kumicho_sento_introduced: true }, money: 799 });
+  const short = plain(state);
+  assert.equal((await go(SENTO)).used, false, "insufficient money cannot buy the bath");
+  assert.deepEqual(plain(state), short);
+  assert.deepEqual(played, []);
+  state.money = 800;
+  assert.deepEqual(plain(await go(SENTO)), { used: true, exerted: false });
+  assert.deepEqual(played.map(([id]) => id), ["remake_ch2_sento_visit"]);
+  assert.equal(state.money, 0);
+  assert.equal(state.stamina, short.stamina + 25);
+  assert.deepEqual(plain(state.growth), [[8, "ch2_sento", "入浴"]]);
 }
 const intro = dialogues.remake_ch2_ageha_aquarium.lines.map(line => line.text).join("\n");
 assert(!/初めて|配達|会場はあっち|大会/.test(intro), "the aquarium introduction no longer assumes DAY1 or the tournament");
