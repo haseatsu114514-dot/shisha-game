@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-12-05 11:21 UTC",
+ "generated": "2026-12-05 12:25 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -610,7 +610,7 @@
   "bg_yuzugaya_c_station.webp",
   "bg_yuzugaya_c_station_night.webp",
   "bg_yuzugaya_kumicho.webp",
-  "bg_yuzugaya_sento.webp",
+  "bg_yuzugaya_sento.png",
   "bg_yuzugaya_shop.webp",
   "bg_yuzugaya_trpg.webp",
   "eden.png",
@@ -3120,6 +3120,7 @@
   "backgrounds/bg_volk_shop_day.png",
   "backgrounds/bg_yohaku_shop.png",
   "backgrounds/bg_yohaku_shop_day.png",
+  "backgrounds/bg_yuzugaya_sento.png",
   "backgrounds/eden.png",
   "backgrounds/kemurikusa.png",
   "backgrounds/peppermint.png",
