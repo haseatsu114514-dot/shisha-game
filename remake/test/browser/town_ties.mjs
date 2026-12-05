@@ -179,8 +179,8 @@ await suite("town-ties", async check => {
           gained: s.affinity.hiyori - before, counted: (s.flags._hiyori_repeat_count || 0) - count };
         s.day += 1; return row;
       };
-      const adam = await run("adam"), minto = await run("minto"), again = await run("minto");
-      return { adam, minto, again, done: !!s.flags._hiyori_minto_seat_done };
+      const adam = await run("adam"), minto = await run("minto"), again = await run("minto"), fourth = await run("minto");
+      return { adam, minto, again, fourth, done: !!s.flags._hiyori_minto_seat_done };
     });
     assert(r.adam.ok && /^hiyori_shop_repeat_/.test(r.adam.trace[0]), "another shop keeps the usual seat");
     assert(r.minto.ok); assert.deepEqual(r.minto.trace, ["hiyori_shop_minto"]); assert(r.done);
@@ -189,7 +189,9 @@ await suite("town-ties", async check => {
     // いつもの相席と同じ gainAffinity("hiyori", 10)。段階の上限の端数で実増加は1違うことがある
     assert(r.minto.gained > 0 && r.adam.gained > 0, "the same affinity as the usual seat");
     assert.equal(r.minto.counted, 0, "the usual seats keep their order");
-    assert(r.again.ok && /^hiyori_shop_repeat_/.test(r.again.trace[0]), "only once");
+    // 夜の来店では、相席の次に「奥の席」（#3468）も一度だけ出る。それが済んでからいつもの相席に戻る
+    assert(r.again.ok && r.again.trace[0] === "hiyori_shop_minto_seat", "the back seat comes once, at night");
+    assert(r.fourth.ok && /^hiyori_shop_repeat_/.test(r.fourth.trace[0]), "only once");
   });
 
   // 表示の確認: 実際の速度で喫茶こはくの場面を読み、なるが敬語になる台詞の画面を残す。途中で送っても最後まで読めば既読になる

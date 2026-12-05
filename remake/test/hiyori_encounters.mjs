@@ -84,6 +84,14 @@ await suite("hiyori-encounters", async (check) => {
     await setup(page);
     const id = await page.evaluate(() => {
       const location = H.daily.hiyoriShopLocation();
+      // TEMP-DIAG: 所持金の変化を時刻・日・コマ・訪問済みと一緒に記録する（#4833 の追加1000円の切り分け用）
+      window.__moneyTrail = [];
+      setInterval(() => {
+        const st = H.core.state, last = window.__moneyTrail.at(-1);
+        const cur = { m: st.money, day: st.day, slot: st.slot, visited: st.visitedDay[location] || 0,
+          name: document.querySelector(".vn-name")?.textContent || "" };
+        if (!last || last.m !== cur.m) window.__moneyTrail.push(cur);
+      }, 50);
       H.flow = H.calendar.runDaily({ nightEvents: {}, untilDay: 5, onQuit() {} });
       return location;
     });
@@ -94,7 +102,9 @@ await suite("hiyori-encounters", async (check) => {
     await page.waitForFunction(location => H.core.state.visitedDay[location] === 4, id);
     const s = await page.evaluate(location => ({ shop: H.core.state.flags._hiyori_meeting_shop, money: H.core.state.money,
       visited: H.core.state.visitedDay[location], cost: H.spots.spotById(location).cost }), id);
-    assert.equal(s.shop, id); assert.equal(s.money, 90000 - s.cost); assert.equal(s.visited, 4);
+    assert.equal(s.shop, id);
+    if (s.money !== 90000 - s.cost) throw new Error("TEMP-DIAG money trail: " + JSON.stringify(await page.evaluate(() => window.__moneyTrail)));
+    assert.equal(s.money, 90000 - s.cost); assert.equal(s.visited, 4);
   });
 
   await check("miss-and-hit-survive-save-load", async (page) => {
@@ -153,7 +163,15 @@ await suite("hiyori-encounters", async (check) => {
     assert.equal(initial.level, 3); assert(initial.relay && initial.cracks && !initial.returnDone);
     assert.equal(initial.early, "ready"); assert(initial.messages.includes("hiyori_sumi_tonari_report"));
     await page.evaluate(() => { H.phone.deliverMorning(); H.thread = H.phone.openLime({ sender: "sumi" }); });
-    await page.locator('[data-test="reply-1"]').click();
+    try {
+      await page.locator('[data-test="reply-1"]').click({ timeout: 10000 });
+    } catch {
+      // TEMP-DIAG: 返信ボタンが出ない時の inbox とスレッドの状態を失敗文に残す（#4833）
+      const diag = await page.evaluate(() => ({ inbox: H.core.state.inbox.map((i) => ({ id: i.msg?.id, origin: i.msg?.origin_id, result: i.result, needsResend: i.needsResend })),
+        morning: H.phone.morningMessages().map((m) => m.id),
+        dom: document.querySelector(".phone")?.textContent?.slice(0, 300) || document.body.textContent.slice(0, 300) }));
+      throw new Error("TEMP-DIAG lime: " + JSON.stringify(diag));
+    }
     await page.waitForFunction(() => H.core.state.inbox.some((i) => i.result === "declined" && i.needsResend));
     await page.locator('[data-test="phone-next"]').click();
     await page.locator('[data-test="phone-close"]').click(); await page.evaluate(() => H.thread);
