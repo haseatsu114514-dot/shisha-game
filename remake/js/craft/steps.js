@@ -144,11 +144,15 @@ export const isSuyakiBowl = (bowlId) => {
 export async function stepSetup(cs) {
   cs.foilOptIn = true; // 通し制作はチュートリアル・大会と同じアルミ張りと穴あけを行う。
   const trained = applyCoalTraining(cs, state.flags);
+  if (cs.mode === "home" && cs.homeCoalTypes?.length) {
+    cs.coalTypes = [...cs.homeCoalTypes];
+    cs.equip.charcoal = cs.homeCoalTypes[0];
+  }
   await waitBenchReady(cs, "setup");
-  const keepEquipped = trained ? [] : ["charcoal"];
+  const keepEquipped = trained && cs.mode !== "home" ? [] : ["charcoal"];
   const types = [["bowl", "ボウル（ハガル）"], ["hms", "HMD（ヒートマネジメント）"], ["charcoal", "炭（チャコール）"]];
   for (const [type, label] of types) {
-    if (type === "charcoal" && !trained) continue;
+    if (type === "charcoal" && (!trained || cs.mode === "home")) continue;
     // 炭は消耗品（COAL01）。残りのある炭から選ぶ。フラット炭は手持ちが無くても選べる（大会は支給、練習は店や会場の炭）
     const owned = type === "charcoal" ? [...new Set([SUPPLIED_COAL, ...coalsInStock()])].map((id) => DB.equipById[id]).filter(Boolean)
       : state.owned.map((id) => DB.equipById[id]).filter((e) => e && e.type === type);
@@ -762,18 +766,21 @@ export async function stepVent(cs) {
 }
 
 export async function stepPlace(cs) {
-  if (!applyCoalTraining(cs, state.flags)) { useCoalsForTournament(cs); refreshBench(); return; }
+  if (!applyCoalTraining(cs, state.flags) && cs.mode !== "home") { useCoalsForTournament(cs); refreshBench(); return; }
+  if (cs.mode === "home" && cs.homeCoalTypes?.length) cs.coalTypes = [...cs.homeCoalTypes];
   await waitBenchReady(cs, "place");
   const panel = stepPanel("place", "炭の配置", lessonHint(cs, "place", "基本は同じ炭を三角に3個。配置を決めてから炭を焼く"));
   if (!await explainStepOnce(cs, "place")) return;
   const illustrated = craftStageEnabled() && !renewalCraft(cs);
-  const layouts = availableCoalLayouts(cs.mode === "tutorial" ? {} : state.flags);
+  // 家は開始時に炭3個を確定消費する。4点置きで表示と消費を食い違わせない。
+  const layouts = availableCoalLayouts(["tutorial", "home"].includes(cs.mode) ? {} : state.flags);
   cs.place = await choose(panel, layouts.map(value => value === "triangle"
     ? { value, mark: illustrated ? coalLayoutMark(3) : null, label: illustrated ? "三角・3個" : "トライアングル（3個）", desc: "三角に置いて、熱を均等に届ける", auto: true }
     : { value, mark: illustrated ? coalLayoutMark(4) : null, label: illustrated ? "四角・4個" : "4点置き（4個）", desc: "熱が強く入る配置。温度を見て調整する", badge: renewalCraft(cs) ? configEffectLabel("place", "four") : undefined }));
-  cs.coalTypes = coalTypes({ ...cs, coalTypes: null });
+  cs.coalTypes = cs.mode === "home" && cs.homeCoalTypes?.length
+    ? [...cs.homeCoalTypes] : coalTypes({ ...cs, coalTypes: null });
   // 混ぜ置きはキューブ炭が残っている時（フラット炭は大会なら支給がある）
-  if (cs.mode !== "tutorial" && state.flags[COAL_UNLOCK.mixed] && coalStock("cube_charcoal") > 0) {
+  if (!["tutorial", "home"].includes(cs.mode) && state.flags[COAL_UNLOCK.mixed] && coalStock("cube_charcoal") > 0) {
     const n = coalCount(cs);
     const combination = await choose(stepPanel("place", "炭の組み合わせ", "フラットとキューブの火力を組み合わせる"), [
       { value: "same", mark: coalMixMark(false, n), label: "同じ炭で揃える", desc: `${n}個とも選んだ炭を使う`, auto: true },
