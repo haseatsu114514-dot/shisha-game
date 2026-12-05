@@ -17,6 +17,7 @@ import { playFloorBot, bestMix, floorBotAction } from "./tonari_floor_bot.mjs";
 import { CHAT_COMMON, CHAT_TONARI, CHAT_MUKAI, CHAT_DUBAI, CHAT_STAFF, CHAT_SPEAKERS, VISITOR_CHATS } from "../js/daily/floor-chats.js";
 import { FLOOR_VENUES } from "../js/daily/floor-venues.js";
 import { OVERSEAS_HEROINES } from "../js/core/overseas-companion.js";
+import { MOB_ART } from "../previews/portrait-stage/mob-art.mjs";
 
 const at = (s, id) => s.tables[id - 1];
 const act = (s, action) => {
@@ -231,6 +232,17 @@ test("同じ種なら同じ一晩。操作も経過も元の state を書き換�
   assert.equal(createFloorNight({ level: 3 }).hint, "sight");
   assert.equal(floorTimeLeft(a), "3:00");
   assert.equal(floorClock(createFloorNight({ level: 1, daytime: true })), "12:00");
+});
+
+test("縦画面の一般客は店ごとに30の顔があり、全種類に顔が割り当てられている", () => {
+  for (const [venue, { guests }] of Object.entries(FLOOR_VENUES)) {
+    const art = MOB_ART[venue];
+    const kinds = Object.values(guests).flatMap(({ id, party }) => party === 2 ? [`${id}-a`, `${id}-b`] : [id]);
+    assert.deepEqual(Object.keys(art).sort(), kinds.sort(), venue);
+    const files = Object.values(art).flat().map(({ idle }) => idle);
+    assert.equal(files.length, 30, venue);
+    assert.equal(new Set(files).size, files.length, venue);
+  }
 });
 
 test("顔の濃いモブは、慣れた営業で一人だけ普通の客に交ざる", () => {

@@ -12,7 +12,7 @@
 - 試作が読む絵: `remake/previews/portrait-stage/img/mob/<id>.webp`・`<id>-happy.webp`（256×256・RGBA の WebP 品質90・透明度100。1枚 11.3〜19.5KB、132枚で約1.9MB）
 - 絵の一覧: `remake/previews/portrait-stage/mob-art.mjs` の `MOB_ART`（店 → 本編の客の絵のID → パターンの並び）。キーは本編の `GUESTS`（`remake/js/daily/tonari-floor-data.js`）・`MUKAI_GUESTS`・`DUBAI_GUESTS`（`remake/js/daily/floor-venues.js`）と同じ。二人連れ（party 2）は `種類-a`・`種類-b`
 - このフォルダ: 原画（1536×1024・RGBA・WebP 品質95。`<id>-original.webp`。66枚で約13.5MB。Git LFS）
-- **本編の画面にはまだ組み込んでいない**（いまの `guest-*.webp` はそのまま）。試作の店番（`floor.mjs` の `guestImg`。VPM30）だけが読む。客ごとに、営業の種と客の ID でパターンが決まる
+- 試作に導入した肖像は本編の縦画面の店番でも使う。客ごとに、営業の種と客の ID でパターンが決まる
 
 ## 構図（切り出し）
 
@@ -217,3 +217,16 @@ STYLE STANDARD の段落は [立ち絵の規格](../../../docs/portrait_standard
 現行の原画 `senpai-guest-poses-original.webp` は1536×1024の透過WebP。左の日焼けの先輩は正面寄りで、オリーブ色のジップジャケット。中央の坊主の先輩は右を向き、あごを少し上げた姿勢で、生成りのモックネックニット。右のイケメン後輩は顔を少し傾け、淡いブルーグレーの開襟シャツを着ている。上段が通常、下段が満足時。
 
 現行の原画から512px四方で切り出し、ゲーム用の256×256の透過WebPにした。ファイル名は `tanned-senpai`、`buzzcut-senpai`、`handsome-junior`。満足時はそれぞれ `-happy` を使う。
+
+## 各店の一般客30パターンと仮装の客二人
+
+mukaiとドバイにそれぞれ12人を加え、tonariと同じ30パターンに揃えた。各店の既存の客アイコン四人をImageGenの画風の手本にし、下の順に描いた。原画は1086×1448の透過WebP。1行目・3行目が通常、2行目・4行目がそれぞれすぐ上と同じ客の満足顔。各セルを362px四方で切り出し、ゲーム用の256×256の透過WebPにした。
+
+| 原画 | 上半分の左から右 | 下半分の左から右 |
+|---|---|---|
+| `mukai-guests-a-original.webp` | 白縁メガネ、編み込みノマド、えんじネクタイ | 青タイの方、赤ニット隊員、紫ボブ |
+| `mukai-guests-b-original.webp` | 珈琲探偵、白ベレー、お忍びフード | 銀縁の通、深夜の赤ボブ、青メッシュ |
+| `dubai-guests-a-original.webp` | 砂色探検隊、赤サングラス、藤色スカーフ | 白ショール、茶グトラ、社長（仮） |
+| `dubai-guests-b-original.webp` | えんじ服、ゆる巻き髪、細ひげさん | 緑ヘアバンド、銀髪ボブ、砂色外回り |
+
+`costume-guests-original.webp` は1246×1262の透過WebP。左がヘルメット姿の「地球の下見係」、右が王冠とパーカー姿の「王様（自称）」。上が通常、下が満足顔。セルごとに縮小して周囲に余白を足し、丸い窓で仮装が見えるようにした。ゲーム用は `space-helmet` と `paper-crown` の各表情。
