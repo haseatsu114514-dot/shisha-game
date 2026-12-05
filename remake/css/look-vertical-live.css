@@ -30,6 +30,81 @@
 #stage[data-portrait-scene] .gal-viewer-tools { justify-content: center; }
 #stage[data-portrait-scene] :is(.gal-tab,.gal-close,.gal-caption,.gal-viewer-tools .btn) { font-size: 22px; }
 #stage[data-portrait-scene] .gal-characters { max-height: 15%; overflow: auto; }
+
+/* 未解放を種別ごとの台紙にまとめる。四つの図案は紙とインクの輪郭で描く。 */
+.gal-lock-group {
+  grid-column: 1 / -1;
+  color: #3e3540;
+  background: #fcf8ef;
+  border: 1px solid #cec0ae;
+  border-radius: 3px;
+  box-shadow: 0 2px 0 #e1d6c7;
+}
+.gal-lock-group summary {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) auto 10px;
+  align-items: center;
+  gap: 19px;
+  min-height: 119px;
+  padding: 12px 22px;
+  cursor: pointer;
+  list-style: none;
+}
+.gal-lock-group summary::-webkit-details-marker { display: none; }
+.gal-lock-group summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: solid #70586b;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.gal-lock-group[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.gal-lock-group summary:focus-visible { outline: 3px solid #795968; outline-offset: -3px; }
+.gal-lock-art {
+  position: relative;
+  display: block;
+  justify-self: center;
+  width: 72px;
+  height: 47px;
+  color: #95664d;
+  background: #f3e4ca;
+  border: 3px double currentColor;
+}
+.gal-lock-art::before, .gal-lock-art::after { content: ""; position: absolute; }
+.gal-lock-group[data-kind="still"] .gal-lock-art::before { inset: 5px; border: 1px solid currentColor; }
+.gal-lock-group[data-kind="still"] .gal-lock-art::after {
+  inset: 13px 11px 11px; background: currentColor;
+  clip-path: polygon(0 100%, 30% 35%, 48% 75%, 67% 15%, 100% 100%);
+}
+.gal-lock-group[data-kind="cheki"] .gal-lock-art {
+  width: 43px; height: 53px; transform: rotate(-7deg);
+  color: #6c8075; background: #fffcf4; border: 1px solid currentColor;
+  box-shadow: 3px 3px #dfd8c8;
+}
+.gal-lock-group[data-kind="cheki"] .gal-lock-art::before { inset: 4px 4px 12px; background: #b6c5b7; }
+.gal-lock-group[data-kind="purikura"] .gal-lock-art {
+  width: 26px; height: 62px; transform: rotate(8deg);
+  color: #957387; background: #fff9ef; border: 1px solid currentColor;
+}
+.gal-lock-group[data-kind="purikura"] .gal-lock-art::before {
+  inset: 4px 3px auto; height: 14px; background: #c5a8b9;
+  box-shadow: 0 17px #c5a8b9, 0 34px #c5a8b9;
+}
+.gal-lock-group[data-kind="comic"] .gal-lock-art { width: 54px; height: 45px; color: #7b7891; background: #ece8f2; }
+.gal-lock-group[data-kind="comic"] .gal-lock-art::before { top: 0; bottom: 0; left: 48%; border-left: 2px solid; }
+.gal-lock-label { display: grid; gap: 5px; }
+.gal-lock-label strong { font-size: 25px; letter-spacing: .04em; }
+.gal-lock-label small, .gal-lock-count { font-size: 18px; color: #655866; }
+.gal-lock-count { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gal-lock-group ul { list-style: none; margin: 0 19px 12px; padding: 0; border-top: 1px solid #d4c7ba; }
+.gal-lock-group li {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 15px;
+  padding: 9px 11px; border-bottom: 1px dotted #d4c7ba; font-size: 19px;
+}
+.gal-lock-group li:last-child { border-bottom: none; }
+.gal-lock-group li b { font-size: 17px; color: #70586b; font-variant-numeric: tabular-nums; }
+
 #stage[data-portrait-scene] :is(.ri-panel,.rn-panel) { width: calc(100% - 32px); max-height: calc(100% - 48px); overflow: auto; }
 #stage[data-portrait-scene] .rn-cols { grid-template-columns: 1fr; }
 #stage[data-portrait-scene="reel"] .reel-night {

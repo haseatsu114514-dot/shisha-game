@@ -203,6 +203,30 @@ export function openAwards() {
   });
 }
 
+// 未解放の絵を出さず、元の札にある種別とヒントだけを集計する。
+function lockedGalleryGroups(items) {
+  const groups = [];
+  for (const [kind, name] of GALLERY_TABS.slice(1)) {
+    const locked = items.filter(entry => !entry.unlocked && entry.kind === kind);
+    if (!locked.length) continue;
+    const hints = new Map();
+    for (const entry of locked) {
+      const hint = galleryHint(entry) || "ヒント未公開";
+      hints.set(hint, (hints.get(hint) || 0) + 1);
+    }
+    const summary = el("summary", [
+      el("i.gal-lock-art", { "aria-hidden": "true" }),
+      el("span.gal-lock-label", [el("strong", { text: name }), el("small", { text: "解放のヒント" })]),
+      el("span.gal-lock-count", { text: `未解放 ${locked.length}${kind === "comic" ? "話" : "枚"}` }),
+    ]);
+    const rows = Array.from(hints, ([hint, count]) => el("li", [
+      el("span", { text: hint }), el("b", { text: `×${count}` }),
+    ]));
+    groups.push(el("details.gal-lock-group", { dataset: { kind } }, [summary, el("ul", rows)]));
+  }
+  return groups;
+}
+
 export function openGallery() {
   // 旧保存もロード/上書きせず、明示的な実績だけを取り込む。
   recordGalleryProgress(state);
@@ -388,7 +412,9 @@ export function openGallery() {
       count.textContent = fraction(tab === "all" ? stats : stats.byKind[tab]);
       tabs.querySelectorAll("button").forEach(button => button.setAttribute("aria-selected", String(button.dataset.kind === tab)));
       grid.dataset.kind = tab;
-      grid.replaceChildren(...items.map(entry => {
+      const groupLocked = document.documentElement.dataset.look === "vertical";
+      const cells = groupLocked ? items.filter(entry => entry.unlocked) : items;
+      grid.replaceChildren(...cells.map(entry => {
         if (!entry.unlocked) return el("div.gal-cell.locked", [
           el("span", { text: "？？？" }), galleryHint(entry) ? el("small", { text: galleryHint(entry) }) : null,
         ]);
@@ -405,6 +431,7 @@ export function openGallery() {
         button.append(el("span.gal-caption", { text: entry.title }));
         return button;
       }));
+      if (groupLocked) grid.append(...lockedGalleryGroups(items));
       if (!items.length) grid.append(el("p.gal-empty", { text: tab === "comic" ? "漫画は準備中です。" : "物語で出会った一枚が、ここに並びます。" }));
     }
     render(); layers.modal.replaceChildren(overlay); layers.modal.classList.add("show");
