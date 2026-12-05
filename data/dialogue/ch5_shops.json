@@ -1077,6 +1077,37 @@
       ]
     },
     {
+      "dialogue_id": "ch5_tsumugi_oshi",
+      "comment": "第5章「記録にない日」の冒頭。博士が店に来る前の接客。はじめ目線。",
+      "lines": [
+        { "speaker": "", "face": "", "text": "博士が来る少し前。つむぎが注文を取るノートに、葉っぱの耳の猫を描いていた。" },
+        { "type": "sfx", "id": "doorbell" },
+        { "speaker": "tsumugi", "face": "baito_smile", "text": "いらっしゃいませ。こちら、どうぞ" },
+        { "speaker": "", "face": "", "text": "カウンターに座った客が、開いたままのノートに目を留めた。" },
+        { "speaker": "customer", "face": "normal", "text": "お姉さん、絵描けるんですね" },
+        { "speaker": "customer", "face": "normal", "text": "この子、私の推しなんですけど、描いてもらえませんか？" },
+        { "speaker": "", "face": "", "text": "スマホの画面に、赤いマフラーを巻いた白いキツネがいた。" },
+        { "speaker": "tsumugi", "face": "baito_normal", "text": "……この子の、どの場面が好きですか" },
+        { "speaker": "customer", "face": "normal", "text": "雪の中、迷子を迎えに行くところです" },
+        { "speaker": "customer", "face": "normal", "text": "手をあっためてあげて、焼きりんごを半分くれるんです" },
+        { "speaker": "tsumugi", "face": "baito_smile", "text": "……その場面で、推しシーシャにしましょうか" },
+        { "speaker": "tsumugi", "face": "baito_normal", "text": "シナモンは平気ですか。焼きりんごみたいにしたくて" },
+        { "speaker": "customer", "face": "normal", "text": "好きです。お願いします" },
+        { "speaker": "", "face": "", "text": "つむぎはりんごとシナモンを合わせて、葉を蒸らし始めた。" },
+        { "speaker": "", "face": "", "text": "フレーバーカードに味を書き、その下にキツネを描く。" },
+        { "speaker": "", "face": "", "text": "白いキツネが、半分のりんごを差し出している。マフラーだけが赤い。" },
+        { "speaker": "", "face": "", "text": "気づくと、手の中で布巾が丸まっていた。" },
+        { "speaker": "hajime", "face": "smile", "text": "俺には真似できないよ" },
+        { "speaker": "tsumugi", "face": "baito_surprise", "text": "……絵、ですか？" },
+        { "speaker": "hajime", "face": "normal", "text": "あの人が大事にしてる場面を、絵と香りで渡せるところ" },
+        { "speaker": "tsumugi", "face": "baito_smile", "text": "……聞いてたら、描きたくなったんです" },
+        { "speaker": "", "face": "", "text": "つむぎが笑うと、俺も少し肩の力が抜けた。" },
+        { "speaker": "", "face": "", "text": "つむぎは一台を運び、水のグラスの隣にカードを添えた。" },
+        { "speaker": "customer", "face": "normal", "text": "……そう、この手。私が好きな場面です" },
+        { "speaker": "", "face": "", "text": "ひと口吸って、客はフレーバーカードをそっとスマホのケースに挟んだ。" }
+      ]
+    },
+    {
       "dialogue_id": "ch5_tonari_tsumugi",
       "lines": [
         { "speaker": "", "face": "", "text": "つむぎは座席を眺めながら、首を傾げた。" },
