@@ -1185,6 +1185,40 @@
       }
     },
     {
+      "dialogue_id": "ch3_outing_tetsuko_name",
+      "comment": "二度目以降の裏口。ましろと面識があり、名前の話をまだ聞いていない時に一度だけ。",
+      "lines": [
+        {
+          "speaker": "",
+          "text": "ましろが、戸口に置いてあるブラシをひっくり返した。柄に、小さく「鉄虎」と書いてある。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "鉄に、虎……。これ、なんて読むの？"
+        },
+        {
+          "speaker": "mashiro",
+          "face": "smile",
+          "text": "てつこ。鉄に虎って書いて、てつこちゃん。実は男の子なんだよぉ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "男の子だったのか。……鉄虎、ずいぶん強そうな名前だな"
+        },
+        {
+          "speaker": "",
+          "text": "名前を呼ぶと、鉄虎はブラシにあごを乗せた。ましろの手が動きだすまで、そのまま待っている。"
+        },
+        {
+          "speaker": "mashiro",
+          "face": "smile",
+          "text": "ふふ。お返事より、そっちが先なんだねぇ"
+        }
+      ]
+    },
+    {
       "dialogue_id": "ch3_outing_tetsuko_brush",
       "comment": "てつこのお世話の2回目（ROAM06）。ムカイさんのブラシを借りる。まだ素っ気ないが、続けろとしっぽで言う。",
       "lines": [

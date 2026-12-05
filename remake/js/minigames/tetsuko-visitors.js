@@ -1,19 +1,51 @@
+import { catMeal, orderCatItem } from "./tetsuko-shop.js";
+import { hasMetCharacter } from "../core/title-art-unlock.js";
+
 // 裏口に通う猫。記録には会った日数を残し、滞在中の猫や待ち時間は持ち越さない。
 export const VISITORS = Object.freeze([
-  { id: "calico", name: "トントン", coat: "三毛", likes: ["box", "cushion"], memo: "箱の縁を必ず二度たたく。どうやら検品しているらしい。", hint: "段ボール箱の縁に、小さな爪あとがふたつ。" },
-  { id: "tuxedo", name: "パス", coat: "ハチワレ", likes: ["ball"], memo: "放った球は必ずてつこの足元へ。返ってくるまで片足を上げて待つ。", hint: "床にボールを置いて、少し待ってみよう。" },
-  { id: "black", name: "ぬきあし", coat: "黒猫", likes: ["scratcher", "bed"], memo: "目が合うと固まる。よそを向くと、いつの間にか隣にいる。", hint: "爪とぎを置いて、静かにしていると……。" },
-  { id: "kitten", name: "こまね", coat: "サバトラ", likes: ["tunnel", "ball"], memo: "てつこのまねが日課。伸びる前足は、いつも左右が逆。", hint: "いつもの子が、誰かを連れてくるかも。" },
-  { id: "double_apple", name: "ダブアポ", flavor: "ダブルアップル", coat: "赤りんごと青りんごのぶち", likes: ["ball", "cushion"],
+  { id: "calico", calls: [0, 2], pitch: 1.02, comment: "足場を二度たたいて、それでいいのか。俺も隣を二度たたいてみた。", name: "トントン", coat: "三毛", likes: ["box", "cushion"], memo: "箱の縁を必ず二度たたく。どうやら検品しているらしい。", hint: "段ボール箱の縁に、小さな爪あとがふたつ。" },
+  { id: "tuxedo", calls: [1, 2], pitch: 1.1, comment: "俺の方へは返さないんだな。てつこと二匹で、ちゃんと試合になってる。", name: "パス", coat: "ハチワレ", likes: ["ball"], memo: "放った球は必ずてつこの足元へ。返ってくるまで片足を上げて待つ。", hint: "床にボールを置いて、少し待ってみよう。" },
+  { id: "black", calls: [3, 0], pitch: 0.76, comment: "さっきまであんなに遠くにいたのに。俺がよそ見するの、待ってたな。", name: "ぬきあし", coat: "黒猫", likes: ["scratcher", "bed"], memo: "目が合うと固まる。よそを向くと、いつの間にか隣にいる。", hint: "爪とぎを置いて、静かにしていると……。" },
+  { id: "kitten", calls: [2, 0], pitch: 1.35, comment: "てつこは右手、こっちは左手。向かい合って練習したのかな。", name: "こまね", coat: "サバトラ", likes: ["tunnel", "ball"], memo: "てつこのまねが日課。伸びる前足は、いつも左右が逆。", hint: "いつもの子が、誰かを連れてくるかも。" },
+  { id: "white", calls: [2, 3], pitch: 1.24, comment: "顔を洗ってる途中で片目だけこっちを見る。見てませんよ、どうぞごゆっくり。", name: "しらたま", coat: "白猫", likes: ["cushion", "bed"], memo: "顔を洗うたびに、白い前足の向こうからこちらを見る。",
+    greeting: "白猫のしらたまがまるい足をそろえて座った。", trick: "しらたまが丸い前足で、耳からほっぺへすうっと顔を洗った。", hint: "やわらかい寝床に、白い毛が一本。" },
+  { id: "mackerel", calls: [4, 0], pitch: 0.81, comment: "半分だけ転がって、そのまま寝た。そこがいちばん気持ちいいのか。", name: "ごろん", coat: "キジトラ", likes: ["tunnel", "scratcher"], memo: "ひと回りするつもりが、仰向けになるとそのまま寝てしまう。",
+    greeting: "キジトラのごろんが足を伸ばして、のんびり寝そべった。", trick: "ごろんが背中でころんと転がった。お腹を出したところで、もう満足そうだ。", hint: "爪とぎの横が、猫一匹ぶん空いている。" },
+  { id: "double_apple", calls: [1, 3], pitch: 0.82, observation: "赤い頬と緑のしっぽ。りんごをふたつ並べてみたくなるな。", comment: "赤いほっぺと緑のしっぽ。ずいぶん行儀よく俺の手を見てる。", name: "ダブアポ", friend: "adam", coat: "赤りんごと青りんごのぶち", likes: ["ball", "cushion"],
     mashiro: "ダブアポ、今日は赤いほっぺがよく見えるねぇ", mukai: "うちはシーシャ屋だ。変わった猫が来てもおかしくないさ",
     memo: "好物はりんご。座布団を右、左とふみふみして、てつこに真ん中を空ける。",
     hint: "丸いものを追いかけたあと、座布団でひと息つくのが好きらしい。" },
-  { id: "grape", name: "グレープ", flavor: "グレープ", coat: "濃いぶどう色に薄紫の足先", likes: ["bed", "tunnel"],
-    mashiro: "ムカイさん、グレープが今日も丸くなってるよぉ", mukai: "そこ、グレープのいつもの席だ。空けといてやれ",
-    memo: "ひと眠りする時は、しっぽを鼻にかぶせる。てつこの声に、耳だけぴくり。",
-    hint: "狭いところをくぐると、ふかふかの寝床で丸くなりたくなるらしい。" },
+  { id: "cardamom", calls: [4, 1], pitch: 0.73, observation: "目の周りの四角い模様、ひげまで揃ってる。なんだか背筋が伸びた。", comment: "その眉とひげでじっと見られると、スミさんのカウンターに座った時みたいに背筋が伸びるな。", name: "ダモン", friend: "sumi", coat: "炭色の頭、四角い目のふち、黒いあごひげ", likes: ["box", "bed"],
+    memo: "小皿をてつこの前に押しやる。自分は空いた箱でひと休み。", trick: "ダモンが前足で小皿を押した。てつこが食べ始めると、ようやく座った。",
+    greeting: "炭色の丸い頭、目を四角く囲む黒い毛、あごには立派な黒ひげ。ダモンが小皿の前に座った。", hint: "寝床の近くに、大きな足あとがある。" },
+  { id: "vanilla", calls: [0, 1], pitch: 1.08, observation: "同じ皿を反対側から嗅ぎ直した。二回目で何が分かったんだろう。", comment: "一回嗅いで、向きを変えてもう一回。なるなら、二回目に何が分かったか教えてくれそうだ。", name: "バニーラ", friend: "naru", coat: "銀の額、黒い背に白い肩", likes: ["ball", "scratcher"],
+    memo: "小皿を二度嗅ぐ。一度目と二度目で、かならず鼻を入れる向きが違う。", trick: "バニーラが小皿をひと嗅ぎ。反対側に回って、もう一度たしかめた。",
+    greeting: "黒い背の猫が小皿に鼻を寄せた。銀色の額に、白い肩。バニーラだ。", hint: "ボールが止まったあとも、誰かが床を嗅いでいる。" },
+  { id: "mint", calls: [2, 1], pitch: 1.2, observation: "俺と目が合うまで、しっぽを上げて待ってたよな。", comment: "俺が見てるのを確かめてから振り向いたよな。みんとも、それやる。", name: "ハッカ", friend: "minto", coat: "つやのある黒に、鮮やかなミント色の胸としっぽ", likes: ["ball", "tunnel"],
+    memo: "目が合うと、緑のしっぽをぴんと立てて振り返る。見ているともう一度やる。", trick: "ハッカが緑のしっぽを立てて振り向いた。目が合うと、もう一度くるり。",
+    greeting: "真っ黒な猫がくるりと振り向き、ミント色のしっぽを立てた。", hint: "転がるものを見ると、つい追い越してしまうらしい。" },
+  { id: "blueberry", calls: [4, 3], pitch: 0.72, observation: "片目しか開けてないのに、てつこが来たのはちゃんと分かってる。", comment: "寝てると思ったのに、てつこの分だけ場所を空けた。凛想さんも、こういうの黙ってやるんだよな。", name: "ベリー", friend: "rio", coat: "濃紺の背に青紫の胸、半分閉じた青灰色の目", likes: ["bed", "cushion"],
+    memo: "こちらを見る時もまぶたは半分。てつこが来た時だけ、しっぽで隣を空ける。", trick: "ベリーが片目だけ開けた。しっぽが少しずれて、てつこの場所ができた。",
+    greeting: "濃紺の猫が寝そべっている。目が合うと、青紫のしっぽだけ動いた。", hint: "やわらかい寝床の隅に、長い毛が一本。" },
+  { id: "lavender", calls: [0, 3], pitch: 1.12, observation: "箱の角が浮いてた。俺より先に気づいて、前足で押さえてくれた。", comment: "浮いてた箱の角、俺は気づかなかったよ。そこだけそっと直すの、つむぎさんみたいだ。", name: "パープル", friend: "tsumugi", coat: "白い顔に紫の片ぶち、紫と白の毛並みに花びらの斑", likes: ["box", "scratcher"],
+    memo: "箱の角が少し浮いていると、前足でそっと押さえる。きちんと収まるまで離さない。", trick: "パープルが浮いた箱の角を押さえている。手を離して、もう一度ながめた。",
+    greeting: "白い鼻先が箱からのぞいた。紫の背に、白い花びらみたいなぶちがある。", hint: "ちょっと歪んだ箱を、じっと見ている子がいる。" },
+  { id: "peach", calls: [3, 2], pitch: 1.07, observation: "まだ呼んでないのに振り向いた。俺の息、聞こえたのかな。", comment: "呼ぼうと息を吸っただけで振り向いた。ひよりにも、こういうとこはかなわない。", name: "ネロ", friend: "hiyori", coat: "桃色と白の短毛、鼻の横の点と高く跳ねた赤茶のしっぽ", likes: ["cushion", "ball"],
+    memo: "戸口で振り向いて、赤茶のしっぽを高く上げる。呼ぶ前にこちらに気づいている。", trick: "ネロがふいに振り向いた。こちらが手を振ると、しっぽの先が一度だけ弾んだ。",
+    greeting: "桃色の背をしたネロが、しっぽを高く上げて戸口から振り向いた。", hint: "座布団の端に、桃色の短い毛がついている。" },
+  { id: "spring", calls: [2, 1], pitch: 1.3, observation: "青い耳が引っ込んだと思ったら、下から白い前足が出てきた。そっちか！", comment: "青い耳が引っ込んだと思ったら、下から白い前足！　サメちゃん、そっちから来たか。", name: "ジョーズ", friend: "samechan", coat: "墨色の額に青いひと筋、波のような白い頬", likes: ["tunnel", "box"],
+    memo: "白い前足で物陰からちょいちょい。驚いてみせると、ちいさな牙をのぞかせる。", trick: "青い額がさっと引っ込んだ。油断した指に、白い前足が下からちょいっ。",
+    greeting: "白い前足が戸口からちょいちょい。青い猫が牙をのぞかせた。", hint: "くぐり抜けた先で待ち伏せするのが好きらしい。" },
+  { id: "tonari", calls: [1, 0], pitch: 0.95, comment: "俺が首をかしげると、こいつも同じ方にかしげる。……俺って、こんな顔してる？", name: "俺にそっくりな猫", afterGathering: true, coat: "黒い額に銀のひとすじ、こげ茶の目", likes: ["box", "cushion"],
+    memo: "遅れて来た子に席を譲る。隣で見ているはじめと、同じ方に首をかしげる。", trick: "俺にそっくりな猫に首をかしげると、向こうも同じ方へ。てつこが間に割り込んで、二人を見比べた。",
+    greeting: "黒い猫が一歩つめて、てつこにいい席を譲った。額に銀色の細い模様がある。", hint: "集会の輪がほどけたあと、もうひとつ足音がする。" },
 ]);
 export const visitorById = id => VISITORS.find(cat => cat.id === id);
+export function visitorComment(cat, yard) {
+  if (cat.friend && !yard.familiar.has(cat.friend)) return cat.observation;
+  const record = yard.record;
+  return cat.id === "double_apple" && record.appleDay ? "りんごをひとかじりして、満足そうに目を細めた。……なんか、アダムみたいだな。" : cat.comment;
+}
 export const regularVisitor = count => count >= 2;
 
 export function readVisitors(raw) {
@@ -24,14 +56,22 @@ export function readVisitors(raw) {
   }
   const shot = raw?.photo;
   const cats = [...new Set(Array.isArray(shot?.cats) ? shot.cats : [])].filter(id => typeof id === "string" && Object.hasOwn(visits, id));
-  return { visits, foodDay: Number.isSafeInteger(raw?.foodDay) && raw.foodDay > 0 ? raw.foodDay : null,
+  const extras = {};
+  if (raw?.gathered === true || cats.length >= 2 && shot?.day > 0) extras.gathered = true;
+  const meal = catMeal(raw?.meal || (raw?.richFood ? "fish" : null));
+  if (meal?.price && Number.isSafeInteger(raw.foodDay) && raw.foodDay > 0) extras.meal = meal.id;
+  const told = VISITORS.filter(cat => cat.friend && visits[cat.id] && Array.isArray(raw?.told) && raw.told.includes(cat.id)).map(cat => cat.id);
+  if (told.length) extras.told = told;
+  return { visits, ...extras, foodDay: Number.isSafeInteger(raw?.foodDay) && raw.foodDay > 0 ? raw.foodDay : null,
     appleDay: visits.double_apple && Number.isSafeInteger(raw?.appleDay) && raw.appleDay > 0 ? raw.appleDay : null,
     photo: cats.length >= 2 && Number.isSafeInteger(shot?.day) && shot.day > 0
       ? { day: shot.day, night: shot.night === true, cats } : null };
 }
 
-export function visitorYard(record, random) {
-  return { record, random, seen: new Set(), guests: [], tick: 0, lure: null, gathering: false, tracks: false, firstFlavor: null };
+const lookalike = cat => !!(cat.friend || cat.afterGathering);
+export function visitorYard(record, random, value) {
+  const familiar = new Set(VISITORS.filter(cat => cat.friend && hasMetCharacter(value, cat.friend)).map(cat => cat.friend));
+  return { record, random, familiar, seen: new Set(), guests: [], tick: 0, lure: null, gathering: false, tracks: false, firstLookalike: null };
 }
 export const knowsVisitors = session => session.stage >= 3 && !!session.yard.record.visits.calico;
 
@@ -43,14 +83,14 @@ export function offerVisitorApple(session) {
   record.appleDay = session.day;
   return {
     text: "りんごをひとかけ差し出すと、ダブアポは目を細めて、しゃくっとかじった。",
-    thought: first ? "……なんか、アダムみたいだな" : null,
+    thought: first ? session.yard.familiar.has("adam") ? "……なんか、アダムみたいだな" : "りんごをかじる時、先に目を閉じるんだな" : null,
   };
 }
 
 function arrive(session, cat) {
   const yard = session.yard;
   if (!yard.seen.has(cat.id)) {
-    if (cat.flavor && !yard.record.visits[cat.id]) yard.firstFlavor = cat;
+    if (lookalike(cat) && !yard.record.visits[cat.id]) yard.firstLookalike = cat;
     yard.record.visits[cat.id] = (yard.record.visits[cat.id] || 0) + 1;
     yard.seen.add(cat.id);
   }
@@ -58,20 +98,16 @@ function arrive(session, cat) {
     yard.guests.push({ id: cat.id, until: yard.tick + 5 + Math.floor(yard.random() * 3) });
 }
 
-function pickGuest(session, prop = null) {
+function pickGuest(session, prop = null, rareRate = catMeal("usual").rare) {
   const { record, guests, random } = session.yard;
   const props = Object.values(session.props);
-  const away = VISITORS.filter(cat => (cat.id !== "kitten" || record.visits.kitten) && !guests.some(guest => guest.id === cat.id));
-  const favorites = away.find(cat => cat.flavor && (prop ? cat.likes.includes(prop) : !record.visits[cat.id]) &&
-    cat.likes.every(id => props.includes(id)));
-  if (favorites) return favorites;
-  const ordinary = away.filter(cat => !cat.flavor && (!prop || cat.likes.includes(prop)));
-  const flavors = away.filter(cat => cat.flavor && (!prop || cat.likes.includes(prop)));
-  // 好物をふたつ揃えた時以外、気ままな来訪の約三分の一はフレーバーの毛色。
-  // 小物ひとつで呼んだ時は、まずそれで遊ぶ普通の猫が応える。
-  const useFlavor = !ordinary.length || (!prop && flavors.length && random() >= 2 / 3);
-  const pool = useFlavor ? flavors : ordinary;
-  const weights = pool.map(cat => 1 + (cat.likes.some(id => props.includes(id)) ? 4 : 0) +
+  const away = VISITORS.filter(cat => (cat.id !== "kitten" || record.visits.kitten) &&
+    (!cat.afterGathering || record.gathered) && !guests.some(guest => guest.id === cat.id));
+  const rare = away.filter(lookalike);
+  const ordinary = away.filter(cat => !lookalike(cat) && (!prop || cat.likes.includes(prop)));
+  // 似顔猫だけがレア枠。好きな遊具は、枠が当たったあとに誰が来るかの重みに使う。
+  const pool = random() >= 1 - rareRate && rare.length ? rare : ordinary;
+  const weights = pool.map(cat => 1 + (cat.likes.includes(prop) ? 3 : 0) + 2 * cat.likes.filter(id => props.includes(id)).length +
     (regularVisitor(record.visits[cat.id]) ? 1 : 0));
   let roll = random() * weights.reduce((a, b) => a + b, 0);
   return pool.find((cat, index) => (roll -= weights[index]) < 0);
@@ -100,9 +136,8 @@ export function visitorTrick(session, id) {
     case "black": return "ぬきあしと目が合った。片足を上げたまま、ぴたり。";
     case "kitten": return "てつこが伸びる。こまねも遅れて、反対の前足をぐーっと伸ばした。";
     case "double_apple": return props.includes("cushion") ? "ダブアポが座布団を右、左。てつこに真ん中を空けた。" : "ダブアポは前足をそろえ、てつこのぶんだけ隣にずれた。";
-    case "grape": return "グレープがしっぽを鼻にかぶせた。てつこが鳴くと、片耳だけぴくり。";
   }
-  return null;
+  return visitorById(id)?.trick || null;
 }
 
 // 同じ日・同じ配置の入り直しでは同じ抽選。置き餌は翌日の抽選だけを後押しする。
@@ -110,15 +145,17 @@ export function openVisitorYard(session) {
   if (!knowsVisitors(session)) return null;
   const yard = session.yard;
   const fed = yard.record.foodDay === session.day;
+  const meal = fed ? catMeal(yard.record.meal || "usual") : null;
   const hasProp = Object.values(session.props).some(Boolean);
   const roll = yard.random();
   if (yard.record.foodDay !== null && yard.record.foodDay <= session.day) {
     yard.tracks = true;
     yard.record.foodDay = null;
+    delete yard.record.meal;
   }
-  if (roll >= (fed ? .78 : .24) + (hasProp ? .1 : 0))
+  if (roll >= Math.min(.98, (meal?.arrival ?? .24) + (hasProp ? .1 : 0)))
     return yard.tracks ? "小皿のそばに、小さな足あとが残っている。" : null;
-  const cat = pickGuest(session);
+  const cat = pickGuest(session, null, meal?.rare);
   if (!cat) return null;
   return visit(session, cat, fed ? cat.name + "が小皿のそばで顔を洗っている。" : cat.name + "が先に来て、てつこを待っていた。");
 }
@@ -131,12 +168,17 @@ export function callVisitors(session) {
     arrive(session, VISITORS[0]);
     return "てつこが塀に向かって鳴くと、三毛が顔を出した。鼻先で、ちょん。";
   }
-  const regulars = VISITORS.filter(cat => regularVisitor(yard.record.visits[cat.id]));
+  const regulars = VISITORS.filter(cat => !lookalike(cat) && regularVisitor(yard.record.visits[cat.id]));
+  if (regulars.length && yard.random() >= 23 / 24) {
+    const rareRegulars = VISITORS.filter(cat => lookalike(cat) && (!cat.afterGathering || yard.record.gathered) && regularVisitor(yard.record.visits[cat.id]));
+    if (rareRegulars.length) regulars.push(rareRegulars[Math.floor(yard.random() * rareRegulars.length)]);
+  }
   if (regulars.length >= 2) {
     yard.guests = [];
     const start = Math.floor(yard.random() * regulars.length);
     for (let i = 0; i < Math.min(regulars.length, 3); i++) arrive(session, regulars[(start + i) % regulars.length]);
     yard.gathering = true;
+    yard.record.gathered = true;
     return "てつこがひと声鳴くと、いつもの猫たちが輪になって腰を下ろした。";
   }
   if (yard.guests.length >= 2) return "てつこが鳴くと、隣の二匹も返事をした。";
@@ -166,13 +208,17 @@ export function visitorTick(session) {
     black: "いつの間にか黒猫が一匹。ぬきあしは、てつこの影にすっと座った。",
     kitten: "こまねはてつこの隣で、同じ向きにちょこんと座った。",
     double_apple: "赤と緑のぶち猫、ダブアポが前足をそろえて座った。",
-    grape: "ぶどう色のグレープが丸くなった。薄紫の足先が少しだけのぞいている。",
   };
-  return visit(session, cat, greeting[cat.id]);
+  return visit(session, cat, greeting[cat.id] || cat.greeting);
 }
 
-export function leaveVisitorFood(session) {
-  if (knowsVisitors(session)) session.yard.record.foodDay = session.day + 1;
+export function leaveVisitorFood(session, id = "usual") {
+  const meal = catMeal(id);
+  if (!meal || !knowsVisitors(session) || session.yard.record.foodDay === session.day + 1) return false;
+  if (meal.price && !orderCatItem(session.wallet, id)) return false;
+  session.yard.record.foodDay = session.day + 1;
+  if (meal.price) session.yard.record.meal = id;
+  return true;
 }
 
 export function takeGatheringPhoto(session) {

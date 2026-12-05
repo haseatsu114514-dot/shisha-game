@@ -1,3 +1,4 @@
+import { shareCatSouvenir } from "../daily/tetsuko-souvenirs.js";
 // 経験値・レベル・火種（心得の盤 第二弾の芯。docs/stat-design/SPEC.md 1章・6.1a・6.3）。
 // 盤の画面ができるまでは GROWTH_BOARD=false の裏に置く。恋人EXPの保存・獲得表示だけは先行公開。
 // 開発中は URL の ?growth=1（または __remake.dev.growth(true)）でこの端末だけ有効にできる。
@@ -297,6 +298,8 @@ export function completeLesson(student, id, result) {
  */
 export async function consultLessons(who, { only = null, bg, signal } = {}) {
   const owner = state;
+  if (!only) await shareCatSouvenir(who, { bg, signal });
+  if (owner !== state || signal?.aborted) return [];
   const lessons = readyLessons(who).filter((l) => !only || l.id === only);
   if (!lessons.length || signal?.aborted) return [];
   const { play } = await import("../vn/engine.js");

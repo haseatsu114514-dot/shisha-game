@@ -1,3 +1,4 @@
+import { shareCatSouvenir } from "./tetsuko-souvenirs.js";
 import { floorShiftBasePay, floorShiftPay, floorCommissionPercent } from "../core/shift-pay.js";
 import { CHARM_BONUS } from "../core/stat-step-tables.js";
 import { chapterFeatureEnabled } from "../core/chapter-features.js";
@@ -134,6 +135,8 @@ export async function tonariCustomer({ signal = null } = {}) {
     addStamina(-16);
     const greeting = await play(state.slot === 0 ? "venue_tonari_day" : "venue_tonari_night", { bg: TONARI_BG, signal });
     if (!live() || !greeting || greeting.cancelled) return false;
+    await shareCatSouvenir("sumi", { bg: TONARI_BG, signal });
+    if (!live()) return false;
     // 出発前のひよりの送り出し（#3097 PR-I）は、つむぎの新しい話を読む来店では次の対面へ残す（一来店に一本）
     await meetHiyoriAtTonari({ prepTalk: !(tsumugiAtTonari(state) && hasNewStory("tsumugi")) });
     if (!live()) return false;
@@ -350,6 +353,8 @@ async function makanaiPractice(owner, signal) {
 async function afterShift(owner, signal) {
   const current = () => state === owner && !signal.aborted;
   if (!await afterShiftSumiTalk(owner, signal) || !current()) return false;
+  await shareCatSouvenir("sumi", { bg: TONARI_BG, signal });
+  if (!current()) return false;
   const pickAfter = await afterShiftMenu(owner, signal);
   if (!pickAfter || !current()) return false;
   let result;

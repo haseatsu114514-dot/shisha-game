@@ -247,6 +247,25 @@ function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 0 } = {
   return voice;
 }
 
+// 裏口の声。録音2種と短い呼び声・トリル・喉鳴りを、その猫の音域で鳴らす。
+export function createTetsukoVoices() {
+  const files = ["cat_mew_01.wav", "cat_mew_02.wav", "tetsuko/chirrup.wav", "tetsuko/trill.wav", "tetsuko/rumble.wav"];
+  const previous = new Map();
+  let current = null, request = 0;
+  const stop = () => { request++; current?.stop(.06); current = null; };
+  return { stop, async play(id, calls, pitch) {
+    if (!seEnabled()) return;
+    const last = previous.get(id);
+    const choices = calls.filter(index => index !== last);
+    const index = choices[Math.floor(Math.random() * choices.length)] ?? calls[0];
+    const file = files[index];
+    const ticket = ++request;
+    if (!await loadSeBuffer(file) || ticket !== request || !seEnabled()) return;
+    previous.set(id, index); current?.stop(.06);
+    current = recordedVoice(file, { gain: .75, rate: pitch * (.96 + Math.random() * .08) });
+  } };
+}
+
 // 次の昇格や作業台の終了時に、直前のコールと読み込み待ちを打ち切る。
 export function createCraftRankCue() {
   let request = 0, voice = null;

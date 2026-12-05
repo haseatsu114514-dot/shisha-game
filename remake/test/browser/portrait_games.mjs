@@ -153,7 +153,14 @@ await suite("portrait-games", async check => {
       await guide.locator('[data-test="activity-tutorial-skip"]').tap();
       await guide.waitFor({ state: "hidden" });
       await boxesInside(page, [t("cat")]);
-      await boxesInside(page, [t("pet"), t("play"), t("brush"), t("treat"), t("help")], { tap: 44 });
+      await boxesInside(page, [t("pet"), t("play"), t("brush"), t("treat"), t("help"), t("photo"), t("decor"), t("book"), t("time-back")], { tap: 44 });
+      const yard = await page.locator(".tt-yard").boundingBox();
+      assert(yard.height >= page.viewportSize().height * .75, "裏口の絵が縦画面の4分の3を占める");
+      for (const button of await page.locator(".tt-dock .tt-act").all()) {
+        const rect = await button.boundingBox(), label = await button.locator(".tt-act-label").boundingBox(), icon = await button.locator(".tt-act-token").boundingBox();
+        assert(label.y >= icon.y + icon.height + 1.5, "文字と道具の絵の間に余白がある");
+        assert(label.x >= rect.x + 2 && label.x + label.width <= rect.x + rect.width - 2 && label.y + label.height <= rect.y + rect.height - 2, "文字はボタンのふちにかからない");
+      }
       const cat = await page.locator(t("cat")).boundingBox(), pet = await page.locator(t("pet")).boundingBox();
       assert(pet.y > cat.y + cat.height / 2, "the hand tools sit below the cat");
       const before = await page.locator(t("caption")).innerText();

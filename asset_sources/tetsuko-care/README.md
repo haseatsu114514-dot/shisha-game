@@ -505,6 +505,16 @@ Codex が #3243 の候補14枚を Draft PR #3248 に入れ、「背景が #FF00F
 
 ## 裏口に通う猫
 
-2026-12-05のオーナー依頼。生成した透過原画 `originals/backdoor_visitors.png` の上段はトントンとパス、下段はぬきあしとこまね。`originals/double_apple_cat.png` はダブアポの単体原画。アダムの髪に合わせた深い赤を耳・頬・肩の短毛に入れた。白い毛と青りんごの緑がその周りを縁取る。`originals/grape_cat.png` はグレープの単体原画。濃いぶどう色の縞と薄紫の足先を持ち、しっぽで鼻を隠して丸くなる。
+鉄虎の通常立ち絵と香箱座りを見本に、焦げ茶の輪郭、上まぶた、口元、まとまりのある毛の影をそろえた。第一章の人物に似た猫は、それぞれの人物の立ち絵から色と顔まわりの特徴を取り、猫自身の毛柄・目・ひげで表している。
 
-6匹とも、てつこの通常立ち絵と香箱座りの `cat_loaf.webp` を見本に描いた。焦げ茶の輪郭線、上まぶたと丸い口元、影をまとめた短毛の描き方をそろえ、耳の形としぐさは猫ごとに変えている。ゲームでは個体ごとに透明余白を詰め、長辺340pxのWebPにした `remake/img/ui/tetsuko/guest_*.webp` を裏口と手帳で共用する。
+| 透過原画（originals/） | 写っている猫 |
+|---|---|
+| `backdoor_visitors.png` | トントン、パス、ぬきあし、こまね |
+| `neighborhood_pair.png` | しらたま、ごろん |
+| `double_apple_cat.png` | ダブアポ。アダムの深紅を耳・頬・肩の短毛に取り入れ、白と青りんご色のぶちで挟む |
+| `hometown_visitors_a.png` | ダモン（スミさん）、バニーラ（なる）、ハッカ（みんと）、ベリー（凛想） |
+| `hometown_visitors_b.png` | パープル（つむぎ）、ネロ（ひより）、ジョーズ（サメちゃん） |
+| `tonari_cat.png` | 俺にそっくりな猫（はじめ）。黒い額に細い銀の斑 |
+| `guests_in_motion.png`、`hometown_in_motion_a.png`、`hometown_in_motion_b.png`、`neighborhood_in_motion.png` | 15匹のタップ時のしぐさ。通常の姿と同じ個体・配色 |
+
+実行用の透過 WebP は `remake/img/ui/tetsuko/guest_*.webp`。通常の姿を裏口と手帳で共用し、タップ時は個別の `_act.webp` に切り替える。買い切り小物の原画は `originals/backdoor_shop.png`。鈴入り手まりと藍の刺し子座布団を `prop_temari.webp`、`prop_sashiko.webp` に分け、ボールと座布団の配置・ふれあいを共用する。

@@ -2,7 +2,7 @@
 import { buildVersioned } from "../../core/asset-version.js";
 import { fitStage } from "../../core/stage-fit.js";
 
-import { followCat } from "../../minigames/tetsuko-portrait.js";
+import { followCat, tetsukoPortraitZoom } from "../../minigames/tetsuko-portrait.js";
 import { mountPortraitTable } from "../../trpg/portrait-layout.js";
 import { mountPortraitEquipment } from "./craft/equipment.js";
 
@@ -74,10 +74,9 @@ export function setLivePortraitScene(name) {
     if (name === "camel" || name === "tetsuko") {
       const resize = new ResizeObserver(() => {
         const height = stage.clientHeight;
-        const cat = name === "tetsuko";
-        const z = Math.max(cat ? .9 : .92, Math.min(cat ? 1.25 : 1.2, (height - 430) / 720));
+        const z = name === "tetsuko" ? tetsukoPortraitZoom(height, stage.getBoundingClientRect().width / 640)
+          : Math.max(.92, Math.min(1.2, (height - 430) / 720));
         stage.style.setProperty("--z", String(z));
-        if (cat) stage.style.setProperty("--f", String(Math.max(1, Math.min(1.2, (height - 720 * z) * stage.getBoundingClientRect().width / 640 / 258))));
       });
       resize.observe(stage);
       teardown.push(() => resize.disconnect());
@@ -86,7 +85,6 @@ export function setLivePortraitScene(name) {
       for (const stop of teardown) stop();
       if (name === "trpg") delete document.documentElement.dataset.layout;
       stage.style.removeProperty("--z");
-      stage.style.removeProperty("--f");
       link.remove();
     };
   }

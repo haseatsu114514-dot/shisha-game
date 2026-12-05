@@ -15,6 +15,7 @@
 import { OUTINGS_FLAG, outingCounts } from "../chapters/ch3-outing-progress.js";
 import { knowsVisitors, readVisitors, visitorYard, callVisitors } from "./tetsuko-visitors.js";
 
+import { catWallet, readCatShop } from "./tetsuko-shop.js";
 export const TETSUKO_TIME_FLAG = "_tetsuko_time";
 export const RECORD_VERSION = 1;
 export const ALBUM_LIMIT = 12;
@@ -213,7 +214,7 @@ export function readTetsukoRecord(value) {
     album.push({ moment: entry.moment, day: Number(entry.day) || 0, props: cleanProps(entry.props), ...(entry.night === true ? { night: true } : {}) });
   }
   return {
-    v: RECORD_VERSION, props, found, album: album.slice(0, ALBUM_LIMIT),
+    v: RECORD_VERSION, props, found, ...(record.shop ? { shop: readCatShop(record.shop) } : {}), album: album.slice(0, ALBUM_LIMIT),
     visitors: readVisitors(record.visitors),
     treatDay: Number.isFinite(record.treatDay) ? record.treatDay : null,
     playedDay: Number.isFinite(record.playedDay) ? record.playedDay : null,
@@ -269,7 +270,8 @@ export function createSession(value, { visitKey = null } = {}) {
     mood: moodId,
     random: rng(day * 31 + count),
     timing: rng(day * 31 + count + 7),
-    yard: visitorYard(record.visitors, rng(Math.imul(day + 607, 0x9e3779b1))),
+    wallet: catWallet(value?.money, record.shop),
+    yard: visitorYard(record.visitors, rng(Math.imul(day + 607, 0x9e3779b1)), value),
     props,
     found: [...record.found],
     newFound: [],
@@ -994,6 +996,7 @@ export function sessionResult(session) {
     album: session.album.map(entry => ({ ...entry, props: { ...entry.props } })),
     treatDay: session.treatDay,
     visitors: readVisitors(session.yard.record),
+    shopping: { purchases: [...session.wallet.purchases], equipped: [...session.wallet.equipped] },
     peaks: session.peaks,
     // この回に伸びる、なかよし（帰る時のハートの数で決まる。上限 VISIT_JOY）。確定点が affection に足す（肉球5つで止まる）。
     care: outcome.gain,

@@ -19,17 +19,17 @@ const settle = page => page.waitForTimeout(300);
 
 // 懐いた後（来訪5回＝気を許す段階）のセーブで、ふれあいの画面を直接開く。結果は window.__tetsukoResult に入る。
 // again は前の回のセーブのまま、次の日にもう一度開く（確定した記録・溜まったハートを持ち越す）。
-async function open(page, { visits = 5, record = { sessions: 3, peaks: 3 }, again = false, day = 36 } = {}) {
+async function open(page, { visits = 5, record = { sessions: 3, peaks: 3 }, again = false, day = 36, met = {}, money = 5000 } = {}) {
   page.setDefaultTimeout(30000);
-  await page.evaluate(async ({ visits, record, again, day }) => {
+  await page.evaluate(async ({ visits, record, again, day, met, money }) => {
     const core = await import("./js/core/state.js");
     const data = await import("./js/core/data.js");
     const time = await import("./js/minigames/tetsuko-time.js");
     const value = again ? window.__tetsukoValue : core.newState();
     if (again) value.day += 1;
     else {
-      Object.assign(value, { chapter: 3, phase: "daily", day, slot: 1 });
-      value.met = { ...(value.met || {}), mashiro: true, mukai_master: true };
+      Object.assign(value, { chapter: 3, phase: "daily", day, slot: 1, money });
+      value.met = { ...(value.met || {}), ...met, mashiro: true, mukai_master: true };
       value.flags = { ...(value.flags || {}), _ch3_outings: { tetsuko: visits }, _tetsuko_time: record };
     }
     Object.assign(core.config, { bgmVolume: 0, seVolume: 0 });
@@ -37,7 +37,7 @@ async function open(page, { visits = 5, record = { sessions: 3, peaks: 3 }, agai
     window.__tetsukoResult = null;
     time.openTetsukoTime({ value, visitKey: time.tetsukoVisitKey(value), bg: data.sceneBg?.("bg_street", "night")?.url || null })
       .then(result => { window.__tetsukoResult = result; });
-  }, { visits, record, again, day });
+  }, { visits, record, again, day, met, money });
   const screen = page.locator(dt("tetsuko-time-screen"));
   await screen.waitFor();
   await page.evaluate(() => {
@@ -70,8 +70,8 @@ async function leaveAndSettle(page) {
 await suite("tetsuko-feel", async check => {
   await check("tetsuko-mashiro-visitors-and-tomorrows-food", async page => {
     const get = id => page.locator(dt("tetsuko-" + id));
-    await open(page, { day: 32, record: { props: { floor: "ball", bench: "cushion" },
-      visitors: { visits: { calico: 2, tuxedo: 2 }, foodDay: 32 } } });
+    await open(page, { day: 184, met: { adam: true }, record: { props: { floor: "ball", bench: "cushion" },
+      visitors: { visits: { calico: 2, tuxedo: 2 }, foodDay: 184 } } });
     const guide = page.locator(dt("activity-tutorial"));
     await guide.waitFor();
     assert.equal(await guide.getAttribute("data-speaker"), "mashiro");
@@ -102,7 +102,7 @@ await suite("tetsuko-feel", async check => {
       time.settleTetsukoTime(window.__tetsukoValue, window.__tetsukoResult);
       return window.__tetsukoValue.flags._tetsuko_time.visitors.foodDay;
     });
-    assert.equal(foodDay, 33);
+    assert.equal(foodDay, 185);
     await open(page, { again: true });
     await get("visitors").locator("button").first().waitFor();
     assert.equal(await guide.count(), 0, "ましろの案内は初回だけ");
@@ -121,18 +121,58 @@ await suite("tetsuko-feel", async check => {
   }, { pageEntry: baseURL + "?look=vertical", pageReadySelector: '[data-test="vt-title-menu"]',
     viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
 
-  await check("tetsuko-grape-at-the-back-door", async page => {
-    await open(page, { day: 32, record: { props: { floor: "tunnel", bed: "bed" },
-      visitors: { visits: { calico: 1 }, foodDay: 32 } } });
+  await check("tetsuko-cat-who-looks-like-hajime", async page => {
+    await open(page, { day: 290, record: { visitors: { visits: { calico: 1 }, foodDay: 290, gathered: true } } });
     await page.locator(dt("activity-tutorial-skip")).tap();
-    const grape = page.getByRole("button", { name: "グレープの様子を見る" });
-    assert(await grape.locator("img").evaluate(async img => { await img.decode(); return img.naturalWidth > 0; }));
-    assert.match(await page.locator(dt("tetsuko-caption")).textContent(), /ましろ「ムカイさん、グレープ/);
-    assert.match(await page.locator(".tt-line").innerText(), /グレープのいつもの席/);
-    await grape.tap();
-    assert.match(await page.locator(dt("tetsuko-caption")).textContent(), /しっぽを鼻に/);
+    const cat = page.getByRole("button", { name: "俺にそっくりな猫の様子を見る" });
+    assert(await cat.locator("img").first().evaluate(async img => { await img.decode(); return img.naturalWidth > 0; }));
+    assert.match(await page.locator(".tt-line").innerText(), /はじめくんにそっくり/);
+    await cat.tap();
+    assert.match(await page.locator(dt("tetsuko-caption")).innerText(), /同じ方へ/);
   }, { pageEntry: baseURL + "?look=vertical", pageReadySelector: '[data-test="vt-title-menu"]',
     viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+
+  await check("tetsuko-shop-rare-cat-and-souvenir", async page => {
+    const get = id => page.locator(dt("tetsuko-" + id));
+    await open(page, { day: 103, money: 900, met: { minto: true }, record: { props: { floor: "ball" },
+      visitors: { visits: { calico: 1, tuxedo: 1, black: 1, kitten: 1, white: 1, mackerel: 1, lavender: 1 }, foodDay: 103 } } });
+    await page.locator(dt("activity-tutorial-skip")).tap();
+    await get("guest-mint").tap();
+    assert.match(await get("caption").innerText(), /緑のしっぽ/);
+    await get("book").tap(); await get("book-switch").tap();
+    await get("visitor-page").tap(); await get("card-lavender").tap();
+    assert.match(await get("book-panel").innerText(), /紫と白の毛並み/);
+    assert.equal(await get("card-double_apple").count(), 0);
+    await get("panel-close").tap();
+    await get("decor").tap(); await get("shop").tap();
+    assert.match(await get("decor-panel").innerText(), /所持金 900円/);
+    assert(await get("buy-sashiko").isDisabled());
+    await get("buy-temari").tap();
+    await get("slot-floor").tap(); await get("panel-close").tap();
+    assert(await page.locator('.tt-slot[data-slot="floor"] .tt-prop[data-skin="temari"]').count());
+    await get("time-back").tap(); await get("food-fish").check();
+    assert.match(await get("pause").innerText(), /所持金 300円/);
+    await get("quit-confirm").tap();
+    await page.waitForFunction(() => window.__tetsukoResult);
+    const settled = await page.evaluate(async () => {
+      const core = await import("./js/core/state.js"), time = await import("./js/minigames/tetsuko-time.js");
+      const value = window.__tetsukoValue;
+      time.settleTetsukoTime(value, window.__tetsukoResult);
+      time.settleTetsukoTime(value, window.__tetsukoResult);
+      core.setState(value);
+      const { vnTest } = await import("./js/vn/engine.js"); vnTest.turbo = true;
+      const { consultLessons } = await import("./js/core/growth.js");
+      const { pendingCatSouvenir } = await import("./js/daily/tetsuko-souvenirs.js");
+      await consultLessons("naru");
+      const before = !!pendingCatSouvenir(value, "minto");
+      await consultLessons("minto"); await consultLessons("minto");
+      return { money: value.money, shop: value.flags._tetsuko_time.shop, visitors: value.flags._tetsuko_time.visitors, before };
+    });
+    assert.equal(settled.money, 60); assert.deepEqual(settled.shop, { owned: ["temari"], equipped: ["temari"] });
+    assert(settled.before && settled.visitors.meal === "fish"); assert.equal(settled.visitors.foodDay, 104);
+    assert.deepEqual(settled.visitors.told, ["mint"]);
+  }, { pageEntry: baseURL + "?look=vertical", pageReadySelector: '[data-test="vt-title-menu"]',
+    viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
 
   for (const phone of [false, true]) await check(`tetsuko-shutter-and-captions-${phone ? "phone" : "desktop"}`, async page => {
     const shot = page.locator(dt("tetsuko-photo"));
