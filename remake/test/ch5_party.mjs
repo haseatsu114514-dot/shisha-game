@@ -128,6 +128,18 @@ for (const id of routes.heroine_ids) {
 const cannotSmile = dialogues.shuraba_ageha.lines.find(line => line.text === "今、いつもみたいに笑うのは、無理");
 assert(cannotSmile && cannotSmile.face !== "normal", "Ageha does not smile while saying she cannot");
 
+// #4690: 怒りの山場（duck）の直前に、既存の hit SE を1回（ビンタの代用。専用録音は未収録）。ヌールはテレビ電話なので鳴らさない。
+for (const id of routes.heroine_ids) {
+  const reaction = dialogues[routes.romance[id].conflict];
+  const slaps = reaction.lines.filter(line => line.type === "sfx" && line.id === "hit");
+  const duckAt = reaction.lines.findIndex(line => line.duck && line.speaker === id);
+  if (id === "noor") assert.equal(slaps.length, 0, "Noor is on a video call, no slap");
+  else {
+    assert.equal(slaps.length, 1, `${id}: one slap SE on her anger beat`);
+    assert.equal(reaction.lines[duckAt - 1].type, "sfx", `${id}: the slap lands with the anger beat`);
+  }
+}
+
 // プチ修羅場（SRB10〜）が最後の修羅場に返る。読んだ場面ごとに一行ずつ（打ち上げ版とスタッフロール後版は同じ並び・同じ文）。
 const recall = dialogue => ({
   lines: dialogue.lines.filter(line => line.type === "condition" && String(line.next_true).startsWith("petit_recall_")),
@@ -194,7 +206,7 @@ assert(!partyScenes(routes, save(["tsumugi", "rio"], ["rio"]), "rio").scenes.inc
 // 台本の導入は、打ち上げの後（印あり）とスタッフロールの後（印なし）で出し分ける。以降の行は同じ。
 const cover = dialogues[routes.conflict.aftercare];
 assert.deepEqual(cover.lines[0], { type: "condition", condition_type: "flag", flag: "_ch5_party_sumi_cover", next_true: "intro_party", next_false: "intro_ending" });
-assert.match(cover.branches.intro_party[0].text, /^打ち上げから何日かが過ぎた夜/);
+assert.match(cover.branches.intro_party[0].text, /^みんなが帰ったあとのtonariで/);
 assert.match(cover.branches.intro_ending[0].text, /^最後の一人と話した夜/);
 // 絵が届くまで（PENDING_PORTRAIT_STILLS）は URL を返さず、立ち絵のまま読む（404 と空の絵の枠を出さない）。ほかの縦の絵には効かない。
 // 絵を remake/img/cgs/portrait/ に置いたら、PENDING_PORTRAIT_STILLS から外す（外し忘れると、置いた絵が出ないままになるので、ここで止める）。
