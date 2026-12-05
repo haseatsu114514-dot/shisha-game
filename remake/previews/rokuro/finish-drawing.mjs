@@ -1,4 +1,6 @@
 // 半乾きの器を作業台に置いたまま、底を中空の抜き型で抜く。正面の縁は手元が見える高さにする。
+import { paintFiredView } from './fired-view.mjs';
+
 const WIDTH = 576;
 const HEIGHT = 400;
 const CENTER_X = 273;
@@ -29,6 +31,9 @@ export function prepareFinishing() {
     image.src = new URL(`../../img/ui/rokuro/finish_${name}.webp`, import.meta.url).href;
     art[name] = image;
   }
+  art.blenderKiln = new Image();
+  art.blenderKiln.decoding = 'async';
+  art.blenderKiln.src = new URL('../../img/ui/rokuro/blender-kiln.webp', import.meta.url).href;
 }
 
 const cueTime = (index, phase) => PUNCH_START + (index + phase) / HOLE_LAYOUT.length * (PUNCH_COMPLETE - PUNCH_START);
@@ -316,16 +321,16 @@ function paintFinishingArt(ctx, image, form, time, index, phase, reduced, night)
   if (time > PUNCH_COMPLETE) paintSection(ctx, reduced ? 1 : ease((time - PUNCH_COMPLETE) / 0.08));
 }
 
-export function drawKiln(canvas, progress, piece, reduced = false) {
+export function drawKiln(canvas, progress, piece, reduced = false, firedAtlas = null) {
   const ctx = canvas.getContext('2d');
   const glow = reduced ? 0.82 : ease(progress / 0.55);
   ctx.save();
   ctx.setTransform(canvas.width / WIDTH, 0, 0, canvas.height / HEIGHT, 0, 0);
   ctx.fillStyle = '#43221a';
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  if (ready(art.kiln)) ctx.drawImage(art.kiln, 0, 0, WIDTH, HEIGHT);
-  if (ready(piece)) {
-    const height = 188, width = height * piece.naturalWidth / piece.naturalHeight;
+  const kiln = ready(art.blenderKiln) ? art.blenderKiln : art.kiln;
+  if (ready(kiln)) ctx.drawImage(kiln, 0, 0, WIDTH, HEIGHT);
+  if (firedAtlas || ready(piece)) {
     ctx.save();
     ctx.translate(291, 307);
     ctx.scale(1, 0.17);
@@ -336,8 +341,14 @@ export function drawKiln(canvas, progress, piece, reduced = false) {
     ellipse(ctx, 0, 0, 67, 67, shadow);
     ctx.restore();
     ctx.save();
-    ctx.filter = `sepia(${0.70 + glow * 0.22}) saturate(${1 + glow * 0.45}) brightness(${0.7 + glow * 0.36})`;
-    ctx.drawImage(piece, 288 - width / 2, 316 - height, width, height);
+    if (firedAtlas) {
+      ctx.filter = `sepia(0.36) saturate(${1 + glow * 0.40}) brightness(${0.59 + glow * 0.42})`;
+      paintFiredView(ctx, firedAtlas, 0, 0.28 + glow * 0.72, 162, 81, 252);
+    } else {
+      const height = 188, width = height * piece.naturalWidth / piece.naturalHeight;
+      ctx.filter = `sepia(${0.70 + glow * 0.22}) saturate(${1 + glow * 0.45}) brightness(${0.7 + glow * 0.36})`;
+      ctx.drawImage(piece, 288 - width / 2, 316 - height, width, height);
+    }
     ctx.restore();
   }
   const heat = ctx.createRadialGradient(287, 232, 12, 287, 232, 341);
@@ -345,6 +356,16 @@ export function drawKiln(canvas, progress, piece, reduced = false) {
   heat.addColorStop(1, 'rgba(38, 13, 15, .46)');
   ctx.fillStyle = heat;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  if (!reduced) {
+    for (let i = 0; i < 24; i++) {
+      const life = (progress * (0.65 + (i % 5) * 0.12) + i * 0.618) % 1;
+      const x = 81 + (i * 107) % 416 + Math.sin(i + life * 6) * (5 + 13 * life);
+      const y = 342 - (107 + (i * 83) % 175) * life;
+      ctx.globalAlpha = glow * Math.sin(life * Math.PI) * (0.27 + (i % 3) * 0.16);
+      ellipse(ctx, x, y, 0.7 + (i % 4) * 0.3, 1 + (i % 4) * 0.45, i % 4 ? '#ff9b46' : '#fff3bb');
+    }
+    ctx.globalAlpha = 1;
+  }
   ctx.fillStyle = `rgba(19, 9, 15, ${reduced ? 0 : 0.46 * (1 - glow) + 0.78 * ease((progress - 0.78) / 0.22)})`;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
   ctx.restore();
