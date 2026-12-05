@@ -1,7 +1,7 @@
 // 縦試作の入口を経由せず、本編の操作・回転・終了コールバックを確かめる。
 import assert from "node:assert/strict";
 import { suite, baseURL } from "./support.mjs";
-import { flickFromHandle } from "./axe_flick_input.mjs";
+import { flick, flickFromHandle, stanceAt } from "./axe_flick_input.mjs";
 
 const tall = { width: 390, height: 844 }, wide = { width: 844, height: 390 };
 const button = (page, id) => page.locator(`[data-test="${id}"]`);
@@ -23,6 +23,18 @@ async function rotate(page, name) {
   await page.waitForFunction(() => !document.getElementById("stage").dataset.portraitScene);
   await page.setViewportSize(tall);
   await native(page, name);
+}
+
+/** 縦画面の○: 台の真ん中の下にあり、中に投げる斧の絵が収まっている（#4867「○の中に斧マーク」） */
+async function puckHoldsTheAxe(page, guide) {
+  const puck = await page.locator('[data-test="axe-flick-puck"]').evaluate(node => {
+    const box = node.getBoundingClientRect(), art = node.querySelector("img"), drawn = art.getBoundingClientRect();
+    return { x: box.x, width: box.width, height: box.height, loaded: art.complete && art.naturalWidth > 0,
+      inside: drawn.top >= box.top && drawn.bottom <= box.bottom && drawn.left >= box.left && drawn.right <= box.right };
+  });
+  assert(puck.loaded && puck.inside, "the axe art is drawn inside the ○");
+  assert(Math.abs(puck.x + puck.width / 2 - (guide.x + guide.width / 2)) < 2, "the ○ sits in the middle of the swipe area");
+  assert(puck.width >= 56 && Math.abs(puck.width - puck.height) < 1, `the ○ is a round target big enough to grab: ${puck.width}px`);
 }
 
 await suite("portrait_live_scenes", async check => {
@@ -265,14 +277,50 @@ await suite("portrait_live_scenes", async check => {
     await action.tap();
     await phase("power");
     const guide = await button(page, "axe-pull-handle").boundingBox();
-    const grip = await page.locator(".axe-swipe-grip").boundingBox();
+    const grip = await button(page, "axe-flick-puck").boundingBox();
     const powerCall = await call.boundingBox();
     assert(guide.width > page.viewportSize().width * .85, "the flick area reaches both thumbs");
-    assert(grip.y >= guide.y && grip.y + grip.height <= guide.y + guide.height, "the grip stays inside the guide");
+    assert(grip.y >= guide.y && grip.y + grip.height <= guide.y + guide.height, "the ○ stays inside the guide");
     assert(powerCall.y >= board.y + board.height && powerCall.y + powerCall.height <= guide.y, "the kill-shot button remains below the board and above the flick area");
+    // #4867「下半分が寂しい」: 操作の列のすぐ下から画面の下までを、○をスワイプする台にする
+    assert(guide.y - (powerCall.y + powerCall.height) < 24 && guide.y + guide.height > page.viewportSize().height * .94, "the swipe area fills the lower screen");
+    await puckHoldsTheAxe(page, guide);
     await flickFromHandle(page, { touch: true, x: guide.x + guide.width / 4, y: guide.y + guide.height * .8 });
     await phase("result");
   }, { ...options, viewport: { width: 360, height: 640 } });
+
+  // #4867（オーナー「PC（マウス）だとフリックの勢いが付かない。飛ばないことがある」）: PC の縦画面で、マウスで○を上へスワイプする。
+  // マウスは振ってから止まり、少し遅れてボタンを離す（その間は動きの入力が来ない）。止まっても、振った速さで投げる。
+  await check("axe-pc-mouse-swipe-keeps-its-speed", async page => {
+    await start(page);
+    await page.evaluate(async () => {
+      const { runAxeThrow } = await import("./js/minigames/axe.js");
+      void runAxeThrow({ autoAdvance: false });
+    });
+    await native(page, "axe");
+    const game = page.locator('[data-test="axe-game"]');
+    const phase = value => page.waitForFunction(v => document.querySelector(".axe-game")?.dataset.phase === v, value);
+    await phase("choice");
+    await stanceAt(page);
+    await phase("power");
+    const guide = await button(page, "axe-pull-handle").boundingBox(), stage = await game.boundingBox();
+    await puckHoldsTheAxe(page, guide);
+    const puck = button(page, "axe-flick-puck"), rest = await puck.boundingBox();
+    const x = rest.x + rest.width / 2, y = rest.y + rest.height / 2;
+    // ○はマウスについて同じだけ上がり、取り消すと元へ戻る
+    await page.mouse.move(x, y); await page.mouse.down();
+    await page.mouse.move(x, y - 40, { steps: 4 });
+    const held = await puck.boundingBox();
+    assert(Math.abs(rest.y - held.y - 40) < 3, `the ○ follows the mouse: ${rest.y - held.y}px`);
+    await page.keyboard.press("Escape"); await page.mouse.up();
+    await page.waitForFunction(top => Math.abs(document.querySelector('[data-test="axe-flick-puck"]').getBoundingClientRect().top - top) < 1, rest.y);
+    assert.equal(await game.getAttribute("data-phase"), "power");
+    // 振って 250ms 止まってから離す
+    await flick(page, { x, y, height: stage.height, power: .62, hold: 250 });
+    await phase("result");
+    const power = Number(await game.getAttribute("data-power"));
+    assert(Math.abs(power - .62) < .06, `a mouse swipe that stops before release keeps its speed: ${power}`);
+  }, { viewport: { width: 1280, height: 720 }, reducedMotion: "reduce" });
 
   await check("desert-help-rotate-and-return", async page => {
     await start(page);
