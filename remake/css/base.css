@@ -674,7 +674,8 @@ body[data-screen="bench"] .gain-card.out { animation-name: gain-out-l; }
   #stage.shake { animation: none; }
 }
 
-.chapter-title-shield { position: absolute; inset: 0; pointer-events: auto; }
+/* #4872: 章題の絵の読込中も下の通常UI（ボタン・会話枠）を見せないよう、シールド自体が暗い幕になる（カードの外周色と同じ） */
+.chapter-title-shield { position: absolute; inset: 0; pointer-events: auto; background: #06040a; }
 .chapter-card {
   position: absolute;
   inset: 0;

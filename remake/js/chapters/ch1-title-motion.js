@@ -24,7 +24,8 @@ export function playCh1Title({ signal } = {}) {
   const blockKey = event => { if (["Enter", " ", "Control"].includes(event.key)) swallow(event); };
   const blockRelease = event => { if (event.key !== "Control") blockKey(event); };
   const shield = el("div.ch1-title-motion", { dataset: { test: "ch1-title-motion", phase: "loading" },
-    style: { position: "absolute", inset: "0", pointerEvents: "auto" },
+    // #4872: 絵の読込中も下の通常UIを見せないよう、共通章題のシールドと同じ暗い幕にする
+    style: { position: "absolute", inset: "0", pointerEvents: "auto", background: "#06040a" },
     onpointerdown: swallow, onpointerup: swallow, onclick: swallow });
   const image = new Image(), media = matchMedia("(prefers-reduced-motion: reduce)");
   // 縦画面は縦画面用の正方形の絵を出すので、それも読み終えてから始める（絵が開く瞬間と効果音を合わせる。読めなくても進める）
