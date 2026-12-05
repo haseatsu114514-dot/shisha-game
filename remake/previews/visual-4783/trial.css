@@ -1,0 +1,139 @@
+/* ?uiTrial=4783 からだけ読む。サイズと入力領域は縦版の既存部品が決める。 */
+.vt-shell:is([data-scene="vn"], [data-sheet="menu"]) .vt-ctrl {
+  --pad-edge: #9c899e;
+  --pad-face: #382f41;
+  --pad-low: #241d2c;
+  --cut-disc: polygon(26% 0, 74% 0, 74% 4%, 85% 4%, 85% 10%, 91% 10%, 91% 17%, 96% 17%, 96% 27%, 100% 27%, 100% 73%, 96% 73%, 96% 83%, 91% 83%, 91% 90%, 85% 90%, 85% 96%, 74% 96%, 74% 100%, 26% 100%, 26% 96%, 15% 96%, 15% 90%, 9% 90%, 9% 83%, 4% 83%, 4% 73%, 0 73%, 0 27%, 4% 27%, 4% 17%, 9% 17%, 9% 10%, 15% 10%, 15% 4%, 26% 4%);
+  --cross: polygon(34% 0, 66% 0, 66% 34%, 100% 34%, 100% 66%, 66% 66%, 66% 100%, 34% 100%, 34% 66%, 0 66%, 0 34%, 34% 34%);
+}
+.vt-shell:is([data-scene="vn"], [data-sheet="menu"]) :is(.vt-dpad, .vt-a) {
+  isolation: isolate;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.vt-shell:is([data-scene="vn"], [data-sheet="menu"]) :is(.vt-dpad, .vt-a)::before,
+.vt-shell:is([data-scene="vn"], [data-sheet="menu"]) :is(.vt-dpad, .vt-a)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border: 0;
+  border-radius: 0;
+  opacity: 1;
+  animation: none;
+  clip-path: var(--cut-disc);
+}
+.vt-shell:is([data-scene="vn"], [data-sheet="menu"]) .vt-a::before {
+  inset: 9%;
+  background: var(--pad-edge);
+}
+.vt-shell:is([data-scene="vn"], [data-sheet="menu"]) .vt-a::after {
+  inset: calc(9% + 2px);
+  background: var(--pad-face);
+  box-shadow: inset 0 -5px var(--pad-low), inset 0 3px #514359;
+}
+.vt-shell:is([data-scene="vn"], [data-sheet="menu"]) .vt-a:active {
+  --pad-face: #5b4e64;
+  transform: translateY(2px);
+}
+.vt-shell:is([data-scene="vn"], [data-sheet="menu"]) .vt-a.hot { --pad-edge: #efd39e; }
+.vt-shell:is([data-scene="vn"], [data-sheet="menu"]) .vt-a .vt-glyph {
+  filter: none;
+  stroke: #fff0d2;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+.vt-shell:is([data-scene="vn"], [data-sheet="menu"]) .vt-a-t { color: #fff0d2; text-shadow: none; }
+.vt-shell:is([data-scene="vn"], [data-sheet="menu"]) .vt-dpad::before,
+.vt-shell:is([data-scene="vn"], [data-sheet="menu"]) .vt-dpad::after { clip-path: var(--cross); }
+.vt-shell:is([data-scene="vn"], [data-sheet="menu"]) .vt-dpad::before {
+  inset: 4%;
+  background: var(--pad-edge);
+}
+.vt-shell:is([data-scene="vn"], [data-sheet="menu"]) .vt-dpad::after {
+  inset: calc(4% + 2px);
+  background: var(--pad-face);
+}
+.vt-shell:is([data-scene="vn"], [data-sheet="menu"]) .vt-dpad.idle {
+  --pad-edge: #6f6275;
+  --pad-face: #201b28;
+  opacity: .48;
+}
+.vt-shell:is([data-scene="vn"], [data-sheet="menu"]) .vt-dpad.idle .vt-tri { visibility: hidden; }
+.vt-shell:is([data-scene="vn"], [data-sheet="menu"]) .vt-dp.live .vt-tri { color: #fff0d2; filter: none; }
+.vt-shell:is([data-scene="vn"], [data-sheet="menu"]) .vt-a:focus-visible { outline: 2px solid #f4d796; outline-offset: -3px; }
+
+/* 未解放を種別ごとの台紙にまとめる。四つの図案は紙とインクの輪郭で描く。 */
+.gal-lock-group {
+  grid-column: 1 / -1;
+  color: #3e3540;
+  background: #fcf8ef;
+  border: 1px solid #cec0ae;
+  border-radius: 3px;
+  box-shadow: 0 2px 0 #e1d6c7;
+}
+.gal-lock-group summary {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) auto 10px;
+  align-items: center;
+  gap: 19px;
+  min-height: 119px;
+  padding: 12px 22px;
+  cursor: pointer;
+  list-style: none;
+}
+.gal-lock-group summary::-webkit-details-marker { display: none; }
+.gal-lock-group summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: solid #70586b;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.gal-lock-group[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.gal-lock-group summary:focus-visible { outline: 3px solid #795968; outline-offset: -3px; }
+.gal-lock-art {
+  position: relative;
+  display: block;
+  justify-self: center;
+  width: 72px;
+  height: 47px;
+  color: #95664d;
+  background: #f3e4ca;
+  border: 3px double currentColor;
+}
+.gal-lock-art::before, .gal-lock-art::after { content: ""; position: absolute; }
+.gal-lock-group[data-kind="still"] .gal-lock-art::before { inset: 5px; border: 1px solid currentColor; }
+.gal-lock-group[data-kind="still"] .gal-lock-art::after {
+  inset: 13px 11px 11px; background: currentColor;
+  clip-path: polygon(0 100%, 30% 35%, 48% 75%, 67% 15%, 100% 100%);
+}
+.gal-lock-group[data-kind="cheki"] .gal-lock-art {
+  width: 43px; height: 53px; transform: rotate(-7deg);
+  color: #6c8075; background: #fffcf4; border: 1px solid currentColor;
+  box-shadow: 3px 3px #dfd8c8;
+}
+.gal-lock-group[data-kind="cheki"] .gal-lock-art::before { inset: 4px 4px 12px; background: #b6c5b7; }
+.gal-lock-group[data-kind="purikura"] .gal-lock-art {
+  width: 26px; height: 62px; transform: rotate(8deg);
+  color: #957387; background: #fff9ef; border: 1px solid currentColor;
+}
+.gal-lock-group[data-kind="purikura"] .gal-lock-art::before {
+  inset: 4px 3px auto; height: 14px; background: #c5a8b9;
+  box-shadow: 0 17px #c5a8b9, 0 34px #c5a8b9;
+}
+.gal-lock-group[data-kind="comic"] .gal-lock-art { width: 54px; height: 45px; color: #7b7891; background: #ece8f2; }
+.gal-lock-group[data-kind="comic"] .gal-lock-art::before { top: 0; bottom: 0; left: 48%; border-left: 2px solid; }
+.gal-lock-label { display: grid; gap: 5px; }
+.gal-lock-label strong { font-size: 25px; letter-spacing: .04em; }
+.gal-lock-label small, .gal-lock-count { font-size: 18px; color: #655866; }
+.gal-lock-count { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gal-lock-group ul { list-style: none; margin: 0 19px 12px; padding: 0; border-top: 1px solid #d4c7ba; }
+.gal-lock-group li {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 15px;
+  padding: 9px 11px; border-bottom: 1px dotted #d4c7ba; font-size: 19px;
+}
+.gal-lock-group li:last-child { border-bottom: none; }
+.gal-lock-group li b { font-size: 17px; color: #70586b; font-variant-numeric: tabular-nums; }

@@ -186,6 +186,15 @@
 #module-recovery h2 { margin: 0; font-size: 1.125rem; }
 #module-recovery button { min-height: 44px; }
 </style>
+<script>
+if (new URLSearchParams(location.search).get("uiTrial") === "4783") {
+  document.documentElement.dataset.uiTrial = "4783";
+  const sheet = document.createElement("link");
+  sheet.rel = "stylesheet";
+  sheet.href = "previews/visual-4783/trial.css";
+  document.head.append(sheet);
+}
+</script>
 </head>
 <body data-screen="boot">
 <div id="viewport">
