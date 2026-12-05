@@ -405,7 +405,7 @@ const sceneCtx=vm.createContext({});
 vm.runInContext(executable(workerScenesSource)+';this.key=workerSceneKey;',sceneCtx);
 const workerSceneKey=sceneCtx.key;
 const readinessSource=await read('js/craft/readiness.js');
-const readinessCtx=vm.createContext({makingUrl:()=>null,bgUrl:()=>null,faceIconUrl:()=>null,audienceAssetUrls:()=>[],WORKER_SCENES:{},workerSceneKey,bowlArtFiles:()=>[],craftStepSkinUrls:()=>[],
+const readinessCtx=vm.createContext({makingUrl:()=>null,bgUrl:()=>null,faceIconUrl:()=>null,audienceAssetUrls:()=>[],WORKER_SCENES:{},workerSceneKey,bowlArtFiles:()=>[],mountedBowlArtFile:()=>null,craftStepSkinUrls:()=>[],
  portraitInfo:(...args)=>data.portraitInfo(...args)});
 vm.runInContext(executable(readinessSource)+';this.urls=craftAssetUrls;',readinessCtx);
 test('craft readiness warms the same measured worker artwork',()=>{

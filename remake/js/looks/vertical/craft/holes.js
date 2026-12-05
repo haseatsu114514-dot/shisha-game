@@ -71,7 +71,7 @@ export const holesView = {
   // 説明のスポットライトの段（craft/tutorial.js）。本編の説明の文を段に分け、アルミ・刺す・開けた穴の数を順に指す
   tutorial: ({ text, lines, extras, mode }) => text === HOLES_HELP ? [
     { target: "foil", say: "穴は多けりゃいいってもんじゃねぇ" },
-    { target: "cards", say: "注文と熱の回り方を考えて、意図を持って配置を選べ" },
+    { target: ["cards", "foil"], say: "注文と熱の回り方を考えて、意図を持って配置を選べ" },
     { target: "foil", say: "金の輪がつく最初の穴が見本だ。目印からのずれを覚えよう" },
     { target: "poke", say: "同じ位置と押す長さで揃えると高得点だ" },
     { target: "count", say: "穴が多いほど、大きいほど吸い感は軽くなる" },

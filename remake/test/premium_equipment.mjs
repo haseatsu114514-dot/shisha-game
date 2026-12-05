@@ -34,6 +34,7 @@ const { pullResult, heatDelta, temperatureAfterSteam, careCoolingRate } = await 
 const { HEAT_GRADES } = await import("../js/craft/heat_logic.js");
 const { equipmentUse } = await import("../js/craft/flavor-guide.js");
 const { equipmentBaseArt, equipmentStyle, equipmentFamilyName, matchingEquipmentStyle } = await import("../js/craft/equipment-style.js");
+const { mountedBowlArtFile } = await import("../js/craft/art.js");
 
 const craftGear = DB.equipment.filter(item => ["bowl", "hms"].includes(item.type));
 const basicArt = new Set();
@@ -56,6 +57,12 @@ const gearSample = (bowl, hms, mode = "tournament") => ({
 const warm = gearSample("hagal_80beat", "tanukish_lid");
 const strong = gearSample("suyaki_hagal", "amaburst_hms");
 const steady = gearSample("silicone_bowl", "lotos_hagal");
+assert.deepEqual([warm, strong, steady].map(mountedBowlArtFile),
+  ["tanukish_lid_set.png", "amaburst_hms_set.png", "lotos_hagal_set.png"], "each fitted basic assembly has its own render/preload path");
+assert.equal(mountedBowlArtFile({ ...steady, foilOptIn: true }), null, "the foil-free assembly is not used when foil is fitted");
+assert.equal(mountedBowlArtFile(gearSample("hagal_80beat", "lotos_hagal")), null, "mixed equipment keeps its individual bowl render");
+assert.equal(mountedBowlArtFile(gearSample("suyaki_hiyori", "amaburst_hms")), null, "gift finishes are not replaced by a basic assembly");
+assert.equal(mountedBowlArtFile(null), null);
 assert(temperatureAfterSteam(strong, 480) > temperatureAfterSteam(warm, 480));
 assert(temperatureAfterSteam(warm, 480) > temperatureAfterSteam(steady, 480));
 assert(heatDelta(strong, .15) > heatDelta(warm, .15));

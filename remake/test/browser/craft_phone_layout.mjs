@@ -33,7 +33,7 @@ await suite('craft-phone-layout', async check => {
       await page.waitForFunction(() => !document.querySelector('.countdown'), null, { timeout: 15000 });
       await punch.tap();
       const verdict = page.locator(`${t('hole-feedback')} > .stamp`);
-      assert.equal(await verdict.textContent(), '浅い穴。大きく減点');
+      assert.equal(await verdict.textContent(), '浅い穴。少し長く');
       await page.waitForTimeout(200); // 判定が表示枠の中央に出そろうまで。
       const visible = await verdict.evaluate(node => {
         const frame = node.parentElement.getBoundingClientRect();

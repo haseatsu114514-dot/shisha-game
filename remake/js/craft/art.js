@@ -172,12 +172,19 @@ const ASSEMBLIES = {
   silicone_bowl: { hms: "lotos_hagal", foil: false, width: 1.21, offset: .073 },
 };
 export function mountedBowlArt(cs, bowlWidth, cls = "") {
+  const file = mountedBowlArtFile(cs);
+  if (!file) return null;
   const spec = ASSEMBLIES[cs.equip?.bowl];
-  if (!spec || spec.hms !== cs.equip.hms || spec.foil !== usesFoil(cs)) return null;
   const width = bowlWidth * spec.width;
-  const art = artImg(`${spec.hms}_set.png`, width, cls);
+  const art = artImg(file, width, cls);
   art.style.marginLeft = `${width * spec.offset}px`;
   return art;
+}
+
+/** 実際に装着する一式だけを、表示と先読みで共用する。 */
+export function mountedBowlArtFile(cs) {
+  const spec = ASSEMBLIES[cs?.equip?.bowl];
+  return spec && spec.hms === cs.equip.hms && spec.foil === usesFoil(cs) ? `${spec.hms}_set.png` : null;
 }
 
 // 大会公式モデルの差し口に、選んだ器を重ねる。
