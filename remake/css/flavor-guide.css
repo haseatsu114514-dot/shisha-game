@@ -30,7 +30,7 @@ body:not(:root) .bench[data-step="mix"] .mix-vessel-art { top: auto; height: 332
 .mix-taste .flavor-guide-note, .mix-taste .flavor-guide-more p { min-height: 0; margin: 5px 0; font-size: 13px; line-height: 1.5; }
 .mix-taste .flavor-guide-caption { font-size: 14px; }
 .fr-feature { padding: 0; min-height: 30px; display: flex; align-items: center; justify-content: space-between; gap: 7px; border: 0; color: inherit; background: transparent; text-align: left; cursor: pointer; }
-.fr-feature::after { content: "特徴 ›"; flex: none; font-size: 14px; font-weight: 500; color: var(--text-dim); }
+.fr-feature::after { content: "特徴 ›"; flex: none; font-size: 14px; font-weight: 400; color: var(--text-dim); }
 .fr-feature:hover b { text-decoration: underline; text-underline-offset: 4px; }
 .flavor-guide-more summary:focus-visible, .fr-feature:focus-visible, .equipment-compare:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .equipment-compare { margin-bottom: 12px; }
