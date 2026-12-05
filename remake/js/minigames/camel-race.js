@@ -15,6 +15,7 @@ import { imgFileUrl } from "../core/img-file.js";
 import { withMinigameLoading } from "./minigame-loading.js";
 import { faceIconUrl } from "../core/data.js";
 import { verticalPortraits } from "../core/portrait-resolver.js";
+import { addActivityTutorial } from "../core/activity-tutorial.js";
 import { RACE, CUE, PLAYER, WHIP, CAMEL_CUPS, camelCup, camelCupQualified, camelCupTier, camelMastered, camelExpert, rng, createRace, stepRace, pressVoice, setWhip, activeCue, inSpurt, standings, scoreRace,
   whipDrain, finishMargins, POLICIES, PLAYER_CAMEL, RIVAL_PROFILES } from "./camel-race-model.js";
 import { CAMEL_RACE_BGM, camelRaceBgmRate } from "./camel-race-bgm.js";
@@ -628,6 +629,10 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
     el("span.camel-control-icon", { html: ICONS.voice }),
     el("span.camel-control-text", [voiceLabel,
       el("span.camel-rhythm", { "aria-hidden": "true" }, [el("small", { text: "調子" }), el("span.camel-rhythm-bars", rhythmBars)])])]);
+  const renderVoiceCue = cue => {
+    voiceButton.dataset.cue = cue;
+    voiceLabel.textContent = cue === "on" ? "今！" : cue === "soon" ? "まもなく" : "声をかける";
+  };
   const signalButton = el("button.camel-control.camel-signal", { type: "button", "aria-label": "ムチ（押している間）", dataset: { test: "camel-signal", state: "ready" } }, [
     el("i.camel-control-cool", { "aria-hidden": "true" }),
     el("span.camel-control-icon", { html: ICONS.signal }),
@@ -650,6 +655,16 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
   const root = el("section.camel-game", { role: "dialog", "aria-modal": "true", "aria-label": CAMEL_RACE_TITLE, tabindex: "-1",
     dataset: { test: "camel-game", phase: "loading", reducedMotion: String(reducedMotion), ...(portrait ? { layout: "portrait" } : {}) } }, [stageNode, live, sheet]);
   host.append(root);
+  const controlsGuide = addActivityTutorial(root, {
+    id: "camel", speaker: "faris", name: "ファーリス", face: callIcon.src, auto: false,
+    isPortrait: portraitNow, remember: false,
+    steps: [
+      { target: voiceButton, text: "ハビーバは自分で走る。輪が重なる「今！」で声だ", onShow: () => renderVoiceCue("on") },
+      { target: signalButton, text: "ムチは押している間だけ加速するぞ", onShow: () => renderVoiceCue("off") },
+      { target: staminaNode, text: "これが息の残りだ。減ったらムチを離して休ませろ" },
+      { target: progressNode, text: "終盤の印まで息を残せ。最後の直線で一気に抜くぞ！" },
+    ],
+  });
   // 音の解禁はユーザー操作が起点（自動再生制限）。本編は main.js が全体で受けているが、
   // 試遊ページ等の単独表示でも BGM・SE が鳴るよう、レース画面自身の操作でも解禁する（#3065）。
   root.addEventListener("pointerdown", armCamelAudio);
@@ -1020,7 +1035,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
     && (root.contains(document.activeElement) || phase === "race" || phase === "countdown" || phase === "goal");
   const isPauseKey = event => event.key === "Escape" || event.key === "p" || event.key === "P";
   const windowKey = event => {
-    if (phase === "loading") return;
+    if (phase === "loading" || controlsGuide.showing) return;
     const key = resultKey(event);
     // 声かけの続きで結果のボタンを押さない。長押しは、ガード後も離すまで受けない。
     if (phase === "result" && key && (performance.now() < resultInputUntil || event.repeat || resultHeldKeys.has(key))) {
@@ -1077,6 +1092,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
   const cleanup = completed => {
     if (done) return;
     done = true;
+    controlsGuide.destroy();
     cancelAnimationFrame(raf);
     clearTimeout(voiceHeld);
     resizer?.disconnect();
@@ -1193,9 +1209,22 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
     sheet.hidden = false;
     next.focus();
   }
+  function openRaceGuide(back = null) {
+    if (portraitNow()) {
+      // 時計は始めず、説明に使う本物のボタンとゲージだけ先に見せる。
+      setPhase("tutorial");
+      sheet.hidden = true;
+      controls.hidden = false;
+      hudNode.hidden = false;
+      const previousCue = voiceButton.dataset.cue;
+      const onClose = () => { renderVoiceCue(previousCue); (back || startRace)(); };
+      if (controlsGuide.open({ onClose, finishLabel: back ? "閉じる" : "スタート", skipLabel: back ? "とばす" : "とばしてスタート" })) return;
+    }
+    openTutorial(0, back);
+  }
   /** カードの右上の「？」: 遊び方を読み直し、閉じると back で元のカードへ戻る。 */
   const helpButton = back => el("button.camel-help", { type: "button", text: "？", "aria-label": "遊び方を見る", dataset: { test: "camel-help" },
-    onclick: () => { sfx("click"); openTutorial(0, back); } });
+    onclick: () => { sfx("click"); openRaceGuide(back); } });
   /** その大会の自己ベスト（保存された記録と、この訪問で走った分の高い方。無ければ -1）。札に出して、越える目標にする。 */
   const cupBest = (id, records = runs) => {
     const saved = cupRecords[id]?.best?.total ?? (best?.cup === id ? best.total : null);
@@ -2667,10 +2696,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
     setOnce("speedState", race.player.whipping ? "whip" : race.player.surge > 0.6 ? "surge" : "cruise", v => { speedNode.dataset.state = v; });
     const cue = phase === "race" && resumeLead <= 0 ? activeCue(race) : null;
     const cueState = !cue ? "off" : Math.abs(cue.dt) <= CUE.good ? "on" : "soon";
-    setOnce("cue", cueState, v => {
-      voiceButton.dataset.cue = v;
-      voiceLabel.textContent = v === "on" ? "今！" : v === "soon" ? "まもなく" : "声をかける";
-    });
+    setOnce("cue", cueState, renderVoiceCue);
     // 判定の文字（PERFECT 等）は、表示中だけ輪のすぐ上に合わせる（非表示中の毎フレーム Layout を避ける）。
     if (feedbackTimer > 0) syncFeedbackPosition();
     setOnce("draft", phase === "race" && race.player.drafting ? "on" : "off", v => { staminaNode.dataset.draft = v; signalButton.dataset.draft = v; });
@@ -2765,9 +2791,9 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
     onRotateGuardChange();
     applyLoadedAssets();
     draw();
-    if (tutorial) openTutorial(0); else if (cups) openCups(); else startRace();
+    if (tutorial) openRaceGuide(); else if (cups) openCups(); else startRace();
   };
-  const menuReady = tutorial ? tutorialArt(TUTORIAL[0]) : cups ? cupArt() : null;
+  const menuReady = tutorial && !portrait ? tutorialArt(TUTORIAL[0]) : !tutorial && cups ? cupArt() : null;
   if (camelAssetsReady() && !menuReady) {
     enterInitial();
   } else {

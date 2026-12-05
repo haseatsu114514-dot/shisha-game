@@ -122,7 +122,7 @@ await suite("shop-ui", async check => {
     await page.evaluate(() => { S.core.save(); S.core.newGame(); S.core.load(); });
     assert.equal((await snapshot(page)).stock.vanilla, 20, 'Saved vanilla stock keeps its ID and grams');
     await open(page);
-    assert.match(await page.locator('[data-test="detail-vanilla"] b').innerText(), /アルファーヘブン バニラ/);
+    assert.match(await page.locator('[data-test="detail-vanilla"] b').innerText(), /^AH バニラ/);
     await tap(page, 'buy-vanilla'); await tap(page, 'shop-checkout');
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem(S.core.SAVE_KEY)));
     assert.equal(saved.flavorStock.vanilla, 70);
@@ -188,10 +188,10 @@ await suite("shop-ui", async check => {
       }
       for (const id of await page.evaluate(() => S.shop.SHOP_FLAVORS)) {
         const button = page.locator(`[data-test="detail-${id}"]`);
-        // Old saves retain their data; AH is displayed with the catalog's full maker name.
+        // 一覧では2社を略し、旧セーブでも商品IDと採用済みの絵はそのまま使う。
         const expectedName = await page.evaluate(id => {
           const item = S.data.DB.flavorById[id];
-          return item.maker === 'af' ? item.name : item.short_name || item.name;
+          return (item.short_name || item.name).replace(/^アフサール /, 'AS ');
         }, id);
         assert.equal(await button.locator('b').innerText(), `${expectedName} 1箱（50g）`);
         await button.scrollIntoViewIfNeeded();
@@ -200,6 +200,10 @@ await suite("shop-ui", async check => {
         await button.click();
         const detail = page.locator(`.shop-detail [data-product-art="${id}"]`);
         await detail.waitFor();
+        if (id === 'mint' || id === 'lychee') {
+          assert.equal(await page.locator('.modal-box.shop-dialog h3').innerText(),
+            id === 'mint' ? 'アルファーヘブン ミント' : 'アフサール ライチ');
+        }
         await page.waitForFunction(() => [...document.querySelectorAll('.shop-detail img')].every(n => n.complete && n.naturalWidth > 0));
         await page.locator('.modal-box.shop-dialog').evaluate(async box => Promise.all(box.getAnimations().map(a => a.finished)));
         const box = await detail.evaluate(node => ({ width: parseFloat(getComputedStyle(node).width), height: parseFloat(getComputedStyle(node).height) }));
@@ -373,13 +377,12 @@ await suite("shop-ui", async check => {
       assert.equal(await page.locator('.shop-row.product').count(), 27);
       assert.equal(await page.locator('[data-test="shop-upstairs"]').count(), 0);
       await tap(page, 'buy-mint'); await tap(page, 'buy-mint'); await tap(page, 'buy-blueberry');
-      assert.match(await page.locator('.shop-summary').innerText(), /4,650/);
-      assert.match(await page.locator('.shop-summary').innerText(), /8,150/);
+      assert.deepEqual(await page.locator('.shop-summary > *').allTextContents(), ['合計', '¥4,650']);
       assert.equal((await snapshot(page)).money, 12800, 'Quantity selection spent money');
       await assertFits(page, '.shop-back, .shop-checkout, .shop-summary, .shop-tabs');
       await page.locator('[data-category="floral"]').click();
       assert.equal(await page.locator('.shop-row.product').count(), 3);
-      await tap(page, 'shop-summary'); assert.match(await page.locator('.shop-order').innerText(), /ミント × 2/);
+      await tap(page, 'shop-summary'); assert.match(await page.locator('.shop-order').innerText(), /AH ミント × 2/);
       await page.getByRole('button', { name: '一覧に戻る', exact: true }).click();
       await tap(page, 'shop-checkout');
       const after = await snapshot(page);

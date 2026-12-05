@@ -22,6 +22,7 @@ import { createMenuScene } from "./vertical/menu.js";
 import { createTitleScene } from "./vertical/title.js";
 import { createCoverScene } from "./vertical/cover.js";
 import { createSheetScene } from "./vertical/sheet.js";
+import { createScrollCues } from "./vertical/scroll-cues.js";
 import { awardTutorial } from "./vertical/award-tutorial.js";
 import { createBoardScene, boardOpen } from "./vertical/board.js";
 import { createCraftScene, craftOpen } from "./vertical/craft.js";
@@ -70,8 +71,6 @@ function syncOrientation() {
 }
 
 function portraitScene(own, frontMotion) {
-  // 一台勝負は地図などを背後に残してステージへ直接重なるため、背後の場面を外枠に写さない。
-  if (document.querySelector("#stage .ichi-game")) return { kind: "none" };
   // 大会入場は全章で同じ縦ポスターを使う。日付や幕の札は第1章だけを全面に出す。
   const frontFx = document.getElementById("fx")?.lastElementChild;
   const entrance = !frontMotion && frontFx?.matches(".entrance");
@@ -123,7 +122,8 @@ function start() {
   document.body.append(resumeSmoke);
   // 演出（モーショングラフィックス）の縦の舞台（VPO02）。場面の確認・中継・DOM の見張りでは、外枠と同じく自分の物として除く
   const motionLayer = createMotionLayer();
-  const own = [frame.root, frame.affinityLayer, resumeSmoke, motionLayer.root];
+  const scrollCues = createScrollCues(frame.root, motionLayer.root);
+  const own = [frame.root, frame.affinityLayer, resumeSmoke, motionLayer.root, scrollCues.layer];
   const scenes = {
     // CONTINUE は本編の文字・ボタン・アニメーションを直接表示する。
     continue: { native: true }, tournament: { native: true }, tournamentResult: createTournamentResultScene(),
@@ -311,7 +311,9 @@ function start() {
     return { y: frame.hud.getBoundingClientRect().bottom + 0.8 * unit, dialogue: false };
   }
 
+  let lastCueSync = -Infinity;
   function runStep(now, fromTimer = false) {
+    const previousScene = scene;
     const periodic = fromTimer || now - lastDetect >= DETECT_MS;
     if (detectSoon || periodic) {
       detectSoon = false;
@@ -323,6 +325,10 @@ function start() {
       lastSync = now;
       scene.sync?.({ pressable, gap, hold, preparation });
       syncNotices();
+    }
+    if (scene !== previousScene || now - lastCueSync >= SYNC_MS) {
+      lastCueSync = now;
+      scrollCues.sync(!!root.dataset.vtLoading || !!preparation || isCovering());
     }
     const inLime = sceneName === "sheet" && scene.kind === "lime";
     const ready = (affinity.pending || inLime) && affinityReady();
@@ -410,6 +416,7 @@ function start() {
       cancelAnimationFrame(frameId);
       clearTimeout(timer);
       observer.disconnect();
+      scrollCues.stop();
       offAffinity();
       offState();
       affinity.clear();

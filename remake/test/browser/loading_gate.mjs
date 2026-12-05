@@ -3,7 +3,7 @@ import path from "node:path";
 import { suite, baseURL } from "./support.mjs";
 
 await suite("loading-gate", async check => {
-  for (const [label, viewport] of [["pc", { width: 1280, height: 900 }], ["mobile", { width: 844, height: 390 }]]) {
+  for (const [label, viewport] of [["pc", { width: 1280, height: 900 }], ["mobile", { width: 390, height: 844 }]]) {
     await check(label, async page => {
       const storage = await page.evaluate(() => JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage } }));
       await page.locator('[data-demo="comic"]').click();
@@ -20,10 +20,11 @@ await suite("loading-gate", async check => {
       assert.equal(await page.locator('.loading-gate button, .loading-gate progress, .loading-gate figcaption').count(), 0);
       await page.screenshot({ path: path.resolve(`.codex/artifacts/remake-browser/loading-comic-${label}.png`) });
       const boxes = await page.locator('.loading-panels img').evaluateAll(nodes => nodes.map(node => {
-        const box = node.getBoundingClientRect(); return { left: box.left, right: box.right, width: box.width, natural: node.naturalWidth };
+        const box = node.getBoundingClientRect();
+        return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, natural: node.naturalWidth };
       }));
-      assert(boxes.every(box => box.natural > 0 && box.width > 0 && box.left >= 0 && box.right <= viewport.width));
-      assert(boxes[0].right < boxes[1].left, "Panels read from left to right");
+      assert(boxes.every(box => box.natural > 0 && box.width > 0 && box.left >= 0 && box.right <= viewport.width && box.top >= 0 && box.bottom <= viewport.height));
+      assert(boxes[0].bottom < boxes[1].top, "Panels read from top to bottom");
       await page.keyboard.press('Tab');
       assert.equal(await page.locator('.loading-gate').evaluate(node => node === document.activeElement), true);
       // Pending-phase input blocking is covered deterministically by input-held-until-ready.
@@ -271,7 +272,7 @@ await suite("loading-gate", async check => {
       window.gatesShown = 0;
       new MutationObserver(records => {
         for (const record of records) for (const node of record.addedNodes) if (node.matches?.('.loading-gate')) window.gatesShown++;
-      }).observe(document.querySelector('#loading-demo'), { childList: true });
+      }).observe(document.body, { childList: true, subtree: true });
     });
     await page.locator('[data-demo="fast"]').click();
     await page.getByText('準備完了。次の場面を開始できます。', { exact: true }).waitFor();
@@ -294,10 +295,13 @@ await suite("loading-gate", async check => {
     // so its logo, gauge and status sit exactly where they do on a gate that shows a comic.
     const stack = () => page.evaluate(() => {
       const gate = document.querySelector('.loading-gate');
+      const bounds = gate.getBoundingClientRect();
+      const style = getComputedStyle(gate);
       const box = selector => gate.querySelector(selector).getBoundingClientRect();
       return { tops: ['.loading-logo', '.loading-bar', '.loading-status', '.loading-proceed'].map(selector => Math.round(box(selector).top)),
         card: getComputedStyle(gate.querySelector('.loading-card')).visibility,
-        above: box('.loading-logo').top - gate.getBoundingClientRect().top, below: gate.getBoundingClientRect().bottom - box('.loading-proceed').bottom };
+        above: box('.loading-logo').top - bounds.top - parseFloat(style.paddingTop),
+        below: bounds.bottom - box('.loading-proceed').bottom - parseFloat(style.paddingBottom) };
     });
     const plain = await stack();
     assert.equal(plain.card, 'hidden', 'No sheet is drawn without a comic');
@@ -321,8 +325,8 @@ await suite("loading-gate", async check => {
     assert.equal(await page.locator('.loading-gate').count(), 0);
   });
   // Short waits inside a scene (core/ui.js loadingNotice, the conversation's art) open soft gates: the same
-  // loading screen, never competing with another gate. Right after a comic was read, a gate that still has
-  // to show goes on with that comic (one continuous screen), without a second hold.
+  // loading screen, never competing with another gate. Right after a comic was read, a follow-up gate
+  // shows progress without repeating the comic or adding a second hold.
   await check("soft-gates-and-continuing-screen", async page => {
     const result = await page.evaluate(async () => {
       const { withLoading } = await import('./js/core/loading.js');
@@ -330,24 +334,29 @@ await suite("loading-gate", async check => {
       const host = document.querySelector('#loading-demo');
       const src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"/>';
       const comic = id => ({ id, title: id, minChapter: 1, panels: [{ src, alt: 'one' }, { src, alt: 'two' }] });
-      const ready = () => new Promise(resolve => { const poll = () => host.querySelector('.loading-gate.is-ready') ? resolve() : setTimeout(poll, 20); poll(); });
-      const tap = () => host.querySelector('.loading-gate').click();
+      const ready = () => new Promise(resolve => { const poll = () => document.querySelector('.loading-gate.is-ready') ? resolve() : setTimeout(poll, 20); poll(); });
+      const tap = () => document.querySelector('.loading-gate').click();
       // A soft wait while a gate is open only waits for its own work.
       let release;
       const outer = withLoading(() => new Promise(resolve => { release = resolve; }), { host, delayMs: 0, comics: [comic('outer')] });
       const inner = await withLoading(async () => 'inner-done', { host, delayMs: 0, soft: true, comics: [comic('inner')] });
       await new Promise(resolve => { const poll = () => release ? resolve() : setTimeout(poll, 10); poll(); });
       const again = await withLoading(async () => 'again', { host, delayMs: 0, soft: true, comics: [comic('inner')] });
-      const gates = again === 'again' ? host.querySelectorAll('.loading-gate').length : -1;
+      const gates = again === 'again' ? document.querySelectorAll('.loading-gate').length : -1;
       release();
       await ready(); tap(); await outer;
-      // Right after that read, a gate that shows carries the same comic and closes with its work.
+      // Right after that read, a gate that shows progress closes with its work.
       const titles = [];
-      const observer = new MutationObserver(() => { const t = host.querySelector('.loading-comic-title')?.textContent; if (t && titles.at(-1) !== t) titles.push(t); });
-      observer.observe(host, { subtree: true, childList: true, characterData: true });
+      let plainShown = false;
+      const observer = new MutationObserver(() => {
+        const title = document.querySelector('.loading-comic-title')?.textContent;
+        if (title && titles.at(-1) !== title) titles.push(title);
+        if (document.querySelector('.loading-gate .loading-blank-title')) plainShown = true;
+      });
+      observer.observe(document.body, { subtree: true, childList: true, characterData: true });
       let readyDuringContinue = false;
-      const readyWatch = new MutationObserver(() => { if (host.querySelector('.loading-gate.is-ready')) readyDuringContinue = true; });
-      readyWatch.observe(host, { subtree: true, attributes: true, attributeFilter: ['class'] });
+      const readyWatch = new MutationObserver(() => { if (document.querySelector('.loading-gate.is-ready')) readyDuringContinue = true; });
+      readyWatch.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
       const reads = [];
       await withLoading(() => new Promise(resolve => setTimeout(resolve, 500)), { host, delayMs: 0, comics: [comic('next')], onRead: c => reads.push(c.id) });
       readyWatch.disconnect(); observer.disconnect();
@@ -368,9 +377,9 @@ await suite("loading-gate", async check => {
       const refused = await withLoading(async () => {}, { host, comics: [] }).then(() => false, () => true);
       await new Promise(resolve => { const poll = () => pending ? resolve() : setTimeout(poll, 10); poll(); });
       pending(); await first;
-      return { inner, gates, titles, readyDuringContinue, reads: reads.length, waited, hardValue, refused };
+      return { inner, gates, titles, plainShown, readyDuringContinue, reads: reads.length, waited, hardValue, refused };
     });
-    assert.deepEqual(result, { inner: 'inner-done', gates: 1, titles: ['outer'], readyDuringContinue: false, reads: 0,
+    assert.deepEqual(result, { inner: 'inner-done', gates: 1, titles: [], plainShown: true, readyDuringContinue: false, reads: 0,
       waited: true, hardValue: 'hard-done', refused: true });
   });
   await check("unread-first-and-read-record", async page => {
@@ -392,20 +401,20 @@ await suite("loading-gate", async check => {
       const gate = (prepareMs, options = {}) => withLoading(() => new Promise(resolve => setTimeout(resolve, prepareMs)), {
         host, delayMs: 0, comics: [comics[0]], onRead: comic => calls.push(comic.id), ...options });
       const pending = gate(300);
-      await new Promise(resolve => { const poll = () => host.querySelector('.loading-gate.is-ready') ? resolve() : setTimeout(poll, 20); poll(); });
+      await new Promise(resolve => { const poll = () => document.querySelector('.loading-gate.is-ready') ? resolve() : setTimeout(poll, 20); poll(); });
       const beforeProceed = calls.length;
-      host.querySelector('.loading-gate').click();
+      document.querySelector('.loading-gate').click();
       await pending;
       const afterProceed = calls.join();
       // A failing record must not break the gate.
       const throwing = gate(300, { onRead: () => { throw new Error('storage full'); } });
-      await new Promise(resolve => { const poll = () => host.querySelector('.loading-gate.is-ready') ? resolve() : setTimeout(poll, 20); poll(); });
-      host.querySelector('.loading-gate').click();
+      await new Promise(resolve => { const poll = () => document.querySelector('.loading-gate.is-ready') ? resolve() : setTimeout(poll, 20); poll(); });
+      document.querySelector('.loading-gate').click();
       const survived = await throwing.then(() => true, () => false);
       // Leaving the scene during the reading hold is not a read.
       const controller = new AbortController();
       const left = gate(300, { signal: controller.signal });
-      await new Promise(resolve => { const poll = () => host.querySelector('.loading-gate.is-ready') ? resolve() : setTimeout(poll, 20); poll(); });
+      await new Promise(resolve => { const poll = () => document.querySelector('.loading-gate.is-ready') ? resolve() : setTimeout(poll, 20); poll(); });
       controller.abort();
       const aborted = await left.then(() => false, error => error.name === 'AbortError');
       // No comic on screen (broken art): nothing to record.
@@ -423,10 +432,10 @@ await suite("loading-gate", async check => {
       const host = document.querySelector('#loading-demo');
       const src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"/>';
       const comics = [{ id: 'fixed-a', title: 'fixed-a', minChapter: 1, panels: [{ src, alt: 'one' }, { src, alt: 'two' }] }];
-      const ready = () => new Promise(resolve => { const poll = () => host.querySelector('.loading-gate.is-ready') ? resolve() : setTimeout(poll, 20); poll(); });
+      const ready = () => new Promise(resolve => { const poll = () => document.querySelector('.loading-gate.is-ready') ? resolve() : setTimeout(poll, 20); poll(); });
       let shown = false;
-      const observer = new MutationObserver(() => { if (host.querySelector('.loading-gate')) shown = true; });
-      observer.observe(host, { childList: true, subtree: true });
+      const observer = new MutationObserver(() => { if (document.querySelector('.loading-gate')) shown = true; });
+      observer.observe(document.body, { childList: true, subtree: true });
       const automated = comicLoadingRequired();
       localStorage.setItem('suien_loading_comics', 'wait');
       const waitMode = comicLoadingRequired();
@@ -438,8 +447,8 @@ await suite("loading-gate", async check => {
       const first = withLoading(async () => 'done', { host, comics, fixed: true,
         onRead: comic => calls.push('read:' + comic.id), onProceed: () => calls.push('proceed') });
       await ready();
-      const holding = !!host.querySelector('.loading-panels img') && calls.length === 0;
-      host.querySelector('.loading-gate').click();
+      const holding = !!document.querySelector('.loading-panels img') && calls.length === 0;
+      document.querySelector('.loading-gate').click();
       const value = await first;
       // A fixed point right after a read comic (a LOAD that reloads and resumes) does not stack a second one.
       shown = false;
@@ -471,10 +480,10 @@ await suite("loading-gate", async check => {
         localStorage.setItem('suien_loading_comics', mode);
         let ready = false;
         const observer = new MutationObserver(() => {
-          const gate = host.querySelector('.loading-gate.is-ready');
+          const gate = document.querySelector('.loading-gate.is-ready');
           if (gate && !ready) { ready = true; gate.click(); }
         });
-        observer.observe(host, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+        observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
         const started = performance.now();
         await withLoading(() => new Promise(resolve => setTimeout(resolve, 100)), { host, delayMs: 0, comics: comic(n) });
         observer.disconnect();
@@ -486,9 +495,8 @@ await suite("loading-gate", async check => {
     assert.equal(result.always.ready, true, 'A shown gate waits for its comic and holds for reading');
     assert(result.always.ms >= 1250, `The hold starts after the late art (600 ms) plus the reading guard, got ${result.always.ms} ms`);
   });
-  // The comic is a must for players: a comic whose art cannot be fetched gives way to the comic read last
-  // (already in the cache), and art handed over from the boot screen is used as it is (no second download).
-  await check("comic-always-shows", async page => {
+  // Boot hands over its already decoded art. A failed download shows progress without replaying a comic.
+  await check("comic-art-failure-and-boot-art-reuse", async page => {
     const result = await page.evaluate(async () => {
       const { withLoading, primeLoadingArt } = await import('./js/core/loading.js');
       localStorage.setItem('suien_loading_comics', 'always');
@@ -499,32 +507,36 @@ await suite("loading-gate", async check => {
       const readGate = async comics => {
         const reads = [];
         const gate = withLoading(async () => {}, { host, comics, fixed: true, onRead: comic => reads.push(comic.id) });
-        await new Promise(resolve => { const poll = () => host.querySelector('.loading-gate.is-ready') ? resolve() : setTimeout(poll, 20); poll(); });
-        const title = host.querySelector('.loading-comic-title')?.textContent;
-        const images = [...host.querySelectorAll('.loading-panels img')];
-        host.querySelector('.loading-gate').click();
+        await new Promise(resolve => { const poll = () => document.querySelector('.loading-gate.is-ready') ? resolve() : setTimeout(poll, 20); poll(); });
+        const title = document.querySelector('.loading-comic-title')?.textContent;
+        const images = [...document.querySelectorAll('.loading-panels img')];
+        document.querySelector('.loading-gate').click();
         await gate;
         return { title, reads: reads.join(), images };
       };
       const first = await readGate([ok('first')]);
       await new Promise(resolve => setTimeout(resolve, 2100)); // past the continuing gap
-      const fallback = await readGate([broken]);
-      await new Promise(resolve => setTimeout(resolve, 2100));
+      const fallbackReads = [];
+      let finish;
+      const fallback = withLoading(() => new Promise(resolve => { finish = resolve; }), {
+        host, comics: [broken], fixed: true, onRead: comic => fallbackReads.push(comic.id),
+      });
+      await new Promise(resolve => {
+        const poll = () => document.querySelector('.loading-gate .loading-blank-title') ? resolve() : setTimeout(poll, 20);
+        poll();
+      });
+      const fallbackImages = document.querySelectorAll('.loading-panels img').length;
+      finish();
+      await fallback;
       const primed = [new Image(), new Image()];
       primed.forEach(img => { img.src = src; });
       await Promise.all(primed.map(img => img.decode()));
       primeLoadingArt('boot-comic', primed);
       const reused = await readGate([{ ...ok('boot-comic'), panels: [{ src: src + '#a', alt: 'one' }, { src: src + '#b', alt: 'two' }] }]);
-      // The gate that goes on right after a read (continuing) shows the same decoded images at once: no blink.
-      let carried = null;
-      await withLoading(async () => {
-        const images = [...host.querySelectorAll('.loading-panels img')];
-        carried = !host.querySelector('.loading-card.is-waiting') && images.length === 2 && images.every((img, i) => img === reused.images[i]);
-      }, { host, comics: [ok('other')], delayMs: 0 });
-      return { first: first.title, fallback: fallback.title, fallbackRead: fallback.reads,
-        sameElements: reused.images.length === 2 && reused.images.every((img, i) => img === primed[i]), carried };
+      return { first: first.title, fallbackImages, fallbackReads, primedRead: reused.reads,
+        sameElements: reused.images.length === 2 && reused.images.every((img, i) => img === primed[i]) };
     });
-    assert.deepEqual(result, { first: 'first', fallback: 'first', fallbackRead: 'first', sameElements: true, carried: true });
+    assert.deepEqual(result, { first: 'first', fallbackImages: 0, fallbackReads: [], primedRead: 'boot-comic', sameElements: true });
   });
   await check("next-comic-is-fetched-ahead", async page => {
     const result = await page.evaluate(async () => {
@@ -587,12 +599,12 @@ await suite("loading-gate", async check => {
       const host = document.querySelector('#loading-demo');
       const src = new URL('slow-panel.svg', location.href).href;
       let imagesReceived = false;
-      const observer = new MutationObserver(() => { if (host.querySelector('.loading-panels img')) imagesReceived = true; });
-      observer.observe(host, { childList: true, subtree: true });
+      const observer = new MutationObserver(() => { if (document.querySelector('.loading-panels img')) imagesReceived = true; });
+      observer.observe(document.body, { childList: true, subtree: true });
       await withLoading(() => new Promise(resolve => setTimeout(resolve, 300)), { host, delayMs: 0,
         comics: [{ id: 'slow', title: 'slow', minChapter: 1, panels: [{ src, alt: 'one' }, { src, alt: 'two' }] }] });
       observer.disconnect();
-      return { imagesReceived, closed: !host.querySelector('.loading-gate') };
+      return { imagesReceived, closed: !document.querySelector('.loading-gate') };
     });
     assert.deepEqual(result, { imagesReceived: false, closed: true });
     // Let the deliberately slow successful response finish before closing the context.
@@ -615,13 +627,13 @@ await suite("loading-gate", async check => {
       controller.abort();
       const aborted = await pending.then(() => false, error => error.name === 'AbortError');
       release?.();
-      const restored = original.inert && host.getAttribute('aria-busy') === 'false' && !host.querySelector('.loading-gate');
+      const restored = original.inert && host.getAttribute('aria-busy') === 'false' && !document.querySelector('.loading-gate');
       original.inert = false;
       // Use valid SVG responses for successful images and an invalid data URL for a missing panel.
       const src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"/>';
       const invalid = [{ id: 'broken', title: 'broken', minChapter: 1, panels: [{ src, alt: 'one' }, { src: 'data:image/png,invalid', alt: 'two' }] }];
       await withLoading(() => new Promise(resolve => setTimeout(resolve, 300)), { host, delayMs: 0, comics: invalid });
-      const recovered = !host.querySelector('.loading-gate');
+      const recovered = !document.querySelector('.loading-gate');
       const spoiler = selectLoadingComic([{ ...invalid[0], minChapter: 3 }], { chapter: 1 }) === null;
       const wrongContext = selectLoadingComic([{ ...invalid[0], contexts: ['craft'] }], { context: 'travel' }) === null;
       const malformed = selectLoadingComic([{ ...invalid[0], panels: [] }]) === null;

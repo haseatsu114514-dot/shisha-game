@@ -25,7 +25,7 @@ export const TITLE_KEY_VISUALS = {
   hiyori: "title_art_hiyori_06_riverside_hoodie.png",
   samechan: "title_art_samechan_04_throne_pose.png",
   mashiro: "title_art_mashiro_05_rooftop_dusk_yawn.png",
-  minto: "title_art_minto_05_mint_cloud.png",
+  minto: "title_art_minto_01_cafe_welcome.png",
   rio: "title_art_rio_04_rainy_neon_umbrella.png",
   tsumugi: "title_art_tsumugi_04_painting_studio.png",
   sumi: "title_art_sumi_01_own_clay_bowl.png",
@@ -38,6 +38,7 @@ const EXTRA_MET_SIGNALS = {
   hiyori: (s) => !!s.flags?._hiyori_meeting_done, // core/axe-bar-discovery.js の等価扱い
   samechan: (s) => !!(s.contacts?.includes?.("samechan") || s.flags?._samechan_nickname_known || s.flags?._lime_contact_samechan), // core/data.js displayName の分岐
   tsumugi: (s) => (s.story?.tsumugi || 0) > 0, // chapters/tsumugi-story.js の等価扱い
+  tetsuko: (s) => (s.flags?._ch3_outings?.tetsuko || 0) >= 1, // 裏口で過ごした来訪記録（daily/roamers.js と同じ）
   // スミさんは勤務開始時から LIME 交換済みの上司で、名乗り記録（met）の対象外
   // （core/state.js の初期 contacts と core/data.js の ALWAYS_KNOWN が根拠）。連絡先にある＝すでに知っている相手として扱う。
   sumi: (s) => !!s.contacts?.includes?.("sumi"),

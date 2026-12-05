@@ -169,6 +169,8 @@ function dubai(lovers = ["minto"], pick = "minto", extra = {}) {
   value.flags._hiyori_tonari_return_done = true;
   assert(!hiyori.ready(value), "Needs a record of meeting Hiyori");
   value.met.hiyori = true;
+  assert(!hiyori.ready(value), "Hiyori roams only at night");
+  value.slot = 1;
   assert(hiyori.ready(value), "Can roam after the tonari reunion");
   delete value.flags._hiyori_tonari_return_done;
   assert(!hiyori.ready(value), "Meeting Hiyori before Chapter 5 is insufficient");

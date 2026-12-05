@@ -100,7 +100,8 @@ export function createTalkScene(frame) {
     const source = showId ? byId.get(showId) : null;
     const dialogue = activeDialogueId();
     const src = source ? (source.currentSrc || source.src) : "";
-    const sig = JSON.stringify([w, h, dialogue, speaker, showId, src]);
+    const face = source?.dataset.face || "normal";
+    const sig = JSON.stringify([w, h, dialogue, speaker, showId, src, face]);
     const liveId = (speaker && showId === speaker) ? speaker : null;
     if (!force && sig === castSig) return liveId;
     castSig = sig;
@@ -115,7 +116,7 @@ export function createTalkScene(frame) {
     if (source) {
       const id = source.dataset.speaker;
       keep.add(id);
-      const info = portraitInfo(id, source.dataset.face || "normal") || {};
+      const info = portraitInfo(id, face) || {};
       const c = { h: info.h || 0.9, b: info.b ?? 0.05, ax: info.ax ?? 0.5, scale: info.scale || 1 };
       const aspect = source.naturalWidth / source.naturalHeight || 896 / 1200;
       const scale = 1 + (c.scale - 1) * 0.6;
@@ -139,6 +140,7 @@ export function createTalkScene(frame) {
         img.src = nextSrc;
         img.classList.remove("hop"); void img.offsetWidth; img.classList.add("hop");
       }
+      img.dataset.face = face;
       img.classList.toggle("flip", flipped);
       img.style.transformOrigin = `${ax * 100}% 32%`;
       Object.assign(img.style, { height: `${imgH}px`, left: `${w * 0.5 - imgW * ax}px`, top: `${top}px` });
@@ -356,7 +358,7 @@ export function createTalkScene(frame) {
       cutin.replaceChildren(); cutin.hidden = true; cutinSig = "";
       diagram.replaceChildren(); diagram.hidden = true; diagramSig = "";
       frame.telop.append(name, glass, choices);
-      nameSig = castSig = choiceSig = "\u0000";
+      nameSig = castSig = choiceSig = "^@";
       actors.replaceChildren();
       bg.dataset.sig = "";
     },

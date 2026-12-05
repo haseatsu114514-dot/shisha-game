@@ -136,7 +136,7 @@ function makeFixture(opts = {}) {
     "../core/craft-version.js": { CRAFT_VERSIONS: craftVersion.CRAFT_VERSIONS, normalizeCraftVersion: craftVersion.normalizeCraftVersion },
     "../core/side-area.js": { refreshSideArea() {} },
     "../core/loading.js": { comicLoadingRequired: () => true, setLoadingComicsMode() {} },
-    "./save-transfer.js": { fullscreenButton: () => null, saveTransferRow: () => el("div") },
+    "./save-transfer.js": { fullscreenButton: () => null, openSaveTransfer: async () => {}, saveTransferRow: () => el("div") },
     "../chapters/ch1.js": { startNewGame: () => { calls.startNewGame++; }, resumeGame() {} },
     "../vn/engine.js": { clearLog() {} },
     "./gallery.js": { openGallery: async () => {} },
@@ -250,7 +250,7 @@ const META = (over = {}) => ({
   // 並び順: NEW GAME の次
   const menu = findByClass(fx.screens.at(-1).root, "title-menu");
   assert.deepEqual(menu.children.map((b) => b.dataset.test),
-    ["title-new", "title-next-cycle", "title-continue", "title-extra", "title-gallery", "title-config"]); // ロードは「つづきから」の行の中（EXT02）
+    ["title-new", "title-next-cycle", "title-continue", "title-gallery", "title-save-transfer", "title-config"]);
 }
 {
   // 解放済み・パッケージなし: ボタンは出るが開始できない

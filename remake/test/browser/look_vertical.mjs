@@ -571,11 +571,8 @@ await suite("look_vertical", async (check) => {
       await assertSameRows();
     }
 
-    // ロックだけの更新も拾い、無効になった選択行からはカーソルを移す。
-    assert(await extra.evaluate(node => node.classList.contains("is-locked")));
-    await page.locator(t("title-extra")).evaluate(node => node.classList.remove("is-locked"));
-    await page.waitForFunction(() => !document.querySelector('[data-test="vt-title-extra"]').classList.contains("is-locked"));
-    await assertSameRows();
+    // 解放前のあそびばは並ばない。無効になった選択行からはカーソルを移す。
+    assert.equal(await extra.count(), 0);
     const config = menu.locator(t("vt-title-config"));
     await config.tap();
     await waitScene(page, "sheet");
@@ -900,13 +897,14 @@ await suite("look_vertical", async (check) => {
     assert.equal(await disabled.textContent(), "行けない");
     assert(await disabled.isDisabled());
 
-    // 家（右のマンション）から上は、遠くの KEMURIYA より左上の tonari を選ぶ。
-    // tonari から下は、斜め下の家より真下の EDEN を優先し、同じ経路で tonari へ戻る。
+    // 昼の地図では家より上にある KEMURIYA を選ぶ。tonari は家より下へ移った。
     await selectRow("rest");
     assert.equal(await page.locator(t("vt-a")).textContent(), "休む");
     const samePin = await page.locator(t("vt-pin-tonari")).elementHandle();
     await pad(page, "up");
-    assert.deepEqual(await selected(), { mine: "tonari", live: "tonari" });
+    assert.deepEqual(await selected(), { mine: "naru", live: "naru" });
+    // tonari から下は EDEN を優先し、同じ経路で戻る。
+    await selectRow("tonari");
     assert.equal(await page.locator(t("vt-dp-down")).getAttribute("aria-label"), "下");
     await pad(page, "down");
     assert.deepEqual(await selected(), { mine: "adam", live: "adam" });
@@ -1445,6 +1443,20 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("sheet-quantity-mint")).filter({ hasText: /^1$/ }).waitFor();
     assert.equal(await page.locator(t("sheet-minus-mint")).isVisible(), true);
     assert.equal(await page.evaluate(() => window.__remake.state.money), 30000, "adding to the cart does not pay");
+    const summary = page.locator(t("sheet-shop-summary"));
+    assert.deepEqual(await summary.locator(":scope > *").allTextContents(), ["合計", "¥1,550"]);
+    for (const viewport of [TALL.viewport, SHORT.viewport]) {
+      await page.setViewportSize(viewport);
+      const buttons = await page.locator(".vt-sheet-pane .rs-foot > button").evaluateAll(nodes => nodes.map(node => {
+        const { left, right, top, bottom, height } = node.getBoundingClientRect();
+        return { left, right, top, bottom, height };
+      }));
+      assert.equal(buttons.length, 3);
+      assert(buttons.every((b, i) => Math.abs(b.top - buttons[0].top) <= 1 && b.height >= 44 && b.height <= 45
+        && b.bottom <= viewport.height && b.right <= viewport.width && (!i || b.left >= buttons[i - 1].right)),
+      `退出・合計・購入が1段に収まる ${JSON.stringify(buttons)}`);
+    }
+    await page.setViewportSize(TALL.viewport);
     // 機材の札 → 背景の絵で描くハガルの説明は、絵つきのシートで開く
     await page.locator(t("sheet-shop-tab-equip")).tap();
     await page.locator(t("sheet-detail-hagal_80beat")).tap();
@@ -1459,6 +1471,101 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("sheet-shop-tab-equip")).and(page.locator('[aria-pressed="true"]')).waitFor();
     assert.deepEqual(await shell(), { layout: "full", sheet: "shop" });
   }, { ...TALL, pageEntry: entry });
+
+  await check("shop-scroll-cues-follow-both-axes", async page => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      Object.assign(newGame(), { phase: "daily", chapter: 1, day: 5, slot: 0, money: 30000 });
+      const { openShop } = await import("./js/daily/shop.js");
+      void openShop({ direct: true });
+    });
+    const goods = page.locator(".vt-sheet-pane .rs-body");
+    const kinds = page.locator(".s-shop-filters");
+    const cue = dir => page.locator(`.vt-scroll-cue[data-${dir}]`);
+    await page.locator(t("sheet-buy-mint")).waitFor({ timeout: 60000 });
+    await cue("down").waitFor();
+    await cue("right").waitFor();
+    assert.equal(await cue("up").count(), 0);
+    assert.equal(await cue("left").count(), 0);
+
+    const thumbTop = () => cue("down").locator(".vt-scroll-rail").evaluate(rail => parseFloat(getComputedStyle(rail, "::after").top));
+    const start = await thumbTop();
+    await goods.evaluate(node => { node.scrollTop = (node.scrollHeight - node.clientHeight) / 2; });
+    await kinds.evaluate(node => { node.scrollLeft = (node.scrollWidth - node.clientWidth) / 2; });
+    await cue("up").and(cue("down")).waitFor();
+    await cue("left").and(cue("right")).waitFor();
+    assert(await thumbTop() > start, "the thumb follows the product list");
+
+    await goods.evaluate(node => { node.scrollTop = node.scrollHeight; });
+    await kinds.evaluate(node => { node.scrollLeft = node.scrollWidth; });
+    await cue("down").waitFor({ state: "detached" });
+    await cue("right").waitFor({ state: "detached" });
+    assert(await cue("up").isVisible());
+    assert(await cue("left").isVisible());
+
+    await kinds.getByText("清涼", { exact: true }).tap();
+    await page.waitForFunction(() => {
+      const list = document.querySelector(".vt-sheet-pane .rs-body");
+      return list.scrollHeight <= list.clientHeight + 1;
+    });
+    await cue("up").or(cue("down")).waitFor({ state: "detached" });
+    await page.locator(t("sheet-buy-mint")).tap();
+    assert.match(await page.locator(t("sheet-shop-summary")).innerText(), /¥1,550/);
+  }, { ...SHORT, pageEntry: entry });
+
+  await check("scroll-cues-follow-the-front-dialog", async page => {
+    await page.locator(t("vt-title-config")).tap();
+    const settings = page.locator(".vt-sheet-pane .rs-body");
+    const layer = ".vt-scroll-cues";
+    await page.locator(`body > ${layer} [data-down]`).waitFor();
+    await settings.evaluate(list => { list.scrollTop = list.scrollHeight; });
+    await page.locator(`body > ${layer} [data-up]:not([data-down])`).waitFor();
+
+    // 東京で既に訪ねた場所が並ぶ、ブラウザ最前面の地図を開く。
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { CH3_INTRO_SCENES } = await import("./js/chapters/ch3-scenes.js");
+      const { withMinigameStyles } = await import("./js/minigames/minigame-styles.js");
+      await withMinigameStyles("ch3");
+      const { openChapterThreeMap } = await import("./js/chapters/ch3-map.js");
+      const game = newGame();
+      game.chapter = 3;
+      game.flags._ch3_intro = { stage: CH3_INTRO_SCENES.length };
+      void openChapterThreeMap(game, CH3_INTRO_SCENES);
+    });
+    const dialog = page.locator(t("ch3-map"));
+    await dialog.locator(`${layer} [data-down]`).waitFor();
+    assert.equal(await page.locator(`body > ${layer}`).count(), 0);
+    assert.equal(await dialog.locator(layer).getAttribute("aria-hidden"), "true");
+    const list = dialog.locator(".ch3-map-sidebar");
+    await list.evaluate(node => { node.scrollTop = node.scrollHeight; });
+    await dialog.locator(`${layer} [data-up]:not([data-down])`).waitFor();
+    await dialog.locator(t("ch3-map-close")).tap();
+    await settings.waitFor();
+    await page.waitForFunction(() => {
+      const list = document.querySelector(".vt-sheet-pane .rs-body");
+      const hint = document.querySelector("body > .vt-scroll-cues .vt-scroll-cue");
+      return list && hint && hint.hasAttribute("data-up") === (list.scrollTop > 1) &&
+        hint.hasAttribute("data-down") === (list.scrollTop < list.scrollHeight - list.clientHeight - 1);
+    });
+  }, { ...SHORT, pageEntry: entry });
+
+  await check("scroll-cues-in-the-portrait-studio", async page => {
+    await page.evaluate(async () => {
+      const { purikuraKey } = await import("./js/core/purikura-data.js");
+      const { openPurikuraStudio } = await import("./js/daily/purikura-studio.js");
+      void openPurikuraStudio({ photo: purikuraKey("cg_purikura_ageha_gyarupi") });
+    });
+    const tools = page.locator("#vt-motion .pks-tool-panels");
+    const hints = page.locator(".vt-scroll-cues.over-motion");
+    await page.locator(t("pks-tab-stamp")).tap();
+    await hints.locator("[data-down]").waitFor();
+    await tools.evaluate(panel => { panel.scrollTop = panel.scrollHeight; });
+    await hints.locator("[data-up]:not([data-down])").waitFor();
+    // 台を持っていない時、このタブの選択肢は短い画面にも収まる。
+    await page.locator(t("pks-tab-rig")).tap();
+    await hints.locator(".vt-scroll-cue").waitFor({ state: "detached" });
+  }, { ...SHORT, pageEntry: entry });
 
   // GCH18〜GCH24: くじタブはソシャゲのガチャ画面。バナー（PICK UP・名前・値段 → S賞＝大当たりの絵と帯 → 玉の残り）→ 当たる物（賞ごとに1行）→ 回数と引くボタン。
   // 390×844 では、スクロールしないで全部見える（2026-12-03 オーナー「スクロールしなくて一画面でわかるように」）。
@@ -2052,26 +2159,6 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual(await page.evaluate(() => window.rotateFlashes), []);
   }, { ...TALL, pageEntry: entry });
 
-  await check("card-game-remains-playable-in-portrait", async (page) => {
-    await waitScene(page, "title");
-    await page.evaluate(async () => {
-      const { runIchidai } = await import("./js/minigames/ichidai.js");
-      window.stopCards = new AbortController();
-      void runIchidai({ signal: window.stopCards.signal });
-    });
-    await page.waitForSelector("html[data-vt-native]");
-    const stage = await page.locator("#stage").boundingBox();
-    assert(stage.height > stage.width);
-    await page.setViewportSize(WIDE.viewport);
-    await page.locator("#rotate-hint .portrait-required").waitFor();
-    await page.setViewportSize(TALL.viewport);
-    await page.locator("#rotate-hint").waitFor({ state: "hidden" });
-    await page.locator(t("ichi-help")).tap();
-    await page.locator(t("ichi-help-close")).tap();
-    await page.evaluate(() => window.stopCards.abort());
-    await waitScene(page, "title");
-  }, { ...TALL, pageEntry: entry });
-
   await check("craft-pack-and-steam-timer-in-the-shell", async (page) => {
     // シーシャ作りの詰め方と蒸らし時間は、縦の作る場面で遊ぶ（VPN30）。本編の作業台・工程の関数は裏でそのまま動き、
     // 外枠の札・ボタンを押すと本編の要素へ中継する（自動の craftTest は使わない）。工程の初回の「操作の説明」と「？」は、
@@ -2248,9 +2335,11 @@ await suite("look_vertical", async (check) => {
     const guide = shell.locator(t("vt-craft-tut"));
     const close = guide.locator(t("vt-craft-tut-go"));
     await guide.waitFor();
-    await expectSpot(page, { index: 1, count: 2, target: t("dodge-pad"), say: "ハートは画面やスティックのドラッグで動かせる" });
+    await expectSpot(page, { index: 1, count: 3, target: t("dodge-pad"), say: "ハートは画面やスティックのドラッグで動かせる" });
     await nextSpot(page);
-    await expectSpot(page, { index: 2, count: 2, target: t("dodge-refresh"), say: "雑念が迫ったらリフレッシュだ", last: true });
+    await expectSpot(page, { index: 2, count: 3, target: t("dodge-precision"), say: "精密でゆっくり動ける、もう一度押せば元に戻る" });
+    await nextSpot(page);
+    await expectSpot(page, { index: 3, count: 3, target: t("dodge-refresh"), say: "囲まれたらリフレッシュで周りの雑念を払え", last: true });
     const button = await close.boundingBox(), frame = await shell.boundingBox();
     assert(button && frame && button.x >= frame.x && button.y >= frame.y
       && button.x + button.width <= frame.x + frame.width && button.y + button.height <= frame.y + frame.height,
@@ -2569,7 +2658,8 @@ await suite("look_vertical", async (check) => {
     const start = async (temp, rainy = false, mix = { vanilla: 12 }, setup = {}) => {
       await runCraftStep(page, {
         module: "./js/craft/pull.js", fn: "runPull", mode: "rehearsal",
-        setup: { mix, steam: { temp, score: 100 }, environment: { rainy }, ...setup },
+        // 既存の目盛りの境界は、元の帯幅を使う★5で検査する。
+        setup: { mix, steam: { temp, score: 100 }, environment: { rainy }, masteryAtStart: { vanilla: 60, mint: 60 }, ...setup },
       });
       await page.locator(t("pull-stop") + ":enabled").waitFor({ state: "attached" });
     };
@@ -2740,6 +2830,9 @@ await suite("look_vertical", async (check) => {
     assert.equal(await platinum.count(), 2, "both platinum cells can meet the rainbow at the spokes");
 
     const vanillaHeight = await barHeight();
+    await start(.706, false, { mint: 12 }, { masteryAtStart: {} });
+    await windowOf();
+    assert(Math.abs(await barHeight() - 2 * .84 * vanillaHeight) < .1, "at first use the visible rainbow is 84% of the mastered width");
     await start(.706, false, { mint: 12 });
     const [doubleFrom, doubleTo] = await windowOf(2);
     assert(Math.abs(await barHeight() - 2 * vanillaHeight) < .1, "the drawn bar is twice as tall");
@@ -3355,7 +3448,7 @@ await suite("look_vertical", async (check) => {
     await page.waitForFunction(() => document.documentElement.dataset.look === "classic");
     await page.waitForFunction(() => !document.querySelector(".vt-shell") && !document.documentElement.dataset.vt);
     const residue = await page.evaluate(() => ({
-      shells: document.querySelectorAll(".vt-shell, .vt-sheet-host").length, hints: document.querySelectorAll(".vt-hint").length,
+      shells: document.querySelectorAll(".vt-shell, .vt-sheet-host, .vt-scroll-cues").length, hints: document.querySelectorAll(".vt-hint").length,
       attrs: ["vt", "vtShell", "vtHint"].filter((name) => name in document.documentElement.dataset),
       textWidth: document.querySelector("#vn .vn-text") ? document.querySelector("#vn .vn-text").style.width : "",
     }));

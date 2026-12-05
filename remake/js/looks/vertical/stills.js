@@ -66,9 +66,6 @@ export const PORTRAIT_STILLS = new Set([
 /** 登録・配線済みだが画像ファイル（remake/img/cgs/portrait/<id>.webp）が未着地のスチル。画像を追加したらここから外す。 */
 export const PENDING_PORTRAIT_STILLS = new Set([
   "cg_hiyori_minto_seat",
-  // 第5章の修羅場の反応（Issue #4690。絵は未生成）
-  "cg_ch5_shuraba_rio", "cg_ch5_shuraba_mashiro", "cg_ch5_shuraba_samechan", "cg_ch5_shuraba_minto",
-  "cg_ch5_shuraba_ageha", "cg_ch5_shuraba_hiyori", "cg_ch5_shuraba_tsumugi", "cg_ch5_shuraba_noor",
 ]);
 
 /** 縦の絵の URL（無ければ null。画像未着地のスチルも 404 や空白表示を防ぐため null を返す） */

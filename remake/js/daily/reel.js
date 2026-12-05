@@ -1,5 +1,5 @@
 // MOKUMOKUパッキー — 謎のマスコット「パッキー」のスロット（日常リール）。
-// 仕様の正典は docs/spec/pakki_slot_spec.md。役・確率・天井・裏確変は旧版と同一。
+// 仕様の正典は docs/spec/pakki_slot_spec.md。
 // 旧成長の報酬は通常1Pの育成に合わせ、REG16/BIG24/フリーズ36P（2026-10-08 PF24）。
 // 新成長が有効なら、能力Pの代わりに当たり役の経験値（core/growth.js）を入れる。
 //
@@ -18,7 +18,7 @@ import { DB, faceIconUrl } from "../core/data.js";
 import { SE } from "../core/audio.js";
 import { growthEnabled, awardSlotExp, levelForExp, totalExpFor, expToNext } from "../core/growth.js";
 
-// ================================================================ 純粋コア（抽選は旧版と同一）
+// ================================================================ 抽選
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -49,9 +49,16 @@ const PEKA = ["reg", "big", "freeze", "rare"];
 const CHERRY_OVERLAP = { chance: 0.0625, bigShare: 0.45 };
 // 出目で期待度を分ける。角チェリー全体では従来の重複率、単独の形では約半分。
 const SINGLE_CHERRY_RATE = { overlap: 0.75, alone: 0.05 };
-// フリーズは第1章（約25〜30回転）でも出会えるかもしれない程度（2026-10-16 オーナー回答・#621）。
-// 総回転12からベース1/250、22回転を過ぎて未取得なら1/40。1セーブ1回まで。
-const FREEZE_CONTROL = { warmupSpins: 12, baseWeight: 4, pityAt: 22, pityWeight: 25, maxPerSave: 1 };
+// 最初の32回転は抑え、長く未当選のときだけ救済する。確定回転はセーブのシードで分ける。
+const FREEZE_CONTROL = {
+  warmupSpins: 32, baseWeight: 4, pityAt: 80, pityWeight: 10,
+  guaranteeFrom: 100, guaranteeTo: 120, maxPerSave: 1,
+};
+function freezeGuaranteeSpin(seed) {
+  const { guaranteeFrom, guaranteeTo } = FREEZE_CONTROL;
+  const rng = mulberry32((seed ^ 0x4cd7f529) >>> 0);
+  return guaranteeFrom + Math.floor(rng() * (guaranteeTo - guaranteeFrom + 1));
+}
 // 設定1〜6（#621）。週替わり・章替わりの抽選回数とシードで決まる＝ロードしても変わらない。
 // weight=引き直しの出やすさ（低設定が多めのホール配分）。reg/big=ボーナスの出やすさの倍率、bell=ベルのweight。
 // 配分の平均で今までの出方とほぼ同じになるようにしてある（裏確変・天井はそのまま効く）。
@@ -230,6 +237,8 @@ function effectiveTable(st) {
 
 function rollRole(rng, st) {
   if (st.bonusGap >= CEILING.mainRun) return pickWeighted(rng, ROLES.filter((r) => r.id === "reg" || r.id === "big"));
+  if (st.freezeCount < FREEZE_CONTROL.maxPerSave && st.count + 1 >= FREEZE_CONTROL.guaranteeFrom
+    && st.count + 1 >= freezeGuaranteeSpin(st.seed)) return "freeze";
   let role = pickWeighted(rng, effectiveTable(st));
   if (role === "miss" && st.missRun >= CEILING.zoneRun) {
     role = pickWeighted(rng, ROLES.filter((r) => !["miss", "freeze", "rare"].includes(r.id)));
@@ -385,7 +394,7 @@ function updatePendingStops(r, seed) {
 function rollAt(reel) {
   const rng = rngFor(reel.seed, reel.count);
   const st = {
-    count: reel.count, missRun: reel.missRun, bonusGap: reel.bonusGap,
+    seed: reel.seed, count: reel.count, missRun: reel.missRun, bonusGap: reel.bonusGap,
     zoneLeft: reel.zoneLeft, bonusCount: reel.bonusCount || 0, freezeCount: reel.freezeCount || 0,
     recent: recentWindow(reel.recent),
     setting: ensureSetting(reel),

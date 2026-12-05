@@ -128,6 +128,43 @@ body[data-scene-mood="dread"] #bg::after { content: ""; position: absolute; inse
 .portrait.enter { opacity: 0; translate: 0 24px; }
 .vn-skip .portrait { transition: none; }
 
+/* つむぎの二つのヤンデレ顔に、立ち絵の輪郭に沿って赤紫の力が立ち上る。 */
+.vn-portraits:has(> .portrait[data-speaker="tsumugi"][data-pos="left"]:is([data-face="yandere"], [data-face="baito_yandere"])) { --aura-x: 30%; }
+.vn-portraits:has(> .portrait[data-speaker="tsumugi"][data-pos="right"]:is([data-face="yandere"], [data-face="baito_yandere"])) { --aura-x: 70%; }
+.vn-portraits:has(> .portrait[data-speaker="tsumugi"]:is([data-face="yandere"], [data-face="baito_yandere"]):not(.enter))::before,
+.vt-actors:has(> .vt-actor[data-id="tsumugi"]:is([data-face="yandere"], [data-face="baito_yandere"]):not(.enter, .leave))::before {
+  content: "";
+  position: absolute;
+  top: 23%;
+  left: var(--aura-x, 50%);
+  width: min(36%, 425px);
+  height: 64%;
+  background: url("../img/vn/tsumugi-yandere-aura.webp") center / 100% 100% no-repeat;
+  mask-image: linear-gradient(transparent 2%, #000 27%);
+  pointer-events: none;
+  opacity: 0.72;
+  transform: translateX(-50%);
+  animation: vn-aura-in 0.28s ease-out, vn-aura-rise 1.65s ease-in-out infinite alternate;
+  transform-origin: center bottom;
+  transition: left 0.35s var(--ease-out);
+}
+.vt-actors:has(> .vt-actor[data-id="tsumugi"]:is([data-face="yandere"], [data-face="baito_yandere"]):not(.enter, .leave))::before {
+  top: 16%;
+  width: 94%;
+  height: 69%;
+}
+@keyframes vn-aura-in { from { opacity: 0; } }
+@keyframes vn-aura-rise {
+  0% { translate: 0 1%; scale: 0.98 0.98; }
+  45% { translate: 0 -0.8%; scale: 1.025 1.01; }
+  100% { translate: 0 -3%; scale: 1 1.055; }
+}
+body.reduce-shake :is(.vn-portraits, .vt-actors)::before { animation: none; transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.vn-portraits, .vt-actors)::before { animation: none !important; transition: none; }
+}
+
+
 .vn-scent {
   position: absolute;
   inset: 0;
@@ -756,7 +793,7 @@ body:not(:root) .vn-choices:has(> .vn-choice:nth-child(6)) > .vn-choice {
   text-align: left;
   transition: transform 0.2s var(--ease-out), color 0.2s;
 }
-.title-item:disabled, .title-item.is-locked { opacity: 0.35; --title-item-o: 0.35; cursor: default; }
+.title-item:disabled { opacity: 0.35; --title-item-o: 0.35; cursor: default; }
 .ti-en { font-family: var(--font); font-size: 26px; line-height: 1.25; letter-spacing: 0.16em; }
 .ti-ja { font-size: 15px; color: var(--text-dim); letter-spacing: 0.04em; }
 /* 「つづきから」に添える、いちばん新しいセーブの章と日付（開く前に、どこから再開するかが分かる）。主文の下の行。 */
@@ -780,24 +817,31 @@ body:not(:root) .vn-choices:has(> .vn-choice:nth-child(6)) > .vn-choice {
 @media (pointer: coarse) and (hover: none) {
   .title:not(:root) :is(.ti-ja, .ti-note) { font-size: max(15px, calc(11.2px / var(--k, 1))); }
 }
-/* 5行ではロゴの前後を詰め、NEXT CYCLE が出る6行ではロゴと行間も縮める。 */
+/* 5行ではロゴの前後を詰め、EXTRA や NEXT CYCLE で6行になるとロゴと行間も縮める。 */
 .title:not(:root) .title-left:has(.title-menu > :nth-child(5)) { top: 16px; }
 .title:not(:root) .title-left:has(.title-menu > :nth-child(5)) .title-brand { height: 200px; }
 .title:not(:root) .title-left:has(.title-menu > :nth-child(5)) .title-logo { top: 20px; }
 .title:not(:root) .title-left:has(.title-menu > :nth-child(6)) .title-brand { height: 144px; }
 .title:not(:root) .title-left:has(.title-menu > :nth-child(6)) .title-logo { top: 4px; width: 416px; }
 .title-menu:has(> :nth-child(6)) { gap: 10px; margin-top: 12px; }
+/* 7行では、タップできる高さを保ってロゴの高さだけを詰める。 */
+.title:not(:root) .title-left:has(.title-menu > :nth-child(7)) { bottom: 8px; }
+.title:not(:root) .title-left:has(.title-menu > :nth-child(7)) .title-brand { min-height: 0; }
+.title:not(:root) .title-left:has(.title-menu > :nth-child(7)) .title-logo {
+  width: auto; height: calc(100% - 4px); max-width: 416px; object-fit: contain; object-position: left center;
+}
+.title-menu:has(> :nth-child(7)) { flex-shrink: 0; }
 /* 選んでいる行（.is-current）はいつも1つ。開いた時はおすすめの行に付き、マウス・Tab・↑↓で動く（scenes/title.js）。
    マウスを乗せた行・フォーカスのある行も同じ見た目（script が is-current をそこへ移すので、2行が同時に光ることはない）。 */
-.title-item:is(.is-current, :hover, :focus-visible):not(:disabled, .is-locked) { color: var(--gold-hi); transform: translateX(10px); outline: none; }
+.title-item:is(.is-current, :hover, :focus-visible):not(:disabled) { color: var(--gold-hi); transform: translateX(10px); outline: none; }
 /* 印（◆）は行の左の余白に出す（主文と、その下の添え書きの左端をそろえたまま）。 */
 .ti-en { position: relative; }
-.title-item:is(.is-current, :hover):not(:disabled, .is-locked) .ti-en::before { content: "◆"; position: absolute; right: 100%; top: 50%; margin-right: 12px; translate: 0 -50%; font-size: 16px; letter-spacing: 0; color: var(--gold); }
+.title-item:is(.is-current, :hover):not(:disabled) .ti-en::before { content: "◆"; position: absolute; right: 100%; top: 50%; margin-right: 12px; translate: 0 -50%; font-size: 16px; letter-spacing: 0; color: var(--gold); }
 /* 押した行は一瞬白く光る（決定の手応え。確認の小窓や煙の幕より先に出る）。 */
 .title-item.is-picked:not(:disabled) .ti-en { animation: title-pick 0.32s ease-out; }
 @keyframes title-pick { 0% { color: #fff; text-shadow: 0 0 18px rgba(255, 226, 166, 0.95); } 100% { text-shadow: 0 0 0 rgba(255, 226, 166, 0); } }
 /* 行の登場は、タイトルの絵が置けてから（.art-in）はじめ、ロゴの見せ場（〜0.77s）が済んでから始める。
-   始まるまでは行を出さない（タイトルより先にUIが見えないように。#4804）。行は 70ms 間隔、最後の6行目まで約1.54秒で完了する。 */
+   始まるまでは行を出さない（タイトルより先にUIが見えないように。#4804）。行は 70ms 間隔、7行目まで約1.61秒で完了する。 */
 .title.enter:not(.is-ready) .title-item { opacity: 0; }
 .title.enter.art-in:not(.is-ready) .title-item { animation: title-item-in 0.34s calc(0.85s + (var(--title-row, 0) * 0.07s)) var(--ease-out) both; }
 .title.enter .title-item:nth-child(2) { --title-row: 1; }
@@ -805,6 +849,7 @@ body:not(:root) .vn-choices:has(> .vn-choice:nth-child(6)) > .vn-choice {
 .title.enter .title-item:nth-child(4) { --title-row: 3; }
 .title.enter .title-item:nth-child(5) { --title-row: 4; }
 .title.enter .title-item:nth-child(6) { --title-row: 5; }
+.title.enter .title-item:nth-child(7) { --title-row: 6; }
 @keyframes title-item-in { from { opacity: 0; translate: 0 8px; } to { opacity: var(--title-item-o, 1); translate: 0 0; } }
 .title-ver { position: absolute; right: 20px; bottom: 20px; z-index: 2; font-size: max(13px, calc(11.2px / var(--k, 1))); letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.55); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
@@ -3044,8 +3089,9 @@ body:not(:root) .map .map-notice { font-size: max(14px, var(--mui-text)); }
 /* ---------------------------------------------------------------- 全画面・セーブの引っ越し（#2856）
    スマホ横持ち（844×390 で約0.54倍）でも実寸11px・38px以上になるよう、ゲーム内の寸法を大きめに取る。 */
 .xfer-btns { display: inline-flex; gap: 10px; align-items: center; }
+.xfer-row .xfer-btns { flex-wrap: wrap; }
 .btn.xfer-btn { min-width: 0; min-height: 84px; padding: 8px 22px; font-size: 26px; align-items: center; justify-content: center; text-align: center; }
-.btn.xfer-btn.xfer-q { width: 84px; padding: 0; border-radius: 50%; }
+.btn.xfer-btn.xfer-q { flex: none; width: 84px; padding: 0; border-radius: 50%; }
 .dm-system .btn.xfer-btn { min-height: 84px; font-size: 26px; }
 .xfer-layer { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; }
 .xfer-layer .modal-backdrop { position: absolute; inset: 0; }

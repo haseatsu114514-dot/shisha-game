@@ -255,12 +255,13 @@ export function openTetsukoTime(options = {}) {
 async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCurrent = () => true, signal = null } = {}) {
   const idle = { meaningful: false, visitKey };
   if (signal?.aborted || !isCurrent() || !value) return idle;
-  const [{ el }, ui, audio, data, kit] = await Promise.all([
+  const [{ el }, ui, audio, data, kit, { addActivityTutorial, activityTutorialPortrait }] = await Promise.all([
     import("../core/util.js"),
     import("../core/ui.js"),
     import("../core/audio.js"),
     import("../core/data.js"),
     import("../core/transition-kit.js"),
+    import("../core/activity-tutorial.js"),
   ]);
   if (signal?.aborted || !isCurrent() || tetsukoPlayedToday(value)) return idle;
   const tod = value.slot >= 1 ? "night" : "day";
@@ -280,7 +281,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
   const moodText = moodLabel(moodById(session.mood), session.stage);
 
   return await new Promise(resolve => {
-    let done = false, leaving = false, wrapping = false, mounted = false, panel = null, pauseDialog = null;
+    let done = false, leaving = false, wrapping = false, mounted = false, panel = null, pauseDialog = null, tutorial;
     let farewellTimer = 0, farewellUntil = 0;
     let timer = 0, stepTimer = 0, fxTimer = 0, purrTimer = 0, walkTimer = 0, stillTimer = 0, heldTimer = 0, flashTimer = 0, quietUntil = 0;
     let capTimer = 0, peakTimer = 0, peakGlowTimer = 0, pounceTimer = 0, ghostTimer = 0, joyTimer = 0, wishTimer = 0, peerTimer = 0, artTimer = 0;
@@ -385,6 +386,16 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       "aria-label": TETSUKO_TIME.title,
     }, [yard, status, tools, caption, dock, drawer, book, help, ...theme.nodes]);
 
+    const tutorialSteps = [
+      { target: cat, text: "てつこちゃん、頭やあごをそっとなでてみてねぇ" },
+      { target: dockButtons.play, text: "じゃらしは指で動かせるよ。先っぽを追いかけてくるの" },
+      { target: joyBar, text: "ハートは今日のごきげん。嫌がったら、そばで待ってあげてねぇ" },
+      { target: turnBar, text: "丸は、てつこちゃんが付き合ってくれる残りの回数だよ" },
+      { target: shot, text: `ハートが${PHOTO_HEARTS}つあれば、しぐさを撮らせてくれるよぉ` },
+      { target: bookButton, text: "写真や見つけたしぐさは、てつこ手帳に残るよ" },
+      { target: backButton, text: "帰る時のハートが多いほど、てつこちゃんと仲良くなれるよぉ" },
+    ];
+
     // -- 表示の更新
     const slotOf = id => SLOTS.find(slot => session.props[slot] === id) || null;
     const noteInput = () => { lastInputAt = Date.now(); if (!ghost.hidden) ghost.hidden = true; clearTimeout(ghostTimer); };
@@ -474,7 +485,16 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       yard.style.setProperty("--cam-y", `${Math.round(next.y)}px`);
       if (cut) { void yard.offsetWidth; delete yard.dataset.cam; }
     }
-    const aimWhenShown = () => { if (done) return; if (host.isConnected) aimCamera({ cut: true }); else requestAnimationFrame(aimWhenShown); };
+    const aimWhenShown = () => {
+      if (done) return;
+      if (!host.isConnected) { requestAnimationFrame(aimWhenShown); return; }
+      aimCamera({ cut: true });
+      tutorial = addActivityTutorial(host, {
+        id: TETSUKO_TIME.id, speaker: "mashiro", name: "ましろ", face: data.faceIconUrl("mashiro", value) ?? undefined,
+        steps: tutorialSteps, mount: layers.screen, signal,
+        onClose: () => { noteInput(); schedule(); },
+      });
+    };
     // 舞台の座標 → 画面（1280×720）の座標（手帳へ飛ぶ写真など、舞台の外に出す物の位置）
     const onScreen = point => {
       const rect = camPlay.getBoundingClientRect(), frame = host.getBoundingClientRect();
@@ -772,7 +792,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       let index = 0;
       const next = () => {
         if (done) return;
-        if (panel || document.hidden) { stepTimer = setTimeout(next, 250); return; }
+        if (panel || tutorial?.showing || document.hidden) { stepTimer = setTimeout(next, 250); return; }
         if (index < steps.length) {
           const step = steps[index++];
           session.cat = { spot: step.spot, pose: step.pose, face: step.face, inside: null, flip: false, art: step.art || null };
@@ -1154,7 +1174,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     }
     function firePeak() {
       if (done || leaving) return;
-      if (panel || pouncing || held || document.hidden) { peakTimer = setTimeout(firePeak, 400); return; }
+      if (panel || tutorial?.showing || pouncing || held || document.hidden) { peakTimer = setTimeout(firePeak, 400); return; }
       const reaction = peakReaction(session);
       if (!reaction) return;
       clearTimeout(stepTimer);
@@ -1171,7 +1191,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     }
     function fireWrapUp() {
       if (done || leaving) return;
-      if (panel || pouncing || held || document.hidden) { peakTimer = setTimeout(fireWrapUp, 400); return; }
+      if (panel || tutorial?.showing || pouncing || held || document.hidden) { peakTimer = setTimeout(fireWrapUp, 400); return; }
       const reaction = wrapUpReaction(session);
       if (!reaction) return;
       clearTimeout(stepTimer);
@@ -1206,7 +1226,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       // LOAD などで画面が差し替わったら、ここで閉じる（確定しない）。
       if (host.isConnected) mounted = true;
       if (!isCurrent() || (mounted && !host.isConnected)) { finish(true); return; }
-      if (leaving || wrapping || panel || held || pouncing || stroke || document.hidden || Date.now() < quietUntil) { schedule(); return; }
+      if (leaving || wrapping || panel || tutorial?.showing || held || pouncing || stroke || document.hidden || Date.now() < quietUntil) { schedule(); return; }
       // 見つけたばかりのしぐさは、写真を撮れるようにしばらく保つ（その間も体は小さく動き、おねだりは出る）。
       const reaction = autonomous(session, { idle: Date.now() - lastInputAt >= WATCH_IDLE_MS, holding: Date.now() < photoUntil });
       if (reaction.quiet) life();
@@ -1442,7 +1462,12 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       panel = "help"; host.dataset.panel = "help";
       clearTimeout(stillTimer); stroke = null;
       help.hidden = false;
-      help.replaceChildren(helpCard({ el, icon, mood: moodText, onClose: () => { SE.cancel?.(); closePanel(); } }));
+      const onReplay = tutorial && !wrapping && activityTutorialPortrait() ? () => {
+        closePanel();
+        helpButton.focus({ preventScroll: true });
+        tutorial.open();
+      } : null;
+      help.replaceChildren(helpCard({ el, icon, mood: moodText, onReplay, onClose: () => { SE.cancel?.(); closePanel(); } }));
       renderButtons();
     }
     function closePanelQuietly() {
@@ -1462,6 +1487,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       schedule();
     }
     const onKey = event => {
+      if (tutorial?.showing) return;
       if (event.key === "Escape") {
         if (pauseDialog?.open || done || leaving || event.defaultPrevented || !host.isConnected || !isCurrent()
             || layers.modal?.classList.contains("show")) return;
@@ -1530,6 +1556,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       clearInterval(stepFrames);
       cancelAnimationFrame(toyFrame); cancelAnimationFrame(heldFrame);
       motion?.cancel();
+      tutorial?.destroy();
       theme.stop();
       window.removeEventListener("pagehide", abort);
       window.removeEventListener("keydown", onKey);
@@ -1554,7 +1581,9 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     theme.start(host);
     audio.playBgm("bgm_tetsuko_time");
     // 通いはじめの人には、なでる手の手本を少しだけ見せる（触ると消える）。
-    if (!reduced && session.sessions < 2) ghostTimer = setTimeout(() => { if (!done && Date.now() - lastInputAt >= GHOST_MS - 50) ghost.hidden = false; }, GHOST_MS);
+    if (!reduced && session.sessions < 2) ghostTimer = setTimeout(() => {
+      if (!done && !tutorial?.showing && Date.now() - lastInputAt >= GHOST_MS - 50) ghost.hidden = false;
+    }, GHOST_MS);
     lastInputAt = Date.now();
     schedule();
   });

@@ -14,11 +14,12 @@ const near = (actual, expected, label = "") => assert(Math.abs(actual - expected
 const checkModel = (cs, expected, catalog, width = 1.04) => {
   const bands = temperatureBands(cs, catalog);
   near(bands.t, expected, "t");
-  // 幅はモードごとの設定。緑と虹は配合ごとの理想温度を中心にする。
+  // 幅はモードと熟練度で変わる。ここでは開始時の熟練度で比べる。
   const tight = cs?.mode === "tutorial" ? 1 : BAND_TIGHTNESS;
+  const scale = tight * width * .84;
   const center = .54 * expected + .055;
-  bands.ideal.forEach((value, i) => near(value, center + (i ? 1 : -1) * .1416 * tight * width, "ideal"));
-  bands.optimal.forEach((value, i) => near(value, center + (i ? 1 : -1) * .05 * tight * width, "optimal"));
+  bands.ideal.forEach((value, i) => near(value, center + (i ? 1 : -1) * .1416 * scale, "ideal"));
+  bands.optimal.forEach((value, i) => near(value, center + (i ? 1 : -1) * .05 * scale, "optimal"));
   near(bands.center, center, "center");
   for (const band of [bands.ideal, bands.optimal]) assert(band.every(Number.isFinite) && band[1] > band[0] && band[0] > 0);
   return bands;
@@ -30,14 +31,14 @@ const vanilla = checkModel({ mix: { vanilla: 12 } }, .8);
 const apple = checkModel({ mix: { double_apple: 12 } }, 1);
 const mint = checkModel({ mix: { mint: 12 } }, 1.2);
 assert.equal(BAND_TIGHTNESS, .7, "本番の適温帯の基準幅は0.7倍");
-near(vanilla.ideal[0], .3839152); near(vanilla.ideal[1], .5900848);
-near(vanilla.optimal[0], .4506); near(vanilla.optimal[1], .5234);
-near(mint.ideal[0], .5999152); near(mint.ideal[1], .8060848);
-near(mint.optimal[0], .6666); near(mint.optimal[1], .7394);
-// レッスンでは適温 ±.1416、採点の最適温 ±.05 に道具の幅補正を掛ける。
+near(vanilla.ideal[0], .400408768); near(vanilla.ideal[1], .573591232);
+near(vanilla.optimal[0], .456424); near(vanilla.optimal[1], .517576);
+near(mint.ideal[0], .616408768); near(mint.ideal[1], .789591232);
+near(mint.optimal[0], .672424); near(mint.optimal[1], .733576);
+// レッスンは本番の幅補正を外し、道具と熟練度の補正を掛ける。
 const lessonVanilla = checkModel({ mode: "tutorial", mix: { vanilla: 12 } }, .8);
-near(lessonVanilla.ideal[0], .339736); near(lessonVanilla.ideal[1], .634264);
-near(lessonVanilla.optimal[0], .435); near(lessonVanilla.optimal[1], .539);
+near(lessonVanilla.ideal[0], .36329824); near(lessonVanilla.ideal[1], .61070176);
+near(lessonVanilla.optimal[0], .44332); near(lessonVanilla.optimal[1], .53068);
 console.log("[mix temperature] PASS: every real flavor, including vanilla / AF apple / AF mint examples");
 
 checkModel({ mix: { vanilla: 9, mint: 3 } }, .9);
@@ -139,11 +140,35 @@ assertCenteredBands(temperatureBands({ mix: { mint: 10, vanilla: 2 }, leaf: { dm
 console.log(`[mix temperature] PASS: ${boundaryCases} inclusive green/rainbow edges; ${rainbowCases} mixes all show a rainbow that widens with expressive leaves`);
 
 assert.deepEqual([DANGER_TEMP, BURST_TEMP, COLD_OUT], [.90, 1, .06]);
-const hottestLesson = temperatureBands({ mode: "tutorial", mix: { absal_mint: 12 },
-  equip: { bowl: "nightside_premier_hagal", hms: "tanukish_lid", charcoal: "dense_flat_charcoal" } });
+const hotLesson = { mode: "tutorial", mix: { absal_mint: 12 },
+  equip: { bowl: "nightside_premier_hagal", hms: "tanukish_lid", charcoal: "dense_flat_charcoal" } };
+const hottestLesson = temperatureBands({ ...hotLesson, masteryAtStart: { mint: 60 } });
 near(hottestLesson.ideal[1], .899999);
 assertCenteredBands(hottestLesson);
 assert.equal(isIdealTemperature(DANGER_TEMP, hottestLesson), false);
+
+const widthsOf = ({ rainbow, nearRainbow, ideal, optimal }) => [
+  rainbow[1] - rainbow[0], rainbow[0] - nearRainbow[0], nearRainbow[0] - ideal[0], optimal[1] - optimal[0],
+];
+const assertWidthScale = (bands, baseline, scale) => {
+  near(bands.center, baseline.center, "mastery leaves the target temperature unchanged");
+  widthsOf(bands).forEach((width, i) => near(width, widthsOf(baseline)[i] * scale, "mastery scales every band"));
+  assertCenteredBands(bands);
+};
+for (const session of [{ mode: "tournament", mix: { dobaj_mint: 12 } }, hotLesson]) {
+  const mastered = temperatureBands({ ...session, masteryAtStart: { mint: 60 } });
+  for (const [experience, scale] of [[0, .84], [6, .88], [18, .92], [36, .96], [60, 1]]) {
+    assertWidthScale(temperatureBands({ ...session, masteryAtStart: { mint: experience } }), mastered, scale);
+  }
+}
+const mixedSession = { mode: "rehearsal", mix: { mint: 3, vanilla: 9 } };
+const masteredMix = temperatureBands({ ...mixedSession, masteryAtStart: { mint: 60, vanilla: 60 } });
+assertWidthScale(temperatureBands({ ...mixedSession, masteryAtStart: { mint: 60 } }), masteredMix, .88);
+const sameAmount = temperatureBands({ ...mixedSession, masteryAtStart: { mint: 60, vanilla: 60 },
+  mix: { mint: 60, vanilla: 180 } });
+assert.deepEqual(sameAmount, masteredMix);
+console.log("[mix temperature] PASS: all bands widen by mastery, including shared families, mixed grams and capped lesson heat");
+
 for (const bands of [vanilla, apple, mint, ...flavors.map(f => temperatureBands({ mix: { [f.id]: 12 } }))]) {
   assert.equal(thermalBand(.90, bands).id, "inferno");
   assert.equal(thermalBand(.8999, bands).id, "fire");
@@ -197,7 +222,7 @@ console.log(`[mix temperature] PASS: ${widthCases} Dobaj width samples, infinite
 const catalog = { a: { maker: "af", heat_tolerance: 1 }, b: { maker: "nightside", heat_tolerance: 1 },
   c: { maker: "af", heat_tolerance: 1.2 } };
 const mutableCatalog = { a: { ...catalog.a }, b: { ...catalog.b } };
-const mutableSession = { mix: { a: 12 }, equip: { ...equipment[0] }, leaf: { dmg: 0 }, mode: "drill" };
+const mutableSession = { mix: { a: 12 }, equip: { ...equipment[0] }, leaf: { dmg: 0 }, mode: "drill", masteryAtStart: {} };
 const beforeMemo = JSON.stringify(mutableSession);
 let memo = temperatureBands(mutableSession, mutableCatalog);
 assert.equal(temperatureBands(mutableSession, mutableCatalog), memo);
@@ -212,6 +237,8 @@ for (const change of [
   () => { mutableCatalog.a.heat_tolerance = 1.2; },
   () => { mutableCatalog.a.maker = "dobaj"; },
   () => { mutableCatalog.a.thermal_expression = { quality: "range" }; },
+  () => { mutableSession.masteryAtStart.a = 36; },
+  () => { mutableCatalog.a.family = "other"; },
 ]) {
   change();
   const updated = temperatureBands(mutableSession, mutableCatalog);

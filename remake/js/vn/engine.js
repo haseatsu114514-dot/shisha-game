@@ -296,8 +296,14 @@ function setSkip(v) {
   if (v || autoMode) kickAuto();
 }
 
+// #4875: 登場カットインはスキップでも飛ばさない。出す前に SKIP を止めて通常の保持時間で見せ、
+// 保持時間が過ぎたら自動で閉じて会話へ戻る（閉じた後に送りは自動では再開しない。再開はプレイヤーが SKIP を押し直す）。
+function stopSkipForIntro() { if (skipMode) setSkip(false); }
+
 let autoTimer = 0;
 const AUTO_BASE_MS = 900, AUTO_PER_CHAR_MS = 34;
+// #4875: スキップの行送り間隔。旧 28ms の体感 0.8 倍速になるよう 28 / 0.8 = 35ms（オーナー指示 2026-12-05）。
+const SKIP_DELAY_MS = 35;
 // 会話の操作バーから開いた設定の表示中だけ自動送りを止める（他の画面のモーダルでは止めない）
 let vnModalOpen = 0;
 function kickAuto() {
@@ -315,7 +321,7 @@ function kickAuto() {
   const autoFactor = ({ 1: 1.5, 2: 1, 3: 0.6 })[config.autoSpeed] || 1;
   // 文字を出し終えてから次の行へ進むまで。2026-11-13 オーナー「オート文字送りはもう少し全体的に早く」で
   // 1200ms＋1字45ms から 900ms＋1字34ms へ（約25%速く。30字の行で 2.55秒→1.92秒。速さの設定3段の比は同じ・AUT01）。
-  const delay = vnTest.turbo ? 5 : skipMode ? 28 : running.typing ? 200 : (AUTO_BASE_MS + visibleLength((running.fullHtml || "") + (running.fullInnerHtml || "")) * AUTO_PER_CHAR_MS) * autoFactor;
+  const delay = vnTest.turbo ? 5 : skipMode ? SKIP_DELAY_MS : running.typing ? 200 : (AUTO_BASE_MS + visibleLength((running.fullHtml || "") + (running.fullInnerHtml || "")) * AUTO_PER_CHAR_MS) * autoFactor;
   autoTimer = setTimeout(() => {
     if (!running || dom.log.classList.contains("show") || vnModalOpen) return;
     if (running.typing && !vnTest.turbo && !skipMode) return kickAuto();
@@ -722,6 +728,7 @@ function next() {
       // はじめの指定紹介以外は、本人が立ち絵で話すまで予約しておく。
       if (id !== "hajime") { queueIntro({ id, variant, override: line.intro || {} }); continue; }
       if (vnTest.turbo) { markIntroSeen(id, variant); continue; }
+      stopSkipForIntro();
       r.ready = false;
       playIntro(id, { variant, override: line.intro || {}, waitAssets: introAssetWait(r), isSkipping: () => skipMode })
         .then(() => { if (running === r) { r.ready = true; next(); } });
@@ -977,6 +984,7 @@ function introThenShow(line, show = showLine) {
     due.forEach(({ id, variant }) => markIntroSeen(id, variant || ""));
     return line ? show(line) : finish();
   }
+  stopSkipForIntro();
   r.ready = false;
   (async () => {
     for (const { id, variant, override } of due) {
