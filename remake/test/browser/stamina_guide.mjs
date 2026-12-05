@@ -130,19 +130,20 @@ await suite("stamina-guide", async check => {
       const { runDaily } = await import("./js/daily/calendar.js");
       const { vnTest } = await import("./js/vn/engine.js");
       const s = guideTest.core.state;
-      Object.assign(s, { chapter: 5, slot: 2 });
-      s.flags._morning_7 = true;
+      Object.assign(s, { chapter: 5, day: 51, slot: 2 });
+      s.flags._morning_51 = true;
+      s.flags._vertical_map_tutorial_done = true; // 地図の操作を覚えた後の夜。体力の案内は未読のまま。
       vnTest.turbo = true; vnTest.choose = () => 0;
-      guideTest.pending = runDaily({ nightEvents: {}, untilDay: 8, departure: true,
+      guideTest.pending = runDaily({ nightEvents: {}, untilDay: 52, departure: true,
         confessions: false, dateInvitations: false, homeShisha: () => false,
         beforeHomecoming: () => { s.flags._home_tonight = true; } });
     });
     await button(page, "stamina-tutorial-ok").waitFor();
-    assert.deepEqual(await resources(page), { day: 7, slot: 2, money: 30000, stamina: 10, stock: { sugoi_ramune: 1 } },
+    assert.deepEqual(await resources(page), { day: 51, slot: 2, money: 30000, stamina: 10, stock: { sugoi_ramune: 1 } },
       "Night guide waits before sleeping, without giving another action");
     await button(page, "stamina-tutorial-ok").tap();
     await button(page, "ramune-skip").tap(); await settled(page);
-    assert.deepEqual(await resources(page), { day: 8, slot: 0, money: 30000, stamina: 24, stock: { sugoi_ramune: 1 } });
+    assert.deepEqual(await resources(page), { day: 52, slot: 0, money: 30000, stamina: 24, stock: { sugoi_ramune: 1 } });
     assert.equal(await page.locator("#modal.show").count(), 0);
   }, portrait);
 

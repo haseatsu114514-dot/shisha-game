@@ -868,7 +868,10 @@ async function dailyMenu(page, { phone }) {
     return { test: node.dataset.test, real: r.height, frame: style.borderImageSource, face: style.backgroundImage + style.backgroundColor, color: style.color };
   }));
   // スロットノートは導入した時だけなので、この状態には無い。アワード（#4619）はシステムではなくタブの下の札（2026-12-04 オーナー「アワードはメニューから見れるように」）
-  assert.deepEqual(system.map((button) => button.test).slice(0, 3), ["menu-config", "menu-rules", "menu-title"]);
+  // 「タイトルへ戻る」は最後・全画面は設定の中だけ（#4871）
+  assert.deepEqual(system.map((button) => button.test).slice(0, 2), ["menu-config", "menu-rules"]);
+  assert.equal(system.at(-1).test, "menu-title");
+  assert(!system.some((button) => button.test === "fullscreen"), "全画面のボタンはシステムに出さない");
   const awards = await page.locator('.dmenu .dm-side > [data-test="menu-awards"]').evaluate((node) => {
     const r = node.getBoundingClientRect(), last = node.parentElement.querySelector(".dm-tabs > .dm-tab:last-child").getBoundingClientRect();
     return { below: r.top >= last.bottom, height: r.height, icon: getComputedStyle(node.querySelector(".dm-icon")).maskImage || getComputedStyle(node.querySelector(".dm-icon")).webkitMaskImage };
