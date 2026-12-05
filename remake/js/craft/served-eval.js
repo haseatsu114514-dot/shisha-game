@@ -5,8 +5,8 @@
 import { DB } from "../core/data.js";
 import { temperatureBands, isIdealTemperature } from "./temperature-model.js";
 
-// 散文に出す香りの名前。短縮名の先頭メーカー表記（AF/NS/ドバジ 等）は落として葉の名だけにする。
-const MAKER_TOKENS = new Set(["AF", "NS", "ドバジ", "ナイトサイド", "アフサール", "フワリ", "フォースフェクタ"]);
+// 散文に出す香りの名前。短縮名の先頭メーカー表記（AH/NS/ドバジ 等）は落として葉の名だけにする。
+const MAKER_TOKENS = new Set(["AH", "AF", "NS", "ドバジ", "ナイトサイド", "アフサール", "フワリ", "フォースフェクタ"]);
 export function withoutMakerPrefix(name) {
   const sp = name.indexOf(" ");
   return sp > 0 && MAKER_TOKENS.has(name.slice(0, sp)) ? name.slice(sp + 1) : name;

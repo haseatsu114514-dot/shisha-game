@@ -42,8 +42,8 @@ const base={...cs,pull:good,careHistory:[good,good]};
 assert.match(text('tasting',base),/香りがすっと鼻に抜けた/);
 // 試飲の感想は配合カードではなく葉の名前で言う（メーカー略称・g数を読み上げない。主役2種まで）
 assert.match(text('tasting',base),/さっきのミントとストロベリーだねえ/);assert.doesNotMatch(text('tasting',base),/\d+g/);
-{ const saved=DB.flavorById; DB.flavorById={...saved,lemon:{short_name:'AF レモン'},peach:{short_name:'ドバジ ピーチ'}};
-  const three=text('tasting',{...base,mix:{lemon:3,peach:5,mint:4}});assert.match(three,/さっきのピーチとミントだねえ/);assert.doesNotMatch(three,/AF|ドバジ|レモン/);
+{ const saved=DB.flavorById; DB.flavorById={...saved,lemon:{short_name:'AH レモン'},peach:{short_name:'ドバジ ピーチ'}};
+  const three=text('tasting',{...base,mix:{lemon:3,peach:5,mint:4}});assert.match(three,/さっきのピーチとミントだねえ/);assert.doesNotMatch(three,/A[HF]|ドバジ|レモン/);
   DB.flavorById=saved; }
 assert.match(text('tasting',base),/最後まで届けた/);
 assert.match(text('tasting',{...base,pull:hot}),/提供時|立ち上がり/);

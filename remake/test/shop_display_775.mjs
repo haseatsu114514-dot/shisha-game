@@ -27,7 +27,7 @@ for (const category of ['all', 'fruit', 'sweet']) {
       if (previous !== undefined) completed.add(previous);
       previous = f.maker;
     }
-    assert(!/\bAF\b|アルファヘブン/.test(shopProductName(f)));
+    assert(!/\bA[HF]\b|アルファヘブン/.test(shopProductName(f)));
     if (f.maker === 'af') assert(shopProductName(f).startsWith('アルファーヘブン '));
   }
   const makers = [...new Set(output.map(f => f.maker))];
@@ -36,7 +36,8 @@ for (const category of ['all', 'fruit', 'sweet']) {
   results.push({ category, ids: output.map(f => f.id), names: output.map(shopProductName) });
 }
 assert.deepEqual(groupShopFlavors([]), []);
-assert.equal(shopText('AFのミント。アルファヘブン。アルファーヘブン。'), 'アルファーヘブンのミント。アルファーヘブン。アルファーヘブン。');
+assert.equal(shopText('AHのミント。アルファヘブン。アルファーヘブン。'), 'アルファーヘブンのミント。アルファーヘブン。アルファーヘブン。');
+assert.equal(shopProductName({name:'AH ミント'}), 'アルファーヘブン ミント');
 assert.equal(shopProductName({name:'AF ミント'}), 'アルファーヘブン ミント');
 assert.equal(shopProductName({short_name:'アルファヘブン ミント'}), 'アルファーヘブン ミント');
 assert.equal(shopText('アルファーヘブン'), 'アルファーヘブン');

@@ -188,7 +188,7 @@ await suite("shop-ui", async check => {
       }
       for (const id of await page.evaluate(() => S.shop.SHOP_FLAVORS)) {
         const button = page.locator(`[data-test="detail-${id}"]`);
-        // Old saves retain their data; AF is displayed with the catalog's full maker name.
+        // Old saves retain their data; AH is displayed with the catalog's full maker name.
         const expectedName = await page.evaluate(id => {
           const item = S.data.DB.flavorById[id];
           return item.maker === 'af' ? item.name : item.short_name || item.name;
@@ -667,7 +667,7 @@ await suite("shop-ui", async check => {
       // 当たる物: 賞ごとに1行。ラストワン賞は中身を出さず、条件だけ（括弧の説明は付けない）。横にはみ出さない。
       const prizes = page.locator('[data-test="kuji-prizes-g1000"] .kuji-prize');
       assert.deepEqual(await prizes.evaluateAll(items => items.map(n => [n.dataset.rank, n.querySelector('.kuji-prize-rank').textContent, n.querySelector('.kuji-prize-names').textContent, n.querySelector('.kuji-prize-left').textContent])), [
-        ["A", "A賞", "クリアパイプ（中級機）・人気フレーバー詰め合わせ・フラット炭（1箱）", "4/4"], ["B", "B賞", "AF ミント（50g）", "5/5"],
+        ["A", "A賞", "クリアパイプ（中級機）・人気フレーバー詰め合わせ・フラット炭（1箱）", "4/4"], ["B", "B賞", "AH ミント（50g）", "5/5"],
         ["C", "C賞", "各種お試しフレーバー", "30/30"], ["LAST", "ラストワン賞", "最後の1玉を引いた人にもう1つ", "1/1"]]);
       assert.equal(await prizes.locator('img.kuji-ball').count(), 4, "賞の玉の絵");
       assert.doesNotMatch(await page.locator('[data-test="kuji-row-g1000"]').innerText(), /ナイトサイド/, "ラストワン賞の中身は伏せる");

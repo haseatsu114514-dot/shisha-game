@@ -5,10 +5,10 @@ import { servedTasteLine, servedStateLine, servedEvaluationLines, servedMixWords
 
 // 課題のレモン必須に合わせた最小カタログ（同系統合算の確認用に mint へ family を付ける）。
 DB.flavorById = {
-  lemon: { short_name: 'AF レモン', heat_tolerance: 1 },
-  mint: { short_name: 'AF ミント', family: 'mint', heat_tolerance: 1 },
-  cool_mint: { short_name: 'AF クールミント', family: 'mint', heat_tolerance: 1 },
-  vanilla: { short_name: 'AF バニラ', heat_tolerance: 1 },
+  lemon: { short_name: 'AH レモン', heat_tolerance: 1 },
+  mint: { short_name: 'AH ミント', family: 'mint', heat_tolerance: 1 },
+  cool_mint: { short_name: 'AH クールミント', family: 'mint', heat_tolerance: 1 },
+  vanilla: { short_name: 'AH バニラ', heat_tolerance: 1 },
   gummy: { short_name: 'フワリ しろくまグミ' },
   mist: { short_name: 'フォースフェクタ マウンテンミスト' },
 };
@@ -23,7 +23,7 @@ assert.match(vanillaLemon, /バニラに、レモンが重なる/);
 assert.equal(new Set([lemonSingle, lemonMint, vanillaLemon]).size, 3, '代表3配合は別の一言になる');
 for (const line of [lemonSingle, lemonMint, vanillaLemon]) assert(!/個性も薄い|華やかさはない/.test(line));
 // メーカー表記は散文に出さない。
-for (const line of [lemonSingle, lemonMint, vanillaLemon]) assert(!/AF |ドバジ /.test(line));
+for (const line of [lemonSingle, lemonMint, vanillaLemon]) assert(!/A[HF] |ドバジ /.test(line));
 
 // 少量の葉を主役にしない（レモン11g＋バニラ1g はレモン単独扱い）。
 assert.match(servedTasteLine({ mix: { lemon: 11, vanilla: 1 } }), /レモンの香りが、まっすぐ立つ/);
@@ -59,7 +59,7 @@ assert.equal(servedMixWords({ mix: { lemon: 12 } }), 'レモン');
 assert.equal(servedMixWords({ mix: { lemon: 4, mint: 3, cool_mint: 2 } }), 'ミントとレモン');
 assert.equal(servedMixWords({ mix: { vanilla: 2, lemon: 6, mint: 3 } }), 'レモンとミントとバニラ');
 assert.equal(servedMixWords({ mix: { gummy: 7, mist: 5 } }), 'しろくまグミとマウンテンミスト');
-DB.flavorById.peach = { short_name: 'AF ピーチ', heat_tolerance: 1 };
+DB.flavorById.peach = { short_name: 'AH ピーチ', heat_tolerance: 1 };
 assert.equal(servedMixWords({ mix: { lemon: 5, mint: 3, vanilla: 2, peach: 1 } }), 'レモンとミントとバニラと、ほかに1つ');
 assert.equal(servedMixWords({ mix: {} }), null);
 assert.equal(servedMixWords({}), null);
