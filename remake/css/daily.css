@@ -1233,18 +1233,30 @@ button.lime-push:focus-visible { outline: 3px solid var(--lime); outline-offset:
   transition: opacity 0.4s, transform 0.4s;
 }
 .beat.show { opacity: 1; transform: none; }
-/* ---- コールドオープン（はじめからの最初の場面。COP01〜）: 背景レイヤーに置く＝会話の文字より奥。
-   第5章の前、暗い研究室のモニターで、世界大会の決勝の中継を機械に覚えさせる。
-   映すのはモニターの中の手と煙だけ。会場の全景・顔・客・葉の中身は映さない。
-   場面は data-shot（scenes/coldopen.js）。縦画面は複製に data-shot だけが写るので、時刻の表示も CSS で出し分ける */
+/* ---- コールドオープン（はじめからの最初の場面。COP01〜COP06）: 背景レイヤーに置く＝会話の文字より奥。
+   第5章の前、暗い部屋で博士が世界大会の決勝の録画を機械に覚えさせる。
+   引きのスチル（.co-still。仮置き）→ モニターへ寄る（zoom）→ 録画の中でトング → 吸い出しの横顔 → 後ろ姿と爆煙。
+   目元・会場の全景・客・葉の中身は映さない。場面は data-shot（scenes/coldopen.js）。
+   絵が届いていない時（data-art に名前が無い時）は、作業台の手の絵と煙で代わりに見せる。
+   縦画面は複製に data-shot だけが写るので、時刻の表示も CSS で出し分ける */
 .cold-open { position: absolute; inset: 0; overflow: hidden; background: #050507; opacity: 1; transition: opacity .9s ease; }
 .cold-open.out { opacity: 0; }
 .co-room { position: absolute; inset: 0; opacity: .25; transition: opacity 1s ease;
   background: radial-gradient(ellipse 34% 14% at 50% 70%, #7d95b52a, transparent 72%), radial-gradient(ellipse 48% 46% at 50% 36%, #5d74931c, transparent 70%); }
-.co-monitor { position: absolute; left: 288px; top: 60px; width: 704px; height: 396px; overflow: hidden; border-radius: 6px; background: #040507; transition: background 1s ease, box-shadow 1s ease;
+/* 引きのスチル（縦長の絵）。舞台の中央に高さいっぱいで置き、モニターの所（絵の左上）へ寄っていく */
+.co-still { position: absolute; left: 400px; top: 0; width: 480px; height: 720px; opacity: 0; transform-origin: 45% 24%; transition: opacity 1s ease, transform 2.2s cubic-bezier(.4, 0, .2, 1), filter 1.6s ease; }
+.co-still img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.co-monitor { position: absolute; left: 288px; top: 60px; width: 704px; height: 396px; overflow: hidden; border-radius: 6px; background: #040507; transition: background 1s ease, box-shadow 1s ease, opacity .9s ease;
   box-shadow: 0 0 0 1px #ffffff12, 0 0 0 9px #0b0c10, 0 0 0 10px #ffffff0a, 0 0 90px 12px #6d87aa1c; }
-.co-feed { position: absolute; inset: 0; overflow: hidden; opacity: 0; filter: contrast(1.06) saturate(.72); transition: opacity .8s ease, filter .6s ease; }
+.co-feed { position: absolute; inset: 0; overflow: hidden; opacity: 0; filter: contrast(1.06) saturate(.78); transition: opacity .8s ease, filter .6s ease; }
 .co-light { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 70% at 62% 20%, #ebc78722, transparent 60%), linear-gradient(130deg, #17131b88, transparent 65%); transition: opacity .6s ease, filter .6s ease; }
+/* 録画の3カット（16:9 の絵をモニターいっぱいに切り抜く） */
+.co-cut { position: absolute; inset: 0; opacity: 0; transition: opacity .45s ease; }
+.co-cut img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.co-cut-tongs img { object-position: 62% 50%; }
+.co-cut-face img { object-position: 40% 30%; }
+.co-cut-back img { object-position: 50% 30%; }
+/* 代わりの手の絵（トングのカットが無い時だけ） */
 .co-hand-close { position: absolute; inset: 0; opacity: 0; transition: opacity .9s ease; mask-image: radial-gradient(ellipse 78% 74% at 54% 56%, #000 46%, transparent 92%); }
 .co-hand-close img { position: absolute; max-width: none; width: 1325px; left: -580px; top: -455px; filter: saturate(.7) brightness(.72); }
 .co-ember { position: absolute; left: 540px; top: 260px; width: 200px; height: 130px; background: radial-gradient(ellipse, #e0985033, transparent 70%); opacity: 0; transition: opacity .9s ease; }
@@ -1269,48 +1281,62 @@ button.lime-push:focus-visible { outline: 3px solid var(--lime); outline-offset:
 .cold-open[data-shot="pause"] .co-state::before { content: "❚❚"; }
 .cold-open[data-shot="rewind"] .co-state::before { content: "◀◀"; }
 .co-time::after { content: "01:46:58"; }
-.cold-open[data-shot="play"] .co-time::after { content: "00:00:04"; }
+.cold-open:is([data-shot="zoom"], [data-shot="play"]) .co-time::after { content: "00:00:04"; }
 .cold-open[data-shot="dragon"] .co-time::after { content: "01:47:30"; }
-.cold-open:is([data-shot="reach"], [data-shot="loud"]) .co-time::after { content: "01:47:33"; }
+.cold-open[data-shot="reach"] .co-time::after { content: "01:47:33"; }
 .cold-open:is([data-shot="stop"], [data-shot="pause"]) .co-time::after { content: "01:47:34"; }
 .cold-open[data-shot="rewind"] .co-time::after { content: "01:47:21"; }
+.cold-open:is([data-shot="face"], [data-shot="loud"]) .co-time::after { content: "01:31:12"; }
+.cold-open[data-shot="plume"] .co-time::after { content: "01:31:20"; }
 .cold-open[data-shot="silent"] .co-time::after { content: "01:52:07"; }
-/* 映像が流れている間（room と off は消えたモニター） */
-.cold-open:not([data-shot="room"], [data-shot="off"]) .co-room { opacity: 1; }
-.cold-open:not([data-shot="room"], [data-shot="off"]) .co-feed { opacity: 1; }
-.cold-open:not([data-shot="room"], [data-shot="off"]) .co-hud { opacity: 1; }
-/* 再生前: 消えかけのモニターの光だけ。off（映像に残らなかった日々）は、その光も落とす */
+/* 引き → 寄り。スチルが無い時は、暗い部屋に消えかけのモニターの光だけ */
+.cold-open[data-art~="still"][data-shot="room"] .co-still { opacity: 1; }
+.cold-open[data-art~="still"][data-shot="room"] .co-monitor { opacity: 0; }
+.cold-open[data-art~="still"][data-shot="zoom"] .co-still { opacity: 0; transform: scale(1.5); filter: blur(2px); }
 .cold-open[data-shot="room"] .co-room { opacity: .6; }
 .cold-open[data-shot="room"] .co-monitor { background: radial-gradient(ellipse 70% 60% at 50% 45%, #1d2a3a, #06080c 80%); }
 .cold-open:is([data-shot="room"], [data-shot="off"]) .co-monitor { box-shadow: 0 0 0 1px #ffffff0c, 0 0 0 9px #0b0c10, 0 0 0 10px #ffffff07, 0 0 40px 4px #6d87aa0c; }
-/* カメラが追うのは一台の手元だけ */
-.cold-open:not([data-shot="room"], [data-shot="play"], [data-shot="off"]) .co-hand-close,
-.cold-open:not([data-shot="room"], [data-shot="play"], [data-shot="off"]) .co-ember { opacity: 1; }
-.cold-open:not([data-shot="room"], [data-shot="play"], [data-shot="off"]) .co-smoke-close { opacity: .35; }
+/* 録画が流れている間（room と off は消えたモニター） */
+.cold-open:not([data-shot="room"], [data-shot="off"]) .co-room,
+.cold-open:not([data-shot="room"], [data-shot="off"]) .co-feed,
+.cold-open:not([data-shot="room"], [data-shot="zoom"], [data-shot="off"]) .co-hud { opacity: 1; }
+/* カット1: トングを持つ手（カメラが追うのは一台の手元だけ） */
+.cold-open:is([data-shot="zoom"], [data-shot="play"], [data-shot="hand"], [data-shot="learn"], [data-shot="dragon"], [data-shot="reach"], [data-shot="stop"], [data-shot="pause"], [data-shot="rewind"]) .co-cut-tongs { opacity: 1; }
+.cold-open:not([data-art~="tongs"]):is([data-shot="zoom"], [data-shot="play"], [data-shot="hand"], [data-shot="learn"], [data-shot="dragon"], [data-shot="reach"], [data-shot="stop"], [data-shot="pause"], [data-shot="rewind"]) .co-hand-close,
+.cold-open:not([data-art~="face"]):is([data-shot="face"], [data-shot="loud"]) .co-hand-close { opacity: 1; }
+.cold-open:not([data-art~="tongs"]):is([data-shot="zoom"], [data-shot="play"], [data-shot="hand"], [data-shot="learn"], [data-shot="dragon"], [data-shot="reach"], [data-shot="stop"], [data-shot="pause"], [data-shot="rewind"]) .co-ember { opacity: 1; }
+.cold-open:is([data-shot="zoom"], [data-shot="play"], [data-shot="hand"], [data-shot="learn"], [data-shot="dragon"], [data-shot="reach"], [data-shot="stop"], [data-shot="pause"], [data-shot="rewind"], [data-shot="face"], [data-shot="loud"]) .co-smoke-close { opacity: .3; }
+/* カット2: 吸い出しの横顔（目元は前髪の陰） */
+.cold-open:is([data-shot="face"], [data-shot="loud"]) .co-cut-face { opacity: 1; }
+/* カット3: 後ろ姿と爆煙。代わりの絵では煙を大きくする */
+.cold-open:is([data-shot="plume"], [data-shot="silent"]) .co-cut-back { opacity: 1; }
+.cold-open:is([data-shot="plume"], [data-shot="silent"]) .co-smoke-close { opacity: .5; }
+.cold-open:not([data-art~="back"]):is([data-shot="plume"], [data-shot="silent"]) .co-smoke-close { opacity: 1; transform: translateY(-18px) scale(1.12); }
+.cold-open[data-shot="plume"] .co-cut-back img { animation: co-plume 3.2s ease-out both; }
 .cold-open:is([data-shot="learn"], [data-shot="dragon"], [data-shot="reach"], [data-shot="stop"], [data-shot="loud"], [data-shot="silent"]) .co-learn { opacity: 1; }
 /* 龍の煙に客席がどよめく: 煙が画面を横切り、照明が明るむ */
-.cold-open[data-shot="dragon"] .co-smoke-close { opacity: .95; transform: translateX(-28px) scale(1.12); }
+.cold-open[data-shot="dragon"] .co-smoke-close { opacity: .85; transform: translateX(-28px) scale(1.12); }
 .cold-open[data-shot="dragon"] .co-light { filter: brightness(1.8); }
-/* 手が炭へ伸びて、止まる。止めた後の場面でも、手は止まった所に残す（同じアニメーションを一時停止のまま保つ） */
-.cold-open:is([data-shot="reach"], [data-shot="stop"], [data-shot="pause"], [data-shot="rewind"], [data-shot="loud"], [data-shot="silent"]) .co-hand-close img { animation: co-reach 2.6s cubic-bezier(.3, .1, .3, 1) forwards; }
-.cold-open:is([data-shot="stop"], [data-shot="pause"], [data-shot="rewind"], [data-shot="loud"], [data-shot="silent"]) .co-hand-close img { animation-play-state: paused; }
-/* 止めた映像: 色が抜け、煙も止まる */
+/* 手が炭へ伸びて、止まる。止めた後も、手は止まった所に残す（同じアニメーションを一時停止のまま保つ） */
+.cold-open:is([data-shot="reach"], [data-shot="stop"], [data-shot="pause"], [data-shot="rewind"]) :is(.co-cut-tongs, .co-hand-close) img { animation: co-reach 2.6s cubic-bezier(.3, .1, .3, 1) forwards; }
+.cold-open:is([data-shot="stop"], [data-shot="pause"], [data-shot="rewind"]) :is(.co-cut-tongs, .co-hand-close) img { animation-play-state: paused; }
+/* 止めた録画: 色が抜け、煙も止まる */
 .cold-open[data-shot="pause"] .co-feed { filter: contrast(1.02) saturate(.2) brightness(.82); }
 .cold-open:is([data-shot="pause"], [data-shot="rewind"]) .co-smoke-close img { animation-play-state: paused; }
 .cold-open[data-shot="rewind"] .co-track { opacity: 1; }
 .cold-open[data-shot="rewind"] .co-feed { filter: contrast(1.1) saturate(.4) brightness(.9); }
 /* 実況が黙った後: 煙だけが昇り、うっすら色づく */
-.cold-open[data-shot="silent"] .co-smoke-close { opacity: 1; transform: translateY(-18px) scale(1.08); }
 .cold-open[data-shot="silent"] .co-iris { opacity: .28; }
 @keyframes co-breathe { to { translate: 30px -22px; } }
 @keyframes co-reach { to { translate: 34px 18px; } }
+@keyframes co-plume { from { transform: scale(1.08); filter: brightness(.8); } to { transform: none; filter: none; } }
 @keyframes co-learn { to { top: 100%; } }
 @keyframes co-track { to { background-position: 0 61px; } }
 @keyframes co-iris { to { background-position: 300% 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .co-smoke-close img, .co-learn, .co-track, .co-iris { animation: none; }
-  .cold-open .co-hand-close img { animation-duration: .01s !important; }
-  .co-smoke-close, .co-hand-close, .co-ember, .co-feed, .co-room, .co-hud, .co-iris { transition: none; }
+  .co-smoke-close img, .co-learn, .co-track, .co-iris, .co-cut-back img { animation: none !important; }
+  .cold-open .co-hand-close img, .cold-open .co-cut-tongs img { animation-duration: .01s !important; }
+  .co-smoke-close, .co-hand-close, .co-ember, .co-feed, .co-room, .co-hud, .co-iris, .co-cut, .co-still, .co-monitor { transition: none; }
 }
 
 .end-screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(6, 4, 10, 0.72); }

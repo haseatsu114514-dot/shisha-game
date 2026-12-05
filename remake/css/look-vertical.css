@@ -135,12 +135,14 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
   transform: translateX(-50%);
   mask-image: linear-gradient(180deg, transparent, #000 12%, #000 86%, transparent);
 }
-/* コールドオープン: 研究室のモニターを、縦の絵の場所（舞台の中央およそ450px幅）に収める。映すのは手元だけ（COP01〜） */
-.vt-opening.cold-open .co-monitor { left: 428px; top: 122px; width: 424px; height: 340px; }
-.vt-opening.cold-open .co-hand-close img { width: 960px; left: -478px; top: -318px; }
-.vt-opening.cold-open .co-ember { left: 290px; top: 205px; width: 170px; height: 115px; }
-.vt-opening.cold-open .co-smoke-close img { width: 660px; left: -200px; top: -180px; }
-.vt-opening.cold-open .co-smoke-close img + img { width: 560px; left: 80px; top: -20px; }
+/* コールドオープン: モニターを縦の絵の場所（舞台の中央およそ450px幅）に収める。引きのスチルは高さいっぱい（COP01〜COP06） */
+.vt-opening.cold-open .co-monitor { left: 418px; top: 70px; width: 444px; height: 400px; }
+.vt-opening.cold-open .co-hand-close img { width: 960px; left: -470px; top: -300px; }
+.vt-opening.cold-open .co-ember { left: 300px; top: 230px; width: 170px; height: 115px; }
+.vt-opening.cold-open .co-smoke-close img { width: 680px; left: -200px; top: -170px; }
+.vt-opening.cold-open .co-smoke-close img + img { width: 580px; left: 80px; top: -10px; }
+.vt-opening.cold-open .co-cut-tongs img { object-position: 64% 50%; }
+.vt-opening.cold-open .co-cut-face img { object-position: 44% 30%; }
 .vt-opening.cold-open .co-tag { left: 14px; top: 11px; font-size: 15px; }
 .vt-opening.cold-open .co-state { right: 14px; top: 9px; font-size: 17px; }
 .vt-opening.cold-open .co-time { left: 14px; bottom: 10px; font-size: 15px; }

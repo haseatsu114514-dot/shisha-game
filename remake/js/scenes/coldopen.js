@@ -1,34 +1,55 @@
-// コールドオープン: 第5章の前、暗い研究室で博士が世界大会の決勝の中継を機械に覚えさせる（COP01〜）。
-// 映すのはモニターの中の手と煙だけ。会場の全景・顔・客・葉の中身は映さない（オーナー「全部は写しすぎず」）。
+// コールドオープン: 第5章の前、暗い部屋で博士が世界大会の決勝の録画を機械に覚えさせる（COP01〜）。
+// 見せ方（COP06）: 引きのスチル（博士の後ろ姿とモニター）→ モニターへ寄る → 録画の中でカットが替わる（トング → 吸い出しの横顔 → 後ろ姿と爆煙）。
+// 博士は審査員として会場にいたので、見ているのは生中継ではなく録画。一時停止・巻き戻しは録画の操作。
+// 映すのは手・口元・後ろ姿と煙だけ。目元・会場の全景・客・葉の中身は映さない（オーナー「全部は写しすぎず」）。
 // 場面の切り替えは台詞の shot（data/dialogue/ch1_main.json の ch1_cold_open）で決める。
 // 縦画面はこの要素を複製して data-shot と out だけを写すので、見た目は CSS の [data-shot] だけで組む。
+// 絵は assets/ui/making/ の COLD_OPEN_ART（python3 remake/tools/build_manifest.py --making-only で目録と WebP に入れる）。
+// スチルは仮置き: 本番は同じ名前のファイルを置き換えるだけで差し替わる。絵がまだ無い間は、作業台の手の絵と煙で代わりに見せる。
 import { el } from "../core/util.js";
 import { layers, imageReady } from "../core/ui.js";
 import { makingUrl } from "../core/data.js";
 import { hooks } from "../vn/engine.js";
 import { SE } from "../core/audio.js";
 
-export const COLD_OPEN_SHOTS = new Set(["room", "play", "hand", "learn", "dragon", "reach", "stop", "pause", "rewind", "loud", "silent", "off"]);
-// 歓声は中継の音。止めた所（pause）と、実況が黙った後（silent）は鳴らさない。
+export const COLD_OPEN_ART = {
+  still: "cold_open_still.png",  // 引き: 博士の後ろ姿とモニター（仮スチル）
+  tongs: "cold_open_tongs.png",  // 録画のカット1: トングを持つ手
+  face: "cold_open_face.png",    // 録画のカット2: 吸い出しの横顔（目元は前髪で隠れる）
+  back: "cold_open_back.png",    // 録画のカット3: 後ろ姿と爆煙
+};
+export const COLD_OPEN_SHOTS = new Set(["room", "zoom", "play", "hand", "learn", "dragon", "reach", "stop", "pause", "rewind", "face", "loud", "plume", "silent", "off"]);
+// 歓声は録画の音。止めた所（pause）と、実況が黙った後（silent）は鳴らさない。
 const SHOT_SOUND = {
   play: () => SE.crowd(3.2),
   dragon: () => SE.crowd(2.4),
   pause: () => SE.click(),
   rewind: () => SE.whoosh(),
   loud: () => SE.crowd(3.6),
+  plume: () => SE.crowd(1.6),
 };
+
+const img = src => el("img", { src, alt: "", decoding: "async" });
 
 export function mountColdOpen() {
   const smoke = makingUrl("smoke_thick.png");
   const hand = makingUrl("hajime_craft_heat.png");
-  const scene = el("div.cold-open.bg-img.show", { dataset: { shot: "room", test: "cold-open" }, "aria-hidden": "true" }, [
+  const art = Object.fromEntries(Object.entries(COLD_OPEN_ART).map(([key, name]) => [key, makingUrl(name)]));
+  const cut = key => el(`div.co-cut.co-cut-${key}`, art[key] ? [img(art[key])] : []);
+  const scene = el("div.cold-open.bg-img.show", {
+    dataset: { shot: "room", test: "cold-open", art: Object.keys(art).filter(key => art[key]).join(" ") },
+    "aria-hidden": "true",
+  }, [
     el("div.co-room"),
+    el("div.co-still", art.still ? [img(art.still)] : []),
     el("div.co-monitor", [
       el("div.co-feed", [
         el("div.co-light"),
-        el("div.co-hand-close", hand ? [el("img", { src: hand, alt: "", decoding: "async" })] : []),
+        // 絵が無い間の代わり（作業台の手の絵）。トングのカットがあれば CSS で隠す
+        el("div.co-hand-close", hand ? [img(hand)] : []),
         el("div.co-ember"),
-        el("div.co-smoke-close", smoke ? [el("img", { src: smoke, alt: "", decoding: "async" }), el("img", { src: smoke, alt: "", decoding: "async" })] : []),
+        cut("tongs"), cut("face"), cut("back"),
+        el("div.co-smoke-close", smoke ? [img(smoke), img(smoke)] : []),
         el("div.co-iris"),
         el("div.co-learn"),
         el("div.co-track"),
@@ -40,7 +61,7 @@ export function mountColdOpen() {
   ]);
   layers.bg.append(scene);
   delete layers.bg.dataset.tone; // 開幕の絵には時間帯の色を付けない（以前の #bg の最後の絵で判定していた時と同じ）
-  const ready = Promise.all([smoke, hand].filter(Boolean).map(url => imageReady(url, 15000, { keep: true })));
+  const ready = Promise.all([smoke, hand, ...Object.values(art)].filter(Boolean).map(url => imageReady(url, 15000, { keep: true })));
   const previous = hooks.onLine;
   const onLine = (id, line) => {
     previous?.(id, line);
