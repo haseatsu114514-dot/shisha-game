@@ -244,8 +244,8 @@ const META = (over = {}) => ({
   const title = await loadTitle(fx);
   title.showTitle();
   await flush();
-  const btn = findByTest(fx.screens.at(-1).root, "title-next-cycle");
-  assert.ok(btn, "解放済みではボタンが出る");
+  const btn = findByTest(fx.screens[0].root, "title-next-cycle");
+  assert.ok(btn, "解放済みでは最初の表示から周回ボタンがそろう");
   assert.equal(findByClass(btn, "ti-ja").text, "3周目をはじめる");
   // 並び順: NEW GAME の次
   const menu = findByClass(fx.screens.at(-1).root, "title-menu");
