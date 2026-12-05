@@ -98,10 +98,12 @@ await suite("hiyori-encounters", async (check) => {
     assert(id);
     await page.locator(`[data-test="pin-${id}"]`).click();
     await page.locator('[data-test="map-go"]').click();
-    await page.waitForFunction(() => H.core.state.flags._hiyori_meeting_done);
-    await page.waitForFunction(location => H.core.state.visitedDay[location] === 4, id);
-    const s = await page.evaluate(location => ({ shop: H.core.state.flags._hiyori_meeting_shop, money: H.core.state.money,
+    // 店の台本と相席を読み終え、カレンダーに来店が記録されたところで確認する。
+    await page.waitForFunction(location => H.core.state.visitedDay[location] === 4, id, { timeout: 30000 });
+    const s = await page.evaluate(location => ({ met: H.core.state.flags._hiyori_meeting_done,
+      shop: H.core.state.flags._hiyori_meeting_shop, money: H.core.state.money,
       visited: H.core.state.visitedDay[location], cost: H.spots.spotById(location).cost }), id);
+    assert(s.met, "the scheduled first meeting completes during the paid visit");
     assert.equal(s.shop, id);
     assert.equal(s.money, 90000 - s.cost); assert.equal(s.visited, 4);
   });
