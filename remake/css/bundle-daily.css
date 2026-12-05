@@ -904,7 +904,7 @@ html:root[data-ui-theme="paper"] .gal-switch button:focus-visible { outline: 3px
 .gal-award-claim-all { margin: 0 0 0 auto; --award-c: var(--award-gold); }
 .gal-award-claimed { color: #ffffff90; }
 .gal-award-claimed::before { content: "✓ "; color: var(--award-c); }
-.gal-award-claim-note { font-weight: 400; color: #ffffff99; }
+.gal-award-claim-note { font-weight: 500; color: #ffffff99; }
 .gal-awards-menu .gal-head h2 { letter-spacing: .3em; }
 .gal-award.locked { border-color: #ffffff1c; background: #0f0b17d9; }
 .gal-award.locked .gal-award-icon { filter: grayscale(1) brightness(.4); }

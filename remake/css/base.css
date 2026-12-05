@@ -61,6 +61,9 @@ html, body {
   background: #000;
   color: var(--text);
   font-family: var(--font);
+  /* 本文の標準は Medium（500）。Suien Gothic は可変フォント（wght 100–599）のため、
+     初期値の 400 だと Regular 相当に細く見える（#4859）。 */
+  font-weight: 500;
   /* 日本語を文節で折り返す（「所持｜金」のような泣き別れを防ぐ。未対応ブラウザは通常の折り返し）。
      会話の本文は autoWrap が行を決めるので対象外（vn.css） */
   word-break: auto-phrase;
@@ -599,7 +602,7 @@ body[data-screen="bench"] .gain-card.out { animation-name: gain-out-l; }
   animation: pop-in 0.3s var(--ease-out);
 }
 .modal-box h3 { margin: 0 0 14px; font-family: var(--font); font-size: 24px; color: var(--gold-hi); letter-spacing: 0.06em; }
-.modal-body { font-size: 17px; line-height: 1.8; color: var(--text); }
+.modal-body { font-size: 17px; font-weight: 500; line-height: 1.8; color: var(--text); }
 .modal-actions { display: flex; gap: 12px; justify-content: center; margin-top: 22px; flex-wrap: wrap; }
 .chapter-menu-modal .modal-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .chapter-menu-modal .modal-actions .btn { min-height: 64px; }
