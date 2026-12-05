@@ -1,3 +1,4 @@
+import { equipmentBaseArt, equipmentFamilyName, equipmentFinish } from "../craft/equipment-style.js";
 import { storeLogo } from "../core/store-logos.js";
 import { spendableMoney } from "../core/travel-budget.js";
 // Dr.fookah（問屋街の卸直営店）。フレーバー・機材の売り買いは時間を使わない。
@@ -111,11 +112,7 @@ const FLAVOR_BOXES = [
   [19, 608, 280, 252], [310, 607, 288, 251], [607, 600, 281, 259], [889, 609, 288, 247], [1183, 606, 309, 255], [1485, 602, 281, 260],
 ];
 const EQUIP_ART = {
-  rokuro_tsutsu: "bowl_empty_rokuro_tsutsu.png",
-  rokuro_wan: "bowl_empty_rokuro_wan.png",
-  rokuro_hira: "bowl_empty_rokuro_hira.png",
-  silicone_bowl: "bowl_empty_silicone.png", hagal_80beat: "bowl_empty_phunnel.png",
-  suyaki_hagal: "bowl_empty_clay.png", suyaki_hiyori: "bowl_empty_hiyori.png", suyaki_rei: "bowl_empty_rei.png",
+  silicone_bowl: "bowl_empty_silicone.png", hagal_80beat: "bowl_empty_phunnel.png", suyaki_hagal: "bowl_empty_clay.png",
 };
 // A real <img> error handler also covers failed/aborted delivery requests.
 // Cropping retains the approved main sheet windows and the measured carton margin.
@@ -145,21 +142,25 @@ export function flavorPackageArt(id, size = 54) {
   return art ? windowArt(item, art.url, art.box, art.size, size, "generated", fallback) : fallback();
 }
 function productArt(item, flavor, size = 66) {
+  const base = flavor ? item : DB.equipById[equipmentBaseArt(item)] || item;
+  const finish = flavor ? null : equipmentFinish(item);
   const textArt = () => el("span.shop-product-art", { "aria-hidden": "true", dataset: { productArt: item.id } }, [
     el("span.shop-type-mark", { style: flavor ? { fontSize: "11px", letterSpacing: "0", whiteSpace: "nowrap" } : {}, text: flavor ? "フレーバー" : item.type === "hms" ? "HMD" : item.type === "homeware" ? "台" : TYPE_LABEL[item.type] || "機材" }),
   ]);
   const botanical = () => FLAVOR_BOXES[SHOP_FLAVORS.indexOf(item.id)] ? windowArt(item, FLAVOR_ART, FLAVOR_BOXES[SHOP_FLAVORS.indexOf(item.id)],
     [1774, 887], size, "botanical", textArt) : textArt();
-  const generated = flavor ? generatedFlavorArt(item.id) : COAL_BOX_ART[item.id] || SHOP_EQUIPMENT_ART[item.art || item.id];
-  if (generated) return windowArt(item, generated.url, generated.box, generated.size, size, "generated", flavor ? botanical : textArt);
-  if (flavor) return botanical();
-  const art = EQUIP_ART[item.art || item.id];
-  return art ? el("span.shop-product-art", { "aria-hidden": "true", dataset: { productArt: item.id } }, [artImg(art, 60)]) : textArt();
+  const generated = flavor ? generatedFlavorArt(item.id) : COAL_BOX_ART[base.id] || SHOP_EQUIPMENT_ART[base.art || base.id];
+  const art = EQUIP_ART[base.art || base.id];
+  const node = generated ? windowArt(item, generated.url, generated.box, generated.size, size, "generated", flavor ? botanical : textArt)
+    : flavor ? botanical() : art ? el("span.shop-product-art", { "aria-hidden": "true", dataset: { productArt: item.id } }, [artImg(art, 60)]) : textArt();
+  if (finish) node.style.filter = finish;
+  return node;
 }
-/** 制作の機材選びも、ショップで採用済みの商品の絵を使う（PHN）。絵の無い機材は null（札は文字だけになる）。 */
+/** 制作の機材選びにもショップと同じ基本形・仕上げを使う。 */
 export function equipmentProductArt(id, size = 96) {
   const item = DB.equipById?.[id];
-  if (!item || !(COAL_BOX_ART[item.id] || SHOP_EQUIPMENT_ART[item.art || item.id] || EQUIP_ART[item.art || item.id])) return null;
+  const base = DB.equipById[equipmentBaseArt(item)] || item;
+  if (!base || !(COAL_BOX_ART[base.id] || SHOP_EQUIPMENT_ART[base.art || base.id] || EQUIP_ART[base.art || base.id])) return null;
   return productArt(item, false, size);
 }
 function shopHeader(sub, money, name = "Dr.fookah", branded = false) {
@@ -345,7 +346,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       const current = !flavor && DB.equipById[item.type === "homeware" ? homeRig()?.id : state.equip[item.type]];
       const fGuide = flavor ? flavorThermalGuide(item) : null;
       modal({ title: shopProductName(item), className: "shop-dialog", body: el("div.shop-detail", [
-        productArt(item, flavor, 112), el("span.shop-detail-category", { text: flavor ? CAT_LABEL[item.category] : TYPE_LABEL[item.type] }),
+        productArt(item, flavor, 112), el("span.shop-detail-category", { text: flavor ? CAT_LABEL[item.category] : equipmentFamilyName(item) || TYPE_LABEL[item.type] }),
         el("p", { text: flavor ? `所持 ${flavorStock(item.id)}g ／ 1箱 ${FLAVOR_BOX_GRAMS}g・${yen(priceOf(item))}${priceOf(item)<item.price ? "（掘り出し物）" : ""}`
           : boxed(item) ? `所持 ${coalStock(item.id)}個 ／ 1箱 ${coalBoxPieces(item.id)}個・${yen(item.buy_price)}${newRelease(item) ? "（新発売）" : ""}`
           : `${yen(item.buy_price)}${item.capacity ? ` ／ 容量 ${item.capacity}g` : ""}` }),
@@ -373,7 +374,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
         // 持っていない葉・炭（0）は is-zero。縦画面の札では、持っている時だけ絵の隅に所持の札を出す
         el(`span.shop-stock${held === 0 ? ".is-zero" : ""}`, flavor ? [el("small", { text: "所持" }), el("span", { text: `${flavorStock(item.id)}g` })]
           : boxed(item) ? [el("small", { text: "所持" }), el("span", { text: `${coalStock(item.id)}個`, dataset: { test: `coal-stock-${item.id}` } })]
-          : [el("small", { text: item.type === "hms" ? "HMD" : TYPE_LABEL[item.type] })]),
+          : [el("small", { text: equipmentFamilyName(item) || TYPE_LABEL[item.type] })]),
         el(`span.shop-price${flavor && onExpense(item.id) ? ".expense" : ""}`, { text: flavor && onExpense(item.id) ? "経費・1箱無料" : priceText(flavor ? priceOf(item) : item.buy_price) }),
         owned ? el("span.shop-owned", { text: Object.values(state.equip).includes(item.id) ? "装備中" : "所持済み" }) : quantityPicker(item, flavor),
       ]);

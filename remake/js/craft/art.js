@@ -2,6 +2,7 @@
 // 素材ごとのキャンバス余白の差を気にせずレイアウトできる。煙・水・泡・熾きはコードで描く。
 import { el, rand } from "../core/util.js";
 import { DB, makingUrl } from "../core/data.js";
+import { equipmentBaseArt, equipmentFinish } from "./equipment-style.js";
 
 /** 素材の中身（bbox）を幅 w px で置いたときの高さ */
 export function artHeight(name, w) {
@@ -119,52 +120,48 @@ export function mixColor(mix) {
  * update(cs) を呼ぶたびに今の状態を反映する。
  */
 // ボウルの種類 → 素材。rim=口（楕円）の上端〜中心までの高さ比（素材を実測）。
-// 素焼きは「詰めた」差分が無いので、空の器に葉の色の楕円を重ねる
-// 2026-11-11（#3327）: 素焼き・80beat を脚のある絵に差し替え、贈り物の専用ハガルを足した。
-// どれもひより（中身の幅 812px を w 150）と同じ大きさ・角度で描いてあるので、w は中身の幅の比、rim は口の楕円のいちばん幅の広い行
-const goblet = (file, contentW, rim) => ({ empty: file, packed: null, w: Math.round(150 * contentW / 812), rim,
-  packRim: { fluffy: rim, normal: rim + .01, firm: rim + .02 } });
+// 空の素焼きには葉面を別に重ねる。リムの位置は、各基本形の口に合わせる。
 const BOWL_ART = {
-  rokuro_tsutsu: goblet("bowl_empty_rokuro_tsutsu.png", 582, .17),
-  rokuro_wan: goblet("bowl_empty_rokuro_wan.png", 822, .216),
-  rokuro_hira: goblet("bowl_empty_rokuro_hira.png", 822, .206),
-  silicone_bowl: { empty: "bowl_empty_silicone.png", packed: (p) => `bowl_packed_${p}.png`, w: 116, rim: 0.12 },
-  hagal_80beat: { empty: "bowl_empty_phunnel.png", packed: (p) => `bowl_packed_phunnel_${p}.png`, w: 137, rim: 0.16 },
-  suyaki_hagal: goblet("bowl_empty_clay.png", 773, .21),
-  suyaki_hiyori: { empty: "bowl_empty_hiyori.png", packed: null, w: 150, rim: 0.20,
-    packRim: { fluffy: .20, normal: .21, firm: .22 } },
+  silicone_bowl: { empty: "bowl_empty_silicone.png", packed: p => `bowl_packed_${p}.png`, w: 116, rim: .12 },
+  hagal_80beat: { empty: "bowl_empty_phunnel.png", packed: p => `bowl_packed_phunnel_${p}.png`, w: 137, rim: .16 },
+  suyaki_hagal: { empty: "bowl_empty_clay.png", w: 143, rim: .21 },
 };
-// 贈り物の専用ハガル（suyaki_<贈り主> → bowl_empty_<贈り主>.png）。[中身の幅, rim]
-// Keys below are inventory/art suffixes; actors are recorded separately in equipment.gift.from.
-const BOND_HAGALS = {
-  sumi: [784, .23], naru: [799, .23], adam: [820, .19], rio: [813, .21], tsumugi: [801, .26], minto: [775, .23],
-  samechan: [795, .21], ageha: [816, .22], mashiro: [817, .20], kumicho: [884, .20], rei: [769, .22], saku: [813, .20],
-  noor: [815, .21], steve: [805, .20], volk: [812, .20], master_hookah: [818, .21], da_silva: [816, .22], sheikh: [820, .21],
-};
-for (const [who, [contentW, rim]] of Object.entries(BOND_HAGALS)) BOWL_ART[`suyaki_${who}`] = goblet(`bowl_empty_${who}.png`, contentW, rim);
+
+function bowlArtSpec(id) {
+  return BOWL_ART[equipmentBaseArt(DB.equipById[id]) || id] || BOWL_ART.silicone_bowl;
+}
+
+function bowlPicture(id, file, width, cls) {
+  const picture = artImg(file, width, cls);
+  const finish = equipmentFinish(DB.equipById[id]);
+  if (finish) picture.style.filter = finish;
+  return picture;
+}
+
 const PACK_ART = { fluffy: "airy", normal: "normal", firm: "firm" };
 
 /** 今選んでいる器と詰め方だけを先読みする。 */
 export function bowlArtFiles(cs) {
-  const spec = BOWL_ART[cs?.equip?.bowl] || BOWL_ART[DB.equipById[cs?.equip?.bowl]?.art] || BOWL_ART.silicone_bowl;
+  const spec = bowlArtSpec(cs?.equip?.bowl);
   return [spec.empty, ...Object.values(PACK_ART).map(pack => spec.packed ? spec.packed(pack) : "bowl_packed_" + pack + ".png")];
 }
 
 /** 詰め方を確定する前に、選択中の器・葉面を大きく見比べる。配合量は変更しない。 */
-export function packingBowlPreview(cs, pack) {
-  const spec = BOWL_ART[cs.equip.bowl] || BOWL_ART[DB.equipById[cs.equip.bowl]?.art] || BOWL_ART.silicone_bowl;
+export function packingBowlPreview(cs, pack, { maxHeight = 300, maxWidth = 380 } = {}) {
+  const id = cs.equip.bowl;
+  const spec = bowlArtSpec(id);
   const variant = PACK_ART[pack] || "normal";
   const name = spec.packed ? spec.packed(variant) : spec.empty;
-  const width = Math.min(380, 300 / artHeight(name, 1));
-  const root = el("div.pack-vessel-art", { dataset: { pack } }, [artImg(name, width)]);
+  const width = Math.min(maxWidth, maxHeight / artHeight(name, 1));
+  const root = el("div.pack-vessel-art", { dataset: { pack } }, [bowlPicture(id, name, width)]);
   if (!spec.packed) {
-    const density = { fluffy: [.85, .29, .32], normal: [.87, .27, .33], firm: [.87, .24, .345] }[pack];
+    const density = { airy: [.85, .29], normal: [.87, .27], firm: [.87, .24] }[variant];
     const leafHeight = width * density[1];
     root.append(el("i.mix-clay-leaves", { style: {
       backgroundImage: `url("${makingUrl(`bowl_packed_${variant}.png`)}")`,
       backgroundSize: "220% auto", backgroundPosition: `center ${-width * .22}px`,
       left: "50%", transform: "translateX(-50%)", width: `${width * density[0]}px`, height: `${leafHeight}px`,
-      bottom: `${artHeight(name, width) * (1 - (spec.packRim?.[pack] ?? density[2])) - leafHeight / 2}px`,
+      bottom: `${artHeight(name, width) * (1 - (spec.rim + (variant === "airy" ? 0 : variant === "firm" ? .02 : .01))) - leafHeight / 2}px`,
     } }));
   }
   return root;
@@ -172,9 +169,10 @@ export function packingBowlPreview(cs, pack) {
 
 /** 配合画面も、実際に選んだハガルと既存の湿った葉の素材を使う。 */
 export function mixBowlPreview(cs, grams, width = 230) {
-  const spec = BOWL_ART[cs.equip.bowl] || BOWL_ART[DB.equipById[cs.equip.bowl]?.art] || BOWL_ART.silicone_bowl;
+  const id = cs.equip.bowl;
+  const spec = bowlArtSpec(id);
   const name = grams > 0 && spec.packed ? spec.packed("normal") : spec.empty;
-  const root = el("div.mix-vessel-art", [artImg(name, width)]);
+  const root = el("div.mix-vessel-art", [bowlPicture(id, name, width)]);
   if (grams > 0 && !spec.packed) {
     const leafHeight = width * .2;
     root.append(el("i.mix-clay-leaves", { style: {
@@ -195,8 +193,6 @@ const RIG = { baseW: 190, stemW: 25, stemShow: 112, stemInside: 30, trayW: 150 }
  */
 export function buildRig() {
   const coalName = (charcoal, st) => (charcoal === "cube_charcoal" ? `coal_${st}.png` : `coal_flat_${st}.png`);
-  // 贈られた専用ハガルはその人の器の絵で描き（無ければ equipment.json の art＝素焼き）、染み付いた香りの色をうっすら縁に乗せる
-  const bowlSpec = (id) => BOWL_ART[id] || BOWL_ART[DB.equipById[id]?.art] || BOWL_ART.silicone_bowl;
   const root = el("div.rig");
   const smoke = el("div.rig-smoke");
   const baseH = artHeight("hookah_base.png", RIG.baseW);
@@ -225,13 +221,14 @@ export function buildRig() {
   const api = {
     root,
     update(cs) {
-      const spec = bowlSpec(cs.equip?.bowl);
+      const id = cs.equip?.bowl;
+      const spec = bowlArtSpec(id);
       const infused = DB.equipById[cs.equip?.bowl]?.gift?.flavor;
       const packed = !!cs.pack;
       const name = packed && spec.packed ? spec.packed(PACK_ART[cs.pack] || "normal") : spec.empty;
       const bw = spec.w;
       const bh = artHeight(name, bw);
-      bowl.replaceChildren(artImg(name, bw, "rig-bowl-img"));
+      bowl.replaceChildren(bowlPicture(id, name, bw, "rig-bowl-img"));
       bowl.classList.toggle("infused", !!infused);
       if (infused) bowl.style.setProperty("--infuse", flavorColor(infused));
       // 口（リム）の楕円の中心の高さ。ここにアルミ・葉・炭を合わせる

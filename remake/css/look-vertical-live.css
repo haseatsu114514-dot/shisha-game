@@ -375,6 +375,23 @@
 #stage[data-portrait-scene="equipment"] .opt:has(.vt-gear-tip) > small:not(.vt-gear-tip),
 #stage[data-portrait-scene="equipment"] .bench-panel:has(.vt-gear-compare) > .equipment-compare { display: none !important; }
 #stage[data-portrait-scene="equipment"] .opt > .vt-gear-tip { display: block !important; grid-column: 1 / -1; white-space: normal; color: var(--text); line-height: 1.4; }
+#stage[data-portrait-scene="equipment"] .bench:has(.opt > .equipment-family) {
+  grid-template-rows: auto minmax(120px, 19%) minmax(0, 1fr);
+}
+#stage[data-portrait-scene="equipment"] .opt:has(> .equipment-family) {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  align-items: center;
+  align-content: center;
+  column-gap: 12px;
+  row-gap: 6px;
+  min-height: 102px;
+}
+#stage[data-portrait-scene="equipment"] .opt:has(> .equipment-family) > small { display: none !important; }
+#stage[data-portrait-scene="equipment"] .opt:has(> .equipment-family) > b { grid-column: 2; }
+#stage[data-portrait-scene="equipment"] .opt:has(> .equipment-family) > .opt-badge { grid-column: 2; justify-self: start; }
+#stage[data-portrait-scene="equipment"] .opt:has(> .equipment-family) > .opt-art { grid-row: 1 / span 2; }
+#stage[data-portrait-scene="equipment"] :is(.opt, .equipment-set-preview) > .equipment-family { font-size: 18px; }
 .vt-gear-compare { padding: 10px 16px; border: 1px solid #94764f; border-radius: 12px; background: #211728; color: #fff4e6; font-size: 22px; line-height: 1.4; }
 .vt-gear-compare summary { padding: 5px 0; color: #ffdc99; cursor: pointer; font-weight: 700; }
 .vt-gear-compare p, .vt-gear-compare ul { margin: .5em 0; }

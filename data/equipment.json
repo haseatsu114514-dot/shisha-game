@@ -3,6 +3,7 @@
     {
       "id": "silicone_bowl",
       "type": "bowl",
+      "family": "silicone",
       "name": "シリコンボウル",
       "chapter_min": 1,
       "buy_price": 1000,
@@ -15,6 +16,7 @@
     {
       "id": "hagal_80beat",
       "type": "bowl",
+      "family": "phunnel",
       "name": "80beatハガル",
       "chapter_min": 1,
       "buy_price": 4000,
@@ -27,6 +29,8 @@
     {
       "id": "nightside_premier_hagal",
       "type": "bowl",
+      "family": "phunnel",
+      "finish": "midnight",
       "name": "ナイトサイド プレミアハガル",
       "chapter_min": 1,
       "buy_price": 0,
@@ -42,6 +46,7 @@
     {
       "id": "suyaki_hagal",
       "type": "bowl",
+      "family": "straight",
       "name": "素焼きハガル",
       "chapter_min": 1,
       "buy_price": 1000,
@@ -54,6 +59,7 @@
     {
       "id": "lotos_hagal",
       "type": "hms",
+      "family": "silicone",
       "name": "ロートスHMD",
       "chapter_min": 1,
       "buy_price": 1500,
@@ -65,6 +71,7 @@
     {
       "id": "tanukish_lid",
       "type": "hms",
+      "family": "phunnel",
       "name": "タヌキッシュリッド",
       "chapter_min": 1,
       "buy_price": 2000,
@@ -77,6 +84,7 @@
     {
       "id": "amaburst_hms",
       "type": "hms",
+      "family": "straight",
       "name": "アマバースト",
       "chapter_min": 1,
       "buy_price": 1500,
@@ -166,6 +174,8 @@
     {
       "id": "winkwink_hagal",
       "type": "hms",
+      "family": "phunnel",
+      "finish": "gold",
       "name": "ビッグタヌキッシュリッド",
       "chapter_min": 2,
       "buy_price": 3000,
@@ -178,6 +188,8 @@
     {
       "id": "suyaki_minto",
       "type": "bowl",
+      "family": "straight",
+      "finish": "green",
       "name": "みんとが育てたミント専用ハガル",
       "chapter_min": 99,
       "buy_price": 0,
@@ -201,6 +213,8 @@
     {
       "id": "suyaki_adam",
       "type": "bowl",
+      "family": "straight",
+      "finish": "brick",
       "name": "アダムが育てたダブルアップル専用ハガル",
       "chapter_min": 99,
       "buy_price": 0,
@@ -224,6 +238,8 @@
     {
       "id": "suyaki_naru",
       "type": "bowl",
+      "family": "straight",
+      "finish": "gold",
       "name": "なるが育てたバニラ専用ハガル",
       "chapter_min": 99,
       "buy_price": 0,
@@ -247,6 +263,8 @@
     {
       "id": "suyaki_sumi",
       "type": "bowl",
+      "family": "straight",
+      "finish": "green",
       "name": "スミさんが育てたカルダモン専用ハガル",
       "chapter_min": 99,
       "buy_price": 0,
@@ -271,6 +289,8 @@
     {
       "id": "suyaki_tsumugi",
       "type": "bowl",
+      "family": "straight",
+      "finish": "indigo",
       "name": "つむぎが育てたラベンダー専用ハガル",
       "chapter_min": 99,
       "buy_price": 0,
@@ -295,6 +315,8 @@
     {
       "id": "suyaki_rio",
       "type": "bowl",
+      "family": "straight",
+      "finish": "blue",
       "name": "凛想が育てたブルーベリー専用ハガル",
       "chapter_min": 99,
       "buy_price": 0,
@@ -348,6 +370,8 @@
     {
       "id": "suyaki_hiyori",
       "type": "bowl",
+      "family": "straight",
+      "finish": "midnight",
       "name": "ひよりのハガル「本日、休演」",
       "chapter_min": 99,
       "buy_price": 0,
@@ -371,6 +395,8 @@
     {
       "id": "suyaki_samechan",
       "type": "bowl",
+      "family": "straight",
+      "finish": "blue",
       "name": "サメちゃんからの素焼きハガル",
       "chapter_min": 99,
       "buy_price": 0,
@@ -390,6 +416,8 @@
     {
       "id": "suyaki_ageha",
       "type": "bowl",
+      "family": "straight",
+      "finish": "silver",
       "name": "あげはが育てたしろくまグミ専用ハガル",
       "chapter_min": 99,
       "buy_price": 0,
@@ -413,6 +441,8 @@
     {
       "id": "suyaki_mashiro",
       "type": "bowl",
+      "family": "straight",
+      "finish": "silver",
       "name": "ましろが育てたブラックティー専用ハガル",
       "chapter_min": 99,
       "buy_price": 0,
@@ -436,6 +466,8 @@
     {
       "id": "suyaki_kumicho",
       "type": "bowl",
+      "family": "straight",
+      "finish": "brick",
       "name": "神崎が育てたドラゴンフルーツ専用ハガル",
       "chapter_min": 99,
       "buy_price": 0,
@@ -460,6 +492,8 @@
     {
       "id": "suyaki_rei",
       "type": "bowl",
+      "family": "straight",
+      "finish": "indigo",
       "name": "クラウドが育てたカシス専用ハガル",
       "chapter_min": 99,
       "buy_price": 0,
@@ -484,6 +518,8 @@
     {
       "id": "suyaki_saku",
       "type": "bowl",
+      "family": "straight",
+      "finish": "gift",
       "name": "綾取が育てたアールグレイ専用ハガル",
       "chapter_min": 99,
       "buy_price": 0,
@@ -508,6 +544,8 @@
     {
       "id": "suyaki_noor",
       "type": "bowl",
+      "family": "straight",
+      "finish": "brick",
       "name": "ヌールが育てたダブルアップル専用ハガル",
       "chapter_min": 99,
       "buy_price": 0,
@@ -531,6 +569,8 @@
     {
       "id": "suyaki_steve",
       "type": "bowl",
+      "family": "straight",
+      "finish": "green",
       "name": "スティーブが育てたマウンテンミスト専用ハガル",
       "chapter_min": 99,
       "buy_price": 0,
@@ -555,6 +595,8 @@
     {
       "id": "suyaki_volk",
       "type": "bowl",
+      "family": "straight",
+      "finish": "midnight",
       "name": "ヴォルクが育てたブラストミント専用ハガル",
       "chapter_min": 99,
       "buy_price": 0,
@@ -579,6 +621,8 @@
     {
       "id": "suyaki_master_hookah",
       "type": "bowl",
+      "family": "straight",
+      "finish": "gift",
       "name": "王煙楼が育てたブラックティー専用ハガル",
       "chapter_min": 99,
       "buy_price": 0,
@@ -603,6 +647,8 @@
     {
       "id": "suyaki_da_silva",
       "type": "bowl",
+      "family": "straight",
+      "finish": "gold",
       "name": "太陽が育てたパッションフルーツ専用ハガル",
       "chapter_min": 99,
       "buy_price": 0,
@@ -627,6 +673,8 @@
     {
       "id": "suyaki_sheikh",
       "type": "bowl",
+      "family": "straight",
+      "finish": "indigo",
       "name": "シェイクが育てたグレープ専用ハガル",
       "chapter_min": 99,
       "buy_price": 0,
@@ -651,6 +699,8 @@
     {
       "id": "rokuro_tsutsu",
       "type": "bowl",
+      "family": "straight",
+      "finish": "indigo",
       "name": "雲窯の筒ハガル",
       "chapter_min": 3,
       "buy_price": 0,
@@ -666,6 +716,8 @@
     {
       "id": "rokuro_wan",
       "type": "bowl",
+      "family": "straight",
+      "finish": "green",
       "name": "雲窯の椀ハガル",
       "chapter_min": 3,
       "buy_price": 0,
@@ -681,6 +733,8 @@
     {
       "id": "rokuro_hira",
       "type": "bowl",
+      "family": "straight",
+      "finish": "brick",
       "name": "雲窯の平ハガル",
       "chapter_min": 3,
       "buy_price": 0,
@@ -696,6 +750,8 @@
     {
       "id": "kumogama_phunnel",
       "type": "bowl",
+      "family": "phunnel",
+      "finish": "glaze",
       "name": "雲窯ファンネルハガル",
       "chapter_min": 2,
       "buy_price": 9800,
@@ -709,6 +765,8 @@
     {
       "id": "lotos_plus",
       "type": "hms",
+      "family": "silicone",
+      "finish": "blue",
       "name": "ロートスプラスHMD",
       "chapter_min": 3,
       "buy_price": 14000,
@@ -721,6 +779,8 @@
     {
       "id": "dr_kemuri_proto_hmd",
       "type": "hms",
+      "family": "silicone",
+      "finish": "silver",
       "name": "博士の試作HMD",
       "chapter_min": 99,
       "buy_price": 0,

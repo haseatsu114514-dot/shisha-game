@@ -1,3 +1,4 @@
+import { equipmentFamilyName } from "./equipment-style.js";
 // 葉の情報は熟練度で分かっていく（買ったばかりはざっくり。craft/flavor-knowledge.js・2026-12-04 FMI01〜03）。強さと品質、素材と仕上がりを分ける。
 import { drawFeel } from "./draw-feel.js";
 import { state } from "../core/state.js";
@@ -157,6 +158,7 @@ export function equipmentGuide(item, currentId, pieces) {
   const guide = equipmentUse(item), comparison = compareEquipment(item.id, currentId, pieces);
   const target = equipSpecOf(item.id, pieces), current = equipSpecOf(currentId, pieces) || target;
   const rows = comparison ? [comparison.rows[0]] : [];
+  const family = equipmentFamilyName(item);
   if (target?.type === "bowl") rows.push({ label: "容量", value: `${current.capacity}g → ${target.capacity}g。葉を増やす時は蒸らしも長めに` });
   if (target?.type === "hms") rows.push(
     { label: "熱の安定", value: `仕上がり補正 +${current.stabilityBonus} → +${target.stabilityBonus}` },
@@ -172,6 +174,7 @@ export function equipmentGuide(item, currentId, pieces) {
       { label: "提供後の冷え方", value: `×${before.coolFactor.toFixed(2)} → ×${after.coolFactor.toFixed(2)}。小さいほど熱が長持ち` });
   }
   return el("div.equipment-guide", [
+    family ? el("span.equipment-family", { text: family, dataset: { family: item.family } }) : null,
     el("p", [el("b", { text: "得意 " }), guide.use]),
     guide.caution ? el("p", [el("b", { text: "注意 " }), guide.caution]) : null,
     comparison ? el("details.flavor-guide-more", [

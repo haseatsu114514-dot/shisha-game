@@ -62,14 +62,15 @@ export function mountPortraitEquipment(stage) {
     const before = sample(cs.equip, cs);
     const rows = choices.map(({ item, button }) => {
       const values = sample({ ...cs.equip, [item.type]: item.id }, cs);
-      button.append(el("small.vt-gear-tip", { text: tip(item) }));
+      const note = tip(item);
+      if (!item.family) button.append(el("small.vt-gear-tip", { text: note }));
       const diff = (i, unit) => before[i] === values[i] ? `${values[i]}${unit}` : `${before[i]} → ${values[i]}${unit}`;
       return el("li", [el("b", { text: item.name }), el("div.vt-gear-stats", [
         el("span", { text: `蒸らし後 ${diff(0, "%")}` }),
         el("span", { text: `一口で ＋${diff(1, "%")}` }),
         el("span", { text: `適温の幅 ${diff(2, "倍")}` }),
         el("span", { text: `冷める速さ ${diff(3, "%")}` }),
-      ])]);
+      ]), item.family ? el("p", { text: note }) : null]);
     });
     const original = panel.querySelector('[data-test="setup-compare"]');
     const compare = el("details.vt-gear-compare", { dataset: { test: "vt-gear-compare" } }, [

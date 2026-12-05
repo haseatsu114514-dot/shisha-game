@@ -245,6 +245,22 @@
   cursor: pointer;
   transition: border-color 0.2s, transform 0.15s var(--ease-out), background 0.2s;
 }
+.equipment-family {
+  width: fit-content;
+  max-width: 100%;
+  padding: .12em .55em;
+  border-radius: .45em;
+  background: var(--gear-tint);
+  color: var(--gear-ink);
+  font-size: .88em;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.equipment-family[data-family="phunnel"] { --gear-ink: #315535; --gear-tint: #dfeacb; }
+.equipment-family[data-family="straight"] { --gear-ink: #783d1e; --gear-tint: #ffdfc3; }
+.equipment-family[data-family="silicone"] { --gear-ink: #2b4c76; --gear-tint: #dbebff; }
+.opt > .equipment-family { grid-column: 1 / -1; }
+.equipment-pair { display: block; margin-top: .28em; }
 .opt b { font-size: 19px; letter-spacing: 0.04em; }
 .opt small { font-size: 14px; color: #c0b8ad; line-height: 1.6; }
 .opt:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-2px); background: rgba(255, 255, 255, 0.07); }

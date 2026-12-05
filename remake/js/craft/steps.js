@@ -1,3 +1,4 @@
+import { equipmentFamilyName, matchingEquipmentStyle } from "./equipment-style.js";
 import { updateDrawGauge } from "./draw-gauge.js";
 import { drawResistance, lightDrawLesson } from "./draw-feel.js";
 import { staffFlavors, staffStock, spendPracticeMix, masteryLabel, mixMasteryProfile } from "../core/flavor-mastery.js";
@@ -104,6 +105,7 @@ function choose(panel, options, { cols = 2, onPreview } = {}) {
         o.mark || null,
         o.badge ? el("span.opt-badge", { text: o.badge }) : null,
         el("b", { text: o.label }),
+        o.family ? el("span.equipment-family", { text: o.family, dataset: { family: o.familyId } }) : null,
         // note（注意書き）は分けておく。スマホは札に出さず、見比べのダイアログで読む（PHN）。文は今までと同じ
         el("small", o.note ? [o.desc || "", el("span.opt-note", { text: ` ／ 注意：${o.note}` })] : { text: o.desc || "" }),
       ])));
@@ -185,8 +187,10 @@ export async function stepSetup(cs) {
         const disabled = !compatible(e);
         const guide = equipmentUse(e);
         const art = equipmentProductArt(e.id, 96);
+        const family = equipmentFamilyName(e);
+        const pair = type === "hms" && !disabled && matchingEquipmentStyle(DB.equipById[cs.equip.bowl], e);
         return {
-          value: e.id, label: e.name, mark: art && el("i.opt-art", { "aria-hidden": "true" }, [art]),
+          value: e.id, label: e.name, family: pair ? `${family} · ${pair.name}` : family, familyId: e.family, mark: art && el("i.opt-art", { "aria-hidden": "true" }, [art]),
           desc: type === "charcoal" && cs.mode === "tournament" ? `${coalLeft(e.id)}・${guide.use}` : guide.use, note: guide.caution || "",
           disabled, badge: disabled ? (type === "bowl" ? "対応するHMDを持っていません" : "素焼き非対応") : e.id === currentId ? "装備中" : null,
           auto: !disabled && e.id === currentId,

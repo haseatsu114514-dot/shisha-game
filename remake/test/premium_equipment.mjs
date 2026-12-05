@@ -34,6 +34,32 @@ const { evaluateMix } = await import("../js/craft/steps.js");
 const { pullResult, heatDelta, temperatureAfterSteam, careCoolingRate } = await import("../js/craft/conditions.js");
 const { HEAT_GRADES } = await import("../js/craft/heat_logic.js");
 const { equipmentUse } = await import("../js/craft/flavor-guide.js");
+const { equipmentBaseArt, equipmentStyle, equipmentFamilyName, matchingEquipmentStyle } = await import("../js/craft/equipment-style.js");
+
+const craftGear = DB.equipment.filter(item => ["bowl", "hms"].includes(item.type));
+const basicArt = new Set();
+for (const item of craftGear) {
+  const base = DB.equipById[equipmentBaseArt(item)];
+  assert(equipmentFamilyName(item), `${item.id} has a family`);
+  assert.equal(base.type, item.type, item.id);
+  assert.equal(base.family, item.family, item.id);
+  basicArt.add(base.id);
+}
+assert.equal(basicArt.size, 6, "one bowl and one HMD shape for each of the three families");
+const gearSample = (bowl, hms, mode = "tournament") => ({
+  mode, equip: { bowl, hms, charcoal: "flat_charcoal" }, place: "triangle", steamSeconds: 480, mixInfo: { total: 12 },
+});
+const warm = gearSample("hagal_80beat", "tanukish_lid");
+const strong = gearSample("suyaki_hagal", "amaburst_hms");
+const steady = gearSample("silicone_bowl", "lotos_hagal");
+assert(temperatureAfterSteam(strong, 480) > temperatureAfterSteam(warm, 480));
+assert(temperatureAfterSteam(warm, 480) > temperatureAfterSteam(steady, 480));
+assert(heatDelta(strong, .15) > heatDelta(warm, .15));
+assert(careCoolingRate(warm) < careCoolingRate(strong));
+assert.equal(matchingEquipmentStyle(DB.equipById.suyaki_hiyori, DB.equipById.lotos_hagal), undefined);
+assert.equal(matchingEquipmentStyle(DB.equipById.kumogama_phunnel, DB.equipById.winkwink_hagal), equipmentStyle(DB.equipById.hagal_80beat));
+assert.equal(matchingEquipmentStyle(DB.equipById.silicone_bowl, DB.equipById.dr_kemuri_proto_hmd), equipmentStyle(DB.equipById.lotos_hagal));
+
 
 // 1. 品目: 価格・最初に並ぶ店の章・種類。旧パイプは廃止品のまま（旧セーブの返金処理が毎回のロードで使う）。
 const ITEMS = {

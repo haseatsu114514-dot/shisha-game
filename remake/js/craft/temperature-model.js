@@ -3,6 +3,7 @@ import { SHAPES, SHAPE_IDS, hagalSpec, rokuroShape } from "../core/rokuro.js";
 import { DB } from "../core/data.js";
 import { leafDamageRatio, LEAF_DAMAGE } from "./flavor-life.js";
 import { coalCount, coalWarmth } from "./coals.js";
+import { matchingEquipmentStyle } from "./equipment-style.js";
 
 // 基準帯は互換用の読み取り専用定数。一台の配合で上書きしない。
 /** 本番の適温帯と採点の最適温帯にかかる幅の倍率。IDEAL・OPTIMAL は温度計を写すための基準。 */
@@ -402,7 +403,8 @@ function bowlSpec(id) {
 export function handlingFactor(cs, key) {
   if (!usesCraftEquipment(cs)) return 1;
   const equip = cs.equip;
-  return (bowlSpec(equip?.bowl)?.[key] ?? 1) * (EQUIP_THERMAL_SPECS[equip?.hms]?.[key] ?? 1);
+  const style = matchingEquipmentStyle(DB.equipById[equip?.bowl], DB.equipById[equip?.hms]);
+  return (bowlSpec(equip?.bowl)?.[key] ?? 1) * (EQUIP_THERMAL_SPECS[equip?.hms]?.[key] ?? 1) * (style?.heat[key] ?? 1);
 }
 
 export function equipSpecOf(id, pieces) {

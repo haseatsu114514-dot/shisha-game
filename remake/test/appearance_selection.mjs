@@ -12,7 +12,7 @@ const document = JSON.parse(fs.readFileSync(path.join(root, catalogPath)));
 const equipment = JSON.parse(fs.readFileSync(path.join(root, "data/equipment.json"))).equipment;
 const files = ["appearance/model.js", "appearance/select.js", "core/chapter-save.js", "core/state.js", "core/legacy-cast-save.js","core/portrait-style.js", "core/util.js", "core/rules.js", "core/bus.js", "core/gallery-progress.js", "core/minto-cheki-data.js",
   "core/rokuro.js", "core/play-tiers.js",
-  "craft/steps.js", "craft/coals.js", "craft/temperature-model.js", "craft/equipment-preview.js", "craft/holes_logic.js", "craft/flavor-life.js",
+  "craft/steps.js", "craft/coals.js", "craft/temperature-model.js", "craft/equipment-preview.js", "craft/equipment-style.js", "craft/holes_logic.js", "craft/flavor-life.js",
   "core/coal-stock.js"]; // 炭選びは残りのある炭から（COAL01）。在庫は本物の state を読む
 const texts = new Map(files.map(file => ["/remake/js/" + file, fs.readFileSync(path.join(root, "remake/js", file), "utf8")]));
 

@@ -6,6 +6,9 @@
 // 説明のスポットライト（craft/tutorial.js・VPN32）は、器の絵→3枚の札→決定の順に明るく抜く。
 import { imgFileUrl } from "../../../core/img-file.js";
 import { el } from "../../../core/util.js";
+import { DB } from "../../../core/data.js";
+import { packingBowlPreview } from "../../../craft/art.js";
+import { sessionAtBench } from "../../../craft/session.js";
 import { TUTORIAL_STEP_HELP } from "../../../craft/bench-ui.js";
 import { textOf } from "../frame.js";
 import { speech } from "./tutorial.js";
@@ -40,7 +43,8 @@ export const packView = {
   ],
   create({ relay, icon }) {
     const bowl = el("img.vtc-bowl", { alt: "", draggable: "false", dataset: { test: "vt-pack-bowl" } });
-    const pic = el("div.vtc-pack-pic", [bowl]);
+    const profile = el("div.vtc-pack-vessel", { hidden: true });
+    const pic = el("div.vtc-pack-pic", [bowl, profile]);
     const cards = el("div.vtc-cards", { role: "group", "aria-label": "詰め方を見比べる" });
     const infoName = el("b"), infoText = el("span"), infoEffect = el("small", { hidden: true });
     const info = el("div.vtc-packinfo", { role: "status", "aria-live": "polite", dataset: { test: "vt-pack-info" } }, [infoName, infoText, infoEffect]);
@@ -62,12 +66,16 @@ export const packView = {
 
     return {
       pic, ctrl,
-      spots: { bowl, cards, ok, info, card: cardNamed },
+      spots: { get bowl() { return profile.hidden ? bowl : profile; }, cards, ok, info, card: cardNamed },
       coach: () => textOf(panel?.querySelector(".pack-lesson-coach")) || "見比べて選べ。迷えばノーマル",
       // 詰め方の画面では温度計はまだ灰色のまま使わないので出さない（加熱・蒸らしでは従来どおり出す）
       thermo: () => null,
-      sync(livePanel) {
+      sync(livePanel, bench) {
         panel = livePanel;
+        const cs = sessionAtBench(bench);
+        const id = cs?.equip?.bowl;
+        const family = DB.equipById[id]?.family;
+        const sharedProfile = family === "phunnel" || family === "straight";
         const choices = [...panel.querySelectorAll(".pack-choice")];
         const confirm = panel.querySelector(".pack-confirm");
         const preview = !choices.length;
@@ -76,15 +84,18 @@ export const packView = {
           value: valueOf(choice), name: textOf(choice.querySelector("b")), note: textOf(choice.querySelector("small")),
           on: choice.getAttribute("aria-pressed") === "true", off: choice.disabled, recommended: choice.dataset.recommended === "true",
         }));
-        const next = JSON.stringify([items, textOf(caption), !!confirm?.disabled, preview]);
+        const next = JSON.stringify([id, items, textOf(caption), !!confirm?.disabled, preview]);
         if (next === sig) return;
         sig = next;
         const chosen = items.find((item) => item.on) || items.find((item) => item.value === "normal") || items[0];
         const src = `${ART}${BOWL[chosen?.value] || BOWL.normal}`;
-        if (bowl.getAttribute("src") !== src) bowl.src = src;
+        bowl.hidden = sharedProfile;
+        profile.hidden = !sharedProfile;
+        if (sharedProfile) profile.replaceChildren(packingBowlPreview(cs, chosen?.value, { maxHeight: 220, maxWidth: 250 }));
+        else if (bowl.getAttribute("src") !== src) bowl.src = src;
         pic.dataset.pack = chosen?.value || "";
         // 札は並びが変わった時だけ作り直し、選んでいる・押せるは書き換えるだけ（器の絵を読み直さない）
-        const nextCards = JSON.stringify(items.map(({ value, name, note }) => [value, name, note]));
+        const nextCards = JSON.stringify([id, items.map(({ value, name, note }) => [value, name, note])]);
         if (nextCards !== cardSig) {
           cardSig = nextCards;
           cards.replaceChildren(...items.map((item) => {
@@ -92,7 +103,8 @@ export const packView = {
             return el("button.vtc-card", {
               type: "button", "aria-label": `${item.name}。${item.note}`, dataset: { value: item.value, test: `vt-pack-card-${item.value}` },
             }, [
-              el("img", { src: `${ART}${BOWL[item.value] || BOWL.normal}`, alt: "", draggable: "false" }),
+              sharedProfile ? el("span.vtc-card-vessel", [packingBowlPreview(cs, item.value, { maxHeight: 64, maxWidth: 70 })])
+                : el("img", { src: `${ART}${BOWL[item.value] || BOWL.normal}`, alt: "", draggable: "false" }),
               el("b", { text: item.name }),
               el("span.vtc-dens", { "aria-hidden": "true" }, [1, 2, 3].map((n) => el(`i${n <= dens ? ".on" : ""}`))),
               el("span.vtc-heat", { "aria-hidden": "true", html: `${icon(COAL)}${[1, 2, 3].map((n) => `<i${n <= speed ? ' class="on"' : ""}></i>`).join("")}` }),
