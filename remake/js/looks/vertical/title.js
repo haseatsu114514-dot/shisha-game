@@ -8,6 +8,7 @@ import { textOf, cssUrl } from "./frame.js";
 
 // キービジュアルの顔の高さ（絵の高さに対する位置。試作 title.mjs の KEY_VISUALS の写し）。縦に切り抜く時、顔が上から3割に来るよう合わせる
 const FACE = {
+  title_art_minto_01_cafe_welcome: 0.24,
   title_art_tsumugi_04_painting_studio: 0.27, title_art_minto_05_mint_cloud: 0.24, title_art_sumi_01_own_clay_bowl: 0.2,
   title_art_naru_01_bakery_morning: 0.17, title_art_adam_01_sunset_proclamation: 0.17, title_art_hiyori_06_riverside_hoodie: 0.19,
   title_art_samechan_04_throne_pose: 0.2, title_art_rio_04_rainy_neon_umbrella: 0.2, title_art_ageha_04_gummy_light: 0.22,
