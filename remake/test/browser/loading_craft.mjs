@@ -6,16 +6,14 @@ import { LOADING_COMICS } from '../../js/core/loading-comics.js';
 // The bench preview picks one eligible comic at random (see selectLoadingComic
 // in js/core/loading.js), so expectations are derived from whichever registered
 // comic actually appears instead of pinning one episode.
-// プレビューは新しいゲームで始まる。#2750（PR #2765）から、新しいゲームは開始時から知っている
-// スミさん（上司・LIMEの連絡先）とつむぎ（顔見知り）に会っている。漫画は登場人物（cast）全員に会うと出るので、
-// ここに出てよいのは cast がこの2人だけの話。
-const MET_AT_START = ['sumi', 'tsumugi'];
+// プレビューは新しいゲームと同じ、はじめ・つむぎ・スミさん・鉄仮面さんの話から始まる。
+const STARTING_COMIC_CAST = new Set(['hajime', 'tsumugi', 'sumi', 'salaryman']);
 const castIds = [...new Set(LOADING_COMICS.flatMap(comic => comic.cast || []))];
 const eligibleComics = LOADING_COMICS.filter(comic =>
   comic.panels?.length === 2 &&
   Number.isInteger(comic.minChapter) && comic.minChapter <= 1 &&
   (!comic.contexts || comic.contexts.includes('craft')) &&
-  Array.isArray(comic.cast) && comic.cast.every(id => MET_AT_START.includes(id)));
+  Array.isArray(comic.cast) && comic.cast.every(id => STARTING_COMIC_CAST.has(id)));
 assert(eligibleComics.length > 0, 'At least one registered comic must be eligible for craft at chapter 1 in a fresh game');
 
 const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -146,7 +144,7 @@ await suite('loading-craft', async check => {
       await page.locator('.loading-gate').waitFor({ state: 'detached' });
       return eligibleComics.find(comic => comic.title === title)?.id ?? `unknown title: ${title}`;
     };
-    // Each entry waits past the gap in which a gate goes on with the comic just read (core/loading.js FIXED_GAP_MS).
+    // Each entry waits past the progress-only follow-up gap (core/loading.js FIXED_GAP_MS).
     const enter = options => page.waitForTimeout(2100).then(() => page.evaluate(async options => {
       const { prepareBenchEntry } = await import('./js/craft/loading.js');
       window.__benchEntry = prepareBenchEntry(new Promise(resolve => { window.__finishBenchEntry = resolve; }), 1, [], options);
