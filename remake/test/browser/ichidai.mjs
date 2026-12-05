@@ -1,6 +1,5 @@
 // カードゲーム「一台勝負」（ICG）: 試遊ページ（設定→はじめの炭→準備→提供→審査→結果・一台と審査員の札・遊び方・やめる・横持ちタッチ・
-// 対面の卓＝相手の席と奥行きのある卓・対称のマット・縦に積む火力ゾーンと判定のゲージ、札が飛んで置かれる動き、VS演出、相手の一言）と、
-// 本編の入口（既定では tonari に出ない／?ichidai=1 で出る／最後まで打つと state.ichidai に残って保存される・時間は進まない）。
+// 対面の卓・札の動き・VS演出・相手の一言）と、廃止した本編入口が旧設定で復活しないことを検査する。
 import assert from "node:assert/strict";
 import { suite, baseURL } from "./support.mjs";
 import { overflowed } from "./ichidai_support.mjs";
@@ -499,67 +498,23 @@ await suite("ichidai", async (check) => {
     assert.equal(await vs.count(), 0);
   }, page1("versus=2"));
 
-  await check("in-game-entry-is-off-by-default", async (page) => {
-    const on = await page.evaluate(async () => (await import("./js/daily/ichidai-table.js")).ichidaiEnabled());
-    assert.equal(on, false);
+  await check("retired-card-game-has-no-main-game-entry", async (page) => {
+    assert.equal(await page.locator(t("debug-minigame-ichidai")).count(), 0, "DBG に出ない");
     await page.evaluate(async () => {
+      localStorage.setItem("suien_ichidai", "1");
       const core = await import("./js/core/state.js");
       Object.assign(core.newGame(), { phase: "daily", day: 4, slot: 0 });
       void (await import("./js/daily/tonari.js")).tonariMenu();
     });
     await page.locator(t("tonari-customer")).waitFor();
-    assert.equal(await page.locator(t("tonari-ichidai")).count(), 0, "既定では tonari に出さない");
-  });
+    assert.equal(await page.locator(t("tonari-ichidai")).count(), 0, "旧設定が残っていても tonari に出ない");
+  }, { pageEntry: `${baseURL}?ichidai=1&debug=1` });
 
-  await check("in-game-entry-records-a-finished-match", async (page) => {
-    const before = await page.evaluate(async () => {
-      const core = await import("./js/core/state.js");
-      Object.assign(core.newGame(), { phase: "daily", day: 4, slot: 0 });
-      core.save();
-      const table = await import("./js/daily/ichidai-table.js");
-      window.__menu = (await import("./js/daily/tonari.js")).tonariMenu();
-      return { on: table.ichidaiEnabled(), day: core.state.day, slot: core.state.slot, money: core.state.money, stamina: core.state.stamina };
-    });
-    assert.equal(before.on, true, "?ichidai=1 で入る");
-    const entry = page.locator(t("tonari-ichidai"));
-    await entry.waitFor();
-    assert.match(await entry.innerText(), /時間は進まない/);
-    await entry.click();
-    assert.equal(await page.evaluate(() => window.__menu), "ichidai");
-    await page.evaluate(async () => { window.__visit = (await import("./js/daily/ichidai-table.js")).visitIchidaiTable(); });
-    // はじめての一戦は遊び方から。閉じて、設定の画面で始める
-    await page.locator(t("ichi-game")).waitFor();
-    await page.locator(t("ichi-tour-practice")).click();
-    await page.locator(t("ichi-start")).click();
-    await page.locator(t("ichi-help-sheet")).waitFor();
-    await page.locator(t("ichi-help-close")).click();
-    await page.evaluate(() => window.__ichidai.autoplay(40));
-    await page.locator(t("ichi-end-sheet")).waitFor({ timeout: 90000 });
-    await page.locator(t("ichi-finish")).click();
-    assert.equal(await page.evaluate(() => window.__visit), false, "行動は使わない");
-    const after = await page.evaluate(async () => {
-      const core = await import("./js/core/state.js");
-      const saved = JSON.parse(localStorage.getItem("suien_remake_save"));
-      return { rec: core.state.ichidai, saved: saved.ichidai, day: core.state.day, slot: core.state.slot, money: core.state.money, stamina: core.state.stamina };
-    });
-    assert.equal(after.rec.plays, 1);
-    assert.equal(after.rec.wins + after.rec.losses + after.rec.draws, 1);
-    assert.equal(after.rec.tours.practice.plays, 1);
-    assert.ok(Number.isFinite(after.rec.tours.practice.best));
-    assert.deepEqual(after.saved, after.rec, "保存にも同じ戦績が残る");
-    assert.deepEqual([after.day, after.slot, after.money, after.stamina], [before.day, before.slot, before.money, before.stamina], "日付・時間・お金・体力は変わらない");
-  }, { pageEntry: `${baseURL}?ichidai=1` });
-
-  // 本編（index.html）の一台勝負でも、札は A 案の組み（ichidai-skin-signs.css）で出る。拡大札の人物は顔が欄に収まり、文は切れない。
+  // 試遊の札は A 案の組み（ichidai-skin-signs.css）で出る。拡大札の人物は顔が欄に収まり、文は切れない。
   // 準備の場の葉の名前は2行まで・長音や小さい字で行を始めない・右上の残り枚数の丸に隠れない（2026-11-13 #3257 第2段階の確かめ直し）
-  await check("in-game-cards-use-the-adopted-design", async (page) => {
-    const earlyStyles = await page.evaluate(() => performance.getEntriesByType("resource")
-      .filter(r => /\/css\/(?:camel-race|desert-ride|ichidai|tetsuko)[\w-]*\.css(?:\?|$)/.test(r.name)).map(r => r.name));
-    assert.deepEqual(earlyStyles, [], "タイトルでは各ミニゲームの専用 CSS を取得しない");
-    await page.evaluate(async () => {
-      const { runIchidai } = await import("./js/minigames/ichidai.js");
-      window.__run = runIchidai({ host: document.getElementById("stage"), config: { kit: "a", tournament: "practice", level: 1 }, seed: 7, opponent: { id: "sumi", name: "スミさん" } });
-    });
+  await check("preview-cards-use-the-adopted-design", async (page) => {
+    await page.locator(t("ichi-menu-start")).click();
+    await page.locator(t("ichi-help-close")).click();
     await page.locator(`${t("ichi-hand")} .ichi-card .ichi-gem`).first().waitFor({ timeout: 15000 });
     const signs = await page.evaluate(async () => {
       // CSS バンドル化（#3631）以降は個別ファイルでなく、それを含むバンドルが読まれる。bundles.json で所在を引く。
@@ -571,7 +526,7 @@ await suite("ichidai", async (check) => {
         mark: getComputedStyle(document.querySelector('[data-test="ichi-hand"] .ichi-card .ichi-gem'), "::before").maskImage,
       };
     });
-    assert.ok(signs.sheet, "本編も ichidai-skin-signs.css を読む");
+    assert.ok(signs.sheet, "ichidai-skin-signs.css を読む");
     assert.match(signs.mark, /img\/ui\/ichidai\/signs\/\w+\.svg/, "左上の印に、しるしが重なる");
     // 拡大札（相手が使った札の見せ方と同じ組み）: 人物の顔は欄の中に全部入る。どの札も文が切れない
     const big = await page.evaluate(async () => {
@@ -621,5 +576,5 @@ await suite("ichidai", async (check) => {
     const bad = names.filter((x) => x.lines.length > 2 || x.lines.slice(1).some((l) => /^[ーッャュョァィゥェォ]/.test(l)) || x.firstRight > x.badge + 2)
       .map((x) => `${x.lines.join("／")}${x.firstRight > x.badge + 2 ? `（丸の下 ${Math.round(x.firstRight - x.badge)}px）` : ""}`);
     assert.deepEqual(bad, [], "準備の場の葉の名前");
-  });
+  }, page1("kit=a&tournament=practice&level=1&seed=7"));
 });

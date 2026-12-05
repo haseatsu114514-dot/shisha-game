@@ -9,7 +9,7 @@
 // face＝絵の高さに対する顔の位置（縦に切り抜く時、顔が絵の上のほうに来るように合わせる）
 const KEY_VISUALS = {
   tsumugi: { file: "title_art_tsumugi_04_painting_studio", face: 0.27 },
-  minto: { file: "title_art_minto_05_mint_cloud", face: 0.24 },
+  minto: { file: "title_art_minto_01_cafe_welcome", face: 0.24 },
   sumi: { file: "title_art_sumi_01_own_clay_bowl", face: 0.2 },
   naru: { file: "title_art_naru_01_bakery_morning", face: 0.17 },
   adam: { file: "title_art_adam_01_sunset_proclamation", face: 0.17 },

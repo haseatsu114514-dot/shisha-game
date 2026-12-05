@@ -251,7 +251,7 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {}, affinitySlots
         return;
       }
       case "area": {
-        for (const name of ["rows", "placeholder"]) setAttr(node, name, src.getAttribute(name));
+        for (const name of ["rows", "placeholder", "spellcheck", "autocapitalize", "autocomplete"]) setAttr(node, name, src.getAttribute(name));
         setAttr(node, "readonly", src.readOnly);
         setAttr(node, "aria-label", src.getAttribute("aria-label") || src.placeholder || "");
         fields.add([node, src]);

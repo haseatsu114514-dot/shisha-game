@@ -70,8 +70,6 @@ function syncOrientation() {
 }
 
 function portraitScene(own, frontMotion) {
-  // 一台勝負は地図などを背後に残してステージへ直接重なるため、背後の場面を外枠に写さない。
-  if (document.querySelector("#stage .ichi-game")) return { kind: "none" };
   // 大会入場は全章で同じ縦ポスターを使う。日付や幕の札は第1章だけを全面に出す。
   const frontFx = document.getElementById("fx")?.lastElementChild;
   const entrance = !frontMotion && frontFx?.matches(".entrance");

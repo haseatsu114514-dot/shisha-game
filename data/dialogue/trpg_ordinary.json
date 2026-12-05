@@ -3093,6 +3093,86 @@
       ]
     },
     {
+      "dialogue_id": "trpg_ordinary_twist_back_mixed",
+      "metadata": {
+        "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "引いた椅子が通路につかえて、後ろの二人が戸口で待つ"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "漁師の親方",
+          "face": "smile",
+          "text": "悪いな、俺が先に詰めるよ"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_ordinary_twist_back_trouble",
+      "metadata": {
+        "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "GM／場面",
+          "face": "surprise",
+          "text": "運び出した椅子が戸口をふさぎ、入ってくる客と鉢合わせた"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "旅人オル",
+          "face": "smile",
+          "text": "私も椅子を持つよ。置く場所だけ教えてくれるかな"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_ordinary_twist_mix_mixed",
+      "metadata": {
+        "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "GM／場面",
+          "face": "smile",
+          "text": "話がはずんだ。オルの好みを聞く前に、漁の話がもう一つ始まる"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "旅人オル",
+          "face": "smile",
+          "text": "続きが気になるな。私の一台は、あとでいいよ"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_ordinary_twist_mix_trouble",
+      "metadata": {
+        "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "GM／場面",
+          "face": "surprise",
+          "text": "船の話に全員の声が重なり、誰が何を頼んだか聞こえなくなった"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "旅人オル",
+          "face": "smile",
+          "text": "一人ずつ聞き直そう。注文なら、私も手伝えるよ"
+        }
+      ]
+    },
+    {
       "dialogue_id": "trpg_ordinary_twist_trouble",
       "metadata": {
         "preview_only": true
@@ -3689,6 +3769,36 @@
     ]
   },
   "twist": {
-    "intro": "trpg_ordinary_twist_intro"
+    "intro": "trpg_ordinary_twist_intro",
+    "stakes": {
+      "back": {
+        "hintField": "seat",
+        "setback": "入口が混み合う",
+        "outcomes": {
+          "mixed": {
+            "summary": "椅子がつかえ、戸口で待たせた",
+            "dialogue": "trpg_ordinary_twist_back_mixed"
+          },
+          "trouble": {
+            "summary": "入口がふさがり、椅子を運び直す",
+            "dialogue": "trpg_ordinary_twist_back_trouble"
+          }
+        }
+      },
+      "mix": {
+        "hintField": "aroma",
+        "setback": "話が長引く",
+        "outcomes": {
+          "mixed": {
+            "summary": "話がはずみ、好みを聞けなかった",
+            "dialogue": "trpg_ordinary_twist_mix_mixed"
+          },
+          "trouble": {
+            "summary": "話が重なり、注文を聞き直す",
+            "dialogue": "trpg_ordinary_twist_mix_trouble"
+          }
+        }
+      }
+    }
   }
 }

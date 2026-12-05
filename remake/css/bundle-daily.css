@@ -937,7 +937,7 @@ html:root[data-ui-theme="paper"] .gal-switch button:focus-visible { outline: 3px
 .gal-award-claim-all { margin: 0 0 0 auto; --award-c: var(--award-gold); }
 .gal-award-claimed { color: #ffffff90; }
 .gal-award-claimed::before { content: "✓ "; color: var(--award-c); }
-.gal-award-claim-note { font-weight: 400; color: #ffffff99; }
+.gal-award-claim-note { font-weight: 500; color: #ffffff99; }
 .gal-awards-menu .gal-head h2 { letter-spacing: .3em; }
 .gal-award.locked { border-color: #ffffff1c; background: #0f0b17d9; }
 /* 伏せ段階の中身は汎用の「？」。各行の画像全体に filter を掛ける負担を避ける。 */

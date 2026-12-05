@@ -187,17 +187,25 @@
 .fl-telop { position: relative; flex: none; margin: 0 1.2rem; }
 .fl-telop:has(.fl-coach[hidden]) { margin-bottom: -0.8rem; }
 .fl-line { position: absolute; width: 0.1rem; height: 0.1rem; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* 出来事の一行は読み上げ用（画面には出さない） */
-/* チュートリアルの間は、スミさんの言葉が、店内と客の段のあいだに出る */
+/* チュートリアルは、見る所と押す所を抜いて店内を暗くする */
+.fl-spotlight { position: absolute; z-index: 19; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.fl-spotlight[hidden] { display: none; }
+.fl-spotlight path { fill: #07040dc2; }
+.fl-spotlight rect { fill: none; stroke: var(--gold); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+/* 担当者の言葉は、店内と客の段のあいだに出る */
 .fl-coach[hidden] { display: none; }
 .phone[data-coach="true"] .fl-status-clock { visibility: hidden; }
-.phone[data-coach="true"] .fl-guest::before { display: none; } /* あいだにスミさんの言葉が入るので、つなぐ印は出さない */
+.phone[data-coach="true"] .fl-guest::before { display: none; }
 .fl-coach { margin: 0; align-items: center; }
-.fl-coach img { width: 5.4rem; height: 5.4rem; }
+.fl-coach-id { flex: none; display: grid; justify-items: center; gap: 0.2rem; }
+.fl-coach-id b { font-size: 1.05rem; line-height: 1.2; color: var(--gold); }
+.fl-coach-id img, .fl-coach-id > .ic { width: 4.4rem; height: 4.4rem; }
+.fl-coach-id > .ic { border-radius: 50%; border: 0.15rem solid var(--acc); background: #2a2040; }
 .fl-coach .say { position: relative; flex: 1 1 auto; min-width: 0; padding: 0.7rem 1.4rem 0.8rem; font-size: 1.7rem; line-height: 1.45; background: linear-gradient(180deg, #2a2040f2, #120c1df2); }
 .fl-coach .say-text.small, .fl-sheet-coach .say-text.small, .fl-boss .say-text.small { font-size: 0.86em; }
 .fl-coach-next { display: none; position: absolute; right: 1.2rem; bottom: 0.8rem; width: 0.9rem; height: 0.9rem; border: solid var(--acc); border-width: 0 0.22rem 0.22rem 0; transform: rotate(45deg); animation: bob 1.2s ease-in-out infinite; }
 .fl-coach[data-talk="true"] .fl-coach-next { display: block; }
-.fl-coach.fl-nudge img { animation: fl-shake 0.4s linear; }
+.fl-coach.fl-nudge .fl-coach-id { animation: fl-shake 0.4s linear; }
 .fl-nudge { animation: fl-shake 0.4s linear; }
 
 /* ───────── 下の画面: 選んでいる卓の客と一言 ／ 用件で替わる所 ／ いちばん下の押す所の段 ─────────
@@ -323,6 +331,7 @@
 @keyframes fl-gold { 50% { box-shadow: 0 0 0 0.4rem #ffe2a659, 0 0 2.2rem #ffcf6b; } }
 .fl-act.fl-gold[data-wait="true"], .fl-act.fl-gold[disabled] { color: #ffffffb3; border-color: #ffffff2b; background: #ffffff1f; box-shadow: none; }
 .fl-act.fl-chip-fever { flex: 1.25 1 0; gap: 0.6rem; padding: 0 1rem 0 0.4rem; }
+.fl-acts:has(.fl-chip-fever) .fl-act.primary { flex: 1 1 0; }
 .fl-act.fl-chip-shuffle { flex: 1.2 1 0; gap: 0.5rem; padding: 0 0.6rem; font-size: 1.5rem; letter-spacing: 0.02em; }
 .fl-lamp { flex: none; height: 84%; width: auto; filter: grayscale(0.9) brightness(0.7); transition: filter 0.3s; }
 .fl-fever-main { flex: 1; min-width: 0; display: grid; gap: 0.6rem; }
@@ -457,7 +466,7 @@
   .fl-room, .fl-tables, .fl-layer, .fl-band, .fl-notice, .fl-body, .fl-door, .phone[data-kind="floor"] .veil { --pic: 33.6rem; --stage: 33.6rem; --floor-s: 39rem; --floor-left: 0rem; --floor-top: -1.5rem; --acts: 4.8rem; --who-h: 7.6rem; --row-gap: 0.45rem; --pad-b: max(0.9rem, env(safe-area-inset-bottom, 0px)); }
   .fl-tables { --cw: 9.2rem; --ch: 5rem; } .fl-who { width: 3.9rem; height: 3.9rem; } .fl-box { gap: 0.4rem; padding: 0 0.4rem; } .fl-cue { height: 1.9rem; bottom: -1.2rem; font-size: 1.14rem; } .fl-cell b { font-size: 2.4rem; } .fl-head { bottom: calc(100% + 0.95rem); }
   .fl-cell, .fl-side:has(.fl-cue:empty) .fl-cell { height: 3.1rem; } .fl-cell img, .fl-cell:only-child img, .fl-side:has(.fl-cue:empty) .fl-cell img { width: 3.1rem; height: 3.1rem; }
-  /* チュートリアルの間は、スミさんの言葉の分だけ下が低くなるので、開いていない枠の段は出さない */
+  /* チュートリアルの間は、担当者の言葉の分だけ下が低くなるので、開いていない枠の段は出さない */
   .phone[data-coach="true"] .fl-rows { grid-template-rows: repeat(2, minmax(0, 1fr)); } .phone[data-coach="true"] .fl-opt-locked { display: none; }
   .fl-body { gap: 0.6rem; padding-top: 0.6rem; } .fl-telop:has(.fl-coach[hidden]) { margin-bottom: -0.6rem; } .fl-guest { --face: 4.8rem; gap: 1rem; margin-bottom: 0.6rem; } .fl-guest-side { gap: 0.3rem; } .fl-guest-top { height: 2.2rem; } .fl-acts { margin-top: 0.7rem; }
   .fl-quote { font-size: 1.34rem; line-height: 1.32; padding: 0.3rem 1rem 0.35rem; } .fl-guest-name { font-size: 1.5rem; } .fl-guest-top .fl-wish, .fl-guest-top .fl-need, .fl-mixchip { height: 2.2rem; font-size: 1.24rem; } .fl-guest-top em { font-size: 1.36rem; } .fl-guest-face > img.fl-guest-mood { width: 2.3rem; height: 2.3rem; right: -0.6rem; bottom: -0.4rem; }
@@ -465,7 +474,7 @@
   .fl-main { gap: 0.5rem; } .fl-mixhead { height: 1.6rem; } .fl-mixhead b { font-size: 1.26rem; } .fl-mixhead small { font-size: 1.12rem; } .fl-busy { inset: 2.1rem 0 0; }
   .fl-opt { gap: 1rem; padding: 0 0.7rem 0 0.8rem; } .fl-attr, .fl-opt-icon { width: 3.2rem; height: 3.2rem; } .fl-opt-text small { font-size: 1.06rem; line-height: 1.24; } .fl-opt-rate { width: 2.2rem; height: 2.2rem; font-size: 1.7rem; } .fl-guest-need { height: 2.5rem; } .fl-guest-need .fl-wish, .fl-guest-need .fl-need { height: 2.4rem; font-size: 1.34rem; } .fl-guest-need em { font-size: 1.4rem; }
   .fl-deck[data-kind="care"] .fl-opt-icon { width: 4.2rem; height: 4.2rem; font-size: 2.5rem; } .fl-deck[data-kind="care"] .fl-opt-text b { font-size: 1.7rem; } .fl-deck[data-kind="care"] .fl-opt { gap: 0.5rem; }
-  /* チュートリアルの間は、スミさんの言葉の分だけ札が低くなるので、使ったフレーバーは1行まで */
+  /* チュートリアルの間は、担当者の言葉の分だけ札が低くなるので、使ったフレーバーは1行まで */
   .phone[data-coach="true"] .fl-rows .fl-opt-text small { -webkit-line-clamp: 1; }
   .fl-coach img { width: 4.4rem; height: 4.4rem; } .fl-coach .say { font-size: 1.5rem; padding: 0.5rem 1.2rem 0.6rem; }
   .fl-act { font-size: 1.46rem; } .fl-act.primary { font-size: 2rem; } .fl-fever-name { font-size: 1.26rem; }

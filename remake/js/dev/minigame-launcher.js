@@ -42,11 +42,6 @@ const GAMES = [
     if (signal.aborted) return;
     return runRokuro({ host, signal, muted: !!(config.mute || config.muted), volume: config.seVolume, tiers: ["easy", "normal", "hard"], tier: "normal" });
   } },
-  { id: "ichidai", label: "一台勝負（カード）", start: async (host, signal) => {
-    const { runIchidai } = await import("../minigames/ichidai.js");
-    if (signal.aborted) return;
-    return runIchidai({ host, signal, opponent: { id: "sumi", name: "スミさん" } });
-  } },
   // tonari フロア営業（バイトのワンオペ営業）。本編の状態には触れず、結果は捨てる。客の並びは開くたびに変わる。
   // はじめて＝進め方つきのゆっくりした営業／いつもの夜＝本編の人物が一人遊びに来る／満席の日＝いちばん忙しい営業
   ...[

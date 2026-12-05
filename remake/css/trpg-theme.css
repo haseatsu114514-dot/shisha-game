@@ -1015,7 +1015,7 @@ html:root .trpg-root.trpg-cinematic .trpg-search-result strong { font-size: max(
 html:root .trpg-root.trpg-cinematic .trpg-search-result[data-grade="success"] strong { color: #ffe39a; }
 html:root .trpg-root.trpg-cinematic .trpg-search-result[data-grade="trouble"] strong { color: #c9c6ba; }
 html:root .trpg-root.trpg-cinematic .trpg-search-result small { padding: 1px 10px; border-radius: 3px; background: #2c3a52; color: #e9f0ff; font-weight: 700; font-size: max(14px, var(--tt-min)); }
-html:root .trpg-root.trpg-cinematic .trpg-search-result[data-grade="trouble"] small { background: #0006; color: #c9c6ba; font-weight: 400; }
+html:root .trpg-root.trpg-cinematic .trpg-search-result[data-grade="trouble"] small { background: #0006; color: #c9c6ba; font-weight: 500; }
 /* 振った直後だけ: 出目が転がって止まり、合計と結果、付箋の順に現れる。字は最初からDOMにある（読み上げと検査は待たない）。 */
 @media (prefers-reduced-motion: no-preference) {
   html:root .trpg-root.trpg-cinematic .trpg-search-result[data-fresh="true"] .trpg-search-die { animation: trpg-search-tumble .72s cubic-bezier(.2, .7, .3, 1) both; }
@@ -1117,7 +1117,7 @@ html:root .trpg-campaign[data-view="shelf"] .trpg-campaign-person { flex: none; 
 html:root .trpg-campaign[data-view="shelf"] .trpg-campaign-person .trpg-campaign-face { zoom: .7; } /* 切り出しの計算（幅180の立ち絵）はそのまま、札ごと縮める */
 html:root .trpg-campaign[data-view="shelf"] .trpg-campaign-person > div { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; }
 html:root .trpg-campaign[data-view="shelf"] .trpg-campaign-person strong { font-size: 14px; white-space: nowrap; }
-html:root .trpg-campaign[data-view="shelf"] .trpg-campaign-person strong > i { font-style: normal; font-weight: 400; color: var(--tt-text-soft); }
+html:root .trpg-campaign[data-view="shelf"] .trpg-campaign-person strong > i { font-style: normal; font-weight: 500; color: var(--tt-text-soft); }
 html:root .trpg-campaign[data-view="shelf"] .trpg-campaign-person small { padding: 0; font-size: 12px; font-weight: 700; line-height: 1.4; }
 html:root .trpg-campaign[data-view="shelf"] .trpg-campaign-person small + small { display: none; } /* 興味の一言は title で */
 html:root .trpg-campaign[data-view="shelf"] .trpg-campaign-person[data-available="true"] small:first-of-type { color: #a9d9b4; }

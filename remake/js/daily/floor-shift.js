@@ -106,7 +106,8 @@ export async function runVenueFloorShift({
 
     let result;
     if (view) {
-      result = await view.runTonariFloor({
+      const offerTutorial = globalThis.document?.documentElement?.dataset.look === "vertical";
+      const options = {
         venue: v.id,
         seed,
         level: progress.nights,
@@ -121,10 +122,16 @@ export async function runVenueFloorShift({
         dusk: isDusk,
         art: dayArt,
         artNight: nightArt,
-        offerTutorial: false,
         isCurrent: current,
         signal: controller.signal,
-      });
+      };
+      const openTutorial = async () => Boolean(await view.runTonariFloor({ ...options, tutorial: true })) && current();
+      if (offerTutorial && !progress.nights && !await openTutorial()) return null;
+      for (;;) {
+        result = await view.runTonariFloor({ ...options, offerTutorial });
+        if (!current() || result?.again !== "tutorial") break;
+        if (!await openTutorial()) return null;
+      }
     } else {
       result = { sales: 0, fallback: true };
     }

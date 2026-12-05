@@ -21,14 +21,15 @@ await suite("hiyori-intro", async (check) => {
         const spots = await import("./js/daily/spots.js");
         const s = core.newGame();
         s.flags._axe_bar_legacy_access = true; // #577: 従来の初対面・紹介回帰は旧保存の導線
-        Object.assign(s, { phase: "daily", day: 4, money: 90000, seed: 131 });
+        Object.assign(s, { phase: "daily", day: 4, slot: 1, money: 90000, seed: 131 });
         core.config.textSpeed = 4;
         core.config.skipSeenOnly = false; // Control 長押しで未読の台詞も送る（既定は既読のみ・#4194）
         window.I = { core, DB, vn, daily, spots, displayName, seen: [] };
         new MutationObserver(rs => rs.forEach(r => r.addedNodes.forEach(n => {
           if (n.classList?.contains("cutin")) I.seen.push(n.dataset.char);
         }))).observe(document.querySelector("#fx"), { childList: true });
-        I.meeting = daily.visitHiyoriAtShop(spots.spotById("naru"), { bg: spots.bgRef(spots.VISIT_BG.naru) });
+        const spot = spots.spotById(daily.hiyoriShopLocation());
+        I.meeting = daily.visitHiyoriAtShop(spot, { bg: spots.bgRef(spot.bg || spots.VISIT_BG[spot.charId]) });
       });
       await page.waitForSelector("#vn.active .vn-next.show");
       const before = await page.evaluate(() => ({ name: I.displayName("hiyori", I.core.state), seen: I.seen }));

@@ -571,11 +571,8 @@ await suite("look_vertical", async (check) => {
       await assertSameRows();
     }
 
-    // ロックだけの更新も拾い、無効になった選択行からはカーソルを移す。
-    assert(await extra.evaluate(node => node.classList.contains("is-locked")));
-    await page.locator(t("title-extra")).evaluate(node => node.classList.remove("is-locked"));
-    await page.waitForFunction(() => !document.querySelector('[data-test="vt-title-extra"]').classList.contains("is-locked"));
-    await assertSameRows();
+    // 解放前のあそびばは並ばない。無効になった選択行からはカーソルを移す。
+    assert.equal(await extra.count(), 0);
     const config = menu.locator(t("vt-title-config"));
     await config.tap();
     await waitScene(page, "sheet");
@@ -900,13 +897,14 @@ await suite("look_vertical", async (check) => {
     assert.equal(await disabled.textContent(), "行けない");
     assert(await disabled.isDisabled());
 
-    // 家（右のマンション）から上は、遠くの KEMURIYA より左上の tonari を選ぶ。
-    // tonari から下は、斜め下の家より真下の EDEN を優先し、同じ経路で tonari へ戻る。
+    // 昼の地図では家より上にある KEMURIYA を選ぶ。tonari は家より下へ移った。
     await selectRow("rest");
     assert.equal(await page.locator(t("vt-a")).textContent(), "休む");
     const samePin = await page.locator(t("vt-pin-tonari")).elementHandle();
     await pad(page, "up");
-    assert.deepEqual(await selected(), { mine: "tonari", live: "tonari" });
+    assert.deepEqual(await selected(), { mine: "naru", live: "naru" });
+    // tonari から下は EDEN を優先し、同じ経路で戻る。
+    await selectRow("tonari");
     assert.equal(await page.locator(t("vt-dp-down")).getAttribute("aria-label"), "下");
     await pad(page, "down");
     assert.deepEqual(await selected(), { mine: "adam", live: "adam" });
@@ -1445,6 +1443,20 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("sheet-quantity-mint")).filter({ hasText: /^1$/ }).waitFor();
     assert.equal(await page.locator(t("sheet-minus-mint")).isVisible(), true);
     assert.equal(await page.evaluate(() => window.__remake.state.money), 30000, "adding to the cart does not pay");
+    const summary = page.locator(t("sheet-shop-summary"));
+    assert.deepEqual(await summary.locator(":scope > *").allTextContents(), ["合計", "¥1,550"]);
+    for (const viewport of [TALL.viewport, SHORT.viewport]) {
+      await page.setViewportSize(viewport);
+      const buttons = await page.locator(".vt-sheet-pane .rs-foot > button").evaluateAll(nodes => nodes.map(node => {
+        const { left, right, top, bottom, height } = node.getBoundingClientRect();
+        return { left, right, top, bottom, height };
+      }));
+      assert.equal(buttons.length, 3);
+      assert(buttons.every((b, i) => Math.abs(b.top - buttons[0].top) <= 1 && b.height >= 44 && b.height <= 45
+        && b.bottom <= viewport.height && b.right <= viewport.width && (!i || b.left >= buttons[i - 1].right)),
+      `退出・合計・購入が1段に収まる ${JSON.stringify(buttons)}`);
+    }
+    await page.setViewportSize(TALL.viewport);
     // 機材の札 → 背景の絵で描くハガルの説明は、絵つきのシートで開く
     await page.locator(t("sheet-shop-tab-equip")).tap();
     await page.locator(t("sheet-detail-hagal_80beat")).tap();
@@ -2052,26 +2064,6 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual(await page.evaluate(() => window.rotateFlashes), []);
   }, { ...TALL, pageEntry: entry });
 
-  await check("card-game-remains-playable-in-portrait", async (page) => {
-    await waitScene(page, "title");
-    await page.evaluate(async () => {
-      const { runIchidai } = await import("./js/minigames/ichidai.js");
-      window.stopCards = new AbortController();
-      void runIchidai({ signal: window.stopCards.signal });
-    });
-    await page.waitForSelector("html[data-vt-native]");
-    const stage = await page.locator("#stage").boundingBox();
-    assert(stage.height > stage.width);
-    await page.setViewportSize(WIDE.viewport);
-    await page.locator("#rotate-hint .portrait-required").waitFor();
-    await page.setViewportSize(TALL.viewport);
-    await page.locator("#rotate-hint").waitFor({ state: "hidden" });
-    await page.locator(t("ichi-help")).tap();
-    await page.locator(t("ichi-help-close")).tap();
-    await page.evaluate(() => window.stopCards.abort());
-    await waitScene(page, "title");
-  }, { ...TALL, pageEntry: entry });
-
   await check("craft-pack-and-steam-timer-in-the-shell", async (page) => {
     // シーシャ作りの詰め方と蒸らし時間は、縦の作る場面で遊ぶ（VPN30）。本編の作業台・工程の関数は裏でそのまま動き、
     // 外枠の札・ボタンを押すと本編の要素へ中継する（自動の craftTest は使わない）。工程の初回の「操作の説明」と「？」は、
@@ -2248,9 +2240,11 @@ await suite("look_vertical", async (check) => {
     const guide = shell.locator(t("vt-craft-tut"));
     const close = guide.locator(t("vt-craft-tut-go"));
     await guide.waitFor();
-    await expectSpot(page, { index: 1, count: 2, target: t("dodge-pad"), say: "ハートは画面やスティックのドラッグで動かせる" });
+    await expectSpot(page, { index: 1, count: 3, target: t("dodge-pad"), say: "ハートは画面やスティックのドラッグで動かせる" });
     await nextSpot(page);
-    await expectSpot(page, { index: 2, count: 2, target: t("dodge-refresh"), say: "雑念が迫ったらリフレッシュだ", last: true });
+    await expectSpot(page, { index: 2, count: 3, target: t("dodge-precision"), say: "精密でゆっくり動ける、もう一度押せば元に戻る" });
+    await nextSpot(page);
+    await expectSpot(page, { index: 3, count: 3, target: t("dodge-refresh"), say: "囲まれたらリフレッシュで周りの雑念を払え", last: true });
     const button = await close.boundingBox(), frame = await shell.boundingBox();
     assert(button && frame && button.x >= frame.x && button.y >= frame.y
       && button.x + button.width <= frame.x + frame.width && button.y + button.height <= frame.y + frame.height,
@@ -2569,7 +2563,8 @@ await suite("look_vertical", async (check) => {
     const start = async (temp, rainy = false, mix = { vanilla: 12 }, setup = {}) => {
       await runCraftStep(page, {
         module: "./js/craft/pull.js", fn: "runPull", mode: "rehearsal",
-        setup: { mix, steam: { temp, score: 100 }, environment: { rainy }, ...setup },
+        // 既存の目盛りの境界は、元の帯幅を使う★5で検査する。
+        setup: { mix, steam: { temp, score: 100 }, environment: { rainy }, masteryAtStart: { vanilla: 60, mint: 60 }, ...setup },
       });
       await page.locator(t("pull-stop") + ":enabled").waitFor({ state: "attached" });
     };
@@ -2740,6 +2735,9 @@ await suite("look_vertical", async (check) => {
     assert.equal(await platinum.count(), 2, "both platinum cells can meet the rainbow at the spokes");
 
     const vanillaHeight = await barHeight();
+    await start(.706, false, { mint: 12 }, { masteryAtStart: {} });
+    await windowOf();
+    assert(Math.abs(await barHeight() - 2 * .84 * vanillaHeight) < .1, "at first use the visible rainbow is 84% of the mastered width");
     await start(.706, false, { mint: 12 });
     const [doubleFrom, doubleTo] = await windowOf(2);
     assert(Math.abs(await barHeight() - 2 * vanillaHeight) < .1, "the drawn bar is twice as tall");

@@ -28,6 +28,8 @@ assert(before.length && before.every(plan => plan.spotId !== "naru"), "決裂後
 state.chapter = 5;
 state.flags._hiyori_tonari_return_done = true;
 assert(!isClosed(naru));
+assert(plans().every(plan => plan.id !== "hiyori"), "第5章でも昼はひよりが出ない");
+state.slot = 1;
 assert(plans().some(plan => plan.id === "hiyori" && plan.spotId === "naru"), "再開した店にひよりが居合わせる");
 state.day = 17; // KEMURIYAの定休日
 assert(isClosed(naru));

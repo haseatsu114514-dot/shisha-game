@@ -25,7 +25,7 @@ export const TITLE_KEY_VISUALS = {
   hiyori: "title_art_hiyori_06_riverside_hoodie.png",
   samechan: "title_art_samechan_04_throne_pose.png",
   mashiro: "title_art_mashiro_05_rooftop_dusk_yawn.png",
-  minto: "title_art_minto_05_mint_cloud.png",
+  minto: "title_art_minto_01_cafe_welcome.png",
   rio: "title_art_rio_04_rainy_neon_umbrella.png",
   tsumugi: "title_art_tsumugi_04_painting_studio.png",
   sumi: "title_art_sumi_01_own_clay_bowl.png",

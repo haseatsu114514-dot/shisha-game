@@ -5,7 +5,7 @@ import { spendableMoney } from "../core/travel-budget.js";
 import { CITY_BACKGROUNDS } from "../core/city-locations.js";
 import { WIDEHANGA_FLAVORS, WIDEHANGA_SHOP_NAME, TOKYO_FLAVORS, TOKYO_SHOP_NAME, DUBAI_SHOP_NAME, tokyoShopFlavors } from "./shop-catalogs.js";
 import { el, yen, sleep } from "../core/util.js";
-import { shopText, shopProductName, groupShopFlavors } from "./shop-display.js";
+import { shopText, shopProductName, shopListName, groupShopFlavors } from "./shop-display.js";
 import { DB, bgUrl } from "../core/data.js";
 import { showScreen, setBg, toast, modal, retire } from "../core/ui.js";
 import { state, save } from "../core/state.js";
@@ -20,12 +20,8 @@ import { rioUnavailable as rioVisitReason } from "./spot-hours.js";
 import { kujiRows, hasKuji, kujiLooks, goodsSellRows } from "./kuji.js";
 import { grantKujiTickets } from "./kuji-tickets.js";
 import { SHOP_ART } from "./shop-art.js";
-import { AF_VANILLA_ART } from "./shop-art-af-vanilla.js";
-import { REMAINING_SHOP_ART } from "./shop-art-remaining.js";
-import { LIMITED_FLAVOR_ART } from "./shop-art-limited.js";
-import { NEW_FLAVOR_ART } from "./shop-art-new-flavors.js";
-import { FLAVOR_CARTONS_3287_ART } from "./shop-art-flavor-cartons-3287.js";
 import { CHARACTER_FLAVOR_ART } from "./shop-art-character-flavors.js";
+import { generatedFlavorArt, windowArt } from "./shop-product-art.js";
 import { SHOP_EQUIPMENT_ART } from "./shop-equipment-art.js";
 import { COAL_BOX_ART } from "./coal-box-art.js";
 import { isCoal, coalStock, coalBoxPieces, addCoalBoxes } from "../core/coal-stock.js";
@@ -34,6 +30,8 @@ import { flavorFeatureCard, flavorTags, equipmentUse, equipmentGuide } from "../
 import { masteryLabel } from "../core/flavor-mastery.js";
 import { homeRig } from "./home-rig.js";
 import { greetHomeShop } from "./shop-greeting.js";
+
+export { flavorPackageArt } from "./shop-product-art.js";
 
 // 店頭に並ぶフレーバー（ch1）。定番＋レシピ帳のヒントで出てくる組み合わせの材料
 export const SHOP_FLAVORS = [
@@ -117,33 +115,6 @@ const EQUIP_ART = {
   silicone_bowl: "bowl_empty_silicone.png", hagal_80beat: "bowl_empty_phunnel.png",
   suyaki_hagal: "bowl_empty_clay.png", suyaki_hiyori: "bowl_empty_hiyori.png", suyaki_rei: "bowl_empty_rei.png",
 };
-// A real <img> error handler also covers failed/aborted delivery requests.
-// Cropping retains the approved main sheet windows and the measured carton margin.
-function windowArt(item, url, box, dimensions, size, kind, fallback) {
-  const [x, y, w, h] = box;
-  const k = Math.min(size * (kind === "generated" ? .88 : 1) / w,
-                     size * (kind === "generated" ? .88 : 1) / h);
-  const root = el(`span.shop-product-art.${kind}`, { "aria-hidden": "true", dataset: { productArt: item.id } });
-  const image = el("img", { alt: "", decoding: "async", style: {
-    position: "absolute", maxWidth: "none", width: `${dimensions[0] * k}px`, height: `${dimensions[1] * k}px`,
-    left: `${-x * k}px`, top: `${-y * k}px`,
-  }, onerror: () => root.replaceWith(fallback()) });
-  root.append(el("span", { style: { position: "relative", display: "block", overflow: "hidden",
-    width: `${w * k}px`, height: `${h * k}px`, flex: "none" } }, [image]));
-  image.src = url; // Attach the error listener before starting the request.
-  return root;
-}
-const generatedFlavorArt = (id) => AF_VANILLA_ART[id] || SHOP_ART[id] || REMAINING_SHOP_ART[id] || LIMITED_FLAVOR_ART[id]
-  || NEW_FLAVOR_ART[id] || CHARACTER_FLAVOR_ART[id] || FLAVOR_CARTONS_3287_ART[id];
-/** 制作の葉選びも、ショップで採用済みの商品パッケージを使う。未収録・配信失敗は文字へ。 */
-export function flavorPackageArt(id, size = 54) {
-  const item = { id };
-  const fallback = () => el("span.shop-product-art", { "aria-hidden": "true", dataset: { productArt: id } }, [
-    el("span.shop-type-mark", { style: { fontSize: "10px", letterSpacing: "0", whiteSpace: "nowrap" }, text: "フレーバー" }),
-  ]);
-  const art = generatedFlavorArt(id);
-  return art ? windowArt(item, art.url, art.box, art.size, size, "generated", fallback) : fallback();
-}
 function productArt(item, flavor, size = 66) {
   const textArt = () => el("span.shop-product-art", { "aria-hidden": "true", dataset: { productArt: item.id } }, [
     el("span.shop-type-mark", { style: flavor ? { fontSize: "11px", letterSpacing: "0", whiteSpace: "nowrap" } : {}, text: flavor ? "フレーバー" : item.type === "hms" ? "HMD" : item.type === "homeware" ? "台" : TYPE_LABEL[item.type] || "機材" }),
@@ -331,7 +302,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       SE.click(); render(`${delta < 0 && n ? "minus" : "buy"}-${id}`);
     };
     const quantityPicker = (item, flavor) => {
-      const n = cart.get(item.id) || 0, name = shopProductName(item);
+      const n = cart.get(item.id) || 0, name = shopListName(item);
       return el("div.shop-quantity", [
         el("button.shop-step", { text: "−", disabled: !n, "aria-label": `${name}を1つ減らす`, dataset: { test: `minus-${item.id}` }, onclick: () => change(item.id, -1) }),
         el("output", { text: n, "aria-label": `${name}の購入数`, dataset: { test: `quantity-${item.id}` } }),
@@ -346,7 +317,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       const fGuide = flavor ? flavorThermalGuide(item) : null;
       modal({ title: shopProductName(item), className: "shop-dialog", body: el("div.shop-detail", [
         productArt(item, flavor, 112), el("span.shop-detail-category", { text: flavor ? CAT_LABEL[item.category] : TYPE_LABEL[item.type] }),
-        el("p", { text: flavor ? `所持 ${flavorStock(item.id)}g ／ 1箱 ${FLAVOR_BOX_GRAMS}g・${yen(priceOf(item))}${priceOf(item)<item.price ? "（掘り出し物）" : ""}`
+        el("p.shop-detail-price", { text: flavor ? `所持 ${flavorStock(item.id)}g ／ 1箱 ${FLAVOR_BOX_GRAMS}g・${yen(priceOf(item))}${priceOf(item)<item.price ? "（掘り出し物）" : ""}`
           : boxed(item) ? `所持 ${coalStock(item.id)}個 ／ 1箱 ${coalBoxPieces(item.id)}個・${yen(item.buy_price)}${newRelease(item) ? "（新発売）" : ""}`
           : `${yen(item.buy_price)}${item.capacity ? ` ／ 容量 ${item.capacity}g` : ""}` }),
         boxed(item) ? el("p", { text: "家シーシャで3個、大会は炭の配置と調整で使う。足りない時は大会がフラット炭を支給する", dataset: { test: "shop-coal-use" } }) : null,
@@ -357,16 +328,22 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
           : equipmentGuide(item, current?.id),
       ]), options: [{ label: "一覧に戻る", value: null, primary: true, test: "shop-detail-close" }] });
     };
-    const productRow = (item, flavor) => {
+    const productRow = (item, flavor, total) => {
       const owned = !flavor && !boxed(item) && state.owned.includes(item.id), selected = cart.has(item.id);
       const needed = flavor && errand === item.id && flavorStock(item.id) < minStock;
+      const price = flavor ? priceOf(item) : item.buy_price;
+      const expenseBox = flavor && onExpense(item.id);
+      // 表示用。次の1箱が指定品なら、その箱の取り置き分も使える。経費が出るのは先頭の1箱だけ。
+      const nextBudget = purchaseBudget((cart.get(errand) || 0) + Number(item.id === errand));
+      const nextCost = expenseBox && !selected ? 0 : price;
+      const short = !owned && (cart.get(item.id) || 0) < maxOf(item, flavor) && nextCost > nextBudget - total;
       const unit = flavor ? ` 1箱（${FLAVOR_BOX_GRAMS}g）` : boxed(item) ? ` 1箱（${coalBoxPieces(item.id)}個）` : "";
-      const name = `${shopProductName(item)}${unit}`;
+      const name = shopListName(item);
       // 量（1箱の中身）は名前の後ろの span。横画面は今までどおり名前に続けて読み、縦画面の商品の札（#4801）では値段の段の右端に小さく出す
       const held = flavor ? flavorStock(item.id) : boxed(item) ? coalStock(item.id) : null;
-      return el(`div.shop-row.product${selected ? ".selected" : ""}${needed ? ".errand" : ""}`, [
-        el("button.shop-product", { dataset: { test: `detail-${item.id}` }, "aria-label": `${name}の詳細`, onclick: () => detail(item, flavor) }, [
-          productArt(item, flavor), el("span.shop-main", [el("b", [shopProductName(item), unit ? el("span.shop-unit", { text: unit }) : null]),
+      return el(`div.shop-row.product${selected ? ".selected" : ""}${needed ? ".errand" : ""}${short ? ".short" : ""}`, [
+        el("button.shop-product", { dataset: { test: `detail-${item.id}` }, "aria-label": `${name}${unit}の詳細`, onclick: () => detail(item, flavor) }, [
+          productArt(item, flavor), el("span.shop-main", [el("b", [name, unit ? el("span.shop-unit", { text: unit }) : null]),
             el("small.shop-feature-tags", { text: flavor ? `${priceOf(item)<item.price ? "掘り出し物 · " : ""}${flavorTags(item)}` : `${newRelease(item) ? "新発売 · " : ""}${equipmentUse(item).use}` }),
           ]),
         ]),
@@ -374,7 +351,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
         el(`span.shop-stock${held === 0 ? ".is-zero" : ""}`, flavor ? [el("small", { text: "所持" }), el("span", { text: `${flavorStock(item.id)}g` })]
           : boxed(item) ? [el("small", { text: "所持" }), el("span", { text: `${coalStock(item.id)}個`, dataset: { test: `coal-stock-${item.id}` } })]
           : [el("small", { text: item.type === "hms" ? "HMD" : TYPE_LABEL[item.type] })]),
-        el(`span.shop-price${flavor && onExpense(item.id) ? ".expense" : ""}`, { text: flavor && onExpense(item.id) ? "経費・1箱無料" : priceText(flavor ? priceOf(item) : item.buy_price) }),
+        el(`span.shop-price${expenseBox ? ".expense" : ""}`, { text: expenseBox ? "経費・1箱無料" : priceText(price) }),
         owned ? el("span.shop-owned", { text: Object.values(state.equip).includes(item.id) ? "装備中" : "所持済み" }) : quantityPicker(item, flavor),
       ]);
     };
@@ -437,11 +414,12 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
         pointTo(b, errandBox?.dataset.guideStep === "return-filter" && b.dataset.category === "all"); });
       const items = groupShopFlavors(flavorIds.filter(listed).map((id) => DB.flavorById[id]).filter((f) => f && (category === "all" || category === f.category)));
       if (firstErrand) items.sort((a, b) => Number(b.id === errand) - Number(a.id === errand));
-      body.replaceChildren(...(tab === "flavor" ? items.map((f) => productRow(f, true))
-        : tab === "equip" ? DB.equipment.filter(onSale).map((e) => productRow(e, false)) : tab === "kuji" ? kujiRows(() => { if (live()) render(); }, kujiShop, purchaseBudget) : sellRows()));
+      body.replaceChildren(...(tab === "flavor" ? items.map((f) => productRow(f, true, total))
+        : tab === "equip" ? DB.equipment.filter(onSale).map((e) => productRow(e, false, total)) : tab === "kuji" ? kujiRows(() => { if (live()) render(); }, kujiShop, purchaseBudget) : sellRows()));
       body.scrollTop = scroll;
       const budget = purchaseBudget(cart.get(errand) || 0);
-      summary.replaceChildren(el("small", { text: "合計" }), el("strong", { text: priceText(total) }), el("span", { text: budget >= total ? `購入後 ${priceText(state.money - total)}` : `あと ${priceText(total - budget)}` }));
+      summary.replaceChildren(el("small", { text: "合計" }), el("strong", { text: priceText(total) }));
+      if (total > budget) summary.append(el("span.short", { text: `あと ${priceText(total - budget)}` }));
       summary.disabled = !count;
       summary.setAttribute("aria-label", `選択した${count}点の内容を確認。合計${yen(total)}`);
       checkout.disabled = !count || total > budget;
@@ -479,7 +457,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       const rows = order(); if (!rows.length) return;
       confirming = true;
       const clear = await modal({ title: "選択した商品", className: "shop-dialog", body: el("div.shop-order", rows.map((r) => el("p", [
-        el("span", { text: `${shopProductName(r.item)} × ${r.quantity}` }), el("b", { text: priceText(r.cost) }),
+        el("span", { text: `${shopListName(r.item)} × ${r.quantity}` }), el("b", { text: priceText(r.cost) }),
       ]))), options: [{ label: "選択をクリア", value: true, test: "shop-clear" }, { label: "一覧に戻る", value: false, primary: true }] });
       confirming = false;
       if (!live()) return;

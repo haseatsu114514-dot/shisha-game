@@ -1007,8 +1007,8 @@ export const floorDusk = (s) => s.dusk !== null && s.dusk !== undefined && s.t >
 const TUTORIAL_HAND = Object.freeze(["peachmango", "chocovanilla", "vanillapeach", "caramelnuts", "colamint"]);
 const TUTORIAL_DECK = Object.freeze(["grapemint", "watermelonmint", "rosejasmine", "peachlychee", "chocobanana", "honeylemon"]);
 /** チュートリアルの営業（時間切れ・帰ってしまう客・勝手に出る頼みが無い）。 */
-export function createFloorTutorial({ chapter = 1, daytime = true } = {}) {
-  const s = createFloorNight({ seed: 1, level: 0, chapter, daytime, night: "first" });
+export function createFloorTutorial({ venue = "tonari", chapter = 1, daytime = true } = {}) {
+  const s = createFloorNight({ venue, seed: 1, level: 0, chapter, daytime, night: "first" });
   const guest = (id, kindId, wish, say, arrive) => {
     const kind = GUESTS[kindId];
     return { id, kind: kindId, art: kindId, pair: null, name: byTime(kind.name, daytime), party: 1, stay: kind.stay, rank: "plain", trait: kind.trait,

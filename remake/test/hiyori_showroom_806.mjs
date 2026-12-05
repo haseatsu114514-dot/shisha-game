@@ -131,12 +131,16 @@ console.log("1. hiyoriShopEligible: ショールーム除外と他店の適格�
   assert.equal(hiyoriShopEligible(spotsList.find(s => s.id === "c_station")), true, "c_station は対象であること");
 }
 
-console.log("2. 初対面前: 旧コードならshopが選ばれるseedが存在し、新コードでは昼夜ともnon-nullでshopが選ばれないこと");
+console.log("2. 初対面前: 旧コードならshopが選ばれるseedが存在し、昼は出現せず、夜にshopが選ばれないこと");
 {
   const showroom = spotsList.find(s => s.id === "shop");
   assert(showroom, "spotsList に shop が存在すること");
 
-  for (const slot of [0, 1]) {
+  reset(0, {});
+  state.slot = 0;
+  assert.equal(hiyoriShopLocation(), null, "昼は初対面が出ない");
+  {
+    const slot = 1;
     let nonNullCount = 0;
     let oldWouldPickShop = 0;
     const chosenLocations = new Set();
