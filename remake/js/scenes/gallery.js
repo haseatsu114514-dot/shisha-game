@@ -322,7 +322,7 @@ export function openGallery() {
     function onKey(e) {
       if (e.key === "Tab") {
         const root = active ? viewer : box;
-        const nodes = [...root.querySelectorAll("button:not(:disabled), [tabindex='0']")].filter(n => n.getClientRects().length);
+        const nodes = [...root.querySelectorAll("button:not(:disabled), summary, [tabindex='0']")].filter(n => n.getClientRects().length);
         const first = nodes[0], last = nodes.at(-1);
         if (first && (!root.contains(document.activeElement) || e.shiftKey && document.activeElement === first || !e.shiftKey && document.activeElement === last)) {
           e.preventDefault(); (e.shiftKey ? last : first).focus();

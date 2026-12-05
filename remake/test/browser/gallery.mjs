@@ -312,6 +312,11 @@ async function portraitLockedGroups() {
     assert(before > 0);
     assert.equal(await page.locator(".gal-cell.locked").count(), 0);
     assert.equal(await group.locator("ul").isVisible(), false);
+    await page.locator(t("gallery-close")).focus();
+    await page.keyboard.press("Shift+Tab");
+    assert(await page.locator(".gal-lock-group summary").last().evaluate(node => node === document.activeElement));
+    await page.keyboard.press("Tab");
+    assert(await page.locator(t("gallery-close")).evaluate(node => node === document.activeElement));
     await group.locator("summary").tap();
     const hintCounts = await group.locator("li b").allTextContents();
     assert.equal(hintCounts.reduce((total, value) => total + Number(value.slice(1)), 0), before);
