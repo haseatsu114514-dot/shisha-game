@@ -191,9 +191,14 @@ const trialParams = new URLSearchParams(location.search);
 if (trialParams.get("uiTrial") === "4783") {
   document.documentElement.dataset.uiTrial = "4783";
   const pad = trialParams.get("pad");
-  const alternate = pad === "slip" || pad === "bell";
-  if (alternate) document.documentElement.dataset.trialPad = pad;
-  for (const file of ["gallery.css", alternate ? "pad-options.css" : "trial.css"]) {
+  let padSheet = "trial.css";
+  if (pad === "matte") {
+    padSheet = "pad-matte.css";
+  } else if (pad === "slip" || pad === "bell") {
+    document.documentElement.dataset.trialPad = pad;
+    padSheet = "pad-options.css";
+  }
+  for (const file of ["gallery.css", padSheet]) {
     const sheet = document.createElement("link");
     sheet.rel = "stylesheet";
     sheet.href = "previews/visual-4783/" + file;

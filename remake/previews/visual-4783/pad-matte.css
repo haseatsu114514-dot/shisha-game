@@ -1,0 +1,37 @@
+/* 現行の輪郭・金縁・刻線は元の画像を使い、面だけを薄い着色で仕上げる。 */
+.vt-shell:is([data-scene="vn"], [data-sheet="menu"]) .vt-ctrl {
+  --matte-center: rgb(71 62 69 / 94%);
+  --matte-edge: rgb(51 44 50 / 96%);
+  --pad-shadow: 0 calc(.5 * var(--u)) calc(.9 * var(--u)) #08060a70;
+
+  & :is(.vt-a, .vt-dpad) {
+    isolation: isolate;
+    box-shadow: var(--pad-shadow);
+  }
+  & .vt-a {
+    background: url("../../img/ui/vertical/pad-button.webp") center / 100% 100% no-repeat;
+  }
+  & :is(.vt-a, .vt-dpad)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border: 0;
+    border-radius: inherit;
+    opacity: 1;
+    animation: none;
+    background: radial-gradient(circle closest-side, var(--matte-center) 0 67%, var(--matte-edge) 92%, transparent 94%);
+  }
+  & .vt-dpad::before {
+    /* 元絵の中央の輪と斜めの溝を塗りつぶさず、四つの扇形にだけ色を乗せる。 */
+    background: radial-gradient(circle closest-side at 49.5% 49.5%, transparent 0 16%,
+      var(--matte-center) 17% 67%, var(--matte-edge) 92%, transparent 94%);
+    mask-image: repeating-conic-gradient(from 45deg at 49.5% 49.5%, transparent,
+      #000 2deg 88deg, transparent 90deg);
+  }
+  & .vt-dp.live .vt-tri { filter: none; }
+  & .vt-a.hot {
+    box-shadow: 0 0 0 calc(.28 * var(--u)) #e2c281, var(--pad-shadow);
+  }
+}
