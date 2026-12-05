@@ -57,7 +57,7 @@ try {
     // A serialized old session retains its previously available layouts.
     await page.evaluate(() => {
       const saved = JSON.stringify({...cs, availableHoleTemplateIds:['outer24','outer12-middle12'], holeTemplateId:'outer24'});
-      window.cs = JSON.parse(saved); window.holesRun = T.holes.runHoles(cs);
+      window.cs = JSON.parse(saved); T.session.openBench(cs); window.holesRun = T.holes.runHoles(cs);
     });
     await page.locator('[data-test="hole-template-outer24"]').waitFor();
     assert.equal(await page.locator('[data-test="hole-preview"] [data-ring="outer"]').count(), 24);
@@ -73,7 +73,7 @@ try {
     assert.equal(await page.locator('[data-test="hole-template-counts"]').textContent(), "外周12・中周12");
     await capture(page, `templates-mixed-${name}`);
     await page.locator(".ht-help summary").click();
-    assert.match(await page.locator(".ht-help").textContent(), /安定し.*動かしやすい/);
+    assert.match(await page.locator(".ht-help").textContent(), /ファンネルは熱が安定し、ストレートは熱が偏りやすい/);
     await insidePanel(page, [".ht-preview", ".ht-side"]);
     await page.locator(".ht-help summary").click();
     await page.evaluate(() => { __remake.craftTest.auto = "good"; });
@@ -81,7 +81,7 @@ try {
     // 自動操作は結果カードも自動で閉じる。全体の完了を待ってから手動の炭焼きへ戻す。
     await page.evaluate(() => window.holesRun);
     await page.evaluate(() => { __remake.craftTest.auto = null; });
-    // #4198: 穴の配置は外周・中周の2リングに統一され、内周は廃止された。
+    // 標準の配置は外周・中周の2リング。
     const result = await page.evaluate(() => ({ template: cs.holes.templateId, outer: cs.holes.outer,
       middle: cs.holes.middle, score: cs.holes.score }));
     assert.deepEqual(result, { template: "outer12-middle12", outer: 12, middle: 12, score: 100 });
