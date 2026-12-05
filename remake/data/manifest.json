@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-12-05 13:38 UTC",
+ "generated": "2026-12-05 13:54 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -2510,10 +2510,10 @@
    1.0
   ],
   "bowl_empty_silicone.png": [
-   0.1185,
-   0.1237,
-   0.8815,
-   0.9089,
+   0.1875,
+   0.0456,
+   0.8125,
+   0.8997,
    1.0
   ],
   "bowl_empty_steve.png": [
@@ -2545,10 +2545,10 @@
    1.0
   ],
   "bowl_packed_airy.png": [
-   0.2026,
-   0.047,
-   0.8214,
-   0.9378,
+   0.1875,
+   0.0456,
+   0.8125,
+   0.8997,
    1.0
   ],
   "bowl_packed_clay_airy.png": [
@@ -2573,17 +2573,17 @@
    1.0
   ],
   "bowl_packed_firm.png": [
-   0.2026,
-   0.047,
-   0.8206,
-   0.937,
+   0.1875,
+   0.0456,
+   0.8125,
+   0.8997,
    1.0
   ],
   "bowl_packed_normal.png": [
-   0.2033,
-   0.047,
-   0.8198,
-   0.937,
+   0.1875,
+   0.0456,
+   0.8125,
+   0.8997,
    1.0
   ],
   "bowl_packed_phunnel_airy.png": [

@@ -205,16 +205,19 @@ export const mixView = {
         const cs = sessionAtBench(bench);
         const id = cs?.equip?.bowl;
         const family = DB.equipById[id]?.family;
-        const sharedProfile = family === "phunnel" || family === "straight";
+        const sharedProfile = Boolean(family);
         vessel.hidden = !sharedProfile;
-        const vesselKey = sharedProfile ? `${id}:${total > 0}` : "";
+        const vesselKey = sharedProfile ? `${id}:${family === "silicone" || total > 0}` : "";
         if (vesselKey !== shownVessel) {
           shownVessel = vesselKey;
           for (const layer of layers) layer.hidden = sharedProfile;
-          if (sharedProfile) vessel.replaceChildren(mixBowlPreview(cs, total, 145));
+          if (family === "silicone") {
+            vessel.replaceChildren(mixBowlPreview(cs, 0, 145), mixBowlPreview(cs, 1, 145));
+          } else if (sharedProfile) vessel.replaceChildren(mixBowlPreview(cs, total, 145));
         }
         const fill = total / cap, redRatio = total ? red / total : 0;
         const alpha = v => Math.max(0, Math.min(1, v));
+        if (family === "silicone") vessel.lastElementChild.style.opacity = alpha(fill / .65);
         const partial = alpha(fill / .26), full = alpha((fill - .5) / .5);
         [1, partial, partial * redRatio, full, full * redRatio].forEach((a, i) => {
           const opacity = a.toFixed(2);

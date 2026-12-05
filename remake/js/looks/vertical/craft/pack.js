@@ -75,7 +75,7 @@ export const packView = {
         const cs = sessionAtBench(bench);
         const id = cs?.equip?.bowl;
         const family = DB.equipById[id]?.family;
-        const sharedProfile = family === "phunnel" || family === "straight";
+        const sharedProfile = Boolean(family);
         const choices = [...panel.querySelectorAll(".pack-choice")];
         const confirm = panel.querySelector(".pack-confirm");
         const preview = !choices.length;

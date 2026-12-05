@@ -66,7 +66,8 @@ def leaf_bed(name, scene, inner, outer, height, lift, count, width, length, seed
         p.material_index=index
     return obj
 
-for key,scene_name,inner,radius,top in [("phunnel","01 ファンネル",.98,2.89,6.40),("straight","02 ストレート",.002,2.74,7.13)]:
+for key,scene_name,inner,radius,top in [("phunnel","01 ファンネル",.98,2.89,6.40),("straight","02 ストレート",.002,2.74,7.13),
+                                        ("silicone","03 シリコン",.96,3.14,8.10)]:
     scene=bpy.data.scenes[scene_name]
     bpy.context.window.scene=scene
     scene.cycles.samples=28

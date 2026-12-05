@@ -122,7 +122,7 @@ export function mixColor(mix) {
 // ボウルの種類 → 素材。rim=口（楕円）の上端〜中心までの高さ比（素材を実測）。
 // リムの位置は各基本形の口に合わせて、葉・アルミ・炭の描画で共用する。
 const BOWL_ART = {
-  silicone_bowl: { empty: "bowl_empty_silicone.png", packed: p => `bowl_packed_${p}.png`, w: 116, rim: .23, packedRim: .12 },
+  silicone_bowl: { empty: "bowl_empty_silicone.png", packed: p => `bowl_packed_${p}.png`, w: 116, rim: .175 },
   hagal_80beat: { empty: "bowl_empty_phunnel.png", packed: p => `bowl_packed_phunnel_${p}.png`, w: 137, rim: .196 },
   suyaki_hagal: { empty: "bowl_empty_clay.png", packed: p => `bowl_packed_clay_${p}.png`, w: 143, rim: .18 },
 };
@@ -212,7 +212,7 @@ export function buildRig() {
       if (infused) bowl.style.setProperty("--infuse", flavorColor(infused));
       // 口（リム）の楕円の中心の高さ。ここにアルミ・葉・炭を合わせる
       const rimTop = bowlBottom + bh;
-      const rimMid = rimTop - bh * (packed ? spec.packedRim ?? spec.rim : spec.rim);
+      const rimMid = rimTop - bh * spec.rim;
       const rimW = bw * 0.94;
       const hasMix = Object.values(cs.mix || {}).some(Boolean);
       // アルミを張った一台だけ foil を重ねる。ロートスの直のせ（skipped）は葉のまま。

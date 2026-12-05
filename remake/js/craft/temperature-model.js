@@ -319,10 +319,10 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
       summary: `自分で挽いた雲窯の器。熱で藍から朱へ色が移る示温釉で、蒸らし温度の目安が洞察★${spec.insightBonus}つ分細かく読める。${spec.quirkNote}。` })];
   })),
   silicone_bowl: Object.freeze({
-    id: "silicone_bowl", type: "bowl", bowlType: "straight", capacity: 12, widthFactor: 1.00,
+    id: "silicone_bowl", type: "bowl", bowlType: "phunnel", capacity: 12, widthFactor: 1.00,
     steamRate: .94, pullRate: .84,
     warmup: "標準（12g）", hold: "標準（基準）",
-    summary: "熱が均一に回り焦げにくい初期ボウル。まずはこれで適温帯の感覚を掴みやすい。",
+    summary: "中央1穴のシリコン製ファンネル。熱が穏やかに入り、適温帯の感覚を掴みやすい。",
   }),
   hagal_80beat: Object.freeze({
     id: "hagal_80beat", type: "bowl", bowlType: "phunnel", capacity: 15, widthFactor: 1.08,
