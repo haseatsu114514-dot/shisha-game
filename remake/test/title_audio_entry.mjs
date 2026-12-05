@@ -228,14 +228,17 @@ console.log("PASS: direct continue uses the displayed save, and accepted exits a
 // Pending decoration and BGM preparation must not gate narration or start music during the silent intro.
 let mounted = false, firstDialogue = null;
 const openingAudio = [];
-let finishColdOpen, finishTitle, showRoom;
+let finishColdOpen, finishTitle, loadRoom, coverRoom, finishTransition;
 const coldOpenDone = new Promise(resolve => { finishColdOpen = resolve; });
 const titleDone = new Promise(resolve => { finishTitle = resolve; });
-const roomReady = new Promise(resolve => { showRoom = resolve; });
+const roomTransition = Object.assign(new Promise(resolve => { finishTransition = resolve; }), {
+  assetsReady: new Promise(resolve => { loadRoom = resolve; }),
+  covered: new Promise(resolve => { coverRoom = resolve; }),
+});
 const tonari = await load(await read("../js/scenes/tonari-opening.js"), {
   DB: { dialogues: { ch1_opening: {} } },
   sceneBg: () => ({ url: "/tonari.webp" }),
-  setBg: () => { openingAudio.push("tonari-scene"); return roomReady; },
+  setBg: () => { openingAudio.push("tonari-scene"); return roomTransition; },
   imageReady: () => new Promise(() => {}),
 });
 const chapter = await load(await read("../js/chapters/ch1.js"), {
@@ -260,8 +263,12 @@ finishColdOpen(); await flush();
 assert.deepEqual(openingAudio, ["stop", "prepare:tonari", "poem", "chapter-title"], "no playback is requested during the poem or title");
 finishTitle({ cancelled: false }); await flush();
 assert.deepEqual(openingAudio, ["stop", "prepare:tonari", "poem", "chapter-title", "tonari-scene"], "enter tonari while its BGM is still loading");
-showRoom(); await flush();
-assert.deepEqual(openingAudio.slice(-2), ["tonari-scene", "play:tonari"], "request playback as the room opens, even before the first line");
+coverRoom(); await flush();
+assert.equal(openingAudio.at(-1), "tonari-scene", "wait for the shop artwork before starting its music");
+loadRoom(); await flush();
+assert.deepEqual(openingAudio.slice(-2), ["tonari-scene", "play:tonari"], "start with the room reveal while the curtain is still opening");
+finishTransition(); await flush();
+assert.equal(openingAudio.filter(event => event === "play:tonari").length, 1, "finishing the transition must not restart the track");
 console.log("PASS: the opening stays silent through the poem and title, and pending assets never gate scene entry");
 // Display behavior still requires an actual browser; this assertion only protects the guard's presence.
 const css = await read("../css/daily.css");
