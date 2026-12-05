@@ -467,7 +467,7 @@
         {
           "speaker": "minto",
           "face": "ura_sad",
-          "text": "……それを、この人たちには、自分の口で言ってなかったんだ"
+          "text": "……黙ってた回数、笑ったまま、数えてたよ"
         },
         {
           "speaker": "minto",
@@ -537,7 +537,7 @@
         {
           "speaker": "tsumugi",
           "face": "evil",
-          "text": "だから、どこにも行かないでください。……ね、はじめさん"
+          "text": "だから、どこにも行かないでください。……消えないでください。ね、はじめさん"
         },
         {
           "speaker": "hajime",
@@ -588,7 +588,7 @@
         {
           "speaker": "rio",
           "face": "serious",
-          "text": "私たちに黙っていたこと、ちゃんと説明して"
+          "text": "黙っていたこと、今さら長くは聞かない。遅いから"
         },
         {
           "speaker": "rio",
@@ -635,7 +635,7 @@
         {
           "speaker": "ageha",
           "face": "serious",
-          "text": "付き合ってるって、今、目の前で聞いた"
+          "text": "付き合ってるって、今、目の前で聞いた。頭の中、火みたい"
         },
         {
           "type": "condition",
@@ -646,7 +646,7 @@
         {
           "speaker": "ageha",
           "face": "sad",
-          "text": "うちには、ちゃんと言葉で言ってよ"
+          "text": "うちには、ちゃんと言葉で言ってよ。隠しごと、やめて"
         },
         {
           "speaker": "ageha",
@@ -704,14 +704,14 @@
         {
           "speaker": "mashiro",
           "face": "serious",
-          "text": "でも、僕の隣に座る約束は、別",
+          "text": "でも、僕の隣に座る約束は、今、止まってる",
           "beat": 400,
           "duck": true
         },
         {
           "speaker": "mashiro",
           "face": "sad",
-          "text": "……今日は、ひとりで帰るね"
+          "text": "……今日は、ひとりで帰るね。声は、かけないで"
         },
         {
           "speaker": "hajime",
@@ -763,7 +763,7 @@
         {
           "speaker": "samechan",
           "face": "serious",
-          "text": "……ひどいのじゃ"
+          "text": "……ひどいのじゃ。目が、止まらぬのじゃ"
         },
         {
           "type": "condition",
@@ -779,7 +779,7 @@
         {
           "speaker": "samechan",
           "face": "serious",
-          "text": "冗談にして終わらせることは、できぬ",
+          "text": "この痛みを、冗談で終わらせることは、できぬ",
           "duck": true
         },
         {
@@ -826,12 +826,12 @@
         {
           "speaker": "hiyori",
           "face": "office_mukii",
-          "text": "……ごめん、もう無理。儚い女は、やめた"
+          "text": "……ごめん、もう無理。儚い女は、今日で終わり"
         },
         {
           "speaker": "hiyori",
           "face": "axe_shout",
-          "text": "ちょっと表、出ようか。斧、持ってきてるから",
+          "text": "ちょっと表、出ようか。斧、持ってきてるから。本気で、火がついてる",
           "beat": 400,
           "duck": true
         },
@@ -843,7 +843,7 @@
         {
           "speaker": "hiyori",
           "face": "serious",
-          "text": "私が納得したことに、しないでね"
+          "text": "私が納得したことに、しないで。まだ、全然収まってないから"
         },
         {
           "speaker": "hajime",
@@ -901,7 +901,7 @@
         {
           "speaker": "noor",
           "face": "normal",
-          "text": "こっちは、まだ夕方。……さっきまで、砂がきれいに見えてたのに"
+          "text": "こっちは、まだ夕方。……きれいだった空が、今、終わるみたい"
         },
         {
           "speaker": "noor",
@@ -922,7 +922,7 @@
         {
           "speaker": "noor",
           "face": "normal",
-          "text": "……今日は、切るね。顔を見てると、うまく話せないから",
+          "text": "……今日は、切るね。この気持ちのままじゃ、話せないから",
           "beat": 400
         },
         {
