@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import vm from "node:vm";
 import { hasAffinity } from "../js/core/state.js";
+import { giveRamune, RAMUNE } from "../js/core/ramune.js";
 import { coldRisk, catchesCold, fitActive, FIT_DAYS, FIT_RISK } from "../js/core/illness.js";
 const risks = [0.25, 0.2, 0.1, 0.01, 0].map(coldRisk);
 assert(risks.every((value, i) => !i || value > risks[i - 1]));
@@ -28,6 +29,8 @@ const context = vm.createContext({ Math: math, Set, Map, Promise, console, setTi
 const noop = () => {}, elem = () => ({ classList: { add: noop, remove: noop, contains: () => false }, remove: noop });
 const db = { dialogues: {}, statusTexts: {}, lime: [] };
 const values = {
+  "stamina-guide.js": { needsLowStaminaPrompt: () => false, showLowStamina: noop },
+  "ramune.js": { giveRamune, RAMUNE },
   "growth-respec.js": { syncRespecOpportunity() {}, closeRespecOpportunity() {} },
   "growth-chapter-notice.js": { takeChapterBoardNotice: () => null, chapterBoardCards: () => [], respecMapNotice: () => "", takeRespecCloseWarning: () => "" }, // 章はじめの盤の知らせ（#1801 C10）。この検査では盤が無効
   "growth-mode.js": { growthEnabled: () => false, GROWTH_BOARD: false, PREVIEW_KEY: "suien_growth_preview" },

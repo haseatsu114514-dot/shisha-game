@@ -34,16 +34,23 @@ assert.equal(carry.flagVerdict("seenDemo"), "carry");
 const root = new URL("../../", import.meta.url);
 const copy = (v) => JSON.parse(JSON.stringify(v));
 
-// ---------------------------------------------------------------- A. SCHEMA 32 と後方互換
+// ---------------------------------------------------------------- A. SCHEMA 33 と後方互換
 {
-  assert.equal(SCHEMA, 32);
+  assert.equal(SCHEMA, 33);
   const newlyMigratedSource = newState();
   newlyMigratedSource.schema = 28;
   newlyMigratedSource.trpg.cleared = { "ordinary-cup": { ending: "test", plays: 1, chapter: 2, day: 4, gm: "sai", participants: ["hajime"] } };
   localStorage.setItem(SAVE_KEY, JSON.stringify(newlyMigratedSource));
   const migrated = load();
-  assert.equal(migrated.schema, 32);
+  assert.equal(migrated.schema, SCHEMA);
   assert.deepEqual(migrated.trpg.cleared, newlyMigratedSource.trpg.cleared, "28からリプレイを作り足さない");
+  delete newlyMigratedSource.ramuneStock;
+  delete newlyMigratedSource.shishaShopSpend;
+  newlyMigratedSource.schema = 32;
+  localStorage.setItem(SAVE_KEY, JSON.stringify(newlyMigratedSource));
+  const previous = load();
+  assert.deepEqual(previous.ramuneStock, {});
+  assert.equal(previous.shishaShopSpend, 0);
   // 31: 限定台くじのくじ券（KJ05・1枚で1回10,000円）とアワードの無料券（#4619・くじごとの枚数）を、どのくじにも使える1つのくじ券
   // （1枚500円分・GCH25）にまとめる。昔の1枚の値打ち＝その時の1回の値段÷500円（くじ券20・シーシャくじ1・機材くじ2・特注台くじ10）。
   // 無料券の限定台くじと知らないIDは数えない
@@ -265,6 +272,8 @@ const copy = (v) => JSON.parse(JSON.stringify(v));
   const s = newState();
   s.stats.technique = 55;
   s.money = 2_000_000;
+  s.ramuneStock = { sugoi_ramune: 1 };
+  s.shishaShopSpend = 136_000;
   // 装備枠は残った所持にあるものだけ残るので、hms の lotos_hagal も所持に含める
   s.owned = ["hagal_80beat", "lotos_hagal", "suyaki_minto"];
   s.equip = { bowl: "suyaki_minto", hms: "lotos_hagal" };
@@ -282,7 +291,7 @@ const copy = (v) => JSON.parse(JSON.stringify(v));
 
   const pkg = buildCarryPackage(s);
   const allowed = ["stats", "statXp", "money", "flavors", "flavorStock", "flavorMastery", "flavorLessons",
-    "recipes", "goods", "kuji", "kujiTickets", "coalStock", "reel", "best", "owned", "equip", "keepsakes", "trpg", "flags"]; // kujiTickets: くじ券（GCH25・アワードの報酬など）。coalStock: 炭の在庫（COAL01・葉の在庫と同じく持ち越す）
+    "recipes", "goods", "kuji", "kujiTickets", "coalStock", "reel", "best", "owned", "equip", "keepsakes", "trpg", "flags", "ramuneStock", "shishaShopSpend"];
   assert.deepEqual(Object.keys(pkg).sort(), [...allowed].sort());
   assert.ok(!("_brand_new_unclassified" in pkg), "未知のトップレベルキーは引き継がない");
 
@@ -299,6 +308,8 @@ const copy = (v) => JSON.parse(JSON.stringify(v));
   assert.deepEqual(leaked, [], `禁止キーの混入: ${leaked.join(", ")}`);
 
   assert.equal(pkg.money, MAX_MONEY);
+  assert.deepEqual(pkg.ramuneStock, { sugoi_ramune: 1 });
+  assert.equal(pkg.shishaShopSpend, 136_000);
   assert.equal(pkg.stats.technique, 55);
   // 好感度の締めくくりでもらった専用ハガルは引き継ぐ（台帳 NGC01）。装備中の枠もそのまま
   assert.ok(pkg.owned.includes("suyaki_minto"));

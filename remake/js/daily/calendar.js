@@ -17,6 +17,7 @@ import { showSumiRigAtHome } from "./home-rig.js";
 import { axeBarDiscovered } from "../core/axe-bar-discovery.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { chooseSpot as openDestinationMap, interruptMap, isChoosingDestination } from "./map.js";
+import { needsLowStaminaPrompt, showLowStamina } from "./stamina-guide.js";
 import { isRainy, weatherOf, tomorrowForecast } from "./weather.js";
 import { spotById, deliverToRival, visitRival, visitSpot, restAtHome, isClosed, isUnlocked, storyCount, CHAR_STAT, bgRef, VISIT_BG, facilityGrowth } from "./spots.js";
 import { tonariMenu, tonariCustomer, doBaito, SHIFT_SLOTS, SHIFT_STAMINA, shiftOpen } from "./tonari.js";
@@ -31,7 +32,7 @@ import { samechanDateReady, playSamechanDate } from "./samechan-date.js";
 import { afterStory, isFinaleEvent, playFinale, isFriendEvent, playFriendHangout } from "./bonds.js";
 import { syncSamechanKnowledge, maybeSamechanEncounter, visitSamechan } from "./samechan.js";
 
-import { invitationCost, invitationTravelFare, invitationGrowth, invitationSlots, storeInvitationSpot, storeInvitationDialogue, invitationVisitSpot, immediateInvitation } from "./invitations.js";
+import { invitationCost, invitationTravelFare, invitationGrowth, invitationSlots, shishaInvitation, storeInvitationSpot, storeInvitationDialogue, invitationVisitSpot, immediateInvitation } from "./invitations.js";
 import { bondInvitation } from "./lime-pacing.js";
 import { visitHiyoriAtShop, playHiyoriEvent, playHiyoriHangout, hiyoriShopLocation } from "./hiyori.js";
 import { cityGuestAtShop, visitCityGuestAtShop } from "./city-guests.js";
@@ -220,7 +221,12 @@ function grantFirstAward() {
 function chooseSpot(options) {
   if (state.chapter === 1) playBgm("kansetsu_shomei_to_black_coffee");
   grantFirstAward();
-  return openDestinationMap({ ...options, plannerContext: () => {
+  const owner = state;
+  const onShown = needsLowStaminaPrompt() ? async () => {
+    await showLowStamina();
+    if (state === owner && isChoosingDestination()) options.onShown?.();
+  } : options.onShown;
+  return openDestinationMap({ ...options, onShown, plannerContext: () => {
     const nights = chapterDef.nightEvents;
     return { nights, tonight: nightPlan(nights), mornings: chapterDef.morningEvents, fixedNight };
   } });
@@ -1009,7 +1015,7 @@ async function meetInvitation(inv) {
     await afterStory(inv.event); // 私服の約束のあとの、途中の質問（みんと）
   }
   if (state !== owner) return false;
-  addMoney(-cost);
+  addMoney(-cost, { shishaShop: shishaInvitation(inv.event) });
   if (destination) {
     state.visitedDay[destination] = state.day;
     state.flags[`_invitation_visit_${destination}`] = `${state.chapter}:${state.day}`;
@@ -1112,6 +1118,12 @@ async function endDay({ returnedToTonari = false } = {}) {
       metTonight = true;
       companion = appointment.sender;
     }
+  }
+  // 夜の行動で赤になった時も、眠って回復する前に地図で案内する。
+  if (needsLowStaminaPrompt()) {
+    const owner = state;
+    await chooseSpot({ ...chapterDef.mapOptions?.(), onBeforeGo: () => false, onShown: () => interruptMap(null) });
+    if (state !== owner) return;
   }
   // 別の約束で人と会った夜に告白は重ねない（予約は残り、落ち着いた夜に回る）
   // 告白は第1〜3章の物語。第5章（confessions: false）では夜に告白の場面を始めない。

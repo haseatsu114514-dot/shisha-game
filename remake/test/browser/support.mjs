@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { installLoadingComicReader } from "./loading_reader.mjs";
 import { installGrowthAcknowledger } from "./growth_ack.mjs";
 import { installShopGreetingReader } from "./shop_greeting_reader.mjs";
+import { installStaminaGuideReader } from "./stamina_guide_reader.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const root = fileURLToPath(new URL("../../../", import.meta.url));
@@ -20,6 +21,7 @@ export async function suite(name, run, {
   readLoadingComics = true,
   acknowledgeGrowth = true,
   readShopGreeting = true,
+  readStaminaGuide = true,
   // 心得の盤のはじめての案内と最初の火種（growth-board-tutorial.js）。他の検査の火種の数を変えないよう既定は出さない
   boardTutorial = false,
   roamers = false,
@@ -45,6 +47,7 @@ export async function suite(name, run, {
     const page = await context.newPage();
     if (readLoadingComics) await installLoadingComicReader(page);
     if (acknowledgeGrowth) await installGrowthAcknowledger(page);
+    if (readStaminaGuide) await installStaminaGuideReader(page);
     if (!boardTutorial) await page.addInitScript(() => { try { localStorage.setItem("suien_board_tutorial", "off"); } catch {} });
     // よその店に居合わせる人（daily/roamers.js）。店を訪ねる検査の流れを変えないよう、既定で切る（roamers.mjs だけ外す）
     if (!roamers) await page.addInitScript(() => { try { localStorage.setItem("suien_roamers", "off"); } catch {} });

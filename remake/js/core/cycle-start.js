@@ -9,7 +9,7 @@ import { syncRespecOpportunity } from "./growth-respec.js";
 const GROUP_KEYS = {
   stats: ["stats", "statXp", "growth"],
   money: ["money"],
-  items: ["owned", "equip", "goods", "kuji", "kujiTickets", "reel", "trpg", "flavorStock", "coalStock", "keepsakes"],
+  items: ["owned", "equip", "goods", "kuji", "kujiTickets", "reel", "trpg", "flavorStock", "coalStock", "keepsakes", "ramuneStock"],
   knowledge: ["flavors", "flavorMastery", "flavorLessons", "recipes", "best"],
 };
 
@@ -53,6 +53,7 @@ export function startNextCycle(pkg, options = {}) {
     }
   }
   if (groups.money) next.money = Math.min(MAX_MONEY, next.money);
+  if (Number.isSafeInteger(pkg.shishaShopSpend)) next.shishaShopSpend = Math.max(0, pkg.shishaShopSpend);
   // くじ券は0〜上限の枚数（GCH25）。昔のパッケージはくじ券を持たず、無料券をくじごとの枚数（kujiFree）で持つので、
   // 持ち物を持ち越す時だけ1枚500円分のくじ券に直して足す
   const tickets = Number.isInteger(next.kujiTickets) && next.kujiTickets > 0 ? next.kujiTickets : 0;

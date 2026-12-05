@@ -3370,6 +3370,11 @@ html:root[data-density="phone"] body:not(:root) .gfx-cutin.t-peak .gfx-cutin-tex
 .gb-lesson-tag.t-road { color: #ffe9b8; background: #2a1c0c; border: 1.5px solid #ffe08a; }
 .gh-tag.gb-lesson-tag.t-heart.only { animation: none; }
 @media (prefers-reduced-motion: reduce) { .gb-node.lesson::before, .gb-lesson-tag.t-heart.only { animation: none !important; } }
+.ramune-list { display: grid; gap: 8px; }
+.ramune-item { display: flex; gap: 14px; align-items: center; }
+.ramune-item .ramune-art { flex: none; width: 96px; height: 72px; object-fit: contain; }
+.ramune-details { display: flex; flex-direction: column; gap: 2px; }
+.ramune-details small { font-size: 0.9em; }
 
 /* ===== css/rule-sheet.css ===== */
 .modal-box.rule-sheet-modal { width: min(560px, 94%); max-height: min(96%, 700px); padding: 12px 24px; }

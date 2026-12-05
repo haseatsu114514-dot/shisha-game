@@ -596,7 +596,7 @@ async function visitRivalShop(entry, io, staminaGuard, owner) {
   if (kind === "finale") return readRivalFinale(id, entry.place, staminaGuard, owner);
   const result = kind === "scene" ? await readOptionalHere(io, optional.find(scene => scene.id === id), staminaGuard, owner)
     : await goOuting(outingById(id), staminaGuard, owner);
-  if (result?.used && state === owner && cost) addMoney(-cost);
+  if (result?.used && state === owner && cost) addMoney(-cost, { shishaShop: true });
   return result;
 }
 
