@@ -26,7 +26,7 @@ globalThis.setTimeout = (run, ms) => {
 };
 globalThis.clearTimeout = (id) => timers.delete(id);
 const tick = () => {
-  assert.deepEqual([...timers.values()].map(({ ms }) => ms), [700]);
+  assert.deepEqual([...timers.values()].map(({ ms }) => ms), [0]);
   const job = timers.values().next().value;
   timers.clear();
   job.run();
@@ -39,9 +39,16 @@ try {
   const s = newGame();
   Object.assign(s.affinity, { adam: 22, naru: 8 });
   Object.assign(s.met, { adam: true, naru: true });
-  gainAffinity("adam", 2);
+  const dialogue = new AbortController();
+  gainAffinity("adam", 2, { dialogueEnd: dialogue.signal });
+  assert.equal(s.affinity.adam, 23);
+  assert.equal(timers.size, 0, "会話の途中では通知を予約しない");
+  dialogue.abort();
+  const [scheduled] = timers.keys();
+  await Promise.resolve(); // await play() の直後に加わる訪問分
   gainAffinity("naru", 2);
   gainAffinity("adam", 2);
+  assert(timers.has(scheduled), "追加の報酬で表示を先送りしない");
   assert.equal(events.length, 0);
   tick();
   assert.deepEqual(events.map(({ payload, view }) => [payload.id, view.bell]), [["adam", false], ["naru", true]]);
@@ -72,7 +79,10 @@ try {
   events.length = 0;
 
   gainAffinity("adam", 2);
+  const interrupted = new AbortController();
+  gainAffinity("adam", 2, { dialogueEnd: interrupted.signal });
   newGame();
+  interrupted.abort();
   reply[1].promote();
   tick();
   assert.equal(events.length, 0, "ロード前の合算・返信は新しいセーブに出ない");

@@ -16,7 +16,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const base = process.env.BASE_URL || "http://127.0.0.1:8123/remake/";
 const browser = await chromium.launch({ headless: true, ...(process.env.CHROME_EXECUTABLE_PATH ? { executablePath: process.env.CHROME_EXECUTABLE_PATH } : {}) });
 let failed = 0;
-async function check(label, body, { mode = null, viewport = { width: 1280, height: 720 }, touch = false, delayGame = 0, entry = base } = {}) {
+async function check(label, body, { mode = null, viewport = { width: 1280, height: 720 }, touch = false, delayGame = 0, entry = base, initScript } = {}) {
   const context = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
   if (mode) await context.addInitScript(value => localStorage.setItem("suien_loading_comics", value), mode);
   const page = await context.newPage();
@@ -26,6 +26,7 @@ async function check(label, body, { mode = null, viewport = { width: 1280, heigh
   page.on("pageerror", error => errors.push(error.message));
   page.setDefaultTimeout(30000);
   try {
+    if (initScript) await page.addInitScript(initScript);
     await page.goto(entry);
     await body(page);
     assert.deepEqual(errors, [], "Unexpected browser errors");
@@ -49,13 +50,22 @@ for (const [label, options] of [["pc", {}], ["phone-touch", { viewport: { width:
     assert(freshTitles.has(title), `Without a save, the boot comic is one of the people a new game has met, got ${title}`);
     assert.equal(await page.locator('[data-test="title-new"]').count(), 0, "The title waits until the reader moves on");
     assert.equal(await page.locator(".loading-gate .loading-proceed").innerText(), "タップで進む");
+    const music = await page.evaluateHandle(() => window.bootTitleAudio);
+    assert(await music.evaluate(a => a?.paused && a.currentTime === 0), "The boot comic prepares title music silently");
     if (options.touch) await page.locator(".loading-gate").tap();
     else await page.keyboard.press("Enter");
     await page.locator('[data-test="title-new"]').waitFor();
+    await page.waitForFunction(a => !a.paused && a.currentTime > 0, music);
     await page.locator("#boot").waitFor({ state: "detached" });
     assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_loading_comics_read"))), [freshTitles.get(title)],
       "The boot comic counts as read once the reader moves on");
-  }, { mode: "always", ...options });
+  }, { mode: "always", ...options, initScript: () => {
+    const load = HTMLMediaElement.prototype.load;
+    HTMLMediaElement.prototype.load = function () {
+      if (this.src.endsWith("/title.mp3") && document.body.dataset.screen === "boot") window.bootTitleAudio = this;
+      return load.call(this);
+    };
+  } });
 }
 // While the game itself downloads (index.html #boot, before any module runs), the boot screen already
 // shows a new-game comic; the loading screen that follows goes on with the same episode and its art.

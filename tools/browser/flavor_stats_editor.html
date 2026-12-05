@@ -660,7 +660,7 @@ td.action-cell { min-width: 120px; }
   <input type="text" id="search-input" placeholder="フレーバー名で検索..." oninput="applyFilters()">
   <select id="brand-filter" onchange="applyFilters()">
     <option value="all">全メーカー</option>
-    <option value="af">AF アルファーヘブン</option>
+    <option value="af">AH アルファーヘブン</option>
     <option value="dobaj">dobaj ドバージュ</option>
     <option value="absal">アブサル</option>
     <option value="ns">NS ナイトサイド</option>
@@ -715,7 +715,7 @@ td.action-cell { min-width: 120px; }
       <input type="text" id="new-name" placeholder="例: レモン">
       <label>メーカー:</label>
       <select id="new-brand">
-        <option value="af">AF アルファーヘブン</option>
+        <option value="af">AH アルファーヘブン</option>
         <option value="dobaj">dobaj ドバージュ</option>
         <option value="absal">アブサル</option>
         <option value="ns">NS ナイトサイド</option>
@@ -753,38 +753,38 @@ td.action-cell { min-width: 120px; }
 
 <script>
 const BASE_FLAVORS = [
-  { id: "mint", name: "AF ミント", full: "アルファーヘブン ミント", cat: "cooling", stats: { heat_resistance: 6, refreshing: 8, sweet_natural: 2, sweet_confection: 1, cooling: 8, assertiveness: 6, acquired_taste: 2, smoke_body: 3, sourness: 1, spiciness: 3, floral: 2, nicotine: 4 } },
-  { id: "double_apple", name: "AF ダブルアップル", full: "アルファーヘブン ダブルアップル", cat: "spice", stats: { heat_resistance: 5, refreshing: 3, sweet_natural: 5, sweet_confection: 4, cooling: 1, assertiveness: 7, acquired_taste: 7, smoke_body: 7, sourness: 2, spiciness: 6, floral: 3, nicotine: 5 } },
-  { id: "blueberry", name: "AF ブルーベリー", full: "アルファーヘブン ブルーベリー", cat: "fruit", stats: { heat_resistance: 4, refreshing: 5, sweet_natural: 7, sweet_confection: 4, cooling: 1, assertiveness: 4, acquired_taste: 1, smoke_body: 5, sourness: 4, spiciness: 1, floral: 2, nicotine: 3 } },
-  { id: "strawberry", name: "AF ストロベリー", full: "アルファーヘブン ストロベリー", cat: "fruit", stats: { heat_resistance: 4, refreshing: 5, sweet_natural: 7, sweet_confection: 5, cooling: 1, assertiveness: 4, acquired_taste: 1, smoke_body: 4, sourness: 3, spiciness: 1, floral: 2, nicotine: 3 } },
+  { id: "mint", name: "AH ミント", full: "アルファーヘブン ミント", cat: "cooling", stats: { heat_resistance: 6, refreshing: 8, sweet_natural: 2, sweet_confection: 1, cooling: 8, assertiveness: 6, acquired_taste: 2, smoke_body: 3, sourness: 1, spiciness: 3, floral: 2, nicotine: 4 } },
+  { id: "double_apple", name: "AH ダブルアップル", full: "アルファーヘブン ダブルアップル", cat: "spice", stats: { heat_resistance: 5, refreshing: 3, sweet_natural: 5, sweet_confection: 4, cooling: 1, assertiveness: 7, acquired_taste: 7, smoke_body: 7, sourness: 2, spiciness: 6, floral: 3, nicotine: 5 } },
+  { id: "blueberry", name: "AH ブルーベリー", full: "アルファーヘブン ブルーベリー", cat: "fruit", stats: { heat_resistance: 4, refreshing: 5, sweet_natural: 7, sweet_confection: 4, cooling: 1, assertiveness: 4, acquired_taste: 1, smoke_body: 5, sourness: 4, spiciness: 1, floral: 2, nicotine: 3 } },
+  { id: "strawberry", name: "AH ストロベリー", full: "アルファーヘブン ストロベリー", cat: "fruit", stats: { heat_resistance: 4, refreshing: 5, sweet_natural: 7, sweet_confection: 5, cooling: 1, assertiveness: 4, acquired_taste: 1, smoke_body: 4, sourness: 3, spiciness: 1, floral: 2, nicotine: 3 } },
   { id: "vanilla", name: "dobaj バニラ", full: "ドバージュ バニラ", cat: "sweet", stats: { heat_resistance: 3, refreshing: 2, sweet_natural: 3, sweet_confection: 8, cooling: 1, assertiveness: 5, acquired_taste: 2, smoke_body: 7, sourness: 1, spiciness: 1, floral: 3, nicotine: 4 } },
-  { id: "pineapple", name: "AF パイナップル", full: "アルファーヘブン パイナップル", cat: "fruit", stats: { heat_resistance: 4, refreshing: 6, sweet_natural: 6, sweet_confection: 3, cooling: 2, assertiveness: 5, acquired_taste: 2, smoke_body: 4, sourness: 6, spiciness: 1, floral: 2, nicotine: 3 } },
+  { id: "pineapple", name: "AH パイナップル", full: "アルファーヘブン パイナップル", cat: "fruit", stats: { heat_resistance: 4, refreshing: 6, sweet_natural: 6, sweet_confection: 3, cooling: 2, assertiveness: 5, acquired_taste: 2, smoke_body: 4, sourness: 6, spiciness: 1, floral: 2, nicotine: 3 } },
   { id: "coconut", name: "dobaj ココナッツ", full: "ドバージュ ココナッツ", cat: "fruit", stats: { heat_resistance: 4, refreshing: 3, sweet_natural: 5, sweet_confection: 6, cooling: 1, assertiveness: 5, acquired_taste: 3, smoke_body: 7, sourness: 1, spiciness: 1, floral: 2, nicotine: 4 } },
   { id: "mango", name: "dobaj マンゴー", full: "ドバージュ マンゴー", cat: "fruit", stats: { heat_resistance: 4, refreshing: 5, sweet_natural: 8, sweet_confection: 3, cooling: 1, assertiveness: 6, acquired_taste: 2, smoke_body: 5, sourness: 3, spiciness: 1, floral: 3, nicotine: 3 } },
   { id: "nightside_earlgrey", name: "NS アールグレイ（試作）", full: "ナイトサイド アールグレイ（試作）", cat: "floral", stats: { heat_resistance: 4, refreshing: 5, sweet_natural: 3, sweet_confection: 2, cooling: 2, assertiveness: 5, acquired_taste: 5, smoke_body: 5, sourness: 3, spiciness: 2, floral: 7, nicotine: 4 } },
   { id: "nightside_earlgrey_release", name: "NS アールグレイ", full: "ナイトサイド アールグレイ", cat: "floral", stats: { heat_resistance: 5, refreshing: 6, sweet_natural: 4, sweet_confection: 2, cooling: 2, assertiveness: 6, acquired_taste: 4, smoke_body: 5, sourness: 3, spiciness: 2, floral: 8, nicotine: 4 } },
-  { id: "grape", name: "AF グレープ", full: "アルファーヘブン グレープ", cat: "fruit", stats: { heat_resistance: 5, refreshing: 5, sweet_natural: 7, sweet_confection: 4, cooling: 1, assertiveness: 4, acquired_taste: 1, smoke_body: 5, sourness: 3, spiciness: 1, floral: 2, nicotine: 3 } },
+  { id: "grape", name: "AH グレープ", full: "アルファーヘブン グレープ", cat: "fruit", stats: { heat_resistance: 5, refreshing: 5, sweet_natural: 7, sweet_confection: 4, cooling: 1, assertiveness: 4, acquired_taste: 1, smoke_body: 5, sourness: 3, spiciness: 1, floral: 2, nicotine: 3 } },
   { id: "rose", name: "アブサル ローズ", full: "アブサル ローズ", cat: "floral", stats: { heat_resistance: 4, refreshing: 4, sweet_natural: 4, sweet_confection: 3, cooling: 1, assertiveness: 6, acquired_taste: 5, smoke_body: 5, sourness: 1, spiciness: 2, floral: 9, nicotine: 4 } },
   { id: "peach", name: "dobaj ピーチ", full: "ドバージュ ピーチ", cat: "fruit", stats: { heat_resistance: 3, refreshing: 5, sweet_natural: 8, sweet_confection: 4, cooling: 1, assertiveness: 3, acquired_taste: 1, smoke_body: 4, sourness: 2, spiciness: 1, floral: 3, nicotine: 3 } },
-  { id: "orange", name: "AF オレンジ", full: "アルファーヘブン オレンジ", cat: "fruit", stats: { heat_resistance: 4, refreshing: 7, sweet_natural: 6, sweet_confection: 3, cooling: 2, assertiveness: 4, acquired_taste: 1, smoke_body: 4, sourness: 5, spiciness: 1, floral: 2, nicotine: 3 } },
-  { id: "lemon", name: "AF レモン", full: "アルファーヘブン レモン", cat: "fruit", stats: { heat_resistance: 4, refreshing: 8, sweet_natural: 3, sweet_confection: 2, cooling: 3, assertiveness: 5, acquired_taste: 3, smoke_body: 3, sourness: 8, spiciness: 1, floral: 2, nicotine: 3 } },
-  { id: "watermelon", name: "AF スイカ", full: "アルファーヘブン スイカ", cat: "fruit", stats: { heat_resistance: 3, refreshing: 7, sweet_natural: 6, sweet_confection: 3, cooling: 3, assertiveness: 3, acquired_taste: 1, smoke_body: 3, sourness: 2, spiciness: 1, floral: 1, nicotine: 2 } },
-  { id: "guava", name: "AF グアバ", full: "アルファーヘブン グアバ", cat: "fruit", stats: { heat_resistance: 4, refreshing: 5, sweet_natural: 6, sweet_confection: 3, cooling: 1, assertiveness: 5, acquired_taste: 4, smoke_body: 5, sourness: 4, spiciness: 1, floral: 3, nicotine: 3 } },
-  { id: "dragonfruit", name: "AF ドラゴンフルーツ", full: "アルファーヘブン ドラゴンフルーツ", cat: "fruit", stats: { heat_resistance: 4, refreshing: 5, sweet_natural: 5, sweet_confection: 3, cooling: 1, assertiveness: 3, acquired_taste: 3, smoke_body: 4, sourness: 3, spiciness: 1, floral: 2, nicotine: 3 } },
-  { id: "kiwi", name: "AF キウイ", full: "アルファーヘブン キウイ", cat: "fruit", stats: { heat_resistance: 4, refreshing: 6, sweet_natural: 5, sweet_confection: 2, cooling: 2, assertiveness: 4, acquired_taste: 2, smoke_body: 4, sourness: 6, spiciness: 1, floral: 2, nicotine: 3 } },
+  { id: "orange", name: "AH オレンジ", full: "アルファーヘブン オレンジ", cat: "fruit", stats: { heat_resistance: 4, refreshing: 7, sweet_natural: 6, sweet_confection: 3, cooling: 2, assertiveness: 4, acquired_taste: 1, smoke_body: 4, sourness: 5, spiciness: 1, floral: 2, nicotine: 3 } },
+  { id: "lemon", name: "AH レモン", full: "アルファーヘブン レモン", cat: "fruit", stats: { heat_resistance: 4, refreshing: 8, sweet_natural: 3, sweet_confection: 2, cooling: 3, assertiveness: 5, acquired_taste: 3, smoke_body: 3, sourness: 8, spiciness: 1, floral: 2, nicotine: 3 } },
+  { id: "watermelon", name: "AH スイカ", full: "アルファーヘブン スイカ", cat: "fruit", stats: { heat_resistance: 3, refreshing: 7, sweet_natural: 6, sweet_confection: 3, cooling: 3, assertiveness: 3, acquired_taste: 1, smoke_body: 3, sourness: 2, spiciness: 1, floral: 1, nicotine: 2 } },
+  { id: "guava", name: "AH グアバ", full: "アルファーヘブン グアバ", cat: "fruit", stats: { heat_resistance: 4, refreshing: 5, sweet_natural: 6, sweet_confection: 3, cooling: 1, assertiveness: 5, acquired_taste: 4, smoke_body: 5, sourness: 4, spiciness: 1, floral: 3, nicotine: 3 } },
+  { id: "dragonfruit", name: "AH ドラゴンフルーツ", full: "アルファーヘブン ドラゴンフルーツ", cat: "fruit", stats: { heat_resistance: 4, refreshing: 5, sweet_natural: 5, sweet_confection: 3, cooling: 1, assertiveness: 3, acquired_taste: 3, smoke_body: 4, sourness: 3, spiciness: 1, floral: 2, nicotine: 3 } },
+  { id: "kiwi", name: "AH キウイ", full: "アルファーヘブン キウイ", cat: "fruit", stats: { heat_resistance: 4, refreshing: 6, sweet_natural: 5, sweet_confection: 2, cooling: 2, assertiveness: 4, acquired_taste: 2, smoke_body: 4, sourness: 6, spiciness: 1, floral: 2, nicotine: 3 } },
   { id: "melon", name: "dobaj メロン", full: "ドバージュ メロン", cat: "fruit", stats: { heat_resistance: 3, refreshing: 5, sweet_natural: 8, sweet_confection: 5, cooling: 1, assertiveness: 4, acquired_taste: 1, smoke_body: 5, sourness: 1, spiciness: 1, floral: 3, nicotine: 3 } },
   { id: "banana", name: "dobaj バナナ", full: "ドバージュ バナナ", cat: "fruit", stats: { heat_resistance: 3, refreshing: 3, sweet_natural: 6, sweet_confection: 7, cooling: 1, assertiveness: 5, acquired_taste: 3, smoke_body: 6, sourness: 1, spiciness: 1, floral: 1, nicotine: 4 } },
   { id: "lychee", name: "アブサル ライチ", full: "アブサル ライチ", cat: "fruit", stats: { heat_resistance: 4, refreshing: 6, sweet_natural: 7, sweet_confection: 3, cooling: 2, assertiveness: 5, acquired_taste: 4, smoke_body: 4, sourness: 2, spiciness: 1, floral: 6, nicotine: 4 } },
-  { id: "cool_mint", name: "AF クールミント", full: "アルファーヘブン クールミント", cat: "cooling", stats: { heat_resistance: 6, refreshing: 9, sweet_natural: 1, sweet_confection: 1, cooling: 9, assertiveness: 7, acquired_taste: 3, smoke_body: 3, sourness: 1, spiciness: 3, floral: 1, nicotine: 4 } },
+  { id: "cool_mint", name: "AH クールミント", full: "アルファーヘブン クールミント", cat: "cooling", stats: { heat_resistance: 6, refreshing: 9, sweet_natural: 1, sweet_confection: 1, cooling: 9, assertiveness: 7, acquired_taste: 3, smoke_body: 3, sourness: 1, spiciness: 3, floral: 1, nicotine: 4 } },
   { id: "peppermint_shake", name: "dobaj ペパーミントシェーク", full: "ドバージュ ペパーミントシェーク", cat: "cooling", stats: { heat_resistance: 5, refreshing: 6, sweet_natural: 3, sweet_confection: 7, cooling: 7, assertiveness: 5, acquired_taste: 2, smoke_body: 5, sourness: 1, spiciness: 2, floral: 1, nicotine: 3 } },
-  { id: "ice_grape", name: "AF アイスグレープ", full: "アルファーヘブン アイスグレープ", cat: "cooling", stats: { heat_resistance: 5, refreshing: 7, sweet_natural: 5, sweet_confection: 3, cooling: 6, assertiveness: 5, acquired_taste: 2, smoke_body: 4, sourness: 3, spiciness: 1, floral: 1, nicotine: 3 } },
-  { id: "ice_lemon", name: "AF アイスレモン", full: "アルファーヘブン アイスレモン", cat: "cooling", stats: { heat_resistance: 5, refreshing: 8, sweet_natural: 2, sweet_confection: 2, cooling: 7, assertiveness: 5, acquired_taste: 3, smoke_body: 3, sourness: 7, spiciness: 1, floral: 1, nicotine: 3 } },
-  { id: "death_by_ice", name: "AF デスバイフロスト", full: "アルファーヘブン デスバイフロスト", cat: "cooling", stats: { heat_resistance: 7, refreshing: 7, sweet_natural: 1, sweet_confection: 1, cooling: 9, assertiveness: 9, acquired_taste: 7, smoke_body: 3, sourness: 1, spiciness: 3, floral: 1, nicotine: 5 } },
-  { id: "blueberry_mint", name: "AF ブルーベリーミント", full: "アルファーヘブン ブルーベリーミント", cat: "cooling", stats: { heat_resistance: 5, refreshing: 7, sweet_natural: 5, sweet_confection: 3, cooling: 5, assertiveness: 4, acquired_taste: 1, smoke_body: 4, sourness: 3, spiciness: 1, floral: 2, nicotine: 3 } },
-  { id: "frozen_citrus", name: "AF フローズンシトラス", full: "アルファーヘブン フローズンシトラス", cat: "cooling", stats: { heat_resistance: 5, refreshing: 8, sweet_natural: 4, sweet_confection: 2, cooling: 6, assertiveness: 5, acquired_taste: 2, smoke_body: 3, sourness: 6, spiciness: 1, floral: 2, nicotine: 3 } },
-  { id: "frozen_berry", name: "AF フローズンベリー", full: "アルファーヘブン フローズンベリー", cat: "cooling", stats: { heat_resistance: 5, refreshing: 7, sweet_natural: 5, sweet_confection: 3, cooling: 6, assertiveness: 4, acquired_taste: 1, smoke_body: 4, sourness: 4, spiciness: 1, floral: 2, nicotine: 3 } },
+  { id: "ice_grape", name: "AH アイスグレープ", full: "アルファーヘブン アイスグレープ", cat: "cooling", stats: { heat_resistance: 5, refreshing: 7, sweet_natural: 5, sweet_confection: 3, cooling: 6, assertiveness: 5, acquired_taste: 2, smoke_body: 4, sourness: 3, spiciness: 1, floral: 1, nicotine: 3 } },
+  { id: "ice_lemon", name: "AH アイスレモン", full: "アルファーヘブン アイスレモン", cat: "cooling", stats: { heat_resistance: 5, refreshing: 8, sweet_natural: 2, sweet_confection: 2, cooling: 7, assertiveness: 5, acquired_taste: 3, smoke_body: 3, sourness: 7, spiciness: 1, floral: 1, nicotine: 3 } },
+  { id: "death_by_ice", name: "AH デスバイフロスト", full: "アルファーヘブン デスバイフロスト", cat: "cooling", stats: { heat_resistance: 7, refreshing: 7, sweet_natural: 1, sweet_confection: 1, cooling: 9, assertiveness: 9, acquired_taste: 7, smoke_body: 3, sourness: 1, spiciness: 3, floral: 1, nicotine: 5 } },
+  { id: "blueberry_mint", name: "AH ブルーベリーミント", full: "アルファーヘブン ブルーベリーミント", cat: "cooling", stats: { heat_resistance: 5, refreshing: 7, sweet_natural: 5, sweet_confection: 3, cooling: 5, assertiveness: 4, acquired_taste: 1, smoke_body: 4, sourness: 3, spiciness: 1, floral: 2, nicotine: 3 } },
+  { id: "frozen_citrus", name: "AH フローズンシトラス", full: "アルファーヘブン フローズンシトラス", cat: "cooling", stats: { heat_resistance: 5, refreshing: 8, sweet_natural: 4, sweet_confection: 2, cooling: 6, assertiveness: 5, acquired_taste: 2, smoke_body: 3, sourness: 6, spiciness: 1, floral: 2, nicotine: 3 } },
+  { id: "frozen_berry", name: "AH フローズンベリー", full: "アルファーヘブン フローズンベリー", cat: "cooling", stats: { heat_resistance: 5, refreshing: 7, sweet_natural: 5, sweet_confection: 3, cooling: 6, assertiveness: 4, acquired_taste: 1, smoke_body: 4, sourness: 4, spiciness: 1, floral: 2, nicotine: 3 } },
   { id: "cardamom", name: "アブサル カルダモン", full: "アブサル カルダモン", cat: "spice", stats: { heat_resistance: 6, refreshing: 3, sweet_natural: 3, sweet_confection: 2, cooling: 2, assertiveness: 7, acquired_taste: 6, smoke_body: 6, sourness: 1, spiciness: 8, floral: 4, nicotine: 5 } },
-  { id: "cinnamon", name: "AF シナモン", full: "アルファーヘブン シナモン", cat: "spice", stats: { heat_resistance: 5, refreshing: 2, sweet_natural: 4, sweet_confection: 5, cooling: 1, assertiveness: 6, acquired_taste: 4, smoke_body: 6, sourness: 1, spiciness: 7, floral: 3, nicotine: 4 } },
+  { id: "cinnamon", name: "AH シナモン", full: "アルファーヘブン シナモン", cat: "spice", stats: { heat_resistance: 5, refreshing: 2, sweet_natural: 4, sweet_confection: 5, cooling: 1, assertiveness: 6, acquired_taste: 4, smoke_body: 6, sourness: 1, spiciness: 7, floral: 3, nicotine: 4 } },
   { id: "clove", name: "アブサル クローブ", full: "アブサル クローブ", cat: "spice", stats: { heat_resistance: 6, refreshing: 2, sweet_natural: 2, sweet_confection: 1, cooling: 2, assertiveness: 7, acquired_taste: 7, smoke_body: 7, sourness: 1, spiciness: 8, floral: 3, nicotine: 6 } },
   { id: "basil", name: "アブサル バジル", full: "アブサル バジル", cat: "spice", stats: { heat_resistance: 5, refreshing: 5, sweet_natural: 2, sweet_confection: 1, cooling: 3, assertiveness: 5, acquired_taste: 6, smoke_body: 4, sourness: 1, spiciness: 5, floral: 4, nicotine: 4 } },
   { id: "anise", name: "アブサル アニス", full: "アブサル アニス", cat: "spice", stats: { heat_resistance: 5, refreshing: 2, sweet_natural: 3, sweet_confection: 2, cooling: 1, assertiveness: 8, acquired_taste: 8, smoke_body: 6, sourness: 1, spiciness: 7, floral: 3, nicotine: 5 } },
@@ -792,26 +792,26 @@ const BASE_FLAVORS = [
   { id: "nutmeg", name: "アブサル ナツメグ", full: "アブサル ナツメグ", cat: "spice", stats: { heat_resistance: 5, refreshing: 2, sweet_natural: 3, sweet_confection: 3, cooling: 1, assertiveness: 5, acquired_taste: 5, smoke_body: 6, sourness: 1, spiciness: 6, floral: 3, nicotine: 5 } },
   { id: "black_pepper", name: "アブサル ブラックペッパー", full: "アブサル ブラックペッパー", cat: "spice", stats: { heat_resistance: 7, refreshing: 2, sweet_natural: 1, sweet_confection: 1, cooling: 1, assertiveness: 8, acquired_taste: 7, smoke_body: 5, sourness: 1, spiciness: 9, floral: 1, nicotine: 6 } },
   { id: "ginger", name: "アブサル ジンジャー", full: "アブサル ジンジャー", cat: "spice", stats: { heat_resistance: 6, refreshing: 4, sweet_natural: 2, sweet_confection: 1, cooling: 2, assertiveness: 6, acquired_taste: 5, smoke_body: 5, sourness: 2, spiciness: 8, floral: 2, nicotine: 5 } },
-  { id: "lavender", name: "AF ラベンダー", full: "アルファーヘブン ラベンダー", cat: "floral", stats: { heat_resistance: 4, refreshing: 5, sweet_natural: 3, sweet_confection: 2, cooling: 2, assertiveness: 5, acquired_taste: 5, smoke_body: 4, sourness: 1, spiciness: 1, floral: 8, nicotine: 3 } },
+  { id: "lavender", name: "AH ラベンダー", full: "アルファーヘブン ラベンダー", cat: "floral", stats: { heat_resistance: 4, refreshing: 5, sweet_natural: 3, sweet_confection: 2, cooling: 2, assertiveness: 5, acquired_taste: 5, smoke_body: 4, sourness: 1, spiciness: 1, floral: 8, nicotine: 3 } },
   { id: "jasmine", name: "アブサル ジャスミン", full: "アブサル ジャスミン", cat: "floral", stats: { heat_resistance: 4, refreshing: 5, sweet_natural: 4, sweet_confection: 2, cooling: 1, assertiveness: 6, acquired_taste: 5, smoke_body: 5, sourness: 1, spiciness: 1, floral: 9, nicotine: 4 } },
-  { id: "chamomile", name: "AF カモミール", full: "アルファーヘブン カモミール", cat: "floral", stats: { heat_resistance: 4, refreshing: 5, sweet_natural: 3, sweet_confection: 2, cooling: 1, assertiveness: 3, acquired_taste: 3, smoke_body: 3, sourness: 1, spiciness: 1, floral: 7, nicotine: 2 } },
-  { id: "sakura", name: "AF 桜", full: "アルファーヘブン 桜", cat: "floral", stats: { heat_resistance: 3, refreshing: 5, sweet_natural: 4, sweet_confection: 3, cooling: 1, assertiveness: 3, acquired_taste: 3, smoke_body: 3, sourness: 1, spiciness: 1, floral: 8, nicotine: 2 } },
-  { id: "lily", name: "AF リリー", full: "アルファーヘブン リリー", cat: "floral", stats: { heat_resistance: 4, refreshing: 4, sweet_natural: 4, sweet_confection: 3, cooling: 1, assertiveness: 5, acquired_taste: 4, smoke_body: 5, sourness: 1, spiciness: 1, floral: 8, nicotine: 3 } },
-  { id: "white_rose", name: "AF ホワイトローズ", full: "アルファーヘブン ホワイトローズ", cat: "floral", stats: { heat_resistance: 4, refreshing: 5, sweet_natural: 4, sweet_confection: 2, cooling: 1, assertiveness: 4, acquired_taste: 4, smoke_body: 4, sourness: 1, spiciness: 1, floral: 8, nicotine: 3 } },
+  { id: "chamomile", name: "AH カモミール", full: "アルファーヘブン カモミール", cat: "floral", stats: { heat_resistance: 4, refreshing: 5, sweet_natural: 3, sweet_confection: 2, cooling: 1, assertiveness: 3, acquired_taste: 3, smoke_body: 3, sourness: 1, spiciness: 1, floral: 7, nicotine: 2 } },
+  { id: "sakura", name: "AH 桜", full: "アルファーヘブン 桜", cat: "floral", stats: { heat_resistance: 3, refreshing: 5, sweet_natural: 4, sweet_confection: 3, cooling: 1, assertiveness: 3, acquired_taste: 3, smoke_body: 3, sourness: 1, spiciness: 1, floral: 8, nicotine: 2 } },
+  { id: "lily", name: "AH リリー", full: "アルファーヘブン リリー", cat: "floral", stats: { heat_resistance: 4, refreshing: 4, sweet_natural: 4, sweet_confection: 3, cooling: 1, assertiveness: 5, acquired_taste: 4, smoke_body: 5, sourness: 1, spiciness: 1, floral: 8, nicotine: 3 } },
+  { id: "white_rose", name: "AH ホワイトローズ", full: "アルファーヘブン ホワイトローズ", cat: "floral", stats: { heat_resistance: 4, refreshing: 5, sweet_natural: 4, sweet_confection: 2, cooling: 1, assertiveness: 4, acquired_taste: 4, smoke_body: 4, sourness: 1, spiciness: 1, floral: 8, nicotine: 3 } },
   { id: "violet_rose", name: "dobaj バイオレットローズ", full: "ドバージュ バイオレットローズ", cat: "floral", stats: { heat_resistance: 4, refreshing: 3, sweet_natural: 4, sweet_confection: 4, cooling: 1, assertiveness: 6, acquired_taste: 5, smoke_body: 6, sourness: 1, spiciness: 1, floral: 9, nicotine: 4 } },
   { id: "gardenia", name: "dobaj ガーデニア", full: "ドバージュ ガーデニア", cat: "floral", stats: { heat_resistance: 3, refreshing: 4, sweet_natural: 5, sweet_confection: 4, cooling: 1, assertiveness: 5, acquired_taste: 4, smoke_body: 5, sourness: 1, spiciness: 1, floral: 8, nicotine: 3 } },
   { id: "chocolate", name: "dobaj チョコレート", full: "ドバージュ チョコレート", cat: "sweet", stats: { heat_resistance: 4, refreshing: 1, sweet_natural: 3, sweet_confection: 8, cooling: 1, assertiveness: 6, acquired_taste: 2, smoke_body: 8, sourness: 1, spiciness: 1, floral: 1, nicotine: 5 } },
   { id: "dark_chocolate", name: "dobaj ダークチョコ", full: "ドバージュ ダークチョコレート", cat: "sweet", stats: { heat_resistance: 5, refreshing: 2, sweet_natural: 2, sweet_confection: 6, cooling: 1, assertiveness: 7, acquired_taste: 5, smoke_body: 8, sourness: 2, spiciness: 2, floral: 1, nicotine: 6 } },
   { id: "caramel", name: "dobaj キャラメル", full: "ドバージュ キャラメル", cat: "sweet", stats: { heat_resistance: 3, refreshing: 1, sweet_natural: 4, sweet_confection: 9, cooling: 1, assertiveness: 5, acquired_taste: 2, smoke_body: 7, sourness: 1, spiciness: 1, floral: 1, nicotine: 4 } },
-  { id: "cotton_candy", name: "AF コットンキャンディ", full: "アルファーヘブン コットンキャンディ", cat: "sweet", stats: { heat_resistance: 3, refreshing: 3, sweet_natural: 3, sweet_confection: 9, cooling: 1, assertiveness: 4, acquired_taste: 3, smoke_body: 4, sourness: 1, spiciness: 1, floral: 1, nicotine: 2 } },
-  { id: "popcorn", name: "AF ポップコーン", full: "アルファーヘブン ポップコーン", cat: "sweet", stats: { heat_resistance: 4, refreshing: 2, sweet_natural: 2, sweet_confection: 6, cooling: 1, assertiveness: 5, acquired_taste: 5, smoke_body: 6, sourness: 1, spiciness: 1, floral: 1, nicotine: 3 } },
+  { id: "cotton_candy", name: "AH コットンキャンディ", full: "アルファーヘブン コットンキャンディ", cat: "sweet", stats: { heat_resistance: 3, refreshing: 3, sweet_natural: 3, sweet_confection: 9, cooling: 1, assertiveness: 4, acquired_taste: 3, smoke_body: 4, sourness: 1, spiciness: 1, floral: 1, nicotine: 2 } },
+  { id: "popcorn", name: "AH ポップコーン", full: "アルファーヘブン ポップコーン", cat: "sweet", stats: { heat_resistance: 4, refreshing: 2, sweet_natural: 2, sweet_confection: 6, cooling: 1, assertiveness: 5, acquired_taste: 5, smoke_body: 6, sourness: 1, spiciness: 1, floral: 1, nicotine: 3 } },
   { id: "hazelnut", name: "dobaj ヘーゼルナッツ", full: "ドバージュ ヘーゼルナッツ", cat: "sweet", stats: { heat_resistance: 5, refreshing: 2, sweet_natural: 3, sweet_confection: 6, cooling: 1, assertiveness: 5, acquired_taste: 3, smoke_body: 7, sourness: 1, spiciness: 1, floral: 1, nicotine: 5 } },
   { id: "cappuccino", name: "dobaj カプチーノ", full: "ドバージュ カプチーノ", cat: "sweet", stats: { heat_resistance: 5, refreshing: 2, sweet_natural: 2, sweet_confection: 6, cooling: 1, assertiveness: 6, acquired_taste: 3, smoke_body: 7, sourness: 2, spiciness: 1, floral: 1, nicotine: 6 } },
   { id: "coffee", name: "dobaj コーヒー", full: "ドバージュ コーヒー", cat: "sweet", stats: { heat_resistance: 5, refreshing: 2, sweet_natural: 1, sweet_confection: 4, cooling: 1, assertiveness: 7, acquired_taste: 4, smoke_body: 7, sourness: 3, spiciness: 1, floral: 1, nicotine: 7 } },
   { id: "espresso", name: "dobaj エスプレッソ", full: "ドバージュ エスプレッソ", cat: "sweet", stats: { heat_resistance: 6, refreshing: 1, sweet_natural: 1, sweet_confection: 3, cooling: 1, assertiveness: 8, acquired_taste: 6, smoke_body: 8, sourness: 4, spiciness: 2, floral: 1, nicotine: 8 } },
   { id: "black_tea", name: "アブサル ブラックティー", full: "アブサル ブラックティー", cat: "spice", stats: { heat_resistance: 5, refreshing: 5, sweet_natural: 3, sweet_confection: 2, cooling: 1, assertiveness: 5, acquired_taste: 4, smoke_body: 5, sourness: 3, spiciness: 2, floral: 4, nicotine: 5 } },
   { id: "absal_earlgrey", name: "アブサル アールグレイ", full: "アブサル アールグレイ", cat: "floral", stats: { heat_resistance: 4, refreshing: 5, sweet_natural: 3, sweet_confection: 2, cooling: 2, assertiveness: 5, acquired_taste: 6, smoke_body: 5, sourness: 3, spiciness: 2, floral: 7, nicotine: 4 } },
-  { id: "lemon_tea", name: "AF レモンティー", full: "アルファーヘブン レモンティー", cat: "fruit", stats: { heat_resistance: 4, refreshing: 7, sweet_natural: 4, sweet_confection: 3, cooling: 2, assertiveness: 4, acquired_taste: 2, smoke_body: 4, sourness: 5, spiciness: 1, floral: 4, nicotine: 3 } },
+  { id: "lemon_tea", name: "AH レモンティー", full: "アルファーヘブン レモンティー", cat: "fruit", stats: { heat_resistance: 4, refreshing: 7, sweet_natural: 4, sweet_confection: 3, cooling: 2, assertiveness: 4, acquired_taste: 2, smoke_body: 4, sourness: 5, spiciness: 1, floral: 4, nicotine: 3 } },
   { id: "dobaj_double_apple", name: "dobaj ダブルアップル", full: "ドバージュ ダブルアップル", cat: "spice", stats: { heat_resistance: 5, refreshing: 3, sweet_natural: 6, sweet_confection: 6, cooling: 1, assertiveness: 4, acquired_taste: 3, smoke_body: 7, sourness: 2, spiciness: 4, floral: 4, nicotine: 4 } },
   { id: "absal_double_apple", name: "アブサル ダブルアップル", full: "アブサル ダブルアップル", cat: "spice", stats: { heat_resistance: 6, refreshing: 2, sweet_natural: 4, sweet_confection: 3, cooling: 1, assertiveness: 7, acquired_taste: 7, smoke_body: 7, sourness: 2, spiciness: 7, floral: 3, nicotine: 6 } },
   { id: "dobaj_mint", name: "dobaj ミント", full: "ドバージュ ミント", cat: "cooling", stats: { heat_resistance: 5, refreshing: 6, sweet_natural: 3, sweet_confection: 5, cooling: 7, assertiveness: 5, acquired_taste: 2, smoke_body: 4, sourness: 1, spiciness: 2, floral: 2, nicotine: 3 } },
@@ -831,11 +831,15 @@ function getCats(f) {
 function hasCat(f, c) { return getCats(f).includes(c); }
 
 const BRANDS = {
-  af: { label: "AF", full: "アルファーヘブン", price: 1550 },
+  af: { label: "AH", full: "アルファーヘブン", price: 1550 },
   dobaj: { label: "dobaj", full: "ドバージュ", price: 1750 },
   absal: { label: "アブサル", full: "アブサル", price: 1750 },
   ns: { label: "NS", full: "ナイトサイド", price: 0 }
 };
+// 旧データから読む表示名のメーカー略称をそろえる。表示名のない項目は元のIDを使う。
+function currentFlavorName(name, id) {
+  return typeof name === "string" && name && name !== id ? name.replace(/^AF /, "AH ") : id;
+}
 function getBrand(f) {
   if (f.name.startsWith("dobaj ")) return "dobaj";
   if (f.name.startsWith("アブサル ")) return "absal";
@@ -941,8 +945,8 @@ async function ghLoad() {
       if (entry.id && !allFlavors().some(f => f.id === entry.id)) {
         customFlavors.push({
           id: entry.id,
-          name: entry.short_name || entry.name || entry.id,
-          full: entry.name || entry.id,
+          name: currentFlavorName(entry.short_name || entry.name, entry.id),
+          full: currentFlavorName(entry.name, entry.id),
           cat: entry.category || "other",
           custom: true
         });
@@ -1480,7 +1484,7 @@ function importJSON() {
     const savedState = collectData();
     for (const entry of list) {
       if (entry.custom && entry.id && !allFlavors().some(f => f.id === entry.id)) {
-        customFlavors.push({ id: entry.id, name: entry.short_name || entry.id, full: entry.name || entry.id, cat: entry.category || "other", custom: true });
+        customFlavors.push({ id: entry.id, name: currentFlavorName(entry.short_name, entry.id), full: currentFlavorName(entry.name, entry.id), cat: entry.category || "other", custom: true });
       }
     }
     buildTable();
@@ -1542,7 +1546,7 @@ function loadFromLocalStorage() {
     if (parsed.customFlavors) {
       for (const cf of parsed.customFlavors) {
         if (!customFlavors.some(f => f.id === cf.id) && !BASE_FLAVORS.some(f => f.id === cf.id)) {
-          customFlavors.push(cf);
+          customFlavors.push({ ...cf, name: currentFlavorName(cf.name, cf.id), full: currentFlavorName(cf.full, cf.id) });
         }
       }
       buildTable();
@@ -1726,8 +1730,8 @@ function loadFromFlavorsJSON(input) {
         if (entry.id && !allFlavors().some(f => f.id === entry.id)) {
           customFlavors.push({
             id: entry.id,
-            name: entry.short_name || entry.name || entry.id,
-            full: entry.name || entry.id,
+            name: currentFlavorName(entry.short_name || entry.name, entry.id),
+            full: currentFlavorName(entry.name, entry.id),
             cat: entry.category || "other",
             custom: true
           });

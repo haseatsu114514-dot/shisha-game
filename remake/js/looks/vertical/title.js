@@ -93,7 +93,7 @@ export function createTitleScene(frame) {
     const ja = el("span.vt-tt-ja");
     const side = el("span.vt-tt-side", [ja, note]);
     const item = el("button.vt-tt-item", {
-      type: "button", style: { "--i": String(index) },
+      type: "button",
       dataset: { index: String(index), test: `vt-${node.dataset.test}` },
     }, [el("i"), en, side]);
     return { item, en, ja, note };

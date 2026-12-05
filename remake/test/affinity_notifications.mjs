@@ -105,6 +105,42 @@ try {
   assert.equal(result[0].id, "minto");
   assert.deepEqual(errors, []);
   console.log("[affinity notifications] PASS: multiple people, rank crossing, private lover bond, state changes");
+
+  // 会話の途中で付く点と読了後の訪問報酬。次の地図を出さず、札が見える場面を確かめる。
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(async () => (await import("./js/core/look.js")).setLook("vertical"));
+  await page.waitForFunction(() => document.documentElement.dataset.vt === "on");
+  await page.evaluate(() => {
+    const s = T.core.newGame();
+    s.met.minto = true;
+    T.events.length = 0;
+    T.vn.vnTest.turbo = false;
+    T.core.config.textSpeed = 4;
+    T.ui.retireScreen();
+    T.outing = T.vn.play({
+      dialogue_id: "test_affinity_event_end",
+      lines: [{ type: "apply", affinity: { minto: 1 } }, { text: "またね。" }],
+    }).then(() => T.stats.gainAffinity("minto", 10));
+  });
+  await page.waitForFunction(() => window.__verticalLook.scene() === "vn" &&
+    document.querySelector("#vn .vn-next.show") && T.core.state.affinity.minto === 5);
+  await page.waitForTimeout(750); // 読むのに時間がかかっても、会話途中の加算だけを先に出さない。
+  assert.equal(await page.evaluate(() => T.events.length), 0);
+  await page.evaluate(async () => {
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+    await T.outing;
+    // 読了したタスクと、次の描画まで進める。通知のための待ち時間は足さない。
+    await new Promise(resolve => setTimeout(resolve, 0));
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+  });
+  assert.deepEqual(await page.evaluate(() => ({
+    gap: document.querySelector(".vt-shell").dataset.cover,
+    visible: !!document.querySelector(".vt-affinity-layer:not([data-paused]) [data-test=vt-affinity]"),
+    gains: T.events.map(({ prevPts, pts }) => [prevPts, pts]),
+  })), { gap: "gap", visible: true, gains: [[0, 13]] });
+  assert.deepEqual(errors, []);
+  console.log("[affinity notifications] PASS: one visible card on the first post-dialogue gap");
 } finally {
   await browser.close();
 }

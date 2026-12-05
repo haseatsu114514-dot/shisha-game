@@ -8,7 +8,7 @@ import { hajimeServedState, tournamentStoryDialogue } from "../js/craft/tourname
 import { goodPointOf } from "../js/craft/advice.js";
 
 // 審査待ちのなるの一言が、提供＋2回調整の実績区分と一致すること。直前の試飲演出とも食い違わないこと。
-DB.flavorById = { lemon: { short_name: "AF レモン", heat_tolerance: 1 }, mint: { short_name: "AF ミント", heat_tolerance: 1 } };
+DB.flavorById = { lemon: { short_name: "AH レモン", heat_tolerance: 1 }, mint: { short_name: "AH ミント", heat_tolerance: 1 } };
 Object.assign(DB.dialogues, Object.fromEntries(
   JSON.parse(fs.readFileSync(new URL("../../data/dialogue/tournament_craft.json", import.meta.url))).dialogues.map(d => [d.dialogue_id, d])));
 

@@ -201,6 +201,8 @@
 }
 @keyframes axe-swipe-demo { 0%, 20% { transform: none; } 70% { transform: translateY(-178px); } 100% { transform: none; } }
 .axe-first-person .axe-swipe-release { display: none; }
+/* 縦画面の○（台座・円・弾かれる円）は look-vertical-live.css だけが出す。横画面はカプセルとグリップのまま */
+.axe-first-person :is(.axe-flick-seat, .axe-flick-puck, .axe-puck-fling) { display: none; }
 .axe-first-person[data-phase="flight"][data-actor="player"]:not([data-reduced-motion="true"]) .axe-swipe-release {
   display: block; position: absolute; z-index: 5; pointer-events: none; right: calc(var(--axe-inset-r) + 52px);
   bottom: calc(var(--axe-flick-bottom) + 100px); width: 32px; height: 74px;

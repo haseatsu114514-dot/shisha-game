@@ -46,15 +46,6 @@ export function comicLoadingRequired() {
   return true;
 }
 
-/** 自動操作の既定は従来の通知。プレイヤーには場面ロードでも漫画を出す（#4821）。 */
-export function useSceneLoadingComics() {
-  if (globalThis.navigator?.webdriver === true) {
-    const mode = loadingComicsMode();
-    return mode === "always" || mode === "wait";
-  }
-  return true;
-}
-
 let stylesheet, chromeAssets, chromeSettled = false;
 function loadStyle() {
   if (!stylesheet) stylesheet = new Promise((resolve, reject) => {
