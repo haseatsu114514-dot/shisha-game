@@ -282,7 +282,7 @@ for (const chapter of [2, 3]) {
     .replace(/from "(\.[^"]+)"/g, (_, path) => `from "${new URL(path, url).href}"`);
   source += `\nimport { MAX_MONEY as legacyMaxMoney } from "${new URL("../core/rules.js", url).href}";\n`;
   const oracle = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
-  const amount = chapter === 2 ? 80000 : 150000;
+  const amount = chapter === 2 ? 100000 : 150000;
   const prizeBase = newState();
   for (const money of [undefined, null, 0, -1000000, -amount, -1, 0.4, 0.5, 100, MAX_MONEY - amount,
     MAX_MONEY - 0.5, MAX_MONEY, MAX_MONEY + 1, NaN, Infinity, -Infinity, "100", "", false, true, 1n, Symbol("money")])
