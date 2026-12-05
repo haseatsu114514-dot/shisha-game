@@ -31,3 +31,31 @@ assert(temps.normal > temps.firm, `firm should warm slower: ${JSON.stringify(tem
 assert(temps.fluffy / temps.normal > 1);
 assert(temps.firm / temps.normal < 1);
 console.log(`[packing temperature] PASS: warm-up order fluffy(${temps.fluffy.toFixed(4)}) > normal(${temps.normal.toFixed(4)}) > firm(${temps.firm.toFixed(4)})`);
+
+const { drawFeel, drawMatchBonus } = await import("../js/craft/draw-feel.js");
+const { evaluateWater } = await import("../js/craft/water.js");
+const { leafDamagePerPull } = await import("../js/craft/flavor-life.js");
+const { drawPreferenceSummary, TOURNAMENT_PANELS } = await import("../js/core/judge-preferences.js");
+const draws = ["軽い", "普通", "重い"];
+const normal = { water: .5, waterResult: evaluateWater(.5, 0), pack: "normal" };
+assert.deepEqual([0, .5, 1].map(water => drawFeel({ ...normal, water })), draws);
+assert.deepEqual(packs.map(pack => drawFeel({ ...normal, pack })), draws);
+assert.deepEqual(["wide", "small", "shallow"].map(size => drawFeel({ ...normal, holes: { total: 24, holeSizes: { [size]: 24 } } })), draws);
+assert.deepEqual([36, 24, 12].map(total => drawFeel({ ...normal, holes: { total } })), draws);
+assert.equal(drawFeel({ ...normal, holes: { skipped: true, total: 0 } }), "普通");
+assert.equal(drawFeel({ ...normal, water: .2, pack: "firm" }), "普通");
+assert.equal(drawFeel({ ...normal, water: .9, pack: "firm", holes: { total: 35 } }), "重い");
+const damage = packs.map(pack => leafDamagePerPull({ ...base, pack }));
+assert.ok(damage[0] > damage[1] && damage[1] > damage[2]);
+for (const round of [0, 1, 2, 3]) {
+  assert.equal(drawMatchBonus("dr_charcoal", round, normal), 0);
+  assert.equal(drawMatchBonus("uezono", round, normal), round === 1 ? 2 : 0);
+  assert.equal(drawMatchBonus("sensu", round, normal), round === 3 ? 2 : 0);
+  assert.equal(drawMatchBonus("emil", round, normal), 0);
+}
+assert.equal(drawMatchBonus("da_silva", 1, { ...normal, pack: "firm" }), 2);
+assert.equal(drawMatchBonus("uezono", 1, { ...normal, failed: "burn" }), 0);
+assert.equal(drawMatchBonus("uezono", 1, { ...normal, waterResult: { score: 100 } }), 0);
+assert.equal(drawPreferenceSummary(TOURNAMENT_PANELS[3].seats), "普通2人　重い1人");
+assert.equal(drawPreferenceSummary(TOURNAMENT_PANELS[4].seats), "普通1人　重い2人");
+console.log("[draw feel] PASS: craft inputs, durability, chapter panels, match timing and legacy records");

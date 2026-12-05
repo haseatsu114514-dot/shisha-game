@@ -1,3 +1,4 @@
+import { drawFeel } from "./draw-feel.js";
 import { staffFlavors, staffStock, spendPracticeMix, masteryLabel, mixMasteryProfile } from "../core/flavor-mastery.js";
 // 選ぶ工程: 機材・配合・詰め・炭の配置・蒸らし時間。
 import { el, sleep, clamp } from "../core/util.js";
@@ -530,7 +531,7 @@ export async function stepMix(cs) {
   }) : null;
   const waterBand = Number.isFinite(cs.water) ? waterComfort(cs.water).band : null;
   const waterNote = waterBand ? el("p.mix-water-level", {
-    text: "水位 " + { none: "先端に届かず", shallow: "浅め", ideal: "目安内", deep: "深め" }[waterBand],
+    text: cs.waterResult?.drawFeel ? `水の吸い感　${cs.waterResult.drawFeel}` : "水位 " + { none: "先端に届かず", shallow: "浅め", ideal: "目安内", deep: "深め" }[waterBand],
     role: "status", dataset: { band: waterBand, test: "mix-water-level" },
   }) : null;
 
@@ -649,10 +650,10 @@ export async function stepPack(cs) {
   if (!await explainStepOnce(cs, "pack")) return;
   const illustrated = craftStageEnabled() && !renewalCraft(cs);
   const options = [
-    { value: "fluffy", label: "ふんわり", surface: "空気を残す・軽い吸い心地", desc: "熱が早く入る。軽い一台を狙う時に。温めすぎに注意" },
-    { value: "normal", label: "ノーマル", surface: "均等にならす・基本", desc: "熱の入り方と抜けが標準。初めての葉や器具を試す時に" },
+    { value: "fluffy", label: "ふんわり", surface: "空気を残す・軽い吸い心地", desc: "温まりやすい・葉が傷みやすい" },
+    { value: "normal", label: "ノーマル", surface: "均等にならす・基本", desc: "温まり方・葉の耐久は標準" },
     { value: "firm", label: "デンスパック", surface: dense ? "密に詰める・厚い味へ" : "心得の盤で習得", locked: !dense,
-      desc: "蒸らしを長めにして厚みを出す。吸い心地は重くなる" },
+      desc: "温まりにくい・葉が長持ち" },
   ];
   let selected = options.find(o => o.value === cs.pack && !o.locked) || options[1];
   // 選択肢の副文と下の注記は、スマホでは画面に出さず「?」で読む（#2862・ミニゲーム共通のUI方針）。PCは画面にも残す。
@@ -693,7 +694,7 @@ export async function stepPack(cs) {
     vessel.setAttribute("aria-label", `${DB.equipById[cs.equip.bowl]?.name || "ハガル"}：${selected.label}。${selected.surface}`);
     vessel.replaceChildren(packingBowlPreview(cs, selected.value));
     const effect = renewalCraft(cs) ? configEffectLabel("pack", selected.value) : ""; // 完成品への効果の札はリニューアルだけ（CRN16）
-    caption.replaceChildren(...[el("b", { text: selected.label }), el("p", { text: selected.desc }),
+    caption.replaceChildren(...[el("b", { text: selected.label }), el("p", { text: `吸い感　${drawFeel({ ...cs, pack: selected.value })} ｜ ${selected.desc}` }),
       effect && el("small.pack-effect", { text: `完成品：${effect}`, dataset: { test: "pack-effect" } })].filter(Boolean));
     choices.forEach((button, i) => button.setAttribute("aria-pressed", String(options[i] === selected)));
     const bands = thermometer.updateBands();

@@ -2,6 +2,7 @@
 // テンプレートの配置を選び、光る目印の近くだけを動く針が重なった瞬間に押して刺す（#2937 案1）。
 // 押している長さで刺し加減が変わり、穴の大きさに差が出る（#2937 案5）。
 // メイン評価は均等度。実際の穴数・リング配置を後工程の熱へ渡す。
+import { drawFeel } from "./draw-feel.js";
 import { el, sleep, clamp, rand } from "../core/util.js";
 import { createCraftClock } from "./clock.js";
 import { countdown } from "../core/ui.js";
@@ -147,7 +148,7 @@ async function chooseTemplate(panel, cs, freshPhases) {
     updateStart();
     counts.textContent = templateCountsLabel(selected);
     note.textContent = `計${Object.values(selected.counts).reduce((sum, count) => sum + count, 0)}穴。熱の広がりは配置でも変わる`;
-    description.textContent = selected.description;
+    description.textContent = `${selected.description}。穴が多い・大きいほど吸い感は軽くなる`;
   }
   draw();
   await new Promise((resolve) => {
@@ -257,7 +258,8 @@ export async function runHoles(cs) {
   const nextBtn = renewal ? null : el("button.btn.small", { text: "次のリングへ", dataset: { test: "hole-next" } });
   // 文は「穴あけを終えて結果へ」のまま。前半を分けておく（スマホの狭い列では「結果へ」だけを出す・css/craft-phone.css）
   const doneBtn = renewal ? null : el("button.btn.small.ghost", { dataset: { test: "hole-done" } }, [el("span.hole-done-lead", { text: "穴あけを終えて" }), "結果へ"]);
-  const side = el("div.hr-side", [el("small.ht-current", { text: template.label }), ringLabel,
+  const drawReading = el("b.hr-draw", { dataset: { test: "hole-draw" } });
+  const side = el("div.hr-side", [drawReading, el("small.ht-current", { text: template.label }), ringLabel,
       effectVisible("technique") ? effectBadge("technique", "技") : null,
       senseBand(basePerfWin, 12), effectLine("technique", "技", "技術で針がゆっくり"),
       el("div.hr-time", [el("span", { text: "TIME" }), timeBar]), feedback, plan,
@@ -267,7 +269,15 @@ export async function runHoles(cs) {
 
   // ---- 状態
   const tally = { perfect: 0, good: 0, miss: 0, rough: 0, tooClose: 0, blank: 0, shallow: 0 };
+  const actualHoles = { total: 0, holeSizes: {} };
+  const sizeNames = new Map(Object.entries(HOLE_SIZES).map(([key, value]) => [value, key]));
+  const showDraw = () => { drawReading.textContent = `今の吸い感　${drawFeel({ ...cs, holes: actualHoles })}`; };
+  showDraw();
   const countHole = (ring, { size, kind }) => {
+    const key = sizeNames.get(size) || "small";
+    actualHoles.holeSizes[key] = (actualHoles.holeSizes[key] || 0) + 1;
+    actualHoles.total++;
+    showDraw();
     if (size === HOLE_SIZES.shallow) tally.shallow++;
     else if (kind === "perfect" || kind === "good") tally[kind]++;
     else {
@@ -677,9 +687,11 @@ export async function runHoles(cs) {
     ...(renewal ? { summary: [
       `EXCELLENT ${res.tally.perfect}・GOOD ${res.tally.good}・ズレ ${(res.tally.rough || 0) + res.tally.tooClose}・浅い ${res.tally.shallow}（${marked}穴）`,
       tutorial ? lessonAdvice : depthFirst ? shallowAdvice : spacingAdvice,
+      `吸い感　${drawFeel(cs)}`,
     ] } : {}),
     lines: [
       depthFirst ? shallowAdvice : "",
+      `吸い感　${drawFeel(cs)}`,
       `テンプレート：${template.label}`,
       spacingAdvice,
       `目印の達成：${res.tally.perfect + res.tally.good + (res.tally.rough || 0) + res.tally.tooClose + res.tally.shallow}/${Object.values(template.counts).reduce((sum, count) => sum + count, 0)}か所（EXCELLENT ${res.tally.perfect}・GOOD ${res.tally.good}）`,

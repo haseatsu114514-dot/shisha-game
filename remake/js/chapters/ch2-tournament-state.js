@@ -1,3 +1,4 @@
+import { drawMatchBonus } from "../craft/draw-feel.js";
 import { finishTournamentStep } from "./tournament-finish-step.js";
 import { tournamentResources, restoreTournamentResources, recoverTournamentResources } from "./tournament-resource-snapshot.js";
 import { ChapterSaveError } from "../core/chapter-save.js";
@@ -125,7 +126,8 @@ export function castVotes(p, round, performance, prefByJudge = null, carryP = 0)
     const hajimeScore = prefByJudge && judge in prefByJudge
       ? evaluateJudgeScore(judge, quality.hajime, prefByJudge[judge])
       : quality.hajime;
-    const scoreOf = (c) => (c === "hajime" ? hajimeScore : quality[c]) + (bias[c] || 0);
+    const drawBonus = drawMatchBonus(judge, round, p.craft);
+    const scoreOf = (c) => (c === "hajime" ? hajimeScore + drawBonus : quality[c]) + (bias[c] || 0);
     const [first, second] = tournamentBallot(
       CONTESTANTS, judgeIndex, round, scoreOf, byChapterTwoTie,
       p.comparisonBallot, p.rivalForm,

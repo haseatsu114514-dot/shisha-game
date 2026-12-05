@@ -4,7 +4,7 @@ import { imgFileUrl } from "../core/img-file.js";
 
 export const STEP_BRIEFS = {
   setup: "この一台に使う道具を選ぶ",
-  water: "ボトルに水を注ぎ、目安の帯で止める",
+  water: "水量で吸い感を選ぶ",
   mix: "合計12g以上で配合を決める",
   pack: "ボウルを見比べ、詰め方を選んで決める",
   holes: "針が目印に重なったら、押し込んで刺す",
@@ -17,10 +17,10 @@ export const STEP_BRIEFS = {
 
 export const WATER_LESSON_LINES = Object.freeze([
   "煙は水をくぐって冷える",
-  "細い線に水面を合わせろ。合ったら「理想」と出る",
+  "水を増やすと、吸い感は軽い・普通・重いの順に変わる",
   "注ぐのは長押し。大会では手際も見られてる。一度で止めろ",
   "こぼすほど減点だ。入れすぎたら短く押して戻せ",
-  "水位を合わせたら決定だ",
+  "狙った吸い感で決定だ",
 ]);
 
 /**
@@ -28,7 +28,7 @@ export const WATER_LESSON_LINES = Object.freeze([
  * 抽選・採点・通常練習には影響させず、既存の「?」ガイドを再利用する。
  */
 export const TUTORIAL_STEP_HELP = Object.freeze({
-  water: { brief: "細い線で離して、理想の水位に合わせる",
+  water: { brief: "吸い感を見て、狙った水位で離す",
     detail: `スミ「${WATER_LESSON_LINES.join("。")}」` },
   mix: { brief: "香り付きの葉を「＋」で足し、合計12g以上にする", detail: "スミ「配合は葉の組み合わせと量だ。ダブルアップル9g、ミント3gを試せ」" },
   pack: { brief: "詰め方を見比べて決めよう。迷ったらノーマル", detail: "スミ「ハガルは葉を入れる器、ボウルとも呼ぶ。詰め方で空気の通り道を作れ」" },

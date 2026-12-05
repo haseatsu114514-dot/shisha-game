@@ -114,7 +114,8 @@ export const holesView = {
     const countNum = el("b"), countAll = el("small");
     const count = el("span.vtc-hole-count", { role: "img", dataset: { test: "vt-holes-count" }, html: icon(HOLES_ICON) }, [countNum, countAll]);
     const next = el("button.vtc-pill.vtc-hole-next", { type: "button", hidden: true, dataset: { test: "vt-holes-next" } });
-    const punch = el("div.vtc-hp", [poke, count, next]);
+    const draw = el("b.vtc-hole-draw");
+    const punch = el("div.vtc-hp", [poke, count, next, draw]);
     const ctrl = el("div.vtc-holes-ctrl", [choose, punch]);
 
     let panel = null, sourceBench = null, phase = "", countSig = "", cardSig = "", ctrlSig = "", stampSig = "", holeCount = -1;
@@ -397,6 +398,8 @@ export const holesView = {
         if (host) {
           const holes = [...host.querySelectorAll(".foil-holes > .foil-hole")];
           const total = holes.length + host.querySelectorAll(".foil-markers > .foil-marker").length;
+          const reading = textOf(one(".hr-draw"));
+          if (draw.textContent !== reading) draw.textContent = reading;
           drawCount(holes, total);
           react(holes);
           // 桜井版の「次のリングへ」「結果へ」は本編で押せる時だけ出す。

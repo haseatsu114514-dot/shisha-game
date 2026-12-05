@@ -27,7 +27,7 @@ import { initCraftStage } from "./stage-layout.js";
 import { craftRankProgress } from "./rank-hud.js";
 import { craftRankThresholds } from "./common.js";
 
-const STEPS = ["pack", "holes", "heat", "water", "steam", "pull", "care", "full"];
+const STEPS = ["pack", "holes", "heat", "water", "water-setup", "steam", "pull", "care", "full"];
 // 1工程だけ遊ぶときに、前の工程の結果として置く値（session.js の drill() と同じ前提）
 const AFTER_HEAT = { place: "triangle", heat: { score: 80, heatPower: 60, heatStability: 60, burnRisk: 30, aromaRetention: 60, startup: 60, picks: ["just", "just", "pre"], just: 2 } };
 const AFTER_HOLES = { holes: { score: 85, total: 24, outer: 12, middle: 12, evenness: .85, outerEven: .85, precision: .85, completion: 1, minimumComplete: true } };
@@ -95,10 +95,10 @@ export async function boot() {
   state.flavorStock = { double_apple: 50, mint: 50, blueberry: 50, lemon: 50 };
   state.flavors = ["double_apple", "mint", "blueberry", "lemon"];
   const cs = step === "care" ? newCarePracticeSession() : newSession(mode);
-  if (step === "steam") {
+  if (step === "steam" || step === "water-setup") {
     const chapter = Number(query.get("chapter"));
     if (Number.isInteger(chapter) && chapter >= 1 && chapter <= 5) cs.chapter = chapter;
-    if (query.get("attack") === "1") state.flags[ATTACK_UNLOCK] = true;
+    if (step === "steam" && query.get("attack") === "1") state.flags[ATTACK_UNLOCK] = true;
   }
   cs.craftVersion = previewVersion();
   if (mode === "tournament" && cs.craftVersion === "sakurai") cs.voteStyle = "sakurai";
@@ -126,12 +126,22 @@ export async function boot() {
   const steps = step === "full" ? CRAFT_STEPS : step === "care" ? CRAFT_STEPS.filter(([id]) => id.startsWith("care"))
     : step === "steam" || step === "pull" ? CRAFT_STEPS.filter(([id]) => ["steam", "pull"].includes(id)) : [];
   // Only this preview supplies a simulated extra asset. The game never adds a delay.
-  const entryStep = step === "full" ? "setup" : step;
+  const entryStep = step === "full" ? "setup" : step === "water-setup" ? "water" : step;
   await openBench(cs, { steps, entryStep, entryAssets: loadingPreview ? new Promise(resolve => setTimeout(resolve, 2200)) : null }).ready;
   document.getElementById("craft-preview-loading").hidden = true;
   globalThis.__craftPreview = { cs, step, done: false }; // 確認用の読み取り口
   async function play() {
     activeStep(step);
+    if (step === "water-setup") {
+      const vertical = query.get("look") === "vertical" ? await import("../looks/vertical.js") : null;
+      if (vertical) {
+        document.documentElement.dataset.look = "vertical";
+        await vertical.setActive(true);
+      }
+      try { await stepWater(cs); } finally { if (vertical) await vertical.setActive(false); }
+      endCard(`吸い感　${cs.waterResult.drawFeel}`, [["もう一度", location.search]]);
+      return;
+    }
     if (step === "water") {
       // 試作：本編の工程列（#743）には入れず、試遊だけで遊ぶ。何本でも続けられる。
       const panel = stepPanel("setup", "水入れ", "長押しで注ぐ。入れすぎたら長押しでボトルを傾けてこぼす。揺れが収まってから、金の目安線に水面を合わせて「決める」", { brief: "目安線ぴったりに水を入れる" });

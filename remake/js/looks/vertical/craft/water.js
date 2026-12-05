@@ -1,5 +1,5 @@
 // 縦画面の作る場面: 水入れ（試作の water・VPL36・VPL46・VPL81・VPL92・VPL101・VPL111〜VPL113・VPL119）。
-// 上の絵＝流し台と蛇口の下で、口の開いたボトルを少し傾けて満たす（水面は画面に水平で揺れ、蛇口から水が落ちる）。外側の破線と中央の細い帯が目安。
+// 上の絵＝流し台と蛇口の下で、口の開いたボトルを少し傾けて満たす（水面は画面に水平で揺れ、蛇口から水が落ちる）。2本の破線で軽い・普通・重いの境界を示す。
 // 下＝同じ大きさの丸いボタンを1段に「こぼす」（左）・「注ぐ」（真ん中）・「決定」（右）。こぼす・注ぐは押している間だけ水が動く。
 // 本編の stepWater（craft/water-view.js の mountWater）の画面を読んで描く: 水量はメーター（data-test water-meter の aria-valuenow）を
 // 毎フレーム読み、浸かり具合は status の data-band、注いでいる・こぼしているは .craft-water の data-flow。押す操作は本編のボタン
@@ -9,7 +9,8 @@
 // （押しても本編へは届かない）。説明のスポットライト（craft/tutorial.js・VPN32）は、ボトル→目安の線→注ぐ・こぼす→決定の順に明るく抜く。
 import { imgFileUrl } from "../../../core/img-file.js";
 import { el } from "../../../core/util.js";
-import { WATER } from "../../../craft/water.js";
+import { DRAW_LEVELS } from "../../../core/judge-preferences.js";
+import { WATER, waterDrawFeel } from "../../../craft/water.js";
 import { TUTORIAL_STEP_HELP, WATER_LESSON_LINES } from "../../../craft/bench-ui.js";
 import { speech } from "./tutorial.js";
 
@@ -69,28 +70,33 @@ export const waterView = {
   },
   create({ hold, relay }) {
     const id = `vtcw${++uid}`, { w, h, inner } = BOTTLE;
-    const lowY = waterY(WATER.low), highY = waterY(WATER.high), midY = (lowY + highY) / 2;
-    const preciseTop = waterY(WATER.preciseHigh), preciseBottom = waterY(WATER.preciseLow);
+    const lowY = waterY(WATER.low), highY = waterY(WATER.high);
+    const marks = [WATER.low / 2, WATER.neutral, (WATER.high + .8) / 2].map((level, i) => {
+      const y = waterY(level);
+      return `<g class="vtc-w-mark" data-band="${["low", "ideal", "high"][i]}" transform="translate(${BOTTLE_WALL(y)[1] + 20} ${y})"><rect y="-20" width="92" height="40" rx="12"/><text x="46" y="10">${DRAW_LEVELS[i]}</text></g>`;
+    }).join("");
     const bottle = el("div.vtc-bottle", { html: `<img class="vtc-sink" src="${ART}ui-sink-faucet.webp" alt="" draggable="false">
       <svg class="vtc-bottle-svg" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><clipPath id="${id}"><path class="vtc-w-clip" d="${inner}"/></clipPath>
         <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d5dfe0"/><stop offset="0.2" stop-color="#9bb2ba"/><stop offset="1" stop-color="#5b7482"/></linearGradient>
         <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c3d6db" stop-opacity="0.55"/><stop offset="0.4" stop-color="#fff" stop-opacity="0.92"/><stop offset="1" stop-color="#a8c4cc" stop-opacity="0.65"/></linearGradient></defs>
         <g clip-path="url(#${id})"><path class="vtc-w-body" fill="url(#${id}g)" d=""/><path class="vtc-w-deep" d=""/>
           <g class="vtc-w-bubbles">${"<circle r=\"0\"/>".repeat(12)}</g>
-          <path class="vtc-w-stream in" fill="url(#${id}s)" d=""/><path class="vtc-w-surf" d=""/><path class="vtc-w-level" d=""/><path class="vtc-w-target" d=""/></g></svg>
+          <path class="vtc-w-stream in" fill="url(#${id}s)" d=""/><path class="vtc-w-surf" d=""/><path class="vtc-w-level" d=""/></g></svg>
       <img class="vtc-glass" src="${ART}ui-bottle-open.webp" alt="" draggable="false">
       <svg class="vtc-bottle-svg fx" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><clipPath id="${id}f"><rect class="vtc-w-fxclip" x="-400" y="-900" width="${w + 800}" height="0"/></clipPath></defs>
         <g clip-path="url(#${id}f)"><path class="vtc-w-stream" fill="url(#${id}s)" d=""/></g><path class="vtc-w-spill" d=""/>
         <defs><clipPath id="${id}guide"><path d="${BOTTLE.inner}"/></clipPath></defs>
         <g class="vtc-w-guide"><g clip-path="url(#${id}guide)">
           <path class="vtc-w-band" d="M0 ${highY}H${w}V${lowY}H0Z"/>
-          <path class="vtc-w-precise" d="M0 ${preciseTop}H${w}V${preciseBottom}H0Z"/>
           <path class="vtc-w-line2" d="M-40 ${lowY}H${w + 40}M-40 ${highY}H${w + 40}"/></g>
-          <g class="vtc-w-mark" transform="translate(${BOTTLE_WALL(midY)[1] + 34} ${midY})"><rect x="0" y="-26" width="92" height="52" rx="26"/><text x="46" y="12">目安</text></g></g>
+          ${marks}</g>
         <g clip-path="url(#${id})"><g class="vtc-w-drops">${"<circle r=\"0\"/>".repeat(7)}</g></g></svg>
       <img class="vtc-sink front" src="${ART}ui-sink-faucet.webp" alt="" draggable="false"><i class="vtc-cabinet"></i>` });
     const spillStatus = el("span.vtc-water-loss", { hidden: true, "aria-hidden": "true" });
-    const pic = el("div.vtc-water-pic", { dataset: { test: "vt-water-pic", zone: "empty" }, role: "img", "aria-label": "ボトルの水量" }, [bottle, spillStatus]);
+    const drawStatus = el("b.vtc-draw-status", { text: "吸い感　軽い" });
+    const guide = el("button.vtc-judge-guide", { type: "button", hidden: true, dataset: { test: "vt-water-judges" },
+      onclick: () => { const source = panel?.querySelector(".water-judges"); if (source) relay(source); } });
+    const pic = el("div.vtc-water-pic", { dataset: { test: "vt-water-pic", zone: "low" }, role: "group", "aria-label": "ボトルの水量" }, [bottle, spillStatus, drawStatus, guide]);
     const round = (cls, key, label, inner, lab) => el(`button.vtc-ok.${cls}`, { type: "button", "aria-label": label, dataset: { key, test: `vt-water-${key}` } }, [
       el("span.vtc-ok-t.vtc-tool-t", { html: inner }), lab ? el("small.vtc-lab", { text: lab }) : null,
     ]);
@@ -109,11 +115,11 @@ export const waterView = {
     // ---- 水の揺れ（試作の stepWater と同じ動き。水量と注ぐ・こぼすは本編の画面から毎フレーム読む）
     const q = (c) => bottle.querySelector(c);
     const S = { h: new Float32Array(28), v: new Float32Array(28), ang: BOTTLE.rest, angV: 0, slope: 0, slopeV: 0, head: null, tail: null, bub: [], drops: [], spawn: 0, kick: 0, was: false,
-      glass: q(".vtc-glass"), clip: q(".vtc-w-clip"), body: q(".vtc-w-body"), deep: q(".vtc-w-deep"), surf: q(".vtc-w-surf"), level: q(".vtc-w-level"), targetLine: q(".vtc-w-target"), stream: q(".fx .vtc-w-stream"), streamIn: q(".vtc-w-stream.in"),
-      spill: q(".vtc-w-spill"), fxClip: q(".vtc-w-fxclip"), band: q(".vtc-w-band"), guide: q(".vtc-w-guide"), mark: q(".vtc-w-mark"),
+      glass: q(".vtc-glass"), clip: q(".vtc-w-clip"), body: q(".vtc-w-body"), deep: q(".vtc-w-deep"), surf: q(".vtc-w-surf"), level: q(".vtc-w-level"), stream: q(".fx .vtc-w-stream"), streamIn: q(".vtc-w-stream.in"),
+      spill: q(".vtc-w-spill"), fxClip: q(".vtc-w-fxclip"), band: q(".vtc-w-band"), guide: q(".vtc-w-guide"),
       bubEls: [...bottle.querySelectorAll(".vtc-w-bubbles circle")], dropEls: [...bottle.querySelectorAll(".vtc-w-drops circle")] };
     const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    let raf = 0, last = 0, lastFlow = null, lastHot = null, lastRotation = null, deepOffsetSet = false, idleFrames = 0;
+    let raf = 0, last = 0, lastFlow = null, lastRotation = null, deepOffsetSet = false, idleFrames = 0;
     const written = new WeakMap();
     const attr = (node, name, value) => {
       let values = written.get(node);
@@ -132,7 +138,7 @@ export const waterView = {
     function readLive() {
       const level = Math.max(0, Math.min(1, Number(liveMeter?.getAttribute("aria-valuenow")) / 100 || 0));
       const reading = liveStep?.dataset;
-      return { level, flow: reading?.flow || "stopped", zone: level <= 0 ? "empty" : reading?.zone,
+      return { level, flow: reading?.flow || "stopped", zone: reading?.zone || "low",
         tilt: (Number(reading?.tilt) || 0) / 100, spilled: Number(reading?.spilled) || 0 };
     }
     function frame(now) {
@@ -143,11 +149,11 @@ export const waterView = {
       const live = readLive();
       if (pic.dataset.zone !== live.zone) {
         pic.dataset.zone = live.zone;
-        S.mark.querySelector("text").textContent = live.zone === "precise" ? "理想" : "目安";
+        drawStatus.textContent = `吸い感　${waterDrawFeel(live.level)}`;
       }
       const lossText = live.spilled ? `こぼした量 ${live.spilled}%` : "";
       if (spillStatus.textContent !== lossText) { spillStatus.textContent = lossText; spillStatus.hidden = !lossText; }
-      const match = live.zone === "precise" ? "。理想の水位" : live.zone === "ideal" ? "。目安の範囲" : "";
+      const match = `。吸い感　${waterDrawFeel(live.level)}`;
       const label = `ボトルの水量 ${Math.round(live.level * 100)}%${match}${lossText ? "。" + lossText : ""}`;
       if (pic.getAttribute("aria-label") !== label) pic.setAttribute("aria-label", label);
       if (live.flow !== lastFlow) {
@@ -155,8 +161,6 @@ export const waterView = {
         pic.classList.toggle("draining", live.flow === "drain");
         lastFlow = live.flow;
       }
-      const hot = live.zone === "precise" || live.zone === "ideal";
-      if (hot !== lastHot) { ok.classList.toggle("hot", hot); lastHot = hot; }
       step(dt, now, live);
       const moving = live.flow !== "stopped" || S.head != null || S.bub.length > 0 || S.drops.length > 0
         || Math.abs(S.angV) > .02 || Math.abs(S.ang - targetAngle(live.flow, live.tilt)) > .02
@@ -236,9 +240,6 @@ export const waterView = {
       if (!deepOffsetSet) { attr(S.deep, "transform", "translate(0 18)"); deepOffsetSet = true; }
       attr(S.surf, "d", shown ? top : "");
       attr(S.level, "d", shown ? `M0 ${level}H${BOTTLE.w}` : "");
-      // 黄色い目標線はボトルと一緒に傾けず、画面に対して水平に、水量が目安の真ん中の時の水面の高さへ引く。
-      // 水面がこの線に重なれば理想の水位（採点の precise の真ん中）だと目で分かる。
-      attr(S.targetLine, "d", `M0 ${tiltPoint(BOTTLE.cx, midY, ang)[1].toFixed(1)}H${BOTTLE.w}`);
       // 水流（上が少し太く、下へ細る。わずかに揺れる）
       if (S.head != null && S.head - S.tail > 4) {
         const t = now / 1000, wob = (yy) => Math.sin(t * 19 + yy * 0.045) * 1.6 + Math.sin(t * 31 + yy * 0.09) * 0.8, y0 = S.tail, y1 = S.head, seg = 6;
@@ -271,8 +272,8 @@ export const waterView = {
 
     return {
       pic, ctrl,
-      spots: { bottle, band: [S.band, S.mark], hold: [drain, pour], ok },
-      coach: bench => bench.querySelector(".water-coach")?.textContent || "外の帯が目安。内側の細い帯が理想だ",
+      spots: { bottle, band: [S.band, ...bottle.querySelectorAll(".vtc-w-mark")], hold: [drain, pour], ok },
+      coach: bench => bench.querySelector(".water-coach")?.textContent || "水を増やすと吸い感が重くなるぞ",
       thermo: () => null, // 試作の水入れは温度計を出さない（加熱前の帯は配合・詰め方で見る）
       sync(livePanel, bench) {
         const sourceChanged = panel !== livePanel || !liveStep?.isConnected || !liveMeter?.isConnected;
@@ -285,6 +286,9 @@ export const waterView = {
           observedSignature = signature();
         }
         panel = livePanel;
+        const judges = panel?.querySelector(".water-judges");
+        guide.hidden = !judges;
+        if (judges && guide.textContent !== judges.textContent) guide.textContent = judges.textContent;
         if (sourceChanged || lastFlow === null) wake();
         // 説明の間は、説明が指すボタンを押せる形で見せる（本編のボタンが無い・止まっているので、押しても何も起きない）
         const explaining = !!bench?.querySelector(".bench-guide")?.open;

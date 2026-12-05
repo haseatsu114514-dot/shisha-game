@@ -81,6 +81,14 @@ test('first chapter keeps a high A eligible to win below its S floor', () => {
   assert.equal(rank.namespace.craftRankProgress(90.3, cumulativeRankFloors({ chapter: 2 })).grade, 'S');
 });
 
+test('water level preference does not reduce cumulative rank for a new cup', () => {
+  const cs = { chapter: 2, mode: 'tournament', rankSteps: ['setup'] };
+  const ranks = [['low', '軽い'], ['ideal', '普通'], ['high', '重い']].map(([zone, drawFeel]) =>
+    cumulativeRankScore({ ...cs, waterResult: { zone, drawFeel, score: 100 } }, {}));
+  assert.ok(ranks[0] > 0);
+  assert.deepEqual(ranks, [ranks[0], ranks[0], ranks[0]]);
+});
+
 test('one cup earns points from D, including a partial steam, and keeps its grade at judging', () => {
   const cs = { chapter: 2, mode: 'tournament', rankSteps: ['setup','mix','holes','heat','steam','pull','care1','care2'],
     stats: { craftQuality: 100 }, masteryAtStart: {}, mix: { mint: 12 }, careHistory: [] };
