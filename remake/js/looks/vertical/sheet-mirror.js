@@ -334,7 +334,13 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {}, affinitySlots
         const now = parseFloat(src.getAttribute("aria-valuenow")) || 0;
         const width = `${Math.round(Math.max(0, Math.min(1, (now - min) / (max - min || 1))) * 1000) / 10}%`;
         const bar = node.firstElementChild;
-        if (bar.style.width !== width) bar.style.width = width;
+        // 幅で見せる目盛り（予想の区間・まだ使い慣れていない葉の「だいたい」の強さ。craft/flavor-guide.js の --axis-low/high）は、区間のまま写す
+        const low = parseFloat(src.style.getPropertyValue("--axis-low")), high = parseFloat(src.style.getPropertyValue("--axis-high"));
+        const ranged = !!src.closest(".is-forecast") && Number.isFinite(low) && Number.isFinite(high);
+        const left = ranged ? `${low}%` : "", span = ranged ? `${Math.max(0, high - low)}%` : width;
+        if (bar.style.left !== left) bar.style.left = left;
+        if (bar.style.width !== span) bar.style.width = span;
+        setAttr(node, "data-range", ranged);
         setAttr(node, "role", "meter");
         for (const name of ["aria-label", "aria-valuemin", "aria-valuemax", "aria-valuenow", "aria-valuetext"]) setAttr(node, name, src.getAttribute(name));
         return;
@@ -559,7 +565,9 @@ export function createSheetMirror(shell) {
       return {
         tall: true,
         status: [name, text(node(".shop-head .shop-sub"))],
-        head: [...src(node(":scope > .shop-head"), true), ...src(node(":scope > .shop-errand"), true), ...(entry ? [] : src(node(":scope > .shop-filters"), true))],
+        // 売り場では、売り場の札（フレーバー・機材・くじ・売却）も見出しの下に写す（縦画面は十字キーの段を出さず画面いっぱい・#4801）
+        head: [...src(node(":scope > .shop-head"), true), ...(entry ? [] : src(node(":scope > .shop-tabs"), true)),
+          ...src(node(":scope > .shop-errand"), true), ...(entry ? [] : src(node(":scope > .shop-filters"), true))],
         body: entry ? [...root.children].filter((child) => !child.matches(".shop-head, .shop-entry-foot")).map((child) => ({ node: child, whole: true }))
           : src(node(":scope > .shop-body")),
         foot: src(node(entry ? ":scope > .shop-entry-foot" : ":scope > .shop-foot")),

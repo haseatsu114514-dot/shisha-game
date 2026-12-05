@@ -62,14 +62,20 @@ export function buildWorkerHoles(onReady) {
     pose(name);
   }, ms));
   const paintHoles = ({ dots: positions, sizes }) => {
-    // ズレた穴や浅い穴も、大きさと座標を実際の入力どおりに映す。
-    dots.replaceChildren(...positions.map(([x, y], i) => {
+    // ズレた穴や浅い穴も、大きさと座標を実際の入力どおりに映す。既存の穴は作り直さず増分だけ足す。
+    const existing = dots.childElementCount;
+    const start = positions.length < existing ? (dots.replaceChildren(), 0) : existing;
+    for (let i = start; i < positions.length; i++) {
+      const [x, y] = positions[i];
       const dot = document.createElementNS(SVG_NS, "ellipse");
       const size = sizes?.[i] || 1;
-      for (const [key, value] of Object.entries({ cx: FOIL_VIEW.cx + x * FOIL_VIEW.rx, cy: FOIL_VIEW.cy + y * FOIL_VIEW.ry, rx: 5 * size, ry: 3.2 * size })) dot.setAttribute(key, value);
+      dot.setAttribute("cx", String(FOIL_VIEW.cx + x * FOIL_VIEW.rx));
+      dot.setAttribute("cy", String(FOIL_VIEW.cy + y * FOIL_VIEW.ry));
+      dot.setAttribute("rx", String(5 * size));
+      dot.setAttribute("ry", String(3.2 * size));
       dot.dataset.x = String(x); dot.dataset.y = String(y);
-      return dot;
-    }));
+      dots.append(dot);
+    }
   };
   reset();
   return { root, prepare, get available() { return available(); }, reset,

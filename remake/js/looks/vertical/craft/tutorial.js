@@ -90,20 +90,26 @@ export function createSpotlight({ face, pick, onClose, onStep }) {
   ]);
   const root = el("div.vtc-tut", { hidden: true, role: "dialog", "aria-modal": "true", "aria-label": "スミさんの説明", dataset: { test: "vt-craft-tut" } }, [hole, coach]);
 
-  let steps = [], index = 0, key = null, placed = "", nudgeTimer = 0, fitted = "";
+  let steps = [], index = 0, key = null, placed = "", nudgeTimer = 0, fitted = "", fittedLine = "";
   const popEffect = "vtc-tut-pop", nudgeEffect = "vtc-tut-nudge";
 
-  /** 一言を吹き出しの幅で2行に折る（本編の組版。収まらなければ一段小さく）。 */
+  /**
+   * 一言を吹き出しの幅で2行に折る（本編の組版。収まらなければ一段小さく）。温度計が出ている間は吹き出しの右を温度計の手前で止める
+   * （css/look-vertical-craft.css・#4841）。その幅では小さくしても2行に収まらない段だけ、幅を戻す（data-room="full"）。
+   */
   function fit() {
     const text = steps[index]?.say || "";
-    const sig = `${index}|${text}|${say.clientWidth}`;
+    const line = `${index}|${text}`;
+    if (line !== fittedLine) { fittedLine = line; delete coach.dataset.room; } // 段が替わったら、まず温度計を避けた幅で
+    const sig = `${line}|${say.clientWidth}`;
     if (sig === fitted) return;
     say.classList.remove("small");
     say.textContent = text;
-    fitted = `${index}|${text}|${say.clientWidth}`;
+    fitted = `${line}|${say.clientWidth}`;
     if (!text || !say.clientWidth) return;
     let pages = paginateForBox(text, say);
     if (pages.length > 1) { say.classList.add("small"); pages = paginateForBox(text, say); }
+    if (pages.length > 1 && !coach.dataset.room) { coach.dataset.room = "full"; fit(); return; }
     if (pages.length > 1) { console.warn("[縦の作る場面] スミさんの説明が2行に収まらない:", text); return; }
     say.replaceChildren(...pages[0].split("\n").flatMap((line, i) => (i ? [el("br"), line] : [line])));
   }
@@ -205,7 +211,7 @@ export function createSpotlight({ face, pick, onClose, onStep }) {
   function hide() {
     if (root.hidden) return;
     root.hidden = true;
-    key = null; placed = ""; fitted = ""; steps = [];
+    key = null; placed = ""; fitted = ""; fittedLine = ""; steps = [];
     clearTimeout(nudgeTimer);
     root.closest(".vtc")?.removeAttribute("data-tut");
   }
@@ -224,7 +230,7 @@ export function createSpotlight({ face, pick, onClose, onStep }) {
     /** 段を出す。同じ説明（nextKey）が開いたままなら、今の段のまま置き直すだけ。 */
     open(nextKey, nextSteps) {
       if (!root.hidden && nextKey === key) { place(); return; }
-      key = nextKey; steps = nextSteps; placed = ""; fitted = "";
+      key = nextKey; steps = nextSteps; placed = ""; fitted = ""; fittedLine = "";
       const first = root.hidden;
       root.hidden = false;
       root.closest(".vtc")?.setAttribute("data-tut", "on");

@@ -87,7 +87,7 @@ await suite("kuji-gacha", async check => {
     assert.equal(await page.locator(".kuji-card.reveal").count(), 0, "札はガラガラのあとに開く");
     assert((await page.locator('[data-test="kuji-skip"]').boundingBox()).height >= 40);
     await page.locator(".kuji-card.reveal.rank-C").waitFor({ timeout: 9000 });
-    assert.match(await page.locator(".kuji-card.reveal").innerText(), /C賞[\s\S]*AF ライム（50g）/);
+    assert.match(await page.locator(".kuji-card.reveal").innerText(), /C賞[\s\S]*AH ライム（50g）/);
     assert.equal(await page.locator(".kuji-card.reveal .kj-banner").count(), 0, "大当たりの帯はS賞だけ");
     assert((await page.locator(".kuji-card.reveal .kj-art").locator("img, .kj-gift").count()) >= 1, "景品の絵（無ければ包み）が載る");
     // 札の地は描いた絵（C賞は白い箔の札）

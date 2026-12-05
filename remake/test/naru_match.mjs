@@ -5,7 +5,7 @@ import { temperatureBands } from "../js/craft/temperature-model.js";
 import { judgeNaruMatch, naruMatchReviewLines, NARU_MATCH_BASELINE, NARU_MATCH_DRAW_MARGIN } from "../js/chapters/naru-match.js";
 
 // #1089 DAY7 なる戦: 実制作の値となるの基準点で勝ち／負け／引き分けが決まり、講評の内容が変わること。
-DB.flavorById = { lemon: { short_name: "AF レモン", heat_tolerance: 1 } };
+DB.flavorById = { lemon: { short_name: "AH レモン", heat_tolerance: 1 } };
 const dialogues = JSON.parse(fs.readFileSync(new URL("../../data/dialogue/remake_ch1.json", import.meta.url))).dialogues;
 const review = dialogues.find(d => d.dialogue_id === "remake_naru_match_review");
 const invite = dialogues.find(d => d.dialogue_id === "remake_naru_match_invite");

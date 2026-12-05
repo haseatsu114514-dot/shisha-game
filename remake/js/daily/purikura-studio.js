@@ -14,7 +14,7 @@ import { layers } from "../core/ui.js";
 import { svg } from "../core/transition-kit.js";
 import { mountMotion } from "../core/motion-frame.js";
 import {
-  DOODLE_W, DOODLE_H, DOODLE_FONTS, DOODLE_COLORS, DOODLE_EDGES, DOODLE_PENS, DOODLE_STAMPS,
+  DOODLE_W, DOODLE_H, DOODLE_FONTS, DOODLE_COLORS, DOODLE_EDGES, DOODLE_PENS, DOODLE_STAMPS, DOODLE_STAMP_CATS,
   DOODLE_LIMITS, DOODLE_BGS, normalizeDoodle, itemNode, strokeNode, strokePath, backdropSvg, bgSwatch, photoRig,
 } from "../core/purikura-doodle.js";
 
@@ -42,6 +42,7 @@ export function openPurikuraStudio({ photo, title = "今日のプリクラ", aut
     const pen = { c: "hot", w: "m", e: "white" };
     const style = { f: "maru", c: "hot", e: "white" };
     let stampColor = "hot";
+    let stampCat = "all";
 
     // ───── 写真と落書きの層 ─────
     const rigG = svg("g", { "aria-hidden": "true" });
@@ -80,8 +81,11 @@ export function openPurikuraStudio({ photo, title = "今日のプリクラ", aut
       pen: choices(DOODLE_PENS, () => pen.w, (id) => { pen.w = id; }, "pks-pens", "pks-pen", (p) => el("span.pks-pen-dot", { style: { "--w": `${p.width}px` } }, [el("small", { text: p.label })])),
       penEdge: choices(DOODLE_EDGES, () => pen.e, (id) => { pen.e = id; }, "pks-edges", "pks-pen-edge"),
     };
-    const stampButtons = DOODLE_STAMPS.map((st) => el("button.pks-stamp", { type: "button", title: st.label, "aria-label": st.label, dataset: { id: st.id, test: `pks-stamp-${st.id}` }, onclick: () => addStamp(st.id) },
+    const stampButtons = DOODLE_STAMPS.map((st) => el("button.pks-stamp", { type: "button", title: st.label, "aria-label": st.label, dataset: { id: st.id, cat: st.cat || "all", test: `pks-stamp-${st.id}` }, onclick: () => addStamp(st.id) },
       [svg("svg", { viewBox: "-60 -60 120 120" }, [itemNode({ t: "stamp", id: st.id, x: 0, y: 0, s: 1, r: 0, c: stampColor })])]));
+    // スタンプのカテゴリ絞り込み（増えてきたのでタブで選ぶ。2026-12-05 オーナー指示）
+    const applyStampCat = () => { for (const b of stampButtons) b.hidden = stampCat !== "all" && b.dataset.cat !== stampCat; };
+    pick.cat = choices(DOODLE_STAMP_CATS, () => stampCat, (id) => { stampCat = id; applyStampCat(); }, "pks-cats", "pks-stamp-cat");
     // 背景: どのコマに敷くか（2コマとも・上・下）と、柄の札
     const targetRow = choices(TARGETS, () => target, (id) => { target = id; }, "pks-targets", "pks-bg-target");
     const bgButtons = DOODLE_BGS.map((b) => el("button.pks-bg", { type: "button", "aria-label": b.label, role: "radio", dataset: { id: b.id, test: `pks-bg-${b.id}` },
@@ -99,7 +103,7 @@ export function openPurikuraStudio({ photo, title = "今日のプリクラ", aut
       bg: el("div.pks-panel", { dataset: { tab: "bg" } }, [targetRow, el("div.pks-bgs", { role: "radiogroup", "aria-label": "背景" }, bgButtons)]),
       rig: el("div.pks-panel", { dataset: { tab: "rig" } }, [el("label.pks-row", [el("span", { text: "撮影用の台" }), rigSelect])]),
       text: el("div.pks-panel", { dataset: { tab: "text" } }, [el("div.pks-row.pks-typing", [input, placeText]), el("div.pks-row.pks-faces", [pick.font, pick.textEdge]), pick.textColor]),
-      stamp: el("div.pks-panel", { dataset: { tab: "stamp" } }, [el("div.pks-stamps", stampButtons), pick.stampColor]),
+      stamp: el("div.pks-panel", { dataset: { tab: "stamp" } }, [pick.cat, el("div.pks-stamps", stampButtons), pick.stampColor]),
       pen: el("div.pks-panel", { dataset: { tab: "pen" } }, [el("p.pks-hint", { text: "写真の上をなぞって描く" }), pick.penColor, el("div.pks-row", [pick.pen, pick.penEdge])]),
     };
     const tabs = el("div.pks-tabs", { role: "tablist" }, TABS.map((t) => el("button.pks-tab", {
@@ -109,7 +113,7 @@ export function openPurikuraStudio({ photo, title = "今日のプリクラ", aut
 
     // 選んでいる物（文字・スタンプ）の大きさ・傾き・消す
     const size = el("input.pks-range", { type: "range", min: "0.3", max: "3", step: "0.05", dataset: { test: "pks-size" }, "aria-label": "大きさ" });
-    const turn = el("input.pks-range", { type: "range", min: "-60", max: "60", step: "1", dataset: { test: "pks-turn" }, "aria-label": "傾き" });
+    const turn = el("input.pks-range", { type: "range", min: "-180", max: "180", step: "1", dataset: { test: "pks-turn" }, "aria-label": "傾き" });
     let sliding = false;
     const slide = (key, input) => {
       input.addEventListener("pointerdown", () => { if (!sliding) { sliding = true; record(); } });
@@ -186,6 +190,7 @@ export function openPurikuraStudio({ photo, title = "今日のプリクラ", aut
       const mark = (group, value) => [...group.children].forEach((b) => b.setAttribute("aria-checked", String(b.dataset.id === value)));
       mark(pick.font, style.f); mark(pick.textColor, style.c); mark(pick.textEdge, style.e);
       mark(pick.stampColor, stampColor);
+      mark(pick.cat, stampCat);
       for (const b of stampButtons) b.firstChild.replaceChildren(itemNode({ t: "stamp", id: b.dataset.id, x: 0, y: 0, s: 1, r: 0, c: stampColor }));
       mark(pick.penColor, pen.c); mark(pick.pen, pen.w); mark(pick.penEdge, pen.e);
       mark(targetRow, target);

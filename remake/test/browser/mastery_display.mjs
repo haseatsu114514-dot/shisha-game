@@ -20,6 +20,8 @@ await suite('mastery-display', async check => {
   assert.deepEqual(await notices.locator('.gc-mastery').evaluateAll(rows => rows.map(row => row.getAttribute('aria-label'))),
     ['熟練度 2 / 5', '熟練度 5 / 5（最大）']);
   assert.equal(await notices.locator('.gc-mastery-label').innerText(), 'MAX');
+  // その★で新しく分かった葉の情報（FMI01）
+  assert.deepEqual(await notices.locator('.gc-sub').allTextContents(), ['熱の合わせ方が分かった', '葉の持ちが分かった']);
   for (const id of ['lemon', 'mint']) {
    const art = notices.locator(`[data-product-art="${id}"] img`);
    await art.evaluate(img => img.decode());

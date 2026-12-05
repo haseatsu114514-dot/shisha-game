@@ -76,6 +76,14 @@ function portraitScene(own, frontMotion) {
   const chapterOneCard = state?.chapter === 1 && (frontMotion ? frontMotion.matches(".day-card, .tr-dawn") :
     frontFx?.matches('.beat, .round-cut, .day-card, .tr-dawn, .chapter-poem[data-poem="poem_ch1"]'));
   const interlude = (entrance || chapterOneCard) && !topDialogOpen() && !document.querySelector("#modal.show");
+  if (!interlude && !boardOpen() && !topDialogOpen() && !livePortraitScene()
+    && !document.body.classList.contains("in-vn") && !document.body.classList.contains("vn-open")
+    && !document.querySelector("#modal.show, #stage dialog.judge-ballot[open]")
+    && !document.querySelector("#fx > :is(.ts-splash, .ts-eyecatch, .round-cut, .entrance, .standings.tournament-board, .sui-cut.ts-final, .lime-coach)")
+    && document.querySelector("#screen > .bench:is([data-portrait-holes], [data-portrait-pull]):not(.done)")
+    && craftOpen()) {
+    return { kind: "scene", name: "craft" };
+  }
   let found = interlude ? { kind: "scene", name: "interlude" } : boardOpen() ? { kind: "scene", name: "board" } : detectState(own, true);
   // 作業台に重なった大会中継・投票は、前面の大会用レイアウトで操作する。
   const tournament = found.name === "tournament" || found.name === "tournamentResult";
@@ -293,7 +301,9 @@ function start() {
       return { y: bottom, dialogue: true };
     }
     if (sceneName === "sheet" && !["menu", "shop"].includes(scene.kind)) return null;
-    if (!["map", "menu", "board", "craft", "sheet"].includes(sceneName) &&
+    // 読了後、次の画面が開くまで背景だけの間にも、終わったイベントの札を出す。
+    const betweenScenes = sceneName === "cover" && gap && !document.body.matches(".in-vn, .vn-open");
+    if (!betweenScenes && !["map", "menu", "board", "craft", "sheet"].includes(sceneName) &&
         !(sceneName === "" && document.getElementById("stage")?.dataset.portraitScene)) return null;
     const unit = frame.affinityLayer.getBoundingClientRect().width / 39;
     return { y: frame.hud.getBoundingClientRect().bottom + 0.8 * unit, dialogue: false };
@@ -347,6 +357,14 @@ function start() {
       // 温度と文は通常の sync、吸う・提供の可否は次のフレームで反映する。
       if (sceneName === "craft" && target.closest(".bench[data-portrait-pull] .pull")) {
         if (record.attributeName === "disabled") { dirty = true; wake(); }
+        continue;
+      }
+      // 穴あけ内部の針位置・時間バー・押しゲージ・火の粉の更新では場面全体を再検出しない。
+      if (sceneName === "craft" && target.closest(".bench[data-portrait-holes] .holes")) {
+        if (target.closest(".fx-layer")) continue;
+        if (record.type === "attributes" && (target.classList.contains("foil-cursor") || target.closest(".hr-time-bar") || record.attributeName === "style")) continue;
+        dirty = true;
+        wake();
         continue;
       }
       // 縦のメーターは本編の針位置を直接購読する。吸引中の温度や進捗の描画でシーン全体を再検出しない。

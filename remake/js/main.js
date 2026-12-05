@@ -8,8 +8,8 @@ import { initCraftStage } from "./craft/stage-layout.js";
 import { loadAll, loadDeferredDialogues, DB, bgUrl, setDotArtSource } from "./core/data.js";
 import { initLayers, imageReady, FRAME_ART } from "./core/ui.js";
 import { installAwardNotice } from "./core/award-notice.js";
-import { loadConfig, saveConfig, state, load, peekSave, consumeResumeOnBoot, requestResumeOnBoot, tickPlayTime, useBedtimeSaves, flushPendingSave } from "./core/state.js";
-import { unlockAudio } from "./core/audio.js";
+import { loadConfig, saveConfig, state, load, peekSave, peekResumeOnBoot, consumeResumeOnBoot, requestResumeOnBoot, tickPlayTime, useBedtimeSaves, flushPendingSave } from "./core/state.js";
+import { preloadBgm, unlockAudio } from "./core/audio.js";
 import { applyUiTheme, uiThemeFrame } from "./core/ui-theme.js";
 import { initLook, migrateLook, normalizeLook } from "./core/look.js";
 import { installLooks } from "./looks/index.js";
@@ -110,6 +110,7 @@ export async function boot() {
     // 読み込み中に触れたら、その時に音を解禁する（準備完了の音を鳴らせるように。触れなければ「進む」のタップで解禁）
     ? { ...gameLoadingOptions(peekSave()), fixed: true, onProceed: unlockAudio, onGesture: unlockAudio }
     : { context: "boot", chapter: 1 };
+  const trialMode = new URLSearchParams(location.search).get("trial");
   let titleArt, titleArtPromise;
   await withLoading(async ({ report }) => {
     // データと一緒に書体も待つ（読み込み前の代わりの字で一瞬崩れて見えないように）。遅い回線では4秒で先へ
@@ -128,9 +129,10 @@ export async function boot() {
     }, (manifest) => {
       // 台本と並行して読む分、従来の15秒より長く待てる。途中で代替の絵へ切り替えない。
       titleArtPromise = prepareTitleArt(pickTitleArt(manifest), 30000);
+      // 起動の漫画を読んでいる間にタイトル曲を準備する。再生はタイトルを開く操作に合わせる。
+      if (!peekResumeOnBoot() && trialMode !== "trpg" && trialMode !== "beach") void preloadBgm("title");
     }), fonts, lookReady]);
     // 抽選した1枚だけをデコードしてから幕を開ける。全候補を起動時にダウンロードしない。
-    // タイトル曲は再生許可を得た時に playBgm が読む。音声の準備でタイトル表示を待たせない。
     [titleArt] = await Promise.all([titleArtPromise ?? prepareTitleArt(), Promise.all([
       imageReady(imgFileUrl("ui/ui_title_logo_rich.webp"), 3000),
       ...FRAME_ART.map((u) => imageReady(u, 3000, { keep: true })),
@@ -152,14 +154,14 @@ export async function boot() {
   }
   // TRPGの試遊（TRF21）: ?trial=trpg で、タイトルの代わりに本編と同じボドゲカフェを使い捨ての状態で開く。
   // セーブは読み書きしない。「タイトルへ戻る」でふだんのタイトルへ。
-  else if (new URLSearchParams(location.search).get("trial") === "trpg") {
+  else if (trialMode === "trpg") {
     try {
       trial = await (await import("./daily/trpg-trial.js")).openTrpgTrial();
     } catch { showTitle(titleArt); } // 試遊を用意できなかった時は、ふだんのタイトルへ
   }
   // 水着回の試写（Issue #4481）: ?trial=beach で、来る人・恋人を切り替えて、グループ場面→解散→「誰か誘う？」→締めを使い捨ての状態で通して読む。
   // セーブは読み書きしない。本編の水着回は変えない（同じ台本・同じつなぎ方を使うだけ）。「タイトルへ戻る」でふだんのタイトルへ。
-  else if (new URLSearchParams(location.search).get("trial") === "beach") {
+  else if (trialMode === "beach") {
     try {
       trial = await (await import("./chapters/ch4-beach-trial.js")).openBeachTrial();
     } catch (error) { console.error("[beach-trial]", error); showTitle(titleArt); }
@@ -188,6 +190,8 @@ async function warmUp() {
   // Foreground scene entry already requests its own fonts/data/images. Speculation
   // must yield before each job, and stop if START/LOAD changes its owner.
   const jobs = [
+    // 第1章のモジュールも先読みする（「はじめから」を押した時に読み込み待ちでタイトルが残らないように。#4804）
+    () => import("./chapters/ch1.js"),
     () => loadDeferredDialogues(),
     // 店ロゴ・顔アイコン・地図の部品は、地図を開くときに uiArtReady と storeLogosReady が読む。
     () => imageReady(uiThemeFrame(document.documentElement.dataset.uiTheme), 15000, { keep: true }),

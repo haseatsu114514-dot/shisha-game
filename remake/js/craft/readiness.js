@@ -26,6 +26,13 @@ const STEPS = {
 };
 
 // 縦画面は本編の操作を写すが、小道具は縦専用の絵に差し替える。
+const VERTICAL_STEPS = new Set(["water", "mix", "pack", "holes", "heat", "timer", "steam", "pull", "care", "care1", "care2"]);
+const VERTICAL_SHARED_FILES = {
+  holes: ["foil_interactive_top.png"],
+  heat: ["heat_carrier.png"],
+  steam: ["steam_mind_world.png"],
+  pull: ["ui_mockup_flavor_leaf.png"],
+};
 const VERTICAL_PROPS = {
   water: ["ui-sink-faucet", "ui-bottle-open"],
   pack: ["ui-bowl-airy", "ui-bowl-normal", "ui-bowl-firm"],
@@ -38,17 +45,34 @@ const VERTICAL_PREVIEW_ART = {
 };
 function verticalCraftAssetUrls(step) {
   const doc = globalThis.document;
-  if (doc?.documentElement.dataset.vt !== "on") return [];
+  if (doc?.documentElement?.dataset?.vt !== "on") return [];
+  const artStep = ["care", "care1", "care2"].includes(step) ? "pull" : step;
   return [
-    ...(VERTICAL_PROPS[step] || []).map(file => imgFileUrl(`ui/vertical-craft/${file}.webp`)),
-    ...(VERTICAL_PREVIEW_ART[step] || []).map(file => new URL(`previews/portrait-stage/img/${file}.webp`, doc.baseURI).href),
-    ...(step === "heat" ? [imgFileUrl("sprites/characters/hajime/chr_hajime_normal.webp")] : []),
+    ...(VERTICAL_PROPS[artStep] || []).map(file => imgFileUrl(`ui/vertical-craft/${file}.webp`)),
+    ...(VERTICAL_PREVIEW_ART[artStep] || []).map(file => new URL(`previews/portrait-stage/img/${file}.webp`, doc.baseURI).href),
+    ...(artStep === "heat" ? [imgFileUrl("sprites/characters/hajime/chr_hajime_normal.webp")] : []),
   ];
 }
 
 export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null, count = null } = {}) {
   const care = ["care", "care1", "care2"].includes(step);
   const kind = care ? "pull" : step;
+  const backdrop = bgUrl(cs ? benchBgRef(cs) : mode === "tournament" ? "bg_tournament_stage" : "bg_tonari_inside", cs ? timeOfDay() : undefined);
+  // 縦画面の作り工程では、隠れている横作業台・手元・観客立ち絵の大量読み込みを待たず、実際に描く素材だけ読む。
+  if (globalThis.document?.documentElement?.dataset?.vt === "on" && VERTICAL_STEPS.has(step)) {
+    const files = [...(VERTICAL_SHARED_FILES[kind] || [])];
+    if (kind === "heat") {
+      const n = count ?? (cs ? coalCount(cs) : 3);
+      const types = cs ? coalTypes(cs, n) : ["flat_charcoal", "cube_charcoal"];
+      types.forEach(type => files.push(...Object.values(coalSpriteFiles(type))));
+    }
+    return [...new Set([
+      ...files.map(makingUrl),
+      ...verticalCraftAssetUrls(step),
+      backdrop,
+      imgFileUrl("ui/face_icons/new/face_sumi.webp"),
+    ].filter(Boolean))];
+  }
   const files = [...BASE, ...(STEPS[kind] || [])];
   const scene = WORKER_SCENES[workerSceneKey(kind, null, mode)];
   if (scene) files.push(scene.file);
@@ -63,7 +87,7 @@ export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null,
     ...files.map(makingUrl),
     ...craftStepSkinUrls(care ? "care" : step),
     ...verticalCraftAssetUrls(step),
-    bgUrl(cs ? benchBgRef(cs) : mode === "tournament" ? "bg_tournament_stage" : "bg_tonari_inside", cs ? timeOfDay() : undefined),
+    backdrop,
     portraitInfo("hajime", mode === "tutorial" && ["setup", "mix"].includes(kind) ? "normal" : "serious", "classic")?.src, // 作業窓の固定配置と同じ版
     ...people.map(faceIconUrl),
     ...audienceAssetUrls(cs || { mode, audienceIds: people }),

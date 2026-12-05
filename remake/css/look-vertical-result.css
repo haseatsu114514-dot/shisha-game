@@ -157,6 +157,10 @@
 #stage .result-actions [data-test=result-next] { flex: 1; background: #edd39b; color: #241e14; border: 1px solid #f3dfa9; }
 #stage .result-actions .rt-save { width: 40%; display: flex; margin: 0; }
 #stage .result-actions .rt-save button { flex: 1; color: #ebdbba; background: #1a2738; border: 1px solid #766c57; }
+/* フレーバーカード（#4793）がある時は、保存の2つを上の段に並べ、次へは下の段いっぱいにする。 */
+#stage .result-actions:has([data-test=flavor-card-open]) { flex-wrap: wrap; }
+#stage .result-actions .rt-save:has([data-test=flavor-card-open]) { width: 100%; gap: 10px; }
+#stage .result-actions:has([data-test=flavor-card-open]) [data-test=result-next] { flex: 1 1 100%; }
 dialog.review {
   width: min(500px, var(--game-width) * .94); max-height: 78dvh; padding: 18px; overflow: hidden; border: 1px solid #d3b878;
   border-radius: 7px; background: #152032; color: #f8efdf; font: 500 16px/1.55 var(--font);

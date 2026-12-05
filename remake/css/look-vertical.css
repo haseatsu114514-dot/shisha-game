@@ -808,15 +808,13 @@ body[data-screen="title"] .vt-autosave { display: none; }
 /* 本編タイトルと同じ、起動時に先読みする部分書体を使う。 */
 .vt-tt-menu { display: grid; gap: var(--row-gap); margin: 0; font-family: "Suien Title", var(--gothic); }
 .vt-tt-item { display: flex; align-items: center; gap: calc(1.3 * var(--u)); min-width: 0; height: var(--row); padding: 0 calc(1.9 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff38; border-radius: calc(1.9 * var(--u)); text-align: left; color: #f0eaf8; background: #120c1d99; -webkit-backdrop-filter: blur(calc(1.4 * var(--u))); backdrop-filter: blur(calc(1.4 * var(--u))); box-shadow: 0 calc(0.6 * var(--u)) calc(1.4 * var(--u)) #0008, inset 0 calc(0.1 * var(--u)) 0 #ffffff29; transition: border-color 0.2s, background 0.2s, transform 0.1s; }
-.vt-tt-enter:not(.vt-tt-ready) .vt-tt-item { animation: vt-tt-item-in 0.34s calc(0.6s + var(--i, 0) * 0.08s) var(--ease-out) both; }
-@keyframes vt-tt-item-in { from { opacity: 0; translate: 0 calc(0.8 * var(--u)); } to { opacity: 1; translate: 0 0; } }
 .vt-tt-item:active { transform: scale(0.98); }
 .vt-tt-item > i { flex: none; width: calc(1.2 * var(--u)); height: calc(1.2 * var(--u)); border-radius: calc(0.2 * var(--u)); transform: rotate(45deg); box-shadow: inset 0 0 0 calc(0.16 * var(--u)) #ffffff66; }
 .vt-tt-item[aria-current="true"] { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 24%, #120c1dcc); box-shadow: 0 0 0 calc(0.15 * var(--u)) color-mix(in srgb, var(--acc) 55%, transparent), 0 0 calc(2.4 * var(--u)) color-mix(in srgb, var(--acc) 40%, transparent), 0 calc(0.6 * var(--u)) calc(1.4 * var(--u)) #0008; }
 .vt-tt-item[aria-current="true"] > i { background: var(--acc); box-shadow: 0 0 0 calc(0.3 * var(--u)) color-mix(in srgb, var(--acc) 30%, transparent), 0 0 var(--u) var(--acc); }
 .vt-tt-en { font-size: calc(2.2 * var(--u)); font-weight: 700; letter-spacing: 0.16em; line-height: 1; white-space: nowrap; }
 .vt-tt-side { margin-left: auto; display: grid; justify-items: end; gap: calc(0.35 * var(--u)); line-height: 1; }
-.vt-tt-ja { font-size: calc(1.36 * var(--u)); font-weight: 500; letter-spacing: 0.04em; color: #ffffffb3; white-space: nowrap; }
+.vt-tt-ja { font-size: calc(1.36 * var(--u)); font-weight: 600; letter-spacing: 0.04em; color: #ffffffb3; white-space: nowrap; }
 .vt-tt-note { font-size: calc(1.3 * var(--u)); letter-spacing: 0.06em; color: var(--acc); white-space: nowrap; }
 /* 「つづきから」の行の「セーブを選ぶ」（EXT02）。日本語の名前の段の代わりに、小さな札で出す */
 /* ▸ はどちらの Noto Sans JP にもないため、この札は直接システム書体にフォールバックする。 */
@@ -835,12 +833,13 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-tt-enter:not(.vt-tt-ready) .vt-tt-pic { animation: vt-tt-layer-in 0.42s var(--ease-out) both; }
 .vt-tt-enter:not(.vt-tt-ready) .vt-tt-art { animation: vt-tt-layer-in 0.5s 0.06s var(--ease-out) both; }
 .vt-tt-enter:not(.vt-tt-ready) .vt-tt-brand { animation: vt-tt-layer-in 0.44s 0.33s var(--ease-out) both; }
+.vt-tt-enter:not(.vt-tt-ready) .vt-tt-menu { animation: vt-tt-layer-in 0.34s 0.6s var(--ease-out) both; }
 .vt-tt-enter:not(.vt-tt-ready) .vt-tt-brand::after { content: ""; position: absolute; inset: -20% 6%; z-index: 0; pointer-events: none;
   background: radial-gradient(ellipse, #f1d79a66, transparent 68%); opacity: 0; animation: title-logo-glow 0.65s 0.5s ease-out both; }
 .vt-tt-enter:not(.vt-tt-ready)::after { content: ""; position: absolute; inset: 0; z-index: 6; cursor: pointer; }
 @keyframes vt-tt-layer-in { from { opacity: 0; translate: 0 calc(0.8 * var(--u)); } to { opacity: 1; translate: 0 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .vt-tt-enter :is(.vt-tt-pic, .vt-tt-art, .vt-tt-brand, .vt-tt-item) { animation: none; }
+  .vt-tt-enter:not(.vt-tt-ready) :is(.vt-tt-pic, .vt-tt-art, .vt-tt-brand, .vt-tt-menu) { animation: none; }
   .vt-tt-enter .vt-tt-brand::after { animation: none; display: none; }
   .vt-tt-enter::after { display: none; }
 }
@@ -1155,7 +1154,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
 
 .vt-shell[data-scene="sheet"] .vt-over { inset: 0 0 var(--bottom-h) 0; }
 .vt-shell[data-scene="sheet"][data-layout="full"] .vt-over { inset: 0; }
-.vt-shell[data-layout="full"][data-sheet="modal"] .vt-sheet-host { inset: max(var(--u), env(safe-area-inset-top)) var(--u) max(var(--u), env(safe-area-inset-bottom)); }
+.vt-shell[data-layout="full"]:is([data-sheet="modal"], [data-sheet="shop"]) .vt-sheet-host { inset: max(var(--u), env(safe-area-inset-top)) var(--u) max(var(--u), env(safe-area-inset-bottom)); }
 /* 設定（#4696 オーナー「細かったり見づらい」）: 見出しは左に金の印を付けた帯、項目名は 1.5→1.7u の太字、
    押す所（段・ON/OFF・ミュート・セーブの引っ越し）は高さ 4.4→5.2u・字 1.7u、スライダーは高さ 5.2u・つまみ 2.8u（標準の小さなつまみをやめる） */
 .vt-sheet-host .vt-sheet-pane .s-cfg > .rs-h.s-cfg-heading {
@@ -1509,9 +1508,22 @@ body.reduce-shake .vt-ct-flash { display: none; }
 .vt-motion { position: fixed; left: 0; top: 0; z-index: 1000; width: 720px; height: 1280px; overflow: hidden; transform-origin: 0 0; pointer-events: none; font-family: var(--font); }
 .vt-motion:empty { visibility: hidden; }
 .vt-motion > * { pointer-events: auto; }
-/* 入店の看板。720px の演出の舞台に合わせ、地図から独立した明るい台紙に採用部分を大きく出す。 */
-.vt-motion > .store-arrival { background: #0e0a18a8; pointer-events: none; }
+/* 入店の看板。720px の演出の舞台に合わせ、光の中で採用ロゴの台紙が立ち上がって店内へ抜ける。 */
+.vt-motion > .store-arrival { background: radial-gradient(circle at 50% 48%, #261c38d8, #0b0814ec 74%); pointer-events: none; }
+.vt-motion > .store-arrival .store-arrival-aura {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 760px;
+  height: 760px;
+  margin: -380px 0 0 -380px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff5dc7a 0%, #f1d49438 42%, transparent 72%);
+  pointer-events: none;
+}
 .vt-motion > .store-arrival.mo-portrait .store-arrival-card {
+  position: relative;
+  overflow: hidden;
   box-sizing: border-box;
   width: 648px;
   min-height: 390px;
@@ -1519,11 +1531,25 @@ body.reduce-shake .vt-ct-flash { display: none; }
   background: #fffdf7;
   border: 2px solid #d9c7a5;
   border-radius: 18px;
-  box-shadow: 0 24px 72px #08050eb3;
+  box-shadow: 0 0 48px #ffe4a840, 0 24px 72px #08050eb3;
+}
+.vt-motion > .store-arrival.bare.mo-portrait .store-arrival-card::after {
+  content: "";
+  position: absolute;
+  inset: -20% -35%;
+  background: linear-gradient(110deg, transparent 36%, #ffffff85 50%, transparent 64%);
+  transform: translateX(-110%);
+  animation: vt-store-sheen 0.62s 0.14s ease-out both;
+  pointer-events: none;
+}
+@keyframes vt-store-sheen { from { transform: translateX(-110%); } to { transform: translateX(110%); } }
+@media (prefers-reduced-motion: reduce) {
+  .vt-motion > .store-arrival.bare.mo-portrait .store-arrival-card::after { display: none; animation: none; }
 }
 .vt-motion > .store-arrival.mo-portrait .store-arrival-card:has(.store-logo.on-dark) {
   background: #1f1a29;
   border-color: #9d879e;
+  box-shadow: 0 0 48px #c3b0ff38, 0 24px 72px #08050eb3;
 }
 .vt-motion > .store-arrival .store-logo { transform: scale(1.55); }
 .vt-motion > .store-arrival .store-logo.missing { font-size: 26px; }

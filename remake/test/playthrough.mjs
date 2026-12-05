@@ -92,7 +92,6 @@ let resultUnderPhone = false;
 let feelSeen = false;
 let nicoSeen = false;
 let rtFeelSeen = false;
-let slotLoaded = false;
 let stock0 = null;
 let limeCoach = 0;
 let limeOpened = 0;
@@ -261,44 +260,19 @@ for (;;) {
     stock0 = await page.evaluate(() => ({ ...window.__remake.state.flavorStock }));
   }
 
-  // セーブ→つづきから の確認: DAY2 の最初のマップで一度リロードし、同じ日・同じ時間帯から再開できること
+  // つづきから の確認: DAY2 の最初のマップで一度リロードし、オートセーブから同じ日・同じ時間帯へ戻れること
+  // （本編の保存はオートセーブ1枠に統一し、MENUの手動セーブ・スロットは無くした）
   if (snap.screen === "map" && snap.day === 2 && snap.slot === 0 && !resumed) {
-    resumed = true;
     const before = { day: snap.day, slot: snap.slot, money: snap.money };
-    // 手動セーブ: MENU → セーブ → スロット1
-    await click('[data-test="hud-menu"]');
-    // 全画面MENU（DUI03）: セーブはシステムタブ
-    await page.waitForSelector('[data-test="menu-tab-system"]', { timeout: 5000 });
-    await click('[data-test="menu-tab-system"]');
-    await page.waitForSelector('[data-test="menu-save"]', { timeout: 5000 });
-    await click('[data-test="menu-save"]');
-    await page.waitForSelector('[data-test="slot-1"]', { timeout: 5000 });
-    await click('[data-test="slot-1"]');
-    await page.waitForTimeout(300);
-    const slot1 = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_slot1") || "null"));
-    if (!slot1 || slot1.day !== 2) throw new Error("manual save to slot 1 failed");
     await page.reload({ waitUntil: "load" });
-    await page.waitForSelector('[data-test="title-load"]:not([disabled])', { timeout: 20000 });
+    await page.waitForSelector('[data-test="title-continue"]:not([disabled])', { timeout: 20000 });
     await page.evaluate(() => { window.__remake.vnTest.turbo = true; window.__remake.craftTest.auto = "good"; });
-    await page.click('[data-test="title-load"]');
-    await page.waitForSelector('[data-test="slot-0"]:not([disabled])');
-    await page.click('[data-test="slot-0"]');
+    await page.click('[data-test="title-continue"]');
     await page.waitForFunction(() => document.querySelector(".map:not(.done)"), null, { timeout: 20000 });
     const after = await page.evaluate(() => { const s = window.__remake.state; return { day: s.day, slot: s.slot, money: s.money }; });
     if (JSON.stringify(before) !== JSON.stringify(after)) throw new Error(`resume mismatch ${JSON.stringify(before)} -> ${JSON.stringify(after)}`);
+    resumed = true;
     log("つづきから OK", JSON.stringify(after));
-    // タイトルの「ロード」→ スロット1 からも同じところへ戻れる
-    await page.reload({ waitUntil: "load" });
-    await page.waitForSelector('[data-test="title-load"]:not([disabled])', { timeout: 20000 });
-    await page.evaluate(() => { window.__remake.vnTest.turbo = true; window.__remake.craftTest.auto = "good"; });
-    await page.click('[data-test="title-load"]');
-    await page.waitForSelector('[data-test="slot-1"]:not([disabled])', { timeout: 5000 });
-    await page.click('[data-test="slot-1"]');
-    await page.waitForFunction(() => document.querySelector(".map:not(.done)"), null, { timeout: 20000 });
-    const loaded = await page.evaluate(() => { const s = window.__remake.state; return { day: s.day, slot: s.slot, money: s.money }; });
-    if (JSON.stringify(before) !== JSON.stringify(loaded)) throw new Error(`slot load mismatch ${JSON.stringify(before)} -> ${JSON.stringify(loaded)}`);
-    slotLoaded = true;
-    log("ロード（スロット1）OK", JSON.stringify(loaded));
     continue;
   }
 
@@ -498,9 +472,9 @@ log(`screen leaks during VN=${screenLeaks} resultUnderPhone=${resultUnderPhone}`
 if (screenLeaks) throw new Error(`previous screen visible behind a scene (${screenLeaks} samples)`);
 if (resultUnderPhone) throw new Error("result table left behind the LIME");
 // 雨の日: 種を固定したので雨のマップを必ず通る
-log(`rain maps=${rainMaps} / slot load=${slotLoaded}`);
+log(`rain maps=${rainMaps} / resumed=${resumed}`);
 if (!rainMaps) throw new Error("no rainy map shown");
-if (!slotLoaded) throw new Error("manual save/load not verified");
+if (!resumed) throw new Error("resume from the autosave not verified");
 // 実況と観客の反応、結果表の印と審査員コメントで手応えを伝える
 log(`broadcast: feel=${feelSeen} nico=${nicoSeen} resultFeel=${rtFeelSeen}`);
 if (!feelSeen || !nicoSeen || !rtFeelSeen) throw new Error("tournament broadcast layer missing");

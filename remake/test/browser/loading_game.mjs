@@ -3,7 +3,7 @@
 // - boot is a fixed point: players read one comic and tap (or press Enter) to open the title;
 // - chapter starts and resumes (core/ui.js withChapterLoading) show it every time;
 // - scene loading can share the comic gate and resumes automatically after a visible minimum.
-// - genuinely slow workbench loads still use the comic.
+// - in-game workbench entry does not show a comic gate (craft/loading.js); optional activity comics still never block ready assets.
 // - the gallery's picture wait stays the small inline notice.
 // Automated browsers keep the old behaviour (plain boot gate, small notices), so every other browser
 // check reaches the title and its scenes as before.
@@ -16,7 +16,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const base = process.env.BASE_URL || "http://127.0.0.1:8123/remake/";
 const browser = await chromium.launch({ headless: true, ...(process.env.CHROME_EXECUTABLE_PATH ? { executablePath: process.env.CHROME_EXECUTABLE_PATH } : {}) });
 let failed = 0;
-async function check(label, body, { mode = null, viewport = { width: 1280, height: 720 }, touch = false, delayGame = 0, entry = base } = {}) {
+async function check(label, body, { mode = null, viewport = { width: 1280, height: 720 }, touch = false, delayGame = 0, entry = base, initScript } = {}) {
   const context = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
   if (mode) await context.addInitScript(value => localStorage.setItem("suien_loading_comics", value), mode);
   const page = await context.newPage();
@@ -26,6 +26,7 @@ async function check(label, body, { mode = null, viewport = { width: 1280, heigh
   page.on("pageerror", error => errors.push(error.message));
   page.setDefaultTimeout(30000);
   try {
+    if (initScript) await page.addInitScript(initScript);
     await page.goto(entry);
     await body(page);
     assert.deepEqual(errors, [], "Unexpected browser errors");
@@ -49,13 +50,22 @@ for (const [label, options] of [["pc", {}], ["phone-touch", { viewport: { width:
     assert(freshTitles.has(title), `Without a save, the boot comic is one of the people a new game has met, got ${title}`);
     assert.equal(await page.locator('[data-test="title-new"]').count(), 0, "The title waits until the reader moves on");
     assert.equal(await page.locator(".loading-gate .loading-proceed").innerText(), "タップで進む");
+    const music = await page.evaluateHandle(() => window.bootTitleAudio);
+    assert(await music.evaluate(a => a?.paused && a.currentTime === 0), "The boot comic prepares title music silently");
     if (options.touch) await page.locator(".loading-gate").tap();
     else await page.keyboard.press("Enter");
     await page.locator('[data-test="title-new"]').waitFor();
+    await page.waitForFunction(a => !a.paused && a.currentTime > 0, music);
     await page.locator("#boot").waitFor({ state: "detached" });
     assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_loading_comics_read"))), [freshTitles.get(title)],
       "The boot comic counts as read once the reader moves on");
-  }, { mode: "always", ...options });
+  }, { mode: "always", ...options, initScript: () => {
+    const load = HTMLMediaElement.prototype.load;
+    HTMLMediaElement.prototype.load = function () {
+      if (this.src.endsWith("/title.mp3") && document.body.dataset.screen === "boot") window.bootTitleAudio = this;
+      return load.call(this);
+    };
+  } });
 }
 // While the game itself downloads (index.html #boot, before any module runs), the boot screen already
 // shows a new-game comic; the loading screen that follows goes on with the same episode and its art.
@@ -239,11 +249,9 @@ await check("workbench-warm-and-slow-with-retry", async page => {
     const assets = new Promise((_, reject) => { window.__failBench = () => reject(new Error("offline")); });
     window.__benchDone = window.__waitBench(assets, 1).catch(error => error.message);
   });
-  await page.locator(".vn-loading").waitFor();
-  await page.locator(".loading-gate").waitFor();
-  assert.equal(await page.locator(".vn-loading").count(), 0, "The actual long wait escalates once");
-  assert.equal(await page.locator("#stage > #screen").evaluate(node => node.inert), true);
-  assert.equal(await page.locator(".loading-gate.is-ready").count(), 0, "Not ready while assets are pending");
+  await page.waitForTimeout(1800);
+  assert.deepEqual(await page.evaluate(() => window.__benchCalls), [], "In-game workbench entry does not open a loading comic gate");
+  assert.equal(await page.locator(".loading-gate, .vn-loading").count(), 0);
   await page.evaluate(() => window.__failBench());
   assert.equal(await page.evaluate(() => window.__benchDone), "offline");
   assert.equal(await page.locator(".loading-gate, .vn-loading").count(), 0);
@@ -252,16 +260,12 @@ await check("workbench-warm-and-slow-with-retry", async page => {
     const assets = new Promise(resolve => { window.__finishBench = () => resolve("ready"); });
     window.__benchDone = window.__waitBench(assets, 1);
   });
-  await page.locator(".loading-gate").waitFor();
-  await page.locator(".loading-panels img").first().waitFor();
-  await page.evaluate(() => window.__finishBench());
-  await page.locator(".loading-gate.is-ready").waitFor();
-  assert.equal(await page.locator(".loading-panels img").count(), 2);
-  await page.keyboard.press("Enter");
-  assert.equal(await page.evaluate(() => window.__benchDone), "ready");
+  await page.waitForTimeout(400);
   assert.equal(await page.locator(".loading-gate, .vn-loading").count(), 0);
+  await page.evaluate(() => window.__finishBench());
+  assert.equal(await page.evaluate(() => window.__benchDone), "ready");
+  assert.deepEqual(await page.evaluate(() => window.__benchCalls), []);
   // If the actual assets beat the optional comic download, do not keep the player on this gate.
-  await page.waitForTimeout(2100); // Do not reuse the comic just read.
   let releaseArt, startedArt;
   const holdArt = new Promise(resolve => { releaseArt = resolve; });
   const artRequested = new Promise(resolve => { startedArt = resolve; });

@@ -31,6 +31,7 @@ import { COAL_BOX_ART } from "./coal-box-art.js";
 import { isCoal, coalStock, coalBoxPieces, addCoalBoxes } from "../core/coal-stock.js";
 import { flavorThermalGuide } from "../craft/temperature-model.js";
 import { flavorFeatureCard, flavorTags, equipmentUse, equipmentGuide } from "../craft/flavor-guide.js";
+import { masteryLabel } from "../core/flavor-mastery.js";
 import { homeRig } from "./home-rig.js";
 import { greetHomeShop } from "./shop-greeting.js";
 
@@ -349,6 +350,8 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
           : boxed(item) ? `所持 ${coalStock(item.id)}個 ／ 1箱 ${coalBoxPieces(item.id)}個・${yen(item.buy_price)}${newRelease(item) ? "（新発売）" : ""}`
           : `${yen(item.buy_price)}${item.capacity ? ` ／ 容量 ${item.capacity}g` : ""}` }),
         boxed(item) ? el("p", { text: "家シーシャで3個、大会は炭の配置と調整で使う。足りない時は大会がフラット炭を支給する", dataset: { test: "shop-coal-use" } }) : null,
+        // 葉の特徴は熟練度で分かっていく（FMI01〜03）。札の上に今の熟練度
+        flavor ? el("p.flavor-info-mastery", { text: masteryLabel(state, item.id, DB.flavorById), dataset: { test: "shop-flavor-mastery" } }) : null,
         current ? el("p.shop-current", { text: `${item.type === "homeware" ? "家で使用中" : "装備中"}：${current.name}${current.capacity ? `（${current.capacity}g）` : ""}` }) : null,
         flavor ? flavorFeatureCard(item, { description: shopText(item.description), makerLabel: shopText(fGuide?.makerLabel || "") })
           : equipmentGuide(item, current?.id),
@@ -357,14 +360,18 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
     const productRow = (item, flavor) => {
       const owned = !flavor && !boxed(item) && state.owned.includes(item.id), selected = cart.has(item.id);
       const needed = flavor && errand === item.id && flavorStock(item.id) < minStock;
-      const name = `${shopProductName(item)}${flavor ? ` 1箱（${FLAVOR_BOX_GRAMS}g）` : boxed(item) ? ` 1箱（${coalBoxPieces(item.id)}個）` : ""}`;
+      const unit = flavor ? ` 1箱（${FLAVOR_BOX_GRAMS}g）` : boxed(item) ? ` 1箱（${coalBoxPieces(item.id)}個）` : "";
+      const name = `${shopProductName(item)}${unit}`;
+      // 量（1箱の中身）は名前の後ろの span。横画面は今までどおり名前に続けて読み、縦画面の商品の札（#4801）では値段の段の右端に小さく出す
+      const held = flavor ? flavorStock(item.id) : boxed(item) ? coalStock(item.id) : null;
       return el(`div.shop-row.product${selected ? ".selected" : ""}${needed ? ".errand" : ""}`, [
         el("button.shop-product", { dataset: { test: `detail-${item.id}` }, "aria-label": `${name}の詳細`, onclick: () => detail(item, flavor) }, [
-          productArt(item, flavor), el("span.shop-main", [el("b", { text: name }),
+          productArt(item, flavor), el("span.shop-main", [el("b", [shopProductName(item), unit ? el("span.shop-unit", { text: unit }) : null]),
             el("small.shop-feature-tags", { text: flavor ? `${priceOf(item)<item.price ? "掘り出し物 · " : ""}${flavorTags(item)}` : `${newRelease(item) ? "新発売 · " : ""}${equipmentUse(item).use}` }),
           ]),
         ]),
-        el("span.shop-stock", flavor ? [el("small", { text: "所持" }), el("span", { text: `${flavorStock(item.id)}g` })]
+        // 持っていない葉・炭（0）は is-zero。縦画面の札では、持っている時だけ絵の隅に所持の札を出す
+        el(`span.shop-stock${held === 0 ? ".is-zero" : ""}`, flavor ? [el("small", { text: "所持" }), el("span", { text: `${flavorStock(item.id)}g` })]
           : boxed(item) ? [el("small", { text: "所持" }), el("span", { text: `${coalStock(item.id)}個`, dataset: { test: `coal-stock-${item.id}` } })]
           : [el("small", { text: item.type === "hms" ? "HMD" : TYPE_LABEL[item.type] })]),
         el(`span.shop-price${flavor && onExpense(item.id) ? ".expense" : ""}`, { text: flavor && onExpense(item.id) ? "経費・1箱無料" : priceText(flavor ? priceOf(item) : item.buy_price) }),
@@ -496,7 +503,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       finished = true; SE.cancel(); retire(root); resolve(null);
     };
     for (const [id, label] of [["flavor", "フレーバー"], ["equip", "機材"], ...(kuji && hasKuji(kujiShop) ? [["kuji", "シーシャくじ"]] : []), ["sell", "売却"]]) {
-      tabs.append(el("button.shop-tab", { text: label, dataset: { tab: id }, onclick: () => {
+      tabs.append(el("button.shop-tab", { text: label, dataset: { tab: id, test: `shop-tab-${id}` }, onclick: () => {
         if (!live()) return;
         if (tab !== "kuji" && id === "kuji") {
           // 引く前に、演出の絵（その店のくじの抽選器・玉・札）を読み込んでおく（初めて回すときに部品が欠けないように）

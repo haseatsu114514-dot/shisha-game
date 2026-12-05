@@ -1,6 +1,7 @@
 import { state } from "../core/state.js";
 import { DB, sceneBg, loadCinemaDialogue } from "../core/data.js";
 import { imageReady, toast, withScenePreparation } from "../core/ui.js";
+import { refreshPlaceCue } from "../core/transitions.js";
 import { addMoney, addStamina, earnStat } from "../core/stats.js";
 import { spendableMoney } from "../core/travel-budget.js";
 import { play, isPlaying } from "../vn/engine.js";
@@ -65,6 +66,7 @@ export async function visitCinema({ signal = null } = {}) {
       return false;
     }
     if (!current()) return false;
+    refreshPlaceCue("rojiura_cinema");
     const result = await play(CINEMA_SELECT, { bg: CINEMA.bg, signal, growthScene: true });
     if (!current() || !result || result.cancelled || !cinemaDiscovered(state)
       || spendableMoney(state) < CINEMA.cost) return false;

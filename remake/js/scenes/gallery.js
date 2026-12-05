@@ -30,39 +30,62 @@ export function recordCg(id) {
 }
 
 /**
- * アワード（#4619）の一覧。獲得済みを新しい順、未獲得は一覧の順。未獲得は名前を伏せてヒントを出す。
+ * アワード（#4619）の一覧。等級はブロンズから。等級内では受け取り待ち、獲得済み、未獲得の順。
  * 獲得日は出さない（記録は周回・セーブをまたいで残るので。2026-12-03 オーナー「アワードも次の週に引き継ぐので獲得日はいらない」）。
- * 人ごとのアワードは下の「人ごと」に人の順で並べ、まだ出会っていない人（known に無い人）は顔とヒントも伏せる。
+ * 人ごとのアワードは下の「人ごと」に等級順、同じ等級内は人の順で並べる。まだ出会っていない人（known に無い人）は顔とヒントも伏せる。
  * どの札にも報酬を書く（まだ会っていない人の推しフレーバーは伏せる）。onClaim を渡すと（ゲーム中の MENU から開いた時）、
  * 獲得済みで未受け取りの札に「受け取る」と、上に「まとめて受け取る」を出す。渡さない時（タイトルのギャラリー）は見るだけ。
  */
-export function galleryAwardsPanel(entries = awardEntries(), { known = new Set(), onClaim = null } = {}) {
+const AWARD_PHASE_ORDER = Object.freeze({ opening: 0, daily: 1, tournament: 2, aftermath: 3, cleared: 4 });
+/** 保存済みのどれかで到達した章。章クリア記録はその章までとし、次章への到達とはみなさない。 */
+export function awardReachedChapter(saves = [], clearedChapters = []) {
+  return Math.max(1, ...saves.map(s => Number(s?.chapter) || 1), ...clearedChapters.map(Number));
+}
+/** 伏せ→ヒント→条件→獲得済み。章の段階は、同じセーブで条件を見せる phase に達した時だけ進める。 */
+export function awardRevealStage(e, { saves = [], reachedChapter = awardReachedChapter(saves), known = new Set() } = {}) {
+  if (e.earned) return "earned";
+  if (e.charId && !known.has(e.charId)) return "concealed";
+  if (e.chapter && reachedChapter < e.chapter) return "concealed";
+  if (e.revealPhase) {
+    const needed = AWARD_PHASE_ORDER[e.revealPhase];
+    const available = saves.some(s => Number(s?.chapter) > e.chapter
+      || Number(s?.chapter) === e.chapter && (AWARD_PHASE_ORDER[s?.phase] ?? -1) >= needed);
+    return available ? "available" : "hint";
+  }
+  return e.locked ? "hint" : "available";
+}
+
+export function galleryAwardsPanel(entries = awardEntries(), { known = new Set(), onClaim = null, saves = [], clearedChapters = [] } = {}) {
   const stats = awardStats(entries);
   const time = e => (e.at ? Date.parse(e.at) : 0);
   const main = entries.filter(e => e.kind !== "character");
   const people = entries.filter(e => e.kind === "character");
-  const earned = main.filter(e => e.earned).sort((a, b) => time(b) - time(a));
-  const locked = main.filter(e => !e.earned);
+  const rank = Object.fromEntries(AWARD_TIER_ORDER.map((tier, index) => [tier, index]));
+  const sortAwards = (a, b) => rank[a.tier] - rank[b.tier]
+    || Number(b.earned && !b.claimed) - Number(a.earned && !a.claimed)
+    || Number(b.earned) - Number(a.earned)
+    || (a.earned && b.earned ? time(b) - time(a) : 0);
+  const reachedChapter = awardReachedChapter(saves, clearedChapters);
   const tiers = el("div.gal-award-tiers", AWARD_TIER_ORDER.filter(tier => stats.byTier[tier]).map(tier =>
     el(`span.tier-${tier}`, { title: AWARD_TIERS[tier].label }, [
       el("img", { src: AWARD_TIERS[tier].cup, alt: AWARD_TIERS[tier].label, decoding: "async" }),
       el("b", { text: `${stats.byTier[tier].earned}/${stats.byTier[tier].total}` }),
     ])));
   const row = e => {
+    const stage = awardRevealStage(e, { saves, reachedChapter, known });
     const stranger = e.charId && !e.earned && !known.has(e.charId);
-    const hide = !e.earned && (e.hidden || stranger);
+    const hide = !e.earned && (e.hidden || stage === "concealed" || stage === "hint");
     const tier = AWARD_TIERS[e.tier];
-    return el(`li.gal-award.tier-${e.tier}${e.earned ? "" : ".locked"}`, { dataset: { test: "gal-award-" + e.id, earned: String(e.earned) } }, [
+    return el(`li.gal-award.tier-${e.tier}${e.earned ? "" : ".locked"}`, { dataset: { test: "gal-award-" + e.id, earned: String(e.earned), stage } }, [
       el("div.gal-award-art", [
-        // 隠しアワードは絵も伏せる（灰色の絵でも題材が読めてしまう）
-        // 等級は絵の外枠の色（core/award-art.js）。隠しアワード・まだ会っていない人は中の絵を「？」に
+        // 伏せ・ヒントでは汎用の「？」。隠しアワードは条件段階でも獲得まで絵を伏せる。
         awardArt(e, "gal-award-icon", { lazy: true, secret: hide }),
       ]),
       el("div.gal-award-body", [
         el("strong.gal-award-name", { text: e.earned ? e.name : "？？？" }),
         el("span.gal-award-tier", { text: e.earned ? tier.label : `${tier.label}・未獲得` }),
-        el("p.gal-award-cond", { text: stranger ? "まだ出会っていない人のアワード。" : e.earned ? e.condition : e.locked || e.condition }),
-        hasReward(e.reward) ? el("p.gal-award-reward", { text: `報酬：${stranger ? "？？？" : rewardText(e.reward)}` }) : null,
+        el("p.gal-award-cond", { text: stranger ? "まだ出会っていない人のアワード。" : stage === "concealed" ? "？？？" : stage === "hint" ? e.locked || `第${e.chapter}章の物語を進める。` : e.condition }),
+        hasReward(e.reward) ? el("p.gal-award-reward", { text: `報酬：${stage === "concealed" ? "？？？" : rewardText(e.reward)}` }) : null,
         e.earned && hasReward(e.reward) ? claimLine(e) : null,
       ]),
     ]);
@@ -82,9 +105,9 @@ export function galleryAwardsPanel(entries = awardEntries(), { known = new Set()
       ready.length ? el("button.gal-award-claim.gal-award-claim-all", { type: "button", text: `まとめて受け取る（${ready.length}）`,
         dataset: { test: "gal-award-claim-all" }, onclick: () => onClaim(ready.map(e => e.id)) }) : null,
     ]),
-    el("ul.gal-award-list", [...earned, ...locked].map(row)),
+    el("ul.gal-award-list", main.sort(sortAwards).map(row)),
     people.length ? el("h3.gal-award-section", { text: `人ごと ${stats.byKind.character.earned} / ${stats.byKind.character.total}` }) : null,
-    people.length ? el("ul.gal-award-list.gal-award-people", people.map(row)) : null,
+    people.length ? el("ul.gal-award-list.gal-award-people", people.sort((a, b) => rank[a.tier] - rank[b.tier]).map(row)) : null,
   ]);
 }
 
@@ -105,7 +128,7 @@ export function openAwards() {
     let panel = null;
     const draw = () => {
       const keep = panel?.scrollTop || 0;
-      const next = galleryAwardsPanel(awardEntries(), { known, onClaim: claim });
+      const next = galleryAwardsPanel(awardEntries(), { known, onClaim: claim, saves, clearedChapters: readGalleryProgress().clearedChapters });
       if (panel) panel.replaceWith(next); else box.append(next);
       panel = next;
       panel.scrollTop = keep;
@@ -204,7 +227,7 @@ export function openGallery() {
       if (view === id) return;
       view = id;
       viewSwitch.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
-      if (view === "awards" && !awardsPanel) { awardsPanel = galleryAwardsPanel(awards, { known: knownPeople }); box.append(awardsPanel); }
+      if (view === "awards" && !awardsPanel) { awardsPanel = galleryAwardsPanel(awards, { known: knownPeople, saves, clearedChapters: progress.clearedChapters }); box.append(awardsPanel); }
       for (const node of works) node.hidden = view !== "works";
       if (awardsPanel) awardsPanel.hidden = view !== "awards";
       SE.select();

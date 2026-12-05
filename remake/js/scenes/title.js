@@ -7,6 +7,7 @@ import { readGalleryProgress } from "../core/gallery-progress.js";
 import { galleryEntries, galleryStats } from "../core/gallery-catalog.js";
 import { layers, showScreen, setBg, smokeWipe, titleStartFade, modal, toast, withScenePreparation } from "../core/ui.js";
 import { peekResumeSaveEntry, newGame, config, saveConfig, SAVE_SLOTS } from "../core/state.js";
+import { readCycleMeta } from "../core/cycle-meta.js";
 import { difficultyForRun } from "../core/ngplus-difficulty.js";
 import { playBgm, stopBgm, SE, applyVolumes } from "../core/audio.js";
 import { clearLog } from "../vn/engine.js";
@@ -71,30 +72,6 @@ function buildLabel() {
 let currentArt = null;
 
 // ---------------------------------------------------------------- NG+ 周回開始（Issue #1228 U10）
-// 解放と引き継ぎパッケージの正本は周回メタ層（U2: core/cycle-meta.js）、
-// 開始処理の正本は U3（core/cycle-start.js）。どちらの着地順にも依存しないよう
-// 動的 import で接続し、未着・未解放の間は導線自体を出さない。
-let cycleMetaSeen = null; // 直近に確認したメタ層。未確認・未解放は null
-let cycleMetaSig = "none"; // 表示に効く部分（解放・パッケージ識別子）の署名
-
-function cycleMetaSignature(meta) {
-  if (!meta || meta.unlocked !== true) return "none";
-  const pkg = meta.carryPackage;
-  return `open|${pkg?.fromCycleId ?? ""}|${pkg?.fromCycle ?? ""}`;
-}
-
-async function loadCycleMeta(current, refresh) {
-  try {
-    const { readCycleMeta } = await import("../core/cycle-meta.js");
-    const meta = readCycleMeta();
-    cycleMetaSeen = meta;
-    const sig = cycleMetaSignature(meta);
-    if (sig !== cycleMetaSig) {
-      cycleMetaSig = sig;
-      if (current()) refresh();
-    }
-  } catch { /* メタ層が未着の間は導線を出さない */ }
-}
 
 /**
  * メタ層のパッケージを startNextCycle に渡す形へ展開する。
@@ -306,7 +283,8 @@ export function showTitle(preparedArt = null) {
   setBg(bgUrl("bg_title"), { instant: true });
   playBgm("title");
   let latest = peekResumeSaveEntry();
-  const cyclePkg = startPackageFromMeta(cycleMetaSeen);
+  const cycleMeta = readCycleMeta();
+  const cyclePkg = startPackageFromMeta(cycleMeta);
   const menu = el("nav.title-menu");
   const rows = []; // メニューの行（作った順）
   // 押した行は一瞬光らせる（.is-picked。確認や煙の幕が出る前から、押せたことが分かる）。
@@ -353,23 +331,28 @@ export function showTitle(preparedArt = null) {
         options: [{ label: "はじめから遊ぶ", value: true, primary: true, test: "confirm-new" }, { label: "やめる", value: false, test: "cancel-new" }],
       }))) { refresh(); return; }
       if (!current()) return;
-      const chapter = await loadFirstChapter();
-      if (!chapter || !current()) return;
-      const now = peekResumeSaveEntry();
-      if (now?.key !== saved?.key || now?.raw !== saved?.raw) {
-        toast("別のタブでオートセーブが更新されました。内容を確認してから、もう一度選んでください。", { kind: "warn" });
-        refresh();
-        return;
-      }
       leaving = true;
-      newGame(saved?.autoRaw ?? null);
-      clearLog(); // 前の周・別セーブの会話LOGを持ち込まない（#1912）
-      void titleStartFade(() => { stopBgm(0); chapter.startNewGame(); }); // 暗転の頂点で開始（ゲーム本体の完了は待たない）
+      // 章の読み込みは暗転の中で待つ（読み込みの間、タイトルが残って見えないように。#4804）
+      void titleStartFade(async () => {
+        const chapter = await loadFirstChapter();
+        if (!chapter) { leaving = false; refresh(); return; }
+        const now = peekResumeSaveEntry();
+        if (now?.key !== saved?.key || now?.raw !== saved?.raw) {
+          toast("別のタブでオートセーブが更新されました。内容を確認してから、もう一度選んでください。", { kind: "warn" });
+          leaving = false;
+          refresh();
+          return;
+        }
+        newGame(saved?.autoRaw ?? null);
+        clearLog(); // 前の周・別セーブの会話LOGを持ち込まない（#1912）
+        stopBgm(0);
+        chapter.startNewGame(); // 開始後の本編の完了は待たない
+      });
     }, "title-new");
-  const cycleItems = (cycleMetaSeen?.unlocked === true ? [item("NEXT CYCLE", cyclePkg ? `${cyclePkg.fromCycle + 1}周目をはじめる` : "次の周目をはじめる", async () => {
+  const cycleItems = (cycleMeta?.unlocked === true ? [item("NEXT CYCLE", cyclePkg ? `${cyclePkg.fromCycle + 1}周目をはじめる` : "次の周目をはじめる", async () => {
       const chapter = await loadFirstChapter();
       if (!chapter || !current()) return;
-      const result = await openNextCycleOptions(cycleMetaSeen);
+      const result = await openNextCycleOptions(cycleMeta);
       if (!current()) return;
       if (!result.started) { refresh(); return; }
       leaving = true;
@@ -437,7 +420,7 @@ export function showTitle(preparedArt = null) {
       skipClick = false;
       event.preventDefault(); event.stopPropagation();
     }, true);
-    globalThis.setTimeout?.(() => root.classList.add("is-ready"), 1350);
+    globalThis.setTimeout?.(() => root.classList.add("is-ready"), 1650); // 行の登場（0.85s + 段差 + 0.34s）が終わるまで待つ
   }
   debugTapToggle(root.querySelector(".title-ver"));
   showScreen("title", root);
@@ -457,6 +440,7 @@ export function showTitle(preparedArt = null) {
     artNode.style.backgroundImage = `url("${loaded.url}")`;
     if (reused) artNode.classList.add("shown");
     artNode.classList.add("ready");
+    root.classList.add("art-in"); // 絵が置けてからメニューの登場を始める（タイトルより先にUIが出ないように。#4804）
     // 「読込待ち」と「アニメ時間」を分けて計測し、window.__titleArtTiming で参照できるようにする。
     const loadWaitMs = Math.round(performance.now() - requested);
     const timing = { character: loaded.character, file: loaded.file, loadWaitMs, animMs: null };
@@ -470,8 +454,6 @@ export function showTitle(preparedArt = null) {
   };
   if (art.ready) place(art);
   else prepareTitleArt(art).then(place);
-  // 周回メタ層を確認し、解放状態が変わっていたら導線の表示を更新する。
-  loadCycleMeta(current, refresh);
 }
 
 export async function openConfig(opts = {}) {

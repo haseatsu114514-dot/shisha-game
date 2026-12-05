@@ -74,4 +74,16 @@ for (const name of fixtures) {
   }
   console.log(`ok ${name} (schema ${fixtureSchema} -> ${core.SCHEMA})`);
 }
+// 旧箱と受信済みの入荷案内は、抽選順・数量・既読を保って略称だけを更新する。
+const legacy = core.newState();
+const oldMint = JSON.parse(fs.readFileSync(new URL('./fixtures/kuji-legacy.json', import.meta.url))).grades.g500.prizes
+  .find(prize => prize.flavorId === 'mint');
+legacy.kuji.g500 = { prizes: [{ ...oldMint, desc: 'AF ミントの葉。' }], order: [0, 0], drawn: 1, price: 500 };
+legacy.inbox = [{ id: 'lime_fookah_promo_1', read: true, msg: { sender: 'rio', messages: [{ text: '『AF グレープ』' }] } }];
+files.set(core.SAVE_KEY, JSON.stringify(legacy));
+const loaded = core.load();
+assert.deepEqual(loaded.kuji.g500, { ...legacy.kuji.g500, prizes: [{ ...oldMint, name: 'AH ミント（お試し3g）', desc: 'AH ミントの葉。' }] });
+assert.equal(loaded.inbox[0].msg.messages[0].text, '『AH グレープ』');
+assert.equal(loaded.inbox[0].read, true);
+
 console.log(`save fixtures: ${fixtures.length} files load on schema ${core.SCHEMA}`);

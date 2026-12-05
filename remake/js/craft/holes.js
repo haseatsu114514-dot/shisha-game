@@ -26,10 +26,11 @@ import { assistEffect } from "./retry-assist-level.js";
 export { RINGS } from "./holes_logic.js";
 /**
  * 穴あけの手触りの調整値（CRN・P8）。試遊ページの ?tune=holes.timeLimit:40 で差し替えて試せる。
- * timeLimit: 時間評価の秒（レッスンは lessonTimeLimit）／perfectDeg・goodDeg: EXCELLENT・GOOD の判定幅（基準角の度）
+ * timeLimit: 時間評価の秒（レッスンは lessonTimeLimit）／perfectDeg・goodDeg: EXCELLENT・GOOD の判定幅（基準角の度）。
+ * perfectDeg は 3.6 → 2.4（#4874・オーナー「エクセレント判定がまだ甘い」）。針が目印を通る時間幅は ±0.096 秒 → ±0.064 秒（針は基準角 15° を 0.4 秒で動く）。GOOD の 11 は変えない
  * lessonSlow・lessonPerfect・lessonGood: レッスンで針をゆっくり・幅を広くする倍率
  */
-export const HOLES_TUNING = { timeLimit: 32, lessonTimeLimit: 48, perfectDeg: 3.6, goodDeg: 11, lessonSlow: 1.3, lessonPerfect: 1.5, lessonGood: 1.3 };
+export const HOLES_TUNING = { timeLimit: 32, lessonTimeLimit: 48, perfectDeg: 2.4, goodDeg: 11, lessonSlow: 1.3, lessonPerfect: 1.5, lessonGood: 1.3 };
 // リングが埋まってから次のリング（最後なら結果）へ自動で進むまで（CRN02）。完成の演出を見せる間。
 const RING_ADVANCE_MS = 600;
 const DEG = Math.PI / 180;
@@ -53,7 +54,7 @@ function previousFoil(cs, templates) {
   return { foil, template };
 }
 
-async function chooseTemplate(panel, cs) {
+async function chooseTemplate(panel, cs, freshPhases) {
   // Saved sessions keep their captured choices and selected legacy layout.
   const available = cs.availableHoleTemplateIds || availableHoleTemplates().map(template => template.id);
   const templates = HOLE_TEMPLATES.filter(template => available.includes(template.id) || template.id === cs.holeTemplateId);
@@ -115,7 +116,7 @@ async function chooseTemplate(panel, cs) {
     ringsForTemplate(selected).forEach((ring, i) => {
       for (let k = 0; k < ring.targets; k++) {
         if (!recalled) {
-          const a = -Math.PI / 2 + k * 2 * Math.PI / ring.targets;
+          const a = (freshPhases?.get(ring.id) ?? -Math.PI / 2) + k * 2 * Math.PI / ring.targets;
           plane.append(el("i.foil-marker.planned", { style: holePosition(a, ring.r), dataset: { ring: ring.id } }));
           continue;
         }
@@ -181,7 +182,9 @@ export async function runHoles(cs) {
   // 穴あけのお手本動画は廃止（#3815）。押し加減は「穴を開ける」の中の目盛りと「?」の説明で伝える。
   const panel = stepPanel("holes", "アルミ穴あけ", "配置図を見てテンプレートを選ぶ。開始すると、光る目印の近くを針が動く", { brief: "穴の配置を選んでから、穴あけを始める" });
   if (tutorial && !await explainTutorialStep(cs, "holes")) return;
-  const { template, recalled, redo } = await chooseTemplate(panel, cs);
+  // 開始直後のプレビューと本番で目印の配置がずれないよう、リングごとの開始位相はここで一度だけ決めて両方で共有する。
+  const freshPhases = new Map(RINGS.map((ring) => [ring.id, rand(0, Math.PI * 2)]));
+  const { template, recalled, redo } = await chooseTemplate(panel, cs, freshPhases);
   if (!isCurrent()) return;
   // リニューアル（CRN02・05・08）: リングが埋まると自動で次へ・判定は穴のそば・刺した点の閃光・結果でアルミを残す。
   // 桜井版（CRN16）: リニューアル前のとおり「次のリングへ」「穴あけを終えて結果へ」のボタン・判定は右の札・小さな火の粉だけ。
@@ -189,6 +192,7 @@ export async function runHoles(cs) {
   stepPanel("holes", "アルミ穴あけ", renewal ? "光る目印に針が重なったら押し、少し押し込んでから離す。リングが埋まると次のリングへ進む"
     : "光る目印に針が重なったら押し、少し押し込んでから離す。リングが完成したら「次のリングへ」");
   const rings = ringsForTemplate(template);
+  SE.foilPunchWarm?.(); // 刺す音に重ねる既存の録音を先に読んでおく
   const slow = skill.slow(cs) * (tutorial ? HOLES_TUNING.lessonSlow : 1);
   const perfWin = HOLES_TUNING.perfectDeg * skill.window(cs, "holes") * (tutorial ? HOLES_TUNING.lessonPerfect : 1);
   const basePerfWin = perfWin / (1 + 0.45 * effectTier("sense"));
@@ -276,7 +280,7 @@ export async function runHoles(cs) {
     const holes = saved ? saved.holes.filter(({ k }) => !redo.has(`${i}:${k}`)) : [];
     const taken = Array.from({ length: rg.targets }, (_, k) => !!saved && !redo.has(`${i}:${k}`));
     const ring = {
-      ...rg, holes, taken, phase: saved?.phase ?? rand(0, Math.PI * 2), extra: 0,
+      ...rg, holes, taken, phase: saved?.phase ?? freshPhases.get(rg.id) ?? -Math.PI / 2, extra: 0,
       aim: Math.max(0, taken.indexOf(false)), // いま狙っている目印
     };
     holes.forEach(hole => countHole(ring, hole));
@@ -337,7 +341,11 @@ export async function runHoles(cs) {
       next?.classList.add("next");
       highlighted = next;
     }
-    putProp(cursor, "hidden", ringComplete());
+    const hidden = ringComplete();
+    if (cursor.hidden !== hidden) {
+      cursor.hidden = hidden;
+      cursor._onNeedle?.({ hidden });
+    }
   };
   let lastNeedle = null;
   const drawNeedle = (t) => {
@@ -355,6 +363,15 @@ export async function runHoles(cs) {
     putClass(cursor, "pressing", !!press);
     if (cursor.style.getPropertyValue?.("--press") !== pressed) cursor.style.setProperty("--press", pressed);
     putData(cursor, "depth", depth);
+    cursor._onNeedle?.({
+      x: Math.cos(angle) * ring.r * 100,
+      y: Math.sin(angle) * ring.r * 100,
+      resting,
+      pressing: !!press,
+      pressed: Number(pressed),
+      depth,
+      hidden: cursor.hidden,
+    });
     if (tutorial) putText(punchLabel, firstHole && depth
       ? (depth === "shallow" ? "少し押したまま" : depth === "small" ? "今、離そう" : "次は早めに離そう")
       : "穴を開ける");
@@ -454,7 +471,6 @@ export async function runHoles(cs) {
   const pierce = (offset, depth, t) => {
     const ring = state[ri], k = ring.aim, h = halfArc(ring);
     const a = targetAngle(ring, k) + offset;
-    SE.foilPunch();
     const dRef = referenceDegrees(offset, h);
     const near = ring.holes.some((hole) => referenceDegrees(angDiff(hole.a, a), h) < goodWin * 0.8);
     const size = HOLE_SIZES[depth];
@@ -464,6 +480,7 @@ export async function runHoles(cs) {
     else if (dRef <= goodWin) kind = "good";
     else if (near) kind = "close";
     else kind = "rough";
+    SE.foilPunch({ depth, kind }); // 深さと判定で音の組み方を変える（#4874・audio.js の FOIL_VOICING。録音は既存のものだけ）
     // ズレた一刺しもミス（無効）にはしない。その目印の穴として成立させ、ズレの大きさで減点する（#3023）。
     ring.taken[k] = true;
     const hole = { a, d: dRef, size, kind, k };

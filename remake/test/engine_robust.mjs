@@ -107,7 +107,7 @@ const port = vn.robustPort;
 
 function fakeRunning(known = []) {
   return {
-    id: "root_dlg", currentId: "root_dlg",
+    id: "root_dlg", currentId: "root_dlg", assetWait: new AbortController(),
     dlg: { dialogue_id: "root_dlg", lines: [], branches: {}, metadata: {} },
     owner: vnState, metAtStart: { ...vnState.met }, metBefore: port.affinityMetBefore(known), affinityKnown: new Set(known), encountered: new Set(), firstAffinity: new Set(),
     queue: [], branches: { yes: [{ text: "YES" }], no: [{ text: "NO" }] },
@@ -236,13 +236,22 @@ check("初対面: 名乗りのみでも♥1、主人公は対象外、既知の�
   affinityCalls.length=0;vnState.met={adam:true};const r=fakeRunning();port.setRunning(r);
   vnState.met.minto=true;vnState.met.hajime=true;r.dlg.metadata.add_affinity={adam:1};
   port.completeDialogueAffinity(r);
-  assert.equal(affinityCalls.length,2);assert.deepEqual(affinityCalls[0],['adam',6]);assert.equal(affinityCalls[1][0],'minto');
+  assert.equal(affinityCalls.length,2);
+  assert.deepEqual(affinityCalls[0].slice(0,2),['adam',6]);
+  assert.equal(affinityCalls[0][2].dialogueEnd, r.assetWait.signal);
+  assert.equal(affinityCalls[0][2].remote, false);
+  assert.equal(affinityCalls[1][0],'minto');
 });
 check("対面以外のLIME・恋人の私的報酬・旧stateの読了を初対面報酬へ変換しない", () => {
   affinityCalls.length=0;vnState.met={};const r=fakeRunning();r.dlg.metadata.contact_channel='lime';r.dlg.metadata.add_affinity={naru:1};
   port.completeDialogueAffinity(r);assert.equal(affinityCalls[0][0],'naru');assert.equal(affinityCalls[0][1],6);assert.equal(affinityCalls[0][2].remote,true);
   affinityCalls.length=0;delete r.dlg.metadata.contact_channel;vnState.lovers=['naru'];
-  port.completeDialogueAffinity(r);assert.deepEqual(affinityCalls,[['naru',6]]);vnState.lovers=[];
+  port.completeDialogueAffinity(r);
+  assert.equal(affinityCalls.length,1);
+  assert.deepEqual(affinityCalls[0].slice(0,2),['naru',6]);
+  assert.equal(affinityCalls[0][2].dialogueEnd, r.assetWait.signal);
+  assert.equal(affinityCalls[0][2].remote, false);
+  vnState.lovers=[];
   affinityCalls.length=0;r.owner={};port.completeDialogueAffinity(r);assert.equal(affinityCalls.length,0);
 });
 

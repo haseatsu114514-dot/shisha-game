@@ -580,11 +580,16 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
     return `M72 ${baseY}Q${ctrl.x.toFixed(1)} ${ctrl.y.toFixed(1)} ${tip.x.toFixed(1)} ${tip.y.toFixed(1)}M${wing(-1)}L${tip.x.toFixed(1)} ${tip.y.toFixed(1)}L${wing(1)}`;
   }
   const flickArrowPath = svg("path", { d: flickArrowD(0), stroke: "#fff2bd", "stroke-width": 4.5, "stroke-linecap": "round", "stroke-linejoin": "round" });
-  const pullHandle = el("button.axe-pull-handle", { type: "button", "aria-label": "上へ素早く弾いて投げる（狙いはそのまま）。Spaceは緑の帯で離す", dataset: { test: "axe-pull-handle" } }, [
+  // 縦画面の「○」（2026-12-05 #4867 オーナー「下半分の丸を上にスワイプして弾く」「○の中に斧マーク」）: 下半分の操作の台に置く大きな円。
+  // 中は投げる斧の絵（throwing_axe.webp）。指（マウス）について上がり、離すと上へ弾かれて消える（.axe-puck-fling）。
+  // 横画面は今までどおり SVG のカプセルとグリップ（.axe-swipe-grip）で見せ、この円は出さない（css/axe-aim.css）。
+  const puckArt = () => el("img", { src: imgFileUrl("ui/axe_throw/throwing_axe.webp"), alt: "", draggable: "false" });
+  const pullHandle = el("button.axe-pull-handle", { type: "button", "aria-label": "○を上へ素早くスワイプして投げる（狙いはそのまま）。Spaceは緑の帯で離す", dataset: { test: "axe-pull-handle" } }, [
+    el("span.axe-flick-seat", { "aria-hidden": "true" }),
     el("span.axe-flick-emblem", { "aria-hidden": "true" }, [
       svg("svg", { viewBox: "0 0 144 300", class: "axe-flick-arrows", fill: "none" }, [
-        svg("path", { d: "M16 250V56Q16 25 48 19L78 14Q128 10 128 50V250Q127 280 72 288Q17 285 16 250Z", fill: "#151b1d", "fill-opacity": .93, stroke: "#e0b674", "stroke-width": 3 }),
-        svg("path", { d: "M55 232V80m34 152V80", stroke: "#886b48", "stroke-width": 2 }),
+        svg("path", { class: "axe-flick-capsule", d: "M16 250V56Q16 25 48 19L78 14Q128 10 128 50V250Q127 280 72 288Q17 285 16 250Z", fill: "#151b1d", "fill-opacity": .93, stroke: "#e0b674", "stroke-width": 3 }),
+        svg("path", { class: "axe-flick-rails", d: "M55 232V80m34 152V80", stroke: "#886b48", "stroke-width": 2 }),
         svg("g", { class: "axe-flick-arrow" }, [flickArrowPath]),
         // グリップは円＋斧を1つのグループにし、引きの transform（--axe-swipe-y とデモアニメ）を一体で受ける
         // （2026-11-22 オーナー要望「斧の絵は〇の中に」。以前は円だけグループ外で、斧だけが上へ飛んで見えた）
@@ -594,11 +599,13 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
         ]),
       ]),
     ]),
-    el("span.axe-flick-caption", { "aria-hidden": "true", text: "枠内で上へフリック" }),
+    el("span.axe-flick-puck", { "aria-hidden": "true", dataset: { test: "axe-flick-puck" } }, [puckArt()]),
+    el("span.axe-flick-caption", { "aria-hidden": "true", text: "○を上へスワイプ" }),
   ]);
-  let swipeShown = false, arrowBend = 0;
+  // swipePx: 引いている間の上への移動（舞台の CSS px）。離した時の○の位置から弾き飛ばす（--axe-puck-from）。rootHeight は舞台の CSS px の高さ
+  let swipeShown = false, arrowBend = 0, swipePx = 0, rootHeight = 0;
   pullHandle.addEventListener("animationend", e => {
-    if (e.animationName === "axe-swipe-demo") pullHandle.dataset.demonstrate = "false";
+    if (e.animationName === "axe-swipe-demo" || e.animationName === "axe-puck-demo") pullHandle.dataset.demonstrate = "false";
   }, { signal: lifetime.signal });
   const green = axeGreenBand(gearId);
   const pullTrack = el("div.axe-pull-track", [el("i.axe-pull-green", { style: { top: green.min * 100 + "%", height: (green.max - green.min) * 100 + "%" } }), pullHandle]);
@@ -663,7 +670,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
   // #2729 (2026-11-08): the per-throw strip shares the sign's row (between the title and the total), so the board gets that row's height.
   if (scorePill) scorePill.append(scoreFigures, scoreboard); else heading.insertBefore(scoreboard, total);
   root.append(heading, body, announcement);
-  if (scorePill) root.append(scorePill, callVerdict, el("i.axe-swipe-release", { "aria-hidden": "true" }));
+  if (scorePill) root.append(scorePill, callVerdict, el("i.axe-swipe-release", { "aria-hidden": "true" }), el("i.axe-puck-fling", { "aria-hidden": "true" }, [puckArt()]));
   // #2718: 始まった瞬間の切り替えの幕。見た目だけ（文字はCSSで描き、読み上げ・入力・時計・判定には触れない）。動きを減らす設定では出さない。
   if (!reducedMotion) {
     const label = tutorial ? "マキの無料1投レッスン" : versus ? rivalName + "と対戦" : mode === "league" ? "10投ゲーム" : "3投の練習";
@@ -688,6 +695,9 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       rawPower = raw; power = axePower(raw, gearId);
       if (pullInput?.pulling) pullHandle.dataset.demonstrate = "false";
       pullHandle.style.setProperty("--axe-swipe-y", (-190 * (pullInput?.swipeProgress || 0)).toFixed(1) + "px");
+      // 縦画面の○は指と同じだけ上がる（swipeProgress 1 ＝ 画面の高さの3割。台の上端で止めるのは CSS）。離した後の 0 では上書きしない
+      if (pullInput?.pulling) swipePx = (pullInput.swipeProgress || 0) * .30 * (rootHeight || root.clientHeight);
+      pullHandle.style.setProperty("--axe-swipe-px", (pullInput?.pulling ? swipePx : 0).toFixed(1) + "px");
       render();
     },
     // tilt: 弾いた向きの傾き（横/縦の速さ比、±1 で 45°）。斜めに弾いた分だけ斧が横へ流れ、着地点が横へずれる
@@ -702,6 +712,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       const drift = flickDriftScale(tilt) * AXE_FEEL.flick.drift * (inBand ? 1 : AXE_FEEL.flick.leanOutside);
       const release = releaseAimAt(aim, held, power, shots.length, held < focusUntil, steady);
       pending = { ...preview({ x: release.x, y: release.y, power, called, drift }), baseAim: { ...aim }, sway: release.sway };
+      root.style.setProperty("--axe-puck-from", swipePx.toFixed(1) + "px");
       playAxeSe("throw"); setPhase("flight");
     },
     // 弾き損ねは理由を札で返す（指摘3・桜井 #104「ノーリアクションを排除せよ」）。触れただけ・戻しただけは黙って取り消す
@@ -725,7 +736,8 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       if (!root.isConnected) return;
       const { height } = root.getBoundingClientRect();
       if (!height) return;
-      const cssScale = height / root.clientHeight || 1;
+      rootHeight = root.clientHeight;
+      const cssScale = height / rootHeight || 1;
       const trackHeight = Math.max(80, Math.min(228, height * .32)) / cssScale + "px";
       if (pullTrack.style.height !== trackHeight) pullTrack.style.height = trackHeight;
     };
