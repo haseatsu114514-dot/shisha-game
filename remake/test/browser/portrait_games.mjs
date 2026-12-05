@@ -122,12 +122,19 @@ await suite("portrait-games", async check => {
       assert(book.height > book.width * 1.3, `the book opens top to bottom: ${JSON.stringify(book)}`);
       await turnToTrpgBook(page, "trpg-play-ordinary-cup");
       await page.locator(t("play-ordinary-cup")).tap();
-      // 初めての卓は店長の説明が先。表紙（物語をはじめる）が出るまで送る
-      for (let i = 0; i < 80 && !await page.locator(`${t("start")}:visible`).count(); i++) {
-        const next = page.locator(`${t("next")}:visible`);
-        if (await next.count()) await next.first().tap().catch(() => {});
-        await page.waitForTimeout(150);
-      }
+      // 初めての卓では、六角サイが表紙の操作を指しながら説明する。
+      const guide = page.locator('[data-test="activity-tutorial"]');
+      await guide.waitFor();
+      assert.match(await guide.getAttribute("aria-label"), /六角サイ/);
+      const spot = guide.locator('[data-test="activity-tutorial-hole"]');
+      const gm = page.locator('.trpg-cover-person:has([data-part="gm"])');
+      const [holeBox, gmBox] = await Promise.all([spot.boundingBox(), gm.boundingBox()]);
+      assert(holeBox && gmBox && holeBox.x <= gmBox.x && holeBox.x + holeBox.width >= gmBox.x + gmBox.width,
+        "the opening spotlight frames the game master");
+      const nextStep = guide.locator('[data-test="activity-tutorial-next"]');
+      while (await nextStep.isVisible()) await nextStep.tap();
+      await guide.locator('[data-test="activity-tutorial-go"]').tap();
+      await guide.waitFor({ state: "hidden" });
       await boxesInside(page, [t("start"), t("exit")], { tap: 44 });
       await startTrpgStory(page);
       await page.locator(`${t("next")}:visible`).waitFor({ timeout: 30000 });
@@ -140,20 +147,51 @@ await suite("portrait-games", async check => {
     // てつこといっしょ: 上にてつこ、下に道具。なでると反応が返る
     await check(`tetsuko-time-portrait-layout-${suffix}`, async page => {
       const t = name => `[data-test="tetsuko-${name}"]`;
+      // 初回は ましろ の説明が先に出る。読み飛ばしてから操作する（説明の既読はゲームの保存とは別）。
+      const guide = page.locator('[data-test="activity-tutorial"][data-activity="tetsuko_time"]');
+      await guide.waitFor();
+      await guide.locator('[data-test="activity-tutorial-skip"]').tap();
+      await guide.waitFor({ state: "hidden" });
       await boxesInside(page, [t("cat")]);
-      await boxesInside(page, [t("pet"), t("play"), t("brush"), t("treat"), t("help")], { tap: 44 });
+      await boxesInside(page, [t("pet"), t("play"), t("brush"), t("treat"), t("help"), t("photo"), t("decor"), t("book"), t("time-back")], { tap: 44 });
+      const yard = await page.locator(".tt-yard").boundingBox();
+      const zoom = await page.locator(".tt-yard").evaluate(node => Number(node.style.getPropertyValue("--cam-k")));
+      assert(zoom >= 1 && zoom <= 1.05, "通常時は鉄虎と周囲が一緒に見える引きの構図");
+      assert(yard.height >= page.viewportSize().height * .75, "裏口の絵が縦画面の4分の3を占める");
+      for (const button of await page.locator(".tt-dock .tt-act").all()) {
+        const rect = await button.boundingBox(), label = await button.locator(".tt-act-label").boundingBox(), icon = await button.locator(".tt-act-token").boundingBox();
+        assert(label.y >= icon.y + icon.height + 1.5, "文字と道具の絵の間に余白がある");
+        assert(label.x >= rect.x + 2 && label.x + label.width <= rect.x + rect.width - 2 && label.y + label.height <= rect.y + rect.height - 2, "文字はボタンのふちにかからない");
+      }
       const cat = await page.locator(t("cat")).boundingBox(), pet = await page.locator(t("pet")).boundingBox();
+      assert(cat.width < page.viewportSize().width * .56, "鉄虎の両脇に来客や路地が見える余白を残す");
       assert(pet.y > cat.y + cat.height / 2, "the hand tools sit below the cat");
       const before = await page.locator(t("caption")).innerText();
       await page.locator(t("pet")).tap();
       await page.locator(t("cat")).tap();
       await page.waitForFunction(text => document.querySelector('[data-test="tetsuko-caption"]')?.innerText !== text, before, { timeout: 15000 });
-      assert.equal(await page.evaluate(() => Object.keys(localStorage).filter(key => /^suien/.test(key) && !/board_tutorial|roamers|floor|step_intro/.test(key)).length), 0, "the portrait frame writes no game save");
+      assert.equal(await page.evaluate(() => Object.keys(localStorage).filter(key => /^suien/.test(key) && !/board_tutorial|roamers|floor|step_intro|activity_tutorial/.test(key)).length), 0, "the portrait frame writes no game save");
     }, { ...options, pageEntry: frame("tetsuko.html"), pageReadySelector: '[data-test="tetsuko-time-screen"]' });
 
     // DJ は本体のページ（previews/dj）が ?layout=portrait の時だけ縦になる。ブースは横と同じ機材の配置のまま、次に触る側へ寄って拡大する（VPG13）
     await check(`dj-portrait-zooms-to-the-next-touch-${suffix}`, async page => {
       const focus = () => page.evaluate(() => document.getElementById("dj-stage").dataset.focus);
+      const guide = page.locator('[data-test="activity-tutorial"][data-activity="dj"]');
+      await guide.waitFor();
+      assert.equal(await guide.getAttribute("data-speaker"), "yoru");
+      const next = guide.locator('[data-test="activity-tutorial-next"]');
+      for (const [target, side] of [["#play-a", "a"], ["#play-b", "b"], ["#crossfader", "wide"]]) {
+        assert.equal(await focus(), side);
+        const control = await page.locator(target).boundingBox();
+        await page.waitForFunction(({ x, y, width, height }) => {
+          const spot = document.querySelector('[data-test="activity-tutorial-hole"]').getBoundingClientRect();
+          return spot.left <= x + 1 && spot.right >= x + width - 1 && spot.top <= y + 1 && spot.bottom >= y + height - 1;
+        }, control);
+        await boxesInside(page, ["[data-test='activity-tutorial-hole']", ".vtc-tut-coach"]);
+        await next.tap();
+      }
+      await guide.locator('[data-test="activity-tutorial-skip"]').tap();
+      await guide.waitFor({ state: "hidden" });
       /** 窓（画面）の中に、その部品がどれだけ見えているか（0〜1）。 */
       const seen = id => page.evaluate(id => {
         const r = document.getElementById(id).getBoundingClientRect(), w = Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0)), h = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0));
@@ -367,13 +405,19 @@ await suite("portrait-games", async check => {
   // なかよし 58 から帰ると、肉球3つの節目（60）を越えて色つきの火種のしるしが並ぶ（TKT35・TKT39）。ご機嫌ななめの日でも一日は終わる（TKT36）
   await check("tetsuko-portrait-day-ends-on-the-result-card", async page => {
     const t = name => `[data-test="tetsuko-${name}"]`;
+    // 説明が出ている間は一日の進行が止まるため、先に読み飛ばす。
+    // 終わりの場面ではスポットライトが動き続けてボタンが安定せず、上に被さる要素もあるため、直接クリックを送る。
+    const guide = page.locator('[data-test="activity-tutorial"][data-activity="tetsuko_time"]');
+    await guide.waitFor();
+    await guide.locator('[data-test="activity-tutorial-skip"]').evaluate(button => button.click());
+    await guide.waitFor({ state: "hidden" });
     await page.locator(`${t("result")}[data-filled="1"]`).waitFor({ timeout: 120000 });
     await boxesInside(page, [t("result"), t("result-paws"), t("result-ember-60")]);
     assert(Number(await page.locator(t("result")).getAttribute("data-gain")) >= 2, "going home always adds to the bond");
   }, { ...PHONE, pageEntry: frame("tetsuko.html?shot=end&bond=58&mood=grumpy"), pageReadySelector: '[data-test="tetsuko-time-screen"]' });
 
   await check("prototype-hosts-the-game-frames", async page => {
-    for (const [scene, ready] of [["desert", '[data-test="desert-start"]'], ["camel", '[data-test="camel-tutorial"]'], ["dj", "#play-a"], ["tetsuko", '[data-test="tetsuko-time-screen"]'], ["trpg", '[data-test="trpg-book-spread"]']]) {
+    for (const [scene, ready] of [["desert", '[data-test="desert-start"]'], ["camel", '[data-test="activity-tutorial"][data-activity="camel"]'], ["dj", "#play-a"], ["tetsuko", '[data-test="tetsuko-time-screen"]'], ["trpg", '[data-test="trpg-book-spread"]']]) {
       await page.goto(`${baseURL}previews/portrait-stage/index.html?view=play&scene=${scene}&bare`, { waitUntil: "load" });
       const host = page.locator(".phone .gm-frame");
       await host.waitFor();

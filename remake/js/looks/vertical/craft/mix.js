@@ -140,7 +140,7 @@ export const mixView = {
             const pack = packageCrop(row);
             const badge = el("b.vtc-leaf-grams");
             const tile = el("button.vtc-leaf", { type: "button", "aria-label": `${name}を1g足す`, "aria-pressed": "false",
-              dataset: { test: "vt-mix-select-" + id } }, [pack, el("span", { text: name }), el("span.vtc-leaf-tags", families.map(key => genre(key, false))), badge]);
+              dataset: { test: "vt-mix-select-" + id } }, [pack, el("span.vtc-leaf-name", { text: name }), el("span.vtc-leaf-tags", families.map(key => genre(key, false))), badge]);
             const info = proxy(row.querySelector(".fr-feature"));
             const note = row.querySelector(".fr-reg, .fr-stock, .fr-name > small");
             const leaf = DB.flavorById[id], maker = makerOfFlavor(id);

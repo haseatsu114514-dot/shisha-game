@@ -274,7 +274,8 @@ export function createCoverScene(frame, own) {
       art.replaceChildren(...pics.map((pic) => el("img", { src: pic.url, alt: pic.alt, draggable: "false" })));
     }
     lines.hidden = !read.length;
-    wait.hidden = !!read.length || !!pics.length || !!cutin || !!title || gap;
+    const arriving = !!document.querySelector('#vt-motion > .store-arrival, #fx > .scene-curtain[data-transition="move-zoom"]');
+    wait.hidden = !!read.length || !!pics.length || !!cutin || !!title || gap || arriving;
     tip.hidden = holding || !state.pressable || !!cutin || !!title || performance.now() - Math.max(changedAt, lastTap) < 1500;
     frame.setChips([]);
     // 下画面はそのまま（指の位置を変えない）。丸ボタンは「次へ」＝本編の覆いへタップを中継

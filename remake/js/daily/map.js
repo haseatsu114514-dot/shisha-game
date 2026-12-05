@@ -161,16 +161,18 @@ export async function chooseSpot(opts = {}) {
 
 /** 行き先の場面を「移動」の幕で開く。押したピンの位置と、看板に出ている行き先の名前を渡す（core/transition-moves.js） */
 function cueMove(shield, spot) {
+  if (!spot) return;
   const stage = document.getElementById("stage");
-  if (!shield || !stage) return;
-  const s = stage.getBoundingClientRect();
-  const p = shield.getBoundingClientRect();
-  if (!s.width || !s.height) return;
+  const s = stage?.getBoundingClientRect();
+  const p = shield?.getBoundingClientRect();
+  const x = s?.width && p?.width ? (p.left + p.width / 2 - s.left) * (1280 / s.width) : 640;
+  const y = s?.height && p?.height ? (p.top + p.height / 2 - s.top) * (720 / s.height) : 360;
   const known = knowsOwner(spot);
   cueTransition("place", {
     spotId: spot.id,
-    x: (p.left + p.width / 2 - s.left) * (1280 / s.width),
-    y: (p.top + p.height / 2 - s.top) * (720 / s.height),
+    logoId: spot.storeLogo || spot.id,
+    x,
+    y,
     label: known ? spot.label : spot.unknownLabel || spot.label,
     area: spot.area || "",
     glyph: known ? spot.glyph || "" : "？",

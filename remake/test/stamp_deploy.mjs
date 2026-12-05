@@ -72,7 +72,7 @@ try {
   const bundleCount = JSON.parse(fs.readFileSync(path.join(remake, "css/bundles.json"), "utf8")).segments.length;
   assert.equal(links.length, bundleCount);
   for (const href of links) assert.match(href, /^css\/[\w./-]+\.css\?v=abc1234$/, href);
-  for (const group of ["axe", "camel-race", "desert-ride", "ichidai", "tetsuko", "extra", "look-vertical", "look-vertical-live", "craft-vertical"]) {
+  for (const group of ["axe", "camel-race", "desert-ride", "tetsuko", "extra", "look-vertical", "look-vertical-live", "craft-vertical"]) {
     const template = html.match(new RegExp('<template id="styles-' + group + '">([\\s\\S]*?)<\\/template>'));
     assert.ok(template, group);
     const files = [...template[1].matchAll(/href="([^"]+)"/g)].map(m => m[1]);

@@ -64,6 +64,9 @@ html, body {
   background: #000;
   color: var(--text);
   font-family: var(--font);
+  /* 本文の標準は Medium（500）。Suien Gothic は可変フォント（wght 100–599）のため、
+     初期値の 400 だと Regular 相当に細く見える（#4859）。 */
+  font-weight: 500;
   /* 日本語を文節で折り返す（「所持｜金」のような泣き別れを防ぐ。未対応ブラウザは通常の折り返し）。
      会話の本文は autoWrap が行を決めるので対象外（vn.css） */
   word-break: auto-phrase;
@@ -674,7 +677,8 @@ body[data-screen="bench"] .gain-card.out { animation-name: gain-out-l; }
   #stage.shake { animation: none; }
 }
 
-.chapter-title-shield { position: absolute; inset: 0; pointer-events: auto; }
+/* #4872: 章題の絵の読込中も下の通常UI（ボタン・会話枠）を見せないよう、シールド自体が暗い幕になる（カードの外周色と同じ） */
+.chapter-title-shield { position: absolute; inset: 0; pointer-events: auto; background: #06040a; }
 .chapter-card {
   position: absolute;
   inset: 0;

@@ -61,7 +61,7 @@ function mergeGallery(a, b) {
   }
   return { completeAnnounced: a.completeAnnounced || b.completeAnnounced,
     clearedChapters: union(a.clearedChapters, b.clearedChapters).sort(), keepsakes: union(a.keepsakes, b.keepsakes),
-    purikura: [...photos.values()], routeRecords: routes };
+    purikura: [...photos.values()], routeRecords: routes, floorGuests: { ...b.floorGuests, ...a.floorGuests } };
 }
 
 function mergeCycle(a, b) {

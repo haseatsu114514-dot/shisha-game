@@ -14,7 +14,7 @@ await suite("debug-tools", async check => {
     const games = [
       ["axe", "axe-game"], ["camel", "camel-game"], ["desert", "desert-ride"], ["desert-naru", "desert-ride"],
       ["dj-1", "dj-frame"], ["dj-2", "dj-frame"], ["dj-3", "dj-frame"], ["rokuro", "rokuro-frame"],
-      ["tetsuko", "tetsuko-cat"], ["trpg", "trpg-book-spread"], ["ichidai", "ichi-game"], ["floor", "tonari-floor-intro"],
+      ["tetsuko", "tetsuko-cat"], ["trpg", "trpg-book-spread"], ["floor", "tonari-floor-intro"],
     ];
     await page.evaluate(() => localStorage.setItem("suien_remake_save", '{"debugSentinel":true}'));
     for (const [id, screen] of games) {
@@ -57,8 +57,8 @@ await suite("debug-tools", async check => {
 
   await check("minigame-return-panel-on-touch", async page => {
     await openPanel(page);
-    await page.locator(t("debug-minigame-ichidai")).tap();
-    await page.locator(t("ichi-game")).waitFor();
+    await page.locator(t("debug-minigame-camel")).tap();
+    await page.locator(t("camel-game")).waitFor();
     assert.equal(await page.locator(t("debug-minigame-close")).isVisible(), false);
     await page.locator(t("debug-toggle")).tap();
     await page.locator(t("debug-minigame-close")).tap();
@@ -531,7 +531,6 @@ await suite("debug-tools", async check => {
   ]));
 
   await check("minigames-stop-title-bgm-and-restore-on-close-part2", page => verifyTitleBgmLifecycle(page, [
-    ["ichidai", "ichi-game", null],
     ["trpg", "trpg-book-spread", "bgm_trpg"],
     ["tetsuko", "tetsuko-cat", "bgm_tetsuko_time"],
   ]));
@@ -548,8 +547,8 @@ await suite("debug-tools", async check => {
     await page.waitForFunction(() => window.__bgmAudio.currentBgm() === "bgm_axe"
       && window.__bgmElements.some(a => a.src.startsWith("blob:") && !a.paused && a.volume > 0));
     await openPanel(page);
-    await page.locator(t("debug-minigame-ichidai")).click();
-    await page.locator(t("ichi-game")).waitFor({ timeout: 30000 });
+    await page.locator(t("debug-minigame-camel")).click();
+    await page.locator(t("camel-game")).waitFor({ timeout: 30000 });
     assert.equal(await page.evaluate(() => window.__bgmAudio.currentBgm()), null);
     await page.waitForFunction(() => window.__bgmElements
       .every(a => a.paused && (!window.__bgmPlayed.has(a) || a.volume === 0)));
@@ -568,8 +567,8 @@ await suite("debug-tools", async check => {
     await page.waitForFunction(() => window.__bgmAudio.currentBgm() === "tonari"
       && window.__bgmElements.some(a => a.src.endsWith("/tonari.mp3") && !a.paused && a.volume > 0));
     await openPanel(page);
-    await page.locator(t("debug-minigame-ichidai")).click();
-    await page.locator(t("ichi-game")).waitFor({ timeout: 30000 });
+    await page.locator(t("debug-minigame-camel")).click();
+    await page.locator(t("camel-game")).waitFor({ timeout: 30000 });
     assert.equal(await page.evaluate(() => window.__bgmAudio.currentBgm()), null);
     await page.waitForFunction(() => window.__bgmElements
       .every(a => a.paused && (!window.__bgmPlayed.has(a) || a.volume === 0)));
@@ -669,18 +668,18 @@ await suite("debug-tools", async check => {
     await page.locator(t("tetsuko-quit-confirm")).click();
     await waitTitleRestored();
 
-    // Switching directly from tetsuko (which replaced #screen) to ichidai stops bgm_tetsuko_time and restores title on exit.
+    // Switching directly from tetsuko (which replaced #screen) to camel stops bgm_tetsuko_time and restores title on exit.
     await openPanel(page);
     await page.locator(t("debug-minigame-tetsuko")).click();
     await page.locator(t("tetsuko-cat")).waitFor({ timeout: 30000 });
     await page.waitForFunction(() => window.__bgmAudio.currentBgm() === "bgm_tetsuko_time");
     await openPanel(page);
-    await page.locator(t("debug-minigame-ichidai")).click();
-    await page.locator(t("ichi-game")).waitFor({ timeout: 30000 });
+    await page.locator(t("debug-minigame-camel")).click();
+    await page.locator(t("camel-game")).waitFor({ timeout: 30000 });
     assert.equal(await page.evaluate(() => window.__bgmAudio.currentBgm()), null);
     await page.waitForFunction(() => window.__bgmElements
       .every(a => a.paused && (!window.__bgmPlayed.has(a) || a.volume === 0)));
-    await page.locator(t("ichi-close")).click();
+    await page.locator(t("camel-close")).click();
     await waitTitleRestored();
   });
 }, {

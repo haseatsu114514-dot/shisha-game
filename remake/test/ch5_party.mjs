@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
-import { partyBeforeSeat, partyGuests, partyScenes, partyTrigger, SEAT_LABELS } from "../js/chapters/ch5-party-plan.js";
+import { partyBeforeSeat, partyGuests, partyScenes, partySeat, partyTrigger, SEAT_LABELS } from "../js/chapters/ch5-party-plan.js";
 import { PORTRAIT_STILLS, PENDING_PORTRAIT_STILLS, portraitStillUrl } from "../js/looks/vertical/stills.js";
 
 const root = new URL("../../", import.meta.url);
@@ -32,14 +32,14 @@ assert.equal(two.kind, "conflict");
 assert.deepEqual(two.participants, ["tsumugi", "minto"]);
 // 2026-11-11 演出: 席ごとの引き金 → 打ち明け → 反応 → 謝罪 → お開き。
 // 反応は弱い怒りから強い怒りへの固定順（2026-12-03 オーナー決定・Issue #4690。隣に座った恋人を最後にする規則はやめた）。記録する並びは変えない。
-assert.deepEqual(two.scenes, ["ch5_party_trigger_minto", "ch5_party_shuraba_open", "shuraba_minto", "shuraba_tsumugi", "shuraba_accountability", "ch5_party_shuraba_close"]);
+assert.deepEqual(two.scenes, ["ch5_party_trigger_minto", "ch5_party_shuraba_open", "shuraba_minto", "shuraba_tsumugi", "shuraba_accountability", "ch5_party_shuraba_close", "shuraba_sumi_cover"]);
 assert.deepEqual(two.reactions, ["shuraba_minto", "shuraba_tsumugi"]);
 assert.deepEqual(two.remote, []);
 const three = save(["tsumugi", "minto", "rio", "ageha"], ["tsumugi", "minto", "rio"]);
 const seated = partyScenes(routes, three, "tsumugi");
 assert.deepEqual(seated.participants, ["tsumugi", "minto", "rio"], "The recorded order does not depend on the seat");
 assert.deepEqual(seated.scenes, ["ch5_party_trigger_tsumugi", "ch5_party_shuraba_open", "shuraba_rio", "shuraba_minto", "shuraba_tsumugi",
-  "shuraba_accountability", "ch5_party_shuraba_close"], "Reactions in the fixed order");
+  "shuraba_accountability", "ch5_party_shuraba_close", "shuraba_sumi_cover"], "Reactions in the fixed order, then Sumi alone after the party breaks up");
 assert.deepEqual(partyScenes(routes, three, "rio").reactions, ["shuraba_rio", "shuraba_minto", "shuraba_tsumugi"],
   "The lover next to Hajime is not moved to the end");
 assert.equal(partyScenes(routes, three, "sumi").scenes[0], "ch5_party_trigger_sumi");
@@ -76,7 +76,7 @@ assert.deepEqual(partyScenes(routes, save(["tsumugi", "noor"], ["noor"]), "tsumu
 const call = partyScenes(routes, save(["tsumugi", "noor"], ["noor", "tsumugi"]), "sumi");
 assert.equal(call.kind, "conflict");
 assert.deepEqual(call.participants, ["noor", "tsumugi"]);
-assert.deepEqual(call.scenes, ["ch5_party_trigger_sumi", "ch5_party_shuraba_open", "shuraba_noor", "shuraba_tsumugi", "shuraba_accountability", "ch5_party_shuraba_close"]);
+assert.deepEqual(call.scenes, ["ch5_party_trigger_sumi", "ch5_party_shuraba_open", "shuraba_noor", "shuraba_tsumugi", "shuraba_accountability", "ch5_party_shuraba_close", "shuraba_sumi_cover"]);
 assert.deepEqual(call.remote, ["noor"], "Noor looks on through the video call (gaze cut-in)");
 assert.match(dialogues.shuraba_noor.lines.filter(line => typeof line.text === "string").slice(0, 2).map(line => line.text).join(""),
   /テレビ電話/, "Noor joins by video call");
@@ -128,6 +128,18 @@ for (const id of routes.heroine_ids) {
 const cannotSmile = dialogues.shuraba_ageha.lines.find(line => line.text === "今、いつもみたいに笑うのは、無理");
 assert(cannotSmile && cannotSmile.face !== "normal", "Ageha does not smile while saying she cannot");
 
+// #4690: 怒りの山場（duck）の直前に、既存の hit SE を1回（ビンタの代用。専用録音は未収録）。ヌールはテレビ電話なので鳴らさない。
+for (const id of routes.heroine_ids) {
+  const reaction = dialogues[routes.romance[id].conflict];
+  const slaps = reaction.lines.filter(line => line.type === "sfx" && line.id === "hit");
+  const duckAt = reaction.lines.findIndex(line => line.duck && line.speaker === id);
+  if (id === "noor") assert.equal(slaps.length, 0, "Noor is on a video call, no slap");
+  else {
+    assert.equal(slaps.length, 1, `${id}: one slap SE on her anger beat`);
+    assert.equal(reaction.lines[duckAt - 1].type, "sfx", `${id}: the slap lands with the anger beat`);
+  }
+}
+
 // プチ修羅場（SRB10〜）が最後の修羅場に返る。読んだ場面ごとに一行ずつ（打ち上げ版とスタッフロール後版は同じ並び・同じ文）。
 const recall = dialogue => ({
   lines: dialogue.lines.filter(line => line.type === "condition" && String(line.next_true).startsWith("petit_recall_")),
@@ -162,6 +174,52 @@ for (const id of routes.heroine_ids) {
   assert(stillLines.every(line => line.portrait_only === true), `${id}: portrait-only still`);
   assert(PORTRAIT_STILLS.has(cg), `${cg}: registered for the vertical look`);
 }
+// 誰の隣に座るか（2026-12-05 オーナー指示・Issue #4690）: 恋人が2人以上（席の恋人とテレビ電話の恋人）の時だけ選ばせる。
+// 0人: 選ばせずスミさんの隣。1人: 選ばせず、その人の隣（穏やかに）。遠くの恋人（ヌール）だけなら、席はスミさんの隣でテレビ電話が入る。
+assert.deepEqual(partySeat(routes, save(["tsumugi", "minto"])), { ask: false, seat: "sumi", options: [] }, "no lover: no seat prompt");
+assert.deepEqual(partySeat(routes, save([])), { ask: false, seat: "sumi", options: [] }, "nobody met: Sumi's side");
+assert.deepEqual(partySeat(routes, save(["tsumugi", "minto"], ["minto"])), { ask: false, seat: "minto", options: [] }, "one lover: beside her, no prompt");
+assert.deepEqual(partySeat(routes, save(["tsumugi", "noor"], ["noor"])), { ask: false, seat: "sumi", options: [] }, "only a remote lover: no prompt");
+assert.deepEqual(partySeat(routes, save(["tsumugi", "minto"], ["tsumugi", "minto"])), { ask: true, seat: null, options: ["tsumugi", "minto"] }, "two lovers: choose");
+assert.deepEqual(partySeat(routes, save(["tsumugi", "minto", "noor"], ["tsumugi", "noor"])), { ask: true, seat: null, options: ["tsumugi", "minto"] },
+  "a seated lover and the remote lover make two: choose among the heroines at the party");
+assert.deepEqual(partySeat(routes, save(["tsumugi", "minto"], ["tsumugi", "noor"])).ask, false, "an unmet lover is not counted");
+for (let mask = 0; mask < 1 << routes.heroine_ids.length; mask++) {
+  const chosen = routes.heroine_ids.filter((id, index) => mask >> index & 1);
+  const choice = partySeat(routes, save(routes.heroine_ids, chosen));
+  const plan = partyScenes(routes, save(routes.heroine_ids, chosen), choice.seat || "sumi");
+  assert.equal(choice.ask, chosen.length >= 2, `${chosen.join()}: the prompt appears only with two or more lovers`);
+  assert.equal(choice.ask, plan.kind === "conflict", `${chosen.join()}: a prompt always ends in a shuraba, and no shuraba without a prompt`);
+  if (!choice.ask) assert(!plan.scenes.includes("ch5_party_seat_away"), `${chosen.join()}: with at most one lover, nobody watches from afar`);
+}
+// 席の二行は、選ばせる時だけ読む場面（ch5_party_seat_ask）にある。選ばせない打ち上げでは、乾杯の場面の後にそのまま席の場面へ進む。
+const lineTexts = id => (dialogues[id]?.lines || []).map(line => line.text).filter(Boolean);
+assert(lineTexts("ch5_party_seat_ask").some(text => text.includes("誰の隣に座ろう")), "the question lives in the prompt-only scene");
+assert(!lineTexts("ch5_party_open").some(text => text.includes("誰の隣に座ろう") || text.includes("空いている席")), "the opening does not ask who to sit by");
+// 修羅場の打ち上げは、お開きの後にスミさんと二人（shuraba_sumi_cover）で終わる。一度だけ（スタッフロールの後は ch5_progress.mjs）。
+for (const seat of ["sumi", "minto", "tsumugi"]) {
+  const scenes = partyScenes(routes, save(["tsumugi", "minto"], ["tsumugi", "minto"]), seat).scenes;
+  assert.deepEqual(scenes.slice(-2), ["ch5_party_shuraba_close", routes.conflict.aftercare], `@${seat}: Sumi's talk follows the break-up`);
+  assert.equal(scenes.filter(id => id === routes.conflict.aftercare).length, 1);
+}
+assert(!partyScenes(routes, save(["tsumugi", "rio"], ["rio"]), "rio").scenes.includes(routes.conflict.aftercare), "a calm party has no Sumi cover");
+// 台本の導入は、打ち上げの後（印あり）とスタッフロールの後（印なし）で出し分ける。以降の行は同じ。
+const cover = dialogues[routes.conflict.aftercare];
+assert.deepEqual(cover.lines[0], { type: "condition", condition_type: "flag", flag: "_ch5_party_sumi_cover", next_true: "intro_party", next_false: "intro_ending" });
+assert.match(cover.branches.intro_party[0].text, /^みんなが帰ったあとのtonariで/);
+assert.match(cover.branches.intro_ending[0].text, /^最後の一人と話した夜/);
+// 締めの場面にもスミさんの縦の絵を一枚（#4690。Codex 生成の候補3案からオーナーが B を採用）。
+// 導入の分岐には置かず、条件行の直後（スミさんの第一声と同時）に出して、場面の最後で閉じる。
+const sumiCg = "cg_ch5_shuraba_sumi";
+const coverShows = cover.lines.filter(line => line.type === "show_cg");
+const coverStillLines = cover.lines.filter(line => line.type === "show_cg" || line.type === "hide_cg");
+assert(!Object.values(cover.branches || {}).flat().some(line => line.type === "show_cg" || line.type === "hide_cg"), "sumi cover: no still in a branch");
+assert.deepEqual(coverShows.map(line => line.cg_id), [sumiCg], "sumi cover: exactly one still, his own");
+assert.equal(cover.lines[1].type, "show_cg", "sumi cover: the still comes with his first line");
+assert.equal(cover.lines.at(-1).type, "hide_cg", "sumi cover: closed at the end of the scene");
+assert.equal(coverStillLines.length, 2, "sumi cover: one show, one hide");
+assert(coverStillLines.every(line => line.portrait_only === true), "sumi cover: portrait-only still");
+assert(PORTRAIT_STILLS.has(sumiCg), `${sumiCg}: registered for the vertical look`);
 // 絵が届くまで（PENDING_PORTRAIT_STILLS）は URL を返さず、立ち絵のまま読む（404 と空の絵の枠を出さない）。ほかの縦の絵には効かない。
 // 絵を remake/img/cgs/portrait/ に置いたら、PENDING_PORTRAIT_STILLS から外す（外し忘れると、置いた絵が出ないままになるので、ここで止める）。
 const assetExists = rel => {
@@ -169,6 +227,17 @@ const assetExists = rel => {
   // quick CI は画像を sparse-checkout しないので、作業ツリーに無ければ git の索引で確かめる（ch4_beach.mjs と同じ）
   try { execFileSync("git", ["ls-files", "--error-unmatch", rel], { cwd: root, stdio: "ignore" }); return true; } catch { return false; }
 };
+// 修羅場の絵8枚は着地済み（Issue #4690）。外れていても、ファイルが無ければここで止める。
+for (const id of routes.heroine_ids) {
+  const cg = `cg_ch5_shuraba_${id}`;
+  assert(assetExists(`remake/img/cgs/portrait/${cg}.webp`), `${cg}: the art is in the repo`);
+  assert(!PENDING_PORTRAIT_STILLS.has(cg), `${cg}: not pending`);
+  assert.match(portraitStillUrl(cg), new RegExp(`/cgs/portrait/${cg}\\.webp$`), `${cg}: shown in the vertical look`);
+}
+// 締めのスミさんの絵も着地済み（Issue #4690）。
+assert(assetExists(`remake/img/cgs/portrait/${sumiCg}.webp`), `${sumiCg}: the art is in the repo`);
+assert(!PENDING_PORTRAIT_STILLS.has(sumiCg), `${sumiCg}: not pending`);
+assert.match(portraitStillUrl(sumiCg), new RegExp(`/cgs/portrait/${sumiCg}\\.webp$`), `${sumiCg}: shown in the vertical look`);
 for (const cg of PENDING_PORTRAIT_STILLS) {
   assert(PORTRAIT_STILLS.has(cg), `${cg}: pending only for a registered still`);
   assert.equal(portraitStillUrl(cg), null, `${cg}: no URL until the art arrives`);

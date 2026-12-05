@@ -58,6 +58,12 @@ const GRADES = ["D", "C", "B", "A", "S", "SS", "SSS"]; // 本編の制作ラン�
 // 工程の結果の札（common.js の resultCard。パネルの中の .result-card）は作る場面の上に写す
 const FX_BLOCKERS = ".gboard, .reel-intro, .lime-coach, .kuji-overlay";
 const CONTROLS = "button, input, select, textarea, a[href]";
+// 導入「SHISHA MAKE START」を見せ終えた作業台（一台につき一度。小窓などで作る場面を離れて戻っても繰り返さない・#4841）
+const introducedBenches = new WeakSet();
+// css/look-vertical-craft.css の .vtc-intro の動きの長さ。消すのは題が去り終えた時（vtc-intro-leave の animationend）で、時間で消すのは動きが走らない時の保険（#4914）
+const INTRO_MS = 1400;
+// 導入の火の粉（上の金の線から上がる小さな光・#4914）。線の上の位置（%）・大きさ・遅れ（秒）・横の流れ（u）は毎回同じ
+const INTRO_SPARKS = [[12, 1.6, 0.52, -0.9], [26, 1.1, 0.62, 0.5], [39, 1.8, 0.56, -0.4], [61, 1.2, 0.66, 0.8], [74, 1.7, 0.54, 0.3], [88, 1.2, 0.6, -0.6]];
 
 // 工程の並びの絵記号（試作の ICONS と同じ 24×24 の線画）。本編の工程（craft/progress.js の PHASES）ごと
 const STEP_ICONS = {
@@ -192,7 +198,23 @@ export function createCraftScene(frame) {
   const count = el("b.vtc-count", { hidden: true, "aria-live": "assertive", dataset: { test: "vt-craft-count" } });
   const comments = el("div.vtc-comments", { "aria-hidden": "true" });
   const mirroredComments = new Map();
-  const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, rank, thermo.root, count, body, comments, result, spotlight.root]);
+  // 作りパートに入る時の導入（#4841・#4914 で「火入れ」に作り直し）。押す操作は塞がず、説明のスポットライトよりも上に一瞬だけ重ねる。
+  // 火種が灯り、光の線が左右へ走って上下2本の金の線に割れ、その間に明朝の題が一字ずつ立ち、火の粉と煙を残して上へ薄れる
+  const intro = el("div.vtc-intro", { hidden: true, role: "img", "aria-label": "シーシャメイク スタート", dataset: { test: "vt-craft-intro" } }, [
+    el("i.vtc-intro-shade"),
+    el("span.vtc-intro-smoke", [el("i"), el("i"), el("i")]),
+    el("span.vtc-intro-mark", [
+      el("i.vtc-intro-flare"), el("i.vtc-intro-rule.top"), el("i.vtc-intro-rule.bottom"), el("i.vtc-intro-ember"),
+      el("span.vtc-intro-title", [
+        el("b.vtc-intro-kicker", { text: "SHISHA MAKE" }),
+        el("strong.vtc-intro-word", [..."START"].map((ch, i) => el("span", { text: ch, style: { "--i": i } }))),
+      ]),
+      el("span.vtc-intro-sparks", INTRO_SPARKS.map(([x, size, delay, drift]) =>
+        el("i", { style: { "--x": `${x}%`, "--s": size, "--d": `${delay}s`, "--dx": drift } }))),
+    ]),
+  ]);
+  let introTimer = 0;
+  const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, rank, thermo.root, count, body, comments, result, spotlight.root, intro]);
 
   let bench = null, view = null, viewDef = null, panel = null, content = null;
   let rankGrade = "", rankMotion, countMotion;
@@ -202,6 +224,8 @@ export function createCraftScene(frame) {
 
   const kit = { relay: relayTap, hold: holdButton, icon: craftIcon, img: IMG };
 
+  const hideIntro = () => { clearTimeout(introTimer); intro.hidden = true; };
+  intro.addEventListener("animationend", (event) => { if (event.animationName === "vtc-intro-leave") hideIntro(); });
   help.addEventListener("click", () => {
     const summary = liveGuide()?.querySelector(":scope > summary");
     if (summary) relayTap(summary);
@@ -386,6 +410,19 @@ export function createCraftScene(frame) {
     }
   }
 
+  /** 作業台に初めて縦の作る場面を写した時に一度だけ、導入を流す（読み込みの画面が消えて作業台が見えてから）。 */
+  function syncIntro() {
+    if (!bench || introducedBenches.has(bench)) return;
+    introducedBenches.add(bench);
+    clearTimeout(introTimer);
+    intro.hidden = true;
+    void intro.offsetWidth; // 前の一台の導入が残っていても、動きを頭から
+    intro.hidden = false;
+    // 作業台の絵を組む間は最初のコマが遅れ、動きの始まりが表示を頼んだ時刻より 0.3〜0.9 秒後ろへずれる（#4914 で実測）。
+    // 頼んだ時刻から数えて消すと題が立つ前に切れるので、消すのは題が去り終えた時。裏のタブなどで動きが走らない時だけ、倍の時間で消す
+    introTimer = setTimeout(hideIntro, INTRO_MS * 2);
+  }
+
   function syncBackground() {
     if (backgroundObserver.takeRecords().length) backgroundDirty = true;
     if (!backgroundDirty) return;
@@ -409,6 +446,7 @@ export function createCraftScene(frame) {
     syncComments();
     content = nextContent;
     if (!bench || !view) return;
+    syncIntro();
     syncSteps();
     syncRank();
     view.sync(panel, bench);
@@ -442,7 +480,7 @@ export function createCraftScene(frame) {
       backgroundObserver.observe(document.body, { attributeFilter: ["data-weather", "data-weather-sky"] });
       sync();
     },
-    leave() { backgroundObserver.disconnect(); rankMotion?.cancel(); countMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
+    leave() { hideIntro(); backgroundObserver.disconnect(); rankMotion?.cancel(); countMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
     sync,
     relayout() { backgroundDirty = true; spotlight.relayout(); },
     dir() {}, a() {}, chip() {}, tap() {},

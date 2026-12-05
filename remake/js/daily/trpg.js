@@ -63,8 +63,8 @@ export async function openTrpgBar({ nightBusy = () => false } = {}) {
     && `${owner.chapter}:${owner.day}:${owner.slot}` === visitStamp;
   if (!knowsTrpgBar(owner) || owner.phase !== "daily") return { completed: false };
   const { save } = await import("../core/state.js");
-  const [{ el }, { layers, showScreen, enterScene, toast, withSceneLoading }, { playBgm }, { mountTrpgCampaign }, { showHud }, { on }] = await Promise.all([
-    import("../core/util.js"), import("../core/ui.js"), import("../core/audio.js"),
+  const [{ el }, { layers, showScreen, enterScene, toast, withSceneLoading }, { refreshPlaceCue }, { playBgm }, { mountTrpgCampaign }, { showHud }, { on }] = await Promise.all([
+    import("../core/util.js"), import("../core/ui.js"), import("../core/transitions.js"), import("../core/audio.js"),
     import("../trpg/campaign-view.js"), import("./hud.js"), import("../core/bus.js"),
   ]);
   if (!currentVisit()) return { completed: false };
@@ -78,6 +78,7 @@ export async function openTrpgBar({ nightBusy = () => false } = {}) {
   window.addEventListener("pagehide", cancel, { once: true });
   try {
     showHud(false);
+    refreshPlaceCue("trpg_bar");
     await Promise.all([
       enterScene(CITY_BACKGROUNDS.trpg),
       withSceneLoading(withMinigameStyles("trpg", abort.signal), "場面を準備しています…", { signal: abort.signal }),

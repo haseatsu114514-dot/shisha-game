@@ -7,6 +7,10 @@
 //   3. いまやること（案内の1行）を、フロアのすぐ下へ写す（皿へ寄っている間、真ん中の案内は窓の外になるので）。
 // ?shot=a|b|mix は、一覧（PC）に並べる止め絵（寄る先を固定し、遊び方の板を閉じる）。
 const params = new URLSearchParams(location.search);
+let focusForTutorial = () => {};
+
+export function setTutorialFocus(target) { focusForTutorial(target); }
+
 if (['portrait', 'auto'].includes(params.get('layout'))) {
   const root = document.documentElement, stage = document.getElementById('dj-stage'), $ = id => document.getElementById(id);
   const previousDensity = root.dataset.density; // 字と押す所は、本編のスマホ向けの大きさ（style.css の phone density）を土台にする
@@ -47,10 +51,12 @@ if (['portrait', 'auto'].includes(params.get('layout'))) {
   copyCoach();
 
   const shot = params.get('shot'), forced = { a: 'a', b: 'b', mix: 'wide' }[shot] || null;
+  let tutorialFocus = null;
   const shown = key => !$(key).hidden;
   /** いま寄る先。 */
   function focus() {
     if (forced) return forced;
+    if (tutorialFocus) return tutorialFocus;
     if (shown('pick') || $('score-result').childElementCount) return 'wide';
     // つなぎの最中は真ん中（横フェーダー）。拍がズレても皿へは寄らず、横フェーダーのすぐ上の ◀・▶（ズレ直しのボタン・VPG15）で直す
     if (shown('guide')) return 'wide';
@@ -64,14 +70,15 @@ if (['portrait', 'auto'].includes(params.get('layout'))) {
     return 'a'; // 始める前は左の皿（最初の ▶）
   }
   const sync = () => { const next = focus(); if (stage.dataset.focus !== next) stage.dataset.focus = next; };
+  focusForTutorial = target => {
+    tutorialFocus = target;
+    stage.toggleAttribute('data-tutorial-focus', Boolean(target));
+    sync();
+  };
   const watch = new MutationObserver(sync);
   for (const id of ['pick', 'guide', 'jog-arrows-a', 'jog-arrows-b', 'point-play-a', 'point-play-b', 'deck-a', 'deck-b'])
     watch.observe($(id), { attributes: true, attributeFilter: ['hidden', 'data-role', 'data-playing'] });
   watch.observe($('score-result'), { childList: true });
   sync();
-  if (forced) { // 止め絵: 触れない・遊び方の板は閉じる
-    root.dataset.fixed = '';
-    const close = () => { if (!$('howto').hidden) $('help').click(); };
-    setTimeout(close, 300); setTimeout(close, 1200);
-  }
+  if (forced) root.dataset.fixed = ''; // 止め絵は触れない
 }

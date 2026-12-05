@@ -50,7 +50,7 @@ async function fixture() {
   await entry.evaluate();
   const ns = p => modules.get(p).namespace;
   const core=ns('core/state.js'), stats=ns('core/stats.js');
-  const fresh=() => { const s=core.newGame(); Object.assign(s,{phase:'daily',day:8,slot:0,seed:4}); Object.assign(s.met,{hiyori:true,naru:true,adam:true,minto:true}); Object.assign(s.flags,{_hiyori_meeting_done:true,_hiyori_sumi_message_done:true,_hiyori_message_delivered:true,_hiyori_cracks_done:true,_hiyori_clockout_done:true}); return s; };
+  const fresh=() => { const s=core.newGame(); Object.assign(s,{phase:'daily',day:8,slot:1,seed:4}); Object.assign(s.met,{hiyori:true,naru:true,adam:true,minto:true}); Object.assign(s.flags,{_hiyori_meeting_done:true,_hiyori_sumi_message_done:true,_hiyori_message_delivered:true,_hiyori_cracks_done:true,_hiyori_clockout_done:true}); return s; };
   fresh();
   return { core, stats, fresh, db, plays, events, memory, stages: ns('core/affinity-stages.js'), spots: ns('daily/spots.js'), hiyori: ns('daily/hiyori.js'), util: ns('core/util.js'), bonds: ns('daily/bonds.js'), samechan: ns('daily/samechan.js'), romance: ns('daily/romance.js'), sharkBond: ns('daily/samechan-bonds.js'), setRain: value => rainy=value, setPlay: fn => playImpl=fn,
     tick: () => { for (const [id,fn] of [...timers]) { timers.delete(id); fn(); } },
@@ -156,7 +156,7 @@ await check('invitation tonari closure unmets slot and daily cap preserve origin
   const original=JSON.stringify(s);s.pendingInvite={sender:'hiyori',day:s.day};assert.equal(f.hiyori.hiyoriShopLocation(),null);
   delete s.pendingInvite;s.flags._hiyori_tonari_return_done=true;assert.equal(f.hiyori.hiyoriShopLocation(),null);
   delete s.flags._hiyori_tonari_return_done;s.flags._hiyori_encounter_day=`1:${s.day}`;assert.equal(f.hiyori.hiyoriShopLocation(),null);
-  delete s.flags._hiyori_encounter_day;s.slot=2;assert.equal(f.hiyori.hiyoriShopLocation(),null);s.slot=0;
+  delete s.flags._hiyori_encounter_day;s.slot=2;assert.equal(f.hiyori.hiyoriShopLocation(),null);s.slot=1;
   const naru=f.spots.allSpots().find(p=>p.id==='naru');s.day=3;assert(f.spots.isClosed(naru));assert.notEqual(f.hiyori.hiyoriShopLocation(),'naru');
   delete s.met.naru;assert.equal(f.spots.shortNormalVisit(naru),false);
   assert(original.length>0);

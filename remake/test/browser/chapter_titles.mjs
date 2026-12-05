@@ -141,6 +141,9 @@ await suite('chapter-titles', async check => {
     const entry = (await entries(page)).find(x => x.chapter === 4);
     await start(page, entry); await seen;
     assert.equal(await page.locator('.chapter-card').count(), 0, 'Undecoded title obscured the game');
+    // #4872: カードが無い読込中も、シールドの暗い幕が下の通常UIを隠していること
+    const shieldBg = await page.locator('.chapter-title-shield').evaluate(node => getComputedStyle(node).backgroundColor);
+    assert.equal(shieldBg, 'rgb(6, 4, 10)', 'Shield must cover the UI while the title image loads');
     assert.equal(await page.evaluate(() => window.titleFinished), false);
     release(); await page.locator('.chapter-card.show').waitFor();
     // 表示開始から計る。drawn()は演出アニメの完了まで待つので、その後からでは残り時間を測れない。

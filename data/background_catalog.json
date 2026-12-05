@@ -532,6 +532,34 @@
    "prompt": "tools/bg_prompts.txt の「市街地マップの描き直し（2026-12-03）」",
    "note": "既存の夕景を構図の基準に、植栽を整理して遠景に段状の塔を加えた版。"
   },
+  "bg_dubai_map_tall_day.webp": {
+   "place": "dubai_map_tall",
+   "time": "day",
+   "weather": "",
+   "size": [
+    2048,
+    2048
+   ],
+   "luma": 119,
+   "blob": "c551942644d466968f05a15ec08e43b828dab9a2",
+   "accepted": "2026-12-05 #4888 オーナー「マップはおすすめので確定」: 縦画面の地図だけで使う正方形 2048x2048（横画面・会話の背景は 16:9 の地図のまま）",
+   "prompt": "Grok GenerateImage（#4888）。1024x1024 を Lanczos で 2048x2048 に拡大し、build_images.py と同じ品質（昼58・夜56）の WebP にした。 第4章 ドバイ 昼（#4888 v4 候補c・文字消し済み）。1章 v3-5 の画風・縮尺を参照に新規生成。",
+   "note": "バージュ・ハリファ風の超高層・帆の形のホテル・額縁の門・風の塔の旧市街・アブラの浮かぶクリーク。ラクダのコースと砂丘は描かず、左下に砂漠へ出る道。ピンは remake/js/looks/vertical/map-places.js の SQUARE_PINS（正方形の百分率）。昼と夜は同じ構図・同じ座標。"
+  },
+  "bg_dubai_map_tall_dusk.webp": {
+   "place": "dubai_map_tall",
+   "time": "dusk",
+   "weather": "",
+   "size": [
+    2048,
+    2048
+   ],
+   "luma": 100,
+   "blob": "6d2772f80c523b931ca93041d27cbd3e1185f5e1",
+   "accepted": "2026-12-05 #4888 オーナー「マップはおすすめので確定」: 縦画面の地図だけで使う正方形 2048x2048（横画面・会話の背景は 16:9 の地図のまま）",
+   "prompt": "Grok GenerateImage（#4888）。1024x1024 を Lanczos で 2048x2048 に拡大し、build_images.py と同じ品質（昼58・夜56）の WebP にした。 第4章 ドバイ 夕景。候補c の昼を主参照に、同じ構図で照明だけ夕方にした版（ずれ確認済み）。夜の行動枠で使う（bg_dubai_map_dusk と同じ役）。",
+   "note": "ゲームのドバイの夜枠は夕景を使うので、夜の正方形は入れていない。ピンは remake/js/looks/vertical/map-places.js の SQUARE_PINS（正方形の百分率）。昼と夜は同じ構図・同じ座標。"
+  },
   "bg_dubai_sheikh_residence.png": {
    "place": "dubai_sheikh_residence",
    "time": "",
@@ -900,11 +928,11 @@
     2048,
     2048
    ],
-   "luma": 154,
-   "blob": "65d57b28c3f265f26f366ac2ddc8f655e6292e60",
-   "accepted": "2026-12-05 MSV07 オーナー「全体にしたときに縦幅の余白を埋めたい」: 縦画面の地図だけで使う正方形 2048x2048（16:9 の地図を縦の真ん中 21.875〜78.125% に置き、上下を描き足した。横画面・会話の背景は 16:9 の bg_osu_map_day/night のまま）",
-   "prompt": "asset_sources/map-osu-regen-4772/regen.py の tall（記録は originals/log.jsonl）",
-   "note": "bg_osu_map_day の上へ高架の線路と川の続き・オフィスやマンションの街区・小さな公園、下へ住宅街・遊び場・小さな運河と歩道橋を描き足した昼版。真ん中の帯は bg_osu_map_day と同じ絵で、ずれは0px。緑は本物の繁華街らしく少なく、木は公園・寺社の境内・川沿い・広い通りの並木だけ（道や広場・屋上・店先に立つ丸い木は描かない。2026-12-05 オーナー「謎植物多い」MSV08）。"
+   "luma": 125,
+   "blob": "1b19a57fe369dfeb4d0f0fc800ce2d2b2e24e5eb",
+   "accepted": "2026-12-05 オーナー「電車なし店やや大きめがいい感じ / これ採用」（#4888 v3-5）",
+   "prompt": "Grok GenerateImage（#4888 第3弾 v3-5）。参照は guide_day.png と osu-sakae-map-remaster-v1 day/source.png。1024x1024 を Lanczos で 2048x2048 に拡大し、build_images.py と同じ品質58の WebP にした。",
+   "note": "縦画面の昼の正方形地図（第1章）。街が画面全体に広がる構図。ピンは remake/js/looks/vertical/map-places.js の SQUARE_PINS（正方形の百分率）。昼と夜は同じ構図・同じ座標。16:9 の bg_osu_map_day は未変更。高架下の川は現行より弱い。店はやや大きめ（採用理由）。"
   },
   "bg_osu_map_tall_night.png": {
    "place": "osu_map_tall",
@@ -914,11 +942,11 @@
     2048,
     2048
    ],
-   "luma": 102,
-   "blob": "812419a251af4eeaabc3d7495fad9c0809095201",
-   "accepted": "2026-12-05 MSV07 オーナー「全体にしたときに縦幅の余白を埋めたい」: 縦画面の地図だけで使う正方形 2048x2048（16:9 の地図を縦の真ん中 21.875〜78.125% に置き、上下を描き足した。横画面・会話の背景は 16:9 の bg_osu_map_day/night のまま）",
-   "prompt": "asset_sources/map-osu-regen-4772/regen.py の night（--night-ref night_15.png。記録は originals/log.jsonl）",
-   "note": "正方形の昼版と同じ構図・同じ画素数で、照明だけ夜にした版（照明の手本は bg_osu_map_night）。"
+   "luma": 67,
+   "blob": "ecebbd63ecaea9da6ec1b79e1d396196be2e152d",
+   "accepted": "2026-12-05 #4888 オーナー「マップはおすすめので確定」: 縦画面の地図だけで使う正方形 2048x2048（横画面・会話の背景は 16:9 の地図のまま）",
+   "prompt": "Grok GenerateImage（#4888）。1024x1024 を Lanczos で 2048x2048 に拡大し、build_images.py と同じ品質（昼58・夜56）の WebP にした。 第1章 夜（#4888 ch1-night-2）。昼 v3-5 を参照に、同じ構図で照明だけ夜にした版（ずれ確認済み）。",
+   "note": "昼 v3-5 と同じ構図の夜。窓と店先の明かりを強め、地図が読める明るさ。ピンは remake/js/looks/vertical/map-places.js の SQUARE_PINS（正方形の百分率）。昼と夜は同じ構図・同じ座標。"
   },
   "bg_ramen_counter_night.png": {
    "place": "ramen_counter",
@@ -1220,6 +1248,34 @@
    "prompt": "tools/bg_prompts.txt の「市街地マップの描き直し（2026-12-03）」",
    "note": "昼版の駅・高架・給水塔・公園を同じ配置で夜の照明にした版。"
   },
+  "bg_tokyo_map_tall_day.png": {
+   "place": "tokyo_map_tall",
+   "time": "day",
+   "weather": "",
+   "size": [
+    2048,
+    2048
+   ],
+   "luma": 119,
+   "blob": "dcc05f3d736f5584e8a48d5b9a50ad665bef5ea2",
+   "accepted": "2026-12-05 #4888 オーナー「マップはおすすめので確定」: 縦画面の地図だけで使う正方形 2048x2048（横画面・会話の背景は 16:9 の地図のまま）",
+   "prompt": "Grok GenerateImage（#4888）。1024x1024 を Lanczos で 2048x2048 に拡大し、build_images.py と同じ品質（昼58・夜56）の WebP にした。 第3章 東京 昼（#4888 v3 候補a）。1章 v3-5 の画風・縮尺を参照に新規生成。",
+   "note": "赤れんがの駅・高架・オフィス街・池と弁天堂のある細かい街。ピンは remake/js/looks/vertical/map-places.js の SQUARE_PINS（正方形の百分率）。昼と夜は同じ構図・同じ座標。"
+  },
+  "bg_tokyo_map_tall_night.png": {
+   "place": "tokyo_map_tall",
+   "time": "night",
+   "weather": "",
+   "size": [
+    2048,
+    2048
+   ],
+   "luma": 73,
+   "blob": "2786b02a4ba7be9445139f24f55c0d26b5e7448f",
+   "accepted": "2026-12-05 #4888 オーナー「マップはおすすめので確定」: 縦画面の地図だけで使う正方形 2048x2048（横画面・会話の背景は 16:9 の地図のまま）",
+   "prompt": "Grok GenerateImage（#4888）。1024x1024 を Lanczos で 2048x2048 に拡大し、build_images.py と同じ品質（昼58・夜56）の WebP にした。 第3章 東京 夜（night2）。候補a の昼を主参照に、同じ構図で照明だけ夜にした版（ずれ確認済み）。",
+   "note": "現行の夜（bg_tokyo_map_night）と同じくらいの明るさ。ピンは remake/js/looks/vertical/map-places.js の SQUARE_PINS（正方形の百分率）。昼と夜は同じ構図・同じ座標。"
+  },
   "bg_tokyo_park_day.png": {
    "place": "tokyo_park",
    "time": "day",
@@ -1472,6 +1528,34 @@
    "prompt": "tools/bg_prompts.txt の「市街地マップの描き直し（2026-12-03）」",
    "note": "駅と交差点の位置を昼版と揃え、夜の照明とした版。"
   },
+  "bg_widehanga_map_tall_day.webp": {
+   "place": "widehanga_map_tall",
+   "time": "day",
+   "weather": "",
+   "size": [
+    2048,
+    2048
+   ],
+   "luma": 125,
+   "blob": "5e6434cb2747658e485fe4d4081ea5c001b0f8a9",
+   "accepted": "2026-12-05 #4888 オーナー「マップはおすすめので確定」: 縦画面の地図だけで使う正方形 2048x2048（横画面・会話の背景は 16:9 の地図のまま）",
+   "prompt": "Grok GenerateImage（#4888）。1024x1024 を Lanczos で 2048x2048 に拡大し、build_images.py と同じ品質（昼58・夜56）の WebP にした。 第2章 柚ヶ谷 昼（#4888 v3 候補b）。1章 v3-5 の画風・縮尺を参照に新規生成。",
+   "note": "駅・ガラスの塔・丸い百貨店・スクランブル交差点のある細かい街。スポットは周りと同じ大きさの建物で看板で見分ける。屋上の小さな英字が一つ残る（Dr.fookah の建物）。ピンは remake/js/looks/vertical/map-places.js の SQUARE_PINS（正方形の百分率）。昼と夜は同じ構図・同じ座標。"
+  },
+  "bg_widehanga_map_tall_night.webp": {
+   "place": "widehanga_map_tall",
+   "time": "night",
+   "weather": "",
+   "size": [
+    2048,
+    2048
+   ],
+   "luma": 95,
+   "blob": "02afb2bbfdf326676ca47c4560b5a36e3d17d6d4",
+   "accepted": "2026-12-05 #4888 オーナー「マップはおすすめので確定」: 縦画面の地図だけで使う正方形 2048x2048（横画面・会話の背景は 16:9 の地図のまま）",
+   "prompt": "Grok GenerateImage（#4888）。1024x1024 を Lanczos で 2048x2048 に拡大し、build_images.py と同じ品質（昼58・夜56）の WebP にした。 第2章 柚ヶ谷 夜。候補b の昼を主参照に、同じ構図で照明だけ夜にした版（ずれ確認済み）。",
+   "note": "現行の夜（bg_widehanga_map_night）に近い明るさ。ピンは remake/js/looks/vertical/map-places.js の SQUARE_PINS（正方形の百分率）。昼と夜は同じ構図・同じ座標。"
+  },
   "bg_widehanga_station_day.webp": {
    "place": "widehanga_station",
    "time": "day",
@@ -1556,17 +1640,18 @@
    "blob": "54bf28802458c9abb777188f20e355f5897b6251",
    "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
   },
-  "bg_yuzugaya_sento.webp": {
+  "bg_yuzugaya_sento.png": {
    "place": "yuzugaya_sento",
    "time": "",
    "weather": "",
    "size": [
-    1280,
-    720
+    1672,
+    941
    ],
-   "luma": 97,
-   "blob": "3d4259ddbb2230e56bed779120d555ebe73ef5d2",
-   "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
+   "luma": 95,
+   "blob": "b3209e0a009e2ec707bfaddbdc892417405d1981",
+   "prompt": "tools/bg_prompts.txt 湯処 柚の庭",
+   "note": "木造の大浴場。富士山の壁画、泡風呂、青い水風呂、サウナ、露天の岩風呂を描く。ImageGenの原画の寸法で採用。"
   },
   "bg_yuzugaya_shop.webp": {
    "place": "yuzugaya_shop",
