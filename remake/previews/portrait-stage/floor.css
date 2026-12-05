@@ -221,7 +221,7 @@
 .fl-guest-top .fl-wish:has(.fl-again) { margin-left: 0.6rem; }
 .fl-guest-name { flex: 0 1 auto; min-width: 0; font-size: 1.76rem; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fl-guest-top .fl-wish, .fl-guest-top .fl-need { flex: none; height: 2.7rem; padding: 0 1.1rem 0 0.8rem; font-size: 1.46rem; box-shadow: none; } .fl-guest-top .fl-wish .ic, .fl-guest-top .fl-need .ic { font-size: 1.7rem; }
-.fl-guest-top .fl-wish.long { white-space: nowrap; padding: 0 0.95rem 0 0.7rem; line-height: 1; } .fl-guest-top .fl-again { left: -0.5rem; top: -0.5rem; width: 1.6rem; height: 1.6rem; }
+.fl-guest-top .fl-wish.long { white-space: nowrap; padding: 0 0.95rem 0 0.7rem; font-size: 1.18rem; line-height: 1; } .fl-guest-top .fl-again { left: -0.5rem; top: -0.5rem; width: 1.6rem; height: 1.6rem; }
 .fl-guest-top .fl-need[data-tone="wait"], .fl-guest-top .fl-need[data-tone="idle"] { --c: #ffffff26; color: #ffffffd9; } .fl-guest-top .fl-need[data-tone="fever"] { --c: #c9a6ff; }
 .fl-guest-top em { margin-left: auto; flex: none; display: flex; align-items: center; gap: 0.3rem; font-style: normal; font-size: 1.6rem; font-weight: 700; color: var(--gold); } .fl-guest-top em .ic { font-size: 1.7rem; }
 /* 用件がある席（まだ聞いていない）は、呼び名の下に用件の札（会計は金額も） */
