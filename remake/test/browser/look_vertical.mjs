@@ -2248,9 +2248,11 @@ await suite("look_vertical", async (check) => {
     const guide = shell.locator(t("vt-craft-tut"));
     const close = guide.locator(t("vt-craft-tut-go"));
     await guide.waitFor();
-    await expectSpot(page, { index: 1, count: 2, target: t("dodge-pad"), say: "ハートは画面やスティックのドラッグで動かせる" });
+    await expectSpot(page, { index: 1, count: 3, target: t("dodge-pad"), say: "ハートは画面やスティックのドラッグで動かせる" });
     await nextSpot(page);
-    await expectSpot(page, { index: 2, count: 2, target: t("dodge-refresh"), say: "雑念が迫ったらリフレッシュだ", last: true });
+    await expectSpot(page, { index: 2, count: 3, target: t("dodge-precision"), say: "精密でゆっくり動ける、もう一度押せば元に戻る" });
+    await nextSpot(page);
+    await expectSpot(page, { index: 3, count: 3, target: t("dodge-refresh"), say: "囲まれたらリフレッシュで周りの雑念を払え", last: true });
     const button = await close.boundingBox(), frame = await shell.boundingBox();
     assert(button && frame && button.x >= frame.x && button.y >= frame.y
       && button.x + button.width <= frame.x + frame.width && button.y + button.height <= frame.y + frame.height,
@@ -2569,7 +2571,8 @@ await suite("look_vertical", async (check) => {
     const start = async (temp, rainy = false, mix = { vanilla: 12 }, setup = {}) => {
       await runCraftStep(page, {
         module: "./js/craft/pull.js", fn: "runPull", mode: "rehearsal",
-        setup: { mix, steam: { temp, score: 100 }, environment: { rainy }, ...setup },
+        // 既存の目盛りの境界は、元の帯幅を使う★5で検査する。
+        setup: { mix, steam: { temp, score: 100 }, environment: { rainy }, masteryAtStart: { vanilla: 60, mint: 60 }, ...setup },
       });
       await page.locator(t("pull-stop") + ":enabled").waitFor({ state: "attached" });
     };
@@ -2740,6 +2743,9 @@ await suite("look_vertical", async (check) => {
     assert.equal(await platinum.count(), 2, "both platinum cells can meet the rainbow at the spokes");
 
     const vanillaHeight = await barHeight();
+    await start(.706, false, { mint: 12 }, { masteryAtStart: {} });
+    await windowOf();
+    assert(Math.abs(await barHeight() - 2 * .84 * vanillaHeight) < .1, "at first use the visible rainbow is 84% of the mastered width");
     await start(.706, false, { mint: 12 });
     const [doubleFrom, doubleTo] = await windowOf(2);
     assert(Math.abs(await barHeight() - 2 * vanillaHeight) < .1, "the drawn bar is twice as tall");

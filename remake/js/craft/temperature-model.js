@@ -1,12 +1,14 @@
 // 全工程で共有するゲーム内の実効温度帯。位置と許容幅を独立に計算する。
 import { SHAPES, SHAPE_IDS, hagalSpec, rokuroShape } from "../core/rokuro.js";
 import { DB } from "../core/data.js";
+import { flavorFamily, mixMasteryProfile } from "../core/flavor-mastery.js";
 import { leafDamageRatio, LEAF_DAMAGE } from "./flavor-life.js";
 import { coalCount, coalWarmth } from "./coals.js";
 
 // 基準帯は互換用の読み取り専用定数。一台の配合で上書きしない。
 /** 本番の適温帯と採点の最適温帯にかかる幅の倍率。IDEAL・OPTIMAL は温度計を写すための基準。 */
 export const BAND_TIGHTNESS = 0.7;
+const STARTING_BAND_WIDTH = 0.84;
 const SERVING_HEAT_SHIFT = .055;
 const GREEN_RESERVE = .36;
 export const IDEAL = Object.freeze([0.42, 0.66]);
@@ -45,7 +47,7 @@ const bandCache = new WeakMap();
 let defaultBands;
 
 // 配合画面では同じオブジェクトの g を直接変更する。帯に使う葉の定義も含め、内容を照合する。
-function sameBandMix(mix, inputs, flavorById) {
+function sameBandMix(mix, inputs, flavorById, masteryAtStart) {
   let index = 0;
   for (const id in mix) {
     if (!Object.hasOwn(mix, id)) continue;
@@ -54,31 +56,38 @@ function sameBandMix(mix, inputs, flavorById) {
     const previous = inputs[index++];
     if (previous?.id !== id || previous.grams !== grams) return false;
     const flavor = flavorById?.[id];
+    const family = flavorFamily(id, flavorById);
     if (!Object.is(flavor?.heat_tolerance, previous.tolerance) || !Object.is(flavor?.maker, previous.maker)
-      || !Object.is(flavor?.thermal_expression?.quality, previous.quality)) return false;
+      || !Object.is(flavor?.thermal_expression?.quality, previous.quality)
+      || family !== previous.family || !Object.is(masteryAtStart?.[family], previous.experience)) return false;
   }
   return index === inputs.length;
 }
 
-/** 未知の葉・不正な耐熱性は倍率1。空配合は互換用の標準帯と未選択フラグを返す。 */
+/** 未知の葉・不正な耐熱性は倍率1。空配合は初期の標準帯と未選択フラグを返す。 */
 export function temperatureBands(cs, flavorById = DB.flavorById) {
+  flavorById ??= {};
   if (cs == null) return defaultBands ??= computeBands(cs, [], 0, flavorById);
-  const { mix, equip, mode, leaf } = cs;
+  const { mix, equip, mode, leaf, masteryAtStart } = cs;
   const damage = leafDamageRatio(leaf);
   const bowl = equip?.bowl, hms = equip?.hms, charcoal = equip?.charcoal;
   const cached = bandCache.get(cs);
-  // 実温度は帯との比較に使う。帯の境界は傷み・配合・機材・モードで決まる。
+  // 帯の境界は傷み・配合・制作開始時の熟練度・機材・モードで決まる。
   if (cached && cached.damage === damage && cached.mode === mode && cached.bowl === bowl
     && cached.hms === hms && cached.charcoal === charcoal && cached.coals.length === coalCount(cs)
     && cached.coals.every((id, i) => id === cs.coalTypes?.[i])
-    && sameBandMix(mix, cached.inputs, flavorById)) return cached.bands;
+    && sameBandMix(mix, cached.inputs, flavorById, masteryAtStart)) return cached.bands;
 
   const mixGrams = mixEntries(mix);
   const bands = computeBands(cs, weightedMix(mixGrams), damage, flavorById);
   if (Object(cs) === cs) {
     const inputs = mixGrams.map(([id, grams]) => {
       const flavor = flavorById?.[id];
-      return { id, grams, tolerance: flavor?.heat_tolerance, maker: flavor?.maker, quality: flavor?.thermal_expression?.quality };
+      const family = flavorFamily(id, flavorById);
+      return {
+        id, grams, tolerance: flavor?.heat_tolerance, maker: flavor?.maker, quality: flavor?.thermal_expression?.quality,
+        family, experience: masteryAtStart?.[family],
+      };
     });
     const coals = Array.from({ length: coalCount(cs) }, (_, i) => cs.coalTypes?.[i]);
     bandCache.set(cs, { damage, mode, bowl, hms, charcoal, coals, inputs, bands });
@@ -112,18 +121,20 @@ function computeBands(cs, entries, damage, flavorById) {
   const damageScale = 1 - LEAF_DAMAGE.bandNarrow * damage * damageResist;
   // 本番では適温帯と採点の最適温帯を狭める。レッスンは幅を広く取る。
   const tightness = cs?.mode === "tutorial" ? 1 : BAND_TIGHTNESS;
+  const { progress } = mixMasteryProfile({ flavorMastery: cs?.masteryAtStart }, cs?.mix, flavorById);
+  const masteryWidth = STARTING_BAND_WIDTH + (1 - STARTING_BAND_WIDTH) * progress;
   const baseHalfIdeal = .12 * tightness * totalWidthScale * damageScale;
-  const halfOptimal = .05 * tightness * totalWidthScale * damageScale;
-  // 適温を広げても危険の手前に収める。
+  const halfOptimal = .05 * tightness * totalWidthScale * damageScale * masteryWidth;
+  // 上限を危険の手前に収めてから、熟練度に応じて全ての帯を中心から同じ割合で縮める。
   const extraIdeal = Math.min(baseHalfIdeal * .18, Math.max(0, DANGER_TEMP - (center + baseHalfIdeal) - 1e-6));
-  const halfIdeal = baseHalfIdeal + extraIdeal;
+  const halfIdeal = (baseHalfIdeal + extraIdeal) * masteryWidth;
   // 表情対応の葉だけをグラム比で反映。少量を足して全配合の中央狙いを消せない。
   const expressionWeight = entries.reduce((sum, [id, w]) =>
     sum + (flavorById?.[id]?.thermal_expression?.quality === "range" ? w : 0), 0);
   // 表情を作り分ける葉が多いほど虹を広げる。
   const spread = expressionWeight >= .999 ? 1 : Math.min(1, .4 * expressionWeight / (1 - expressionWeight));
   // 虹と白金を適温の中央に揃え、上下に同じ幅の緑を残す。
-  const maxHalfRainbow = (halfIdeal - baseHalfIdeal * GREEN_RESERVE) / 3;
+  const maxHalfRainbow = (halfIdeal - baseHalfIdeal * masteryWidth * GREEN_RESERVE) / 3;
   const halfRainbow = maxHalfRainbow * (.5 + .5 * spread);
   const rainbow = [center - halfRainbow, center + halfRainbow];
   const platinumWidth = 2 * halfRainbow;
