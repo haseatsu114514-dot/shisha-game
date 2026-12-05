@@ -1,4 +1,6 @@
 // 家の一服を実DOMで操作し、葉・体力・能力端数と保存復帰を検証する。
+// 起動: python3 remake/tools/serve_preview.py --port 8123 --test-source-stage
+// 原本の舞台を操作する回帰。通常プレビューの縦画面では、写しが原本のタブを覆う。
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { suite, assertFits, storageSnapshot } from "./support.mjs";
