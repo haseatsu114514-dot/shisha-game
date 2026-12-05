@@ -26,18 +26,23 @@ function addStock(s, id, grams) {
 const flavorName = id => DB.flavorById?.[id]?.short_name || DB.flavorById?.[id]?.name || id;
 const flavorChapter = id => Number(DB.flavorById?.[id]?.chapter_min) || 1;
 
-/** 報酬の中身を、画面に出す短い言葉の並びにする（例: ["火種2", "経験値150", "10,000円", "カルダモン2箱"]）。 */
-export function rewardParts(reward = {}) {
-  const parts = [];
-  for (const key of ["any", "body", "sense", "wisdom"]) if (reward[key] > 0) parts.push(`${FIRE[key]}${reward[key]}`);
-  if (reward.exp > 0) parts.push(`経験値${reward.exp}`);
-  if (reward.money > 0) parts.push(`${reward.money.toLocaleString("ja-JP")}円`);
-  for (const [id, boxes] of Object.entries(reward.flavors || {})) if (boxes > 0) parts.push(`${flavorName(id)}${boxes}箱`);
-  if (reward.kuji > 0) parts.push(`くじ券${reward.kuji}枚`);
-  return parts;
+/** 一覧の絵と受け取り通知の文面で、報酬の種類・名前・数量を揃える。 */
+export function rewardItems(reward = {}) {
+  const items = [];
+  for (const kind of ["any", "body", "sense", "wisdom"]) {
+    if (reward[kind] > 0) items.push({ kind, text: `${FIRE[kind]}${reward[kind]}` });
+  }
+  if (reward.exp > 0) items.push({ kind: "exp", text: `経験値${reward.exp}` });
+  if (reward.money > 0) items.push({ kind: "money", text: `${reward.money.toLocaleString("ja-JP")}円` });
+  for (const [flavorId, boxes] of Object.entries(reward.flavors || {})) {
+    if (boxes > 0) items.push({ kind: "flavor", flavorId, text: `${flavorName(flavorId)}${boxes}箱` });
+  }
+  if (reward.kuji > 0) items.push({ kind: "kuji", text: `くじ券${reward.kuji}枚` });
+  return items;
 }
+export const rewardParts = reward => rewardItems(reward).map(item => item.text);
 export const rewardText = reward => rewardParts(reward).join("・");
-export const hasReward = reward => rewardParts(reward).length > 0;
+export const hasReward = reward => rewardItems(reward).length > 0;
 
 /** 受け取れるか。{ ok, reason }。reason は受け取れない時に札へ出す言葉。 */
 export function claimStatus(id, ledger = readAwards()) {
