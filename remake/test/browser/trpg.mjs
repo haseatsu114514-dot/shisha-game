@@ -295,18 +295,23 @@ try {
       await page.locator('[data-test="trpg-interpret"]').tap();
       await page.locator('[data-test="trpg-hypothesis-quiet"]').tap();
       await nextLines(page);
+      const tactics = page.locator('[data-test^="trpg-plan-tactic-"]');
+      assert.equal(await tactics.count(), 2);
+      assert.match(await tactics.nth(0).innerText(), /成功で .*のヒント\s+失敗で 入口が混み合う/);
+      assert.match(await tactics.nth(1).innerText(), /成功で .*のヒント\s+失敗で 話が長引く/);
       await twistStep(page);
       const hints = (await snap()).hints;
-      assert.deepEqual(Object.keys(hints).sort(), ["aroma", "seat"], "A successful twist marks one choice in each preparation field");
-      const marked = page.locator('[data-test="trpg-plan-aroma-' + hints.aroma + '"]');
+      assert.deepEqual(Object.keys(hints), ["seat"], "Routing the fishermen to the back earns the seat hint");
+      await page.locator('[data-test="trpg-choice-tab-seat"]').tap();
+      const marked = page.locator('[data-test="trpg-plan-seat-' + hints.seat + '"]');
       assert.equal(await marked.getAttribute("data-hinted"), "true");
       assert.equal(await page.locator('.trpg-choice-cards [data-hinted="true"]').count(), 1);
       assert.match(await marked.locator(".trpg-hint-mark").textContent(), /合わなそう/);
       assert.match(await marked.getAttribute("aria-label"), /GMのヒント/);
-      assert(await inStage('[data-test="trpg-hint-aroma"]'), "The hint tag stays on the stage");
+      assert(await inStage('[data-test="trpg-hint-seat"]'), "The hint tag stays on the stage");
       // 付箋は助言。印の付いた選択肢も選べる。
       await marked.tap();
-      assert.equal((await snap()).plan.aroma, hints.aroma);
+      assert.equal((await snap()).plan.seat, hints.seat);
     });
   // じっくり調べる（目星・TRF14）: seed 9 は、自分の役（観察3）の出目が 14＋13＋3＝30 で成功。違う見立て2つに付箋が付き、本命だけが残る。
   // PCとスマホ横持ちで、札・出目の帯・付箋が卓に収まることも一緒に見る。

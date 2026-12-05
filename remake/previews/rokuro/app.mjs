@@ -11,7 +11,7 @@
 //       … 本編が渡す。単体で開いた時（embed なし・tiers なし）は全部の段を選べて、はじめは初級
 //       ?pilot=auto&shape=tsutsu|wan|hira&rate=1〜6（試験用の自動操縦。上手な人の入力で最後まで挽く）
 //       ?gl=0（立体を使わず 2D で描く）/ ?hq=1（GPU の無い環境でも立体を細かく描く。試験の撮影用）
-import { STEPS, STEP_LABELS, SPEED_BANDS, SHAPES, createThrow, step, throwResult, pilotInput, nearestShape, autoPedal,
+import { STEPS, STEP_LABELS, SPEED_BANDS, SHAPES, WEIGHTS, createThrow, step, throwResult, pilotInput, nearestShape, autoPedal,
   TIERS, TIER_LABEL, ROKURO_CLEAR_GRADE } from './model.mjs';
 import { tierLockNote } from '../../js/core/play-tiers.js';
 import { draw, targetParams, easeParams, spawnSlip, ART } from './render.mjs';
@@ -166,6 +166,13 @@ const PULL_TIPS = {
   lead: '指を少しゆっくり動かす',
   trace: '指と金の輪の高さを合わせる',
 };
+const PRACTICE_TIPS = {
+  center: '回転と押す力を金の帯に保つ',
+  open: '深さが金の帯に届いたら指を離す',
+  pull: '指と金の輪の高さを合わせる',
+  shape: '狙う形の印に合わせて指を離す',
+  cut: '回転が止まってから糸を引く',
+};
 const PAD_WORDS = { open: '沈める', pull: '下から上へ', shape: '', cut: 'タップで切る' };
 // 帯の端に届く少し前に合図し、指を動かす余裕を作る。帯は段で違う（s.cfg.center）
 const centerCue = () => { const c = s.cfg.center; return { press: (c.band[0] + c.sweet) / 2, release: (c.sweet + c.band[1]) / 2 }; };
@@ -269,13 +276,21 @@ function handle(events) {
         if (e.step === 'cut') later('cut', () => s.step === 'cut' && !s.done);
         break;
       case 'stepDone':
-        if (e.step !== 'cut' && e.step !== 'pull') sfx.play('step', e.step);
-        if (e.step !== 'pull') {
-          pop(e.step === 'shape' ? `${SHAPES[s.shape].label} ${mark(e.score)}` : e.step === 'cut' ? '' : `${STEP_LABELS[e.step]} ${mark(e.score)}`);
+        if (e.step !== 'cut' && e.step !== 'pull') {
+          sfx.play('step', e.step);
+          const label = e.step === 'shape' ? SHAPES[s.shape].label :
+            e.step === 'center' && s.tier === 'easy' ? '芯が出た' : STEP_LABELS[e.step];
+          pop(`${label} ${mark(e.score)}`);
         }
         if (e.step === 'shape') say(s.shape, { force: true });
         break;
-      case 'centerHalf': say('centerHalf'); break;
+      case 'centerHalf':
+        if (s.tier === 'easy') {
+          sfx.play('centerHalf');
+          pop('ぶれが収まってきた');
+        }
+        say('centerHalf');
+        break;
       case 'collapse':
         fx.collapse = 1;
         sfx.play('collapse');
@@ -345,7 +360,10 @@ function updateUI() {
     }
   });
   setOnce('coach', coachHtml(), v => { $('coach').innerHTML = v; $('coach').classList.toggle('warn', /いったん|ペダル|回転を/.test(v)); });
-  setOnce('coachWhy', s.done || easy ? '' : GUIDE[s.step].purpose, v => { $('coach-why').textContent = v; });
+  const currentShape = s.step === 'shape' ? nearestShape(s.shapeX) : null;
+  const shape = currentShape ? SHAPES[currentShape] : null;
+  const purpose = s.done || easy ? '' : shape ? `詰める量 ${shape.capacity}g　${shape.quirk}` : GUIDE[s.step].purpose;
+  setOnce('coachWhy', purpose, v => { $('coach-why').textContent = v; });
   const [lo, hi] = SPEED_BANDS[s.step];
   const pedal = $('pedal');
   const pad = $('pad');
@@ -374,7 +392,7 @@ function updateUI() {
     if (input.press) word = centerRelease ? '離す' : '押したまま';
     else word = s.pressure > cue.press ? '待つ' : '押す';
   }
-  if (s.step === 'shape') word = `◀ ${SHAPES[nearestShape(s.shapeX)].label} ▶`;
+  if (shape) word = `◀ ${shape.label} ▶`;
   if (s.step === 'cut' && s.speed > SPEED_BANDS.cut[1] + 0.02) word = '止めてから';
   if (easy && !(s.needRelease && input.press)) {
     if (s.step === 'center') word = input.press ? 'そのまま' : 'ここを長押し';
@@ -387,6 +405,7 @@ function updateUI() {
   if (s.step === 'center') {
     setStyle($('gauge'), '--p', (easy ? 1 - s.wobble : s.pressure).toFixed(3));
     setOnce('over', s.pressure > 0.86, v => $('gauge').classList.toggle('over', v));
+    setOnce('settling', easy && s.centerHalf, v => $('gauge').classList.toggle('settling', v));
   }
   if (s.step === 'pull') {
     const guide = $('pull-guide');
@@ -399,7 +418,7 @@ function updateUI() {
       pad.style.setProperty('--x', v);
       $('shape-cursor').style.setProperty('--x', v);
     });
-    setOnce('near', nearestShape(s.shapeX), v => { for (const li of $('shape-marks').children) li.classList.toggle('near', li.dataset.shape === v); });
+    setOnce('near', currentShape, v => { for (const li of $('shape-marks').children) li.classList.toggle('near', li.dataset.shape === v); });
   }
 }
 
@@ -423,6 +442,19 @@ function heatFrame(now) {
   else { updateHeatArt(); scheduleFrame(); }
 }
 
+function showPractice(result) {
+  // いちばん総合点を落とした工程を一つだけ見せる。
+  const loss = name => (100 - result.steps[name]) * WEIGHTS[name];
+  const weakest = STEPS.reduce((worst, name) => loss(name) > loss(worst) ? name : worst);
+  const perfect = loss(weakest) === 0;
+  let tip = PRACTICE_TIPS[weakest];
+  if (weakest === 'center' && result.collapses) tip = '力が金の帯を越える前に指を離す';
+  if (weakest === 'pull' && weakestPull) tip = PULL_TIPS[weakestPull.issue];
+  $('res-practice-step').textContent = perfect ? '全工程が整った' : `次は${STEP_LABELS[weakest]}`;
+  $('res-practice-score').textContent = perfect ? '' : `${result.steps[weakest]}点`;
+  $('res-practice-tip').textContent = perfect ? '' : tip;
+}
+
 function showResult() {
   if (!lastResult || phase !== 'finishing') return;
   $('finishing').hidden = true;
@@ -444,8 +476,7 @@ function showResult() {
   $('res-tier-name').textContent = TIER_LABEL[r.tier];
   $('res-tier-text').textContent = tierNews;
   $('res-tier').dataset.cleared = String(r.cleared);
-  $('res-pull-score').textContent = `${r.steps.pull}点`;
-  $('res-pull-tip').textContent = weakestPull ? PULL_TIPS[weakestPull.issue] : '';
+  showPractice(r);
   $('res-note').textContent = r.warped ? '少しゆがんだ。それも味' : r.piercedBottom ? '底はメグルがつないだ' : r.twisted ? '底が少しねじれた' : '';
   $('result').hidden = false;
   $('keep').disabled = false;
@@ -569,6 +600,9 @@ addEventListener('keyup', event => {
 
 $('start').addEventListener('click', () => { sfx.start(); begin(); });
 for (const button of document.querySelectorAll('[data-easy-shape]')) {
+  const shape = SHAPES[button.dataset.easyShape];
+  button.querySelector('small').textContent = `${shape.capacity}g`;
+  button.querySelector('span').textContent = shape.quirk;
   button.addEventListener('click', () => {
     if (phase === 'play' && s.tier === 'easy' && s.step === 'shape') input.shapeChoice = button.dataset.easyShape;
   });

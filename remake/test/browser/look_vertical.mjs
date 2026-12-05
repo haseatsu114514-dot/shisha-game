@@ -900,16 +900,15 @@ await suite("look_vertical", async (check) => {
     assert.equal(await disabled.textContent(), "行けない");
     assert(await disabled.isDisabled());
 
-    // 正方形の地図（#4888）: 家（右のマンション）から上は、左上の naru を選ぶ。
-    // naru から下は tonari、tonari から下は斜め下の家より真下の EDEN を優先し、同じ経路で tonari へ戻る。
+    // 昼の地図では家より上にある KEMURIYA を選ぶ。tonari は家より下へ移った。
     await selectRow("rest");
     assert.equal(await page.locator(t("vt-a")).textContent(), "休む");
     const samePin = await page.locator(t("vt-pin-tonari")).elementHandle();
     await pad(page, "up");
     assert.deepEqual(await selected(), { mine: "naru", live: "naru" });
+    // tonari から下は EDEN を優先し、同じ経路で戻る。
+    await selectRow("tonari");
     assert.equal(await page.locator(t("vt-dp-down")).getAttribute("aria-label"), "下");
-    await pad(page, "down");
-    assert.deepEqual(await selected(), { mine: "tonari", live: "tonari" });
     await pad(page, "down");
     assert.deepEqual(await selected(), { mine: "adam", live: "adam" });
     await pad(page, "up");
@@ -1447,6 +1446,20 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("sheet-quantity-mint")).filter({ hasText: /^1$/ }).waitFor();
     assert.equal(await page.locator(t("sheet-minus-mint")).isVisible(), true);
     assert.equal(await page.evaluate(() => window.__remake.state.money), 30000, "adding to the cart does not pay");
+    const summary = page.locator(t("sheet-shop-summary"));
+    assert.deepEqual(await summary.locator(":scope > *").allTextContents(), ["合計", "¥1,550"]);
+    for (const viewport of [TALL.viewport, SHORT.viewport]) {
+      await page.setViewportSize(viewport);
+      const buttons = await page.locator(".vt-sheet-pane .rs-foot > button").evaluateAll(nodes => nodes.map(node => {
+        const { left, right, top, bottom, height } = node.getBoundingClientRect();
+        return { left, right, top, bottom, height };
+      }));
+      assert.equal(buttons.length, 3);
+      assert(buttons.every((b, i) => Math.abs(b.top - buttons[0].top) <= 1 && b.height >= 44 && b.height <= 45
+        && b.bottom <= viewport.height && b.right <= viewport.width && (!i || b.left >= buttons[i - 1].right)),
+      `退出・合計・購入が1段に収まる ${JSON.stringify(buttons)}`);
+    }
+    await page.setViewportSize(TALL.viewport);
     // 機材の札 → 背景の絵で描くハガルの説明は、絵つきのシートで開く
     await page.locator(t("sheet-shop-tab-equip")).tap();
     await page.locator(t("sheet-detail-hagal_80beat")).tap();
@@ -3129,7 +3142,7 @@ await suite("look_vertical", async (check) => {
       return positions.size === 6;
     });
     assert(aligned, "the visible needle follows the scoring cursor on every moving frame");
-    let pressed = null;
+    let pressed = null, ring = null;
     for (let i = 0; i < 60; i++) {
       const view = await page.evaluate(() => {
         const pill = document.querySelector('[data-test="vt-holes-next"]');
@@ -3150,6 +3163,12 @@ await suite("look_vertical", async (check) => {
           const cursor = document.querySelector('#screen [data-test="hole-needle"]');
           return { live: cursor.classList.contains("pressing"), shell: document.querySelector('[data-test="vt-holes-poke"]').classList.contains("pressing") };
         });
+        // #4874: 押している長さに比例して、針先のまわりの環が満ちていく（連続）。押した直後は空で、押し進むほど満ちる
+        await page.waitForFunction(() => parseFloat(document.querySelector('#screen [data-test="hole-needle"]').style.getPropertyValue("--press")) > 0.1);
+        ring ??= await page.evaluate(() => {
+          const arc = document.querySelector(".vtc-press-arc");
+          return { opacity: arc.getAttribute("opacity"), filled: 1 - parseFloat(arc.getAttribute("stroke-dashoffset")) / (2 * Math.PI * 12) };
+        });
       });
       // 穴が増えたら、外枠が本編に追いつくまで待つ（外枠の写しは本編が変わった次のフレーム。「刺す」の離しはフレームの中で本編へ送るので、
       // 本編の穴の数だけを見て次へ進むと、まだ出ていない「次のリングへ」「結果へ」を見落として、刺せない「刺す」を押してしまう）
@@ -3159,6 +3178,7 @@ await suite("look_vertical", async (check) => {
       }, view.live);
     }
     assert.deepEqual(pressed, { live: true, shell: true }, "holding the shell's button holds the game's punch");
+    assert(ring && ring.opacity === "1" && ring.filled > 0.05 && ring.filled < 1, `the press ring fills with the press length: ${JSON.stringify(ring)}`);
     // 結果の札: 本編の結果の札を写し、「確認して次の工程へ」で本編の工程が終わる。開けた穴は絵に残る
     await page.locator(`${t("vt-craft-result")}:not([hidden])`).waitFor();
     const result = await page.evaluate(() => ({

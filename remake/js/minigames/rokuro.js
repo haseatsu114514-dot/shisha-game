@@ -37,7 +37,11 @@ export function runRokuro({ host, signal, muted = false, volume = 0.6, musicVolu
     window.addEventListener("pagehide", cancel, { once: true });
     signal?.addEventListener("abort", cancel, { once: true });
     frame.addEventListener("error", cancel, { once: true });
-    frame.addEventListener("load", () => frame.focus(), { once: true });
+    frame.addEventListener("load", () => {
+      // 入店前のフォーカスで舞台が動くと、ろくろの上端や「戻る」が画面外に出る。
+      frame.closest("#stage")?.scrollTo({ left: 0, top: 0, behavior: "instant" });
+      frame.focus({ preventScroll: true });
+    }, { once: true });
     frame.src = src.href;
     host.append(frame);
   });
