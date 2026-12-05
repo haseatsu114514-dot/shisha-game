@@ -1510,7 +1510,7 @@ await suite("look_vertical", async (check) => {
     });
     await cue("up").or(cue("down")).waitFor({ state: "detached" });
     await page.locator(t("sheet-buy-mint")).tap();
-    assert.match(await page.locator(t("sheet-shop-summary")).innerText(), /¥1,550/);
+    await page.locator(t("sheet-shop-summary")).filter({ hasText: "¥1,550" }).waitFor();
   }, { ...SHORT, pageEntry: entry });
 
   await check("scroll-cues-follow-the-front-dialog", async page => {
