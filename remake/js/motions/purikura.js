@@ -406,9 +406,14 @@ export async function shoot(variant = "a") {
     const scene = el("div.mo-pk-scene", { style: {
       position: "absolute", left: "50%", top: "50%", width: `${L.W}px`, height: `${L.H}px`, transformOrigin: "center",
     } }, [...(tall ? [] : [ui.bg]), ...ui.twinkles, ui.machine, ui.sheet, ui.nail, ui.flash]);
+    if (tall) scene.append(...ui.count);
     const fit = () => {
       const scale = Math.min(node.clientWidth / L.W, node.clientHeight / L.H);
       scene.style.transform = `translate(-50%, -50%) scale(${scale})`;
+      if (tall && scale > 0) {
+        const below = (node.clientHeight / scale - L.H) / 2;
+        for (const digit of ui.count) digit.style.bottom = `${12 - Math.min(210, below)}px`;
+      }
     };
     node.append(backdrop("#1a0f1d"), ...(tall ? [ui.bg] : []), scene);
     fit();
