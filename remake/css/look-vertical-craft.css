@@ -242,16 +242,14 @@
 
 /* 丸い操作部の面取りは look-vertical.css で通常の操作盤と共用する。 */
 .vtc-ok { position: absolute; width: var(--ok); height: var(--ok); border-radius: 50%; display: grid; place-items: center; touch-action: manipulation;
-  background: url("../img/ui/vertical/pad-button.webp") center / 100% 100% no-repeat;
-  transition: transform 0.1s; }
+  background: url("../img/ui/vertical/pad-button.webp") center / 100% 100% no-repeat; }
 .vtc-ok-t { font-family: var(--mincho); font-size: calc(var(--ok) * 0.28); letter-spacing: 0.1em; margin-right: -0.1em; color: #fff; text-shadow: 0 calc(0.2 * var(--u)) calc(0.8 * var(--u)) #0b0812, 0 0 calc(0.3 * var(--u)) #0b0812; pointer-events: none; }
-.vtc-ok:active { transform: scale(0.94); }
 .vtc-ok[disabled] { filter: grayscale(1) brightness(0.7); cursor: default; }
 .vtc-lab { position: absolute; z-index: 4; left: 0; right: 0; bottom: 15%; text-align: center; font-size: calc(var(--ok) * 0.12); line-height: 1.1; font-weight: 800; letter-spacing: 0.06em; color: #fff; text-shadow: 0 calc(0.1 * var(--u)) calc(0.4 * var(--u)) #0b0812, 0 0 calc(0.2 * var(--u)) #0b0812; pointer-events: none; }
 
-/* 押している間だけ効く丸いボタン（注ぐ・こぼす・刺す）。押している間は少し沈んで明るくなる。長押しでメニューや文字選びを出さない */
+/* 押している間だけ効く丸いボタン（注ぐ・こぼす・刺す）。押している間は少し沈んで明るくなる（沈み方は look-vertical.css の押した手応え）。長押しでメニューや文字選びを出さない */
 .vtc-hold { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.vtc-ok.vtc-hold.pressing:not(.vtc-poke) { transform: scale(0.95); filter: brightness(1.15); }
+.vtc-ok.vtc-hold.pressing:not(.vtc-poke) { filter: brightness(1.15); }
 .vtc-ok.hot { box-shadow: 0 0 0 calc(.28 * var(--u)) #e2c281, var(--vt-pad-shadow); }
 /* ボタンの白い図形（試作の .tool-svg）と、図形の下の短い言葉（.vtc-lab） */
 .vtc-tool-t { position: absolute; z-index: 1; inset: 0; margin: 0; display: block; }
