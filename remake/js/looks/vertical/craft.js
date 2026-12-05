@@ -214,8 +214,6 @@ export function createCraftScene(frame) {
     ]),
   ]);
   let introTimer = 0;
-  const hideIntro = () => { clearTimeout(introTimer); intro.hidden = true; };
-  intro.addEventListener("animationend", (event) => { if (event.animationName === "vtc-intro-leave") hideIntro(); });
   const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, rank, thermo.root, count, body, comments, result, spotlight.root, intro]);
 
   let bench = null, view = null, viewDef = null, panel = null, content = null;
@@ -226,6 +224,8 @@ export function createCraftScene(frame) {
 
   const kit = { relay: relayTap, hold: holdButton, icon: craftIcon, img: IMG };
 
+  const hideIntro = () => { clearTimeout(introTimer); intro.hidden = true; };
+  intro.addEventListener("animationend", (event) => { if (event.animationName === "vtc-intro-leave") hideIntro(); });
   help.addEventListener("click", () => {
     const summary = liveGuide()?.querySelector(":scope > summary");
     if (summary) relayTap(summary);
