@@ -420,7 +420,9 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   const render = () => {
     const canPull = running && !drawing && !finished && !failed && pulls < MAX_PULLS;
     const showDestination = canPull && !gameClock.paused && !choosing;
-    updateRainbowAim(showDestination);
+    // 狙う帯はカウントダウン中から見せる。針の予告と入力は開始後だけ。
+    const showAim = !mode.drift && !drawing && !finished && !failed && pulls < MAX_PULLS && !choosing && !gameClock.paused;
+    updateRainbowAim(showAim);
     thermometer.update(T);
     setBenchTemperature(cs, T);
     if (showDestination) {
