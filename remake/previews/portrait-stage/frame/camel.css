@@ -8,6 +8,8 @@
            下＝操作の板: 順位（2列×2段）／時計と速さ｜息の予告／声とムチの大きなボタン（左の親指で声、右の親指でムチ）。
    文字を減らす: 題名「CAMEL RACE」・大会名の添え字・「km/h」・「調子」・「押している間」は出さない（数字と形で分かる）。 */
 
+/* スタートボタンへのフォーカスで舞台が横スクロールすると、数字の中心も画面からずれる。 */
+#stage:has(.camel-game) { overflow: clip; }
 #stage .camel-game { display: block; background: #1a110a; --q-hit: calc(54px / var(--k, 1) / var(--z, 1)); --q-font: calc(16px / var(--k, 1) / var(--z, 1)); --cr-min: calc(12px / var(--k, 1) / var(--z, 1)); --cr-tap: calc(44px / var(--k, 1) / var(--z, 1)); }
 #stage .camel-stage { --vw: calc(640px / var(--z, 1)); --vl: calc(460px - 320px / var(--z, 1)); --vr: calc(1280px - var(--vl) - var(--vw));
   position: absolute; left: 0; top: 0; width: 1280px; height: calc(100cqh / var(--z, 1)); aspect-ratio: auto; overflow: visible; background: #1a110a;
@@ -26,7 +28,8 @@
 #stage .camel-call { left: calc(var(--vl) + var(--vw) / 2); top: 104px; max-width: calc(var(--vw) - 28px); width: max-content; font-size: max(20px, var(--cr-min)); }
 #stage .camel-feedback { top: 385px; }
 #stage .camel-banner { left: calc(var(--vl) + var(--vw) / 2); top: 196px; white-space: nowrap; }
-#stage .camel-countdown { left: calc(var(--vl) + var(--vw) / 2); top: 300px; }
+/* 掛け声の下、スタート地点のラクダと名札の右に合図を出す。 */
+#stage .camel-countdown { left: auto; right: var(--vr); top: 325px; }
 #stage .camel-boost-label { left: calc(var(--vl) + 12px); top: 250px; }
 
 /* ───────── 操作の板 ───────── */
