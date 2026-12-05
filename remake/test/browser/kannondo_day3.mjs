@@ -260,7 +260,18 @@ await suite("kannondo-day3", async (check) => {
     await page.locator(map).waitFor();
     assert.equal((await snapshot(page, true)).done, true);
     assert.equal((await snapshot(page, true)).slot, 0);
+    // L21廃止後はDAY3の固定シフトの誘いが届く。休息で昼の返信期限を過ぎる前に、実際の確認を読んで進む。
+    assert.deepEqual(await page.evaluate(() => {
+      const item = __remake.state.inbox.find(item => item.id === "_sumi_baito_inv_d3");
+      return item && { day: item.day, sender: item.msg.sender, event: item.msg.accept_event, time: item.msg.time_slot,
+        read: item.read, done: item.done, replyState: item.replyState };
+    }), { day: 3, sender: "sumi", event: "__sumi_baito__", time: "noon", read: false, done: false, replyState: "waiting" });
     await press(t("pin-rest")); await press(t("map-go"));
+    const reminder = page.getByRole("dialog", { name: "LIMEのお誘い", exact: true });
+    await reminder.waitFor();
+    assert.equal(await reminder.locator(".modal-body").textContent(),
+      "このまま行くと、スミさんからの今日のお誘いに返事しそびれそうだ……");
+    await press(t("venue-invite-go"));
     await page.waitForFunction(() => __remake.state.day === 3 && __remake.state.slot === 1
       && document.querySelector(".map:not(.done)"));
     await press(t("pin-rest")); await press(t("map-go"));
