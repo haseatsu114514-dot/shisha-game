@@ -22,7 +22,7 @@ const COAL_AT = {
 };
 // 取った炭の置き場所（炭壺の絵に対する割合）: 口の中。取った順に置く
 const POT_SLOTS = [[0.44, 0.62], [0.56, 0.65], [0.51, 0.56], [0.50, 0.70]];
-const PHASES = ["raw", "early", "pre", "just", "hot", "over"];
+const BURN_LAYERS = ["red", "hot", "ash", "white"];
 // 本編が炭を出す前（初回の説明の間）に見せる炭の数（チュートリアルは三つ置き。craft/coals.js の coalCount）
 const PREVIEW_COALS = 3;
 // 本編の説明（チュートリアルの初回と「？」。TUTORIAL_STEP_HELP.heat）。この文の時は段を分けて、指す所を決める
@@ -82,14 +82,16 @@ export const heatView = {
         // 炭の絵は本編の炭と同じもの（本編は背景の絵で描く。フラットとキューブ）
         const art = (cls, file) => cssUrl(live?.querySelector(cls)?.style.backgroundImage) || `${MAKING}${file}`;
         const cold = art(".c-cold", "heat_flat_cold.webp"), lit = art(".c-red", "heat_flat_lit.webp");
+        const images = [["cold", cold], ["lit", lit], ["hot", art(".c-hot", "coal_flat_glowing.webp")],
+          ["ash", art(".c-ash", "coal_flat_just.webp")], ["white", art(".c-white", "coal_flat_white.webp")]];
         const button = el("button.vtc-coal", { type: "button", "aria-label": live?.getAttribute("aria-label") || `炭 ${i + 1}`,
           style: { left: `${x * 100}%`, top: `${y * 100}%` }, dataset: { i: String(i), test: `vt-heat-coal-${i}` } }, [
-          el("i.vtc-c-seat"), el("img.vtc-c-cold", { src: cold, alt: "", draggable: "false" }), el("img.vtc-c-lit", { src: lit, alt: "", draggable: "false" }),
+          el("i.vtc-c-seat"), ...images.map(([layer, src]) => el(`img.vtc-c-${layer}`, { src, alt: "", draggable: false })),
         ]);
         // 本編と同じく、押した瞬間に取る（離すまで待たない）。キーボードの決定でも取れる
         button.addEventListener("pointerdown", (event) => { if (event.button === 0) { event.preventDefault(); pick(i); } });
         button.addEventListener("click", (event) => { if (event.detail === 0) pick(i); });
-        return { button, live, cold, lit, taken: false, red: null, ash: null, phase: null, pikan: null };
+        return { button, live, taken: false, phase: null, pikan: null };
       });
       stove.replaceChildren(stove.firstElementChild, ...coals.map((coal) => coal.button));
       slots.replaceChildren();
@@ -100,10 +102,11 @@ export const heatView = {
       relayTap(coal.live);
     }
     /** 取った炭を上の画面の炭壺の中へ（本編の取った時の焼け具合の段階で色を替える）。 */
-    function place(coal, phase) {
+    function place(coal) {
       const [x, y] = POT_SLOTS[slots.children.length] || POT_SLOTS.at(-1);
       slots.append(el("span.vtc-slot", { style: { left: `${x * 100}%`, top: `${y * 100}%` } }, [
-        el(`span.vtc-tcoal${PHASES.includes(phase) ? `.${phase}` : ""}`, [el("img", { src: coal.cold, alt: "" }), el("img.lit", { src: coal.lit, alt: "" })]),
+        el("span.vtc-tcoal", { style: Object.fromEntries(BURN_LAYERS.map(layer => ["--" + layer, coal[layer]])) },
+          Array.from(coal.button.querySelectorAll("img"), image => image.cloneNode())),
       ]));
     }
     /** 判定の札（本編の .heat-feedback の .stamp）。炭ごとに1枚、少しすると薄くなる。 */
@@ -134,9 +137,10 @@ export const heatView = {
       coals.forEach((coal, i) => {
         const { live, button } = coal;
         if (coal.taken) return;
-        const red = live.style.getPropertyValue("--red"), ash = live.style.getPropertyValue("--ash");
-        if (coal.red !== red) { coal.red = red; button.style.setProperty("--red", red); }
-        if (coal.ash !== ash) { coal.ash = ash; button.style.setProperty("--ash", ash); }
+        for (const layer of BURN_LAYERS) {
+          const value = live.style.getPropertyValue("--" + layer);
+          if (coal[layer] !== value) { coal[layer] = value; button.style.setProperty("--" + layer, value); }
+        }
         if (coal.phase !== live.dataset.phase) { coal.phase = live.dataset.phase; button.dataset.phase = coal.phase; }
         const pikan = live.classList.contains("pikan");
         if (coal.pikan !== pikan) { coal.pikan = pikan; button.classList.toggle("pikan", pikan); }
@@ -148,7 +152,7 @@ export const heatView = {
           button.classList.remove("pikan");
           button.classList.add(dropped ? "dropped" : "taken");
           button.disabled = true;
-          if (!dropped) place(coal, live.dataset.phase);
+          if (!dropped) place(coal);
         }
       });
       if (judgeDirty) { judgeDirty = false; judge(); }

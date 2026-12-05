@@ -389,7 +389,7 @@ for(const choice of ['new','classic']) {
   nodes.push(n);return n;
  };
  const ctx=vm.createContext({el:layoutEl,setTimeout,clearTimeout,portraitInfo:(...args)=>{calls.push(args);return data.portraitInfo(...args);},
-  bgUrl:()=>null,makingUrl:()=>null,timeOfDay:()=> 'day',artHeight:()=>20,artImg:()=>layoutEl('img.art'),
+  bgUrl:()=>null,makingUrl:()=>null,timeOfDay:()=> 'day',standHeight:()=>20,standArt:()=>layoutEl('img.art'),artImg:()=>layoutEl('img.art'),
   buildWorkerHoles:()=>({root:layoutEl('div.holes'),show(){},reset(){},prepare:async()=>{}}),
   imageReady:async url=>{loaded.push(url);return true;},sceneArtUrls:()=>[]});
  vm.runInContext(executable(workerScenesSource),ctx);

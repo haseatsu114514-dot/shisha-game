@@ -2,6 +2,8 @@
 // 素材ごとのキャンバス余白の差を気にせずレイアウトできる。煙・水・泡・熾きはコードで描く。
 import { el, rand } from "../core/util.js";
 import { DB, makingUrl } from "../core/data.js";
+import { usesFoil } from "./holes_logic.js";
+import { coalShape, coalTypes } from "./coals.js";
 import { equipmentBaseArt, equipmentFinish } from "./equipment-style.js";
 
 /** 素材の中身（bbox）を幅 w px で置いたときの高さ */
@@ -122,9 +124,9 @@ export function mixColor(mix) {
 // ボウルの種類 → 素材。rim=口（楕円）の上端〜中心までの高さ比（素材を実測）。
 // リムの位置は各基本形の口に合わせて、葉・アルミ・炭の描画で共用する。
 const BOWL_ART = {
-  silicone_bowl: { empty: "bowl_empty_silicone.png", packed: p => `bowl_packed_${p}.png`, w: 116, rim: .175 },
-  hagal_80beat: { empty: "bowl_empty_phunnel.png", packed: p => `bowl_packed_phunnel_${p}.png`, w: 137, rim: .196 },
-  suyaki_hagal: { empty: "bowl_empty_clay.png", packed: p => `bowl_packed_clay_${p}.png`, w: 143, rim: .18 },
+  silicone_bowl: { empty: "bowl_empty_silicone.png", packed: p => `bowl_packed_${p}.png`, standFraction: .40, rim: .175 },
+  hagal_80beat: { empty: "bowl_empty_phunnel.png", packed: p => `bowl_packed_phunnel_${p}.png`, standFraction: .36, rim: .196 },
+  suyaki_hagal: { empty: "bowl_empty_clay.png", packed: p => `bowl_packed_clay_${p}.png`, standFraction: .36, rim: .18 },
 };
 
 function bowlArtSpec(id) {
@@ -163,38 +165,46 @@ export function mixBowlPreview(cs, grams, width = 230) {
   return el("div.mix-vessel-art", [bowlPicture(id, name, width)]);
 }
 
-// 一台の寸法（px・リグの箱の下端から）。ガラス台 → ステム（首に差し込む）→ トレイ → ボウル → アルミ → 炭
-const RIG = { baseW: 190, stemW: 25, stemShow: 112, stemInside: 30, trayW: 150 };
+// The handle extends past the bowl. Offset each assembly so its socket sits on the stem.
+const ASSEMBLIES = {
+  hagal_80beat: { hms: "tanukish_lid", foil: true, width: 1.54, offset: .141 },
+  suyaki_hagal: { hms: "amaburst_hms", foil: true, width: 1.49, offset: .130 },
+  silicone_bowl: { hms: "lotos_hagal", foil: false, width: 1.21, offset: .073 },
+};
+export function mountedBowlArt(cs, bowlWidth, cls = "") {
+  const spec = ASSEMBLIES[cs.equip?.bowl];
+  if (!spec || spec.hms !== cs.equip.hms || spec.foil !== usesFoil(cs)) return null;
+  const width = bowlWidth * spec.width;
+  const art = artImg(`${spec.hms}_set.png`, width, cls);
+  art.style.marginLeft = `${width * spec.offset}px`;
+  return art;
+}
+
+// 大会公式モデルの差し口に、選んだ器を重ねる。
+const STAND_FILE = "tournament_stand.png";
+
+export const standHeight = width => artHeight(STAND_FILE, width);
+export const standArt = (width, cls) => artImg(STAND_FILE, width, cls);
 
 /**
  * 作業台左の「組み上がっていく一台」。工程に応じて部品が乗り、煙が立つ。
  * update(cs) を呼ぶたびに今の状態を反映する。
  */
 export function buildRig() {
-  const coalName = (charcoal, st) => (charcoal === "cube_charcoal" ? `coal_${st}.png` : `coal_flat_${st}.png`);
   const root = el("div.rig");
   const smoke = el("div.rig-smoke");
-  const baseH = artHeight("hookah_base.png", RIG.baseW);
-  const base = artImg("hookah_base.png", RIG.baseW, "rig-base");
+  const standWidth = 135;
+  const base = standArt(standWidth, "rig-base");
+  const bowlBottom = standHeight(standWidth) * .975;
   const water = el("div.rig-water", [el("i"), el("i"), el("i"), el("i")]);
-  // ステムは長いので、首から上に見える分＋差し込み分だけを下から使う（上端はボウルの下に隠れる）
-  const stemNat = artHeight("hookah_stem.png", RIG.stemW);
-  const stemH = RIG.stemInside + RIG.stemShow + 12;
-  const stem = artImg("hookah_stem.png", RIG.stemW, "rig-stem", { cropTop: Math.max(0, stemNat - stemH) });
-  const stemBottom = baseH - RIG.stemInside;
-  const bowlBottom = baseH + RIG.stemShow;
-  const trayH = artHeight("hookah_tray.png", RIG.trayW);
-  const tray = artImg("hookah_tray.png", RIG.trayW, "rig-tray");
   const bowl = el("div.rig-bowl");
   const foil = el("div.rig-foil");
   const coals = el("div.rig-coals");
   const leaf = el("div.rig-leaf");
   Object.assign(base.style, { bottom: "0px" });
-  Object.assign(water.style, { bottom: `${baseH * 0.06}px`, width: `${RIG.baseW * 0.62}px`, height: `${baseH * 0.34}px` });
-  Object.assign(stem.style, { bottom: `${stemBottom}px` });
-  Object.assign(tray.style, { bottom: `${bowlBottom - trayH * 0.55}px` });
+  Object.assign(water.style, { bottom: "6px", width: `${standWidth * .64}px`, height: `${standWidth * .4}px` });
   Object.assign(bowl.style, { bottom: `${bowlBottom}px` });
-  root.append(smoke, stem, water, base, tray, bowl, foil, leaf, coals);
+  root.append(smoke, water, base, bowl, foil, leaf, coals);
 
   let smokeTimer = 0;
   const api = {
@@ -205,7 +215,7 @@ export function buildRig() {
       const infused = DB.equipById[cs.equip?.bowl]?.gift?.flavor;
       const packed = !!cs.pack;
       const name = packed ? spec.packed(PACK_ART[cs.pack] || "normal") : spec.empty;
-      const bw = spec.w;
+      const bw = standWidth * spec.standFraction;
       const bh = artHeight(name, bw);
       bowl.replaceChildren(bowlPicture(id, name, bw, "rig-bowl-img"));
       bowl.classList.toggle("infused", !!infused);
@@ -240,8 +250,10 @@ export function buildRig() {
       const slots = n === 4
         ? [[-0.27, 0.05], [0.27, 0.05], [0, -0.14], [0, 0.22]]
         : [[-0.24, 0.1], [0.24, 0.1], [0, -0.12]];
-      coals.replaceChildren(...slots.slice(0, n).sort((a, b) => a[1] - b[1]).map(([dx, dy]) => {
-        const coal = artImg(coalName(cs.equip?.charcoal, cs.heat?.just ? "just" : "red"), cw * (1 - dy * 0.4));
+      const types = coalTypes(cs, n);
+      coals.replaceChildren(...slots.slice(0, n).map(([dx, dy], i) => [dx, dy, types[i]]).sort((a, b) => a[1] - b[1]).map(([dx, dy, type]) => {
+        const prefix = coalShape(type) === "flat" ? "coal_flat" : "coal";
+        const coal = artImg(`${prefix}_${cs.heat?.just ? "just" : "red"}.png`, cw * (1 - dy * 0.4));
         return el("div.rig-coal", { style: { left: `calc(50% + ${dx * rimW * 0.8}px)`, bottom: `${-dy * rimW * 0.5 * 0.8}px` } }, [coal]);
       }));
       Object.assign(coals.style, { bottom: `${rimMid + 2}px` });

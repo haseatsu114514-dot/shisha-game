@@ -12,7 +12,7 @@ import { audienceAssetUrls } from "./audience.js";
 import { craftStepSkinUrls } from "./skin.js";
 
 const BASE = ["ui_temperature_frame.png", "bench_base.png", "ui_craft_panel.png", "ui_craft_button.png",
-  "hookah_base.png", "hookah_stem.png", "hookah_tray.png", "bowl_empty_silicone.png"];
+  "tournament_stand.png", "bowl_empty_silicone.png"];
 const STEPS = {
   setup: ["bowl_empty_phunnel.png", "bowl_empty_clay.png"],
   mix: [], pack: [],

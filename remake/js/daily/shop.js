@@ -1,3 +1,4 @@
+import { coalShape } from "../craft/coals.js";
 import { equipmentBaseArt, equipmentFamilyName, equipmentFinish } from "../craft/equipment-style.js";
 import { storeLogo } from "../core/store-logos.js";
 import { spendableMoney } from "../core/travel-budget.js";
@@ -112,7 +113,7 @@ const FLAVOR_BOXES = [
 const EQUIP_ART = {
   silicone_bowl: "bowl_empty_silicone.png", hagal_80beat: "bowl_empty_phunnel.png", suyaki_hagal: "bowl_empty_clay.png",
 };
-function productArt(item, flavor, size = 66) {
+function productArt(item, flavor, size = 66, looseCoal = false) {
   const base = flavor ? item : DB.equipById[equipmentBaseArt(item)] || item;
   const finish = flavor ? null : equipmentFinish(item);
   const textArt = () => el("span.shop-product-art", { "aria-hidden": "true", dataset: { productArt: item.id } }, [
@@ -120,7 +121,8 @@ function productArt(item, flavor, size = 66) {
   ]);
   const botanical = () => FLAVOR_BOXES[SHOP_FLAVORS.indexOf(item.id)] ? windowArt(item, FLAVOR_ART, FLAVOR_BOXES[SHOP_FLAVORS.indexOf(item.id)],
     [1774, 887], size, "botanical", textArt) : textArt();
-  const generated = flavor ? generatedFlavorArt(item.id) : COAL_BOX_ART[base.id] || SHOP_EQUIPMENT_ART[base.art || base.id];
+  const coalArt = looseCoal && item.type === "charcoal" ? SHOP_EQUIPMENT_ART[coalShape(item.id) + "_charcoal"] : COAL_BOX_ART[base.id];
+  const generated = flavor ? generatedFlavorArt(item.id) : coalArt || SHOP_EQUIPMENT_ART[base.art || base.id];
   const art = EQUIP_ART[base.art || base.id];
   const node = generated ? windowArt(item, generated.url, generated.box, generated.size, size, "generated", flavor ? botanical : textArt)
     : flavor ? botanical() : art ? el("span.shop-product-art", { "aria-hidden": "true", dataset: { productArt: item.id } }, [artImg(art, 60)]) : textArt();
@@ -132,7 +134,7 @@ export function equipmentProductArt(id, size = 96) {
   const item = DB.equipById?.[id];
   const base = DB.equipById[equipmentBaseArt(item)] || item;
   if (!base || !(COAL_BOX_ART[base.id] || SHOP_EQUIPMENT_ART[base.art || base.id] || EQUIP_ART[base.art || base.id])) return null;
-  return productArt(item, false, size);
+  return productArt(item, false, size, true);
 }
 function shopHeader(sub, money, name = "Dr.fookah", branded = false) {
   return el("header.shop-head", [branded ? el("h2.shop-brand", [storeLogo("shop", { width: 100, height: 44 }), el("span", { text: name })]) : el("h2", { text: name }), el("span.shop-sub", { text: sub }), money]);

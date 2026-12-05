@@ -34,13 +34,24 @@ blender --background asset_sources/hagal-bases/hagal-bases.blend \
 
 ## 熱管理器とアルミの組み合わせ
 
-- `08〜10` にタヌキッシュ・アマバースト・ロートスの単体を入れています。タヌキッシュは外径約7.8cmの筒で、段付きの下口がアルミを巻いたハガルの縁にかぶさります。アマバーストの受け皿と蓋には赤銅色の炎形グリップ、ロートスの蓋には曲がった3つの通気口と低い円形の調整プレートがあります。
+- `08〜10` にタヌキッシュ・アマバースト・ロートスの単体を入れています。タヌキッシュは外径約7.8cm、斜めの縁の両端で高さ約6.0〜7.7cmの研磨ステンレス製の筒で、段付きの下口がアルミを巻いたハガルの縁にかぶさります。側面に通気穴を3段、中央に白一色のたぬき印を置き、背の高い縁の裏側に持ち手を付けています。アマバーストは蓋に炎形の通気穴が3つあり、蓋と受け皿に深紅の炎形グリップが付きます。ロートスには羽根形の通気口、低い調整プレート、従来より約5mm長い持ち手があります。
 - `11 ファンネル｜アルミ＋タヌキッシュ` と `12 ストレート｜アルミ＋アマバースト` に、口に張って縁へ折り込んだアルミを入れています。`13 シリコン｜ロートス直載せ` はハガルの段付きリムにロートスが直接載る構成です。
 - アルミ・器・熱管理器・炭は編集用に分かれています。熱管理器は単体シーンの部品を組み合わせシーンでも参照するので、単体を調整すると組み上がった状態にも反映されます。
 
 ```sh
 blender --background asset_sources/hagal-bases/hagal-bases.blend \
   --python asset_sources/hagal-bases/build-heat-management.py -- /tmp/craft-hmd
+```
+
+## 大会台・炭・店の機材
+
+- シーン14と15は将来の色違いに使う編集用の上位HMDです。ゲームには基本3機種のレンダーを採用しています。ビッグタヌキッシュは金色の胴に七宝と菱形の象嵌、ロートスプラスは青い金属に金縁を組み合わせています。初期のロートスとシリコンボウルには使い込んだ擦れがあります。
+- シーン16の大会公式モデルは、ゲームの採用原画をもとにした銀色のステムと金彩のベル形ガラスです。ガラス、ステム、受け皿の各コレクションを個別に編集できます。
+- シーン17と18はフラット炭とキューブ炭です。実物の寸法をもとに底面を25×25mm、高さを15mmと25mmにしました。未着火、縁の着火、全面の赤熱、灰が広がる状態、白い灰の5種類を同じ形から書き出します。全面の赤熱では熱の高い割れ目、暗い炭化面、底側の強い光を別々に調整できます。
+
+```sh
+blender --background asset_sources/hagal-bases/hagal-bases.blend \
+  --python asset_sources/hagal-bases/build-tournament-equipment.py -- /tmp/tournament-equipment
 ```
 
 参考写真と構造の確認に使用した資料。ゲーム内の名称は80beatハガルなどの既存名を使います。
@@ -55,3 +66,7 @@ blender --background asset_sources/hagal-bases/hagal-bases.blend \
 - [パイプミュージアムのターキッシュリッドの装着寸法](https://www.pipe-m.com/product/4206)
 - [Dr.Shishaのアマボーストの構造と装着写真](https://drshisha.jp/products/amabost)
 - [Kaloudのロータス I+の蓋と通気口](https://kaloud.com/collections/prime/products/kaloud-lotus-i-1?variant=39620086464589)
+- [Shisha Martの本体・持ち手の材質](https://www.shisha-mart.com/product/4752)
+
+- [KINGCOのフラット・キューブ炭](https://shop.kemuri.site/view/item/000000000026)
+- [赤熱したシーシャ炭の実物写真](https://www.tirakita.com/gnj_pipe/gnj_flav_272.shtml)
