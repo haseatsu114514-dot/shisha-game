@@ -1,3 +1,4 @@
+import { shareCatSouvenir } from "./tetsuko-souvenirs.js";
 // よその店にふらっと居合わせる人（2026-11-02 オーナー「ひよりみたいに別スポットに現れるキャラを他にも作りたい。
 // 他のライバルとかちょい役とかで」「女性ももう少し欲しい。あまり店を持っていない人がいい」）。
 // ひよりの相席（daily/hiyori.js）と同じ形:
@@ -283,6 +284,8 @@ export async function meetRoamer(spot, scheduled, { bg, deferSave = false } = {}
       } finally { if (hooks.evalCondition === reasonHook) hooks.evalCondition = previousCondition; }
     };
     if (!await (chain ? playChainStage(chain, read) : read(scene))) return false;
+    await shareCatSouvenir(entry.id, { bg, signal: controller.signal });
+    if (state !== owner || controller.signal.aborted) return false;
     if (!chain) {
       owner.flags[roamSeenFlag(entry.series || entry.id)] = roamerCount(entry.id, owner) + 1;
       recordChapterFiveTalk(owner, scene);
