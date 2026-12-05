@@ -23,7 +23,7 @@ import { craftPrepDue, offerCraftPrep } from "./ch2-craft-prep.js";
 import { agehaStoryScene, agehaLaterScene, AGEHA_BADDAY, AGEHA_LATER_SCENES, chapterTwoDaySceneDue, strawberryTrialReady, syncAgehaVibes } from "./ch2-story-data.js";
 import { CH2_VISIT_STORIES, ch2VisitDone, ch2VisitReady } from "../core/affinity-stages.js";
 import { BOND_QUESTIONS, BOND_FINALES, playQuestionVisit, questionVisitDue, finaleAtVisit, playFinale } from "../daily/bonds.js";
-import { consultLessons } from "../core/growth.js";
+import { consultLessons, gainExp } from "../core/growth.js";
 import { readDialogues } from "../core/chapter-data.js";
 import { kuraudoStickerDue } from "../core/ryuji-visit.js";
 import { bondAfterNext, markBondAfterRead, loadBondAfterScenes } from "../core/bond-after.js";
@@ -190,20 +190,21 @@ export async function visitPreparationSpot(spot, { staminaGuard, roamer = null, 
   const outing = knownCityOutings(state).find(item => item.id === spot.id && item.kind === "outing");
   if (outing) {
     if (spendableMoney(state) < outing.cost) return { used: false, exerted: false };
-    const bg = outing.previewUrl || MAP[timeOfDay()];
+    const playOuting = id => play(id, { bg: DB.dialogues[id]?.metadata?.bg || outing.previewUrl || MAP[timeOfDay()], growthScene: !outing.exp });
     // 通いの続き（chapters/visit-chains.js・#3097）の段があれば、再訪の会話の代わりに読む（巡回は進めない）。代金・体力・能力はいつもの来店と同じ
     const chain = await chainVisitDue(outing.id);
     if (state !== owner) return { used: false, exerted: false };
     if (chain) {
-      const read = await playChainStage(chain, async id => { const r = await play(id, { bg, growthScene: true }); return !!r && !r.cancelled; });
+      const read = await playChainStage(chain, async id => { const r = await playOuting(id); return !!r && !r.cancelled; });
       if (state !== owner || !read) return { used: false, exerted: false };
     } else {
       const dialogueId = outingDialogue(outing, state.flags);
-      const result = await play(dialogueId, { bg, growthScene: true }); // 自分で選んだ外出の固有場面（X5）
+      const result = await playOuting(dialogueId); // 自分で選んだ外出の固有場面（X5）
       if (state !== owner || !result || result.cancelled) return { used: false, exerted: false };
     }
     addMoney(-outing.cost); addStamina(outing.stamina);
     if (outing.stat) earnStat(outing.stat, 2);
+    if (outing.exp) gainExp(outing.exp, { key: outing.id, tag: "入浴" });
     if (!chain) recordOutingVisit(state.flags, outing);
     return { used: true, exerted: outing.stamina < 0 };
   }

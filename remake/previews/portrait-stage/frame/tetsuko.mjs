@@ -1,4 +1,4 @@
-import { followCat } from "../../../js/minigames/tetsuko-portrait.js";
+import { followCat, tetsukoPortraitZoom } from "../../../js/minigames/tetsuko-portrait.js";
 // 縦画面の試作: 「てつこといっしょ」を縦の画面で動かす（縦試作の枠 ../index.html?view=play&scene=tetsuko が iframe で読む。単体でも開ける）。
 // 本編の画面（remake/js/minigames/tetsuko-time.js の openTetsukoTime）をそのまま呼ぶ。遊び・判定・台詞・絵・音は本編のまま、並べ方は tetsuko.css。
 // 本編の画面は本編の層（core/ui.js の layers）とデータ（data/*.json）を使うので、このページでも同じ層を置き、データを読んでから開く。
@@ -15,14 +15,8 @@ import { MOODS, BOND_GIFTS, moodFor, sessionStage } from "../../../js/minigames/
 import { initPortraitFit, shot, param, tellParent, until } from "./frame.mjs";
 
 const stage = document.getElementById("stage");
-// 舞台（1280×720）の倍率（--z）: 下の操作の板に DECK ぶんを残し、残りの高さいっぱいに舞台を置く。
-// 広げすぎると左右が見えなくなるので 1.25 倍まで、縦が短い端末でも 0.9 倍まで（tetsuko.css が --z で舞台と部品を拡大縮小する）。
-// 板に余りが出る縦長の端末では、余りのぶんだけ板の道具を大きくする（--f。1〜1.2 倍。押す所が大きくなり、絵との間が空かない）。
-const DECK = 430, DECK_NEEDS = 258; // DECK_NEEDS: 一言・道具・手元の道具を並べるのに要る高さ（実寸 px。tetsuko.css の並びと同じ）
 initPortraitFit(stage, ({ k, height }) => {
-  const z = Math.max(0.9, Math.min(1.25, (height - DECK) / 720));
-  stage.style.setProperty("--z", z.toFixed(3));
-  stage.style.setProperty("--f", Math.max(1, Math.min(1.2, (height - 720 * z) * k / DECK_NEEDS)).toFixed(3));
+  stage.style.setProperty("--z", String(tetsukoPortraitZoom(height, k)));
 });
 // 本編（main.js）と同じく、最初の操作で音を解禁する
 const unlock = () => unlockAudio({ warm: false });

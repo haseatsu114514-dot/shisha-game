@@ -2723,6 +2723,7 @@
       "paths": [
         "remake/js/minigames/tetsuko-time.js",
         "remake/js/minigames/tetsuko-model.js",
+        "remake/js/minigames/tetsuko-visitors.js",
         "remake/js/minigames/tetsuko-help.js",
         "remake/js/minigames/tetsuko-art.js",
         "remake/js/minigames/tetsuko-theme.js",

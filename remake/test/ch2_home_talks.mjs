@@ -367,7 +367,7 @@ const prepModule = await loadWithStubs("remake/js/chapters/ch2-preparation.js", 
   "./ch2-story.js": { chapterTwoNights: () => ({}), storyVisitDue: () => null },
   "./ch2-story-data.js": { strawberryTrialReady: () => false, agehaStoryScene: () => null, agehaLaterScene: () => null, AGEHA_LATER_SCENES: [], chapterTwoDaySceneDue: () => null, syncAgehaVibes: () => 0 },
   "../core/affinity-stages.js": { CH2_VISIT_STORIES: {} },
-  "../core/growth.js": { consultLessons: async () => [] },
+  "../core/growth.js": { consultLessons: async () => [], gainExp() {} },
   "./ch2-purikura.js": { offerAgehaPurikura: async () => true },
 }, prepContext);
 const prep = prepModule.ns;

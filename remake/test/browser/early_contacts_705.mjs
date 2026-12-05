@@ -83,11 +83,15 @@ await suite('early-contacts-705',async check=>{
         new MutationObserver(()=>{if(document.querySelector('.mo-lime'))E.lime=1;}).observe(document.body,{childList:true,subtree:true});
         spots.visitChar('naru').then(()=>{E.done=true;});
       });
-      if(mode==='skip'){await page.locator('#vn.active').waitFor();await page.getByText('SKIP',{exact:true}).first().click();}
+      const resumeSkip=page.locator('#vn.active [data-test="vn-skip"][aria-pressed="false"]');
+      const intro=page.locator('.cutin');
+      if(mode==='skip')await resumeSkip.click();
       for(let i=0;i<600&&!(await page.evaluate(()=>E.done));i++){
         const choice=page.locator('.vn-choices.show button:not(:disabled)');
         if(await choice.count())await choice.first().click({timeout:1000}).catch(()=>{});
         else if(mode!=='skip')await page.keyboard.press('Enter');
+        // #4875: 初登場カットインがSKIPを止める。演出が閉じたらプレイヤーと同じ操作で再開する。
+        else if(await resumeSkip.isVisible()&&await intro.count()===0)await resumeSkip.click({timeout:1000}).catch(()=>{});
         await page.waitForTimeout(100);
       }
       const r=await page.evaluate(()=>({done:E.done,lime:E.lime,shown:!!E.core.state.flags._lime_exchange_shown_naru,contact:E.spots.hasContact('naru')}));
