@@ -1551,7 +1551,8 @@ export function preloadBgm(key) {
       entry.loaded = loaded;
       if (!loaded) {
         if (preparedBgm.get(url) === entry) preparedBgm.delete(url);
-        discardPrepared(entry);
+        // タップ後はタイトルのプレイヤーが取得を引き継いでいる。先読みの時間切れで止めない。
+        if (!entry.startStreaming || currentEl !== entry.audio) discardPrepared(entry);
       }
       resolve(loaded);
     };
@@ -1566,6 +1567,7 @@ export function preloadBgm(key) {
       entry.audio.src = source;
       entry.audio.load();
       if (entry.audio.readyState >= 3) loadedTrack();
+      entry.startStreaming?.();
     }, failedTrack);
   });
   preparedBgm.set(url, entry);
@@ -1581,7 +1583,7 @@ export function playBgm(key) {
   // 無音の新しい曲は、設定を戻したときにだけ取りに行く。すでに鳴った曲は applyVolumes が位置を保つ。
   if (!bgmEnabled()) { pendingBgm = key; currentKey = null; return; }
   const c = ensureCtx();
-  // AudioContext が操作前から running のブラウザでも、最初の操作まで曲を取得しない。
+  // タイトル曲は起動中に先読みしても、最初の操作までは再生しない。
   if ((key === "title" && !audioUnlocked) || !c || c.state === "suspended" || c.state === "interrupted") { pendingBgm = key; currentKey = null; return; }
   const url = bgmUrl(key);
   if (url) {
@@ -1631,7 +1633,11 @@ export function playBgm(key) {
       });
       fadeEl(a, () => bgmLevel(key), key === "bgm_continue_urgent" ? 160 : 1200);
     };
-    if (cached && !cached.loaded) {
+    if (cached && !cached.loaded && key === "title" && !packed) {
+      // MP3は取得の途中でも同じ要素で再生を予約できる。canplay が操作を待つ端末にも対応する。
+      cached.startStreaming = start;
+      if (a.src) start();
+    } else if (cached && !cached.loaded) {
       // 先読み中に再生要求が追いついても同じ要素を引き継ぐ。完了前に曲を替えたら破棄。
       cached.ready.then(ready => {
         if (currentEl !== a) { discardPrepared(cached); return; }
