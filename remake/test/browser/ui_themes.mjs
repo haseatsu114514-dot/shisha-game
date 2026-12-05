@@ -294,15 +294,14 @@ await suite("ui-themes-config",async check=>{
     });
     const saved=await page.evaluate(key=>localStorage.getItem(key),key);
     await page.locator('[data-test="title-config"]').click();
-    for(const id of [...themes,"smoke-purple"]){
-      await page.selectOption('[data-test="ui-theme-select"]',id);
-      assert.equal(await page.locator("html").getAttribute("data-ui-theme"),id);
-      assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("suien_remake_config")).uiTheme),id);
-    }
-    assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),saved,"theme selection must not rewrite a game save");
+    // #4821: UIデザインの選択は廃止し、既定（紙とラベンダー）の一種類に固定する。
+    assert.equal(await page.locator('[data-test="ui-theme-select"]').count(),0,"settings no longer offer a UI design choice");
+    assert.equal(await page.locator("html").getAttribute("data-ui-theme"),"paper");
+    assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),saved,"opening settings must not rewrite a game save");
+    await page.evaluate(()=>localStorage.setItem("suien_remake_config",JSON.stringify({uiTheme:"smoke-purple"})));
     await page.reload();
     await page.locator('[data-test="title-config"]').waitFor();
-    assert.equal(await page.locator("html").getAttribute("data-ui-theme"),"smoke-purple");
+    assert.equal(await page.locator("html").getAttribute("data-ui-theme"),"paper","an old saved theme is ignored and the fixed default is used");
     await page.evaluate(()=>localStorage.setItem("suien_remake_config",JSON.stringify({uiTheme:"unknown-old-skin"})));
     await page.reload();
     await page.locator('[data-test="title-config"]').waitFor();
@@ -354,13 +353,12 @@ await suite("ui-themes-config",async check=>{
       await press('[data-test="menu-config"]');
       await page.locator("#modal.show .cfg").waitFor();
       await press('[data-test="cfg-text-speed"] button[value="1"]');
-      await press('[data-test="cfg-voice-blip"]');
-      await page.selectOption('[data-test="ui-theme-select"]', "amber");
+      assert.equal(await page.locator('[data-test="cfg-voice-blip"]').count(), 0, "voice blip can no longer be turned off (#4821)");
+      assert.equal(await page.locator('[data-test="ui-theme-select"]').count(), 0, "UI design is fixed (#4821)");
       const menuCfg = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_config")));
       assert.equal(menuCfg.textSpeed, 1);
-      assert.equal(menuCfg.voiceBlip, false);
-      assert.equal(menuCfg.uiTheme, "amber");
-      assert.equal(await page.locator("html").getAttribute("data-ui-theme"), "amber");
+      assert.equal(menuCfg.voiceBlip, true);
+      assert.equal(await page.locator("html").getAttribute("data-ui-theme"), "paper");
       assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_save")), savedBefore, "MENU config must not overwrite save");
       await press('[data-test="cfg-close"]');
       await page.locator("#modal.show").waitFor({ state: "hidden" });
@@ -388,15 +386,15 @@ await suite("ui-themes-config",async check=>{
       await page.locator("#modal.show .cfg").waitFor();
       await page.waitForTimeout(250);
       assert.equal(await page.evaluate(() => window.__cfgVnDone), false, "AUTO must pause while config modal is open");
-      await press('[data-test="cfg-text-speed"] button[value="4"]');
-      await page.selectOption('[data-test="ui-theme-select"]', "smoke");
-      await page.locator(".vn-next.show").waitFor();
+      assert.equal(await page.locator('[data-test="cfg-text-speed"] button[value="4"]').count(), 0, "instant text speed is no longer offered (#4821)");
+      await press('[data-test="cfg-text-speed"] button[value="3"]');
       const vnCfg = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_config")));
-      assert.equal(vnCfg.textSpeed, 4);
-      assert.equal(vnCfg.uiTheme, "smoke");
-      assert.equal(await page.locator("html").getAttribute("data-ui-theme"), "smoke");
+      assert.equal(vnCfg.textSpeed, 3);
+      assert.equal(await page.locator("html").getAttribute("data-ui-theme"), "paper");
       await press('[data-test="cfg-close"]');
       await page.locator("#modal.show").waitFor({ state: "hidden" });
+      // 「瞬間」が無いので、行の送り完了はモーダルを閉じてから待つ（開いている間は送りが止まる）。
+      await page.locator(".vn-next.show").waitFor();
       assert.equal(await page.locator('[data-test="vn-auto"]').getAttribute("aria-pressed"), "true", "AUTO state is preserved across config modal");
       await press('[data-test="vn-auto"]');
       assert.equal(await page.locator('[data-test="vn-auto"]').getAttribute("aria-pressed"), "false");

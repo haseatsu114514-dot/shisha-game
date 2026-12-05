@@ -185,7 +185,8 @@ function createAwardTutorial(frame) {
   function fitList() {
     const box = listOwner.getBoundingClientRect();
     if (!box.width || !box.height) return false;
-    Object.assign(listHost.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px` });
+    const origin = document.body.getBoundingClientRect();
+    Object.assign(listHost.style, { left: `${box.left - origin.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px` });
     listHost.style.setProperty("--u", `${box.width / 39}px`);
     return true;
   }

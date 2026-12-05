@@ -249,7 +249,7 @@ export function ensureAffinityLevel(id, level) {
 }
 
 /** 元の獲得履歴と旧救済量を保持し、未消費分だけ解放。倍率・端数は再適用しない。 */
-export function releaseAffinity(id) {
+export function releaseAffinity(id, dialogueEnd) {
   if (!hasAffinity(id)) return 0;
   const legacyKey = `_${id}_story_waiting_pts`;
   const legacy = Math.max(0, Number(state.flags[legacyKey]) || 0);
@@ -265,7 +265,7 @@ export function releaseAffinity(id) {
   const key = `_${id}_affinity_stage_released_pts`;
   state.flags[key] = (state.flags[key] || 0) + got;
   state.affinity[id] = prevPts + got;
-  queueAffinityGain({ id, level: affinityLevel(id), levelUp: affinityLevel(id) > before, prevPts, pts: state.affinity[id] });
+  queueAffinityGain({ id, level: affinityLevel(id), levelUp: affinityLevel(id) > before, prevPts, pts: state.affinity[id] }, undefined, dialogueEnd);
   return got;
 }
 
@@ -286,7 +286,7 @@ export async function prepareLoveAffinity(ids, { signal } = {}) {
   return state === owner && !signal?.aborted;
 }
 
-export function releaseLoveAffinity(id) {
+export function releaseLoveAffinity(id, dialogueEnd) {
   if (!(state.lovers || []).includes(id)) return 0;
   const key = `_${id}_love_waiting_pts`, prevPts = state.lovePts[id] || 0;
   const got = Math.min(state.flags[key] || 0, Math.max(0, lovePointCap(id) - prevPts));
@@ -295,7 +295,7 @@ export function releaseLoveAffinity(id) {
   state.lovePts[id] = prevPts + got;
   const before = state.loveLevel[id] || 1;
   state.loveLevel[id] = Math.max(before, rankOf(state.lovePts[id]));
-  queueAffinityGain({ id, level: state.loveLevel[id], levelUp: state.loveLevel[id] > before, prevPts, pts: state.lovePts[id], bond: true });
+  queueAffinityGain({ id, level: state.loveLevel[id], levelUp: state.loveLevel[id] > before, prevPts, pts: state.lovePts[id], bond: true }, undefined, dialogueEnd);
   return got;
 }
 
@@ -354,22 +354,27 @@ export const LISTEN_BONUS = 2;
 export const visitAffinity = (kind, s = state) => (s?.chapter >= 5 ? SLOW_VISIT_AFFINITY : VISIT_AFFINITY)[kind]
   + (kind === "talk" && expHooks?.enabled?.() && expHooks.skill?.(s, "K25") ? LISTEN_BONUS : 0);
 
-// 会話のmetadata報酬と訪問終了の報酬は別々に加算される。同じ相手の通知だけを
-// ステ通知と同じ時間窓で合算し、最初のハートから最後のハートまで一枚で見せる。
+// 会話の読了報酬と await play() 直後の訪問報酬は、次のタスクで一枚にまとめる。
 const affinityBatch = new Map();
 let affinityBatchTimer = null;
 
-function queueAffinityGain(payload, view) {
+function queueAffinityGain(payload, view, dialogueEnd) {
   // 自由行動の中で段が上がった分だけ経験値にする（LIME・強制イベントでは入らない。SPEC 1.1・X4）
   if (earningAction?.owner === state && expHooks?.enabled()) expHooks.affinity(payload.id, rankOf(payload.pts) - rankOf(payload.prevPts));
-  batchAffinityNotice(payload, view);
-}
-
-function batchAffinityNotice(payload, view) {
   if (!view) {
     const carry = (payload.bond ? state.loveCarry : state.affinityCarry)?.[payload.id] || 0;
     view = { from: payload.prevPts + carry, to: payload.pts + carry, delta: payload.pts - payload.prevPts, audible: true };
   }
+  // 台詞・選択肢で得たポイントは即時に反映し、知らせだけを会話の終了まで預かる。
+  if (dialogueEnd && !dialogueEnd.aborted) {
+    const owner = state;
+    dialogueEnd.addEventListener("abort", () => {
+      if (state === owner) batchAffinityNotice(payload, view);
+    }, { once: true });
+  } else batchAffinityNotice(payload, view);
+}
+
+function batchAffinityNotice(payload, view) {
   const key = `${payload.id}:${!!payload.bond}`;
   const pending = affinityBatch.get(key);
   const previous = pending?.owner === state ? pending : null;
@@ -389,8 +394,7 @@ function batchAffinityNotice(payload, view) {
       reply: !!(previous?.view.reply || view.reply),
     },
   });
-  clearTimeout(affinityBatchTimer);
-  affinityBatchTimer = setTimeout(flushAffinityBatch, MERGE_MS);
+  affinityBatchTimer ??= setTimeout(flushAffinityBatch, 0);
 }
 
 function flushAffinityBatch() {
@@ -431,7 +435,7 @@ function reportAffinityGain(opts, payload, carryBefore, carryAfter, cap) {
         if (owner === state) batchAffinityNotice(payload, { ...view, reply: true });
       } : null,
     });
-  } else if (payload.pts > payload.prevPts) queueAffinityGain(payload, view);
+  } else if (payload.pts > payload.prevPts) queueAffinityGain(payload, view, opts.dialogueEnd);
 }
 
 function firstMeetingAction(id) {
@@ -459,7 +463,7 @@ export function gainAffinity(id, pts, opts = {}) {
     state.affinity[id] = next;
     queueAffinityGain({ id, level: affinityLevel(id), levelUp: true, prevPts, pts: next }, {
       from: prevPts + prevCarry, to: next, delta: next - prevPts - prevCarry, audible: true,
-    });
+    }, opts.dialogueEnd);
     return next - prevPts;
   }
   const mult = 1 + 0.2 * tier01("charm");
@@ -467,7 +471,7 @@ export function gainAffinity(id, pts, opts = {}) {
   const boardRate = (growthPerks(state)?.charm || 0) / 100;
   if ((state.lovers || []).includes(id)) {
     if (!bond.private) return;
-    releaseLoveAffinity(id);
+    releaseLoveAffinity(id, opts.dialogueEnd);
     const prevPts = state.lovePts[id] || 0;
     // 元の加算量の半分。1ポイントの会話も2回で1となり、切り捨てて失わない。
     state.loveCarry ||= {};
@@ -488,7 +492,7 @@ export function gainAffinity(id, pts, opts = {}) {
     reportAffinityGain(opts, { id, level: after, levelUp: after > before, prevPts, pts: state.lovePts[id], bond: true }, carryBefore, state.loveCarry[id], cap);
     return applied;
   }
-  releaseAffinity(id);
+  releaseAffinity(id, opts.dialogueEnd);
   const before = affinityLevel(id);
   const prevPts = state.affinity[id] || 0;
   // 従来の加算量（倍率込みで四捨五入）の85%。旧式（pts×倍率×0.85）は1〜2ptの報酬で従来より増えていた

@@ -259,6 +259,9 @@ export function legacyFreeTickets(free) {
   return Object.entries(free).reduce((sum, [id, n]) => sum + (Number.isInteger(n) && n > 0 ? n * (LEGACY_FREE_TICKET_WORTH[id] || 0) : 0), 0);
 }
 
+// くじの景品とLIMEの本文は、受け取った時点の商品名をセーブに持つ。
+const currentFlavorText = text => text.replace(/\bAF(?= )/g, "AH");
+
 /** 旧スキーマのセーブを現行の形にそろえる（互換処理はここに集約） */
 function migrate(s) {
   // 配列など、状態として解釈できない形は移行せず読み込み不可にする。
@@ -390,6 +393,13 @@ function migrate(s) {
   for (const item of s.inbox) {
     // 再案内の一意IDを元の約束IDとして保存した旧ロードの誤記録も修復する。
     item.originId = item.msg.origin_id || item.originId || item.id;
+    if (item.originId === "lime_fookah_promo_1" && Array.isArray(item.msg.messages)) {
+      item.msg.messages = item.msg.messages.map(line => {
+        if (typeof line === "string") return currentFlavorText(line);
+        if (typeof line?.text === "string") line.text = currentFlavorText(line.text);
+        return line;
+      });
+    }
     if (!["waiting", "replied", "expired", "none"].includes(item.replyState)) {
       const replyable = item.msg.type === "invitation" || !!item.msg.replies?.length;
       item.replyState = !replyable ? "none" : !item.done ? "waiting"
@@ -572,6 +582,14 @@ function migrate(s) {
     s.cycleStartStats = Object.fromEntries(STAT_KEYS.map((k) => [k, 10]));
   }
   if (s.carryOptions !== null && (typeof s.carryOptions !== "object" || Array.isArray(s.carryOptions))) s.carryOptions = null;
+  for (const box of Object.values(s.kuji || {})) {
+    if (!Array.isArray(box?.prizes)) continue;
+    for (const prize of box.prizes) {
+      if (prize?.type !== "flavor") continue;
+      if (typeof prize.name === "string") prize.name = currentFlavorText(prize.name);
+      if (typeof prize.desc === "string") prize.desc = currentFlavorText(prize.desc);
+    }
+  }
   // くじ券（GCH25）。無い・壊れた・負の値は0。旧券の換算分（#4775）は新規獲得の上限では切り捨てず、保存上の上限より多い分だけ捨てる。
   s.kujiTickets = Number.isInteger(s.kujiTickets) && s.kujiTickets > 0 ? Math.min(KUJI_TICKET_HARD_MAX, s.kujiTickets) : 0;
   // プレイ時間（#2902）。数え始める前の保存は 0 から数え、最初からの時間ではないことを残す。
@@ -921,11 +939,14 @@ export function restartChapterFromSave(owner, checkpoint) {
 export function requestResumeOnBoot() {
   try { sessionStorage.setItem(BOOT_LOAD_KEY, "1"); } catch { /* noop */ }
 }
+export function peekResumeOnBoot() {
+  try { return sessionStorage.getItem(BOOT_LOAD_KEY) === "1"; } catch { return false; }
+}
 export function consumeResumeOnBoot() {
   try {
-    const v = sessionStorage.getItem(BOOT_LOAD_KEY);
+    const requested = peekResumeOnBoot();
     sessionStorage.removeItem(BOOT_LOAD_KEY);
-    return v === "1";
+    return requested;
   } catch {
     return false;
   }
@@ -942,17 +963,17 @@ const DOT_BACKGROUNDS_VERSION = 2;
 export const config = {
   portraitStyle: "new", // 採用済みの新版が既定。現行も設定で選べる
   portraitStyleVersion: 1, // 旧版の既定値・廃止画風を一度だけ新版へ移行
-  uiTheme: "paper",    // 会話枠と共通UI。ゲームの進行とは別の端末設定（既定は紙とラベンダー・DUI08）。
+  uiTheme: "paper",    // 会話枠と共通UIはこの一種類に固定（#4821で選択を廃止。既定は紙とラベンダー・DUI08）。
   look: "classic",     // 見た目の様式（新版／旧版／縦画面・core/look.js）。ここは保存が無い時の素の値で、既定（縦画面）は起動時に main.js の migrateLook が決める（LK24）。
   mute: false,       // すべての音を一時的に消す（旧キー muted は読み込み時に mute へ統一）
   bgmVolume: 0.5,
   seVolume: 0.7,
-  textSpeed: 2,      // 1=ゆっくり 2=ふつう 3=はやい 4=瞬時
+  textSpeed: 2,      // 1=ゆっくり 2=ふつう 3=はやい（4=瞬時は #4821 で廃止。旧保存値は読み込み時に2へ寄せる）
   autoSpeed: 2,      // 1=ゆっくり 2=ふつう 3=はやい
   skipSeenOnly: false, // SKIPは未読も送る。設定から既読のみにもできる。
   skipRangeVersion: 1,
   reduceShake: false,
-  voiceBlip: true,   // 文字送りの声（キャラ別の音程）
+  voiceBlip: true,   // 文字送りの声（キャラ別の音程）。#4821 でオフ設定を廃止し常時オン（旧保存値は読み込み時に無視）
   // 一度見た演出（連絡先交換・シフト終了）を2回目以降だけ短くする。初回は必ずフルで見せる。
   // 既定オフ＝現状どおり。くじ・チェキ・MG(#1081 H05)は短縮しない。既読判定は state.flags を使う。
   shortSeen: false,
@@ -986,6 +1007,10 @@ export function loadConfig() {
     savedPortraitVersion = saved?.portraitStyleVersion;
   } catch { /* noop */ }
   if ("muted" in config) { config.mute = !!(config.mute || config.muted); delete config.muted; }
+  // #4821: 廃止した設定の旧保存値は無視し、固定の挙動へ寄せる（壊さないための正規化）。
+  config.uiTheme = "paper";
+  if (![1, 2, 3].includes(config.textSpeed)) config.textSpeed = 2;
+  config.voiceBlip = true;
   if (savedPortraitVersion !== 1 || !["classic", "previous"].includes(config.portraitStyle)) config.portraitStyle = "new";
   config.portraitStyleVersion = 1;
   // 既定は従来の絵（#4810）。新しい版で明示的にドット絵を選んだ場合だけ復元する。

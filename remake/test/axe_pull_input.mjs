@@ -69,3 +69,15 @@ test('touching the board while aiming is unavailable asks the runtime to prepare
   s.aimAllowed=true;fire(s.board,'pointerdown',{button:0,isPrimary:true,clientX:680,clientY:520,pointerId:6,timeStamp:10});
   assert.equal(s.prepared,1,'prepare is only for an unavailable aim');assert.equal(s.aims.length,1);s.signal.abort();
 });
+// 2026-12-05 #4867: マウスは振ってから止め、遅れてボタンを離す。止まっている間は pointermove が来ないが、振った勢いで投げる
+test('a mouse stop before the button is released still throws at the swing strength',()=>{
+ for(const pause of [150,400]){
+  const s=setup(),step=FLICK.base*390*.02;
+  s.pointer('pointerdown',780,300,1,0);
+  for(let i=1;i<=6;i++)s.pointer('pointermove',780,300-step*i,1,20*i);
+  s.pointer('pointerup',780,300-step*6,1,120+pause);
+  assert.equal(s.releases,1,`released once after a ${pause} ms stop`);
+  assert(Math.abs(s.input.rawPower-.62)<1e-9,`swing strength is kept: ${s.input.rawPower}`);
+  s.signal.abort();
+ }
+});

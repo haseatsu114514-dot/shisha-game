@@ -58,6 +58,9 @@ const GRADES = ["D", "C", "B", "A", "S", "SS", "SSS"]; // 本編の制作ラン�
 // 工程の結果の札（common.js の resultCard。パネルの中の .result-card）は作る場面の上に写す
 const FX_BLOCKERS = ".gboard, .reel-intro, .lime-coach, .kuji-overlay";
 const CONTROLS = "button, input, select, textarea, a[href]";
+// 導入「SHISHA MAKE START」を見せ終えた作業台（一台につき一度。小窓などで作る場面を離れて戻っても繰り返さない・#4841）
+const introducedBenches = new WeakSet();
+const INTRO_MS = 1400; // css/look-vertical-craft.css の .vtc-intro の動きの長さ
 
 // 工程の並びの絵記号（試作の ICONS と同じ 24×24 の線画）。本編の工程（craft/progress.js の PHASES）ごと
 const STEP_ICONS = {
@@ -192,7 +195,12 @@ export function createCraftScene(frame) {
   const count = el("b.vtc-count", { hidden: true, "aria-live": "assertive", dataset: { test: "vt-craft-count" } });
   const comments = el("div.vtc-comments", { "aria-hidden": "true" });
   const mirroredComments = new Map();
-  const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, rank, thermo.root, count, body, comments, result, spotlight.root]);
+  // 作りパートに入る時の導入（#4841）。押す操作は塞がず、説明のスポットライトよりも上に一瞬だけ重ねる
+  const intro = el("div.vtc-intro", { hidden: true, role: "img", "aria-label": "シーシャメイク スタート", dataset: { test: "vt-craft-intro" } }, [
+    el("i.vtc-intro-band"), el("b.vtc-intro-title", [el("span", { text: "SHISHA MAKE" }), el("strong", { text: "START" })]),
+  ]);
+  let introTimer = 0;
+  const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, rank, thermo.root, count, body, comments, result, spotlight.root, intro]);
 
   let bench = null, view = null, viewDef = null, panel = null, content = null;
   let rankGrade = "", rankMotion, countMotion;
@@ -386,6 +394,17 @@ export function createCraftScene(frame) {
     }
   }
 
+  /** 作業台に初めて縦の作る場面を写した時に一度だけ、導入を流す（読み込みの画面が消えて作業台が見えてから）。 */
+  function syncIntro() {
+    if (!bench || introducedBenches.has(bench)) return;
+    introducedBenches.add(bench);
+    clearTimeout(introTimer);
+    intro.hidden = true;
+    void intro.offsetWidth; // 前の一台の導入が残っていても、動きを頭から
+    intro.hidden = false;
+    introTimer = setTimeout(() => { intro.hidden = true; }, INTRO_MS);
+  }
+
   function syncBackground() {
     if (backgroundObserver.takeRecords().length) backgroundDirty = true;
     if (!backgroundDirty) return;
@@ -409,6 +428,7 @@ export function createCraftScene(frame) {
     syncComments();
     content = nextContent;
     if (!bench || !view) return;
+    syncIntro();
     syncSteps();
     syncRank();
     view.sync(panel, bench);
@@ -442,7 +462,7 @@ export function createCraftScene(frame) {
       backgroundObserver.observe(document.body, { attributeFilter: ["data-weather", "data-weather-sky"] });
       sync();
     },
-    leave() { backgroundObserver.disconnect(); rankMotion?.cancel(); countMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
+    leave() { clearTimeout(introTimer); intro.hidden = true; backgroundObserver.disconnect(); rankMotion?.cancel(); countMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
     sync,
     relayout() { backgroundDirty = true; spotlight.relayout(); },
     dir() {}, a() {}, chip() {}, tap() {},

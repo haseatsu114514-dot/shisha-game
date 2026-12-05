@@ -839,6 +839,13 @@ export const SE = {
   select: () => { tone({ freq: 660, type: "triangle", dur: 0.08, vol: 0.18 }); tone({ freq: 990, type: "triangle", dur: 0.1, vol: 0.14, delay: 0.05 }); },
   cancel: () => tone({ freq: 500, to: 300, type: "triangle", dur: 0.12, vol: 0.15 }),
   error: () => { tone({ freq: 180, type: "square", dur: 0.12, vol: 0.1 }); tone({ freq: 150, type: "square", dur: 0.14, vol: 0.1, delay: 0.1 }); },
+  // 配合で葉を1g足した時の控えめな「ポッ」（#4841）。fill＝ボウルの埋まり具合（0〜1）で、満ちるほど1オクターブまで高くなる。
+  // 長押しの連続（120ms おき）でも重ならない短さ。録音は足さず合成だけ。
+  mixGram: (fill = 0) => {
+    const f = 620 * 2 ** Math.max(0, Math.min(1, Number(fill) || 0));
+    tone({ freq: f, to: f * 1.12, type: "sine", dur: 0.07, vol: 0.1, attack: 0.003 });
+    tone({ freq: f * 2, type: "triangle", dur: 0.035, vol: 0.025, attack: 0.002 });
+  },
   blip: (speaker) => {
     if (!config.voiceBlip || !speaker) return tone({ freq: 1800, type: "sine", dur: 0.02, vol: 0.03 });
     const f = BLIP[speaker] || 600;
@@ -1551,7 +1558,8 @@ export function preloadBgm(key) {
       entry.loaded = loaded;
       if (!loaded) {
         if (preparedBgm.get(url) === entry) preparedBgm.delete(url);
-        discardPrepared(entry);
+        // タップ後はタイトルのプレイヤーが取得を引き継いでいる。先読みの時間切れで止めない。
+        if (!entry.startStreaming || currentEl !== entry.audio) discardPrepared(entry);
       }
       resolve(loaded);
     };
@@ -1566,6 +1574,7 @@ export function preloadBgm(key) {
       entry.audio.src = source;
       entry.audio.load();
       if (entry.audio.readyState >= 3) loadedTrack();
+      entry.startStreaming?.();
     }, failedTrack);
   });
   preparedBgm.set(url, entry);
@@ -1581,7 +1590,7 @@ export function playBgm(key) {
   // 無音の新しい曲は、設定を戻したときにだけ取りに行く。すでに鳴った曲は applyVolumes が位置を保つ。
   if (!bgmEnabled()) { pendingBgm = key; currentKey = null; return; }
   const c = ensureCtx();
-  // AudioContext が操作前から running のブラウザでも、最初の操作まで曲を取得しない。
+  // タイトル曲は起動中に先読みしても、最初の操作までは再生しない。
   if ((key === "title" && !audioUnlocked) || !c || c.state === "suspended" || c.state === "interrupted") { pendingBgm = key; currentKey = null; return; }
   const url = bgmUrl(key);
   if (url) {
@@ -1631,7 +1640,11 @@ export function playBgm(key) {
       });
       fadeEl(a, () => bgmLevel(key), key === "bgm_continue_urgent" ? 160 : 1200);
     };
-    if (cached && !cached.loaded) {
+    if (cached && !cached.loaded && key === "title" && !packed) {
+      // MP3は取得の途中でも同じ要素で再生を予約できる。canplay が操作を待つ端末にも対応する。
+      cached.startStreaming = start;
+      if (a.src) start();
+    } else if (cached && !cached.loaded) {
       // 先読み中に再生要求が追いついても同じ要素を引き継ぐ。完了前に曲を替えたら破棄。
       cached.ready.then(ready => {
         if (currentEl !== a) { discardPrepared(cached); return; }

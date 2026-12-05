@@ -35,7 +35,7 @@ try {
   const brandNames = await page.evaluate((ids) => ids.flatMap((id) => {
     const f = T.introFlavor(id);
     const text = f ? `${f.main}${f.small || ""}` : "";
-    return /アフサール|ドバジ|ナイトサイド|\bAF\b|\bNS\b/.test(text) ? [`${id}: ${text}`] : [];
+    return /アフサール|ドバジ|ナイトサイド|\bA[HF]\b|\bNS\b/.test(text) ? [`${id}: ${text}`] : [];
   }), ids);
   assert.deepEqual(brandNames, [], "カットインの好きなフレーバーにメーカー名を付けない");
   assert.equal(await page.evaluate(() => T.introFlavor("__proto__")), null, "未登録の特殊IDを表示しない");
@@ -97,7 +97,8 @@ try {
     { parts: [{ text: "綾取", ruby: "あやとり" }, { gap: true }, { text: "陣", ruby: "じん" }], plain: "綾取陣" },
     { parts: [{ text: "神崎", ruby: "かんざき" }, { gap: true }, { text: "竜二", ruby: "りゅうじ" }, { text: "（" }, { text: "組長", ruby: "くみちょう" }, { text: "）" }], plain: "神崎竜二（組長）" },
     { parts: [{ text: "†黒羅雨℃†", ruby: "くらうど" }], plain: "†黒羅雨℃†" },
-    { parts: [{ text: "茶", ruby: "ちゃ" }, { text: "の店" }], plain: "茶の店" },
+    // ふりがなの無い漢字（店）は、かなと分けた別の部分になる（全ての漢字にふりがなが付いているかの確認に使う）
+    { parts: [{ text: "茶", ruby: "ちゃ" }, { text: "の" }, { text: "店" }], plain: "茶の店" },
     { parts: [{ text: "あげは" }], plain: "あげは" },
   ], "名前の書き方の読み取り");
   // ふりがなは全員共通（2026-11-06）: 名前に漢字がある人は、全ての漢字にふりがなを付ける

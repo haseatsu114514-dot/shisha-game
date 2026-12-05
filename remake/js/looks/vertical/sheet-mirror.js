@@ -334,7 +334,13 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {}, affinitySlots
         const now = parseFloat(src.getAttribute("aria-valuenow")) || 0;
         const width = `${Math.round(Math.max(0, Math.min(1, (now - min) / (max - min || 1))) * 1000) / 10}%`;
         const bar = node.firstElementChild;
-        if (bar.style.width !== width) bar.style.width = width;
+        // 幅で見せる目盛り（予想の区間・まだ使い慣れていない葉の「だいたい」の強さ。craft/flavor-guide.js の --axis-low/high）は、区間のまま写す
+        const low = parseFloat(src.style.getPropertyValue("--axis-low")), high = parseFloat(src.style.getPropertyValue("--axis-high"));
+        const ranged = !!src.closest(".is-forecast") && Number.isFinite(low) && Number.isFinite(high);
+        const left = ranged ? `${low}%` : "", span = ranged ? `${Math.max(0, high - low)}%` : width;
+        if (bar.style.left !== left) bar.style.left = left;
+        if (bar.style.width !== span) bar.style.width = span;
+        setAttr(node, "data-range", ranged);
         setAttr(node, "role", "meter");
         for (const name of ["aria-label", "aria-valuemin", "aria-valuemax", "aria-valuenow", "aria-valuetext"]) setAttr(node, name, src.getAttribute(name));
         return;

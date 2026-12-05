@@ -11,7 +11,7 @@ FIN08・#3726 B-8 の「配布元が記録に無い3曲」のうち、日常曲�
 - ページ: https://dova-s.jp/bgm/detail/17173 （OpenTracks の試聴ページ。旧 URL も同じ曲）
 - 作曲者の利用条件: サイト準拠（追加の独自条件なし）
 
-ゲームで使っている音（128 kb/s・3:04.63）は、公式ページの 3:04 と一致する。オーナーも以前「フリーBGMだった」と改名を指示している（BGM01）。
+出典確認時のゲーム音源（128 kb/s・3:04.63）は、公式ページの 3:04 と一致する。オーナーも以前「フリーBGMだった」と改名を指示している（BGM01）。
 
 ## 利用条件（確認した日: 2026-11-18）
 
@@ -24,7 +24,8 @@ OpenTracks の音源利用ライセンス（https://opentracks.com/help/articles
 ## 保存
 
 - ゲーム用ファイル: `assets/audio/bgm/kansetsu_shomei_to_black_coffee.bgm`
-- 梱包したバイト列は、これまでにゲームが鳴らしていた 128 kb/s の MP3（再生は同じ）。SHA-256: `94e3dd499b5555d98e12188eec276159ed0f79a73e48bb5b6f4c4d13dc4f6c21`（2,954,597 bytes、44.1 kHz ステレオ、3:04.63）
+- 初回梱包時の MP3 は SHA-256 `94e3dd499b5555d98e12188eec276159ed0f79a73e48bb5b6f4c4d13dc4f6c21`（2,954,597 bytes、44.1 kHz ステレオ、3:04.63）。
+- #4799 で末尾の静音を詰めて短いフェードを加えた。編集後の MP3 は SHA-256 `45a8227ecf9d760d31a00c7698f44ae54cd8dab02b83b8f34262d5695eea42b6`（2,899,008 bytes、デコード尺 3:01.133）。
 - 以前 `asset_sources/music/kansetsu_shomei_to_black_coffee.mp3` にあった 320 kb/s の控え（7,377,948 bytes、約 3:04.45、SHA-256: `7d6e8aa1b1b36b33448b16b53a43b421bcc3ffc9e112157777270401ea9d4f22`）は、単体公開を避けるため公開ツリーから外した。必要なら公式ページから取り直せる。
 
 再変換: `python3 remake/tools/pack_bgm.py <source.mp3> assets/audio/bgm/kansetsu_shomei_to_black_coffee.bgm` のあと `python3 remake/tools/build_manifest.py --audio-only`（目録の `bgm` だけ更新）。

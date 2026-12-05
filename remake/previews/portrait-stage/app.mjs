@@ -125,7 +125,7 @@ const TALKS = {
       { kind: "say", id: "minto", face: "smile", text: "あらためて♡ はじめくん、初ご来店ありがとっ！" },
       { kind: "say", id: "minto", face: "wink", text: "ご指名ありがとうございますっ♡ 今日はみんとに任せてね？" },
       { kind: "say", id: "minto", face: "smile", text: "はじめくん、どんなシーシャが好き？", choice: ["渋いの派です", "甘いのも、気になってます"] },
-      { kind: "say", id: "minto", face: "wink", text: "初めてのお客様には、みんとイチ推しの『フラミンゴ・ピーチ』っ♡ 甘くてカワイイの！" },
+      { kind: "say", id: "minto", face: "wink", text: "初めてのお客様には、みんとイチ推しの『スイートミント』っ♡ 甘くてカワイイの！" },
     ],
   },
   // tonari の入口（本編の勤務札 remake/js/daily/tonari.js の tonariMenu にあたる）: シフトに入ると店番、一服は2人の会話、ひよりと斧投げへ（VPM02・VPM05）

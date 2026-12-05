@@ -41,7 +41,7 @@ const DEFAULT_SPOT = 3;
 const LINES = [
   { who: "みんと", en: "MINTO", face: "mintoWink", text: "ご指名ありがとうございますっ♡ 今日はみんとに任せてね？" },
   { who: "はじめ", en: "HAJIME", face: "mintoWink", inner: true, text: "（この声……どこかで聞いたような。店の音でよく分からない）" },
-  { who: "みんと", en: "MINTO", face: "mintoWink", text: "初めてのお客様には、みんとイチ推しの『フラミンゴ・ピーチ』っ♡ 甘くてカワイイの！" },
+  { who: "みんと", en: "MINTO", face: "mintoWink", text: "初めてのお客様には、みんとイチ推しの『スイートミント』っ♡ 甘くてカワイイの！" },
 ];
 const QUESTION = { who: "みんと", en: "MINTO", face: "mintoSmile", text: "はじめくん、どんなシーシャが好き？" };
 const CHOICES = ["渋いの派です", "甘いのも、気になってます"];

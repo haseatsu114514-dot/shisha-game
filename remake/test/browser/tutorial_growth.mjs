@@ -55,7 +55,7 @@ await suite("tutorial-growth", async check => {
     assert.deepEqual(after, [30000, receipt.growth.xp, 0]);
   }, phone);
 
-  // #3819: 登録のついで（slot 0）も帰り道（slot 2）も、案内は PEPPERMINT → EDEN の順
+  // #3819・#4822: 朝の配達（slot 0）も帰り道（slot 2）も、案内は PEPPERMINT → EDEN の順
   for (const slot of [0, 2]) await check(slot === 0 ? "errand-delivery" : "guided-delivery", async page => {
     const names = ["minto", "adam"];
     await page.evaluate(async initialSlot => {

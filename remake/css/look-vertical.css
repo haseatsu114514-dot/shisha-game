@@ -10,7 +10,11 @@
 
 /* ───────── 本編側の調整（縦画面を使っている間だけ） ───────── */
 @media (orientation: landscape) {
-  :root[data-vt="on"] #viewport { max-width: var(--vt-width); margin-inline: auto; clip-path: inset(0); }
+  /* PC の本編全体を縦列へ。body 直下の固定枠や iframe も同じ原点・幅を使う。 */
+  :root[data-vt="on"] { --game-width: var(--vt-width); }
+  :root[data-vt="on"] body { width: var(--game-width); margin-inline: auto; contain: layout size; }
+  :root[data-vt="on"] #viewport { clip-path: inset(0); }
+  :root[data-vt="on"] #save-conflict { max-width: calc(var(--game-width) - 2em - 6px); }
 }
 :root[data-look="vertical"][data-vt-shell="on"] #viewport { opacity: 0; }
 /* 従来の舞台と外枠の両方より前に読み込み画面を置く。ゲートが薄れても横の舞台は見せない。 */
@@ -383,14 +387,14 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 
 /* 章頭詩は本編の札のまま、上に横長のコマ、下に連の列を置く。 */
 .chapter-poem:popover-open {
-  position: fixed; inset: 0; box-sizing: border-box; margin: 0;
-  width: 100%; height: 100%; max-width: none; max-height: none; border: 0;
+  position: fixed; inset: 0; box-sizing: border-box; margin: 0 auto;
+  width: var(--game-width); height: 100%; max-width: none; max-height: none; border: 0;
   padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
   pointer-events: auto;
 }
 .chapter-poem:popover-open .cp-panel { width: 90%; margin-top: 12dvh; }
 .chapter-poem:popover-open .cp-body {
-  max-height: none; font-size: min(5.7vw, 2.8dvh, 32px); line-height: 2; letter-spacing: .12em;
+  max-height: none; font-size: min(var(--game-width) * .057, 2.8dvh, 32px); line-height: 2; letter-spacing: .12em;
 }
 .chapter-poem:popover-open .cp-page { inset: 0 0 5dvh; }
 
@@ -418,7 +422,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
   position: fixed;
   z-index: 995;
   top: calc(max(env(safe-area-inset-top, 0px), var(--vt-width) / 30) + max(38px, var(--vt-width) / 10));
-  right: calc((100vw - var(--vt-width)) / 2 + max(12px, env(safe-area-inset-right, 0px), var(--vt-width) / 30));
+  right: calc((var(--game-width) - var(--vt-width)) / 2 + max(12px, env(safe-area-inset-right, 0px), var(--vt-width) / 30));
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -801,15 +805,13 @@ body[data-screen="title"] .vt-autosave { display: none; }
 /* 本編タイトルと同じ、起動時に先読みする部分書体を使う。 */
 .vt-tt-menu { display: grid; gap: var(--row-gap); margin: 0; font-family: "Suien Title", var(--gothic); }
 .vt-tt-item { display: flex; align-items: center; gap: calc(1.3 * var(--u)); min-width: 0; height: var(--row); padding: 0 calc(1.9 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff38; border-radius: calc(1.9 * var(--u)); text-align: left; color: #f0eaf8; background: #120c1d99; -webkit-backdrop-filter: blur(calc(1.4 * var(--u))); backdrop-filter: blur(calc(1.4 * var(--u))); box-shadow: 0 calc(0.6 * var(--u)) calc(1.4 * var(--u)) #0008, inset 0 calc(0.1 * var(--u)) 0 #ffffff29; transition: border-color 0.2s, background 0.2s, transform 0.1s; }
-.vt-tt-enter:not(.vt-tt-ready) .vt-tt-item { animation: vt-tt-item-in 0.34s calc(0.6s + var(--i, 0) * 0.08s) var(--ease-out) both; }
-@keyframes vt-tt-item-in { from { opacity: 0; translate: 0 calc(0.8 * var(--u)); } to { opacity: 1; translate: 0 0; } }
 .vt-tt-item:active { transform: scale(0.98); }
 .vt-tt-item > i { flex: none; width: calc(1.2 * var(--u)); height: calc(1.2 * var(--u)); border-radius: calc(0.2 * var(--u)); transform: rotate(45deg); box-shadow: inset 0 0 0 calc(0.16 * var(--u)) #ffffff66; }
 .vt-tt-item[aria-current="true"] { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 24%, #120c1dcc); box-shadow: 0 0 0 calc(0.15 * var(--u)) color-mix(in srgb, var(--acc) 55%, transparent), 0 0 calc(2.4 * var(--u)) color-mix(in srgb, var(--acc) 40%, transparent), 0 calc(0.6 * var(--u)) calc(1.4 * var(--u)) #0008; }
 .vt-tt-item[aria-current="true"] > i { background: var(--acc); box-shadow: 0 0 0 calc(0.3 * var(--u)) color-mix(in srgb, var(--acc) 30%, transparent), 0 0 var(--u) var(--acc); }
 .vt-tt-en { font-size: calc(2.2 * var(--u)); font-weight: 700; letter-spacing: 0.16em; line-height: 1; white-space: nowrap; }
 .vt-tt-side { margin-left: auto; display: grid; justify-items: end; gap: calc(0.35 * var(--u)); line-height: 1; }
-.vt-tt-ja { font-size: calc(1.36 * var(--u)); font-weight: 500; letter-spacing: 0.04em; color: #ffffffb3; white-space: nowrap; }
+.vt-tt-ja { font-size: calc(1.36 * var(--u)); font-weight: 600; letter-spacing: 0.04em; color: #ffffffb3; white-space: nowrap; }
 .vt-tt-note { font-size: calc(1.3 * var(--u)); letter-spacing: 0.06em; color: var(--acc); white-space: nowrap; }
 /* 「つづきから」の行の「セーブを選ぶ」（EXT02）。日本語の名前の段の代わりに、小さな札で出す */
 /* ▸ はどちらの Noto Sans JP にもないため、この札は直接システム書体にフォールバックする。 */
@@ -828,12 +830,13 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-tt-enter:not(.vt-tt-ready) .vt-tt-pic { animation: vt-tt-layer-in 0.42s var(--ease-out) both; }
 .vt-tt-enter:not(.vt-tt-ready) .vt-tt-art { animation: vt-tt-layer-in 0.5s 0.06s var(--ease-out) both; }
 .vt-tt-enter:not(.vt-tt-ready) .vt-tt-brand { animation: vt-tt-layer-in 0.44s 0.33s var(--ease-out) both; }
+.vt-tt-enter:not(.vt-tt-ready) .vt-tt-menu { animation: vt-tt-layer-in 0.34s 0.6s var(--ease-out) both; }
 .vt-tt-enter:not(.vt-tt-ready) .vt-tt-brand::after { content: ""; position: absolute; inset: -20% 6%; z-index: 0; pointer-events: none;
   background: radial-gradient(ellipse, #f1d79a66, transparent 68%); opacity: 0; animation: title-logo-glow 0.65s 0.5s ease-out both; }
 .vt-tt-enter:not(.vt-tt-ready)::after { content: ""; position: absolute; inset: 0; z-index: 6; cursor: pointer; }
 @keyframes vt-tt-layer-in { from { opacity: 0; translate: 0 calc(0.8 * var(--u)); } to { opacity: 1; translate: 0 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .vt-tt-enter :is(.vt-tt-pic, .vt-tt-art, .vt-tt-brand, .vt-tt-item) { animation: none; }
+  .vt-tt-enter:not(.vt-tt-ready) :is(.vt-tt-pic, .vt-tt-art, .vt-tt-brand, .vt-tt-menu) { animation: none; }
   .vt-tt-enter .vt-tt-brand::after { animation: none; display: none; }
   .vt-tt-enter::after { display: none; }
 }
@@ -851,7 +854,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-cover-art img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 var(--u) calc(2 * var(--u)) #000c); }
 .vt-cover-art:not([hidden]) + .vt-cover-lines { top: auto; bottom: 14%; transform: none; }
 .vt-shell[data-cover="poem"] .vt-over { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(2 * var(--u)); }
-.vt-shell[data-cover="poem"] .vt-cover-art { position: static; width: 100%; height: min(40%, 46vw); }
+.vt-shell[data-cover="poem"] .vt-cover-art { position: static; width: 100%; height: min(40%, var(--game-width) * .46); }
 .vt-shell[data-cover="poem"] .vt-cover-art img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
 .vt-shell[data-cover="poem"] .vt-cover-lines { position: static; transform: none; padding-inline: var(--u); }
 .vt-wait { position: absolute; left: 50%; bottom: 18%; display: flex; gap: calc(0.8 * var(--u)); transform: translateX(-50%); pointer-events: none; }
@@ -864,17 +867,27 @@ body[data-screen="title"] .vt-autosave { display: none; }
 /* 覆いの間も下画面はそのまま（指の位置を変えない）。補助ボタンは空で、十字キーは薄く、丸ボタンは「次へ」 */
 .vt-shell[data-scene="cover"] .vt-telop { visibility: hidden; }
 
-/* 登場カットイン（案A 縦のポスター: 上に人物、真ん中に斜めの帯と名前、下に一言） */
-.vt-cv { --art-w: calc(52 * var(--u)); --art-top: calc(1.5 * var(--u)); --art-left: calc((39 * var(--u) - var(--art-w)) / 2); --band-top: min(56%, calc(100% - 36.5 * var(--u) - var(--safe-b))); --band-h: calc(13.2 * var(--u)); --nsz: calc(var(--name-size, 6) * var(--u));
+/* 登場カットイン（案A 縦のポスター: 上に人物、真ん中に斜めの帯と名前、下に一言）
+   大きさ（#4830・2026-12-05 オーナー「ブラウザだとドアップすぎる」）: 名前帯（13.2→11.6単位）と下の一言の欄（23.3→20.5単位）を少し低くし、
+   人物は上の空きの高さに合わせて引く（.vt-cv-art）。アドレスバーのあるブラウザやPCのように縦が短い画面でも、顔だけが画面を埋めない。
+   --fw・--fl・--ft は人物の配置（幅・左・上。単位 --u）。絵つきの人物は js/looks/vertical/cover.js が vn/intro-graphic.js の vertical から入れる。 */
+.vt-cv { --fw: 52; --fl: -6.5; --ft: 1.5; --band-top: min(58%, calc(100% - 32.1 * var(--u) - var(--safe-b))); --band-h: calc(11.6 * var(--u)); --nsz: calc(var(--name-size, 6) * var(--u));
   position: absolute; inset: 0; z-index: 45; overflow: hidden; isolation: isolate; background: var(--ci-shadow); }
 /* パッキーは顔とマイクを持つ手を大きく見せる。 */
-.vt-cv[data-char="pakki"] { --art-w: calc(47 * var(--u)); }
+.vt-cv[data-char="pakki"] { --fw: 47; --fl: -4; }
 .vt-cv[hidden] { display: none; }
 .vt-cv-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 78% 50%; animation: vt-cv-bg 0.7s var(--ease-out) both; }
 .vt-cv-veil { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 0%, transparent 46%, color-mix(in srgb, var(--ci-shadow) 70%, transparent) 62%, color-mix(in srgb, var(--ci-shadow) 30%, #0b0812) 86%); }
 /* 人物の下端は不透明な名前帯の後ろで切る。画像の縦横比や入場の動きに依存しない。 */
-.vt-cv-figure { position: absolute; inset: 0 0 auto; height: calc(var(--band-top) + var(--band-h) / 2); overflow: hidden; }
-.vt-cv-art { position: absolute; z-index: 1; width: var(--art-w); max-width: none; left: var(--art-left); top: var(--art-top); }
+.vt-cv-figure { position: absolute; inset: 0 0 auto; height: calc(var(--band-top) + var(--band-h) / 2); overflow: hidden; container-type: size; }
+/* 人物の引き（#4830）: 配置の1単位を --s の長さで描く（今までは常に --u）。100cqh は上の空き（.vt-cv-figure）の高さ。
+   頭（配置では約24.4単位）を上の空きの4割まで・今までの0.86倍までに縮め、顔の中心（横19.5単位）と頭頂（上2.52単位）を軸にする。縮めたぶん頭の上を少し空ける。
+   ただし絵の下端（--bottom）は名前帯の上端＋2.2単位より上げない（胴の切れ目を帯の裏に隠す）。下端が届かない細い絵（はじめ・チャコール博士・パッキー）は、
+   まず5単位まで下へずらし、それでも届かない分だけ大きくする（ほかの人物よりドアップにしない）。 */
+.vt-cv-art { --bottom: calc(100cqh - var(--band-h) / 2 + 2.2 * var(--u));
+  --s: max(min(0.86 * var(--u), 1.64cqh), calc((var(--bottom) - 7.52 * var(--u)) / (var(--fw) + var(--ft) - 2.52)));
+  position: absolute; z-index: 1; max-width: none; width: calc(var(--fw) * var(--s)); left: calc(19.5 * var(--u) + (var(--fl) - 19.5) * var(--s));
+  top: max(calc(2.52 * var(--u) + (var(--ft) - 2.52) * var(--s) + 3 * max(0px, var(--u) - var(--s))), calc(var(--bottom) - var(--fw) * var(--s))); }
 .vt-cv-band { position: absolute; z-index: 2; left: -8%; right: -8%; top: var(--band-top); height: var(--band-h); display: flex; align-items: center; justify-content: center; background: #f6f3e9; box-shadow: 0 calc(1.2 * var(--u)) calc(2.4 * var(--u)) #0009; transform: rotate(-5deg); transform-origin: center; animation: vt-cv-wipe 0.4s var(--ease-out) 0.22s both; }
 .vt-cv-accent { position: absolute; left: 0; right: 0; bottom: calc(-1.3 * var(--u)); height: calc(0.8 * var(--u)); background: var(--ci); }
 .vt-cv-name { font-family: var(--gothic); font-size: var(--nsz); font-weight: 900; line-height: 1.05; letter-spacing: -0.05em; white-space: nowrap; color: #090e15; transform: skewX(-10deg) scaleX(0.92); transform-origin: center; animation: vt-cv-stamp 0.45s var(--ease-out) 0.46s both; }
@@ -890,11 +903,11 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-cv-name-stack small { font: 700 calc(var(--nsz) * .28)/1.2 var(--gothic); color: #090e15; }
 .vt-cv-gap { display: inline-block; width: 0.3em; }
 .vt-cv-tag { position: absolute; z-index: 3; left: calc(1.8 * var(--u)); top: calc(var(--band-top) - 4.8 * var(--u)); padding: calc(0.4 * var(--u)) calc(1.3 * var(--u)) calc(0.5 * var(--u)); border-left: calc(0.35 * var(--u)) solid var(--ci); font-size: calc(2.25 * var(--u)); font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; color: #f8f6ee; background: #101820ed; transform: rotate(-5deg); animation: vt-cv-tag 0.4s var(--ease-out) 0.66s both; }
-.vt-cv-say { position: absolute; z-index: 3; left: calc(1.9 * var(--u)); right: calc(1.9 * var(--u)); top: calc(var(--band-top) + var(--band-h) + 2.4 * var(--u)); bottom: calc(2 * var(--u) + var(--safe-b)); display: flex; flex-direction: column; justify-content: center; gap: calc(1.6 * var(--u)); container-type: inline-size; animation: vt-cv-up 0.5s var(--ease-out) 0.86s both; }
-.vt-cv-quote { text-wrap: balance; line-break: strict; overflow-wrap: anywhere; text-align: center; margin: 0; font-size: min(calc(3.15 * var(--u)), calc(100cqi / var(--quote-columns, 1))); font-weight: 700; line-height: 1.5; letter-spacing: 0; color: #f8f6ee; text-shadow: 0 calc(0.2 * var(--u)) var(--u) #000a; }
+.vt-cv-say { position: absolute; z-index: 3; left: calc(1.9 * var(--u)); right: calc(1.9 * var(--u)); top: calc(var(--band-top) + var(--band-h) + 2.2 * var(--u)); bottom: calc(2 * var(--u) + var(--safe-b)); display: flex; flex-direction: column; justify-content: center; gap: calc(1.3 * var(--u)); container-type: inline-size; animation: vt-cv-up 0.5s var(--ease-out) 0.86s both; }
+.vt-cv-quote { text-wrap: balance; line-break: strict; overflow-wrap: anywhere; text-align: center; margin: 0; font-size: min(calc(2.95 * var(--u)), calc(100cqi / var(--quote-columns, 1))); font-weight: 700; line-height: 1.5; letter-spacing: 0; color: #f8f6ee; text-shadow: 0 calc(0.2 * var(--u)) var(--u) #000a; }
 .vt-cv-phrase { display: block; white-space: nowrap; }
 .vt-cv-flavor { display: flex; justify-content: center; align-items: baseline; gap: .3em var(--u); flex-wrap: wrap; margin: 0; }
-.vt-cv-flavor small { white-space: nowrap; font-size: calc(1.8 * var(--u)); font-weight: 700; color: color-mix(in srgb, var(--ci) 55%, white); } .vt-cv-flavor b { font-size: calc(2.2 * var(--u)); color: #f8f6ee; }
+.vt-cv-flavor small { white-space: nowrap; font-size: calc(1.7 * var(--u)); font-weight: 700; color: color-mix(in srgb, var(--ci) 55%, white); } .vt-cv-flavor b { font-size: calc(2.05 * var(--u)); color: #f8f6ee; }
 .vt-cv-flash { position: absolute; z-index: 9; top: -10%; bottom: -10%; left: 0; width: 55%; background: linear-gradient(90deg, transparent, var(--ci2) 40%, #fff 50%, var(--ci2) 60%, transparent); transform: translateX(-140%) skewX(-18deg); animation: vt-cv-flash 0.55s ease-out both; pointer-events: none; }
 .vt-cv[data-m="bounce"] .vt-cv-art { animation: vt-cv-art-bounce 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both; }
 .vt-cv[data-m="soft"] .vt-cv-art { animation: vt-cv-art-soft 1s var(--ease-out) 0.05s both; } .vt-cv[data-m="soft"] .vt-cv-flash { animation-duration: 0.9s; opacity: 0.5; }
@@ -1573,9 +1586,9 @@ body.reduce-shake .vt-ct-flash { display: none; }
 .vt-planner-head, .vt-planner-goal { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .vt-planner-head { padding: 12px 15px 4px; }
 .vt-planner-head small { color: #7d526b; font-size: 12px; font-weight: 700; }
-.vt-planner-head h2 { margin: 0; font: 700 clamp(19px, 5.6vw, 27px)/1.4 var(--mincho); color: #382a39; }
+.vt-planner-head h2 { margin: 0; font: 700 clamp(19px, var(--game-width) * .056, 27px)/1.4 var(--mincho); color: #382a39; }
 .vt-planner-head button { padding: 9px 11px; font: 600 12px var(--gothic); color: #594853; border: 1px solid #c9b9b7; border-radius: 20px; background: #fffdf8; }
-.vt-planner-goal { margin: 3px 15px 10px; font-size: clamp(11px, 3vw, 15px); color: #735064; }
+.vt-planner-goal { margin: 3px 15px 10px; font-size: clamp(11px, var(--game-width) * .03, 15px); color: #735064; }
 .vt-planner-goal span { white-space: nowrap; }
 .vt-planner-columns, .vt-planner-row { display: grid; grid-template-columns: var(--planner-date) 1fr 1fr; }
 .vt-planner-columns { background: #ebe1db; padding: 5px 0; font-weight: 700; text-align: center; font-size: 12px; color: #624f5a; }
@@ -1584,11 +1597,11 @@ body.reduce-shake .vt-ct-flash { display: none; }
 .vt-planner-row[data-today="true"] { background: #f5e8e0; box-shadow: inset 3px 0 #994e76; }
 .vt-planner-date { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 0; line-height: 1.05; color: #62515f; }
 .vt-planner-date small { font: 700 10px var(--gothic); letter-spacing: .08em; }
-.vt-planner-date b { font: 700 clamp(18px, 5.6vw, 26px)/1.1 Georgia, serif; font-variant-numeric: tabular-nums; }
+.vt-planner-date b { font: 700 clamp(18px, var(--game-width) * .056, 26px)/1.1 Georgia, serif; font-variant-numeric: tabular-nums; }
 .vt-planner-date em { font: 700 10px var(--gothic); color: #893958; }
 .vt-planner-cell, .vt-planner-final { display: flex; flex-direction: column; justify-content: center; gap: 6px; border-left: 1px solid #dfd1c5; padding: 7px 8px; overflow-wrap: anywhere; }
 .vt-planner-cell[data-past="true"] { background: #57485809; }
-.vt-planner-entry { font: 600 clamp(12px, 3.3vw, 16px)/1.4 var(--gothic); }
+.vt-planner-entry { font: 600 clamp(12px, var(--game-width) * .033, 16px)/1.4 var(--gothic); }
 .vt-planner-entry small, .vt-planner-final small { display: block; color: #81556d; font: 700 10px var(--gothic); }
 .vt-planner-entry[data-kind="offer"] small, .vt-planner-entry[data-kind="booked"] small { color: #246747; }
 .vt-planner-empty { color: #80766f; font-size: 12px; }

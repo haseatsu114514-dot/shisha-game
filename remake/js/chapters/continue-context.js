@@ -43,10 +43,15 @@ export function recordContinueContext(owner, checkpoint, attempt, context) {
 }
 export function clearContinueHistory(owner) { histories.delete(owner); }
 
+/** 短縮した4行を出す秒（20秒のカウントの残り20・15・10・5）。 */
+export const SHORT_CUE_SECONDS = Object.freeze([0, 5, 10, 15]);
+
 export function prepareContinueScript(script, context) {
   let cues = script.cues.map(cue => ({ ...cue }));
   // 2敗目以降は4行に短縮する。残す行は台本の short（スミさんは掛け合いの芯）、無ければ [0,2,5,6]。
+  // 4行は20秒のカウントに合わせて5秒ごとに出す（残り20・15・10・5。最後の問いかけは残り5秒の追い込みと重なる）。
+  // 以前は7秒までに出し切り、残り13秒は台詞が進まなかった（#4716 2026-12-04 オーナー「カウントに合わせてセリフが進むのが醍醐味」）。
   if (context.lossOrdinal >= 2) cues = (script.short || [0, 2, 5, 6])
-    .map((index, i) => ({ ...cues[index], at: [0, 2.2, 4.6, 7][i] }));
+    .map((index, i) => ({ ...cues[index], at: SHORT_CUE_SECONDS[i] }));
   return { ...script, cues };
 }

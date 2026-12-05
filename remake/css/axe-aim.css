@@ -1,7 +1,7 @@
 /* First-person controls use the quiet edges of the lane. */
 .axe-game[data-input-mode="tap-pull"].axe-first-person {
-  --axe-inset-l: max(28px, calc((env(safe-area-inset-left, 0px) - max(0px, (100dvw - 1280px * var(--k, 1)) / 2)) / var(--k, 1) + 14px));
-  --axe-inset-r: max(28px, calc((env(safe-area-inset-right, 0px) - max(0px, (100dvw - 1280px * var(--k, 1)) / 2)) / var(--k, 1) + 14px));
+  --axe-inset-l: max(28px, calc((env(safe-area-inset-left, 0px) - max(0px, (var(--game-width) - 1280px * var(--k, 1)) / 2)) / var(--k, 1) + 14px));
+  --axe-inset-r: max(28px, calc((env(safe-area-inset-right, 0px) - max(0px, (var(--game-width) - 1280px * var(--k, 1)) / 2)) / var(--k, 1) + 14px));
   --axe-inset-t: max(14px, calc(env(safe-area-inset-top, 0px) / var(--k, 1) + 8px));
   --axe-inset-b: max(18px, calc(env(safe-area-inset-bottom, 0px) / var(--k, 1) + 8px));
   --axe-flick-bottom: calc(var(--axe-inset-b) + 32px);
@@ -169,7 +169,7 @@
 }
 .axe-first-person[data-score-layout="top"] .axe-score-reading + .axe-score-reading { border-left: 1px solid #bda17f55; padding-left: 11px; }
 .axe-first-person[data-score-layout="top"] .axe-score-round { order: 1; }
-@media (max-width: 640px) and (orientation: landscape) {
+@container game-window (max-width: 640px) and (orientation: landscape) {
   .axe-game[data-input-mode="tap-pull"].axe-first-person .axe-score-pill { top: var(--axe-inset-t); }
   .axe-first-person .axe-score-figures { display: flex; align-items: baseline; border-right: 0; border-top: 2px solid #ba905e; padding: 6px 10px; background: #100d0ae8; }
   .axe-first-person .axe-score-round { order: 1; }
@@ -201,6 +201,8 @@
 }
 @keyframes axe-swipe-demo { 0%, 20% { transform: none; } 70% { transform: translateY(-178px); } 100% { transform: none; } }
 .axe-first-person .axe-swipe-release { display: none; }
+/* 縦画面の○（台座・円・弾かれる円）は look-vertical-live.css だけが出す。横画面はカプセルとグリップのまま */
+.axe-first-person :is(.axe-flick-seat, .axe-flick-puck, .axe-puck-fling) { display: none; }
 .axe-first-person[data-phase="flight"][data-actor="player"]:not([data-reduced-motion="true"]) .axe-swipe-release {
   display: block; position: absolute; z-index: 5; pointer-events: none; right: calc(var(--axe-inset-r) + 52px);
   bottom: calc(var(--axe-flick-bottom) + 100px); width: 32px; height: 74px;
