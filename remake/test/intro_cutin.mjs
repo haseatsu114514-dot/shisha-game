@@ -8,6 +8,7 @@ const browser = await chromium.launch({ headless: true,
 });
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  await page.clock.install();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(process.env.BASE_URL || "http://127.0.0.1:8123/remake/");
@@ -83,6 +84,8 @@ try {
     await page.locator(".cutin").click();
     await page.keyboard.press("Enter");
     assert.equal(await page.locator(".cutin:not(.out)").count(), 1, `${id}: クリック/Enterで演出を飛ばせてしまう`);
+    // 表示と入力を確認した後は、保持時間の残りをテスト時計で進めて自動終了を待つ。
+    await page.clock.fastForward(2000);
     await page.evaluate(() => T.done);
     assert.equal(await page.locator(".cutin").count(), 0, `${id}: 自動で閉じない`);
   }
