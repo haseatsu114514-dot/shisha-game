@@ -783,7 +783,8 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-shell[data-layout="full"] :is(.vt-pic, .vt-veil, .vt-body) { display: none; }
 .vt-shell[data-layout="full"] .vt-over { inset: 0; }
 .vt-tt { --acc: #f1d79a; --row: calc(5.4 * var(--u)); --row-gap: calc(0.7 * var(--u)); --pad-b: max(calc(1.8 * var(--u)), env(safe-area-inset-bottom, 0px));
-  --tt-low: calc(var(--row) * 5 + var(--row-gap) * 4 + var(--pad-b)); position: absolute; inset: 0; overflow: hidden; }
+  --tt-rows: 5;
+  --tt-low: calc((var(--row) + var(--row-gap)) * var(--tt-rows) - var(--row-gap) + var(--pad-b)); position: absolute; inset: 0; overflow: hidden; }
 .vt-tt-pic { position: absolute; left: 0; right: 0; top: 0; height: calc(100% - var(--tt-low) - 4 * var(--u)); overflow: hidden;
   -webkit-mask-image: linear-gradient(180deg, #000 0, #000 62%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 62%, transparent 100%); }
 .vt-tt-bg, .vt-tt-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -823,7 +824,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-tt-resume .vt-tt-item > i { grid-row: span 2; }
 .vt-tt-resume .vt-tt-note { grid-column: 2; }
 .vt-tt-item[aria-current="true"] .vt-tt-en { color: #fff3cf; }
-.vt-tt-item[disabled], .vt-tt-item.is-locked { opacity: 0.4; cursor: default; }
+.vt-tt-item[disabled] { opacity: 0.4; cursor: default; }
 .vt-tt-item.is-picked { animation: vt-tt-pick 0.32s ease-out; }
 @keyframes vt-tt-pick { 0% { filter: brightness(1); } 40% { filter: brightness(1.9); } 100% { filter: brightness(1); } }
 /* 起動の幕と重ね、背景→ロゴ→メニューを約1.3秒で出す。タップ時は即時完了。 */
