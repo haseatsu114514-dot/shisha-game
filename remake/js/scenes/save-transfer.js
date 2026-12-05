@@ -522,7 +522,7 @@ export function saveTransferRow() {
     body: el("div.xfer-help", { dataset: { test: "save-storage-guide" } }, SAVE_HELP.map(t => el("p", { text: t }))),
     options: [{ label: "閉じる", value: true, primary: true }] });
   return el("div.cfg-row.xfer-row", { dataset: { test: "save-transfer" } }, [
-    el("span", { text: "セーブの管理" }),
+    el("span", { text: "別の端末へ移す" }),
     el("span.xfer-btns", [
       el("button.btn.small.xfer-btn", { type: "button", text: "書き出し", dataset: { test: "save-export" }, onclick: () => { openExport(); } }),
       el("button.btn.small.xfer-btn", { type: "button", text: "読み込み", dataset: { test: "save-import" }, onclick: () => { openImport(); } }),
