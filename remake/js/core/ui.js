@@ -18,8 +18,8 @@ import { mountMotion } from "./motion-frame.js";
 import { allStoreLogoUrls } from "./store-logos.js";
 import { chapterTitleArt, CHAPTER_TITLE_ART } from "./chapter-title-art.js";
 import { uiThemeFrame } from "./ui-theme.js";
-import { withLoadingNotice, LOADING_NOTICE_DELAY_MS } from "./module-loading.js";
-import { withLoading, comicLoadingRequired, useSceneLoadingComics } from "./loading.js";
+import { withLoadingNotice } from "./module-loading.js";
+import { withLoading, comicLoadingRequired } from "./loading.js";
 import { gameLoadingOptions } from "./loading-context.js";
 import { loadingPrefetch, prepareImage } from "./loading-prefetch.js";
 
@@ -548,13 +548,12 @@ export function withChapterLoading(load, label) {
   return withLoading(() => load(), { label, fixed: true, ...gameLoadingOptions(state) });
 }
 
-/** 実際の素材待ちが長い場合だけ、共通ロード画面を出す。続行は自動で、読書記録は付けない。 */
+/**
+ * 実際の素材待ち（会話中の場面準備など）に出す小さい通知だけを使う。漫画つきのロード画面は
+ * ゲーム開始時と決まった場面（起動・章の始め・セーブからの再開）だけに出し、会話中の短い
+ * 待ちには入れない（2026-12-05 オーナー仕様訂正、#4821）。読書記録も付けない。
+ */
 export function withSceneLoading(task, label, { signal, test, notice = true } = {}) {
-  if (useSceneLoadingComics()) {
-    return withLoading(() => task, {
-      label, delayMs: LOADING_NOTICE_DELAY_MS, autoAdvance: true, signal, ...gameLoadingOptions(state),
-    });
-  }
   if (!notice) return task;
   const fallback = loadingNotice(label, { test });
   const hide = () => {
