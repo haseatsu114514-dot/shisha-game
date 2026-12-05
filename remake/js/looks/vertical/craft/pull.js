@@ -30,10 +30,17 @@ export const pullView = {
       el("span", { text: "右ほど強く上げる" }),
     ]);
     const life = el("span.vtc-pull-life", { role: "img" });
-    let leafSignature = "", bandSignature = "", needleObserver, shownCount;
+    let leafSignature = "", bandSignature = "", needleObserver, sourceNeedle = null, shownCount;
     const actions = el("div.vtc-pull-actions");
     const ctrl = el("div.vtc-pull-controls", [legend, gauge, life, actions]);
     let panel, sourceBench, buttons = [], sourceDial, sourcePlay, layer, poseTimer;
+    let lastDeg = "";
+    const rotatePointer = (at) => {
+      const deg = (at * 180 - 90).toFixed(2);
+      if (deg === lastDeg) return;
+      lastDeg = deg;
+      pointer.style.transform = `rotate(${deg}deg) translateZ(0)`;
+    };
     function endPose() {
       clearTimeout(poseTimer);
       pic.classList.remove("exhaling");
@@ -58,6 +65,9 @@ export const pullView = {
         layer?.destroy();
         layer = null;
         needleObserver?.disconnect();
+        if (sourceNeedle && sourceNeedle._onMove === rotatePointer) sourceNeedle._onMove = null;
+        sourceNeedle = null;
+        lastDeg = "";
         sourceBench?.removeAttribute("data-portrait-pull");
         sourcePlay?.removeEventListener("pull-exhale", exhale);
         sourcePlay?.removeEventListener("pull-inhale", endPose);
@@ -84,11 +94,15 @@ export const pullView = {
           bandSignature = "";
           shownCount = undefined;
           needleObserver?.disconnect();
+          if (sourceNeedle && sourceNeedle._onMove === rotatePointer) sourceNeedle._onMove = null;
           const needle = dial.querySelector(".pg-needle");
-          const aim = () => { pointer.style.transform = `rotate(${Number(needle.dataset.pos) * 1.8 - 90}deg)`; };
+          sourceNeedle = needle;
+          lastDeg = "";
+          if (needle) needle._onMove = rotatePointer;
+          const aim = () => { rotatePointer(Number(needle.dataset.pos) / 100 || 0); };
           needleObserver = new MutationObserver(aim);
-          needleObserver.observe(needle, { attributes: true, attributeFilter: ["data-pos"] });
-          aim();
+          if (needle) needleObserver.observe(needle, { attributes: true, attributeFilter: ["data-pos"] });
+          if (needle) aim();
           buttons = [...play.querySelectorAll(".pull-btns button")].map(source => {
             const timed = source.dataset.test === "pull-stop" || source.dataset.test === "pull-deep";
             const available = () => source.isConnected && !source.disabled && !source.closest("[inert]");

@@ -23,7 +23,7 @@ export const portraitTools = {
 };
 
 export const meterViewBox = "-6 -2 212 112";
-export const meterNeedle = '<g class="needle"><path d="M100 10L103.2 96L96.8 96Z"/></g>';
+export const meterNeedle = '<g class="needle"><path class="needle-glow" d="M100 10L103.2 96L96.8 96Z"/><path class="needle-core" d="M100 10L103.2 96L96.8 96Z"/></g>';
 
 export function meterHtml(
   [downFrom, downTo, keepFrom, keepTo, upFrom, upTo] = [.13, .2, .44, .56, .8, .87],

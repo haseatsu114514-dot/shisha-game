@@ -92,7 +92,7 @@ for (const fast of [false, true]) for (const reducedSetting of [false, true]) {
 }
 for (const mode of ['cancel', 'expired']) {
   transitions.cueTransition('place', { spotId: 'tonari' });
-  if (mode === 'cancel') transitions.cancelPlaceCue('tonari'); else now += 3001;
+  if (mode === 'cancel') transitions.cancelPlaceCue('tonari'); else now += 8001;
   const before = transitionRings;
   transitions.createSceneCurtain({ append() {} }, { fast: true }).commitArrival('bg_tonari_inside_day.png');
   assert.equal(transitionRings, before, mode);

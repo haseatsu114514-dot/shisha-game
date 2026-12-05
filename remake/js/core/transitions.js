@@ -37,7 +37,7 @@ export function cancelPlaceCue(spotId) {
 function takeCue() {
   const c = cue;
   cue = null;
-  return c && performance.now() - c.at < 3000 ? c : null;
+  return c && performance.now() - c.at < 8000 ? c : null;
 }
 
 export function takeSceneArrival() {

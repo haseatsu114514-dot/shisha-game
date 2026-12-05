@@ -64,8 +64,8 @@ export function pullRainbowStars([from, to], point, cellCount, radius) {
 
 export function pullHeatGradient(id, left, right) {
   return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${left}" x2="${right}">
-    <stop stop-color="#ff604a"/><stop offset="24%" stop-color="#739ee0"/><stop offset="50%" stop-color="#aa97bb"/>
-    <stop offset="76%" stop-color="#e7a083"/><stop offset="100%" stop-color="#ff604a"/>
+    <stop stop-color="#256de0"/><stop offset="24%" stop-color="#69b3f2"/><stop offset="50%" stop-color="#b4a6c8"/>
+    <stop offset="76%" stop-color="#ee9a58"/><stop offset="100%" stop-color="#ff4b32"/>
   </linearGradient>`;
 }
 

@@ -3057,7 +3057,8 @@ await suite("look_vertical", async (check) => {
     assert.equal(choose.coach, "配置を選んで、始めろ");
     await page.locator(t("vt-holes-start")).tap();
     // 始まりの 3・2・1 も外枠の絵の上に出る。数え終わるまで「刺す」は本編が受けない
-    await page.locator(`#screen ${t("hole-punch")}`).waitFor();
+    // 縦の穴あけ中は裏の .holes に content-visibility: hidden が付くため、DOM 接続で確認する（pull-stop・drill-hole-help と同じ）
+    await page.locator(`#screen ${t("hole-punch")}`).waitFor({ state: "attached" });
     await page.locator(`${t("vt-craft-count")}:not([hidden])`).waitFor();
     assert.equal(await page.locator(t("hole-warmup-start")).count(), 0);
     await page.waitForFunction(() => !document.querySelector("#fx > .countdown"));
@@ -3144,7 +3145,8 @@ await suite("look_vertical", async (check) => {
 
   await check("craft-heat-loading-keeps-the-rotate-hint-hidden", async (page) => {
     await waitScene(page, "title");
-    const asset = /\/heat_stove\.webp(?:\?|$)/;
+    // 縦画面の炭焼きは裏の横用コンロ（heat_stove.webp）を読まず、実際に描く縦用コンロ（ui-stove-zoom.webp）を待つ（craft/readiness.js）
+    const asset = /\/ui-stove-zoom\.webp(?:\?|$)/;
     let release;
     const paused = new Promise(resolve => { release = resolve; });
     await page.route(asset, async route => { await paused; await route.continue(); });

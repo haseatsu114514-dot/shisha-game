@@ -4,6 +4,7 @@ import { DB } from "../core/data.js";
 import { readDialogues } from "../core/chapter-data.js";
 import { RIO_AWAY_DAY } from "../core/rules.js";
 import { on } from "../core/bus.js";
+import { refreshPlaceCue } from "../core/transitions.js";
 import { play } from "../vn/engine.js";
 
 const SCENES = ["ch1_shop_rio_first", "ch1_shop_rio_return", "ch1_shop_rio_errand", "ch1_shop_rio_monitor", "ch1_shop_clerk", "ch1_shop_rio_delivery"];
@@ -42,6 +43,7 @@ function readGreeting(choose, opts) {
     const unlisten = on("hud", () => { if (state !== owner) abort(); });
     try {
       if (state !== owner || opts.signal?.aborted) return false;
+      refreshPlaceCue("shop");
       // SKIPは応対を読み飛ばして買い物へ進む。交流・試香の報酬は台本にも付けない。
       const result = await play(id, { signal: controller.signal, ...(opts.bg ? { bg: opts.bg } : {}) });
       return state === owner && !opts.signal?.aborted && !!result && !result.cancelled;
