@@ -82,12 +82,26 @@ def rounded_block(name, center, dims, bevel, collection, mat, rotation=0):
     item = mesh_object(name, vertices, faces, collection, mat)
     item.location = center
     item.rotation_euler.z = rotation
+    round_edges(item, bevel)
+    return item
+
+
+def round_edges(item, bevel):
     rounding = item.modifiers.new("縁の丸み", "BEVEL")
     rounding.width = bevel
     rounding.segments = 4
     normal = item.modifiers.new("面の法線", "WEIGHTED_NORMAL")
     normal.keep_sharp = True
-    return item
+
+
+def extrude_outline(outline, bottom, top):
+    sides = len(outline)
+    vertices = [(x, y, z) for z in (bottom, top) for x, y in outline]
+    faces = [tuple(reversed(range(sides))), tuple(range(sides, 2 * sides))]
+    for index in range(sides):
+        nxt = (index + 1) % sides
+        faces.append((index, nxt, nxt + sides, index + sides))
+    return vertices, faces
 
 
 def perforate(part, collection, holes):
@@ -95,7 +109,7 @@ def perforate(part, collection, holes):
     sides = 24
     for center, axis, length, width, height in holes:
         direction = Vector(axis).normalized()
-        helper = Vector((0, 1, 0)) if abs(direction.y) < .88 else Vector((0, 0, 1))
+        helper = Vector((0, 0, 1)) if abs(direction.z) < .88 else Vector((0, 1, 0))
         u = helper.cross(direction).normalized()
         v = direction.cross(u)
         start = len(vertices)
@@ -109,7 +123,10 @@ def perforate(part, collection, holes):
         for i in range(sides):
             nxt = (i + 1) % sides
             faces.append((start+i, start+nxt, start+sides+nxt, start+sides+i))
-    cutter = mesh_object("通気穴カッター", vertices, faces, collection)
+    cut_vents(part, mesh_object("通気穴カッター", vertices, faces, collection))
+
+
+def cut_vents(part, cutter):
     bpy.context.view_layer.objects.active = part
     modifier = part.modifiers.new("通気穴", "BOOLEAN")
     modifier.object = cutter
@@ -147,23 +164,51 @@ def flat_holes(radius, z, count, width, depth, offset=0):
 
 
 def tanukish(collection, steel, grip):
-    body = turn("タヌキッシュ｜浅い円筒", [
-        (.002,.01),(3.24,.01),(3.48,-.08),(3.52,-.03),(3.53,.10),(3.49,.19),
-        (3.49,.46),(3.49,.59),(3.49,.85),(3.49,.92),(3.49,1.17),
-        (3.49,1.41),(3.49,1.87),(3.46,2.00),(3.39,2.04),(3.29,2.03),(3.26,1.96),
-        (3.27,1.41),(3.27,1.17),(3.27,.92),(3.27,.85),(3.27,.59),(3.27,.46),
-        (3.27,.32),(3.21,.22),(.002,.22),
+    # The domed base rests on the foil while its step encloses the bowl rim.
+    body = turn("タヌキッシュ｜ハガルにかぶさる円筒", [
+        (.002,.12),(2.48,.12),(2.94,.09),(3.26,.035),(3.47,.0),(3.56,-.035),
+        (3.59,-.15),(3.60,-.57),(3.64,-.66),(3.73,-.70),(3.84,-.68),
+        (3.92,-.59),(3.91,-.38),(3.86,-.20),(3.82,.05),(3.81,.29),
+        (3.81,3.69),(3.80,4.04),(3.76,4.18),(3.70,4.22),(3.63,4.21),
+        (3.58,4.15),(3.57,4.05),(3.59,3.69),(3.60,.50),(3.54,.36),
+        (3.29,.25),(2.96,.23),(2.50,.26),(.002,.27),
     ], collection, steel)
-    holes = [*rim_slots(3.39, .72, 22, .09, .075), *rim_slots(3.39, 1.04, 22, .083, .069, .022)]
+    for vertex in body.data.vertices:
+        x, _, z = vertex.co
+        rim_weight = max(0, min(1, (z - 3.30) / .74))
+        vertex.co.z += .24 * x / 3.80 * rim_weight
+    holes = [*rim_slots(3.72, .87, 22, .112, .098),
+             *rim_slots(3.72, 1.29, 22, .101, .086, .022),
+             *flat_holes(1.12, .18, 8, .078, .60),
+             *flat_holes(2.32, .18, 12, .078, .65, .015),
+             *flat_holes(0, .18, 1, .27, .60)]
     perforate(body, collection, holes)
     turn("タヌキッシュ｜中央の筒", [
-        (.36,.20),(.42,.26),(.39,1.36),(.35,1.49),(.28,1.49),(.26,1.39),(.27,.20),
+        (.40,.24),(.48,.33),(.45,1.72),(.43,2.46),(.39,2.62),
+        (.30,2.62),(.28,2.46),(.30,1.70),(.32,.24),
     ], collection, steel)
-    rounded_block("取っ手の金具", (3.54,0,1.53), (.70,.55,.27), .12, collection, steel)
-    rounded_block("取っ手", (4.41,0,1.56), (1.92,.58,.33), .16, collection, grip, .035)
+    rounded_block("取っ手の金具", (3.96,0,2.28), (.76,.55,.27), .12, collection, steel)
+    rounded_block("取っ手", (4.96,0,2.30), (1.87,.61,.36), .16, collection, grip, .035)
 
 
-def amaburst(collection, steel, orange):
+def flame_grip(name, center, rotation, collection, mat, accent):
+    outline = [(-.24, -.18), (.02, -.27), (.30, -.41), (.62, -.45), (.93, -.36),
+               (1.21, -.13), (1.49, .02), (1.69, .08), (1.51, .20), (1.29, .16),
+               (1.45, .46), (1.20, .43), (1.03, .29), (1.12, .64), (.85, .50),
+               (.61, .34), (.40, .29), (.15, .33), (-.24, .20)]
+    vertices, faces = extrude_outline(outline, -.13, .13)
+    grip = mesh_object(name, vertices, faces, collection, mat)
+    grip.location = center
+    grip.rotation_euler.z = rotation
+    round_edges(grip, .06)
+    inset = [(x * .56 + .26, y * .58 - .03) for x, y in outline]
+    inset_vertices, inset_faces = extrude_outline(inset, .116, .15)
+    detail = mesh_object(name + "の色差し", inset_vertices, inset_faces, collection, accent)
+    detail.parent = grip
+    round_edges(detail, .014)
+
+
+def amaburst(collection, steel, orange, accent):
     tray = turn("アマバースト｜薄い受け皿", [
         (.002,.025),(3.31,.025),(3.45,.08),(3.51,.23),(3.50,.60),
         (3.45,.71),(3.31,.70),(3.27,.18),(.002,.15),
@@ -177,36 +222,66 @@ def amaburst(collection, steel, orange):
     ], collection, steel)
     perforate(lid, collection, list(flat_holes(1.90, 2.37, 3, .64, 2.1, .075)))
     turn("アマバースト｜つまみ", [(.002,2.51),(.17,2.51),(.24,2.60),(.21,2.72),(.12,2.77),(.002,2.77)], collection, steel)
-    rounded_block("受け皿の赤銅色グリップ", (3.84,-.40,.46), (1.12,.62,.28), .17, collection, orange, -.30)
-    rounded_block("蓋の赤銅色グリップ", (3.79,.40,1.07), (1.06,.56,.28), .16, collection, orange, .29)
+    flame_grip("受け皿の炎形グリップ", (3.46,-.63,.47), -.28, collection, orange, accent)
+    flame_grip("蓋の炎形グリップ", (3.43,.53,1.10), .32, collection, orange, accent)
+
+
+def curved_lid_vents(lid, collection):
+    vertices, faces = [], []
+    for index in range(3):
+        start_angle = .40 + index * TAU / 3
+        left_edge, right_edge = [], []
+        for step in range(29):
+            ratio = step / 28
+            radius = 1.22 + 1.31 * ratio
+            angle = start_angle + .99 * ratio
+            radial = Vector((math.cos(angle), math.sin(angle)))
+            tangent = Vector((-radial.y, radial.x))
+            normal = (radius * .99 * radial - 1.31 * tangent).normalized()
+            center = radius * radial
+            half_width = .035 + .34 * math.sin(math.pi * ratio) ** .72
+            left_edge.append(center - half_width * normal)
+            right_edge.append(center + half_width * normal)
+        outline = right_edge + left_edge[::-1]
+        cut_vertices, cut_faces = extrude_outline(outline, 2.25, 3.60)
+        faces.extend(tuple(len(vertices) + point for point in face) for face in cut_faces)
+        vertices.extend(cut_vertices)
+    cut_vents(lid, mesh_object("ロートス用の通気口カッター", vertices, faces, collection))
 
 
 def lotos(collection, alloy, grip):
-    belly = turn("ロートス｜低いアルミの受け皿", [
+    belly = turn("ロートス｜鋳造アルミの受け皿", [
         (.002,.035),(3.55,.035),(3.70,.09),(3.77,.19),(3.75,.37),(3.70,.56),
-        (3.62,1.05),(3.58,1.53),(3.48,1.57),(3.39,1.47),(3.41,.45),(3.32,.31),(.002,.28),
+        (3.65,1.07),(3.58,1.86),(3.53,1.94),(3.43,1.94),(3.38,1.86),
+        (3.42,.51),(3.36,.37),(.002,.30),
     ], collection, alloy)
     perforate(belly, collection, list(rim_slots(3.65, .38, 6, .48, .115, .04)))
-    lid = turn("ロートス｜ゆるい弧の蓋", [
-        (3.37,1.43),(3.59,1.50),(3.61,1.65),(3.47,1.86),(3.19,2.07),
-        (2.72,2.35),(2.12,2.51),(1.31,2.63),(.002,2.63),(.002,2.47),
-        (1.30,2.46),(2.12,2.36),(2.70,2.20),(3.14,1.97),(3.36,1.70),
+    lid = turn("ロートス｜羽根形の通気口と円形の蓋", [
+        (3.36,1.79),(3.55,1.86),(3.63,1.97),(3.63,2.20),(3.58,2.38),
+        (3.41,2.56),(3.25,2.74),(3.11,2.83),(2.96,2.86),(2.90,2.91),
+        (2.85,2.99),(2.72,3.04),(2.37,3.10),(1.68,3.16),(1.02,3.17),
+        (.002,3.17),(.002,2.97),(1.03,2.97),(1.68,2.96),(2.34,2.90),
+        (2.70,2.83),(3.03,2.65),(3.26,2.42),(3.36,2.18),
     ], collection, alloy)
-    holes = list(flat_holes(1.95, 2.37, 3, .58, 1.45, .18))
-    for i, (center, axis, depth, width, height) in enumerate(holes):
-        holes[i] = (center, axis, depth, width * 1.33, height * .70)
-    perforate(lid, collection, holes)
-    turn("ロートス｜中央の調整つまみ", [(.002,2.55),(.26,2.55),(.32,2.62),(.27,2.79),(.19,2.85),(.002,2.85)], collection, alloy)
-    rounded_block("調整ハンドルの芯", (3.52,.21,1.66), (.88,.45,.28), .13, collection, alloy)
-    rounded_block("調整ハンドル", (4.11,.26,1.72), (1.23,.60,.35), .17, collection, grip, .13)
+    curved_lid_vents(lid, collection)
+    turn("ロートス｜中央の調整プレート", [
+        (.002,3.14),(.62,3.14),(.71,3.19),(.72,3.26),(.68,3.32),
+        (.51,3.35),(.18,3.35),(.002,3.35),
+    ], collection, alloy)
+    rounded_block("調整ハンドルの芯", (3.48,.21,2.29), (.92,.47,.27), .12, collection, alloy)
+    rounded_block("調整ハンドル", (4.13,.26,2.30), (1.28,.63,.35), .17, collection, grip, .13)
 
 
-def foil(radius, top, collection, mat):
+def foil(radius, top, collection, mat, extended_wrap=False):
     sides = 156
     vertices, faces = [], []
     # A smooth lid of foil wraps tightly past the rim. Fine creases are concentrated on the skirt.
     sections = [(.002, .016), (.30, .013), (.62, .013), (.87, .008), (.96, -.008),
-                (.997, -.055), (1, -.14), (.985, -.34), (.956, -.58)]
+                (.997, -.055), (1, -.14), (.991, -.34)]
+    if extended_wrap:
+        sections.extend([(.984, -.55), (.971, -.68), (.944, -.82), (.929, -.94)])
+    else:
+        sections.append((.956, -.58))
     for ring, (scale, offset) in enumerate(sections):
         for step in range(sides):
             angle = TAU * step / sides
@@ -230,7 +305,7 @@ def foil(radius, top, collection, mat):
     perforate(wrapped, collection, holes)
 
 
-def setup_camera(scene, base, target, scale):
+def setup_camera(scene, base, target, scale, elevation=11.2):
     for original in base.objects:
         if original.type == "LIGHT" and original.name not in scene.objects:
             scene.collection.objects.link(original)
@@ -238,7 +313,7 @@ def setup_camera(scene, base, target, scale):
     data.type = "ORTHO"
     data.ortho_scale = scale
     camera = bpy.data.objects.new("HMDの比較用", data)
-    camera.location = Vector(target) + Vector((4.4, -19, 11.2))
+    camera.location = Vector(target) + Vector((4.4, -19, elevation))
     camera.rotation_euler = (Vector(target) - camera.location).to_track_quat("-Z", "Y").to_euler()
     scene.collection.objects.link(camera)
     scene.camera = camera
@@ -256,7 +331,8 @@ def build_project(out):
     steel = material("ヘアラインのステンレス", (.40, .38, .35), .92, .32, .007)
     alloy = material("落ち着いた鋳造アルミ", (.47, .44, .42), .87, .37, .009)
     grip = material("耐熱グリップ｜墨黒", (.035, .027, .026), 0, .57, .017)
-    orange = material("耐熱グリップ｜赤銅色", (.42, .103, .02), 0, .48, .018)
+    orange = material("耐熱グリップ｜赤銅色", (.51, .081, .014), 0, .48, .018)
+    accent = material("耐熱グリップ｜炎の差し色", (.85, .24, .027), 0, .52, .007)
     foil_mat = material("アルミホイル", (.53, .50, .46), .98, .37, .025)
     coal = material("炭｜灰の表面", (.058, .053, .049), 0, .87, .13)
     coal_color = coal.node_tree.nodes.get("Principled BSDF").inputs["Base Color"]
@@ -283,10 +359,15 @@ def build_project(out):
         parts = bpy.data.collections.new(part_name + "・部品")
         part_scene.collection.children.link(parts)
         if key == "amaburst_hms":
-            builder(parts, steel, orange)
+            builder(parts, steel, orange, accent)
         else:
             builder(parts, steel if key == "tanukish_lid" else alloy, grip)
-        setup_camera(part_scene, base, (.83, 0, 1.20), 10.55)
+        if key == "tanukish_lid":
+            setup_camera(part_scene, base, (.92, 0, 1.81), 11.65, 13.3)
+        elif key == "lotos_hagal":
+            setup_camera(part_scene, base, (.68, 0, 1.49), 10.55, 15)
+        else:
+            setup_camera(part_scene, base, (.83, 0, 1.20), 10.55, 15)
         part_scene.render.resolution_x = part_scene.render.resolution_y = 512
 
         bpy.context.window.scene = base
@@ -296,7 +377,7 @@ def build_project(out):
         if with_foil:
             wrap = bpy.data.collections.new(set_name + "・アルミ")
             set_scene.collection.children.link(wrap)
-            foil(radius + .03, z, wrap, foil_mat)
+            foil(radius + .03, z, wrap, foil_mat, extended_wrap=key == "tanukish_lid")
         else:
             pack = bpy.data.scenes[pack_name]
             leaves = next(c for c in pack.collection.children if c.name.endswith("・ノーマル"))
@@ -307,13 +388,18 @@ def build_project(out):
         hmd = bpy.data.objects.new(part_name.split("｜")[0][3:] + "｜装着", None)
         hmd.instance_type = "COLLECTION"
         hmd.instance_collection = parts
-        hmd.location.z = z + .025
+        hmd.location.z = z - .04 if key == "tanukish_lid" else z + .025
         stack.objects.link(hmd)
         for index in range(3):
             angle = (index / 3 + .07) * TAU
             center = (math.cos(angle) * coal_gap, math.sin(angle) * coal_gap, z + .95)
             rounded_block(f"炭 {index + 1}", center, (1.76, 1.76, 1.50), .125, stack, coal, angle)
-        setup_camera(set_scene, base, (.55, 0, z * .60 + .32), z + 6.2)
+        if key == "tanukish_lid":
+            setup_camera(set_scene, base, (.75, 0, 5.42), 14.75, 12)
+        elif key == "lotos_hagal":
+            setup_camera(set_scene, base, (.55, 0, z * .60 + .57), z + 6.2, 14)
+        else:
+            setup_camera(set_scene, base, (.55, 0, z * .60 + .32), z + 6.2, 14)
         setups.append((key, part_scene, set_scene))
 
     bpy.context.window.scene = setups[0][2]

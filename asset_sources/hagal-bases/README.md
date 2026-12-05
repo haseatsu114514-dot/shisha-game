@@ -34,7 +34,7 @@ blender --background asset_sources/hagal-bases/hagal-bases.blend \
 
 ## 熱管理器とアルミの組み合わせ
 
-- `08〜10` にタヌキッシュ・アマバースト・ロートスの単体を入れています。タヌキッシュ本体は口径約7cm、高さ約2cmの低い円筒です。通気穴の並びや取っ手の形はゲーム用に調整しています。
+- `08〜10` にタヌキッシュ・アマバースト・ロートスの単体を入れています。タヌキッシュは外径約7.8cmの筒で、段付きの下口がアルミを巻いたハガルの縁にかぶさります。アマバーストの受け皿と蓋には赤銅色の炎形グリップ、ロートスの蓋には曲がった3つの通気口と低い円形の調整プレートがあります。
 - `11 ファンネル｜アルミ＋タヌキッシュ` と `12 ストレート｜アルミ＋アマバースト` に、口に張って縁へ折り込んだアルミを入れています。`13 シリコン｜ロートス直載せ` はハガルの段付きリムにロートスが直接載る構成です。
 - アルミ・器・熱管理器・炭は編集用に分かれています。熱管理器は単体シーンの部品を組み合わせシーンでも参照するので、単体を調整すると組み上がった状態にも反映されます。
 
@@ -52,4 +52,6 @@ blender --background asset_sources/hagal-bases/hagal-bases.blend \
 - [CLOUDのFUMARIの葉とシロップの実物写真](https://media.cloud-shisha.com/fumari-flavor-packing/)
 - [CLOUDのダブルアップルの葉とボウルを写した取材写真](https://media.cloud-shisha.com/brotalkstudio-yellow/)
 - [EGG SHISHAの熱管理器3種の紹介と写真](https://www.official-eggshisha.com/posts/best-shisha-hmd-devices-japan)
+- [パイプミュージアムのターキッシュリッドの装着寸法](https://www.pipe-m.com/product/4206)
 - [Dr.Shishaのアマボーストの構造と装着写真](https://drshisha.jp/products/amabost)
+- [Kaloudのロータス I+の蓋と通気口](https://kaloud.com/collections/prime/products/kaloud-lotus-i-1?variant=39620086464589)
