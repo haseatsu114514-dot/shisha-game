@@ -3,8 +3,7 @@
 // 引き継ぎパッケージは許可リスト方式: ここに「引き継ぐ」と書いた項目だけが入り、
 // 好感度・恋愛のキーは構造的に混入しない。
 import { MAX_MONEY, KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_HARD_MAX } from "./rules.js";
-import { STAT_KEYS, cleanCoalStock } from "./state.js";
-import { cleanRamuneStock } from "./ramune.js";
+import { STAT_KEYS, cleanCoalStock, cleanRamuneStock } from "./state.js";
 import { ALL_MINTO_CHEKIS } from "./minto-cheki-data.js";
 
 const clone = (v) => structuredClone(v);

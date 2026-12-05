@@ -32,7 +32,7 @@ import { samechanDateReady, playSamechanDate } from "./samechan-date.js";
 import { afterStory, isFinaleEvent, playFinale, isFriendEvent, playFriendHangout } from "./bonds.js";
 import { syncSamechanKnowledge, maybeSamechanEncounter, visitSamechan } from "./samechan.js";
 
-import { invitationCost, invitationTravelFare, invitationGrowth, invitationSlots, storeInvitationSpot, storeInvitationDialogue, invitationVisitSpot, immediateInvitation } from "./invitations.js";
+import { invitationCost, invitationTravelFare, invitationGrowth, invitationSlots, shishaInvitation, storeInvitationSpot, storeInvitationDialogue, invitationVisitSpot, immediateInvitation } from "./invitations.js";
 import { bondInvitation } from "./lime-pacing.js";
 import { visitHiyoriAtShop, playHiyoriEvent, playHiyoriHangout, hiyoriShopLocation } from "./hiyori.js";
 import { cityGuestAtShop, visitCityGuestAtShop } from "./city-guests.js";
@@ -1015,8 +1015,7 @@ async function meetInvitation(inv) {
     await afterStory(inv.event); // 私服の約束のあとの、途中の質問（みんと）
   }
   if (state !== owner) return false;
-  const venue = destination ? spotById(destination) : null;
-  addMoney(-cost, { shishaShop: ["rival", "tonari", "samechan"].includes(venue?.kind) });
+  addMoney(-cost, { shishaShop: shishaInvitation(inv.event) });
   if (destination) {
     state.visitedDay[destination] = state.day;
     state.flags[`_invitation_visit_${destination}`] = `${state.chapter}:${state.day}`;

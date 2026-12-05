@@ -8,13 +8,6 @@ export const RAMUNE = Object.freeze({
   totemo_sugoi_ramune: item("totemo_sugoi_ramune", "とてもすごいラムネ", 1, "体力を全回復"),
 });
 
-export function cleanRamuneStock(stock) {
-  return Object.fromEntries(Object.keys(RAMUNE).flatMap(id => {
-    const count = stock?.[id];
-    return Number.isSafeInteger(count) && count > 0 ? [[id, count]] : [];
-  }));
-}
-
 export function ownedRamune(save) {
   return Object.values(RAMUNE).filter(({ id }) => save.ramuneStock?.[id] > 0);
 }

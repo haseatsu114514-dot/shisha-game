@@ -49,8 +49,9 @@ export async function showLowStamina() {
       title: items.length === 1 ? `${items[0].name}を使いますか？` : "どのラムネを使いますか？",
       body: el("div.ramune-list", items.map(item => ramuneRow(item, owner.ramuneStock[item.id]))),
       options: [
-        ...items.map(({ id, name }, index) => ({
-          label: items.length === 1 ? "使う" : `${name}を使う`, value: id, primary: index === 0, test: `use-${id}`,
+        ...items.map(({ id, recovery }, index) => ({
+          label: items.length === 1 ? "使う" : recovery === 1 ? "全回復する" : "半分回復する",
+          value: id, primary: index === 0, test: `use-${id}`,
         })),
         { label: "今は使わない", value: false, test: "ramune-skip" },
       ],

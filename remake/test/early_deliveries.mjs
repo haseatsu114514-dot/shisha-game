@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import { spendableMoney } from '../js/core/travel-budget.js';
+import { giveRamune, RAMUNE } from '../js/core/ramune.js';
 const source=await fs.readFile(new URL('../js/daily/calendar.js',import.meta.url),'utf8');
 let state={};
 const calls=[], saves=[], closed=new Set(), locked=new Set();
@@ -18,6 +19,7 @@ const spots={
  c_station:{id:'c_station'}
 };
 const overrides={spendableMoney,state, DB:{flavorById:{lemon:{}},dialogues:{},lime:[]},
+ needsLowStaminaPrompt:()=>false,
  save:()=>saves.push(structuredClone(state)),
  // 休養の前にも今日のお誘いの締め切りを確かめる（calendar.js）。この検査では返事待ちのお誘いは無い
  actionInviteNeedingReply:()=>null,
@@ -416,14 +418,16 @@ assert.deepEqual(entryFailures,[],'calendar entry regressions');
   return lines;
  };
  const played=[];
+ let cancelGift=false;
  const spotContext=vm.createContext({console,Math,Set,WeakMap,Object,Array,Number,String,Promise});
  const spotOverrides={
   state,DB:{dialogues:allDialogues},
   markMet:id=>{state.met[id]=true},
   spendableMoney,returnFareReserve:()=>0,yen:n=>`¥${n}`,
-  play:async(scene)=>{const id=typeof scene==='string'?scene:scene.dialogue_id;played.push({id,texts:evalDialogue(id)});return {id}},
+  play:async(scene)=>{const id=typeof scene==='string'?scene:scene.dialogue_id;played.push({id,texts:evalDialogue(id)});return {id,cancelled:cancelGift&&id==='remake_delivery_adam_ramune'}},
+  giveRamune,RAMUNE,
   playBgm:noop,refreshPlaceCue:noop,toast:noop,
-  addMoney:n=>{state.money+=n},addStamina:n=>{state.stamina+=n},
+  addMoney:(n,{shishaShop=false}={})=>{state.money+=n;if(shishaShop)state.shishaShopSpend=(state.shishaShopSpend||0)-n},addStamina:n=>{state.stamina+=n},
   earnStat:noop,gainAffinity:noop,visitAffinity:()=>16,
   affinityLevel:id=>(state.affinity?.[id]||0)>=9?1:0,
   releaseAffinity:noop,AFFINITY_RANK_PTS:[0,9,20,33,48,66],setStoryAffinityCap:noop,
@@ -470,8 +474,15 @@ assert.deepEqual(entryFailures,[],'calendar entry regressions');
  const adamSpot=sp.spotById('adam');
  assert.equal(acc.freeGuide(adamSpot,null),true,'Pending delivery spot is free on the map');
  assert.equal(acc.spotAvailability(adamSpot).ok,true,'Pending delivery is accessible even with <3000 yen');
+ cancelGift=true;
+ assert.equal(await sp.visitRival(adamSpot),false);
+ assert.equal(state.ramuneStock,undefined,'Interrupted gift is not granted');
+ assert.equal(state.flags._delivery_adam_done,undefined);
+ cancelGift=false;
  assert.equal(await sp.visitRival(adamSpot),true);
- assert.equal(played.length,1);
+ assert.deepEqual(played.map(entry=>entry.id),['ch1_adam_first','remake_delivery_adam_ramune','remake_delivery_adam_ramune']);
+ assert(played.at(-1).texts.includes('ラムネ？'));
+ assert.equal(state.ramuneStock.sugoi_ramune,1);
  assert.equal(played[0].id,'ch1_adam_first');
  assert(played[0].texts.some(t=>t.includes('スミさんの届け先だ')),'Adam delivery open branch was not selected');
  assert(played[0].texts.some(t=>t.includes('失われた果実だ')),'Adam delivery handoff branch was not selected');
@@ -481,6 +492,7 @@ assert.deepEqual(entryFailures,[],'calendar entry regressions');
  assert.equal(state.flags._delivery_adam_done,true);
  assert.equal(state.flags._spot_guide_adam,undefined,'Delivery does not count as voluntary customer guide unlock');
  assert.equal(state.money,1000,'Delivery leaves the balance unchanged');
+ assert.equal(state.shishaShopSpend,undefined,'Free delivery is excluded from shisha spending');
  assert.equal(state.stamina,80,'Delivery spends no stamina');
  assert.equal(acc.freeGuide(adamSpot,null),false,'Completed delivery restores normal cost check');
  assert.equal(acc.spotAvailability(adamSpot).ok,false);
@@ -489,6 +501,8 @@ assert.deepEqual(entryFailures,[],'calendar entry regressions');
  assert.equal(await sp.visitRival(adamSpot),true);
  assert.equal(played[0].id,'ch1_adam_second','Subsequent visit after delivery runs normal smoking progression');
  assert.equal(state.money,0,'Normal visit charges 3000 yen');
+ assert.equal(state.shishaShopSpend,3000);
+ assert.equal(state.ramuneStock.sugoi_ramune,1,'Normal visits do not grant another ramune');
  assert.equal(state.stamina,64,'Normal visit spends 16 stamina');
  assert.equal(state.flags._spot_guide_adam,true);
 

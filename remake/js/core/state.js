@@ -10,7 +10,6 @@ import { emit } from "./bus.js";
 import { recordGalleryProgress } from "./gallery-progress.js";
 import { scanAwards } from "./awards.js";
 import { LEGACY_STARTER_HIDANE, STARTER_FLAG } from "./growth-starter.js";
-import { cleanRamuneStock } from "./ramune.js";
 import { captureChapterStart, captureUnrecordedChapterStart, isChapterStart } from "./chapter-save.js";
 
 export const SAVE_KEY = "suien_remake_save";
@@ -41,6 +40,12 @@ export function cleanCoalStock(stock) {
   const src = stock && typeof stock === "object" && !Array.isArray(stock) ? stock : {};
   return Object.fromEntries(Object.keys(COAL_BOX_PIECES)
     .map((id) => [id, Number.isInteger(src[id]) && src[id] > 0 ? Math.min(COAL_STOCK_MAX, src[id]) : 0]).filter(([, n]) => n > 0));
+}
+
+/** ラムネの在庫（アイテムID → 個数）。表示と使用には core/ramune.js の種類を使う。 */
+export function cleanRamuneStock(stock) {
+  const src = stock && typeof stock === "object" && !Array.isArray(stock) ? stock : {};
+  return Object.fromEntries(Object.entries(src).filter(([id, count]) => id && Number.isSafeInteger(count) && count > 0));
 }
 
 /** 現在の状態。load()/newGame() で差し替わる。各モジュールは常にこの参照を読む */

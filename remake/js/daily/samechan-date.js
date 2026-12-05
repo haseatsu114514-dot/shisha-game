@@ -60,7 +60,7 @@ export async function playSamechanDate({ invite = null, cost = 0, advanceSlot = 
       // 話題のデートは選んだ方、いつものデート（選択肢なし・LDS01）は店ごとに決まった能力
       const stat = dateStat("samechan", selected);
       if (!stat) return false;
-      addMoney(-cost);
+      addMoney(-cost, { shishaShop: true });
       addStamina(-10);
       earnStat(stat, 2);
       gainAffinity("samechan", 10);
