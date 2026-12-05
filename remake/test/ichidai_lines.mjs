@@ -42,7 +42,7 @@ assert.equal(new Set(DATA.dialogues.map((d) => d.dialogue_id)).size, DATA.dialog
 
 // ── 2. 対戦相手になりうるキャラ全員に、全部の場面 ──
 const opponents = new Set();
-for (const p of ["remake/js/daily/ichidai-table.js", "remake/js/ichidai-page.js"]) {
+for (const p of ["remake/js/ichidai-page.js"]) {
   for (const m of read(p).matchAll(/opponent: \{ id: (?:params\.get\("face"\) \|\| )?"([a-z_]+)"/g)) opponents.add(m[1]);
 }
 assert.ok(opponents.size > 0, "対戦相手の指定が見つからない");

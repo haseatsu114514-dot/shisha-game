@@ -36,11 +36,14 @@ export const HELP_NOTE = "なかよしは次の日に引き継がれる。節目
  * @param {Function} p.el core/util.js の el
  * @param {(name: string) => string} p.icon アイコンの SVG 文字列（tetsuko-time.js の icon）
  * @param {string} [p.mood] 今日のてつこ（画面には気分のしるしだけ出すので、文はここで読める）
+ * @param {() => void} [p.onReplay] 縦画面のチュートリアルをもう一度見る
  * @param {() => void} p.onClose 閉じる
  */
-export function helpCard({ el, icon, mood = "", onClose }) {
+export function helpCard({ el, icon, mood = "", onReplay, onClose }) {
   return el("div.tt-help-card", [
-    el("header.tt-help-head", [el("h3", { text: HELP_TITLE }), mood ? el("p.tt-help-mood", { dataset: { test: "tetsuko-help-mood" }, text: mood }) : null]),
+    el("header.tt-help-head", [el("h3", { text: HELP_TITLE }), mood ? el("p.tt-help-mood", { dataset: { test: "tetsuko-help-mood" }, text: mood }) : null,
+      onReplay ? el("button.btn.small.tt-help-replay", { type: "button", text: "説明を聞く", dataset: { test: "tetsuko-help-replay" }, onclick: onReplay }) : null,
+    ]),
     el("div.tt-help-groups", HELP.map(group => el("section.tt-help-group", [
       el("h4", { text: group.title }),
       el("ul.tt-help-rows", group.rows.map(row => el("li.tt-help-row", { dataset: { test: `tetsuko-help-${row.icon}` } }, [
