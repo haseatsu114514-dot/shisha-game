@@ -6,7 +6,9 @@
 import assert from "node:assert/strict";
 import { pendingCatSouvenir } from "../js/daily/tetsuko-souvenirs.js";
 import { CAT_DECOR, CAT_MEALS, catMeal, orderCatItem } from "../js/minigames/tetsuko-shop.js";
-import { VISITORS, visitorComment, openVisitorYard, visitorTick, visitorTrick, offerVisitorApple, leaveVisitorFood, takeGatheringPhoto, knowsVisitors, readVisitors } from "../js/minigames/tetsuko-visitors.js";
+import { VISITORS, VISITOR_UNLOCK_STAGE, BASE_ARRIVAL, PROP_ARRIVAL_BONUS, BOND_ARRIVAL_STEP, MAX_ARRIVAL,
+  visitorComment, openVisitorYard, visitorTick, visitorTrick, offerVisitorApple, leaveVisitorFood, takeGatheringPhoto,
+  canMeetVisitors, knowsVisitors, visitorArrivalRate, readVisitors } from "../js/minigames/tetsuko-visitors.js";
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import { newState } from "../js/core/state.js";
@@ -22,7 +24,7 @@ import {
   autonomous, autoDelay, placeProp, canPlaceProp, takePhoto, farewell, sessionResult, unlockedProps, discoveryGuide,
   invite, peakReaction, wrapUpReaction, seekMoment, sweetZoneOf, joyHearts, bondLevel, visitOutcome, canPhoto, photoShy, sulky, dislikes, petLimit, lapReady,
 } from "../js/minigames/tetsuko-model.js";
-import { HELP } from "../js/minigames/tetsuko-help.js";
+import { HELP, VISITOR_HELP } from "../js/minigames/tetsuko-help.js";
 import { tetsukoThought } from "../js/minigames/tetsuko-voice.js";
 import { on } from "../js/core/bus.js";
 import { measure } from "../tools/balance/tetsuko_hearts.mjs";
@@ -1285,11 +1287,12 @@ const happyAt = options => { const session = createSession(save({ count: 4, reco
   for (const pop of pops) assert([...pop].length <= 5 && !/[。、\n]/.test(pop), `擬音は5字以内・句読点なし: ${pop}`);
   // 「？」の文は短く、「。」で終える。画面の道具（なでる・じゃらし・ブラシ・おやつ）と、しるし（ごきげん・吹き出し）が載っている。撮影も上の道具に載る。
   const helpRows = HELP.flatMap(group => group.rows);
-  for (const row of helpRows) assert(/。$/.test(row.text) && [...row.text].length <= 30, `あそびかたの文は30字以内: ${row.text}`);
+  const visitorHelpRows = [...VISITOR_HELP.open.rows, ...VISITOR_HELP.known.rows];
+  for (const row of [...helpRows, ...visitorHelpRows]) assert(/。$/.test(row.text) && [...row.text].length <= 30, `あそびかたの文は30字以内: ${row.text}`);
   for (const name of ["なでる", "じゃらし", "ブラシ", "おやつ", "ごきげん", "なかよし", "吹き出し", "見守る", "撮影", "もようがえ", "てつこ手帳", "帰る"]) assert(helpRows.some(row => row.name === name), `あそびかたに ${name} がある`);
   assert.equal(new Set(helpRows.map(row => row.icon)).size, helpRows.length, "あそびかたのアイコンは重ならない（検査の目印を兼ねる）");
   assert(helpRows.find(row => row.name === "撮影").text.includes(String(PHOTO_HEARTS)), "撮影に要るハートの数が載っている");
-  const strings = [...texts, ...pops, ...helpRows.map(row => row.text), ...MOODS.flatMap(mood => [mood.label, mood.shyLabel || ""]), ...MOMENTS.flatMap(m => [m.name, m.hint]), ...PROPS.flatMap(p => [p.name, p.from]),
+  const strings = [...texts, ...pops, ...helpRows.map(row => row.text), ...visitorHelpRows.map(row => row.text), ...MOODS.flatMap(mood => [mood.label, mood.shyLabel || ""]), ...MOMENTS.flatMap(m => [m.name, m.hint]), ...PROPS.flatMap(p => [p.name, p.from]),
     ...BOND_GIFTS.flatMap(gift => [gift.name, gift.memo])];
   for (const text of strings) assert(!/テツコ|ヤニネコ/.test(text), `旧表記を使わない: ${text}`);
   for (const mood of MOODS) assert(/。$/.test(mood.label) && (!mood.shyLabel || /。$/.test(mood.shyLabel)));
@@ -1482,10 +1485,12 @@ assert.equal(discoveryGuide(s,'box_peek').kind,'decor');
 console.log('discovery loop / immediate prop curiosity / removal / stage gates: PASS');
 
 }
-// お世話だけの日 → 初めての返事 → 翌日の小皿・小物 → 常連の集会。数えるのは猫ごとに一日一回。
+// 初回（様子見）はお世話だけ → 2回目（顔なじみ）から猫集め解禁（小物・ふれあい・ごきげん満タンのいずれでも三毛が初来訪） → 翌日の小皿・小物 → 常連の集会。数えるのは猫ごとに一日一回。
 {
-  const value = save({ count: 2, day: 10 });
+  assert.equal(VISITOR_UNLOCK_STAGE, 1);
+  const value = save({ count: 0, day: 10 });
   let session = createSession(value);
+  assert.equal(canMeetVisitors(session), false);
   session.peakReady = true;
   assert.equal(peakReaction(session).visitorLine, null);
   placeProp(session, "floor", "ball");
@@ -1493,17 +1498,84 @@ console.log('discovery loop / immediate prop curiosity / removal / stage gates: 
   leaveVisitorFood(session);
   assert.equal(session.yard.record.foodDay, null);
 
-  value.flags[OUTINGS_FLAG].tetsuko = 3;
+  // 段階1（顔なじみ・2回目）では「気を許す」やごきげん満タンなしでも、小物を置く・ふれあいで過ごすだけで三毛が初来訪する。
+  value.flags[OUTINGS_FLAG].tetsuko = 1;
+  {
+    const byProp = createSession(value, { visitKey: tetsukoVisitKey(value) });
+    assert.equal(byProp.stage, 1);
+    assert(canMeetVisitors(byProp) && !knowsVisitors(byProp));
+    assert.equal(openVisitorYard(byProp), null);
+    assert(placeProp(byProp, "floor", "ball"));
+    const arriveText = visitorTick(byProp);
+    assert.match(arriveText, /三毛/);
+    assert(/。$/.test(arriveText) && [...arriveText].length <= 48);
+    assert(knowsVisitors(byProp) && byProp.yard.firstVisitor === true);
+    // 2回目の段階でも、三毛との出会い後に買った品・置き餌は確定点で精算される。
+    const buySave = save({ count: 1, day: 10 });
+    buySave.money = 1000;
+    const buySession = createSession(buySave, { visitKey: tetsukoVisitKey(buySave) });
+    placeProp(buySession, "floor", "ball");
+    assert.match(visitorTick(buySession), /三毛/);
+    assert(orderCatItem(buySession.wallet, "temari"));
+    assert(leaveVisitorFood(buySession, "fish"));
+    assert.equal(settleTetsukoTime(buySave, { ...sessionResult(buySession), meaningful: true, played: true }).committed, true);
+    assert.equal(buySave.money, 1000 - CAT_DECOR[0].price - catMeal("fish").price);
+    assert.deepEqual(readTetsukoRecord(buySave).shop.owned, ["temari"]);
+    assert.equal(readTetsukoRecord(buySave).visitors.meal, "fish");
+  }
+  {
+    const byCare = createSession(value, { visitKey: tetsukoVisitKey(value) });
+    // 何もしない間は来ない。ふれあった後、3拍目で三毛が顔を出す（ごきげん満タン不要）。
+    for (let i = 0; i < 3; i++) assert.equal(visitorTick(byCare), null);
+    assert.equal(knowsVisitors(byCare), false);
+    act(byCare, "pet");
+    assert.equal(visitorTick(byCare), null);
+    assert.equal(visitorTick(byCare), null);
+    assert.match(visitorTick(byCare), /三毛/);
+    assert(knowsVisitors(byCare) && byCare.yard.firstVisitor === true);
+  }
+
   session = createSession(value, { visitKey: tetsukoVisitKey(value) });
   assert.equal(openVisitorYard(session), null);
   session.peakReady = true;
   assert.match(peakReaction(session).visitorLine, /三毛/);
-  assert(knowsVisitors(session));
+  assert(knowsVisitors(session) && session.yard.firstVisitor === true);
   leaveVisitorFood(session);
   const first = { ...sessionResult(session), played: true };
   assert(settleTetsukoTime(value, first).committed);
   assert.equal(settleTetsukoTime(value, first).committed, false);
   assert.deepEqual(readTetsukoRecord(value).visitors, { visits: { calico: 1 }, foodDay: 11, appleDay: null, photo: null });
+
+  // 指示6: なかよし（肉球0〜5）に応じて入口の来客率が緩やかに上がる。似顔猫率は置き餌の軸のまま。
+  for (let level = 0; level <= 5; level++) {
+    const bare = createSession(save({ count: 2, record: { affection: level * BOND_STEP, visitors: { visits: { calico: 1 } } } }));
+    const withProp = createSession(save({ count: 2, record: { affection: level * BOND_STEP, props: { floor: "box" }, visitors: { visits: { calico: 1 } } } }));
+    assert(Math.abs(visitorArrivalRate(bare, null) - (BASE_ARRIVAL + level * BOND_ARRIVAL_STEP)) < 1e-9);
+    assert(Math.abs(visitorArrivalRate(withProp, null) - (BASE_ARRIVAL + level * BOND_ARRIVAL_STEP + PROP_ARRIVAL_BONUS)) < 1e-9);
+    const usual = catMeal("usual");
+    assert(Math.abs(visitorArrivalRate(bare, usual) - (usual.arrival + (1 - usual.arrival) * level * BOND_ARRIVAL_STEP)) < 1e-9);
+    assert(visitorArrivalRate(bare, usual) < catMeal("fish").arrival, "なかよし最大でも無料小皿が有料ごちそうの来客率を追い抜かない");
+    assert(visitorArrivalRate(withProp, catMeal("tuna")) <= MAX_ARRIVAL, "上限 98% を超えない");
+  }
+  {
+    const sample = affection => {
+      let arrives = 0, rare = 0;
+      for (let d = 1; d <= 4000; d++) {
+        const s = createSession(save({ count: 2, day: d, record: { affection, visitors: { visits: { calico: 1 } } } }));
+        openVisitorYard(s);
+        if (s.yard.guests.length) {
+          arrives++;
+          if (VISITORS.find(cat => cat.id === s.yard.guests[0].id)?.friend) rare++;
+        }
+      }
+      return { arriveRate: arrives / 4000, rareRate: rare / arrives };
+    };
+    const low = sample(0), high = sample(JOY_MAX);
+    assert(high.arriveRate > low.arriveRate + .14, `肉球5つは肉球0より来客率が高い (${low.arriveRate} -> ${high.arriveRate})`);
+    assert(Math.abs(low.arriveRate - BASE_ARRIVAL) < .03);
+    assert(Math.abs(high.arriveRate - (BASE_ARRIVAL + 5 * BOND_ARRIVAL_STEP)) < .03);
+    assert(Math.abs(high.rareRate - catMeal("usual").rare) < .025, "似顔猫率はなかよしで変えない");
+  }
 
   const arrivals = (day, foodDay, affinity = {}) => {
     const next = createSession(save({ count: 4, day, affinity, record: { visitors: { visits: { calico: 1 }, foodDay } } }));
