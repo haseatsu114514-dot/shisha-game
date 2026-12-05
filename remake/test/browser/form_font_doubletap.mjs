@@ -43,14 +43,19 @@ try {
     await page.goto(`${origin}/remake/index.html?titleLayout=normal`);
     await page.waitForFunction(() => document.body.dataset.screen === "title" && !document.querySelector("#boot:not(.done)"));
     await page.waitForTimeout(800);
-    // (1) フォーム部品の実寸: 設定画面の select / text input を stage 倍率込みで測る（#2852）
+    // (1) フォーム部品の実寸: 文字入力系の部品（select / text input）を stage 倍率込みで測る（#2852）。
+    //     設定画面の select は #4821 で段ボタンに置き換わり、現行の設定画面に文字入力系の部品は無い
+    //     （音量スライダやチェックボックスは iOS の自動ズーム対象外）。そのため、設定を開いた状態で
+    //     画面内にある文字入力系の部品＋舞台に置いた probe の text input で、入力欄の字の保護
+    //     （base.css の入力欄ルール）が効いているかを測る。
     await page.locator('[data-test="title-config"]').click();
     const forms = await page.evaluate(() => {
       const k = Number(document.querySelector("#stage").style.getPropertyValue("--k"));
       const extra = document.createElement("input"); extra.type = "text"; extra.className = "probe"; document.querySelector("#stage").append(extra);
-      return [...document.querySelectorAll("select"), extra].map(el => ({ tag: el.tagName, real: parseFloat(getComputedStyle(el).fontSize) * k }));
+      const controls = [...document.querySelectorAll('select, textarea, input[type="text"], input:not([type])')].filter((el) => el !== extra);
+      return [...controls, extra].map(el => ({ tag: el.tagName, real: parseFloat(getComputedStyle(el).fontSize) * k }));
     });
-    assert(forms.length >= 2, "config has a select to measure");
+    assert(forms.length >= 1, "has a text-entry control to measure");
     for (const f of forms) assert(f.real >= 15.99, `${f.tag} real font ${f.real.toFixed(2)}px >= 16px at ${size.width}x${size.height}`);
     // (2) JS 保険: iOS の WebKit だけに入る。Chromium（Android 相当）では入らず、本物の click をそのまま通す。
     //     判定そのものは force で同じモジュールを入れて確かめる: 300ms 以内・30px 以内の 2 回目 touchend は
