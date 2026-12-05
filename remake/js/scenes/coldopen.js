@@ -1,5 +1,5 @@
-// コールドオープン: 第5章の前、暗い部屋で博士が世界大会の決勝の録画を機械に覚えさせる（COP01〜）。
-// 見せ方（COP06）: 引きのスチル（博士の後ろ姿とモニター）→ モニターへ寄る → 録画の中でカットが替わる（トング → 吸い出しの横顔 → 後ろ姿と爆煙）。
+// コールドオープン: 第5章の前、暗い部屋で博士が大会の決勝の録画を機械に覚えさせる（COP01〜。どの大会かは台詞で言わない）。
+// 見せ方（COP06）: 引きのスチル（博士の後ろ姿とモニター）→ モニターへ寄る → 録画の中でカットが替わる（トング → 止まった所で巻き戻し → もう一度トング → 吸い出しの横顔 → 後ろ姿と爆煙）。
 // 博士は審査員として会場にいたので、見ているのは生中継ではなく録画。一時停止・巻き戻しは録画の操作。
 // 映すのは手・口元・後ろ姿と煙だけ。目元・会場の全景・客・葉の中身は映さない（オーナー「全部は写しすぎず」）。
 // 場面の切り替えは台詞の shot（data/dialogue/ch1_main.json の ch1_cold_open）で決める。
@@ -18,13 +18,14 @@ export const COLD_OPEN_ART = {
   face: "cold_open_face.png",    // 録画のカット2: 吸い出しの横顔（目元は前髪で隠れる）
   back: "cold_open_back.png",    // 録画のカット3: 後ろ姿と爆煙
 };
-export const COLD_OPEN_SHOTS = new Set(["room", "zoom", "play", "hand", "learn", "cheer", "reach", "stop", "pause", "rewind", "face", "loud", "plume", "silent", "off"]);
+export const COLD_OPEN_SHOTS = new Set(["room", "zoom", "play", "hand", "learn", "cheer", "reach", "stop", "pause", "rewind", "replay", "face", "loud", "plume", "silent", "off"]);
 // 歓声は録画の音。止めた所（pause）と、実況が黙った後（silent）は鳴らさない。
 const SHOT_SOUND = {
   play: () => SE.crowd(3.2),
   cheer: () => SE.crowd(2.4),
   pause: () => SE.click(),
   rewind: () => SE.whoosh(),
+  replay: () => SE.click(),
   loud: () => SE.crowd(3.6),
   plume: () => SE.crowd(1.6),
 };
