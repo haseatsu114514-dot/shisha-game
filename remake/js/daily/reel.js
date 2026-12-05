@@ -563,6 +563,13 @@ export function applyReward(r) {
 // スロットで経験値が入った時、筐体の下にゲージを出し、伸びた分を明るい帯で見せる。
 // 数値は出さない（伸びは帯の長さで伝える）。レベルをまたいだら、満タン→次の Lv で
 // 残りを伸ばすところまでその場で見せる（レベルの精算自体は growth.js が済ませている）。
+/** パッキーのセリフ用の経験値の言い方。数字では言わず、量の感じだけ伝える（オーナー指示 2026-12-05）。 */
+function expAmountWord(xp) {
+  if (xp >= 100) return "いっぱい！";
+  if (xp >= 30) return "たっぷり！";
+  return "すこし！";
+}
+
 function gaugeSegments(xpBefore, xpAfter) {
   const segs = [];
   let cur = xpBefore;
@@ -586,7 +593,7 @@ function showExpGauge(xpBefore, xpAfter) {
   if (!segs.length) return;
   const run = ++expGaugeRun;
   widget.querySelector(".rw-exp-gauge")?.remove();
-  const lv = el("span.rw-exp-lv", { text: `Lv.${segs[0].level}` });
+  const lv = el("span.rw-exp-lv", { text: `経験値 Lv.${segs[0].level}` });
   const base = el("i.rw-exp-base");
   const gain = el("i.rw-exp-gain");
   const node = el("div.rw-exp-gauge", {
@@ -596,7 +603,7 @@ function showExpGauge(xpBefore, xpAfter) {
   widget.append(node);
   const aliveRun = () => run === expGaugeRun && node.isConnected;
   const setSeg = (seg) => {
-    lv.textContent = `Lv.${seg.level}`;
+    lv.textContent = `経験値 Lv.${seg.level}`;
     base.style.width = `${seg.from * 100}%`;
     gain.style.left = `${seg.from * 100}%`;
     gain.style.width = "0%";
@@ -1094,7 +1101,7 @@ async function afterStop(r, fast, pres, owner) {
         const hit = cherry ? (LINKED_CHERRY_STOPS.includes(r.stops[1]) ? "連チェリー！" : "単独チェリー！") : "ベル！";
         const cls = cherry ? "cherry-hit" : "bell-hit";
         if (r.xp > 0 && !r.overlap) {
-          bubble(`${hit}　EXP +${r.xp}`, 1000, cls);
+          bubble(`${hit}　経験値${expAmountWord(r.xp)}`, 1000, cls);
         } else {
           bubble(hit, 800, cls);
           if (!r.overlap) {
