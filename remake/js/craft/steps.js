@@ -1,3 +1,4 @@
+import { updateDrawGauge } from "./draw-gauge.js";
 import { drawFeel } from "./draw-feel.js";
 import { staffFlavors, staffStock, spendPracticeMix, masteryLabel, mixMasteryProfile } from "../core/flavor-mastery.js";
 // 選ぶ工程: 機材・配合・詰め・炭の配置・蒸らし時間。
@@ -529,9 +530,9 @@ export async function stepMix(cs) {
       redraw();
     },
   }) : null;
-  const waterBand = Number.isFinite(cs.water) ? waterComfort(cs.water).band : null;
+  const waterBand = !cs.waterResult?.drawFeel && Number.isFinite(cs.water) ? waterComfort(cs.water).band : null;
   const waterNote = waterBand ? el("p.mix-water-level", {
-    text: cs.waterResult?.drawFeel ? `水の吸い感　${cs.waterResult.drawFeel}` : "水位 " + { none: "先端に届かず", shallow: "浅め", ideal: "目安内", deep: "深め" }[waterBand],
+    text: "水位 " + { none: "先端に届かず", shallow: "浅め", ideal: "目安内", deep: "深め" }[waterBand],
     role: "status", dataset: { band: waterBand, test: "mix-water-level" },
   }) : null;
 
@@ -662,6 +663,7 @@ export async function stepPack(cs) {
     el("p", { text: "葉の量はそのまま。詰め方を見比べよう" }),
   ]));
   const vessel = el("div.pack-vessel", { role: "img", dataset: { test: "pack-vessel" } });
+  const drawGauge = benchRoot(cs)?.querySelector(".draw-feel-gauge");
   const caption = el("div.pack-caption", { "aria-live": "polite" });
   const confirm = el("button.btn.primary.pack-confirm", { dataset: { test: "pack-confirm" } }, [
     el("span.btn-label", { text: "この詰め方で決める" }),
@@ -694,7 +696,8 @@ export async function stepPack(cs) {
     vessel.setAttribute("aria-label", `${DB.equipById[cs.equip.bowl]?.name || "ハガル"}：${selected.label}。${selected.surface}`);
     vessel.replaceChildren(packingBowlPreview(cs, selected.value));
     const effect = renewalCraft(cs) ? configEffectLabel("pack", selected.value) : ""; // 完成品への効果の札はリニューアルだけ（CRN16）
-    caption.replaceChildren(...[el("b", { text: selected.label }), el("p", { text: `吸い感　${drawFeel({ ...cs, pack: selected.value })} ｜ ${selected.desc}` }),
+    updateDrawGauge(drawGauge, drawFeel({ ...cs, pack: selected.value }));
+    caption.replaceChildren(...[el("b", { text: selected.label }), el("p", { text: selected.desc }),
       effect && el("small.pack-effect", { text: `完成品：${effect}`, dataset: { test: "pack-effect" } })].filter(Boolean));
     choices.forEach((button, i) => button.setAttribute("aria-pressed", String(options[i] === selected)));
     const bands = thermometer.updateBands();
@@ -720,6 +723,7 @@ export async function stepPack(cs) {
     confirm.addEventListener("click", () => {
       confirm.disabled = true;
       choices.forEach(button => { button.disabled = true; });
+      if (drawGauge) drawGauge.hidden = true;
       resolve(selected.value);
     }, { once: true });
     if (autoSkill()) setTimeout(() => confirm.click(), 40);

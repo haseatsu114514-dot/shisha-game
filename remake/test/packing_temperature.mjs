@@ -38,13 +38,15 @@ const { leafDamagePerPull } = await import("../js/craft/flavor-life.js");
 const { drawPreferenceSummary, TOURNAMENT_PANELS } = await import("../js/core/judge-preferences.js");
 const draws = ["軽い", "普通", "重い"];
 const normal = { water: .5, waterResult: evaluateWater(.5, 0), pack: "normal" };
-assert.deepEqual([0, .5, 1].map(water => drawFeel({ ...normal, water })), draws);
+assert.deepEqual([0, .5, 1].map(water => drawFeel({ ...normal, water, waterResult: evaluateWater(water, 0) })), draws);
 assert.deepEqual(packs.map(pack => drawFeel({ ...normal, pack })), draws);
 assert.deepEqual(["wide", "small", "shallow"].map(size => drawFeel({ ...normal, holes: { total: 24, holeSizes: { [size]: 24 } } })), draws);
 assert.deepEqual([36, 24, 12].map(total => drawFeel({ ...normal, holes: { total } })), draws);
 assert.equal(drawFeel({ ...normal, holes: { skipped: true, total: 0 } }), "普通");
-assert.equal(drawFeel({ ...normal, water: .2, pack: "firm" }), "普通");
-assert.equal(drawFeel({ ...normal, water: .9, pack: "firm", holes: { total: 35 } }), "重い");
+assert.equal(drawFeel({ ...normal, water: .2, waterResult: evaluateWater(.2, 0), pack: "firm" }), "普通");
+assert.equal(drawFeel({ ...normal, water: .9, waterResult: evaluateWater(.9, 0), pack: "firm", holes: { total: 35 } }), "重い");
+assert.equal(drawFeel({ ...normal, water: .46 }), "普通", "keep a previously confirmed water preference across load");
+assert.equal(drawFeel({ water: .46, pack: "normal" }), "軽い");
 const damage = packs.map(pack => leafDamagePerPull({ ...base, pack }));
 assert.ok(damage[0] > damage[1] && damage[1] > damage[2]);
 for (const round of [0, 1, 2, 3]) {

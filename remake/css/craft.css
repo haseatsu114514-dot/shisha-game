@@ -1475,3 +1475,16 @@ html .bench[data-mode] .pull-tag.focus[data-tone="rush"] { color: #ffd2b8; borde
 .bench[data-craft-version="sakurai"] .foil-hole.large { width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; }
 @keyframes hole-pop-classic { from { transform: scale(2); } }
 .bench[data-craft-version="sakurai"] .heat-feedback .stamp { animation: none !important; }
+
+.draw-feel-gauge {
+  display: inline-grid; grid-template-columns: auto auto; align-items: baseline; gap: 3px 6px;
+  width: max-content; padding: 5px 8px 6px; border: 1px solid #a5ceca70; border-radius: 6px;
+  background: #191722ed; color: #f7f3ec; pointer-events: none; line-height: 1.15;
+}
+.draw-feel-gauge[hidden] { display: none; }
+.draw-gauge-label { color: #c1d4d2; font-size: 12px; font-weight: 700; }
+.draw-gauge-value { min-width: 2em; text-align: right; font-size: 13px; }
+.draw-gauge-track { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.draw-gauge-track > i { height: 4px; border-radius: 2px; background: #655e6f; }
+.draw-gauge-track > .on { background: #a6e3dc; }
+.bench-right > .draw-feel-gauge { position: absolute; z-index: 3; top: 3px; right: 48px; }

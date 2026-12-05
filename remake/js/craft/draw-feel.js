@@ -12,7 +12,9 @@ function foilResistance(holes) {
 }
 
 export function drawFeel(cs) {
-  const water = DRAW_LEVELS.indexOf(waterDrawFeel(cs.water)) - 1;
+  // 確定済みの台は、その日に選んだ水の吸い感を保存どおり使う。
+  const recorded = cs.waterResult?.drawFeel;
+  const water = DRAW_LEVELS.indexOf(DRAW_LEVELS.includes(recorded) ? recorded : waterDrawFeel(cs.water)) - 1;
   const packing = cs.pack === "firm" ? 1 : cs.pack === "fluffy" ? -1 : 0;
   return DRAW_LEVELS[1 + Math.sign(water + packing + foilResistance(cs.holes))];
 }

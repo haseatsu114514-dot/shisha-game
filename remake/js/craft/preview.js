@@ -130,15 +130,16 @@ export async function boot() {
   await openBench(cs, { steps, entryStep, entryAssets: loadingPreview ? new Promise(resolve => setTimeout(resolve, 2200)) : null }).ready;
   document.getElementById("craft-preview-loading").hidden = true;
   globalThis.__craftPreview = { cs, step, done: false }; // 確認用の読み取り口
+  const vertical = query.get("look") === "vertical" && ["water-setup", "full", "pack"].includes(step)
+    ? await import("../looks/vertical.js") : null;
+  if (vertical) {
+    document.documentElement.dataset.look = "vertical";
+    await vertical.setActive(true);
+  }
   async function play() {
     activeStep(step);
     if (step === "water-setup") {
-      const vertical = query.get("look") === "vertical" ? await import("../looks/vertical.js") : null;
-      if (vertical) {
-        document.documentElement.dataset.look = "vertical";
-        await vertical.setActive(true);
-      }
-      try { await stepWater(cs); } finally { if (vertical) await vertical.setActive(false); }
+      await stepWater(cs);
       endCard(`吸い感　${cs.waterResult.drawFeel}`, [["もう一度", location.search]]);
       return;
     }
@@ -183,7 +184,7 @@ export async function boot() {
     await runHoles(cs);
     endCard("一枚、できあがり。", [["もう一度、穴あけをする", "craft-preview.html?step=holes"], ["詰め方を見比べる", "craft-preview.html"]]);
   }
-  play().then(() => { globalThis.__craftPreview.done = true; }, error => {
+  play().finally(() => vertical?.setActive(false)).then(() => { globalThis.__craftPreview.done = true; }, error => {
     const loading = document.getElementById("craft-preview-loading");
     loading.textContent = "試遊を続けられませんでした。ページを再読み込みしてください。";
     loading.hidden = false; console.error(error);

@@ -131,9 +131,14 @@ await check("three draw zones show the selected feel before confirmation", async
   for (const [q, band, label] of [
     [0, "low", "吸い感　軽い"],
     [model.STEM_TIP, "low", "吸い感　軽い"],
-    [model.WATER.low, "ideal", "吸い感　普通"],
+    [model.WATER.low, "low", "吸い感　軽い"],
+    [.46, "low", "吸い感　軽い"],
+    [.48, "ideal", "吸い感　普通"],
     [model.WATER.neutral, "ideal", "吸い感　普通"],
-    [model.WATER.high + .01, "high", "吸い感　重い"],
+    [.52, "ideal", "吸い感　普通"],
+    [.54, "high", "吸い感　重い"],
+    [model.WATER.high, "high", "吸い感　重い"],
+    [1, "high", "吸い感　重い"],
   ]) {
     const m = mounted({ quantity: q });
     const status = m.button("status"), tip = m.button("tip");
@@ -221,8 +226,8 @@ await check("rates use elapsed seconds, including partitioned frames and long ho
 await check("clamp, finite defaults and inclusive ideal boundaries", () => {
   for (const bad of [undefined, null, NaN, Infinity, -Infinity, "0.8", {}, []]) assert.equal(model.waterQuantity(bad), .5);
   assert.equal(model.waterQuantity(-1), 0); assert.equal(model.waterQuantity(2), 1);
-  assert.equal(model.waterBand(.44), "ideal"); assert.equal(model.waterBand(.56), "ideal");
-  assert.equal(model.waterBand(.4399), "low"); assert.equal(model.waterBand(.5601), "high");
+  assert.equal(model.waterBand(.48), "ideal"); assert.equal(model.waterBand(.52), "ideal");
+  assert.equal(model.waterBand(.4799), "low"); assert.equal(model.waterBand(.5201), "high");
   for (const dt of [-1, NaN, Infinity, 0]) assert.equal(model.changeWater(.5, "pour", dt), .5);
 });
 await check("first entry starts empty; an in-progress real amount is not reset", async () => {

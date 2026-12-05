@@ -9,8 +9,7 @@
 // （押しても本編へは届かない）。説明のスポットライト（craft/tutorial.js・VPN32）は、ボトル→目安の線→注ぐ・こぼす→決定の順に明るく抜く。
 import { imgFileUrl } from "../../../core/img-file.js";
 import { el } from "../../../core/util.js";
-import { DRAW_LEVELS } from "../../../core/judge-preferences.js";
-import { WATER, waterDrawFeel } from "../../../craft/water.js";
+import { WATER, WATER_DRAW_BANDS, waterDrawFeel } from "../../../craft/water.js";
 import { TUTORIAL_STEP_HELP, WATER_LESSON_LINES } from "../../../craft/bench-ui.js";
 import { speech } from "./tutorial.js";
 
@@ -71,10 +70,9 @@ export const waterView = {
   create({ hold, relay }) {
     const id = `vtcw${++uid}`, { w, h, inner } = BOTTLE;
     const lowY = waterY(WATER.low), highY = waterY(WATER.high);
-    const marks = [WATER.low / 2, WATER.neutral, (WATER.high + .8) / 2].map((level, i) => {
-      const y = waterY(level);
-      return `<g class="vtc-w-mark" data-band="${["low", "ideal", "high"][i]}" transform="translate(${BOTTLE_WALL(y)[1] + 20} ${y})"><rect y="-20" width="92" height="40" rx="12"/><text x="46" y="10">${DRAW_LEVELS[i]}</text></g>`;
-    }).join("");
+    const bands = WATER_DRAW_BANDS.map(({ id: band, from, to }) =>
+      `<rect class="vtc-w-band" data-band="${band}" x="0" y="${waterY(to)}" width="${w}" height="${waterY(from) - waterY(to)}"/>`
+    ).join("");
     const bottle = el("div.vtc-bottle", { html: `<img class="vtc-sink" src="${ART}ui-sink-faucet.webp" alt="" draggable="false">
       <svg class="vtc-bottle-svg" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><clipPath id="${id}"><path class="vtc-w-clip" d="${inner}"/></clipPath>
         <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d5dfe0"/><stop offset="0.2" stop-color="#9bb2ba"/><stop offset="1" stop-color="#5b7482"/></linearGradient>
@@ -86,17 +84,16 @@ export const waterView = {
       <svg class="vtc-bottle-svg fx" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><clipPath id="${id}f"><rect class="vtc-w-fxclip" x="-400" y="-900" width="${w + 800}" height="0"/></clipPath></defs>
         <g clip-path="url(#${id}f)"><path class="vtc-w-stream" fill="url(#${id}s)" d=""/></g><path class="vtc-w-spill" d=""/>
         <defs><clipPath id="${id}guide"><path d="${BOTTLE.inner}"/></clipPath></defs>
-        <g class="vtc-w-guide"><g clip-path="url(#${id}guide)">
-          <path class="vtc-w-band" d="M0 ${highY}H${w}V${lowY}H0Z"/>
-          <path class="vtc-w-line2" d="M-40 ${lowY}H${w + 40}M-40 ${highY}H${w + 40}"/></g>
-          ${marks}</g>
+        <g class="vtc-w-guide" clip-path="url(#${id}guide)">
+          ${bands}
+          <path class="vtc-w-line2" d="M-40 ${lowY}H${w + 40}M-40 ${highY}H${w + 40}"/>
+          </g>
         <g clip-path="url(#${id})"><g class="vtc-w-drops">${"<circle r=\"0\"/>".repeat(7)}</g></g></svg>
       <img class="vtc-sink front" src="${ART}ui-sink-faucet.webp" alt="" draggable="false"><i class="vtc-cabinet"></i>` });
     const spillStatus = el("span.vtc-water-loss", { hidden: true, "aria-hidden": "true" });
-    const drawStatus = el("b.vtc-draw-status", { text: "吸い感　軽い" });
     const guide = el("button.vtc-judge-guide", { type: "button", hidden: true, dataset: { test: "vt-water-judges" },
       onclick: () => { const source = panel?.querySelector(".water-judges"); if (source) relay(source); } });
-    const pic = el("div.vtc-water-pic", { dataset: { test: "vt-water-pic", zone: "low" }, role: "group", "aria-label": "ボトルの水量" }, [bottle, spillStatus, drawStatus, guide]);
+    const pic = el("div.vtc-water-pic", { dataset: { test: "vt-water-pic", zone: "low" }, role: "group", "aria-label": "ボトルの水量" }, [bottle, spillStatus, guide]);
     const round = (cls, key, label, inner, lab) => el(`button.vtc-ok.${cls}`, { type: "button", "aria-label": label, dataset: { key, test: `vt-water-${key}` } }, [
       el("span.vtc-ok-t.vtc-tool-t", { html: inner }), lab ? el("small.vtc-lab", { text: lab }) : null,
     ]);
@@ -116,7 +113,7 @@ export const waterView = {
     const q = (c) => bottle.querySelector(c);
     const S = { h: new Float32Array(28), v: new Float32Array(28), ang: BOTTLE.rest, angV: 0, slope: 0, slopeV: 0, head: null, tail: null, bub: [], drops: [], spawn: 0, kick: 0, was: false,
       glass: q(".vtc-glass"), clip: q(".vtc-w-clip"), body: q(".vtc-w-body"), deep: q(".vtc-w-deep"), surf: q(".vtc-w-surf"), level: q(".vtc-w-level"), stream: q(".fx .vtc-w-stream"), streamIn: q(".vtc-w-stream.in"),
-      spill: q(".vtc-w-spill"), fxClip: q(".vtc-w-fxclip"), band: q(".vtc-w-band"), guide: q(".vtc-w-guide"),
+      spill: q(".vtc-w-spill"), fxClip: q(".vtc-w-fxclip"), guide: q(".vtc-w-guide"),
       bubEls: [...bottle.querySelectorAll(".vtc-w-bubbles circle")], dropEls: [...bottle.querySelectorAll(".vtc-w-drops circle")] };
     const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     let raf = 0, last = 0, lastFlow = null, lastRotation = null, deepOffsetSet = false, idleFrames = 0;
@@ -149,7 +146,6 @@ export const waterView = {
       const live = readLive();
       if (pic.dataset.zone !== live.zone) {
         pic.dataset.zone = live.zone;
-        drawStatus.textContent = `吸い感　${waterDrawFeel(live.level)}`;
       }
       const lossText = live.spilled ? `こぼした量 ${live.spilled}%` : "";
       if (spillStatus.textContent !== lossText) { spillStatus.textContent = lossText; spillStatus.hidden = !lossText; }
@@ -272,8 +268,8 @@ export const waterView = {
 
     return {
       pic, ctrl,
-      spots: { bottle, band: [S.band, ...bottle.querySelectorAll(".vtc-w-mark")], hold: [drain, pour], ok },
-      coach: bench => bench.querySelector(".water-coach")?.textContent || "水を増やすと吸い感が重くなるぞ",
+      spots: { bottle, band: [...bottle.querySelectorAll(".vtc-w-band")], hold: [drain, pour], ok },
+      coach: bench => bench.querySelector(".water-coach")?.textContent || "黄色い点線の間で、下から軽い・普通・重いだ",
       thermo: () => null, // 試作の水入れは温度計を出さない（加熱前の帯は配合・詰め方で見る）
       sync(livePanel, bench) {
         const sourceChanged = panel !== livePanel || !liveStep?.isConnected || !liveMeter?.isConnected;

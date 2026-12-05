@@ -1,11 +1,12 @@
 import { el } from "../core/util.js";
 import { buildVersioned } from "../core/asset-version.js";
+import { updateDrawGauge } from "./draw-gauge.js";
 import { judgeGuideButton } from "./judge-guide.js";
 import { state } from "../core/state.js";
 import { SE } from "../core/audio.js";
 import { stepPanel, benchRoot, craftTest, setBenchWater, explainTutorialStep, refreshBench } from "./session.js";
 import { STEP_BRIEFS } from "./bench-ui.js";
-import { waterQuantity, changeWater, waterDrawFeel, waterDrainStrength, waterBand, evaluateWater, STEM_TIP, WATER } from "./water.js";
+import { waterQuantity, changeWater, waterDrawFeel, waterDrainStrength, waterBand, evaluateWater, STEM_TIP, WATER, WATER_DRAW_BANDS } from "./water.js";
 
 function ensureStyle() {
   if (document.querySelector('link[data-craft-water]')) return;
@@ -18,7 +19,7 @@ const WATER_HELP = "注ぐ・こぼすは長押し。長くこぼすほどボト
 
 // 入力と波はこの画面だけの寿命。確定時に返すのは実qだけ。
 // 開始時は空（0）。途中再開はcs.waterの実量をそのまま渡すので保たれる。
-export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal, onLevel, coached = false, guide = null } = {}) {
+export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal, onLevel, coached = false, guide = null, drawGauge = null } = {}) {
   let q = waterQuantity(quantity), direction = null, input = null, last = null;
   let held = 0, spilled = 0;
   let elapsed = 0, clockStart = null;
@@ -41,9 +42,14 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
     return mark;
   };
   const meter = el("div.craft-water-meter", { role: "meter", "aria-label": "水量", "aria-valuemin": 0, "aria-valuemax": 100, dataset: { test: "water-meter" } }, [
-    fill, boundary(WATER.low), boundary(WATER.high), level, tip,
+    fill, ...WATER_DRAW_BANDS.map(({ id, from, to }) => {
+      const band = el("i.water-draw-band", { "aria-hidden": "true", dataset: { band: id } });
+      band.style.bottom = `${from * 100}%`;
+      band.style.height = `${(to - from) * 100}%`;
+      return band;
+    }), boundary(WATER.low), boundary(WATER.high), level, tip,
   ]);
-  const status = el("span.craft-water-status", { dataset: { test: "water-status" } });
+  const status = el("span.craft-water-status", { hidden: !!drawGauge, dataset: { test: "water-status" } });
   const spill = el("small.craft-water-loss", { hidden: true, dataset: { test: "water-loss" } });
   const pour = el("button.btn", { type: "button", text: "注ぐ（長押し）", dataset: { test: "water-pour" } });
   const drain = el("button.btn", { type: "button", text: "こぼす（長押し）", dataset: { test: "water-drain" } });
@@ -51,7 +57,7 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
   const coach = coached ? el("div.water-coach", { role: "status", dataset: { test: "water-coach" },
     text: "「注ぐ」を長押しだ。好みの吸い感で離してみろ" }) : null;
   const root = el("section.craft-water", { dataset: { test: "water-step" } }, [
-    el("div.craft-water-display", [meter, el("div.craft-water-reading", [status, spill, coach || el("p", { text: "水が多いほど重い吸い感" })])]),
+    el("div.craft-water-display", [meter, el("div.craft-water-reading", [status, spill, coach || el("p", { text: "黄色い点線の間で、下から軽い・普通・重い" })])]),
     guide, el("p.craft-water-help", { text: WATER_HELP }),
     el("div.craft-water-actions", [pour, drain, confirm]),
   ]);
@@ -92,7 +98,9 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
     const zone = waterBand(q);
     if (drawnZone !== zone) {
       status.dataset.band = zone;
-      status.textContent = `吸い感　${waterDrawFeel(q)}`;
+      const feel = waterDrawFeel(q);
+      updateDrawGauge(drawGauge, feel);
+      status.textContent = `吸い感　${feel}`;
       root.dataset.zone = zone;
       meter.setAttribute("aria-valuetext", status.textContent);
       drawnZone = zone;
@@ -255,7 +263,7 @@ export async function stepWater(cs) {
     cs.waterRankPreview = reading;
     refreshBench();
   };
-  view = mountWater(panel, { quantity, coached, guide: judgeGuideButton(cs, state), isCurrent: () => state === ownerState && !!benchRoot(cs), onLevel(q) {
+  view = mountWater(panel, { quantity, coached, drawGauge: benchRoot(cs)?.querySelector(".draw-feel-gauge"), guide: judgeGuideButton(cs, state), isCurrent: () => state === ownerState && !!benchRoot(cs), onLevel(q) {
     level = q;
     preview();
   } });

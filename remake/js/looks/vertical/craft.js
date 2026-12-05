@@ -18,6 +18,7 @@ import { mirrorCraftRankMeter } from "../../craft/rank-hud.js";
 import { sessionAtBench } from "../../craft/session.js";
 import { bowlAromaBonus } from "../../craft/temperature-records.js";
 import { relayTap, relayPress, mirrorBackground, liveBackground, textOf } from "./frame.js";
+import { createDrawGauge, updateDrawGauge } from "../../craft/draw-gauge.js";
 import { createThermo } from "./craft/thermo.js";
 import { createSpotlight, readGuide, tutorialSteps } from "./craft/tutorial.js";
 import { dodgeView } from "./craft/dodge.js";
@@ -164,6 +165,7 @@ export function createCraftScene(frame) {
     rankBox, rankMeter,
   ]);
   const thermo = createThermo(craftIcon);
+  const drawGauge = createDrawGauge();
   const sayText = el("span.vtc-say-text");
   const coach = el("button.vtc-coach", { type: "button", "aria-label": "スミさんの一言", dataset: { test: "vt-craft-coach" } }, [
     el("img", { src: SUMI_FACE, alt: "", draggable: "false" }), el("span.vtc-say", [sayText]),
@@ -200,7 +202,7 @@ export function createCraftScene(frame) {
     el("i.vtc-intro-band"), el("b.vtc-intro-title", [el("span", { text: "SHISHA MAKE" }), el("strong", { text: "START" })]),
   ]);
   let introTimer = 0;
-  const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, rank, thermo.root, count, body, comments, result, spotlight.root, intro]);
+  const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, rank, thermo.root, drawGauge, count, body, comments, result, spotlight.root, intro]);
 
   let bench = null, view = null, viewDef = null, panel = null, content = null;
   let rankGrade = "", rankMotion, countMotion;
@@ -435,6 +437,10 @@ export function createCraftScene(frame) {
     const say = view.coach(bench);
     if (say !== coachText) { coachText = say; sayText.textContent = say; }
     thermo.sync(view.thermo?.(bench) || null);
+    const source = bench.querySelector(".draw-feel-gauge");
+    const hideDraw = !source || source.hidden;
+    if (drawGauge.hidden !== hideDraw) drawGauge.hidden = hideDraw;
+    if (!hideDraw) updateDrawGauge(drawGauge, source.dataset.feel);
     syncCount();
     syncResult();
     syncGuide();

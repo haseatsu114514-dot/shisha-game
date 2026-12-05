@@ -5,6 +5,12 @@ export const WATER = Object.freeze({
   neutral: .50, low: .44, high: .56,
   pour: .18, drainStart: .065, drainMax: .32, drainRamp: .85,
 });
+// 黄色い点線は従来の .44〜.56。その内側（各4%）を3等分し、外側は近い端の吸い感にする。
+export const WATER_DRAW_BANDS = Object.freeze([
+  { id: "low", from: WATER.low, to: .48 },
+  { id: "ideal", from: .48, to: .52 },
+  { id: "high", from: .52, to: WATER.high },
+]);
 export const STEM_TIP = .30;
 export const DEEP_WATER_LIMIT = .85;
 
@@ -55,5 +61,6 @@ export function evaluateWater(quantity, seconds, spilled = 0) {
 
 export function waterBand(q) {
   const value = waterQuantity(q);
-  return value < WATER.low ? "low" : value > WATER.high ? "high" : "ideal";
+  const middle = WATER_DRAW_BANDS[1];
+  return value < middle.from ? "low" : value > middle.to ? "high" : "ideal";
 }
