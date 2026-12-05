@@ -538,8 +538,16 @@ html body #viewport #stage[data-portrait-scene="steam"] #screen .bench .bench-wo
   --axe-portrait-gutter: 20px;
   --axe-portrait-bottom: max(72px, var(--axe-inset-b));
   --axe-portrait-button: 96px;
-  --axe-portrait-flick: min(296px, 28cqh);
-  --axe-portrait-power-controls: calc(var(--axe-portrait-bottom) + var(--axe-portrait-flick) + 10px);
+  /* 投げる時の下半分（2026-12-05 #4867 オーナー「下半分が広さのわりに寂しい」「丸を上にスワイプして弾く」）:
+     的の下に操作の列（キルショット・今の刃先・集中・構え直す）を詰め、その下から画面の下までを○をスワイプする台にする。
+     226px は操作の列（今の刃先＋ボタン）とその上下のすき間。台の下は、ボタンの段（72px）ほど空けず、画面の下端の安全域だけ空ける。 */
+  --axe-portrait-flick-bottom: max(28px, var(--axe-inset-b));
+  --axe-portrait-flick: clamp(220px, calc(100cqh - var(--axe-portrait-lane) - var(--axe-portrait-flick-bottom) - 226px), 560px);
+  --axe-portrait-power-controls: calc(var(--axe-portrait-flick-bottom) + var(--axe-portrait-flick) + 10px);
+  --axe-puck: clamp(100px, calc(var(--axe-portrait-flick) * .36), 168px); /* ○の直径 */
+  --axe-puck-pad: 20px; /* 台の下端から○まで */
+  --axe-flick-head: 48px; /* 台の上の「○を上へスワイプ」の帯 */
+  --axe-puck-travel: calc(var(--axe-portrait-flick) - var(--axe-puck) - var(--axe-puck-pad) - var(--axe-flick-head)); /* ○が上がれる高さ */
 }
 #stage[data-portrait-scene="axe"] .axe-first-person .axe-body { position: absolute; inset: 0; display: flex; flex-direction: column; }
 #stage[data-portrait-scene="axe"] .axe-first-person .axe-board-pane {
@@ -603,25 +611,72 @@ html body #viewport #stage[data-portrait-scene="steam"] #screen .bench .bench-wo
 }
 #stage[data-portrait-scene="axe"] .axe-first-person[data-phase="power"] .axe-panel .axe-live-score { width: max-content; max-width: 100%; }
 #stage[data-portrait-scene="axe"] .axe-first-person .axe-body > .axe-timing {
-  position: absolute; inset: auto var(--axe-portrait-gutter) var(--axe-portrait-bottom); width: auto;
+  position: absolute; inset: auto var(--axe-portrait-gutter) var(--axe-portrait-flick-bottom); width: auto;
 }
-#stage[data-portrait-scene="axe"] .axe-first-person .axe-pull-track { max-height: var(--axe-portrait-flick); }
+/* 台の高さは JS の目安（axe.js の observePullTrackSize）より、この画面の割り付けを優先する */
+#stage[data-portrait-scene="axe"] .axe-first-person .axe-pull-track { min-height: var(--axe-portrait-flick); max-height: var(--axe-portrait-flick); }
 #stage[data-portrait-scene="axe"] .axe-first-person .axe-pull-handle { justify-content: center; padding: 0; }
 #stage[data-portrait-scene="axe"] .axe-first-person .axe-pull-handle::before {
   content: ""; position: absolute; inset: 0; border: 2px solid #c6a57988; border-radius: 18px;
-  background: linear-gradient(180deg, #c6a5791c, #c6a57908); pointer-events: none;
+  background: linear-gradient(180deg, #c6a57914, #c6a57926 70%, #c6a57938); pointer-events: none;
 }
 #stage[data-portrait-scene="axe"] .axe-first-person .axe-pull-handle:active::before { border-color: #f2d4a0; }
+/* 矢印（弾いた向きへ曲がる・引くほど伸びる）は○の上端から出る。SVG の矢印の根元（y 218/300）を○の上端に合わせる */
 #stage[data-portrait-scene="axe"] .axe-first-person .axe-flick-emblem {
-  position: absolute; inset: 36px 0 4px; display: block; width: auto; height: auto;
+  position: absolute; inset: var(--axe-flick-head) 0 auto; display: block; width: auto;
+  height: calc(var(--axe-puck-travel) * 300 / 218);
+}
+/* ○が滑り上がる溝 */
+#stage[data-portrait-scene="axe"] .axe-first-person .axe-flick-emblem::before {
+  content: ""; position: absolute; inset: 0 auto 0 50%; width: calc(var(--axe-puck) * .5); translate: -50% 0;
+  border-radius: 999px 999px 0 0; background: linear-gradient(0deg, #e0b67400, #e0b67430 24%, #e0b67405); pointer-events: none;
 }
 #stage[data-portrait-scene="axe"] .axe-first-person .axe-flick-arrows { position: absolute; inset: 0; display: block; }
+#stage[data-portrait-scene="axe"] .axe-first-person :is(.axe-flick-capsule, .axe-flick-rails, .axe-swipe-grip) { display: none; }
+#stage[data-portrait-scene="axe"] .axe-first-person .axe-flick-arrow path { stroke-width: 7; }
 #stage[data-portrait-scene="axe"] .axe-first-person .axe-flick-caption {
-  display: block; position: absolute; inset: 8px 8px auto; text-align: center;
+  display: block; position: absolute; inset: 10px 8px auto; text-align: center;
   color: var(--axe-ink); font: 700 25px/1.2 system-ui, sans-serif; pointer-events: none;
+}
+/* ○の置き場（引いている間も元の位置に残る） */
+#stage[data-portrait-scene="axe"] .axe-first-person .axe-flick-seat {
+  display: block; position: absolute; left: 50%; bottom: var(--axe-puck-pad); width: var(--axe-puck); height: var(--axe-puck);
+  translate: -50% 0; border: 3px dashed #e0b67455; border-radius: 50%; background: radial-gradient(#00000040, #0000 70%); pointer-events: none;
+}
+/* ○: 指と同じだけ上がり（--axe-swipe-px）、台の上端（--axe-puck-travel）で止まる */
+#stage[data-portrait-scene="axe"] .axe-first-person :is(.axe-flick-puck, .axe-puck-fling) {
+  display: grid; place-items: center; position: absolute; left: 50%; width: var(--axe-puck); height: var(--axe-puck);
+  margin-left: calc(var(--axe-puck) / -2); box-sizing: border-box; border: 4px solid #ffda95; border-radius: 50%;
+  background: radial-gradient(circle at 50% 36%, #4d3a2c, #2c2018 62%, #1c140f);
+  box-shadow: 0 8px 16px #000a, inset 0 0 0 7px #0000002e, inset 0 0 0 9px #ffda9533; pointer-events: none;
+}
+#stage[data-portrait-scene="axe"] .axe-first-person :is(.axe-flick-puck, .axe-puck-fling) img {
+  height: calc(var(--axe-puck) * .76); width: auto; rotate: 15deg; filter: drop-shadow(0 3px 2px #000c); -webkit-user-drag: none; user-select: none;
+}
+#stage[data-portrait-scene="axe"] .axe-first-person .axe-flick-puck {
+  bottom: var(--axe-puck-pad); will-change: transform;
+  transform: translateY(calc(-1 * min(var(--axe-swipe-px, 0px), var(--axe-puck-travel))));
+}
+#stage[data-portrait-scene="axe"] .axe-first-person[data-pulling="true"] .axe-flick-puck {
+  border-color: #fff1c4; box-shadow: 0 10px 22px #000b, 0 0 22px #ffd27a77, inset 0 0 0 7px #0000002e, inset 0 0 0 9px #ffda9555;
+}
+/* 初めての投げ: ○が一度だけ上へ滑って戻り、動かし方を見せる */
+#stage[data-portrait-scene="axe"] .axe-first-person:not([data-reduced-motion="true"]) .axe-pull-handle[data-demonstrate="true"] .axe-flick-puck {
+  animation: axe-puck-demo 1.05s ease-in-out both;
+}
+@keyframes axe-puck-demo { 0%, 20% { transform: none; } 70% { transform: translateY(calc(-1 * var(--axe-puck-travel))); } 100% { transform: none; } }
+/* 離した瞬間: ○が離した所から上へ弾かれて消える（台は飛んでいる間は隠れる）。動きを減らす設定では出さない */
+#stage[data-portrait-scene="axe"] .axe-first-person .axe-puck-fling { display: none; z-index: 5; }
+#stage[data-portrait-scene="axe"] .axe-first-person[data-phase="flight"][data-actor="player"]:not([data-reduced-motion="true"]) .axe-puck-fling {
+  display: grid; bottom: calc(var(--axe-portrait-flick-bottom) + var(--axe-puck-pad) + min(var(--axe-puck-from, 0px), var(--axe-puck-travel)));
+  animation: axe-puck-fling .3s cubic-bezier(.15,.75,.3,1) both;
+}
+@keyframes axe-puck-fling {
+  from { transform: none; opacity: 1; }
+  to { transform: translateY(calc(-.9 * var(--axe-puck) - 60px)) scale(.55); opacity: 0; }
 }
 #stage[data-portrait-scene="axe"] .axe-first-person[data-phase="flight"] .axe-swipe-release {
   right: 50%; translate: 50% 0;
-  bottom: calc(var(--axe-portrait-bottom) + var(--axe-portrait-flick) * .6);
+  bottom: calc(var(--axe-portrait-flick-bottom) + var(--axe-puck-pad) + var(--axe-puck) + min(var(--axe-puck-from, 0px), var(--axe-puck-travel)));
 }
 #stage[data-portrait-scene="axe"] .axe-rules { width: 100%; max-width: 100%; }
