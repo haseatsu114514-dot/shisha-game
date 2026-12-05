@@ -74,7 +74,15 @@ await suite('rio-shop-entry',async check=>{
   await page.locator('body.vn-open .vn-box').waitFor();await page.evaluate(()=>RS.abort.abort());
   await page.waitForFunction(()=>RS.done);assert.equal(await page.evaluate(()=>RS.result),null);assert.deepEqual(await resources(page),before);
   await page.evaluate(()=>{RS.core.config.skipSeenOnly=false;RS.open({errand:'lemon'});});
-  await page.locator('body.vn-open .vn-box').waitFor();await page.locator(t('vn-skip')).click();
+  await page.locator('body.vn-open .vn-box').waitFor();
+  // #4875: 初登場カットインがSKIPを止める。演出が閉じたらプレイヤーと同じくSKIPを押し直して商品UIまで進める。
+  const resumeSkip=page.locator('#vn.active [data-test="vn-skip"][aria-pressed="false"]');
+  const until=Date.now()+30000;
+  while(Date.now()<until&&!await page.locator(t('buy-lemon')).isVisible().catch(()=>false)) {
+    if(await resumeSkip.isVisible().catch(()=>false)&&await page.locator('.cutin').count()===0)
+      await resumeSkip.dispatchEvent('click').catch(()=>{}); // テロップが覆う間は通常クリックが届かないためイベントで押す（ch1_loading等と同じ）
+    await page.waitForTimeout(100);
+  }
   await page.locator(t('buy-lemon')).waitFor();assert.deepEqual(await resources(page),before);
   assert.equal(await page.evaluate(()=>!!RS.core.state.met.rio),true);
  });
