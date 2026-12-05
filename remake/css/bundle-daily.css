@@ -739,6 +739,15 @@ html:root[data-density="phone"] body:not(:root) .reel-note .rn-close { min-heigh
 .gal-tabs { display: flex; gap: 6px; flex-shrink: 0; overflow-x: auto; padding: 0 0 12px; }
 .gal-tab { flex-shrink: 0; padding: 8px 14px; border: 1px solid #6b536b; border-radius: 5px; background: #191020; color: var(--text-dim); cursor: pointer; }
 .gal-tab[aria-selected="true"] { color: var(--gold-hi); border-color: var(--gold-hi); background: #38243e; }
+.gal-guest-card { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 8px; background: #201628; border: 1px solid #6b536b; border-radius: 6px; text-align: center; }
+.gal-guest-card img, .gal-guest-placeholder { width: 76px; max-width: 100%; aspect-ratio: 1; border-radius: 50%; }
+.gal-guest-card img { object-fit: contain; background: #f3e9d6; }
+.gal-guest-placeholder { display: grid; place-items: center; background: #100b17; color: #cfb6d1; font-size: 26px; }
+.gal-guest-card b { font-size: 14px; overflow-wrap: anywhere; }
+.gal-guest-count { color: var(--gold-hi); font-size: 16px; font-variant-numeric: tabular-nums; }
+.gal-guest-book .gal-tabs { gap: 4px; }
+#stage .gal-guest-book .gal-tab { flex: 1 1 auto; min-width: 0; padding: 6px; font-size: 15px; white-space: nowrap; }
+#stage .gal-guest-book .gal-tab[aria-pressed="true"] { color: #372011; border-color: #eaca79; background: #ffe2a6; }
 .gal-tab:focus-visible, .gal-viewer button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .gal-grid { flex: 1 1 auto; min-height: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; }
 .gal-cell { min-width: 0; width: 100%; align-self: start; }

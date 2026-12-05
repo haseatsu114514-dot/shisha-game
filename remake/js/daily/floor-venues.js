@@ -8,6 +8,7 @@ import {
   PRICE, HAND_SIZE, GUESTS, VISITORS, NIGHTS, RANKS, SERVE_LINES, SEND_LINES,
 } from "./tonari-floor-data.js";
 import { CHAT_COMMON, CHAT_TONARI, CHAT_MUKAI, CHAT_DUBAI, VISITOR_CHATS } from "./floor-chats.js";
+import { namedGuestWeight, weightedGuest } from "./floor-guest-draw.js";
 
 export const FLOOR_RANK_ORDER = Object.freeze(["C", "B", "A", "S"]);
 
@@ -594,7 +595,7 @@ export function recordFloorVenueProgress(state, venueOrId, result) {
  * はじめての営業には来ない。面識・好感度1以上（requireAffinity: false の人物は面識のみ）・章の条件を守る。
  * ドバイでは extraVisitorIds（同行中の恋人）も来店候補に加える。
  */
-export function floorVenueVisitor(owner, venueOrId, seed, nights, bonus = 0, { affinityLevel = () => 0, extraVisitorIds = [] } = {}) {
+export function floorVenueVisitor(owner, venueOrId, seed, nights, bonus = 0, { affinityLevel = () => 0, extraVisitorIds = [], seenGuests } = {}) {
   if (nights < 1 || !owner) return null;
   const v = floorVenue(venueOrId);
   const seen = new Set();
@@ -616,5 +617,5 @@ export function floorVenueVisitor(owner, venueOrId, seed, nights, bonus = 0, { a
   }
   if (!able.length) return null;
   const roll = ((seed >>> 5) ^ Math.imul((owner.day || 0) + 1, 0x9e3779b1)) >>> 0;
-  return roll % 100 < 20 + bonus ? able[(roll >>> 8) % able.length] : null;
+  return roll % 100 < 20 + bonus ? weightedGuest(able, (roll >>> 8) / 16777216, id => namedGuestWeight(id, seenGuests)) : null;
 }

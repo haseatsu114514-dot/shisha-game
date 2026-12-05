@@ -13,6 +13,7 @@ import {
 } from "./tonari-floor-data.js";
 import { floorVenue, floorVenueShiftPay, resolveVenueVisitor, TONARI_RULES } from "./floor-venues.js";
 import { CHAT_STAFF, STAFF_CHAT_PERCENT } from "./floor-chats.js";
+import { weightedGuest } from "./floor-guest-draw.js";
 
 export const FLOOR_TABLE_COUNT = TONARI_RULES.tableCount;
 /** 1刻みの実時間（ミリ秒）。画面の時計と検査で同じ値を使う。 */
@@ -142,17 +143,18 @@ function makeOrder(random, guest = null) {
   return { wish: wish.id, quote: UNUSUAL_GUESTS[guest?.art]?.wants[wish.id] ?? quote };
 }
 
-function inviteUnusualGuest(guests, seed, level, length) {
+function inviteUnusualGuest(guests, seed, level, length, seen) {
   if (level < 2) return;
   const random = rng((Number(seed) ^ 0x5dca52cb) >>> 0); // 店の客順やミックスの抽選には使わない。
-  if (random() >= 0.25) return;
+  const cast = Object.entries(UNUSUAL_GUESTS);
+  const unseen = (who) => seen && !Object.hasOwn(seen, who.catalogId);
+  if (random() >= (cast.some(([, who]) => unseen(who)) ? 0.35 : 0.25)) return;
   // ソロの普通客を置き換える。先頭客と、本編の人物が座る三人目は抽選から外す。
   const candidates = Object.values(guests).filter(
     (guest) => guest.id !== "g1" && guest.id !== "g3" && !guest.pair && !guest.prefPool && guest.arrive < length * 0.6,
   );
   if (!candidates.length) return;
-  const cast = Object.entries(UNUSUAL_GUESTS);
-  const [art, unusual] = cast[Math.floor(random() * cast.length)];
+  const [art, unusual] = weightedGuest(cast, random(), ([, who]) => who.weight * (unseen(who) ? 3 : 1));
   const guest = candidates[Math.floor(random() * candidates.length)];
   guest.art = art;
   guest.name = unusual.name;
@@ -177,7 +179,7 @@ const personalOrder = (o) => ({ wish: o.wish, quote: o.quote, pref: { label: o.l
  *   そこから来る客は夜の呼び名になる（画面は店内の絵を夜へ替える）。daytime と一緒に使う
  */
 // staff＝一緒に店に立つ人（"tsumugi"＝第5章の tonari でつむぎが働く日。雑談の一部がつむぎの話になる・TFL69）
-export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapter = 1, rainy = false, daytime = false, night = null, visitor = null, visitorName = null, dusk = false, floorPerks = null, staff = null } = {}) {
+export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapter = 1, rainy = false, daytime = false, night = null, visitor = null, visitorName = null, dusk = false, floorPerks = null, staff = null, seenGuests } = {}) {
   const v = floorVenue(venue);
   const r = v.rules;
   const def = night ? v.nights[night] || v.nights.usual : pickNight(level, seed, { rainy, daytime, venue: v });
@@ -202,7 +204,7 @@ export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapte
       };
     });
   });
-  inviteUnusualGuest(guests, seed, level, def.length);
+  inviteUnusualGuest(guests, seed, level, def.length, seenGuests);
   // たまに遊びに来る本編の人物。三人目の客と入れ替わる（二人連れの一人なら、連れは一人で来る）
   const who = resolveVenueVisitor(v, visitor);
   const visitorAllowed = !!who && (v.visitors?.[visitor] ? who.chapters.includes(chapter) : !!v.companionVisitors?.[visitor]);

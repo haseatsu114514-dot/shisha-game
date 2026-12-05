@@ -11,6 +11,7 @@ import { addMoney, addStamina, step, currentCondition, affinityLevel } from "../
 import { playBgm } from "../core/audio.js";
 import { isRainy } from "./weather.js";
 import { dirhamText } from "../chapters/ch4-dubai-local.js";
+import { readGalleryProgress } from "../core/gallery-progress.js";
 import {
   floorVenue, floorVenueShiftPay, floorVenueCommissionPercent, floorVenueProgress, recordFloorVenueProgress, floorVenueVisitor,
 } from "./floor-venues.js";
@@ -85,6 +86,7 @@ export async function runVenueFloorShift({
     const visitor = floorVenueVisitor(owner, v, seed, progress.nights, floorPerks?.floorRare || 0, {
       affinityLevel,
       extraVisitorIds,
+      seenGuests: readGalleryProgress().floorGuests,
     });
     const isDusk = dusk ?? !!v.entry.dusk;
     const isNight = night ?? (isDusk ? false : owner.slot >= 1);

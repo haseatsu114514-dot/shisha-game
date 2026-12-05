@@ -24,7 +24,7 @@ const real = new Set(["chapters/ch1.js", "core/chapter-save.js", "core/state.js"
 const SLOT = "suien_remake_slot1";
 const OTHER_SLOT = "suien_remake_slot2";
 const startingMoney = 45813;
-const prize = 50000;
+const prize = 40000;
 const sceneNames = ["bg_c_station_lobby", "bg_c_station_lobby", "bg_tonari_inside_night",
   "bg_tonari_inside_night", "bg_tonari_inside_night", "bg_tonari_inside_night",
   "bg_home_day", "kemurikusa", "kemurikusa", "kemurikusa", "bg_tonari_inside_night"];

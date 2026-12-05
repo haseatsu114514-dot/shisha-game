@@ -4,6 +4,8 @@ import { chapterFeatureEnabled } from "../core/chapter-features.js";
 import { callingSalesBonus, growthFloorPerks } from "../core/growth-effects.js";
 import { on } from "../core/bus.js";
 import { grantAward } from "../core/awards.js";
+import { readGalleryProgress } from "../core/gallery-progress.js";
+import { namedGuestWeight, weightedGuest } from "./floor-guest-draw.js";
 import { staffFlavors, staffStock } from "../core/flavor-mastery.js";
 // tonari（バイト先）: 客として一服／シフトに入る（昼から夜まで店番＝フロア営業→シフト後にスミさん）。
 // シーシャ作りの練習は店の練習イベントで行う（#783）。chooseDrill は第1章の準備イベントで使う。
@@ -493,7 +495,9 @@ function floorVisitor(owner, seed, nights, visitors, bonus) {
   if (nights < 1 || !visitors) return null;
   const able = Object.values(visitors).filter((v) => v.chapters.includes(owner.chapter) && owner.met?.[v.id] && affinityLevel(v.id) >= 1);
   const roll = ((seed >>> 5) ^ Math.imul((owner.day || 0) + 1, 0x9e3779b1)) >>> 0;
-  return able.length && roll % 100 < 20 + bonus ? able[(roll >>> 8) % able.length].id : null;
+  if (!able.length || roll % 100 >= 20 + bonus) return null;
+  const { floorGuests } = readGalleryProgress();
+  return weightedGuest(able, (roll >>> 8) / 16777216, ({ id }) => namedGuestWeight(id, floorGuests)).id;
 }
 const loadFloorView = () => import("./tonari-floor-view.js");
 /** チュートリアル（スミさんが横について一通りやらせる・TFL64）。飛ばしても済んだことにする。中断・LOAD は false。 */

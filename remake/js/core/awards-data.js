@@ -45,6 +45,11 @@ export const AWARD_TIER_ORDER = Object.freeze(["bronze", "silver", "gold", "plat
  */
 export const KUJI_TICKET_SET = 3;
 const tickets = draws500 => ({ kuji: draws500 });
+export const FLOOR_GUEST_AWARDS = Object.freeze([
+  { id: "guest_book_10", count: 10, money: 5000, tier: "bronze", name: "顔を覚えた" },
+  { id: "guest_book_30", count: 30, money: 10000, tier: "silver", name: "いつもの顔ぶれ" },
+  { id: "guest_book_60", count: 60, money: 20000, tier: "silver", name: "店番の顔なじみ" },
+]);
 /**
  * 恋愛・人との絆のアワード（恋人・浮気・絆の総まとめ・恋人の人数で決まるクリア）は、お金やくじではなく経験値と火種のセットにする
  * （2026-12-03 オーナー「恋愛系のアワードの報酬がくじとかお金なのなんか嫌だ　分類しづらいのは経験値の火のセットとかで」）。
@@ -106,6 +111,9 @@ export const AWARDS = Object.freeze([
   // それまでに取ったアワードの知らせはこの後に回す（core/award-notice.js）。パッキーのアワードの案内（looks/vertical/award-tutorial.js）はここから始まる
   award("first_entry", "bronze", "game", "エントリー完了", "第1章、C.STATION の大会に参加登録する。",
     { chapter: 1, revealPhase: "daily", locked: "第1章の街を歩いてみる。" }),
+  ...FLOOR_GUEST_AWARDS.map(({ id, count, money, tier, name }) => award(id, tier, "game", name,
+    `常連図鑑に ${count} 種類の客を記録する。`,
+    { icon: "img/ui/awards/three_shops.webp", reward: Object.freeze({ money }), forPlatinum: false })),
   // 制作ランク（2026-12-03 オーナー「SSとかも届かせたらアワード欲しい」）: S・SS・SSS の三段
   award("craft_s", "bronze", "game", "煙の一つ星", "本編で完成させた一台の最終制作ランクが S 以上になる。"),
   award("craft_ss", "silver", "game", "煙の二つ星", "本編で完成させた一台の最終制作ランクが SS 以上になる。"),
@@ -196,7 +204,7 @@ export const AWARD_BY_ID = Object.freeze(Object.fromEntries(AWARDS.map(a => [a.i
 /** アワードの絵（人ごとのアワードは枠の絵。顔は core/award-art.js が重ねる）。 */
 export const awardIcon = id => AWARD_BY_ID[id]?.icon || `img/ui/awards/${id}.webp`;
 /** 煙の殿堂の対象（ゲーム系・ユニーク系でプラチナを除く40個）。 */
-export const PLATINUM_TARGETS = Object.freeze(AWARDS.filter(a => a.tier !== "platinum" && a.kind !== "character").map(a => a.id));
+export const PLATINUM_TARGETS = Object.freeze(AWARDS.filter(a => a.tier !== "platinum" && a.kind !== "character" && a.forPlatinum !== false).map(a => a.id));
 /**
  * 対象がそろうと自動で獲得するプラチナ（並びの順に確かめる。煙のすべては最後）。
  * 八方美人（lovers_8）は state から読む条件なので、ここには入れない。
