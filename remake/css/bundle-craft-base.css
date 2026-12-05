@@ -1329,6 +1329,7 @@ body:not(:root) .map .spot-pin.pin-station { width: auto; min-width: 112px; }
 /* 状態の読み上げだけ残す。注意書きや別ウインドウは表示しない（TH71）。 */
 .pull-draw-status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pull-serve-status { color: #d8c9e6; font-size: .8em; line-height: 1.1; }
+.pull-btns .btn.lesson-serve-cue:not(:focus-visible) { outline: 2px solid #e3ab54; outline-offset: 2px; }
 .pull-btns [data-test="pull-serve"]:has(.pull-serve-status:not([hidden])) {
   display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px;
 }

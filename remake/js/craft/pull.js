@@ -171,6 +171,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   await waitBenchReady(cs, mode.store);
   if(state!==owner)return false;
   const tutorial = cs.mode === "tutorial";
+  const pullLesson = tutorial && mode.store === "pull";
   // 熱管理の表示は従来の目盛り数を使う。
   const cellCount = mode.drift ? CARE_PULL_DIAL_CELLS : PULL_DIAL_CELLS;
   const pullCells = Array.from({ length: cellCount }, (_, i) => ({
@@ -491,6 +492,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     setText(serveStatus, drawing ? "吸引中" : remaining ? `あと${remaining}口` : "");
     setFlag(serveStatus, "hidden", !drawing && remaining === 0);
     setFlag(serveBtn, "disabled", !running || drawing || finished || pulls < mode.min || !!failed);
+    serveBtn.classList.toggle("lesson-serve-cue", pullLesson && !serveBtn.disabled && pulls === mode.min && isIdealTemperature(T, bands));
     setFlag(pullBtn, "disabled", !canPull);
     if (deepBtn) setFlag(deepBtn, "disabled", pullBtn.disabled);
   };
@@ -781,6 +783,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const timing = mode.drift || rainbowLanding ? landed : at;
     const critical = isJust && growthCritical(state, timing - (justFrom + justTo) / 2, justTo - justFrom, { tutorial });
     drawing = true;
+    delete play.dataset.lessonAdvice;
     cancelAnimationFrame(raf);
     raf = 0;
     if (!mode.drift) pos = landed;
@@ -898,9 +901,15 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         animation.finished.then(()=>ring.remove(),()=>ring.remove());
       }
       const overdone = pulls > safeLimit;
-      const exhaustedAdvice = tutorial && pulls >= MAX_PULLS ? `吸うのはここまでだ。「${serveBtnLabel}」で次へ進もう` : "";
-      reactAudience(cs, isIdealTemperature(T, bands) ? "good" : Math.abs(T - center) > Math.abs(before - center) ? "bad" : "good",
-        { text: exhaustedAdvice, force: !!exhaustedAdvice });
+      const atIdeal = isIdealTemperature(T, bands);
+      let advice = "";
+      if (tutorial && pulls >= MAX_PULLS) advice = `吸うのはここまでだ。「${serveBtnLabel}」で次へ進もう`;
+      else if (pullLesson && pulls === mode.min) {
+        advice = atIdeal ? `いい温度だ。「${serveBtnLabel}」を押せ` : `${mode.min}口吸ったぞ。温度を見て「${serveBtnLabel}」か、もう一口だ`;
+        play.dataset.lessonAdvice = advice;
+      }
+      reactAudience(cs, atIdeal ? "good" : Math.abs(T - center) > Math.abs(before - center) ? "bad" : "good",
+        { text: advice, force: !!advice });
       thermometer.pop(z.id === "keep" ? z.mark : isJust ? z.mark.repeat(2) : z.mark, z.id);
       if (overdone || T >= harshTemp) strain();
       if (overdone) { damageLeaf(); if (failed) return; }
