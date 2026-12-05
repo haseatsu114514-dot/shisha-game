@@ -40,7 +40,7 @@ select { min-height: 44px; background: #1b3539; color: var(--ivory); border: 0; 
 
 /* ---- 一覧 */
 .board-heading { position: relative; padding: 4px 4px 9px; }
-.board-eyebrow { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+.board-eyebrow { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .02em; }
 .board-heading h2 { color: var(--gold); font: 700 17px/1.35 Suien, sans-serif; letter-spacing: .04em; overflow-wrap: anywhere; }
 .lineup { display: grid; gap: 8px; }
 .lineup-row {
@@ -99,7 +99,7 @@ select { min-height: 44px; background: #1b3539; color: var(--ivory); border: 0; 
 .card-hero > .guest-silhouette { position: absolute; inset: 0; font-size: 34cqw; color: #e7d4a566; background: none; }
 .card-seat {
   position: absolute; z-index: 2; top: 8px; left: 8px; padding: 2px 8px; border-inline-start: 2px solid var(--gold);
-  color: var(--ivory); background: #0d2024d9; font-size: 12px; font-weight: 700; letter-spacing: .04em;
+  color: var(--ivory); background: #0d2024d9; font-size: 12px; font-weight: 700; letter-spacing: .02em;
 }
 .nameplate { position: absolute; z-index: 2; left: 8px; right: 8px; bottom: 7px; text-align: center; text-shadow: 0 2px 6px #081417, 0 0 12px #081417; }
 .specialty {
@@ -196,7 +196,7 @@ select { min-height: 44px; background: #1b3539; color: var(--ivory); border: 0; 
 .tablet-tabs button[aria-pressed="true"] { color: #192b2b; border-color: #eee1ba; background: var(--gold); }
 .tablet-rule-status { padding: 8px; color: var(--muted); font-size: 14px; }
 .station-tablet .rule-sheet { padding: 10px; border: 1px solid var(--line); border-top: 3px solid var(--brass); border-radius: 6px; background: var(--panel); }
-.station-tablet .rule-sheet-eyebrow { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+.station-tablet .rule-sheet-eyebrow { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .02em; }
 .station-tablet .rule-sheet h2 { color: var(--ivory); font: 700 21px/1.45 SuienName, Suien, serif; }
 .station-tablet .rule-sheet-lead { color: var(--muted); font-size: 13px; line-height: 1.5; }
 .station-tablet .rule-article { margin-top: 10px; padding-top: 7px; border-top: 1px solid var(--line); }

@@ -254,7 +254,7 @@ function renderBoard() {
 
   if (!spotlight) onProfileSwipe(detail, delta => showProfile(current + delta));
   detail.addEventListener("keydown", event => {
-    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    if (spotlight || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
     event.preventDefault();
     showProfile(current + (event.key === "ArrowLeft" ? -1 : 1));
   });
