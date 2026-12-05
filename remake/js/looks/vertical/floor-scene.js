@@ -37,7 +37,7 @@ import { floorVenueCommissionPercent } from "../../daily/floor-venues.js";
 import { NODES, NODE_BY_ID } from "../../core/growth-board-layout.js";
 import { SQUARE_PERKS, perkIcon } from "../../core/growth-board-data.js";
 import { growthFloorPerks } from "../../core/growth-effects.js";
-import { mobPortrait, mobUrl, unusualMobUrl } from "../../../previews/portrait-stage/mob-art.mjs";
+import { floorGuestVisit, mobPortrait, mobUrl, unusualMobUrl } from "../../../previews/portrait-stage/mob-art.mjs";
 
 
 const WISH = Object.fromEntries(WISHES.map((w) => [w.id, w]));
@@ -314,7 +314,7 @@ export class FloorScene {
     // 昼から夜まで通しの店（tonari・ドバイ）は、営業の半ばで日が暮れる。夜だけの店（mukai）は、はじめから夜
     const night = this.nightOnly();
     const s = createFloorNight({ venue, seed, level: opts.level, chapter: main ? main.chapter : this.view.chapter, daytime: !night, dusk: main ? !!main.dusk : !night,
-      night: def.id, visitor, visitorName: main?.visitorName || null, floorPerks: this.perks, staff: main?.staff || null });
+      night: def.id, visitor, visitorName: main?.visitorName || null, floorPerks: this.perks, staff: main?.staff || null, seenGuests: this.phone.seenGuests });
     const ids = Object.keys(s.guests), extras = ids.slice(-extra.length);
     const rare = ids.find((id) => s.guests[id].charId) || null;
     this.held = { rare, guests: rare ? extras.slice(1) : extras };
@@ -644,6 +644,10 @@ export class FloorScene {
       switch (e.type) {
         case "arrive":
           if (!this.tutorial && !this.phone.fixed) this.recentArrival = { name, until: s.t + ARRIVAL_LABEL_TICKS };
+          if (!this.tutorial && this.phone.onArrival && guest) {
+            const record = floorGuestVisit(this.venue.id, s.seed, guest, this.phone.seenGuests);
+            if (record) this.phone.onArrival(record);
+          }
           // 客は好きな席に座る（VPM40）ので、選んでいる席が空いている間に客が来たら、その客の席を選ぶ（下の画面が空席のままにならないように）
           if (this.mode === "live" && !this.phone.fixed && this.sel !== e.tableId && ["empty", "cool"].includes(this.s.tables[this.sel - 1]?.phase)) this.select(e.tableId);
           this.pop(e.tableId, e.line, "say"); // 来店した客は、気分を吹き出しで言う
@@ -723,7 +727,7 @@ export class FloorScene {
   }
 
   guestName(guest) {
-    return mobPortrait(this.venue.id, this.s.seed, guest)?.name ?? guest?.name ?? "";
+    return mobPortrait(this.venue.id, this.s.seed, guest, this.phone.seenGuests)?.name ?? guest?.name ?? "";
   }
 
   /** 客の顔。本編の人物は顔のアイコン。モブの客は、作り直した絵（VPM29。店・客の種類ごとに数パターン）から、客ごとに決まった1枚
@@ -733,7 +737,7 @@ export class FloorScene {
     const key = guest.art || guest.kind;
     const unusual = unusualMobUrl(key, happy);
     if (unusual) return `<img src="${unusual}" alt="">`;
-    const portrait = mobPortrait(this.venue.id, this.s.seed, guest);
+    const portrait = mobPortrait(this.venue.id, this.s.seed, guest, this.phone.seenGuests);
     if (portrait) return `<img src="${mobUrl(happy ? portrait.happy : portrait.idle)}" alt="">`;
     return `<img src="${this.art(`guest-${key}${happy ? "-happy" : ""}`)}" alt="">`;
   }

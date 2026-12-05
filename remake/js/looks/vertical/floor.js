@@ -16,6 +16,7 @@ import { showScreen, clearScreen } from "../../core/ui.js";
 import { buildVersioned } from "../../core/asset-version.js";
 
 import { imgFileUrl } from "../../core/img-file.js";
+import { readGalleryProgress, recordFloorGuest } from "../../core/gallery-progress.js";
 
 const STAGE_DIR = new URL("../previews/portrait-stage/", imgFileUrl(""));
 const SHEETS = ["style.css", "floor.css"];
@@ -101,6 +102,8 @@ export async function runVerticalFloor({
       el, fixed: false, extOpts: {},
       loadRep: (id) => floorRep(owner, id),
       saveRep: (id, rep) => { pendingRep = { id, rep }; },
+      seenGuests: readGalleryProgress().floorGuests,
+      onArrival: ({ id, name }) => { if (state === owner && isCurrent()) recordFloorGuest(id, name); },
       onExtOption: () => {},
       onHowto: () => finish({ again: "tutorial" }),
       onTutorialDone: ({ skipped }) => finish({ tutorial: true, skipped: !!skipped }),

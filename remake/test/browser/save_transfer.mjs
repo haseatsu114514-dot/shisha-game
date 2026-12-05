@@ -15,7 +15,7 @@ async function seed(page, save = SAVED) {
     localStorage.setItem("suien_remake_gallery", JSON.stringify(["cg_previous_cycle"]));
     localStorage.setItem("suien_remake_gallery_progress", JSON.stringify({ completeAnnounced: false, clearedChapters: [1, 5],
       keepsakes: ["minto_first_cheki"], purikura: [], routeRecords: {
-        tsumugi: { becameLover: true, eventsSeen: [1, "2b"], trueEndAsLover: true } } }));
+        tsumugi: { becameLover: true, eventsSeen: [1, "2b"], trueEndAsLover: true } }, floorGuests: {} }));
     localStorage.setItem("suien_remake_cycle", JSON.stringify({ version: 1, unlocked: true,
       trueEnds: [{ cycleId: "previous", cycle: 1, at: "2026-11-10", loversAtEnd: ["tsumugi"] }],
       highestCycleStarted: 2, carryPackage: { fromCycleId: "previous", fromCycle: 1, at: "2026-11-10", data: { money: 50000 } },

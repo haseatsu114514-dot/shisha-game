@@ -502,3 +502,19 @@ Codex が #3243 の候補14枚を Draft PR #3248 に入れ、「背景が #FF00F
 | `assets/ui/tetsuko/cat_stretch.png` | 1024×768 | `e05d35f1d039c2f972c90a4c38c808ae77f76355a2224186c6749f32171c3cb3` |
 
 これで、#2690・#3214 で頼んだしぐさの絵（16枚）がすべてそろった。
+
+## 裏口に通う猫
+
+鉄虎の通常立ち絵と香箱座りを見本に、焦げ茶の輪郭、上まぶた、口元、まとまりのある毛の影をそろえた。第一章の人物に似た猫は、それぞれの人物の立ち絵から色と顔まわりの特徴を取り、猫自身の毛柄・目・ひげで表している。
+
+| 透過原画（originals/） | 写っている猫 |
+|---|---|
+| `backdoor_visitors.png` | トントン、パス、ぬきあし、こまね |
+| `neighborhood_pair.png` | しらたま、ごろん |
+| `double_apple_cat.png` | ダブアポ。アダムの深紅を耳・頬・肩の短毛に取り入れ、白と青りんご色のぶちで挟む |
+| `hometown_visitors_a.png` | ダモン（スミさん）、バニーラ（なる）、ハッカ（みんと）、ベリー（凛想） |
+| `hometown_visitors_b.png` | パープル（つむぎ）、ネロ（ひより）、ジョーズ（サメちゃん） |
+| `tonari_cat.png` | 俺にそっくりな猫（はじめ）。黒い額に細い銀の斑 |
+| `guests_in_motion.png`、`hometown_in_motion_a.png`、`hometown_in_motion_b.png`、`neighborhood_in_motion.png` | 15匹のタップ時のしぐさ。通常の姿と同じ個体・配色 |
+
+実行用の透過 WebP は `remake/img/ui/tetsuko/guest_*.webp`。通常の姿を裏口と手帳で共用し、タップ時は個別の `_act.webp` に切り替える。買い切り小物の原画は `originals/backdoor_shop.png`。鈴入り手まりと藍の刺し子座布団を `prop_temari.webp`、`prop_sashiko.webp` に分け、ボールと座布団の配置・ふれあいを共用する。

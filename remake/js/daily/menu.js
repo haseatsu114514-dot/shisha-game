@@ -84,6 +84,11 @@ export async function openMenu({ tab = "status", canSave = () => true, current =
         if (!stillCurrent()) return action;
         continue;
       }
+      if (action === "floor-guest-book") {
+        await (await import("../scenes/floor-guest-book.js")).openFloorGuestBook();
+        if (!stillCurrent()) return action;
+        continue;
+      }
       await runAction(action, { canSave, current: stillCurrent, leave });
       return action;
     }
@@ -233,6 +238,9 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
           el("h2.dm-title", [el("span", { text: "MENU" }), cycle ? el("small.dm-cycle", { text: cycle, dataset: { test: "menu-cycle" } }) : null]),
           tablist,
           awardsButton,
+          el("button.dm-tab.dm-awards", { type: "button", dataset: { tab: "floor-guest-book", test: "menu-floor-guest-book" }, onclick: () => choose("floor-guest-book") }, [
+            el("span.dm-icon", { text: "📖", "aria-hidden": "true" }), el("span.dm-label", { text: "常連図鑑" }),
+          ]),
         ]),
         el("header.dm-head", [
           summary(),
