@@ -6,7 +6,7 @@ import vm from "node:vm";
 const craftRoot = new URL("../js/craft/", import.meta.url);
 let now = 1000, nextFrame = 1, frames = new Map(), keymap = null, panel = null, automated = null;
 const stamps = [], delayed = [], results = [], visualHoles = [];
-const seCalls = [];
+const seCalls = [], seArgs = [];
 const winListeners = {};
 const fakeWindow = { addEventListener: (type, fn) => (winListeners[type] ||= []).push(fn), removeEventListener: (type, fn) => { winListeners[type] = (winListeners[type] || []).filter((f) => f !== fn); } };
 const winFire = (type, event) => (winListeners[type] || []).slice().forEach((fn) => fn({ preventDefault() {}, ...event }));
@@ -37,7 +37,7 @@ const values = {
   "effect-visual.js": { effectBadge: () => null, effectLine: () => null, effectVisible: () => false, senseBand: () => null, effectTier: () => 0 },
   "art.js": { artImg: () => el("div.art") },
   "steps.js": { stepVent: async () => { throw new Error("Foil drill must not enter the vent step"); } },
-  "audio.js": { SE: Object.fromEntries(["foilPunch", "perfect", "good", "miss", "just", "whoosh"].map((name) => [name, () => seCalls.push(name)])) },
+  "audio.js": { SE: Object.fromEntries(["foilPunch", "perfect", "good", "miss", "just", "whoosh"].map((name) => [name, (...args) => { seCalls.push(name); seArgs.push([name, ...args]); }])) },
   "session.js": { benchRoot: () => null, waitBenchReady: async () => {}, explainTutorialStep: async () => true, stepPanel: () => { panel ||= new Element("div.panel"); panel.replaceChildren(); return panel; }, refreshBench: () => {}, tickerSay: () => {}, reactAudience: () => {}, scoreStep: () => {},
     setBenchRankProgress: () => {}, setBenchHoleAction: (cs, event) => visualHoles.push({ cs, ...event }) },
   "common.js": { gradeOf: (score) => score >= 90 ? "S" : score >= 80 ? "A" : score >= 65 ? "B" : score >= 50 ? "C" : "D", autoSkill: () => automated,
@@ -287,8 +287,9 @@ assert(Math.abs(logic.needleHalfArc(24) - 7.5 * DEG) < 1e-12); assert(Math.abs(l
 assert(Math.abs(logic.needleOffset(0, 1).offset + 1) < 1e-12); assert(Math.abs(logic.needleOffset(.4, 1).offset) < 1e-12);
 assert(logic.needleOffset(.9, 1).resting); assert(Math.abs(logic.needleOffset(1, 1).offset + 1) < 1e-12, "the needle returns to the near end");
 assert(Math.abs(logic.referenceDegrees(7.5 * DEG, logic.needleHalfArc(24)) - 15) < 1e-9);
-// #4819: 補正なしの中心は400ms。両側とも96msまでがEXCELLENTで、すぐ外はGOOD。
-const timingCases = [[303, "GOOD"], [305, "EXCELLENT"], [400, "EXCELLENT"], [495, "EXCELLENT"], [497, "GOOD"]];
+// #4819: 補正なしの中心は400ms。#4874 で EXCELLENT を 3.6° → 2.4° に狭めたので、両側とも64msまでがEXCELLENTで、すぐ外はGOOD（GOOD は 11° のまま）。
+assert.equal(holes.HOLES_TUNING.perfectDeg, 2.4); assert.equal(holes.HOLES_TUNING.goodDeg, 11);
+const timingCases = [[335, "GOOD"], [337, "EXCELLENT"], [400, "EXCELLENT"], [463, "EXCELLENT"], [465, "GOOD"], [305, "GOOD"], [495, "GOOD"]];
 for (const template of templates.HOLE_TEMPLATES) {
   active = await start(null, template.id);
   for (const ring of templates.ringsForTemplate(template)) {
@@ -320,11 +321,14 @@ await frame(now + 400); fire("hole-punch", "pointerdown"); now += 50; fire("hole
 assert.equal(visualHoles.length, 1, "a shallow press should open one hole"); assert.equal(stamps.at(-1).text, "浅い穴。大きく減点");
 assert.equal(visualHoles[0].sizes[0], logic.HOLE_SIZES.shallow);
 assert.equal(seCalls.filter((id) => id === "foilPunch").length, 1);
+const lastPunch = () => seArgs.filter(([id]) => id === "foilPunch").at(-1)[1];
+assert.equal(lastPunch().depth, "shallow", "#4874: the punch sound is told how deep the press was");
 await pierce();
+assert.deepEqual({ ...lastPunch() }, { depth: "small", kind: "perfect" }, "#4874: and whether it was EXCELLENT");
 assert.equal(visualHoles.length, 2); assert.notDeepEqual(visualHoles[1].target, visualHoles[0].target, "the needle should move to the next marker");
 assert.equal(stamps.at(-1).text, "EXCELLENT");
 // 押しすぎは少し大きい穴、さらに押すと離さなくても大きい穴で刺し抜ける。
-await pierce(600); assert.equal(stamps.at(-1).text, "EXCELLENT・少し大きい"); assert.equal(visualHoles.at(-1).sizes.at(-1), 1.35);
+await pierce(600); assert.equal(stamps.at(-1).text, "EXCELLENT・少し大きい"); assert.deepEqual({ ...lastPunch() }, { depth: "wide", kind: "perfect" }); assert.equal(visualHoles.at(-1).sizes.at(-1), 1.35);
 await frame(now + 400); fire("hole-punch", "pointerdown"); await frame(now + 900);
 assert.equal(visualHoles.length, 4, "holding too long pierces by itself"); assert.equal(visualHoles.at(-1).sizes.at(-1), 1.7);
 fire("hole-punch", "pointerup"); await settle(); assert.equal(visualHoles.length, 4, "release after an auto pierce added a hole");
