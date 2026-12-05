@@ -6,7 +6,7 @@ export const VISITORS = Object.freeze([
   { id: "kitten", name: "こまね", coat: "サバトラ", likes: ["tunnel", "ball"], memo: "てつこのまねが日課。伸びる前足は、いつも左右が逆。", hint: "いつもの子が、誰かを連れてくるかも。" },
   { id: "double_apple", name: "ダブアポ", flavor: "ダブルアップル", coat: "赤りんごと青りんごのぶち", likes: ["ball", "cushion"],
     mashiro: "ダブアポ、今日は赤いほっぺがよく見えるねぇ", mukai: "うちはシーシャ屋だ。変わった猫が来てもおかしくないさ",
-    memo: "座布団を右、左とふみふみ。てつこが来ると、真ん中をすっと空ける。",
+    memo: "好物はりんご。座布団を右、左とふみふみして、てつこに真ん中を空ける。",
     hint: "丸いものを追いかけたあと、座布団でひと息つくのが好きらしい。" },
   { id: "grape", name: "グレープ", flavor: "グレープ", coat: "濃いぶどう色に薄紫の足先", likes: ["bed", "tunnel"],
     mashiro: "ムカイさん、グレープが今日も丸くなってるよぉ", mukai: "そこ、グレープのいつもの席だ。空けといてやれ",
@@ -25,6 +25,7 @@ export function readVisitors(raw) {
   const shot = raw?.photo;
   const cats = [...new Set(Array.isArray(shot?.cats) ? shot.cats : [])].filter(id => typeof id === "string" && Object.hasOwn(visits, id));
   return { visits, foodDay: Number.isSafeInteger(raw?.foodDay) && raw.foodDay > 0 ? raw.foodDay : null,
+    appleDay: visits.double_apple && Number.isSafeInteger(raw?.appleDay) && raw.appleDay > 0 ? raw.appleDay : null,
     photo: cats.length >= 2 && Number.isSafeInteger(shot?.day) && shot.day > 0
       ? { day: shot.day, night: shot.night === true, cats } : null };
 }
@@ -33,6 +34,18 @@ export function visitorYard(record, random) {
   return { record, random, seen: new Set(), guests: [], tick: 0, lure: null, gathering: false, tracks: false, firstFlavor: null };
 }
 export const knowsVisitors = session => session.stage >= 3 && !!session.yard.record.visits.calico;
+
+/** その日のひとかけ。初めて好物を知った時だけ、はじめがアダムを思い出す。 */
+export function offerVisitorApple(session) {
+  const { record, guests } = session.yard;
+  if (record.appleDay === session.day || !guests.some(cat => cat.id === "double_apple")) return null;
+  const first = record.appleDay === null;
+  record.appleDay = session.day;
+  return {
+    text: "りんごをひとかけ差し出すと、ダブアポは目を細めて、しゃくっとかじった。",
+    thought: first ? "……なんか、アダムみたいだな" : null,
+  };
+}
 
 function arrive(session, cat) {
   const yard = session.yard;

@@ -33,7 +33,7 @@ export { tetsukoPlayedToday };
 import { ART_READY, PROP_SURFACE_LIFT, hasPose, poseUrl, artAttrs, hasUi, tkIconUrl, hasScene, sceneUrl, giftUrl } from "./tetsuko-art.js";
 import { tetsukoTheme } from "./tetsuko-theme.js";
 import { HELP_TITLE, helpCard } from "./tetsuko-help.js";
-import { VISITORS, visitorById, visitorTrick, regularVisitor, knowsVisitors, readVisitors, openVisitorYard, visitorTick,
+import { VISITORS, visitorById, visitorTrick, offerVisitorApple, regularVisitor, knowsVisitors, readVisitors, openVisitorYard, visitorTick,
   leaveVisitorFood, takeGatheringPhoto } from "./tetsuko-visitors.js";
 import { imgFileUrl } from "../core/img-file.js";
 
@@ -428,6 +428,8 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
           ]);
           visitors.append(node);
         }
+        if (guest.id === "double_apple" && session.yard.record.appleDay !== session.day)
+          node.setAttribute("aria-label", "ダブアポにりんごをひとかけあげる");
         node.dataset.seat = String(seat);
       }
       pawprints.hidden = !session.yard.tracks;
@@ -450,19 +452,27 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     }
     function playGuestTrick(id, echo = false) {
       if (done || leaving || panel || wrapping) return;
-      const message = visitorTrick(session, id);
       const node = visitors.querySelector(`[data-guest="${id}"]:not([data-leaving])`);
-      if (!message || !node) return;
+      if (!node) return;
+      const apple = !echo && id === "double_apple" ? offerVisitorApple(session) : null;
+      const message = apple?.text ?? visitorTrick(session, id);
+      if (!message) return;
       if (!echo) {
         noteInput();
         setCaption(message);
-        line.hidden = true;
+        line.hidden = !apple?.thought;
+        if (apple?.thought) {
+          line.firstElementChild.textContent = name("hajime");
+          line.lastElementChild.textContent = `（${apple.thought}）`;
+          wakeCaption(PHOTO_HOLD_MS);
+        }
+        if (apple) node.setAttribute("aria-label", "ダブアポの様子を見る");
         if (id === "kitten") move("stretch");
       }
       node.dataset.ball = String(session.props.floor === "ball");
       node.removeAttribute("data-trick");
       void node.offsetWidth;
-      node.dataset.trick = "1";
+      node.dataset.trick = apple ? "apple" : "1";
       if (id === "black") node.dataset.crept = "false";
     }
     function renderProps() {

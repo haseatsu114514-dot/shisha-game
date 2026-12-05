@@ -739,6 +739,7 @@
 .tt-visitor[data-guest="black"][data-trick] > img { animation: tt-freeze .8s ease; }
 .tt-visitor[data-guest="kitten"][data-trick] > img { animation: tt-copy-stretch 1s .25s ease both; }
 .tt-visitor[data-guest="double_apple"][data-trick] > img { animation: tt-knead 1.4s ease-in-out; }
+.tt-visitor[data-guest="double_apple"][data-trick="apple"] > img { animation: tt-nibble .35s ease-in-out 3; }
 .tt-visitor[data-guest="grape"][data-trick] > img { animation: tt-curl-up 1.2s ease-in-out; }
 .tt-pass-ball { display: none; position: absolute; bottom: 0; right: 8%; width: 25px; height: 25px;
   background: url("../img/ui/tetsuko/prop_ball.webp") center / contain no-repeat; }
@@ -753,6 +754,7 @@
   72%, 90% { transform: translateX(9px); }
 }
 @keyframes tt-curl-up { 45%, 75% { transform: scale(.94,.89) rotate(-3deg); } }
+@keyframes tt-nibble { 55% { transform: translateY(2px) rotate(2deg) scaleY(.97); } }
 @keyframes tt-return-pass { 50% { transform: translateX(calc(-.7 * var(--seat))) rotate(200deg); } 100% { opacity: 0; } }
 .tetsuko-time[data-reduced="true"] .tt-visitor[data-guest] > img,
 .tetsuko-time[data-reduced="true"] .tt-pass-ball { animation: none; transition: none; translate: none; }

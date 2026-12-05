@@ -83,12 +83,15 @@ await suite("tetsuko-feel", async check => {
     assert.equal(await page.locator("#stage").evaluate(stage => stage.scrollLeft), 0, "説明を閉じても縦画面の操作板は中央にある");
     assert.match(await get("caption").textContent(), /ましろ「ダブアポ、/);
     assert.match(await page.locator(".tt-line").innerText(), /変わった猫が来てもおかしくないさ/);
+    await page.getByRole("button", { name: "ダブアポにりんごをひとかけあげる" }).tap();
+    assert.match(await get("caption").textContent(), /目を細めて、しゃくっとかじった/);
+    assert.match(await page.locator(".tt-line").innerText(), /はじめ[\s\S]*なんか、アダムみたいだな/);
     await get("guest-double_apple").tap();
     assert.match(await get("caption").textContent(), /てつこに真ん中を空け/);
     await get("book").tap();
     await get("book-switch").tap();
     await get("card-double_apple").tap();
-    assert.match(await get("book-panel").innerText(), /座布団を右、左とふみふみ/);
+    assert.match(await get("book-panel").innerText(), /好物はりんご。座布団を右、左とふみふみ/);
     await get("panel-close").tap();
     await get("time-back").tap();
     await get("leave-food").check();
