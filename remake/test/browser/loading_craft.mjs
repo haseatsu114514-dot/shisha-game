@@ -28,12 +28,12 @@ await suite('loading-craft', async check => {
         const [{ state }, { hasMetCharacter }] = await Promise.all([import('./js/core/state.js'), import('./js/core/title-art-unlock.js')]);
         return ids.filter(id => hasMetCharacter(state, id));
       }, castIds);
-      assert.deepEqual(met.sort(), [...MET_AT_START].sort(), '新しいゲームで会っているのは、開始時から知っている2人だけ');
+      assert.deepEqual(met.sort(), ['sumi', 'tsumugi'], '新しいゲームで会っているのは、開始時から知っている2人だけ');
       await page.locator('.loading-panels img').first().waitFor();
       assert.equal(await page.locator('.loading-panels img').count(), 2);
       const shownTitle = await page.locator('.loading-comic-title').innerText();
       const comic = eligibleComics.find(entry => entry.title === shownTitle);
-      assert(comic, `Shown comic "${shownTitle}" must be a registered comic eligible for craft in a fresh game (met: ${MET_AT_START.join(', ')})`);
+      assert(comic, `Shown comic "${shownTitle}" must come from the starting cast (${[...STARTING_COMIC_CAST].join(', ')})`);
       assert.match(await page.locator('.loading-comic').getAttribute('aria-label'), new RegExp(escapeRegExp(comic.title)));
       // The status reads LOADING… until the reading hold opens, then 準備完了 (read both in one step: preparation may finish in between).
       const [ready, statusText] = await page.locator('.loading-gate').evaluate(gate => [gate.classList.contains('is-ready'), gate.querySelector('.loading-status').innerText]);
