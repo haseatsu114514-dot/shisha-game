@@ -287,6 +287,21 @@ assert(Math.abs(logic.needleHalfArc(24) - 7.5 * DEG) < 1e-12); assert(Math.abs(l
 assert(Math.abs(logic.needleOffset(0, 1).offset + 1) < 1e-12); assert(Math.abs(logic.needleOffset(.4, 1).offset) < 1e-12);
 assert(logic.needleOffset(.9, 1).resting); assert(Math.abs(logic.needleOffset(1, 1).offset + 1) < 1e-12, "the needle returns to the near end");
 assert(Math.abs(logic.referenceDegrees(7.5 * DEG, logic.needleHalfArc(24)) - 15) < 1e-9);
+// #4819: 補正なしの中心は400ms。両側とも96msまでがEXCELLENTで、すぐ外はGOOD。
+const timingCases = [[303, "GOOD"], [305, "EXCELLENT"], [400, "EXCELLENT"], [495, "EXCELLENT"], [497, "GOOD"]];
+for (const template of templates.HOLE_TEMPLATES) {
+  active = await start(null, template.id);
+  for (const ring of templates.ringsForTemplate(template)) {
+    for (const [approach, expected] of timingCases) {
+      await pierce(250, approach);
+      assert.equal(stamps.at(-1).text, expected, `${template.id} ${ring.id} at ${approach}ms`);
+    }
+    await punchCircle(ring.targets - timingCases.length);
+    await advance();
+  }
+  await active.running;
+}
+
 // #2937 案5: 押し加減の判定幅と穴径、実穴径による穴サイズ安定。
 assert.deepEqual(["shallow", "small", "small", "wide", "large"].map(String), [.05, .12, .49, .5, .85].map((t) => logic.pressDepth(t)));
 assert.equal(logic.pressDepth(.6, 1.3), "small"); assert.equal(logic.pressDepth(.1, 1.3), "shallow");

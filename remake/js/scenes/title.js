@@ -15,8 +15,6 @@ import { openExtra, extraPlayedNow } from "./extra.js";
 import { extraUnlocked } from "../core/extra-games.js";
 import { loadWithRecovery, saveHeadline } from "./saves.js";
 import { pickTitleArt, prepareTitleArt } from "./title-art.js";
-import { createUiThemeSelect } from "../core/ui-theme.js";
-import { comicLoadingRequired, setLoadingComicsMode } from "../core/loading.js";
 import { fullscreenButton, saveTransferRow } from "./save-transfer.js";
 
 async function loadFirstChapter() {
@@ -113,7 +111,7 @@ export function startPackageFromMeta(meta) {
 }
 
 const CYCLE_GROUPS = [
-  ["stats", "能力・経験値・授業", "引き継ぐと大会の相手も強くなります（第3・4章）。"],
+  ["stats", "能力・経験値・心得の盤", "引き継ぐと大会の相手も強くなります（第3・4章）。"],
   ["money", "所持金"],
   ["items", "所持品"],
   ["knowledge", "知識・記録"],
@@ -153,7 +151,7 @@ export async function openNextCycleOptions(meta) {
     const choice = await modal({
       title: `${nextCycle}周目をはじめる`,
       body: el("div.cfg", [
-        el("p", { text: "能力・経験値・授業と持ち物（好感度でもらった贈り物も）を引き継いで、出会いからもう一度はじめます。" }),
+        el("p", { text: "能力・経験値・心得の盤と持ち物（好感度でもらった贈り物も）を引き継いで、出会いからもう一度はじめます。" }),
         el("p", { text: "好感度・恋愛や出会いの記録は引き継がれず、新しく始まります。" }),
         ...rows,
       ]),
@@ -500,26 +498,17 @@ export async function openConfig(opts = {}) {
     return el("div.cfg-row", [el("span", { text: label }), el("div.cfg-seg", { role: "radiogroup", "aria-label": label, dataset: { test } }, buttons)]);
   };
   const setConfig = (key, value) => { config[key] = value; persist(); opts.onChange?.(key, value); };
-  const speed = segRow("文字の速さ", "cfg-text-speed", [["1", "おそい"], ["2", "ふつう"], ["3", "はやい"], ["4", "瞬間"]],
+  const speed = segRow("文字の速さ", "cfg-text-speed", [["1", "おそい"], ["2", "ふつう"], ["3", "はやい"]],
     String(config.textSpeed), (v) => setConfig("textSpeed", Number(v)));
   const autoSpeed = segRow("AUTOの速さ", "cfg-auto-speed", [["1", "おそい"], ["2", "ふつう"], ["3", "はやい"]],
     String(config.autoSpeed), (v) => setConfig("autoSpeed", Number(v)));
   const skipMode = segRow("SKIPの範囲", "cfg-skip-mode", [["seen", "既読"], ["all", "全部"]],
     config.skipSeenOnly ? "seen" : "all", (v) => setConfig("skipSeenOnly", v === "seen"));
-  const loadingComics = document.body?.dataset?.screen === "preview" ? null :
-    segRow("ロード画面の漫画", "cfg-loading-comics", [["always", "いつも"], ["wait", "待つ時だけ"]],
-      comicLoadingRequired() ? "always" : "wait", setLoadingComicsMode);
   const reduceShake = el("input", {
     type: "checkbox", dataset: { test: "cfg-reduce-shake" },
     onchange: (e) => { config.reduceShake = e.target.checked; document.body.classList.toggle("reduce-shake", config.reduceShake); persist(); opts.onChange?.("reduceShake", config.reduceShake); },
   });
   reduceShake.checked = !!config.reduceShake;
-  const blip = el("input", {
-    type: "checkbox",
-    dataset: { test: "cfg-voice-blip" },
-    onchange: (e) => { config.voiceBlip = e.target.checked; persist(); opts.onChange?.("voiceBlip", config.voiceBlip); },
-  });
-  blip.checked = config.voiceBlip;
   const shortSeen = el("input", {
     type: "checkbox",
     dataset: { test: "cfg-short-seen" },
@@ -555,17 +544,13 @@ export async function openConfig(opts = {}) {
       row("ミュート（すべての音を消す）", mute),
       row("BGM 音量", range("bgmVolume", 0, 1, 0.05, "cfg-bgm-volume")),
       row("効果音 音量", range("seVolume", 0, 1, 0.05, "cfg-se-volume")),
-      row("文字送りの声", blip),
       heading("文字と演出"),
       speed,
       autoSpeed,
       skipMode,
-      loadingComics,
       row("揺れ・閃光を減らす", reduceShake),
       row("演出を短く", shortSeen),
-      heading("画面"),
-      row("UIデザイン", createUiThemeSelect(config.uiTheme, value => { config.uiTheme = value; persist(); opts.onChange?.("uiTheme", value); })),
-      ...(fullscreen ? [el("div.cfg-row", [el("span", { text: "全画面" }), fullscreen])] : []),
+      ...(fullscreen ? [heading("画面"), el("div.cfg-row", [el("span", { text: "全画面" }), fullscreen])] : []),
     ]),
     options: [{ label: "閉じる", value: true, primary: true, test: "cfg-close" }],
     className: "cfg-modal",

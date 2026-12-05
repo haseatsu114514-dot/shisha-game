@@ -28,6 +28,7 @@ try {
       R.core.config.bgmVolume = 0; R.hud.initHud({}); R.hud.showHud(true);
       Object.assign(R.core.newGame(), { phase: 'daily', day: 3, seed: 131, weatherSeed: 4 });
       R.core.state.flags._vertical_map_tutorial_done = true;
+      R.core.state.flags._award_tutorial = 4; // はじめてのアワードの案内は look_vertical.mjs の担当
       R.shown = 0;
       R.phaseObserver = new MutationObserver(records => {
         const map = records.find(r => r.target.dataset.revealPhase === 'pause')?.target;
@@ -60,7 +61,9 @@ try {
       await page.locator('.vt-pin[aria-current="true"]').waitFor({ state: 'attached' });
       assert(await page.evaluate(() => {
         const bounds = id => document.querySelector(`.vt-pin[data-spot="${id}"] .vt-pin-body`).getBoundingClientRect();
-        return bounds('tonari').right <= bounds('rest').left;
+        const a = bounds('tonari'), b = bounds('rest');
+        // #4771の全体地図では tonari と家は同じ列・別の行に並ぶ。重ならないこと（横か縦に離れていること）を見る。
+        return a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
       }), 'tonari and the home pin are separate at normal zoom');
       await page.evaluate(async () => {
         const { SE } = await import('./js/core/audio.js');

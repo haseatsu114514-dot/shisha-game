@@ -142,8 +142,8 @@
 .xs-dot.is-locked span { letter-spacing: 0.3em; }
 
 /* 縦持ち: 幅の1%を単位に。枠を上、題と札を下に。矢印は枠の左右に重ねる。下の並びは菱形だけ（今の遊びは名前も） */
-@media (orientation: portrait) {
-  .extra-screen { --u: min(1dvw, calc(100dvh / 190)); gap: calc(2.4 * var(--u));
+@container game-window (orientation: portrait) {
+  .extra-screen { --u: min(var(--game-width) / 100, 100dvh / 190); gap: calc(2.4 * var(--u));
     padding: calc(4.4 * var(--u) + env(safe-area-inset-top, 0px)) 0 calc(4 * var(--u) + env(safe-area-inset-bottom, 0px)); }
   .xs-head { flex-wrap: wrap; row-gap: calc(1 * var(--u)); padding: 0 calc(5 * var(--u)); }
   .xs-wordmark { height: calc(12 * var(--u)); }
@@ -192,7 +192,7 @@
 }
 
 /* 背の低い横長の画面（スマホの横持ち）: 写真の枠を高さに合わせて縮め、小さな写真と札の説明を省く（写真は枠の中で切り替わり続ける） */
-@media (orientation: landscape) and (max-height: 500px) {
+@container game-window (orientation: landscape) and (max-height: 500px) {
   .xs-slide { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: calc(2.4 * var(--u)); align-items: stretch; }
   .xs-stage { align-content: center; min-height: 0; }
   .xs-thumbs { display: none; }

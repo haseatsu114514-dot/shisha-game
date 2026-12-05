@@ -264,6 +264,7 @@ await suite("ch1-tournament", async check => {
     await page.evaluate(() => {
       Object.assign(T.core.state.flags, { _coal_cube_learned: true, _coal_four_unlocked: true, _coal_mix_unlocked: true });
       T.core.state.owned.push("cube_charcoal");
+      T.core.state.coalStock = { ...T.core.state.coalStock, cube_charcoal: 36 }; // 炭は在庫の個数で持つ（COAL01）。キューブ炭を1箱
       window.placement = T.steps.stepPlace(cs);
     });
     await page.locator('[data-test="opt-four"]').click();
@@ -588,6 +589,8 @@ await suite("ch1-tournament", async check => {
   // 票が入る演出（TSH02）: 入れる前の値から始まり、審査員ごとに票が入って、入れた後の値で終わる。板を押すと早送り。
   const startVoteBoard = page => page.evaluate(async () => {
     const votes = await import("./js/craft/ch1-votes.js");
+    // 順位表は大会のCSS（遅延バンドル）を読んでから板を組む。先に読んでおき、開いた瞬間を同期で確かめる
+    await (await import("./js/minigames/minigame-styles.js")).withMinigameStyles("tournament");
     ["naru", "adam", "minto", "sensu", "uezono", "dr_charcoal"].forEach(T.core.markMet);
     window.cs = { mix: { lemon: 8, mint: 4 }, holes: { score: 93 }, heat: { score: 95 },
       stats: { aroma: 88, taste: 86, heatStability: 84, burnRisk: 14, draw: 82, smoke: 85, craftQuality: 88, duration: 80 },

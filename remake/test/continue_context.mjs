@@ -12,7 +12,7 @@ for (const reason of ["burnt","cold","leaf","rank","unknown"]) for (const rank o
   assert.deepEqual(first.cues.map(c => c.text), sample.cues.map(c => c.text), `${reason}/${rank}: no reason-specific rewrite`);
   for (const sameReasonOrdinal of [1, 2]) {
     const repeat = prepareContinueScript(sample, normalizeContinueContext({ reason, rank, lossOrdinal:2, sameReasonOrdinal }));
-    assert.deepEqual(repeat.cues.map(c => c.at), [0,2.2,4.6,7]); assert.equal(repeat.duration,20);
+    assert.deepEqual(repeat.cues.map(c => c.at), [0,5,10,15], "the four lines follow the 20-second count (20, 15, 10, 5 left)"); assert.equal(repeat.duration,20);
     assert.deepEqual(repeat.cues.map(c => c.text), [0,2,5,6].map(i => sample.cues[i].text), "default short keeps lines 0,2,5,6");
   }
 }

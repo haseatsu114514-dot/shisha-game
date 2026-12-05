@@ -38,7 +38,7 @@ assert(!("art" in item), "絵は流用せず art を書かない");
 assert.equal(forSale(item, 99), false, "どの店にも並ばない");
 assert.equal(sellable(item), false, "売れない");
 
-// 2. 授業定義と入手経路: 灯して相談を終えた時だけ渡り、二重には渡らない
+// 2. 人のマスの定義と入手経路: 灯したその場で渡り（SBD163。相談は無い）、二重には渡らない
 const lesson = LESSONS.find(l => l.id === "M-W9");
 assert(lesson && lesson.scene === "lesson_dr_charcoal_hmd", "M-W9 の場面は既存の lesson_dr_charcoal_hmd");
 assert.deepEqual(lesson.grants, [ID]);
@@ -46,10 +46,9 @@ core.newGame(); growth.setGrowthPreview(true);
 assert(!core.state.owned.includes(ID), "習得前は持っていない");
 assert.equal(growth.learnLesson("M-W9"), false, "盤で灯す前は習得できない");
 growth.ensureGrowth().nodes.push("M-W9");
-assert.equal(growthLesson(core.state, "M-W9"), false, "灯しただけでは発動しない（相談が必要）");
-assert.equal(growth.learnLesson("M-W9"), true);
-assert(growthLesson(core.state, "M-W9"));
-assert.equal(core.state.owned.filter(id => id === ID).length, 1, "習得で試作HMDが1台渡る");
+growth.ensureGrowth(); // 盤で灯した時（commitPending）と同じそろえ
+assert(growthLesson(core.state, "M-W9"), "灯したその場で効く");
+assert.equal(core.state.owned.filter(id => id === ID).length, 1, "灯すと試作HMDが1台渡る");
 assert.equal(growth.learnLesson("M-W9"), false, "二重に習得しない");
 assert.equal(core.state.owned.filter(id => id === ID).length, 1);
 assert.equal(sellEquipment(ID), false, "渡された試作HMDは売れない");
@@ -70,7 +69,7 @@ assert(!core.state.owned.includes(ID), "未習得のセーブには渡らない"
 // 周回の引き継ぎ等で所持だけ落ちても、心得の同期で戻る
 core.newGame(); growth.setGrowthPreview(true);
 const g2 = growth.ensureGrowth(); g2.nodes.push("M-W9");
-assert.equal(growth.learnLesson("M-W9"), true);
+growth.ensureGrowth();
 core.state.owned = core.state.owned.filter(id => id !== ID);
 growth.ensureGrowth();
 assert(core.state.owned.includes(ID), "習得済みなら同期で所持へ戻る");

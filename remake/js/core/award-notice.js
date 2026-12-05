@@ -1,5 +1,5 @@
 // アワード獲得の知らせ（#4619）。PlayStation のトロフィーのように、獲得した瞬間に画面上の空いている所へ小さな札を出す。
-// 札は絵（等級の外枠つき）と2行（「アワード獲得・等級」＋名前）だけ（2026-12-03「もう少しスッキリ見た目をよく」）。報酬の案内は MENU の「アワード（受け取り N）」に任せる。
+// 札は絵（等級の外枠つき）と2行（「アワード獲得・等級」＋名前）だけ（2026-12-03「もう少しスッキリ見た目をよく」）。報酬の案内は MENU の赤い数字（まだ受け取っていないご褒美の数・daily/hud.js）と、MENU の「アワード」の札に任せる。
 // - 置き場所: 縦画面は上のHUD（章・日付・所持金）のすぐ下の帯。横画面・旧版は右上。会話・選択肢・下の操作には重ねない
 //   （縦画面で知らせを出している間は、ほかの知らせ .vt-notices をカードの下へずらす。css/awards.css）
 // - 1件ずつ約4秒。続けて獲得したら順に出し、後ろに待ちがある間は1件を約2.6秒に縮める（章クリアと人ごとの♥5などが
@@ -8,13 +8,16 @@
 import { on } from "./bus.js";
 import { el } from "./util.js";
 import { SE } from "./audio.js";
-import { AWARD_TIERS } from "./awards-data.js";
+import { AWARD_TIERS, FIRST_AWARD } from "./awards-data.js";
+import { readAwards } from "./awards.js";
 import { awardArt } from "./award-art.js";
 
 export const AWARD_NOTICE_MS = 4200;
 /** 後ろに待ちがある時の1件の長さ（名前を読める長さは残す）。 */
 export const AWARD_NOTICE_QUEUED_MS = 2600;
 const queue = [];
+/** はじめてのアワード（エントリー完了）より前に取ったアワードの知らせ。地図でそれを出した後に続けて出す（AWD31） */
+const held = [];
 let showing = false;
 let installed = false;
 
@@ -67,7 +70,12 @@ export function installAwardNotice() {
   installed = true;
   on("award-earned", payload => {
     if (!payload?.award) return;
+    // はじめてのアワードは地図で出す（2026-12-04 オーナー「初アワードは他のシーンを邪魔しないやつを入れたい」AWD31）。
+    // それ（エントリー完了・FIRST_AWARD）がまだ無い間に取ったものは、シーシャ作りなどの途中には出さず、
+    // 地図で「エントリー完了」を出した後に続けて出す。記録はもう済んでいるので、読み込み直すと出ないだけ（一覧には残る）
+    if (payload.id !== FIRST_AWARD && !readAwards().earned[FIRST_AWARD]) { held.push(payload); return; }
     queue.push(payload);
+    if (payload.id === FIRST_AWARD) queue.push(...held.splice(0));
     // 獲得の瞬間（保存の直後）は場面の切り替えと重なりやすいので、少しだけ待ってから出す
     setTimeout(next, 500);
   });

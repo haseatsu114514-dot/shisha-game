@@ -128,7 +128,7 @@ await suite("ch1-victory-resume-2190", async check => {
             pointer: getComputedStyle(n).pointerEvents,
           };
         });
-        assert.deepEqual(geometry, { outside: false, overflows: false, overlaps: [], buttons: [true, true, true], pointer: "none" }); // 進む・セーブ・タイトル（#4211）
+        assert.deepEqual(geometry, { outside: false, overflows: false, overlaps: [], buttons: [true, true], pointer: "none" }); // 進む・タイトル（#4211。セーブのボタンは #4767 でオートセーブ1枠に統一して外した）
       }
       await unobscured(level);
       assert.deepEqual(await page.evaluate(async () => {

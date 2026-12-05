@@ -1186,7 +1186,7 @@ html:root[data-density="phone"] .trpg-campaign[data-view="shelf"] .trpg-campaign
 
 /* ---- PCの判定の卓: スキルの札がある判定でも、振る前の卓が1画面に収まるよう、ダイストレイの余白を詰める（#3199・TRF24）。
    小さい画面（max-width: 1000px / max-height: 600px）とスマホ横持ちは、それぞれの決まり（trpg-stage.css・trpg-phone.css）のまま。 ---- */
-@media (min-width: 1001px) and (min-height: 601px) {
+@container game-window (min-width: 1001px) and (min-height: 601px) {
   html:root:not([data-density="phone"]) .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-roll-scene { min-height: 132px; }
   html:root:not([data-density="phone"]) .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-roll-scene .trpg-dice-row { margin: 8px 0; }
   /* 「判定の詳細」を開いた時（#3199・TRF24 の残件）: 見通しの表がトレイ・スキルの札の下に積まれ、卓の中を下へ送らないと見えなかった

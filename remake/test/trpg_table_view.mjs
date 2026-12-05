@@ -381,7 +381,7 @@ for (const scenario of scenarios) {
 }
 
 // Static cascade regression for the actual card and existing pocket-span rules.
-// This is selector/media evidence, not a browser/computed-style or pixel test.
+// This is selector/media/container evidence, not a browser/computed-style or pixel test.
 const stageCss = await readFile(new URL('../css/trpg-stage.css', import.meta.url), 'utf8');
 function cardDeclarations(width, height) {
   const stack = [], rules = []; let start = 0;
@@ -392,11 +392,17 @@ function cardDeclarations(width, height) {
       const selector = stack.pop();
       if (selector && !selector.startsWith('@') &&
           (selector.endsWith(' .trpg-table-clue') || selector.endsWith(' .trpg-stage-pockets :is(small, span)'))) {
-        const active = stack.every(context => !context.startsWith('@media') || context.slice(6).split(',').some(part => {
+        const active = stack.every(context => {
+          if (!context.startsWith('@')) return true;
+          const query = context.startsWith('@media ') ? context.slice(7)
+            : context.startsWith('@container game-window ') ? context.slice('@container game-window '.length) : null;
+          assert(query, 'Unexpected conditional around card rules: ' + context);
+          return query.split(/,|\s+or\s+/).some(part => {
           const constraints = [...part.matchAll(/\(max-(width|height):\s*(\d+)px\)/g)];
-          assert(constraints.length, 'Unexpected media around card rules: ' + context);
+          assert(constraints.length, 'Unexpected size condition around card rules: ' + context);
           return constraints.every(([, axis, max]) => (axis === 'width' ? width : height) <= Number(max));
-        }));
+          });
+        });
         if (active) {
           // :is(small,span) contributes one type selector, not both arguments.
           const simple = selector.replace(':is(small, span)', 'span');

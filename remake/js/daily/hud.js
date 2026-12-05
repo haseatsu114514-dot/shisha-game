@@ -17,6 +17,7 @@ import { conditionForRatio } from "../core/condition.js";
 import { isRainy } from "./weather.js";
 import { chapterDay, chapterDaysLeft, chapterFinalDay, chapterGoalLabel, departurePrep } from "../core/chapter-clock.js";
 import { growthEnabled, growthView, gaugeInfo, hidaneTotal } from "../core/growth.js";
+import { unclaimedAwardCount } from "../core/awards.js";
 import { NODE_BY_ID, pathTo } from "../core/growth-board.js";
 import { boardPerks, LESSON_TUNING } from "../core/growth-effects.js";
 
@@ -125,9 +126,11 @@ export function initHud(h) {
     ]),
     // 未使用の火種の印。火の色・個数入りで、LIME の未読の赤丸と区別する（REPORT P5・R6）
     hidane: el("em.hidane-badge", { hidden: true, dataset: { test: "hud-hidane" } }),
+    // まだ受け取っていないアワードのご褒美の数。LIME の未読と同じ赤丸に数字（2026-12-04 オーナー「メニューに達成した数がlimeとかみたいに1とか2とか」）
+    award: el("em.award-badge", { hidden: true, dataset: { test: "hud-award" } }),
     menu: el("button.hud-menu", { title: "MENU（M）", "aria-label": "MENU", dataset: { test: "hud-menu" }, onclick: () => handlers.menu?.() }, [el("i"), el("span", { text: "MENU" })]),
   };
-  dom.menu.append(dom.hidane);
+  dom.menu.append(dom.hidane, dom.award);
   const moneyRow = el("div.dc-row.money", { title: "所持金" }, [el("span.dc-label", { text: "所持金" }), dom.money]);
   const root = el("div.hud", [
     el("div.hud-card", [
@@ -154,6 +157,7 @@ export function initHud(h) {
   }));
   busOffs.push(on("level-up", (info) => announceGrowth("level", info)));
   busOffs.push(on("hidane-gift", (gift) => announceGrowth("gift", gift)));
+  busOffs.push(on("awards-changed", () => { if (dom) updateAwardBadge(); }));
   installMenuKey();
 }
 
@@ -185,8 +189,8 @@ function updateGrowth() {
   const total = view ? hidaneTotal(view) : 0;
   dom.hidane.hidden = !(total > 0);
   dom.hidane.textContent = total > 99 ? "99" : String(total || "");
-  dom.menu.title = total > 0 ? `MENU（M）・未使用の火種 ${total}` : "MENU（M）";
-  dom.menu.setAttribute("aria-label", total > 0 ? `MENU（未使用の火種 ${total}）` : "MENU");
+  dom.hidaneCount = total;
+  updateAwardBadge();
   if (!on) return;
   const g = gaugeInfo(view);
   dom.exp.querySelector(".hx-lv").textContent = `Lv.${g.level}`;
@@ -209,7 +213,7 @@ function renderTarget(g) {
   const target = dom.exp.querySelector(".hx-target");
   const node = g.target ? NODE_BY_ID[g.target] : null;
   if (!node) { target.hidden = true; target.textContent = ""; return; }
-  const name = node.kind === "stat" ? (node.peak ? "極み" : node.notable ? "要のマス" : "マス") : node.kind === "gate" ? "台座" : node.name;
+  const name = node.kind === "stat" ? (node.notable ? "金のマス" : "マス") : node.kind === "gate" ? "色のマス" : node.name;
   const { cost } = pathTo(node.id, new Set(g.nodes));
   target.hidden = false;
   // 情報カードは幅が狭いので、ゲージを潰さない短い印だけ出す。目標の名前は説明（title・読み上げ）で
@@ -291,6 +295,16 @@ export function updateHud() {
   // 枠の長さの割合（盤の割り振り前 0.5 〜 1）。新版の縦持ちの上画面の帯（looks/vertical/map.js）が同じ割合で枠を伸ばす。
   dom.stamina.dataset.track = String(Math.round(track / HUD_GAUGE_WIDTH * 1000) / 1000);
   updateGrowth();
+}
+
+/** MENU の赤丸（受け取っていないアワードのご褒美の数）と、MENU の名前（火種の数と合わせて読み上げる）。 */
+function updateAwardBadge() {
+  const awards = unclaimedAwardCount();
+  dom.award.hidden = !(awards > 0);
+  dom.award.textContent = awards > 99 ? "99" : String(awards || "");
+  const extras = [awards > 0 ? `受け取れるアワード ${awards}` : "", dom.hidaneCount > 0 ? `未使用の火種 ${dom.hidaneCount}` : ""].filter(Boolean);
+  dom.menu.title = ["MENU（M）", ...extras].join("・");
+  dom.menu.setAttribute("aria-label", extras.length ? `MENU（${extras.join("・")}）` : "MENU");
 }
 
 let recoveryObserver = null;

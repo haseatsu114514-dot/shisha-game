@@ -33,7 +33,9 @@ async function openLastScene(page, chapter, tap = (...point) => page.touchscreen
   await vn.waitFor();
   const box = await vn.boundingBox();
   assert(box);
-  const point = [Math.round(box.x + box.width / 2), Math.round(box.y + box.height / 2)];
+  // 章クリアの札のボタンは左寄せで「次の章へ」「タイトルへ」…と並ぶ（#4767 でセーブのボタンが無くなり、タイトルへは2番目）。
+  // 会話の箱の左から3割の所は、その後に出る「タイトルへ」の真上に当たる（第2・3章とも、ボタンの幅の内側に余裕がある）。
+  const point = [Math.round(box.x + box.width * 0.3), Math.round(box.y + box.height / 2)];
   // The existing opening guard intentionally ignores taps for the first 320ms.
   await page.waitForTimeout(375);
   // Read a complete page before sending its tap. The previous text can stay in

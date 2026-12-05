@@ -12,7 +12,8 @@ const document = JSON.parse(fs.readFileSync(path.join(root, catalogPath)));
 const equipment = JSON.parse(fs.readFileSync(path.join(root, "data/equipment.json"))).equipment;
 const files = ["appearance/model.js", "appearance/select.js", "core/chapter-save.js", "core/state.js", "core/legacy-cast-save.js","core/portrait-style.js", "core/util.js", "core/rules.js", "core/bus.js", "core/gallery-progress.js", "core/minto-cheki-data.js",
   "core/rokuro.js", "core/play-tiers.js",
-  "craft/steps.js", "craft/coals.js", "craft/temperature-model.js", "craft/equipment-preview.js", "craft/holes_logic.js", "craft/flavor-life.js"];
+  "craft/steps.js", "craft/coals.js", "craft/temperature-model.js", "craft/equipment-preview.js", "craft/holes_logic.js", "craft/flavor-life.js",
+  "core/coal-stock.js"]; // 炭選びは残りのある炭から（COAL01）。在庫は本物の state を読む
 const texts = new Map(files.map(file => ["/remake/js/" + file, fs.readFileSync(path.join(root, "remake/js", file), "utf8")]));
 
 class Element {
@@ -239,6 +240,8 @@ await check("#2500 one-set preview follows bowl, HMD, foil and coal without comm
   const f = await fixture(); f.core.newGame();
   f.core.state.flags._coal_cube_learned = true;
   f.core.state.owned = ["silicone_bowl", "kumogama_phunnel", "lotos_hagal", "lotos_plus", "flat_charcoal", "cube_charcoal", "dense_flat_charcoal"];
+  // 炭は消耗品（COAL01）で、炭選びには残りのある炭が並ぶ。持っている3種とも1箱ずつ残っている
+  f.core.state.coalStock = { flat_charcoal: 54, cube_charcoal: 36, dense_flat_charcoal: 54 };
   const before = copy(f.core.state);
   // Old per-coal/layout choices must not override the selected type's three-coal preview.
   const cs = { mode: "practice", equip: { ...before.equip }, place: "four", coalTypes: Array(4).fill("cube_charcoal") };

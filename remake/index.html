@@ -138,7 +138,7 @@
   <link rel="stylesheet" href="css/bundle-side.css">
   <template id="styles-look-neo"><link rel="stylesheet" href="css/bundle-neo.css"></template>
   <link rel="stylesheet" href="css/bundle-2.css">
-  <!-- 様式「縦画面」（煙の舞台）を縦持ちで使う時だけ、この位置で有効にする（js/looks/vertical.js） -->
+  <!-- 様式「縦画面」（煙の舞台）を縦持ちとPCで使う時、この位置で有効にする（js/looks/vertical.js） -->
   <template id="styles-look-vertical"><link href="css/vertical-spotlight.css" rel="stylesheet"><link href="css/look-vertical.css" rel="stylesheet"></template>
   <template id="styles-craft-vertical"><link href="css/look-vertical-craft.css" rel="stylesheet"></template>
   <template id="styles-look-vertical-live"><link href="css/look-vertical-live.css" rel="stylesheet"><link href="css/look-vertical-continue.css" rel="stylesheet"><link href="css/look-vertical-tournament.css" rel="stylesheet"><link href="css/look-vertical-result.css" rel="stylesheet"></template>
@@ -153,6 +153,8 @@
 :is(.loading-gate, .boot-gate) .loading-bar.is-determinate .loading-bar-fill { width: calc(max(.12, var(--loading-progress, 0)) * 100%); }
 :is(.loading-gate, .boot-gate).is-ready .loading-bar-fill { width: 100%; }
 /* 縦の様式を取得する間は横の舞台を隠す。読み込み画面自体は body 直下で操作できる。 */
+:root[data-look-boot] body:has(> #boot.is-column) #viewport,
+:root[data-look="vertical"] body:has(> :is(#boot, .loading-gate).is-column) #viewport { opacity: 0; }
 @media (orientation: portrait) {
   :root[data-look="vertical"] #screen > .title { opacity: 0; }
   :root[data-look-boot] #viewport,
@@ -228,13 +230,15 @@
   };
   fit();
   window.addEventListener("resize", fit);
-  // 縦持ち・横持ちのスマホでは、共通ロード画面はステージの外（画面いっぱい）に出る（js/core/loading.js の placeOverlay）。
-  // 起動画面も同じ条件で同じ場所へ移す。条件は loading.js の viewportMqs と同じにしておく。
-  const queries = ["(orientation: portrait)", "(orientation: landscape) and (max-height: 500px)"].map((query) => window.matchMedia(query));
+  // 縦持ち・横持ちのスマホと、マウスで遊ぶ横長のPCでは、共通ロード画面と同じく舞台の外へ出す。
+  // PCだけ中央の縦列にする。条件は loading.js の viewportMqs / columnMq と揃える。
+  const queries = ["(orientation: portrait)", "(orientation: landscape) and (max-height: 500px)", "(orientation: landscape) and (pointer: fine)"].map((query) => window.matchMedia(query));
+  const columnMq = queries[2];
   const place = () => {
     if (!boot.isConnected) return;
     const viewport = queries.some((query) => query.matches);
     boot.classList.toggle("is-viewport", viewport);
+    boot.classList.toggle("is-column", columnMq.matches);
     const parent = viewport ? document.body : stage;
     if (boot.parentNode !== parent) parent.append(boot);
   };

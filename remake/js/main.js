@@ -8,7 +8,7 @@ import { initCraftStage } from "./craft/stage-layout.js";
 import { loadAll, loadDeferredDialogues, DB, bgUrl, setDotArtSource } from "./core/data.js";
 import { initLayers, imageReady, FRAME_ART } from "./core/ui.js";
 import { installAwardNotice } from "./core/award-notice.js";
-import { loadConfig, saveConfig, state, load, peekSave, consumeResumeOnBoot, requestResumeOnBoot, tickPlayTime } from "./core/state.js";
+import { loadConfig, saveConfig, state, load, peekSave, consumeResumeOnBoot, requestResumeOnBoot, tickPlayTime, useBedtimeSaves, flushPendingSave } from "./core/state.js";
 import { unlockAudio } from "./core/audio.js";
 import { applyUiTheme, uiThemeFrame } from "./core/ui-theme.js";
 import { initLook, migrateLook, normalizeLook } from "./core/look.js";
@@ -44,7 +44,11 @@ export const LEGACY_TITLE_LAYOUT_KEY = "suien_title_layout";
 export function resumeAfterUpdate({ request = false } = {}) {
   const canResume = state && document.body.dataset.screen !== "title" &&
     new URLSearchParams(location.search).get("trial") !== "trpg" && !!peekSave()?.day;
-  if (canResume && request) requestResumeOnBoot();
+  if (canResume && request) {
+    // 寝る時のオートセーブで書かずにおいたその日の途中の区切りを書いてから読み直す（#4716 OPF01）。プレイヤーが選ばない読み直しで進み具合を失わない
+    flushPendingSave();
+    requestResumeOnBoot();
+  }
   return !!canResume;
 }
 
@@ -84,6 +88,7 @@ export async function boot() {
   // 第3〜5章は離脱時に操作を取り消す。履歴から復元されたら、最後に保存した場面から再開する。
   window.addEventListener("pageshow", event => {
     if (event.persisted && state?.chapter >= 3 && state.chapter <= 5 && document.body.dataset.screen !== "title") {
+      flushPendingSave(); // 寝る時のオートセーブで書かずにおいた、最後に保存した場面（#4716 OPF01）
       requestResumeOnBoot();
       location.reload();
     }
@@ -131,6 +136,13 @@ export async function boot() {
       ...FRAME_ART.map((u) => imageReady(u, 3000, { keep: true })),
     ])]);
   }, { label: "ゲームを準備しています…", ...bootComic });
+  // 寝る時のオートセーブ（#4716 OPF01）: 同じ日の途中は端末へ書かない（core/state.js useBedtimeSaves）。
+  // 自動操作のブラウザ（navigator.webdriver）の検査は、どの時点の保存からも再開できることを調べるため、今までどおり save() のたびに書く。
+  // 保存の時機そのものを調べる検査は suien_save_timing=bedtime で本番と同じにする（look_vertical.mjs の map-save-button-and-bedtime-autosave）。
+  try {
+    const timing = localStorage.getItem("suien_save_timing");
+    useBedtimeSaves(timing === "bedtime" || (timing !== "every" && !navigator.webdriver));
+  } catch { useBedtimeSaves(true); }
   // ゲーム中にロードした直後は、タイトルを飛ばしてそのデータから再開する
   const resumeRequested = consumeResumeOnBoot();
   let trial;
@@ -157,7 +169,7 @@ export async function boot() {
   // 起動中の失敗は index.html の受け皿が担うので、接続は起動が済んでからにする。
   installStaleModuleRecovery({
     canResume: () => resumeAfterUpdate(),
-    requestResume: requestResumeOnBoot,
+    requestResume: () => resumeAfterUpdate({ request: true }),
     reload: () => location.reload(),
   });
   // タイトルを描けたことを確認してから、読み込み画面を閉じる。

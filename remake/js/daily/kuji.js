@@ -10,6 +10,7 @@ import { addMoney } from "../core/stats.js";
 import { settleGrowth } from "../core/growth.js";
 import { SE } from "../core/audio.js";
 import { addFlavorStock, FLAVOR_BOX_GRAMS } from "./shop.js";
+import { isCoal, addCoalBoxes } from "../core/coal-stock.js";
 import { RIO_AWAY_DAY, KUJI_TICKET_MAX, SHOP_TICKET_YEN, kujiTicketsPerDraw } from "../core/rules.js";
 import { kujiTickets, grantKujiTickets, spendKujiTickets } from "./kuji-tickets.js";
 import { reveal, revealMany } from "./kuji-reveal.js";
@@ -70,6 +71,11 @@ function boxOf(g) {
  * くじ限定の台（kuji_only・KJ05）は売れないので、持っていたらお金ではなく、そのくじ1回分のくじ券（限定台くじは20枚・GCH25）に替える（上限を超える分は渡さない）。
  * 戻り値はその時に渡した額か { dupTicket: 枚数 }（持っていなかった・機材でない景品は null） */
 function grant(prize, price = 0) {
+  // 炭は消耗品（COAL01）。何度当たっても箱（boxes・無ければ1箱）が在庫に加わる
+  if (prize.equipId && isCoal(prize.equipId)) {
+    addCoalBoxes(prize.equipId, Number.isInteger(prize.boxes) && prize.boxes > 0 ? prize.boxes : 1);
+    return null;
+  }
   if (prize.equipId) {
     if (!state.owned.includes(prize.equipId)) { state.owned.push(prize.equipId); return null; }
     const gear = DB.equipById?.[prize.equipId];
@@ -430,7 +436,7 @@ export const machineOf = (g) => ({ look: g?.machine || "walnut", title: String(g
 async function draw(g, box, pay = "money") {
   const result = takeTicket(g, box, pay);
   if (!result) return;
-  save();
+  save({ force: true }); // 支払いと景品を演出の前に保存する（寝る時のオートセーブでも、引き直しを防ぐためにその場で書く）
   await reveal(noted(result.prize), result.extras.map(noted), machineOf(g));
 }
 
@@ -442,7 +448,7 @@ async function drawMany(g, box, count, pay = "money") {
     results.push(noted(result.prize), ...result.extras.map(noted));
   }
   if (!results.length) return;
-  save(); // 支払いとすべての景品を、演出の前に一括で保存する。
+  save({ force: true }); // 支払いとすべての景品を、演出の前に一括で保存する（寝る時のオートセーブでもその場で書く）。
   await revealMany(results, count, machineOf(g));
 }
 

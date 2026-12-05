@@ -274,14 +274,14 @@
   73% { opacity: 1; }
   to { opacity: 0; transform: translate(0, 0) scale(.42); }
 }
-@media (orientation: portrait) and (min-aspect-ratio: 3 / 5) {
+@container game-window (orientation: portrait) and (min-aspect-ratio: 3 / 5) {
   #stage[data-portrait-scene="reel"] .reel-cutin.bonus .rc-board {
     transform: none;
     translate: -50% -50%;
     scale: .75;
   }
 }
-@media (orientation: portrait) and (min-aspect-ratio: 4 / 5) {
+@container game-window (orientation: portrait) and (min-aspect-ratio: 4 / 5) {
   #stage[data-portrait-scene="reel"] .reel-cutin.bonus .rc-board { scale: .58; }
 }
 /* 小役は全画面を切り替えず、筐体と吹き出しの色で短く知らせる。 */

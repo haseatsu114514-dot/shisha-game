@@ -232,7 +232,7 @@ export const EQUIP_WIDTH_FACTORS = Object.freeze({
     dr_kemuri_proto_hmd: 1.06,
   }),
   charcoal: Object.freeze({
-    flat_charcoal: 1.04, cube_charcoal: 0.94, dense_flat_charcoal: 1.06,
+    flat_charcoal: 1.04, cube_charcoal: 0.94, dense_flat_charcoal: 1.06, dense_cube_charcoal: 0.96,
   }),
 });
 
@@ -379,12 +379,17 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
   dense_flat_charcoal: Object.freeze({
     id: "dense_flat_charcoal", type: "charcoal", widthFactor: 1.06, power: flatThreePower, response: 1.00, burnRisk: 0, smokeBonus: 0,
     warmup: `穏やか・安定（火力×${flatThreePower.toFixed(2)}）`, responseLabel: "標準（1口ずつ微調整しやすい）",
-    summary: "ココナッツ殻を固く詰めた上位のフラット炭。火力はフラットと同じで、適温帯が少し広い（×1.06）。焦げリスクは増えない。",
+    summary: "フラット炭の上位版（PRO）。火力はフラットと同じで、適温帯が少し広い（×1.06）。熱が長持ちし、短い蒸らしでも温まりやすい。焦げリスクは増えない。",
   }),
   cube_charcoal: Object.freeze({
     id: "cube_charcoal", type: "charcoal", widthFactor: 0.94, power: 1.13, response: 1.12, burnRisk: 7.5, smokeBonus: 6,
     warmup: "強い（火力×1.13・煙量+6）", responseLabel: "強め（吸引で熱が上がりやすい）",
     summary: "角型の高火力炭。煙の量（+6）と立ち上がりに優れる反面、適温帯が狭まり（×0.94）焦げリスク（+7.5）も上がるため温度管理が重要。",
+  }),
+  dense_cube_charcoal: Object.freeze({
+    id: "dense_cube_charcoal", type: "charcoal", widthFactor: 0.96, power: 1.13, response: 1.12, burnRisk: 7.5, smokeBonus: 6,
+    warmup: "強い（火力×1.13・煙量+6）", responseLabel: "強め（吸引で熱が上がりやすい）",
+    summary: "キューブ炭の上位版（PRO）。火力・煙量・焦げリスクはキューブと同じで、適温帯はキューブより少し広い（×0.96）。熱が長持ちし、短い蒸らしでも温まりやすい。",
   }),
 });
 

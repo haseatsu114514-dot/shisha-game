@@ -146,3 +146,24 @@ export async function assertFits(page, selector) {
     assert(result.visible && result.contained && result.textFits, `Clipped control: ${JSON.stringify(result)}`);
   }
 }
+
+// 縦画面の地図: ピンを選ぶ（選んでいるピンをもう一度押すと「行く」になるので、選んでいなければ押す）。
+// 画面の外のピンも押せるよう、要素の click を直接呼ぶ。
+export async function pickMapPin(page, id) {
+  const pin = page.locator(`.vt-pin[data-spot="${id}"]`);
+  await pin.waitFor({ state: "attached" });
+  if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
+  await page.waitForFunction(id => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot === id, id);
+}
+
+// 縦画面の地図の行き先の一覧は、いちばん下の店を選んで十字キーの下で開く（「一覧」の札はセーブに替えた・#4716 OPF01）。
+export async function openVerticalMapList(page) {
+  await page.locator(".vt-pin").first().waitFor({ state: "attached" });
+  const lowest = await page.locator(".vt-pin").evaluateAll(nodes => nodes
+    .map(node => ({ id: node.dataset.spot, y: parseFloat(node.style.top) }))
+    .sort((a, b) => b.y - a.y)[0]?.id);
+  assert(lowest, "the vertical map has pins");
+  await pickMapPin(page, lowest);
+  await page.locator('[data-test="vt-dp-down"]').evaluate(node => node.click());
+  await page.locator('[data-test="vt-map-list"]').waitFor();
+}

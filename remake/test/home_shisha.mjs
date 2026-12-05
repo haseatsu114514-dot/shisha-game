@@ -401,6 +401,7 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
 {
   const core = await import("../js/core/state.js"), stats = await import("../js/core/stats.js");
   const shop = await import("../js/daily/shop.js");
+  const coal = await import("../js/core/coal-stock.js");
   const { conditionForRatio } = await import("../js/core/condition.js");
   const { goldenLabel } = await import("../js/craft/steps.js");
   const source = src("../js/daily/home-shisha.js").slice(src("../js/daily/home-shisha.js").indexOf("async function chooseRecipe("))
@@ -410,6 +411,8 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
     get state() { return core.state; }, DB, HOME_GRAMS: home.HOME_GRAMS, HOME_STAMINA: home.HOME_STAMINA,
     dayKey: s => `${s.chapter || 1}:${s.day}`, vnTest: { turbo: false },
     recipeMix: home.recipeMix, homeShishaOffer: home.homeShishaOffer, applyHomeShisha: home.applyHomeShisha,
+    // 炭は消耗品（COAL01）: 家シーシャは3個。足りない夜の知らせと、確認に出す残りの個数は本物の在庫を読む
+    homeShishaCoalShort: home.homeShishaCoalShort, HOME_SHISHA_COALS: coal.HOME_SHISHA_COALS, coalTotal: coal.coalTotal,
     homeRigFile: (await import("../js/core/scene-art.js")).homeRigFile, img: path => path,
     homeShishaDialogue: home.homeShishaDialogue, tasteDistant: home.tasteDistant,
     flavorStock: shop.flavorStock, staminaAfter: stats.staminaAfter, maxStamina: stats.maxStamina, conditionForRatio,
@@ -436,6 +439,7 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
     await advance("home-recipe-sumi_basic", "sumi_basic");
     assert.match(text(pending[0].body), /12g.*ダブルアップル：8g使用 → 残り12g.*アフサール ミント：4g使用 → 残り26g/);
     assert.match(text(pending[0].body), /体調：好調 → 通常/);
+    assert.match(text(pending[0].body), /炭は3個（残り54個 → 51個）/, "炭の個数も確認に出す");
     assert.doesNotMatch(text(pending[0].body), /体力\s*\d|63|39/);
   };
   const enough = start(), expectedAfter = stats.staminaAfter(home.HOME_STAMINA);
@@ -483,12 +487,12 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
     assert.equal(JSON.stringify(state), before); assert.equal(saves, 0);
   }
 }
-// つむぎの授業は相談済み・その夜に使ったラベンダーだけ。無料の一服をEXPへ換算しない。
+// つむぎの人のマスは灯した時に身につく（SBD163）・その夜に使ったラベンダーだけ。無料の一服をEXPへ換算しない。
 {
   const growth=await import("../js/core/growth.js"),stats=await import("../js/core/stats.js");
   growth.setGrowthPreview(true);state=newGame();Object.assign(state,{day:4,slot:2,stamina:80});
   state.owned.push(rig.SUMI_RIG);state.flavors.push("lavender");state.flavorStock={lavender:24};
-  growth.ensureGrowth().nodes=["M-S3"];assert(growth.learnLesson("M-S3"));
+  growth.ensureGrowth().nodes=["M-S3"];growth.ensureGrowth();assert(state.growth.learned.includes("M-S3"));
   const raw={...state.stats};assert(home.applyHomeShisha({lavender:12},rig.homeRig()));
   assert.equal(state.flags._home_lavender_sleep,"1:4");assert.equal(state.slot,2);assert.equal(state.day,4);
   assert.deepEqual(state.stats,raw);assert.equal(state.growth.xp,0);

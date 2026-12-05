@@ -138,7 +138,10 @@ assert.deepEqual([growth.hidaneForLevel(2), growth.hidaneForLevel(50), growth.hi
 // 1周目（中央 Lv.57）で盤の7〜8割、Lv.99 までのレベルの火種＋節目＋大会2周で全部に近い（SPEC 1.6a）
 const levelHidane = (to) => Array.from({ length: to - 1 }, (_, i) => growth.hidaneForLevel(i + 2)).reduce((a, b) => a + b, 0);
 const firstRun = levelHidane(57) + 5 * 2 + 5 * 2 + 8 + 5 * growth.WIN_HIDANE; // 節目5・大会5・♥5 数人・全部の大会で優勝（SBD110）
-assert(firstRun / growth.BOARD_TOTAL >= 0.7 && firstRun / growth.BOARD_TOTAL <= 0.8, `1周目 ${firstRun}/${growth.BOARD_TOTAL}（3盤とも7割。優勝を重ねても8割まで）`);
+// 人のマス（SBD163。火種1）は♥5のお礼（色の火1＋火種1）でまかなえるので、7割は人のマスを除いた盤（能力・色のマス・スキル）で測る
+const boardData = await import("../js/core/growth-board-data.js");
+const lessonCost = boardData.LESSONS.length * boardData.LESSON_COST, squares = growth.BOARD_TOTAL - lessonCost;
+assert(firstRun / squares >= 0.7 && firstRun / squares <= 0.8, `1周目 ${firstRun}/${squares}（3盤とも7割。優勝を重ねても8割まで）`);
 const full = levelHidane(99) + 9 * 2 + 10 * 2;
 assert(full >= growth.BOARD_TOTAL, "2周目の途中で全部開く（1周目の7割を優先）");
 assert.equal(g.earned, 2 * (g.level - 1));
@@ -272,13 +275,15 @@ core.state.growth.nodes.push("M-S1");
 growth.ensureGrowth();
 assert.ok(core.state.growth.nodes.includes("M-W1"), "キューブ炭の旧フラグ → 授業のマス");
 assert.ok(core.state.growth.learned.includes("M-W1"), "旧フラグの授業は習得済みとして灯る");
-assert.notEqual(core.state.flags._sumi_attack_learned, true, "灯しただけ（相談前）の授業はフラグを立てない（SBD50）");
-core.state.growth.learned.push("M-S1");
+// 人のマスは灯したその場で身につく（SBD163。相談の手順は無い）: 前の版で灯して相談を待っていたものも身につき、フラグが立つ
+assert.ok(core.state.growth.learned.includes("M-S1"), "灯した人のマスは身についている（SBD163）");
+assert.equal(core.state.flags._sumi_attack_learned, true, "灯した人のマスのフラグを立てる");
+delete core.state.flags._sumi_attack_learned;
 growth.ensureGrowth();
-assert.equal(core.state.flags._sumi_attack_learned, true, "習得した授業のフラグは周回で消えても戻す");
+assert.equal(core.state.flags._sumi_attack_learned, true, "身についたスキルのフラグは周回で消えても戻す");
 delete core.state.flags._coal_cube_learned; delete core.state.flags._sumi_attack_learned;
-// 上限: 盤の全部（3盤とも68の盤で204。v15・SBD154 でユニークなスキルの火種2を各盤に足した）を超えて渡さない
-assert.equal(growth.BOARD_TOTAL, 204);
+// 上限: 盤の全部を超えて渡さない（3盤とも68の盤で204。SBD162 で極み3つを外し、SBD163 で人のマス22を火種1にして223）
+assert.equal(growth.BOARD_TOTAL, 223);
 core.state.growth = { ...growth.newGrowth(), earned: growth.BOARD_TOTAL - 1 };
 levelEvents.length = 0;
 growth.gainExp(growth.totalExpFor(12));

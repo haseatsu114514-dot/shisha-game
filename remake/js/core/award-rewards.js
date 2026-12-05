@@ -1,7 +1,7 @@
 // アワードの報酬（#4619・2026-12-03 オーナー「アワード解放の報酬もそれぞれ書いとこう　盤の火とか経験値とかお金とかフレーバーとか」
 // 「アワードメニューから受け取る感じで」）。中身は core/awards-data.js の reward。
 // - 受け取りは全セーブで1回だけ（アワードの記録 suien_remake_awards_v1 の claimed）。いま遊んでいるセーブに入れて、その場で保存する。
-// - 受け取る場所: ゲーム中の MENU → システム →「アワード」（scenes/gallery.js の openAwards）。タイトルのギャラリーは見るだけ。
+// - 受け取る場所: ゲーム中の MENU →「アワード」（daily/menu.js の MENU_AWARDS → scenes/gallery.js の openAwards）。タイトルのギャラリーは見るだけ。
 // - フレーバーはその章で売っている物だけ（data/flavors.json の chapter_min より前の章では、その章まで待つ）。
 import { state, save } from "./state.js";
 import { DB } from "./data.js";

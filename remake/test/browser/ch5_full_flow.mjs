@@ -149,8 +149,7 @@ await suite("ch5-full-flow", async check => {
     assert.equal(state.flags._ch5.prologueRoute, "tsumugi");
     assert.equal(state.flags._ch5.read.ch5_tsumugi_interview, true, "The interview is read before the chapter title");
     assert.equal(state.flags._ch4_cleared, true, "The Chapter 4 clear record must stay");
-    for (const id of ["ch5_tsumugi_first_day", "ch5_tsumugi_lessons", "ch5_tsumugi_cough", "ch5_tsumugi_doctor", "ch5_tsumugi_look_first",
-      "ch5_tsumugi_full_house", "ch5_tsumugi_third", "ch5_shop_hands", "ch5_opening"]) {
+    for (const id of ["ch5_tsumugi_first_day", "ch5_tsumugi_doctor", "ch5_tsumugi_look_first", "ch5_shop_hands", "ch5_opening"]) {
       await page.locator(scene(id)).waitFor();
       await page.locator(dt("ch5-continue")).click();
     }
@@ -159,6 +158,8 @@ await suite("ch5-full-flow", async check => {
     state = await get(page);
     assert.equal(state.flags._ch5.part, "free");
     assert.equal(state.flags._ch5.stage, 10);
+    for (const id of ["ch5_tsumugi_lessons", "ch5_tsumugi_cough", "ch5_tsumugi_full_house", "ch5_tsumugi_third"])
+      assert.equal(state.flags._ch5.read[id], true, `${id} is committed between cards`);
     assert.equal(state.flags._ch5.matchDay, undefined);
     assert.match(await page.locator(".hud").innerText(), /勝負の日まで[\s\S]*未定/);
     // ヒロインの店は、会ったことがあれば第5章の通いの小会話で出る（#2033 F）。この保存では会っていない。
@@ -201,6 +202,8 @@ await suite("ch5-full-flow", async check => {
     for (const id of ["ch5_free_mashiro_visit", "ch5_free_tonari_practice"])
       assert.equal(state.flags._ch5.read[id], true);
     assert.equal(state.flags._ch5.read.ch5_free_first_visitor, undefined);
+
+    assert.equal(await page.locator(dt("pin-ch5_call")).getAttribute("data-objective"), "本編のつづき");
 
     // 5. 博士に連絡（1回目）: 「記録に残らない一日」を先に読み、日を決める → その夜を越えて翌朝が勝負の日。
     await page.evaluate(async () => {

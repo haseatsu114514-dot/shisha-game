@@ -560,8 +560,10 @@ await suite("ch4-full-flow", async check => {
     });
     const board = page.locator(dt("ch4-standings")), next = page.locator(dt("ch4-standings-continue"));
     await board.waitFor();
+    assert.deepEqual(await board.locator(".judge-name").allTextContents(), ["千須", "ダ・シルヴァ太陽", "エミル", "チャコール博士"]);
     assert.equal(await board.locator(".judge-chip").count(), 4);
     assert.equal(await board.locator('.judge-chip[data-judge="dr_charcoal"]').count(), 1);
+    assert.match(await board.locator('li[data-contestant="naru"]').innerText(), /なる/);
     const points = () => board.locator("li[data-contestant]").evaluateAll(rows => Object.fromEntries(rows.map(row => [row.dataset.contestant, parseInt(row.querySelector("strong").textContent, 10)])));
     assert.equal(await board.getAttribute("data-ceremony"), "running");
     assert.deepEqual(await points(), expected.before);

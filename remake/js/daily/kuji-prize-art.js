@@ -4,6 +4,7 @@ import { el } from "../core/util.js";
 import { DB, img } from "../core/data.js";
 import { flavorPackageArt } from "./shop.js";
 import { SHOP_EQUIPMENT_ART } from "./shop-equipment-art.js";
+import { COAL_BOX_ART } from "./coal-box-art.js";
 
 // 自室に置く台の絵（core/scene-art.js と同じ採用済みの原画）。[ファイル, 見せる範囲, 原画の大きさ]
 const RIG_ART = {
@@ -42,7 +43,8 @@ function leaf(id, size) {
 export function prizeArt(prize, size = 220) {
   if (prize.equipId) {
     // 店と同じ絵を使う（data/equipment.json の art は絵の名前。別の品の絵を借りることもある）
-    const shop = SHOP_EQUIPMENT_ART[DB.equipById?.[prize.equipId]?.art || prize.equipId];
+    // 炭は箱で当たる（COAL06）ので、店と同じ箱の絵
+    const shop = COAL_BOX_ART[prize.equipId] || SHOP_EQUIPMENT_ART[DB.equipById?.[prize.equipId]?.art || prize.equipId];
     if (shop) return windowImg(shop.url, shop.box, shop.size, size);
     const rig = RIG_ART[prize.equipId];
     if (rig) return windowImg(img(`ui/scene_props/${rig[0]}`), rig[1], rig[2], size);

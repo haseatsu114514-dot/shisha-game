@@ -89,6 +89,10 @@ await suite("ch1-opening-resume", async check => {
     for (const id of ["ch1_cold_open", "ch1_opening", "ch1_tsumugi_research", "ch1_tsumugi_departure",
       "remake_tutorial_offer", "ch1_tutorial_oneesan"]) assert(entries.includes(id), id);
     assert(entries.indexOf("ch1_tsumugi_research") < entries.indexOf("ch1_tutorial_oneesan"));
+    // 鉄仮面さんの通り名とカットインは講座とお姉さんへの一台の後（#4716 OPF06）
+    assert(entries.indexOf("ch1_tutorial_oneesan") < entries.indexOf("ch1_salaryman_nickname"), entries.join(" > "));
+    assert.equal(finished.state.flags._ch1_opening.nicknameDone, true);
+    assert.equal(finished.state.flags._intro_salaryman, true);
     assert(entries.includes("remake_tutorial_intro"));
     assert(!finished.state.flags._tutorial_skipped);
     assert.equal(practiceCount(finished.state), 1);
@@ -96,6 +100,7 @@ await suite("ch1-opening-resume", async check => {
     const reloaded = await daily(page);
     assert(!reloaded.entries.includes("ch1_tutorial_oneesan"));
     assert(!reloaded.entries.includes("remake_tutorial_offer"));
+    assert(!reloaded.entries.includes("ch1_salaryman_nickname"));
     assert.deepEqual(resources(reloaded.state), resources(finished.state));
   });
 
@@ -114,6 +119,7 @@ await suite("ch1-opening-resume", async check => {
     assert(result.entries.includes("ch1_tsumugi_research"));
     assert(result.entries.includes("remake_tutorial_offer"));
     assert(result.entries.includes("ch1_tutorial_oneesan"));
+    assert(!result.entries.includes("ch1_salaryman_nickname"), "旧版の冒頭で名前を聞いた保存には通り名の場面を流さない");
     assert.equal(result.choices.length, 0, "旧セーブの再開も一択メニューを挟まない");
     assert(!result.state.flags._tutorial_skipped);
     assert.equal(practiceCount(result.state), 1);

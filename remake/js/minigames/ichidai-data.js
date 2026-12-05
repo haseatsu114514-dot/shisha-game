@@ -61,7 +61,7 @@ export const HMDS = Object.freeze([
 export const CARDS = Object.freeze([
   { id: "flat", name: "フラット炭", type: "coal", ig: 1, heat: 2, tx: "火2。【早い】置いた次の自分のターンに焼ける。" },
   { id: "cube", name: "キューブ炭", type: "coal", ig: 2, heat: 3, tx: "火3。【火持ち】火が大きく、長くもつ。焼けるまで2ターン。" },
-  { id: "dense_flat", name: "高密度フラット炭", type: "coal", ig: 1, heat: 2, tx: "火2。【早い】置いた次の自分のターンに焼ける。火力ゾーンにのせたとき、カードを1枚引く。" },
+  { id: "dense_flat", name: "フラット炭PRO", type: "coal", ig: 1, heat: 2, tx: "火2。【早い】置いた次の自分のターンに焼ける。火力ゾーンにのせたとき、カードを1枚引く。" },
   { id: "heat_in", name: "熱を入れる吸い", type: "tech", need: 1, when: "puff", tx: "この一口の判定熱+1。適温かジャストになったら、さらに印象+1。" },
   { id: "heat_out", name: "熱を逃がす吸い", type: "tech", need: 6, when: "puff", tx: "この一口の判定熱−2。適温かジャストになったら、さらに+1点。" },
   { id: "blow", name: "ブロー", type: "tech", need: 4, when: "puff", tx: "この一口、自分は焦げない。焦げライン以上なら適温として採点する。" },

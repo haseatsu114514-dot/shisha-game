@@ -14,6 +14,7 @@ import { SE, currentBgm, playBgm, preloadBgm, unlockAudio, playCamelRaceSe, prel
 import { imgFileUrl } from "../core/img-file.js";
 import { withMinigameLoading } from "./minigame-loading.js";
 import { faceIconUrl } from "../core/data.js";
+import { verticalPortraits } from "../core/portrait-resolver.js";
 import { addActivityTutorial } from "../core/activity-tutorial.js";
 import { RACE, CUE, PLAYER, WHIP, CAMEL_CUPS, camelCup, camelCupQualified, camelCupTier, camelMastered, camelExpert, rng, createRace, stepRace, pressVoice, setWhip, activeCue, inSpurt, standings, scoreRace,
   whipDrain, finishMargins, POLICIES, PLAYER_CAMEL, RIVAL_PROFILES } from "./camel-race-model.js";
@@ -562,7 +563,7 @@ export function runCamelRace(options = {}) {
 function startCamelRace({ host = document.getElementById("stage"), signal = null, seed = null, tutorial = true, allowRetry = true,
   pilot = null, timeScale = 1, best = null, cups = null, cupRecords = {}, debugTools = false, reducedMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches,
   layout = "auto" } = {}) {
-  const portraitNow = () => layout === "portrait" || (layout === "auto" && document.documentElement.dataset.vt === "on");
+  const portraitNow = () => layout === "portrait" || (layout === "auto" && verticalPortraits());
   let portrait = portraitNow();
   const rotateGuarded = () => !portrait && rotateGuardedNow();
   if (!host?.isConnected) return Promise.reject(new Error("Connected game host required"));

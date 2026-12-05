@@ -310,7 +310,8 @@ await suite('chapter-titles', async check => {
       legacy.owned = legacy.owned.filter(id => id !== 'home_rig_set');
       delete legacy.trpg.club;
       const originalSlot = JSON.stringify(legacy);
-      await page.evaluate(value => localStorage.setItem('suien_remake_slot1', value), originalSlot);
+      // つづきからはオートセーブを優先するので、手動枠だけが残った端末にしてから実LOADする（#4767 でセーブ選択が無くなった）。
+      await page.evaluate(value => { localStorage.setItem('suien_remake_slot1', value); localStorage.removeItem('suien_remake_save'); }, originalSlot);
       await page.reload();
       await page.locator('[data-test="title-continue"]').waitFor({ timeout: 30000 });
       await page.locator('#boot').waitFor({ state: 'detached' });

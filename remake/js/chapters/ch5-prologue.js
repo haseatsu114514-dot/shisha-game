@@ -25,6 +25,18 @@ export const CH5_LEGACY_PROLOGUE = Object.freeze([
   { id: "ch5_opening", label: "帰郷", location: "橙須" },
 ].map(scene => Object.freeze(scene)));
 
+// 同じ店で続く新人編を一度の「続きを読む」で読む。保存上の場面番号は変えない。
+const CONTINUOUS_SCENES = new Set([
+  "ch5_tsumugi_lessons", "ch5_tsumugi_cough", "ch5_tsumugi_full_house", "ch5_tsumugi_third",
+]);
+
 /** 保存（_ch5）が読む冒頭の並び。 */
 export const chapterFivePrologue = progress =>
   progress?.prologueRoute === CH5_TSUMUGI_ROUTE ? CH5_PROLOGUE : CH5_LEGACY_PROLOGUE;
+
+export function chapterFivePrologueBatch(progress) {
+  const scenes = chapterFivePrologue(progress);
+  let end = progress.stage + 1;
+  while (CONTINUOUS_SCENES.has(scenes[end]?.id)) end++;
+  return scenes.slice(progress.stage, end);
+}

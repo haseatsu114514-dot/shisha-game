@@ -1,7 +1,8 @@
 // 盤の形とノードID。状態・UIに依存しない共通の正本。
-import { BOARD_KEYS, BOARD_PREFIX, BOARD_SHAPES, STAT_SQUARES, SKILLS, STAT_UPGRADES, LESSONS, PEAK_CELL, FEATURES, NOTABLES } from "./growth-board-data.js";
+import { BOARD_KEYS, BOARD_PREFIX, BOARD_SHAPES, STAT_SQUARES, SKILLS, STAT_UPGRADES, LESSONS, LESSON_COST, FEATURES, NOTABLES } from "./growth-board-data.js";
 
 export const HUB = "HUB";
+
 
 // ---------------------------------------------------------------- 盤の型（2.2・v9）
 
@@ -44,15 +45,13 @@ function buildNodes() {
     const order = (a, b) => a.ring - b.ring || a.dist - b.dist || Math.atan2(a.y, a.x) - Math.atan2(b.y, b.x);
     const statCells = layout.cells.filter((c) => c.kind === "stat").sort(order);
     const stats = statCells.map((c, i) => ({ id: `${BOARD_PREFIX[board]}${i + 1}`, kind: "stat", board, cost: 1, index: i + 1, cell: c.key }));
-    const peak = byKey[PEAK_CELL[board]];
-    stats.push({ id: `${BOARD_PREFIX[board]}${stats.length + 1}`, kind: "stat", board, cost: 1, index: stats.length + 1, cell: peak.key, peak: true });
     if (stats.length !== STAT_SQUARES[board]) throw new Error(`${board} の能力のマスの数が合わない`);
     const gates = layout.cells.filter((c) => c.kind === "gate").sort(order)
       .map((c, i) => ({ id: `${BOARD_PREFIX[board]}G${i + 1}`, kind: "gate", board, cost: 1, cell: c.key }));
     const spots = [
       ...SKILLS.filter((s) => s.board === board).map((s) => ({ ...s, kind: "skill" })),
       ...STAT_UPGRADES.filter(s=>s.board===board).map(s=>({...s,kind:"stat"})),
-      ...LESSONS.filter((l) => l.board === board).map((l) => ({ ring: 1, ...l, kind: "lesson", cost: 0 })),
+      ...LESSONS.filter((l) => l.board === board).map((l) => ({ ring: 1, ...l, kind: "lesson", cost: LESSON_COST })),
     ];
     for (const spot of spots) {
       const c = byKey[spot.cell];

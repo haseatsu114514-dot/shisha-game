@@ -55,7 +55,7 @@ await suite("tutorial-growth", async check => {
     assert.deepEqual(after, [30000, receipt.growth.xp, 0]);
   }, phone);
 
-  // #3819: 登録のついで（slot 0）も帰り道（slot 2）も、案内は PEPPERMINT → EDEN の順
+  // #3819・#4822: 朝の配達（slot 0）も帰り道（slot 2）も、案内は PEPPERMINT → EDEN の順
   for (const slot of [0, 2]) await check(slot === 0 ? "errand-delivery" : "guided-delivery", async page => {
     const names = ["minto", "adam"];
     await page.evaluate(async initialSlot => {
@@ -79,15 +79,15 @@ await suite("tutorial-growth", async check => {
       core.save();
       void (await import("./js/daily/calendar.js")).runDaily({ untilDay: 3, nightEvents: [] });
     }, slot);
-    for (const [index, id] of names.entries()) {
+    for (const id of names) {
       await go(page, id, slot === 0);
       await page.waitForFunction(charId => window.deliveries[charId], id);
       const receipt = await page.evaluate(charId => window.deliveries[charId], id);
       assert.equal(receipt.growth.today.learned[`ch1_delivery_${id}`], 10);
-      assert.deepEqual([receipt.money, receipt.stamina, receipt.slot], [30000 + (index + 1) * 2000, 100, slot]);
+      assert.deepEqual([receipt.money, receipt.stamina, receipt.slot], [30000, 100, slot]);
       if (id === "minto") assert.equal(receipt.story.minto || 0, 0, "The handoff must not use the normal smoking visit");
     }
-    // Loading the delivery receipt and revisiting the settlement function must not pay again.
+    // Loading the delivery receipt and revisiting the settlement function must leave both money and XP unchanged.
     const settled = await page.evaluate(id => window.deliveries[id], names.at(-1));
     await page.reload();
     await button(page, "title-new").waitFor();
@@ -100,7 +100,7 @@ await suite("tutorial-growth", async check => {
       for (const id of ["minto", "adam"]) retries.push(await spots.deliverToRival(spots.spotById(id)));
       return { retries, money: s.money, xp: s.growth.xp };
     }, settled);
-    assert.deepEqual(result, { retries: [false, false], money: 30000 + 2 * 2000, xp: settled.growth.xp });
+    assert.deepEqual(result, { retries: [false, false], money: 30000, xp: settled.growth.xp });
   }, slot === 0 ? phone : {});
 
   await check("reload-during-handoff", async page => {
@@ -128,7 +128,7 @@ await suite("tutorial-growth", async check => {
     });
     const { spent, ...checkpoints } = result;
     assert(spent >= 3000, "A regular visit still costs money");
-    assert.deepEqual(checkpoints, { before: [30000, 0, false], retry: true, paid: 10, moneyAfterDelivery: 30000 + 2000, regular: true, xp: 10, stamina: 84 });
+    assert.deepEqual(checkpoints, { before: [30000, 0, false], retry: true, paid: 10, moneyAfterDelivery: 30000, regular: true, xp: 10, stamina: 84 });
   });
 
   await check("invalid-and-board-off-delivery", async page => {
@@ -158,7 +158,7 @@ await suite("tutorial-growth", async check => {
         saved: [saved.flags._delivery_minto_done, saved.money, saved.growth?.xp ?? 0, saved.slot, saved.stamina] };
     });
     assert.deepEqual(result, { unrequested: false, closed: false, missing: false, invalidSnapshot: [false, 30000, 0],
-      simultaneous: [true, false], saved: [true, 30000 + 2000, 0, 0, 100] });
+      simultaneous: [true, false], saved: [true, 30000, 0, 0, 100] });
   });
 
   await check("hud-capacity-save-and-legacy-mode", async page => {
@@ -209,10 +209,10 @@ await suite("tutorial-growth", async check => {
     assert.deepEqual(result.duplicate, []);
     assert(result.lit.track > 60 && result.lit.track < 120);
     assert.deepEqual([result.lit.stamina, result.lit.max, result.lit.fill, result.lit.condition],
-      [100, 108, 93, result.legacy.condition]);
+      [100, 112, 89, result.legacy.condition]); // 近くの体力のマス1つ＝＋12（単位6×近くの帯2。SBD162）
     assert.deepEqual(result.lit, result.loaded);
-    assert.deepEqual([result.filled.stamina, result.filled.fill, result.filled.track], [108, 100, result.lit.track]);
-    assert.deepEqual([result.spent.stamina, result.spent.fill, result.spent.track], [84, 78, result.lit.track]);
+    assert.deepEqual([result.filled.stamina, result.filled.fill, result.filled.track], [112, 100, result.lit.track]);
+    assert.deepEqual([result.spent.stamina, result.spent.fill, result.spent.track], [88, 79, result.lit.track]);
     assert.deepEqual([result.off.track, result.off.max, result.off.hiddenExp], [120, 100, true]);
     // 枠の割合は HUD の全長 120px に対する長さ（盤の割り振り前 0.5・盤を無効にした旧方式 1）。新版の縦持ちの帯が同じ割合で伸びる
     for (const key of ["legacy", "lit", "off"]) assert.equal(result[key].ratio, Math.round(result[key].track / 120 * 1000) / 1000, key);
