@@ -440,7 +440,8 @@ await suite("tetsuko-feel", async check => {
     await page.waitForFunction(() => document.querySelector('[data-test="tetsuko-time-screen"]')?.dataset.lap === "1", null, { timeout: 45000 });
     const art = page.locator(".tt-lap-art");
     assert.match(await art.getAttribute("src"), /scene_lap_sit\.webp/, "She is awake when she has just climbed on");
-    assert.match(await get("caption").textContent(), /膝に乗ってきた.*あったかい。きみ、しばらく動かないでね。/);
+    assert.match(await get("caption").textContent(), /膝に乗ってきた/);
+    assert.match(await page.locator(".tt-line").textContent(), /起こすなよ/);
     assert.equal(await get("cat").getAttribute("data-scene"), "lap");
     await page.waitForFunction(() => document.querySelector(".tt-lap-art")?.complete);
     // 立ち絵は、ふっと消える（0.3秒）。消えきるのを待ってから確かめる。
