@@ -8,7 +8,7 @@ import { liftRivalScore, observeRivalScore } from "../core/ngplus-difficulty.js"
 // 第2章の保存境界と持ち点。第1章のstate.tournament/固定逆転票には触れない。
 import { payTournamentPrize } from "./tournament-prize.js";
 
-// 新規優勝のみ: 第1章50,000円／第2章100,000円／第3章200,000円／第4章500,000円／第5章は賞金なし。
+// 新規優勝のみ: 第1章50,000円／第2章100,000円／第3章150,000円／第4章300,000円／第5章は賞金なし。
 export const CH2_PRIZE = 100000;
 export const CONTESTANTS = ["hajime", "ageha", "kumicho", "kuraudo"];
 export const JUDGES = ["samechan", "dr_charcoal", "sensu"];

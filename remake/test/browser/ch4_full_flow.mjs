@@ -660,7 +660,7 @@ await suite("ch4-full-flow", async check => {
     assert.equal((await get(page)).money, before.money + 500000);
     await loadSlot(page);
     await page.locator(scene("ch4_result")).waitFor({ timeout: 60000 });
-    assert.equal((await get(page)).money, before.money + 500000, "LOAD must not pay the prize twice");
+    assert.equal((await get(page)).money, before.money + 300000, "LOAD must not pay the prize twice");
   }, { reducedMotion: "reduce" });
 });
 
