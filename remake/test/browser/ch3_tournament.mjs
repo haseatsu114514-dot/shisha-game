@@ -196,8 +196,14 @@ await suite("ch3-tournament", async check => {
     assert(state.met.emil, "Emil must be known after the announced judge scene");
     assert(state.met.uezono, "Uezono must be known after the announced judge scene");
     await page.locator(t("craft-start")).click();
-    for (let round = 1; round <= 3; round++) {
-      await page.locator(t("votes")).waitFor();
+    const roundDescriptions = [
+      "まずは準備工程の得票です",
+      "提供を終えた一台",
+      "一度目の調整を終え",
+    ];
+    for (let round = 1; round <= roundDescriptions.length; round++) {
+      // 画面の切り替え中は前回の得票が見えるので、この回の板を待つ。
+      await page.locator(t("votes")).filter({ hasText: roundDescriptions[round - 1] }).waitFor();
       state = await get(page);
       assert.equal(state.flags._ch3_tournament.voted, round);
       assert.equal(state.flags._ch3_tournament.history.length, 0);
