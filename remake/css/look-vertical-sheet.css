@@ -238,6 +238,11 @@
 .vt-sheet-pane .s-cfg-row { display: flex; flex-direction: column; align-items: stretch; gap: calc(var(--d) * 5); }
 .vt-sheet-pane .s-cfg-row > .rs-inl:first-child { color: var(--r-lilac); font-weight: 700; }
 .vt-sheet-pane .s-cfg-seg { gap: calc(var(--d) * 4); }
+/* フレーバーカード（#4793）: 見本は幅いっぱい、紙の3種と保存・共有は横に並べる */
+.vt-sheet-pane .s-fc-preview { display: block; width: 100%; height: auto; }
+.vt-sheet-pane .s-fc-row { display: flex; flex-direction: row; gap: calc(var(--d) * 4); }
+.vt-sheet-pane .s-fc-row > .rs-btn { flex: 1 1 0; min-width: 0; justify-content: center; align-items: center; text-align: center; }
+.vt-sheet-pane .s-fc-row > .rs-btn[aria-pressed="true"] { border-color: var(--r-gold); color: var(--r-gold); }
 .vt-sheet-pane .s-cfg-seg > .rs-btn { flex: 1 1 0; justify-content: center; }
 .vt-sheet-pane .s-xfer-btns { display: flex; flex-wrap: wrap; gap: calc(var(--d) * 3); }
 .vt-sheet-host .vt-sheet-pane .rs-btn.s-save-slot { flex-direction: column; align-items: stretch; width: 100%; }
