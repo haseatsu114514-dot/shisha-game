@@ -173,6 +173,22 @@
       "chrome": "playwright"
     },
     {
+      "id": "flavor-card",
+      "title": "Tournament flavor card data, layout and canvas rendering (#4793)",
+      "kind": "quick",
+      "run": ["node --experimental-vm-modules remake/test/flavor_card.mjs"]
+    },
+    {
+      "id": "flavor-card-browser",
+      "title": "Flavor card from the result and chapter-clear screens: templates, PNG save, Web Share and X fallback",
+      "kind": "browser",
+      "weight": 1,
+      "timeout": 5,
+      "paths": ["remake/js/craft/flavor-card.js", "remake/js/craft/flavor-card-share.js", "remake/js/core/share-image.js", "remake/js/craft/result-save.js", "remake/js/chapters/ch1.js", "remake/css/look-vertical-result.css", "remake/css/look-vertical-sheet.css", "remake/test/browser/flavor_card.mjs"],
+      "run": ["node remake/test/browser/flavor_card.mjs"],
+      "chrome": "playwright"
+    },
+    {
       "id": "chapter-cards",
       "title": "Chapter 4/5 card DOM equivalence",
       "kind": "quick",
