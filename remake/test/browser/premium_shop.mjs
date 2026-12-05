@@ -1,5 +1,6 @@
 // VOL08: 柚ヶ谷店・東京店の機材タブに高級機材と家シーシャの台が並び、詳細で実際に効く値を見せる。
 // 購入は1台だけ・SAVE/LOADで二重にならない。地元の1階の品揃えは変えない。
+// 炭は消耗品なので、どの店でも今の章までに出た炭を並べる（PRO の炭は第3章から新発売・COAL04〜05）。
 import assert from "node:assert/strict";
 import { suite } from "./support.mjs";
 
@@ -23,7 +24,8 @@ await suite("premium-shop", async check => {
     await page.evaluate(() => P.open({ branch: "widehanga" }));
     await page.locator('[data-tab="equip"]').click();
     const ids = await rowIds(page);
-    for (const id of ["kumogama_phunnel", "dense_flat_charcoal", "stand_stainless"]) assert(ids.includes(id), `${id} は柚ヶ谷店に並ぶ`);
+    for (const id of ["kumogama_phunnel", "stand_stainless", "flat_charcoal", "cube_charcoal"]) assert(ids.includes(id), `${id} は柚ヶ谷店に並ぶ`);
+    for (const id of ["dense_flat_charcoal", "dense_cube_charcoal"]) assert(!ids.includes(id), `${id} は第3章からなので第2章の柚ヶ谷店に並ばない`);
     for (const id of ["lotos_plus", "stand_walnut", "stand_custom", "pipe_middle", "home_rig_pro"]) assert(!ids.includes(id), `${id} は柚ヶ谷店に並ばない`);
     assert.match(await page.locator('[data-test="detail-stand_stainless"] .shop-feature-tags').innerText(), /家シーシャ1回で熟練度の経験値7/);
     await tap(page, "detail-stand_stainless");
@@ -48,7 +50,7 @@ await suite("premium-shop", async check => {
     await page.evaluate(() => P.open({ branch: "tokyo" }));
     await page.locator('[data-tab="equip"]').click();
     const ids = await rowIds(page);
-    for (const id of ["lotos_plus", "stand_walnut", "stand_custom", "kumogama_phunnel"]) assert(ids.includes(id), `${id} は東京店に並ぶ`);
+    for (const id of ["lotos_plus", "stand_walnut", "stand_custom", "kumogama_phunnel", "dense_flat_charcoal", "dense_cube_charcoal"]) assert(ids.includes(id), `${id} は東京店に並ぶ`);
     await tap(page, "detail-lotos_plus");
     const guide = page.locator(".shop-detail .equipment-guide");
     assert.match(await guide.innerText(), /アルミ不要/);
@@ -62,7 +64,9 @@ await suite("premium-shop", async check => {
     await page.locator('[data-test="shop-enter"]').click();
     await page.locator('[data-tab="equip"]').click();
     const ids = await rowIds(page);
-    assert.equal(ids.length, 8, "地元の1階の機材は第1章の8点のまま");
-    assert(!ids.some(id => ["kumogama_phunnel", "lotos_plus", "dense_flat_charcoal", "stand_stainless", "stand_walnut", "stand_custom"].includes(id)));
+    const proCoals = ["dense_flat_charcoal", "dense_cube_charcoal"];
+    for (const id of proCoals) assert(ids.includes(id), `${id} は第3章からどの店にも並ぶ`);
+    assert.equal(ids.filter(id => !proCoals.includes(id)).length, 8, "地元の1階の機材（PRO の炭のほか）は第1章の8点のまま");
+    assert(!ids.some(id => ["kumogama_phunnel", "lotos_plus", "stand_stainless", "stand_walnut", "stand_custom"].includes(id)));
   });
 });

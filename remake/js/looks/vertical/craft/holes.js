@@ -79,11 +79,11 @@ export const holesView = {
   create({ hold, relay, icon }) {
     const marks = el("div.vtc-foil-plane", {
       html: '<svg class="vtc-foil-marks" viewBox="-100 -100 200 200" aria-hidden="true"><g></g><g></g></svg>'
-        + '<svg class="vtc-foil-live" viewBox="-100 -100 200 200" aria-hidden="true"><circle class="vtc-grow" r="0"/><circle class="vtc-tip-glow" r="5.2" style="display: none"/><circle class="vtc-tip" r="5.2" style="display: none"/></svg>',
+        + `<svg class="vtc-foil-live" viewBox="-100 -100 200 200" aria-hidden="true"><circle class="vtc-grow" r="0"/><circle class="vtc-tip-glow" r="5.2" style="display: none"/><circle class="vtc-tip" r="5.2" style="display: none"/><g class="vtc-needle" style="display: none"><g class="vtc-needle-tool" transform="rotate(32) translate(0 -5) scale(.27) translate(-50 -92)">${NEEDLE_SHAPE}</g></g></svg>`,
     });
     const [svg, liveSvg] = marks.children;
     const [holeLayer, markerLayer] = svg.children;
-    const [grow, tipGlow, tip] = liveSvg.children;
+    const [grow, tipGlow, tip, needle] = liveSvg.children;
     const dots = el("div.vtc-foil-dots"); // 前回の穴の開け直しで押す穴
     const judges = el("div.vtc-judges", { "aria-live": "polite", dataset: { test: "vt-holes-judge" } });
     const foil = el("div.vtc-foil", { dataset: { test: "vt-holes-foil" } }, [el("img", { src: FOIL, alt: "", draggable: "false" }), marks, dots, judges]);
@@ -132,15 +132,18 @@ export const holesView = {
       const display = showTip ? "" : "none";
       if (tip.style.display !== display) tip.style.display = display;
       if (tipGlow.style.display !== display) tipGlow.style.display = display;
+      if (needle.style.display !== display) needle.style.display = display;
       let cx = tip.getAttribute("cx") || "0", cy = tip.getAttribute("cy") || "0";
       if (showTip) {
         const [x, y] = snapshot && Number.isFinite(snapshot.x) ? [snapshot.x, snapshot.y] : at(cursor);
         cx = fixed(x); cy = fixed(y);
         attr(tip, "cx", cx); attr(tip, "cy", cy);
         attr(tipGlow, "cx", cx); attr(tipGlow, "cy", cy);
+        attr(needle, "transform", `translate(${cx} ${cy})`);
         const resting = snapshot && typeof snapshot.resting === "boolean" ? snapshot.resting : cursor.classList.contains("resting");
         if (tip.classList.contains("resting") !== resting) tip.classList.toggle("resting", resting);
         if (tipGlow.classList.contains("resting") !== resting) tipGlow.classList.toggle("resting", resting);
+        if (needle.classList.contains("resting") !== resting) needle.classList.toggle("resting", resting);
       }
       const pressing = showTip && (snapshot && typeof snapshot.pressing === "boolean" ? snapshot.pressing : cursor.classList.contains("pressing"));
       if (pressing && !pressedAt) pressedAt = now;
@@ -344,6 +347,7 @@ export const holesView = {
           cancelAnimationFrame(raf); raf = 0; pressedAt = 0;
           tip.style.display = "none";
           tipGlow.style.display = "none";
+          needle.style.display = "none";
           attr(grow, "r", "0");
         }
         ctrl.dataset.phase = pic.dataset.phase = phase;

@@ -354,6 +354,10 @@
 .vtc-foil-live .vtc-tip { fill: none; stroke: #5ee6ff; stroke-width: 1.6; transition: opacity 0.12s; } .vtc-foil-live .vtc-tip.resting { opacity: 0.45; }
 .vtc-foil-live .vtc-grow { fill: #0b0812; stroke: #fff; stroke-width: 0.8; } .vtc-foil-live .vtc-grow.good { stroke: #ffe2a6; stroke-width: 1.6; }
 .vtc-foil-live .vtc-grow.over { stroke: #ff6b5e; stroke-width: 1.4; }
+/* 描画更新は軽量な live SVG に集めつつ、main 側の針の道具を残す。 */
+.vtc-needle { --needle-ink: #102637; --needle-cyan: #5ee6ff; }
+.vtc-needle.resting { opacity: 0.85; }
+.vtc-needle-tool { fill: var(--needle-cyan); stroke: var(--needle-ink); stroke-width: 6; stroke-linejoin: round; paint-order: stroke fill; }
 /* 前回の穴の開け直し: 押した穴は開け直す印（金の輪） */
 .vtc-redo { position: absolute; width: 10%; height: 10%; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center; touch-action: manipulation; }
 .vtc-redo i { width: 30%; height: 30%; border-radius: 50%; background: #0b0812; box-shadow: 0 0 0 calc(0.15 * var(--u)) #fbf4e0; }

@@ -145,6 +145,8 @@ function waitForBenchAssets(b, task, assets = task, notice = true) {
   b.pendingAssets = (b.pendingAssets || 0) + 1;
   b.root.inert = true;
   b.root.setAttribute("aria-busy", "true");
+  // 作りパート内の素材待ちに漫画つきロード画面は出さない（2026-12-04 正本／2026-12-05 #4821 仕様訂正）。
+  // 待ちが長いときだけ、従来の小さい表示を出す。
   if (notice && !b.loadingTimer && !b.loading) b.loadingTimer = setTimeout(() => {
     b.loadingTimer = null;
     if (!b.pendingAssets || !b.root.isConnected) return;

@@ -34,15 +34,15 @@ assert.equal(carry.flagVerdict("seenDemo"), "carry");
 const root = new URL("../../", import.meta.url);
 const copy = (v) => JSON.parse(JSON.stringify(v));
 
-// ---------------------------------------------------------------- A. SCHEMA 31 と後方互換
+// ---------------------------------------------------------------- A. SCHEMA 32 と後方互換
 {
-  assert.equal(SCHEMA, 31);
+  assert.equal(SCHEMA, 32);
   const newlyMigratedSource = newState();
   newlyMigratedSource.schema = 28;
   newlyMigratedSource.trpg.cleared = { "ordinary-cup": { ending: "test", plays: 1, chapter: 2, day: 4, gm: "sai", participants: ["hajime"] } };
   localStorage.setItem(SAVE_KEY, JSON.stringify(newlyMigratedSource));
   const migrated = load();
-  assert.equal(migrated.schema, 31);
+  assert.equal(migrated.schema, 32);
   assert.deepEqual(migrated.trpg.cleared, newlyMigratedSource.trpg.cleared, "28からリプレイを作り足さない");
   // 31: 限定台くじのくじ券（KJ05・1枚で1回10,000円）とアワードの無料券（#4619・くじごとの枚数）を、どのくじにも使える1つのくじ券
   // （1枚500円分・GCH25）にまとめる。昔の1枚の値打ち＝その時の1回の値段÷500円（くじ券20・シーシャくじ1・機材くじ2・特注台くじ10）。
@@ -71,6 +71,8 @@ const copy = (v) => JSON.parse(JSON.stringify(v));
   tickets.kujiTickets = 7;
   localStorage.setItem(SAVE_KEY, JSON.stringify(tickets));
   assert.equal(load().kujiTickets, 7, "31からは枚数のまま");
+  // 32: 炭は消耗品（COAL01）。持っていた炭は1種類につき1箱分の個数（細かい確認は coal_stock.mjs）
+  assert.deepEqual({ ...load().coalStock }, Object.fromEntries(["flat_charcoal"].filter((id) => tickets.owned.includes(id)).map((id) => [id, 54])));
   const fresh = newState();
   assert.equal(fresh.cycle, 1);
   assert.equal(typeof fresh.cycleId, "string");
@@ -280,7 +282,7 @@ const copy = (v) => JSON.parse(JSON.stringify(v));
 
   const pkg = buildCarryPackage(s);
   const allowed = ["stats", "statXp", "money", "flavors", "flavorStock", "flavorMastery", "flavorLessons",
-    "recipes", "goods", "kuji", "kujiTickets", "reel", "best", "owned", "equip", "keepsakes", "trpg", "flags"]; // kujiTickets: くじ券（GCH25・アワードの報酬など）
+    "recipes", "goods", "kuji", "kujiTickets", "coalStock", "reel", "best", "owned", "equip", "keepsakes", "trpg", "flags"]; // kujiTickets: くじ券（GCH25・アワードの報酬など）。coalStock: 炭の在庫（COAL01・葉の在庫と同じく持ち越す）
   assert.deepEqual(Object.keys(pkg).sort(), [...allowed].sort());
   assert.ok(!("_brand_new_unclassified" in pkg), "未知のトップレベルキーは引き継がない");
 

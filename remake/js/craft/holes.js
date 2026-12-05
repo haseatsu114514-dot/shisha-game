@@ -29,7 +29,7 @@ export { RINGS } from "./holes_logic.js";
  * timeLimit: 時間評価の秒（レッスンは lessonTimeLimit）／perfectDeg・goodDeg: EXCELLENT・GOOD の判定幅（基準角の度）
  * lessonSlow・lessonPerfect・lessonGood: レッスンで針をゆっくり・幅を広くする倍率
  */
-export const HOLES_TUNING = { timeLimit: 32, lessonTimeLimit: 48, perfectDeg: 4.2, goodDeg: 11, lessonSlow: 1.3, lessonPerfect: 1.5, lessonGood: 1.3 };
+export const HOLES_TUNING = { timeLimit: 32, lessonTimeLimit: 48, perfectDeg: 3.6, goodDeg: 11, lessonSlow: 1.3, lessonPerfect: 1.5, lessonGood: 1.3 };
 // リングが埋まってから次のリング（最後なら結果）へ自動で進むまで（CRN02）。完成の演出を見せる間。
 const RING_ADVANCE_MS = 600;
 const DEG = Math.PI / 180;

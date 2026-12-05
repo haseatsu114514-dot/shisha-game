@@ -244,8 +244,8 @@ const META = (over = {}) => ({
   const title = await loadTitle(fx);
   title.showTitle();
   await flush();
-  const btn = findByTest(fx.screens.at(-1).root, "title-next-cycle");
-  assert.ok(btn, "解放済みではボタンが出る");
+  const btn = findByTest(fx.screens[0].root, "title-next-cycle");
+  assert.ok(btn, "解放済みでは最初の表示から周回ボタンがそろう");
   assert.equal(findByClass(btn, "ti-ja").text, "3周目をはじめる");
   // 並び順: NEW GAME の次
   const menu = findByClass(fx.screens.at(-1).root, "title-menu");
@@ -286,7 +286,7 @@ const META = (over = {}) => ({
   const statsInput = findByTest(fx.modalCalls[0].args.body, "cycle-group-stats");
   const statsRow = fx.modalCalls[0].args.body.children.find(row => row.children.includes(statsInput));
   const [statsLabel, statsNote] = statsRow.children[0].children;
-  assert.equal(statsLabel, "能力・経験値・授業");
+  assert.equal(statsLabel, "能力・経験値・心得の盤");
   assert.match(statsNote.children[1], /引き継ぐと大会の相手も強くなります（第3・4章）/);
   itemsInput.checked = false;
   itemsInput.onchange({ target: itemsInput });

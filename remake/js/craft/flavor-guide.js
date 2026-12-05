@@ -1,22 +1,27 @@
-// 選択画面の基本情報は熟練度に関係なく開示。強さと品質、素材と仕上がりを分ける。
+// 葉の情報は熟練度で分かっていく（買ったばかりはざっくり。craft/flavor-knowledge.js・2026-12-04 FMI01〜03）。強さと品質、素材と仕上がりを分ける。
 import { state } from "../core/state.js";
 import { DB } from "../core/data.js";
 import { floralLayers } from "../core/growth-effects.js";
 import { el, clamp } from "../core/util.js";
-import { flavorFeatures, forecastExpression, mixExpression } from "./flavor-profile.js";
+import { forecastExpression, mixExpression } from "./flavor-profile.js";
+import { flavorKnowledge } from "./flavor-knowledge.js";
+import { masteryLevel } from "../core/flavor-mastery.js";
 import { compareEquipment, equipSpecOf, flavorThermalGuide } from "./temperature-model.js";
 import { coalWarmth } from "./coals.js";
 
 const strength = value => value < 3 ? "控えめ" : value < 6 ? "中ほど" : "強め";
 const format = value => String(Math.round(clamp(value, 0, 10) * 10) / 10);
+/** 葉を、いまの熟練度で分かる分だけ読む。level を渡さなければ今のセーブの熟練度。 */
+const knowledgeOf = (flavor, level) => flavorKnowledge(flavor, level ?? masteryLevel(state, flavor?.id, DB.flavorById));
 
-/** 葉の特徴は一本、予想は区間。数値と文字でも読めるため色に依存しない。 */
-export function flavorAxes(axes, { forecast = false } = {}) {
-  return el(`div.flavor-axes${forecast ? ".is-forecast" : ""}`, axes.map(axis => {
-    const low = clamp(forecast ? axis.low : axis.value, 0, 10);
-    const high = clamp(forecast ? axis.high : axis.value, low, 10);
-    const range = forecast ? `${format(low)}〜${format(high)}` : format(high);
-    const description = `${axis.label}：${range} / 10${forecast ? "（予想）" : `・${strength(high)}`}`;
+/** 葉の特徴は一本、予想は区間。まだ使い慣れていない葉の特徴は「だいたい」の区間（rough）。数値と文字でも読めるため色に依存しない。 */
+export function flavorAxes(axes, { forecast = false, rough = false } = {}) {
+  const ranged = forecast || rough;
+  return el(`div.flavor-axes${ranged ? ".is-forecast" : ""}${rough ? ".is-rough" : ""}`, axes.map(axis => {
+    const low = clamp(ranged ? axis.low : axis.value, 0, 10);
+    const high = clamp(ranged ? axis.high : axis.value, low, 10);
+    const range = ranged ? `${format(low)}〜${format(high)}` : format(high);
+    const description = `${axis.label}：${range} / 10${forecast ? "（予想）" : rough ? "（だいたい）" : `・${strength(high)}`}`;
     return el("div.flavor-axis", { dataset: { axis: axis.key } }, [
       el("span.flavor-axis-label", { text: axis.label }),
       el("span.flavor-axis-track", {
@@ -29,8 +34,9 @@ export function flavorAxes(axes, { forecast = false } = {}) {
   }));
 }
 
-export function flavorTags(flavor) {
-  return flavorFeatures(flavor).tags.slice(0, 2).join("・");
+/** 一覧の札に出す特徴（買ったばかりは1つだけ）。 */
+export function flavorTags(flavor, level) {
+  return knowledgeOf(flavor, level).tags.join("・");
 }
 
 /** 予想の区間と区別し、実際に提供した温度から読む一本の棒。品質点にはしない。 */
@@ -46,19 +52,36 @@ export function actualExpressionCard(cs, temp) {
   ]);
 }
 
-export function flavorFeatureCard(flavor, { description = "", makerLabel = "" } = {}) {
-  const feature = flavorFeatures(flavor), thermal = flavorThermalGuide(flavor);
-  return el("section.flavor-feature-card", { dataset: { test: "flavor-feature-card" } }, [
-    el("div.flavor-guide-tags", feature.tags.map(text => el("span", { text }))),
-    flavorAxes(feature.axes),
-    el("p.flavor-guide-note", { text: feature.thermalNote || feature.heatNote }),
-    el("small.flavor-guide-caption", { text: "葉の特徴。棒は強さの目安で、品質点ではありません。" }),
+/**
+ * 葉の特徴の札。熟練度（level・★1〜5）で分かっている分だけ見せる（flavor-knowledge.js）。
+ * ★1はざっくり（特徴1つ・強さは3つの幅・熱の合わせ方は分からない）。★が上がるごとに、熱の合わせ方→正確な強さと適温幅→得意な温度帯（耐熱・温度で変わる表情）→葉の持ち。
+ */
+export function flavorFeatureCard(flavor, { description = "", makerLabel = "", level } = {}) {
+  const know = knowledgeOf(flavor, level), thermal = flavorThermalGuide(flavor);
+  const effect = know.level > 1
+    ? `熟練の効き目（この葉だけで作った時）：香り +${know.effect.aroma.toFixed(1)}・大会点 +${know.effect.tournament.toFixed(1)}`
+    : "熟練の効き目は、使い込むと香りと大会点に出てくる";
+  return el("section.flavor-feature-card", { dataset: { test: "flavor-feature-card", level: String(know.level) } }, [
+    el("p.flavor-guide-stage", { dataset: { test: "flavor-stage" }, text: know.stage }),
+    know.tags.length ? el("div.flavor-guide-tags", know.tags.map(text => el("span", { text }))) : null,
+    flavorAxes(know.axes, { rough: know.rough }),
+    el("p.flavor-guide-note", { dataset: { test: "flavor-heat-note" }, text: know.heatNote || "熱の合わせ方は、まだ分からない。使って確かめよう" }),
+    know.tempBand ? el("p.flavor-guide-note", { dataset: { test: "flavor-temp-band" }, text: know.tempBand }) : null,
+    know.thermalNote ? el("p.flavor-guide-note", { dataset: { test: "flavor-thermal-note" }, text: know.thermalNote }) : null,
+    el("small.flavor-guide-caption", { text: know.rough
+      ? "葉の特徴。使い慣れていないので強さはだいたい。品質点ではありません。"
+      : "葉の特徴。棒は強さの目安で、品質点ではありません。" }),
+    el("p.flavor-guide-next", { dataset: { test: "flavor-next" }, text: know.next
+      ? `熟練度★${know.next.level}で：${know.next.text}が分かる`
+      : "この葉のことは、ひととおり分かった" }),
     el("details.flavor-guide-more", [
       el("summary", { text: "香り・メーカーの特徴" }),
       description ? el("p", { text: description }) : null,
       el("p", { text: "甘い香り・お菓子感は香りの系統。感じる甘さは配合と加熱で変わります。" }),
-      thermal ? el("p", { dataset: { test: "shop-flavor-guide" }, text: `${makerLabel || thermal.makerLabel} ／ 適温幅：${thermal.widthLabel}` }) : null,
-      thermal?.traitLabel ? el("p", { text: thermal.traitLabel }) : null,
+      thermal ? el("p", { dataset: { test: "shop-flavor-guide" }, text: `${makerLabel || thermal.makerLabel} ／ 適温幅：${know.width || "熟練度★3で分かる"}` }) : null,
+      know.trait ? el("p", { text: know.trait }) : null,
+      know.life ? el("p", { dataset: { test: "flavor-life" }, text: `葉の持ち：${know.life}` }) : null,
+      el("p", { dataset: { test: "flavor-effect" }, text: effect }),
     ]),
   ]);
 }
@@ -88,7 +111,7 @@ export function mixForecastCard(cs, { precision = 0, mastery, aroma } = {}) {
       aroma?.detail ? el("p", { text: aroma.detail }) : null,
       el("p", { text: `${forecast.note}。実際の仕上がりは加熱で変わります。` }),
       el("p", { text: "棒が長いほど強い傾向。品質の高さではありません。使い慣れた葉ほど予想幅が絞れます。" }),
-      mastery ? el("p", { text: "熟練は使った量の比率で、香りの再現・予測・大会点に効きます。葉の基本情報は最初から見られます。" }) : null,
+      mastery ? el("p", { text: "熟練は使った量の比率で、香りの再現・予測・大会点に効きます。使い込んだ葉ほど、特徴も詳しく分かります。" }) : null,
     ]),
   ];
   return el("div.flavor-forecast", { dataset: { test: "mix-forecast", precision: format(precision), expressive: String(forecast.expressive) } },
@@ -113,7 +136,8 @@ const EQUIPMENT_USE = {
   kumogama_phunnel: ["最大16g。適温幅がやや広い器", "多く詰めるほど蒸らしは長め"],
   lotos_plus: ["アルミ不要の全サイズ対応。熱が安定しやすい", "適温幅はタヌキッシュリッドより狭い"],
   dr_kemuri_proto_hmd: ["全サイズ対応。適温幅がやや広く、葉が傷んでも帯が狭まりにくい", "店では売っていない博士の試作品"],
-  dense_flat_charcoal: ["フラット炭より適温幅が少し広い", "炭を選べるのはキューブ炭を覚えてから"],
+  dense_flat_charcoal: ["フラット炭より熱が長持ちし、短い蒸らしでも温まる", "炭を選べるのはキューブ炭を覚えてから"],
+  dense_cube_charcoal: ["キューブ炭より熱が長持ちし、短い蒸らしでも温まる", "温度の上がりすぎに注意"],
 };
 
 export function equipmentUse(item) {
@@ -140,6 +164,10 @@ export function equipmentGuide(item, currentId, pieces) {
     const before = heat(current.id), after = heat(target.id);
     rows.push({ label: "3個の加熱", value: `×${before.power.toFixed(2)} → ×${after.power.toFixed(2)}` },
       { label: "上げ吸いの反応", value: `×${before.pullResponse.toFixed(2)} → ×${after.pullResponse.toFixed(2)}。大きいほど1口で熱が入る` });
+    // PRO（COAL02）: 蒸らしの温まりやすさと、提供後の冷え方（小さいほど熱が長持ち）
+    if (before.steamFactor !== after.steamFactor || before.coolFactor !== after.coolFactor) rows.push(
+      { label: "蒸らしの温まり", value: `×${before.steamFactor.toFixed(2)} → ×${after.steamFactor.toFixed(2)}。大きいほど短い蒸らしで温まる` },
+      { label: "提供後の冷え方", value: `×${before.coolFactor.toFixed(2)} → ×${after.coolFactor.toFixed(2)}。小さいほど熱が長持ち` });
   }
   return el("div.equipment-guide", [
     el("p", [el("b", { text: "得意 " }), guide.use]),

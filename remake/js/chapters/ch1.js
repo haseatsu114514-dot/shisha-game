@@ -58,6 +58,7 @@ import { outcomeOf, showStandings, resultCountdown, sensuCutin, resultTable, ch1
 import { drawRivalForm } from "./tournament-ballot.js";
 import { CH1_RIVALS, beginCh1Votes, castCh1Votes, isSakuraiVotes } from "../craft/ch1-votes.js";
 import { craftRecognition } from "../craft/recognition.js";
+import { flavorCardButton } from "../craft/flavor-card-share.js";
 import { playCh1Title } from "./ch1-title-motion.js";
 import { giveSumiRig, giveEarlyHomeRig } from "../daily/home-rig.js";
 import { judgeNaruMatch, naruMatchReviewLines } from "./naru-match.js";
@@ -173,6 +174,7 @@ async function openingPart() {
     } });
     if (state !== owner) return false;
     progress.introDone = true;
+    progress.nameLater = true; // 鉄仮面さんの通り名は講座の後に聞く冒頭（#4716 OPF06。core/title-art-unlock.js）
     save();
   }
   playBgm("tonari");
@@ -203,6 +205,16 @@ async function openingPart() {
     if (legacyLesson) await play("ch1_tutorial_oneesan", { bg: TONARI });
     else if (await serveFirstBrew(progress) === false) return false;
     progress.oneesanDone = true;
+    save();
+  }
+  // 鉄仮面さんの通り名とカットインは、スミさんの講座とお姉さんへの一台の後（#4716 OPF06。冒頭では奥の席の常連として名前を出さない）。
+  // 旧版の冒頭（名前とカットインを冒頭で出した版。nameLater の無い introDone）を通った保存には流さない。
+  if (!progress.nicknameDone) {
+    if (progress.nameLater && !flag("_intro_salaryman")) {
+      const result = await play("ch1_salaryman_nickname", { bg: TONARI });
+      if (result?.cancelled || state !== owner) return false;
+    }
+    progress.nicknameDone = true;
     save();
   }
   state.phase = "daily";
@@ -984,6 +996,8 @@ async function victory(cs) {
     save();
   }
   if (state !== owner) return;
+  // 章クリアの画面でフレーバーカードにする優勝の一台（#4793）。余韻の記録を消しても配合だけ残す。
+  if (v.voteMix) owner.tournament.winningMix = { ...v.voteMix };
   delete owner.tournament.victory;
   owner.phase = "aftermath";
   save();
@@ -1049,6 +1063,9 @@ export async function showClear() {
     prefix: "end",
     onTitle: () => location.reload(),
   });
+  // 章の節目に、優勝した一台のフレーバーカードを保存・共有できる（#4793）。配合の記録が無い旧保存では出さない。
+  const card = flavorCardButton({ mix: owner.tournament?.winningMix, event: "SMOKE CROWN CUP", milestone: "第1章クリア", test: "end-flavor-card" });
+  if (card) actions.splice(1, 0, card);
   const root = el("div.end-screen.clear.chapter-clear", [
     el("div.end-title", { text: "第1章 クリア" }),
     el("div.end-sub", { text: "SMOKE CROWN CUP 優勝 ── 勝ちは、始まりだった。" }),

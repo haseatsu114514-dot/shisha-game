@@ -15,7 +15,8 @@ import { speech } from "./tutorial.js";
 
 const ART = imgFileUrl("ui/vertical-craft/");
 // ボトルの絵（ui-bottle-open.webp 540×800）の中の形。inner＝ガラスの内側（底 y=755 から受け口のすぐ下 y=209 まで）。
-// rest＝ふだんの傾き、drain＝最大の傾き（度）。rim＝受け口の穴の手前の縁（水流はここから下は受け口の陰）
+// rest＝注ぐ時の傾き（蛇口の下に口が来る）、drain＝最大の傾き（度）。どちらも押していない間は 0（まっすぐ）に戻る。
+// rim＝受け口の穴の手前の縁（水流はここから下は受け口の陰）
 const BOTTLE = { w: 540, h: 800, cx: 270, base: 755, top: 209, pivot: [270, 790], mouth: [270, 32], rim: 50, rest: 8, drain: 34,
   inner: "M185 209 L187 223 L186 237 L183 251 L179 265 L173 279 L166 293 L157 307 L146 321 L135 335 L123 349 L114 363 L105 377 L99 391 L93 405 L89 419 L86 433 L84 447 L83 461 L83 475 L83 489 L83 503 L83 517 L82 531 L81 545 L79 559 L77 573 L72 587 L66 601 L58 615 L45 629 L30 643 L20 657 L21 671 L19 685 L20 699 L24 713 L31 727 L44 741 L63 755 L477 755 L496 741 L508 727 L515 713 L519 699 L520 685 L518 671 L520 657 L509 643 L495 629 L482 615 L473 601 L467 587 L463 573 L460 559 L458 545 L457 531 L457 517 L457 503 L457 489 L457 475 L456 461 L455 447 L453 433 L450 419 L446 405 L441 391 L434 377 L426 363 L416 349 L405 335 L393 321 L383 307 L373 293 L366 279 L360 265 L356 251 L354 237 L353 223 L354 209Z" };
 // 水量（本編の 0〜1）→ 絵の中の水面の高さ。肩の上（水量 0.8）で受け口の下まで満ちる（試作と同じ見せ方）
@@ -74,7 +75,7 @@ export const waterView = {
         <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c3d6db" stop-opacity="0.55"/><stop offset="0.4" stop-color="#fff" stop-opacity="0.92"/><stop offset="1" stop-color="#a8c4cc" stop-opacity="0.65"/></linearGradient></defs>
         <g clip-path="url(#${id})"><path class="vtc-w-body" fill="url(#${id}g)" d=""/><path class="vtc-w-deep" d=""/>
           <g class="vtc-w-bubbles">${"<circle r=\"0\"/>".repeat(12)}</g>
-          <path class="vtc-w-stream in" fill="url(#${id}s)" d=""/><path class="vtc-w-surf" d=""/><path class="vtc-w-level" d=""/></g></svg>
+          <path class="vtc-w-stream in" fill="url(#${id}s)" d=""/><path class="vtc-w-surf" d=""/><path class="vtc-w-level" d=""/><path class="vtc-w-target" d=""/></g></svg>
       <img class="vtc-glass" src="${ART}ui-bottle-open.webp" alt="" draggable="false">
       <svg class="vtc-bottle-svg fx" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><clipPath id="${id}f"><rect class="vtc-w-fxclip" x="-400" y="-900" width="${w + 800}" height="0"/></clipPath></defs>
         <g clip-path="url(#${id}f)"><path class="vtc-w-stream" fill="url(#${id}s)" d=""/></g><path class="vtc-w-spill" d=""/>
@@ -82,7 +83,6 @@ export const waterView = {
         <g class="vtc-w-guide"><g clip-path="url(#${id}guide)">
           <path class="vtc-w-band" d="M0 ${highY}H${w}V${lowY}H0Z"/>
           <path class="vtc-w-precise" d="M0 ${preciseTop}H${w}V${preciseBottom}H0Z"/>
-          <path class="vtc-w-target" d="M0 ${midY}H${w}"/>
           <path class="vtc-w-line2" d="M-40 ${lowY}H${w + 40}M-40 ${highY}H${w + 40}"/></g>
           <g class="vtc-w-mark" transform="translate(${BOTTLE_WALL(midY)[1] + 34} ${midY})"><rect x="0" y="-26" width="92" height="52" rx="26"/><text x="46" y="12">目安</text></g></g>
         <g clip-path="url(#${id})"><g class="vtc-w-drops">${"<circle r=\"0\"/>".repeat(7)}</g></g></svg>
@@ -107,7 +107,7 @@ export const waterView = {
     // ---- 水の揺れ（試作の stepWater と同じ動き。水量と注ぐ・こぼすは本編の画面から毎フレーム読む）
     const q = (c) => bottle.querySelector(c);
     const S = { h: new Float32Array(28), v: new Float32Array(28), ang: BOTTLE.rest, angV: 0, slope: 0, slopeV: 0, head: null, tail: null, bub: [], drops: [], spawn: 0, kick: 0, was: false,
-      glass: q(".vtc-glass"), clip: q(".vtc-w-clip"), body: q(".vtc-w-body"), deep: q(".vtc-w-deep"), surf: q(".vtc-w-surf"), level: q(".vtc-w-level"), stream: q(".fx .vtc-w-stream"), streamIn: q(".vtc-w-stream.in"),
+      glass: q(".vtc-glass"), clip: q(".vtc-w-clip"), body: q(".vtc-w-body"), deep: q(".vtc-w-deep"), surf: q(".vtc-w-surf"), level: q(".vtc-w-level"), targetLine: q(".vtc-w-target"), stream: q(".fx .vtc-w-stream"), streamIn: q(".vtc-w-stream.in"),
       spill: q(".vtc-w-spill"), fxClip: q(".vtc-w-fxclip"), band: q(".vtc-w-band"), guide: q(".vtc-w-guide"), mark: q(".vtc-w-mark"),
       bubEls: [...bottle.querySelectorAll(".vtc-w-bubbles circle")], dropEls: [...bottle.querySelectorAll(".vtc-w-drops circle")] };
     const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
@@ -157,17 +157,19 @@ export const waterView = {
       if (hot !== lastHot) { ok.classList.toggle("hot", hot); lastHot = hot; }
       step(dt, now, live);
       const moving = live.flow !== "stopped" || S.head != null || S.bub.length > 0 || S.drops.length > 0
-        || Math.abs(S.angV) > .02 || Math.abs(S.ang - BOTTLE.rest - (BOTTLE.drain - BOTTLE.rest) * live.tilt) > .02
+        || Math.abs(S.angV) > .02 || Math.abs(S.ang - targetAngle(live.flow, live.tilt)) > .02
         || Math.abs(S.slope) > .002 || Math.abs(S.slopeV) > .002
         || S.v.some(v => Math.abs(v) > .04) || S.h.some(h => Math.abs(h) > .04);
       idleFrames = moving ? 0 : idleFrames + 1;
       if (idleFrames < 2) raf = requestAnimationFrame(frame);
     }
+    // 傾きの行き先（度）: 注ぐ間は蛇口の下に口が来る傾き、こぼす間は本編の排水の強さと同じ傾き、どちらも押していない間はまっすぐ（0）。
+    const targetAngle = (flow, tilt) => flow === "pour" ? BOTTLE.rest
+      : flow === "drain" ? BOTTLE.rest + (BOTTLE.drain - BOTTLE.rest) * tilt : 0;
     function step(dt, now, { level: wl, flow, tilt }) {
       const N = 28, DX = BOTTLE.w / (N - 1), still = !!motion?.matches;
       const pouring = flow === "pour", draining = flow === "drain";
-      // 本編が長押しに応じて増やした排水の強さを、同じ傾きで伝える。
-      const target = BOTTLE.rest + (BOTTLE.drain - BOTTLE.rest) * tilt, av0 = S.angV;
+      const target = targetAngle(flow, tilt), av0 = S.angV;
       S.angV += ((target - S.ang) * 70 - S.angV * 15) * dt; S.ang += S.angV * dt;
       const ang = S.ang;
       const yLocal = waterY(wl), [axisX, level] = tiltPoint(BOTTLE.cx, yLocal, ang);
@@ -223,6 +225,9 @@ export const waterView = {
       if (!deepOffsetSet) { attr(S.deep, "transform", "translate(0 18)"); deepOffsetSet = true; }
       attr(S.surf, "d", shown ? top : "");
       attr(S.level, "d", shown ? `M0 ${level}H${BOTTLE.w}` : "");
+      // 黄色い目標線はボトルと一緒に傾けず、画面に対して水平に、水量が目安の真ん中の時の水面の高さへ引く。
+      // 水面がこの線に重なれば理想の水位（採点の precise の真ん中）だと目で分かる。
+      attr(S.targetLine, "d", `M0 ${tiltPoint(BOTTLE.cx, midY, ang)[1].toFixed(1)}H${BOTTLE.w}`);
       // 水流（上が少し太く、下へ細る。わずかに揺れる）
       if (S.head != null && S.head - S.tail > 4) {
         const t = now / 1000, wob = (yy) => Math.sin(t * 19 + yy * 0.045) * 1.6 + Math.sin(t * 31 + yy * 0.09) * 0.8, y0 = S.tail, y1 = S.head, seg = 6;

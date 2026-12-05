@@ -4,6 +4,7 @@
 import { el } from "../../core/util.js";
 import { mirrorBackground, textOf, shown, placeOf, cssUrl } from "./frame.js";
 import { readHud, menuChip } from "./hud.js";
+import { SE } from "../../core/audio.js";
 
 /** いま写す画面と、その中の部品の読み方。 */
 function liveMenu() {
@@ -120,7 +121,10 @@ export function createMenuScene(frame) {
   function move(by) {
     const list = choicesOf(liveMenu());
     if (!list.length) return;
+    const before = pick;
     pick = (pick + by + list.length) % list.length;
+    // 十字キーで選んでいる札を動かした時の小さな音（決定の音とは別。#4716 2026-12-04 オーナー「カーソル移動にもちょっとした効果音」）
+    if (pick !== before) SE.uiCursor?.();
     renderPick();
     sync();
   }

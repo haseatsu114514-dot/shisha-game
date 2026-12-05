@@ -6,6 +6,8 @@ import { FLAVORS } from "../../../daily/tonari-floor-data.js";
 import { GENRES } from "./art.js";
 import { heatPreference, makerOfFlavor, MAKER_SPECS, usesCraftEquipment } from "../../../craft/temperature-model.js";
 import { sessionAtBench } from "../../../craft/session.js";
+import { state } from "../../../core/state.js";
+import { masteryLevel } from "../../../core/flavor-mastery.js";
 import { mixHeatPlan } from "./equipment.js";
 
 const shelfState = new WeakMap();
@@ -138,11 +140,13 @@ export const mixView = {
             const pack = packageCrop(row);
             const badge = el("b.vtc-leaf-grams");
             const tile = el("button.vtc-leaf", { type: "button", "aria-label": `${name}を1g足す`, "aria-pressed": "false",
-              dataset: { test: "vt-mix-select-" + id } }, [pack, el("span", { text: name }), el("span.vtc-leaf-tags", families.map(key => genre(key, false))), badge]);
+              dataset: { test: "vt-mix-select-" + id } }, [pack, el("span.vtc-leaf-name", { text: name }), el("span.vtc-leaf-tags", families.map(key => genre(key, false))), badge]);
             const info = proxy(row.querySelector(".fr-feature"));
             const note = row.querySelector(".fr-reg, .fr-stock, .fr-name > small");
             const leaf = DB.flavorById[id], maker = makerOfFlavor(id);
-            if (note) info.append(el("small", { text: [note.textContent, craft && heatPreference(leaf?.heat_tolerance) + "向き"].filter(Boolean).join(" · ") }));
+            // 熱の向きは熟練度★2から分かる（FMI01・craft/flavor-knowledge.js）
+            const heatKnown = masteryLevel(state, id, DB.flavorById) >= 2;
+            if (note) info.append(el("small", { text: [note.textContent, craft && heatKnown && heatPreference(leaf?.heat_tolerance) + "向き"].filter(Boolean).join(" · ") }));
             const [minusSource, plusSource] = row.querySelectorAll(".fr-btn");
             const minus = proxy(minusSource, true), plus = proxy(plusSource, true);
             const item = { id, maker, families, tile, info, minus, plus, badge, amount: el("b"), liveAmount: row.querySelector(".fr-g") };

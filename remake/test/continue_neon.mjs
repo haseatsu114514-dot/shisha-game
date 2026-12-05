@@ -228,10 +228,12 @@ try {
       return prepareContinueScript(SUMI_CONTINUE_SCRIPTS[0], normalizeContinueContext(context));
     }, { reason, rank: 3, parts: { heat: 42, holes: 60 }, completedParts: ["holes", "heat"], lossOrdinal, sameReasonOrdinal: lossOrdinal });
     assert.equal(first, script.cues[0].text, "the first caption is the script line, whatever the reason");
-    await page.clock.runFor(2500);
+    // 2行目は台本の秒の少し後に読む（初回は1.8秒・短縮は5秒。#4716 短縮もカウントに合わせて進む）
+    const second = Math.round((script.cues[1].at + .7) * 1000);
+    await page.clock.runFor(second);
     assert.equal(await page.locator(".go-speech-text").textContent(), script.cues[1].text);
     assert.notEqual(await page.locator(".gameover").getAttribute("data-quiet"), "true", "the opening keeps its normal sound level");
-    await page.clock.runFor(14500);
+    await page.clock.runFor(17000 - second);
     assert.equal(await page.locator(".gameover").getAttribute("data-quiet"), "true", "first and shortened repeat scripts both enter the quiet second half");
     assert.equal(await page.locator(".go-speech-text").textContent(), script.cues.at(-1).text);
     assert.equal((await reading()).count, "3");

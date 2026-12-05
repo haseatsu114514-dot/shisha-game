@@ -71,6 +71,9 @@
 .pk-host { position: absolute; z-index: 3; left: 0; top: 0; width: 720px; height: 840px; transform-origin: 0 0; pointer-events: none; --font: var(--gothic); }
 .pk-scene { position: absolute; inset: 0; overflow: hidden; border-radius: 36px; box-shadow: 0 30px 60px #0009; }
 .pk-scene .mo-pk-machine { left: 20px; top: 20px; width: 680px; height: 790px; }
+/* 撮影中は空いている操作欄で、プリ機と同じ倍率のカウントを表示する。 */
+.pk-count-slot { --font: var(--gothic); position: absolute; z-index: 4; right: 4%; top: var(--pk-count-edge); width: 168px; height: 0; scale: var(--pk-scale); transform-origin: top right; pointer-events: none; }
+.pk-count-slot .mo-pk-count { top: auto; bottom: 0; transform-origin: center bottom; }
 .pk-stage::before { content: ""; position: absolute; inset: 0; z-index: 2; background: radial-gradient(ellipse at 50% 45%, #ff6db355, #1a0f1df2 70%); opacity: 0; transition: opacity 0.4s ease; pointer-events: none; }
 .phone:is([data-pk-view="machine"], [data-pk-view="sheet"]) .pk-stage::before { opacity: 1; }
 .phone:is([data-pk-view="machine"], [data-pk-view="sheet"]) :is(.pk-ageha, .pk-head) { opacity: 0; }

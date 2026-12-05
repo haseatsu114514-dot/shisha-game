@@ -303,7 +303,9 @@ function start() {
       return { y: bottom, dialogue: true };
     }
     if (sceneName === "sheet" && !["menu", "shop"].includes(scene.kind)) return null;
-    if (!["map", "menu", "board", "craft", "sheet"].includes(sceneName) &&
+    // 読了後、次の画面が開くまで背景だけの間にも、終わったイベントの札を出す。
+    const betweenScenes = sceneName === "cover" && gap && !document.body.matches(".in-vn, .vn-open");
+    if (!betweenScenes && !["map", "menu", "board", "craft", "sheet"].includes(sceneName) &&
         !(sceneName === "" && document.getElementById("stage")?.dataset.portraitScene)) return null;
     const unit = frame.affinityLayer.getBoundingClientRect().width / 39;
     return { y: frame.hud.getBoundingClientRect().bottom + 0.8 * unit, dialogue: false };

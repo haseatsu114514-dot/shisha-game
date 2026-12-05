@@ -66,6 +66,7 @@ await suite('craft-phone-layout', async check => {
       Object.assign(state.flags, { _coal_cube_learned: true, _coal_four_unlocked: true,
         seenStepIntro: { setup: true, water: true, mix: true, pack: true, place: true, timer: true, steam: true } });
       for (const id of ['hagal_80beat', 'tanukish_lid', 'cube_charcoal']) if (!state.owned.includes(id)) state.owned.push(id);
+      state.coalStock = { ...state.coalStock, cube_charcoal: 36 }; // 炭は在庫の個数で持つ（COAL01）。キューブ炭を1箱
       state.flavorStock = { double_apple: 50, mint: 50, blueberry: 50, lemon: 50, lime: 50 };
       state.flavors = ['double_apple', 'mint', 'blueberry', 'lemon', 'lime'];
       const [S, steps, water, holes, heat, steam, pull, common, practice] = await Promise.all(['session', 'steps', 'water-view', 'holes', 'heat', 'steam', 'pull', 'common', 'practice']

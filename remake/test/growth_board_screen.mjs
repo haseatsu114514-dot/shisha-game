@@ -160,55 +160,57 @@ let scenario = (await openScenario()).done;
 button("B3").click();
 assert.equal(button("B3").dataset.status, "short");
 assert.match(stateLine(), /あと1つ要る（所持2／このマスに使える0）/);
-assert.match(stateLine(), /色火は台座用に確保中/);
+assert.match(stateLine(), /色火は色のマス用に確保中/);
 assert.doesNotMatch(stateLine(), /あと-/);
 await closeScenario(scenario);
 
 Object.assign(g, { nodes: [], paid: {}, hidane: { any: 20, body: 0, sense: 0, wisdom: 0 }, earned: 20, target: "K07" });
 s.chapter = 2;
 scenario = (await openScenario()).done;
-// 「空気を読む」は v14（SBD149）で色の台座のすぐ隣へ（授業と入れ替え）: 紋から 能力3＋台座1＋スキル5＝火種9
-assert.match(targetLine(), /火種9・色の台座1（色火あと1）/);
+// 「空気を読む」は v14（SBD149）で色の台座のすぐ隣へ（人のマスと入れ替え）: 紋から 能力3＋色のマス1＋スキル5＝火種9
+assert.match(targetLine(), /火種9・色のマス1（色火あと1）/);
 root.querySelector('[data-test="board-towards"]').click();
 assert.deepEqual(["B3", "B6", "B9"].map(id => button(id).dataset.status), ["pending", "pending", "pending"]);
 assert.equal(whiteFire(), 17);
-assert.match(targetLine(), /火種6・色の台座1（色火あと1）・次は色火が足りない/);
+assert.match(targetLine(), /火種6・色のマス1（色火あと1）・次は色火が足りない/);
 button("B9").click(); root.querySelector('[data-test="board-undo"]').click();
 assert.equal(whiteFire(), 18, "Undo returns the provisional payment");
 button("K07").click();
-assert.match(targetLine(), /火種7・色の台座1（色火あと1）/);
+assert.match(targetLine(), /火種7・色のマス1（色火あと1）/);
 root.querySelector('[data-test="board-towards"]').click();
 root.querySelector('[data-test="board-decide"]').click(); await scenario;
 assert.deepEqual(g.nodes, ["B3", "B6", "B9"], "The already-paid path stays committed");
 scenario = (await openScenario()).done;
 assert.equal(whiteFire(), 17);
-assert.match(targetLine(), /火種6・色の台座1（色火あと1）/);
+assert.match(targetLine(), /火種6・色のマス1（色火あと1）/);
 await closeScenario(scenario);
 
 s.chapter = 1; g.ringsOpen = 1;
 scenario = (await openScenario()).done;
-assert.match(targetLine(), /火種6・色の台座1（色火あと1）・次は結界の先/);
+// 盤は章で閉じない（SBD159）: 第1章でも「結界の先」にはならず、足りないのは色の火だけ
+assert.match(targetLine(), /火種6・色のマス1（色火あと1）・次は色火が足りない/);
+assert.equal(root.querySelector('[data-test="board-wall"]'), null, "結界の錠は描かない");
 await closeScenario(scenario);
 
 Object.assign(g, { nodes: [], paid: {}, hidane: { any: 20, body: 0, sense: 2, wisdom: 0 }, earned: 20, target: "M-S2" });
 s.chapter = 2; s.met.adam = true; s.affinity.adam = 0;
 scenario = (await openScenario()).done;
 root.querySelector('[data-test="board-towards"]').click();
-assert.match(targetLine(), /次は授業の錠/);
+assert.match(targetLine(), /次は♥が足りない/);
 await closeScenario(scenario);
 
 Object.assign(g, { nodes: ["B3", "B6", "B9"], paid: { B3: { any: 1 }, B6: { any: 1 }, B9: { any: 1 } },
-  hidane: { any: 17, body: 0, sense: 0, wisdom: 0 }, earned: 204, target: "K07" });
+  hidane: { any: 17, body: 0, sense: 0, wisdom: 0 }, earned: growth.BOARD_TOTAL, target: "K07" });
 scenario = (await openScenario()).done;
-assert.match(targetLine(), /色の台座1（火種も可）/);
+assert.match(targetLine(), /色のマス1（火種も可）/);
 button("BG1").click();
-assert.match(root.querySelector(".gb-p-sub").textContent, /上限に届いた後は、火種でもはまる/);
-assert.equal(root.querySelector('[data-test="board-light"]').textContent, "はめる（火種1）");
+assert.match(root.querySelector(".gb-p-sub").textContent, /上限に届いた後は、火種でも灯せる/);
+assert.equal(root.querySelector('[data-test="board-light"]').textContent, "灯す（火種1）");
 button("K07").click(); root.querySelector('[data-test="board-towards"]').click();
 assert.equal(button("K07").dataset.status, "pending", "The capped white fire crosses the gate");
 await closeScenario(scenario);
 
-Object.assign(g, { nodes: [], paid: {}, hidane: { any: 0, body: 0, sense: 13, wisdom: 0 }, earned: 204, target: null });
+Object.assign(g, { nodes: [], paid: {}, hidane: { any: 0, body: 0, sense: 13, wisdom: 0 }, earned: growth.BOARD_TOTAL, target: null });
 scenario = (await openScenario()).done;
 button("B3").click();
 assert.equal(button("B3").dataset.status, "available");
@@ -278,7 +280,7 @@ const data = await import("../js/core/data.js");
 data.DB.manifest = JSON.parse(readFileSync(new URL("../data/manifest.json", import.meta.url)));
 data.DB.characters = Object.fromEntries(JSON.parse(readFileSync(new URL("../../data/characters.json", import.meta.url))).map(c => [c.id, c]));
 const panelStart = source.indexOf("  function panelPortrait(");
-const panelEnd = source.indexOf("  /** 章ごとの見せ方", panelStart);
+const panelEnd = source.indexOf("  /** スキルの見せ方", panelStart);
 assert(panelStart > 0 && panelEnd > panelStart);
 const constants = [source.match(/const BOARD_FACES = new Set\(\[[\s\S]*?\]\);/)[0], source.match(/const BOARD_FACE_PER_UNIT = [^;]+;/)[0],
   source.match(/function portraitEyes\([\s\S]*?\n\}/)[0], source.match(/function boardFaceUrl\([\s\S]*?\n\}/)[0],

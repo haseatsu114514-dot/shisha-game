@@ -414,7 +414,7 @@ html body.craft-stage:not(.game-ds) #stage .bench[data-craft-version="sakurai"][
 
 /* 一枚の舞台の操作札。文字・当たり判定は縮めず、説明や絵の余白で受ける。 */
 html body.craft-stage:not(.game-ds) #stage .bench[data-craft-version="sakurai"] .bench-guide[open] .bench-guide-tip {
-  width: min(580px, calc(92vw / var(--k, 1)));
+  width: min(580px, calc(var(--game-width) * .92 / var(--k, 1)));
   max-height: calc(720px - max(84px, var(--bench-tap, 0px)) - 36px);
   overflow-y: auto;
   overscroll-behavior: contain;

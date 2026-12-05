@@ -11,7 +11,7 @@ const board = await import("../js/core/growth-board.js");
 const { NODE_BY_ID: N } = board;
 
 // ---------------------------------------------------------------- データ検査（2.9・v3）
-const SHAPE_SIZE = { body: [26, 4], sense: [26, 4], wisdom: [26, 4] }; // 3つの盤は同じ大きさ（SBD60） // [能力のマス（極みを含む）, 関門]
+const SHAPE_SIZE = { body: [25, 4], sense: [25, 4], wisdom: [25, 4] }; // 3つの盤は同じ大きさ（SBD60） // [能力のマス（SBD162 で極みを外して25）, 関門]
 for (const k of board.BOARD_KEYS) {
   const layout = board.LAYOUTS[k];
   const [hx, hy] = board.HUB_AT[k].split(",").map(Number);
@@ -38,10 +38,9 @@ for (const k of board.BOARD_KEYS) {
   assert.equal(nodes.filter((n) => n.kind === "skill").length, expect[k][0], `${k}: スキル`);
   assert.equal(nodes.filter((n) => n.kind === "lesson").length, expect[k][1], `${k}: 授業`);
   assert.equal(new Set(nodes.map((n) => n.cell)).size, nodes.length, "1マスに1つ");
-  assert.equal(nodes.filter((n) => n.peak).length, 1, "極みは1つ");
-  assert.equal(nodes.find((n) => n.peak).ring, 5, "極みは最後の章");
+  assert.equal(nodes.filter((n) => n.peak).length, 0, "極みは無い（SBD162）");
   const kindAt = (cell) => board.LAYOUTS[k].cells.find((c) => c.key === cell).kind;
-  for (const n of nodes.filter((x) => x.kind !== "stat" || x.peak)) assert.equal(kindAt(n.cell), n.kind === "gate" ? "gate" : "spot", `${n.id} の置き場所`);
+  for (const n of nodes.filter((x) => x.kind !== "stat")) assert.equal(kindAt(n.cell), n.kind === "gate" ? "gate" : "spot", `${n.id} の置き場所`);
   // どの章のマスも、その章までに開くマスだけで紋から届く（2.3）
   for (let ring = 1; ring <= 5; ring++) {
     const reach = new Set();
@@ -72,7 +71,7 @@ for (const k of board.BOARD_KEYS) {
 // ♥を問わない授業（スミさんなど）は今までどおり近く。
 for (const l of board.LESSONS) {
   const route = board.pathTo(l.id, new Set()).path.filter((id) => id !== l.id);
-  const cost = board.pathTo(l.id, new Set()).cost;
+  const cost = board.pathTo(l.id, new Set()).cost - N[l.id].cost; // 道のり（人のマス自身の火種1は除く。SBD163）
   const gates = route.filter((id) => N[id].kind === "gate").length;
   if ((l.ring ?? 1) === 1) {
     assert.equal(gates, 0, `${l.id}: 第1章の人の授業は関門なし`);
@@ -100,18 +99,11 @@ for (const l of board.LESSONS) {
   const others = new Set(board.LESSONS.filter((x) => x.id !== l.id && x.board === l.board).flatMap((x) => board.pathTo(x.id, new Set()).path));
   assert(board.pathTo(l.id, others).cost <= board.pathTo(l.id, new Set()).cost, `${l.id}: 先に進んだ道で遠くならない`);
 }
-// 帯と強さ: 火種4のスキルは近く、6と8は関門の先。極みも関門の先。どの関門の先にもスキルがある
+// 帯と強さ: 火種4のスキルは近く、6と8は関門の先。どの関門の先にもスキルがある
 for (const s of board.SKILLS) assert.equal(N[s.id].band, s.cost === 4 ? 1 : s.cost === 2 ? 2 : 3, `${s.id}（火種${s.cost}）の帯: 4＝近く・2＝中ほど・5と6＝関門の先（v16 で7→6）`);
 for (const k of board.BOARD_KEYS) assert.deepEqual([...board.SKILLS,...board.STAT_UPGRADES].filter((s) => s.board === k).map((s) => s.cost).sort(), [2, 2, 2, 2, 4, 4, 5, 5, 6, 6], `${k}: スキルの火種（v16 で店番のスキル2を足し、7→6）`);
 for (const k of board.BOARD_KEYS) {
   const nodes = board.boardNodes(k);
-  // 極みは道につながらない。その盤の能力のマスを全部灯すと灯せる（SBD63）
-  const peak = nodes.find((n) => n.peak), stats = nodes.filter((n) => n.kind === "stat" && !n.peak).map((n) => n.id);
-  assert.deepEqual(peak.links, [], `${k}: 極みは道から外す`);
-  assert(nodes.every((n) => !n.links.includes(peak.id)), `${k}: 極みにつながる道は無い`);
-  assert.equal(board.connected(peak, new Set(stats.slice(1))), false, `${k}: 1つ残っていると灯せない`);
-  assert.equal(board.connected(peak, new Set(stats)), true, `${k}: 全部灯すと灯せる`);
-  assert.equal(board.pathTo(peak.id, new Set(stats)).cost, 1);
   for (const gate of nodes.filter((n) => n.kind === "gate")) {
     const beyond = new Set([gate.id]);
     for (let more = true; more;) {
@@ -124,7 +116,7 @@ for (const k of board.BOARD_KEYS) {
   assert.deepEqual(bands, [9, k==="body"?9:8, 8], `${k}: 能力のマスは 近く9・中ほど8・関門の先8`);
   // v13「輪つきの木」（SBD73）
   {
-    const V = nodes.filter((n) => !n.peak).length + 1; // 紋を含む（極みは道の外）
+    const V = nodes.length + 1; // 紋を含む
     const E = new Set(nodes.flatMap((n) => n.links.filter((l) => l !== board.HUB).map((l) => [n.id, l].sort().join("|")))).size + nodes.filter((n) => n.links.includes(board.HUB)).length;
     assert(E >= V, `${k}: 輪が1つ以上ある（辺${E} ≥ 頂点${V}）`);
     const hubPerks = nodes.filter((n) => n.links.includes(board.HUB)).map((n) => n.perk);
@@ -181,14 +173,14 @@ for (const k of board.BOARD_KEYS) {
 }
 // 恩恵は帯の倍率（近く×2・中ほど×2.5・関門の先×3。近くは 2026-11-11 に ×1 → ×2。SBD111）
 {
-  assert.deepEqual(board.PERK_TIERS.slice(1).map((t) => t.mult), [2, 2.5, 3], "近く×2・中ほど×2.5・台座の先×3");
+  assert.deepEqual(board.PERK_TIERS.slice(1).map((t) => t.mult), [2, 2.5, 3], "近く×2・中ほど×2.5・色のマスの先×3");
   // 帯の倍率: 同じ恩恵（要のマスでない）が 近く・中ほど・関門の先 にあれば、1マスの単位にその帯の倍率が掛かる
   const plain = board.boardNodes("body").filter((n) => n.kind === "stat" && !n.peak && !n.notable && !n.worth);
   const sample = plain.find((n) => [1, 2, 3].every((b) => plain.some((m) => m.perk === n.perk && m.band === b)));
   assert(sample, "3つの帯にまたがる恩恵がある");
   const unit = Number(/[\d.]+/.exec(board.SQUARE_PERKS.body.perks[sample.perk].text)[0]);
   for (const b of [1, 2, 3]) assert.equal(Number(/[\d.]+/.exec(board.perkOf(plain.find((m) => m.perk === sample.perk && m.band === b)).text)[0]), unit * board.PERK_TIERS[b].mult, `帯${b}は×${board.PERK_TIERS[b].mult}`);
-  assert.equal(board.perkOf(plain.find((m) => m.band === 3)).tierName, "台座の先");
+  assert.equal(board.perkOf(plain.find((m) => m.band === 3)).tierName, "色のマスの先");
   // 色の台座（SBD89）: 色の火をはめると先へ進めて、台座の能力も手に入る。各盤の4つの台座に、その盤の4つの能力を1つずつ。台座1つ＝台座の先のマス×4/3
   for (const k of board.BOARD_KEYS) {
     const gates = board.boardNodes(k).filter((n) => n.kind === "gate");
@@ -196,7 +188,7 @@ for (const k of board.BOARD_KEYS) {
       sense: ["breath", "dodge", "heat", "pull"], wisdom: ["coal", "gauge", "leaf", "tongue"] }[k], `${k}: 台座の能力は盤の4つの能力を1つずつ`);
     for (const g of gates) {
       const p = board.perkOf(g), u = Number(/[\d.]+/.exec(board.SQUARE_PERKS[k].perks[g.perk].text)[0]);
-      assert.equal(p.tierName, "色の台座");
+      assert.equal(p.tierName, "色のマス");
       assert.equal(Number(/[\d.]+/.exec(p.text)[0]), u * board.GATE_TIER.mult, `${g.id}: 台座は×${board.GATE_TIER.mult}`);
     }
     const g0 = gates[0], unit = Number(/[\d.]+/.exec(board.SQUARE_PERKS[k].perks[g0.perk].text)[0]);
@@ -204,10 +196,9 @@ for (const k of board.BOARD_KEYS) {
     const after = board.perkTotals(k, new Set([g0.id])).find((p) => p.key === g0.perk).sum;
     assert.equal(after - before, unit * board.GATE_TIER.mult, `${k}: はめた台座の能力が合計に入る`);
   }
-  assert.equal(board.perkOf(board.boardNodes("body").find((n) => n.peak)).name, "基礎", "極みは基礎");
   const notable = board.boardNodes("body").find((n) => n.notable === "ironsleep");
   assert.equal(board.perkOf(notable).notable.name, "不眠の体");
-  assert.equal(board.perkOf(notable).text, "寝た時の体力の回復 ＋9%（端数は次の睡眠へ）", "要のマスは帯の倍率×1.5（SBD73）。眠りの単位は2%（2026-11-02 補正）");
+  assert.equal(board.perkOf(notable).text, "寝た時の体力の回復 ＋18%（端数は次の睡眠へ）", "金のマス（要）は帯の倍率×2（SBD73 で×1.5、SBD162 で×2）。眠りの単位は3%（2026-11-02 に2%・SBD160 で3%）");
   for (const n of board.NODES.filter((x) => x.kind === "stat" && !x.peak)) assert(board.SQUARE_PERKS[n.board].perks[n.perk], `${n.id}: 恩恵が決まっている`);
 }
 // 店番の能力は近くと台座の先に分け、同じ帯の能力2マス分を1マスに集約する。
@@ -221,7 +212,7 @@ for (const [key, boardKey, ids, amounts] of [
   assert.equal(total(ids), amounts[0] + amounts[1]);
   assert.deepEqual(ids.map((id) => N[id].band), [1, 3]);
 }
-for (const [id, value] of Object.entries({ B2: 8, B17: 1.8, S3: 12, S14: 18, W1: 4, W13: 6 })) {
+for (const [id, value] of Object.entries({ B2: 12, B17: 2.4, S3: 16, S14: 24, W1: 8, W13: 12 })) { // SBD160 で基準を上げた後の値
   assert.equal(Number(/[\d.]+/.exec(board.perkOf(N[id]).text)[0]), value);
 }
 assert.deepEqual(board.HIDANE_NAME, { any: "火種", body: "紅火", sense: "蒼火", wisdom: "翠火" }, "火種の名前（SBD62）");
@@ -236,27 +227,27 @@ assert.deepEqual(["K12", "K13", "K11", "K14", "K17", "K09"].map((id) => N[id].co
 assert.equal(board.SKILLS.filter((s) => s.cost === 7).length, 0, "火種7のスキルは無い（v16）");
 const bodyCore = new Set(board.boardNodes("body").filter(n => n.kind === "stat" && !n.peak && n.id !== "K20").map(n => n.id));
 assert.equal(board.statCount("body", new Set([...bodyCore, "K20"])), 25);
-assert.equal(board.statsFilled("body", bodyCore), true, "K20は極みの条件に含めない");
-assert.deepEqual(board.BOARD_KEYS.map(board.statTotal), [26, 26, 26]);
+assert.equal(board.statsFilled("body", bodyCore), true, "K20は全部灯した判定に含めない");
+assert.deepEqual(board.BOARD_KEYS.map(board.statTotal), [25, 25, 25]);
 assert.equal(N.K20.kind,"stat");assert.equal(N.K20.perk,"charm");assert.equal(N.K20.cost,2);
-assert.equal(board.perkOf(N.K20).text,"好感度が上がりやすく（＋5%）","火種2のマスは恩恵も2マス分（SBD112）");
+assert.equal(board.perkOf(N.K20).text,"好感度が上がりやすく（＋10%）","火種2のマスは恩恵も2マス分（SBD112。人柄の基準は SBD160 で1→2）");
 for (const k of board.BOARD_KEYS) {
   const sk = [...board.SKILLS,...board.STAT_UPGRADES].filter((x) => x.board === k);
   assert.equal(sk.reduce((n, x) => n + x.cost, 0), 38, `${k}: スキルの火種は各38（v15 でユニークなスキルの火種2を足した。v16 は店番のスキルの2を、火種7→6の2つで相殺）`);
   assert.equal(sk.filter((x) => x.ring === 1).length, 2, `${k}: 第1章のスキルは各2つ`);
-  assert.equal(board.boardNodes(k).reduce((n, x) => n + x.cost, 0), 68, `${k}: 盤は各68（v15 でユニークなスキルの火種2を足した）`);
-  assert.equal(board.boardNodes(k).filter((x) => x.ring === 1).reduce((n, x) => n + x.cost, 0), 17, `${k}: 第1章で開く範囲は各17（能力のマス9・スキル2つ。SBD62）`);
+  const squares = board.boardNodes(k).filter((x) => x.kind !== "lesson");
+  assert.equal(squares.reduce((n, x) => n + x.cost, 0), 67, `${k}: 人のマスを除く盤は各67（v15 で68。SBD162 で極み1を外した）`);
+  assert.equal(board.boardNodes(k).filter((x) => x.ring === 1 && x.kind !== "lesson").reduce((n, x) => n + x.cost, 0), 17, `${k}: 第1章で開く範囲は各17（能力のマス9・スキル2つ。SBD62。人のマスは除く）`);
 }
-assert.equal(board.BOARD_TOTAL_COST, 204, "盤の全部で204（v15。v14 までは198。v16 の店番のスキルは火種7→6で相殺して204のまま。1レベル2つ。SPEC 1.6a）");
+assert.equal(board.BOARD_TOTAL_COST, 201 + board.LESSONS.length, "盤の全部は 人のマスを除いて201（v15・v16 は204。SBD162 で極み3を外した）＋人のマス22（SBD163 で各火種1）");
 // 中央の1周目: 設計の約140（レベル112＋節目10＋大会10＋♥5数人。SPEC 1.6a）に、大会の優勝2回ぶんの火種6（SBD110。勝率の目安は 7・6・5・3割＝WIN09）を足した約146。
 // v15（SBD154）で盤が198→204になったので、設計の140だけでは 68.6%。優勝の火種（SBD110 以降の上乗せ）を数えて約7割（71.6%）
-assert(146 >= 0.7 * board.BOARD_TOTAL_COST, "中央の1周目の火種（約146）で、3つの盤をどれも7割まで開ける");
+// SBD163: 人のマス（火種1）は、その人の♥5のお礼（色の火1＋火種1）でまかなえるので、7割は人のマスを除いた201で測る
+assert(146 >= 0.7 * (board.BOARD_TOTAL_COST - board.LESSONS.length), "中央の1周目の火種（約146）で、3つの盤をどれも7割まで開ける");
 assert.equal(board.BOARD_TOTAL_COST, growth.BOARD_TOTAL, "盤の全部と火種の上限が同じ");
-const cumulative = [1, 2, 3, 4, 5].map((r) => board.NODES.filter((n) => n.ring <= r).reduce((a, n) => a + n.cost, 0));
-const received = [29, 58, 87, 116, 155]; // 中央の遊び方で章末までに受け取る火種（1.6。1レベル2つ）に、各章の大会の優勝の火種3つ（SBD110）を足した上振れ
-cumulative.forEach((c, i) => assert(c > received[i], `第${i + 1}章: 開く範囲（${c}）が受け取る火種（${received[i]}）より多い`));
-for (let i = 1; i < 5; i++) assert(cumulative[i] > cumulative[i - 1], `第${i + 1}章で新しい範囲が開く`);
-assert(board.LESSONS.every((l) => N[l.id].cost === 0), "授業は火種いらず");
+// 章ごとに開く範囲（51／104／157／201／204）は SBD159（2026-12-04 オーナー「好きに育成できるように章でのロックは外したり」）で無くした。
+// 盤は第1章から全部開いていて、受け取った火種より灯せる所が少なくなる章は無い（下の「規則」で第1章から全部灯せることを確かめる）
+assert(board.LESSONS.every((l) => N[l.id].cost === 1), "人のマスは火種1（SBD163。前は火種いらず）");
 // 段はなくした（SBD63）。段の「できること」は ✦のマスに移した
 for (const name of ["STEP_TEXT", "QUALITY_STEPS", "RANKS", "LESSON_MIN_STEP", "stepOf", "stepForCount", "squaresToNextStep", "rankOfStep"]) assert.equal(board[name], undefined, `${name} は無い`);
 assert.deepEqual(board.NODES.filter((n) => n.feature).map((n) => n.feature).sort(), Object.keys(board.FEATURES).sort(), "✦のマスは6つ（できること1つにつき1マス）");
@@ -273,11 +264,22 @@ const firstOf = (k) => board.boardNodes(k).find((n) => n.kind === "stat" && n.li
 const B = firstOf("body"), S = firstOf("sense"), W = firstOf("wisdom");
 const nextOf = (id, exclude = []) => N[id].links.find((l) => l !== board.HUB && N[l].kind === "stat" && !exclude.includes(l));
 
-// 火種が無い・つながっていない・章で開く
+// 火種が無い・つながっていない。章では閉じない（SBD159）
 assert.equal(status(B), "short");
 assert.equal(status(nextOf(B)), "far", "隣が灯っていないマスはつながっていない");
 const ring2 = board.boardNodes("body").find((n) => n.ring === 2 && n.kind === "stat");
-assert.equal(status(ring2.id), "locked", "第2章の範囲は第1章では鍵");
+assert.equal(status(ring2.id), "far", "第2章向けのマスも第1章で鍵にならない（道がまだなだけ）");
+assert(board.NODES.every((n) => status(n.id) !== "locked"), "第1章でも「章で閉じた」マスは無い");
+{
+  // 第1章のまま、火種と色の火が十分あれば、授業のほかは盤の全部（色の台座・関門の先の強いスキル・極み）を灯せる
+  const keep = JSON.parse(JSON.stringify(g));
+  Object.assign(g.hidane, { any: 400, body: 4, sense: 4, wisdom: 4 });
+  const all = board.NODES.filter((n) => n.kind !== "lesson").map((n) => n.id);
+  // スミさんの授業（第1章から分かる・♥いらず）は道の途中にあるので一緒に灯す
+  const lit = board.replay(g, [...all, ...board.LESSONS.filter((l) => l.who === "sumi").map((l) => l.id)]).pending;
+  assert.deepEqual(all.filter((id) => !lit.includes(id)), [], "第1章で盤の全部に届く");
+  Object.assign(g, keep);
+}
 g.hidane.any = 3;
 assert.equal(status(B), "available");
 
@@ -308,7 +310,8 @@ assert.equal(board.statRatio("body", five), 3 / board.statTotal("body"));
 assert.deepEqual(board.paymentFor(N.K03, { any: 3, body: 1 }), { any: 3, body: 1 }, "万能を先に、足りない分を色で");
 assert.deepEqual(board.paymentFor(N.K03, { any: 9, body: 9 }), { any: 4 }, "万能が足りれば色は使わない");
 assert.equal(board.paymentFor(N.K03, { any: 1, sense: 9 }), null, "ほかの色は使えない");
-assert.deepEqual(board.paymentFor(N["M-S1"], {}), {}, "授業は火種いらず");
+assert.equal(board.paymentFor(N["M-S1"], {}), null, "人のマスも火種1が要る（SBD163）");
+assert.deepEqual(board.paymentFor(N["M-S1"], { any: 1 }), { any: 1 });
 // 色の予約: まだ越えていない関門の数ぶんの色は、普通のマスに使わない（#1801 引継ぎ B）
 assert.deepEqual(board.paymentFor(N.K03, { any: 2, body: 3 }, { reserve: 1 }), { any: 2, body: 2 }, "色3のうち1は関門用に残す");
 assert.equal(board.paymentFor(N.K03, { any: 2, body: 3 }, { reserve: 2 }), null, "色3のうち2を残すと4に足りない");
@@ -323,7 +326,7 @@ assert.deepEqual(board.paymentFor(N.BG1, { any: 9, sense: 1 }), { sense: 1 }, "�
 assert.deepEqual(board.paymentFor(N.BG1, { any: 9 }, { capped: true }), { any: 1 }, "もう色が来ない（受け取りの上限）なら万能でも越えられる");
 assert.equal(board.paymentFor(N.BG1, { any: 9 }), null, "万能の火種では越えられない");
 assert.equal(N.BG1.kind, "gate");
-assert.equal(board.nodeLabel(N.BG1), "才能の色の台座");
+assert.equal(board.nodeLabel(N.BG1), "才能の色のマス");
 
 // 確定: 払った種類を記録し、火種を減らす。節目の色のために灯した数を数える
 g.hidane = { any: 2, body: 1, sense: 0, wisdom: 0 };
@@ -361,24 +364,25 @@ assert.equal(board.hasMet("adam"), true);
 // 灯すと今のゲームのフラグが立つ（アタックを習得）
 g.nodes = []; g.paid = {};
 const lessonRun = board.pendingTowards(g, lessonStats, "M-S1");
-assert(lessonRun.includes("M-S1"), "錠が開けば道の先で教わる");
+assert(lessonRun.includes("M-S1"), "♥の条件が無ければ道の先で灯せる");
 board.commitPending(lessonRun);
-// 灯すと「相談できる」。習得（今のゲームのフラグ）は、次にスミさんに会って相談した時（SBD50）
-assert.notEqual(core.state.flags._sumi_attack_learned, true, "灯しただけでは習得しない");
-assert.deepEqual(growth.readyLessons("sumi").map((l) => l.id), ["M-S1"], "灯した授業はスミさんに相談できる");
-assert.equal(growth.learnLesson("M-S1"), true);
-assert.equal(core.state.flags._sumi_attack_learned, true, "相談して習得するとフラグが立つ");
-assert.deepEqual(growth.readyLessons("sumi"), [], "習得した授業はもう相談に出ない");
+// 灯したその場で身につく（SBD163。相談の手順は無い）
+assert.equal(core.state.flags._sumi_attack_learned, true, "灯したらすぐ身につき、フラグが立つ");
+assert.deepEqual(growth.readyLessons("sumi"), [], "相談待ちは無い");
 assert.equal(growth.lessonLearned("M-S1"), true);
 assert.equal(growth.learnLesson("M-W1"), false, "灯していない授業は習得できない");
 core.state.affinity.adam = 0;
 
-// 火種0でも、道が届いて章が開いた授業が受けられるなら「できることがある」（内省に入れる。#1801 引継ぎ A）
+// 人のマスも火種1で灯す（SBD163）。火種0では灯せず、火種1あれば「できることがある」
 {
   const keep = { nodes: [...g.nodes], learned: [...g.learned], hidane: { ...g.hidane } };
   g.nodes = lessonStats.filter((id) => id !== "M-S1"); g.learned = []; g.hidane = { any: 0, body: 0, sense: 0, wisdom: 0 };
+  assert.equal(status("M-S1"), "short", "火種0では人のマスも灯せない");
+  assert.equal(board.hasUsableHidane(g), false);
+  g.hidane.any = 1;
   assert.equal(status("M-S1"), "available");
-  assert.equal(board.hasUsableHidane(g), true, "火種0でも授業が受けられる");
+  assert.equal(board.hasUsableHidane(g), true, "火種1で人のマスが灯せる");
+  g.hidane.any = 0;
   g.nodes = [];
   assert.equal(board.hasUsableHidane(g), false, "道が届かず火種も無ければ、できることは無い");
   Object.assign(g, keep);
@@ -393,7 +397,7 @@ core.state.affinity.adam = 0;
   for (const l of board.LESSONS) core.state.met[l.who] = true; // 小道は会った人の分だけ出るので、全員に会った状態で
   core.state.flags._ch4_sheikh_revealed = true;
   const gates = board.NODES.filter((n) => n.kind === "gate").length;
-  const paid = board.NODES.filter((n) => n.cost > 0);
+  const paid = board.NODES.filter((n) => n.cost > 0 && !(n.kind === "lesson" && n.need)); // ♥5が要る人のマスは、この試行では仲良くなっていないので除く
   let seed = 7;
   const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
   for (let trial = 0; trial < 30; trial++) {
@@ -419,7 +423,7 @@ core.state.affinity.adam = 0;
   const known = (id) => board.lessonKnown(N[id], gg);
   assert.equal(board.lessonShown(N["M-B2"], gg), true, "授業のマスはいつも盤に出る");
   assert.equal(known("M-B2"), false, "まだ会っていないクラウドの授業は伏せる");
-  assert.equal(board.nodeStatus(N["M-B2"], gg, board.replay(gg, [])), "locked", "第1章では第2章の授業は封");
+  assert.equal(board.nodeStatus(N["M-B2"], gg, board.replay(gg, [])), "sealed", "第1章では第2章の人の授業は伏せた錠（盤の章のロックは無い。SBD159）");
   assert.equal(board.NODES.filter((n) => n.trail).length, 0, "授業だけにつながる小道のマスは無い");
   assert.equal(known("M-S1"), true, "スミさんは最初から");
   core.state.affinity.kuraudo = 1;
@@ -517,8 +521,10 @@ core.state.affinity.adam = 0;
   const gg = growth.ensureGrowth();
   const keep = { nodes: [...gg.nodes], learned: [...gg.learned] };
   gg.nodes.push("M-B2", "M-S2");
-  assert.deepEqual(growth.readyLessons("kuraudo").map((l) => l.id), ["M-B2"], "クラウドの授業も会った時に相談できる（SBD70）");
-  assert.deepEqual(growth.readyLessons("adam").map((l) => l.id), ["M-S2"], "場面がある授業は会った時に相談できる");
+  // 灯したらその場で身につくので、会って相談する手順は無い（SBD163）
+  assert.deepEqual(growth.readyLessons("kuraudo"), [], "灯した人のマスは相談を待たない");
+  assert.deepEqual(growth.readyLessons("adam"), []);
+  assert(growth.lessonLearned("M-B2") && growth.lessonLearned("M-S2"), "灯した人のマスは身についている");
   Object.assign(gg, keep);
 }
 
@@ -527,10 +533,10 @@ assert.equal(board.LESSONS.filter((l) => l.reward === "stat").length, 0);
 assert.equal(board.statCount("sense", new Set(["M-S3"])), 0);
 assert.equal(board.LESSONS.find((l) => l.id === "M-S3").name, "安心できる色");
 
-// 第2章で第2章の範囲が開く
+// 物語の進み（授業の中身が分かる章）は第2章で2
 core.state.chapter = 2;
 assert.equal(board.ringsOpen(), 2);
-assert.notEqual(status(ring2.id), "locked");
+assert.equal(status(ring2.id), status(ring2.id, []), "第2章でも盤のマスの状態は章で変わらない");
 core.state.chapter = 1;
 
 // v2 の盤の灯し方は、払った火種を同じ種類で返して最初から（習得した授業は残す。SBD53）
@@ -556,46 +562,43 @@ assert.deepEqual(fixed.nodes.filter((id) => !id.startsWith("M-")), []);
 assert.deepEqual(Object.keys(fixed.paid).filter((id) => !id.startsWith("M-")), []);
 assert.equal(fixed.target, null);
 
-// #1774/#1801: 既存2授業の4状態と、実際の機能フラグの整合。
+// #1774/#1801: 既存2授業（スミさんの人のマス）と、実際の機能フラグの整合。SBD163: 灯したその場で身につく（相談は無い）
 const { hasAttackTraining } = await import("../js/craft/attack-training.js");
 const { hasCoalTraining } = await import("../js/craft/coals.js");
 for (const [id, enabled] of [["M-S1", hasAttackTraining], ["M-W1", hasCoalTraining]]) {
   core.newGame();
   const node = N[id], flag = node.unlocks[0], gr = growth.ensureGrowth();
   core.state.affinity.sumi = 0;
-  const result = { id: node.scene, visited: [node.scene] };
   assert.equal(enabled(core.state.flags), false);
   assert.deepEqual(growth.readyLessons("sumi"), []);
-  assert.equal(growth.completeLesson(core.state, id, result), false, "未到達では台詞だけ読んでも習得しない");
   const path = board.pathTo(id, new Set()).path.filter((x) => x !== id);
   const stats = board.boardNodes(node.board).filter((n) => n.kind === "stat" && n.ring === 1).map((n) => n.id);
   const enough = [...new Set([...path, ...stats])];
+  gr.hidane.any = 1;
   gr.nodes = board.boardNodes(node.board).filter((n) => n.kind === "stat" && !node.links.includes(n.id)).slice(0, 8).map((n) => n.id);
   assert.deepEqual(board.commitPending([id]), [], "道が無ければ灯せない");
-  gr.nodes = enough;
-  const before = { wallet: { ...gr.hidane }, day: core.state.day, slot: core.state.slot, stamina: core.state.stamina };
-  assert.deepEqual(board.commitPending([id]).map((n) => n.id), [id], "好感度0・火種0で授業を灯せる");
-  assert.deepEqual(gr.hidane, before.wallet);
-  assert.equal(enabled(core.state.flags), false, "灯しただけでは機能を解放しない");
-  core.save(); core.load();
-  const student = core.state;
-  assert(growth.readyLessons("sumi").some((l) => l.id === id), "相談待ちはロード後も続く");
-  for (const bad of [undefined, {}, { ...result, cancelled: true }, { ...result, visited: [] }, { ...result, id: "ch1_sumi_training" }]) {
-    assert.equal(growth.completeLesson(student, id, bad), false);
-    assert.equal(enabled(core.state.flags), false);
-  }
-  core.save(); core.load();
-  assert.equal(growth.completeLesson(student, id, result), false, "ロード前の会話完了は無効");
-  assert.equal(growth.completeLesson(core.state, id, result), true);
-  assert.equal(enabled(core.state.flags), true);
-  assert.equal(growth.completeLesson(core.state, id, result), false, "同じ授業の二重習得なし");
-  assert.deepEqual(board.commitPending([id]), [], "二重灯しなし");
-  core.load();
-  assert.equal(enabled(core.state.flags), true, "相談完了時に保存される");
+  gr.nodes = enough; gr.hidane.any = 0;
+  assert.deepEqual(board.commitPending([id]), [], "火種0では灯せない");
+  gr.hidane.any = 1;
+  const before = { day: core.state.day, slot: core.state.slot, stamina: core.state.stamina };
+  assert.deepEqual(board.commitPending([id]).map((n) => n.id), [id], "好感度0・火種1で灯せる");
+  assert.equal(gr.hidane.any, 0, "火種1を払う");
+  assert.equal(enabled(core.state.flags), true, "灯したその場で機能が開く");
   assert.equal(growth.lessonLearned(id), true);
-  assert.deepEqual(growth.readyLessons("sumi"), []);
-  assert.deepEqual(core.state.growth.hidane, before.wallet);
-  assert.deepEqual([core.state.day, core.state.slot, core.state.stamina], [before.day, before.slot, before.stamina], "授業で時間・体力を使わない");
+  assert.deepEqual(growth.readyLessons("sumi"), [], "相談待ちは無い");
+  assert.deepEqual(board.commitPending([id]), [], "二重灯しなし");
+  core.save(); core.load();
+  assert.equal(enabled(core.state.flags), true, "保存・読込でも身についたまま");
+  assert.equal(growth.lessonLearned(id), true);
+  assert.deepEqual([core.state.day, core.state.slot, core.state.stamina], [before.day, before.slot, before.stamina], "時間・体力を使わない");
+  // 前の版で灯して相談を待っていたセーブ（灯してあるが未習得）は、読み込むと身につく
+  core.newGame();
+  const legacyWait = growth.ensureGrowth();
+  legacyWait.nodes.push(id); legacyWait.paid[id] = {};
+  delete core.state.flags[flag];
+  core.save(); core.load(); growth.ensureGrowth();
+  assert.equal(growth.lessonLearned(id), true, "相談待ちだった旧セーブは身についた扱い");
+  assert.equal(enabled(core.state.flags), true);
   core.newGame(); core.state.flags[flag] = true;
   core.save(); core.load();
   const legacy = growth.ensureGrowth();
@@ -624,7 +627,7 @@ growth.setGrowthPreview(false);
 assert.equal(attack.canStudyAttack(), true, "盤が無効なら今のまま");
 assert.equal(coal.canStudyCubeCoals(), true);
 
-console.log("[growth board] PASS: v13 ring-tree boards (loops, forked perks, 3 notables, toll skills on loops), heart lessons deep (ch1 behind a skill at 6-7, later at the far end beyond a gate; v14), heart-free lessons near and farther by chapter, peak only after filling the board, no steps (perk totals + ✦ squares), bands near×1/mid×2/beyond-gate×3, gates by colored hidane, 22 lessons (learn only by meeting in person), chapter reach + gate-free ch1 skills, 3 equal boards of 68 (204 total, about 70% in run 1), 3 unique side skills (K25-K27; v15), 3 floor-shift side skills (K28-K30; v16), connect rules, replay, color-first payment, target path, lesson locks + flags, v2 refund, save/load, stats untouched, tonari lessons gated");
+console.log("[growth board] PASS: v13 ring-tree boards (loops, forked perks, 3 notables, toll skills on loops), heart lessons deep (ch1 behind a skill at 6-7, later at the far end beyond a gate; v14), heart-free lessons near and farther by chapter, no steps (perk totals + ✦ squares), bands near×1/mid×2/beyond-gate×3, gates by colored hidane, 22 person squares (1 hidane, learned on lighting; SBD163), chapter reach + gate-free ch1 skills, 3 equal boards of 67 + person squares (223 total, about 70% of the 201 non-person squares in run 1), 3 unique side skills (K25-K27; v15), 3 floor-shift side skills (K28-K30; v16), connect rules, replay, color-first payment, target path, lesson locks + flags, v2 refund, save/load, stats untouched, tonari lessons gated");
 
 // 組み直し: 実際の経路と支払を使う保存fixture。獲得ペースの通し証明とは分ける。
 const respec = await import("../js/core/growth-respec.js");
@@ -639,7 +642,7 @@ for (const id of ["B1","M-W1","M-S1"]) {
   board.commitPending(board.pathTo(id,new Set(respecG.nodes)).path);
   assert(respecG.nodes.includes(id));
 }
-assert(growth.completeLesson(core.state,"M-W1",{id:N['M-W1'].scene,visited:[N['M-W1'].scene]}));
+assert.equal(growth.lessonLearned("M-W1"),true,"人のマスは灯したら身につく（SBD163）");
 const rawBeforeRespec=clone(core.state.stats), maximumBeforeRespec=statCore.maxStamina();
 assert.equal(respec.canRespec(respecG,core.state),false,"初周の最初は組み直し無し");
 core.state.chapter=2;core.state.phase="opening";growth.ensureGrowth();
@@ -653,7 +656,7 @@ const fullBefore=clone(respecG), originalFunds=funds(respecG), resourcesBefore=c
 let transaction=respec.prepareRespec(respecG,core.state);
 assert(transaction);assert.deepEqual(respecG,fullBefore,"仮状態を作っても実保存は変えない");
 assert.deepEqual(transaction.growth.nodes,["M-W1","M-S1"]);
-assert.deepEqual(transaction.growth.learned,["M-W1"]);
+assert.deepEqual(transaction.growth.learned,["M-W1","M-S1"]);
 assert.equal(funds(transaction.growth),originalFunds);
 for (const color of growth.HIDANE_KEYS) {
   const refund=Object.entries(fullBefore.paid).filter(([id])=>N[id].kind!=="lesson").reduce((sum,[,pay])=>sum+(pay[color]||0),0);
@@ -669,9 +672,9 @@ const forged=clone(transaction);forged.growth.hidane.any++;
 assert.equal(respec.commitRespec(respecG,forged,core.state),false,"返金額の改変を拒否");
 assert(respec.commitRespec(respecG,transaction,core.state));
 assert.equal(respec.commitRespec(respecG,transaction,core.state),false,"同じ返金を二度確定しない");
-assert.equal(funds(respecG),originalFunds);assert.deepEqual(respecG.paid,{"M-W1":{},"M-S1":{}});
+assert.equal(funds(respecG),originalFunds);assert.deepEqual(respecG.paid,{"M-W1":{any:1},"M-S1":{any:1}},"人のマスの火種1は組み直しで返さない（覚えたスキルは忘れない）");
 assert.equal(growth.lessonLearned("M-W1"),true);assert.equal(core.state.flags._coal_cube_learned,true);
-assert.equal(growth.readyLessons("sumi").some(l=>l.id==="M-S1"),true);
+assert.equal(growth.lessonLearned("M-S1"),true,"組み直しても人のマスで覚えたスキルは残る");
 assert.deepEqual(core.state.stats,rawBeforeRespec);
 assert(statCore.maxStamina()<=maximumBeforeRespec);
 assert.deepEqual({day:core.state.day,slot:core.state.slot,stamina:core.state.stamina,money:core.state.money,reel:core.state.reel},resourcesBefore);
@@ -781,7 +784,7 @@ console.log(`[growth routes] PASS: ${routeCases} reference-equivalent routes, in
 if (process.env.GROWTH_ROUTE_BENCH === "1") {
   const median = (values) => values.sort((a, b) => a - b)[Math.floor(values.length / 2)];
   for (const key of board.BOARD_KEYS) {
-    const id = board.boardNodes(key).find((n) => n.peak).id;
+    const id = board.boardNodes(key).filter((n) => n.kind === "skill").at(-1).id;
     const unlocked = new Set();
     const ms = {};
     for (const [name, lookup] of [["before", referencePathTo], ["after", board.pathTo]]) {

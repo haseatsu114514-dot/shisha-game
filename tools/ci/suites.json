@@ -173,6 +173,22 @@
       "chrome": "playwright"
     },
     {
+      "id": "flavor-card",
+      "title": "Tournament flavor card data, layout and canvas rendering (#4793)",
+      "kind": "quick",
+      "run": ["node --experimental-vm-modules remake/test/flavor_card.mjs"]
+    },
+    {
+      "id": "flavor-card-browser",
+      "title": "Flavor card from the result and chapter-clear screens: templates, PNG save, Web Share and X fallback",
+      "kind": "browser",
+      "weight": 1,
+      "timeout": 5,
+      "paths": ["remake/js/craft/flavor-card.js", "remake/js/craft/flavor-card-share.js", "remake/js/core/share-image.js", "remake/js/craft/result-save.js", "remake/js/chapters/ch1.js", "remake/css/look-vertical-result.css", "remake/css/look-vertical-sheet.css", "remake/test/browser/flavor_card.mjs"],
+      "run": ["node remake/test/browser/flavor_card.mjs"],
+      "chrome": "playwright"
+    },
+    {
       "id": "chapter-cards",
       "title": "Chapter 4/5 card DOM equivalence",
       "kind": "quick",
@@ -515,6 +531,12 @@
       "title": "Kuji tiers by chapter, gear prizes and duplicate cash (KJ02)",
       "kind": "quick",
       "run": ["node remake/test/kuji_tiers.mjs"]
+    },
+    {
+      "id": "coal-stock-coal01",
+      "title": "Charcoal as consumable boxes: stock, migration, home use, tournament supply, NG+ carry (COAL01-06)",
+      "kind": "quick",
+      "run": ["node remake/test/coal_stock.mjs"]
     },
     {
       "id": "kuji-limited-kj05",
@@ -2261,7 +2283,7 @@
     },
     {
       "id": "lesson-consult-coverage",
-      "title": "Growth-board lessons consulted in the chapter 3 aftermath, chapter 5 Tokyo and chapter 5 regular shops (#1801)",
+      "title": "Growth-board person squares learned on lighting (no consult) across the chapter 3 aftermath, chapter 5 Tokyo, regular shops and Dubai (#1801, SBD163)",
       "kind": "browser",
       "weight": 0.5,
       "timeout": 4,
@@ -4851,6 +4873,7 @@
       "run": [
         "node remake/test/flavor_mastery.mjs",
         "node remake/test/flavor_expression.mjs",
+        "node remake/test/flavor_knowledge.mjs",
         "node remake/test/flavor_preference.mjs",
         "node remake/test/flavor_data_contract.mjs",
         "node remake/test/mastery_balance.mjs",
@@ -5694,6 +5717,10 @@
         "remake/css/look-vertical-live.css",
         "remake/js/trpg/portrait-layout.js",
         "remake/js/minigames/tetsuko-portrait.js",
+        "remake/js/minigames/axe.js",
+        "remake/js/minigames/axe-pull-input.js",
+        "remake/js/minigames/axe-pull-model.js",
+        "remake/test/browser/axe_flick_input.mjs",
         "remake/test/browser/portrait_live_scenes.mjs",
         "remake/js/looks/vertical/floor.js",
         "remake/js/looks/vertical/floor-scene.js",
@@ -5709,7 +5736,7 @@
     },
     {
       "id": "vertical-pc",
-      "title": "PC（横長の窓）で縦画面の様式: 起動画面とロード画面は真ん中の縦の列に見えて出る（真っ暗にならない）・押すと縦のタイトル・横持ちのスマホは今までどおり（VPC01）",
+      "title": "PCの中央にスマホの縦画面を表示。起動・ロード、本編の詩・会話・カットイン・マップ・ミニゲームの構図と、横持ちスマホの回転案内（VPC01）",
       "kind": "browser",
       "weight": 0.4,
       "timeout": 4,
@@ -5717,7 +5744,13 @@
         "remake/index.html",
         "remake/css/loading.css",
         "remake/css/bundle-2.css",
+        "remake/css/look-vertical*.css",
+        "remake/css/motions/chapter-poem.css",
         "remake/js/core/loading.js",
+        "remake/js/core/stage-fit.js",
+        "remake/js/looks/vertical.js",
+        "remake/js/looks/vertical/motion-layer.js",
+        "remake/js/scenes/chapter-poem.js",
         "remake/test/browser/vertical_pc.mjs",
         "tools/ci/test_ci.mjs"
       ],

@@ -733,6 +733,10 @@ html:root .kuji-overlay.vt-kj.kuji-multi .kj-actions .btn { min-width: 440px; mi
   font-size: 150px; font-weight: 900; line-height: 1; color: #fff;
   -webkit-text-stroke: 10px var(--pk-hot); paint-order: stroke fill; text-shadow: 0 8px 0 #c21f72;
 }
+/* 縦では撮影機の右下の余白へ出し、連写中に飛んでいく写真と離す。 */
+.mo-pk-scene > .mo-pk-count {
+  left: auto; right: 26px; top: auto; width: 168px; transform-origin: center bottom;
+}
 /* ペン（要素の左上がペン先） */
 .mo-pk-pen { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; z-index: 4; --pen: var(--pk-hot); }
 .mo-pk-pen.gold { --pen: var(--pk-gold); }

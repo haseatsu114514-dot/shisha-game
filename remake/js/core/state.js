@@ -4,7 +4,7 @@
 
 import { parseCastSave } from "./legacy-cast-save.js";
 import { setPortraitStyleSource } from "./portrait-style.js";
-import { MAX_MONEY, TOURNAMENT_DAY, KUJI_TICKET_HARD_MAX } from "./rules.js";
+import { MAX_MONEY, TOURNAMENT_DAY, KUJI_TICKET_HARD_MAX, COAL_BOX_PIECES, COAL_STOCK_MAX } from "./rules.js";
 import { MASTERY_THRESHOLDS, RENAMED_MASTERY_KEYS, learnFlavorStory } from "./flavor-mastery.js";
 import { emit } from "./bus.js";
 import { recordGalleryProgress } from "./gallery-progress.js";
@@ -14,7 +14,7 @@ import { captureChapterStart, captureUnrecordedChapterStart, isChapterStart } fr
 
 export const SAVE_KEY = "suien_remake_save";
 export const CONFIG_KEY = "suien_remake_config";
-export const SCHEMA = 31; // 31: くじの無料券とくじ券を、どのくじにも使える1つのくじ券（1枚500円分）へ / 30: 廃止した路上イベントの保存記録を整理 / 29: TRPGの完了記録を本棚で閲覧 / 28: 初回の火種6を累計獲得へ計上 / 27: 好感度名簿と既知キャラの初期♥1 / 26: キャラID改名（IDREN01）の旧セーブ付け替え / 25: 盤のデンスパック制限から旧セーブの選択肢を保護 / 24: 凛想の味の話を第4回へ移し、旧セーブの不足分を補う / 23: 味の話を第4回へ移し、読了済みセーブの不足分を補う / 22: 周回（NG+）の周回数・周回ID・開始時能力・引き継ぎ選択 / 21: フレーバー熟練度・まかない在庫 / 20: 東京訪問の旅程と自由時間 / 19: ダブルアップルの受取を卓上台と同時に移す / 18: 第1章の大会開始資源 / 17: 第1章の敗北回数・今回限りの操作補助 / 16: 斧Barの旧保存利用許可 / 15: TRPG部活の設立・入部 / 14: TRPGの入荷・購入・卓の記録 / 13: サメちゃんのID統一 / 12: 当日休養・延期した夜の予定 / 11: チェキ等の記念品 / 10: C.STATIONでスロット導入 / 2: スロット・くじ・恋人 / 3: LIME の受信箱 / 4: グラム在庫・天気 / 5: 交流の記憶 / 6: 好感度の端数・LIME返信と予約 / 7: 恋人の端数・接客履歴 / 8: 隠し恋愛値・交友の締めくくり / 9: 通常1P・成長の端数を進捗率へ
+export const SCHEMA = 32; // 32: 炭は消耗品（COAL01）。持っていた炭を1種類につき1箱分の個数へ / 31: くじの無料券とくじ券を、どのくじにも使える1つのくじ券（1枚500円分）へ / 30: 廃止した路上イベントの保存記録を整理 / 29: TRPGの完了記録を本棚で閲覧 / 28: 初回の火種6を累計獲得へ計上 / 27: 好感度名簿と既知キャラの初期♥1 / 26: キャラID改名（IDREN01）の旧セーブ付け替え / 25: 盤のデンスパック制限から旧セーブの選択肢を保護 / 24: 凛想の味の話を第4回へ移し、旧セーブの不足分を補う / 23: 味の話を第4回へ移し、読了済みセーブの不足分を補う / 22: 周回（NG+）の周回数・周回ID・開始時能力・引き継ぎ選択 / 21: フレーバー熟練度・まかない在庫 / 20: 東京訪問の旅程と自由時間 / 19: ダブルアップルの受取を卓上台と同時に移す / 18: 第1章の大会開始資源 / 17: 第1章の敗北回数・今回限りの操作補助 / 16: 斧Barの旧保存利用許可 / 15: TRPG部活の設立・入部 / 14: TRPGの入荷・購入・卓の記録 / 13: サメちゃんのID統一 / 12: 当日休養・延期した夜の予定 / 11: チェキ等の記念品 / 10: C.STATIONでスロット導入 / 2: スロット・くじ・恋人 / 3: LIME の受信箱 / 4: グラム在庫・天気 / 5: 交流の記憶 / 6: 好感度の端数・LIME返信と予約 / 7: 恋人の端数・接客履歴 / 8: 隠し恋愛値・交友の締めくくり / 9: 通常1P・成長の端数を進捗率へ
 
 // 実際の任意交流で好感度を育てられる人物。占い・STATUS・初対面報酬で共用する。
 // ひよりは交流機会が少なくても対象に残す（Issue #2750）。
@@ -34,6 +34,13 @@ export const STAT_JA = { technique: "技術", sense: "センス", guts: "根性"
 export const STAT_EN = Object.fromEntries(Object.entries(STAT_JA).map(([en, ja]) => [ja, en]));
 
 export const STARTER_EQUIPMENT = ["silicone_bowl", "lotos_hagal", "flat_charcoal"];
+
+/** 炭の在庫（炭のID → 個数・COAL01）を正しい形にそろえる。知らないID・0以下・小数は捨て、上限で切る。使い方は core/coal-stock.js */
+export function cleanCoalStock(stock) {
+  const src = stock && typeof stock === "object" && !Array.isArray(stock) ? stock : {};
+  return Object.fromEntries(Object.keys(COAL_BOX_PIECES)
+    .map((id) => [id, Number.isInteger(src[id]) && src[id] > 0 ? Math.min(COAL_STOCK_MAX, src[id]) : 0]).filter(([, n]) => n > 0));
+}
 
 /** 現在の状態。load()/newGame() で差し替わる。各モジュールは常にこの参照を読む */
 export let state = null;
@@ -78,6 +85,7 @@ export function newState() {
     flavorMastery: {}, // 味の系統 -> 経験値（Lv.1〜5）
     flavorLessons: [], // 熟練度を受け取った会話
     staffPractice: null, // その日のまかない使用量
+    coalStock: { flat_charcoal: COAL_BOX_PIECES.flat_charcoal }, // 炭の在庫（個数・COAL01）。はじめはフラット炭1箱。家シーシャで3個、大会の立ち上げと調整で使う
     flavorStock: {}, // フレーバーの在庫（g）。1箱50g。家の試作・店の持ち込み・大会の課題以外の葉で消費（課題は大会が支給＝減らない）
     weatherSeed: Math.floor(Math.random() * 100000), // 雨の日の抽選種（セーブごとに違う）
     baitoCount: 0,
@@ -251,6 +259,9 @@ export function legacyFreeTickets(free) {
   return Object.entries(free).reduce((sum, [id, n]) => sum + (Number.isInteger(n) && n > 0 ? n * (LEGACY_FREE_TICKET_WORTH[id] || 0) : 0), 0);
 }
 
+// くじの景品とLIMEの本文は、受け取った時点の商品名をセーブに持つ。
+const currentFlavorText = text => text.replace(/\bAF(?= )/g, "AH");
+
 /** 旧スキーマのセーブを現行の形にそろえる（互換処理はここに集約） */
 function migrate(s) {
   // 配列など、状態として解釈できない形は移行せず読み込み不可にする。
@@ -382,6 +393,13 @@ function migrate(s) {
   for (const item of s.inbox) {
     // 再案内の一意IDを元の約束IDとして保存した旧ロードの誤記録も修復する。
     item.originId = item.msg.origin_id || item.originId || item.id;
+    if (item.originId === "lime_fookah_promo_1" && Array.isArray(item.msg.messages)) {
+      item.msg.messages = item.msg.messages.map(line => {
+        if (typeof line === "string") return currentFlavorText(line);
+        if (typeof line?.text === "string") line.text = currentFlavorText(line.text);
+        return line;
+      });
+    }
     if (!["waiting", "replied", "expired", "none"].includes(item.replyState)) {
       const replyable = item.msg.type === "invitation" || !!item.msg.replies?.length;
       item.replyState = !replyable ? "none" : !item.done ? "waiting"
@@ -450,6 +468,13 @@ function migrate(s) {
       .filter(([id, date]) => id && !["sumi", "naru"].includes(id) && clubDate(date)
         && (date.chapter > founded.chapter || date.chapter === founded.chapter && date.day >= founded.day))) : {} },
   };
+  // スキーマ32: 炭は消耗品（COAL01）。それまで持っていた炭は、1種類につき1箱分の個数にする（フラット54個・キューブ36個など）。
+  // 持っていなかった炭（売った炭も）は0個（大会では足りない分が支給される）
+  if (oldSchema < 32) {
+    const had = new Set(Array.isArray(s.owned) ? s.owned : []);
+    s.coalStock = Object.fromEntries(Object.keys(COAL_BOX_PIECES).filter((id) => had.has(id)).map((id) => [id, COAL_BOX_PIECES[id]]));
+  }
+  s.coalStock = cleanCoalStock(s.coalStock);
   for (const k of Object.keys(fresh)) if (!(k in s)) s[k] = fresh[k];
   // 旧/現行セーブで欠落した上司の連絡先だけを補い、交流やひよりの読了は推測しない。
   if (!Array.isArray(s.contacts)) s.contacts = [];
@@ -557,6 +582,14 @@ function migrate(s) {
     s.cycleStartStats = Object.fromEntries(STAT_KEYS.map((k) => [k, 10]));
   }
   if (s.carryOptions !== null && (typeof s.carryOptions !== "object" || Array.isArray(s.carryOptions))) s.carryOptions = null;
+  for (const box of Object.values(s.kuji || {})) {
+    if (!Array.isArray(box?.prizes)) continue;
+    for (const prize of box.prizes) {
+      if (prize?.type !== "flavor") continue;
+      if (typeof prize.name === "string") prize.name = currentFlavorText(prize.name);
+      if (typeof prize.desc === "string") prize.desc = currentFlavorText(prize.desc);
+    }
+  }
   // くじ券（GCH25）。無い・壊れた・負の値は0。旧券の換算分（#4775）は新規獲得の上限では切り捨てず、保存上の上限より多い分だけ捨てる。
   s.kujiTickets = Number.isInteger(s.kujiTickets) && s.kujiTickets > 0 ? Math.min(KUJI_TICKET_HARD_MAX, s.kujiTickets) : 0;
   // プレイ時間（#2902）。数え始める前の保存は 0 から数え、最初からの時間ではないことを残す。
@@ -906,11 +939,14 @@ export function restartChapterFromSave(owner, checkpoint) {
 export function requestResumeOnBoot() {
   try { sessionStorage.setItem(BOOT_LOAD_KEY, "1"); } catch { /* noop */ }
 }
+export function peekResumeOnBoot() {
+  try { return sessionStorage.getItem(BOOT_LOAD_KEY) === "1"; } catch { return false; }
+}
 export function consumeResumeOnBoot() {
   try {
-    const v = sessionStorage.getItem(BOOT_LOAD_KEY);
+    const requested = peekResumeOnBoot();
     sessionStorage.removeItem(BOOT_LOAD_KEY);
-    return v === "1";
+    return requested;
   } catch {
     return false;
   }
@@ -923,21 +959,21 @@ export function wipeSave() {
 }
 
 // ---------------------------------------------------------------- 設定（セーブとは別）
-const DOT_BACKGROUNDS_VERSION = 1;
+const DOT_BACKGROUNDS_VERSION = 2;
 export const config = {
   portraitStyle: "new", // 採用済みの新版が既定。現行も設定で選べる
   portraitStyleVersion: 1, // 旧版の既定値・廃止画風を一度だけ新版へ移行
-  uiTheme: "paper",    // 会話枠と共通UI。ゲームの進行とは別の端末設定（既定は紙とラベンダー・DUI08）。
+  uiTheme: "paper",    // 会話枠と共通UIはこの一種類に固定（#4821で選択を廃止。既定は紙とラベンダー・DUI08）。
   look: "classic",     // 見た目の様式（新版／旧版／縦画面・core/look.js）。ここは保存が無い時の素の値で、既定（縦画面）は起動時に main.js の migrateLook が決める（LK24）。
   mute: false,       // すべての音を一時的に消す（旧キー muted は読み込み時に mute へ統一）
   bgmVolume: 0.5,
   seVolume: 0.7,
-  textSpeed: 2,      // 1=ゆっくり 2=ふつう 3=はやい 4=瞬時
+  textSpeed: 2,      // 1=ゆっくり 2=ふつう 3=はやい（4=瞬時は #4821 で廃止。旧保存値は読み込み時に2へ寄せる）
   autoSpeed: 2,      // 1=ゆっくり 2=ふつう 3=はやい
   skipSeenOnly: false, // SKIPは未読も送る。設定から既読のみにもできる。
   skipRangeVersion: 1,
   reduceShake: false,
-  voiceBlip: true,   // 文字送りの声（キャラ別の音程）
+  voiceBlip: true,   // 文字送りの声（キャラ別の音程）。#4821 でオフ設定を廃止し常時オン（旧保存値は読み込み時に無視）
   // 一度見た演出（連絡先交換・シフト終了）を2回目以降だけ短くする。初回は必ずフルで見せる。
   // 既定オフ＝現状どおり。くじ・チェキ・MG(#1081 H05)は短縮しない。既読判定は state.flags を使う。
   shortSeen: false,
@@ -951,9 +987,9 @@ export const config = {
   // 第1章大会の既存の版選択（CRN16）。#3795: それ以外の制作は設定によらず桜井版。
   // 未選択（null）は従来どおりリニューアル。保存キーは互換のため維持。
   craftVersion: null,
-  // 背景はドット絵、立ち絵は従来の絵が既定。デバッグメニューで個別に切り替える。
+  // 背景・立ち絵とも従来の絵が既定。ドット絵はデバッグメニューで任意に切り替えられる（#4810）。
   dotPortraits: false,
-  dotBackgrounds: true,
+  dotBackgrounds: false,
   dotBackgroundsVersion: DOT_BACKGROUNDS_VERSION,
 };
 
@@ -971,10 +1007,14 @@ export function loadConfig() {
     savedPortraitVersion = saved?.portraitStyleVersion;
   } catch { /* noop */ }
   if ("muted" in config) { config.mute = !!(config.mute || config.muted); delete config.muted; }
+  // #4821: 廃止した設定の旧保存値は無視し、固定の挙動へ寄せる（壊さないための正規化）。
+  config.uiTheme = "paper";
+  if (![1, 2, 3].includes(config.textSpeed)) config.textSpeed = 2;
+  config.voiceBlip = true;
   if (savedPortraitVersion !== 1 || !["classic", "previous"].includes(config.portraitStyle)) config.portraitStyle = "new";
   config.portraitStyleVersion = 1;
-  // 旧版は既定のオフも保存していた。新しい版で明示的にオフにした場合だけ復元する。
-  config.dotBackgrounds = !(saved?.dotBackgroundsVersion === DOT_BACKGROUNDS_VERSION && saved.dotBackgrounds === false);
+  // 既定は従来の絵（#4810）。新しい版で明示的にドット絵を選んだ場合だけ復元する。
+  config.dotBackgrounds = saved?.dotBackgroundsVersion === DOT_BACKGROUNDS_VERSION && saved.dotBackgrounds === true;
   config.dotBackgroundsVersion = DOT_BACKGROUNDS_VERSION;
   return config;
 }

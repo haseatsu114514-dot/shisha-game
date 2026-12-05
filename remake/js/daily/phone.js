@@ -779,11 +779,13 @@ function renderNotice(count, pending) {
   const owner = state;
   const hint = onOpen && dayOneLimeReply();
   const dayOneReply = hint && accountOf(hint) === sender && hint;
-  const text = dayOneReply ? "スミさんのLIMEは今日中なら返信できます" : `新着メッセージが${count}件あります`;
+  const title = `${limeName(sender)}から`;
+  const timing = dayOneReply ? "返信は今日中" : "いま";
+  const text = count > 1 ? `メッセージが${count}件届いています` : "メッセージが届いています";
   let opened = false;
   const card = el(onOpen ? "button.lime-push" : "div.lime-push", onOpen ? {
     type: "button", dataset: { test: "lime-notice" },
-    "aria-label": dayOneReply ? `${text}。トークを開く` : `${limeName(sender)}の新着メッセージのトークを開く`,
+    "aria-label": `${title}${text}。${dayOneReply ? "スミさんのLIMEは今日中なら返信できます。" : ""}トークを開く`,
     onclick: () => {
       if (opened || state !== owner || !activeNotices.has(card)) return;
       opened = true;
@@ -793,12 +795,11 @@ function renderNotice(count, pending) {
       onOpen(sender);
     },
   } : {}, [
-    el("div.lp-icon", [el("span", { text: "LIME" })]),
+    el("div.lp-icon", { "aria-hidden": "true" }, [avatar(sender), el("span.lp-app", { text: "LIME" })]),
     el("div.lp-body", [
-      el("div.lp-top", [el("b", { text: limeName(sender) }), el("small", { text: "いま" })]),
+      el("div.lp-top", [el("b.lp-sender", { text: title }), el("small.lp-meta", { text: timing })]),
       el("div.lp-text", { text }),
     ]),
-    el("div.lp-faces", [avatar(sender, true)]),
   ]);
   activeNotices.set(card, pending);
   layers.toasts.append(card);

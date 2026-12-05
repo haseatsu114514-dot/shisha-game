@@ -286,6 +286,78 @@ await suite("save-transfer", async check => {
     assert.deepEqual(await rawOf(page), before);
   });
 
+  // #4776: AUTO と旧手動枠が両方読める時は、書き出しで旧手動枠を独立に選べる
+  await check("export-can-choose-legacy-slot-alongside-auto", async page => {
+    await seed(page);
+    await page.evaluate(() => { const s = JSON.parse(localStorage.getItem("suien_remake_save")); s.chapter = 2; s.day = 18; s.money = 777; localStorage.setItem("suien_remake_slot1", JSON.stringify(s)); });
+    const before = await rawOf(page);
+    await openConfig(page);
+    await page.locator('[data-test="save-export"]').click();
+    await page.locator('[data-test="export-pick-legacy-suien_remake_slot1"]').click();
+    assert.match(await page.locator(".xfer-box .modal-body").textContent(), /書き出す枠：スロット 1（18日目）/);
+    const text = await page.locator('[data-test="export-text"]').inputValue();
+    const parsed = await page.evaluate(async v => (await import("./js/scenes/save-transfer.js")).parseSaveText(v), text);
+    assert.equal(parsed[0].s.day, 18); assert.equal(parsed[0].s.money, 777);
+    assert.deepEqual(await rawOf(page), before, "export must not write to storage");
+  }, { viewport: { width: 844, height: 390 }, hasTouch: true });
+
+  // #4776: AUTO が読めない時は、正常な旧手動枠だけでも書き出せる
+  await check("export-falls-back-to-legacy-when-auto-unreadable", async page => {
+    await seed(page);
+    await page.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem("suien_remake_save")); s.chapter = 2; s.day = 18; s.money = 777;
+      localStorage.setItem("suien_remake_slot1", JSON.stringify(s));
+      localStorage.setItem("suien_remake_save", '{"day":5,"schema":99999}');
+    });
+    await openConfig(page);
+    await page.locator('[data-test="save-export"]').click();
+    // 読める枠が旧手動だけなので、選択を挟まず書き出し画面が開く
+    const text = await page.locator('[data-test="export-text"]').inputValue();
+    assert.match(await page.locator(".xfer-box .modal-body").textContent(), /読み取れなかった枠は含みません：オートセーブ/);
+    const parsed = await page.evaluate(async v => (await import("./js/scenes/save-transfer.js")).parseSaveText(v), text);
+    assert.equal(parsed[0].s.day, 18);
+  }, { viewport: { width: 844, height: 390 }, hasTouch: true });
+
+  // #4776: 旧引っ越しファイルに両枠が入っている時は、読み込む枠を選べる
+  await check("import-lets-player-choose-between-dual-slot-pack", async page => {
+    await seed(page);
+    const packText = await page.evaluate(() => {
+      const auto = JSON.parse(localStorage.getItem("suien_remake_save"));
+      const legacy = { ...auto, chapter: 2, day: 18, money: 777 };
+      const pack = { format: "suien-save", version: 2, exportedAt: Date.now(), progress: {},
+        slots: { suien_remake_save: JSON.stringify(auto), suien_remake_slot1: JSON.stringify(legacy) } };
+      const bytes = new TextEncoder().encode(JSON.stringify(pack));
+      let bin = ""; bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return "SUIEN-SAVE2:" + btoa(bin);
+    });
+    await openConfig(page);
+    const importPack = async (pickTest) => {
+      await page.locator('[data-test="save-import"]').click();
+      await page.locator('[data-test="import-text"]').fill(packText);
+      await page.locator('[data-test="import-go"]').click();
+      await page.locator(`[data-test="${pickTest}"]`).click();
+      await page.locator('[data-test="import-confirm"]').waitFor();
+    };
+    await importPack("import-pick-legacy-suien_remake_slot1");
+    assert.match(await page.locator(".xfer-slots").textContent(), /スロット 1：18日目/);
+    await page.evaluate(() => { window.__beforeReload = true; });
+    await page.locator('[data-test="import-confirm"]').click();
+    await page.waitForFunction(() => !window.__beforeReload, null, { timeout: 15000 });
+    await page.locator('[data-test="title-new"]').waitFor({ timeout: 30000 });
+    let s = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save")));
+    assert.equal(s.day, 18); assert.equal(s.money, 777);
+    // 同じファイルから今度は AUTO 側を選ぶと、そちらが読み込まれる
+    await openConfig(page);
+    await importPack("import-pick-auto");
+    assert.match(await page.locator(".xfer-slots").textContent(), /オートセーブ：18日目 → 9日目/);
+    await page.evaluate(() => { window.__beforeReload = true; });
+    await page.locator('[data-test="import-confirm"]').click();
+    await page.waitForFunction(() => !window.__beforeReload, null, { timeout: 15000 });
+    await page.locator('[data-test="title-new"]').waitFor({ timeout: 30000 });
+    s = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save")));
+    assert.equal(s.day, 9); assert.equal(s.money, SAVED.money);
+  }, { viewport: { width: 844, height: 390 }, hasTouch: true });
+
   await check("iphone-shows-home-screen-notice", async page => {
     await openConfig(page);
     assert.equal(await page.locator('[data-test="fullscreen"]').count(), 0);

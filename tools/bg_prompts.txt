@@ -9,6 +9,7 @@
 既存マップを構図の参照として添付し、見下ろしの角度と街区・道路・名所の位置を固定する。オーナーの添付は建物、路面、植栽の描き込みの見本。画面のUIはゲーム側の素材を使う。
 Polish this exact game map at the highest native resolution in a full-bleed 16:9 frame. Retain the camera, streets, building footprints and landmark positions. Paint roof tiles, glass mullions, crosswalks, curbs and pavement seams with clean brushwork. In ordinary commercial and residential blocks, use mostly paving and a few isolated street trees. Keep established greenery within temple grounds and parks. No map pins, interface, readable or invented lettering, logos, frames or watermarks.
 大須・栄（bg_osu_map_day / bg_osu_map_night）: 既存の観音堂・商店街・招き猫・MIRAI TOWER・オアシス21を維持。家のピン（89%, 44%）に、ベランダ、外階段、駐輪場がある普通の賃貸マンション。昼版の建物と道路をそのまま夜の青い環境光と暖色の窓明かりにする。
+大須・栄は 2026-12-04 に作り直した（#4772・要望台帳 MSV01）。ピンの場所の店らしい建物・斜めの格子にそろえた向き・高架の駅。手順とプロンプトは asset_sources/map-osu-regen-4772/regen.py。
 柚ヶ谷（bg_widehanga_map_day / bg_widehanga_map_night）: 駅前広場と大交差点、商業ビル、下町の街路を維持。広場・街路の植栽を減らし、石畳と歩道を見せる。昼夜の既存絵の位置関係を維持。
 東京（bg_tokyo_map_day / bg_tokyo_map_night）: 昼版の赤レンガ駅・高架・給水塔・公園・弁天堂の池の配置を昼夜共通とする。公園内は木立を残し、市街地の外構は舗装を増やす。夜は街灯と控えめなネオンで街を照らす。
 ドバイ（bg_dubai_map / bg_dubai_map_dusk）: 夕景版のクリーク、斜張橋、旧市街の市場、大会会場を共通の構図にする。遠景中央右にブルジュ・ハリファ風の段状のガラス塔。水辺のヤシを間引き、砂岩の舗装と水の質感を出す。昼は青空と高い日差し、夕方は暖色の低い光。

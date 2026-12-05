@@ -174,6 +174,7 @@ await suite("craft-readiness", async check => {
     await page.evaluate(() => {
       Object.assign(T.core.state.flags, { _coal_cube_learned: true, _coal_mix_unlocked: true });
       T.core.state.owned.push("cube_charcoal");
+      T.core.state.coalStock = { ...T.core.state.coalStock, cube_charcoal: 36 }; // 炭は在庫の個数で持つ（COAL01）。キューブ炭を1箱
     });
     let release;
     const held = new Promise(resolve => { release = resolve; });

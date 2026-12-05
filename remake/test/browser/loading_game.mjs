@@ -16,7 +16,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const base = process.env.BASE_URL || "http://127.0.0.1:8123/remake/";
 const browser = await chromium.launch({ headless: true, ...(process.env.CHROME_EXECUTABLE_PATH ? { executablePath: process.env.CHROME_EXECUTABLE_PATH } : {}) });
 let failed = 0;
-async function check(label, body, { mode = null, viewport = { width: 1280, height: 720 }, touch = false, delayGame = 0, entry = base } = {}) {
+async function check(label, body, { mode = null, viewport = { width: 1280, height: 720 }, touch = false, delayGame = 0, entry = base, initScript } = {}) {
   const context = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
   if (mode) await context.addInitScript(value => localStorage.setItem("suien_loading_comics", value), mode);
   const page = await context.newPage();
@@ -26,6 +26,7 @@ async function check(label, body, { mode = null, viewport = { width: 1280, heigh
   page.on("pageerror", error => errors.push(error.message));
   page.setDefaultTimeout(30000);
   try {
+    if (initScript) await page.addInitScript(initScript);
     await page.goto(entry);
     await body(page);
     assert.deepEqual(errors, [], "Unexpected browser errors");
@@ -49,13 +50,22 @@ for (const [label, options] of [["pc", {}], ["phone-touch", { viewport: { width:
     assert(freshTitles.has(title), `Without a save, the boot comic is one of the people a new game has met, got ${title}`);
     assert.equal(await page.locator('[data-test="title-new"]').count(), 0, "The title waits until the reader moves on");
     assert.equal(await page.locator(".loading-gate .loading-proceed").innerText(), "タップで進む");
+    const music = await page.evaluateHandle(() => window.bootTitleAudio);
+    assert(await music.evaluate(a => a?.paused && a.currentTime === 0), "The boot comic prepares title music silently");
     if (options.touch) await page.locator(".loading-gate").tap();
     else await page.keyboard.press("Enter");
     await page.locator('[data-test="title-new"]').waitFor();
+    await page.waitForFunction(a => !a.paused && a.currentTime > 0, music);
     await page.locator("#boot").waitFor({ state: "detached" });
     assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_loading_comics_read"))), [freshTitles.get(title)],
       "The boot comic counts as read once the reader moves on");
-  }, { mode: "always", ...options });
+  }, { mode: "always", ...options, initScript: () => {
+    const load = HTMLMediaElement.prototype.load;
+    HTMLMediaElement.prototype.load = function () {
+      if (this.src.endsWith("/title.mp3") && document.body.dataset.screen === "boot") window.bootTitleAudio = this;
+      return load.call(this);
+    };
+  } });
 }
 // While the game itself downloads (index.html #boot, before any module runs), the boot screen already
 // shows a new-game comic; the loading screen that follows goes on with the same episode and its art.
@@ -311,26 +321,20 @@ await check("automated-boot-stays-plain", async page => {
   });
   assert.deepEqual(old, { small: true, gone: true, value: 5, gate: false });
 });
-await check("config-controls-the-next-boot", async page => {
+await check("config-has-no-loading-comic-preference", async page => {
+  // #4821: 設定「ロード画面の漫画」は廃止。プレイヤーには常時出すため、設定に項目自体が無い。
+  // 自動ブラウザでは従来どおり localStorage の suien_loading_comics が検査用スイッチになる。
   const settings = page.locator('[data-test="vt-sheet-host"]');
-  const always = settings.getByRole("button", { name: "いつも", exact: true });
-  const wait = settings.getByRole("button", { name: "待つ時だけ", exact: true });
   const config = page.locator('[data-test="vt-title-config"]');
   await config.click();
-  assert.equal(await wait.getAttribute("aria-checked"), "true");
-  await always.click();
-  assert.equal(await page.evaluate(() => localStorage.getItem("suien_loading_comics")), "always");
+  assert.equal(await settings.locator('[data-test="cfg-loading-comics"]').count(), 0);
+  await page.evaluate(() => localStorage.setItem("suien_loading_comics", "always"));
   await page.reload();
   await page.locator(".loading-gate.is-ready .loading-panels img").first().waitFor();
   assert.equal(await config.count(), 0);
   await page.keyboard.press("Enter");
   await config.click();
-  assert.equal(await always.getAttribute("aria-checked"), "true");
-  await wait.click();
-  assert.equal(await page.evaluate(() => localStorage.getItem("suien_loading_comics")), "wait");
-  await page.reload();
-  await config.click();
-  assert.equal(await wait.getAttribute("aria-checked"), "true");
+  assert.equal(await settings.locator('[data-test="cfg-loading-comics"]').count(), 0);
 }, { entry: vertical });
 await browser.close();
 assert.equal(failed, 0, `loading-game: ${failed} failed case(s)`);

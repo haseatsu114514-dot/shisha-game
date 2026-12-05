@@ -1741,22 +1741,17 @@
           {
             "speaker": "sumi",
             "face": "normal",
-            "text": "登録が済んだら、その足でPEPPERMINT、それからEDENだ"
+            "text": "まずPEPPERMINT、それからEDENだ。受付は、その帰りに寄ればいい"
           },
           {
             "speaker": "sumi",
             "face": "normal",
-            "text": "届け賃は一軒2,000円。届けた分は、その場で手当につけとく"
-          },
-          {
-            "speaker": "sumi",
-            "face": "normal",
-            "text": "今日はシフトはいい。二軒とも届けたら、一度顔を出せ"
+            "text": "今日はシフトはいい。登録まで済んだら、一度顔を出せ"
           },
           {
             "speaker": "hajime",
             "face": "smile",
-            "text": "登録して、そのついでに二軒ですね。行ってきます"
+            "text": "二軒に届けて、帰りに登録ですね。行ってきます"
           }
         ],
         "dl_route_registered": [
@@ -1764,11 +1759,6 @@
             "speaker": "sumi",
             "face": "normal",
             "text": "PEPPERMINT、それからEDENの順で回ってこい"
-          },
-          {
-            "speaker": "sumi",
-            "face": "normal",
-            "text": "届け賃は一軒2,000円。届けた分は、その場で手当につけとく"
           },
           {
             "speaker": "sumi",
@@ -1785,7 +1775,7 @@
           {
             "speaker": "hajime",
             "face": "normal",
-            "text": "はい。なるさんにも、受付へ先に寄っとけって言われました"
+            "text": "はい。なるさんにも、大会前に受付へ寄っとけって言われました"
           }
         ],
         "dl_route_plain": [
@@ -1806,7 +1796,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "カウンターの横に、ミントの250グラムの箱が三つ積まれていた。"
+          "text": "tonariに顔を出すと、カウンターの横に、ミントの250グラムの箱が三つ積まれていた。"
         },
         {
           "type": "condition",
@@ -1894,35 +1884,9 @@
         ],
         "dl_first": [
           {
-            "type": "condition",
-            "condition_type": "flag",
-            "flag": "_c_station_registered",
-            "next_true": "dl_first_plain",
-            "next_false": "dl_register"
-          }
-        ],
-        "dl_first_plain": [
-          {
             "speaker": "sumi",
             "face": "normal",
             "text": "はじめ。届け物を頼む。頼まれてたミントが入った"
-          }
-        ],
-        "dl_register": [
-          {
-            "speaker": "sumi",
-            "face": "normal",
-            "text": "はじめ。今日はC.STATIONで、大会の参加登録を済ませてこい"
-          },
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "なるさんに教えてもらった受付ですね"
-          },
-          {
-            "speaker": "sumi",
-            "face": "normal",
-            "text": "ああ。で、出るついでに届け物を頼みたい。頼まれてたミントが入った"
           }
         ]
       }

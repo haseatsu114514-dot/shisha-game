@@ -151,7 +151,7 @@
   text-align: left;
   transition: transform 0.2s var(--ease-out), color 0.2s;
 }
-.title-item:disabled, .title-item.is-locked { opacity: 0.35; cursor: default; }
+.title-item:disabled, .title-item.is-locked { opacity: 0.35; --title-item-o: 0.35; cursor: default; }
 .ti-en { font-family: var(--font); font-size: 26px; line-height: 1.25; letter-spacing: 0.16em; }
 .ti-ja { font-size: 15px; color: var(--text-dim); letter-spacing: 0.04em; }
 /* 「つづきから」に添える、いちばん新しいセーブの章と日付（開く前に、どこから再開するかが分かる）。主文の下の行。 */
@@ -191,14 +191,16 @@
 /* 押した行は一瞬白く光る（決定の手応え。確認の小窓や煙の幕より先に出る）。 */
 .title-item.is-picked:not(:disabled) .ti-en { animation: title-pick 0.32s ease-out; }
 @keyframes title-pick { 0% { color: #fff; text-shadow: 0 0 18px rgba(255, 226, 166, 0.95); } 100% { text-shadow: 0 0 0 rgba(255, 226, 166, 0); } }
-/* 行は 80ms 間隔。最後の6行目まで約1.34秒で完了する。 */
-.title.enter:not(.is-ready) .title-item { animation: title-item-in 0.34s calc(0.6s + (var(--title-row, 0) * 0.08s)) var(--ease-out) both; }
+/* 行の登場は、タイトルの絵が置けてから（.art-in）はじめ、ロゴの見せ場（〜0.77s）が済んでから始める。
+   始まるまでは行を出さない（タイトルより先にUIが見えないように。#4804）。行は 70ms 間隔、最後の6行目まで約1.54秒で完了する。 */
+.title.enter:not(.is-ready) .title-item { opacity: 0; }
+.title.enter.art-in:not(.is-ready) .title-item { animation: title-item-in 0.34s calc(0.85s + (var(--title-row, 0) * 0.07s)) var(--ease-out) both; }
 .title.enter .title-item:nth-child(2) { --title-row: 1; }
 .title.enter .title-item:nth-child(3) { --title-row: 2; }
 .title.enter .title-item:nth-child(4) { --title-row: 3; }
 .title.enter .title-item:nth-child(5) { --title-row: 4; }
 .title.enter .title-item:nth-child(6) { --title-row: 5; }
-@keyframes title-item-in { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+@keyframes title-item-in { from { opacity: 0; translate: 0 8px; } to { opacity: var(--title-item-o, 1); translate: 0 0; } }
 .title-ver { position: absolute; right: 20px; bottom: 20px; z-index: 2; font-size: max(13px, calc(11.2px / var(--k, 1))); letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.55); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
   #boot { transition: none; }
@@ -1042,8 +1044,9 @@ html:root[data-density="phone"] body:not(:root) .shop-stamps :is(.shop-stamps-le
   display: flex;
   align-items: center;
   gap: 12px;
-  width: 400px;
-  padding: 10px 14px;
+  box-sizing: border-box;
+  width: min(400px, calc(100% - 24px));
+  padding: 8px 12px;
   color: #1d2433;
   font-family: var(--font);
   background: rgba(246, 248, 250, 0.96);
@@ -1054,14 +1057,20 @@ html:root[data-density="phone"] body:not(:root) .shop-stamps :is(.shop-stamps-le
 }
 .lime-push.show { transform: translate(-50%, 0); }
 button.lime-push:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
-.lp-icon { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(180deg, #2cc75c, #169a3e); }
-.lp-icon span { padding: 1px 3px; font-size: 12px; font-weight: 900; letter-spacing: .02em; color: #169a3e; background: #fff; border-radius: 4px; }
+.lp-icon { position: relative; flex: none; }
+.lp-icon .lime-face { width: 38px; height: 38px; border: 0; }
+.lp-app {
+  position: absolute; right: -2px; bottom: -1px;
+  padding: 1px 3px; border-radius: 4px;
+  color: white; background: #16723a;
+  font-size: 12px; font-weight: 800; line-height: 1.1; letter-spacing: 0;
+}
 .lp-body { flex: 1; min-width: 0; }
-.lp-top { display: flex; justify-content: space-between; font-size: 12px; color: #6b7482; }
-.lp-top b { color: #1d2433; letter-spacing: 0.08em; }
-.lp-text { margin-top: 2px; font-size: 14px; font-weight: 700; }
-.lp-faces { flex: none; display: flex; }
-.lp-faces > * { margin-left: -6px; border: 2px solid #fff; }
+.lp-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; line-height: 18px; }
+.lp-sender, .lp-text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lp-sender { min-width: 0; font-size: 15px; font-weight: 700; }
+.lp-meta { flex: none; white-space: nowrap; color: #566171; font-size: 12px; }
+.lp-text { margin-top: 2px; font-size: 14px; font-weight: 500; line-height: 18px; }
 
 /* 初回の案内: LIME のアイコンだけを照らして押させる */
 .lime-coach { position: absolute; inset: 0; pointer-events: auto; }

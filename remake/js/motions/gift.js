@@ -322,6 +322,16 @@ async function loadImage(url) {
   await Promise.race([img.decode().catch(() => {}), sleep(1500)]);
 }
 /**
+ * 帯の品名の書体（名前用の明朝・その書体に無い字は本文のゴシック）を待つ。上限 1.5秒。
+ * 日本語の書体が端末に無いと、届く前は幅の違う代わりの字で品名の幅を測ってしまい、届いた後に帯からはみ出していた。
+ */
+async function loadNameType(text) {
+  const fonts = globalThis.document?.fonts;
+  if (!fonts?.load || !text) return;
+  const faces = ['700 58px "Suien Name"', '700 58px "Suien Gothic"'].map((font) => fonts.load(font, text).catch(() => {}));
+  await Promise.race([Promise.all(faces), sleep(1500)]);
+}
+/**
  * 贈り物の専用ハガルの絵（assets/ui/making/bowl_empty_<贈り主>.png。suyaki_hiyori → bowl_empty_hiyori.png）。
  * 専用の絵がまだ無い贈り物は null で、品の絵を出さずに絵柄と名前の帯だけで見せる。
  * 素焼きの標準の器（bowl_empty_clay）は贈り物の品にしない（2026-11-11 オーナー。脚の無い皿だった。今は脚のある絵に差し替え済み）。
@@ -347,7 +357,8 @@ export async function c(gear) {
   const from = gear.gift?.from;
   const set = giverSet(from);
   const file = giftBowlFile(gear);
-  await Promise.all([file ? loadBowl(gear, file) : null, loadImage(set.url)]);
+  const [pre, title] = splitGiftName(gear.name);
+  await Promise.all([file ? loadBowl(gear, file) : null, loadImage(set.url), loadNameType(`${pre}${title}`)]);
   await stagePlay("gift", async (node) => {
     node.classList.add("at-c");
     // 縦画面の縦の舞台（720×H・VPO05）では、品を画面の真ん中より少し上に大きく置き、名前の帯はその下（画面の下 1/4）に
@@ -364,7 +375,6 @@ export async function c(gear) {
     if (portrait) {
       pool.style.background = `radial-gradient(330px 96px at 50% ${cy + (bowl ? bowl.h / 2 : 0) + 10}px, #05020ab3, transparent 70%), radial-gradient(440px 440px at 50% ${cy}px, #fff0d24d, transparent 70%)`;
     }
-    const [pre, title] = splitGiftName(gear.name);
     const name = el("span.t", { text: title });
     const tag = el("div.mo-gift-tag", [
       el("small", { text: `${displayName(from, state)}から` }),
@@ -374,7 +384,13 @@ export async function c(gear) {
     if (portrait) Object.assign(tag.style, { top: `${bandTop}px`, bottom: "auto", width: `${FW + 51 - 30}px` });
     node.append(dim, stage, item, tag);
     // 品名は帯の見えている幅（画面の右端まで）に収める。長い名前（しろくまグミ…など）は字を小さく
-    if (name.scrollWidth > TAG_TEXT_W) name.style.fontSize = `${Math.floor(58 * TAG_TEXT_W / name.scrollWidth)}px`;
+    const fitName = () => {
+      name.style.fontSize = "";
+      if (name.scrollWidth > TAG_TEXT_W) name.style.fontSize = `${Math.floor(58 * TAG_TEXT_W / name.scrollWidth)}px`;
+    };
+    fitName();
+    // 待つ上限を過ぎてから書体が届くと字の幅が変わるので、届いたら測り直す
+    globalThis.document?.fonts?.ready?.then(() => { if (name.isConnected) fitName(); });
     // 1. 元の場面が少し沈み、贈り主の絵柄が斜めに差し込む
     move(dim, [{ opacity: 0 }, { opacity: 0.45 }], 380, { easing: "ease" });
     move(stage, SET_IN, 500, { easing: E.inOut });

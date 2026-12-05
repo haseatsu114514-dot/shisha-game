@@ -35,10 +35,10 @@ try {
   const board = await page.evaluate(async () => (await import("./js/core/growth-mode.js")).growthEnabled());
   await page.evaluate(async (board) => {
     if (!board) { T.core.state.stats.guts = 20; T.stats.gainStat("guts", 1); return; }
-    const g = (await import("./js/core/growth.js")).ensureGrowth(); g.nodes.push("B1"); // 最大体力 ＋8（100→108。近くの帯×2・SBD111）
+    const g = (await import("./js/core/growth.js")).ensureGrowth(); g.nodes.push("B1"); // 最大体力 ＋10（100→110。近くの帯×2・SBD111。基準は SBD160 で4→5）
     (await import("./js/core/bus.js")).emit("hud");
   }, board);
-  const grownHud = board ? "28%" : "27%";
+  const grownHud = "27%"; // 盤（30/110。SBD160 で体力のマスが＋10）も旧しくみも27%
   value = await levels(); assert.equal(value.hud, grownHud); assert.equal(value.cards, 0);
   await page.evaluate(() => { T.core.save(); T.core.newGame(); });
   assert.equal((await levels()).cards, 0, "New game kept the old recovery notice");

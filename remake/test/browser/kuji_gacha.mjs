@@ -41,8 +41,8 @@ async function setCount(page, grade, n) {
 const drawN = async (page, grade, n) => { await setCount(page, grade, n); await tap(page, `kuji-${grade}`); };
 const gone = (page, test) => page.locator(`[data-test="${test}"]`).waitFor({ state: "detached" });
 const saved = page => page.evaluate(() => JSON.parse(localStorage.getItem(G.core.SAVE_KEY)));
-// 上級機材くじ（g5000）の景品の番号: 0＝S賞 くるみ材と真鍮の台、1〜3＝A賞、4＝B賞 東京の葉 3種セット（各100g）、5〜8＝C賞（各50g・GCH28）
-const S = 0, A = 2, B = 4, C = 5;
+// 上級機材くじ（g5000）の景品の番号: 0＝S賞 くるみ材と真鍮の台、1〜5＝A賞（4・5＝PRO の炭の箱・COAL06）、6＝B賞 東京の葉 3種セット（各100g）、7〜10＝C賞（各50g・GCH28）
+const S = 0, A = 2, B = 6, C = 7;
 
 await suite("kuji-gacha", async check => {
   await check("single-full-motion", async page => {
@@ -87,7 +87,7 @@ await suite("kuji-gacha", async check => {
     assert.equal(await page.locator(".kuji-card.reveal").count(), 0, "札はガラガラのあとに開く");
     assert((await page.locator('[data-test="kuji-skip"]').boundingBox()).height >= 40);
     await page.locator(".kuji-card.reveal.rank-C").waitFor({ timeout: 9000 });
-    assert.match(await page.locator(".kuji-card.reveal").innerText(), /C賞[\s\S]*AF ライム（50g）/);
+    assert.match(await page.locator(".kuji-card.reveal").innerText(), /C賞[\s\S]*AH ライム（50g）/);
     assert.equal(await page.locator(".kuji-card.reveal .kj-banner").count(), 0, "大当たりの帯はS賞だけ");
     assert((await page.locator(".kuji-card.reveal .kj-art").locator("img, .kj-gift").count()) >= 1, "景品の絵（無ければ包み）が載る");
     // 札の地は描いた絵（C賞は白い箔の札）
@@ -190,7 +190,7 @@ await suite("kuji-gacha", async check => {
   });
   await check("ten-pull-showcase-and-grid", async page => {
     await setup(page, { owned: ["lotos_plus"] });
-    await stack(page, "g5000", [B, S, A, C, C, B, 6, 6, 7, 8]); // A＝ロートスプラスHMD（持っているので中古買い取り）
+    await stack(page, "g5000", [B, S, A, C, C, B, 8, 8, 9, 10]); // A＝ロートスプラスHMD（持っているので中古買い取り）
     await drawN(page, "g5000", 10);
     await page.locator('.mo-garagara[data-mode="multi"]').waitFor();
     assert.equal(await page.locator(".kuji-multi-panel.kj-wait").count(), 1, "結果はガラガラのあと");
@@ -223,7 +223,7 @@ await suite("kuji-gacha", async check => {
   });
   await check("ten-pull-flip-all", async page => {
     await setup(page);
-    await stack(page, "g5000", [S, B, C, C, B, 6, 6, 7, 8, B]);
+    await stack(page, "g5000", [S, B, C, C, B, 8, 8, 9, 10, B]);
     await drawN(page, "g5000", 10);
     await tap(page, "kuji-skip");
     // 結果のボタンは、くじの木と真鍮の見た目（共通の紙とラベンダーのボタンのままにしない。LK22）
@@ -280,7 +280,7 @@ await suite("kuji-gacha", async check => {
   }, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
   await check("reduced-motion", async page => {
     await setup(page);
-    await stack(page, "g5000", [S, B, C, C, B, 6, 6, 7, 8, B]);
+    await stack(page, "g5000", [S, B, C, C, B, 8, 8, 9, 10, B]);
     await tap(page, "kuji-g5000");
     // 止まった抽選器を短く見せてから札。粒子と SKIP は出さない
     await page.locator(".mo-garagara").waitFor();

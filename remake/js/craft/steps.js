@@ -24,6 +24,7 @@ import { cafeNoted, triedNotedMix, markNotedMixTried } from "../daily/cafe-ideas
 import { discoverRecipe } from "../daily/home-research.js";
 import { tasteDistant } from "../daily/taste-distant.js";
 import { availableCoalLayouts, coalCount, coalTypes, COAL_UNLOCK, applyCoalTraining } from "./coals.js";
+import { coalStock, coalsInStock, useTournamentCoals, SUPPLIED_COAL } from "../core/coal-stock.js";
 import { flavorFamilyGrams, configEffectLabel } from "./score.js";
 import { renewalCraft } from "../core/craft-version.js";
 import { usesFoil } from "./holes_logic.js";
@@ -122,6 +123,19 @@ const tasteDisrupted = (cs) => cs.mode === "tournament" && cs.chapter === 2;
 
 // ---------------------------------------------------------------- 機材
 
+/** 大会の炭選びに添える残りの個数（COAL01）。手持ちの無いフラット炭は大会の支給 */
+const coalLeft = (id) => coalStock(id) ? `残り${coalStock(id)}個` : "手持ちなし（大会の支給）";
+
+/** 大会では、配置を決めた炭を手持ちから使う。足りない分は大会支給のフラット炭に替える（COAL01）。練習・チュートリアルは減らさない */
+function useCoalsForTournament(cs) {
+  if (cs.mode !== "tournament" || cs.coalsUsed != null) return;
+  const { types, supplied } = useTournamentCoals(coalTypes(cs));
+  cs.coalTypes = types;
+  cs.coalsUsed = types.length;
+  cs.coalsSupplied = supplied;
+  if (supplied) toast(`手持ちの炭が${supplied}個足りないので、大会支給のフラット炭を使う`, { kind: "warn" });
+}
+
 export const isSuyakiBowl = (bowlId) => {
   const b = DB.equipById?.[bowlId];
   return (b?.capacity || 0) >= 20 || String(bowlId || "").startsWith("suyaki");
@@ -135,7 +149,9 @@ export async function stepSetup(cs) {
   const types = [["bowl", "ボウル（ハガル）"], ["hms", "HMD（ヒートマネジメント）"], ["charcoal", "炭（チャコール）"]];
   for (const [type, label] of types) {
     if (type === "charcoal" && !trained) continue;
-    const owned = state.owned.map((id) => DB.equipById[id]).filter((e) => e && e.type === type);
+    // 炭は消耗品（COAL01）。残りのある炭から選ぶ。フラット炭は手持ちが無くても選べる（大会は支給、練習は店や会場の炭）
+    const owned = type === "charcoal" ? [...new Set([SUPPLIED_COAL, ...coalsInStock()])].map((id) => DB.equipById[id]).filter(Boolean)
+      : state.owned.map((id) => DB.equipById[id]).filter((e) => e && e.type === type);
     const suyaki = type === "hms" && isSuyakiBowl(cs.equip.bowl);
     const compatible = (e) => type === "bowl"
       ? state.owned.some((id) => DB.equipById[id]?.type === "hms" && !(isSuyakiBowl(e.id) && id === "tanukish_lid"))
@@ -170,7 +186,7 @@ export async function stepSetup(cs) {
         const art = equipmentProductArt(e.id, 96);
         return {
           value: e.id, label: e.name, mark: art && el("i.opt-art", { "aria-hidden": "true" }, [art]),
-          desc: guide.use, note: guide.caution || "",
+          desc: type === "charcoal" && cs.mode === "tournament" ? `${coalLeft(e.id)}・${guide.use}` : guide.use, note: guide.caution || "",
           disabled, badge: disabled ? (type === "bowl" ? "対応するHMDを持っていません" : "素焼き非対応") : e.id === currentId ? "装備中" : null,
           auto: !disabled && e.id === currentId,
         };
@@ -458,8 +474,9 @@ export async function stepMix(cs) {
       if (d > 0 && totalOf() + d > cap) { SE.error(); return; }
       if (d > 0 && cur + d > limit(id)) { SE.error(); toast(`${f?.short_name || f?.name || id}の${consumes ? "持ち込み" : "手持ち"}は残り${limit(id)}gまで`, { kind: "warn" }); return; }
       cs.mix[id] = next;
-      // シロップを含む葉を取る操作はほぼ無音。数字を減らすUIだけ短いクリック。
-      if (d < 0) SE.click();
+      // 足す時はボウルが満ちるほど少し高くなる控えめな音（#4841）、減らす時は短いクリック。
+      if (d > 0) SE.mixGram(totalOf() / cap);
+      else if (d < 0) SE.click();
       redraw();
     };
     const row = el("div.flavor-row", { dataset: { flavor: id } }, [
@@ -745,7 +762,7 @@ export async function stepVent(cs) {
 }
 
 export async function stepPlace(cs) {
-  if (!applyCoalTraining(cs, state.flags)) { refreshBench(); return; }
+  if (!applyCoalTraining(cs, state.flags)) { useCoalsForTournament(cs); refreshBench(); return; }
   await waitBenchReady(cs, "place");
   const panel = stepPanel("place", "炭の配置", lessonHint(cs, "place", "基本は同じ炭を三角に3個。配置を決めてから炭を焼く"));
   if (!await explainStepOnce(cs, "place")) return;
@@ -755,7 +772,8 @@ export async function stepPlace(cs) {
     ? { value, mark: illustrated ? coalLayoutMark(3) : null, label: illustrated ? "三角・3個" : "トライアングル（3個）", desc: "三角に置いて、熱を均等に届ける", auto: true }
     : { value, mark: illustrated ? coalLayoutMark(4) : null, label: illustrated ? "四角・4個" : "4点置き（4個）", desc: "熱が強く入る配置。温度を見て調整する", badge: renewalCraft(cs) ? configEffectLabel("place", "four") : undefined }));
   cs.coalTypes = coalTypes({ ...cs, coalTypes: null });
-  if (cs.mode !== "tutorial" && state.flags[COAL_UNLOCK.mixed] && state.owned.includes("flat_charcoal") && state.owned.includes("cube_charcoal")) {
+  // 混ぜ置きはキューブ炭が残っている時（フラット炭は大会なら支給がある）
+  if (cs.mode !== "tutorial" && state.flags[COAL_UNLOCK.mixed] && coalStock("cube_charcoal") > 0) {
     const n = coalCount(cs);
     const combination = await choose(stepPanel("place", "炭の組み合わせ", "フラットとキューブの火力を組み合わせる"), [
       { value: "same", mark: coalMixMark(false, n), label: "同じ炭で揃える", desc: `${n}個とも選んだ炭を使う`, auto: true },
@@ -763,6 +781,7 @@ export async function stepPlace(cs) {
     ]);
     if (combination === "mixed") cs.coalTypes = ["cube_charcoal", ...Array(n - 1).fill("flat_charcoal")];
   }
+  useCoalsForTournament(cs);
   refreshBench();
 }
 

@@ -21,12 +21,10 @@ const core = await import("../js/core/state.js");
 const growth = await import("../js/core/growth.js");
 const board = await import("../js/core/growth-board.js");
 const respec = await import("../js/core/growth-respec.js");
-const { SKILLS } = await import("../js/core/growth-board-data.js");
 const { buildCarryPackage } = await import("../js/core/carry.js");
 const notice = await import("../js/core/growth-chapter-notice.js");
 const { takeChapterBoardNotice: take, chapterBoardCards: cards, respecMapNotice: band } = notice;
 
-const ringSkills = ring => SKILLS.filter(k => k.ring === ring).map(k => k.name);
 const keyAt = (st, chapter) => `${respec.cycleOf(st)}:${chapter}`;
 const noPeriod = list => list.forEach(c => ["main", "sub", "fx"].forEach(k => assert.ok(!String(c[k] ?? "").endsWith("。"), `${k} の行末に句点を付けない: ${c[k]}`)));
 
@@ -54,14 +52,10 @@ assert.deepEqual(g.chapterNotice, { key: keyAt(s, 1), ring: 1 }, "出さなか�
 s.day += 2; s.phase = "daily";
 const ch2 = take(s);
 assert.ok(ch2, "第2章の最初の日常で知らせる");
-assert.equal(ch2.opened, true);
-assert.deepEqual(ch2.skills.map(k => k.name), ringSkills(2), "第2章で灯せるようになったスキルだけ");
-assert.equal(ch2.respec, true, "組み直しが開いている");
+// 盤は章で閉じない（SBD159）: 「新しいスキル」「結界が解けた」は出さず、組み直しの案内だけ
+assert.deepEqual(ch2, { respec: true }, "組み直しが開いている");
 const ch2Cards = cards(ch2);
-assert.equal(ch2Cards.length, 2);
-assert.equal(ch2Cards[0].main, `盤に新しいスキルが${ringSkills(2).length}つ`);
-assert.equal(ch2Cards[0].sub, ringSkills(2).join("・"));
-assert.equal(ch2Cards[1].main, "今なら盤を組み直せる");
+assert.deepEqual(ch2Cards.map(c => c.main), ["今なら盤を組み直せる"]);
 noPeriod(ch2Cards);
 assert.equal(take(s), null, "知らせは章ごとに一度");
 assert.equal(band(s), "心得の盤の組み直しは、最初の行動まで", "開いている間は地図の案内に添える");
@@ -71,11 +65,9 @@ respec.closeRespecOpportunity(g);
 assert.equal(notice.takeRespecCloseWarning(s), "", "閉じた後は添えない");
 assert.equal(band(s), "", "最初の行動で閉じたら一言も消える");
 
-// 第3章: 組み直しの機会が閉じた後に知らせを取り直しても、組み直しのカードは出さない
+// 第3章: 組み直しが開いていない時（この検査の第3章は自由時間の印が無い）は、章が変わっても何も出さない
 s.chapter = 3; s.day += 15;
-const ch3 = take(s);
-assert.deepEqual(ch3.skills.map(k => k.name), ringSkills(3));
-assert.ok(ch3.skills.length > 0);
+assert.equal(take(s), null);
 respec.closeRespecOpportunity(g);
 assert.equal(band(s), "");
 
@@ -83,22 +75,15 @@ assert.equal(band(s), "");
 const saved = [...g.nodes];
 g.nodes = g.nodes.filter(id => id.startsWith("M-"));
 s.chapter = 4; s.day += 15;
-const ch4 = take(s);
-assert.deepEqual(ch4.skills.map(k => k.name), ringSkills(4));
-assert.equal(ch4.respec, false, "戻せるマスが無ければ組み直しの案内は出さない");
-assert.equal(cards(ch4).length, 1);
+assert.equal(take(s), null, "戻せるマスが無ければ組み直しの案内は出さない（章の知らせも無い）");
 g.nodes = saved;
 respec.closeRespecOpportunity(g);
 
-// 第5章: スキルは増えないが、結界は解ける
+// 第5章: 組み直しが閉じていれば、章が変わっても何も出さない（結界のカードは SBD159 で無くした）
 s.chapter = 5; s.day += 15;
 respec.syncRespecOpportunity(g, s); respec.closeRespecOpportunity(g);
-const ch5 = take(s);
-assert.deepEqual(ch5.skills, [], "第5章で増えるスキルは無い");
-assert.equal(ch5.opened, true);
-const ch5Cards = cards(ch5);
-assert.equal(ch5Cards[0].main, "心得の盤の結界が解けた");
-noPeriod(ch5Cards);
+assert.equal(take(s), null);
+assert.equal(cards(null).length, 0);
 
 // 旧セーブ（記録の無い成長データ）を初めて読んだ章では出さない
 delete g.chapterNotice;
@@ -118,13 +103,11 @@ next.cycle = 2; delete next.cycleId; next.phase = "daily";
 next.growth = carried;
 const g2 = growth.ensureGrowth(next);
 const ng = take(next);
-assert.ok(ng, "周回のはじめに知らせる");
-assert.equal(ng.opened, false, "第1章の範囲は前の周の第5章より広くない");
-assert.equal(ng.respec, true, "周回開始の組み直し（SPEC 5.2）");
+assert.deepEqual(ng, { respec: true }, "周回開始の組み直し（SPEC 5.2）を知らせる");
 assert.deepEqual(cards(ng).map(c => c.top), ["REBUILD"]);
 assert.deepEqual(g2.chapterNotice, { key: "cycle:2:1", ring: 1 });
 next.chapter = 2; next.day += 15;
-assert.deepEqual(take(next).skills.map(k => k.name), ringSkills(2), "周回の第2章も、その章で灯せるようになったスキル");
+assert.deepEqual(take(next), { respec: true }, "周回の第2章も、組み直しの案内だけ");
 
 // 盤を切っている時は出さない
 growth.setGrowthPreview(false);
@@ -133,4 +116,4 @@ assert.equal(take(next), null);
 assert.equal(band(next), "");
 growth.setGrowthPreview(true);
 
-console.log("[growth chapter notice] PASS: once per chapter/cycle on the first daily morning, new skills of the chapter, barrier card in ch5, respec card + map reminder only while open and only with removable squares, old saves silent, NG+ respec only");
+console.log("[growth chapter notice] PASS: once per chapter/cycle on the first daily morning, no new-skill/barrier cards since the board has no chapter lock (SBD159), respec card + map reminder only while open and only with removable squares, old saves silent, NG+ respec only");
