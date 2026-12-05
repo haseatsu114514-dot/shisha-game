@@ -74,6 +74,10 @@ await suite("craft-cues-2190", async check => {
         await page.waitForFunction(() => !document.querySelector('.pull-play').dataset.draw);
         assert.equal(await page.locator('[data-test="pull-count"]').getAttribute("data-pulls"), String(i));
         if (i === 1) assert.match(await page.locator('[data-test="craft-feedback"]').textContent(), /まだ合わせられる/);
+        if (i === 2) {
+          assert.match(await page.locator('[data-test="craft-feedback"]').textContent(), /2口吸ったぞ。温度を見て「提供する」か、もう一口だ/);
+          assert(await page.locator('[data-test="pull-serve"]').isEnabled());
+        }
       }
       const feedback = await page.locator('[data-test="craft-feedback"]').textContent();
       // 2026-11-12: 吸い出しの完了は練習でも「提供する」。案内文も同じボタン名を指す。

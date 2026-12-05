@@ -119,7 +119,7 @@ test("steam startup explains before dismissal and restores manual help", async (
   assert.equal(h.guide.open, true);
   assert.equal(h.panel.inert, true);
   assert.equal(h.root.dataset.helpPaused, "true");
-  assert.match(h.b.guide.note.textContent, /スミ「ハートは/);
+  assert.match(h.b.guide.note.textContent, /スミ「ハート中央の白丸に/);
   assert.match(h.b.guide.note.style.fontSize, /16px/);
   let settled = false; done.then(() => { settled = true; });
   await Promise.resolve(); assert.equal(settled, false);

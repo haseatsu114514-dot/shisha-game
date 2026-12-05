@@ -1190,6 +1190,9 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-sheet-host .vt-sheet-pane .s-cfg-row > .rs-inl:first-child { font-size: calc(1.7 * var(--u)); line-height: 1.4; }
 .vt-shell .vt-sheet-host .vt-sheet-pane .s-cfg :is(.rs-btn, .rs-check) { min-height: max(44px, calc(5.2 * var(--u))); padding: calc(0.8 * var(--u)) calc(1.4 * var(--u)); font-size: calc(1.7 * var(--u)); line-height: 1.35; }
 .vt-shell .vt-sheet-host .vt-sheet-pane .s-cfg .rs-check { min-width: calc(9 * var(--u)); font-weight: 700; }
+/* ミュートは ON/OFF の写し（#4871）。ほかの ON/OFF の行と同じ中央寄せ・ON の色にそろえる */
+.vt-shell .vt-sheet-host .vt-sheet-pane .s-cfg .s-cfg-mute { justify-content: center; align-items: center; text-align: center; font-weight: 700; }
+.vt-shell .vt-sheet-host .vt-sheet-pane .s-cfg .s-cfg-mute[aria-pressed="true"] { color: var(--deep); background: var(--r-lilac); border-color: var(--r-lilac); }
 .vt-sheet-host .vt-sheet-pane .s-cfg .rs-range { -webkit-appearance: none; appearance: none; height: max(44px, calc(5.2 * var(--u))); background: transparent; cursor: pointer; }
 .vt-sheet-host .vt-sheet-pane .s-cfg .rs-range::-webkit-slider-runnable-track { height: calc(0.9 * var(--u)); border-radius: var(--u); background: var(--r-black); box-shadow: inset 0 0 0 calc(0.15 * var(--u)) var(--r-line); }
 .vt-sheet-host .vt-sheet-pane .s-cfg .rs-range::-moz-range-track { height: calc(0.9 * var(--u)); border-radius: var(--u); background: var(--r-black); box-shadow: inset 0 0 0 calc(0.15 * var(--u)) var(--r-line); }

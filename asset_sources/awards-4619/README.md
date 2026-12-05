@@ -16,4 +16,24 @@
 - 凍りつくリールの描き直し（2026-12-03・AWD20）: 1枚目は図柄が金の鳥で本編に無いので、本編の図柄の赤い7（`remake/img/ui/pakki-slot/symbols-premium.webp`）が3つ並んで凍る絵に。`prompts/slot_freeze.txt` を書き直し、`slot_freeze_02.png`・`03.png` を描いて 02 を採用（`process.py` の `PICK`）。見本: [`compare/slot_awards.png`](compare/slot_awards.png)
 - エントリー完了（2026-12-04・AWD31）: はじめてのアワード。大会の申込みの札（金の王冠の封蝋・紫のリボン・金のペン）。`prompts/first_entry.txt` で2枚描いて 01 を採用（スロットの絵にはしない。オーナー「最初のアワードはスロット関連は嫌だ」）
 
+## 常連図鑑の専用画像（2026-12-06）
+
+**引き継ぎ状態（オーナー指示）**: このブランチへ反映するのはコード・プロンプト・生成記録のみ。生成済みのゲーム用WebP3枚と無加工原画PNG3枚は、オーナー経由でミューズへ渡す。ミューズが `remake/img/ui/awards/guest_book_<10|30|60>.webp` と `asset_sources/awards-4619/originals/guest_book_<10|30|60>_01.png` にGit LFSで配置し、PR化を引き継ぐ。画像・LFSポインター・比較見本はこのコード引き継ぎコミットには含めない。画像の再生成と検証のやり直しは不要とのオーナー指示。
+
+生成時の既存検証記録: `node remake/test/awards.mjs` は成功。全68件の参照切れ0、非人物49件の専用画像不足0を生成済みファイルのある作業環境で確認し、既存枠との静的合成を128px・64px・40pxで確認済み。Chromium本体がないため実ブラウザ撮影は未実施。この引き継ぎでは再実行していない。
+
+`main` の `6ee4505a894fa3b357f856279b12d6e3bcec4380` を基準に、`awards-data.js` の全68件を画像・原画・プロンプトと照合した。物・場面の49件のうち46件には専用画像があり、下の3件だけが `three_shops.webp`（3店の鍵）を共用していた。参照先そのものの欠落は0件。人物19件は既存の顔アイコンと輪で表示するため、生成対象外。
+
+| ID | 名前・等級 | 共用画像から置き換えた図案 |
+| --- | --- | --- |
+| `guest_book_10` | 顔を覚えた・ブロンズ | 星の刻印としおり1本が付いた、閉じた薄い図鑑 |
+| `guest_book_30` | いつもの顔ぶれ・シルバー | 星の記録欄と3色のしおりが付いた、開いた図鑑 |
+| `guest_book_60` | 店番の顔なじみ・シルバー | 2冊の図鑑と、星・月桂樹の認定章 |
+
+- 3枚とも ChatGPT の内蔵 `image_gen` で制作。参照画像は `cup-gold.webp`（金属色・陰影）、`purikura_book.webp`（紫の地・帳面）、`trpg_finale.webp`（本の造形）。既存の紫・ラベンダーの煙・金の配色に合わせた。
+- 原画は `originals/guest_book_<10|30|60>_01.png`、実際に使用した全プロンプトは `prompts/guest_book_<10|30|60>.txt`。生成方法・参照・原画のハッシュ・出力設定は既存の `originals/log.jsonl` に追記。
+- ゲーム用は既存の `process.py` と同じ RGB・256×256 WebP・quality 84・method 6。既存の絵は再変換せず、新規原画3枚だけを処理した。
+- 文字・数字・人物・顔・手・シーシャ機材は描いていない。外枠も原画へ焼き込まず、`award-art.js` が既存のブロンズ／シルバー枠を重ねる。
+- `FLOOR_GUEST_AWARDS` の共用 `icon` 指定を外し、既存の `<id>.webp` という規則で専用画像を参照するようにした（画像の配置は引き継ぎ待ち）。獲得条件・等級・報酬はそのまま。
+
 ゲームでの使い方は `remake/js/core/awards-data.js`（一覧の正本）・`core/awards.js`（判定と記録）・`core/award-notice.js`（獲得の知らせ）・`scenes/gallery.js`（ギャラリーのアワード）。

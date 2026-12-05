@@ -74,17 +74,18 @@
   mask-image: radial-gradient(ellipse 78% 68% at 41% 6%, #000 25%, transparent);
 }
 
-/* S ミラーボールの色斑。反射のまとまりが壁を回り、床の入口に少しだけ届く。 */
+/* S は炭の熱が壁を染め、煙の薄い層がゆっくり昇る。 */
 .vtc-rank-light[data-grade="S"]::before {
-  background: radial-gradient(ellipse at 20% 18%, #ec418c99, transparent 52%),
-    radial-gradient(ellipse at 71% 42%, #6e5afa7d, transparent 59%);
+  background: radial-gradient(ellipse 78% 54% at 24% 19%, #d95c5b8c, transparent 72%),
+    radial-gradient(ellipse 66% 52% at 86% 45%, #8061c47a, transparent 78%),
+    linear-gradient(160deg, #39162b66, #482b6440 55%, #bc67422e);
 }
 .vtc-rank-light[data-grade="S"]::after {
-  inset: -6% -6% auto; height: 78%;
-  background: radial-gradient(ellipse at 17% 26%, #ffc78eee 0 5%, transparent 10%) 0 0 / 16% 11%,
-    radial-gradient(ellipse at 61% 72%, #f68bdbcc 0 6%, transparent 12%) 0 0 / 20% 14%,
-    radial-gradient(ellipse at 38% 55%, #8ce7ffbb 0 4%, transparent 10%) 0 0 / 19% 9%;
-  mask-image: radial-gradient(ellipse 65% 84% at 43% 44%, #000 28%, transparent);
+  inset: -5% -8% auto; height: 82%;
+  background: radial-gradient(ellipse 75% 36% at 8% 74%, transparent 55%, #ffc9ac73 72%, #f4a2a43d 82%, transparent 96%),
+    radial-gradient(ellipse 76% 34% at 85% 25%, transparent 57%, #dfb9e06b 75%, transparent 94%),
+    radial-gradient(ellipse 88% 38% at 43% 48%, transparent 62%, #f0b5c34d 78%, transparent 95%);
+  mask-image: linear-gradient(180deg, transparent, #000 16% 75%, transparent);
 }
 
 /* SS 二つの光源から広がる光束。それぞれの支点で向きを変える。 */
@@ -120,7 +121,7 @@
 }
 .vtc:has(.vtc-rank-light[data-grade="S"])::after {
   content: ""; height: calc(var(--cp) * .36);
-  background: radial-gradient(ellipse at 32% 115%, #ed488759, transparent 54%), radial-gradient(ellipse at 76% 115%, #8b63f852, transparent 48%);
+  background: radial-gradient(ellipse at 32% 115%, #e77b5254, transparent 54%), radial-gradient(ellipse at 76% 115%, #8968c44a, transparent 48%);
 }
 .vtc:has(.vtc-rank-light[data-grade="SS"])::after {
   content: ""; height: calc(var(--cp) * .78);
@@ -137,9 +138,9 @@
 /* 常時動く照明は秒12段階。到達時の短い立ち上がりと操作の描画は別に保つ。 */
 @media (prefers-reduced-motion: no-preference) {
   .vtc-rank-light::before { animation: vtc-wall-light 6s steps(72) infinite alternate; }
-  /* 広い色面と床の反射は静止させ、模様だけを秒8段階で動かす。 */
+  /* 広い色面と床の反射は静止させ、煙の層だけを transform で動かす。 */
   .vtc-rank-light:is([data-grade="S"], [data-grade="SSS"])::before { animation: none; }
-  .vtc-rank-light[data-grade="S"]::after { animation: vtc-disco 5s steps(40) infinite alternate; }
+  .vtc-rank-light[data-grade="S"]::after { animation: vtc-smoke-rise 8s steps(40) infinite alternate; }
   .vtc-rank-light[data-grade="SS"]::before { animation: vtc-search-left 4s steps(48) infinite alternate; }
   .vtc-rank-light[data-grade="SS"]::after { animation: vtc-search-right 5.5s steps(66) infinite alternate; }
   .vtc-rank-light[data-grade="SSS"]::after { animation: vtc-aurora 5s steps(40) infinite alternate-reverse; }
@@ -147,7 +148,7 @@
   .vtc:has(.vtc-rank-light[data-grade="SS"])::after { animation: vtc-floor-glow 5s steps(60) infinite alternate; }
 }
 @keyframes vtc-wall-light { from { opacity: .65; translate: -1% -1%; } to { opacity: 1; translate: 1% 1%; } }
-@keyframes vtc-disco { from { transform: translateX(-3%) rotate(-5deg); } to { transform: translateX(3%) rotate(5deg); } }
+@keyframes vtc-smoke-rise { from { transform: translate(-2%, 2%) skewX(-2deg); } to { transform: translate(2%, -2%) skewX(2deg); } }
 @keyframes vtc-search-left { from { transform: rotate(-16deg); } to { transform: rotate(12deg); } }
 @keyframes vtc-search-right { from { transform: rotate(18deg); } to { transform: rotate(-12deg); } }
 @keyframes vtc-aurora { from { transform: translate(-2%, -2%) skewY(-4deg); } to { transform: translate(2%, 2%) skewY(4deg); } }
@@ -697,6 +698,7 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 .vtc-care-controls button[aria-pressed="true"] { color: #271908; background: #ffd495; }
 .vtc-care-controls button:disabled { opacity: .5; }
 .vtc-care-controls button[aria-pressed] { grid-column: span 4; }
+.vtc-care-controls[data-optional="true"] button { grid-column: span 6; }
 
 /* 吸い出し。試作と同じ半円・マウスピース・葉・提供の灯り。 */
 .vtc-pull-controls { --pill:calc(4.6 * var(--u)); --puff:min(calc(14 * var(--u)),calc(var(--cp) * .45)); --pull-button-size:calc(var(--puff) - 2.5 * var(--u)); color:white; text-align:center; }
@@ -718,6 +720,7 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 .vtc-pull-actions button { color:white; font-size:calc(1.65 * var(--u)); }
 .vtc-pull-actions [data-test="vt-pull-stop"] { padding:calc(1.4 * var(--u)); align-content:center; gap:0; box-sizing:border-box; }
 .vtc-pull-actions [data-test="vt-pull-serve"]:disabled { opacity:.55; }
+.vtc-pull-actions .lesson-serve-cue:not(:focus-visible) { outline:2px solid #e3ab54; outline-offset:2px; }
 .vtc-pull-icon { display:block; width:calc(var(--pull-button-size) * .35); color:#fff; }
 .vtc-pull-actions [data-test="vt-pull-serve"] .vtc-pull-icon { width:calc(var(--pill) * .56); }
 .vtc-pull-icon svg, .vtc-dodge-icon svg { fill:currentColor; }

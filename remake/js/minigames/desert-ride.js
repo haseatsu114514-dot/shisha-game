@@ -321,6 +321,16 @@ const TUTORIAL = {
 // キーの名前（Space／← →／↓）は出さず、どの端末でも画面のボタンの名前で言う（2026-11-27 オーナー「PC版のスペースとかの表示を全てのゲームから無くす。スマホゲーにするから」）。
 /** 練習でヌールが話す全部の台詞（検査で、吹き出しに収まるかを確かめる）。 */
 export const TUTORIAL_LINES = Object.freeze(Object.values(TUTORIAL));
+// 実際に成功した操作から、次の練習で試すことを一つ返す。
+function practiceTip({ bigJumps, perfect, good, tricks, spinFalls, boosts, recoveries, carves, flows }) {
+  if (!bigJumps) return "次は、砂の山の手前で「ジャンプ」を押してみて";
+  if (!perfect && !good) return "次は、着地の輪が重なった瞬間に「LAND」を押してみて";
+  if (!tricks) return spinFalls ? TUTORIAL.trickFall : TUTORIAL.trick;
+  if (boosts === recoveries) return TUTORIAL.boost;
+  if (!carves) return TUTORIAL.carveMiss;
+  if (!flows) return TUTORIAL.flow;
+  return "";
+}
 // カーブの合図（2026-11-13 オーナー「カービングとかすると何が起こるのかの説明が長い。文字で説明するよりエフェクトで」）:
 // 切り込んでいない間だけ人物の横に切り込む向きの矢印（≫）を出す。2026-11-25 に矢印の横の一言「切り込め」もやめた（本番は文字を出さない。
 // 切り込みの説明は練習のヌールが話す）。切り込むと、板の下に光る弧・「+30」・ゲージへ飛ぶ光の粒で、何が起きたかを見せる。
@@ -1663,6 +1673,10 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
         mode = null;
         tell();
         setPhase("practiced");
+        const tip = practiceTip(game.stats);
+        const message = tip
+          ? el("p.dr-lead.dr-practice-tip", { text: guide ? `${guide}「${tip}」` : tip, dataset: { test: "desert-practice-tip" } })
+          : el("p.dr-lead", { text: guide ? `${guide}「もう一度練習してもいいし、本番へ進んでもいいよ」` : "もう一度練習するか、本番へ進もう。操作は「？」でも確認できる。" });
         panel.replaceChildren(el("div.dr-card.dr-menu", { dataset: { test: "desert-practiced", kind: "practiced" } }, [
           menuHero(),
           el("div.dr-menu-head", [
@@ -1670,7 +1684,7 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
             el("h2.dr-title", { text: "練習おわり" }),
           ]),
           el("div.dr-menu-board", [
-            el("p.dr-lead", { text: guide ? `${guide}「もう一度練習してもいいし、本番へ進んでもいいよ」` : "もう一度練習するか、本番へ進もう。操作は「？」でも確認できる。" }),
+            message,
             el("div.dr-actions", [
               el("button.btn.primary.dr-button.dr-act-start", { type: "button", text: "本番を滑る", dataset: { test: "desert-start" }, onclick: () => prepareAndStart("run", "noor") }),
               el("button.btn.ghost.dr-button.dr-act-practice", { type: "button", text: "もう一度練習", dataset: { test: "desert-practice" }, onclick: () => prepareAndStart("practice") }),

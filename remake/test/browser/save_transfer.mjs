@@ -15,7 +15,7 @@ async function seed(page, save = SAVED) {
     localStorage.setItem("suien_remake_gallery", JSON.stringify(["cg_previous_cycle"]));
     localStorage.setItem("suien_remake_gallery_progress", JSON.stringify({ completeAnnounced: false, clearedChapters: [1, 5],
       keepsakes: ["minto_first_cheki"], purikura: [], routeRecords: {
-        tsumugi: { becameLover: true, eventsSeen: [1, "2b"], trueEndAsLover: true } } }));
+        tsumugi: { becameLover: true, eventsSeen: [1, "2b"], trueEndAsLover: true } }, floorGuests: {} }));
     localStorage.setItem("suien_remake_cycle", JSON.stringify({ version: 1, unlocked: true,
       trueEnds: [{ cycleId: "previous", cycle: 1, at: "2026-11-10", loversAtEnd: ["tsumugi"] }],
       highestCycleStarted: 2, carryPackage: { fromCycleId: "previous", fromCycle: 1, at: "2026-11-10", data: { money: 50000 } },
@@ -270,9 +270,10 @@ await suite("save-transfer", async check => {
     await check(`save-guide-is-discoverable-${label}`, async page => {
       await page.locator('[data-test="title-config"]').click();
       const row = page.locator("[data-test=save-transfer]");
+      // 引っ越しはよく触る音・文字より後の最後のまとまり（#4871）。見出し「セーブの引っ越し」の直後に置く
       assert.equal(await row.evaluate(node => {
-        const first = node.parentElement.firstElementChild;
-        return first.tagName === "H4" && first.textContent === "セーブ" && first.nextElementSibling === node;
+        const head = node.previousElementSibling;
+        return head?.tagName === "H4" && head.textContent === "セーブの引っ越し" && node.parentElement.lastElementChild === node;
       }), true);
       await assertSizes(page, '[data-test="save-transfer"] button');
       await page.locator('[data-test="save-transfer-help"]').click();
