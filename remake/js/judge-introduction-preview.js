@@ -1,4 +1,5 @@
-// 審査員紹介の演出見本。好き度・技術のゲージは紹介用。吸い感と試喫の時点は大会の採点と共通。試合やセーブを起動しない。
+// 審査員データ。C.STATION の店頭タブレットと大会当日の「審査員データ」は、同じ一覧とカードを同じ順番で見せる。
+// 好き度・技術のゲージは紹介用。吸い感と試喫の時点は大会の採点と共通。試合やセーブを起動しない。
 import { el } from "./core/util.js";
 import { WISHES } from "./daily/tonari-floor-data.js";
 import { glyph } from "./daily/tonari-floor-art.js";
@@ -6,6 +7,7 @@ import { TOURNAMENT_VENUE_BG } from "./core/tournament-venues.js";
 
 import { DRAW_LEVELS, JUDGE_TASTING, TASTING_TIMES, TOURNAMENT_PANELS, UNANNOUNCED_SEAT, stationJudgeSeats } from "./core/judge-preferences.js";
 
+// faceX・faceY は立ち絵の中の顔の位置（画像の幅・高さに対する割合）。一覧の顔枠とカードの立ち絵は、同じ点に顔を合わせる。
 const judges = {
   samechan: {
     name: "サメちゃん", role: "SHISHARK 店主", type: "余韻重視型", icon: "leave", art: "samechan", face: "smile", faceX: 51, faceY: 33, accent: "#93e4ef",
@@ -38,99 +40,125 @@ const judges = {
     criteria: [["一口目の印象", "star", 3, "一口目のインパクト"], ["火の安定", "harsh", 2]],
   },
 };
+// 好き度は4段。上ほど好き。
 const affinityScale = [
-  { label: "大好き", height: 88, mark: "♥" },
-  { label: "好き", height: 63, mark: "♥" },
-  { label: "ふつう", height: 38, mark: "●" },
-  { label: "苦手", height: 13, mark: "▼" },
+  { label: "大好き", mark: "♥" },
+  { label: "好き", mark: "♥" },
+  { label: "ふつう", mark: "" },
+  { label: "苦手", mark: "▼" },
 ];
 const icons = { fruit: "wishFruit", sweet: "wishSweet", fresh: "wishFresh", deep: "wishDeep" };
+const GUEST = { name: "ゲスト審査員", role: "当日発表", accent: "#e7d4a5" };
 const scene = document.querySelector("#scene");
 const menu = document.querySelector("#tournament");
 const query = new URLSearchParams(location.search);
 const tablet = query.get("view") === "tablet";
 const requested = query.get("chapter");
 menu.value = Object.hasOwn(TOURNAMENT_PANELS, requested) ? requested : "2";
-const savedSeats = query.get("seats")?.split(",").filter(id => Object.hasOwn(judges, id) || (tablet && id === UNANNOUNCED_SEAT));
-if (savedSeats?.length) menu.disabled = true;
-let seat = 0;
+const savedSeats = query.get("seats")?.split(",").filter(id => Object.hasOwn(judges, id) || id === UNANNOUNCED_SEAT);
 
 function portrait(judge) {
   return el("img.portrait", { alt: "", draggable: "false", style: { "--face-x": `-${judge.faceX}%`, "--face-y": `-${judge.faceY}%` }, src: `img/sprites/characters/${judge.art}/chr_${judge.art}_${judge.face}.webp` });
 }
 
-function tastes(judge, id) {
-  const flavors = WISHES.map(({ id, label, color }) => {
-    const affinity = judge.taste && (judge.taste[id] ?? "ふつう");
-    const level = affinityScale.find(entry => entry.label === affinity);
-    const description = `${label}の好き度、${affinity ?? "不問"}`;
-    return el("li.flavor", { dataset: { affinity: affinity ?? "不問" }, style: { "--ink": color, "--level": `${level?.height ?? 0}%` } }, [
-      el("span.meter", { role: "img", "aria-label": description, title: description }, [
-        el("span.track", { "aria-hidden": true }, level ? [el("i.fill"), el("b.marker", level.mark)] : [el("b.dash", "—")]),
-      ]),
-      el("span.emblem", [glyph(icons[id])]), el("span.flavor-name", label),
-    ]);
-  });
-  return el(judge.taste ? "section.tastes" : "section.tastes.unrestricted", [
-    el("header.panel-heading", [el("h3", "属性の好き度"), judge.taste ? null : el("span.legend", "全属性不問")]),
-    el("div.chart", [
-      judge.taste ? el("div.axis", { "aria-hidden": true }, affinityScale.map(({ label, height }) =>
-        el("span", { style: { bottom: `${height}%` }, text: label }))) : null,
-      el("ul.flavors", flavors),
-    ]),
-    choiceStrip("吸い感の好み", DRAW_LEVELS, JUDGE_TASTING[id].draw, "♥"),
-  ]);
-}
-
-function choiceStrip(label, options, selected, mark) {
-  return el("div.choice-strip", { role: "img", "aria-label": `${label}、${selected ?? "不問"}` }, [
-    el("span.strip-label", label),
-    selected ? el("span.choices", { "aria-hidden": true }, options.map(option =>
+function keyRow(label, options, selected, mark) {
+  return el("div.key-row", { role: "img", "aria-label": `${label}、${selected ?? "不問"}` }, [
+    el("span.key-label", label),
+    selected ? el("span.choices", { "aria-hidden": true, style: { "--options": options.length } }, options.map(option =>
       el(option === selected ? "b.selected" : "span", option === selected ? [el("i", mark), option] : option)
-    )) : el("span.indifferent", "— 不問"),
+    )) : el("span.choices.indifferent", { "aria-hidden": true }, [el("b", "不問"), el("small", "どれでも同じ")]),
   ]);
 }
 
-function skillWeights(judge) {
-  return el("ul", judge.criteria.map(([label, icon, weight, detail = label]) =>
-    el("li", { title: detail }, [
-      glyph(icon, "skill-icon"), el("span.skill-name", label),
-      el("span.weight", { role: "meter", "aria-label": detail, "aria-valuemin": 0, "aria-valuemax": 3,
-        "aria-valuenow": weight, "aria-valuetext": `重み ${weight}／3` }, [1, 2, 3].map(n => el(n <= weight ? "i.on" : "i"))),
-    ])
-  ));
+function panelHeading(title, legend) {
+  return el("header.panel-heading", [el("h4", title), legend ? el("span.legend", legend) : null]);
 }
 
-function criteria(judge, id) {
-  return el("section.criteria", [el("h3", "技術の重み"), skillWeights(judge),
-    choiceStrip("重視する時点", TASTING_TIMES, TASTING_TIMES[JUDGE_TASTING[id].round - 1], "◆")]);
+// 属性の好き度と技術の重みは、同じ行の組み方（アイコン・名前・段のゲージ・値）で上下に並べる。
+function gaugeRow({ icon, name, steps, value, total, label, valueText, style, dataset }) {
+  return el("li.gauge-row", { style, dataset, title: label }, [
+    glyph(icon, "row-icon"), el("span.row-name", name),
+    el("span.steps", { role: "meter", "aria-label": label, "aria-valuemin": 0, "aria-valuemax": total, "aria-valuenow": steps,
+      "aria-valuetext": valueText, style: { "--steps": total } }, Array.from({ length: total }, (_, n) => el(n < steps ? "i.on" : "i"))),
+    el("b.row-value", { "aria-hidden": true, text: value }),
+  ]);
 }
 
-function tabletCard(id, open) {
-  if (id === UNANNOUNCED_SEAT) return el("li.tablet-card.tablet-unannounced", [
-    el("h3", "ゲスト審査員"), el("strong", "当日発表"),
+function tastes(judge) {
+  if (!judge.taste) return el("section.card-panel.tastes.unrestricted", [
+    panelHeading("属性の好き度", "全属性不問"),
+    el("ul.flavor-icons", { "aria-label": "全属性、不問" }, WISHES.map(({ id, label, color }) =>
+      el("li", { style: { "--ink": color } }, [glyph(icons[id], "row-icon"), el("span", label)]))),
+  ]);
+  return el("section.card-panel.tastes", [
+    panelHeading("属性の好き度", "4段階"),
+    el("ul.gauge-rows", WISHES.map(({ id, label, color }) => {
+      const affinity = judge.taste[id] ?? "ふつう";
+      const steps = affinityScale.length - affinityScale.findIndex(entry => entry.label === affinity);
+      const mark = affinityScale.find(entry => entry.label === affinity).mark;
+      return gaugeRow({ icon: icons[id], name: label, steps, total: affinityScale.length, value: `${mark}${affinity}`,
+        label: `${label}の好き度`, valueText: affinity, style: { "--ink": color }, dataset: { affinity } });
+    })),
+  ]);
+}
+
+function criteria(judge) {
+  return el("section.card-panel.criteria", [
+    panelHeading("技術の重み", "3段階"),
+    el("ul.gauge-rows", judge.criteria.map(([label, icon, weight, detail = label]) => gaugeRow({
+      icon, name: label, steps: weight, total: 3, value: `重み${weight}`, label: detail, valueText: `重み ${weight}／3`,
+    }))),
+  ]);
+}
+
+function seatLabel(index, total) {
+  return el("span.card-seat", { text: `審査席 ${index + 1} / ${total}` });
+}
+
+/** 審査員1人分の公式カード。店頭の詳細と大会当日の審査員データで同じものを使う。 */
+function judgeCard(id, index, total) {
+  if (id === UNANNOUNCED_SEAT) return el("article.judge-card.guest-card", { style: { "--accent": GUEST.accent }, dataset: { judge: id } }, [
+    el("header.card-hero", [
+      el("span.guest-silhouette", { "aria-hidden": true, text: "?" }), seatLabel(index, total),
+      el("div.nameplate", [el("span.specialty", [el("b", "ゲスト枠")]),
+        el("h3.card-name", { tabindex: "-1", text: GUEST.name }), el("p.card-role", GUEST.role)]),
+    ]),
+    el("section.card-keys", { "aria-label": "試喫の好み" }, [
+      el("div.key-row", [el("span.key-label", "吸い感の好み"), el("span.choices.pending", [el("b", "当日発表")])]),
+      el("div.key-row", [el("span.key-label", "重視する時点"), el("span.choices.pending", [el("b", "当日発表")])]),
+    ]),
+    el("p.card-panel.guest-note", "ゲスト審査員の名前と審査の好みは、大会当日の開会で発表されます。"),
   ]);
   const judge = judges[id];
   const tuning = JUDGE_TASTING[id];
-  const name = [el("span.avatar", [portrait(judge)]), el(open ? "span.tablet-identity" : "div.tablet-identity", [
-    el(open ? "strong" : "h3", { tabindex: open ? null : "-1", text: judge.name }), el("span.tablet-role", judge.role),
-  ])];
-  const heading = open
-    ? el("button.tablet-judge.tablet-profile-link", { type: "button", "aria-label": `${judge.name}の詳細`, onclick: open }, [
-      ...name, el("span.tablet-chevron", { "aria-hidden": true, text: "›" }),
-    ]) : el("header.tablet-judge", name);
-  const preferences = judge.taste ? el("ul", WISHES.map(({ id, label, color }) => el("li", { style: { "--ink": color } }, [
-    el("span", label), el("b", judge.taste[id] ?? "ふつう"),
-  ]))) : el("p", "全属性不問");
-  return el(open ? "li.tablet-card" : "article.tablet-card", { style: { "--accent": judge.accent } }, [
-    heading,
-    el("dl.tablet-tasting", [
-      el("div", [el("dt", "吸い感の好み"), el("dd", tuning.draw ?? "不問")]),
-      el("div", [el("dt", "重視する時点"), el("dd", TASTING_TIMES[tuning.round - 1])]),
+  return el("article.judge-card", { style: { "--accent": judge.accent }, dataset: { judge: id } }, [
+    el("header.card-hero", [
+      portrait(judge), seatLabel(index, total),
+      el("div.nameplate", [el("span.specialty", [glyph(judge.icon), el("b", judge.type)]),
+        el("h3.card-name", { tabindex: "-1", text: judge.name }), el("p.card-role", judge.role)]),
     ]),
-    el("section.tablet-flavors", [el("h4", "属性の好き度"), preferences]),
-    el("section.criteria", [el("h4", "技術の重み"), skillWeights(judge)]),
+    el("section.card-keys", { "aria-label": "試喫の好み" }, [
+      keyRow("吸い感の好み", DRAW_LEVELS, tuning.draw, "♥"),
+      keyRow("重視する時点", TASTING_TIMES, TASTING_TIMES[tuning.round - 1], "◆"),
+    ]),
+    tastes(judge), criteria(judge),
   ]);
+}
+
+/** 一覧の1行。顔・氏名・肩書きと、すぐ読みたい2項目だけを載せる。 */
+function lineupRow(id, open) {
+  const guest = id === UNANNOUNCED_SEAT;
+  const judge = guest ? GUEST : judges[id];
+  const tuning = guest ? null : JUDGE_TASTING[id];
+  const fact = (label, value) => el("span.lineup-fact", [el("small", label), el("b", value)]);
+  return el("li", [el("button.lineup-row", { type: "button", onclick: open, "aria-label": `${judge.name}の詳細`,
+    style: { "--accent": judge.accent }, dataset: { judge: id } }, [
+    el("span.avatar", guest ? [el("span.guest-silhouette", { "aria-hidden": true, text: "?" })] : [portrait(judge)]),
+    el("span.lineup-identity", [el("b.lineup-name", judge.name), el("small.lineup-role", guest ? "大会当日に発表" : judge.role)]),
+    el("span.chevron", { "aria-hidden": true, text: "›" }),
+    el("span.lineup-facts", guest ? [fact("吸い感の好み", "当日発表"), fact("重視する時点", "当日発表")]
+      : [fact("吸い感の好み", tuning.draw ?? "不問"), fact("重視する時点", TASTING_TIMES[tuning.round - 1])]),
+  ])]);
 }
 
 function onProfileSwipe(panel, turn) {
@@ -150,56 +178,49 @@ function onProfileSwipe(panel, turn) {
   });
 }
 
-function renderTablet() {
+/** 一覧 → カード → 一覧。店頭は「大会規則」のタブを足し、大会当日は会場の背景で見せる。 */
+function renderBoard() {
   const chapter = Number(menu.value);
-  const seats = savedSeats?.length ? savedSeats : stationJudgeSeats(chapter);
-  const publicSeats = seats.filter(id => id !== UNANNOUNCED_SEAT);
-  const detail = el("section.tablet-detail", { hidden: true, "aria-label": "審査員の詳細" });
+  const seats = savedSeats?.length ? savedSeats : tablet ? stationJudgeSeats(chapter) : TOURNAMENT_PANELS[chapter].seats;
+  const event = TOURNAMENT_PANELS[chapter].event;
+  const detail = el("section.board-detail", { hidden: true, "aria-label": "審査員の詳細" });
   let current = -1;
   let listPosition = 0;
   let returnFocus;
-  const lineup = el("ul.tablet-lineup", { "aria-label": "今回の審査席" }, seats.map(id => tabletCard(id, event => {
+  const lineup = el("ul.lineup", { "aria-label": "今回の審査席" }, seats.map((id, index) => lineupRow(id, event => {
     listPosition = window.scrollY;
     returnFocus = event.currentTarget;
-    showProfile(publicSeats.indexOf(id));
+    showProfile(index);
   })));
-  const judgesPanel = el("section#tablet-judges", [lineup, detail]);
-  const loading = el("p.tablet-rule-status", { role: "status", text: "競技規則を読み込んでいます…" });
-  const rulesPanel = el("div#tablet-rules", { hidden: true }, [loading]);
-  const judgesTab = el("button", { type: "button", text: "審査員", "aria-controls": judgesPanel.id, "aria-pressed": "true", onclick: () => openTab(false) });
-  const rulesTab = el("button", { type: "button", text: "大会規則", "aria-controls": rulesPanel.id, "aria-pressed": "false", onclick: () => openTab(true) });
-
-  function openTab(rules) {
-    judgesPanel.hidden = rules;
-    rulesPanel.hidden = !rules;
-    judgesTab.setAttribute("aria-pressed", String(!rules));
-    rulesTab.setAttribute("aria-pressed", String(rules));
-    window.scrollTo(0, 0);
-  }
+  const listView = el("div.board-list", [
+    el("header.board-heading", [el("p.board-eyebrow", tablet ? "今大会の審査席" : "本日の審査席"), el("h2", event)]),
+    lineup,
+  ]);
+  const judgesPanel = el("section#board-judges", [listView, detail]);
 
   function backToList() {
     current = -1;
     detail.hidden = true;
-    lineup.hidden = false;
+    listView.hidden = false;
     window.scrollTo(0, listPosition);
     returnFocus?.focus({ preventScroll: true });
   }
 
   function showProfile(index) {
-    if (index < 0 || index >= publicSeats.length) return;
-    const profile = tabletCard(publicSeats[index]);
-    if (current >= 0) profile.classList.add(index > current ? "from-next" : "from-previous");
+    if (index < 0 || index >= seats.length) return;
+    const profile = judgeCard(seats[index], index, seats.length);
+    if (current >= 0 && index !== current) profile.classList.add(index > current ? "from-next" : "from-previous");
     current = index;
-    const change = (label, delta) => el("button", { type: "button", text: label,
-      disabled: !publicSeats[index + delta], onclick: () => showProfile(index + delta) });
+    const change = (label, delta, className) => el(`button.${className}`, { type: "button", text: label,
+      disabled: !seats[index + delta], onclick: () => showProfile(index + delta) });
     detail.replaceChildren(
-      el("button.tablet-back", { type: "button", text: "‹ 審査員一覧", onclick: backToList }),
+      el("button.board-back", { type: "button", text: "‹ 審査員一覧", onclick: backToList }),
       profile,
-      el("nav.tablet-page-controls", { "aria-label": "審査員の切り替え" }, [
-        change("‹ 前の審査員", -1), el("span", `${index + 1} / ${publicSeats.length}`), change("次の審査員 ›", 1),
+      el("nav.page-controls", { "aria-label": "審査員の切り替え" }, [
+        change("‹ 前へ", -1, "previous"), el("span.page-count", `${index + 1} / ${seats.length}`), change("次へ ›", 1, "next"),
       ]),
     );
-    lineup.hidden = true;
+    listView.hidden = true;
     detail.hidden = false;
     window.scrollTo(0, 0);
     profile.querySelector("h3").focus({ preventScroll: true });
@@ -211,84 +232,36 @@ function renderTablet() {
     event.preventDefault();
     showProfile(current + (event.key === "ArrowLeft" ? -1 : 1));
   });
+
+  const header = menu.closest("header");
+  scene.style.setProperty("--venue", `url("../img/backgrounds/${TOURNAMENT_VENUE_BG[chapter]}.webp")`);
+  if (!tablet) {
+    menu.closest(".broadcast").classList.add("venue");
+    menu.hidden = !!savedSeats?.length;
+    scene.replaceChildren(judgesPanel);
+    return;
+  }
+  const loading = el("p.tablet-rule-status", { role: "status", text: "競技規則を読み込んでいます…" });
+  const rulesPanel = el("div#tablet-rules", { hidden: true }, [loading]);
+  const judgesTab = el("button", { type: "button", text: "審査員", "aria-controls": judgesPanel.id, "aria-pressed": "true", onclick: () => openTab(false) });
+  const rulesTab = el("button", { type: "button", text: "大会規則", "aria-controls": rulesPanel.id, "aria-pressed": "false", onclick: () => openTab(true) });
+  function openTab(rules) {
+    judgesPanel.hidden = rules;
+    rulesPanel.hidden = !rules;
+    judgesTab.setAttribute("aria-pressed", String(!rules));
+    rulesTab.setAttribute("aria-pressed", String(rules));
+    window.scrollTo(0, 0);
+  }
   menu.closest(".broadcast").classList.add("station-tablet");
   menu.hidden = true;
-  const header = menu.closest("header");
   header.querySelector("h1").textContent = "C.STATION";
   header.append(el("nav.tablet-tabs", { "aria-label": "店頭タブレット" }, [judgesTab, rulesTab]));
-  scene.replaceChildren(el("section.tablet-panel", [
-    el("header.tablet-heading", [el("h2", TOURNAMENT_PANELS[chapter].event)]),
-    judgesPanel, rulesPanel,
-  ]));
+  scene.replaceChildren(judgesPanel, rulesPanel);
   // ゲーム内では親画面から現在のセーブに合う規則が入る。単独プレビューでは標準の規則を使う。
   if (window === window.parent) import("./scenes/rule-sheet.js").then(({ ruleSheetPanel }) => {
     rulesPanel.replaceChildren(ruleSheetPanel(chapter, { guestAnnounced: !seats.includes(UNANNOUNCED_SEAT) }));
   }).catch(() => { loading.textContent = "競技規則を読み込めませんでした"; });
 }
 
-function roster(seats) {
-  return el("nav.roster", { "aria-label": "審査席から選ぶ" }, seats.map((id, i) => {
-    const person = judges[id];
-    return el("button.seat", {
-      type: "button", "aria-label": person.name + "のデータ", "aria-current": i === seat ? "true" : null,
-      title: person.name, style: { "--edge": person.accent }, onclick: () => turn(i),
-    }, [el("span", [portrait(person)])]);
-  }));
-}
-
-function turn(next) {
-  seat = next;
-  render(true);
-}
-
-function button(label, next, className, accessibleLabel = label) {
-  return el("button." + className, { type: "button", text: label, "aria-label": accessibleLabel, onclick: () => turn(next) });
-}
-
-function overview(seats) {
-  return el("article.overview", [
-    el("h2", { tabindex: "-1", text: "審査席" }),
-    el("ul.lineup", seats.map((id, i) => {
-      const judge = judges[id];
-      return el("li", [el("button.lineup-row", { type: "button", onclick: () => turn(i), style: { "--accent": judge.accent } }, [
-        el("span.avatar", [portrait(judge)]), el("span", [el("b", judge.name), el("small", judge.type)]),
-        el("span.chevron", { "aria-hidden": true, text: "›" }),
-      ])]);
-    })),
-    button("最初の審査員へ", 0, "next"),
-  ]);
-}
-
-function render(focus = false) {
-  const tournament = TOURNAMENT_PANELS[menu.value];
-  const seats = savedSeats?.length ? savedSeats : tournament.seats;
-  const event = tournament.event;
-  const id = seats[seat];
-  const judge = judges[id];
-  scene.style.setProperty("--venue", `url("../img/backgrounds/${TOURNAMENT_VENUE_BG[menu.value]}.webp")`);
-  scene.style.setProperty("--accent", judge?.accent ?? "#d3d4f2");
-  if (judge) {
-    const previous = button("‹", seat - 1, "previous", "前の審査員");
-    previous.disabled = seat === 0;
-    scene.replaceChildren(el("article.profile", [
-      el("div.stage", [
-        el("div.event", [el("span", event), el("span", `${seat + 1} / ${seats.length}`)]),
-        portrait(judge), roster(seats),
-        el("div.nameplate", [el("div.specialty", [glyph(judge.icon), el("b", judge.type)]),
-          el("h2", { tabindex: "-1", text: judge.name }), el("p", judge.role)]),
-      ]),
-      el("div.sheet", [tastes(judge, id), criteria(judge, id), el("nav.actions", { "aria-label": "審査員の切り替え" }, [
-        previous, button(seat === seats.length - 1 ? "審査席一覧" : "次へ　›", seat + 1, "next", seat === seats.length - 1 ? "審査席一覧" : "次の審査員"),
-      ])]),
-    ]));
-  } else {
-    scene.replaceChildren(overview(seats));
-  }
-  if (focus) scene.querySelector("h2").focus();
-}
-
-if (tablet) renderTablet();
-else {
-  menu.addEventListener("change", () => turn(0));
-  render();
-}
+if (!tablet) menu.addEventListener("change", renderBoard);
+renderBoard();
