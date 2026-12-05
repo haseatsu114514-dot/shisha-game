@@ -47,6 +47,7 @@ const quoted = (text) => (text.startsWith("（") ? text : `「${text}」`);
 /** 雑談の返しを言った人（はじめ・つむぎ）の名前。 */
 const talker = (by) => CHAT_SPEAKERS[by] || CHAT_SPEAKERS.hajime;
 const BAND_MS = 1500; // 画面を横切る帯（営業開始・フィーバー・営業終了）が出ている長さ。本編と同じ
+const ARRIVAL_LABEL_TICKS = 6;
 const SALES_STEP = 10000;
 
 // 店ごとの見せ方（VPM26・VPM29）: 規則・客・営業の種類は本編の店（remake/js/daily/floor-venues.js の tonari / mukai / dubai）をそのまま使い、
@@ -228,7 +229,7 @@ export class FloorScene {
     const fast = main ? 1 : Number(new URLSearchParams(location.search).get("fast")) || 1;
     Object.assign(this, { mode: "intro", sel: 1, panel: null, pausePick: 0, speed: 1, fast, carry: 0, lastAt: 0, coach: null, band: false,
       salesShown: 0, salesMark: 0, lastOutlook: null, outlookAt: -99, lastCalled: false, duskShown: false, feverSalesAt: 0, resultPage: 0,
-      back: {}, logs: [], lineLog: "", said: {}, reopen: 0, rep: this.repStart, repGain: 0, adam: null });
+      back: {}, logs: [], lineLog: "", said: {}, reopen: 0, rep: this.repStart, repGain: 0, adam: null, recentArrival: null });
     this.plan = floorPlan(this.s);
     this.preload();
   }
@@ -346,7 +347,7 @@ export class FloorScene {
         </span>
       </div>
       <div class="fl-tables" role="group" aria-label="全${this.rules.tableCount}卓">${tables}</div>
-      <span class="pill fl-door" data-on="false">${icon("guest")}<b>まもなく来店</b></span>
+      <span class="pill fl-door" data-on="false" aria-hidden="true">${icon("guest")}<b>まもなく来店</b></span>
       <div class="fl-band" data-on="false"></div>
       <div class="fl-notice" data-on="false"></div>
       <i class="fl-flash"></i>
@@ -602,6 +603,7 @@ export class FloorScene {
       const guest = e.guestId ? s.guests[e.guestId] : null;
       switch (e.type) {
         case "arrive":
+          if (!this.tutorial && !this.phone.fixed) this.recentArrival = { name: guest.name, until: s.t + ARRIVAL_LABEL_TICKS };
           // 客は好きな席に座る（VPM40）ので、選んでいる席が空いている間に客が来たら、その客の席を選ぶ（下の画面が空席のままにならないように）
           if (this.mode === "live" && !this.phone.fixed && this.sel !== e.tableId && ["empty", "cool"].includes(this.s.tables[this.sel - 1]?.phase)) this.select(e.tableId);
           this.pop(e.tableId, e.line, "say"); // 来店した客は、気分を吹き出しで言う
@@ -990,9 +992,15 @@ export class FloorScene {
     s.tables.forEach((table, i) => this.syncTable(r.tables[i], table));
     this.syncDeck();
     this.syncRep();
-    // まもなく来店: 次の客が4秒以内に来て、空いた卓がある時だけ出す
+    // 来店直後は、同じ札で客の名前を知らせる。卓の札はそのまま。
+    const arrived = this.recentArrival?.until > s.t ? this.recentArrival.name : "";
+    const doorLabel = arrived ? `${arrived}が来店しました` : "まもなく来店";
+    if (r.door.lastElementChild.textContent !== doorLabel) r.door.lastElementChild.textContent = doorLabel;
     const nextIn = s.upcoming.length ? s.guests[s.upcoming[0]].arrive - s.t : null;
-    r.door.dataset.on = String(!s.done && !this.coach && this.mode === "live" && nextIn !== null && nextIn <= 8 && s.length - s.t >= this.rules.lastCall && s.tables.some((t) => t.phase === "empty"));
+    const imminent = nextIn !== null && nextIn <= 8 && s.length - s.t >= this.rules.lastCall && s.tables.some((t) => t.phase === "empty");
+    const showDoor = !s.done && !this.coach && this.mode === "live" && (!!arrived || imminent);
+    r.door.dataset.on = String(showDoor);
+    r.door.setAttribute("aria-hidden", String(!showDoor || !!arrived)); // 来店の名は、読み上げ用の出来事の行で知らせる。
     r.clock.textContent = floorTimeLeft(s);
     r.timebar.style.width = `${Math.max(0, 100 - (s.t / s.length) * 100).toFixed(1)}%`;
     const leftTicks = s.length - s.t, leftSec = Math.ceil(leftTicks / 2);

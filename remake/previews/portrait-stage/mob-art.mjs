@@ -49,6 +49,7 @@ export const mobUrl = (file) => new URL(file, MOB_DIR).href;
 
 const UNUSUAL_MOB_ART = Object.freeze({
   tanned_senpai: "tanned-senpai",
+  buzzcut_senpai: "buzzcut-senpai",
   plague_mask: "plague-mask",
   convention_fan: "convention-fan",
 });

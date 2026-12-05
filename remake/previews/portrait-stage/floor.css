@@ -36,9 +36,9 @@
 .fl-rep.pill .ic, .fl-rep.pill .ic:first-of-type { font-size: 1.7rem; color: #ffd84d; } .fl-rep.pill small { font-size: 1.1rem; letter-spacing: 0.1em; color: var(--gold); } .fl-rep.pill b { min-width: 1.6rem; font-size: 1.8rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .fl-rep[data-bump="true"] b { animation: fl-bump 0.4s var(--ease-out); } .fl-rep[data-bump="true"] { border-color: #ffd84d; }
 .phone[data-coach="true"] .fl-rep { visibility: hidden; }
-/* まもなく来店: 次の客が来る少し前に、手前（カウンターの上）に出る（VPM23） */
-.fl-door.pill { position: absolute; z-index: 5; left: 50%; top: calc(var(--pic) - 6.6rem); height: 2.8rem; gap: 0.5rem; padding: 0 1.1rem 0 0.8rem; color: #1a1228; border-color: #fff; background: #fff3cf; opacity: 0; transform: translate(-50%, 0.6rem); transition: opacity 0.25s, transform 0.25s; pointer-events: none; }
-.fl-door.pill .ic { font-size: 1.6rem; color: #1a1228; } .fl-door.pill b { font-size: 1.22rem; letter-spacing: 0.04em; }
+/* 来店の予告と客の名前は、手前の卓札より下の同じ位置に出す。 */
+.fl-door.pill { position: absolute; z-index: 5; left: 50%; top: calc(var(--pic) - 3.8rem); max-width: calc(100% - 2rem); height: 2.8rem; gap: 0.5rem; padding: 0 1.1rem 0 0.8rem; color: #1a1228; border-color: #fff; background: #fff3cf; opacity: 0; transform: translate(-50%, 0.6rem); transition: opacity 0.25s, transform 0.25s; pointer-events: none; }
+.fl-door.pill .ic { flex: none; font-size: 1.6rem; color: #1a1228; } .fl-door.pill b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.22rem; letter-spacing: 0.02em; }
 .fl-door[data-on="true"] { opacity: 1; transform: translate(-50%, 0); }
 .phone[data-band="true"] .fl-door, .phone[data-fl-mode="intro"] .fl-door, .phone[data-fl-mode="result"] .fl-door, .phone[data-fl-mode="pause"] .fl-door { opacity: 0; }
 .fl-status .ic, .fl-status .ic:first-of-type { font-size: 1.6rem; color: #ffffffcc; }
