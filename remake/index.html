@@ -192,7 +192,9 @@ if (trialParams.get("uiTrial") === "4783") {
   document.documentElement.dataset.uiTrial = "4783";
   const pad = trialParams.get("pad");
   let padSheet = "trial.css";
-  if (pad === "matte") {
+  const relief = ["dome", "bevel", "dish"].includes(pad);
+  if (pad === "matte" || relief) {
+    if (relief) document.documentElement.dataset.padRelief = pad;
     padSheet = "pad-matte.css";
   } else if (pad === "slip" || pad === "bell") {
     document.documentElement.dataset.trialPad = pad;

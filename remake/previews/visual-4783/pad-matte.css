@@ -35,3 +35,36 @@
     box-shadow: 0 0 0 calc(.28 * var(--u)) #e2c281, var(--pad-shadow);
   }
 }
+
+/* 光源は左上。色味を揃えて、面のどこに厚みを感じるかだけを変える。 */
+html[data-pad-relief="dome"] {
+  --relief-face:
+    radial-gradient(circle closest-side, transparent 0 73%, #2b242b12 82%, #241e2459 93%),
+    radial-gradient(ellipse 65% 64% at 41% 34%,
+      #675a63, #60545c 38%, #50454d 66%, #40363e 86%, #332b32);
+}
+html[data-pad-relief="bevel"] {
+  --relief-face:
+    radial-gradient(circle closest-side, #4d424a 0 80%, transparent 83%),
+    linear-gradient(145deg, #796b72 5%, #62565d 27%, #4f444c 47%, #352c33 70%, #2c252b);
+}
+html[data-pad-relief="dish"] {
+  --relief-face:
+    radial-gradient(circle closest-side, transparent 0 78%, #392f3840 84%, #4b4148 91%),
+    radial-gradient(ellipse 79% 76% at 70% 72%,
+      #61545d, #544951 36%, #40363e 62%, #302930 83%, #2d272c);
+}
+
+/* 金縁、中央の輪、四つの刻線を元の位置で透かす。押下は本編の入力・縮小に従う。 */
+html[data-pad-relief] .vt-shell:is([data-scene="vn"], [data-sheet="menu"]) .vt-ctrl {
+  & :is(.vt-a, .vt-dpad)::before {
+    background: var(--relief-face);
+    mask-image: radial-gradient(circle closest-side, #000 0 92%, transparent 94%);
+  }
+  & .vt-dpad::before {
+    mask-image:
+      radial-gradient(circle closest-side at 49.5% 49.5%, transparent 0 16%, #000 17% 92%, transparent 94%),
+      repeating-conic-gradient(from 45deg at 49.5% 49.5%, transparent, #000 2deg 88deg, transparent 90deg);
+    mask-composite: intersect;
+  }
+}
