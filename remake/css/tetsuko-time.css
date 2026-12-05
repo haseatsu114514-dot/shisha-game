@@ -160,7 +160,7 @@
 .tt-cat:focus-visible { outline: 3px solid #ffe2a6; outline-offset: 4px; border-radius: 24px; }
 .tt-guest-cat { position: absolute; z-index: 5; right: 21%; top: 66%; width: 124px; transform: translateY(-100%); padding: 0; border: 0;
   background: none; cursor: pointer; }
-.tt-guest-cat > img { display: block; width: 100%; height: auto; }
+.tt-guest-cat > img { display: block; width: 100%; height: auto; transform-origin: 50% 100%; }
 .tt-guest-cat span { position: absolute; right: -6px; bottom: 2px; display: grid; place-items: center; width: 30px; height: 30px;
   border-radius: 50%; color: #302039; background: #fff0d9; box-shadow: 0 2px 5px #24181366; }
 .tt-guest-cat :is(svg, .tt-ico) { width: 19px; height: 19px; }
@@ -202,8 +202,6 @@
 .tt-cat[data-face="normal"] .tt-cat-img[data-face="normal"], .tt-cat[data-face="smile"] .tt-cat-img[data-face="smile"],
 .tt-cat[data-face="serious"] .tt-cat-img[data-face="serious"], .tt-cat[data-face="surprise"] .tt-cat-img[data-face="surprise"],
 .tt-cat[data-face="sleep"] .tt-cat-img[data-face="sleep"] { opacity: 1; }
-.tt-cat[data-pose="sit"] .tt-cat-frame, .tt-cat[data-pose="curl"] .tt-cat-frame, .tt-cat[data-pose="hug"] .tt-cat-frame { animation: tt-breathe 3.6s ease-in-out infinite; }
-@keyframes tt-breathe { 50% { transform: scaleY(1.014); } }
 .tt-cat[data-flip="true"] .tt-cat-frame { scale: -1 1; }
 .tt-cat[data-pose="low"] .tt-cat-frame { transform: scale(1.05, .9); }
 .tt-cat[data-pose="paw"] .tt-cat-frame { transform: rotate(-5deg) translateX(-6px); }
@@ -285,6 +283,7 @@
   border-image: url("../img/ui/tetsuko/ui_caption.webp") 40 96 fill / 20px 48px stretch; padding: 0 4px; }
 .tetsuko-time[data-art-ui~="caption"] .tt-caption-paper::before { display: none; }
 .tt-text { margin: 0; font-size: 20px; line-height: 1.42; color: var(--tt-ink); }
+.tt-thought { display: block; color: var(--tk-ink-2, var(--tt-ink)); }
 .tt-line { display: flex; align-items: baseline; gap: 8px; font-size: 19px; line-height: 1.42; color: var(--tt-lav); }
 .tt-line[hidden], .tt-chips:empty { display: none; }
 .tt-line-name { flex: none; padding: 1px 8px; border-radius: 6px; background: rgba(105, 73, 126, .12); font-size: 15px; color: var(--tt-lav); }
@@ -434,7 +433,7 @@
 .tt-yard, .tt-cat { touch-action: none; }
 .tt-cat { transition-duration: var(--travel-ms, 900ms); transition-timing-function: cubic-bezier(.25,.1,.25,1); }
 .tt-cam { transition-duration: var(--travel-ms, 900ms); transition-timing-function: cubic-bezier(.25,.1,.25,1); }
-/* 呼吸の animation が歩行を上書きしない。大きな跳ねではなく、足運びに合わせて小さく揺れる。 */
+/* 足運びに合わせて小さく揺れる。 */
 .tetsuko-time .tt-cat[data-walk] .tt-cat-frame, .tetsuko-time .tt-cat[data-walk] .tt-cat-pose { animation: tt-soft-step .28s ease-in-out infinite; }
 @keyframes tt-soft-step { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
 .tetsuko-time[data-reduced="true"] .tt-cat, .tetsuko-time[data-reduced="true"] .tt-cam { transition: none; }
@@ -450,6 +449,17 @@
    なでている間は手のほうへ少し寄り、押した分だけ沈む */
 .tt-cat-body { position: absolute; inset: 0; transform-origin: 50% 100%; rotate: var(--lean, 0deg); transition: rotate .2s ease-out, scale .14s ease-out; }
 .tt-cat[data-press="1"] .tt-cat-body { scale: 1.035 .965; }
+/* 本編の立ち絵と同じ間隔で、足元を支点に体がふくらむ。立ち絵としぐさ絵は体の層ごと動かす。 */
+.tetsuko-time { --tt-breath-scale: 1.012 1.028; }
+:root.vt-breath-calm .tetsuko-time { --tt-breath-scale: 1.006 1.013; }
+.tt-cat:where([data-pose="sit"], [data-pose="curl"], [data-pose="hug"], [data-pose="melt"],
+  [data-pose="lap"], [data-pose="box"], [data-pose="peek"], [data-pose="odd"]):not([data-walk], [data-press="1"], [data-scene="lap"]) > .tt-cat-body,
+.tt-guest-cat > img { animation: tt-breathe var(--vt-breath-dur, 4.2s) ease-in-out infinite; }
+.tt-guest-cat > img { animation-delay: -1.5s; }
+@keyframes tt-breathe {
+  0%, 100% { scale: 1; }
+  50% { scale: var(--tt-breath-scale); }
+}
 /* 飛びついた先（床の上の好きな位置。JS が --x・--y・--s を入れる） */
 .tt-cat[data-at="free"] { z-index: 5; }
 /* 姿勢の追加: ブラシでとろける／のびる。狙っている間はお尻を振り、食べている間は小さくうなずき、爪とぎは小刻みに */

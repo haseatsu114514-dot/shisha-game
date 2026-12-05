@@ -742,9 +742,10 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     }
     // 反応の一行: 自分の操作への反応・新しいしぐさ・人物の一言・最初のおねだりは見せる。てつこが勝手にしている、いつものしぐさは
     // 擬音と動きだけで見せ、文は出さない（quiet。帯が消えている間だけ、読み上げ用に文を入れ替える）。
-    function setCaption(value, { quiet = false } = {}) {
+    function setCaption(value, { quiet = false, thought = "" } = {}) {
       if (quiet) { if (caption.dataset.stale === "true") text.textContent = value; return; }
       text.textContent = value;
+      if (thought) text.append(el("span.tt-thought", { text: `（${thought}）` }));
       wakeCaption();
     }
     // 反応の一行は少しで消える（見つけた・撮った札が出ている間は残す）。読み上げと検査のために文は残る。
@@ -762,7 +763,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       const routine = reaction.kind === "auto" && !reaction.found && !reaction.line && !reaction.invited && !reaction.watched && !reaction.thaw && !(reaction.id === "ask" && !asked);
       if (reaction.id === "ask") asked = true;
       const thought = routine ? "" : tetsukoThought(session, reaction);
-      setCaption(thought ? `（${thought}）` : reaction.text, { quiet: routine });
+      setCaption(reaction.text, { quiet: routine, thought });
       if (reaction.line) {
         line.hidden = false;
         line.firstElementChild.textContent = name(reaction.line.speaker);
