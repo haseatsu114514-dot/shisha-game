@@ -1,6 +1,6 @@
 // 縦画面の作る場面: 穴あけ（試作の holes・VPL27・VPL58・VPL80・VPL90）。上の絵＝アルミ（本編の foil_interactive_top）に、
 // まだ開けていない目印の点（紫に白い縁。アルミの銀にも開けた穴の黒にも紛れない・CRN20）・次の目印（大きめのひし形と、ちょうどいい穴の大きさの
-// 点線の丸）・開けた穴・針先（水色の輪）。押している間は針先で穴が育つ。
+// 点線の丸）・開けた穴・針（水色の道具と、刺す位置を囲む輪）。押している間は針先で穴が育つ。
 // 下＝真ん中に大きな「刺す」（押すと色が下から満ち、満ちたら金＝離す時、深すぎると赤）、左下に開けた数。「刺す」のまわりの点の輪はやめた（CRN21）。
 // 本編の runHoles（craft/holes.js）の画面を読んで描く: 目印・穴・針の位置（本編の .foil-target-plane の中の %）、押している長さ（針の --press と
 // data-depth）、穴の判定（.foil-hole の種類と深さ）、判定の文字（.stamp）。「刺す」は本編の「穴を開ける」（data-test hole-punch）へ長押しのまま
@@ -24,8 +24,8 @@ const HOLE_R = { shallow: 1.3, small: 3, wide: 4, large: 5 };
 const TODO_R = 2.4, TARGET = 15;
 const DEPTHS = Object.keys(HOLE_R);
 // 「刺す」の白い図形（試作の TOOL_SVG.needle）: 穴あけの道具を少し斜めに。押し具合（--level）で先の方へ突き出る
-const NEEDLE_SVG = `<svg class="vtc-tool vtc-tool-needle" viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(32 50 50)"><g class="vtc-gl-needle">
-  <path d="M39.5 22C39.5 13.5 44 8 50 8S60.5 13.5 60.5 22V35C60.5 39.5 58 42 55.5 43H44.5C42 42 39.5 39.5 39.5 35Z"/><rect x="43" y="45.5" width="14" height="6" rx="1.5"/><path d="M46.8 53.5H53.2L52.3 82 50 92 47.7 82Z"/></g></g></svg>`;
+const NEEDLE_SHAPE = `<path d="M39.5 22C39.5 13.5 44 8 50 8S60.5 13.5 60.5 22V35C60.5 39.5 58 42 55.5 43H44.5C42 42 39.5 39.5 39.5 35Z"/><rect x="43" y="45.5" width="14" height="6" rx="1.5"/><path d="M46.8 53.5H53.2L52.3 82 50 92 47.7 82Z"/>`;
+const NEEDLE_SVG = `<svg class="vtc-tool vtc-tool-needle" viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(32 50 50)"><g class="vtc-gl-needle">${NEEDLE_SHAPE}</g></g></svg>`;
 const HOLES_ICON = '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="7.3" r="1.1" class="f"/><circle cx="16.3" cy="10.5" r="1.1" class="f"/><circle cx="14.7" cy="15.7" r="1.1" class="f"/><circle cx="9.3" cy="15.7" r="1.1" class="f"/><circle cx="7.7" cy="10.5" r="1.1" class="f"/>';
 // 本編の盤（.foil-target-plane）の中の % → 絵の SVG（-100〜100）
 const at = (node) => [(parseFloat(node.style.left) - 50) * 2, (parseFloat(node.style.top) - 50) * 2];
@@ -77,13 +77,20 @@ export const holesView = {
       : [...lines.map((say) => ({ say })), ...extras]).flatMap((line) => sayLines(line.say).map((say) => ({ ...line, say, target: aimOf(line) }))),
   ],
   create({ hold, relay, icon }) {
+    // 目印と穴は動かない層、針（道具・輪・育つ穴）は毎フレーム書き替える軽い層に分ける
     const marks = el("div.vtc-foil-plane", {
       html: '<svg class="vtc-foil-marks" viewBox="-100 -100 200 200" aria-hidden="true"><g></g><g></g></svg>'
-        + `<svg class="vtc-foil-live" viewBox="-100 -100 200 200" aria-hidden="true"><circle class="vtc-grow" r="0"/><circle class="vtc-tip-glow" r="5.2" style="display: none"/><circle class="vtc-tip" r="5.2" style="display: none"/><g class="vtc-needle" style="display: none"><g class="vtc-needle-tool" transform="rotate(32) translate(0 -5) scale(.27) translate(-50 -92)">${NEEDLE_SHAPE}</g></g></svg>`,
+        + `<svg class="vtc-foil-live" viewBox="-100 -100 200 200" aria-hidden="true">
+      <g class="vtc-needle" style="display: none">
+        <circle class="vtc-grow" r="0"/>
+        <circle class="vtc-tip-rim" r="5.2"/><circle class="vtc-tip" r="5.2"/>
+        <g class="vtc-needle-tool" transform="rotate(32) translate(0 -5) scale(.27) translate(-50 -92)">${NEEDLE_SHAPE}</g>
+      </g></svg>`,
     });
     const [svg, liveSvg] = marks.children;
     const [holeLayer, markerLayer] = svg.children;
-    const [grow, tipGlow, tip, needle] = liveSvg.children;
+    const needle = liveSvg.firstElementChild;
+    const grow = needle.querySelector(".vtc-grow");
     const dots = el("div.vtc-foil-dots"); // 前回の穴の開け直しで押す穴
     const judges = el("div.vtc-judges", { "aria-live": "polite", dataset: { test: "vt-holes-judge" } });
     const foil = el("div.vtc-foil", { dataset: { test: "vt-holes-foil" } }, [el("img", { src: FOIL, alt: "", draggable: "false" }), marks, dots, judges]);
@@ -130,19 +137,12 @@ export const holesView = {
       const hidden = snapshot ? !!snapshot.hidden : !cursor || cursor.hidden;
       const showTip = !hidden && !!cursor;
       const display = showTip ? "" : "none";
-      if (tip.style.display !== display) tip.style.display = display;
-      if (tipGlow.style.display !== display) tipGlow.style.display = display;
       if (needle.style.display !== display) needle.style.display = display;
-      let cx = tip.getAttribute("cx") || "0", cy = tip.getAttribute("cy") || "0";
       if (showTip) {
-        const [x, y] = snapshot && Number.isFinite(snapshot.x) ? [snapshot.x, snapshot.y] : at(cursor);
-        cx = fixed(x); cy = fixed(y);
-        attr(tip, "cx", cx); attr(tip, "cy", cy);
-        attr(tipGlow, "cx", cx); attr(tipGlow, "cy", cy);
-        attr(needle, "transform", `translate(${cx} ${cy})`);
+        // 針（道具・輪・育つ穴）はまとめて本編の判定の座標（針の left/top）へ動かす。本編が針を動かしたその場で写す（#4819）
+        const [x, y] = at(cursor);
+        attr(needle, "transform", `translate(${fixed(x)} ${fixed(y)})`);
         const resting = snapshot && typeof snapshot.resting === "boolean" ? snapshot.resting : cursor.classList.contains("resting");
-        if (tip.classList.contains("resting") !== resting) tip.classList.toggle("resting", resting);
-        if (tipGlow.classList.contains("resting") !== resting) tipGlow.classList.toggle("resting", resting);
         if (needle.classList.contains("resting") !== resting) needle.classList.toggle("resting", resting);
       }
       const pressing = showTip && (snapshot && typeof snapshot.pressing === "boolean" ? snapshot.pressing : cursor.classList.contains("pressing"));
@@ -159,7 +159,6 @@ export const holesView = {
       if (poke.style.getPropertyValue("--fill") !== fillValue) poke.style.setProperty("--fill", fillValue);
       if (poke.dataset.zone !== zone) poke.dataset.zone = zone;
       if (poke.classList.contains("live-press") !== pressing) poke.classList.toggle("live-press", pressing);
-      attr(grow, "cx", cx); attr(grow, "cy", cy);
       attr(grow, "r", pressing ? (depth === "shallow" ? HOLE_R.shallow * level : HOLE_R[depth] || HOLE_R.small).toFixed(2) : "0");
       attr(grow, "class", `vtc-grow ${zone}`);
     }
@@ -201,6 +200,7 @@ export const holesView = {
       if (signature === cursorSignature) return;
       cursorSignature = signature;
       lastNeedleState = null;
+      renderCursor(performance.now()); // 本編が針を DOM だけで動かした時も、次のフレームを待たずに写す（#4819）
       wake();
     });
 
@@ -319,7 +319,7 @@ export const holesView = {
         choose: "配置を選んで、始めろ",
         next: "埋まったら、次のリングへ",
         done: "開け終えたら、結果へ",
-      })[ctrlSig.split("|")[0]] || "目印で押し、満ちたら離せ",
+      })[ctrlSig.split("|")[0]] || (holeCount === 0 ? "水色の輪がひし形に重なったら押せ。満ちたら離せ" : "目印で押し、満ちたら離せ"),
       thermo: () => null, // 試作の穴あけは温度計を出さない（箔を真ん中に大きく）
       sync(livePanel, bench) {
         const panelChanged = panel !== livePanel;
@@ -345,8 +345,6 @@ export const holesView = {
         if (phase !== previousPhase) foilDirty = true;
         if (phase !== "punch") {
           cancelAnimationFrame(raf); raf = 0; pressedAt = 0;
-          tip.style.display = "none";
-          tipGlow.style.display = "none";
           needle.style.display = "none";
           attr(grow, "r", "0");
         }

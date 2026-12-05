@@ -211,6 +211,17 @@
 .vtc-th-note { align-self: start; margin: calc(0.2 * var(--u)) calc(-2 * var(--u)) 0; font-size: calc(1.2 * var(--u)); font-weight: 700; color: #ffe2a6; white-space: nowrap; text-shadow: 0 calc(0.1 * var(--u)) calc(0.4 * var(--u)) #000; }
 .vtc-thermo[data-state="platinum"] .vtc-th-note { color: #f5e6c9; }
 .vtc-thermo[data-mode="bands"][data-selected="false"] .vtc-th-bar { filter: grayscale(1) brightness(0.55); }
+/* 出方（#4841）: 温度計は右から静かに現れ、配合では葉を入れると灰色の管にゆっくり色がつき、帯と印もふわっと出て、量に合わせて滑らかに動く。
+   色と帯の位置は本編の温度計のまま（見せ方の時間だけ）。動きを減らす設定では上の一括の指定で止まる */
+.vtc-thermo:not([hidden]) { animation: vtc-th-in 0.5s var(--ease-out) both; }
+@keyframes vtc-th-in { from { opacity: 0; transform: translateX(calc(1.6 * var(--u))); } }
+.vtc-thermo[data-mode="bands"] .vtc-th-bar { transition: filter 0.9s ease-out; }
+.vtc-thermo[data-mode="bands"] :is(.vtc-th-zone, .vtc-th-best, .vtc-th-danger, .thermo-platinum) {
+  animation: vtc-th-band-in 0.9s ease-out both; transition: bottom 0.45s var(--ease-out), height 0.45s var(--ease-out); }
+@keyframes vtc-th-band-in { from { opacity: 0; } }
+/* スミさんの説明の吹き出しは、温度計が出ている間は右を温度計の手前で止め、管に重ねない（#4841。温度計の左端は右から 6.9u）。
+   その幅では2行に収まらない長い一言の段だけ、幅を戻す（data-room="full"。craft/tutorial.js の fit） */
+.vtc:has(> .vtc-thermo:not([hidden])) > .vtc-tut .vtc-tut-coach:not([data-room="full"]) { right: calc(7.6 * var(--u)); }
 
 /* 下: スミさんの一言（小さな吹き出し。顔を押すと畳む）と「？」、いちばん下の操作 */
 .vtc-body { position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; padding-bottom: var(--safe-b); }
@@ -280,8 +291,8 @@
 .vtc-water-pic:is([data-zone="ideal"], [data-zone="precise"]) .vtc-w-line2 { stroke: #7df0b0; }
 .vtc-water-pic[data-zone="precise"] :is(.vtc-w-target, .vtc-w-level) { stroke: #b3ffd7; }
 .vtc-w-mark rect { fill: #120c1de6; stroke: #fff; stroke-width: 3; } .vtc-w-mark text { fill: #fff; font-size: 30px; font-weight: 800; text-anchor: middle; }
-.vtc-water-pic[data-zone="precise"] .vtc-w-mark rect { fill: #143a2a; stroke: #adf6c8; }
-.vtc-water-pic[data-zone="precise"] .vtc-w-mark text { fill: #caffde; }
+.vtc-water-pic[data-zone="precise"] .vtc-w-mark rect { stroke: #fff; }
+.vtc-water-pic[data-zone="precise"] .vtc-w-mark text { fill: #fff; }
 .vtc-water-loss { position: absolute; z-index: 2; right: calc(1.15 * var(--u)); bottom: calc(10.2 * var(--u)); padding: .28em .57em;
   border: 1px solid #ffab846e; border-radius: 1em; background: #201627eb; color: #ffc3a2; font-size: max(11px, calc(1.3 * var(--u))); font-weight: 700; }
 .vtc-water-loss[hidden] { display: none; }
@@ -350,14 +361,14 @@
 @media (prefers-reduced-motion: no-preference) { .vtc-foil-marks .vtc-target rect { animation: vtc-target-pulse 1.1s ease-in-out infinite; } }
 @keyframes vtc-target-pulse { 50% { opacity: 0.62; } }
 .vtc-foil-marks .vtc-hole { fill: #0b0812; stroke: #fbf4e0; stroke-width: 0.7; } .vtc-foil-marks .vtc-hole.good { stroke: #ffe2a6; stroke-width: 1.1; }
-.vtc-foil-live .vtc-tip-glow { fill: none; stroke: #5ee6ff55; stroke-width: 4.4; transition: opacity 0.12s; } .vtc-foil-live .vtc-tip-glow.resting { opacity: 0.35; }
-.vtc-foil-live .vtc-tip { fill: none; stroke: #5ee6ff; stroke-width: 1.6; transition: opacity 0.12s; } .vtc-foil-live .vtc-tip.resting { opacity: 0.45; }
-.vtc-foil-live .vtc-grow { fill: #0b0812; stroke: #fff; stroke-width: 0.8; } .vtc-foil-live .vtc-grow.good { stroke: #ffe2a6; stroke-width: 1.6; }
-.vtc-foil-live .vtc-grow.over { stroke: #ff6b5e; stroke-width: 1.4; }
-/* 描画更新は軽量な live SVG に集めつつ、main 側の針の道具を残す。 */
+/* 「刺す」と同じ道具を輪の外に置き、銀色の箔の上でも刺す中心が見えるようにする。 */
 .vtc-needle { --needle-ink: #102637; --needle-cyan: #5ee6ff; }
 .vtc-needle.resting { opacity: 0.85; }
+.vtc-needle .vtc-tip-rim { fill: none; stroke: var(--needle-ink); stroke-width: 4; }
+.vtc-needle .vtc-tip { fill: none; stroke: var(--needle-cyan); stroke-width: 1.9; }
 .vtc-needle-tool { fill: var(--needle-cyan); stroke: var(--needle-ink); stroke-width: 6; stroke-linejoin: round; paint-order: stroke fill; }
+.vtc-foil-live .vtc-grow { fill: #0b0812; stroke: #fff; stroke-width: 0.8; } .vtc-foil-live .vtc-grow.good { stroke: #ffe2a6; stroke-width: 1.6; }
+.vtc-foil-live .vtc-grow.over { stroke: #ff6b5e; stroke-width: 1.4; }
 /* 前回の穴の開け直し: 押した穴は開け直す印（金の輪） */
 .vtc-redo { position: absolute; width: 10%; height: 10%; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center; touch-action: manipulation; }
 .vtc-redo i { width: 30%; height: 30%; border-radius: 50%; background: #0b0812; box-shadow: 0 0 0 calc(0.15 * var(--u)) #fbf4e0; }
@@ -488,12 +499,31 @@
 .vtc-result-next { min-height: calc(5.2 * var(--u)); margin-top: calc(0.2 * var(--u)); padding: calc(0.6 * var(--u)) calc(1.6 * var(--u)); border: calc(0.14 * var(--u)) solid var(--acc); border-radius: calc(2.6 * var(--u));
   font-size: calc(1.74 * var(--u)); font-weight: 700; letter-spacing: 0.04em; color: var(--deep); background: var(--acc); box-shadow: 0 0 calc(1.6 * var(--u)) color-mix(in srgb, var(--acc) 45%, transparent); touch-action: manipulation; }
 .vtc-result-next:active { transform: scale(0.98); }
-/* 帯の上端から 4.5u 上。2u 上だと吸い出しの2行の教え（吹き出し）に数字の下端がかかり、1文字隠れた（#4588 検品で実測）。 */
-.vtc-count { position: absolute; z-index: 12; left: 0; right: 0; top: calc(100% - var(--cp) - var(--band) - var(--safe-b) - 13.5 * var(--u)); height: calc(9 * var(--u)); display: grid; place-items: center; pointer-events: none;
+/* 炭焼き・吸い出し（調整の試し吸いも同じ画面）は、はじめの立ち絵と温度計の左側に出す。 */
+.vtc-count { position: absolute; z-index: 12; left: calc(2.2 * var(--u)); top: calc(6.5 * var(--u)); transform-origin: left center; height: calc(9 * var(--u)); display: grid; place-items: center; pointer-events: none;
   font-size: calc(8 * var(--u)); font-weight: 900; font-style: italic; line-height: 1; color: #fff; text-shadow: 0 0 calc(2 * var(--u)) var(--acc), 0 calc(0.4 * var(--u)) calc(1.2 * var(--u)) #000; }
-/* 穴あけのアルミと雑念回避の盤は絵の中央を使う。数字は工程の帯の下、盤の上端へ。 */
-.vtc:is([data-step="holes"], [data-step="dodge"]) .vtc-count { top: calc(8 * var(--u)); height: calc(6.5 * var(--u)); font-size: calc(6 * var(--u)); }
+/* 穴あけは説明の吹き出しと「刺す」ボタンの間。雑念回避は残り時間バーと中央の時計の間。 */
+.vtc:is([data-step="holes"], [data-step="dodge"]) .vtc-count { left: 0; right: 0; top: calc(100% - var(--cp) - var(--safe-b) - var(--u)); transform-origin: center; height: calc(6.5 * var(--u)); font-size: calc(6 * var(--u)); }
+.vtc[data-step="dodge"] .vtc-count { top: calc(14.5 * var(--u)); }
 .vtc-count.go { color: #ffe2a6; }
+/* 作りパートに入る時の導入「SHISHA MAKE START」（#4841。一台ごとに一度・約1.4秒）。斜めの帯が左から走り、文字が流れ込んで、右へ抜ける。
+   操作は塞がない（押すと下の画面に届く）。動かすのは transform と opacity だけ（作りパートは軽さ優先・漫画ロードは入れない）。
+   --y は帯と文字の中心（絵の中ほど。スミさんの一言と下の操作には重ねない） */
+.vtc-intro { --y: 34%; position: absolute; z-index: 40; inset: 0; pointer-events: none; overflow: hidden; }
+.vtc-intro-band { position: absolute; left: -10%; right: -10%; top: calc(var(--y) - 5.5 * var(--u)); height: calc(11 * var(--u)); transform-origin: left center;
+  background: linear-gradient(90deg, transparent, #0b0812e6 12%, #1a1228f2 50%, #0b0812e6 88%, transparent);
+  border-block: calc(0.22 * var(--u)) solid var(--acc); box-shadow: 0 0 calc(2.4 * var(--u)) color-mix(in srgb, var(--acc) 45%, transparent);
+  rotate: -6deg; animation: vtc-intro-band 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.vtc-intro-band::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 40%, #fff8 50%, transparent 60%) no-repeat;
+  background-size: 40% 100%; animation: vtc-intro-shine 1.4s ease-out both; }
+.vtc-intro-title { position: absolute; left: 0; right: 0; top: var(--y); translate: 0 -50%; display: grid; justify-items: center; line-height: 1; rotate: -6deg; font-style: italic; font-weight: 900;
+  text-shadow: 0 0 calc(1.6 * var(--u)) color-mix(in srgb, var(--acc) 70%, transparent), 0 calc(0.3 * var(--u)) calc(0.8 * var(--u)) #000; animation: vtc-intro-title 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.vtc-intro-title span { font-size: calc(2.6 * var(--u)); letter-spacing: 0.32em; margin-right: -0.32em; color: #fff; }
+.vtc-intro-title strong { font-size: calc(6.2 * var(--u)); letter-spacing: 0.08em; color: var(--acc); }
+@keyframes vtc-intro-band { 0% { transform: scaleX(0); opacity: 1; } 24% { transform: scaleX(1); } 76% { transform: none; opacity: 1; } 100% { transform: translateX(30%); opacity: 0; } }
+@keyframes vtc-intro-shine { 0%, 22% { background-position: -60% 0; } 60%, 100% { background-position: 160% 0; } }
+@keyframes vtc-intro-title { 0%, 10% { transform: translateX(-60%) skewX(-18deg); opacity: 0; } 32% { transform: translateX(2%) skewX(-6deg); opacity: 1; }
+  40%, 74% { transform: none; opacity: 1; } 100% { transform: translateX(40%) skewX(-12deg); opacity: 0; } }
 
 /* ───────── 蒸らし時間（試作の timer・VPL105・VPL127〜VPL130）: 上に縦長のキッチンタイマー、下に早見とリセット、分・秒・スタート ───────── */
 .vtc[data-step="timer"] .vtc-pic { -webkit-mask-image: linear-gradient(180deg, #000 0, #000 93%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 93%, transparent 100%); }
@@ -546,14 +576,17 @@
 .vtc-leaves { display:grid; grid-template-columns:repeat(var(--shelf-columns, 5), minmax(0, 1fr)); grid-auto-rows:minmax(calc(5.7 * var(--u)), 48%); align-content:start; overflow:auto; overscroll-behavior:contain; touch-action:pan-y; gap:calc(.45 * var(--u)); padding:calc(.4 * var(--u)) 0; }
 .vtc-leaves[data-size="medium"] { --leaf-type:1.19; --package-height:62%; }
 .vtc-leaves[data-size="large"] { --leaf-type:1.48; --package-height:69%; grid-auto-rows:96%; align-content:center; gap:calc(.7 * var(--u)); }
-.vtc-leaf { position:relative; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; border:1px solid #ffffff30; border-radius:var(--u); background:#120c1de0; color:#fff; font-size:calc(var(--leaf-type, 1.03) * var(--u)); line-height:1.15; }
+.vtc-leaf { position:relative; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:calc(.4 * var(--u)) calc(.25 * var(--u)) calc(.3 * var(--u)); overflow:hidden; border:1px solid #ffffff30; border-radius:var(--u); background:#120c1de0; color:#fff; font-size:calc(var(--leaf-type, 1.03) * var(--u)); line-height:1.15; }
+/* 葉の名前は細いと読みにくい（#4841）。太字に、暗い札の上でも縁が立つ薄い影を足す */
+.vtc-leaf-name { flex:none; max-width:100%; font-weight:700; letter-spacing:.02em; text-shadow:0 calc(.1 * var(--u)) calc(.3 * var(--u)) #000c; }
 .vtc-leaf:only-child { width:50%; justify-self:center; }
 .vtc-leaf.dim { opacity:.48; }
 .vtc-leaf[aria-pressed=true] { opacity:1; border-color:var(--acc); background:color-mix(in srgb,var(--acc) 18%,#120c1d); }
-.vtc-leaf .fr-package { display:grid; flex:none; height:var(--package-height, 55%); width:100%; place-items:center; }
+/* 商品画像は札の高さの割合を上限に、名前と印の分が足りない時は縮んで札の枠の中に収まる（#4841） */
+.vtc-leaf .fr-package { display:grid; flex:0 1 var(--package-height, 55%); min-height:0; width:100%; place-items:center; }
 .vtc-packet { display:block; position:relative; height:100%; overflow:hidden; }
 .vtc-packet img { position:absolute; max-width:none; }
-.vtc-leaf-tags { display:flex; gap:2px; }
+.vtc-leaf-tags { flex:none; display:flex; gap:2px; }
 .vtc-leaf-tags i { width:calc(1.25 * var(--u)); height:calc(1.25 * var(--u)); border-radius:50%; }
 .vtc-leaf-tags svg { width:80%; height:80%; }
 .vtc-leaf-grams { position:absolute; right:calc(.25 * var(--u)); top:calc(.25 * var(--u)); min-width:1.35em; padding:.08em .28em; border-radius:1em; background:#ffdc95; color:#241509; line-height:1.16; text-align:center; font-variant-numeric:tabular-nums; }

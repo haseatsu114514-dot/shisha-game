@@ -51,7 +51,7 @@ export function withStoreArrival(host, curtain, opts, { fast = false, reduced = 
     released = true;
     try {
       await covered;
-      await sleep(Math.max(0, 650 - (performance.now() - shownAt))); // ロゴの保持時間はスキップ（早送り）でも縮めない（#4825）
+      await sleep(Math.max(0, 700 - (performance.now() - shownAt))); // ロゴの保持時間はスキップ（早送り）でも縮めない（#4825）
       if (bare) {
         // ロゴがふくらんで消えるのと同時に、光が引いて店内が見えはじめる
         const portrait = node.classList.contains("mo-portrait");
