@@ -12,7 +12,7 @@ import { printedPurikura, doodledPhoto } from "../core/purikura-photo.js";
 import { awardEntries, awardStats, scanAwards, awardKnownCharacters } from "../core/awards.js";
 import { AWARD_TIERS, AWARD_TIER_ORDER } from "../core/awards-data.js";
 import { awardArt } from "../core/award-art.js";
-import { rewardItems, claimStatus, claimAward } from "../core/award-rewards.js";
+import { rewardItems, claimStatus, claimableAwardIds, claimAward } from "../core/award-rewards.js";
 import { hidaneIcon } from "../daily/growth-fx.js";
 import { flavorPackageArt } from "../daily/shop-product-art.js";
 
@@ -75,11 +75,17 @@ function rewardIcon({ kind, flavorId, amount }) {
     return flavorPackageArt(flavorId, 1.1, { unit: "em", lazy: true, fallback: () => rewardImage("flavor") });
   }
   if (kind === "exp") {
+    if (amount >= 2000) return rewardImage("exp-platinum");
     if (amount >= 500) return rewardImage("exp-gold");
     if (amount >= 200) return rewardImage("exp-blue");
     return rewardImage("exp");
   }
-  if (kind === "money" || kind === "kuji") return rewardImage(kind);
+  if (kind === "money") {
+    if (amount >= 300000) return rewardImage("money-bundle");
+    if (amount >= 50000) return rewardImage("money-stack");
+    return rewardImage("money");
+  }
+  if (kind === "kuji") return rewardImage(kind);
   return hidaneIcon(kind);
 }
 
@@ -149,12 +155,12 @@ export function galleryAwardsPanel(entries = awardEntries(), {
     return el("button.gal-award-claim", { type: "button", text: status.ok ? "受け取る" : status.reason, disabled: !status.ok,
       dataset: { test: "gal-award-claim-" + e.id }, onclick: () => onClaim([e.id], e.id) });
   };
-  const ready = onClaim ? entries.filter(e => e.earned && !e.claimed && claimStatus(e.id).ok) : [];
+  const ready = onClaim ? claimableAwardIds(entries) : [];
   return el("section.gal-awards", { "aria-label": "アワード", dataset: { test: "gallery-awards" } }, [
     el("div.gal-award-summary", [
       el("strong", { text: `アワード ${stats.earned} / ${stats.total}（${stats.rate}%）` }), tiers,
       ready.length ? el("button.gal-award-claim.gal-award-claim-all", { type: "button", text: `まとめて受け取る（${ready.length}）`,
-        dataset: { test: "gal-award-claim-all" }, onclick: () => onClaim(ready.map(e => e.id)) }) : null,
+        dataset: { test: "gal-award-claim-all" }, onclick: () => onClaim(ready) }) : null,
     ]),
     el("ul.gal-award-list", main.sort(sortAwards).map(row)),
     people.length ? el("h3.gal-award-section", { text: `人ごと ${stats.byKind.character.earned} / ${stats.byKind.character.total}` }) : null,

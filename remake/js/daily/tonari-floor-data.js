@@ -234,6 +234,7 @@ export const GUESTS = Object.freeze(Object.fromEntries([
 // たまに来る顔の濃いモブ。卓の気分・滞在・単価は、入れ替わった普通の客と同じ。
 export const UNUSUAL_GUESTS = Object.freeze({
   tanned_senpai: {
+    catalogId: "tanned-senpai", weight: 12,
     name: "日焼けの先輩",
     wants: {
       fruit: "今日は果物系が吸いたいっすね",
@@ -244,6 +245,7 @@ export const UNUSUAL_GUESTS = Object.freeze({
     lines: { best: "おっ、いいっすねえ。こういうの待ってた", bye: "また顔出すからさ、よろしくな" },
   },
   plague_mask: {
+    catalogId: "plague-mask", weight: 9,
     name: "くちばしの紳士",
     wants: {
       fruit: "果物の香りを。仮面が席の目印だ",
@@ -254,6 +256,7 @@ export const UNUSUAL_GUESTS = Object.freeze({
     lines: { best: "……この香り、驚いた。顔には出ないが", bye: "次もこの仮面で来る。目印になるだろう" },
   },
   convention_fan: {
+    catalogId: "convention-fan", weight: 12,
     name: "推し色チェック係",
     wants: {
       fruit: "推し色の話はさておき、果物の香りで",
@@ -264,6 +267,7 @@ export const UNUSUAL_GUESTS = Object.freeze({
     lines: { best: "この香り、完全に解釈一致です", bye: "次の現地帰りにも寄りますね" },
   },
   buzzcut_senpai: {
+    catalogId: "buzzcut-senpai", weight: 11,
     name: "坊主の先輩",
     wants: {
       fruit: "はじめ、果物っぽいのを一台頼む",
@@ -274,6 +278,7 @@ export const UNUSUAL_GUESTS = Object.freeze({
     lines: { best: "うまいな、はじめ。やるじゃん", bye: "じゃあな、はじめ。また寄るよ" },
   },
   handsome_junior: {
+    catalogId: "handsome-junior", weight: 11,
     name: "イケメン後輩",
     wants: {
       fruit: "先輩、今日は果物っぽいのあります？",
@@ -284,6 +289,7 @@ export const UNUSUAL_GUESTS = Object.freeze({
     lines: { best: "さすが先輩、この香り好きです", bye: "先輩、ごちそうさまです。また来ますね" },
   },
   space_helmet: {
+    catalogId: "space-helmet", weight: 9,
     name: "地球の下見係",
     wants: {
       fruit: "地上の果物っぽい香りを頼む",
@@ -294,6 +300,7 @@ export const UNUSUAL_GUESTS = Object.freeze({
     lines: { best: "任務完了。いい香りでした", bye: "次は普段着で。たぶんね" },
   },
   paper_crown: {
+    catalogId: "paper-crown", weight: 10,
     name: "王様（自称）",
     wants: {
       fruit: "余には果物の香りを。予算内で頼む",

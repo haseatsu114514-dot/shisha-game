@@ -28,6 +28,7 @@ const ports = {
   currentCondition: () => ({ bonusRate: 1, shiftBonus: 0 }),
   isRainy: () => rainy,
   shiftClose: async () => trace.push(['close']), meetHiyoriAtTonari: async () => {},
+  shareCatSouvenir: async () => false, // 猫の土産話（#4935）はこの検査の対象外
   hasNewStory: () => false, spotFollowupDue: () => null,
   axeThrowExposed: () => true, canStudyAttack: () => false, canStudyCubeCoals: () => false,
   readyLessons: () => [],
