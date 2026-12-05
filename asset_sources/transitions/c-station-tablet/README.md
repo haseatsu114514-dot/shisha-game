@@ -16,3 +16,5 @@
 点灯見本は、暗いガラスから青緑の光が広がり、中央にC.STATIONの既存ロゴが出た状態です。ロゴは `remake/js/core/store-logos.js` の `storeLogo("c_station")` を使えます。淡いアイボリーの台紙に載せると、既存ロゴの濃紺が読めます。 [点灯時の縦画面](boot-preview.png)
 
 初回は会長がタブレットをこちらへ向ける台詞の後、再訪は店頭でタブレットを確認するタイミングです。既存の会話アクション `c_station_judges` から端末の点灯を見せて、`remake/js/craft/judge-guide.js` の審査員一覧へつなげる想定です。
+
+点灯後に開くタブレットには、審査員一覧・詳細のスワイプ・大会規則が入っています。ゲーム内の入口は `showStationJudges` です。
