@@ -13,7 +13,9 @@
 // 関係の段階は新しい数値を作らず、既存の来訪記録（_ch3_outings.tetsuko）から導く（§3）。
 // 乱数は通算日と来訪回数を種にして再現できる（Node のテストで固定）。
 import { OUTINGS_FLAG, outingCounts } from "../chapters/ch3-outing-progress.js";
+import { knowsVisitors, readVisitors, visitorYard, callVisitors } from "./tetsuko-visitors.js";
 
+import { catWallet, readCatShop } from "./tetsuko-shop.js";
 export const TETSUKO_TIME_FLAG = "_tetsuko_time";
 export const RECORD_VERSION = 1;
 export const BLACK_CAT_PHOTO = Object.freeze({ id: "black_cat", name: "裏口の黒猫", memo: "戸の脇でひと休みしていた黒猫。カメラを向けると、じっとこちらを見た。" });
@@ -214,7 +216,8 @@ export function readTetsukoRecord(value) {
     album.push({ moment: entry.moment, day: Number(entry.day) || 0, props: cleanProps(entry.props), ...(entry.night === true ? { night: true } : {}) });
   }
   return {
-    v: RECORD_VERSION, props, found, album: album.slice(0, ALBUM_LIMIT),
+    v: RECORD_VERSION, props, found, ...(record.shop ? { shop: readCatShop(record.shop) } : {}), album: album.slice(0, ALBUM_LIMIT),
+    visitors: readVisitors(record.visitors),
     treatDay: Number.isFinite(record.treatDay) ? record.treatDay : null,
     playedDay: Number.isFinite(record.playedDay) ? record.playedDay : null,
     sessions: Math.max(0, Math.floor(Number(record.sessions) || 0)),
@@ -270,6 +273,8 @@ export function createSession(value, { visitKey = null } = {}) {
     mood: moodId,
     random: rng(day * 31 + count),
     timing: rng(day * 31 + count + 7),
+    wallet: catWallet(value?.money, record.shop),
+    yard: visitorYard(record.visitors, rng(Math.imul(day + 607, 0x9e3779b1)), value),
     props,
     found: [...record.found],
     newFound: [],
@@ -321,11 +326,13 @@ export function placeProp(session, slot, id) {
   if (id === null) {
     const removed = session.props[slot];
     session.props[slot] = null;
+    if (session.yard.lure === removed) session.yard.lure = null;
     if (session.curiousProp === removed) session.curiousProp = null;
     if (session.cat.inside === removed && removed) session.cat = { ...session.cat, inside: null, pose: "sit", spot: "floor", art: null };
     return true;
   }
   if (!canPlaceProp(session, slot, id)) return false;
+  if (knowsVisitors(session) && session.props[slot] !== id) session.yard.lure = id;
   const wasInside = slotOf(session, id) !== slot && session.cat.inside === id;
   for (const other of SLOTS) if (session.props[other] === id) session.props[other] = null;
   session.props[slot] = id;
@@ -891,7 +898,7 @@ export function peakReaction(session) {
   session.wish = null;
   session.nextWishTick = session.autoTicks + WISH_REST * 2;
   const reaction = react(session, "peak", { fx: "peak", ...shape });
-  return { ...reaction, peak: true, peaks: session.peaks };
+  return { ...reaction, peak: true, peaks: session.peaks, visitorLine: callVisitors(session) };
 }
 
 /**
@@ -992,6 +999,8 @@ export function sessionResult(session) {
     newFound: [...session.newFound],
     album: session.album.map(entry => ({ ...entry, props: { ...entry.props } })),
     treatDay: session.treatDay,
+    visitors: readVisitors(session.yard.record),
+    shopping: { purchases: [...session.wallet.purchases], equipped: [...session.wallet.equipped] },
     peaks: session.peaks,
     // この回に伸びる、なかよし（帰る時のハートの数で決まる。上限 VISIT_JOY）。確定点が affection に足す（肉球5つで止まる）。
     care: outcome.gain,

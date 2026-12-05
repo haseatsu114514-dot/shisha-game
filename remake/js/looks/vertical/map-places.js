@@ -32,21 +32,47 @@ export async function regionSpots(chapter, region) {
 // 地図は 2560x1440（#4800）。街を0.85倍にして四方へ描き足したので、下の段の店先も縦86%より上に来る
 // （前の座標から 新x = 7.5 + 0.85x、新y = 3.55 + 0.85y で写した）。縮めた分だけ看板が近づくので、5章で看板が並ぶ
 // 駅・Dr.fookah・ジムと、喫茶こはく・斧投げBar・EDEN は、同じ建物の屋根の中で足をずらし、全体表示でも看板を重ねない。
-// 縦画面はこの絵の上下を描き足した正方形の絵（bg_osu_map_tall_*・MSV07）を使い、ここの座標を真ん中の帯へ写す（map.js の TALL_BAND）。
+// ここは 16:9 の地図の座標。縦画面の正方形の地図（bg_*_map_tall_*）は下の SQUARE_PINS を使う。
 const HOME_PINS = {
   station: [33.6, 17.2], shop: [24.5, 33.3], naru: [48.3, 25.7], choizap: [37.2, 41.8],
   tonari: [66.6, 45.2], shishark: [79.8, 32.9], kannon: [16, 59.7], rest: [84, 58], cafe: [55, 64.6],
   minto: [39, 75.8], adam: [66.6, 77], axe_bar: [52.6, 79.6], c_station: [81, 76.7], ch5_to_tokyo: [16, 80.1],
 };
 
-// 縦画面の昼の正方形（#4888 採用の v3-5）。この絵は 16:9 を真ん中の帯に置いて上下を足す構図ではなく、
-// 街が画面全体に広がっている。ピンは正方形の絵に対する百分率（看板の足を屋根の上へ）。
-// 16:9 の本編地図と夜の正方形（tall_night）は上の HOME_PINS + TALL_BAND のまま。
-const HOME_PINS_TALL_DAY = {
-  station: [15, 13], shop: [26, 32], naru: [50, 19], choizap: [32, 38],
-  tonari: [62, 52], shishark: [80, 36], kannon: [16, 50], rest: [89, 46], cafe: [53, 77],
-  minto: [26, 72], adam: [66, 80], axe_bar: [41, 77], c_station: [88, 80], ch5_to_tokyo: [12, 82],
+// 縦画面の正方形の地図（#4888。章ごとに 1:1 で描き直した絵）。街が画面全体に広がる構図で、16:9 の絵を真ん中の帯に置く形ではない。
+// ピンは正方形の絵に対する百分率（看板の足を、その店の建物の屋根の上へ）。昼と夜（ドバイは夕景）は同じ構図なので同じ座標を使う。
+// 店は周りと同じ大きさの建物の一つとして描いてあり、看板で見分ける。位置を動かす時は絵の建物も確かめる。
+// ここに無い行き先が地図に出る時（第5章だけの行き先など）は、その地域は 16:9 の絵と上の座標のまま出す（map.js の squareCovers）。
+const SQUARE_PINS = {
+  // 第1章（橙須）。昼 v3-5・夜はその照明違い
+  home: {
+    station: [15, 13], shop: [26, 32], naru: [50, 19], choizap: [32, 38],
+    tonari: [62, 52], shishark: [80, 36], kannon: [16, 50], rest: [89, 46], cafe: [53, 77],
+    minto: [26, 72], adam: [66, 80], axe_bar: [41, 77], c_station: [88, 80], ch5_to_tokyo: [12, 82],
+  },
+  // 第2章（柚ヶ谷）。ボドゲカフェは駅前から右下の小さな商店へ（#4888 オーナー）
+  widehanga: {
+    station: [22, 20], ch2_c_station: [84, 18], ch2_aquarium: [20, 50], ch2_shop: [54, 52], ch2_ageha: [80, 46],
+    ch2_sento: [20, 68], ch2_kumicho: [79, 66], ch2_rei: [54, 78], rojiura_cinema: [36, 84], trpg_bar: [87, 80],
+  },
+  // 第3章（東京）。ch3_tokyo_／ch5_tokyo_ を外した名前で引く。奥の部屋は mukai の並びの小さな建物
+  tokyo: {
+    home: [20, 15], shop: [29, 35], enmaku: [42, 45], saku: [42, 45], mukai: [15, 53], room: [30, 57], attic: [30, 57],
+    volk: [63, 56], steve: [50, 62], club: [42, 81], gym: [26, 73], park: [61, 79], shrine: [78, 86], kumogama: [72, 24],
+    ch5_to_dubai: [84, 92],
+  },
+  // 第4章（ドバイ）。砂丘・ラクダレースは街に描かず、左下の砂漠へ出る道の端に置く
+  dubai: {
+    ch4_dubai_inn: [22, 28], ch4_dubai_naru: [31, 35], ch4_dubai_tour_desk: [18, 50],
+    ch4_dubai_souq: [30, 62], ch5_dubai_souq: [30, 62], ch4_dubai_mosque: [42, 52], ch5_dubai_mosque: [42, 52],
+    ch4_dubai_creek: [56, 48], ch5_dubai_creek: [56, 48], ch4_dubai_longlong: [50, 76],
+    ch4_dubai_alley: [32, 82], ch5_dubai_alley: [32, 82], ch4_dubai_festa: [24, 74],
+    ch4_dubai_shop: [58, 82], ch5_dubai_shop: [58, 82], ch4_dubai_cafe: [74, 72], ch4_dubai_practice: [88, 58],
+    ch4_dubai_dunes: [9, 92],
+  },
 };
+// ラクダの行き先は、レース（ミニゲーム）の時は砂漠へ出る道、Dr.fookah の店先で会う時はその店の前
+const SQUARE_CAMEL = { game: [19, 90], meeting: [66, 87] };
 
 // 東京の再訪でも、同じ店や公園は同じ位置に置く。
 const TOKYO_PINS = {
@@ -66,8 +92,16 @@ const DUBAI_PINS = {
   ch5_dubai_sheikh: [20, 29], ch5_dubai_taiyo: [36, 39], ch5_dubai_guest: [7, 66],
 };
 
-export function regionPinPosition(region, id, { tallDay = false } = {}) {
-  if (region === "home") return (tallDay ? HOME_PINS_TALL_DAY : HOME_PINS)[id];
+/** 正方形の地図での位置（無ければ undefined）。destinationType はラクダの行き先の出し分けに使う。 */
+export function squarePinPosition(region, id, destinationType = "") {
+  if (region === "dubai" && id === "ch4_dubai_camel") return SQUARE_CAMEL[destinationType === "game" ? "game" : "meeting"];
+  const pins = SQUARE_PINS[region];
+  if (!pins || !id) return undefined;
+  return pins[region === "tokyo" ? id.replace(/^ch[35]_tokyo_/, "") : id];
+}
+
+export function regionPinPosition(region, id) {
+  if (region === "home") return HOME_PINS[id];
   if (region === "widehanga" && id === "rojiura_cinema") return [30, 95];
   if (region === "tokyo") return TOKYO_PINS[id.replace(/^ch[35]_tokyo_/, "")];
   if (region === "dubai") return DUBAI_PINS[id];

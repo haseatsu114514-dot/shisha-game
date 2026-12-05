@@ -13,7 +13,7 @@ import { SE } from "../../core/audio.js";
 import { gaugeInfo, growthEnabled, growthView } from "../../core/growth.js";
 import { icon, escapeHtml, textOf, shown, liveBackground, cssUrl } from "./frame.js";
 import { readHud, menuChip } from "./hud.js";
-import { regionPinPosition, regionSpots } from "./map-places.js";
+import { regionPinPosition, squarePinPosition, regionSpots } from "./map-places.js";
 import { drawPlanner } from "./planner.js";
 import { openMapSave } from "./map-save.js";
 import { createMapTutorial } from "./map-tutorial.js";
@@ -25,19 +25,28 @@ import("../../daily/spots.js").then((module) => { spotsModule = module; }).catch
 const spotDef = (id) => { try { return spotsModule?.spotById(id) || null; } catch { return null; } };
 const MAP_ASPECT = 16 / 9;
 const CROSS_AXIS_WEIGHT = 2.5;
-// 縦画面では、橙須の地図に上下へ街を描き足した正方形の絵を使い、全体表示で上下を空けない（MSV07）。
-// 本編（横画面の地図・会話の背景）は 16:9 の絵のまま。ピンの座標は 16:9 の地図の割合で持ち、正方形の真ん中の帯へ写す。
-// 帯の位置は asset_sources/map-osu-regen-4772/regen.py の TALL_TOP・TALL_SPAN と同じ。
-// #4888 で採用した昼の正方形（v3-5）は街が画面全体に広がるため、帯へは写さず HOME_PINS_TALL_DAY（正方形の百分率）を使う。
-// 夜の正方形と 16:9 本編は従来どおり。TALL_BAND は縦横比（正方形＝1）の計算にも使うので、昼でも帯自体は載せる。
-const TALL_MAP = /bg_osu_map_(day|night)\.(webp|png)(?=$|[?#])/;
+// 縦画面の地図は、章ごとに 1:1 で描き直した正方形の絵（#4888）を使い、全体表示で上下を空けない（MSV07）。
+// 本編（横画面の地図・会話の背景）は 16:9 の絵のまま。ピンは正方形の絵の百分率（map-places.js の SQUARE_PINS）で、昼と夜は同じ構図・同じ座標。
+// その地域に正方形の座標が無い行き先が一つでもある時（第5章だけの行き先など）は、16:9 の絵と従来の座標のまま出す。
+const TALL_MAPS = [
+  [/bg_osu_map_(day|night)\.(webp|png)(?=$|[?#])/, "bg_osu_map_tall_$1.$2"],
+  [/bg_widehanga_map_(day|night)\.(webp|png)(?=$|[?#])/, "bg_widehanga_map_tall_$1.$2"],
+  [/bg_tokyo_map_(day|night)\.(webp|png)(?=$|[?#])/, "bg_tokyo_map_tall_$1.$2"],
+  // ドバイは昼（bg_dubai_map）と、夜の行動枠の夕景（bg_dubai_map_dusk）
+  [/bg_dubai_map\.(webp|png)(?=$|[?#])/, "bg_dubai_map_tall_day.$1"],
+  [/bg_dubai_map_dusk\.(webp|png)(?=$|[?#])/, "bg_dubai_map_tall_dusk.$1"],
+];
+// 正方形の縦横比（16:9 × 56.25% ＝ 1）。全体表示の広げ方の計算に使う
 const TALL_BAND = { top: 21.875, span: 56.25 };
-const isTallDay = (url) => /bg_osu_map_tall_day\.(webp|png)(?=$|[?#])/.test(url || "");
 // 正方形の全体表示は画面の箱いっぱいに広げ、はみ出す左右は片側この割合まで切る（ピンの看板は横10〜90%に収まる）
 const TALL_CROP = 0.065;
-const tallMap = (url) => TALL_MAP.test(url) ? url.replace(TALL_MAP, "bg_osu_map_tall_$1.$2") : "";
-/** 16:9 の地図の割合を、表示する絵の割合へ写す。 */
-const onMap = ({ x, y }, band, tallDay = false) => (tallDay || !band) ? { x, y } : { x, y: band.top + band.span * y / 100 };
+const tallMap = (url) => {
+  const hit = url && TALL_MAPS.find(([pattern]) => pattern.test(url));
+  return hit ? url.replace(hit[0], hit[1]) : "";
+};
+/** 地図に出るピンがすべて正方形の座標を持つか（隠れているピンも含める。出てくる演出の途中で絵を替えない）。 */
+const squareCovers = (pins, region) => pins.length > 0
+  && pins.every(pin => squarePinPosition(region, pin.dataset.spot, pin.dataset.destinationType));
 const DESTINATION_LABELS = {
   shisha: ["shisha", "シーシャ屋"], shop: ["shop", "ショップ"], board: ["board", "心得の盤"],
   game: ["game", "ミニゲーム"], dj: ["record", "DJ"], sandboard: ["sandboard", "サンドボード"],
@@ -103,9 +112,10 @@ function pinPosition(pin) {
   return { x, y };
 }
 
-/** ピンを置く位置（16:9 の地図の割合）。地域ごとの配置（map-places.js）があればそれを使う。 */
-function spotPosition(pin, region = pin.closest(".map")?.dataset.region || "home", tallDay = false) {
-  const position = regionPinPosition(region, pin.dataset.spot, { tallDay });
+/** ピンを置く位置（表示する絵の割合）。正方形の絵ならその座標、16:9 なら地域ごとの配置（map-places.js）か従来の位置。 */
+function spotPosition(pin, region = pin.closest(".map")?.dataset.region || "home", square = false) {
+  const position = square ? squarePinPosition(region, pin.dataset.spot, pin.dataset.destinationType)
+    : regionPinPosition(region, pin.dataset.spot);
   return position ? { x: position[0], y: position[1] } : pinPosition(pin);
 }
 
@@ -123,7 +133,7 @@ function readArt(pin) {
   };
 }
 
-function readPins(source, band, tallDay = false) {
+function readPins(source, square = false) {
   const region = source[0]?.closest(".map")?.dataset.region || "home";
   return source.map((pin) => {
     const name = textOf(pin.querySelector(".sub-label"));
@@ -161,7 +171,7 @@ function readPins(source, band, tallDay = false) {
       storeSign: pin.dataset.storeSign === "true",
       objective: pin.dataset.objective || "",
       objectiveOrder: Number(pin.dataset.objectiveOrder ?? Infinity),
-      ...onMap(spotPosition(pin, region, tallDay), band, tallDay),
+      ...spotPosition(pin, region, square),
       speech: peopleRow ? speech.replace(peopleRow.getAttribute("aria-label"), `在店：${people.map(person => person.name).join("、")}`) : speech,
     };
   });
@@ -197,7 +207,7 @@ export function createMapScene(frame) {
   let pinList = null, pinWidth = null, pinViews = new Map(), markedPin = null;
   let cardPin = null, sheetSig = "", actionSig = "", lastLiveSel = null;
   let photo = null, photoUrl = "", photoPin = null, photoCatalog = null, photoTime = null;
-  let regionKey = null, getRegionSpots = null, regionDefinitions = null, band = null, lastTallDay = null;
+  let regionKey = null, getRegionSpots = null, regionDefinitions = null, band = null;
   let revealSpot = null, revealPosition = null, poppingPin = null;
   let actSel = 0; // 案内の箱のボタンのうち、十字キーの上下で選んでいるもの（決定で押す）
 
@@ -597,24 +607,22 @@ export function createMapScene(frame) {
       }).catch(() => {});
     }
     if (map !== lastMap) { lastMap = map; sel = lastLiveSel = null; }
-    // 地図の絵（本編の背景の層。昼夜で替わる）。橙須は縦画面用の正方形の絵に替え、ピンを真ん中の帯へ写す
+    // 地図の絵（本編の背景の層。昼夜で替わる）。縦画面用の正方形の絵があり、出るピンがすべてその座標を持てば替える
     const bg = liveBackground();
     const url = bg ? cssUrl(getComputedStyle(bg).backgroundImage) : "";
-    const tall = tallMap(url);
-    const tallDay = isTallDay(tall);
-    if ((tall ? TALL_BAND : null) !== band || tallDay !== lastTallDay) {
+    const allPins = Array.from(map.querySelector(".map-pins")?.children || []);
+    const tall = squareCovers(allPins, region) ? tallMap(url) : "";
+    if ((tall ? TALL_BAND : null) !== band) {
       band = tall ? TALL_BAND : null;
-      lastTallDay = tallDay;
       sourcePins = [];
     }
     if ((tall || url) && mapImg.getAttribute("src") !== (tall || url)) mapImg.src = tall || url;
     frame.setAmbient(url);
-    const source = Array.from(map.querySelector(".map-pins")?.children || [])
-      .filter(pin => pin.style.visibility !== "hidden");
+    const source = allPins.filter(pin => pin.style.visibility !== "hidden");
     // 選択のクラスが変わるだけなら、看板の採寸や複製は繰り返さない。
     if (source.length !== sourcePins.length || source.some((pin, index) => pin !== sourcePins[index])) {
       sourcePins = source;
-      list = readPins(source, band, tallDay);
+      list = readPins(source, !!band);
       ordered = [...list].sort((a, b) => a.x - b.x || a.y - b.y);
       if (getRegionSpots) regionDefinitions = getRegionSpots();
     }
@@ -625,8 +633,8 @@ export function createMapScene(frame) {
       cam = null;
       if (revealSpot) { listOpen = false; overview = false; }
     }
-    // 出てくるピンへ寄る位置は、そのピンを描く位置と同じ（地域ごとの配置・正方形の帯）
-    revealPosition = liveReveal ? onMap(spotPosition(liveReveal, undefined, tallDay), band, tallDay) : null;
+    // 出てくるピンへ寄る位置は、そのピンを描く位置と同じ（地域ごとの配置・正方形の座標）
+    revealPosition = liveReveal ? spotPosition(liveReveal, undefined, !!band) : null;
     view.classList.toggle("revealing", !!revealSpot);
     frame.telop.classList.toggle("map-revealing", !!revealSpot);
     const unlockText = textOf(map.querySelector(".map-unlock-notice"));
