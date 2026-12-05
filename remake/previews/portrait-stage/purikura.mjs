@@ -401,7 +401,10 @@ export class PurikuraScene {
     // 下の帯が上の画面に重なる分（photo.css の .pt-telop の margin-top 2.4rem）を除いた高さに収める
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 10, room = H - 2.4 * rem - 8;
     const s = Math.min(W / SW, room / SH);
-    host.style.transform = `translate(${((W - SW * s) / 2).toFixed(2)}px, ${((room - SH * s) / 2 + 4).toFixed(2)}px) scale(${s.toFixed(4)})`;
+    const top = (room - SH * s) / 2 + 4;
+    host.style.transform = `translate(${((W - SW * s) / 2).toFixed(2)}px, ${top.toFixed(2)}px) scale(${s.toFixed(4)})`;
+    this.refs.ctrl.style.setProperty("--pk-scale", s);
+    this.refs.ctrl.style.setProperty("--pk-count-edge", `${Math.min(this.el.clientHeight - 12, top + (SH + 198) * s)}px`);
   }
 
   ask(html) {
@@ -433,6 +436,7 @@ export class PurikuraScene {
     const ui = build(plan);
     const scene = el("div.mo-purikura.pk-scene", [ui.bg, ...ui.twinkles, ui.machine, ui.sheet, ui.nail, ui.flash]);
     host.append(scene);
+    if (!finish) this.refs.ctrl.append(el("div.mo-purikura.pk-count-slot", ui.count));
     const T = schedule(ui, plan);
     if (finish) { scene.getAnimations({ subtree: true }).forEach((a) => { if (a.effect?.getComputedTiming().iterations !== Infinity) a.finish(); }); this.el.dataset.pkView = "sheet"; return Promise.resolve(); }
     return new Promise((resolve) => { this.timer = setTimeout(() => { if (this.alive(gen)) this.el.dataset.pkView = "sheet"; resolve(); }, T.end); });
