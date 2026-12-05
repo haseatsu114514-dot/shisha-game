@@ -23,7 +23,6 @@ import { coalChipText } from "../core/coal-stock.js";
 import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from "./relationship-status.js";
 import { triedLater, comboName } from "./cafe-ideas.js";
 import { tierFx, STATUS_PEOPLE, giftNote, recipeDetails } from "./status.js";
-import { fullscreenButton } from "../scenes/save-transfer.js";
 import { unclaimedAwardCount } from "../core/awards.js";
 
 // アワード（#4619）はタブの並びの下の札（.dm-awards）。押すとアワードの一覧（scenes/gallery.js の openAwards）を開き、閉じると MENU に戻る。
@@ -498,21 +497,14 @@ function itemsTab(openRecipe) {
 
 // ---------------------------------------------------------------- システム
 
+// 場面を離れる「タイトルへ戻る」はいつも最後。全画面は設定の「画面」に1本化した（#4871）
 const SYSTEM = [
   { id: "config", label: "設定" },
   { id: "reel", label: "スロットノート", visible: () => state.reel?.installed },
   { id: "rules", label: "大会の規則" },
-  { id: "title", label: "タイトルへ戻る" },
   { id: "day2-guide", label: "DAY2の案内", visible: () => state.chapter === 1 && state.phase === "daily" && state.day >= 2 },
+  { id: "title", label: "タイトルへ戻る" },
 ];
-
-/** 全画面ボタンはタイトルの部品（.btn.xfer-btn）なので、MENUのほかの操作と同じ札の見た目にそろえる（#3555）。 */
-function systemFullscreenButton() {
-  const button = fullscreenButton();
-  if (!button) return [];
-  button.className = "dm-btn dm-sys";
-  return [button];
-}
 
 function systemTab(choose, saveOk, saveRule) {
   return [
@@ -521,7 +513,7 @@ function systemTab(choose, saveOk, saveRule) {
     el("div.dm-system", SYSTEM.filter((s) => !s.visible || s.visible()).map((s) => el(`button.dm-btn.dm-sys${s.primary ? ".primary" : ""}`, {
       type: "button", text: s.label, dataset: { test: `menu-${s.id}` },
       onclick: () => choose(s.id),
-    })).concat(systemFullscreenButton())),
+    }))),
     // セーブできない時だけ理由を出す（いつも自動で保存されている説明は「?」へ）
     saveOk ? null : el("p.dm-note", { dataset: { test: "menu-save-note" }, text: saveRule || "タイトルへ戻ると、最後のオートセーブから再開します。" }),
   ];

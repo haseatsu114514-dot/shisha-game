@@ -482,9 +482,9 @@ export async function openConfig(opts = {}) {
   const setConfig = (key, value) => { config[key] = value; persist(); opts.onChange?.(key, value); };
   const speed = segRow("文字の速さ", "cfg-text-speed", [["1", "おそい"], ["2", "ふつう"], ["3", "はやい"]],
     String(config.textSpeed), (v) => setConfig("textSpeed", Number(v)));
-  const autoSpeed = segRow("AUTOの速さ", "cfg-auto-speed", [["1", "おそい"], ["2", "ふつう"], ["3", "はやい"]],
+  const autoSpeed = segRow("AUTO（自動で送る）の速さ", "cfg-auto-speed", [["1", "おそい"], ["2", "ふつう"], ["3", "はやい"]],
     String(config.autoSpeed), (v) => setConfig("autoSpeed", Number(v)));
-  const skipMode = segRow("SKIPの範囲", "cfg-skip-mode", [["seen", "既読"], ["all", "全部"]],
+  const skipMode = segRow("SKIPで飛ばす文", "cfg-skip-mode", [["seen", "読んだ文だけ"], ["all", "すべて"]],
     config.skipSeenOnly ? "seen" : "all", (v) => setConfig("skipSeenOnly", v === "seen"));
   const reduceShake = el("input", {
     type: "checkbox", dataset: { test: "cfg-reduce-shake" },
@@ -517,11 +517,10 @@ export async function openConfig(opts = {}) {
   });
   const fullscreen = fullscreenButton();
   const heading = (text) => el("h4.cfg-heading", { text });
+  // よく触る順（音 → 文字と演出 → 画面）。セーブの書き出し／読み込みは端末の引っ越し用なので最後に置く（#4871）
   return modal({
     title: "設定",
     body: el("div.cfg", [
-      heading("セーブ"),
-      saveTransferRow(),
       heading("音"),
       row("ミュート（すべての音を消す）", mute),
       row("BGM 音量", range("bgmVolume", 0, 1, 0.05, "cfg-bgm-volume")),
@@ -531,8 +530,10 @@ export async function openConfig(opts = {}) {
       autoSpeed,
       skipMode,
       row("揺れ・閃光を減らす", reduceShake),
-      row("演出を短く", shortSeen),
-      ...(fullscreen ? [heading("画面"), el("div.cfg-row", [el("span", { text: "全画面" }), fullscreen])] : []),
+      row("一度見た演出を短く", shortSeen),
+      ...(fullscreen ? [heading("画面"), el("div.cfg-row", [el("span", { text: "画面いっぱいに広げる" }), fullscreen])] : []),
+      heading("セーブの引っ越し"),
+      saveTransferRow(),
     ]),
     options: [{ label: "閉じる", value: true, primary: true, test: "cfg-close" }],
     className: "cfg-modal",
