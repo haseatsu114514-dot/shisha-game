@@ -4,38 +4,39 @@ import { el } from "./core/util.js";
 import { WISHES } from "./daily/tonari-floor-data.js";
 import { glyph } from "./daily/tonari-floor-art.js";
 import { TOURNAMENT_VENUE_BG } from "./core/tournament-venues.js";
+import { characterArtStem, portraitAsset } from "./core/portrait-resolver.js";
 
 import { DRAW_LEVELS, JUDGE_TASTING, TASTING_TIMES, TOURNAMENT_PANELS, UNANNOUNCED_SEAT, stationJudgeSeats } from "./core/judge-preferences.js";
 
-// faceX・faceY は立ち絵の中の顔の位置（画像の幅・高さに対する割合）。一覧の顔枠とカードの立ち絵は、同じ点に顔を合わせる。
+// face は立ち絵の表情。絵と顔の位置は本編の会話と同じ manifest から引く（portrait()）。
 const judges = {
   samechan: {
-    name: "サメちゃん", role: "SHISHARK 店主", type: "余韻重視型", icon: "leave", art: "samechan", face: "smile", faceX: 51, faceY: 33, accent: "#93e4ef",
+    name: "サメちゃん", role: "SHISHARK 店主", type: "余韻重視型", icon: "leave", face: "smile", accent: "#93e4ef",
     taste: { deep: "大好き", fresh: "苦手" },
     criteria: [["余韻", "leave", 3, "ホースを置いた後の余韻"], ["一口目の香り", "clean", 2]],
   },
   dr_charcoal: {
-    name: "チャコール博士", role: "SMOKE LAB 研究者", type: "熱管理型", icon: "harsh", art: "dr_kemuri", face: "normal", faceX: 45, faceY: 15, accent: "#a1e2a3",
+    name: "チャコール博士", role: "SMOKE LAB 研究者", type: "熱管理型", icon: "harsh", face: "normal", accent: "#a1e2a3",
     taste: null,
     criteria: [["熱の安定", "harsh", 3], ["熱の回復", "top", 3, "炭を動かした後の立て直し"]],
   },
   sensu: {
-    name: "千須 豪", role: "大会審査員長", type: "総合審査型", icon: "focus", art: "sui", face: "serious", faceX: 45, faceY: 13, accent: "#edd2a0",
+    name: "千須 豪", role: "大会審査員長", type: "総合審査型", icon: "focus", face: "serious", accent: "#edd2a0",
     taste: null,
     criteria: [["狙いの再現", "focus", 3, "狙いどおりの仕上がり"], ["煙の量", "thin", 2], ["提供速度", "clock", 1, "提供の速さ"]],
   },
   emil: {
-    name: "エミル・ユルマズ", role: "トプハーネの元職人", type: "持続重視型", icon: "clock", art: "emil", face: "normal", faceX: 51, faceY: 9, accent: "#c6b8f9",
+    name: "エミル・ユルマズ", role: "トプハーネの元職人", type: "持続重視型", icon: "clock", face: "normal", accent: "#c6b8f9",
     taste: { sweet: "大好き", deep: "好き", fresh: "苦手" },
     criteria: [["香りの持ち", "clock", 3], ["再調整の香り", "top", 3, "二度目の調整後の香り"]],
   },
   uezono: {
-    name: "上園 文太郎", role: "HOOKAH PRESS 編集長", type: "香味重視型", icon: "consult", art: "maezono", face: "smile", faceX: 45, faceY: 12, accent: "#ffc195",
+    name: "上園 文太郎", role: "HOOKAH PRESS 編集長", type: "香味重視型", icon: "consult", face: "smile", accent: "#ffc195",
     taste: { fruit: "大好き", fresh: "好き" },
     criteria: [["一口目の香り", "clean", 3], ["味の輪郭", "focus", 2]],
   },
   da_silva: {
-    name: "ダ・シルヴァ太陽", role: "FESTA 店主", type: "インパクト型", icon: "star", art: "da_silva", face: "smile", faceX: 54, faceY: 10, accent: "#f8b96c",
+    name: "ダ・シルヴァ太陽", role: "FESTA 店主", type: "インパクト型", icon: "star", face: "smile", accent: "#f8b96c",
     taste: { fruit: "大好き" },
     criteria: [["一口目の印象", "star", 3, "一口目のインパクト"], ["火の安定", "harsh", 2]],
   },
@@ -56,9 +57,28 @@ const tablet = query.get("view") === "tablet";
 const requested = query.get("chapter");
 menu.value = Object.hasOwn(TOURNAMENT_PANELS, requested) ? requested : "2";
 const savedSeats = query.get("seats")?.split(",").filter(id => Object.hasOwn(judges, id) || id === UNANNOUNCED_SEAT);
+// 本戦の紹介（view=screen）で名前を呼ばれた人。カードだけを映し、一覧やページ送りは出さない。
+const spotlight = query.get("view") === "screen" ? query.get("focus") : null;
+// 立ち絵は会話と同じ画風（ゲーム内では親画面が今の設定を portrait で渡す。単独のプレビューは最新版）。
+const portraitStyle = query.get("portrait") || "latest";
+const manifest = fetch("data/manifest.json").then(response => response.json()).catch(() => ({}));
 
-function portrait(judge) {
-  return el("img.portrait", { alt: "", draggable: "false", style: { "--face-x": `-${judge.faceX}%`, "--face-y": `-${judge.faceY}%` }, src: `img/sprites/characters/${judge.art}/chr_${judge.art}_${judge.face}.webp` });
+/**
+ * 立ち絵（896×1200）を、顔アイコンと同じ顔の記録（manifest の faceFrames: 目の位置と顔の大きさ）で置く。
+ * 一覧の顔枠もカードも、全員の目を同じ高さに、顔を同じ大きさにそろえる。記録が無ければ胸から上を真ん中に。
+ */
+function portrait(id) {
+  const img = el("img.portrait", { alt: "", draggable: "false" });
+  manifest.then(data => {
+    const asset = portraitAsset(data, id, judges[id].face, portraitStyle);
+    const { eye: [x, y] = [448, 200], unit = 118 } = data.faceFrames?.[asset?.style]?.[id] || {};
+    const art = characterArtStem(id);
+    img.style.setProperty("--eye-x", `${x / 8.96}%`);
+    img.style.setProperty("--eye-y", `${y / 12}%`);
+    img.style.setProperty("--portrait-scale", String(896 / unit));
+    img.src = asset?.src ?? `img/sprites/characters/${art}/chr_${art}_${judges[id].face}.webp`;
+  });
+  return img;
 }
 
 function keyRow(label, options, selected, mark) {
@@ -133,7 +153,7 @@ function judgeCard(id, index, total) {
   const tuning = JUDGE_TASTING[id];
   return el("article.judge-card", { style: { "--accent": judge.accent }, dataset: { judge: id } }, [
     el("header.card-hero", [
-      portrait(judge), seatLabel(index, total),
+      portrait(id), seatLabel(index, total),
       el("div.nameplate", [el("span.specialty", [glyph(judge.icon), el("b", judge.type)]),
         el("h3.card-name", { tabindex: "-1", text: judge.name }), el("p.card-role", judge.role)]),
     ]),
@@ -153,7 +173,7 @@ function lineupRow(id, open) {
   const fact = (label, value) => el("span.lineup-fact", [el("small", label), el("b", value)]);
   return el("li", [el("button.lineup-row", { type: "button", onclick: open, "aria-label": `${judge.name}の詳細`,
     style: { "--accent": judge.accent }, dataset: { judge: id } }, [
-    el("span.avatar", guest ? [el("span.guest-silhouette", { "aria-hidden": true, text: "?" })] : [portrait(judge)]),
+    el("span.avatar", guest ? [el("span.guest-silhouette", { "aria-hidden": true, text: "?" })] : [portrait(id)]),
     el("span.lineup-identity", [el("b.lineup-name", judge.name), el("small.lineup-role", guest ? "大会当日に発表" : judge.role)]),
     el("span.chevron", { "aria-hidden": true, text: "›" }),
     el("span.lineup-facts", guest ? [fact("吸い感の好み", "当日発表"), fact("重視する時点", "当日発表")]
@@ -213,6 +233,12 @@ function renderBoard() {
     current = index;
     const change = (label, delta, className) => el(`button.${className}`, { type: "button", text: label,
       disabled: !seats[index + delta], onclick: () => showProfile(index + delta) });
+    if (spotlight) {
+      detail.replaceChildren(profile);
+      listView.hidden = true;
+      detail.hidden = false;
+      return;
+    }
     detail.replaceChildren(
       el("button.board-back", { type: "button", text: "‹ 審査員一覧", onclick: backToList }),
       profile,
@@ -226,7 +252,7 @@ function renderBoard() {
     profile.querySelector("h3").focus({ preventScroll: true });
   }
 
-  onProfileSwipe(detail, delta => showProfile(current + delta));
+  if (!spotlight) onProfileSwipe(detail, delta => showProfile(current + delta));
   detail.addEventListener("keydown", event => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
@@ -237,8 +263,10 @@ function renderBoard() {
   scene.style.setProperty("--venue", `url("../img/backgrounds/${TOURNAMENT_VENUE_BG[chapter]}.webp")`);
   if (!tablet) {
     menu.closest(".broadcast").classList.add("venue");
+    if (query.get("view") === "screen") header.querySelector("h1").textContent = "審査員紹介";
     menu.hidden = !!savedSeats?.length;
     scene.replaceChildren(judgesPanel);
+    if (seats.includes(spotlight)) showProfile(seats.indexOf(spotlight));
     return;
   }
   const loading = el("p.tablet-rule-status", { role: "status", text: "競技規則を読み込んでいます…" });

@@ -2,6 +2,14 @@ import { el } from "../core/util.js";
 import { storeLogo } from "../core/store-logos.js";
 import { TOURNAMENT_PANELS, UNANNOUNCED_SEAT, drawPreferenceSummary, stationJudgeSeats } from "../core/judge-preferences.js";
 import { tournamentFinished } from "../core/story-context.js";
+import { portraitStyle } from "../core/portrait-style.js";
+import { verticalPortraits } from "../core/portrait-resolver.js";
+
+/** 審査員の立ち絵は会話と同じ画風で出す。縦画面の会話は従来版を選んでいても新版になる（characterPortraitStyle と同じ） */
+function cardPortraitStyle() {
+  const style = portraitStyle(true);
+  return style === "classic" && verticalPortraits() ? "new" : style;
+}
 
 const TABLET_BODY = new URL("../../img/ui/transitions/c-station-tablet/tablet.webp", import.meta.url).href;
 // 点灯の段取り（ms）。初回は消灯した画面からロゴが灯るまでを見せ、再訪は短く点ける。
@@ -36,25 +44,38 @@ function bootScreen(frame, timing) {
   return screen;
 }
 
-function openJudgeGuide(chapter, seats, { rules, signal, boot } = {}) {
+function openJudgeGuide(chapter, seats, { rules, signal, boot, intro } = {}) {
   if (signal?.aborted) return Promise.resolve();
   const tablet = !!rules;
-  const title = tablet ? "C.STATION 店頭タブレット" : "今大会の審査員データ";
+  const title = tablet ? "C.STATION 店頭タブレット" : intro ? "審査員紹介" : "今大会の審査員データ";
   const source = new URL("../../judge-introduction-preview.html", import.meta.url);
-  source.search = new URLSearchParams({ chapter, seats: seats.join(","), ...(tablet ? { view: "tablet" } : {}) });
+  source.search = new URLSearchParams({ chapter, seats: seats.join(","), portrait: cardPortraitStyle(),
+    ...(tablet ? { view: "tablet" } : intro ? { view: "screen", ...(intro.focus ? { focus: intro.focus } : {}) } : {}) });
   const frame = el("iframe", { title, src: source.href });
   const view = tablet ? el("div.station-tablet-device", [
     el("img", { src: TABLET_BODY, alt: "", draggable: "false" }), frame, boot ? bootScreen(frame, boot) : null,
   ]) : frame;
   const close = () => dialog.close();
-  const dialog = el(`dialog.judge-guide.${tablet ? "station-judge-tablet" : "water-judge-guide"}`, { "aria-label": title }, [
+  const kind = tablet ? "station-judge-tablet" : intro ? "judge-intro-screen" : "water-judge-guide";
+  const dialog = el(`dialog.judge-guide.${kind}`, { "aria-label": title }, [
     view,
-    el(tablet ? "button.station-tablet-close" : "button.btn", { type: "button", text: tablet ? "閉じる" : "水入れに戻る", onclick: close,
-      dataset: tablet ? { test: "close-station-judge-tablet" } : {} }),
+    el("button.judge-guide-close", { type: "button", text: tablet ? "閉じる" : intro ? "続ける" : "水入れに戻る", onclick: close,
+      dataset: { test: `close-${kind}` } }),
   ]);
   frame.addEventListener("load", () => {
     const frameDocument = frame.contentDocument;
     if (rules) frameDocument?.getElementById("tablet-rules")?.replaceChildren(rules);
+    // 大会当日（水入れ前・本戦の紹介）は枠を中身の高さに合わせ、一覧の下に空きを残さない。
+    // 一覧から詳細へ進めば画面の高さまで伸び、続きは中でスクロールする。店頭は端末の大きさのまま。
+    // 中身が読めなかった時も、枠と「閉じる」は既定の高さで見せる。
+    const scene = !tablet && frameDocument?.getElementById("scene");
+    const bar = scene && frameDocument.querySelector(".bar");
+    if (bar) {
+      const fit = () => dialog.style.setProperty("--fit", `${bar.offsetHeight + scene.offsetHeight}px`);
+      new frame.contentWindow.ResizeObserver(fit).observe(scene);
+      fit();
+    }
+    dialog.dataset.fitted = "";
     frameDocument?.addEventListener("keydown", event => {
       if (event.key === "Escape") close();
     });
@@ -80,6 +101,14 @@ export async function showStationJudges(state, signal) {
   // 参加登録の場面（会長が端末を向ける）だけが登録前に開く。そこを初回として点灯を長めに見せる。
   const boot = state?.flags?._c_station_registered ? BOOT.again : BOOT.first;
   return openJudgeGuide(chapter, seats, { rules, signal, boot });
+}
+
+/** 本戦の審査員紹介。名前を呼ばれた人のカード（id なしなら審査席の一覧）を、会場の背景で同じデザインのまま映す。 */
+export function showJudgeIntroduction(state, id, signal) {
+  const chapter = Number(state?.chapter);
+  if (!TOURNAMENT_PANELS[chapter] || signal?.aborted) return Promise.resolve();
+  const seats = tournamentSeats(chapter, state);
+  return openJudgeGuide(chapter, seats, { signal, intro: { focus: seats.includes(id) ? id : null } });
 }
 
 export function judgeGuideButton(cs, state) {

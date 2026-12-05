@@ -1073,6 +1073,10 @@
           "text": "そして、取材協力のHOOKAH PRESSから、上園文太郎編集長！ 今回も審査席にッ！"
         },
         {
+          "type": "motion",
+          "id": "judge_card"
+        },
+        {
           "speaker": "uezono",
           "face": "smile",
           "text": "チョコは、炭を動かすと香りが変わるからねえ。最後の一口まで楽しみだ"

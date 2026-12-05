@@ -654,11 +654,16 @@ body[data-screen="bench"] .gain-card.out { animation-name: gain-out-l; }
 @media (prefers-reduced-motion: reduce) {
   .station-tablet-boot, .station-tablet-boot::before, .station-tablet-boot :is(.boot-plate, .boot-line) { transition: none; }
 }
-.station-tablet-close {
-  justify-self: center; min-width: 132px; border: 1px solid #a49165; border-radius: 22px;
+/* 審査員データは店頭も大会当日も、同じ青緑と真鍮の枠と「閉じる」で包む。 */
+.judge-guide:is(.water-judge-guide, .judge-intro-screen)[open] { border-color: #a49165; background: #12282c; }
+/* 大会当日（水入れ前・本戦の紹介）は中身の高さ（--fit）に合わせる。測り終えるまでは見せず、合わせた大きさで浮かび上がる。 */
+.judge-guide:is(.water-judge-guide, .judge-intro-screen)[open] { height: min(94dvh, 920px, calc(var(--fit, 920px) + 64px)); transition: opacity .25s ease-out; }
+.judge-guide:is(.water-judge-guide, .judge-intro-screen):not([data-fitted]) { opacity: 0; }
+.judge-guide-close {
+  justify-self: center; min-width: 132px; padding: 0 22px; border: 1px solid #a49165; border-radius: 22px;
   color: #fff5df; background: #1b3435; font-size: 15px; font-weight: 700;
 }
-.station-tablet-close:hover { background: #2d4948; }
+.judge-guide-close:hover { background: #2d4948; }
 .chapter-menu-modal .modal-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .chapter-menu-modal .modal-actions .btn { min-height: 64px; }
 @keyframes pop-in { from { opacity: 0; transform: translate(-50%, -46%) scale(0.96); } }

@@ -383,6 +383,10 @@
             "text": "審査席には千須会長、チャコール博士！ そしてゲスト審査員、SHISHARK店主のサメちゃんですッ！"
           },
           {
+            "type": "motion",
+            "id": "judge_card"
+          },
+          {
             "type": "set_flag",
             "flag": "_samechan_nickname_known"
           },

@@ -262,6 +262,11 @@
           "text": "千須豪（せんす ごう）会長ッ！"
         },
         {
+          "type": "motion",
+          "id": "judge_card",
+          "char_id": "sensu"
+        },
+        {
           "speaker": "sensu",
           "face": "serious",
           "text": "……お手並み拝見といこう"
@@ -272,6 +277,11 @@
           "text": "厳しィィィ！ お次はHMDを手がける機材発明家、チャコール博士こと火浦理一さんッ！"
         },
         {
+          "type": "motion",
+          "id": "judge_card",
+          "char_id": "dr_charcoal"
+        },
+        {
           "speaker": "dr_charcoal",
           "face": "normal",
           "text": "……データは嘘をつきません。今日も粛々と記録させていただきます"
@@ -280,6 +290,11 @@
           "speaker": "pakki",
           "face": "smile",
           "text": "そしてゲスト審査員！ シーシャはおいしいねえ、でおなじみ！ 上園文太郎さんッ！"
+        },
+        {
+          "type": "motion",
+          "id": "judge_card",
+          "char_id": "uezono"
         },
         {
           "speaker": "uezono",
