@@ -130,9 +130,9 @@ const SCENES = {
         <div class="mix-keep">フレーバーの持ち${leaves(5)}</div>
       </div>
       <div class="mix-list">
-        ${flavor("heaven10/lemon", "AF レモン", "<b>課題</b>・酸味　比率 50%", 6, true)}
-        ${flavor("heaven10/mint", "AF ミント", "清涼　比率 50%", 6, true)}
-        ${flavor("heaven10/double_apple", "AF ダブルアップル", "スパイス", 0, false)}
+        ${flavor("heaven10/lemon", "AH レモン", "<b>課題</b>・酸味　比率 50%", 6, true)}
+        ${flavor("heaven10/mint", "AH ミント", "清涼　比率 50%", 6, true)}
+        ${flavor("heaven10/double_apple", "AH ダブルアップル", "スパイス", 0, false)}
         ${flavor("packages/peach", "ピーチ", "甘み", 0, false)}
       </div>
     </div>`,
@@ -145,7 +145,7 @@ const SCENES = {
     play: `<div class="pack">
       <div class="pack-bowl"><img src="${M}bowl_packed_normal.webp" alt=""><h3>ノーマル</h3><p>熱の入り方と抜けが標準。<br>迷ったらこれ</p></div>
       <div class="pack-side">
-        <div class="aroma">AF レモンの香りが中心。後味すっきりの一服になりそう。</div>
+        <div class="aroma">AH レモンの香りが中心。後味すっきりの一服になりそう。</div>
         <div class="opt glass">ふんわり<small>熱がゆっくり入る</small></div>
         <div class="opt glass on">ノーマル<span class="tick">✓</span></div>
         <div class="opt glass">デンスパック<small>熱が強く入る</small></div>

@@ -35,7 +35,7 @@ try {
   const brandNames = await page.evaluate((ids) => ids.flatMap((id) => {
     const f = T.introFlavor(id);
     const text = f ? `${f.main}${f.small || ""}` : "";
-    return /アフサール|ドバジ|ナイトサイド|\bAF\b|\bNS\b/.test(text) ? [`${id}: ${text}`] : [];
+    return /アフサール|ドバジ|ナイトサイド|\bA[HF]\b|\bNS\b/.test(text) ? [`${id}: ${text}`] : [];
   }), ids);
   assert.deepEqual(brandNames, [], "カットインの好きなフレーバーにメーカー名を付けない");
   assert.equal(await page.evaluate(() => T.introFlavor("__proto__")), null, "未登録の特殊IDを表示しない");

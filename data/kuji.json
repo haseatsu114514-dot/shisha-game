@@ -62,7 +62,7 @@
         },
         {
           "rank": "B",
-          "name": "AF ミント（50g）",
+          "name": "AH ミント（50g）",
           "type": "flavor",
           "flavorId": "mint",
           "grams": 50,
@@ -72,7 +72,7 @@
         },
         {
           "rank": "C",
-          "name": "AF ミント（お試し10g）",
+          "name": "AH ミント（お試し10g）",
           "type": "flavor",
           "flavorId": "mint",
           "grams": 10,
@@ -82,7 +82,7 @@
         },
         {
           "rank": "C",
-          "name": "AF ブルーベリー（お試し10g）",
+          "name": "AH ブルーベリー（お試し10g）",
           "type": "flavor",
           "flavorId": "blueberry",
           "grams": 10,
@@ -295,7 +295,7 @@
           "type": "flavor",
           "sell": 0,
           "count": 3,
-          "desc": "AF ピスタチオ・フォースフェクタ マウンテンミスト・ドバジ ビスケットを各100g。手持ちの葉に加わる。",
+          "desc": "AH ピスタチオ・フォースフェクタ マウンテンミスト・ドバジ ビスケットを各100g。手持ちの葉に加わる。",
           "flavors": [
             {
               "id": "pistachio",
@@ -313,7 +313,7 @@
         },
         {
           "rank": "C",
-          "name": "AF ライム（50g）",
+          "name": "AH ライム（50g）",
           "type": "flavor",
           "flavorId": "lime",
           "grams": 50,
@@ -333,7 +333,7 @@
         },
         {
           "rank": "C",
-          "name": "AF ピスタチオ（50g）",
+          "name": "AH ピスタチオ（50g）",
           "type": "flavor",
           "flavorId": "pistachio",
           "grams": 50,
@@ -478,7 +478,7 @@
         },
         {
           "rank": "C",
-          "name": "AF バニラ（100g）",
+          "name": "AH バニラ（100g）",
           "type": "flavor",
           "flavorId": "vanilla",
           "grams": 100,
@@ -606,7 +606,7 @@
         },
         {
           "rank": "C",
-          "name": "AF バニラ（200g）",
+          "name": "AH バニラ（200g）",
           "type": "flavor",
           "flavorId": "vanilla",
           "grams": 200,
