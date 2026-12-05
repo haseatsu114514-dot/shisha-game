@@ -280,8 +280,8 @@
 .vtc-water-pic:is([data-zone="ideal"], [data-zone="precise"]) .vtc-w-line2 { stroke: #7df0b0; }
 .vtc-water-pic[data-zone="precise"] :is(.vtc-w-target, .vtc-w-level) { stroke: #b3ffd7; }
 .vtc-w-mark rect { fill: #120c1de6; stroke: #fff; stroke-width: 3; } .vtc-w-mark text { fill: #fff; font-size: 30px; font-weight: 800; text-anchor: middle; }
-.vtc-water-pic[data-zone="precise"] .vtc-w-mark rect { fill: #143a2a; stroke: #adf6c8; }
-.vtc-water-pic[data-zone="precise"] .vtc-w-mark text { fill: #caffde; }
+.vtc-water-pic[data-zone="precise"] .vtc-w-mark rect { stroke: #fff; }
+.vtc-water-pic[data-zone="precise"] .vtc-w-mark text { fill: #fff; }
 .vtc-water-loss { position: absolute; z-index: 2; right: calc(1.15 * var(--u)); bottom: calc(10.2 * var(--u)); padding: .28em .57em;
   border: 1px solid #ffab846e; border-radius: 1em; background: #201627eb; color: #ffc3a2; font-size: max(11px, calc(1.3 * var(--u))); font-weight: 700; }
 .vtc-water-loss[hidden] { display: none; }
