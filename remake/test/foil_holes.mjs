@@ -67,8 +67,8 @@ const holes = holesModule.namespace, logic = (await load("holes_logic.js")).name
 const templates = (await load("holes_templates.js")).namespace;
 const conditionsModule = await load("conditions.js"); await conditionsModule.evaluate();
 const conditions = conditionsModule.namespace;
-function rings(counts = [12, 0], error = 0) { return logic.RINGS.map((ring, i) => ({ ...ring, taken: Array.from({ length: ring.targets }, (_, k) => k < counts[i]), extra: 0,
-  holes: Array.from({ length: counts[i] }, (_, k) => ({ a: k * Math.PI * 2 / counts[i], d: error })) })); }
+function rings(counts = [12, 0], error = 0) { return logic.RINGS.map((ring, i) => ({ ...ring, taken: Array.from({ length: ring.targets }, (_, k) => k < (counts[i] || 0)), extra: 0,
+  holes: Array.from({ length: counts[i] || 0 }, (_, k) => ({ a: k * Math.PI * 2 / counts[i], d: error })) })); }
 const tally = { perfect: 0, good: 0, miss: 0, tooClose: 0, blank: 12 };
 const sparse = holes.evaluate(rings(), tally, 1, 11), full = holes.evaluate(rings([12, 12]), { ...tally, blank: 0 }, 1, 11);
 assert.equal(sparse.score, full.score); assert(sparse.minimumComplete);
@@ -100,16 +100,16 @@ assert(Math.abs(logic.circularAngleDistance(-0.01, Math.PI * 6 + 0.01) - 0.02) <
 
 // 新しい種類は定義の追加と永続フラグで解放でき、0穴のリングは生成しない。
 const future = { id: "future-sparse", counts: { outer: 12, middle: 0 }, unlockFlag: "met_teacher" };
-assert.equal(templates.availableHoleTemplates({}, [...templates.HOLE_TEMPLATES, future]).length, 2);
-assert.equal(templates.availableHoleTemplates({ met_teacher: true }, [...templates.HOLE_TEMPLATES, future]).length, 3);
-assert.equal(templates.availableHoleTemplates({ _hole_outer24_unlocked: true }).length, 3);
+assert.equal(templates.availableHoleTemplates({}, [...templates.HOLE_TEMPLATES, future]).length, 3);
+assert.equal(templates.availableHoleTemplates({ met_teacher: true }, [...templates.HOLE_TEMPLATES, future]).length, 4);
+assert.equal(templates.availableHoleTemplates({ _hole_outer24_unlocked: true }).length, 4);
 assert.equal(templates.DEFAULT_HOLE_TEMPLATE, "outer12-middle12");
 assert.equal(templates.ringsForTemplate(future).length, 1);
 const templateResults = templates.HOLE_TEMPLATES.map((template) => {
   const rs = templates.ringsForTemplate(template).map((ring) => ({ ...ring, taken: new Array(ring.targets).fill(true),
     holes: Array.from({ length: ring.targets }, (_, k) => ({ a: k * Math.PI * 2 / ring.targets, d: 0 })) }));
   const result = holes.evaluate(rs, tally, 1, 11);
-  assert.equal(result.score, full.score); assert.equal(result.total, template.counts.outer + template.counts.middle);
+  assert.equal(result.score, full.score); assert.equal(result.total, Object.values(template.counts).reduce((sum, count) => sum + count, 0));
   assert(logic.templateComplete(rs)); return result;
 });
 const outerOnly = { holes: templateResults[0], steamSeconds: 480 }, mixed = { holes: templateResults[1], steamSeconds: 480 };
@@ -117,8 +117,27 @@ assert(logic.foilHeatProfile(outerOnly.holes).stability > logic.foilHeatProfile(
 assert(Math.abs(conditions.heatDelta(outerOnly, .1)) < Math.abs(conditions.heatDelta(mixed, .1)));
 assert(conditions.temperatureAfterSteam(outerOnly) < conditions.temperatureAfterSteam(mixed));
 const few = { ...outerOnly, holes: sparse };
-assert.equal(conditions.temperatureAfterSteam(few), conditions.temperatureAfterSteam(outerOnly));
-assert.equal(conditions.heatDelta(few, .1), conditions.heatDelta(outerOnly, .1));
+const airy = { ...mixed, holes: templateResults.at(-1) };
+assert.equal(airy.holes.inner, 8);
+assert(conditions.temperatureAfterSteam(few) > conditions.temperatureAfterSteam(mixed));
+assert(conditions.temperatureAfterSteam(airy) < conditions.temperatureAfterSteam(mixed));
+assert(conditions.heatDelta(few, .1) > conditions.heatDelta(outerOnly, .1));
+assert(conditions.heatDelta(few, -.1) > conditions.heatDelta(outerOnly, -.1));
+assert(conditions.careCoolingRate(few) < conditions.careCoolingRate(outerOnly));
+const bigger = { ...few, holes: { ...few.holes, holeSizes: { large: 12 } } };
+assert(conditions.temperatureAfterSteam(bigger) < conditions.temperatureAfterSteam(few));
+assert.equal(logic.foilHeatProfile({ skipped: true, total: 0 }).retention, 1);
+assert.equal(logic.foilHeatProfile(undefined).retention, 1);
+const foilFit = (layout, bowl) => logic.foilHeatProfile(layout.holes, bowl).stability;
+assert.equal(foilFit(outerOnly, "phunnel") - foilFit(outerOnly), 8);
+assert.equal(foilFit(outerOnly, "straight") - foilFit(outerOnly), -8);
+assert.equal(foilFit(airy, "straight"), foilFit(airy, "phunnel"));
+assert.equal(logic.bowlFoilFit({ ...few.holes, skipped: true }, "phunnel"), 0);
+const model = (await load("temperature-model.js")).namespace;
+assert.equal(model.equipSpecOf("hagal_80beat").bowlType, "phunnel");
+assert.equal(model.equipSpecOf("silicone_bowl").bowlType, "straight");
+assert.equal(model.equipSpecOf("suyaki_samechan").bowlType, "straight");
+assert.equal(model.equipSpecOf("rokuro_hira").bowlType, "straight");
 assert(conditions.heatDelta({ ...outerOnly, environment: { rainy: true } }, .1) < conditions.heatDelta(outerOnly, .1));
 assert.equal(conditions.heatDelta({ ...outerOnly, environment: { rainy: true } }, -.1), conditions.heatDelta(outerOnly, -.1));
 
@@ -283,7 +302,7 @@ for (const template of templates.HOLE_TEMPLATES) {
   const scores = [];
   for (const level of ["good", "bad"]) {
     active = await start(level, template.id); await active.running; assert(active.cs.holes.minimumComplete);
-    assert.equal(active.cs.holes.outer, template.counts.outer); assert.equal(active.cs.holes.middle, template.counts.middle);
+    assert.equal(active.cs.holes.outer, template.counts.outer); assert.equal(active.cs.holes.middle, template.counts.middle); assert.equal(active.cs.holes.inner, template.counts.inner || 0);
     scores.push(active.cs.holes.score);
   }
   assert(scores[0] > scores[1]);

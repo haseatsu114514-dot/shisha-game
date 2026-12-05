@@ -5,6 +5,7 @@ const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 export const RINGS = [
   { id: "outer", label: "外周", r: 0.8, targets: 12, period: 6.4, weight: 0.5, role: "熱の広がり・安定感" },
   { id: "middle", label: "中周", r: 0.54, targets: 12, period: 5.2, weight: 0.3, role: "中ほどへ熱を届ける" },
+  { id: "inner", label: "内周", r: 0.27, targets: 0, period: 4.8, weight: 0.2, role: "中心寄りにも空気を通す" },
 ];
 // アルミを使わないHMD（ロートス型）。ボウルに直接のせるので、アルミ張り＋穴あけをしない。
 export const FOIL_FREE_HMS = ["lotos_hagal", "lotos_plus"];
@@ -96,15 +97,36 @@ export function holeSizeStability(rings) {
 }
 const sizeName = (size) => Object.entries(HOLE_SIZES).find(([, value]) => value === size)?.[0] || "small";
 
-/** 外周に集中するほど温度が安定する。アルミなし・配置未記録の台は配置補正なし。 */
-export function foilHeatProfile(holes) {
-  const hasLayout = !holes?.skipped && [holes?.outer, holes?.middle, holes?.total].every(Number.isFinite);
-  const spread = hasLayout && holes.total > 0 ? clamp((holes.outer - holes.middle) / holes.total, -1, 1) : 0;
+export const STANDARD_OPENINGS = 24;
+// 通気の基準は通常の小穴24個。アルミを使わない台と穴の記録が無い台は中立。
+export function effectiveOpenings(holes) {
+  if (holes?.skipped) return STANDARD_OPENINGS;
+  if (!holes?.holeSizes) return Number.isFinite(holes?.total) ? holes.total : STANDARD_OPENINGS;
+  return Object.entries(HOLE_SIZES).reduce((sum, [size, width]) => sum + (holes.holeSizes[size] || 0) * width, 0);
+}
+
+function outerBias(holes) {
+  if (holes?.skipped || ![holes?.outer, holes?.middle, holes?.total].every(Number.isFinite) || holes.total <= 0) return 0;
+  return clamp((2 * holes.outer - holes.total) / holes.total, -1, 1);
+}
+
+// 外周に偏った配置は、中央1穴の器では葉を通って熱が回る。多穴の器では外側に熱が偏る。
+export function bowlFoilFit(holes, bowlType) {
+  const bias = Math.max(0, outerBias(holes));
+  return bowlType === "phunnel" ? bias : bowlType === "straight" ? -bias : 0;
+}
+
+// 通気が少ないほど熱がこもる。器との相性は仕上がりの熱安定に効く。
+export function foilHeatProfile(holes, bowlType) {
+  const spread = outerBias(holes);
   const ventFactor = holes?.vent === "closed" ? VENT_CLOSED_FACTOR : 1;
+  const openness = effectiveOpenings(holes) / STANDARD_OPENINGS;
+  const retention = 1 + .4 * clamp(1 - openness, -.5, 1);
   return {
-    warmup: (1 - spread * 0.03) * ventFactor,
+    warmup: (1 - spread * 0.03) * ventFactor * retention,
     response: (1 - spread * 0.05) * ventFactor,
-    stability: spread * 4,
+    retention,
+    stability: spread * 4 + 8 * bowlFoilFit(holes, bowlType),
   };
 }
 
@@ -186,7 +208,7 @@ export function evaluateFoil(rings, tally, timeRatio, goodWin, { projected = fal
   const dots = rings.flatMap((ring) => ring.holes.map((hole) => [Math.cos(hole.a) * ring.r, Math.sin(hole.a) * ring.r * 0.34]));
   return {
     score, evenness, precision, completion, sizeStab, holeSizes, timeRatio,
-    outer: ringOf("outer")?.count || 0, middle: ringOf("middle")?.count || 0, total,
+    outer: ringOf("outer")?.count || 0, middle: ringOf("middle")?.count || 0, inner: ringOf("inner")?.count || 0, total,
     outerEven: ringOf("outer")?.even || 0,
     tally: { ...tally }, dots, minimumComplete: minimumRingComplete(rings),
   };

@@ -3,7 +3,7 @@
 // 押している長さで刺し加減が変わり、穴の大きさに差が出る（#2937 案5）。
 // 最初の穴を基準に位置と大きさの再現精度を採点。実際の穴数・リング配置を後工程の熱へ渡す。
 import { updateDrawGauge } from "./draw-gauge.js";
-import { drawFeel, drawResistance, effectiveOpenings } from "./draw-feel.js";
+import { drawFeel, drawResistance } from "./draw-feel.js";
 import { el, sleep, clamp, rand } from "../core/util.js";
 import { createCraftClock } from "./clock.js";
 import { countdown } from "../core/ui.js";
@@ -18,9 +18,10 @@ import { artImg } from "./art.js";
 import { sparks, burstFlash, shockRing, fxMode } from "./fx.js";
 
 import { RINGS, circularAngleDistance, templateComplete, evaluateFoil, liveFoilProgress, usesFoil, skippedFoilResult,
-  NEEDLE, needleHalfArc, needleOffset, referenceDegrees, HOLE_SIZES, pressDepth, pressLimit } from "./holes_logic.js";
+  bowlFoilFit, effectiveOpenings, foilHeatProfile, HOLE_SIZES, NEEDLE, needleHalfArc, needleOffset, referenceDegrees, pressDepth, pressLimit } from "./holes_logic.js";
 import { HOLE_TEMPLATES, DEFAULT_HOLE_TEMPLATE, availableHoleTemplates, ringsForTemplate, templateCountsLabel } from "./holes_templates.js";
 import { stepVent } from "./steps.js";
+import { equipSpecOf } from "./temperature-model.js";
 import { craftStageEnabled } from "./stage-layout.js";
 import { holePatternMark } from "./choice-marks.js";
 import { renewalCraft } from "../core/craft-version.js";
@@ -69,7 +70,10 @@ async function chooseTemplate(panel, cs, freshPhases) {
   const preview = el("div.foil.ht-preview", { role: "img", dataset: { test: "hole-preview" } });
   const counts = el("div.ht-counts", { dataset: { test: "hole-template-counts" } });
   const note = el("small.ht-note");
-  const description = el("p.ht-description", { "aria-live": "polite" });
+  const drawStat = el("span.ht-draw"), heatStat = el("span.ht-heat"), fitStat = el("span.ht-fit");
+  const stats = el("div.ht-description", { role: "status" }, [drawStat, heatStat, fitStat]);
+  const bowlType = equipSpecOf(cs.equip?.bowl)?.bowlType;
+  const bowlLabel = { phunnel: "ファンネル", straight: "ストレート" }[bowlType];
   const illustrated = craftStageEnabled() && !renewalCraft(cs);
   const choices = templates.map((template) => {
     const button = el("button.btn.ht-option", { dataset: { test: `hole-template-${template.id}` } }, [
@@ -93,15 +97,15 @@ async function chooseTemplate(panel, cs, freshPhases) {
   const help = el("details.ht-help", [
     el("summary", { text: "配置と熱の回り方" }),
     illustrated ? counts : null,
-    el("p", { text: "穴が少ないほど吸い感は重く、多いほど軽い。外周に集めると温度が安定する" }),
+    el("p", { text: "穴が少ないほど熱がこもる。外周に寄せるとファンネルは熱が安定し、ストレートは熱が偏りやすい" }),
     illustrated ? note : null,
   ]);
   const title = el("b.ht-title", { text: illustrated ? "穴の配置" : "穴あけテンプレート" });
   panel.append(el(illustrated ? "div.holes.hole-chooser" : "div.holes", [
     el("div.hr-stage", [preview]),
     el("div.ht-side", illustrated ? [
-      el("div.hole-chooser-scroll", [title, reuse, editHint, ...choices, description, help]), start,
-    ] : [title, reuse, editHint, ...choices, counts, description, help, note, start]),
+      el("div.hole-chooser-scroll", [title, reuse, editHint, ...choices, stats, help]), start,
+    ] : [title, reuse, editHint, ...choices, counts, stats, help, note, start]),
   ]));
   function updateStart() {
     startLabel.textContent = recalled ? (redo.size ? "選んだ穴を開け直す" : "この配置で進む")
@@ -150,16 +154,27 @@ async function chooseTemplate(panel, cs, freshPhases) {
     updateStart();
     counts.textContent = templateCountsLabel(selected);
     note.textContent = `計${Object.values(selected.counts).reduce((sum, count) => sum + count, 0)}穴。熱の広がりは配置でも変わる`;
-    description.textContent = selected.description;
     previewDraw();
   }
   function previewDraw() {
     // 呼び出した穴は実際の径、開け直しと新規の目印は標準の小穴で予想する。
-    const opening = recalled ? previous.foil.rings.reduce((sum, ring, i) =>
-      sum + ring.holes.reduce((n, hole) => n + (redo.has(`${i}:${hole.k}`) ? 1 : hole.size), 0), 0)
-      : ringsForTemplate(selected).reduce((sum, ring) => sum + ring.targets, 0);
+    const holes = { outer: 0, middle: 0, ...selected.counts, total: Object.values(selected.counts).reduce((sum, n) => sum + n, 0) };
+    if (recalled) {
+      const sizes = { small: 0, wide: 0, large: 0, shallow: 0 };
+      previous.foil.rings.forEach((ring, i) => ring.holes.forEach(hole => {
+        const depth = redo.has(`${i}:${hole.k}`) ? "small" : depthOf(hole.size);
+        sizes[depth]++;
+      }));
+      holes.holeSizes = sizes;
+    }
+    const { warmup } = foilHeatProfile(holes);
+    drawStat.textContent = `吸い感：${drawFeel({ holes })}`;
+    heatStat.textContent = `熱：${warmup > 1.015 ? "上がりやすい" : warmup < .985 ? "上がりにくい" : "標準"}`;
+    const fit = bowlFoilFit(holes, bowlType);
+    fitStat.dataset.fit = fit > 0 ? "good" : fit < 0 ? "poor" : "neutral";
+    fitStat.textContent = `相性：${fit > 0 ? "＋" : fit < 0 ? "−" : "標準"}${bowlLabel ? `（${bowlLabel}）` : ""}`;
     updateDrawGauge(benchRoot(cs)?.querySelector(".draw-feel-gauge"), drawResistance({ ...cs, holes: null }),
-      drawResistance({ ...cs, holes: { total: opening } }));
+      drawResistance({ ...cs, holes }));
   }
   draw();
   await new Promise((resolve) => {
@@ -216,7 +231,7 @@ export async function runHoles(cs) {
     el("ul", [
       ["狙う", "光る目印の近くを針が行き来する。重なったところで押す"],
       ["押し加減", "最初の穴の押し加減を覚え、同じ大きさで揃える。浅すぎると空気が通りにくい"],
-      ["吸い感", "水と詰め方に穴の通りが加わる。穴が多いほど、大きいほど軽くなる。白い点は現在、点線の輪は完成予想"],
+      ["吸い感", "水と詰め方に穴の通りが加わる。穴が多いほど、大きいほど軽くなる。穴が少ないと熱がこもる。白い点は現在、点線の輪は完成予想"],
       ["採点", "最初の穴と同じ位置に刺す精度が60点、同じ大きさで揃える精度が40点。各目印からのずれの向きと幅を比べる"],
       ...rings.map(ring => [ring.label, ring.role]),
       // スマホの右の列は狭く、能力の効果は「技」「感」の札だけを出す。中身はここで読む（css/craft-phone.css。PC は今までどおり画面に出る）
@@ -712,11 +727,12 @@ export async function runHoles(cs) {
       spacingAdvice,
       `目印の達成：${res.total}/${Object.values(template.counts).reduce((sum, count) => sum + count, 0)}か所`,
       `穴あけ入力：${res.total}回 ／ ズレて開いた穴：${(res.tally.rough || 0) + res.tally.tooClose}回（近すぎた穴を含む）／ 浅い穴：${res.tally.shallow}回`,
-      `実際に開いた穴：外周 ${res.outer}・中周 ${res.middle}（計 ${res.total} 穴）`,
+      `実際に開いた穴：外周 ${res.outer}・中周 ${res.middle}${template.counts.inner ? `・内周 ${res.inner}` : ""}（計 ${res.total} 穴）`,
       "ズレた穴も開いた穴として残り、間隔と熱の回り方に影響する",
       `穴の大きさ：浅い ${res.holeSizes.shallow}・小 ${res.holeSizes.small}・少し大きい ${res.holeSizes.wide}・大きい ${res.holeSizes.large}`,
       res.holeSizes.shallow && !depthFirst ? shallowAdvice : "",
-      res.outerEven > 0.8 ? "外周がきれいに揃った。熱が全体に回りそうだ" : "",
+      bowlFoilFit(res, equipSpecOf(cs.equip?.bowl)?.bowlType) < 0 ? "ストレートに合わせ、外周と内側に穴を分けると熱が偏りにくい"
+        : res.outerEven > 0.8 ? "外周がきれいに揃った。熱が全体に回りそうだ" : "",
     ],
   });
 

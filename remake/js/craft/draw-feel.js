@@ -1,18 +1,12 @@
 import { DRAW_LEVELS, JUDGE_TASTING } from "../core/judge-preferences.js";
 import { waterDrawFeel } from "./water.js";
-import { HOLE_SIZES } from "./holes_logic.js";
-
-// 通気の基準は通常の小穴24個。アルミを使わない台・まだ開けていない工程は中立。
-export function effectiveOpenings(holes) {
-  if (!holes?.holeSizes) return holes?.total ?? 24;
-  return Object.entries(HOLE_SIZES).reduce((sum, [size, width]) => sum + (holes.holeSizes[size] || 0) * width, 0);
-}
+import { effectiveOpenings, STANDARD_OPENINGS } from "./holes_logic.js";
 
 export function drawResistance(cs) {
   const recorded = cs.waterResult?.drawFeel;
   const water = DRAW_LEVELS.indexOf(DRAW_LEVELS.includes(recorded) ? recorded : waterDrawFeel(cs.water)) - 1;
   const packing = cs.pack === "firm" ? 1 : cs.pack === "fluffy" ? -1 : 0;
-  const foil = cs.holes?.skipped ? 0 : (24 - effectiveOpenings(cs.holes)) / 12;
+  const foil = (STANDARD_OPENINGS - effectiveOpenings(cs.holes)) / 12;
   return water + packing + foil;
 }
 

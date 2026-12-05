@@ -51,7 +51,7 @@ try {
     assert.equal(await page.locator('.arcade-score').count(), 0, 'The bench shows reactions without a numeric SCORE');
     await page.waitForSelector('[data-test="hole-start"]');
     assert.equal(await page.locator(".countdown, .foil-cursor").count(), 0);
-    assert.equal(await page.locator('.ht-option').count(), 1);
+    assert.equal(await page.locator('.ht-option').count(), 3);
     assert.equal(await page.locator('[data-test="hole-template-counts"]').textContent(), "外周12・中周12");
     await capture(page, `templates-initial-${name}`);
     // A serialized old session retains its previously available layouts.
