@@ -10,7 +10,7 @@ import { chooseContinueSpeaker, LOVER_CONTINUE_SCRIPTS } from "./continue-lovers
 import { createContinueAudio, preloadBgm } from "../core/audio.js";
 import { DB, img, portraitInfo } from "../core/data.js";
 import { imageReady } from "../core/ui.js";
-import { createContinueView, continuePortraitStyle } from "./continue-view.js";
+import { createContinueView, CONTINUE_PORTRAIT_STYLE } from "./continue-view.js";
 import { continueLayoutSetting } from "./continue-looks.js";
 import { retryAssistOptions } from "./retry-assist.js";
 
@@ -71,7 +71,7 @@ export const SUMI_CONTINUE_SCRIPTS = [
   },
 ];
 
-/** 台本が使う表情の一覧（先読みと、新版立ち絵が全表情そろっているかの判定に使う）。 */
+/** 先読みする表情の一覧。 */
 export const scriptFaces = script => [...new Set([...script.cues.map(cue => cue.face),
   ...Object.values(script.reactions).flatMap(reaction => reaction.faces)])];
 
@@ -81,10 +81,9 @@ export function warmGameOver() {
     ...(state?.lovers || []).map(id => LOVER_CONTINUE_SCRIPTS[id]).filter(Boolean)];
   const urls = new Set((DB.manifest.continueUI || []).map(file => img(`ui/continue/${file}`)));
   for (const script of scripts) {
-    const speaker = script.speaker || "sumi", faces = scriptFaces(script);
-    const style = continuePortraitStyle(speaker, faces);
-    for (const face of faces) {
-      const url = portraitInfo(speaker, face, style)?.src;
+    const speaker = script.speaker || "sumi";
+    for (const face of scriptFaces(script)) {
+      const url = portraitInfo(speaker, face, CONTINUE_PORTRAIT_STYLE)?.src;
       if (url) urls.add(url);
     }
   }
