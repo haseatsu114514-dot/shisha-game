@@ -87,8 +87,11 @@ await suite("hiyori-encounters", async (check) => {
     await setup(page);
     const id = await page.evaluate(() => {
       const location = H.daily.hiyoriShopLocation();
-      // 訪問料の検査では、みんとの店で出る任意のチェキ注文を断る。
-      H.vn.vnTest.choose = (scene) => scene === "minto_cheki_ask" ? 1 : 0;
+      // 訪問料の検査では、みんとの店の初来店・再訪で出る任意のチェキ注文を断る。
+      H.vn.vnTest.choose = (scene, choices) => {
+        const decline = { ch1_minto_first: "今日は見送る", minto_cheki_ask: "今日はやめておく" }[scene];
+        return Math.max(0, choices.indexOf(decline));
+      };
       H.flow = H.calendar.runDaily({ nightEvents: {}, untilDay: 5, onQuit() {} });
       return location;
     });
