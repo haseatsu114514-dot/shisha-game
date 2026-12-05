@@ -370,6 +370,27 @@
 .rw-bubble.show { opacity: 1; transform: scale(1); }
 .rw-bubble.hot { color: #fff; background: #ff3d3d; box-shadow: 0 0 12px rgba(255, 90, 90, 0.85); }
 .rw-bubble.hot::after { border-top-color: #ff3d3d; }
+
+/* 経験値ゲージ（#4865）: 経験値が入った時だけ筐体の下に出し、伸びた分を明るい帯で見せる。数値は出さない */
+.rw-exp-gauge {
+  display: flex; align-items: center; gap: 7px;
+  margin: 7px auto 0; padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(16, 10, 24, 0.88);
+  border: 1px solid rgba(244, 210, 122, 0.55);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  opacity: 0; transition: opacity 0.25s;
+  pointer-events: none;
+}
+.rw-exp-gauge.show { opacity: 1; }
+.rw-exp-gauge.out { opacity: 0; }
+.rw-exp-lv { font-size: max(14px, 8.5px / var(--k, 1)); font-weight: 800; letter-spacing: 0.02em; color: #ffd98a; white-space: nowrap; }
+.rw-exp-lv.up { animation: rw-exp-lvup 0.45s ease-out; }
+@keyframes rw-exp-lvup { 30% { transform: scale(1.28); color: #fff3c4; } }
+.rw-exp-bar { position: relative; flex: 1 1 auto; height: 8px; border-radius: 5px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
+.rw-exp-bar i { position: absolute; top: 0; bottom: 0; display: block; }
+.rw-exp-base { left: 0; background: linear-gradient(90deg, #e07b24, #ffad42); }
+.rw-exp-gain { background: linear-gradient(90deg, #ffe9a3, #ffd23e); }
 /* 文字色予告（#621・#639）: 黒地に色文字。青＜緑＜赤の3色 */
 .rw-bubble.cue { background: #120e18; border: 1px solid rgba(255, 255, 255, 0.28); font-size: max(21px, 12px / var(--k, 1)); font-weight: 800; letter-spacing: 0.04em; }
 .rw-bubble.cue::after { border-top-color: #120e18; }
