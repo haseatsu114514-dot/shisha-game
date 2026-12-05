@@ -59,7 +59,7 @@ for (const [label, options] of [["pc", {}], ["phone-touch", { viewport: { width:
     await page.locator("#boot").waitFor({ state: "detached" });
     assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_loading_comics_read"))), [freshTitles.get(title)],
       "The boot comic counts as read once the reader moves on");
-  }, { mode: "always", ...options, initScript() {
+  }, { mode: "always", ...options, initScript: () => {
     const load = HTMLMediaElement.prototype.load;
     HTMLMediaElement.prototype.load = function () {
       if (this.src.endsWith("/title.mp3") && document.body.dataset.screen === "boot") window.bootTitleAudio = this;
