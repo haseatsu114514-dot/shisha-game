@@ -1,48 +1,84 @@
-// 店番のモブの客の絵（試作用。VPM29）。店 → 客の絵のID（種類。二人連れは 種類-a / 種類-b）→ パターンの並び
-// キーは本編の客の絵のID（remake/js/daily/tonari-floor-data.js の GUESTS・floor-venues.js の MUKAI_GUESTS・DUBAI_GUESTS）。
-// 絵は 256×256 の透過 WebP（顔のアップ。本編の顔アイコン face_icons/new と同じ見た目の大きさ: 頭頂が上から約1%・あごが約85%。VPM31）。出典と作り方は asset_sources/ui/portrait-stage-mobs-20261127/README.md
+// 店番の顔アイコンと、見た目から分かる客の呼び名。店・絵のID・番号を既存のファイル名に合わせる。
+// 出典と作り方は asset_sources/ui/portrait-stage-mobs-20261127/README.md。
 import { imgFileUrl } from "../../js/core/img-file.js";
 
+function portraits(venue, groups) {
+  return Object.fromEntries(Object.entries(groups).map(([kind, names]) => [
+    kind,
+    names.map((name, index) => {
+      const file = `${venue}-${kind}-${index + 1}`;
+      return { name, idle: `${file}.webp`, happy: `${file}-happy.webp` };
+    }),
+  ]));
+}
+
 export const MOB_ART = {
-  tonari: {
-    first: [{ idle: "tonari-first-1.webp", happy: "tonari-first-1-happy.webp" }, { idle: "tonari-first-2.webp", happy: "tonari-first-2-happy.webp" }],
-    worker: [{ idle: "tonari-worker-1.webp", happy: "tonari-worker-1-happy.webp" }, { idle: "tonari-worker-2.webp", happy: "tonari-worker-2-happy.webp" }],
-    "train-a": [{ idle: "tonari-train-a-1.webp", happy: "tonari-train-a-1-happy.webp" }, { idle: "tonari-train-a-2.webp", happy: "tonari-train-a-2-happy.webp" }],
-    "train-b": [{ idle: "tonari-train-b-1.webp", happy: "tonari-train-b-1-happy.webp" }, { idle: "tonari-train-b-2.webp", happy: "tonari-train-b-2-happy.webp" }],
-    reader: [{ idle: "tonari-reader-1.webp", happy: "tonari-reader-1-happy.webp" }, { idle: "tonari-reader-2.webp", happy: "tonari-reader-2-happy.webp" }],
-    "walkers-a": [{ idle: "tonari-walkers-a-1.webp", happy: "tonari-walkers-a-1-happy.webp" }, { idle: "tonari-walkers-a-2.webp", happy: "tonari-walkers-a-2-happy.webp" }],
-    "walkers-b": [{ idle: "tonari-walkers-b-1.webp", happy: "tonari-walkers-b-1-happy.webp" }, { idle: "tonari-walkers-b-2.webp", happy: "tonari-walkers-b-2-happy.webp" }],
-    nose: [{ idle: "tonari-nose-1.webp", happy: "tonari-nose-1-happy.webp" }, { idle: "tonari-nose-2.webp", happy: "tonari-nose-2-happy.webp" }],
-    "students-a": [{ idle: "tonari-students-a-1.webp", happy: "tonari-students-a-1-happy.webp" }, { idle: "tonari-students-a-2.webp", happy: "tonari-students-a-2-happy.webp" }],
-    "students-b": [{ idle: "tonari-students-b-1.webp", happy: "tonari-students-b-1-happy.webp" }, { idle: "tonari-students-b-2.webp", happy: "tonari-students-b-2-happy.webp" }],
-    "talkers-a": [{ idle: "tonari-talkers-a-1.webp", happy: "tonari-talkers-a-1-happy.webp" }, { idle: "tonari-talkers-a-2.webp", happy: "tonari-talkers-a-2-happy.webp" }],
-    "talkers-b": [{ idle: "tonari-talkers-b-1.webp", happy: "tonari-talkers-b-1-happy.webp" }, { idle: "tonari-talkers-b-2.webp", happy: "tonari-talkers-b-2-happy.webp" }],
-    elder: [{ idle: "tonari-elder-1.webp", happy: "tonari-elder-1-happy.webp" }, { idle: "tonari-elder-2.webp", happy: "tonari-elder-2-happy.webp" }],
-    "friends-a": [{ idle: "tonari-friends-a-1.webp", happy: "tonari-friends-a-1-happy.webp" }, { idle: "tonari-friends-a-2.webp", happy: "tonari-friends-a-2-happy.webp" }],
-    "friends-b": [{ idle: "tonari-friends-b-1.webp", happy: "tonari-friends-b-1-happy.webp" }, { idle: "tonari-friends-b-2.webp", happy: "tonari-friends-b-2-happy.webp" }],
-  },
-  mukai: {
-    remote: [{ idle: "mukai-remote-1.webp", happy: "mukai-remote-1-happy.webp" }, { idle: "mukai-remote-2.webp", happy: "mukai-remote-2-happy.webp" }],
-    office: [{ idle: "mukai-office-1.webp", happy: "mukai-office-1-happy.webp" }, { idle: "mukai-office-2.webp", happy: "mukai-office-2-happy.webp" }],
-    "after_work-a": [{ idle: "mukai-after_work-a-1.webp", happy: "mukai-after_work-a-1-happy.webp" }, { idle: "mukai-after_work-a-2.webp", happy: "mukai-after_work-a-2-happy.webp" }],
-    "after_work-b": [{ idle: "mukai-after_work-b-1.webp", happy: "mukai-after_work-b-1-happy.webp" }, { idle: "mukai-after_work-b-2.webp", happy: "mukai-after_work-b-2-happy.webp" }],
-    coffee_lover: [{ idle: "mukai-coffee_lover-1.webp", happy: "mukai-coffee_lover-1-happy.webp" }, { idle: "mukai-coffee_lover-2.webp", happy: "mukai-coffee_lover-2-happy.webp" }],
-    new_tokyo: [{ idle: "mukai-new_tokyo-1.webp", happy: "mukai-new_tokyo-1-happy.webp" }, { idle: "mukai-new_tokyo-2.webp", happy: "mukai-new_tokyo-2-happy.webp" }],
-    critic: [{ idle: "mukai-critic-1.webp", happy: "mukai-critic-1-happy.webp" }, { idle: "mukai-critic-2.webp", happy: "mukai-critic-2-happy.webp" }],
-    "night_pair-a": [{ idle: "mukai-night_pair-a-1.webp", happy: "mukai-night_pair-a-1-happy.webp" }, { idle: "mukai-night_pair-a-2.webp", happy: "mukai-night_pair-a-2-happy.webp" }],
-    "night_pair-b": [{ idle: "mukai-night_pair-b-1.webp", happy: "mukai-night_pair-b-1-happy.webp" }, { idle: "mukai-night_pair-b-2.webp", happy: "mukai-night_pair-b-2-happy.webp" }],
-  },
-  dubai: {
-    traveler: [{ idle: "dubai-traveler-1.webp", happy: "dubai-traveler-1-happy.webp" }, { idle: "dubai-traveler-2.webp", happy: "dubai-traveler-2-happy.webp" }],
-    souq_shopper: [{ idle: "dubai-souq_shopper-1.webp", happy: "dubai-souq_shopper-1-happy.webp" }, { idle: "dubai-souq_shopper-2.webp", happy: "dubai-souq_shopper-2-happy.webp" }],
-    local_regular: [{ idle: "dubai-local_regular-1.webp", happy: "dubai-local_regular-1-happy.webp" }, { idle: "dubai-local_regular-2.webp", happy: "dubai-local_regular-2-happy.webp" }],
-    vip: [{ idle: "dubai-vip-1.webp", happy: "dubai-vip-1-happy.webp" }, { idle: "dubai-vip-2.webp", happy: "dubai-vip-2-happy.webp" }],
-    "majlis-a": [{ idle: "dubai-majlis-a-1.webp", happy: "dubai-majlis-a-1-happy.webp" }, { idle: "dubai-majlis-a-2.webp", happy: "dubai-majlis-a-2-happy.webp" }],
-    "majlis-b": [{ idle: "dubai-majlis-b-1.webp", happy: "dubai-majlis-b-1-happy.webp" }, { idle: "dubai-majlis-b-2.webp", happy: "dubai-majlis-b-2-happy.webp" }],
-    "pair_tour-a": [{ idle: "dubai-pair_tour-a-1.webp", happy: "dubai-pair_tour-a-1-happy.webp" }, { idle: "dubai-pair_tour-a-2.webp", happy: "dubai-pair_tour-a-2-happy.webp" }],
-    "pair_tour-b": [{ idle: "dubai-pair_tour-b-1.webp", happy: "dubai-pair_tour-b-1-happy.webp" }, { idle: "dubai-pair_tour-b-2.webp", happy: "dubai-pair_tour-b-2-happy.webp" }],
-    business: [{ idle: "dubai-business-1.webp", happy: "dubai-business-1-happy.webp" }, { idle: "dubai-business-2.webp", happy: "dubai-business-2-happy.webp" }],
-  },
+  tonari: portraits("tonari", {
+    first: ["茶髪ボブの方", "黒髪マッシュ"],
+    worker: ["定時の青シャツ", "斜め前髪の方"],
+    "train-a": ["灰色帽の方", "ベージュ帽の方"],
+    "train-b": ["センター分け", "黒髪ロングの方"],
+    reader: ["丸眼鏡の読書班", "茶髪で眼鏡の方"],
+    "walkers-a": ["黄緑パーカー隊長", "紫パーカーの方"],
+    "walkers-b": ["短髪の方", "黄色い上着の方"],
+    nose: ["お団子ヘアの方", "あごひげの方"],
+    "students-a": ["くせ毛の方", "茶髪ウェーブ"],
+    "students-b": ["薄グレー帽", "黒キャップの方"],
+    "talkers-a": ["長い茶髪の方", "口ひげの語り手"],
+    "talkers-b": ["耳かけボブ", "赤い上着の方"],
+    elder: ["中折れ帽の方", "紺のバケハ"],
+    "friends-a": ["茶髪ポニーの方", "高い結び髪の方"],
+    "friends-b": ["黄色リボン係", "青ジャケット"],
+  }),
+  mukai: portraits("mukai", {
+    remote: ["黒縁ノマド", "結び髪に眼鏡", "白縁メガネ", "編み込みノマド"],
+    office: ["スーツの方", "茶髪ショート", "えんじネクタイ", "青タイの方"],
+    "after_work-a": ["黒キャップの方", "カーキ帽の方", "赤ニット隊員"],
+    "after_work-b": ["黒髪ボブの方", "ウェーブ髪の方", "紫ボブ"],
+    coffee_lover: ["珈琲ニット帽", "赤ベレー帽の方", "珈琲探偵", "白ベレー"],
+    new_tokyo: ["前髪ボブの方", "ラフな茶髪の方", "お忍びフード"],
+    critic: ["香り審査員", "黒髪お団子", "銀縁の通"],
+    "night_pair-a": ["長めポニテ", "高い結び髪の方", "深夜の赤ボブ"],
+    "night_pair-b": ["黒髪ロングの方", "紺ロング", "青メッシュ"],
+  }),
+  dubai: portraits("dubai", {
+    traveler: ["寄り道の白帽子", "ベージュ帽", "砂色探検隊", "赤サングラス"],
+    souq_shopper: ["市場の橙シャツ", "黄色いシャツ", "藤色スカーフ"],
+    local_regular: ["白グトラ", "赤白グトラ", "白ショール", "茶グトラ"],
+    vip: ["なでつけ髪", "黒ショール", "社長（仮）", "えんじ服"],
+    "majlis-a": ["金の耳飾りの方", "黒い結び髪の方", "ゆる巻き髪"],
+    "majlis-b": ["茶髪ロングの方", "黒髪ウェーブ", "細ひげさん"],
+    "pair_tour-a": ["金髪の地図係", "高いお団子の方", "緑ヘアバンド"],
+    "pair_tour-b": ["赤毛の方", "カール髪の方", "銀髪ボブ"],
+    business: ["スーツで一服の方", "横分けひげ", "砂色外回り"],
+  }),
 };
+
+/** 営業の種と客IDで、今までと同じ顔のパターンを選ぶ。呼び名もその顔に揃える。 */
+export function mobPortrait(venue, seed, guest) {
+  if (!guest || guest.charId) return null;
+  const list = MOB_ART[venue]?.[guest.art || guest.kind];
+  if (!list?.length) return null;
+  let hash = 2166136261;
+  for (const ch of `${seed}/${guest.id}`) hash = Math.imul(hash ^ ch.charCodeAt(0), 16777619);
+  return list[(hash >>> 0) % list.length];
+}
+
 const MOB_DIR = new URL("../previews/portrait-stage/img/mob/", imgFileUrl(""));
 export const mobUrl = (file) => new URL(file, MOB_DIR).href;
+
+const UNUSUAL_MOB_ART = Object.freeze({
+  tanned_senpai: "tanned-senpai",
+  buzzcut_senpai: "buzzcut-senpai",
+  handsome_junior: "handsome-junior",
+  plague_mask: "plague-mask",
+  convention_fan: "convention-fan",
+  space_helmet: "space-helmet",
+  paper_crown: "paper-crown",
+});
+
+// 店をまたいで使う、たまに来る客の表情差分。
+export function unusualMobUrl(id, happy = false) {
+  const name = UNUSUAL_MOB_ART[id];
+  return name ? mobUrl(`${name}${happy ? "-happy" : ""}.webp`) : null;
+}
