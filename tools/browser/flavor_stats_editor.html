@@ -1484,7 +1484,7 @@ function importJSON() {
     const savedState = collectData();
     for (const entry of list) {
       if (entry.custom && entry.id && !allFlavors().some(f => f.id === entry.id)) {
-        customFlavors.push({ id: entry.id, name: currentFlavorName(entry.short_name || entry.name, entry.id), full: currentFlavorName(entry.name, entry.id), cat: entry.category || "other", custom: true });
+        customFlavors.push({ id: entry.id, name: currentFlavorName(entry.short_name, entry.id), full: currentFlavorName(entry.name, entry.id), cat: entry.category || "other", custom: true });
       }
     }
     buildTable();
