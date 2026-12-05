@@ -1,4 +1,4 @@
-import { CITY_BACKGROUNDS, CH2_CITY_NAME } from "../core/city-locations.js";
+import { CITY_BACKGROUNDS, CH2_CITY_NAME, CH2_SENTO_NAME } from "../core/city-locations.js";
 import { knowsTrpgBar } from "../core/trpg-discovery.js";
 
 // 出会っただけでは解放しない。紹介会話を最後まで読んだ場所だけを地図へ出す。
@@ -10,9 +10,9 @@ export const CITY_OUTINGS = [
     previewUrl: CITY_BACKGROUNDS.aquarium, introduction: "remake_ch2_ageha_aquarium", look: "remake_ch2_aquarium_look", first: "remake_ch2_aquarium_visit", repeat: ["remake_ch2_aquarium_repeat", "remake_ch2_aquarium_repeat_b", "remake_ch2_aquarium_repeat_c", "remake_ch2_aquarium_repeat_d", "remake_ch2_aquarium_repeat_e", "remake_ch2_aquarium_repeat_f", "remake_ch2_aquarium_repeat_g", "remake_ch2_aquarium_repeat_h"], x: 28, y: 47, glyph: "魚", cost: 1800, stamina: 0,
     dayOneDesc: "あげはが教えてくれた、駅前のビルにある水族館。今日は入口を確かめよう。",
     desc: "ビルの中の水族館。青い水槽で気分転換。" },
-  { id: "ch2_sento", label: "スーパー銭湯", kind: "outing", introducedBy: "kumicho", flag: "_kumicho_sento_introduced",
-    previewUrl: CITY_BACKGROUNDS.sento, lookBg: CITY_BACKGROUNDS.sentoEntrance, introduction: "remake_ch2_kumicho_sento", look: "remake_ch2_sento_look", first: "remake_ch2_sento_visit", repeat: ["remake_ch2_sento_repeat", "remake_ch2_sento_repeat_b", "remake_ch2_sento_repeat_c", "remake_ch2_sento_repeat_d", "remake_ch2_sento_repeat_e", "remake_ch2_sento_repeat_f", "remake_ch2_sento_repeat_g", "remake_ch2_sento_repeat_h"], x: 19, y: 71, glyph: "湯", cost: 800, stamina: 25,
-    dayOneDesc: "神崎が通う駅裏の和風スーパー銭湯。今日は瓦屋根と藍色の暖簾を目印に、入口を確かめよう。",
+  { id: "ch2_sento", label: CH2_SENTO_NAME, kind: "outing", introducedBy: "kumicho", flag: "_kumicho_sento_introduced",
+    previewUrl: CITY_BACKGROUNDS.sento, introduction: "remake_ch2_kumicho_sento", look: "remake_ch2_sento_look", first: "remake_ch2_sento_visit", repeat: ["remake_ch2_sento_repeat", "remake_ch2_sento_repeat_b", "remake_ch2_sento_repeat_c", "remake_ch2_sento_repeat_d", "remake_ch2_sento_repeat_e", "remake_ch2_sento_repeat_f", "remake_ch2_sento_repeat_g", "remake_ch2_sento_repeat_h"], x: 19, y: 71, glyph: "湯", cost: 800, stamina: 25,
+    dayOneDesc: "神崎が通う駅裏の和風スーパー銭湯。今日は場所を確かめよう。",
     desc: "露天風呂もある和風スーパー銭湯。刺青OKで、熱波とシングルの水風呂が名物。" },
 ];
 export const CITY_SHOP = { id: "ch2_shop", kind: "shop", label: `Dr.fookah ${CH2_CITY_NAME}店`, name: `Dr.fookah ${CH2_CITY_NAME}店`, region: "widehanga", area: "駅前のシーシャ用品店", x: 61, y: 38,

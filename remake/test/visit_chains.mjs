@@ -200,7 +200,6 @@ function readStage(value, chainId, stage, choose, factsNow = {}) {
       if (key) queue.unshift(...scene.branches[key]);
     } else if (line.type === "remember") remembered.push(line.memory_id);
     else if (line.type === "sfx") assert(line.id, `${stage.id}: SE ID`);
-    else if (line.type === "bg") assert.match(line.bg, /^res:\/\/assets\/backgrounds\/.+\.png$/, `${stage.id}: 背景参照`);
     else if (line.type === "show_cg") {
       assert.equal(visibleStill, null);
       assert.equal(line.cg_id, "cg_hiyori_after_work");

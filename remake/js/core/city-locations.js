@@ -5,6 +5,7 @@ export const HOME_CITY_READING = "とうす";
 export const HOME_CITY_EN = "TOSU";
 export const CH2_CITY_NAME = "柚ヶ谷";
 export const CH2_CITY_EN = "YUZUGAYA";
+export const CH2_SENTO_NAME = "湯処 柚の庭";
 
 /**
  * 今いる街。HUD の街の札（daily/hud.js）と、左右の余白の縦書きの帯（core/side-area.js）が同じものを出す。
@@ -29,5 +30,4 @@ export const CITY_BACKGROUNDS = {
   ...Object.fromEntries(["trpg", "aquarium", "shop", "c_station", "c_station_night"]
     .map(id => [id, `../assets/backgrounds/bg_yuzugaya_${id}.webp`])),
   sento: "img/backgrounds/bg_yuzugaya_sento.webp",
-  sentoEntrance: "img/backgrounds/bg_yuzugaya_sento_entrance_day.webp",
 };

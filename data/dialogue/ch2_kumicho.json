@@ -1069,16 +1069,16 @@
     },
     {
       "dialogue_id": "outing_kumicho_1",
-      "comment": "#3097 PR-A（計画 §3-2 の 2-1・見本②）。神崎の♥3の友人の外出。LIME lime_outing_kumicho_1 で誘われ、remake_ch2_kumicho_sento で勧められた駅裏のスーパー銭湯へ一緒に行く。素性・スランプ・味の不調には触れない。誘いは銭湯の紹介を読んだ後、♥5の締めくくり（呼び方が「兄弟」に変わる）の前にだけ届く（daily/phone.js）。入口で待ち合わせ、浴場を経て、湯上がりに休憩処へ移る。",
+      "comment": "#3097 PR-A（計画 §3-2 の 2-1・見本②）。神崎の♥3の友人の外出。LIME lime_outing_kumicho_1 で誘われ、remake_ch2_kumicho_sento で勧められた駅裏のスーパー銭湯「湯処 柚の庭」へ一緒に行く。素性・スランプ・味の不調には触れない。誘いは銭湯の紹介を読んだ後、♥5の締めくくり（呼び方が「兄弟」に変わる）の前にだけ届く（daily/phone.js）。待ち合わせから湯上がりまで大浴場の背景を共用する。",
       "metadata": {
-        "bg": "res://assets/backgrounds/bg_yuzugaya_sento_entrance_day.png",
-        "topic": "スーパー銭湯"
+        "bg": "res://assets/backgrounds/bg_yuzugaya_sento.png",
+        "topic": "湯処 柚の庭"
       },
       "lines": [
         {
           "speaker": "",
           "face": "",
-          "text": "昼下がり。藍色の暖簾の前で、神崎さんが手ぬぐいを肩にかけて待っていた。"
+          "text": "昼下がり。『湯処 柚の庭』の受付脇で、神崎さんが手ぬぐいを肩にかけて待っていた。"
         },
         {
           "speaker": "kumicho",
@@ -1094,10 +1094,6 @@
           "speaker": "kumicho",
           "face": "normal",
           "text": "俺のほうが、一人で来すぎなんでさ。たまには連れがいてもいい"
-        },
-        {
-          "type": "bg",
-          "bg": "res://assets/backgrounds/bg_yuzugaya_sento.png"
         },
         {
           "speaker": "",
@@ -1168,10 +1164,6 @@
           "speaker": "kumicho",
           "face": "normal",
           "text": "……映画の話だ。気にしなさんな"
-        },
-        {
-          "type": "bg",
-          "bg": "res://assets/backgrounds/bg_yuzugaya_sento_lobby_day.png"
         },
         {
           "speaker": "",

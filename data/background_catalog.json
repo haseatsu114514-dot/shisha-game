@@ -1563,34 +1563,8 @@
    ],
    "luma": 95,
    "blob": "b3209e0a009e2ec707bfaddbdc892417405d1981",
-   "prompt": "tools/bg_prompts.txt 柚ヶ谷の和風スーパー銭湯",
+   "prompt": "tools/bg_prompts.txt 湯処 柚の庭",
    "note": "木造の大浴場。富士山の壁画、泡風呂、青い水風呂、サウナ、露天の岩風呂を描く。ImageGenの原画の寸法で採用。"
-  },
-  "bg_yuzugaya_sento_entrance_day.png": {
-   "place": "yuzugaya_sento_entrance",
-   "time": "day",
-   "weather": "",
-   "size": [
-    1672,
-    941
-   ],
-   "luma": 106,
-   "blob": "43dcd94951e1a47a5aad00b8757d78414739b349",
-   "prompt": "tools/bg_prompts.txt 柚ヶ谷の和風スーパー銭湯",
-   "note": "駅裏の瓦屋根と藍の暖簾。配達日の下見と神崎との待ち合わせ。ImageGenの原画の寸法で採用。"
-  },
-  "bg_yuzugaya_sento_lobby_day.png": {
-   "place": "yuzugaya_sento_lobby",
-   "time": "day",
-   "weather": "",
-   "size": [
-    1672,
-    941
-   ],
-   "luma": 89,
-   "blob": "1466ba610f319fdcebbdc4c1aabd852a50700071",
-   "prompt": "tools/bg_prompts.txt 柚ヶ谷の和風スーパー銭湯",
-   "note": "貸しタオルのある受付と、瓶牛乳を出す休憩処。ImageGenの原画の寸法で採用。"
   },
   "bg_yuzugaya_shop.webp": {
    "place": "yuzugaya_shop",

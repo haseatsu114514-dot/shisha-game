@@ -3,7 +3,7 @@
   "dialogues": [
     {
       "dialogue_id": "ch2_chain_bandai_1",
-      "metadata": { "bg": "res://assets/backgrounds/bg_yuzugaya_sento_lobby_day.png" },
+      "metadata": { "bg": "res://assets/backgrounds/bg_yuzugaya_sento.png" },
       "comment": "第2章 銭湯の通いの続き（#3097）1/3。銭湯に3回通った後、再訪の会話の代わりに読む。受付を引き継ぐ孫の人。最初の日に何をするか（bandai_first）",
       "lines": [
         {
@@ -86,7 +86,7 @@
     },
     {
       "dialogue_id": "ch2_chain_bandai_2",
-      "metadata": { "bg": "res://assets/backgrounds/bg_yuzugaya_sento_lobby_day.png" },
+      "metadata": { "bg": "res://assets/backgrounds/bg_yuzugaya_sento.png" },
       "comment": "第2章 銭湯の通いの続き 2/3（1/3の翌日以降）。ひとりで受付に座る孫の人が、おばあさんの決まり文句を自分が言うと嘘っぽいと打ち明ける。どう答えるか（bandai_word）",
       "lines": [
         {
@@ -135,17 +135,9 @@
           ]
         },
         {
-          "type": "bg",
-          "bg": "res://assets/backgrounds/bg_yuzugaya_sento.png"
-        },
-        {
           "speaker": "",
           "face": "",
           "text": "湯船に浸かりながら、さっきの顔を思い出していた。"
-        },
-        {
-          "type": "bg",
-          "bg": "res://assets/backgrounds/bg_yuzugaya_sento_lobby_day.png"
         },
         {
           "speaker": "",
@@ -182,7 +174,7 @@
     },
     {
       "dialogue_id": "ch2_chain_bandai_3",
-      "metadata": { "bg": "res://assets/backgrounds/bg_yuzugaya_sento_lobby_day.png" },
+      "metadata": { "bg": "res://assets/backgrounds/bg_yuzugaya_sento.png" },
       "comment": "第2章 銭湯の通いの続き 3/3（2/3の翌日以降）。受付に慣れた孫の人と、客として湯に来たおばあさん。1/3と2/3の答えで言葉が変わる",
       "lines": [
         {

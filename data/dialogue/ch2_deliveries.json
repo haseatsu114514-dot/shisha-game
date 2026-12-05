@@ -404,7 +404,7 @@
         {
           "speaker": "kumicho",
           "face": "normal",
-          "text": "あんちゃん、駅裏のスーパー銭湯、寄ってみな。でかい瓦屋根が目印でさ"
+          "text": "あんちゃん、駅裏の『湯処 柚の庭』、寄ってみな。露天もあるでかいスーパー銭湯でさ"
         },
         {
           "speaker": "hajime",
@@ -839,10 +839,6 @@
           "text": "（ととのうって、こういう時間のことかもしれない）"
         },
         {
-          "type": "bg",
-          "bg": "res://assets/backgrounds/bg_yuzugaya_sento_lobby_day.png"
-        },
-        {
           "speaker": "",
           "face": "normal",
           "text": "湯上がりに、休憩処で瓶の牛乳を一本買った。冷たさが喉を通って、頭の中がすっと静かになる。"
@@ -856,7 +852,7 @@
     },
     {
       "dialogue_id": "remake_ch2_sento_repeat_b",
-      "metadata": { "bg": "res://assets/backgrounds/bg_yuzugaya_sento_lobby_day.png" },
+      "metadata": { "bg": "res://assets/backgrounds/bg_yuzugaya_sento.png" },
       "lines": [
         {
           "speaker": "",
@@ -874,17 +870,9 @@
           "text": "おばあさんはタオルを手渡しながら「今なら露天が空いてるよ」と教えてくれた。"
         },
         {
-          "type": "bg",
-          "bg": "res://assets/backgrounds/bg_yuzugaya_sento.png"
-        },
-        {
           "speaker": "",
           "face": "normal",
           "text": "露天に出ると、岩風呂の端が空いていた。足を伸ばすと、歩き回った足の重さがほどけていく。"
-        },
-        {
-          "type": "bg",
-          "bg": "res://assets/backgrounds/bg_yuzugaya_sento_lobby_day.png"
         },
         {
           "speaker": "",
@@ -1049,7 +1037,7 @@
     },
     {
       "dialogue_id": "remake_ch2_sento_repeat_g",
-      "metadata": { "bg": "res://assets/backgrounds/bg_yuzugaya_sento_lobby_day.png" },
+      "metadata": { "bg": "res://assets/backgrounds/bg_yuzugaya_sento.png" },
       "lines": [
         {
           "speaker": "",
@@ -1141,12 +1129,12 @@
     },
     {
       "dialogue_id": "remake_ch2_sento_look",
-      "metadata": { "bg": "res://assets/backgrounds/bg_yuzugaya_sento_entrance_day.png" },
+      "metadata": { "bg": "res://assets/backgrounds/bg_yuzugaya_sento.png" },
       "lines": [
         {
           "speaker": "",
           "face": "normal",
-          "text": "駅裏に長い瓦屋根が見えた。石畳の先の藍色の暖簾から、湯上がりの人たちが出てくる。"
+          "text": "駅裏に『湯処 柚の庭』があった。館内図には大浴場に露天風呂、サウナまで載っている。"
         },
         {
           "speaker": "hajime",

@@ -1,5 +1,6 @@
 // 採用済みの店ロゴ。元PNGの採用部分だけを表示し、文字・配色・透明度を保持する。
 import { el } from "./util.js";
+import { CH2_SENTO_NAME } from "./city-locations.js";
 
 const BASE_LOGOS = {
   tonari: { name: "tonari", file: "tonari", ext: "webp", sheet: [2172, 724], frame: [812, 15, 551, 684] },
@@ -19,7 +20,7 @@ export const STORE_LOGOS = Object.freeze({ ...BASE_LOGOS,
   ch2_shop: { ...BASE_LOGOS.shop, name: "Dr.fookah 柚ヶ谷店" },
   ch2_c_station: { ...BASE_LOGOS.c_station, name: "C.STATION 柚ヶ谷店" },
   ch2_aquarium: { name: "都市型水族館", file: "ch2-aquarium", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512] },
-  ch2_sento: { name: "スーパー銭湯", file: "ch2-sento-noren", ext: "webp", sheet: [512, 376], frame: [0, 0, 512, 376] },
+  ch2_sento: { name: CH2_SENTO_NAME, file: "ch2-sento-noren", ext: "webp", sheet: [512, 376], frame: [0, 0, 512, 376] },
   axe_bar: {
     name: "斧投げBar", file: "axe-bar-mark", ext: "webp", sheet: [512, 345], frame: [0, 0, 512, 345],
     pinArt: { name: "斧投げBar", file: "axe-bar-map-enamel", ext: "webp", sheet: [469, 512] },

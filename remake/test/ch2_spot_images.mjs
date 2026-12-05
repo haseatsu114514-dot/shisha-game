@@ -28,10 +28,7 @@ assertRealImage("MAP.night", MAP.night);
 assertRealImage("STATION", STATION);
 
 // A03: 銭湯ほかの外出・支店・用品店のプレビュー背景。
-for (const outing of CITY_OUTINGS) {
-  if (outing.previewUrl) assertRealImage(`outing ${outing.id}`, outing.previewUrl);
-  if (outing.lookBg) assertRealImage(`look ${outing.id}`, outing.lookBg);
-}
+for (const outing of CITY_OUTINGS) if (outing.previewUrl) assertRealImage(`outing ${outing.id}`, outing.previewUrl);
 assertRealImage(`shop ${CITY_SHOP.id}`, CITY_SHOP.previewUrl);
 assertRealImage(`chain ${CITY_CHAIN.id}`, CITY_CHAIN.previewUrl);
 
