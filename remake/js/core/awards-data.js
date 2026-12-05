@@ -11,6 +11,7 @@
 //   好感度のある19人それぞれの♥5（〇〇との絆）。恋人は♥5にならないとなれないので、恋人のアワードは分けず♥5に一本化した
 //   （2026-12-03 オーナー「好感度マックスになるに統一でもいいかも　好感度マックスじゃないと恋人にならないし」）。
 //   絵はその人の顔アイコンに枠を重ねる（icon は枠の絵、charId の顔は core/award-art.js が重ねる）。プラチナの対象には入れない
+import { CHARACTER_STAMPS } from "./purikura-character-stamps.js";
 
 export const AWARD_TIERS = Object.freeze({
   bronze: Object.freeze({ label: "ブロンズ", cup: "img/ui/awards/cup-bronze.webp" , frame: "img/ui/awards/tierframe-bronze.webp" }),
@@ -57,7 +58,7 @@ const REWARDS = Object.freeze({
   first_crown: { exp: 150 }, ch1_clear: { exp: 150 }, ch2_clear: { exp: 200 }, ch3_clear: { exp: 250 },
   ch4_win: { exp: 300 }, ch4_clear: { exp: 300 }, ch5_win: { any: 2 }, ch5_clear: { any: 1, money: 50000 },
   first_lover: { exp: 100, any: 1 }, first_shift: { money: 5000 }, axe_ace: { body: 1, any: 1 }, camel_win: { sense: 1, any: 1 },
-  minto_cheki: { flavors: { mint: 1 } }, platinum: { any: 3, money: 100000, ...tickets(30) },
+  minto_cheki: { exp: 100 }, platinum: { any: 3, money: 100000, ...tickets(30) },
   two_timer: { exp: 150, any: 1 }, wide_circle: { exp: 200 }, three_shops: { money: 30000 }, no_shuffle: { wisdom: 1 },
   purikura_book: { flavors: { white_gummy_bear: 1 } }, recipe_return: { exp: 100 }, holiday_short: tickets(3), one_flavor: { exp: 200 },
   lovers_2: { exp: 150, any: 1 }, lovers_3: { exp: 200, any: 2 }, lovers_8: { exp: 300, any: 3 }, bonds_all: { exp: 300, any: 3 }, all_awards: { any: 5 },
@@ -94,8 +95,10 @@ export const AWARD_FRAMES = Object.freeze({ bond: "img/ui/awards/frame-bond.webp
 function characterAwards() {
   return AWARD_CHARACTERS.map(({ id, label, late }) =>
     award(`bond_${id}`, late ? "silver" : "bronze", "character", `${label}との絆`, `${label}の好感度を♥5（MAX）にする。`,
-      // 報酬はその人の推しフレーバー1箱（2026-12-03 オーナー「好感度マックス後のフレーバーは1箱あればいい」）。くじの無料券は付けない
-      { charId: id, icon: AWARD_FRAMES.bond, reward: Object.freeze({ flavors: Object.freeze({ [FAVORITE_FLAVORS[id]]: 1 }) }) }));
+      { charId: id, icon: AWARD_FRAMES.bond, reward: Object.freeze({
+        flavors: Object.freeze({ [FAVORITE_FLAVORS[id]]: 1 }),
+        purikuraStamps: Object.freeze(CHARACTER_STAMPS[id].map(stamp => stamp.id)),
+      }) }));
 }
 
 export const AWARDS = Object.freeze([
