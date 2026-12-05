@@ -2,6 +2,10 @@
 /* 素材の特徴と完成予想は同じ尺度。長文と細かな比較は開いたときだけ読む。 */
 .flavor-feature-card, .flavor-forecast, .flavor-actual, .equipment-guide { --guide-ink: var(--text, #e4ddd2); --guide-muted: var(--text-dim, #cdbda6); --guide-fill: #c4ab7a; --guide-track: #c4ab7a26; color: var(--guide-ink); }
 .flavor-feature-card { clear: both; padding-top: 10px; }
+/* 熟練度で分かっていく葉の情報（FMI01〜03）: 今どこまで分かっているか・次の★で分かること */
+.flavor-guide-stage { margin: 0 0 8px; color: var(--guide-muted); font-size: 13px; line-height: 1.45; }
+.flavor-guide-next { margin: 6px 0 0; padding-left: .9em; text-indent: -.9em; color: var(--guide-fill); font-size: 13px; line-height: 1.45; }
+.flavor-guide-next::before { content: "▸"; display: inline-block; width: .9em; text-indent: 0; }
 .flavor-guide-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .flavor-guide-tags span { padding: 2px 9px; border: 1px solid currentColor; border-radius: 14px; font-size: 13px; }
 .flavor-axes { display: grid; gap: 8px; text-align: left; width: 100%; }

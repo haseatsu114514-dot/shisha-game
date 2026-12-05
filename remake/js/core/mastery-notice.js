@@ -1,5 +1,5 @@
 import { DB } from "./data.js";
-import { flavorFamily, MASTERY_THRESHOLDS } from "./flavor-mastery.js";
+import { flavorFamily, MASTERY_THRESHOLDS, MASTERY_UNLOCKS } from "./flavor-mastery.js";
 import { gainCard } from "./ui.js";
 import { flavorPackageArt } from "../daily/shop.js";
 
@@ -12,7 +12,10 @@ export function notifyMastery(gains, mix = {}) {
       .filter(([id, grams]) => Number.isFinite(grams) && grams > 0 && flavorFamily(id, DB.flavorById) === gain.id)
       .sort((a, b) => b[1] - a[1]);
     const id = used[0]?.[0] || gain.id;
+    // その★で新しく分かった葉の情報（FMI01。店と作る場面の「特徴」の札で読める）
+    const learned = MASTERY_UNLOCKS[gain.level];
     gainCard({ kind: "info", top: "熟練度アップ", main: DB.flavorById[id]?.short_name || gain.id,
+      sub: learned ? `${learned}が分かった` : undefined,
       mastery: { level: gain.level, total: MASTERY_THRESHOLDS.length, packageArt: () => flavorPackageArt(id, 64) } });
   }
 }

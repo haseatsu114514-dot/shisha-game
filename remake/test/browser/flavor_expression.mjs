@@ -1,4 +1,4 @@
-// 素材・予想・実際の味を読み分け、初心者も基本情報を開けることを実画面で確認する。
+// 素材・予想・実際の味を読み分ける。葉の特徴は熟練度で分かっていく（買ったばかりはざっくり・FMI01〜03）ことを実画面で確認する。
 import assert from "node:assert/strict";
 import { suite, assertFits } from "./support.mjs";
 
@@ -33,7 +33,7 @@ async function readRanges(card) {
   })));
 }
 
-async function feature(page, closeTest) {
+async function feature(page, closeTest, { level = 1 } = {}) {
   const card = page.locator('[data-test="flavor-feature-card"]');
   await card.waitFor();
   const bars = await card.locator('[role="meter"]').evaluateAll(nodes => nodes.map(node => ({
@@ -41,8 +41,29 @@ async function feature(page, closeTest) {
     value: Number(node.getAttribute("aria-valuenow")),
   })));
   assert.deepEqual(bars.map(bar => bar.label), ["香りの主張", "清涼感", "酸味"]);
-  assert(bars.every(bar => bar.value >= 0 && bar.value <= 10 && /10・/.test(bar.text)));
-  assert.match(await card.innerText(), /品質点ではありません/);
+  assert.equal(await card.getAttribute("data-level"), String(level));
+  const text = await card.innerText(), all = await card.textContent();
+  if (level === 1) {
+    // 買ったばかり: 強さは「だいたい」の幅、熱の合わせ方・適温幅・温度帯・持ちはまだ分からない
+    assert(bars.every(bar => /^.+：\d+(\.\d)?〜\d+(\.\d)? \/ 10（だいたい）$/.test(bar.text)), "New leaves show rough ranges, not exact strengths");
+    assert.equal(await card.locator(".flavor-axes.is-rough").count(), 1);
+    assert.match(text, /買ったばかり/);
+    assert.match(await card.locator('[data-test="flavor-heat-note"]').innerText(), /まだ分からない/);
+    assert.match(await card.locator('[data-test="flavor-next"]').innerText(), /熟練度★2で：熱の合わせ方が分かる/);
+    assert.match(all, /適温幅：熟練度★3で分かる/);
+    assert.equal(await card.locator('[data-test="flavor-temp-band"], [data-test="flavor-life"]').count(), 0);
+  } else {
+    // 知り尽くした葉: 正確な強さ・熱の合わせ方・適温幅・得意な温度帯・葉の持ちまで
+    assert(bars.every(bar => bar.value >= 0 && bar.value <= 10 && /10・/.test(bar.text)));
+    assert.equal(await card.locator(".is-rough").count(), 0);
+    assert.doesNotMatch(await card.locator('[data-test="flavor-heat-note"]').innerText(), /まだ分からない/);
+    assert.match(await card.locator('[data-test="flavor-temp-band"]').innerText(), /耐熱/);
+    assert.match(await card.locator('[data-test="flavor-next"]').innerText(), /ひととおり分かった/);
+    assert.doesNotMatch(all, /熟練度★3で分かる/);
+    assert.match(await card.locator('[data-test="flavor-life"]').textContent(), /^葉の持ち：/);
+    assert.match(await card.locator('[data-test="flavor-effect"]').textContent(), /香り \+6\.0・大会点 \+8\.0/);
+  }
+  assert.match(text, /品質点ではありません/);
   assert.equal(await card.locator(".flavor-guide-more").evaluate(node => node.open), false, "Long explanations start collapsed");
   await assertFits(page, '[data-test="flavor-feature-card"] .flavor-axis');
   await assertFits(page, `[data-test="${closeTest}"]`);
@@ -58,7 +79,7 @@ await suite("flavor-expression", async check => {
       const before = await page.evaluate(() => JSON.stringify(FE.core.state));
       await page.locator('[data-test="flavor-info-mint"]').click();
       await feature(page, "flavor-info-close");
-      assert.equal(await page.evaluate(() => JSON.stringify(FE.core.state)), before, "Reading basic stats neither spends leaves nor requires mastery");
+      assert.equal(await page.evaluate(() => JSON.stringify(FE.core.state)), before, "Reading the leaf card neither spends leaves nor changes mastery");
 
       await add(page, "mint", 1);
       const mintOnly = await readRanges(await forecast(page));
@@ -86,7 +107,7 @@ await suite("flavor-expression", async check => {
       assert(mastered.every((axis, i) => axis.high - axis.low < novice[i].high - novice[i].low), "Mastery narrows uncertainty for the same blend");
       assert(mastered.every(axis => axis.high > axis.low), "Even mastery leaves room for different heat expressions");
       await page.locator('[data-test="flavor-info-mint"]').click();
-      await feature(page, "flavor-info-close");
+      await feature(page, "flavor-info-close", { level: 5 });
     }, { reducedMotion: "reduce", ...options });
 
     await check(`shop-basic-stats-${platform}`, async page => {
@@ -100,9 +121,15 @@ await suite("flavor-expression", async check => {
       await page.locator('[data-test="shop-enter"]').click();
       await page.locator('[data-test="detail-mint"]').click();
       const before = await page.evaluate(() => JSON.stringify(FE.core.state));
+      assert.match(await page.locator('[data-test="shop-flavor-mastery"]').innerText(), /熟練度 ★☆☆☆☆/);
       await feature(page, "shop-detail-close");
       assert.equal(await page.evaluate(() => JSON.stringify(FE.core.state)), before);
       assert.match(await page.locator('[data-test="detail-mint"] .shop-feature-tags').innerText(), /清涼/);
+      // 使い込んだ系統の葉は、店でもよく分かる（熟練度は系統ごと）
+      await page.evaluate(() => { FE.core.state.flavorMastery = { mint: 60 }; });
+      await page.locator('[data-test="detail-mint"]').click();
+      assert.match(await page.locator('[data-test="shop-flavor-mastery"]').innerText(), /熟練度 ★★★★★ MAX/);
+      await feature(page, "shop-detail-close", { level: 5 });
       await page.locator('[data-tab="equip"]').click();
       await page.locator('[data-test="detail-flat_charcoal"]').click();
       const gear = page.locator(".shop-detail .equipment-guide");
