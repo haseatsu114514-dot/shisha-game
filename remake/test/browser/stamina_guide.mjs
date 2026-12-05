@@ -29,6 +29,12 @@ const settled = page => page.evaluate(() => guideTest.pending);
 async function assertButtonOnScreen(page, id) {
   const node = button(page, id);
   await node.waitFor();
+  // 既存の縦画面検査と同じく、シートの登場動作が終わった位置を測る。
+  // 本文だけの案内は vt-menu なのでシートを持たない。
+  await page.waitForFunction(id => {
+    const target = document.querySelector(`[data-test="vt-${id}"], [data-test="sheet-${id}"]`);
+    return !!target && (target.closest(".vt-sheet-host")?.getAnimations().length ?? 0) === 0;
+  }, id);
   const box = await node.boundingBox(), view = page.viewportSize();
   const fits = box && box.width > 0 && box.height > 0 && box.x >= -1 && box.y >= -1
     && box.x + box.width <= view.width + 1 && box.y + box.height <= view.height + 1;
@@ -125,7 +131,13 @@ await suite("stamina-guide", async check => {
       await setup(page, { tutorial: true, stock: { sugoi_ramune: 2, totemo_sugoi_ramune: 2 } });
       const before = await resources(page);
       await show(page);
-      await assertButtonOnScreen(page, `use-${id}`);
+      await page.waitForFunction(() => {
+        const images = [...document.querySelectorAll(".vt-sheet-host .s-ramune-art")];
+        return images.length === 2 && images.every(image => image.complete && image.naturalWidth > 0);
+      });
+      for (const action of ["use-sugoi_ramune", "use-totemo_sugoi_ramune", "ramune-skip"]) {
+        await assertButtonOnScreen(page, action);
+      }
       await button(page, `use-${id}`).tap(); await settled(page);
       const stock = { ...before.stock, [id]: before.stock[id] - 1 };
       assert.deepEqual(await resources(page), { ...before, stamina: expected, stock });
