@@ -688,6 +688,14 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 /* 吸い出しと調整の成功帯。use で参照するダイヤルの中へ色を継承する。 */
 .vtc-pull-dial { --pull-just-fill: #52c580; --pull-just-stroke: #a6ffd3; --pull-just-glow: #5ce29899; }
 .vtc-pull-dial svg { width:100%; height:100%; }
+.vtc-pull-dial .runaway-border { stroke-width:3; }
+.vtc-pull-dial .runaway-symbol { font-size:11px; stroke-width:1.5px; }
+.vtc-runaway-alert { position:absolute; z-index:5; left:50%; top:calc(2.5 * var(--u)); transform:translateX(-50%);
+  padding:calc(.35 * var(--u)) calc(.8 * var(--u)); border:2px solid #ff6953; border-radius:6px;
+  background:#290813ec; color:#fff1c5; font-size:calc(1.25 * var(--u)); font-weight:900; white-space:nowrap;
+  box-shadow:0 0 12px #ff392e99; pointer-events:none; }
+.vtc-runaway-alert:empty { display:none; }
+.vtc-runaway-alert:not(:empty) { animation:pull-runaway-alert-in .6s both; }
 
 .vtc-care-pic { position: absolute; inset: 16% 17% 8% 5%; display: grid; align-content: center; gap: 1em; }
 .vtc-care-pic p { margin: 0; padding: .8em; background: #171021df; border-radius: 12px; line-height: 1.6; }

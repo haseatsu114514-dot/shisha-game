@@ -1478,6 +1478,27 @@ body:not(:root) .bench[data-step="pack"] .mix-temperature-preview {
 .pull-omen { position:absolute;left:15%;right:15%;bottom:4px;text-align:center;font-size:16px;line-height:1.5;min-height:28px;padding:2px 4px;color:var(--gold);pointer-events:none; }
 .pull-omen:empty { display:none; }
 
+/* #4993: 蒸らし被弾が盤面を侵食する。?runawayDesign=a|b|c で案を切り替える。 */
+.pull-runaway-alert { position:absolute; z-index:8; top:4px; left:50%; transform:translateX(-50%); max-width:94%;
+  padding:5px 12px; border:2px solid #ff6953; border-radius:7px; background:#290813ef; color:#fff4d4;
+  font-size:15px; font-weight:900; text-align:center; white-space:nowrap; box-shadow:0 0 15px #ff392e99;
+  animation:pull-runaway-alert-in .6s both; pointer-events:none; }
+.pull-runaway-cell { pointer-events:none; animation:pull-runaway-birth .5s calc(.5s + var(--runaway-order) * .12s) both; }
+.pull-runaway-cell .runaway-border { fill:none; stroke-width:5; }
+.pull-runaway-cell .runaway-symbol { font:1000 23px sans-serif; paint-order:stroke fill; stroke:#120713; stroke-width:3px; }
+.pull-play[data-runaway-design="a"] .runaway-fill, .vtc-pull-dial[data-runaway-design="a"] .runaway-fill { fill:#360610; }
+.pull-play[data-runaway-design="a"] .runaway-border, .vtc-pull-dial[data-runaway-design="a"] .runaway-border { stroke:#ff3e30; }
+.pull-play[data-runaway-design="a"] .runaway-symbol, .vtc-pull-dial[data-runaway-design="a"] .runaway-symbol { fill:#ffe46a; }
+.pull-play[data-runaway-design="b"] .runaway-fill, .vtc-pull-dial[data-runaway-design="b"] .runaway-fill { fill:#35073d; }
+.pull-play[data-runaway-design="b"] .runaway-border, .vtc-pull-dial[data-runaway-design="b"] .runaway-border { stroke:#ff48da; stroke-width:6; }
+.pull-play[data-runaway-design="b"] .runaway-symbol, .vtc-pull-dial[data-runaway-design="b"] .runaway-symbol { fill:#fff0ff; }
+.pull-play[data-runaway-design="c"] .runaway-fill, .vtc-pull-dial[data-runaway-design="c"] .runaway-fill { fill:#313007; }
+.pull-play[data-runaway-design="c"] .runaway-border, .vtc-pull-dial[data-runaway-design="c"] .runaway-border { stroke:#e6fa34; }
+.pull-play[data-runaway-design="c"] .runaway-symbol, .vtc-pull-dial[data-runaway-design="c"] .runaway-symbol { fill:#f9ff79; }
+@keyframes pull-runaway-birth { from { opacity:0; filter:brightness(4); } to { opacity:1; filter:brightness(1); } }
+@keyframes pull-runaway-alert-in { from { opacity:0; translate:0 -14px; } to { opacity:1; translate:0 0; } }
+@media (prefers-reduced-motion:reduce) { .pull-runaway-cell, .pull-runaway-alert { animation:none; } }
+
 /* 明るい会場でも、観客の一言の文字と輪郭が背景へ溶けない。 */
 .nico { -webkit-text-stroke: 1px #190e21; paint-order: stroke fill; }
 
