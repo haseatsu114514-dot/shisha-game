@@ -850,6 +850,10 @@
   "coal_just.png",
   "coal_red.png",
   "coal_white.png",
+  "cold_open_back.png",
+  "cold_open_face.png",
+  "cold_open_still.png",
+  "cold_open_tongs.png",
   "foil_interactive_top.png",
   "foil_surface.png",
   "hajime_craft_heat.png",
@@ -2709,6 +2713,34 @@
    0.9727,
    1.0
   ],
+  "cold_open_back.png": [
+   0.0,
+   0.0,
+   1.0,
+   1.0,
+   1.7778
+  ],
+  "cold_open_face.png": [
+   0.0,
+   0.0,
+   1.0,
+   1.0,
+   1.7768
+  ],
+  "cold_open_still.png": [
+   0.0,
+   0.0,
+   1.0,
+   1.0,
+   0.6667
+  ],
+  "cold_open_tongs.png": [
+   0.0,
+   0.0,
+   1.0,
+   1.0,
+   1.7768
+  ],
   "foil_interactive_top.png": [
    0.0159,
    0.012,
@@ -3959,6 +3991,10 @@
   "ui/making/coal_just.png",
   "ui/making/coal_red.png",
   "ui/making/coal_white.png",
+  "ui/making/cold_open_back.png",
+  "ui/making/cold_open_face.png",
+  "ui/making/cold_open_still.png",
+  "ui/making/cold_open_tongs.png",
   "ui/making/foil_interactive_top.png",
   "ui/making/foil_surface.png",
   "ui/making/hajime_craft_heat.png",
