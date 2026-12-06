@@ -443,24 +443,14 @@
 .vtc[data-step="heat"] .vtc-veil { top: calc(100% - var(--cp) - 12.2 * var(--u) - var(--safe-b)); }
 .vtc-heat-pic, .vtc-coal-up { position: absolute; inset: 0; }
 /* はじめ（背景なしの人物）。コンロが点くと、下から熱の明かりが差す */
-.vtc-coal-hero { --hw: min(calc(35 * var(--u)), calc((100cqh - var(--cp) - 11.8 * var(--u)) * 0.7)); position: absolute; left: 50%; top: calc(4.4 * var(--u)); width: var(--hw); aspect-ratio: 2 / 3; transform: translateX(-50%); }
-.vtc-coal-hero > img { position: absolute; left: -41%; top: -32%; width: 165%; max-width: none; height: auto; filter: drop-shadow(0 var(--u) calc(2 * var(--u)) #000a) brightness(0.86); transition: filter 0.8s; }
+.vtc-coal-hero { --hw: min(calc(100 * var(--u)), calc((100cqh - var(--cp) - 11.8 * var(--u)) * 0.89)); position: absolute; left: calc(50% - 2.9 * var(--u)); top: calc(2.0 * var(--u)); width: var(--hw); aspect-ratio: 2 / 3; transform: translateX(-50%); }
+.vtc-coal-hero > img { position: absolute; left: 0; top: 0; width: 100%; max-width: none; height: auto; filter: drop-shadow(0 var(--u) calc(2 * var(--u)) #000a) brightness(0.86); transition: filter 0.8s; transform-origin: 50% 32%; animation: vtc-hero-breathe 6.4s ease-in-out infinite; }
+@keyframes vtc-hero-breathe { 50% { translate: 0 -0.28%; scale: 1.005; } }
 .vtc-coal-up.on .vtc-coal-hero > img { filter: drop-shadow(0 var(--u) calc(2 * var(--u)) #000a) brightness(1.04); }
 .vtc-heat-glow { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 52%; background: radial-gradient(ellipse 75% 100% at 50% 100%, #ff6a2a80, #ff6a2a2e 48%, transparent 74%);
   mix-blend-mode: screen; opacity: 0; transition: opacity 0.8s; pointer-events: none; }
 .vtc-coal-up.on .vtc-heat-glow { opacity: 1; animation: vtc-heat-breathe 2.6s ease-in-out infinite; }
 @keyframes vtc-heat-breathe { 50% { opacity: 0.72; } }
-/* 取った炭は炭壺の中へ（取った時の焼け具合の段階で光り方が替わる） */
-.vtc-coal-carrier { position: absolute; right: 0; bottom: 14%; width: 38%; }
-.vtc-coal-carrier > img { display: block; width: 100%; }
-.vtc-slots { position: absolute; inset: 0; clip-path: ellipse(28% 26% at 50% 60%); }
-.vtc-slot { position: absolute; transform: translate(-50%, -50%); animation: vtc-slot-in 0.45s var(--ease-out); }
-@keyframes vtc-slot-in { from { transform: translate(-50%, 240%) scale(1.5); opacity: 0.2; } }
-.vtc-tcoal { --tw: calc(var(--hw) * 0.084); position: relative; display: block; width: var(--tw); height: calc(var(--tw) * 0.805); }
-.vtc-tcoal img { position: absolute; left: calc(var(--tw) * -0.3638); top: calc(var(--tw) * -0.3737); width: calc(var(--tw) * 1.7241); max-width: none; }
-.vtc-tcoal .lit { opacity: 1; }
-.vtc-tcoal.pre .lit { opacity: 0.8; } .vtc-tcoal:is(.raw, .early) .lit { opacity: 0.35; }
-.vtc-tcoal.hot .lit { filter: saturate(.72); } .vtc-tcoal.over .lit { opacity: 0.4; filter: grayscale(0.8); }
 /* 判定の札（左上に炭ごとに積む） */
 .vtc-coal-judges { position: absolute; z-index: 2; left: calc(1.4 * var(--u)); top: calc(7.4 * var(--u)); display: grid; justify-items: start; gap: calc(0.5 * var(--u)); pointer-events: none; }
 @container vtshell (min-aspect-ratio: 39 / 71) { .vtc-coal-judges { top: calc(6.6 * var(--u)); } .vtc-jtag { font-size: calc(1.5 * var(--u)); } }
