@@ -125,6 +125,10 @@ try {
     assert.deepEqual(await page.evaluate(() => window.__messages), [], '「これにする」の前は何も送らない');
     assert.deepEqual([await frame.locator('#res-tier-name').textContent(), await frame.locator('#res-tier-text').textContent()],
       ['初級', 'クリア！ 中級が開いた'], '結果の札に段とクリア');
+    const turntable = frame.locator('#res-fired');
+    await turntable.waitFor();
+    await frame.getByRole('button', { name: '右に回す' }).click();
+    assert.equal(await turntable.getAttribute('data-angle'), '30', '焼き上がりを別の角度から見られる');
     await page.screenshot({ path: `${out}/embed-result-${shape}.png` });
     await frame.locator('#keep').click();
     await page.waitForFunction(() => window.__messages.length >= 2);
@@ -164,10 +168,17 @@ try {
     assert(await page.locator('#finish-count').isHidden(), '窯焼きには穴のカウンターを出さない');
     await until(page, '結果の札', s => s.phase === 'result');
     assert.equal(await page.locator('#finish-count').getAttribute('aria-valuenow'), '5', '焼き上がりまでに5つの穴を開ける');
+    const turntable = page.locator('#res-fired');
+    await turntable.waitFor();
+    const glazePixel = () => turntable.evaluate(canvas => Array.from(canvas.getContext('2d').getImageData(144, 144, 1, 1).data));
     const heatLabel = page.locator('#heat-label');
     assert.equal(await heatLabel.innerText(), '常温・藍');
+    const [coldRed, , coldBlue, coldAlpha] = await glazePixel();
+    assert(coldAlpha > 0 && coldBlue > coldRed, '冷たい見本は藍が見える');
     await page.locator('#heat-toggle').click();
     await heatLabel.filter({ hasText: '温まった色・朱' }).waitFor();
+    const [hotRed, , hotBlue, hotAlpha] = await glazePixel();
+    assert(hotAlpha > 0 && hotRed > hotBlue, '温めた見本は朱が見える');
     await page.locator('#heat-toggle').click();
     await heatLabel.filter({ hasText: '常温・藍' }).waitFor();
     assert.equal((await snap(page)).gl, false);

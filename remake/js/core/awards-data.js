@@ -66,7 +66,8 @@ const REWARDS = Object.freeze({
   ch4_win: { exp: 400 }, ch4_clear: { exp: 300 }, ch5_win: { any: 2 }, ch5_clear: { any: 1, money: 75000 },
   first_lover: { exp: 200, any: 1 }, first_shift: { money: 5000 }, axe_ace: { body: 1, any: 1 }, camel_win: { sense: 1, any: 1 },
   minto_cheki: { exp: 100 }, platinum: { any: 3, money: 300000, ...tickets(30) },
-  two_timer: { exp: 250, any: 1 }, wide_circle: { exp: 300 }, three_shops: { money: 30000 }, no_shuffle: { wisdom: 1 },
+  two_timer: { exp: 250, any: 1 }, wide_circle: { exp: 300 }, three_shops: { money: 30000, ramune: "totemo_sugoi_ramune" }, no_shuffle: { wisdom: 1, ramune: "sugoi_ramune" },
+  shisha_spend_100k: { exp: 200 }, shisha_spend_200k: { exp: 350, any: 1 },
   purikura_book: { flavors: { white_gummy_bear: 1 } }, recipe_return: { exp: 150 }, holiday_short: tickets(3), one_flavor: { exp: 400 },
   lovers_2: { exp: 350, any: 1 }, lovers_3: { exp: 500, any: 2 }, lovers_8: { exp: 2000, any: 3 }, bonds_all: { exp: 3500, any: 3 }, all_awards: { any: 5, money: 500000 },
   solo_clear: { exp: 400, any: 1 }, womanizer_clear: { exp: 600, any: 2 }, harem_clear: { exp: 3000, any: 5 },
@@ -197,6 +198,10 @@ export const AWARDS = Object.freeze([
     { chapter: 5, revealPhase: "aftermath", locked: "第5章の物語を、自分らしい関係のまま進める。" }),
   award("harem_clear", "platinum", "unique", "ヤマタノオロチ", "恋人になれる8人全員と恋人のまま、第5章をクリアする。",
     { chapter: 5, revealPhase: "aftermath", locked: "第5章の物語を、自分らしい関係のまま進める。" }),
+  award("shisha_spend_100k", "bronze", "unique", "煙を愛しすぎた者", "シーシャ店で使ったお金の累計が10万円を超える。",
+    { forPlatinum: false }),
+  award("shisha_spend_200k", "silver", "unique", "煙に財を捧げし者", "シーシャ店で使ったお金の累計が20万円を超える。",
+    { forPlatinum: false }),
   // 人ごと — ♥5（19人）。並びは core/state.js の AFFINITY_CHARACTERS
   ...characterAwards(),
 ]);

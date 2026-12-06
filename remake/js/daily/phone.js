@@ -302,6 +302,8 @@ function eligible(m, { tournamentDay = false } = {}) {
 export function morningMessages(opts = {}) {
   syncMintoKnowledge();
   expireInvitations(opts);
+  // 最初のLIME（つむぎ・DAY2の夜）より前の朝は何も届かない。スミさんの♥1の一言（「昨日の一台」）が初日に繰り上がらないように
+  if (!opts.tournamentDay && firstLimeWaiting() && state.day < FIRST_LIME_FALLBACK_DAY) return [];
   const inbox = state.inbox || [];
   const delivered = new Set(inbox.map((i) => i.id));
   // 未読が残っている相手からは重ねて届かない（読むまで溜まっていく一方にしない）
@@ -544,6 +546,26 @@ export function deliverLimeMessage(m) {
   return item;
 }
 
+// ---------------------------------------------------------------- 最初のLIME（#4823）
+// 第1章の最初の一通は、DAY2の最初の自由行動から戻った夜の地図で、つむぎから届く（DAY1の取材で交換した相手）。
+// 地図の上の初回案内（limeCoach）がそのまま開かせる。DAY2の夜に地図へ戻らなかった時（休養・通しの店番など）は、
+// DAY3以降の朝にほかの連絡より先に届く。本文は data/lime_messages.json の trigger_condition: "first_lime"（朝の配信では選ばない）
+const FIRST_LIME_ID = "lime_tsumugi_first";
+const FIRST_LIME_FALLBACK_DAY = 3;
+const firstLime = () => DB.lime.find((m) => m.id === FIRST_LIME_ID);
+/** まだ一通も届いていない第1章か（受信箱のある旧セーブには届けない） */
+const firstLimeWaiting = () => state.chapter === 1
+  && !state.flags._first_lime_sent && !(state.inbox || []).length && !!firstLime();
+
+/** 最初のLIMEを届ける。戻り値=届いた件数（0か1） */
+export function deliverFirstLime() {
+  const m = firstLime();
+  if (!firstLimeWaiting() || !hasContact(m.sender)) return 0;
+  state.flags._first_lime_sent = true;
+  deliverLimeMessage(m);
+  return 1;
+}
+
 /**
  * 返事（replies[].action）を選んだ後に一度だけ呼ぶ処理。章の側が名前で登録する。
  * 戻り値の文字列は、返事の後にトークの中へ小さく出す（「約束した：…」など）。
@@ -665,6 +687,8 @@ function nudgeWaitingContacts(opts) {
 
 /** 今朝のメッセージを受信箱に積む。戻り値=届いた件数 */
 export function deliverMorning(opts = {}) {
+  // DAY2の夜に届けられなかった最初のLIMEは、DAY3以降の朝の連絡より先に
+  const first = !opts.tournamentDay && state.day >= FIRST_LIME_FALLBACK_DAY ? deliverFirstLime() : 0;
   const msgs = morningMessages(opts);
   // {daysLeft} などは届いた日の値で固定する（数日後に読んでも「あと◯日」がずれない）
   for (const m of msgs) {
@@ -672,7 +696,7 @@ export function deliverMorning(opts = {}) {
     state.inbox.push(receiveItem(m));
   }
   nudgeWaitingContacts(opts);
-  return msgs.length;
+  return first + msgs.length;
 }
 
 let queuedNotices = [];
@@ -767,25 +791,15 @@ function syncNoticeObserver() {
   }
 }
 
-// 初日のスミさんへの返信だけ、期限を既存の通知に添える。進行や返事は強制しない。
-function dayOneLimeReply() {
-  if (state.chapter !== 1 || state.day !== 1 || state.flags._lime_opened) return null;
-  return state.inbox.find(item => originId(item) === "L21" && item.day === 1 && !item.dayOneHintShown && !item.read && !item.done
-    && item.replyState === "waiting" && !isMissedReply(item));
-}
-
 function renderNotice(count, pending) {
-  const { sender, onOpen = null, onDayOneHint = null } = pending;
+  const { sender, onOpen = null } = pending;
   const owner = state;
-  const hint = onOpen && dayOneLimeReply();
-  const dayOneReply = hint && accountOf(hint) === sender && hint;
   const title = `${limeName(sender)}から`;
-  const timing = dayOneReply ? "返信は今日中" : "いま";
   const text = count > 1 ? `メッセージが${count}件届いています` : "メッセージが届いています";
   let opened = false;
   const card = el(onOpen ? "button.lime-push" : "div.lime-push", onOpen ? {
     type: "button", dataset: { test: "lime-notice" },
-    "aria-label": `${title}${text}。${dayOneReply ? "スミさんのLIMEは今日中なら返信できます。" : ""}トークを開く`,
+    "aria-label": `${title}${text}。トークを開く`,
     onclick: () => {
       if (opened || state !== owner || !activeNotices.has(card)) return;
       opened = true;
@@ -797,16 +811,12 @@ function renderNotice(count, pending) {
   } : {}, [
     el("div.lp-icon", { "aria-hidden": "true" }, [avatar(sender), el("span.lp-app", { text: "LIME" })]),
     el("div.lp-body", [
-      el("div.lp-top", [el("b.lp-sender", { text: title }), el("small.lp-meta", { text: timing })]),
+      el("div.lp-top", [el("b.lp-sender", { text: title }), el("small.lp-meta", { text: "いま" })]),
       el("div.lp-text", { text }),
     ]),
   ]);
   activeNotices.set(card, pending);
   layers.toasts.append(card);
-  if (dayOneReply) {
-    dayOneReply.dayOneHintShown = true;
-    onDayOneHint?.();
-  }
   SE.phoneReceive();
   syncNoticeObserver();
   requestAnimationFrame(() => card.classList.add("show"));
@@ -817,27 +827,19 @@ function renderNotice(count, pending) {
       card.remove();
       syncNoticeObserver();
     }, 500);
-  }, dayOneReply ? 5000 : 3200);
+  }, 3200);
 }
 
 /** 朝の通知（スマホのプッシュ通知風）。マップ画面でのみ表示し、会話や他画面ではマップへ戻るまで待機する */
-export function pushNotice(count, { onOpen = null, onDayOneHint = null, dayOneReminder = false } = {}) {
+export function pushNotice(count, { onOpen = null } = {}) {
   if (!count) return;
-  const hint = dayOneLimeReply();
-  if (dayOneReminder && !hint) return;
-  const items = dayOneReminder ? [hint] : state.inbox.slice(-count).reverse();
-  // 初日の返信案内を先に。同じアカウントから続いた分だけ件数をまとめる。
-  const hintIndex = items.indexOf(hint);
-  if (hintIndex > 0) {
-    items.splice(hintIndex, 1);
-    items.unshift(hint);
-  }
-  for (const item of items) {
+  // 同じアカウントから続いた分だけ件数をまとめる。
+  for (const item of state.inbox.slice(-count).reverse()) {
     if (item.read) continue;
     const sender = accountOf(item);
     let pending = queuedNotices.find(n => n.owner === state && n.day === state.day && n.chapter === state.chapter && n.sender === sender);
     if (!pending) {
-      pending = { owner: state, day: state.day, chapter: state.chapter, sender, items: [], onOpen, onDayOneHint };
+      pending = { owner: state, day: state.day, chapter: state.chapter, sender, items: [], onOpen };
       queuedNotices.push(pending);
     }
     if (!pending.items.includes(item)) pending.items.push(item);
@@ -1420,13 +1422,15 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
   let chosenShortcut = null;
 
   let guide = contactView?.guide;
+  // 初めて開いた時だけ、一覧とトークの上に一言ずつ（地の解説。案内役の顔は出さない）
+  let threadTutorial = tutorial && !story;
   const active = () => ui.open && state === owner && !signal?.aborted;
 
   const showInboxRows = () => {
     const senders = [];
     for (const it of [...inbox()].reverse()) if (!senders.includes(accountOf(it))) senders.push(accountOf(it));
     if (tutorial) {
-      ui.chat.append(el("p.lime-tip", { text: "赤い丸は未読。トークを開いて返事を選ぼう。" }));
+      ui.chat.append(el("p.lime-tip", { text: "赤い丸は未読。名前をタップしてトークを開こう。", dataset: { test: "lime-tutorial-list" } }));
       tutorial = false;
     }
     for (const shortcut of shortcuts) ui.chat.append(el("button.lime-chat-row.lime-shortcut", {
@@ -1554,6 +1558,10 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
     }
     const status = !item && storyThreadStatus(sender, state);
     if (status) ui.chat.append(el("p.lime-tip", { text: status, dataset: { test: "lime-story-contact" } }));
+    if (threadTutorial && !item && items.some((i) => !i.done)) {
+      ui.chat.append(el("p.lime-tip", { text: "返事は下のボタンから選ぶ。雑談の返事は、届いた日のうちに。", dataset: { test: "lime-tutorial-thread" } }));
+      threadTutorial = false;
+    }
     // 既読ぶんは履歴としてすぐ出し、未読・返事待ちを順に流す
     if (!item) drawHistory(items.filter((i) => i.read), ui);
     for (const it of items) {
@@ -1639,7 +1647,7 @@ export function limeCoach(onOpen) {
       onclick: open, style: { right: `${Math.max(16, stage.offsetWidth - x - w - 4)}px`, top: `${y + h + 22}px` } }, [
       el("b", { text: "LIMEにメッセージが届いた！" }),
       el("span", { text: "この案内かLIMEボタンをタップして、街の人から届いたトークを読もう。" }),
-      el("span", { text: "まずは一度開いてみよう。次からは好きなときに読める。返事や誘いの受諾は、今決めなくて大丈夫。" }),
+      el("span", { text: "LIMEは、地図で行き先を選んでいる時に開ける。読むだけなら、時間は進まない。" }),
     ]),
   ]);
   layers.fx.append(coach);

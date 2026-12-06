@@ -329,7 +329,8 @@ await suite("ch4-camel-race-controls", async check => {
     const game = page.locator(dt("camel-game"));
     await page.waitForFunction(() => document.querySelector('[data-test="camel-game"]')?.dataset.phase === "race", null, { timeout: 15000 });
     assert.equal(await game.getAttribute("data-art"), "sprites");
-    assert.equal(await game.getAttribute("data-dust"), "sprites", "the dust art (CR-WD03) is loaded");
+    assert.equal(await game.getAttribute("data-camel-model"), "blender");
+    assert.equal(await game.getAttribute("data-dust"), "sprites", "the dust art is loaded");
     assert.equal(await game.getAttribute("data-gate"), "sprites", "the start/finish post art (CR-WD01) is loaded");
     assert.equal(await game.getAttribute("data-convoy"), "sprites", "the rival trainers' SUV art (CR-WD05) is loaded");
     assert.equal(await game.getAttribute("data-road"), "sprites", "the service road art (CR-WD04) is loaded");
@@ -373,17 +374,18 @@ await suite("ch4-camel-race-controls", async check => {
     await page.locator(dt("camel-pause-quit")).click();
     await page.locator(dt("camel-menu-quick")).waitFor();
   });
-  // 砂煙の絵（CR-WD03）とスタート・ゴールの柱の絵（CR-WD01）、ほかの調教師の車の絵（CR-WD05）、距離板と道の絵（CR-WD02・CR-WD04）、
+  // Blender のラクダ・砂煙の素材と、従来の砂煙の絵（CR-WD03）、スタート・ゴールの柱の絵（CR-WD01）、ほかの調教師の車の絵（CR-WD05）、距離板と道の絵（CR-WD02・CR-WD04）、
   // リモコンの絵（CR-UI07）が読めない環境: ラクダ・自分の車の絵はそのまま、砂煙は従来のぼかしの円、門は従来の木の柱2本と布の幕に戻り、
   // ほかの車は走らず、距離板と道はコードの描画、操作ボタンは従来の CSS のまま、レースは進む。
-  const dustArt = /\/ui\/camel_race\/(world\/(dust-\d|post-(start|finish)-near|suv-rival-[ab]|marker-board|ground-road)|ui\/remote-[a-z-]+)\.webp/;
+  const optionalArt = /\/ui\/camel_race\/(world\/(blender-(camel|dust)|dust-\d|post-(start|finish)-near|suv-rival-[ab]|marker-board|ground-road)|ui\/remote-[a-z-]+)\.webp/;
   await check("dust-and-gate-fall-back-to-drawn-shapes-without-the-art", async page => {
-    await page.route(dustArt, route => route.abort());
+    await page.route(optionalArt, route => route.abort());
     await page.goto(new URL("camel-race.html?pilot=perfect", baseURL).href);
     await page.locator(dt("camel-menu-quick")).click();
     await page.waitForFunction(() => document.querySelector('[data-test="camel-game"]')?.dataset.phase === "race", null, { timeout: 15000 });
     const game = page.locator(dt("camel-game"));
     assert.equal(await game.getAttribute("data-art"), "sprites");
+    assert.equal(await game.getAttribute("data-camel-model"), "sprites");
     assert.equal(await game.getAttribute("data-dust"), "canvas");
     assert.equal(await game.getAttribute("data-gate"), "canvas");
     assert.equal(await game.getAttribute("data-convoy"), "none");
@@ -394,7 +396,7 @@ await suite("ch4-camel-race-controls", async check => {
     await page.locator(dt("camel-close")).click();
     await page.locator(dt("camel-pause-quit")).click();
     await page.locator(dt("camel-menu-quick")).waitFor();
-  }, { ignoreFailedResource: failure => dustArt.test(failure) });
+  }, { ignoreFailedResource: failure => optionalArt.test(failure) });
   // 始める前のロード（2026-11-11 オーナー「加速すると処理重い。ゲーム開始前に漫画付きロードとか挟んでもいい」）:
   // 絵の読み込みが遅いと、作業台と同じ漫画つきのロード画面が出て、読み終えて進むと（テストは自動で読む）絵がそろった状態で走り出す。
   await check("slow-art-waits-behind-the-comic-loading-screen", async page => {

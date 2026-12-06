@@ -3,7 +3,7 @@
 // 引き継ぎパッケージは許可リスト方式: ここに「引き継ぐ」と書いた項目だけが入り、
 // 好感度・恋愛のキーは構造的に混入しない。
 import { MAX_MONEY, KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_HARD_MAX } from "./rules.js";
-import { STAT_KEYS, cleanCoalStock } from "./state.js";
+import { STAT_KEYS, cleanCoalStock, cleanRamuneStock } from "./state.js";
 import { ALL_MINTO_CHEKIS } from "./minto-cheki-data.js";
 
 const clone = (v) => structuredClone(v);
@@ -21,6 +21,7 @@ export const STATE_KEY_RULES = {
   day: { verdict: "reset", note: "§2.2" },
   slot: { verdict: "reset", note: "進行の一部（§2.2）" },
   money: { verdict: "carry", note: "§2.1。パッケージでは MAX_MONEY で切る" },
+  shishaShopSpend: { verdict: "carry", note: "シーシャ店で支払った来店料の通算記録" },
   stamina: { verdict: "reset", note: "現在値。最大値は根性から導く（§2.1）" },
   stats: { verdict: "carry", note: "5能力（§2.1）" },
   statXp: { verdict: "carry", note: "能力の端数（§2.1）" },
@@ -45,6 +46,7 @@ export const STATE_KEY_RULES = {
   staffPractice: { verdict: "reset", note: "その日のまかない使用量" },
   flavorStock: { verdict: "carry", note: "在庫（§2.1）" },
   coalStock: { verdict: "carry", note: "炭の在庫（個数・COAL01）。フレーバーの在庫と同じく持ち越す" },
+  ramuneStock: { verdict: "carry", note: "使い残したラムネは持ち物と一緒に引き継ぐ" },
   weatherSeed: { verdict: "reset", note: "周回ごとに振り直す抽選種" },
   baitoCount: { verdict: "reset", note: "接客の進行カウンタ" },
   lastBaitoDay: { verdict: "reset", note: "日付に紐づく" },
@@ -134,6 +136,8 @@ export const FLAG_EXACT_RULES = [
   ["_axe_throw_unlocked", "person"],
   ["_board_starter_given", "ui"],
   ["_board_tutorial_done", "ui"],
+  ["_stamina_red_tutorial_done", "ui"],
+  ["_ramune_offer_seen", "progression"],
   ["_bond_after", "person"], // ♥5の締めくくりの後の会話の既読と、短い汎用の巡回（core/bond-after.js・#3693）
   ["_c_station_registered", "unlock"],
   ["_cafe_idea_wait", "pending"],
@@ -407,6 +411,7 @@ export const FLAG_EXACT_RULES = [
   ["_delivery_adam", "person"],
   ["_delivery_adam_done", "person"],
   ["_delivery_adam_told", "person"],
+  ["_delivery_adam_visit_done", "person"],
   ["_delivery_batch_started", "progression"],
   ["_delivery_minto", "person"],
   ["_delivery_minto_done", "person"],
@@ -537,6 +542,7 @@ export const FLAG_EXACT_RULES = [
   ["_hint_invite", "ui"], // LIMEの誘いの初回案内（daily/phone.js）
   ["_hint_mukai_baito", "ui"], // LIMEのmukaiのシフトの初回案内（daily/phone.js）
   ["_hint_sumi_baito", "ui"], // LIMEのスミさんのシフトの初回案内（daily/phone.js）
+  ["_first_lime_sent", "progression"], // 第1章の最初のLIME（つむぎ・DAY2の夜かDAY3の朝。daily/phone.js・#4823）が届いた
   ["_lime_opened", "ui"],
   ["_lime_tut", "ui"],
   ["_lotos_vent_hint", "ui"],
@@ -920,9 +926,11 @@ export function buildCarryPackage(s) {
     g.chapterStart = { chapter: 1, nodes: Array.isArray(g.nodes) ? [...g.nodes] : [], level: g.level };
   }
   data.money = Math.min(MAX_MONEY, Math.max(0, Math.round(Number(s?.money) || 0)));
+  data.shishaShopSpend = Number.isSafeInteger(s?.shishaShopSpend) ? Math.max(0, s.shishaShopSpend) : 0;
   data.flavors = clone(s?.flavors ?? []);
   data.flavorStock = clone(s?.flavorStock ?? {});
   data.coalStock = cleanCoalStock(s?.coalStock);
+  data.ramuneStock = cleanRamuneStock(s?.ramuneStock);
   data.flavorMastery = clone(s?.flavorMastery ?? {});
   data.flavorLessons = clone(s?.flavorLessons ?? []);
   data.recipes = clone(s?.recipes ?? {});

@@ -1,6 +1,7 @@
 // 第1章のスポット定義と「行く」の中身（訪問・施設・休む）。
 // どの行動にも必ず報酬（好感度・ステ・体力・お金のどれか）が付く。
 import { state, save, markMet } from "../core/state.js";
+import { giveRamune, RAMUNE } from "../core/ramune.js";
 import { EXP, gainExp, growthEnabled, hidaneTotal } from "../core/growth.js";
 import { refreshPlaceCue } from "../core/transitions.js";
 import { DB } from "../core/data.js";
@@ -15,7 +16,7 @@ import { cinemaDiscovered, cinemaIntroductionDue } from "../core/cinema-discover
 import { afterStory, questionVisitDue, playQuestionVisit, finaleAtVisit, playFinale } from "./bonds.js";
 import { bondAfterNext, markBondAfterRead, loadBondAfterScenes } from "../core/bond-after.js";
 import { installReel } from "./reel.js";
-import { toast } from "../core/ui.js";
+import { gainCard, toast } from "../core/ui.js";
 import { cafeIdeaDue, pickCafeIdea, ideaDialogue, markCafeIdea } from "./cafe-ideas.js";
 import { syncMintoKnowledge } from "../core/story-knowledge.js";
 import { meetHiyoriAtTonari, hiyoriShopEncounterDue, hiyoriAtTonari } from "./hiyori.js";
@@ -762,7 +763,17 @@ export async function deliverToRival(spot) {
       markMet("minto");
     } else {
       // EDENの初来店は従来どおりスミさんの指定による無料体験。
-      if (!(await visitChar(charId)) || state !== owner) return false;
+      if (!f._delivery_adam_visit_done) {
+        if (!(await visitChar(charId)) || state !== owner) return false;
+        f._delivery_adam_visit_done = true;
+        save({ quiet: true });
+      }
+      const result = await play("remake_delivery_adam_ramune", { bg: bgRef(VISIT_BG.adam) });
+      if (state !== owner || !result || result.cancelled) return false;
+      const item = RAMUNE.sugoi_ramune;
+      giveRamune(owner, item.id);
+      delete f._delivery_adam_visit_done;
+      gainCard({ kind: "info", icon: item.image, main: item.name, sub: "1個手に入れた" });
     }
     f[`_delivery_${charId}_done`] = true;
     gainExp(EXP.tutorial, { key: `ch1_delivery_${charId}`, tag: "配達" });
@@ -790,7 +801,7 @@ export async function visitRival(spot, { expense = false } = {}) {
   const completed = await visitChar(spot.charId, { welcome });
   // 配達やチュートリアルの面識ではなく、自主来店の会話を終えてから地図に出す。
   if (completed && state === owner) {
-    if (!expense) addMoney(-(spot.cost || 0));
+    if (!expense) addMoney(-(spot.cost || 0), { shishaShop: true });
     addStamina(spot.stamina || -16);
     state.flags[`_spot_guide_${spot.charId}`] = true;
     // 来店の精算のあとで、チェキを頼むか選ぶ（PFC14）
@@ -825,7 +836,7 @@ export async function visitSpot(spot) {
   const rain = turn && id === turn.id && !nightBundle(spot) ? chapterRainScene(spot.id, state, DB.dialogues, isRainy()) : null;
   const result = await play(rain || id, { bg: bgRef(spot.bg), growthScene: true, ...(rain ? { growthKey: id } : {}) }); // bgUrl が昼夜差分（_day/_night）を選ぶ
   if (state !== owner || !result || result.cancelled) return false;
-  if (spot.cost) addMoney(-spot.cost);
+  if (spot.cost) addMoney(-spot.cost, { shishaShop: spot.id === "c_station" });
   addStamina(spot.stamina || 0);
   (state.spotVisits ||= {})[spot.id] = n;
   if (id === "ch1_reviewer_payoff") state.flags._ev_reviewer_payoff = true;

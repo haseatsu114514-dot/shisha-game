@@ -11,6 +11,7 @@ import { growthEnabled } from "./growth-mode.js";
 import { AWARD_BY_ID } from "./awards-data.js";
 import { HIDANE_NAME } from "./growth-board-data.js";
 import { readAwards, markAwardClaimed } from "./awards.js";
+import { giveRamune, RAMUNE } from "./ramune.js";
 import { MAX_MONEY } from "./rules.js";
 import { grantKujiTickets } from "../daily/kuji-tickets.js";
 
@@ -43,6 +44,10 @@ export function rewardItems(reward = {}) {
     if (boxes > 0) items.push({ kind: "flavor", flavorId, text: `${flavorName(flavorId)}${boxes}箱` });
   }
   if (reward.kuji > 0) items.push({ kind: "kuji", text: `くじ券${reward.kuji}枚` });
+  if (Object.hasOwn(RAMUNE, reward.ramune)) {
+    const item = RAMUNE[reward.ramune];
+    items.push({ kind: "ramune", image: item.image, text: `${item.name}1個` });
+  }
   return items;
 }
 export const rewardParts = reward => rewardItems(reward).map(item => item.text);
@@ -100,7 +105,8 @@ export async function claimAward(id) {
   for (const [flavor, boxes] of Object.entries(reward.flavors || {})) if (boxes > 0) addStock(state, flavor, boxes * REWARD_BOX_GRAMS);
   // くじ券（どのくじにも1枚500円分。くじのタブの「くじ券で◯連」で使う。daily/kuji.js）
   if (reward.kuji > 0) grantKujiTickets(reward.kuji, "award");
+  if (reward.ramune) giveRamune(state, reward.ramune);
   markAwardClaimed(id);
-  save();
+  save({ force: !!reward.ramune });
   return rewardText(reward);
 }

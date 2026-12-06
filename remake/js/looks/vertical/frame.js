@@ -4,6 +4,7 @@
 // 中身（どの絵・どの文・どのボタン）は場面ごとの部品（looks/vertical/*.js）が入れる。ここは置き場所と押した時の振り分けだけ。
 import { el } from "../../core/util.js";
 import { dotVerticalFocus } from "../../core/dot-art.js";
+import { installPressFeel } from "./press-feel.js";
 
 // 文字の代わりに使う絵記号（24×24・線画。試作の ICONS と同じ形）
 export const ICONS = {
@@ -77,6 +78,8 @@ export function createFrame(handlers) {
   const affinityLayer = el("div.vt-affinity-layer", { "data-paused": true });
   const root = el("div.vt-shell", { hidden: true, lang: "ja", dataset: { test: "vt-shell", scene: "", kind: "" } },
     [amb, picture, veil, hud, body, over, notices]);
+  // 押した手応え（指を置いた瞬間に沈み、軽いタップでも一拍残る）。作る場面のボタンも .vt-over の中なので同じに効く
+  installPressFeel(root);
 
   // 十字キー: 4つの扇の形の押し場所。押せる向きだけ明るく、役割の絵記号を小さく添える
   const keys = {};
