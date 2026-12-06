@@ -51,11 +51,13 @@ export function runawaySectors(cells, count, sector, point, radius, design = "a"
     } else if (design === "i") {
       extra = `<path class="runaway-innerframe" d="${sector(from, to)}"/>`;
     }
+    // 印の向きは虹の星と同じく、マスの角度（放射方向）に合わせてマスごとに変える（2026-12-07 オーナー指示）
+    const tilt = ((mid - .5) * 180).toFixed(1);
     return `<g class="pull-runaway-cell" data-cell="${i}" style="--runaway-order:${order}" clip-path="url(#${uid}-clip-${i})">
       <path class="runaway-fill" d="${sector(from, to)}"/>
       <path class="runaway-border" d="${sector(from, to)}"/>
       ${extra}
-      <text class="runaway-symbol" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${symbol}</text>
+      <text class="runaway-symbol" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" transform="rotate(${tilt} ${x} ${y})">${symbol}</text>
     </g>`;
   }).join("");
   return `<defs>${clips}</defs>` + (design === "d" ? HAZARD_DEFS + body : body);

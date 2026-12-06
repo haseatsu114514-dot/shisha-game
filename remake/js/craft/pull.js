@@ -696,7 +696,9 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const platinumStops = nextBands ? platinumCellsAt(nextBands, moves) : [];
     const rainbow = rainbowStop ? [rainbowStop.from, rainbowStop.to] : null;
     if (steamHits && nextBands && !runawayCells) {
-      runawayCells = chooseRunawayCells(steamHits, cellCount, rainbow, platinumStops, zones.map(z => justBounds(z)));
+      // 「緑」は適温帯のうち白金（虹の両隣）の外側に残る部分。吸い帯の芯と取り違えない（2026-12-07 オーナー指摘で修正）
+      const green = [[nextBands.ideal[0], nextBands.nearRainbow[0]], [nextBands.nearRainbow[1], nextBands.ideal[1]]];
+      runawayCells = chooseRunawayCells(steamHits, cellCount, rainbow, platinumStops, green);
       cs.runawayCells = [...runawayCells];
       runawayAlert.textContent = `蒸らしで${steamHits}回被弾 → 暴走マス${runawayCells.length}個発生！`;
     }
