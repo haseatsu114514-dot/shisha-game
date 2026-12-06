@@ -2,7 +2,7 @@
 export const RUNAWAY_TUNING = Object.freeze({ minHeat: .045, maxHeat: .09, leafDamage: 1 });
 export const runawayDesign = () => {
   const value = new URLSearchParams(globalThis.location?.search || "").get("runawayDesign");
-  return ["a", "b", "c", "d", "e", "f"].includes(value) ? value : "a";
+  return ["a", "b", "c", "d", "e", "f", "g", "h", "i"].includes(value) ? value : "a";
 };
 
 /** 虹を除き、良い色（白金→緑）の外側（虹から遠い側）から順に変える（2026-12-07 オーナー決定）。 */
@@ -29,13 +29,27 @@ export function runawayHeat(at, roll = Math.random()) {
 const HAZARD_DEFS = `<defs><pattern id="runaway-hazard" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#f5c518"/><rect width="5" height="10" fill="#141414"/></pattern></defs>`;
 
 export function runawaySectors(cells, count, sector, point, radius, design = "a") {
-  const symbol = design === "b" ? "✕" : design === "c" ? "⚡" : design === "f" ? "⚠" : design === "e" ? "" : "!";
+  const symbol = design === "b" ? "✕" : design === "c" ? "⚡" : design === "f" ? "⚠"
+    : ["e", "g", "h", "i"].includes(design) ? "" : "!";
   const body = cells.map((i, order) => {
-    const from = i / count, to = (i + 1) / count;
-    const [x, y] = point((from + to) / 2, radius);
+    const from = i / count, to = (i + 1) / count, mid = (from + to) / 2;
+    const [x, y] = point(mid, radius);
+    let extra = "";
+    if (design === "g") {
+      extra = [.32, .5, .68].map(f => {
+        const [cx, cy] = point(from + (to - from) * f, radius);
+        return `<circle class="runaway-dots" cx="${cx}" cy="${cy}" r="1.7"/>`;
+      }).join("");
+    } else if (design === "h") {
+      const pts = [[-.3, -5.5], [-.06, 1], [.1, -2], [.3, 5]].map(([df, dr]) => point(mid + df / count, radius + dr).join(",")).join(" ");
+      extra = `<polyline class="runaway-crack" points="${pts}"/>`;
+    } else if (design === "i") {
+      extra = `<path class="runaway-innerframe" d="${sector(from, to)}"/>`;
+    }
     return `<g class="pull-runaway-cell" data-cell="${i}" style="--runaway-order:${order}">
       <path class="runaway-fill" d="${sector(from, to)}"/>
       <path class="runaway-border" d="${sector(from, to)}"/>
+      ${extra}
       <text class="runaway-symbol" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${symbol}</text>
     </g>`;
   }).join("");

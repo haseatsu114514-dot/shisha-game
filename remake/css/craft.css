@@ -1457,6 +1457,15 @@ body:not(:root) .bench[data-step="pack"] .mix-temperature-preview {
 .pull-play[data-runaway-design="f"] .runaway-fill, .vtc-pull-dial[data-runaway-design="f"] .runaway-fill { fill:#1c1c22; }
 .pull-play[data-runaway-design="f"] .runaway-border, .vtc-pull-dial[data-runaway-design="f"] .runaway-border { stroke:#ffd21f; }
 .pull-play[data-runaway-design="f"] .runaway-symbol, .vtc-pull-dial[data-runaway-design="f"] .runaway-symbol { fill:#ffd21f; }
+.pull-play[data-runaway-design="g"] .runaway-fill, .vtc-pull-dial[data-runaway-design="g"] .runaway-fill { fill:#23232b; }
+.pull-play[data-runaway-design="g"] .runaway-border, .vtc-pull-dial[data-runaway-design="g"] .runaway-border { stroke:#ffd21f; stroke-width:5; }
+.pull-play[data-runaway-design="g"] .runaway-dots, .vtc-pull-dial[data-runaway-design="g"] .runaway-dots { fill:#ffd21f; }
+.pull-play[data-runaway-design="h"] .runaway-fill, .vtc-pull-dial[data-runaway-design="h"] .runaway-fill { fill:#2b2f38; }
+.pull-play[data-runaway-design="h"] .runaway-border, .vtc-pull-dial[data-runaway-design="h"] .runaway-border { stroke:#e8ecf4; stroke-width:5; }
+.pull-play[data-runaway-design="h"] .runaway-crack, .vtc-pull-dial[data-runaway-design="h"] .runaway-crack { fill:none; stroke:#ffdf4d; stroke-width:1.6; stroke-linejoin:round; }
+.pull-play[data-runaway-design="i"] .runaway-fill, .vtc-pull-dial[data-runaway-design="i"] .runaway-fill { fill:#20060d; }
+.pull-play[data-runaway-design="i"] .runaway-border, .vtc-pull-dial[data-runaway-design="i"] .runaway-border { stroke:#ffb300; stroke-width:5; }
+.pull-play[data-runaway-design="i"] .runaway-innerframe, .vtc-pull-dial[data-runaway-design="i"] .runaway-innerframe { fill:none; stroke:#ffb300; stroke-width:1.2; stroke-dasharray:3 2; }
 @keyframes pull-runaway-birth { from { opacity:0; filter:brightness(4); } to { opacity:1; filter:brightness(1); } }
 @keyframes pull-runaway-alert-in { from { opacity:0; translate:0 -14px; } to { opacity:1; translate:0 0; } }
 @media (prefers-reduced-motion:reduce) { .pull-runaway-cell, .pull-runaway-alert { animation:none; } }
