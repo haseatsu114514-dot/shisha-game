@@ -157,8 +157,9 @@ assert.deepEqual(game(null), initialIds, 'first boot only shows the initial cast
 assert.deepEqual(game(newGame), initialIds, 'New Game uses the same initial comics as first boot');
 assert.deepEqual(game(fresh), initialIds, 'old opening saves also get the initial comics');
 assert(initialIds.length > 1 && salarymanComics.every(id => initialIds.includes(id)), 'the opening includes several comics, including salaryman');
-assert(initialIds.includes('tsumugi-sofa-portraits') && initialIds.includes('tsumugi-tonari-sleep'), 'the opening includes both newly adopted Tsumugi comics');
+assert(initialIds.includes('tsumugi-sofa-portraits'), 'the opening includes the adopted Tsumugi sofa comic');
 assert(!LOADING_COMICS.some(comic => comic.id === 'tsumugi-route-map'), 'the retired Tsumugi map comic is no longer offered');
+assert(!LOADING_COMICS.some(comic => comic.id === 'tsumugi-tonari-sleep'), 'the retired Tsumugi tonari sleep comic is no longer offered');
 assert.equal(hasMetCharacter(newGame, 'salaryman'), false, 'early comic eligibility does not change the story encounter');
 const gameMetNaru = game({ ...fresh, met: { naru: true } });
 assert(initialIds.every(id => gameMetNaru.includes(id)), 'meeting a character keeps the initial set');
