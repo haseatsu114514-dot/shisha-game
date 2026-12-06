@@ -213,6 +213,67 @@
       ]
     },
     {
+      "dialogue_id": "ch1_sumi_basics_followup",
+      "comment": "#4878（2026-12-05）: 冒頭でスミさんの講座（ch1_sumi_basics）を読んだ保存（_ch1_opening.lectureDone）で、スミさんの段階会話の2本目をこの続きに替える（core/affinity-stages.js の visitStoryScene）。講座を二度読ませない。段階の数・並び・既読の数え方は変えない。報酬の文は書かない（自分で選んだ訪問の経験値は通常どおり）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "tonariに顔を出すと、スミさんがボトルの水を入れ替えていた。"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "おう。手が空いてるなら、そっちのボトルを頼む"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "はい。……鉄仮面さん、あれから一口目の前に、ボトルを見てますよね"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "気づいたか"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "水が鳴るのを、確かめてから吸ってるみたいで。（……顔は、変わらないけど）"
+        },
+        {
+          "speaker": "sumi",
+          "face": "smile",
+          "text": "理屈を一つ知ると、同じ一台が違って聞こえる。そういうもんだ"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "客に説明するのは、吸う楽しみを一個増やすためだ"
+        },
+        {
+          "speaker": "sumi",
+          "face": "serious",
+          "text": "講釈を垂れるためじゃねえ。聞かれた分だけ、返せばいい"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "聞かれた分だけ……"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（俺だったら、聞かれる前に全部しゃべってたかもしれない）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "新しい水を注いで、ボトルを光にかざす。スミさんはもう、次のボトルを手に取っていた。"
+        }
+      ]
+    },
+    {
       "dialogue_id": "ch1_sumi_training",
       "lines": [
         {

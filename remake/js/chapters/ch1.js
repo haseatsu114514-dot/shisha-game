@@ -31,7 +31,7 @@ import { deliverLimeMessage, morningMessages, openLime } from "../daily/phone.js
 import { chapterGrowthChart } from "../daily/status.js";
 import { onDialogueEnter } from "../daily/romance.js";
 import { recordRomanceChoice, bondCondition } from "../daily/bonds.js";
-import { storySeen } from "../daily/spots.js";
+import { storySeen, storyCount } from "../daily/spots.js";
 import { recordCg } from "../scenes/gallery.js";
 import { newSession, openBench, tickerSay, waitBenchReady, warmBenchEntry, runDrill } from "../craft/session.js";
 import * as bc from "../craft/broadcast.js";
@@ -142,6 +142,10 @@ export async function startNewGame() {
   await dailyPart();
 }
 
+// 能力の報酬の規定フレーズ（vn/engine.js の parseCue が読む「……【技術】が少し上がった。」）の行。
+// 自分で選んだ訪問の段階会話を、強制の冒頭で流す時だけ除く（台詞の規範: 強制イベントに能力報酬を付けない）。
+const isRewardCue = line => typeof line?.text === "string" && line.text.startsWith("……【") && line.text.includes("上がった");
+
 function openingProgress() {
   // 旧版で opening が保存されるのは ch1_opening を読み終えてから。
   // 練習や接客の読了はここから推測せず、残りの場面を実際に読む。
@@ -207,7 +211,7 @@ async function openingPart() {
     progress.oneesanDone = true;
     save();
   }
-  // 鉄仮面さんの通り名とカットインは、スミさんの講座とお姉さんへの一台の後（#4716 OPF06。冒頭では奥の席の常連として名前を出さない）。
+  // 鉄仮面さんの通り名とカットインは、お姉さんへの一台の後に仕事帰りで戻った所（#4716 OPF06。冒頭では奥の席の常連として名前を出さない）。
   // 旧版の冒頭（名前とカットインを冒頭で出した版。nameLater の無い introDone）を通った保存には流さない。
   if (!progress.nicknameDone) {
     if (progress.nameLater && !flag("_intro_salaryman")) {
@@ -215,6 +219,18 @@ async function openingPart() {
       if (result?.cancelled || state !== owner) return false;
     }
     progress.nicknameDone = true;
+    save();
+  }
+  // スミさんの講座（#4878）: 仕事帰りに戻った鉄仮面さんの「水の役目」の質問から、シーシャの仕組みを図つきで話す。
+  // 好感度の段階会話（ch1_sumi_basics）と同じ台本を、強制の場面なので能力の報酬の文だけ除いて流す。
+  // 読んだ保存では、段階の2本目を続きの会話に替えて講座を二度読ませない（core/affinity-stages.js の visitStoryScene）。
+  if (progress.nameLater && !progress.lectureDone) {
+    const lecture = DB.dialogues.ch1_sumi_basics;
+    if (lecture?.lines && storyCount("sumi") < 2) {
+      const result = await play({ ...lecture, lines: lecture.lines.filter(line => !isRewardCue(line)) }, { bg: TONARI });
+      if (result?.cancelled || state !== owner) return false;
+    }
+    progress.lectureDone = true;
     save();
   }
   state.phase = "daily";
