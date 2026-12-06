@@ -20,7 +20,7 @@ const STEPS = {
   heat: ["heat_stove.png", "heat_carrier.png"],
   place: ["coal_just.png", "coal_flat_just.png"],
   timer: ["kitchen_timer.png", "hajime_steam_wait.png"],
-  steam: ["hajime_steam_wait.png", "ui_refresh_button.png", "steam_mind_world.png",
+  steam: ["hajime_steam_wait.png", "hajime_steam_focus.png", "ui_refresh_button.png", "steam_mind_world.png",
     "steam_stick_simple_base.png", "steam_refresh_simple.png", "steam_precision_simple.png"],
   pull: ["ui_mockup_inhale_button.png", "ui_mockup_flavor_leaf.png", "ui_temperature_frame.png", "hajime_craft_pull.png"],
 };
@@ -30,7 +30,7 @@ const VERTICAL_STEPS = new Set(["water", "mix", "pack", "holes", "heat", "timer"
 const VERTICAL_SHARED_FILES = {
   holes: ["foil_interactive_top.png"],
   heat: ["heat_carrier.png"],
-  steam: ["steam_mind_world.png"],
+  steam: ["steam_mind_world.png", "hajime_steam_focus.png"],
   pull: ["ui_mockup_flavor_leaf.png"],
 };
 const VERTICAL_PROPS = {
