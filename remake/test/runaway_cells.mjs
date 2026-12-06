@@ -4,9 +4,9 @@ import { chooseRunawayCells, runawayHeat, runawaySectors, RUNAWAY_TUNING } from 
 const count = 31, rainbow = [15 / count, 16 / count];
 const platinum = [[13 / count, 15 / count, "low"], [16 / count, 18 / count, "high"]];
 assert.deepEqual(chooseRunawayCells(0, count, rainbow, platinum), []);
-assert.deepEqual(chooseRunawayCells(3, count, rainbow, platinum), [14, 16, 13]);
-assert.deepEqual(chooseRunawayCells(6, count, rainbow, platinum), [14, 16, 13, 17, 12, 18]);
-assert.deepEqual(chooseRunawayCells(5, count, rainbow, platinum, [[8 / count, 9 / count]]), [14, 16, 13, 17, 8]);
+assert.deepEqual(chooseRunawayCells(3, count, rainbow, platinum), [13, 17, 14]);
+assert.deepEqual(chooseRunawayCells(6, count, rainbow, platinum), [13, 17, 14, 16, 0, 30]);
+assert.deepEqual(chooseRunawayCells(5, count, rainbow, platinum, [[8 / count, 9 / count]]), [13, 17, 14, 16, 8]);
 assert(!chooseRunawayCells(100, count, rainbow, platinum).includes(15), "虹は変換しない");
 assert.equal(chooseRunawayCells(100, count, rainbow, platinum).length, count - 1);
 for (const roll of [0, .2, .8, 1]) {
@@ -21,4 +21,4 @@ for (const [design, symbol] of [["a", "!"], ["b", "✕"], ["c", "⚡"]]) {
   assert.equal((svg.match(/class="pull-runaway-cell"/g) || []).length, 2);
   assert(svg.includes(`>${symbol}</text>`));
 }
-console.log("[runaway cells] PASS: zero hits, platinum priority, green fallback, rainbow protection, random directions, three-design art");
+console.log("[runaway cells] PASS: zero hits, platinum outside-in, green fallback, rainbow protection, random directions, three-design art");

@@ -1449,6 +1449,13 @@ body:not(:root) .bench[data-step="pack"] .mix-temperature-preview {
 .pull-play[data-runaway-design="c"] .runaway-fill, .vtc-pull-dial[data-runaway-design="c"] .runaway-fill { fill:#313007; }
 .pull-play[data-runaway-design="c"] .runaway-border, .vtc-pull-dial[data-runaway-design="c"] .runaway-border { stroke:#e6fa34; }
 .pull-play[data-runaway-design="c"] .runaway-symbol, .vtc-pull-dial[data-runaway-design="c"] .runaway-symbol { fill:#f9ff79; }
+.pull-play[data-runaway-design="d"] .runaway-fill, .vtc-pull-dial[data-runaway-design="d"] .runaway-fill { fill:url(#runaway-hazard); }
+.pull-play[data-runaway-design="d"] .runaway-border, .vtc-pull-dial[data-runaway-design="d"] .runaway-border { stroke:#141414; }
+.pull-play[data-runaway-design="e"] .runaway-fill, .vtc-pull-dial[data-runaway-design="e"] .runaway-fill { fill:#e8102e; }
+.pull-play[data-runaway-design="e"] .runaway-border, .vtc-pull-dial[data-runaway-design="e"] .runaway-border { stroke:#141414; stroke-width:6; }
+.pull-play[data-runaway-design="f"] .runaway-fill, .vtc-pull-dial[data-runaway-design="f"] .runaway-fill { fill:#1c1c22; }
+.pull-play[data-runaway-design="f"] .runaway-border, .vtc-pull-dial[data-runaway-design="f"] .runaway-border { stroke:#ffd21f; }
+.pull-play[data-runaway-design="f"] .runaway-symbol, .vtc-pull-dial[data-runaway-design="f"] .runaway-symbol { fill:#ffd21f; }
 @keyframes pull-runaway-birth { from { opacity:0; filter:brightness(4); } to { opacity:1; filter:brightness(1); } }
 @keyframes pull-runaway-alert-in { from { opacity:0; translate:0 -14px; } to { opacity:1; translate:0 0; } }
 @media (prefers-reduced-motion:reduce) { .pull-runaway-cell, .pull-runaway-alert { animation:none; } }
