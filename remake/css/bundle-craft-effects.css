@@ -62,7 +62,8 @@
 .dodge::before { content: ""; position: absolute; inset: 4px; border: 1px solid #d3b98116; border-radius: 6px; z-index: 3; pointer-events: none; }
 .dodge-world-layers { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
 .dodge-world-art { position: absolute; inset: 0; background: center / cover no-repeat; opacity: .92; }
-.dodge-hajime-bg { position: absolute; inset: 0; background: center 15% / auto 330% no-repeat; opacity: .3; filter: saturate(.45) brightness(1.1); pointer-events: none; transition: opacity .6s ease; }
+.dodge-hajime-bg { position: absolute; inset: 0; overflow: hidden; opacity: .3; filter: saturate(.45) brightness(1.1); pointer-events: none; transition: opacity .6s ease; }
+.dodge-hajime-bg img { position: absolute; left: 50%; top: 0; height: 390%; max-width: none; transform: translate(-57.7%, -10.5%); }
 .dodge[data-mental="clear"] .dodge-hajime-bg { opacity: .4; }
 .dodge[data-mental="shaken"] .dodge-hajime-bg { opacity: .2; }
 .dodge-world { position: absolute; inset: 0; width: 100%; height: 100%; }

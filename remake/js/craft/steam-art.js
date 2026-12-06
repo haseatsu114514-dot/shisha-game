@@ -72,7 +72,8 @@ export function buildSteamWorld(width, height, initialLevel = "steady") {
   }));
   const painting = el("div.dodge-world-art", { style: { backgroundImage: `url("${makingUrl("steam_mind_world.png")}")` }, dataset: { test: "steam-world-art" } });
   // 弾幕の間、目を閉じたはじめが背景にうっすら浮かぶ（オーナー指定の見せ方）。
-  const hajimeBg = el("div.dodge-hajime-bg", { style: { backgroundImage: `url("${makingUrl("hajime_steam_wait.png")}")` }, "aria-hidden": "true", dataset: { test: "steam-hajime-bg" } });
+  const hajimeBg = el("div.dodge-hajime-bg", { "aria-hidden": "true", dataset: { test: "steam-hajime-bg" } },
+    [el("img", { src: makingUrl("hajime_steam_wait.png"), alt: "", draggable: false })]);
   const root = el("div.dodge-world-layers", { "aria-hidden": "true" }, [painting, hajimeBg, canvas, ...mist]);
   const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   // 専用の固定シード。背景の粒で、弾や気候のMath.randomの順序を変えない。
