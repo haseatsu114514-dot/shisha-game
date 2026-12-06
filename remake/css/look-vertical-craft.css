@@ -741,7 +741,8 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 .vtc-dodge-arena .dodge { position:absolute; top:0; left:0; transform-origin:0 0; overflow:hidden; box-sizing:border-box; border:0; border-radius:0; background:#100e1a url("../img/ui/making/steam_mind_world.webp") center/cover; touch-action:none; pointer-events:auto; }
 .vtc-dodge-arena .dodge-timer { position:absolute; z-index:2; left:50%; top:50%; width:56%; height:22%; transform:translate(-50%,-50%); opacity:.16; color:#91ddd7; background:none; border:0; box-shadow:none; pointer-events:none; }
 .vtc-dodge-arena .dodge-timer svg { width:100%; height:100%; }
-.vtc-dodge-arena .dodge-heart { z-index:4; color:#85e9ee; background:none; filter:drop-shadow(0 0 4px #77dfe7); }
+.vtc-dodge-arena .dodge-heart { z-index:4; color:#f78fb8; background:none; filter:drop-shadow(0 0 5px #f78fb8); }
+.vtc-dodge-arena .dodge-heart.shield { color:#ff5d73; filter:drop-shadow(0 0 5px #ff5d73); }
 .vtc-dodge-time { position:absolute; z-index:4; left:4%; right:4%; top:1.8%; height:4px; border-radius:5px; overflow:hidden; background:#ffffff25; pointer-events:none; }
 .vtc-dodge-time i { display:block; height:100%; background:linear-gradient(90deg,#ffcf6b,#fff3d6); transform-origin:left; transform:scaleX(var(--steam-left,1)); }
 .vtc-dodge-input .dodge-controls { position:absolute; inset:0; width:100%; height:100%; padding:0; }
