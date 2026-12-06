@@ -4,6 +4,7 @@ import { DB } from "../core/data.js";
 import { equipSpecOf, temperatureBands, handlingFactor, usesCraftEquipment } from "./temperature-model.js";
 import { coalWarmth } from "./coals.js";
 import { usesFoil } from "./holes_logic.js";
+import { mountedBowlArt } from "./art.js";
 import { matchingEquipmentStyle } from "./equipment-style.js";
 
 export function equipmentPreview(cs, { candidate = false } = {}) {
@@ -31,6 +32,7 @@ export function equipmentPreview(cs, { candidate = false } = {}) {
     el("small.flavor-guide-caption", ["bowl", "hms", "charcoal"].map(type => DB.equipById[cs.equip[type]]?.name || cs.equip[type])
       .flatMap((name, i, all) => i < all.length - 1 ? [el("span.equipment-set-name", { text: `${name} ／` }), " "] : [el("span.equipment-set-name", { text: name })])),
     style ? el("span.equipment-family.equipment-pair", { text: `${style.name} · ${style.hint}`, dataset: { family: bowlItem.family } }) : null,
+    mountedBowlArt(cs, 38, "equipment-mounted-preview"),
     el("dl.equipment-guide-rows", rows.flatMap(([label, value]) => [el("dt", { text: label }), el("dd", { text: value })])),
     el("small.flavor-guide-caption", { text: "炭は3個での目安。葉の配合や、この後の配置・吸い方でも仕上がりは変わるよ" }),
   ]);

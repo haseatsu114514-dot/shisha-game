@@ -17,12 +17,13 @@ import { showSumiRigAtHome } from "./home-rig.js";
 import { axeBarDiscovered } from "../core/axe-bar-discovery.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { chooseSpot as openDestinationMap, interruptMap, isChoosingDestination } from "./map.js";
+import { needsLowStaminaPrompt, showLowStamina } from "./stamina-guide.js";
 import { isRainy, weatherOf, tomorrowForecast } from "./weather.js";
 import { spotById, deliverToRival, visitRival, visitSpot, restAtHome, isClosed, isUnlocked, storyCount, CHAR_STAT, bgRef, VISIT_BG, facilityGrowth } from "./spots.js";
 import { tonariMenu, tonariCustomer, doBaito, SHIFT_SLOTS, SHIFT_STAMINA, shiftOpen } from "./tonari.js";
 import { openShop, visitRio, ownsFlavor } from "./shop.js";
 import { openingStatus } from "./spot-hours.js";
-import { deliverMorning, pushNotice, unreadCount, actionInviteNeedingReply, openLime, limeCoach, expireInvitations, rescheduleInvitation, completeInvitation, invitationReadBeforeMeeting } from "./phone.js";
+import { deliverMorning, deliverFirstLime, pushNotice, unreadCount, actionInviteNeedingReply, openLime, limeCoach, expireInvitations, rescheduleInvitation, completeInvitation, invitationReadBeforeMeeting } from "./phone.js";
 import { onAction as spinReel, presentNow as showReelNow, installReel } from "./reel.js";
 import { grantAward } from "../core/awards.js";
 import { FIRST_AWARD } from "../core/awards-data.js";
@@ -31,7 +32,7 @@ import { samechanDateReady, playSamechanDate } from "./samechan-date.js";
 import { afterStory, isFinaleEvent, playFinale, isFriendEvent, playFriendHangout } from "./bonds.js";
 import { syncSamechanKnowledge, maybeSamechanEncounter, visitSamechan } from "./samechan.js";
 
-import { invitationCost, invitationTravelFare, invitationGrowth, invitationSlots, storeInvitationSpot, storeInvitationDialogue, invitationVisitSpot, immediateInvitation } from "./invitations.js";
+import { invitationCost, invitationTravelFare, invitationGrowth, invitationSlots, shishaInvitation, storeInvitationSpot, storeInvitationDialogue, invitationVisitSpot, immediateInvitation } from "./invitations.js";
 import { bondInvitation } from "./lime-pacing.js";
 import { visitHiyoriAtShop, playHiyoriEvent, playHiyoriHangout, hiyoriShopLocation } from "./hiyori.js";
 import { cityGuestAtShop, visitCityGuestAtShop } from "./city-guests.js";
@@ -220,7 +221,12 @@ function grantFirstAward() {
 function chooseSpot(options) {
   if (state.chapter === 1) playBgm("kansetsu_shomei_to_black_coffee");
   grantFirstAward();
-  return openDestinationMap({ ...options, plannerContext: () => {
+  const owner = state;
+  const onShown = needsLowStaminaPrompt() ? async () => {
+    await showLowStamina();
+    if (state === owner && isChoosingDestination()) options.onShown?.();
+  } : options.onShown;
+  return openDestinationMap({ ...options, onShown, plannerContext: () => {
     const nights = chapterDef.nightEvents;
     return { nights, tonight: nightPlan(nights), mornings: chapterDef.morningEvents, fixedNight };
   } });
@@ -242,11 +248,27 @@ async function morning() {
   const strained = strainMorning();
   const n = strained + deliverMorning({ fixedNight, invitations: chapterDef.dateInvitations !== false,
     exclude: chapterDef.withLovers?.() || [] }) + extra;
-  if (n) pushNotice(n, { onDayOneHint: save, onOpen: (sender) => {
+  if (n) notifyLime(n);
+  setPhoneBadge(unreadCount());
+}
+
+/** 届いた分を通知に出す。通知を押したら、地図が開いていればそのトークへ（会話中なら地図に戻ってから） */
+function notifyLime(count) {
+  pushNotice(count, { onOpen: (sender) => {
     if (isChoosingDestination() && !layers.modal.classList.contains("show")) phoneButton({ sender });
     else queuedLimeSender = sender;
   } });
+}
+
+/**
+ * #4823 最初のLIME: 第1章DAY2の最初の自由行動から戻った夜の地図で、つむぎから届く。地図が開いたら初回案内（limeCoach）が
+ * LIMEボタンを照らす。DAY2の昼の地図は初めてのアワードの案内と重なるので使わない。届かなかった時は DAY3 の朝（phone.js の deliverMorning）。
+ */
+function deliverFirstLimeTonight() {
+  if (state.chapter !== 1 || state.day !== 2 || state.slot !== 1 || !deliverFirstLime()) return;
+  save();
   setPhoneBadge(unreadCount());
+  notifyLime(1);
 }
 
 /** HUD の LIME。行き先を選んでいるときだけ開ける。誘いに乗ったらマップを閉じてそのまま向かう */
@@ -351,9 +373,6 @@ async function day1Errands() {
   const owner = state, f = owner.flags;
   const lemon = DB.flavorById.lemon;
   if (!f._errand_shop_done && (!lemon || ownsFlavor("lemon"))) f._errand_shop_done = true;
-  const onShown = () => pushNotice(1, {
-    dayOneReminder: true, onDayOneHint: save, onOpen: sender => phoneButton({ sender }),
-  });
   if (!f._errand_shop_done) {
     if (!f._errand_shop_told) {
       const request = await play("remake_day1_errand_shop", { bg: TONARI_BG });
@@ -361,7 +380,7 @@ async function day1Errands() {
       f._errand_shop_told = true;
       save();
     }
-    while (await chooseSpot({ guide: { pin: "shop", text: "Dr.fookahでレモンを仕入れる。看板を2回タップ。" }, onShown }) !== "shop") {
+    while (await chooseSpot({ guide: { pin: "shop", text: "Dr.fookahでレモンを仕入れる。看板を2回タップ。" } }) !== "shop") {
       if (state !== owner) return;
     }
     if (state !== owner) return;
@@ -388,7 +407,7 @@ async function day1Errands() {
     save();
   }
   if (!f._errand_naru_visited) {
-    while (await chooseSpot({ guide: { pin: "naru", text: "KEMURIYAへ偵察に。", free: "偵察（一服の代金は店持ち）" }, onShown }) !== "naru") {
+    while (await chooseSpot({ guide: { pin: "naru", text: "KEMURIYAへ偵察に。", free: "偵察（一服の代金は店持ち）" } }) !== "naru") {
       if (state !== owner) return;
     }
     if (state !== owner) return;
@@ -605,6 +624,7 @@ async function takeAction() {
     await afterAction({ exerted: true, spent, xp });
     return;
   }
+  deliverFirstLimeTonight();
   const visitBlock = spot => fixedNightVisitBlock(chapterDef.nightEvents, spot);
   const ev = nightPlan(chapterDef.nightEvents)[0];
   syncSamechanKnowledge();
@@ -1009,7 +1029,7 @@ async function meetInvitation(inv) {
     await afterStory(inv.event); // 私服の約束のあとの、途中の質問（みんと）
   }
   if (state !== owner) return false;
-  addMoney(-cost);
+  addMoney(-cost, { shishaShop: shishaInvitation(inv.event) });
   if (destination) {
     state.visitedDay[destination] = state.day;
     state.flags[`_invitation_visit_${destination}`] = `${state.chapter}:${state.day}`;
@@ -1112,6 +1132,12 @@ async function endDay({ returnedToTonari = false } = {}) {
       metTonight = true;
       companion = appointment.sender;
     }
+  }
+  // 夜の行動で赤になった時も、眠って回復する前に地図で案内する。
+  if (needsLowStaminaPrompt()) {
+    const owner = state;
+    await chooseSpot({ ...chapterDef.mapOptions?.(), onBeforeGo: () => false, onShown: () => interruptMap(null) });
+    if (state !== owner) return;
   }
   // 別の約束で人と会った夜に告白は重ねない（予約は残り、落ち着いた夜に回る）
   // 告白は第1〜3章の物語。第5章（confessions: false）では夜に告白の場面を始めない。

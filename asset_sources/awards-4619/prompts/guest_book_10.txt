@@ -1,0 +1,17 @@
+Use case: stylized-concept.
+Asset type: a finished Japanese visual-novel game achievement icon, guest_book_10 ("remembered the regulars"), the first achievement in a three-stage regular-customer guestbook series. Create exactly one 1024 x 1024 square image.
+
+Reference images:
+Image 1 (cup-gold.webp): reference only for the warm gold metal colors, crisp highlights, and stepped shading. Do not depict a cup or trophy.
+Image 2 (purikura_book.webp): reference for the deep-purple smoky background, book illustration style, clean readable silhouette, and overall polished game-icon finish. Do not copy the dense heart/sticker decorations.
+Image 3 (trpg_finale.webp): reference for the leather book construction, cream page block, gold corner hardware, plum colors, and illustration style. Do not depict a castle, dice, or fantasy scene.
+
+Game achievement icon for a Japanese visual-novel game about shisha (hookah) lounges. One square icon, full bleed, no border frame (the game adds its own rounded frame).
+Background: deep plum-purple (#1d1230 to #3a2358) with soft, flowing lavender smoke wisps and a gentle vignette.
+Rendering: polished anime-game UI illustration, clean shapes readable at 64 pixels, glossy gold and warm metallic accents with a few small sparkles, cel shading with 2-3 shade steps, no airbrushed plastic sheen.
+The motif sits in the center and fills about 70% of the icon, simple silhouette, strong contrast against the background.
+Absolutely no text, letters, numbers, signatures that look like writing, or logos. No people, no faces, no hands, no characters.
+Do not draw hookahs, water pipes, bowls, hoses, mouthpieces or charcoal.
+
+Primary subject: one modest, thin CLOSED guestbook seen from an oblique front three-quarter angle, recognizable as a compact single closed book. The cover is plum-purple leather, with restrained warm-gold metal corner protectors and one simple gold five-point star impressed at the center of the cover. There is a thin cream-colored page block and exactly one lavender ribbon bookmark extending from the book. Make the page block visibly thin: this is the first stage of the collection. The book is centered, fills approximately 70 percent of the square, and has a strong clear silhouette. A few soft lavender smoke wisps and a few tiny star-shaped highlights surround it, leaving generous calm negative space. Keep the star an uncomplicated decorative geometric symbol, never a logo.
+Composition and invariants: opaque full-bleed purple background; book fully contained with comfortable margins for the separate game tier-frame overlay; no outer frame, border, plaque, badge, wreath, caption area, or decorative ring baked into the image. No heart-sticker collage, castle, die, trophy cup, additional books, letters, numbers, pseudo-writing, signature, watermark, people, faces, hands, or hookah equipment. Match the reference palette and drawing style closely.

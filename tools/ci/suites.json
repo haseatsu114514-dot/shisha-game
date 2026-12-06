@@ -10,6 +10,21 @@
   ],
   "suites": [
     {
+      "id": "first-brew-care-4884",
+      "title": "First customer adjustment: once, saved craft and outcome dialogue",
+      "kind": "quick",
+      "run": ["node --experimental-vm-modules remake/test/first_brew_care.mjs"]
+    },
+    {
+      "id": "first-brew-care-portrait",
+      "title": "Portrait first customer and tournament optional care",
+      "kind": "browser",
+      "weight": 5,
+      "timeout": 10,
+      "paths": ["remake/js/chapters/first-brew.js", "remake/js/craft/pull.js", "remake/js/looks/vertical/craft/care.js", "remake/css/look-vertical-craft.css", "data/dialogue/remake_ch1.json", "remake/test/browser/first_brew_care.mjs"],
+      "run": ["node remake/test/browser/first_brew_care.mjs"]
+    },
+    {
       "id": "awards-4619",
       "title": "PS風アワード（トロフィー）: 一覧と絵・保存した state からの判定・初回の静かな補完・獲得の知らせは一度だけ・プラチナ・引っ越しの統合・試遊ページで記録しない",
       "kind": "quick",
@@ -2723,6 +2738,7 @@
       "paths": [
         "remake/js/minigames/tetsuko-time.js",
         "remake/js/minigames/tetsuko-model.js",
+        "remake/js/minigames/tetsuko-visitors.js",
         "remake/js/minigames/tetsuko-help.js",
         "remake/js/minigames/tetsuko-art.js",
         "remake/js/minigames/tetsuko-theme.js",
@@ -2905,6 +2921,29 @@
         "ARTIFACT_DIR": ".codex/artifacts/packing-layout"
       },
       "chrome": "system"
+    },
+    {
+      "id": "stamina-guide-rules",
+      "title": "体力案内とラムネの初回・見送り・回復量・保存・中断",
+      "kind": "quick",
+      "run": ["node --experimental-vm-modules remake/test/stamina_guide.mjs"]
+    },
+    {
+      "id": "stamina-guide",
+      "title": "初めての赤い体力の案内、ラムネの選択・保存・中断と夜の進行",
+      "kind": "browser",
+      "weight": 0.5,
+      "timeout": 5,
+      "paths": [
+        "remake/js/daily/stamina-guide.js",
+        "remake/js/daily/calendar.js",
+        "remake/js/core/ramune.js",
+        "remake/js/core/stats.js",
+        "remake/js/core/state.js",
+        "remake/test/browser/stamina_guide.mjs",
+        "remake/test/browser/stamina_guide_reader.mjs"
+      ],
+      "run": ["node remake/test/browser/stamina_guide.mjs"]
     },
     {
       "id": "full-day-rest",
@@ -3995,10 +4034,13 @@
         "remake/test/reel_visuals.mjs",
         "remake/test/reel_visuals.html",
         "remake/test/browser/reel_visuals.mjs",
+        "remake/test/browser/slot_growth.mjs",
+        "remake/css/look-vertical-live.css",
         "remake/img/ui/pakki-slot/*"
       ],
       "run": [
-        "node remake/test/browser/reel_visuals.mjs"
+        "node remake/test/browser/reel_visuals.mjs",
+        "node remake/test/browser/slot_growth.mjs"
       ],
       "chrome": "system"
     },

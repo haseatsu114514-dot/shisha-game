@@ -177,7 +177,7 @@ await suite("ch3-tournament", async check => {
     }
     await page.locator(t("defeat")).waitFor();
     const p = (await get(page)).flags._ch3_tournament;
-    assert(p.failure, "A failed shisha must take the defeat path");
+    assert.equal(p.failure, "burnt", "A burned shisha must take the defeat path");
     assert.equal(p.losses, 1);
     assert.equal(p.history.length, 0);
     assert.equal(p.rollback, null);
@@ -196,8 +196,14 @@ await suite("ch3-tournament", async check => {
     assert(state.met.emil, "Emil must be known after the announced judge scene");
     assert(state.met.uezono, "Uezono must be known after the announced judge scene");
     await page.locator(t("craft-start")).click();
-    for (let round = 1; round <= 3; round++) {
-      await page.locator(t("votes")).waitFor();
+    const roundDescriptions = [
+      "まずは準備工程の得票です",
+      "提供を終えた一台",
+      "一度目の調整を終え",
+    ];
+    for (let round = 1; round <= roundDescriptions.length; round++) {
+      // 画面の切り替え中は前回の得票が見えるので、この回の板を待つ。
+      await page.locator(t("votes")).filter({ hasText: roundDescriptions[round - 1] }).waitFor();
       state = await get(page);
       assert.equal(state.flags._ch3_tournament.voted, round);
       assert.equal(state.flags._ch3_tournament.history.length, 0);
@@ -286,7 +292,7 @@ await suite("ch3-tournament", async check => {
     assert.equal(state.tournament.lastRank, before.tournament.lastRank);
     assert.equal(state.tournament.lastTotal, before.tournament.lastTotal);
     assert.equal(state.flags._ch3_cleared, undefined, "Post-win Tokyo scenes still remain");
-    assert.equal(state.money, before.money + 200000, "Chapter 3 prize is paid once on the win");
+    assert.equal(state.money, before.money + 150000, "Chapter 3 prize is paid once on the win");
     assert.deepEqual(state.lovers, before.lovers);
     await page.locator(t("aftermath")).click();
     const aftermath = scene => `[data-test="ch3-aftermath-scene"][data-scene="${scene}"]`;

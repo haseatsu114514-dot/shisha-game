@@ -287,7 +287,7 @@ await suite("ch5-full-flow", async check => {
         const summary = document.querySelector('.bench:not(.done)[data-step="serve"] .rc-summary > p');
         const lead = document.querySelector('.bench:not(.done) .care-coals-lead')?.firstChild?.textContent;
         if (summary) served.add(summary.textContent);
-        if (lead?.includes("温度が下がってきた")) care.add(lead);
+        if (lead?.includes("煙が軽くなってきました")) care.add(lead);
       });
       observer.observe(document.body, { childList: true, subtree: true });
       return () => { observer.disconnect(); return { served: [...served], care: [...care] }; };
@@ -298,8 +298,8 @@ await suite("ch5-full-flow", async check => {
     await copy.dispose();
     assert.deepEqual(labels.served, ["お客さんへシーシャを提供した。しばらく吸ってもらおう"]);
     assert.equal(labels.care.length, 2, "Both post-service care rounds show the recipient");
-    assert.match(labels.care[0], /^提供して約20分。お客さんが吸ううちに/);
-    assert.match(labels.care[1], /^お客さんが吸ううちに、再び/);
+    assert.match(labels.care[0], /^お客さん「少し煙が軽くなってきました」/);
+    assert.match(labels.care[1], /^お客さん「また煙が軽くなってきました」/);
     state = await get(page);
     const cup = state.flags._ch5.secondCup;
     assert(cup && cup.total > 0, "The made cup is recorded");
@@ -786,11 +786,11 @@ await suite("ch5-full-flow", async check => {
     assert(read.includes("正直に言う"), "The answer is the player's choice");
     assert.equal(await page.evaluate(() => document.body.dataset.sceneMood), undefined, "The shuraba air is cleared after the party");
     // 2026-12-05（Issue #4690）: お開きの後、閉店後のtonariでスミさんと二人（一人ずつ説得していたと明かす）。実際の恋人だけの名を挙げ、一度だけ。
-    for (const needle of ["打ち上げから何日かが過ぎた夜", "この何日か、お前の彼女たちと話したぞ", "つむぎは、スケッチブックを閉じたまま", "みんとは、店の声で三十分怒って",
+    for (const needle of ["みんなが帰ったあとのtonariで", "もう、お前の彼女たちと話したぞ", "つむぎは、スケッチブックを閉じたまま", "みんとは、店の声で三十分怒って",
       "『あいつの本命は、あんた一人だ』ってな", "……気をつけろよ"]) assert(at(needle) >= 0, `Read: ${needle}`);
-    assert(at("店が広くなった") < at("打ち上げから何日かが過ぎた夜"), "Sumi talks after the party breaks up");
+    assert(at("店が広くなった") < at("みんなが帰ったあとのtonariで"), "Sumi talks after the party breaks up");
     assert.equal(at("最後の一人と話した夜"), -1, "The after-party intro replaces the post-credits one");
-    assert.equal(read.filter(text => text.includes("この何日か、お前の彼女たちと話したぞ")).length, 1, "Once");
+    assert.equal(read.filter(text => text.includes("もう、お前の彼女たちと話したぞ")).length, 1, "Once");
     assert(!read.some(text => text.includes("凛想は、お前の悪いところ")), "Only real lovers are named");
     assert.equal(state.flags._ch5_party_sumi_cover, true, "Remembered, so the post-credits plan does not repeat it");
     // 話し直しが済むまで、恋人からは何も届かない（朝のひとこと・誘い・物語のLIME）。
@@ -838,7 +838,7 @@ await suite("ch5-full-flow", async check => {
       const read = await page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map(row => row.text));
       assert(read.some(text => text.includes(needle)), `Read: ${needle}`);
       assert(!read.some(text => text.includes("誰の隣に座ろう") || text.includes("空いている席は")), "The question is only asked with the prompt");
-      assert(!read.some(text => text.includes("一人だけじゃ、ありません") || text.includes("この何日か、お前の彼女たちと")), "Calm party");
+      assert(!read.some(text => text.includes("一人だけじゃ、ありません") || text.includes("もう、お前の彼女たちと話したぞ")), "Calm party");
       assert(read.some(text => text.includes("夜更けまで、tonariの明かりは消えなかった")), "The party closes calmly");
     });
   }

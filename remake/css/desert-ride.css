@@ -196,7 +196,7 @@ html:root[data-density="phone"] #stage[data-wide] .dr-button { min-height: var(-
   width: var(--q-dot); height: var(--q-dot); transform: translate(-50%, -50%); border: 1.5px solid rgba(120,80,50,.45); border-radius: 50%; background: rgba(255,255,255,.7); pointer-events: none; }
 .desert-ride .dr-help-btn.dr-help-btn:is(:hover, :focus-visible) { background: transparent; }
 .desert-ride .dr-help-btn.dr-help-btn:is(:hover, :focus-visible)::before { background: #fff; border-color: #b2652f; }
-html:root[data-density="phone"] .desert-ride .dr-menu .dr-lead,
+html:root[data-density="phone"] .desert-ride .dr-menu .dr-lead:not(.dr-practice-tip),
 html:root[data-density="phone"] .desert-ride .dr-card .dr-kicker { display: none; }
 
 
@@ -706,7 +706,7 @@ html:root[data-density="phone"] .desert-ride .dr-menu .dr-menu-head { left: 40px
 html:root[data-density="phone"] .desert-ride .dr-menu .dr-title { max-width: 450px; font-size: 104px; }
 html:root[data-density="phone"] .desert-ride .dr-menu[data-kind="practiced"] .dr-title { max-width: none; font-size: 72px; }
 html:root[data-density="phone"] .desert-ride .dr-menu .dr-menu-hero { transform: translateX(-70px) scale(.94); transform-origin: left bottom; }
-html:root[data-density="phone"] .desert-ride .dr-menu .dr-menu-board { right: 30px; gap: 12px; padding: 8px 0 10px; }
+html:root[data-density="phone"] .desert-ride:not([data-layout="portrait"]) .dr-menu .dr-menu-board { right: 30px; gap: 12px; padding: 8px 0 10px; }
 html:root[data-density="phone"] .desert-ride .dr-card.dr-menu .dr-tier.dr-tier { min-width: 0; min-height: var(--phone-tap, 84px); padding: 8px 4px 9px; }
 html:root[data-density="phone"] .desert-ride .dr-card.dr-menu .dr-tier.dr-tier b { font-size: 32px; }
 html:root[data-density="phone"] .desert-ride .dr-card.dr-menu .dr-tier.dr-tier small { font-size: 24px; }

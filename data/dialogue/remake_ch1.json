@@ -3815,6 +3815,163 @@
           "text": "ほかに試したい味があるなら、自分の葉も混ぜてみろ。使った分は減るからな"
         }
       ]
+    },
+    {
+      "dialogue_id": "remake_first_brew_care_intro",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_tonari_inside.png"
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "洗い物をひと区切りつけて、客席を見る。お姉さんはまだ、ゆっくり吸っていた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "お味、変わっていませんか？"
+        },
+        {
+          "speaker": "oneesan",
+          "face": "ura_normal",
+          "text": "……少し、煙が軽くなったかな"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "炭が小さくなってきたな。はじめ、一度見てこい。焼いておいた炭を使え"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "はい。少しお預かりします"
+        },
+        {
+          "speaker": "oneesan",
+          "face": "ura_smile",
+          "text": "うん。お願い、新人くん"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "remake_first_brew_care_dry",
+      "metadata": {},
+      "lines": [
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "今の一台、炭を見てみろ。焼いておいた炭に替えて、熱を戻すぞ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "はい。もう一度、温度を確かめます"
+        },
+        {
+          "speaker": "oneesan",
+          "face": "ura_normal",
+          "text": "うん。待ってるね"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "remake_first_brew_care_result",
+      "metadata": {},
+      "lines": [
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "出したあとも、客の様子を見る。そこまでがお前の仕事だ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "はい。……声をかけてみて、よかったです"
+        }
+      ],
+      "branches": {
+        "balanced": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "お待たせしました。いかがですか？"
+          },
+          {
+            "speaker": "oneesan",
+            "face": "ura_smile",
+            "text": "……うん。今の感じ、吸いやすい。ありがとう"
+          }
+        ],
+        "cool": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "お待たせしました。いかがですか？"
+          },
+          {
+            "speaker": "oneesan",
+            "face": "ura_normal",
+            "text": "まだ少し軽いけど……見に来てくれて、ありがとう"
+          },
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "まだ熱が足りねえな。あとは俺も一緒に見る"
+          }
+        ],
+        "hot": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "お待たせしました。いかがですか？"
+          },
+          {
+            "speaker": "oneesan",
+            "face": "ura_normal",
+            "text": "……ちょっと熱いかな。ゆっくり吸うね"
+          },
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "熱を入れすぎたな。あとは俺も一緒に見る"
+          }
+        ],
+        "dry": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……すみません。まだ煙が出ません"
+          },
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "熱が戻りきってねえな。ここからは俺と見よう"
+          },
+          {
+            "speaker": "oneesan",
+            "face": "ura_normal",
+            "text": "うん。急がなくていいよ"
+          }
+        ],
+        "failed": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……すみません。うまく整えられませんでした"
+          },
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "その台は戻すな。ここからは俺が見る。はじめも隣で見てろ"
+          },
+          {
+            "speaker": "oneesan",
+            "face": "ura_normal",
+            "text": "うん。待ってるから、大丈夫"
+          }
+        ]
+      }
     }
   ]
 }

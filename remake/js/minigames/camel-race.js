@@ -4,7 +4,7 @@
 //
 // 操作: Space＝声をかける（輪が重なる瞬間・当たるとその場で一伸び）／X＝押している間ムチ（騎手の腕が回る・スタミナを使う）。
 // スマホは下の2つの大きなボタン（ムチは押し続ける）。
-// ラクダ・ロボット騎手・SUV・車輪は Codex の絵（assets/ui/camel_race・2026-11-02 採用。原画は asset_sources/ch4-camel-race）。
+// ラクダは Blender から描き出した連続絵。ロボット騎手・SUV・車輪と従来のラクダ絵の原画も asset_sources/ch4-camel-race にある。
 // 絵が読めない環境では Canvas の描画に戻す。砂漠・柵・砂煙・合図の輪・HUD は Canvas で描く。
 import { withMinigameStyles } from "./minigame-styles.js";
 import { installRotateGuard, rotateGuarded as rotateGuardedNow, rotateHintVisible } from "../core/rotate-guard.js";
@@ -20,6 +20,7 @@ import { RACE, CUE, PLAYER, WHIP, CAMEL_CUPS, camelCup, camelCupQualified, camel
   whipDrain, finishMargins, POLICIES, PLAYER_CAMEL, RIVAL_PROFILES } from "./camel-race-model.js";
 import { CAMEL_RACE_BGM, camelRaceBgmRate } from "./camel-race-bgm.js";
 import { CamelRaceDuel } from "./camel-race-duel.js";
+import { prepareBlenderCamels, blenderCamelPose } from "./camel-race-blender-art.js";
 
 import { camelStaminaReadout, camelNextGoal, SPURT_RESERVE } from "./camel-race-feedback.js";
 
@@ -189,11 +190,13 @@ const armCamelAudio = () => { unlockAudio({ warm: false }); preloadCamelRaceSe()
 // SUV（720×360）の車輪の上に、回転用の車輪（160×160・直径約140px）を 137/160 倍で重ねる。
 const ART_FILES = Object.freeze({
   camel: [1, 2, 3, 4].map(i => `ui/camel_race/camel_${i}.webp`),
+  blender: "ui/camel_race/world/blender-camel.webp",
   jockey: "ui/camel_race/jockey.webp", suv: "ui/camel_race/suv.webp", wheel: "ui/camel_race/wheel.webp",
   track: "backgrounds/bg_dubai_camel_track_morning.webp",
   balloon: "ui/camel_race/ui/balloon.webp",
   // 砂煙（CR-WD03・#3217・2026-11-11 採用）。小・中・大の3枚（256×256・左へ流れる形）。
   dust: [1, 2, 3].map(i => `ui/camel_race/world/dust-${i}.webp`),
+  blenderDust: "ui/camel_race/world/blender-dust.webp",
   // 門の幕の字と競り合いの「VS」（CR-WD09）と、手前を流れる旗の柱（CR-WD06）。#3217・2026-11-11 採用（VS は #3328）。
   words: { START: "ui/camel_race/world/word-start.webp", FINISH: "ui/camel_race/world/word-finish.webp", VS: "ui/camel_race/world/word-vs.webp" },
   // 奥の柵の向こうを並走する、ほかの調教師の車（CR-WD05・#3328・2026-11-11 採用）。銀がかった灰と砂色。
@@ -222,6 +225,7 @@ const FLAG_ART = Object.freeze({ poleX: 43, scale: 0.62, ground: 744, parallax: 
 // 絵の砂煙は輪郭がはっきりしているので、毎フレームは出さず、蹄が地面を蹴る間隔（step m）ごとに1つ出す。
 // 描く順番は列ごと（そのラクダの直前、車の砂煙は車の直前）。輪郭のある絵が胴や前の列のラクダに重ならないように。
 const DUST_ART = Object.freeze({ size: 4.2, right: 0.9, bottom: 0.72, ground: 20, step: 3.4, suvStep: 4.5, whipStep: 1.3, alpha: 1.8, burst: 3.5 });
+const BLENDER_DUST = Object.freeze({ size: 192, frames: 6 });
 // 奥の景色（レース場の朝の絵・1280×720）。1.25倍にして、絵の y=395（奥の柵の根元）を走路の奥の柵（y=398）にそろえ、
 // レースの進み具合で 0→320px だけ横へ流す（遠景のゆっくりした流れ）。走路から手前はコードで描く砂地。
 const BACKDROP = Object.freeze({ scale: 1.25, sourceGround: 395, ground: 398 });
@@ -357,7 +361,7 @@ function loadCamelUiArt() {
 const camelAssetsReady = () => artReady && uiClasses !== null;
 const loadAllCamelAssets = () => Promise.all([loadCamelArt(), loadCamelUiArt()]);
 
-/** 絵をすべて読み終えたら { camel: [..4], jockey, suv, wheel }。1枚でも読めなければ null（Canvas の描画に戻す）。 */
+/** ラクダ・騎手・車・コースの絵を用意する。必須素材が読めなければ Canvas の描画に戻す。 */
 export function loadCamelArt() {
   if (typeof Image === "undefined") { artCache = null; artReady = true; return Promise.resolve(null); }
   // 入口（訪問・試遊ページ）から呼ばれた時点で UI 素材も並行して先読みする（読み込み中の仮表示を防ぐ）。
@@ -365,9 +369,14 @@ export function loadCamelArt() {
   // Optional art must share the same request too (import, tutorial and START).
   if (artTask) return artTask;
   const load = rel => { const image = new Image(); image.decoding = "async"; image.src = imgFileUrl(rel); return image.decode().then(() => image); };
+  const camels = load(ART_FILES.blender)
+    .then(image => prepareBlenderCamels(image, [PLAYER_CAMEL, ...RIVAL_PROFILES])).catch(() => null)
+    .then(blender => blender ? { blender } : Promise.all(ART_FILES.camel.map(load)).then(camel => ({ camel, skins: camelSkins(camel) })));
   // 吹き出しの絵（CR-UI13）と砂煙の絵（CR-WD03）は読めなくても他の絵は使う（それぞれ従来の描画に戻す）。
   const balloon = load(ART_FILES.balloon).catch(() => null);
-  const dust = Promise.all(ART_FILES.dust.map(load)).catch(() => null);
+  const dust = decodeOptionalImage(ART_FILES.blenderDust).then(image =>
+    image?.naturalWidth === BLENDER_DUST.size * BLENDER_DUST.frames && image.naturalHeight === BLENDER_DUST.size
+      ? { blenderDust: image } : Promise.all(ART_FILES.dust.map(load)).then(dust => ({ dust }), () => null));
   // 門の字は1枚ずつ（読めた字だけ絵、読めない字は従来の文字）。旗の柱は読めなければ立てない。
   const startWord = decodeOptionalImage(ART_FILES.words.START);
   const pole = load(ART_FILES.pole).catch(() => null);
@@ -380,11 +389,11 @@ export function loadCamelArt() {
   // 距離板と道は、読めなければそれぞれコードの描画のまま。
   const marker = load(ART_FILES.marker).catch(() => null);
   const road = load(ART_FILES.road).catch(() => null);
-  artTask ||= Promise.all([Promise.all(ART_FILES.camel.map(load)), load(ART_FILES.jockey), load(ART_FILES.suv), load(ART_FILES.wheel), load(ART_FILES.track), balloon, dust, startWord, pole, sand, posts, rivalSuvs, marker, road])
-    .then(([camel, jockey, suv, wheel, track, balloonImage, dustImages, startImage, poleImage, sandImage, postImages, rivalImages, markerImage, roadImage]) => {
+  artTask ||= Promise.all([camels, load(ART_FILES.jockey), load(ART_FILES.suv), load(ART_FILES.wheel), load(ART_FILES.track), balloon, dust, startWord, pole, sand, posts, rivalSuvs, marker, road])
+    .then(([camelImages, jockey, suv, wheel, track, balloonImage, dustArt, startImage, poleImage, sandImage, postImages, rivalImages, markerImage, roadImage]) => {
       if (rivalImages) preparedRivalSuvs ??= prepareRivalSuvs(rivalImages);
-      artCache = { camel, jockey, suv, wheel, track, balloon: balloonImage, dust: dustImages,
-        words: { START: startImage }, pole: poleImage, ground: groundTiles(sandImage, roadImage), posts: postImages, rivalSuvs: rivalImages, marker: markerImage, skins: camelSkins(camel) };
+      artCache = { ...camelImages, ...dustArt, jockey, suv, wheel, track, balloon: balloonImage,
+        words: { START: startImage }, pole: poleImage, ground: groundTiles(sandImage, roadImage), posts: postImages, rivalSuvs: rivalImages, marker: markerImage };
       artReady = true;
       const words = artCache.words;
       for (const key of ["FINISH", "VS"]) {
@@ -675,7 +684,8 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
     if (uiClasses?.size) root.classList.add(...uiClasses);
     if (remoteArt) root.classList.add("cr-remote");
     root.dataset.art = art ? "sprites" : "canvas";
-    root.dataset.dust = art?.dust ? "sprites" : "canvas";
+    root.dataset.camelModel = art?.blender ? "blender" : art ? "sprites" : "canvas";
+    root.dataset.dust = art?.blenderDust || art?.dust ? "sprites" : "canvas";
     root.dataset.sand = art?.ground.painted ? "sprites" : "canvas";
     root.dataset.gate = art?.posts ? "sprites" : "canvas";
     root.dataset.convoy = art?.rivalSuvs ? "sprites" : "none";
@@ -823,7 +833,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
   }) : null;
   resizer?.observe(canvas);
   const dustByLane = new Map([...LANES.map(lane => [lane.id, []]), ["suv", []]]);
-  const addDust = puff => { dustByLane.get(puff.lane)?.push(puff); };
+  const addDust = puff => { dustByLane.get(puff.lane)?.push({ ...puff, birthAlpha: puff.a }); };
   const clearDust = () => { for (const list of dustByLane.values()) list.length = 0; };
   const confetti = [], sparks = [], waves = [], floaters = [];
   const streaks = Array.from({ length: 26 }, (_, i) => ({ x: (i * 211) % W, y: 120 + ((i * 97) % 520), len: 60 + (i * 37) % 140, v: 0.7 + ((i * 13) % 10) / 12 }));
@@ -1609,13 +1619,13 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
   // 絵の砂煙は、走った距離が step m 進むごとに1つ（ぼかしの円は従来どおり毎フレーム）。バーストは数を減らす。
   const puffMarks = new Map();
   const kickedUp = (id, distance, step) => {
-    if (!art?.dust) return true;
+    if (!art?.blenderDust && !art?.dust) return true;
     const mark = Math.floor(distance / step);
     if (puffMarks.get(id) === mark) return false;
     puffMarks.set(id, mark);
     return true;
   };
-  const puffCount = n => art?.dust ? Math.ceil(n / DUST_ART.burst) : n;
+  const puffCount = n => art?.blenderDust || art?.dust ? Math.ceil(n / DUST_ART.burst) : n;
   const laneOf = id => LANES_BY_ID[id];
   // 見た目の位置（モデルはゴールで止まるが、画面では線を越えてからゆっくり速度を落として走り続ける）。
   const coast = (speed, since) => {
@@ -1671,7 +1681,10 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
       const dx = k ? (Math.random() * 2 - 1) * shakeFx.x * reach : 0, dy = k ? (Math.random() * 2 - 1) * shakeFx.y * reach : 0;
       ctx.translate(dx, dy);
       // 揺れで画面の端が空かないよう、ずれた分だけ自分のラクダを軸に拡大して覆う。
-      const zoom = 1 + Math.max(Math.abs(dx) / 320, Math.abs(dy) / 170) + whip * 0.035 + (phase === "goal" && slow > 0 ? 0.05 * Math.min(1, slow) : 0);
+      // ゴール直後だけ、トラック横の低い位置から並走するラクダに寄る。
+      const finishFocus = phase === "goal" && art?.blender ? Math.sin(Math.PI * clamp(goalReal / 1.25, 0, 1)) * (0.16 - duelMix * 0.1) : 0;
+      const zoom = 1 + Math.max(Math.abs(dx) / 320, Math.abs(dy) / 170) + whip * 0.035 + finishFocus
+        + (phase === "goal" && slow > 0 ? 0.05 * Math.min(1, slow) : 0);
       if (zoom > 1) {
         const lane = laneOf("player"), baseX = basePlayerX(), px = baseX + (viewCx() - baseX) * duelMix;
         ctx.translate(px, lane.y); ctx.scale(zoom, zoom); ctx.translate(-px, -lane.y);
@@ -1992,26 +2005,44 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
       ctx.drawImage(image, x - FLAG_ART.poleX * k, FLAG_ART.ground - h, w, h);
     }
   }
-  /** 絵のラクダ（4コマ）とロボット騎手。足元を ground の線に、騎手をコブの後ろにそろえる。 */
+  /** Blender の待機・発進・疾走とロボット騎手。足元・声の輪は従来の座標に合わせる。 */
   function drawCamelSprite(x, y, s, camel, t) {
     const k = s * CAMEL_ART.scale;
-    const frame = camel.speed > 1 ? Math.floor((viewDistance(camel) / CAMEL_ART.stride) * 4) % 4 : 0;
-    const image = art.skins[camel.id]?.[(frame + 4) % 4] || art.camel[(frame + 4) % 4];
+    const distance = viewDistance(camel);
+    const stride = camel.speed > 1 ? Math.floor(distance / CAMEL_ART.stride * 4) : 0;
+    const atlas = art.blender?.skins.get(camel.id);
+    const idle = phase === "countdown" ? (reducedMotion ? 0 : countdownTotal - countdownLeft + LANES.indexOf(laneOf(camel.id)) * 0.14) : null;
+    const pose = atlas ? blenderCamelPose(distance, idle, goTime >= 0 && goTime < 0.55) : null;
+    const frame = ((stride % 4) + 4) % 4;
+    const image = atlas || art.skins[camel.id]?.[frame] || art.camel[frame];
     const iw = CAMEL_ART.width * k, ih = CAMEL_ART.height * k;
     const dx = x - CAMEL_ART.centerX * k, dy = y + 30 * s - CAMEL_ART.ground * k;
     const me = camel.id === "player";
+    const paint = (px, py) => {
+      if (pose) ctx.drawImage(image, pose.sx, pose.sy, pose.sw, pose.sh, px, py, iw, ih);
+      else ctx.drawImage(image, px, py, iw, ih);
+    };
     ctx.save();
-    ctx.fillStyle = "rgba(70,38,12,0.28)"; ctx.beginPath(); ctx.ellipse(x + 22 * s * BODY, y + 31 * s, 66 * s * BODY, 7 * s * BODY, 0, 0, Math.PI * 2); ctx.fill();
+    if (pose) {
+      // 足が伸びるところも地面へ投影し、逆光で伸びる走りの影をつくる。
+      ctx.save();
+      ctx.translate(x, y + 31 * s);
+      ctx.transform(0.9, 0, -0.6, -0.15, 0, 0);
+      ctx.globalAlpha = 0.27;
+      ctx.drawImage(art.blender.shadow, pose.sx, pose.sy, pose.sw, pose.sh, -CAMEL_ART.centerX * k, -CAMEL_ART.ground * k, iw, ih);
+      ctx.restore();
+    }
+    ctx.fillStyle = pose ? "rgba(70,38,12,0.14)" : "rgba(70,38,12,0.28)";
+    ctx.beginPath(); ctx.ellipse(x + 22 * s * BODY, y + 31 * s, 66 * s * BODY, 7 * s * BODY, 0, 0, Math.PI * 2); ctx.fill();
     // ムチの間と声・スタート直後で大きく伸びた時は、自分のラクダの後ろに残像を2つ。
     if (me && !reducedMotion && race && (race.player.whipping || race.player.surge > 1.2 || (goTime >= 0 && goTime < 0.65)) && phase === "race") {
-      for (const [back, alpha] of [[46, 0.16], [24, 0.28]]) { ctx.globalAlpha = alpha; ctx.drawImage(image, dx - back * s, dy, iw, ih); }
+      for (const [back, alpha] of [[46, 0.16], [24, 0.28]]) { ctx.globalAlpha = alpha; paint(dx - back * s, dy); }
       ctx.globalAlpha = 1;
     }
-    ctx.drawImage(image, dx, dy, iw, ih);
-    // 騎手: 鞍の底を背に合わせ、ムチの間は腕を回して前後に揺らす（自分のラクダ）。
-    // 声を押した瞬間は、自分の騎手が鞍の上で跳ねる（鞍の底が軸）。
+    paint(dx, dy);
+    // 騎手の操作アニメーションは描き分けた走りに重ねる。
     const jk = k * JOCKEY_ART.scale * (me && jockeyPop > 0 ? 1 + (FEEL.jockeyPop[0] - 1) * jockeyPop / Math.max(0.01, FEEL.jockeyPop[1]) : 1);
-    const sx = dx + CAMEL_ART.seatX * k, sy = dy + CAMEL_ART.seatY * k;
+    const sx = dx + (pose?.seatX ?? CAMEL_ART.seatX) * k, sy = dy + (pose?.seatY ?? CAMEL_ART.seatY) * k;
     const swing = me ? (race?.player.whipping ? Math.cos((t - whipSince) * 22) * 0.34 : Math.sin(whip * Math.PI * 3) * whip * 0.28) : (camel.whipping ? Math.sin(t * 22) * 0.3 : Math.sin(t * 6 + x) * 0.04);
     ctx.translate(sx, sy); ctx.rotate(-swing);
     ctx.drawImage(art.jockey, -JOCKEY_ART.cx * jk, -JOCKEY_ART.bottom * jk, art.jockey.width * jk, art.jockey.height * jk);
@@ -2316,16 +2347,23 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
   function drawDust(lane) {
     const list = dustByLane.get(lane);
     if (!list?.length) return;
-    const sprites = art?.dust;
+    const sprites = art?.dust, atlas = art?.blenderDust;
     for (let i = 0; i < list.length; i++) {
       const puff = list[i];
       const r = puff.r * puff.s, a = Math.max(0, puff.a);
-      if (sprites) {
-        // 出た時の大きさで小・中・大を決め、消えるまで同じ絵のまま膨らませる（途中で絵が替わると跳ねて見える）。
-        puff.k ??= puff.r < 10 ? 0 : puff.r < 17 ? 1 : 2;
+      if (atlas || sprites) {
         const size = r * DUST_ART.size;
+        const x = puff.x - size * DUST_ART.right, y = puff.y + DUST_ART.ground * puff.s - size * DUST_ART.bottom;
         ctx.globalAlpha = Math.min(1, a * DUST_ART.alpha);
-        ctx.drawImage(sprites[puff.k], puff.x - size * DUST_ART.right, puff.y + DUST_ART.ground * puff.s - size * DUST_ART.bottom, size, size);
+        if (atlas) {
+          const { size: cell, frames } = BLENDER_DUST;
+          const frame = Math.min(frames - 1, Math.floor((1 - a / puff.birthAlpha) * frames));
+          ctx.drawImage(atlas, frame * cell, 0, cell, cell, x, y, size, size);
+        } else {
+          // 元の絵に戻る場合、最初に選んだ大きさの絵を使い続ける。
+          puff.k ??= puff.r < 10 ? 0 : puff.r < 17 ? 1 : 2;
+          ctx.drawImage(sprites[puff.k], x, y, size, size);
+        }
         continue;
       }
       const glow = ctx.createRadialGradient(puff.x, puff.y, 0, puff.x, puff.y, r);

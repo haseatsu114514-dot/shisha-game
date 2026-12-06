@@ -12,9 +12,21 @@ export function saveHeadline(data) {
   return `${badge ? badge + "・" : ""}第${data.chapter || 1}章　DAY ${chapterDay(data)}${time}`;
 }
 
-/** 保存できる場面では、AUTOへの保存成功か明示的な破棄を待ってから場面を終了する。 */
+/** 保存できる場面では、AUTOへの保存成功か明示的な破棄を待ってから場面を終了する。
+ *  保存できない場面では、最後のセーブ以降が残らないことを一度だけ確かめてから戻る（#4871）。 */
 export async function returnToTitle({ current, leave, canSave = () => true }) {
-  if (canSave()) {
+  if (!canSave()) {
+    const choice = await modal({
+      title: "タイトルへ戻りますか？",
+      body: "いまはセーブできない場面です。戻ると、最後にセーブしたところから再開します。",
+      // 縦画面のカーソルは先頭に乗るので、離れない「残る」を先に置く。Escapeでも残る
+      options: [
+        { label: "残る", value: "stay", primary: true, test: "title-leave-stay" },
+        { label: "タイトルへ戻る", value: "leave", test: "title-leave-confirm" },
+      ],
+    });
+    if (choice !== "leave" || !current()) return;
+  } else {
     for (;;) {
       const { saved, conflict } = autoSaveResult({ force: true }); // 寝る時のオートセーブでも、離れる時はその場で書く
       if (saved) break;

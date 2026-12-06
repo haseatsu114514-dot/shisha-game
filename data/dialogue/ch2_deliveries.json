@@ -404,7 +404,7 @@
         {
           "speaker": "kumicho",
           "face": "normal",
-          "text": "あんちゃん、帰りに時間があったら、駅裏の銭湯も見てきな"
+          "text": "あんちゃん、駅裏の『湯処 柚の庭』、寄ってみな。露天もあるでかいスーパー銭湯でさ"
         },
         {
           "speaker": "hajime",
@@ -795,11 +795,12 @@
     },
     {
       "dialogue_id": "remake_ch2_sento_visit",
+      "metadata": { "bg": "res://assets/backgrounds/bg_yuzugaya_sento.png" },
       "lines": [
         {
           "speaker": "",
           "face": "normal",
-          "text": "神崎さんに聞いた銭湯は、駅裏の細い通りにあった。受付から、湯の匂いがする。"
+          "text": "脱衣所を抜けると、高い梁の下に湯船が並んでいた。いちばん奥の壁に、富士山が見える。"
         },
         {
           "speaker": "hajime",
@@ -809,12 +810,13 @@
         {
           "speaker": "",
           "face": "normal",
-          "text": "湯とサウナを自分のペースで巡り、椅子に腰を下ろす。湯上がりの熱が、背中へゆっくり回っていく。"
+          "text": "大浴槽と泡風呂を巡ってから、サウナへ。露天の椅子に座ると、背中の熱がゆっくり抜けていった。"
         }
       ]
     },
     {
       "dialogue_id": "remake_ch2_sento_repeat",
+      "metadata": { "bg": "res://assets/backgrounds/bg_yuzugaya_sento.png" },
       "lines": [
         {
           "speaker": "",
@@ -824,12 +826,12 @@
         {
           "speaker": "",
           "face": "normal",
-          "text": "そのまま椅子へ座る。さっきまで頭の中にあった段取りが、少し遠くなる。"
+          "text": "露天に出て、外気浴の椅子へ。さっきまで頭の中にあった段取りが、少し遠くなる。"
         },
         {
           "speaker": "",
           "face": "normal",
-          "text": "外気浴の椅子は、通りの風が少しだけ入る壁際にある。どこかで、桶の鳴る音がした。"
+          "text": "竹垣の向こうから風が入ってくる。岩風呂の方で、湯が石を伝う音がした。"
         },
         {
           "speaker": "hajime",
@@ -839,7 +841,7 @@
         {
           "speaker": "",
           "face": "normal",
-          "text": "脱衣所の扇風機の前で、瓶の牛乳を一本だけ買った。冷たさが喉を通って、頭の中がすっと静かになる。"
+          "text": "湯上がりに、休憩処で瓶の牛乳を一本買った。冷たさが喉を通って、頭の中がすっと静かになる。"
         },
         {
           "speaker": "hajime",
@@ -850,11 +852,12 @@
     },
     {
       "dialogue_id": "remake_ch2_sento_repeat_b",
+      "metadata": { "bg": "res://assets/backgrounds/bg_yuzugaya_sento.png" },
       "lines": [
         {
           "speaker": "",
           "face": "normal",
-          "text": "番台のおばあさんが、顔を見るなり「また来たね」とタオルを出してくれた。"
+          "text": "受付のおばあさんが、顔を見るなり「また来たね」と貸しタオルを出してくれた。"
         },
         {
           "speaker": "hajime",
@@ -864,17 +867,17 @@
         {
           "speaker": "",
           "face": "normal",
-          "text": "おばあさんは小銭を数えながら「奥のカラン、今日はお湯の出がいいよ」と付け足した。"
+          "text": "おばあさんはタオルを手渡しながら「今なら露天が空いてるよ」と教えてくれた。"
         },
         {
           "speaker": "",
           "face": "normal",
-          "text": "奥のカランは、たしかに勢いがよかった。湯をかぶると、歩き回った足の重さがほどけていく。"
+          "text": "露天に出ると、岩風呂の端が空いていた。足を伸ばすと、歩き回った足の重さがほどけていく。"
         },
         {
           "speaker": "",
           "face": "normal",
-          "text": "帰りがけ、番台から「湯冷めしないようにね」と声が飛んできた。"
+          "text": "帰りがけ、受付から「湯冷めしないようにね」と声が飛んできた。"
         },
         {
           "speaker": "hajime",
@@ -885,6 +888,7 @@
     },
     {
       "dialogue_id": "remake_ch2_sento_repeat_c",
+      "metadata": { "bg": "res://assets/backgrounds/bg_yuzugaya_sento.png" },
       "lines": [
         {
           "speaker": "",
@@ -899,7 +903,7 @@
         {
           "speaker": "",
           "face": "normal",
-          "text": "たまらず外へ出て、水風呂へ沈む。冷たさが肌の上で薄い膜になって、体を包んでいく。"
+          "text": "たまらずサウナ室を出て、すぐ横の青い水風呂へ。冷たさが肌の上で薄い膜になって、体を包んでいく。"
         },
         {
           "speaker": "",
@@ -920,11 +924,12 @@
     },
     {
       "dialogue_id": "remake_ch2_sento_repeat_d",
+      "metadata": { "bg": "res://assets/backgrounds/bg_yuzugaya_sento.png" },
       "lines": [
         {
           "speaker": "",
           "face": "normal",
-          "text": "入口の黒板に、今日の薬湯の名前が白いチョークで書いてあった。"
+          "text": "受付脇の黒板に、今日の露天の替わり湯が白いチョークで書いてあった。"
         },
         {
           "speaker": "",
@@ -955,11 +960,12 @@
     },
     {
       "dialogue_id": "remake_ch2_sento_repeat_e",
+      "metadata": { "bg": "res://assets/backgrounds/bg_yuzugaya_sento.png" },
       "lines": [
         {
           "speaker": "",
           "face": "normal",
-          "text": "サウナ室の前の通路で、熱波師さんが大きなタオルを肩に掛けて休んでいた。"
+          "text": "大浴場のサウナ室の前で、熱波師さんが大きなタオルを肩に掛けて休んでいた。"
         },
         {
           "speaker": "hajime",
@@ -995,6 +1001,7 @@
     },
     {
       "dialogue_id": "remake_ch2_sento_repeat_f",
+      "metadata": { "bg": "res://assets/backgrounds/bg_yuzugaya_sento.png" },
       "lines": [
         {
           "speaker": "",
@@ -1030,11 +1037,12 @@
     },
     {
       "dialogue_id": "remake_ch2_sento_repeat_g",
+      "metadata": { "bg": "res://assets/backgrounds/bg_yuzugaya_sento.png" },
       "lines": [
         {
           "speaker": "",
           "face": "normal",
-          "text": "湯上がり、番台の横の冷蔵庫の前で迷っていると、おばあさんが顔を上げた。"
+          "text": "湯上がり、受付向かいの休憩処で冷蔵ケースをのぞくと、受付のおばあさんが顔を上げた。"
         },
         {
           "speaker": "",
@@ -1070,11 +1078,12 @@
     },
     {
       "dialogue_id": "remake_ch2_sento_repeat_h",
+      "metadata": { "bg": "res://assets/backgrounds/bg_yuzugaya_sento.png" },
       "lines": [
         {
           "speaker": "",
           "face": "normal",
-          "text": "外気浴の椅子で、前に下の段を勧めてくれた常連のおじさんと隣になった。"
+          "text": "露天に並んだ外気浴の椅子で、前に下の段を勧めてくれた常連のおじさんと隣になった。"
         },
         {
           "speaker": "",
@@ -1120,11 +1129,12 @@
     },
     {
       "dialogue_id": "remake_ch2_sento_look",
+      "metadata": { "bg": "res://assets/backgrounds/bg_yuzugaya_sento.png" },
       "lines": [
         {
           "speaker": "",
           "face": "normal",
-          "text": "駅裏で、神崎さんの教えてくれた銭湯を見つけた。暖簾の向こうから、湯上がりの人が出てくる。"
+          "text": "駅裏に『湯処 柚の庭』があった。館内図には大浴場に露天風呂、サウナまで載っている。"
         },
         {
           "speaker": "hajime",

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
+import { CONTINUE_PORTRAIT_STYLE } from '../js/chapters/continue-view.js';
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const storage = new Map();
 const context = vm.createContext({ console, setTimeout, clearTimeout, localStorage: {
@@ -213,7 +214,7 @@ test('settings omit the loading comic preference and players always get comics (
  assert.equal(loading.comicLoadingRequired(),true,'an old saved preference is ignored for players');
 });
 test('settings keep their sections without the developer-facing controls',()=>{
- assert.deepEqual(Array.from(modalArgs.body.children.filter(n=>n.selector==='h4.cfg-heading'),n=>n.text),['セーブ','音','文字と演出']);
+ assert.deepEqual(Array.from(modalArgs.body.children.filter(n=>n.selector==='h4.cfg-heading'),n=>n.text),['音','文字と演出','セーブの引っ越し']); // よく触る順・引っ越しは最後（#4871）
  for(const id of RETIRED_CONTROLS) assert.equal(find(modalArgs.body,id),undefined,id);
  assert.equal(find(modalArgs.body,'cfg-fast-daily'),undefined);
 });
@@ -272,43 +273,32 @@ test('VN refresh keeps the costume on the selected speaker and passes the origin
  vm.runInContext('refreshPortraits()',vnContext);
  assert.deepEqual(calls,[['tsumugi','smile',undefined,'swim'],['minto','serious',undefined,undefined]]);
 });
-// CONTINUE picks its portrait style by coverage (#2524): the new version only when every face of the script has
-// new-version art AND a measured close-up frame (continuePortraitVariants); otherwise the measured classic art.
+// CONTINUE uses the latest standing portrait for both the initial face and later expressions.
 const continueSource=await read('js/chapters/continue-view.js');
-const styleStart=continueSource.indexOf('export function continuePortraitStyle(');
-const styleEnd=continueSource.indexOf('export function continueFraming(',styleStart);
-const styleSource=continueSource.slice(styleStart,styleEnd).replace('export function','function')+';globalThis.continuePortraitStyle=continuePortraitStyle;';
-const initialStart=continueSource.indexOf('  const faces = [...new Set(');
+const initialStart=continueSource.indexOf('  const portrait = portraitInfo(');
 const initialEnd=continueSource.indexOf('  const image =',initialStart);
 const faceStart=continueSource.indexOf('  function face(');
 const faceEnd=continueSource.indexOf('  function reaction(',faceStart);
-function runContinue(manifest){
+function runContinue(){
  const calls=[];
- const ctx=vm.createContext({script:{cues:[{face:'normal'}],reactions:{retry:{faces:['smile']}}},speaker:'sumi',DB:{manifest},portraitInfo(...args){calls.push(args);return null;},root:{dataset:{}}});
- vm.runInContext(styleSource,ctx);
+ const ctx=vm.createContext({CONTINUE_PORTRAIT_STYLE,script:{cues:[{face:'normal'}]},speaker:'sumi',portraitInfo(...args){calls.push(args);return null;},root:{dataset:{}}});
  vm.runInContext(continueSource.slice(initialStart,initialEnd),ctx);
  vm.runInContext(continueSource.slice(faceStart,faceEnd)+';face("smile",false);',ctx);
  return calls;
 }
-const fullNew={portraitVariants:{new:{sumi:{faces:['normal','smile']}}},continuePortraitVariants:{new:{sumi:{normal:{cx:.5,top:.1,size:.2},smile:{cx:.5,top:.1,size:.2}}}}};
-test('CONTINUE uses the new version only when every face and its measured frame exist',()=>{
- assert.deepEqual(runContinue(fullNew),[['sumi','normal','new'],['sumi','smile','new']]);
- assert.deepEqual(runContinue({portraitVariants:{new:{sumi:{faces:['normal']}}},continuePortraitVariants:{new:{sumi:{normal:{}}}}}),[['sumi','normal','classic'],['sumi','smile','classic']],'a missing expression keeps the whole screen classic');
- assert.deepEqual(runContinue({portraitVariants:{new:{sumi:{faces:['normal','smile']}}},continuePortraitVariants:{new:{}}}),[['sumi','normal','classic'],['sumi','smile','classic']],'a missing measured frame keeps the whole screen classic');
- assert.deepEqual(runContinue({}),[['sumi','normal','classic'],['sumi','smile','classic']]);
+test('CONTINUE uses the latest game art for both faces',()=>{
+  assert.deepEqual(runContinue(),[['sumi','normal','latest'],['sumi','smile','latest']]);
 });
 const gameoverSource=await read('js/chapters/gameover.js');
 const warmStart=gameoverSource.indexOf('export function warmGameOver()');
 const warmEnd=gameoverSource.indexOf('\n//',warmStart);
-for(const [style,expected] of [['classic','classic'],['new','new']]){
- const warmCalls=[];
- const warmCtx=vm.createContext({SUMI_CONTINUE_SCRIPTS:[{cues:[{face:'normal'}],reactions:{retry:{faces:['smile']}}}],LOVER_CONTINUE_SCRIPTS:{},state:{lovers:[]},DB:{manifest:{}},
-  scriptFaces:script=>[...new Set([...script.cues.map(c=>c.face),...Object.values(script.reactions).flatMap(r=>r.faces)])],continuePortraitStyle:()=>style,
-  portraitInfo(...args){warmCalls.push(args);return {src:`${style}-image`};},preloadBgm:async()=>{},imageReady:async()=>{}});
- vm.runInContext(gameoverSource.slice(warmStart,warmEnd).replace('export function','function')+';this.warm=warmGameOver;',warmCtx);
- await warmCtx.warm();
- test(`CONTINUE warmup preloads the same ${expected} artwork the screen will show`,()=>assert.deepEqual(warmCalls,[['sumi','normal',expected],['sumi','smile',expected]]));
-}
+const warmCalls=[];
+const warmCtx=vm.createContext({SUMI_CONTINUE_SCRIPTS:[{cues:[{face:'normal'}],reactions:{retry:{faces:['smile']}}}],LOVER_CONTINUE_SCRIPTS:{},state:{lovers:[]},DB:{manifest:{}},
+ scriptFaces:script=>[...new Set([...script.cues.map(c=>c.face),...Object.values(script.reactions).flatMap(r=>r.faces)])],CONTINUE_PORTRAIT_STYLE,
+ portraitInfo(...args){warmCalls.push(args);return {src:`${args[1]}-image`};},preloadBgm:async()=>{},imageReady:async()=>{}});
+vm.runInContext(gameoverSource.slice(warmStart,warmEnd).replace('export function','function')+';this.warm=warmGameOver;',warmCtx);
+await warmCtx.warm();
+test('CONTINUE warmup requests the same artwork the screen displays',()=>assert.deepEqual(warmCalls,runContinue()));
 // The standing image in an intro morph is the current VN portrait, not always classic.
 const transitionSource=await read('js/vn/intro-transition.js');
 const metricStart=transitionSource.indexOf('const STANDING_FACE_X =');
@@ -389,7 +379,7 @@ for(const choice of ['new','classic']) {
   nodes.push(n);return n;
  };
  const ctx=vm.createContext({el:layoutEl,setTimeout,clearTimeout,portraitInfo:(...args)=>{calls.push(args);return data.portraitInfo(...args);},
-  bgUrl:()=>null,makingUrl:()=>null,timeOfDay:()=> 'day',artHeight:()=>20,artImg:()=>layoutEl('img.art'),
+  bgUrl:()=>null,makingUrl:()=>null,timeOfDay:()=> 'day',standHeight:()=>20,standArt:()=>layoutEl('img.art'),artImg:()=>layoutEl('img.art'),
   buildWorkerHoles:()=>({root:layoutEl('div.holes'),show(){},reset(){},prepare:async()=>{}}),
   imageReady:async url=>{loaded.push(url);return true;},sceneArtUrls:()=>[]});
  vm.runInContext(executable(workerScenesSource),ctx);
@@ -415,7 +405,7 @@ const sceneCtx=vm.createContext({});
 vm.runInContext(executable(workerScenesSource)+';this.key=workerSceneKey;',sceneCtx);
 const workerSceneKey=sceneCtx.key;
 const readinessSource=await read('js/craft/readiness.js');
-const readinessCtx=vm.createContext({makingUrl:()=>null,bgUrl:()=>null,faceIconUrl:()=>null,audienceAssetUrls:()=>[],WORKER_SCENES:{},workerSceneKey,bowlArtFiles:()=>[],craftStepSkinUrls:()=>[],
+const readinessCtx=vm.createContext({makingUrl:()=>null,bgUrl:()=>null,faceIconUrl:()=>null,audienceAssetUrls:()=>[],WORKER_SCENES:{},workerSceneKey,bowlArtFiles:()=>[],mountedBowlArtFile:()=>null,craftStepSkinUrls:()=>[],
  portraitInfo:(...args)=>data.portraitInfo(...args)});
 vm.runInContext(executable(readinessSource)+';this.urls=craftAssetUrls;',readinessCtx);
 test('craft readiness warms the same measured worker artwork',()=>{

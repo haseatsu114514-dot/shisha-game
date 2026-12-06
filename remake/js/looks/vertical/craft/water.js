@@ -14,11 +14,11 @@ import { TUTORIAL_STEP_HELP, WATER_LESSON_LINES } from "../../../craft/bench-ui.
 import { speech } from "./tutorial.js";
 
 const ART = imgFileUrl("ui/vertical-craft/");
-// ボトルの絵（ui-bottle-open.webp 540×800）の中の形。inner＝ガラスの内側（底 y=755 から受け口のすぐ下 y=209 まで）。
+// ボトルの絵（ui-bottle-open.webp 540×800）の中の形。inner＝ガラスの内側（底 y=751 から口金の下 y=145 まで）。
 // rest＝注ぐ時の傾き（蛇口の下に口が来る）、drain＝最大の傾き（度）。どちらも押していない間は 0（まっすぐ）に戻る。
 // rim＝受け口の穴の手前の縁（水流はここから下は受け口の陰）
-const BOTTLE = { w: 540, h: 800, cx: 270, base: 755, top: 209, pivot: [270, 340], mouth: [270, 32], rim: 50, rest: 20, drain: -48,
-  inner: "M185 209 L187 223 L186 237 L183 251 L179 265 L173 279 L166 293 L157 307 L146 321 L135 335 L123 349 L114 363 L105 377 L99 391 L93 405 L89 419 L86 433 L84 447 L83 461 L83 475 L83 489 L83 503 L83 517 L82 531 L81 545 L79 559 L77 573 L72 587 L66 601 L58 615 L45 629 L30 643 L20 657 L21 671 L19 685 L20 699 L24 713 L31 727 L44 741 L63 755 L477 755 L496 741 L508 727 L515 713 L519 699 L520 685 L518 671 L520 657 L509 643 L495 629 L482 615 L473 601 L467 587 L463 573 L460 559 L458 545 L457 531 L457 517 L457 503 L457 489 L457 475 L456 461 L455 447 L453 433 L450 419 L446 405 L441 391 L434 377 L426 363 L416 349 L405 335 L393 321 L383 307 L373 293 L366 279 L360 265 L356 251 L354 237 L353 223 L354 209Z" };
+const BOTTLE = { w: 540, h: 800, cx: 270, base: 751, top: 145, pivot: [270, 340], mouth: [270, 32], rim: 49, rest: 20, drain: -48,
+  inner: "M206 145 L210 165 L210 185 L210 205 L203 230 L193 255 L177 280 L162 305 L149 330 L139 355 L132 380 L128 405 L122 430 L121 455 L118 480 L115 505 L114 530 L112 555 L108 580 L101 605 L89 630 L70 655 L41 680 L27 705 L28 725 L43 741 L67 751 L473 751 L498 741 L512 725 L513 705 L500 680 L473 655 L451 630 L439 605 L432 580 L428 555 L425 530 L425 505 L425 480 L422 455 L420 430 L414 405 L408 380 L401 355 L391 330 L379 305 L363 280 L347 255 L337 230 L330 205 L330 185 L330 165 L333 145Z" };
 // 水量（本編の 0〜1）→ 絵の中の水面の高さ。肩の上（水量 0.8）で受け口の下まで満ちる（試作と同じ見せ方）
 const waterY = (w) => BOTTLE.base - w * (BOTTLE.base - BOTTLE.top) * 1.2;
 // ボトルを ang 度傾けた時の、絵の中の点（x, y）の画面上の位置
@@ -77,8 +77,16 @@ export const waterView = {
     ).join("");
     const bottle = el("div.vtc-bottle", { html: `<img class="vtc-sink" src="${ART}ui-sink-faucet.webp" alt="" draggable="false">
       <svg class="vtc-bottle-svg" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><clipPath id="${id}"><path class="vtc-w-clip" d="${inner}"/></clipPath>
-        <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d5dfe0"/><stop offset="0.2" stop-color="#9bb2ba"/><stop offset="1" stop-color="#5b7482"/></linearGradient>
-        <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c3d6db" stop-opacity="0.55"/><stop offset="0.4" stop-color="#fff" stop-opacity="0.92"/><stop offset="1" stop-color="#a8c4cc" stop-opacity="0.65"/></linearGradient></defs>
+        <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f4f1eb" stop-opacity="0.54"/>
+          <stop offset="0.18" stop-color="#c9c7c2" stop-opacity="0.28"/>
+          <stop offset="1" stop-color="#7a7976" stop-opacity="0.38"/>
+        </linearGradient>
+        <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#d4d2ce" stop-opacity="0.55"/>
+          <stop offset="0.4" stop-color="#fff" stop-opacity="0.92"/>
+          <stop offset="1" stop-color="#c2c1bd" stop-opacity="0.65"/>
+        </linearGradient></defs>
         <g clip-path="url(#${id})"><path class="vtc-w-body" fill="url(#${id}g)" d=""/><path class="vtc-w-deep" d=""/>
           <g class="vtc-w-bubbles">${"<circle r=\"0\"/>".repeat(12)}</g>
           <path class="vtc-w-stream in" fill="url(#${id}s)" d=""/><path class="vtc-w-surf" d=""/><path class="vtc-w-level" d=""/></g></svg>
@@ -256,7 +264,7 @@ export const waterView = {
       const overflowing = pouring && wl >= 1;
       if (overflowing || draining && wl > 0 && ang < -4) {
         const side = overflowing ? 1 : -1;
-        const [lipX, lipY] = tiltPoint(BOTTLE.mouth[0] + side * 98, BOTTLE.rim - 10, ang);
+        const [lipX, lipY] = tiltPoint(BOTTLE.mouth[0] + side * 73, BOTTLE.rim - 10, ang);
         const height = Math.max(1, BOTTLE.h - lipY);
         const width = overflowing ? 7 : 3 + 6 * tilt;
         const sway = still ? 0 : 2 * Math.sin(now / 110);

@@ -4,6 +4,26 @@ import assert from 'node:assert/strict';
 import { suite, assertFits } from './support.mjs';
 
 const gift = 'suyaki_hiyori';
+async function assertBowlImage(locator, file, filter = null) {
+  const shown = await locator.evaluate(async n => {
+    const source = n.style.backgroundImage.match(/^url\("([^"]+)"\)$/)?.[1];
+    if (!source) throw new Error('Gift bowl has no image');
+    const image = new Image(); image.src = new URL(source, document.baseURI).href;
+    await image.decode();
+    const box = n.getBoundingClientRect();
+    return { base: document.baseURI, source: image.src, filter: n.style.filter,
+      decoded: image.naturalWidth > 0 && image.naturalHeight > 0,
+      width: box.width, height: box.height };
+  });
+  assert.equal(shown.source, new URL(`img/ui/making/${file}`, shown.base).href);
+  assert(shown.decoded && shown.width > 0 && shown.height > 0, JSON.stringify(shown));
+  if (filter !== null) {
+    const expected = await locator.evaluate((n, value) => {
+      const style = document.createElement('div').style; style.filter = value; return style.filter;
+    }, filter);
+    assert.equal(shown.filter, expected);
+  }
+}
 async function setup(page, answer = 0) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(async answer => {
@@ -218,6 +238,10 @@ await suite('hiyori-hagal', async allCheck => {
       if (shown) await (touch ? appearance.tap() : appearance.click());
       await page.evaluate(() => H.running);
       assert.equal(await page.evaluate(() => H.core.state.equip.bowl), gift);
+      assert.deepEqual(await page.evaluate(() => {
+        const gear = H.data.DB.equipById[H.cs.equip.bowl];
+        return { id: gear.id, family: gear.family, finish: gear.finish };
+      }), { id: gift, family: 'straight', finish: 'midnight' });
       await page.evaluate(() => { H.running = H.steps.stepMix(H.cs); });
       await page.locator('[data-test="mix-plus-peach"]').waitFor();
       for (let n = 0; n < 3; n++) await press('[data-test="mix-plus-peach"]');
@@ -230,8 +254,17 @@ await suite('hiyori-hagal', async allCheck => {
       await press('[data-test="mix-ok"]'); await page.evaluate(() => H.running);
       await page.evaluate(() => { H.running = H.steps.stepPack(H.cs); });
       await page.locator('[data-test="pack-confirm"]').waitFor();
-      const url = await page.locator('.pack-vessel-art > .art').evaluate(n => n.style.backgroundImage);
-      assert.match(url, /bowl_empty_hiyori\.webp/);
+      assert.equal(await page.locator('.pack-vessel-art').getAttribute('data-pack'), 'normal');
+      // 贈り物もstraight共通原型を使い、ひよりのmidnight仕上げはどの詰め方でも保つ。
+      for (const [pack, art] of [['fluffy', 'airy'], ['firm', 'firm'], ['normal', 'normal']]) {
+        await press(`[data-test="opt-${pack}"]`);
+        assert.equal(await page.locator(`.pack-choice[data-test="opt-${pack}"]`).getAttribute('aria-pressed'), 'true');
+        assert.equal(await page.locator('.pack-choice[aria-pressed="true"]').count(), 1);
+        assert.equal(await page.locator('.pack-vessel-art').getAttribute('data-pack'), pack);
+        assert.equal(await page.locator('.pack-vessel-art > .art').count(), 1);
+        await assertBowlImage(page.locator('.pack-vessel-art > .art'), `bowl_packed_clay_${art}.webp`,
+          'saturate(.5) hue-rotate(30deg) brightness(.83)');
+      }
       await assertFits(page, '.pack-vessel-art,.pack-choice,.pack-footer');
       await page.screenshot({ path: `${process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser'}/hiyori-hagal-${device}-pack.png` });
       await (touch ? page.locator('[data-test="pack-confirm"]').tap() : page.locator('[data-test="pack-confirm"]').click());
@@ -260,7 +293,7 @@ await suite('hiyori-hagal', async allCheck => {
       }, variant);
       await page.waitForFunction(() => H.releasePresentation);
       const bowl = page.locator('.mo-gift-bowl'); await bowl.waitFor();
-      assert.match(await bowl.evaluate(n => n.style.backgroundImage), /bowl_empty_hiyori\.webp/);
+      await assertBowlImage(bowl, 'bowl_empty_clay.webp');
       assert.equal(await page.locator('.mo-gift-hero').evaluate(n => Number(getComputedStyle(n).opacity)), 1);
       await assertFits(page, '.mo-gift-bowl,.mo-gift-name');
       const separation = await page.evaluate(() => {

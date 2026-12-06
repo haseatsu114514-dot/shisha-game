@@ -34,7 +34,7 @@ export const packView = {
   tutorial: ({ text, lines, extras }) => text === PACK_HELP ? [
     { target: "bowl", say: "ハガルは葉を入れる器、ボウルとも呼ぶ" }, // 本編の文のまま
     { target: "draw", say: "水で決めた吸い感に、詰め方が加わる" },
-    { target: "cards", say: "ふんわりなら軽く、密に詰めると重い側へ動く" }, // 本編の文のまま
+    { target: "cards", say: "ふんわりなら軽く、密にすると重くなる" }, // 本編の文のまま
     { target: "ok", say: "見比べて決めろ。迷ったらノーマルだ" }, // 本編の brief「詰め方を見比べて決めよう。迷ったらノーマル」をスミさんの口調に
   ] : [
     // ほかの文（練習の「？」など）: 本文は器・札の順、補足の一覧（詰め方ごとの説明）はその札、補足の段落は決定を指す
@@ -75,7 +75,7 @@ export const packView = {
         const cs = sessionAtBench(bench);
         const id = cs?.equip?.bowl;
         const family = DB.equipById[id]?.family;
-        const sharedProfile = family === "phunnel" || family === "straight";
+        const sharedProfile = Boolean(family);
         const choices = [...panel.querySelectorAll(".pack-choice")];
         const confirm = panel.querySelector(".pack-confirm");
         const preview = !choices.length;

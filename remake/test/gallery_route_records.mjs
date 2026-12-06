@@ -81,7 +81,7 @@ storage.clear();
 g.recordGalleryProgress(state);
 assert.deepEqual(read(), {
   clearedChapters: [1], keepsakes: ["minto_first_cheki"],
-  purikura: [{ ...photo, chapterDay: 2 }], routeRecords: {}, completeAnnounced: false,
+  purikura: [{ ...photo, chapterDay: 2 }], routeRecords: {}, floorGuests: {}, completeAnnounced: false,
 });
 unchanged(() => g.recordGalleryProgress(state));
 
@@ -313,6 +313,7 @@ console.log("PASS: explicit route records, strict stage identity, normalization,
   const saveRaw = JSON.stringify({ schema: 22, day: 8, money: 123 });
   const incomingGallery = { clearedChapters: [1, 5], keepsakes: ["minto_first_cheki"],
     purikura: [{ chapter: 1, day: 2, slot: 1, mode: "pair", people: ["hajime", "ageha"], chapterDay: 2 }],
+    floorGuests: { "paper-crown": "王様（自称）" },
     routeRecords: { tsumugi: { becameLover: true, eventsSeen: [1, "2b"], trueEndAsLover: true } }, completeAnnounced: true };
   const incomingCycle = { version: 1, unlocked: true, trueEnds: [{ cycleId: "source", cycle: 1, at: "2026-11-10", loversAtEnd: ["tsumugi"] }],
     highestCycleStarted: 2, carryPackage: { fromCycleId: "source", fromCycle: 1, at: "2026-11-10", data: { money: 777 } },
@@ -333,7 +334,7 @@ console.log("PASS: explicit route records, strict stage identity, normalization,
 
   // 移行先の独立記録は残す。古いファイルで高い周回・通算・パッケージを戻さない。
   data.set(cgKey, JSON.stringify(["cg_destination"]));
-  data.set(gpKey, JSON.stringify({ clearedChapters: [2], routeRecords: {
+  data.set(gpKey, JSON.stringify({ clearedChapters: [2], floorGuests: { "named:adam": "アダム" }, routeRecords: {
     tsumugi: { becameLover: false, eventsSeen: [2], trueEndAsLover: false },
     minto: { becameLover: true, eventsSeen: [1], trueEndAsLover: false } } }));
   const newerPackage = { fromCycleId: "destination", fromCycle: 3, at: "2026-11-11", data: { money: 888 } };
@@ -345,6 +346,7 @@ console.log("PASS: explicit route records, strict stage identity, normalization,
   assert.deepEqual(JSON.parse(data.get(cgKey)), ["cg_destination", "cg_old_run"]);
   const merged = copy(actualGallery.readGalleryProgress()), cycle = copy(actualCycle.readCycleMeta());
   assert.deepEqual(merged.clearedChapters, [1, 2, 5]);
+  assert.deepEqual(merged.floorGuests, { "named:adam": "アダム", "paper-crown": "王様（自称）" });
   assert.deepEqual(merged.routeRecords.tsumugi.eventsSeen, [2, 1, "2b"]);
   assert(merged.routeRecords.minto.becameLover);
   assert.equal(cycle.trueEnds.length, 2); assert.equal(cycle.highestCycleStarted, 4);

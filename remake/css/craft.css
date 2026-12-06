@@ -278,7 +278,6 @@
 .mix-vessel { position: relative; flex: none; width: 300px; height: 332px; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #d5a26012, transparent 70%); }
 .mix-vessel-art { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; }
 .mix-vessel-art > .art { flex: none; }
-.mix-clay-leaves { position: absolute; border-radius: 50%; background-size: 280% auto; background-position: center 18%; }
 .mix-taste { width: 100%; padding: 8px; text-align: center; }
 .mix-taste > b { font-family: "Craft Mincho", var(--font); font-size: 23px; color: #e2c593; letter-spacing: .04em; }
 .mix-taste p { margin: 8px 0; min-height: 50px; font-size: 15px; line-height: 1.7; color: #e4ddd2; }
@@ -499,8 +498,9 @@
 .coal-sprite { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%) rotate(var(--coal-angle, 0deg)); transform-origin: center bottom; pointer-events: none; }
 .coal-sprite > .art { position: absolute; left: 0; bottom: 0; pointer-events: none; image-rendering: auto; }
 .c-red { opacity: var(--red, 0); }
-.c-hot { opacity: var(--hot, 0); filter: brightness(1.10); }
-.c-ash { opacity: var(--ash, 0); filter: grayscale(.95) brightness(.8); }
+.c-hot { opacity: var(--hot, 0); }
+.c-ash { opacity: var(--ash, 0); }
+.c-white { opacity: var(--white, 0); }
 .coal-corners { position: absolute; inset: 0; border: 2px solid #ddd7c077; border-radius: 5px; pointer-events: none; mask-image: linear-gradient(#000 0 15px, transparent 15px calc(100% - 15px), #000 calc(100% - 15px)), linear-gradient(90deg, #000 0 15px, transparent 15px calc(100% - 15px), #000 calc(100% - 15px)); mask-composite: intersect; }
 .coal.pikan .coal-corners { border-color: #fff3bf; filter: drop-shadow(0 0 7px #ffb45c); }
 .coal.pikan .coal-sprite { filter: drop-shadow(0 0 6px #fff0bfbf); }
@@ -1201,9 +1201,9 @@
 .worker-water-level { border-radius: 40% 40% 50% 50% / 18% 18% 62% 62%; overflow: hidden; pointer-events: none; opacity: 1; }
 .worker-water-level[hidden] { display: none; }
 .worker-water-body { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(var(--water-q, 0) * 100%);
-  background: linear-gradient(to top, #2f84a8cc, #4cb0cfc2 55%, #86dcefb0 100%); box-shadow: inset 0 3px 10px #cdf4ff55, inset 0 -6px 12px #0c2a3466; transition: height .35s ease; }
+  background: linear-gradient(to top, #5c5a5455, #ccc9c244 65%, #fffdf780); box-shadow: inset 0 -3px 6px #25241f44; transition: height .35s ease; }
 .worker-water-surface { position: absolute; left: 4%; width: 92%; height: 3px; border-radius: 50%; bottom: calc(var(--water-q, 0) * 100%); transform: translateY(1px);
-  background: linear-gradient(90deg, transparent, #d6f4ffdd 30%, #f2fdffff 50%, #d6f4ffdd 70%, transparent); box-shadow: 0 0 6px #aee6f6aa; opacity: calc(min(1, var(--water-q, 0) * 6)); transition: bottom .35s ease; }
+  background: linear-gradient(90deg, transparent, #e5e1dccc 30%, #fffdf6 50%, #e5e1dccc 70%, transparent); box-shadow: 0 0 4px #efeae455; opacity: calc(min(1, var(--water-q, 0) * 6)); transition: bottom .35s ease; }
 .worker-water { width: 62px; border-radius: 48%; overflow: hidden; opacity: 0; background: radial-gradient(ellipse, #b2b9dd18, #9794c30a 60%, transparent 70%); transition: opacity .15s; }
 .worker-water i { position: absolute; left: var(--bubble-x); bottom: 0; width: 5px; height: 6px; border-radius: 50%; border: 1px solid #e3ebffa6; background: #dbe9ff30; box-shadow: 0 0 4px #9abfff55; }
 .bench-worker[data-draw] .worker-water { opacity: 1; }
@@ -1302,6 +1302,7 @@
 /* 状態の読み上げだけ残す。注意書きや別ウインドウは表示しない（TH71）。 */
 .pull-draw-status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pull-serve-status { color: #d8c9e6; font-size: .8em; line-height: 1.1; }
+.pull-btns .btn.lesson-serve-cue:not(:focus-visible) { outline: 2px solid #e3ab54; outline-offset: 2px; }
 .pull-btns [data-test="pull-serve"]:has(.pull-serve-status:not([hidden])) {
   display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px;
 }
