@@ -443,7 +443,7 @@
 .vtc[data-step="heat"] .vtc-veil { top: calc(100% - var(--cp) - 12.2 * var(--u) - var(--safe-b)); }
 .vtc-heat-pic, .vtc-coal-up { position: absolute; inset: 0; }
 /* はじめ（背景なしの人物）。コンロが点くと、下から熱の明かりが差す */
-.vtc-coal-hero { --hw: min(calc(100 * var(--u)), calc((100cqh - var(--cp) - 11.8 * var(--u)) * 0.89)); position: absolute; left: calc(50% - 2.9 * var(--u)); top: calc(2.0 * var(--u)); width: var(--hw); aspect-ratio: 2 / 3; transform: translateX(-50%); }
+.vtc-coal-hero { --hw: min(calc(100 * var(--u)), calc((100cqh - var(--cp) - 11.8 * var(--u)) * 0.89)); position: absolute; left: calc(50% - 2.9 * var(--u)); top: calc(2.0 * var(--u)); width: var(--hw); aspect-ratio: 500 / 281; transform: translateX(-50%); }
 .vtc-coal-hero > img { position: absolute; left: 0; top: 0; width: 100%; max-width: none; height: auto; filter: drop-shadow(0 var(--u) calc(2 * var(--u)) #000a) brightness(0.86); transition: filter 0.8s; transform-origin: 50% 32%; animation: vtc-hero-breathe 6.4s ease-in-out infinite; }
 @keyframes vtc-hero-breathe { 50% { translate: 0 -0.28%; scale: 1.005; } }
 .vtc-coal-up.on .vtc-coal-hero > img { filter: drop-shadow(0 var(--u) calc(2 * var(--u)) #000a) brightness(1.04); }
