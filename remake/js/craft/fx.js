@@ -158,7 +158,7 @@ export function impact(host, kind, { x = "50%", y = "50%", color, zoomNode = hos
 
 // 作業風景のはじめの口の位置（絵の幅・高さに対する割合）。吸い出しの絵（craft/worker-scenes.js の pull＝構えている姿・
 // inhale＝吸っている姿。assets/ui/making/hajime_craft_pull_rest.png・hajime_craft_pull.png）で測った値。絵を差し替えたら測り直す
-const WORKER_MOUTH = Object.freeze({ pull: [.457, .39], inhale: [.46, .392] });
+const WORKER_MOUTH = Object.freeze({ pull: [.457, .39], inhale: [.494, .296] });
 
 /**
  * 作業風景のはじめの口元。見えている工程の絵（.worker-action。data-scene が工程の名前）と、上の口の位置から出す。
