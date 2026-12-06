@@ -29,7 +29,7 @@ export function runawayHeat(at, roll = Math.random()) {
 const HAZARD_DEFS = `<defs><pattern id="runaway-hazard" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#f5c518"/><rect width="5" height="10" fill="#141414"/></pattern></defs>`;
 
 export function runawaySectors(cells, count, sector, point, radius, design = "a") {
-  const symbol = design === "b" ? "✕" : design === "c" ? "⚡" : design === "f" ? "⚠" : design === "d" || design === "e" ? "" : "!";
+  const symbol = design === "b" ? "✕" : design === "c" ? "⚡" : design === "f" ? "⚠" : design === "e" ? "" : "!";
   const body = cells.map((i, order) => {
     const from = i / count, to = (i + 1) / count;
     const [x, y] = point((from + to) / 2, radius);
