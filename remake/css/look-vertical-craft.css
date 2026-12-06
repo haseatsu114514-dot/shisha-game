@@ -757,7 +757,8 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 .vtc-dodge-input .dodge-action[aria-pressed=true] { box-shadow:0 0 0 calc(.28 * var(--u)) #e2c281, var(--vt-pad-shadow); }
 .vtc-dodge-input .dodge-action:disabled { opacity:.62; }
 .vtc-dodge-input .dodge-action .refresh-copy { font:inherit; }
-.vtc-dodge-input .dodge-refresh .refresh-copy { font-size: .88em; }
+.vtc-dodge-input .dodge-refresh .refresh-copy { font-size: .78em; }
+.vtc-dodge-input .dodge-refresh .vtc-dodge-icon { width: 42%; }
 .vtc-dodge-icon { display:block; width:49%; height:auto; line-height:0; }
 .vtc-dodge-icon svg { width:100%; }
 .vtc-dodge-icon :is(circle:not(.gl-heart),.gl-ring,.gl-ticks,.gl-arc,.gl-arc2) { fill:none; stroke:currentColor; stroke-width:4; }
