@@ -251,7 +251,7 @@ export class FloorScene {
     // 心得の盤: 「盤のスキルあり」は店番に効くものを全部。ほかは、1台表示で縦の盤に灯したマス（無ければ盤なし）。本編はセーブの盤
     const lit = main ? main.boardNodes || [] : opts.skills ? FLOOR_NODES : !this.phone.fixed ? this.phone.boardPlay?.g.nodes : null;
     this.perks = this.tutorial ? null : main ? main.floorPerks || null : lit?.length ? growthFloorPerks({ growth: { nodes: lit } }) : null;
-    // ミックス案の数（VPM21）: はじめは4つ。心得の盤で6つまで開く。どのマスで開くかは決まっていないので、試作では仮に、店番のスキルを灯した数で開く
+    // ミックス案の数（VPM21）: はじめは4つ。店番スキル（K27〜K30）を1つ灯すと5枠目、2つで6枠目が開く（2026-12-06 オーナー決定で正式化）
     const litSkills = lit ? FLOOR_SKILL_IDS.filter((id) => lit.includes(id)).length : 0;
     this.handSize = this.tutorial ? HAND_BASE : Math.min(HAND_MAX, HAND_BASE + litSkills);
     this.held = { rare: null, guests: [] };
@@ -293,7 +293,8 @@ export class FloorScene {
 
   /** 営業を作る。本編の規則をそのまま呼び、試作だけの決まり（ミックス案の数・評判で来る客・客の呼び名・好きな席に座る）は「店の差し替え」で渡す。
    *  評判で来る客（VPM20・VPM27）: 客の並びのうしろに3人足しておく。店の評判（積み上げ）が 25・50・75 に届いている分は、はじめから来る。
-   *  届いていない分は来店の列から外して取っておき、営業の途中で届いたら列へ戻す。本編の人物（レア客）は、評判10から（届いていなければ取っておく）。
+   *  届いていない分は来店の列から外して取っておき、営業の途中で届いたら列へ戻す。本編の人物（レア客）は、シフト開始時点の評判10以上で解放される
+   *  （開始時点で届いていなければ、その営業には来ない。営業中に届いても解放しない。2026-12-06 オーナー決定）。
    *  その人が入れ替わった3人めの客の刻みには、足した1人めが来る（もとの客足は減らさない）。?visitor=adam で、来る人物を指定できる。 */
   makeNight(seed, opts) {
     const { main } = this;
@@ -301,7 +302,7 @@ export class FloorScene {
       || (main ? pickNight(opts.level, seed, { rainy: main.rainy, daytime: !main.night, venue: this.venue }) : this.venue.nights.usual);
     const asked = this.phone.fixed || main ? null : new URLSearchParams(location.search).get("visitor");
     const pool = this.view.visitors;
-    // 本編: 遊びに来る人は本編の抽選（面識・好感度・章・心得の盤）で決まった人。店の評判が10に届くまでは取っておく（試作の決まり）
+    // 本編: 遊びに来る人は本編の抽選（面識・好感度・章・心得の盤）で決まった人。解放の判定はシフト開始時点の評判で行う
     const visitor = main ? main.visitor || null : opts.visitor ? (pool.includes(asked) ? asked : pool[seed % pool.length]) : null;
     const singles = def.cast.filter((kind) => this.venue.guests[kind].party === 1);
     let n = 0, thirdAt = null; // 本編の人物は、3人めの客と入れ替わる（本編の決まり）
@@ -321,9 +322,11 @@ export class FloorScene {
     const rare = ids.find((id) => s.guests[id].charId) || null;
     this.held = { rare, guests: rare ? extras.slice(1) : extras };
     this.held.guests.splice(0, Math.floor(this.repStart / REP_STEP)); // もう届いている分は、はじめから来る
-    if (this.repStart >= REP_RARE) this.held.rare = null;
+    if (this.repStart >= REP_RARE) this.held.rare = null; // 開始時点で評判10以上なら解放（この営業の抽選対象に入る）
     const hold = new Set([this.held.rare, ...this.held.guests].filter(Boolean));
     s.upcoming = s.upcoming.filter((id) => !hold.has(id)).sort((a, b) => s.guests[a].arrive - s.guests[b].arrive);
+    // 開始時点で未解放のレア客は、この営業には来ない（営業中の評判到達では解放しない）ので、保留にも残さない
+    if (this.repStart < REP_RARE) this.held.rare = null;
     return s;
   }
 
@@ -972,12 +975,12 @@ export class FloorScene {
     this.saveRep();
     this.pop(tableId, `評判 ＋${gain}`, "rep");
     this.fly(tableId);
-    if (before < REP_RARE && this.rep >= REP_RARE && this.held.rare) { this.repCome(this.held.rare, true); this.held.rare = null; }
+    // レア客の解放はシフト開始時点の評判だけで判定する（営業中の到達では解放しない）ため、ここでは戻さない
     if (Math.floor(this.rep / REP_STEP) > Math.floor(before / REP_STEP) && this.held.guests.length) this.repCome(this.held.guests.shift(), false);
     this.syncRep(true);
   }
 
-  /** 評判が届いた: 取っておいた客を、来店の列へ戻す（rare＝本編の人物）。ラストオーダーの後は来ない（次の営業から）。 */
+  /** 評判が届いた: 取っておいた客足分の客を、来店の列へ戻す。ラストオーダーの後は来ない（次の営業から）。レア客は開始時点の判定のみで、ここでは戻さない。 */
   repCome(id, rare) {
     const s = this.s;
     if (s.done || s.length - s.t < this.rules.lastCall + 4) { this.log("店の評判が上がりました"); return; }
@@ -1390,7 +1393,7 @@ export class FloorScene {
   /** 開店前の札: 店の評判（これまでに積んだ分）と、その効き目。 */
   repNoteHtml() {
     const guests = Math.min(3, Math.floor(this.repStart / REP_STEP)), rare = this.repStart >= REP_RARE;
-    const effect = [guests ? `客足 ＋${guests}` : "", rare ? "レア客が来る" : ""].filter(Boolean).join("・");
+    const effect = [guests ? `客足 ＋${guests}` : "", rare ? "レア客が来るかも" : ""].filter(Boolean).join("・");
     // 増え方は文で書かず、満足の顔の印と数で見せる（◎の顔 ＋2・○の顔 ＋1 → 客足が増える。2026-12-02 オーナー「文字が多すぎになるのは避けたい　アイコンとかでわかりやすく」）
     const key = `<span class="fl-repkey" aria-label="◎で＋${REP_GAIN.best}、○で＋${REP_GAIN.good}。積み上がるほど、お客さんが増える">`
       + `<img src="${this.art(MOOD_ART.max)}" alt="">＋${REP_GAIN.best}<img src="${this.art(MOOD_ART.good)}" alt="">＋${REP_GAIN.good}<i>→</i>${this.kit.icon("guest")}＋</span>`;
