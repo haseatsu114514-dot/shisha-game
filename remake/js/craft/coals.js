@@ -24,6 +24,7 @@ const COAL_SPECS = {
   dense_cube_charcoal: { gentle: false, power: 1.13, response: 1.12, width: 0.96, burnRisk: 2.5, smoke: 2, cool: .74, steam: 1.08 },
 };
 const coalSpec = (type) => COAL_SPECS[type] || COAL_SPECS.flat_charcoal;
+export const coalShape = type => coalSpec(type).gentle ? "flat" : "cube";
 export function coalTypes(cs, count = coalCount(cs)) {
   const base = Object.hasOwn(COAL_SPECS, cs.equip?.charcoal ?? "") ? cs.equip.charcoal : "flat_charcoal";
   return Array.from({ length: count }, (_, i) => cs.coalTypes?.[i] || base);

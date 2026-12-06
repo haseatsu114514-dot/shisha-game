@@ -2,14 +2,10 @@
 // 絵が無い景品（小物・絵が未制作の台）は、賞の色のリボンを掛けた箱（景品の包み）にする。
 import { el } from "../core/util.js";
 import { DB, img } from "../core/data.js";
+import { TOURNAMENT_STAND } from "../core/scene-art.js";
 import { flavorPackageArt } from "./shop.js";
 import { SHOP_EQUIPMENT_ART } from "./shop-equipment-art.js";
 import { COAL_BOX_ART } from "./coal-box-art.js";
-
-// 自室に置く台の絵（core/scene-art.js と同じ採用済みの原画）。[ファイル, 見せる範囲, 原画の大きさ]
-const RIG_ART = {
-  home_rig_pro: ["shisha_home_pro.png", [280, 21, 464, 1489], [1024, 1536]],
-};
 
 /** 原画の box の範囲だけを、size の正方形に収めて見せる */
 function windowImg(url, [x, y, w, h], [fullW, fullH], size) {
@@ -46,8 +42,10 @@ export function prizeArt(prize, size = 220) {
     // 炭は箱で当たる（COAL06）ので、店と同じ箱の絵
     const shop = COAL_BOX_ART[prize.equipId] || SHOP_EQUIPMENT_ART[DB.equipById?.[prize.equipId]?.art || prize.equipId];
     if (shop) return windowImg(shop.url, shop.box, shop.size, size);
-    const rig = RIG_ART[prize.equipId];
-    if (rig) return windowImg(img(`ui/scene_props/${rig[0]}`), rig[1], rig[2], size);
+    if (prize.equipId === "home_rig_pro") {
+      const { file, crop, size: canvas } = TOURNAMENT_STAND;
+      return windowImg(img(`ui/scene_props/${file}`), crop, canvas, size);
+    }
     return giftBox();
   }
   if (prize.type === "flavor" && prize.flavorId) return leaf(prize.flavorId, size) || giftBox();

@@ -4,6 +4,7 @@ import { DB } from "../core/data.js";
 import { flavorFamily, mixMasteryProfile } from "../core/flavor-mastery.js";
 import { leafDamageRatio, LEAF_DAMAGE } from "./flavor-life.js";
 import { coalCount, coalWarmth } from "./coals.js";
+import { matchingEquipmentStyle } from "./equipment-style.js";
 
 // 基準帯は互換用の読み取り専用定数。一台の配合で上書きしない。
 /** 本番の適温帯と採点の最適温帯にかかる幅の倍率。IDEAL・OPTIMAL は温度計を写すための基準。 */
@@ -314,39 +315,39 @@ const flatThreePower = coalWarmth({ equip: { charcoal: "flat_charcoal" } }).powe
 export const EQUIP_THERMAL_SPECS = Object.freeze({
   ...Object.fromEntries(SHAPE_IDS.map(shape => {
     const spec = hagalSpec({ shape, grade: "C" });
-    return [spec.id, Object.freeze({ ...spec, type: "bowl", warmup: `容量${spec.capacity}g`, hold: `示温釉・${spec.quirk}`,
+    return [spec.id, Object.freeze({ ...spec, type: "bowl", bowlType: "straight", warmup: `容量${spec.capacity}g`, hold: `示温釉・${spec.quirk}`,
       summary: `自分で挽いた雲窯の器。熱で藍から朱へ色が移る示温釉で、蒸らし温度の目安が洞察★${spec.insightBonus}つ分細かく読める。${spec.quirkNote}。` })];
   })),
   silicone_bowl: Object.freeze({
-    id: "silicone_bowl", type: "bowl", capacity: 12, widthFactor: 1.00,
+    id: "silicone_bowl", type: "bowl", bowlType: "phunnel", capacity: 12, widthFactor: 1.00,
     steamRate: .94, pullRate: .84,
     warmup: "標準（12g）", hold: "標準（基準）",
-    summary: "熱が均一に回り焦げにくい初期ボウル。まずはこれで適温帯の感覚を掴みやすい。",
+    summary: "中央1穴のシリコン製ファンネル。熱が穏やかに入り、適温帯の感覚を掴みやすい。",
   }),
   hagal_80beat: Object.freeze({
-    id: "hagal_80beat", type: "bowl", capacity: 15, widthFactor: 1.08,
+    id: "hagal_80beat", type: "bowl", bowlType: "phunnel", capacity: 15, widthFactor: 1.08,
     steamRate: 1.05, pullRate: 1.08,
     warmup: "やや穏やか（15g）", hold: "高め（味+12・持続+9）",
     summary: "中央1穴のファンネル構造。シロップが落ちず適温帯が+8%広がり、味の厚みと持ちも伸びる。",
   }),
   nightside_premier_hagal: Object.freeze({
-    id: "nightside_premier_hagal", type: "bowl", capacity: 15, widthFactor: 1.12,
+    id: "nightside_premier_hagal", type: "bowl", bowlType: "phunnel", capacity: 15, widthFactor: 1.12,
     pullRate: .82, coolingRate: .90, wobbleRate: .55,
     warmup: "やや穏やか（15g）", hold: "高め（味+12・持続+9）",
     summary: "適温帯が+12%広がる精密ファンネルボウル。繊細なミックスでも温度を保ちやすい。",
   }),
   kumogama_phunnel: Object.freeze({
-    id: "kumogama_phunnel", type: "bowl", capacity: 16, widthFactor: 1.10,
+    id: "kumogama_phunnel", type: "bowl", bowlType: "phunnel", capacity: 16, widthFactor: 1.10,
     steamRate: .98, pullRate: .97, coolingRate: .92,
     warmup: "やや穏やか（16g）", hold: "高め（味+16・持続+12）",
     summary: "背の高い中央の筒でシロップが葉の下へ落ちにくいファンネル。適温帯が+10%広がり、16gまで詰められる。",
   }),
   suyaki_hagal: Object.freeze({
-    id: "suyaki_hagal", type: "bowl", capacity: 20, widthFactor: 0.90,
+    id: "suyaki_hagal", type: "bowl", bowlType: "straight", capacity: 20, widthFactor: 0.90,
     steamRate: .90, pullRate: .90, coolingRate: .78,
     warmup: "ゆっくり（大容量20g）", hold: "最大（味+32・持続+24）",
     fitNote: "タヌキッシュリッド装着不可（ロートスHMD／アマバースト等を使用）",
-    summary: "伝統的な素焼き（クレイトップ）。適温帯は-10%狭まり温まりも遅いが、芯まで温まると圧倒的な味の深みが出る。",
+    summary: "底に5穴あるストレートハガル。適温帯が10%狭く、芯まで温めると厚みのある味を出せる。",
   }),
   lotos_hagal: Object.freeze({
     id: "lotos_hagal", type: "hms", widthFactor: 1.00, stabilityBonus: 2,
@@ -362,19 +363,19 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
   tanukish_lid: Object.freeze({
     id: "tanukish_lid", type: "hms", widthFactor: 1.08, stabilityBonus: 5,
     placementRate: 1.30,
-    fitNote: "素焼き20gを除くボウル",
+    fitNote: "20gのストレートハガルを除くボウル",
     summary: "ロートスより適温帯が8%広く、熱安定が3高い。",
   }),
   winkwink_hagal: Object.freeze({
     id: "winkwink_hagal", type: "hms", widthFactor: 1.05, stabilityBonus: 4,
     steamRate: .94, pullRate: .94, coolingRate: .82, exchangeTime: 1.45,
-    fitNote: "素焼き20g含む全ボウル対応",
-    summary: "素焼きにも載る大型タヌキッシュ。適温帯は基準より5%広く、熱安定を+4補正する。",
+    fitNote: "全ボウル対応",
+    summary: "20gのストレートにも載る大型タヌキッシュ。適温帯は基準より5%広く、熱安定を+4補正する。",
   }),
   amaburst_hms: Object.freeze({
     id: "amaburst_hms", type: "hms", widthFactor: 0.88, stabilityBonus: 0,
     steamRate: 1.08, pullRate: 1.15,
-    fitNote: "素焼き20g含む全ボウル対応",
+    fitNote: "全ボウル対応",
     summary: "適温帯は基準より12%狭い。熱安定の補正は0。",
   }),
   dr_kemuri_proto_hmd: Object.freeze({
@@ -413,7 +414,8 @@ function bowlSpec(id) {
 export function handlingFactor(cs, key) {
   if (!usesCraftEquipment(cs)) return 1;
   const equip = cs.equip;
-  return (bowlSpec(equip?.bowl)?.[key] ?? 1) * (EQUIP_THERMAL_SPECS[equip?.hms]?.[key] ?? 1);
+  const style = matchingEquipmentStyle(DB.equipById[equip?.bowl], DB.equipById[equip?.hms]);
+  return (bowlSpec(equip?.bowl)?.[key] ?? 1) * (EQUIP_THERMAL_SPECS[equip?.hms]?.[key] ?? 1) * (style?.heat[key] ?? 1);
 }
 
 export function equipSpecOf(id, pieces) {

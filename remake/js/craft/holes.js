@@ -1,7 +1,9 @@
 // アルミ穴あけ BATTLE（master_spec 第2部 §1）
 // テンプレートの配置を選び、光る目印の近くだけを動く針が重なった瞬間に押して刺す（#2937 案1）。
 // 押している長さで刺し加減が変わり、穴の大きさに差が出る（#2937 案5）。
-// メイン評価は均等度。実際の穴数・リング配置を後工程の熱へ渡す。
+// 最初の穴を基準に位置と大きさの再現精度を採点。実際の穴数・リング配置を後工程の熱へ渡す。
+import { updateDrawGauge } from "./draw-gauge.js";
+import { drawFeel, drawResistance, lightDrawLesson } from "./draw-feel.js";
 import { el, sleep, clamp, rand } from "../core/util.js";
 import { createCraftClock } from "./clock.js";
 import { countdown } from "../core/ui.js";
@@ -16,9 +18,10 @@ import { artImg } from "./art.js";
 import { sparks, burstFlash, shockRing, fxMode } from "./fx.js";
 
 import { RINGS, circularAngleDistance, templateComplete, evaluateFoil, liveFoilProgress, usesFoil, skippedFoilResult,
-  NEEDLE, needleHalfArc, needleOffset, referenceDegrees, HOLE_SIZES, pressDepth, pressLimit } from "./holes_logic.js";
-import { HOLE_TEMPLATES, DEFAULT_HOLE_TEMPLATE, availableHoleTemplates, ringsForTemplate, templateCountsLabel } from "./holes_templates.js";
+  bowlFoilFit, effectiveOpenings, foilHeatProfile, HOLE_SIZES, NEEDLE, needleHalfArc, needleOffset, referenceDegrees, pressDepth, pressLimit } from "./holes_logic.js";
+import { HOLE_TEMPLATES, DEFAULT_HOLE_TEMPLATE, LIGHT_HOLE_TEMPLATE, availableHoleTemplates, ringsForTemplate, templateCountsLabel } from "./holes_templates.js";
 import { stepVent } from "./steps.js";
+import { equipSpecOf } from "./temperature-model.js";
 import { craftStageEnabled } from "./stage-layout.js";
 import { holePatternMark } from "./choice-marks.js";
 import { renewalCraft } from "../core/craft-version.js";
@@ -26,7 +29,7 @@ import { assistEffect } from "./retry-assist-level.js";
 export { RINGS } from "./holes_logic.js";
 /**
  * 穴あけの手触りの調整値（CRN・P8）。試遊ページの ?tune=holes.timeLimit:40 で差し替えて試せる。
- * timeLimit: 時間評価の秒（レッスンは lessonTimeLimit）／perfectDeg・goodDeg: EXCELLENT・GOOD の判定幅（基準角の度）。
+ * timeLimit: 目安の秒（レッスンは lessonTimeLimit）／perfectDeg・goodDeg: EXCELLENT・GOOD の判定幅（基準角の度）。
  * perfectDeg は 3.6 → 2.4（#4874・オーナー「エクセレント判定がまだ甘い」）。針が目印を通る時間幅は ±0.096 秒 → ±0.064 秒（針は基準角 15° を 0.4 秒で動く）。GOOD の 11 は変えない
  * lessonSlow・lessonPerfect・lessonGood: レッスンで針をゆっくり・幅を広くする倍率
  */
@@ -42,8 +45,11 @@ const holePosition = (a, r) => ({
 
 function previousFoil(cs, templates) {
   const foil = cs.preparation?.previous?.foil;
-  const template = templates.find(t => t.id === foil?.templateId);
+  let template = templates.find(t => t.id === foil?.templateId);
   if (!template || !Number.isFinite(foil.elapsed) || foil.elapsed < 0 || !Array.isArray(foil.rings)) return null;
+  if (template.id === LIGHT_HOLE_TEMPLATE && foil.rings.map(ring => ring?.holes?.length).join(",") === "12,16,8") {
+    template = { ...template, counts: { outer: 12, middle: 16, inner: 8 } };
+  }
   const rings = ringsForTemplate(template);
   if (foil.rings.length !== rings.length || !rings.every((ring, i) => {
     const saved = foil.rings[i];
@@ -55,22 +61,28 @@ function previousFoil(cs, templates) {
 }
 
 async function chooseTemplate(panel, cs, freshPhases) {
+  const lightLesson = lightDrawLesson(cs);
   // Saved sessions keep their captured choices and selected legacy layout.
   const available = cs.availableHoleTemplateIds || availableHoleTemplates().map(template => template.id);
   const templates = HOLE_TEMPLATES.filter(template => available.includes(template.id) || template.id === cs.holeTemplateId);
   let selected = templates.find((template) => template.id === cs.holeTemplateId)
     || templates.find((template) => template.id === DEFAULT_HOLE_TEMPLATE) || templates[0];
-  const previous = previousFoil(cs, templates.filter(template => available.includes(template.id)));
+  const previous = lightLesson ? null : previousFoil(cs, templates.filter(template => available.includes(template.id)));
+  if (lightLesson && autoSkill()) selected = templates.find(template => template.id === LIGHT_HOLE_TEMPLATE) || selected;
   let recalled = !!previous && !!cs.preparation.reuseFoil;
   if (recalled) selected = previous.template;
   const redo = new Set();
   const preview = el("div.foil.ht-preview", { role: "img", dataset: { test: "hole-preview" } });
   const counts = el("div.ht-counts", { dataset: { test: "hole-template-counts" } });
   const note = el("small.ht-note");
-  const description = el("p.ht-description", { "aria-live": "polite" });
+  const lesson = lightLesson ? el("p.ht-lesson-coach", { role: "status" }) : null;
+  const drawStat = el("span.ht-draw"), heatStat = el("span.ht-heat"), fitStat = el("span.ht-fit");
+  const stats = el("div.ht-description", { role: "status" }, [drawStat, heatStat, fitStat]);
+  const bowlType = equipSpecOf(cs.equip?.bowl)?.bowlType;
+  const bowlLabel = { phunnel: "ファンネル", straight: "ストレート" }[bowlType];
   const illustrated = craftStageEnabled() && !renewalCraft(cs);
   const choices = templates.map((template) => {
-    const button = el("button.btn.ht-option", { dataset: { test: `hole-template-${template.id}` } }, [
+    const button = el("button.btn.ht-option", { dataset: { test: `hole-template-${template.id}`, recommended: String(lightLesson && template.id === LIGHT_HOLE_TEMPLATE) } }, [
       illustrated ? holePatternMark(ringsForTemplate(template)) : null,
       el("span.btn-label", { text: template.label }),
     ]);
@@ -91,17 +103,22 @@ async function chooseTemplate(panel, cs, freshPhases) {
   const help = el("details.ht-help", [
     el("summary", { text: "配置と熱の回り方" }),
     illustrated ? counts : null,
-    el("p", { text: "どちらも24穴。外周に集中させると温度が安定し、中周にも開けると吸い方で温度を動かしやすい" }),
+    el("p", { text: "穴が少ないほど熱がこもる。外周に寄せるとファンネルは熱が安定し、ストレートは熱が偏りやすい" }),
     illustrated ? note : null,
   ]);
   const title = el("b.ht-title", { text: illustrated ? "穴の配置" : "穴あけテンプレート" });
   panel.append(el(illustrated ? "div.holes.hole-chooser" : "div.holes", [
     el("div.hr-stage", [preview]),
     el("div.ht-side", illustrated ? [
-      el("div.hole-chooser-scroll", [title, reuse, editHint, ...choices, description, help]), start,
-    ] : [title, reuse, editHint, ...choices, counts, description, help, note, start]),
+      el("div.hole-chooser-scroll", [title, reuse, editHint, ...choices, stats, lesson, help]), start,
+    ] : [title, reuse, editHint, ...choices, counts, stats, lesson, help, note, start]),
   ]));
   function updateStart() {
+    if (lesson) {
+      start.disabled = selected.id !== LIGHT_HOLE_TEMPLATE;
+      lesson.textContent = start.disabled ? "軽めの注文だったな。今日は穴が多い「中心入り36穴」でいくぞ"
+        : "それでいこう。外周から順に、同じ加減で開けるぞ";
+    }
     startLabel.textContent = recalled ? (redo.size ? "選んだ穴を開け直す" : "この配置で進む")
       : illustrated ? "穴あけを始める" : "この配置で穴あけを始める";
   }
@@ -137,6 +154,7 @@ async function chooseTemplate(panel, cs, freshPhases) {
           else redo.add(key);
           button.setAttribute("aria-pressed", String(redo.has(key)));
           updateStart();
+          previewDraw();
         });
         plane.append(button);
       }
@@ -147,7 +165,27 @@ async function chooseTemplate(panel, cs, freshPhases) {
     updateStart();
     counts.textContent = templateCountsLabel(selected);
     note.textContent = `計${Object.values(selected.counts).reduce((sum, count) => sum + count, 0)}穴。熱の広がりは配置でも変わる`;
-    description.textContent = selected.description;
+    previewDraw();
+  }
+  function previewDraw() {
+    // 呼び出した穴は実際の径、開け直しと新規の目印は標準の小穴で予想する。
+    const holes = { outer: 0, middle: 0, ...selected.counts, total: Object.values(selected.counts).reduce((sum, n) => sum + n, 0) };
+    if (recalled) {
+      const sizes = { small: 0, wide: 0, large: 0, shallow: 0 };
+      previous.foil.rings.forEach((ring, i) => ring.holes.forEach(hole => {
+        const depth = redo.has(`${i}:${hole.k}`) ? "small" : depthOf(hole.size);
+        sizes[depth]++;
+      }));
+      holes.holeSizes = sizes;
+    }
+    const { warmup } = foilHeatProfile(holes);
+    drawStat.textContent = `吸い感：${drawFeel({ holes })}`;
+    heatStat.textContent = `熱：${warmup > 1.015 ? "上がりやすい" : warmup < .985 ? "上がりにくい" : "標準"}`;
+    const fit = bowlFoilFit(holes, bowlType);
+    fitStat.dataset.fit = fit > 0 ? "good" : fit < 0 ? "poor" : "neutral";
+    fitStat.textContent = `相性：${fit > 0 ? "＋" : fit < 0 ? "−" : "標準"}${bowlLabel ? `（${bowlLabel}）` : ""}`;
+    updateDrawGauge(benchRoot(cs)?.querySelector(".draw-feel-gauge"), drawResistance({ ...cs, holes: null }),
+      drawResistance({ ...cs, holes }));
   }
   draw();
   await new Promise((resolve) => {
@@ -203,9 +241,9 @@ export async function runHoles(cs) {
   root?.querySelector(".bench-guide-tip > p")?.after(el("div.bench-guide-extra", { dataset: { test: "hole-guide" } }, [
     el("ul", [
       ["狙う", "光る目印の近くを針が行き来する。重なったところで押す"],
-      ["押し加減", "少し押し込んでから離す。大きさの評価は小穴で揃えると満点。短すぎると浅い穴になり、長すぎると大きな穴になって減点される"],
-      ["ズレたとき", "ミスにはならず、ズレた位置のまま穴として残る（点は低くなる）。針は次の目印へ進む"],
-      ["採点", "間隔のそろい50・狙いの正確さ30・小穴のそろい15・時間5。浅い穴はさらに1穴8点減点"],
+      ["押し加減", "最初の穴の押し加減を覚え、同じ大きさで揃える。浅すぎると空気が通りにくい"],
+      ["吸い感", "水と詰め方に穴の通りが加わる。穴が多いほど、大きいほど軽くなる。穴が少ないと熱がこもる。白い点は現在、点線の輪は完成予想"],
+      ["採点", "最初の穴と同じ位置に刺す精度が60点、同じ大きさで揃える精度が40点。各目印からのずれの向きと幅を比べる"],
       ...rings.map(ring => [ring.label, ring.role]),
       // スマホの右の列は狭く、能力の効果は「技」「感」の札だけを出す。中身はここで読む（css/craft-phone.css。PC は今までどおり画面に出る）
       ...(effectVisible("technique") ? [["技", "技術で針がゆっくり", "bench-guide-phone"]] : []),
@@ -257,17 +295,32 @@ export async function runHoles(cs) {
   const nextBtn = renewal ? null : el("button.btn.small", { text: "次のリングへ", dataset: { test: "hole-next" } });
   // 文は「穴あけを終えて結果へ」のまま。前半を分けておく（スマホの狭い列では「結果へ」だけを出す・css/craft-phone.css）
   const doneBtn = renewal ? null : el("button.btn.small.ghost", { dataset: { test: "hole-done" } }, [el("span.hole-done-lead", { text: "穴あけを終えて" }), "結果へ"]);
+  const drawGauge = root?.querySelector(".draw-feel-gauge");
   const side = el("div.hr-side", [el("small.ht-current", { text: template.label }), ringLabel,
       effectVisible("technique") ? effectBadge("technique", "技") : null,
       senseBand(basePerfWin, 12), effectLine("technique", "技", "技術で針がゆっくり"),
       el("div.hr-time", [el("span", { text: "TIME" }), timeBar]), feedback, plan,
-      el("p.hr-depth-hint", { dataset: { test: "hole-depth-hint" }, text: "押す長さで深さが変わる。大きさの評価は小穴で揃えると満点。" }),
+      el("p.hr-depth-hint", { dataset: { test: "hole-depth-hint" }, text: "最初の穴と同じ押し加減で、大きさを揃えよう。" }),
       punchBtn, renewal ? null : el("div.hr-row", [nextBtn, doneBtn])]);
   panel.append(el("div.holes", [el("div.hr-stage", [disc]), side]));
 
   // ---- 状態
   const tally = { perfect: 0, good: 0, miss: 0, rough: 0, tooClose: 0, blank: 0, shallow: 0 };
+  const actualHoles = { total: 0, holeSizes: {} };
+  const sizeNames = new Map(Object.entries(HOLE_SIZES).map(([key, value]) => [value, key]));
+  const planned = rings.reduce((sum, ring) => sum + ring.targets, 0);
+  const showDraw = () => {
+    const remaining = planned - actualHoles.total;
+    const projected = { total: effectiveOpenings(actualHoles) + remaining };
+    updateDrawGauge(drawGauge, drawResistance({ ...cs, holes: actualHoles }),
+      remaining ? drawResistance({ ...cs, holes: projected }) : null);
+  };
+  showDraw();
   const countHole = (ring, { size, kind }) => {
+    const key = sizeNames.get(size) || "small";
+    actualHoles.holeSizes[key] = (actualHoles.holeSizes[key] || 0) + 1;
+    actualHoles.total++;
+    showDraw();
     if (size === HOLE_SIZES.shallow) tally.shallow++;
     else if (kind === "perfect" || kind === "good") tally[kind]++;
     else {
@@ -288,7 +341,6 @@ export async function runHoles(cs) {
   });
   // 確定時と同じ式と残り時間で見積もる。最後の一刺しの時点で確定の点と一致する（#4567）。
   const publishRank = (pulse = false, at = elapsed, miss = false) => {
-    cs.holeRankTally = tally;
     const timeRatio = Math.max(0, limit - (previousElapsed + at)) / limit;
     setBenchRankProgress(cs, { step: "holes", ...liveFoilProgress(state, goodWin, timeRatio) }, { pulse, miss });
   };
@@ -410,8 +462,8 @@ export async function runHoles(cs) {
     putText(ringLabel, `${state[ri].label}（${state[ri].taken.filter(Boolean).length}/${state[ri].targets}）`);
     highlightNext();
   };
-  const addHoleDot = (a, r, kind, depth) => {
-    const h = el(`i.foil-hole.${kind}.${depth}`);
+  const addHoleDot = (a, r, kind, depth, reference) => {
+    const h = el(`i.foil-hole.${kind}.${depth}${reference ? ".reference" : ""}`);
     h.style.setProperty("--scratch-angle", `${(holesLayer.childElementCount * 137) % 180 - 90}deg`);
     place(h, a, r);
     holesLayer.append(h);
@@ -430,7 +482,7 @@ export async function runHoles(cs) {
     putData(plan, "tone", ready || ringDone || timeUp ? "notice" : "hint");
     putText(plan, ready ? renewal ? "選んだ配置が完成。結果へ" : "選んだ配置が完成。結果を確認しよう"
       : ringDone ? renewal ? "リング完成。次のリングへ" : "リング完成。「次のリングへ」で残りの目印を開けよう"
-      : timeUp ? "時間評価は終了。穴あけは続けられます"
+      : timeUp ? "目安時間を過ぎました。穴あけは続けられます"
       : "光る目印に針が重なったら、押し込んで刺す");
   };
 
@@ -489,7 +541,7 @@ export async function runHoles(cs) {
     const clean = depth !== "shallow" && (kind === "perfect" || kind === "good");
     publishRank(clean, t, !clean);
     if (depth === "shallow") {
-      judged(firstHole ? "浅い穴。次は少し長く" : "浅い穴。大きく減点", "rough", a, ring.r);
+      judged(firstHole ? "浅い穴。次は少し長く" : "浅い穴。少し長く", "rough", a, ring.r);
     } else if (kind === "perfect" || kind === "good") {
       judged(`${kind === "perfect" ? "EXCELLENT" : "GOOD"}${sizeNote}`, kind, a, ring.r);
     } else if (kind === "close") judged(`近すぎたけど開いた${sizeNote}`, "rough", a, ring.r);
@@ -498,7 +550,7 @@ export async function runHoles(cs) {
     ring.aim = nextAim(ring, k + 1);
     // 成立したら（ズレた場合も）次の目印の、すぐ手前から針が動き出す。
     sweepStart = t;
-    addHoleDot(a, ring.r, depth === "shallow" ? "rough" : kind, depth);
+    addHoleDot(a, ring.r, depth === "shallow" ? "rough" : kind, depth, ri === 0 && k === 0);
     if (depth !== "shallow" && (kind === "perfect" || kind === "good")) {
       // 針も盤も止めない（#3499）。刺した点に、小さな閃光・輪・火の粉を重ねる（CRN05）
       const [hx, hy] = posOf(a, ring.r), at = { x: `${50 + hx * 50}%`, y: `${50 + hy * 50}%` };
@@ -519,7 +571,7 @@ export async function runHoles(cs) {
     if (ring.taken.every(Boolean)) {
       const clean = ring.holes.every((hole) => hole.d <= perfWin && hole.size === HOLE_SIZES.small) && ring.extra === 0;
       // 周の完成演出は一刺しの精度判定ではない。EXCELLENT へ置き換えない。
-      report(clean ? "BEAUTIFUL RING" : "RING COMPLETE", "just", { timing: false });
+      report(clean ? "CLEAN" : "DONE", "just", { timing: false });
       // リング全体が鳴る: 中心から大きな輪と、リングの円周に沿った火の粉（盤は止めない）
       const size = Math.round(ring.r * D * 1.05), gold = clean ? "#ffc21a" : undefined;
       if (renewal) {
@@ -622,7 +674,7 @@ export async function runHoles(cs) {
   if (recalled) {
     for (const ring of state) for (const hole of ring.holes) {
       const depth = depthOf(hole.size);
-      addHoleDot(hole.a, ring.r, depth === "shallow" ? "rough" : hole.kind, depth);
+      addHoleDot(hole.a, ring.r, depth === "shallow" ? "rough" : hole.kind, depth, ring === state[0] && hole.k === 0);
     }
     drawTime();
     publishRank();
@@ -637,10 +689,9 @@ export async function runHoles(cs) {
     if (auto) simulate(auto);
   }
   await finishedP;
-  delete cs.holeRankTally;
   if (!isCurrent()) return;
 
-  // ---- 採点（実穴の均等度50/タイミング精度30/実穴径の穴サイズ安定15/残り時間5、浅い穴は追加減点）
+  // ---- 最初の穴と揃えた精度で採点。
   if (redo.size) for (const ring of state) ring.holes.sort((a, b) => a.k - b.k);
   const totalElapsed = previousElapsed + elapsed;
   const res = evaluate(state, tally, Math.max(0, limit - totalElapsed) / limit, goodWin);
@@ -662,33 +713,46 @@ export async function runHoles(cs) {
     markers.replaceChildren(); cursor.hidden = true;
     disc.classList.add("finished");
   } else panel.replaceChildren(); // 桜井版: 結果を出す前に穴あけ操作を片付け、完了ボタンとの重なりを防ぐ（リニューアル前のとおり）
-  const marked = res.tally.perfect + res.tally.good + (res.tally.rough || 0) + res.tally.tooClose + res.tally.shallow;
+  const accuracy = `位置の精度 ${Math.round(res.precision * 100)}%・大きさの揃い ${Math.round(res.sizeStab * 100)}%`;
   const shallowAdvice = "短いタップで穴が浅くなった。少し長く押してから離そう";
   const depthFirst = res.holeSizes.shallow > 0 && res.holeSizes.shallow * 2 >= res.total;
-  const spacingAdvice = res.evenness > 0.8 ? "穴の間隔が揃い、熱が回りやすそうだ" : "穴の間隔にばらつきがある。次は目印をよく見よう";
-  const lessonAdvice = depthFirst ? shallowAdvice : res.evenness <= 0.8 ? spacingAdvice
+  const spacingAdvice = res.precision > 0.8 ? "最初の穴と同じ位置関係で揃えられた" : "最初の穴が目印のどちら側にあるか見て、次も同じ位置を狙おう";
+  const lessonAdvice = depthFirst ? shallowAdvice : res.precision <= 0.8 ? spacingAdvice
     : res.holeSizes.shallow ? shallowAdvice
-    : res.holeSizes.wide || res.holeSizes.large ? "大きい穴があった。次は少し早めに離そう" : spacingAdvice;
+    : res.sizeStab < .8 ? "穴の大きさを揃えよう。最初と同じ長さで離してみて" : spacingAdvice;
   await resultCard(panel, {
     title: "穴あけ 結果",
+    report: {
+      score: res.score,
+      note: tutorial ? lessonAdvice : depthFirst ? shallowAdvice : template.label,
+      items: [
+        ["位置の精度", `${Math.round(res.precision * 100)}%`],
+        ["穴径の揃い", `${Math.round(res.sizeStab * 100)}%`],
+        ["吸い感", drawFeel(cs)],
+      ],
+    },
     button: "確認して次の工程へ",
     grade: res.grade,
     advice: tutorial ? lessonAdvice : "",
     ...(renewal ? { summary: [
-      `EXCELLENT ${res.tally.perfect}・GOOD ${res.tally.good}・ズレ ${(res.tally.rough || 0) + res.tally.tooClose}・浅い ${res.tally.shallow}（${marked}穴）`,
+      accuracy,
       tutorial ? lessonAdvice : depthFirst ? shallowAdvice : spacingAdvice,
+      `吸い感　${drawFeel(cs)}`,
     ] } : {}),
     lines: [
       depthFirst ? shallowAdvice : "",
+      accuracy,
+      `吸い感　${drawFeel(cs)}`,
       `テンプレート：${template.label}`,
       spacingAdvice,
-      `目印の達成：${res.tally.perfect + res.tally.good + (res.tally.rough || 0) + res.tally.tooClose + res.tally.shallow}/${Object.values(template.counts).reduce((sum, count) => sum + count, 0)}か所（EXCELLENT ${res.tally.perfect}・GOOD ${res.tally.good}）`,
+      `目印の達成：${res.total}/${Object.values(template.counts).reduce((sum, count) => sum + count, 0)}か所`,
       `穴あけ入力：${res.total}回 ／ ズレて開いた穴：${(res.tally.rough || 0) + res.tally.tooClose}回（近すぎた穴を含む）／ 浅い穴：${res.tally.shallow}回`,
-      `実際に開いた穴：外周 ${res.outer}・中周 ${res.middle}（計 ${res.total} 穴）`,
+      `実際に開いた穴：外周 ${res.outer}・中周 ${res.middle}${template.counts.inner ? `・内周 ${res.inner}` : ""}（計 ${res.total} 穴）`,
       "ズレた穴も開いた穴として残り、間隔と熱の回り方に影響する",
       `穴の大きさ：浅い ${res.holeSizes.shallow}・小 ${res.holeSizes.small}・少し大きい ${res.holeSizes.wide}・大きい ${res.holeSizes.large}`,
       res.holeSizes.shallow && !depthFirst ? shallowAdvice : "",
-      res.outerEven > 0.8 ? "外周がきれいに揃った。熱が全体に回りそうだ" : "",
+      bowlFoilFit(res, equipSpecOf(cs.equip?.bowl)?.bowlType) < 0 ? "ストレートに合わせ、外周と内側に穴を分けると熱が偏りにくい"
+        : res.outerEven > 0.8 ? "外周がきれいに揃った。熱が全体に回りそうだ" : "",
     ],
   });
 
@@ -705,7 +769,7 @@ export async function runHoles(cs) {
           continue;
         }
         const h = halfArc(ring), sweep = NEEDLE.sweep * slow, cycle = sweep + NEEDLE.rest * slow;
-        const err = level === "good" ? 0 : rand(5, 10) * DEG * (h / NEEDLE.maxHalfArc);
+        const err = level === "good" ? 0 : (ring.aim % 2 ? -1 : 1) * rand(5, 10) * DEG * (h / NEEDLE.maxHalfArc);
         const t = clockNow(), want = sweepStart + ((err + h) / (2 * h)) * sweep;
         t0 -= ((((want - t) % cycle) + cycle) % cycle) * 1000;
         elapsed = clockNow();

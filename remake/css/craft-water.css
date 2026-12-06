@@ -5,21 +5,35 @@
 .craft-water-fill { position: absolute; bottom: 0; width: 100%; background: linear-gradient(#b2c7cbd9, #5b7482bf); }
 .craft-water-fill::before, .craft-water-fill::after { content: ""; position: absolute; left: -20%; top: -4px; width: 140%; height: 9px; border-radius: 50%; background: #eaf5f4b3; transform: translateY(var(--water-wave, 0px)) rotate(-3deg); }
 .craft-water-fill::after { opacity: .45; transform: translateY(calc(var(--water-wave, 0px) * -.6)) rotate(4deg); }
-.craft-water-band { position: absolute; width: 100%; border-top: 2px dashed #fff3b0; border-bottom: 2px dashed #fff3b0; background: #fff3b026; pointer-events: none; }
-.craft-water-band.precise { border-width: 1px 0; background: #ffd37860; }
 .craft-water-target, .craft-water-level { position: absolute; pointer-events: none; z-index: 4; }
-.craft-water-target { inset-inline: 0; border-top: 2px solid #ffe6a1; box-shadow: 0 1px 3px #16101f; }
+.craft-water-target { inset-inline: 0; border-top: 2px dashed #ffe6a1; box-shadow: 0 1px 3px #16101f; }
+.water-draw-band { position: absolute; inset-inline: 0; border-top: 1px solid #ffe6a17a; }
+.craft-water[data-zone="low"] [data-band="low"].water-draw-band,
+.craft-water[data-zone="ideal"] [data-band="ideal"].water-draw-band,
+.craft-water[data-zone="high"] [data-band="high"].water-draw-band { background: #a9e9e587; }
 .craft-water-level { inset-inline: 3%; border-top: 2px dashed #f2fcff; filter: drop-shadow(0 1px 1px #101821); }
-.craft-water[data-zone="precise"] .craft-water-target { border-color: #a6ffd3; box-shadow: 0 0 .55rem #5ae9a6; }
-.craft-water[data-zone="precise"] .craft-water-status { color: #a6ffd3; font-weight: 800; }
 .craft-water-loss { display: block; margin-top: .25em; color: #ffba91; font-size: .82em; font-weight: 700; }
 .craft-water-loss[hidden] { display: none; }
 .craft-water-tip { position: absolute; left: 0; width: 100%; padding-left: 1.8rem; font-size: .58rem; line-height: 1; color: #fff; text-shadow: 0 0 3px #0b1f2c, 0 1px 2px #0b1f2c; transform: translateY(50%); pointer-events: none; }
 .craft-water-tip::before { content: ""; position: absolute; left: .15rem; top: 50%; width: 1.3rem; border-top: 2px dashed #fff; }
 .craft-water-status { display: block; color: #fff3b0; }
-.craft-water-status[data-band="none"] { color: #ff8f8f; }
+.craft-water-status[hidden] { display: none; }
 .craft-water-help, .craft-water-display p { font-size: .82rem; line-height: 1.5; }
 .craft-water-actions { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
 .craft-water-actions button { min-height: 44px; touch-action: none; user-select: none; }
 .craft-water-actions button:focus-visible { outline: 3px solid #fff3b0; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .craft-water-fill::before, .craft-water-fill::after { transform: none; } .craft-water-meter { transition: none; } }
+
+.water-judge-guide[open] { display: grid; grid-template-rows: 1fr auto; gap: 5px; width: min(96vw, 480px); height: min(94dvh, 920px); padding: 5px; margin: auto; color: white; background: #211a2c; }
+.water-judge-guide::backdrop { background: #0a0712cf; }
+.water-judge-guide iframe { width: 100%; height: 100%; min-height: 0; border: 0; }
+.water-judge-guide > button { min-height: 44px; }
+
+.craft-water-lesson-arrow {
+  position: absolute; z-index: 5; right: 4px; transform: translateY(50%); height: 3px; width: 24px;
+  border-radius: 2px; background: #fff3a1; filter: drop-shadow(0 0 3px #20163d); pointer-events: none;
+}
+.craft-water-lesson-arrow::before {
+  content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  border: 6px solid transparent; border-left: 0; border-right-color: #fff3a1;
+}

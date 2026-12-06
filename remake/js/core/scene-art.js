@@ -6,8 +6,9 @@ import { TOURNAMENT_VENUE_BG } from "./tournament-venues.js";
 import { imgFileUrl } from "./img-file.js";
 import { pickHomeRigId } from "./home-rig-pick.js";
 
+export const TOURNAMENT_STAND = { file: "shisha_home_pro.png", ratio: 254 / 763, crop: [113, 101, 254, 763], size: [480, 900] };
 const tournamentRigs = positions => positions.map(([x, y, h]) => ({
-  file: "shisha_c_station.png", x, y, h, ratio: 424 / 768,
+  ...TOURNAMENT_STAND, x, y, h,
 }));
 
 // 承認済みv3原画をそのまま使う。cropは透明な余白だけを表示から外す座標。
@@ -19,7 +20,7 @@ const tournamentRigs = positions => positions.map(([x, y, h]) => ({
 const CUSTOM_SPOT = { x: 700, y: 524, size: [1024, 1536] };
 const HOME_SCENE_PROPS = [
   { owned: "home_rig_set", file: "shisha_home_tabletop.png", x: 563, y: 552, h: 126, ratio: 648 / 1048, crop: [286, 181, 648, 1048], size: [1222, 1287] },
-  { owned: "home_rig_pro", file: "shisha_home_pro.png", x: 914, y: 563, h: 236, ratio: 464 / 1489, crop: [280, 21, 464, 1489], size: [1024, 1536] },
+  { owned: "home_rig_pro", ...TOURNAMENT_STAND, x: 914, y: 563, h: 236 },
   { owned: "stand_walnut", file: "shisha_home_stand_walnut.png", x: 1000, y: 563, h: 197, ratio: 523 / 1289, crop: [130, 47, 523, 1289], size: [1024, 1536] },
   { owned: "stand_stainless", file: "shisha_home_stand_stainless.png", x: 1000, y: 563, h: 215, ratio: 485 / 1389, crop: [270, 88, 485, 1389], size: [1024, 1536] },
   { owned: "stand_custom", file: "shisha_home_stand_custom.png", ...CUSTOM_SPOT, h: 175, ratio: 504 / 1184, crop: [197, 68, 504, 1184] },

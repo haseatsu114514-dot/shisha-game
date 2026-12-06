@@ -239,14 +239,14 @@ for(const seed of [0,4,100,99999]) for(let day=1;day<14;day++) {
 }
 delete core.state.weatherSeed;assert.equal(weather.tomorrowForecast(),null);assert.equal(core.state.weatherSeed,undefined);
 growth.setGrowthPreview(false);assert.equal(weather.tomorrowForecast(),null);
-// デンスパックは新しい盤で習得し、旧保存の利用権は移行・再LOAD・周回で保持する。
-growth.setGrowthPreview(true);core.newGame();assert(!effects.densePackAvailable(core.state));
-growth.ensureGrowth().nodes=["K18"];assert(effects.densePackAvailable(core.state));
+// K18 の習得と旧形式の互換フラグは、詰め方の選択とは別に記録する。
+growth.setGrowthPreview(true);core.newGame();assert(!effects.growthSkill(core.state, "K18"));
+growth.ensureGrowth().nodes=["K18"];assert(effects.growthSkill(core.state, "K18"));
 core.newGame();const oldDense=core.newState();oldDense.schema=24;
 for(const key of core.STAT_KEYS) oldDense.stats[key]=100;
 stored.set(core.SAVE_KEY,JSON.stringify(oldDense));core.load();
-assert.equal(core.state.schema,core.SCHEMA);assert(effects.densePackAvailable(core.state));
-core.save();core.load();assert(effects.densePackAvailable(core.state));
+assert.equal(core.state.schema,core.SCHEMA);assert.equal(core.state.flags._dense_pack_legacy, true);
+core.save();core.load();assert.equal(core.state.flags._dense_pack_legacy, true);
 for(const key of core.STAT_KEYS) assert.equal(core.state.stats[key],100);
 assert.equal(buildCarryPackage(core.state).flags._dense_pack_legacy,true);
 // 会話の気配は指定済みの普通の会話だけ。強制場面・恋愛の決断・変更済みの選択は示さない。

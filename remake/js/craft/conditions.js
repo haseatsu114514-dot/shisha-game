@@ -104,12 +104,14 @@ export function heatDelta(cs, delta, { tasting = false } = {}) {
   const response = handlingFactor(cs, "pullRate");
   // 調整は炭が主役。味を確かめる小さな吸いでは、器と蓋による差も小さい。
   const draw = tasting ? 1 + (response - 1) * .35 : response;
-  return delta * draw * foilHeatProfile(cs.holes).response * (rainy && delta > 0 ? 0.9 : 1)
-    * (delta > 0 ? coalWarmth(cs).pullResponse : 1);
+  const foil = foilHeatProfile(cs.holes);
+  const heat = delta > 0 ? foil.retention * coalWarmth(cs).pullResponse : 1 / foil.retention;
+  return delta * draw * foil.response * heat * (rainy && delta > 0 ? 0.9 : 1);
 }
 
 export function careCoolingRate(cs) {
-  return usesCraftEquipment(cs) ? handlingFactor(cs, "coolingRate") * coalWarmth(cs).coolFactor : 1;
+  const base = usesCraftEquipment(cs) ? handlingFactor(cs, "coolingRate") * coalWarmth(cs).coolFactor : 1;
+  return base / foilHeatProfile(cs.holes).retention;
 }
 
 /** 提供時の温度で評価。表情を作り分けられる葉は適温帯内の低め・高めも成功。 */

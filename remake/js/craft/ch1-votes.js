@@ -1,6 +1,7 @@
 // 第1章の新規試合。票は各工程の確定時に一度だけ記録し、結果表にも同じ記録を使う。
 // 方式は2つ（core/vote-style.js）: いままで（rulesVersion 2・各回はそこまでの全工程の平均）と、
 // 桜井式（rulesVersion 3・試作。各回はその回に仕上げた工程・提供時の制作ボーナス・攻めの帯の上積み）。
+import { drawMatchBonus } from "./draw-feel.js";
 import { rivalScores, tournamentBallot, judgeSpendPlan, roundPick } from "../chapters/tournament-ballot.js";
 import { initialBaseVotes, baseVoteOf } from "../chapters/tournament-base-votes.js";
 import { liftRivalScore, observeRivalScore } from "../core/ngplus-difficulty.js";
@@ -89,7 +90,7 @@ export function castCh1Votes(attempt, round, cs, { carryP = 0, serveBonus = 0 } 
   for (const [judgeIndex, judge] of CH1_JUDGES.entries()) {
     const weights = CH1_WEIGHTS[judge];
     const scores = judgeRivals(p.rivalForm, id => evaluated(CH1_RIVALS[id], weights, limit), carryP);
-    scores.hajime = evaluated(mine, weights, limit) + bonus;
+    scores.hajime = evaluated(mine, weights, limit) + bonus + drawMatchBonus(judge, round, cs);
     const [first, second] = tournamentBallot(
       CH1_CONTESTANTS, judgeIndex, round, id => scores[id], voteTie,
       p.comparisonBallot, p.rivalForm,
@@ -221,7 +222,7 @@ function castSakurai(p, round, cs, carryP, serveBonus) {
   const views = {}, picks = {};
   for (const [judgeIndex, judge] of CH1_JUDGES.entries()) {
     const scores = judgeRivals(p.rivalForm, id => sakuraiRival(id, judge, round), carryP);
-    scores.hajime = mine[judge];
+    scores.hajime = mine[judge] + drawMatchBonus(judge, round, cs);
     const [first, second] = tournamentBallot(
       CH1_CONTESTANTS, judgeIndex, round, id => scores[id], voteTie,
       p.comparisonBallot, p.rivalForm,
