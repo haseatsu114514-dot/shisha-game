@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-12-06 09:32 UTC",
+ "generated": "2026-12-06 09:48 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -2818,9 +2818,9 @@
    0.593
   ],
   "hajime_steam_focus.png": [
-   0.3184,
-   0.0065,
-   0.6787,
+   0.3174,
+   0.0052,
+   0.6797,
    0.9876,
    0.6667
   ],
