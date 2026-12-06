@@ -32,9 +32,9 @@
     },
     {
       "id": "pull-gauge-4560",
-      "title": "吸い出しゲージの虹中心確定と両端へ単調に強まる火力",
+      "title": "吸い出しゲージの虹中心確定、火力と暴走マス",
       "kind": "quick",
-      "run": ["node remake/test/pull_gauge.mjs"]
+      "run": ["node remake/test/pull_gauge.mjs", "node remake/test/runaway_cells.mjs"]
     },
     {
       "id": "tonari-floor",

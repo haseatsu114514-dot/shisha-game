@@ -688,6 +688,15 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 /* 吸い出しと調整の成功帯。use で参照するダイヤルの中へ色を継承する。 */
 .vtc-pull-dial { --pull-just-fill: #52c580; --pull-just-stroke: #a6ffd3; --pull-just-glow: #5ce29899; }
 .vtc-pull-dial svg { width:100%; height:100%; }
+.vtc-pull-dial .runaway-border { stroke-width:3; }
+.vtc-pull-dial .runaway-symbol { font-size:11px; stroke-width:1.5px; }
+.vtc-pull-dial[data-runaway-design="f"] .runaway-symbol { font-size:20px; stroke-width:2px; }
+.vtc-runaway-alert { position:absolute; z-index:5; left:50%; top:calc(2.5 * var(--u)); transform:translateX(-50%);
+  padding:calc(.35 * var(--u)) calc(.8 * var(--u)); border:2px solid #ff6953; border-radius:6px;
+  background:#290813ec; color:#fff1c5; font-size:calc(1.25 * var(--u)); font-weight:900; white-space:nowrap;
+  box-shadow:0 0 12px #ff392e99; pointer-events:none; }
+.vtc-runaway-alert:empty { display:none; }
+.vtc-runaway-alert:not(:empty) { animation:pull-runaway-alert-in .6s both; }
 
 .vtc-care-pic { position: absolute; inset: 16% 17% 8% 5%; display: grid; align-content: center; gap: 1em; }
 .vtc-care-pic p { margin: 0; padding: .8em; background: #171021df; border-radius: 12px; line-height: 1.6; }
@@ -703,8 +712,8 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 .vtc-pull-legend { position:absolute; inset:0 var(--edge) auto; display:grid; grid-template-columns:repeat(3, 1fr); color:#fff4ee; font-size:calc(1.38 * var(--u)); font-weight:700; line-height:1.3; }
 .vtc-pull-legend span:first-child { color:#8ecbff; }
 .vtc-pull-legend span:last-child { color:#ffaa8c; }
-.vtc-pull-dial { position:absolute; --base:calc(var(--low) + var(--pill) + .8 * var(--u) + var(--puff) * .25);
-  left:50%; bottom:var(--base); width:min(90%, calc((var(--cp) - var(--base) - 1.85 * var(--u)) * 212 / 112));
+.vtc-pull-dial { position:absolute; --base:calc(var(--low) + var(--pill) - 1.7 * var(--u) + var(--puff) * .25);
+  left:50%; bottom:var(--base); width:min(97%, calc((var(--cp) - var(--base) - 1.85 * var(--u)) * 212 / 112));
   aspect-ratio:212/112; transform:translateX(-50%); }
 /* 外枠が吸い出し・穴あけを表示中も本編で採点・入力を扱う。裏の盤・針・作業風景・温度計の描画だけを休む。 */
 .bench[data-portrait-pull] :is(.pull-play, .pull > .thermo, .bench-worker) { content-visibility:hidden; }
