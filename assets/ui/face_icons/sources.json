@@ -192,12 +192,12 @@
  "new/face_adam.png": {
   "sprite": "assets/sprites/character_variants/new/adam/chr_adam_normal.png",
   "blob": "32012e56671572421ae85917cda6290f29782589",
-  "webp": "bd878b4d294b6671d5f2c75809806ae6b169492c"
+  "webp": "a84544f1c418abb8f3da3f97fc063911a27cd71e"
  },
  "new/face_ageha.png": {
   "sprite": "assets/sprites/character_variants/new/ageha/chr_ageha_normal.png",
   "blob": "f8e9488b4a9396dcac461ac43dd403d652f14172",
-  "webp": "67306ce21ac86d9d23d72b78df2b1a3936a3f6be"
+  "webp": "2eb0f23da1f18c8aa553bbe26d4e19b3506637fb"
  },
  "new/face_da_silva.png": {
   "sprite": "assets/sprites/character_variants/new/da_silva/chr_da_silva_normal.png",
@@ -227,7 +227,7 @@
  "new/face_hiyori.png": {
   "sprite": "assets/sprites/character_variants/new/hiyori/chr_hiyori_normal.png",
   "blob": "82e5a5c77d2a215aebb66fa0876d12fe12a1b3be",
-  "webp": "a3eab28e2615e5db0e7a14d541e693bfc44cd8a3"
+  "webp": "99e0e653c6c15265dd879984110591d5d6f87d87"
  },
  "new/face_khalil.png": {
   "sprite": "assets/sprites/character_variants/new/khalil/chr_khalil_normal.png",
@@ -282,7 +282,7 @@
  "new/face_naru.png": {
   "sprite": "assets/sprites/character_variants/new/naru/chr_naru_normal.png",
   "blob": "5e34448631fba6f4f281c0051811d4c30743cc49",
-  "webp": "e721482fe5026926f1224e61177975ebda44f79e"
+  "webp": "ae3db4825e32ad9816b628053ab4435ca3c00fe1"
  },
  "new/face_pakki.png": {
   "sprite": "assets/sprites/character_variants/new/pakki/chr_pakki_normal.png",
@@ -327,7 +327,7 @@
  "new/face_samechan.png": {
   "sprite": "assets/sprites/character_variants/new/samechan/chr_samechan_normal.png",
   "blob": "efc988e9462ef27737c99fdd46f724c12bb49793",
-  "webp": "2b7f20557cd8aec113dab2333df9d80aa09d9b9e"
+  "webp": "ee489d10562ec8d5be2dffe07b1c3a3e7c42a95d"
  },
  "new/face_sheikh.png": {
   "sprite": "assets/sprites/character_variants/new/sheikh/chr_sheikh_normal.png",
@@ -372,6 +372,6 @@
  "new/face_yoru.png": {
   "sprite": "assets/sprites/character_variants/new/yoru/chr_yoru_normal.png",
   "blob": "5edf17b268713794db659accaf818a130e3ecff1",
-  "webp": "72255ec49d1df6b3790998cc3de3fb6f8a47ccb6"
+  "webp": "be48bf33c30569c9e15f936163e2f00d49e84335"
  }
 }
