@@ -1812,6 +1812,24 @@ await suite("look_vertical", async (check) => {
     assert.equal(await page.locator(t("vt-chip-tab-people")).getAttribute("aria-pressed"), "true", "the MENU tab chip follows the selected tab");
     await assertFits(page, "menu");
     await assertPadHome(page, "menu sheet", home);
+    // 常連図鑑（#4982）: MENU のチップから開き、縦の舞台でも崩れず、閉じると MENU へ戻る
+    await page.locator(t("vt-chip-tab-floor-guest-book")).tap();
+    await page.waitForFunction(() => document.querySelector('#modal.show > .gal-overlay[data-test="floor-guest-book"]'));
+    assert.equal(await page.evaluate(() => document.getElementById("stage").dataset.portraitScene), "gallery", "the guest book shows on the portrait stage");
+    await assertFits(page, ".gal-guest-book .gal-head");
+    await assertFits(page, ".gal-guest-book .gal-tabs");
+    const guestGrid = await page.evaluate(() => {
+      const stage = document.getElementById("stage").getBoundingClientRect(), grid = document.querySelector(".gal-guest-grid").getBoundingClientRect();
+      return { cards: document.querySelectorAll(".gal-guest-card").length, count: document.querySelector('[data-test="floor-guest-count"]').textContent,
+        inside: grid.left >= stage.left - 1 && grid.right <= stage.right + 1 && grid.top >= stage.top - 1 && grid.bottom <= stage.bottom + 1 };
+    });
+    assert(guestGrid.cards > 0 && guestGrid.inside, `the guest book grid fits the portrait stage ${JSON.stringify(guestGrid)}`);
+    assert.match(guestGrid.count, /^\d+ \/ \d+$/, "the guest book shows its collected count");
+    await page.locator(t("floor-guest-group-1")).tap();
+    await page.waitForFunction(() => document.querySelector('[data-test="floor-guest-group-1"]').getAttribute("aria-pressed") === "true");
+    await page.locator(t("floor-guest-close")).tap();
+    await page.waitForFunction(() => document.querySelector("#modal .dmenu"));
+    await waitScene(page, "sheet");
     await pressA(page);
     await waitScene(page, "map");
     // 前の場面転換（tonari から地図へ戻る）から6秒以上たってから別の店へ入っても、転換の間は外枠のまま（回転案内へ落ちない）。
