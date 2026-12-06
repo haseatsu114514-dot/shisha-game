@@ -28,9 +28,14 @@ export function runawayHeat(at, roll = Math.random()) {
 
 const HAZARD_DEFS = `<defs><pattern id="runaway-hazard" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#f5c518"/><rect width="5" height="10" fill="#141414"/></pattern></defs>`;
 
+let sectorCall = 0;
+
 export function runawaySectors(cells, count, sector, point, radius, design = "a") {
   const symbol = design === "b" ? "✕" : design === "c" ? "⚡" : design === "f" ? "⚠"
     : ["e", "g", "h", "i"].includes(design) ? "" : "!";
+  const uid = `rw${++sectorCall}`;
+  // 枠線や印が隣のマス（特に虹）へはみ出さないよう、マスの形そのもので切り抜く（2026-12-07 オーナー指摘）
+  const clips = cells.map(i => `<clipPath id="${uid}-clip-${i}"><path d="${sector(i / count, (i + 1) / count)}"/></clipPath>`).join("");
   const body = cells.map((i, order) => {
     const from = i / count, to = (i + 1) / count, mid = (from + to) / 2;
     const [x, y] = point(mid, radius);
@@ -46,12 +51,12 @@ export function runawaySectors(cells, count, sector, point, radius, design = "a"
     } else if (design === "i") {
       extra = `<path class="runaway-innerframe" d="${sector(from, to)}"/>`;
     }
-    return `<g class="pull-runaway-cell" data-cell="${i}" style="--runaway-order:${order}">
+    return `<g class="pull-runaway-cell" data-cell="${i}" style="--runaway-order:${order}" clip-path="url(#${uid}-clip-${i})">
       <path class="runaway-fill" d="${sector(from, to)}"/>
       <path class="runaway-border" d="${sector(from, to)}"/>
       ${extra}
       <text class="runaway-symbol" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${symbol}</text>
     </g>`;
   }).join("");
-  return design === "d" ? HAZARD_DEFS + body : body;
+  return `<defs>${clips}</defs>` + (design === "d" ? HAZARD_DEFS + body : body);
 }
