@@ -71,7 +71,12 @@ export function buildSteamWorld(width, height, initialLevel = "steady") {
     style: { "--mist": `url("${smokeUrl(key)}")` }, "aria-hidden": "true",
   }));
   const painting = el("div.dodge-world-art", { style: { backgroundImage: `url("${makingUrl("steam_mind_world.png")}")` }, dataset: { test: "steam-world-art" } });
-  const root = el("div.dodge-world-layers", { "aria-hidden": "true" }, [painting, canvas, ...mist]);
+  const hajime = el("img.dodge-world-hajime", {
+    src: makingUrl("hajime_steam_focus.png"), alt: "", draggable: "false",
+    dataset: { test: "steam-world-hajime" },
+  });
+  // 目を閉じたはじめは背景だけ。弾の予告・軌跡を描くcanvasより奥へ置く。
+  const root = el("div.dodge-world-layers", { "aria-hidden": "true" }, [painting, hajime, canvas, ...mist]);
   const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   // 専用の固定シード。背景の粒で、弾や気候のMath.randomの順序を変えない。
   let seed = 314159;

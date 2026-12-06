@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-12-05 20:15 UTC",
+ "generated": "2026-12-06 09:48 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -860,6 +860,7 @@
   "hajime_craft_pull.png",
   "hajime_craft_pull_rest.png",
   "hajime_heat_scene.png",
+  "hajime_steam_focus.png",
   "hajime_steam_wait.png",
   "heat_carrier.png",
   "heat_cube_cold.png",
@@ -2816,6 +2817,13 @@
    1.0,
    0.593
   ],
+  "hajime_steam_focus.png": [
+   0.3174,
+   0.0052,
+   0.6797,
+   0.9876,
+   0.6667
+  ],
   "hajime_steam_wait.png": [
    0.3875,
    0.1323,
@@ -4079,6 +4087,7 @@
   "ui/making/hajime_craft_pull.png",
   "ui/making/hajime_craft_pull_rest.png",
   "ui/making/hajime_heat_scene.png",
+  "ui/making/hajime_steam_focus.png",
   "ui/making/hajime_steam_wait.png",
   "ui/making/heat_carrier.png",
   "ui/making/heat_cube_cold.png",
