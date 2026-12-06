@@ -683,6 +683,14 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     }
     return Object.values(closest).map(({ stop }) => stop);
   }
+  // 緑マス = 白金のすぐ外側の目盛り（2026-12-07 オーナー確認「緑は金のあたりになる」）。
+  // 温度帯や到達温度で割り出すと盤面の離れた場所へ飛ぶので、白金の範囲を虹幅ぶん外へ広げて位置で決める。
+  function greenRangesAt(stops) {
+    const width = rainbowStop ? rainbowStop.to - rainbowStop.from
+      : Math.max(0, ...stops.map(([from, to]) => to - from));
+    if (!width) return [];
+    return stops.map(([from, to, side]) => side === "low" ? [from - width, from] : [to, to + width]);
+  }
   // 吸い出しの温度は針を待つ間は一定。案内は帯の表示状態が切り替わった時だけ更新する。
   let aiming = false, rainbowStop = null, guidanceBands = null, runawayCells = null;
   function updateRainbowAim(ready) {
@@ -696,9 +704,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const platinumStops = nextBands ? platinumCellsAt(nextBands, moves) : [];
     const rainbow = rainbowStop ? [rainbowStop.from, rainbowStop.to] : null;
     if (steamHits && nextBands && !runawayCells) {
-      // 「緑」は適温帯のうち白金（虹の両隣）の外側に残る部分。吸い帯の芯と取り違えない（2026-12-07 オーナー指摘で修正）
-      const green = [[nextBands.ideal[0], nextBands.nearRainbow[0]], [nextBands.nearRainbow[1], nextBands.ideal[1]]];
-      runawayCells = chooseRunawayCells(steamHits, cellCount, rainbow, platinumStops, green);
+      runawayCells = chooseRunawayCells(steamHits, cellCount, rainbow, platinumStops, greenRangesAt(platinumStops));
       cs.runawayCells = [...runawayCells];
       runawayAlert.textContent = `蒸らしで${steamHits}回被弾 → 暴走マス${runawayCells.length}個発生！`;
     }
