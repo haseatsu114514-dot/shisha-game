@@ -3,13 +3,16 @@ import { modal } from "../core/ui.js";
 import { config, state } from "../core/state.js";
 import { REGULATION, regulationFor } from "../craft/steps.js";
 import { voteStyleFrom } from "../core/vote-style.js";
+import { tournamentFinished } from "../core/story-context.js";
 import { COMPARISON_MARGIN } from "../chapters/tournament-ballot.js";
 import { ch1RoundPoints, isSakuraiVotes, SAKURAI } from "../craft/ch1-votes.js";
 import { CH2_JUDGE_BIAS, JUDGE_PROFILES as CH2_JUDGE_PROFILES, SPEND as CH2_SPEND, chapterTwoJudges } from "../chapters/ch2-tournament-state.js";
 import { JUDGE_PROFILES as CH3_JUDGE_PROFILES, SPEND as CH3_SPEND, judgesFor as chapterThreeJudges } from "../chapters/ch3-tournament-state.js";
 import { CH4_JUDGE_WEIGHTS, CH4_SPEND, chapterFourJudges } from "../chapters/ch4-tournament-state.js";
 
-export function ruleSheetPanel(chapter = state?.chapter || 1) {
+const regionalGuestAnnounced = () => tournamentFinished(state, 2) || state?.chapter === 2 && state.phase === "tournament";
+
+export function ruleSheetPanel(chapter = state?.chapter || 1, { guestAnnounced = regionalGuestAnnounced() } = {}) {
   const regulation = chapter === state?.chapter ? regulationFor({ mode: "tournament" }) : REGULATION[chapter];
   const tournament = { 1: "SMOKE CROWN CUP", 2: "県大会", 3: "全国大会", 4: "HAZE: GRAND SMOKE" }[chapter] || "大会";
   const challenge = chapter === 3 && regulation?.label
@@ -21,7 +24,7 @@ export function ruleSheetPanel(chapter = state?.chapter || 1) {
   const article = (number, title, ...body) => el("section.rule-article", [
     el("h3", { text: `第${number}条　${title}` }), ...body.map(text => el("p", { text })),
   ]);
-  const judging = chapter === 1 ? [ch1Judging()] : laterJudging(chapter);
+  const judging = chapter === 1 ? [ch1Judging()] : laterJudging(chapter, guestAnnounced);
   return el("article.rule-sheet", { dataset: { test: "rule-sheet", chapter: String(chapter) }, "aria-label": `${tournament}の競技規則` }, [
     el("p.rule-sheet-eyebrow", { text: tournament }),
     el("h2", { text: "競技規則" }),
@@ -66,14 +69,18 @@ const allocation = (spend, match, judges) =>
 const standings = order =>
   `各回の審査で評価が同じなら${order}の順。最終順位は総得票で決め、同点なら好みなどの補正を加える前の最終回の出来栄え、そこも同じなら各回の審査と同じ順で決める。`;
 
-function laterJudging(chapter) {
+function laterJudging(chapter, guestAnnounced) {
   if (chapter === 2) {
     const progress = state?.flags?._ch2_tournament;
-    const [guest, doctor, chair] = chapterTwoJudges(progress);
+    const judges = chapterTwoJudges(progress);
+    const [guest, doctor, chair] = judges;
     const { ageha, kuraudo } = CH2_JUDGE_BIAS[guest];
+    const guestRule = guestAnnounced || guest !== "samechan"
+      ? `${CH2_JUDGE_PROFILES[guest].label}はあげはに${ageha}点、クラウドに${kuraudo}点、`
+      : "ゲスト審査員は大会当日発表。";
     return [
-      `その回までの出来栄えを比べる。${CH2_JUDGE_PROFILES[guest].label}はあげはに${ageha}点、クラウドに${kuraudo}点、${CH2_JUDGE_PROFILES[doctor].label}は神崎竜二に${CH2_JUDGE_BIAS[doctor].kumicho}点、${CH2_JUDGE_PROFILES[chair].label}はクラウドに${CH2_JUDGE_BIAS[chair].kuraudo}点を評価に加える。`,
-      allocation(CH2_SPEND, progress, chapterTwoJudges(progress).length),
+      `その回までの出来栄えを比べる。${guestRule}${CH2_JUDGE_PROFILES[doctor].label}は神崎竜二に${CH2_JUDGE_BIAS[doctor].kumicho}点、${CH2_JUDGE_PROFILES[chair].label}はクラウドに${CH2_JUDGE_BIAS[chair].kuraudo}点を評価に加える。`,
+      allocation(CH2_SPEND, progress, judges.length),
       standings("あげは・はじめ・神崎竜二・クラウド"),
     ];
   }

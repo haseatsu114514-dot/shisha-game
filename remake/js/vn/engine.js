@@ -704,6 +704,9 @@ function next() {
     if (type === "motion") {
       if (vnTest.turbo) continue;
       const run = { lime: () => limeExchange(line.char_id, line.context), purikura: () => purikuraShot(),
+        c_station_judges: () => import("../craft/judge-guide.js")
+          .then(({ showStationJudges }) => showStationJudges(r.owner, r.assetWait.signal))
+          .catch(error => warnVn("c-station-judges", error.message)),
         dragon: () => sceneMoment("dragonSmoke"), // dragon: 第4章 前夜祭の龍の煙（#2688 A5）
         taste: () => sceneMoment("tasteFade"), // taste: 第2章 一口ぶんの煙から甘さの色だけが抜ける（#3965）
         // unveil: 第4章 四つ目の台に立つ男の影がほどけて本人の姿になる（#3965）。立ち絵は会話と同じ枠取りで渡す

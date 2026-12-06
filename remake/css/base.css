@@ -604,6 +604,30 @@ body[data-screen="bench"] .gain-card.out { animation-name: gain-out-l; }
 .modal-box h3 { margin: 0 0 14px; font-family: var(--font); font-size: 24px; color: var(--gold-hi); letter-spacing: 0.06em; }
 .modal-body { font-size: 17px; line-height: 1.8; color: var(--text); }
 .modal-actions { display: flex; gap: 12px; justify-content: center; margin-top: 22px; flex-wrap: wrap; }
+.judge-guide[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; width: min(96vw, 480px); height: min(94dvh, 920px); padding: 6px; margin: auto; border: 1px solid var(--gold); border-radius: 12px; color: var(--text); background: var(--panel); }
+.judge-guide::backdrop { background: #0a0712cf; }
+.judge-guide iframe { width: 100%; height: 100%; min-height: 0; border: 0; border-radius: 6px; }
+.judge-guide > button { min-height: 44px; }
+.station-judge-tablet[open] {
+  --tablet-width: min(95vw, 468px);
+  width: var(--tablet-width); height: min(94dvh, calc(var(--tablet-width) * 1.76 + 50px));
+  padding: 0; border: 0; overflow: visible; background: transparent;
+}
+.station-judge-tablet::backdrop { background: #0a1418b8; }
+.station-tablet-device { position: relative; min-height: 0; isolation: isolate; }
+/* 透明な外周を除いた端末の外形に、原画の表示面を合わせる。 */
+.station-tablet-device > img {
+  position: absolute; top: -9.1402%; left: -4.5842%; width: 109.1684%; height: 118.9775%;
+  max-width: none; pointer-events: none;
+}
+.judge-guide .station-tablet-device > iframe {
+  position: absolute; top: 5.0349%; left: 4.5842%; width: 90.8316%; height: 90.4725%; border-radius: 1% / .7%;
+}
+.station-tablet-close {
+  justify-self: center; min-width: 132px; border: 1px solid #a49165; border-radius: 22px;
+  color: #fff5df; background: #1b3435; font-size: 15px; font-weight: 700;
+}
+.station-tablet-close:hover { background: #2d4948; }
 .chapter-menu-modal .modal-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .chapter-menu-modal .modal-actions .btn { min-height: 64px; }
 @keyframes pop-in { from { opacity: 0; transform: translate(-50%, -46%) scale(0.96); } }
