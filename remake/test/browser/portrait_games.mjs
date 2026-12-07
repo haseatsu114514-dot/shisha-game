@@ -236,6 +236,29 @@ await suite("portrait-games", async check => {
     }, { ...options, pageEntry: `${baseURL}previews/dj/index.html?set=1&layout=portrait&mute=1`, pageReadySelector: "#play-a" });
   }
 
+  // 短い縦画面では本に収まっていても、舞台の縮小で押す所が44pxを割りやすい。
+  await check("trpg-portrait-short-bookshelf-actions", async page => {
+    const actions = ["trpg-play-regular-harbor", "trpg-picturebook-regular-harbor"].map(id => `[data-test="${id}"]`);
+    await page.evaluate(async () => { await document.fonts.ready; });
+    await boxesInside(page, actions, { tap: 44 });
+    const measurements = await page.locator(actions.join(",")).evaluateAll(buttons => buttons.map(button => {
+      const box = button.getBoundingClientRect();
+      const book = button.closest(".trpg-flipbook").getBoundingClientRect();
+      const cast = button.closest(".trpg-campaign-book").querySelector(".trpg-campaign-book-cast").getBoundingClientRect();
+      return {
+        withinPaper: box.top >= book.top + book.height * 0.491 && box.bottom <= book.top + book.height * 0.914,
+        belowCast: box.top >= cast.bottom,
+        receivesInput: button.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)),
+      };
+    }));
+    assert.deepEqual(measurements, [
+      { withinPaper: true, belowCast: true, receivesInput: true },
+      { withinPaper: true, belowCast: true, receivesInput: true },
+    ], "both controls fit on the lower page without covering the cast");
+    await page.locator(actions[1]).tap();
+    await page.locator('[data-test="trpg-picturebook"]').waitFor();
+  }, { ...PHONE, viewport: { width: 320, height: 568 }, pageEntry: frame("trpg.html"), pageReadySelector: '[data-test="trpg-book-spread"]' });
+
   // 横（既定）: 縦の印は付かず、portrait.css も読まない。ズレ直しのボタン（VPG15）は横にも出る（2026-11-27「横にも出す」）:
   // ビートメーターのすぐ左右（横フェーダーの真上）にあり、つなぎの間だけ押せる。ズレたら直す向きが光り、押し続けると入れた曲の皿が戻る向きに回って拍が戻る。
   // 押す所は PC でも、スマホ横持ち（844×390・phone density）でも実寸 44px 以上
