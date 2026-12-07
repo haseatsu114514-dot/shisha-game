@@ -36,7 +36,10 @@ await suite("ch1-presentation", async check => {
       assert(!lines.some(l => /世界大会|決勝|四人対戦|4人対戦/.test(l.text)), "the cold open does not name the world final or a four-player match");
       assert(lines.some(l => /リードしている一人に、スポットが当たっている/.test(l.text)), "the recording is one person in the lead, under a spotlight");
       assert(lines.some(l => /調整する手元を拾う/.test(l.text)), "the camera picks up the hands adjusting");
-      assert(!lines.some(l => /なんだよ、この煙|誰の前にでも/.test(l.text)), "the doctor's slip and the later catchphrase stay out");
+      assert(!lines.some(l => /はじめ/.test(l.text)), "the cold open does not name Hajime");
+      assert.deepEqual(lines.filter(l => /優勝/.test(l.text)).map(l => l.text), ["…なんで、これで優勝したんだ"], "only the doctor's slip may say he won");
+      assert(lines.some(l => l.text.startsWith("…失礼")), "the doctor corrects himself");
+      assert(!lines.some(l => /なんだよ、この煙|誰の前にでも/.test(l.text)), "the old smoke slip and the later catchphrase stay out");
       assert(lines.some(l => l.text === "それでも、覚えさせます。この一台を。"), "the closing line stays fixed");
       // 引きのスチル（「録画だ」の行まで）→ 録画のカット（トングは手が動く所だけ → 横顔 → 後ろ姿）。どの絵が出るかは shot で決まる（COP06）
       const art = (await scene.getAttribute("data-art")).split(" ").filter(Boolean);
