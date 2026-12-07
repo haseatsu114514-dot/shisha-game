@@ -41,6 +41,7 @@ const VERTICAL_PROPS = {
 };
 const VERTICAL_PREVIEW_ART = {
   mix: ["ui-scale", "ui-bowl-empty", "ui-bowl-partial-brown", "ui-bowl-partial", "ui-bowl-normal-brown", "ui-bowl-normal"],
+  heat: ["craft-coal-hajime"],
   pull: ["craft-pull-hajime", "craft-pull-hajime-exhale"],
 };
 function verticalCraftAssetUrls(step) {
@@ -50,7 +51,6 @@ function verticalCraftAssetUrls(step) {
   return [
     ...(VERTICAL_PROPS[artStep] || []).map(file => imgFileUrl(`ui/vertical-craft/${file}.webp`)),
     ...(VERTICAL_PREVIEW_ART[artStep] || []).map(file => new URL(`previews/portrait-stage/img/${file}.webp`, doc.baseURI).href),
-    ...(artStep === "heat" ? [imgFileUrl("sprites/characters/hajime/chr_hajime_normal.webp")] : []),
   ];
 }
 
