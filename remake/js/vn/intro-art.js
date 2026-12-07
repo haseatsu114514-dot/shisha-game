@@ -57,10 +57,11 @@ export const GRAPHIC_META_SHIFT = 56;
 
 /** 動きの型（データの motion）。未指定は従来の滑り込み */
 export const MOTIONS = {
-  sharp: { hold: 3600, out: 240 },  // 刃: ライバル。帯が突入し、名前を判のように押す
-  soft: { hold: 4000, out: 400 },   // 余韻: 静かな人・私生活。滑らず浮かぶ
-  still: { hold: 4200, out: 420 },  // 静: 審査員・王者・機械。動かずに切り替わる
-  bounce: { hold: 3600, out: 280 }, // 跳: マスコット・賑やか。弾んで入る
+  // hold は 2026-12-07 オーナー実プレイ指摘（#5007「表示時間が少し長い」）で各型一律 -600ms 短縮。out（退場）は不変
+  sharp: { hold: 3000, out: 240 },  // 刃: ライバル。帯が突入し、名前を判のように押す
+  soft: { hold: 3400, out: 400 },   // 余韻: 静かな人・私生活。滑らず浮かぶ
+  still: { hold: 3600, out: 420 },  // 静: 審査員・王者・機械。動かずに切り替わる
+  bounce: { hold: 3000, out: 280 }, // 跳: マスコット・賑やか。弾んで入る
 };
 export const motionOf = (intro) => (Object.hasOwn(MOTIONS, intro?.motion) ? intro.motion : "sharp");
 
