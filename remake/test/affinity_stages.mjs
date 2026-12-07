@@ -209,6 +209,17 @@ await check('Rio third story at heart2 reaches heart3 and asks in the same visit
   assert.deepEqual(f.plays.map(([x])=>typeof x==='string'?x:x.dialogue_id),['ch1_rio_third','ch1_rio_bond_question']);
   const loaded=f.roundTrip();assert.equal(loaded.affinity.rio,33);assert.equal(loaded.romanceChoices.bond_q1_rio.value,1);
 });
+for(const lecture of [true,false]) await check(`Sumi second stage ${lecture?'swaps to the follow-up after the opening lecture':'keeps the lecture for saves that did not read it'} (#4878)`,async f=>{
+  const s=f.core.state;s.story.sumi=1;s.met.sumi=true;s.affinity.sumi=12;
+  if(lecture) s.flags._ch1_opening={introDone:true,nameLater:true,nicknameDone:true,lectureDone:true};
+  f.setPlay(async()=>done);
+  assert.equal(await f.spots.visitChar('sumi'),true);
+  const expected=lecture?'ch1_sumi_basics_followup':'ch1_sumi_basics';
+  assert.deepEqual(f.plays.map(([x])=>typeof x==='string'?x:x.dialogue_id),[expected]);
+  assert.equal(s.story.sumi,2,'the stage count advances the same way either way');
+  assert.equal(f.stages.visitStoryScene(s,'sumi','ch1_sumi_training'),'ch1_sumi_training','later stages are not swapped');
+  assert.equal(f.stages.visitStoryScene(s,'naru','ch1_sumi_basics'),'ch1_sumi_basics','only Sumi\'s own stage is swapped');
+});
 for(const outcome of ['cancel','missing','throw','abort','load']) await check(`Rio joined question ${outcome}: no second story reward or invented answer`,async f=>{
   const s=f.core.state;s.story.rio=2;s.affinity.rio=21;s.met.rio=true;const controller=new AbortController();
   f.setPlay(async scene=>{

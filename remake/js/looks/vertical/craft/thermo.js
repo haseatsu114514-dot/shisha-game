@@ -6,7 +6,6 @@ import { el } from "../../../core/util.js";
 import { setFlag } from "../../../core/dom-write.js";
 import { THERMO_RAINBOW_FILL, thermoPlatinumMark } from "../../../craft/thermometer.js";
 
-const THERMO = '<path d="M10 14.5v-9a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9v8"/>';
 const FLAME = '<path d="M12 3.5c1 3.5 5 5.2 5 9.7a5 5 0 0 1-10 0c0-2 1-3.3 2-4.6.3 1.6 1 2.5 2 2.9-.3-2.9.2-5.4 1-8z"/>';
 
 /** icon: 絵記号の SVG を返す関数（craft.js の craftIcon）。 */
@@ -19,7 +18,7 @@ export function createThermo(icon) {
   const pointer = el("i.vtc-th-pointer");
   const note = el("small.vtc-th-note");
   const root = el("div.vtc-thermo", { hidden: true, role: "img", dataset: { test: "vt-craft-thermo" } }, [
-    el("span.vtc-th-icon", { html: icon(THERMO) }), el("span.vtc-th-tube", [bar, pointer]), note,
+    el("span.vtc-th-tube", [bar, pointer]), note,
   ]);
   let sig = "", glazeSource = null, glaze = null;
 

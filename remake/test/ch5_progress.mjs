@@ -349,6 +349,20 @@ assert.equal(value.flags._ch5.secondCup.review, undefined, "Old-style records wi
   reviewed.flags._ch5.secondCup.review = [1];
   assert.throws(() => chapterFiveProgress(reviewed), "A malformed review must not pass save validation");
 }
+assert.equal(value.flags._ch5.secondCup.mix, undefined, "Old-style records without mix stay valid");
+{
+  // フレーバーカード用の実配合。正の有限値だけを残し、旧保存の欠落は許容する。
+  const mixed = toBeforeSecond();
+  assert.equal(recordChapterFiveSecondCup(mixed, { total: 90, category: "steady",
+    mix: { double_apple: 12, empty: 0, negative: -1, bad: Number.NaN } }), true);
+  assert.deepEqual(mixed.flags._ch5.secondCup.mix, { double_apple: 12 });
+  roundTrip(mixed);
+  for (const badMix of [null, [], {}, { double_apple: 0 }, { double_apple: -1 }, { double_apple: "12" }]) {
+    const broken = JSON.parse(JSON.stringify(mixed));
+    broken.flags._ch5.secondCup.mix = badMix;
+    assert.throws(() => chapterFiveProgress(broken), "A malformed secondCup.mix must not pass save validation");
+  }
+}
 assert.equal(completeChapterFiveScene(value, CH5_MATCH_SCENES.win), true);
 rejects(value, v => completeChapterFiveScene(v, CH5_MATCH_SCENES.loss));
 assert.equal(completeChapterFiveScene(value, CH5_MATCH_SCENES.afterglow), true);

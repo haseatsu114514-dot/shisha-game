@@ -125,14 +125,13 @@ export function bust(look, key = "", seatedBody = false) {
 
 /**
  * 卓の客（1〜2人）。ひとりずつ、絵の登録があれば絵、無ければ影絵。
- * @param opts.happy 満足している時の絵（登録があれば）を使う
  * @param opts.seated 座った全身で出す（専用の店内画）。省くと顔のまわり（丸い札・入口の列・伝票）
  * @param opts.art 絵の登録（検査用に差し替えられる。既定は FLOOR_ART.guests）
  */
-export function guestArt(guest, { happy = false, seated = false, art = FLOOR_ART.guests } = {}) {
+export function guestArt(guest, { seated = false, art = FLOOR_ART.guests } = {}) {
   const people = personIds(guest).map((id, i) => {
     const entry = art?.[id];
-    const src = typeof entry === "string" ? entry : (happy && entry?.happy) || entry?.idle;
+    const src = typeof entry === "string" ? entry : entry?.idle;
     if (!src) return el("span.tf-person", { dataset: { i } }, [bust(guest.look[i] || guest.look[0], `${guest.id}${i}`, seated)]);
     const url = artUrl(src);
     return el("span.tf-person", { dataset: { i, painted: "true" } },

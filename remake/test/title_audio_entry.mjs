@@ -235,7 +235,8 @@ before = renders; configCloses.shift()(); await flush(); assert.equal(renders, b
 hudClasses.add("show"); show(); assert.equal(hudClasses.has("show"), false);
 console.log("PASS: direct continue uses the displayed save, and accepted exits and stale-close guards hold");
 
-// Pending decoration and BGM preparation must not gate narration or start music during the silent intro.
+// Pending decoration and BGM preparation must not gate narration. The cold open plays only its
+// dedicated BGM (#4999); the poem and chapter title after it stay silent.
 let mounted = false, firstDialogue = null;
 const openingAudio = [];
 let finishColdOpen, finishTitle, loadRoom, coverRoom, finishTransition;
@@ -268,18 +269,18 @@ void chapter.startNewGame(); await flush();
 assert.equal(mounted, true);
 assert.equal(firstDialogue?.dialogue_id, "ch1_cold_open", "decoration decode must not gate first narration");
 assert.equal(firstDialogue.metadata.effect, "", "the existing cold-open scene still owns the presentation");
-assert.deepEqual(openingAudio, ["stop", "prepare:tonari"], "only preload during the cold open");
+assert.deepEqual(openingAudio, ["stop", "prepare:tonari", "prepare:bgm_cold_open", "play:bgm_cold_open"], "only the dedicated BGM plays during the cold open");
 finishColdOpen(); await flush();
-assert.deepEqual(openingAudio, ["stop", "prepare:tonari", "poem", "chapter-title"], "no playback is requested during the poem or title");
+assert.deepEqual(openingAudio, ["stop", "prepare:tonari", "prepare:bgm_cold_open", "play:bgm_cold_open", "stop", "poem", "chapter-title"], "the cold-open BGM stops before the poem and no playback is requested during the poem or title");
 finishTitle({ cancelled: false }); await flush();
-assert.deepEqual(openingAudio, ["stop", "prepare:tonari", "poem", "chapter-title", "tonari-scene"], "enter tonari while its BGM is still loading");
+assert.deepEqual(openingAudio, ["stop", "prepare:tonari", "prepare:bgm_cold_open", "play:bgm_cold_open", "stop", "poem", "chapter-title", "tonari-scene"], "enter tonari while its BGM is still loading");
 coverRoom(); await flush();
 assert.equal(openingAudio.at(-1), "tonari-scene", "wait for the shop artwork before starting its music");
 loadRoom(); await flush();
 assert.deepEqual(openingAudio.slice(-2), ["tonari-scene", "play:tonari"], "start with the room reveal while the curtain is still opening");
 finishTransition(); await flush();
 assert.equal(openingAudio.filter(event => event === "play:tonari").length, 1, "finishing the transition must not restart the track");
-console.log("PASS: the opening stays silent through the poem and title, and pending assets never gate scene entry");
+console.log("PASS: the cold open plays its dedicated BGM, the poem and title stay silent, and pending assets never gate scene entry");
 // Display behavior still requires an actual browser; this assertion only protects the guard's presence.
 const css = await read("../css/daily.css");
 assert.match(css, /body\[data-screen="boot"\] #hud, body\[data-screen="title"\] #hud \{ display: none; \}/);

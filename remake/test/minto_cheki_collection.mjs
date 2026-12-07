@@ -205,7 +205,7 @@ const spotsModule = await loadWithStubs("remake/js/daily/spots.js", {
     spotPlays.push(id);
     return spotCancel ? { id, visited: [], cancelled: true } : { id, visited: [] };
   } },
-  "../core/affinity-stages.js": { VISIT_SEQ: { minto: ["ch1_minto_first", "ch1_minto_second"] }, visitStorySkipped: () => false },
+  "../core/affinity-stages.js": { VISIT_SEQ: { minto: ["ch1_minto_first", "ch1_minto_second"] }, visitStorySkipped: () => false, visitStoryScene: (_s, _id, scene) => scene },
   "./weather.js": { isRainy: () => false, RAIN_SPOT_TEXTS: {} },
   "./bonds.js": { questionVisitDue: () => false, finaleAtVisit: () => false, afterStory: async () => true },
   "./spot-encounters.js": { spotFollowupDue: () => null },

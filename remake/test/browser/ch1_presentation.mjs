@@ -31,13 +31,15 @@ await suite("ch1-presentation", async check => {
       const known = await page.evaluate(() => [...V.cold.COLD_OPEN_SHOTS]);
       assert(lines.every(l => l.shot === "out" || known.includes(l.shot)), "every cold-open line names a known shot");
       const order = [...new Set(lines.map(l => l.shot))];
-      assert.deepEqual(order, ["room", "zoom", "play", "hand", "learn", "cheer", "reach", "stop", "pause", "rewind", "replay", "loud", "face", "plume", "silent", "off", "out"]);
+      assert.deepEqual(order, ["room", "zoom", "play", "hand", "learn", "cheer", "reach", "pause", "rewind", "replay", "loud", "face", "plume", "silent", "off", "out"]);
       // どの大会かは言わない（第4章のネタバレになる）
       assert(!lines.some(l => /世界大会/.test(l.text)), "the cold open does not name the world tournament");
-      // 引きのスチル → モニターへ寄る → 録画のカット（トング → 横顔 → 後ろ姿）。どの絵が出るかは shot で決まる（COP06）
+      // 四人対戦であって決勝ではない（2026-12-07 オーナー指摘）
+      assert(!lines.some(l => /決勝/.test(l.text)), "the recorded match is a four-player match, not a final");
+      // 引きのスチル（「録画だ」の行まで）→ 録画のカット（トングは手が動く所だけ → 横顔 → 後ろ姿）。どの絵が出るかは shot で決まる（COP06）
       const art = (await scene.getAttribute("data-art")).split(" ").filter(Boolean);
       assert.deepEqual(art.sort(), Object.keys(await page.evaluate(() => V.cold.COLD_OPEN_ART)).sort(), "all cold-open art is in the manifest");
-      const cutFor = { room: "still", zoom: "tongs", hand: "tongs", stop: "tongs", rewind: "tongs", replay: "tongs", loud: "tongs", face: "face", plume: "back", silent: "back" };
+      const cutFor = { room: "still", zoom: "still", hand: "tongs", reach: "tongs", replay: "tongs", face: "face", plume: "back", silent: "back" };
       assert(!lines.some(l => /もう一口/.test(l.text)), "the customer's line stays out of the record (paid off in ch4_final)");
       for (const shot of order.filter(s => s !== "out")) {
         await page.evaluate(shot => V.vn.hooks.onLine("ch1_cold_open", V.data.DB.dialogues.ch1_cold_open.lines.find(l => l.shot === shot)), shot);
@@ -49,14 +51,16 @@ await suite("ch1-presentation", async check => {
           still: +getComputedStyle(document.querySelector(".co-still")).opacity,
           cuts: Object.fromEntries(["tongs", "face", "back"].map(k => [k, +getComputedStyle(document.querySelector(`.co-cut-${k}`)).opacity])),
         }));
-        if (cutFor[shot] === "still") assert.equal(shown.still, 1, "room: the wide still is shown");
+        if (cutFor[shot] === "still") assert.equal(shown.still, 1, `${shot}: the wide still is shown`);
         else if (cutFor[shot]) {
           assert.equal(shown.still, 0, `${shot}: the still is gone`);
           for (const [k, v] of Object.entries(shown.cuts)) assert.equal(v, k === cutFor[shot] ? 1 : 0, `${shot}: cut ${k}`);
+        } else {
+          assert.equal(shown.still, 0, `${shot}: the still is gone`);
+          for (const [k, v] of Object.entries(shown.cuts)) assert.equal(v, 0, `${shot}: cut ${k} stays hidden`);
         }
         if (["room", "off"].includes(shot)) assert.equal(shown.feed, 0, `${shot}: the monitor is dark`);
         if (["pause", "rewind"].includes(shot)) assert.equal(shown.state, shot === "pause" ? '"❚❚"' : '"◀◀ REW"');
-        if (shot === "stop") assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector(".co-cut-tongs img")).animationPlayState), "paused");
         if (["room", "hand", "face", "silent"].includes(shot)) await page.screenshot({ path: `${shots}/${device}-cold-${shot}.png` });
       }
       await page.evaluate(() => V.vn.hooks.onLine("other-scene", { text: "1年前", shot: "out" }));

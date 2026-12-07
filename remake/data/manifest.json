@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-12-05 15:15 UTC",
+ "generated": "2026-12-06 19:27 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -2826,11 +2826,11 @@
    0.593
   ],
   "hajime_steam_wait.png": [
-   0.3875,
-   0.1323,
-   0.7685,
-   0.9807,
-   0.7471
+   0.4372,
+   0.132,
+   0.7165,
+   0.9805,
+   0.7469
   ],
   "heat_carrier.png": [
    0.1258,
@@ -3076,6 +3076,7 @@
   "bgm_axe.bgm",
   "bgm_camel_race.bgm",
   "bgm_ch5_duel.mp3",
+  "bgm_cold_open.mp3",
   "bgm_continue_urgent.mp3",
   "bgm_dubai.mp3",
   "bgm_ending.mp3",

@@ -19,6 +19,8 @@
 @font-face { font-family: "Suien Title"; src: url("../fonts/Title-Bold.woff2?v=20261122") format("woff2"); font-weight: 600 900; font-display: block; }
 /* HUDの日付・時間帯などのドット書体（DotGothic16・SIL OFL）。廃止した予告のCSSから移した。 */
 @font-face { font-family: "Suien Dot"; src: url("../../assets/fonts/DotGothic16-Regular.woff2?v=20261122") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+/* フレーバーカードのペン字手書き書体（Klee One SemiBold・SIL OFL 1.1・remake/fonts/ に同梱）。カード表示時のみ読み込む。 */
+@font-face { font-family: "Suien Hand"; src: url("../fonts/Yomogi.woff2?v=20261207") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
 
 :root {
   --game-width: 100vw;
