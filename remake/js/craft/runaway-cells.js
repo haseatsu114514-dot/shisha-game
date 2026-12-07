@@ -1,8 +1,10 @@
 // 蒸らしの被弾は既存の蒸らしスコアにだけ反映する。ここでは盤面上の危険だけを追加する。
 export const RUNAWAY_TUNING = Object.freeze({ minHeat: .045, maxHeat: .09, leafDamage: 1 });
 export const runawayDesign = () => {
-  const value = new URLSearchParams(globalThis.location?.search || "").get("runawayDesign");
-  return ["a", "b", "c", "d", "e", "f", "g", "h", "i"].includes(value) ? value : "a";
+  // VMテスト等の素の実行環境では URLSearchParams が無いことがある。その時は既定の a に倒す。
+  const search = typeof URLSearchParams === "function"
+    ? new URLSearchParams(globalThis.location?.search || "").get("runawayDesign") : null;
+  return ["a", "b", "c", "d", "e", "f", "g", "h", "i"].includes(search) ? search : "a";
 };
 
 /** 虹を除き、良い色（白金→緑）の外側（虹から遠い側）から順に変える（2026-12-07 オーナー決定）。 */

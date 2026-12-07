@@ -434,7 +434,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   const renderDestination = () => {
     // 狙う帯はカウントダウン中から見せる。針の予告と入力は開始後だけ。
     const showAim = !drawing && !finished && !failed && pulls < MAX_PULLS && !choosing && !gameClock.paused;
-    const showDestination = running && showAim && (mode.drift || !!omen);
+    const showDestination = running && showAim;
     updateRainbowAim(showAim);
     if (showDestination) {
       const deep = deepHovered || deepFocused;
@@ -445,9 +445,10 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       const delta = deep ? LESSON_TUNING.deepHeat : actionAt(landing).delta;
       const predicted = predictPullTemperature(landing, pullHeat(delta), deep);
       const runawayAhead = !mode.drift && runawayCells?.includes(Math.floor(landing * cellCount));
-      if (mode.drift) thermometer.preview(predicted);
+      thermometer.preview(predicted);
       const [destWord, destTone] = temperatureWord(predicted, guidanceBands ?? bands);
-      if (mode.drift) { setText(destination, `止めると → ${destWord}`); setData(destination, "tone", destTone); }
+      setText(destination, `止めると → ${destWord}`);
+      setData(destination, "tone", destTone);
       if (omen) setText(omen, runawayAhead ? "暴走マス！ 止めると温度が乱れ、葉が傷む"
         : isBurnt(predicted) ? "次の一口で焦げそうだ"
         : mode.drift && predicted <= COLD_OUT + .04 ? "冷え切る前に熱を戻したい"
@@ -791,6 +792,12 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     publishDrawRank(rankProgress, { pulse: false });
   };
   let needleFlash, zoneFlash;
+  // 暴走マスで止めた一口は、吸っている間じゅう針が変な位置へ跳ね回る（#4993 オーナー指示 2026-12-07）。
+  // 約90msごとに行き先が切り替わる階段状の乱れにして、滑らかな揺れではなく「暴走」に見せる。
+  const runawayJitter = (elapsedMs) => {
+    const x = Math.sin(Math.floor(elapsedMs / 90) * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  };
   const doPull = async (at = pos, deep = false) => {
     if (state!==owner || failed || !running || drawing || finished || pulls >= MAX_PULLS || gameClock.paused) return;
     updateRainbowAim(true);
@@ -811,6 +818,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const critical = isJust && growthCritical(state, timing - (justFrom + justTo) / 2, justTo - justFrom, { tutorial });
     drawing = true;
     delete play.dataset.lessonAdvice;
+    const calmMotion = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
     cancelAnimationFrame(raf);
     raf = 0;
     if (!mode.drift) pos = landed;
@@ -854,7 +862,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     pullLabel.textContent = "吸っている…";
     drawStatus.textContent = runawayLanding ? `暴走！ 温度が${landed >= .5 ? "急上昇" : "急降下"}、葉が傷んだ`
       : `${z.label}で吸っている…`;
-    if (runawayLanding) { SE.hit(); shake(undefined, 380); }
+    if (runawayLanding) { SE.runaway(); shake(undefined, 380); play.dataset.runawayStop = "1"; }
     setBenchDraw(cs, z.id, duration);
     const strength = (z.id === "keep" ? .65 : 1) * waterComfort(cs.water).bubble;
     // startBubbling は strength=0 を1に置き換えるため、水に届かない台では開始しない。
@@ -879,6 +887,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
           if (!insuranceAtStart && cs.growthInsuranceUsed) return;
           coreTemp = progress === 1 ? to : from + (to - from) * progress;
           T = clamp(coreTemp + sway * (1 - progress), 0, 1);
+          if (runawayLanding && !calmMotion) moveNeedle(progress >= 1 ? landed : runawayJitter(progress * duration));
           play.style.setProperty("--draw-progress", Math.min(1, linear).toFixed(4));
           render();
           checkTemperature();
