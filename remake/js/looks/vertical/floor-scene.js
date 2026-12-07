@@ -333,13 +333,13 @@ export class FloorScene {
   /** はじめから夜の営業か（夜だけの店 mukai・本編の夜のシフト） */
   nightOnly() { return this.main ? !!this.main.night && !this.main.dusk : this.view.night; }
 
-  /** 客の顔（ふだんと笑顔）・満足の顔・判定の印・メダルを先に読んでおく（替わる瞬間に、窓が空にならないように）。 */
+  /** 客の顔・満足の顔・判定の印・メダルを先に読んでおく（替わる瞬間に、窓が空にならないように）。 */
   preload() {
     const urls = [...Object.values(MOOD_ART), "verdict-best", "verdict-bad", ...Object.values(MEDAL),
       "mix-locked", ...CARE.map(({ id }) => `care-${id}`)].map((name) => this.art(name));
     for (const guest of Object.values(this.s.guests)) {
       if (guest.charId) continue;
-      for (const happy of [false, true]) { const m = this.guestImg(guest, happy).match(/src="([^"]+)"/); if (m) urls.push(m[1]); } // 実際に出す1枚だけ
+      const m = this.guestImg(guest).match(/src="([^"]+)"/); if (m) urls.push(m[1]); // 実際に出す1枚だけ
     }
     this.preloaded = urls.map((src) => Object.assign(new Image(), { src }));
   }
@@ -737,14 +737,14 @@ export class FloorScene {
 
   /** 客の顔。本編の人物は顔のアイコン。モブの客は、作り直した絵（VPM29。店・客の種類ごとに数パターン）から、客ごとに決まった1枚
    *  （営業の種・客の ID で選ぶので、同じ客はずっと同じ顔）。作り直した絵が無い種類は、本編の絵。 */
-  guestImg(guest, happy = false) {
+  guestImg(guest) {
     if (guest.charId) return `<img src="${this.face(guest.charId === "minto" ? "minto_private" : guest.charId)}" alt="">`;
     const key = guest.art || guest.kind;
-    const unusual = unusualMobUrl(key, happy);
+    const unusual = unusualMobUrl(key);
     if (unusual) return `<img src="${unusual}" alt="">`;
     const portrait = mobPortrait(this.venue.id, this.s.seed, guest, this.phone.seenGuests);
-    if (portrait) return `<img src="${mobUrl(happy ? portrait.happy : portrait.idle)}" alt="">`;
-    return `<img src="${this.art(`guest-${key}${happy ? "-happy" : ""}`)}" alt="">`;
+    if (portrait) return `<img src="${mobUrl(portrait.idle)}" alt="">`;
+    return `<img src="${this.art(`guest-${key}`)}" alt="">`;
   }
 
   /** 卓の札の上に出る用件: [記号, 言葉, 札の色, 目立たせるか]。押すと進む用件と「おかわり中」を強調する。
@@ -785,10 +785,9 @@ export class FloorScene {
       urgent: urgency > 0.66 ? "high" : urgency > 0.33 ? "mid" : "", mood: stage?.id || "",
     });
     spot.root.style.setProperty("--c", guest ? WISH[guest.order.wish].color : "transparent");
-    // 客の顔（大満足の客は笑顔の絵）
-    const happy = !!stage && table.mood >= 85;
-    const whoKey = guest ? `${guest.id}/${happy}` : "";
-    if (k.who !== whoKey) { k.who = whoKey; spot.who.innerHTML = guest ? this.guestImg(guest, happy) : ""; }
+    // 客の顔（全員1枚。#4990）
+    const whoKey = guest ? guest.id : "";
+    if (k.who !== whoKey) { k.who = whoKey; spot.who.innerHTML = guest ? this.guestImg(guest) : ""; }
     // 上の辺の札: 注文待ちの間は客の気分（色と印と名前）、それ以外は今の様子か用件
     const wantKey = !guest ? "" : table.phase === "order" ? `w/${guest.order.wish}/${guest.order.pref?.label || ""}/${table.refill}` : `h/${want[0]}/${want[1]}/${want[2]}`;
     if (k.want !== wantKey) {
@@ -920,7 +919,7 @@ export class FloorScene {
     const tap = floorTap(s, table.id), want = this.wantFor(table);
     const need = !asking && ["order", "care", "tend", "bill"].includes(tap) ? tap : "";
     const served = !!guest && (table.phase === "enjoy" || table.phase === "bill");
-    const stage = served ? floorStage(table.mood) : null, happy = served && table.mood >= 85;
+    const stage = served ? floorStage(table.mood) : null;
     const shuffling = need === "order" && floorShuffleLeft(s) > 0;
     const total = table.phase === "bill" ? floorBill(s, table.id)?.total || 0 : 0;
     const glow = !!need && !!this.coach && !this.coach.step.talk && this.coachTable() === table.id;
@@ -933,7 +932,7 @@ export class FloorScene {
       const said = this.said[table.id];
       if (guest && said?.guestId === guest.id) { lead = quoted(said.text); sight = false; } else lead = this.stateLine(table);
     }
-    const key = [table.id, table.phase, guest?.id || "", tap, need, asking, want[1], want[2], total, lead, happy, stage?.id || "", table.mix || "", shuffling, glow,
+    const key = [table.id, table.phase, guest?.id || "", tap, need, asking, want[1], want[2], total, lead, stage?.id || "", table.mix || "", shuffling, glow,
       guest?.order.wish || "", guest?.order.pref?.label || "", table.refill, table.make?.active ?? ""].join("/");
     if (who.dataset.key === key) return;
     who.dataset.key = key;
@@ -953,7 +952,7 @@ export class FloorScene {
     const GO = { order: ["order", "聞く"], care: ["ask", "聞く"], tend: ["add", "整える"], bill: ["bill", "会計"] };
     const go = need ? `<button class="fl-go" data-act="fl-table" data-id="${table.id}" data-need="${need}"${shuffling ? " disabled" : ""}${glow ? ` data-coach="true"` : ""}>${icon(GO[need][0])}<b>${shuffling ? "入替中" : GO[need][1]}</b></button>` : "";
     const name = guest ? esc(this.guestName(guest)) : table.phase === "cool" ? "片付け中" : "空席";
-    who.innerHTML = `<span class="fl-guest-face">${guest ? this.guestImg(guest, happy) : ""}<b class="fl-guest-no" aria-label="${table.id}卓"><span>${table.id}</span></b>${mood}<i class="fl-guest-mark" aria-hidden="true"></i></span>
+    who.innerHTML = `<span class="fl-guest-face">${guest ? this.guestImg(guest) : ""}<b class="fl-guest-no" aria-label="${table.id}卓"><span>${table.id}</span></b>${mood}<i class="fl-guest-mark" aria-hidden="true"></i></span>
       <div class="fl-guest-side">${need
         // 用件がある席（まだ聞いていない）: 上の行は呼び名だけ、下の行に用件の札（会計は金額も）。右の押す所と並んでも切れないように
         ? `<div class="fl-guest-top"><b class="fl-guest-name">${name}</b></div><div class="fl-guest-need">${chip}${side}</div>`
