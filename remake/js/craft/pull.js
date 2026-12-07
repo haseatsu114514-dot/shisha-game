@@ -1003,7 +1003,6 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     if (talk) lead.textContent = talk;
     const guideNote = panel.closest?.(".bench")?.querySelector?.(".bench-guide-tip > p");
     if (guideNote && !guideNote.parentElement.querySelector(".care-guide-calm")) guideNote.after(el("div.bench-guide-extra.care-guide-calm", [el("p", { text: calm })]));
-    // 説明文の代わりに、温度計と同じ印で戻る熱を示す（▲が多いほど戻る。交換しないと ↓ 落ちていく）。
     const options = Array.from({ length: coalCount(cs) + 1 }, (_, i) => i);
     // 置き方は先に選んでおき、個数のボタンで決める。既定は標準なので、個数を押すだけでも進める。
     let place = "std";
@@ -1016,11 +1015,32 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       const { batch } = replacements[n];
       return heatDelta(cs, swapHeat(n) * (batch ? coalHeatFactor(batch) : 1));
     };
+    // 交換アニメーションと同じ加熱を、最後まで進めた位置で予告する。
+    const exchangeTemperature = (from, add, progress = 1) => clamp(from + add * progress, 0, 1);
+    const swapDestination = (n) => n ? exchangeTemperature(coreTemp, addedHeat(n)) : coreTemp;
+    const percent = (temp) => `${temp * 100}%`;
+    const forecasts = options.map(() => el("span.care-coal-forecast", { "aria-hidden": "true", style: {
+      "--care-now": percent(coreTemp), "--care-ideal-low": percent(ideal[0]),
+      "--care-ideal-high": percent(ideal[1]), "--care-danger": percent(DANGER_TEMP),
+    } }));
+    const updateForecasts = () => {
+      for (const n of options) {
+        const temp = swapDestination(n);
+        const burns = n > 0 && isBurnt(temp);
+        forecasts[n].style.setProperty("--care-end", percent(temp));
+        setData(forecasts[n], "burns", burns);
+        const label = n ? `${n}個。${burns ? "焦げる温度に達する" : `交換直後は${temperatureWord(temp)[0]}`}`
+          : "交換しない。直後は今の温度のまま。その後冷える";
+        setAttr(swapButtons[n], "aria-label", label);
+        setAttr(swapButtons[n], "title", label);
+      }
+    };
     let lastPreviewCount = 1, hoveredCount = null, focusedCount = null;
     const previewSwap = (n) => {
       if (n) {
         lastPreviewCount = n;
-        thermometer.preview(clamp(T + addedHeat(n), 0, 1), `点線：${n}個交換するとここ`);
+        const temp = swapDestination(n);
+        thermometer.preview(temp, isBurnt(temp) ? "点線：焦げる温度に達する" : `点線：${n}個交換するとここ`);
       } else {
         thermometer.preview(null);
       }
@@ -1031,22 +1051,30 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       onclick: () => {
         place = p.id;
         placeButtons.forEach((b, i) => b.setAttribute("aria-pressed", String(COAL_PLACES[i].id === place)));
-        previewSwap(lastPreviewCount);
+        updateForecasts();
+        previewSwap(hoveredCount ?? focusedCount ?? lastPreviewCount);
       },
     }, [el("span.btn-label", { text: p.label }), el("small.btn-desc", { text: p.desc })]));
-    const buttons = el("div.care-coal-btns", options.map((n) => el("button.btn.care-coal", {
+    const swapButtons = options.map((n) => el("button.btn.care-coal", {
       dataset: { test: `care-coal-${n}` }, onclick: () => pick(n),
-      title: n ? `消耗した炭を${n}個、焼いた炭に交換する。温度が${["", "少し", "そこそこ", "しっかり", "強く"][n]}戻る` : "消耗した炭のまま。温度は落ちていく",
       onpointerenter: () => { hoveredCount = n; previewSwap(n); },
       onpointerleave: () => { hoveredCount = null; previewSwap(focusedCount); },
       onfocus: () => { focusedCount = n; previewSwap(n); },
       onblur: () => { focusedCount = null; previewSwap(hoveredCount); },
     }, [
-      el("span.btn-label", { text: n ? `${n}個` : "交換しない" }), el("small.btn-desc", { text: n ? "▲".repeat(n) : "↓" }),
-    ])));
+      el("span.btn-label", [n ? `${n}個` : "交換しない",
+        n === 0 && el("span.care-coal-cools", { text: "↓", "aria-hidden": "true" }),
+      ]), forecasts[n],
+    ]));
+    updateForecasts();
+    const legend = el("span.care-coal-legend", [
+      el("span.care-key-now", { text: "現在" }), el("span.care-key-end", { text: "交換直後" }),
+      el("span.care-key-ideal", { text: "適温" }), el("span.care-key-danger", { text: "焦げ注意" }),
+    ]);
     const choice = el("div.care-coals", { dataset: { test: "care-coals" } }, [lead,
       el("div.care-places", { role: "group", "aria-label": "炭の置き方" }, [el("span.care-places-label", { text: "置き方" }), ...placeButtons]),
-      el("p.care-coals-ask", { text: "炭を何個変える？" }), buttons]);
+      el("p.care-coals-ask", [el("span.care-coals-question", { text: "炭を何個変える？" }), legend]),
+      el("div.care-coal-btns", swapButtons)]);
     main.append(choice);
     render();
     let pick;
@@ -1104,7 +1132,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       if(state!==owner||!play.isConnected){abandoned=true;break;}
       const k = Math.min(1, (gameClock.now() - started) / dur);
       const progress = exchangeTime > 1 ? k * k : 1 - (1 - k) ** 2;
-      coreTemp = clamp(from + add * progress, 0, 1); T = coreTemp;
+      coreTemp = exchangeTemperature(from, add, progress); T = coreTemp;
       render();
       if (isBurnt(T)) { fail("burnt"); break; }
       if (k >= 1) break;
