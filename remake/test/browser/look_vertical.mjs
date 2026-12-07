@@ -2609,6 +2609,7 @@ await suite("look_vertical", async (check) => {
       "星のついた虹の目盛りで止めれば、一口で最適温に届く",
       "今の温度から一口で届く色だけ出る、出なければ温度を寄せろ",
       "提供には最低2口、温度が合ったら2口で出すのが理想だ",
+      "虹に入ったら「提供」で終えろ。一番だ",
       "蒸らしで被弾すると暴走マスが出て、止めると温度が乱れ葉が傷む",
       "3口目から評価が少し下がり、吸いすぎると葉も傷む",
     ];
@@ -2847,7 +2848,20 @@ await suite("look_vertical", async (check) => {
       assert(await isActuallyRainbow(), "the marked shot puts the actual temperature in rainbow");
       await windowOf();
       assert.equal(await thermo.getAttribute("data-state"), "best");
-      assert.equal(await page.locator(".vtc-say-text").textContent(), "虹をキープ");
+      assert.equal(await page.locator(".vtc-say-text").textContent(), "「提供」で終えろ。一番だ");
+      const finishCue = await page.locator(".vtc-say-text").evaluate(node => {
+        const box = node.getBoundingClientRect();
+        const shell = document.querySelector(".vt-shell").getBoundingClientRect();
+        const button = document.querySelector('[data-test="vt-pull-serve"]');
+        const buttonBox = button.getBoundingClientRect();
+        return {
+          lines: Math.round(box.height / parseFloat(getComputedStyle(node).lineHeight)),
+          inside: box.left >= shell.left - 1 && box.right <= shell.right + 1,
+          ready: button.classList.contains("rainbow-finish") && !button.disabled,
+          buttonInside: buttonBox.left >= shell.left - 1 && buttonBox.right <= shell.right + 1,
+        };
+      });
+      assert.deepEqual(finishCue, { lines: 1, inside: true, ready: true, buttonInside: true }, JSON.stringify(finishCue));
       assert(Math.abs((await targetsAt())[0] - .5) < .001, "the target centers on keep once the temperature is in the rainbow");
     }
 
