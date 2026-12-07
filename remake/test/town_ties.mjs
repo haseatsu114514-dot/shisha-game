@@ -185,6 +185,16 @@ check("Hiyori and Minto, the back seat (#3468 B): Minto lets her keep the mood a
   assert.match(portraitStillUrl("cg_bond_tsumugi") || "", /cgs\/portrait\/cg_bond_tsumugi\.webp$/, "existing stills stay unaffected");
   // 後日は、ひよりが自分から同じ席にいる
   assert(follow.lines.some((l) => l.text?.includes("まっすぐあそこ")));
+  // #4691: 閉店間際の最後の一杯。延長料金ではなく、新規を切ったあと。デート券はみんとの一行だけ
+  const seatText = rows.map((l) => l.text || "").join("\n");
+  const seatSpoken = [...seat.lines, ...Object.values(seat.branches || {}).flat()];
+  assert(seatText.includes("隣の席の会計が済んで") && seatText.includes("この一杯が、今日の最後"), "last cup after the other tables pay");
+  assert(seatText.includes("あ、デート券♡") && !seatText.includes("延長料金") && !seatText.includes("俺が入った時には"));
+  assert(seatSpoken.find((l) => l.text?.includes("デート券"))?.speaker === "minto");
+  assert(!seatSpoken.some((l) => l.speaker === "hiyori" && (l.text || "").includes("デート")));
+  assert(seat.branches.seat_minto_plain[0].text.includes("ランプを戻すまで"));
+  assert(seat.branches.seat_minto_lover[0].text.includes("片づける前まで"));
+  assert(seatSpoken.some((l) => l.speaker === "hajime" && l.text.includes("会計を待ってるあいだに")));
 });
 
 check("Naru and Rio at the cafe: after the pudding visit, with both met, on a day Rio is in town, never once Naru has left", () => {
@@ -242,10 +252,12 @@ check("follow-ups at each shop: one per visit, each read once, the older ones un
   m.flags._spot_follow_minto_samechan = true;
   assert.equal(spotFollowupDue("minto", m, dialogues), null);
   m.flags._spot_seen_hiyori_shop_minto_seat = true;
-  assert.equal(spotFollowupDue("minto", m, dialogues), "hiyori_minto_seat_followup", "after the night Hiyori was shown the back seat");
-  assert.equal(spotFollowupDue("minto", save({ flags: { _spot_seen_hiyori_shop_minto_seat: true } }), dialogues), "hiyori_minto_seat_followup");
+  assert.equal(spotFollowupDue("minto", m, dialogues), null, "the follow-up waits for a night visit");
+  assert.equal(spotFollowupDue("minto", { ...m, slot: 1 }, dialogues), "hiyori_minto_seat_followup", "after the night Hiyori was shown the back seat");
+  assert.equal(spotFollowupDue("minto", save({ slot: 1, flags: { _spot_seen_hiyori_shop_minto_seat: true } }), dialogues), "hiyori_minto_seat_followup");
+  assert.equal(spotFollowupDue("minto", save({ slot: 0, flags: { _spot_seen_hiyori_shop_minto_seat: true } }), dialogues), null);
   m.flags._spot_follow_minto_hiyori = true;
-  assert.equal(spotFollowupDue("minto", m, dialogues), null, "once");
+  assert.equal(spotFollowupDue("minto", { ...m, slot: 1 }, dialogues), null, "once");
   assert.equal(spotFollowupDue("sumi", save(), dialogues), null, "shops without follow-ups");
 });
 
