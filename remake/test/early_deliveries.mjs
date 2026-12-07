@@ -482,6 +482,7 @@ assert.deepEqual(entryFailures,[],'calendar entry regressions');
  assert.equal(await sp.visitRival(adamSpot),true);
  assert.deepEqual(played.map(entry=>entry.id),['ch1_adam_first','remake_delivery_adam_ramune','remake_delivery_adam_ramune']);
  assert(played.at(-1).texts.includes('ラムネ？'));
+ assert(played.at(-1).texts.some(text=>text.includes('俺の最後の一袋だ。持っていけ')),'Adam says it is his last pouch when he hands it over');
  assert.equal(state.ramuneStock.sugoi_ramune,1);
  assert.equal(played[0].id,'ch1_adam_first');
  assert(played[0].texts.some(t=>t.includes('スミさんの届け先だ')),'Adam delivery open branch was not selected');
