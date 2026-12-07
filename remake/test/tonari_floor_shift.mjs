@@ -5,7 +5,7 @@ import { VISITORS } from "../js/daily/tonari-floor-data.js";
 import * as game from "../js/core/state.js";
 import { growthFloorPerks } from "../js/core/growth-effects.js";
 import { readGalleryProgress } from "../js/core/gallery-progress.js";
-import { namedGuestWeight, weightedGuest } from "../js/daily/floor-guest-draw.js";
+import { drawNamedGuest } from "../js/daily/floor-guest-draw.js";
 
 // 本物のセーブAPI: 長い勤務の途中で既存の会話がsaveしても、体力等の一部だけを保存しない。
 const memory = new Map();
@@ -43,7 +43,7 @@ assert.deepEqual([game.loadFromSlot(slot).money, game.state.slot, game.state.vis
 // 店番（フロア営業）と本編の境界（画面はここでは代役）。店番は昼から夜まで（TFL62）で、いつものシフト・今日の注文は無い（TFL63）。
 // 店の売上を財布・私物へ混ぜない。中断・LOAD では進み具合を残さない。
 // 店のファンの合計は flags._tonari_floor に残り、次の営業へ渡る。
-// たまに遊びに来る本編の人物は、顔見知り・好感度1以上・その章に来られる人だけ。はじめての営業には来ない。好感度は動かさない。
+// たまに遊びに来る本編の人物は、章の条件と面識・好感度を守る。元々の常連2人は序盤から。はじめての営業には来ない。好感度は動かさない。
 // 開店前の札で「遊び方（チュートリアル）」を選ぶと、チュートリアルを開いてから同じ一日を始め直す（TFL64）。
 
 const text = await fs.readFile(new URL("../js/daily/tonari.js", import.meta.url), "utf8");
@@ -53,7 +53,7 @@ const sliced = (context, importModuleDynamically) => new vm.SourceTextModule(tex
 async function floorBoundary(mode) {
   const account = { day: 4, chapter: 1, slot: 0, weatherSeed: 18, flags: { _shift_mix_citrus: 1 }, money: 30000, inventory: { mint: 3 },
     met: { tsumugi: true }, affinity: { tsumugi: 9, adam: 30 } };
-  const context = vm.createContext({ state: account, TONARI_BG: "tonari", growthFloorPerks, readGalleryProgress, namedGuestWeight, weightedGuest, isRainy: () => false,
+  const context = vm.createContext({ state: account, TONARI_BG: "tonari", growthFloorPerks, readGalleryProgress, drawNamedGuest, isRainy: () => false,
     bgUrl: (_, time) => `bg-${time}`, toast: () => {}, affinityLevel: (id) => ((account.affinity[id] || 0) >= 9 ? 1 : 0) });
   const calls = [];
   const view = new vm.SyntheticModule(["runTonariFloor", "FLOOR_VISITORS"], function () {
@@ -122,17 +122,17 @@ async function floorBoundary(mode) {
   assert.equal(account.money, 30000); assert.deepEqual(account.inventory, { mint: 3 });
   assert.equal(JSON.stringify(account.affinity), '{"tsumugi":9,"adam":30}', "営業で好感度は動かない");
   if (mode !== "done") return;
-  // 来る人: 顔見知り（met）で好感度1以上のつむぎだけ。アダムは好感度があっても面識が無いので来ない。なるは面識も好感度も無い。
+  // 元々の常連2人は序盤から。アダムは好感度があっても面識が無いので来ない。なるは面識も好感度も無い。
   const seen = new Set();
   for (let day = 1; day <= 60; day++) { account.day = day; await module.namespace.serveFloor(account, signal); seen.add(calls.at(-1).visitor); }
-  assert.deepEqual([...seen].sort(), ["tsumugi", null].sort(), "来るのは条件を満たす人だけ。来ない日のほうが多い");
+  assert.deepEqual([...seen].sort(), ["minto", "tsumugi", null].sort(), "来るのは条件を満たす人だけ。来ない日のほうが多い");
   const rate = calls.slice(-60).filter((c) => c.visitor).length;
   assert.ok(rate >= 4 && rate <= 24, `たまに来る（60日で${rate}回）`);
   account.growth = { nodes: ["B8", "B22", "W7", "S9"] };
   for (let day = 1; day <= 60; day++) { account.day = day; await module.namespace.serveFloor(account, signal); }
   const trained = calls.slice(-60);
   assert.deepEqual([trained[0].floorPerks.floorMatch, trained[0].floorPerks.floorTop], [8, 4], "盤の強化が本番の店番へ渡る");
-  assert.ok(trained.every(c => !c.visitor || c.visitor === "tsumugi"), "来店強化でも面識・好感度・章の条件を守る");
+  assert.ok(trained.every(c => !c.visitor || c.visitor === "tsumugi" || c.visitor === "minto"), "来店強化でも面識・好感度・章の条件を守る");
   assert.ok(trained.filter(c => c.visitor).length > rate, "同じ60日に盤の来店強化を加えると、来る日が増える");
   // 第2章ではなるは来ない（店を休んで修行に出ている）。面識と好感度がそろえば、アダムは来る
   Object.assign(account, { chapter: 2, met: { tsumugi: true, naru: true, adam: true }, affinity: { tsumugi: 9, naru: 20, adam: 30 } });
@@ -148,7 +148,7 @@ for (const mode of ["done", "load", "abandon", "again"]) await floorBoundary(mod
 {
   const account = { day: 4, chapter: 1, slot: 0, weatherSeed: 18, flags: {}, money: 30000 };
   const toasts = [];
-  const context = vm.createContext({ state: account, TONARI_BG: "tonari", growthFloorPerks, readGalleryProgress, namedGuestWeight, weightedGuest, isRainy: () => false, bgUrl: () => "bg",
+  const context = vm.createContext({ state: account, TONARI_BG: "tonari", growthFloorPerks, readGalleryProgress, drawNamedGuest, isRainy: () => false, bgUrl: () => "bg",
     toast: (text) => toasts.push(text), affinityLevel: () => 0 });
   const module = sliced(context, async () => { throw Error("offline"); });
   await module.link(() => { throw Error("unexpected import"); });
@@ -162,3 +162,4 @@ for (const mode of ["done", "load", "abandon", "again"]) await floorBoundary(mod
   assert.equal(account.flags._tonari_floor_tutorial, undefined, "読めなかったチュートリアルは、済んだことにしない");
 }
 console.log("tonari floor: AUTO/manual save, owner replacement, noon-to-night shift, tutorial replay, fans carry-over, progress and fallback OK");
+
