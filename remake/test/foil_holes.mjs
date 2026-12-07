@@ -287,9 +287,9 @@ assert(Math.abs(logic.needleHalfArc(24) - 7.5 * DEG) < 1e-12); assert(Math.abs(l
 assert(Math.abs(logic.needleOffset(0, 1).offset + 1) < 1e-12); assert(Math.abs(logic.needleOffset(.4, 1).offset) < 1e-12);
 assert(logic.needleOffset(.9, 1).resting); assert(Math.abs(logic.needleOffset(1, 1).offset + 1) < 1e-12, "the needle returns to the near end");
 assert(Math.abs(logic.referenceDegrees(7.5 * DEG, logic.needleHalfArc(24)) - 15) < 1e-9);
-// #4819: 補正なしの中心は400ms。#4874 で EXCELLENT を 3.6° → 2.4° に狭めたので、両側とも64msまでがEXCELLENTで、すぐ外はGOOD（GOOD は 11° のまま）。
-assert.equal(holes.HOLES_TUNING.perfectDeg, 2.4); assert.equal(holes.HOLES_TUNING.goodDeg, 11);
-const timingCases = [[335, "GOOD"], [337, "EXCELLENT"], [400, "EXCELLENT"], [463, "EXCELLENT"], [465, "GOOD"], [305, "GOOD"], [495, "GOOD"]];
+// #5050: 補正なしの中心は400ms、EXCELLENT は両側48ms。旧窓の内側でも、新しい窓の外は GOOD。
+assert.equal(holes.HOLES_TUNING.perfectDeg, 1.8); assert.equal(holes.HOLES_TUNING.goodDeg, 11);
+const timingCases = [[351, "GOOD"], [353, "EXCELLENT"], [400, "EXCELLENT"], [447, "EXCELLENT"], [449, "GOOD"], [337, "GOOD"], [463, "GOOD"]];
 for (const template of templates.HOLE_TEMPLATES) {
   active = await start(null, template.id);
   for (const ring of templates.ringsForTemplate(template)) {
@@ -304,8 +304,10 @@ for (const template of templates.HOLE_TEMPLATES) {
 }
 
 // #2937 案5: 押し加減の判定幅と穴径、実穴径による穴サイズ安定。
-assert.deepEqual(["shallow", "small", "small", "wide", "large"].map(String), [.05, .12, .49, .5, .85].map((t) => logic.pressDepth(t)));
-assert.equal(logic.pressDepth(.6, 1.3), "small"); assert.equal(logic.pressDepth(.1, 1.3), "shallow");
+assert.deepEqual(["shallow", "small", "small", "wide", "large"].map(String), [.05, .12, .274, .275, .425].map((t) => logic.pressDepth(t)));
+assert.equal(logic.pressDepth(.35, 1.3), "small"); assert.equal(logic.pressDepth(.5, 1.3), "wide");
+assert.equal(logic.pressDepth(logic.pressLimit(1.3), 1.3), "large");
+assert.equal(logic.pressDepth(.1, 1.3), "shallow"); assert.equal(logic.pressLimit(), .425);
 const sized = (sizes) => [{ holes: sizes.map((size) => ({ a: 0, d: 0, size })) }];
 assert.equal(logic.holeSizeStability(sized([1, 1, 1])), 1); assert.equal(logic.holeSizeStability(sized([1.7, 1.7])), .5);
 assert(logic.holeSizeStability(sized([1, 1.35, 1, 1.35])) < logic.holeSizeStability(sized([1, 1, 1, 1.35])));
@@ -328,8 +330,10 @@ assert.deepEqual({ ...lastPunch() }, { depth: "small", kind: "perfect" }, "#4874
 assert.equal(visualHoles.length, 2); assert.notDeepEqual(visualHoles[1].target, visualHoles[0].target, "the needle should move to the next marker");
 assert.equal(stamps.at(-1).text, "EXCELLENT");
 // 押しすぎは少し大きい穴、さらに押すと離さなくても大きい穴で刺し抜ける。
-await pierce(600); assert.equal(stamps.at(-1).text, "EXCELLENT・少し大きい"); assert.deepEqual({ ...lastPunch() }, { depth: "wide", kind: "perfect" }); assert.equal(visualHoles.at(-1).sizes.at(-1), 1.35);
-await frame(now + 400); fire("hole-punch", "pointerdown"); await frame(now + 900);
+await pierce(320); assert.equal(stamps.at(-1).text, "EXCELLENT・少し大きい"); assert.deepEqual({ ...lastPunch() }, { depth: "wide", kind: "perfect" }); assert.equal(visualHoles.at(-1).sizes.at(-1), 1.35);
+await frame(now + 400); fire("hole-punch", "pointerdown"); await frame(now + 424);
+assert.equal(visualHoles.length, 3, "holding below the cap does not auto-pierce");
+await frame(now + 2);
 assert.equal(visualHoles.length, 4, "holding too long pierces by itself"); assert.equal(visualHoles.at(-1).sizes.at(-1), 1.7);
 fire("hole-punch", "pointerup"); await settle(); assert.equal(visualHoles.length, 4, "release after an auto pierce added a hole");
 // ズレても、その目印の穴として成立して次へ進む（一周待ちなし）。
