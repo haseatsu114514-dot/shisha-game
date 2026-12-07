@@ -38,13 +38,18 @@ const logoUrl = kind => LOGO_FILES[kind] ? new URL(`../../img/ui/trpg/roll-logos
 // スキルのカットインは投げた直後に出るので、スキルを選べる時だけ先に読む。
 // 評価のロゴは、出目が決まった時に劇場の img が必要な1枚を読み始める。
 let skillLogoRequested = false;
-export function preloadSkillLogo() {
-  if (skillLogoRequested || typeof Image !== "function" || calm()) return;
-  skillLogoRequested = true;
+function preloadLogo(kind) {
+  if (typeof Image !== "function" || calm() || !logoUrl(kind)) return;
   const img = new Image();
   img.decoding = "async";
-  img.src = logoUrl("skill");
+  img.src = logoUrl(kind);
 }
+export function preloadSkillLogo() {
+  if (skillLogoRequested) return;
+  skillLogoRequested = true;
+  preloadLogo("skill");
+}
+// 評価の絵は、出た瞬間に読み始めるとデコードで1フレーム止まる。出目で決まった1枚だけ、振る前に読んでおく。
 const live = host => typeof document?.createElement === "function" && typeof host?.animate === "function" && host.isConnected !== false;
 const calm = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** 劇場を出せるか（動きを減らす設定・簡易DOMでは出さない）。出せない時、呼び出し側は今までどおり卓の窓で選ばせる。 */
@@ -206,6 +211,7 @@ export function playRollShow(host, show) {
   host.addEventListener("keydown", onKey, true);
   document.addEventListener("visibilitychange", onHide);
   host.append(node);
+  preloadLogo(tone);
   // 幕（ステージの単位）が 1280×720 より小さい時は、枠ごと縮めて画面の外へ出さない。
   const fit = Math.min(1, (node.clientWidth || 1280) / 1280, (node.clientHeight || 720) / 720);
   if (fit < 1) fitBox.style.transform = `scale(${fit})`;
@@ -403,7 +409,7 @@ export function playRollShow(host, show) {
         if (after >= 0 && after < 360) { theta = .1 * Math.sin(after / 360 * Math.PI * 3) * (1 - after / 360); axis = [1, 0, 0]; }
         if (e < 1 || (after >= 0 && after < 360)) moving = true;
         // 先に止まったダイスと、振り直しで残したダイスは同じ絵を保つ。
-        if (theta || !solid.atRest) solid.d3.draw(pose(solid.R, axis, theta));
+        if (theta || !solid.atRest) solid.d3.draw(pose(solid.R, axis, theta), { fast: Math.abs(theta) > 0.35 });
         solid.atRest = theta === 0;
       }
       if (moving) frameId = requestAnimationFrame(frame);
