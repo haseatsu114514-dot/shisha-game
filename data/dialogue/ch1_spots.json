@@ -3520,7 +3520,7 @@
       "dialogue_id": "hiyori_minto_seat_followup",
       "metadata": {
         "private_scene": false,
-        "setting": "ひより×みんと（Issue #3468 B案）の後日の一言。hiyori_shop_minto_seat の後、次のぺぱーみんとの来店の冒頭で一度だけ（daily/spot-encounters.js の FOLLOWUPS）。ひよりが自分から同じ奥の席を選んでいる。みんとは種明かしをしない。"
+        "setting": "ひより×みんと（Issue #3468 B案）の後日の一言。hiyori_shop_minto_seat の後、次のぺぱーみんとの夜の来店の冒頭で一度だけ（daily/spot-encounters.js の FOLLOWUPS。slot が夜のときだけ）。ひよりが自分から同じ奥の席を選んでいる。予約はしていない。みんとは種明かしをしない。"
       },
       "lines": [
         {

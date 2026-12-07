@@ -9,6 +9,15 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-07 ひより×みんとの相席は、閉店間際の最後の一杯（HMY01〜HMY02・#4691）
+
+オーナーが、営業中にみんとがひよりとソファへ沈むのは一人店の営業と食い違う、と指摘。提案の「閉店間際の最後の一杯」で進める、と決めた。デート券はポイント残高や制度を作らず、みんとの営業トークの一行だけ。
+
+| ID | 状態 | オーナー要望・対応 |
+|---|---|---|
+| HMY01 | ✅ 本PR | **奥の席は閉店間際** → `hiyori_shop_minto_seat`。隣の席の会計が済んで奥のソファだけが残ったあと、みんと「もう、新規は切ったよ♡ この一杯が、今日の最後」。延長料金の行は外す。指定席は「ランプを戻すまで」、恋人のときは「片づける前まで、予約席……なんてね♡」。はじめは「（会計を待ってるあいだに、もう二人とも奥にいた）」。その夜は `venue_minto_night`（隣席が呼ぶ挨拶）を出さない。後日 `hiyori_minto_seat_followup` は夜（`slot === 1`）だけ。相関の行の「二十歳だから」は、現行の「なにがー？ みんと、難しいことはわかんない♡」に合わせた |
+| HMY02 | ✅ 本PR | **デート券は営業の一行だけ** → みんと「あ、デート券♡ 一杯ぶんだけ、みんとが隣にいる時間だよ」。ひよりはデートと呼ばない。ポイントカード・券アイテム・残高は足さない。承認済みの縦スチル `cg_hiyori_minto_seat`（720×1280）を表示する |
+
 ## 2026-12-07 強制イベントの長い場面を削る（FEV01・#5001）
 
 オーナー（#5001）「強制イベントで長いところは削りたい。任意の交流は対象外。ストーリーを楽しみたい人が本編を進められるように」。続けて、必須場面は地の文とセリフの合計100行を超えない。コールドオープン（#5005）と、観音堂・アダム・スミの2〜3日目（#5014）は別PRのため触らない。
