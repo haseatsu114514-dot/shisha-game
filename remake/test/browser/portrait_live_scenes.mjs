@@ -272,15 +272,19 @@ await suite("portrait_live_scenes", async check => {
       assert.ok((await host.locator(".fl-guest-face").evaluate((node) => getComputedStyle(node).boxShadow)).startsWith(color), guest);
     }
     // つむぎは既存の面識判定で story の進行も見る。上・下とも赤に変わる。
-    await page.evaluate(async (id) => {
+    await page.evaluate(async () => {
       const { state } = await import("./js/core/state.js");
-      const { verticalFloorTest } = await import("./js/looks/vertical/floor.js");
       state.story.tsumugi = 1;
-      verticalFloorTest.scene.select(id);
-      verticalFloorTest.scene.sync();
-    }, cards.g4);
-    assert.equal(await host.locator(`.fl-table[data-id="${cards.g4}"]`).getAttribute("data-guest-frame"), "cutin");
+    });
+    // 最後に開いた注文パネルは別の卓。実際に卓を押して、つむぎの卓へ切り替える。
+    const tsumugiCard = host.locator(`.fl-table[data-id="${cards.g4}"]`);
+    await tsumugiCard.tap();
+    assert.equal(await tsumugiCard.getAttribute("data-guest-frame"), "cutin");
+    assert.equal(await host.locator(".fl-guest-no").textContent(), String(cards.g4));
     assert.equal(await host.locator(".fl-guest").getAttribute("data-guest-frame"), "cutin");
+    for (const face of [tsumugiCard.locator(".fl-who"), host.locator(".fl-guest-face")]) {
+      assert.ok((await face.evaluate((node) => getComputedStyle(node).boxShadow)).startsWith("rgb(255, 90, 99)"));
+    }
   }, options);
 
   await check("floor-howto-and-tutorial-return-to-the-game", async page => {
