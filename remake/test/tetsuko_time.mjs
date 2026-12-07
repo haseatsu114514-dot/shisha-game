@@ -1122,12 +1122,12 @@ const happyAt = options => { const session = createSession(save({ count: 4, reco
   assert.equal(TETSUKO_VOICE_LEVEL, 3);
   assert.equal(tetsukoThought(before, openingReaction(before)), "");
   const greet = heard(after, { kind: "open" });
-  assert.ok(greet.has("来た。となり、あけておいたよ。"), "肉球3つのあいさつに、最初の一文が残る");
+  assert.ok(greet.has("来た。となり、あけといた"), "肉球3つのあいさつに、最初の一文が残る");
   assert.ok(greet.size >= 3, "肉球3つでも、あいさつの言い回しが複数ある");
   const sulk = heard(after, act(after, "pet", { zone: "tail" }));
-  assert.ok([...sulk].some(line => line.includes("さわらないで")));
+  assert.ok([...sulk].some(line => line.includes("さわるな")));
   const lap = heard(after, { kind: "watch", pose: "lap" });
-  assert.ok(lap.has("あったかい。きみ、しばらく動かないでね。"));
+  assert.ok(lap.has("あったかい。きみ、しばらく動くな"));
   assert.equal(tetsukoThought(after, { kind: "watch", line: { speaker: "mashiro", text: "おいで" } }), "");
 
   const close = happyAt({ record: { affection: 4 * BOND_STEP } });
@@ -1141,20 +1141,15 @@ const happyAt = options => { const session = createSession(save({ count: 4, reco
   const catalog = tetsukoVoiceCatalog();
   const texts = catalog.map(line => line.text);
   assert.equal(new Set(texts).size, texts.length, "心の声は一文ずつ違う");
-  const originals = new Set(["来た。となり、あけておいたよ。", "来たのは知ってる。目を開けるのは、あとで。", "きょうは先につかまえるからね。",
-    "そうそう、そっちじゃなくて、こっちに座って。", "遅かった。……まあ、来たからいいけど。", "そこ。手を止めるのは、まだ。",
-    "背中のつづき、まだでしょ。", "この匂い。待ってた。", "つかまえた。しばらく、わたしのね。", "今のは、見送ってあげたの。",
-    "見てていいよ。わたしは寝るから。", "そこまで送る。その先は自分で帰ってね。", "手、あいてる？ ここ、なでて。",
-    "そこのひょろひょろ、動かして。", "あのブラシ。もう知ってるでしょ。", "おやつの音がした気がする。", "何もしないで。となりにいて。",
-    "あそこに、なにか置いてほしいな。", "いまはさわらないで。となりにいるのは、いいよ。", "あったかい。きみ、しばらく動かないでね。"]);
+  assert.ok(texts.length >= 184, "心の声は、元の場面に30文足した分を含む");
   for (const line of catalog) {
     assert.ok(line.at >= 3 && line.at <= 5, line.text);
     assert.ok(!line.text.includes("\n") && [...line.text].length <= 23, `心の声は23字以内: ${line.text}`);
     assert.ok((line.text.match(/。/g) || []).length <= 2, line.text);
     assert.ok(!line.text.includes("、……"), line.text);
-    if (!originals.has(line.text)) assert.ok(!/[。]$/.test(line.text), `足した心の声は。で終えない: ${line.text}`);
+    assert.ok(!/[。]$/.test(line.text), `心の声は。で終えない: ${line.text}`);
+    assert.ok(!line.text.includes("わたし") && !/でしょ|からね|のね|てね/.test(line.text), `男の子の口調: ${line.text}`);
   }
-  assert.ok(catalog.filter(line => !originals.has(line.text)).length >= 100, "仲良くなってからの心の声をまとめて足す");
 
   for (const mood of ["calm", "sleepy", "playful", "clingy", "grumpy"]) {
     const session = happyAt({ day: dayFor(mood), record: { affection: JOY_MAX } });
@@ -1171,6 +1166,8 @@ const happyAt = options => { const session = createSession(save({ count: 4, reco
   }
   assert.deepEqual(heard(full, { warn: true, kind: "pet" }), voiceSet("sulk", 5));
   assert.deepEqual(heard(full, { kind: "watch", pose: "lap" }), voiceSet("lap", 5));
+  assert.deepEqual(heard(full, { kind: "play" }), voiceSet("play", 5), "じゃらしを振っている間も、心の声が出る");
+  assert.deepEqual(heard(full, { kind: "shy", shy: true }), voiceSet("shy", 5), "撮らせてくれない時も、心の声が出る");
   assert.deepEqual(heard(after, { kind: "open" }), voiceSet("greet:calm", 3), "肉球3つでは、4つ以降の文は出ない");
 
   const jealous = voiceSession({ affection: 80, meal: "tuna", foodDay: "today", treatDay: null });
