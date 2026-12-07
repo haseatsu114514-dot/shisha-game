@@ -282,8 +282,17 @@ await suite("portrait_live_scenes", async check => {
     assert.equal(await tsumugiCard.getAttribute("data-guest-frame"), "cutin");
     assert.equal(await host.locator(".fl-guest-no").textContent(), String(cards.g4));
     assert.equal(await host.locator(".fl-guest").getAttribute("data-guest-frame"), "cutin");
-    for (const face of [tsumugiCard.locator(".fl-who"), host.locator(".fl-guest-face")]) {
-      assert.ok((await face.evaluate((node) => getComputedStyle(node).boxShadow)).startsWith("rgb(255, 90, 99)"));
+    // 動きを減らす設定でも CSS の共通ルールで 0.01 秒の遷移が残る。上下の実際の枠色が揃うまで、描画を待つ。
+    const red = "rgb(255, 90, 99)";
+    await page.waitForFunction(({ id, color }) => {
+      const root = document.querySelector('[data-test="vt-floor"]')?.shadowRoot;
+      const upper = root?.querySelector(`.fl-table[data-id="${id}"] .fl-who`);
+      const lower = root?.querySelector(".fl-guest-face");
+      return !!upper && !!lower && [upper, lower].every((face) => getComputedStyle(face).boxShadow.startsWith(color));
+    }, { id: cards.g4, color: red }, { timeout: 1500 });
+    for (const [area, face] of [["上の卓", tsumugiCard.locator(".fl-who")], ["下の客欄", host.locator(".fl-guest-face")]]) {
+      const shadow = await face.evaluate((node) => getComputedStyle(node).boxShadow);
+      assert.ok(shadow.startsWith(red), `${area}のつむぎは赤枠: ${shadow}`);
     }
   }, options);
 
