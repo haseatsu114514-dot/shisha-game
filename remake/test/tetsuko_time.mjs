@@ -25,7 +25,7 @@ import {
   invite, peakReaction, wrapUpReaction, seekMoment, sweetZoneOf, joyHearts, bondLevel, visitOutcome, canPhoto, photoShy, sulky, dislikes, petLimit, lapReady,
 } from "../js/minigames/tetsuko-model.js";
 import { HELP, VISITOR_HELP } from "../js/minigames/tetsuko-help.js";
-import { tetsukoThought } from "../js/minigames/tetsuko-voice.js";
+import { tetsukoThought, tetsukoVoiceCatalog, TETSUKO_VOICE_LEVEL } from "../js/minigames/tetsuko-voice.js";
 import { on } from "../js/core/bus.js";
 import { measure } from "../tools/balance/tetsuko_hearts.mjs";
 
@@ -1115,14 +1115,99 @@ const happyAt = options => { const session = createSession(save({ count: 4, reco
 }
 
 // なかよしの肉球3つで心の声が聞こえる。その日のごきげんを上げても境目は動かない。
+// 肉球4つ・5つで言い回しが増え、同じ場面でも日と回数で入れ替わる。元の一文は3つの段階に残る。
 {
   const before = happyAt({ record: { affection: 3 * BOND_STEP - 1 } });
   const after = happyAt({ record: { affection: 3 * BOND_STEP } });
+  assert.equal(TETSUKO_VOICE_LEVEL, 3);
   assert.equal(tetsukoThought(before, openingReaction(before)), "");
-  assert.equal(tetsukoThought(after, openingReaction(after)), "来た。となり、あけておいたよ。");
-  assert.match(tetsukoThought(after, act(after, "pet", { zone: "tail" })), /さわらないで/);
-  assert.equal(tetsukoThought(after, { kind: "watch", pose: "lap" }), "あったかい。きみ、しばらく動かないでね。");
+  const greet = heard(after, { kind: "open" });
+  assert.ok(greet.has("来た。となり、あけておいたよ。"), "肉球3つのあいさつに、最初の一文が残る");
+  assert.ok(greet.size >= 3, "肉球3つでも、あいさつの言い回しが複数ある");
+  const sulk = heard(after, act(after, "pet", { zone: "tail" }));
+  assert.ok([...sulk].some(line => line.includes("さわらないで")));
+  const lap = heard(after, { kind: "watch", pose: "lap" });
+  assert.ok(lap.has("あったかい。きみ、しばらく動かないでね。"));
   assert.equal(tetsukoThought(after, { kind: "watch", line: { speaker: "mashiro", text: "おいで" } }), "");
+
+  const close = happyAt({ record: { affection: 4 * BOND_STEP } });
+  const full = happyAt({ record: { affection: 5 * BOND_STEP } });
+  const greetClose = heard(close, { kind: "open" });
+  const greetFull = heard(full, { kind: "open" });
+  assert.ok(greetClose.size > greet.size, "肉球4つであいさつが増える");
+  assert.ok(greetFull.size > greetClose.size, "肉球5つであいさつがさらに増える");
+  for (const line of greet) assert.ok(greetFull.has(line), "上の段でも、下の段のあいさつが残る");
+
+  const catalog = tetsukoVoiceCatalog();
+  const texts = catalog.map(line => line.text);
+  assert.equal(new Set(texts).size, texts.length, "心の声は一文ずつ違う");
+  const originals = new Set(["来た。となり、あけておいたよ。", "来たのは知ってる。目を開けるのは、あとで。", "きょうは先につかまえるからね。",
+    "そうそう、そっちじゃなくて、こっちに座って。", "遅かった。……まあ、来たからいいけど。", "そこ。手を止めるのは、まだ。",
+    "背中のつづき、まだでしょ。", "この匂い。待ってた。", "つかまえた。しばらく、わたしのね。", "今のは、見送ってあげたの。",
+    "見てていいよ。わたしは寝るから。", "そこまで送る。その先は自分で帰ってね。", "手、あいてる？ ここ、なでて。",
+    "そこのひょろひょろ、動かして。", "あのブラシ。もう知ってるでしょ。", "おやつの音がした気がする。", "何もしないで。となりにいて。",
+    "あそこに、なにか置いてほしいな。", "いまはさわらないで。となりにいるのは、いいよ。", "あったかい。きみ、しばらく動かないでね。"]);
+  for (const line of catalog) {
+    assert.ok(line.at >= 3 && line.at <= 5, line.text);
+    assert.ok(!line.text.includes("\n") && [...line.text].length <= 23, `心の声は23字以内: ${line.text}`);
+    assert.ok((line.text.match(/。/g) || []).length <= 2, line.text);
+    assert.ok(!line.text.includes("、……"), line.text);
+    if (!originals.has(line.text)) assert.ok(!/[。]$/.test(line.text), `足した心の声は。で終えない: ${line.text}`);
+  }
+  assert.ok(catalog.filter(line => !originals.has(line.text)).length >= 100, "仲良くなってからの心の声をまとめて足す");
+
+  for (const mood of ["calm", "sleepy", "playful", "clingy", "grumpy"]) {
+    const session = happyAt({ day: dayFor(mood), record: { affection: JOY_MAX } });
+    assert.equal(session.mood, mood);
+    const slot = `greet:${mood}`;
+    assert.deepEqual(heard(session, { kind: "open" }), voiceSet(slot, 5));
+  }
+  for (const kind of ["pet", "brush", "treat", "catch", "miss", "watch", "leave"]) {
+    assert.deepEqual(heard(full, { kind }), voiceSet(`care:${kind}`, 5));
+  }
+  for (const kind of ["pet", "play", "brush", "treat", "watch", "decor"]) {
+    full.wish = { kind };
+    assert.deepEqual(heard(full, { id: "ask" }), voiceSet(`wish:${kind}`, 5));
+  }
+  assert.deepEqual(heard(full, { warn: true, kind: "pet" }), voiceSet("sulk", 5));
+  assert.deepEqual(heard(full, { kind: "watch", pose: "lap" }), voiceSet("lap", 5));
+  assert.deepEqual(heard(after, { kind: "open" }), voiceSet("greet:calm", 3), "肉球3つでは、4つ以降の文は出ない");
+
+  const jealous = voiceSession({ affection: 80, meal: "tuna", foodDay: "today", treatDay: null });
+  assert.deepEqual(heard(jealous, { kind: "open" }), voiceSet("jealous:in", 4), "レア寄りの餌だけだと、入った時に少し妬む");
+  assert.deepEqual(heard(jealous, { kind: "pet" }), voiceSet("care:pet", 4), "妬みは、あいさつと帰り際だけ");
+  const fed = voiceSession({ affection: 80, meal: "bonito", foodDay: "today", treatDay: "yesterday" });
+  assert.deepEqual(heard(fed, { kind: "open" }), voiceSet("greet:calm", 4), "同じ日におやつを出していれば、妬まない");
+  for (const meal of ["fish", "bonito", "tuna"]) {
+    const leaving = voiceSession({ affection: 100, meal, foodDay: "tomorrow", treatDay: null });
+    assert.deepEqual(heard(leaving, { kind: "leave" }), voiceSet("jealous:out", 5));
+  }
+  const treated = voiceSession({ affection: 100, meal: "tuna", foodDay: "tomorrow", treatDay: "today" });
+  assert.deepEqual(heard(treated, { kind: "leave" }), voiceSet("care:leave", 5), "帰り際でも、おやつを出した日は普通の見送り");
+  const usual = voiceSession({ affection: 100, meal: null, foodDay: "today", treatDay: null });
+  assert.deepEqual(heard(usual, { kind: "open" }), voiceSet("greet:calm", 5), "いつもの小皿では妬まない");
+  const quiet = voiceSession({ affection: 3 * BOND_STEP - 1, meal: "tuna", foodDay: "today", treatDay: null });
+  assert.equal(tetsukoThought(quiet, { kind: "open" }), "", "肉球3つ未満では、妬みも聞こえない");
+}
+
+function heard(session, reaction, n = 40) {
+  const out = new Set();
+  const turns = session.turns;
+  for (let i = 0; i < n; i += 1) {
+    session.turns = i;
+    out.add(tetsukoThought(session, reaction));
+  }
+  session.turns = turns;
+  return out;
+}
+function voiceSet(slot, level) {
+  return new Set(tetsukoVoiceCatalog().filter(line => line.slot === slot && line.at <= level).map(line => line.text));
+}
+function voiceSession({ affection, meal, foodDay, treatDay }) {
+  const day = CALM;
+  const visitors = { visits: { calico: 2 }, foodDay: foodDay === "tomorrow" ? day + 1 : day, ...(meal ? { meal } : {}) };
+  const record = { affection, visitors, ...(treatDay === "today" ? { treatDay: day } : treatDay === "yesterday" ? { treatDay: day - 1 } : {}) };
+  return createSession(save({ count: 4, day, record }));
 }
 
 // 黒猫は来訪を重ねると時々姿を見せる。写真専用の1枠で、既存のしぐさやなかよしに加算しない。
