@@ -142,8 +142,6 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-opening.cold-open .co-feed { border-radius: 3px; }
 .vt-opening.cold-open .co-hand-close img { width: 600px; left: -260px; top: -200px; }
 .vt-opening.cold-open .co-ember { left: 300px; top: 140px; width: 120px; height: 80px; }
-.vt-opening.cold-open .co-smoke-close img { width: 520px; left: -150px; top: -150px; }
-.vt-opening.cold-open .co-smoke-close img + img { width: 440px; left: 60px; top: -40px; }
 .vt-opening.cold-open .co-tag { left: 10px; top: 8px; font-size: 12px; }
 .vt-opening.cold-open .co-state { right: 10px; top: 6px; font-size: 12px; }
 .vt-opening.cold-open .co-time { left: 10px; bottom: 7px; font-size: 12px; }

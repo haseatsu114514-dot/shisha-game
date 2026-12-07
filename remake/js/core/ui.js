@@ -553,7 +553,7 @@ export function withChapterLoading(load, label) {
  * ゲーム開始時と決まった場面（起動・章の始め・セーブからの再開）だけに出し、会話中の短い
  * 待ちには入れない（2026-12-05 オーナー仕様訂正、#4821）。読書記録も付けない。
  */
-export function withSceneLoading(task, label, { signal, test, notice = true } = {}) {
+export function withSceneLoading(task, label, { signal, test, notice = true, delayMs } = {}) {
   if (!notice) return task;
   const fallback = loadingNotice(label, { test });
   const hide = () => {
@@ -561,6 +561,7 @@ export function withSceneLoading(task, label, { signal, test, notice = true } = 
     signal?.removeEventListener("abort", hide);
   };
   return withLoadingNotice(task, {
+    delayMs,
     onShow() {
       if (signal?.aborted) return;
       fallback.onShow();
