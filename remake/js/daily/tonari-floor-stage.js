@@ -50,7 +50,7 @@ export const STAGES = Object.freeze({
 
 // 届いた絵の登録先。
 // - stage: "floor" にすると専用の店内画（STAGES.floor.art の4枚）へ切り替わる。届くまでは "classic"。
-// - guests: 客ひとりの顔の絵（丸の中に入る、肩から上。`{ idle, happy }`。happy は無くてよい）。1人の客は種類ID、二人組は「種類ID-a」「種類ID-b」。
+// - guests: 客ひとりの顔の絵（丸の中に入る、肩から上。`{ idle }` の1枚だけ。#4990 で表情差分は廃止）。1人の客は種類ID、二人組は「種類ID-a」「種類ID-b」。
 //     無い人はコードの影絵（tonari-floor-art.js）で描く。
 //     例: first: { idle: "../../img/ui/tonari-floor/guest-first.webp" }, "train-a": { idle: "…/guest-train-a.webp" }
 // - props: 卓の上の一台（shisha）など。無ければ置かない。
@@ -58,7 +58,6 @@ export const STAGES = Object.freeze({
 export const floorArtPath = (name) => `../../img/ui/tonari-floor/${name}.webp`;
 const guestFaces = (id) => Object.freeze({
   idle: floorArtPath(`guest-${id}`),
-  happy: floorArtPath(`guest-${id}-happy`),
 });
 
 export const FLOOR_ART = Object.freeze({
