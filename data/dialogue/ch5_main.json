@@ -1906,12 +1906,7 @@
         {
           "speaker": "dr_charcoal",
           "face": "serious",
-          "text": "でもそれは、作り手が今日を読めた日だけの話です。才能、運、気分、体調……舌も"
-        },
-        {
-          "speaker": "dr_charcoal",
-          "face": "serious",
-          "text": "同じ店に来ても、作り手の調子一つで煙が変わる。私は、それを不平等だと思う"
+          "text": "作り手が今日を読めた日だけの話です。調子で煙が変わるのを、不平等だと思う"
         },
         {
           "speaker": "dr_charcoal",
@@ -2005,17 +2000,12 @@
         {
           "speaker": "dr_charcoal",
           "face": "normal",
-          "text": "双方、ダブルアップルだけを十二グラム。機材の条件も揃えます"
+          "text": "葉はダブルアップル十二グラムだけ。機材も揃える。二本の合計で、同数は引き分け"
         },
         {
           "speaker": "dr_charcoal",
           "face": "normal",
           "text": "毎回、同じお客さんが両方を吸います。もう一度吸いたい方へ一票"
-        },
-        {
-          "speaker": "dr_charcoal",
-          "face": "normal",
-          "text": "二本の合計で決めましょう。同数なら引き分けです"
         },
         {
           "speaker": "hajime",
