@@ -294,8 +294,8 @@ html:root[data-density="phone"][data-layout="portrait"] { --phone-text: 24px; --
 
 /* 本: 残りの高さに収まる大きさ（縦横 2:3） */
 #stage .trpg-campaign[data-view="shelf"] > .trpg-campaign-books { grid-column: 1; grid-row: 3; container-type: size; }
-#stage .trpg-campaign[data-view="shelf"] .trpg-flipbook { --tab-rise: 58px; aspect-ratio: 1024 / 1536; width: min(100cqw, calc((100cqh - var(--tab-rise)) * 1024 / 1536)); container-type: inline-size;
-  background-image: url("../../../img/ui/trpg/book-open-portrait.webp"); perspective: 1800px; }
+#stage .trpg-campaign[data-view="shelf"] .trpg-flipbook { --tab-rise: 58px; aspect-ratio: 1024 / 1536; width: min(100cqw, calc((100cqh - var(--tab-rise)) * 1024 / 1536)); max-height: 100%; container-type: inline-size;
+  background-image: url("../../../img/ui/trpg/book-open-portrait.webp"); background-size: 100% 100%; background-repeat: no-repeat; perspective: 1800px; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book { color: #2a2117; }
 /* 上の紙: 場面の絵（紙に貼った写真）と題 */
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-art { left: 10%; right: 10%; width: auto; top: 8.6%; height: 26%; rotate: -.8deg; border-width: 8px 8px 11px; }
@@ -321,8 +321,9 @@ html:root[data-density="phone"][data-layout="portrait"] { --phone-text: 24px; --
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-memory > strong, #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-memory > .trpg-campaign-endings { font-size: 22px; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-memory > .trpg-campaign-endings > span { display: none; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > .trpg-campaign-bookmark { top: auto; bottom: calc(11% + 176px); font-size: 22px; }
-#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > .trpg-book-actions { top: auto; bottom: 11%; gap: 10px; }
-#stage .trpg-campaign[data-view="shelf"] .trpg-book-actions > .trpg-button { min-height: 92px; font-size: 30px; border-radius: 10px; }
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > .trpg-book-actions { top: auto; bottom: 14%; gap: 10px; }
+/* 紙面は本の絵の下端（約90%）より上。92px だと背の低い画面でボタンの下半分が紙の外へ出て切れる。 */
+#stage .trpg-campaign[data-view="shelf"] .trpg-book-actions > .trpg-button { min-height: 72px; font-size: 28px; border-radius: 10px; }
 /* 「絵本をみる」: 本の形の印に「絵本」の字（2字なので残す） */
 #stage .trpg-campaign[data-view="shelf"] .trpg-book-actions > .trpg-button.trpg-picturebook-open { flex: 0 0 auto; padding: 0 16px; font-size: 26px; }
 /* しおり（本の上の縁）・矢印（背の高さの左右）・何冊目（背の真ん中） */

@@ -85,7 +85,8 @@ export function createD20(canvas) {
     scale = Math.max(1, Math.min(3, pixelRatio));
     canvas.width = canvas.height = Math.round(cssSize * scale);
   }
-  function draw(M) {
+  // fast: 回転中。面のグラデーションをやめ、ほぼ真横の数字は描かない（止まった絵は今までどおり）。
+  function draw(M, { fast = false } = {}) {
     const W = canvas.width, cx = W / 2, cy = W / 2, D = 7, K = W * 0.42 / RADIUS;
     const P = V.map(v => {
       const p = mv(M, v), s = D / (D - p[2]);
@@ -101,22 +102,27 @@ export function createD20(canvas) {
       if (dot(n, sub([0, 0, D], c)) <= 0) continue;
       visible.push({ face, n });
     }
-    // 面の塗り: 環境光＋拡散光＋鏡面の照り。光の当たらない面には、下のフェルトの緑がうっすら映る。
+    // 面の塗り: 環境光＋拡散光＋鏡面の照り。回転中は単色（グラデーションは毎フレーム作り直すと重い）。
     for (const { face, n } of visible) {
-      const diffuse = Math.max(0, dot(n, LIGHT)), spec = Math.pow(Math.max(0, dot(n, HALF)), 26);
+      const diffuse = Math.max(0, dot(n, LIGHT)), spec = fast ? 0 : Math.pow(Math.max(0, dot(n, HALF)), 26);
       const k = 0.56 + 0.42 * diffuse, shadeMix = (1 - diffuse) * 0.45;
       const rgb = pal.base.map((v, i) => Math.min(255, Math.round((v * (1 - shadeMix) + pal.shade[i] * shadeMix) * k + spec * 55)));
       const [a, b, c] = face.order.map(i => P[i]);
-      const grad = ctx.createLinearGradient(a.x, a.y, (b.x + c.x) / 2, (b.y + c.y) / 2);
-      grad.addColorStop(0, `rgb(${rgb.map(v => Math.min(255, v + 10)).join(",")})`);
-      grad.addColorStop(1, `rgb(${rgb.map(v => Math.max(0, v - 8)).join(",")})`);
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.closePath();
-      ctx.fillStyle = grad; ctx.fill();
+      if (fast) {
+        ctx.fillStyle = `rgb(${rgb.join(",")})`;
+      } else {
+        const grad = ctx.createLinearGradient(a.x, a.y, (b.x + c.x) / 2, (b.y + c.y) / 2);
+        grad.addColorStop(0, `rgb(${rgb.map(v => Math.min(255, v + 10)).join(",")})`);
+        grad.addColorStop(1, `rgb(${rgb.map(v => Math.max(0, v - 8)).join(",")})`);
+        ctx.fillStyle = grad;
+      }
+      ctx.fill();
     }
     // 数字: 面の三角へ、正三角形の型を当てはめて描く（面と一緒に傾き、縮む）。
     for (const { face, n } of visible) {
       const inkAlpha = Math.min(1, (n[2] - 0.5) * 2.1);
-      if (inkAlpha <= 0) continue;
+      if (inkAlpha <= 0 || (fast && inkAlpha < 0.55)) continue;
       const [p0, p1, p2] = face.order.map(i => P[i]);
       const [c0, c1, c2] = CANON;
       const dx1 = [c1[0] - c0[0], c1[1] - c0[1]], dx2 = [c2[0] - c0[0], c2[1] - c0[1]];
