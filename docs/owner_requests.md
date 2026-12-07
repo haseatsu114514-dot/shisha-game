@@ -9,6 +9,14 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-07 強制イベントの長い場面を削る（FEV01・#5001）
+
+オーナー（#5001）「強制イベントで長いところは削りたい。任意の交流は対象外。ストーリーを楽しみたい人が本編を進められるように」。続けて、必須場面は地の文とセリフの合計100行を超えない。コールドオープン（#5005）と、観音堂・アダム・スミの2〜3日目（#5014）は別PRのため触らない。
+
+| ID | 状態 | オーナー要望・対応 |
+|---|---|---|
+| FEV01 | 🔧 本PR | **長い必須場面を100行以下にする**: 重複と説明を畳み、伏線・フラグ・選択肢・教程・テストが固定する行は残す。100行を超えていたのは大会のあと、帰国後のtonari、試煙会、恋人が一人のときの打ち上げの席。コールドオープンと観音堂・アダム・スミの2〜3日目は100行未満なので未着手 |
+
 ## 2026-12-06 てつこの心の声を、仲良くなってから増やす（TKT43〜TKT44・#4984）
 
 オーナー「仲良くなってからの てつこの心の声（日本語）も増やしていきたい。おっさんみたいな生意気・マイペースだけど、ギャップが可愛い」。追加「レア猫を呼ぶための餌だけ仕掛けて、てつこにも餌をあげないと、てつこがちょっと妬む」。
