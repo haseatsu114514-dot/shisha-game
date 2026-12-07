@@ -26,7 +26,7 @@ import {
   floorFeverReady, floorOutlook, floorPlan, floorCallLine, floorDusk, floorBill, mixName, mixFlavorNames, mixIsSingle,
   floorFeverMax, floorFeverCost, FLOOR_TICK_MS,
 } from "../../daily/tonari-floor-model.js";
-import { MIXES, WISHES, VERBS, CALLS, MOODS, TUTORIAL, PRICE } from "../../daily/tonari-floor-data.js";
+import { MIXES, WISHES, VERBS, CALLS, MOODS, TUTORIAL, PRICE, UNUSUAL_GUESTS } from "../../daily/tonari-floor-data.js";
 import { floorVenue } from "../../daily/floor-venues.js";
 import { CHAT_SPEAKERS } from "../../daily/floor-chats.js";
 // 心得の盤の効き目（VPM19・SBD157）: 1台表示で縦の盤に灯したマス（phone.boardPlay）を本編と同じ式（growthFloorPerks）で読み、店番に効かせる
@@ -735,6 +735,14 @@ export class FloorScene {
     return mobPortrait(this.venue.id, this.s.seed, guest, this.phone.seenGuests)?.name ?? guest?.name ?? "";
   }
 
+  /** 客の顔の枠（#4985）。気分や卓の状態とは分け、上の卓と下の客欄で同じ色を使う。 */
+  guestFrame(guest) {
+    if (!guest) return "";
+    if (Object.hasOwn(UNUSUAL_GUESTS, guest.art || guest.kind)) return "rare";
+    if (guest.charId && this.phone.isKnownCutInGuest?.(guest.charId)) return "cutin";
+    return "normal";
+  }
+
   /** 客の顔。本編の人物は顔のアイコン。モブの客は、作り直した絵（VPM29。店・客の種類ごとに数パターン）から、客ごとに決まった1枚
    *  （営業の種・客の ID で選ぶので、同じ客はずっと同じ顔）。作り直した絵が無い種類は、本編の絵。 */
   guestImg(guest) {
@@ -781,7 +789,7 @@ export class FloorScene {
     const stage = guest && served ? floorStage(table.mood) : null;
     const tap = floorTap(s, table.id), need = ["order", "care", "tend", "bill"].includes(tap) ? tap : "";
     Object.assign(spot.root.dataset, {
-      phase: table.phase, tone: want[2], need, sel: String(this.sel === table.id), rare: String(!!guest?.charId),
+      phase: table.phase, tone: want[2], need, sel: String(this.sel === table.id), guestFrame: this.guestFrame(guest),
       urgent: urgency > 0.66 ? "high" : urgency > 0.33 ? "mid" : "", mood: stage?.id || "",
     });
     spot.root.style.setProperty("--c", guest ? WISH[guest.order.wish].color : "transparent");
@@ -934,6 +942,7 @@ export class FloorScene {
     }
     const key = [table.id, table.phase, guest?.id || "", tap, need, asking, want[1], want[2], total, lead, stage?.id || "", table.mix || "", shuffling, glow,
       guest?.order.wish || "", guest?.order.pref?.label || "", table.refill, table.make?.active ?? ""].join("/");
+    who.dataset.guestFrame = this.guestFrame(guest);
     if (who.dataset.key === key) return;
     who.dataset.key = key;
     who.dataset.verdict = "";

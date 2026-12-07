@@ -221,6 +221,68 @@ await suite("portrait_live_scenes", async check => {
     await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/floor-five-tables.png` });
   }, options);
 
+  await check("floor-guest-frames-follow-guest-type-and-acquaintance", async page => {
+    await start(page, { chapter: 1 });
+    await page.evaluate(async () => {
+      const { runTonariFloor } = await import("./js/daily/tonari-floor-view.js");
+      const { state } = await import("./js/core/state.js");
+      state.met = { adam: true, tetsuko: true };
+      state.story.tsumugi = 0;
+      state.flags._floor_rep = { tonari: 10 };
+      void runTonariFloor({ seed: 7, chapter: 1, level: 2, visitor: "adam" });
+    });
+    await floorOpen(page);
+    // 開店前に来客を用意し、ブラウザの実時間に依存せず営業の刻みで着席させる。
+    await page.evaluate(async () => {
+      const { verticalFloorTest } = await import("./js/looks/vertical/floor.js");
+      const scene = verticalFloorTest.scene;
+      const guests = scene.s.guests;
+      if (guests.g3.charId !== "adam") throw new Error("アダムが来店する営業が必要");
+      Object.assign(guests.g2, { art: "buzzcut_senpai", name: "坊主の先輩" });
+      // 実際の来店抽選の都合に依存せず、面識前とカットインなしの表示も確かめる。
+      Object.assign(guests.g4, { art: null, charId: "tsumugi", name: "つむぎ" });
+      Object.assign(guests.g5, { art: null, charId: "tetsuko", name: "てつこ" });
+      scene.speed = 0;
+      scene.s.upcoming = Object.keys(guests);
+      Object.values(guests).forEach((g, i) => { g.arrive = i < 5 ? 1 : 20; });
+    });
+    await floorAct(page, "fl-start");
+    await floorLive(page);
+    const cards = await page.evaluate(async () => {
+      const { verticalFloorTest } = await import("./js/looks/vertical/floor.js");
+      const scene = verticalFloorTest.scene;
+      scene.advance(1);
+      return Object.fromEntries(scene.s.tables.map(({ id, guestId }) => [guestId, id]));
+    });
+    assert.deepEqual(Object.keys(cards).sort(), ["g1", "g2", "g3", "g4", "g5"]);
+    const host = page.locator('[data-test="vt-floor"]');
+    const cases = [
+      ["g1", "normal", "rgb(255, 255, 255)"], // 通常モブ
+      ["g2", "rare", "rgb(255, 216, 77)"], // 変わった客
+      ["g3", "cutin", "rgb(255, 90, 99)"], // 面識あり・カットインあり
+      ["g4", "normal", "rgb(255, 255, 255)"], // 面識前・カットインあり
+      ["g5", "normal", "rgb(255, 255, 255)"], // 面識あり・カットインなし
+    ];
+    for (const [guest, frame, color] of cases) {
+      const card = host.locator(`.fl-table[data-id="${cards[guest]}"]`);
+      assert.equal(await card.getAttribute("data-guest-frame"), frame, guest);
+      assert.ok((await card.locator(".fl-who").evaluate((node) => getComputedStyle(node).boxShadow)).startsWith(color), guest);
+      await card.tap();
+      assert.equal(await host.locator(".fl-guest").getAttribute("data-guest-frame"), frame, guest);
+      assert.ok((await host.locator(".fl-guest-face").evaluate((node) => getComputedStyle(node).boxShadow)).startsWith(color), guest);
+    }
+    // つむぎは既存の面識判定で story の進行も見る。上・下とも赤に変わる。
+    await page.evaluate(async (id) => {
+      const { state } = await import("./js/core/state.js");
+      const { verticalFloorTest } = await import("./js/looks/vertical/floor.js");
+      state.story.tsumugi = 1;
+      verticalFloorTest.scene.select(id);
+      verticalFloorTest.scene.sync();
+    }, cards.g4);
+    assert.equal(await host.locator(`.fl-table[data-id="${cards.g4}"]`).getAttribute("data-guest-frame"), "cutin");
+    assert.equal(await host.locator(".fl-guest").getAttribute("data-guest-frame"), "cutin");
+  }, options);
+
   await check("floor-howto-and-tutorial-return-to-the-game", async page => {
     await start(page);
     // 開店前の札の「遊び方」は、本編にチュートリアルを開かせる（同じ一日をやり直す）
