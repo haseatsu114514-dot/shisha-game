@@ -741,6 +741,26 @@
 .tt-guest-portrait { width: 100%; height: 100%; object-fit: contain; }
 .tt-visitor-cards .tt-thumb img { position: static; width: 100%; height: 100%; max-width: 100%; object-fit: contain; }
 .tt-visitor-detail .tt-polaroid > .tt-guest-portrait { max-width: 160px; max-height: 138px; }
+
+/* MENU 版は既存の裏口の猫を縦長の図鑑として見せる。ふれあい画面の絶対座標は使わない。 */
+.gal.gal-cat-visitor-book { width: min(100% - 24px, 880px); max-height: calc(100% - 24px); }
+.gal-cat-visitor-book .gal-close { min-height: 52px; }
+.tt-menu-visitor-body { --tt-paper: #f7f3ed; --tt-ink: #3a2a3f; --tt-lav: #69497e; --tt-amber: #d8963f;
+  min-height: 0; overflow: auto; overscroll-behavior: contain; color: var(--tt-ink); }
+.tt-menu-visitor-body .tt-book-spread { position: static; min-width: 0; padding: 10px; }
+.tt-menu-visitor-body .tt-page { flex: 1 1 0; min-width: 0; padding: 12px; }
+.tt-menu-visitor-body .tt-page.right { justify-content: start; }
+.tt-menu-visitor-body .tt-visitor-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 8px; }
+.tt-menu-visitor-body .tt-card { min-width: 0; }
+.tt-menu-visitor-body .tt-card b { font-size: 18px; overflow-wrap: anywhere; }
+.tt-menu-visitor-body .tt-visitor-detail { width: 100%; max-width: 420px; }
+.tt-menu-visitor-body .tt-polaroid { max-width: 100%; }
+#stage[data-portrait-scene] .gal-cat-visitor-book { width: min(100% - 24px, 600px); }
+#stage[data-portrait-scene] .tt-menu-visitor-body .tt-book-spread { flex-direction: column; }
+#stage[data-portrait-scene] .tt-menu-visitor-body .tt-page { flex: 0 0 auto; }
+#stage[data-portrait-scene] .tt-menu-visitor-body .tt-visitor-tab { min-height: 54px; }
+#stage[data-portrait-scene] .tt-menu-visitor-body .tt-detail-memo { font-size: 23px; }
+#stage[data-portrait-scene] .tt-menu-visitor-body .tt-guest-comment { font-size: 21px; }
 .tt-group-photo { position: relative; width: 88%; height: 170px; overflow: hidden; border: 6px solid #fff7e8;
   box-shadow: 0 2px 5px #39241755; background: #ae9276 center / cover; }
 .tt-group-leader { position: absolute; left: 22%; bottom: 4%; width: 55%; height: 82%; background: center bottom / auto 276% no-repeat; }

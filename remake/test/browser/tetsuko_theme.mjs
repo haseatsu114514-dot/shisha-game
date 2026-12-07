@@ -13,14 +13,14 @@
 //   隣り合う道具の間が 12px（ステージ上）以上
 // 遊び・確定（回復12・来訪1回）は ch3_tokyo_daily.mjs と tetsuko_time.mjs が見る。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { baseURL, suite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const LAVENDER = ["rgb(105, 73, 126)", "rgb(247, 243, 237)", "rgb(185, 163, 201)"];
 
-async function seed(page) {
+async function seed(page, visitorRecord = null) {
   page.setDefaultTimeout(30000);
-  await page.evaluate(async () => {
+  await page.evaluate(async visitorRecord => {
     const core = await import("./js/core/state.js");
     const progress = await import("./js/chapters/ch3-progress.js");
     const value = core.newGame();
@@ -35,11 +35,12 @@ async function seed(page) {
     value.flags._ch3_intro.titleSeen = true;
     // 懐いた後（段階会話を挟まずに画面へ）。
     value.flags._ch3_outings = { tetsuko: 5 };
+    if (visitorRecord) value.flags._tetsuko_time = visitorRecord;
     Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
     core.saveConfig();
     Object.assign(core.state, value);
     core.save();
-  });
+  }, visitorRecord);
   await page.reload();
   await page.locator(dt("title-continue")).click();
   await page.evaluate(async () => {
@@ -141,6 +142,43 @@ function phoneSizes() {
 }
 
 await suite("tetsuko-theme", async check => {
+  await check("tetsuko-cat-book-menu-reads-old-save-without-consuming-a-visit", async page => {
+    // 旧い記録は v / playedDay がなくても、ふれあいに入らずに読む。
+    const visitors = { visits: { calico: 2, tuxedo: 1 }, photo: { day: 32, cats: ["calico", "tuxedo"] } };
+    await seed(page, { visitors });
+    const snapshot = () => page.evaluate(() => {
+      const state = window.__remake.state;
+      return structuredClone({ day: state.day, slot: state.slot, money: state.money, stamina: state.stamina,
+        flags: state.flags, storage: Object.fromEntries(Object.keys(localStorage).filter(key => key.startsWith("suien_remake_save")).map(key => [key, localStorage[key]])) });
+    });
+    const before = await snapshot();
+    await page.locator(dt("vt-chip-menu")).tap();
+    await page.locator(dt("vt-chip-tab-cat-visitor-book")).tap();
+    const book = page.locator(dt("cat-visitor-book"));
+    await book.waitFor();
+    await page.waitForFunction(() => document.getElementById("stage").dataset.portraitScene === "gallery");
+    assert.match(await book.locator(".tt-visitor-detail").textContent(), /トントン.*2日/);
+    assert.equal(await book.locator(dt("tetsuko-card-double_apple")).count(), 0, "unseen special cats are not revealed");
+    await book.locator(dt("tetsuko-card-black")).tap();
+    assert.match(await book.locator(".tt-visitor-detail").textContent(), /まだ会っていない猫.*爪とぎ/);
+    await book.locator(dt("tetsuko-card-gathering")).tap();
+    assert.equal(await book.locator('.tt-group-photo img').count(), 2, "old gathering photos render");
+    const frame = await book.boundingBox();
+    const close = await book.locator(dt("cat-visitor-book-close")).boundingBox();
+    assert(frame && close && close.x >= frame.x && close.x + close.width <= frame.x + frame.width, "close control fits");
+    await book.locator(dt("cat-visitor-book-close")).tap();
+    await page.locator(dt("vt-chip-tab-cat-visitor-book")).waitFor();
+    assert.deepEqual(await snapshot(), before, "looking up cats doesn't consume a visit or save anything");
+    assert.equal(await page.locator(dt("tetsuko-time-screen")).count(), 0, "no mini-game session is entered");
+  }, { pageEntry: `${baseURL}?debug=1&look=vertical`, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  await check("tetsuko-cat-book-menu-is-hidden-before-first-visitor", async page => {
+    await seed(page);
+    await page.locator(dt("vt-chip-menu")).tap();
+    await page.locator(dt("vt-chip-tab-floor-guest-book")).waitFor();
+    assert.equal(await page.locator(dt("vt-chip-tab-cat-visitor-book")).count(), 0);
+  }, { pageEntry: `${baseURL}?debug=1&look=vertical`, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
   await check("tetsuko-theme-opens-like-a-new-game-and-never-blocks-taps", async page => {
     await seed(page);
     assert.equal(await hudVisibility(page), "visible", "The daily HUD is on the map");
