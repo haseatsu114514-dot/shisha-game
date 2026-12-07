@@ -443,8 +443,10 @@
 .vtc[data-step="heat"] .vtc-veil { top: calc(100% - var(--cp) - 12.2 * var(--u) - var(--safe-b)); }
 .vtc-heat-pic, .vtc-coal-up { position: absolute; inset: 0; }
 /* はじめ（背景なしの人物）。コンロが点くと、下から熱の明かりが差す */
-.vtc-coal-hero { --hw: min(calc(100 * var(--u)), calc((100cqh - var(--cp) - 11.8 * var(--u)) * 0.89)); position: absolute; left: calc(50% - 2.9 * var(--u)); top: calc(2.0 * var(--u)); width: var(--hw); aspect-ratio: 500 / 281; transform: translateX(-50%); }
-.vtc-coal-hero > img { position: absolute; left: 0; top: 0; width: 100%; max-width: none; height: auto; filter: drop-shadow(0 var(--u) calc(2 * var(--u)) #000a) brightness(0.86); transition: filter 0.8s; transform-origin: 50% 32%; animation: vtc-hero-breathe 6.4s ease-in-out infinite; }
+/* 枠は絵（800×1200）の中で人物の写る範囲（x 118..666・y 20..1200）に合わせる。絵自体は従来の大きさ・位置のまま枠からはみ出して描き、
+   スポットライトが抜く所＝見えている人物にする。--hw は絵の幅（人物の幅はその 548/800、人物の左は絵の左から 118/800、上は 20/1200） */
+.vtc-coal-hero { --hw: min(calc(100 * var(--u)), calc((100cqh - var(--cp) - 11.8 * var(--u)) * 0.89)); position: absolute; left: calc(50% - 2.9 * var(--u) - var(--hw) * 0.01); top: calc(2.0 * var(--u) + var(--hw) * 0.025); width: calc(var(--hw) * 0.685); aspect-ratio: 548 / 1180; transform: translateX(-50%); }
+.vtc-coal-hero > img { position: absolute; left: calc(var(--hw) * -0.1475); top: calc(var(--hw) * -0.025); width: var(--hw); max-width: none; height: auto; filter: drop-shadow(0 var(--u) calc(2 * var(--u)) #000a) brightness(0.86); transition: filter 0.8s; transform-origin: 50% 32%; animation: vtc-hero-breathe 6.4s ease-in-out infinite; }
 @keyframes vtc-hero-breathe { 50% { translate: 0 -0.28%; scale: 1.005; } }
 .vtc-coal-up.on .vtc-coal-hero > img { filter: drop-shadow(0 var(--u) calc(2 * var(--u)) #000a) brightness(1.04); }
 .vtc-heat-glow { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 52%; background: radial-gradient(ellipse 75% 100% at 50% 100%, #ff6a2a80, #ff6a2a2e 48%, transparent 74%);

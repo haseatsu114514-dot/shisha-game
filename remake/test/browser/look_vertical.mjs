@@ -3394,7 +3394,7 @@ await suite("look_vertical", async (check) => {
       now: document.querySelector('[data-test="vt-craft-steps"] li.now')?.dataset.step, coach: document.querySelector(".vtc-say-text").textContent,
     }));
     assert(first.shell > 0 && first.shell === first.live, `one coal per coal of the game ${JSON.stringify(first)}`);
-    assert(first.stove.endsWith("img/ui/vertical-craft/ui-stove-zoom.webp") && first.hero.endsWith("img/sprites/characters/hajime/chr_hajime_normal.webp"), JSON.stringify(first));
+    assert(first.stove.endsWith("img/ui/vertical-craft/ui-stove-zoom.webp") && first.hero.endsWith("previews/portrait-stage/img/craft-coal-hajime.webp"), JSON.stringify(first));
     assert.equal(first.now, "heat");
     assert.equal(first.coach, "ふちが光ったら取れ");
     // 炭が焼けていく（外枠の炭の焼け具合は本編の炭と同じ）
