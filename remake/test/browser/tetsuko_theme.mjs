@@ -16,9 +16,11 @@ import assert from "node:assert/strict";
 import { baseURL, suite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
+const portraitEntry = `${baseURL}${baseURL.includes("?") ? "&" : "?"}debug=1&look=vertical`;
+const portraitPhone = { pageEntry: portraitEntry, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 const LAVENDER = ["rgb(105, 73, 126)", "rgb(247, 243, 237)", "rgb(185, 163, 201)"];
 
-async function seed(page, visitorRecord = null) {
+async function seed(page, { visitorRecord = null, portrait = false } = {}) {
   page.setDefaultTimeout(30000);
   await page.evaluate(async visitorRecord => {
     const core = await import("./js/core/state.js");
@@ -42,16 +44,28 @@ async function seed(page, visitorRecord = null) {
     core.save();
   }, visitorRecord);
   await page.reload();
-  await page.locator(dt("title-continue")).click();
+  if (portrait) {
+    await page.locator("#boot").waitFor({ state: "detached" });
+    await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
+    await page.locator(dt("vt-title-continue")).tap();
+  } else {
+    await page.locator(dt("title-continue")).click();
+  }
   await page.evaluate(async () => {
     const vn = await import("./js/vn/engine.js");
     vn.vnTest.turbo = true; vn.vnTest.choose = () => 0;
   });
 
-  await page.locator(dt("rule-sheet")).waitFor({ timeout: 60000 });
-  await page.locator(dt("rule-sheet-close")).click();
-  await page.waitForFunction(() => document.querySelector('.map:not(.done) [data-test="pin-ch3_tokyo_mukai"]') && !document.querySelector("#modal.show"),
-    null, { timeout: 60000 });
+  if (portrait) {
+    await page.locator(dt("sheet-rule-sheet-close")).tap({ timeout: 60000 });
+    await page.waitForFunction(() => window.__verticalLook?.scene?.() === "map" &&
+      document.querySelector('.vt-pin[data-spot="ch3_tokyo_mukai"]') && !document.querySelector("#modal.show"), null, { timeout: 60000 });
+  } else {
+    await page.locator(dt("rule-sheet")).waitFor({ timeout: 60000 });
+    await page.locator(dt("rule-sheet-close")).click();
+    await page.waitForFunction(() => document.querySelector('.map:not(.done) [data-test="pin-ch3_tokyo_mukai"]') && !document.querySelector("#modal.show"),
+      null, { timeout: 60000 });
+  }
 }
 
 // mukai の手伝いの帰りに裏口へ。画面が付いたら、演出の間に道具の真ん中を押すと何に当たるかを記録しておく。
@@ -145,7 +159,7 @@ await suite("tetsuko-theme", async check => {
   await check("tetsuko-cat-book-menu-reads-old-save-without-consuming-a-visit", async page => {
     // 旧い記録は v / playedDay がなくても、ふれあいに入らずに読む。
     const visitors = { visits: { calico: 2, tuxedo: 1 }, photo: { day: 32, cats: ["calico", "tuxedo"] } };
-    await seed(page, { visitors });
+    await seed(page, { visitorRecord: { visitors }, portrait: true });
     const snapshot = () => page.evaluate(() => {
       const state = window.__remake.state;
       return structuredClone({ day: state.day, slot: state.slot, money: state.money, stamina: state.stamina,
@@ -162,22 +176,26 @@ await suite("tetsuko-theme", async check => {
     await book.locator(dt("tetsuko-card-black")).tap();
     assert.match(await book.locator(".tt-visitor-detail").textContent(), /まだ会っていない猫.*爪とぎ/);
     await book.locator(dt("tetsuko-card-gathering")).tap();
-    assert.equal(await book.locator('.tt-group-photo img').count(), 2, "old gathering photos render");
+    const photo = book.locator(".tt-group-photo");
+    assert.equal(await photo.locator("img").count(), 2, "old gathering photos render");
+    await photo.scrollIntoViewIfNeeded();
     const frame = await book.boundingBox();
     const close = await book.locator(dt("cat-visitor-book-close")).boundingBox();
+    const photoBox = await photo.boundingBox();
     assert(frame && close && close.x >= frame.x && close.x + close.width <= frame.x + frame.width, "close control fits");
+    assert(photoBox && photoBox.y >= frame.y - 1 && photoBox.y + photoBox.height <= frame.y + frame.height + 1, "the photo can scroll fully into view");
     await book.locator(dt("cat-visitor-book-close")).tap();
     await page.locator(dt("vt-chip-tab-cat-visitor-book")).waitFor();
     assert.deepEqual(await snapshot(), before, "looking up cats doesn't consume a visit or save anything");
     assert.equal(await page.locator(dt("tetsuko-time-screen")).count(), 0, "no mini-game session is entered");
-  }, { pageEntry: `${baseURL}?debug=1&look=vertical`, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  }, portraitPhone);
 
   await check("tetsuko-cat-book-menu-is-hidden-before-first-visitor", async page => {
-    await seed(page);
+    await seed(page, { portrait: true });
     await page.locator(dt("vt-chip-menu")).tap();
     await page.locator(dt("vt-chip-tab-floor-guest-book")).waitFor();
     assert.equal(await page.locator(dt("vt-chip-tab-cat-visitor-book")).count(), 0);
-  }, { pageEntry: `${baseURL}?debug=1&look=vertical`, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  }, portraitPhone);
 
   await check("tetsuko-theme-opens-like-a-new-game-and-never-blocks-taps", async page => {
     await seed(page);
