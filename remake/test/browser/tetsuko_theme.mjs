@@ -22,7 +22,7 @@ const LAVENDER = ["rgb(105, 73, 126)", "rgb(247, 243, 237)", "rgb(185, 163, 201)
 
 async function seed(page, { visitorRecord = null, portrait = false } = {}) {
   page.setDefaultTimeout(30000);
-  await page.evaluate(async visitorRecord => {
+  await page.evaluate(async ({ visitorRecord, portrait }) => {
     const core = await import("./js/core/state.js");
     const progress = await import("./js/chapters/ch3-progress.js");
     const value = core.newGame();
@@ -38,11 +38,13 @@ async function seed(page, { visitorRecord = null, portrait = false } = {}) {
     // 懐いた後（段階会話を挟まずに画面へ）。
     value.flags._ch3_outings = { tetsuko: 5 };
     if (visitorRecord) value.flags._tetsuko_time = visitorRecord;
+    // 縦画面で既に東京まで遊んだセーブ。地図とアワードの初回案内は読み終わっている。
+    if (portrait) Object.assign(value.flags, { _vertical_map_tutorial_done: true, _award_tutorial: 4 });
     Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
     core.saveConfig();
     Object.assign(core.state, value);
     core.save();
-  }, visitorRecord);
+  }, { visitorRecord, portrait });
   await page.reload();
   if (portrait) {
     await page.locator("#boot").waitFor({ state: "detached" });
