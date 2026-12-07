@@ -657,10 +657,10 @@ await suite("ch4-full-flow", async check => {
     assert.equal(value.flags._ch4.match.craft.mix.black_tea, 12);
     await page.locator(dt("ch4-verdict-continue")).click();
     await page.locator(scene("ch4_result")).waitFor();
-    assert.equal((await get(page)).money, before.money + 500000);
+    assert.equal((await get(page)).money, before.money + 300000, "First place pays the Chapter 4 prize once");
     await loadSlot(page);
     await page.locator(scene("ch4_result")).waitFor({ timeout: 60000 });
-    assert.equal((await get(page)).money, before.money + 500000, "LOAD must not pay the prize twice");
+    assert.equal((await get(page)).money, before.money + 300000, "LOAD must not pay the prize twice");
   }, { reducedMotion: "reduce" });
 });
 

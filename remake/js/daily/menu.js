@@ -23,8 +23,9 @@ import { coalChipText } from "../core/coal-stock.js";
 import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from "./relationship-status.js";
 import { triedLater, comboName } from "./cafe-ideas.js";
 import { tierFx, STATUS_PEOPLE, giftNote, recipeDetails } from "./status.js";
-import { fullscreenButton } from "../scenes/save-transfer.js";
 import { unclaimedAwardCount } from "../core/awards.js";
+import { ownedRamune } from "../core/ramune.js";
+import { ramuneRow } from "./stamina-guide.js";
 
 // アワード（#4619）はタブの並びの下の札（.dm-awards）。押すとアワードの一覧（scenes/gallery.js の openAwards）を開き、閉じると MENU に戻る。
 // 札にはまだ受け取っていないご褒美の数を LIME の未読と同じ赤丸で出す（2026-12-04 オーナー「アワードはメニューから見れるようにしたい
@@ -82,6 +83,11 @@ export async function openMenu({ tab = "status", canSave = () => true, current =
       // アワードの一覧は MENU の中の一画面: 閉じたら、開く前に見ていたタブの MENU へ戻る
       if (action === "awards") {
         await (await import("../scenes/gallery.js")).openAwards();
+        if (!stillCurrent()) return action;
+        continue;
+      }
+      if (action === "floor-guest-book") {
+        await (await import("../scenes/floor-guest-book.js")).openFloorGuestBook();
         if (!stillCurrent()) return action;
         continue;
       }
@@ -234,6 +240,9 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
           el("h2.dm-title", [el("span", { text: "MENU" }), cycle ? el("small.dm-cycle", { text: cycle, dataset: { test: "menu-cycle" } }) : null]),
           tablist,
           awardsButton,
+          el("button.dm-tab.dm-awards", { type: "button", dataset: { tab: "floor-guest-book", test: "menu-floor-guest-book" }, onclick: () => choose("floor-guest-book") }, [
+            el("span.dm-icon", { text: "📖", "aria-hidden": "true" }), el("span.dm-label", { text: "常連図鑑" }),
+          ]),
         ]),
         el("header.dm-head", [
           summary(),
@@ -440,6 +449,7 @@ function itemsTab(openRecipe) {
   const recipes = DB.recipes.filter((r) => state.recipes?.[r.id]);
   const later = triedLater(state, DB.recipes);
   const keepsakes = (state.keepsakes || []).filter((id) => KEEPSAKES[id]);
+  const ramune = ownedRamune(state);
   const card = (title, children, test) => el("section.dm-card", { dataset: test ? { test } : {} }, [
     el("div.dm-card-head", [el("span.dm-strong", { text: title })]), ...children]);
   return [
@@ -462,6 +472,9 @@ function itemsTab(openRecipe) {
         }) : [el("p.dm-empty", { text: "まだ持っていない" })]),
       ], "menu-flavors"),
       el("div.dm-col", [
+        ramune.length ? card("回復アイテム", [
+          el("div.ramune-list", ramune.map(item => ramuneRow(item, state.ramuneStock[item.id]))),
+        ], "menu-ramune") : null,
         card("機材", [
           el("div.dm-chips", equipment.length ? equipment.map((e) => el(`span.dm-chip${inUse.has(e.id) ? ".on" : ""}${e.gift ? ".gift" : ""}`, { text: coalChipText(e) })) : [el("span.dm-empty", { text: "まだ持っていない" })]),
           gifts.length ? el("div.dm-gifts", gifts.map(giftNote)) : null,
@@ -498,21 +511,14 @@ function itemsTab(openRecipe) {
 
 // ---------------------------------------------------------------- システム
 
+// 場面を離れる「タイトルへ戻る」はいつも最後。全画面は設定の「画面」に1本化した（#4871）
 const SYSTEM = [
   { id: "config", label: "設定" },
   { id: "reel", label: "スロットノート", visible: () => state.reel?.installed },
   { id: "rules", label: "大会の規則" },
-  { id: "title", label: "タイトルへ戻る" },
   { id: "day2-guide", label: "DAY2の案内", visible: () => state.chapter === 1 && state.phase === "daily" && state.day >= 2 },
+  { id: "title", label: "タイトルへ戻る" },
 ];
-
-/** 全画面ボタンはタイトルの部品（.btn.xfer-btn）なので、MENUのほかの操作と同じ札の見た目にそろえる（#3555）。 */
-function systemFullscreenButton() {
-  const button = fullscreenButton();
-  if (!button) return [];
-  button.className = "dm-btn dm-sys";
-  return [button];
-}
 
 function systemTab(choose, saveOk, saveRule) {
   return [
@@ -521,7 +527,7 @@ function systemTab(choose, saveOk, saveRule) {
     el("div.dm-system", SYSTEM.filter((s) => !s.visible || s.visible()).map((s) => el(`button.dm-btn.dm-sys${s.primary ? ".primary" : ""}`, {
       type: "button", text: s.label, dataset: { test: `menu-${s.id}` },
       onclick: () => choose(s.id),
-    })).concat(systemFullscreenButton())),
+    }))),
     // セーブできない時だけ理由を出す（いつも自動で保存されている説明は「?」へ）
     saveOk ? null : el("p.dm-note", { dataset: { test: "menu-save-note" }, text: saveRule || "タイトルへ戻ると、最後のオートセーブから再開します。" }),
   ];

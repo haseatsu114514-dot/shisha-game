@@ -16,6 +16,7 @@ import { sceneMoment } from "../core/scene-motions.js";
 import { play, hooks, vnTest } from "../vn/engine.js";
 import { playChapterPoem } from "../scenes/chapter-poem.js";
 import { stopBgm, playBgm, preloadBgm } from "../core/audio.js";
+import { shurabaBgm } from "../core/story-audio.js";
 import { CHAPTER_TITLE_ART } from "../core/chapter-title-art.js";
 import { selectStoryEnding } from "../core/story-routes.js";
 import { playStaffRoll } from "../scenes/staff-roll.js";
@@ -33,6 +34,7 @@ import { finalize } from "../craft/score.js";
 import { CRAFT_STEPS } from "../craft/practice.js";
 import { servedEvaluationLines } from "../craft/served-eval.js";
 import { craftReviewLines } from "../craft/advice.js";
+import { flavorCardButton } from "../craft/flavor-card-share.js";
 import { craftReviewBlock } from "../craft/tournament-graphics.js";
 import { exhibitionResultReason } from "../craft/tournament-result-reason.js";
 import { naruTastingCategory } from "../craft/naru-tasting.js";
@@ -207,7 +209,7 @@ async function readScene(owner, id, { keepHud = false } = {}) {
   // 「記録にない日」は博士が来る前の接客から始め、親場面と一緒に読了を確定する。
   const beforeDoctor = id === "ch5_unrecorded_day" ? DB.dialogues[TSUMUGI_OSHI_SCENE].lines : [];
   const dialogue = { ...source, lines: [...beforeDoctor, ...lines, ...echo.flat()], metadata: { ...source.metadata, bg: "" } };
-  const bgm = CH5_SCENE_BGM[id] || CH5_DEFAULT_BGM;
+  const bgm = chapterFivePostEndingTense(id) ? shurabaBgm() : CH5_SCENE_BGM[id] || CH5_DEFAULT_BGM;
   void preloadBgm(bgm);
   showScreen("none", null);
   if (!keepHud) hud(); // 日常ループ（#2033）の途中では、日常のHUDを消さない
@@ -504,7 +506,10 @@ async function renderMatch(owner) {
   await enterScene(bgUrl(CH5_SCENE_BG[first]));
   if (!current(owner)) return;
   const tally = chapterFiveVoteTally(state);
+  const cup = chapterFiveProgress(state).secondCup;
+  const cardAction = flavorCardButton({ mix: cup?.mix, event: "EXHIBITION MATCH" });
   card(owner, "match", "二台分の挙手", "同じ観客が、二台とも吸った。合計で決まる。", [
+    cardAction,
     button(owner, "結果を聞く", "continue", async () => {
       for (const id of sequence) {
         if (chapterFiveRead(state, id)) continue;
@@ -512,10 +517,10 @@ async function renderMatch(owner) {
       }
       await renderStage(owner);
     }, true),
-  ], "", first, [
+  ].filter(Boolean), "", first, [
     tally ? el("div.tournament-result-reason", { text: exhibitionResultReason(tally), dataset: { test: "tournament-result-reason" } }) : null,
     tally ? el("details.tournament-result-details", [el("summary", { text: "挙手の内訳" }), el("p.ch2-contest-note", { text: voteNote(tally) })]) : null,
-    craftReviewBlock(chapterFiveProgress(state).secondCup?.review, test("craft-review")),
+    craftReviewBlock(cup?.review, test("craft-review")),
   ]);
 }
 
@@ -572,7 +577,7 @@ async function craftSecondCup(owner) {
   if (!failed) finalize(cs);
   const category = failed ? "failed" : naruTastingCategory(cs);
   // 完成した実績から観客票を一度だけ確定。再表示・再読込では保存済みの secondCup を読む。
-  if (!recordChapterFiveSecondCup(state, { total: cs.total, category, failed, review: craftReviewLines(cs) })) throw new Error("二本目の記録を確定できません");
+  if (!recordChapterFiveSecondCup(state, { total: cs.total, category, failed, review: craftReviewLines(cs), mix: cs.mix })) throw new Error("二本目の記録を確定できません");
   // 報酬表への対応（仮）: 一対一の勝利側は1位、既存の敗北側（同数を含む）は2位相当。挙手・勝敗は変えない。
   awardTournamentExp(chapterFiveMatchOutcome(state) === "win" ? 1 : 2, cs);
   save();
@@ -757,6 +762,11 @@ function renderComplete(owner) {
   const pending = chapterFiveCreditsPending(state);
   const next = button(owner, pending ? "スタッフロールへ" : "スタッフロールを見る", "complete-credits", () => renderStaffRoll(owner), true);
   const actions = completionActions(owner, button, next, { onTitle: pending ? undefined : backToTitle });
+  const cardAction = flavorCardButton({
+    mix: chapterFiveProgress(state).secondCup?.mix,
+    event: "EXHIBITION MATCH", milestone: "第5章クリア", test: "end-flavor-card",
+  });
+  if (cardAction) actions.splice(1, 0, cardAction);
   actions.push(...reflectionActions(owner)); // 時間を使わない盤の入口はスタッフロールの前後どちらでも出す
   card(owner, "complete", "第五章・完", "SHISHA-9000 の勝負は終わった。店の明かりが、いつもの夜に戻っていく。", actions,
     `ここまでが、この物語の終わりです。${nextCycle ? `タイトルの NEXT CYCLE から、${nextCycle}周目をはじめられます。` : ""}`, "",

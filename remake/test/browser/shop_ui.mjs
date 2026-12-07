@@ -215,14 +215,15 @@ await suite("shop-ui", async check => {
       await page.locator('[data-tab="equip"]').click();
       const equipment = await decodeRows(8);
       assert.equal(equipment.filter(row => row.url).length, 8, 'All eight equipment rows have illustrations, including the newly adopted art');
-      // 炭は店では箱の絵（COAL05・COAL09。remake/img/shop/coal-boxes/）
-      for (const [id, suffix] of [['lotos_hagal', '/equipment-v2/lotos_hagal.webp'],
-        ['flat_charcoal', '/coal-boxes/flat_charcoal.webp'], ['cube_charcoal', '/coal-boxes/cube_charcoal.webp']]) {
-        assert(equipment.find(row => row.id === id)?.url.endsWith(suffix), `${id} uses its selected illustration`);
+      // 炭は一覧で形を見せ、詳細では購入する箱を見せる。HMDは両方で同じ単体レンダー。
+      for (const [id, listSuffix, detailSuffix] of [['lotos_hagal', '/equipment-v2/lotos_hagal.webp', '/equipment-v2/lotos_hagal.webp'],
+        ['flat_charcoal', '/equipment-v2/flat_charcoal.webp', '/coal-boxes/flat_charcoal.webp'],
+        ['cube_charcoal', '/equipment-v2/cube_charcoal.webp', '/coal-boxes/cube_charcoal.webp']]) {
+        assert(equipment.find(row => row.id === id)?.url.endsWith(listSuffix), `${id} uses its selected list illustration`);
         await tap(page, `detail-${id}`);
         const image = page.locator('.shop-detail img');
         await image.evaluate(node => node.decode());
-        assert((await image.getAttribute('src')).endsWith(suffix));
+        assert((await image.getAttribute('src')).endsWith(detailSuffix), `${id} uses its selected detail illustration`);
         await page.locator('.modal-box.shop-dialog').evaluate(async box => Promise.all(box.getAnimations().map(a => a.finished)));
         await assertFits(page, '.shop-detail .shop-product-art');
         await capture(page, `${platform}-equipment-${id}`);
@@ -265,20 +266,24 @@ await suite("shop-ui", async check => {
     }, options);
     await run(`${platform}-equipment-art-fallback`, async page => {
       const aborted = new Set();
-      for (const tail of ['shop/equipment-v2/lotos_hagal.webp', 'shop/coal-boxes/flat_charcoal.webp', 'shop/coal-boxes/cube_charcoal.webp']) {
+      const blocked = ['shop/equipment-v2/lotos_hagal.webp', 'shop/equipment-v2/flat_charcoal.webp', 'shop/equipment-v2/cube_charcoal.webp',
+        'shop/coal-boxes/flat_charcoal.webp', 'shop/coal-boxes/cube_charcoal.webp'];
+      for (const tail of blocked) {
         await page.route(`**/img/${tail}`, route => { aborted.add(tail); return route.abort('aborted'); });
       }
       await setup(page); await open(page);
       await page.locator('[data-tab="equip"]').click();
       for (const [id, label] of [['lotos_hagal', 'HMD'], ['flat_charcoal', '炭'], ['cube_charcoal', '炭']]) {
-        await page.locator(`[data-test="detail-${id}"] .shop-type-mark`).waitFor();
+        const listFallback = page.locator(`[data-test="detail-${id}"] .shop-type-mark`);
+        await listFallback.waitFor();
+        assert.equal(await listFallback.innerText(), label);
         await tap(page, `detail-${id}`);
         const fallback = page.locator('.shop-detail .shop-type-mark');
         await fallback.waitFor();
         assert.equal(await fallback.innerText(), label);
         await tap(page, 'shop-detail-close');
       }
-      assert.equal(aborted.size, 3);
+      assert.deepEqual([...aborted].sort(), [...blocked].sort(), "Both list renders and detail boxes must exercise their real image-error fallback");
       const before = await snapshot(page);
       const price = await page.evaluate(() => S.data.DB.equipById.cube_charcoal.buy_price);
       if (platform === 'touch') {

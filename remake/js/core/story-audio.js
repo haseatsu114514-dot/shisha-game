@@ -2,6 +2,8 @@
 // あとで差し替えるときは、ここのキーと assets/audio の同名ファイルだけを変えればよい。
 // ラクダレース（PC側）と DJ（#2456）の音はこの表に含めない。
 
+import { bgmUrl } from "./data.js";
+
 /** 役割 → 再生キー（bgmUrl が assets/audio/bgm/<key>.mp3|.bgm を探す） */
 export const STORY_BGM = Object.freeze({
   title: "title",
@@ -23,10 +25,17 @@ export const STORY_BGM = Object.freeze({
   worldStage: "bgm_world_stage",
   smokeLab: "bgm_smoke_lab",
   ch5Duel: "bgm_ch5_duel",
+  // 第1章コールドオープン（博士が決勝の録画を見る場面）専用。場面の間だけ鳴らし、続く詩の前で止める（#4999）。
+  coldOpen: "bgm_cold_open",
   ending: "bgm_ending",
   samechan: "sweets_or_sweets",
   tasteDistant: "bgm_taste_distant",
+  shuraba: "bgm_pinch",
 });
+
+export function shurabaBgm() {
+  return bgmUrl(STORY_BGM.shuraba) ? STORY_BGM.shuraba : STORY_BGM.tasteDistant;
+}
 
 /** 役割名から本編BGMキーを返す。未知の役割は店の曲へ逃がす。 */
 export function storyBgm(role) {

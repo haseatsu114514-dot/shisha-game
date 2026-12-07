@@ -168,11 +168,23 @@ export const DESERT_VALLEY_ART = Object.freeze({
   duskValley: Object.freeze({ file: "ui/desert_ride/valley_dusk.webp", size: Object.freeze([1536, 652]), horizon: 38 }),
 });
 
-export function loadDesertArt({ rivals = null, valley = false } = {}) {
+// Blender の砂丘と風紋。昼と夕方の谷は同じ地形・カメラで、光源だけを切り替えて焼く。
+// 制作手順は asset_sources/desert-ride-blender/build.py。
+export const DESERT_BLENDER_ART = Object.freeze({
+  windRipples: Object.freeze({ file: "ui/desert_ride_materials/wind-ripples.webp" }),
+  blenderValley: Object.freeze({ file: "ui/desert_ride_materials/valley-day.webp", size: Object.freeze([1536, 512]), horizon: 125 }),
+  blenderDuskValley: Object.freeze({ file: "ui/desert_ride_materials/valley-dusk.webp" }),
+});
+
+export function loadDesertArt({ rivals = null, valley = false, terrain = false } = {}) {
   images ||= new Map();
   const names = Object.entries(DESERT_ART).filter(([name, def]) => def.file
     && (rivals === null || !/^(noor|naru)(Rider|Spin)/.test(name) || rivals.some(who => name.startsWith(who + "Rider") || name.startsWith(who + "Spin")))).map(([name]) => name);
   if (valley) names.push(...Object.keys(DESERT_VALLEY_ART));
+  if (terrain) {
+    names.push("windRipples");
+    if (valley) names.push("blenderValley", "blenderDuskValley");
+  }
   if (typeof Image !== "undefined") {
     for (const name of names) {
       if (images.has(name)) continue;
@@ -186,7 +198,7 @@ export function loadDesertArt({ rivals = null, valley = false } = {}) {
         image.onerror = () => { entry.ready = false; entry.pending = false; resolve(); };
       });
       images.set(name, entry);
-      image.src = imgFileUrl((DESERT_ART[name] || DESERT_VALLEY_ART[name]).file);
+      image.src = imgFileUrl((DESERT_ART[name] || DESERT_VALLEY_ART[name] || DESERT_BLENDER_ART[name]).file);
     }
   }
   const entries = names.map(name => images.get(name)).filter(Boolean);

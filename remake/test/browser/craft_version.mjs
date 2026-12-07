@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import { suite, baseURL } from "./support.mjs";
+import { SCHEMA } from "../../js/core/state.js";
 
 const t = (id) => `[data-test="${id}"]`;
 const preview = (query) => new URL(`craft-preview.html?${query}`, baseURL).href;
@@ -65,7 +66,7 @@ await suite("craft-version", async (check) => {
     assert.equal(evidence.care, "sakurai");
     assert.equal(evidence.flagsUnchanged, true);
     assert.equal(evidence.config, "renewal", "旧設定は保存したまま、大会を含む制作に桜井版を使う");
-    assert.equal(evidence.schema, 32);
+    assert.equal(evidence.schema, SCHEMA);
   }, { pageEntry: `${baseURL}?craft=renewal&vote=classic` });
 
   await check("resume-serialized-bench-keeps-recorded-scores", async (page) => {

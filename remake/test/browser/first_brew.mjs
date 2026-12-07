@@ -227,9 +227,15 @@ await suite("first-brew", async check => {
       cs.steamSeconds = 300;
       window.running = T.steam.runSteamDodge(cs);
     });
+    const steamGuide = page.locator('.bench-guide[open] .bench-guide-tip p');
+    await steamGuide.waitFor();
+    assert.match(await steamGuide.innerText(), /白丸に雑念が触れると当たる.*狭い隙間は『精密』/);
     await page.locator('.bench-guide[open] [data-test="bench-guide-close"]').click();
     const steamStart = page.locator('[data-test="steam-warmup-start"]');
     await steamStart.waitFor();
+    const core = page.locator('.dodge-core');
+    assert.equal(await core.evaluate(node => getComputedStyle(node).outlineStyle), "solid",
+      "The hit area is highlighted during movement practice");
     const heart = page.locator(".dodge-heart");
     const center = await heart.getAttribute("style");
     if (touch) {
@@ -251,6 +257,9 @@ await suite("first-brew", async check => {
     await page.locator(".countdown").waitFor();
     assert.equal(await heart.getAttribute("style"), center, "Warm-up movement must not change the starting position");
     assert.equal(await page.evaluate(() => cs.steam == null), true);
+    await page.locator('.countdown').waitFor({ state: 'detached' });
+    assert.equal(await core.evaluate(node => getComputedStyle(node).outlineStyle), "none",
+      "The highlight ends before normal play");
   }, touch ? { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } : {});
 
   await check("care-help-and-draw", async page => {

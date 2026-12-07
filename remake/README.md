@@ -121,7 +121,7 @@ python3 remake/tools/serve_preview.py --port 8123
 コンティニューは声なし。初回（その大会で1回目の敗北）は時間制限なしでカウントは演出だけ、2回目以降は20秒でGAME OVER。BGMは BGMer「EMGコール」（以前はプレビュー画面の最下段に出していた制作メモ。#2863 でここへ移した）。
 
 大会前夜から当日への日付切り替えは `http://127.0.0.1:8123/remake/tournament-day-transition-preview.html` で比較できる。案1（カウントダウン反転）、案2（煙の先に会場）、案3（開幕のスポットライト）と通常の日替わりを、同じ自宅の前夜・朝で切り替え、リプレイできる。音のON/OFFも選べる。保存データは変更しない。
-スミさん3パターンと恋人6人の20秒演出・戻る／諦めるの反応を、本編と同じ立ち絵・描画で確認できる。
+スミさん3パターンとヌールを含む恋人8人の20秒演出、再挑戦と諦めるときの反応を確認できる。立ち絵は本編の「最新版」と同じ素材を顔アップで使う。
 2026-10-11の参考画像を本編へ採用。暗いスモークステージとスポット光、斜めの筆文字「コンティニューする？」、右上の円形HUDを配置。人物を中央から画面下端まで映し、背後の薄い巨大数字が750→1800pxへ迫る。下部の1行テロップに細いライン、金／紫の鋭角ボタンを合わせる。数字とボタン文字は動的な実テキスト。
 テロップは1行ずつ文字が弾んで出て、出るたびに日常会話と同じ話者の声が鳴る。押下後の反応も1行ずつ。
 台詞をタップすると全文表示、もう一度タップすると次へ。円形HUDの数字とリングは20秒の期限に連動。残り5秒はピンクの光を強め、GAME OVER時はHUD・背面数字・2択を消して青紫の筆文字ロゴだけを中央へ表示する。
@@ -227,7 +227,7 @@ PR226の14種の専用イラスト背景と極太ゴシック・斜め帯を `vn
 
 ## 第1章の流れ（実装済み）
 
-1. タイトル → コールドオープン（`ch1_cold_open`・`scenes/coldopen.js`: 背景レイヤーにスポットライトの中の一台と一筋の煙・客席のシルエット。台詞に合わせて煙が満ち「1年前」で暗転）→ **第1章の詩**（`poem_ch1`・序詩を兼ねる巻頭ポエム。会話ウインドウでなく専用の縦書きの読ませる画面で、詩の上に横長のコマ絵を出す。全文を一画面で浮かべ、連の区切りは余白で示す。`scenes/chapter-poem.js`・`css/motions/chapter-poem.css`・`data/dialogue/chapter_poems.json`・`brand/chant_poems.md`）→ 章タイトル → `ch1_opening`
+1. タイトル → コールドオープン（`ch1_cold_open`・`scenes/coldopen.js`: 暗い部屋の大きなモニターで、正体を伏せた博士が大会の決勝の録画を機械に覚えさせる（台詞では「ある大会」）。引きのスチル→フルHDのモニターへ寄る→録画のトング（止まった所で巻き戻して再生し直す）・吸い出しの横顔・爆煙の後ろ姿の3カットを、台詞の `shot` に合わせて再生・停止・巻き戻し・実況の沈黙・消灯と一緒に切り替え、「あの頃、tonariで。」で暗転。絵は `assets/ui/making/cold_open_*.png`（スチルは仮置きで、同じ名前のファイルを置き換えて `build_manifest.py --making-only` を流すと差し替わる）。COP01〜COP06）→ **第1章の詩**（`poem_ch1`・序詩を兼ねる巻頭ポエム。会話ウインドウでなく専用の縦書きの読ませる画面で、詩の上に横長のコマ絵を出す。全文を一画面で浮かべ、連の区切りは余白で示す。`scenes/chapter-poem.js`・`css/motions/chapter-poem.css`・`data/dialogue/chapter_poems.json`・`brand/chant_poems.md`）→ 章タイトル → `ch1_opening`
 2. スミさんの練習の誘い（任意）: 練習するなら手本つきで一台を通しで作る。どちらの選択でも → `ch1_tutorial_oneesan`
 3. DAY1 の昼はスミさんのおつかい（案内つき・旧版 N18/N19）: Dr.fookah で大会の課題フレーバーのレモンを仕入れる（`remake_day1_errand_shop`・店の経費・買うまで店を出られない・時間は使わない）
    → スミさんから稽古用にレモンを受け取る（`remake_lemon_gift`）→ KEMURIYA を客として偵察（`remake_day1_errand_scout`・行動1回＋交通費。偵察でDAY1は終了）。案内中のマップは行き先の1か所だけが光って選べる
@@ -391,8 +391,12 @@ node remake/test/continue_readiness.mjs     # 素材遅延・曲取得失敗・2
 node remake/test/vn_visual_readiness.mjs     # 遅い表情・CG表示/退場・SKIPの幕・選択で停止
 ```
 
+以下のブラウザ回帰は、原本の舞台を操作するテスト用サーバーで実行する。`--test-source-stage` は必須（[依存の準備・実行方法](../docs/tools/remake_browser_checks.md#ローカル実行)）。通常プレビューは自動ブラウザでも縦画面の写しを前面に出すため、`home_shisha.mjs` などが原本のタブをクリックしようとして、前面の写しに遮られる場合がある。プレイヤーの縦画面を確認するときは「遊び方」の通常プレビューを使う。
+
 ```bash
-python3 remake/tools/serve_preview.py --port 8123 &
+python3 remake/tools/serve_preview.py --port 8123 --test-source-stage &
+node remake/test/browser/home_shisha.mjs   # 家シーシャ・レシピ帳・保存復帰
+node remake/test/browser/growth_board_denominator.mjs # 盤・STATUS・MENUの表示分母
 node remake/test/playthrough.mjs            # 優勝ルート＋敗北ルート
 node remake/test/gameplay_polish.mjs         # 任意練習・会釈・HUD回復・スマホ弾幕/リフレッシュ
 node remake/test/craft_focus.mjs             # 制作UI・審査員・実タイマー・温度引継ぎ・成功帯と針速度

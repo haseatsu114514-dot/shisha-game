@@ -118,6 +118,7 @@ synthetic("ui.js", {
 synthetic("audio.js", { SE: new Proxy({}, { get: () => () => {} }), playBgm() {}, currentBgm: () => null });
 synthetic("bus.js", { on: (_, fn) => { hudListener = fn; return () => { hudListener = null; }; } });
 synthetic("awards.js", { grantAward() {} }); // アワード（#4619）の記録はこの検査の外（test/awards.mjs）
+synthetic("gallery-progress.js", { readGalleryProgress: () => ({ floorGuests: {} }) });
 synthetic("axe.js", { runAxeThrow: async () => {} });
 synthetic("engine.js", {
   play: async (scene, { signal } = {}) => {
@@ -136,6 +137,7 @@ synthetic("spots.js", {
 synthetic("session.js", { DRILLS: {} });
 synthetic("weather.js", { isRainy: () => false });
 // 店番（フロア営業・TFL62）の画面は差し替える。チュートリアルはすぐ済み、営業は floorOutcome を返す（null＝途中で LOAD・中断）
+synthetic("tetsuko-souvenirs.js", { shareCatSouvenir: async () => false, pendingCatSouvenir: () => null }); // 猫の土産話（#4935）はこの検査の対象外
 synthetic("tonari-floor-view.js", {
   runTonariFloor: async (opts) => (opts.tutorial ? { tutorial: true, skipped: false } : floorOutcome),
   FLOOR_VISITORS: {},
@@ -168,6 +170,7 @@ synthetic("chapter-data.js", { readDialogues: async (name, ids) => {
 await realModule("bond-after.js", "remake/js/core/bond-after.js");
 await realModule("spot-encounters.js", "remake/js/daily/spot-encounters.js");
 await realModule("hiyori-route.js", "remake/js/core/hiyori-route.js");
+await realModule("floor-guest-draw.js", "remake/js/daily/floor-guest-draw.js");
 const axe = (await realModule("hiyori-axe.js", "remake/js/daily/hiyori-axe.js")).namespace;
 const tonari = (await realModule("tonari.js", "remake/js/daily/tonari.js")).namespace;
 

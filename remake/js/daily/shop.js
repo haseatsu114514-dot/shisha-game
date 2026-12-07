@@ -1,4 +1,5 @@
-import { equipmentBaseArt, equipmentFamilyName, equipmentFinish } from "../craft/equipment-style.js";
+import { coalShape } from "../craft/coals.js";
+import { equipmentBaseArt, equipmentFamilyName, equipmentFinish, equipmentStyle } from "../craft/equipment-style.js";
 import { storeLogo } from "../core/store-logos.js";
 import { spendableMoney } from "../core/travel-budget.js";
 // Dr.fookah（問屋街の卸直営店）。フレーバー・機材の売り買いは時間を使わない。
@@ -7,12 +8,12 @@ import { CITY_BACKGROUNDS } from "../core/city-locations.js";
 import { WIDEHANGA_FLAVORS, WIDEHANGA_SHOP_NAME, TOKYO_FLAVORS, TOKYO_SHOP_NAME, DUBAI_SHOP_NAME, tokyoShopFlavors } from "./shop-catalogs.js";
 import { el, yen, sleep } from "../core/util.js";
 import { shopText, shopProductName, shopListName, groupShopFlavors } from "./shop-display.js";
-import { DB, bgUrl } from "../core/data.js";
+import { DB, bgUrl, img, makingUrl } from "../core/data.js";
+import { TOURNAMENT_STAND } from "../core/scene-art.js";
 import { showScreen, setBg, toast, modal, retire } from "../core/ui.js";
 import { state, save } from "../core/state.js";
 import { growthSkill, SKILL_TUNING } from "../core/growth-effects.js";
 import { cueTransition, refreshPlaceCue, cancelPlaceCue } from "../core/transitions.js";
-import { artImg } from "../craft/art.js";
 import { addMoney, addStamina } from "../core/stats.js";
 import { SE, playBgm } from "../core/audio.js";
 import { visitChar } from "./spots.js";
@@ -29,7 +30,6 @@ import { isCoal, coalStock, coalBoxPieces, addCoalBoxes } from "../core/coal-sto
 import { flavorThermalGuide } from "../craft/temperature-model.js";
 import { flavorFeatureCard, flavorTags, equipmentUse, equipmentGuide } from "../craft/flavor-guide.js";
 import { masteryLabel } from "../core/flavor-mastery.js";
-import { homeRig } from "./home-rig.js";
 import { greetHomeShop } from "./shop-greeting.js";
 
 export { flavorPackageArt } from "./shop-product-art.js";
@@ -46,7 +46,6 @@ export const SHOP_FLAVORS = [
 export const DUBAI_FLAVORS = [...new Set([...SHOP_FLAVORS, ...WIDEHANGA_FLAVORS, ...TOKYO_FLAVORS])];
 /** 発売章（chapter_min）を過ぎた葉だけ店頭に並べる。持ち越しの在庫・もらった葉はそのまま使える */
 export const releasedFlavor = (id, chapter = state?.chapter) => !!DB.flavorById[id] && (DB.flavorById[id].chapter_min || 1) <= (chapter || 1);
-const SHOP_EQUIP_TYPES = ["bowl", "hms", "charcoal"];
 const CAT_LABEL = { cooling: "清涼", sweet: "スイート", fruit: "フルーツ", spice: "スパイス", floral: "フローラル" };
 const TYPE_LABEL = { bowl: "ボウル", hms: "HMD", charcoal: "炭", homeware: "シーシャ台" };
 export { RIO_AWAY_DAY };
@@ -83,10 +82,14 @@ export function ownedFlavorIds() {
     .filter((id) => ownsFlavor(id) && DB.flavorById[id] && (DB.flavorById[id].leaf || "blond") === "blond");
 }
 
-/** 店に並べる機材か（chapter はその店の品揃えの章。贈り物などの非売品は並べない）。家シーシャの台は第2章の店から（VOL08） */
-// 炭は消耗品なので、どの店でも今の章までに出た炭を並べる（PRO は第3章から新発売・COAL04）。ほかの品は店の品揃え（chapter）まで
-export const forSale = (e, chapter = 1, current = chapter) => !!e && (SHOP_EQUIP_TYPES.includes(e.type) || e.type === "homeware")
-  && (e.chapter_min || 1) <= (e.type === "charcoal" ? Math.max(chapter, current) : chapter) && !e.not_for_sale;
+/** 店頭は3タイプに属するハガル・HMDと、フラット・キューブの炭を扱う。 */
+export function forSale(item, chapter = 1, current = chapter) {
+  if (!item || item.not_for_sale) return false;
+  const isCharcoal = item.type === "charcoal";
+  const stocked = isCharcoal ? isCoal(item.id) : !!equipmentStyle(item)?.[item.type];
+  // PROの炭は第3章から、どの店でも買える。
+  return stocked && (item.chapter_min || 1) <= (isCharcoal ? Math.max(chapter, current) : chapter);
+}
 /** 第3章のPROの炭のように、出たばかりの章だけ「新発売」と出す */
 export const newRelease = (e, chapter = state?.chapter) => !!e?.new_release && (e.chapter_min || 1) === chapter;
 /** 売れる機材か（贈り物は売れない・装備中も売れない） */
@@ -109,30 +112,43 @@ const FLAVOR_BOXES = [
   [10, 335, 285, 265], [311, 335, 296, 271], [607, 334, 283, 272], [893, 336, 291, 266], [1185, 337, 301, 268], [1490, 329, 275, 276],
   [19, 608, 280, 252], [310, 607, 288, 251], [607, 600, 281, 259], [889, 609, 288, 247], [1183, 606, 309, 255], [1485, 602, 281, 260],
 ];
-const EQUIP_ART = {
+const BOWL_ART = {
   silicone_bowl: "bowl_empty_silicone.png", hagal_80beat: "bowl_empty_phunnel.png", suyaki_hagal: "bowl_empty_clay.png",
 };
-function productArt(item, flavor, size = 66) {
-  const base = flavor ? item : DB.equipById[equipmentBaseArt(item)] || item;
+function equipmentArtwork(item) {
+  if (!item) return null;
+  if (item.type === "charcoal") return SHOP_EQUIPMENT_ART[coalShape(item.id) + "_charcoal"];
+  if (item.id === "home_rig_pro") {
+    const { file, crop, size } = TOURNAMENT_STAND;
+    return { url: img(`ui/scene_props/${file}`), box: crop, size };
+  }
+  const base = DB.equipById[equipmentBaseArt(item)] || item;
+  const key = base.art || base.id;
+  if (SHOP_EQUIPMENT_ART[key]) return SHOP_EQUIPMENT_ART[key];
+  const file = BOWL_ART[key];
+  const bounds = DB.manifest.makingBox?.[file];
+  if (!bounds) return null;
+  // Normalize the source to one unit of height so the same crop fits the card and its detail.
+  const [left, top, right, bottom, aspect] = bounds;
+  return { url: makingUrl(file), box: [left * aspect, top, (right - left) * aspect, bottom - top], size: [aspect, 1] };
+}
+function productArt(item, flavor, size = 66, generated = flavor ? generatedFlavorArt(item.id) : equipmentArtwork(item)) {
   const finish = flavor ? null : equipmentFinish(item);
   const textArt = () => el("span.shop-product-art", { "aria-hidden": "true", dataset: { productArt: item.id } }, [
     el("span.shop-type-mark", { style: flavor ? { fontSize: "11px", letterSpacing: "0", whiteSpace: "nowrap" } : {}, text: flavor ? "フレーバー" : item.type === "hms" ? "HMD" : item.type === "homeware" ? "台" : TYPE_LABEL[item.type] || "機材" }),
   ]);
   const botanical = () => FLAVOR_BOXES[SHOP_FLAVORS.indexOf(item.id)] ? windowArt(item, FLAVOR_ART, FLAVOR_BOXES[SHOP_FLAVORS.indexOf(item.id)],
     [1774, 887], size, "botanical", textArt) : textArt();
-  const generated = flavor ? generatedFlavorArt(item.id) : COAL_BOX_ART[base.id] || SHOP_EQUIPMENT_ART[base.art || base.id];
-  const art = EQUIP_ART[base.art || base.id];
   const node = generated ? windowArt(item, generated.url, generated.box, generated.size, size, "generated", flavor ? botanical : textArt)
-    : flavor ? botanical() : art ? el("span.shop-product-art", { "aria-hidden": "true", dataset: { productArt: item.id } }, [artImg(art, 60)]) : textArt();
+    : flavor ? botanical() : textArt();
   if (finish) node.style.filter = finish;
   return node;
 }
 /** 制作の機材選びにもショップと同じ基本形・仕上げを使う。 */
 export function equipmentProductArt(id, size = 96) {
   const item = DB.equipById?.[id];
-  const base = DB.equipById[equipmentBaseArt(item)] || item;
-  if (!base || !(COAL_BOX_ART[base.id] || SHOP_EQUIPMENT_ART[base.art || base.id] || EQUIP_ART[base.art || base.id])) return null;
-  return productArt(item, false, size);
+  const artwork = equipmentArtwork(item);
+  return artwork ? productArt(item, false, size, artwork) : null;
 }
 function shopHeader(sub, money, name = "Dr.fookah", branded = false) {
   return el("header.shop-head", [branded ? el("h2.shop-brand", [storeLogo("shop", { width: 100, height: 44 }), el("span", { text: name })]) : el("h2", { text: name }), el("span.shop-sub", { text: sub }), money]);
@@ -313,18 +329,18 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
     };
     const detail = (item, flavor) => {
       if (!live()) return;
-      // 台は装備欄ではなく、家シーシャで実際に使う台と比べる。
-      const current = !flavor && DB.equipById[item.type === "homeware" ? homeRig()?.id : state.equip[item.type]];
+      const current = !flavor && DB.equipById[state.equip[item.type]];
       const fGuide = flavor ? flavorThermalGuide(item) : null;
       modal({ title: shopProductName(item), className: "shop-dialog", body: el("div.shop-detail", [
-        productArt(item, flavor, 112), el("span.shop-detail-category", { text: flavor ? CAT_LABEL[item.category] : equipmentFamilyName(item) || TYPE_LABEL[item.type] }),
+        productArt(item, flavor, 112, boxed(item) ? COAL_BOX_ART[item.id] : undefined),
+        el("span.shop-detail-category", { text: flavor ? CAT_LABEL[item.category] : equipmentFamilyName(item) || TYPE_LABEL[item.type] }),
         el("p.shop-detail-price", { text: flavor ? `所持 ${flavorStock(item.id)}g ／ 1箱 ${FLAVOR_BOX_GRAMS}g・${yen(priceOf(item))}${priceOf(item)<item.price ? "（掘り出し物）" : ""}`
           : boxed(item) ? `所持 ${coalStock(item.id)}個 ／ 1箱 ${coalBoxPieces(item.id)}個・${yen(item.buy_price)}${newRelease(item) ? "（新発売）" : ""}`
           : `${yen(item.buy_price)}${item.capacity ? ` ／ 容量 ${item.capacity}g` : ""}` }),
         boxed(item) ? el("p", { text: "家シーシャで3個、大会は炭の配置と調整で使う。足りない時は大会がフラット炭を支給する", dataset: { test: "shop-coal-use" } }) : null,
         // 葉の特徴は熟練度で分かっていく（FMI01〜03）。札の上に今の熟練度
         flavor ? el("p.flavor-info-mastery", { text: masteryLabel(state, item.id, DB.flavorById), dataset: { test: "shop-flavor-mastery" } }) : null,
-        current ? el("p.shop-current", { text: `${item.type === "homeware" ? "家で使用中" : "装備中"}：${current.name}${current.capacity ? `（${current.capacity}g）` : ""}` }) : null,
+        current ? el("p.shop-current", { text: `装備中：${current.name}${current.capacity ? `（${current.capacity}g）` : ""}` }) : null,
         flavor ? flavorFeatureCard(item, { description: shopText(item.description), makerLabel: shopText(fGuide?.makerLabel || "") })
           : equipmentGuide(item, current?.id),
       ]), options: [{ label: "一覧に戻る", value: null, primary: true, test: "shop-detail-close" }] });

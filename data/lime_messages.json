@@ -1294,7 +1294,7 @@
       "messages": [
         {
           "sender": "kumicho",
-          "text": "あんちゃん、昼から駅裏の銭湯へ行くんでさ。熱波師が来る日でね"
+          "text": "あんちゃん、昼から柚の庭へ行くんでさ。熱波師が来る日でね"
         },
         {
           "sender": "kumicho",
@@ -1308,7 +1308,7 @@
         "text": "おう、無理はしなさんな。湯は逃げやしねえ"
       },
       "closed_on": 0,
-      "reminder_text": "この前の銭湯、今日も昼から行くんでさ。都合がつきゃ、来なせえ",
+      "reminder_text": "今日も昼から柚の庭へ行くんでさ。都合がつきゃ、来なせえ",
       "private_schedule": "holiday_or_temporary"
     },
     {
@@ -5267,40 +5267,6 @@
       "sender": "sumi",
       "trigger_condition": "affinity_level",
       "trigger_value": 1,
-      "priority": 1,
-      "messages": [
-        {
-          "sender": "sumi",
-          "text": "灰、捨てたか"
-        },
-        {
-          "sender": "sumi",
-          "text": "返事は一言でいい。長い報告はいらん"
-        },
-        {
-          "sender": "sumi",
-          "text": "朝まで残すなよ。湿気を吸う"
-        }
-      ],
-      "replies": [
-        {
-          "text": "さっき捨てました",
-          "response": "おう。それならいい",
-          "affinity": 1
-        },
-        {
-          "text": "今から捨てます",
-          "response": "終わるまで寝るなよ",
-          "affinity": 2
-        }
-      ],
-      "id": "L21",
-      "type": "chat"
-    },
-    {
-      "sender": "sumi",
-      "trigger_condition": "affinity_level",
-      "trigger_value": 1,
       "messages": [
         {
           "sender": "sumi",
@@ -7344,6 +7310,31 @@
         {
           "sender": "ageha",
           "text": "今日から真正面。ちゃんと笑ってたわ"
+        }
+      ]
+    },
+    {
+      "id": "lime_tsumugi_first",
+      "sender": "tsumugi",
+      "chapter": 1,
+      "trigger_condition": "first_lime",
+      "priority": 1,
+      "type": "chat",
+      "messages": [
+        "……つむぎです。下描きのほかに、文字も送ってみます",
+        "取材の下描き、窓のところを少し直しました",
+        "……ドアのベルの音は、まだ線にできてません"
+      ],
+      "replies": [
+        {
+          "text": "直したところ、見たい",
+          "response": "……はい。次に描けたら、送ります",
+          "affinity": 2
+        },
+        {
+          "text": "音も、絵になるの？",
+          "response": "……なったら、いいなと思ってます",
+          "affinity": 1
         }
       ]
     },

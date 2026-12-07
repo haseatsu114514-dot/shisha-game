@@ -319,10 +319,10 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
       summary: `自分で挽いた雲窯の器。熱で藍から朱へ色が移る示温釉で、蒸らし温度の目安が洞察★${spec.insightBonus}つ分細かく読める。${spec.quirkNote}。` })];
   })),
   silicone_bowl: Object.freeze({
-    id: "silicone_bowl", type: "bowl", bowlType: "straight", capacity: 12, widthFactor: 1.00,
+    id: "silicone_bowl", type: "bowl", bowlType: "phunnel", capacity: 12, widthFactor: 1.00,
     steamRate: .94, pullRate: .84,
     warmup: "標準（12g）", hold: "標準（基準）",
-    summary: "熱が均一に回り焦げにくい初期ボウル。まずはこれで適温帯の感覚を掴みやすい。",
+    summary: "中央1穴のシリコン製ファンネル。熱が穏やかに入り、適温帯の感覚を掴みやすい。",
   }),
   hagal_80beat: Object.freeze({
     id: "hagal_80beat", type: "bowl", bowlType: "phunnel", capacity: 15, widthFactor: 1.08,
@@ -347,7 +347,7 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
     steamRate: .90, pullRate: .90, coolingRate: .78,
     warmup: "ゆっくり（大容量20g）", hold: "最大（味+32・持続+24）",
     fitNote: "タヌキッシュリッド装着不可（ロートスHMD／アマバースト等を使用）",
-    summary: "伝統的な素焼き（クレイトップ）。適温帯は-10%狭まり温まりも遅いが、芯まで温まると圧倒的な味の深みが出る。",
+    summary: "底に5穴あるストレートハガル。適温帯が10%狭く、芯まで温めると厚みのある味を出せる。",
   }),
   lotos_hagal: Object.freeze({
     id: "lotos_hagal", type: "hms", widthFactor: 1.00, stabilityBonus: 2,
@@ -363,19 +363,19 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
   tanukish_lid: Object.freeze({
     id: "tanukish_lid", type: "hms", widthFactor: 1.08, stabilityBonus: 5,
     placementRate: 1.30,
-    fitNote: "素焼き20gを除くボウル",
+    fitNote: "20gのストレートハガルを除くボウル",
     summary: "ロートスより適温帯が8%広く、熱安定が3高い。",
   }),
   winkwink_hagal: Object.freeze({
     id: "winkwink_hagal", type: "hms", widthFactor: 1.05, stabilityBonus: 4,
     steamRate: .94, pullRate: .94, coolingRate: .82, exchangeTime: 1.45,
-    fitNote: "素焼き20g含む全ボウル対応",
-    summary: "素焼きにも載る大型タヌキッシュ。適温帯は基準より5%広く、熱安定を+4補正する。",
+    fitNote: "全ボウル対応",
+    summary: "20gのストレートにも載る大型タヌキッシュ。適温帯は基準より5%広く、熱安定を+4補正する。",
   }),
   amaburst_hms: Object.freeze({
     id: "amaburst_hms", type: "hms", widthFactor: 0.88, stabilityBonus: 0,
     steamRate: 1.08, pullRate: 1.15,
-    fitNote: "素焼き20g含む全ボウル対応",
+    fitNote: "全ボウル対応",
     summary: "適温帯は基準より12%狭い。熱安定の補正は0。",
   }),
   dr_kemuri_proto_hmd: Object.freeze({

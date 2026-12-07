@@ -27,6 +27,7 @@ const ACCOUNTS = {
   naru: { name: "鳴切亮太", icon: "naru-private.png" },
   minto: { name: "みんと＠PEPPERMINT", icon: "minto-b.png" },
   rio: { name: "rio.", icon: "rio-a.png" },
+  tsumugi: { name: "猫洞つむぎ", icon: "tsumugi-a.png" },
 };
 // スタンプ・画像（remake/data/manifest.json の limeMedia のうち、この試作に出る物）
 const MEDIA = {
@@ -39,7 +40,7 @@ const MEDIA = {
 // どの日に何が届き、どう返事したか（reply＝選んだ返事の番号、go＝誘いに乗ったか）は、この試作のために決めた並び。届く日は台本の trigger_day のとおり。
 // スミさんの急なシフトは、本編でも DAY3 に必ず届く（phone.js の sumiBaitoInvite）。その日は昼から夜まで店番なので、なるの夜の誘いは「先に別の約束」で断っている。
 const PAST = [
-  { id: "L21", day: 1, reply: 1 },
+  { id: "lime_tsumugi_first", day: 2, reply: 0 }, // 最初の一通（本編では DAY2 の夜の地図で届く。phone.js の deliverFirstLime・#4823）
   { template: "sumi_baito", id: "_sumi_baito_inv_d3", day: 3, go: true },
   { id: "lime_naru_day3", day: 3, go: false, busy: true },
 ];

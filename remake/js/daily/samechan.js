@@ -255,7 +255,7 @@ export async function visitSamechan(spot, { signal = null } = {}) {
     if (introduceCinema && !await readCinemaIntroduction({ signal })) return false;
     if (!current()) return false;
     // 読了時に一度だけ確定。中断のセーブは未払いなので、残金が訪問料だけでも再開できる。
-    addMoney(-(spot.cost || 0));
+    addMoney(-(spot.cost || 0), { shishaShop: true });
     addStamina(spot.stamina || 0);
     const event = [...entryEvents, ...SAMECHAN_HEART_EVENTS, cinemaImpression, unwellVisit, sofaTest, mintoGift, ...laterVisits].find(e => e.dialogue === dialogue);
     if (event) state.flags[event.flag] = true;

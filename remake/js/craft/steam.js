@@ -94,7 +94,7 @@ export async function runSteamDodge(cs) {
     return;
   }
   cs.dragonCalm = !tutorial && growthLesson(state, "M-S7") && growthSkill(state, "K21");
-  const dodgeHelp = "雑念を避けよう。被弾するたび蒸らしの評価が下がる。蒸らし後の温度は被弾では変わらない。";
+  const dodgeHelp = "雑念を避けよう。被弾するたび作り全体の評価に効く蒸らし点が下がり、次の吸い出しに暴走マスが増える。蒸らし後の温度は被弾では変わらない。";
   const attackHelp = hasAttackTraining(state.flags)
     ? "アタックはZ／ボタンで上側の前方を斬る。移動中も向きは変わらない。コンボが3・6になると刃が水色→紫→金に変わり、範囲が広がって再使用も早くなる。小さな物体弾も斬れる。空振り・リフレッシュでは維持し、被弾で途切れる。次の蒸らしでは0から始まる。"
     : "";
@@ -494,6 +494,7 @@ export async function runSteamDodge(cs) {
   refreshLabel();
   slashLabel();
   try {
+    if (tutorial) box.classList.add("dodge-intro");
     if (!await explainTutorialStep(cs, "steam") || !isCurrent()) return;
     if (tutorial && cs.onboarding && !autoSkill()) {
       warmingUp = true;
@@ -531,6 +532,7 @@ export async function runSteamDodge(cs) {
       if (!isCurrent()) return;
     }
     await countdown();
+    box.classList.remove("dodge-intro");
     if (!isCurrent()) return;
     measureBullets();
     running = true; precisionBtn.disabled = false; refreshLabel(); slashLabel();
@@ -670,7 +672,7 @@ export async function runSteamDodge(cs) {
     transients.forEach(recycleFx);
     transients.length = 0;
     world.draw(time + 1, hx, hy);
-    heart.classList.remove("shield"); box.classList.remove("warning");
+    heart.classList.remove("shield"); box.classList.remove("dodge-intro", "warning");
     setPlayerMental(cs, "steady");
     if (!isCurrent() && panel.dataset.step === "steam") {
       root.querySelector(".bench-guide").open = false;

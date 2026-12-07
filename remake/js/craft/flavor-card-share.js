@@ -4,13 +4,73 @@ import { el } from "../core/util.js";
 import { DB } from "../core/data.js";
 import { modal } from "../core/ui.js";
 import { imgFileUrl } from "../core/img-file.js";
+import { STORE_LOGOS, storeLogoUrl } from "../core/store-logos.js";
 import { buildShareText, exportFilename, loadImage, saveCanvasImage, shareCanvasImage } from "../core/share-image.js";
-import { FLAVOR_CARD_TEMPLATES, buildFlavorCardData, renderFlavorCard } from "./flavor-card.js";
+import { state } from "../core/state.js";
+import { chapterDay } from "../core/chapter-clock.js";
+import { FLAVOR_CARD_TEMPLATES, buildFlavorCardData, flavorCardGameDay, formatFlavorCardGrams, renderFlavorCard } from "./flavor-card.js";
 
-const LOGO = "ui/ui_title_logo_rich.webp";
-let logoTask = null;
-// ロゴが読めない時は題名の文字で代えて、保存・共有は止めない。
-const titleLogo = () => logoTask ||= loadImage(imgFileUrl(LOGO), { timeoutMs: 8000 }).catch(() => { logoTask = null; return null; });
+const GAME_LOGO = "ui/ui_title_logo_rich.webp";
+let gameLogoTask = null;
+let tonariLogoTask = null;
+// ロゴが読めない時は文字で代えて、保存・共有は止めない。
+const loadGameLogo = () => gameLogoTask ||= loadImage(imgFileUrl(GAME_LOGO), { timeoutMs: 8000 })
+  .catch(() => { gameLogoTask = null; return null; });
+/** Tonari ロゴをカードの紙色に合わせたセピア単色へ寄せ、少し透かして印刷らしく馴染ませる。 */
+function tintTonariLogo(image) {
+  if (!image || typeof document === "undefined") return image;
+  const w = image.naturalWidth || image.width, h = image.naturalHeight || image.height;
+  if (!w || !h) return image;
+  const canvas = document.createElement("canvas");
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return image;
+  ctx.drawImage(image, 0, 0);
+  try {
+    const data = ctx.getImageData(0, 0, w, h);
+    const px = data.data;
+    const dark = [74, 52, 38], light = [247, 242, 230];
+    for (let i = 0; i < px.length; i += 4) {
+      if (px[i + 3] === 0) continue;
+      const l = (0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]) / 255;
+      px[i] = dark[0] + (light[0] - dark[0]) * l;
+      px[i + 1] = dark[1] + (light[1] - dark[1]) * l;
+      px[i + 2] = dark[2] + (light[2] - dark[2]) * l;
+      px[i + 3] = px[i + 3] * 0.85;
+    }
+    ctx.putImageData(data, 0, 0);
+    return canvas;
+  } catch { return image; }
+}
+
+const loadTonariLogo = () => tonariLogoTask ||= (() => {
+  const url = storeLogoUrl("tonari");
+  const frame = STORE_LOGOS.tonari?.frame;
+  if (!url) return Promise.resolve(null);
+  return loadImage(url, { timeoutMs: 8000 })
+    .then(image => ({ image: tintTonariLogo(image), frame }))
+    .catch(() => { tonariLogoTask = null; return null; });
+})();
+
+/** Canvas 描画前にカード用の同梱フォント（ペン字 "Suien Hand"・本文 "Suien Gothic"）を読み込む。 */
+async function ensureCardFonts(data) {
+  const fonts = globalThis.document?.fonts;
+  if (!fonts) return;
+  const sample = [
+    data.day, data.made,
+    ...(data.rows || []).flatMap(row => [row.brand, row.name, formatFlavorCardGrams(row.grams)]),
+  ].filter(Boolean).join("") || "あア亜Aa0123456789g";
+  if (typeof fonts.load === "function") {
+    await Promise.race([
+      Promise.allSettled([
+        fonts.load('400 40px "Suien Hand"', sample),
+        fonts.load('500 22px "Suien Gothic"', "DAY:made:MIXED FLAVOR"),
+      ]),
+      new Promise(resolve => setTimeout(resolve, 4000)),
+    ]).catch(() => {});
+  }
+  await Promise.resolve(fonts.ready).catch(() => {});
+}
 
 /** 配合が記録された一台だけカードにできる（古い保存・記録なしは出さない）。 */
 export const hasFlavorCardMix = mix => Object.values(mix || {}).some(grams => Number.isFinite(grams) && grams > 0);
@@ -21,9 +81,13 @@ export const flavorCardShareLead = ({ event = "", milestone = "" } = {}) =>
     : `${event ? `${event}で作った一台を` : "作った一台を"}フレーバーカードにしました。`;
 
 export async function openFlavorCard({ mix, event = "", milestone = "" } = {}) {
-  await globalThis.document?.fonts?.ready;
-  const logo = await titleLogo();
-  const data = buildFlavorCardData({ mix, flavors: DB.flavorById, event });
+  // 日付は端末の実日付でなくゲーム内の日（通算日と章内日）で書く。
+  const data = buildFlavorCardData({ mix, flavors: DB.flavorById, event, dayText: flavorCardGameDay(state.day || 1, chapterDay(state)) });
+  const [, tonariLogo, gameLogo] = await Promise.all([
+    ensureCardFonts(data),
+    loadTonariLogo(),
+    loadGameLogo(),
+  ]);
   const canvas = document.createElement("canvas");
   const preview = el("img.fc-preview", { alt: "フレーバーカードの見本", dataset: { test: "flavor-card-preview" },
     style: { display: "block", width: "100%", height: "auto", borderRadius: "6px" } });
@@ -31,7 +95,7 @@ export async function openFlavorCard({ mix, event = "", milestone = "" } = {}) {
   let template = FLAVOR_CARD_TEMPLATES[0].id;
   let busy = false;
   const draw = () => {
-    renderFlavorCard(canvas, data, { template, logo });
+    renderFlavorCard(canvas, data, { template, tonariLogo, gameLogo });
     preview.src = canvas.toDataURL("image/png");
     for (const chip of chips) chip.setAttribute("aria-pressed", String(chip.dataset.template === template));
   };
@@ -72,7 +136,7 @@ export async function openFlavorCard({ mix, event = "", milestone = "" } = {}) {
     className: "flavor-card-modal",
     body: el("div.fc-dialog", { dataset: { test: "flavor-card" } }, [
       preview,
-      row(chips),
+      ...(FLAVOR_CARD_TEMPLATES.length > 1 ? [row(chips)] : []),
       row([save, share]),
       status,
     ]),

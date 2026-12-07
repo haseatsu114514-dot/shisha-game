@@ -28,7 +28,7 @@ import { modal } from "../core/ui.js";
 import { runMukaiShift, loadMukaiShift, MUKAI_SHIFT_STAMINA, mukaiShiftPayText } from "./tokyo-mukai.js";
 import { loverMilestonesDue, prepareLoverMilestones, readLoverMilestone } from "./lover-entry.js";
 import { reflectAt } from "../daily/reflection.js";
-import { TOKYO_OUTINGS, outingDialogueId, outingCounts, OUTINGS_FLAG } from "./ch3-outing-progress.js";
+import { TOKYO_OUTINGS, TETSUKO_NAME_SCENE, hearTetsukoName, outingDialogueId, outingCounts, OUTINGS_FLAG } from "./ch3-outing-progress.js";
 import { consultLessons } from "../core/growth.js";
 import { keepDailyHud } from "../daily/hud.js";
 import { finaleAtVisit, playFinale } from "../daily/bonds.js";
@@ -148,10 +148,11 @@ function quietScene(key, scenes) {
 }
 const readTurn = turn => { if (turn.key) state.flags[turn.key] = turn.count + 1; };
 const CH3_ACTIVITY_SCENES = [...GYM_SCENES.day, ...GYM_SCENES.night].filter(id => id.startsWith("ch3_"));
-const CH3_SCENES = [...PARK_SCENES.day, ...PARK_SCENES.night].filter(id => id.startsWith("ch3_")).concat(TETSUKO.stages, TETSUKO.loop);
+const CH3_SCENES = [...PARK_SCENES.day, ...PARK_SCENES.night].filter(id => id.startsWith("ch3_")).concat(TETSUKO.stages, TETSUKO.loop, TETSUKO_NAME_SCENE);
 async function careForTetsuko(owner) {
   const { openTetsukoTime, settleTetsukoTime, tetsukoVisitKey, tetsukoPlayedToday } = await import("../minigames/tetsuko-time.js");
   if (state !== owner || tetsukoPlayedToday(owner)) return false;
+  if (!await hearTetsukoName(owner, id => read(id, "bg_mukai_backdoor", owner)) || state !== owner) return false;
   const visitKey = tetsukoVisitKey(owner);
   const stageRead = (outingCounts(owner).tetsuko || 0) < TETSUKO.stages.length;
   if (stageRead && !await read(outingDialogueId(owner, TETSUKO), "bg_street", owner)) return false;
@@ -371,7 +372,7 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
   const scene = after?.scene || spot.talks[visits % spot.talks.length];
   if (!await (chain ? playChainStage(chain, id => read(id, spot.preview, owner)) : read(scene, spot.preview, owner))) return { used: false, exerted: false };
   markBondAfterRead(state, spot.charId, after);
-  if (fee) addMoney(-fee);
+  if (fee) addMoney(-fee, { shishaShop: true });
   if (spot.pay) addMoney(spot.pay);
   addStamina(spot.stamina);
   if (!chain && !after) {

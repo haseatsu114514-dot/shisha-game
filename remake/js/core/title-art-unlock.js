@@ -43,7 +43,7 @@ const EXTRA_MET_SIGNALS = {
   // （core/state.js の初期 contacts と core/data.js の ALWAYS_KNOWN が根拠）。連絡先にある＝すでに知っている相手として扱う。
   sumi: (s) => !!s.contacts?.includes?.("sumi"),
   // 鉄仮面さん（tonariの常連）は第1章冒頭の tonari で「今日の、良かったよ」と声をかける（ch1_opening。名乗りがないので met は付かない）。
-  // 冒頭では奥の席の常連として名前を出さず、通り名とカットインはスミさんの講座とお姉さんへの一台の後（ch1_salaryman_nickname。#4716 OPF06）。
+  // 冒頭では奥の席の常連として名前を出さず、通り名とカットインはお姉さんへの一台の後に仕事帰りで戻った所（ch1_salaryman_nickname。#4716 OPF06）。
   // 通り名を聞いた記録（_ch1_opening.nicknameDone・カットインの _intro_salaryman）と、常連の話を読んだ記録（_ev_salaryman）を会った扱いにする。
   // 旧版の冒頭（名前とカットインつき）を読み終えた保存は、冒頭の記録（introDone。新しい冒頭は nameLater を付ける）で会った扱い。
   // ロード漫画の鉄仮面さんの話の解放用。タイトルアートの名簿（TITLE_ART_CHARACTERS）には入っていない。

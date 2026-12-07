@@ -14,7 +14,8 @@ const { AFFINITY_RANK_PTS } = await import("../js/core/stats.js");
 const T = await import("../js/core/play-tiers.js");
 const { TRANSFER_PROGRESS_KEYS, parseTransferProgress, mergedTransferProgress } = await import("../js/core/transfer-progress.js");
 const { MINTO_CHEKIS } = await import("../js/core/minto-cheki-data.js");
-const { kujiTicketsPerDraw } = await import("../js/core/rules.js");
+const { kujiTicketsPerDraw, MAX_MONEY } = await import("../js/core/rules.js");
+const { SLOT_BIG_NEEDED } = await import("../js/core/reel-progress.js");
 const { DOODLE_STAMPS, normalizeDoodle } = await import("../js/core/purikura-doodle.js");
 
 const root = new URL("../", import.meta.url);
@@ -29,14 +30,14 @@ const events = [];
 on("award-earned", e => events.push(e.id));
 const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0; };
 
-// ---- 一覧: 65個（ゲーム系30・ユニーク系16・人ごと19）、IDは一意、絵と等級の杯がある
+// ---- 一覧: 70個（ゲーム系33・ユニーク系18・人ごと19）、IDは一意、絵と等級の杯がある
 {
-  assert.equal(D.AWARDS.length, 65);
-  assert.equal(D.AWARDS.filter(a => a.kind === "game").length, 30);
-  assert.equal(D.AWARDS.filter(a => a.kind === "unique").length, 16);
+  assert.equal(D.AWARDS.length, 70);
+  assert.equal(D.AWARDS.filter(a => a.kind === "game").length, 33);
+  assert.equal(D.AWARDS.filter(a => a.kind === "unique").length, 18);
   assert.equal(D.AWARDS.filter(a => a.kind === "character").length, 19);
   assert.equal(D.AWARDS.filter(a => a.id.startsWith("lover_")).length, 0, "恋人は♥5に一本化（恋人は♥5でないとなれない）");
-  assert.equal(new Set(D.AWARDS.map(a => a.id)).size, 65, "ids are unique");
+  assert.equal(new Set(D.AWARDS.map(a => a.id)).size, 70, "ids are unique");
   // プラチナは4つ（2026-12-03 オーナー「プラチナも何種か欲しい　8股とか大変なやつで」）
   assert.deepEqual(D.AWARDS.filter(a => a.tier === "platinum").map(a => a.id), ["platinum", "board_all", "bonds_all", "all_awards", "lovers_8", "harem_clear"]);
   assert.equal(D.PLATINUM_TARGETS.length, 40);
@@ -74,7 +75,7 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
   for (const a of D.AWARDS) {
     const r = a.reward;
     assert(Object.keys(r).length > 0, `${a.id}: has a reward`);
-    for (const key of Object.keys(r)) assert(["money", "exp", "any", "body", "sense", "wisdom", "flavors", "kuji", "purikuraStamps"].includes(key), `${a.id}: reward ${key}`);
+    for (const key of Object.keys(r)) assert(["money", "exp", "any", "body", "sense", "wisdom", "flavors", "kuji", "purikuraStamps", "ramune"].includes(key), `${a.id}: reward ${key}`);
     if (a.kind !== "character") assert.equal(r.purikuraStamps, undefined, `${a.id}: プリクラスタンプは絆の報酬`);
     // くじ券: 報酬の一つとして一部だけ。枚数は、どこかの（限定台くじ以外の）くじを3回引ける分（1枚500円分・GCH25）
     if ("kuji" in r) {
@@ -103,6 +104,12 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
     assert(hasFile(D.awardIcon(a.id)), `${a.id}: icon file`);
     // 獲得前の判定は state から読むか、確定した所から授与する（SSS・手札のままで）。プラチナは自動
     assert(Object.hasOwn(A.AWARD_CHECKS, a.id) || ["craft_s", "craft_ss", "smoke_three_stars", "no_shuffle", "axe_ace", D.FIRST_AWARD].includes(a.id) || D.AUTO_AWARDS.some(r => r.id === a.id), `${a.id}: has a trigger`);
+  }
+  for (const { id, count, money } of D.FLOOR_GUEST_AWARDS) {
+    const seen = n => ({ floorGuests: Object.fromEntries(Array.from({ length: n }, (_, i) => [`guest-${i}`, `お客${i}`])) });
+    assert(!A.awardsMetBy(null, seen(count - 1)).includes(id));
+    assert(A.awardsMetBy(null, seen(count)).includes(id));
+    assert.deepEqual(D.AWARD_BY_ID[id].reward, { money });
   }
   for (const frame of Object.values(D.AWARD_FRAMES)) assert(hasFile(frame), `${frame} exists`);
   // プラチナの対象は人ごとのアワードを除く22個
@@ -181,10 +188,15 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
     assert(walk(available).some(n => n.attrs.src?.includes("ch2_clear")), "条件段階では通常の絵を見せる");
     const hiddenAvailable = walk(galleryAwardsPanel(A.awardEntries(), { saves: [fiveContest] })).find(n => n.dataset.test === "gal-award-ch5_win");
     assert(!walk(hiddenAvailable).some(n => n.attrs.src?.includes("ch5_win")), "隠しアワードは条件段階でも絵を伏せる");
-    for (const [exp, art] of [[199, "exp"], [200, "exp-blue"], [499, "exp-blue"], [500, "exp-gold"]]) {
+    for (const [exp, art] of [[199, "exp"], [200, "exp-blue"], [499, "exp-blue"], [500, "exp-gold"], [1999, "exp-gold"], [2000, "exp-platinum"]]) {
       const entry = { ...D.AWARD_BY_ID.first_entry, earned: true, reward: { exp } };
       const nodes = walk(galleryAwardsPanel([entry]));
       assert(nodes.some(node => node.attrs.src?.endsWith(`/reward-${art}.webp`)), `経験値${exp}のアイコン`);
+    }
+    for (const [money, art] of [[49999, "money"], [50000, "money-stack"], [299999, "money-stack"], [300000, "money-bundle"]]) {
+      const entry = { ...D.AWARD_BY_ID.first_shift, earned: true, reward: { money } };
+      const nodes = walk(galleryAwardsPanel([entry]));
+      assert(nodes.some(node => node.attrs.src?.endsWith(`/reward-${art}.webp`)), `賞金${money}円のアイコン`);
     }
   } finally { globalThis.Node = previousNode; globalThis.document = previousDocument; }
 }
@@ -384,9 +396,10 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   assert(!A.readAwards().earned.all_awards);
   assert.deepEqual(A.grantAward("lovers_8"), ["lovers_8"]);
   assert.deepEqual(A.grantAward("harem_clear"), ["harem_clear"]);
+  A.grantAwards([...D.FLOOR_GUEST_AWARDS.map(({ id }) => id), "shisha_spend_100k", "shisha_spend_200k"], { notify: false });
   assert.deepEqual(A.grantAward("board_all"), ["board_all", "all_awards"]);
   stats = A.awardStats();
-  assert.deepEqual([stats.earned, stats.total, stats.rate], [65, 65, 100]);
+  assert.deepEqual([stats.earned, stats.total, stats.rate], [70, 70, 100]);
 }
 
 // ---- 人ごとのアワードの名前と顔を出してよい人: 会った人だけ。シェイクは正体が明かされるまで伏せる
@@ -461,17 +474,20 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   // パッキーの話し相手（slot_six・AWD29）: 設定の一言の台詞は reel.js の SETTING_HINTS。数える数は台詞の数より少なく、reel.js が聞いた種類を残す
   const hintBlock = reel.slice(reel.indexOf("export const SETTING_HINTS"), reel.indexOf("export function settingHint"));
   const slotLines = [...new Set([...hintBlock.matchAll(/lines: \[([^\]]*)\]/g)].flatMap(m => [...m[1].matchAll(/"([^"]+)"/g)].map(t => t[1])))];
-  assert(slotLines.length === 17 && A.SLOT_LINES_NEEDED === 9 && A.SLOT_LINES_NEEDED < slotLines.length, `設定の一言 ${slotLines.length}種のうち ${A.SLOT_LINES_NEEDED}種`);
+  assert(slotLines.length === 17 && A.SLOT_LINES_NEEDED === 7 && A.SLOT_LINES_NEEDED < slotLines.length, `設定の一言 ${slotLines.length}種のうち ${A.SLOT_LINES_NEEDED}種`);
+  assert.equal(SLOT_BIG_NEEDED, 5);
+  assert(D.AWARD_BY_ID.slot_big10.condition.includes(`通算${SLOT_BIG_NEEDED}回`));
+  assert(D.AWARD_BY_ID.slot_six.condition.includes(`${A.SLOT_LINES_NEEDED}種類`));
   assert(/note\.heard\.push\(hint\)/.test(reel), "reel.js の rememberHint が聞いた一言の種類を残す");
   const s = core.newState();
   assert(!["slot_first", "slot_ceiling", "slot_big10", "slot_six"].some(id => met(s).has(id)));
-  // 設定6確定の一言を含めても、8種では届かない。同じ台詞を何度聞いても1種
-  s.reel = { ...s.reel, bonusCount: 1, note: { maxGap: A.SLOT_CEILING - 1, big: 6, overlapBig: 3, heard: slotLines.slice(0, 7),
+  // 設定6確定の一言を含めても、6種では届かない。同じ台詞を何度聞いても1種
+  s.reel = { ...s.reel, bonusCount: 1, note: { maxGap: A.SLOT_CEILING - 1, big: 2, rare: 1, overlapBig: 1, heard: slotLines.slice(0, 5),
     hints: [{ text: slotLines[0] }, { text: slotLines[0] }, { text: "……今日は、ボクにまかせて。" }] } };
   assert(slotLines.includes("……今日は、ボクにまかせて。"));
   assert(met(s).has("slot_first") && !met(s).has("slot_ceiling") && !met(s).has("slot_big10") && !met(s).has("slot_six"));
   // 前からのセーブ（heard が無い）は、示唆の記録と最後の一言から数える
-  s.reel.note = { maxGap: A.SLOT_CEILING, big: 7, overlapBig: 3, hints: slotLines.slice(0, 8).map(text => ({ text })), lastHint: slotLines[8] };
+  s.reel.note = { maxGap: A.SLOT_CEILING, big: 2, rare: 1, overlapBig: 2, hints: slotLines.slice(0, 6).map(text => ({ text })), lastHint: slotLines[6] };
   assert(met(s).has("slot_ceiling") && met(s).has("slot_big10") && met(s).has("slot_six"));
   // くじ券（GCH25）: 無料券とくじ券は同じ物。枚数だけ持ち、1回の値段の500円ごとに1枚使う（限定台くじは20枚）
   const K = await import("../js/daily/kuji-tickets.js");
@@ -533,6 +549,36 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   assert.throws(() => parseTransferProgress({ [A.AWARDS_KEY]: JSON.stringify({ version: 9, earned: {} }) }));
 }
 
+// ---- 支出が節目を超えた会計だけで獲得する。別の支出・収入・同じ保存の再スキャンを除く
+{
+  reset();
+  const { addMoney } = await import("../js/core/stats.js");
+  const s = core.newState();
+  s.money = 400_000;
+  core.setState(s, null);
+  addMoney(-80_000);
+  addMoney(5_000);
+  assert.equal(s.shishaShopSpend, 0);
+  const check = (yen, expected) => {
+    addMoney(-yen, { shishaShop: true });
+    core.save();
+    assert.deepEqual(events.filter(id => id.startsWith("shisha_spend_")), expected);
+  };
+  check(100_000, []);
+  check(1, ["shisha_spend_100k"]);
+  check(99_999, ["shisha_spend_100k"]);
+  check(1, ["shisha_spend_100k", "shisha_spend_200k"]);
+  check(2_500, ["shisha_spend_100k", "shisha_spend_200k"]);
+  assert.equal(core.load().shishaShopSpend, 202_501);
+  const { shishaInvitation } = await import("../js/daily/invitations.js");
+  for (const id of ["outing_tsumugi_1", "outing_ageha_1", "interaction_minto_noon_01", "__hiyori_shop__", "friend_minto", "date_samechan"]) {
+    assert(shishaInvitation(id), id);
+  }
+  for (const id of ["__sumi_baito__", "ch1_minto_fifth", "outing_samechan_1", "friend_rio"]) {
+    assert(!shishaInvitation(id), id);
+  }
+}
+
 // ---- 報酬の受け取り: 全セーブで1回だけ・いま遊んでいるセーブに入る・その章で売っていないフレーバーは待つ
 {
   reset();
@@ -543,8 +589,8 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   const R = await import("../js/core/award-rewards.js");
   assert.match(fs.readFileSync(new URL("../js/daily/shop.js", import.meta.url), "utf8"), new RegExp(`FLAVOR_BOX_GRAMS = ${R.REWARD_BOX_GRAMS};`), "1箱のグラムは店と同じ");
   assert.equal(R.rewardText(D.AWARD_BY_ID.axe_ace.reward), "火種1・紅火1");
-  assert.equal(R.rewardText(D.AWARD_BY_ID.ch5_clear.reward), "火種1・75,000円");
-  assert.equal(R.rewardText(D.AWARD_BY_ID.bonds_all.reward), "火種3・経験値1,500");
+  assert.equal(R.rewardText(D.AWARD_BY_ID.ch5_clear.reward), "火種1・賞金 75,000円");
+  assert.equal(R.rewardText(D.AWARD_BY_ID.bonds_all.reward), "火種3・経験値3,500");
   assert.match(R.rewardText(D.AWARD_BY_ID.bond_sumi.reward), /^プリクラスタンプ2個・.*カルダモン1箱$/);
   const s = core.newState();
   Object.assign(s, { day: 3, chapter: 1, money: 1000 });
@@ -553,9 +599,9 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   A.grantAwards(["first_shift", "smoke_three_stars", "bond_steve", "ch1_clear", "holiday_short", "slot_first", "slot_six"], { notify: false });
   assert.deepEqual([...R.unlockedPurikuraStampIds()], [], "未受け取りのスタンプは解放されない");
   assert.equal(A.unclaimedAwardCount(), 7);
-  assert.equal(R.rewardText(D.AWARD_BY_ID.platinum.reward), "火種3・200,000円・くじ券30枚");
+  assert.equal(R.rewardText(D.AWARD_BY_ID.platinum.reward), "火種3・賞金 300,000円・くじ券30枚");
   // お金
-  assert.equal(await R.claimAward("first_shift"), "5,000円");
+  assert.equal(await R.claimAward("first_shift"), "賞金 5,000円");
   // くじ券（どのくじにも使える枚数・GCH25）。くじ売り場と同じ部品（kuji-tickets.js）で渡す
   assert.equal(await R.claimAward("holiday_short"), "くじ券3枚");
   assert.equal(core.state.kujiTickets, 3, "くじ券の枚数に足す");
@@ -591,10 +637,42 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   assert.equal(core.state.flavorStock.mountain_mist, 50);
   assert(core.state.flavors.includes("mountain_mist"));
   assert.equal(A.unclaimedAwardCount(), 0);
+  A.grantAwards(["no_shuffle", "three_shops"], { notify: false });
+  const shopRewardMoneyBefore = core.state.money;
+  assert.equal(await R.claimAward("no_shuffle"), "翠火1・すごいラムネ1個");
+  // main の賞金表記と、ラムネ追加の報酬を両方保つ。
+  assert.equal(await R.claimAward("three_shops"), "賞金 30,000円・とてもすごいラムネ1個");
+  assert.equal(core.state.money, shopRewardMoneyBefore + 30000);
+  assert.equal(await R.claimAward("three_shops"), null);
+  assert.equal(core.state.money, shopRewardMoneyBefore + 30000, "賞金も二重に受け取らない");
+  assert.deepEqual(core.load().ramuneStock, { sugoi_ramune: 1, totemo_sugoi_ramune: 1 });
   // 受け取りは記録の引っ越しでも二重にならない（どちらかで受け取っていれば受け取り済み）
   const merged = A.mergeAwards({ version: 1, earned: { first_shift: { at: null } }, claimed: {} }, A.readAwards());
   assert(merged.claimed.first_shift && merged.claimed.bond_steve);
   assert.deepEqual(A.normalizeAwards({ version: 1, earned: {}, claimed: { first_shift: "2026-12-03T00:00:00.000Z" } }).claimed, {}, "獲得していない受け取りは落とす");
+}
+
+// ---- 高額の賞金は満額を受け取れるまで残す。まとめて受け取る時も所持金の空きを使い切る範囲で選ぶ。
+{
+  reset();
+  const R = await import("../js/core/award-rewards.js");
+  const s = Object.assign(core.newState(), { day: 3, chapter: 5, money: 500000 });
+  core.setState(s, null);
+  A.grantAwards([...new Set([...D.PLATINUM_TARGETS, "board_all", "first_shift"])], { notify: false });
+  const entries = new Map(A.awardEntries().map(a => [a.id, a]));
+  assert.equal(R.claimStatus("board_all").ok, true);
+  assert.deepEqual(R.claimableAwardIds([entries.get("platinum"), entries.get("board_all"), entries.get("first_shift")]), ["platinum", "first_shift"]);
+  core.state.money = MAX_MONEY - 299999;
+  assert.deepEqual(R.claimStatus("platinum"), { ok: false, reason: "所持金が699,999円以下で受け取れる" });
+  assert.equal(await R.claimAward("platinum"), null);
+  assert.equal(core.state.money, MAX_MONEY - 299999);
+  assert.equal(core.state.kujiTickets, 0);
+  assert(!Object.hasOwn(A.readAwards().claimed, "platinum"));
+  core.state.money = MAX_MONEY - 300000;
+  assert.equal(await R.claimAward("platinum"), "火種3・賞金 300,000円・くじ券30枚");
+  assert.equal(core.state.money, MAX_MONEY);
+  assert.equal(core.state.kujiTickets, 30);
+  assert.equal(await R.claimAward("platinum"), null);
 }
 
 // 受け取り済みの旧記録も、引っ越しや周回の後にそのままスタンプを解放する。

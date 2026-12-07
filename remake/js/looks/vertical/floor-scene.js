@@ -26,7 +26,7 @@ import {
   floorFeverReady, floorOutlook, floorPlan, floorCallLine, floorDusk, floorBill, mixName, mixFlavorNames, mixIsSingle,
   floorFeverMax, floorFeverCost, FLOOR_TICK_MS,
 } from "../../daily/tonari-floor-model.js";
-import { MIXES, WISHES, VERBS, CALLS, MOODS, TUTORIAL, PRICE } from "../../daily/tonari-floor-data.js";
+import { MIXES, WISHES, VERBS, CALLS, MOODS, TUTORIAL, PRICE, UNUSUAL_GUESTS } from "../../daily/tonari-floor-data.js";
 import { floorVenue } from "../../daily/floor-venues.js";
 import { CHAT_SPEAKERS } from "../../daily/floor-chats.js";
 // 心得の盤の効き目（VPM19・SBD157）: 1台表示で縦の盤に灯したマス（phone.boardPlay）を本編と同じ式（growthFloorPerks）で読み、店番に効かせる
@@ -37,7 +37,7 @@ import { floorVenueCommissionPercent } from "../../daily/floor-venues.js";
 import { NODES, NODE_BY_ID } from "../../core/growth-board-layout.js";
 import { SQUARE_PERKS, perkIcon } from "../../core/growth-board-data.js";
 import { growthFloorPerks } from "../../core/growth-effects.js";
-import { mobPortrait, mobUrl, unusualMobUrl } from "../../../previews/portrait-stage/mob-art.mjs";
+import { floorGuestVisit, mobPortrait, mobUrl, unusualMobUrl } from "../../../previews/portrait-stage/mob-art.mjs";
 
 
 const WISH = Object.fromEntries(WISHES.map((w) => [w.id, w]));
@@ -217,7 +217,9 @@ export class FloorScene {
     this.shiftId = main ? (main.tutorial ? "tutorial" : "main") : FLOOR_SHIFTS[shift] ? shift : "usual";
     this.useVenue(main ? main.venue : FLOOR_SHIFTS[this.shiftId].opts.venue);
     this.art = (name) => `${kit.REMAKE_IMG}ui/tonari-floor/${name}.webp`;
-    this.face = (id) => `${kit.REMAKE_IMG}ui/face_icons/new/face_${id}.webp`;
+    // 顔アイコンのファイル名が charId と違う3人（#4974）: クラウドは旧名 rei、あやとりは旧名 saku のアイコンを使う。ヌールは new 版が無いので現行版を使う。
+    const FACE_FILE = { kuraudo: "new/face_rei", ayatori: "new/face_saku", noor: "face_noor" };
+    this.face = (id) => `${kit.REMAKE_IMG}ui/face_icons/${FACE_FILE[id] || `new/face_${id}`}.webp`;
     this.timers = new Set();
     this.reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!phone.fixed) phone.extOpts.shot = null; // 途中の場面から開くのは一度だけ（入り直したら開店前から）
@@ -249,7 +251,7 @@ export class FloorScene {
     // 心得の盤: 「盤のスキルあり」は店番に効くものを全部。ほかは、1台表示で縦の盤に灯したマス（無ければ盤なし）。本編はセーブの盤
     const lit = main ? main.boardNodes || [] : opts.skills ? FLOOR_NODES : !this.phone.fixed ? this.phone.boardPlay?.g.nodes : null;
     this.perks = this.tutorial ? null : main ? main.floorPerks || null : lit?.length ? growthFloorPerks({ growth: { nodes: lit } }) : null;
-    // ミックス案の数（VPM21）: はじめは4つ。心得の盤で6つまで開く。どのマスで開くかは決まっていないので、試作では仮に、店番のスキルを灯した数で開く
+    // ミックス案の数（VPM21）: はじめは4つ。店番スキル（K27〜K30）を1つ灯すと5枠目、2つで6枠目が開く（2026-12-06 オーナー決定で正式化）
     const litSkills = lit ? FLOOR_SKILL_IDS.filter((id) => lit.includes(id)).length : 0;
     this.handSize = this.tutorial ? HAND_BASE : Math.min(HAND_MAX, HAND_BASE + litSkills);
     this.held = { rare: null, guests: [] };
@@ -291,7 +293,8 @@ export class FloorScene {
 
   /** 営業を作る。本編の規則をそのまま呼び、試作だけの決まり（ミックス案の数・評判で来る客・客の呼び名・好きな席に座る）は「店の差し替え」で渡す。
    *  評判で来る客（VPM20・VPM27）: 客の並びのうしろに3人足しておく。店の評判（積み上げ）が 25・50・75 に届いている分は、はじめから来る。
-   *  届いていない分は来店の列から外して取っておき、営業の途中で届いたら列へ戻す。本編の人物（レア客）は、評判10から（届いていなければ取っておく）。
+   *  届いていない分は来店の列から外して取っておき、営業の途中で届いたら列へ戻す。本編の人物（レア客）は、シフト開始時点の評判10以上で解放される
+   *  （開始時点で届いていなければ、その営業には来ない。営業中に届いても解放しない。2026-12-06 オーナー決定）。
    *  その人が入れ替わった3人めの客の刻みには、足した1人めが来る（もとの客足は減らさない）。?visitor=adam で、来る人物を指定できる。 */
   makeNight(seed, opts) {
     const { main } = this;
@@ -299,7 +302,7 @@ export class FloorScene {
       || (main ? pickNight(opts.level, seed, { rainy: main.rainy, daytime: !main.night, venue: this.venue }) : this.venue.nights.usual);
     const asked = this.phone.fixed || main ? null : new URLSearchParams(location.search).get("visitor");
     const pool = this.view.visitors;
-    // 本編: 遊びに来る人は本編の抽選（面識・好感度・章・心得の盤）で決まった人。店の評判が10に届くまでは取っておく（試作の決まり）
+    // 本編: 遊びに来る人は本編の抽選（面識・好感度・章・心得の盤）で決まった人。解放の判定はシフト開始時点の評判で行う
     const visitor = main ? main.visitor || null : opts.visitor ? (pool.includes(asked) ? asked : pool[seed % pool.length]) : null;
     const singles = def.cast.filter((kind) => this.venue.guests[kind].party === 1);
     let n = 0, thirdAt = null; // 本編の人物は、3人めの客と入れ替わる（本編の決まり）
@@ -314,27 +317,29 @@ export class FloorScene {
     // 昼から夜まで通しの店（tonari・ドバイ）は、営業の半ばで日が暮れる。夜だけの店（mukai）は、はじめから夜
     const night = this.nightOnly();
     const s = createFloorNight({ venue, seed, level: opts.level, chapter: main ? main.chapter : this.view.chapter, daytime: !night, dusk: main ? !!main.dusk : !night,
-      night: def.id, visitor, visitorName: main?.visitorName || null, floorPerks: this.perks, staff: main?.staff || null });
+      night: def.id, visitor, visitorName: main?.visitorName || null, floorPerks: this.perks, staff: main?.staff || null, seenGuests: this.phone.seenGuests });
     const ids = Object.keys(s.guests), extras = ids.slice(-extra.length);
     const rare = ids.find((id) => s.guests[id].charId) || null;
     this.held = { rare, guests: rare ? extras.slice(1) : extras };
     this.held.guests.splice(0, Math.floor(this.repStart / REP_STEP)); // もう届いている分は、はじめから来る
-    if (this.repStart >= REP_RARE) this.held.rare = null;
+    if (this.repStart >= REP_RARE) this.held.rare = null; // 開始時点で評判10以上なら解放（この営業の抽選対象に入る）
     const hold = new Set([this.held.rare, ...this.held.guests].filter(Boolean));
     s.upcoming = s.upcoming.filter((id) => !hold.has(id)).sort((a, b) => s.guests[a].arrive - s.guests[b].arrive);
+    // 開始時点で未解放のレア客は、この営業には来ない（営業中の評判到達では解放しない）ので、保留にも残さない
+    if (this.repStart < REP_RARE) this.held.rare = null;
     return s;
   }
 
   /** はじめから夜の営業か（夜だけの店 mukai・本編の夜のシフト） */
   nightOnly() { return this.main ? !!this.main.night && !this.main.dusk : this.view.night; }
 
-  /** 客の顔（ふだんと笑顔）・満足の顔・判定の印・メダルを先に読んでおく（替わる瞬間に、窓が空にならないように）。 */
+  /** 客の顔・満足の顔・判定の印・メダルを先に読んでおく（替わる瞬間に、窓が空にならないように）。 */
   preload() {
     const urls = [...Object.values(MOOD_ART), "verdict-best", "verdict-bad", ...Object.values(MEDAL),
       "mix-locked", ...CARE.map(({ id }) => `care-${id}`)].map((name) => this.art(name));
     for (const guest of Object.values(this.s.guests)) {
       if (guest.charId) continue;
-      for (const happy of [false, true]) { const m = this.guestImg(guest, happy).match(/src="([^"]+)"/); if (m) urls.push(m[1]); } // 実際に出す1枚だけ
+      const m = this.guestImg(guest).match(/src="([^"]+)"/); if (m) urls.push(m[1]); // 実際に出す1枚だけ
     }
     this.preloaded = urls.map((src) => Object.assign(new Image(), { src }));
   }
@@ -644,6 +649,10 @@ export class FloorScene {
       switch (e.type) {
         case "arrive":
           if (!this.tutorial && !this.phone.fixed) this.recentArrival = { name, until: s.t + ARRIVAL_LABEL_TICKS };
+          if (!this.tutorial && this.phone.onArrival && guest) {
+            const record = floorGuestVisit(this.venue.id, s.seed, guest, this.phone.seenGuests);
+            if (record) this.phone.onArrival(record);
+          }
           // 客は好きな席に座る（VPM40）ので、選んでいる席が空いている間に客が来たら、その客の席を選ぶ（下の画面が空席のままにならないように）
           if (this.mode === "live" && !this.phone.fixed && this.sel !== e.tableId && ["empty", "cool"].includes(this.s.tables[this.sel - 1]?.phase)) this.select(e.tableId);
           this.pop(e.tableId, e.line, "say"); // 来店した客は、気分を吹き出しで言う
@@ -723,19 +732,27 @@ export class FloorScene {
   }
 
   guestName(guest) {
-    return mobPortrait(this.venue.id, this.s.seed, guest)?.name ?? guest?.name ?? "";
+    return mobPortrait(this.venue.id, this.s.seed, guest, this.phone.seenGuests)?.name ?? guest?.name ?? "";
+  }
+
+  /** 客の顔の枠（#4985）。気分や卓の状態とは分け、上の卓と下の客欄で同じ色を使う。 */
+  guestFrame(guest) {
+    if (!guest) return "";
+    if (Object.hasOwn(UNUSUAL_GUESTS, guest.art || guest.kind)) return "rare";
+    if (guest.charId && this.phone.isKnownCutInGuest?.(guest.charId)) return "cutin";
+    return "normal";
   }
 
   /** 客の顔。本編の人物は顔のアイコン。モブの客は、作り直した絵（VPM29。店・客の種類ごとに数パターン）から、客ごとに決まった1枚
    *  （営業の種・客の ID で選ぶので、同じ客はずっと同じ顔）。作り直した絵が無い種類は、本編の絵。 */
-  guestImg(guest, happy = false) {
+  guestImg(guest) {
     if (guest.charId) return `<img src="${this.face(guest.charId === "minto" ? "minto_private" : guest.charId)}" alt="">`;
     const key = guest.art || guest.kind;
-    const unusual = unusualMobUrl(key, happy);
+    const unusual = unusualMobUrl(key);
     if (unusual) return `<img src="${unusual}" alt="">`;
-    const portrait = mobPortrait(this.venue.id, this.s.seed, guest);
-    if (portrait) return `<img src="${mobUrl(happy ? portrait.happy : portrait.idle)}" alt="">`;
-    return `<img src="${this.art(`guest-${key}${happy ? "-happy" : ""}`)}" alt="">`;
+    const portrait = mobPortrait(this.venue.id, this.s.seed, guest, this.phone.seenGuests);
+    if (portrait) return `<img src="${mobUrl(portrait.idle)}" alt="">`;
+    return `<img src="${this.art(`guest-${key}`)}" alt="">`;
   }
 
   /** 卓の札の上に出る用件: [記号, 言葉, 札の色, 目立たせるか]。押すと進む用件と「おかわり中」を強調する。
@@ -772,14 +789,13 @@ export class FloorScene {
     const stage = guest && served ? floorStage(table.mood) : null;
     const tap = floorTap(s, table.id), need = ["order", "care", "tend", "bill"].includes(tap) ? tap : "";
     Object.assign(spot.root.dataset, {
-      phase: table.phase, tone: want[2], need, sel: String(this.sel === table.id), rare: String(!!guest?.charId),
+      phase: table.phase, tone: want[2], need, sel: String(this.sel === table.id), guestFrame: this.guestFrame(guest),
       urgent: urgency > 0.66 ? "high" : urgency > 0.33 ? "mid" : "", mood: stage?.id || "",
     });
     spot.root.style.setProperty("--c", guest ? WISH[guest.order.wish].color : "transparent");
-    // 客の顔（大満足の客は笑顔の絵）
-    const happy = !!stage && table.mood >= 85;
-    const whoKey = guest ? `${guest.id}/${happy}` : "";
-    if (k.who !== whoKey) { k.who = whoKey; spot.who.innerHTML = guest ? this.guestImg(guest, happy) : ""; }
+    // 客の顔（全員1枚。#4990）
+    const whoKey = guest ? guest.id : "";
+    if (k.who !== whoKey) { k.who = whoKey; spot.who.innerHTML = guest ? this.guestImg(guest) : ""; }
     // 上の辺の札: 注文待ちの間は客の気分（色と印と名前）、それ以外は今の様子か用件
     const wantKey = !guest ? "" : table.phase === "order" ? `w/${guest.order.wish}/${guest.order.pref?.label || ""}/${table.refill}` : `h/${want[0]}/${want[1]}/${want[2]}`;
     if (k.want !== wantKey) {
@@ -911,7 +927,7 @@ export class FloorScene {
     const tap = floorTap(s, table.id), want = this.wantFor(table);
     const need = !asking && ["order", "care", "tend", "bill"].includes(tap) ? tap : "";
     const served = !!guest && (table.phase === "enjoy" || table.phase === "bill");
-    const stage = served ? floorStage(table.mood) : null, happy = served && table.mood >= 85;
+    const stage = served ? floorStage(table.mood) : null;
     const shuffling = need === "order" && floorShuffleLeft(s) > 0;
     const total = table.phase === "bill" ? floorBill(s, table.id)?.total || 0 : 0;
     const glow = !!need && !!this.coach && !this.coach.step.talk && this.coachTable() === table.id;
@@ -924,8 +940,9 @@ export class FloorScene {
       const said = this.said[table.id];
       if (guest && said?.guestId === guest.id) { lead = quoted(said.text); sight = false; } else lead = this.stateLine(table);
     }
-    const key = [table.id, table.phase, guest?.id || "", tap, need, asking, want[1], want[2], total, lead, happy, stage?.id || "", table.mix || "", shuffling, glow,
+    const key = [table.id, table.phase, guest?.id || "", tap, need, asking, want[1], want[2], total, lead, stage?.id || "", table.mix || "", shuffling, glow,
       guest?.order.wish || "", guest?.order.pref?.label || "", table.refill, table.make?.active ?? ""].join("/");
+    who.dataset.guestFrame = this.guestFrame(guest);
     if (who.dataset.key === key) return;
     who.dataset.key = key;
     who.dataset.verdict = "";
@@ -944,7 +961,7 @@ export class FloorScene {
     const GO = { order: ["order", "聞く"], care: ["ask", "聞く"], tend: ["add", "整える"], bill: ["bill", "会計"] };
     const go = need ? `<button class="fl-go" data-act="fl-table" data-id="${table.id}" data-need="${need}"${shuffling ? " disabled" : ""}${glow ? ` data-coach="true"` : ""}>${icon(GO[need][0])}<b>${shuffling ? "入替中" : GO[need][1]}</b></button>` : "";
     const name = guest ? esc(this.guestName(guest)) : table.phase === "cool" ? "片付け中" : "空席";
-    who.innerHTML = `<span class="fl-guest-face">${guest ? this.guestImg(guest, happy) : ""}<b class="fl-guest-no" aria-label="${table.id}卓"><span>${table.id}</span></b>${mood}<i class="fl-guest-mark" aria-hidden="true"></i></span>
+    who.innerHTML = `<span class="fl-guest-face">${guest ? this.guestImg(guest) : ""}<b class="fl-guest-no" aria-label="${table.id}卓"><span>${table.id}</span></b>${mood}<i class="fl-guest-mark" aria-hidden="true"></i></span>
       <div class="fl-guest-side">${need
         // 用件がある席（まだ聞いていない）: 上の行は呼び名だけ、下の行に用件の札（会計は金額も）。右の押す所と並んでも切れないように
         ? `<div class="fl-guest-top"><b class="fl-guest-name">${name}</b></div><div class="fl-guest-need">${chip}${side}</div>`
@@ -966,12 +983,12 @@ export class FloorScene {
     this.saveRep();
     this.pop(tableId, `評判 ＋${gain}`, "rep");
     this.fly(tableId);
-    if (before < REP_RARE && this.rep >= REP_RARE && this.held.rare) { this.repCome(this.held.rare, true); this.held.rare = null; }
+    // レア客の解放はシフト開始時点の評判だけで判定する（営業中の到達では解放しない）ため、ここでは戻さない
     if (Math.floor(this.rep / REP_STEP) > Math.floor(before / REP_STEP) && this.held.guests.length) this.repCome(this.held.guests.shift(), false);
     this.syncRep(true);
   }
 
-  /** 評判が届いた: 取っておいた客を、来店の列へ戻す（rare＝本編の人物）。ラストオーダーの後は来ない（次の営業から）。 */
+  /** 評判が届いた: 取っておいた客足分の客を、来店の列へ戻す。ラストオーダーの後は来ない（次の営業から）。レア客は開始時点の判定のみで、ここでは戻さない。 */
   repCome(id, rare) {
     const s = this.s;
     if (s.done || s.length - s.t < this.rules.lastCall + 4) { this.log("店の評判が上がりました"); return; }
@@ -1384,7 +1401,7 @@ export class FloorScene {
   /** 開店前の札: 店の評判（これまでに積んだ分）と、その効き目。 */
   repNoteHtml() {
     const guests = Math.min(3, Math.floor(this.repStart / REP_STEP)), rare = this.repStart >= REP_RARE;
-    const effect = [guests ? `客足 ＋${guests}` : "", rare ? "レア客が来る" : ""].filter(Boolean).join("・");
+    const effect = [guests ? `客足 ＋${guests}` : "", rare ? "レア客が来るかも" : ""].filter(Boolean).join("・");
     // 増え方は文で書かず、満足の顔の印と数で見せる（◎の顔 ＋2・○の顔 ＋1 → 客足が増える。2026-12-02 オーナー「文字が多すぎになるのは避けたい　アイコンとかでわかりやすく」）
     const key = `<span class="fl-repkey" aria-label="◎で＋${REP_GAIN.best}、○で＋${REP_GAIN.good}。積み上がるほど、お客さんが増える">`
       + `<img src="${this.art(MOOD_ART.max)}" alt="">＋${REP_GAIN.best}<img src="${this.art(MOOD_ART.good)}" alt="">＋${REP_GAIN.good}<i>→</i>${this.kit.icon("guest")}＋</span>`;

@@ -568,7 +568,7 @@ async function performDubaiSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
     if (teaChain) {
       done = await playChainStage(teaChain, id => readPlain(id, LONGLONG_BG, owner));
       if (!done || state !== owner) return unused;
-      if (entry.cost) addMoney(-entry.cost);
+      if (entry.cost) addMoney(-entry.cost, { shishaShop: true });
       addStamina(entry.stamina || 0);
       if (entry.stat) earnStat(entry.stat, 4);
       gainAffinity(LONGLONG_CHAR, visitAffinity("talk"));
@@ -598,7 +598,7 @@ async function performDubaiSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
   if (longlong && !after) recordLonglongVisit(state, longlong);
   markBondAfterRead(state, LONGLONG_CHAR, after);
   if (festaBond) recordDubaiBondRead(state, festaBond);
-  if (entry.cost) addMoney(-entry.cost);
+  if (entry.cost) addMoney(-entry.cost, { shishaShop: ["festa", "center_cafe", "alley_cafe", "longlong"].includes(entry.place) });
   // 同行者と過ごした回は、休んだ扱いにしない（体力は戻らない）
   addStamina(innTrial || withCompanion ? 0 : entry.stamina || 0);
   if (entry.heat) toast(entry.heat); // 昼の屋外（暑さで多めに使った・夜ほど休まらない）

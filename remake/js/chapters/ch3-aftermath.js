@@ -25,6 +25,7 @@ import { CH3_AFTERMATH_SCENES, CH3_AFTERMATH_DETOURS, CH3_AFTERMATH_FINALES, can
   chapterThreeAftermathProgress, completeChapterThreeAftermathScene, availableAftermathDetours,
   completeAftermathDetour, availableAftermathLessons, availableAftermathFinales } from "./ch3-aftermath-progress.js";
 import { createChapterCard } from "../core/chapter-card.js";
+import { flavorCardButton, hasFlavorCardMix } from "../craft/flavor-card-share.js";
 
 const IDS = CH3_AFTERMATH_SCENES.map(scene => scene.id);
 const test = name => `ch3-aftermath-${name}`;
@@ -301,6 +302,11 @@ async function renderStage(owner) {
       await mod.beginChapterFour();
     }, true);
     const actions = completionActions(owner, button, next, { onTitle: () => { save(); location.reload(); } });
+    const tournament = state.flags._ch3_tournament;
+    const mix = hasFlavorCardMix(tournament?.winningMix) ? tournament.winningMix
+      : tournament?.result?.rank === 1 ? tournament?.craft?.mix : null;
+    const cardAction = flavorCardButton({ mix, event: "HAZE: NATIONAL TOKYO", milestone: "第3章クリア", test: "end-flavor-card" });
+    if (cardAction) actions.splice(1, 0, cardAction);
     card(owner, "complete", "第三章・完", "全国大会を終え、帰る場所にも新しい約束ができた。", actions, "第四章・ドバイ編へ進めます。", "", [
       // 第1・2章のクリア画面と同じ成長レーダー（#1658 ⑫）。淡い面が章のはじめ、明るい面がいま。
       el("div.ch2-contest-growth", { dataset: { test: test("growth") } }, [

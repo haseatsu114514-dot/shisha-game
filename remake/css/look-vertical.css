@@ -135,19 +135,16 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
   transform: translateX(-50%);
   mask-image: linear-gradient(180deg, transparent, #000 12%, #000 86%, transparent);
 }
-.vt-opening.cold-open[data-shot="hand"] .co-hand-close {
-  left: 50%;
-  top: calc(10 * var(--u) / var(--opening-scale));
-  width: calc(39 * var(--u) / var(--opening-scale));
-  height: calc(24 * var(--u) / var(--opening-scale));
-  margin-left: calc(-19.5 * var(--u) / var(--opening-scale));
-  mask-image: radial-gradient(ellipse 90% 76% at 50% 54%, #000 45%, transparent 86%);
-}
-.vt-opening.cold-open[data-shot="hand"] .co-hand-close img {
-  left: calc(-20.6 * var(--u) / var(--opening-scale));
-  top: calc(-21 * var(--u) / var(--opening-scale));
-  width: calc(60 * var(--u) / var(--opening-scale));
-}
+/* コールドオープン: モニターはフルHDの 16:9（オーナー B案・COP06）。縦の絵の幅（舞台の中央およそ450px）いっぱいにして、絵を切らずに全部見せる。引きのスチルは高さいっぱい（COP01〜COP06） */
+.vt-opening.cold-open .co-monitor { left: 418px; top: 150px; width: 444px; height: 250px; border-radius: 3px; overflow: visible;
+  outline: 7px solid #0b0c10; box-shadow: 0 0 0 8px #262932, 0 0 0 9px #ffffff14, 0 18px 50px #000c, 0 0 90px #6f86b02e; }
+.vt-opening.cold-open .co-monitor::after { content: "FHD 1920×1080"; position: absolute; right: 6px; bottom: -19px; font: 600 9px/1 var(--font); letter-spacing: .14em; color: #8d93a366; }
+.vt-opening.cold-open .co-feed { border-radius: 3px; }
+.vt-opening.cold-open .co-hand-close img { width: 600px; left: -260px; top: -200px; }
+.vt-opening.cold-open .co-ember { left: 300px; top: 140px; width: 120px; height: 80px; }
+.vt-opening.cold-open .co-tag { left: 10px; top: 8px; font-size: 12px; }
+.vt-opening.cold-open .co-state { right: 10px; top: 6px; font-size: 12px; }
+.vt-opening.cold-open .co-time { left: 10px; bottom: 7px; font-size: 12px; }
 .vt-shell[data-scene="cover"] .vt-bg { filter: brightness(0.38) saturate(0.85); transition: filter 0.4s; }
 .vt-shell[data-scene="cover"][data-cover="gap"] .vt-bg { filter: none; }
 /* タイトルからの読み込みでは、シーシャの受け皿からホースの先まで収める。 */
@@ -345,11 +342,18 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 /* MENU の左上の火の印: 未使用の火種の数（現行の HUD の .hidane-badge と同じ値段の印の絵。右上の赤丸はアワードのご褒美の数） */
 .vt-chip em.fire { right: auto; left: calc(-0.4 * var(--u)); border-radius: 50%; color: #fff8e4; text-shadow: 0 0 2px #2a1000, 0 0 3px #2a1000, 0 1px 1px #2a1000;
   background: center / 100% 100% no-repeat url(../img/ui/growth_board/badge_cost.webp), radial-gradient(circle at 50% 70%, #fff1b8, #ffb43c 55%, #e86a12); }
-.vt-chip:active { background: #ffffff33; }
+.vt-chip { transition: translate .24s cubic-bezier(.3, 1.6, .5, 1), scale .24s cubic-bezier(.3, 1.6, .5, 1), background-color .15s, box-shadow .15s; }
+.vt-chip.vt-down { translate: 0 calc(.15 * var(--u)); scale: .96; box-shadow: inset 0 calc(.2 * var(--u)) calc(.45 * var(--u)) #08060a66;
+  transition-duration: .06s; transition-timing-function: ease-out; }
+/* 地図の寄る／全体は押し込みだけ。選択中も押している間も色は替えない。 */
+.vt-chip.vt-down:not([data-id="wide"]) { background-color: #ffffff2b; }
+.vt-chip.on.vt-down { background-color: color-mix(in srgb, var(--ui) 82%, #08060a); }
 .vt-chip[disabled] { opacity: 0.45; }
 
 /* 通常の操作盤と制作・雑念よけの丸い操作部に同じ面取りを重ねる。
-   金縁・中央の輪・方向の刻線は元の画像を透かし、操作やゲージは面の上に描く。 */
+   金縁・中央の輪・方向の刻線は元の画像を透かし、操作やゲージは面の上に描く。
+   --vt-sink は押し込み（0＝出ている・1＝沈んだ）。押すと面取りの縁の明暗が逆になり（くぼんだ縁）、面の周りが少し陰る。 */
+@property --vt-sink { syntax: "<number>"; inherits: true; initial-value: 0; }
 :where(.vt-a, .vt-dpad, .vtc-ok, .vtc-mix-ok, .vtc-pull-actions [data-test="vt-pull-stop"],
     .vtc-dodge-input .dodge-action, .vtc-dodge-input .dodge-pad) {
   --vt-pad-shadow: 0 calc(.5 * var(--u)) calc(.9 * var(--u)) #08060a70;
@@ -363,8 +367,15 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
     border-radius: inherit;
     pointer-events: none;
     background:
-      radial-gradient(circle closest-side, #4d424a 0 80%, transparent 83%),
-      linear-gradient(145deg, #796b72 5%, #62565d 27%, #4f444c 47%, #352c33 70%, #2c252b);
+      radial-gradient(circle closest-side,
+        color-mix(in srgb, #4d424a, #463c44 calc(var(--vt-sink) * 100%)) 0 62%,
+        color-mix(in srgb, #4d424a, #372e35 calc(var(--vt-sink) * 100%)) 80%, transparent 83%),
+      linear-gradient(145deg,
+        color-mix(in srgb, #796b72, #2c252b calc(var(--vt-sink) * 100%)) 5%,
+        color-mix(in srgb, #62565d, #352c33 calc(var(--vt-sink) * 100%)) 27%,
+        #4f444c 47%,
+        color-mix(in srgb, #352c33, #62565d calc(var(--vt-sink) * 100%)) 70%,
+        color-mix(in srgb, #2c252b, #74666d calc(var(--vt-sink) * 100%)));
     mask-image: radial-gradient(circle closest-side, #000 0 92%, transparent 94%);
   }
 }
@@ -375,7 +386,34 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
   mask-composite: intersect;
 }
 
-.vt-dpad { position: absolute; left: calc(2.2 * var(--u)); top: var(--pad-top); width: var(--ring); height: var(--ring); border-radius: 50%; overflow: hidden; background: url("../img/ui/vertical/pad-ring.webp") center / 100% 100% no-repeat; transition: opacity 0.25s; }
+/* 押した手応え（2026-12-05 オーナー「押したときにちょっと凹んだり質をあげたい」「軽く押した時凹みませんでした」・BPF01〜02）。
+   .vt-down は vertical/press-feel.js が指を置いた瞬間に付け、軽いタップでも 0.12 秒は残す。長押しのボタンは .pressing の間も同じ。
+   丸いボタン: 少し下がって縮み、落ち影が締まり、縁がくぼむ。離すと少しだけ弾んで戻る。刺す（.vtc-poke）は自前の沈み方のまま、陰りだけ重ねる。 */
+:is(.vt-a, .vtc-ok, .vtc-mix-ok, .vtc-pull-actions [data-test="vt-pull-stop"], .vtc-dodge-input .dodge-action):not(.vtc-poke) {
+  transition: translate .26s cubic-bezier(.3, 1.6, .5, 1), scale .26s cubic-bezier(.3, 1.6, .5, 1), box-shadow .2s ease-out, --vt-sink .2s ease-out, opacity .25s, filter .15s;
+}
+:is(.vt-a, .vtc-ok, .vtc-mix-ok, .vtc-pull-actions [data-test="vt-pull-stop"], .vtc-dodge-input .dodge-action):is(.vt-down, .pressing) {
+  --vt-sink: 1;
+  --vt-pad-shadow: 0 calc(.12 * var(--u)) calc(.28 * var(--u)) #08060a99;
+}
+:is(.vt-a, .vtc-ok, .vtc-mix-ok, .vtc-pull-actions [data-test="vt-pull-stop"], .vtc-dodge-input .dodge-action):not(.vtc-poke):is(.vt-down, .pressing) {
+  translate: 0 calc(.3 * var(--u));
+  scale: .955;
+  transition-duration: .06s, .06s, .06s, .06s, .25s, .15s;
+  transition-timing-function: ease-out;
+}
+/* 「吸う」は translateX(-50%) で真ん中に置いている。縮む中心を見た目の真ん中（箱の左端）にして、押しても横にずれないようにする */
+.vtc-pull-actions [data-test="vt-pull-stop"] { transform-origin: 0 50%; }
+/* 十字キー: 押した向きの側へ輪ごと少し傾き（押した扇が奥へ沈む）、押した扇に陰りと場面の色を薄く差す */
+.vt-dpad { --vt-tilt: perspective(calc(var(--ring) * 3)); transform: var(--vt-tilt) rotateX(0deg) rotateY(0deg) scale(1);
+  transition: opacity .25s, transform .3s cubic-bezier(.3, 1.5, .5, 1), box-shadow .2s ease-out; }
+.vt-dpad[data-press] { --vt-pad-shadow: 0 calc(.25 * var(--u)) calc(.5 * var(--u)) #08060a85; transition-duration: .25s, .07s, .07s; transition-timing-function: ease, ease-out, ease-out; }
+.vt-dpad[data-press="up"] { transform: var(--vt-tilt) rotateX(9deg) rotateY(0deg) scale(.985); }
+.vt-dpad[data-press="down"] { transform: var(--vt-tilt) rotateX(-9deg) rotateY(0deg) scale(.985); }
+.vt-dpad[data-press="left"] { transform: var(--vt-tilt) rotateX(0deg) rotateY(-9deg) scale(.985); }
+.vt-dpad[data-press="right"] { transform: var(--vt-tilt) rotateX(0deg) rotateY(9deg) scale(.985); }
+
+.vt-dpad { position: absolute; left: calc(2.2 * var(--u)); top: var(--pad-top); width: var(--ring); height: var(--ring); border-radius: 50%; overflow: hidden; background: url("../img/ui/vertical/pad-ring.webp") center / 100% 100% no-repeat; }
 .vt-dpad.idle { opacity: 0.5; }
 .vt-dp { position: absolute; inset: 0; color: #ffffff4d; transition: background 0.12s; }
 .vt-dp-up { clip-path: polygon(50% 50%, 1% 0, 99% 0); } .vt-dp-down { clip-path: polygon(50% 50%, 1% 100%, 99% 100%); }
@@ -389,15 +427,15 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-dp-up > .vt-ic { top: 22%; } .vt-dp-down > .vt-ic { bottom: 22%; }
 .vt-dp.live { color: #fff; }
 .vt-dp:not(.live) { pointer-events: none; }
-.vt-dp:active { background: color-mix(in srgb, var(--acc) 34%, transparent); }
+.vt-dp.vt-down { background: radial-gradient(circle closest-side, transparent 17%, color-mix(in srgb, var(--acc) 10%, #08060a47) 19% 80%, color-mix(in srgb, var(--acc) 6%, #08060a66) 90%, transparent 92%); }
+.vt-dp.vt-down .vt-tri { filter: drop-shadow(0 0 calc(.6 * var(--u)) color-mix(in srgb, var(--acc) 80%, transparent)); }
 .vt-a { position: absolute; right: calc(2.6 * var(--u)); top: calc(var(--pad-top) + (var(--ring) - var(--a)) / 2); width: var(--a); height: var(--a); border-radius: 50%; display: grid; place-items: center;
   background: url("../img/ui/vertical/pad-button.webp") center / 100% 100% no-repeat;
-  transition: transform 0.1s; touch-action: manipulation; }
+  touch-action: manipulation; }
 .vt-a[hidden] { display: none; }
 .vt-a-t { font-family: var(--mincho); font-size: calc(3.6 * var(--u)); letter-spacing: 0.1em; margin-right: -0.1em; color: #fff; text-shadow: 0 calc(0.2 * var(--u)) calc(0.8 * var(--u)) #0b0812, 0 0 calc(0.3 * var(--u)) #0b0812; pointer-events: none; }
 .vt-a-t.small { font-size: calc(2.6 * var(--u)); letter-spacing: 0.04em; }
 .vt-glyph { width: calc(6 * var(--u)); height: calc(6 * var(--u)); fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 calc(0.2 * var(--u)) calc(0.6 * var(--u)) #0b0812); }
-.vt-a:active { transform: scale(0.94); }
 .vt-a[disabled] { filter: grayscale(1) brightness(0.7); cursor: default; }
 .vt-a.idle { opacity: 0.5; }
 .vt-a.hot { box-shadow: 0 0 0 calc(.28 * var(--u)) #e2c281, var(--vt-pad-shadow); }
@@ -1194,6 +1232,9 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-sheet-host .vt-sheet-pane .s-cfg-row > .rs-inl:first-child { font-size: calc(1.7 * var(--u)); line-height: 1.4; }
 .vt-shell .vt-sheet-host .vt-sheet-pane .s-cfg :is(.rs-btn, .rs-check) { min-height: max(44px, calc(5.2 * var(--u))); padding: calc(0.8 * var(--u)) calc(1.4 * var(--u)); font-size: calc(1.7 * var(--u)); line-height: 1.35; }
 .vt-shell .vt-sheet-host .vt-sheet-pane .s-cfg .rs-check { min-width: calc(9 * var(--u)); font-weight: 700; }
+/* ミュートは ON/OFF の写し（#4871）。ほかの ON/OFF の行と同じ中央寄せ・ON の色にそろえる */
+.vt-shell .vt-sheet-host .vt-sheet-pane .s-cfg .s-cfg-mute { justify-content: center; align-items: center; text-align: center; font-weight: 700; }
+.vt-shell .vt-sheet-host .vt-sheet-pane .s-cfg .s-cfg-mute[aria-pressed="true"] { color: var(--deep); background: var(--r-lilac); border-color: var(--r-lilac); }
 .vt-sheet-host .vt-sheet-pane .s-cfg .rs-range { -webkit-appearance: none; appearance: none; height: max(44px, calc(5.2 * var(--u))); background: transparent; cursor: pointer; }
 .vt-sheet-host .vt-sheet-pane .s-cfg .rs-range::-webkit-slider-runnable-track { height: calc(0.9 * var(--u)); border-radius: var(--u); background: var(--r-black); box-shadow: inset 0 0 0 calc(0.15 * var(--u)) var(--r-line); }
 .vt-sheet-host .vt-sheet-pane .s-cfg .rs-range::-moz-range-track { height: calc(0.9 * var(--u)); border-radius: var(--u); background: var(--r-black); box-shadow: inset 0 0 0 calc(0.15 * var(--u)) var(--r-line); }
@@ -1530,6 +1571,14 @@ body.reduce-shake .vt-ct-flash { display: none; }
 .vt-motion { position: fixed; left: 0; top: 0; z-index: 1000; width: 720px; height: 1280px; overflow: hidden; transform-origin: 0 0; pointer-events: none; font-family: var(--font); }
 .vt-motion:empty { visibility: hidden; }
 .vt-motion > * { pointer-events: auto; }
+/* 夜明けの絵を置く前に、切替直後や全画面表示でも縦の上窓の寸法を読めるようにする。 */
+:root:has(#vt-motion > .tr-dawn) :is(.vt-shell[hidden], .vt-shell[data-layout="full"] .vt-pic) { display: block; visibility: hidden; }
+#vt-motion > .tr-dawn.mo-portrait > .tr-dawn-pic {
+  inset: var(--dawn-pic-top, 0px) auto auto var(--dawn-pic-left, 0px);
+  width: var(--dawn-pic-width, 100%);
+  height: var(--dawn-pic-height, 100%);
+  background-position: 50% 40% !important; /* 横画面用に写した inline の位置より、縦の上窓に合わせる。 */
+}
 /* 入店の看板。720px の演出の舞台に合わせ、光の中で採用ロゴの台紙が立ち上がって店内へ抜ける。 */
 .vt-motion > .store-arrival { background: radial-gradient(circle at 50% 48%, #261c38d8, #0b0814ec 74%); pointer-events: none; }
 .vt-motion > .store-arrival .store-arrival-aura {

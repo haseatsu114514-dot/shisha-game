@@ -1,0 +1,131 @@
+// #4884: 縦画面の実ボタンで、炭交換→0口で戻す／針で吸う、保存再開、全章の大会を確認。
+import assert from "node:assert/strict";
+import { suite, baseURL } from "./support.mjs";
+const t = id => `[data-test="${id}"]`;
+const portrait = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
+
+async function init(page) {
+  await page.evaluate(async () => {
+    localStorage.removeItem("suien_step_intro");
+    const core = await import("./js/core/state.js"); core.newGame();
+    (await import("./js/core/ui.js")).clearScreen();
+    core.config.bgmVolume = core.config.seVolume = 0;
+    const session = await import("./js/craft/session.js"), vn = await import("./js/vn/engine.js");
+    const first = await import("./js/chapters/first-brew.js"), pull = await import("./js/craft/pull.js");
+    (await import("./js/chapters/ch1.js")).setupHooks();
+    vn.vnTest.turbo = true;
+    session.craftTest.auto = null;
+    window.T = { core, session, vn, first, pull };
+    window.make = mode => {
+      const cs = session.newSession(mode);
+      Object.assign(cs, { mix: { lemon: 9, mint: 3 }, pack: "normal", water: .5,
+        holes: { total: 24, minimumComplete: true }, heat: { picks: ["just", "just", "just"] },
+        pull: { temp: .58, inZone: true, score: 90 }, pullDone: true });
+      return cs;
+    };
+  });
+}
+async function closeLesson(page) {
+  // 最初の提供場面（CG・感想・接客選択）と調整の導入会話を読み終えてから、説明が開く。
+  await page.locator(t("vt-craft-tut")).waitFor({ timeout: 45000 });
+  const [now, count] = await page.evaluate(() => ["index", "count"].map(key => Number(document.querySelector('[data-test="vt-craft-tut"]').dataset[key])));
+  const said = [await page.locator(t("vt-craft-tut-say")).innerText()];
+  for (let i = now; i < count; i++) {
+    await page.locator(t("vt-craft-tut")).tap({ position: { x: 24, y: 24 } });
+    await page.waitForFunction(n => document.querySelector('[data-test="vt-craft-tut"]').dataset.index === String(n), i + 1);
+    said.push(await page.locator(t("vt-craft-tut-say")).innerText());
+  }
+  await page.locator(t("vt-craft-tut-go")).tap();
+  return said.join("\n");
+}
+async function exchange(page, count) {
+  await page.locator(t(`vt-care-coal-${count}`)).tap();
+  await page.locator(t("vt-care-return")).waitFor();
+  // 縦の外枠は本編の #stage の外にある。実際の画面内で文字・ボタンの収まりと到達性を測る。
+  const boxes = await page.locator(`${t("vt-care-return")}, ${t("vt-care-pull")}, .vtc-care-pic p`).evaluateAll(nodes => nodes.map(node => {
+    const b = node.getBoundingClientRect(), hit = document.elementFromPoint((b.left + b.right) / 2, (b.top + b.bottom) / 2);
+    return { fits: b.width > 0 && b.height > 0 && b.left >= 0 && b.top >= 0 && b.right <= innerWidth + 1 && b.bottom <= innerHeight + 1
+      && node.scrollWidth <= node.clientWidth + 1 && node.scrollHeight <= node.clientHeight + 1,
+      reachable: !node.matches("button") || node === hit || node.contains(hit) };
+  }));
+  assert.equal(boxes.length, 4);
+  assert(boxes.every(box => box.fits && box.reachable), JSON.stringify(boxes));
+  const temp = await page.locator(t("pull-temperature")).getAttribute("aria-valuenow");
+  await page.waitForTimeout(800);
+  assert.equal(await page.locator(t("pull-temperature")).getAttribute("aria-valuenow"), temp);
+}
+await suite("first-brew-care", async check => {
+  for (const draw of [false, true]) await check(draw ? "first-customer-draw" : "first-customer-no-draw", async page => {
+    await init(page);
+    await page.evaluate(() => {
+      const cs = make("tutorial"); cs.onboarding = true;
+      const progress = T.core.state.flags._ch1_opening = {};
+      T.first.rememberFirstBrew(progress, cs);
+      T.core.save(); T.core.load(); // 完成した一台から再開しても調整に入れる。
+      window.progress = T.core.state.flags._ch1_opening;
+      window.trace = []; T.vn.hooks.onLine = (id, line) => trace.push({ id, text: line.text });
+      window.serving = T.first.serveFirstBrew(window.progress);
+    });
+    // スミさんの説明は、吸いは任意だと伝える（既定の「最低1回吸って」を出さない）。
+    const lesson = await closeLesson(page);
+    assert.match(lesson, /替えたら戻していい/); assert.doesNotMatch(lesson, /最低1回/);
+    // 問いは1回だけ。上の一言はスミさんの指南にする（#4884）。
+    const [say, ask] = await page.locator(".vtc-care-pic p").allInnerTexts();
+    assert.match(say, /^スミ「/); assert.doesNotMatch(say, /炭を何個変える/);
+    assert.equal(ask, "炭を何個変える？");
+    if (process.env.ARTIFACT_DIR) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/first-care-coals-${draw}.png` });
+    await exchange(page, 1);
+    if (process.env.ARTIFACT_DIR) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/first-care-choice-${draw}.png` });
+    if (draw) {
+      await page.locator(t("vt-care-pull")).tap();
+      await page.locator(`${t("vt-pull-stop")}:not([disabled])`).tap();
+      await page.locator(`${t("vt-pull-serve")}:not([disabled])`).tap();
+    } else await page.locator(t("vt-care-return")).tap();
+    await page.locator(t("vt-craft-result-next")).waitFor();
+    if (process.env.ARTIFACT_DIR) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/first-care-result-${draw}.png` });
+    await page.locator(t("vt-craft-result-next")).tap();
+    assert.equal(await page.evaluate(() => serving), true);
+    const result = await page.evaluate(async () => {
+      const before = JSON.stringify(progress.firstBrew.adjustment), count = trace.length;
+      T.core.load(); window.progress = T.core.state.flags._ch1_opening;
+      const ok = await T.first.serveFirstBrew(progress);
+      return { ok, before, after: JSON.stringify(progress.firstBrew.adjustment), count, next: trace.length,
+        brew: progress.firstBrew, trace };
+    });
+    assert(result.ok); assert.equal(result.before, result.after); assert.equal(result.count, result.next);
+    assert.equal(result.brew.adjustment.pulls, draw ? 1 : 0);
+    assert.equal(result.brew.adjustment.coalsDetail.count, 1);
+    assert.equal(result.brew.careSession, undefined);
+    assert(result.trace.some(l => l.id === "remake_first_brew_care_intro"));
+    assert(result.trace.some(l => l.id === "remake_first_brew_care_result"));
+    assert.doesNotMatch(result.trace.map(l => l.text).join("\n"), /みんと|栞/);
+  }, portrait);
+
+  for (const chapter of [1, 2, 3, 4, 5]) await check(`chapter-${chapter}-two-rounds`, async page => {
+    await init(page);
+    await page.evaluate(chapter => {
+      T.core.state.chapter = chapter;
+      window.cs = make("tournament");
+      T.session.openBench(cs, { steps: [["care1", "調整 1回目"], ["care2", "調整 2回目"]] });
+      window.running = (async () => { for (const round of [1, 2]) await T.pull.runCare(cs, { round }); })();
+    }, chapter);
+    for (const [round, count] of [[1, 1], [2, 0]]) {
+      // 交換の前に、審査員（第5章はお客さん）から声がかかる。
+      await page.locator(t(`vt-care-coal-${count}`)).waitFor();
+      const say = (await page.locator(".vtc-care-pic p").allInnerTexts())[0];
+      assert.match(say, new RegExp(`^${chapter === 5 ? "お客さん" : "審査員"}「${round === 1 ? "少し" : "また"}煙が軽くなってきました」はじめ「`));
+      if (process.env.ARTIFACT_DIR && chapter === 1) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/tournament-care${round}-coals.png` });
+      await exchange(page, count);
+      if (process.env.ARTIFACT_DIR && chapter === 1) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/tournament-care${round}-choice.png` });
+      await page.locator(t("vt-care-return")).tap();
+      await page.locator(t("vt-craft-result-next")).waitFor();
+      if (process.env.ARTIFACT_DIR && chapter === 1) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/tournament-care${round}-result.png` });
+      await page.locator(t("vt-craft-result-next")).tap();
+    }
+    const result = await page.evaluate(async () => { await running; return { history: cs.careHistory, used: cs.careCoalsUsed }; });
+    assert.deepEqual(result.history.map(c => c.pulls), [0, 0]);
+    assert.deepEqual(result.history.map(c => c.coalsDetail.count), [1, 0]);
+    assert.equal(result.used, 1);
+    assert(result.history.every(c => Number.isFinite(c.score) && !c.failed));
+  }, portrait);
+}, { entry: `${baseURL}${baseURL.includes("?") ? "&" : "?"}look=vertical`, readySelector: t("vt-title-new") });

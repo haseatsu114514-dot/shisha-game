@@ -5,14 +5,14 @@ import { imageReady } from "../core/ui.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { coalCount, coalTypes } from "./coals.js";
 import { coalSpriteFiles } from "./heat_view.js";
-import { bowlArtFiles } from "./art.js";
+import { bowlArtFiles, mountedBowlArtFile } from "./art.js";
 import { WORKER_SCENES, workerSceneKey } from "./worker-scenes.js";
 import { benchBgRef } from "./worker.js";
 import { audienceAssetUrls } from "./audience.js";
 import { craftStepSkinUrls } from "./skin.js";
 
 const BASE = ["ui_temperature_frame.png", "bench_base.png", "ui_craft_panel.png", "ui_craft_button.png",
-  "hookah_base.png", "hookah_stem.png", "hookah_tray.png", "bowl_empty_silicone.png"];
+  "tournament_stand.png", "bowl_empty_silicone.png"];
 const STEPS = {
   setup: ["bowl_empty_phunnel.png", "bowl_empty_clay.png"],
   mix: [], pack: [],
@@ -41,6 +41,7 @@ const VERTICAL_PROPS = {
 };
 const VERTICAL_PREVIEW_ART = {
   mix: ["ui-scale", "ui-bowl-empty", "ui-bowl-partial-brown", "ui-bowl-partial", "ui-bowl-normal-brown", "ui-bowl-normal"],
+  heat: ["craft-coal-hajime"],
   pull: ["craft-pull-hajime", "craft-pull-hajime-exhale"],
 };
 function verticalCraftAssetUrls(step) {
@@ -50,7 +51,6 @@ function verticalCraftAssetUrls(step) {
   return [
     ...(VERTICAL_PROPS[artStep] || []).map(file => imgFileUrl(`ui/vertical-craft/${file}.webp`)),
     ...(VERTICAL_PREVIEW_ART[artStep] || []).map(file => new URL(`previews/portrait-stage/img/${file}.webp`, doc.baseURI).href),
-    ...(artStep === "heat" ? [imgFileUrl("sprites/characters/hajime/chr_hajime_normal.webp")] : []),
   ];
 }
 
@@ -74,6 +74,10 @@ export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null,
     ].filter(Boolean))];
   }
   const files = [...BASE, ...(STEPS[kind] || [])];
+  if (["setup", "heat", "place", "timer", "steam", "pull"].includes(kind)) {
+    const mounted = mountedBowlArtFile(cs);
+    if (mounted) files.push(mounted);
+  }
   const scene = WORKER_SCENES[workerSceneKey(kind, null, mode)];
   if (scene) files.push(scene.file);
   if (["mix", "pack"].includes(kind)) files.push(...bowlArtFiles(cs));

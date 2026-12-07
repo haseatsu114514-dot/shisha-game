@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {suite} from './support.mjs';
+import {suite, baseURL} from './support.mjs';
 await suite('shopping-tutorial',async check=>{
  for(const touch of [false,true]) await check(touch?'touch':'pc',async page=>{
   await page.evaluate(async()=>{
@@ -51,6 +51,56 @@ await suite('shopping-tutorial',async check=>{
   await page.waitForFunction(()=>__remake.state.flags._lemon_gift_read);
   assert.deepEqual(await page.evaluate(()=>{const s=__remake.state;return {done:s.flags._errand_shop_done,read:s.flags._lemon_gift_read,xp:s.flavorMastery.lemon,stock:s.flavorStock.lemon,money:s.money};}),{done:true,read:true,xp:12,stock:50,money:30000});
   assert.doesNotMatch(await page.locator('#toasts').innerText(),/仕入れ、ご苦労/);
+  const gift = page.getByRole('dialog', { name: 'スミさんから受け取った' });
+  await gift.waitFor();
+  assert.match(await gift.innerText(), /AH レモン[\s\S]*1箱（50g）/);
+  await gift.getByRole('button', { name: '閉じる' }).click();
  },touch?{viewport:{width:844,height:390},isMobile:true,hasTouch:true}:{});
 
+ await check('lemon-gift-portrait-resume', async page => {
+  const openDaily = fresh => page.evaluate(async fresh => {
+   const core = await import('./js/core/state.js');
+   if (fresh) {
+    const s = core.newGame();
+    Object.assign(s, { phase: 'daily', flavorStock: { ...s.flavorStock, lemon: 50 } });
+    s.flavors = [...new Set([...s.flavors, 'lemon'])];
+    Object.assign(s.flags, { _morning_1: true, _errand_shop_done: true, _errand_lemon_expensed: true });
+    core.save(); // 店で支払いが終わった保存から始める。
+   } else {
+    core.load();
+   }
+   (await import('./js/vn/engine.js')).vnTest.turbo = true;
+   void (await import('./js/daily/calendar.js')).runDaily({ untilDay: 2, nightEvents: [], onQuit() {} });
+  }, fresh);
+  await openDaily(true);
+  const close = page.locator('[data-test="sheet-lemon-gift-close"]');
+  await close.waitFor();
+  const sheet = page.locator('.vt-sheet-pane[data-kind="modal"]');
+  assert.match(await sheet.innerText(), /AH レモン[\s\S]*1箱（50g）/);
+  const art = sheet.locator('img[src*="/shop/heaven10/lemon.webp"]');
+  await art.waitFor();
+  await art.evaluate(img => img.decode());
+  assert.equal(await art.isVisible(), true);
+  assert(await close.evaluate(button => {
+   const r = button.getBoundingClientRect(), hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+   return button === hit || button.contains(hit);
+  }));
+  if (process.env.ARTIFACT_DIR) await page.screenshot({ path: process.env.ARTIFACT_DIR + '/sumi-lemon-gift-portrait.png' });
+  await close.tap();
+  await page.locator('[data-test="vt-map-guide"]').filter({ hasText: 'KEMURIYA' }).waitFor();
+  await page.reload({ waitUntil: 'load' });
+  await page.locator('[data-test="vt-title-new"]').waitFor({ timeout: 30000 });
+  await page.locator('#boot').waitFor({ state: 'detached' });
+  await openDaily(false);
+  await page.locator('[data-test="vt-map-guide"]').filter({ hasText: 'KEMURIYA' }).waitFor();
+  assert.equal(await close.count(), 0);
+  assert.deepEqual(await page.evaluate(() => {
+   const s = window.__remake.state;
+   return { read: s.flags._lemon_gift_read, stock: s.flavorStock.lemon, money: s.money };
+  }), { read: true, stock: 50, money: 30000 });
+ }, {
+  viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  pageEntry: baseURL + (baseURL.includes('?') ? '&' : '?') + 'look=vertical',
+  pageReadySelector: '[data-test="vt-title-new"]',
+ });
 });

@@ -12,7 +12,7 @@ async function setup(page, { load = false, choice = "skip", auto = "good", pause
     if (options.load) core.load(); else core.newGame();
     vn.vnTest.turbo = true;
     craft.craftTest.auto = options.auto;
-    window.O = { core, ch1, vn, craft, entries: [], choices: [], error: null, paused: false };
+    window.O = { core, ch1, vn, craft, entries: [], lines: [], choices: [], error: null, paused: false };
     vn.vnTest.choose = (id, labels) => {
       if (id !== "remake_tutorial_offer") return 0;
       O.choices.push(labels);
@@ -20,6 +20,7 @@ async function setup(page, { load = false, choice = "skip", auto = "good", pause
     };
     vn.hooks.onLine = (id, line) => {
       if (O.entries.at(-1) !== id) O.entries.push(id);
+      if (typeof line?.text === "string") O.lines.push(line.text);
       if (!O.paused && id === options.pauseAt && (!options.pauseText || line.text?.includes(options.pauseText))) {
         O.paused = true;
         vn.vnTest.turbo = false;
@@ -28,7 +29,7 @@ async function setup(page, { load = false, choice = "skip", auto = "good", pause
     O.run = kind => {
       (kind === "new" ? ch1.startNewGame() : ch1.resumeGame()).catch(error => O.error = error.stack);
     };
-    O.snapshot = () => ({ state: JSON.parse(JSON.stringify(core.state)), entries: O.entries,
+    O.snapshot = () => ({ state: JSON.parse(JSON.stringify(core.state)), entries: O.entries, lines: O.lines,
       choices: O.choices, error: O.error,
       saved: JSON.parse(localStorage.getItem(core.SAVE_KEY)) });
   }, { load, choice, auto, pauseAt, pauseText });
@@ -93,6 +94,10 @@ await suite("ch1-opening-resume", async check => {
     assert(entries.indexOf("ch1_tutorial_oneesan") < entries.indexOf("ch1_salaryman_nickname"), entries.join(" > "));
     assert.equal(finished.state.flags._ch1_opening.nicknameDone, true);
     assert.equal(finished.state.flags._intro_salaryman, true);
+    // スミさんの講座は、仕事帰りに戻った鉄仮面さんの通り名の場面に続く（#4878）。強制の場面なので能力の報酬の文は出さない
+    assert(entries.indexOf("ch1_salaryman_nickname") < entries.indexOf("ch1_sumi_basics"), entries.join(" > "));
+    assert.equal(finished.state.flags._ch1_opening.lectureDone, true);
+    assert(!finished.lines.some(text => text.includes("【技術】")), "the lecture in the opening shows no stat reward line");
     assert(entries.includes("remake_tutorial_intro"));
     assert(!finished.state.flags._tutorial_skipped);
     assert.equal(practiceCount(finished.state), 1);
@@ -101,6 +106,7 @@ await suite("ch1-opening-resume", async check => {
     assert(!reloaded.entries.includes("ch1_tutorial_oneesan"));
     assert(!reloaded.entries.includes("remake_tutorial_offer"));
     assert(!reloaded.entries.includes("ch1_salaryman_nickname"));
+    assert(!reloaded.entries.includes("ch1_sumi_basics"), "the lecture is not replayed after reload");
     assert.deepEqual(resources(reloaded.state), resources(finished.state));
   });
 
@@ -120,6 +126,7 @@ await suite("ch1-opening-resume", async check => {
     assert(result.entries.includes("remake_tutorial_offer"));
     assert(result.entries.includes("ch1_tutorial_oneesan"));
     assert(!result.entries.includes("ch1_salaryman_nickname"), "旧版の冒頭で名前を聞いた保存には通り名の場面を流さない");
+    assert(!result.entries.includes("ch1_sumi_basics"), "旧版の冒頭の保存には講座を割り込ませない（好感度の段階で読む）");
     assert.equal(result.choices.length, 0, "旧セーブの再開も一択メニューを挟まない");
     assert(!result.state.flags._tutorial_skipped);
     assert.equal(practiceCount(result.state), 1);

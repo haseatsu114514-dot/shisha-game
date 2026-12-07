@@ -408,7 +408,8 @@ html:root[data-density="phone"] .camel-game .camel-cup strong { font-size: max(2
 /* CR08 #3055: 再制作した札・メダル・計器・無線。各クラスは画像ロード成功時だけ付く。 */
 .camel-game.cr-rank .camel-standings li:not([data-who="player"]),
 .camel-game.cr-rank-player .camel-standings li[data-who="player"] {
-  display: flex; gap: .35em; padding: 0 .55em 0 54px; border: 0; border-radius: 0;
+  /* 右18pxは暗い金具。小札も含めて、その内側に6px以上の余白を残す。 */
+  display: flex; gap: .4em; padding: 0 24px 0 calc(48px + .4em); border: 0; border-radius: 0;
   background: none; box-shadow: none; color: #241608;
 }
 .camel-game.cr-rank .camel-standings li:not([data-who="player"])::before,
@@ -424,13 +425,30 @@ html:root[data-density="phone"] .camel-game .camel-cup strong { font-size: max(2
 .camel-game.cr-rank-player .camel-standings li[data-who="player"] > * { position: relative; z-index: 1; }
 .camel-game.cr-rank .camel-standings li:not([data-who="player"]) .camel-rank-badge,
 .camel-game.cr-rank-player .camel-standings li[data-who="player"] .camel-rank-badge {
-  position: absolute; left: 30px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px;
-  background: none; box-shadow: none; color: #38200b; font-size: .8em;
+  position: absolute; left: 38px; top: 50%; transform: translate(-50%, -50%);
+  width: 1.1em; height: 1.4em; border-radius: .2em; color: #38200b;
+  font-size: 1em; line-height: 1; text-shadow: 0 1px #fff3dc;
+  box-shadow: inset 0 0 0 1px #795126, 0 1px 2px #38200b;
 }
 .camel-game.cr-rank .camel-standings li:not([data-who="player"]) .camel-chip-name,
-.camel-game.cr-rank-player .camel-standings li[data-who="player"] .camel-chip-name { flex: 1; min-width: 0; color: #241608; }
+.camel-game.cr-rank-player .camel-standings li[data-who="player"] .camel-chip-name { flex: 1; min-width: 0; color: #241608; text-shadow: 0 1px #fff3dc; }
 .camel-game.cr-rank .camel-standings li:not([data-who="player"]) .camel-chip-gap,
-.camel-game.cr-rank-player .camel-standings li[data-who="player"] .camel-chip-gap { color: #59452c; }
+.camel-game.cr-rank-player .camel-standings li[data-who="player"] .camel-chip-gap {
+  flex: 0 0 auto; white-space: nowrap; padding: .1em .35em; border: 1px solid #9b7545; border-radius: .2em;
+  font-size: max(.9em, var(--cr-min, 0px), var(--cr-pc-min, 0px)); font-weight: 900; line-height: 1.15;
+  color: #38200b; background: linear-gradient(180deg, #fff3d6, #ebce98);
+  box-shadow: inset 0 1px #fff8e7, 0 1px 2px #38200b40; text-shadow: 0 1px #fff3dc;
+}
+/* 首位の金縁は画像だけに掛ける。文字やラクダごとの色帯は変えず、順位の入れ替わりに追従する。 */
+.camel-game.cr-rank .camel-standings li[data-pos="1"]:not([data-who="player"])::before,
+.camel-game.cr-rank-player .camel-standings li[data-pos="1"][data-who="player"]::before {
+  filter: brightness(1.12) saturate(1.15) drop-shadow(0 0 1px #ffe49b) drop-shadow(0 0 4px #ffc344);
+}
+.camel-game.cr-rank .camel-standings li[data-pos="1"]:not([data-who="player"]) :is(.camel-rank-badge, .camel-chip-gap),
+.camel-game.cr-rank-player .camel-standings li[data-pos="1"][data-who="player"] :is(.camel-rank-badge, .camel-chip-gap) {
+  color: #38200b; border-color: #986114; background: linear-gradient(180deg, #fff4bb, #f2bc43);
+  box-shadow: inset 0 0 0 1px #fff1a8, 0 0 0 1px #986114, 0 1px 3px #38200b80;
+}
 
 .camel-game.cr-medal-gold .camel-medal[data-rank="1"] {
   position: relative; border-radius: 0; box-shadow: none; background: url("../img/ui/camel_race/ui/medal-gold.webp") center / contain no-repeat;
@@ -499,12 +517,11 @@ html:root[data-density="phone"] .camel-game .camel-cup strong { font-size: max(2
 
 .camel-game.cr-rank .camel-standings li:not([data-who="player"])::after,
 .camel-game.cr-rank-player .camel-standings li[data-who="player"]::after {
-  content: ""; position: absolute; left: 24px; top: 20%; height: 60%; width: 3px; z-index: 1;
+  content: ""; position: absolute; left: 20px; top: 20%; height: 60%; width: 3px; z-index: 1;
   border-radius: 2px; background: var(--camel-color); pointer-events: none;
 }
-@media (min-height: 481px) {
-  .camel-game:is(.cr-rank, .cr-rank-player) .camel-standings { width: 15.5em; }
-}
+/* 横持ちでも名前と小札の幅を確保。小画面で距離を隠す既存の条件は維持する。 */
+.camel-game:is(.cr-rank, .cr-rank-player) .camel-standings { width: calc(72px + 11.5em); max-width: calc(100% - 3.2cqw); }
 
 
 /* 息の予告はムチのボタンのすぐ上に積む（2026-11-11。中央下は SUV とはじめを見せる）。色に加えて常に言葉でも示す。
@@ -580,10 +597,6 @@ html:root[data-density="phone"] .camel-game .camel-cup strong { font-size: max(2
 .camel-banner[data-kind="tired"] b { color: #ff9a8a; }
 .camel-countdown { color: #fff6e5; paint-order: stroke fill; -webkit-text-stroke: .1em #3a1c06; text-shadow: 0 .06em 0 rgba(0,0,0,.45); font-style: italic; }
 .camel-boost-label { top: 31%; padding: 0; border: 0; background: none; color: #dffbff; font-style: italic; paint-order: stroke fill; -webkit-text-stroke: .22em #12333d; text-shadow: none; }
-
-/* 順位の札の「↓5m」は、差が読みやすい濃さに */
-.camel-game.cr-rank .camel-standings li:not([data-who="player"]) .camel-chip-gap,
-.camel-game.cr-rank-player .camel-standings li[data-who="player"] .camel-chip-gap { color: #4a3418; font-weight: 900; }
 
 @media (prefers-reduced-motion: reduce) { .camel-control[data-duel="on"] { animation: none; border-color: #ff8a5c; } }
 

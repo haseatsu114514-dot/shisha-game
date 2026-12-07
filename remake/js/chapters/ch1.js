@@ -31,7 +31,7 @@ import { deliverLimeMessage, morningMessages, openLime } from "../daily/phone.js
 import { chapterGrowthChart } from "../daily/status.js";
 import { onDialogueEnter } from "../daily/romance.js";
 import { recordRomanceChoice, bondCondition } from "../daily/bonds.js";
-import { storySeen } from "../daily/spots.js";
+import { storySeen, storyCount } from "../daily/spots.js";
 import { recordCg } from "../scenes/gallery.js";
 import { newSession, openBench, tickerSay, waitBenchReady, warmBenchEntry, runDrill } from "../craft/session.js";
 import * as bc from "../craft/broadcast.js";
@@ -142,6 +142,10 @@ export async function startNewGame() {
   await dailyPart();
 }
 
+// 能力の報酬の規定フレーズ（vn/engine.js の parseCue が読む「……【技術】が少し上がった。」）の行。
+// 自分で選んだ訪問の段階会話を、強制の冒頭で流す時だけ除く（台詞の規範: 強制イベントに能力報酬を付けない）。
+const isRewardCue = line => typeof line?.text === "string" && line.text.startsWith("……【") && line.text.includes("上がった");
+
 function openingProgress() {
   // 旧版で opening が保存されるのは ch1_opening を読み終えてから。
   // 練習や接客の読了はここから推測せず、残りの場面を実際に読む。
@@ -154,16 +158,19 @@ async function openingPart() {
   clearScreen();
   if (!progress.introDone) {
     stopBgm();
-    void preloadBgm("tonari"); // 無音の導入で店の曲を準備し、再生は詩と章題の後に始める。
+    void preloadBgm("tonari"); // 店の曲を準備し、再生は詩と章題の後に始める。
+    void preloadBgm("bgm_cold_open"); // 博士のコールドオープン専用曲（#4999）。場面が始まるまでに読み切る。
     void preparePoemPanel(1); // コールドオープンを読んでいる間に、続く巻頭ポエムの横長の漫画を読んでおく（OSP20）
     await setBg(null, { instant: true }); // 先に暗転を置いてから場面を重ねる（後から来た暗転に場面が隠れないように）
-    // コールドオープン: 1年後の世界大会の決勝の一瞬（顔も会場の全景も見せない）。
+    // コールドオープン: 第5章の前、博士が大会の決勝の録画を機械に覚えさせる（COP01〜COP06。録画の手・口元・後ろ姿と煙だけ。目元・客・会場の全景は見せない）。
     // 場面は背景レイヤーに置く＝会話の文字より奥（手前に置くと文字が隠れて真っ暗に見えていた）
     const scene = mountColdOpen();
     // Decorative images keep loading alongside narration; decoding them must not
     // hold the first dialogue window (the cold-open lines need no portraits/bg).
     const co = DB.dialogues.ch1_cold_open;
+    playBgm("bgm_cold_open"); // 博士の場面の間だけ鳴らす（#4999）。続く詩の場面は無音なので、下で必ず止める。
     await play(co ? { ...co, metadata: { ...(co.metadata || {}), effect: "" } } : "ch1_cold_open"); // 下の煙もやは場面側で描く
+    stopBgm();
     scene.stop();
     await sleep(600);
     if (!await playChapterPoem(1) || state !== owner) return false; // 章タイトルの前の巻頭ポエム（序詩を兼ねる。brand/chant_poems.md）
@@ -207,7 +214,7 @@ async function openingPart() {
     progress.oneesanDone = true;
     save();
   }
-  // 鉄仮面さんの通り名とカットインは、スミさんの講座とお姉さんへの一台の後（#4716 OPF06。冒頭では奥の席の常連として名前を出さない）。
+  // 鉄仮面さんの通り名とカットインは、お姉さんへの一台の後に仕事帰りで戻った所（#4716 OPF06。冒頭では奥の席の常連として名前を出さない）。
   // 旧版の冒頭（名前とカットインを冒頭で出した版。nameLater の無い introDone）を通った保存には流さない。
   if (!progress.nicknameDone) {
     if (progress.nameLater && !flag("_intro_salaryman")) {
@@ -215,6 +222,18 @@ async function openingPart() {
       if (result?.cancelled || state !== owner) return false;
     }
     progress.nicknameDone = true;
+    save();
+  }
+  // スミさんの講座（#4878）: 仕事帰りに戻った鉄仮面さんの「水の役目」の質問から、シーシャの仕組みを図つきで話す。
+  // 好感度の段階会話（ch1_sumi_basics）と同じ台本を、強制の場面なので能力の報酬の文だけ除いて流す。
+  // 読んだ保存では、段階の2本目を続きの会話に替えて講座を二度読ませない（core/affinity-stages.js の visitStoryScene）。
+  if (progress.nameLater && !progress.lectureDone) {
+    const lecture = DB.dialogues.ch1_sumi_basics;
+    if (lecture?.lines && storyCount("sumi") < 2) {
+      const result = await play({ ...lecture, lines: lecture.lines.filter(line => !isRewardCue(line)) }, { bg: TONARI });
+      if (result?.cancelled || state !== owner) return false;
+    }
+    progress.lectureDone = true;
     save();
   }
   state.phase = "daily";

@@ -848,19 +848,6 @@ export const LOADING_COMICS = [
     ],
   },
   {
-    id: "tsumugi-tonari-sleep",
-    title: "tonariの寝息",
-    cast: ["tsumugi"],
-    contexts: ["craft"],
-    minChapter: 1,
-    note: "番外編の2コマ漫画。左から右へ。",
-    caption: "大好きなtonariの音を集める。",
-    panels: [
-      { src: imgFileUrl("loading/tsumugi-tonari-sleep-1.webp"), alt: "閉店後、つむぎが小さな録音機を持って耳を澄ませる。はじめが「何の音？」と尋ねる。" },
-      { src: imgFileUrl("loading/tsumugi-tonari-sleep-2.webp"), alt: "つむぎが店の音を録音して「tonariの寝息です。」と答える。" },
-    ],
-  },
-  {
     id: "hiyori-ramen-gulp",
     title: "食欲がない日",
     cast: ["hiyori"],

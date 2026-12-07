@@ -135,6 +135,10 @@ assert.match(module, /line\.gap \? "p\.cp-line\.stanza-start"/, "連の区切り
 assert.match(module, /panelUrl/, "コマ絵の読み込みがある");
 assert.match(read("remake/css/motions/chapter-poem.css"), /\.cp-panel/, "コマ絵のスタイルがある");
 assert.match(read("remake/css/motions/chapter-poem.css"), /\.cp-line\.on/, "各行にフェードがある");
+// 詩の退場でカード全体を透かすと、下の画面下UIが一瞬見える（#5006）。背景は不透明のまま中身だけ消す。
+assert.match(read("remake/css/motions/chapter-poem.css"), /\.chapter-poem\.out \{ opacity: 1;/, "詩の退場でカードの背景を透かさない（#5006）");
+assert.match(read("remake/css/motions/chapter-poem.css"), /\.chapter-poem\.out > \* \{ opacity: 0;/, "詩の退場は中身だけをフェードする（#5006）");
+assert.match(read("remake/js/looks/vertical/cover.js"), /titlePending/, "縦画面はタイトルコール読み込み中を通常の覆いにしない（#5006）");
 
 function indexesOf(source, needle) {
   const found = [];

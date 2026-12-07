@@ -868,7 +868,10 @@ async function dailyMenu(page, { phone }) {
     return { test: node.dataset.test, real: r.height, frame: style.borderImageSource, face: style.backgroundImage + style.backgroundColor, color: style.color };
   }));
   // スロットノートは導入した時だけなので、この状態には無い。アワード（#4619）はシステムではなくタブの下の札（2026-12-04 オーナー「アワードはメニューから見れるように」）
-  assert.deepEqual(system.map((button) => button.test).slice(0, 3), ["menu-config", "menu-rules", "menu-title"]);
+  // 「タイトルへ戻る」は最後・全画面は設定の中だけ（#4871）
+  assert.deepEqual(system.map((button) => button.test).slice(0, 2), ["menu-config", "menu-rules"]);
+  assert.equal(system.at(-1).test, "menu-title");
+  assert(!system.some((button) => button.test === "fullscreen"), "全画面のボタンはシステムに出さない");
   const awards = await page.locator('.dmenu .dm-side > [data-test="menu-awards"]').evaluate((node) => {
     const r = node.getBoundingClientRect(), last = node.parentElement.querySelector(".dm-tabs > .dm-tab:last-child").getBoundingClientRect();
     return { below: r.top >= last.bottom, height: r.height, icon: getComputedStyle(node.querySelector(".dm-icon")).maskImage || getComputedStyle(node.querySelector(".dm-icon")).webkitMaskImage };
@@ -1582,19 +1585,49 @@ async function shopScreen(page, { phone }) {
   assertModal(await measureModal(page), "選択した商品", { phone });
   await press(page, page.locator("#modal .modal-actions button").last());
   await page.locator("#modal.show").waitFor({ state: "hidden" });
-  // 商品の詳細: 葉の特徴の字と棒が暗い面の上で読める。
-  await press(page, page.locator('[data-test="detail-mint"]'));
-  await page.locator("#modal.show .shop-dialog").waitFor();
-  await page.waitForTimeout(350);
-  assertModal(await measureModal(page), "商品の詳細", { phone });
-  const guide = await page.evaluate(() => {
-    const label = document.querySelector("#modal .flavor-axis-label"), bar = document.querySelector("#modal .flavor-axis-track i"), art = document.querySelector("#modal .shop-detail .shop-product-art");
-    const rgb = (value) => value.match(/[\d.]+/g).slice(0, 3).map(Number);
-    return { label: rgb(getComputedStyle(label).color), bar: rgb(getComputedStyle(bar).backgroundColor), art: rgb(getComputedStyle(art).backgroundColor) };
-  });
-  assert(light(guide.label) && gold(guide.bar) && light(guide.art), `葉の特徴は白い字に金の棒、絵は生成りの札 ${JSON.stringify(guide)}`);
-  await press(page, page.locator('[data-test="shop-detail-close"]'));
-  await page.locator("#modal.show").waitFor({ state: "hidden" });
+  // FMI01〜03: ★1/2は金の斜線で区間、★3からは金の単色で正確値。
+  // 区間の背景色は透明なので、背景色だけでなく背景画像を検査する。両方を別の必須条件にする。
+  const stripe = "repeating-linear-gradient(120deg, rgb(227, 189, 110) 0px, rgb(227, 189, 110) 3px, rgba(0, 0, 0, 0) 3px, rgba(0, 0, 0, 0) 5px)";
+  for (const [level, xp, values] of [[1, 0, ["6〜10", "6〜10", "0〜3"]], [2, 6, ["8〜10", "8〜10", "0〜2"]], [3, 18, ["8", "8", "1"]]]) {
+    await page.evaluate(async (xp) => { (await import("./js/core/state.js")).state.flavorMastery.mint = xp; }, xp);
+    await press(page, page.locator('[data-test="detail-mint"]'));
+    await page.locator("#modal.show .shop-dialog").waitFor();
+    await page.waitForTimeout(350);
+    assertModal(await measureModal(page), `商品の詳細・熟練度★${level}`, { phone });
+    const guide = await page.evaluate(() => {
+      const card = document.querySelector("#modal .flavor-feature-card"), axes = card.querySelector(".flavor-axes");
+      const art = document.querySelector("#modal .shop-detail .shop-product-art");
+      const rgb = (value) => value.match(/[\d.]+/g).slice(0, 3).map(Number);
+      return { level: Number(card.dataset.level), rough: axes.classList.contains("is-rough"), forecast: axes.classList.contains("is-forecast"),
+        art: rgb(getComputedStyle(art).backgroundColor), bars: [...axes.querySelectorAll(".flavor-axis")].map((axis) => {
+          const cs = getComputedStyle(axis.querySelector(".flavor-axis-track i"));
+          return { key: axis.dataset.axis, value: axis.querySelector(".flavor-axis-value").textContent,
+            label: rgb(getComputedStyle(axis.querySelector(".flavor-axis-label")).color),
+            fill: cs.backgroundColor, image: cs.backgroundImage, leftBorder: cs.borderInlineStartColor, rightBorder: cs.borderInlineEndColor };
+        }) };
+    });
+    assert.equal(guide.level, level, "詳細の熟練度が検査対象の段階");
+    assert.equal(guide.rough, level < 3, "★1/2だけが、だいたいの区間");
+    assert.equal(guide.forecast, level < 3, "★3の正確値に区間の描画を残さない");
+    assert(light(guide.art), "商品の絵は生成りの札");
+    assert.deepEqual(guide.bars.map(bar => bar.key), ["assertiveness", "cooling", "sourness"], "葉の特徴3軸すべてを検査する");
+    assert.deepEqual(guide.bars.map(bar => bar.value), values, `熟練度★${level}の区間／正確値`);
+    for (const bar of guide.bars) {
+      const label = `熟練度★${level}・${bar.key}`;
+      assert(light(bar.label), `${label}: 葉の特徴は白い字`);
+      if (level < 3) {
+        assert.equal(bar.fill, "rgba(0, 0, 0, 0)", `${label}: 斜線のすき間を単色で埋めない`);
+        assert.equal(bar.image, stripe, `${label}: 金と透明の斜線が区間を示す`);
+        assert.equal(bar.leftBorder, "rgb(227, 189, 110)", `${label}: 区間の左端は金`);
+        assert.equal(bar.rightBorder, "rgb(227, 189, 110)", `${label}: 区間の右端は金`);
+      } else {
+        assert.equal(bar.fill, "rgb(227, 189, 110)", `${label}: 正確値は不透明な金の棒`);
+        assert.equal(bar.image, "none", `${label}: 正確値に斜線を重ねない`);
+      }
+    }
+    await press(page, page.locator('[data-test="shop-detail-close"]'));
+    await page.locator("#modal.show").waitFor({ state: "hidden" });
+  }
   await press(page, page.locator('[data-test="shop-checkout"]'));
   await page.waitForFunction((before) => window.__remake.state.money < before, before);
   after = await measureShop(page);

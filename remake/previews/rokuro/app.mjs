@@ -20,6 +20,7 @@ import { drawOverlay, surface, POV_ART } from './pov.mjs';
 import { createSfx } from './sfx.mjs';
 import { drawGuide } from './guide-diagram.mjs';
 import { prepareFinishing, drawFinishing, drawKiln, PUNCH_START, PUNCH_COMPLETE, FINISH_STILLS, FINISH_SOUND_CUES } from './finish-drawing.mjs';
+import { createFiredViewer } from './fired-view.mjs';
 
 const params = new URLSearchParams(location.search);
 const embedded = params.get('embed') === '1' && window.parent !== window;
@@ -38,8 +39,11 @@ const tell = message => { try { if (embedded) window.parent.postMessage(message,
 
 const $ = id => document.getElementById(id);
 const board = $('board'), canvas = $('wheel'), ctx = canvas.getContext('2d');
+const firedViewer = createFiredViewer($('res-fired'), $('res-turn'), $('res-art'));
 // 立体の土と盤（WebGL）。使えない時（?gl=0 も）は 2D の描き方だけで描く
-let gl3d = params.get('gl') === '0' ? null : createGL($('clay3d'), { texture: ART.clay, full: fullQuality });
+let gl3d = params.get('gl') === '0' ? null : createGL($('clay3d'), {
+  texture: ART.clay, full: fullQuality, onMaterialReady: scheduleFrame,
+});
 const night = params.get('time') === 'night';
 const IMG = '../../img/';
 const art = name => `${IMG}ui/making/${name.replace(/\.png$/, '.webp')}`;
@@ -425,6 +429,7 @@ function updateUI() {
 function updateHeatArt() {
   const eased = heatLevel * heatLevel * (3 - 2 * heatLevel);
   $('res-art').style.setProperty('--heat', eased.toFixed(3));
+  firedViewer.setHeat(eased);
 }
 
 function finishHeatChange() {
@@ -730,6 +735,7 @@ function startFinishing() {
   for (const region of guideBackground) region.inert = true;
   $('res-cool').src = art(lastResult.hagal.art.cool);
   $('res-hot').src = art(lastResult.hagal.art.hot);
+  firedViewer.show(lastResult.shape);
   $('finishing').dataset.finishingStage = 'holes';
   $('finish-caption').textContent = '半乾きの土';
   $('finish-scene').setAttribute('aria-label', '半乾きの器の底に、筒状の道具を通して通気穴を開ける');
@@ -758,7 +764,7 @@ function finishFrame(now) {
       sfx.play('kiln');
     }
     const kiln = reduced ? 0.6 : Math.min(1, kilnElapsed / KILN_DURATION);
-    setOnce('kilnPicture', kiln, value => drawKiln($('finish-scene'), value, $('res-cool'), reduced));
+    setOnce('kilnPicture', kiln, value => drawKiln($('finish-scene'), value, $('res-cool'), reduced, firedViewer.atlas));
     if (kilnElapsed >= KILN_DURATION) showResult();
     else scheduleFrame();
     return;

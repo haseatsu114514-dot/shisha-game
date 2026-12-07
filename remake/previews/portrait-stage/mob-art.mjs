@@ -1,13 +1,16 @@
 // 店番の顔アイコンと、見た目から分かる客の呼び名。店・絵のID・番号を既存のファイル名に合わせる。
 // 出典と作り方は asset_sources/ui/portrait-stage-mobs-20261127/README.md。
 import { imgFileUrl } from "../../js/core/img-file.js";
+import { weightedGuest } from "../../js/daily/floor-guest-draw.js";
+
+const VARIANT_WEIGHTS = [12, 11, 10, 9];
 
 function portraits(venue, groups) {
   return Object.fromEntries(Object.entries(groups).map(([kind, names]) => [
     kind,
     names.map((name, index) => {
       const file = `${venue}-${kind}-${index + 1}`;
-      return { name, idle: `${file}.webp`, happy: `${file}-happy.webp` };
+      return { id: file, name, weight: VARIANT_WEIGHTS[index] ?? 9, idle: `${file}.webp` };
     }),
   ]));
 }
@@ -55,13 +58,13 @@ export const MOB_ART = {
 };
 
 /** 営業の種と客IDで、今までと同じ顔のパターンを選ぶ。呼び名もその顔に揃える。 */
-export function mobPortrait(venue, seed, guest) {
+export function mobPortrait(venue, seed, guest, seen) {
   if (!guest || guest.charId) return null;
   const list = MOB_ART[venue]?.[guest.art || guest.kind];
   if (!list?.length) return null;
   let hash = 2166136261;
   for (const ch of `${seed}/${guest.id}`) hash = Math.imul(hash ^ ch.charCodeAt(0), 16777619);
-  return list[(hash >>> 0) % list.length];
+  return weightedGuest(list, (hash >>> 0) / 4294967296, ({ id, weight }) => seen && !Object.hasOwn(seen, id) ? weight * 2 : weight);
 }
 
 const MOB_DIR = new URL("../previews/portrait-stage/img/mob/", imgFileUrl(""));
@@ -77,8 +80,16 @@ const UNUSUAL_MOB_ART = Object.freeze({
   paper_crown: "paper-crown",
 });
 
-// 店をまたいで使う、たまに来る客の表情差分。
-export function unusualMobUrl(id, happy = false) {
+// 店をまたいで使う、たまに来る客の顔（全員1枚。#4990 で表情差分は廃止）。
+export function unusualMobUrl(id) {
   const name = UNUSUAL_MOB_ART[id];
-  return name ? mobUrl(`${name}${happy ? "-happy" : ""}.webp`) : null;
+  return name ? mobUrl(`${name}.webp`) : null;
+}
+
+/** 名前を変えても、来店図鑑では同じ客として扱う。 */
+export function floorGuestVisit(venue, seed, guest, seen) {
+  if (guest.charId) return { id: `named:${guest.charId}`, name: guest.name };
+  const unusual = UNUSUAL_MOB_ART[guest.art];
+  if (unusual) return { id: unusual, name: guest.name };
+  return mobPortrait(venue, seed, guest, seen);
 }

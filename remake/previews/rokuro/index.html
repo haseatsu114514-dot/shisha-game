@@ -105,9 +105,16 @@
   <section id="result" class="card result" aria-label="焼き上がり見本" hidden>
     <p class="res-title" aria-hidden="true">焼き上がり見本</p>
     <div class="res-hero">
-      <div class="res-art" id="res-art" role="img" aria-label="温度で釉薬の色が変わるハガル">
-        <i class="burst" aria-hidden="true"></i><i class="heat-glow" aria-hidden="true"></i>
-        <img class="cool" id="res-cool" alt=""><img class="hot" id="res-hot" alt="">
+      <div class="res-art" id="res-art">
+        <div class="res-image" role="img" aria-label="温度で釉薬の色が変わるハガル">
+          <i class="burst" aria-hidden="true"></i><i class="heat-glow" aria-hidden="true"></i>
+          <img class="cool" id="res-cool" alt=""><img class="hot" id="res-hot" alt="">
+          <canvas id="res-fired" width="288" height="288" hidden></canvas>
+        </div>
+        <div class="res-turn" id="res-turn" role="group" aria-label="ハガルを回して見る" hidden>
+          <button type="button" data-turn="-1" aria-label="左に回す" aria-controls="res-fired"><span aria-hidden="true">‹</span></button>
+          <button type="button" data-turn="1" aria-label="右に回す" aria-controls="res-fired"><span aria-hidden="true">›</span></button>
+        </div>
       </div>
       <div class="res-details">
         <p class="res-tier" id="res-tier"><b id="res-tier-name"></b><span id="res-tier-text"></span></p>

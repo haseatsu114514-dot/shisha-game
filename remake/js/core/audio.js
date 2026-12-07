@@ -247,6 +247,25 @@ function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 0 } = {
   return voice;
 }
 
+// 裏口の声。録音2種と短い呼び声・トリル・喉鳴りを、その猫の音域で鳴らす。
+export function createTetsukoVoices() {
+  const files = ["cat_mew_01.wav", "cat_mew_02.wav", "tetsuko/chirrup.wav", "tetsuko/trill.wav", "tetsuko/rumble.wav"];
+  const previous = new Map();
+  let current = null, request = 0;
+  const stop = () => { request++; current?.stop(.06); current = null; };
+  return { stop, async play(id, calls, pitch) {
+    if (!seEnabled()) return;
+    const last = previous.get(id);
+    const choices = calls.filter(index => index !== last);
+    const index = choices[Math.floor(Math.random() * choices.length)] ?? calls[0];
+    const file = files[index];
+    const ticket = ++request;
+    if (!await loadSeBuffer(file) || ticket !== request || !seEnabled()) return;
+    previous.set(id, index); current?.stop(.06);
+    current = recordedVoice(file, { gain: .75, rate: pitch * (.96 + Math.random() * .08) });
+  } };
+}
+
 // 次の昇格や作業台の終了時に、直前のコールと読み込み待ちを打ち切る。
 export function createCraftRankCue() {
   let request = 0, voice = null;
@@ -869,6 +888,13 @@ export const SE = {
   // ラクダレース: 自分のラクダの一完歩ごとの蹄（低く短く。速く走るほど詰まって聞こえる）。
   hoof: () => { tone({ freq: 96, to: 52, type: "sine", dur: 0.08, vol: 0.11 }); noise({ dur: 0.04, vol: 0.04, filter: 600 }); },
   hit: () => { tone({ freq: 140, to: 60, type: "sine", dur: 0.2, vol: 0.3 }); noise({ dur: 0.12, vol: 0.12, filter: 900 }); },
+  // 暴走マスで止まった時（#4993）。音程がバラバラに跳ねてから落ちる「やっちゃった」音。
+  runaway: () => {
+    [880, 340, 1240, 260, 720, 180].forEach((freq, i) =>
+      tone({ freq, type: "square", dur: 0.07, vol: 0.09, delay: i * 0.07 }));
+    tone({ freq: 160, to: 48, type: "sawtooth", dur: 0.34, vol: 0.16, delay: 0.42 });
+    noise({ dur: 0.18, vol: 0.1, filter: 700, delay: 0.42 });
+  },
   // 蒸らし専用。切断は硬く、被弾は低く、かすりは短い高音。
   steamSlash: (hit, tier = 0) => {
     if (!seEnabled() || rotateHeld) return;
@@ -1633,9 +1659,10 @@ export function playBgm(key) {
     if (cached) preparedBgm.delete(url);
     if (prepared && prepared === preparedContinue) preparedContinue = null;
     if (key === "bgm_continue_urgent" && prepared && prepared.audio.readyState < 3) {
+      releasePacked(prepared.audio.src);
       prepared.audio.removeAttribute("src"); prepared.audio.load();
       synthStop = startSynth(SYNTH_FALLBACK[key]);
-      return; // 外部曲を待っている間に、20秒のカウントだけ進ませない。
+      return; // 音源を待っている間に、20秒のカウントだけ進ませない。
     }
     const a = prepared?.audio || (packed ? new Audio() : new Audio(url));
     a.preload = "auto";
@@ -1643,7 +1670,7 @@ export function playBgm(key) {
     a.loop = true;
     a.volume = 0;
     resetBgmTempo();
-    a.playbackRate = key === "bgm_continue_urgent" ? 1.08 : 1; // EMGコール(BPM115)を少しだけ高速化
+    a.playbackRate = key === "bgm_continue_urgent" && !packed ? 1.08 : 1; // EMGコールの速度補正
     a.preservesPitch = keepBgmPitch(key);
     currentEl = a;
     const fallBackContinue = () => {

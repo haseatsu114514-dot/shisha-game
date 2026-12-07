@@ -15,6 +15,7 @@ for (const chapter of [4, 5]) {
     showScreen: (name, root) => calls.push({ name, root }),
     createChapterMenu: () => owner => calls.push({ menuOwner: owner }),
     chapterFourProgress: () => ({ read: {} }), chapterFiveCreditsPending: () => creditsPending,
+    chapterFiveProgress: () => ({ secondCup: null, read: {} }),
     canReflect: () => true, save: () => calls.push("auto-save") };
   const context = vm.createContext({ console, location: { reload: () => calls.push("title-reload") } });
   const source = readFileSync(new URL(`../js/chapters/ch${chapter}.js`, import.meta.url), "utf8");

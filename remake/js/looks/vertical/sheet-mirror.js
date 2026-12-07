@@ -195,13 +195,16 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {}, affinitySlots
         setAttr(node, "disabled", !!src.disabled || src.getAttribute("aria-disabled") === "true");
         setAttr(node, "value", src.getAttribute("value"));
         const list = children(src);
-        // 絵文字だけのボタン（ミュートの切り替えなど）は、名前（aria-label）を文字で出す
+        // 絵文字だけのボタンは、名前（aria-label）を文字で出す。押した状態を持つトグル（ミュートなど）は
+        // 名前が行の見出しと重なるので、ほかのトグルと同じ ON/OFF で今の状態を出す（#4871）
         const hasText = list.some((child) => (child.textContent || "").trim() || child.localName === "img" || child.querySelector?.("img"));
+        const pressed = src.getAttribute("aria-pressed");
+        const toggle = !hasText && (pressed === "true" || pressed === "false");
         if (!hasText) {
-          const name = clean(src.getAttribute("aria-label") || src.title || "");
+          const name = toggle ? (pressed === "true" ? "ON" : "OFF") : clean(src.getAttribute("aria-label") || src.title || "");
           if (name) list.push(labelNode(node, name));
         }
-        setAttr(node, "aria-label", src.getAttribute("aria-label") && hasText ? clean(src.getAttribute("aria-label")) : null);
+        setAttr(node, "aria-label", src.getAttribute("aria-label") && (hasText || toggle) ? clean(src.getAttribute("aria-label")) : null);
         setChildren(node, list);
         return;
       }
@@ -286,6 +289,7 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {}, affinitySlots
         if (node.style.getPropertyValue("--crop-ar") !== ar) node.style.setProperty("--crop-ar", ar);
         const pic = node.firstElementChild;
         if (pic.getAttribute("src") !== url) pic.src = url;
+        if (pic.style.filter !== src.style.filter) pic.style.filter = src.style.filter;
         const pct = (v, total) => `${Math.round(v / total * 10000) / 100}%`;
         const place = { left: pct(part.x, part.w), top: pct(part.y, part.h), width: pct(part.iw, part.w), height: pct(part.ih, part.h) };
         for (const [key, value] of Object.entries(place)) if (pic.style[key] !== value) pic.style[key] = value;

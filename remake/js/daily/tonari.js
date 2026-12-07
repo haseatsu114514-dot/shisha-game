@@ -1,9 +1,12 @@
+import { shareCatSouvenir } from "./tetsuko-souvenirs.js";
 import { floorShiftBasePay, floorShiftPay, floorCommissionPercent } from "../core/shift-pay.js";
 import { CHARM_BONUS } from "../core/stat-step-tables.js";
 import { chapterFeatureEnabled } from "../core/chapter-features.js";
 import { callingSalesBonus, growthFloorPerks } from "../core/growth-effects.js";
 import { on } from "../core/bus.js";
 import { grantAward } from "../core/awards.js";
+import { readGalleryProgress } from "../core/gallery-progress.js";
+import { namedGuestWeight, weightedGuest } from "./floor-guest-draw.js";
 import { staffFlavors, staffStock } from "../core/flavor-mastery.js";
 // tonari（バイト先）: 客として一服／シフトに入る（昼から夜まで店番＝フロア営業→シフト後にスミさん）。
 // シーシャ作りの練習は店の練習イベントで行う（#783）。chooseDrill は第1章の準備イベントで使う。
@@ -134,6 +137,8 @@ export async function tonariCustomer({ signal = null } = {}) {
     addStamina(-16);
     const greeting = await play(state.slot === 0 ? "venue_tonari_day" : "venue_tonari_night", { bg: TONARI_BG, signal });
     if (!live() || !greeting || greeting.cancelled) return false;
+    await shareCatSouvenir("sumi", { bg: TONARI_BG, signal });
+    if (!live()) return false;
     // 出発前のひよりの送り出し（#3097 PR-I）は、つむぎの新しい話を読む来店では次の対面へ残す（一来店に一本）
     await meetHiyoriAtTonari({ prepTalk: !(tsumugiAtTonari(state) && hasNewStory("tsumugi")) });
     if (!live()) return false;
@@ -350,6 +355,8 @@ async function makanaiPractice(owner, signal) {
 async function afterShift(owner, signal) {
   const current = () => state === owner && !signal.aborted;
   if (!await afterShiftSumiTalk(owner, signal) || !current()) return false;
+  await shareCatSouvenir("sumi", { bg: TONARI_BG, signal });
+  if (!current()) return false;
   const pickAfter = await afterShiftMenu(owner, signal);
   if (!pickAfter || !current()) return false;
   let result;
@@ -483,7 +490,9 @@ function floorVisitor(owner, seed, nights, visitors, bonus) {
   if (nights < 1 || !visitors) return null;
   const able = Object.values(visitors).filter((v) => v.chapters.includes(owner.chapter) && owner.met?.[v.id] && affinityLevel(v.id) >= 1);
   const roll = ((seed >>> 5) ^ Math.imul((owner.day || 0) + 1, 0x9e3779b1)) >>> 0;
-  return able.length && roll % 100 < 20 + bonus ? able[(roll >>> 8) % able.length].id : null;
+  if (!able.length || roll % 100 >= 20 + bonus) return null;
+  const { floorGuests } = readGalleryProgress();
+  return weightedGuest(able, (roll >>> 8) / 16777216, ({ id }) => namedGuestWeight(id, floorGuests)).id;
 }
 const loadFloorView = () => import("./tonari-floor-view.js");
 /** チュートリアル（スミさんが横について一通りやらせる・TFL64）。飛ばしても済んだことにする。中断・LOAD は false。 */

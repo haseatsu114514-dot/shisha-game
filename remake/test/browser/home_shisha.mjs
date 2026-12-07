@@ -1,4 +1,6 @@
 // 家の一服を実DOMで操作し、葉・体力・能力端数と保存復帰を検証する。
+// 起動: python3 remake/tools/serve_preview.py --port 8123 --test-source-stage
+// 原本の舞台を操作する回帰。通常プレビューの縦画面では、写しが原本のタブを覆う。
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { suite, assertFits, storageSnapshot } from "./support.mjs";
@@ -179,7 +181,8 @@ await suite("home-shisha", async check => {
       assert.match(await page.locator(".home-shisha-dialog").innerText(), /寝る前の家シーシャ/);
       assert.doesNotMatch(await page.locator(".home-shisha-dialog").innerText(), /体力\s*[+＋−-]?\d/);
       assert.match(await page.locator(".home-shisha-dialog").innerText(), /体力を使う/);
-      assert.doesNotMatch(await page.locator(".home-shisha-dialog").innerText(), /大きく減る|配合/);
+      assert.doesNotMatch(await page.locator(".home-shisha-dialog").innerText(), /大きく減る/);
+      assert.match(await page.locator(".home-shisha-dialog").innerText(), /配合だけ|作りパートまで/);
       await hit("home-shisha-mix");
       await hit("home-plus-lemon"); await hit("home-mix-cancel"); await hit("home-shisha-skip");
       await page.waitForFunction(() => homeDone === false);

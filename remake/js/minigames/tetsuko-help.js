@@ -21,7 +21,7 @@ export const HELP = Object.freeze([
     Object.freeze({ icon: "watch", name: "見守る", text: "何もしないでいると、隣で見守ったことになる。" }),
   ]) }),
   Object.freeze({ title: "上の道具", rows: Object.freeze([
-    Object.freeze({ icon: "photo", name: "撮影", text: "ハートが3つあると、しぐさを撮らせてくれる。" }),
+    Object.freeze({ icon: "photo", name: "撮影", text: "てつこはハート3つで撮れる。黒猫は直接タップ。" }),
     Object.freeze({ icon: "decor", name: "もようがえ", text: "物を置く。置いた物は、タップでてつこを誘える。" }),
     Object.freeze({ icon: "book", name: "てつこ手帳", text: "しぐさと写真が残る。探すしぐさも選べる。" }),
     Object.freeze({ icon: "back", name: "帰る", text: "遊びを切り上げて裏口を出る。" }),
@@ -30,23 +30,36 @@ export const HELP = Object.freeze([
 
 export const HELP_NOTE = "なかよしは次の日に引き継がれる。節目で、てつこが何かを置いていく。";
 
+export const VISITOR_HELP = Object.freeze({
+  open: Object.freeze({ title: "裏口の猫", rows: Object.freeze([
+    Object.freeze({ id: "friends", icon: "paw", name: "猫たち", text: "てつこの風格に引かれ、小物やなかよしで猫が遊びに来る。" }),
+  ]) }),
+  known: Object.freeze({ title: "裏口の猫", rows: Object.freeze([
+    Object.freeze({ id: "friends", icon: "paw", name: "猫たち", text: "好きな小物や、なかよしで来やすい。タップして見よう。" }),
+    Object.freeze({ id: "food", icon: "treat", name: "明日のごはん", text: "帰りにごはんを置くと、次の日に猫が来やすい。" }),
+  ]) }),
+});
+
 /**
  * 「？」の中身を作る（DOM は呼び出し側の el で作る）。
  * @param {object} p
  * @param {Function} p.el core/util.js の el
  * @param {(name: string) => string} p.icon アイコンの SVG 文字列（tetsuko-time.js の icon）
  * @param {string} [p.mood] 今日のてつこ（画面には気分のしるしだけ出すので、文はここで読める）
+ * @param {boolean|"open"} [p.visitors] 裏口の猫の案内（false: まだ／"open": 解禁後・初来客前／true: 初来客後）
  * @param {() => void} [p.onReplay] 縦画面のチュートリアルをもう一度見る
  * @param {() => void} p.onClose 閉じる
  */
-export function helpCard({ el, icon, mood = "", onReplay, onClose }) {
+export function helpCard({ el, icon, mood = "", visitors = false, onReplay, onClose }) {
+  const extra = visitors === "open" ? VISITOR_HELP.open : visitors ? VISITOR_HELP.known : null;
+  const groups = extra ? [...HELP, extra] : HELP;
   return el("div.tt-help-card", [
     el("header.tt-help-head", [el("h3", { text: HELP_TITLE }), mood ? el("p.tt-help-mood", { dataset: { test: "tetsuko-help-mood" }, text: mood }) : null,
       onReplay ? el("button.btn.small.tt-help-replay", { type: "button", text: "説明を聞く", dataset: { test: "tetsuko-help-replay" }, onclick: onReplay }) : null,
     ]),
-    el("div.tt-help-groups", HELP.map(group => el("section.tt-help-group", [
+    el("div.tt-help-groups", groups.map(group => el("section.tt-help-group", [
       el("h4", { text: group.title }),
-      el("ul.tt-help-rows", group.rows.map(row => el("li.tt-help-row", { dataset: { test: `tetsuko-help-${row.icon}` } }, [
+      el("ul.tt-help-rows", group.rows.map(row => el("li.tt-help-row", { dataset: { test: `tetsuko-help-${row.id || row.icon}` } }, [
         el("span.tt-help-ico", { html: icon(row.icon) }), el("b.tt-help-name", { text: row.name }), el("span.tt-help-text", { text: row.text }),
       ]))),
     ]))),

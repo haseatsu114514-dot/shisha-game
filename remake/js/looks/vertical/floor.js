@@ -12,10 +12,13 @@ import { esc, plain, ICONS, icon } from "./stage-kit.js";
 import { paginateForBox } from "../../vn/layout.js";
 import { floorResult } from "../../daily/tonari-floor-model.js";
 import { state } from "../../core/state.js";
+import { DB } from "../../core/data.js";
+import { hasMetCharacter } from "../../core/title-art-unlock.js";
 import { showScreen, clearScreen } from "../../core/ui.js";
 import { buildVersioned } from "../../core/asset-version.js";
 
 import { imgFileUrl } from "../../core/img-file.js";
+import { readGalleryProgress, recordFloorGuest } from "../../core/gallery-progress.js";
 
 const STAGE_DIR = new URL("../previews/portrait-stage/", imgFileUrl(""));
 const SHEETS = ["style.css", "floor.css"];
@@ -101,6 +104,10 @@ export async function runVerticalFloor({
       el, fixed: false, extOpts: {},
       loadRep: (id) => floorRep(owner, id),
       saveRep: (id, rep) => { pendingRep = { id, rep }; },
+      seenGuests: readGalleryProgress().floorGuests,
+      // 登場カットインの名簿は、カットイン本体と同じキャラ定義（data/characters.json）。
+      isKnownCutInGuest: (id) => !!DB.characters[id]?.intro_cutin && hasMetCharacter(owner, id),
+      onArrival: ({ id, name }) => { if (state === owner && isCurrent()) recordFloorGuest(id, name); },
       onExtOption: () => {},
       onHowto: () => finish({ again: "tutorial" }),
       onTutorialDone: ({ skipped }) => finish({ tutorial: true, skipped: !!skipped }),
