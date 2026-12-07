@@ -105,6 +105,8 @@ export { LEAF_MAX } from "./flavor-life.js";
  * sideBias: 上げ・下げの吸いに一律で足す熱（少し温まりやすく）／harshAt: これより熱い一口で疲れる（緑上端〜危険帯の相対位置）
  */
 export const PULL_TUNING = { period: 1.1, lessonPeriod: 1.95, keepSlope: .18, sideBias: .015, harshAt: .76 };
+/** 虹に入っていて提供できるとき、スミさんの一言（縦画面の吹き出し）。ボタン名は縦の「提供」。#5010 */
+export const RAINBOW_FINISH_SAY = "「提供」で終えろ。一番だ";
 /** TH94・TH95: 吸い出し・熱管理とも一度に吸えるのは5回まで。左の赤い葉の持ちの右に、回数を5つの点で並べる。 */
 export const MAX_PULLS = 5;
 
@@ -133,7 +135,7 @@ const careHint = (afterSwap) => `立ち上げから吸われ続けた炭は消�
 const MODES = {
   pull: {
     store: "pull", title: "吸い出し", min: 2, safe: 3, drift: false, serveLabel: "提供する",
-    hint: "右の上げ吸いで温度を上げ、左の下げ吸いで下げる。中央のキープは左寄りで微減、右寄りで微増。雨の日は熱が入りにくいので、温度が下がったら上げ吸いを増やそう。吸い終えてから次の針を止めよう。緑は適温、白金は虹に近い適温だ。最適温を狙うなら、虹色の目盛りに針を止めろ。蒸らしで被弾すると暴走マスが生まれる。止めると温度が乱れ、葉が傷む。吸えるのは5回までだ。低めと高めで表情が変わる葉もある。蒸らしで集中できたほど針はゆっくり動く",
+    hint: "右の上げ吸いで温度を上げ、左の下げ吸いで下げる。中央のキープは左寄りで微減、右寄りで微増。雨の日は熱が入りにくいので、温度が下がったら上げ吸いを増やそう。吸い終えてから次の針を止めよう。緑は適温、白金は虹に近い適温だ。最適温を狙うなら、虹色の目盛りに針を止めろ。虹に入ったら「提供」で終えろ。一番だ。蒸らしで被弾すると暴走マスが生まれる。止めると温度が乱れ、葉が傷む。吸えるのは5回までだ。低めと高めで表情が変わる葉もある。蒸らしで集中できたほど針はゆっくり動く",
     start: startTemp, focus: pullFocusFromSteam,
   },
   care: {
@@ -501,6 +503,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     setFlag(serveStatus, "hidden", !drawing && remaining === 0);
     setFlag(serveBtn, "disabled", !running || drawing || finished || pulls < mode.min || !!failed);
     serveBtn.classList.toggle("lesson-serve-cue", pullLesson && !serveBtn.disabled && pulls === mode.min && isIdealTemperature(T, bands));
+    // 虹の中で提供できる間だけ、ボタンを軽く光らせる（もう一度虹を狙わなくていい、と分かるように）。
+    serveBtn.classList.toggle("rainbow-finish", mode.store === "pull" && !serveBtn.disabled && isRainbowTemperature(T, bands));
     setFlag(pullBtn, "disabled", !canPull);
     if (deepBtn) setFlag(deepBtn, "disabled", pullBtn.disabled);
   };
@@ -724,7 +728,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     setData(dial, "platinumStops", platinumStops.length ? JSON.stringify(platinumStops) : "");
     setData(dial, "runawayCells", runawayCells?.length ? JSON.stringify(runawayCells) : "");
     if (runawayCells?.length) setData(dial, "runawayDesign", design);
-    setData(dial, "rainbowTip", rainbow ? isRainbowTemperature(T, bands) ? "虹をキープ" : "虹を狙え" : platinumStops.length ? "虹まであと少し" : "");
+    const inRainbow = !!(rainbow && isRainbowTemperature(T, bands));
+    setData(dial, "rainbowTip", inRainbow && pulls >= mode.min ? RAINBOW_FINISH_SAY : inRainbow ? "虹をキープ" : rainbow ? "虹を狙え" : platinumStops.length ? "虹まであと少し" : "");
     setAttr(dial, "aria-label", "吸い出しのメーター" + (rainbow ? "。虹色の目盛りで針を止めると虹に届く" : "")
       + (platinumStops.length ? "。白金の目盛りは虹に近い適温" : ""));
   }
@@ -951,6 +956,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       const atIdeal = isIdealTemperature(T, bands);
       let advice = "";
       if (tutorial && pulls >= MAX_PULLS) advice = `吸うのはここまでだ。「${serveBtnLabel}」で次へ進もう`;
+      else if (pullLesson && isRainbowTemperature(T, bands) && pulls >= mode.min) advice = RAINBOW_FINISH_SAY;
       else if (pullLesson && pulls === mode.min) {
         advice = atIdeal ? `いい温度だ。「${serveBtnLabel}」を押せ` : `${mode.min}口吸ったぞ。温度を見て「${serveBtnLabel}」か、もう一口だ`;
         play.dataset.lessonAdvice = advice;

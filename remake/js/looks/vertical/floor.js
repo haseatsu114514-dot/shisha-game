@@ -12,6 +12,8 @@ import { esc, plain, ICONS, icon } from "./stage-kit.js";
 import { paginateForBox } from "../../vn/layout.js";
 import { floorResult } from "../../daily/tonari-floor-model.js";
 import { state } from "../../core/state.js";
+import { DB } from "../../core/data.js";
+import { hasMetCharacter } from "../../core/title-art-unlock.js";
 import { showScreen, clearScreen } from "../../core/ui.js";
 import { buildVersioned } from "../../core/asset-version.js";
 
@@ -103,6 +105,8 @@ export async function runVerticalFloor({
       loadRep: (id) => floorRep(owner, id),
       saveRep: (id, rep) => { pendingRep = { id, rep }; },
       seenGuests: readGalleryProgress().floorGuests,
+      // 登場カットインの名簿は、カットイン本体と同じキャラ定義（data/characters.json）。
+      isKnownCutInGuest: (id) => !!DB.characters[id]?.intro_cutin && hasMetCharacter(owner, id),
       onArrival: ({ id, name }) => { if (state === owner && isCurrent()) recordFloorGuest(id, name); },
       onExtOption: () => {},
       onHowto: () => finish({ again: "tutorial" }),

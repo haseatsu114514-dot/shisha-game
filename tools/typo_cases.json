@@ -38,5 +38,13 @@
     "file": "remake/js/daily/calendar.js",
     "issue": 4429,
     "note": "ゲーム内のサクッとジム利用後に出る体力警告の補足。"
+  },
+  {
+    "detect": "HMS",
+    "after": "HMD",
+    "type": "固有名詞の旧表記",
+    "file": "remake/js/core/purikura-doodle.js",
+    "issue": 4429,
+    "note": "プリクラのスタンプ名。熱管理の器具はHMDと書き、HMSとは書かない。内部IDの hms は表示しない。"
   }
 ]

@@ -343,8 +343,10 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-chip em.fire { right: auto; left: calc(-0.4 * var(--u)); border-radius: 50%; color: #fff8e4; text-shadow: 0 0 2px #2a1000, 0 0 3px #2a1000, 0 1px 1px #2a1000;
   background: center / 100% 100% no-repeat url(../img/ui/growth_board/badge_cost.webp), radial-gradient(circle at 50% 70%, #fff1b8, #ffb43c 55%, #e86a12); }
 .vt-chip { transition: translate .24s cubic-bezier(.3, 1.6, .5, 1), scale .24s cubic-bezier(.3, 1.6, .5, 1), background-color .15s, box-shadow .15s; }
-.vt-chip.vt-down { translate: 0 calc(.15 * var(--u)); scale: .96; background-color: #ffffff2b; box-shadow: inset 0 calc(.2 * var(--u)) calc(.45 * var(--u)) #08060a66;
+.vt-chip.vt-down { translate: 0 calc(.15 * var(--u)); scale: .96; box-shadow: inset 0 calc(.2 * var(--u)) calc(.45 * var(--u)) #08060a66;
   transition-duration: .06s; transition-timing-function: ease-out; }
+/* 地図の寄る／全体は押し込みだけ。選択中も押している間も色は替えない。 */
+.vt-chip.vt-down:not([data-id="wide"]) { background-color: #ffffff2b; }
 .vt-chip.on.vt-down { background-color: color-mix(in srgb, var(--ui) 82%, #08060a); }
 .vt-chip[disabled] { opacity: 0.45; }
 
@@ -1569,6 +1571,14 @@ body.reduce-shake .vt-ct-flash { display: none; }
 .vt-motion { position: fixed; left: 0; top: 0; z-index: 1000; width: 720px; height: 1280px; overflow: hidden; transform-origin: 0 0; pointer-events: none; font-family: var(--font); }
 .vt-motion:empty { visibility: hidden; }
 .vt-motion > * { pointer-events: auto; }
+/* 夜明けの絵を置く前に、切替直後や全画面表示でも縦の上窓の寸法を読めるようにする。 */
+:root:has(#vt-motion > .tr-dawn) :is(.vt-shell[hidden], .vt-shell[data-layout="full"] .vt-pic) { display: block; visibility: hidden; }
+#vt-motion > .tr-dawn.mo-portrait > .tr-dawn-pic {
+  inset: var(--dawn-pic-top, 0px) auto auto var(--dawn-pic-left, 0px);
+  width: var(--dawn-pic-width, 100%);
+  height: var(--dawn-pic-height, 100%);
+  background-position: 50% 40% !important; /* 横画面用に写した inline の位置より、縦の上窓に合わせる。 */
+}
 /* 入店の看板。720px の演出の舞台に合わせ、光の中で採用ロゴの台紙が立ち上がって店内へ抜ける。 */
 .vt-motion > .store-arrival { background: radial-gradient(circle at 50% 48%, #261c38d8, #0b0814ec 74%); pointer-events: none; }
 .vt-motion > .store-arrival .store-arrival-aura {
