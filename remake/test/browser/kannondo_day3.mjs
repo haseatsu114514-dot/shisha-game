@@ -27,7 +27,7 @@ async function fixture(page, { day = 3, slot = 0, weatherSeed = 4, earned = 0, f
       _delivery_batch_started: true, _delivery_report_done: true,
       _delivery_adam_done: true, _delivery_minto_done: true, _ev_salaryman: true,
       _tsumugi_contest_research: true, _met_tsumugi: true, _lime_contact_tsumugi: true,
-      _lime_tut: 1, _lime_opened: true });
+      _lime_tut: 1, _lime_opened: true, _intro_sumi: true });
     s.met.sumi = s.met.adam = s.met.naru = s.met.tsumugi = true;
     Object.assign(s.affinity, { tsumugi: 9 });
     s.contacts.push("tsumugi");
@@ -50,11 +50,17 @@ async function load(page, press) {
 
 async function readLinesToBoard(page, press) {
   await page.locator(intro).filter({ hasText: /観音堂/ }).waitFor();
-  for (const line of [/観音堂/, /三つの盤/]) {
+  // スミさんの導入を最後の「三つの盤」まで送る。場面を開いた直後の入力は捨てられるので、本文が変わるまで送る。
+  for (const line of [/観音堂まで来た/, /ここに来い/, /煙の匂いがしない/, /思い出せ/, /よみがえった/, /三つの盤/]) {
     await page.locator(intro).filter({ hasText: line }).waitFor();
-    // Skip/turbo is not used for the two new lines or the board.
     await page.locator("#vn.active .vn-next.show").waitFor();
-    await press("#vn.active .vn-box");
+    const before = await page.locator(intro).innerText();
+    for (let i = 0; i < 4; i++) {
+      await press("#vn.active .vn-box");
+      await page.waitForTimeout(80);
+      if (!(await page.locator(intro).count())) break;
+      if ((await page.locator(intro).innerText()) !== before) break;
+    }
   }
   await page.locator(board).waitFor();
 }
