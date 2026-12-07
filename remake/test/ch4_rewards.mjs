@@ -23,6 +23,10 @@ const values = {createChapterMenu: () => () => {},
   play: async () => ({ cancelled: cancel }),
   // 章末のグラフ（daily/status.js の chapterGrowthChart）。盤モード／旧しくみの描き分けと基準の扱いは growth_levelup.mjs の chapter-end-board-chart
   chapterGrowthChart: (value, size) => { comparisons.push({ value, size }); return node("svg"); },
+  // フレーバーカード（craft/flavor-card-share.js）。判定は本物と同じ意味、ボタンはこの検証では出さない
+  hasFlavorCardMix: mix => Object.values(mix || {}).some(grams => Number.isFinite(grams) && grams > 0),
+  flavorCardButton: () => null,
+  openFlavorCard: async () => {},
 };
 let source = fs.readFileSync(new URL("../js/chapters/ch4.js", import.meta.url), "utf8");
 source += '\nexport function testOwner(value) { session = value; }\nexport { readAndCommit, renderComplete };';
