@@ -167,6 +167,7 @@ export const pullView = {
           const text = source.querySelector(".btn-label")?.firstChild?.textContent || source.textContent;
           setText(label, kind === "pull-stop" ? "吸う" : kind === "pull-serve" && panel.dataset.step === "pull" ? SERVE_LABEL : text);
           button.classList.toggle("lesson-serve-cue", source.classList.contains("lesson-serve-cue"));
+          button.classList.toggle("rainbow-finish", source.classList.contains("rainbow-finish"));
           setAttr(button, "aria-label", text + (dots.children.length ? " " + count + "口" : ""));
           if (shownCount !== count) Array.from(dots.children).forEach((dot, i) => dot.classList.toggle("on", i < count));
           setFlag(button, "disabled", source.disabled);
