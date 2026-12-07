@@ -51,7 +51,7 @@ export const LEAVE_MS = { cut: 180, soft: 320, eyes: 180 };
 export const CUES = [
   { id: "2a", kind: "2a", dialogue: "ch2_tsumugi_color", speaker: "tsumugi", art: "downcast", text: "はい。……お水が要る顔でした" },
   // 序盤のアピール（#3660）は、台本に元からある「その顔」の行へ置き直した（CCR04。冒頭の「なんか、負けられないなあ」と、つむぎ初回の「……猫です」は外した）
-  { id: "2c", kind: "2c", dialogue: "ch1_adam_first", speaker: "adam", art: "flustered", text: "ふっ……その顔。ダブルアップルの魔力に堕ちたようだな" },
+  { id: "2c", kind: "2c", dialogue: "ch1_adam_first", speaker: "adam", art: "flustered", portraitWidth: 0.60, text: "ふっ……その顔。ダブルアップルの魔力に堕ちたようだな" },
   { id: "2c", kind: "2c", dialogue: "ch1_tsumugi_third", speaker: "tsumugi", art: "flustered", text: "……急に、そんな顔しないでください" },
   { id: "5", kind: "5", dialogue: "samechan_bond_finale", speaker: "hajime", art: "grateful", text: "大事に使います。ありがとうございます" },
   { id: "5b", kind: "5", dialogue: "ch1_sumi_bond_finale", speaker: "hajime", art: "grateful", text: "……ありがとうございます。大事に使います" },
@@ -141,6 +141,7 @@ export function createConversationCutin(layer, { document = globalThis.document,
     const kind = KINDS[cue.kind], f = FRAMES[kind.frame], poly = pts(f.poly);
     const n = div("vn-cutin");
     Object.assign(n.dataset, { cue: cue.id, kind: cue.kind, frame: kind.frame, enter: kind.enter, art: cue.art, still: String(!!still) });
+    if (cue.portraitWidth) n.dataset.portraitWidth = String(cue.portraitWidth);
     if (kind.tone) n.dataset.tone = kind.tone;
     Object.assign(n.style, { left: `${f.x}px`, top: `${f.y}px`, width: `${f.w}px`, height: `${f.h}px` });
     // 帯の中: 今の背景のぼかし → 夜紫の色 → 顔の後ろの淡い光 → 絵 → 下の影 → 出る時に一度だけ走る光
