@@ -721,8 +721,8 @@ function next() {
         // "brief": true はプチ修羅場の短い版
         gaze: () => gazeCutin(r.cast || (state.lovers || []).filter((id) => state.met?.[id]), { brief: line.brief === true }) }[line.id];
       if (!run) continue;
-      // 審査員紹介のカードは SKIP 中は出さない（同じデータは水入れ前の「審査員データ」で開ける）
-      if (line.id === "judge_card" && skipMode) continue;
+      // 審査員紹介のカードは SKIP 中と、カード以外を見る自動テストでは出さない（同じデータは水入れ前の「審査員データ」で開ける）
+      if (line.id === "judge_card" && (skipMode || vnTest.skipJudgeCard)) continue;
       if (line.id === "lime") {
         const key = `_lime_exchange_shown_${line.char_id}_${line.context || "work"}`;
         if (state.flags[key]) continue;
