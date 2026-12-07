@@ -203,9 +203,12 @@ function recoveryHarness() {
   assert.equal(nodes.size, 0, 'Remove before the caller can start VN');
 
   // 同じcallerが次にVNの素材を待っても、前段通知が重ならない。
+  // VN側の通知は1秒を超えた時だけ出す（2026-12-07: 開始直後の一瞬表示を無くすため）。
   const vnPending = defer();
   const vnWait = context.waitSceneAssets(vnPending.promise);
   await pause();
+  assert.equal(nodes.size, 0, 'VN preparation notice stays hidden under one second');
+  await new Promise(resolve => setTimeout(resolve, 600));
   assert.equal(nodes.size, 1);
   assert.equal([...nodes][0].dataset.test, 'vn-loading');
   vnPending.resolve();

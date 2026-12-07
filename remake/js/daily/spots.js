@@ -39,7 +39,7 @@ export const CHAR_STAT = { sumi: "technique", tsumugi: "sense", naru: "insight",
 
 // 固有会話の順番。特別回（常連回・総督回など）は関係ができた頃合いに一度だけ挟む
 export { VISIT_SEQ } from "../core/affinity-stages.js";
-import { VISIT_SEQ, visitStorySkipped } from "../core/affinity-stages.js";
+import { VISIT_SEQ, visitStorySkipped, visitStoryScene } from "../core/affinity-stages.js";
 const REPEAT_POOL = {
   // d（試し吸いの言葉・SPC09）は早めに読めるよう2番目に置く
   rio: ["ch1_rio_repeat", "ch1_rio_repeat_d", "ch1_rio_repeat_b", "ch1_rio_repeat_c"],
@@ -641,10 +641,13 @@ export async function visitChar(charId, { welcome = null, signal = null } = {}) 
       state.flags[`_talk_seen_${chapterTalk}`] = true;
       gainAffinity(charId, visitAffinity("talk"), affinityOptions);
     } else if (idx < seq.length && DB.dialogues[seq[idx]] && storyAvailable(seq[idx]) && !visitStorySkipped(state, charId, seq[idx])) {
-      const opts = DB.dialogues[seq[idx]].metadata?.bg ? {} : { bg };
+      // 冒頭で読んだ講座は、段階の同じ位置で続きの会話に替える（#4878）。台本が無ければ元の段階会話。
+      const swapped = visitStoryScene(state, charId, seq[idx]);
+      const scene = DB.dialogues[swapped]?.lines?.length ? swapped : seq[idx];
+      const opts = DB.dialogues[scene].metadata?.bg ? {} : { bg };
       // 試供品は完読で受領する。SKIPでは進行を確定せず、次回読み直せるようにする。
       if (charId === "rio" && seq[idx] === "ch1_rio_third") opts.cancelOnSkip = true;
-      if (!await read(seq[idx], opts)) return false;
+      if (!await read(scene, opts)) return false;
       state.story[charId] = idx + 1;
       gainAffinity(charId, visitAffinity("story"), affinityOptions);
       // 初回読了と通常獲得はここで確定する。後続の質問・勧誘の中断で保証だけを失わない。

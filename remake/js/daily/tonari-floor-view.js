@@ -187,11 +187,11 @@ export function runTonariFloor({
   const venueShuffle = floorVenueShuffleTime(state);
   const plan = floorPlan(state);
   // 客の絵は、どこでも「丸の中の顔」（全身は描かない）。本編の人物は顔アイコン
-  const artOf = (guest, { happy = false } = {}) => {
+  const artOf = (guest) => {
     const who = guest.charId === "minto" ? "oneesan" : guest.charId;
     const portrait = seenGuests && mobPortrait(v.id, seed, guest, seenGuests);
-    const face = who ? faceIconUrl(who) : unusualMobUrl(guest.art, happy) || (portrait && mobUrl(happy ? portrait.happy : portrait.idle));
-    if (!face) return guestArt(guest, { happy, art: guests });
+    const face = who ? faceIconUrl(who) : unusualMobUrl(guest.art) || (portrait && mobUrl(portrait.idle));
+    if (!face) return guestArt(guest, { art: guests });
     const img = el("img", { src: face, alt: "", decoding: "async", draggable: false });
     const node = el("span.tf-guest-art", { "aria-hidden": true, dataset: { party: 1 } }, [el("span.tf-person", { dataset: { i: 0, face: "true" } }, [img])]);
     img.addEventListener("error", () => node.replaceWith(guestArt(guest, { art: guests })), { once: true }); // 顔アイコンを読めない時は影絵で出す
@@ -260,7 +260,7 @@ export function runTonariFloor({
       ]);
       refs.spots.push({ root, seat, plate, bubble, who: seat.querySelector(".tf-who"), fx: root.querySelector(".tf-fx"),
         tagWant, tagReq, tagWho, tagFace, tagBar, tagCount, tagEmpty: bubble.querySelector(".tf-tag-empty"),
-        guestId: null, wantKey: "", reqKey: "", faceKey: "", countKey: "", happy: false });
+        guestId: null, wantKey: "", reqKey: "", faceKey: "", countKey: "" });
       spotsBox.append(root);
     });
     if (frontArt) spotsBox.append(el("img.tf-front", { src: frontArt, alt: "", decoding: "async", draggable: false, "aria-hidden": true }));
@@ -657,18 +657,14 @@ export function runTonariFloor({
       });
       spot.root.style.setProperty("--stay", stay.toFixed(3));
       spot.root.style.setProperty("--tf-mood-color", stageId ? MOOD[stageId].color : "#d9c6a4");
-      // 満足している客は、登録があれば笑顔の絵に替える（席に顔の丸が出る舞台だけ）
-      const happy = seated && !!guest && table.mood >= 85 && !!stageId;
-      if (spot.guestId !== (guest?.id || null) || spot.happy !== happy) {
-        if (spot.guestId !== (guest?.id || null)) {
-          spot.tagWho.replaceChildren(guest ? artOf(guest) : "");
-          spot.root.dataset.rare = String(!!guest?.charId);
-          spot.root.dataset.wish = guest?.order.wish || "";
-          spot.root.style.setProperty("--c", guest ? WISH[guest.order.wish].color : "transparent");
-        }
+      // 客の顔は全員1枚だけ（#4990 で表情差分は廃止。満足の様子は気分の色と印で出す）
+      if (spot.guestId !== (guest?.id || null)) {
+        spot.tagWho.replaceChildren(guest ? artOf(guest) : "");
+        spot.root.dataset.rare = String(!!guest?.charId);
+        spot.root.dataset.wish = guest?.order.wish || "";
+        spot.root.style.setProperty("--c", guest ? WISH[guest.order.wish].color : "transparent");
         spot.guestId = guest?.id || null;
-        spot.happy = happy;
-        spot.who.replaceChildren(guest ? artOf(guest, { happy }) : "");
+        spot.who.replaceChildren(guest ? artOf(guest) : "");
         spot.root.dataset.party = guest ? String(guest.party) : "";
       }
       // 帯: 注文待ちの間だけ、客の気分（色と印と名前）。出したあとは畳む（満足の顔と炭の残りだけを見せる）

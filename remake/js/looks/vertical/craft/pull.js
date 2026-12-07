@@ -26,6 +26,7 @@ export const pullView = {
     const pointer = el("div.vtc-pull-pointer", { "aria-hidden": "true",
       html: `<svg viewBox="${meterViewBox}">${meterNeedle}</svg>` });
     const gauge = el("div.vtc-pull-dial", [bands, pointer]);
+    const runawayAlert = el("div.vtc-runaway-alert", { role: "status", dataset: { test: "vt-pull-runaway-alert" } });
     const legend = el("div.vtc-pull-legend", [
       el("span", { text: "左ほど強く下げる" }),
       el("span", { text: "キープ" }),
@@ -34,7 +35,7 @@ export const pullView = {
     const life = el("span.vtc-pull-life", { role: "img" });
     let leafSignature = "", bandSignature = "", needleObserver, sourceNeedle = null, shownCount;
     const actions = el("div.vtc-pull-actions");
-    const ctrl = el("div.vtc-pull-controls", [legend, gauge, life, actions]);
+    const ctrl = el("div.vtc-pull-controls", [legend, runawayAlert, gauge, life, actions]);
     let panel, sourceBench, buttons = [], sourceDial, sourcePlay, layer, poseTimer;
     let lastDeg = "";
     const rotatePointer = (at) => {
@@ -131,15 +132,21 @@ export const pullView = {
           actions.replaceChildren(...buttons.map(item => item.button));
         }
         const bounds = [...dial.querySelectorAll(".pg-just")].flatMap(z => [Number(z.dataset.from), Number(z.dataset.to)]);
-        const { downEnd, keepEnd, rainbowStops, platinumStops, cellCount } = dial.parentElement.dataset;
+        const { downEnd, keepEnd, rainbowStops, platinumStops, runawayCells, runawayDesign, cellCount } = dial.parentElement.dataset;
+        const hits = Number(play.dataset.runawayHits || 0);
+        setText(runawayAlert, hits ? `蒸らし被弾 ${hits}回 → 暴走マス ${JSON.parse(runawayCells || "[]").length}個` : "");
+        if (runawayDesign) gauge.dataset.runawayDesign = runawayDesign;
+        else delete gauge.dataset.runawayDesign;
         const edges = [Number(downEnd), Number(keepEnd)];
-        const nextBands = String([...edges, ...bounds, rainbowStops, platinumStops, cellCount]);
+        const nextBands = String([...edges, ...bounds, rainbowStops, platinumStops, runawayCells, cellCount]);
         if (nextBands !== bandSignature) {
           bandSignature = nextBands;
           bands.innerHTML = meterHtml(bounds, false, edges, {
             cellCount: Number(cellCount),
             rainbowStops: rainbowStops ? JSON.parse(rainbowStops) : [],
             platinumStops: platinumStops ? JSON.parse(platinumStops) : [],
+            runawayCells: runawayCells ? JSON.parse(runawayCells) : [],
+            runawayDesign: runawayDesign || "a",
           });
         }
         const leaves = play.querySelector(".leaf-icon");
@@ -160,6 +167,7 @@ export const pullView = {
           const text = source.querySelector(".btn-label")?.firstChild?.textContent || source.textContent;
           setText(label, kind === "pull-stop" ? "吸う" : kind === "pull-serve" && panel.dataset.step === "pull" ? SERVE_LABEL : text);
           button.classList.toggle("lesson-serve-cue", source.classList.contains("lesson-serve-cue"));
+          button.classList.toggle("rainbow-finish", source.classList.contains("rainbow-finish"));
           setAttr(button, "aria-label", text + (dots.children.length ? " " + count + "口" : ""));
           if (shownCount !== count) Array.from(dots.children).forEach((dot, i) => dot.classList.toggle("on", i < count));
           setFlag(button, "disabled", source.disabled);

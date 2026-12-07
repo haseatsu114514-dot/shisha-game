@@ -22,6 +22,14 @@ const CH1_TOURNAMENT_WIDE_OPENERS = new Set([
   "ch1_tournament_r3_end",
   "remake_round4_end",
 ]);
+
+export function dialogueBackgroundOptions() {
+  const dialogueId = activeDialogueId();
+  // 提供と二回の調整の直後は、場面を開く行で舞台の四台を見せる。
+  const wideTournamentStage = CH1_TOURNAMENT_WIDE_OPENERS.has(dialogueId) && isActiveDialogueLine(0);
+  return { dialogueId, wideTournamentStage };
+}
+
 /** 人物の色（登場カットインの色を少し明るくした物）。会話の名前の線・送りの印・返事の光に使う。 */
 export function accentOf(id) {
   const color = DB.manifest?.introArt?.[id]?.color || DB.characters?.[id]?.intro_cutin?.color;
@@ -249,12 +257,10 @@ export function createTalkScene(frame) {
     const box = document.querySelector("#vn .vn-box");
     if (!box) return;
     // 上の絵: 背景と立ち絵（一枚絵の間は一枚絵だけ）
-    const dialogueId = activeDialogueId();
-    // 提供と二回の調整の直後は、場面を開く行で舞台の四台を見せる。
-    const wideTournamentStage = CH1_TOURNAMENT_WIDE_OPENERS.has(dialogueId) && isActiveDialogueLine(0);
-    const url = mirrorBackground(bg, { dialogueId, wideTournamentStage });
+    const background = dialogueBackgroundOptions();
+    const url = mirrorBackground(bg, background);
     frame.setAmbient(url);
-    syncCg(wideTournamentStage);
+    syncCg(background.wideTournamentStage);
     const diagramOn = syncDiagram();
     syncCutin();
     const speaking = layoutActors();

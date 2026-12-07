@@ -888,6 +888,13 @@ export const SE = {
   // ラクダレース: 自分のラクダの一完歩ごとの蹄（低く短く。速く走るほど詰まって聞こえる）。
   hoof: () => { tone({ freq: 96, to: 52, type: "sine", dur: 0.08, vol: 0.11 }); noise({ dur: 0.04, vol: 0.04, filter: 600 }); },
   hit: () => { tone({ freq: 140, to: 60, type: "sine", dur: 0.2, vol: 0.3 }); noise({ dur: 0.12, vol: 0.12, filter: 900 }); },
+  // 暴走マスで止まった時（#4993）。音程がバラバラに跳ねてから落ちる「やっちゃった」音。
+  runaway: () => {
+    [880, 340, 1240, 260, 720, 180].forEach((freq, i) =>
+      tone({ freq, type: "square", dur: 0.07, vol: 0.09, delay: i * 0.07 }));
+    tone({ freq: 160, to: 48, type: "sawtooth", dur: 0.34, vol: 0.16, delay: 0.42 });
+    noise({ dur: 0.18, vol: 0.1, filter: 700, delay: 0.42 });
+  },
   // 蒸らし専用。切断は硬く、被弾は低く、かすりは短い高音。
   steamSlash: (hit, tier = 0) => {
     if (!seEnabled() || rotateHeld) return;

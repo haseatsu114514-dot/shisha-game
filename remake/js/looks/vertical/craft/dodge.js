@@ -2,7 +2,7 @@
 import { el } from "../../../core/util.js";
 import { portraitTools } from "./art.js";
 
-const GUIDE_SPOTS = [["白丸", "core"], ["リフレッシュ", "refresh"], ["精密", "precision"], ["スティック", "pad"]];
+const GUIDE_SPOTS = [["白丸", "core"], ["リフレッシュ", "refresh"], ["精密", "precision"], ["スティック", "pad"], ["ハート", "core"]];
 
 export const dodgeView = {
   id: "dodge", step: "steam",

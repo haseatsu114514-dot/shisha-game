@@ -10,7 +10,7 @@ function portraits(venue, groups) {
     kind,
     names.map((name, index) => {
       const file = `${venue}-${kind}-${index + 1}`;
-      return { id: file, name, weight: VARIANT_WEIGHTS[index] ?? 9, idle: `${file}.webp`, happy: `${file}-happy.webp` };
+      return { id: file, name, weight: VARIANT_WEIGHTS[index] ?? 9, idle: `${file}.webp` };
     }),
   ]));
 }
@@ -80,10 +80,10 @@ const UNUSUAL_MOB_ART = Object.freeze({
   paper_crown: "paper-crown",
 });
 
-// 店をまたいで使う、たまに来る客の表情差分。
-export function unusualMobUrl(id, happy = false) {
+// 店をまたいで使う、たまに来る客の顔（全員1枚。#4990 で表情差分は廃止）。
+export function unusualMobUrl(id) {
   const name = UNUSUAL_MOB_ART[id];
-  return name ? mobUrl(`${name}${happy ? "-happy" : ""}.webp`) : null;
+  return name ? mobUrl(`${name}.webp`) : null;
 }
 
 /** 名前を変えても、来店図鑑では同じ客として扱う。 */

@@ -1109,11 +1109,11 @@ await suite("tonari-floor", async (check) => {
       await until("s.tables[3].phase === 'enjoy'", [4]);
       assert.equal(await page.locator('.tf-spot[data-id="4"]').getAttribute("data-served"), "true");
       assert.equal(await page.locator('.tf-spot[data-id="4"] .tf-prop img').count(), 1, "卓の上の一台が出る");
-      // 大満足になると、登録があれば笑顔の絵に替わる
+      // 大満足になっても、顔の絵は替わらない（全員1枚。#4990 で表情差分は廃止）
       await api((a) => { a.state().tables[3].mood = 50; a.tick(1); });
       const idle = await page.locator('.tf-spot[data-id="4"] .tf-who img').first().getAttribute("src");
       await api((a) => { a.state().tables[3].mood = 95; a.tick(1); });
-      assert.notEqual(await page.locator('.tf-spot[data-id="4"] .tf-who img').first().getAttribute("src"), idle);
+      assert.equal(await page.locator('.tf-spot[data-id="4"] .tf-who img').first().getAttribute("src"), idle);
       await page.screenshot({ path: `${shots}/tonari-floor-${platform}-seated.png` }).catch(() => {});
     }, options);
   }

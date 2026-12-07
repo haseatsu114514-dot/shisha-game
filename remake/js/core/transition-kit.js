@@ -100,12 +100,6 @@ export async function openLeaf(node) {
   await move(win.hole, [{ transform: "scale(0)" }, { transform: "scale(1.2)" }], 380, { easing: EASE.out });
 }
 
-/** 新しい背景へ一歩踏み込む寄り（扉・暖簾をくぐった直後） */
-export function stepIntoBg(ms = 700) {
-  const bg = document.getElementById("bg");
-  if (bg) bg.animate([{ transform: "scale(1.07)" }, { transform: "scale(1)" }], { duration: ms, easing: EASE.out });
-}
-
 /** 経過時間 t 秒の歩く姿勢を毎フレーム描き直す、横向きの人影（右へ歩く・キャップ付き） */
 export function walker(color = COLOR.shadow) {
   const limb = (w) => ({ stroke: color, "stroke-width": w, "stroke-linecap": "round", fill: "none" });
