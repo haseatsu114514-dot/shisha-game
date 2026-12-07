@@ -2443,23 +2443,29 @@ await suite("look_vertical", async (check) => {
       const rows = [...list.querySelectorAll(".vtc-leaf")].map(row => {
         const box = row.getBoundingClientRect();
         return {
-          id: row.dataset.test.replace("vt-mix-select-", ""), bottom: box.bottom,
+          id: row.dataset.test.replace("vt-mix-select-", ""), bottom: box.bottom, right: box.right,
           hit: row.contains(document.elementFromPoint(box.x + box.width / 2, box.bottom - 2)),
         };
       });
-      return { scrollTop: list.scrollTop, shelfBottom: shelf.bottom, footerTop: footer.top, rows };
+      return { scrollLeft: list.scrollLeft, shelfRight: shelf.right, shelfBottom: shelf.bottom, footerTop: footer.top, rows };
     });
-    for (const viewport of [TALL.viewport, SHORT.viewport]) {
+    for (const viewport of [TALL.viewport, SHORT.viewport, { width: 320, height: 568 }]) {
       await page.setViewportSize(viewport);
       const layout = await readLayout();
-      assert.equal(layout.scrollTop, 0, "the leaf list starts at the top");
+      assert.equal(layout.scrollLeft, 0, "the leaf list starts at the left");
       assert.deepEqual(layout.rows.map(row => row.id), ["lemon", "orange", "mint"]);
       for (const row of layout.rows) {
-        assert(row.hit && row.bottom <= Math.min(layout.shelfBottom, layout.footerTop),
+        assert(row.hit && row.right <= layout.shelfRight + 1 && row.bottom <= Math.min(layout.shelfBottom, layout.footerTop),
           `${viewport.height}px: ${row.id} is fully visible above the confirm button ${JSON.stringify(layout)}`);
       }
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/4422-first-mix-${viewport.height}.png` });
     }
+    const lemonDetail = page.locator(`${t("vt-flavor-info-lemon")} strong`);
+    assert.equal((await lemonDetail.textContent()).trim(), "AH レモン");
+    assert(Number(await lemonDetail.evaluate(node => getComputedStyle(node).fontWeight)) >= 700);
+    assert(!/酸味/.test(await page.locator(t("vt-flavor-info-lemon")).innerText()));
+    const icon = page.locator(`${t("vt-mix-select-lemon")} .vtc-leaf-tags i`).first();
+    assert((await icon.boundingBox()).width >= 15, "the attribute icons keep a larger minimum size");
     const mint = page.locator(t("vt-mix-select-mint"));
     await mint.tap();
     await rank.waitFor();
@@ -2479,7 +2485,7 @@ await suite("look_vertical", async (check) => {
     await page.evaluate(() => window.firstMix);
     assert.equal(await page.evaluate(() => window.firstMixSession.mix.mint), 12);
 
-    // 店の練習で候補が多いときも、末尾まで送れば最後の行の下端まで見える。
+    // 店の練習で候補が多いときも、横送りで最後の札まで触れる。
     await page.evaluate(async () => {
       const { addFlavorStock } = await import("./js/daily/shop.js");
       const { newSession, openBench } = await import("./js/craft/session.js");
@@ -2493,12 +2499,26 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("vt-mix-reuse")).tap();
     await page.locator(".vtc-scale-digits").filter({ hasText: "12.0g" }).waitFor();
     const before = await readLayout();
-    assert(before.rows.at(-1).bottom > before.shelfBottom, "the practice list starts with more rows below its scrollport");
-    await leaves.evaluate(list => { list.scrollTop = list.scrollHeight; });
+    assert(before.rows.at(-1).right > before.shelfRight, "the practice list starts with more cards off to the right");
+    const box = await leaves.boundingBox();
+    const client = await page.context().newCDPSession(page);
+    const sendTouch = (type, x) => client.send("Input.dispatchTouchEvent", {
+      type, touchPoints: type === "touchEnd" ? [] : [{ x, y: box.y + box.height / 2 }],
+    });
+    const startX = box.x + box.width * .84;
+    await sendTouch("touchStart", startX);
+    for (let i = 1; i <= 8; i++) await sendTouch("touchMove", startX - box.width * .075 * i);
+    await sendTouch("touchEnd");
+    await page.waitForFunction(() => document.querySelector(".vtc-leaves").scrollLeft > 0);
+    assert.match(await page.locator(".vtc-scale-digits").innerText(), /^12\.0g$/, "a swipe does not add 1g");
+    // A swipe at full bowl could mask an accidental tap, so check selection stayed on the original item as well.
+    assert.equal(await page.locator(t("vt-mix-select-" + before.rows[0].id)).getAttribute("aria-pressed"), "true");
+    await client.detach();
+    await leaves.evaluate(list => { list.scrollLeft = list.scrollWidth; });
     const after = await readLayout();
     const last = after.rows.at(-1);
-    assert(after.scrollTop > 0 && last.hit && last.bottom < after.shelfBottom,
-      `the last practice row is fully tappable at the end of the list ${JSON.stringify(after)}`);
+    assert(after.scrollLeft > 0 && last.hit && last.right <= after.shelfRight + 1,
+      `the last practice card is fully tappable at the end of the shelf ${JSON.stringify(after)}`);
     assert.equal(after.footerTop, before.footerTop, "scrolling the leaves keeps the footer in place");
     const lastTile = page.locator(t("vt-mix-select-" + last.id));
     await lastTile.tap();
