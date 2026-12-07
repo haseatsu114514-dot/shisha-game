@@ -2358,13 +2358,15 @@ await suite("look_vertical", async (check) => {
     const guide = shell.locator(t("vt-craft-tut"));
     const close = guide.locator(t("vt-craft-tut-go"));
     await guide.waitFor();
-    await expectSpot(page, { index: 1, count: 4, target: ".dodge-core", say: "ハート中央の白丸に雑念が触れると当たる" });
+    await expectSpot(page, { index: 1, count: 5, target: ".dodge-core", say: "ハート中央の白丸に雑念が触れると当たる" });
     await nextSpot(page);
-    await expectSpot(page, { index: 2, count: 4, target: t("dodge-pad"), say: "ハートは画面やスティックのドラッグで動かせる" });
+    await expectSpot(page, { index: 2, count: 5, target: t("dodge-pad"), say: "ハートは画面やスティックのドラッグで動かせる" });
     await nextSpot(page);
-    await expectSpot(page, { index: 3, count: 4, target: t("dodge-precision"), say: "狭い隙間は『精密』でゆっくり、もう一度押せば戻る" });
+    await expectSpot(page, { index: 3, count: 5, target: t("dodge-precision"), say: "狭い隙間は『精密』でゆっくり、もう一度押せば戻る" });
     await nextSpot(page);
-    await expectSpot(page, { index: 4, count: 4, target: t("dodge-refresh"), say: "囲まれたらリフレッシュで周りの雑念を払え", last: true });
+    await expectSpot(page, { index: 4, count: 5, target: t("dodge-refresh"), say: "囲まれたらリフレッシュで周りの雑念を払え" });
+    await nextSpot(page);
+    await expectSpot(page, { index: 5, count: 5, target: ".dodge-core", say: "ハートが当たると心が乱れ、次の吸い出しにペナルティが出る", last: true });
     const button = await close.boundingBox(), frame = await shell.boundingBox();
     assert(button && frame && button.x >= frame.x && button.y >= frame.y
       && button.x + button.width <= frame.x + frame.width && button.y + button.height <= frame.y + frame.height,
@@ -2607,6 +2609,7 @@ await suite("look_vertical", async (check) => {
       "星のついた虹の目盛りで止めれば、一口で最適温に届く",
       "今の温度から一口で届く色だけ出る、出なければ温度を寄せろ",
       "提供には最低2口、温度が合ったら2口で出すのが理想だ",
+      "蒸らしで被弾すると暴走マスが出て、止めると温度が乱れ葉が傷む",
       "3口目から評価が少し下がり、吸いすぎると葉も傷む",
     ];
     for (const [i, say] of pullGuide.entries()) {

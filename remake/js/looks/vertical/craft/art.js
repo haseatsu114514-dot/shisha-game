@@ -1,5 +1,6 @@
 // 縦試作と本編で共用する絵記号。
 import { PULL_DIAL_CELLS, pullHeatGradient, pullRainbowGradient, pullRainbowStars, pullPlatinumSectors } from "../../../craft/art.js";
+import { runawaySectors } from "../../../craft/runaway-cells.js";
 
 export const GENRES = {
   fruit: { name: "フルーティ", color: "#ff8f6b", icon: '<path d="M12 8.2c-1.7-1.3-4.7-1.1-6.1 1.1-1.6 2.5-.6 6.8 1.7 9.3 1.3 1.5 2.9 1.6 4.4.7 1.5.9 3.1.8 4.4-.7 2.3-2.5 3.3-6.8 1.7-9.3-1.4-2.2-4.4-2.4-6.1-1.1z" fill="currentColor"/><path d="M12 8.2c0-2.2 1-3.9 3.2-4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' },
@@ -27,7 +28,7 @@ export const meterNeedle = '<g class="needle"><path class="needle-glow" d="M100 
 
 export function meterHtml(
   [downFrom, downTo, keepFrom, keepTo, upFrom, upTo] = [.13, .2, .44, .56, .8, .87],
-  withNeedle = true, [downEnd, keepEnd] = [.27, .73], { rainbowStops = [], platinumStops = [], cellCount = PULL_DIAL_CELLS } = {},
+  withNeedle = true, [downEnd, keepEnd] = [.27, .73], { rainbowStops = [], platinumStops = [], runawayCells = [], runawayDesign = "a", cellCount = PULL_DIAL_CELLS } = {},
 ) {
   const C = 100, RO = 92, RI = 60;
   const middle = (RI + RO) / 2;
@@ -75,10 +76,11 @@ export function meterHtml(
     mark = pullRainbowStars(rainbowStop, at => point(at, middle), cellCount, middle);
   }
   const platinum = pullPlatinumSectors(platinumStops, rainbowStop, "vtc-pull", at => coords(at, middle), sector);
+  const runaway = runawaySectors(runawayCells, cellCount, sector, coords, middle, runawayDesign);
   const label = "吸い出しのメーター" + (guide ? "。虹色の目盛りで針を止めると最適温に届く" : "")
     + (platinum ? "。白金の目盛りは虹に近い適温" : "");
   return `<svg class="meter" viewBox="${meterViewBox}" role="img" aria-label="${label}">
-    ${dial}${platinum}${guide}
+    ${dial}${platinum}${guide}${runaway}
     <path class="vtc-pull-rim" fill="none" d="${sector(0, 1)}"/>
     <path class="vtc-pull-lines" fill="none" d="${lines}"/>
     ${mark}${withNeedle ? meterNeedle : ""}
