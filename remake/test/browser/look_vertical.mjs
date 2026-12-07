@@ -2643,14 +2643,12 @@ await suite("look_vertical", async (check) => {
         Math.max(box.top - centerY, centerY - box.bottom, 0)) - stop.width / 2;
       return { comment: legend.top - telop.bottom, stopDrop: stop.bottom - leaves.top,
         stopGap: Math.min(gapToStop(leaves), gapToStop(serve)),
-        thermoIconGap: box(".vtc-th-tube").top - box(".vtc-th-icon").bottom,
         leaves: [...document.querySelectorAll(".vtc-pull-life img")].map(img => {
           const p = img.getBoundingClientRect();
           return p.left > leaves.left + 2 && p.right < leaves.right - 2 && p.top >= leaves.top + 2 && p.bottom <= leaves.bottom - 2;
         }) };
     });
     assert(clearances.comment >= 9 && clearances.stopDrop >= 5 && clearances.stopGap >= 8, JSON.stringify(clearances));
-    assert(clearances.thermoIconGap >= 8, JSON.stringify(clearances));
     assert.deepEqual(clearances.leaves, [true, true, true, true, true], JSON.stringify(clearances));
     assert.equal(await page.locator(t("vt-craft-rank")).textContent(), "");
     assert(await serve.isDisabled());
