@@ -16,7 +16,7 @@ function el(spec, attrs = {}, children = []) { if (Array.isArray(attrs)) { child
 function find(node, id) { if (node.dataset?.test === id) return node; return node.children?.map((child) => find(child, id)).find(Boolean); }
 const values = {
   "practice.js": { runFullPractice: async () => {} },
-  "hiyori.js": { meetHiyoriAtTonari: async () => false, hiyoriShopEncounterDue: () => hiyoriDue, hiyoriAtTonari: () => false },
+  "hiyori.js": { meetHiyoriAtTonari: async () => false, hiyoriShopEncounterDue: () => hiyoriDue, hiyoriAtTonari: () => false, hiyoriMintoRestSeatDue: () => false },
   "roamers.js": { roamerAt: () => null, roamerPlan: () => null, meetRoamer: async () => false, addRoamerSpots: () => {} }, // よその店に居合わせる人。この検査では居合わせない
   "hiyori-axe.js": { hiyoriAxeReady: () => false, hiyoriAxeAffordable: () => false, hiyoriAxePrereqsMet: () => false, axeThrowExposed: () => false },
   "util.js": { el, seeded, pick: (pool) => { selectedPools.push(pool.map((e) => e.id)); return pool[0]; } },

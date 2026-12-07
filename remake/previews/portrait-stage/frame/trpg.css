@@ -1,6 +1,6 @@
 /* 縦画面の試作: ボドゲカフェ（短編TRPG）の縦の並べ方（frame/trpg.html が読む）。
    本編の画面（js/trpg/）の部品をそのまま使い、置き場所と大きさだけ縦用に替える。色・絵・動き・台詞は css/trpg*.css と本編のまま。
-   ステージは幅 640（スマホの幅 390px で 0.61 倍）。字は 22px 以上（実寸 13px）、押す所は 72px 以上（実寸 44px）。
+   ステージは幅 640（スマホの幅 390px で 0.61 倍）。字は 22px 以上（実寸 13px）、本棚の操作は表示倍率に応じて実寸 44px 以上を確保。
    文字とタップの大きさは、本編のスマホ向けの決まり（html[data-density="phone"]）を土台にする。
    並べ方（本棚）: 本編のボドゲカフェと同じ「本をめくって物語を選ぶ」画面（js/trpg/campaign-view.js・TRP11）。横長の見開きを、上下に開く本に組み替える（下の「本棚」の節）。
    並べ方（卓）: 部屋の絵（横長の絵の真ん中を縦に切り出す）を上から下まで画面いっぱいの背景にし、操作は絵の上に重ねる（下の「背景を画面いっぱいに」の節）。
@@ -252,7 +252,11 @@ html:root[data-density="phone"][data-layout="portrait"] { --phone-text: 24px; --
    本の絵の紙面: 上の紙 縦 5.0〜46.7%、下の紙 49.1〜91.4%、横 5.9〜93.9%、背 48.2%（絵の画素から測った値）。
    出さない字（VPG07）: 「今夜、誰と物語を囲む？」の見出し（店主の一言と本で分かる）、日付と所持金、案内の一文、部員の一覧（今夜の卓は本の顔で分かる）、
    次のランクまでの一言（帯で分かる）、作者の行、本棚の「過去プレイを再生」。 */
-#stage .trpg-root.trpg-campaign[data-view="shelf"] { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 8px; padding: 10px 12px 14px; overflow: hidden; }
+#stage .trpg-root.trpg-campaign[data-view="shelf"] {
+  --book-actions-bottom: 14%;
+  /* 本の中で使う舞台pxを実寸45pxに換算。丸め込まれても44pxを割らない。 */
+  --book-action-height: max(72px, calc(45px / var(--k, 1)));
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 8px; padding: 10px 12px 14px; overflow: hidden; }
 /* 上の帯 */
 #stage .trpg-campaign[data-view="shelf"] > .trpg-campaign-header { grid-column: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 84px; }
 #stage .trpg-campaign[data-view="shelf"] > .trpg-campaign-header h1, #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-meta > span { display: none; }
@@ -294,8 +298,8 @@ html:root[data-density="phone"][data-layout="portrait"] { --phone-text: 24px; --
 
 /* 本: 残りの高さに収まる大きさ（縦横 2:3） */
 #stage .trpg-campaign[data-view="shelf"] > .trpg-campaign-books { grid-column: 1; grid-row: 3; container-type: size; }
-#stage .trpg-campaign[data-view="shelf"] .trpg-flipbook { --tab-rise: 58px; aspect-ratio: 1024 / 1536; width: min(100cqw, calc((100cqh - var(--tab-rise)) * 1024 / 1536)); container-type: inline-size;
-  background-image: url("../../../img/ui/trpg/book-open-portrait.webp"); perspective: 1800px; }
+#stage .trpg-campaign[data-view="shelf"] .trpg-flipbook { --tab-rise: 58px; aspect-ratio: 1024 / 1536; width: min(100cqw, calc((100cqh - var(--tab-rise)) * 1024 / 1536)); max-height: 100%; container-type: inline-size;
+  background-image: url("../../../img/ui/trpg/book-open-portrait.webp"); background-size: 100% 100%; background-repeat: no-repeat; perspective: 1800px; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book { color: #2a2117; }
 /* 上の紙: 場面の絵（紙に貼った写真）と題 */
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-art { left: 10%; right: 10%; width: auto; top: 8.6%; height: 26%; rotate: -.8deg; border-width: 8px 8px 11px; }
@@ -307,22 +311,23 @@ html:root[data-density="phone"][data-layout="portrait"] { --phone-text: 24px; --
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > h2 { top: auto; bottom: 55.6%; padding: 0 0 8px; font-size: max(24px, 5.2cqw); line-height: 1.25; -webkit-line-clamp: 2; text-align: center;
   background: linear-gradient(90deg, #b98e4400, #b98e44 20%, #b98e44 80%, #b98e4400) center bottom / 100% 2px no-repeat; }
 /* 下の紙の、押す所のすぐ上: 今夜の卓（顔）と、かかる時間 */
-#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > .trpg-campaign-book-cast { top: auto; bottom: calc(11% + 104px); margin: 0; }
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > .trpg-campaign-book-cast { top: auto; bottom: calc(var(--book-actions-bottom) + var(--book-action-height) + 16px); margin: 0; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-cast[data-ok="true"] { min-height: 0; justify-content: flex-start; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-cast-face { zoom: 1.12; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-cast-face.trpg-cast-initial { width: 52px; height: 54px; font-size: 26px; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-cast[data-ok="false"] { font-size: 22px; line-height: 1.35; }
 /* かかる時間: 顔の右に、時計の印と分 */
-#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-time { display: block; left: auto; right: 9.5%; top: auto; bottom: calc(11% + 112px); translate: none; padding: 2px 14px 2px 40px; font-size: 22px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d4f3d' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E") 12px 50% / 22px no-repeat; }
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-time { display: block; left: auto; right: 9.5%; top: auto; bottom: calc(var(--book-actions-bottom) + var(--book-action-height) + 24px); translate: none; padding: 2px 14px 2px 40px; font-size: 22px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d4f3d' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E") 12px 50% / 22px no-repeat; }
 /* 下の紙: ひとこと（3行まで）・遊んだ記録・しおり → 押す所 */
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > :is(.trpg-campaign-book-tagline, .trpg-campaign-memory, [data-test="trpg-finale-progress"]) { top: 53%; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > p { font-size: max(22px, 4.1cqw); line-height: 1.5; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > .trpg-campaign-book-tagline { -webkit-line-clamp: 3; text-align: center; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-memory > strong, #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-memory > .trpg-campaign-endings { font-size: 22px; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-memory > .trpg-campaign-endings > span { display: none; }
-#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > .trpg-campaign-bookmark { top: auto; bottom: calc(11% + 176px); font-size: 22px; }
-#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > .trpg-book-actions { top: auto; bottom: 11%; gap: 10px; }
-#stage .trpg-campaign[data-view="shelf"] .trpg-book-actions > .trpg-button { min-height: 92px; font-size: 30px; border-radius: 10px; }
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > .trpg-campaign-bookmark { top: auto; bottom: calc(var(--book-actions-bottom) + var(--book-action-height) + 88px); font-size: 22px; }
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > .trpg-book-actions { top: auto; bottom: var(--book-actions-bottom); gap: 10px; }
+/* ボタンの下端は紙面の内側に固定。高さを増やす端末でも、配役と時間はその上へ寄せる。 */
+#stage .trpg-campaign[data-view="shelf"] .trpg-book-actions > .trpg-button { min-height: var(--book-action-height); font-size: 28px; border-radius: 10px; }
 /* 「絵本をみる」: 本の形の印に「絵本」の字（2字なので残す） */
 #stage .trpg-campaign[data-view="shelf"] .trpg-book-actions > .trpg-button.trpg-picturebook-open { flex: 0 0 auto; padding: 0 16px; font-size: 26px; }
 /* しおり（本の上の縁）・矢印（背の高さの左右）・何冊目（背の真ん中） */
