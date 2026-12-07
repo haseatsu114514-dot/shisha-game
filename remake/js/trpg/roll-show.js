@@ -49,13 +49,7 @@ export function preloadSkillLogo() {
   skillLogoRequested = true;
   preloadLogo("skill");
 }
-// 評価の絵は、出た瞬間に読み始めるとデコードで1フレーム止まる。振る前に全部読んでおく。
-let verdictLogosRequested = false;
-function preloadVerdictLogos() {
-  if (verdictLogosRequested) return;
-  verdictLogosRequested = true;
-  for (const kind of ["critical", "fumble", "success", "mixed", "trouble"]) preloadLogo(kind);
-}
+// 評価の絵は、出た瞬間に読み始めるとデコードで1フレーム止まる。出目で決まった1枚だけ、振る前に読んでおく。
 const live = host => typeof document?.createElement === "function" && typeof host?.animate === "function" && host.isConnected !== false;
 const calm = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** 劇場を出せるか（動きを減らす設定・簡易DOMでは出さない）。出せない時、呼び出し側は今までどおり卓の窓で選ばせる。 */
@@ -217,7 +211,7 @@ export function playRollShow(host, show) {
   host.addEventListener("keydown", onKey, true);
   document.addEventListener("visibilitychange", onHide);
   host.append(node);
-  preloadVerdictLogos();
+  preloadLogo(tone);
   // 幕（ステージの単位）が 1280×720 より小さい時は、枠ごと縮めて画面の外へ出さない。
   const fit = Math.min(1, (node.clientWidth || 1280) / 1280, (node.clientHeight || 720) / 720);
   if (fit < 1) fitBox.style.transform = `scale(${fit})`;

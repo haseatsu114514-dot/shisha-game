@@ -71,10 +71,12 @@ function syncOrientation() {
 }
 
 function portraitScene(own, frontMotion) {
+  // 夜明けの絵が薄れる先も上窓で描く。縦の演出自体は #vt-motion に置いてある。
+  if (frontMotion?.matches(".tr-dawn")) return { kind: "gap", hold: true };
   // 大会入場は全章で同じ縦ポスターを使う。日付や幕の札は第1章だけを全面に出す。
   const frontFx = document.getElementById("fx")?.lastElementChild;
   const entrance = !frontMotion && frontFx?.matches(".entrance");
-  const chapterOneCard = state?.chapter === 1 && (frontMotion ? frontMotion.matches(".day-card, .tr-dawn") :
+  const chapterOneCard = state?.chapter === 1 && (frontMotion ? frontMotion.matches(".day-card") :
     frontFx?.matches('.beat, .round-cut, .day-card, .tr-dawn, .chapter-poem[data-poem="poem_ch1"]'));
   const interlude = (entrance || chapterOneCard) && !topDialogOpen() && !document.querySelector("#modal.show");
   if (!interlude && !boardOpen() && !topDialogOpen() && !livePortraitScene()
@@ -221,7 +223,7 @@ function start() {
     const dialogOpen = found.kind === "none" && topDialogOpen();
     if (found.kind !== "none") noneSince = 0;
     if (found.kind !== "cover") coverBlocked = false;
-    hold = false;
+    hold = !!found.hold;
     gap = found.kind === "gap";
     // 縦の舞台で演出（モーショングラフィックス）が出ている間は、外枠を引っ込めない（回転案内を演出の上に出さない・VPO02）。
     // 演出の下が場面の切り替えの途中でも待ちすぎと判断しないよう、待つ時間は演出が終わってから数え直す
