@@ -30,7 +30,10 @@ class Node {
     this.style = { setProperty() {} }; this.isConnected = true; this.disabled = false; this.memo = {};
     this.classList = { add: (...names) => names.forEach(n => this.classes.add(n)), remove: (...names) => names.forEach(n => this.classes.delete(n)),
       toggle: (n, yes) => yes ? this.classes.add(n) : this.classes.delete(n) };
-    Object.assign(this, attrs); this.append(...children);
+    Object.assign(this, attrs);
+    // 実物の el は style オブジェクト（CSS 変数含む）を setProperty 経由で適用する。偽要素でも同じ扱いにする。
+    if (attrs.style && typeof attrs.style === "object") { const vars = { ...attrs.style }; this.style = { setProperty: (k, v) => { vars[k] = v; }, ...vars }; }
+    this.append(...children);
   }
   append(...nodes) { this.children.push(...nodes.flat()); }
   replaceChildren(...nodes) { this.children = []; this.append(...nodes); }

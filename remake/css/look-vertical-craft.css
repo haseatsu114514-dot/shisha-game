@@ -691,12 +691,19 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 
 .vtc-care-pic { position: absolute; inset: 16% 17% 8% 5%; display: grid; align-content: center; gap: 1em; }
 .vtc-care-pic p { margin: 0; padding: .8em; background: #171021df; border-radius: 12px; line-height: 1.6; }
+.vtc-care-legend { grid-column: 1 / -1; text-align: center; }
+.vtc-care-legend .care-coal-legend { color: #fff4ee; font-size: max(12px, calc(1.3 * var(--u))); }
 .vtc-care-controls { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-content: center; gap: 8px; padding-inline: 12px; }
 .vtc-care-controls button { grid-column: span 3; min-height: 48px; border-radius: 12px; border: 1px solid #ffffff59; background: #33273c; }
 .vtc-care-controls button[aria-pressed="true"] { color: #271908; background: #ffd495; }
 .vtc-care-controls button:disabled { opacity: .5; }
 .vtc-care-controls button[aria-pressed] { grid-column: span 4; }
 .vtc-care-controls[data-optional="true"] button { grid-column: span 6; }
+.vtc-care-swap-buttons { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.vtc-care-swap-buttons button {
+  grid-column: auto; display: grid; grid-template-rows: 1fr auto; align-items: center;
+  min-width: 0; padding: 6px 2px; font-size: max(12px, calc(1.3 * var(--u))); line-height: 1.2; overflow-wrap: anywhere;
+}
 
 /* 吸い出し。試作と同じ半円・マウスピース・葉・提供の灯り。 */
 .vtc-pull-controls { --pill:calc(4.6 * var(--u)); --puff:min(calc(14 * var(--u)),calc(var(--cp) * .45)); --pull-button-size:calc(var(--puff) - 2.5 * var(--u)); color:white; text-align:center; }
