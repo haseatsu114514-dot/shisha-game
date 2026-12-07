@@ -3,7 +3,7 @@
 // pin・steps・walk・door・noren・walkdoor は、作り直し前の紫の図形の型（比較用に残す）。
 import { el, sleep, nextFrame } from "./util.js";
 import { SE } from "./audio.js";
-import { W, H, COLOR, EASE, svg, stageSvg, move, curtain, openLeaf, stepIntoBg, walker, everyFrame, holdKeys } from "./transition-kit.js";
+import { W, H, COLOR, EASE, svg, stageSvg, move, curtain, openLeaf, walker, everyFrame, holdKeys } from "./transition-kit.js";
 import { motionVariant } from "./mg-kit.js";
 import { withSceneLoading } from "./ui.js";
 import { portraitMotion } from "./motion-frame.js";
@@ -138,7 +138,7 @@ function zoomMove(host, opts = {}) {
     }
     if (next) {
       const filter = withBaseFilter(next);
-      move(next, [{ transform: "scale(1.12)", filter: filter("brightness(1.28)") }, { transform: "scale(1)", filter: filter("brightness(1)") }], 700, { easing: EASE.out });
+      move(next, [{ filter: filter("brightness(1.28)") }, { filter: filter("brightness(1)") }], 700, { easing: EASE.out });
     }
     if (old) move(old, [{ opacity: 1 }, { opacity: 0 }], 200, { easing: "ease-out" });
     if (glow) await move(glow, [{ opacity: 1 }, { opacity: 0 }], 460, { delay: 40, easing: "ease-out" });
@@ -155,7 +155,6 @@ function lightsMove(host, opts = {}) {
     if (next) {
       const filter = withBaseFilter(next), lamp = el("i.tr-lamp");
       next.append(lamp);
-      move(next, [{ transform: "scale(1.07)" }, { transform: "scale(1)" }], 900, { easing: EASE.out });
       move(lamp, [{ opacity: 0 }, { opacity: 0, offset: 0.3 }, { opacity: 1, offset: 0.42 }, { opacity: 0.45, offset: 0.56 }, { opacity: 0.9, offset: 0.7 }, { opacity: 0 }], 900, { easing: "linear" });
       move(next, [[0, 0.14], [0.3, 0.14], [0.42, 0.95], [0.56, 0.6], [0.72, 1.08], [1, 1]].map(([offset, b]) => ({ offset, filter: filter(`brightness(${b})`) })), 800, { easing: "linear" });
     }
@@ -302,7 +301,6 @@ function norenMove(host, opts = {}) {
     await move(crest, [{ opacity: 0, transform: "translate(-50%, -50%) scale(1.2)" }, { opacity: 1, transform: "translate(-50%, -50%) scale(1)" }], 220, { easing: EASE.out });
   }, async (node) => {
     await sleep(300);
-    stepIntoBg(760);
     move(crest, [{ opacity: 1 }, { opacity: 0 }], 200);
     move(node.querySelector(".tr-noren-back"), [{ opacity: 1 }, { opacity: 0 }], 300, { easing: EASE.in, delay: 60 });
     await Promise.all(panels.map((p, i) => {
@@ -353,7 +351,6 @@ function walkDoorMove(host, opts = {}) {
     node.append(flood);
     await move(flood, [{ clipPath: `inset(${(ground - doorH) / H * 100}% ${100 - (doorX + doorW) / W * 100}% ${100 - ground / H * 100}% ${doorX / W * 100}%)` }, { clipPath: "inset(0% 0% 0% 0%)" }], 360, { easing: EASE.in });
     node.firstChild.remove();
-    stepIntoBg(800);
     await move(flood, [{ opacity: 1 }, { opacity: 0 }], 520, { easing: EASE.out });
   });
 }

@@ -13,6 +13,7 @@ import { el } from "../../core/util.js";
 import { CHAPTER_TITLE_ART } from "../../core/chapter-title-art.js";
 import { textOf, mirrorBackground, relayTap } from "./frame.js";
 import { readLines as readBlockLines } from "./block-lines.js";
+import { dialogueBackgroundOptions } from "./talk.js";
 
 const HARMLESS = ".flash, .stat-flight, .lvup, .gfx-fly, .gfx-ring, .gfx-spark";
 
@@ -261,7 +262,8 @@ export function createCoverScene(frame, own) {
       posterHost = null;
     }
     // タイトルから本編を待つ間は、背景の右寄りにあるシーシャを縦の絵に収める。
-    const url = mirrorBackground(bg, titleLoading ? { focusX: 80 } : undefined);
+    // 会話の絵が幕の下で先に見える時から、会話と同じ切り抜きで描く。
+    const url = mirrorBackground(bg, titleLoading ? { focusX: 80 } : dialogueBackgroundOptions());
     frame.setAmbient(url);
     const label = state.preparation?.label;
     const read = label ? [{ text: label, size: 0 }] : cutin || title || titlePending || gap ? [] : readLines(roots.filter((node) => !node.matches(".cutin")));

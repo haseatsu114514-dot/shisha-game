@@ -1569,6 +1569,14 @@ body.reduce-shake .vt-ct-flash { display: none; }
 .vt-motion { position: fixed; left: 0; top: 0; z-index: 1000; width: 720px; height: 1280px; overflow: hidden; transform-origin: 0 0; pointer-events: none; font-family: var(--font); }
 .vt-motion:empty { visibility: hidden; }
 .vt-motion > * { pointer-events: auto; }
+/* 夜明けの絵を置く前に、切替直後や全画面表示でも縦の上窓の寸法を読めるようにする。 */
+:root:has(#vt-motion > .tr-dawn) :is(.vt-shell[hidden], .vt-shell[data-layout="full"] .vt-pic) { display: block; visibility: hidden; }
+#vt-motion > .tr-dawn.mo-portrait > .tr-dawn-pic {
+  inset: var(--dawn-pic-top, 0px) auto auto var(--dawn-pic-left, 0px);
+  width: var(--dawn-pic-width, 100%);
+  height: var(--dawn-pic-height, 100%);
+  background-position: 50% 40% !important; /* 横画面用に写した inline の位置より、縦の上窓に合わせる。 */
+}
 /* 入店の看板。720px の演出の舞台に合わせ、光の中で採用ロゴの台紙が立ち上がって店内へ抜ける。 */
 .vt-motion > .store-arrival { background: radial-gradient(circle at 50% 48%, #261c38d8, #0b0814ec 74%); pointer-events: none; }
 .vt-motion > .store-arrival .store-arrival-aura {
