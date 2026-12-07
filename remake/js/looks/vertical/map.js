@@ -553,8 +553,8 @@ export function createMapScene(frame) {
       { id: "planner", icon: "book", label: "手帳", name: "スケジュール帳を開く" },
       // 「一覧」の札はやめ、その場所にセーブ（#4716 OPF01・2026-12-04 オーナー「一覧はボツにしていいのでその代わりに」）。行き先の一覧は十字キーの下で開く
       { id: "save", icon: "save", label: "セーブ", name: "セーブ・ロード" },
-      { id: "wide", icon: overview ? "near" : "wide", label: overview ? "寄る" : "全体", on: overview, name: overview ? "寄る" : "全体を見る" },
-    ].filter(Boolean).map(item => ({ ...item, disabled: !!revealSpot })));
+      { id: "wide", icon: overview ? "near" : "wide", label: overview ? "寄る" : "全体", name: overview ? "寄る" : "全体を見る" },
+    ].filter(Boolean).map(item => ({ ...item, disabled: !!revealSpot })), "wide");
   }
 
   function renderSelection() {

@@ -60,7 +60,7 @@ export const DOODLE_STAMP_CATS = Object.freeze([
 export const DOODLE_STAMPS = Object.freeze([
   { id: "coal", label: "キューブ炭", cat: "shisha", art: "cube_charcoal" },
   { id: "bowl", label: "ハガル", cat: "shisha", art: "lotos_hagal" },
-  { id: "hms", label: "HMS", cat: "shisha", art: "amaburst_hms" },
+  { id: "hms", label: "HMD", cat: "shisha", art: "amaburst_hms" },
   { id: "flatcoal", label: "平炭", cat: "shisha", art: "flat_charcoal" },
   // シーシャ系（Issue #4818・2026-12-05 オーナー選定。炭は焼けて赤く光る見た目が正）
   { id: "hookah", label: "シーシャ", cat: "shisha", parts: [

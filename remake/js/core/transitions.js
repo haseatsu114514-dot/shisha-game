@@ -431,29 +431,23 @@ export async function nightToMorning(host, mid) {
   const unhold = holdCover();
   const node = el("div.tr-dawn", { "aria-hidden": "true", dataset: { transition: "dawn" } });
   // 縦画面を縦持ちで使っている間は、縦の舞台（core/motion-frame.js・VPO18）で画面いっぱいに見せる。
-  // 部屋の絵は自宅の上窓に合わせ、日付の題字は画面の下の方に大きく出す（css/base.css の .mo-portrait.tr-dawn）
+  // 背景の絵は縦画面の上窓に合わせ、日付の題字は画面の下の方に大きく出す（css/base.css の .mo-portrait.tr-dawn）
   const mounted = mountMotion(node, { portrait: true, host });
-  const tall = mounted.frame.portrait;
-  const room = tall && document.querySelector(".vt-shell .vt-pic")?.getBoundingClientRect();
-  const stageBox = tall && node.getBoundingClientRect();
-  const scale = tall && stageBox.width / mounted.frame.W;
-  const fitPic = (pic) => {
-    if (tall && pic && isHome(pic)) {
-      // 自宅を表示する縦画面の上窓と同じ範囲で切り抜く。所有台を描くSVGも同じ大きさになる。
-      if (room?.width && room.height && scale > 0) {
-        pic.style.inset = "auto";
-        pic.style.left = `${(room.left - stageBox.left) / scale}px`;
-        pic.style.top = `${(room.top - stageBox.top) / scale}px`;
-        pic.style.width = `${room.width / scale}px`;
-        pic.style.height = `${room.height / scale}px`;
-      }
-      pic.style.backgroundPosition = "50% 40%";
-    }
-    return pic;
-  };
   try {
+    if (mounted.frame.portrait) {
+      // 縦の外枠が隠れていても CSS で上窓の寸法を確保している。夜と朝の写しに同じ寸法を使う。
+      const room = document.querySelector(".vt-shell .vt-pic")?.getBoundingClientRect();
+      const stageBox = node.getBoundingClientRect();
+      const scale = stageBox.width / mounted.frame.W;
+      if (room?.width && room.height && scale > 0) {
+        node.style.setProperty("--dawn-pic-left", `${(room.left - stageBox.left) / scale}px`);
+        node.style.setProperty("--dawn-pic-top", `${(room.top - stageBox.top) / scale}px`);
+        node.style.setProperty("--dawn-pic-width", `${room.width / scale}px`);
+        node.style.setProperty("--dawn-pic-height", `${room.height / scale}px`);
+      }
+    }
     // 1. 眠る前の絵（写し）の上で灯りが落ちる。写しは元の絵と同じなので、上に出ていた画面だけが消えていく
-    const night = fitPic(bgSnapshot()) || el("div.tr-dawn-pic.blank");
+    const night = bgSnapshot() || el("div.tr-dawn-pic.blank");
     const grade = el("div.tr-dawn-grade");
     node.append(night, grade);
     await nextFrame();
@@ -462,7 +456,7 @@ export async function nightToMorning(host, mid) {
     const info = await mid();
     if (!info) return;
     // 2. 朝の絵（mid() が #bg に置いた朝の背景の写し）。窓を中心に広がる光の形で見せる
-    const day = fitPic(bgSnapshot());
+    const day = bgSnapshot();
     const home = isHome(day);
     const weather = info.sick ? null : info.weather ?? (info.rain ? "rain" : null);
     if (info.sick) node.classList.add("sick");

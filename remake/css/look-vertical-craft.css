@@ -719,6 +719,13 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 .vtc-pull-actions [data-test="vt-pull-stop"] { padding:calc(1.4 * var(--u)); align-content:center; gap:0; box-sizing:border-box; }
 .vtc-pull-actions [data-test="vt-pull-serve"]:disabled { opacity:.55; }
 .vtc-pull-actions .lesson-serve-cue:not(:focus-visible) { outline:2px solid #e3ab54; outline-offset:2px; }
+/* 虹に入って提供できる間、提供を金で縁取ってゆっくり明滅する（#5010）。動きを減らす設定では縁だけ残す */
+.vtc-pull-actions .rainbow-finish:not(:disabled) { outline:2px solid #e3ab54; outline-offset:2px; box-shadow:0 0 calc(.7 * var(--u)) #e3ab5455; }
+@media (prefers-reduced-motion: no-preference) {
+  .vtc-pull-actions .rainbow-finish:not(:disabled) { animation:vtc-serve-ready 1.6s ease-in-out infinite; }
+}
+@keyframes vtc-serve-ready { 50% { outline-color:#fff6d8; box-shadow:0 0 calc(1.05 * var(--u)) #ffe2a877; } }
+body.reduce-shake .vtc-pull-actions .rainbow-finish { animation:none; }
 .vtc-pull-icon { display:block; width:calc(var(--pull-button-size) * .35); color:#fff; }
 .vtc-pull-actions [data-test="vt-pull-serve"] .vtc-pull-icon { width:calc(var(--pill) * .56); }
 .vtc-pull-icon svg, .vtc-dodge-icon svg { fill:currentColor; }
