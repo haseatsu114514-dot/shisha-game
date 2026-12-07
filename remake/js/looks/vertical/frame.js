@@ -101,7 +101,7 @@ export function createFrame(handlers) {
     handlers.tapTelop?.();
   });
 
-  let ambSrc = "", chipSigs = [], padSig = "", hudSig = "";
+  let ambSrc = "", chipSigs = null, padSig = "", hudSig = "";
   const affinityNotices = new WeakMap();
   let previousNotices = [];
 
