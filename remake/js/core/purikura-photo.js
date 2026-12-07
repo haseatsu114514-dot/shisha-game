@@ -66,7 +66,7 @@ const themes = {
 const stamps = {
   heart: ["ハート", "💗"], star: ["きらきら", "✨"], apple: ["ダブルアップル", "🍏🍎"],
   mint: ["ミント", "🌿"], coal: ["キューブ炭", "cube_charcoal"], bowl: ["ハガル", "lotos_hagal"],
-  hms: ["HMS", "amaburst_hms"], rings: ["煙の輪", "◎"],
+  hms: ["HMD", "amaburst_hms"], rings: ["煙の輪", "◎"],
 };
 const colors = { pink: "#e74085", blue: "#3175d4", gold: "#f1a526", white: "#ffffff", ink: "#393046" };
 const fonts = { round: "sans-serif", book: "serif", mono: "monospace" };
