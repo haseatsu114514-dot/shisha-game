@@ -18,6 +18,7 @@ async function start(page, id, { textSpeed = 4 } = {}) {
     ui.clearScreen();
     Object.assign(core.config, { textSpeed, skipSeenOnly: false, bgmVolume: 0, seVolume: 0, voiceBlip: false, portraitStyle: "new" });
     vn.vnTest.turbo = false;
+    vn.vnTest.skipJudgeCard = true;
     const cue = typeof id === "number" ? cut.CUES[id] : cut.CUES.find((c) => c.id === id);
     // 第2〜5章の台本は章に入る時に読む。ここでは本物の JSON をそのまま登録する
     for (const file of ["ch2_isolation", "ch2_main", "ch2_tournament", "ch3_main", "ch3_volk", "ch4_main", "ch4_dubai_daily", "ch5_main"]) {

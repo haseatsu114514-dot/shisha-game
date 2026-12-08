@@ -1,3 +1,4 @@
+import { drawMatchBonus } from "../craft/draw-feel.js";
 import { finishTournamentStep } from "./tournament-finish-step.js";
 import { tournamentResources, restoreTournamentResources, recoverTournamentResources } from "./tournament-resource-snapshot.js";
 import { ChapterSaveError } from "../core/chapter-save.js";
@@ -187,6 +188,7 @@ export function castVotes(p, round, performance, prefByJudge = null, carryP = 0)
     }
     // 最初の票は吸い出し・提供前の手元評価。残り香は一口目以降だけ効く。
     const tactic = round === 0 ? null : tastingEffect(plan[judge], judge);
+    const drawBonus = drawMatchBonus(judge, round, p.craft);
     const scoreOf = id => {
       const pref = id === "hajime" ? boundedPref(prefByJudge?.[judge]) : 0;
       const citrus = id === "ayatori" ? profile.citrus : 0;
@@ -194,7 +196,7 @@ export function castVotes(p, round, performance, prefByJudge = null, carryP = 0)
       // 上園は提供時の香りを15%見る。香りの個別記録がない台では通常の品質点を使う。
       const aroma = judge === "uezono" && id === "hajime" && Number.isFinite(servedAroma)
         ? (servedAroma - quality[id]) * 0.15 : 0;
-      return bounded(quality[id] + 20 * profile.prefWeight * pref + citrus + contrast + aroma);
+      return bounded(quality[id] + 20 * profile.prefWeight * pref + citrus + contrast + aroma + (id === "hajime" ? drawBonus : 0));
     };
     const [first, second] = tournamentBallot(
       CONTESTANTS, judgeIndex, round, scoreOf, tieOrder,

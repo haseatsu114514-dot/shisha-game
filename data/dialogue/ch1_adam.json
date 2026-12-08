@@ -31,12 +31,12 @@
         {
           "speaker": "adam",
           "face": "normal",
-          "text": "無論。だが探すと、なぜかどこの棚にもない。俺の手元にも、これ一袋きりだ"
+          "text": "無論。だが探すと、なぜかどこの棚にもない"
         },
         {
           "speaker": "adam",
           "face": "smile",
-          "text": "持っていけ。足が止まりそうな日に食うがいい"
+          "text": "俺の最後の一袋だ。持っていけ"
         },
         {
           "speaker": "",
@@ -227,16 +227,6 @@
           "flag": "_delivery_adam",
           "next_true": "dl_thanks",
           "next_false": ""
-        },
-        {
-          "speaker": "adam",
-          "face": "normal",
-          "text": "……迷ったときは観音堂へ行け。石段の上までは、雑念も煙も届かぬ。俺も、たまに手を合わせに行く"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "（観音堂、か。今度行ってみよう）"
         },
         {
           "speaker": "hajime",

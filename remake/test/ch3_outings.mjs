@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { newState, setState, saveToSlot, loadFromSlot } from "../js/core/state.js";
 import { advanceToChapterThree, departChapterThree, chapterThreeScenes, completeChapterThreeScene,
-  chapterThreeFreeTime, completeChapterThreeFreeTime } from "../js/chapters/ch3-progress.js";
+  chapterThreeFreeTime, completeChapterThreeFreeTime, CH3_DAILY_PLAN } from "../js/chapters/ch3-progress.js";
 import { TOKYO_OUTINGS, OUTING_DIALOGUE_IDS, OUTINGS_FLAG, chapterThreeOutings, chapterThreeOutingCandidates,
   claimChapterThreeOuting, outingDialogueId, outingAffinity, tasteRecovered, recordChapterThreeOuting,
   rainyOuting, roomRestId, recordRoomRest, ROOM_REST_IDS, HOME_CALLS, HOME_CALL_IDS, HOME_CALL_FLAG, homeCallId,
@@ -596,7 +596,9 @@ console.log("ch3 outings: ok");
   const newIds = ["enmaku_visit_d", "steve_visit_c", ...["day", "night"].flatMap(time => ["b", "c", "d", "e", "f", "g", "h"].map(suffix => `park_walk_${time}_${suffix}`)),
     // #3097（RLS03）: ライバル店の通いの小会話
     "enmaku_visit_e", "enmaku_visit_f", "enmaku_visit_g", "steve_visit_d", "steve_visit_e", "steve_visit_f",
-    "volk_visit_d", "volk_visit_e", "volk_visit_f"].map(id => `ch3_outing_${id}`);
+    "volk_visit_d", "volk_visit_e", "volk_visit_f",
+    // #5055: 大げさな口コミで来た客が、期待を裏切る一台でファンになる
+    "enmaku_visit_h"].map(id => `ch3_outing_${id}`);
   for (const id of newIds) {
     assert(OUTING_DIALOGUE_IDS.includes(id), `${id}: real loader requests the new scene`);
     assert(byId[id].lines.length >= 8);
@@ -604,7 +606,7 @@ console.log("ch3 outings: ok");
     assert.equal(byId[id].metadata, undefined, `${id}: no extra reward, flavor lesson or background override`);
   }
   for (const [id, expected] of [
-    ["enmaku_visit", ["b", "c", "d", "e", "f", "g", "b", "c"]],
+    ["enmaku_visit", ["b", "h", "c", "d", "e", "f", "g", "b", "h"]],
     ["steve_visit", ["b", "c", "d", "e", "f", "b", "c"]],
     ["volk_visit", ["b", "c", "d", "e", "f", "b"]],
   ]) {
@@ -619,6 +621,51 @@ console.log("ch3 outings: ok");
   }
 }
 console.log("PASS: six everyday scenes load and rotate; park recovery and ordinary visit affinity remain unchanged");
+
+// #5055: 版3の章日程で、定休日を避け一日一回だけ煙幕へ。強制枠も一度きりの話も飛ばさない。
+{
+  for (let offset = 0; offset < 7; offset++) {
+    const value = departure();
+    const progress = value.flags._ch3_intro;
+    Object.assign(progress, { routeVersion: 3, startDay: progress.startDay + offset });
+    for (const scene of chapterThreeScenes(value).slice(0, chapterThreeScenes(value).findIndex(s => s.id === "ch3_ayatori_first"))) {
+      assert(completeChapterThreeScene(value, scene.id));
+    }
+    const available = kind => {
+      const scene = chapterThreeScenes(value)[progress.stage];
+      const plan = CH3_DAILY_PLAN[scene?.id];
+      return plan?.kind === kind && plan.day <= value.day - progress.startDay + 1 ? scene : null;
+    };
+    let readAt = 0;
+    for (let day = 8; day <= 13; day++) {
+      value.day = progress.startDay + day - 1;
+      let visited = false;
+      for (value.slot = 0; value.slot < 2; value.slot++) {
+        const main = available("slot");
+        if (main) {
+          const plan = CH3_DAILY_PLAN[main.id];
+          assert(completeChapterThreeScene(value, main.id));
+          const next = available("slot"), nextPlan = CH3_DAILY_PLAN[next?.id];
+          if (nextPlan && nextPlan.day === plan.day && nextPlan.slot === plan.slot) assert(completeChapterThreeScene(value, next.id));
+          continue;
+        }
+        if (visited || value.day % 7 === 3) continue; // 煙幕の定休日・同日再来店不可
+        const outing = chapterThreeOutingCandidates(value).find(item => item.place === "enmaku");
+        if (!outing) continue;
+        const scene = outingDialogueId(value, outing);
+        recordChapterThreeOuting(value, outing.id);
+        visited = true;
+        if (scene === "ch3_outing_enmaku_visit_h" && !readAt) {
+          assert.equal(value.flags[OUTINGS_FLAG].enmaku_visit, 3);
+          assert.equal(value.flags[OUTINGS_FLAG].enmaku_notes, 1);
+          readAt = day;
+        }
+      }
+      for (let scene; (scene = available("night"));) assert(completeChapterThreeScene(value, scene.id));
+    }
+    assert(readAt >= 10 && readAt <= 13, `Rumor payoff must fit the regular route before the final (weekday offset ${offset})`);
+  }
+}
 
 // 日常ループの完読記録: 昼夜交互でもb〜eを順に読み、実SAVE/LOADでも続きが残る。
 {

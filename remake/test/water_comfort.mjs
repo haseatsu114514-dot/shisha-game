@@ -1,7 +1,7 @@
 // node remake/test/water_comfort.mjs
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { WATER, STEM_TIP, DEEP_WATER_LIMIT, waterComfort } from "../js/craft/water.js";
+import { WATER, STEM_TIP, DEEP_WATER_LIMIT, waterComfort, evaluateWater } from "../js/craft/water.js";
 
 globalThis.document ||= { addEventListener() {} };
 globalThis.window ||= {};
@@ -67,6 +67,11 @@ const cs = {
   steam: { min: 5, hits: 2, score: 70 },
   care: { score: 60 }, pack: "normal",
 };
+check("choosing any of the three feels preserves base quality and exposes the completed draw", () => {
+  const stats = [0, .5, 1].map(water => computeShisha({ ...cs, water, waterResult: evaluateWater(water, 0) }));
+  assert.deepEqual(stats.map(cup => cup.drawFeel), ["軽い", "普通", "重い"]);
+  assert.equal(new Set(stats.map(cup => cup.craftQualityRaw)).size, 1);
+});
 const before = structuredClone(cs);
 const ideal = computeShisha({ ...cs, water: .5 });
 const none = computeShisha({ ...cs, water: 0 });

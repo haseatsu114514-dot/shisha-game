@@ -29,7 +29,10 @@ for (const [id, k] of Object.entries(KINDS)) {
 // 2) CCR04（2026-11-20 オーナー決定）: 冒頭の「なんか、負けられないなあ」と、つむぎ初回の「……猫です」は外し、
 //    序盤はアダム初回の「その顔」へ置き直した
 assert(!CUES.some((c) => c.dialogue === "ch1_opening" || c.dialogue === "ch1_tsumugi_first"), "内容と合わない2か所は外す");
-assert(CUES.some((c) => c.dialogue === "ch1_adam_first" && c.kind === "2c"), "序盤はアダム初回の「その顔」");
+const adamCue = CUES.find((c) => c.dialogue === "ch1_adam_first" && c.kind === "2c");
+assert(adamCue, "序盤はアダム初回の「その顔」");
+assert.equal(adamCue.portraitWidth, 0.60, "アダム初回の帯だけ縦画面の幅60%");
+assert.deepEqual(CUES.filter((c) => c.portraitWidth), [adamCue], "他の帯の大きさはそのまま");
 // 相手の行に置くのは、相手がはじめの顔に触れた台詞だけ
 for (const cue of CUES.filter((c) => KINDS[c.kind].on === "partner")) assert.match(cue.text, /顔|目の下/, `${cue.dialogue}: 顔に触れた台詞`);
 
@@ -198,7 +201,10 @@ const finishBody = /\nfunction finish\(cancelled = false\) \{\n([\s\S]*?)\n\}\n/
 assert(finishBody, "engine.js に finish(cancelled = false) が見つからない");
 assert.match(finishBody, /\n  cutin\?\.clear\(\);/);
 assert.match(engine, /function completeTyping\(\) \{[\s\S]{0,500}cutin\?\.reveal\(\);/);
-assert.match(engine, /renderPage\(\);\n[^\n]*\n  if \(cutinSrc\) showCutin\(r, cutinCue, cutinSrc\);/, "文字送りを始めてから出す");
+assert.match(engine, /renderPage\(\);\n[^\n]*\n  if \(cutinSrc && \(!optionalCutin \|\| imageReady\.isReady\(cutinSrc\)\)\) showCutin\(r, cutinCue, cutinSrc\);/, "文字送りを始めてから出す");
+assert.match(engine, /if \(me\.id === "ch1_adam_first" && !vnTest\.turbo && !skipMode\) \{[^}]*imageReady\(conversationCutinSrc\(cue\), null\)/, "アダムの寄り帯は会話開始時から先読み");
+assert.match(engine, /optionalCutinReady = optionalCutin \? imageReady\(cutinSrc, 250\)/, "アダムの帯は先読みが未完でも最大250msだけ待つ");
+assert.match(engine, /if \(cutinSrc && !optionalCutin\) images\.push\(cutinSrc\);/, "アダムの任意演出を通常の長い画像待ちに足さない");
 assert.match(engine, /cutin\?\.show\(cue, src, \{ still: reducedMotion\(\), bg: cutinBackdrop\(\), typing: !!r\.typing \}\)/);
 for (const page of ["index.html", "conversation-preview.html"]) {
   const html = fs.readFileSync(path.join(root, "remake", page), "utf8");

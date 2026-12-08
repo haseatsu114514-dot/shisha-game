@@ -1,5 +1,4 @@
-// VOL08（#2273・#1904）: 第2章以降に買える高級機材と家シーシャの台。
-// 売る店（品揃えの章）・実際の性能・家シーシャの経験値・SAVE/LOAD・「最大装備でも粗い操作を埋め切らない」を確かめる。
+// 店頭に並ぶ分類済みの機材と、家シーシャの台を含む所持機材の性能・SAVE/LOADを確かめる。
 // node remake/test/premium_equipment.mjs
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -9,7 +8,7 @@ globalThis.window ||= {};
 const store = new Map();
 globalThis.localStorage ||= { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) };
 
-const { DB } = await import("../js/core/data.js");
+const { DB, makingUrl } = await import("../js/core/data.js");
 const core = await import("../js/core/state.js");
 const read = name => JSON.parse(fs.readFileSync(new URL(`../../data/${name}.json`, import.meta.url), "utf8"));
 DB.flavors = read("flavors").flavors;
@@ -20,7 +19,8 @@ DB.recipes = read("recipes").recipes;
 DB.ngMixes = [];
 DB.dialogues = {};
 
-const { forSale } = await import("../js/daily/shop.js");
+const { forSale, equipmentProductArt } = await import("../js/daily/shop.js");
+const { SHOP_EQUIPMENT_ART } = await import("../js/daily/shop-equipment-art.js");
 const rig = await import("../js/daily/home-rig.js");
 const home = await import("../js/daily/home-shisha.js");
 const { EQUIP_WIDTH_FACTORS, EQUIP_THERMAL_SPECS, temperatureBands, temperatureFitness } = await import("../js/craft/temperature-model.js");
@@ -34,6 +34,85 @@ const { evaluateMix } = await import("../js/craft/steps.js");
 const { pullResult, heatDelta, temperatureAfterSteam, careCoolingRate } = await import("../js/craft/conditions.js");
 const { HEAT_GRADES } = await import("../js/craft/heat_logic.js");
 const { equipmentUse } = await import("../js/craft/flavor-guide.js");
+const { equipmentBaseArt, equipmentStyle, equipmentFamilyName, matchingEquipmentStyle } = await import("../js/craft/equipment-style.js");
+const { mountedBowlArtFile } = await import("../js/craft/art.js");
+
+const craftGear = DB.equipment.filter(item => ["bowl", "hms"].includes(item.type));
+const basicArt = new Set();
+for (const item of craftGear) {
+  const base = DB.equipById[equipmentBaseArt(item)];
+  assert(equipmentFamilyName(item), `${item.id} has a family`);
+  assert.equal(base.type, item.type, item.id);
+  assert.equal(base.family, item.family, item.id);
+  basicArt.add(base.id);
+}
+assert.equal(basicArt.size, 6, "one bowl and one HMD shape for each of the three families");
+assert.deepEqual(["tanukish_lid", "amaburst_hms", "lotos_hagal"].map(id => equipmentFamilyName(DB.equipById[id])),
+  ["保温系", "直熱系", "安定系"]);
+assert.equal(DB.equipById.suyaki_hagal.name, "ストレートハガル");
+assert(forSale(DB.equipById.suyaki_hagal, 1));
+for (const type of ["bowl", "hms", "homeware"]) assert(!forSale({ id: "unclassified", type }, 5));
+const gearSample = (bowl, hms, mode = "tournament") => ({
+  mode, equip: { bowl, hms, charcoal: "flat_charcoal" }, place: "triangle", steamSeconds: 480, mixInfo: { total: 12 },
+});
+const warm = gearSample("hagal_80beat", "tanukish_lid");
+const strong = gearSample("suyaki_hagal", "amaburst_hms");
+const steady = gearSample("silicone_bowl", "lotos_hagal");
+assert.deepEqual([warm, strong, steady].map(mountedBowlArtFile),
+  ["tanukish_lid_set.png", "amaburst_hms_set.png", "lotos_hagal_set.png"], "each fitted basic assembly has its own render/preload path");
+assert.equal(mountedBowlArtFile({ ...steady, foilOptIn: true }), null, "the foil-free assembly is not used when foil is fitted");
+assert.equal(mountedBowlArtFile(gearSample("hagal_80beat", "lotos_hagal")), null, "mixed equipment keeps its individual bowl render");
+assert.equal(mountedBowlArtFile(gearSample("suyaki_hiyori", "amaburst_hms")), null, "gift finishes are not replaced by a basic assembly");
+assert.equal(mountedBowlArtFile(null), null);
+assert(temperatureAfterSteam(strong, 480) > temperatureAfterSteam(warm, 480));
+assert(temperatureAfterSteam(warm, 480) > temperatureAfterSteam(steady, 480));
+assert(heatDelta(strong, .15) > heatDelta(warm, .15));
+assert(careCoolingRate(warm) < careCoolingRate(strong));
+assert.equal(matchingEquipmentStyle(DB.equipById.suyaki_hiyori, DB.equipById.lotos_hagal), undefined);
+assert.equal(matchingEquipmentStyle(DB.equipById.kumogama_phunnel, DB.equipById.winkwink_hagal), equipmentStyle(DB.equipById.hagal_80beat));
+assert.equal(matchingEquipmentStyle(DB.equipById.silicone_bowl, DB.equipById.dr_kemuri_proto_hmd), equipmentStyle(DB.equipById.lotos_hagal));
+
+// 実際の商品描画を使い、基本形と自分で作った3器の固有ID・仕上げを守る。DOMだけを置き換える。
+{
+  const previousDocument = globalThis.document, previousNode = globalThis.Node, previousManifest = DB.manifest;
+  class ArtNode {
+    constructor(tag) { this.tag = tag; this.children = []; this.dataset = {}; this.style = {}; this.classList = { add() {} }; }
+    append(...children) { this.children.push(...children); }
+    setAttribute(name, value) { this[name] = value; }
+    addEventListener() {}
+  }
+  try {
+    globalThis.Node = ArtNode;
+    globalThis.document = { ...previousDocument, createElement: tag => new ArtNode(tag), createTextNode: text => Object.assign(new ArtNode("#text"), { textContent: text }) };
+    DB.manifest = JSON.parse(fs.readFileSync(new URL("../data/manifest.json", import.meta.url), "utf8"));
+    const expected = {
+      silicone_bowl: makingUrl("bowl_empty_silicone.png"), hagal_80beat: makingUrl("bowl_empty_phunnel.png"), suyaki_hagal: makingUrl("bowl_empty_clay.png"),
+      ...Object.fromEntries(["lotos_hagal", "tanukish_lid", "amaburst_hms", "flat_charcoal", "cube_charcoal"].map(id => [id, SHOP_EQUIPMENT_ART[id].url])),
+      dense_flat_charcoal: SHOP_EQUIPMENT_ART.flat_charcoal.url, dense_cube_charcoal: SHOP_EQUIPMENT_ART.cube_charcoal.url,
+      rokuro_tsutsu: makingUrl("bowl_empty_clay.png"), rokuro_wan: makingUrl("bowl_empty_clay.png"), rokuro_hira: makingUrl("bowl_empty_clay.png"),
+    };
+    const imageOf = node => node?.tag === "img" ? node : node?.children.map(imageOf).find(Boolean);
+    for (const [id, url] of Object.entries(expected)) {
+      assert(url, `${id} has a registered image`);
+      const art = equipmentProductArt(id), image = imageOf(art);
+      assert.equal(art?.dataset.productArt, id);
+      assert.equal(image?.src, url, `${id} must show its own product image`);
+      assert(Number.parseFloat(image.style.width) > 0 && Number.parseFloat(image.style.height) > 0, `${id} has a positive image size`);
+    }
+    assert.deepEqual(["rokuro_tsutsu", "rokuro_wan", "rokuro_hira"].map(id => equipmentProductArt(id).style.filter), [
+      "sepia(.6) saturate(1.7) hue-rotate(175deg) brightness(.82)",
+      "sepia(.56) saturate(1.4) hue-rotate(78deg)",
+      "saturate(1.2) brightness(1.2)",
+    ], "workshop bowls share the straight base and keep their individual finishes");
+    assert.equal(equipmentProductArt("missing-equipment"), null);
+  } finally {
+    globalThis.document = previousDocument;
+    if (previousNode === undefined) delete globalThis.Node; else globalThis.Node = previousNode;
+    DB.manifest = previousManifest;
+  }
+}
+console.log("PASS equipment artwork: 10 basic/pro items, 3 workshop IDs/finishes and unknown-item fallback");
+
 
 // 1. 品目: 価格・最初に並ぶ店の章・種類。旧パイプは廃止品のまま（旧セーブの返金処理が毎回のロードで使う）。
 const ITEMS = {
@@ -51,9 +130,10 @@ for (const [id, want] of Object.entries(ITEMS)) {
   assert.equal(e.price, want.price);
   assert.equal(e.sell_price, want.price / 2, `${id} の買い取りは半額`);
   assert.equal(e.chapter_min, want.chapter);
-  assert(!e.not_for_sale && !e.unsellable && !e.deprecated, `${id} は普通に売り買いできる`);
-  // 店の品揃えの章: 地元の1階（1）には並ばず、柚ヶ谷店（2）・東京店（3）・ドバイ店（4）で並ぶ。
-  for (const stock of [1, 2, 3, 4]) assert.equal(forSale(e, stock), stock >= want.chapter, `${id} @ 品揃え${stock}`);
+  assert(!e.unsellable && !e.deprecated, `${id} は所持・売却できる`);
+  for (const stock of [1, 2, 3, 4]) {
+    assert.equal(forSale(e, stock), want.type !== "homeware" && stock >= want.chapter, `${id} @ 品揃え${stock}`);
+  }
   if (want.xp) assert.equal(e.home_xp, want.xp);
 }
 // 炭は消耗品（COAL01〜05）: 1箱ずつ買い、売れない。PRO は第3章から全部の店に並び、第3章の間は新発売。
@@ -79,11 +159,11 @@ for (const id of ["pipe_middle", "pipe_high", "pipe_highest"]) {
   assert(DB.equipById[id].deprecated && DB.equipById[id].not_for_sale && !forSale(DB.equipById[id], 99), `${id} は廃止品のまま`);
 }
 for (const id of [rig.SUMI_RIG, rig.PRO_RIG]) assert(!forSale(DB.equipById[id], 99), `${id} は非売品のまま`);
-// 後半の章でも新しく買える物がある（第2章3点・第3章以降さらに5点。PRO の炭2種を含む）。
+// 後半に上位のハガル・HMD・炭が追加される。
 const newAt = stock => DB.equipment.filter(e => forSale(e, stock) && !forSale(e, stock - 1)).map(e => e.id);
 // フラット炭PRO（旧・高密度フラット炭）は第2章から第3章へ移した（COAL05「PROのやつは3章以降から扱う」）
-assert.deepEqual(newAt(2).sort(), ["kumogama_phunnel", "stand_stainless", "winkwink_hagal"], `第2章の店で新しく買える機材: ${newAt(2)}`);
-assert.deepEqual(newAt(3).sort(), ["dense_cube_charcoal", "dense_flat_charcoal", "lotos_plus", "stand_custom", "stand_walnut"]);
+assert.deepEqual(newAt(2).sort(), ["kumogama_phunnel", "winkwink_hagal"]);
+assert.deepEqual(newAt(3).sort(), ["dense_cube_charcoal", "dense_flat_charcoal", "lotos_plus"]);
 
 // 2. 制作の性能は表示と計算が一致し、幅は既存の機材の範囲に収まる。
 assert.equal(EQUIP_WIDTH_FACTORS.bowl.kumogama_phunnel, EQUIP_THERMAL_SPECS.kumogama_phunnel.widthFactor);

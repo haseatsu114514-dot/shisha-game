@@ -287,7 +287,7 @@ async function checkSlotDensity(page) {
   assert.equal(await page.locator(next).textContent(), "次へ");
   await page.locator(next).tap();
   await checkLayout(".reel-intro .ri-panel", { targets: [next], required: [".ri-text"] });
-  assert.match(await page.locator(".reel-intro .ri-text").textContent(), /かってに1回転/);
+  assert.match(await page.locator(".reel-intro .ri-text").textContent(), /勝手に1回転/);
   assert.equal(await page.locator(next).textContent(), "説明を閉じる");
   await page.locator(next).tap();
   await checkLayout(".reel-night.show .rn-label");

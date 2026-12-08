@@ -1,4 +1,5 @@
 // 投票の講評。配合、各工程で記録した温度、完成した一台の制作ランクを読む。
+import { drawMatchBonus } from "./draw-feel.js";
 import { DB } from "../core/data.js";
 import { pickFresh } from "../core/util.js";
 import { flavorFamily } from "../core/flavor-mastery.js";
@@ -70,4 +71,10 @@ export function ballotRankComment(judge, grade) {
   const rankIndex = CRAFT_GRADES.indexOf(grade);
   if (!voice || rankIndex < 0) return null;
   return rankIndex >= CRAFT_GRADES.indexOf("B") ? voice.rankGood : voice.rankLow;
+}
+
+
+export function ballotDrawComment(judge, round, craft, recipients) {
+  const voted = recipients.some(gift => gift.id === "hajime" && gift.points > 0);
+  return voted && drawMatchBonus(judge, round - 1, craft) ? DB.broadcast.judgeBallot?.[judge]?.drawMatch : null;
 }

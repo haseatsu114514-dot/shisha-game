@@ -158,16 +158,19 @@ async function openingPart() {
   clearScreen();
   if (!progress.introDone) {
     stopBgm();
-    void preloadBgm("tonari"); // 無音の導入で店の曲を準備し、再生は詩と章題の後に始める。
+    void preloadBgm("tonari"); // 店の曲を準備し、再生は詩と章題の後に始める。
+    void preloadBgm("bgm_cold_open"); // 博士のコールドオープン専用曲（#4999）。場面が始まるまでに読み切る。
     void preparePoemPanel(1); // コールドオープンを読んでいる間に、続く巻頭ポエムの横長の漫画を読んでおく（OSP20）
     await setBg(null, { instant: true }); // 先に暗転を置いてから場面を重ねる（後から来た暗転に場面が隠れないように）
-    // コールドオープン: 第5章の前、博士が大会の決勝の録画を機械に覚えさせる（COP01〜COP06。録画の手・口元・後ろ姿と煙だけ。目元・客・会場の全景は見せない）。
+    // コールドオープン: 第5章の前、博士がある大会の録画を見ている（COP01〜。リードしている一人にスポット、調整する手元。スチルは拡大しない。録画の手・口元・後ろ姿と煙だけ。目元・客・会場の全景は見せない）。
     // 場面は背景レイヤーに置く＝会話の文字より奥（手前に置くと文字が隠れて真っ暗に見えていた）
     const scene = mountColdOpen();
     // Decorative images keep loading alongside narration; decoding them must not
     // hold the first dialogue window (the cold-open lines need no portraits/bg).
     const co = DB.dialogues.ch1_cold_open;
+    playBgm("bgm_cold_open"); // 博士の場面の間だけ鳴らす（#4999）。続く詩の場面は無音なので、下で必ず止める。
     await play(co ? { ...co, metadata: { ...(co.metadata || {}), effect: "" } } : "ch1_cold_open"); // 下の煙もやは場面側で描く
+    stopBgm();
     scene.stop();
     await sleep(600);
     if (!await playChapterPoem(1) || state !== owner) return false; // 章タイトルの前の巻頭ポエム（序詩を兼ねる。brand/chant_poems.md）

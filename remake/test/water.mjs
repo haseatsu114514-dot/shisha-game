@@ -93,11 +93,10 @@ const load = async relative => {
   return mod.namespace;
 };
 const notices = [];
-let emptyChoice = false;
 const confirmations = [];
 const waterSounds = [];
 stub("js/core/audio.js", { SE: { pour: () => waterSounds.push(now) } });
-stub("js/core/ui.js", { modal: async options => { confirmations.push(options); return emptyChoice; }, toast: text => notices.push(text), retireScreen: () => {} });
+stub("js/core/ui.js", { modal: async options => { confirmations.push(options); return false; }, toast: text => notices.push(text), retireScreen: () => {} });
 const model = await load("js/craft/water.js"), view = await load("js/craft/water-view.js");
 const state = await load("js/core/state.js"), tournament = await load("js/chapters/ch2-tournament-state.js");
 const history = await load("js/craft/practice-history.js");
@@ -112,8 +111,8 @@ const down = (m, which = "pour") => fire(m.button(which), "pointerdown", { butto
 const quantity = m => Number.parseFloat(m.root.querySelector('[data-test="water-meter"]').getAttribute("aria-valuenow")) / 100;
 async function finish(m) { m.confirm(); const q = await m.result; m.panel.remove(); return q; }
 
-await check("water precision is worth more than speed, and confirmation records the playable time", async () => {
-  for (const [quantity, seconds, score] of [[.50, 6, 100], [.48, 7, 99], [.52, 21, 85], [.44, 6, 85], [.56, 10, 81], [0, 0, 0]]) {
+await check("all draw levels start at full marks, and confirmation records the playable time", async () => {
+  for (const [quantity, seconds, score] of [[.50, 6, 100], [.48, 7, 99], [.52, 21, 85], [.44, 6, 100], [.56, 10, 96], [0, 0, 100], [1, 0, 100]]) {
     assert.equal(model.evaluateWater(quantity, seconds).score, score);
   }
   const m = mounted({ quantity: .5 });
@@ -128,13 +127,18 @@ await check("water precision is worth more than speed, and confirmation records 
   assert.equal(m.seconds, 7);
 });
 
-await check("water zones show the precise line and confirm silently", async () => {
+await check("three draw zones show the selected feel before confirmation", async () => {
   for (const [q, band, label] of [
-    [0, "none", "ステムに届いていない"],
-    [model.STEM_TIP, "shallow", "水が少ない"],
-    [model.WATER.low, "ideal", "目安の範囲"],
-    [model.WATER.neutral, "ideal", "理想の水位"],
-    [model.WATER.high + .01, "deep", "水が多い"],
+    [0, "low", "吸い感　軽い"],
+    [model.STEM_TIP, "low", "吸い感　軽い"],
+    [model.WATER.low, "low", "吸い感　軽い"],
+    [.46, "low", "吸い感　軽い"],
+    [.48, "ideal", "吸い感　普通"],
+    [model.WATER.neutral, "ideal", "吸い感　普通"],
+    [.52, "ideal", "吸い感　普通"],
+    [.54, "high", "吸い感　重い"],
+    [model.WATER.high, "high", "吸い感　重い"],
+    [1, "high", "吸い感　重い"],
   ]) {
     const m = mounted({ quantity: q });
     const status = m.button("status"), tip = m.button("tip");
@@ -171,12 +175,9 @@ await check("auto good confirms neutral water; auto bad and manual keep the curr
   const manual = {}; const pending = view.stepWater(manual);
   const confirm = document.body.descendants().filter(node => node.dataset.test === "water-confirm").at(-1);
   await Promise.resolve(); assert.equal(manual.water, undefined, "manual water waits for the confirm button");
-  fire(confirm, "click"); await Promise.resolve();
-  assert.equal(manual.water, undefined, "returning from confirmation leaves the water uncommitted");
-  assert.equal(confirmations.at(-1).title, "水が入っていません");
-  assert.equal(confirmations.at(-1).options.find(option => option.primary).value, false);
-  emptyChoice = true;
   fire(confirm, "click"); await pending;
+  assert.equal(confirmations.length, 0);
+  assert.equal(manual.waterResult.drawFeel, "軽い");
   assert.equal(manual.water, 0); assert.equal(notices.length, 0);
 });
 await check("a blocked view keeps one animation frame while the wave settles (no doubling freeze)", async () => {
@@ -207,10 +208,41 @@ await check("water sound follows hold and stops on release, cancel and bounds", 
   m.cancel(); await assert.rejects(m.result, { name: "AbortError" });
   tick(1000); assert.equal(waterSounds.length, 3);
   for (const [quantity, flow] of [[1, "pour"], [0, "drain"]]) {
+    const before = waterSounds.length;
     const boundary = mounted({ quantity });
     down(boundary, flow); tick(1000);
-    assert.equal(waterSounds.length, 3);
+    assert.equal(waterSounds.length - before, flow === "pour" ? 2 : 0);
+    near(boundary.spilled, flow === "pour" ? model.WATER.pour : 0);
     boundary.cancel(); await assert.rejects(boundary.result, { name: "AbortError" });
+  }
+});
+await check("first order requires the light band inside the guide, after releasing the button", async () => {
+  for (const [q, ready] of [[0,false],[.439,false],[.44,true],[.47,true],[.48,false],[.8,false]]) {
+    const m = mounted({ quantity: q, coached: true, lightLesson: true });
+    assert.equal(m.button("confirm").disabled, !ready);
+    if (ready) {
+      down(m);
+      assert.equal(m.button("confirm").disabled, true);
+      fire(window, "pointerup", { pointerId: 1 });
+      near(await finish(m), q);
+    } else {
+      m.confirm();
+      assert.equal(m.button("confirm").disabled, true);
+      m.cancel();
+      await assert.rejects(m.result, { name: "AbortError" });
+    }
+  }
+});
+await check("overflow starts at the rim, is frame-independent and stops on release", async () => {
+  for (const frames of [[1000], [250, 250, 250, 250]]) {
+    const m = mounted({ quantity: .95 });
+    down(m);
+    frames.forEach(tick);
+    near(quantity(m), 1); near(m.spilled, .13);
+    assert.equal(m.root.dataset.overflow, "true");
+    fire(window, "pointerup", { pointerId: 1 }); tick(700);
+    assert.equal(m.root.dataset.overflow, "false");
+    near(m.spilled, .13); near(await finish(m), 1);
   }
 });
 await check("rates use elapsed seconds, including partitioned frames and long hold", () => {
@@ -225,9 +257,22 @@ await check("rates use elapsed seconds, including partitioned frames and long ho
 await check("clamp, finite defaults and inclusive ideal boundaries", () => {
   for (const bad of [undefined, null, NaN, Infinity, -Infinity, "0.8", {}, []]) assert.equal(model.waterQuantity(bad), .5);
   assert.equal(model.waterQuantity(-1), 0); assert.equal(model.waterQuantity(2), 1);
-  assert.equal(model.waterBand(.44), "ideal"); assert.equal(model.waterBand(.56), "ideal");
-  assert.equal(model.waterBand(.4399), "low"); assert.equal(model.waterBand(.5601), "high");
+  assert.equal(model.waterBand(.48), "ideal"); assert.equal(model.waterBand(.52), "ideal");
+  assert.equal(model.waterBand(.4799), "low"); assert.equal(model.waterBand(.5201), "high");
   for (const dt of [-1, NaN, Infinity, 0]) assert.equal(model.changeWater(.5, "pour", dt), .5);
+});
+// #4916: 縦の水入れの吸い感の目盛りは、黄色い点線の間（.44〜.56）を下0〜上1に広げ、段の境（1/3・2/3）は waterBand と同じ水量に来る。
+// 点線の外は端に止まり、外にいる側は waterComfort の区分どおり（見せるだけで採点には使わない）。
+await check("suction scale spans the dotted lines and matches the draw bands", () => {
+  const at = q => { const { position, outside } = model.waterDrawScale(q); return [position, outside]; };
+  near(at(.44)[0], 0); near(at(.50)[0], .5); near(at(.56)[0], 1);
+  near(at(.48)[0], 1 / 3); near(at(.52)[0], 2 / 3);
+  for (const q of [.44, .4799, .48, .5, .52, .5201, .56]) {
+    const [position] = at(q), band = model.waterBand(q);
+    assert.equal(position < 1 / 3 - 1e-9 ? "low" : position > 2 / 3 + 1e-9 ? "high" : "ideal", band, `q=${q}`);
+  }
+  assert.deepEqual([0, .29, .3, .43, .44, .56, .57, 1].map(q => at(q)), [[0, "none"], [0, "none"], [0, "low"], [0, "low"], [0, null], [1, null], [1, "high"], [1, "high"]]);
+  near(at(undefined)[0], .5); assert.equal(at(undefined)[1], null);
 });
 await check("first entry starts empty; an in-progress real amount is not reset", async () => {
   const fresh = mounted(); near(quantity(fresh), 0); // 開始時（cs.water未設定）はガラスが空。

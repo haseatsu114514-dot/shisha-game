@@ -98,7 +98,7 @@ assert.match(improvementOf({ ...clean, pull: { ...offCenter, inZone: false, unde
   /提供.*上げ吸いを一口/, "The lower temperature score can beat a weak steam score");
 assert.match(improvementOf({ ...clean, pull: { ...offCenter, inZone: false, over: true, temp: .8, score: 10 } }), /提供.*下げ吸いを一口/);
 assert.match(improvementOf({ ...clean, holes: { score: 20, holeSizes: { shallow: 6 } } }), /押してから少し待って離そう/);
-assert.match(improvementOf({ ...clean, holes: { score: 65, evenness: .9, precision: .8, sizeStab: .2 } }), /押した針を早めに離そう/);
+assert.match(improvementOf({ ...clean, holes: { score: 65, evenness: .9, precision: .8, sizeStab: .2 } }), /最初と同じ長さで針を離そう/);
 assert.match(improvementOf({ ...clean, holes: { score: 80, evenness: .65, precision: .85, sizeStab: .9 } }), /針が目印に重なったところで押そう/);
 assert.match(improvementOf({ ...clean, heat: { score: 50, picks: ["early", "just"] } }), /フラッシュの合図まで待って/);
 assert.equal(improvementOf({ ...clean, holes: { score: 0, skipped: true }, steam: { score: 0, hits: 0, zeroSteam: true },

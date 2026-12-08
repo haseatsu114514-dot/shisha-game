@@ -94,7 +94,7 @@ export async function runSteamDodge(cs) {
     return;
   }
   cs.dragonCalm = !tutorial && growthLesson(state, "M-S7") && growthSkill(state, "K21");
-  const dodgeHelp = "雑念を避けよう。被弾するたび蒸らしの評価が下がる。蒸らし後の温度は被弾では変わらない。";
+  const dodgeHelp = "雑念を避けよう。被弾するたび作り全体の評価に効く蒸らし点が下がり、次の吸い出しに暴走マスが増える。蒸らし後の温度は被弾では変わらない。";
   const attackHelp = hasAttackTraining(state.flags)
     ? "アタックはZ／ボタンで上側の前方を斬る。移動中も向きは変わらない。コンボが3・6になると刃が水色→紫→金に変わり、範囲が広がって再使用も早くなる。小さな物体弾も斬れる。空振り・リフレッシュでは維持し、被弾で途切れる。次の蒸らしでは0から始まる。"
     : "";
@@ -690,13 +690,24 @@ export async function runSteamDodge(cs) {
   settleGrowthPhase(state, cs, "steam", cs.steam, hits === 0);
   scoreStep(cs, "steam", cs.steam.score, "蒸らし");
   refreshBench();
-  popStamp(panel, hits === 0 ? "無心" : hits <= 2 ? "持ちこたえた" : "雑念まみれ", hits === 0 ? "just" : hits <= 2 ? "good" : "bad", "50%", "40%");
+  const outcome = hits === 0 ? "無心" : hits <= 2 ? "持ちこたえた" : "雑念まみれ";
+  popStamp(panel, outcome, hits === 0 ? "just" : hits <= 2 ? "good" : "bad", "50%", "40%");
   await sleep(renewal ? 120 : 400); // 結果前の間（CRN08）。桜井版はリニューアル前の 400ms
   if (!isCurrent()) return;
   // CRN10: 雑念よけの出来が、次の吸い出しの針と芯にどう効くかを、ボタンを押す前に読めるようにする
   const focusNote = renewal ? steamFocusNote(cs) : null; // 桜井版は出さない（CRN16）
   await resultCard(panel, {
     title: "蒸らし 結果",
+    report: {
+      score: cs.steam.score,
+      status: outcome,
+      note: focusNote?.line || (hits ? "温度を見ながら吸い出そう" : "呼吸が整った。落ち着いて吸い出そう"),
+      items: [
+        ["蒸らし", steamTimeLabel(seconds)],
+        ["雑念に接触", `${hits}回`],
+        ["リフレッシュ", `${refreshesUsed}回`],
+      ],
+    },
     summary: [hits === 0 ? "雑念に一度もつかまらなかった" : `雑念に${hits}回つかまった`, focusNote?.line].filter(Boolean),
     lines: [
       rainy ? "雨の日は熱の立ち上がりが少し遅い。吸い出しで温度を確かめよう" : "",

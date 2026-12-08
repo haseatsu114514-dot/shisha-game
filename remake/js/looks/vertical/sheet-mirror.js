@@ -289,6 +289,7 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {}, affinitySlots
         if (node.style.getPropertyValue("--crop-ar") !== ar) node.style.setProperty("--crop-ar", ar);
         const pic = node.firstElementChild;
         if (pic.getAttribute("src") !== url) pic.src = url;
+        if (pic.style.filter !== src.style.filter) pic.style.filter = src.style.filter;
         const pct = (v, total) => `${Math.round(v / total * 10000) / 100}%`;
         const place = { left: pct(part.x, part.w), top: pct(part.y, part.h), width: pct(part.iw, part.w), height: pct(part.ih, part.h) };
         for (const [key, value] of Object.entries(place)) if (pic.style[key] !== value) pic.style[key] = value;

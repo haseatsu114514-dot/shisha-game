@@ -89,19 +89,23 @@ await suite("ch1-first-play-feedback", async check => {
     await punch(true, hold ? 220 : 0);
     assert.equal(await stamp.innerText(), hold ? "EXCELLENT・深さOK" : "浅い穴。次は少し長く");
     for (let i = 1; i < 12; i++) await punch(false, 0);
-    assert.equal(await stamp.innerText(), "RING COMPLETE");
+    assert.equal(await stamp.innerText(), "DONE");
     await id(page, "hole-next").click();
     for (let i = 0; i < 12; i++) await punch(false, 0);
-    assert.equal(await stamp.innerText(), "RING COMPLETE");
+    assert.equal(await stamp.innerText(), "DONE");
     await id(page, "hole-done").click();
     if (!hold) {
       await id(page, "step-next").waitFor();
       const comment = id(page, "craft-feedback");
       const initial = await comment.evaluate(note => note.querySelector('.audience-page[data-on="true"]')?.textContent ?? note.textContent);
-      assert.match(initial, /穴が浅い.*少し長く押せ/, "The first visible page gives Sumi's correction");
+      assert.equal(initial, "穴が浅いな。少し長く押せ", "The first visible page gives Sumi's correction");
     }
     await id(page, "step-details").click();
-    assert.match(await page.locator(".rc-lines").innerText(), new RegExp(`EXCELLENT ${hold ? 1 : 0}・GOOD 0`));
+    assert.deepEqual(await page.evaluate(() => ({ perfect: cs.holes.tally.perfect, good: cs.holes.tally.good })),
+      { perfect: hold ? 1 : 0, good: 0 }, "Timing verdicts still distinguish the first held press from shallow taps");
+    // 工程点の根拠は最初の穴を基準にした位置と穴径。1/24だけ通った場合は両方4%、全て浅い場合は0%。
+    assert.match(await page.locator(".rc-lines").innerText(), new RegExp(`位置の精度 ${hold ? 4 : 0}%・大きさの揃い ${hold ? 4 : 0}%`));
+    assert.match(await page.locator(".rc-lines").innerText(), new RegExp(`穴の大きさ：浅い ${hold ? 23 : 24}・小 ${hold ? 1 : 0}・少し大きい 0・大きい 0`));
     assert.match(await page.locator(".rc-lines").innerText(), new RegExp(`浅い穴：${hold ? 23 : 24}回`));
     if (!hold) assert.match(await page.locator(".rc-lines li").first().innerText(), /短いタップで穴が浅くなった。少し長く押してから離そう/);
   }, hold ? {} : touchOptions);

@@ -1,3 +1,4 @@
+import { drawFeel } from "./draw-feel.js";
 import { growthEnabled } from "../core/growth-mode.js";
 import { naruFinishBonus } from "../core/naru-finish.js";
 import { mixMasteryProfile } from "../core/flavor-mastery.js";
@@ -93,10 +94,10 @@ export function computeShisha(cs) {
 
   // 穴の配置は熱安定に、詰め方は吸い心地に反映する。
   const baseDraw = 78 + packDraw;
-  const { drawW } = waterComfort(cs.water);
+  const drawW = cs.waterResult?.drawFeel ? 0 : waterComfort(cs.water).drawW;
   const draw = clamp(baseDraw + maker.bonuses.draw + drawW, 0, 100);
   const smoke = clamp(baseDraw * 0.45 + c.heatPower * 0.35 + (fourFx.smoke || 0) + opening * 6 + coal.smokeBonus + maker.bonuses.smoke, 0, 100);
-  const baseHeatStability = h.outerEven * 45 + c.heatStability * 0.38 + care.score * 0.12 + hms + foilHeatProfile(h).stability;
+  const baseHeatStability = h.outerEven * 45 + c.heatStability * 0.38 + care.score * 0.12 + hms + foilHeatProfile(h, equipSpecOf(cs.equip?.bowl)?.bowlType).stability;
   const heatStability = clamp(baseHeatStability + maker.bonuses.heatStability, 0, 100);
   const safePulls = 3 + (maker.safePullsBonus || 0);
   const extraPulls = Math.max(0, (p.pulls || 3) - safePulls);
@@ -113,6 +114,7 @@ export function computeShisha(cs) {
     + duration * 0.05 + draw * 0.05 + m.score * 0.08 + p.score * 0.07;
   const craftQuality = Math.round(clamp(rawQuality, 0, 100));
   return {
+    ...(cs.waterResult?.drawFeel ? { drawFeel: drawFeel(cs) } : {}),
     draw: Math.round(draw), smoke: Math.round(smoke), heatStability: Math.round(heatStability), burnRisk: Math.round(burnRisk),
     aroma: Math.round(aroma), taste: Math.round(taste), duration: Math.round(duration),
     craftQuality,

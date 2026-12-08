@@ -3115,6 +3115,137 @@
       ]
     },
     {
+      "dialogue_id": "ch3_outing_enmaku_visit_h",
+      "comment": "煙幕に通う（_h は噂を流す _b の直後、通い3回目）。#5055（2026-12-08 オーナー）: 綾取は店の噂を自分で流し、黒板の「今日の噂」（ch3_delivery_ayatori）が撮られて口コミとして広がる。口コミは「真の男になれる」「本物の女になれた」と大げさ。はじめは「そんな大げさな」と思うが、面白がって確かめに来る客がいて、期待をいい方に裏切る一台（入れていない菓子を連想させる得意の一台・characters.json）でファンになる。材料を先に見るか伏せるかは客が選ぶ（正本）。はじめに味の言葉を言わせない。ましろ・大会・味覚・時間帯に触れない。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "煙幕の店先。綾取が、黒板の「今日の噂」を書き換えていた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "新しい一行は「煙幕で吸うと、真の男になれる」。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……そんな大げさな"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "smug",
+          "text": "昨日は「本物の女になれた」。撮って、口コミに載せてくれる人がいるんだ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "綾取のスマホに、黒板の写真つきの口コミが並んでいた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "本気にする人、いないですよね"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "smile",
+          "text": "いないよ。だから面白がって、確かめに来るんだ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "戸が開いて、二人連れの客が入ってきた。一人が、スマホの画面をこちらへ向ける。"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "口コミ見ました。真の男にしてください"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "連れの客も、笑いをこらえて手を挙げた。"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "じゃあ私は、本物の女の方で"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "smile",
+          "text": "はーい。二人で一台ね。材料は、先に見る？ 伏せる？"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "伏せて。その方が、効きそう"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "二人とも、濃くて重い煙を待つ顔をしている。綾取は、袋の名前を隠したまま葉を詰めた。"
+        },
+        {
+          "speaker": "customer",
+          "face": "surprise",
+          "text": "……プリン？ プリンなんて、入ってないよね"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "smug",
+          "text": "入ってないよ。ミルクと、ハニーと、紅茶だけ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "連れの客が、煙を吐きながら吹き出した。"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "真の男も本物の女も、どこにもいないじゃん"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "smile",
+          "text": "噂だからね。でも、今の甘いのは噂じゃないでしょ"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "……ずるい。おいしいから、言い返せない"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "帰り際、二人は黒板をもう一度撮っていった。"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "また来ます。次の噂、私たちも流しときますね"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "噂で来た人が、帰りにはもうファンですね"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "normal",
+          "text": "期待どおりなら、口コミを書いて終わり。いい方に裏切ると、確かめにまた来てくれる"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "nervous",
+          "text": "……悪い方に裏切った日のことは、聞かないでね"
+        }
+      ]
+    },
+    {
       "dialogue_id": "ch3_outing_steve_visit_c",
       "comment": "#3097 東京の仕事・大会から離れた日常。味覚回復・恋愛の成立に依存しない。報酬は既存の外出精算だけ。",
       "lines": [

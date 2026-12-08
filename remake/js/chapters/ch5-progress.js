@@ -608,6 +608,18 @@ export function chapterFiveSecondCupVotes(total, failed = false, closeAudienceVo
   return tie + Math.sign(margin) * Math.ceil(Math.abs(margin) * 2 / 3);
 }
 
+function cleanSecondCupMix(mix) {
+  if (!mix || typeof mix !== "object" || Array.isArray(mix)) return null;
+  const entries = Object.entries(mix).filter(([id, grams]) => typeof id === "string" && id && Number.isFinite(grams) && grams > 0);
+  return entries.length ? Object.fromEntries(entries) : null;
+}
+
+function isValidSecondCupMix(mix) {
+  if (!mix || typeof mix !== "object" || Array.isArray(mix)) return false;
+  const entries = Object.entries(mix);
+  return entries.length > 0 && entries.every(([id, grams]) => typeof id === "string" && id && Number.isFinite(grams) && grams > 0);
+}
+
 function isValidSecondCup(cup) {
   const count = number => Number.isInteger(number) && number >= 0 && number <= CH5_AUDIENCE;
   return !!cup && typeof cup === "object"
@@ -616,7 +628,8 @@ function isValidSecondCup(cup) {
     && count(cup.votes?.hajime) && count(cup.votes?.machine)
     && cup.votes.hajime + cup.votes.machine === CH5_AUDIENCE
     && (cup.review === undefined || (Array.isArray(cup.review) && cup.review.length <= 2
-      && cup.review.every(text => typeof text === "string")));
+      && cup.review.every(text => typeof text === "string")))
+    && (cup.mix === undefined || isValidSecondCupMix(cup.mix));
 }
 
 const secondCupTally = cup => ({
@@ -641,7 +654,7 @@ export function chapterFiveVoteTally(value) {
  * 二本目の前の場面を読み終え、まだ記録が無い試合だけ受け付ける。
  * total は finalize の総合、category は調整実績の区分（naruTastingCategory と同じ土台）か "failed"。
  */
-export function recordChapterFiveSecondCup(value, { total, category, failed = false, review = [] }) {
+export function recordChapterFiveSecondCup(value, { total, category, failed = false, review = [], mix = null }) {
   const progress = chapterFiveProgress(value);
   if (progress.part !== "match" || progress.secondCup != null
     || progress.read[CH5_MATCH_SCENES.beforeSecond] !== true
@@ -654,6 +667,9 @@ export function recordChapterFiveSecondCup(value, { total, category, failed = fa
   // 結果カードの「今回よかったこと／次に変える一つ」。旧保存には無いので任意（#1909）。
   const lines = Array.isArray(review) ? review.filter(text => typeof text === "string" && text).slice(0, 2) : [];
   if (lines.length) progress.secondCup.review = lines;
+  // フレーバーカード用の実配合。旧保存には無いので任意。
+  const usedMix = cleanSecondCupMix(mix);
+  if (usedMix) progress.secondCup.mix = usedMix;
   return true;
 }
 

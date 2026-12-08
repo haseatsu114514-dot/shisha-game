@@ -21,7 +21,7 @@ import { needsLowStaminaPrompt, showLowStamina } from "./stamina-guide.js";
 import { isRainy, weatherOf, tomorrowForecast } from "./weather.js";
 import { spotById, deliverToRival, visitRival, visitSpot, restAtHome, isClosed, isUnlocked, storyCount, CHAR_STAT, bgRef, VISIT_BG, facilityGrowth } from "./spots.js";
 import { tonariMenu, tonariCustomer, doBaito, SHIFT_SLOTS, SHIFT_STAMINA, shiftOpen } from "./tonari.js";
-import { openShop, visitRio, ownsFlavor } from "./shop.js";
+import { openShop, visitRio, ownsFlavor, flavorPackageArt, FLAVOR_BOX_GRAMS } from "./shop.js";
 import { openingStatus } from "./spot-hours.js";
 import { deliverMorning, deliverFirstLime, pushNotice, unreadCount, actionInviteNeedingReply, openLime, limeCoach, expireInvitations, rescheduleInvitation, completeInvitation, invitationReadBeforeMeeting } from "./phone.js";
 import { onAction as spinReel, presentNow as showReelNow, installReel } from "./reel.js";
@@ -396,6 +396,16 @@ async function day1Errands() {
     if (state !== owner || gift?.cancelled) return;
     f._lemon_gift_read = true;
     save();
+    // 店の会計で在庫は反映済み。ここは贈り物の表示だけにして、LOADで再加算しない。
+    if (lemon && ownsFlavor("lemon")) {
+      await modal({
+        title: "スミさんから受け取った",
+        body: el("div", [flavorPackageArt("lemon", 86), el("b", { text: lemon.short_name || lemon.name }),
+          f._errand_lemon_expensed ? el("p", { text: `1箱（${FLAVOR_BOX_GRAMS}g）` }) : null]),
+        options: [{ label: "閉じる", value: true, primary: true, test: "lemon-gift-close" }],
+      });
+      if (state !== owner) return;
+    }
   }
   const naru = spotById("naru");
   // 偵察の一服は店の経費（#4234）。所持金が足りなくても行ける

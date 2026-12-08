@@ -14,7 +14,7 @@ const tips = {
   rokuro_wan: "15g。示温釉の色で、蒸らし温度がいちばん読みやすい。",
   rokuro_hira: "13g。ひと口で熱が大きく動き、すぐ冷める。小さく吸って合わせよう。",
   lotos_hagal: "炭を直接載せて通気を選べる。アルミを張ると穴あけが加わる。",
-  tanukish_lid: "炭の外寄り・内寄りがよく効く。内寄りは強め。20gの素焼きには使えない。",
+  tanukish_lid: "炭の外寄り・内寄りがよく効く。内寄りは強め。20gのストレートハガルには使えない。",
   winkwink_hagal: "交換した炭が遅れて効き、温かさが続く。少し早めに交換しよう。",
   amaburst_hms: "一口で熱が動く。高温へ早く届くので、狙いに届いたらキープしよう。",
   lotos_plus: "一口が穏やかで、調整中もぶれにくい。熱を一気に戻すのは苦手。",
@@ -62,14 +62,15 @@ export function mountPortraitEquipment(stage) {
     const before = sample(cs.equip, cs);
     const rows = choices.map(({ item, button }) => {
       const values = sample({ ...cs.equip, [item.type]: item.id }, cs);
-      button.append(el("small.vt-gear-tip", { text: tip(item) }));
+      const note = tip(item);
+      if (!item.family) button.append(el("small.vt-gear-tip", { text: note }));
       const diff = (i, unit) => before[i] === values[i] ? `${values[i]}${unit}` : `${before[i]} → ${values[i]}${unit}`;
       return el("li", [el("b", { text: item.name }), el("div.vt-gear-stats", [
         el("span", { text: `蒸らし後 ${diff(0, "%")}` }),
         el("span", { text: `一口で ＋${diff(1, "%")}` }),
         el("span", { text: `適温の幅 ${diff(2, "倍")}` }),
         el("span", { text: `冷める速さ ${diff(3, "%")}` }),
-      ])]);
+      ]), item.family ? el("p", { text: note }) : null]);
     });
     const original = panel.querySelector('[data-test="setup-compare"]');
     const compare = el("details.vt-gear-compare", { dataset: { test: "vt-gear-compare" } }, [

@@ -157,6 +157,7 @@ await suite("rokuro-workshop", async check => {
       const { buildThermometer } = await import("./js/craft/thermometer.js");
       const { steamTemperatureRange } = await import("./js/craft/conditions.js");
       const { equipmentProductArt } = await import("./js/daily/shop.js");
+      const { makingUrl } = await import("./js/core/data.js");
       const { hagalSpec } = await import("./previews/rokuro/model.mjs");
       const cs = newSession("rehearsal");
       const spec = equipSpecOf(cs.equip.bowl, cs.rokuroPieces), expected = hagalSpec({ shape: "hira", ...cs.rokuroPieces.hira });
@@ -166,17 +167,23 @@ await suite("rokuro-workshop", async check => {
       const thermo = buildThermometer({ cs }), glaze = thermo.root.querySelector(".rokuro-glaze");
       thermo.update(.2); const cold = glaze.style.getPropertyValue("--glaze-heat");
       thermo.update(.85);
+      const art = equipmentProductArt(cs.equip.bowl), artImage = art?.querySelector("img");
+      if (artImage) await artImage.decode();
       return { capacity: spec.capacity, width: spec.widthFactor, expected: expected.widthFactor,
         relative: temperatureBands(cs).equipWidth / temperatureBands(standard).equipWidth,
         forecast: steam(cs), standard: steam(standard), insight: steam(insight), cold, hot: glaze.style.getPropertyValue("--glaze-heat"),
-        art: !!equipmentProductArt(cs.equip.bowl)?.querySelector(".art") };
+        art: { id: art?.dataset.productArt, src: artImage?.src, width: artImage?.naturalWidth, height: artImage?.naturalHeight, finish: art?.style.filter },
+        expectedArt: new URL(makingUrl("bowl_empty_clay.png"), document.baseURI).href };
     });
     assert.equal(gear.capacity, 13);
     assert.equal(gear.width, gear.expected);
     assert(Math.abs(gear.relative - gear.expected) < 1e-9);
     assert(gear.forecast < gear.standard && Math.abs(gear.forecast - gear.insight) < 1e-9);
     assert.equal(Number(gear.cold), 0); assert.equal(Number(gear.hot), 1);
-    assert(gear.art);
+    assert.equal(gear.art.id, "rokuro_hira");
+    assert.equal(gear.art.src, gear.expectedArt, "The workshop bowl uses the straight-family base image");
+    assert.equal(gear.art.finish, "saturate(1.2) brightness(1.2)");
+    assert(gear.art.width > 0 && gear.art.height > 0, "The workshop bowl image decodes successfully");
   });
 
   await check("上級を初めてクリアして窯に入れると火種1つ", async page => {

@@ -91,7 +91,7 @@ try {
   // CSS の @import は版付き。フォントの url() は中身のハッシュ付きで、先読みと同じ URL になる
   const trpg = fs.readFileSync(path.join(out, "css/trpg.css"), "utf8");
   assert.match(trpg, /@import url\("trpg-stage\.css\?v=abc1234"\)/);
-  for (const [filename, count] of Object.entries({ "base.css": 7, "bundle-base.css": 7, "bundle-1.css": 1, "bundle-craft-base.css": 1, "bundle-ui.css": 2 })) {
+  for (const [filename, count] of Object.entries({ "base.css": 8, "bundle-base.css": 8, "bundle-1.css": 1, "bundle-craft-base.css": 1, "bundle-ui.css": 2 })) {
     const css = fs.readFileSync(path.join(out, "css", filename), "utf8");
     const fontUrls = [...css.matchAll(/url\("([^"\n]+\.woff2[^"\n]*)"\)/g)].map(match => match[1]);
     assert.equal(fontUrls.length, count, filename);

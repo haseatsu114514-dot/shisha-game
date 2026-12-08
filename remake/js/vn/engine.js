@@ -301,7 +301,7 @@ function setSkip(v) {
 function stopSkipForIntro() { if (skipMode) setSkip(false); }
 
 let autoTimer = 0;
-const AUTO_BASE_MS = 900, AUTO_PER_CHAR_MS = 34;
+const AUTO_BASE_MS = 1050, AUTO_PER_CHAR_MS = 40;
 // #4875: スキップの行送り間隔。旧 28ms の体感 0.8 倍速になるよう 28 / 0.8 = 35ms（オーナー指示 2026-12-05）。
 const SKIP_DELAY_MS = 35;
 // 会話の操作バーから開いた設定の表示中だけ自動送りを止める（他の画面のモーダルでは止めない）
@@ -320,7 +320,8 @@ function kickAuto() {
   }
   const autoFactor = ({ 1: 1.5, 2: 1, 3: 0.6 })[config.autoSpeed] || 1;
   // 文字を出し終えてから次の行へ進むまで。2026-11-13 オーナー「オート文字送りはもう少し全体的に早く」で
-  // 1200ms＋1字45ms から 900ms＋1字34ms へ（約25%速く。30字の行で 2.55秒→1.92秒。速さの設定3段の比は同じ・AUT01）。
+  // 1200ms＋1字45ms から 900ms＋1字34ms へ速めたが、2026-12-07 オーナー「AUTOは全体的に早い」で
+  // 1050ms＋1字40ms へ少し戻した（30字の行で約2.25秒。速さの設定3段の比は同じ・AUT01）。
   const delay = vnTest.turbo ? 5 : skipMode ? SKIP_DELAY_MS : running.typing ? 200 : (AUTO_BASE_MS + visibleLength((running.fullHtml || "") + (running.fullInnerHtml || "")) * AUTO_PER_CHAR_MS) * autoFactor;
   autoTimer = setTimeout(() => {
     if (!running || dom.log.classList.contains("show") || vnModalOpen) return;
@@ -337,7 +338,8 @@ globalThis.document?.addEventListener?.("rotateguardchange", kickAuto);
 /** 場面転換の演出は最後まで待つ。ロード画面の判定には素材の取得とデコードだけを使う。 */
 function waitSceneAssets(task, owner = running, assets = task.assetsReady || task) {
   const signal = owner.assetWait.signal;
-  const loaded = withSceneLoading(assets, "場面を準備しています…", { signal, test: "vn-loading" });
+  // 場面準備の通知は1秒を超えた時だけ出す（2026-12-07 オーナー指摘: ゲーム開始直後に一瞬だけ出るのが気になる）
+  const loaded = withSceneLoading(assets, "場面を準備しています…", { signal, test: "vn-loading", delayMs: 1000 });
   return Promise.all([task, loaded]).then(([value]) => value, error => {
     if (!signal.aborted || error !== signal.reason) throw error;
   });
@@ -465,6 +467,13 @@ export function play(idOrDlg, opts = {}) {
     const fontsReady = loadVnFonts().catch(() => []);
     const assetsReady = Promise.all([settingsReady, fontsReady, bgReady.assetsReady || bgReady, ...portraitsReady.map((u) => imageReady(u, 15000))]);
     prefetch(dlg);
+    // アダム初回の会話を開いた時点で、会話中の寄り帯と初登場の素材を並行して準備する。
+    // 会話の初行に必要な素材ではないため、assetsReady には加えない（#5012）。
+    if (me.id === "ch1_adam_first" && !vnTest.turbo && !skipMode) {
+      const cue = me.queue.map((line) => conversationCutinCue(me.id, line)).find(Boolean);
+      if (cue) void imageReady(conversationCutinSrc(cue), null);
+      if (!state?.flags?.[introSeenKey("adam")]) prefetchIntro("adam");
+    }
     waitSceneAssets(bgReady, me, assetsReady).then(() => {
       if (running !== me) return;
       sceneBgm(meta);
@@ -704,6 +713,13 @@ function next() {
     if (type === "motion") {
       if (vnTest.turbo) continue;
       const run = { lime: () => limeExchange(line.char_id, line.context), purikura: () => purikuraShot(),
+        c_station_judges: () => import("../craft/judge-guide.js")
+          .then(({ showStationJudges }) => showStationJudges(r.owner, r.assetWait.signal))
+          .catch(error => warnVn("c-station-judges", error.message)),
+        // judge_card: 本戦の審査員紹介で、店頭・水入れ前と同じ審査員カードを会場の背景で映す。char_id なしは審査席の一覧
+        judge_card: () => import("../craft/judge-guide.js")
+          .then(({ showJudgeIntroduction }) => showJudgeIntroduction(r.owner, line.char_id, r.assetWait.signal))
+          .catch(error => warnVn("judge-card", error.message)),
         dragon: () => sceneMoment("dragonSmoke"), // dragon: 第4章 前夜祭の龍の煙（#2688 A5）
         taste: () => sceneMoment("tasteFade"), // taste: 第2章 一口ぶんの煙から甘さの色だけが抜ける（#3965）
         // unveil: 第4章 四つ目の台に立つ男の影がほどけて本人の姿になる（#3965）。立ち絵は会話と同じ枠取りで渡す
@@ -712,6 +728,8 @@ function next() {
         // "brief": true はプチ修羅場の短い版
         gaze: () => gazeCutin(r.cast || (state.lovers || []).filter((id) => state.met?.[id]), { brief: line.brief === true }) }[line.id];
       if (!run) continue;
+      // 審査員紹介のカードは SKIP 中と、カード以外を見る自動テストでは出さない（同じデータは水入れ前の「審査員データ」で開ける）
+      if (line.id === "judge_card" && (skipMode || vnTest.skipJudgeCard)) continue;
       if (line.id === "lime") {
         const key = `_lime_exchange_shown_${line.char_id}_${line.context || "work"}`;
         if (state.flags[key]) continue;
@@ -1004,7 +1022,10 @@ async function showLine(line) {
   const images = linePortraits(line);
   const cutinCue = line._romanceTransient || skipMode || vnTest.turbo ? null : conversationCutinCue(r.currentId || r.id, line);
   const cutinSrc = cutinCue ? conversationCutinSrc(cutinCue) : null;
-  if (cutinSrc) images.push(cutinSrc);
+  // アダム初回の寄り帯は先読み済みが基本。通信が遅い時も、補助演出だけで本文を長く止めない。
+  const optionalCutin = cutinSrc && cutinCue.dialogue === "ch1_adam_first";
+  const optionalCutinReady = optionalCutin ? imageReady(cutinSrc, 250) : null;
+  if (cutinSrc && !optionalCutin) images.push(cutinSrc);
   // 選択したUIの書体で折り返す。初回だけ代替フォントでページを決めない。
   const fontReady = Promise.all([dom.text, dom.name].map(node => {
     const type = getComputedStyle(node);
@@ -1020,7 +1041,7 @@ async function showLine(line) {
   }));
   // 先読み16枚の外にある表情も、実際に使う行でデコードを待つ。
   const frameReady = imageReady(uiThemeFrame(document.documentElement.dataset.uiTheme), 15000, { keep:true });
-  await waitSceneAssets(Promise.all([fontReady, frameReady, ...images.map((url) => imageReady(url, 15000))]), r);
+  await waitSceneAssets(Promise.all([fontReady, frameReady, optionalCutinReady, ...images.map((url) => imageReady(url, 15000))]), r);
   if (running !== r) return;
   if (line._romanceTransient && !r.hesitation?.model.current(state)) return finish(true);
   // 読んでいる間に直後の台詞の立ち絵をデコードし、表示時と同じ準備を共有する。
@@ -1106,7 +1127,7 @@ async function showLine(line) {
   }
   renderPage();
   // 文字送りを始めてから出す（相手の行の型は、文字送りが終わるまで待つ）
-  if (cutinSrc) showCutin(r, cutinCue, cutinSrc);
+  if (cutinSrc && (!optionalCutin || imageReady.isReady(cutinSrc))) showCutin(r, cutinCue, cutinSrc);
 }
 
 /** 帯の中に敷く、今の背景の絵（CSS の background-image の値）。取れない時は空 */

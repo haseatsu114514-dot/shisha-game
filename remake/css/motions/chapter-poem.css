@@ -9,8 +9,13 @@
   pointer-events: auto; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none;
 }
 .chapter-poem.show { opacity: 1; }
-.chapter-poem.out { opacity: 0; transition-duration: 900ms; }
+/* 退場は中身だけを消す。カード全体を透かすと、フェードの間だけ下の画面（画面下のUI）が
+   一瞬見えてしまう（#5006）。暗い背景はカードが外れる瞬間まで不透明に保ち、
+   暗転のまま次のタイトルコール（暗いシールド）へつなぐ。 */
+.chapter-poem.out { opacity: 1; transition-duration: 900ms; }
+.chapter-poem.out > * { opacity: 0; transition: opacity 900ms ease; }
 .chapter-poem.turbo, .chapter-poem.turbo.out { transition: none; }
+.chapter-poem.turbo.out > * { transition: none; }
 /* 詩ごとの差し色（ふりがなと最後の行の光）。章の絵の色に寄せた控えめな値 */
 .chapter-poem[data-poem="poem_ch1"] { --cp-accent: 234, 172, 98; }
 .chapter-poem[data-poem="poem_ch2"] { --cp-accent: 226, 192, 112; }

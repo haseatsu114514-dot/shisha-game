@@ -22,6 +22,14 @@ const CH1_TOURNAMENT_WIDE_OPENERS = new Set([
   "ch1_tournament_r3_end",
   "remake_round4_end",
 ]);
+
+export function dialogueBackgroundOptions() {
+  const dialogueId = activeDialogueId();
+  // 提供と二回の調整の直後は、場面を開く行で舞台の四台を見せる。
+  const wideTournamentStage = CH1_TOURNAMENT_WIDE_OPENERS.has(dialogueId) && isActiveDialogueLine(0);
+  return { dialogueId, wideTournamentStage };
+}
+
 /** 人物の色（登場カットインの色を少し明るくした物）。会話の名前の線・送りの印・返事の光に使う。 */
 export function accentOf(id) {
   const color = DB.manifest?.introArt?.[id]?.color || DB.characters?.[id]?.intro_cutin?.color;
@@ -219,7 +227,9 @@ export function createTalkScene(frame) {
     const wide = band.dataset.frame === "eyes";
     // 目元の帯は、幅に合わせると縦画面では細すぎる（高さ 162 → 50px ほど）ので、高さを絵の場所の 3 割にして、顔を真ん中に左右を切る
     // 寄りの帯は絵の場所の幅の 68%（2026-11-28 オーナー「少し大きすぎかも　もう一回り小さく」で 80% から縮めた）
-    const s = wide ? (H * 0.3) / f.h : (W * 0.68) / f.w;
+    // アダム初回の寄り帯だけ、一回り小さくする（#5012）。
+    const widthRatio = Number(band.dataset.portraitWidth) || 0.68;
+    const s = wide ? (H * 0.3) / f.h : (W * widthRatio) / f.w;
     const top = wide ? H * 0.38 - (f.h * s) / 2 : H * 0.78 - f.h * s;
     const left = wide ? W / 2 - f.face[0] * s : 0;
     const holder = el("div.vt-cutin-band", { style: { width: `${f.w}px`, height: `${f.h}px`, transform: `translate(${left}px, ${top}px) scale(${s})` } });
@@ -249,12 +259,10 @@ export function createTalkScene(frame) {
     const box = document.querySelector("#vn .vn-box");
     if (!box) return;
     // 上の絵: 背景と立ち絵（一枚絵の間は一枚絵だけ）
-    const dialogueId = activeDialogueId();
-    // 提供と二回の調整の直後は、場面を開く行で舞台の四台を見せる。
-    const wideTournamentStage = CH1_TOURNAMENT_WIDE_OPENERS.has(dialogueId) && isActiveDialogueLine(0);
-    const url = mirrorBackground(bg, { dialogueId, wideTournamentStage });
+    const background = dialogueBackgroundOptions();
+    const url = mirrorBackground(bg, background);
     frame.setAmbient(url);
-    syncCg(wideTournamentStage);
+    syncCg(background.wideTournamentStage);
     const diagramOn = syncDiagram();
     syncCutin();
     const speaking = layoutActors();

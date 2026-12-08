@@ -553,7 +553,7 @@ export function withChapterLoading(load, label) {
  * ゲーム開始時と決まった場面（起動・章の始め・セーブからの再開）だけに出し、会話中の短い
  * 待ちには入れない（2026-12-05 オーナー仕様訂正、#4821）。読書記録も付けない。
  */
-export function withSceneLoading(task, label, { signal, test, notice = true } = {}) {
+export function withSceneLoading(task, label, { signal, test, notice = true, delayMs } = {}) {
   if (!notice) return task;
   const fallback = loadingNotice(label, { test });
   const hide = () => {
@@ -561,6 +561,7 @@ export function withSceneLoading(task, label, { signal, test, notice = true } = 
     signal?.removeEventListener("abort", hide);
   };
   return withLoadingNotice(task, {
+    delayMs,
     onShow() {
       if (signal?.aborted) return;
       fallback.onShow();
@@ -872,7 +873,8 @@ export function modal({ title = "", body = "", options = [{ label: "OK", value: 
     const abort = () => close(null);
     const buttons = [...box.querySelectorAll(".modal-actions button")];
     const primary = buttons.find((button) => !button.disabled && button.classList.contains("primary")) || buttons.find((button) => !button.disabled) || buttons[0];
-    const dismiss = [...buttons].reverse().find((button) => !button.disabled && !button.classList.contains("primary")) || primary;
+    const dismiss = buttons.filter((_, i) => options[i]?.dismiss !== false).reverse()
+      .find((button) => !button.disabled && !button.classList.contains("primary")) || primary;
     const onKeyDown = (e) => {
       if (!box.isConnected || !layers.modal.classList.contains("show")) return;
       // 設定からセーブの引っ越しを開いた場合は、一番上の小窓の中を巡る。

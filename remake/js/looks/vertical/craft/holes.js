@@ -70,10 +70,12 @@ export const holesView = {
   persist: true, // 配置選び→穴あけ→結果で本編が部品を作り直しても、同じ画面のまま描き替える（結果の間も開けた穴を残す）
   // 説明のスポットライトの段（craft/tutorial.js）。本編の説明の文を段に分け、アルミ・刺す・開けた穴の数を順に指す
   tutorial: ({ text, lines, extras, mode }) => text === HOLES_HELP ? [
-    { target: "foil", say: "アルミは葉を覆うふた、穴は空気と熱の入口だ" }, // 本編の文のまま
-    { target: "poke", say: "目印に針を合わせて、同じ加減で刺せ" }, // 本編の文のまま
-    { target: "poke", say: "押しすぎると穴が大きくなる" }, // 本編の文のまま
-    { target: "count", say: "左下の数が、開けた穴の数だ" }, // 足した文（左下の開けた数）
+    { target: "foil", say: "穴は多けりゃいいってもんじゃねぇ" },
+    { target: ["cards", "foil"], say: "注文と熱の回り方を考えて、意図を持って配置を選べ" },
+    { target: "foil", say: "金の輪がつく最初の穴が見本だ。目印からのずれを覚えよう" },
+    { target: "poke", say: "同じ位置と押す長さで揃えると高得点だ" },
+    { target: "count", say: "穴が多いほど、大きいほど吸い感は軽くなる" },
+    { target: "draw", say: "白い点が今の吸い感、点線の輪が完成予想だ" },
   ] : [
     // 一覧の行は、二文以上なら一文ずつの段にする（2行に収める）
     ...(mode === "drill" && extras.some(line => line.label === "狙う")
@@ -103,8 +105,8 @@ export const holesView = {
 
     // ---- 配置選び
     const cards = el("div.vtc-ht-cards", { role: "group", "aria-label": "穴の配置" });
-    const infoName = el("b"), infoText = el("span");
-    const info = el("div.vtc-packinfo.vtc-ht-info", { role: "status", "aria-live": "polite", dataset: { test: "vt-holes-info" } }, [infoName, infoText]);
+    const infoDraw = el("span"), infoHeat = el("span"), infoFit = el("span");
+    const info = el("div.vtc-packinfo.vtc-ht-info", { role: "status", "aria-live": "polite", dataset: { test: "vt-holes-info" } }, [infoDraw, infoHeat, infoFit]);
     const start = el("button.vtc-ok.vtc-ht-ok", { type: "button", "aria-label": "この配置で穴あけを始める", dataset: { test: "vt-holes-start" } }, [el("span.vtc-ok-t", { text: "決定" })]);
     const choose = el("div.vtc-ht", [cards, info, start]);
     // ---- 穴あけ
@@ -251,7 +253,9 @@ export const holesView = {
       foilSig = nextFoil;
       const parts = holes.map((hole) => {
         const [x, y] = at(hole);
-        return `<circle class="vtc-hole${goodHole(hole) ? " good" : ""}" cx="${fixed(x)}" cy="${fixed(y)}" r="${HOLE_R[depthOf(hole)]}"/>`;
+        const anchor = hole.classList.contains("reference")
+          ? `<circle class="vtc-first-hole" cx="${fixed(x)}" cy="${fixed(y)}" r="${HOLE_R[depthOf(hole)] + 2.2}"/>` : "";
+        return `${anchor}<circle class="vtc-hole${goodHole(hole) ? " good" : ""}" cx="${fixed(x)}" cy="${fixed(y)}" r="${HOLE_R[depthOf(hole)]}"/>`;
       });
       if (parts.length < holeParts.length || holeParts.some((part, i) => part !== parts[i])) {
         holeLayer.innerHTML = parts.join("");
@@ -317,7 +321,7 @@ export const holesView = {
       const sig = stamp ? `${text}|${holes.length}` : "";
       if (!stamp || sig === stampSig) return;
       stampSig = sig;
-      const kind = /EXCELLENT|BEAUTIFUL/.test(text) ? "excellent" : /GOOD|COMPLETE/.test(text) ? "good" : "miss";
+      const kind = /EXCELLENT|CLEAN/.test(text) ? "excellent" : /GOOD|DONE/.test(text) ? "good" : "miss";
       const tag = el(`b.vtc-jtag.${kind}`, { text });
       judges.replaceChildren(tag);
       setTimeout(() => tag.classList.add("out"), 1200);
@@ -327,7 +331,7 @@ export const holesView = {
     return {
       pic, ctrl,
       spots: { foil, poke, count, cards, start, next },
-      coach: () => ({
+      coach: () => textOf(panel?.querySelector(".ht-lesson-coach")) || ({
         choose: "配置を選んで、始めろ",
         next: "埋まったら、次のリングへ",
         done: "開け終えたら、結果へ",
@@ -374,7 +378,7 @@ export const holesView = {
         }
         if (phase === "choose") {
           const options = [...panel.querySelectorAll(".ht-option, .hole-reuse")];
-          const items = options.map((node) => ({ live: node.dataset.test, name: textOf(node.querySelector(".btn-label")) || textOf(node), on: node.getAttribute("aria-pressed") === "true", off: !live(node),
+          const items = options.map((node) => ({ live: node.dataset.test, name: textOf(node.querySelector(".btn-label")) || textOf(node), on: node.getAttribute("aria-pressed") === "true", off: !live(node), recommended: node.dataset.recommended === "true",
             id: (node.dataset.test || "").replace(/^hole-template-/, "") }));
           const nextCards = JSON.stringify(items.map((item) => [item.live, item.name]));
           if (nextCards !== cardSig) {
@@ -383,10 +387,18 @@ export const holesView = {
               el("span.vtc-ht-art", { html: item.live === "hole-reuse" ? patternSvg("") : patternSvg(item.id) }), el("b", { text: item.name }),
             ])));
           }
-          items.forEach((item, i) => { cards.children[i].disabled = item.off; cards.children[i].setAttribute("aria-pressed", String(item.on)); });
-          const chosen = items.find((item) => item.on);
-          infoName.textContent = chosen?.name || "";
-          infoText.textContent = [textOf(one('[data-test="hole-template-counts"]')), textOf(one(".ht-description"))].filter(Boolean).join("。");
+          items.forEach((item, i) => {
+            const card = cards.children[i];
+            card.disabled = item.off;
+            card.classList.toggle("recommended", item.recommended);
+            card.setAttribute("aria-pressed", String(item.on));
+          });
+          for (const [node, selector] of [[infoDraw, ".ht-draw"], [infoHeat, ".ht-heat"], [infoFit, ".ht-fit"]]) {
+            const stat = one(selector), label = textOf(stat);
+            if (node.textContent !== label) node.textContent = label;
+            const fit = stat?.dataset.fit;
+            if (fit && node.dataset.fit !== fit) node.dataset.fit = fit;
+          }
           const go = one('[data-test="hole-start"]');
           start.disabled = !explaining && !live(go);
           start.setAttribute("aria-label", textOf(go?.querySelector(".btn-label")) || "この配置で穴あけを始める");

@@ -1,5 +1,5 @@
-// 縦画面の作る場面: 炭焼き（試作の coal・VPL54・VPL55・VPL57・VPL65・VPL104）。上の絵＝手ぶらのはじめと手前の炭壺（コンロが点くと下から熱の明かり。
-// 取った炭は炭壺の中へ並び、判定の札が左上に出る）。下＝寄りで写したコンロ（ui-stove-zoom.webp）の上の炭。炭がフラッシュしたらタッチして取る。
+// 縦画面の作る場面: 炭焼き（試作の coal・VPL54・VPL55・VPL57・VPL65・VPL104）。上の絵＝トングを持つはじめ（コンロが点くと下から熱の明かり。
+// 取った炭はコンロから消え、判定の札が左上に出る）。下＝寄りで写したコンロ（ui-stove-zoom.webp）の上の炭。炭がフラッシュしたらタッチして取る。
 // 本編の runHeat（craft/heat.js。画面は heat_view.js の buildHeatView）の画面を読んで描く: 炭の数と焼け具合（本編の炭の --red・--ash）、
 // 取り頃の光（.pikan）、取った炭（.picked と data-phase）、判定の文字（.heat-feedback の .stamp）、自動で落ちた炭（取り出し結果の行）、
 // 始まったか（.heat の aria-busy）。炭を押すと本編のその炭へ中継する（本編と同じく押した瞬間に取る）。焼ける速さ・取り頃・採点は本編のまま。
@@ -20,9 +20,6 @@ const COAL_AT = {
   3: [[0.5, 0.32], [0.33, 0.62], [0.67, 0.62]],
   4: [[0.35, 0.33], [0.65, 0.33], [0.35, 0.63], [0.65, 0.63]],
 };
-// 取った炭の置き場所（炭壺の絵に対する割合）: 口の中。取った順に置く
-const POT_SLOTS = [[0.44, 0.62], [0.56, 0.65], [0.51, 0.56], [0.50, 0.70]];
-const PHASES = ["raw", "early", "pre", "just", "hot", "over"];
 // 本編が炭を出す前（初回の説明の間）に見せる炭の数（チュートリアルは三つ置き。craft/coals.js の coalCount）
 const PREVIEW_COALS = 3;
 // 本編の説明（チュートリアルの初回と「？」。TUTORIAL_STEP_HELP.heat）。この文の時は段を分けて、指す所を決める
@@ -42,9 +39,7 @@ export const heatView = {
   ] : lines.map((say) => ({ target: "coals", say })),
   create() {
     const glow = el("i.vtc-heat-glow");
-    const slots = el("div.vtc-slots");
-    const carrier = el("div.vtc-coal-carrier", [el("img", { src: `${MAKING}heat_carrier.webp`, alt: "炭壺" }), slots]);
-    const hero = el("div.vtc-coal-hero", [el("img", { src: imgFileUrl("sprites/characters/hajime/chr_hajime_normal.webp"), alt: "", draggable: "false" }), carrier]);
+    const hero = el("div.vtc-coal-hero", [el("img", { src: new URL("craft-coal-hajime.webp", new URL("previews/portrait-stage/img/", document.baseURI)).href, alt: "", draggable: "false" })]);
     const judges = el("div.vtc-coal-judges", { "aria-live": "polite", dataset: { test: "vt-heat-judge" } });
     const up = el("div.vtc-coal-up", [glow, hero, judges]);
     const pic = el("div.vtc-heat-pic", { dataset: { test: "vt-heat-pic" } }, [up]);
@@ -92,19 +87,11 @@ export const heatView = {
         return { button, live, cold, lit, taken: false, red: null, ash: null, phase: null, pikan: null };
       });
       stove.replaceChildren(stove.firstElementChild, ...coals.map((coal) => coal.button));
-      slots.replaceChildren();
     }
     function pick(i) {
       const coal = coals[i];
       if (!coal?.live || coal.taken || coal.live.disabled || !coal.live.isConnected || coal.live.closest("[inert]")) return;
       relayTap(coal.live);
-    }
-    /** 取った炭を上の画面の炭壺の中へ（本編の取った時の焼け具合の段階で色を替える）。 */
-    function place(coal, phase) {
-      const [x, y] = POT_SLOTS[slots.children.length] || POT_SLOTS.at(-1);
-      slots.append(el("span.vtc-slot", { style: { left: `${x * 100}%`, top: `${y * 100}%` } }, [
-        el(`span.vtc-tcoal${PHASES.includes(phase) ? `.${phase}` : ""}`, [el("img", { src: coal.cold, alt: "" }), el("img.lit", { src: coal.lit, alt: "" })]),
-      ]));
     }
     /** 判定の札（本編の .heat-feedback の .stamp）。炭ごとに1枚、少しすると薄くなる。 */
     function judge() {
@@ -148,7 +135,6 @@ export const heatView = {
           button.classList.remove("pikan");
           button.classList.add(dropped ? "dropped" : "taken");
           button.disabled = true;
-          if (!dropped) place(coal, live.dataset.phase);
         }
       });
       if (judgeDirty) { judgeDirty = false; judge(); }

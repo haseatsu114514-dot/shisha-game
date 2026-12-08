@@ -2,7 +2,7 @@
 import { el } from "../../../core/util.js";
 import { portraitTools } from "./art.js";
 
-const GUIDE_SPOTS = [["白丸", "core"], ["リフレッシュ", "refresh"], ["精密", "precision"], ["スティック", "pad"]];
+const GUIDE_SPOTS = [["白丸", "core"], ["リフレッシュ", "refresh"], ["精密", "precision"], ["スティック", "pad"], ["ハート", "core"]];
 
 export const dodgeView = {
   id: "dodge", step: "steam",
@@ -12,7 +12,8 @@ export const dodgeView = {
     ...extras.map(line => ({ target: "controls", ...line })),
   ],
   create() {
-    const pic = el("div.vtc-dodge-arena");
+    const outcome = el("strong.vtc-dodge-outcome", { hidden: true });
+    const pic = el("div.vtc-dodge-arena", [outcome]);
     const ctrl = el("div.vtc-dodge-input");
     const spots = { field: pic, controls: ctrl };
     let resize, source, board;
@@ -27,6 +28,13 @@ export const dodgeView = {
       coach: () => "ハートを動かして、雑念をよけよう",
       thermo: () => null,
       sync(panel) {
+        const report = panel.querySelector(":scope > .result-card:not(.done) .rc-report");
+        const text = report?.dataset.status || "";
+        if (outcome.textContent !== text) {
+          outcome.textContent = text;
+          outcome.hidden = !text;
+          outcome.dataset.calm = String(report?.dataset.score === "100");
+        }
         const steam = panel.querySelector(":scope > .steam");
         if (!steam || source === steam) return;
         source = steam;

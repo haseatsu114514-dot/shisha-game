@@ -27,7 +27,7 @@ async function fixture(page, { day = 3, slot = 0, weatherSeed = 4, earned = 0, f
       _delivery_batch_started: true, _delivery_report_done: true,
       _delivery_adam_done: true, _delivery_minto_done: true, _ev_salaryman: true,
       _tsumugi_contest_research: true, _met_tsumugi: true, _lime_contact_tsumugi: true,
-      _lime_tut: 1, _lime_opened: true });
+      _lime_tut: 1, _lime_opened: true, _intro_sumi: true });
     s.met.sumi = s.met.adam = s.met.naru = s.met.tsumugi = true;
     Object.assign(s.affinity, { tsumugi: 9 });
     s.contacts.push("tsumugi");
@@ -50,11 +50,24 @@ async function load(page, press) {
 
 async function readLinesToBoard(page, press) {
   await page.locator(intro).filter({ hasText: /観音堂/ }).waitFor();
-  for (const line of [/観音堂/, /三つの盤/]) {
+  // 新しい行の立ち絵が用意できるまで、前の本文が残る。▼が消えた時点で送りを受け付けたと見なし、次の行を飛ばさない。
+  for (const line of [/観音堂まで来た/, /ここに来い/, /煙の匂いがしない/, /思い出せ/, /よみがえった/, /三つの盤/]) {
     await page.locator(intro).filter({ hasText: line }).waitFor();
-    // Skip/turbo is not used for the two new lines or the board.
     await page.locator("#vn.active .vn-next.show").waitFor();
-    await press("#vn.active .vn-box");
+    const before = await page.locator(intro).textContent();
+    for (let attempt = 0; ; attempt++) {
+      await press("#vn.active .vn-box");
+      try {
+        await page.waitForFunction((text) => {
+          const shown = document.querySelector("#vn.active .vn-text");
+          return shown?.textContent !== text || !document.querySelector("#vn.active .vn-next.show");
+        }, before, { timeout: 400 });
+        break;
+      } catch (error) {
+        // 場面を開いた直後の誤送り防止にかかった時だけ、▼が出たままの同じ行をもう一度押す。
+        if (error.name !== "TimeoutError" || attempt === 1) throw error;
+      }
+    }
   }
   await page.locator(board).waitFor();
 }

@@ -31,3 +31,46 @@ assert(temps.normal > temps.firm, `firm should warm slower: ${JSON.stringify(tem
 assert(temps.fluffy / temps.normal > 1);
 assert(temps.firm / temps.normal < 1);
 console.log(`[packing temperature] PASS: warm-up order fluffy(${temps.fluffy.toFixed(4)}) > normal(${temps.normal.toFixed(4)}) > firm(${temps.firm.toFixed(4)})`);
+
+const { drawFeel, drawMatchBonus, drawResistance } = await import("../js/craft/draw-feel.js");
+const { evaluateWater } = await import("../js/craft/water.js");
+const { leafDamagePerPull } = await import("../js/craft/flavor-life.js");
+const { drawPreferenceSummary, TOURNAMENT_PANELS, UNANNOUNCED_SEAT, stationJudgeSeats } = await import("../js/core/judge-preferences.js");
+const draws = ["軽い", "普通", "重い"];
+const normal = { water: .5, waterResult: evaluateWater(.5, 0), pack: "normal" };
+assert.deepEqual([0, .5, 1].map(water => drawFeel({ ...normal, water, waterResult: evaluateWater(water, 0) })), draws);
+assert.deepEqual(packs.map(pack => drawFeel({ ...normal, pack })), draws);
+assert.deepEqual(["wide", "small", "shallow"].map(size => drawFeel({ ...normal, holes: { total: 24, holeSizes: { [size]: 24 } } })), draws);
+assert.deepEqual([36, 24, 12].map(total => drawFeel({ ...normal, holes: { total } })), draws);
+assert.equal(drawFeel({ ...normal, holes: { skipped: true, total: 0 } }), "普通");
+assert.equal(drawFeel({ ...normal, water: .2, waterResult: evaluateWater(.2, 0), pack: "firm" }), "普通");
+assert.equal(drawFeel({ ...normal, water: .9, waterResult: evaluateWater(.9, 0), pack: "firm", holes: { total: 35 } }), "重い");
+assert.equal(drawFeel({ ...normal, water: .46 }), "普通", "keep a previously confirmed water preference across load");
+assert.equal(drawFeel({ water: .46, pack: "normal" }), "軽い");
+// 3段階の表示の内側でも現在位置が動き、今後増える配置も穴数から評価できる。
+const reading = (total, pack = "normal") => drawResistance({ ...normal, pack, holes: { total } });
+assert(reading(23) > reading(24) && reading(24) > reading(25));
+assert.equal(drawFeel({ ...normal, holes: { total: 23 } }), "普通");
+assert.equal(reading(12, "fluffy"), reading(24));
+assert(reading(60, "firm") < reading(48, "firm"));
+const damage = packs.map(pack => leafDamagePerPull({ ...base, pack }));
+assert.ok(damage[0] > damage[1] && damage[1] > damage[2]);
+for (const round of [0, 1, 2, 3]) {
+  assert.equal(drawMatchBonus("dr_charcoal", round, normal), 0);
+  assert.equal(drawMatchBonus("uezono", round, normal), round === 1 ? 2 : 0);
+  assert.equal(drawMatchBonus("sensu", round, normal), round === 3 ? 2 : 0);
+  assert.equal(drawMatchBonus("emil", round, normal), 0);
+}
+assert.equal(drawMatchBonus("da_silva", 1, { ...normal, pack: "firm" }), 2);
+assert.equal(drawMatchBonus("uezono", 1, { ...normal, failed: "burn" }), 0);
+assert.equal(drawMatchBonus("uezono", 1, { ...normal, waterResult: { score: 100 } }), 0);
+assert.equal(drawPreferenceSummary(TOURNAMENT_PANELS[3].seats), "普通2人　重い1人");
+assert.equal(drawPreferenceSummary(TOURNAMENT_PANELS[4].seats), "普通1人　重い2人");
+console.log("[draw feel] PASS: craft inputs, durability, chapter panels, match timing and legacy records");
+
+const regionalSeats = TOURNAMENT_PANELS[2].seats;
+assert.deepEqual(stationJudgeSeats(2), [UNANNOUNCED_SEAT, "dr_charcoal", "sensu"]);
+assert.deepEqual(stationJudgeSeats(2, regionalSeats, true), ["samechan", "dr_charcoal", "sensu"]);
+assert.deepEqual(stationJudgeSeats(2, ["uezono", "dr_charcoal", "sensu"]), TOURNAMENT_PANELS[1].seats);
+assert.deepEqual(stationJudgeSeats(1), TOURNAMENT_PANELS[1].seats);
+console.log("[C.STATION] PASS: keeps the guest seat private and preserves the tournament lineup");

@@ -31,13 +31,20 @@ await suite("ch1-presentation", async check => {
       const known = await page.evaluate(() => [...V.cold.COLD_OPEN_SHOTS]);
       assert(lines.every(l => l.shot === "out" || known.includes(l.shot)), "every cold-open line names a known shot");
       const order = [...new Set(lines.map(l => l.shot))];
-      assert.deepEqual(order, ["room", "zoom", "play", "hand", "learn", "cheer", "reach", "stop", "pause", "rewind", "replay", "loud", "face", "plume", "silent", "off", "out"]);
-      // どの大会かは言わない（第4章のネタバレになる）
-      assert(!lines.some(l => /世界大会/.test(l.text)), "the cold open does not name the world tournament");
-      // 引きのスチル → モニターへ寄る → 録画のカット（トング → 横顔 → 後ろ姿）。どの絵が出るかは shot で決まる（COP06）
+      assert.deepEqual(order, ["room", "play", "hand", "learn", "cheer", "reach", "pause", "rewind", "replay", "loud", "face", "plume", "silent", "off", "out"]);
+      // どの大会かは言わない（第4章のネタバレになる）。試合の種類（決勝・四人対戦）も実況しない（#5005）
+      assert(!lines.some(l => /世界大会|決勝|四人対戦|4人対戦/.test(l.text)), "the cold open does not name the world final or a four-player match");
+      assert(lines.some(l => /リードしている一人に、スポットが当たっている/.test(l.text)), "the recording is one person in the lead, under a spotlight");
+      assert(lines.some(l => /調整する手元を拾う/.test(l.text)), "the camera picks up the hands adjusting");
+      assert(!lines.some(l => /はじめ/.test(l.text)), "the cold open does not name Hajime");
+      assert.deepEqual(lines.filter(l => /優勝/.test(l.text)).map(l => l.text), ["…なんで、これで優勝したんだ"], "only the doctor's slip may say he won");
+      assert(lines.some(l => l.text.startsWith("…失礼")), "the doctor corrects himself");
+      assert(!lines.some(l => /なんだよ、この煙|誰の前にでも/.test(l.text)), "the old smoke slip and the later catchphrase stay out");
+      assert(lines.some(l => l.text === "それでも、覚えさせます。この一台を。"), "the closing line stays fixed");
+      // 引きのスチル（「録画だ」の行まで）→ 録画のカット（トングは手が動く所だけ → 横顔 → 後ろ姿）。どの絵が出るかは shot で決まる（COP06）
       const art = (await scene.getAttribute("data-art")).split(" ").filter(Boolean);
       assert.deepEqual(art.sort(), Object.keys(await page.evaluate(() => V.cold.COLD_OPEN_ART)).sort(), "all cold-open art is in the manifest");
-      const cutFor = { room: "still", zoom: "tongs", hand: "tongs", stop: "tongs", rewind: "tongs", replay: "tongs", loud: "tongs", face: "face", plume: "back", silent: "back" };
+      const cutFor = { room: "still", hand: "tongs", reach: "tongs", replay: "tongs", face: "face", plume: "back", silent: "back" };
       assert(!lines.some(l => /もう一口/.test(l.text)), "the customer's line stays out of the record (paid off in ch4_final)");
       for (const shot of order.filter(s => s !== "out")) {
         await page.evaluate(shot => V.vn.hooks.onLine("ch1_cold_open", V.data.DB.dialogues.ch1_cold_open.lines.find(l => l.shot === shot)), shot);
@@ -49,14 +56,16 @@ await suite("ch1-presentation", async check => {
           still: +getComputedStyle(document.querySelector(".co-still")).opacity,
           cuts: Object.fromEntries(["tongs", "face", "back"].map(k => [k, +getComputedStyle(document.querySelector(`.co-cut-${k}`)).opacity])),
         }));
-        if (cutFor[shot] === "still") assert.equal(shown.still, 1, "room: the wide still is shown");
+        if (cutFor[shot] === "still") assert.equal(shown.still, 1, `${shot}: the wide still is shown`);
         else if (cutFor[shot]) {
           assert.equal(shown.still, 0, `${shot}: the still is gone`);
           for (const [k, v] of Object.entries(shown.cuts)) assert.equal(v, k === cutFor[shot] ? 1 : 0, `${shot}: cut ${k}`);
+        } else {
+          assert.equal(shown.still, 0, `${shot}: the still is gone`);
+          for (const [k, v] of Object.entries(shown.cuts)) assert.equal(v, 0, `${shot}: cut ${k} stays hidden`);
         }
         if (["room", "off"].includes(shot)) assert.equal(shown.feed, 0, `${shot}: the monitor is dark`);
         if (["pause", "rewind"].includes(shot)) assert.equal(shown.state, shot === "pause" ? '"❚❚"' : '"◀◀ REW"');
-        if (shot === "stop") assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector(".co-cut-tongs img")).animationPlayState), "paused");
         if (["room", "hand", "face", "silent"].includes(shot)) await page.screenshot({ path: `${shots}/${device}-cold-${shot}.png` });
       }
       await page.evaluate(() => V.vn.hooks.onLine("other-scene", { text: "1年前", shot: "out" }));
@@ -186,13 +195,34 @@ await suite("ch1-presentation", async check => {
         await V.craft.openBench(V.cs).ready; V.running = V.steps.stepMix(V.cs);
       });
       await page.locator('[data-test="mix-plus-double_apple"]').waitFor();
-      await select(page, '[data-test="mix-plus-double_apple"]', touch);
-      const plane = await page.locator(".mix-vessel-art").evaluate(n => {
-        const bowl = n.querySelector(".art").getBoundingClientRect(), leaf = n.querySelector(".mix-clay-leaves").getBoundingClientRect();
-        return { center: (leaf.top + leaf.bottom) / 2, top: bowl.top, height: bowl.height, leafWidth: leaf.width, bowlWidth: bowl.width };
+      const bowlImage = () => page.locator(".mix-vessel-art").evaluate(async n => {
+        const art = n.querySelector(":scope > .art");
+        const source = art.style.backgroundImage.match(/^url\("([^"]+)"\)$/)?.[1];
+        if (!source) throw new Error("Gift bowl has no image");
+        const image = new Image(); image.src = new URL(source, document.baseURI).href;
+        await image.decode();
+        const r = art.getBoundingClientRect(), gear = V.data.DB.equipById[V.cs.equip.bowl];
+        const expected = document.createElement("div");
+        expected.style.filter = "sepia(.6) saturate(1.7) hue-rotate(175deg) brightness(.82)";
+        return { layers: [...n.children].map(child => child.className), base: document.baseURI, source: image.src,
+          decoded: image.naturalWidth > 0 && image.naturalHeight > 0,
+          gear: { id: gear.id, family: gear.family, finish: gear.finish },
+          filter: art.style.filter, expectedFilter: expected.style.filter,
+          geometry: { width: r.width, height: r.height, size: art.style.backgroundSize, position: art.style.backgroundPosition } };
       });
-      assert(plane.center > plane.top && plane.center < plane.top + plane.height / 2, "Leaves floated above the gift bowl");
-      assert(plane.leafWidth < plane.bowlWidth);
+      const empty = await bowlImage();
+      await select(page, '[data-test="mix-plus-double_apple"]', touch);
+      const packed = await bowlImage();
+      // 葉は共通原型のpacked画像に組み込まれ、ボウルから浮く別レイヤーを持たない。
+      for (const [shown, file] of [[empty, "bowl_empty_clay.webp"], [packed, "bowl_packed_clay_normal.webp"]]) {
+        assert.deepEqual(shown.layers, ["art"]);
+        assert.equal(shown.source, new URL(`img/ui/making/${file}`, shown.base).href);
+        assert(shown.decoded && shown.geometry.width > 0 && shown.geometry.height > 0);
+        assert.deepEqual(shown.gear, { id: "suyaki_tsumugi", family: "straight", finish: "indigo" });
+        assert.equal(shown.filter, shown.expectedFilter);
+      }
+      assert.deepEqual(packed.geometry, empty.geometry, "Packed leaves must keep the bowl's crop and dimensions");
+      await assertFits(page, ".mix-vessel-art > .art");
       await page.screenshot({ path: `${shots}/${device}-mix-gift-bowl.png` });
     }, options);
     await check(`${device}-recognition-keeps-votes`, async page => {

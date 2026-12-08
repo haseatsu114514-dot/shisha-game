@@ -31,8 +31,10 @@ export const TOKYO_OUTINGS = Object.freeze([
     stamina: -10, stat: "sense", affinityWith: "ayatori", reason: "どうしたいか、綾取に答えを返しに行く" },
   // 煙幕に通う（AFB02）。一度きりの話を読み終えてから、何度でも寄れる。
   { id: "enmaku_visit", place: "enmaku", after: "ch3_ayatori_first", label: "煙幕で一服する", repeat: true, regular: true,
-    talks: ["ch3_outing_enmaku_visit", "ch3_outing_enmaku_visit_b", "ch3_outing_enmaku_visit_c", "ch3_outing_enmaku_visit_d",
-      "ch3_outing_enmaku_visit_e", "ch3_outing_enmaku_visit_f", "ch3_outing_enmaku_visit_g"], // #3097: e〜g
+    talks: ["ch3_outing_enmaku_visit", "ch3_outing_enmaku_visit_b",
+      "ch3_outing_enmaku_visit_h", // #5055: 噂を流す b の次。第3章の残り日数で読める位置へ
+      "ch3_outing_enmaku_visit_c", "ch3_outing_enmaku_visit_d", "ch3_outing_enmaku_visit_e",
+      "ch3_outing_enmaku_visit_f", "ch3_outing_enmaku_visit_g"], // #3097: e〜g
     stamina: -10, stat: "insight", affinityWith: "ayatori", reason: "綾取の店で、少し一緒に過ごす" },
   // スティーブがmukaiへ客として来る（#1696）。タイマー越しに香りの山を逃す癖と、全国へ来た理由。店を訪ねる前まで
   // 何度でも来る（AFB02。2回目からは合図を試す回と、客の顔の回を交互）。
@@ -205,7 +207,7 @@ export const OUTING_DIALOGUE_IDS = Object.freeze([TETSUKO_NAME_SCENE, ...MUKAI_H
   "ch3_outing_mukai_steve_b", "ch3_outing_mukai_steve_c", "ch3_outing_steve_visit", "ch3_outing_steve_visit_b",
   "ch3_outing_enmaku_visit_d", "ch3_outing_steve_visit_c",
   "ch3_outing_volk_visit", "ch3_outing_volk_visit_b", "ch3_outing_volk_visit_c",
-  ...["enmaku_visit_e", "enmaku_visit_f", "enmaku_visit_g", "steve_visit_d", "steve_visit_e", "steve_visit_f",
+  ...["enmaku_visit_e", "enmaku_visit_f", "enmaku_visit_g", "enmaku_visit_h", "steve_visit_d", "steve_visit_e", "steve_visit_f",
     "volk_visit_d", "volk_visit_e", "volk_visit_f"].map(id => `ch3_outing_${id}`),
   ...["day", "night"].flatMap(time => PARK_REVISITS.map(suffix => `ch3_outing_park_walk_${time}_${suffix}`))]);
 
